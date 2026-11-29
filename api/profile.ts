@@ -123,7 +123,7 @@ export default async function handler(req: Req, res: Res) {
     // Solana devnet record (programs/grind-cert), written by the server when CERT_SOLANA_AUTO=1: same gate as a mint
     // (a server-graded exam pass in cert_passes), soulbound, no wallet or name on-chain. Never blocks the certificate.
     let solana: unknown
-    if (process.env.CERT_SOLANA_AUTO === '1') {
+    if (false && process.env.CERT_SOLANA_AUTO === '1') { // off: Solana records only when the player taps it
       const { solanaMintLive, issueOnSolana } = await import('./_certSolana.js')
       if (solanaMintLive() && (await hasExamPass(db, userId, r.row.course_id).catch(() => false))) {
         const s = await Promise.race([issueOnSolana(r.row.cert_id, rowData(r.row)).catch(() => null), new Promise<null>((ok) => setTimeout(() => ok(null), 7000))])
