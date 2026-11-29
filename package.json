@@ -42,5 +42,8 @@
     "three-mesh-bvh": "^0.9.18",
     "viem": "^2.57.8",
     "web-push": "^3.6.7"
+  },
+  "overrides": {
+    "rpc-websockets": "9.3.8"
   }
 }
