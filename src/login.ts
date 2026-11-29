@@ -400,7 +400,9 @@ export function openLogin(notice = '', mode: LoginMode = 'signin'): void {
         if (closed) return
         b.disabled = false
         b.textContent = `Continue with ${SOCIAL_LABEL[provider]}`
-        const err = (e as Error).message || 'unknown error'
+        const ex = e as { message?: string; error?: string; code?: string | number; status?: number; name?: string }
+        const err = [ex?.message || ex?.error, ex?.code, ex?.status, ex?.name && ex.name !== 'Error' ? ex.name : ''].filter(Boolean).join(' · ') || String(e) || 'unknown error'
+        console.warn('[solana-login]', e)
         msg.textContent = /cancel|denied|closed|block|popup/i.test(err)
           ? 'Sign-in cancelled. You can try again or pick another option.'
           : `${SOCIAL_LABEL[provider]} sign-in failed: ${err}`
