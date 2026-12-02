@@ -16,7 +16,7 @@ Millions of people want to work in Web3, but they learn from scattered videos, g
 4. **See the proof.** After your first lesson, your CV and certificate open straight away. Later courses are on your CV with a certificate: Profile, right under your name.
 5. **Optional: mint it on-chain.** Open the certificate and tap *Mint as NFT*. First comes a short exam on the course, graded on the server (the device's own record of the lesson is not enough). Then pick a chain: Base, Arbitrum, OP Mainnet, Robinhood Chain, Polygon or BNB Chain for a soulbound ERC-721 NFT, or NEAR testnet for a soulbound NEP-171 NFT. The game reads the token back and marks the course verified. Passing the exam also writes a soulbound certificate record on Solana devnet automatically, with no wallet and no fee. That Solana record is not a tradable token NFT. The mint screen has a Solana button, already ticked if the record landed, with a medal card and a Solana Explorer link.
 
-The rest of the city (jobs, practice trading, shops, the park, the airport) is optional. It stays in the background until you have passed a first lesson.
+The rest of the city (jobs, practice trading, shops, the park, the airport) is optional. The gold *Next step* button keeps pointing at the next lesson, whatever else you are doing.
 
 | Campus | Your CV | Your certificate |
 | --- | --- | --- |
@@ -108,17 +108,21 @@ Everything below is real and playable, but secondary: none of it is needed to le
 
 
 - **Campus:** six worlds of one-minute lessons with Zahra, a voiced guide. Each pass is filed to a CV with a certificate.
-- **A life in the city:** a home to cook, sleep and shower in, needs that fall while you play, shops, a hospital, jobs and a season with a Grind Pass. Reputation is the only score.
+- **A life in the city:** a home to cook, sleep and shower in, and needs that fall while you play, shown as Maslow's hierarchy (body, safety, belonging, esteem, full potential, meaning). Shops, a hospital, jobs and a season with a Grind Pass. Reputation is the only score.
+- **Places to be:** the Grand Masjid with a men's and a women's section, where the imam and the whole congregation stand, bow and prostrate together and you pray in the row; a Wellness house with a salon, a counselling room and a clinic; Grind Café, a glass café full of people; McGrind, a restaurant job you cook and serve at for wages and tips; Grind Mall with a supermarket and a cinema showing an original short film; a zoo with twelve kinds of animal.
+- **Getting around:** walk, drive your own car, call a Grind Cab, or take the Grind Metro from a ticket hall up to the platform, out to Grind Park and the airport.
 - **A town economy:** every resident has a wallet and a daily wage. Own a business in the Market hall, set your price, and residents buy from their own wallets, so the town can only spend what it earns. Make friends with residents and host events.
-- **Practice trading:** Spot, Perps, Convert and P2P on simulated prices, with scam scenarios. Practice money only.
-- **Social:** players and residents in one city, nearby chat, messages, and AI agents as labelled citizens.
-- **More to do:** the Etiquette House (manners and a steady mind), a Raceway time trial, a Wellness house, 27 collectible District Cards (nothing random), a photo card to share, and a dealership of seven cars from a city saloon to a hypercar.
-- **Drive and race:** drive your own car or a free test drive in the city (one stick, one button), race three rival drivers on the Grind Raceway circuit, and cruise the bay in a day cruiser.
+- **Practice trading:** Spot with live market prices and charts, Perps, Convert, Stake, DeFi vaults and P2P with 34 local currencies, verified merchants, an in-order chat and scam scenarios. Share any trade or P&L as a card; run a practice P2P merchant desk. Earned in-game money only.
+- **Cameras:** Grind Lens camera glasses (see the city through your own eyes), a drone you fly over the city, and your phone and computer. Photos and videos go to My Gallery, ready to post.
+- **Social:** players and residents in one city, cards that show who you pass, nearby chat, messages with quick replies, and AI agents as labelled citizens.
+- **More to do:** the Etiquette House, a Raceway, 27 collectible District Cards (nothing random), a photo card to share, and a dealership of cars from a city saloon to a hypercar.
 - **Tokenized stocks:** the Stockholders' Club opens for players who hold a stock token on Base ([how it works](docs/BASE-STOCKS.md)).
-- **14 languages**, phone first, Low, Medium and High graphics.
+- **14 languages**, phone and computer, Low, Medium and High graphics.
 
 <details>
 <summary><b>Added after the deadline (15 Nov onward)</b>: not part of the hackathon entry; the live game and <code>main</code> include it</summary>
+
+26 Nov: **the city, lived in.** The Grand Masjid has a women's section behind a carved screen; the imam and every worshipper stand, bow, prostrate and sit together, the player prays in the row, and every prayer mat faces the qibla. The Wellness house is a walk-in building (a salon with a real mirror, a counselling room and a skin and dental clinic, all staffed). McGrind is a job: cook fries, burgers, shawarma and drinks with animated hands and serve the line for wages and tips. Grind Café, a glass pavilion, replaced the Campus café. Grind Mall's supermarket has labelled groceries and trolleys, and its cinema shows *Night Market*, an original short film drawn live. The Metro has ticket halls with stairs to the platform; Grind Cabs queue in traffic. The zoo added rhinos, hippos, a crocodile, ostriches, cheetahs, tigers and gorillas. **Cameras:** Grind Lens camera glasses (first person), a drone you fly anywhere, and phone and computer cameras, all saving to My Gallery. **Trading:** live prices with a chart on every coin; a share card after every Spot, Perps, Convert, P2P and Stake trade, and P&L cards for coins held, open perpetuals, the portfolio and DeFi vaults (no dollar amount unless the player shows it); P2P in 34 currencies with verified merchants, an in-order chat that takes pictures, and a practice merchant desk. **Profile:** CV, certificates and skills in one section; the Web3 persona with the birthday and star sign; Today with rank, reputation, streak and quests. **Needs** as Maslow's pyramid. **Balance:** trades with quantity and price, and watch-only wallets on Base and NEAR (public addresses only; seed phrases and keys are refused and never stored). The menu shows every key from the start, the title card is compact on phones, and drone and car controls sit at the bottom. [Screenshots below](#screenshots).
 
 18 Nov: the title screen is now a sharp still of the whole district rendered from the real city (860×1864 for phones, 1920 and 2560 wide for computers) instead of the 3D fly-over, which lagged on phones; the haze is gone from the city (no depth blur on High, only a faint fade at the far horizon); every work in the gallery links to its OpenSea page next to Etherscan; and the NEAR testnet top-up creates orders again (the order amount is now read as exact text).
 
@@ -149,6 +153,8 @@ A NEAR mainnet top-up for in-game purchases (the player sends NEAR from their ow
 
 ## Screenshots
 
+From the live build, 26 to 28 November 2026: phone views at 390 × 844, city views on a computer at High graphics.
+
 | Title | First visit | Lessons |
 | --- | --- | --- |
 | ![Title screen](docs/screenshots/title-mobile.webp) | ![First-visit Learning Center card](docs/screenshots/onboarding-before-after.webp) | ![Instant lesson feedback](docs/screenshots/lesson-before-after.webp) |
@@ -157,41 +163,51 @@ A NEAR mainnet top-up for in-game purchases (the player sends NEAR from their ow
 | --- | --- | --- |
 | ![Chain Gallery](docs/screenshots/chain-gallery.webp) | ![Multichain mint picker](docs/screenshots/mint-picker.webp) | ![Solana certificate record](docs/screenshots/mint-solana.webp) |
 
-| Campus | Zahra's tour | CV |
+| Zahra's tour | The menu | Campus |
 | --- | --- | --- |
-| ![Campus: worlds, missions and progress](docs/screenshots/campus.jpg) | ![Zahra's welcome tour](docs/screenshots/zahra-tour.jpg) | ![A professional CV built from what the player completed](docs/screenshots/cv.jpg) |
+| ![Zahra's welcome tour](docs/screenshots/zahra-tour.jpg) | ![The menu: quick keys, the wallet and needs cards and the keys](docs/screenshots/menu.jpg) | ![Campus: worlds, missions and progress](docs/screenshots/campus.jpg) |
 
-| Trade | Trading floor | Wallet |
+| Your CV | Web3 persona | Today |
 | --- | --- | --- |
-| ![Spot, Perps, Convert and P2P on practice prices](docs/screenshots/trade.jpg) | ![The trading floor: crypto chart wall and desks](docs/screenshots/trading-floor.jpg) | ![Wallet: balance, actions, assets, NFTs and watchlist](docs/screenshots/wallet.jpg) |
+| ![CV, certificates and skills in one section](docs/screenshots/cv.jpg) | ![The persona: who you play like and each trait explained](docs/screenshots/persona.jpg) | ![Rank, reputation, streak and the daily quests](docs/screenshots/today.jpg) |
 
-| Needs and mood | Grind Pass | Rank road |
+| Trade | Share a trade | P2P |
 | --- | --- | --- |
-| ![Energy, hunger, hygiene and social](docs/screenshots/needs.jpg) | ![Grind Pass: free and premium tracks](docs/screenshots/grind-pass.jpg) | ![Ranks as medallions from shrimp to whale](docs/screenshots/ranks.jpg) |
+| ![Spot with the portfolio, live price and chart](docs/screenshots/trade.jpg) | ![A shareable P&L card](docs/screenshots/share-card.jpg) | ![Verified merchants with limits and release times](docs/screenshots/p2p.jpg) |
 
-| Home | Plaza | Your street |
+| Merchant chat | Balance | Needs |
 | --- | --- | --- |
-| ![A home you live in: gas cooker, fridge, utensils](docs/screenshots/home.jpg) | ![The Grind Ring stand with its server](docs/screenshots/plaza.jpg) | ![Corner store and pharmacy by your home](docs/screenshots/street.jpg) |
+| ![Chat with a P2P merchant inside the order](docs/screenshots/p2p-chat.jpg) | ![Balance with recent trades and watched wallets](docs/screenshots/wallet.jpg) | ![Maslow's hierarchy of needs, filled from play](docs/screenshots/needs.jpg) |
 
-| Boutique | Clothes on the rails | Fine jewellery |
+| Drone camera | Camera glasses | Gadgets |
 | --- | --- | --- |
-| ![Boutique: free clothes and the runway collection](docs/screenshots/boutique.jpg) | ![Garments on wooden hangers](docs/screenshots/boutique-racks.jpg) | ![Studio renders of necklaces and rings](docs/screenshots/jewellery.jpg) |
+| ![Flying the drone over the city](docs/screenshots/drone.jpg) | ![The city through the Grind Lens glasses](docs/screenshots/glasses.jpg) | ![Your cameras: glasses, drone, phone and computer](docs/screenshots/gadgets.jpg) |
 
-| Market hall | Residents and wallets | District Cards |
+| McGrind shift | Boutique | District Cards |
 | --- | --- | --- |
-| ![Your own business: price, stock, till and sales](docs/screenshots/market.jpg) | ![Residents with friendship levels and wallets](docs/screenshots/residents.jpg) | ![Collectible cards with the foil Founders set](docs/screenshots/cards.jpg) |
+| ![Cooking and serving the line at McGrind](docs/screenshots/mcgrind.jpg) | ![Boutique: free clothes and the runway collection](docs/screenshots/boutique.jpg) | ![Collectible cards with the foil Founders set](docs/screenshots/cards.jpg) |
 
-| Raceway | Etiquette House | Photo card |
+**The city**
+
+![Grind District from above: the plaza, the ring road, the towers and the sea](docs/screenshots/city.jpg)
+
+| The masjid at prayer | Wellness house | Grind Café |
 | --- | --- | --- |
-| ![A five-lap time trial against the clock](docs/screenshots/raceway.jpg) | ![A class at the Etiquette House](docs/screenshots/etiquette.jpg) | ![A photo card with an invite code](docs/screenshots/photo-card.jpg) |
+| ![The congregation bowing together behind the imam](docs/screenshots/masjid.jpg) | ![The salon with its mirror, stylists and clients](docs/screenshots/wellness.jpg) | ![Grind Café, a glass pavilion full of people](docs/screenshots/cafe.jpg) |
 
-| Makeup kit | Zahra at Campus | The casino front |
+| Grind Mall | The cinema | Metro ticket hall |
 | --- | --- | --- |
-| ![Lipstick, blush, eyeshadow and liner](docs/screenshots/makeup.jpg) | ![Zahra at the Campus steps](docs/screenshots/zahra-campus.jpg) | ![Closed for good: gambling vs trading](docs/screenshots/casino.jpg) |
+| ![Grind Fresh: stocked shelves and trolleys](docs/screenshots/mall.jpg) | ![Night Market on the big screen](docs/screenshots/cinema.jpg) | ![A ticket hall at the foot of the stairs to the platform](docs/screenshots/metro.jpg) |
 
-![The dealership: city saloon, executive saloon, sport saloon, grand tourer, electric coupé, V8 supercar and hypercar](docs/screenshots/cars.jpg)
+| Grind Zoo | Big cats and rhinos | Trading floor |
+| --- | --- | --- |
+| ![Elephants, hippos and a crocodile at the water hole](docs/screenshots/zoo.jpg) | ![Rhinos, tigers and gorillas](docs/screenshots/zoo-cats.jpg) | ![The trading floor: chart wall and desks](docs/screenshots/trading-floor.jpg) |
 
-The full design is in the Game Design Document v2.6 (28 Nov 2026): [GDD on GitHub](docs/GDD.md) · [shared GDD page](https://cursor.com/canvas/store-8e296a3c-edb1-429c-a056-b1e0c268fdd7/63dd0272-7db3-48d6-8d85-a59043b880d2).
+| Home | Plaza | Dealership |
+| --- | --- | --- |
+| ![A home you live in](docs/screenshots/home.jpg) | ![The plaza](docs/screenshots/plaza.jpg) | ![The dealership's cars](docs/screenshots/cars.jpg) |
+
+The full design is in the Game Design Document v2.7 (1 Dec 2026): [GDD on GitHub](docs/GDD.md) · [shared GDD page](https://cursor.com/canvas/store-8e296a3c-edb1-429c-a056-b1e0c268fdd7/63dd0272-7db3-48d6-8d85-a59043b880d2).
 
 ## Run from source
 

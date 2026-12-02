@@ -1,5 +1,6 @@
-// Lessons leaderboard: ranks from server-graded passes only, weekly top 3 paid once, names only. In-memory tables.
-const { buildBoard, rank, weekStart, weekKey, LB_COURSES, LB_REWARDS, FIRST_PAID_WEEK, WEEK_MS } = await import('../api/_leaderboard.ts')
+// Lessons leaderboard: saved progress plus server-graded passes, weekly top 3 claim once, names only. In-memory tables.
+const { buildBoard, claimBoard, resetBoardCache, rank, weekStart, weekKey, LB_COURSES, LB_REWARDS, FIRST_PAID_WEEK, WEEK_MS } = await import('../api/_leaderboard.ts')
+const { CERT_COURSES } = await import('../api/_certCourses.ts')
 type Row = Record<string, unknown>
 const mon = Date.UTC(2026, 11, 7) - 3600_000 // Mon 7 Dec 2026 00:00 WAT
 const wed = mon + 2 * 86_400_000 + 12 * 3600_000
@@ -23,6 +24,15 @@ const tables: Record<string, Row[]> = {
     ...LB_COURSES.map((c, i) => pass('z', 'zed', c, lastMon - 86_400_000 * 20 + i * 1000)),
   ],
   player_grants: [],
+  // Saved progress: fay passed two lessons this week (logged with times) and one long ago (no log line left);
+  // ann's save repeats a course she also passed by exam (must count once); gus has a save but no username.
+  players: [{ privy_user_id: 'f', username: 'fay' }, { privy_user_id: 'a', username: 'ann' }],
+  player_progress: [
+    { privy_user_id: 'f', updated_at: 'NOW', skills: { [LB_COURSES[3]!]: { passed: true }, [LB_COURSES[4]!]: { passed: true }, [LB_COURSES[5]!]: { passed: true }, [LB_COURSES[6]!]: { passed: false } },
+      activities: [{ kind: 'skill', label: `Passed ${CERT_COURSES[LB_COURSES[3]!]}`, at: 0 }, { kind: 'skill', label: `Passed ${CERT_COURSES[LB_COURSES[4]!]}`, at: 0 }, { kind: 'money', label: 'Course bonus', at: 0 }] },
+    { privy_user_id: 'a', updated_at: 'OLD', skills: { [LB_COURSES[0]!]: { passed: true } }, activities: [] },
+    { privy_user_id: 'g', updated_at: 'NOW', skills: { [LB_COURSES[0]!]: { passed: true } }, activities: [] },
+  ],
   public_profiles: [{ username: 'ann', name: 'Ann Star' }, { username: 'bob', name: 'Bob' }, { username: 'zed', name: 'Zed' }],
 }
 const db = { from: (t: string) => {
@@ -34,15 +44,18 @@ const db = { from: (t: string) => {
       if (!dupe) rows.push(upsertRow)
       return { data: dupe ? [] : [upsertRow], error: null }
     }
-    return { data: rows.filter((r) => f.every(([k, v]) => r[k] === v) && (!inList || inList[1].includes(r[inList[0]]))).slice(lo, hi + 1), error: null }
+    const ok = (r: Row, k: string, v: unknown) => typeof v === 'string' && v.startsWith('>=') ? r[k] === 'NOW' : r[k] === v
+    return { data: rows.filter((r) => f.every(([k, v]) => ok(r, k, v)) && (!inList || inList[1].includes(r[inList[0]]))).slice(lo, hi + 1), error: null }
   }
   const b: Record<string, unknown> = {
     select: () => b, eq: (k: string, v: unknown) => { f.push([k, v]); return b }, in: (k: string, v: unknown[]) => { inList = [k, v]; return b },
     order: () => b, range: (a: number, z: number) => { lo = a; hi = z; return b }, upsert: (row: Row) => { upsertRow = row; return b },
+    gte: (k: string, v: unknown) => { f.push([k, `>=${String(v)}`]); return b }, limit: () => b,
     then: (ok: (v: unknown) => void) => ok(run()),
   }
   return b
 } } as never
+for (const a of (tables.player_progress![0]!.activities as Array<{ at: number }>)) a.at = mon + 7200_000
 let fails = 0
 const expect = (name: string, c: boolean) => { if (!c) { fails++; console.error('FAIL - ' + name) } }
 
@@ -61,15 +74,27 @@ expect('last week top 3 are ann, bob, cy', board.lastWeek.map((r) => r.name).joi
 expect('names fall back to the game ID, never anything else', board.lastWeek[2]!.name === 'cy')
 expect('no ids, emails or wallets in the answer', !/privy|did:|@|0x/.test(JSON.stringify(board)))
 expect('finished list has zed only', board.finished.length === 1 && board.finished[0]!.name === 'Zed')
-expect('this week lists only this week', board.week.length === 1 && board.week[0]!.name === 'eve' && board.week[0]!.gained === 1)
-expect('bob (2nd last week) is paid the 2nd reward, fresh', board.reward?.rank === 2 && board.reward.amount === LB_REWARDS[1] && board.reward.fresh === true)
-const again = (await buildBoard(db, 'b', wed))!
-expect('second ask pays nothing more (idempotent)', again.reward?.fresh === false && (tables.player_grants as Row[]).length === 1)
-const nope = (await buildBoard(db, 'e', wed))!
-expect('a player outside the top 3 gets no reward row', nope.reward === null && (tables.player_grants as Row[]).length === 1)
-const pre = (await buildBoard(db, 'a', FIRST_PAID_WEEK + 3 * 86_400_000))!
-expect('nothing pays before the first paid week has ended', pre.reward === null && pre.lastWeek.length === 0)
+expect('saved progress counts: fay is on the board with 3 lessons', board.climbing.some((r) => r.name === 'fay' && r.passed === 3 && r.verified === 0))
+expect('a course in both the save and an exam counts once', board.climbing.find((r) => r.name === 'Ann Star')!.passed === 3)
+expect('a save with no username stays off the board', board.players === 7)
+expect('this week: fay (2 logged passes) leads, eve has 1', board.week.map((r) => `${r.name}:${r.gained}`).join() === 'fay:2,eve:1')
+expect('bob (2nd last week) can claim the 2nd prize, not claimed yet', board.claim?.rank === 2 && board.claim.amount === LB_REWARDS[1] && board.claim.claimed === false && board.reward === null)
+expect('opening the board pays nothing by itself', (tables.player_grants as Row[]).length === 0)
+const c1 = await claimBoard(db, 'b', wed)
+expect('claim pays bob once, fresh', c1.ok && c1.fresh === true && c1.amount === LB_REWARDS[1] && (tables.player_grants as Row[]).length === 1)
+const c2 = await claimBoard(db, 'b', wed)
+expect('a second claim pays nothing more (idempotent)', c2.ok && c2.fresh === false && (tables.player_grants as Row[]).length === 1)
+const after = (await buildBoard(db, 'b', wed))!
+expect('the board shows the prize as claimed', after.claim?.claimed === true)
+const nope = await claimBoard(db, 'e', wed)
+expect('a player outside the top 3 cannot claim', !nope.ok && nope.status === 403 && (tables.player_grants as Row[]).length === 1)
+resetBoardCache()
+const pre = await claimBoard(db, 'a', FIRST_PAID_WEEK + 3 * 86_400_000)
+expect('nothing pays before the first paid week has ended', !pre.ok && pre.status === 409)
+resetBoardCache()
+const preBoard = (await buildBoard(db, 'a', FIRST_PAID_WEEK + 3 * 86_400_000))!
+expect('no winners shown before the first paid week', preBoard.claim === null && preBoard.lastWeek.length === 0)
 expect('me is flagged on my own rows only', board.finished.filter((r) => r.me).length === 0 && board.climbing.filter((r) => r.me).length === 1 && board.climbing.find((r) => r.me)!.name === 'Bob' && board.lastWeek.filter((r) => r.me).length === 1 && board.week.filter((r) => r.me).length === 0)
 if (fails) { console.error(`${fails} leaderboard check(s) failed`); process.exit(1) }
-console.log('ok - leaderboard: server-graded ranks, weekly top 3 paid once, names only')
+console.log('ok - leaderboard: saved and exam passes, graduates, weekly top 3 claim once, names only')
 process.exit(0)

@@ -2,7 +2,7 @@
 
 <h1 align="center">Grind District: Game Design Document</h1>
 
-<p align="center"><b>Version 2.6 · 28 November 2026</b><br>
+<p align="center"><b>Version 2.7 · 1 December 2026</b><br>
 City · Career · Skills · CV<br>
 <a href="https://www.grinddistrict.app">www.grinddistrict.app</a> · free, in the browser, phone or desktop</p>
 
@@ -124,10 +124,15 @@ flowchart LR
 | Chat | Chat button | Enter |
 | Menu and panels | ☰ (top right) | Esc closes a panel |
 | Screenshot | Camera key | Camera key |
+| Fly the drone | The stick flies it, hold ▲ ▼ to climb and descend (keys at the bottom left) | W A S D, R climbs, F descends; drag to turn |
+| Camera glasses | Walk and look as usual; shutter and record at the bottom | The same |
+| Drive | Gas, Brake and Horn at the bottom centre, the stick steers | W A S D or arrows |
 
 ### The menu
 
-**Learn** comes first: a green card with the first lesson ("Learn at Campus · about a minute · it goes on your CV") or the next one. Until the first lesson is passed, the only next-step card is the gold *Go to the Learning Center* card. Beside it: Messages · Notifications · Map · Home, and Profile (CV, certificates, books) · Career · Settings · Shortcuts. Boutique, Trade and Seasons, plus a featured activity that changes each visit, join once the first lesson is passed, so a new player sees the learning path first. The Balance card opens the wallet; the Needs card shows your mood and each need. Main keys are in the logo's green; red is kept for delete and reset.
+**Learn** comes first: a green card with the first lesson ("Learn at Campus · about a minute · it goes on your CV") or the next one. Until the first lesson is passed, the only next-step card is the gold *Go to the Learning Center* card. Beside it: Messages · Notifications · Map · Home, and Profile (CV, certificates, books) · Career · Settings · Shortcuts. Boutique, Trade and Seasons, plus a featured activity that changes each visit, join once the first lesson is passed, so a new player sees the learning path first. Top to bottom, the same on phones and computers: the four quick keys (Messages · Notifications · Map · Home) in one row, then the cards, then the round keys in a 3 × 3 grid with room for every label. The Balance card opens the wallet (balance, recent trades with their prices, assets and watched wallets); the Needs card opens your mood, each need and Maslow's pyramid. Main keys are in the logo's green; red is kept for delete and reset.
+
+**Profile** is four sections under the portrait and nameplate: *CV, certificates and skills*; *Your Web3 persona and birthday* (traits with what each measures, best-fit roles once there is enough play to judge, the calendar and, for fun, your star sign); *Today, status and ranks* (rank, reputation and streak tiles, the day's quests with where to go, status unlocks, the rank road and the staff intercom); and Books, Invite and share.
 
 ### Settings
 
@@ -150,7 +155,10 @@ A walkable district built around a central plaza, with interiors you enter throu
 | **Boutique** | Free everyday clothes on real hangers, the premium runway collection, fine jewellery with studio renders, two Featured bundles a day at 20% off, and a makeup kit. Your figure stands on a light studio backdrop and turns as you drag. |
 | **Homes** | A house you live in: gas cooker, fridge with food, utensils, bathroom, laundry, garden, a tiled pool with a teak deck, a bed to sleep in, work from home. |
 | **Market hall** | Own a business: buy a licence, name it, stock it and set your price. Residents pay from their own wallets. |
-| **Wellness house** | A salon, a counselling room and a skin and aesthetics clinic. They restore needs. |
+| **Wellness house** | A walk-in building: a salon (two styling chairs at one long real mirror, stylists at work, a hood dryer, a wash basin, product shelves), a counselling room (armchairs, a low table, a lamp, books) and a skin and dental clinic (treatment bed, dental chair, cabinet), each with its staff and clients. They restore needs. |
+| **Grand Masjid** | A men's section behind the imam and a women's section behind a carved screen, with speakers that carry the imam's voice. Pray on your own or join the congregation: the imam and every worshipper stand, bow, prostrate and sit together, and you take your place in the row. Prayer rugs face the qibla. No holiday confetti inside places of prayer. |
+| **McGrind** | A restaurant job behind the counter: fry, grill, shave the shawarma, pour drinks with animated hands, and serve each customer what is ready; wages and tips for speed and quality. A patio of diners outside. |
+| **Grind Café** | A glass pavilion by Campus with a barista, tables of students and a terrace; coffee bags, bean tins and pastries on the shelves. |
 | **Etiquette House** | Seven short classes in manners, presence and a steady mind. |
 | **Collectors' Gallery** | Your album of 27 District Cards. |
 | **Raceway** | A five-lap time trial against the clock. No bets, no prize money. |
@@ -158,11 +166,18 @@ A walkable district built around a central plaza, with interiors you enter throu
 | **Your street** | Corner store, pharmacy, bakery and laundromat by your home: food, care and clean clothes for in-game dollars. |
 | **Hospital** | A daily check-up, a free ward bed when you are exhausted, physio. |
 | **The Velvet Room** | A casino front, closed for good. Its door opens a card on how gambling and trading differ, with helplines. No game of chance exists in the city. |
-| **Gym, Masjid, Church, Café, Dealership, Marina, Beach** | Daily life: workouts, prayer, rest, coffee, cars, the waterfront and the sea. |
+| **Gym, Church, Dealership, Marina, Beach** | Daily life: workouts, rest, cars, the waterfront and the sea. |
+| **Grind Metro and Grind Cab** | Metro stations with a ticket hall (machines and gates) at the foot of real stairs to the platform. Grind Cabs (green, a lit roof sign) pick you up at the kerb, queue behind traffic and keep to city speed. |
 | **Chain Gallery** | A glass hall beside the airport forecourt. Seven display slots; NEAR, Base and Solana are filled, the rest stay dark. Display only: nothing here connects a wallet or sends a transaction. |
 | **Grind International Airport** *(after the deadline)* | By metro, east of the city: a glass terminal, check-in by cabin, gate lounges, the Grind One Lounge, airliners on their stands, a runway over the sea, and the Grind Orbital spaceport past the runway. |
 | **The Grind Grand** *(after the deadline)* | A hotel tower west of the city: a marble lobby, a suite for the night, and a lift to a rooftop infinity pool and sky bar. |
-| **Grind Mall** *(after the deadline)* | East of the city: two floors round an atrium with an escalator and a glass lift, the Grind Fresh supermarket, fashion, tech, a pharmacy, a food court and a cinema. |
+| **Grind Mall** *(after the deadline)* | East of the city, glass from the street as from inside: two floors round an atrium with an escalator and a glass lift; the Grind Fresh supermarket with stocked gondola shelves (cereal, tins, oil, milk, rice, jam) and trolleys; fashion, tech, a pharmacy, a food court; and a raked cinema showing *Night Market*, an original short film drawn frame by frame. |
+
+<p align="center"><img src="screenshots/city.jpg" alt="The city from above" width="720"></p>
+
+<p align="center"><img src="screenshots/masjid.jpg" alt="The congregation at prayer" width="360"> <img src="screenshots/wellness.jpg" alt="The Wellness house salon" width="360"></p>
+
+<p align="center"><img src="screenshots/mall.jpg" alt="Grind Fresh in Grind Mall" width="240"> <img src="screenshots/cinema.jpg" alt="The cinema" width="240"> <img src="screenshots/metro.jpg" alt="A Metro ticket hall" width="240"> <img src="screenshots/cafe.jpg" alt="Grind Café" width="240"></p>
 
 <p align="center"><img src="screenshots/plaza.jpg" alt="Plaza" width="240"> <img src="screenshots/trading-floor.jpg" alt="Trading floor" width="240"> <img src="screenshots/home.jpg" alt="Home" width="240"> <img src="screenshots/boutique.jpg" alt="Boutique" width="240"></p>
 
@@ -229,6 +244,7 @@ Needs give players a reason to come back each day; the season gives them a goal 
 | System | How it works |
 | --- | --- |
 | **Needs** | Energy, hunger, hygiene and social fall slowly while you play; time away barely counts. The bed, cooker and fridge, shower, street shops, hospital, greeting people and events bring them back. A low need only nudges; nothing is lost. |
+| **Maslow's pyramid** | The Needs sheet draws Maslow's hierarchy as it plays out in the city, each level filled from play: physiological (food, water, rest), safety (a home, savings), love and belonging (friends), esteem (reputation, certificates), self-actualisation (lessons passed) and self-transcendence (prayer, giving back). |
 | **Mood** | With every need looked after you are Inspired: courses, jobs and events give +3 reputation, up to ten times a day. |
 | **Free season** | Season 1 · Founders: weekly challenges move you along 20 steps; every free step gives an item or +5 reputation. |
 | **Grind Pass** | A premium track beside the free one for $750 in-game: $1,000 back in in-game cash across the steps, exclusive looks and jewellery the boutique never sells, two plate frames, +50 reputation and a Season 1 Founder badge. Steps already reached are given at once; one step can be skipped for $90. |
@@ -244,13 +260,13 @@ Needs give players a reason to come back each day; the season gives them a goal 
 | **Etiquette House** | Seven classes of three cards and one question: introductions, the table, dress codes, conversation, thank-you notes, a steady mind, and how pressure tactics work so you can refuse them. +3 reputation each, +10 for all seven. Life skills, so no certificate. |
 | **Raceway** | Hold to accelerate, lift for the red bends; take a bend too fast and the car slides wide. Five laps against par for a bronze, silver or gold medal. A clean run gives +2 reputation once a day. Cars you own are quicker than the club kart. No bets and no prize money. |
 | **District Cards** | 27 collectible cards in five sets: Landmarks (visit places), Scholar (pass courses), Society (friends, classes, your business, hosting), Raceway (medals) and Founders. The Founders pack is $250 in-game and its four foil cards are shown before you buy. Nothing is random: no blind packs, no odds. A complete set gives +5 reputation. |
-| **Dealership and gadgets** | Seven cars with smooth bodies, real wheel arches and alloy wheels: city saloon, executive saloon, sport saloon, grand tourer, electric coupé, V8 supercar and hypercar. Original designs, with no real badges. New computers: a pro laptop with an ARM chip, a mini desktop with a display, a pro tablet, a folding phone and a mixed-reality headset. Cars you own are quicker at the Raceway. |
+| **Dealership and gadgets** | Seven cars with smooth bodies, real wheel arches and alloy wheels: city saloon, executive saloon, sport saloon, grand tourer, electric coupé, V8 supercar and hypercar. Original designs, with no real badges. New computers: a pro laptop with an ARM chip, a mini desktop with a display, a pro tablet, a folding phone and a mixed-reality headset. Cars you own are quicker at the Raceway. **Cameras:** Grind Lens camera glasses (a first-person view with a recording light), a camera quadcopter that flies beside you and that you can fly anywhere over the city, and the phone (selfie, photo) and computer (screen recording). *Your cameras* in Gadgets opens each one; photos and videos save to My Gallery. |
 | **Photo card** | A picture of your character with your name, reputation and an invite code to scan, shared from Profile. It shows no balance or wallet. |
 | **Driving** | Your most valuable car waits by your house; every dealership car has a free test drive. One stick (up to go, back to brake or reverse, sideways to steer) and one button (Get out). Chase camera, rolling and steering wheels, an engine note; traffic gives way. |
 | **Grind Raceway circuit** | A circuit south of the city with kerbs, barriers, a start gantry and a grandstand. Two laps against three rival drivers, a 3-2-1 start, gates and a gold arrow, your place live, a ghost of your best run, medals against par. |
 | **Bay cruise** | A day cruiser from the harbour launch: seven pairs of buoys round a lighthouse rock, a wake, the bow lifting at speed. |
 | **Grind Metro and Grind Park** | A three-car train on a raised line round the city, six stations, $2 a ride, "Get off at the next stop" on the gold button. It runs out to Grind Park and the airport. Grind Park: lawns, a lake, a fountain, a playground, an ice-cream kiosk, and seated rides: a roller coaster (chain lift to 22 m, a big drop, a tight turn, gravity-driven speed), a speed slide and a tube slide from a 14 m tower into a splash pool, a Ferris wheel and a carousel. A $100 day pass at the gate covers every ride and the zoo's safari tram; without it each ride has its fare. |
-| **Grind Park west** *(after the deadline)* | A picnic lawn (sit down to a hamper, $12); **Grind Zoo**, four enclosures with giraffes, zebras, elephants, lions and flamingos that walk about, and an open-top safari tram between them ($15); **Grind Golf**, three par-3 holes ($25) with a swing meter: aim is automatic, stop the marker in the gold zone, follow the ball, putt it in. |
+| **Grind Park west** *(after the deadline)* | A picnic lawn (sit down to a hamper, $12); **Grind Zoo**, giraffes, zebras and ostriches; elephants, hippos wallowing in the water hole and a crocodile on the bank; lions and cheetahs; flamingos; and a second row of rhinos (with a mud wallow), tigers (with a pool) and a family of gorillas (with a climbing frame), all walking about, and an open-top safari tram between them ($15); **Grind Golf**, three par-3 holes ($25) with a swing meter: aim is automatic, stop the marker in the gold zone, follow the ball, putt it in. |
 | **Flights** *(after the deadline)* | Flight GA 101 from Grind International in **Economy ($40), Business ($140) or First ($380)**: pushback, taxi, take-off over the bay, a cruise far out over the sea in your own cabin with its service, back past the lighthouse, across the city at 150 m and a landing. **Grind One**, the party jet ($250): a DJ, an LED dance floor, a bar and a crowd in a lounge with panoramic windows while it circles the city. |
 | **Party yacht** *(after the deadline)* | From the harbour ($150): a 30 m yacht with a DJ and guests dancing on the aft deck, string lights and live party music, out past the lighthouse and back. |
 | **Society Masterclasses** *(after the deadline)* | Eight premium classes at the Etiquette House ($300 each, $1,800 for all) with real-world detail, a real situation and a three-question test: The Wealth Mindset; Quiet Luxury: Old Money, New Money; Signal, Tact and Larping (the levels of what you show, why faking wealth backfires, how to spot people who larp it, how to answer the money question); Fine Dining and Hosting; Working the Room at the Top; Presence and Voice; First Class Travel and Fine Hotels; Negotiation and Deals. +8 reputation each and the Society Masterclass diploma for all eight. |
@@ -273,22 +289,24 @@ Needs give players a reason to come back each day; the season gives them a goal 
 
 ## 9. Practice trading
 
-One exchange-style screen, linked to the courses behind each desk:
+One exchange-style screen, linked to the courses behind each desk. Prices are the live market (Coinbase) where there is a feed; you trade with in-game money only, and the DeFi desk and Perps use earned cash only, never top-ups.
 
-- **Spot:** buy and sell District Coin, BTC, ETH, SOL and others on simulated prices.
+- **Spot:** the portfolio card (value, open P&L, allocation), search across 31 coins and tokens, the selected coin's live price with a line or candle chart, a small 48-hour chart on every row of the market list, and a ticket by percentage or exact amount.
 - **Perps:** long or short with leverage, liquidation price shown, earned balance only.
 - **Convert:** swap one asset for another.
-- **P2P:** buy and sell with other traders through escrow. Some offers are traps (pay outside escrow, fake proof, a third party) to teach what to refuse.
+- **P2P:** pick from 34 local currencies (naira, cedi, shilling, rand, CFA francs, rupees, pesos and more), with live rates. Merchants show a ✓ Verified badge, their completion rate, release time and limits; new accounts are marked. Each order has a chat with quick questions, your own words and pictures (a payment receipt or a screenshot). Some offers are traps (pay outside escrow, a fake receipt, a third party's account) to teach what to refuse. **Become a merchant:** how P2P merchants and cash agents earn on the spread, what platforms ask of them and the risks, then a practice merchant desk: set a spread, take orders, release only on real payments, cancel and report the fakes, for capped in-game cash and reputation.
+- **Stake and DeFi:** staking plans with their APR; a practice DeFi wallet with swaps, vaults, a bridge, lending, borrowing and a DAO.
+- **Share it:** after every Spot, Perps, Convert, P2P and Stake trade, *Share this trade* makes a card; P&L cards for a coin you hold, an open perpetual, the whole portfolio and a DeFi vault. Each shows the return and prices with your invite link; the dollar amount appears only if the player switches it on. Share to any app, post on X, or keep it in My Gallery.
 
-Assets are grouped as **Coins** (District Coin, BTC, ETH, SOL…) and **Tokens** (Meme Token, LINK, WIF, BONK). Nothing touches a real exchange. Not financial advice.
+Assets are grouped as **Coins** and **Tokens**. Nothing touches a real exchange. Not financial advice.
 
-<p align="center"><img src="screenshots/trade.jpg" alt="Trade screen" width="260"></p>
+<p align="center"><img src="screenshots/trade.jpg" alt="Trade screen" width="220"> <img src="screenshots/share-card.jpg" alt="A P&L share card" width="220"> <img src="screenshots/p2p.jpg" alt="P2P merchants" width="220"> <img src="screenshots/p2p-chat.jpg" alt="The order chat" width="220"></p>
 
 ---
 
 ## 10. In-game economy
 
-**Currency.** In-game dollars (practice money). Shown as one balance with a split: **earned** and **topped up**. Earned money is spent first. Nothing can be withdrawn.
+**Currency.** In-game dollars (practice money). Shown as one balance with a split: **earned** and **topped up**. Earned money is spent first. Nothing can be withdrawn. The Balance sheet lists recent moves (a trade shows how much of what, at what price) and lets a player **watch** up to three public wallet addresses on Base or NEAR, read straight from the chain. Watch-only: pasting a seed phrase or a private key is refused and wiped, never stored or sent.
 
 | Sources | Sinks |
 | --- | --- |
@@ -356,6 +374,8 @@ Nothing is rolled when you press a button: a visit is fixed by the resident, the
 - **Greet** people you pass. **Invites** with a referral link or a **photo card** with a code to scan: the friend gets a $100 welcome gift, you get $50 when they join and $150 when they pass a course (up to 25 friends), and Profile tracks link opens, joins, active friends and the month's top inviters. **Share on 𝕏** for CV and certificates.
 - **Friendships with residents:** four levels, built by showing up (see the town economy).
 - **Online pill** shows who is in the city.
+- **Passing cards:** walk past a resident or a real player and a small card says who they are and what they are doing; tap it for the full profile.
+- **Quick replies** above the typing box in Messages: a greeting, thanks or a question in one tap, following what was just said.
 
 ---
 

@@ -692,6 +692,30 @@
       "body": "Answers are now big lettered keys in the city's own style, with a coin when you earn and Zahra's reply beside every question.",
       "go": "panel:learn",
       "push": false
+    },
+    {
+      "id": "u1201-menu-tidy",
+      "title": "A tidier menu and clearer metro signs",
+      "body": "The menu opens with your four quick keys in one row, then your wallet, needs and streak, then every other key in a neat grid. Settings has a proper gear, metro signs read the right way round from both sides, and the stations show a big M.",
+      "push": false
+    },
+    {
+      "id": "u1201-leaderboard-claim",
+      "title": "New: Leaderboard under Players, with weekly prizes to claim",
+      "body": "Players now has a Leaderboard: graduates who passed every lesson, then everyone on the way, counting the lessons you have already passed. Last week's top 3 tap Claim for an in-game cash prize.",
+      "go": "players"
+    },
+    {
+      "id": "u1201-mirrors-clear-air",
+      "title": "Clear skies and real mirrors at home",
+      "body": "The haze is gone: winter is a light frost now, with a clear blue horizon. Your home has a sharp full-length mirror: stand in front of it and tap Mirror selfie to save a picture to My Gallery. The salon mirrors are sharp too.",
+      "push": false
+    },
+    {
+      "id": "u1201-controls-online",
+      "title": "Driving keys you can see through, and who is online",
+      "body": "Settings has a Driving keys slider to make the gas, brake and stick see-through while you drive. The cab card is smaller on phones, the move stick shows on computers too, and the green pill shows who is online now and how many played today.",
+      "push": false
     }
   ]
 }

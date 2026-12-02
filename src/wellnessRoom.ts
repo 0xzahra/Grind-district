@@ -9,9 +9,7 @@ import { boxes, type Floor, type HallCtx } from './halls.ts'
 import { hallCrowd, standing, type CrowdSpot } from './hallCrowd.ts'
 import { houseplantGeometry, houseplantMaterial } from './trees.ts'
 import { placeGoods, TINTS, type Placed } from './groceries.ts'
-import { Reflector } from 'three/examples/jsm/objects/Reflector.js'
-import { getSave } from './state.ts'
-import { liteOn } from './deviceTier.ts'
+import { sharpMirror } from './mirror.ts'
 
 type B = [number, number, number, number, number, number, number?]
 export type WellnessRoom = 'salon' | 'therapy' | 'clinic'
@@ -53,25 +51,14 @@ export function buildWellness(c: HallCtx, h: { open: (room: WellnessRoom) => voi
   label('Clinic', 'skin · teeth', 0.42, 4.7, -Math.PI / 2)
 
   // ---- the salon (north): two styling stations at lit mirrors, a hood dryer, a basin, products
-  // One long mirror over both stations: a real reflection on Medium and High (rendered at a modest size),
-  // a painted one on Low and in Light mode, where a second view of the room each frame costs too much.
+  // One long mirror over both stations: a real reflection at the screen's own sharpness (mirror.ts), drawn only
+  // while someone stands near enough to see it.
   {
     const mw = 4.3, mh = 1.35, mx = 3.9, my = 1.72, mz = -6.79
     put('chrome', mx, my - mh / 2 - 0.04, mz - 0.01, mw + 0.1, mh + 0.08, 0.03)
-    if (!liteOn() && getSave().graphics !== 'low') {
-      const r = new Reflector(new THREE.PlaneGeometry(mw, mh), { textureWidth: 640, textureHeight: 200, color: 0xc8d2d6, clipBias: 0.003 })
-      r.position.set(mx, my, mz + 0.012)
-      r.userData.ghost = true
-      c.group.add(r)
-    } else {
-      const fake = c.canvasTex(512, 160, (g) => {
-        const gr = g.createLinearGradient(0, 0, 0, 160); gr.addColorStop(0, '#e9eef0'); gr.addColorStop(1, '#c9d1d4'); g.fillStyle = gr; g.fillRect(0, 0, 512, 160)
-        g.fillStyle = 'rgba(46,58,54,0.55)'; for (const x of [130, 370]) { g.fillRect(x - 34, 70, 68, 90); g.fillRect(x - 40, 60, 80, 16) } // the chairs, reflected
-        g.fillStyle = 'rgba(185,138,90,0.45)'; g.fillRect(0, 128, 512, 32) // the floor
-        g.fillStyle = 'rgba(255,255,255,0.35)'; for (const x of [60, 300]) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 46, 0); g.lineTo(x - 30, 160); g.lineTo(x - 76, 160); g.fill() }
-      })
-      const m = c.add(new THREE.PlaneGeometry(mw, mh), new THREE.MeshStandardMaterial({ map: fake, roughness: 0.15, metalness: 0.3 }), mx, my, mz + 0.012, false); m.castShadow = false
-    }
+    const r = sharpMirror(mw, mh)
+    r.position.set(mx, my, mz + 0.012)
+    c.group.add(r)
   }
   for (const x of [2.6, 5.2]) {
     const z = -6.75

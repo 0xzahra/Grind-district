@@ -46,8 +46,22 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
     g.fillStyle = '#0f1a14'; g.font = '900 52px "Inter Variable", Inter, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('M', 56, 60)
     g.fillStyle = '#ffffff'; g.font = '700 46px "Inter Variable", Inter, system-ui, sans-serif'; g.textAlign = 'left'; g.fillText(txt, 112, 60)
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace
-    return new THREE.MeshStandardMaterial({ map: t, roughness: 0.5, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.3, side: THREE.DoubleSide })
+    return new THREE.MeshStandardMaterial({ map: t, roughness: 0.5, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.3 })
   }
+  // A sign face on both sides, back to back in one mesh, so the name reads the right way round from behind too
+  // (a single double-sided face shows it mirrored).
+  const twoFace = (w: number, h: number) => mergeGeometries([new THREE.PlaneGeometry(w, h), new THREE.PlaneGeometry(w, h).rotateY(Math.PI)])!
+  // The big M on the ticket hall's totem, both faces, merged for every hall into one draw.
+  const mFaces: THREE.BufferGeometry[] = []
+  const mMat = (() => {
+    const c = document.createElement('canvas'); c.width = 128; c.height = 128
+    const g = c.getContext('2d')!
+    g.fillStyle = '#1fb85a'; g.fillRect(0, 0, 128, 128)
+    g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = 6; g.strokeRect(9, 9, 110, 110)
+    g.fillStyle = '#ffffff'; g.font = '900 84px "Inter Variable", Inter, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('M', 64, 70)
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace
+    return new THREE.MeshStandardMaterial({ map: t, roughness: 0.45, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.35 })
+  })()
   // Platform canopies and ticket-hall roofs are solid light metal: see-through glass read as a blue slab floating over the sea.
   const roofM = new THREE.MeshStandardMaterial({ color: 0xe6e9ec, roughness: 0.45, metalness: 0.35 })
   // Street entrances (in the city): a ticket hall at the foot of a real staircase up to the platform, with ticket
@@ -80,8 +94,15 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
     for (const sx of [-0.2, 0.55, 1.3]) { put('metal', 0.18, 1.0, 0.7, x0 + sx, 0.5, fz + 0.1); put('green', 0.2, 0.05, 0.3, x0 + sx, 1.02, fz - 0.05) }
     put('metal', 0.14, 4.2, 0.14, x0 + 2.9, 2.1, fz - 2.2)
     put('green', 0.9, 0.9, 0.12, x0 + 2.9, 4.4, fz - 2.2)
+    for (const side of [1, -1]) {
+      const g = new THREE.PlaneGeometry(0.84, 0.84)
+      if (side < 0) g.rotateY(Math.PI)
+      const lx = x0 + 2.9, lz = fz - 2.2 + side * 0.065
+      g.rotateY(p.h).translate(p.x + lx * c + lz * sn, 4.4, p.z - lx * sn + lz * c)
+      mFaces.push(g)
+    }
     // the station's name over the hall's front, lit, readable from the street
-    const board = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.74), signTex(`${title} · Tickets`))
+    const board = new THREE.Mesh(twoFace(3.4, 0.74), signTex(`${title} · Tickets`))
     board.position.set(p.x + x0 * c + (fz - 1.92) * sn, 3.62, p.z - x0 * sn + (fz - 1.92) * c); board.rotation.y = p.h + Math.PI
     board.userData.ghost = true; board.raycast = () => undefined; group.add(board)
     // where the hall's door is, in the world: the spot players walk up to
@@ -95,7 +116,7 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
     const edge = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.02, 34), new THREE.MeshStandardMaterial({ color: 0xf2c230, roughness: 0.6 })); edge.position.set(1.95, DECK + 0.04, 0); sg.add(edge)
     const roof = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.12, 30), roofM); roof.position.set(3.4, DECK + 3.3, 0); sg.add(roof)
     for (const z of [-13, -4, 5, 13]) { const c = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.3, 0.14), steel); c.position.set(5.2, DECK + 1.65, z); sg.add(c) }
-    const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.8), signTex(st.title)); sign.position.set(5.12, DECK + 2.4, 0); sign.rotation.y = -Math.PI / 2; sg.add(sign)
+    const sign = new THREE.Mesh(twoFace(3.6, 0.8), signTex(st.title)); sign.position.set(5.12, DECK + 2.4, 0); sign.rotation.y = -Math.PI / 2; sg.add(sign)
     sg.position.set(p.x, 0, p.z); sg.rotation.y = p.h
     sg.traverse((o) => { o.userData.ghost = true; o.castShadow = true })
     group.add(sg)
@@ -103,7 +124,7 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
     if (!AWAY.includes(st.id)) {
       const totem = new THREE.Group()
       const post = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.8, 0.16), steel); post.position.y = 1.4; totem.add(post)
-      const board = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.4), signTex(st.title)); board.position.y = 2.6; totem.add(board)
+      const board = new THREE.Mesh(twoFace(1.8, 0.4), signTex(st.title)); board.position.y = 2.6; totem.add(board)
       totem.position.set(st.street[0] + 1.4, 0, st.street[1]); totem.lookAt(0, 0, 0); totem.position.y = 0
       totem.traverse((o) => { o.userData.ghost = true })
       group.add(totem)
@@ -121,6 +142,12 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
       const mesh = new THREE.Mesh(mergeGeometries(parts[k]), mats[k])
       for (const g of parts[k]) g.dispose()
       mesh.castShadow = true; mesh.receiveShadow = true; mesh.userData.ghost = true; mesh.raycast = () => undefined
+      group.add(mesh)
+    }
+    if (mFaces.length) {
+      const mesh = new THREE.Mesh(mergeGeometries(mFaces), mMat)
+      for (const g of mFaces) g.dispose()
+      mesh.userData.ghost = true; mesh.raycast = () => undefined
       group.add(mesh)
     }
   }

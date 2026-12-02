@@ -1121,7 +1121,7 @@ export function createWorld(options: {
   const duskSky = new THREE.Color(0x4a3568)
   const duskLow = new THREE.Color(0xe8955a)
   const daySky = new THREE.Color(0x4a9df0)
-  const dayLow = new THREE.Color(0xd6e4ee)
+  const dayLow = new THREE.Color(0xbcd4ea) // a clear blue horizon: the old near-white one read as haze
   const tmpA = new THREE.Color()
   const tmpB = new THREE.Color()
   const sunDay = new THREE.Color(0xffd29c)
@@ -1144,7 +1144,7 @@ export function createWorld(options: {
     fog.color.copy(tmpB).lerp(nightLow, (1 - afterglow) * 0.6)
     // Clear air: the city is sharp to the edge by day; only the far horizon fades a little (it hides where the
     // world ends). A touch more at dusk and night for depth.
-    fog.density = 0.003 - day * 0.0021 + dusk * 0.0004
+    fog.density = 0.003 - day * 0.0024 + dusk * 0.0004
     // Day: softer sun (Zahra: too bright). Night: lamps. Dusk: warm amber.
     const up = Math.max(0.35, Math.abs(elev))
     const side = Math.cos(angle) * (elev >= 0 ? 1 : -1)

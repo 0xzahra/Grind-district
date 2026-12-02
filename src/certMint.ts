@@ -141,24 +141,27 @@ async function solanaLookup(course: string): Promise<Minted | null> {
 
 export function renderMint(root: HTMLElement, course: SkillId, certId: string): void {
   root.replaceChildren()
-  if (!evmMintOn() && !nearMintOn() && !solanaMintOn()) return
+  // Base first (the owner's choice, 1 Dec): mainnet chains only on this screen. NEAR shows when it is on mainnet;
+  // the NEAR test network and the Solana devnet record are no longer offered here.
+  const nearHere = nearMintOn() && NEAR_NET !== 'testnet'
+  if (!evmMintOn() && !nearHere) return
   root.removeAttribute('style')
   root.classList.add('gd-mint')
   const head = el('div', '', 'gm-head')
   const title = el('p', 'Mint as NFT', 'gm-title')
   const seal = el('span', 'Soulbound · no money value', 'gm-seal')
   head.append(title, seal)
-  const note = el('p', 'A short exam first, graded on the server. Then this certificate is written to the chain you pick. On Base, the other EVM chains and NEAR it goes into your own wallet and stays there: it cannot be sold or moved. On Solana devnet the game records it for you, with no wallet needed.', 'gm-note')
+  const note = el('p', 'A short exam first, graded on the server. Then this certificate is minted on Base (or another chain you pick) into your own wallet, and it stays there: it cannot be sold or moved. The public certificate page shows it as verified.', 'gm-note')
   const more = el('details', '', 'gm-more')
   const sum = el('summary', 'Fees and what goes on-chain')
-  more.append(sum, el('p', 'You pay the network fee yourself on Base, Arbitrum, OP Mainnet, Robinhood Chain (ETH), Polygon (POL), BNB Chain (BNB), or 0.05 NEAR attached for storage on NEAR, unused part refunded. On those chains your name, @username, course and issue time become public on-chain. On Solana devnet the game writes a certificate record (not a token NFT) and pays the test-network fee: no wallet and no fee from you, and no name on-chain. One certificate per course on each chain.'))
+  more.append(sum, el('p', 'You pay the network fee yourself, usually a few cents: ETH on Base, Arbitrum, OP Mainnet and Robinhood Chain, POL on Polygon, BNB on BNB Chain, or 0.05 NEAR attached for storage on NEAR (unused part refunded). Your name, @username, course and issue time become public on-chain. One certificate per course on each chain.'))
   const pick = el('div', '', 'gm-picks'); pick.setAttribute('role', 'radiogroup'); pick.setAttribute('aria-label', 'Chain')
   const status = el('p', '', 'gm-status'); status.setAttribute('role', 'status')
   const act = el('div', '', 'gm-act')
   const panel = el('div', '', 'gm-panel'); panel.append(status, act)
   root.append(head, note, more, pick, panel)
-  // NEAR first: it is the chain the core loop and the README walk through; the EVM chains stay one tap away.
-  let chain: ChainKey = nearMintOn() ? 'near' : EVM[0]!.key
+  // Base first: the primary chain for certificates; the others stay one tap away.
+  let chain: ChainKey = EVM.find((c) => c.key === 'base')?.key ?? EVM[0]?.key ?? 'near'
   const evmOf = (k: ChainKey) => EVM.find((c) => c.key === k) ?? null
   const labelOf = (k: ChainKey) => (k === 'near' ? (NEAR_NET === 'testnet' ? 'NEAR testnet' : 'NEAR') : k === 'solana' ? 'Solana devnet' : evmOf(k)?.label ?? k)
   const logo = (k: ChainKey, cls = 'gm-logo') => { const i = el('span', '', cls); i.innerHTML = CHAIN_LOGOS[k] ?? ''; return i }
@@ -179,19 +182,13 @@ export function renderMint(root: HTMLElement, course: SkillId, certId: string): 
   if (EVM.length) {
     pick.append(el('p', 'Game wallet · one address on every chain', 'gm-group'))
     const grid = el('div', '', 'gm-grid')
-    for (const c of EVM) grid.append(chip(c.key, `Gas in ${c.native}`, c.color))
+    for (const c of EVM) grid.append(chip(c.key, c.key === 'base' ? `Recommended · gas in ${c.native}` : `Gas in ${c.native}`, c.color))
     pick.append(grid)
   }
-  if (nearMintOn()) {
+  if (nearHere) {
     pick.append(el('p', 'NEAR wallet', 'gm-group'))
     const grid = el('div', '', 'gm-grid')
-    grid.append(chip('near', NEAR_NET === 'testnet' ? 'Free test network' : '0.05 NEAR storage', '#00ec97'))
-    pick.append(grid)
-  }
-  if (solanaMintOn()) {
-    pick.append(el('p', 'Solana · recorded by the game', 'gm-group'))
-    const grid = el('div', '', 'gm-grid')
-    grid.append(chip('solana', 'No wallet or fee needed', '#9945ff'))
+    grid.append(chip('near', '0.05 NEAR storage', '#00ec97'))
     pick.append(grid)
   }
   mark()

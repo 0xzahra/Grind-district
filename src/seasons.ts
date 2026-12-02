@@ -17,7 +17,9 @@ export const SEASONS: Record<SeasonId, { title: string; leaf: number; leafGlow: 
   spring: { title: 'Spring', leaf: 0xdcffc4, leafGlow: 0x3a5a20, leafGlowK: 0.12, sun: 1.0, sunTint: 0xfff6e8, fogTint: 0xdfeee6, snow: 0, fall: 'petals', arrive: 'Spring in Grind District: fresh leaves and blossom in the air.' },
   summer: { title: 'Summer', leaf: 0xffffff, leafGlow: 0x000000, leafGlowK: 0, sun: 1.08, sunTint: 0xfff0d0, fogTint: 0xf0e8d8, snow: 0, fall: null, arrive: 'Summer: long bright days. The beach and the park pools are calling.' },
   autumn: { title: 'Autumn', leaf: 0xffb060, leafGlow: 0xb8480c, leafGlowK: 0.55, sun: 0.94, sunTint: 0xffd9a8, fogTint: 0xe8d8c4, snow: 0, fall: 'leaves', arrive: 'Autumn: the leaves are turning gold and red, and drifting down.' },
-  winter: { title: 'Winter', leaf: 0xf2f6fa, leafGlow: 0xe8eef4, leafGlowK: 0.36, sun: 0.82, sunTint: 0xdfe9ff, fogTint: 0xdfe6ee, snow: 1, fall: 'snow', arrive: 'Winter: snow on the trees and the streets. Wrap up warm.' },
+  // Winter is a light frost, not a white wash: the leaves keep their green with a cool sheen (a strong white glow
+  // on every tree read as haze over the whole city).
+  winter: { title: 'Winter', leaf: 0xe2efe6, leafGlow: 0xdfe9f2, leafGlowK: 0.1, sun: 0.95, sunTint: 0xe8efff, fogTint: 0xc9dcee, snow: 1, fall: 'snow', arrive: 'Winter: frost on the trees and snow in the air. Wrap up warm.' },
 }
 
 /** Climate scenarios: warming since 1850-1900, sea-level rise since 1995-2014 (global means, IPCC AR6). */
@@ -160,7 +162,7 @@ export function createSeasons(scene: THREE.Scene, o: { foliage: THREE.Material; 
       foliage.emissive.setHex(S.leafGlow); foliage.emissiveIntensity = S.leafGlowK * (1 - night * 0.8)
       // Ground: snow in winter (a cool white glow, dimmed at night), parched in heat.
       o.ground.color.copy(groundBase).lerp(tmp2.setHex(0xe6d2a6), C.heat * 0.5)
-      o.ground.emissive.setHex(0xdfe8f2); o.ground.emissiveIntensity = S.snow * 0.2 * (1 - night * 0.75)
+      o.ground.emissive.setHex(0xdfe8f2); o.ground.emissiveIntensity = S.snow * 0.07 * (1 - night * 0.75)
       ground.visible = season() === 'autumn'
       sun.color.multiply(tmp.setHex(S.sunTint)).lerp(tmp2.setHex(0xffc27a), C.heat * 0.25).lerp(tmp2.setHex(0xbcd4ff), E.cool * 0.3)
       sun.intensity *= S.sun * (1 + C.heat * 0.12)

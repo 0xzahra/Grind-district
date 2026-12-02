@@ -28,6 +28,7 @@ import { paintSchedule } from './events.ts'
 import { ergoChairGeometry, paintCandles, paintDepth, paintHeatmap, paintMovers, paintTicker, setWallQuotes } from './tradingFloor.ts'
 import { markPrice } from './perps.ts'
 import { liveChange } from './livePrices.ts'
+import { wallMirror } from './mirror.ts'
 
 // The trading floor's walls show the Trade screen's own prices and day moves (live where there is a feed).
 setWallQuotes((id) => { const price = markPrice(id); return price > 0 ? { price, change: liveChange(id) } : null })
@@ -365,6 +366,13 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
         box(0.66, 0.06, 1.46, std(0x4a3426, 0.7), WX, WZ, 2.2, false),
       ]) wardrobe.attach(part)
       use({ id: 'closet', x: WX + 0.75, z: WZ, r: 0.9, title: 'Closet', body: 'Change bodies and outfits.', enter: 'Open closet', run: () => hooks.openPanel('boutique') })
+      // A full-length mirror beside the wardrobe, on the bedroom side of the dining wall: dress, then a mirror selfie.
+      {
+        const mg = wallMirror(trim)
+        mg.position.set(-2.52, 0, 6.3); mg.rotation.y = Math.PI / 2
+        group.add(mg)
+        use({ id: 'mirror', x: -1.35, z: 6.3, r: 0.9, title: 'Mirror', body: 'A clear full-length mirror. Strike a pose.', enter: 'Mirror selfie', run: () => { window.dispatchEvent(new CustomEvent('gd:mirror-shot', { detail: { mirror: mg } })) } })
+      }
       use({ id: 'key', x: -9.2, z: -3.4, r: 0.8, title: 'Key hook', body: getSave().houseClaimed ? 'The key is yours.' : 'The room is empty until you claim it.', enter: 'Take the key', run: () => hooks.toast(claimHouse().message) })
       // Bedroom (S middle): round bed, side tables, and the Grind desk (the laptop where you work online).
       // Sleep ON the bed: feet at the foot of the mattress, head on the pillow by the headboard (south wall).

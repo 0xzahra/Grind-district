@@ -5269,3 +5269,51 @@ html body #sheet .sheet-card button.ghost.choice.lx-answer:has(.lx-coin) { paddi
 .lb-row .lb-n { flex: none; font-size: 12px; opacity: 0.8; }
 .lb-row.lb-empty, .lb-list .lb-empty { padding: 8px 2px; font-size: 13px; background: none; border: 0; box-shadow: none; }
 .lb-fine { font-size: 11.5px; line-height: 1.4; margin: 4px 0 8px; }
+/* The menu, top to bottom: the four quick keys in one row, then the cards (streak, wallet, needs), then the round
+   keys in a tidy 3 x 3 grid with room for every label. Phones and computers alike. */
+html body #nav.cc .cc-quad { grid-column: 1 / -1 !important; grid-row: auto !important; order: 0 !important; aspect-ratio: auto !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; padding: 10px !important; gap: 8px !important; }
+html body #nav.cc .cc-quad .cc-btn { min-height: 62px !important; }
+html body #nav.cc .cc-wide { order: 1 !important; }
+html body #nav.cc .cc-item { order: 2 !important; grid-column: span 2 !important; }
+html body #nav.cc .cc-grid, html body #nav.cc .cc-grid.few { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
+html body #nav.cc .cc-item .cc-label { font-size: 11.5px !important; }
+
+/* Players: two tabs, who is online now and the lessons leaderboard; the Claim key for last week's top 3. */
+#gd-modal .pl-tabs { display: flex; gap: 6px; margin: 2px 0 10px; padding: 4px; border-radius: 14px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(216, 180, 106, 0.28); }
+#gd-modal .pl-tabs .pl-tab { flex: 1; min-height: 40px; border-radius: 10px; font-weight: 700; font-size: 14px; background: transparent; border: 0; box-shadow: none; color: inherit; opacity: 0.72; }
+#gd-modal .pl-tabs .pl-tab.on { opacity: 1; background: linear-gradient(180deg, #f3dc9f, #c99d47); color: #1d1b17; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 2px 0 rgba(90, 64, 20, 0.45); }
+#gd-modal .pl-board .lx-sub { display: none; }
+#gd-modal .pl-board .lb { padding: 0; }
+.lb-prize-words { display: flex; flex-direction: column; gap: 2px; }
+.lb-prize .lb-claim { margin-top: 10px; align-self: stretch; min-height: 46px; padding: 0 18px; border-radius: 12px; border: 0; font: 800 16px var(--sys, system-ui); color: #0e2a14; background: linear-gradient(180deg, #67f39a, #23b85c); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 4px 0 #13803d, 0 8px 18px rgba(35, 184, 92, 0.3); cursor: pointer; }
+.lb-prize .lb-claim:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 1px 0 #13803d; }
+.lb-prize .lb-claim:disabled { opacity: 0.6; }
+.lb-ok { color: #2bd46b; font-weight: 800; font-size: 12px; }
+html[data-ui='light'] #gd-modal .pl-tabs { background: rgba(70, 56, 34, 0.06); border-color: rgba(70, 56, 34, 0.2); }
+html[data-ui='light'] #gd-modal .lb-row { background: rgba(70, 56, 34, 0.05); border-color: rgba(70, 56, 34, 0.16); box-shadow: none; }
+html[data-ui='light'] #gd-modal .lb-row.me { background: rgba(216, 180, 106, 0.22); border-color: #c99d47; }
+html[data-ui='light'] #gd-modal .lb-row .lb-pos { color: #8a6420; }
+html[data-ui='light'] #gd-modal .lb-ok { color: #16994a; }
+/* The online pill: the live count in bold, then "online · N today" in a smaller, softer weight. */
+#online-chip b { font-weight: 800; }
+#online-chip small { font-size: 0.86em; font-weight: 600; opacity: 0.78; }
+
+/* Driving keys transparency (Settings, Driving keys): the pedals, horn and stick while you drive. */
+body.car-drive #drive-pedals, body.car-drive #stick { opacity: var(--drive-alpha, 1); transition: opacity 0.2s ease; }
+body.car-drive #drive-pedals:active, body.car-drive #stick:active { opacity: max(var(--drive-alpha, 1), 0.85); }
+.drive-alpha { display: flex; align-items: center; gap: 12px; padding: 4px 2px; }
+.drive-alpha input[type='range'] { flex: 1; accent-color: #2bd46b; height: 28px; }
+.drive-alpha output { min-width: 44px; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+/* Ride cards on phones: the cab/auto-drive card is smaller and sits higher, so it covers less of the street. */
+@media (pointer: coarse) {
+  html body #auto-drive { top: calc(env(safe-area-inset-top, 0px) + 104px); padding: 5px 5px 5px 11px; gap: 8px; font-size: 12px; max-width: min(78vw, 320px); }
+  html body #auto-drive span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html body #auto-drive .auto-stop { padding: 5px 10px; font-size: 12px; }
+}
+
+/* The MOVE stick on computers too (drag it with the mouse; WASD and the arrows still walk). Same place and look as
+   on phones, a little smaller; it hides with the menu and in a cab as it does there. */
+@media (pointer: fine) {
+  body:not(.touch) #stick { display: block; width: 104px; height: 104px; left: auto; right: max(20px, env(safe-area-inset-right)); bottom: 20px; }
+  body.cab-ride:not(.touch) #stick { display: none !important; }
+}

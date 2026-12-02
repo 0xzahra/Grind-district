@@ -61,7 +61,7 @@ import { CITIZENS } from './citizens.ts'
 import { blocked, CITY_LIMIT, PLAYER_R, resolveCollision, type Obstacle } from './physics.ts'
 import { autoPerformance, integratedGpu, liteOn, noteGpu, noteStruggling, setLiteNow } from './deviceTier.ts'
 import { onActivity, subscribe, setTime, getSave, balanceSplit, loadSave, rememberPlace, rememberHome, setGraphics, tickMarket, spendInGame, bonusXp, isAccountBound } from './state.ts'
-import { mountUi } from './ui.ts'
+import { mountUi, applyDriveAlpha } from './ui.ts'
 import { claimDaily, loginState } from './luxury.ts'
 import { createWorld, districtName, type Hotspot } from './world.ts'
 import { createInteriors, STREET } from './interiors.ts'
@@ -665,6 +665,7 @@ const apiAgents = createRemoteAgents(scene)
       try { return hi ? (big ??= createPortrait(renderer!, () => avatar.object, { w: 720, h: 1200 }))(yaw, into) : shot(yaw, into) } finally { if (posed && person) { person.position.y = py; person.rotation.x = rx } }
     }
   })()
+  applyDriveAlpha()
   const ui = mountUi(sheet, toast, {
     rank: must('#pill-rank'),
     place: must('#pill-place'),
@@ -1116,6 +1117,23 @@ const apiAgents = createRemoteAgents(scene)
   // The other cameras, from Gadgets: the phone (a selfie or a photo of the view) and the computer (record a clip).
   window.addEventListener('gd:selfie', () => { ui.close(); setCC(false); startSelfie() })
   window.addEventListener('gd:photo', () => { ui.close(); setCC(false); takeShot() })
+  // Mirror selfie: stand in front of the glass facing it, frame the reflection over your shoulder, and save the
+  // picture to My Gallery like any photo.
+  window.addEventListener('gd:mirror-shot', (e) => {
+    const m = (e as CustomEvent<{ mirror?: THREE.Object3D }>).detail?.mirror
+    if (!m) return
+    ui.close(); setCC(false)
+    m.updateWorldMatrix(true, false)
+    const c = new THREE.Vector3().setFromMatrixPosition(m.matrixWorld)
+    const n = new THREE.Vector3(0, 0, 1).transformDirection(m.matrixWorld); n.y = 0; n.normalize()
+    // You stand a little left of the glass and the camera looks in from your right shoulder, so your reflection
+    // shows beside you instead of hiding behind your own back.
+    const side = new THREE.Vector3(-n.z, 0, n.x)
+    pos.x = c.x + n.x * 1.1 - side.x * 0.22; pos.z = c.z + n.z * 1.1 - side.z * 0.22
+    avatar.object.rotation.y = Math.atan2(n.x, n.z) // the figure's front is its local -z: this turns it to the glass
+    debugView = [[c.x + n.x * 2.75 + side.x * 1.0, c.y + 1.55, c.z + n.z * 2.75 + side.z * 1.0], [c.x - side.x * 0.1, c.y + 1.05, c.z - side.z * 0.1]]
+    window.setTimeout(() => { takeShot(); window.setTimeout(() => { debugView = null }, 900) }, 500)
+  })
   window.addEventListener('gd:skit', () => { ui.close(); setCC(false); startSkit() })
   const startSkit = () => void import('./skit.ts').then((m) => m.openSkit({
     canvas, logo: shotLogo, onFrame: (fn) => { afterRender = fn }, toast: (t) => ui.toast(t),
@@ -1259,7 +1277,7 @@ const apiAgents = createRemoteAgents(scene)
   const sheetTitle = must<HTMLElement>('#cc-sheet-title')
   const sheetBody = must<HTMLElement>('#cc-sheet-body')
   const paintStatus = () => {
-    must('#cc-balance').textContent = `$${getSave().ledger.toFixed(2)}`
+    must('#cc-balance').textContent = `$${getSave().ledger.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
     {
       const jobId = getCareer().job
       const jobTitle = jobId ? (JOBS.find((j) => j.id === jobId)?.title ?? '') : ''
@@ -1459,7 +1477,7 @@ const apiAgents = createRemoteAgents(scene)
         const row = el('div', '', 'wal-tx')
         const ab = a.label.replace(/[^A-Za-z ]/g, ' ').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '$'
         // A trade says how much of what, at what price: "0.0021 BTC at $64,281.50".
-        const deal = a.kind === 'trade' ? (a.detail.match(/:\s*(.+? at \$[\d,.]+)/)?.[1] ?? a.detail.match(/practice at (\$[\d,.]+)/)?.[1]?.replace(/^/, 'at ') ?? '') : ''
+        const deal = a.kind === 'trade' ? (a.detail.match(/:\s*(.+? at \$[\d,]+(?:\.\d+)?)/)?.[1] ?? a.detail.match(/practice at (\$[\d,]+(?:\.\d+)?)/)?.[1]?.replace(/^/, 'at ') ?? '') : ''
         const nm = el('div'); nm.append(el('b', a.label), el('small', deal ? `${when(a.at)} · ${deal}` : when(a.at)))
         row.append(el('span', ab, 'wal-tx-ico'), nm, el('span', m ? `${sign}$${m[2]}` : '', `wal-tx-amt${sign === '+' ? ' in' : sign === '-' ? ' out' : ''}`))
         recent.append(row)
@@ -1789,16 +1807,17 @@ const apiAgents = createRemoteAgents(scene)
   const onlineChip = document.createElement('button')
   onlineChip.type = 'button'; onlineChip.id = 'online-chip'; onlineChip.className = 'pill'; onlineChip.hidden = true
   let onlineNow = 1
-  // The pill shows players active today (from the city stats), never fewer than are online this minute.
-  // The pill shows everyone who has ever opened the game (once per browser); until that count loads, the
-  // players active today, and never fewer than are online this minute.
+  // The pill is live: how many players are in the city this minute (from the city channel's presence, you
+  // included), then how many played today (the city stats, never fewer than are online). The green dot means live.
   let activeToday = 0
   let visitorsAll = 0
   const paintChip = () => {
-    const n = Math.max(visitorsAll || activeToday, onlineNow)
-    onlineChip.textContent = String(n)
-    onlineChip.setAttribute('aria-label', visitorsAll ? `${n} visitors all time, ${onlineNow} online now` : `${n} active today, ${onlineNow} online now`)
-    onlineChip.title = `${visitorsAll ? `${n} visitors all time` : `${n} active today`} · ${onlineNow} in the city right now. Tap for city stats.`
+    const today = Math.max(activeToday, onlineNow)
+    const now = document.createElement('b'); now.textContent = onlineNow.toLocaleString('en-US')
+    const rest = document.createElement('small'); rest.textContent = ` online${activeToday ? ` · ${today.toLocaleString('en-US')} today` : ''}`
+    onlineChip.replaceChildren(now, rest)
+    onlineChip.setAttribute('aria-label', `${onlineNow} online now${activeToday ? `, ${today} played today` : ''}${visitorsAll ? `, ${visitorsAll} visitors all time` : ''}`)
+    onlineChip.title = `${onlineNow} in the city right now${activeToday ? ` · ${today} played today` : ''}${visitorsAll ? ` · ${visitorsAll.toLocaleString('en-US')} visitors all time` : ''}. Tap for city stats.`
   }
   // Tap: city stats under the pill. Stays open and refreshes on its own until you close it.
   const onlineCard = document.createElement('div'); onlineCard.id = 'online-card'; onlineCard.hidden = true
@@ -2483,6 +2502,7 @@ const apiAgents = createRemoteAgents(scene)
     if (want !== pedalsShown) { pedalsShown = want; drive.show(want) }
     // In a cab the driver drives: the move stick goes away until you get out.
     document.body.classList.toggle('cab-ride', driving && drive.passenger)
+    document.body.classList.toggle('car-drive', driving && !drive.passenger)
     // Places of prayer stay quiet: no holiday confetti in the masjid or the Barakah Club.
     document.body.classList.toggle('in-prayer-space', interiors.inside === 'mosque' || interiors.inside === 'barakah')
   }, 200)

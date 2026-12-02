@@ -316,6 +316,27 @@ const lessonVoiceOn = () => { try { return localStorage.getItem(LESSON_VOICE) !=
 const setLessonVoice = (on: boolean) => { try { localStorage.setItem(LESSON_VOICE, on ? 'on' : 'off') } catch { /* session only */ } }
 const ZAHRA = { gender: 'f', seed: 3, voice: 'zahra' } as const
 
+/** Driving keys transparency (a device setting beside the others, not part of the save): 30% to 100%. */
+const DRIVE_ALPHA = 'gd.drive.alpha'
+export function applyDriveAlpha(v?: number): number {
+  let a = v ?? Number((() => { try { return localStorage.getItem(DRIVE_ALPHA) } catch { return null } })() ?? 100)
+  if (!Number.isFinite(a)) a = 100
+  a = Math.max(30, Math.min(100, Math.round(a)))
+  document.documentElement.style.setProperty('--drive-alpha', String(a / 100))
+  return a
+}
+function driveAlphaRow(): HTMLElement {
+  const row = document.createElement('label'); row.className = 'drive-alpha'
+  const range = document.createElement('input'); range.type = 'range'; range.min = '30'; range.max = '100'; range.step = '5'
+  const out = document.createElement('output')
+  const set = (v: number) => { const a = applyDriveAlpha(v); range.value = String(a); out.textContent = `${a}%`; try { localStorage.setItem(DRIVE_ALPHA, String(a)) } catch { /* private mode */ } }
+  const now = applyDriveAlpha(); range.value = String(now); out.textContent = `${now}%`
+  range.setAttribute('aria-label', 'Driving keys transparency')
+  range.addEventListener('input', () => set(Number(range.value)))
+  row.append(range, out)
+  return row
+}
+
 export function mountUi(
   sheet: HTMLElement,
   toastNode: HTMLElement,
@@ -846,7 +867,10 @@ export function mountUi(
         const zSay = para(live ? (missed.has(questionIndex) ? 'Have another go, it is free.' : `Worth +${money(shares[questionIndex] ?? 0)} on the first try.`) : '', 'lx-zahra-say')
         zSay.setAttribute('aria-live', 'polite')
         zahra.append(zFace, zSay)
-        const RIGHT = ['Nice, that is it.', 'Yes, exactly.', 'Spot on.', 'Correct.', 'That is right.']
+        const RIGHT = ['Yes! That is it. Well done.', 'Brilliant, you got it.', 'Spot on. Keep going.', 'Correct! You are on fire.', 'That is right. I am proud of you.']
+        // Wrong: a light telling-off, corrective, never harsh. Then the hint, and the retry is free.
+        const WRONG = ['Hmm, no. Read it again, slowly.', 'Not that one. Come on, you know this.', 'Ah ah, not quite. Focus, then try again.', 'Wrong one, my friend. Look at the hint.']
+        const say = (line: string) => { if (lessonVoiceOn()) speak(line, ZAHRA) }
         const advance = () => { if (!wrap.isConnected) return; if (questionIndex < total - 1) showExercise(questionIndex + 1); else submitNow() }
         const answer = (node: HTMLButtonElement, choiceIndex: number) => {
           if (settled) return
@@ -859,14 +883,18 @@ export function mountUi(
             if (got) { const coin = document.createElement('span'); coin.className = 'lx-coin'; coin.textContent = `+${money(got)}`; coin.setAttribute('aria-hidden', 'true'); node.append(coin) }
             wrap.querySelectorAll<HTMLButtonElement>('[data-c]').forEach((peer) => { peer.disabled = true })
             zahra.classList.remove('oops'); zahra.classList.add('yay')
-            zSay.textContent = `${RIGHT[(questionIndex + choiceIndex) % RIGHT.length]}${got ? ` +${money(got)}` : ' It counts for your CV.'}`
+            const praise = RIGHT[(questionIndex + choiceIndex) % RIGHT.length]!
+            zSay.textContent = `${praise}${got ? ` +${money(got)}` : ' It counts for your CV.'}`
+            say(praise)
             window.dispatchEvent(new CustomEvent('gd:gesture', { detail: 'nod' }))
             window.setTimeout(advance, 1100)
           } else {
             missed.add(questionIndex)
             node.classList.add('is-wrong', 'lx-shake'); node.disabled = true
             zahra.classList.remove('yay'); zahra.classList.add('oops')
-            zSay.textContent = `Not quite. ${question.hint} Try again, it is free.`
+            const scold = WRONG[(questionIndex + choiceIndex + missed.size) % WRONG.length]!
+            zSay.textContent = `${scold} ${question.hint} Try again, it is free.`
+            say(`${scold} ${question.hint}`)
           }
         }
         if (live) { wrap.classList.add('lx-live'); wrap.append(zahra) }
@@ -924,6 +952,7 @@ export function mountUi(
             const focus = outcome.focus ? ' Focus added a quarter.' : ''
             const bonus = days > 1 ? ` ${days}-day lesson streak.` : ''
             finish(`Filed to your CV.${focus}${bonus}${extra}`, outcome.rankedUp)
+            if (lessonVoiceOn()) speak(firstPass ? 'You passed your first lesson! It is on your CV now, with a certificate. Well done.' : days > 1 ? `Passed! That is a ${days} day streak. Keep it going.` : 'You passed! Filed to your CV. Well done.', ZAHRA)
             // First pass: straight to the payoff, the CV with this course on it and the certificate on top.
             if (firstPass) { open('profile'); void openCertificate(id, { first: true }); return }
             showCourse(id)
@@ -1576,6 +1605,9 @@ export function mountUi(
         on: 'Light: smoothest on any phone or computer. The city draws at 1x with one street light, fewer far-away people and cars, and no wind in the trees.',
         off: 'Full: every detail your Graphics setting allows. Sharpness still eases off a little while frames run long, so the city does not freeze.',
       } as const)[litePref()] + ' Edge smoothing changes after a reload.', 'muted'),
+      para('Driving keys', 'kicker'),
+      driveAlphaRow(),
+      para('How see-through the gas, brake, horn and stick are while you drive, so they cover less of the road.', 'muted'),
       para('Map', 'kicker'),
       maps,
       para('Comfort', 'kicker'),

@@ -49,9 +49,24 @@ export function openPlayers(d: PlayersDeps): void {
   t.append(count, el('h3', 'Players online', 'gm-title'))
   head.append(t, key('Close', 'gm-ghost', close))
   const where = el('p', '', 'gm-sub pl-where'), list = el('div', '', 'pl-list'), foot = el('div', '', 'pl-foot')
-  card.append(head, where, list, foot)
+  // Two views: who is online now, and the lessons leaderboard (graduates first, then everyone on the way).
+  const tabs = el('div', '', 'pl-tabs')
+  const tOnline = key('Online now', 'pl-tab on', () => showOnline()), tBoard = key('🏆 Leaderboard', 'pl-tab', () => showBoard())
+  tabs.append(tOnline, tBoard)
+  const board = el('div', '', 'pl-board'); board.hidden = true
+  card.append(head, tabs, where, list, foot, board)
   shade.append(card); document.body.append(shade)
+  let boardOn = false
+  const showOnline = () => { boardOn = false; tOnline.classList.add('on'); tBoard.classList.remove('on'); board.hidden = true; where.hidden = list.hidden = foot.hidden = false; paint() }
+  const showBoard = () => {
+    boardOn = true; tBoard.classList.add('on'); tOnline.classList.remove('on'); where.hidden = list.hidden = foot.hidden = true; board.hidden = false
+    count.textContent = 'Lessons · every player'; (t.lastElementChild as HTMLElement).textContent = 'Leaderboard'
+    board.replaceChildren(el('p', 'Loading the board…', 'gm-sub'))
+    void import('./leaderboard.ts').then((m) => { if (boardOn) board.replaceChildren(m.renderLeaderboard(el('span'))) })
+  }
   const paint = () => {
+    if (boardOn) return
+    ;(t.lastElementChild as HTMLElement).textContent = 'Players online'
     const me = d.me(), home = d.atHome(), ps = d.players()
     where.textContent = d.online() ? `${roomLabel(d.myRoom(), me.username)}. Real players have a gold ring at their feet; residents do not.` : 'Not connected to the city right now, so other players cannot be seen. Check your connection.'
     list.replaceChildren()

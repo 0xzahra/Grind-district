@@ -8,6 +8,7 @@ import type { Hotspot } from './world.ts'
 import { animateWater } from './water.ts'
 import { slotKey, spendInGame } from './state.ts'
 import { adjust } from './needs.ts'
+import { wallMirror } from './mirror.ts'
 import { HOMES, LUXE, STYLES, readHomes, saveLayout, styleOf, type HomeId, type Palette, type StyleId } from './homesShop.ts'
 import { buildAirport, buildYacht, type TravelCtx } from './travel.ts'
 import { buildParkLife } from './parkLife.ts'
@@ -139,6 +140,14 @@ function soft(g: THREE.Group, w: number, h: number, d: number, m: THREE.Material
 }
 
 /** One piece of furniture, its front towards +z, standing on y = 0. */
+/** A full-length mirror in each home you can own, on its bedroom floor against a wall, facing the room. */
+const MIRRORS: Partial<Record<string, { x: number; z: number; ry: number; lv: number }>> = {
+  penthouse: { x: 59.62, z: -30.2, ry: -Math.PI / 2, lv: 0 },
+  skyhouse: { x: -91.62, z: -17.5, ry: Math.PI / 2, lv: 1 },
+  mansion: { x: 137.38, z: 148.5, ry: Math.PI / 2, lv: 1 },
+  duplex: { x: 150.5, z: 95.62, ry: Math.PI, lv: 1 },
+}
+
 function piece(kind: Kind, M: Mats): THREE.Group {
   const g = new THREE.Group()
   switch (kind) {
@@ -789,6 +798,14 @@ export function createHomes(scene: THREE.Scene, deps: { toast: (m: string) => vo
       if (p.kind === 'bed') levels[p.lv]!.uses.push({ id: `home-bed-${p.key}`, x: p.x + Math.sin(p.r) * 1.5, z: p.z + Math.cos(p.r) * 1.5, r: 1.1, title: 'Bed', body: 'A proper night\'s sleep.', enter: 'Sleep', use: () => { deps.toast(adjust({ energy: 60 }) || 'Rested.') } })
       if (p.kind === 'island') levels[p.lv]!.uses.push({ id: `home-cook-${p.key}`, x: p.x + Math.sin(p.r + Math.PI / 2) * 1.1, z: p.z + Math.cos(p.r + Math.PI / 2) * 1.1, r: 1.0, title: 'Kitchen', body: 'Cook something good.', enter: 'Cook a meal', use: () => { deps.toast(adjust({ hunger: 45 }) || 'Fed.') } })
       if (p.kind === 'aquarium' || p.kind === 'fireplace') animated.push({ tick: (t) => p.obj!.traverse((c) => { if (c.userData.fish !== undefined) c.position.x = -0.9 + ((c.userData.fish as number) * 0.45 + t * 0.12 * (1 + (c.userData.fish as number) % 2)) % 1.9; if (c.userData.flame) c.scale.y = 0.85 + Math.sin(t * 9) * 0.12 }) })
+    }
+    const mir = plan ? MIRRORS[plan.id] : undefined
+    if (mir && levels[mir.lv]) {
+      const L = levels[mir.lv]!
+      const mg = wallMirror(M.metal)
+      mg.position.set(mir.x, L.y, mir.z); mg.rotation.y = mir.ry
+      L.group.add(mg)
+      L.uses.push({ id: 'home-mirror', x: mir.x + Math.sin(mir.ry) * 1.2, z: mir.z + Math.cos(mir.ry) * 1.2, r: 1.0, title: 'Mirror', body: 'A clear full-length mirror. Strike a pose.', enter: 'Mirror selfie', use: () => { window.dispatchEvent(new CustomEvent('gd:mirror-shot', { detail: { mirror: mg } })) } })
     }
     rebuildObstacles()
     for (const L of levels) for (const u of L.uses) if (u.id === 'home-exit') u.use = () => deps.leave()

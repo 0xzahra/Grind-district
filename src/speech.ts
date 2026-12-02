@@ -9,8 +9,10 @@ const PREF = 'gd.voices'
 const read = () => { try { return localStorage.getItem(PREF) } catch { return null } }
 export const voicesOn = () => read() !== 'off' && typeof speechSynthesis !== 'undefined'
 const clipsOn = () => read() !== 'off'
-// Zahra's lines are recorded with a neural voice (scripts/gen-zahra-voice.py); the key is the same hash of the
-// normalised line. A line without a clip uses the device's voice.
+// Zahra's old recorded lines (scripts/gen-zahra-voice.py) are kept on disk but not played: the owner chose the
+// device's own clear female voice for her (1 Dec), loud and the same voice for every line. Flip this to bring the
+// recordings back.
+const ZAHRA_RECORDED = false
 const norm = (t: string) => t.replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2013\u2014]/g, '-').replace(/\u2026/g, '...').split(/\s+/).filter(Boolean).join(' ').trim().toLowerCase()
 export function clipKey(t: string): string { let h = 0x811c9dc5; for (const ch of norm(t)) { h ^= ch.codePointAt(0)!; h = Math.imul(h, 0x01000193) >>> 0 } return h.toString(16).padStart(8, '0') }
 let clip: HTMLAudioElement | null = null
@@ -68,14 +70,14 @@ export function speak(text: string, who: { gender: 'f' | 'm'; seed?: number; voi
   const name = who.voice ?? 'person'
   // In another language a UI line is spoken once its translation is on screen; other lines stay English.
   if (!isEnglish() && untranslated(text)) return
-  if (who.voice === 'zahra' && ZAHRA_CLIPS.has(clipKey(text))) return speakClip(text, name)
+  if (ZAHRA_RECORDED && who.voice === 'zahra' && ZAHRA_CLIPS.has(clipKey(text))) return speakClip(text, name)
   if (!voicesOn()) return
   let want2 = !isEnglish() && isTranslation(text) ? speechLang().slice(0, 2).toLowerCase() : 'en'
   // No voice for that language on this phone (often Hausa or Yoruba): say the English line instead, in Zahra's
   // recorded voice where there is one, rather than an English voice mangling the other language.
   if (want2 !== 'en' && !hasVoiceFor(want2)) {
     const en = sourceOf(text)
-    if (en) { if (who.voice === 'zahra' && ZAHRA_CLIPS.has(clipKey(en))) return speakClip(en, name); text = en; want2 = 'en' }
+    if (en) { if (ZAHRA_RECORDED && who.voice === 'zahra' && ZAHRA_CLIPS.has(clipKey(en))) return speakClip(en, name); text = en; want2 = 'en' }
   }
   try {
     stopSpeaking()
@@ -89,8 +91,10 @@ export function speak(text: string, who: { gender: 'f' | 'm'; seed?: number; voi
     // A man on a phone with no man's voice (Android often names voices only by language, and they are usually
     // women's): the same voice pitched well down, so men still sound like men.
     const deep = who.gender === 'm' && !manlyName(v)
-    u.pitch = deep ? 0.55 + k * 0.1 : want2 !== 'en' ? 1 : who.gender === 'f' ? 1.02 + k * 0.12 : 0.86 + k * 0.12
-    u.rate = want2 !== 'en' ? 0.92 : 0.94 + k * 0.06
+    // Zahra: bright, clear and a touch brisker, the teacher's voice in the room.
+    const zahra = who.voice === 'zahra'
+    u.pitch = deep ? 0.55 + k * 0.1 : want2 !== 'en' ? 1 : zahra ? 1.08 : who.gender === 'f' ? 1.02 + k * 0.12 : 0.86 + k * 0.12
+    u.rate = want2 !== 'en' ? 0.92 : zahra ? 1.0 : 0.94 + k * 0.06
     u.volume = 1
     u.onstart = () => { duck(true); talking(name, true) }
     u.onend = u.onerror = () => { duck(false); talking(name, false) }
