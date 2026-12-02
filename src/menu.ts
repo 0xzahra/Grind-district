@@ -36,12 +36,6 @@ function list(items: Array<{ title: string; text: string }>): HTMLUListElement {
   return node
 }
 
-function sub(text: string): HTMLHeadingElement {
-  const node = document.createElement('h3')
-  node.className = 'mcp-sub'
-  node.textContent = text
-  return node
-}
 
 const MCP_URL = 'https://www.grinddistrict.app/mcp'
 /** The MCP connect card on the Agents page: the address to give any MCP client, copied in one tap. */
@@ -121,10 +115,14 @@ function pageBody(page: Page): { title: string; body: HTMLElement } {
       )
       return { title: 'Credits', body }
     case 'agents': {
-      body.append(mcpCard(), sub('Bring an agent into the city'), copy(AGENT_EXPLAINER))
+      // The MCP card is all most people need. Linking your own robot agent to your account (a claim code) is
+      // optional, so it waits folded away underneath.
+      const more = document.createElement('details'); more.className = 'mcp-more-box'
+      const sum = document.createElement('summary'); sum.textContent = 'Optional: link your own robot agent to your account'
       const slot = document.createElement('div')
       slot.textContent = 'Loading agents…'
-      body.append(slot)
+      more.append(sum, copy(AGENT_EXPLAINER), slot)
+      body.append(mcpCard(), more)
       void import('./agent.ts').then((a) => { slot.replaceWith(a.agentJoinForm()) }).catch(() => { slot.textContent = 'Could not load Agents.' })
       return { title: 'AI agents · MCP', body }
     }
@@ -259,6 +257,8 @@ export function mountMenu(enter: () => void): void {
   if (location.search.includes('privy_oauth_code')) void import('./login.ts').then((m) => m.resumeOAuth())
   must('#menu-back').addEventListener('click', back)
   must('#menu-back-top').addEventListener('click', back) // a long page (Agents) keeps a way back at the top
+  // Back from the MCP help page (/mcp links here with ?ai=1): open straight on the AI agents · MCP card.
+  if (/[?&]ai=1\b/.test(location.search)) show('agents')
   must('#signup-back').addEventListener('click', back)
 
   // Body picker is no longer a guest door. Keep the form for rare post-auth use; never enter without a session.

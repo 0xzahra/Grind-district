@@ -5828,3 +5828,18 @@ html[data-ui='light'] body .sd-stock-g div { background: #ffffff; }
 html[data-ui='light'] body :is(#sheet, #gd-modal, #nav) .sd-src.base, html[data-ui='light'] body :is(#sheet, #gd-modal, #nav) .sd-src.coinbase, html[data-ui='light'] body :is(#sheet, #gd-modal, #nav) .sd-risk.stock { color: #0a46c8 !important; }
 .sd-base .sd-hero { background: radial-gradient(120% 90% at 100% 0%, rgba(0, 82, 255, 0.45), transparent 55%), radial-gradient(120% 90% at 0% 100%, rgba(80, 140, 255, 0.25), transparent 60%), #0b1430; }
 html body :is(#sheet, #gd-modal, #nav) .sd-base .sd-tab[aria-selected='true'] { background: linear-gradient(90deg, #0052ff, #5b9bff) !important; color: #ffffff !important; }
+/* The Back key at the top of a long menu page sits in place (it floated over the card when it stuck). */
+html body #menu #menu-page .menu-back-top { position: static !important; }
+#menu-page .mcp-more-box { margin: 6px 0 0; padding: 10px 12px; border-radius: 14px; border: 1px solid rgba(128, 128, 128, 0.25); text-align: left; }
+#menu-page .mcp-more-box summary { cursor: pointer; font: 700 13px/1.35 Inter, system-ui, sans-serif; list-style: none; }
+#menu-page .mcp-more-box summary::-webkit-details-marker { display: none; }
+#menu-page .mcp-more-box summary::after { content: ' ▾'; opacity: 0.6; }
+#menu-page .mcp-more-box[open] summary::after { content: ' ▴'; }
+/* Trade: the Markets / Chains switch on top, then that group's tabs. */
+html body .sheet-card .xch-seg.groups { display: grid !important; grid-template-columns: 1fr 1fr; gap: 4px; margin: 0 0 6px; padding: 3px; border-radius: 14px; }
+html body .sheet-card .xch-seg.groups button { min-height: 38px; font: 800 13.5px/1 Inter, system-ui, sans-serif; border-radius: 11px; }
+html body .sheet-card .xch-seg.chains { display: grid !important; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px; border-radius: 12px; }
+html body .sheet-card .xch-seg.chains[hidden], html body .sheet-card .xch-seg.tabs[hidden] { display: none !important; }
+html body .sheet-card .xch-seg.chains button { min-height: 36px; font-weight: 700; }
+html body .sheet-card .xch-seg.tabs { display: grid !important; grid-auto-flow: column !important; grid-template-columns: none !important; grid-auto-columns: minmax(max-content, 1fr) !important; flex-direction: row !important; flex-wrap: nowrap !important; overflow-x: auto; }
+html body .sheet-card .xch-seg.tabs button { width: auto !important; min-width: 0 !important; }

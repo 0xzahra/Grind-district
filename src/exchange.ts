@@ -354,8 +354,8 @@ export function renderExchange(desk: 'unit' | 'meme', hooks: { finish: (message:
         r.append(ic, who, mid, end)
         if (ps.perp) r.dataset.perp = ps.perp.side
         r.onclick = () => {
-          if (ps.perp) { perpId = ps.a.id; tab = 'perps'; root.querySelectorAll<HTMLElement>('.xch-seg.tabs button').forEach((b, i) => b.setAttribute('aria-selected', String(i === 3))) }
-          else if (ps.stake) { stakeId = ps.a.id; tab = 'stake'; root.querySelectorAll<HTMLElement>('.xch-seg.tabs button').forEach((b, i) => b.setAttribute('aria-selected', String(i === 6))) }
+          if (ps.perp) { perpId = ps.a.id; tab = 'perps'; root.querySelectorAll<HTMLElement>('.xch-seg.tabs button').forEach((b, i) => b.setAttribute('aria-selected', String(i === 1))) }
+          else if (ps.stake) { stakeId = ps.a.id; tab = 'stake'; root.querySelectorAll<HTMLElement>('.xch-seg.tabs button').forEach((b, i) => b.setAttribute('aria-selected', String(i === 4))) }
           else if (ps.a.id !== 'unit') spotId = ps.a.id
           result.textContent = ''; show(); root.closest('.sheet-card')?.scrollTo({ top: 0, behavior: 'smooth' })
         }
@@ -1028,7 +1028,19 @@ export function renderExchange(desk: 'unit' | 'meme', hooks: { finish: (message:
 
   const body = h('div', 'xch-body')
   const show = () => { live = []; dropCharts(); body.replaceChildren(tab === 'spot' ? spot() : tab === 'sol' ? renderSolDesk((m) => hooks.finish(m), courses) : tab === 'base' ? renderSolDesk((m) => hooks.finish(m), courses, 'base') : tab === 'perps' ? perpsPane() : tab === 'convert' ? convertPane() : tab === 'stake' ? stakePane() : tab === 'defi' ? renderDefi({ done: (m) => hooks.finish(m), live: (f) => live.push(f) }) : p2pPane()); paintNow() }
-  root.append(segmented(['Spot', 'Solana', 'Base', 'Perps', 'Convert', 'P2P', 'Stake', 'DeFi'], 0, (i) => { tab = (['spot', 'sol', 'base', 'perps', 'convert', 'p2p', 'stake', 'defi'] as const)[i]!; p2pOrder = null; result.textContent = ''; show() }, 'tabs'), body)
+  // Two groups (the owner's call, 2 Dec): Markets (the desks) and Chains (each blockchain with its own coins,
+  // tokens, memecoins and, on Base, tokenized stocks).
+  const MARKETS = ['spot', 'perps', 'convert', 'p2p', 'stake', 'defi'] as const, CHAINS = ['sol', 'base'] as const
+  const marketsRow = segmented(['Spot', 'Perps', 'Convert', 'P2P', 'Stake', 'DeFi'], 0, (i) => { tab = MARKETS[i]!; p2pOrder = null; result.textContent = ''; show() }, 'tabs')
+  const chainsRow = segmented(['◎ Solana', '◉ Base'], 0, (i) => { tab = CHAINS[i]!; result.textContent = ''; show() }, 'chains')
+  chainsRow.hidden = true
+  const picked = (row: HTMLElement) => Math.max(0, [...row.children].findIndex((c) => c.getAttribute('aria-selected') === 'true'))
+  const groupRow = segmented(['📊 Markets', '⛓ Chains'], 0, (i) => {
+    marketsRow.hidden = i === 1; chainsRow.hidden = i === 0
+    tab = i ? CHAINS[picked(chainsRow)]! : MARKETS[picked(marketsRow)]!
+    p2pOrder = null; result.textContent = ''; show()
+  }, 'groups')
+  root.append(groupRow, marketsRow, chainsRow, body)
   // New prices (or a chart's hourly closes) landed: repaint what is on screen.
   let seen = false
   const born = performance.now()

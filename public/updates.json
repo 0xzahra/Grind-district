@@ -849,6 +849,13 @@
       "body": "The extra lessons now have their own key in the menu. New: Introvert, Extrovert, Ambivert, on where your energy comes from and how to plan your crypto grind around it. The camera keys now say what they do.",
       "go": "panel:learn",
       "push": false
+    },
+    {
+      "id": "u1202-trade-chains",
+      "title": "Trade: Markets and Chains",
+      "body": "Trade now has two groups: Markets (Spot, Perps, Convert, P2P, Stake, DeFi) and Chains, where Solana and Base each hold their own coins, tokens, memecoins and, on Base, tokenized stocks.",
+      "go": "panel:trade",
+      "push": false
     }
   ]
 }
