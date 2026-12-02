@@ -5359,3 +5359,11 @@ body.sheet-open #view-key.solo, body.in-menu #view-key.solo, body.sheet-open #ho
 #home-swatch .sw-dot, .lamp-row .lamp-dot { min-height: 0 !important; min-width: 0 !important; padding: 0 !important; flex: 0 0 auto; aspect-ratio: 1; }
 .kit-chip { justify-items: stretch; text-align: left !important; }
 .kit-chip i { display: block; width: 100%; }
+/* Extra lessons (life skills) */
+.xl-ico { font-size: 26px; line-height: 1; }
+.xl-ico.big { font-size: 30px; width: 40px; text-align: center; }
+.sheet-card .xl-turn { width: 100%; box-sizing: border-box; min-height: 76px; padding: 10px 12px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.06); color: inherit; font: 15px/1.4 inherit; resize: vertical; }
+html[data-ui='light'] .sheet-card .xl-turn { border-color: rgba(0, 0, 0, 0.14); background: #fff; }
+.sheet-card .xl-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.sheet-card .xl-reply { margin: 0; font-weight: 600; color: #f3d58a; }
+html[data-ui='light'] .sheet-card .xl-reply { color: #7a5a1c; }

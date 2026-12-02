@@ -34,6 +34,7 @@ import { renderLedger } from './ledger.ts'
 import { PLACES, placeNodes, casinoNodes, wellnessNodes, buyAt } from './places.ts'
 import { marketNodes, hostNodes } from './town.ts'
 import { homesNodes } from './homesShop.ts'
+import { lifeLesson, lifeList } from './lifeLessons.ts'
 import { referralNodes } from './referrals.ts'
 import { seasonsNodes } from './seasons.ts'
 import { diplomaNodes } from './diploma.ts'
@@ -746,7 +747,8 @@ export function mountUi(
     body.className = 'stack'
     const showList = () => {
       leaveLesson()
-      body.replaceChildren(renderLearnHome((id) => showCourse(id), () => { void import('./leaderboard.ts').then((m) => { body.replaceChildren(m.renderLeaderboard(button('← Your path', 'ghost', showList))) }) }))
+      const life = lifeList({ para, button, finish: (m) => finish(m) }, (x) => { leaveLesson(); body.replaceChildren(lifeLesson(x, { para, button, finish: (m) => finish(m), etiquette: () => open('society') }, showList)) })
+      body.replaceChildren(renderLearnHome((id) => showCourse(id), () => { void import('./leaderboard.ts').then((m) => { body.replaceChildren(m.renderLeaderboard(button('← Your path', 'ghost', showList))) }) }, life))
       body.append(advice())
     }
     const showCourse = (id: SkillId) => {

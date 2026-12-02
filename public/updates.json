@@ -722,6 +722,12 @@
       "title": "New: floors, 49 pieces of furniture and lamps in any colour for your home",
       "body": "Grind Realty has new Floors, Furniture and Outside tabs: herringbone, terrazzo, tiles, slate or carpet, 49 everyday pieces, brick or timber walls, a tiled roof and a full glass wall. Tap Lights at home to make your lamps shine pink, blue or any colour, recolour chairs, sofas, tables and beds free in Arrange, and press V (or the eye key) to see through your own eyes. Friends you invite see it all.",
       "go": "panel:homes"
+    },
+    {
+      "id": "u1202-life-skills",
+      "title": "New on Campus: free life skills lessons",
+      "body": "Campus has a new Life skills section: growth and career, discipline, consistency, the mind's traps, beating procrastination, listening, conversation, public speaking, and high class and ethics. Zahra reads each card, and at the end you type or say your own plan and she answers it.",
+      "go": "panel:learn"
     }
   ]
 }

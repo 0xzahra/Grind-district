@@ -35,7 +35,7 @@ export function ring(frac: number, size = 44, label = ''): HTMLElement {
   return w
 }
 
-export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () => void): HTMLElement {
+export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () => void, extra?: HTMLElement): HTMLElement {
   const s = getSave()
   const root = h('div', 'lx')
   const passed = (id: SkillId) => Boolean(s.skills[id]?.passed)
@@ -109,6 +109,14 @@ export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () =>
     unit.append(grid)
     if (w.extra) { unit.append(h('p', 'lx-sub', `${w.extra.title}${w.extra.needsShield && !scamShield() ? ' · 🔒 earn Scam Shield' : w.extra.needsShield ? '' : ' · optional'}`)); const g2 = h('div', 'lx-grid'); unit.append(g2); w.extra.missions.forEach((id) => addCard(id, false, g2)) }
     if (w.n === 5) unit.append(earningMap())
+    root.append(unit)
+  }
+  // Extra lessons (lifeLessons.ts): life skills after the worlds, folded like a world.
+  if (extra) {
+    const unit = h('details', 'lx-unit lx-world lx-life') as HTMLDetailsElement
+    const sum = h('summary', 'lx-unit-sum'); const uh = h('div', 'lx-unit-h'); const ut = h('div')
+    ut.append(h('small', '', 'Extra lessons · free'), h('b', '', 'Life skills'), h('small', 'lx-badge', 'Career, habits, mind, people and speaking · reputation'))
+    uh.append(h('span', 'xl-ico big', '🌱'), ut, h('span', 'lx-chev')); sum.append(uh); unit.append(sum, extra)
     root.append(unit)
   }
   // Certificates gallery
