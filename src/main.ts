@@ -801,6 +801,13 @@ const apiAgents = createRemoteAgents(scene)
   must('#nav-profile').addEventListener('click', () => ui.open('profile'))
   must('#nav-boutique').addEventListener('click', () => ui.open('boutique'))
   document.getElementById('nav-trade')?.addEventListener('click', () => ui.open('trade'))
+  // Life skills (the extra lessons) straight from the menu: Campus opens with that section unfolded and in view.
+  document.getElementById('nav-extras')?.addEventListener('click', () => {
+    ui.open('learn')
+    let tries = 0
+    const show = () => { const sec = document.querySelector<HTMLDetailsElement>('details.lx-life'); if (sec) { sec.open = true; sec.scrollIntoView({ behavior: 'smooth', block: 'start' }) } else if (++tries < 20) window.setTimeout(show, 100) }
+    window.setTimeout(show, 120)
+  })
   must('#nav-city').addEventListener('click', () => ui.open('city'))
   must('#nav-settings').addEventListener('click', () => ui.open('settings'))
   document.getElementById('nav-seasons')?.addEventListener('click', () => ui.open('seasons'))
@@ -1150,7 +1157,7 @@ const apiAgents = createRemoteAgents(scene)
   // The eye key is a round key in the top-right group, right under the camera key, so it never sits over a menu
   // or a panel: it hides with that group whenever the menu is open.
   // The eye key lives inside the camera key's panel (the owner's call, 2 Dec), with zoom, look round and body turn.
-  const viewKey = document.createElement('button'); viewKey.type = 'button'; viewKey.id = 'view-key'; viewKey.className = 'cam-btn view-key'; viewKey.hidden = true
+  const viewKey = document.createElement('button'); viewKey.type = 'button'; viewKey.id = 'view-key'; viewKey.className = 'cam-btn view-key'; viewKey.hidden = true; viewKey.dataset.label = 'View'
   viewKey.onclick = (e) => { e.stopPropagation(); setFirstPerson(!firstPerson) }
   { const panel = document.getElementById('cam-panel'); if (panel) panel.prepend(viewKey); else document.body.append(viewKey) }
   // interiors is declared further down main(); a key pressed while the game loads must not throw.
@@ -1183,6 +1190,7 @@ const apiAgents = createRemoteAgents(scene)
   const paintViewKey = () => {
     viewKey.hidden = !inPlace()
     viewKey.innerHTML = firstPerson ? BEHIND : EYE
+    viewKey.dataset.label = firstPerson ? '3rd person' : '1st person'
     viewKey.setAttribute('aria-pressed', String(firstPerson))
     const label = firstPerson ? 'Third person: the camera behind you (V)' : 'First person: see through your own eyes (V)'
     viewKey.title = label; viewKey.setAttribute('aria-label', label)

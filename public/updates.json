@@ -836,6 +836,19 @@
       "title": "All your view keys on the camera key",
       "body": "The camera key at the top right now holds everything: first or third person, zoom, look round, turn your body and Face me. The chart has timeframes (15m, 1H, 6H, 1D), rugs at home no longer flicker, and the game refreshes itself if an update lands while you play.",
       "push": false
+    },
+    {
+      "id": "u1202-base-desk",
+      "title": "New: tokenized stocks on Base",
+      "body": "Trade > Base lists Coinbase's stock tokens, NVIDIA to Tesla, with the price on Base next to the real share price, plus Base's newest tokens with a check read from CoinGecko and the Base chain. Practise with earned in-game cash, and take the new lesson Tokenized stocks.",
+      "go": "panel:trade"
+    },
+    {
+      "id": "u1202-life-key",
+      "title": "Life skills in the menu, and a new one",
+      "body": "The extra lessons now have their own key in the menu. New: Introvert, Extrovert, Ambivert, on where your energy comes from and how to plan your crypto grind around it. The camera keys now say what they do.",
+      "go": "panel:learn",
+      "push": false
     }
   ]
 }

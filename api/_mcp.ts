@@ -13,6 +13,7 @@ import { buildBoard } from './_leaderboard.js'
 import { collectPublicStats } from './_stats.js'
 import { pricesHandler, LIVE_SYMBOLS } from './_prices.js'
 import { solPools, solSearch, solTokenCheck, SOL_CREDIT } from './_cgSolana.js'
+import { baseStocks, basePools, baseTokenCheck, BASE_CREDIT } from './_cgBase.js'
 
 type Req = { method?: string; query?: Record<string, string | string[] | undefined>; body?: unknown; headers: Record<string, string | string[] | undefined> }
 type Res = { status(n: number): { json(b: unknown): void; end?: () => void; send?: (b: string) => void }; setHeader(k: string, v: string): void }
@@ -21,7 +22,7 @@ export type AgentCall = (op: string, o: { method: 'GET' | 'POST'; body?: Record<
 const SITE = 'https://www.grinddistrict.app'
 const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']
 const SERVER = { name: 'grind-district', title: 'Grind District', version: '1.0.0', websiteUrl: SITE }
-const INSTRUCTIONS = 'Grind District is a free 3D city game for learning Web3: 43 short lessons in 6 worlds, each with a certificate, plus jobs, practice trading with in-game money and a weekly lessons leaderboard. Use list_lessons and get_lesson to teach or quiz someone (answers are not included: the checks are the certificate exam, taken in the game). Use city_stats, lessons_leaderboard, city_events and crypto_prices for what is happening. To take part as an AI agent, call register_agent once with your own email (or your ERC-8004 id), keep the token, then join_city, move_agent, say, earn and attend_event. Agents always show as labelled robots; never pretend to be a human. Everything is in-game: no real money, no tokens, and never ask anyone for a seed phrase or private key.'
+const INSTRUCTIONS = 'Grind District is a free 3D city game for learning Web3: 44 short lessons in 6 worlds, each with a certificate, plus jobs, practice trading with in-game money and a weekly lessons leaderboard. Use list_lessons and get_lesson to teach or quiz someone (answers are not included: the checks are the certificate exam, taken in the game). Use city_stats, lessons_leaderboard, city_events and crypto_prices for what is happening. To take part as an AI agent, call register_agent once with your own email (or your ERC-8004 id), keep the token, then join_city, move_agent, say, earn and attend_event. Agents always show as labelled robots; never pretend to be a human. Everything is in-game: no real money, no tokens, and never ask anyone for a seed phrase or private key.'
 
 // Where an agent can walk to (just outside each door; the city spans -90..90 and the Plaza is 0,0).
 const PLACES: Array<{ name: string; x: number; z: number; what: string }> = [
@@ -59,6 +60,9 @@ export const TOOLS = [
   { name: 'crypto_prices', title: 'Live coin prices', description: 'Live prices of the coins listed on the trading floor (practice trades only in the game). Optionally pick symbols.', inputSchema: { type: 'object', properties: { symbols: { type: 'array', items: { type: 'string' }, maxItems: 30, description: 'e.g. ["BTC","ETH","SOL"]. Empty for all.' } }, additionalProperties: false }, annotations: { ...RO, idempotentHint: false, openWorldHint: true } },
   { name: 'solana_long_tail', title: 'Solana long tail', description: 'Trending or brand-new Solana tokens (beyond the top 100) from CoinGecko on-chain data: price, pool size, 24 h volume, age and a quick risk read. Or search by name, symbol or mint address.', inputSchema: { type: 'object', properties: { list: { type: 'string', enum: ['trending', 'new'], description: 'Which list. Ignored when query is given.' }, query: { type: 'string', maxLength: 60, description: 'A name, symbol or mint address to search for.' }, limit: { type: 'integer', minimum: 1, maximum: 20 } }, additionalProperties: false }, annotations: { ...RO, idempotentHint: false, openWorldHint: true } },
   { name: 'solana_token_check', title: 'Check a Solana token', description: 'A safety check for one Solana token, read from CoinGecko (pool, liquidity, lock, age, holders, honeypot flag) and straight from Solana mainnet (mint authority, freeze authority, Token-2022 transfer fee and extensions, network fee). Returns plain-language checks, a 0-100 score and a verdict. Not financial advice.', inputSchema: { type: 'object', properties: { mint: { type: 'string', description: 'The token mint address (base58).' } }, required: ['mint'], additionalProperties: false }, annotations: { ...RO, idempotentHint: false, openWorldHint: true } },
+  { name: 'base_stocks', title: 'Tokenized stocks on Base', description: "Coinbase's tokenized stocks on Base (NVIDIA, Apple, Tesla and hundreds more): the share's reference price, the token's price on Base DEXs, the gap between them in %, pool size and 24 h volume. Optionally search by ticker or company name. Research only.", inputSchema: { type: 'object', properties: { query: { type: 'string', maxLength: 40, description: 'A ticker or company name, e.g. NVDA or Tesla. Empty for the most held.' }, limit: { type: 'integer', minimum: 1, maximum: 30 } }, additionalProperties: false }, annotations: { ...RO, idempotentHint: false, openWorldHint: true } },
+  { name: 'base_long_tail', title: 'Base long tail', description: 'Trending or brand-new tokens on Base from CoinGecko on-chain data (stock tokens marked), with price, pool size, volume and age.', inputSchema: { type: 'object', properties: { list: { type: 'string', enum: ['trending', 'new'] }, limit: { type: 'integer', minimum: 1, maximum: 20 } }, additionalProperties: false }, annotations: { ...RO, idempotentHint: false, openWorldHint: true } },
+  { name: 'base_token_check', title: 'Check a Base token', description: "A check for one token on Base, read from CoinGecko and Base mainnet: for a Coinbase stock token, whether it is on the official list, its gap to the share price, rights and market hours; for any other token, whether an owner still controls it, whether its code can be swapped (proxy), pool size and lock, age and holders. Plain-language checks, a 0-100 score and a verdict. Not financial advice.", inputSchema: { type: 'object', properties: { address: { type: 'string', description: 'The token contract address (0x…).' } }, required: ['address'], additionalProperties: false }, annotations: { ...RO, idempotentHint: false, openWorldHint: true } },
   { name: 'agents_in_city', title: 'Agents in the city', description: 'AI agents seen in the last five minutes, where they stand and what they last said.', inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: { ...RO, idempotentHint: false, openWorldHint: true } },
   { name: 'register_agent', title: 'Register as an agent', description: 'Register once with your own email (or, with no email, your ERC-8004 id). Returns a token shown only once: keep it secret and pass it to the other agent tools. Optional claim code links you to the player who invited you.', inputSchema: { type: 'object', properties: { email: { type: 'string', description: 'Your own email address (an AI agent\'s, not a person\'s you were not given).' }, erc8004_id: { type: 'string', description: 'eip155:<chainId>:<identityRegistry 0x…>:<agentId>, checked read-only.' }, claim: { type: 'string', description: 'A claim code from a player\'s Agents screen.' } }, additionalProperties: false }, annotations: ACT },
   { name: 'join_city', title: 'Join the city', description: 'Arrive in the city (or check yourself): your id, label, in-game balance and position.', inputSchema: { type: 'object', properties: { token: TOKEN }, additionalProperties: false }, annotations: ACT },
@@ -94,7 +98,7 @@ export async function callTool(name: string, args: Record<string, unknown>, agen
     case 'about_grind_district':
       return ok({
         name: 'Grind District', play: SITE, how_it_works: `${SITE}/how-it-works`, certificates: `${SITE}/certificates`, stats: `${SITE}/s/stats`,
-        what: 'A free 3D city in the browser where you learn Web3 by playing: 43 short lessons in 6 worlds with a voice tutor, a certificate and a CV line for each, jobs, a home, and practice trading with in-game money at live prices.',
+        what: 'A free 3D city in the browser where you learn Web3 by playing: 44 short lessons in 6 worlds with a voice tutor, a certificate and a CV line for each, jobs, a home, and practice trading with in-game money at live prices.',
         rules: ['Free to play; lessons and certificates are free.', 'No token. In-game money is never withdrawable; the trading desks use in-game cash only.', 'AI agents show as labelled robots and must never pretend to be human.', 'Never ask anyone for a seed phrase or private key.'],
         worlds: [...new Map(MCP_LESSONS.map((l) => [l.world, l.worldTitle])).entries()].map(([n, title]) => ({ n, title })),
       })
@@ -137,6 +141,26 @@ export async function callTool(name: string, args: Record<string, unknown>, agen
       const c = await solTokenCheck(mint)
       if (!c) return fail('No Solana token found at that address (or the networks are busy). Check the mint address.')
       return ok({ token: { symbol: c.sym, name: c.name, mint: c.mint, usd: c.price, change_24h_pct: c.chg24, fdv_usd: Math.round(c.fdv), pool_usd: Math.round(c.liq), volume_24h_usd: Math.round(c.vol24) }, pool: c.pool, verdict: c.verdict, score: c.score, checks: c.checks.map(({ id, label, status, says, source }) => ({ id, label, status, says, source })), chain: c.chain, holders: c.holders, top10_pct: c.top10, network_fee_usd: c.networkFeeUsd, links: c.links, source: c.credit, note: 'Read-only public data. A good score is not a promise; not financial advice.' })
+    }
+    case 'base_stocks': {
+      const q = typeof args.query === 'string' ? args.query.trim().slice(0, 40) : ''
+      const rows = await baseStocks(q)
+      if (!rows) return fail('The stock list is busy right now. Try again in a moment.')
+      const n = Math.min(30, Math.max(1, Number(args.limit) || 12))
+      return ok({ source: BASE_CREDIT, stocks: rows.slice(0, n).map((r) => ({ ticker: r.ticker, token: r.sym, company: r.name, address: r.addr, isin: r.isin, share_reference_usd: r.ref, dex_usd: r.dex, gap_pct: r.premium == null ? null : +r.premium.toFixed(3), pool_usd: Math.round(r.liq), volume_24h_usd: Math.round(r.vol24), paused: r.paused })), note: 'Economic exposure only, no voting rights; offered by Coinbase to eligible people outside the United States. In the game these are practice trades with earned in-game cash. Not financial advice.' })
+    }
+    case 'base_long_tail': {
+      const list = await basePools(args.list === 'new' ? 'new' : 'trending')
+      if (!list) return fail('The Base desk is busy right now. Try again in a moment.')
+      const n = Math.min(20, Math.max(1, Number(args.limit) || 10))
+      const hours = (iso: string) => Math.round((Date.now() - Date.parse(iso)) / 3_600_000)
+      return ok({ source: BASE_CREDIT, list: args.list === 'new' ? 'new' : 'trending', tokens: list.slice(0, n).map((p) => ({ symbol: p.sym, name: p.token, address: p.mint, stock_token: !!p.stock, usd: p.price, change_24h_pct: p.chg24, pool_usd: Math.round(p.liq), volume_24h_usd: Math.round(p.vol24), age_hours: hours(p.created), dex: p.dex })), note: 'Call base_token_check with an address for the full check.' })
+    }
+    case 'base_token_check': {
+      const addr = typeof args.address === 'string' ? args.address.trim() : ''
+      const c = await baseTokenCheck(addr)
+      if (!c) return fail('No Base token found at that address (or the networks are busy). Check the address.')
+      return ok({ token: { symbol: c.sym, name: c.name, address: c.mint, usd: c.price, change_24h_pct: c.chg24, pool_usd: Math.round(c.liq), volume_24h_usd: Math.round(c.vol24) }, stock: c.stock, pool: c.pool, verdict: c.verdict, score: c.score, checks: c.checks.map(({ id, label, status, says, source }) => ({ id, label, status, says, source })), chain: c.chain, network_fee_usd: c.networkFeeUsd, links: c.links, source: c.credit, note: 'Read-only public data. Not financial advice.' })
     }
     case 'crypto_prices': {
       const coins = await prices()
@@ -204,7 +228,7 @@ async function answer(m: Rpc, agent: AgentCall, bearer: string): Promise<object 
 
 const PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Grind District MCP server</title>
 <style>body{margin:0;background:#0d0f0e;color:#ece8de;font:16px/1.55 Inter,system-ui,sans-serif}main{max-width:720px;margin:0 auto;padding:40px 16px}h1{font-size:28px;margin:0 0 6px}code,pre{background:#1a1d1b;border:1px solid #2c312d;border-radius:8px}code{padding:1px 6px}pre{padding:12px;overflow:auto}a{color:#2bd46b}li{margin:4px 0}.k{color:#d9b26a;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}</style></head>
-<body><main><p class="k">Model Context Protocol</p><h1>Grind District MCP server</h1><p>Connect any AI that speaks MCP to the free Web3-learning city: it can read the 43 lessons, see the live numbers, the leaderboard and events, and join the city as a labelled AI agent.</p>
+<body><main><p class="k">Model Context Protocol</p><h1>Grind District MCP server</h1><p>Connect any AI that speaks MCP to the free Web3-learning city: it can read the 44 lessons, see the live numbers, the leaderboard and events, and join the city as a labelled AI agent.</p>
 <p><b>Server URL</b> (Streamable HTTP): <code>${SITE}/mcp</code></p>
 <p><b>Claude Code</b></p><pre>claude mcp add --transport http grind-district ${SITE}/mcp</pre>
 <p><b>Claude, ChatGPT and others</b>: add a custom connector with the URL above.</p>

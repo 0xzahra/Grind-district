@@ -1,5 +1,6 @@
 // Extra lessons: the life-skills track on Campus (Zahra's outline, 1 Dec): growth and career, discipline, consistency,
-// psychology, procrastination, listening, conversation, public speaking, and high class and ethics. Free, with
+// psychology, procrastination, listening, conversation, public speaking, introverts and extroverts (2 Dec), and high class
+// and ethics. Free, with
 // Zahra reading each card aloud (when lesson voice is on), three quick checks, and a "your turn" answer you type or
 // say out loud that Zahra answers. Life skills give reputation, not a Web3 certificate, so they stay off the CV and
 // the lessons leaderboard. Progress lives beside the save (`<slot>.lifeLessons`), so the save format is unchanged.
@@ -139,6 +140,22 @@ export const LIFE: Extra[] = [
     ],
     turn: 'Write the one message of a one-minute talk about something you know well.',
     more: 'Want more? The communication coach Vinh Giang (askvinh) shares free videos on voice, pace and storytelling. Watch one, then practise it out loud.',
+  },
+  {
+    id: 'temperament', title: 'Introvert, Extrovert, Ambivert', icon: '🔋', line: 'Know where your energy comes from, and grind your way.', minutes: 6,
+    cards: [
+      { h: 'It is about energy, not shyness', t: 'An introvert recharges alone and tires after a lot of people. An extrovert recharges with people and tires when alone too long. An ambivert sits in between and leans either way depending on the day. Shy means nervous around people; it is different, and any type can be shy or confident.' },
+      { h: 'Most people are in between', t: 'Temperament is a scale, not two boxes. Most people are ambiverts. Nobody is better: each type has strengths, and each can learn the skills of the others. Knowing your type tells you how to plan your day, not what you can or cannot do.' },
+      { h: 'Introverts in crypto', t: 'Strengths: deep research, reading whitepapers and contracts, writing long threads, building, analysing on-chain data, calm decisions in a panic. Watch out: staying invisible. Your work speaks only if people see it, so post it, and pick small groups or text over big calls.' },
+      { h: 'Extroverts in crypto', t: 'Strengths: community management, Spaces and events, partnerships, business development, getting a room excited. Watch out: hype. Energy from the crowd can turn into FOMO and loud calls you have not checked. Build a habit of quiet research before you speak.' },
+      { h: 'Ambiverts, and everyone: plan your energy', t: 'Ambiverts can switch: a research morning, a Spaces evening. Whatever you are, plan your grind around your battery: deep work when you are fresh, people time when you have energy for it, and real rest. Burnout hits every type. Crypto runs all day, every day; you do not have to.' },
+    ],
+    quiz: [
+      { q: 'What really separates introverts from extroverts?', options: ['Introverts are shy, extroverts are confident', 'Where they get their energy: alone, or with people', 'Introverts are smarter'], right: 1, why: 'It is about how you recharge. Shyness is a separate thing.' },
+      { q: 'An introvert wants to be known in Web3. A good plan?', options: ['Stay quiet until someone notices', 'Share deep work in writing: threads, dashboards, write-ups', 'Force themselves to host a daily call'], right: 1, why: 'Use your strength (depth) where people can see it.' },
+      { q: 'An extrovert is fired up after a hype-filled Space. Before buying the token, they should:', options: ['Buy now before it pumps', 'Do quiet research first: the contract, the pool, the team', 'Ask the Space host'], right: 1, why: 'Crowd energy is great for community, risky for decisions.' },
+    ],
+    turn: 'Which are you: introvert, extrovert or in between? Name one way you will plan your grind around your energy this week.',
   },
   {
     id: 'ethics', title: 'High Class and Ethics', icon: '🤝', line: 'Integrity is the real luxury.', minutes: 6,

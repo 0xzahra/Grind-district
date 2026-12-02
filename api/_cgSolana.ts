@@ -13,6 +13,8 @@
 export const SOL_CREDIT = 'On-chain data by CoinGecko · read from Solana mainnet'
 const MINT_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/
 const SOL_MINT = 'So11111111111111111111111111111111111111112'
+/** Base's wrapped ETH and the main dollar tokens: the quote side of most pools, never a long-tail token. */
+const BASE_SKIP = new Set(['0x4200000000000000000000000000000000000006', '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913', '0xd9aaec86b65d86f6a7b5b1b0c42ffa531710b6ca', '0x50c5725949a6f0c72e6c4a641f24049a917db0cb'])
 
 function onchain(): { url: string; headers: Record<string, string>; via: 'pro' | 'demo' | 'public' } {
   const pro = process.env.COINGECKO_PRO_API_KEY, demo = process.env.COINGECKO_DEMO_API_KEY
@@ -25,7 +27,7 @@ const rpcUrl = () => process.env.SOLANA_RPC_URL || 'https://api.mainnet-beta.sol
 // A cache per server instance: fresh answers for `ttl`, and the last good answer kept for a day to serve when
 // the upstream is busy (429) or down.
 const memo = new Map<string, { at: number; body: unknown }>()
-async function cached(key: string, ttlMs: number, load: () => Promise<unknown | null>): Promise<unknown | null> {
+export async function cached(key: string, ttlMs: number, load: () => Promise<unknown | null>): Promise<unknown | null> {
   const hit = memo.get(key)
   if (hit && Date.now() - hit.at < ttlMs) return hit.body
   const body = await load().catch(() => null)
@@ -36,14 +38,14 @@ async function cached(key: string, ttlMs: number, load: () => Promise<unknown | 
   }
   return hit && Date.now() - hit.at < 86_400_000 ? hit.body : null
 }
-async function getJson(url: string, headers: Record<string, string>, ms = 7000): Promise<unknown | null> {
+export async function getJson(url: string, headers: Record<string, string>, ms = 7000): Promise<unknown | null> {
   const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms)
   try {
     const r = await fetch(url, { signal: ctl.signal, headers: { accept: 'application/json', 'user-agent': 'GrindDistrictSolanaDesk/1.0', ...headers } })
     return r.ok ? await r.json() : null
   } catch { return null } finally { clearTimeout(t) }
 }
-const on = (path: string, ttl: number) => cached(`on:${path}`, ttl, () => { const b = onchain(); return getJson(`${b.url}${path}`, b.headers) })
+export const on = (path: string, ttl: number) => cached(`on:${path}`, ttl, () => { const b = onchain(); return getJson(`${b.url}${path}`, b.headers) })
 async function rpc(method: string, params: unknown[], ttl: number): Promise<unknown | null> {
   return cached(`rpc:${method}:${JSON.stringify(params)}`, ttl, async () => {
     const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 7000)
@@ -56,32 +58,34 @@ async function rpc(method: string, params: unknown[], ttl: number): Promise<unkn
   })
 }
 
-const num = (v: unknown) => { const n = Number(v); return Number.isFinite(n) ? n : 0 }
-const str = (v: unknown, max = 80) => String(v ?? '').slice(0, max)
+export const num = (v: unknown) => { const n = Number(v); return Number.isFinite(n) ? n : 0 }
+export const str = (v: unknown, max = 80) => String(v ?? '').slice(0, max)
 /** Token pictures from CoinGecko's own image hosts only. */
 const pic = (u: unknown) => { const s = String(u ?? ''); return /^https:\/\/(coin-images\.coingecko\.com|assets\.coingecko\.com|assets\.geckoterminal\.com)\//.test(s) ? s : '' }
 
 type Inc = Record<string, { type: string; attributes: Record<string, unknown> }>
-type JsonApi = { data?: Array<{ id: string; attributes: Record<string, unknown>; relationships?: Record<string, { data?: { id: string } }> }>; included?: Array<{ id: string; type: string; attributes: Record<string, unknown> }> }
+export type JsonApi = { data?: Array<{ id: string; attributes: Record<string, unknown>; relationships?: Record<string, { data?: { id: string } }> }>; included?: Array<{ id: string; type: string; attributes: Record<string, unknown> }> }
 export type SolPool = {
   pool: string; name: string; dex: string; mint: string; sym: string; token: string; image: string
   price: number; chg1h: number; chg24: number; vol24: number; liq: number; fdv: number; created: string; buys24: number; sells24: number; quote: string
+  /** Base only: a Coinbase tokenized stock. */
+  stock?: boolean
 }
-function pools(j: JsonApi | null): SolPool[] {
+export function parsePools(j: JsonApi | null, net: 'solana' | 'base' = 'solana'): SolPool[] {
   if (!j?.data) return []
   const inc: Inc = {}
   for (const i of j.included ?? []) inc[i.id] = i
   const out: SolPool[] = []
   for (const d of j.data) {
     const a = d.attributes, base = inc[d.relationships?.base_token?.data?.id ?? '']?.attributes ?? {}, dex = inc[d.relationships?.dex?.data?.id ?? '']?.attributes ?? {}
-    const mint = str(base.address ?? (d.relationships?.base_token?.data?.id ?? '').replace(/^solana_/, ''), 50)
-    if (!MINT_RE.test(mint) || mint === SOL_MINT) continue
+    const mint = str(base.address ?? (d.relationships?.base_token?.data?.id ?? '').replace(/^(solana|base)_/, ''), 50)
+    if (net === 'solana' ? (!MINT_RE.test(mint) || mint === SOL_MINT) : (!/^0x[0-9a-fA-F]{40}$/.test(mint) || BASE_SKIP.has(mint.toLowerCase()))) continue
     const pc = (a.price_change_percentage ?? {}) as Record<string, unknown>, vol = (a.volume_usd ?? {}) as Record<string, unknown>
     const tx = ((a.transactions ?? {}) as Record<string, Record<string, unknown>>).h24 ?? {}
     const name = str(a.name, 60)
     out.push({
       pool: str(a.address, 50), name, dex: str(dex.name ?? d.relationships?.dex?.data?.id, 40), mint,
-      sym: str(base.symbol ?? name.split(' / ')[0], 16).toUpperCase(), token: str(base.name ?? name.split(' / ')[0], 60), image: pic(base.image_url),
+      sym: (net === 'base' ? (x: string) => x : (x: string) => x.toUpperCase())(str(base.symbol ?? name.split(' / ')[0], 16)), token: str(base.name ?? name.split(' / ')[0], 60), image: pic(base.image_url),
       price: num(a.base_token_price_usd), chg1h: num(pc.h1), chg24: num(pc.h24), vol24: num(vol.h24), liq: num(a.reserve_in_usd), fdv: num(a.fdv_usd || a.market_cap_usd),
       created: str(a.pool_created_at, 30), buys24: num(tx.buys), sells24: num(tx.sells), quote: str(name.split(' / ')[1], 16),
     })
@@ -94,17 +98,17 @@ export async function solPools(kind: 'trending' | 'new'): Promise<SolPool[] | nu
   const j = await on(`/networks/solana/${kind === 'new' ? 'new_pools' : 'trending_pools'}?include=base_token,dex&page=1`, kind === 'new' ? 60_000 : 120_000) as JsonApi | null
   if (!j) return null
   const seen = new Set<string>()
-  return pools(j).filter((p) => (seen.has(p.mint) ? false : (seen.add(p.mint), true))).slice(0, 20)
+  return parsePools(j).filter((p) => (seen.has(p.mint) ? false : (seen.add(p.mint), true))).slice(0, 20)
 }
 /** Search Solana pools by name, symbol or a mint address. */
 export async function solSearch(q: string): Promise<SolPool[] | null> {
   const j = await on(`/search/pools?query=${encodeURIComponent(q)}&network=solana&include=base_token,dex&page=1`, 5 * 60_000) as JsonApi | null
   if (!j) return null
   const seen = new Set<string>()
-  return pools(j).filter((p) => (seen.has(p.mint) ? false : (seen.add(p.mint), true))).slice(0, 12)
+  return parsePools(j).filter((p) => (seen.has(p.mint) ? false : (seen.add(p.mint), true))).slice(0, 12)
 }
 
-export type Check = { id: string; label: string; status: 'ok' | 'warn' | 'bad' | 'unknown'; says: string; source: 'solana' | 'coingecko'; learn?: string }
+export type Check = { id: string; label: string; status: 'ok' | 'warn' | 'bad' | 'unknown'; says: string; source: 'solana' | 'coingecko' | 'base' | 'coinbase'; learn?: string }
 export type SolCheck = {
   mint: string; sym: string; name: string; image: string; price: number; chg24: number; fdv: number; liq: number; vol24: number
   pool: { address: string; name: string; dex: string; created: string; feePct: number | null; lockedPct: number | null; quote: string } | null
@@ -116,8 +120,32 @@ export type SolCheck = {
   at: string; credit: string; via: string
 }
 
-const ago = (iso: string) => { const t = Date.parse(iso); return Number.isFinite(t) ? (Date.now() - t) / 3_600_000 : NaN }
-const usd = (n: number) => (n >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `$${Math.round(n / 1e3)}k` : `$${Math.round(n)}`)
+export const ago = (iso: string) => { const t = Date.parse(iso); return Number.isFinite(t) ? (Date.now() - t) / 3_600_000 : NaN }
+export const usd = (n: number) => (n >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `$${Math.round(n / 1e3)}k` : `$${Math.round(n)}`)
+
+/** The market checks both desks share (CoinGecko on-chain data): pool size and lock, age, holders, flags. */
+export function marketChecks(m: { liq: number; lockedPct: number | null; hours: number; top10: number | null; ia: Record<string, unknown>; learn: string }): Check[] {
+  const { liq, lockedPct, hours, top10, ia } = m
+  const checks: Check[] = []
+  const add = (c: Check) => checks.push(c)
+  if (liq > 0) add(liq < 50_000
+    ? { id: 'liq', label: `Thin pool: ${usd(liq)}`, status: 'bad', says: `Only ${usd(liq)} in the pool: a $500 buy or sell moves the price about ${(100 * 500 / (liq / 2 + 500)).toFixed(1)}%, and the pool can be pulled out.`, source: 'coingecko', learn: 'liquidity' }
+    : liq < 250_000 ? { id: 'liq', label: `Small pool: ${usd(liq)}`, status: 'warn', says: `${usd(liq)} in the pool: a $500 trade moves the price about ${(100 * 500 / (liq / 2 + 500)).toFixed(2)}%.`, source: 'coingecko', learn: 'liquidity' }
+      : { id: 'liq', label: `Deep pool: ${usd(liq)}`, status: 'ok', says: `${usd(liq)} in the pool: ordinary trades barely move the price.`, source: 'coingecko' })
+  if (lockedPct != null) add(lockedPct >= 90 ? { id: 'lock', label: `${Math.round(lockedPct)}% of liquidity locked`, status: 'ok', says: 'Most of the pool is locked or burned, so it cannot be pulled out in one go.', source: 'coingecko' }
+    : { id: 'lock', label: `${Math.round(lockedPct)}% of liquidity locked`, status: lockedPct < 50 ? 'bad' : 'warn', says: 'Unlocked liquidity can be withdrawn by its owner at any time: the classic rug pull.', source: 'coingecko', learn: m.learn })
+  if (Number.isFinite(hours)) add(hours < 24 ? { id: 'age', label: `${Math.max(1, Math.round(hours))} h old`, status: 'bad', says: 'Brand new. Most rug pulls happen in the first day, before anyone has checked the token.', source: 'coingecko', learn: m.learn }
+    : hours < 24 * 7 ? { id: 'age', label: `${Math.round(hours / 24)} days old`, status: 'warn', says: 'Less than a week old: still early, with little history to judge.', source: 'coingecko' }
+      : { id: 'age', label: `${Math.round(hours / 24)} days old`, status: 'ok', says: 'The pool has traded for over a week.', source: 'coingecko' })
+  if (top10 != null) add(top10 > 50 ? { id: 'top10', label: `Top 10 wallets hold ${Math.round(top10)}%`, status: 'bad', says: 'A few wallets hold most of the supply: if they sell, the price can collapse.', source: 'coingecko', learn: m.learn }
+    : top10 > 30 ? { id: 'top10', label: `Top 10 wallets hold ${Math.round(top10)}%`, status: 'warn', says: 'A handful of wallets hold a big share. Watch what they do.', source: 'coingecko' }
+      : { id: 'top10', label: `Top 10 wallets hold ${Math.round(top10)}%`, status: 'ok', says: 'The supply is spread across many holders.', source: 'coingecko' })
+  if (ia.is_honeypot === 'yes' || ia.is_honeypot === true) add({ id: 'honeypot', label: 'Flagged as a honeypot', status: 'bad', says: 'CoinGecko flags this as a honeypot: you may be able to buy but not sell.', source: 'coingecko', learn: 'scams' })
+  const dev = ia.developer_holding_percentage == null ? null : num(ia.developer_holding_percentage)
+  if (dev != null && dev > 5) add({ id: 'dev', label: `Creator holds ${dev.toFixed(1)}%`, status: dev > 20 ? 'bad' : 'warn', says: 'The wallet that created the token still holds a large share.', source: 'coingecko', learn: m.learn })
+
+  return checks
+}
 
 /** Everything the desk (and an AI through MCP) needs to judge one Solana token, with plain-language checks. */
 export async function solTokenCheck(mint: string): Promise<SolCheck | null> {
@@ -183,25 +211,8 @@ export async function solTokenCheck(mint: string): Promise<SolCheck | null> {
     if (risky.length) add({ id: 'ext', label: 'Special token rules', status: risky.includes('permanentDelegate') || risky.includes('nonTransferable') ? 'bad' : 'warn', says: `Token-2022 extras: ${risky.join(', ')}. ${risky.includes('permanentDelegate') ? 'A permanent delegate can move tokens out of any wallet.' : 'Extra code runs or limits apply when the token moves.'}`, source: 'solana', learn: 'solCheck' })
     else if (chain.program === 'spl-token-2022') add({ id: 'ext', label: 'Token-2022, no risky extras', status: 'ok', says: 'A newer Solana token standard, with no transfer fee, delegate or hook switched on.', source: 'solana' })
   } else add({ id: 'chain', label: 'Chain check unavailable', status: 'unknown', says: 'The Solana network did not answer just now, so the mint could not be read. Try again in a moment.', source: 'solana' })
-  if (liq > 0) add(liq < 50_000
-    ? { id: 'liq', label: `Thin pool: ${usd(liq)}`, status: 'bad', says: `Only ${usd(liq)} in the pool: a $500 buy or sell moves the price about ${(100 * 500 / (liq / 2 + 500)).toFixed(1)}%, and the pool can be pulled out.`, source: 'coingecko', learn: 'liquidity' }
-    : liq < 250_000 ? { id: 'liq', label: `Small pool: ${usd(liq)}`, status: 'warn', says: `${usd(liq)} in the pool: a $500 trade moves the price about ${(100 * 500 / (liq / 2 + 500)).toFixed(2)}%.`, source: 'coingecko', learn: 'liquidity' }
-      : { id: 'liq', label: `Deep pool: ${usd(liq)}`, status: 'ok', says: `${usd(liq)} in the pool: ordinary trades barely move the price.`, source: 'coingecko' })
-  if (lockedPct != null) add(lockedPct >= 90 ? { id: 'lock', label: `${Math.round(lockedPct)}% of liquidity locked`, status: 'ok', says: 'Most of the pool is locked or burned, so it cannot be pulled out in one go.', source: 'coingecko' }
-    : { id: 'lock', label: `${Math.round(lockedPct)}% of liquidity locked`, status: lockedPct < 50 ? 'bad' : 'warn', says: 'Unlocked liquidity can be withdrawn by its owner at any time: the classic rug pull.', source: 'coingecko', learn: 'solCheck' })
-  if (Number.isFinite(hours)) add(hours < 24 ? { id: 'age', label: `${Math.max(1, Math.round(hours))} h old`, status: 'bad', says: 'Brand new. Most rug pulls happen in the first day, before anyone has checked the token.', source: 'coingecko', learn: 'solCheck' }
-    : hours < 24 * 7 ? { id: 'age', label: `${Math.round(hours / 24)} days old`, status: 'warn', says: 'Less than a week old: still early, with little history to judge.', source: 'coingecko' }
-      : { id: 'age', label: `${Math.round(hours / 24)} days old`, status: 'ok', says: 'The pool has traded for over a week.', source: 'coingecko' })
-  if (top10 != null) add(top10 > 50 ? { id: 'top10', label: `Top 10 wallets hold ${Math.round(top10)}%`, status: 'bad', says: 'A few wallets hold most of the supply: if they sell, the price can collapse.', source: 'coingecko', learn: 'solCheck' }
-    : top10 > 30 ? { id: 'top10', label: `Top 10 wallets hold ${Math.round(top10)}%`, status: 'warn', says: 'A handful of wallets hold a big share. Watch what they do.', source: 'coingecko' }
-      : { id: 'top10', label: `Top 10 wallets hold ${Math.round(top10)}%`, status: 'ok', says: 'The supply is spread across many holders.', source: 'coingecko' })
-  if (ia.is_honeypot === 'yes' || ia.is_honeypot === true) add({ id: 'honeypot', label: 'Flagged as a honeypot', status: 'bad', says: 'CoinGecko flags this as a honeypot: you may be able to buy but not sell.', source: 'coingecko', learn: 'scams' })
-  const dev = ia.developer_holding_percentage == null ? null : num(ia.developer_holding_percentage)
-  if (dev != null && dev > 5) add({ id: 'dev', label: `Creator holds ${dev.toFixed(1)}%`, status: dev > 20 ? 'bad' : 'warn', says: 'The wallet that created the token still holds a large share.', source: 'coingecko', learn: 'solCheck' })
-
-  const weight = { ok: 0, unknown: 0, warn: 8, bad: 22 } as const
-  const score = Math.max(0, Math.min(100, 100 - checks.reduce((s, c) => s + weight[c.status], 0)))
-  const verdict = checks.some((c) => c.status === 'bad') && score < 60 ? 'High risk' : score < 80 ? 'Take care' : 'Lower risk'
+  checks.push(...marketChecks({ liq, lockedPct, hours, top10, ia, learn: 'solCheck' }))
+  const { score, verdict } = scoreOf(checks)
   const gt = ia.gt_score == null ? null : Math.round(num(ia.gt_score))
   return {
     mint, sym: str(ta?.symbol ?? ia.symbol, 16).toUpperCase(), name: str(ta?.name ?? ia.name, 60), image: pic(ta?.image_url ?? (ia.image as { small?: string } | undefined)?.small ?? ia.image_url),
@@ -245,4 +256,11 @@ export async function solanaDeskHandler(op: string, query: Record<string, string
     return res.status(200).json(c)
   }
   return res.status(404).json({ error: 'unknown op' })
+}
+
+/** A 0-100 score and a verdict from the checks. */
+export function scoreOf(checks: Check[]): { score: number; verdict: 'Lower risk' | 'Take care' | 'High risk' } {
+  const weight = { ok: 0, unknown: 0, warn: 8, bad: 22 } as const
+  const score = Math.max(0, Math.min(100, 100 - checks.reduce((n, c) => n + weight[c.status], 0)))
+  return { score, verdict: checks.some((c) => c.status === 'bad') && score < 60 ? 'High risk' : score < 80 ? 'Take care' : 'Lower risk' }
 }

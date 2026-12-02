@@ -40,6 +40,8 @@ export const SKILL_ORDER = [
   'swapFees',
   // Added 2 Dec (World 2, wallet missions): read a Solana token before you buy it, as the Trade > Solana desk does.
   'solCheck',
+  // Added 2 Dec (World 4 deep dive): Coinbase's tokenized stocks on Base, as the Trade > Base desk shows them.
+  'stockTokens',
 ] as const
 
 export type SkillId = (typeof SKILL_ORDER)[number]
@@ -58,6 +60,7 @@ export const SKILL_META: Record<SkillId, { title: string; cv: string }> = {
   liquidity: { title: 'Liquidity pools', cv: 'Liquidity pools — a swap moves the ratio, and providing liquidity takes inventory risk' },
   swapFees: { title: 'Hidden swap fees', cv: 'Hidden swap fees — prices a DEX swap from the receipt: pool fee, price impact, hook fees and gas' },
   solCheck: { title: 'Check a Solana token', cv: 'Check a Solana token — reads the mint and freeze authority, Token-2022 extras, pool liquidity and lock, age and holders before buying' },
+  stockTokens: { title: 'Tokenized stocks', cv: 'Tokenized stocks — explains what a stock token on Base gives and does not give, checks the official contract, the gap to the share price, liquidity and market hours' },
   wallets: { title: 'Wallet safety & seed phrases', cv: 'Wallet safety — keeps the seed phrase offline and never shares it' },
   explorer: { title: 'Reading a block explorer (Basescan)', cv: 'Block explorers — verifies a payment by its hash on Basescan' },
   scams: { title: 'Spotting scams & rug pulls', cv: 'Scam awareness — reads approvals and spots rug-pull signs' },

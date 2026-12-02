@@ -31,7 +31,7 @@ const isErr = (r: Out) => (r.body as { result?: { isError?: boolean } }).result?
 
 // The lesson digest matches the lessons and carries no answers.
 ok(JSON.stringify(MCP_LESSONS) === JSON.stringify(mcpLessons()), `api/_mcpLessons.ts matches the lessons (${MCP_LESSONS.length}); rerun scripts/gen-mcp-lessons.ts if not`)
-ok(MCP_LESSONS.length === 43 && MCP_LESSONS.every((l) => l.paragraphs.length >= 4 && l.checks.length >= 3), '43 lessons on the path, each with text and checks')
+ok(MCP_LESSONS.length === 44 && MCP_LESSONS.every((l) => l.paragraphs.length >= 4 && l.checks.length >= 3), '44 lessons on the path, each with text and checks')
 ok(!/"answer"|"hint"/.test(JSON.stringify(MCP_LESSONS)), 'no answers or hints in what the server can send')
 
 // Handshake and listing.
@@ -81,6 +81,8 @@ ok(/gn-plaza/.test(text(await hit('POST', rpc(18, 'tools/call', { name: 'city_ev
 // The Solana long-tail tools are listed with their inputs (they read live data, so only their shape is checked here).
 const names = tools.map((t) => t.name)
 ok(names.includes('solana_long_tail') && names.includes('solana_token_check'), 'the Solana long-tail tools are listed')
+ok(names.includes('base_stocks') && names.includes('base_long_tail') && names.includes('base_token_check'), 'the Base stock and long-tail tools are listed')
+ok(isErr(await hit('POST', rpc(20, 'tools/call', { name: 'base_token_check', arguments: { address: 'nope' } }))), 'a bad Base address is a tool error')
 ok(isErr(await hit('POST', rpc(19, 'tools/call', { name: 'solana_token_check', arguments: { mint: 'not-a-mint' } }))), 'a bad mint address is a tool error, not a crash')
 
 console.log(`mcp: ${pass} passed, ${failed} failed`)

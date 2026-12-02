@@ -78,25 +78,25 @@
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.4"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4M12 3l-2 2M12 3l2 2M12 21l-2-2M12 21l2-2M3 12l2-2M3 12l2 2M21 12l-2-2M21 12l-2 2"/></svg>
             </button>
             <div id="cam-panel" class="cam-panel" hidden role="group" aria-label="Camera controls">
-              <button id="cam-zoom-in" type="button" class="cam-btn" aria-label="Zoom in" title="Zoom in">
+              <button id="cam-zoom-in" data-label="Zoom in" type="button" class="cam-btn" aria-label="Zoom in" title="Zoom in">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M16 16l5 5M10.5 7.5v6M7.5 10.5h6"/></svg>
               </button>
-              <button id="cam-zoom-out" type="button" class="cam-btn" aria-label="Zoom out" title="Zoom out">
+              <button id="cam-zoom-out" data-label="Zoom out" type="button" class="cam-btn" aria-label="Zoom out" title="Zoom out">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M16 16l5 5M7.5 10.5h6"/></svg>
               </button>
-              <button id="cam-turn-left" type="button" class="cam-btn cam-arrow" aria-label="Look left" title="Look left">
+              <button id="cam-turn-left" data-label="Look left" type="button" class="cam-btn cam-arrow" aria-label="Look left" title="Look left">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 9.2A8.4 8.4 0 1 1 5.6 17.6"/><path d="M3.6 3.8v5.6h5.6"/><circle cx="12" cy="12" r="1.6"/></svg>
               </button>
-              <button id="cam-orbit" type="button" class="cam-btn cam-arrow" aria-label="Look right" title="Look right">
+              <button id="cam-orbit" data-label="Look right" type="button" class="cam-btn cam-arrow" aria-label="Look right" title="Look right">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.8 9.2A8.4 8.4 0 1 0 18.4 17.6"/><path d="M20.4 3.8v5.6h-5.6"/><circle cx="12" cy="12" r="1.6"/></svg>
               </button>
-              <button id="cam-body-left" type="button" class="cam-btn cam-arrow" aria-label="Turn your body left (Q)" title="Turn your body left (Q)">
+              <button id="cam-body-left" data-label="Turn left" type="button" class="cam-btn cam-arrow" aria-label="Turn your body left (Q)" title="Turn your body left (Q)">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.6" r="2.2"/><path d="M12 7.4v6.4M8.8 10.2h6.4"/><path d="M19 17.2c-1.7 1.6-4.2 2.6-7 2.6s-5.3-1-7-2.6"/><path d="M5 17.2l.2 3.4M5 17.2l3.3.6"/></svg>
               </button>
-              <button id="cam-body-right" type="button" class="cam-btn cam-arrow" aria-label="Turn your body right (R)" title="Turn your body right (R)">
+              <button id="cam-body-right" data-label="Turn right" type="button" class="cam-btn cam-arrow" aria-label="Turn your body right (R)" title="Turn your body right (R)">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.6" r="2.2"/><path d="M12 7.4v6.4M8.8 10.2h6.4"/><path d="M5 17.2c1.7 1.6 4.2 2.6 7 2.6s5.3-1 7-2.6"/><path d="M19 17.2l-.2 3.4M19 17.2l-3.3.6"/></svg>
               </button>
-              <button id="cam-face-me" type="button" class="cam-btn cam-arrow" aria-label="Face the camera" title="Face the camera">
+              <button id="cam-face-me" data-label="Face me" type="button" class="cam-btn cam-arrow" aria-label="Face the camera" title="Face the camera">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.2" r="3.2"/><path d="M6.2 20a5.8 5.8 0 0 1 11.6 0"/><circle cx="10.8" cy="8" r=".5"/><circle cx="13.2" cy="8" r=".5"/></svg>
               </button>
             </div>
@@ -117,6 +117,7 @@
               <button id="nav-trade" type="button" class="cc-item" hidden aria-label="Trade"><span class="cc-circle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v14h16M8 15l3.5-4 3 2.5L19 8"/></svg></span><span class="cc-label">Trade</span></button>
               <button id="nav-players" type="button" class="cc-item" aria-label="Players online: profiles, messages and home invites"><span class="cc-circle"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c2.6-.3 4.8 1.2 5.5 4.3"/></svg></span><span class="cc-label">Players</span></button>
               <button id="nav-courses" type="button" class="cc-item" hidden aria-label="Courses"><span class="cc-circle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5 12 3l9 3.5-9 3.5-9-3.5Zm3 2.2V14c0 1.7 2.7 3 6 3s6-1.3 6-3V8.7M21 6.5V12"/></svg></span><span class="cc-label">Courses</span></button>
+              <button id="nav-extras" type="button" class="cc-item" aria-label="Extra lessons: life skills"><span class="cc-circle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V10"/><path d="M12 13c-3.6 0-6-2.4-6-6 3.6 0 6 2.4 6 6Z"/><path d="M12 11c0-3.6 2.4-6 6-6 0 3.6-2.4 6-6 6Z"/><path d="M8 20h8"/></svg></span><span class="cc-label">Life skills</span></button>
               <button id="cc-career" type="button" class="cc-item" aria-label="Career and courses"><span class="cc-circle"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 12h18"/></svg></span><span class="cc-label">Career</span></button>
               <button id="cc-feed" type="button" class="cc-item" hidden aria-label="City Feed"><span class="cc-circle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14M5 10h14M5 15h9M5 20h6"/></svg></span><span class="cc-label">Feed</span></button>
               <button id="nav-seasons" type="button" class="cc-item" aria-label="Seasons and climate"><span class="cc-circle"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></span><span class="cc-label">Seasons</span></button>

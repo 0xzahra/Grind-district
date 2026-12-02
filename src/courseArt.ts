@@ -217,6 +217,16 @@ const ART: Record<SkillId, Card> = {
       + '<path d="M85 30.2l2.2 2.2 4-4" stroke="#5a3d0c" stroke-width="1.6" fill="none" stroke-linecap="round"/>'
       + sparkle(24, 24, 2.4, 0.6) + sparkle(98, 52, 2, 0.5),
   },
+  stockTokens: {
+    // A share certificate turning into a token on Base: a candlestick chart, a blue coin and a ribbon.
+    bg: ['#0a1a3a', '#1a3f8f'], glow: '#9fc2ff', pat: 'grid', draw: (d) => floor(d, 60, 62, 34)
+      + `<rect x="22" y="22" width="40" height="34" rx="4" fill="${d.lin([[0, '#fffaf0'], [1, '#e9dfc8']], 0, 0, 0, 1)}"/>`
+      + [[28, 44, 38, 30, 1], [35, 40, 46, 34, 0], [42, 36, 42, 30, 1], [49, 32, 38, 27, 1], [56, 30, 34, 26, 1]].map(([x, o, c, h, up]) => `<path d="M${x} ${h - 2}v${Math.max(o, c) - h + 6}" stroke="#555" stroke-width=".8"/><rect x="${x! - 2}" y="${Math.min(o!, c!)}" width="4" height="${Math.abs(o! - c!) + 1}" fill="${up ? '#18a462' : '#e5484d'}"/>`).join('')
+      + `<circle cx="80" cy="44" r="15" fill="${d.lin([[0, '#6aa2ff'], [0.55, '#1f5fe0'], [1, '#0a2f8f']], 0, 0, 1, 1)}"/>`
+      + '<circle cx="80" cy="44" r="7" fill="#ffffff"/><circle cx="80" cy="44" r="4.2" fill="#1f5fe0"/>'
+      + '<path d="M62 38q8-6 14-2" stroke="#e6edf5" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M73.5 33.8l3 2.4-3.6 1.2z" fill="#e6edf5"/>'
+      + sparkle(98, 24, 2.6, 0.6) + sparkle(20, 60, 2, 0.5),
+  },
   records: {
     bg: ['#2a2014', '#5a4426'], glow: '#ffe2a8', pat: 'lines', draw: (d) => floor(d, 60, 70, 34)
       + `<path d="M24 24c12-4 24-2 36 4v38c-12-6-24-8-36-4z" fill="${d.lin([[0, '#fff8ea'], [1, '#e6d6b4']], 0, 0, 1, 0)}"/>`

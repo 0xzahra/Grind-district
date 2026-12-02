@@ -520,6 +520,51 @@ const BASE_COURSES: Course[] = [
     ],
   },
   {
+    id: 'stockTokens',
+    minutes: '6 min',
+    paragraphs: [
+      'A tokenized stock is a token on a blockchain that follows the price of a company\'s share. Since August 2026, Coinbase has issued hundreds of them on Base, from NVIDIA and Apple to Tesla. Each one is a certificate from a Coinbase company that holds the real shares with a regulated custodian, so the token gives you the economic exposure: when the share goes up or down, so does the token.',
+      'What it does not give you matters as much. You do not own the share itself, and you get no vote at the company\'s meetings. Dividends are not paid out as cash: they are reinvested, and the number of shares each token stands for (the share-to-token ratio) slowly grows. The issuer can pause a token, and it is offered only to eligible people outside the United States, sometimes after identity checks.',
+      'Check that it is the real token. Anyone can create a token called "NVIDIA" in a minute. The genuine ones are on Coinbase\'s published list, with the company\'s ISIN, the international code for the share. Always compare the contract address with the official list before you buy, never a link from a post or a message.',
+      'Check the price against the share. The token trades on decentralised exchanges all day, every day, but the share trades only during US market hours. At night and at weekends the token\'s price can drift away from the share\'s last price, then jump when the market opens. A gap of a fraction of a percent is normal. A gap of several percent means you pay more, or get less, than the share is worth.',
+      'Check the pool. Like any token, a stock token is only as easy to sell as its pool is deep. On a pool holding $150,000, a $5,000 trade moves the price by several percent. Read the receipt before you confirm: the pool fee, the price impact and the network fee, as in Hidden swap fees.',
+      'In this city, Trade > Base lists Coinbase\'s stock tokens with the price on the exchange next to the share price, and checks any token on Base for you. Practise there with earned in-game cash. Owning a real stock token is a real investment with real risk: this lesson is not financial advice.',
+      'Sources: Coinbase\'s Tokenized Stocks list and token descriptions (issuer, custody, share-to-token ratio, eligibility), and Base\'s developer documentation for tokenized stocks.',
+    ],
+    questions: [
+      {
+        prompt: 'A Coinbase stock token on Base gives you:',
+        choices: ['The share itself, with a vote at the company meeting', 'Exposure to the share\'s price, with dividends reinvested and no vote', 'A fixed interest rate', 'A share of Coinbase'],
+        answer: 1,
+        hint: 'Economic exposure, not ownership of the share, and no vote.',
+      },
+      {
+        prompt: 'How do you know a token called "NVIDIA" is the genuine one?',
+        choices: ['It has the most followers', 'Its contract address is on Coinbase\'s official list, with the company\'s ISIN', 'Its logo is green', 'A friend sent the link'],
+        answer: 1,
+        hint: 'Anyone can copy a name. Only the official list proves the contract.',
+      },
+      {
+        prompt: 'It is Saturday. The token trades 4% above the share\'s last price. Why might that be?',
+        choices: ['The share market is closed, so the token\'s price drifts until it opens', 'Tokens always cost 4% more', 'The company paid a dividend in cash', 'Base is offline'],
+        answer: 0,
+        hint: 'The token never sleeps; the stock market does.',
+      },
+      {
+        prompt: 'What happens to dividends on these tokens?',
+        choices: ['They are paid in cash to your wallet', 'They are reinvested, and each token comes to stand for a little more of the share', 'They are lost', 'They are paid in a new token'],
+        answer: 1,
+        hint: 'The share-to-token ratio grows.',
+      },
+      {
+        prompt: 'The pool holds $150,000 and you want to sell $5,000. What should you check first?',
+        choices: ['Nothing, stocks are always liquid', 'The price impact and fees on the receipt', 'The token\'s logo', 'How many likes the post had'],
+        answer: 1,
+        hint: 'A thin pool moves a lot when you trade into it.',
+      },
+    ],
+  },
+  {
     id: 'records',
     minutes: '7 min',
     paragraphs: [
