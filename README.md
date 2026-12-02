@@ -39,7 +39,7 @@ The game existed before (an extended project, as the rules allow). Baseline: com
 | **Check a Solana token**, a Campus lesson with five checks and a certificate | [`25f2d5c`](https://github.com/0xzahra/Grind-district/commit/25f2d5c) | `src/courses.ts` (`solCheck`) |
 | **Any coin from CoinGecko**: search every coin CoinGecko lists and practise Spot, Convert and Perpetuals at its live price | [`7dcb96f`](https://github.com/0xzahra/Grind-district/commit/7dcb96f), [`8766e1c`](https://github.com/0xzahra/Grind-district/commit/8766e1c) | `api/_coingecko.ts`, `src/anyCoin.ts`, `src/perps.ts` |
 | **Hidden swap fees**, a Campus lesson on what a swap really costs | [`fd91e33`](https://github.com/0xzahra/Grind-district/commit/fd91e33) | `src/courses.ts` (`swapFees`) |
-| **MCP server**: any AI can connect at `/mcp` (17 tools, two of them Solana) | [`1fdcd29`](https://github.com/0xzahra/Grind-district/commit/1fdcd29) | `api/_mcp.ts` |
+| **MCP server**: any AI can connect at `/mcp` (20 tools: two for Solana, three for Base) | [`1fdcd29`](https://github.com/0xzahra/Grind-district/commit/1fdcd29) | `api/_mcp.ts` |
 | **Trade video replay** on the P&L card, the **1-minute demo** at `/demo`, the new front card | [`7dcb96f`](https://github.com/0xzahra/Grind-district/commit/7dcb96f), [`7ac8d1a`](https://github.com/0xzahra/Grind-district/commit/7ac8d1a), [`1beb8e9`](https://github.com/0xzahra/Grind-district/commit/1beb8e9) | `src/pnlCard.ts`, `public/demo.html` |
 
 Not part of this entry, though merged on 2 December: the top-up polish built on a branch on 28 November (`dbe8960`, 249 lines). The Solana sign-in, the Solana Pay top-up and the Solana devnet certificate program were all built before 1 December.
@@ -80,7 +80,7 @@ With `COINGECKO_PRO_API_KEY` the server calls `pro-api.coingecko.com`; with `COI
 | `npx vercel dev`, open the local address, sign up, Menu > Wallet > Trade > **Solana** | The desk in the game, with the same data |
 | `curl "https://www.grinddistrict.app/api/track?op=cg-sol-pools&kind=new"` and `curl "https://www.grinddistrict.app/api/track?op=cg-sol-token&mint=<mint>"` | The live JSON the game uses |
 | `claude mcp add --transport http grind-district https://www.grinddistrict.app/mcp`, then ask *"what is trending on Solana, and is the top one safe?"* | The AI calls `solana_long_tail` and `solana_token_check` |
-| `npm run build` | Type checks, every check script (`mcp: 27 passed`) and the build |
+| `npm run build` | Type checks, every check script (`mcp: 29 passed`) and the build |
 
 **Rules we keep:** practice only, with earned in-game cash; a good score is not a promise and nothing here is financial advice; read-only public data; attribution to CoinGecko wherever its data appears.
 
@@ -158,7 +158,7 @@ A map from each claim above to the code that does it, and a way to check it with
 | Sign in with a NEAR wallet | `api/_nearAuth.ts` (NEP-413 signed message, server-issued single-use nonce, signing key checked against the account on NEAR, then a short game session) | Read the file, or run `tests/near-auth.check.ts` |
 | Learning numbers, live | `api/_stats.ts` (counts only, no names) | `curl -s https://www.grinddistrict.app/api/track?op=stats` → `learners`, `lessonsPassed`, `certificates`, `returning7d` |
 | Skill Passport contract | `near/skill-passport/src/lib.rs` | `cd near/skill-passport && cargo test` → 22 passed; `node near/skill-passport/check-testnet.mjs` → `OK` |
-| MCP server: any AI can connect and use the city through tools | `api/_mcp.ts` (Streamable HTTP, stateless JSON-RPC; 17 tools), `api/_mcpLessons.ts` (the 44 lessons without answers, generated), routed at `/mcp` into `api/agent.ts` | `claude mcp add --transport http grind-district https://www.grinddistrict.app/mcp`; `npm run check` runs `tests/mcp.check.ts` (27 checks) |
+| MCP server: any AI can connect and use the city through tools | `api/_mcp.ts` (Streamable HTTP, stateless JSON-RPC; 20 tools), `api/_mcpLessons.ts` (the 44 lessons without answers, generated), routed at `/mcp` into `api/agent.ts` | `claude mcp add --transport http grind-district https://www.grinddistrict.app/mcp`; `npm run check` runs `tests/mcp.check.ts` (29 checks) |
 | Solana tokens checked from CoinGecko on-chain data and the Solana mint account | `api/_cgSolana.ts` (`solTokenCheck`, `solPools`, `solSearch`), `src/solDesk.ts` (Trade > Solana) | `scripts/sol-check.ts <mint>`; `curl "https://www.grinddistrict.app/api/track?op=cg-sol-token&mint=<mint>"` |
 
 Limits, stated plainly: the contracts are on NEAR **testnet**; moving to mainnet is three commands for the owner's wallet, written out in [`docs/NEAR-MAINNET.md`](docs/NEAR-MAINNET.md) (the code already follows whichever contract is configured). Lessons are recorded on the player's device; the on-chain certificate also needs the server-graded exam, which is open-book and timed, not proctored. The in-game economy uses game dollars, not a token. The 3D city needs WebGL; on a machine without a GPU, the steps in *Run from source* still build and test everything.
