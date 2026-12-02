@@ -747,6 +747,25 @@
       "title": "New lesson: Hidden swap fees",
       "body": "Learn what a crypto swap really costs, including the cut some trading pools quietly take, and how to check it from the receipt. It's in Campus, World 4 deep dives, with its own certificate.",
       "go": "panel:learn"
+    },
+    {
+      "id": "u1202-any-coin",
+      "title": "New: find and trade any coin",
+      "body": "Search any coin by name or symbol on the Trade screen (ETHFI, a brand-new Solana token, anything CoinGecko lists) and practise trading it at its live price with in-game cash.",
+      "go": "panel:trade"
+    },
+    {
+      "id": "u1202-replay-board",
+      "title": "Trade video replays and a leaderboard you can share",
+      "body": "Share my P&L now has a Video replay: your trade as a short clip. The leaderboard shows this week's race and all time apart; tap a player to open their profile, or share the board.",
+      "go": "players",
+      "push": false
+    },
+    {
+      "id": "u1202-tidy-screens",
+      "title": "Tidier screens",
+      "body": "The first-person key sits under the camera key, Season rewards have icons, Career worlds fold into dropdowns, Grind Realty keys fit their cards, the Season card is readable, and floor lamps are proper lamps.",
+      "push": false
     }
   ]
 }

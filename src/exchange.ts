@@ -9,6 +9,7 @@ import { hourly, hourlyBars, liveAt, liveChange, livePrice, wantFast } from './l
 import { barsFromSeries, candleChart, type CandleView } from './candleChart.ts'
 import { renderDefi } from './defi.ts'
 import { sharePnl, type PnlInfo } from './pnlCard.ts'
+import { moreCoins } from './anyCoin.ts'
 import { STABLES, stableAccrued, stableApr, stableLocked, stableStakes, stakeStable, unstakeStable, type StableId } from './stableEarn.ts'
 
 type Asset = { id: string; sym: string; name: string; tint: string; group: string; minRank: RankId; desk?: 'unit' | 'meme' }
@@ -391,16 +392,19 @@ export function renderExchange(desk: 'unit' | 'meme', hooks: { finish: (message:
     const pane = h('div', 'xch-pane')
     // Search: type a name or symbol and the coin keys and the market list below narrow as you type.
     const search = h('input', 'xch-search') as HTMLInputElement
-    search.type = 'search'; search.placeholder = `Search ${ASSETS.length} coins and tokens (name or symbol)`; search.setAttribute('aria-label', 'Search coins'); search.value = spotQuery
+    search.type = 'search'; search.placeholder = 'Search any coin by name or symbol (ETHFI, PEPE…)'; search.setAttribute('aria-label', 'Search coins'); search.value = spotQuery
+    // Any coin: under the listed coins, CoinGecko's matches for the same words, each tradeable at its live price.
+    const more = moreCoins((m) => hooks.finish(m))
     const strip = chips(ASSETS, spotId, (x) => { spotId = x.id; result.textContent = ''; show() })
     const filter = () => {
       const q = spotQuery.trim().toLowerCase()
       for (const n of pane.querySelectorAll<HTMLElement>('[data-q]')) n.hidden = !!q && !(n.dataset.q ?? '').includes(q)
       for (const g of pane.querySelectorAll<HTMLElement>('.xch-list h3.xch-group')) { let n = g.nextElementSibling as HTMLElement | null, any = false; while (n && !n.matches('h3')) { if (!n.hidden) any = true; n = n.nextElementSibling as HTMLElement | null } g.hidden = !any }
     }
-    search.oninput = () => { spotQuery = search.value; filter() }
-    pane.append(portfolio(), search, strip, quote(a, a.name, a.sym))
+    search.oninput = () => { spotQuery = search.value; filter(); more.set(spotQuery) }
+    pane.append(portfolio(), search, more.box, strip, quote(a, a.name, a.sym))
     requestAnimationFrame(filter)
+    if (spotQuery.trim().length >= 2) more.set(spotQuery)
     if (locked(a)) pane.append(note(`${a.sym} opens at ${rankLabel(a)}. Keep climbing the ladder to trade it.`))
     else {
       const tiles = h('div', 'xch-tiles'), cash = tile('Cash'), held = tile(`${a.sym} held`), pnl = tile('Open P&L')

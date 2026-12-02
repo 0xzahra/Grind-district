@@ -210,7 +210,11 @@ function piece(kind: Kind, M: Mats, K?: KitMats): THREE.Group {
     case 'coffee': box(g, 1.3, 0.05, 0.7, M.marble, 0, 0.4, 0); for (const [x, z] of [[-0.58, -0.28], [0.58, -0.28], [-0.58, 0.28], [0.58, 0.28]] as const) box(g, 0.04, 0.4, 0.04, M.metal, x, 0, z); box(g, 0.32, 0.06, 0.24, M.accent, -0.2, 0.45, 0.05); cyl(g, 0.07, 0.06, 0.16, M.white, 0.3, 0.45, -0.05); break
     case 'rug': { const r = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2.3), M.rug); r.rotation.x = -Math.PI / 2; r.position.y = 0.012; r.receiveShadow = true; g.add(r); const b = new THREE.Mesh(new THREE.RingGeometry(1, 1.06, 4, 1), M.accent); b.rotation.set(-Math.PI / 2, 0, Math.PI / 4); b.scale.set(1.55, 1.12, 1); b.position.y = 0.016; g.add(b); break }
     case 'lamppost': cyl(g, 0.22, 0.26, 0.25, M.metal); cyl(g, 0.06, 0.08, 3.4, M.metal, 0, 0.25); box(g, 0.34, 0.42, 0.34, M.glass, 0, 3.6, 0); cyl(g, 0.12, 0.12, 0.3, M.shade, 0, 3.66); cyl(g, 0.26, 0.05, 0.16, M.metal, 0, 4.02); break
-    case 'lamp': cyl(g, 0.16, 0.18, 0.03, M.metal); cyl(g, 0.015, 0.015, 1.45, M.metal, 0, 0.03); cyl(g, 0.2, 0.26, 0.32, M.shade, 0, 1.4); break
+    // A proper floor lamp: a stepped weighted base, a slim stem with a collar, and a drum shade trimmed top and
+    // bottom (the old one was a 3 cm rod with a cylinder on top, which read as a stick in first person).
+    case 'lamp': cyl(g, 0.17, 0.19, 0.035, M.metal, 0, 0, 0, 24); cyl(g, 0.09, 0.13, 0.03, M.metal, 0, 0.035, 0, 20); cyl(g, 0.022, 0.022, 1.36, M.metal, 0, 0.06, 0, 12)
+      cyl(g, 0.034, 0.034, 0.05, M.metal, 0, 0.72, 0, 12); cyl(g, 0.03, 0.022, 0.06, M.metal, 0, 1.36, 0, 12)
+      cyl(g, 0.22, 0.27, 0.34, M.shade, 0, 1.38, 0, 28); cyl(g, 0.226, 0.226, 0.014, M.metal, 0, 1.712, 0, 28); cyl(g, 0.276, 0.276, 0.014, M.metal, 0, 1.376, 0, 28); break
     case 'dining': {
       box(g, 2.4, 0.05, 1.0, M.wood, 0, 0.73, 0); for (const s of [-1, 1]) box(g, 0.08, 0.73, 0.7, M.metal, s * 0.95, 0, 0)
       for (const [x, z, r] of [[-0.75, -0.75, 0], [0, -0.75, 0], [0.75, -0.75, 0], [-0.75, 0.75, Math.PI], [0, 0.75, Math.PI], [0.75, 0.75, Math.PI]] as const) {

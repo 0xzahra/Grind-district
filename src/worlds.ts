@@ -3,7 +3,7 @@
 // to SKILL_ORDER. Rewards and unlocks are derived from passed courses (nothing new is stored in the save).
 // Everyone starts at World 1: the Homie/Normie placement is only a label now.
 import { getSave } from './state.ts'
-import type { SkillId } from './logic.ts'
+import { SKILL_ORDER, type SkillId } from './logic.ts'
 
 export type World = { n: number; title: string; badge: string; reward: string; unlocks: string; missions: SkillId[]; boss?: SkillId; extra?: { title: string; missions: SkillId[]; needsShield?: boolean } }
 
@@ -16,6 +16,9 @@ export const WORLDS: World[] = [
   { n: 6, title: 'Your Career', badge: '', reward: 'The open city', unlocks: 'Jobs, careers and the Trading floor', missions: ['spot', 'risk', 'memes'] },
 ]
 
+/** The lessons on the Campus path: every course except the old World 1 sorting check, which is off the path. One
+ *  count everywhere a player sees "N of M lessons" (Campus, Career, the leaderboard and the needs card). */
+export const PATH_LESSONS: SkillId[] = SKILL_ORDER.filter((id) => id !== 'w1Boss')
 const passed = (id: SkillId) => Boolean(getSave().skills[id]?.passed)
 
 /** A World is done when its final check is passed (World 1: when its three missions are passed). */

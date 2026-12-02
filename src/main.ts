@@ -1118,9 +1118,11 @@ const apiAgents = createRemoteAgents(scene)
   // First-person view inside homes and places (venues, rooms, the park): V on a keyboard, or the eye key. Your own
   // eyes, no gadget needed: walk as usual, drag to look round. It steps back out on its own when you leave or ride.
   let firstPerson = false
-  const viewKey = document.createElement('button'); viewKey.type = 'button'; viewKey.id = 'view-key'; viewKey.hidden = true
+  // The eye key is a round key in the top-right group, right under the camera key, so it never sits over a menu
+  // or a panel: it hides with that group whenever the menu is open.
+  const viewKey = document.createElement('button'); viewKey.type = 'button'; viewKey.id = 'view-key'; viewKey.className = 'cam-toggle view-key'; viewKey.hidden = true
   viewKey.onclick = (e) => { e.stopPropagation(); setFirstPerson(!firstPerson) }
-  document.body.append(viewKey)
+  { const dock = document.getElementById('cam-dock'), panel = document.getElementById('cam-panel'); if (dock && panel) dock.insertBefore(viewKey, panel); else document.body.append(viewKey) }
   // interiors is declared further down main(); a key pressed while the game loads must not throw.
   const inPlace = () => { try { return !!(interiors.inside || homes?.inside) } catch { return false } }
   const setFirstPerson = (on: boolean) => {
@@ -1137,7 +1139,7 @@ const apiAgents = createRemoteAgents(scene)
   let hudPush = -1
   const placeHud = () => {
     const goal = document.getElementById('goal'), hud = document.getElementById('home-hud'), sw = document.getElementById('home-swatch')
-    const lead = hud && !hud.hidden ? hud : !viewKey.hidden ? viewKey : null
+    const lead = hud && !hud.hidden ? hud : null
     if (!lead) return
     const g = goal && goal.getClientRects().length && getComputedStyle(goal).visibility !== 'hidden' ? goal.getBoundingClientRect() : null
     const r = lead.getBoundingClientRect()
@@ -1146,22 +1148,28 @@ const apiAgents = createRemoteAgents(scene)
     if (push !== hudPush) { hudPush = push; document.body.style.setProperty('--hud-push', `${push}px`) }
     if (sw && !sw.hidden) { const b = lead.getBoundingClientRect().bottom; sw.style.top = `${Math.round(b + 8)}px` }
   }
+  const EYE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>'
+  const BEHIND = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3"/><path d="M6.5 20a5.5 5.5 0 0 1 11 0"/><path d="M3 13.5l2.2 2.2L3 18M21 13.5l-2.2 2.2L21 18"/></svg>'
   const paintViewKey = () => {
-    const hudEl = document.getElementById('home-hud')
-    const inHome = !!homes?.inside && !!hudEl
     viewKey.hidden = !inPlace()
-    viewKey.textContent = firstPerson ? '🎥 Third person' : '👁 First person'
+    viewKey.innerHTML = firstPerson ? BEHIND : EYE
     viewKey.setAttribute('aria-pressed', String(firstPerson))
-    viewKey.title = firstPerson ? 'Back to the camera behind you (V)' : 'See through your own eyes (V)'
-    if (inHome && viewKey.parentElement !== hudEl) hudEl!.append(viewKey)
-    else if (!inHome && viewKey.parentElement !== document.body) document.body.append(viewKey)
-    viewKey.classList.toggle('solo', !inHome)
+    const label = firstPerson ? 'Third person: the camera behind you (V)' : 'First person: see through your own eyes (V)'
+    viewKey.title = label; viewKey.setAttribute('aria-label', label)
   }
   window.addEventListener('keydown', (e) => {
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.key.toLowerCase() !== 'v' || (e.target as HTMLElement | null)?.closest?.('input, textarea, select, [contenteditable]')) return
     if (inPlace()) setFirstPerson(!firstPerson)
   })
   // The other cameras, from Gadgets: the phone (a selfie or a photo of the view) and the computer (record a clip).
+  // The leaderboard (and other panels) open a player's profile, or show a toast, by event.
+  window.addEventListener('gd:player-profile', (e) => {
+    const u = String((e as CustomEvent).detail ?? '').trim()
+    if (!/^[a-z0-9_.-]{2,32}$/i.test(u)) return
+    document.getElementById('gd-modal')?.remove(); document.getElementById('gd-modal-under')?.remove(); ui.close()
+    setCC(true); void openProfile(u)
+  })
+  window.addEventListener('gd:toast', (e) => { const m = String((e as CustomEvent).detail ?? ''); if (m) ui.toast(m) })
   window.addEventListener('gd:selfie', () => { ui.close(); setCC(false); startSelfie() })
   window.addEventListener('gd:photo', () => { ui.close(); setCC(false); takeShot() })
   // Mirror selfie: stand in front of the glass facing it, frame the reflection over your shoulder, and save the

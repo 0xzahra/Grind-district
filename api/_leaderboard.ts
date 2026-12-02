@@ -99,8 +99,9 @@ export async function loadSavedPasses(db: SupabaseClient, since: number, now = D
   return out
 }
 
-export type Entry = { rank: number; name: string; passed: number; verified?: number; me?: boolean }
-export type Win = { rank: number; name: string; gained: number; me?: boolean }
+/** `user` is the public username (the one on /cv pages), so a row can open that player's profile. */
+export type Entry = { rank: number; name: string; user: string; passed: number; verified?: number; me?: boolean }
+export type Win = { rank: number; name: string; user: string; gained: number; me?: boolean }
 export type Board = {
   total: number
   players: number
@@ -112,6 +113,8 @@ export type Board = {
   finished: Entry[]
   climbing: Entry[]
   me: { rank: number; passed: number; finished: boolean } | null
+  /** The caller's own week: lessons passed since Monday and their place in this week's race (0 = none yet). */
+  weekMe?: { rank: number; gained: number } | null
   week: Win[]
   lastWeek: Win[]
   /** Set when the caller was in last week's top 3: what they can claim, and whether they already did. */
@@ -156,9 +159,11 @@ export async function buildBoard(db: SupabaseClient, callerId: string, now = Dat
   const nm = (r: Row) => names.get(r.username) || r.username
   const fin = all.filter((x) => x.passed >= total), way = all.filter((x) => x.passed < total)
   const place = (r: Row) => (r.passed >= total ? fin : way).indexOf(r) + 1
-  const entry = (r: Row): Entry => ({ rank: place(r), name: nm(r), passed: r.passed, verified: r.verified, ...(r.uid === callerId ? { me: true } : {}) })
-  const wrow = (r: Row, i: number): Win => ({ rank: i + 1, name: nm(r), gained: r.passed, ...(r.uid === callerId ? { me: true } : {}) })
+  const entry = (r: Row): Entry => ({ rank: place(r), name: nm(r), user: r.username, passed: r.passed, verified: r.verified, ...(r.uid === callerId ? { me: true } : {}) })
+  const wrow = (r: Row, i: number): Win => ({ rank: i + 1, name: nm(r), user: r.username, gained: r.passed, ...(r.uid === callerId ? { me: true } : {}) })
   const mine = all.find((r) => r.uid === callerId) ?? null
+  const wi = wk.findIndex((r) => r.uid === callerId)
+  const weekMe = callerId ? { rank: wi + 1, gained: wi >= 0 ? wk[wi]!.passed : 0 } : null
   let claim: Board['claim'] = null
   const won = last.findIndex((r) => r.uid === callerId)
   if (won >= 0) {
@@ -169,7 +174,7 @@ export async function buildBoard(db: SupabaseClient, callerId: string, now = Dat
   return {
     total, players: all.length, weekStart: ws, weekEnd: ws + WEEK_MS, rewards: LB_REWARDS, firstPayout: FIRST_PAID_WEEK + WEEK_MS,
     finished: finishedRows.map(entry), climbing: climbRows.map(entry),
-    me: mine ? { rank: place(mine), passed: mine.passed, finished: mine.passed >= total } : null,
+    me: mine ? { rank: place(mine), passed: mine.passed, finished: mine.passed >= total } : null, weekMe,
     week: wk.slice(0, 3).map(wrow), lastWeek: last.map(wrow), claim, reward: null,
   }
 }

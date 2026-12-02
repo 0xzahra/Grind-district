@@ -129,6 +129,30 @@ export function skipTier(): { ok: boolean; message: string } {
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = '') => { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n }
 const btn = (text: string, fn: () => void, cls: string) => { const b = el('button', text, cls); b.type = 'button'; b.onclick = fn; return b }
 
+// Premium icons beside each reward, picked from what the reward is: a frame, clothes, a plant, a lamp, a rug,
+// reputation, cash back, jewellery or a watch. Gold for the Grind Pass track, soft cream for the free track.
+const ICON: Array<[RegExp, string]> = [
+  [/cash back/i, '<circle cx="12" cy="12" r="8.5"/><path d="M12 6.5v11M14.8 9.2c-.6-.8-1.6-1.2-2.8-1.2-1.6 0-2.8.8-2.8 2s1.2 1.7 2.8 2 2.8.8 2.8 2-1.2 2-2.8 2c-1.3 0-2.4-.5-3-1.4"/>'],
+  [/reputation/i, '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z"/>'],
+  [/frame|badge/i, '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><rect x="7" y="8.5" width="10" height="7" rx="1.2"/>'],
+  [/watch|chronograph/i, '<circle cx="12" cy="12" r="5.5"/><path d="M9 6.8 9.6 3h4.8l.6 3.8M9 17.2l.6 3.8h4.8l.6-3.8M12 9.5V12l1.6 1.2"/>'],
+  [/ring/i, '<circle cx="12" cy="15" r="5.8"/><path d="m9.2 6.2 2.8-3 2.8 3-2.8 3.2-2.8-3.2Z"/>'],
+  [/stud|pendant|chain|earring|necklace|bracelet|jewel|diamond|emerald|pearl|cuff/i, '<path d="M7 4h10l4 5-9 11L3 9l4-5Z"/><path d="M3 9h18M12 20 8.5 9 12 4l3.5 5L12 20"/>'],
+  [/plant|fig|palm|fern/i, '<path d="M12 21v-8M12 13c0-4 3-6.5 7-6.5 0 4-3 6.5-7 6.5ZM12 15.5c0-3-2.5-5.2-6-5.2 0 3 2.5 5.2 6 5.2Z"/><path d="M8 21h8"/>'],
+  [/lamp|light/i, '<path d="M8 3.5h8l3 6.5H5l3-6.5ZM12 10v9M8.5 20.5h7"/>'],
+  [/rug|carpet/i, '<rect x="4" y="6" width="16" height="12" rx="1.5"/><path d="m8 9 2.5 3L8 15M16 9l-2.5 3L16 15M4 9H2M4 12H2M4 15H2M22 9h-2M22 12h-2M22 15h-2"/>'],
+  [/shirt|tee|polo|blazer|jacket|suit/i, '<path d="M8.5 4 4 7l2 3.2 2-1V20h8V9.2l2 1L20 7l-4.5-3c-.8 1.4-2 2-3.5 2s-2.7-.6-3.5-2Z"/>'],
+  [/abaya|dress|gown|couture|set|look|kaftan|agbada/i, '<path d="M9.5 3h5l-1 4.2L18 20.5H6L10.5 7.2l-1-4.2Z"/><path d="M10.5 7.2h3"/>'],
+]
+const GIFT = '<rect x="3.5" y="9" width="17" height="11.5" rx="1.5"/><path d="M12 9v11.5M3.5 13h17M12 9c-2-4-6-4-6-1.5S9 9 12 9Zm0 0c2-4 6-4 6-1.5S15 9 12 9Z"/>'
+function rewardIcon(label: string, premium: boolean): HTMLElement {
+  const i = el('span', '', `gp-ico${premium ? ' prem' : ''}`)
+  i.setAttribute('aria-hidden', 'true')
+  i.innerHTML = `<svg viewBox="0 0 24 24">${(ICON.find(([re]) => re.test(label))?.[1]) ?? GIFT}</svg>`
+  return i
+}
+const withIcon = (label: string, cls: string, premium: boolean) => { const sp = el('span', '', cls); sp.append(rewardIcon(label, premium), el('em', label, 'gp-lbl')); return sp }
+
 /** The season ladder: both tracks side by side, the pass offer, tier skips. */
 export function renderPass(root: HTMLElement, rerender: () => void): void {
   const owned = passOwned(), pts = getCareer().seasonPts, lady = getSave().body === 'zuri'
@@ -148,10 +172,10 @@ export function renderPass(root: HTMLElement, rerender: () => void): void {
     const reached = pts >= n
     const li = el('li', '', `${reached ? 'reached' : ''}${n === pts + 1 ? ' next' : ''}`)
     const free = SEASON.find((r) => r.at === n)
-    const prem = el('span', tierLabel(n, lady), `gp-prem${owned && reached ? ' got' : owned ? '' : ' locked'}`)
+    const prem = withIcon(tierLabel(n, lady), `gp-prem${owned && reached ? ' got' : owned ? '' : ' locked'}`, true)
     const r = TIERS[n]
     if (owned && reached && r?.kind === 'frame') { const on = equippedFrame() === r.id; prem.append(btn(on ? 'Equipped' : 'Equip', () => { equipFrame(on ? '' : r.id); rerender() }, 'cr-chip')) }
-    li.append(el('b', String(n)), el('span', free ? free.label : `+${FREE_REP} reputation`, `gp-free${reached ? ' got' : ''}`), prem)
+    li.append(el('b', String(n)), withIcon(free ? free.label : `+${FREE_REP} reputation`, `gp-free${reached ? ' got' : ''}`, false), prem)
     ladder.append(li)
   }
   const foot = el('div', '', 'gp-foot')

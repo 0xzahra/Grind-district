@@ -5,7 +5,7 @@
 // place that fixes it. Time away barely counts (no punishment for a day off). Kept per save slot beside the
 // save, so the save format is unchanged.
 import { slotKey, onActivity, addReputation, getSave } from './state.ts'
-import { SKILL_ORDER } from './logic.ts'
+import { PATH_LESSONS } from './worlds.ts'
 
 export type Need = 'energy' | 'hunger' | 'hygiene' | 'social'
 export const NEEDS: ReadonlyArray<{ id: Need; label: string; low: string; fix: string; perMin: number }> = [
@@ -180,11 +180,11 @@ export function paintNeedsCard(card: HTMLElement): void {
 export function maslowPyramid(): HTMLElement {
   const s = getSave(), v = needs()
   const pct = (x: number) => Math.max(0, Math.min(100, Math.round(x)))
-  const passed = SKILL_ORDER.filter((id) => s.skills[id]?.passed).length
+  const passed = PATH_LESSONS.filter((id) => s.skills[id]?.passed).length
   const prayed = !!(s.dailies as unknown as Record<string, unknown>)?.prayer
   const levels: Array<{ name: string; what: string; fill: number; how: string; hue: string }> = [
     { name: 'Self-transcendence', what: 'Meaning', fill: pct((prayed ? 40 : 0) + (v.social > 60 ? 30 : v.social / 2) + (mood().id === 'inspired' ? 30 : 0)), how: 'Pray or sit at the masjid, help others, give back.', hue: '#9b7be8' },
-    { name: 'Self-actualisation', what: 'Full potential', fill: pct((passed / Math.max(1, SKILL_ORDER.length)) * 100), how: `Lessons passed: ${passed} of ${SKILL_ORDER.length}. Every course takes you further.`, hue: '#4f8be8' },
+    { name: 'Self-actualisation', what: 'Full potential', fill: pct((passed / Math.max(1, PATH_LESSONS.length)) * 100), how: `Lessons passed: ${passed} of ${PATH_LESSONS.length}. Every course takes you further.`, hue: '#4f8be8' },
     { name: 'Esteem', what: 'Accomplishment', fill: pct((s.reputation ?? 0) * 4), how: 'Reputation from courses, jobs and events; certificates on your CV.', hue: '#2bb5a8' },
     { name: 'Love and belonging', what: 'Friends', fill: pct(v.social), how: 'Chat with players, eat at Barakah Club, join an event.', hue: '#3ec46b' },
     { name: 'Safety', what: 'Security', fill: pct((s.houseClaimed ? 55 : 0) + Math.min(45, Math.max(0, s.ledger) / 4)), how: 'A home of your own and something put aside.', hue: '#e3b43a' },

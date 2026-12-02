@@ -2315,7 +2315,7 @@ body:not(.rail-shut) .goal-pill { display: none; }
 #online-card[hidden] { display: none; }
 #online-card div { display: flex; justify-content: space-between; gap: 14px; } #online-card b { font-variant-numeric: tabular-nums; }
 body.online-open .goal-pill { visibility: hidden; }
-body.online-open #cam-toggle { visibility: hidden; }
+body.online-open #cam-toggle, body.online-open #view-key { visibility: hidden; }
 .goal-pill { max-width: min(260px, calc(100vw - 130px)) !important; padding: 6px 10px 6px 28px !important; border-radius: 12px; transition: max-width .25s, padding .25s; }
 .goal-pill b { font-size: 13px; } .goal-pill small { font-size: 11px; } .goal-pill .goal-kick { font-size: 9px; }
 .goal-pill::before { left: 10px; top: 11px; }
@@ -2638,7 +2638,7 @@ html body .sheet-card .xch-seg.side button[aria-selected='true']:first-child { b
 html body .sheet-card .xch-seg.side button[aria-selected='true']:last-child { background: var(--key-red) !important; color: #1f0508 !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -2px 0 rgba(110, 18, 28, 0.5), 0 1px 0 #7d1f29, 0 4px 9px rgba(0, 0, 0, 0.4) !important; }
 html body .sheet-card .xch-seg.amt button[aria-selected='true'] { background: var(--key-gold) !important; color: #032612 !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 -2px 0 rgba(0, 96, 44, 0.45), 0 1px 0 #03733a, 0 4px 9px rgba(0, 0, 0, 0.4) !important; }
 /* round HUD buttons: domed, with a lit rim */
-html body #rail-toggle, html body #shot, html body #cam-toggle, html body #cam-tools .cam-btn, html body #msg-btn, html body .cc-btn, html body .cc-item .cc-circle, html body #menu-profile {
+html body #rail-toggle, html body #shot, html body #cam-toggle, html body #view-key, html body #cam-tools .cam-btn, html body #msg-btn, html body .cc-btn, html body .cc-item .cc-circle, html body #menu-profile {
   background: radial-gradient(120% 120% at 32% 22%, #5a5d63 0%, #2b2d31 52%, #131416 100%) !important;
   border: 1px solid rgba(0, 0, 0, 0.75) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -2px 3px rgba(0, 0, 0, 0.45), 0 2px 0 #08090a, 0 6px 14px rgba(0, 0, 0, 0.45) !important;
@@ -2646,7 +2646,7 @@ html body #rail-toggle, html body #shot, html body #cam-toggle, html body #cam-t
   -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
   transition: transform 70ms ease-out, box-shadow 70ms ease-out !important;
 }
-html body #rail-toggle:active, html body #shot:active, html body #cam-toggle:active, html body #cam-tools .cam-btn:active, html body #msg-btn:active, html body .cc-btn:active, html body .cc-item:active .cc-circle, html body #menu-profile:active { transform: translateY(2px); box-shadow: var(--key-down) !important; }
+html body #rail-toggle:active, html body #shot:active, html body #cam-toggle:active, html body #view-key:active, html body #cam-tools .cam-btn:active, html body #msg-btn:active, html body .cc-btn:active, html body .cc-item:active .cc-circle, html body #menu-profile:active { transform: translateY(2px); box-shadow: var(--key-down) !important; }
 html body .cc-item .cc-circle.cc-accent, html body .cc-circle.cc-accent { background: radial-gradient(120% 120% at 32% 22%, #fbecc0 0%, #dcb467 52%, #a9802f 100%) !important; border-color: #8a6a2c !important; color: #1c1508 !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 -2px 3px rgba(122, 86, 22, 0.5), 0 2px 0 #77591f, 0 6px 14px rgba(0, 0, 0, 0.4) !important; }
 /* the joystick: a sunken well and a domed brass nub */
 html body #stick { background: radial-gradient(circle at 50% 42%, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.28) 62%, rgba(255, 255, 255, 0.06) 100%) !important; box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.55), inset 0 -1px 0 rgba(255, 255, 255, 0.12), 0 0 0 1px rgba(217, 178, 106, 0.45); }
@@ -3808,12 +3808,12 @@ html body #toast { z-index: 70 !important; pointer-events: none !important; }
 
 /* Keys that float over the 3D city (menu, screenshot, camera, messages, online) stay solid and dark in both
    themes: on a bright sky a white key reads as see-through. */
-html body :is(#rail-toggle, #shot, #cam-toggle, #msg-btn, .greet-fab), html body #cam-tools .cam-btn, html body #cam-panel .cam-btn {
+html body :is(#rail-toggle, #shot, #cam-toggle, #view-key, #msg-btn, .greet-fab), html body #cam-tools .cam-btn, html body #cam-panel .cam-btn {
   background: radial-gradient(120% 120% at 32% 22%, #5a5d63 0%, #2b2d31 52%, #131416 100%) !important;
   border: 1px solid rgba(0, 0, 0, 0.75) !important; color: #f6f1e6 !important; text-shadow: none !important; opacity: 1 !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -2px 3px rgba(0, 0, 0, 0.45), 0 2px 0 #08090a, 0 6px 14px rgba(0, 0, 0, 0.45) !important;
 }
-html body :is(#rail-toggle, #shot, #cam-toggle, #msg-btn) svg { stroke: #f6f1e6 !important; opacity: 1 !important; }
+html body :is(#rail-toggle, #shot, #cam-toggle, #view-key, #msg-btn) svg { stroke: #f6f1e6 !important; opacity: 1 !important; }
 /* Map: pin colours by kind, and the whole-district metro map (regionMap.ts). */
 .sat-pin[data-kind]::before { content: ''; position: absolute; inset: 0; border-radius: 50%; }
 .sat-pin[data-kind='health'] { background: #e0525a !important; } .sat-pin[data-kind='stay'] { background: #c9a25e !important; }
@@ -3862,12 +3862,12 @@ body.mentor-on .goal-pill.tour-spot { display: flex !important; visibility: visi
 
 /* Light theme: the keys over the city (menu, screenshot, camera, messages), the online pill, the Next step pill
    and the joystick turn light too. Solid, with a firm edge and shadow, so they never read as see-through. */
-html[data-ui='light'] body :is(#rail-toggle, #shot, #cam-toggle, #msg-btn, .greet-fab), html[data-ui='light'] body #cam-tools .cam-btn, html[data-ui='light'] body #cam-panel .cam-btn {
+html[data-ui='light'] body :is(#rail-toggle, #shot, #cam-toggle, #view-key, #msg-btn, .greet-fab), html[data-ui='light'] body #cam-tools .cam-btn, html[data-ui='light'] body #cam-panel .cam-btn {
   background: linear-gradient(180deg, #ffffff 0%, #f2ede4 55%, #ddd4c4 100%) !important;
   border: 1px solid rgba(70, 56, 34, 0.55) !important; color: #2a2419 !important; text-shadow: none !important; opacity: 1 !important;
   box-shadow: inset 0 1px 0 #ffffff, inset 0 -2px 3px rgba(80, 64, 40, 0.18), 0 2px 0 #9f9582, 0 6px 14px rgba(20, 16, 10, 0.38) !important;
 }
-html[data-ui='light'] body :is(#rail-toggle, #shot, #cam-toggle, #msg-btn) svg { stroke: #2a2419 !important; }
+html[data-ui='light'] body :is(#rail-toggle, #shot, #cam-toggle, #view-key, #msg-btn) svg { stroke: #2a2419 !important; }
 html[data-ui='light'] body #online-chip { background: linear-gradient(180deg, #ffffff, #efe9de) !important; color: #1d1b17 !important; border: 1px solid rgba(70, 56, 34, 0.5) !important; box-shadow: 0 2px 0 #9f9582, 0 6px 14px rgba(20, 16, 10, 0.3) !important; }
 html[data-ui='light'] body .goal-pill { background: rgba(255, 252, 246, 0.96) !important; color: #1d1b17 !important; border-color: rgba(160, 120, 50, 0.6) !important; box-shadow: 0 6px 18px rgba(20, 16, 10, 0.28) !important; backdrop-filter: none !important; }
 html[data-ui='light'] body .goal-pill small { color: #6b655a !important; }
@@ -5350,12 +5350,11 @@ html[data-ui='light'] #home-swatch { background: rgba(255, 255, 255, 0.92); bord
 html[data-ui='light'] #home-swatch .sw-label { color: #1d1b16; }
 #home-hud button.on { background: #f3d58a; color: #1d1b16; border-color: #f3d58a; }
 /* First-person key: a chip with the home chips, or on its own in a place. */
-#view-key[hidden] { display: none; }
-#view-key.solo { position: fixed; z-index: 6; top: calc(env(safe-area-inset-top, 0px) + 60px); left: 16px; min-height: 36px; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(14, 16, 20, 0.66); color: #fff; font: 600 13px/1 inherit; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25); }
-html[data-ui='light'] #view-key.solo { background: rgba(255, 255, 255, 0.9); color: #1d1b16; border-color: rgba(0, 0, 0, 0.1); }
-body.fp-mode #view-key { background: #f3d58a; color: #1d1b16; border-color: #f3d58a; }
-body.sheet-open #view-key.solo, body.in-menu #view-key.solo, body.sheet-open #home-swatch, body.in-menu #home-swatch { display: none; }
-#home-hud, #view-key.solo { top: calc(env(safe-area-inset-top, 0px) + 60px + var(--hud-push, 0px)); }
+#view-key[hidden] { display: none !important; }
+/* The eye key: a round key under the camera key, gold while you see through your own eyes. */
+.cam-dock .view-key[aria-pressed='true'] { color: #1d1b16; background: linear-gradient(180deg, #f6e2ad, #d9b26a); border-color: rgba(255, 255, 255, 0.4); }
+body.sheet-open #home-swatch, body.in-menu #home-swatch { display: none; }
+#home-hud { top: calc(env(safe-area-inset-top, 0px) + 60px + var(--hud-push, 0px)); }
 #home-swatch .sw-dot, .lamp-row .lamp-dot { min-height: 0 !important; min-width: 0 !important; padding: 0 !important; flex: 0 0 auto; aspect-ratio: 1; }
 .kit-chip { justify-items: stretch; text-align: left !important; }
 .kit-chip i { display: block; width: 100%; }
@@ -5461,3 +5460,119 @@ html[data-ui='light'] .topup .topup-refund { background: rgba(40, 32, 20, 0.05);
 .tp-how-body { margin: 0; padding: 0 14px 12px; font-size: 12.5px; line-height: 1.5; color: var(--tp-dim); }
 @media (max-width: 380px) { .tp-chains { grid-template-columns: 1fr 1fr; gap: 8px; } .tp-chain { grid-template-columns: 30px 1fr; padding: 9px 10px; } .tp-chain .tp-logo { width: 30px; height: 30px; } .tp-chain small { font-size: 11.5px; } }
 .topup-base .topup-presets { grid-template-columns: repeat(auto-fit, minmax(56px, 1fr)); }
+/* The eye key while first person is on: gold, so you can see the view is yours (after the premium key rules). */
+html body #cam-dock #view-key[aria-pressed='true'] { background: linear-gradient(180deg, #f6e2ad, #d9b26a) !important; border-color: rgba(255, 255, 255, 0.45) !important; }
+html body #cam-dock #view-key[aria-pressed='true'] svg { stroke: #1d1b16 !important; }
+/* Grind Realty cards (looks, floors, furniture, luxe): the keys stack inside each card and always fit it, so a
+   Buy key never runs past the card's edge or over the card beside it. */
+html body .style-card .style-acts, html body .luxe-card .style-acts { grid-template-columns: minmax(0, 1fr) !important; }
+html body :is(.style-acts, .home-acts) > button { min-width: 0 !important; width: 100% !important; max-width: 100% !important; padding-left: 8px !important; padding-right: 8px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px !important; margin: 0 !important; }
+html body .style-card, html body .luxe-card { min-width: 0; overflow: hidden; }
+/* Season card (Career > Season) in the light look: the card stays dark, so its words stay light. The general
+   light-look text rule was stronger than the card's own, which turned the title and line dark on dark. */
+html[data-ui='light'] body :is(#sheet, #nav.cc, #menu-panel) .gp-hero.gp-hero :is(strong, p, b):not([data-dir]) { color: #f7f3ea !important; }
+html[data-ui='light'] body :is(#sheet, #nav.cc, #menu-panel) .gp-hero.gp-hero :is(small, .gp-fine):not(.gp-kicker):not([data-dir]) { color: rgba(247, 243, 234, 0.78) !important; }
+/* Career > Lessons: each World is a dropdown (name, reward and progress on one line; the lessons inside). */
+.cr-world { margin: 10px 0 0; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.04); overflow: hidden; }
+.cr-world > summary { list-style: none; display: flex; align-items: center; gap: 10px; padding: 12px 14px; cursor: pointer; }
+.cr-world > summary::-webkit-details-marker { display: none; }
+.cr-world-words { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.cr-world-words small { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.6; }
+.cr-world-words b { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+.cr-world-reward { font-size: 12.5px; opacity: 0.7; }
+.cr-world-count { flex: none; min-width: 44px; padding: 4px 9px; border-radius: 999px; text-align: center; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; background: rgba(217, 178, 106, 0.16); color: #d9b26a; }
+.cr-world-count.full { background: rgba(43, 212, 107, 0.16); color: #2bd46b; }
+.cr-world-chev { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.08); transition: transform 0.2s ease; }
+.cr-world-chev::before { content: ''; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); opacity: 0.75; }
+.cr-world[open] > summary .cr-world-chev { transform: rotate(180deg); }
+.cr-world[open] > summary { border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+.cr-world > :not(summary) { margin-left: 10px; margin-right: 10px; }
+.cr-world > :last-child:not(summary) { margin-bottom: 10px; }
+html[data-ui='light'] .cr-world { background: #ffffff; border-color: rgba(40, 32, 20, 0.12); box-shadow: 0 1px 2px rgba(30, 24, 14, 0.06); }
+html[data-ui='light'] .cr-world[open] > summary { border-bottom-color: rgba(40, 32, 20, 0.1); }
+html[data-ui='light'] .cr-world-chev { background: rgba(40, 32, 20, 0.07); color: #3a3328; }
+html[data-ui='light'] .cr-world-count { background: rgba(201, 157, 71, 0.18); color: #7a5a1c; }
+html[data-ui='light'] .cr-world-count.full { background: rgba(22, 153, 74, 0.14); color: #137a3d; }
+html[data-ui='light'] body #cc-sheet-body .cr-world-words small, html[data-ui='light'] body #cc-sheet-body .cr-world-reward { color: #6b655a !important; }
+/* Career > Progress: the bar labels were too faint to read in the light look. */
+html[data-ui='light'] body #cc-sheet-body .cr-bar :is(span, small, label) { color: #4a4337 !important; opacity: 1 !important; }
+/* Leaderboard: tap a player to open their profile; a share key; your own week said plainly. */
+.lb-row.tap, .lb-step.tap { cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 0.12s ease, box-shadow 0.12s ease; }
+.lb-row.tap:active, .lb-step.tap:active { transform: scale(0.985); }
+.lb-row.tap:focus-visible, .lb-step.tap:focus-visible { outline: 2px solid #d8b46a; outline-offset: 2px; }
+.lb-row .lb-user { font-size: 11.5px; opacity: 0.6; margin-top: -2px; }
+.lb-row .lb-chev { flex: none; width: 8px; height: 8px; margin-left: 2px; border-right: 2px solid currentColor; border-top: 2px solid currentColor; transform: rotate(45deg); opacity: 0.45; }
+.lb-share { display: block; width: 100%; min-height: 46px; margin: 0 0 12px; border-radius: 14px; border: 1px solid rgba(216, 180, 106, 0.55); background: linear-gradient(180deg, rgba(243, 220, 159, 0.22), rgba(201, 157, 71, 0.16)); color: inherit; font: 700 15px var(--sys, system-ui), sans-serif; cursor: pointer; }
+.lb-week-me { margin: 8px 2px 4px; padding: 10px 12px; border-radius: 12px; font-size: 13px; line-height: 1.45; background: rgba(255, 255, 255, 0.05); border: 1px dashed rgba(216, 180, 106, 0.45); }
+.lb-alltime { margin-top: 18px !important; }
+html[data-ui='light'] .lb-share { background: linear-gradient(180deg, #fbf3dc, #f1e2b9); border-color: #c99d47; color: #3a2a0c; }
+html[data-ui='light'] .lb-week-me { background: rgba(216, 180, 106, 0.1); border-color: rgba(201, 157, 71, 0.55); color: #3a3328; }
+.pnl-video { display: block; width: 100%; height: auto; border-radius: 18px; background: #0b1311; }
+.pnl-video[hidden] { display: none !important; }
+.gm-keys[hidden] { display: none !important; }
+/* Season ladder: a premium icon beside every reward (gold on the Grind Pass track, cream on the free track). */
+.gp-ladder li > .gp-free, .gp-ladder li > .gp-prem { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.gp-ladder .gp-lbl { font-style: normal; min-width: 0; line-height: 1.25; overflow-wrap: anywhere; }
+.gp-ico { position: relative; flex: none; width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05)); border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12); }
+.gp-ico svg { width: 18px; height: 18px; fill: none; stroke: #e9cf96; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.gp-ico.prem { background: linear-gradient(160deg, #f8e3a8, #c99a45 70%, #a87a2c); border-color: rgba(120, 85, 20, 0.5); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 2px 5px rgba(120, 85, 20, 0.3); }
+.gp-ico.prem svg { stroke: #3e2c0c; }
+.gp-prem.locked::before { display: none !important; }
+.gp-prem.locked .gp-ico { filter: saturate(0.35); opacity: 0.7; }
+.gp-prem.locked .gp-ico::after { content: ''; position: absolute; right: -4px; bottom: -4px; width: 15px; height: 15px; border-radius: 50%; background: #2a2419 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 11'><path fill='%23f3dc9f' d='M2 5V3.5a2.5 2.5 0 0 1 5 0V5h1v6H1V5h1zm1 0h3V3.5a1.5 1.5 0 0 0-3 0V5z'/></svg>") center / 7px 9px no-repeat; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85); }
+.gp-free.got .gp-ico, .gp-prem.got .gp-ico { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 0 0 2px rgba(62, 232, 160, 0.55); }
+html[data-ui='light'] .gp-ico { background: linear-gradient(160deg, #ffffff, #f1e8d6); border-color: rgba(140, 110, 60, 0.28); box-shadow: inset 0 1px 0 #ffffff, 0 1px 2px rgba(40, 30, 10, 0.12); }
+html[data-ui='light'] .gp-ico svg { stroke: #8a6a2c; }
+html[data-ui='light'] .gp-ico.prem { background: linear-gradient(160deg, #f8e3a8, #c99a45 70%, #a87a2c); border-color: rgba(120, 85, 20, 0.5); }
+html[data-ui='light'] .gp-ico.prem svg { stroke: #3e2c0c; }
+html[data-ui='light'] body #nav.cc .gp-ladder li:not(.gp-head) { background: #ffffff; border: 1px solid rgba(40, 32, 20, 0.08); box-shadow: 0 1px 2px rgba(30, 24, 14, 0.05); }
+html[data-ui='light'] body #nav.cc .gp-ladder li.reached { background: #fbf5e6; border-color: rgba(201, 157, 71, 0.35); }
+.gp-ladder li { grid-template-columns: 24px minmax(0, 1fr) minmax(0, 1.2fr) !important; padding: 9px 10px !important; }
+/* Any coin (anyCoin.ts): CoinGecko matches under the Spot search, and the trade window for one coin. */
+.ac-more { display: grid; gap: 6px; margin: 2px 0 10px; }
+.ac-more[hidden] { display: none !important; }
+.ac-head { margin: 2px 2px 0; font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.65; }
+.ac-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 8px 12px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.05); color: inherit; text-align: left; cursor: pointer; }
+.ac-row:active { transform: scale(0.99); }
+.ac-pic { flex: none; width: 32px; height: 32px; border-radius: 50%; object-fit: cover; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08); }
+.ac-pic.big { width: 44px; height: 44px; }
+.ac-pic-letter { display: grid; place-items: center; font-weight: 800; color: #fff; background: linear-gradient(160deg, #3ad08a, #138a55); }
+.ac-words { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ac-words b { font-size: 15px; }
+.ac-words small { font-size: 12px; opacity: 0.65; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ac-right { flex: none; font-size: 12.5px; font-weight: 700; opacity: 0.75; font-variant-numeric: tabular-nums; }
+.ac-credit { margin: 4px 2px 0; font-size: 11.5px; opacity: 0.7; }
+.ac-credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.ac-mine .ac-head { margin-top: 4px; }
+.ac-card { max-width: 480px; }
+.ac-title { display: flex; align-items: center; gap: 12px; }
+.ac-name { margin-top: -4px !important; }
+.ac-price { margin: 6px 0 0; font-size: 38px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.ac-meta { margin: 2px 0 8px; font-size: 13.5px; }
+.ac-chg[data-dir='up'] { color: #18b26b; font-weight: 700; }
+.ac-chg[data-dir='down'] { color: #e5484d; font-weight: 700; }
+.ac-cap { opacity: 0.7; }
+.ac-chart { display: block; width: 100%; height: 110px; margin: 2px 0 10px; }
+.ac-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+.ac-tile { display: flex; flex-direction: column; gap: 2px; padding: 9px 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08); min-width: 0; }
+.ac-tile span { font-size: 11px; opacity: 0.6; }
+.ac-tile b { font-size: 15px; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; }
+.ac-tile b[data-dir='down'] { color: #e5484d; } .ac-tile b[data-dir='up'] { color: #18b26b; }
+.ac-tile small { font-size: 11px; opacity: 0.6; }
+.ac-seg, .ac-amts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; margin-bottom: 8px; }
+.ac-segkey, .ac-amt { min-height: 42px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.05); color: inherit; font-weight: 700; cursor: pointer; }
+.ac-segkey[aria-selected='true'], .ac-amt[aria-selected='true'] { background: linear-gradient(180deg, #f3dc9f, #c99d47); color: #1d1b17; border-color: transparent; }
+.ac-input { width: 100%; min-height: 44px; margin-bottom: 8px; padding: 0 12px; border-radius: 12px; font-size: 16px; }
+.ac-go { width: 100%; min-height: 50px; }
+.ac-go:disabled { opacity: 0.55; }
+.ac-share { width: 100%; margin-top: 8px; }
+.ac-share[hidden] { display: none !important; }
+.ac-fine { margin-top: 10px !important; font-size: 12px !important; }
+html[data-ui='light'] .ac-row, html[data-ui='light'] .ac-tile, html[data-ui='light'] .ac-segkey, html[data-ui='light'] .ac-amt { background: #ffffff; border-color: rgba(40, 32, 20, 0.12); color: #1d1b17; }
+html[data-ui='light'] .ac-segkey[aria-selected='true'], html[data-ui='light'] .ac-amt[aria-selected='true'] { background: linear-gradient(180deg, #f3dc9f, #c99d47); }
+html body .ac-row, html body .ac-row .ac-words { text-align: left !important; }
+html body .ac-row .ac-words { align-items: flex-start !important; }
+html body .ac-credit a { background: none !important; padding: 0 !important; border: 0 !important; box-shadow: none !important; min-height: 0 !important; display: inline !important; font-weight: 600; }
+.gp-ladder li > .gp-prem { flex-wrap: nowrap !important; }
+.gp-ladder li > .gp-prem .cr-chip { flex: none; }
+html body #sheet .style-card .style-acts > button, html body #sheet .luxe-card .style-acts > button, html body #sheet .home-acts > button { width: 100% !important; max-width: none !important; min-width: 0 !important; justify-self: stretch; }

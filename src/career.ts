@@ -3,7 +3,7 @@
 import { partySize } from './messages.ts'
 import { getSave, onActivity, addReputation, earnCash, setTint, slotKey } from './state.ts'
 import { SKILL_META, SKILL_ORDER, COURSE_CASH, type SkillId } from './logic.ts'
-import { WORLDS, worldDone, nextMission, lockReason, careersOpen, tradingOpen } from './worlds.ts'
+import { WORLDS, worldDone, nextMission, lockReason, careersOpen, tradingOpen, PATH_LESSONS } from './worlds.ts'
 import { TRACKS, JOBS, JOB_LEVELS, JOB_XP_PER_LEVEL, WEEKLY_POOL, SEASON, RANKS_LADDER, RANK_STEPS, DISCLAIMER, type TaskKind } from './careerData.ts'
 import { schedule } from './events.ts'
 import { courseArt, careerArt } from './courseArt.ts'
@@ -193,13 +193,23 @@ export function renderCareer(root: HTMLElement, go: (to: string) => void, onPins
   // The next-step card guides learning; Season, History and Jobs open straight on their own content.
   if (tab === 'courses' || tab === 'paths' || tab === 'overview') { const n = nextStepCard(); if (n) body.append(n) }
   if (tab === 'courses') {
-    const passed = SKILL_ORDER.filter((id) => s.skills[id]?.passed).length
-    body.append(el('h3', 'Courses on Campus'), bar('Courses passed', passed, SKILL_ORDER.length), el('p', 'Each pass is filed to your CV, resume and portfolio with a certificate.', 'cc-muted'),
+    const passed = PATH_LESSONS.filter((id) => s.skills[id]?.passed).length
+    body.append(el('h3', 'Courses on Campus'), bar('Courses passed', passed, PATH_LESSONS.length), el('p', 'Each pass is filed to your CV, resume and portfolio with a certificate.', 'cc-muted'),
       btn('Walk to Campus to study in person', () => go('place:Campus')))
     const firstOpen = nextMission()
+    // Each World folds into a dropdown: its name, reward and progress on one line, the lessons inside. The World
+    // with your next lesson opens by itself; tap any World to open or close it.
     for (const w of WORLDS) {
-      body.append(el('h4', `World ${w.n} · ${w.title} · ${worldDone(w.n) && w.n < 6 ? `${w.reward} ✓` : w.reward}`))
-      for (const id of [...w.missions, ...(w.boss ? [w.boss] : []), ...(w.extra?.missions ?? [])]) body.append(lessonRow(id, !!s.skills[id]?.passed, id === firstOpen))
+      const ids = [...w.missions, ...(w.boss ? [w.boss] : []), ...(w.extra?.missions ?? [])]
+      const got = ids.filter((id) => s.skills[id]?.passed).length, done = worldDone(w.n) && w.n < 6
+      const box = el('details', '', `cr-world${done ? ' done' : ''}`) as HTMLDetailsElement
+      box.open = ids.includes(firstOpen as SkillId) || (!firstOpen && w.n === 1)
+      const sum = el('summary', '', 'cr-world-sum')
+      const words = el('span', '', 'cr-world-words'); words.append(el('small', `World ${w.n}${done ? ' · ✓ done' : ''}`), el('b', w.title), el('span', w.reward, 'cr-world-reward'))
+      sum.append(words, el('span', `${got}/${ids.length}`, `cr-world-count${got === ids.length ? ' full' : ''}`), el('i', '', 'cr-world-chev'))
+      box.append(sum)
+      for (const id of ids) box.append(lessonRow(id, !!s.skills[id]?.passed, id === firstOpen))
+      body.append(box)
     }
     return
   }
@@ -207,7 +217,7 @@ export function renderCareer(root: HTMLElement, go: (to: string) => void, onPins
   if (tab === 'overview') {
     const passed = SKILL_ORDER.filter((id) => s.skills[id]?.passed)
     if (upgradeCard) body.append(upgradeCard())
-    body.append(el('h3', 'Progress'), bar('Learning · courses passed', passed.length, SKILL_ORDER.length), bar('Trading practice · sized trades', c.trades, 25), bar(`Jobs · ${c.job ? JOB_LEVELS[jobLevel()] : 'no job yet'}`, jobLevel() + (c.job ? 1 : 0), 10))
+    body.append(el('h3', 'Progress'), bar('Learning · courses passed', passed.filter((id) => id !== 'w1Boss').length, PATH_LESSONS.length), bar('Trading practice · sized trades', c.trades, 25), bar(`Jobs · ${c.job ? JOB_LEVELS[jobLevel()] : 'no job yet'}`, jobLevel() + (c.job ? 1 : 0), 10))
     body.append(el('h3', 'Pinned certificates'), el('p', 'Pin up to 3. They show on your /cv page and share card.', 'cc-muted'))
     if (!passed.length) body.append(el('p', 'Pass a course in the Campus to earn a certificate.', 'cc-muted'))
     const list = el('div', '', 'cr-pins')
