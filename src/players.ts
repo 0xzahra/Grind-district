@@ -24,7 +24,7 @@ export type PlayersDeps = {
   online: () => boolean
   myRoom: () => string
   /** The home you are in, if it is yours (so you can invite people to it). */
-  atHome: () => { room: string; home: string; label: string } | null
+  atHome: () => { room: string; home: string; label: string; look?: unknown } | null
   invite: (username: string, v: Omit<Visit, 'from' | 'name'>) => boolean
   profile: (username: string) => void
   message: (username: string) => void
@@ -87,7 +87,7 @@ export function openPlayers(d: PlayersDeps): void {
       if (p.here && named) keys.append(icon('<svg viewBox="0 0 24 24"><path d="M12 21s-6-5.6-6-10.5a6 6 0 0 1 12 0C18 15.4 12 21 12 21Z"/><circle cx="12" cy="10.5" r="2.2"/></svg>', `Find @${p.username} in the city`, () => { close(); d.find(p.username) }))
       if (home && named && !p.here) keys.append(key('Invite home', 'gm-go', () => {
         if (!me.signedIn) { d.toast('Sign in to invite players home: invites go to a username.'); return }
-        d.toast(d.invite(p.username, { room: home.room, home: home.home, label: home.label }) ? `Invite sent to @${p.username}.` : 'Could not send the invite: you are offline.')
+        d.toast(d.invite(p.username, { room: home.room, home: home.home, label: home.label, look: home.look }) ? `Invite sent to @${p.username}.` : 'Could not send the invite: you are offline.')
       }))
       row.append(who, keys); list.append(row)
     }

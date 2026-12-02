@@ -36,7 +36,8 @@ type Peer = Wire & { room?: string; emote?: string; seating?: ReturnType<typeof 
 /** room: '' in the city, else the shared room you are in ('room:gym', 'area:park') or one person's home
  * ('house:<host>', 'home:duplex:<host>'). You only see, hear and tap players in the same room. */
 export type MeNow = { x: number; z: number; yaw: number; moving: boolean; act?: Seat | null; vx?: number; vz?: number; room?: string; emote?: string }
-export type Visit = { from: string; name: string; room: string; home: string; label: string }
+/** `look` is the host's home look (homesShop.ts HomeLook), checked by cleanLook before use; it is another player's data. */
+export type Visit = { from: string; name: string; room: string; home: string; label: string; look?: unknown }
 export type OnlinePlayer = { id: string; username: string; name: string; room: string; here: boolean }
 
 export type Net = {
@@ -252,7 +253,7 @@ export function createNet(options: {
             waiting.delete(m.from)
           })
           .on('broadcast', { event: 'visit' }, ({ payload }) => {
-            const m = payload as { to?: string; from?: string; name?: string; room?: string; home?: string; label?: string }
+            const m = payload as { to?: string; from?: string; name?: string; room?: string; home?: string; label?: string; look?: unknown }
             const mine = clean(me.username).toLowerCase()
             if (!mine || mine === 'guest' || clean(String(m.to ?? '')).toLowerCase() !== mine) return
             const from = clean(String(m.from ?? '')).slice(0, 20), room = String(m.room ?? '').slice(0, 80)
@@ -260,7 +261,9 @@ export function createNet(options: {
             const now = Date.now()
             if (now - (answered.get(`v:${from}`) ?? 0) < 8000) return // one invite per sender every 8 s
             answered.set(`v:${from}`, now)
-            options.onVisit?.({ from, name: clean(String(m.name ?? '')).slice(0, 24) || from, room, home: String(m.home ?? '').slice(0, 20), label: clean(String(m.label ?? 'home')).slice(0, 40) })
+            let look: unknown = undefined
+            try { if (m.look && typeof m.look === 'object' && JSON.stringify(m.look).length < 8000) look = m.look } catch { /* not plain data */ }
+            options.onVisit?.({ from, name: clean(String(m.name ?? '')).slice(0, 24) || from, room, home: String(m.home ?? '').slice(0, 20), label: clean(String(m.label ?? 'home')).slice(0, 40), look })
           })
           .on('broadcast', { event: 'mkt' }, ({ payload }) => { if (payload && typeof payload === 'object' && JSON.stringify(payload).length < 600) options.onMarket?.(payload as Record<string, unknown>) })
           .on('presence', { event: 'leave' }, ({ key: gone }) => drop(String(gone)))

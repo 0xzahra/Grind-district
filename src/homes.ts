@@ -6,10 +6,12 @@ import * as THREE from 'three'
 import type { Obstacle } from './physics.ts'
 import type { Hotspot } from './world.ts'
 import { animateWater } from './water.ts'
-import { slotKey, spendInGame } from './state.ts'
+import { getSave, slotKey, spendInGame } from './state.ts'
 import { adjust } from './needs.ts'
 import { wallMirror } from './mirror.ts'
-import { HOMES, LUXE, STYLES, readHomes, saveLayout, styleOf, type HomeId, type Palette, type StyleId } from './homesShop.ts'
+import { FURN_BY_ID, HOMES, LAMPS, LUXE, STYLES, TINTS, lookOf, saveLayout, setLamp, setTint, type HomeId, type HomeLook, type Palette, type StyleId } from './homesShop.ts'
+import { buildFurn, bulbOf, kitMats, roofFor, wallSkin, type KitMats } from './homeKit.ts'
+import { mergeStatic } from './batch.ts'
 import { buildAirport, buildYacht, type TravelCtx } from './travel.ts'
 import { buildParkLife } from './parkLife.ts'
 import { buildParkPlus } from './parkPlus.ts'
@@ -31,16 +33,24 @@ const isPublic = (id: AreaId) => PUBLIC_AREAS.includes(id)
 const SHELLS = ['shell-penthouse', 'shell-skyhouse', 'shell-hotel', 'shell-mall']
 type Kind = 'lamppost' | 'bench' | 'tree' | 'swings' | 'slide' | 'kiosk' | 'sofaL' | 'sofa' | 'arm' | 'coffee' | 'rug' | 'lamp' | 'dining' | 'island' | 'kitchen' | 'bed' | 'tv' | 'plant' | 'art' | 'lounger' | 'tub' | 'desk' | 'recliners' | 'screen' | 'heli'
   | 'piano' | 'chandelier' | 'lounge' | 'sculpture' | 'painting' | 'aquarium' | 'winewall' | 'cinema' | 'fireplace' | 'telescope' | 'palms' | 'barcart'
+  | `f-${string}`
 type Piece = { key: string; kind: Kind; x: number; z: number; r: number; lv: number; obj?: THREE.Group }
 export type Move = { seat?: () => { yaw: number; y: number } | null; face?: () => number | null; gait?: () => number; exit?: { x: number; z: number }; hide?: boolean; hidden?: () => boolean; camFn?: () => number; done?: () => void; view?: () => { heading: number; pitch: number }; cam?: number; path?: (u: number) => { x: number; z: number; y: number }; from: { x: number; z: number; y: number }; to: { x: number; z: number; y: number }; t: number; dur: number; toLv: number; car?: THREE.Object3D; carY0?: number; carY1?: number }
 
 // Footprints (width along local x, depth along local z) for the walking player; 0 = walk over it.
-const FOOT: Record<Kind, [number, number]> = {
+const FOOT: Partial<Record<Kind, [number, number]>> = {
   lamppost: [0.5, 0.5], bench: [1.8, 0.7], tree: [1.0, 1.0], swings: [3.2, 1.6], slide: [1.2, 4.2], kiosk: [2.6, 2.0],
   sofaL: [3.0, 2.2], sofa: [2.5, 0.95], arm: [0.9, 0.9], coffee: [1.3, 0.7], rug: [0, 0], lamp: [0.4, 0.4], dining: [2.4, 1.9], island: [2.6, 1.0], kitchen: [4.0, 0.7],
   bed: [3.0, 2.3], tv: [3.0, 0.5], plant: [0.6, 0.6], art: [0, 0], lounger: [0.7, 1.9], tub: [1.7, 0.8], desk: [1.5, 1.2], recliners: [2.0, 1.0], screen: [3.6, 0.3], heli: [2.6, 8.5],
   piano: [1.6, 2.2], chandelier: [0, 0], lounge: [0.9, 1.6], sculpture: [0.7, 0.7], painting: [0, 0], aquarium: [2.6, 0.6], winewall: [2.6, 0.5], cinema: [3.4, 1.6], fireplace: [1.8, 0.5], telescope: [0.8, 0.8], palms: [1.6, 0.8], barcart: [0.9, 0.5],
 }
+
+const footOf = (k: Kind): [number, number] => FOOT[k] ?? FURN_BY_ID.get(k)?.foot ?? [0, 0]
+/** Which of a piece's materials a free recolour changes: upholstery for seats, the top and frame for tables,
+ *  headboard and frame for beds. */
+const TINT_OF: Partial<Record<string, 'seat' | 'table' | 'bed'>> = { sofa: 'seat', sofaL: 'seat', arm: 'seat', recliners: 'seat', dining: 'table', coffee: 'table', desk: 'table', bed: 'bed' }
+const tintOf = (k: Kind) => TINT_OF[k] ?? FURN_BY_ID.get(k)?.tint ?? null
+const isLamp = (k: Kind) => k === 'lamp' || !!FURN_BY_ID.get(k)?.lamp
 
 // ---------------------------------------------------------------- materials
 
@@ -77,6 +87,39 @@ function floorTex(kind: Palette['floor']): THREE.CanvasTexture {
       g.fillStyle = '#e4d4b8'; g.fillRect(0, 0, 256, 256)
       for (let k = 0; k < 90; k++) { g.fillStyle = `rgba(${150 + rnd() * 40},${120 + rnd() * 30},${80 + rnd() * 30},0.2)`; g.fillRect(0, rnd() * 256, 256, 1 + rnd() * 2) }
       g.fillStyle = 'rgba(0,0,0,0.12)'; g.fillRect(0, 0, 256, 1); g.fillRect(0, 128, 256, 1); g.fillRect(0, 0, 1, 256)
+    } else if (kind === 'herringbone') {
+      // Oak blocks in a zig-zag: rows of short planks turned 45 degrees one way, then the other.
+      g.fillStyle = '#b98d5b'; g.fillRect(0, 0, 256, 256)
+      for (let col = -1; col < 9; col++) for (let k = -2; k < 18; k++) {
+        const v = (rnd() - 0.5) * 26, x = col * 32, y = k * 16
+        g.save(); g.translate(x + 16, y); g.rotate(col % 2 ? Math.PI / 4 : -Math.PI / 4)
+        g.fillStyle = `rgb(${200 + v},${158 + v},${110 + v})`; g.fillRect(-22, -5.5, 44, 11)
+        g.strokeStyle = 'rgba(70,44,22,0.35)'; g.lineWidth = 1; g.strokeRect(-22, -5.5, 44, 11); g.restore()
+      }
+    } else if (kind === 'terrazzo') {
+      g.fillStyle = '#eee6da'; g.fillRect(0, 0, 256, 256)
+      const chips = ['#c9746a', '#6f8f86', '#d9b26a', '#8a8f96', '#f7f3ec', '#3f4a52']
+      for (let k = 0; k < 520; k++) { g.fillStyle = chips[k % chips.length]!; g.beginPath(); const x = rnd() * 256, y = rnd() * 256, r = 1 + rnd() * 4.5; g.moveTo(x + r, y); for (let a = 1; a < 6; a++) g.lineTo(x + Math.cos(a * 1.2 + k) * r * (0.6 + rnd() * 0.5), y + Math.sin(a * 1.2 + k) * r * (0.6 + rnd() * 0.5)); g.fill() }
+      g.fillStyle = 'rgba(0,0,0,0.1)'; g.fillRect(0, 0, 256, 1); g.fillRect(0, 0, 1, 256)
+    } else if (kind === 'tiles') {
+      // Encaustic-style tiles: a blue star in a cream square, four to a texture.
+      for (let ty = 0; ty < 2; ty++) for (let tx = 0; tx < 2; tx++) {
+        const x = tx * 128, y = ty * 128
+        g.fillStyle = '#efe7d6'; g.fillRect(x, y, 128, 128)
+        g.fillStyle = '#2f5d86'; g.beginPath(); for (let a = 0; a < 8; a++) { const r = a % 2 ? 26 : 58, t = (a / 8) * Math.PI * 2; g.lineTo(x + 64 + Math.cos(t) * r, y + 64 + Math.sin(t) * r) } g.closePath(); g.fill()
+        g.fillStyle = '#d9b26a'; g.beginPath(); g.arc(x + 64, y + 64, 14, 0, 7); g.fill()
+        g.fillStyle = '#2f5d86'; for (const [cx, cy] of [[0, 0], [128, 0], [0, 128], [128, 128]] as const) { g.beginPath(); g.arc(x + cx, y + cy, 24, 0, 7); g.fill() }
+        g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(x, y, 128, 2); g.fillRect(x, y, 2, 128)
+      }
+    } else if (kind === 'slate') {
+      g.fillStyle = '#2c3136'; g.fillRect(0, 0, 256, 256)
+      for (const [x, y, w, h] of [[0, 0, 150, 100], [150, 0, 106, 100], [0, 100, 90, 156], [90, 100, 166, 80], [90, 180, 166, 76]] as const) {
+        const v = (rnd() - 0.5) * 18; g.fillStyle = `rgb(${72 + v},${80 + v},${88 + v})`; g.fillRect(x + 2, y + 2, w - 4, h - 4)
+        for (let k = 0; k < 30; k++) { g.fillStyle = `rgba(${rnd() < 0.5 ? '20,24,28' : '140,150,160'},0.12)`; g.fillRect(x + 2 + rnd() * (w - 8), y + 2 + rnd() * (h - 4), 4 + rnd() * 30, 1) }
+      }
+    } else if (kind === 'carpet') {
+      g.fillStyle = '#cbbba3'; g.fillRect(0, 0, 256, 256)
+      for (let k = 0; k < 9000; k++) { g.fillStyle = rnd() < 0.5 ? 'rgba(90,70,50,0.12)' : 'rgba(255,250,240,0.12)'; g.fillRect(rnd() * 256, rnd() * 256, 1, 1.5) }
     } else {
       g.fillStyle = '#8f8f8b'; g.fillRect(0, 0, 256, 256)
       for (let k = 0; k < 5000; k++) { g.fillStyle = rnd() < 0.5 ? 'rgba(40,40,40,0.16)' : 'rgba(220,220,215,0.12)'; g.fillRect(rnd() * 256, rnd() * 256, 1, 1) }
@@ -106,7 +149,8 @@ type Mats = ReturnType<typeof mats>
 function mats(p: Palette) {
   const floor = (w: number, d: number) => {
     const t = floorTex(p.floor).clone(); t.needsUpdate = true; t.repeat.set(Math.max(1, w / 3), Math.max(1, d / 3))
-    return std(0xffffff, p.floor === 'marble' ? 0.16 : p.floor === 'concrete' ? 0.55 : p.floor === 'travertine' ? 0.4 : 0.42, 0, { map: t })
+    const rough: Partial<Record<Palette['floor'], number>> = { marble: 0.16, concrete: 0.55, travertine: 0.4, terrazzo: 0.3, tiles: 0.28, slate: 0.62, carpet: 1 }
+    return std(0xffffff, rough[p.floor] ?? 0.42, 0, { map: t })
   }
   return {
     floor,
@@ -148,7 +192,8 @@ const MIRRORS: Partial<Record<string, { x: number; z: number; ry: number; lv: nu
   duplex: { x: 150.5, z: 95.62, ry: Math.PI, lv: 1 },
 }
 
-function piece(kind: Kind, M: Mats): THREE.Group {
+function piece(kind: Kind, M: Mats, K?: KitMats): THREE.Group {
+  if (kind.startsWith('f-')) return buildFurn(kind, M, K ?? kitMats()) ?? new THREE.Group()
   const g = new THREE.Group()
   switch (kind) {
     case 'sofa': case 'sofaL': {
@@ -302,6 +347,8 @@ type Plan = {
 export type Arch = {
   M: Mats
   lv: Level[]
+  /** The owner bought a full glass wall (outside kit): the duplex's east wall, the mansion's west wall. */
+  glassWall: boolean
   slab: (l: number, r: Rect, hole?: Rect, mat?: THREE.Material) => void
   wall: (l: number, x0: number, z0: number, x1: number, z1: number, h: number, mat: THREE.Material | 'glass', gaps?: Array<[number, number]>) => void
   rail: (l: number, x0: number, z0: number, x1: number, z1: number) => void
@@ -513,7 +560,7 @@ function plans(): Record<AreaId, Plan> {
         A.pool(0, R(139, 160, 147, 165), 'z1')
         // The house: stone walls north, east and west, a glass front to the garden.
         A.slab(0, R(137, 136, 163, 154))
-        A.wall(0, 137, 136, 163, 136, 4.6, A.M.wall); A.wall(0, 137, 136, 137, 154, 4.6, A.M.wall); A.wall(0, 163, 136, 163, 154, 4.6, A.M.wall); A.wall(0, 137, 154, 163, 154, 4.6, 'glass', [[148.6, 151.4]])
+        A.wall(0, 137, 136, 163, 136, 4.6, A.M.wall); A.wall(0, 137, 136, 137, 154, 4.6, A.glassWall ? 'glass' : A.M.wall); A.wall(0, 163, 136, 163, 154, 4.6, A.M.wall); A.wall(0, 137, 154, 163, 154, 4.6, 'glass', [[148.6, 151.4]])
         // First floor: a gallery round a double-height hall.
         A.slab(1, R(137, 136, 163, 154), R(137, 142, 151, 154))
         A.wall(1, 137, 136, 163, 136, 4.6, A.M.wall); A.wall(1, 137, 136, 137, 142, 4.6, A.M.wall); A.wall(1, 163, 136, 163, 154, 4.6, A.M.wall); A.wall(1, 151, 154, 163, 154, 4.6, 'glass')
@@ -551,9 +598,9 @@ function plans(): Record<AreaId, Plan> {
         }
         A.pool(0, R(144, 101, 150, 104), 'z1')
         A.slab(0, R(143, 86, 157, 96))
-        A.wall(0, 143, 86, 157, 86, 3.6, A.M.wall); A.wall(0, 143, 86, 143, 96, 3.6, A.M.wall); A.wall(0, 157, 86, 157, 96, 3.6, A.M.wall); A.wall(0, 143, 96, 157, 96, 3.6, 'glass', [[148.8, 151.2]])
+        A.wall(0, 143, 86, 157, 86, 3.6, A.M.wall); A.wall(0, 143, 86, 143, 96, 3.6, A.M.wall); A.wall(0, 157, 86, 157, 96, 3.6, A.glassWall ? 'glass' : A.M.wall); A.wall(0, 143, 96, 157, 96, 3.6, 'glass', [[148.8, 151.2]])
         A.slab(1, R(143, 86, 157, 96))
-        A.wall(1, 143, 86, 157, 86, 3.2, A.M.wall); A.wall(1, 143, 86, 143, 96, 3.2, A.M.wall); A.wall(1, 157, 86, 157, 96, 3.2, A.M.wall); A.wall(1, 143, 96, 157, 96, 3.2, 'glass')
+        A.wall(1, 143, 86, 157, 86, 3.2, A.M.wall); A.wall(1, 143, 86, 143, 96, 3.2, A.M.wall); A.wall(1, 157, 86, 157, 96, 3.2, A.glassWall ? 'glass' : A.M.wall); A.wall(1, 143, 96, 157, 96, 3.2, 'glass')
         A.ride('stair', { x: 149.6, z: 86.8 }, { x: 154.4, z: 86.8 }, 0, 1)
         A.lift(155.6, 90.6, [0, 1], (_, to) => (to === 1 ? 'Lift up to the bedroom' : 'Lift down'))
         A.use(0, { id: 'home-exit', x: 150, z: 110, r: 1.4, title: 'Garden gate', body: 'Back to the city.', enter: 'Leave for the city', use: () => undefined })
@@ -592,20 +639,62 @@ export function createHomes(scene: THREE.Scene, deps: { toast: (m: string) => vo
   const stylesBtn = chip('Styles', () => deps.openPanel())
   const arrangeBtn = chip('Arrange', () => setArranging(!arranging))
   const turnBtn = chip('⟳ Turn', () => turnSelected())
+  const lightsBtn = chip('💡 Lights', () => { swatchMode = swatchMode === 'lamp' ? null : 'lamp'; paintSwatch() })
   document.body.append(hud)
+  // A row of colour dots under the chips: the lamp light colour, or (in Arrange) the selected piece's colour.
+  const swatch = document.createElement('div'); swatch.id = 'home-swatch'; swatch.hidden = true; swatch.setAttribute('role', 'radiogroup')
+  document.body.append(swatch)
+  let swatchMode: 'lamp' | null = null
+  /** A home you are visiting: the host's look, sent with their invite (homesShop.ts cleanLook). */
+  let guest: HomeLook | null = null
+  const ownHome = () => !!plan && !isPublic(plan.id) && !viewing && !guest
+  const look = (): HomeLook | null => guest ?? (plan && !isPublic(plan.id) && !viewing ? lookOf(plan.id as HomeId) : null)
+  let curM: Mats | null = null, curK: KitMats | null = null
+  let lampLights: THREE.PointLight[] = []
+  let roofObj: THREE.Object3D | null = null
   let arranging = false
   let selected: Piece | null = null
   const ringMat = new THREE.MeshBasicMaterial({ color: 0xffc93c, transparent: true, opacity: 0.85, depthWrite: false })
   const selRing = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.05, 40), ringMat)
   selRing.rotation.x = -Math.PI / 2; selRing.visible = false; selRing.renderOrder = 4
+  const paintSwatch = () => {
+    swatch.replaceChildren()
+    const tintable = arranging && selected && tintOf(selected.kind) && ownHome()
+    const mode = tintable ? 'tint' : swatchMode === 'lamp' && ownHome() ? 'lamp' : null
+    swatch.hidden = !inside || !mode
+    lightsBtn.classList.toggle('on', swatchMode === 'lamp')
+    if (!mode || !plan) return
+    const home = plan.id as HomeId
+    const dot = (label: string, color: number | null, on: boolean, f: () => void) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = `sw-dot${on ? ' on' : ''}${color === null ? ' sw-none' : ''}`
+      b.title = label; b.setAttribute('aria-label', label); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(on))
+      if (color !== null) b.style.background = `#${color.toString(16).padStart(6, '0')}`
+      b.onclick = (e) => { e.stopPropagation(); f() }
+      swatch.append(b)
+    }
+    if (mode === 'lamp') {
+      const now = look()?.lamp ?? 'warm'
+      const lab = document.createElement('span'); lab.className = 'sw-label'; lab.textContent = 'Lamp light'; swatch.append(lab)
+      for (const l of LAMPS) dot(l.title, l.id === 'off' ? null : l.color, l.id === now, () => { setLamp(home, l.id); relamp(); paintSwatch(); deps.toast(l.id === 'off' ? 'Lamps off.' : `Lamps: ${l.title.toLowerCase()}.`) })
+    } else if (selected) {
+      const p = selected
+      const now = look()?.tint[p.key]
+      const lab = document.createElement('span'); lab.className = 'sw-label'; lab.textContent = 'Colour · free'; swatch.append(lab)
+      dot('Original colour', null, now === undefined, () => { setTint(home, p.key, null); rebuildPiece(p); paintSwatch() })
+      for (const c of TINTS) dot(`Colour #${c.toString(16).padStart(6, '0')}`, c, now === c, () => { setTint(home, p.key, c); rebuildPiece(p); paintSwatch() })
+    }
+  }
   const paintHud = () => {
     hud.hidden = !inside
+    lightsBtn.hidden = !ownHome() || !pieces.some((p) => isLamp(p.kind))
     arrangeBtn.hidden = viewing
     stylesBtn.hidden = !plan || isPublic(plan.id)
     if (plan && isPublic(plan.id)) arrangeBtn.hidden = true
     arrangeBtn.textContent = arranging ? 'Done' : 'Arrange'
     turnBtn.hidden = !arranging || !selected
     stylesBtn.textContent = viewing ? 'Try a look' : 'Styles'
+    if (guest) { stylesBtn.hidden = true; arrangeBtn.hidden = true }
+    paintSwatch()
   }
   const setArranging = (on: boolean) => {
     arranging = on
@@ -618,11 +707,59 @@ export function createHomes(scene: THREE.Scene, deps: { toast: (m: string) => vo
     if (!selected || !plan) return
     selected.r += Math.PI / 4
     placePiece(selected)
-    if (!isPublic(plan.id)) saveLayout(plan.id as HomeId, selected.key, selected.x, selected.z, selected.r)
+    if (ownHome()) saveLayout(plan.id as HomeId, selected.key, selected.x, selected.z, selected.r)
     rebuildObstacles()
+    relamp()
   }
 
-  const palette = (): Palette => (trying ? STYLES.find((s) => s.id === trying)!.p : plan && !isPublic(plan.id) ? styleOf(plan.id as HomeId).p : STYLES[0]!.p)
+  const palette = (): Palette => {
+    if (trying) return STYLES.find((s) => s.id === trying)!.p
+    const lk = look()
+    const base = lk ? (STYLES.find((s) => s.id === lk.style) ?? STYLES[0]!).p : STYLES[0]!.p
+    return lk?.floor ? { ...base, floor: lk.floor } : base
+  }
+  /** A recoloured piece gets its own copies of the materials the colour changes. */
+  const own = (m: THREE.MeshStandardMaterial) => { m.userData.ownTint = true; return m }
+  const tinted = (M: Mats, slot: 'seat' | 'table' | 'bed', c: number): Mats => (slot === 'seat' ? { ...M, sofa: own(std(c, 0.95)), dark: own(std(c, 0.9)) } : slot === 'table' ? { ...M, wood: own(std(c, 0.5)), marble: own(std(c, 0.22)) } : { ...M, sofa: own(std(c, 0.95)), wood: own(std(c, 0.55)) })
+  /** Build a piece (with its colour), merge its parts into a mesh per material and put it in its room. */
+  const makePiece = (p: Piece) => {
+    if (!curM || !curK) return
+    const t = look()?.tint[p.key], slot = tintOf(p.kind)
+    p.obj = piece(p.kind, t !== undefined && slot ? tinted(curM, slot, t) : curM, curK)
+    mergeStatic(p.obj, { skip: (o) => o.userData.fish !== undefined || !!o.userData.flame })
+    p.obj.traverse((c) => { c.userData.ghost = true; c.userData.pieceKey = p.key })
+    levels[p.lv]!.group.add(p.obj)
+    placePiece(p)
+  }
+  const rebuildPiece = (p: Piece) => {
+    if (!p.obj) return
+    // Only the piece's own parts go: the shared room materials stay (the merged geometry is the piece's own).
+    p.obj.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; m.geometry.dispose(); const mm = m.material as THREE.Material; if (!Array.isArray(mm) && mm.userData.ownTint) mm.dispose() })
+    p.obj.removeFromParent()
+    makePiece(p)
+    relamp()
+  }
+  /** Lamp light: the shades glow in the home's lamp colour and the nearest lamps cast real light of that colour. */
+  const relamp = () => {
+    if (!plan || !curM) return
+    const id = look()?.lamp ?? 'warm'
+    const col = LAMPS.find((l) => l.id === id)?.color ?? 0xffd6a0
+    const on = id !== 'off'
+    const shade = curM.shade as THREE.MeshStandardMaterial
+    shade.emissive.setHex(on ? col : 0x000000)
+    shade.emissiveIntensity = on ? (id === 'warm' ? 0.45 : 0.85) : 0
+    const lamps = pieces.filter((p) => p.obj && p.lv <= level && isLamp(p.kind)).sort((a, b) => Number(b.lv === level) - Number(a.lv === level) || b.lv - a.lv)
+    const at = new THREE.Vector3()
+    lampLights.forEach((L, i) => {
+      const p = lamps[i]
+      const b = p ? bulbOf(p.kind) : null
+      if (!p || !b || !on) { L.intensity = 0; return }
+      p.obj!.updateWorldMatrix(true, false)
+      L.position.copy(p.obj!.localToWorld(at.set(b[0], b[1], b[2])))
+      L.color.setHex(col)
+      L.intensity = id === 'warm' || id === 'cool' || id === 'candle' ? 2.6 : 3.4
+    })
+  }
 
   const placePiece = (p: Piece) => {
     if (!p.obj) return
@@ -631,7 +768,7 @@ export function createHomes(scene: THREE.Scene, deps: { toast: (m: string) => vo
     p.obj.rotation.y = p.r
   }
   const pieceObstacle = (p: Piece): Obstacle | null => {
-    const [w, d] = FOOT[p.kind]
+    const [w, d] = footOf(p.kind)
     if (!w || !d) return null
     const c = Math.abs(Math.cos(p.r)), s = Math.abs(Math.sin(p.r))
     return { kind: 'box', x: p.x, z: p.z, hx: (w * c + d * s) / 2, hz: (w * s + d * c) / 2 }
@@ -645,13 +782,15 @@ export function createHomes(scene: THREE.Scene, deps: { toast: (m: string) => vo
     if (!plan) return
     dispose3d()
     const M = mats(palette())
+    const lk = look()
+    curM = M; curK = kitMats()
     root = new THREE.Group(); root.name = `home-${plan.id}`
     levels = plan.levels.map((l) => { const group = new THREE.Group(); root!.add(group); return { y: l.y, walk: l.walk, pools: l.pools, obstacles: [], group, uses: [] } })
     staticObs.length = 0
     levels.forEach(() => staticObs.push([]))
     animated.length = 0
     const A: Arch = {
-      M, lv: levels,
+      M, lv: levels, glassWall: !!lk?.out.glass && (plan.id === 'duplex' || plan.id === 'mansion'),
       add: (l, o) => { o.traverse((c) => { c.userData.ghost = true }); levels[l]!.group.add(o) },
       block: (l, r) => { staticObs[l]!.push({ kind: 'box', x: (r.x0 + r.x1) / 2, z: (r.z0 + r.z1) / 2, hx: (r.x1 - r.x0) / 2, hz: (r.z1 - r.z0) / 2 }) },
       use: (l, u) => { levels[l]!.uses.push(u) },
@@ -661,7 +800,8 @@ export function createHomes(scene: THREE.Scene, deps: { toast: (m: string) => vo
         for (const p of parts) {
           const w = p.x1 - p.x0, d = p.z1 - p.z0
           if (w < 0.05 || d < 0.05) continue
-          const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.3, d), mat ?? M.floor(w, d)); m.position.set(p.x0 + w / 2, y - 0.15, p.z0 + d / 2); m.receiveShadow = true
+          // On the ground the garden lawn lies 5 mm up: the floor sits just above it, or the house floor shows grass.
+          const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.3, d), mat ?? M.floor(w, d)); m.position.set(p.x0 + w / 2, y - 0.15 + (y === 0 ? 0.012 : 0), p.z0 + d / 2); m.receiveShadow = true
           A.add(l, m)
         }
       },
@@ -775,11 +915,29 @@ export function createHomes(scene: THREE.Scene, deps: { toast: (m: string) => vo
     if (plan.id === 'gallery') buildGallery(A, travel)
     if (plan.id === 'hotel') buildHotel(A, travel)
     if (plan.id === 'mall') buildMall(A, travel)
+    // The outside kit (homesShop.ts): a skin on the house's outer walls in the chosen finish and colour, and the
+    // duplex's roof, which shows only while you are out in the garden (inside, the camera looks down into the rooms).
+    roofObj = null
+    if (lk && (plan.id === 'duplex' || plan.id === 'mansion')) {
+      const o = lk.out
+      const walls: Array<[number, number, number, number, number, number, number, boolean]> = plan.id === 'duplex'
+        ? [[0, 143, 86, 157, 86, 3.6, -1, false], [0, 143, 86, 143, 96, 3.6, -1, false], [0, 157, 86, 157, 96, 3.6, 1, true], [1, 143, 86, 157, 86, 3.2, -1, false], [1, 143, 86, 143, 96, 3.2, -1, false], [1, 157, 86, 157, 96, 3.2, 1, true]]
+        : [[0, 137, 136, 163, 136, 4.6, -1, false], [0, 137, 136, 137, 154, 4.6, -1, true], [0, 163, 136, 163, 154, 4.6, 1, false], [1, 137, 136, 163, 136, 4.6, -1, false], [1, 137, 136, 137, 142, 4.6, -1, false], [1, 163, 136, 163, 154, 4.6, 1, false]]
+      if (o.finish !== 'plaster' || o.colour !== 0xffffff) for (const [l, x0, z0, x1, z1, h, out, glassable] of walls) {
+        if (glassable && A.glassWall) continue
+        const alongX = z0 === z1, len = alongX ? x1 - x0 : z1 - z0
+        const skin = new THREE.Mesh(new THREE.BoxGeometry(alongX ? len + 0.3 : 0.03, h, alongX ? 0.03 : len + 0.3), wallSkin(o.finish, o.colour, len, h))
+        skin.position.set(alongX ? (x0 + x1) / 2 : x0 + out * 0.135, levels[l]!.y + h / 2, alongX ? z0 + out * 0.135 : (z0 + z1) / 2)
+        skin.castShadow = true; skin.receiveShadow = true
+        A.add(l, skin)
+      }
+      if (plan.id === 'duplex') { roofObj = roofFor(o.roof, 14, 10); roofObj.position.set(150, levels[1]!.y + 3.2, 91); roofObj.traverse((c) => { c.userData.ghost = true }); root!.add(roofObj) }
+    }
     // Everything in an area is scenery to the camera (people load in later and mark themselves).
     root!.traverse((c) => { c.userData.ghost = true })
     // Everyday uses on top of the plan's: sleep in the bed, cook at the kitchen.
-    const layout = isPublic(plan.id) ? {} : readHomes().layout[plan.id as HomeId] ?? {}
-    const luxe = viewing || isPublic(plan.id) ? [] : readHomes().luxe[plan.id as HomeId] ?? []
+    const layout = lk?.layout ?? {}
+    const luxe = lk?.luxe ?? []
     pieces = plan.pieces.map(([key, kind, x, z, r, lv]) => ({ key, kind, x, z, r, lv }))
     // Premium pieces go in free spots on the main floor; their place is remembered once moved.
     const main = levels[plan.spawn.lv]!.walk
@@ -789,12 +947,18 @@ export function createHomes(scene: THREE.Scene, deps: { toast: (m: string) => vo
       const z = (plan!.house ? plan!.house.z0 + 2.5 : main.z0 + 2.5) + Math.floor(i / cols) * 2.2
       pieces.push({ key: `luxe-${id}`, kind: id as Kind, x, z, r: 0, lv: plan!.spawn.lv })
     })
-    for (const p of pieces) { const l = layout[p.key]; if (l && !viewing) { p.x = l[0]; p.z = l[1]; p.r = l[2] } }
+    // Catalogue furniture: in a row along the back of the main floor until moved. The second of a kind gets -1, and so on.
+    const seen = new Map<string, number>()
+    ;(lk?.furn ?? []).forEach((id, i) => {
+      const n = seen.get(id) ?? 0; seen.set(id, n + 1)
+      const cols = 6
+      const x = main.x0 + 1.4 + ((i % cols) + 0.5) * ((Math.min(main.x1, main.x0 + 18) - main.x0 - 2.8) / cols)
+      const z = (plan!.house ? plan!.house.z1 - 2.2 : main.z1 - 2.2) - Math.floor(i / cols) * 1.8
+      pieces.push({ key: `${id}-${n}`, kind: id as Kind, x, z, r: Math.PI, lv: plan!.spawn.lv })
+    })
+    for (const p of pieces) { const l = layout[p.key]; if (l) { p.x = l[0]; p.z = l[1]; p.r = l[2] } }
     for (const p of pieces) {
-      p.obj = piece(p.kind, M)
-      p.obj.traverse((c) => { c.userData.ghost = true; c.userData.pieceKey = p.key })
-      levels[p.lv]!.group.add(p.obj)
-      placePiece(p)
+      makePiece(p)
       if (p.kind === 'bed') levels[p.lv]!.uses.push({ id: `home-bed-${p.key}`, x: p.x + Math.sin(p.r) * 1.5, z: p.z + Math.cos(p.r) * 1.5, r: 1.1, title: 'Bed', body: 'A proper night\'s sleep.', enter: 'Sleep', use: () => { deps.toast(adjust({ energy: 60 }) || 'Rested.') } })
       if (p.kind === 'island') levels[p.lv]!.uses.push({ id: `home-cook-${p.key}`, x: p.x + Math.sin(p.r + Math.PI / 2) * 1.1, z: p.z + Math.cos(p.r + Math.PI / 2) * 1.1, r: 1.0, title: 'Kitchen', body: 'Cook something good.', enter: 'Cook a meal', use: () => { deps.toast(adjust({ hunger: 45 }) || 'Fed.') } })
       if (p.kind === 'aquarium' || p.kind === 'fireplace') animated.push({ tick: (t) => p.obj!.traverse((c) => { if (c.userData.fish !== undefined) c.position.x = -0.9 + ((c.userData.fish as number) * 0.45 + t * 0.12 * (1 + (c.userData.fish as number) % 2)) % 1.9; if (c.userData.flame) c.scale.y = 0.85 + Math.sin(t * 9) * 0.12 }) })
@@ -811,6 +975,9 @@ export function createHomes(scene: THREE.Scene, deps: { toast: (m: string) => vo
     for (const L of levels) for (const u of L.uses) if (u.id === 'home-exit') u.use = () => deps.leave()
     root.add(selRing)
     if (!light.userData.held) root.add(light)
+    // Real lamp light: a fixed number per visit (by graphics setting), so changing floors never recompiles shaders.
+    const g = getSave().graphics
+    lampLights = !lk || !pieces.some((p) => isLamp(p.kind)) ? [] : Array.from({ length: g === 'low' ? 1 : g === 'medium' ? 2 : 3 }, () => { const L = new THREE.PointLight(0xffd6a0, 0, 6.5, 1.6); L.castShadow = false; root!.add(L); return L })
     scene.add(root)
     showLevels()
   }
@@ -829,7 +996,9 @@ export function createHomes(scene: THREE.Scene, deps: { toast: (m: string) => vo
   const showLevels = (x = 0, z = 0) => {
     const out = level === 0 && outsideHouse(x, z)
     levels.forEach((L, i) => { L.group.visible = i <= level || out })
+    if (roofObj) roofObj.visible = out
     lastOutside = out
+    relamp()
     if (plan && !light.userData.held) { const L = levels[level]!; light.position.set((L.walk.x0 + L.walk.x1) / 2, L.y + 2.8, (L.walk.z0 + L.walk.z1) / 2); light.intensity = plan.house && level === 0 ? 4 : 7 }
   }
   // --- Grind Park tickets: a day pass at the gate covers every ride today; without one, each ride has its fare.
@@ -1227,9 +1396,10 @@ export function createHomes(scene: THREE.Scene, deps: { toast: (m: string) => vo
     /** Metro pillars standing in the park. */
     setParkObstacles(o: Obstacle[]) { extraObs = o },
     /** Go into a home: build it, and return where to stand. */
-    enter(id: AreaId, asViewing: boolean): { x: number; z: number; heading: number; y: number } {
+    enter(id: AreaId, asViewing: boolean, hostLook: HomeLook | null = null): { x: number; z: number; heading: number; y: number } {
       inside = id
       viewing = asViewing
+      guest = hostLook
       trying = null
       plan = P[id]
       level = plan.spawn.lv
@@ -1246,14 +1416,19 @@ export function createHomes(scene: THREE.Scene, deps: { toast: (m: string) => vo
       dispose3d()
       wind(0)
       for (const n of SHELLS) { const o = scene.getObjectByName(n); if (o) o.visible = true }
-      inside = null; plan = null; levels = []; pieces = []; move = null; trying = null
+      inside = null; plan = null; levels = []; pieces = []; move = null; trying = null; guest = null
+      lampLights = []; roofObj = null; curM = null; curK = null; swatchMode = null
       setArranging(false)
-      hud.hidden = true
+      hud.hidden = true; swatch.hidden = true
       return out
     },
     /** Try a look on (free, until you leave) or rebuild after buying or applying one. */
     tryStyle(id: StyleId | null) { if (!plan) return; trying = id; build(); deps.toast(id ? `Trying ${STYLES.find((s) => s.id === id)!.title}. Buy it in Styles to keep it.` : 'Look applied.') },
-    restyle() { if (!plan) return; trying = null; build() },
+    restyle() { if (!plan) return; trying = null; build(); paintHud() },
+    /** The lamp colour changed in the Homes panel. */
+    relamp() { relamp(); paintSwatch() },
+    /** Visiting someone's home (their look), not your own. */
+    get guest() { return !!guest },
     obstacles(): Obstacle[] { return levels[level]?.obstacles ?? [] },
     uses(): Hotspot[] { return move ? [] : levels[level]?.uses ?? [] },
     bounds(): { x: number; z: number; hw: number; hd: number } | null {
@@ -1324,19 +1499,20 @@ export function createHomes(scene: THREE.Scene, deps: { toast: (m: string) => vo
         selected.x = THREE.MathUtils.clamp(ground.x, L.walk.x0 + 0.4, L.walk.x1 - 0.4)
         selected.z = THREE.MathUtils.clamp(ground.z, L.walk.z0 + 0.4, L.walk.z1 - 0.4)
         placePiece(selected)
-        if (!isPublic(plan.id)) saveLayout(plan.id as HomeId, selected.key, selected.x, selected.z, selected.r)
+        if (ownHome()) saveLayout(plan.id as HomeId, selected.key, selected.x, selected.z, selected.r)
         rebuildObstacles()
+        relamp()
       }
       if (selected) {
         const L = levels[level]!
         selRing.visible = true
-        const [w, d] = FOOT[selected.kind]
+        const [w, d] = footOf(selected.kind)
         selRing.scale.setScalar(Math.max(0.7, Math.hypot(w || 1, d || 1) / 2))
         selRing.position.set(selected.x, L.y + 0.04, selected.z)
       }
       paintHud()
     },
-    dispose() { this.leave(); hud.remove() },
+    dispose() { this.leave(); hud.remove(); swatch.remove() },
   }
 }
 export type Homes = ReturnType<typeof createHomes>

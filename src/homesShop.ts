@@ -12,7 +12,8 @@ export const HOMES: Array<{ id: HomeId; title: string; price: number; where: str
 ]
 
 export type StyleId = 'classic' | 'scandi' | 'cotswold' | 'midcentury' | 'hamptons' | 'mayfair' | 'loft' | 'malibu' | 'deco' | 'knightsbridge'
-export type Palette = { wall: number; floor: 'oak' | 'walnut' | 'marble' | 'concrete' | 'travertine'; sofa: number; accent: number; rug: number; metal: number; wood: number; art: number }
+export type FloorId = 'oak' | 'walnut' | 'herringbone' | 'marble' | 'terrazzo' | 'tiles' | 'concrete' | 'slate' | 'carpet'
+export type Palette = { wall: number; floor: FloorId | 'travertine'; sofa: number; accent: number; rug: number; metal: number; wood: number; art: number }
 /** Whole looks: walls, floor, sofas, rugs, lamps and art change together in one tap. Original looks, named after places. */
 export const STYLES: Array<{ id: StyleId; title: string; price: number; blurb: string; p: Palette }> = [
   { id: 'classic', title: 'Grind Classic', price: 0, blurb: 'Warm plaster, oak boards and a sand sofa. Every home starts here.', p: { wall: 0xe9e0d0, floor: 'oak', sofa: 0xc9b9a0, accent: 0x8a5a44, rug: 0xd8cbb6, metal: 0x6b5236, wood: 0xb08a62, art: 0x2f5d7c } },
@@ -43,11 +44,125 @@ export const LUXE: Array<{ id: LuxeId; title: string; price: number; blurb: stri
   { id: 'painting', title: 'Old-master style painting', price: 3600, icon: '🖼️', blurb: 'A gilt-framed landscape in the manner of the Dutch masters (an original, not a copy).' },
 ]
 
+/** Floors on their own: lay any floor you own in any home you own, whatever its look. Oak comes with every home. */
+export const FLOORS: Array<{ id: FloorId; title: string; price: number; blurb: string; swatch: string }> = [
+  { id: 'oak', title: 'Oak boards', price: 0, blurb: 'Honey oak planks. Every home has these.', swatch: 'linear-gradient(90deg,#d6b286,#c49b6c 50%,#d9b98f)' },
+  { id: 'walnut', title: 'Walnut boards', price: 1200, blurb: 'Dark, warm walnut planks.', swatch: 'linear-gradient(90deg,#76503a,#5e3e2c 50%,#7d5640)' },
+  { id: 'herringbone', title: 'Herringbone parquet', price: 1200, blurb: 'Short oak blocks laid in a zig-zag. A Paris apartment classic.', swatch: 'repeating-linear-gradient(45deg,#cfa775 0 8px,#b98d5b 8px 16px)' },
+  { id: 'marble', title: 'White marble', price: 1200, blurb: 'Polished slabs with soft grey veins.', swatch: 'linear-gradient(135deg,#f4f2ee,#dcdcdf 60%,#f4f2ee)' },
+  { id: 'terrazzo', title: 'Terrazzo', price: 1200, blurb: 'Speckled stone chips set in cream. Cheerful and hard-wearing.', swatch: 'radial-gradient(circle at 30% 40%,#c9746a 0 3px,transparent 4px),radial-gradient(circle at 70% 60%,#6f8f86 0 3px,transparent 4px),#eee6da' },
+  { id: 'tiles', title: 'Patterned tiles', price: 1200, blurb: 'Blue and cream encaustic-style tiles, laid square.', swatch: 'conic-gradient(#2f5d86 0 25%,#efe7d6 0 50%,#2f5d86 0 75%,#efe7d6 0)' },
+  { id: 'concrete', title: 'Polished concrete', price: 1200, blurb: 'Smooth grey, a gallery floor.', swatch: '#8f8f8b' },
+  { id: 'slate', title: 'Slate flags', price: 1200, blurb: 'Big dark slate stones with fine joints.', swatch: 'linear-gradient(135deg,#4b5157,#3a3f44)' },
+  { id: 'carpet', title: 'Soft carpet', price: 1200, blurb: 'Deep wall-to-wall carpet in oat. Quiet underfoot.', swatch: '#cbbba3' },
+]
+
+/** Lamp light: the colour every lamp in a home shines, real light on the room. Free to change. */
+export type LampId = 'warm' | 'cool' | 'candle' | 'red' | 'pink' | 'purple' | 'blue' | 'cyan' | 'green' | 'yellow' | 'off'
+export const LAMPS: Array<{ id: LampId; title: string; color: number }> = [
+  { id: 'warm', title: 'Warm white', color: 0xffd6a0 }, { id: 'cool', title: 'Cool white', color: 0xe6efff }, { id: 'candle', title: 'Candle', color: 0xff9a3c },
+  { id: 'red', title: 'Red', color: 0xff3b30 }, { id: 'pink', title: 'Pink', color: 0xff6fb5 }, { id: 'purple', title: 'Purple', color: 0xa45cff },
+  { id: 'blue', title: 'Blue', color: 0x3d6bff }, { id: 'cyan', title: 'Cyan', color: 0x35e0ff }, { id: 'green', title: 'Green', color: 0x42e07a },
+  { id: 'yellow', title: 'Yellow', color: 0xffe14a }, { id: 'off', title: 'Off', color: 0x000000 },
+]
+
+/** Colours for recolouring chairs, sofas, tables and beds (free, in Arrange). */
+export const TINTS: number[] = [0xefe7da, 0xc9b9a0, 0x8a6448, 0x3b2a1e, 0x9ea3a6, 0x2b2d31, 0x8fa38a, 0x1f6b4e, 0x2f5d86, 0x1f3a64, 0xc99a2e, 0xc0653d, 0xa8322a, 0xd98fa6, 0x7d5ba6, 0xf2f2f0]
+
+/** The furniture catalogue: everyday pieces to buy for a home you own (in-game dollars), placed with Arrange.
+ *  `tint` marks the pieces you can recolour for free; `lamp` pieces shine with the home's lamp colour. */
+export type FurnGroup = 'Seating' | 'Tables' | 'Beds' | 'Storage' | 'Lighting' | 'Decor' | 'Play' | 'Garden'
+export type FurnTint = 'seat' | 'table' | 'bed'
+export const FURN: Array<{ id: string; title: string; icon: string; price: number; group: FurnGroup; foot: [number, number]; tint?: FurnTint; lamp?: boolean }> = [
+  { id: 'f-chair', title: 'Dining chair', icon: '🪑', price: 90, group: 'Seating', foot: [0.5, 0.5], tint: 'seat' },
+  { id: 'f-barstools', title: 'Two bar stools', icon: '🪑', price: 140, group: 'Seating', foot: [1.1, 0.5], tint: 'seat' },
+  { id: 'f-wingback', title: 'Wingback chair', icon: '💺', price: 420, group: 'Seating', foot: [0.9, 0.9], tint: 'seat' },
+  { id: 'f-rocker', title: 'Rocking chair', icon: '🪑', price: 260, group: 'Seating', foot: [0.7, 1.0], tint: 'seat' },
+  { id: 'f-beanbag', title: 'Bean bag', icon: '🫘', price: 120, group: 'Seating', foot: [0.9, 0.9], tint: 'seat' },
+  { id: 'f-pouf', title: 'Round pouf', icon: '🟤', price: 80, group: 'Seating', foot: [0.6, 0.6], tint: 'seat' },
+  { id: 'f-loveseat', title: 'Two-seat loveseat', icon: '🛋️', price: 680, group: 'Seating', foot: [1.7, 0.9], tint: 'seat' },
+  { id: 'f-daybed', title: 'Daybed', icon: '🛋️', price: 760, group: 'Seating', foot: [2.0, 0.9], tint: 'seat' },
+  { id: 'f-office', title: 'Office chair', icon: '🪑', price: 240, group: 'Seating', foot: [0.6, 0.6], tint: 'seat' },
+  { id: 'f-eggchair', title: 'Hanging egg chair', icon: '🥚', price: 640, group: 'Seating', foot: [1.0, 1.0], tint: 'seat' },
+  { id: 'f-floorcush', title: 'Floor cushions', icon: '🟫', price: 110, group: 'Seating', foot: [0, 0], tint: 'seat' },
+  { id: 'f-sidetable', title: 'Round side table', icon: '⚪', price: 120, group: 'Tables', foot: [0.5, 0.5], tint: 'table' },
+  { id: 'f-console', title: 'Console table', icon: '▭', price: 260, group: 'Tables', foot: [1.4, 0.4], tint: 'table' },
+  { id: 'f-rounddining', title: 'Round dining table', icon: '🍽️', price: 720, group: 'Tables', foot: [2.0, 2.0], tint: 'table' },
+  { id: 'f-nesting', title: 'Nesting tables', icon: '◻️', price: 180, group: 'Tables', foot: [0.8, 0.5], tint: 'table' },
+  { id: 'f-nightstand', title: 'Bedside table', icon: '🗄️', price: 140, group: 'Tables', foot: [0.5, 0.45], tint: 'table' },
+  { id: 'f-gamingdesk', title: 'Gaming desk', icon: '🖥️', price: 900, group: 'Tables', foot: [1.6, 0.8], tint: 'table' },
+  { id: 'f-tvunit', title: 'Low media unit', icon: '📺', price: 380, group: 'Tables', foot: [2.0, 0.45], tint: 'table' },
+  { id: 'f-bartable', title: 'High bar table', icon: '🍸', price: 220, group: 'Tables', foot: [0.7, 0.7], tint: 'table' },
+  { id: 'f-singlebed', title: 'Single bed', icon: '🛏️', price: 420, group: 'Beds', foot: [1.1, 2.1], tint: 'bed' },
+  { id: 'f-canopybed', title: 'Four-poster bed', icon: '🛏️', price: 1800, group: 'Beds', foot: [2.0, 2.3], tint: 'bed' },
+  { id: 'f-bunkbed', title: 'Bunk beds', icon: '🛏️', price: 760, group: 'Beds', foot: [1.1, 2.1], tint: 'bed' },
+  { id: 'f-platformbed', title: 'Low platform bed', icon: '🛏️', price: 980, group: 'Beds', foot: [2.2, 2.3], tint: 'bed' },
+  { id: 'f-bookcase', title: 'Tall bookcase', icon: '📚', price: 340, group: 'Storage', foot: [1.0, 0.4] },
+  { id: 'f-sideboard', title: 'Sideboard', icon: '🗄️', price: 460, group: 'Storage', foot: [1.8, 0.5] },
+  { id: 'f-wardrobe', title: 'Wardrobe', icon: '🚪', price: 520, group: 'Storage', foot: [1.4, 0.6] },
+  { id: 'f-shelves', title: 'Ladder shelf', icon: '🪜', price: 150, group: 'Storage', foot: [0.8, 0.45] },
+  { id: 'f-arclamp', title: 'Arc floor lamp', icon: '💡', price: 280, group: 'Lighting', foot: [0.5, 0.5], lamp: true },
+  { id: 'f-tablelamp', title: 'Table lamp on a stand', icon: '💡', price: 160, group: 'Lighting', foot: [0.5, 0.5], lamp: true },
+  { id: 'f-pendant', title: 'Pendant cluster', icon: '💡', price: 340, group: 'Lighting', foot: [0, 0], lamp: true },
+  { id: 'f-lantern', title: 'Floor lantern', icon: '🏮', price: 140, group: 'Lighting', foot: [0.4, 0.4], lamp: true },
+  { id: 'f-neon', title: 'Neon wave sign', icon: '〰️', price: 300, group: 'Lighting', foot: [0, 0], lamp: true },
+  { id: 'f-floorvase', title: 'Floor vase with branches', icon: '🏺', price: 110, group: 'Decor', foot: [0.4, 0.4] },
+  { id: 'f-clock', title: 'Standing clock', icon: '🕰️', price: 480, group: 'Decor', foot: [0.5, 0.4] },
+  { id: 'f-globe', title: 'Globe on a stand', icon: '🌍', price: 190, group: 'Decor', foot: [0.5, 0.5] },
+  { id: 'f-roundrug', title: 'Round rug', icon: '⭕', price: 160, group: 'Decor', foot: [0, 0] },
+  { id: 'f-runner', title: 'Striped runner', icon: '▬', price: 120, group: 'Decor', foot: [0, 0] },
+  { id: 'f-curtains', title: 'Floor-length curtains', icon: '🪟', price: 230, group: 'Decor', foot: [2.2, 0.2] },
+  { id: 'f-fig', title: 'Fiddle-leaf fig', icon: '🌿', price: 140, group: 'Decor', foot: [0.6, 0.6] },
+  { id: 'f-cactus', title: 'Cactus trio', icon: '🌵', price: 90, group: 'Decor', foot: [0.8, 0.4] },
+  { id: 'f-pooltable', title: 'Pool table', icon: '🎱', price: 1400, group: 'Play', foot: [2.6, 1.5] },
+  { id: 'f-pingpong', title: 'Table tennis table', icon: '🏓', price: 820, group: 'Play', foot: [2.8, 1.6] },
+  { id: 'f-arcade', title: 'Arcade cabinet', icon: '🕹️', price: 950, group: 'Play', foot: [0.8, 0.8] },
+  { id: 'f-treadmill', title: 'Treadmill', icon: '🏃', price: 880, group: 'Play', foot: [0.9, 1.9] },
+  { id: 'f-yoga', title: 'Yoga mat and blocks', icon: '🧘', price: 60, group: 'Play', foot: [0, 0] },
+  { id: 'f-records', title: 'Record player', icon: '🎶', price: 360, group: 'Play', foot: [0.8, 0.5] },
+  { id: 'f-bbq', title: 'Garden grill', icon: '🍖', price: 420, group: 'Garden', foot: [1.1, 0.7] },
+  { id: 'f-parasol', title: 'Parasol and two chairs', icon: '⛱️', price: 540, group: 'Garden', foot: [1.6, 1.6] },
+  { id: 'f-hammock', title: 'Hammock on a frame', icon: '🌴', price: 390, group: 'Garden', foot: [3.0, 1.0] },
+]
+export const FURN_BY_ID = new Map(FURN.map((f) => [f.id, f]))
+
+/** The outside of the garden duplex and the hillside mansion: wall finish, wall colour, roof and a glass wall. */
+export type FinishId = 'plaster' | 'brick' | 'stone' | 'timber' | 'concrete' | 'tile'
+export const FINISHES: Array<{ id: FinishId; title: string; price: number; swatch: string }> = [
+  { id: 'plaster', title: 'Smooth plaster', price: 0, swatch: '#eae2d3' },
+  { id: 'brick', title: 'Brick', price: 900, swatch: 'repeating-linear-gradient(0deg,#a9563c 0 7px,#d9cbb8 7px 8px)' },
+  { id: 'stone', title: 'Stone blocks', price: 900, swatch: 'linear-gradient(135deg,#cbbfa8,#a99c84)' },
+  { id: 'timber', title: 'Timber cladding', price: 900, swatch: 'repeating-linear-gradient(90deg,#8a5e3c 0 9px,#6e4a30 9px 10px)' },
+  { id: 'concrete', title: 'Board concrete', price: 900, swatch: '#9a9893' },
+  { id: 'tile', title: 'Glazed tile', price: 900, swatch: 'repeating-linear-gradient(0deg,#3f7f86 0 6px,#e8efe9 6px 7px)' },
+]
+export const WALL_COLOURS: Array<{ title: string; color: number }> = [
+  { title: 'Natural', color: 0xffffff }, { title: 'Ivory', color: 0xf3ead8 }, { title: 'Sand', color: 0xe2cfae }, { title: 'Sage', color: 0xb9c7ae },
+  { title: 'Blush', color: 0xecc6bd }, { title: 'Terracotta', color: 0xc98466 }, { title: 'Slate blue', color: 0x8fa3b8 }, { title: 'Charcoal', color: 0x5a5c60 },
+]
+export type RoofId = 'flat' | 'slate' | 'clay' | 'zinc' | 'copper' | 'green'
+export const ROOFS: Array<{ id: RoofId; title: string; price: number; swatch: string }> = [
+  { id: 'flat', title: 'Flat roof', price: 0, swatch: '#9b9b96' },
+  { id: 'slate', title: 'Slate tiles', price: 1100, swatch: 'repeating-linear-gradient(0deg,#3d434a 0 6px,#2c3136 6px 7px)' },
+  { id: 'clay', title: 'Clay tiles', price: 1100, swatch: 'repeating-linear-gradient(0deg,#b8613e 0 6px,#8f4a2e 6px 7px)' },
+  { id: 'zinc', title: 'Zinc seams', price: 1100, swatch: 'repeating-linear-gradient(90deg,#7d8790 0 8px,#626b73 8px 9px)' },
+  { id: 'copper', title: 'Green copper', price: 1100, swatch: 'linear-gradient(135deg,#6fae99,#4f8c79)' },
+  { id: 'green', title: 'Living green roof', price: 1100, swatch: 'radial-gradient(circle at 40% 40%,#8fbf5a 0 4px,transparent 5px),#5f8f3e' },
+]
+export const GLASS_WALL_PRICE = 2400
+export type Outside = { finish: FinishId; colour: number; roof: RoofId; glass: boolean }
+const OUTSIDE0: Outside = { finish: 'plaster', colour: 0xffffff, roof: 'flat', glass: false }
+
 export type Placed = { key: string; id: string; x: number; z: number; r: number; lv: number }
-type Store = { owned: HomeId[]; styles: StyleId[]; style: Partial<Record<HomeId, StyleId>>; luxe: Partial<Record<HomeId, LuxeId[]>>; layout: Partial<Record<HomeId, Record<string, [number, number, number]>>> }
+type Store = {
+  owned: HomeId[]; styles: StyleId[]; style: Partial<Record<HomeId, StyleId>>; luxe: Partial<Record<HomeId, LuxeId[]>>; layout: Partial<Record<HomeId, Record<string, [number, number, number]>>>
+  floors: FloorId[]; floor: Partial<Record<HomeId, FloorId>>; lamp: Partial<Record<HomeId, LampId>>; furn: Partial<Record<HomeId, string[]>>; tint: Partial<Record<HomeId, Record<string, number>>>
+  finishes: FinishId[]; roofs: RoofId[]; out: Partial<Record<HomeId, Outside>>
+}
 const key = () => `${slotKey()}.homes`
+const blank = (): Store => ({ owned: [], styles: ['classic'], style: {}, luxe: {}, layout: {}, floors: ['oak'], floor: {}, lamp: {}, furn: {}, tint: {}, finishes: ['plaster'], roofs: ['flat'], out: {} })
 export function readHomes(): Store {
-  try { return { owned: [], styles: ['classic'], style: {}, luxe: {}, layout: {}, ...(JSON.parse(localStorage.getItem(key()) ?? '{}') as Partial<Store>) } } catch { return { owned: [], styles: ['classic'], style: {}, luxe: {}, layout: {} } }
+  try { return { ...blank(), ...(JSON.parse(localStorage.getItem(key()) ?? '{}') as Partial<Store>) } } catch { return blank() }
 }
 export function writeHomes(s: Store): void {
   try { localStorage.setItem(key(), JSON.stringify(s)) } catch { /* private mode */ }
@@ -105,12 +220,115 @@ export function saveLayout(home: HomeId, pieceKey: string, x: number, z: number,
 }
 export function resetLayout(home: HomeId): void { const s = readHomes(); delete s.layout[home]; writeHomes(s) }
 
+const titleOf = (home: HomeId) => HOMES.find((x) => x.id === home)!.title
+/** Buy a floor once (in-game dollars), then lay it in any home you own as often as you like. */
+export function layFloor(home: HomeId | null, id: FloorId): { ok: boolean; message: string } {
+  const f = FLOORS.find((x) => x.id === id)!
+  const s = readHomes()
+  if (!s.floors.includes(id)) {
+    const paid = spendInGame(f.price, `Bought ${f.title.toLowerCase()}`, 'Floor for your homes')
+    if (!paid.ok) return paid
+    s.floors.push(id)
+  }
+  if (home && s.owned.includes(home)) s.floor[home] = id
+  writeHomes(s)
+  return { ok: true, message: home && s.owned.includes(home) ? `${f.title} laid in your ${titleOf(home).toLowerCase()}. Visitors see it too.` : `${f.title} is yours. Lay it in any home you own.` }
+}
+export function setLamp(home: HomeId, id: LampId): void { const s = readHomes(); if (!s.owned.includes(home)) return; s.lamp[home] = id; writeHomes(s) }
+export function lampOf(home: HomeId): LampId { return readHomes().lamp[home] ?? 'warm' }
+export function buyFurn(home: HomeId, id: string): { ok: boolean; message: string } {
+  const it = FURN_BY_ID.get(id)
+  const s = readHomes()
+  if (!it) return { ok: false, message: 'That piece is not in the catalogue.' }
+  if (!s.owned.includes(home)) return { ok: false, message: 'Buy the home first.' }
+  const list = s.furn[home] ?? []
+  if (list.length >= 40) return { ok: false, message: 'This home is full: 40 pieces is the most it holds.' }
+  if (list.filter((x) => x === id).length >= 4) return { ok: false, message: `Four ${it.title.toLowerCase()}s is the most for one home.` }
+  const paid = spendInGame(it.price, `Bought a ${it.title.toLowerCase()}`, titleOf(home))
+  if (!paid.ok) return paid
+  s.furn[home] = [...list, id]
+  writeHomes(s)
+  return { ok: true, message: `The ${it.title.toLowerCase()} is in. Tap Arrange in the home to move it${it.tint ? ' or change its colour' : ''}.` }
+}
+/** Recolour a chair, sofa, table or bed: free. `color` null puts the original colour back. */
+export function setTint(home: HomeId, pieceKey: string, color: number | null): void {
+  const s = readHomes()
+  if (!s.owned.includes(home)) return
+  const t = (s.tint[home] ??= {})
+  if (color === null) delete t[pieceKey]; else t[pieceKey] = color
+  writeHomes(s)
+}
+export const outsideOf = (home: HomeId): Outside => ({ ...OUTSIDE0, ...(readHomes().out[home] ?? {}) })
+/** Outside kit: finishes and roofs are bought once and used on any home; the colour is free; the glass wall is per home. */
+export function setOutside(home: HomeId, change: Partial<Outside>): { ok: boolean; message: string } {
+  const s = readHomes()
+  if (!s.owned.includes(home)) return { ok: false, message: 'Buy the home first.' }
+  const cur = { ...OUTSIDE0, ...(s.out[home] ?? {}) }
+  if (change.finish && !s.finishes.includes(change.finish)) {
+    const f = FINISHES.find((x) => x.id === change.finish)!
+    const paid = spendInGame(f.price, `Bought ${f.title.toLowerCase()} walls`, 'Outside kit for your homes')
+    if (!paid.ok) return paid
+    s.finishes.push(change.finish)
+  }
+  if (change.roof && !s.roofs.includes(change.roof)) {
+    const r = ROOFS.find((x) => x.id === change.roof)!
+    const paid = spendInGame(r.price, `Bought a ${r.title.toLowerCase()}`, 'Outside kit for your homes')
+    if (!paid.ok) return paid
+    s.roofs.push(change.roof)
+  }
+  if (change.glass && !cur.glass) {
+    const paid = spendInGame(GLASS_WALL_PRICE, 'Full glass wall', titleOf(home))
+    if (!paid.ok) return paid
+  }
+  s.out[home] = { ...cur, ...change }
+  writeHomes(s)
+  return { ok: true, message: change.glass ? 'A full glass wall in slim frames. The garden comes inside.' : change.glass === false ? 'The solid wall is back.' : 'Done. Step into the garden to see it.' }
+}
+
+/** Everything that makes a home look like yours: sent with a home invite so visitors see the same room. */
+export type HomeLook = { style: StyleId; floor: FloorId | null; lamp: LampId; luxe: LuxeId[]; furn: string[]; layout: Record<string, [number, number, number]>; tint: Record<string, number>; out: Outside }
+export function lookOf(home: HomeId): HomeLook {
+  const s = readHomes()
+  return { style: s.style[home] ?? 'classic', floor: s.floor[home] ?? null, lamp: s.lamp[home] ?? 'warm', luxe: s.luxe[home] ?? [], furn: s.furn[home] ?? [], layout: s.layout[home] ?? {}, tint: s.tint[home] ?? {}, out: outsideOf(home) }
+}
+/** A look from another player is checked piece by piece: only known ids, finite numbers and sane sizes are kept. */
+export function cleanLook(raw: unknown): HomeLook | null {
+  if (!raw || typeof raw !== 'object') return null
+  const r = raw as Record<string, unknown>
+  const num = (v: unknown, lo: number, hi: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : null)
+  const style = STYLES.find((x) => x.id === r.style)?.id ?? 'classic'
+  const floor = FLOORS.find((x) => x.id === r.floor)?.id ?? null
+  const lamp = LAMPS.find((x) => x.id === r.lamp)?.id ?? 'warm'
+  const luxe = (Array.isArray(r.luxe) ? r.luxe : []).filter((x): x is LuxeId => LUXE.some((l) => l.id === x)).slice(0, LUXE.length)
+  const furn = (Array.isArray(r.furn) ? r.furn : []).filter((x): x is string => typeof x === 'string' && FURN_BY_ID.has(x)).slice(0, 40)
+  const layout: Record<string, [number, number, number]> = {}
+  if (r.layout && typeof r.layout === 'object') for (const [k, v] of Object.entries(r.layout as Record<string, unknown>).slice(0, 120)) {
+    if (!/^[a-z0-9-]{1,40}$/i.test(k) || !Array.isArray(v)) continue
+    const [x, z, a] = [num(v[0], -400, 400), num(v[1], -400, 400), num(v[2], -20, 20)]
+    if (x !== null && z !== null && a !== null) layout[k] = [x, z, a]
+  }
+  const tint: Record<string, number> = {}
+  if (r.tint && typeof r.tint === 'object') for (const [k, v] of Object.entries(r.tint as Record<string, unknown>).slice(0, 80)) { const c = num(v, 0, 0xffffff); if (/^[a-z0-9-]{1,40}$/i.test(k) && c !== null) tint[k] = Math.round(c) }
+  const o = (r.out && typeof r.out === 'object' ? r.out : {}) as Record<string, unknown>
+  const out: Outside = {
+    finish: FINISHES.find((x) => x.id === o.finish)?.id ?? 'plaster',
+    colour: Math.round(num(o.colour, 0, 0xffffff) ?? 0xffffff),
+    roof: ROOFS.find((x) => x.id === o.roof)?.id ?? 'flat',
+    glass: o.glass === true,
+  }
+  return { style, floor, lamp, luxe, furn, layout, tint, out }
+}
+
 // ---------------------------------------------------------------- the Homes panel
 
 type H = { para: (text: string, c?: string) => HTMLElement; button: (text: string, c: string, f: () => void) => HTMLElement; finish: (m: string) => void; reopen: () => void }
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n }
 const usd = (n: number) => `$${n.toLocaleString('en-US')}`
-let tab: 'homes' | 'styles' | 'luxe' = 'homes'
+let tab: 'homes' | 'styles' | 'floors' | 'furniture' | 'luxe' | 'outside' = 'homes'
+let furnGroup: FurnGroup = 'Seating'
+/** Open the Homes panel on a given tab next time (the in-home Lights key opens Furniture). */
+export function homesTab(t: typeof tab): void { tab = t }
+const hex = (c: number) => `#${c.toString(16).padStart(6, '0')}`
 /** Which home the Styles and Luxury tabs act on: the one you are in, else your newest. */
 export let homeInView: HomeId | null = null
 export function setHomeInView(id: HomeId | null): void { homeInView = id }
@@ -121,7 +339,7 @@ export function homesNodes(h: H): HTMLElement[] {
   const bal = getSave().ledger
   const target: HomeId | null = homeInView && s.owned.includes(homeInView) ? homeInView : s.owned[s.owned.length - 1] ?? null
   const tabs = el('div', 'tabs homes-tabs')
-  for (const [id, label] of [['homes', 'Homes'], ['styles', 'Styles'], ['luxe', 'Luxury']] as const) tabs.append(h.button(label, tab === id ? 'primary' : 'ghost', () => { tab = id; h.reopen() }))
+  for (const [id, label] of [['homes', 'Homes'], ['styles', 'Styles'], ['floors', 'Floors'], ['furniture', 'Furniture'], ['luxe', 'Luxury'], ['outside', 'Outside']] as const) tabs.append(h.button(label, tab === id ? 'primary' : 'ghost', () => { tab = id; h.reopen() }))
   const out: HTMLElement[] = [tabs]
   if (tab === 'homes') {
     out.push(h.para(`Grind Realty. Every home is paid with in-game dollars and stays yours. Book a free viewing first. You have ${usd(Math.floor(bal))}.`, 'muted'))
@@ -158,6 +376,92 @@ export function homesNodes(h: H): HTMLElement[] {
       grid.append(card)
     }
     out.push(grid)
+  } else if (tab === 'floors') {
+    const name = target ? HOMES.find((x) => x.id === target)!.title.toLowerCase() : ''
+    out.push(h.para(target ? `Lay a new floor in your ${name}, whatever its look. Buy a floor once (${usd(1200)}) and use it in every home you own. Visitors see it too.` : 'Buy a home first, then choose its floor here.', 'muted'))
+    const cur = target ? s.floor[target] ?? null : null
+    const grid = el('div', 'style-grid')
+    for (const f of FLOORS) {
+      const own = s.floors.includes(f.id)
+      const card = el('div', `style-card floor-card${cur === f.id ? ' on' : ''}`)
+      const sw = el('div', 'floor-swatch'); sw.style.background = f.swatch
+      card.append(sw, el('b', '', f.title), el('span', 'style-blurb', f.blurb), el('span', 'style-price', own ? (f.price ? 'Yours' : 'Free') : usd(f.price)))
+      const acts = el('div', 'style-acts')
+      if (target && cur === f.id) acts.append(h.button('Laid', 'ghost', () => undefined))
+      else acts.append(h.button(own ? (target ? 'Lay it' : 'Yours') : `Buy · ${usd(f.price)}`, own ? 'ghost' : 'primary', () => { if (own && !target) return; const r = layFloor(target, f.id); h.finish(r.message); if (r.ok) go({ op: 'restyle' }); h.reopen() }))
+      card.append(acts)
+      grid.append(card)
+    }
+    out.push(grid)
+    if (target && cur) out.push(h.button('Use the look\'s own floor', 'ghost', () => { const st = readHomes(); delete st.floor[target]; writeHomes(st); go({ op: 'restyle' }); h.finish('The look\'s own floor is back.'); h.reopen() }))
+  } else if (tab === 'furniture') {
+    const name = target ? HOMES.find((x) => x.id === target)!.title.toLowerCase() : ''
+    out.push(h.para(target ? `Everyday pieces for your ${name}. Each one goes in at once; tap Arrange in the home to move it. Chairs, sofas, tables and beds can be recoloured for free: in Arrange, tap the piece, then a colour.` : 'Buy a home first, then furnish it here.', 'muted'))
+    if (target) {
+      // Lamp light: every lamp in the home shines this colour on the room (real light), free to change.
+      const lampNow = s.lamp[target] ?? 'warm'
+      const row = el('div', 'lamp-row'); row.setAttribute('role', 'radiogroup'); row.setAttribute('aria-label', 'Lamp light colour')
+      for (const l of LAMPS) {
+        const b = el('button', `lamp-dot${l.id === lampNow ? ' on' : ''}${l.id === 'off' ? ' off' : ''}`)
+        b.type = 'button'; b.title = l.title; b.setAttribute('aria-label', `Lamp light: ${l.title}`); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(l.id === lampNow))
+        if (l.id !== 'off') b.style.background = hex(l.color)
+        b.onclick = () => { setLamp(target, l.id); go({ op: 'lamp' }); h.reopen() }
+        row.append(b)
+      }
+      const lab = el('p', 'lamp-label', `Lamp light · ${LAMPS.find((x) => x.id === lampNow)!.title}`)
+      out.push(lab, row)
+    }
+    const groups = [...new Set(FURN.map((f) => f.group))]
+    const gtabs = el('div', 'furn-groups')
+    for (const g of groups) { const b = el('button', `furn-group${g === furnGroup ? ' on' : ''}`, g); b.type = 'button'; b.onclick = () => { furnGroup = g; h.reopen() }; gtabs.append(b) }
+    out.push(gtabs)
+    const have = target ? s.furn[target] ?? [] : []
+    const grid = el('div', 'luxe-grid')
+    for (const it of FURN.filter((f) => f.group === furnGroup)) {
+      const card = el('div', 'luxe-card')
+      const n = have.filter((x) => x === it.id).length
+      card.append(el('span', 'luxe-icon', it.icon), el('b', '', it.title), el('span', 'luxe-blurb', `${it.tint ? 'Recolour free · ' : ''}${it.lamp ? 'Real light · ' : ''}${n ? `${n} in your home` : 'Placed with Arrange'}`))
+      card.append(h.button(n >= 4 ? 'Four in place' : usd(it.price), n >= 4 ? 'ghost' : 'primary', () => { if (!target) { h.finish('Buy a home first.'); return } if (n >= 4) return; const r = buyFurn(target, it.id); h.finish(r.message); if (r.ok) go({ op: 'restyle' }); h.reopen() }))
+      grid.append(card)
+    }
+    out.push(grid)
+  } else if (tab === 'outside') {
+    const outer = target === 'duplex' || target === 'mansion' ? target : (s.owned.includes('duplex') ? 'duplex' : s.owned.includes('mansion') ? 'mansion' : null)
+    if (!outer) out.push(h.para('The outside kit is for the garden duplex and the hillside mansion: their walls, roof and a full glass wall. The penthouse and the sky house are glass already.', 'muted'))
+    else {
+      const o = outsideOf(outer)
+      out.push(h.para(`The outside of your ${HOMES.find((x) => x.id === outer)!.title.toLowerCase()}. Buy a finish or roof once and use it on both houses; the colour is free. Step into the garden to see it.`, 'muted'))
+      const section = (title: string) => out.push(el('p', 'kit-head', title))
+      section('Wall finish')
+      const fin = el('div', 'kit-row')
+      for (const f of FINISHES) {
+        const own = s.finishes.includes(f.id)
+        const b = el('button', `kit-chip${o.finish === f.id ? ' on' : ''}`); b.type = 'button'
+        const sw = el('i'); sw.style.background = f.swatch; b.append(sw, el('span', '', f.title), el('small', '', own ? (o.finish === f.id ? 'On' : f.price ? 'Yours' : 'Free') : usd(f.price)))
+        b.onclick = () => { const r = setOutside(outer, { finish: f.id }); h.finish(r.message); if (r.ok) go({ op: 'restyle' }); h.reopen() }
+        fin.append(b)
+      }
+      out.push(fin)
+      section('Wall colour · free')
+      const col = el('div', 'lamp-row')
+      for (const c of WALL_COLOURS) { const b = el('button', `lamp-dot${o.colour === c.color ? ' on' : ''}`); b.type = 'button'; b.title = c.title; b.setAttribute('aria-label', `Wall colour: ${c.title}`); b.style.background = hex(c.color); b.onclick = () => { setOutside(outer, { colour: c.color }); go({ op: 'restyle' }); h.reopen() }; col.append(b) }
+      out.push(col)
+      if (outer === 'duplex') {
+        section('Roof')
+        const roof = el('div', 'kit-row')
+        for (const rf of ROOFS) {
+          const own = s.roofs.includes(rf.id)
+          const b = el('button', `kit-chip${o.roof === rf.id ? ' on' : ''}`); b.type = 'button'
+          const sw = el('i'); sw.style.background = rf.swatch; b.append(sw, el('span', '', rf.title), el('small', '', own ? (o.roof === rf.id ? 'On' : rf.price ? 'Yours' : 'Free') : usd(rf.price)))
+          b.onclick = () => { const r = setOutside(outer, { roof: rf.id }); h.finish(r.message); if (r.ok) go({ op: 'restyle' }); h.reopen() }
+          roof.append(b)
+        }
+        out.push(roof)
+      } else out.push(h.para('The mansion\'s roof is its terrace, with the pool and the helipad.', 'muted'))
+      section('Full glass wall')
+      out.push(h.para(outer === 'duplex' ? 'Swap the east wall, both floors, for floor-to-ceiling glass in slim black frames.' : 'Swap the west wall of the hall for floor-to-ceiling glass in slim black frames.', 'muted'))
+      out.push(h.button(o.glass ? 'Back to a solid wall' : `Glass wall · ${usd(GLASS_WALL_PRICE)}`, o.glass ? 'ghost' : 'primary', () => { const r = setOutside(outer, { glass: !o.glass }); h.finish(r.message); if (r.ok) go({ op: 'restyle' }); h.reopen() }))
+    }
   } else {
     out.push(h.para(target ? `Premium pieces for your ${HOMES.find((x) => x.id === target)!.title.toLowerCase()}. Each one goes in at once; tap Arrange in the home to move it.` : 'Buy a home first, then furnish it here.', 'muted'))
     const have = target ? s.luxe[target] ?? [] : []

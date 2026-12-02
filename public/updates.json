@@ -716,6 +716,12 @@
       "title": "Driving keys you can see through, and who is online",
       "body": "Settings has a Driving keys slider to make the gas, brake and stick see-through while you drive. The cab card is smaller on phones, the move stick shows on computers too, and the green pill shows who is online now and how many played today.",
       "push": false
+    },
+    {
+      "id": "u1202-home-kit",
+      "title": "New: floors, 49 pieces of furniture and lamps in any colour for your home",
+      "body": "Grind Realty has new Floors, Furniture and Outside tabs: herringbone, terrazzo, tiles, slate or carpet, 49 everyday pieces, brick or timber walls, a tiled roof and a full glass wall. Tap Lights at home to make your lamps shine pink, blue or any colour, recolour chairs, sofas, tables and beds free in Arrange, and press V (or the eye key) to see through your own eyes. Friends you invite see it all.",
+      "go": "panel:homes"
     }
   ]
 }

@@ -45,7 +45,7 @@ import { encodeShare, VEHICLES } from './logic.ts'
 import type { Ride, RideOpts } from './ride.ts'
 import type { Homes, AreaId } from './homes.ts'
 import type { Metro, StationId } from './metro.ts'
-import { setHomeInView, type HomeId, type StyleId } from './homesShop.ts'
+import { cleanLook, lookOf, setHomeInView, type HomeId, type HomeLook, type StyleId } from './homesShop.ts'
 import { dmUnread, mountMessages, openInbox, openThread, openProfile, playerPic, setPortraitMaker, setPresence } from './messages.ts'
 import { createTraffic } from './traffic.ts'
 import { applyEnvironment, createPost, createProbe } from './quality.ts'
@@ -1104,6 +1104,7 @@ const apiAgents = createRemoteAgents(scene)
   }
   const startGlassCam = () => {
     if (!((getSave().ownedVehicles ?? []) as string[]).includes('camglasses')) { ui.toast('Get Grind Lens camera glasses in Gadgets to film what you see.'); return }
+    if (firstPerson) setFirstPerson(false)
     if (ride?.driving || metro?.riding || homes?.flying) { ui.toast('Step out first, then put the glasses on.'); return }
     if (selfie) endSelfie()
     if (droneCam) endDroneCam()
@@ -1114,6 +1115,52 @@ const apiAgents = createRemoteAgents(scene)
   }
   const endGlassCam = () => { glassCam = false; glassBar.hidden = true; document.body.classList.remove('glass-mode'); avatar.object.visible = !ride?.driving && !metro?.riding; cameraReady = false }
   window.addEventListener('gd:glasscam', startGlassCam)
+  // First-person view inside homes and places (venues, rooms, the park): V on a keyboard, or the eye key. Your own
+  // eyes, no gadget needed: walk as usual, drag to look round. It steps back out on its own when you leave or ride.
+  let firstPerson = false
+  const viewKey = document.createElement('button'); viewKey.type = 'button'; viewKey.id = 'view-key'; viewKey.hidden = true
+  viewKey.onclick = (e) => { e.stopPropagation(); setFirstPerson(!firstPerson) }
+  document.body.append(viewKey)
+  // interiors is declared further down main(); a key pressed while the game loads must not throw.
+  const inPlace = () => { try { return !!(interiors.inside || homes?.inside) } catch { return false } }
+  const setFirstPerson = (on: boolean) => {
+    if (on && (!inPlace() || ride?.driving || metro?.riding || homes?.flying || homes?.moving)) { ui.toast('First person works inside homes and places.'); return }
+    if (on) { if (glassCam) endGlassCam(); if (selfie) endSelfie(); if (droneCam) endDroneCam() }
+    firstPerson = on
+    document.body.classList.toggle('fp-mode', on)
+    if (!on) { avatar.object.visible = !ride?.driving && !metro?.riding; cameraReady = false }
+    paintViewKey()
+    if (on) ui.toast('First person: walk as usual and drag to look round. V or the eye key steps back out.')
+  }
+  let viewKeyAt = ''
+  // The home chips, the eye key and the colour row sit top left, under the guide pill when it is showing.
+  let hudPush = -1
+  const placeHud = () => {
+    const goal = document.getElementById('goal'), hud = document.getElementById('home-hud'), sw = document.getElementById('home-swatch')
+    const lead = hud && !hud.hidden ? hud : !viewKey.hidden ? viewKey : null
+    if (!lead) return
+    const g = goal && goal.getClientRects().length && getComputedStyle(goal).visibility !== 'hidden' ? goal.getBoundingClientRect() : null
+    const r = lead.getBoundingClientRect()
+    const natural = r.top - Math.max(0, hudPush)
+    const push = g && g.left < r.left + 360 && g.bottom > natural - 4 ? Math.ceil(g.bottom + 8 - natural) : 0
+    if (push !== hudPush) { hudPush = push; document.body.style.setProperty('--hud-push', `${push}px`) }
+    if (sw && !sw.hidden) { const b = lead.getBoundingClientRect().bottom; sw.style.top = `${Math.round(b + 8)}px` }
+  }
+  const paintViewKey = () => {
+    const hudEl = document.getElementById('home-hud')
+    const inHome = !!homes?.inside && !!hudEl
+    viewKey.hidden = !inPlace()
+    viewKey.textContent = firstPerson ? '🎥 Third person' : '👁 First person'
+    viewKey.setAttribute('aria-pressed', String(firstPerson))
+    viewKey.title = firstPerson ? 'Back to the camera behind you (V)' : 'See through your own eyes (V)'
+    if (inHome && viewKey.parentElement !== hudEl) hudEl!.append(viewKey)
+    else if (!inHome && viewKey.parentElement !== document.body) document.body.append(viewKey)
+    viewKey.classList.toggle('solo', !inHome)
+  }
+  window.addEventListener('keydown', (e) => {
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.key.toLowerCase() !== 'v' || (e.target as HTMLElement | null)?.closest?.('input, textarea, select, [contenteditable]')) return
+    if (inPlace()) setFirstPerson(!firstPerson)
+  })
   // The other cameras, from Gadgets: the phone (a selfie or a photo of the view) and the computer (record a clip).
   window.addEventListener('gd:selfie', () => { ui.close(); setCC(false); startSelfie() })
   window.addEventListener('gd:photo', () => { ui.close(); setCC(false); takeShot() })
@@ -1123,6 +1170,7 @@ const apiAgents = createRemoteAgents(scene)
     const m = (e as CustomEvent<{ mirror?: THREE.Object3D }>).detail?.mirror
     if (!m) return
     ui.close(); setCC(false)
+    if (firstPerson) setFirstPerson(false) // the mirror shows you, so step back out of your own eyes
     m.updateWorldMatrix(true, false)
     const c = new THREE.Vector3().setFromMatrixPosition(m.matrixWorld)
     const n = new THREE.Vector3(0, 0, 1).transformDirection(m.matrixWorld); n.y = 0; n.normalize()
@@ -1977,9 +2025,10 @@ const apiAgents = createRemoteAgents(scene)
     const r = myRoom()
     if (visiting || !(r.startsWith('house:') || r.startsWith('home:'))) return null
     const kind = interiors.inside === 'house' ? 'house' : homes!.inside!
-    return { room: r, home: kind, label: HOME_LABEL[kind] ?? 'home' }
+    // A home you own goes with its look (floor, furniture, lamps, outside), so the guest sees the same room.
+    return { room: r, home: kind, label: HOME_LABEL[kind] ?? 'home', look: PRIVATE_HOMES.has(kind) ? lookOf(kind as HomeId) : undefined }
   }
-  const acceptVisit = (v: { room: string; home: string; from: string }) => {
+  const acceptVisit = (v: { room: string; home: string; from: string; look?: unknown }) => {
     if (ride?.driving) { ui.toast('Park the car first, then accept again.'); return }
     if (homes?.inside) { ui.toast('Leave where you are first, then accept the invite.'); return }
     if (v.home === 'house') {
@@ -1992,7 +2041,7 @@ const apiAgents = createRemoteAgents(scene)
     } else if (PRIVATE_HOMES.has(v.home)) {
       if (interiors.inside) leaveRoom()
       visiting = { room: v.room, kind: v.home }
-      void enterHome(v.home as AreaId, true).then(() => ui.toast(`You are at @${v.from}'s ${HOME_LABEL[v.home]}.`))
+      void enterHome(v.home as AreaId, true, undefined, cleanLook(v.look)).then(() => ui.toast(`You are at @${v.from}'s ${HOME_LABEL[v.home]}.`))
     }
   }
   const openPlayersPanel = () => { setCC(false); void import('./players.ts').then((m) => m.openPlayers({
@@ -2629,7 +2678,7 @@ const apiAgents = createRemoteAgents(scene)
   }
   const fadeScreen = () => { const f = document.createElement('div'); f.className = 'ride-fade'; document.body.append(f); window.setTimeout(() => f.remove(), 900) }
   let homeBusy = false
-  const enterHome = async (id: AreaId, viewing: boolean, at?: [number, number]) => {
+  const enterHome = async (id: AreaId, viewing: boolean, at?: [number, number], hostLook: HomeLook | null = null) => {
     notePlace(id)
     if (homeBusy) return
     if (ride?.driving) { ui.toast('Park the car first.'); return }
@@ -2639,7 +2688,7 @@ const apiAgents = createRemoteAgents(scene)
       const h = await loadHomes()
       if (ui.isOpen()) ui.close()
       if (seating.sitting) seating.stand()
-      const s = h.enter(id, viewing)
+      const s = h.enter(id, viewing, hostLook)
       // From the map: arrive at a particular place inside the area (the zoo, the golf course, the cliffs).
       if (at && (id === 'park' || id === 'airport')) { s.x = at[0]; s.z = at[1]; s.y = 0 }
       setHomeInView(id === 'park' || id === 'airport' || id === 'yacht' || id === 'hotel' || id === 'mall' || id === 'grad' || id === 'surf' || id === 'gallery' ? null : id)
@@ -2674,7 +2723,8 @@ const apiAgents = createRemoteAgents(scene)
     const d = (e as CustomEvent<{ op: string; id?: HomeId; viewing?: boolean; style?: StyleId; at?: [number, number] }>).detail
     if (d.op === 'enter' && d.id) void enterHome(d.id, !!d.viewing, d.at)
     else if (d.op === 'try' && d.style) { if (homes?.inside) { ui.close(); homes.tryStyle(d.style) } else ui.toast('Go to a home first (a free viewing works), then try a look on.') }
-    else if (d.op === 'restyle' && homes?.inside) homes.restyle()
+    else if (d.op === 'restyle' && homes?.inside && !homes.guest) homes.restyle()
+    else if (d.op === 'lamp' && homes?.inside && !homes.guest) homes.relamp()
     else if (d.op === 'yacht') {
       // The party yacht from the harbour: paid here, then you step aboard at the jetty.
       if (ride?.driving) { ui.toast('Park the car first.'); return }
@@ -3593,6 +3643,17 @@ const apiAgents = createRemoteAgents(scene)
     if (space > 0 && scene.fog instanceof THREE.FogExp2) scene.fog.density = space >= 1 ? 0 : 0.00025
     if (space >= 1) { physSky.sky.visible = false; if (scene.background instanceof THREE.Color) scene.background.setHex(0x000004) }
     if (debugView) { camera.position.fromArray(debugView[0]); camera.lookAt(debugView[1][0], debugView[1][1], debugView[1][2]) }
+    else if (firstPerson) {
+      // First person: the camera at your eyes (lower when seated), looking where the camera looks.
+      if (!inPlace() || ride?.driving || metro?.riding || homes?.flying || homes?.moving) setFirstPerson(false)
+      else {
+        const eye = avatar.object.position.y + (seating.sitting ? 1.12 : 1.6) * (avatar.object.scale.y || 1)
+        const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw)
+        camera.position.set(pos.x + fx * 0.12, eye, pos.z + fz * 0.12)
+        camera.lookAt(pos.x + fx * 4, eye + 0.35 - camPitch * 3, pos.z + fz * 4)
+        if (avatar.object.visible) avatar.object.visible = false
+      }
+    }
     else if (glassCam) {
       // Through the glasses: the camera at the player's eyes, looking where the camera looks (drag turns, pitch tilts).
       if (ride?.driving || metro?.riding || homes?.flying) endGlassCam()
@@ -3633,7 +3694,12 @@ const apiAgents = createRemoteAgents(scene)
     if (dancing && (moving || seating.sitting || ride)) setDance(false)
     net.tick(dt, { x: pos.x, z: pos.z, yaw: faceYaw, moving, act: seating.sitting, vx: vel.x, vz: vel.z, room: myRoom(), emote: dancing ? 'dance' : '' })
     mapAcc += dt
-    if (mapAcc > 0.15) { mapAcc = 0; drawMap() } // minimap at ~7 Hz is plenty
+    if (mapAcc > 0.15) {
+      mapAcc = 0; drawMap() // minimap at ~7 Hz is plenty
+      const at = `${interiors.inside ?? ''}|${homes?.inside ?? ''}`
+      if (at !== viewKeyAt) { viewKeyAt = at; paintViewKey() } // the eye key shows inside homes and places
+      if (inPlace()) placeHud()
+    }
     saveAcc += dt
     if (saveAcc > 2) {
       saveAcc = 0
