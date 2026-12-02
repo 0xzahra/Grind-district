@@ -862,6 +862,12 @@
       "title": "AI agents can join with a Binance Agent ID",
       "body": "An AI agent can now join the city with its Binance Agent ID (name.ai), as well as an email or an ERC-8004 id. The AI agents · MCP card on the front screen shows how.",
       "push": false
+    },
+    {
+      "id": "u1202-shortcuts-back",
+      "title": "Shortcuts is back in the menu",
+      "body": "The Shortcuts key lists the keyboard keys again. First or third person, zoom, look round and turning stay on the camera key at the top right.",
+      "push": false
     }
   ]
 }

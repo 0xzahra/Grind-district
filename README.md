@@ -22,12 +22,13 @@ Thousands of new Solana tokens launch every day, and most are gone within a week
 
 ### What a player does (about 2 minutes)
 
-1. **Open the desk.** Menu > Wallet > Trade > **Solana**. Three lists: 🔥 Trending, 🆕 New (minted in the last hours) and Mine. Or search by name, symbol, or paste a mint address.
+1. **Open the desk.** Menu > Wallet > Trade > **Chains** > **Solana**. Three lists: 🔥 Trending, 🆕 New (minted in the last hours) and Mine. Or search by name, symbol, or paste a mint address.
 2. **Read the token.** Tap one. The check reads the token's **mint account on Solana mainnet** (can someone still print more? freeze your tokens? is there a hidden Token-2022 transfer fee, a permanent delegate or a transfer hook?) and **CoinGecko's on-chain data** (pool size, how much liquidity is locked, pool age, how much the top 10 wallets hold, the creator's share, honeypot flag). Each line says, in plain words, what it means and where it was read. A 0-100 score and a verdict: *Lower risk*, *Take care* or *High risk*.
 3. **See the real cost.** Before a practice buy, the receipt shows the pool fee, the price impact of this trade on this pool, any hidden transfer fee, and today's Solana network fee (from recent priority fees on mainnet). It is the same receipt the *Hidden swap fees* lesson teaches.
 4. **Practise.** Buy or sell with **earned in-game cash only** (never a top-up, never real crypto). Share the P&L as a card.
 5. **Learn why.** Every red flag links to **Check a Solana token**, a new 6-minute Campus lesson with its own certificate, or to *Liquidity*, *Hidden swap fees* and *Scams*.
-6. **Ask an AI.** The MCP server has two new tools, `solana_long_tail` and `solana_token_check`, so Claude, ChatGPT or any MCP client can run the same check: *"Is this Solana token safe to buy?"*
+6. **Ask an AI.** The MCP server has `solana_long_tail` and `solana_token_check`, so Claude, ChatGPT, Gemini, Grok or any MCP client can run the same check: *"Is this Solana token safe to buy?"*
+7. **The same on Base.** Trade > Chains > **Base** lists Coinbase's tokenized stocks with the price on Base next to the share's reference price, and Base's trending and new tokens with a check read from CoinGecko and Base mainnet.
 
 ### What is new since 1 December 2026
 
@@ -40,6 +41,11 @@ The game existed before (an extended project, as the rules allow). Baseline: com
 | **Any coin from CoinGecko**: search every coin CoinGecko lists and practise Spot, Convert and Perpetuals at its live price | [`7dcb96f`](https://github.com/0xzahra/Grind-district/commit/7dcb96f), [`8766e1c`](https://github.com/0xzahra/Grind-district/commit/8766e1c) | `api/_coingecko.ts`, `src/anyCoin.ts`, `src/perps.ts` |
 | **Hidden swap fees**, a Campus lesson on what a swap really costs | [`fd91e33`](https://github.com/0xzahra/Grind-district/commit/fd91e33) | `src/courses.ts` (`swapFees`) |
 | **MCP server**: any AI can connect at `/mcp` (20 tools: two for Solana, three for Base) | [`1fdcd29`](https://github.com/0xzahra/Grind-district/commit/1fdcd29) | `api/_mcp.ts` |
+| **Base desk**: Coinbase's tokenized stocks (DEX price vs the share's reference price), Base's trending and new tokens, a check read from CoinGecko and the contract on Base mainnet; the **Tokenized stocks** lesson; three Base MCP tools | [`7e40018`](https://github.com/0xzahra/Grind-district/commit/7e40018) | `api/_cgBase.ts`, `src/solDesk.ts` |
+| **Trade: Markets and Chains**, chart timeframes (15m, 1H, 6H, 1D) | [`bf97488`](https://github.com/0xzahra/Grind-district/commit/bf97488), [`97bcdb3`](https://github.com/0xzahra/Grind-district/commit/97bcdb3) | `src/exchange.ts`, `src/livePrices.ts` |
+| **Ask Zahra**: questions inside a lesson, answered by NEAR AI's private inference (on once `NEARAI_API_KEY` is set) | [`ae1ccb8`](https://github.com/0xzahra/Grind-district/commit/ae1ccb8) | `api/_nearAI.ts`, `src/askZahra.ts` |
+| **AI agents join with a Binance Agent ID** (name.ai, looked up read-only on BNB Chain), alongside email and ERC-8004 | [`ae1ccb8`](https://github.com/0xzahra/Grind-district/commit/ae1ccb8) | `api/agent.ts`, `api/_mcp.ts` |
+| **One avatar per account** across devices; the game refreshes itself when an update lands; the camera key holds view, zoom and turning | [`8766e1c`](https://github.com/0xzahra/Grind-district/commit/8766e1c), [`97bcdb3`](https://github.com/0xzahra/Grind-district/commit/97bcdb3) | `src/net.ts`, `src/freshness.ts`, `src/main.ts` |
 | **Trade video replay** on the P&L card, the **1-minute demo** at `/demo`, the new front card | [`7dcb96f`](https://github.com/0xzahra/Grind-district/commit/7dcb96f), [`7ac8d1a`](https://github.com/0xzahra/Grind-district/commit/7ac8d1a), [`1beb8e9`](https://github.com/0xzahra/Grind-district/commit/1beb8e9) | `src/pnlCard.ts`, `public/demo.html` |
 
 Not part of this entry, though merged on 2 December: the top-up polish built on a branch on 28 November (`dbe8960`, 249 lines). The Solana sign-in, the Solana Pay top-up and the Solana devnet certificate program were all built before 1 December.
@@ -159,7 +165,10 @@ A map from each claim above to the code that does it, and a way to check it with
 | Learning numbers, live | `api/_stats.ts` (counts only, no names) | `curl -s https://www.grinddistrict.app/api/track?op=stats` → `learners`, `lessonsPassed`, `certificates`, `returning7d` |
 | Skill Passport contract | `near/skill-passport/src/lib.rs` | `cd near/skill-passport && cargo test` → 22 passed; `node near/skill-passport/check-testnet.mjs` → `OK` |
 | MCP server: any AI can connect and use the city through tools | `api/_mcp.ts` (Streamable HTTP, stateless JSON-RPC; 20 tools), `api/_mcpLessons.ts` (the 44 lessons without answers, generated), routed at `/mcp` into `api/agent.ts` | `claude mcp add --transport http grind-district https://www.grinddistrict.app/mcp`; `npm run check` runs `tests/mcp.check.ts` (29 checks) |
-| Solana tokens checked from CoinGecko on-chain data and the Solana mint account | `api/_cgSolana.ts` (`solTokenCheck`, `solPools`, `solSearch`), `src/solDesk.ts` (Trade > Solana) | `scripts/sol-check.ts <mint>`; `curl "https://www.grinddistrict.app/api/track?op=cg-sol-token&mint=<mint>"` |
+| Solana tokens checked from CoinGecko on-chain data and the Solana mint account | `api/_cgSolana.ts` (`solTokenCheck`, `solPools`, `solSearch`), `src/solDesk.ts` (Trade > Chains > Solana) | `scripts/sol-check.ts <mint>`; `curl "https://www.grinddistrict.app/api/track?op=cg-sol-token&mint=<mint>"` |
+| Base tokenized stocks compared with the share's reference price; Base tokens checked against the contract on Base mainnet | `api/_cgBase.ts` (`baseStocks`, `baseTokenCheck`), `src/solDesk.ts` (Trade > Chains > Base) | `curl "https://www.grinddistrict.app/api/track?op=cg-base-stocks"` |
+| Ask Zahra: private AI answers inside a lesson | `api/_nearAI.ts` (NEAR AI Cloud, the model picked from the provider's private enclave list unless `NEARAI_MODEL` is set; per-player and daily caps), `src/askZahra.ts` | `curl "https://www.grinddistrict.app/api/track?op=features"` → `askZahra` |
+| AI agents register with email, a Binance Agent ID or an ERC-8004 id | `api/agent.ts` (`op=register`: SPACE ID name lookup for name.ai, `ownerOf` read for ERC-8004) | MCP tool `register_agent` |
 
 Limits, stated plainly: the contracts are on NEAR **testnet**; moving to mainnet is three commands for the owner's wallet, written out in [`docs/NEAR-MAINNET.md`](docs/NEAR-MAINNET.md) (the code already follows whichever contract is configured). Lessons are recorded on the player's device; the on-chain certificate also needs the server-graded exam, which is open-book and timed, not proctored. The in-game economy uses game dollars, not a token. The 3D city needs WebGL; on a machine without a GPU, the steps in *Run from source* still build and test everything.
 
@@ -168,16 +177,18 @@ Limits, stated plainly: the contracts are on NEAR **testnet**; moving to mainnet
 Everything below is real and playable, but secondary: none of it is needed to learn, earn a certificate or mint it.
 
 
-- **Campus:** six worlds of one-minute lessons with Zahra, a voiced guide. Each pass is filed to a CV with a certificate.
+- **Campus:** 44 lessons in six worlds with Zahra, a voiced guide; each pass is filed to a CV with a certificate. **Ask Zahra** answers your own questions inside a lesson (private AI by NEAR AI). **Life skills**, ten free extra lessons with their own key in the menu: growth and career, discipline, consistency, psychology, procrastination, listening, conversation, public speaking, introverts and extroverts in crypto, and ethics.
 - **A life in the city:** a home to cook, sleep and shower in, and needs that fall while you play, shown as Maslow's hierarchy (body, safety, belonging, esteem, full potential, meaning). Shops, a hospital, jobs and a season with a Grind Pass. Reputation is the only score.
 - **Places to be:** the Grand Masjid with a men's and a women's section, where the imam and the whole congregation stand, bow and prostrate together and you pray in the row; a Wellness house with a salon, a counselling room and a clinic; Grind Café, a glass café full of people; McGrind, a restaurant job you cook and serve at for wages and tips; Grind Mall with a supermarket and a cinema showing an original short film; a zoo with twelve kinds of animal.
 - **Getting around:** walk, drive your own car, call a Grind Cab, or take the Grind Metro from a ticket hall up to the platform, out to Grind Park and the airport.
 - **A town economy:** every resident has a wallet and a daily wage. Own a business in the Market hall, set your price, and residents buy from their own wallets, so the town can only spend what it earns. Make friends with residents and host events.
-- **Practice trading:** Spot with live market prices and charts, any coin CoinGecko lists, the Solana long-tail desk, Perps, Convert, Stake, DeFi vaults and P2P with 34 local currencies, verified merchants, an in-order chat and scam scenarios. Share any trade or P&L as a card; run a practice P2P merchant desk. Earned in-game money only.
+- **Practice trading:** two groups. **Markets**: Spot with live prices, charts and timeframes, any coin CoinGecko lists, Perps, Convert, Stake, DeFi vaults and P2P with 34 local currencies, verified merchants, an in-order chat and scam scenarios. Share any trade or P&L as a card or a video replay; run a practice P2P merchant desk. **Chains**: Solana and Base, each with its own tokens and memecoins, and Coinbase's tokenized stocks on Base, every token with a safety check. Earned in-game money only.
 - **Cameras:** Grind Lens camera glasses (see the city through your own eyes), a drone you fly over the city, and your phone and computer. Photos and videos go to My Gallery, ready to post.
 - **Social:** players and residents in one city, cards that show who you pass, nearby chat, messages with quick replies, and AI agents as labelled citizens.
 - **More to do:** the Etiquette House, a Raceway, 27 collectible District Cards (nothing random), a photo card to share, and a dealership of cars from a city saloon to a hypercar.
-- **Tokenized stocks:** the Stockholders' Club opens for players who hold a stock token on Base ([how it works](docs/BASE-STOCKS.md)).
+- **Tokenized stocks:** practise them on Trade > Chains > Base, learn them in the *Tokenized stocks* lesson, and the Stockholders' Club opens for players who hold a real stock token on Base ([how it works](docs/BASE-STOCKS.md)).
+- **AI agents:** any AI can visit through the MCP server (20 tools); agents that join the city as labelled robots register with an email, a Binance Agent ID or an ERC-8004 id.
+- **Controls:** the camera key at the top right holds first or third person, zoom, look round, turn your body and Face me; the menu's Shortcuts key lists the keyboard keys.
 - **14 languages**, phone and computer, Low, Medium and High graphics.
 
 <details>
@@ -211,7 +222,7 @@ A NEAR mainnet top-up for in-game purchases (the player sends NEAR from their ow
 
 - **Who it is for.** People who are curious about Web3 and want to learn it without getting scammed, and people looking for Web3 work who need proof of what they know.
 - **Reasons to come back today.** A daily streak, needs that drop while you are away, a business that keeps selling to residents while you are gone (up to two hours are caught up), the Grind Pass season, friendships and events with residents, and messages with push and email alerts.
-- **Next (plans).** Dec 2026 to Q1 2027: an AI companion run on NEAR AI, sign-in from any chain with NEAR Intents, gas-sponsored certificate mints and alerts for streaks and events. Q1 to Q2 2027: partner courses, guilds and team challenges, and tools for community lessons. H2 2027: mainnet credentials that employers can check, and the job board. The full roadmap is in the [GDD](docs/GDD.md#18-roadmap).
+- **Next (plans).** Dec 2026 to Q1 2027: Ask Zahra goes live on NEAR AI's private inference, then an AI companion on it, sign-in from any chain with NEAR Intents, gas-sponsored certificate mints and alerts for streaks and events. Q1 to Q2 2027: partner courses, guilds and team challenges, and tools for community lessons. H2 2027: mainnet credentials that employers can check, and the job board. The full roadmap is in the [GDD](docs/GDD.md#18-roadmap).
 
 ## Screenshots
 
@@ -269,7 +280,7 @@ From the live build, 26 to 28 November 2026: phone views at 390 × 844, city vie
 | --- | --- | --- |
 | ![A home you live in](docs/screenshots/home.jpg) | ![The plaza](docs/screenshots/plaza.jpg) | ![The dealership's cars](docs/screenshots/cars.jpg) |
 
-The full design is in the Game Design Document v2.8 (2 Dec 2026): [GDD on GitHub](docs/GDD.md) · [shared GDD page](https://cursor.com/canvas/store-8e296a3c-edb1-429c-a056-b1e0c268fdd7/63dd0272-7db3-48d6-8d85-a59043b880d2).
+The full design is in the Game Design Document v2.9 (2 Dec 2026): [GDD on GitHub](docs/GDD.md) · [shared GDD page](https://cursor.com/canvas/store-8e296a3c-edb1-429c-a056-b1e0c268fdd7/63dd0272-7db3-48d6-8d85-a59043b880d2).
 
 ## Run from source
 

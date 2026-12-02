@@ -1310,29 +1310,6 @@ const apiAgents = createRemoteAgents(scene)
     const k = e.key.toLowerCase()
     if (k === 'q') turnBy(Math.PI / 4); else if (k === 'r') turnBy(-Math.PI / 4)
   })
-  // Controls (the menu key that was Shortcuts): view, body turning, then the keyboard list.
-  const paintControls = () => {
-    const box = document.getElementById('cc-ctl-sheet'); if (!box) return
-    const b = (svg: string, label: string, on: () => void, pressed?: boolean) => {
-      const k = document.createElement('button'); k.type = 'button'; k.innerHTML = svg; k.append(label)
-      if (pressed !== undefined) k.setAttribute('aria-pressed', String(pressed))
-      k.onclick = (e) => { e.stopPropagation(); on(); paintControls() }
-      return k
-    }
-    const row = (n: number, ...keys: HTMLElement[]) => { const r = document.createElement('div'); r.className = 'cc-ctl-row'; r.style.setProperty('--n', String(n)); r.append(...keys); return r }
-    const head = (t: string) => { const h = document.createElement('h4'); h.textContent = t; return h }
-    const view = document.createElement('div'), turn = document.createElement('div')
-    view.append(head('View'), row(2,
-      b(BEHIND.replace(' aria-hidden="true"', ''), 'Third person', () => setFirstPerson(false), !firstPerson),
-      b(EYE.replace(' aria-hidden="true"', ''), 'First person', () => setFirstPerson(true), firstPerson)))
-    if (!inPlace()) { const n = document.createElement('p'); n.className = 'cc-ctl-note'; n.textContent = 'First person works inside homes and places.'; view.append(n) }
-    const svgL = document.querySelector('#cam-body-left svg')?.outerHTML ?? '', svgR = document.querySelector('#cam-body-right svg')?.outerHTML ?? ''
-    turn.append(head('Turn your body'), row(3,
-      b(svgL, 'Left', () => turnBy(Math.PI / 4)),
-      b('<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M6.5 20a5.5 5.5 0 0 1 11 0"/></svg>', 'Face me', faceCamera),
-      b(svgR, 'Right', () => turnBy(-Math.PI / 4))))
-    box.replaceChildren(view, turn)
-  }
   // Dock active state follows whichever panel is open.
   const navButtons = [...document.querySelectorAll<HTMLButtonElement>('#nav .icon-btn')]
   for (const b of navButtons) b.addEventListener('click', () => { for (const o of navButtons) o.classList.toggle('active', o === b) })
@@ -1649,15 +1626,14 @@ const apiAgents = createRemoteAgents(scene)
     if (event.key !== 'Escape' || document.body.classList.contains('rail-shut')) return
     if (!ccSheet.hidden) closeSheet(); else setCC(false)
   })
-  must('#cc-keys').addEventListener('click', () => openSheet('Controls', () => {
-    const box = document.createElement('div'); box.id = 'cc-ctl-sheet'; box.className = 'cc-ctl'
+  // Shortcuts: the keyboard keys, as a page in the menu (it used to unfold under the grid, behind the joystick on
+  // phones). View, zoom and turning live on the camera key at the top right.
+  must('#cc-keys').addEventListener('click', () => openSheet('Shortcuts', () => {
     const keys = document.createElement('div'); keys.className = 'cc-keys cc-keys-sheet'
-    const h = document.createElement('h4'); h.textContent = 'On a keyboard'
     const dl = document.querySelector('#cc-keylist dl')?.cloneNode(true)
-    keys.append(h, ...(dl ? [dl] : []))
-    const tip = document.createElement('p'); tip.className = 'cc-ctl-note'; tip.textContent = 'The same keys sit under the camera key at the top right: zoom, look round, turn your body, and first or third person.'
-    sheetBody.replaceChildren(box, tip, keys)
-    paintControls()
+    if (dl) keys.append(dl)
+    const tip = document.createElement('p'); tip.className = 'cc-ctl-note'; tip.textContent = 'On a phone, the camera key at the top right has the same moves: first or third person, zoom, look round, turn your body and Face me.'
+    sheetBody.replaceChildren(keys, tip)
   }))
   // Messages tab: direct threads (server-side) plus a row into nearby chat.
   must('#cc-msg').addEventListener('click', () => void openInbox())

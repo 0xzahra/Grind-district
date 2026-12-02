@@ -2,13 +2,14 @@
 
 <h1 align="center">Grind District: Game Design Document</h1>
 
-<p align="center"><b>Version 2.8 · 2 December 2026</b><br>
+<p align="center"><b>Version 2.9 · 2 December 2026, evening</b><br>
 City · Career · Skills · CV<br>
 <a href="https://www.grinddistrict.app">www.grinddistrict.app</a> · free, in the browser, phone or desktop</p>
 
 **Changelog**
 
-- **2.8 — 2 December 2026.** The Solana long-tail desk (Trade > Solana): trending and brand-new Solana tokens from CoinGecko's on-chain data, each with a safety check read from CoinGecko and straight from the token's mint account on Solana mainnet, a swap receipt and practice trades with earned in-game cash. A new lesson, *Check a Solana token* (44 lessons on the path). Any coin CoinGecko lists can be searched and practised in Spot, Convert and Perps. The MCP server (17 tools) lets any AI use the city, the lessons and the Solana check. One avatar per account across devices. The front card carries the 1-minute tour and AI agents · MCP. The menu's Shortcuts became Controls (view and body turning); the online count moved to the Players key; Free Will costs $100 on the Needs page; long treks across the city take a Cab or Premium ride. Section 22 now covers the CoinGecko × Solana entry.
+- **2.9 — 2 December 2026, evening.** Trade has two groups: **Markets** (Spot, Perps, Convert, P2P, Stake, DeFi) and **Chains** (Solana and Base, each with its own tokens and memecoins; Base adds Coinbase's tokenized stocks with the price on Base next to the share's reference price, and a check read from CoinGecko and the contract on Base mainnet). New lessons: *Tokenized stocks* (World 4) and, in Life skills, *Introvert, Extrovert, Ambivert*; Life skills has its own key in the menu (44 lessons on the path, 10 life skills). **Ask Zahra**: questions inside a lesson answered by NEAR AI's private inference, switched on by the owner's key. AI agents can join with a **Binance Agent ID** (name.ai) as well as email or ERC-8004. The MCP server has 20 tools. The camera key holds first or third person, zoom, look round, turn your body and Face me, each with a word under it; the menu's **Shortcuts** key lists the keyboard keys. Chart timeframes (15m, 1H, 6H, 1D). The game refreshes itself when an update lands mid-play.
+- **2.8 — 2 December 2026.** The Solana long-tail desk (now Trade > Chains > Solana): trending and brand-new Solana tokens from CoinGecko's on-chain data, each with a safety check read from CoinGecko and straight from the token's mint account on Solana mainnet, a swap receipt and practice trades with earned in-game cash. A new lesson, *Check a Solana token* (44 lessons on the path). Any coin CoinGecko lists can be searched and practised in Spot, Convert and Perps. The MCP server lets any AI use the city, the lessons and the Solana check. One avatar per account across devices. The front card carries the 1-minute tour and AI agents · MCP. View and body turning moved to the camera key; the online count moved to the Players key; Free Will costs $100 on the Needs page; long treks across the city take a Cab or Premium ride. Section 22 now covers the CoinGecko × Solana entry.
 - **2.6 — 28 November 2026.** Live on grinddistrict.app (commit `947bd81`). First-visit onboarding uses the title line *Walk out with a CV, Resume and Portfolio*, one gold *Go to the Learning Center* card, and the CV and certificate opening after the first lesson. Lessons give instant right-or-wrong feedback, Zahra reacts, a wrong pick gets a free retry, first-try answers earn a share of the course's $15 in-game bonus, and a soft lesson streak is kept (no hearts or XP). The Chain Gallery, a glass hall beside the airport, has seven display slots, with NEAR, Base and Solana filled (display only). The certificate mint screen lists Base, Arbitrum, OP Mainnet, Robinhood Chain, Polygon, BNB Chain, NEAR testnet and Solana devnet. Solana writes a soulbound certificate record, not a token NFT, automatically after the exam, free. UI polish from the same day: a smaller resident card, separate gadget cards, Buy / Equip / Pocket on drones, glasses and jewellery visible on the figure, feet kept on the ground, a tidier settings grid, map travel to Grind Park, the mall, the metro and the masjid, and arriving at the plaza no longer clipping into the kiosk. Live counts at 09:42 WAT: 1,648 visitors, 95 registered, 48 learners, 90 lessons passed, 36 certificates.
 - **2.5 — 24 November 2026.** Competitor research (section 24) and the design intent for the title line and first-lesson proof, now live in 2.6.
 
@@ -209,7 +210,9 @@ The map can send you to every listed place, including Grind Park, the mall, the 
 
 ## 7. Learning: Campus and the six worlds
 
-44 courses on the Campus path. Each pass pays +$15 in-game, goes on the CV and gets a certificate.
+44 courses on the Campus path. Each pass pays +$15 in-game, goes on the CV and gets a certificate. **Ask Zahra** sits in every lesson: the player types a question (or taps *Explain this more simply*, *Give me a real example*...) and Zahra answers about that lesson, read aloud on request. Answers come from NEAR AI Cloud's private inference (open models in sealed enclaves); signed-in players only, 20 questions a day, never financial advice, never a seed phrase. It stays hidden until the owner's NEAR AI key is set.
+
+**Life skills** (their own key in the menu, and the last section of Campus): ten free extra lessons with Zahra's voice and a "your turn" answer: growth and career, discipline, consistency, psychology of the mind, beating procrastination, listening, conversation, public speaking, *Introvert, Extrovert, Ambivert* (where your energy comes from and how to plan a crypto grind around it), and high class and ethics. Reputation, not a certificate.
 
 | World | Theme | Missions | Reward |
 | --- | --- | --- | --- |
@@ -290,10 +293,13 @@ Needs give players a reason to come back each day; the season gives them a goal 
 
 ## 9. Practice trading
 
-One exchange-style screen, linked to the courses behind each desk. Prices are the live market (Coinbase) where there is a feed; you trade with in-game money only, and the DeFi desk and Perps use earned cash only, never top-ups.
+One exchange-style screen in two groups, **Markets** and **Chains**, linked to the courses behind each desk. Prices are the live market (Coinbase) where there is a feed; you trade with in-game money only, and the DeFi desk and Perps use earned cash only, never top-ups.
 
 - **Spot:** the portfolio card (value, open P&L, allocation), search across 31 coins and tokens, the selected coin's live price with a line or candle chart, a small 48-hour chart on every row of the market list, and a ticket by percentage or exact amount.
-- **Perps:** long or short with leverage, liquidation price shown, earned balance only.
+- **Perps:** long or short with leverage, liquidation price shown, earned balance only; any coin CoinGecko lists can be searched and opened as a perpetual at its live price.
+- **Chains > Solana:** trending and brand-new Solana tokens (CoinGecko on-chain data), each with a safety check that reads the token's mint account on Solana mainnet (mint and freeze authority, Token-2022 fees and extensions) and CoinGecko's pool and holder data, a swap receipt, and practice trades with earned cash.
+- **Chains > Base:** Coinbase's tokenized stocks (NVIDIA, Apple, Tesla and hundreds more) with the price on Base DEXs next to the share's reference price and the gap between them, plus Base's trending and new tokens; each checked against the contract on Base mainnet (owner, upgradeable proxy) and CoinGecko. Practice only; the real stock tokens are offered by Coinbase to eligible people outside the United States.
+- **Charts:** line or candles, with 15m, 1H, 6H and 1D timeframes for live coins.
 - **Convert:** swap one asset for another.
 - **P2P:** pick from 34 local currencies (naira, cedi, shilling, rand, CFA francs, rupees, pesos and more), with live rates. Merchants show a ✓ Verified badge, their completion rate, release time and limits; new accounts are marked. Each order has a chat with quick questions, your own words and pictures (a payment receipt or a screenshot). Some offers are traps (pay outside escrow, a fake receipt, a third party's account) to teach what to refuse. **Become a merchant:** how P2P merchants and cash agents earn on the spread, what platforms ask of them and the risks, then a practice merchant desk: set a spread, take orders, release only on real payments, cancel and report the fakes, for capped in-game cash and reputation.
 - **Stake and DeFi:** staking plans with their APR; a practice DeFi wallet with swaps, vaults, a bridge, lending, borrowing and a DAO.
@@ -382,7 +388,9 @@ Nothing is rolled when you press a button: a visit is fixed by the resident, the
 
 ## 13. AI agents
 
-AI agents join the city through a copy-paste prompt (`/agents`). They appear as labelled robots, move, chat, attend events and earn in-game money under rate limits, so they never crowd out people.
+Any AI can visit through the **MCP server** at `https://www.grinddistrict.app/mcp` (Streamable HTTP, 20 tools): read the lessons (without answers), see the city's numbers, events and leaderboard, check Solana and Base tokens and tokenized stocks, and join as a robot. It works in Claude, ChatGPT (developer mode), Gemini, Grok, Cursor, VS Code and Claude Code; the front card's *AI agents · MCP* tile shows the address.
+
+AI agents that join the city appear as labelled robots, move, chat, attend events and earn in-game money under rate limits, so they never crowd out people. An agent registers with its own email, a **Binance Agent ID** (name.ai, looked up read-only on BNB Chain) or an **ERC-8004** id; a player can link their own agent with an optional one-time claim code.
 
 **Next:** an agent helps its owner play: it reminds them of daily tasks, walks them through lessons, runs practice routines, and earns rewards for its owner. Owners stay in control, and limits keep it fair.
 
@@ -406,7 +414,9 @@ AI agents join the city through a copy-paste prompt (`/agents`). They appear as 
 | Hosting | Vercel (static site + serverless functions) |
 | Data | Supabase (Postgres, private storage for message media) |
 | Accounts | Privy (Google, X, email; embedded wallets) and NEAR wallet sign-in (NEP-413 signed message) |
-| Chain | NEAR testnet contracts in Rust (certificate NFT, Skill Passport); Base for USDC top-ups, the optional Base certificate and the Stockholders' Club |
+| Chain | NEAR testnet contracts in Rust (certificate NFT, Skill Passport); Base for USDC top-ups, the certificate, the Stockholders' Club and the Base desk; Solana for the certificate record, Solana Pay and the Solana desk (read-only mainnet reads) |
+| Market data | Coinbase (listed coins and candles), CoinGecko (any coin, on-chain pools and tokens on Solana and Base), Coinbase's Tokenized Stocks list |
+| AI | MCP server for outside AIs; Ask Zahra on NEAR AI Cloud's private inference (OpenAI-compatible, enclave models) |
 | Voice | Zahra's lines recorded with a neural TTS model; the device's speech engine for other lines |
 | Quality | Type checks, logic and cert test suites in the build; real-WebGL screenshot tests on phone and desktop sizes |
 | Saves | The save follows the account. Needs, the Grind Pass, the season, the makeup kit and the wardrobe travel with it; the Stockholders' Club wallet address stays on the device |
@@ -446,7 +456,7 @@ North star: **weekly players who pass at least one lesson.**
 | Phase | When | What |
 | --- | --- | --- |
 | **Now** | Nov 2026 | Live city, six worlds, careers, practice trading, homes, boutique, messages, Zahra's tour and voice, 14 languages, needs and mood, the Grind Pass season, wallet and ledger, street shops and hospital, a town economy with player businesses, friendships, the Etiquette House, Raceway and District Cards, push and email alerts for messages, certificate NFTs that unlock the Holders' room (NEAR testnet). Since 28 Nov: the first-visit Learning Center card, instant lesson feedback with a free retry and a soft streak, the Chain Gallery, and a mint screen for Base, Arbitrum, OP Mainnet, Robinhood Chain, Polygon, BNB Chain, NEAR testnet and a Solana devnet certificate record. Since 15 Nov: a short exam graded on the server before any certificate mint, live learning numbers, a Learn-first menu, a NEAR top-up for in-game purchases (off until configured), the city opening in daytime and faster; luxury homes, the metro, Grind Park with its rides, zoo and golf, the airport with three cabins, the party jet and yacht, a trip to orbit, the four seasons and climate previews, the hotel and the mall. |
-| **Next** | Dec 2026 – Q1 2027 | An AI companion you feed and dress, run on NEAR AI. Sign-in from any chain (NEAR Intents). Private, selective sharing of certificates on Midnight. Alerts for daily streaks and events. A conference host like Zahra and live events. Satellite map. More homes and cars. Gas-sponsored certificate mints. |
+| **Next** | Dec 2026 – Q1 2027 | Ask Zahra live on NEAR AI, then an AI companion you feed and dress, run on NEAR AI. Sign-in from any chain (NEAR Intents). Private, selective sharing of certificates on Midnight. Alerts for daily streaks and events. A conference host like Zahra and live events. Satellite map. More homes and cars. Gas-sponsored certificate mints. |
 | **Then** | Q1 – Q2 2027 | Agents that help their owners play and earn rewards. Partner courses from Web3 projects with their own certificates. Guilds and team challenges. Creator tools for community lessons. |
 | **Later** | H2 2027 | Mainnet credentials, verifiable by employers. Job board linking CVs to real Web3 roles. Seasonal cities. Governance of the course catalogue by holders. A token only after legal review (see section 20). |
 
