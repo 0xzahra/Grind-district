@@ -430,6 +430,51 @@ const BASE_COURSES: Course[] = [
     ],
   },
   {
+    id: 'swapFees',
+    minutes: '6 min',
+    paragraphs: [
+      'The rate on a swap button is not the whole cost. A swap on a decentralised exchange can lose value in five places: the pool fee paid to the people who supplied the liquidity, the price impact of your own trade moving the pool, slippage while your transaction waits, the network fee (gas), and any extra fee added by the app or by code attached to the pool.',
+      'Uniswap v4, live since January 2025, lets anyone attach a hook to a pool. A hook is a small smart contract that runs before or after each swap. Hooks can do useful things, such as raising the fee when the market is wild to protect the people who supplied the liquidity. A hook can also set its own fee, change the fee from one swap to the next, or keep a slice of what you send or receive.',
+      'That slice is easy to miss. A swap screen usually shows the amount you will receive with every cut already taken out, and there is rarely a separate line for the hook. The only way to see it is to compare: the same swap on a pool without a hook, or the market price on a price site, against what you actually get.',
+      'Before you swap: read the "minimum received" and the price impact line, and check the rate against a price site or a second app. Find the pool\'s hook address. In v4 it is part of the pool\'s identity, and an address of all zeros means the pool has no hook. If the rate is worse than the market by more than the pool fee and a little impact, something else is taking a cut. Start with a small test swap.',
+      'After you swap, the receipt is the truth. On a block explorer the transaction shows exactly what left your wallet and what arrived. Divide one by the other and compare it with the market price at that minute. The gap, after the pool fee and gas, is what the route cost you. Keep a tight slippage tolerance so a bad fill is cancelled instead of going through.',
+      'This city has no pool and no hooks: practice trades on the spot desk use in-game cash only. The habit is the lesson. Price every swap from the receipt, not from the button.',
+      'Sources: Uniswap v4 documentation on hooks, dynamic fees and custom accounting, and the pool key, which names the hook address.',
+    ],
+    questions: [
+      {
+        prompt: 'A Uniswap v4 hook is:',
+        choices: ['A fee this city adds to every trade', 'A small smart contract attached to a pool that runs before or after swaps', 'A kind of wallet', 'A stablecoin'],
+        answer: 1,
+        hint: 'Hooks are code on the pool. They can change the fee or add their own.',
+      },
+      {
+        prompt: 'Why is a hook fee easy to miss?',
+        choices: ['It is printed in red on every app', 'The quote usually shows only what you receive, with the cut already taken', 'It only applies at weekends', 'Gas pays it for you'],
+        answer: 1,
+        hint: 'One number on the screen, with everything already taken out of it.',
+      },
+      {
+        prompt: 'How can you tell whether a v4 pool has a hook?',
+        choices: ["From the token's logo", "Its hook address: all zeros means no hook", 'From the number of holders', 'From your rank'],
+        answer: 1,
+        hint: 'The hook address is part of the pool key.',
+      },
+      {
+        prompt: 'After a swap, the most honest record of what it cost is:',
+        choices: ['The quote you saw before you tapped', 'A screenshot from the app', 'The transaction on a block explorer: what left your wallet and what arrived', 'A post saying the swap was fine'],
+        answer: 2,
+        hint: 'Receipts, not quotes: amount out against amount in.',
+      },
+      {
+        prompt: 'The rate is far worse than the market, by much more than the pool fee and impact. A sensible move?',
+        choices: ['Raise slippage to 50% so it goes through', 'Compare another pool or app and try a small test swap first', 'Swap everything at once to get it over with', 'Ignore it, fees are always fair'],
+        answer: 1,
+        hint: 'A gap you cannot explain is a cost. Compare first, and test small.',
+      },
+    ],
+  },
+  {
     id: 'records',
     minutes: '7 min',
     paragraphs: [

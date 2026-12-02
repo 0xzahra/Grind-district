@@ -11,7 +11,7 @@ export const WORLDS: World[] = [
   { n: 1, title: 'The Internet', badge: '', reward: '+$50 in-game balance', unlocks: 'Opens World 2', missions: ['internet', 'money', 'webEras'] },
   { n: 2, title: 'The Scam That Taught Me', badge: 'Scam Shield', reward: 'Scam Shield badge', unlocks: 'Unlocks Wallet missions', missions: ['redFlags', 'p2pSharks', 'scams'], boss: 'w2Boss', extra: { title: 'Wallet missions', missions: ['wallets', 'custody', 'explorer', 'records'], needsShield: true } },
   { n: 3, title: 'Blockchain Basics', badge: 'Chain Builder', reward: 'Chain Builder badge', unlocks: 'Opens World 4', missions: ['chainBlocks', 'chainTraits', 'chainTypes', 'chainHistory'], boss: 'trilemma' },
-  { n: 4, title: 'Layers and Uses', badge: "Builder's Eye", reward: "Builder's Eye badge", unlocks: 'Opens World 5', missions: ['layers', 'apps', 'useCases'], boss: 'w4Boss', extra: { title: 'Deep dives', missions: ['defi', 'liquidity', 'stables', 'nfts', 'daos', 'carbon'] } },
+  { n: 4, title: 'Layers and Uses', badge: "Builder's Eye", reward: "Builder's Eye badge", unlocks: 'Opens World 5', missions: ['layers', 'apps', 'useCases'], boss: 'w4Boss', extra: { title: 'Deep dives', missions: ['defi', 'liquidity', 'swapFees', 'stables', 'nfts', 'daos', 'carbon'] } },
   { n: 5, title: 'The Earning Map', badge: 'Pathfinder', reward: 'Pathfinder badge', unlocks: 'Unlocks Careers', missions: ['earnWays', 'web2Skill', 'timePaths', 'moneyPaths', 'builderPaths'], boss: 'w5Boss', extra: { title: 'Deep dives', missions: ['community', 'content', 'airdrops', 'staking', 'building', 'agents'] } },
   { n: 6, title: 'Your Career', badge: '', reward: 'The open city', unlocks: 'Jobs, careers and the Trading floor', missions: ['spot', 'risk', 'memes'] },
 ]

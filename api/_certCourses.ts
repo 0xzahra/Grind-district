@@ -42,7 +42,8 @@ export const CERT_COURSES: Record<string, string> = {
   "web2Skill": "Your Web2 skill, your Web3 job",
   "timePaths": "Time paths",
   "moneyPaths": "Money paths and risk sizing",
-  "builderPaths": "Builder paths"
+  "builderPaths": "Builder paths",
+  "swapFees": "Hidden swap fees"
 }
 export const CERT_RANKS: string[] = ["Shrimp","Crab","Fish","Dolphin","Shark","Whale"]
 // Public CV line per course (SKILL_META.cv), shown on profiles only for a server-graded exam pass.
@@ -88,5 +89,6 @@ export const CERT_CV: Record<string, string> = {
   "web2Skill": "Career mapping — turns a Web2 skill into a Web3 role",
   "timePaths": "Time paths — airdrops, testnets, bounties, ambassadors with realistic expectations",
   "moneyPaths": "Money paths — spot first, sizes every position",
-  "builderPaths": "Builder paths — dApps, bots, AI tools, grants and hackathons"
+  "builderPaths": "Builder paths — dApps, bots, AI tools, grants and hackathons",
+  "swapFees": "Hidden swap fees — prices a DEX swap from the receipt: pool fee, price impact, hook fees and gas"
 }

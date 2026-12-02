@@ -193,6 +193,17 @@ const ART: Record<SkillId, Card> = {
       + '<path d="M46 34c4-6 8-10 10-14" stroke="#fff" stroke-opacity=".7" stroke-width="2.5" fill="none" stroke-linecap="round"/>'
       + '<path d="M44 50a16 16 0 0 0 26 8" stroke="#fff" stroke-opacity=".5" stroke-width="1.2" fill="none" stroke-dasharray="2 2"/>',
   },
+  swapFees: {
+    // Two coins swapping, and a magnifier in the middle showing the small slice taken on the way.
+    bg: ['#1a1030', '#3e2a6e'], glow: '#c9b2ff', pat: 'grid', draw: (d) => floor(d, 60, 62, 34)
+      + '<path d="M44 28Q60 18 76 28" fill="none" stroke="#e6edf5" stroke-width="2.2" stroke-linecap="round"/><path d="M72.5 23.5l4 5-6.5.6z" fill="#e6edf5"/>'
+      + '<path d="M76 52Q60 62 44 52" fill="none" stroke="#e6edf5" stroke-width="2.2" stroke-linecap="round"/><path d="M47.5 56.5l-4-5 6.5-.6z" fill="#e6edf5"/>'
+      + coin(d, 32, 40, 11, 'gold', '$') + coin(d, 88, 40, 11, 'silver', 'diamond')
+      + '<path d="M64.6 44.6l4.4 4.4" stroke="#c8912e" stroke-width="3" stroke-linecap="round"/>'
+      + `<circle cx="60" cy="40" r="7" fill="${d.rad([[0, '#ffffff', 0.25], [1, '#ffffff', 0.06]])}" stroke="#dfe5ec" stroke-width="2"/>`
+      + `<path d="M57 37.5l6 1-2.6 5z" fill="${d.lin([[0, '#ffb3a8'], [1, '#d8433a']], 0, 0, 1, 1)}"/>`
+      + sparkle(97, 22, 3, 0.7) + sparkle(22, 24, 2.2, 0.5),
+  },
   records: {
     bg: ['#2a2014', '#5a4426'], glow: '#ffe2a8', pat: 'lines', draw: (d) => floor(d, 60, 70, 34)
       + `<path d="M24 24c12-4 24-2 36 4v38c-12-6-24-8-36-4z" fill="${d.lin([[0, '#fff8ea'], [1, '#e6d6b4']], 0, 0, 1, 0)}"/>`

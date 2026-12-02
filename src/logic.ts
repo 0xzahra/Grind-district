@@ -36,6 +36,8 @@ export const SKILL_ORDER = [
   'daos',
   // Six-world Campus (worlds.ts): new missions and final checks. Appended so old saves keep their ids.
   'internet', 'money', 'webEras', 'w1Boss', 'redFlags', 'p2pSharks', 'w2Boss', 'chainBlocks', 'chainTraits', 'chainTypes', 'chainHistory', 'trilemma', 'layers', 'useCases', 'w4Boss', 'earnWays', 'w5Boss', 'apps', 'web2Skill', 'timePaths', 'moneyPaths', 'builderPaths',
+  // Deep dive added 2 Dec (World 4): what a DEX swap really costs, hook fees included.
+  'swapFees',
 ] as const
 
 export type SkillId = (typeof SKILL_ORDER)[number]
@@ -52,6 +54,7 @@ export const SKILL_META: Record<SkillId, { title: string; cv: string }> = {
   custody: { title: 'Custody', cv: 'Custody — a recovery phrase is the keys, and an approval is a spending limit' },
   stables: { title: 'Stablecoins', cv: 'Stablecoins — a peg is a claim about reserves and redemption, not a law' },
   liquidity: { title: 'Liquidity pools', cv: 'Liquidity pools — a swap moves the ratio, and providing liquidity takes inventory risk' },
+  swapFees: { title: 'Hidden swap fees', cv: 'Hidden swap fees — prices a DEX swap from the receipt: pool fee, price impact, hook fees and gas' },
   wallets: { title: 'Wallet safety & seed phrases', cv: 'Wallet safety — keeps the seed phrase offline and never shares it' },
   explorer: { title: 'Reading a block explorer (Basescan)', cv: 'Block explorers — verifies a payment by its hash on Basescan' },
   scams: { title: 'Spotting scams & rug pulls', cv: 'Scam awareness — reads approvals and spots rug-pull signs' },

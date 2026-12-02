@@ -741,6 +741,12 @@
       "title": "Neater road corners at the roundabout",
       "body": "Where each street meets the roundabout, the kerbs now curve round the corner, and the odd dark patches of road beside the crossings are gone.",
       "push": false
+    },
+    {
+      "id": "u1202-swap-fees-lesson",
+      "title": "New lesson: Hidden swap fees",
+      "body": "Learn what a crypto swap really costs, including the cut some trading pools quietly take, and how to check it from the receipt. It's in Campus, World 4 deep dives, with its own certificate.",
+      "go": "panel:learn"
     }
   ]
 }
