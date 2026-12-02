@@ -25,8 +25,10 @@ export default async function handler(req: Req, res: Res) {
   if (req.query?.op === 'gallery') return galleryHandler(req, res as never)
   // Which optional features are switched on (no secrets): the game shows Ask Zahra only when NEAR AI is set up.
   if (req.query?.op === 'features') {
-    res.setHeader?.('cache-control', 'public, max-age=60, s-maxage=300')
-    return res.status(200).json({ askZahra: !!process.env.NEARAI_API_KEY })
+    const { nearAiLive } = await import('./_nearAI.js')
+    const askZahra = await nearAiLive()
+    ;(res as { setHeader?: (k: string, v: string) => void }).setHeader?.('cache-control', `public, max-age=60, s-maxage=${askZahra ? 300 : 120}`)
+    return res.status(200).json({ askZahra })
   }
   if (req.method === 'GET' && req.query?.op === 'stats') {
     // Public aggregate stats only (no identities). Cached briefly; mint and Privy reads are cached longer.

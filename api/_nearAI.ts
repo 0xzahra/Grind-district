@@ -12,6 +12,25 @@ import { MCP_LESSONS } from './_mcpLessons.js'
 const BASE = 'https://cloud-api.near.ai/v1'
 export const nearAiReady = (): boolean => !!process.env.NEARAI_API_KEY
 
+// Whether Ask Zahra can answer right now: a key is set AND NEAR AI accepts a one-token request (an account with no
+// credit gets 402). Checked at most every 15 minutes per server instance, so the key in the game only shows when
+// it works, and comes back by itself once credit is added.
+let live: { at: number; ok: boolean } | null = null
+export async function nearAiLive(): Promise<boolean> {
+  if (!nearAiReady()) return false
+  if (live && Date.now() - live.at < (live.ok ? 15 : 5) * 60_000) return live.ok
+  const m = await model()
+  let ok = false
+  if (m) {
+    try {
+      const r = await fetch(`${BASE}/chat/completions`, { method: 'POST', signal: AbortSignal.timeout(12000), headers: { 'content-type': 'application/json', authorization: `Bearer ${process.env.NEARAI_API_KEY}` }, body: JSON.stringify({ model: m.id, max_tokens: 1, messages: [{ role: 'user', content: 'hi' }] }) })
+      ok = r.ok
+    } catch { ok = false }
+  }
+  live = { at: Date.now(), ok }
+  return ok
+}
+
 type ModelRow = { modelId: string; inputCostPerToken?: { amount: number; scale: number }; outputCostPerToken?: { amount: number; scale: number }; metadata?: { verifiable?: boolean; isReady?: boolean; contextLength?: number; modelDisplayName?: string; architecture?: { inputModalities?: string[]; outputModalities?: string[] } } }
 let picked: { at: number; id: string; name: string; verifiable: boolean } | null = null
 async function model(): Promise<{ id: string; name: string; verifiable: boolean } | null> {
@@ -76,7 +95,7 @@ export async function askZahra(user: string, lessonId: string, question: string)
       headers: { 'content-type': 'application/json', authorization: `Bearer ${process.env.NEARAI_API_KEY}` },
       body: JSON.stringify({ model: m.id, max_tokens: 320, temperature: 0.4, messages: [{ role: 'system', content: `${system}\n\n${context}` }, { role: 'user', content: q }] }),
     })
-    if (!r.ok) return { ok: false, status: 502, error: r.status === 401 ? 'Ask Zahra is not set up correctly yet.' : 'Zahra is busy right now. Try again in a moment.' }
+    if (!r.ok) { if (r.status === 401 || r.status === 402) live = { at: Date.now(), ok: false }; return { ok: false, status: 502, error: r.status === 401 || r.status === 402 ? 'Ask Zahra is resting right now. Try again later.' : 'Zahra is busy right now. Try again in a moment.' } }
     const j = await r.json() as { choices?: Array<{ message?: { content?: string } }> }
     const answer = String(j.choices?.[0]?.message?.content ?? '').replace(/<think>[\s\S]*?<\/think>/g, '').trim().slice(0, 1400)
     if (!answer) return { ok: false, status: 502, error: 'Zahra had nothing to say. Try asking another way.' }
