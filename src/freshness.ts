@@ -30,3 +30,25 @@ export function watchForUpdates(d: Deps): void {
   window.setInterval(() => { if (!document.hidden) void check() }, 10 * 60_000)
   window.setTimeout(() => void check(), 60_000)
 }
+
+// A panel's code loads on first use. After a deploy, an open tab still asks for the old file names, which no
+// longer exist, so a key (Players, Trade, Controls...) did nothing. When a part fails to load, reload into the new
+// version straight away (progress is saved as it happens), at most once a minute so a real outage cannot loop.
+if (typeof window !== 'undefined') {
+  const KEY = 'gd.reloadedForUpdate'
+  const reloadNow = () => {
+    let last = 0
+    try { last = Number(sessionStorage.getItem(KEY) ?? 0) } catch { /* private mode */ }
+    if (Date.now() - last < 60_000) return false
+    try { sessionStorage.setItem(KEY, String(Date.now())) } catch { /* private mode */ }
+    const note = document.createElement('p'); note.className = 'upd-reload'; note.setAttribute('role', 'status'); note.textContent = 'Loading the new version of the game…'
+    document.body.append(note)
+    window.setTimeout(() => location.reload(), 350)
+    return true
+  }
+  window.addEventListener('vite:preloadError', (e) => { if (reloadNow()) e.preventDefault() })
+  window.addEventListener('unhandledrejection', (e) => {
+    const m = String((e.reason as { message?: string } | undefined)?.message ?? e.reason ?? '')
+    if (/dynamically imported module|Importing a module script failed|error loading dynamically|Failed to fetch dynamically/i.test(m) && reloadNow()) e.preventDefault()
+  })
+}

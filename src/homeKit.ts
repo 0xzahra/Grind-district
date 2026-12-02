@@ -195,8 +195,8 @@ export function buildFurn(id: string, M: KitBase, K: KitMats): THREE.Group | nul
       for (const [x, y, z, r] of [[0.15, 1.02, 0.2, 0.1], [-0.2, 0.88, 0.14, 0.09], [0.05, 0.8, -0.24, 0.11], [-0.12, 1.08, -0.16, 0.08]] as const) { const land = ball(g, r, K.green, x, y, z, 0.35); land.lookAt(0, 0.92, 0); land.scale.set(1, 1, 0.3) }
       break
     }
-    case 'f-roundrug': { const r = mesh(g, new THREE.CircleGeometry(1.1, 40), M.rug, 0, 0.012, 0); r.rotation.x = -Math.PI / 2; r.castShadow = false; const b = mesh(g, new THREE.RingGeometry(0.9, 0.98, 40), M.accent, 0, 0.016, 0); b.rotation.x = -Math.PI / 2; b.castShadow = false; break }
-    case 'f-runner': { const r = mesh(g, new THREE.PlaneGeometry(0.9, 3.0), M.rug, 0, 0.012, 0); r.rotation.x = -Math.PI / 2; r.castShadow = false; for (const z of [-1.2, 0, 1.2]) { const s = mesh(g, new THREE.PlaneGeometry(0.9, 0.12), M.accent, 0, 0.016, z); s.rotation.x = -Math.PI / 2; s.castShadow = false } break }
+    case 'f-roundrug': { const r = mesh(g, new THREE.CircleGeometry(1.1, 40), M.rug, 0, 0.034, 0); r.rotation.x = -Math.PI / 2; r.castShadow = false; const b = mesh(g, new THREE.RingGeometry(0.9, 0.98, 40), M.accent, 0, 0.04, 0); b.rotation.x = -Math.PI / 2; b.castShadow = false; break }
+    case 'f-runner': { const r = mesh(g, new THREE.PlaneGeometry(0.9, 3.0), M.rug, 0, 0.034, 0); r.rotation.x = -Math.PI / 2; r.castShadow = false; for (const z of [-1.2, 0, 1.2]) { const s = mesh(g, new THREE.PlaneGeometry(0.9, 0.12), M.accent, 0, 0.04, z); s.rotation.x = -Math.PI / 2; s.castShadow = false } break }
     case 'f-curtains': {
       const rod = cyl(g, 0.015, 0.015, 2.4, M.metal, 0, 0, 0); rod.rotation.z = Math.PI / 2; rod.position.set(0, 2.62, 0)
       for (const s of [-1, 1]) {

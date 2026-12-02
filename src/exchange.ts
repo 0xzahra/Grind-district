@@ -5,7 +5,7 @@ import { lockReason } from './worlds.ts'
 import { addReputation, balanceSplit, convertCoin, earnCash, getSave, stakeCoin, trade, tradeCoin, unstakeCoin } from './state.ts'
 import { MAX_STAKES, MIN_STAKE_USD, STAKE_PLANS, accrued, canStake, isLocked, planApr, unlockAt, type Stake, type StakePlan } from './staking.ts'
 import { LEVERAGE, MAX_PERPS, closePerp, liqPrice, markPrice, openPerp, perpCash, perpPnl, perps, sweepPerps, type Perp } from './perps.ts'
-import { hourly, hourlyBars, liveAt, liveChange, livePrice, wantFast } from './livePrices.ts'
+import { TIMEFRAMES, barsAt, hourly, hourlyBars, liveAt, liveChange, livePrice, wantFast } from './livePrices.ts'
 import { barsFromSeries, candleChart, type CandleView } from './candleChart.ts'
 import { renderDefi } from './defi.ts'
 import { sharePnl, type PnlInfo } from './pnlCard.ts'
@@ -116,6 +116,9 @@ const change = (a: Asset): number => { const real = isLive(a) ? liveChange(a.id)
 // Line or candles: the player's pick, kept on this device (not in the save).
 const CHART_KEY = 'gd.xch.chart'
 let chartMode: 'line' | 'candles' = (() => { try { return localStorage.getItem(CHART_KEY) === 'candles' ? 'candles' : 'line' } catch { return 'line' } })()
+// The chart's timeframe (seconds per candle), kept on this device. Live coins only; practice assets keep their tape.
+const TF_KEY = 'gd.xch.tf'
+let chartTf: number = (() => { try { const v = Number(localStorage.getItem(TF_KEY)); return TIMEFRAMES.some(([, g]) => g === v) ? v : 3600 } catch { return 3600 } })()
 const ago = (t: number): string => { const s = Math.max(0, Math.round((Date.now() - t) / 1000)); return s < 60 ? `${s}s ago` : `${Math.round(s / 60)}m ago` }
 
 // Chart sizes come from a ResizeObserver, so a repaint never forces a layout to read the canvas size.
@@ -246,14 +249,23 @@ export function renderExchange(desk: 'unit' | 'meme', hooks: { finish: (message:
     priceRow.append(priceCol, modes)
     frame.append(canvas)
     setMode()
-    wrap.append(head, priceRow, frame, credit, stamp)
+    // Timeframe: how much time each candle (or each point of the line) covers.
+    const tfs = segmented(TIMEFRAMES.map(([l]) => l), Math.max(0, TIMEFRAMES.findIndex(([, g]) => g === chartTf)), (i) => {
+      chartTf = TIMEFRAMES[i]![1]
+      try { localStorage.setItem(TF_KEY, String(chartTf)) } catch { /* private mode */ }
+      paintNow()
+    }, 'tf')
+    tfs.hidden = !isLive(a)
+    wrap.append(head, priceRow, tfs, frame, credit, stamp)
     live.push(() => {
       const d = change(a), real = isLive(a), p = priceOf(a)
       price.textContent = coinPrice(p)
       chg.textContent = `${d >= 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(2)}% ${real ? '24h' : 'recent'}`
       chg.dataset.dir = dir(d)
-      if (chartMode === 'line') drawChart(canvas, [...series(a), p], d >= 0)
-      else if (candles) { const real48 = real ? hourlyBars(a.id) : []; candles.set(real48.length > 6 ? real48 : barsFromSeries([...series(a), p]), p) }
+      tfs.hidden = !real
+      const tfBars = real && chartTf !== 3600 ? barsAt(a.id, chartTf) : []
+      if (chartMode === 'line') drawChart(canvas, tfBars.length > 6 ? [...tfBars.slice(-60).map((k) => k[4]), p] : [...series(a), p], d >= 0)
+      else if (candles) { const real48 = real ? (chartTf !== 3600 ? tfBars : hourlyBars(a.id)) : []; candles.set(real48.length > 6 ? real48 : barsFromSeries([...series(a), p]), p) }
       stamp.textContent = real ? `● Live market price · Coinbase · updated ${ago(liveAt())}. You trade it with in-game money only.` : a.desk ? 'The city\'s own token: a practice market.' : 'Live prices are loading. Showing practice prices.'
       stamp.dataset.live = String(real)
     })

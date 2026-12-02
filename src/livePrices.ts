@@ -73,3 +73,25 @@ export function hourly(id: string): number[] {
 
 /** Up to 120 real hourly candles for a coin (oldest first); empty until they land. Shares hourly()'s fetch. */
 export function hourlyBars(id: string): Bar[] { hourly(id); return candles.get(id.toUpperCase())?.bars ?? [] }
+
+/** Candle sizes for the chart's timeframe switch, in seconds. */
+export const TIMEFRAMES = [['15m', 900], ['1H', 3600], ['6H', 21600], ['1D', 86400]] as const
+const tf = new Map<string, { at: number; bars: Bar[] }>()
+/** Up to 120 real candles of `g` seconds each (oldest first); 1H shares hourly()'s fetch. Empty until they land. */
+export function barsAt(id: string, g: number): Bar[] {
+  if (g === 3600) return hourlyBars(id)
+  const s = id.toUpperCase(), k = `${s}:${g}`, c = tf.get(k)
+  if (!c || Date.now() - c.at > Math.min(300_000, g * 1000)) {
+    tf.set(k, { at: Date.now(), bars: c?.bars ?? [] })
+    void (async () => {
+      const okBar = (x: unknown): x is Bar => Array.isArray(x) && x.length >= 5 && x.slice(0, 5).every((v) => typeof v === 'number' && v > 0)
+      let bars: Bar[] = []
+      try { const r = await fetch(`/api/track?op=candles&s=${s}&g=${g}`, { signal: AbortSignal.timeout(6000) }); const j = r.ok ? (await r.json()) as { ohlc?: unknown[] } : null; bars = (j?.ohlc ?? []).filter(okBar) } catch { /* below */ }
+      if (!bars.length) {
+        try { const r = await fetch(`https://api.exchange.coinbase.com/products/${s}-USD/candles?granularity=${g}`, { signal: AbortSignal.timeout(6000) }); const raw = r.ok ? (await r.json()) as unknown[][] : []; bars = raw.slice(0, 120).reverse().map((x) => [Number(x[0]), Number(x[3]), Number(x[2]), Number(x[1]), Number(x[4])]).filter(okBar) as Bar[] } catch { /* none */ }
+      }
+      if (bars.length) { tf.set(k, { at: Date.now(), bars }); window.dispatchEvent(new Event('gd:prices')) }
+    })()
+  }
+  return tf.get(k)?.bars ?? []
+}

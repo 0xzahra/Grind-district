@@ -1149,9 +1149,10 @@ const apiAgents = createRemoteAgents(scene)
   let firstPerson = false
   // The eye key is a round key in the top-right group, right under the camera key, so it never sits over a menu
   // or a panel: it hides with that group whenever the menu is open.
-  const viewKey = document.createElement('button'); viewKey.type = 'button'; viewKey.id = 'view-key'; viewKey.className = 'cam-toggle view-key'; viewKey.hidden = true
+  // The eye key lives inside the camera key's panel (the owner's call, 2 Dec), with zoom, look round and body turn.
+  const viewKey = document.createElement('button'); viewKey.type = 'button'; viewKey.id = 'view-key'; viewKey.className = 'cam-btn view-key'; viewKey.hidden = true
   viewKey.onclick = (e) => { e.stopPropagation(); setFirstPerson(!firstPerson) }
-  { const dock = document.getElementById('cam-dock'), panel = document.getElementById('cam-panel'); if (dock && panel) dock.insertBefore(viewKey, panel); else document.body.append(viewKey) }
+  { const panel = document.getElementById('cam-panel'); if (panel) panel.prepend(viewKey); else document.body.append(viewKey) }
   // interiors is declared further down main(); a key pressed while the game loads must not throw.
   const inPlace = () => { try { return !!(interiors.inside || homes?.inside) } catch { return false } }
   const setFirstPerson = (on: boolean) => {
@@ -1295,6 +1296,7 @@ const apiAgents = createRemoteAgents(scene)
   const faceCamera = () => turnBody(Math.atan2(camera.position.x - avatar.object.position.x, camera.position.z - avatar.object.position.z))
   document.querySelector('#cam-body-left')?.addEventListener('click', (e) => { e.stopPropagation(); turnBy(Math.PI / 4) })
   document.querySelector('#cam-body-right')?.addEventListener('click', (e) => { e.stopPropagation(); turnBy(-Math.PI / 4) })
+  document.querySelector('#cam-face-me')?.addEventListener('click', (e) => { e.stopPropagation(); faceCamera() })
   window.addEventListener('keydown', (e) => {
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement | null)?.closest?.('input, textarea, select, [contenteditable]')) return
     const k = e.key.toLowerCase()
@@ -1302,7 +1304,7 @@ const apiAgents = createRemoteAgents(scene)
   })
   // Controls (the menu key that was Shortcuts): view, body turning, then the keyboard list.
   const paintControls = () => {
-    const box = document.getElementById('cc-ctl'); if (!box) return
+    const box = document.getElementById('cc-ctl-sheet'); if (!box) return
     const b = (svg: string, label: string, on: () => void, pressed?: boolean) => {
       const k = document.createElement('button'); k.type = 'button'; k.innerHTML = svg; k.append(label)
       if (pressed !== undefined) k.setAttribute('aria-pressed', String(pressed))
@@ -1639,7 +1641,16 @@ const apiAgents = createRemoteAgents(scene)
     if (event.key !== 'Escape' || document.body.classList.contains('rail-shut')) return
     if (!ccSheet.hidden) closeSheet(); else setCC(false)
   })
-  must('#cc-keys').addEventListener('click', () => { const list = must<HTMLElement>('#cc-keylist'); list.hidden = !list.hidden; must('#cc-keys').classList.toggle('on', !list.hidden); if (!list.hidden) paintControls() })
+  must('#cc-keys').addEventListener('click', () => openSheet('Controls', () => {
+    const box = document.createElement('div'); box.id = 'cc-ctl-sheet'; box.className = 'cc-ctl'
+    const keys = document.createElement('div'); keys.className = 'cc-keys cc-keys-sheet'
+    const h = document.createElement('h4'); h.textContent = 'On a keyboard'
+    const dl = document.querySelector('#cc-keylist dl')?.cloneNode(true)
+    keys.append(h, ...(dl ? [dl] : []))
+    const tip = document.createElement('p'); tip.className = 'cc-ctl-note'; tip.textContent = 'The same keys sit under the camera key at the top right: zoom, look round, turn your body, and first or third person.'
+    sheetBody.replaceChildren(box, tip, keys)
+    paintControls()
+  }))
   // Messages tab: direct threads (server-side) plus a row into nearby chat.
   must('#cc-msg').addEventListener('click', () => void openInbox())
   mountMessages({

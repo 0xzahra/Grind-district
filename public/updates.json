@@ -830,6 +830,12 @@
       "title": "Fix: a clearer guide card and a way back",
       "body": "The first-win card reads clearly in the light theme and is shorter. The AI agents page has a Back key at the top.",
       "push": false
+    },
+    {
+      "id": "u1202-camera-key",
+      "title": "All your view keys on the camera key",
+      "body": "The camera key at the top right now holds everything: first or third person, zoom, look round, turn your body and Face me. The chart has timeframes (15m, 1H, 6H, 1D), rugs at home no longer flicker, and the game refreshes itself if an update lands while you play.",
+      "push": false
     }
   ]
 }

@@ -208,7 +208,16 @@ function piece(kind: Kind, M: Mats, K?: KitMats): THREE.Group {
     }
     case 'arm': soft(g, 0.86, 0.4, 0.86, M.sofa, 0, 0.12, 0); soft(g, 0.86, 0.48, 0.2, M.sofa, 0, 0.45, -0.33); for (const s of [-1, 1]) soft(g, 0.16, 0.28, 0.86, M.sofa, s * 0.35, 0.45, 0); soft(g, 0.45, 0.32, 0.12, M.accent, 0, 0.6, -0.16); for (const [x, z] of [[-0.36, -0.36], [0.36, -0.36], [-0.36, 0.36], [0.36, 0.36]] as const) box(g, 0.04, 0.12, 0.04, M.metal, x, 0, z); break
     case 'coffee': box(g, 1.3, 0.05, 0.7, M.marble, 0, 0.4, 0); for (const [x, z] of [[-0.58, -0.28], [0.58, -0.28], [-0.58, 0.28], [0.58, 0.28]] as const) box(g, 0.04, 0.4, 0.04, M.metal, x, 0, z); box(g, 0.32, 0.06, 0.24, M.accent, -0.2, 0.45, 0.05); cyl(g, 0.07, 0.06, 0.16, M.white, 0.3, 0.45, -0.05); break
-    case 'rug': { const r = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2.3), M.rug); r.rotation.x = -Math.PI / 2; r.position.y = 0.012; r.receiveShadow = true; g.add(r); const b = new THREE.Mesh(new THREE.RingGeometry(1, 1.06, 4, 1), M.accent); b.rotation.set(-Math.PI / 2, 0, Math.PI / 4); b.scale.set(1.55, 1.12, 1); b.position.y = 0.016; g.add(b); break }
+    case 'rug': {
+      // A thin slab (0.1 to 0.7 cm) with an inset border, below a furniture set's own rug (from 0.5 cm up, so its top
+      // stays a clear centimetre above): the old flat sheet sat half a millimetre from a set rug's top and the two
+      // flickered through each other ("cracking"); the old diamond outline read as cracks.
+      const r = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.006, 2.3), M.rug); r.position.y = 0.004; r.receiveShadow = true; r.castShadow = false; g.add(r)
+      for (const [w, d, x, z] of [[2.9, 0.05, 0, 0.98], [2.9, 0.05, 0, -0.98], [0.05, 2.0, 1.43, 0], [0.05, 2.0, -1.43, 0]] as const) {
+        const e = new THREE.Mesh(new THREE.BoxGeometry(w, 0.003, d), M.accent); e.position.set(x, 0.0085, z); e.castShadow = false; g.add(e)
+      }
+      break
+    }
     case 'lamppost': cyl(g, 0.22, 0.26, 0.25, M.metal); cyl(g, 0.06, 0.08, 3.4, M.metal, 0, 0.25); box(g, 0.34, 0.42, 0.34, M.glass, 0, 3.6, 0); cyl(g, 0.12, 0.12, 0.3, M.shade, 0, 3.66); cyl(g, 0.26, 0.05, 0.16, M.metal, 0, 4.02); break
     // A proper floor lamp: a stepped weighted base, a slim stem with a collar, and a drum shade trimmed top and
     // bottom (the old one was a 3 cm rod with a cylinder on top, which read as a stick in first person).
