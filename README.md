@@ -10,6 +10,82 @@ Millions of people want to work in Web3, but they learn from scattered videos, g
 
 **Try it without playing:** the [1-minute interactive demo](https://www.grinddistrict.app/demo) taps through the first session on real game screens. **AIs can visit too:** connect any MCP client to `https://www.grinddistrict.app/mcp`.
 
+## CoinGecko × Solana: the long-tail desk (December 2026 entry)
+
+**Learn to spot a rug pull on real long-tail Solana tokens, without losing real money.** Track: Consumer Apps.
+
+Thousands of new Solana tokens launch every day, and most are gone within a week. Beginners find them on social media and buy blind. In Grind District they can read one first: **Trade > Solana** lists what is trending on Solana and what was minted in the last hours, and every token opens a safety check read live from **CoinGecko's on-chain data** and **straight from the Solana mainnet**. Then they practise with earned in-game cash, see the full cost of the swap before they confirm, and take a Campus lesson that teaches the same checks.
+
+| The desk | A token's safety check | The swap receipt |
+| --- | --- | --- |
+| ![Trade > Solana: trending and new Solana tokens with a risk badge](docs/screenshots/solana-desk.jpg) | ![The safety check: score, verdict, and each check marked Solana mainnet or CoinGecko](docs/screenshots/solana-check.jpg) | ![The practice ticket with the receipt: pool fee, price impact, network fee](docs/screenshots/solana-receipt.jpg) |
+
+### What a player does (about 2 minutes)
+
+1. **Open the desk.** Menu > Wallet > Trade > **Solana**. Three lists: 🔥 Trending, 🆕 New (minted in the last hours) and Mine. Or search by name, symbol, or paste a mint address.
+2. **Read the token.** Tap one. The check reads the token's **mint account on Solana mainnet** (can someone still print more? freeze your tokens? is there a hidden Token-2022 transfer fee, a permanent delegate or a transfer hook?) and **CoinGecko's on-chain data** (pool size, how much liquidity is locked, pool age, how much the top 10 wallets hold, the creator's share, honeypot flag). Each line says, in plain words, what it means and where it was read. A 0-100 score and a verdict: *Lower risk*, *Take care* or *High risk*.
+3. **See the real cost.** Before a practice buy, the receipt shows the pool fee, the price impact of this trade on this pool, any hidden transfer fee, and today's Solana network fee (from recent priority fees on mainnet). It is the same receipt the *Hidden swap fees* lesson teaches.
+4. **Practise.** Buy or sell with **earned in-game cash only** (never a top-up, never real crypto). Share the P&L as a card.
+5. **Learn why.** Every red flag links to **Check a Solana token**, a new 6-minute Campus lesson with its own certificate, or to *Liquidity*, *Hidden swap fees* and *Scams*.
+6. **Ask an AI.** The MCP server has two new tools, `solana_long_tail` and `solana_token_check`, so Claude, ChatGPT or any MCP client can run the same check: *"Is this Solana token safe to buy?"*
+
+### What is new since 1 December 2026
+
+The game existed before (an extended project, as the rules allow). Baseline: commit [`6a20eab`](https://github.com/0xzahra/Grind-district/commit/6a20eab) (29 Nov 2026), the last commit before 1 December. Everything in this table was built from 1 December on: [one diff](https://github.com/0xzahra/Grind-district/compare/6a20eab...main).
+
+| Built in the window | Commit | Where |
+| --- | --- | --- |
+| **Solana long-tail desk**: trending, new and search; safety check from CoinGecko on-chain data and the Solana mint account; swap receipt; practice ticket; MCP tools | [`5f392be`](https://github.com/0xzahra/Grind-district/commit/5f392be), [`c6fdf9d`](https://github.com/0xzahra/Grind-district/commit/c6fdf9d) | `api/_cgSolana.ts`, `src/solDesk.ts`, `scripts/sol-check.ts` |
+| **Check a Solana token**, a Campus lesson with five checks and a certificate | [`25f2d5c`](https://github.com/0xzahra/Grind-district/commit/25f2d5c) | `src/courses.ts` (`solCheck`) |
+| **Any coin from CoinGecko**: search every coin CoinGecko lists and practise Spot, Convert and Perpetuals at its live price | [`7dcb96f`](https://github.com/0xzahra/Grind-district/commit/7dcb96f), [`8766e1c`](https://github.com/0xzahra/Grind-district/commit/8766e1c) | `api/_coingecko.ts`, `src/anyCoin.ts`, `src/perps.ts` |
+| **Hidden swap fees**, a Campus lesson on what a swap really costs | [`fd91e33`](https://github.com/0xzahra/Grind-district/commit/fd91e33) | `src/courses.ts` (`swapFees`) |
+| **MCP server**: any AI can connect at `/mcp` (17 tools, two of them Solana) | [`1fdcd29`](https://github.com/0xzahra/Grind-district/commit/1fdcd29) | `api/_mcp.ts` |
+| **Trade video replay** on the P&L card, the **1-minute demo** at `/demo`, the new front card | [`7dcb96f`](https://github.com/0xzahra/Grind-district/commit/7dcb96f), [`7ac8d1a`](https://github.com/0xzahra/Grind-district/commit/7ac8d1a), [`1beb8e9`](https://github.com/0xzahra/Grind-district/commit/1beb8e9) | `src/pnlCard.ts`, `public/demo.html` |
+
+Not part of this entry, though merged on 2 December: the top-up polish built on a branch on 28 November (`dbe8960`, 249 lines). The Solana sign-in, the Solana Pay top-up and the Solana devnet certificate program were all built before 1 December.
+
+### How CoinGecko is used
+
+CoinGecko is the data behind every price a player sees outside the listed desk. All calls are made by the server (`api/_coingecko.ts`, `api/_cgSolana.ts`), cached per instance and at the edge, and the last good answer is served if CoinGecko is busy. The game credits *Price data by CoinGecko* / *On-chain data by CoinGecko* wherever the data shows.
+
+| Endpoint | What the game does with it |
+| --- | --- |
+| `GET /onchain/networks/solana/trending_pools?include=base_token,dex` | The 🔥 Trending list |
+| `GET /onchain/networks/solana/new_pools?include=base_token,dex` | The 🆕 New list: tokens minted in the last hours |
+| `GET /onchain/search/pools?query=…&network=solana` | Search Solana tokens by name or symbol |
+| `GET /onchain/networks/solana/tokens/{address}?include=top_pools` | Price, FDV, total liquidity and the token's top pool |
+| `GET /onchain/networks/solana/tokens/{address}/info` | Holders and the top-10 share, CoinGecko's mint and freeze flags, honeypot flag, the creator's holding, GT score, socials |
+| `GET /onchain/networks/solana/pools/{pool}` | Locked liquidity %, pool fee, pool age |
+| `GET /onchain/networks/solana/pools/{pool}/ohlcv/hour` | The 48-hour chart |
+| `GET /search`, `GET /simple/price`, `GET /coins/{id}/market_chart` | Any-coin search, live price, 24 h change, market cap and chart for Spot, Convert and Perps |
+| `GET /simple/price?ids=solana` | The SOL price, to turn the network fee into dollars |
+
+With `COINGECKO_PRO_API_KEY` the server calls `pro-api.coingecko.com`; with `COINGECKO_DEMO_API_KEY`, the Demo API. With no key it still works: the core API's public tier, and CoinGecko's public GeckoTerminal API for on-chain data (same data, 30 calls a minute).
+
+### How Solana is used
+
+- **Reading the chain (mainnet, read-only).** For every token checked, the server calls Solana's JSON-RPC `getAccountInfo(mint, jsonParsed)` and reads the mint account itself: the token program (SPL Token or Token-2022), **mint authority**, **freeze authority**, supply and decimals, and the Token-2022 extensions (`transferFeeConfig`, `permanentDelegate`, `transferHook`, `nonTransferable`, `defaultAccountState`, `pausable`). It shows the slot it read at. `getRecentPrioritizationFees` gives today's network fee for a swap. Set `SOLANA_RPC_URL` for a private RPC; the public mainnet RPC is the default.
+- **Solana tokens are the subject.** The whole desk is about Solana's long tail: pump.fun, PumpSwap, Raydium, Meteora and Orca pools, with links to Solana Explorer and Solscan for every token.
+- **Two sources, side by side.** Each check is labelled *Solana mainnet* or *CoinGecko*, so a player learns where each fact lives and how to check it themselves.
+- Nothing is signed or sent, no wallet is asked for, and no seed phrase or key is ever requested.
+
+### Run it yourself
+
+| Do | You should see |
+| --- | --- |
+| `npm ci` | Dependencies installed (Node 22 or newer) |
+| `cp .env.example .env.local`, then optionally set `COINGECKO_DEMO_API_KEY` (free) or `COINGECKO_PRO_API_KEY`, and `SOLANA_RPC_URL` | Works without them too, on the public APIs |
+| `node --experimental-strip-types --import ./scripts/ts-hooks.mjs scripts/sol-check.ts --new` | The Solana tokens minted in the last hours, with pool size, age and mint address |
+| `node --experimental-strip-types --import ./scripts/ts-hooks.mjs scripts/sol-check.ts <mint>` | The verdict, the score and every check, each marked *Solana mainnet* or *CoinGecko*, and the network fee |
+| `npx vercel dev`, open the local address, sign up, Menu > Wallet > Trade > **Solana** | The desk in the game, with the same data |
+| `curl "https://www.grinddistrict.app/api/track?op=cg-sol-pools&kind=new"` and `curl "https://www.grinddistrict.app/api/track?op=cg-sol-token&mint=<mint>"` | The live JSON the game uses |
+| `claude mcp add --transport http grind-district https://www.grinddistrict.app/mcp`, then ask *"what is trending on Solana, and is the top one safe?"* | The AI calls `solana_long_tail` and `solana_token_check` |
+| `npm run build` | Type checks, every check script (`mcp: 27 passed`) and the build |
+
+**Rules we keep:** practice only, with earned in-game cash; a good score is not a promise and nothing here is financial advice; read-only public data; attribution to CoinGecko wherever its data appears.
+
+**Demo video** (under 3 minutes): added at submission.
+
 ## The core loop (about 5 minutes)
 
 1. **Enter the district.** Open [grinddistrict.app](https://www.grinddistrict.app). Sign up with Google, X, email, a NEAR wallet or a Solana wallet. The title line is *Walk out with a CV, Resume and Portfolio.* Zahra, the Campus guide, gives a one-minute tour.
@@ -24,7 +100,7 @@ The rest of the city (jobs, practice trading, shops, the park, the airport) is o
 | --- | --- | --- |
 | ![Campus: worlds, missions and progress](docs/screenshots/campus.jpg) | ![A CV built from the courses the player passed](docs/screenshots/cv.jpg) | ![Certificate of completion](docs/screenshots/certificate.jpg) |
 
-As of 28 November 2026, 09:42 WAT: 1,648 visitors, 95 registered, 48 learners, 90 lessons passed, 36 certificates.
+As of 2 December 2026, 16:00 WAT: 1,751 visitors, 100 registered, 50 learners, 99 lessons passed, 37 certificates.
 
 | Title | First visit | A lesson |
 | --- | --- | --- |
@@ -49,29 +125,8 @@ After the exam, the mint screen lists every live chain. Players pay their own ga
 
 The five newer EVM contracts are live in the picker. No player mint on those five has been recorded yet. Robinhood Chain (id 4663) also needs to be allowed in the Privy dashboard before a mint there can go through. Full routing notes are in [`docs/multichain-router.md`](docs/multichain-router.md).
 
-## The NEAR mint, step by step (about 3 minutes)
-
-1. **Mint.** On the certificate, tap *Mint as NFT* > NEAR. Pass the short exam (the course's checks, shuffled and timed by the server, which grades them; three in four to pass). Then a soulbound NEP-171 token is minted on [`grinddistrict-cert.testnet`](https://testnet.nearblocks.io/address/grinddistrict-cert.testnet) to your NEAR testnet account (0.05 NEAR attached for storage). You need a NEAR testnet wallet such as [Meteor](https://meteorwallet.app) with a little free testnet NEAR from [near-faucet.io](https://near-faucet.io). No testnet wallet? Tokens [#1](https://testnet.nearblocks.io/nft-token/grinddistrict-cert.testnet/1) and [#2](https://testnet.nearblocks.io/nft-token/grinddistrict-cert.testnet/2) show the same mint already done, and step 3 works without signing in.
-2. **See it do something.** The game calls the view method `cert_for({ username, course_id })` and marks that course *Verified on NEAR* on your CV and profile, and the members-only **Holders' room** in the Members' lounge opens.
-3. **Check it anywhere.** The certificate's public page reads the chain too: [this certificate](https://www.grinddistrict.app/cert/eyJ2IjoyLCJuIjoiMHh6YXJhIiwidSI6InphcmEiLCJyIjoiQ3JhYiIsImMiOiJpbnRlcm5ldCIsInQiOiJXaGF0IHRoZSBpbnRlcm5ldCBpcyIsImQiOiIyMDI2LTExLTEwIiwiYXQiOjE3OTQzMzc0MjE1NDJ9) shows *Minted on NEAR · [Token #1](https://testnet.nearblocks.io/nft-token/grinddistrict-cert.testnet/1)*.
-
-| Verified on NEAR | Holders' room |
-| --- | --- |
-| ![Profile nameplate marked Verified on NEAR](docs/screenshots/profile-verified.jpg) | ![The Holders' room door in the Members' lounge](docs/screenshots/holders-room.jpg) |
-
-## NEAR hackathon entry
-
-| | |
-| --- | --- |
-| **Tracks** | Games With Real Economies (`games`). The certificate NFTs also fit NFTs That Do Something: they carry a credential and open a members-only room. The game as a whole is also an Open Innovation entry: a school where the lessons pay for a life in a city. |
-| **How NEAR fits the game** | Sign in with Google, X, email or a NEAR wallet (NEP-413 signed message). Learning and playing need no wallet. NEAR comes in when a player chooses to mint a certificate, and the game then reads it back with `cert_for` to unlock things. The town economy (resident wallets, wages, the business you own) runs in game dollars inside the game, not on NEAR. |
-| **Check it yourself (read-only)** | `near view grinddistrict-cert.testnet nft_total_supply '{}'` → `"2"` · `near view grinddistrict-cert.testnet cert_for '{"username":"zara","course_id":"internet"}'` → token #1 · `node near/skill-passport/check-testnet.mjs` → `OK` |
-| **Contracts** | [`grinddistrict-cert.testnet`](https://testnet.nearblocks.io/address/grinddistrict-cert.testnet): soulbound certificate NFTs, 11 tests. [`grinddistrict-passport.testnet`](https://testnet.nearblocks.io/address/grinddistrict-passport.testnet): Skill Passport, 22 tests. Rust, MIT. |
-| **Proof it ran** | Tokens [#1](https://testnet.nearblocks.io/nft-token/grinddistrict-cert.testnet/1) and [#2](https://testnet.nearblocks.io/nft-token/grinddistrict-cert.testnet/2), minted 11 Nov 2026, read back by the game |
-| **Built in the window** | In numbers, up to the entry commit: 210 of the 326 commits; 24,574 of the 40,185 lines of code (61%) were written in the window (the code base grew from 18,453 lines); and the 20 files of NEAR and certificate-mint code (7,527 lines: both contracts, NEAR sign-in, the mint and the read-back) did not exist before it. Reproduce with `git diff --shortstat pre-hackathon 394ef41`. Everything since baseline commit `39a1707` (1 Nov 2026), tagged `pre-hackathon`: [one diff](https://github.com/0xzahra/Grind-district/compare/pre-hackathon...main). The entry is the last commit on `main` before 14 Nov 2026 23:59 UTC; anything committed later is not part of it. The full list with commits and both contracts is in [`docs/NEAR-ENTRY.md`](docs/NEAR-ENTRY.md). |
-| **Disclosure** | An existing project: 116 commits came before 1 Nov. Other chains: the in-game top-up on Base (built before 1 Nov), plus two Base features built in the window, the Base option of the certificate mint ([`GrindCertificate`](https://basescan.org/address/0xBEC44b497b5D4696644A5ad581804476CB20808f)) and the Stockholders' Club. None of the Base work is part of this entry. All NEAR work was built in the window. The submission is the last commit before 14 Nov 2026 23:59 UTC. |
-
-## Dev3pack entry (Solana)
+<details>
+<summary><b>Earlier entry: Dev3pack (Solana devnet certificates, 27–29 Nov 2026)</b>: not part of the December entry</summary>
 
 | | |
 | --- | --- |
@@ -87,9 +142,11 @@ The five newer EVM contracts are live in the picker. No player mint on those fiv
 | **Network** | Solana devnet (test SOL, no money value). The issuer pays the devnet fee, so players need no Solana wallet. A mainnet deploy would need real SOL and is not part of this entry. |
 | **Not done yet** | No Solana button in the game's mint dialog (the record is written automatically after the exam pass instead). |
 
+</details>
+
 ## For reviewers and AI agents
 
-A map from each claim above to the code that does it, and a way to check it without signing in. The hackathon entry is commit [`394ef41`](https://github.com/0xzahra/Grind-district/commit/394ef41), the last commit on `main` before 14 Nov 2026 23:59 UTC. Work after the deadline is listed under *Added after the deadline* and is not part of the entry; the live game and `main` include it.
+A map from each claim above to the code that does it, and a way to check it without signing in.
 
 | Claim | Where it lives | Check it |
 | --- | --- | --- |
@@ -101,7 +158,8 @@ A map from each claim above to the code that does it, and a way to check it with
 | Sign in with a NEAR wallet | `api/_nearAuth.ts` (NEP-413 signed message, server-issued single-use nonce, signing key checked against the account on NEAR, then a short game session) | Read the file, or run `tests/near-auth.check.ts` |
 | Learning numbers, live | `api/_stats.ts` (counts only, no names) | `curl -s https://www.grinddistrict.app/api/track?op=stats` → `learners`, `lessonsPassed`, `certificates`, `returning7d` |
 | Skill Passport contract | `near/skill-passport/src/lib.rs` | `cd near/skill-passport && cargo test` → 22 passed; `node near/skill-passport/check-testnet.mjs` → `OK` |
-| MCP server: any AI can connect and use the city through tools | `api/_mcp.ts` (Streamable HTTP, stateless JSON-RPC; 15 tools), `api/_mcpLessons.ts` (the 42 lessons without answers, generated), routed at `/mcp` into `api/agent.ts` | `claude mcp add --transport http grind-district https://www.grinddistrict.app/mcp`; `npm run check` runs `tests/mcp.check.ts` (25 checks) |
+| MCP server: any AI can connect and use the city through tools | `api/_mcp.ts` (Streamable HTTP, stateless JSON-RPC; 17 tools), `api/_mcpLessons.ts` (the 43 lessons without answers, generated), routed at `/mcp` into `api/agent.ts` | `claude mcp add --transport http grind-district https://www.grinddistrict.app/mcp`; `npm run check` runs `tests/mcp.check.ts` (27 checks) |
+| Solana tokens checked from CoinGecko on-chain data and the Solana mint account | `api/_cgSolana.ts` (`solTokenCheck`, `solPools`, `solSearch`), `src/solDesk.ts` (Trade > Solana) | `scripts/sol-check.ts <mint>`; `curl "https://www.grinddistrict.app/api/track?op=cg-sol-token&mint=<mint>"` |
 
 Limits, stated plainly: the contracts are on NEAR **testnet**; moving to mainnet is three commands for the owner's wallet, written out in [`docs/NEAR-MAINNET.md`](docs/NEAR-MAINNET.md) (the code already follows whichever contract is configured). Lessons are recorded on the player's device; the on-chain certificate also needs the server-graded exam, which is open-book and timed, not proctored. The in-game economy uses game dollars, not a token. The 3D city needs WebGL; on a machine without a GPU, the steps in *Run from source* still build and test everything.
 
@@ -115,7 +173,7 @@ Everything below is real and playable, but secondary: none of it is needed to le
 - **Places to be:** the Grand Masjid with a men's and a women's section, where the imam and the whole congregation stand, bow and prostrate together and you pray in the row; a Wellness house with a salon, a counselling room and a clinic; Grind Café, a glass café full of people; McGrind, a restaurant job you cook and serve at for wages and tips; Grind Mall with a supermarket and a cinema showing an original short film; a zoo with twelve kinds of animal.
 - **Getting around:** walk, drive your own car, call a Grind Cab, or take the Grind Metro from a ticket hall up to the platform, out to Grind Park and the airport.
 - **A town economy:** every resident has a wallet and a daily wage. Own a business in the Market hall, set your price, and residents buy from their own wallets, so the town can only spend what it earns. Make friends with residents and host events.
-- **Practice trading:** Spot with live market prices and charts, Perps, Convert, Stake, DeFi vaults and P2P with 34 local currencies, verified merchants, an in-order chat and scam scenarios. Share any trade or P&L as a card; run a practice P2P merchant desk. Earned in-game money only.
+- **Practice trading:** Spot with live market prices and charts, any coin CoinGecko lists, the Solana long-tail desk, Perps, Convert, Stake, DeFi vaults and P2P with 34 local currencies, verified merchants, an in-order chat and scam scenarios. Share any trade or P&L as a card; run a practice P2P merchant desk. Earned in-game money only.
 - **Cameras:** Grind Lens camera glasses (see the city through your own eyes), a drone you fly over the city, and your phone and computer. Photos and videos go to My Gallery, ready to post.
 - **Social:** players and residents in one city, cards that show who you pass, nearby chat, messages with quick replies, and AI agents as labelled citizens.
 - **More to do:** the Etiquette House, a Raceway, 27 collectible District Cards (nothing random), a photo card to share, and a dealership of cars from a city saloon to a hypercar.
@@ -123,7 +181,7 @@ Everything below is real and playable, but secondary: none of it is needed to le
 - **14 languages**, phone and computer, Low, Medium and High graphics.
 
 <details>
-<summary><b>Added after the deadline (15 Nov onward)</b>: not part of the hackathon entry; the live game and <code>main</code> include it</summary>
+<summary><b>Changelog, 15 to 28 November 2026</b></summary>
 
 26 Nov: **the city, lived in.** The Grand Masjid has a women's section behind a carved screen; the imam and every worshipper stand, bow, prostrate and sit together, the player prays in the row, and every prayer mat faces the qibla. The Wellness house is a walk-in building (a salon with a real mirror, a counselling room and a skin and dental clinic, all staffed). McGrind is a job: cook fries, burgers, shawarma and drinks with animated hands and serve the line for wages and tips. Grind Café, a glass pavilion, replaced the Campus café. Grind Mall's supermarket has labelled groceries and trolleys, and its cinema shows *Night Market*, an original short film drawn live. The Metro has ticket halls with stairs to the platform; Grind Cabs queue in traffic. The zoo added rhinos, hippos, a crocodile, ostriches, cheetahs, tigers and gorillas. **Cameras:** Grind Lens camera glasses (first person), a drone you fly anywhere, and phone and computer cameras, all saving to My Gallery. **Trading:** live prices with a chart on every coin; a share card after every Spot, Perps, Convert, P2P and Stake trade, and P&L cards for coins held, open perpetuals, the portfolio and DeFi vaults (no dollar amount unless the player shows it); P2P in 34 currencies with verified merchants, an in-order chat that takes pictures, and a practice merchant desk. **Profile:** CV, certificates and skills in one section; the Web3 persona with the birthday and star sign; Today with rank, reputation, streak and quests. **Needs** as Maslow's pyramid. **Balance:** trades with quantity and price, and watch-only wallets on Base and NEAR (public addresses only; seed phrases and keys are refused and never stored). The menu shows every key from the start, the title card is compact on phones, and drone and car controls sit at the bottom. [Screenshots below](#screenshots).
 
@@ -137,10 +195,11 @@ A NEAR mainnet top-up for in-game purchases (the player sends NEAR from their ow
 
 ## Why onchain
 
-- **Proof you keep.** A certificate kept only on our server proves something only while we exist and say so. The NEAR token sits under your own account on a public chain. Anyone can check it with one read (`cert_for`) without asking us, and it stays if the site goes away.
-- **Earned, not bought.** The token is soulbound: it cannot be sold or moved, so it shows what you passed, not what you paid for.
-- **The game trusts the chain.** The game reads the token back from NEAR, not from local data, before it marks a course *Verified on NEAR* on your CV and profile and opens the Holders' room.
-- **Honest limits.** It is on testnet for now. Certificates are practice credentials, not accredited qualifications, and they have no money value.
+- **Proof you keep.** A certificate kept only on our server proves something only while we exist and say so. A certificate NFT sits in your own wallet on a public chain (Base, Arbitrum, OP Mainnet, Robinhood Chain, Polygon, BNB Chain or NEAR testnet), and anyone can check it with one read without asking us.
+- **Earned, not bought.** Certificates are soulbound: they cannot be sold or moved, so they show what you passed, not what you paid for.
+- **The game trusts the chain.** It reads the token back from the chain, not from local data, before it marks a course verified and opens the Holders' room.
+- **Reading chains is a skill too.** The Solana desk teaches players to read a token's mint account and its pools before they buy, from the same public data a professional uses.
+- **Honest limits.** Certificates are practice credentials, not accredited qualifications, and they have no money value.
 
 ## How it makes money without a token
 
@@ -210,7 +269,7 @@ From the live build, 26 to 28 November 2026: phone views at 390 × 844, city vie
 | --- | --- | --- |
 | ![A home you live in](docs/screenshots/home.jpg) | ![The plaza](docs/screenshots/plaza.jpg) | ![The dealership's cars](docs/screenshots/cars.jpg) |
 
-The full design is in the Game Design Document v2.7 (1 Dec 2026): [GDD on GitHub](docs/GDD.md) · [shared GDD page](https://cursor.com/canvas/store-8e296a3c-edb1-429c-a056-b1e0c268fdd7/63dd0272-7db3-48d6-8d85-a59043b880d2).
+The full design is in the Game Design Document v2.8 (2 Dec 2026): [GDD on GitHub](docs/GDD.md) · [shared GDD page](https://cursor.com/canvas/store-8e296a3c-edb1-429c-a056-b1e0c268fdd7/63dd0272-7db3-48d6-8d85-a59043b880d2).
 
 ## Run from source
 

@@ -2,12 +2,13 @@
 
 <h1 align="center">Grind District: Game Design Document</h1>
 
-<p align="center"><b>Version 2.7 · 1 December 2026</b><br>
+<p align="center"><b>Version 2.8 · 2 December 2026</b><br>
 City · Career · Skills · CV<br>
 <a href="https://www.grinddistrict.app">www.grinddistrict.app</a> · free, in the browser, phone or desktop</p>
 
 **Changelog**
 
+- **2.8 — 2 December 2026.** The Solana long-tail desk (Trade > Solana): trending and brand-new Solana tokens from CoinGecko's on-chain data, each with a safety check read from CoinGecko and straight from the token's mint account on Solana mainnet, a swap receipt and practice trades with earned in-game cash. A new lesson, *Check a Solana token* (43 lessons on the path). Any coin CoinGecko lists can be searched and practised in Spot, Convert and Perps. The MCP server (17 tools) lets any AI use the city, the lessons and the Solana check. One avatar per account across devices. The front card carries the 1-minute tour and AI agents · MCP. The menu's Shortcuts became Controls (view and body turning); the online count moved to the Players key; Free Will costs $100 on the Needs page; long treks across the city take a Cab or Premium ride. Section 22 now covers the CoinGecko × Solana entry.
 - **2.6 — 28 November 2026.** Live on grinddistrict.app (commit `947bd81`). First-visit onboarding uses the title line *Walk out with a CV, Resume and Portfolio*, one gold *Go to the Learning Center* card, and the CV and certificate opening after the first lesson. Lessons give instant right-or-wrong feedback, Zahra reacts, a wrong pick gets a free retry, first-try answers earn a share of the course's $15 in-game bonus, and a soft lesson streak is kept (no hearts or XP). The Chain Gallery, a glass hall beside the airport, has seven display slots, with NEAR, Base and Solana filled (display only). The certificate mint screen lists Base, Arbitrum, OP Mainnet, Robinhood Chain, Polygon, BNB Chain, NEAR testnet and Solana devnet. Solana writes a soulbound certificate record, not a token NFT, automatically after the exam, free. UI polish from the same day: a smaller resident card, separate gadget cards, Buy / Equip / Pocket on drones, glasses and jewellery visible on the figure, feet kept on the ground, a tidier settings grid, map travel to Grind Park, the mall, the metro and the masjid, and arriving at the plaza no longer clipping into the kiosk. Live counts at 09:42 WAT: 1,648 visitors, 95 registered, 48 learners, 90 lessons passed, 36 certificates.
 - **2.5 — 24 November 2026.** Competitor research (section 24) and the design intent for the title line and first-lesson proof, now live in 2.6.
 
@@ -36,7 +37,7 @@ City · Career · Skills · CV<br>
 19. [Whitepaper (summary)](#19-whitepaper-summary)
 20. [Tokenomics (draft, not launched)](#20-tokenomics-draft-not-launched)
 21. [Risks](#21-risks)
-22. [Hackathon fit](#22-hackathon-fit)
+22. [Hackathon fit: CoinGecko × Solana](#22-hackathon-fit-coingecko--solana)
 23. [Appendix](#23-appendix)
 24. [Competitor research](#24-competitor-research)
 
@@ -444,7 +445,7 @@ North star: **weekly players who pass at least one lesson.**
 
 | Phase | When | What |
 | --- | --- | --- |
-| **Now** | Nov 2026 | Live city, six worlds, careers, practice trading, homes, boutique, messages, Zahra's tour and voice, 14 languages, needs and mood, the Grind Pass season, wallet and ledger, street shops and hospital, a town economy with player businesses, friendships, the Etiquette House, Raceway and District Cards, push and email alerts for messages, certificate NFTs that unlock the Holders' room (NEAR testnet). Since 28 Nov: the first-visit Learning Center card, instant lesson feedback with a free retry and a soft streak, the Chain Gallery, and a mint screen for Base, Arbitrum, OP Mainnet, Robinhood Chain, Polygon, BNB Chain, NEAR testnet and a Solana devnet certificate record. Since 15 Nov (after the hackathon deadline): a short exam graded on the server before any certificate mint, live learning numbers, a Learn-first menu, a NEAR top-up for in-game purchases (off until configured), the city opening in daytime and faster; luxury homes, the metro, Grind Park with its rides, zoo and golf, the airport with three cabins, the party jet and yacht, a trip to orbit, the four seasons and climate previews, the hotel and the mall. |
+| **Now** | Nov 2026 | Live city, six worlds, careers, practice trading, homes, boutique, messages, Zahra's tour and voice, 14 languages, needs and mood, the Grind Pass season, wallet and ledger, street shops and hospital, a town economy with player businesses, friendships, the Etiquette House, Raceway and District Cards, push and email alerts for messages, certificate NFTs that unlock the Holders' room (NEAR testnet). Since 28 Nov: the first-visit Learning Center card, instant lesson feedback with a free retry and a soft streak, the Chain Gallery, and a mint screen for Base, Arbitrum, OP Mainnet, Robinhood Chain, Polygon, BNB Chain, NEAR testnet and a Solana devnet certificate record. Since 15 Nov: a short exam graded on the server before any certificate mint, live learning numbers, a Learn-first menu, a NEAR top-up for in-game purchases (off until configured), the city opening in daytime and faster; luxury homes, the metro, Grind Park with its rides, zoo and golf, the airport with three cabins, the party jet and yacht, a trip to orbit, the four seasons and climate previews, the hotel and the mall. |
 | **Next** | Dec 2026 – Q1 2027 | An AI companion you feed and dress, run on NEAR AI. Sign-in from any chain (NEAR Intents). Private, selective sharing of certificates on Midnight. Alerts for daily streaks and events. A conference host like Zahra and live events. Satellite map. More homes and cars. Gas-sponsored certificate mints. |
 | **Then** | Q1 – Q2 2027 | Agents that help their owners play and earn rewards. Partner courses from Web3 projects with their own certificates. Guilds and team challenges. Creator tools for community lessons. |
 | **Later** | H2 2027 | Mainnet credentials, verifiable by employers. Job board linking CVs to real Web3 roles. Seasonal cities. Governance of the course catalogue by holders. A token only after legal review (see section 20). |
@@ -505,12 +506,28 @@ North star: **weekly players who pass at least one lesson.**
 
 ---
 
-## 22. Hackathon fit
+## 22. Hackathon fit: CoinGecko × Solana
 
-Grind District enters the [NEAR Hackathon](https://nearhackathon.com) in four tracks. Submissions closed on 14 November 2026 at 23:59 UTC; the entry is commit `394ef41`, and the judged work is what was built since 1 November. Up to the entry, 210 of the 326 commits and 24,574 of the 40,185 lines of code (61%) were written in the window, and every NEAR file (both contracts, NEAR sign-in, the mint and the read-back) is new (`git diff --shortstat pre-hackathon 394ef41`). Work from 15 November on is listed in the README under *Added after the deadline* and is not part of the entry.
+Grind District enters CoinGecko and Superteam's **Long Tail** hackathon (December 2026) in **Consumer Apps** with the Solana long-tail desk. Pitch: *learn to spot a rug pull on real long-tail Solana tokens, without losing real money.* The rules allow extending an existing project; the README lists exactly what was built from 1 December (baseline `6a20eab`, 29 Nov).
 
-| Track | What a judge can open |
+| What a judge can open | Where |
 | --- | --- |
+| Trade > Solana: trending and new Solana tokens, search by name or mint | `src/solDesk.ts`, `api/_cgSolana.ts` (`solPools`, `solSearch`) |
+| A token's safety check: CoinGecko on-chain data (pool, liquidity lock, age, holders, honeypot, creator share) and the mint account read from Solana mainnet (mint and freeze authority, Token-2022 transfer fee and extensions), a 0-100 score and a verdict | `api/_cgSolana.ts` (`solTokenCheck`) |
+| The swap receipt: pool fee, price impact on that pool, hidden transfer fee, today's network fee | `src/solDesk.ts` (`receipt`) |
+| *Check a Solana token*, a lesson with a certificate; *Hidden swap fees* | `src/courses.ts` |
+| Any coin on CoinGecko in Spot, Convert and Perps | `api/_coingecko.ts`, `src/anyCoin.ts`, `src/perps.ts` |
+| The same check for AIs: `solana_long_tail`, `solana_token_check` | `api/_mcp.ts` |
+
+| Criterion | Evidence |
+| --- | --- |
+| CoinGecko at the core | Every long-tail list, price, pool and holder figure comes from CoinGecko's on-chain API; any-coin search, prices and charts from the core API; attribution wherever it shows |
+| Solana at the core | The subject is Solana's long tail; each token's mint account is read from mainnet and shown with its slot; the network fee comes from mainnet priority fees |
+| Impact | Beginners meet these tokens on social media first; here they learn to read one before buying, with no money at risk |
+| Originality | A city game where the trading desk is also a lesson in reading chains: every red flag links to the lesson that explains it |
+| Safety | Earned in-game cash only, read-only data, no wallet, no keys, no seed phrases |
+
+--- | --- |
 | Games With Real Economies | Residents with wallets and wages buy from a business the player owns and prices; needs fall, players earn by learning and jobs and spend at the shops, the boutique and the Grind Pass (section 10) |
 | NFTs That Do Something | A soulbound certificate on `grinddistrict-cert.testnet` marks the course Verified on NEAR and opens the Holders' room |
 | Agent Economy | Agents join through a prompt as labelled robots that move, chat and earn under rate limits |
