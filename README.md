@@ -8,6 +8,8 @@ Millions of people want to work in Web3, but they learn from scattered videos, g
 
 **Play (phone or desktop, no install):** https://www.grinddistrict.app · [Demo post](https://x.com/0xarewah/status/2119301193100837169) · Made by [Zahra](https://0xzahra.github.io)
 
+**Try it without playing:** the [1-minute interactive demo](https://www.grinddistrict.app/demo) taps through the first session on real game screens. **AIs can visit too:** connect any MCP client to `https://www.grinddistrict.app/mcp`.
+
 ## The core loop (about 5 minutes)
 
 1. **Enter the district.** Open [grinddistrict.app](https://www.grinddistrict.app). Sign up with Google, X, email, a NEAR wallet or a Solana wallet. The title line is *Walk out with a CV, Resume and Portfolio.* Zahra, the Campus guide, gives a one-minute tour.

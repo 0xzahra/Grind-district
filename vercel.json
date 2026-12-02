@@ -27,6 +27,7 @@
   "rewrites": [
     { "source": "/mcp", "destination": "/api/agent?op=mcp" },
     { "source": "/api/mcp", "destination": "/api/agent?op=mcp" },
+    { "source": "/demo", "destination": "/demo.html" },
     { "source": "/how-it-works", "destination": "/how-it-works.html" },
     { "source": "/guide", "destination": "/how-it-works.html" },
     { "source": "/start", "destination": "/how-it-works.html" },

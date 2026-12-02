@@ -5576,3 +5576,7 @@ html body .ac-credit a { background: none !important; padding: 0 !important; bor
 .gp-ladder li > .gp-prem { flex-wrap: nowrap !important; }
 .gp-ladder li > .gp-prem .cr-chip { flex: none; }
 html body #sheet .style-card .style-acts > button, html body #sheet .luxe-card .style-acts > button, html body #sheet .home-acts > button { width: 100% !important; max-width: none !important; min-width: 0 !important; justify-self: stretch; }
+/* Podium prizes in the light look: dark gold on the light steps, so the amounts read. */
+html[data-ui='light'] .lb-step em { color: #7a5614 !important; text-shadow: none !important; }
+html[data-ui='light'] .lb-step.s1 em { color: #5e400c !important; }
+html[data-ui='light'] .lb-step small { color: #4a4234 !important; opacity: 1 !important; }

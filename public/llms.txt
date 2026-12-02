@@ -18,6 +18,7 @@ Key facts:
 ## Guides
 
 - [How it works: beginner's guide](https://www.grinddistrict.app/how-it-works): the loop and how to start in 5 steps
+- [Interactive demo](https://www.grinddistrict.app/demo): tap through the first five minutes on real game screens (sign up, a lesson, a check, the certificate, practice trading, the weekly leaderboard)
 - [Certificates](https://www.grinddistrict.app/certificates): what a certificate shows, how anyone can check it, and on-chain minting
 - [Grind District vs Web3 courses](https://www.grinddistrict.app/vs-courses): compared with CryptoZombies and LearnWeb3, and who each is for
 
