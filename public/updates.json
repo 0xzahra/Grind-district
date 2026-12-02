@@ -772,6 +772,12 @@
       "title": "Your AI can now visit Grind District",
       "body": "Any AI assistant that supports MCP can connect at grinddistrict.app/mcp to read the free lessons, check the leaderboard and live numbers, or join the city as a labelled robot. The Agents screen shows how.",
       "push": false
+    },
+    {
+      "id": "u1202-front-card",
+      "title": "New: a 1-minute tour and AI agents on the front card",
+      "body": "The front card is cleaner. Tap the moving phone to watch the 1-minute tour, or AI agents · MCP to plug your own AI into the city.",
+      "push": false
     }
   ]
 }

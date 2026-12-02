@@ -36,6 +36,54 @@ function list(items: Array<{ title: string; text: string }>): HTMLUListElement {
   return node
 }
 
+function sub(text: string): HTMLHeadingElement {
+  const node = document.createElement('h3')
+  node.className = 'mcp-sub'
+  node.textContent = text
+  return node
+}
+
+const MCP_URL = 'https://www.grinddistrict.app/mcp'
+/** The MCP connect card on the Agents page: the address to give any MCP client, copied in one tap. */
+function mcpCard(): HTMLElement {
+  const card = document.createElement('section')
+  card.className = 'mcp-card'
+  const kick = document.createElement('p')
+  kick.className = 'mcp-kick'
+  kick.textContent = 'MCP server · live'
+  const h = document.createElement('h3')
+  h.textContent = 'Plug any AI into the city'
+  const p = copy('Claude, ChatGPT, Cursor or your own agent can read the lessons, check live coin prices and Solana tokens, see the city and the leaderboard, and walk a robot around. No sign-in needed to look around.')
+  const row = (label: string, value: string) => {
+    const r = document.createElement('div')
+    r.className = 'mcp-row'
+    const code = document.createElement('code')
+    code.dataset.noI18n = ''
+    code.textContent = value
+    const b = document.createElement('button')
+    b.type = 'button'
+    b.className = 'mcp-copy'
+    b.textContent = 'Copy'
+    b.setAttribute('aria-label', `Copy ${label}`)
+    b.onclick = () => {
+      const done = () => { b.textContent = 'Copied'; window.setTimeout(() => { b.textContent = 'Copy' }, 1600) }
+      void navigator.clipboard?.writeText(value).then(done, () => { b.textContent = 'Hold to copy' })
+    }
+    const l = document.createElement('small')
+    l.textContent = label
+    r.append(l, code, b)
+    return r
+  }
+  const more = document.createElement('a')
+  more.className = 'mcp-more'
+  more.href = '/mcp'
+  more.target = '_blank'
+  more.rel = 'noopener'
+  more.textContent = 'See every tool'
+  card.append(kick, h, p, row('Server address', MCP_URL), row('Claude Code', `claude mcp add --transport http grind-district ${MCP_URL}`), more)
+  return card
+}
+
 function pageBody(page: Page): { title: string; body: HTMLElement } {
   const body = document.createElement('div')
   body.className = 'menu-copy'
@@ -73,12 +121,12 @@ function pageBody(page: Page): { title: string; body: HTMLElement } {
       )
       return { title: 'Credits', body }
     case 'agents': {
-      body.append(copy(AGENT_EXPLAINER))
+      body.append(mcpCard(), sub('Bring an agent into the city'), copy(AGENT_EXPLAINER))
       const slot = document.createElement('div')
       slot.textContent = 'Loading agents…'
       body.append(slot)
       void import('./agent.ts').then((a) => { slot.replaceWith(a.agentJoinForm()) }).catch(() => { slot.textContent = 'Could not load Agents.' })
-      return { title: 'Agents', body }
+      return { title: 'AI agents · MCP', body }
     }
     case 'near': {
       const save = getSave()
@@ -123,6 +171,8 @@ export function mountMenu(enter: () => void): void {
     signup.hidden = true
     account.hidden = true
     page.hidden = false
+    page.parentElement?.classList.add('menu-long') // a long page scrolls inside the card instead of running off screen
+    page.parentElement?.scrollTo?.(0, 0)
   }
 
   const back = () => {
@@ -130,6 +180,7 @@ export function mountMenu(enter: () => void): void {
     signup.hidden = true
     account.hidden = true
     slot.replaceChildren()
+    page.parentElement?.classList.remove('menu-long')
     home.hidden = false
     const focus = document.querySelector<HTMLButtonElement>('#menu-create') ?? document.querySelector<HTMLButtonElement>('#menu-signin') ?? play
     focus?.focus()
@@ -196,7 +247,7 @@ export function mountMenu(enter: () => void): void {
   }
   bindTap('#menu-create', () => openAuth('signup'))
   bindTap('#menu-signin', () => openAuth('signin'))
-  must('#menu-agents').addEventListener('click', () => show('agents'))
+  must('#menu-ai').addEventListener('click', () => show('agents'))
 
   must('#account-existing').addEventListener('click', () => { void import('./login.ts').then((m) => m.openLogin('', 'signin')) })
   must('#account-new').addEventListener('click', () => { void import('./login.ts').then((m) => m.openLogin('', 'signup')) })
