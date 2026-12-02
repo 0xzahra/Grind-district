@@ -101,6 +101,10 @@ export function renderSolDesk(finish: (m: string) => void, courses: (ids: SkillI
   const hero = el('div', '', 'sd-hero')
   hero.append(el('p', 'Solana · live on mainnet', 'sd-kick'), el('h3', 'The long tail', 'sd-title'),
     el('p', 'Brand-new and trending tokens, far beyond the top 100. Every one gets a safety check read from CoinGecko and straight from the Solana chain. Practise spotting a rug pull here, with earned in-game cash, before it costs real money.', 'sd-sub'))
+  // The card is dark in both themes, so its words keep their own colours (the light theme darkens panel text).
+  for (const [sel, col] of [['.sd-kick', '#14f195'], ['.sd-title', '#ffffff'], ['.sd-sub', 'rgba(245, 242, 234, 0.86)']] as const) hero.querySelector<HTMLElement>(sel)?.style.setProperty('color', col, 'important')
+  const ttl = hero.querySelector<HTMLElement>('.sd-title')
+  if (ttl) for (const [k, v] of [['text-transform', 'none'], ['font-size', '21px'], ['letter-spacing', '-0.01em'], ['margin', '2px 0 4px'], ['opacity', '1']] as const) ttl.style.setProperty(k, v, 'important')
   const find = el('input', '', 'xch-search') as HTMLInputElement
   find.type = 'search'; find.placeholder = 'Search a token or paste its address'; find.setAttribute('aria-label', 'Search Solana tokens by name, symbol or mint address')
   const tabs = el('div', '', 'sd-tabs')
