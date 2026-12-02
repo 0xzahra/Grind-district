@@ -728,6 +728,13 @@
       "title": "New on Campus: free life skills lessons",
       "body": "Campus has a new Life skills section: growth and career, discipline, consistency, the mind's traps, beating procrastination, listening, conversation, public speaking, and high class and ethics. Zahra reads each card, and at the end you type or say your own plan and she answers it.",
       "go": "panel:learn"
+    },
+    {
+      "id": "u1202-topup-steps",
+      "title": "A clearer top-up",
+      "body": "Topping up now goes in three plain steps: pick a coin, pick how much, then pay. You see exactly what you receive before you pay.",
+      "go": "balance",
+      "push": false
     }
   ]
 }
