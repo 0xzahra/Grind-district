@@ -10,6 +10,7 @@ import { barsFromSeries, candleChart, type CandleView } from './candleChart.ts'
 import { renderDefi } from './defi.ts'
 import { sharePnl, type PnlInfo } from './pnlCard.ts'
 import { moreCoins, openCoinPerp, trackCoinPerps } from './anyCoin.ts'
+import { renderSolDesk } from './solDesk.ts'
 import { STABLES, stableAccrued, stableApr, stableLocked, stableStakes, stakeStable, unstakeStable, type StableId } from './stableEarn.ts'
 
 type Asset = { id: string; sym: string; name: string; tint: string; group: string; minRank: RankId; desk?: 'unit' | 'meme' }
@@ -173,7 +174,7 @@ const icon = (a: Asset): HTMLElement => { const n = h('span', 'xch-ico', a.id ==
 export function renderExchange(desk: 'unit' | 'meme', hooks: { finish: (message: string, rankedUp?: RankId) => void }): { el: HTMLElement; paint: () => void } {
   startTape()
   const root = h('div', 'xch')
-  let tab: 'spot' | 'perps' | 'convert' | 'p2p' | 'stake' | 'defi' = 'spot'
+  let tab: 'spot' | 'sol' | 'perps' | 'convert' | 'p2p' | 'stake' | 'defi' = 'spot'
   wantFast()
   let live: Array<() => void> = []
   // What each tab has selected; kept while the screen is open so switching tabs loses nothing.
@@ -341,8 +342,8 @@ export function renderExchange(desk: 'unit' | 'meme', hooks: { finish: (message:
         r.append(ic, who, mid, end)
         if (ps.perp) r.dataset.perp = ps.perp.side
         r.onclick = () => {
-          if (ps.perp) { perpId = ps.a.id; tab = 'perps'; root.querySelectorAll<HTMLElement>('.xch-seg.tabs button').forEach((b, i) => b.setAttribute('aria-selected', String(i === 1))) }
-          else if (ps.stake) { stakeId = ps.a.id; tab = 'stake'; root.querySelectorAll<HTMLElement>('.xch-seg.tabs button').forEach((b, i) => b.setAttribute('aria-selected', String(i === 4))) }
+          if (ps.perp) { perpId = ps.a.id; tab = 'perps'; root.querySelectorAll<HTMLElement>('.xch-seg.tabs button').forEach((b, i) => b.setAttribute('aria-selected', String(i === 2))) }
+          else if (ps.stake) { stakeId = ps.a.id; tab = 'stake'; root.querySelectorAll<HTMLElement>('.xch-seg.tabs button').forEach((b, i) => b.setAttribute('aria-selected', String(i === 5))) }
           else if (ps.a.id !== 'unit') spotId = ps.a.id
           result.textContent = ''; show(); root.closest('.sheet-card')?.scrollTo({ top: 0, behavior: 'smooth' })
         }
@@ -1014,8 +1015,8 @@ export function renderExchange(desk: 'unit' | 'meme', hooks: { finish: (message:
   }
 
   const body = h('div', 'xch-body')
-  const show = () => { live = []; dropCharts(); body.replaceChildren(tab === 'spot' ? spot() : tab === 'perps' ? perpsPane() : tab === 'convert' ? convertPane() : tab === 'stake' ? stakePane() : tab === 'defi' ? renderDefi({ done: (m) => hooks.finish(m), live: (f) => live.push(f) }) : p2pPane()); paintNow() }
-  root.append(segmented(['Spot', 'Perps', 'Convert', 'P2P', 'Stake', 'DeFi'], 0, (i) => { tab = (['spot', 'perps', 'convert', 'p2p', 'stake', 'defi'] as const)[i]!; p2pOrder = null; result.textContent = ''; show() }, 'tabs'), body)
+  const show = () => { live = []; dropCharts(); body.replaceChildren(tab === 'spot' ? spot() : tab === 'sol' ? renderSolDesk((m) => hooks.finish(m), courses) : tab === 'perps' ? perpsPane() : tab === 'convert' ? convertPane() : tab === 'stake' ? stakePane() : tab === 'defi' ? renderDefi({ done: (m) => hooks.finish(m), live: (f) => live.push(f) }) : p2pPane()); paintNow() }
+  root.append(segmented(['Spot', 'Solana', 'Perps', 'Convert', 'P2P', 'Stake', 'DeFi'], 0, (i) => { tab = (['spot', 'sol', 'perps', 'convert', 'p2p', 'stake', 'defi'] as const)[i]!; p2pOrder = null; result.textContent = ''; show() }, 'tabs'), body)
   // New prices (or a chart's hourly closes) landed: repaint what is on screen.
   let seen = false
   const born = performance.now()

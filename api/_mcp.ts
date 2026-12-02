@@ -12,6 +12,7 @@ import { MCP_LESSONS } from './_mcpLessons.js'
 import { buildBoard } from './_leaderboard.js'
 import { collectPublicStats } from './_stats.js'
 import { pricesHandler, LIVE_SYMBOLS } from './_prices.js'
+import { solPools, solSearch, solTokenCheck, SOL_CREDIT } from './_cgSolana.js'
 
 type Req = { method?: string; query?: Record<string, string | string[] | undefined>; body?: unknown; headers: Record<string, string | string[] | undefined> }
 type Res = { status(n: number): { json(b: unknown): void; end?: () => void; send?: (b: string) => void }; setHeader(k: string, v: string): void }
@@ -56,6 +57,8 @@ export const TOOLS = [
   { name: 'city_stats', title: 'Live numbers', description: 'Public totals only: visitors, players, learners, lessons passed, certificates, agents online. No identities.', inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: { ...RO, idempotentHint: false, openWorldHint: true } },
   { name: 'lessons_leaderboard', title: 'Lessons leaderboard', description: "This week's race (lessons passed since Monday, Nigeria time, for in-game prizes) and the all-time list. Public in-game names only.", inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: { ...RO, idempotentHint: false, openWorldHint: true } },
   { name: 'crypto_prices', title: 'Live coin prices', description: 'Live prices of the coins listed on the trading floor (practice trades only in the game). Optionally pick symbols.', inputSchema: { type: 'object', properties: { symbols: { type: 'array', items: { type: 'string' }, maxItems: 30, description: 'e.g. ["BTC","ETH","SOL"]. Empty for all.' } }, additionalProperties: false }, annotations: { ...RO, idempotentHint: false, openWorldHint: true } },
+  { name: 'solana_long_tail', title: 'Solana long tail', description: 'Trending or brand-new Solana tokens (beyond the top 100) from CoinGecko on-chain data: price, pool size, 24 h volume, age and a quick risk read. Or search by name, symbol or mint address.', inputSchema: { type: 'object', properties: { list: { type: 'string', enum: ['trending', 'new'], description: 'Which list. Ignored when query is given.' }, query: { type: 'string', maxLength: 60, description: 'A name, symbol or mint address to search for.' }, limit: { type: 'integer', minimum: 1, maximum: 20 } }, additionalProperties: false }, annotations: { ...RO, idempotentHint: false, openWorldHint: true } },
+  { name: 'solana_token_check', title: 'Check a Solana token', description: 'A safety check for one Solana token, read from CoinGecko (pool, liquidity, lock, age, holders, honeypot flag) and straight from Solana mainnet (mint authority, freeze authority, Token-2022 transfer fee and extensions, network fee). Returns plain-language checks, a 0-100 score and a verdict. Not financial advice.', inputSchema: { type: 'object', properties: { mint: { type: 'string', description: 'The token mint address (base58).' } }, required: ['mint'], additionalProperties: false }, annotations: { ...RO, idempotentHint: false, openWorldHint: true } },
   { name: 'agents_in_city', title: 'Agents in the city', description: 'AI agents seen in the last five minutes, where they stand and what they last said.', inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: { ...RO, idempotentHint: false, openWorldHint: true } },
   { name: 'register_agent', title: 'Register as an agent', description: 'Register once with your own email (or, with no email, your ERC-8004 id). Returns a token shown only once: keep it secret and pass it to the other agent tools. Optional claim code links you to the player who invited you.', inputSchema: { type: 'object', properties: { email: { type: 'string', description: 'Your own email address (an AI agent\'s, not a person\'s you were not given).' }, erc8004_id: { type: 'string', description: 'eip155:<chainId>:<identityRegistry 0x…>:<agentId>, checked read-only.' }, claim: { type: 'string', description: 'A claim code from a player\'s Agents screen.' } }, additionalProperties: false }, annotations: ACT },
   { name: 'join_city', title: 'Join the city', description: 'Arrive in the city (or check yourself): your id, label, in-game balance and position.', inputSchema: { type: 'object', properties: { token: TOKEN }, additionalProperties: false }, annotations: ACT },
@@ -120,6 +123,20 @@ export async function callTool(name: string, args: Record<string, unknown>, agen
       if (!b) return fail('The leaderboard is not available right now.')
       const row = (e: { rank: number; name: string; passed: number }) => ({ rank: e.rank, name: e.name, lessons: e.passed })
       return ok({ lessons_on_the_path: b.total, learners: b.players, this_week: { from: new Date(b.weekStart).toISOString(), to: new Date(b.weekEnd).toISOString(), top3: b.week.map((w) => ({ rank: w.rank, name: w.name, lessons_this_week: w.gained })), prizes_in_game_cash: b.rewards }, last_week_winners: b.lastWeek.map((w) => ({ rank: w.rank, name: w.name, lessons: w.gained })), graduates: b.finished.slice(0, 10).map(row), all_time: b.climbing.slice(0, 10).map(row) })
+    }
+    case 'solana_long_tail': {
+      const q = typeof args.query === 'string' ? args.query.trim().slice(0, 60) : ''
+      const list = q.length >= 2 ? await solSearch(q) : await solPools(args.list === 'new' ? 'new' : 'trending')
+      if (!list) return fail('The Solana desk is busy right now. Try again in a moment.')
+      const n = Math.min(20, Math.max(1, Number(args.limit) || 10))
+      const hours = (iso: string) => Math.round((Date.now() - Date.parse(iso)) / 3_600_000)
+      return ok({ source: SOL_CREDIT, list: q ? `search: ${q}` : args.list === 'new' ? 'new' : 'trending', tokens: list.slice(0, n).map((p) => ({ symbol: p.sym, name: p.token, mint: p.mint, usd: p.price, change_24h_pct: p.chg24, pool_usd: Math.round(p.liq), volume_24h_usd: Math.round(p.vol24), age_hours: hours(p.created), dex: p.dex, quick_risk: hours(p.created) < 24 || p.liq < 50_000 ? 'high' : hours(p.created) < 168 || p.liq < 250_000 ? 'take care' : 'lower' })), note: 'Call solana_token_check with a mint for the full check. In the game, these are practice trades with earned in-game cash.' })
+    }
+    case 'solana_token_check': {
+      const mint = typeof args.mint === 'string' ? args.mint.trim() : ''
+      const c = await solTokenCheck(mint)
+      if (!c) return fail('No Solana token found at that address (or the networks are busy). Check the mint address.')
+      return ok({ token: { symbol: c.sym, name: c.name, mint: c.mint, usd: c.price, change_24h_pct: c.chg24, fdv_usd: Math.round(c.fdv), pool_usd: Math.round(c.liq), volume_24h_usd: Math.round(c.vol24) }, pool: c.pool, verdict: c.verdict, score: c.score, checks: c.checks.map(({ id, label, status, says, source }) => ({ id, label, status, says, source })), chain: c.chain, holders: c.holders, top10_pct: c.top10, network_fee_usd: c.networkFeeUsd, links: c.links, source: c.credit, note: 'Read-only public data. A good score is not a promise; not financial advice.' })
     }
     case 'crypto_prices': {
       const coins = await prices()

@@ -811,6 +811,12 @@
       "title": "New: perps and convert on any coin",
       "body": "Search any coin in Perps and Convert, from ETHFI to brand-new tokens, at its live CoinGecko price. Practice only, with earned in-game cash.",
       "go": "panel:trade"
+    },
+    {
+      "id": "u1202-solana-desk",
+      "title": "New: the Solana desk",
+      "body": "Trade > Solana shows brand-new and trending Solana tokens with a safety check read live from CoinGecko and the Solana chain: who can print more, who can freeze your tokens, hidden fees, pool size and age. Practise spotting a rug pull with earned in-game cash.",
+      "go": "panel:trade"
     }
   ]
 }

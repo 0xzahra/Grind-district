@@ -78,5 +78,10 @@ const bad = await hit('POST', rpc(17, 'tools/call', { name: 'earn', arguments: {
 ok(isErr(bad) && /bad token/.test(text(bad)), 'an error from the city comes back as a tool error')
 ok(/gn-plaza/.test(text(await hit('POST', rpc(18, 'tools/call', { name: 'city_events', arguments: {} })))), 'city_events needs no token')
 
+// The Solana long-tail tools are listed with their inputs (they read live data, so only their shape is checked here).
+const names = tools.map((t) => t.name)
+ok(names.includes('solana_long_tail') && names.includes('solana_token_check'), 'the Solana long-tail tools are listed')
+ok(isErr(await hit('POST', rpc(19, 'tools/call', { name: 'solana_token_check', arguments: { mint: 'not-a-mint' } }))), 'a bad mint address is a tool error, not a crash')
+
 console.log(`mcp: ${pass} passed, ${failed} failed`)
 if (failed) (globalThis as unknown as { process: { exit(n: number): void } }).process.exit(1)

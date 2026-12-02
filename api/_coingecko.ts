@@ -4,6 +4,7 @@
 // Demo key) when set, otherwise CoinGecko's public API with no key. Answers are cached at the edge, so however
 // many players search, CoinGecko sees a handful of requests. Nothing about any player passes through here, and
 // trades in the game stay practice trades with in-game money.
+import { solanaDeskHandler } from './_cgSolana.js'
 type Res = { status(n: number): { json(b: unknown): void }; setHeader?: (k: string, v: string) => void }
 type Req = { method?: string; query?: Record<string, string | string[] | undefined> }
 
@@ -40,6 +41,7 @@ export const CG_CREDIT = 'Price data by CoinGecko'
 export async function coingeckoHandler(req: Req, res: Res) {
   if (req.method && req.method !== 'GET') return res.status(405).json({ error: 'GET only' })
   const op = one(req.query?.op)
+  if (op.startsWith('cg-sol-')) return solanaDeskHandler(op, req.query ?? {}, res)
   if (op === 'cg-search') {
     const q = one(req.query?.q).replace(/[^\p{L}\p{N} .$_-]/gu, '').trim().slice(0, 40)
     if (q.length < 2) return res.status(400).json({ error: 'type at least 2 letters' })

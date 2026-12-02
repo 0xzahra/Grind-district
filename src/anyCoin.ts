@@ -96,7 +96,7 @@ export function moreCoins(finish: (m: string) => void, opts: { pick?: (c: Found)
   return { box, set }
 }
 
-function spark(c: HTMLCanvasElement, closes: number[], up: boolean): void {
+export function spark(c: HTMLCanvasElement, closes: number[], up: boolean): void {
   const W = c.width = 640, H = c.height = 200, g = c.getContext('2d')!
   g.clearRect(0, 0, W, H)
   if (closes.length < 2) { g.fillStyle = 'rgba(128,128,128,0.5)'; g.font = '600 22px system-ui, sans-serif'; g.fillText('Chart loading…', 16, H / 2); return }
