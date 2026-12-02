@@ -108,7 +108,7 @@ export function renderSolDesk(finish: (m: string) => void, courses: (ids: SkillI
   const tab = (k: typeof kind, label: string) => { const b = el('button', label, 'sd-tab'); b.type = 'button'; b.onclick = () => { kind = k; paint() }; tabs.append(b); return b }
   const tTrend = tab('trending', '🔥 Trending'), tNew = tab('new', '🆕 New'), tMine = tab('mine', 'Mine')
   const list = el('div', '', 'sd-list')
-  pane.append(hero, find, tabs, list, credit(), courses(['scams', 'liquidity', 'swapFees', 'memes']))
+  pane.append(hero, find, tabs, list, credit(), courses(['solCheck', 'liquidity', 'swapFees', 'scams']))
 
   let asked = '', timer = 0
   find.oninput = () => {

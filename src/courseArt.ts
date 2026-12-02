@@ -204,6 +204,19 @@ const ART: Record<SkillId, Card> = {
       + `<path d="M57 37.5l6 1-2.6 5z" fill="${d.lin([[0, '#ffb3a8'], [1, '#d8433a']], 0, 0, 1, 1)}"/>`
       + sparkle(97, 22, 3, 0.7) + sparkle(22, 24, 2.2, 0.5),
   },
+  solCheck: {
+    // A fresh token under the magnifier, with a shield and a tick: read it before you buy it.
+    bg: ['#140c26', '#2e1a56'], glow: '#7df5c0', pat: 'hex', draw: (d) => floor(d, 60, 62, 34)
+      + `<circle cx="46" cy="40" r="14" fill="${d.lin([[0, '#b98cff'], [0.55, '#6a5cf0'], [1, '#22d39a']], 0, 0, 1, 1)}"/>`
+      + '<circle cx="46" cy="40" r="10.5" fill="none" stroke="#ffffff" stroke-opacity=".55" stroke-width="1.4"/>'
+      + '<path d="M40 36h12M40 40h12M40 44h12" stroke="#ffffff" stroke-opacity=".85" stroke-width="2" stroke-linecap="round"/>'
+      + `<circle cx="70" cy="34" r="10" fill="${d.rad([[0, '#ffffff', 0.28], [1, '#ffffff', 0.06]])}" stroke="#e6edf5" stroke-width="2.4"/>`
+      + '<path d="M77.2 41.2l7 7" stroke="#e6edf5" stroke-width="3.2" stroke-linecap="round"/>'
+      + '<path d="M65.5 34l3 3 6-6" stroke="#7df5c0" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+      + `<path d="M88 22l7 2.6v5.2c0 4.4-3 7.2-7 8.6-4-1.4-7-4.2-7-8.6v-5.2z" fill="${d.lin([[0, '#ffe7a8'], [1, '#c8912e']], 0, 0, 0, 1)}"/>`
+      + '<path d="M85 30.2l2.2 2.2 4-4" stroke="#5a3d0c" stroke-width="1.6" fill="none" stroke-linecap="round"/>'
+      + sparkle(24, 24, 2.4, 0.6) + sparkle(98, 52, 2, 0.5),
+  },
   records: {
     bg: ['#2a2014', '#5a4426'], glow: '#ffe2a8', pat: 'lines', draw: (d) => floor(d, 60, 70, 34)
       + `<path d="M24 24c12-4 24-2 36 4v38c-12-6-24-8-36-4z" fill="${d.lin([[0, '#fff8ea'], [1, '#e6d6b4']], 0, 0, 1, 0)}"/>`

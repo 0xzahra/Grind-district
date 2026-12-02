@@ -31,7 +31,7 @@ const isErr = (r: Out) => (r.body as { result?: { isError?: boolean } }).result?
 
 // The lesson digest matches the lessons and carries no answers.
 ok(JSON.stringify(MCP_LESSONS) === JSON.stringify(mcpLessons()), `api/_mcpLessons.ts matches the lessons (${MCP_LESSONS.length}); rerun scripts/gen-mcp-lessons.ts if not`)
-ok(MCP_LESSONS.length === 42 && MCP_LESSONS.every((l) => l.paragraphs.length >= 4 && l.checks.length >= 3), '42 lessons on the path, each with text and checks')
+ok(MCP_LESSONS.length === 43 && MCP_LESSONS.every((l) => l.paragraphs.length >= 4 && l.checks.length >= 3), '43 lessons on the path, each with text and checks')
 ok(!/"answer"|"hint"/.test(JSON.stringify(MCP_LESSONS)), 'no answers or hints in what the server can send')
 
 // Handshake and listing.

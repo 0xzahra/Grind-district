@@ -173,14 +173,14 @@ export async function solTokenCheck(mint: string): Promise<SolCheck | null> {
   const add = (c: Check) => checks.push(c)
   if (chain) {
     add(chain.mintAuthority
-      ? { id: 'mint', label: 'More can be printed', status: 'bad', says: 'The mint authority is still on: someone can create new tokens at any time and dilute every holder.', source: 'solana', learn: 'scams' }
+      ? { id: 'mint', label: 'More can be printed', status: 'bad', says: 'The mint authority is still on: someone can create new tokens at any time and dilute every holder.', source: 'solana', learn: 'solCheck' }
       : { id: 'mint', label: 'Supply is fixed', status: 'ok', says: 'The mint authority is off: no one can print more of this token.', source: 'solana' })
     add(chain.freezeAuthority
-      ? { id: 'freeze', label: 'Wallets can be frozen', status: 'bad', says: 'The freeze authority is on: someone can freeze the tokens in your wallet so you cannot sell.', source: 'solana', learn: 'scams' }
+      ? { id: 'freeze', label: 'Wallets can be frozen', status: 'bad', says: 'The freeze authority is on: someone can freeze the tokens in your wallet so you cannot sell.', source: 'solana', learn: 'solCheck' }
       : { id: 'freeze', label: 'No freeze switch', status: 'ok', says: 'The freeze authority is off: no one can lock your tokens.', source: 'solana' })
     if (chain.transferFeeBps > 0) add({ id: 'fee', label: `Hidden ${(chain.transferFeeBps / 100).toFixed(2)}% transfer fee`, status: chain.transferFeeBps >= 100 ? 'bad' : 'warn', says: `This Token-2022 token takes ${(chain.transferFeeBps / 100).toFixed(2)}% of every transfer, on top of the pool fee. It shows on no price chart.`, source: 'solana', learn: 'swapFees' })
     const risky = chain.extensions.filter((e) => ['permanentDelegate', 'transferHook', 'nonTransferable', 'defaultAccountState', 'pausableConfig', 'pausable'].includes(e))
-    if (risky.length) add({ id: 'ext', label: 'Special token rules', status: risky.includes('permanentDelegate') || risky.includes('nonTransferable') ? 'bad' : 'warn', says: `Token-2022 extras: ${risky.join(', ')}. ${risky.includes('permanentDelegate') ? 'A permanent delegate can move tokens out of any wallet.' : 'Extra code runs or limits apply when the token moves.'}`, source: 'solana', learn: 'scams' })
+    if (risky.length) add({ id: 'ext', label: 'Special token rules', status: risky.includes('permanentDelegate') || risky.includes('nonTransferable') ? 'bad' : 'warn', says: `Token-2022 extras: ${risky.join(', ')}. ${risky.includes('permanentDelegate') ? 'A permanent delegate can move tokens out of any wallet.' : 'Extra code runs or limits apply when the token moves.'}`, source: 'solana', learn: 'solCheck' })
     else if (chain.program === 'spl-token-2022') add({ id: 'ext', label: 'Token-2022, no risky extras', status: 'ok', says: 'A newer Solana token standard, with no transfer fee, delegate or hook switched on.', source: 'solana' })
   } else add({ id: 'chain', label: 'Chain check unavailable', status: 'unknown', says: 'The Solana network did not answer just now, so the mint could not be read. Try again in a moment.', source: 'solana' })
   if (liq > 0) add(liq < 50_000
@@ -188,16 +188,16 @@ export async function solTokenCheck(mint: string): Promise<SolCheck | null> {
     : liq < 250_000 ? { id: 'liq', label: `Small pool: ${usd(liq)}`, status: 'warn', says: `${usd(liq)} in the pool: a $500 trade moves the price about ${(100 * 500 / (liq / 2 + 500)).toFixed(2)}%.`, source: 'coingecko', learn: 'liquidity' }
       : { id: 'liq', label: `Deep pool: ${usd(liq)}`, status: 'ok', says: `${usd(liq)} in the pool: ordinary trades barely move the price.`, source: 'coingecko' })
   if (lockedPct != null) add(lockedPct >= 90 ? { id: 'lock', label: `${Math.round(lockedPct)}% of liquidity locked`, status: 'ok', says: 'Most of the pool is locked or burned, so it cannot be pulled out in one go.', source: 'coingecko' }
-    : { id: 'lock', label: `${Math.round(lockedPct)}% of liquidity locked`, status: lockedPct < 50 ? 'bad' : 'warn', says: 'Unlocked liquidity can be withdrawn by its owner at any time: the classic rug pull.', source: 'coingecko', learn: 'scams' })
-  if (Number.isFinite(hours)) add(hours < 24 ? { id: 'age', label: `${Math.max(1, Math.round(hours))} h old`, status: 'bad', says: 'Brand new. Most rug pulls happen in the first day, before anyone has checked the token.', source: 'coingecko', learn: 'scams' }
+    : { id: 'lock', label: `${Math.round(lockedPct)}% of liquidity locked`, status: lockedPct < 50 ? 'bad' : 'warn', says: 'Unlocked liquidity can be withdrawn by its owner at any time: the classic rug pull.', source: 'coingecko', learn: 'solCheck' })
+  if (Number.isFinite(hours)) add(hours < 24 ? { id: 'age', label: `${Math.max(1, Math.round(hours))} h old`, status: 'bad', says: 'Brand new. Most rug pulls happen in the first day, before anyone has checked the token.', source: 'coingecko', learn: 'solCheck' }
     : hours < 24 * 7 ? { id: 'age', label: `${Math.round(hours / 24)} days old`, status: 'warn', says: 'Less than a week old: still early, with little history to judge.', source: 'coingecko' }
       : { id: 'age', label: `${Math.round(hours / 24)} days old`, status: 'ok', says: 'The pool has traded for over a week.', source: 'coingecko' })
-  if (top10 != null) add(top10 > 50 ? { id: 'top10', label: `Top 10 wallets hold ${Math.round(top10)}%`, status: 'bad', says: 'A few wallets hold most of the supply: if they sell, the price can collapse.', source: 'coingecko', learn: 'scams' }
+  if (top10 != null) add(top10 > 50 ? { id: 'top10', label: `Top 10 wallets hold ${Math.round(top10)}%`, status: 'bad', says: 'A few wallets hold most of the supply: if they sell, the price can collapse.', source: 'coingecko', learn: 'solCheck' }
     : top10 > 30 ? { id: 'top10', label: `Top 10 wallets hold ${Math.round(top10)}%`, status: 'warn', says: 'A handful of wallets hold a big share. Watch what they do.', source: 'coingecko' }
       : { id: 'top10', label: `Top 10 wallets hold ${Math.round(top10)}%`, status: 'ok', says: 'The supply is spread across many holders.', source: 'coingecko' })
   if (ia.is_honeypot === 'yes' || ia.is_honeypot === true) add({ id: 'honeypot', label: 'Flagged as a honeypot', status: 'bad', says: 'CoinGecko flags this as a honeypot: you may be able to buy but not sell.', source: 'coingecko', learn: 'scams' })
   const dev = ia.developer_holding_percentage == null ? null : num(ia.developer_holding_percentage)
-  if (dev != null && dev > 5) add({ id: 'dev', label: `Creator holds ${dev.toFixed(1)}%`, status: dev > 20 ? 'bad' : 'warn', says: 'The wallet that created the token still holds a large share.', source: 'coingecko', learn: 'scams' })
+  if (dev != null && dev > 5) add({ id: 'dev', label: `Creator holds ${dev.toFixed(1)}%`, status: dev > 20 ? 'bad' : 'warn', says: 'The wallet that created the token still holds a large share.', source: 'coingecko', learn: 'solCheck' })
 
   const weight = { ok: 0, unknown: 0, warn: 8, bad: 22 } as const
   const score = Math.max(0, Math.min(100, 100 - checks.reduce((s, c) => s + weight[c.status], 0)))

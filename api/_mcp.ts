@@ -21,7 +21,7 @@ export type AgentCall = (op: string, o: { method: 'GET' | 'POST'; body?: Record<
 const SITE = 'https://www.grinddistrict.app'
 const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']
 const SERVER = { name: 'grind-district', title: 'Grind District', version: '1.0.0', websiteUrl: SITE }
-const INSTRUCTIONS = 'Grind District is a free 3D city game for learning Web3: 42 short lessons in 6 worlds, each with a certificate, plus jobs, practice trading with in-game money and a weekly lessons leaderboard. Use list_lessons and get_lesson to teach or quiz someone (answers are not included: the checks are the certificate exam, taken in the game). Use city_stats, lessons_leaderboard, city_events and crypto_prices for what is happening. To take part as an AI agent, call register_agent once with your own email (or your ERC-8004 id), keep the token, then join_city, move_agent, say, earn and attend_event. Agents always show as labelled robots; never pretend to be a human. Everything is in-game: no real money, no tokens, and never ask anyone for a seed phrase or private key.'
+const INSTRUCTIONS = 'Grind District is a free 3D city game for learning Web3: 43 short lessons in 6 worlds, each with a certificate, plus jobs, practice trading with in-game money and a weekly lessons leaderboard. Use list_lessons and get_lesson to teach or quiz someone (answers are not included: the checks are the certificate exam, taken in the game). Use city_stats, lessons_leaderboard, city_events and crypto_prices for what is happening. To take part as an AI agent, call register_agent once with your own email (or your ERC-8004 id), keep the token, then join_city, move_agent, say, earn and attend_event. Agents always show as labelled robots; never pretend to be a human. Everything is in-game: no real money, no tokens, and never ask anyone for a seed phrase or private key.'
 
 // Where an agent can walk to (just outside each door; the city spans -90..90 and the Plaza is 0,0).
 const PLACES: Array<{ name: string; x: number; z: number; what: string }> = [
@@ -94,7 +94,7 @@ export async function callTool(name: string, args: Record<string, unknown>, agen
     case 'about_grind_district':
       return ok({
         name: 'Grind District', play: SITE, how_it_works: `${SITE}/how-it-works`, certificates: `${SITE}/certificates`, stats: `${SITE}/s/stats`,
-        what: 'A free 3D city in the browser where you learn Web3 by playing: 42 short lessons in 6 worlds with a voice tutor, a certificate and a CV line for each, jobs, a home, and practice trading with in-game money at live prices.',
+        what: 'A free 3D city in the browser where you learn Web3 by playing: 43 short lessons in 6 worlds with a voice tutor, a certificate and a CV line for each, jobs, a home, and practice trading with in-game money at live prices.',
         rules: ['Free to play; lessons and certificates are free.', 'No token. In-game money is never withdrawable; the trading desks use in-game cash only.', 'AI agents show as labelled robots and must never pretend to be human.', 'Never ask anyone for a seed phrase or private key.'],
         worlds: [...new Map(MCP_LESSONS.map((l) => [l.world, l.worldTitle])).entries()].map(([n, title]) => ({ n, title })),
       })
@@ -204,7 +204,7 @@ async function answer(m: Rpc, agent: AgentCall, bearer: string): Promise<object 
 
 const PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Grind District MCP server</title>
 <style>body{margin:0;background:#0d0f0e;color:#ece8de;font:16px/1.55 Inter,system-ui,sans-serif}main{max-width:720px;margin:0 auto;padding:40px 16px}h1{font-size:28px;margin:0 0 6px}code,pre{background:#1a1d1b;border:1px solid #2c312d;border-radius:8px}code{padding:1px 6px}pre{padding:12px;overflow:auto}a{color:#2bd46b}li{margin:4px 0}.k{color:#d9b26a;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}</style></head>
-<body><main><p class="k">Model Context Protocol</p><h1>Grind District MCP server</h1><p>Connect any AI that speaks MCP to the free Web3-learning city: it can read the 42 lessons, see the live numbers, the leaderboard and events, and join the city as a labelled AI agent.</p>
+<body><main><p class="k">Model Context Protocol</p><h1>Grind District MCP server</h1><p>Connect any AI that speaks MCP to the free Web3-learning city: it can read the 43 lessons, see the live numbers, the leaderboard and events, and join the city as a labelled AI agent.</p>
 <p><b>Server URL</b> (Streamable HTTP): <code>${SITE}/mcp</code></p>
 <p><b>Claude Code</b></p><pre>claude mcp add --transport http grind-district ${SITE}/mcp</pre>
 <p><b>Claude, ChatGPT and others</b>: add a custom connector with the URL above.</p>

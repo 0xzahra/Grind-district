@@ -43,7 +43,8 @@ export const CERT_COURSES: Record<string, string> = {
   "timePaths": "Time paths",
   "moneyPaths": "Money paths and risk sizing",
   "builderPaths": "Builder paths",
-  "swapFees": "Hidden swap fees"
+  "swapFees": "Hidden swap fees",
+  "solCheck": "Check a Solana token"
 }
 export const CERT_RANKS: string[] = ["Shrimp","Crab","Fish","Dolphin","Shark","Whale"]
 // Public CV line per course (SKILL_META.cv), shown on profiles only for a server-graded exam pass.
@@ -90,5 +91,6 @@ export const CERT_CV: Record<string, string> = {
   "timePaths": "Time paths — airdrops, testnets, bounties, ambassadors with realistic expectations",
   "moneyPaths": "Money paths — spot first, sizes every position",
   "builderPaths": "Builder paths — dApps, bots, AI tools, grants and hackathons",
-  "swapFees": "Hidden swap fees — prices a DEX swap from the receipt: pool fee, price impact, hook fees and gas"
+  "swapFees": "Hidden swap fees — prices a DEX swap from the receipt: pool fee, price impact, hook fees and gas",
+  "solCheck": "Check a Solana token — reads the mint and freeze authority, Token-2022 extras, pool liquidity and lock, age and holders before buying"
 }

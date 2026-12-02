@@ -208,7 +208,7 @@ The map can send you to every listed place, including Grind Park, the mall, the 
 
 ## 7. Learning: Campus and the six worlds
 
-42 courses on the Campus path. Each pass pays +$15 in-game, goes on the CV and gets a certificate.
+43 courses on the Campus path. Each pass pays +$15 in-game, goes on the CV and gets a certificate.
 
 | World | Theme | Missions | Reward |
 | --- | --- | --- | --- |

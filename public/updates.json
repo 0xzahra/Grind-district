@@ -817,6 +817,13 @@
       "title": "New: the Solana desk",
       "body": "Trade > Solana shows brand-new and trending Solana tokens with a safety check read live from CoinGecko and the Solana chain: who can print more, who can freeze your tokens, hidden fees, pool size and age. Practise spotting a rug pull with earned in-game cash.",
       "go": "panel:trade"
+    },
+    {
+      "id": "u1202-sol-check-lesson",
+      "title": "New lesson: Check a Solana token",
+      "body": "A 6-minute lesson in World 2's wallet missions: who can print more, who can freeze your tokens, hidden transfer fees, pool size and lock, age and holders. Then try it live on Trade > Solana.",
+      "go": "panel:learn",
+      "push": false
     }
   ]
 }

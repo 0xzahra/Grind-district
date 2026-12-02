@@ -475,6 +475,51 @@ const BASE_COURSES: Course[] = [
     ],
   },
   {
+    id: 'solCheck',
+    minutes: '6 min',
+    paragraphs: [
+      'Anyone can create a new token on Solana in seconds, for a few cents, on a launchpad. Thousands appear every day. Most are worth nothing within days, and many are built only to take buyers\' money. Before you buy one, read it. It takes two minutes, and every answer is public.',
+      'Every Solana token has a mint account: the record of the token itself on the chain. Two switches on it matter most. The mint authority: if it is still set, someone can create more tokens at any time and shrink the share of everyone who holds. The freeze authority: if it is set, someone can freeze the tokens in your wallet so you cannot sell. For a token meant to trade freely, both should say none.',
+      'Newer tokens may use Token-2022, a newer token program with optional extras. Some are harmless, such as the name and picture. Others change what happens to your tokens: a transfer fee takes a percentage of every transfer, a permanent delegate can move tokens out of any wallet, and a transfer hook runs extra code each time the token moves. These show on an explorer, never on the price chart.',
+      'Then the pool. A token is only worth what you can sell it for. Check the liquidity: in a pool holding $5,000, a $500 sale moves the price by about 17%. Check whether the liquidity is locked or burned: liquidity that is not locked can be pulled out by whoever added it, leaving holders with tokens nobody can buy. That is the classic rug pull.',
+      'Then the age and the people. Most rug pulls happen in the first day. If the top 10 wallets hold more than half the supply, a few sellers can crash the price. And if the wallet that created the token still holds a big share, ask why.',
+      'Where to read it: a block explorer such as Solana Explorer or Solscan shows the mint account and its two authorities. CoinGecko\'s on-chain pages show the pools, the liquidity, the lock and the holders. In this city, Trade > Solana reads all of it live for any token and turns it into plain checks. A good score is not a promise. A bad one is a strong reason to walk away.',
+      'Sources: the Solana token program and Token-2022 extension documentation, and CoinGecko\'s on-chain API documentation for token info (mint and freeze authority, holders) and pools (locked liquidity).',
+    ],
+    questions: [
+      {
+        prompt: 'A Solana token still has its mint authority set. That means:',
+        choices: ['The token is verified', 'Someone can still create more of it at any time', 'It can never be traded', 'Its price is fixed'],
+        answer: 1,
+        hint: 'Mint means create. While the authority is set, more can be printed.',
+      },
+      {
+        prompt: 'The freeze authority is on. What is the risk to you?',
+        choices: ['The tokens in your wallet could be frozen so you cannot sell', 'Lower fees', 'A safer token', 'None at all'],
+        answer: 0,
+        hint: 'Freeze: your tokens stop moving, by someone else\'s choice.',
+      },
+      {
+        prompt: 'A pool holds $5,000. Roughly how far does a $500 sale move the price?',
+        choices: ['Less than 1%', 'About 17%', 'Exactly 50%', 'Not at all'],
+        answer: 1,
+        hint: 'About $2,500 sits on each side. $500 against $3,000 is about a sixth.',
+      },
+      {
+        prompt: 'Why does it matter whether the liquidity is locked or burned?',
+        choices: ['It makes the token famous', 'Liquidity that is not locked can be pulled out, leaving holders unable to sell', 'It lowers the network fee', 'It changes the logo'],
+        answer: 1,
+        hint: 'A rug pull is the pool being pulled away.',
+      },
+      {
+        prompt: 'A token is 2 hours old, its top 10 wallets hold 70%, and it takes a 5% fee on every transfer. A sensible move?',
+        choices: ['Buy fast before it pumps', 'Walk away, or practise with in-game cash only', 'Borrow to buy more', 'Send your seed phrase to check it'],
+        answer: 1,
+        hint: 'Three red flags at once. Never share a seed phrase with anyone.',
+      },
+    ],
+  },
+  {
     id: 'records',
     minutes: '7 min',
     paragraphs: [
