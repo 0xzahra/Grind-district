@@ -31,7 +31,7 @@ const BUBBLE_MS = 7000
 const MAX_TEXT = 140
 
 export type Me = { name: string; username: string; body: BodyId; tint: number }
-type Wire = { id: string; name: string; username: string; body: BodyId; tint: number; x: number; z: number; yaw: number; moving: boolean; act?: Seat | null; vx?: number; vz?: number; room?: string; emote?: string }
+type Wire = { id: string; name: string; username: string; body: BodyId; tint: number; x: number; z: number; yaw: number; moving: boolean; act?: Seat | null; vx?: number; vz?: number; room?: string; emote?: string; t0?: number }
 type Peer = Wire & { room?: string; emote?: string; seating?: ReturnType<typeof createSeating>; actKey?: string; avatar: Avatar; tx: number; tz: number; vx: number; vz: number; seen: number; lastX: number; lastZ: number }
 /** room: '' in the city, else the shared room you are in ('room:gym', 'area:park') or one person's home
  * ('house:<host>', 'home:duplex:<host>'). You only see, hear and tap players in the same room. */
@@ -49,6 +49,8 @@ export type Net = {
   canVoice: () => boolean
   tick: (dt: number, me: MeNow) => void
   setMe: (me: Me) => void
+  /** Take the avatar back on this device after the same account joined on another one. */
+  playHere: () => void
   /** Peer under a ray (tap), or null. */
   /** Where a player is in the city right now (by username), or null if not in this city. */
   findPeer: (username: string) => { x: number; z: number } | null
@@ -153,6 +155,12 @@ export function createNet(options: {
   const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
   const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
   const id = crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`
+  // One account, one avatar: when the same account is signed in on two devices, the device that joined last keeps
+  // the avatar and the other steps out of the shared city (it can take it back with Play here). t0 says who joined
+  // last; everyone else also shows only the newest copy of an account while the older one steps out.
+  let t0 = Date.now()
+  let away = false
+  const account = (u: string) => { const v = clean(u).toLowerCase(); return v && v !== 'guest' ? v : '' }
   const peers = new Map<string, Peer>()
   let me = options.me
   let pos: MeNow = { x: 0, z: 0, yaw: 0, moving: false }
@@ -171,6 +179,19 @@ export function createNet(options: {
 
   const upsert = (wire: Wire) => {
     if (wire.id === id) return
+    const acct = account(String(wire.username ?? ''))
+    if (acct && acct === account(me.username)) {
+      // This account on another device: never draw it. If that device joined after this one, step out here.
+      if (!away && (Number(wire.t0) || 0) > t0) stepOut()
+      return
+    }
+    if (acct) {
+      for (const [otherId, other] of peers) {
+        if (otherId === wire.id || account(String(other.username ?? '')) !== acct) continue
+        if ((Number(wire.t0) || 0) < (Number(other.t0) || 0)) return // an older copy of someone already shown
+        drop(otherId)
+      }
+    }
     let peer = peers.get(wire.id)
     if (!peer || peer.body !== wire.body) {
       if (peer) options.scene.remove(peer.avatar.object)
@@ -186,7 +207,7 @@ export function createNet(options: {
       peers.set(wire.id, peer)
     }
     if (peer.tint !== wire.tint) peer.avatar.setStyle(wire.tint, false)
-    Object.assign(peer, { name: wire.name, username: wire.username, tint: wire.tint, yaw: wire.yaw, moving: wire.moving, room: typeof wire.room === 'string' ? wire.room.slice(0, 80) : '', emote: wire.emote === 'dance' ? 'dance' : '' })
+    Object.assign(peer, { t0: Number(wire.t0) || 0, name: wire.name, username: wire.username, tint: wire.tint, yaw: wire.yaw, moving: wire.moving, room: typeof wire.room === 'string' ? wire.room.slice(0, 80) : '', emote: wire.emote === 'dance' ? 'dance' : '' })
     peer.avatar.object.userData.dance = peer.emote === 'dance' ? 1 : 0
     // Synced actions: sit / lie / workout pose on the peer's rig.
     const act = wire.act && typeof wire.act.x === 'number' ? { x: +wire.act.x, z: +wire.act.z, yaw: +wire.act.yaw || 0, y: Math.min(1.2, Math.max(0, +wire.act.y || 0)), pose: (['sit', 'lie', 'workout'] as const).find((k) => k === wire.act!.pose) ?? 'sit' } : null
@@ -212,7 +233,13 @@ export function createNet(options: {
     peers.delete(peerId)
   }
 
-  const wire = (): Wire => ({ id, ...me, ...pos })
+  const wire = (): Wire => ({ id, ...me, ...pos, t0 })
+  /** Leave the shared city on this device (the same account joined on another one). */
+  function stepOut() {
+    away = true
+    void channel?.untrack()
+    window.dispatchEvent(new CustomEvent('gd:elsewhere'))
+  }
 
   if (url && key) {
     void import('@supabase/supabase-js')
@@ -267,11 +294,16 @@ export function createNet(options: {
           })
           .on('broadcast', { event: 'mkt' }, ({ payload }) => { if (payload && typeof payload === 'object' && JSON.stringify(payload).length < 600) options.onMarket?.(payload as Record<string, unknown>) })
           .on('presence', { event: 'leave' }, ({ key: gone }) => drop(String(gone)))
-          .on('presence', { event: 'sync' }, () => { options.onCount?.(Object.keys(room.presenceState()).length) })
+          .on('presence', { event: 'sync' }, () => {
+            // Count people, not tabs: the same account on two devices is one player.
+            const seen = new Set<string>()
+            for (const [k, metas] of Object.entries(room.presenceState() as Record<string, Array<{ u?: string }>>)) seen.add(account(String(metas[0]?.u ?? '')) || k)
+            options.onCount?.(seen.size)
+          })
           .subscribe((status) => {
             connected = status === 'SUBSCRIBED'
             options.onStatus(connected)
-            if (connected) {
+            if (connected && !away) {
               void room.track({ id, at: Date.now(), u: me.username })
               // Announce straight away so others see us without waiting for movement.
               void room.send({ type: 'broadcast', event: 'pos', payload: wire() })
@@ -325,6 +357,16 @@ export function createNet(options: {
     setMe(next) {
       me = next
     },
+    playHere() {
+      if (!away) return
+      away = false
+      t0 = Date.now() // now this device is the newest: the other one steps out when it hears from us
+      sentKey = ''
+      if (connected && channel) {
+        void channel.track({ id, at: Date.now(), u: me.username })
+        void channel.send({ type: 'broadcast', event: 'pos', payload: wire() })
+      }
+    },
     id: () => id,
     market(payload) {
       if (!connected || !channel) return
@@ -332,10 +374,12 @@ export function createNet(options: {
     },
     players() {
       const out: OnlinePlayer[] = []
+      const listed = new Set<string>([account(me.username)].filter(Boolean))
       const state = (channel?.presenceState() ?? {}) as Record<string, Array<{ id?: string; u?: string }>>
       for (const [key, metas] of Object.entries(state)) {
         if (key === id) continue
         const peer = peers.get(key), u = clean(String(metas[0]?.u ?? peer?.username ?? '')).toLowerCase()
+        if (account(u)) { if (listed.has(account(u))) continue; listed.add(account(u)) }
         out.push({ id: key, username: u, name: clean(peer?.name ?? '') || (u && u !== 'guest' ? u : 'Guest'), room: peer?.room ?? '', here: !!peer && (peer.room ?? '') === (pos.room ?? '') })
       }
       return out.sort((a, b) => Number(b.here) - Number(a.here) || a.name.localeCompare(b.name))
@@ -369,7 +413,7 @@ export function createNet(options: {
       pos = { ...self, vx: Math.round((self.vx ?? 0) * 100) / 100, vz: Math.round((self.vz ?? 0) * 100) / 100, x: Math.round(self.x * 100) / 100, z: Math.round(self.z * 100) / 100, yaw: Math.round(self.yaw * 100) / 100 }
       sendAcc += dt
       sinceSent += dt
-      if (connected && channel && sendAcc > 1 / SEND_HZ) {
+      if (connected && channel && !away && sendAcc > 1 / SEND_HZ) {
         sendAcc = 0
         // Moving: every tick. Standing: only when the pose, seat or facing changed, or as a heartbeat.
         const key = `${pos.moving ? 1 : 0}|${pos.act ? `${pos.act.x},${pos.act.z},${pos.act.pose}` : ''}|${Math.round(pos.yaw * 4)}|${Math.round(pos.x * 2)},${Math.round(pos.z * 2)}|${pos.room ?? ''}|${pos.emote ?? ''}`

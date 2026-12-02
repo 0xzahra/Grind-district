@@ -28,7 +28,7 @@ import { createAgentCompanion, createRemoteAgents } from './agent.ts'
 import { MAP_LIMIT, satelliteCanvas } from './minimap.ts'
 import { publishProfile, setCharacterSource } from './share.ts'
 import { startPrayerReminders } from './prayer.ts'
-import { startMoments, initCareer, renderCareer, renderFeed, onCareer, feedRankUp, getCareer, setStepSource, setUpgradeCard } from './career.ts'
+import { startMoments, initCareer, renderCareer, renderFeed, onCareer, feedRankUp, getCareer, setStepSource } from './career.ts'
 import { JOBS } from './careerData.ts'
 import { getNotes, markRead, setNoteFollow, mountNotifications, notify, onNotesChange, unreadCount } from './notify.ts'
 import { createDrone, releaseDrone, spinDrone } from './drones.ts'
@@ -818,9 +818,9 @@ const apiAgents = createRemoteAgents(scene)
     const sx = (x: number) => ((x - (cx - vw / 2)) / vw) * W, sy = (z: number) => ((z - (cz - vh / 2)) / vh) * H
     const base = () => {
       const sat = satelliteCanvas()
-      if (sat) { const k = sat.width / (2 * MAP_LIMIT); g.drawImage(sat, (cx - vw / 2 + MAP_LIMIT) * k, (cz - vh / 2 + MAP_LIMIT) * k, vw * k, vh * k, 0, 0, W, H) }
-      else { g.fillStyle = '#4b5a50'; g.fillRect(0, 0, W, H) }
-      g.fillStyle = 'rgba(6, 12, 9, 0.28)'; g.fillRect(0, 0, W, H)
+      // Daylight, like the city itself: the baked view a touch brighter, no dark wash over it.
+      if (sat) { const k = sat.width / (2 * MAP_LIMIT); g.filter = 'brightness(1.3) saturate(1.08)'; g.drawImage(sat, (cx - vw / 2 + MAP_LIMIT) * k, (cz - vh / 2 + MAP_LIMIT) * k, vw * k, vh * k, 0, 0, W, H); g.filter = 'none' }
+      else { g.fillStyle = '#b9c7a8'; g.fillRect(0, 0, W, H) }
     }
     const m = Math.round(Math.hypot(to.x - from.x, to.z - from.z))
     const words = document.createElement('div'); words.className = 'going-t'
@@ -867,7 +867,36 @@ const apiAgents = createRemoteAgents(scene)
       void callCab(spot, dest, by, then).then((ok) => { if (!ok) quickTravel(spot, then) })  // no road, or short of the fare
       return
     }
+    // Quick is for places close by (the owner's rule, 2 Dec): a long trek across the city is a Cab or a Premium
+    // ride, or a walk behind the gold marker.
+    const trek = Math.hypot(dest.x - pos.x, dest.z - pos.z)
+    if (!LEARN_SPOTS.test(spot.id) && !ride?.driving && !interiors.inside && !homes?.inside && !metro?.riding && inCity && trek > QUICK_MAX) { rideChoice(spot, dest, Math.round(trek), then); return }
     quickTravel(spot, then)
+  }
+  const QUICK_MAX = 55
+  // Learning is never behind a fare: Campus, its guide and Graduation stay one tap away from anywhere.
+  const LEARN_SPOTS = /^(learn|campus|campus-cafe|zahra|graduation)$/
+  const rideChoice = (spot: Hotspot, dest: { x: number; z: number }, metres: number, then?: () => void) => {
+    document.getElementById('gd-modal')?.remove()
+    const shade = document.createElement('div'); shade.className = 'gm-shade'; shade.id = 'gd-modal'
+    shade.setAttribute('role', 'dialog'); shade.setAttribute('aria-modal', 'true'); shade.setAttribute('aria-label', `Getting to ${spot.title}`)
+    const card = document.createElement('div'); card.className = 'gm-card ride-pick'
+    const close = () => shade.remove()
+    shade.onclick = (e) => { if (e.target === shade) close() }
+    const walk = () => { ui.close(); setCCRef?.(false); target = new THREE.Vector3(dest.x, 0, dest.z); ui.toast(`Walking to ${spot.title}: follow the gold marker. Any move of the stick takes over.`) }
+    const kick = document.createElement('p'); kick.className = 'gm-kick'; kick.textContent = `${metres} m away`
+    const title = document.createElement('h3'); title.className = 'gm-title'; title.textContent = `A long trek to ${spot.title}`
+    const sub = document.createElement('p'); sub.className = 'gm-sub'; sub.textContent = 'Quick travel is for places close by. Take a ride across the city, or walk there behind the gold marker.'
+    const opt = (label: string, note: string, cls: string, go: () => void) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = `gm-key ride-opt ${cls}`
+      const w = document.createElement('b'); w.textContent = label; const n = document.createElement('small'); n.textContent = note
+      b.append(w, n); b.onclick = () => { close(); go() }; return b
+    }
+    card.append(kick, title, sub,
+      opt(`Grind Cab · ${money(4)}`, 'A car picks you up at the kerb', 'gm-go', () => { void callCab(spot, dest, 'cab', then).then((ok) => { if (!ok) walk() }) }),
+      opt(`Grind Premium · ${money(9)}`, 'An executive car, door to door', '', () => { void callCab(spot, dest, 'premium', then).then((ok) => { if (!ok) walk() }) }),
+      opt('Walk there', 'Free: follow the gold marker', 'gm-ghost', () => walk()))
+    shade.append(card); document.body.append(shade)
   }
   const quickTravel = (spot: Hotspot, then?: () => void) => {
     if (interiors.inside) leaveRoom()
@@ -1247,6 +1276,53 @@ const apiAgents = createRemoteAgents(scene)
   document.querySelector('#cam-zoom-out')?.addEventListener('click', () => input.nudgeZoom(260))
   document.querySelector('#cam-orbit')?.addEventListener('click', () => input.nudgeLook(-150))
   document.querySelector('#cam-turn-left')?.addEventListener('click', () => input.nudgeLook(150))
+  // Body control: turn on the spot to face something (a mirror, a friend, the view). The body keys on the camera
+  // panel, the Controls page in the menu, or Q and R on a keyboard. Left is the player's own left.
+  let turnAnim = 0
+  const turnBody = (to: number) => {
+    if (seating.sitting || ride?.driving || metro?.riding) { ui.toast('Stand up first, then turn.'); return }
+    const from = faceYaw, d = Math.atan2(Math.sin(to - from), Math.cos(to - from)), t0 = performance.now()
+    cancelAnimationFrame(turnAnim)
+    const stepT = () => {
+      const k = Math.min(1, (performance.now() - t0) / 260), y = from + d * (1 - (1 - k) ** 3)
+      faceYaw = y
+      avatar.face(Math.sin(y), Math.cos(y), 1, true)
+      if (k < 1) turnAnim = requestAnimationFrame(stepT)
+    }
+    stepT()
+  }
+  const turnBy = (a: number) => turnBody(faceYaw + a)
+  const faceCamera = () => turnBody(Math.atan2(camera.position.x - avatar.object.position.x, camera.position.z - avatar.object.position.z))
+  document.querySelector('#cam-body-left')?.addEventListener('click', (e) => { e.stopPropagation(); turnBy(Math.PI / 4) })
+  document.querySelector('#cam-body-right')?.addEventListener('click', (e) => { e.stopPropagation(); turnBy(-Math.PI / 4) })
+  window.addEventListener('keydown', (e) => {
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement | null)?.closest?.('input, textarea, select, [contenteditable]')) return
+    const k = e.key.toLowerCase()
+    if (k === 'q') turnBy(Math.PI / 4); else if (k === 'r') turnBy(-Math.PI / 4)
+  })
+  // Controls (the menu key that was Shortcuts): view, body turning, then the keyboard list.
+  const paintControls = () => {
+    const box = document.getElementById('cc-ctl'); if (!box) return
+    const b = (svg: string, label: string, on: () => void, pressed?: boolean) => {
+      const k = document.createElement('button'); k.type = 'button'; k.innerHTML = svg; k.append(label)
+      if (pressed !== undefined) k.setAttribute('aria-pressed', String(pressed))
+      k.onclick = (e) => { e.stopPropagation(); on(); paintControls() }
+      return k
+    }
+    const row = (n: number, ...keys: HTMLElement[]) => { const r = document.createElement('div'); r.className = 'cc-ctl-row'; r.style.setProperty('--n', String(n)); r.append(...keys); return r }
+    const head = (t: string) => { const h = document.createElement('h4'); h.textContent = t; return h }
+    const view = document.createElement('div'), turn = document.createElement('div')
+    view.append(head('View'), row(2,
+      b(BEHIND.replace(' aria-hidden="true"', ''), 'Third person', () => setFirstPerson(false), !firstPerson),
+      b(EYE.replace(' aria-hidden="true"', ''), 'First person', () => setFirstPerson(true), firstPerson)))
+    if (!inPlace()) { const n = document.createElement('p'); n.className = 'cc-ctl-note'; n.textContent = 'First person works inside homes and places.'; view.append(n) }
+    const svgL = document.querySelector('#cam-body-left svg')?.outerHTML ?? '', svgR = document.querySelector('#cam-body-right svg')?.outerHTML ?? ''
+    turn.append(head('Turn your body'), row(3,
+      b(svgL, 'Left', () => turnBy(Math.PI / 4)),
+      b('<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M6.5 20a5.5 5.5 0 0 1 11 0"/></svg>', 'Face me', faceCamera),
+      b(svgR, 'Right', () => turnBy(-Math.PI / 4))))
+    box.replaceChildren(view, turn)
+  }
   // Dock active state follows whichever panel is open.
   const navButtons = [...document.querySelectorAll<HTMLButtonElement>('#nav .icon-btn')]
   for (const b of navButtons) b.addEventListener('click', () => { for (const o of navButtons) o.classList.toggle('active', o === b) })
@@ -1556,14 +1632,14 @@ const apiAgents = createRemoteAgents(scene)
     const hit = target.closest('button, a')
     // Buttons that open a sheet inside the control centre (Career, Feed, ...) must not close it: closing runs
     // closeSheet, so the sheet flashed open then vanished. Only close when the tap left no sheet open.
-    if (!hit || ['cc-keys', 'cc-bell', 'cc-status', 'cc-msg', 'cc-career', 'cc-feed', 'cc-needs'].includes(hit.id)) return
+    if (!hit || hit.closest('#cc-keylist') || ['cc-keys', 'cc-bell', 'cc-status', 'cc-msg', 'cc-career', 'cc-feed', 'cc-needs'].includes(hit.id)) return
     window.setTimeout(() => { if (ccSheet.hidden) setCC(false) }, 0)
   })
   window.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || document.body.classList.contains('rail-shut')) return
     if (!ccSheet.hidden) closeSheet(); else setCC(false)
   })
-  must('#cc-keys').addEventListener('click', () => { const list = must<HTMLElement>('#cc-keylist'); list.hidden = !list.hidden; must('#cc-keys').classList.toggle('on', !list.hidden) })
+  must('#cc-keys').addEventListener('click', () => { const list = must<HTMLElement>('#cc-keylist'); list.hidden = !list.hidden; must('#cc-keys').classList.toggle('on', !list.hidden); if (!list.hidden) paintControls() })
   // Messages tab: direct threads (server-side) plus a row into nearby chat.
   must('#cc-msg').addEventListener('click', () => void openInbox())
   mountMessages({
@@ -1658,18 +1734,19 @@ const apiAgents = createRemoteAgents(scene)
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') noteHome() })
   window.addEventListener('pagehide', noteHome)
   window.addEventListener('pagehide', () => markSeen())
-  setUpgradeCard(() => {
+  // Free Will lives on the Needs & mood page now (the owner's call, 2 Dec), at $100 in-game.
+  const freeWillCard = () => {
     const card = el('div', '', 'cr-card fw-card')
     const owned = ownsFreeWill()
     card.append(el('strong', `Free Will${owned ? ' · on' : ` · ${money(FREE_WILL_PRICE)} in-game`}`),
       el('p', 'City people live their own day (work, lunch, prayer, home), have moods and talk to you. Your character keeps working or studying while you are offline (up to 8 h of modest in-game pay).', 'cc-muted'))
     if (!owned) {
       const b = el('button', `Unlock for ${money(FREE_WILL_PRICE)} in-game`, 'cr-btn primary')
-      b.onclick = () => { const r = buyFreeWill(); ui.toast(r.ok ? r.message : `${r.message} Earn it in the city or add funds with a top-up.`); if (r.ok) window.dispatchEvent(new CustomEvent('gd:career', { detail: 'overview' })) }
+      b.onclick = () => { const r = buyFreeWill(); ui.toast(r.ok ? r.message : `${r.message} Earn it in the city or add funds with a top-up.`); if (r.ok) card.replaceWith(freeWillCard()) }
       card.append(b, el('p', 'Paid from your in-game balance. Top up from Balance if you need more.', 'cc-muted'))
     }
     return card
-  })
+  }
   setStepSource(() => { const st = nextStep(); return { ...st, run: () => runStep(st.go) } })
   runStepRef = runStep
   // Learn leads the menu: the next lesson (or the first one, with Zahra), with the CV and certificates behind it.
@@ -1686,7 +1763,7 @@ const apiAgents = createRemoteAgents(scene)
     else { learnGo = 'panel:profile'; if (t) t.textContent = 'Every course passed'; if (sub) sub.textContent = 'Your CV and certificates' }
     // Every key shows from the start (Boutique, Trade and Seasons used to wait for the first lesson), and the
     // Learn card is gone from the menu: the Next step pill and Campus lead to lessons.
-    for (const id of ['nav-boutique', 'nav-trade', 'nav-seasons']) { const b = document.getElementById(id); if (b) b.hidden = false }
+    for (const id of ['nav-boutique', 'nav-seasons']) { const b = document.getElementById(id); if (b) b.hidden = false }
     if (learnKey) learnKey.hidden = true
     const grid = document.querySelector('#nav .cc-grid')
     if (grid) grid.classList.toggle('few', [...grid.querySelectorAll<HTMLElement>('.cc-item')].filter((b) => !b.hidden).length <= 4)
@@ -1874,6 +1951,14 @@ const apiAgents = createRemoteAgents(scene)
     onlineChip.replaceChildren(now, rest)
     onlineChip.setAttribute('aria-label', `${onlineNow} online now${activeToday ? `, ${today} played today` : ''}${visitorsAll ? `, ${visitorsAll} visitors all time` : ''}`)
     onlineChip.title = `${onlineNow} in the city right now${activeToday ? ` · ${today} played today` : ''}${visitorsAll ? ` · ${visitorsAll.toLocaleString('en-US')} visitors all time` : ''}. Tap for city stats.`
+    // The count lives on the Players key in the menu now (the owner's call, 2 Dec): a green live badge.
+    const pk = document.getElementById('nav-players')
+    if (pk) {
+      let badge = pk.querySelector<HTMLElement>('.cc-live')
+      if (!badge) { badge = document.createElement('span'); badge.className = 'cc-live'; pk.querySelector('.cc-circle')?.append(badge) }
+      badge.textContent = onlineNow > 99 ? '99+' : String(onlineNow)
+      pk.setAttribute('aria-label', `Players: ${onlineNow} online now${activeToday ? `, ${today} played today` : ''}. Profiles, messages and home invites`)
+    }
   }
   // Tap: city stats under the pill. Stays open and refreshes on its own until you close it.
   const onlineCard = document.createElement('div'); onlineCard.id = 'online-card'; onlineCard.hidden = true
@@ -1950,7 +2035,8 @@ const apiAgents = createRemoteAgents(scene)
   window.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && !onlineCard.hidden) { event.preventDefault(); closeOnlineCard() }
   })
-  document.querySelector('#hud header')?.append(onlineChip)
+  // No Online pill on the HUD any more: the live count shows on the Players key, and the city stats open from the
+  // Players window.
   // Today's count loads a little after the city opens, then every ten minutes.
   window.setTimeout(() => { void loadOnlineStats(); window.setInterval(() => { if (!document.hidden) void loadOnlineStats() }, 600_000) }, 6000)
   document.body.append(onlineCard)
@@ -2005,6 +2091,15 @@ const apiAgents = createRemoteAgents(scene)
       paintChip()
       if (!onlineCard.hidden) paintOnlineCard(lastStats)
     },
+  })
+  // The same account joined on another device: this one steps out of the shared city so nobody sees two of you.
+  window.addEventListener('gd:elsewhere', () => {
+    if (document.getElementById('elsewhere')) return
+    const bar = document.createElement('div'); bar.id = 'elsewhere'; bar.className = 'elsewhere'; bar.setAttribute('role', 'status')
+    const txt = document.createElement('p'); txt.textContent = 'You are playing on another device, so this one has stepped out of the shared city.'
+    const go = document.createElement('button'); go.type = 'button'; go.className = 'primary'; go.textContent = 'Play here'
+    go.onclick = () => { net.playHere(); bar.remove(); ui.toast('You are back in the city on this device.') }
+    bar.append(txt, go); document.body.append(bar)
   })
   market.attach({ send: (m) => net.market(m), id: () => net.id() })
 
@@ -2062,6 +2157,8 @@ const apiAgents = createRemoteAgents(scene)
     toast: (t) => ui.toast(t),
     dance: () => { if (seating.sitting) seating.stand(); setDance(true); ui.toast('Dancing · move to stop') },
     pic: (u, name, size, here) => playerPic(u, name, size, here),
+    counts: () => ({ now: onlineNow, today: Math.max(activeToday, onlineNow) }),
+    stats: () => { document.getElementById('gd-modal')?.remove(); openOnlineCard() },
   })) }
   document.getElementById('nav-players')?.addEventListener('click', openPlayersPanel)
   window.addEventListener('gd:players', openPlayersPanel)
@@ -2267,7 +2364,7 @@ const apiAgents = createRemoteAgents(scene)
     travelTo(spot, () => enterRoom(spot))
   }
   must('#go-home').addEventListener('click', goHome)
-  must('#cc-needs').addEventListener('click', () => openSheet('Needs & mood', () => renderNeeds(sheetBody, goHome)))
+  must('#cc-needs').addEventListener('click', () => openSheet('Needs & mood', () => { renderNeeds(sheetBody, goHome); sheetBody.insertBefore(freeWillCard(), sheetBody.children[1] ?? null) }))
   onNeeds(() => { if (!document.body.classList.contains('rail-shut')) paintNeedsCard(must('#cc-needs')); if (!ccSheet.hidden && sheetBody.querySelector('.nd-mood')) renderNeeds(sheetBody, goHome) })
   window.addEventListener('keydown', (event) => {
     if (event.key === 'Home' && !ui.isOpen()) {
@@ -2539,7 +2636,7 @@ const apiAgents = createRemoteAgents(scene)
     const fare = tier === 'premium' ? 9 : 4
     const label = tier === 'premium' ? 'Grind Premium' : 'Grind Cab'
     const paid = spendInGame(fare, `${label} ride`, `To ${spot.title}`)
-    if (!paid.ok) { ui.toast(`${paid.message} No cab this time: straight there instead.`); return false }
+    if (!paid.ok) { ui.toast(`${paid.message} No ride this time.`); return false }
     ui.close(); setCCRef?.(false)
     const first = planRoute(pick, dest, world.obstacles, CITY_LIMIT - 1)?.[1] ?? dest
     await beginRide({ kind: 'car', model: tier === 'premium' ? 'executive' : 'familysedan', cab: tier, label, mode: 'free', temp: true, at: { x: pick.x, z: pick.z, heading: Math.atan2(first.x - pick.x, first.z - pick.z) } })

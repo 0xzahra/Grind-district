@@ -35,7 +35,7 @@ Add an entry at the END of `public/updates.json`:
 
 - Do not touch top-up, payments (the 5 USDC top-up), accounts, login or save code. Do not change the save format.
 - Graphics settings stay Low, Medium and High only.
-- Do not put the Balance pill back on the HUD; no balance reveal. The Online pill sits beside the Gallery key.
+- Do not put the Balance pill back on the HUD; no balance reveal. No Online pill on the HUD either: the live count sits on the Players key in the menu (owner, 2 Dec).
 - No XP or points shown anywhere: rewards show and give reputation only.
 - Do not replace the existing free clothes. No prediction markets.
 - The DeFi desk and Perps use earned in-game cash only, never top-ups.

@@ -18,6 +18,13 @@ const h = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): 
   const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n
 }
 const MEDAL = ['🥇', '🥈', '🥉']
+/** Players show by @username on the board (the owner's call: a username is unique, a display name is not). */
+const tag = (e: { name: string; user?: string }) => (e.user ? `@${e.user}` : e.name)
+/** "4 days 6 h" until the week's race closes. */
+const left = (end: number) => {
+  const ms = Math.max(0, end - Date.now()), d = Math.floor(ms / 86400000), hrs = Math.floor((ms % 86400000) / 3600000), m = Math.floor((ms % 3600000) / 60000)
+  return d ? `${d} day${d === 1 ? '' : 's'} ${hrs} h` : hrs ? `${hrs} h ${m} min` : `${m} min`
+}
 const day = (ms: number) => new Date(ms).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Africa/Lagos' })
 
 async function call(op: 'lb' | 'lb-claim'): Promise<Response | 'signin'> {
@@ -80,15 +87,13 @@ const tappable = (n: HTMLElement, user: string | undefined, name: string) => {
 function row(e: Entry, total: number): HTMLElement {
   const li = h('li', `lb-row${e.me ? ' me' : ''}`)
   const bar = h('div', 'lx-bar'); const fill = h('i'); fill.style.width = `${Math.round((e.passed / total) * 100)}%`; bar.append(fill)
-  const mid = h('div', 'lb-mid'); const nm = h('b', '', e.me ? `${e.name} (you)` : e.name)
+  const mid = h('div', 'lb-mid'); const nm = h('b', '', e.me ? `${tag(e)} (you)` : tag(e))
   if (e.verified) { const v = h('span', 'lb-ok', '✓'); v.title = `${e.verified} lesson${e.verified === 1 ? '' : 's'} checked by an exam graded on the server`; nm.append(' ', v) }
   mid.append(nm)
-  // The @username under the name: two players can share a display name, never a username.
-  if (e.user && e.user.toLowerCase() !== e.name.toLowerCase()) mid.append(h('small', 'lb-user', `@${e.user}`))
   mid.append(bar)
   li.append(h('span', 'lb-pos', `#${e.rank}`), mid, h('span', 'lb-n', `${e.passed}/${total}`))
   if (e.user) li.append(h('span', 'lb-chev'))
-  tappable(li, e.user, e.name)
+  tappable(li, e.user, tag(e))
   return li
 }
 
@@ -99,8 +104,8 @@ function podium(list: Win[], rewards: number[], empty: string): HTMLElement {
   for (const i of [1, 0, 2]) {
     const w = list[i]
     const step = h('div', `lb-step s${i + 1}${w ? '' : ' none'}${w?.me ? ' me' : ''}`)
-    step.append(h('span', 'lb-medal', MEDAL[i]!), h('b', '', w ? w.name : '—'), h('small', '', w ? `${w.gained} lesson${w.gained === 1 ? '' : 's'} this week${w.me ? ' · you' : ''}` : 'open'), h('em', '', money(rewards[i]!)))
-    if (w) tappable(step, w.user, w.name)
+    step.append(h('span', 'lb-medal', MEDAL[i]!), h('b', '', w ? tag(w) : '—'), h('small', '', w ? `${w.gained} lesson${w.gained === 1 ? '' : 's'} this week${w.me ? ' · you' : ''}` : 'open'), h('em', '', money(rewards[i]!)))
+    if (w) tappable(step, w.user, tag(w))
     box.append(step)
   }
   return box
@@ -124,12 +129,14 @@ export function renderLeaderboard(back: HTMLElement): HTMLElement {
     body.append(h('p', 'lb-sub', `This week's race · ${day(b.weekStart)} to ${day(b.weekEnd - 1)} · lessons passed this week`))
     body.append(podium(b.week, b.rewards, 'No lessons passed yet this week. The first pass takes the top step.'))
     if (b.weekMe) body.append(h('p', 'lb-week-me', b.weekMe.gained ? `You this week: ${b.weekMe.gained} lesson${b.weekMe.gained === 1 ? '' : 's'} · #${b.weekMe.rank} in the race` : `You this week: no lessons yet. Lessons passed before Monday count on the all-time list below, not in this week's race. Pass one now to get on the podium.`))
-    const rules = h('div', 'lb-rules')
-    rules.append(
-      h('b', '', 'Weekly prizes (in-game cash only)'),
-      h('span', '', `${MEDAL[0]} ${money(b.rewards[0]!)}   ${MEDAL[1]} ${money(b.rewards[1]!)}   ${MEDAL[2]} ${money(b.rewards[2]!)}`),
-      h('small', '', `The most lessons passed in the week wins. Weeks run Monday to Sunday (Nigeria time). The top 3 claim their prize here the following week, once each. First payout: ${day(b.firstPayout)}. No real money, no tokens.`),
-    )
+    // The prizes, at a glance: three prize chips, the time left, and how to win in three short steps.
+    const rules = h('div', 'lb-rules lb-rules2')
+    const top = h('div', 'lb-r-top'); top.append(h('b', '', '🏆 Weekly prizes'), h('span', 'lb-r-left', `Ends in ${left(b.weekEnd)}`))
+    const chips = h('div', 'lb-r-chips')
+    ;['1st', '2nd', '3rd'].forEach((place, i) => { const c = h('div', `lb-r-chip c${i + 1}`); c.append(h('span', '', `${MEDAL[i]} ${place}`), h('b', '', money(b.rewards[i]!))); chips.append(c) })
+    const how = h('ol', 'lb-r-how')
+    for (const line of ['Pass lessons this week', 'The most passes wins', 'Claim it here next week']) how.append(h('li', '', line))
+    rules.append(top, chips, how, h('small', '', `In-game cash only: no real money, no tokens. Each prize is claimed once.${b.firstPayout > Date.now() ? ` First payout ${day(b.firstPayout)}.` : ''}`))
     body.append(rules)
     if (b.lastWeek.length) { body.append(h('p', 'lb-sub', 'Last week’s winners')); body.append(podium(b.lastWeek, b.rewards, '')) }
     body.append(h('p', 'lb-sub lb-alltime', 'All time · every lesson you have ever passed'))
@@ -171,7 +178,7 @@ function drawBoard(c: HTMLCanvasElement, b: Board): void {
     g.fillStyle = grad; g.beginPath(); g.roundRect(x - 140, top, 280, hgt, [22, 22, 0, 0]); g.fill()
     g.textAlign = 'center'
     g.font = `400 84px ${FONT}`; g.fillText(MEDAL[i]!, x, top - 40)
-    g.fillStyle = '#ffffff'; g.font = `800 40px ${FONT}`; g.fillText(fit(g, w ? w.name : 'Open', 260), x, top + 70)
+    g.fillStyle = '#ffffff'; g.font = `800 40px ${FONT}`; g.fillText(fit(g, w ? tag(w) : 'Open', 260), x, top + 70)
     g.fillStyle = 'rgba(255,255,255,0.7)'; g.font = `600 30px ${FONT}`; g.fillText(w ? `${w.gained} lesson${w.gained === 1 ? '' : 's'}` : 'your spot?', x, top + 115)
     g.fillStyle = '#f2c96e'; g.font = `800 36px ${FONT}`; g.fillText(money(b.rewards[i]!), x, top + 170)
     g.textAlign = 'left'
@@ -201,7 +208,7 @@ function shareBoard(b: Board): void {
   const paint = () => drawBoard(cv, b)
   paint(); if (!logo.complete) logo.onload = paint
   const top = (b.lastWeek.length ? b.lastWeek : b.week)[0]
-  const text = () => top ? `${top.name} ${b.lastWeek.length ? 'won' : 'leads'} the Grind District lessons leaderboard${b.me ? `; I'm on ${b.me.passed} of ${b.total} lessons` : ''}. Free Web3 lessons, weekly prizes:` : 'The Grind District lessons leaderboard is open: free Web3 lessons, weekly prizes. Take the top step:'
+  const text = () => top ? `${tag(top)} ${b.lastWeek.length ? 'won' : 'leads'} the Grind District lessons leaderboard${b.me ? `; I'm on ${b.me.passed} of ${b.total} lessons` : ''}. Free Web3 lessons, weekly prizes:` : 'The Grind District lessons leaderboard is open: free Web3 lessons, weekly prizes. Take the top step:'
   const link = async () => { const { shareLink } = await import('./share.ts'); return shareLink('/', 'invite', getSave().username) }
   const file = () => new Promise<File | null>((ok) => cv.toBlob((bl) => ok(bl ? new File([bl], 'grind-district-leaderboard.png', { type: 'image/png' }) : null), 'image/png'))
   const keys = h('div', 'gm-keys')

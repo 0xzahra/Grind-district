@@ -778,6 +778,39 @@
       "title": "New: a 1-minute tour and AI agents on the front card",
       "body": "The front card is cleaner. Tap the moving phone to watch the 1-minute tour, or AI agents · MCP to plug your own AI into the city.",
       "push": false
+    },
+    {
+      "id": "u1202-one-of-you",
+      "title": "Fix: one of you in the city",
+      "body": "Signing in on a second device no longer puts two of you in the city. The newest device keeps your character; the other one shows Play here to take it back.",
+      "push": false
+    },
+    {
+      "id": "u1202-menu-controls",
+      "title": "Tidier menu: Controls, live count on Players",
+      "body": "Shortcuts is now Controls: first or third person, and turn your body to face a mirror or a friend (also on the camera keys, or Q and R). The online count sits on the Players key, Trade lives in your Wallet, and Free Will is on the Needs page for $100.",
+      "go": "players",
+      "push": false
+    },
+    {
+      "id": "u1202-board-usernames",
+      "title": "Leaderboard shows @usernames",
+      "body": "Players show by their @username, and the weekly prizes card shows the prizes, the time left and how to win.",
+      "go": "players",
+      "push": false
+    },
+    {
+      "id": "u1202-trek",
+      "title": "Long treks take a ride",
+      "body": "Quick travel is for places close by. For the far side of the city, take a Grind Cab or Premium, or walk behind the gold marker. Campus is always one tap away.",
+      "go": "panel:city",
+      "push": false
+    },
+    {
+      "id": "u1202-perps-any-coin",
+      "title": "New: perps and convert on any coin",
+      "body": "Search any coin in Perps and Convert, from ETHFI to brand-new tokens, at its live CoinGecko price. Practice only, with earned in-game cash.",
+      "go": "panel:trade"
     }
   ]
 }

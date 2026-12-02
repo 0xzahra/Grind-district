@@ -34,6 +34,9 @@ export type PlayersDeps = {
   dance?: () => void
   /** A player's picture: their character (messages.ts playerPic). */
   pic?: (username: string, name: string, size: number, here: boolean) => HTMLElement
+  /** Live counts (players online now, played today) and the city stats card. */
+  counts?: () => { now: number; today: number }
+  stats?: () => void
 }
 
 export function openPlayers(d: PlayersDeps): void {
@@ -49,12 +52,15 @@ export function openPlayers(d: PlayersDeps): void {
   t.append(count, el('h3', 'Players online', 'gm-title'))
   head.append(t, key('Close', 'gm-ghost', close))
   const where = el('p', '', 'gm-sub pl-where'), list = el('div', '', 'pl-list'), foot = el('div', '', 'pl-foot')
+  // The live counts that used to sit on the HUD pill, with the city stats one tap away.
+  const live = el('button', '', 'pl-live'); live.type = 'button'
+  live.onclick = () => { close(); d.stats?.() }
   // Two views: who is online now, and the lessons leaderboard (graduates first, then everyone on the way).
   const tabs = el('div', '', 'pl-tabs')
   const tOnline = key('Online now', 'pl-tab on', () => showOnline()), tBoard = key('🏆 Leaderboard', 'pl-tab', () => showBoard())
   tabs.append(tOnline, tBoard)
   const board = el('div', '', 'pl-board'); board.hidden = true
-  card.append(head, tabs, where, list, foot, board)
+  card.append(head, live, tabs, where, list, foot, board)
   shade.append(card); document.body.append(shade)
   let boardOn = false
   const showOnline = () => { boardOn = false; tOnline.classList.add('on'); tBoard.classList.remove('on'); board.hidden = true; where.hidden = list.hidden = foot.hidden = false; paint() }
@@ -67,6 +73,9 @@ export function openPlayers(d: PlayersDeps): void {
   const paint = () => {
     if (boardOn) return
     ;(t.lastElementChild as HTMLElement).textContent = 'Players online'
+    const c = d.counts?.()
+    live.hidden = !c
+    if (c) live.replaceChildren(el('i'), el('b', c.now.toLocaleString('en-US')), el('span', ` online now${c.today > c.now ? ` · ${c.today.toLocaleString('en-US')} played today` : ''}`), el('em', 'City stats ›'))
     const me = d.me(), home = d.atHome(), ps = d.players()
     where.textContent = d.online() ? `${roomLabel(d.myRoom(), me.username)}. Real players have a gold ring at their feet; residents do not.` : 'Not connected to the city right now, so other players cannot be seen. Check your connection.'
     list.replaceChildren()

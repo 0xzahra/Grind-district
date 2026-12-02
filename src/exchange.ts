@@ -9,7 +9,7 @@ import { hourly, hourlyBars, liveAt, liveChange, livePrice, wantFast } from './l
 import { barsFromSeries, candleChart, type CandleView } from './candleChart.ts'
 import { renderDefi } from './defi.ts'
 import { sharePnl, type PnlInfo } from './pnlCard.ts'
-import { moreCoins } from './anyCoin.ts'
+import { moreCoins, openCoinPerp, trackCoinPerps } from './anyCoin.ts'
 import { STABLES, stableAccrued, stableApr, stableLocked, stableStakes, stakeStable, unstakeStable, type StableId } from './stableEarn.ts'
 
 type Asset = { id: string; sym: string; name: string; tint: string; group: string; minRank: RankId; desk?: 'unit' | 'meme' }
@@ -523,7 +523,12 @@ export function renderExchange(desk: 'unit' | 'meme', hooks: { finish: (message:
     const coins = ASSETS.filter((a) => !a.desk)
     const a = asset(perpId)
     const pane = h('div', 'xch-pane')
-    pane.append(chips(coins, perpId, (x) => { perpId = x.id; result.textContent = ''; show() }), quote(a, `${a.name} perpetual`, `${a.sym}-PERP · mark price`))
+    // Any coin as a perpetual: CoinGecko search under the box, the ticket opens in its own window.
+    const find = h('input', 'xch-search') as HTMLInputElement; find.type = 'search'; find.placeholder = 'Search any coin for perps (ETHFI, PEPE…)'; find.setAttribute('aria-label', 'Search any coin for a perpetual')
+    const anyPerp = moreCoins((m) => hooks.finish(m), { pick: (c) => openCoinPerp(c, (m) => { hooks.finish(m); show() }), mine: false })
+    find.oninput = () => anyPerp.set(find.value)
+    trackCoinPerps()
+    pane.append(find, anyPerp.box, chips(coins, perpId, (x) => { perpId = x.id; result.textContent = ''; show() }), quote(a, `${a.name} perpetual`, `${a.sym}-PERP · mark price`))
     if (locked(a)) pane.append(note(`${a.sym}-PERP opens at ${rankLabel(a)}.`))
     else {
       const ticket = h('div', 'xch-ticket')
@@ -556,7 +561,7 @@ export function renderExchange(desk: 'unit' | 'meme', hooks: { finish: (message:
       book.replaceChildren(h('h3', 'xch-group', `Open positions${list.length ? ` · ${list.length}/${MAX_PERPS}` : ''}`))
       if (!list.length) { book.append(note('No open positions. Pick a market, a side and a leverage above.')); return }
       for (const p of list) {
-        const m = asset(p.coin), card = h('div', 'xch-pos'), top = h('div', 'xch-pos-top'), names = h('div', 'xch-names'), pnl = h('b', 'xch-pnl'), grid = h('dl', 'xch-preview'), mark = h('dd')
+        const m: Asset = p.coin.startsWith('cg:') ? { ...ASSETS[0]!, id: p.coin, sym: p.sym ?? '?', name: p.name ?? p.sym ?? '', tint: '#8c7cf0', desk: undefined } : asset(p.coin), card = h('div', 'xch-pos'), top = h('div', 'xch-pos-top'), names = h('div', 'xch-names'), pnl = h('b', 'xch-pnl'), grid = h('dl', 'xch-preview'), mark = h('dd')
         names.append(h('b', '', `${m.sym}-PERP`), h('small', `xch-tag ${p.side}`, `${p.side === 'long' ? 'Long' : 'Short'} ${p.lev}x`))
         top.append(icon(m), names, pnl)
         grid.append(h('dt', '', 'Size'), h('dd', '', money(p.margin * p.lev)), h('dt', '', 'Margin'), h('dd', '', money(p.margin)), h('dt', '', 'Entry'), h('dd', '', coinPrice(p.entry)), h('dt', '', 'Mark'), mark, h('dt', '', 'Liquidation'), h('dd', '', coinPrice(liqPrice(p))))
@@ -625,6 +630,11 @@ export function renderExchange(desk: 'unit' | 'meme', hooks: { finish: (message:
       go.textContent = `Convert ${from.sym} to ${to.sym}`
       go.disabled = value < 1
     })
+    // Any coin: convert cash into (or back out of) anything CoinGecko lists, through the same practice ticket as Spot.
+    const find = h('input', 'xch-search') as HTMLInputElement; find.type = 'search'; find.placeholder = 'Convert to any coin (ETHFI, PEPE…)'; find.setAttribute('aria-label', 'Search any coin to convert')
+    const anyConv = moreCoins((m) => hooks.finish(m))
+    find.oninput = () => anyConv.set(find.value)
+    pane.prepend(find, anyConv.box)
     pane.append(ticket, result, note('Converting (a swap) changes one asset straight into another at the current practice prices.'), courses(['stables', 'liquidity', 'defi']))
     return pane
   }

@@ -9,7 +9,7 @@ import { getCareer, jobLevel } from './career.ts'
 import { JOBS } from './careerData.ts'
 import { money } from './logic.ts'
 
-export const FREE_WILL_PRICE = 2500
+export const FREE_WILL_PRICE = 100
 const LABEL = 'Unlocked Free Will'
 const ownKey = () => `${slotKey()}.freewill`
 const seenKey = () => `${slotKey()}.lastSeen`
