@@ -735,6 +735,12 @@
       "body": "Topping up now goes in three plain steps: pick a coin, pick how much, then pay. You see exactly what you receive before you pay.",
       "go": "balance",
       "push": false
+    },
+    {
+      "id": "u1202-road-corners",
+      "title": "Neater road corners at the roundabout",
+      "body": "Where each street meets the roundabout, the kerbs now curve round the corner, and the odd dark patches of road beside the crossings are gone.",
+      "push": false
     }
   ]
 }

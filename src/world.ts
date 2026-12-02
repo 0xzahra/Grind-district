@@ -5,7 +5,7 @@ import { LOOK, lightBudget } from './lookPalette.ts'
 import { liteOn } from './deviceTier.ts'
 import { CITY_LIMIT, type Obstacle } from './physics.ts'
 import * as THREE from 'three'
-import { FLARE, FOOTPRINTS, LANE_INNER, LANE_OUTER, RING_IN, RING_OUT, ROAD_END, ROAD_HALF, SIDE_LINES, SIDE_RECTS, TURN_C, TURN_R } from './lanes.ts'
+import { FLARE, FOOTPRINTS, LANE_INNER, LANE_OUTER, MOUTH, MOUTH_R, RING_IN, RING_OUT, ROAD_END, ROAD_HALF, SIDE_LINES, SIDE_RECTS, TURN_C, TURN_R } from './lanes.ts'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { createArchitecture, type Facade, type Style } from './architecture.ts'
 import { buildShowroom } from './showcase.ts'
@@ -794,9 +794,17 @@ export function createWorld(options: {
       // not a leftover band of paving. All four mouths share this join.
       fillRect({ x: 0, z: 0, hx: RING_OUT + 1.8, hz: ROAD_HALF })
       fillRect({ x: 0, z: 0, hx: ROAD_HALF, hz: RING_OUT + 1.8 })
+      // Curved corners where each arm joins: asphalt from the road edge round to the ring, bounded by the kerb's
+      // curve (MOUTH_R), so nothing spills past the kerbs. Points are (along the arm, to the side) in arm space.
       for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) for (const sgn of [-1, 1]) {
-        const cx = dx * (RING_OUT + 0.6) + (dx ? 0 : sgn * (ROAD_HALF + 0.6)), cz = dz * (RING_OUT + 0.6) + (dz ? 0 : sgn * (ROAD_HALF + 0.6))
-        g.beginPath(); g.arc(mid + cx * scale, mid + cz * scale, 1.6 * scale, 0, Math.PI * 2); g.fill()
+        const at = (along: number, side: number) => [mid + (dx * along - dz * side * sgn) * scale, mid + (dz * along + dx * side * sgn) * scale] as const
+        const cs = ROAD_HALF + MOUTH_R, k = RING_OUT / (RING_OUT + MOUTH_R)
+        g.beginPath(); g.moveTo(...at(MOUTH, ROAD_HALF))
+        g.lineTo(...at(RING_OUT - 1, ROAD_HALF)); g.lineTo(...at((RING_OUT - 1) * k * 0.98, cs * k * 1.02)); g.lineTo(...at(MOUTH * k, cs * k))
+        // Back along the kerb curve to the road edge: from the ring's tangent point round the corner's centre.
+        const a0 = Math.atan2(cs * k - cs, MOUTH * k - MOUTH), a1 = Math.atan2(ROAD_HALF - cs, 0)
+        for (let i = 1; i <= 12; i++) { const a = a0 + (a1 - a0) * (i / 12); g.lineTo(...at(MOUTH + Math.cos(a) * MOUTH_R, cs + Math.sin(a) * MOUTH_R)) }
+        g.closePath(); g.fill()
       }
       // Arm centre dashes sit on the recut mouths (the footway ring had covered the earlier stroke).
       g.strokeStyle = 'rgba(230, 236, 232, 0.5)'

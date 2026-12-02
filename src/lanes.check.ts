@@ -55,7 +55,7 @@ if (failed) {
 console.log('lanes ok: no lane point inside any building footprint')
 // Roundabout transfers (traffic.ts): every ring route stays on the ring asphalt and clear of every building.
 {
-  const { ringRoute, RING_IN, RING_OUT } = await import('./lanes.ts')
+  const { ringRoute, RING_IN, RING_OUT, onMouth } = await import('./lanes.ts')
   let bad = 0
   for (let from = 0; from < 4; from += 1) for (let to = 0; to < 4; to += 1) {
     if (from === to) continue
@@ -63,8 +63,8 @@ console.log('lanes ok: no lane point inside any building footprint')
       const hit = insideFootprint(p.x, p.z, 1.0)
       if (hit) { bad += 1; console.error(`ring ${from}->${to} at (${p.x.toFixed(1)}, ${p.z.toFixed(1)}) touches ${hit.label}`) }
       const r = Math.hypot(p.x, p.z)
-      const onArm = Math.abs(p.x) < ROAD_HALF + 2 || Math.abs(p.z) < ROAD_HALF + 2 // flared entry mouths
-      if (r < RING_IN + 0.9 || (r > RING_OUT - 0.9 && !onArm)) { bad += 1; console.error(`ring ${from}->${to} leaves the ring asphalt at r=${r.toFixed(2)}`) }
+      // Off the ring's lanes a car (1.8 m wide) must be on a junction's asphalt, its curved corners included.
+      if (r < RING_IN + 0.9 || (r > RING_OUT - 0.9 && !onMouth(p.x, p.z, 0.9))) { bad += 1; console.error(`ring ${from}->${to} leaves the ring asphalt at r=${r.toFixed(2)}`) }
     }
   }
   if (bad) (globalThis as unknown as { process: { exit(n: number): void } }).process.exit(1)

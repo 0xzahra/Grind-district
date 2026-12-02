@@ -3,7 +3,7 @@ import { type CarKind } from './cars.ts'
 import { createFineFleet } from './fineFleet.ts'
 import type { Graphics } from './logic.ts'
 import type { Obstacle } from './physics.ts'
-import { FLARE, RING_IN, RING_OUT, ROAD_HALF, TURN_C, TURN_R } from './lanes.ts'
+import { FLARE, MOUTH, MOUTH_ANG, MOUTH_R, RING_IN, RING_OUT, ROAD_HALF, TURN_C, TURN_R } from './lanes.ts'
 import { pbrSet } from './pbrTex.ts'
 
 /**
@@ -38,7 +38,9 @@ export function createStreetscape(scene: THREE.Scene, o: { obstacles: Obstacle[]
 
   // Arms of the cross road, from the roundabout's outer edge to where each turning circle flares out.
   const arms = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const
-  const A0 = RING_OUT + 1.6, A1 = FLARE, LEN = A1 - A0, MID = (A0 + A1) / 2
+  const A0 = RING_OUT + 1.6, A1 = FLARE
+  // Kerbs and pavements run from the curved corner at the ring (MOUTH) out to the turning circle.
+  const LEN = A1 - MOUTH, MID = (MOUTH + A1) / 2
   const along = (dx: number, dz: number, t: number, side: number) => ({ x: dx * t - dz * side, z: dz * t + dx * side, ry: dx ? 0 : Math.PI / 2 })
 
   // Kerbs (granite, 15 cm) and paver sidewalks on both sides of every arm.
@@ -59,10 +61,24 @@ export function createStreetscape(scene: THREE.Scene, o: { obstacles: Obstacle[]
   // Roundabout: granite kerbs on both edges of the ring (gaps where the arms join), dashed give-way lines at
   // every entry, zebra crossings on each arm just outside the ring, pedestrian signals beside them.
   const ringKerb: T[] = []
-  for (const [r, n] of [[RING_IN - 0.05, 72], [RING_OUT + 0.05, 92]] as const) for (let a = 0; a < n; a++) {
-    const ang = ((a + 0.5) / n) * Math.PI * 2, x = Math.cos(ang) * r, z = Math.sin(ang) * r
-    if (r > RING_IN && (Math.abs(x) < ROAD_HALF + 1.4 || Math.abs(z) < ROAD_HALF + 1.4)) continue
-    ringKerb.push({ x, z, y: 0.07, ry: -ang, sx: 0.18, sz: (Math.PI * 2 * r) / n + 0.02 })
+  const arc = (cx: number, cz: number, r: number, from: number, to: number, n: number) => {
+    for (let k = 0; k < n; k++) {
+      const ang = from + ((k + 0.5) / n) * (to - from)
+      ringKerb.push({ x: cx + Math.cos(ang) * r, z: cz + Math.sin(ang) * r, y: 0.07, ry: -ang, sx: 0.18, sz: (Math.abs(to - from) * r) / n + 0.02 })
+    }
+  }
+  arc(0, 0, RING_IN - 0.05, 0, Math.PI * 2, 72)
+  // The outer kerb runs unbroken from one junction's curved corner to the next (no gaps, no stray asphalt).
+  for (let q = 0; q < 4; q++) arc(0, 0, RING_OUT + 0.05, q * Math.PI / 2 + MOUTH_ANG, (q + 1) * Math.PI / 2 - MOUTH_ANG, 18)
+  // The curved corners: each turns from the ring's edge into the arm's straight kerb.
+  for (const [dx, dz] of arms) for (const sgn of [-1, 1]) {
+    const cs = ROAD_HALF + MOUTH_R, cx = dx * MOUTH - dz * cs * sgn, cz = dz * MOUTH + dx * cs * sgn
+    const k = RING_OUT / (RING_OUT + MOUTH_R), px = dx * MOUTH * k - dz * cs * k * sgn, pz = dz * MOUTH * k + dx * cs * k * sgn
+    const lx = dx * MOUTH - dz * ROAD_HALF * sgn, lz = dz * MOUTH + dx * ROAD_HALF * sgn
+    let a0 = Math.atan2(pz - cz, px - cx), a1 = Math.atan2(lz - cz, lx - cx)
+    while (a1 - a0 > Math.PI) a1 -= Math.PI * 2
+    while (a0 - a1 > Math.PI) a1 += Math.PI * 2
+    arc(cx, cz, MOUTH_R - 0.08, a0, a1, 8)
   }
   // Turning circles at the arm ends: the kerb follows the circle round its far side, from one straight kerb to
   // the other, so each road visibly ends in a drop-off loop in front of the paved forecourt.

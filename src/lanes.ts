@@ -15,6 +15,23 @@ export const TURN_C = 32.6
 export const TURN_R = 4
 export const FLARE = TURN_C - Math.sqrt(TURN_R ** 2 - ROAD_HALF ** 2) // 30.2
 export const ROAD_END = TURN_C + TURN_R // the far edge of the turning circle (36.6)
+// Where an arm meets the roundabout the kerb turns the corner on a curve of radius MOUTH_R, like a real junction,
+// instead of the asphalt spilling past the kerb line. MOUTH is the distance along the arm where that curve starts
+// (the straight kerb and pavement run from there out to FLARE); the curve meets the ring's outer edge MOUTH_ANG
+// (radians) to the side of the arm's centre line.
+export const MOUTH_R = 2
+export const MOUTH = Math.sqrt((RING_OUT + MOUTH_R) ** 2 - (ROAD_HALF + MOUTH_R) ** 2) // 21.6
+export const MOUTH_ANG = Math.atan2(ROAD_HALF + MOUTH_R, MOUTH)
+/** True if (x, z) is on asphalt where an arm meets the ring, curved corners included (for the lane checks). */
+export function onMouth(x: number, z: number, margin = 0): boolean {
+  for (const a of ARMS) {
+    const along = x * a.ax + z * a.az, lat = Math.abs(-x * a.az + z * a.ax)
+    if (along < RING_IN || along > MOUTH + 0.5) continue
+    if (lat <= ROAD_HALF - margin) return true
+    if (lat <= ROAD_HALF + MOUTH_R && along <= MOUTH && Math.hypot(along - MOUTH, lat - (ROAD_HALF + MOUTH_R)) >= MOUTH_R + margin) return true
+  }
+  return false
+}
 export const ARMS = [
   { ax: 1, az: 0 },
   { ax: -1, az: 0 },
