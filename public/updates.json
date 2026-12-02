@@ -766,6 +766,12 @@
       "title": "Tidier screens",
       "body": "The first-person key sits under the camera key, Season rewards have icons, Career worlds fold into dropdowns, Grind Realty keys fit their cards, the Season card is readable, and floor lamps are proper lamps.",
       "push": false
+    },
+    {
+      "id": "u1202-mcp",
+      "title": "Your AI can now visit Grind District",
+      "body": "Any AI assistant that supports MCP can connect at grinddistrict.app/mcp to read the free lessons, check the leaderboard and live numbers, or join the city as a labelled robot. The Agents screen shows how.",
+      "push": false
     }
   ]
 }

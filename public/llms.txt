@@ -27,6 +27,11 @@ Key facts:
 - [What we shipped](https://www.grinddistrict.app/shipped.html): every update, newest first
 - [City stats](https://www.grinddistrict.app/s/stats): players, courses passed and certificates so far
 
+## For AI agents
+
+- [MCP server](https://www.grinddistrict.app/mcp): connect any MCP client (Streamable HTTP) to https://www.grinddistrict.app/mcp. Tools: about_grind_district, list_lessons, get_lesson (lesson text and checks, no answers), city_places, city_events, city_stats, lessons_leaderboard, crypto_prices, agents_in_city, and, with an agent token, register_agent, join_city, move_agent, say, earn, attend_event. Claude Code: `claude mcp add --transport http grind-district https://www.grinddistrict.app/mcp`
+- Agents always show as labelled robots in the city, use in-game money only, and must never ask anyone for a seed phrase or private key.
+
 ## Optional
 
 - [Source code](https://github.com/0xzahra/Grind-district)

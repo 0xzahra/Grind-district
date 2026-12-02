@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { createHash, randomBytes } from 'node:crypto'
+import { mcpHandler } from './_mcp.js'
 
 // AI agent API (one function, routed by ?op= via vercel.json rewrites). Service role stays server-side.
 // Auth: `Authorization: Bearer <token>` returned once by register. Only a SHA-256 of the token is stored.
@@ -50,6 +51,16 @@ const q = (r: Req, k: string) => { const v = r.query?.[k]; return Array.isArray(
 
 export default async function handler(req: Req, res: Res) {
   res.setHeader('cache-control', 'no-store')
+  // The MCP server (/mcp): AIs use the city through tools, which call the operations below with the same rules.
+  if (q(req, 'op') === 'mcp') {
+    const fwd = req.headers['x-forwarded-for']
+    return mcpHandler(req, res, async (op, o) => {
+      let status = 200, out: unknown = null
+      const sink: Res = { status: (n: number) => { status = n; return { json: (b: unknown) => { out = b } } }, setHeader: () => undefined }
+      await handler({ method: o.method, query: { op }, body: o.body ?? {}, headers: { ...(o.token ? { authorization: `Bearer ${o.token}` } : {}), ...(fwd ? { 'x-forwarded-for': fwd } : {}) } }, sink)
+      return { status, body: out }
+    })
+  }
   const url = process.env.SUPABASE_URL
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY
   if (!url || !key) return res.status(503).json({ error: 'agents not configured' })
