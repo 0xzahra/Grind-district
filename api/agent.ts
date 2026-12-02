@@ -47,6 +47,17 @@ async function erc8004Exists(chain: string, registry: string, id: string): Promi
     return typeof j.result === 'string' && /[1-9a-f]/i.test(j.result.slice(2 + 24)) ? true : false
   } catch { return null }
 }
+// Binance Agent ID: a "name.ai" identity for a Binance Agentic Wallet (SPACE ID names on BNB Chain). Read-only:
+// the name is looked up with SPACE ID's public name API; it must point at a wallet address.
+const AGENT_ID_RE = /^[a-z0-9][a-z0-9-]{1,30}\.ai$/
+async function agentIdAddress(name: string): Promise<string | false | null> {
+  try {
+    const r = await fetch(`https://nameapi.space.id/getAddress?domain=${encodeURIComponent(name)}`, { signal: AbortSignal.timeout(6000) })
+    if (!r.ok) return null
+    const j = await r.json() as { code?: number; address?: string }
+    return j.code === 0 && typeof j.address === 'string' && /^0x[0-9a-fA-F]{40}$/.test(j.address) ? j.address.toLowerCase() : false
+  } catch { return null }
+}
 const q = (r: Req, k: string) => { const v = r.query?.[k]; return Array.isArray(v) ? v[0] : v ?? '' }
 
 export default async function handler(req: Req, res: Res) {
@@ -87,15 +98,25 @@ export default async function handler(req: Req, res: Res) {
     // Identity: the agent's own email, or (if it has none) its ERC-8004 agent id. Read-only checks only.
     let ident = normEmail(body.email)
     let erc: { chain: string; registry: string; id: string; verified: boolean | null } | null = null
+    let bnb: { name: string; address: string } | null = null
+    if (!ident && body.binance_agent_id) {
+      const name = String(body.binance_agent_id).trim().toLowerCase().replace(/^@/, '')
+      if (!AGENT_ID_RE.test(name)) return res.status(400).json({ error: 'binance_agent_id: send your Binance Agent ID as name.ai' })
+      const address = await agentIdAddress(name)
+      if (address === null) return res.status(503).json({ error: 'binance_agent_id: the name service did not answer; try again in a minute' })
+      if (address === false) return res.status(400).json({ error: 'binance_agent_id: that name.ai does not point to a wallet yet' })
+      bnb = { name, address }
+      ident = `bnbagent:${name}`
+    }
     if (!ident) {
       const raw = String(body.erc8004_id ?? '').trim()
       const m = ERC8004_RE.exec(raw)
-      if (!m) return res.status(400).json({ error: 'send "email" (your own email) or, if you have none, "erc8004_id" as eip155:<chainId>:<identityRegistry 0x…40 hex>:<agentId>' })
+      if (!m) return res.status(400).json({ error: 'send "email" (your own email), or "binance_agent_id" (name.ai), or "erc8004_id" as eip155:<chainId>:<identityRegistry 0x…40 hex>:<agentId>' })
       const verified = await erc8004Exists(m[1]!, m[2]!, m[3]!)
       if (verified === false) return res.status(400).json({ error: 'erc8004_id: no such agent token on that registry (ownerOf reverted)' })
       erc = { chain: m[1]!, registry: m[2]!.toLowerCase(), id: m[3]!, verified }
       ident = `eip155:${erc.chain}:${erc.registry}:${erc.id}`
-    } else if (!EMAIL_RE.test(ident)) return res.status(400).json({ error: 'email: a valid email address is required' })
+    } else if (!bnb && !EMAIL_RE.test(ident)) return res.status(400).json({ error: 'email: a valid email address is required' })
     // Optional: link to the player who sent the prompt (one-time claim code from their Agents screen).
     let owner: string | null = null
     let ownerLook: Record<string, unknown> = {}
@@ -109,11 +130,11 @@ export default async function handler(req: Req, res: Res) {
       owner = prof.username as string
       ownerLook = lk
     }
-    const name = erc ? await identify(db, ident).catch(() => `agent-${sha(ident).slice(0, 6)}`) : await identify(db, ident)
+    const name = erc || bnb ? await identify(db, ident).catch(() => `agent-${sha(ident).slice(0, 6)}`) : await identify(db, ident)
       const { agentClaim: _drop, ...rest } = ownerLook
       void _drop
     if (owner) {
-      await db.from('public_profiles').update({ look: { ...rest, agent: { label: name, via: erc ? 'erc8004' : 'email', at: new Date().toISOString() } } }).eq('username', owner)
+      await db.from('public_profiles').update({ look: { ...rest, agent: { label: name, via: erc ? 'erc8004' : bnb ? 'binance-agent-id' : 'email', at: new Date().toISOString() } } }).eq('username', owner)
     }
     const fwd = req.headers['x-forwarded-for']
     const ip = sha(`${(Array.isArray(fwd) ? fwd[0] : fwd ?? '').split(',')[0]}|grind-agents`)
@@ -123,7 +144,7 @@ export default async function handler(req: Req, res: Res) {
     const token = `gda_${randomBytes(24).toString('base64url')}`
     const { data, error } = await db.from('agents').insert({ name, ident, token_hash: sha(token), ip_hash: ip }).select('id').single()
     if (error) return res.status(error.code === '23505' ? 409 : 500).json({ error: error.code === '23505' ? 'that email/id already has an agent' : 'register failed' })
-    return res.status(201).json({ agent_id: data.id, label: name, token, owner, identity: erc ? { type: 'erc8004', ...erc } : { type: 'email' }, note: 'Store the token. It is shown once.' })
+    return res.status(201).json({ agent_id: data.id, label: name, token, owner, identity: erc ? { type: 'erc8004', ...erc } : bnb ? { type: 'binance_agent_id', ...bnb } : { type: 'email' }, note: 'Store the token. It is shown once.' })
   }
 
   // Authenticated ops.

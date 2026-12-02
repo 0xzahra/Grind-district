@@ -35,6 +35,7 @@ import { PLACES, placeNodes, casinoNodes, wellnessNodes, buyAt } from './places.
 import { marketNodes, hostNodes } from './town.ts'
 import { homesNodes } from './homesShop.ts'
 import { lifeLesson, lifeList } from './lifeLessons.ts'
+import { askZahraKey } from './askZahra.ts'
 import { referralNodes } from './referrals.ts'
 import { seasonsNodes } from './seasons.ts'
 import { diplomaNodes } from './diploma.ts'
@@ -819,7 +820,7 @@ export function mountUi(
           if (i === cards.length - 1 && sources) cardBox.append(para(sources, 'muted'))
         }
         paint(0)
-        wrap.append(cardBox, button(passed ? 'Jump to the exercises' : 'Skip to the certificate check', 'ghost', () => showExercise(0)), advice())
+        wrap.append(cardBox, askZahraKey(id, SKILL_META[id].title), button(passed ? 'Jump to the exercises' : 'Skip to the certificate check', 'ghost', () => showExercise(0)), advice())
         body.replaceChildren(wrap)
         toTop()
       }

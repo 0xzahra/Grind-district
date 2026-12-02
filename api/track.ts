@@ -23,6 +23,11 @@ export default async function handler(req: Req, res: Res) {
   if (typeof req.query?.op === 'string' && req.query.op.startsWith('cg-')) return coingeckoHandler(req, res as never)
   // The Grind Art Gallery's exhibition, read live from Ethereum (see _gallery.ts).
   if (req.query?.op === 'gallery') return galleryHandler(req, res as never)
+  // Which optional features are switched on (no secrets): the game shows Ask Zahra only when NEAR AI is set up.
+  if (req.query?.op === 'features') {
+    res.setHeader?.('cache-control', 'public, max-age=60, s-maxage=300')
+    return res.status(200).json({ askZahra: !!process.env.NEARAI_API_KEY })
+  }
   if (req.method === 'GET' && req.query?.op === 'stats') {
     // Public aggregate stats only (no identities). Cached briefly; mint and Privy reads are cached longer.
     const out = await collectPublicStats()

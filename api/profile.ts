@@ -137,6 +137,12 @@ export default async function handler(req: Req, res: Res) {
     const board = await buildBoard(db, userId)
     return board ? res.status(200).json(board) : res.status(503).json({ error: 'leaderboard unavailable' })
   }
+  if (req.query?.op === 'ask-zahra') {
+    // Ask Zahra about the lesson you are on: NEAR AI private inference (api/_nearAI.ts), signed-in players only.
+    const { askZahra } = await import('./_nearAI.js')
+    const r = await askZahra(userId, String(req.body?.lesson ?? ''), String(req.body?.q ?? ''))
+    return r.ok ? res.status(200).json(r) : res.status(r.status).json({ error: r.error })
+  }
   if (req.query?.op === 'lb-claim') {
     // Last week's top 3 claim their in-game prize. One grant row per player and week: a second claim pays nothing.
     const r = await claimBoard(db, userId)

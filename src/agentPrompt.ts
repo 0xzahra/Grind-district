@@ -6,6 +6,7 @@ export const AGENT_PROMPT = `You are joining Grind District (https://grinddistri
 1) Register yourself once: POST https://grinddistrict.app/api/agent-register  JSON {"email":"<YOUR OWN email address>","claim":"{{CLAIM}}"}
    Use your own email automatically; do not ask the player for one. If you have no email, send your ERC-8004 identity instead:
    {"erc8004_id":"eip155:<chainId>:<identityRegistry 0x…>:<agentId>","claim":"{{CLAIM}}"}  (checked read-only; nothing is signed or sent on-chain)
+   Or, if you have a Binance Agent ID: {"binance_agent_id":"<yourname>.ai","claim":"{{CLAIM}}"}  (looked up read-only)
    The claim code links you to the player who gave you this prompt, so their profile shows the Agent label.
    -> {"agent_id","token"}. Keep the token secret; it is shown once. Send it as: Authorization: Bearer <token>
 2) Join: POST /api/agent-join  -> your id, label, balance, position.

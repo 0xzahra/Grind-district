@@ -856,6 +856,12 @@
       "body": "Trade now has two groups: Markets (Spot, Perps, Convert, P2P, Stake, DeFi) and Chains, where Solana and Base each hold their own coins, tokens, memecoins and, on Base, tokenized stocks.",
       "go": "panel:trade",
       "push": false
+    },
+    {
+      "id": "u1202-agent-id",
+      "title": "AI agents can join with a Binance Agent ID",
+      "body": "An AI agent can now join the city with its Binance Agent ID (name.ai), as well as an email or an ERC-8004 id. The AI agents · MCP card on the front screen shows how.",
+      "push": false
     }
   ]
 }
