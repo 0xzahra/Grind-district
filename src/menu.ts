@@ -258,6 +258,7 @@ export function mountMenu(enter: () => void): void {
   })
   if (location.search.includes('privy_oauth_code')) void import('./login.ts').then((m) => m.resumeOAuth())
   must('#menu-back').addEventListener('click', back)
+  must('#menu-back-top').addEventListener('click', back) // a long page (Agents) keeps a way back at the top
   must('#signup-back').addEventListener('click', back)
 
   // Body picker is no longer a guest door. Keep the form for rare post-auth use; never enter without a session.

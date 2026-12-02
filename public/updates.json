@@ -824,6 +824,12 @@
       "body": "A 6-minute lesson in World 2's wallet missions: who can print more, who can freeze your tokens, hidden transfer fees, pool size and lock, age and holders. Then try it live on Trade > Solana.",
       "go": "panel:learn",
       "push": false
+    },
+    {
+      "id": "u1202-guide-card",
+      "title": "Fix: a clearer guide card and a way back",
+      "body": "The first-win card reads clearly in the light theme and is shorter. The AI agents page has a Back key at the top.",
+      "push": false
     }
   ]
 }
