@@ -227,6 +227,15 @@ const ART: Record<SkillId, Card> = {
       + '<path d="M62 38q8-6 14-2" stroke="#e6edf5" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M73.5 33.8l3 2.4-3.6 1.2z" fill="#e6edf5"/>'
       + sparkle(98, 24, 2.6, 0.6) + sparkle(20, 60, 2, 0.5),
   },
+  quantumKeys: {
+    // A glowing atom beside a golden key in a shield: quantum computers and the keys that sign your coins.
+    bg: ['#0d0f2e', '#2a2a6e'], glow: '#b39cff', pat: 'hex', draw: (d) => floor(d, 60, 70, 34)
+      + `<ellipse cx="42" cy="40" rx="20" ry="7" fill="none" stroke="#c9b8ff" stroke-width="1.6"/><ellipse cx="42" cy="40" rx="20" ry="7" fill="none" stroke="#9fd0ff" stroke-width="1.6" transform="rotate(60 42 40)"/><ellipse cx="42" cy="40" rx="20" ry="7" fill="none" stroke="#7df5c0" stroke-width="1.6" transform="rotate(120 42 40)"/>`
+      + `<circle cx="42" cy="40" r="5" fill="${d.rad([[0, '#ffffff'], [1, '#8a6cff']], 0.4, 0.35, 0.8)}"/>`
+      + `<path d="M84 24l14 5v11c0 9-6 15-14 18-8-3-14-9-14-18V29z" fill="${d.lin([[0, '#ffe7a8'], [1, '#c8912e']], 0, 0, 0, 1)}" stroke="#7a561a" stroke-width=".8"/>`
+      + '<circle cx="84" cy="38" r="4.5" fill="none" stroke="#5a3d0c" stroke-width="2"/><path d="M84 42.5v8M84 47h3" stroke="#5a3d0c" stroke-width="2" stroke-linecap="round"/>'
+      + sparkle(100, 18, 2.6, 0.6) + sparkle(18, 22, 2, 0.5) + sparkle(64, 60, 1.8, 0.5),
+  },
   marketCaps: {
     // The whole market as one ring: Bitcoin's orange slice, Ether's blue, the rest green, with a rising line.
     bg: ['#0c2418', '#1d5a3a'], glow: '#9ff5c8', pat: 'grid', draw: (d) => floor(d, 60, 68, 30)

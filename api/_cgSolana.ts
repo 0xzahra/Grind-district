@@ -10,7 +10,7 @@
 // says "too many requests" the last good answer is served. Read-only: nothing is signed or sent on-chain, and
 // trades in the game stay practice trades with in-game money.
 
-export const SOL_CREDIT = 'On-chain data by CoinGecko · read from Solana mainnet'
+export const SOL_CREDIT = 'Data by CoinGecko API · read from Solana mainnet'
 const MINT_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/
 const SOL_MINT = 'So11111111111111111111111111111111111111112'
 /** Base's wrapped ETH and the main dollar tokens: the quote side of most pools, never a long-tail token. */

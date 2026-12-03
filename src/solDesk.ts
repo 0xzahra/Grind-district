@@ -84,7 +84,7 @@ const checkToken = (net: Net, mint: string, fresh = false) => api<Token>(`op=${N
 
 const credit = (net: Net = 'sol') => {
   const p = el('p', '', 'ac-credit sd-credit')
-  const a = el('a', 'On-chain data by CoinGecko'); a.href = 'https://www.coingecko.com/'; a.target = '_blank'; a.rel = 'noopener'
+  const a = el('a', 'Data by CoinGecko API'); a.href = 'https://www.coingecko.com/en/api'; a.target = '_blank'; a.rel = 'noopener'
   p.append(a, net === 'base' ? ' · stock list by Coinbase · read from Base mainnet' : ' · read from Solana mainnet')
   return p
 }
@@ -243,6 +243,11 @@ export function openToken(mint: string, finish: (m: string) => void, net: Net = 
         (() => { const g = el('div', '', 'sd-stock-g'); for (const [k, v] of [['Share price (reference)', t.stock.ref ? price(t.stock.ref) : '—'], ['On the DEX now', price(t.price)], ['Gap', prem == null ? '—' : `${prem >= 0 ? '+' : ''}${prem.toFixed(2)}%`]] as const) { const c = el('div'); c.append(el('small', k), el('b', v)); g.append(c) } return g })(),
         el('p', t.stock.refAt ? `Reference price updated ${new Date(t.stock.refAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}. Issued by Coinbase on Base; economic exposure only, no vote.` : 'Issued by Coinbase on Base; economic exposure only, no vote.', 'sd-stock-f'),
       )
+      // Think about the company behind the token like an owner, not a trader: the Owner's Desk.
+      const owner = el('button', `Think like an owner of ${t.stock.ticker} ›`, 'gm-key gm-ghost an-open'); owner.type = 'button'
+      const who = `${t.stock.name} (${t.stock.ticker})`
+      owner.onclick = () => { void import('./ownerDesk.ts').then((m) => m.openOwnerDesk(who)) }
+      stockBox.append(owner)
     }
     let cv: HTMLElement
     if (t.closes.length > 1) { const c = el('canvas', '', 'ac-chart'); spark(c, [...t.closes, t.price], t.chg24 >= 0); cv = c }

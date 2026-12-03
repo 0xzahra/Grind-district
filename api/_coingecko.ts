@@ -37,7 +37,7 @@ async function get(path: string, ttlMs: number, ms = 6000): Promise<unknown> {
 }
 const num = (v: unknown) => { const n = Number(v); return Number.isFinite(n) ? n : 0 }
 /** The credit CoinGecko asks for wherever its data shows. */
-export const CG_CREDIT = 'Price data by CoinGecko'
+export const CG_CREDIT = 'Data by CoinGecko API'
 // The market's mood, 0 (extreme fear) to 100 (extreme greed), from alternative.me's free index; an hour's cache.
 let fngMemo: { at: number; v: { value: number; label: string } | null } | null = null
 async function fearGreed(): Promise<{ value: number; label: string } | null> {

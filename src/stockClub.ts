@@ -228,6 +228,8 @@ export function clubNodes(h: H): HTMLElement[] {
     const s = read()
     root.replaceChildren()
     root.append(h.para('A members\' club for people who hold tokenized stocks on Base. Membership opens research sessions and a club pin. It gives no voting or other rights in any company, and the club sells nothing.'))
+    // The Owner's Desk, open to everyone: eight questions to think about a business like an owner, not a trader.
+    root.append(h.button('The Owner\'s Desk · think like a business owner', 'primary', () => { void import('./ownerDesk.ts').then((m) => m.openOwnerDesk()) }))
     if (busy) { root.append(h.para(busy, 'club-busy')); return }
     if (note) root.append(h.para(note, 'club-note'))
 

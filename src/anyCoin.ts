@@ -47,7 +47,7 @@ export const search = async (q: string) => (await api<{ coins?: Found[] }>(`op=c
 const quote = (id: string, fresh = false) => api<Quote>(`op=cg-coin&id=${id}`, fresh ? 0 : 20_000)
 const chart = async (id: string) => (await api<{ closes?: number[] }>(`op=cg-chart&id=${id}`, 10 * 60_000))?.closes ?? []
 
-const credit = () => { const p = el('p', '', 'ac-credit'); const a = el('a', 'Price data by CoinGecko'); a.href = 'https://www.coingecko.com/'; a.target = '_blank'; a.rel = 'noopener'; p.append(a); return p }
+const credit = () => { const p = el('p', '', 'ac-credit'); const a = el('a', 'Data by CoinGecko API'); a.href = 'https://www.coingecko.com/en/api'; a.target = '_blank'; a.rel = 'noopener'; p.append(a); return p }
 const coinPic = (thumb: string, sym: string, cls = 'ac-pic') => {
   // CoinGecko's small picture (sharp on phones) rather than the tiny thumbnail; the letter if it fails to load.
   const t = safeThumb(thumb).replace('/thumb/', '/small/')

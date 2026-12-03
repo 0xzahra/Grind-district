@@ -98,7 +98,7 @@ function shell(kick: string, title: string, back?: () => void): { card: HTMLElem
   card.append(head, body); shade.append(card); document.body.append(shade)
   return { card, body, close }
 }
-const foot = () => { const p = el('p', '', 'an-foot'); const a = el('a', 'Price and market data by CoinGecko'); a.href = 'https://www.coingecko.com/'; a.target = '_blank'; a.rel = 'noopener'; p.append(a, document.createTextNode(' · Fear & Greed by alternative.me · A reading of today\'s numbers to learn from: not a signal, not financial advice.')); return p }
+const foot = () => { const p = el('p', '', 'an-foot'); const a = el('a', 'Data by CoinGecko API'); a.href = 'https://www.coingecko.com/en/api'; a.target = '_blank'; a.rel = 'noopener'; p.append(a, document.createTextNode(' · Fear & Greed by alternative.me · A reading of today\'s numbers to learn from: not a signal, not financial advice.')); return p }
 
 /** Macro: the whole market today, as rows and plain sentences. */
 function macroRows(g: Global): { rows: Array<[string, string, Tone?]>; says: string[]; verdict: string; tone: Tone } {

@@ -210,7 +210,7 @@ The map can send you to every listed place, including Grind Park, the mall, the 
 
 ## 7. Learning: Campus and the six worlds
 
-48 courses on the Campus path. Each pass pays +$15 in-game, goes on the CV and gets a certificate. **Ask Zahra** sits in every lesson: the player types a question (or taps *Explain this more simply*, *Give me a real example*...) and Zahra answers about that lesson, read aloud on request. Answers come from NEAR AI Cloud's private inference (open models in sealed enclaves); signed-in players only, 20 questions a day, never financial advice, never a seed phrase. It stays hidden until the owner's NEAR AI key is set.
+49 courses on the Campus path. Each pass pays +$15 in-game, goes on the CV and gets a certificate. **Ask Zahra** sits in every lesson: the player types a question (or taps *Explain this more simply*, *Give me a real example*...) and Zahra answers about that lesson, read aloud on request. Answers come from NEAR AI Cloud's private inference (open models in sealed enclaves); signed-in players only, 20 questions a day, never financial advice, never a seed phrase. It stays hidden until the owner's NEAR AI key is set.
 
 **Life skills** (their own key in the menu, and the last section of Campus): ten free extra lessons with Zahra's voice and a "your turn" answer: growth and career, discipline, consistency, psychology of the mind, beating procrastination, listening, conversation, public speaking, *Introvert, Extrovert, Ambivert* (where your energy comes from and how to plan a crypto grind around it), and high class and ethics. Reputation, not a certificate.
 

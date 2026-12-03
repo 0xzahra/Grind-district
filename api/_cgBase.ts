@@ -9,7 +9,7 @@
 // public https://mainnet.base.org).
 import { ago, cached, getJson, marketChecks, num, on, parsePools, scoreOf, str, type Check, type JsonApi, type SolPool } from './_cgSolana.js'
 
-export const BASE_CREDIT = 'On-chain data by CoinGecko · stock list by Coinbase · read from Base mainnet'
+export const BASE_CREDIT = 'Data by CoinGecko API · stock list by Coinbase · read from Base mainnet'
 const ADDR_RE = /^0x[0-9a-fA-F]{40}$/
 const rpcUrl = () => process.env.BASE_RPC_URL || process.env.CERT_BASE_RPC || 'https://mainnet.base.org'
 const pic = (u: unknown) => { const s = String(u ?? ''); return /^https:\/\/(coin-images\.coingecko\.com|assets\.coingecko\.com|assets\.geckoterminal\.com|metadata\.coinbase\.com)\//.test(s) ? s : '' }

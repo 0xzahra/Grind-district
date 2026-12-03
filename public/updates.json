@@ -886,6 +886,19 @@
       "title": "Zahra welcomes you herself",
       "body": "New players now meet Zahra on the welcome card: her face, her words, read aloud in her voice. Tap Hear Zahra to listen again.",
       "push": false
+    },
+    {
+      "id": "u1203-owners-desk",
+      "title": "New: the Owner's Desk",
+      "body": "Think about a company like an owner, not a trader: eight plain questions from the circle of competence to the moat, the numbers, the price and your own temperament, then a verdict and your next question. In the Stockholders' Club and on every tokenized stock in Trade.",
+      "go": "panel:club"
+    },
+    {
+      "id": "u1203-quantum-lesson",
+      "title": "New lesson: quantum computers and your keys",
+      "body": "What a quantum computer could break in a crypto wallet, what stays safe, what the big chains are doing, and how to spot the quantum-panic scams. In Campus, World 5.",
+      "go": "panel:learn",
+      "push": false
     }
   ]
 }

@@ -140,7 +140,7 @@ export default async function handler(req: Req, res: Res) {
   if (req.query?.op === 'ask-zahra') {
     // Ask Zahra about the lesson you are on: NEAR AI private inference (api/_nearAI.ts), signed-in players only.
     const { askZahra } = await import('./_nearAI.js')
-    const r = await askZahra(userId, String(req.body?.lesson ?? ''), String(req.body?.q ?? ''))
+    const r = await askZahra(userId, String(req.body?.lesson ?? ''), String(req.body?.q ?? ''), String(req.body?.lens ?? ''), req.body?.history)
     return r.ok ? res.status(200).json(r) : res.status(r.status).json({ error: r.error })
   }
   if (req.query?.op === 'lb-claim') {

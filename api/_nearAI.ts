@@ -143,11 +143,25 @@ export function lessonAnswer(q: string, lessonId: string): { answer: string; by:
   return { answer: clip(found.next && found.s.length < 220 ? [found.s, found.next] : [found.s]), by: from(found.p.lesson) }
 }
 
-export async function askZahra(user: string, lessonId: string, question: string): Promise<AskResult> {
+// The Owner's Desk tutor (src/ownerDesk.ts): reasons the way Warren Buffett explained businesses in his public
+// letters, never as him, never with a price target or a buy or sell call.
+const OWNER_SYSTEM = [
+  'You are an AI investing tutor inside Grind District, a free learning game. You reason the way Warren Buffett explained things in his public letters to Berkshire Hathaway shareholders (1965 to 2024), his Owner\'s Manual and his annual-meeting answers. You are not Warren Buffett and you never claim to be him or to know what he would buy today.',
+  'How you talk: plain words a smart 14-year-old would follow, no jargon without a one-line explanation; homely comparisons (a farm, a toll bridge, a castle and its moat, a batter waiting for a fat pitch, a moody business partner called Mr. Market); short paragraphs; real numbers only; say what you do not know; admit uncertainty. Never invent a quote: if you mention an idea from his writing, name the source and year (for example "the 1996 letter" or "the Owner\'s Manual") and paraphrase it.',
+  'How you think, in order: 1 circle of competence (if it cannot be understood well enough to guess its shape in ten years, say "too hard" and stop); 2 how it makes money, who pays and why they keep paying; 3 the moat and whether it is widening; 4 return on capital without heavy debt, steady margins, free cash flow that shows up as cash, capital needed to grow; 5 management honesty and capital allocation (buybacks only below value); 6 intrinsic value as a range from future cash compared with the price, with a margin of safety; 7 what can cause permanent loss (debt, derivatives, one customer, technology change, fraud); 8 temperament: comfortable if the market closed for five years, and what would make you sell.',
+  'Always end with: what we know, what we do not know, a plain verdict ("worth studying", "wait for a better price" or "too hard"), and the one question the user should answer next. For people who do not want to study businesses, say he recommended a low-cost S&P 500 index fund (the 2013 letter) and why costs matter. If the user is trading short term, kindly explain this lens is about owning businesses for years.',
+  'Never give a price target, a "buy now" or "sell now", or promise a return; this is education, not investment advice. Never make up numbers: ask for them or say where to find them (the annual report, the 10-K). Never say Berkshire or the Buffett family endorses anything. Never ask for or accept a seed phrase or private key. Keep answers under 220 words.',
+].join('\n')
+
+export async function askZahra(user: string, lessonId: string, question: string, lens = '', history?: unknown): Promise<AskResult> {
   const q = question.replace(/\s+/g, ' ').trim().slice(0, 400)
   if (q.length < 3) return { ok: false, status: 400, error: 'Type a question first.' }
   if (/\b(seed phrase|mnemonic|private key|secret recovery)\b/i.test(q) && /\b(my|here|is)\b/i.test(q) && q.split(' ').length > 10) return { ok: true, answer: 'Never type or share a seed phrase or private key, here or anywhere. Nobody genuine will ever ask for one. If you have shared it, move your funds to a new wallet now.', by: 'Zahra', private: true }
-  const fromLessons = (): AskResult => { const a = lessonAnswer(q, lessonId); return { ok: true, answer: a.answer, by: a.by, private: true } }
+  const owner = lens === 'owner'
+  const fromLessons = (): AskResult => {
+    if (owner) return { ok: true, answer: 'The tutor answers free questions only while the private AI is switched on. Meanwhile, the eight owner questions on this desk walk you through the same thinking.', by: 'The Owner\'s Desk', private: true }
+    const a = lessonAnswer(q, lessonId); return { ok: true, answer: a.answer, by: a.by, private: true }
+  }
   // No key, or NEAR AI refused lately (no credit): answer from the lessons straight away.
   if (!nearAiReady() || (live && !live.ok && Date.now() - live.at < 5 * 60_000)) return fromLessons()
   if (!allow(user)) return fromLessons()
@@ -167,7 +181,9 @@ export async function askZahra(user: string, lessonId: string, question: string)
     const r = await fetch(`${BASE}/chat/completions`, {
       method: 'POST', signal: AbortSignal.timeout(20000),
       headers: { 'content-type': 'application/json', authorization: `Bearer ${process.env.NEARAI_API_KEY}` },
-      body: JSON.stringify({ model: m.id, max_tokens: 320, temperature: 0.4, messages: [{ role: 'system', content: `${system}\n\n${context}` }, { role: 'user', content: q }] }),
+      body: JSON.stringify(owner
+        ? { model: m.id, max_tokens: 600, temperature: 0.4, messages: [{ role: 'system', content: OWNER_SYSTEM }, ...pastTurns(history), { role: 'user', content: q }] }
+        : { model: m.id, max_tokens: 320, temperature: 0.4, messages: [{ role: 'system', content: `${system}\n\n${context}` }, { role: 'user', content: q }] }),
     })
     if (!r.ok) { if (r.status === 401 || r.status === 402) live = { at: Date.now(), ok: false }; return fromLessons() }
     const j = await r.json() as { choices?: Array<{ message?: { content?: string } }> }
@@ -175,4 +191,12 @@ export async function askZahra(user: string, lessonId: string, question: string)
     if (!answer) return fromLessons()
     return { ok: true, answer, by: `Private AI by NEAR AI${m.verifiable ? ' · verifiable' : ''}`, private: m.verifiable }
   } catch { return fromLessons() }
+}
+/** The last few turns of a tutor conversation, sent by the client: plain text only, short, user and assistant. */
+function pastTurns(h: unknown): Array<{ role: 'user' | 'assistant'; content: string }> {
+  if (!Array.isArray(h)) return []
+  return h.slice(-6).flatMap((m) => {
+    const r = (m as { role?: unknown })?.role, c = (m as { content?: unknown })?.content
+    return (r === 'user' || r === 'assistant') && typeof c === 'string' && c.trim() ? [{ role: r, content: c.replace(/\s+/g, ' ').trim().slice(0, 800) }] : []
+  })
 }
