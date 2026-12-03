@@ -6193,10 +6193,35 @@ html body .lx-style-tip { font-size: 13px !important; line-height: 1.35 !importa
   background: #0b110e; color: #fff; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.36), inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
 @media (max-width: 560px) { .lx-stage { aspect-ratio: 1 / 1.02; } }
-.lx-stage .lx-stage-art { position: absolute; inset: -7%; z-index: 0; will-change: transform; animation: lx-drift 16s ease-in-out infinite alternate; }
+.lx-stage .lx-stage-art { position: absolute; inset: -4%; z-index: 0; will-change: transform, opacity; transform-origin: var(--fx, 50%) var(--fy, 50%);
+  transform: scale(1.04); animation: lx-artin 0.7s ease-out both; }
+.lx-stage.go .lx-stage-art { animation: lx-artin 0.7s ease-out both, lx-kb var(--ms, 8s) cubic-bezier(0.25, 0.1, 0.3, 1) forwards; }
 .lx-stage .lx-stage-art svg { display: block; width: 100%; height: 100%; }
-.lx-stage.paused .lx-stage-art, .lx-stage.done .lx-stage-art { animation-play-state: paused; }
-@keyframes lx-drift { from { transform: scale(1.02) translate3d(0, 0, 0); } to { transform: scale(1.12) translate3d(var(--ox, 2%), var(--oy, 1%), 0); } }
+@keyframes lx-artin { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lx-kb { from { transform: scale(1.04); } to { transform: scale(1.26); } }
+/* Inside the picture: the drawing floats, the pattern drifts, the glow breathes. */
+.lx-stage .ca-body { transform-box: fill-box; transform-origin: 50% 60%; }
+.lx-stage .ca-glow { transform-box: fill-box; transform-origin: 50% 50%; }
+.lx-stage.go .ca-body { animation: lx-bob 3.4s ease-in-out infinite alternate; }
+.lx-stage.go .ca-pat { animation: lx-pat 10s ease-in-out infinite alternate; }
+.lx-stage.go .ca-glow { animation: lx-glow 2.6s ease-in-out infinite alternate; }
+@keyframes lx-bob { from { transform: translateY(2.2px) scale(0.985); } to { transform: translateY(-2.2px) scale(1.025); } }
+@keyframes lx-pat { from { transform: translate(0, 0); } to { transform: translate(-9px, -6px); } }
+@keyframes lx-glow { from { opacity: 0.6; transform: scale(0.92); } to { opacity: 1; transform: scale(1.08); } }
+/* Motes rising and a light sweep, over the picture and under the captions. */
+.lx-motes { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.lx-motes i { position: absolute; bottom: -10px; width: var(--s, 4px); height: var(--s, 4px); border-radius: 50%; background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.7); opacity: 0; }
+.lx-stage.go .lx-motes i { animation: lx-mote var(--t, 7s) linear infinite; animation-delay: var(--dl, 0s); }
+@keyframes lx-mote { 0% { transform: translate3d(0, 0, 0); opacity: 0; } 12% { opacity: 0.75; } 80% { opacity: 0.5; } 100% { transform: translate3d(var(--dx, 0), -320px, 0); opacity: 0; } }
+.lx-shine { position: absolute; inset: -20% -60%; z-index: 1; pointer-events: none; opacity: 0;
+  background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.16) 50%, transparent 60%); transform: translateX(-60%); }
+.lx-stage.go .lx-shine { animation: lx-shine 5.5s ease-in-out 0.8s infinite; }
+@keyframes lx-shine { 0% { transform: translateX(-60%); opacity: 0; } 10% { opacity: 1; } 45% { transform: translateX(60%); opacity: 0; } 100% { transform: translateX(60%); opacity: 0; } }
+.lx-stage.paused :is(.lx-stage-art, .ca-body, .ca-pat, .ca-glow, .lx-motes i, .lx-shine), .lx-stage.done :is(.lx-stage-art, .ca-body, .ca-pat, .ca-glow, .lx-motes i, .lx-shine) { animation-play-state: paused; }
+/* Waiting for Zahra's voice to arrive: her face pulses softly. */
+.lx-stage-face.wait, .lx-listen.wait .lx-listen-face { animation: lx-waitpulse 1.2s ease-in-out infinite; }
+@keyframes lx-waitpulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
 .lx-stage-shade { position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background: linear-gradient(180deg, rgba(4, 8, 6, 0.6) 0%, rgba(4, 8, 6, 0) 24%, rgba(4, 8, 6, 0) 36%, rgba(4, 8, 6, 0.8) 70%, rgba(4, 8, 6, 0.94) 100%); }
 .lx-segs { position: absolute; z-index: 2; top: 10px; left: 12px; right: 12px; display: flex; gap: 4px; }
@@ -6301,9 +6326,12 @@ html body #sheet .sheet-card .lx-quiz button.lx-answer.picked { outline: 2px sol
 .lx-qrow.top { background: linear-gradient(90deg, rgba(232, 194, 122, 0.28), rgba(232, 194, 122, 0.06)); box-shadow: inset 0 0 0 1px rgba(232, 194, 122, 0.5); }
 .lx-qrow span { font-weight: 800; opacity: 0.6; }
 .lx-qrow em { font-style: normal; font-size: 13px; opacity: 0.8; }
+/* Phones asking for less motion: Watch is a film the player chose, so it still moves, gently (a slow zoom and the
+   glow, no floating or rising motes). */
 @media (prefers-reduced-motion: reduce) {
-  .lx-stage .lx-stage-art, .lx-stage-face.talking, .lx-listen.talking .lx-listen-face, .lx-listen.talking .lx-eq i, html body #sheet .sheet-card button.lx-nudge { animation: none !important; }
-  html body #sheet .lx-stage.go .lx-cap span { animation-duration: 0.01s; }
+  .lx-stage-face.talking, .lx-listen.talking .lx-listen-face, .lx-listen.talking .lx-eq i, html body #sheet .sheet-card button.lx-nudge { animation: none !important; }
+  .lx-stage.go .ca-body, .lx-stage.go .ca-pat, .lx-stage.go .lx-motes i { animation: none !important; }
+  @keyframes lx-kb { from { transform: scale(1.04); } to { transform: scale(1.14); } }
 }
 
 /* For You (forYou.ts): one idea at a time in the menu, picked from what this player does. Frosted glass, with a

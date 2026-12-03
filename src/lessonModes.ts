@@ -50,13 +50,27 @@ function caption(text: string, ms: number): HTMLElement {
 export type Stage = { root: HTMLElement; start: () => void; talking: (on: boolean) => void; end: (over: HTMLElement) => void }
 
 /** Watch: the lesson as a short film. The picture drifts, the bar on top fills, the caption lights up word by word. */
-export function watchStage(o: { art: HTMLElement; title: string; text: string; i: number; n: number; ms: number; paused: boolean; onTap: () => void }): Stage {
+export function watchStage(o: { art: HTMLElement; title: string; text: string; i: number; n: number; ms: number; paused: boolean; wait?: boolean; onTap: () => void }): Stage {
   const root = el('div', `lx-stage${o.paused ? ' paused' : ''}`)
   root.setAttribute('role', 'region'); root.setAttribute('aria-label', `Lesson film, card ${o.i + 1} of ${o.n}`)
-  // Each card drifts a different way, so the picture feels alive from card to card.
-  const drift = [[-3, -2], [3, -1], [-2, 2], [2, 2]][o.i % 4]!
-  root.style.setProperty('--ox', `${drift[0]}%`); root.style.setProperty('--oy', `${drift[1]}%`)
+  // A real film (owner, 3 Dec: "no real motion"): each card slowly zooms toward a different part of the picture
+  // over exactly as long as Zahra speaks it, while the drawing floats, the background drifts, the glow breathes,
+  // light sweeps across and small motes rise. Only transforms and opacity animate.
+  const focus = [['30%', '35%'], ['70%', '40%'], ['45%', '65%'], ['62%', '30%'], ['38%', '50%']][o.i % 5]!
+  root.style.setProperty('--fx', focus[0]); root.style.setProperty('--fy', focus[1]); root.style.setProperty('--ms', `${o.ms}ms`)
   o.art.classList.add('lx-stage-art')
+  const motes = el('div', 'lx-motes'); motes.setAttribute('aria-hidden', 'true')
+  for (let k = 0; k < 14; k++) {
+    const m = el('i')
+    const r = (n: number) => (((o.i + 3) * 97 + k * 131 + n * 53) % 100) / 100
+    m.style.left = `${Math.round(4 + r(1) * 92)}%`
+    m.style.setProperty('--s', `${(2 + r(2) * 4).toFixed(1)}px`)
+    m.style.setProperty('--t', `${(5 + r(3) * 5).toFixed(1)}s`)
+    m.style.setProperty('--dl', `-${(r(4) * 9).toFixed(1)}s`)
+    m.style.setProperty('--dx', `${Math.round((r(5) - 0.5) * 40)}px`)
+    motes.append(m)
+  }
+  const shine = el('div', 'lx-shine'); shine.setAttribute('aria-hidden', 'true')
   const segs = el('div', 'lx-segs')
   for (let k = 0; k < o.n; k++) {
     const s = el('i', k < o.i ? 'on' : k === o.i ? 'now' : '')
@@ -71,12 +85,13 @@ export function watchStage(o: { art: HTMLElement; title: string; text: string; i
   cap.setAttribute('aria-live', 'polite')
   low.append(face, cap)
   const playMark = el('span', 'lx-stage-play', '▶'); playMark.setAttribute('aria-hidden', 'true')
-  root.append(o.art, el('div', 'lx-stage-shade'), segs, top, low, playMark)
+  root.append(o.art, motes, shine, el('div', 'lx-stage-shade'), segs, top, low, playMark)
+  if (o.wait && !o.paused) face.classList.add('wait')
   root.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('button')) return; o.onTap() })
   return {
     root,
-    start: () => root.classList.add('go'),
-    talking: (on) => face.classList.toggle('talking', on),
+    start: () => { root.classList.add('go'); face.classList.remove('wait') },
+    talking: (on) => { face.classList.toggle('talking', on); if (on) face.classList.remove('wait') },
     end: (over) => { root.classList.add('done'); over.classList.add('lx-stage-over'); root.append(over) },
   }
 }
@@ -100,17 +115,23 @@ export function stageKeys(o: { paused: boolean; canBack: boolean; canNext: boole
 }
 
 /** Listen: Zahra's face, who is reading which card, a sound meter while she talks, and one play or pause key. */
-export function listenStrip(o: { i: number; n: number; paused: boolean; toggle: () => void; again: () => void }): { root: HTMLElement; talking: (on: boolean) => void } {
-  const root = el('div', `lx-listen${o.paused ? ' paused' : ''}`)
+export function listenStrip(o: { i: number; n: number; paused: boolean; wait?: boolean; toggle: () => void; again: () => void }): { root: HTMLElement; talking: (on: boolean) => void; gaveUp: () => void } {
+  const root = el('div', `lx-listen${o.paused ? ' paused' : ''}${o.wait && !o.paused ? ' wait' : ''}`)
   const face = el('span', 'lx-listen-face'); face.setAttribute('aria-hidden', 'true')
   const mid = el('div', 'lx-listen-mid')
-  mid.append(el('b', '', o.paused ? 'Paused' : 'Zahra is reading'), el('span', '', `Card ${o.i + 1} of ${o.n} · hands-free`))
+  // On a slow connection her recording can take a few seconds to arrive: say so, rather than a silent card.
+  const label = el('b', '', o.paused ? 'Paused' : o.wait ? 'Getting Zahra’s voice…' : 'Zahra is reading')
+  mid.append(label, el('span', '', `Card ${o.i + 1} of ${o.n} · hands-free`))
   const eq = el('span', 'lx-eq'); eq.setAttribute('aria-hidden', 'true')
   for (let k = 0; k < 5; k++) eq.append(el('i'))
   const again = el('button', 'lx-ctl', '↻'); again.type = 'button'; again.setAttribute('aria-label', 'Hear this card again'); again.addEventListener('click', o.again)
   const play = el('button', 'lx-ctl big', o.paused ? '▶' : '⏸'); play.type = 'button'; play.setAttribute('aria-label', o.paused ? 'Play' : 'Pause'); play.addEventListener('click', o.toggle)
   root.append(face, mid, eq, again, play)
-  return { root, talking: (on) => root.classList.toggle('talking', on) }
+  return {
+    root,
+    talking: (on) => { root.classList.toggle('talking', on); if (on && !o.paused) { root.classList.remove('wait'); label.textContent = 'Zahra is reading' } },
+    gaveUp: () => { if (root.classList.contains('wait')) { root.classList.remove('wait'); label.textContent = 'Slow connection: read along' } },
+  }
 }
 
 const NAMES = 'gd.groupNames'

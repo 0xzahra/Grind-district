@@ -145,3 +145,25 @@ export function stopSpeaking(): void {
 }
 /** Someone is speaking right now. */
 export const isSpeaking = (): boolean => nowName !== null
+
+/** How a line would be said right now: Zahra's recording, the phone's own voice, or not at all. Listen and Watch
+ *  wait for a recording (it may still be downloading on a slow connection) instead of moving the card on. */
+export function voiceFor(text: string, who: { voice?: 'zahra' } = {}): 'clip' | 'device' | 'none' {
+  if (!clipsOn() || !text.trim()) return 'none'
+  if (!isEnglish() && untranslated(text)) return 'none'
+  if (ZAHRA_RECORDED && who.voice === 'zahra' && ZAHRA_CLIPS.has(clipKey(text))) return 'clip'
+  return voicesOn() ? 'device' : 'none'
+}
+const fetched = new Set<string>()
+let queue: Promise<unknown> = Promise.resolve()
+/** Fetch Zahra's recordings for these lines ahead of time, one after another in order, so on a slow connection the
+ *  next card's voice is already on the phone when its turn comes. */
+export function prefetchVoice(lines: string[]): void {
+  if (!clipsOn() || typeof fetch === 'undefined') return
+  for (const t of lines) {
+    const k = clipKey(t)
+    if (!ZAHRA_CLIPS.has(k) || fetched.has(k)) continue
+    fetched.add(k)
+    queue = queue.then(() => fetch(`/assets/voice/zahra/${k}.mp3`, { priority: 'low' } as RequestInit).then((r) => r.blob()).catch(() => { fetched.delete(k) }))
+  }
+}

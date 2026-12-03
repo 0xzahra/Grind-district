@@ -1016,6 +1016,12 @@
       "title": "Needs & mood is tidier and tells you what to do next",
       "body": "Open Needs & mood from the menu: your mood as a ring with the one thing that helps most, your four needs as tiles, and your pyramid with the level to grow next.",
       "push": false
+    },
+    {
+      "id": "u1203-watch-listen-fix",
+      "title": "Lessons: Watch now moves, and Zahra's voice stays on the right card",
+      "body": "In Watch mode each picture now plays like a short film while Zahra talks. In Listen and Watch, the next card waits for her voice to finish, so the words always match what you hear, even on a slow connection.",
+      "push": false
     }
   ]
 }

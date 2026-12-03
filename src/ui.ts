@@ -55,7 +55,7 @@ import { HOUSES, type HouseId } from './houses.ts'
 import { languagePicker } from './i18n.ts'
 import { renderCalendar } from './calendar.ts'
 import { prayerNodes } from './prayer.ts'
-import { speak, stopSpeaking, setVoices } from './speech.ts'
+import { speak, stopSpeaking, setVoices, voiceFor, prefetchVoice } from './speech.ts'
 import { cardMs, STYLE_TIP, watchStage, stageKeys, listenStrip, groupPanel } from './lessonModes.ts'
 import { WELCOME_LINE } from './mentorLines.ts'
 import { recordLessonDay } from './lessonStreak.ts'
@@ -819,6 +819,8 @@ export function mountUi(
         const sources = course.paragraphs.find((p) => /^Sources?:/i.test(p.trim()))
         const cardBox = document.createElement('div')
         cardBox.className = 'bite'
+        // Zahra's recordings for this lesson's cards come down now, in order, so none holds up its card later.
+        prefetchVoice(cards)
         // Listen and Watch play on by themselves until paused. Each paint gets a token, so a timer or voice event
         // left over from an earlier card can never move the lesson on twice.
         let paused = false
@@ -861,8 +863,11 @@ export function mountUi(
           let start: () => void = () => { /* */ }
           let ending: () => void = () => { /* */ }
           const ms = cardMs(text)
+          // A recorded line is waited for (it may still be downloading); the phone's own voice starts at once.
+          const waitVoice = auto && !paused && voiceFor(text, ZAHRA) === 'clip'
+          let gaveUp: () => void = () => { /* */ }
           if (style === 'watch') {
-            const st = watchStage({ art: courseVisual(id, 'lx-stage-art'), title: SKILL_META[id].title, text, i, n: cards.length, ms, paused, onTap: toggle })
+            const st = watchStage({ art: courseVisual(id, 'lx-stage-art'), title: SKILL_META[id].title, text, i, n: cards.length, ms, paused, wait: waitVoice, onTap: toggle })
             const keys = stageKeys({ paused, canBack: i > 0, canNext: !last, back: () => paint(i - 1), toggle, next: () => paint(i + 1), again })
             cardBox.replaceChildren(styles, tip, st.root, keys, nav)
             talk = st.talking; start = st.start
@@ -876,9 +881,9 @@ export function mountUi(
               st.end(over); keys.hidden = true
             }
           } else if (style === 'listen') {
-            const strip = listenStrip({ i, n: cards.length, paused, toggle, again })
+            const strip = listenStrip({ i, n: cards.length, paused, wait: waitVoice, toggle, again })
             cardBox.replaceChildren(styles, tip, strip.root, dots, para(text, 'bite-say'), nav)
-            talk = strip.talking
+            talk = strip.talking; gaveUp = strip.gaveUp
             ending = () => { nav.querySelector('.primary')?.classList.add('lx-nudge') }
           } else cardBox.replaceChildren(styles, tip, dots, voice, para(text, 'bite-say'), nav)
           if (auto ? !paused : lessonVoiceOn()) speak(text, ZAHRA); else stopSpeaking()
@@ -899,8 +904,11 @@ export function mountUi(
             }
             window.addEventListener('gd:voice', onVoice)
             unhook = () => window.removeEventListener('gd:voice', onVoice)
-            window.setTimeout(() => { if (!spoke && alive()) startOnce() }, 900)
-            watchTimer = window.setTimeout(() => { if (!spoke) done() }, ms + 900)
+            // The card waits for Zahra's voice: captions and the film start when she does, so words and voice match
+            // (owner, 3 Dec). Only if her recording has not arrived after 12 s does the card carry on without it.
+            const waitMs = waitVoice ? 12000 : 900
+            window.setTimeout(() => { if (!spoke && alive()) { startOnce(); gaveUp() } }, waitMs)
+            watchTimer = window.setTimeout(() => { if (!spoke) done() }, ms + waitMs)
           }
           // Group: a quiz on one phone, an invite, and players nearby when anyone else is in the city.
           if (style === 'group') {

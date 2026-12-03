@@ -455,7 +455,7 @@ export function courseArt(id: SkillId, cls = 'lx-art'): HTMLElement {
   const vignette = d.rad([[0.55, '#000', 0], [1, '#000', 0.45]], 0.5, 0.45, 0.75)
   const body = a.draw(d)
   const w = document.createElement('div'); w.className = cls; w.setAttribute('aria-hidden', 'true')
-  w.innerHTML = `<svg viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice">${d.out()}<rect width="120" height="80" fill="${back}"/><rect width="120" height="80" fill="${pat}"/><ellipse cx="60" cy="40" rx="54" ry="40" fill="${glow}"/>${body}<rect width="120" height="80" fill="${vignette}"/><path d="M0 0H120V22C80 30 40 14 0 26Z" fill="#fff" opacity=".05"/></svg>`
+  w.innerHTML = `<svg viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice">${d.out()}<rect width="120" height="80" fill="${back}"/><rect class="ca-pat" x="-14" y="-14" width="148" height="108" fill="${pat}"/><ellipse class="ca-glow" cx="60" cy="40" rx="54" ry="40" fill="${glow}"/><g class="ca-body">${body}</g><rect width="120" height="80" fill="${vignette}"/><path d="M0 0H120V22C80 30 40 14 0 26Z" fill="#fff" opacity=".05"/></svg>`
   return w
 }
 
