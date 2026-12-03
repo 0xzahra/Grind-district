@@ -92,34 +92,48 @@ export async function drawJournal(now = Date.now(), avatar: string | null = null
   const X = 84
   const logo = await image('/brand/logo-new.png')
   if (logo) { const h = 92, w = (logo.naturalWidth / logo.naturalHeight) * h; g.drawImage(logo, X, 70, w, h) }
-  // The player's own avatar, top right in a round frame.
+  // The player's own avatar as it looks in the game, standing full height in a tall frame top right
+  // (owner, 3 Dec: "real avatar from the game", not a cropped circle).
   const face = avatar ? await image(avatar) : null
-  const AV = 250, ax = W - X - AV, ay = 64
+  const PW = 320, PH = 500, px = W - X - PW + 20, py = 56
   if (face) {
-    g.save(); g.beginPath(); g.arc(ax + AV / 2, ay + AV / 2, AV / 2, 0, Math.PI * 2); g.closePath()
-    const ring = g.createLinearGradient(ax, ay, ax + AV, ay + AV); ring.addColorStop(0, '#d8f3e3'); ring.addColorStop(1, '#f6ecd2')
-    g.fillStyle = ring; g.fill(); g.clip()
-    const r = Math.max(AV / face.naturalWidth, AV / face.naturalHeight)
-    g.drawImage(face, ax + (AV - face.naturalWidth * r) / 2, ay + (AV - face.naturalHeight * r) / 2, face.naturalWidth * r, face.naturalHeight * r)
+    const round = (x: number, yy: number, w: number, h: number, r: number) => { g.beginPath(); g.moveTo(x + r, yy); g.arcTo(x + w, yy, x + w, yy + h, r); g.arcTo(x + w, yy + h, x, yy + h, r); g.arcTo(x, yy + h, x, yy, r); g.arcTo(x, yy, x + w, yy, r); g.closePath() }
+    g.save()
+    g.shadowColor = 'rgba(20,32,26,0.16)'; g.shadowBlur = 34; g.shadowOffsetY = 14
+    round(px, py, PW, PH, 40)
+    const panel = g.createLinearGradient(px, py, px, py + PH); panel.addColorStop(0, '#dff3e7'); panel.addColorStop(1, '#f7eed6')
+    g.fillStyle = panel; g.fill()
     g.restore()
-    g.strokeStyle = GREEN; g.lineWidth = 6; g.beginPath(); g.arc(ax + AV / 2, ay + AV / 2, AV / 2 - 3, 0, Math.PI * 2); g.stroke()
+    g.save(); round(px, py, PW, PH, 40); g.clip()
+    // A soft floor under the feet, then the figure, fitted whole (never cropped).
+    const fl = g.createRadialGradient(px + PW / 2, py + PH - 34, 4, px + PW / 2, py + PH - 34, PW * 0.42); fl.addColorStop(0, 'rgba(20,32,26,0.22)'); fl.addColorStop(1, 'rgba(20,32,26,0)')
+    g.fillStyle = fl; g.fillRect(px, py + PH - 90, PW, 90)
+    const pad = 18, r = Math.min((PW - pad * 2) / face.naturalWidth, (PH - pad * 2) / face.naturalHeight)
+    const fw = face.naturalWidth * r, fh = face.naturalHeight * r
+    g.drawImage(face, px + (PW - fw) / 2, py + PH - pad - fh, fw, fh)
+    g.restore()
+    g.strokeStyle = GREEN; g.lineWidth = 5; round(px + 2.5, py + 2.5, PW - 5, PH - 5, 38); g.stroke()
   }
+  // Text beside the figure stays in the left column until it is below the frame, then runs full width.
+  const colW = face ? px - X - 30 : W - X * 2
+  const widthAt = (baseline: number) => (face && baseline - 40 < py + PH + 14 ? colW : W - X * 2)
   g.textBaseline = 'alphabetic'; g.textAlign = 'left'
   g.fillStyle = GREEN; g.font = `700 26px ${F}`
   const date = new Date(now).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase()
-  g.fillText(passedToday ? `${date}  ·  A DAY IN MY WEB3 LIFE` : date, X, 236)
+  g.fillText(date, X, 236, colW)
   // Lead with what the player did: courses passed today make the headline; otherwise the day itself.
   const headline = passedToday ? `Passed ${passedToday} course${passedToday === 1 ? '' : 's'} today` : 'A day in my Web3 life'
-  const headW = face ? ax - X - 24 : W - X * 2
-  g.fillStyle = INK; g.font = `800 66px ${F}`; g.fillText(headline, X, 312, headW)
+  let y = 312
+  g.fillStyle = INK; g.font = `800 66px ${F}`
+  for (const t of wrap(g, headline, colW)) { g.fillText(t, X, y); y += 74 }
   const who = `${s.name || 'Player'}${s.username ? `  ·  @${s.username}` : ''}  ·  ${rankFor(s.xp).label}`
-  g.fillStyle = SOFT; g.font = `600 28px ${F}`; g.fillText(who, X, 362, headW)
+  g.fillStyle = SOFT; g.font = `600 28px ${F}`; g.fillText(who, X, y - 24, colW)
   // The day, first thing to last.
-  let y = 440
+  y += 54
   const maxY = 1040
   if (!lines.length) {
     g.fillStyle = SOFT; g.font = `500 36px ${F}`
-    for (const t of wrap(g, 'Nothing logged yet today. Walk to Campus: Zahra’s first lesson takes a minute and goes on your CV.', W - X * 2)) { g.fillText(t, X, y); y += 50 }
+    for (const t of wrap(g, 'Nothing logged yet today. Walk to Campus: Zahra’s first lesson takes a minute and goes on your CV.', widthAt(y))) { g.fillText(t, X, y); y += 50 }
   }
   g.fillStyle = GREEN; g.font = `800 24px ${F}`
   if (lines.length) { g.fillText('TODAY', X, y); y += 52 }
@@ -128,7 +142,7 @@ export async function drawJournal(now = Date.now(), avatar: string | null = null
   // Passes first (the proof), then the rest of the day in order.
   const ordered = [...lines.filter((l) => l.kind === 'skill'), ...lines.filter((l) => l.kind !== 'skill')]
   for (const l of ordered) {
-    const parts = wrap(g, l.text, W - X * 2 - 40)
+    const parts = wrap(g, l.text, widthAt(y) - 40)
     if (y + (parts.length - 1) * 48 > maxY) break
     for (const [i, t] of parts.entries()) {
       if (!i && l.kind === 'skill') { g.fillStyle = GREEN; g.font = `800 30px ${F}`; g.fillText('✓', X - 2, y); g.font = `500 36px ${F}` }
@@ -159,15 +173,40 @@ export async function drawJournal(now = Date.now(), avatar: string | null = null
 
 type H = { para: (t: string, cls?: string) => HTMLElement; button: (label: string, cls: string, on: () => void) => HTMLElement }
 
+/** True when a picture has nothing drawn in it (a portrait taken before the avatar finished loading). */
+async function blank(url: string): Promise<boolean> {
+  const im = await image(url)
+  if (!im) return true
+  const c = document.createElement('canvas'); c.width = 36; c.height = 60
+  const g = c.getContext('2d', { willReadFrequently: true }); if (!g) return false
+  g.drawImage(im, 0, 0, 36, 60)
+  const d = g.getImageData(0, 0, 36, 60).data
+  // A real figure has solid pixels; a faint shadow alone (the avatar still loading) does not count.
+  let solid = 0
+  for (let i = 3; i < d.length; i += 4) if (d[i]! > 200) solid += 1
+  return solid < 8
+}
+
+/** The player's avatar from the game. Right after entering the city the avatar may still be loading and the shot
+ *  comes out empty, so it tries again for a few seconds; with no figure the card is drawn without the frame. */
+async function avatarShot(avatar: () => string | null): Promise<string | null> {
+  for (let k = 0; k < 8; k++) {
+    let u: string | null = null
+    try { u = avatar() } catch { return null }
+    if (!u) return null
+    if (!(await blank(u))) return u
+    await new Promise((r) => setTimeout(r, 500))
+  }
+  return null
+}
+
 /** The Profile block: make today's journal card, then share it, post it on X or save it. */
 export function journalNodes(h: H, say: (m: string) => void, avatar: () => string | null = () => null): HTMLElement {
   const box = document.createElement('div'); box.className = 'pcard journal'
   const make = h.button('Make today’s journal card', 'primary', () => {
     make.remove()
     const wait = h.para('Writing up your day…', 'muted'); box.append(wait)
-    let face: string | null = null
-    try { face = avatar() } catch { /* no portrait: the card draws without it */ }
-    void drawJournal(Date.now(), face).then((canvas) => {
+    void avatarShot(avatar).then((face) => drawJournal(Date.now(), face)).then((canvas) => {
       wait.remove()
       const s = getSave()
       const lines = journalLines(s.activities as Act[])
