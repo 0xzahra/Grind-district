@@ -693,14 +693,15 @@ export function finishGym(hits: number, swings: number): { message: string; rank
 
 export function attendChurch(): { message: string; rankedUp?: RankId; already: boolean } {
   today()
-  if (save.dailies.church) return { already: true, message: 'You were here today. The room stays open.' }
+  // Since 3 Dec this daily is the Chain Atlas visit (the church was removed); the save field stays dailies.church.
+  if (save.dailies.church) return { already: true, message: 'You visited the Chain Atlas today.' }
   const bonus = markDaily(save, today(), 'church')
   save.reputation += 8
   const rankedUp = gainXp(10 + bonus)
-  log('social', 'Sat in the church', 'Rest is part of the grind. Charts stayed outside.')
+  log('social', 'Visited the Chain Atlas', 'Read how a blockchain works and watched its blocks arrive.')
   persist()
   emit(rankedUp)
-  return { already: false, rankedUp, message: 'You sat. Reputation +8. The chart did not get a vote.' }
+  return { already: false, rankedUp, message: 'Chain Atlas visited. Reputation +8.' }
 }
 
 export function sitPrayer(): { message: string; rankedUp?: RankId; already: boolean } {

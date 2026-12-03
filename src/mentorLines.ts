@@ -68,4 +68,6 @@ export const LINES = {
   homieDone: 'Homie. Every mission is already on your CV.',
   pass: 'Nice. That\u2019s on your CV with a certificate. Finish World 1\u2019s three missions to complete it.',
 }
-export const FIXED_LINES: string[] = Object.values(LINES)
+/** Zahra's welcome on the first card a new player sees (ui.ts 'intro'), recorded with her other lines. */
+export const WELCOME_LINE = 'Welcome! I\u2019m Zahra, your guide. Everyone starts at zero here. Follow the gold marker to Campus, and I\u2019ll give you a one-minute lesson for your CV.'
+export const FIXED_LINES: string[] = [...Object.values(LINES), WELCOME_LINE]

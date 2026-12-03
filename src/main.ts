@@ -28,6 +28,7 @@ import { createAgentCompanion, createRemoteAgents } from './agent.ts'
 import { MAP_LIMIT, satelliteCanvas } from './minimap.ts'
 import { publishProfile, setCharacterSource } from './share.ts'
 import { startPrayerReminders } from './prayer.ts'
+import { FAITH_PLACES } from './world.ts'
 import { startMoments, initCareer, renderCareer, renderFeed, onCareer, feedRankUp, getCareer, setStepSource } from './career.ts'
 import { JOBS } from './careerData.ts'
 import { getNotes, markRead, setNoteFollow, mountNotifications, notify, onNotesChange, unreadCount } from './notify.ts'
@@ -316,6 +317,9 @@ const apiAgents = createRemoteAgents(scene)
   for (const h of world.hotspots) {
     if (h.id === 'booth-safety') h.use = () => window.dispatchEvent(new CustomEvent('gd:course', { detail: 'wallets' }))
     if (h.id === 'booth-learn') h.use = () => ui.open('learn')
+    // Where the church and the masjid stood (removed 3 Dec): the Chain Atlas and the Builders Hub.
+    if (h.id === 'chains') h.use = () => void import('./chains.ts').then((m) => m.openChainAtlas())
+    if (h.id === 'builders') h.use = () => void import('./buildersHub.ts').then((m) => m.openBuildersHub())
   }
   createEstate(scene, { graphics: getSave().graphics, obstacles: world.obstacles, hotspots: world.hotspots, toast: (m) => ui.toast(m) })
   // The Graduation Garden at Campus grows a banner at each city-wide milestone of courses passed (see cityGrowth.ts).
@@ -824,7 +828,8 @@ const apiAgents = createRemoteAgents(scene)
   must('#nav-city').addEventListener('click', () => ui.open('city'))
   must('#nav-settings').addEventListener('click', () => ui.open('settings'))
   document.getElementById('nav-seasons')?.addEventListener('click', () => ui.open('seasons'))
-  document.getElementById('nav-prayer')?.addEventListener('click', () => ui.open('prayertimes'))
+  document.getElementById('nav-chains')?.addEventListener('click', () => void import('./chains.ts').then((m) => m.openChainAtlas()))
+  document.getElementById('nav-hub')?.addEventListener('click', () => void import('./buildersHub.ts').then((m) => m.openBuildersHub()))
   // Click-to-travel: tap a spot on the map and arrive outside the nearest door.
   // Picking a place on the map: a "Going to" card shows the city from above with your route to it and a dot
   // travelling along, then you arrive (it used to jump there with only a toast, so you never saw where it went).
@@ -1449,6 +1454,8 @@ const apiAgents = createRemoteAgents(scene)
     if (go.startsWith('panel:')) { ui.open(go.slice(6) as Parameters<typeof ui.open>[0]); return true }
     if (go === 'gallery' || go === 'players') { window.dispatchEvent(new Event(`gd:${go}`)); return true }
     if (go === 'reload') { location.reload(); return true }
+    if (go === 'chains') { void import('./chains.ts').then((m) => m.openChainAtlas()); return true }
+    if (go === 'roles') { void import('./buildersHub.ts').then((m) => m.openBuildersHub()); return true }
     if (go === 'quests') { setCC(true); window.setTimeout(() => document.getElementById('cc-quests')?.click(), 60); return true }
     if (go === 'streak') { setCC(true); window.dispatchEvent(new Event('gd:streak-claim')); return true }
     return false
@@ -1665,7 +1672,7 @@ const apiAgents = createRemoteAgents(scene)
   }))
   // Quests: today's quests as a page in the menu, each with where it happens and a Go key; the streak on top.
   // The number on the key is how many are left today.
-  const QUEST_AT: Record<string, [string, string]> = { 'Pass a course': ['Campus', '\u{1F393}'], 'Gym set': ['Gym', '\u{1F3CB}\uFE0F'], 'Read the café': ['Grind Café', '\u2615'], 'Post a bounty': ['Influencer row', '\u{1F4E3}'], 'Church or prayer': ['Masjid', '\u{1F54C}'], 'Carbon desk': ['Carbon desk', '\u{1F331}'] }
+  const QUEST_AT: Record<string, [string, string]> = { 'Pass a course': ['Campus', '\u{1F393}'], 'Gym set': ['Gym', '\u{1F3CB}\uFE0F'], 'Read the café': ['Grind Café', '\u2615'], 'Post a bounty': ['Influencer row', '\u{1F4E3}'], 'Visit the Chain Atlas': ['Chain Atlas', '\u26D3\uFE0F'], 'Carbon desk': ['Carbon desk', '\u{1F331}'] }
   const questsLeft = must<HTMLElement>('#cc-quests-left')
   const paintQuestKey = () => { try { const left = todayTasks(getSave()).filter((t) => !t.done).length; questsLeft.hidden = left === 0; questsLeft.textContent = String(left) } catch { /* save still loading */ } }
   const renderQuests = () => {
@@ -1931,7 +1938,8 @@ const apiAgents = createRemoteAgents(scene)
     bannerTimer = window.setTimeout(() => { b.classList.remove('in'); window.setTimeout(() => { b.remove(); if (banner === b) banner = null }, 400) }, 5000)
   }
   // Prayer reminders (prayer.ts, opt-in on the Masjid card): the same banner, with the crescent; tap for the times.
-  startPrayerReminders((title, line) => {
+  // Prayer reminders stay off with the places of worship (FAITH_PLACES, the owner's call, 3 Dec).
+  if (FAITH_PLACES) startPrayerReminders((title, line) => {
     banner?.remove(); window.clearTimeout(bannerTimer); banner = null
     const b = document.createElement('button'); b.type = 'button'; b.className = 'note-banner pt-banner'
     b.setAttribute('aria-label', `${title}. Open prayer times.`)

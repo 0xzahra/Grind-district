@@ -54,6 +54,7 @@ import { languagePicker } from './i18n.ts'
 import { renderCalendar } from './calendar.ts'
 import { prayerNodes } from './prayer.ts'
 import { speak, stopSpeaking } from './speech.ts'
+import { WELCOME_LINE } from './mentorLines.ts'
 import { recordLessonDay } from './lessonStreak.ts'
 import {
   BODIES,
@@ -650,8 +651,8 @@ export function mountUi(
     const qh = el('div', 'td-qhead'); qh.append(el('b', '', 'Daily quests'), el('span', 'td-count', `${done} of ${tasks.length}`))
     const qbar = el('div', 'td-bar wide'); const qf = el('i'); qf.style.width = `${tasks.length ? Math.round(done / tasks.length * 100) : 0}%`; qbar.append(qf)
     wrap.append(qh, qbar)
-    const GO: Record<string, string> = { 'Pass a course': 'Campus', 'Gym set': 'Gym', 'Read the café': 'Grind Café', 'Post a bounty': 'Influencer row', 'Church or prayer': 'Masjid', 'Carbon desk': 'Carbon desk' }
-    const ICON: Record<string, string> = { 'Pass a course': '🎓', 'Gym set': '🏋️', 'Read the café': '☕', 'Post a bounty': '📣', 'Church or prayer': '🕌', 'Carbon desk': '🌱' }
+    const GO: Record<string, string> = { 'Pass a course': 'Campus', 'Gym set': 'Gym', 'Read the café': 'Grind Café', 'Post a bounty': 'Influencer row', 'Visit the Chain Atlas': 'Chain Atlas', 'Carbon desk': 'Carbon desk' }
+    const ICON: Record<string, string> = { 'Pass a course': '🎓', 'Gym set': '🏋️', 'Read the café': '☕', 'Post a bounty': '📣', 'Visit the Chain Atlas': '⛓️', 'Carbon desk': '🌱' }
     const list = el('div', 'td-quests')
     for (const task of tasks) {
       const q = el('div', `td-quest${task.done ? ' done' : ''}`)
@@ -1746,7 +1747,7 @@ export function mountUi(
         return renderSimple("Stockholders' Club", clubNodes({ para, button, trade: () => open('trade') }))
       case 'intro': {
         // Zahra welcomes the player herself: her face, her words in a bubble, read aloud in her voice (owner, 3 Dec).
-        const line = 'Welcome! I\u2019m Zahra, your guide. Everyone starts at zero here. Follow the gold marker to Campus, and I\u2019ll give you a one-minute lesson for your CV.'
+        const line = WELCOME_LINE
         const who = document.createElement('div'); who.className = 'intro-zahra'
         const face = document.createElement('span'); face.className = 'iz-face'; face.setAttribute('aria-hidden', 'true')
         const wave = document.createElement('i'); wave.className = 'iz-wave'; face.append(wave)

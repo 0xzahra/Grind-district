@@ -16,6 +16,8 @@ import { posedHuman, MEN, WOMEN, type HumanModel, type Look } from './humans.ts'
 import { lighthouse } from './ride.ts'
 import { musicOn, musicVolume, duckMusic } from './music.ts'
 import { buildSpaceport, ORBIT_USD } from './space.ts'
+/** The spaceport and the trip to orbit (removed on the owner's call, 3 Dec). True brings them back. */
+const WITH_SPACE = false as boolean
 import { buildChainGallery } from './chainGallery.ts'
 import { crownCards, foliageMaterial, palmCrownGeometry, palmLeafMaterial } from './trees.ts'
 
@@ -899,8 +901,9 @@ export function buildAirport(A: Arch, X: TravelCtx): void {
     })
   }
 
-  // Grind Orbital's desk at the north end of the terminal; the pad is out past the runway on the coast.
-  {
+  // Grind Orbital's desk at the north end of the terminal; the pad is out past the runway on the coast. Removed on
+  // the owner's call (3 Dec): the code stays behind WITH_SPACE.
+  if (WITH_SPACE) {
     const desk = { x: 204.6, z: -18 }
     cube(g, 1.0, 1.1, 3.2, std(0x0b0c0e, 0.3, 0.3), desk.x, 0.55, desk.z)
     cube(g, 1.04, 0.05, 3.24, std(0x14a058, 0.5), desk.x, 1.12, desk.z, false)

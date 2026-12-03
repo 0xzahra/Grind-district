@@ -28,6 +28,8 @@ type Spot = {
   action?: PanelId
   enter?: string
   house?: HouseId
+  /** Opens something that is not a panel (the Chain Atlas, the Builders Hub). */
+  run?: () => void
 }
 
 type Block = { x: number; z: number; w: number; d: number; label: string }
@@ -57,7 +59,7 @@ const blocks: Block[] = [
   { x: 0, z: 48, w: 16, d: 11, label: 'Mempool' },
   { x: 22, z: -22, w: 8, d: 7, label: 'Boutique' },
   { x: -22, z: -22, w: 8, d: 8, label: 'Gym' },
-  { x: 24, z: 25.5, w: 8, d: 14, label: 'Church' },
+  { x: 24, z: 25.5, w: 8, d: 14, label: 'Chain Atlas' },
   ...HOUSES.map((home) => ({ x: home.x, z: home.z, w: home.w, d: home.d, label: home.title })),
   { x: 28, z: -16, w: 8, d: 6, label: 'Terminal café' },
   { x: -28, z: 16, w: 4.4, d: 2.6, label: 'Carbon' },
@@ -88,7 +90,7 @@ function citySpots(): Spot[] {
     { id: 'trench', ...trench, r: 2.6, title: 'Mempool', body: 'Trade the volatile MEME coin. Big swings, high risk.', action: 'trench', enter: 'Open the meme book' },
     { id: 'boutique', ...shop, r: 2.4, title: 'Boutique', body: 'Clothing store. Change your character, outfit and mask.', action: 'boutique', enter: 'Try a body' },
     { id: 'gym', ...gym, r: 2.4, title: 'Gym', body: 'Do a quick timing workout. One set a day keeps your streak going.', action: 'gym', enter: 'Train' },
-    { id: 'church', ...church, r: 2.4, title: 'Church', body: 'A quiet place to sit and rest.', action: 'church', enter: 'Step in' },
+    { id: 'chains', ...church, r: 2.4, title: 'Chain Atlas', body: 'Every big blockchain in one place, with its blocks arriving live.', enter: 'Open the atlas', run: () => void import('./chains.ts').then((m) => m.openChainAtlas()) },
     ...homes.map(({ home, at: doorAt }) => ({
       id: home.id,
       ...doorAt,
@@ -102,7 +104,7 @@ function citySpots(): Spot[] {
     { id: 'net', ...net, r: 2.3, title: 'Internet café', body: 'Read today\'s market headlines, same as the campus café.', action: 'cafe', enter: 'Read the room' },
     { id: 'climate', ...desk, r: 2.3, title: 'Carbon desk', body: 'Back a climate project with in-game cash and log your pledge.', action: 'climate', enter: 'The desk' },
     { id: 'gadgets', ...at(blocks.length - 1, 'nz'), r: 2.2, title: 'Gadgets', body: 'Phones, laptops, accessories and drones for in-game cash.', action: 'gadgets', enter: 'Open the case' },
-    { id: 'prayer', x: -19.8, z: 32.7, r: 2.6, title: 'Masjid', body: 'Prayer hall. Sit quietly to focus before your next course.', action: 'prayer', enter: 'Sit' },
+    { id: 'builders', x: -19.8, z: 32.7, r: 2.6, title: 'Builders Hub', body: 'Who is who in Web3, the slang, and the Web2-to-Web3 quiz.', enter: 'Go in', run: () => void import('./buildersHub.ts').then((m) => m.openBuildersHub()) },
     { id: 'ring', x: 0, z: 0, r: 4.4, title: 'The Grind Ring', body: 'The central plaza where every player meets.' },
     { id: 'ladder', x: -9, z: -8, r: 2.3, title: 'The ladder', body: 'The rank ladder: shrimp to whale. Climb it by learning and coming back daily.' },
     { id: 'water', x: -34, z: 34, r: 2.4, title: 'The basin', body: 'A park pond. The carbon desk is just to the north.' },
@@ -217,6 +219,7 @@ export async function startFlat(onReady: () => void): Promise<void> {
     pos.x = spot.x; pos.z = spot.z; vel.x = 0; vel.z = 0; target = null
     ui.toast(`Travelled to ${spot.title}.`)
     if (enter && spot.action) ui.open(spot.action)
+    else if (enter && spot.run) spot.run()
   }
   // A readable top-down map for the Map panel (the 3D city bakes a satellite picture; here we draw the plan).
   const MAP_L = 62
@@ -553,6 +556,7 @@ export async function startFlat(onReady: () => void): Promise<void> {
     const frame = input.read()
     const paused = ui.isOpen()
     if (!paused && frame.interact && spot?.action) ui.open(spot.action, spot.house ? { house: spot.house } : undefined)
+    else if (!paused && frame.interact && spot?.run) spot.run()
     if (!paused && frame.tap) {
       const scale = viewScale()
       target = {

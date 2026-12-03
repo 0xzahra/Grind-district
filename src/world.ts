@@ -16,6 +16,8 @@ import { groundDetail, INTERLOCK, INTERLOCK_EDGE } from './groundDetail.ts'
 import { marketFront, mcgrindFront } from './brandFronts.ts'
 import { grindCafe, mcgrindPatio } from './grindCafe.ts'
 import { buildGrandMosque, MASJID } from './grandMosque.ts'
+/** Places of worship (the Grand Masjid, the church): removed on the owner's call, 3 Dec. True brings them back. */
+export const FAITH_PLACES = false
 
 export type Hotspot = {
   id: string
@@ -74,7 +76,7 @@ export function districtName(x: number, z: number): string {
   if (Math.hypot(x + 48, z) < 22) return 'Trading floor'
   if (Math.hypot(x - 48, z) < 22) return 'Influencer row'
   if (Math.hypot(x, z - 48) < 22) return 'Mempool'
-  if (x > MASJID.x0 && x < MASJID.x1 && z > MASJID.z0 && z < MASJID.z1) return 'The Masjid'
+  if (x > MASJID.x0 && x < MASJID.x1 && z > MASJID.z0 && z < MASJID.z1) return FAITH_PLACES ? 'The Masjid' : 'Builders Hub'
   if (Math.hypot(x + 40, z - 40) < 14) return 'The basin'
   if (z < -16 && Math.abs(x) < 8) return 'Campus'
   if (x < -16 && Math.abs(z) < 8) return 'Trading floor'
@@ -435,9 +437,9 @@ export function createWorld(options: {
   // Grind Bank: a classical banking hall (how crypto institutions keep coins, spot crypto ETFs, a halal savings account).
   const bank = addBuilding({ x: -53, z: -41, w: 10, d: 8, h: 6, door: 'px', title: 'Grind Bank', subtitle: 'crypto · ETFs · halal savings', seed: 71, style: 'civic', facade: 'stone' })
   spot('bank', bank.x, bank.z, 2.4, 'Grind Bank', 'How crypto institutions keep your coins, two spot crypto ETFs to practise with, and a halal profit-sharing account.', undefined, 'Go inside')
-  // Barakah Club: where friends gather to eat together, with a prayer corner.
-  const barakah = addBuilding({ x: -52, z: -28, w: 10, d: 8, h: 5, door: 'px', title: 'Barakah Club', subtitle: 'friends · food · fellowship', seed: 73, style: 'glass', facade: 'charcoal' })
-  spot('barakah', barakah.x, barakah.z, 2.4, 'Barakah Club', 'Where friends gather to eat together: dining tables, shared dishes and a quiet prayer corner.', undefined, 'Go inside')
+  // The Supper Club (id 'barakah'): where friends gather to eat together.
+  const barakah = addBuilding({ x: -52, z: -28, w: 10, d: 8, h: 5, door: 'px', title: 'Supper Club', subtitle: 'friends · food · good company', seed: 73, style: 'glass', facade: 'charcoal' })
+  spot('barakah', barakah.x, barakah.z, 2.4, 'Supper Club', 'Where friends gather to eat together: dining tables of four, shared dishes and a host at the counter.', undefined, 'Go inside')
   // Two campus desks with a job each (they were blank "Booth" stands nobody could use, 2 Dec): the Safety desk
   // teaches the seed-phrase rule in a minute, and at the Ask Zahra desk you ask any Web3 question. A poster on
   // the back wall of each says what it is, readable through the glass.
@@ -458,9 +460,12 @@ export function createWorld(options: {
   spot('boutique', shop.x, shop.z, 2.4, 'Boutique', 'Clothing store. Change your character, outfit and mask.', 'boutique', 'Try a body')
   const gym = addBuilding({ x: -22, z: -22, w: 8, d: 8, h: 4, door: 'px', title: 'Gym', subtitle: 'reps, not leverage', seed: 23, style: 'brick', facade: 'charcoal', mint: true })
   spot('gym', gym.x, gym.z, 2.4, 'Gym', 'Do a quick timing workout. One set a day keeps your streak going.', 'gym', 'Train')
+  // Places of worship were removed on the owner's call (3 Dec: the city stays on Web3 and recreation). Their old
+  // buildings stay in the code behind FAITH_PLACES; the Chain Atlas stands where the church stood, and the Builders
+  // Hub where the masjid stood.
   // Church: gabled stone nave, tall bell tower + spire + cross on the north facade, arched stained glass,
   // double doors, steps and a forecourt. Faces north to the plaza, away from the house row.
-  const church = (() => {
+  const church = !FAITH_PLACES ? addBuilding({ x: 24, z: 27, w: 8, d: 11, h: 7.2, door: 'nz', title: 'Chain Atlas', subtitle: 'every chain, live', seed: 29, style: 'glass', floors: 3 }) : (() => {
     const cx = 24
     const cz = 27
     const W = 8
@@ -595,7 +600,8 @@ export function createWorld(options: {
     doors.push({ x: at.x, z: at.z, own: obstacles[obstacles.length - 2] as Obstacle })
     return at
   })()
-  spot('church', church.x, church.z, 2.4, 'Church', 'A quiet place to sit and rest.', 'church', 'Step in')
+  if (FAITH_PLACES) spot('church', church.x, church.z, 2.4, 'Church', 'A quiet place to sit and rest.', 'church', 'Step in')
+  else spot('chains', church.x, church.z, 2.4, 'Chain Atlas', 'Every big blockchain in one place: what it is, how fast it runs, what people build and earn there, and its blocks arriving live.', undefined, 'Open the atlas')
   for (const home of HOUSES) {
     const door = addBuilding({
       x: home.x,
@@ -678,12 +684,20 @@ export function createWorld(options: {
 
   // Grand Masjid (grandMosque.ts): golden dome, tiled hall, arcaded courtyard, two minarets by the street gate.
   // Built before the walkways so its gate gets a paved path to the road and other paths keep off it.
-  const grandMasjid = buildGrandMosque(anisotropy)
-  scene.add(grandMasjid.group)
-  obstacles.push(...grandMasjid.obstacles)
-  reserved.push({ kind: 'box', x: (MASJID.x0 + MASJID.x1) / 2, z: (MASJID.z0 + MASJID.z1) / 2, hx: (MASJID.x1 - MASJID.x0) / 2 + 0.8, hz: (MASJID.z1 - MASJID.z0) / 2 + 0.8 })
-  doors.push({ x: MASJID.gate.x, z: MASJID.gate.z, own: grandMasjid.obstacles[0]! })
-  spot('prayer', MASJID.door.x, MASJID.door.z, 1.6, 'Masjid', 'The Grand Masjid. Go inside to the prayer hall; today’s prayer times are on the card.', 'prayer', 'Go inside')
+  let grandMasjid: ReturnType<typeof buildGrandMosque> | null = null
+  if (FAITH_PLACES) {
+    grandMasjid = buildGrandMosque(anisotropy)
+    scene.add(grandMasjid.group)
+    obstacles.push(...grandMasjid.obstacles)
+    reserved.push({ kind: 'box', x: (MASJID.x0 + MASJID.x1) / 2, z: (MASJID.z0 + MASJID.z1) / 2, hx: (MASJID.x1 - MASJID.x0) / 2 + 0.8, hz: (MASJID.z1 - MASJID.z0) / 2 + 0.8 })
+    doors.push({ x: MASJID.gate.x, z: MASJID.gate.z, own: grandMasjid!.obstacles[0]! })
+    spot('prayer', MASJID.door.x, MASJID.door.z, 1.6, 'Masjid', 'The Grand Masjid. Go inside to the prayer hall; today’s prayer times are on the card.', 'prayer', 'Go inside')
+  } else {
+    // The Builders Hub: who's who in Web3 (OGs, builders, bug hunters, shitposters...), the slang, and the quiz that
+    // matches your Web2 skills to a Web3 role.
+    const hub = addBuilding({ x: (MASJID.x0 + MASJID.x1) / 2, z: 30, w: 11, d: 12, h: 6.4, door: 'px', title: 'Builders Hub', subtitle: 'roles · slang · your path', seed: 31, style: 'pavilion', facade: 'render', floors: 2 })
+    spot('builders', hub.x, hub.z, 2.4, 'Builders Hub', 'Who is who in Web3, the slang everyone uses, and a two-minute quiz that matches your Web2 skills to a Web3 role.', undefined, 'Go in')
+  }
 
   // Walkways: every door gets a paved path to the nearest road or to a path laid before it.
   // Paths are routed around building footprints and the basin, and trees keep off them.
@@ -1122,7 +1136,7 @@ export function createWorld(options: {
     waterMat.emissiveIntensity = night ? 0.4 : 0.08
     architecture.setNight(night ? 1 : dusk ? 0.35 : 0)
     drinkStand.setNight(night ? 1 : dusk ? 0.35 : 0)
-    grandMasjid.setNight(night ? 1 : dusk ? 0.35 : 0)
+    grandMasjid?.setNight(night ? 1 : dusk ? 0.35 : 0)
     for (const light of glow) light.intensity = night ? Number(light.userData.night) : dusk ? Number(light.userData.night) * 0.35 : 0
     moon.visible = night || dusk
     stars.visible = night

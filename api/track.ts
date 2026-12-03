@@ -21,6 +21,8 @@ export default async function handler(req: Req, res: Res) {
   if (req.query?.op === 'prices' || req.query?.op === 'candles') return pricesHandler(req, res as never)
   // Any coin by name or symbol, its live price and chart, from CoinGecko (see _coingecko.ts).
   if (typeof req.query?.op === 'string' && req.query.op.startsWith('cg-')) return coingeckoHandler(req, res as never)
+  // The Chain Atlas: each chain's newest block, live, and the value locked in its apps (see _chains.ts).
+  if (req.query?.op === 'chain-live' || req.query?.op === 'chain-tvl') { const { chainsHandler } = await import('./_chains.js'); return chainsHandler(req.query.op, req.query ?? {}, res as never) }
   // The Grind Art Gallery's exhibition, read live from Ethereum (see _gallery.ts).
   if (req.query?.op === 'gallery') return galleryHandler(req, res as never)
   // Which optional features are switched on (no secrets): the game shows Ask Zahra only when NEAR AI is set up.

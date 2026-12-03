@@ -899,6 +899,24 @@
       "body": "What a quantum computer could break in a crypto wallet, what stays safe, what the big chains are doing, and how to spot the quantum-panic scams. In Campus, World 5.",
       "go": "panel:learn",
       "push": false
+    },
+    {
+      "id": "u1203-chain-atlas",
+      "title": "New: the Chain Atlas",
+      "body": "Sixteen blockchains in one place, from Bitcoin and Ethereum to Solana, Base, Hyperliquid and Hedera: what each one is, how fast it runs, what people build and earn there, the risks, and its blocks arriving live. Where the church stood, or Chains in the menu.",
+      "go": "chains"
+    },
+    {
+      "id": "u1203-builders-hub",
+      "title": "New: the Builders Hub",
+      "body": "Find your Web3 role: six questions about what you do and like today, then your best-fit roles and a path. Plus who's who in Web3 (OGs, builders, bug hunters, shitposters...) and the slang, with a quick quiz. Where the masjid stood, or Roles in the menu.",
+      "go": "roles"
+    },
+    {
+      "id": "u1203-city-focus",
+      "title": "The city focuses on Web3",
+      "body": "The places of worship, the sea-cliff climb and the spaceport are gone, so the city is all about Web3, work and fun. The Barakah Club is now the Supper Club, and Zahra speaks in her own recorded voice again.",
+      "push": false
     }
   ]
 }

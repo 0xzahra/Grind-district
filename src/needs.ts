@@ -181,12 +181,12 @@ export function maslowPyramid(): HTMLElement {
   const s = getSave(), v = needs()
   const pct = (x: number) => Math.max(0, Math.min(100, Math.round(x)))
   const passed = PATH_LESSONS.filter((id) => s.skills[id]?.passed).length
-  const prayed = !!(s.dailies as unknown as Record<string, unknown>)?.prayer
+  const helped = !!(s.dailies as unknown as Record<string, unknown>)?.bounty
   const levels: Array<{ name: string; what: string; fill: number; how: string; hue: string }> = [
-    { name: 'Self-transcendence', what: 'Meaning', fill: pct((prayed ? 40 : 0) + (v.social > 60 ? 30 : v.social / 2) + (mood().id === 'inspired' ? 30 : 0)), how: 'Pray or sit at the masjid, help others, give back.', hue: '#9b7be8' },
+    { name: 'Self-transcendence', what: 'Meaning', fill: pct((helped ? 40 : 0) + (v.social > 60 ? 30 : v.social / 2) + (mood().id === 'inspired' ? 30 : 0)), how: 'Help others, share what you learn, give back to a community.', hue: '#9b7be8' },
     { name: 'Self-actualisation', what: 'Full potential', fill: pct((passed / Math.max(1, PATH_LESSONS.length)) * 100), how: `Lessons passed: ${passed} of ${PATH_LESSONS.length}. Every course takes you further.`, hue: '#4f8be8' },
     { name: 'Esteem', what: 'Accomplishment', fill: pct((s.reputation ?? 0) * 4), how: 'Reputation from courses, jobs and events; certificates on your CV.', hue: '#2bb5a8' },
-    { name: 'Love and belonging', what: 'Friends', fill: pct(v.social), how: 'Chat with players, eat at Barakah Club, join an event.', hue: '#3ec46b' },
+    { name: 'Love and belonging', what: 'Friends', fill: pct(v.social), how: 'Chat with players, eat at the Supper Club, join an event.', hue: '#3ec46b' },
     { name: 'Safety', what: 'Security', fill: pct((s.houseClaimed ? 55 : 0) + Math.min(45, Math.max(0, s.ledger) / 4)), how: 'A home of your own and something put aside.', hue: '#e3b43a' },
     { name: 'Physiological', what: 'Food, water, rest', fill: pct((v.hunger + v.energy + v.hygiene) / 3), how: 'Eat, drink water, sleep at home, wash.', hue: '#e0793a' },
   ]

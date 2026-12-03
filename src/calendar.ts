@@ -91,6 +91,7 @@ function hijri(d: Date): { m: number; d: number } | null {
   if (!hijriFmt) return null
   try { const p = hijriFmt.formatToParts(d); const g = (k: string) => Number(p.find((x) => x.type === k)?.value); const m = g('month'), dd = g('day'); return m && dd ? { m, d: dd } : null } catch { return null }
 }
+const WITH_FAITH_DAYS = false as boolean
 const ISLAMIC: Array<{ m: number; d: number; name: string; emoji: string; greet: string }> = [
   { m: 1, d: 1, name: 'Islamic New Year', emoji: '🌙', greet: 'Happy Hijri New Year!' },
   { m: 1, d: 10, name: 'Ashura', emoji: '🌙', greet: 'A blessed Ashura to all who observe it.' },
@@ -105,7 +106,8 @@ const ISLAMIC: Array<{ m: number; d: number; name: string; emoji: string; greet:
 export function holidaysOn(d: Date): Holiday[] {
   const out = usHolidays(d)
   const h = hijri(d)
-  if (h) for (const e of ISLAMIC) if (e.m === h.m && e.d === h.d) out.push({ name: e.name, kind: 'islam', emoji: e.emoji, greet: e.greet })
+  // Religious days are off with the places of worship (the owner's call, 3 Dec).
+  if (h && WITH_FAITH_DAYS) for (const e of ISLAMIC) if (e.m === h.m && e.d === h.d) out.push({ name: e.name, kind: 'islam', emoji: e.emoji, greet: e.greet })
   return out
 }
 export function upcoming(days = 120, from = new Date()): Array<{ date: Date; h: Holiday }> {

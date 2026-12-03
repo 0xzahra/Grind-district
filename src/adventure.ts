@@ -1,4 +1,4 @@
-// Grind Adventures at the airport: a sea-cliff climb and a tandem skydive, each guided step by step with a
+// Grind Adventures at the airport: a tandem skydive (the sea-cliff climb is switched off, WITH_CLIFF), each guided step by step with a
 // direction card and one big button, the way an instructor would talk you through it.
 //   Climb ($35): a 34 m rock face on the coast past the spaceport. Harness, knot, helmet; then "Reach" hold to
 //   hold (clip the quickdraws, legs not arms, the crux, a shake-out), top out on the cliff, and abseil down.
@@ -13,6 +13,8 @@ import { spendInGame } from './state.ts'
 import { adjust } from './needs.ts'
 
 const CLIFF = { x: 446, z: -66, h: 34 }
+/** The sea-cliff climb (removed on the owner's call, 3 Dec). True brings it back. */
+const WITH_CLIFF = false as boolean
 const DZ = { x: 352, z: 64 } // the skydive landing target, on the grass east of the runway
 const PLANE_AT = { x: 258, z: 88 }
 
@@ -71,6 +73,8 @@ export function buildAdventures(A: Arch, X: Ctx): void {
   X.animate(() => { if (X.now() > hud.until) hud.hide() })
   const lite = matchMedia('(pointer: coarse)').matches
 
+  // The sea-cliff climb was removed on the owner's call (3 Dec); its code stays behind WITH_CLIFF.
+  if (WITH_CLIFF) {
   // ---------------------------------------------------------------- the sea cliff
   const rockTex = tex(256, 256, (c) => {
     c.fillStyle = '#8b8174'; c.fillRect(0, 0, 256, 256)
@@ -181,6 +185,7 @@ export function buildAdventures(A: Arch, X: Ctx): void {
   }
   A.use(0, { id: 'adv-climb', x: CLIFF.x - 5, z: CLIFF.z - 1, r: 1.8, title: 'Sea cliff · guided climb', body: 'A 34 m rock face over the sea, roped from the top with a guide. Harness, knot and helmet first; then hold by hold to the top, and an abseil down. Your guide talks you through every move.', enter: 'Climb the sea cliff · $35', use: () => climb() })
 
+  }
   // ---------------------------------------------------------------- the skydive
   // The jump plane: a high-wing turboprop in white with a green cheatline (nose toward +z). A lofted fuselage a
   // little taller than wide, a cowling with exhaust stacks, tapered wings with rounded tips on struts, a swept fin,

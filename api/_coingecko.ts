@@ -87,6 +87,15 @@ export async function coingeckoHandler(req: Req, res: Res) {
       fng, at: new Date().toISOString(), credit: CG_CREDIT,
     })
   }
+  if (op === 'cg-prices') {
+    // Up to 30 coins' live prices and 24 h change in one call (the Chain Atlas cards).
+    const ids = one(req.query?.ids).toLowerCase().split(',').filter((x) => ID_RE.test(x)).slice(0, 30)
+    if (!ids.length) return res.status(400).json({ error: 'no coins' })
+    const j = await get(`/simple/price?ids=${ids.join(',')}&vs_currencies=usd&include_24hr_change=true`, 30_000) as Record<string, Record<string, unknown>> | null
+    if (!j) { res.setHeader?.('cache-control', 'no-store'); return res.status(502).json({ error: 'prices are busy, try again in a moment' }) }
+    res.setHeader?.('cache-control', 'public, max-age=30, s-maxage=60, stale-while-revalidate=300')
+    return res.status(200).json({ prices: Object.fromEntries(ids.filter((i) => j[i]).map((i) => [i, { usd: num(j[i]!.usd), chg: num(j[i]!.usd_24h_change) }])), credit: CG_CREDIT })
+  }
   const id = one(req.query?.id).toLowerCase()
   if (!ID_RE.test(id)) return res.status(400).json({ error: 'unknown coin' })
   if (op === 'cg-analysis') {

@@ -1,9 +1,9 @@
-// Inside Grind Bank and Barakah Club (rooms built by interiors.ts on the first visit).
+// Inside Grind Bank and the Supper Club (rooms built by interiors.ts on the first visit; the id stays 'barakah').
 // Grind Bank: a tall marble banking hall with columns, a teller counter with three windows, a live ETF board on the
 // north wall (the two spot crypto ETFs, their NAV and premium, from this minute's prices), the vault door on the
 // south wall and the halal savings desk. Every desk opens the bank (bank.ts) on its own tab.
 // Barakah Club: a place for friends to gather and eat together: dining tables of four with shared dishes, a serving
-// counter with a host, and a quiet prayer corner behind its own screen.
+// counter with a host.
 import * as THREE from 'three'
 import { boxes, sign, type Floor, type HallCtx } from './halls.ts'
 import { hallCrowd, standing, ATTENDEES, STUDENTS, type CrowdSpot } from './hallCrowd.ts'
@@ -158,25 +158,15 @@ export function buildClub(c: HallCtx, h: { dine: () => void }): Floor {
   centre.forEach(([x, z], k) => { bowls.setMatrixAt(k, m4.makeTranslation(x, 0.82, z)); bowls.setColorAt(k, food[k % food.length]!) })
   bowls.computeBoundingSphere(); c.group.add(bowls)
   hallCrowd(c.group, diners, [...STUDENTS, ...ATTENDEES], { cap: Math.min(diners.length, Math.max(8, Math.round(c.cap / 3))), seatY: 0.45 })
-  // The prayer corner in the south-west: a screen, three mats and the qibla marked on the wall.
-  boxes(c, c.std(0xe9e0cc, 0.8), [[-6.6, 0, c.d / 2 - 3.2, 3.6, 2.2, 0.08]])
-  const mat = c.canvasTex(256, 512, (g) => {
-    g.fillStyle = '#1f5a4c'; g.fillRect(0, 0, 256, 512); g.strokeStyle = '#d4af6a'; g.lineWidth = 8; g.strokeRect(14, 14, 228, 484)
-    g.beginPath(); g.moveTo(40, 150); g.quadraticCurveTo(128, 40, 216, 150); g.stroke()
-    g.fillStyle = 'rgba(212,175,106,0.35)'; for (let k = 0; k < 6; k++) g.fillRect(40, 220 + k * 44, 176, 10)
-  })
-  // The mats lie side by side in one row, each with its arch towards the qibla (east, +x), as worshippers stand.
-  for (const z of [c.d / 2 - 2.65, c.d / 2 - 1.8, c.d / 2 - 0.95]) { const m = c.add(new THREE.PlaneGeometry(0.75, 1.3), new THREE.MeshStandardMaterial({ map: mat, roughness: 0.9 }), -6.6, 0.02, z, false); m.rotation.set(-Math.PI / 2, 0, -Math.PI / 2); m.castShadow = false }
-  sign(c, 'Prayer corner', 'z', -c.w / 2 + 0.05, c.d / 2 - 1.6, 1)
-  c.use({ id: 'club-prayer', x: -6.6, z: c.d / 2 - 2.2, r: 1.4, title: 'Prayer corner', body: 'A quiet place to pray, screened from the dining room.', enter: 'Rest here', run: () => c.toast('A quiet corner to pray. Prayer times are in the menu under Prayer.') })
+  // (The prayer corner was removed on the owner's call, 3 Dec: the club is about friends and food.)
   // The name on the east wall.
   const name = c.canvasTex(1024, 300, (g) => {
     g.fillStyle = '#f4ecdc'; g.fillRect(0, 0, 1024, 300); g.strokeStyle = '#c9a25e'; g.lineWidth = 6; g.strokeRect(10, 10, 1004, 280)
-    g.fillStyle = '#2f5a46'; g.font = '900 120px Georgia, "Times New Roman", serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Barakah', 512, 128, 960)
-    g.fillStyle = '#8a6a1c'; g.font = '600 40px "Inter Variable", Inter, sans-serif'; g.fillText('FRIENDS · FOOD · FELLOWSHIP', 512, 236, 960)
+    g.fillStyle = '#2f5a46'; g.font = '900 120px Georgia, "Times New Roman", serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Supper Club', 512, 128, 960)
+    g.fillStyle = '#8a6a1c'; g.font = '600 40px "Inter Variable", Inter, sans-serif'; g.fillText('FRIENDS · FOOD · GOOD COMPANY', 512, 236, 960)
   })
   const nm = c.add(new THREE.PlaneGeometry(4.4, 1.29), new THREE.MeshStandardMaterial({ map: name, roughness: 0.8 }), c.w / 2 - 0.08, 2.7, 1.6, false, -Math.PI / 2)
   nm.castShadow = false
-  sign(c, 'Barakah Club', 'z', -c.w / 2 + 0.05, -2, 1)
+  sign(c, 'Supper Club', 'z', -c.w / 2 + 0.05, -2, 1)
   return () => 0
 }

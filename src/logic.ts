@@ -918,7 +918,7 @@ export function todayTasks(save: Save): { label: string; done: boolean }[] {
     { label: 'Gym set', done: save.dailies.gym },
     { label: 'Read the café', done: save.dailies.cafe },
     { label: 'Post a bounty', done: save.dailies.bounty },
-    { label: 'Church or prayer', done: save.dailies.church || save.dailies.prayer },
+    { label: 'Visit the Chain Atlas', done: save.dailies.church },
     { label: 'Carbon desk', done: save.dailies.climate },
   ]
 }

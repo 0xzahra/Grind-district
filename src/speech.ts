@@ -9,10 +9,9 @@ const PREF = 'gd.voices'
 const read = () => { try { return localStorage.getItem(PREF) } catch { return null } }
 export const voicesOn = () => read() !== 'off' && typeof speechSynthesis !== 'undefined'
 const clipsOn = () => read() !== 'off'
-// Zahra's old recorded lines (scripts/gen-zahra-voice.py) are kept on disk but not played: the owner chose the
-// device's own clear female voice for her (1 Dec), loud and the same voice for every line. Flip this to bring the
-// recordings back.
-const ZAHRA_RECORDED = false
+// Zahra's recorded voice (scripts/gen-zahra-voice.py, a neural voice): the same warm voice on every phone. The owner
+// brought it back on 3 Dec (after choosing the device voice on 1 Dec); lines not yet recorded use the device voice.
+const ZAHRA_RECORDED = true
 const norm = (t: string) => t.replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2013\u2014]/g, '-').replace(/\u2026/g, '...').split(/\s+/).filter(Boolean).join(' ').trim().toLowerCase()
 export function clipKey(t: string): string { let h = 0x811c9dc5; for (const ch of norm(t)) { h ^= ch.codePointAt(0)!; h = Math.imul(h, 0x01000193) >>> 0 } return h.toString(16).padStart(8, '0') }
 let clip: HTMLAudioElement | null = null
