@@ -844,6 +844,8 @@ export function mountUi(
           // The four ways to learn, above the card, with one line under them saying what the chosen one does.
           const style = learnStyle()
           const auto = style === 'listen' || style === 'watch'
+          // Watch: the film is the picture, so the course picture above it steps aside (owner's video, 3 Dec).
+          wrap.classList.toggle('lx-watching', style === 'watch')
           const styles = document.createElement('div'); styles.className = 'lx-styles'; styles.setAttribute('role', 'group'); styles.setAttribute('aria-label', 'How do you want to learn?')
           for (const [k, label] of [['read', '📖 Read'], ['listen', '🎧 Listen'], ['watch', '🎬 Watch'], ['group', '👥 Group']] as const) {
             const b = button(label, `ghost lx-style${style === k ? ' on' : ''}`, () => { if (setLearnStyle(k)) toast('Voices are on again, so Zahra can read to you.'); paused = false; if (k === 'read') stopSpeaking(); paint(i) })

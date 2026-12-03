@@ -965,6 +965,20 @@
       "title": "New: every lesson can be heard, watched or played with friends",
       "body": "Listen reads the lesson to you, card after card. Watch plays it like a short film with captions. Group turns it into a quiz for 2 to 4 friends on one phone. Every line is in Zahra's voice.",
       "go": "panel:learn"
+    },
+    {
+      "id": "u1203-gold-light",
+      "title": "New: a gold light shows the way to your first lesson",
+      "body": "New players now see a tall gold light over Campus and an arrow on the Next step card that points to it. The start screen also says plainly what is inside: free lessons, live markets, jobs and certificates.",
+      "go": "place:Campus",
+      "push": false
+    },
+    {
+      "id": "u1203-easier-to-read",
+      "title": "Fixed: easier-to-read keys, a ceiling on Campus and more",
+      "body": "Green keys have darker, bolder text. The Campus halls have a ceiling, Go outside shows as you reach the door, the certificate window fits your screen, Watch puts the film first, all Career tabs fit, and the watchlist shows each coin's real 24-hour move.",
+      "go": "panel:learn",
+      "push": false
     }
   ]
 }

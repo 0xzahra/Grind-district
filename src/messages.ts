@@ -284,7 +284,7 @@ export async function openThread(withUser: string): Promise<void> {
   ctx.openSheet(`@${u}`, () => {})
   chatMode(true)
   const body = ctx.body()
-  body.replaceChildren(el('p', 'Loading…', 'cc-muted'))
+  body.replaceChildren(el('p', `Opening your chat with @${u}…`, 'cc-muted dm-loading'))
   const r = await api<{ me: string; lines: Line[]; blocked: boolean; peer?: { name: string; seen: string | null; char: Char | null } }>('thread', { q: `&with=${encodeURIComponent(u)}` })
   if (current !== u) return
   if (r.status === 401) { chatMode(false); return signedOut(body, !(r.data as { noToken?: boolean }).noToken) }
@@ -334,7 +334,7 @@ export async function openThread(withUser: string): Promise<void> {
     const mine = l.sender === r.data.me
     const li = el('li', '', mine ? 'mine' : 'theirs')
     if (l.media?.kind === 'image') {
-      const img = el('img', '', 'dm-photo'); img.src = l.media.url; img.alt = 'Photo'; img.loading = 'lazy'
+      const img = el('img', '', 'dm-photo'); img.onload = () => img.classList.add('ok'); img.src = l.media.url; img.alt = 'Photo'; img.loading = 'lazy'
       img.onclick = () => window.open(l.media!.url, '_blank', 'noopener')
       // A photo link lasts an hour: if it fails (an old chat left open), load the chat once more for fresh links.
       img.onerror = () => { if (!refreshed.has(l.id)) { refreshed.add(l.id); void openThread(u) } }

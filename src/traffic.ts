@@ -389,7 +389,9 @@ export function createTraffic(scene: THREE.Scene, lanes: Lanes, graphics: Graphi
         const yieldTo = (x: number, z: number, side = 1.7) => {
           const rx = x - c.px, rz = z - c.pz
           const ahead = rx * fx + rz * fz
-          if (ahead <= 0 || ahead > 10) return
+          // Someone beside the car (level with it, not past the bonnet) is not in its way: it used to stop for
+          // them and wait for good, while they could not walk through it either (owner's video, 3 Dec).
+          if (ahead <= c.len / 2 || ahead > 10) return
           if (Math.abs(rx * fz - rz * fx) > side) return
           target = Math.min(target, Math.max(0, (ahead - c.len / 2 - 1.6) * 1.1))
         }

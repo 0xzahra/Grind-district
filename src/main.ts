@@ -10,6 +10,7 @@ import { gameWalletChip } from './privyWallet.ts'
 import { nearWalletChip } from './nearWallet.ts'
 import { openFriends } from './messages.ts'
 import * as THREE from 'three'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { MIN_BOOM, overHead, travelBeforeWall } from './cameraBoom.ts'
 import { resumeMusicOnFirstTap } from './music.ts'
 import { speak } from './speech.ts'
@@ -371,11 +372,27 @@ const apiAgents = createRemoteAgents(scene)
     // toneMapped left on (unlike other ghost/HUD markers) so this doesn't bloom into a hazy halo on Medium/High
     // while everything else in the scene is exposure- and AgX-graded: reported as "that ring is weird" on High.
     // Waypoint gem over the Campus door (not a spinning funnel): a slim gold diamond and a soft ring on the paving.
-    const gold = new THREE.MeshStandardMaterial({ color: 0xe8c27a, emissive: 0x8a6420, emissiveIntensity: 0.6, metalness: 0.85, roughness: 0.25 })
-    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.32, 0).scale(1, 1.9, 1), gold); gem.position.y = 0
+    const gold = new THREE.MeshStandardMaterial({ color: 0xf0cb80, emissive: 0xb08028, emissiveIntensity: 0.9, metalness: 0.7, roughness: 0.25 })
+    // Bigger and higher than before (3 Dec: "I can't see the gold marker"): it clears the plaza trees.
+    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.6, 0).scale(1, 1.8, 1), gold); gem.position.y = 0
     const halo = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.15, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xf2c879, transparent: true, opacity: 0.5, depthWrite: false }))
-    halo.position.y = -4.15
-    firstMarker.add(gem, halo); firstMarker.position.set(0, 4.2, -40.4)
+    halo.position.y = -6.15
+    // A soft gold beam of light rises from the Campus door, so the way is seen from anywhere in the plaza, over
+    // rooftops and trees. One mesh, no texture: the fade to the sky is in its vertex colours.
+    // A wide gold glow with a bright core, in one shape (one draw call); strong enough to read against sunlit walls.
+    const H = 34
+    const shade = (g: THREE.BufferGeometry, rgb: [number, number, number], a0: number, k: number) => {
+      const ys = g.getAttribute('position'), cols = new Float32Array(ys.count * 4)
+      for (let i = 0; i < ys.count; i++) cols.set([...rgb, a0 * Math.pow(1 - ys.getY(i) / H, k)], i * 4)
+      return g.setAttribute('color', new THREE.BufferAttribute(cols, 4))
+    }
+    const beamGeo = mergeGeometries([
+      shade(new THREE.CylinderGeometry(0.7, 1.1, H, 18, 6, true).translate(0, H / 2, 0), [1, 0.78, 0.3], 0.72, 1.25),
+      shade(new THREE.CylinderGeometry(0.22, 0.34, H, 12, 6, true).translate(0, H / 2, 0), [1, 0.95, 0.72], 0.95, 1.05),
+    ])!
+    const beam = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false }))
+    beam.position.y = -6.2; beam.renderOrder = 2; beam.userData.ghost = true
+    firstMarker.add(gem, halo, beam); firstMarker.position.set(0, 6.2, -40.4)
   }
   // Zahra, the Campus mentor, stands beside the marker: walking up to her starts the first lesson in the street.
   const ada = posedHuman('woman2', { pose: 'stand', height: 1.68 })
@@ -754,7 +771,10 @@ const apiAgents = createRemoteAgents(scene)
     // behind, your own head hid her), at a comfortable distance and height (a close, high camera looked down on
     // the top of your head).
     face: () => {
-      if (Math.hypot(pos.x - ada.position.x, pos.z - ada.position.z) > 12) return
+      const fx = pos.x - ada.position.x, fz = pos.z - ada.position.z, fd = Math.hypot(fx, fz)
+      if (fd > 12) return
+      // Standing on top of her (owner's video, 3 Dec): step back to talking distance so the two never overlap.
+      if (fd < 1.5) { const ux = fd > 0.05 ? fx / fd : 0.35, uz = fd > 0.05 ? fz / fd : 0.94; hooksTeleport(ada.position.x + ux * 1.7, ada.position.z + uz * 1.7) }
       camYaw = Math.atan2(pos.x - ada.position.x, pos.z - ada.position.z) + 0.55
       camDistGoal = THREE.MathUtils.clamp(camDistGoal, 3.6, 6); camPitch = 0.26
     },
@@ -1757,7 +1777,9 @@ const apiAgents = createRemoteAgents(scene)
   const goalText = document.createElement('b'); const goalSub = document.createElement('small')
   const goalKick = document.createElement('span'); goalKick.className = 'goal-kick'; goalKick.textContent = 'Next step'
   const goalGoKey = document.createElement('span'); goalGoKey.className = 'goal-go'; goalGoKey.textContent = 'Go'; goalGoKey.setAttribute('aria-hidden', 'true')
-  goal.append(goalKick, goalText, goalSub, goalGoKey)
+  const goalArrow = document.createElement('i'); goalArrow.className = 'goal-arrow'; goalArrow.setAttribute('aria-hidden', 'true')
+  let goalDeg = 999
+  goal.append(goalKick, goalText, goalSub, goalGoKey, goalArrow)
   document.body.append(goal)
   let goalGo = ''
   const runStep = (go: string) => {
@@ -1777,7 +1799,7 @@ const apiAgents = createRemoteAgents(scene)
   // tap the open pill to go. A new step opens it again briefly.
   let goalTimer = 0, goalArmed = false
   // Until the first lesson is passed (and its CV and certificate seen) the pill stays open: it is the guide.
-  const coreDone = () => { try { return !needsFirstCourse() && !!localStorage.getItem('gd.cvSeen') && !!localStorage.getItem('gd.certSeen') } catch { return true } }
+  const coreDone = () => { try { return !needsFirstCourse() && (Object.values(getSave().skills).filter((k) => k?.passed).length >= 2 || (!!localStorage.getItem('gd.cvSeen') && !!localStorage.getItem('gd.certSeen'))) } catch { return true } }
   const foldGoal = (ms = 5000) => { window.clearTimeout(goalTimer); goalTimer = window.setTimeout(() => { if (coreDone()) goal.classList.add('folded') }, ms) }
   goal.addEventListener('click', () => {
     if (goal.classList.contains('folded')) { goal.classList.remove('folded'); foldGoal(6000); return }
@@ -1787,7 +1809,9 @@ const apiAgents = createRemoteAgents(scene)
     const st = nextStep()
     goalGo = st.go
     let sub = st.sub
-    if (st.go === 'mentor' && !interiors.inside) { const d = Math.round(Math.hypot(pos.x, pos.z + 40.4)); if (d > 4) sub = `Campus · ${d} m away` }
+    let toCampus = false
+    if (st.go === 'mentor' && !interiors.inside) { const d = Math.round(Math.hypot(pos.x, pos.z + 40.4)); if (d > 4) { sub = `Follow the gold light · ${d} m`; toCampus = true } }
+    goal.classList.toggle('to-campus', toCampus)
     goalKick.textContent = quietStart() && st.go === 'mentor' ? 'Your first win' : 'Next step'
     if (goalText.textContent !== st.text) { goal.classList.remove('folded'); goalArmed = false; goalText.textContent = st.text }
     // Fold timer starts only once the pill is actually on screen (not behind the welcome sheet).
@@ -2422,8 +2446,10 @@ const apiAgents = createRemoteAgents(scene)
   marker.userData.ghost = true
   scene.add(marker)
 
-  // Start at a 3/4-front angle so the player's face is visible.
-  let camYaw = Math.PI + 0.45
+  // Start at a 3/4-front angle so the player's face is visible. Until the first lesson is passed, the camera looks
+  // toward Campus instead, so the gold light over its door is in front of a new player (3 Dec: "I can't see the
+  // gold marker"; it was behind the camera).
+  let camYaw = needsFirstCourse() ? Math.atan2(pos.x, pos.z + 40.4) + 0.06 : Math.PI + 0.45
   let moveBasisYaw: number | null = null // phones: the walk direction is held while the stick is held (see update)
   // Swimming (see the pool block in update): state, and the swimwear chosen in the Boutique (gd.swimwear).
   let swimming = false, swimMove = 0, swimY = 0, swimPosed = false, outOfWater = 0
@@ -2446,7 +2472,7 @@ const apiAgents = createRemoteAgents(scene)
   }
   let faceYaw = Math.PI
   let stillFor = 0
-  let camPitch = 0.42
+  let camPitch = needsFirstCourse() ? 0.16 : 0.42 // new players: a level look down the street to Campus and its light
   // Zoom range. Close enough to frame the face (was 3.2 m); not below cameraBoom's MIN_BOOM (1.15 m), so the camera never pokes into the head.
   const CAM_ZMIN = 1.2, CAM_ZMAX = 12
   let camDist = 5.6
@@ -3645,7 +3671,17 @@ const apiAgents = createRemoteAgents(scene)
     }
     if (firstMarker.parent) {
       // Slow spin + tiny bob so it reads as a Campus waypoint, not a clipping toy.
-      firstMarker.children[0]!.position.y = Math.sin(performance.now() / 900) * 0.08
+      const gem = firstMarker.children[0]!
+      gem.position.y = Math.sin(performance.now() / 900) * 0.12
+      gem.rotation.y = performance.now() / 1400
+      // The Next step pill carries an arrow that turns toward Campus, so the way is clear even with the
+      // marker behind the camera.
+      if (goal.classList.contains('to-campus')) {
+        const dx = -pos.x, dz = -40.4 - pos.z
+        const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw)
+        const deg = Math.round(Math.atan2(dx * -fz + dz * fx, dx * fx + dz * fz) * 180 / Math.PI / 3) * 3
+        if (deg !== goalDeg) { goalDeg = deg; goalArrow.style.transform = `rotate(${deg}deg)` }
+      }
       if (!needsFirstCourse()) scene.remove(firstMarker)
       else if (!interiors.inside) {
         const near = Math.hypot(pos.x, pos.z + 40.4) < 3.2 || Math.hypot(pos.x - ada.position.x, pos.z - ada.position.z) < 2.4

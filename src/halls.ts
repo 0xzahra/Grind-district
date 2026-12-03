@@ -274,8 +274,8 @@ export function buildCampus(c: HallCtx): Floor {
   boxes(c, chair, readers.map((r) => [r.x, 0, r.z + (r.yaw === 0 ? -0.05 : 0.05), 0.44, 0.45, 0.42] as [number, number, number, number, number, number]))
   c.use({ id: 'library', x: 16.6, z: 6.8, r: 1.6, title: 'Library', body: 'Every course has a source line. The shelf has the rest.', enter: 'Browse', run: () => c.toast('Read the source line under each course. Then do the four exercises.') })
   // Corridor: a courses desk by the entrance.
-  c.box(2.6, 1.0, 0.7, wood, -15.6, 1.6)
-  c.use({ id: 'courses-desk', x: -15.6, z: 0.6, r: 1.5, title: 'Courses desk', body: 'Every course on Campus. Pick one and start.', enter: 'See courses', run: c.openLearn })
+  c.box(2.6, 1.0, 0.7, wood, -14.2, 1.6)
+  c.use({ id: 'courses-desk', x: -14.2, z: 0.6, r: 1.3, title: 'Courses desk', body: 'Every course on Campus. Pick one and start.', enter: 'See courses', run: c.openLearn })
   // Who is in today: students in both theatres, the classrooms and the library; a lecturer or teacher in each.
   const seatsA = A.rows.flatMap((r) => r.seats), seatsB = B.rows.flatMap((r) => r.seats)
   const { people, taken } = fill([{ spots: seatsA, share: 0.36 }, { spots: seatsB, share: 0.26 }, { spots: c1, share: 0.12 }, { spots: c2, share: 0.12 }, { spots: readers, share: 0.08 }], c.cap)

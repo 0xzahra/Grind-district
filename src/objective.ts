@@ -13,8 +13,9 @@ export function nextStep(): Step {
   // The core loop first: Campus → a short lesson → your CV and certificate → (optional) mint on NEAR.
   if (!passed.length) return { text: 'Go to Campus', sub: 'Campus · a 1-minute lesson puts your first certificate on your CV', go: 'mentor' }
   const seen = (k: string) => { try { return !!localStorage.getItem(k) } catch { return true } }
-  if (!seen('gd.cvSeen')) return { text: 'See your course on your CV', sub: 'Profile · your first certificate is there too', go: 'panel:profile' }
-  if (!seen('gd.certSeen')) return { text: 'Open your certificate', sub: 'Download or share it · minting on NEAR is optional', go: `cert:${passed[0]}` }
+  // Only for a new player: someone with several courses on another device (no flag here) is past this.
+  if (passed.length < 2 && !seen('gd.cvSeen')) return { text: 'See your course on your CV', sub: 'Profile · your first certificate is there too', go: 'panel:profile' }
+  if (passed.length < 2 && !seen('gd.certSeen')) return { text: 'Open your certificate', sub: 'Download or share it · minting on NEAR is optional', go: `cert:${passed[0]}` }
   const c = getCareer()
   const job = JOBS.find((j) => j.id === c.job)
   const mission = nextMission()

@@ -6,6 +6,7 @@
 // - Watchlist: starred coins with today's move (from the first price seen today on this device).
 // Nothing here is shared on the public profile.
 import { getSave, balanceSplit } from './state.ts'
+import { ensurePrices, liveChange, livePrice } from './livePrices.ts'
 import { COINS, SKILL_ORDER } from './logic.ts'
 import { certNfts, certNftOn, certNftNetwork, heldNow, type HeldCert } from './nftAccess.ts'
 
@@ -87,7 +88,8 @@ function nfts(box: HTMLElement, go: { profile: () => void }): void {
 
 function watch(box: HTMLElement, rerender: () => void): void {
   const op = opens(), list = watched()
-  box.append(el('p', 'Watchlist · today', 'wal-group'))
+  ensurePrices()
+  box.append(el('p', 'Watchlist · 24 h', 'wal-group'))
   const star = (id: string, on: boolean) => {
     const b = el('button', on ? '★' : '☆', `wal-star${on ? ' on' : ''}`); b.type = 'button'
     b.setAttribute('aria-label', on ? 'Remove from watchlist' : 'Add to watchlist')
@@ -96,7 +98,10 @@ function watch(box: HTMLElement, rerender: () => void): void {
   }
   for (const id of list) {
     const c = COINS.find((x) => x.id === id); if (!c) continue
-    const now = price(id), o = op[id] || now, ch = o ? ((now - o) / o) * 100 : 0
+    // The real last price and 24-hour move when the live feed has them (owner's video, 3 Dec: every coin read
+    // +0.00%, because the move was measured from the first price this device saw today).
+    const live = livePrice(id), lc = liveChange(id)
+    const now = live ?? price(id), o = op[id] || now, ch = lc ?? (o ? ((now - o) / o) * 100 : 0)
     const [sym, name] = c.label.split(' · ')
     const r = row(sym!.slice(0, 4), c.cat, name ?? sym!, `${px(now)}`, `${ch >= 0 ? '+' : ''}${ch.toFixed(2)}%`, ch > 0.005 ? 'in' : ch < -0.005 ? 'out' : '')
     r.append(star(id, true)); box.append(r)

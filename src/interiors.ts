@@ -248,6 +248,13 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
     const trim = std(0xc9a25e, 0.45, 0.8)
     for (const z of [-d / 2 + 0.03, d / 2 - 0.03]) box(w, 0.12, 0.04, trim, 0, z, 0, false)
     if (id !== 'house') for (let x = -w / 2 + 2; x < w / 2; x += 3) box(0.22, 0.25, d, std(0x5a4636, 0.8), x, 0, H - 0.25, false)
+    // A ceiling over the beams (owner's video, 3 Dec: the sky showed through the Campus hall). It faces down only,
+    // so a camera that rises above the room still looks in; it casts no shadow, so the room's light is unchanged.
+    if (id !== 'house') {
+      const ceil = add(new THREE.PlaneGeometry(w + T * 2, d + T * 2), std(id === 'trading' || id === 'conference' ? 0x2a2d31 : 0xf3eee6, 0.9), 0, H, 0)
+      ceil.rotation.x = Math.PI / 2
+      ceil.castShadow = false
+    }
     // Exit door (double leaf) with brass handle. Home: in the middle of the entry hall's west wall, clear of partitions.
     const DZ = DOOR_Z[id] ?? 0
     const doorMat = std(0x4a3426, 0.6)
@@ -264,7 +271,8 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
     exitSign.rotation.y = Math.PI / 2
     // The door, its handle, lintel and sign belong to the wall: when the cut-away hides the wall they go with it.
     for (const part of [...doorParts, exitSign]) westWall.attach(part)
-    use({ id: `${id}-exit`, x: -w / 2 + 0.9, z: DZ, r: 0.9, title: 'Door', body: 'Back to the street.', enter: 'Go outside', run: () => {}, exit: true })
+    // The big halls get a wider reach (owner's video, 3 Dec: a step from the door, the courses desk's key showed instead).
+    use({ id: `${id}-exit`, x: -w / 2 + 0.9, z: DZ, r: HALL.has(id) ? 1.5 : 0.9, title: 'Door', body: 'Back to the street.', enter: 'Go outside', run: () => {}, exit: true })
 
     // Repeated furniture uses InstancedMesh: one draw call per part, however many seats.
     const inst = (geo: THREE.BufferGeometry, mat: THREE.Material, spots: Array<[number, number, number, number?]>, blockHalf?: [number, number]) => {

@@ -6351,10 +6351,83 @@ html body .rr-call { padding: 9px 4px !important; font-size: 12.5px !important; 
 .rr-stats { padding: 0; }
 .qs-radar { display: flex; align-items: center; gap: 10px; width: 100%; margin: 4px 0 10px; padding: 12px; border-radius: 16px; cursor: pointer; text-align: left; color: inherit; font: inherit;
   border: 1px solid rgba(23, 184, 102, 0.45); background: linear-gradient(135deg, rgba(23, 184, 102, 0.16), rgba(217, 164, 64, 0.12)); }
-.title-daily { margin: 4px auto 10px; max-width: 30ch; font-size: 13px; font-weight: 700; line-height: 1.4; opacity: 0.9; text-align: center; }
 /* Light theme: the certificate card is ivory like the exam and mint cards (dark stays the default). */
 html[data-ui='light'] body .wallet-dlg.cert-dlg { background: linear-gradient(180deg, #fdfbf6 0%, #f1ece1 100%) !important; color: #1d1b17; border-color: rgba(70, 56, 34, 0.25); box-shadow: 0 24px 60px rgba(20, 16, 10, 0.22); }
 html[data-ui='light'] .cert-dlg .cert-lead strong { color: #7a5514; }
 html[data-ui='light'] .cert-dlg .cert-lead p, html[data-ui='light'] .cert-dlg .cert-meta { color: #4a443a; }
 html[data-ui='light'] .cert-dlg a.cert-dl { color: #7a5514; }
 html[data-ui='light'] .cert-dlg button.ghost { background: var(--key-ivory); color: #1d1b17; border-color: rgba(70, 56, 34, 0.45); }
+
+/* 3 Dec fixes. Next step: on the way to Campus, a gold arrow turns toward the door (in place of the diamond). */
+.goal-pill .goal-arrow { display: none; }
+html body .goal-pill.to-campus:not(.folded) .goal-arrow { display: block; position: absolute; left: 5px; top: 9px; width: 20px; height: 20px; border-radius: 50%; transition: transform 0.15s linear;
+  background: radial-gradient(circle at 50% 50%, #fbecc0 0, #e2bd72 62%, #a9802f 100%); box-shadow: 0 0 0 2px rgba(232, 194, 122, 0.25), 0 1px 3px rgba(0, 0, 0, 0.45); }
+html body .goal-pill.to-campus:not(.folded) .goal-arrow::after { content: ''; position: absolute; left: 6px; top: 3px; border: 4px solid transparent; border-bottom: 9px solid #1d1406; border-top: 0; }
+html body .goal-pill.to-campus:not(.folded)::before { display: none; }
+
+/* The menu keys: four to a row, so no key sits alone on a line (3 Dec video); People and the app settings share
+   one group, so the last row is full too. Every label keeps its own solid
+   pill, readable over light and dark parts of the city alike (the soft one vanished over dark buildings). */
+html body #nav.cc .cc-grid, html body #nav.cc .cc-grid.few { grid-template-columns: repeat(12, minmax(0, 1fr)) !important; column-gap: 4px !important; }
+html body #nav.cc .cc-item { grid-column: span 3 !important; }
+html body #nav.cc .cc-item .cc-label { background: rgba(14, 16, 19, 0.82) !important; border: 1px solid rgba(255, 255, 255, 0.14); -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  max-width: none !important; padding: 2px 6px !important; font-size: 11px !important; }
+html[data-ui='light'] body #nav.cc .cc-item .cc-label { background: #fffdf7 !important; border-color: rgba(70, 56, 34, 0.18); }
+
+/* Title card (3 Dec): one clear promise under the logo and four chips that show what is inside, in place of the
+   Rug Radar line. Two by two on every screen; the same look in both themes. */
+html body #menu #menu-home p.title-headline { font-family: var(--brand) !important; font-size: 17px !important; line-height: 1.25 !important; font-weight: 800 !important; letter-spacing: -0.01em !important;
+  max-width: 236px !important; margin: 10px auto 0 !important; color: #fbf8f1 !important; text-wrap: balance; }
+html[data-ui='light'] body #menu #menu-home p.title-headline { color: #1d1b17 !important; }
+#menu .title-chips { list-style: none; margin: 10px auto 14px; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; width: 100%; max-width: 262px; }
+#menu .title-chips li { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 6px 8px; border-radius: 12px; text-align: left;
+  background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(46, 230, 138, 0.3); }
+#menu .title-chips li span { flex: none; font-size: 14px; line-height: 1; }
+#menu .title-chips li b { min-width: 0; font: 700 12px/1.2 var(--brand); color: #f5f1e8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html[data-ui='light'] body #menu .title-chips li { background: #ffffff; border-color: rgba(23, 150, 90, 0.32); box-shadow: 0 1px 3px rgba(60, 44, 16, 0.08); }
+html[data-ui='light'] body #menu .title-chips li b { color: #1d1b17 !important; }
+@media (max-width: 560px) {
+  html body #menu #menu-home p.title-headline { font-size: 15.5px !important; margin: 4px auto 0 !important; max-width: 220px !important; }
+  #menu .title-chips { margin: 8px auto 10px; gap: 5px; }
+  #menu .title-chips li { padding: 5px 7px; }
+  #menu .title-chips li b { font-size: 11.5px; }
+}
+
+/* Daily quests (3 Dec photo): the Rug Radar row's Open key had its word stuck to the top; every Go/Open key now
+   centres its word. */
+#cc-sheet-body .qs-go { display: inline-flex; align-items: center; justify-content: center; padding: 0 14px; line-height: 1 !important; }
+
+/* ---- Owner's videos, 3 Dec afternoon ---- */
+/* Green keys: dark, heavier text with no white halo, so a label reads on any screen and on camera. The two keys
+   that put white text on mid-green (the lesson's chosen mode, the For You "go" key) take the same dark text. */
+html body #sheet .sheet-card button.primary:not(.topup *), html body .mentor .mentor-btn:not(.ghost), html body #act,
+html body .goal-pill .goal-go, html body #cc-sheet-body .qs-go, html body .cr-btn.primary, html body #cc-sheet-body .dm-act.primary {
+  color: #021a0c !important; text-shadow: none !important; font-weight: 800 !important; }
+html body .lx-style.on, html body #nav.cc .fy-keys button.fy-go, html[data-ui='light'] body #nav.cc .fy-keys button.primary.fy-go {
+  background: var(--key-gold) !important; border-color: #04803f !important; color: #021a0c !important; text-shadow: none !important; font-weight: 800 !important; }
+/* Market stall: the chosen goods and price were pale gold with white text. */
+html body .mk-panel button.primary { background: linear-gradient(180deg, #ffe08a, #e5b23a) !important; border: 1px solid #b8862a !important; color: #1d1405 !important; font-weight: 800 !important; text-shadow: none !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 2px 0 #9b6f16 !important; }
+html body .mk-panel button.ghost { background: rgba(255, 255, 255, 0.05) !important; border: 1px solid rgba(242, 196, 106, 0.38) !important; color: #f6efe2 !important; }
+html body .mk-panel button:disabled { opacity: 0.42; }
+/* Certificate window: solid, always inside the screen, scrolls inside itself, Close always reachable. */
+html body .wallet-dlg.cert-dlg { inset: 50% auto auto 50% !important; transform: translate(-50%, -50%) !important; max-height: calc(100dvh - 24px) !important; overflow-y: auto !important; overscroll-behavior: contain; }
+html:not([data-ui='light']) body .wallet-dlg.cert-dlg { background: #121416 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html body .wallet-dlg.cert-dlg > button.ghost:last-child { position: sticky; bottom: 0; z-index: 2; margin: 0 -18px -18px; border-radius: 0 0 12px 12px !important; }
+html:not([data-ui='light']) body .wallet-dlg.cert-dlg > button.ghost:last-child { background: #1b1e21 !important; }
+html body .wallet-dlg.cert-dlg button:empty { display: none; }
+/* Watch: the film takes the place of the course picture. */
+html body .lx-watching > .lx-hero, html body .lx-watching > .kicker { display: none !important; }
+/* Career: all six tabs on screen (Season and Jobs were cut off at the right). */
+html body .cr-tabs { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; overflow: visible !important; -webkit-mask-image: none !important; mask-image: none !important; padding: 3px !important; gap: 4px !important; }
+html body .cr-tabs .cr-tab { min-width: 0 !important; white-space: nowrap; }
+/* Profile: certificates as a compact two-column grid instead of eleven full-width bars. */
+html body #sheet .sheet-card .cert-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 6px; }
+html body #sheet .sheet-card .cert-list button.cert-chip { min-height: 40px !important; padding: 8px 12px !important; font-size: 13px !important; white-space: normal; line-height: 1.25 !important; }
+html body #sheet .sheet-card .cert-list > :not(.cert-chip) { grid-column: 1 / -1; }
+/* Messages: a photo keeps its place while it loads; the chat says what it is opening. */
+html body #cc-sheet-body .dm-photo:not(.ok) { width: 180px; height: 220px; background: rgba(255, 255, 255, 0.08); }
+html body #cc-sheet-body .dm-loading { margin: 40px auto !important; text-align: center; }
+/* Watchlist: the star sits at the end of its row, not under the coin. */
+html body #cc-sheet-body .wal-tx:has(.wal-star) { grid-template-columns: 38px minmax(0, 1fr) auto auto; }
+/* Balance: USD is a label, not a key. */
+html body #nav.cc #cc-sheet-body .wal-hero .wal-cur { background: none !important; box-shadow: none !important; padding: 0 2px !important; opacity: 0.8; }

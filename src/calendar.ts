@@ -3,8 +3,7 @@
 //   The day before, a reminder; on the day, the city celebrates (confetti, a greeting) and gives a $25 in-game
 //   gift once a year.
 // - Zodiac sign from the birthday with a short daily reading, for fun.
-// - Holidays: US federal holidays except the Christian one (Christmas), and Islamic days from the Umm al-Qura
-//   Hijri calendar (the device's own calendar data; local moon sighting can move a day by one).
+// - Days the city marks: world days and crypto history (religious days stay off, the owner's call on 3 Dec).
 import { earnCash, getSave, slotKey } from './state.ts'
 import { addStrings, t } from './i18n.ts'
 
@@ -66,24 +65,22 @@ export function readingFor(signIndex: number, day = new Date()): string {
 }
 
 // ---------- Holidays ----------
-export type Holiday = { name: string; kind: 'us' | 'islam'; emoji: string; greet: string }
-const nthWeekday = (y: number, month: number, weekday: number, n: number) => { const d = new Date(y, month - 1, 1); const shift = (weekday - d.getDay() + 7) % 7; return 1 + shift + (n - 1) * 7 }
-const lastWeekday = (y: number, month: number, weekday: number) => { const d = new Date(y, month, 0); return d.getDate() - ((d.getDay() - weekday + 7) % 7) }
-function usHolidays(d: Date): Holiday[] {
-  const y = d.getFullYear(), m = d.getMonth() + 1, day = d.getDate()
-  const out: Holiday[] = []
-  const add = (name: string, emoji: string, greet: string) => out.push({ name, kind: 'us', emoji, greet })
-  if (m === 1 && day === 1) add("New Year's Day", '🎉', 'Happy New Year!')
-  if (m === 1 && day === nthWeekday(y, 1, 1, 3)) add('Martin Luther King Jr. Day', '✊🏾', 'Honouring Dr. King today.')
-  if (m === 2 && day === nthWeekday(y, 2, 1, 3)) add("Presidents' Day", '🇺🇸', "Happy Presidents' Day!")
-  if (m === 5 && day === lastWeekday(y, 5, 1)) add('Memorial Day', '🇺🇸', 'Remembering those who served.')
-  if (m === 6 && day === 19) add('Juneteenth', '✊🏾', 'Happy Juneteenth!')
-  if (m === 7 && day === 4) add('Independence Day', '🎆', 'Happy Fourth of July!')
-  if (m === 9 && day === nthWeekday(y, 9, 1, 1)) add('Labor Day', '🛠️', 'Happy Labor Day!')
-  if (m === 10 && day === nthWeekday(y, 10, 1, 2)) add("Indigenous Peoples' Day / Columbus Day", '🌎', 'A day to learn the history of the land.')
-  if (m === 11 && day === 11) add('Veterans Day', '🎖️', 'Thank you to all who served.')
-  if (m === 11 && day === nthWeekday(y, 11, 4, 4)) add('Thanksgiving', '🦃', 'Happy Thanksgiving!')
-  return out
+export type Holiday = { name: string; kind: 'world' | 'web3' | 'islam'; emoji: string; greet: string }
+// The days the city marks (owner, 3 Dec: no religion, keep it to Web3 and fun): a few world days everyone shares
+// and the big dates in crypto history. Fixed dates, so they read the same in every country.
+const DAYS: Array<{ m: number; d: number; name: string; kind: Holiday['kind']; emoji: string; greet: string }> = [
+  { m: 1, d: 1, name: "New Year's Day", kind: 'world', emoji: '🎉', greet: 'Happy New Year!' },
+  { m: 1, d: 3, name: 'Bitcoin Genesis Day', kind: 'web3', emoji: '₿', greet: "Bitcoin's first block was mined on this day in 2009." },
+  { m: 3, d: 8, name: "International Women's Day", kind: 'world', emoji: '💜', greet: "Happy International Women's Day!" },
+  { m: 4, d: 22, name: 'Earth Day', kind: 'world', emoji: '🌍', greet: 'Happy Earth Day!' },
+  { m: 5, d: 22, name: 'Bitcoin Pizza Day', kind: 'web3', emoji: '🍕', greet: 'On this day in 2010, 10,000 BTC bought two pizzas.' },
+  { m: 7, d: 30, name: "Ethereum's birthday", kind: 'web3', emoji: '⟠', greet: 'Ethereum went live on this day in 2015.' },
+  { m: 8, d: 12, name: 'International Youth Day', kind: 'world', emoji: '✨', greet: 'Happy International Youth Day!' },
+  { m: 10, d: 31, name: 'Bitcoin White Paper Day', kind: 'web3', emoji: '📄', greet: 'The Bitcoin white paper came out on this day in 2008.' },
+]
+function cityDays(d: Date): Holiday[] {
+  const m = d.getMonth() + 1, day = d.getDate()
+  return DAYS.filter((x) => x.m === m && x.d === day).map(({ name, kind, emoji, greet }) => ({ name, kind, emoji, greet }))
 }
 let hijriFmt: Intl.DateTimeFormat | null | undefined
 function hijri(d: Date): { m: number; d: number } | null {
@@ -104,7 +101,7 @@ const ISLAMIC: Array<{ m: number; d: number; name: string; emoji: string; greet:
   { m: 12, d: 10, name: 'Eid al-Adha', emoji: '🌙', greet: 'Eid al-Adha Mubarak!' },
 ]
 export function holidaysOn(d: Date): Holiday[] {
-  const out = usHolidays(d)
+  const out = cityDays(d)
   const h = hijri(d)
   // Religious days are off with the places of worship (the owner's call, 3 Dec).
   if (h && WITH_FAITH_DAYS) for (const e of ISLAMIC) if (e.m === h.m && e.d === h.d) out.push({ name: e.name, kind: 'islam', emoji: e.emoji, greet: e.greet })
@@ -205,12 +202,12 @@ export function renderCalendar(): HTMLElement {
       zc.append(el('span', 'cal-sym', z.sym), (() => { const w = el('div'); w.append(el('strong', '', z.name), el('small', '', z.trait), el('p', 'cal-read', `${t("Today's reading")}: ${readingFor(idx)}`), el('small', 'cal-fun', 'For fun only.')); return w })())
       box.append(zc)
     }
-    // Next holidays (US federal holidays except Christmas, and Islamic days).
+    // The next days the city marks (world days and crypto history).
     box.append(el('p', 'cal-label', `📅 ${t('Coming up')}`))
     const list = el('ul', 'cal-list')
-    for (const { date, h } of upcoming(150).slice(0, 6)) { const li = el('li'); li.append(el('span', 'cal-e', h.emoji), el('b', '', h.name), el('time', '', fmt(date))); list.append(li) }
+    for (const { date, h } of upcoming(366).slice(0, 4)) { const li = el('li'); li.append(el('span', 'cal-e', h.emoji), el('b', '', h.name), el('time', '', fmt(date))); list.append(li) }
     if (!list.childElementCount) list.append(el('li', '', 'No holidays in the next months.'))
-    box.append(list, el('small', 'cal-fun', 'Islamic dates follow the Umm al-Qura calendar and can differ by a day where you live.'))
+    box.append(list)
   }
   paint()
   return box
