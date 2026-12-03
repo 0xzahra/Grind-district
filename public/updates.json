@@ -917,6 +917,18 @@
       "title": "The city focuses on Web3",
       "body": "The places of worship, the sea-cliff climb and the spaceport are gone, so the city is all about Web3, work and fun. The Barakah Club is now the Supper Club, and Zahra speaks in her own recorded voice again.",
       "push": false
+    },
+    {
+      "id": "u1203-learn-modes",
+      "title": "Learn your way: Read, Listen, Watch or Group",
+      "body": "Every lesson now has four ways to learn: read the cards, listen to Zahra, watch the lesson play by itself like a short video, or learn in a group by inviting a friend or asking players nearby to quiz you.",
+      "go": "panel:learn"
+    },
+    {
+      "id": "u1203-glass-look",
+      "title": "A new look: glass and bold",
+      "body": "Panels are now frosted glass with a raised edge, and titles and keys use a bolder brand font.",
+      "push": false
     }
   ]
 }

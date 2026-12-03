@@ -318,6 +318,13 @@ const LESSON_VOICE = 'gd.lessonVoice'
 const lessonVoiceOn = () => { try { return localStorage.getItem(LESSON_VOICE) !== 'off' } catch { return true } }
 const setLessonVoice = (on: boolean) => { try { localStorage.setItem(LESSON_VOICE, on ? 'on' : 'off') } catch { /* session only */ } }
 const ZAHRA = { gender: 'f', seed: 3, voice: 'zahra' } as const
+// How a player likes to learn (owner, 3 Dec: not everyone likes reading): Read, Listen (Zahra reads each card),
+// Watch (the lesson plays itself like a short video, voice and progress bar) or Group (learn with friends).
+type LearnStyle = 'read' | 'listen' | 'watch' | 'group'
+const LEARN_STYLE = 'gd.learnStyle'
+const learnStyle = (): LearnStyle => { try { const v = localStorage.getItem(LEARN_STYLE); return v === 'listen' || v === 'watch' || v === 'group' ? v : 'read' } catch { return 'read' } }
+const setLearnStyle = (v: LearnStyle) => { try { localStorage.setItem(LEARN_STYLE, v) } catch { /* session only */ } if (v === 'read') setLessonVoice(false); if (v === 'listen' || v === 'watch') setLessonVoice(true) }
+let watchTimer = 0
 
 /** Driving keys transparency (a device setting beside the others, not part of the save): 30% to 100%. */
 const DRIVE_ALPHA = 'gd.drive.alpha'
@@ -802,6 +809,7 @@ export function mountUi(
         const cardBox = document.createElement('div')
         cardBox.className = 'bite'
         const paint = (i: number) => {
+          window.clearTimeout(watchTimer)
           if (lessonNow?.id === id) { lessonNow.card = Math.max(lessonNow.card, i); lessonNow.where = 'lesson' }
           const dots = document.createElement('div')
           dots.className = 'bite-dots'
@@ -816,9 +824,53 @@ export function mountUi(
             voice.textContent = on ? '⏸ Pause voice' : '▶ Play voice'
             if (on) speak(cards[i] ?? '', ZAHRA); else stopSpeaking()
           })
-          cardBox.replaceChildren(dots, voice, para(cards[i] ?? '', 'bite-say'), nav)
+          // The four ways to learn, above the card.
+          const style = learnStyle()
+          const styles = document.createElement('div'); styles.className = 'lx-styles'; styles.setAttribute('role', 'group'); styles.setAttribute('aria-label', 'How do you want to learn?')
+          for (const [k, label] of [['read', '📖 Read'], ['listen', '🎧 Listen'], ['watch', '🎬 Watch'], ['group', '👥 Group']] as const) {
+            const b = button(label, `ghost lx-style${style === k ? ' on' : ''}`, () => { setLearnStyle(k); if (k === 'read') stopSpeaking(); paint(i) })
+            b.setAttribute('aria-pressed', String(style === k)); styles.append(b)
+          }
+          cardBox.replaceChildren(styles, dots, voice, para(cards[i] ?? '', 'bite-say'), nav)
           if (lessonVoiceOn()) speak(cards[i] ?? '', ZAHRA); else stopSpeaking()
           if (i === cards.length - 1 && sources) cardBox.append(para(sources, 'muted'))
+          // Watch: the lesson plays itself, card after card, when Zahra finishes (or after a reading pause).
+          if (style === 'watch' && i < cards.length - 1) {
+            const ms = Math.max(4200, (cards[i]?.length ?? 80) * 75 + 1500)
+            const bar = document.createElement('div'); bar.className = 'lx-watchbar'; const fill = document.createElement('i'); bar.append(fill)
+            const pause = button('⏸ Pause', 'ghost lx-pause', () => { setLearnStyle('listen'); paint(i) })
+            cardBox.insertBefore(bar, cardBox.children[2] ?? null); cardBox.append(pause)
+            requestAnimationFrame(() => { fill.style.transition = `width ${ms}ms linear`; fill.style.width = '100%' })
+            const next = () => { if (cardBox.isConnected && learnStyle() === 'watch' && lessonNow?.id === id) paint(i + 1) }
+            let spoke = false
+            const onVoice = (e: Event) => {
+              const d = (e as CustomEvent<{ who: string; on: boolean }>).detail
+              if (d?.who !== 'zahra') return
+              if (d.on) spoke = true
+              else if (spoke) { window.removeEventListener('gd:voice', onVoice); window.clearTimeout(watchTimer); watchTimer = window.setTimeout(next, 700) }
+            }
+            window.addEventListener('gd:voice', onVoice)
+            watchTimer = window.setTimeout(() => { window.removeEventListener('gd:voice', onVoice); next() }, ms + 6000)
+            window.setTimeout(() => { if (!spoke) { window.removeEventListener('gd:voice', onVoice); window.clearTimeout(watchTimer); watchTimer = window.setTimeout(next, ms) } }, 1500)
+          }
+          // Group: learn with friends.
+          if (style === 'group') {
+            const g = document.createElement('div'); g.className = 'lx-group'
+            g.append(para('Learn it together: invite a friend straight into this lesson, or ask players nearby to quiz you.', 'muted'))
+            const link = `https://www.grinddistrict.app/?lesson=${id}`
+            g.append(button('Invite a friend to this lesson', 'primary', async () => {
+              const text = `Learn "${SKILL_META[id].title}" with me in Grind District, free:`
+              try { if (navigator.share) { await navigator.share({ title: 'Grind District', text, url: link }); return } } catch { return }
+              try { await navigator.clipboard.writeText(`${text} ${link}`); toast('Invite link copied. Paste it to a friend.') } catch { toast(link) }
+            }))
+            g.append(button('Ask players nearby to quiz me', 'ghost', () => {
+              close()
+              window.dispatchEvent(new CustomEvent('gd:follow', { detail: 'chat' }))
+              window.setTimeout(() => { const c = document.getElementById('chat-input') as HTMLInputElement | null; if (c) { c.value = `Studying "${SKILL_META[id].title}". Who wants to quiz me?`; c.focus() } }, 300)
+            }))
+            g.append(button('See who is online', 'ghost', () => { close(); window.dispatchEvent(new Event('gd:players')) }))
+            cardBox.append(g)
+          }
         }
         paint(0)
         wrap.append(cardBox, askZahraKey(id, SKILL_META[id].title), button(passed ? 'Jump to the exercises' : 'Skip to the certificate check', 'ghost', () => showExercise(0)), advice())

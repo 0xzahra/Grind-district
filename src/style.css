@@ -6177,3 +6177,11 @@ html body .an-sec, html body .ch-cell, html body .bh-fit, html body .bh-word { -
   html body .sheet-card, html body #gd-modal .gm-card { background: rgba(14, 17, 19, 0.96) !important; }
   html[data-ui='light'] body .sheet-card, html[data-ui='light'] body #gd-modal .gm-card { background: rgba(255, 253, 248, 0.98) !important; }
 }
+
+/* Learning modes (3 Dec): Read · Listen · Watch · Group above every lesson card. */
+.lx-styles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+html body .lx-style { padding: 8px 4px !important; font-size: 12.5px !important; min-height: 0 !important; border-radius: 12px !important; }
+html body .lx-style.on { background: #17b866 !important; color: #fff !important; border-color: #17b866 !important; }
+.lx-watchbar { height: 5px; border-radius: 4px; background: rgba(127, 127, 127, 0.22); overflow: hidden; margin: 4px 0 8px; }
+.lx-watchbar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #17b866, #d9a440); }
+.lx-group { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; padding: 12px; border-radius: 14px; background: rgba(23, 184, 102, 0.08); border: 1px solid rgba(23, 184, 102, 0.3); }

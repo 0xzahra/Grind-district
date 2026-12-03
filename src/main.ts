@@ -975,6 +975,8 @@ const apiAgents = createRemoteAgents(scene)
       else if (spot.action) ui.open(spot.action as Parameters<typeof ui.open>[0])
     })
   }
+  // An invite link from a friend (?lesson=<id>, the lesson's Group mode): open that lesson once the city is up.
+  { const ls = new URLSearchParams(location.search).get('lesson'); if (ls && /^[a-zA-Z0-9]{2,30}$/.test(ls)) window.setTimeout(() => window.dispatchEvent(new CustomEvent('gd:course', { detail: ls })), 3500) }
   // Test hook: ?room=<hotspot id|action> walks you into that room after boot. Only moves the local player.
   const roomParam = new URLSearchParams(location.search).get('room')
   if (roomParam) Object.assign(window, { __roomObstacles: () => ({ obs: interiors.obstacles(), r: PLAYER_R, at: { ...pos } }) }) // read-only, for the walk-path check
