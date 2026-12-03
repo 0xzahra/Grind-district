@@ -929,6 +929,12 @@
       "title": "A new look: glass and bold",
       "body": "Panels are now frosted glass with a raised edge, and titles and keys use a bolder brand font.",
       "push": false
+    },
+    {
+      "id": "u1203-quantum-update",
+      "title": "Lesson update: Cloudflare's warning and your keys",
+      "body": "Cloudflare's CEO urged everyone to move to post-quantum encryption. The lesson Quantum, AI and your keys now explains what is confirmed, what is only reported, and what to do with your wallet: stay calm, keep it updated and ignore anyone selling a quick fix.",
+      "go": "panel:learn"
     }
   ]
 }

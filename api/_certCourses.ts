@@ -50,7 +50,7 @@ export const CERT_COURSES: Record<string, string> = {
   "flowRead": "Volume, liquidity and liquidation maps",
   "topDown": "Analyse a coin top-down",
   "cycleRisk": "Bull or bear: risk and your head",
-  "quantumKeys": "Quantum computers and your keys"
+  "quantumKeys": "Quantum, AI and your keys"
 }
 export const CERT_RANKS: string[] = ["Shrimp","Crab","Fish","Dolphin","Shark","Whale"]
 // Public CV line per course (SKILL_META.cv), shown on profiles only for a server-graded exam pass.
@@ -104,5 +104,5 @@ export const CERT_CV: Record<string, string> = {
   "flowRead": "Order flow — reads volume against its average, liquidity and slippage, liquidation heatmaps, open interest and funding",
   "topDown": "Full analysis — fundamental, technical, top-down timeframes, sentiment, contract security and macro, written as a plan",
   "cycleRisk": "Risk and psychology — sizes positions from the stop, runs a bull and bear checklist, and resists FOMO, revenge trading and fake PnL",
-  "quantumKeys": "Post-quantum awareness — knows what quantum computers threaten in wallets, avoids address reuse, and ignores quantum-panic scams"
+  "quantumKeys": "Post-quantum awareness — knows what quantum computers and new attacks threaten in RSA and wallet keys, avoids address reuse, and ignores quantum-panic scams"
 }

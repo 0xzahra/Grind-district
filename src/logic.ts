@@ -64,7 +64,7 @@ export const SKILL_META: Record<SkillId, { title: string; cv: string }> = {
   liquidity: { title: 'Liquidity pools', cv: 'Liquidity pools — a swap moves the ratio, and providing liquidity takes inventory risk' },
   swapFees: { title: 'Hidden swap fees', cv: 'Hidden swap fees — prices a DEX swap from the receipt: pool fee, price impact, hook fees and gas' },
   solCheck: { title: 'Check a Solana token', cv: 'Check a Solana token — reads the mint and freeze authority, Token-2022 extras, pool liquidity and lock, age and holders before buying' },
-  quantumKeys: { title: 'Quantum computers and your keys', cv: 'Post-quantum awareness — knows what quantum computers threaten in wallets, avoids address reuse, and ignores quantum-panic scams' },
+  quantumKeys: { title: 'Quantum, AI and your keys', cv: 'Post-quantum awareness — knows what quantum computers and new attacks threaten in RSA and wallet keys, avoids address reuse, and ignores quantum-panic scams' },
   marketCaps: { title: 'TOTAL, TOTAL2, TOTAL3 and dominance', cv: 'Market structure — reads TOTAL, TOTAL2, TOTAL3, Bitcoin and stablecoin dominance and the rotation between them' },
   flowRead: { title: 'Volume, liquidity and liquidation maps', cv: 'Order flow — reads volume against its average, liquidity and slippage, liquidation heatmaps, open interest and funding' },
   topDown: { title: 'Analyse a coin top-down', cv: 'Full analysis — fundamental, technical, top-down timeframes, sentiment, contract security and macro, written as a plan' },
