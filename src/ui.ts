@@ -96,6 +96,7 @@ import {
   claimHouse,
   markHouseVisit,
   declineTax,
+  isAccountBound,
   dismissIntro,
   finishGym,
   getSave,
@@ -566,7 +567,8 @@ export function mountUi(
     // then how far each world of Campus has got (filled in below, once the skills are worked out).
     const sub = (t: string) => { const h = document.createElement('p'); h.className = 'kicker pfold-sub'; h.textContent = t; return h }
     const cvWrap = (() => { const wrap = document.createElement('div'); wrap.className = 'cv-wrap'; const paper = renderCvPaper(); const bar = document.createElement('div'); bar.className = 'cv-actions'; bar.append(button('Download PDF', 'primary', () => printCv(paper))); if (certIds.length) bar.append(button('Share my CV page', 'ghost', () => void shareCv())); wrap.append(paper, bar); if (!certIds.length) wrap.append(para('Pass a course on Campus and it goes on your CV, with a page you can share.', 'muted')); return wrap })()
-    const certList = (() => { const list = document.createElement('div'); list.className = 'cert-list'; for (const id of certIds) { const b = button(`✓ ${SKILL_META[id].title}`, 'ghost cert-chip', () => void openCertificate(id)); b.dataset.course = id; list.append(b) } if (!certIds.length) list.append(para('Pass a course on Campus to earn your first certificate.', 'muted')); list.append(button('Open courses', 'primary', () => open('learn'))); return list })()
+    // Long lists fold (owner, 3 Dec): four show, the rest open with one tap.
+    const certList = (() => { const list = document.createElement('div'); list.className = 'cert-list'; const FOLD = 4; const extra: HTMLElement[] = []; certIds.forEach((id, i) => { const b = button(`✓ ${SKILL_META[id].title}`, 'ghost cert-chip', () => void openCertificate(id)); b.dataset.course = id; if (i >= FOLD && certIds.length > FOLD + 1) { b.hidden = true; extra.push(b) } list.append(b) }); if (extra.length) { const more = button(`Show all ${certIds.length} certificates`, 'ghost cert-more', () => { const show = extra[0]!.hidden; for (const e of extra) e.hidden = !show; more.textContent = show ? 'Show fewer' : `Show all ${certIds.length} certificates` }); list.append(more) } if (!certIds.length) list.append(para('Pass a course on Campus to earn your first certificate.', 'muted')); list.append(button('Open courses', 'primary', () => open('learn'))); return list })()
     const skillSlot = document.createElement('div')
     const cvFold = fold('CV, certificates and skills', cvFirst && certIds.length > 0, cvWrap, sub(`Certificates · ${certIds.length}`), certList, sub('Skills by world'), skillSlot)
     const certFold = cvFold
@@ -598,7 +600,7 @@ export function mountUi(
           go.remove()
           personaNote('journal')
           void import('./journal.ts').then((j) => {
-            const nodes = j.journalNodes({ para, button }, (t) => toast(t))
+            const nodes = j.journalNodes({ para, button }, (t) => toast(t), () => hooks.portrait?.(0, undefined, true) ?? null)
             slot.replaceChildren(nodes)
             nodes.querySelector<HTMLButtonElement>('button')?.click()
           }).catch(() => toast('Could not open the journal just now.'))
@@ -941,7 +943,8 @@ export function mountUi(
           if (on) sayQuestion(); else stopSpeaking()
         })
         head.append(qVoice)
-        if (question.kind) wrap.append(head, para(question.kind === 'sort' ? 'Sort it' : question.kind === 'match' ? 'Match it' : 'Slide it', 'ex-kind'), para(question.prompt, 'ex-prompt'))
+        // A 'match' question is one pick from a few (not pairs), so it says so (owner, 3 Dec).
+        if (question.kind) wrap.append(head, para(question.kind === 'sort' ? 'Sort it' : question.kind === 'match' ? 'Which one fits?' : 'Slide it', 'ex-kind'), para(question.kind === 'match' ? question.prompt.replace(/^Match it:\s*/i, '') : question.prompt, 'ex-prompt'))
         else wrap.append(head, para(question.prompt, 'ex-prompt'))
         if (lessonVoiceOn()) window.setTimeout(() => { if (wrap.isConnected) sayQuestion() }, 250)
         const result = para('', 'result')
@@ -1513,6 +1516,10 @@ export function mountUi(
     const userLabel = document.createElement('label')
     userLabel.className = 'field'
     userLabel.append(para('Username', 'kicker'), handle)
+    // Which login this account uses (owner, 3 Dec): read from the sign-in service, shown only, never changed here.
+    const how = para(isAccountBound() ? 'Checking…' : 'Not signed in: progress is kept on this device only.', 'muted signed-with')
+    if (isAccountBound()) void import('./login.ts').then((m) => m.signedInWith()).then((list) => { how.textContent = list.length ? list.join('  ·  ') : 'Signed in (details unavailable right now).' }).catch(() => { how.textContent = 'Signed in.' })
+    userLabel.append(para('Signed in with', 'kicker'), how)
     const times = document.createElement('div')
     times.className = 'tabs'
     // GN night, Dusk and GM day stay where you put them. Auto lets the day run through all three.

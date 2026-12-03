@@ -97,22 +97,23 @@ export const SLANG: Word[] = [
 ]
 
 // ---- Web2 to Web3 match
-type Ans = string
-type Q = { q: string; a: Array<[string, Record<string, number>]> }
+type Ans = string[]
+/** `multi`: pick all that apply (owner, 3 Dec: people do more than one thing). Single questions move on at a tap. */
+type Q = { q: string; multi?: boolean; a: Array<[string, Record<string, number>]> }
 const QUIZ: Q[] = [
-  { q: 'What do you do today (or studied)?', a: [
+  { q: 'What do you do today (or studied)? Pick all that apply.', multi: true, a: [
     ['Software or IT', { builder: 3, bughunter: 2, validator: 1 }], ['Design, graphics or art', { designer: 3, builder: 1 }], ['Marketing or social media', { creator: 2, community: 2, shitposter: 1 }],
     ['Writing or journalism', { creator: 3, researcher: 1, replyguy: 1 }], ['Sales or partnerships', { bd: 3, community: 1 }], ['Finance, banking or accounting', { researcher: 2, trader: 1, dao: 1 }],
     ['Data or analytics', { researcher: 3, bughunter: 1 }], ['Teaching or training', { educator: 3, community: 1 }], ['Customer support', { community: 3, educator: 1 }],
     ['Law or compliance', { dao: 2, bd: 1, researcher: 1 }], ['Video or content creator', { creator: 3, shitposter: 1 }], ['Student, or no job yet', { grinder: 2, community: 1, farmer: 1 }] ] },
-  { q: 'What do you enjoy most?', a: [
+  { q: 'What do you enjoy? Pick all that apply.', multi: true, a: [
     ['Building things', { builder: 3, founder: 1 }], ['Talking to people', { community: 2, bd: 2, educator: 1 }], ['Writing and explaining', { creator: 2, educator: 2, researcher: 1 }],
     ['Numbers and charts', { researcher: 2, trader: 2 }], ['Art and design', { designer: 3 }], ['Finding flaws and solving puzzles', { bughunter: 3, researcher: 1 }],
     ['Organising people and projects', { dao: 2, founder: 2, community: 1 }], ['Memes and jokes', { shitposter: 3, creator: 1 }] ] },
   { q: 'How technical are you?', a: [['I code every day', { builder: 2, bughunter: 2, validator: 1 }], ['I can code a bit', { builder: 1, researcher: 1, grinder: 1 }], ['No code, but good with tech', { community: 1, researcher: 1, grinder: 1, farmer: 1 }], ['A complete beginner', { community: 1, creator: 1, educator: 1, grinder: 1 }]] },
   { q: 'How much time a week can you give?', a: [['Under 5 hours', { replyguy: 1, farmer: 1, creator: 1 }], ['5 to 15 hours', { grinder: 1, community: 1, creator: 1 }], ['15 to 30 hours', { builder: 1, researcher: 1, bughunter: 1, grinder: 1 }], ['Full time', { builder: 1, founder: 2, bd: 1, community: 1 }]] },
   { q: 'Money: what suits you?', a: [['A steady salary', { community: 2, builder: 1, bd: 1, educator: 1 }], ['Some risk is fine', { creator: 1, researcher: 1, grinder: 1, dao: 1 }], ['High risk, high reward', { founder: 2, trader: 1, bughunter: 1, farmer: 1 }]] },
-  { q: 'How do you like to work?', a: [['Alone, deep focus', { bughunter: 2, researcher: 2, builder: 1 }], ['In a small team', { builder: 1, dao: 1, founder: 1, designer: 1 }], ['In public, with people', { creator: 2, community: 2, educator: 1, shitposter: 1 }]] },
+  { q: 'How do you like to work? Pick all that apply.', multi: true, a: [['Alone, deep focus', { bughunter: 2, researcher: 2, builder: 1 }], ['In a small team', { builder: 1, dao: 1, founder: 1, designer: 1 }], ['In public, with people', { creator: 2, community: 2, educator: 1, shitposter: 1 }]] },
 ]
 const CARRY: Record<string, string> = {
   'Software or IT': 'Coding, debugging and systems thinking transfer directly; learn Solidity or Rust.', 'Design, graphics or art': 'Visual design, UX and branding are in short supply in crypto.',
@@ -123,12 +124,18 @@ const CARRY: Record<string, string> = {
   'Video or content creator': 'Video and audience skills move straight to crypto media.', 'Student, or no job yet': 'Time and curiosity: the cheapest way in is to learn and help in public.',
 }
 const KEY = 'gd.w3match'
+const KEY2 = 'gd.w3match.v2'
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = ''): HTMLElementTagNameMap[K] => { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n }
 
-export function matchRoles(answers: Ans[]): Array<{ role: Role; pct: number }> {
+export function matchRoles(answers: Array<Ans | string>): Array<{ role: Role; pct: number }> {
   const score: Record<string, number> = {}
-  QUIZ.forEach((q, i) => { const a = q.a.find(([label]) => label === answers[i]); if (a) for (const [k, v] of Object.entries(a[1])) score[k] = (score[k] ?? 0) + v })
+  // Several picks on one question share its weight, so ticking everything does not drown the other answers.
+  QUIZ.forEach((q, i) => {
+    const picked = ([] as string[]).concat(answers[i] ?? [])
+    const share = picked.length > 1 ? 1 / Math.sqrt(picked.length) : 1
+    for (const p of picked) { const a = q.a.find(([label]) => label === p); if (a) for (const [k, v] of Object.entries(a[1])) score[k] = (score[k] ?? 0) + v * share }
+  })
   const max = Math.max(1, ...Object.values(score))
   return ROLES.filter((r) => score[r.id]).map((r) => ({ role: r, pct: Math.round(55 + 45 * (score[r.id]! / max)) })).sort((a, b) => b.pct - a.pct).slice(0, 3)
 }
@@ -165,14 +172,35 @@ export function openBuildersHub(tab: 'match' | 'roles' | 'slang' = 'match'): voi
 function matchPane(): HTMLElement {
   const box = el('div', '', 'bh-match')
   let answers: Ans[] = []
-  try { const v = JSON.parse(localStorage.getItem(KEY) ?? '[]'); if (Array.isArray(v) && v.length === QUIZ.length) answers = v.map(String) } catch { /* fresh */ }
+  try {
+    const v2 = JSON.parse(localStorage.getItem(KEY2) ?? 'null') as unknown
+    const v1 = JSON.parse(localStorage.getItem(KEY) ?? '[]') as unknown
+    if (Array.isArray(v2) && v2.length === QUIZ.length) answers = v2.map((x) => ([] as unknown[]).concat(x).map(String))
+    else if (Array.isArray(v1) && v1.length === QUIZ.length) answers = v1.map((x) => [String(x)])
+  } catch { /* fresh */ }
+  const next = (i: number) => { if (i + 1 < QUIZ.length) paintQ(i + 1); else { try { localStorage.setItem(KEY2, JSON.stringify(answers)) } catch { /* */ } paintResult() } }
   const paintQ = (i: number) => {
     const q = QUIZ[i]!
     const bar = el('div', '', 'od-steps'); QUIZ.forEach((_, k) => bar.append(el('i', '', k < i ? 'done' : k === i ? 'on' : '')))
     const picks = el('div', '', 'od-picks bh-picks')
-    for (const [label] of q.a) { const b = el('button', label, 'od-pick'); b.type = 'button'; b.onclick = () => { answers[i] = label; if (i + 1 < QUIZ.length) paintQ(i + 1); else { try { localStorage.setItem(KEY, JSON.stringify(answers)) } catch { /* */ } paintResult() } }; picks.append(b) }
+    const chosen = new Set(answers[i] ?? [])
+    const go = el('button', 'Next ›', 'gm-key gm-go'); go.type = 'button'
+    const sync = () => { go.disabled = !chosen.size; go.textContent = chosen.size > 1 ? `Next · ${chosen.size} picked ›` : 'Next ›' }
+    for (const [label] of q.a) {
+      const b = el('button', label, 'od-pick'); b.type = 'button'
+      b.setAttribute('aria-pressed', String(chosen.has(label)))
+      b.onclick = () => {
+        if (!q.multi) { answers[i] = [label]; next(i); return }
+        if (chosen.has(label)) chosen.delete(label); else chosen.add(label)
+        b.setAttribute('aria-pressed', String(chosen.has(label)))
+        answers[i] = [...chosen]; sync()
+      }
+      picks.append(b)
+    }
+    go.onclick = () => { if (chosen.size) next(i) }
+    sync()
     const back = el('button', '‹ Back', 'gm-key gm-ghost'); back.type = 'button'; back.onclick = () => (i > 0 ? paintQ(i - 1) : paintIntro())
-    box.replaceChildren(el('p', `Question ${i + 1} of ${QUIZ.length}`, 'gm-kick'), bar, el('h4', q.q, 'od-title'), picks, back)
+    box.replaceChildren(el('p', `Question ${i + 1} of ${QUIZ.length}`, 'gm-kick'), bar, el('h4', q.q, 'od-title'), picks, ...(q.multi ? [go] : []), back)
   }
   const paintIntro = () => {
     const go = el('button', 'Start · 6 quick questions', 'gm-key gm-go'); go.type = 'button'; go.onclick = () => { answers = []; paintQ(0) }
@@ -190,7 +218,9 @@ function matchPane(): HTMLElement {
       const keys = el('div', '', 'ch-keys'); for (const l of m.role.lessons.slice(0, 2)) keys.append(lessonKey(l)); c.append(keys)
       nodes.push(c)
     }
-    nodes.push(el('h4', 'What carries over from your Web2 life', 'od-title bh-sub'), el('p', CARRY[answers[0] ?? ''] ?? 'Your curiosity and time.', 'an-says'))
+    const carry = (answers[0] ?? []).map((a) => CARRY[a]).filter(Boolean) as string[]
+    nodes.push(el('h4', 'What carries over from your Web2 life', 'od-title bh-sub'))
+    if (carry.length) for (const c of carry) nodes.push(el('p', c, 'an-says')); else nodes.push(el('p', 'Your curiosity and time.', 'an-says'))
     const path = el('ol', '', 'bh-path')
     const best = top[0]?.role
     for (const step of [
@@ -204,6 +234,9 @@ function matchPane(): HTMLElement {
     const career = el('button', 'Open Career', 'gm-key gm-go'); career.type = 'button'; career.onclick = () => { document.getElementById('gd-modal')?.remove(); window.dispatchEvent(new CustomEvent('gd:follow', { detail: 'career' })) }
     const atlas = el('button', 'Open the Chain Atlas', 'gm-key gm-ghost'); atlas.type = 'button'; atlas.onclick = () => void import('./chains.ts').then((m) => m.openChainAtlas())
     const again = el('button', 'Take the quiz again', 'gm-key gm-ghost'); again.type = 'button'; again.onclick = () => { answers = []; paintQ(0) }
+    const share = el('button', 'Share my result', 'gm-key gm-go'); share.type = 'button'
+    share.onclick = () => void shareResult(top.map((t) => ({ name: t.role.name, emoji: t.role.emoji, pct: t.pct })), (m) => { share.textContent = m })
+    nodes.splice(1, 0, share)
     nodes.push(career, atlas, again)
     box.replaceChildren(...nodes)
   }
@@ -262,4 +295,47 @@ function slangQuiz(box: HTMLElement, done: () => void): void {
     box.replaceChildren(el('p', `Word ${i + 1} of ${pool.length}`, 'gm-kick'), el('h4', `What does "${w.w}" mean?`, 'od-title'), picks)
   }
   ask()
+}
+
+/** A light share card for the quiz result: the three best-fit roles with their fit, the city's name and link.
+ *  Phones that can share files attach the picture; elsewhere it downloads and the post text opens on X. */
+async function shareResult(top: Array<{ name: string; emoji: string; pct: number }>, say: (m: string) => void): Promise<void> {
+  const W = 1080, H = 1350
+  const c = document.createElement('canvas'); c.width = W; c.height = H
+  const g = c.getContext('2d')!
+  const SANS = 'Outfit, system-ui, -apple-system, Segoe UI, sans-serif'
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#fbf7ee'); bg.addColorStop(1, '#eef6ef')
+  g.fillStyle = bg; g.fillRect(0, 0, W, H)
+  g.fillStyle = '#1f8f4e'; g.fillRect(0, 0, W, 14)
+  g.fillStyle = '#1f8f4e'; g.font = `700 34px ${SANS}`; g.fillText('GRIND DISTRICT · BUILDERS HUB', 80, 120)
+  g.fillStyle = '#14201a'; g.font = `800 76px ${SANS}`; g.fillText('My Web3 roles', 80, 220)
+  g.fillStyle = '#4a5a50'; g.font = `500 34px ${SANS}`; g.fillText('From the Web2-to-Web3 quiz', 80, 276)
+  const rr = (x: number, y: number, w: number, h: number, r: number) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath() }
+  top.slice(0, 3).forEach((t, i) => {
+    const y = 340 + i * 250
+    rr(80, y, W - 160, 210, 34); g.fillStyle = i === 0 ? '#ffffff' : 'rgba(255,255,255,0.75)'; g.fill()
+    g.lineWidth = i === 0 ? 5 : 2; g.strokeStyle = i === 0 ? '#1f8f4e' : 'rgba(31,143,78,0.35)'; g.stroke()
+    g.font = `120px ${SANS}`; g.fillText(t.emoji, 120, y + 150)
+    g.fillStyle = '#14201a'; g.font = `800 58px ${SANS}`; g.fillText(t.name, 290, y + 105, W - 420)
+    g.fillStyle = '#4a5a50'; g.font = `600 36px ${SANS}`; g.fillText(i === 0 ? `Best fit · ${t.pct}%` : `${t.pct}% fit`, 290, y + 160)
+    rr(290, y + 178, W - 450, 12, 6); g.fillStyle = 'rgba(31,143,78,0.15)'; g.fill()
+    rr(290, y + 178, (W - 450) * t.pct / 100, 12, 6); g.fillStyle = '#1f8f4e'; g.fill()
+  })
+  g.fillStyle = '#14201a'; g.font = `700 40px ${SANS}`; g.fillText('Find yours free in a 3D city:', 80, 1180)
+  g.fillStyle = '#1f8f4e'; g.font = `800 48px ${SANS}`; g.fillText('grinddistrict.app', 80, 1244)
+  const best = top[0]
+  const text = best ? `My best-fit Web3 role is ${best.name} ${best.emoji} (${best.pct}% fit)${top[1] ? `, then ${top.slice(1).map((t) => t.name).join(' and ')}` : ''}. Find yours in Grind District's Builders Hub:` : 'Find your Web3 role in Grind District:'
+  const link = 'https://www.grinddistrict.app/?src=roles'
+  const blob = await new Promise<Blob | null>((res) => c.toBlob(res, 'image/png'))
+  const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean }
+  if (blob) {
+    const file = new File([blob], 'my-web3-roles.png', { type: 'image/png' })
+    if (nav.canShare?.({ files: [file] })) {
+      try { await nav.share({ files: [file], text: `${text} ${link}` }); say('Shared'); return } catch { /* cancelled: fall through */ }
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'my-web3-roles.png'; a.click()
+    window.setTimeout(() => URL.revokeObjectURL(a.href), 4000)
+  }
+  window.open(`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(link)}`, '_blank', 'noopener')
+  say('Picture saved · post opened')
 }

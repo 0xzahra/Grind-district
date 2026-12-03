@@ -73,41 +73,55 @@ function wrap(g: CanvasRenderingContext2D, text: string, maxW: number): string[]
 }
 
 /** Draw the journal card for today. */
-export async function drawJournal(now = Date.now()): Promise<HTMLCanvasElement> {
+export async function drawJournal(now = Date.now(), avatar: string | null = null): Promise<HTMLCanvasElement> {
   const s = getSave()
   const lines = journalLines(s.activities as Act[], now)
   const passedToday = lines.filter((l) => l.kind === 'skill' && /^Passed /.test(l.text)).length
   const c = document.createElement('canvas'); c.width = W; c.height = H
   const g = c.getContext('2d')!
   try { await document.fonts.load(`800 40px "Inter Variable"`) } catch { /* system font */ }
-  // Paper: deep green-black with a soft glow from the top.
-  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0f1a14'); bg.addColorStop(1, '#060907')
+  // Paper: light (owner, 3 Dec), warm cream with a soft green glow from the top and a faint grid.
+  const INK = '#14201a', SOFT = '#3f4d45', MUTE = '#6b7a71', GREEN = '#12a159', GOLD = '#a77b1f'
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#fbf8f0'); bg.addColorStop(1, '#eef5ef')
   g.fillStyle = bg; g.fillRect(0, 0, W, H)
-  const glow = g.createRadialGradient(W * 0.8, 0, 20, W * 0.8, 0, 760); glow.addColorStop(0, 'rgba(6,238,116,0.18)'); glow.addColorStop(1, 'rgba(6,238,116,0)')
+  const glow = g.createRadialGradient(W * 0.8, 0, 20, W * 0.8, 0, 760); glow.addColorStop(0, 'rgba(18,161,89,0.14)'); glow.addColorStop(1, 'rgba(18,161,89,0)')
   g.fillStyle = glow; g.fillRect(0, 0, W, H)
-  g.strokeStyle = 'rgba(255,255,255,0.035)'; g.lineWidth = 1
+  g.strokeStyle = 'rgba(20,32,26,0.045)'; g.lineWidth = 1
   for (let x = 0; x < W; x += 54) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke() }
   for (let y = 0; y < H; y += 54) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke() }
   const X = 84
   const logo = await image('/brand/logo-new.png')
   if (logo) { const h = 92, w = (logo.naturalWidth / logo.naturalHeight) * h; g.drawImage(logo, X, 70, w, h) }
+  // The player's own avatar, top right in a round frame.
+  const face = avatar ? await image(avatar) : null
+  const AV = 250, ax = W - X - AV, ay = 64
+  if (face) {
+    g.save(); g.beginPath(); g.arc(ax + AV / 2, ay + AV / 2, AV / 2, 0, Math.PI * 2); g.closePath()
+    const ring = g.createLinearGradient(ax, ay, ax + AV, ay + AV); ring.addColorStop(0, '#d8f3e3'); ring.addColorStop(1, '#f6ecd2')
+    g.fillStyle = ring; g.fill(); g.clip()
+    const r = Math.max(AV / face.naturalWidth, AV / face.naturalHeight)
+    g.drawImage(face, ax + (AV - face.naturalWidth * r) / 2, ay + (AV - face.naturalHeight * r) / 2, face.naturalWidth * r, face.naturalHeight * r)
+    g.restore()
+    g.strokeStyle = GREEN; g.lineWidth = 6; g.beginPath(); g.arc(ax + AV / 2, ay + AV / 2, AV / 2 - 3, 0, Math.PI * 2); g.stroke()
+  }
   g.textBaseline = 'alphabetic'; g.textAlign = 'left'
-  g.fillStyle = '#06ee74'; g.font = `700 26px ${F}`
+  g.fillStyle = GREEN; g.font = `700 26px ${F}`
   const date = new Date(now).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase()
   g.fillText(passedToday ? `${date}  ·  A DAY IN MY WEB3 LIFE` : date, X, 236)
   // Lead with what the player did: courses passed today make the headline; otherwise the day itself.
   const headline = passedToday ? `Passed ${passedToday} course${passedToday === 1 ? '' : 's'} today` : 'A day in my Web3 life'
-  g.fillStyle = '#f7f3ea'; g.font = `800 66px ${F}`; g.fillText(headline, X, 312)
+  const headW = face ? ax - X - 24 : W - X * 2
+  g.fillStyle = INK; g.font = `800 66px ${F}`; g.fillText(headline, X, 312, headW)
   const who = `${s.name || 'Player'}${s.username ? `  ·  @${s.username}` : ''}  ·  ${rankFor(s.xp).label}`
-  g.fillStyle = '#b9c3bc'; g.font = `600 28px ${F}`; g.fillText(who, X, 362)
+  g.fillStyle = SOFT; g.font = `600 28px ${F}`; g.fillText(who, X, 362, headW)
   // The day, first thing to last.
   let y = 440
   const maxY = 1040
   if (!lines.length) {
-    g.fillStyle = '#dfe6e1'; g.font = `500 36px ${F}`
+    g.fillStyle = SOFT; g.font = `500 36px ${F}`
     for (const t of wrap(g, 'Nothing logged yet today. Walk to Campus: Zahra’s first lesson takes a minute and goes on your CV.', W - X * 2)) { g.fillText(t, X, y); y += 50 }
   }
-  g.fillStyle = '#06ee74'; g.font = `800 24px ${F}`
+  g.fillStyle = GREEN; g.font = `800 24px ${F}`
   if (lines.length) { g.fillText('TODAY', X, y); y += 52 }
   let shown = 0
   g.font = `500 36px ${F}`
@@ -117,28 +131,28 @@ export async function drawJournal(now = Date.now()): Promise<HTMLCanvasElement> 
     const parts = wrap(g, l.text, W - X * 2 - 40)
     if (y + (parts.length - 1) * 48 > maxY) break
     for (const [i, t] of parts.entries()) {
-      if (!i && l.kind === 'skill') { g.fillStyle = '#06ee74'; g.font = `800 30px ${F}`; g.fillText('✓', X - 2, y); g.font = `500 36px ${F}` }
-      else if (!i) { g.fillStyle = '#06ee74'; g.beginPath(); g.arc(X + 8, y - 12, 6, 0, Math.PI * 2); g.fill() }
-      g.fillStyle = i ? '#dfe6e1' : '#f7f3ea'; g.fillText(t, X + 32, y); y += 48
+      if (!i && l.kind === 'skill') { g.fillStyle = GREEN; g.font = `800 30px ${F}`; g.fillText('✓', X - 2, y); g.font = `500 36px ${F}` }
+      else if (!i) { g.fillStyle = GREEN; g.beginPath(); g.arc(X + 8, y - 12, 6, 0, Math.PI * 2); g.fill() }
+      g.fillStyle = i ? SOFT : INK; g.fillText(t, X + 32, y); y += 48
     }
     y += 8; shown += 1
   }
-  if (lines.length > shown) { g.fillStyle = '#8f9b93'; g.font = `500 28px ${F}`; g.fillText(`and ${lines.length - shown} more`, X + 32, y); y += 44 }
+  if (lines.length > shown) { g.fillStyle = MUTE; g.font = `500 28px ${F}`; g.fillText(`and ${lines.length - shown} more`, X + 32, y); y += 44 }
   y += 10
   // Closer.
-  g.fillStyle = '#e8d29a'; g.font = `italic 600 34px ${F}`
+  g.fillStyle = GOLD; g.font = `italic 600 34px ${F}`
   let cy = Math.min(Math.max(y + 6, 1000), 1080)
   for (const t of wrap(g, journalCloser(lines), W - X * 2)) { g.fillText(t, X, cy); cy += 44 }
   // Footer: reputation and courses (no money), and the invite code.
   const courses = Object.values(s.skills as Record<string, { passed?: boolean } | undefined>).filter((v) => v?.passed).length
   const fy = 1170
-  g.strokeStyle = 'rgba(255,255,255,0.12)'; g.lineWidth = 2; g.beginPath(); g.moveTo(X, fy - 40); g.lineTo(W - 300, fy - 40); g.stroke()
-  g.fillStyle = '#f7f3ea'; g.font = `700 30px ${F}`
+  g.strokeStyle = 'rgba(20,32,26,0.14)'; g.lineWidth = 2; g.beginPath(); g.moveTo(X, fy - 40); g.lineTo(W - 300, fy - 40); g.stroke()
+  g.fillStyle = INK; g.font = `700 30px ${F}`
   g.fillText(`★ ${s.reputation} reputation${courses ? `   ✓ ${courses} course${courses === 1 ? '' : 's'} passed` : ''}`, X, fy + 4)
-  g.fillStyle = '#8f9b93'; g.font = `600 22px ${F}`
+  g.fillStyle = MUTE; g.font = `600 22px ${F}`
   g.fillText('LEARN WEB3 BY LIVING IT  ·  PLAY FREE AT GRINDDISTRICT.APP', X, fy + 52)
   drawQr(g, inviteLink(s.username), W - 84 - 196, 1086, 196)
-  g.fillStyle = '#8f9b93'; g.font = `600 18px ${F}`; g.textAlign = 'center'
+  g.fillStyle = MUTE; g.font = `600 18px ${F}`; g.textAlign = 'center'
   g.fillText('SCAN TO JOIN', W - 84 - 98, 1310); g.textAlign = 'left'
   return c
 }
@@ -146,12 +160,14 @@ export async function drawJournal(now = Date.now()): Promise<HTMLCanvasElement> 
 type H = { para: (t: string, cls?: string) => HTMLElement; button: (label: string, cls: string, on: () => void) => HTMLElement }
 
 /** The Profile block: make today's journal card, then share it, post it on X or save it. */
-export function journalNodes(h: H, say: (m: string) => void): HTMLElement {
+export function journalNodes(h: H, say: (m: string) => void, avatar: () => string | null = () => null): HTMLElement {
   const box = document.createElement('div'); box.className = 'pcard journal'
   const make = h.button('Make today’s journal card', 'primary', () => {
     make.remove()
     const wait = h.para('Writing up your day…', 'muted'); box.append(wait)
-    void drawJournal().then((canvas) => {
+    let face: string | null = null
+    try { face = avatar() } catch { /* no portrait: the card draws without it */ }
+    void drawJournal(Date.now(), face).then((canvas) => {
       wait.remove()
       const s = getSave()
       const lines = journalLines(s.activities as Act[])

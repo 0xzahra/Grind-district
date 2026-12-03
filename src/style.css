@@ -6599,3 +6599,6 @@ html[data-ui='light'] .tq-flash { background: #dcf5e6 !important; color: #0b3d22
 /* Welcome tour: a thin bar shows how long each step stays before it moves on by itself */
 .mentor-timer { height: 3px; margin-top: 8px; border-radius: 3px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
 .mentor-timer i { display: block; height: 100%; width: 0; background: #e9cf8e; transition-property: width; transition-timing-function: linear; }
+/* Builders Hub quiz: picked answers (several allowed on some questions) */
+html body .bh-picks .od-pick[aria-pressed="true"] { border-color: #04803f !important; background: linear-gradient(180deg, #3ff09a, #17b866) !important; color: #032612 !important; text-shadow: none !important; }
+html body .bh-picks .od-pick[aria-pressed="true"]::after { content: ' ✓'; color: #032612; font-weight: 800; }

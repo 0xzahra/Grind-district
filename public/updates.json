@@ -998,6 +998,12 @@
       "title": "New: a real bounty board, and residents who follow the clock",
       "body": "The bounty board on Influencer Row now shows your own posts, posts from players in the city (cheer them or send a message) and a few from residents. Residents now say what they are really doing, following the city's day, and are clearly marked as city characters.",
       "go": "panel:bounty"
+    },
+    {
+      "id": "u1203-roles-share-daycard",
+      "title": "New: Builders Hub takes more than one answer, and you can share your result",
+      "body": "Pick everything that fits you in Find your role, then share a picture of your best-fit Web3 roles. It now has its own key in the menu. Your day card is now light, with your avatar on it.",
+      "go": "roles"
     }
   ]
 }

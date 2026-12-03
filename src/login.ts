@@ -867,3 +867,36 @@ export async function deleteAccount(): Promise<boolean> {
   location.assign(location.pathname)
   return true
 }
+
+/** Read-only, for Settings: the ways this account signs in (email, Google, X, NEAR, a connected wallet), so the
+ *  player can see which one they used. It changes nothing about sign-in. Empty when signed out or unreadable. */
+export async function signedInWith(): Promise<string[]> {
+  try {
+    const near = localStorage.getItem('gd.near.account')
+    if (near) return [`NEAR wallet · ${near}`]
+  } catch { /* private mode */ }
+  if (!APP_ID) return []
+  try {
+    const privy = await client()
+    await privy.initialize()
+    const { user } = await privy.user.get()
+    type Acct = { type?: string; address?: string; email?: string; username?: string; name?: string; walletClientType?: string; wallet_client_type?: string; connectorType?: string; connector_type?: string }
+    const list = ((user as { linkedAccounts?: Acct[]; linked_accounts?: Acct[] }).linkedAccounts ?? (user as { linked_accounts?: Acct[] }).linked_accounts ?? [])
+    const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`
+    const out: string[] = []
+    for (const a of list) {
+      const t = a.type ?? ''
+      if (t === 'email' && a.address) out.push(`Email · ${a.address}`)
+      else if (t === 'google_oauth') out.push(`Google · ${a.email ?? a.name ?? 'linked'}`)
+      else if (t === 'twitter_oauth') out.push(`X · ${a.username ? `@${a.username}` : a.name ?? 'linked'}`)
+      else if (t === 'apple_oauth') out.push(`Apple · ${a.email ?? 'linked'}`)
+      else if (t === 'discord_oauth') out.push(`Discord · ${a.username ?? 'linked'}`)
+      else if (t === 'farcaster') out.push(`Farcaster · ${a.username ? `@${a.username}` : 'linked'}`)
+      else if (t === 'wallet' && a.address) {
+        const game = (a.walletClientType ?? a.wallet_client_type) === 'privy' || (a.connectorType ?? a.connector_type) === 'embedded'
+        out.push(`${game ? 'Game wallet' : 'Your wallet'} · ${short(a.address)}`)
+      }
+    }
+    return out
+  } catch { return [] }
+}
