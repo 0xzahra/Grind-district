@@ -954,6 +954,17 @@
       "body": "McGrind's ads now only sit at McGrind itself and on one billboard on Harbour St. The bus stops, the market and the Campus square are clear again.",
       "go": "place:McGrind",
       "push": false
+    },
+    {
+      "id": "u1203-for-you",
+      "title": "New: ideas just for you, in the menu",
+      "body": "A For You card in the menu learns what you like doing in the city and suggests something new to try next. It stays on your phone. Tap Another idea for more, or Not for me to hide one."
+    },
+    {
+      "id": "u1203-lesson-modes",
+      "title": "New: every lesson can be heard, watched or played with friends",
+      "body": "Listen reads the lesson to you, card after card. Watch plays it like a short film with captions. Group turns it into a quiz for 2 to 4 friends on one phone. Every line is in Zahra's voice.",
+      "go": "panel:learn"
     }
   ]
 }

@@ -6180,11 +6180,160 @@ html body .an-sec, html body .ch-cell, html body .bh-fit, html body .bh-word { -
 
 /* Learning modes (3 Dec): Read · Listen · Watch · Group above every lesson card. */
 .lx-styles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
-html body .lx-style { padding: 8px 4px !important; font-size: 12.5px !important; min-height: 0 !important; border-radius: 12px !important; }
+html body .lx-style { white-space: nowrap; text-align: center !important; padding: 8px 2px !important; font-size: 12.5px !important; min-height: 0 !important; border-radius: 12px !important; }
 html body .lx-style.on { background: #17b866 !important; color: #fff !important; border-color: #17b866 !important; }
-.lx-watchbar { height: 5px; border-radius: 4px; background: rgba(127, 127, 127, 0.22); overflow: hidden; margin: 4px 0 8px; }
-.lx-watchbar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #17b866, #d9a440); }
-.lx-group { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; padding: 12px; border-radius: 14px; background: rgba(23, 184, 102, 0.08); border: 1px solid rgba(23, 184, 102, 0.3); }
+html body .lx-style-tip { font-size: 13px !important; line-height: 1.35 !important; opacity: 0.78; margin: -2px 2px 10px !important; }
+
+/* Watch: the lesson as a short film. Always dark, like a screen, in both themes. Only transforms and opacity
+   animate (cheap on phones); the picture is the course's own SVG, so nothing is downloaded. */
+.lx-stage { position: relative; aspect-ratio: 16 / 10; border-radius: 18px; overflow: hidden; isolation: isolate; margin: 2px 0 10px; cursor: pointer;
+  background: #0b110e; color: #fff; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.36), inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
+@media (max-width: 560px) { .lx-stage { aspect-ratio: 1 / 1.02; } }
+.lx-stage .lx-stage-art { position: absolute; inset: -7%; z-index: 0; will-change: transform; animation: lx-drift 16s ease-in-out infinite alternate; }
+.lx-stage .lx-stage-art svg { display: block; width: 100%; height: 100%; }
+.lx-stage.paused .lx-stage-art, .lx-stage.done .lx-stage-art { animation-play-state: paused; }
+@keyframes lx-drift { from { transform: scale(1.02) translate3d(0, 0, 0); } to { transform: scale(1.12) translate3d(var(--ox, 2%), var(--oy, 1%), 0); } }
+.lx-stage-shade { position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(4, 8, 6, 0.6) 0%, rgba(4, 8, 6, 0) 24%, rgba(4, 8, 6, 0) 36%, rgba(4, 8, 6, 0.8) 70%, rgba(4, 8, 6, 0.94) 100%); }
+.lx-segs { position: absolute; z-index: 2; top: 10px; left: 12px; right: 12px; display: flex; gap: 4px; }
+.lx-segs i { flex: 1; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.28); overflow: hidden; }
+.lx-segs i.on { background: #fff; }
+.lx-segs i b { display: block; height: 100%; width: 100%; background: #fff; transform: scaleX(0); transform-origin: left; }
+.lx-stage.go .lx-segs i b { animation: lx-fill var(--ms, 6s) linear forwards; }
+.lx-stage.paused .lx-segs i b { animation-play-state: paused; }
+.lx-stage.done .lx-segs i b { animation: none; transform: none; }
+@keyframes lx-fill { to { transform: scaleX(1); } }
+.lx-stage-top { position: absolute; z-index: 2; top: 21px; left: 14px; right: 14px; display: flex; justify-content: space-between; gap: 10px;
+  font-size: 11.5px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: rgba(255, 255, 255, 0.88); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); }
+.lx-stage-kick { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lx-stage-n { flex: none; font-variant-numeric: tabular-nums; }
+.lx-stage-low { position: absolute; z-index: 2; left: 14px; right: 14px; bottom: 14px; display: flex; align-items: flex-end; gap: 12px; }
+.lx-stage-face, .lx-listen-face { flex: none; width: 46px; height: 46px; border-radius: 50%; background: #e9e2d4 url(/notify/zahra-icon.png) 50% 40% / cover no-repeat;
+  box-shadow: 0 0 0 2px #e8c27a, 0 6px 14px rgba(0, 0, 0, 0.4); }
+.lx-stage-face.talking, .lx-listen.talking .lx-listen-face { animation: lx-talk 1s ease-in-out infinite; }
+@keyframes lx-talk { 0%, 100% { box-shadow: 0 0 0 2px #e8c27a, 0 0 0 2px rgba(26, 243, 143, 0), 0 6px 14px rgba(0, 0, 0, 0.4); }
+  50% { box-shadow: 0 0 0 2px #e8c27a, 0 0 0 8px rgba(26, 243, 143, 0.34), 0 6px 14px rgba(0, 0, 0, 0.4); } }
+html body #sheet .lx-stage .lx-cap { margin: 0 !important; font-size: 20px !important; line-height: 1.38 !important; font-weight: 650 !important; letter-spacing: -0.006em;
+  color: #fff !important; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6) !important; text-wrap: pretty; }
+html body #sheet .lx-stage .lx-cap span { color: inherit !important; opacity: 0.3; }
+html body #sheet .lx-stage.go .lx-cap span { animation: lx-word 0.34s ease-out forwards; animation-delay: var(--d, 0ms); }
+html body #sheet .lx-stage.paused .lx-cap span, html body #sheet .lx-stage.done .lx-cap span { opacity: 1; animation: none; }
+@keyframes lx-word { to { opacity: 1; } }
+@media (max-width: 560px) { html body #sheet .lx-stage .lx-cap { font-size: 18px !important; } .lx-stage-face { width: 40px; height: 40px; } }
+.lx-stage-play { position: absolute; z-index: 3; left: 50%; top: 31%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 22px; color: #fff; background: rgba(255, 255, 255, 0.16); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32), 0 8px 20px rgba(0, 0, 0, 0.3); opacity: 0; transform: scale(0.85); transition: opacity 0.2s, transform 0.2s; pointer-events: none; }
+.lx-stage.paused:not(.done) .lx-stage-play { opacity: 1; transform: none; }
+.lx-stage-over { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 18px;
+  text-align: center; cursor: default; background: rgba(5, 9, 7, 0.66); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); animation: lx-in 0.35s ease-out both; }
+html body #sheet .lx-stage-over p { margin: 0 !important; color: #fff !important; text-shadow: none !important; }
+html body #sheet .lx-stage-over .lx-over-ico { font-size: 34px !important; line-height: 1 !important; }
+html body #sheet .lx-stage-over .lx-over-h { font-size: 19px !important; font-weight: 700 !important; }
+html body #sheet .lx-stage-over button { width: min(300px, 100%); text-align: center !important; }
+html body #sheet .sheet-card .lx-stage-over button.ghost { color: #fff !important; border-color: rgba(255, 255, 255, 0.35) !important; background: rgba(255, 255, 255, 0.08) !important; }
+@keyframes lx-in { from { opacity: 0; } to { opacity: 1; } }
+.lx-stage.done .lx-stage-low { opacity: 0; }
+/* The film stays a dark screen in the light theme too: its words stay white (the light theme turns panel text dark). */
+html[data-ui='light'] body #sheet .lx-stage :is(.lx-cap, .lx-cap span, .lx-over-h, .lx-over-ico) { color: #fff !important; }
+html[data-ui='light'] body #sheet .lx-stage .lx-cap { text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6) !important; }
+
+/* Round keys under the film and on the Listen strip. */
+.lx-ctrls { display: flex; justify-content: center; align-items: center; gap: 14px; margin: 0 0 12px; }
+html body #sheet .sheet-card button.lx-ctl { width: 42px; height: 42px; min-height: 0 !important; padding: 0 !important; border-radius: 50% !important; display: grid; place-items: center;
+  font-size: 16px !important; font-weight: 600 !important; line-height: 1; text-align: center !important; color: inherit; background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important; transition: transform 0.12s, background 0.2s; }
+html body #sheet .sheet-card button.lx-ctl.big { width: 54px; height: 54px; font-size: 19px !important; color: #fff !important; border-color: transparent !important;
+  background: linear-gradient(180deg, #2fd682, #12a85c) !important; box-shadow: 0 8px 18px rgba(23, 184, 102, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important; }
+html body #sheet .sheet-card button.lx-ctl:active { transform: scale(0.93); }
+html body #sheet .sheet-card button.lx-ctl:disabled { opacity: 0.32; }
+html[data-ui='light'] body #sheet .sheet-card button.lx-ctl:not(.big) { background: rgba(40, 32, 20, 0.05) !important; border-color: rgba(40, 32, 20, 0.16) !important; color: #2a261f !important; }
+
+/* Listen: Zahra's face, who is reading, a sound meter while she talks, and one play or pause key. Frosted glass. */
+.lx-listen { display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 12px; margin: 0 0 4px; border-radius: 18px;
+  background: linear-gradient(135deg, rgba(23, 184, 102, 0.17), rgba(217, 164, 64, 0.1)); border: 1px solid rgba(23, 184, 102, 0.34);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2); backdrop-filter: blur(12px) saturate(1.2); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+.lx-listen-face { width: 44px; height: 44px; }
+.lx-listen-mid { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.lx-listen-mid b { font-size: 14.5px; font-weight: 700; }
+.lx-listen-mid span { font-size: 12px; opacity: 0.74; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lx-eq { flex: none; display: flex; align-items: flex-end; gap: 3px; height: 20px; padding-right: 2px; }
+.lx-eq i { width: 3px; height: 20px; border-radius: 2px; background: #17b866; transform: scaleY(0.2); transform-origin: bottom; transition: transform 0.25s; }
+.lx-listen.talking .lx-eq i { animation: lx-eq 0.9s ease-in-out infinite; }
+.lx-listen.talking .lx-eq i:nth-child(2) { animation-delay: -0.3s; } .lx-listen.talking .lx-eq i:nth-child(3) { animation-delay: -0.6s; }
+.lx-listen.talking .lx-eq i:nth-child(4) { animation-delay: -0.15s; } .lx-listen.talking .lx-eq i:nth-child(5) { animation-delay: -0.45s; }
+@keyframes lx-eq { 0%, 100% { transform: scaleY(0.2); } 50% { transform: scaleY(1); } }
+html body #sheet .sheet-card .lx-listen button.lx-ctl { width: 38px; height: 38px; }
+html body #sheet .sheet-card .lx-listen button.lx-ctl.big { width: 46px; height: 46px; }
+@media (max-width: 380px) { .lx-eq { display: none; } }
+/* The end of a Listen lesson: the way on to the check glows for a moment. */
+html body #sheet .sheet-card button.lx-nudge { animation: lx-nudge 1.3s ease-in-out 3; }
+@keyframes lx-nudge { 0%, 100% { transform: none; } 50% { transform: translateY(-2px) scale(1.03); } }
+
+/* Group: learn it together. A quiz on one phone, an invite, players nearby. */
+.lx-group { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; padding: 14px; border-radius: 16px;
+  background: linear-gradient(135deg, rgba(23, 184, 102, 0.1), rgba(120, 140, 255, 0.08)); border: 1px solid rgba(23, 184, 102, 0.3); }
+.lx-group-h { font-size: 15px; }
+.lx-quiz { display: flex; flex-direction: column; gap: 10px; animation: lx-in 0.25s ease-out both; }
+html body #sheet .lx-quiz .lx-quiz-h { margin: 4px 0 0; font: 800 22px/1.22 var(--brand, inherit) !important; letter-spacing: -0.01em; }
+html body #sheet .lx-quiz .lx-pass { margin: 10px 0 2px; font: 800 26px/1.18 var(--brand, inherit) !important; letter-spacing: -0.01em; text-align: center; }
+html body #sheet .lx-quiz .lx-quiz-kick { margin: 0 !important; font-size: 11.5px !important; font-weight: 700 !important; letter-spacing: 0.08em; text-transform: uppercase; color: #e8c27a !important; }
+html[data-ui='light'] body #sheet .lx-quiz .lx-quiz-kick { color: #8a6a2c !important; }
+html body #sheet .lx-quiz .lx-quiz-q { font-size: 16px !important; font-weight: 600 !important; margin: 0 !important; }
+.lx-quiz-quit { align-self: flex-start; }
+.lx-names { display: flex; flex-direction: column; gap: 8px; }
+.lx-name { display: flex; align-items: center; gap: 10px; }
+.lx-name span { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 13px; background: rgba(23, 184, 102, 0.2); color: #17b866; }
+.lx-name input { flex: 1; min-width: 0; font-size: 16px; padding: 11px 12px; border-radius: 12px; border: 1px solid rgba(127, 127, 127, 0.35); background: rgba(127, 127, 127, 0.08); color: inherit; }
+.lx-quiz-keys { display: flex; flex-direction: column; gap: 8px; }
+html body #sheet .sheet-card .lx-quiz button.lx-answer.picked { outline: 2px solid #17b866; outline-offset: 1px; }
+.lx-reveal { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 14px; background: rgba(23, 184, 102, 0.14); border: 1px solid rgba(23, 184, 102, 0.45); }
+.lx-reveal-k { font-size: 11.5px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; opacity: 0.75; }
+.lx-reveal b { font-size: 17px; }
+.lx-who { display: flex; flex-wrap: wrap; gap: 6px; }
+.lx-who span { padding: 6px 11px; border-radius: 999px; font-size: 13.5px; font-weight: 700; }
+.lx-who .ok { background: rgba(23, 184, 102, 0.18); color: #17b866; } .lx-who .no { background: rgba(229, 72, 77, 0.14); color: #ef6a6e; }
+.lx-qboard { display: flex; flex-direction: column; gap: 6px; }
+.lx-qrow { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 12px; background: rgba(127, 127, 127, 0.08); }
+.lx-qrow.top { background: linear-gradient(90deg, rgba(232, 194, 122, 0.28), rgba(232, 194, 122, 0.06)); box-shadow: inset 0 0 0 1px rgba(232, 194, 122, 0.5); }
+.lx-qrow span { font-weight: 800; opacity: 0.6; }
+.lx-qrow em { font-style: normal; font-size: 13px; opacity: 0.8; }
+@media (prefers-reduced-motion: reduce) {
+  .lx-stage .lx-stage-art, .lx-stage-face.talking, .lx-listen.talking .lx-listen-face, .lx-listen.talking .lx-eq i, html body #sheet .sheet-card button.lx-nudge { animation: none !important; }
+  html body #sheet .lx-stage.go .lx-cap span { animation-duration: 0.01s; }
+}
+
+/* For You (forYou.ts): one idea at a time in the menu, picked from what this player does. Frosted glass, with a
+   soft colour wash; light text on the dark menu, dark text in the light theme. */
+html body #nav.cc .fy-card { flex-direction: column; align-items: stretch; gap: 9px; padding: 14px 14px 12px; text-align: left; position: relative; overflow: hidden;
+  background: linear-gradient(135deg, rgba(23, 184, 102, 0.2), rgba(110, 120, 255, 0.1) 58%, rgba(217, 164, 64, 0.14)), rgba(14, 18, 16, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.15); -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 10px 26px rgba(0, 0, 0, 0.22); animation: fy-in 0.3s ease-out both; }
+html body #nav.cc .fy-card[hidden] { display: none !important; }
+@keyframes fy-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.fy-head { display: flex; align-items: baseline; gap: 4px 10px; flex-wrap: wrap; }
+.fy-kick { font: 800 11px/1 var(--brand, inherit); letter-spacing: 0.13em; text-transform: uppercase; color: #3ef0a0; }
+.fy-who { font-size: 12px; opacity: 0.8; }
+html body #nav.cc .fy-build { margin: 0; font-size: 12.5px; line-height: 1.35; opacity: 0.88; }
+html body #nav.cc .fy-build b { color: #e8c27a; font-weight: 700; }
+.fy-body { display: flex; gap: 12px; align-items: flex-start; }
+.fy-ico { flex: none; width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; font-size: 21px; background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15); }
+.fy-words { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+html body #nav.cc .fy-title { font: 750 15.5px/1.25 var(--brand, inherit); letter-spacing: -0.005em; }
+.fy-why { font-size: 13px; line-height: 1.42; opacity: 0.84; }
+.fy-keys { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 1px; }
+html body #nav.cc .fy-keys button { min-height: 34px; padding: 7px 13px; border-radius: 999px; font: 650 13px/1.1 inherit; color: inherit; cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.08); transition: transform 0.12s, background 0.2s; }
+html body #nav.cc .fy-keys button:active { transform: scale(0.96); }
+html body #nav.cc .fy-keys button.fy-go { color: #fff; border-color: transparent; background: linear-gradient(180deg, #2fd682, #12a85c); box-shadow: 0 6px 14px rgba(23, 184, 102, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+html body #nav.cc .fy-keys button.fy-nope { margin-left: auto; background: transparent; border-color: transparent; opacity: 0.68; padding-inline: 6px; }
+html[data-ui='light'] body #nav.cc .fy-card { background: linear-gradient(135deg, rgba(23, 184, 102, 0.13), rgba(110, 120, 255, 0.07) 58%, rgba(217, 164, 64, 0.13)), rgba(253, 251, 246, 0.95) !important;
+  border-color: rgba(40, 32, 20, 0.12) !important; color: #1d1b17; box-shadow: 0 8px 20px rgba(40, 32, 20, 0.1) !important; }
+html[data-ui='light'] body #nav.cc .fy-kick { color: #0f8a4c; }
+html[data-ui='light'] body #nav.cc .fy-ico { background: rgba(255, 255, 255, 0.8); box-shadow: inset 0 0 0 1px rgba(40, 32, 20, 0.1); }
+html[data-ui='light'] body #nav.cc .fy-keys button:not(.fy-go) { background: rgba(40, 32, 20, 0.05); border-color: rgba(40, 32, 20, 0.14); }
+html[data-ui='light'] body #nav.cc .fy-keys button.primary.fy-go { color: #fff !important; text-shadow: none !important; }
+@media (prefers-reduced-motion: reduce) { html body #nav.cc .fy-card { animation: none; } }
 
 /* Rug Radar (3 Dec): three brand-new tokens a day, results tomorrow. */
 #gd-modal .rr-card { width: min(520px, 100%); }

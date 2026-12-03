@@ -148,7 +148,7 @@ async function showToday(body: HTMLElement, finish: (m: string) => void): Promis
       const read = el('button', 'Read the check', 'an-learn rr-read'); read.type = 'button'; read.onclick = () => void import('./solDesk.ts').then((m) => { m.openToken(p.mint, finish, 'sol'); watchBack() })
       top.append(words, read); row.append(top)
       const calls = el('div', '', 'rr-calls')
-      for (const c of ['rug', 'drop', 'hold'] as const) { const b = el('button', LABEL[c], `od-pick rr-call${p.call === c ? ' on' : ''}`); b.type = 'button'; b.disabled = done && p.call !== c; b.onclick = () => { if (done) return; p.call = c; write(KEY, day); paint() }; calls.append(b) }
+      for (const c of ['rug', 'drop', 'hold'] as const) { const b = el('button', LABEL[c], `od-pick rr-call${p.call === c ? ' on' : ''}`); b.type = 'button'; b.disabled = done && p.call !== c; b.onclick = () => { if (done) return; p.call = c; write(KEY, day); window.dispatchEvent(new CustomEvent('gd:did', { detail: 'radar_call' })); paint() }; calls.append(b) }
       row.append(calls); nodes.push(row)
     }
     if (done) nodes.push(el('p', `⏳ Results in ${untilReveal()} (after midnight UTC). Come back tomorrow to see if you were right.`, 'rr-wait'))

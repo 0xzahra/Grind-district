@@ -48,6 +48,8 @@ export function captureAttribution(): void {
 }
 
 export function track(name: EventName, props: Record<string, unknown> = {}): void {
+  // For You (forYou.ts) learns from lessons, shares and certificates too (on this device only).
+  try { window.dispatchEvent(new CustomEvent('gd:did', { detail: name })) } catch { /* */ }
   try {
     const anon = localStorage.getItem('gd.guestId') ?? 'unknown'
     const buf = read<unknown[]>(BUF, [])

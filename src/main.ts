@@ -1,3 +1,4 @@
+import { startForYou, paintForYou, observe as observeYou } from './forYou.ts'
 import { FAR } from './regionMap.ts'
 import { nextMission } from './worlds.ts'
 import { step as journeyStep } from './journey.ts'
@@ -946,6 +947,7 @@ const apiAgents = createRemoteAgents(scene)
     void goingCard(spot.title, { x: pos.x, z: pos.z }, { x: spot.x, z: spot.z }).then(arrive)
   }
   travelHook = (title, enter) => {
+    observeYou(`place:${title}`)
     const bare = (t: string) => t.replace(/^the\s+/i, '').replace(/[’']/g, "'").trim().toLowerCase()
     const want = bare(title)
     // Every name a place goes by: the street's doors first, then the places that load after the city opens
@@ -1430,6 +1432,17 @@ const apiAgents = createRemoteAgents(scene)
       must('#cc-rank').textContent = jobTitle ? `${jobTitle} · tap for history` : 'Tap for history and wallets'
     }
   }
+  // For You (forYou.ts): one idea at a time, picked from what this player does. Sits under the Needs card and is
+  // filled each time the menu opens; it hides itself when it has nothing to say.
+  startForYou()
+  const forYouCard = document.createElement('div')
+  forYouCard.className = 'cc-card cc-wide fy-card'; forYouCard.id = 'cc-foryou'; forYouCard.hidden = true
+  forYouCard.setAttribute('role', 'region')
+  document.getElementById('cc-needs')?.after(forYouCard)
+  // Menu keys that open a page straight away (not through a link or a panel) teach it too.
+  const MENU_DID: Record<string, string> = { 'cc-radar': 'go:radar', 'nav-chains': 'go:chains', 'nav-hub': 'go:roles', 'cc-quests': 'go:quests', 'cc-msg': 'go:messages', 'cc-career': 'go:career', 'nav-players': 'go:players' }
+  nav.addEventListener('click', (e) => { const id = (e.target as HTMLElement | null)?.closest?.('button')?.id; const k = id ? MENU_DID[id] : undefined; if (k) observeYou(k) }, true)
+  window.addEventListener('gd:gallery', () => observeYou('go:gallery'))
   nav.inert = true
   const closeSheet = () => { ccSheet.hidden = true; ccSheet.classList.remove('dm-chat'); document.body.classList.remove('cc-sheet-on'); sheetBody.replaceChildren() }
   let bakeWhenStill = () => { /* set once the map helpers exist */ }
@@ -1438,7 +1451,7 @@ const apiAgents = createRemoteAgents(scene)
     nav.inert = !open // keyboard and screen readers skip the shut menu too
     railToggle.setAttribute('aria-expanded', String(open))
     // One layer at a time: opening the menu shuts any open panel, so the two never stack.
-    if (open) { if (ui.isOpen()) ui.close(); paintStatus(); paintNeedsCard(must('#cc-needs')); window.setTimeout(() => bakeWhenStill(), 350) }
+    if (open) { if (ui.isOpen()) ui.close(); paintStatus(); paintNeedsCard(must('#cc-needs')); paintForYou(forYouCard); window.setTimeout(() => bakeWhenStill(), 350) }
     else closeSheet()
   }
   setCCRef = setCC
@@ -1447,6 +1460,7 @@ const apiAgents = createRemoteAgents(scene)
   // Deep links from notifications/messages: travel to a place, open a panel, chat or balance.
   const follow = (go?: string) => {
     if (!go) return false
+    observeYou(`go:${go}`)
     setCC(false)
     if (go === 'chat') { if (chat.hidden) must<HTMLButtonElement>('#msg-btn').click(); return true }
     if (go === 'messages') { setCC(true); void openInbox(); return true }
@@ -2168,6 +2182,8 @@ const apiAgents = createRemoteAgents(scene)
     },
     onCount: (n) => {
       onlineNow = n
+      // Lessons read this to offer "players nearby" only when somebody else is actually here.
+      document.documentElement.dataset.online = String(n)
       paintChip()
       if (!onlineCard.hidden) paintOnlineCard(lastStats)
     },

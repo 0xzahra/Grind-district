@@ -25,6 +25,7 @@ import { getAddress } from 'viem'
 import { COURSES, cafeBoard } from './courses.ts'
 import { renderLearnHome } from './learnUi.ts'
 import { biteCards } from './mentor.ts'
+import { rememberLine, questionLine } from './mentorLines.ts'
 import { courseVisual } from './courseArt.ts'
 import { renderBadges, renderLuxury } from './luxury.ts'
 import { GUIDE } from './guide.ts'
@@ -53,7 +54,8 @@ import { HOUSES, type HouseId } from './houses.ts'
 import { languagePicker } from './i18n.ts'
 import { renderCalendar } from './calendar.ts'
 import { prayerNodes } from './prayer.ts'
-import { speak, stopSpeaking } from './speech.ts'
+import { speak, stopSpeaking, setVoices } from './speech.ts'
+import { cardMs, STYLE_TIP, watchStage, stageKeys, listenStrip, groupPanel } from './lessonModes.ts'
 import { WELCOME_LINE } from './mentorLines.ts'
 import { recordLessonDay } from './lessonStreak.ts'
 import {
@@ -323,7 +325,13 @@ const ZAHRA = { gender: 'f', seed: 3, voice: 'zahra' } as const
 type LearnStyle = 'read' | 'listen' | 'watch' | 'group'
 const LEARN_STYLE = 'gd.learnStyle'
 const learnStyle = (): LearnStyle => { try { const v = localStorage.getItem(LEARN_STYLE); return v === 'listen' || v === 'watch' || v === 'group' ? v : 'read' } catch { return 'read' } }
-const setLearnStyle = (v: LearnStyle) => { try { localStorage.setItem(LEARN_STYLE, v) } catch { /* session only */ } if (v === 'read') setLessonVoice(false); if (v === 'listen' || v === 'watch') setLessonVoice(true) }
+/** Returns true when it had to turn voices back on (Listen and Watch need one, and Settings had them off). */
+const setLearnStyle = (v: LearnStyle): boolean => {
+  try { localStorage.setItem(LEARN_STYLE, v) } catch { /* session only */ }
+  if (v === 'read') setLessonVoice(false)
+  if (v === 'listen' || v === 'watch') { setLessonVoice(true); try { if (localStorage.getItem('gd.voices') === 'off') { setVoices(true); return true } } catch { /* */ } }
+  return false
+}
 let watchTimer = 0
 
 /** Driving keys transparency (a device setting beside the others, not part of the save): 30% to 100%. */
@@ -804,13 +812,22 @@ export function mountUi(
         // Bite-size cards (one or two sentences, large type) instead of a wall of small text.
         // The last card is the one line to keep (the same line your CV gets): easier to remember than a paragraph.
         const keep = SKILL_META[id].cv.split(' — ')[1]
-        const cards = [...biteCards(course.paragraphs), ...(keep ? [`Remember this: ${keep.charAt(0).toUpperCase()}${keep.slice(1)}.`] : [])]
+        const cards = [...biteCards(course.paragraphs), ...(keep ? [rememberLine(keep)] : [])]
         const sources = course.paragraphs.find((p) => /^Sources?:/i.test(p.trim()))
         const cardBox = document.createElement('div')
         cardBox.className = 'bite'
+        // Listen and Watch play on by themselves until paused. Each paint gets a token, so a timer or voice event
+        // left over from an earlier card can never move the lesson on twice.
+        let paused = false
+        let tok = 0
+        let unhook = () => { /* nothing to undo yet */ }
         const paint = (i: number) => {
-          window.clearTimeout(watchTimer)
+          window.clearTimeout(watchTimer); unhook(); unhook = () => { /* */ }
+          const my = ++tok
+          const alive = () => my === tok && cardBox.isConnected
           if (lessonNow?.id === id) { lessonNow.card = Math.max(lessonNow.card, i); lessonNow.where = 'lesson' }
+          const text = cards[i] ?? ''
+          const last = i === cards.length - 1
           const dots = document.createElement('div')
           dots.className = 'bite-dots'
           for (let k = 0; k < cards.length; k++) { const d = document.createElement('i'); if (k < i) d.className = 'on'; else if (k === i) d.className = 'now'; dots.append(d) }
@@ -824,52 +841,75 @@ export function mountUi(
             voice.textContent = on ? '⏸ Pause voice' : '▶ Play voice'
             if (on) speak(cards[i] ?? '', ZAHRA); else stopSpeaking()
           })
-          // The four ways to learn, above the card.
+          // The four ways to learn, above the card, with one line under them saying what the chosen one does.
           const style = learnStyle()
+          const auto = style === 'listen' || style === 'watch'
           const styles = document.createElement('div'); styles.className = 'lx-styles'; styles.setAttribute('role', 'group'); styles.setAttribute('aria-label', 'How do you want to learn?')
           for (const [k, label] of [['read', '📖 Read'], ['listen', '🎧 Listen'], ['watch', '🎬 Watch'], ['group', '👥 Group']] as const) {
-            const b = button(label, `ghost lx-style${style === k ? ' on' : ''}`, () => { setLearnStyle(k); if (k === 'read') stopSpeaking(); paint(i) })
+            const b = button(label, `ghost lx-style${style === k ? ' on' : ''}`, () => { if (setLearnStyle(k)) toast('Voices are on again, so Zahra can read to you.'); paused = false; if (k === 'read') stopSpeaking(); paint(i) })
             b.setAttribute('aria-pressed', String(style === k)); styles.append(b)
           }
-          cardBox.replaceChildren(styles, dots, voice, para(cards[i] ?? '', 'bite-say'), nav)
-          if (lessonVoiceOn()) speak(cards[i] ?? '', ZAHRA); else stopSpeaking()
-          if (i === cards.length - 1 && sources) cardBox.append(para(sources, 'muted'))
-          // Watch: the lesson plays itself, card after card, when Zahra finishes (or after a reading pause).
-          if (style === 'watch' && i < cards.length - 1) {
-            const ms = Math.max(4200, (cards[i]?.length ?? 80) * 75 + 1500)
-            const bar = document.createElement('div'); bar.className = 'lx-watchbar'; const fill = document.createElement('i'); bar.append(fill)
-            const pause = button('⏸ Pause', 'ghost lx-pause', () => { setLearnStyle('listen'); paint(i) })
-            cardBox.insertBefore(bar, cardBox.children[2] ?? null); cardBox.append(pause)
-            requestAnimationFrame(() => { fill.style.transition = `width ${ms}ms linear`; fill.style.width = '100%' })
-            const next = () => { if (cardBox.isConnected && learnStyle() === 'watch' && lessonNow?.id === id) paint(i + 1) }
-            let spoke = false
+          const tip = para(STYLE_TIP[style], 'lx-style-tip')
+          const toggle = () => { paused = !paused; paint(i) }
+          const again = () => { paused = false; paint(i) }
+          let talk: (on: boolean) => void = () => { /* */ }
+          let start: () => void = () => { /* */ }
+          let ending: () => void = () => { /* */ }
+          const ms = cardMs(text)
+          if (style === 'watch') {
+            const st = watchStage({ art: courseVisual(id, 'lx-stage-art'), title: SKILL_META[id].title, text, i, n: cards.length, ms, paused, onTap: toggle })
+            const keys = stageKeys({ paused, canBack: i > 0, canNext: !last, back: () => paint(i - 1), toggle, next: () => paint(i + 1), again })
+            cardBox.replaceChildren(styles, tip, st.root, keys, nav)
+            talk = st.talking; start = st.start
+            if (paused) st.start()
+            // The film's last card: a closing screen with the way on (the check) and Watch again.
+            ending = () => {
+              const over = document.createElement('div')
+              over.append(para('🎓', 'lx-over-ico'), para('That is the whole lesson.', 'lx-over-h'),
+                button(passed ? 'Review the exercises' : `Earn the certificate · ${total} checks`, 'primary', () => showExercise(0)),
+                button('↻ Watch again', 'ghost', () => { paused = false; paint(0) }))
+              st.end(over); keys.hidden = true
+            }
+          } else if (style === 'listen') {
+            const strip = listenStrip({ i, n: cards.length, paused, toggle, again })
+            cardBox.replaceChildren(styles, tip, strip.root, dots, para(text, 'bite-say'), nav)
+            talk = strip.talking
+            ending = () => { nav.querySelector('.primary')?.classList.add('lx-nudge') }
+          } else cardBox.replaceChildren(styles, tip, dots, voice, para(text, 'bite-say'), nav)
+          if (auto ? !paused : lessonVoiceOn()) speak(text, ZAHRA); else stopSpeaking()
+          if (last && sources) cardBox.append(para(sources, 'muted'))
+          // Listen and Watch: the next card comes when Zahra finishes this one. With no voice on this phone (or a
+          // slow one), the captions and a reading-pace timer carry the card instead, so it never gets stuck.
+          if (auto && !paused) {
+            let spoke = false, began = false
+            const startOnce = () => { if (!began) { began = true; start() } }
+            const done = () => { unhook(); unhook = () => { /* */ }; if (!alive()) return; if (last) ending(); else paint(i + 1) }
             const onVoice = (e: Event) => {
+              if (!alive()) { window.removeEventListener('gd:voice', onVoice); return }
               const d = (e as CustomEvent<{ who: string; on: boolean }>).detail
               if (d?.who !== 'zahra') return
-              if (d.on) spoke = true
-              else if (spoke) { window.removeEventListener('gd:voice', onVoice); window.clearTimeout(watchTimer); watchTimer = window.setTimeout(next, 700) }
+              talk(d.on)
+              if (d.on) { spoke = true; startOnce(); window.clearTimeout(watchTimer); watchTimer = window.setTimeout(done, ms + 20000) }
+              else if (spoke) { window.clearTimeout(watchTimer); watchTimer = window.setTimeout(done, 650) }
             }
             window.addEventListener('gd:voice', onVoice)
-            watchTimer = window.setTimeout(() => { window.removeEventListener('gd:voice', onVoice); next() }, ms + 6000)
-            window.setTimeout(() => { if (!spoke) { window.removeEventListener('gd:voice', onVoice); window.clearTimeout(watchTimer); watchTimer = window.setTimeout(next, ms) } }, 1500)
+            unhook = () => window.removeEventListener('gd:voice', onVoice)
+            window.setTimeout(() => { if (!spoke && alive()) startOnce() }, 900)
+            watchTimer = window.setTimeout(() => { if (!spoke) done() }, ms + 900)
           }
-          // Group: learn with friends.
+          // Group: a quiz on one phone, an invite, and players nearby when anyone else is in the city.
           if (style === 'group') {
-            const g = document.createElement('div'); g.className = 'lx-group'
-            g.append(para('Learn it together: invite a friend straight into this lesson, or ask players nearby to quiz you.', 'muted'))
-            const link = `https://www.grinddistrict.app/?lesson=${id}`
-            g.append(button('Invite a friend to this lesson', 'primary', async () => {
-              const text = `Learn "${SKILL_META[id].title}" with me in Grind District, free:`
-              try { if (navigator.share) { await navigator.share({ title: 'Grind District', text, url: link }); return } } catch { return }
-              try { await navigator.clipboard.writeText(`${text} ${link}`); toast('Invite link copied. Paste it to a friend.') } catch { toast(link) }
+            cardBox.append(groupPanel({
+              btn: button, para, host: cardBox, title: SKILL_META[id].title, link: `https://www.grinddistrict.app/?lesson=${id}`,
+              questions: course.questions, toast, back: () => paint(i),
+              say: (t) => { if (lessonVoiceOn()) speak(t, ZAHRA) },
+              nearby: () => {
+                close()
+                window.dispatchEvent(new CustomEvent('gd:follow', { detail: 'chat' }))
+                window.setTimeout(() => { const c = document.getElementById('chat-input') as HTMLInputElement | null; if (c) { c.value = `Studying "${SKILL_META[id].title}". Who wants to quiz me?`; c.focus() } }, 300)
+              },
+              players: () => { close(); window.dispatchEvent(new Event('gd:players')) },
             }))
-            g.append(button('Ask players nearby to quiz me', 'ghost', () => {
-              close()
-              window.dispatchEvent(new CustomEvent('gd:follow', { detail: 'chat' }))
-              window.setTimeout(() => { const c = document.getElementById('chat-input') as HTMLInputElement | null; if (c) { c.value = `Studying "${SKILL_META[id].title}". Who wants to quiz me?`; c.focus() } }, 300)
-            }))
-            g.append(button('See who is online', 'ghost', () => { close(); window.dispatchEvent(new Event('gd:players')) }))
-            cardBox.append(g)
           }
         }
         paint(0)
@@ -891,7 +931,7 @@ export function mountUi(
         bar.style.setProperty('--p', String((questionIndex + 1) / total))
         head.append(bar)
         // Zahra reads the question and its choices too (the same voice switch as the lesson cards).
-        const sayQuestion = () => speak(`${question.prompt} ${question.choices.map((c, k) => `${k + 1}: ${c}.`).join(' ')}`, ZAHRA)
+        const sayQuestion = () => speak(questionLine(question), ZAHRA)
         const qVoice = button(lessonVoiceOn() ? '⏸ Pause voice' : '▶ Play voice', 'ghost lx-voice', () => {
           const on = !lessonVoiceOn(); setLessonVoice(on)
           qVoice.textContent = on ? '⏸ Pause voice' : '▶ Play voice'
@@ -2107,6 +2147,8 @@ export function mountUi(
     stop()
     current = panel
     if (panel === 'learn' && previous !== 'learn') journeyStep('learn_open')
+    // For You (forYou.ts) learns from the panels a player opens.
+    if (previous !== panel) window.dispatchEvent(new CustomEvent('gd:did', { detail: `panel:${panel}` }))
     if (extra?.shared) sharedHold = extra.shared
     if (extra?.shared) peerHold = extra.peer ?? null
     if (extra?.house) houseId = extra.house
@@ -2116,7 +2158,13 @@ export function mountUi(
     sheet.setAttribute('aria-modal', 'true')
     sheet.setAttribute('aria-labelledby', 'sheet-title')
     document.body.classList.add('sheet-open')
-    sheet.replaceChildren(render(panel))
+    // Never a dead, empty panel: if a panel fails to draw, a calm card says so and Close still works.
+    let drawn: HTMLElement
+    try { drawn = render(panel) } catch (error) {
+      console.error('[grind] Panel failed to draw.', panel, error)
+      drawn = frame('One moment', stack(para('This part hit a snag. Your progress is safe. Close it and try again, or refresh the page if it keeps happening.'), button('Close', 'primary', () => close())))
+    }
+    sheet.replaceChildren(drawn)
     // Visiting a place can earn its collectible card (cards.ts).
     if (previous !== panel) window.setTimeout(() => { try { checkCards(panel) } catch { /* cards are optional */ } }, 300)
     if (previous !== panel) {

@@ -14,7 +14,30 @@ const clipsOn = () => read() !== 'off'
 const ZAHRA_RECORDED = true
 const norm = (t: string) => t.replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2013\u2014]/g, '-').replace(/\u2026/g, '...').split(/\s+/).filter(Boolean).join(' ').trim().toLowerCase()
 export function clipKey(t: string): string { let h = 0x811c9dc5; for (const ch of norm(t)) { h ^= ch.codePointAt(0)!; h = Math.imul(h, 0x01000193) >>> 0 } return h.toString(16).padStart(8, '0') }
-let clip: HTMLAudioElement | null = null
+// One audio player for every recorded line, unlocked by the player's first tap: iPhones refuse to start sound
+// from a fresh player outside a tap, which silenced Watch (it moves to the next card by itself) after card one.
+let player: HTMLAudioElement | null = null
+let playToken = 0
+/** Who is speaking right now (a recorded clip or the phone's voice), so a stop can tell the face to close. */
+let nowName: string | null = null
+const began = (my: number, name: string): boolean => { if (my !== playToken) return false; nowName = name; duck(true); talking(name, true); return true }
+const ended = (my: number): void => { if (my !== playToken || !nowName) return; const n = nowName; nowName = null; duck(false); talking(n, false) }
+const audioEl = (): HTMLAudioElement => (player ??= Object.assign(new Audio(), { preload: 'auto' }))
+/** A twentieth of a second of silence, made on the spot (no file to fetch), to unlock the player on a tap. */
+function silence(): string {
+  const n = 800, b = new ArrayBuffer(44 + n * 2), v = new DataView(b)
+  const s = (o: number, t: string) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)) }
+  s(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); s(8, 'WAVE'); s(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true)
+  v.setUint32(24, 16000, true); v.setUint32(28, 32000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); s(36, 'data'); v.setUint32(40, n * 2, true)
+  return URL.createObjectURL(new Blob([b], { type: 'audio/wav' }))
+}
+if (typeof window !== 'undefined' && typeof Audio !== 'undefined') {
+  const unlock = () => {
+    window.removeEventListener('pointerdown', unlock, true); window.removeEventListener('keydown', unlock, true)
+    try { const a = audioEl(); if (!nowName && !a.src) { a.muted = true; a.src = silence(); void a.play().then(() => { a.pause(); a.muted = false }).catch(() => { a.muted = false }) } } catch { /* no audio here */ }
+  }
+  window.addEventListener('pointerdown', unlock, true); window.addEventListener('keydown', unlock, true)
+}
 /** Tells the cards who is talking, so Zahra's face can show she is speaking. */
 const talking = (who: string, on: boolean) => window.dispatchEvent(new CustomEvent('gd:voice', { detail: { who, on } }))
 export function setVoices(on: boolean): void { try { localStorage.setItem(PREF, on ? 'on' : 'off') } catch { /* session only */ } if (!on) stopSpeaking() }
@@ -54,14 +77,19 @@ const manlyName = (v: SpeechSynthesisVoice | undefined) => !!v && MALE.test(v.na
 
 const duck = duckMusic
 
-/** Play one of Zahra's recorded lines (English, or a native recording of a translated line). */
-function speakClip(text: string, name: string): void {
+/** Play one of Zahra's recorded lines (English, or a native recording of a translated line). If the clip cannot
+ *  play (blocked, offline), the phone's own voice says the line instead, so Listen and Watch are never silent. */
+function speakClip(text: string, name: string, who: { gender: 'f' | 'm'; seed?: number; voice?: 'zahra' }): void {
   stopSpeaking()
-  const a = new Audio(`/assets/voice/zahra/${clipKey(text)}.mp3`)
-  clip = a
-  a.onplay = () => { duck(true); talking(name, true) }
-  a.onended = a.onerror = a.onpause = () => { if (clip === a) clip = null; duck(false); talking(name, false) }
-  void a.play().catch(() => { duck(false); talking(name, false) })
+  const a = audioEl(), my = ++playToken
+  let started = false
+  const fail = () => { if (my !== playToken) return; if (started) return ended(my); speakDevice(text, who, 'en') }
+  a.onplaying = () => { if (began(my, name)) started = true }
+  a.onended = a.onpause = () => ended(my)
+  a.onerror = fail
+  a.muted = false
+  a.src = `/assets/voice/zahra/${clipKey(text)}.mp3`
+  try { void a.play().catch((e: unknown) => { if ((e as { name?: string })?.name !== 'AbortError') fail() }) } catch { fail() }
 }
 /** Say a line as a person. `seed` gives each person a slightly different pitch and pace. Interrupts the last line. */
 export function speak(text: string, who: { gender: 'f' | 'm'; seed?: number; voice?: 'zahra' } = { gender: 'f' }): void {
@@ -69,17 +97,24 @@ export function speak(text: string, who: { gender: 'f' | 'm'; seed?: number; voi
   const name = who.voice ?? 'person'
   // In another language a UI line is spoken once its translation is on screen; other lines stay English.
   if (!isEnglish() && untranslated(text)) return
-  if (ZAHRA_RECORDED && who.voice === 'zahra' && ZAHRA_CLIPS.has(clipKey(text))) return speakClip(text, name)
+  if (ZAHRA_RECORDED && who.voice === 'zahra' && ZAHRA_CLIPS.has(clipKey(text))) return speakClip(text, name, who)
   if (!voicesOn()) return
   let want2 = !isEnglish() && isTranslation(text) ? speechLang().slice(0, 2).toLowerCase() : 'en'
   // No voice for that language on this phone (often Hausa or Yoruba): say the English line instead, in Zahra's
   // recorded voice where there is one, rather than an English voice mangling the other language.
   if (want2 !== 'en' && !hasVoiceFor(want2)) {
     const en = sourceOf(text)
-    if (en) { if (ZAHRA_RECORDED && who.voice === 'zahra' && ZAHRA_CLIPS.has(clipKey(en))) return speakClip(en, name); text = en; want2 = 'en' }
+    if (en) { if (ZAHRA_RECORDED && who.voice === 'zahra' && ZAHRA_CLIPS.has(clipKey(en))) return speakClip(en, name, who); text = en; want2 = 'en' }
   }
+  speakDevice(text, who, want2)
+}
+/** Say a line with the phone's own voice (`want2` is the language, two letters). */
+function speakDevice(text: string, who: { gender: 'f' | 'm'; seed?: number; voice?: 'zahra' }, want2: string): void {
+  if (!voicesOn()) return
+  const name = who.voice ?? 'person'
   try {
     stopSpeaking()
+    const my = ++playToken
     // Web addresses read the way people say them ("revoke dot cash", not "revoke cache").
     const said = text.replace(/\b([a-z0-9-]+)\.(cash|com|app|org|io|xyz|near)\b/gi, '$1 dot $2')
     const u = new SpeechSynthesisUtterance(said.replace(/[·•]/g, ',').replace(/[\u{1F300}-\u{1FAFF}]/gu, ''))
@@ -95,9 +130,18 @@ export function speak(text: string, who: { gender: 'f' | 'm'; seed?: number; voi
     u.pitch = deep ? 0.55 + k * 0.1 : want2 !== 'en' ? 1 : zahra ? 1.08 : who.gender === 'f' ? 1.02 + k * 0.12 : 0.86 + k * 0.12
     u.rate = want2 !== 'en' ? 0.92 : zahra ? 1.0 : 0.94 + k * 0.06
     u.volume = 1
-    u.onstart = () => { duck(true); talking(name, true) }
-    u.onend = u.onerror = () => { duck(false); talking(name, false) }
+    u.onstart = () => { began(my, name) }
+    u.onend = u.onerror = () => ended(my)
     speechSynthesis.speak(u)
   } catch { /* no speech on this device */ }
 }
-export function stopSpeaking(): void { try { speechSynthesis.cancel() } catch { /* */ } if (clip) { const c = clip; clip = null; c.pause() } duck(false) }
+/** Stop whoever is talking (recorded or phone voice) and tell the face to close at once. */
+export function stopSpeaking(): void {
+  ++playToken
+  try { speechSynthesis.cancel() } catch { /* */ }
+  try { if (player && !player.paused) player.pause() } catch { /* */ }
+  if (nowName) { const n = nowName; nowName = null; talking(n, false) }
+  duck(false)
+}
+/** Someone is speaking right now. */
+export const isSpeaking = (): boolean => nowName !== null

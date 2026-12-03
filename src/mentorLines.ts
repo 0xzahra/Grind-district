@@ -28,6 +28,10 @@ export const PLACEMENT = [
 ]
 
 /** Split lesson paragraphs into cards of at most two sentences (sources are dropped from the cards). */
+/** A lesson's last card: the one line to keep (the same line the CV gets). Recorded in Zahra's voice. */
+export const rememberLine = (keep: string): string => `Remember this: ${keep.charAt(0).toUpperCase()}${keep.slice(1)}.`
+/** How Zahra reads a check aloud: the question, then each choice with its number. Recorded in her voice. */
+export const questionLine = (q: { prompt: string; choices: string[] }): string => `${q.prompt} ${q.choices.map((c, k) => `${k + 1}: ${c}.`).join(' ')}`
 export function biteCards(paragraphs: string[]): string[] {
   const out: string[] = []
   for (const p of paragraphs) {
