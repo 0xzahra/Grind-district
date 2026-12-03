@@ -34,3 +34,8 @@ tests/.out
 # Solana program build output and keypairs (keys live outside the repo)
 programs/*/target
 *-keypair.json
+
+# OpenGame export (npm run export:opengame): built output and its zip
+opengame-export
+opengame-export.zip
+.opengame
