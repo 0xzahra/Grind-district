@@ -259,6 +259,9 @@ export function mountMenu(enter: () => void): void {
   must('#menu-back-top').addEventListener('click', back) // a long page (Agents) keeps a way back at the top
   // Back from the MCP help page (/mcp links here with ?ai=1): open straight on the AI agents · MCP card.
   if (/[?&]ai=1\b/.test(location.search)) show('agents')
+  // Class quizzes (teach.ts): the title link, and ?quiz=CODE from a teacher's QR code.
+  must('#menu-quiz').addEventListener('click', (e) => { e.preventDefault(); void import('./teach.ts').then((m) => m.openJoin()) })
+  void import('./teach.ts').then((m) => m.bootFromUrl()).catch(() => {})
   must('#signup-back').addEventListener('click', back)
 
   // Body picker is no longer a guest door. Keep the form for rare post-auth use; never enter without a session.

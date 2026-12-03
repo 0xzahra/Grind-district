@@ -853,6 +853,7 @@ const apiAgents = createRemoteAgents(scene)
   document.getElementById('nav-seasons')?.addEventListener('click', () => ui.open('seasons'))
   document.getElementById('nav-chains')?.addEventListener('click', () => void import('./chains.ts').then((m) => m.openChainAtlas()))
   document.getElementById('nav-hub')?.addEventListener('click', () => void import('./buildersHub.ts').then((m) => m.openBuildersHub()))
+  document.getElementById('nav-quiz')?.addEventListener('click', () => void import('./teach.ts').then((m) => m.openJoin()))
   // Click-to-travel: tap a spot on the map and arrive outside the nearest door.
   // Picking a place on the map: a "Going to" card shows the city from above with your route to it and a dot
   // travelling along, then you arrive (it used to jump there with only a toast, so you never saw where it went).
@@ -1460,7 +1461,7 @@ const apiAgents = createRemoteAgents(scene)
   forYouCard.setAttribute('role', 'region')
   document.getElementById('cc-needs')?.after(forYouCard)
   // Menu keys that open a page straight away (not through a link or a panel) teach it too.
-  const MENU_DID: Record<string, string> = { 'cc-radar': 'go:radar', 'nav-chains': 'go:chains', 'nav-hub': 'go:roles', 'cc-quests': 'go:quests', 'cc-msg': 'go:messages', 'cc-career': 'go:career', 'nav-players': 'go:players' }
+  const MENU_DID: Record<string, string> = { 'cc-radar': 'go:radar', 'nav-chains': 'go:chains', 'nav-hub': 'go:roles', 'nav-quiz': 'go:quiz', 'cc-quests': 'go:quests', 'cc-msg': 'go:messages', 'cc-career': 'go:career', 'nav-players': 'go:players' }
   nav.addEventListener('click', (e) => { const id = (e.target as HTMLElement | null)?.closest?.('button')?.id; const k = id ? MENU_DID[id] : undefined; if (k) observeYou(k) }, true)
   window.addEventListener('gd:gallery', () => observeYou('go:gallery'))
   nav.inert = true
@@ -1495,6 +1496,7 @@ const apiAgents = createRemoteAgents(scene)
     if (go === 'radar') { void import('./rugRadar.ts').then((m) => m.openRugRadar((t) => ui.toast(t))); return true }
     if (go === 'chains') { void import('./chains.ts').then((m) => m.openChainAtlas()); return true }
     if (go === 'roles') { void import('./buildersHub.ts').then((m) => m.openBuildersHub()); return true }
+    if (go === 'quiz' || go === 'teach') { void import('./teach.ts').then((m) => (go === 'teach' ? m.openTeach() : m.openJoin())); return true }
     if (go === 'quests') { setCC(true); window.setTimeout(() => document.getElementById('cc-quests')?.click(), 60); return true }
     if (go === 'streak') { setCC(true); window.dispatchEvent(new Event('gd:streak-claim')); return true }
     return false

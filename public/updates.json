@@ -979,6 +979,12 @@
       "body": "Green keys have darker, bolder text. The Campus halls have a ceiling, Go outside shows as you reach the door, the certificate window fits your screen, Watch puts the film first, all Career tabs fit, and the watchlist shows each coin's real 24-hour move.",
       "go": "panel:learn",
       "push": false
+    },
+    {
+      "id": "u1203-class-quiz",
+      "title": "New: Class quiz, for teachers and mentors",
+      "body": "Run a live quiz for your class: build it from our lessons or your own questions, show a code, and everyone answers on their own phone. You see who got what and can download the results. Find Class quiz in the menu.",
+      "go": "quiz"
     }
   ]
 }
