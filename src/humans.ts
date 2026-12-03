@@ -708,7 +708,7 @@ export function upgradeToHuman(avatar: ShrimpAvatar, model: HumanModel, opts: { 
       mixer.update(0)
       step = (dt, moving, speed) => {
         // Gait by ground speed, so feet match the pace: walk, then jog, then run.
-        const gait = !moving ? 0 : speed < pace.walk * 1.75 ? 1 : speed < pace.jog * 1.6 ? 2 : 3
+        const gait = !moving ? 0 : root.userData.walkOnly || speed < pace.walk * 1.75 ? 1 : speed < pace.jog * 1.6 ? 2 : 3
         // Talking: chatting with a neighbour, or saying a line to you (userData.talkUntil, a performance.now() time).
         const now = performance.now()
         const speaking = !moving && (!!root.userData.chat || (root.userData.talkUntil ?? 0) > now)
@@ -724,7 +724,7 @@ export function upgradeToHuman(avatar: ShrimpAvatar, model: HumanModel, opts: { 
           w[i]! += (goal - w[i]!) * k
           all[i]?.setEffectiveWeight(w[i]!)
         }
-        if (walk) walk.timeScale = THREE.MathUtils.clamp(speed / pace.walk, 0.7, 1.75)
+        if (walk) walk.timeScale = THREE.MathUtils.clamp(speed / pace.walk, 0.7, root.userData.walkOnly ? 2 : 1.75)
         if (jog) jog.timeScale = THREE.MathUtils.clamp(speed / pace.jog, 0.75, 1.6)
         if (run) run.timeScale = THREE.MathUtils.clamp(speed / pace.run, 0.8, 1.35)
         // Distance LOD: offscreen people barely animate (nobody sees them); far ones at ~8 fps; near ones every frame.
@@ -876,7 +876,8 @@ export function aim(bone: THREE.Object3D, child: THREE.Object3D, want: THREE.Vec
  * chest; `kneel` sits back on the heels with the hands on the thighs. `mono` paints skin and hair one colour
  * (a shop mannequin). Returns at once and fills in when the model has loaded.
  */
-export function posedHuman(model: HumanModel, o: { pose: 'stand' | 'pray' | 'kneel' | 'cheer' | 'sit'; seatY?: number; look?: Look; height?: number; cap?: number; mono?: number; detail?: number; extras?: Extras; onReady?: () => void }): THREE.Group {
+export type StillPose = 'stand' | 'pray' | 'kneel' | 'cheer' | 'sit' | 'pitch' | 'clap' | 'wave' | 'phone'
+export function posedHuman(model: HumanModel, o: { pose: StillPose; seatY?: number; look?: Look; height?: number; cap?: number; mono?: number; detail?: number; extras?: Extras; onReady?: () => void }): THREE.Group {
   const root = new THREE.Group()
   const look: Look | undefined = o.mono !== undefined ? { skin: o.mono, hair: o.mono, ...o.look } : o.look
   void load(figure(model, look)).then((t) => {
@@ -943,6 +944,22 @@ export function posedHuman(model: HumanModel, o: { pose: 'stand' | 'pray' | 'kne
         // Hands up at a party: upper arms out and up, forearms straight up.
         aim(s.upper, s.fore, dir(s.side * 0.55, 0.8, 0.12))
         aim(s.fore, s.hand, dir(s.side * 0.12, 0.98, 0.1))
+      } else if (o.pose === 'pitch') {
+        // Selling an idea: one arm up and forward pointing at the sky, the other hand out in front, palm up.
+        if (s.side > 0) { aim(s.upper, s.fore, dir(s.side * 0.3, 0.45, 0.84)); aim(s.fore, s.hand, dir(s.side * 0.12, 0.8, 0.58)) }
+        else { aim(s.upper, s.fore, dir(s.side * 0.28, -0.86, 0.42)); aim(s.fore, s.hand, dir(s.side * 0.32, -0.1, 0.94)) }
+      } else if (o.pose === 'clap') {
+        // Clapping: elbows down by the ribs, forearms in so the hands meet in front of the chest.
+        aim(s.upper, s.fore, dir(s.side * 0.2, -0.8, 0.56))
+        aim(s.fore, s.hand, dir(-s.side * 0.5, 0.32, 0.8))
+      } else if (o.pose === 'wave') {
+        // A friendly wave with one hand; the other arm hangs easy.
+        if (s.side > 0) { aim(s.upper, s.fore, dir(s.side * 0.82, 0.38, 0.28)); aim(s.fore, s.hand, dir(s.side * 0.2, 0.96, 0.18)) }
+        else { aim(s.upper, s.fore, dir(s.side * 0.14, -0.98, 0.1)); aim(s.fore, s.hand, dir(s.side * 0.06, -0.9, 0.42)) }
+      } else if (o.pose === 'phone') {
+        // Filming on a phone: both hands up in front of the face.
+        aim(s.upper, s.fore, dir(s.side * 0.22, -0.62, 0.75))
+        aim(s.fore, s.hand, dir(-s.side * 0.32, 0.6, 0.73))
       }
     }
     if (o.cap !== undefined && t.name !== 'kurta') {

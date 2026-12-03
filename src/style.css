@@ -5869,3 +5869,134 @@ html[data-ui='light'] body :is(#sheet, #gd-modal, #nav) .az-key small { color: r
 html[data-ui='light'] body .az-input { background: #ffffff; }
 .az-fine { font-size: 11.5px !important; }
 .az-key[hidden] { display: none !important; }
+
+/* Ask Zahra: her key on the top bar, left of My Gallery (2 Dec). Her face in a gold ring with a small "Ask" tag. */
+#ask-zahra { position: fixed; z-index: 30; top: max(14px, env(safe-area-inset-top)); right: calc(max(12px, env(safe-area-inset-right)) + 104px); width: 42px; height: 42px; padding: 0; border-radius: 50%; cursor: pointer;
+  background: #14301f; border: 2px solid #e2bd72; box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.22), 0 4px 12px rgba(0, 0, 0, 0.35); -webkit-tap-highlight-color: transparent; }
+#ask-zahra .azh-face { position: absolute; inset: 1px; border-radius: 50%; background: url(/notify/zahra-icon.png) 50% 32% / 128% no-repeat; }
+#ask-zahra .azh-tag { position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%); padding: 1px 6px; border-radius: 999px; white-space: nowrap;
+  font: 800 9.5px/1.3 Inter, system-ui, sans-serif; letter-spacing: 0.04em; color: #062915; background: linear-gradient(180deg, #4df5a3, #17b866); box-shadow: 0 0 0 1.5px #ffffff; }
+#ask-zahra:active { transform: translateY(2px); }
+#ask-zahra:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+html.title-on #ask-zahra, body:has(#menu:not([hidden])) #ask-zahra, html body:not(.rail-shut) #ask-zahra,
+#ask-zahra[hidden], body.selfie-mode #ask-zahra, body.drone-mode #ask-zahra, body.glass-mode #ask-zahra, body.riding #ask-zahra { display: none !important; }
+
+/* The menu in groups (2 Dec): You, Learn & live, People & style, App. Each group starts on its own row. */
+html body #nav.cc .cc-cat { order: 2 !important; grid-column: 1 / -1 !important; margin: 6px 0 -4px; padding: 0 4px; text-align: left;
+  font: 800 10.5px/1.2 Inter, system-ui, sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(247, 243, 234, 0.78); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); }
+html[data-ui='light'] body #nav.cc .cc-cat { color: #5b4a2a; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8); }
+/* The joystick never sits over the open menu (the light look's own opacity rule used to win). */
+html body:not(.rail-shut) #stick, html[data-ui='light'] body:not(.rail-shut) #stick { opacity: 0 !important; pointer-events: none !important; visibility: hidden !important; }
+
+/* Quests: today's quests as a page in the menu. */
+#cc-sheet-body .qs-head { display: grid; gap: 3px; margin: 2px 0 8px; }
+#cc-sheet-body .qs-head b { font: 800 17px/1.25 Inter, system-ui, sans-serif; }
+#cc-sheet-body .qs-head small { font: 500 12.5px/1.35 Inter, system-ui, sans-serif; opacity: 0.78; }
+#cc-sheet-body .qs-bar { height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); overflow: hidden; margin: 0 0 12px; }
+#cc-sheet-body .qs-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #17b866, #4df5a3); transition: width 0.4s ease; }
+#cc-sheet-body .qs-list { display: grid; gap: 8px; }
+#cc-sheet-body .qs-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.1); }
+#cc-sheet-body .qs-row.done { opacity: 0.72; }
+#cc-sheet-body .qs-ico { flex: none; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-size: 19px; background: rgba(226, 189, 114, 0.16); }
+#cc-sheet-body .qs-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+#cc-sheet-body .qs-text b { font: 700 14px/1.25 Inter, system-ui, sans-serif; }
+#cc-sheet-body .qs-text small { font: 500 12px/1.3 Inter, system-ui, sans-serif; opacity: 0.7; }
+#cc-sheet-body .qs-go { flex: none; min-width: 58px; height: 36px; border: 0; border-radius: 999px; cursor: pointer; font: 800 13px/1 Inter, system-ui, sans-serif; color: #04160e;
+  background: linear-gradient(180deg, #3bfaa4, #12c873); box-shadow: 0 3px 0 #0b8a4f, 0 6px 14px rgba(18, 200, 115, 0.3); }
+#cc-sheet-body .qs-go:active { transform: translateY(2px); box-shadow: 0 1px 0 #0b8a4f; }
+#cc-sheet-body .qs-tick { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font: 800 15px/1 Inter, system-ui, sans-serif; color: #04160e; background: #4df5a3; }
+html[data-ui='light'] body #cc-sheet-body .qs-row { background: #ffffff; border-color: rgba(40, 32, 20, 0.1); }
+html[data-ui='light'] body #cc-sheet-body .qs-bar { background: rgba(40, 32, 20, 0.1); }
+
+/* Nearby chat (2 Dec): one tidy card low on the left, clear of the joystick and the top bar. A title row, the
+   messages scroll inside it, and the typing row with Say and Voice sits at the bottom of the same card. */
+html body #chat { top: auto !important; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 70px) !important; left: max(12px, env(safe-area-inset-left)) !important; right: auto !important;
+  width: min(320px, calc(100vw - 24px)) !important; max-width: none !important; max-height: min(48dvh, 380px) !important; padding: 42px 10px 10px !important; gap: 8px !important;
+  grid-template-rows: minmax(0, 1fr) auto auto; border-radius: 20px !important; z-index: 20 !important;
+  background: rgba(20, 21, 25, 0.88) !important; border: 1px solid rgba(255, 255, 255, 0.14) !important; box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42) !important; }
+html body.touch #chat { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 148px) !important; width: min(360px, calc(100vw - 24px)) !important; max-height: min(40dvh, 320px) !important; }
+html body #chat > * { min-width: 0; }
+html body #chat { grid-template-columns: minmax(0, 1fr) !important; }
+html body #chat::before { content: 'Nearby chat'; position: absolute; top: 13px; left: 14px; font: 800 11px/1.2 Inter, system-ui, sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: #e2bd72; }
+html body #chat .chat-close { top: 8px; right: 8px; }
+html body #chat #chat-log { max-height: none; min-height: 44px; overflow-y: auto; overscroll-behavior: contain; gap: 6px; padding: 2px; font-size: 13.5px; line-height: 1.35; text-shadow: none; }
+html body #chat #chat-log li { padding: 6px 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.07); overflow-wrap: anywhere; }
+html body #chat #chat-log:empty::before { content: 'Say hi to players near you. Messages here are public.'; display: block; padding: 8px 4px; font-size: 12.5px; opacity: 0.65; }
+html body #chat .chat-row { gap: 6px; align-items: center; padding: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.12); }
+html body #chat #chat-input { flex: 1 1 auto; width: 0; min-width: 0; min-height: 38px; border: 0 !important; background: transparent !important; -webkit-backdrop-filter: none; backdrop-filter: none; font-size: 15px; padding: 0 10px; }
+html body #chat #chat-input:focus { outline: none; }
+html body #chat .chat-row button { flex: none; min-height: 34px; padding: 0 14px; border-radius: 999px; font: 800 13px/1 Inter, system-ui, sans-serif; cursor: pointer; }
+html body #chat .chat-row button[type='submit'] { border: 0; color: #04160e; background: linear-gradient(180deg, #3bfaa4, #12c873); }
+html body #chat .chat-row .voice-rec { border: 1px solid rgba(255, 255, 255, 0.2); color: inherit; background: rgba(255, 255, 255, 0.08); }
+html body #chat .chat-row .voice-rec.live { color: #ff4d5a; border-color: #ff4d5a; }
+html body #chat #chat-status { padding: 0 6px; font-size: 11.5px; opacity: 0.7; }
+html[data-ui='light'] body #chat { background: rgba(255, 252, 246, 0.97) !important; color: #1d1b17; border-color: rgba(160, 120, 50, 0.35) !important; box-shadow: 0 12px 30px rgba(20, 16, 10, 0.22) !important; }
+html[data-ui='light'] body #chat::before { color: #9a6f1e; }
+html[data-ui='light'] body #chat #chat-log li { background: rgba(40, 32, 20, 0.06); color: #1d1b17; }
+html[data-ui='light'] body #chat #chat-log li b { color: #8a5f12; }
+html[data-ui='light'] body #chat .chat-row { background: #ffffff; border-color: rgba(40, 32, 20, 0.14); }
+html[data-ui='light'] body #chat #chat-input { color: #1d1b17; }
+html[data-ui='light'] body #chat .chat-row .voice-rec { color: #1d1b17; border-color: rgba(40, 32, 20, 0.2); background: rgba(40, 32, 20, 0.05); }
+html[data-ui='light'] body #chat .chat-close { background: rgba(40, 32, 20, 0.08); color: #1d1b17; }
+
+/* Balance, premium (2 Dec): the balance on a dark card with a soft gold edge (in both looks), white figures with
+   gold cents, glass round keys with Top up in gold, and icons by kind in Recent instead of letters. */
+html body #nav.cc #cc-sheet-body .wal-hero { position: relative; overflow: hidden; isolation: isolate; color: #f4efe2 !important;
+  background: radial-gradient(120% 80% at 100% 0%, rgba(226, 189, 114, 0.24), transparent 55%), radial-gradient(90% 70% at 0% 100%, rgba(23, 184, 102, 0.26), transparent 60%), linear-gradient(160deg, #11281e 0%, #0b1a14 55%, #0c0f0e 100%) !important;
+  border: 1px solid rgba(226, 189, 114, 0.4) !important; box-shadow: 0 18px 36px -18px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important; }
+html body #nav.cc #cc-sheet-body .wal-hero::before { content: ''; position: absolute; z-index: -1; right: -70px; top: -80px; width: 230px; height: 230px; border-radius: 50%;
+  border: 1px solid rgba(226, 189, 114, 0.2); box-shadow: 0 0 0 28px rgba(226, 189, 114, 0.045), 0 0 0 56px rgba(226, 189, 114, 0.03); pointer-events: none; }
+html body #nav.cc #cc-sheet-body .wal-hero .wal-greet b { color: #ffffff !important; }
+html body #nav.cc #cc-sheet-body .wal-hero .wal-greet small, html body #nav.cc #cc-sheet-body .wal-hero .wal-label, html body #nav.cc #cc-sheet-body .wal-hero .wal-label span,
+html body #nav.cc #cc-sheet-body .wal-hero .wal-id, html body #nav.cc #cc-sheet-body .wal-hero .wal-id small, html body #nav.cc #cc-sheet-body .wal-hero .wal-id .gw-chip { color: #b4c4bc !important; }
+html body #nav.cc #cc-sheet-body .wal-hero .wal-id code { color: #ece6d7 !important; }
+html body #nav.cc #cc-sheet-body .wal-hero .wal-id .gw-copy { background: rgba(255, 255, 255, 0.1) !important; color: #f3dc9f !important; }
+html body #nav.cc #cc-sheet-body .wal-hero .wal-eye { color: #b4c4bc !important; }
+html body #nav.cc #cc-sheet-body .wal-hero .wal-avatar { color: #1d1405 !important; background: linear-gradient(145deg, #f6e2ad, #c99d47) !important; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.14) !important; }
+html body #nav.cc #cc-sheet-body .wal-hero .wal-big { color: #ffffff !important; text-shadow: 0 2px 18px rgba(23, 184, 102, 0.25); }
+html body #nav.cc #cc-sheet-body .wal-hero .wal-big small { color: #e2bd72 !important; }
+html body #nav.cc #cc-sheet-body .wal-hero .wal-cur { color: #f3dc9f !important; background: rgba(226, 189, 114, 0.14) !important; box-shadow: inset 0 0 0 1px rgba(226, 189, 114, 0.45); }
+html body #nav.cc #cc-sheet-body .wal-hero .wal-act-c { color: #f3dc9f !important; background: rgba(255, 255, 255, 0.08) !important; border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 8px 16px -10px rgba(0, 0, 0, 0.9) !important; }
+html body #nav.cc #cc-sheet-body .wal-hero .wal-act:first-child .wal-act-c { color: #1d1405 !important; border-color: #b8862a; background: linear-gradient(180deg, #ffe7a6, #d9a944) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 3px 0 #8a6a2c, 0 10px 18px -10px rgba(226, 189, 114, 0.8) !important; }
+html body #nav.cc #cc-sheet-body .wal-hero .wal-act small { color: #ece6d7 !important; }
+html body #nav.cc #cc-sheet-body .wal-hero .wal-split span { background: rgba(255, 255, 255, 0.06) !important; border: 1px solid rgba(255, 255, 255, 0.1); }
+html body #nav.cc #cc-sheet-body .wal-hero .wal-split small { color: #9fb3aa !important; }
+html body #nav.cc #cc-sheet-body .wal-hero .wal-split b { color: #ffffff !important; }
+html body #nav.cc #cc-sheet-body .wal-hero .wal-split-note { color: #9fb3aa !important; font-size: 12px; margin: 10px 2px 0 !important; text-align: center; }
+html body #nav.cc #cc-sheet-body .wal-tx-ico[class*='t-'] svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+html body #nav.cc #cc-sheet-body .wal-tx-ico.t-in { background: rgba(23, 184, 102, 0.16) !important; color: #17b866 !important; }
+html body #nav.cc #cc-sheet-body .wal-tx-ico.t-out { background: rgba(240, 98, 80, 0.14) !important; color: #e0604f !important; }
+html body #nav.cc #cc-sheet-body .wal-tx-ico.t-trade { background: rgba(98, 126, 234, 0.16) !important; color: #6d86ea !important; }
+html body #nav.cc #cc-sheet-body .wal-tx-ico.t-gig { background: rgba(226, 189, 114, 0.2) !important; color: #b8862a !important; }
+html body #nav.cc #cc-sheet-body .wal-tx-ico.t-tax { background: rgba(168, 110, 220, 0.16) !important; color: #9a64d0 !important; }
+html body #nav.cc #cc-sheet-body .wal-tx-ico.t-coin { background: rgba(255, 255, 255, 0.1) !important; color: #c9bfa8 !important; }
+
+/* Player profiles show the whole body (2 Dec): a tall portrait card, the figure standing on a soft studio floor. */
+html body #cc-sheet-body .pf2-pic.pf2-full { width: 104px; height: 156px; border-radius: 18px; overflow: hidden; background-color: #16261f;
+  box-shadow: 0 0 0 2px rgba(233, 207, 142, 0.75), 0 8px 18px rgba(0, 0, 0, 0.3); }
+html body #cc-sheet-body .pf2-pic.pf2-full .pf-avatar svg { width: 104px; height: 156px; }
+html body #cc-sheet-body .pf2-pic.pf2-full.shot { background-image: var(--pf-shot), radial-gradient(70% 22% at 50% 92%, rgba(0, 0, 0, 0.35), transparent 70%), radial-gradient(120% 90% at 50% 25%, #eef7f1 0%, #c4e6d3 55%, #8cc9a8 100%);
+  background-size: auto 96%, 100% 100%, 100% 100%; background-position: center bottom 3px, center, center; background-repeat: no-repeat; }
+html body #cc-sheet-body .pf2-pic.pf2-full.card { width: 96px; height: 112px; }
+html body #cc-sheet-body .pf2-pic.pf2-full .pf2-dot { right: 7px; bottom: 7px; }
+
+/* On the train (2 Dec): no joystick (the driver drives), and a key on the ride bar to switch between your window
+   seat inside the car and the outside view. */
+html body.on-metro #stick { display: none !important; }
+#ride-hud.metro-hud { pointer-events: auto; }
+#ride-hud .rh-view { margin-left: 10px; flex: none; min-height: 32px; padding: 0 12px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+  font: 800 12px/1 Inter, system-ui, sans-serif; color: #1d1405; border: 1px solid #b8862a; background: linear-gradient(180deg, #ffe7a6, #d9a944); box-shadow: 0 2px 0 #8a6a2c; }
+#ride-hud .rh-view:active { transform: translateY(1px); box-shadow: none; }
+#ride-hud.metro-hud { align-items: center; }
+
+/* The Online pill (3 Dec): a glowing, breathing green dot and one bold number, on the top bar left of the
+   gallery key. Hidden wherever the top bar's keys hide. */
+html body #online-chip b { font: 800 15px/1 "Inter Variable", Inter, system-ui, sans-serif; letter-spacing: 0.01em; font-variant-numeric: tabular-nums; }
+html body #online-chip::before { animation: gd-live 2.2s ease-in-out infinite; }
+@keyframes gd-live { 0%, 100% { box-shadow: 0 0 0 2px rgba(52, 210, 122, 0.22), 0 0 6px #34d27a; } 50% { box-shadow: 0 0 0 5px rgba(52, 210, 122, 0.12), 0 0 14px #3cf08c; } }
+@media (prefers-reduced-motion: reduce) { html body #online-chip::before { animation: none; } }
+body:has(#ask-zahra:not([hidden])) #online-chip { right: calc(max(12px, env(safe-area-inset-right)) + 156px) !important; }
+html.title-on #online-chip, html body:not(.rail-shut) #online-chip, body.selfie-mode #online-chip, body.drone-mode #online-chip,
+body.glass-mode #online-chip, body.riding #online-chip { display: none !important; }

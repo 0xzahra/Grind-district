@@ -4,7 +4,7 @@ import { step as journeyStep } from './journey.ts'
 import { createDriveUi, nearestRoad, planRoute } from './drive.ts'
 import { talkGestures, sayLine } from './gestures.ts'
 import { createGarden } from './cityGrowth.ts'
-import { RANKS, RANK_START, SKILL_ORDER, SKILL_META } from './logic.ts'
+import { RANKS, RANK_START, SKILL_ORDER, SKILL_META, todayTasks } from './logic.ts'
 import { gameWalletChip } from './privyWallet.ts'
 import { nearWalletChip } from './nearWallet.ts'
 import { openFriends } from './messages.ts'
@@ -58,7 +58,7 @@ import { createStreetscape } from './streetscape.ts'
 import { applyPrefs } from './prefs.ts'
 import { createCrowd, label as nameLabel, type CrowdInfo } from './npcs.ts'
 import { CITIZENS } from './citizens.ts'
-import { blocked, CITY_LIMIT, PLAYER_R, resolveCollision, type Obstacle } from './physics.ts'
+import { blocked, CITY_LIMIT, PLAYER_R, resolveCollision, walkable, walkPockets, type Obstacle } from './physics.ts'
 import { autoPerformance, integratedGpu, liteOn, noteGpu, noteStruggling, setLiteNow } from './deviceTier.ts'
 import { onActivity, subscribe, setTime, getSave, balanceSplit, loadSave, rememberPlace, rememberHome, setGraphics, tickMarket, spendInGame, bonusXp, isAccountBound } from './state.ts'
 import { mountUi, applyDriveAlpha } from './ui.ts'
@@ -99,7 +99,7 @@ const WALK = 3.0
 const RUN = 7.2
 // Tap the ground and you go there at a light jog (2.4 m/s): a stroll at 1.65 m/s read as slow on screen.
 // The joystick and keys still walk, jog and run by how far they are pushed.
-const TAP_WALK = 2.4
+const TAP_WALK = 2.1
 
 let snapNext = false
 let topupChunk: Promise<typeof import('./topup.ts')> | null = null
@@ -312,6 +312,11 @@ export async function startCity(onReveal: () => void, onFail: (error: unknown) =
 const apiAgents = createRemoteAgents(scene)
   performance.mark('gd:crowd-agents')
   const physSky = createPhysicalSky(scene)
+  // The two campus desks: the Safety desk opens the wallet-safety lesson, the Lessons desk the list of lessons.
+  for (const h of world.hotspots) {
+    if (h.id === 'booth-safety') h.use = () => window.dispatchEvent(new CustomEvent('gd:course', { detail: 'wallets' }))
+    if (h.id === 'booth-learn') h.use = () => ui.open('learn')
+  }
   createEstate(scene, { graphics: getSave().graphics, obstacles: world.obstacles, hotspots: world.hotspots, toast: (m) => ui.toast(m) })
   // The Graduation Garden at Campus grows a banner at each city-wide milestone of courses passed (see cityGrowth.ts).
   const garden = createGarden(scene, { graphics: getSave().graphics, obstacles: world.obstacles, hotspots: world.hotspots, toast: (m) => ui.toast(m) })
@@ -379,6 +384,8 @@ const apiAgents = createRemoteAgents(scene)
   }
   ada.userData.ghost = true
   scene.add(ada)
+  // She is solid: players stop in front of her instead of walking into her (her waving hand went through heads).
+  world.obstacles.push({ kind: 'circle', x: ada.position.x, z: ada.position.z, r: 0.4 })
   // Zahra's body language follows her voice in any language: nods and an open hand while she talks, a wave hello.
   const zahraMoves = talkGestures(ada, 'zahra')
   let serverMoves: ReturnType<typeof talkGestures> | null = null
@@ -736,8 +743,14 @@ const apiAgents = createRemoteAgents(scene)
     fullLesson: (course) => ui.open('learn', { course }),
     // After a lesson, 'What next?' follows the core loop (your CV, then the certificate) before jobs.
     next: () => { const st = nextStep(); runStepRef?.(st.go) },
-    // Camera sits on the far side of the player from Zahra, so she and the Campus door are in frame.
-    face: () => { camYaw = Math.atan2(pos.x - ada.position.x, pos.z - ada.position.z) },
+    // Camera over the player's shoulder, a little to one side, so Zahra's face is in frame beside you (straight
+    // behind, your own head hid her), at a comfortable distance and height (a close, high camera looked down on
+    // the top of your head).
+    face: () => {
+      if (Math.hypot(pos.x - ada.position.x, pos.z - ada.position.z) > 12) return
+      camYaw = Math.atan2(pos.x - ada.position.x, pos.z - ada.position.z) + 0.55
+      camDistGoal = THREE.MathUtils.clamp(camDistGoal, 3.6, 6); camPitch = 0.26
+    },
     toCampus: () => travelHook('Campus', false),
     showProof: (course, first) => { setCCRef?.(false); ui.open('profile'); void import('./certs.ts').then((m) => m.openCertificate(course, { first })) },
     face3d: (() => { const shot = createPortrait(renderer!, () => ada, { w: 256, h: 256, head: true, headY: 1.5 }); return () => shot() })(),
@@ -1305,6 +1318,10 @@ const apiAgents = createRemoteAgents(scene)
   document.querySelector('#cam-body-left')?.addEventListener('click', (e) => { e.stopPropagation(); turnBy(Math.PI / 4) })
   document.querySelector('#cam-body-right')?.addEventListener('click', (e) => { e.stopPropagation(); turnBy(-Math.PI / 4) })
   document.querySelector('#cam-face-me')?.addEventListener('click', (e) => { e.stopPropagation(); faceCamera() })
+  // Ask Zahra from anywhere: the key with her face on the top bar (inside a lesson, the lesson's own key asks about it).
+  document.querySelector('#ask-zahra')?.addEventListener('click', (e) => { e.stopPropagation(); void import('./askZahra.ts').then((m) => m.openAskZahra()) })
+  // The top-bar key shows only while NEAR AI is answering (no AI credit means no key).
+  void import('./askZahra.ts').then((m) => m.askZahraOn()).then((on) => { const k = document.getElementById('ask-zahra'); if (k) k.hidden = !on })
   window.addEventListener('keydown', (e) => {
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement | null)?.closest?.('input, textarea, select, [contenteditable]')) return
     const k = e.key.toLowerCase()
@@ -1432,6 +1449,7 @@ const apiAgents = createRemoteAgents(scene)
     if (go.startsWith('panel:')) { ui.open(go.slice(6) as Parameters<typeof ui.open>[0]); return true }
     if (go === 'gallery' || go === 'players') { window.dispatchEvent(new Event(`gd:${go}`)); return true }
     if (go === 'reload') { location.reload(); return true }
+    if (go === 'quests') { setCC(true); window.setTimeout(() => document.getElementById('cc-quests')?.click(), 60); return true }
     if (go === 'streak') { setCC(true); window.dispatchEvent(new Event('gd:streak-claim')); return true }
     return false
   }
@@ -1582,6 +1600,14 @@ const apiAgents = createRemoteAgents(scene)
       round('shop', 'Shop', go(() => ui.open('boutique'))),
       round('more', 'Watch', () => watch.scrollIntoView({ behavior: 'smooth', block: 'start' })),
     )
+    const TX_ICO: Record<string, string> = {
+      in: '<svg viewBox="0 0 24 24"><path d="M17 7 7 17m0 0h7.5M7 17V9.5"/></svg>',
+      out: '<svg viewBox="0 0 24 24"><path d="M7 17 17 7m0 0H9.5M17 7v7.5"/></svg>',
+      trade: '<svg viewBox="0 0 24 24"><path d="M4 16.5 9.5 11l3.5 3.5L20 7.5M15 7.5h5v5"/></svg>',
+      gig: '<svg viewBox="0 0 24 24"><rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5M3.5 12.5h17"/></svg>',
+      tax: '<svg viewBox="0 0 24 24"><path d="M4 11 12 4.5l8 6.5v8.5h-5v-5H9v5H4V11Z"/></svg>',
+      coin: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M14.6 9.4c-.5-.9-1.4-1.4-2.6-1.4-1.5 0-2.6.8-2.6 1.9 0 1.2 1 1.7 2.6 2.1 1.7.4 2.8 1 2.8 2.2 0 1.2-1.1 2-2.8 2-1.3 0-2.4-.6-2.9-1.6M12 6.4v1.6m0 8v1.6"/></svg>',
+    }
     // Recent: the balance moves, newest first, with the amount on the right.
     const recent = el('div', '', 'wal-recent')
     let showAll = false
@@ -1594,11 +1620,13 @@ const apiAgents = createRemoteAgents(scene)
         const m = a.detail.match(/^([+-])?\$([\d,]+(?:\.\d+)?)/) ?? a.label.match(/([+-])\$([\d,]+(?:\.\d+)?)/)
         const sign = m?.[1] ?? (/^(Bought|Paid|Grind Pass ·|Grind Pass tier skip|Staked)/.test(a.label) ? '-' : /^(Top-up|Starting|Sign-up|Sold|Unstaked)/.test(a.label) ? '+' : '')
         const row = el('div', '', 'wal-tx')
-        const ab = a.label.replace(/[^A-Za-z ]/g, ' ').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '$'
+        // An icon for what kind of move it was (money in, money out, a trade, a job, family), not initials.
+        const kind = a.kind === 'trade' ? 'trade' : a.kind === 'gig' ? 'gig' : a.kind === 'tax' ? 'tax' : sign === '+' ? 'in' : sign === '-' ? 'out' : 'coin'
+        const ico = el('span', '', `wal-tx-ico t-${kind}`); ico.innerHTML = TX_ICO[kind]!
         // A trade says how much of what, at what price: "0.0021 BTC at $64,281.50".
         const deal = a.kind === 'trade' ? (a.detail.match(/:\s*(.+? at \$[\d,]+(?:\.\d+)?)/)?.[1] ?? a.detail.match(/practice at (\$[\d,]+(?:\.\d+)?)/)?.[1]?.replace(/^/, 'at ') ?? '') : ''
         const nm = el('div'); nm.append(el('b', a.label), el('small', deal ? `${when(a.at)} · ${deal}` : when(a.at)))
-        row.append(el('span', ab, 'wal-tx-ico'), nm, el('span', m ? `${sign}$${m[2]}` : '', `wal-tx-amt${sign === '+' ? ' in' : sign === '-' ? ' out' : ''}`))
+        row.append(ico, nm, el('span', m ? `${sign}$${m[2]}` : '', `wal-tx-amt${sign === '+' ? ' in' : sign === '-' ? ' out' : ''}`))
         recent.append(row)
       }
       if (!moves.length) recent.append(el('p', 'No balance moves yet. Pass a course or check in to earn your first dollars.', 'cc-muted'))
@@ -1619,7 +1647,7 @@ const apiAgents = createRemoteAgents(scene)
     const hit = target.closest('button, a')
     // Buttons that open a sheet inside the control centre (Career, Feed, ...) must not close it: closing runs
     // closeSheet, so the sheet flashed open then vanished. Only close when the tap left no sheet open.
-    if (!hit || hit.closest('#cc-keylist') || ['cc-keys', 'cc-bell', 'cc-status', 'cc-msg', 'cc-career', 'cc-feed', 'cc-needs'].includes(hit.id)) return
+    if (!hit || hit.closest('#cc-keylist') || ['cc-keys', 'cc-bell', 'cc-status', 'cc-msg', 'cc-career', 'cc-feed', 'cc-needs', 'cc-quests'].includes(hit.id)) return
     window.setTimeout(() => { if (ccSheet.hidden) setCC(false) }, 0)
   })
   window.addEventListener('keydown', (event) => {
@@ -1635,6 +1663,31 @@ const apiAgents = createRemoteAgents(scene)
     const tip = document.createElement('p'); tip.className = 'cc-ctl-note'; tip.textContent = 'On a phone, the camera key at the top right has the same moves: first or third person, zoom, look round, turn your body and Face me.'
     sheetBody.replaceChildren(keys, tip)
   }))
+  // Quests: today's quests as a page in the menu, each with where it happens and a Go key; the streak on top.
+  // The number on the key is how many are left today.
+  const QUEST_AT: Record<string, [string, string]> = { 'Pass a course': ['Campus', '\u{1F393}'], 'Gym set': ['Gym', '\u{1F3CB}\uFE0F'], 'Read the café': ['Grind Café', '\u2615'], 'Post a bounty': ['Influencer row', '\u{1F4E3}'], 'Church or prayer': ['Masjid', '\u{1F54C}'], 'Carbon desk': ['Carbon desk', '\u{1F331}'] }
+  const questsLeft = must<HTMLElement>('#cc-quests-left')
+  const paintQuestKey = () => { try { const left = todayTasks(getSave()).filter((t) => !t.done).length; questsLeft.hidden = left === 0; questsLeft.textContent = String(left) } catch { /* save still loading */ } }
+  const renderQuests = () => {
+    const s = getSave(), tasks = todayTasks(s), done = tasks.filter((t) => t.done).length
+    const head = el('div', '', 'qs-head')
+    head.append(el('b', done === tasks.length ? 'All done today. Well played!' : `${done} of ${tasks.length} done today`),
+      el('small', s.streak > 0 ? `\u{1F525} ${s.streak}-day streak \u00B7 one quest a day keeps it going` : 'Finish one quest today to start a streak'))
+    const bar = el('div', '', 'qs-bar'); const fill = el('i'); fill.style.width = `${tasks.length ? Math.round((done / tasks.length) * 100) : 0}%`; bar.append(fill)
+    const list = el('div', '', 'qs-list')
+    for (const t of tasks) {
+      const [place, icon] = QUEST_AT[t.label] ?? ['', '\u2B50']
+      const row = el('div', '', `qs-row${t.done ? ' done' : ''}`)
+      const txt = el('div', '', 'qs-text'); txt.append(el('b', t.label), el('small', t.done ? 'Done today' : place ? `At ${place}` : 'Anywhere in the city'))
+      row.append(el('span', icon, 'qs-ico'), txt)
+      if (t.done) row.append(el('span', '\u2713', 'qs-tick'))
+      else if (place) { const go = el('button', 'Go', 'qs-go'); go.type = 'button'; go.onclick = () => { setCC(false); travelHook(place, true) }; row.append(go) }
+      list.append(row)
+    }
+    sheetBody.replaceChildren(head, bar, list, el('p', 'New quests every day. They come back at midnight.', 'cc-ctl-note'))
+  }
+  must('#cc-quests').addEventListener('click', () => openSheet('Daily quests', renderQuests))
+  paintQuestKey(); window.setInterval(paintQuestKey, 5000)
   // Messages tab: direct threads (server-side) plus a row into nearby chat.
   must('#cc-msg').addEventListener('click', () => void openInbox())
   mountMessages({
@@ -1941,9 +1994,12 @@ const apiAgents = createRemoteAgents(scene)
   let visitorsAll = 0
   const paintChip = () => {
     const today = Math.max(activeToday, onlineNow)
-    const now = document.createElement('b'); now.textContent = onlineNow.toLocaleString('en-US')
-    const rest = document.createElement('small'); rest.textContent = ` online${activeToday ? ` · ${today.toLocaleString('en-US')} today` : ''}`
-    onlineChip.replaceChildren(now, rest)
+    // One number by the glowing dot (owner, 3 Dec): everyone who has played, so the city reads as busy; today's
+    // count until that loads. Tap for the full city stats.
+    const shown = visitorsAll || today
+    const now = document.createElement('b'); now.textContent = `${shown.toLocaleString('en-US')}${visitorsAll ? '+' : ''}`
+    onlineChip.replaceChildren(now)
+    onlineChip.hidden = !shown
     onlineChip.setAttribute('aria-label', `${onlineNow} online now${activeToday ? `, ${today} played today` : ''}${visitorsAll ? `, ${visitorsAll} visitors all time` : ''}`)
     onlineChip.title = `${onlineNow} in the city right now${activeToday ? ` · ${today} played today` : ''}${visitorsAll ? ` · ${visitorsAll.toLocaleString('en-US')} visitors all time` : ''}. Tap for city stats.`
     // The count lives on the Players key in the menu now (the owner's call, 2 Dec): a green live badge.
@@ -2030,8 +2086,8 @@ const apiAgents = createRemoteAgents(scene)
   window.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && !onlineCard.hidden) { event.preventDefault(); closeOnlineCard() }
   })
-  // No Online pill on the HUD any more: the live count shows on the Players key, and the city stats open from the
-  // Players window.
+  // The Online pill on the top bar (back by the owner's call, 3 Dec): a glowing green dot and one number.
+  document.body.append(onlineChip)
   // Today's count loads a little after the city opens, then every ten minutes.
   window.setTimeout(() => { void loadOnlineStats(); window.setInterval(() => { if (!document.hidden) void loadOnlineStats() }, 600_000) }, 6000)
   document.body.append(onlineCard)
@@ -2079,7 +2135,6 @@ const apiAgents = createRemoteAgents(scene)
       chatStatus.textContent = online
         ? 'Live · 12 m'
         : 'Solo city.'
-      onlineChip.hidden = !online
     },
     onCount: (n) => {
       onlineNow = n
@@ -2103,7 +2158,17 @@ const apiAgents = createRemoteAgents(scene)
     if (import.meta.env.VITE_VOICE_NOTES !== '1') return 'Voice notes open soon.'
     return null
   }))
-  setPresence({ find: (u) => net.findPeer(u) })
+  // Profiles show the whole body: your own figure, or another player's figure in the room right now.
+  setPresence({
+    find: (u) => net.findPeer(u),
+    shot: (u, self) => {
+      if (self) return portraitShot()
+      const o = net.peerObject(u)
+      if (!o) return null
+      peerTarget = o
+      try { return peerShot() } finally { peerTarget = null }
+    },
+  })
   // Rooms (net.ts): who you can see. The city, a shared venue, or one person's own home: your house on the home
   // row, or a home you own. Visiting someone keeps you in their room until you leave.
   const PRIVATE_HOMES = new Set(['duplex', 'mansion', 'penthouse', 'skyhouse'])
@@ -2230,8 +2295,8 @@ const apiAgents = createRemoteAgents(scene)
   {
     const shots = new Map<string, Promise<string | null>>()
     let line: Promise<unknown> = Promise.resolve()
-    setPortraitMaker((c) => {
-      const key = JSON.stringify(c)
+    setPortraitMaker((c, full) => {
+      const key = JSON.stringify(c) + (full ? ':full' : '')
       let p = shots.get(key)
       if (!p) {
         p = line.then(() => new Promise<string | null>((done) => {
@@ -2243,7 +2308,7 @@ const apiAgents = createRemoteAgents(scene)
             // In the scene for this one shot, so it gets the city's reflected light; out again in the same moment.
             g!.position.set(0, -500, 0); scene.add(g!)
             let url: string | null = null
-            try { url = createPortrait(renderer, () => g!, { w: 256, h: 256, head: true, headY: c.h * 0.89 })() } catch { url = null }
+            try { url = createPortrait(renderer, () => g!, full ? { w: 240, h: 380 } : { w: 256, h: 256, head: true, headY: c.h * 0.89 })() } catch { url = null }
             finish(url)
           } })
         }))
@@ -2841,7 +2906,10 @@ const apiAgents = createRemoteAgents(scene)
   ;(window as unknown as { __homes?: () => Homes | null }).__homes = import.meta.env.DEV ? () => homes : undefined
   // --- The Grind Metro (metro.ts): a train round the city and out to Grind Park, loaded once the city is open.
   let metro: Metro | null = null
+  let pitchTick: ((dt: number, px: number, pz: number, busy: boolean) => void) | null = null
   let metroCam = { dist: 0, pitch: 0 }
+  // Inside the train the view turns with the car: the last heading seen, so a bend turns your look with it.
+  let metroYawBase: number | null = null
   const metroSpot: Hotspot = { id: '__metro__', x: 0, z: 0, r: 99, title: 'Grind Metro', body: 'Ride round the city. The gold button gets you off at the next stop.', enter: 'Get off at the next stop', use: () => { metro?.requestStop(); ui.toast(`Getting off at ${metro?.nextTitle() ?? 'the next stop'}.`) } }
   const parkPillars = () => { if (metro && homes) homes.setParkObstacles(metro.pillars.map((p) => ({ kind: 'circle' as const, x: p.x, z: p.z, r: 0.85 }))) }
   const boardMetro = (id: StationId) => {
@@ -2861,11 +2929,12 @@ const apiAgents = createRemoteAgents(scene)
     target = null; vel.x = 0; vel.z = 0
     if (!metroCam.dist) metroCam = { dist: homeCam.dist || camDistGoal, pitch: homeCam.pitch || camPitch }
     homeCam = { dist: 0, pitch: 0 }
-    camDistGoal = 15; camPitch = 0.3
+    camDistGoal = 15; camPitch = metro.inside ? 0.12 : 0.3
     camYaw = v.heading + Math.PI
+    metroYawBase = null
     pos.x = v.x; pos.z = v.z; levelY = v.y
     cameraReady = false
-    ui.toast('Ticket bought. Up the stairs and all aboard: the gold button gets you off at the next stop.')
+    ui.toast('Ticket bought, up the stairs and aboard. You have a window seat: drag to look round. The gold button gets you off at the next stop.')
   }
   const metroArrive = (id: StationId) => {
     if (!metro) return
@@ -2894,12 +2963,21 @@ const apiAgents = createRemoteAgents(scene)
   }
   window.addEventListener('gd:revealed', () => window.setTimeout(() => {
     void import('./metro.ts').then((m) => {
-      staged((into) => { metro = m.createMetro(into, { onArrive: (id) => metroArrive(id) }) })
+      staged((into) => { metro = m.createMetro(into, { onArrive: (id) => metroArrive(id), onView: (inside) => {
+        // Window seat: the camera sits inside the car; outside: the chase view behind the train.
+        metroYawBase = null
+        if (!inside && metro) { camDistGoal = 15; camPitch = 0.3; camYaw = metro.view().heading + Math.PI }
+        cameraReady = false
+      } }) })
       void import('./venues.ts').then((v) => { staged((into) => { streetSpots.push(...v.cityVenues(into, (id) => void enterHome(id, true))) }) })
       // The Pitch: a promoter's coin booth beside the Conference Centre (scam awareness, practice money only).
-      void import('./pitch.ts').then((p) => { staged((into) => streetSpots.push(p.buildPitch(into, { obstacles: world.obstacles, at: { x: 21.8, z: -48.8 }, toast: (t) => ui.toast(t), openCourse: (c) => window.dispatchEvent(new CustomEvent('gd:course', { detail: c })) }).spot)) })
-      for (const st of m.STATIONS) if (st.id !== 'park' && st.id !== 'airport') streetSpots.push({ id: `metro-${st.id}`, x: st.street[0], z: st.street[1], r: 2.0, title: `Grind Metro · ${st.title}`, body: 'Trains round the city and out to Grind Park, every few minutes. $2 a ride.', enter: 'Take the train · $2', use: () => boardMetro(st.id) })
+      void import('./pitch.ts').then((p) => { staged((into) => { const b = p.buildPitch(into, { obstacles: world.obstacles, at: { x: 21.8, z: -48.8 }, toast: (t) => ui.toast(t), openCourse: (c) => window.dispatchEvent(new CustomEvent('gd:course', { detail: c })) }); streetSpots.push(b.spot); pitchTick = b.tick }) })
+      // Each city station's stop at the city's edge, by its sign and ticket machine: buy the ticket here and the
+      // stairs take you up onto the train (the platforms stand past the edge, where nobody can walk).
+      for (const st of m.STATIONS) if (st.id !== 'park' && st.id !== 'airport') streetSpots.push({ id: `metro-${st.id}`, x: st.street[0] + 0.6, z: st.street[1], r: 3.4, title: `${st.title} station · Grind Metro`, body: 'Buy a $2 ticket at the machine and the stairs take you up onto the train. Trains go round the city and out to Grind Park every few minutes.', enter: 'Buy a ticket & board · $2', use: () => boardMetro(st.id) })
       // The ticket hall at the foot of each station's stairs: buy a ticket at the machine and climb up to the train.
+      // The stations' approaches past the city's edge are walkable now: the ticket hall and the stairs up.
+      if (metro) { walkPockets.push(...metro.pockets); world.obstacles.push(...metro.solid) }
       for (const e of metro?.entrances ?? []) streetSpots.push({ id: `metro-hall-${e.id}`, x: e.x, z: e.z, r: 2.6, title: `${e.title} station · tickets`, body: 'Buy a ticket at the machine, go through the gates and up the stairs to the platform. Trains every few minutes.', enter: 'Buy a ticket & board · $2', use: () => boardMetro(e.id) })
       parkPillars()
     })
@@ -3197,6 +3275,7 @@ const apiAgents = createRemoteAgents(scene)
     }
   apiAgents.tick(dt)
     metro?.tick(dt)
+    if (!interiors.inside && !homes?.inside) pitchTick?.(dt, pos.x, pos.z, ui.isOpen() || mentor.isOpen() || !!document.getElementById('gd-modal'))
     // Traffic gives way to the car you drive as it does to people.
     crowdObstacles.push(...traffic.tick(dt, elapsed, pos, ride && ride.driving && ride.kind === 'car' ? crowdObstacles.concat(ride.shape()) : crowdObstacles))
     // Reduced motion holds the sky still at the chosen GN time.
@@ -3303,6 +3382,12 @@ const apiAgents = createRemoteAgents(scene)
       vel.x = 0; vel.z = 0; target = null
       stillFor = 0
       avatar.object.position.set(pos.x, levelY, pos.z)
+      if (metro.inside) {
+        // Window seat: start looking along the car toward the right-hand windows, then turn with the train.
+        if (metroYawBase === null) { camYaw = v.heading - Math.PI + 0.95; camPitch = 0.12 }
+        else camYaw += Math.atan2(Math.sin(v.heading - metroYawBase), Math.cos(v.heading - metroYawBase))
+        metroYawBase = v.heading
+      }
     } else if (ride && ride.driving) {
       // At the wheel: the stick drives, taps on the ground do nothing, the body stays in the car.
       rideBlockers.length = 0
@@ -3336,7 +3421,7 @@ const apiAgents = createRemoteAgents(scene)
         if (room) {
           target.x = THREE.MathUtils.clamp(target.x, room.x - room.hw, room.x + room.hw)
           target.z = THREE.MathUtils.clamp(target.z, room.z - room.hd, room.z + room.hd)
-        } else {
+        } else if (!walkable(target.x, target.z)) {
           target.x = THREE.MathUtils.clamp(target.x, -CITY_LIMIT + 1, CITY_LIMIT - 1)
           target.z = THREE.MathUtils.clamp(target.z, -CITY_LIMIT + 1, CITY_LIMIT - 1)
         }
@@ -3482,6 +3567,8 @@ const apiAgents = createRemoteAgents(scene)
       const turnBy = Math.atan2(Math.sin(want - ada.rotation.y), Math.cos(want - ada.rotation.y))
       if (Math.abs(turnBy) > 0.002) ada.rotation.y += turnBy * Math.min(1, dt * (talkingTo ? 5 : 1.5))
     }
+    // Tapping the ground walks (the walk animation, never the jog); the stick and keys pick walk or run by speed.
+    avatar.object.userData.walkOnly = tapWalk
     avatar.step(dt, moving, Math.hypot(vel.x, vel.z))
     seating.apply(avatar.object, dt)
     // Pools (homes, the hotel and the indoor pool at home): tread water when still, swim face down when moving.
@@ -3612,7 +3699,7 @@ const apiAgents = createRemoteAgents(scene)
       camYaw += delta * (1 - Math.exp(-7 * dt))
       camPitch += (THREE.MathUtils.clamp(rv.pitch, 0.1, 0.9) - camPitch) * (homes?.flying ? 1 : 1 - Math.exp(-4 * dt))
     } else if (ridePitchSaved !== null) { camPitch = ridePitchSaved; ridePitchSaved = null }
-    if (metro?.riding && lookIdle > 0.9) {
+    if (metro?.riding && !metro.inside && lookIdle > 0.9) {
       const behind = metro.view().heading + Math.PI
       const delta = Math.atan2(Math.sin(behind - camYaw), Math.cos(behind - camYaw))
       camYaw += delta * (1 - Math.exp(-1.4 * dt))
@@ -3743,6 +3830,13 @@ const apiAgents = createRemoteAgents(scene)
     if (space > 0 && scene.fog instanceof THREE.FogExp2) scene.fog.density = space >= 1 ? 0 : 0.00025
     if (space >= 1) { physSky.sky.visible = false; if (scene.background instanceof THREE.Color) scene.background.setHex(0x000004) }
     if (debugView) { camera.position.fromArray(debugView[0]); camera.lookAt(debugView[1][0], debugView[1][1], debugView[1][2]) }
+    else if (metro?.riding && metro.inside) {
+      // On the train: your seat by the window. Drag to look round the car or out at the city going by.
+      const e = metro.eye()
+      const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw)
+      camera.position.set(e.x, e.y, e.z)
+      camera.lookAt(e.x + fx * 4, e.y + 0.5 - camPitch * 2.6, e.z + fz * 4)
+    }
     else if (firstPerson) {
       // First person: the camera at your eyes (lower when seated), looking where the camera looks.
       if (!inPlace() || ride?.driving || metro?.riding || homes?.flying || homes?.moving) setFirstPerson(false)

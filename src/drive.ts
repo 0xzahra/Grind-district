@@ -251,8 +251,11 @@ export function createDriveUi(toast: (m: string) => void, arrived: (title: strin
   let cab: { label: string; stop: () => void } | null = null
   // Progress watch: the distance left must keep falling. If it has not for 4 s, plan again from here (round
   // whatever is in the way now); after three tries, give up gracefully.
-  let dest: P = { x: 0, z: 0 }, statics: readonly Obstacle[] = [], lim = 60, bestLeft = Infinity, sinceBest = 0, replans = 0
-  const setChip = (left: number) => { chipText.textContent = `${cab ? cab.label : 'Auto-drive'} to ${title} · ${Math.max(0, Math.round(left))} m` }
+  // A cab is quicker to react than your own car on auto-drive: the passenger should never sit at 0 km/h wondering
+  // what is going on (2 Dec). It backs off sooner, plans round sooner, and after about 12 s with no progress it
+  // takes the shortcut (quick travel, fare kept). The chip says what it is doing.
+  let dest: P = { x: 0, z: 0 }, statics: readonly Obstacle[] = [], lim = 60, bestLeft = Infinity, sinceBest = 0, replans = 0, stalled = 0, note = ''
+  const setChip = (left: number) => { chipText.textContent = `${cab ? cab.label : 'Auto-drive'} to ${title} · ${note || `${Math.max(0, Math.round(left))} m`}` }
   const stopAuto = () => { route = null; chip.hidden = true; cab = null; stop.textContent = 'Stop' }
   const stopAutoBy = (why: string) => { if (route && !cab) { stopAuto(); toast(`Auto-drive off: ${why}.`) } }
   stop.onclick = () => { if (cab) { const c = cab; stopAuto(); c.stop(); return } stopAuto(); toast('Auto-drive stopped. The wheel is yours.') }
@@ -264,7 +267,7 @@ export function createDriveUi(toast: (m: string) => void, arrived: (title: strin
     autoTo(t, to, from, obstacles, limit, asCab) {
       const path = planRoute(from, to, obstacles, limit)
       if (!path || path.length < 2) return false
-      route = path; title = t; stuckT = 0; backT = 0; queued = 0
+      route = path; title = t; stuckT = 0; backT = 0; queued = 0; stalled = 0; note = ''
       dest = { ...to }; statics = obstacles; lim = limit; bestLeft = Infinity; sinceBest = 0; replans = 0
       cab = asCab ?? null
       stop.textContent = cab ? 'Stop here' : 'Stop'
@@ -277,30 +280,36 @@ export function createDriveUi(toast: (m: string) => void, arrived: (title: strin
       // The player's own hands win: the stick (or a pedal) turns auto-drive off. In a cab the driver drives.
       if (route && !cab && Math.hypot(stick.x, stick.y) > 0.3) stopAutoBy('you took the wheel')
       if (route) {
-        if (backT > 0) { backT -= dt; return { x: 0, y: -1 } }
+        const giveUp = () => { const t = title, wasCab = !!cab; stopAuto(); if (o.stuck) o.stuck(t, wasCab); else toast('Auto-drive could not find a way through. The wheel is yours.'); return { x: 0, y: 0 } }
+        // No real progress for a long while (blocked, queued, backing and filling): a cab takes the shortcut.
+        stalled = Math.abs(car.speed) < 0.8 ? stalled + dt : Math.max(0, stalled - dt * 2)
+        if (cab && stalled > 12) return giveUp()
+        if (backT > 0) { backT -= dt; note = 'finding a way round…'; return { x: 0, y: -1 } }
         // A cab keeps to city speed (about 45 km/h on the straights); your own car on auto-drive a little gentler.
         const r = followRoute(route, car, top, cab ? 12.5 : 9)
+        if (note && Math.abs(car.speed) > 2) note = ''
         setChip(r.left)
         // Traffic ahead: slow and wait behind it like a driver would, never into it. Waiting in a queue is not
         // being stuck, so it does not count towards a new route until it has lasted a while.
         const gap = gapAhead(car, o.blockers?.() ?? [])
         if (gap < 14 && !r.done) {
           const cap = Math.max(0, (gap - 1.2) * 0.85)
-          if (car.speed >= cap - 0.2 && queued < 9) {
+          if (car.speed >= cap - 0.2 && queued < (cab ? 4 : 9)) {
             queued += dt; bestLeft = Math.min(bestLeft, r.left); sinceBest = 0; stuckT = 0
+            if (cab && queued > 1.5 && car.speed < 0.5) { note = 'waiting for traffic…'; setChip(r.left) }
             return { x: r.x, y: car.speed > cap + 1.5 ? -1 : car.speed > cap ? -0.4 : 0 }
           }
         } else queued = 0
         if (r.left < bestLeft - 0.8) { bestLeft = r.left; sinceBest = 0 } else sinceBest += dt
-        if (sinceBest > 4 && !r.done) {
+        if (sinceBest > (cab ? 2.5 : 4) && !r.done) {
           sinceBest = 0; bestLeft = Infinity; replans += 1
-          const again = replans <= 3 ? planRoute({ x: car.x, z: car.z }, dest, [...statics, ...(o.blockers?.() ?? [])], lim) : null
-          if (again && again.length >= 2) { route = again; backT = 0.6 }
-          else { const t = title, wasCab = !!cab; stopAuto(); if (o.stuck) o.stuck(t, wasCab); else toast('Auto-drive could not find a way through. The wheel is yours.'); return { x: 0, y: 0 } }
+          const again = replans <= (cab ? 2 : 3) ? planRoute({ x: car.x, z: car.z }, dest, [...statics, ...(o.blockers?.() ?? [])], lim) : null
+          if (again && again.length >= 2) { route = again; backT = cab ? 1.0 : 0.6; note = 'finding a way round…' }
+          else return giveUp()
         }
         // Held up (a car, a person, a kerb): back off a little and carry on.
         stuckT = Math.abs(car.speed) < 0.25 && !r.done ? stuckT + dt : 0
-        if (stuckT > 2.5) { stuckT = 0; backT = 0.9 }
+        if (stuckT > (cab ? 1.2 : 2.5)) { stuckT = 0; backT = cab ? 1.2 : 0.9 }
         if (r.done) { const t = title, wasCab = !!cab; stopAuto(); arrived(t, wasCab) }
         return { x: r.x, y: r.y }
       }

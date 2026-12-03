@@ -868,6 +868,12 @@
       "title": "Shortcuts is back in the menu",
       "body": "The Shortcuts key lists the keyboard keys again. First or third person, zoom, look round and turning stay on the camera key at the top right.",
       "push": false
+    },
+    {
+      "id": "u1203-city-fixes",
+      "title": "A smoother city: daily quests, window seats and walkable stations",
+      "body": "Daily quests have their own key in the menu, grouped with the rest. Ride the train in a window seat, walk right up to each station's ticket hall and stairs, and tap the ground to walk. Profiles show whole avatars, Balance has a new look, the Pitch booth is livelier and cabs no longer get stuck.",
+      "go": "quests"
     }
   ]
 }

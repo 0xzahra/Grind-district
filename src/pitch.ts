@@ -6,6 +6,7 @@
 import * as THREE from 'three'
 import { mergeStatic } from './batch.ts'
 import { posedHuman } from './humans.ts'
+import { showBubble } from './net.ts'
 import { spendInGame, addReputation } from './state.ts'
 import { speak, stopSpeaking } from './speech.ts'
 import { note as personaNote } from './persona.ts'
@@ -31,7 +32,7 @@ function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => 
 const FONT = '"Inter Variable", Inter, system-ui, sans-serif'
 
 /** The booth's screen: a pumping chart, or the dead site after a rug. */
-function drawScreen(g: CanvasRenderingContext2D, c: Coin, offline: boolean): void {
+function drawScreen(g: CanvasRenderingContext2D, c: Coin, offline: boolean, phase = 0): void {
   const W = g.canvas.width, H = g.canvas.height
   g.fillStyle = '#07090d'; g.fillRect(0, 0, W, H)
   if (offline) {
@@ -40,20 +41,20 @@ function drawScreen(g: CanvasRenderingContext2D, c: Coin, offline: boolean): voi
     g.fillStyle = '#9aa3ad'; g.font = `600 28px ${FONT}`; g.fillText(`${c.sym}  -99.6%`, W / 2, H - 26)
     return
   }
-  // Rising green candles.
+  // Rising green candles (the phase scrolls them along, so the chart looks live from the plaza).
   let y = H - 70
   for (let i = 0; i < 22; i++) {
-    const up = i % 5 !== 3, h = 14 + ((i * 37) % 23)
+    const k = i + phase, up = k % 5 !== 3, h = 14 + ((k * 37) % 23)
     const ny = Math.max(60, y - (up ? h : -h * 0.6))
     g.fillStyle = up ? '#25e07a' : '#ff5a6a'
     g.fillRect(28 + i * 22, Math.min(y, ny), 14, Math.max(6, Math.abs(ny - y)))
     y = ny
   }
   g.fillStyle = '#ffffff'; g.font = `900 52px ${FONT}`; g.textAlign = 'left'; g.fillText(`$${c.sym}`, 30, 54)
-  g.fillStyle = '#25e07a'; g.font = `900 46px ${FONT}`; g.textAlign = 'right'; g.fillText('+312%', W - 26, 54)
+  g.fillStyle = '#25e07a'; g.font = `900 46px ${FONT}`; g.textAlign = 'right'; g.fillText(`+${312 + (phase % 9) * 7}%`, W - 26, 54)
 }
 
-export function buildPitch(scene: THREE.Scene, o: { obstacles: Obstacle[]; at: { x: number; z: number }; toast: (m: string) => void; openCourse: (id: 'scams') => void }): { spot: Hotspot } {
+export function buildPitch(scene: THREE.Scene, o: { obstacles: Obstacle[]; at: { x: number; z: number }; toast: (m: string) => void; openCourse: (id: 'scams') => void }): { spot: Hotspot; tick: (dt: number, px: number, pz: number, busy: boolean) => void } {
   const coin = coinOfDay(dayIndex())
   const g = new THREE.Group(); g.position.set(o.at.x, 0, o.at.z); scene.add(g)
   const std = (color: number, roughness = 0.5, metalness = 0, extra: THREE.MeshStandardMaterialParameters = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra })
@@ -129,8 +130,10 @@ export function buildPitch(scene: THREE.Scene, o: { obstacles: Obstacle[]; at: {
   bottle(tx - 0.1, 1.08, tz - 0.08)
   flute(tx + 0.12, 1.08, tz + 0.06); flute(tx + 0.02, 1.08, tz + 0.16)
 
-  // Dex: a tuxedo, shades, a gold chain and a gold watch, arms up. Two fans cheering in front, glasses raised.
-  const dex = posedHuman('look_tux', { pose: 'cheer', height: 1.8, look: { top: 0x6b2bd9, bottom: 0x16171a, shoes: 0x16171a }, extras: { shades: true, necklace: 'chain', watch: 'gold' }, detail: 0.8 })
+  // Dex: a tuxedo, shades, a gold chain and a gold watch, one arm up at the moon, the other hand out to you.
+  // A small crowd, each doing something different (no more everyone with both hands up): one claps, one films
+  // on her phone, one waves a friend over, one stands back with a drink, not sure yet.
+  const dex = posedHuman('look_tux', { pose: 'pitch', height: 1.8, look: { top: 0x6b2bd9, bottom: 0x16171a, shoes: 0x16171a }, extras: { shades: true, necklace: 'chain', watch: 'gold' }, detail: 0.8 })
   dex.position.set(0.55, 0.08, -0.1); g.add(dex)
   const withGlass = (who: THREE.Group) => () => {
     const hand = who.getObjectByName('Bip01_R_Hand')
@@ -140,12 +143,28 @@ export function buildPitch(scene: THREE.Scene, o: { obstacles: Obstacle[]; at: {
     const f = flute(at.x, at.y, at.z, who); f.scale.setScalar(1 / (who.scale.x || 1))
     hand.attach(f); f.traverse((n) => { n.userData.ghost = true })
   }
-  const fanA: THREE.Group = posedHuman('woman3', { pose: 'cheer', height: 1.66, look: { top: 0x25e07a }, onReady: () => withGlass(fanA)() }); fanA.position.set(-1.75, 0, 1.75); fanA.rotation.y = Math.PI + 0.5; g.add(fanA)
-  const fanB: THREE.Group = posedHuman('man2', { pose: 'cheer', height: 1.78, look: { top: 0xff3dd6 }, onReady: () => withGlass(fanB)() }); fanB.position.set(1.6, 0, 1.95); fanB.rotation.y = Math.PI - 0.5; g.add(fanB)
+  const face = (who: THREE.Object3D, x: number, z: number) => { who.position.set(x, 0, z); who.rotation.y = Math.atan2(0.3 - x, 0 - z) }
+  const fanA = posedHuman('woman3', { pose: 'clap', height: 1.66, look: { top: 0x25e07a } }); face(fanA, -1.75, 1.75); g.add(fanA)
+  const fanB = posedHuman('woman1', { pose: 'phone', height: 1.64, look: { top: 0xff3dd6 } }); face(fanB, 1.6, 1.95); g.add(fanB)
+  const fanC = posedHuman('man2', { pose: 'wave', height: 1.78, look: { top: 0xffb02e } }); fanC.position.set(-0.6, 0, 3.15); fanC.rotation.y = Math.PI * 0.15; g.add(fanC)
+  const fanD: THREE.Group = posedHuman('man4', { pose: 'stand', height: 1.76, look: { top: 0x2f6fe4 }, onReady: () => withGlass(fanD)() }); face(fanD, -2.25, 1.15); g.add(fanD)
+  const crowd = [fanA, fanB, fanC, fanD]
+  // A gold coin hologram that spins over the counter.
+  const coinTex = canvasTex(256, 256, (c) => {
+    const r = c.createRadialGradient(110, 100, 10, 128, 128, 128); r.addColorStop(0, '#fff3c4'); r.addColorStop(0.6, '#e8b93e'); r.addColorStop(1, '#a8741c')
+    c.fillStyle = r; c.beginPath(); c.arc(128, 128, 124, 0, Math.PI * 2); c.fill()
+    c.strokeStyle = '#7a5410'; c.lineWidth = 8; c.beginPath(); c.arc(128, 128, 104, 0, Math.PI * 2); c.stroke()
+    c.fillStyle = '#5a3d0a'; c.font = `900 ${coin.sym.length > 4 ? 56 : 70}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(coin.sym, 128, 132)
+  })
+  const coinMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.035, 32), [std(0xd8b04a, 0.25, 0.9, { emissive: 0x5a3d0a, emissiveIntensity: 0.4 }), glow(coinTex), glow(coinTex)])
+  coinMesh.rotation.x = Math.PI / 2; const coinSpin = new THREE.Group(); coinSpin.add(coinMesh); coinSpin.position.set(-0.3, 1.55, 0.62); g.add(coinSpin)
+  // Where Dex's shout shows: in front of the canopy, above the crowd.
+  const shoutAt = new THREE.Group(); shoutAt.position.set(0.3, 0.6, 1.55); g.add(shoutAt)
   g.traverse((n) => { n.userData.ghost = true })
   // The stall, counter and drinks never move: one draw per material (people, bulbs and the screen stay their own).
-  mergeStatic(g, { skip: (n) => n === dex || n === fanA || n === fanB || n === screen || n === bulbs, byLook: true })
+  mergeStatic(g, { skip: (n) => n === dex || crowd.includes(n as THREE.Group) || n === screen || n === bulbs || n === coinSpin || n === coinMesh || n === shoutAt, byLook: true })
   o.obstacles.push({ kind: 'box', x: o.at.x, z: o.at.z + 0.12, hx: 1.62, hz: 1.1 }, { kind: 'circle', x: o.at.x + tx, z: o.at.z + tz, r: 0.42 })
+  for (const p of crowd) o.obstacles.push({ kind: 'circle', x: o.at.x + p.position.x, z: o.at.z + p.position.z, r: 0.3 })
 
   const spot: Hotspot = { id: 'pitch', x: o.at.x, z: o.at.z + 2.0, r: 1.7, title: 'The Pitch', body: '', enter: '', use: () => open() }
   const paintSpot = () => {
@@ -154,7 +173,7 @@ export function buildPitch(scene: THREE.Scene, o: { obstacles: Obstacle[]; at: {
   }
   const goDark = () => {
     offline = true
-    dex.visible = false; fanA.visible = false; fanB.visible = false
+    dex.visible = false; coinSpin.visible = false; for (const p of crowd) p.visible = false
     drawScreen(screenTex.image.getContext('2d') as CanvasRenderingContext2D, coin, true); screenTex.needsUpdate = true
     paintSpot()
   }
@@ -299,5 +318,42 @@ export function buildPitch(scene: THREE.Scene, o: { obstacles: Obstacle[]; at: {
     keys.append(key('Done', 'gm-ghost', close), key('Study: Spotting scams & rug pulls', 'gm-go', () => { close(); o.openCourse('scams') }))
     card.append(keys)
   }
-  return { spot }
+  // ---- life: Dex sways as he talks, the crowd bobs, the coin spins, the bulbs chase and the chart ticks up.
+  // Only while you are near enough to see it. When you walk by, Dex calls out to you (a speech bubble and a
+  // shout) to draw you in, the way a real promoter works a crowd.
+  const SHOUTS = [
+    `Hey you! Yes, you! $${coin.sym} is going 100x. Come and hear this!`,
+    `Free drinks for early believers! The $${coin.sym} presale ends soon!`,
+    `Two minutes, that is all I need. Do not be the one who missed $${coin.sym}!`,
+    `Look at that chart! Everyone here is already up. Come and see!`,
+  ]
+  let t = 0, chartAcc = 0, phase = 0, shoutCool = 0, shoutN = 0, wasFar = true, toasted = false
+  const bulbMat = bulbs.material as THREE.MeshStandardMaterial
+  const tick = (dt: number, px: number, pz: number, busy: boolean) => {
+    const d = Math.hypot(px - o.at.x, pz - o.at.z)
+    if (d > 45) { wasFar = true; return }
+    t += dt
+    if (!offline) {
+      dex.rotation.y = Math.sin(t * 0.9) * 0.32
+      dex.position.y = 0.08 + Math.abs(Math.sin(t * 2.4)) * 0.025
+      fanA.position.y = Math.abs(Math.sin(t * 5.2)) * 0.035
+      fanC.rotation.y = Math.PI * 0.15 + Math.sin(t * 1.7) * 0.18
+      fanB.position.y = Math.abs(Math.sin(t * 1.3 + 1)) * 0.012
+      coinSpin.rotation.y += dt * 1.8
+      coinSpin.position.y = 1.55 + Math.sin(t * 2) * 0.05
+      bulbMat.emissiveIntensity = 1.1 + Math.sin(t * 7) * 0.5
+      if (d < 26 && (chartAcc += dt) > 0.7) { chartAcc = 0; phase = (phase + 1) % 45; drawScreen(screenTex.image.getContext('2d') as CanvasRenderingContext2D, coin, false, phase); screenTex.needsUpdate = true }
+      shoutCool = Math.max(0, shoutCool - dt)
+      // Walking up from the plaza (not already at the booth, no window open): Dex shouts you over.
+      if (d < 12 && d > 3.2 && !busy && shoutCool === 0 && wasFar) {
+        const line = SHOUTS[shoutN++ % SHOUTS.length]!
+        showBubble(shoutAt, line)
+        if (d < 9) speak(line, { gender: 'm', seed: 17 })
+        if (!toasted) { toasted = true; o.toast(`${PROMOTER} is calling you over to his booth. Hear the pitch, then decide: can you spot the red flags?`) }
+        shoutCool = 40; wasFar = false
+      }
+    }
+    if (d > 20) wasFar = true
+  }
+  return { spot, tick }
 }

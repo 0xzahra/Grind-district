@@ -5,11 +5,13 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
 import { STATIONS, CTRL, AWAY, type StationId } from './metroRoute.ts'
+import type { Obstacle, Pocket } from './physics.ts'
+import { posedHuman } from './humans.ts'
 export { STATIONS, type StationId }
 const DECK = 7.2 // top of the viaduct
 const CAR = 10.4, CARS = 3, CRUISE = 15, ACC = 1.1, BRAKE = 1.3, DWELL = 5
 
-export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId) => void }) {
+export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId) => void; onView?: (inside: boolean) => void }) {
   const curve = new THREE.CatmullRomCurve3(CTRL.map(([x, z]) => new THREE.Vector3(x, 0, z)), true, 'centripetal')
   const L = curve.getLength()
   const N = Math.round(L)
@@ -68,6 +70,8 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
   // machines and gates. All the stations' pieces are merged by material, so they cost a handful of draws in all.
   const parts: Record<'stone' | 'metal' | 'glass' | 'lit' | 'green', THREE.BufferGeometry[]> = { stone: [], metal: [], glass: [], lit: [], green: [] }
   const entrances: Array<{ id: StationId; title: string; x: number; z: number }> = []
+  const pockets: Pocket[] = []
+  const solid: Obstacle[] = []
   const entrance = (p: { x: number; z: number; h: number }, id: StationId, title: string) => {
     const c = Math.cos(p.h), sn = Math.sin(p.h)
     const put = (k: keyof typeof parts, w: number, hgt: number, d: number, lx: number, y: number, lz: number, tilt = 0) => {
@@ -82,7 +86,7 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
     put('stone', 1.9, 0.3, 1.2, x0, DECK - 0.15, z0)
     const len = STEPS * run, ang = Math.atan2(DECK, len)
     for (const sx of [-1, 1]) {
-      put('metal', 0.06, 0.06, Math.hypot(len, DECK), x0 + sx * 0.98, DECK / 2 + 0.95, z0 - 0.6 - len / 2, ang)
+      put('metal', 0.06, 0.06, Math.hypot(len, DECK), x0 + sx * 0.98, DECK / 2 + 0.95, z0 - 0.6 - len / 2, -ang)
       for (let k = 0; k <= 4; k++) { const f = k / 4; put('metal', 0.05, 0.95, 0.05, x0 + sx * 0.98, DECK * (1 - f) + 0.47, z0 - 0.6 - len * f) }
     }
     // the ticket hall at the foot: a canopy on four posts, two lit ticket machines, three gates, a big M
@@ -108,6 +112,18 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
     // where the hall's door is, in the world: the spot players walk up to
     const lx = x0, lz = fz - 1.6
     entrances.push({ id, title, x: p.x + lx * c + lz * sn, z: p.z - lx * sn + lz * c })
+    // The ground players can walk on out here (past the city's edge): from the street stop under the viaduct to
+    // the ticket hall and the foot of the stairs. The stairs, the hall's posts and machines are solid.
+    const w = (ax: number, az: number) => ({ x: p.x + ax * c + az * sn, z: p.z - ax * sn + az * c })
+    const st = STATIONS.find((q) => q.id === id)
+    const pts = [w(-2, -17), w(-2, 17), w(9.5, -17), w(9.5, 17), w(x0 - 3.2, fz - 3.4), w(x0 + 3.2, fz - 3.4), w(x0 - 3.2, fz + 2), w(x0 + 3.2, fz + 2)]
+    if (st) pts.push({ x: st.street[0], z: st.street[1] })
+    pockets.push({ minX: Math.min(...pts.map((q) => q.x)), maxX: Math.max(...pts.map((q) => q.x)), minZ: Math.min(...pts.map((q) => q.z)), maxZ: Math.max(...pts.map((q) => q.z)) })
+    for (let t = 1.2; t <= len + 0.6; t += 1.4) { const q = w(x0, z0 - 0.6 - len + t); solid.push({ kind: 'circle', x: q.x, z: q.z, r: 1.0 }) }
+    { const q = w(x0, z0); solid.push({ kind: 'circle', x: q.x, z: q.z, r: 1.0 }) }
+    for (const sx of [-2.2, 2.2]) for (const sz of [-1.8, 1.8]) { const q = w(x0 + sx, fz + sz); solid.push({ kind: 'circle', x: q.x, z: q.z, r: 0.18 }) }
+    { const q = w(x0 - 1.28, fz + 1.2); solid.push({ kind: 'circle', x: q.x, z: q.z, r: 0.6 }) }
+    { const q = w(x0 + 2.9, fz - 2.2); solid.push({ kind: 'circle', x: q.x, z: q.z, r: 0.2 }) }
   }
   for (const st of stops) {
     const p = at(st.s)
@@ -122,12 +138,26 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
     group.add(sg)
     if (!AWAY.includes(st.id)) entrance(p, st.id, st.title)
     if (!AWAY.includes(st.id)) {
+      // The station's stop on the street, at the city's edge where players can reach it: the name, a "Tickets"
+      // board and a lit ticket machine (players stood by the Raceway sign not knowing where to buy a ticket or how
+      // to get up, 2 Dec). The machine joins the merged station parts, so it adds no draws.
       const totem = new THREE.Group()
       const post = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.8, 0.16), steel); post.position.y = 1.4; totem.add(post)
       const board = new THREE.Mesh(twoFace(1.8, 0.4), signTex(st.title)); board.position.y = 2.6; totem.add(board)
-      totem.position.set(st.street[0] + 1.4, 0, st.street[1]); totem.lookAt(0, 0, 0); totem.position.y = 0
+      const tix = new THREE.Mesh(twoFace(1.8, 0.4), signTex('Tickets & stairs · $2')); tix.position.y = 2.12; totem.add(tix)
+      const tx = st.street[0] + 1.4, tz = st.street[1]
+      totem.position.set(tx, 0, tz); totem.lookAt(0, 0, 0); totem.position.y = 0
       totem.traverse((o) => { o.userData.ghost = true })
       group.add(totem)
+      const yaw = Math.atan2(-tx, -tz), c = Math.cos(yaw), sn = Math.sin(yaw)
+      const put = (k: keyof typeof parts, w: number, hgt: number, d: number, lx: number, y: number, lz: number) => {
+        parts[k].push(new THREE.BoxGeometry(w, hgt, d).rotateY(yaw).translate(tx + lx * c + lz * sn, y, tz - lx * sn + lz * c))
+      }
+      put('metal', 0.62, 1.55, 0.42, 0.95, 0.775, 0)
+      put('lit', 0.46, 0.4, 0.02, 0.95, 1.18, 0.22)
+      put('green', 0.3, 0.05, 0.03, 0.95, 0.78, 0.22)
+      put('green', 0.62, 0.12, 0.44, 0.95, 1.6, 0)
+      solid.push({ kind: 'circle', x: tx + 0.95 * c, z: tz - 0.95 * sn, r: 0.45 })
     }
   }
 
@@ -173,6 +203,88 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
   }
   scene.add(group)
 
+  // Inside the middle car (2 Dec: riders wanted to sit in the train and look out, not chase it from outside):
+  // a floor, wall panels under and over the windows, a lit ceiling, bench seats down both sides, grab poles,
+  // end walls with the route map, and a few seated passengers. The car's own body is a box seen only from outside
+  // (its faces cull from within), so from a seat the city shows through the window band. Drawn only while you
+  // ride inside: a handful of merged draws.
+  const inner = new THREE.Group(); inner.visible = false; cars[1]!.add(inner)
+  {
+    const FL = 0.56, CE = 2.8, HW = 1.28, HL = (CAR - 1.2) / 2
+    const bag: Record<'wall' | 'floor' | 'seat' | 'metal' | 'light', THREE.BufferGeometry[]> = { wall: [], floor: [], seat: [], metal: [], light: [] }
+    const bx = (k: keyof typeof bag, w: number, h: number, d: number, x: number, y: number, z: number) => bag[k].push(new THREE.BoxGeometry(w, h, d).translate(x, y, z))
+    bx('floor', HW * 2, 0.04, HL * 2, 0, FL - 0.02, 0)
+    bx('wall', HW * 2, 0.04, HL * 2, 0, CE + 0.02, 0)
+    for (const sx of [-1, 1]) {
+      bx('wall', 0.05, 1.525 - FL + 0.1, HL * 2, sx * HW, (FL + 1.525 + 0.1) / 2, 0) // under the windows
+      bx('wall', 0.05, CE - 2.375 + 0.05, HL * 2, sx * HW, (2.375 + CE) / 2, 0) // over them
+      for (let z = -HL; z <= HL + 0.01; z += 1.5) bx('metal', 0.08, 0.86, 0.1, sx * (HW - 0.02), 1.95, z) // window pillars
+      bx('metal', 0.08, 0.05, HL * 2, sx * (HW - 0.03), 1.53, 0) // sill
+      for (const [z0, z1] of [[-HL + 0.3, -0.9], [0.9, HL - 0.3]] as const) {
+        bx('seat', 0.5, 0.12, z1 - z0, sx * (HW - 0.3), FL + 0.42, (z0 + z1) / 2) // cushion
+        bx('seat', 0.1, 0.5, z1 - z0, sx * (HW - 0.07), FL + 0.72, (z0 + z1) / 2) // back
+        bx('metal', 0.42, 0.4, z1 - z0, sx * (HW - 0.3), FL + 0.18, (z0 + z1) / 2) // base
+      }
+      bx('metal', 0.04, 0.04, HL * 2, sx * 0.62, CE - 0.25, 0) // grab rail
+      bx('light', 0.22, 0.03, HL * 2 - 0.6, sx * 0.55, CE - 0.01, 0) // light strip
+      for (const z of [-2.6, 0, 2.6]) bag.metal.push(new THREE.CylinderGeometry(0.025, 0.025, CE - FL, 8).translate(sx * 0.52, (FL + CE) / 2, z))
+    }
+    const mats = {
+      wall: new THREE.MeshStandardMaterial({ color: 0xeef1f2, roughness: 0.55, emissive: 0x8a9298, emissiveIntensity: 0.35 }),
+      floor: new THREE.MeshStandardMaterial({ color: 0x4a5058, roughness: 0.8, emissive: 0x1a1d21, emissiveIntensity: 0.4 }),
+      seat: new THREE.MeshStandardMaterial({ color: 0x1f9a58, roughness: 0.75, emissive: 0x0b3a20, emissiveIntensity: 0.45 }),
+      metal: new THREE.MeshStandardMaterial({ color: 0xc9ced4, roughness: 0.3, metalness: 0.7, emissive: 0x3a3f45, emissiveIntensity: 0.4 }),
+      light: new THREE.MeshBasicMaterial({ color: 0xfff8e6 }),
+    }
+    for (const k of Object.keys(bag) as Array<keyof typeof bag>) {
+      const mesh = new THREE.Mesh(mergeGeometries(bag[k]), mats[k]); for (const g of bag[k]) g.dispose()
+      mesh.userData.ghost = true; mesh.raycast = () => undefined; inner.add(mesh)
+    }
+    // End walls: the door to the next car and the line map.
+    const endTex = (() => {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 448
+      const g = c.getContext('2d')!
+      g.fillStyle = '#eef1f2'; g.fillRect(0, 0, 512, 448)
+      g.fillStyle = '#2b3138'; g.fillRect(176, 40, 160, 408) // the door
+      g.fillStyle = '#8fb6c8'; g.fillRect(196, 70, 120, 150) // its window
+      g.fillStyle = '#0f1a14'; g.fillRect(12, 40, 150, 160); g.fillRect(350, 40, 150, 160)
+      g.fillStyle = '#2bd46b'; g.font = '900 30px "Inter Variable", Inter, system-ui, sans-serif'; g.textAlign = 'center'
+      g.fillText('GRIND', 87, 82); g.fillText('METRO', 87, 116); g.fillStyle = '#ffffff'; g.font = '700 20px "Inter Variable", Inter, system-ui, sans-serif'; g.fillText('Mind the gap', 87, 160)
+      g.strokeStyle = '#2bd46b'; g.lineWidth = 6; g.beginPath(); g.moveTo(370, 70); g.lineTo(370, 180); g.stroke()
+      g.fillStyle = '#ffffff'; g.textAlign = 'left'; g.font = '700 18px "Inter Variable", Inter, system-ui, sans-serif'
+      STATIONS.slice(0, 6).forEach((st, i) => { g.beginPath(); g.arc(370, 74 + i * 21, 6, 0, Math.PI * 2); g.fill(); g.fillText(st.title, 384, 80 + i * 21) })
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t
+    })()
+    const endMat = new THREE.MeshStandardMaterial({ map: endTex, roughness: 0.6, emissive: 0xffffff, emissiveMap: endTex, emissiveIntensity: 0.35 })
+    for (const sz of [-1, 1]) {
+      const e = new THREE.Mesh(new THREE.PlaneGeometry(HW * 2, CE - FL), endMat)
+      e.position.set(0, (FL + CE) / 2, sz * HL); e.rotation.y = sz > 0 ? Math.PI : 0
+      e.userData.ghost = true; e.raycast = () => undefined; inner.add(e)
+    }
+    // A faint tint on the glass, so the windows read as windows.
+    const glassMat = new THREE.MeshBasicMaterial({ color: 0xcfe8ff, transparent: true, opacity: 0.08, depthWrite: false })
+    for (const sx of [-1, 1]) {
+      const gl = new THREE.Mesh(new THREE.PlaneGeometry(HL * 2, 0.86), glassMat)
+      gl.position.set(sx * (HW + 0.02), 1.95, 0); gl.rotation.y = sx > 0 ? -Math.PI / 2 : Math.PI / 2
+      gl.userData.ghost = true; gl.raycast = () => undefined; inner.add(gl)
+    }
+  }
+  // Fellow passengers, drawn the first time you ride inside.
+  let people = false
+  const addPeople = () => {
+    if (people) return
+    people = true
+    const seats: Array<[string, number, number, number]> = [['woman2', 1, 2.4, 0x2f6fe4], ['man3', 1, -3.4, 0xd8a03a], ['woman4', -1, 3.2, 0xb03a6a], ['man1', -1, 1.6, 0x3a8a5a]]
+    for (const [model, sx, z, top] of seats) {
+      const h = posedHuman(model as Parameters<typeof posedHuman>[0], { pose: 'sit', seatY: 0.48, look: { top }, detail: 0.5 })
+      h.position.set(sx * 0.95, 0.56, z); h.rotation.y = sx > 0 ? -Math.PI / 2 : Math.PI / 2
+      h.traverse((o) => { o.userData.ghost = true; o.raycast = () => undefined })
+      inner.add(h)
+    }
+  }
+  let inside = true
+  const eyeV = new THREE.Vector3()
+
   // Running: cruise, brake into each stop, wait, go again. s is the head of the train along the line.
   let s = stops[0]!.s - 120
   let speed = CRUISE
@@ -199,7 +311,12 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
   const hud = document.createElement('div'); hud.id = 'ride-hud'; hud.className = 'metro-hud'; hud.hidden = true
   const hb = document.createElement('b'); hb.className = 'rh-speed'; hb.textContent = 'M'
   const hl = document.createElement('span'); hl.className = 'rh-line'
-  hud.append(hb, hl)
+  // Window seat or outside: one key on the ride bar.
+  const viewKey = document.createElement('button'); viewKey.type = 'button'; viewKey.className = 'rh-view'
+  const paintView = () => { viewKey.textContent = inside ? 'Outside view' : 'Window seat'; viewKey.setAttribute('aria-label', inside ? 'See the train from outside' : 'Sit inside by the window') }
+  viewKey.onclick = () => { inside = !inside; inner.visible = riding && inside; if (inside) addPeople(); paintView(); deps.onView?.(inside) }
+  paintView()
+  hud.append(hb, hl, viewKey)
   document.body.append(hud)
   const paint = () => { const st = nextStop(); hl.textContent = wait > 0 ? `At ${stops[(next - 1 + stops.length) % stops.length]!.title}` : `Next: ${st.title}${stopAt === st.id ? ' · getting off' : ''}` }
 
@@ -209,6 +326,10 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
     /** Tests only: run the line faster. */
     set turbo(n: number) { turbo = Math.max(1, Math.min(20, n)) },
     pillars: pillarSpots,
+    /** Walkable ground past the city's edge at each city station, and what stands solid on it (with the viaduct's
+     *  pillars inside those pockets). */
+    pockets,
+    solid: [...solid, ...pillarSpots.filter((q) => pockets.some((k) => q.x >= k.minX - 1 && q.x <= k.maxX + 1 && q.z >= k.minZ - 1 && q.z <= k.maxZ + 1)).map((q) => ({ kind: 'circle' as const, x: q.x, z: q.z, r: 0.85 }))],
     /** The ticket halls at the foot of each city station's stairs. */
     entrances,
     /** Get on at a station: the train pulls in there (or is already standing at it) and waits for you. */
@@ -222,8 +343,18 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
       stopAt = null
       place()
       hud.hidden = false
-      document.body.classList.add('riding')
+      document.body.classList.add('riding', 'on-metro')
+      inner.visible = inside; if (inside) addPeople()
+      paintView()
       paint()
+    },
+    /** Riding inside the car (a window seat) rather than watching from outside. */
+    get inside() { return inside },
+    /** The rider's eyes inside the middle car, and the car's heading. */
+    eye(): { x: number; y: number; z: number; heading: number } {
+      const c = cars[1]!; c.updateMatrixWorld(true)
+      eyeV.set(-0.85, 1.72, -2.4); c.localToWorld(eyeV)
+      return { x: eyeV.x, y: eyeV.y, z: eyeV.z, heading: c.rotation.y }
     },
     /** Where to put the camera: the middle car. */
     view(): { x: number; z: number; y: number; heading: number } { const p = at(s - CAR * 1.5); return { x: p.x, z: p.z, y: DECK + 1.0, heading: p.h } },
@@ -231,7 +362,7 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
     nextId: () => nextStop().id,
     /** Get off at the next stop. */
     requestStop() { stopAt = nextStop().id; paint() },
-    alight() { riding = false; stopAt = null; hud.hidden = true; document.body.classList.remove('riding') },
+    alight() { riding = false; stopAt = null; hud.hidden = true; inner.visible = false; document.body.classList.remove('riding', 'on-metro') },
     tick(dt: number) {
       dt *= turbo
       if (wait > 0) {
@@ -248,7 +379,7 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
           // Arrived.
           s = st.s; speed = 0; wait = DWELL
           next = (next + 1) % stops.length
-          if (riding && stopAt === st.id) { riding = false; stopAt = null; hud.hidden = true; document.body.classList.remove('riding'); deps.onArrive(st.id) }
+          if (riding && stopAt === st.id) { riding = false; stopAt = null; hud.hidden = true; inner.visible = false; document.body.classList.remove('riding', 'on-metro'); deps.onArrive(st.id) }
         }
       }
       if (riding) paint()

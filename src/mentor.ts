@@ -47,7 +47,10 @@ export type MentorHooks = {
 // the joystick and menu glow when she talks about them. Shown once on this device (Settings > Tour with Zahra
 // replays it). Skippable at every step.
 const TOUR_KEY = 'gd.tour.v1'
-export const tourSeen = (): boolean => { try { return localStorage.getItem(TOUR_KEY) === '1' } catch { return true } }
+/** Someone who has already played (a lesson passed, reputation earned): never welcomed again as if new, even on a
+ *  new phone or after clearing the browser (owner, 2 Dec: the tour started again for an existing player). */
+const played = (): boolean => { try { const s = getSave(); return Object.values(s.skills).some((x) => x?.passed) || (Number(s.reputation) || 0) > 0 || (Number(s.xp) || 0) > 0 } catch { return false } }
+export const tourSeen = (): boolean => { if (played()) return true; try { return localStorage.getItem(TOUR_KEY) === '1' } catch { return true } }
 
 export function createMentorCard(hooks: MentorHooks) {
   const root = h('div', 'mentor')
@@ -223,12 +226,13 @@ export function createMentorCard(hooks: MentorHooks) {
     document.body.classList.add('mentor-on')
     const next = nextMission()
     const due = next && !getSave().skills[next]?.passed && (FIRST_CARDS[next] || COURSES.some((c) => c.id === next))
-    const [head] = shell('Campus guide', 0, 0)
+    const fresh = !Object.values(getSave().skills).some((x) => x?.passed)
+    const [head] = shell(fresh ? 'Campus guide · start here' : 'Campus guide', 0, 0)
     const nav = h('div', 'mentor-nav')
     nav.append(btn('Show me around', 'ghost', () => { close(); tour() }))
-    if (due) nav.append(btn('Start my lesson', 'primary', () => { close(); start(next) }))
+    if (due) nav.append(btn(fresh ? 'Start my first lesson' : 'Start my lesson', 'primary', () => { close(); start(next) }))
     else nav.append(btn('What next?', 'primary', () => { close(); hooks.next() }))
-    root.replaceChildren(head, h('p', 'mentor-say', due ? LINES.hello : LINES.helloDone), nav)
+    root.replaceChildren(head, h('p', 'mentor-say', due ? (fresh ? LINES.helloNew : LINES.hello) : LINES.helloDone), nav)
     ;(nav.lastElementChild as HTMLButtonElement | null)?.focus({ preventScroll: true })
   }
   // Asking for her (Learn, the Next step) clears "not now": the lesson opens when the player reaches Campus.

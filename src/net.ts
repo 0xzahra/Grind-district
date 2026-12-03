@@ -54,6 +54,8 @@ export type Net = {
   /** Peer under a ray (tap), or null. */
   /** Where a player is in the city right now (by username), or null if not in this city. */
   findPeer: (username: string) => { x: number; z: number } | null
+  /** That player's figure in your room right now (for a full-body picture on their profile), or null. */
+  peerObject: (username: string) => THREE.Object3D | null
   pick: (ray: THREE.Raycaster, maxAlong?: number) => { id: string; name: string; username: string; object: THREE.Object3D } | null
   /** The nearest real player in your room within r metres, for the passing card. */
   nearestPeer: (x: number, z: number, r: number) => { id: string; name: string; username: string; body: BodyId; object: THREE.Object3D } | null
@@ -322,6 +324,11 @@ export function createNet(options: {
     findPeer(u) {
       const want = u.toLowerCase()
       for (const peer of peers.values()) if (clean(peer.username).toLowerCase() === want) return { x: peer.avatar.object.position.x, z: peer.avatar.object.position.z }
+      return null
+    },
+    peerObject(u) {
+      const want = u.toLowerCase()
+      for (const peer of peers.values()) if (clean(peer.username).toLowerCase() === want) return peer.avatar.object
       return null
     },
     pick(ray, maxAlong = Infinity) {

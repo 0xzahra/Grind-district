@@ -7,6 +7,17 @@ export type Obstacle = Circle | Box
 
 export type Vec = { x: number; z: number }
 
+/** Ground past the city's edge that players may still walk on: each metro station's approach, its ticket hall and
+ *  the foot of its stairs (set by metro.ts once the stations are built). */
+export type Pocket = { minX: number; maxX: number; minZ: number; maxZ: number }
+export const walkPockets: Pocket[] = []
+const pocketAt = (x: number, z: number, margin = 0): Pocket | undefined =>
+  walkPockets.find((p) => x >= p.minX - margin && x <= p.maxX + margin && z >= p.minZ - margin && z <= p.maxZ + margin)
+/** Whether a spot on the ground can be walked to: inside the city, or in a station's pocket. */
+export function walkable(x: number, z: number): boolean {
+  return (Math.abs(x) <= CITY_LIMIT && Math.abs(z) <= CITY_LIMIT) || !!pocketAt(x, z)
+}
+
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value))
 }
@@ -77,6 +88,13 @@ function pushBox(pos: Vec, vel: Vec, box: Box, radius: number): void {
 }
 
 export function resolveCollision(pos: Vec, vel: Vec, obstacles: readonly Obstacle[], radius: number, unbounded = false): void {
+  // Past the city's edge inside a station's pocket: held inside the pocket instead of the city square.
+  const pocket = !unbounded && (Math.abs(pos.x) > CITY_LIMIT || Math.abs(pos.z) > CITY_LIMIT) ? pocketAt(pos.x, pos.z, 1.5) : undefined
+  if (pocket) {
+    if (pos.x < pocket.minX) { pos.x = pocket.minX; if (vel.x < 0) vel.x = 0 } else if (pos.x > pocket.maxX) { pos.x = pocket.maxX; if (vel.x > 0) vel.x = 0 }
+    if (pos.z < pocket.minZ) { pos.z = pocket.minZ; if (vel.z < 0) vel.z = 0 } else if (pos.z > pocket.maxZ) { pos.z = pocket.maxZ; if (vel.z > 0) vel.z = 0 }
+    unbounded = true
+  }
   if (unbounded) {
     /* interiors live outside the city square */
   } else if (pos.x > CITY_LIMIT) {

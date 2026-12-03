@@ -24,11 +24,14 @@ async function ask(lesson: string, q: string): Promise<{ answer?: string; by?: s
   } catch { return { error: 'Zahra took too long. Check your connection and try again.' } }
 }
 
-// Shown only once the server says NEAR AI is set up (api/track.ts op=features); asked once per session.
+// Shown only while the server says NEAR AI is answering (api/track.ts op=features): with no AI credit the keys
+// stay hidden (owner, 3 Dec). Asked once per session.
 let ready: Promise<boolean> | null = null
 const isReady = () => (ready ??= fetch('/api/track?op=features', { signal: AbortSignal.timeout(6000) }).then((r) => (r.ok ? r.json() : {})).then((j: { askZahra?: boolean }) => !!j.askZahra).catch(() => false))
+/** Whether Ask Zahra is on (the top-bar key shows only then). */
+export const askZahraOn = (): Promise<boolean> => isReady()
 
-/** The "Ask Zahra" key for a lesson (hidden until NEAR AI is switched on). */
+/** The "Ask Zahra" key for a lesson (hidden unless NEAR AI is answering). */
 export function askZahraKey(lessonId: string, title: string): HTMLButtonElement {
   const b = el('button', '', 'az-key'); b.type = 'button'; b.hidden = true
   void isReady().then((on) => { b.hidden = !on })
@@ -36,6 +39,9 @@ export function askZahraKey(lessonId: string, title: string): HTMLButtonElement 
   b.onclick = () => openAsk(lessonId, title)
   return b
 }
+
+/** Ask Zahra from anywhere in the city (the key on the top bar): any Web3 question, no lesson needed. */
+export function openAskZahra(lessonId = '', title = 'Anything in Web3'): void { openAsk(lessonId, title) }
 
 function openAsk(lessonId: string, title: string): void {
   document.getElementById('gd-modal')?.remove()
@@ -50,7 +56,7 @@ function openAsk(lessonId: string, title: string): void {
   head.append(t, x)
   const log = el('div', '', 'az-log')
   const chips = el('div', '', 'az-chips')
-  for (const s of ['Explain this more simply', 'Give me a real example', 'Why does this matter for my career?', 'What should I check before I try it?']) {
+  for (const s of lessonId ? ['Explain this more simply', 'Give me a real example', 'Why does this matter for my career?', 'What should I check before I try it?'] : ['What is a seed phrase?', 'How do I spot a rug pull?', 'What are tokenized stocks?', 'What is impermanent loss?']) {
     const c = el('button', s, 'az-chip'); c.type = 'button'; c.onclick = () => { input.value = s; void send() }; chips.append(c)
   }
   const form = el('form', '', 'az-form')
@@ -58,7 +64,8 @@ function openAsk(lessonId: string, title: string): void {
   input.type = 'text'; input.maxLength = 400; input.placeholder = 'Type your question…'; input.setAttribute('aria-label', 'Your question for Zahra'); input.enterKeyHint = 'send'
   const go = el('button', 'Ask', 'gm-key gm-go az-go'); go.type = 'submit'
   form.append(input, go)
-  const fine = el('p', 'Answers come from a private AI on NEAR AI: your question runs inside a sealed enclave. Zahra explains; she never gives financial advice, and she will never ask for a seed phrase or key.', 'gm-sub az-fine')
+  const fine = el('p', 'Zahra answers from the Grind District lessons. Zahra explains; she never gives financial advice, and she will never ask for a seed phrase or key.', 'gm-sub az-fine')
+  void isReady().then((on) => { if (on) fine.textContent = 'Answers come from a private AI on NEAR AI: your question runs inside a sealed enclave. Zahra explains; she never gives financial advice, and she will never ask for a seed phrase or key.' })
   card.append(head, log, chips, form, fine)
   shade.append(card); document.body.append(shade)
   window.setTimeout(() => input.focus(), 60)

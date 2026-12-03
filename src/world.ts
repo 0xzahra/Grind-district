@@ -438,9 +438,14 @@ export function createWorld(options: {
   // Barakah Club: where friends gather to eat together, with a prayer corner.
   const barakah = addBuilding({ x: -52, z: -28, w: 10, d: 8, h: 5, door: 'px', title: 'Barakah Club', subtitle: 'friends · food · fellowship', seed: 73, style: 'glass', facade: 'charcoal' })
   spot('barakah', barakah.x, barakah.z, 2.4, 'Barakah Club', 'Where friends gather to eat together: dining tables, shared dishes and a quiet prayer corner.', undefined, 'Go inside')
-  addBuilding({ x: -12, z: -36, w: 3.2, d: 2.2, h: 2.6, door: 'pz', title: 'Booth', subtitle: 'no seed asks', seed: 2, style: 'kiosk' })
-  addBuilding({ x: 12, z: -36, w: 3.2, d: 2.2, h: 2.6, door: 'pz', title: 'Booth', subtitle: 'one-pagers', seed: 4, style: 'kiosk' })
-  spot('booths', 0, -35.2, 2.2, 'Campus booths', 'Project stands. Browse what teams are building.')
+  // Two campus desks with a job each (they were blank "Booth" stands nobody could use, 2 Dec): the Safety desk
+  // teaches the seed-phrase rule in a minute, and at the Ask Zahra desk you ask any Web3 question. A poster on
+  // the back wall of each says what it is, readable through the glass.
+  addBuilding({ x: -12, z: -36, w: 3.2, d: 2.2, h: 2.6, door: 'pz', title: 'Safety desk', subtitle: 'never share your seed', seed: 2, style: 'kiosk' })
+  addBuilding({ x: 12, z: -36, w: 3.2, d: 2.2, h: 2.6, door: 'pz', title: 'Lessons desk', subtitle: 'free Web3 lessons', seed: 4, style: 'kiosk' })
+  scene.add(deskPoster(-12, -36.62, 'safety'), deskPoster(12, -36.62, 'learn'))
+  spot('booth-safety', -12, -34.3, 1.9, 'Safety desk', 'The one rule that keeps a wallet safe, and the tricks scammers use to get round it. A one-minute lesson for your CV.', undefined, 'Start the lesson')
+  spot('booth-learn', 12, -34.3, 1.9, 'Lessons desk', 'Free Web3 lessons with Zahra: short, simple and in plain words. Each one you pass goes on your CV.', undefined, 'Pick a lesson')
 
   const floor = addBuilding({ x: -48, z: 0, w: 12, d: 16, h: 6, door: 'px', title: 'Trade', subtitle: 'spot book', seed: 11, style: 'glass', mint: true, floors: 3 })
   spot('trade', floor.x, floor.z, 2.6, 'Trading floor', 'Buy and sell coins and tokens with in-game cash and practise sizing your trades.', 'trade', 'Open the book')
@@ -1254,4 +1259,43 @@ export function createWorld(options: {
       for (const screen of screens) drawScreen(screen, screen.key === 'unit' ? series.unit : series.meme)
     },
   }
+}
+
+/** The poster on the back wall of a campus desk: what the desk is for, in big type (one plane, one draw). */
+function deskPoster(x: number, z: number, kind: 'safety' | 'learn'): THREE.Mesh {
+  const c = document.createElement('canvas'); c.width = 768; c.height = 448
+  const g = c.getContext('2d')!
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4
+  const F = '"Inter Variable", Inter, system-ui, sans-serif'
+  const paint = (face?: HTMLImageElement) => {
+    const grd = g.createLinearGradient(0, 0, 0, 448)
+    grd.addColorStop(0, kind === 'safety' ? '#102a1f' : '#1a1430'); grd.addColorStop(1, kind === 'safety' ? '#07150f' : '#0d0a1a')
+    g.fillStyle = grd; g.fillRect(0, 0, 768, 448)
+    g.strokeStyle = '#e2bd72'; g.lineWidth = 8; g.strokeRect(14, 14, 740, 420)
+    g.textAlign = 'left'
+    if (kind === 'safety') {
+      // A shield with a lock.
+      g.fillStyle = '#17b866'; g.beginPath(); g.moveTo(130, 80); g.lineTo(215, 112); g.lineTo(215, 205); g.quadraticCurveTo(215, 290, 130, 330); g.quadraticCurveTo(45, 290, 45, 205); g.lineTo(45, 112); g.closePath(); g.fill()
+      g.fillStyle = '#062915'; g.fillRect(95, 190, 70, 60); g.lineWidth = 12; g.strokeStyle = '#062915'; g.beginPath(); g.arc(130, 190, 24, Math.PI, 0); g.stroke()
+      g.fillStyle = '#ffffff'; g.font = `900 64px ${F}`; g.fillText('SAFETY DESK', 250, 130)
+      g.fillStyle = '#4df5a3'; g.font = `800 40px ${F}`; g.fillText('Never share your', 250, 200); g.fillText('seed phrase.', 250, 248)
+      g.fillStyle = '#c9d6cf'; g.font = `600 30px ${F}`; g.fillText('Not to support. Not to anyone.', 250, 310)
+    } else {
+      if (face) { g.save(); g.beginPath(); g.arc(130, 200, 92, 0, Math.PI * 2); g.clip(); g.drawImage(face, 38, 108, 184, 184); g.restore() }
+      else { g.fillStyle = '#2b2346'; g.beginPath(); g.arc(130, 200, 92, 0, Math.PI * 2); g.fill() }
+      g.strokeStyle = '#e2bd72'; g.lineWidth = 8; g.beginPath(); g.arc(130, 200, 92, 0, Math.PI * 2); g.stroke()
+      g.fillStyle = '#ffffff'; g.font = `900 62px ${F}`; g.fillText('FREE LESSONS', 260, 130)
+      g.fillStyle = '#f3dc9f'; g.font = `800 40px ${F}`; g.fillText('Start here with', 260, 200); g.fillText('Zahra.', 260, 248)
+      g.fillStyle = '#d6d0e6'; g.font = `600 30px ${F}`; g.fillText('One minute each, for your CV.', 260, 310)
+    }
+    g.fillStyle = '#e2bd72'; g.font = `800 30px ${F}`; g.textAlign = 'center'
+    g.fillText(kind === 'safety' ? 'Step up · a one-minute lesson for your CV' : 'Step up and pick a lesson · free', 384, 392)
+    tex.needsUpdate = true
+  }
+  paint()
+  if (kind === 'learn') { const img = new Image(); img.onload = () => paint(img); img.src = '/notify/zahra-icon.png' }
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 1.46), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }))
+  m.position.set(x, 1.35, z)
+  m.userData.ghost = true
+  return m
 }

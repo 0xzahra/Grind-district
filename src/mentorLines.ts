@@ -49,19 +49,19 @@ export function biteCards(paragraphs: string[]): string[] {
 }
 
 /** Welcome tour: Web3 in two lines, then how to play. `spot` is the control that glows while she says it. */
+// Three cards only (owner, 2 Dec: "the onboarding is too much, make it simple"): what this is, how to move, the
+// one thing to do first. Everything else the player finds by playing.
 export const TOUR: Array<{ say: string; spot?: string }> = [
-  { say: 'Welcome to Grind District! I\u2019m Zahra. One minute, and I\u2019ll show you the one thing to do first.' },
-  { say: 'Here you learn Web3 by doing it. Pass a short lesson at Campus and it goes on your CV with a certificate you keep. Practice money only: nothing real is at risk.' },
-  { say: 'Move with the joystick, or W A S D on a computer. Drag to look around, pinch or scroll to zoom, or tap the ground to walk there.', spot: '#stick' },
-  { say: 'Your next step always waits in this gold Next step button. Tap it and it takes you straight there.', spot: '#goal' },
-  { say: 'Step one is Campus, just north of the plaza. I\u2019ll ask three quick questions, then teach your first lesson. It takes about a minute.' },
-  { say: 'Pass it, and the course appears on your CV with a certificate. Open them any time from Profile in the menu. Minting the certificate on NEAR is optional.', spot: '#rail-toggle' },
-  { say: 'The rest of the city, from jobs and trading to shops and the park, is there whenever you want it. One rule: never share your seed phrase. Ready?' },
+  { say: 'Welcome to Grind District! I\u2019m Zahra. Here you learn Web3 by doing it: pass a one-minute lesson and it goes on your CV with a certificate. Practice money only.' },
+  { say: 'Walk with the joystick, or W A S D on a computer. Drag to look around. The gold Next step button always shows what to do next.', spot: '#stick' },
+  { say: 'Your first lesson is with me at Campus, just north of here. One rule in this city: never share your seed phrase. Ready?' },
 ]
 
 /** Lines Zahra says outside the lessons. */
 export const LINES = {
   hello: 'Hi, I\u2019m Zahra, your guide here at Campus. I help everyone find their feet in Web3. Want a quick tour, or shall we start your next lesson?',
+  /** First visit (no lesson passed yet): what this place is, what they get, and the one step, in plain words. */
+  helloNew: 'Hi, I\u2019m Zahra! This is Campus, where you learn Web3 one short lesson at a time. Each one takes a minute, and passing it puts it on your CV with a certificate. Shall we do your first one now?',
   helloDone: 'Hi again! You\u2019ve done every lesson I teach out here. Campus has the rest, and Career has your next move. Want the tour again?',
   intro: "Hi, I'm Zahra. Are you new to crypto (a Normie) or already a Homie? Three quick questions and I'll start you at the right lesson.",
   homie: 'Homie. Nice. Everyone in this city still starts at World 1, so it should go fast for you.',
