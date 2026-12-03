@@ -7,6 +7,9 @@ import './glass.css'
 // The game's typeface: the system face on Apple devices (San Francisco), and Inter, the open typeface drawn to
 // the same model, everywhere else. Bundled, so Android and Windows see the same clean letters.
 import '@fontsource-variable/inter/index.css'
+// The brand face for titles, keys and labels (owner, 3 Dec: rich, bold, appealing): Outfit, bold weights only.
+import '@fontsource/outfit/latin-700.css'
+import '@fontsource/outfit/latin-800.css'
 import { mountMenu, hasAccountSession } from './menu.ts'
 import { loadSave } from './state.ts'
 import { startTracking } from './track.ts'

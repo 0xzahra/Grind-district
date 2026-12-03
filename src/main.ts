@@ -488,6 +488,8 @@ const apiAgents = createRemoteAgents(scene)
     // Lite (low-end phones) draws as Low whatever the saved setting, at 1x, with one lamp light.
     const lite = liteOn()
     const graphics = lite ? 'low' : getSave().graphics
+    // The page knows the graphics level too: the glass panels blur the city only on Medium and High.
+    document.documentElement.dataset.gfx = graphics
     const dpr = window.devicePixelRatio || 1
     const coarseDev = matchMedia('(pointer: coarse)').matches
     // Each tier must look and cost visibly different. Phones: 1x / 1.25x / 1.5x; desktops: 1x / 1.5x / 2x.
