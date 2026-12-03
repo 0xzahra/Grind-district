@@ -227,6 +227,45 @@ const ART: Record<SkillId, Card> = {
       + '<path d="M62 38q8-6 14-2" stroke="#e6edf5" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M73.5 33.8l3 2.4-3.6 1.2z" fill="#e6edf5"/>'
       + sparkle(98, 24, 2.6, 0.6) + sparkle(20, 60, 2, 0.5),
   },
+  marketCaps: {
+    // The whole market as one ring: Bitcoin's orange slice, Ether's blue, the rest green, with a rising line.
+    bg: ['#0c2418', '#1d5a3a'], glow: '#9ff5c8', pat: 'grid', draw: (d) => floor(d, 60, 68, 30)
+      + `<circle cx="48" cy="40" r="20" fill="none" stroke="${d.lin([[0, '#5fe39b'], [1, '#17a35c']], 0, 0, 1, 1)}" stroke-width="10"/>`
+      + '<path d="M48 20A20 20 0 0 1 67.5 44.5" fill="none" stroke="#f7931a" stroke-width="10"/>'
+      + '<path d="M67.5 44.5A20 20 0 0 1 56 58.3" fill="none" stroke="#7b8fe8" stroke-width="10"/>'
+      + '<circle cx="48" cy="40" r="11" fill="#0c2418"/><path d="M44 40h8M48 36v8" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>'
+      + '<path d="M74 56l8-8 6 4 12-16" stroke="#ffe08a" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M96 34l5-1-1 5z" fill="#ffe08a"/>'
+      + sparkle(98, 20, 2.6, 0.6) + sparkle(22, 62, 2, 0.5),
+  },
+  flowRead: {
+    // Volume bars under glowing liquidation bands: where the forced exits sit.
+    bg: ['#1a0f2a', '#3c1f5a'], glow: '#ffb86b', pat: 'lines', draw: (d) => floor(d, 60, 70, 36)
+      + `<rect x="18" y="18" width="84" height="7" rx="3.5" fill="${d.lin([[0, '#ff5d5d', 0], [0.5, '#ff7a45'], [1, '#ff5d5d', 0]], 0, 0, 1, 0)}"/>`
+      + `<rect x="18" y="31" width="84" height="4" rx="2" fill="${d.lin([[0, '#ffd166', 0], [0.5, '#ffd166', 0.8], [1, '#ffd166', 0]], 0, 0, 1, 0)}"/>`
+      + `<rect x="18" y="56" width="84" height="6" rx="3" fill="${d.lin([[0, '#4cc9f0', 0], [0.5, '#4cc9f0', 0.75], [1, '#4cc9f0', 0]], 0, 0, 1, 0)}"/>`
+      + [[24, 14], [32, 20], [40, 10], [48, 26], [56, 18], [64, 32], [72, 22], [80, 12], [88, 28], [96, 16]].map(([x, h]) => `<rect x="${x - 3}" y="${66 - h}" width="6" height="${h}" rx="1.5" fill="${h > 24 ? '#5fe39b' : '#b9a6e8'}" opacity=".9"/>`).join('')
+      + '<path d="M18 46l12-6 10 4 12-12 10 6 12-10 10 8 12-14" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+      + sparkle(100, 46, 2.4, 0.6),
+  },
+  topDown: {
+    // Three frames zooming in, weekly to daily to hourly, with a magnifier on a candle.
+    bg: ['#0f1c33', '#24406e'], glow: '#9fd0ff', pat: 'hex', draw: (d) => floor(d, 60, 70, 34)
+      + '<rect x="16" y="14" width="70" height="50" rx="5" fill="#ffffff" opacity=".1" stroke="#cfe3ff" stroke-opacity=".5"/>'
+      + '<rect x="28" y="22" width="48" height="34" rx="4" fill="#ffffff" opacity=".12" stroke="#cfe3ff" stroke-opacity=".6"/>'
+      + `<rect x="38" y="29" width="28" height="20" rx="3" fill="${d.lin([[0, '#fffaf0'], [1, '#e6ddc8']], 0, 0, 0, 1)}"/>`
+      + [[43, 38, 44, 33, 1], [49, 42, 36, 32, 1], [55, 36, 40, 33, 0], [61, 40, 34, 31, 1]].map(([x, o, c, h, up]) => `<path d="M${x} ${h}v14" stroke="#6b7684" stroke-width=".8"/><rect x="${x - 2}" y="${Math.min(o, c)}" width="4" height="${Math.abs(o - c) + 1}" fill="${up ? '#17a35c' : '#e5484d'}"/>`).join('')
+      + `<circle cx="84" cy="50" r="11" fill="none" stroke="${d.lin([[0, '#ffe7a8'], [1, '#c8912e']], 0, 0, 1, 1)}" stroke-width="3.5"/><path d="M92 58l8 8" stroke="#c8912e" stroke-width="4.5" stroke-linecap="round"/>`
+      + sparkle(102, 22, 2.6, 0.6) + sparkle(14, 58, 2, 0.5),
+  },
+  cycleRisk: {
+    // A green bull arrow up, a red bear arrow down, and a gold shield with a tick: survive both.
+    bg: ['#231a0c', '#5a4320'], glow: '#ffe2a8', pat: 'dots', draw: (d) => floor(d, 60, 70, 36)
+      + `<path d="M22 56l14-16 8 6 14-18" stroke="${d.lin([[0, '#5fe39b'], [1, '#17a35c']], 0, 0, 1, 0)}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M52 24l9-1-2 9z" fill="#17a35c"/>`
+      + `<path d="M66 26l12 14 8-4 12 18" stroke="${d.lin([[0, '#ff8a8a'], [1, '#d93b40']], 0, 0, 1, 0)}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 58l-9 0 6-7z" fill="#d93b40"/>`
+      + `<path d="M60 36l11 4v8c0 7-5 11-11 13-6-2-11-6-11-13v-8z" fill="${d.lin([[0, '#ffe7a8'], [1, '#c8912e']], 0, 0, 0, 1)}" stroke="#7a561a" stroke-width=".8"/>`
+      + '<path d="M55 47l4 4 7-7" stroke="#5a3d0c" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+      + sparkle(96, 20, 2.6, 0.6) + sparkle(20, 24, 2, 0.5),
+  },
   records: {
     bg: ['#2a2014', '#5a4426'], glow: '#ffe2a8', pat: 'lines', draw: (d) => floor(d, 60, 70, 34)
       + `<path d="M24 24c12-4 24-2 36 4v38c-12-6-24-8-36-4z" fill="${d.lin([[0, '#fff8ea'], [1, '#e6d6b4']], 0, 0, 1, 0)}"/>`

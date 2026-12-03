@@ -41,11 +41,14 @@ const big = (v: number) => (v >= 1e9 ? `$${(v / 1e9).toFixed(2)}B` : v >= 1e6 ? 
 const pct = (v: number) => `${v >= 0 ? '+' : ''}${v.toFixed(Math.abs(v) >= 100 ? 0 : 1)}%`
 const age = (iso: string) => { const h = (Date.now() - Date.parse(iso)) / 3_600_000; return !Number.isFinite(h) ? '' : h < 1 ? `${Math.max(1, Math.round(h * 60))} min old` : h < 48 ? `${Math.round(h)} h old` : `${Math.round(h / 24)} days old` }
 /** Token pictures from CoinGecko's own image hosts only. */
-const safePic = (u: string) => (/^https:\/\/(coin-images\.coingecko\.com|assets\.coingecko\.com|assets\.geckoterminal\.com)\//.test(u) ? u : '')
+const safePic = (u: string) => (/^https:\/\/(coin-images\.coingecko\.com|assets\.coingecko\.com|assets\.geckoterminal\.com|financialmodelingprep\.com\/image-stock)\//.test(u) ? u : '')
+/** A company's real logo for a tokenized stock (by its share ticker); the letter shows if there is none. */
+const stockLogo = (ticker: string) => (/^[A-Z]{1,6}([.-][A-Z])?$/.test(ticker) ? `https://financialmodelingprep.com/image-stock/${ticker.replace('.', '-')}.png` : '')
 const pic = (src: string, sym: string, cls = 'sd-pic') => {
   const s = safePic(src)
-  if (s) { const i = el('img', '', cls); i.src = s; i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; i.referrerPolicy = 'no-referrer'; return i }
-  return el('span', sym.slice(0, 1) || '?', `${cls} sd-pic-letter`)
+  const letter = () => el('span', sym.slice(0, 1) || '?', `${cls} sd-pic-letter`)
+  if (s) { const i = el('img', '', `${cls} sd-pic-real`); i.src = s; i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; i.referrerPolicy = 'no-referrer'; i.onerror = () => i.replaceWith(letter()); return i }
+  return letter()
 }
 /** A quick risk read from the list data alone (the full check opens with the token). */
 const quickRisk = (p: Pool): 'high' | 'mid' | 'low' => { const h = (Date.now() - Date.parse(p.created)) / 3_600_000; return h < 24 || p.liq < 50_000 ? 'high' : h < 168 || p.liq < 250_000 ? 'mid' : 'low' }
@@ -159,7 +162,7 @@ export function renderSolDesk(finish: (m: string) => void, courses: (ids: SkillI
     const top = el('span', '', 'sd-top'); top.append(el('b', x.ticker), x.premium == null ? el('em', 'No pool yet', 'sd-risk mid') : el('em', `${x.premium >= 0 ? '+' : ''}${x.premium.toFixed(2)}% vs share`, `sd-risk ${Math.abs(x.premium) <= 1 ? 'low' : Math.abs(x.premium) <= 3 ? 'mid' : 'high'}`))
     words.append(top, el('small', `${x.name}${x.liq ? ` · pool ${big(x.liq)}` : ''}`))
     const right = el('span', '', 'sd-right'); right.append(el('b', price(x.dex ?? x.ref ?? 0)), el('small', x.ref ? `share ${price(x.ref)}` : '', 'flat'))
-    b.append(pic(x.icon, x.ticker), words, right)
+    b.append(pic(x.icon || stockLogo(x.ticker), x.ticker), words, right)
     b.onclick = () => openToken(x.addr, finish, net)
     return b
   }
@@ -224,7 +227,7 @@ export function openToken(mint: string, finish: (m: string) => void, net: Net = 
 
   let side: 'buy' | 'sell' = 'buy', amount = 25, frac = 0.5
   const paint = (t: Token) => {
-    title.replaceChildren(pic(t.image, t.sym, 'ac-pic big'), words)
+    title.replaceChildren(pic(t.image || (t.stock ? stockLogo(t.stock.ticker) : ''), t.sym, 'ac-pic big'), words)
     kick.textContent = t.stock ? `${t.stock.name.slice(0, 26)} · tokenized stock` : `${t.name.slice(0, 28)} · ${N.name}`; name.textContent = t.stock ? `${t.stock.ticker} · ${t.sym}` : t.sym || 'Token'
     const hold = holdings(net)[t.mint]
     const top = el('div', '', 'sd-pricebar')

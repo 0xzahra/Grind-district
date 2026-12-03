@@ -49,9 +49,11 @@ const chart = async (id: string) => (await api<{ closes?: number[] }>(`op=cg-cha
 
 const credit = () => { const p = el('p', '', 'ac-credit'); const a = el('a', 'Price data by CoinGecko'); a.href = 'https://www.coingecko.com/'; a.target = '_blank'; a.rel = 'noopener'; p.append(a); return p }
 const coinPic = (thumb: string, sym: string, cls = 'ac-pic') => {
-  const t = safeThumb(thumb)
-  if (t) { const i = el('img', '', cls); i.src = t; i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; i.referrerPolicy = 'no-referrer'; return i }
-  return el('span', sym.slice(0, 1) || '?', `${cls} ac-pic-letter`)
+  // CoinGecko's small picture (sharp on phones) rather than the tiny thumbnail; the letter if it fails to load.
+  const t = safeThumb(thumb).replace('/thumb/', '/small/')
+  const letter = () => el('span', sym.slice(0, 1) || '?', `${cls} ac-pic-letter`)
+  if (t) { const i = el('img', '', `${cls} ac-pic-real`); i.src = t; i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; i.referrerPolicy = 'no-referrer'; i.onerror = () => i.replaceWith(letter()); return i }
+  return letter()
 }
 
 /** The "More coins" block under the Spot search: CoinGecko results for the typed name or symbol. */
@@ -138,7 +140,10 @@ export function openCoin(c: Found, finish: (m: string) => void): void {
   const go = el('button', '', 'gm-key gm-go ac-go'); go.type = 'button'
   const shareKey = el('button', '', 'gm-key gm-ghost ac-share'); shareKey.type = 'button'
   const fine = el('p', 'Practice trade with in-game cash at the live price. Not real crypto, never a top-up. Not financial advice.', 'gm-sub ac-fine')
-  card.append(head, big, meta, cv, tiles, seg, amts, input, go, shareKey, fine, credit())
+  // The full analysis: fundamental, technical, timeframes, volume, sentiment, contract, macro, risk and psychology.
+  const deep = el('button', 'Full analysis ›', 'gm-key gm-ghost an-open'); deep.type = 'button'
+  deep.onclick = () => { close(); void import('./analysis.ts').then((m) => m.openAnalysis(c.id, () => openCoin(c, finish), finish)) }
+  card.append(head, big, meta, cv, deep, tiles, seg, amts, input, go, shareKey, fine, credit())
   shade.append(card); document.body.append(shade)
 
   let q: Quote | null = null, closes: number[] = []

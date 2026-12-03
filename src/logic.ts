@@ -42,6 +42,8 @@ export const SKILL_ORDER = [
   'solCheck',
   // Added 2 Dec (World 4 deep dive): Coinbase's tokenized stocks on Base, as the Trade > Base desk shows them.
   'stockTokens',
+  // Added 3 Dec (World 5 deep dives): reading the market, as each coin's Full analysis and the Market pulse do.
+  'marketCaps', 'flowRead', 'topDown', 'cycleRisk',
 ] as const
 
 export type SkillId = (typeof SKILL_ORDER)[number]
@@ -60,6 +62,10 @@ export const SKILL_META: Record<SkillId, { title: string; cv: string }> = {
   liquidity: { title: 'Liquidity pools', cv: 'Liquidity pools — a swap moves the ratio, and providing liquidity takes inventory risk' },
   swapFees: { title: 'Hidden swap fees', cv: 'Hidden swap fees — prices a DEX swap from the receipt: pool fee, price impact, hook fees and gas' },
   solCheck: { title: 'Check a Solana token', cv: 'Check a Solana token — reads the mint and freeze authority, Token-2022 extras, pool liquidity and lock, age and holders before buying' },
+  marketCaps: { title: 'TOTAL, TOTAL2, TOTAL3 and dominance', cv: 'Market structure — reads TOTAL, TOTAL2, TOTAL3, Bitcoin and stablecoin dominance and the rotation between them' },
+  flowRead: { title: 'Volume, liquidity and liquidation maps', cv: 'Order flow — reads volume against its average, liquidity and slippage, liquidation heatmaps, open interest and funding' },
+  topDown: { title: 'Analyse a coin top-down', cv: 'Full analysis — fundamental, technical, top-down timeframes, sentiment, contract security and macro, written as a plan' },
+  cycleRisk: { title: 'Bull or bear: risk and your head', cv: 'Risk and psychology — sizes positions from the stop, runs a bull and bear checklist, and resists FOMO, revenge trading and fake PnL' },
   stockTokens: { title: 'Tokenized stocks', cv: 'Tokenized stocks — explains what a stock token on Base gives and does not give, checks the official contract, the gap to the share price, liquidity and market hours' },
   wallets: { title: 'Wallet safety & seed phrases', cv: 'Wallet safety — keeps the seed phrase offline and never shares it' },
   explorer: { title: 'Reading a block explorer (Basescan)', cv: 'Block explorers — verifies a payment by its hash on Basescan' },

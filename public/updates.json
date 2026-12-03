@@ -874,6 +874,12 @@
       "title": "A smoother city: daily quests, window seats and walkable stations",
       "body": "Daily quests have their own key in the menu, grouped with the rest. Ride the train in a window seat, walk right up to each station's ticket hall and stairs, and tap the ground to walk. Profiles show whole avatars, Balance has a new look, the Pitch booth is livelier and cabs no longer get stuck.",
       "go": "quests"
+    },
+    {
+      "id": "u1203-full-analysis",
+      "title": "New: full analysis on every coin, and the Market pulse",
+      "body": "Every coin now shows its real logo and a Full analysis key: fundamental, technical, timeframes, volume, sentiment, contract security, macro, risk and trading psychology, from live data. Trade > Spot opens with the Market pulse (TOTAL, TOTAL2, TOTAL3, Bitcoin dominance, Fear & Greed and a bull or bear checklist), and Campus has four new lessons on reading the market.",
+      "go": "panel:trade"
     }
   ]
 }

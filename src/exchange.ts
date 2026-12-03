@@ -172,7 +172,16 @@ function h<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): 
   if (text) n.textContent = text
   return n
 }
-const icon = (a: Asset): HTMLElement => { const n = h('span', 'xch-ico', a.id === 'usd' ? '$' : a.sym[0]); n.style.setProperty('--tint', a.tint); return n }
+// Each listed coin's real logo (from CoinGecko, kept in public/coins so it loads fast and never breaks).
+const LOGOS = new Set(['btc', 'eth', 'sol', 'xrp', 'link', 'near', 'sui', 'avax', 'dot', 'doge', 'shib', 'pepe', 'wif', 'bonk', 'ada', 'ltc', 'bch', 'uni', 'aave', 'atom', 'arb', 'op', 'apt', 'fil', 'xlm', 'hbar', 'icp', 'etc', 'pol', 'inj', 'usdt', 'usdc'])
+export const coinLogo = (id: string): string => (LOGOS.has(id) ? `/coins/${id}.png` : '')
+const icon = (a: Asset): HTMLElement => {
+  const logo = coinLogo(a.id)
+  const n = h('span', logo ? 'xch-ico has-logo' : 'xch-ico', logo ? '' : a.id === 'usd' ? '$' : a.sym[0])
+  n.style.setProperty('--tint', a.tint)
+  if (logo) { n.style.backgroundImage = `url(${logo})`; n.setAttribute('aria-hidden', 'true') }
+  return n
+}
 
 export function renderExchange(desk: 'unit' | 'meme', hooks: { finish: (message: string, rankedUp?: RankId) => void }): { el: HTMLElement; paint: () => void } {
   startTape()
@@ -257,6 +266,14 @@ export function renderExchange(desk: 'unit' | 'meme', hooks: { finish: (message:
     }, 'tf')
     tfs.hidden = !isLive(a)
     wrap.append(head, priceRow, tfs, frame, credit, stamp)
+    // Listed coins open their full analysis (CoinGecko data): fundamental, technical, sentiment, macro and more.
+    void import('./analysis.ts').then((m) => {
+      const id = m.CG_ID[a.id]
+      if (!id) return
+      const deep = h('button', 'gm-key gm-ghost an-open', `Full analysis of ${a.sym} ›`) as HTMLButtonElement; deep.type = 'button'
+      deep.onclick = () => m.openAnalysis(id, undefined, (msg) => hooks.finish(msg))
+      wrap.append(deep)
+    })
     live.push(() => {
       const d = change(a), real = isLive(a), p = priceOf(a)
       price.textContent = coinPrice(p)
@@ -415,7 +432,16 @@ export function renderExchange(desk: 'unit' | 'meme', hooks: { finish: (message:
       for (const g of pane.querySelectorAll<HTMLElement>('.xch-list h3.xch-group')) { let n = g.nextElementSibling as HTMLElement | null, any = false; while (n && !n.matches('h3')) { if (!n.hidden) any = true; n = n.nextElementSibling as HTMLElement | null } g.hidden = !any }
     }
     search.oninput = () => { spotQuery = search.value; filter(); more.set(spotQuery) }
-    pane.append(portfolio(), search, more.box, strip, quote(a, a.name, a.sym))
+    // The Market pulse: the whole market in one line (TOTAL, BTC dominance, Fear & Greed); tap for the full reading.
+    const pulse = h('button', 'an-strip') as HTMLButtonElement; pulse.type = 'button'
+    pulse.append(h('b', '', 'Market pulse'), h('span', '', 'Loading…'))
+    pulse.onclick = () => void import('./analysis.ts').then((m) => m.openMarketPulse())
+    void import('./analysis.ts').then((m) => m.loadGlobal()).then((g) => {
+      if (!g) { pulse.lastElementChild!.textContent = 'TOTAL · TOTAL2 · TOTAL3 · BTC dominance'; return }
+      const T = (v: number) => (v >= 1e12 ? `$${(v / 1e12).toFixed(2)}T` : `$${(v / 1e9).toFixed(0)}B`)
+      pulse.lastElementChild!.textContent = `TOTAL ${T(g.total)} · BTC.D ${g.btcD.toFixed(1)}%${g.fng ? ` · ${g.fng.label} ${g.fng.value}` : ''}`
+    })
+    pane.append(portfolio(), pulse, search, more.box, strip, quote(a, a.name, a.sym))
     requestAnimationFrame(filter)
     if (spotQuery.trim().length >= 2) more.set(spotQuery)
     if (locked(a)) pane.append(note(`${a.sym} opens at ${rankLabel(a)}. Keep climbing the ladder to trade it.`))
