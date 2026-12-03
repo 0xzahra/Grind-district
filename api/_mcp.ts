@@ -18,7 +18,7 @@ import { baseStocks, basePools, baseTokenCheck, BASE_CREDIT } from './_cgBase.js
 // The market tools read the game's own edge-cached endpoints first (the same answers players see, cached at the
 // edge so a burst of AI calls never hits CoinGecko's rate limit), and fall back to reading the data directly.
 async function viaEdge<T>(q: string): Promise<T | null> {
-  try { const r = await fetch(`${SITE}/api/track?${q}`, { signal: AbortSignal.timeout(9000), headers: { accept: 'application/json' } }); return r.ok ? await r.json() as T : null } catch { return null }
+  try { const r = await fetch(`${SITE}/api/track?${q}`, { signal: AbortSignal.timeout(9000), headers: { accept: 'application/json', 'user-agent': 'GrindDistrictMCP/1.0' } }); if (!r.ok) console.warn('[mcp] edge', r.status, q.slice(0, 40)); return r.ok ? await r.json() as T : null } catch (e) { console.warn('[mcp] edge failed', String(e).slice(0, 120), q.slice(0, 40)); return null }
 }
 type PoolsOf<F extends (...a: never[]) => Promise<unknown>> = NonNullable<Awaited<ReturnType<F>>>
 
