@@ -129,9 +129,14 @@ const dur = (min: number): string => {
 }
 
 /** Hand type: how the player behaves when a position goes against them. */
-export function handType(r: PersonaRecord): Trait {
+export function handType(r: PersonaRecord, passed = 0): Trait {
   const s = r.spot
   const samples = s.sells + s.dips
+  // A player who learns but has not traded yet is read from that (owner, 3 Dec: traits stayed unread after
+  // ten courses). Trading later replaces it with the real reading.
+  if (s.sells < 3 && s.dips < 2 && passed >= 2 && s.buys + s.sells < 3) {
+    return { id: 'hands', label: 'Hands', value: 'Patient (studies before trading)', icon: '🧘', confidence: 'low', why: [`${plural(passed, 'course')} passed before ${s.sells ? `only ${plural(s.sells, 'sale')}` : 'any practice sale'}.`], unlock: 'Close three practice trades and this reads how you hold through a dip.' }
+  }
   if (s.sells < 3 && s.dips < 2) {
     return { id: 'hands', label: 'Hands', value: 'Not read yet', icon: '✋', confidence: 'low', why: [`${plural(s.sells, 'sale')} so far.`], unlock: 'Make a few practice trades and close some: buy, hold, sell. The reading starts after three sales.' }
   }
@@ -152,12 +157,14 @@ export function handType(r: PersonaRecord): Trait {
 }
 
 /** Trader type by time frame, and risk appetite. */
-export function traderType(r: PersonaRecord): Trait[] {
+export function traderType(r: PersonaRecord, passed = 0): Trait[] {
   const s = r.spot, p = r.perps
   const holds = [...s.holds, ...p.holds]
   const trades = s.buys + s.sells + s.converts + p.opens
   const out: Trait[] = []
-  if (trades < 4) {
+  if (trades < 4 && passed >= 2) {
+    out.push({ id: 'style', label: 'Trading style', value: 'Learner first (not trading yet)', icon: '🎓', confidence: 'low', why: [`${plural(trades, 'practice trade')} so far, ${plural(passed, 'course')} passed.`], unlock: 'Trade on the practice desk a few times and this reads your time frame.' })
+  } else if (trades < 4) {
     out.push({ id: 'style', label: 'Trading style', value: 'Not read yet', icon: '📈', confidence: 'low', why: [`${plural(trades, 'trade')} so far.`], unlock: 'Trade on the practice desk a few times. Time frame and risk read from four trades.' })
   } else {
     const med = median(holds)
@@ -187,6 +194,8 @@ export function traderType(r: PersonaRecord): Trait[] {
     else if (size >= 0.6 || lev >= 5 || memeShare >= 0.25) { value = 'Aggressive'; icon = '🔥' }
     else { value = 'Balanced'; icon = '⚖️' }
     out.push({ id: 'risk', label: 'Risk appetite', value, icon, confidence: conf(buys + p.opens, 6, 15), why })
+  } else if (passed >= 2) {
+    out.push({ id: 'risk', label: 'Risk appetite', value: 'Careful (learns before risking)', icon: '🛡️', confidence: 'low', why: ['Fewer than three buys or perpetuals.', `${plural(passed, 'course')} passed first.`], unlock: 'Buy a few coins or open a practice perpetual and this reads how much risk you take.' })
   } else {
     out.push({ id: 'risk', label: 'Risk appetite', value: 'Not read yet', icon: '⚖️', confidence: 'low', why: ['Fewer than three buys or perpetuals.'], unlock: 'Buy a few coins or open a practice perpetual. Big caps, alts and memes all count.' })
   }
@@ -431,7 +440,8 @@ const ADJ: Record<string, string> = {
 
 /** The whole reading. */
 export function readPersona(r: PersonaRecord, f: PersonaFacts, now = Date.now()): Persona {
-  const traits = [handType(r), ...traderType(r), ...rhythm(r, now), learning(r, f), ...lifestyle(r)]
+  const passedN = Object.values(f.skills).filter((s) => s?.passed).length
+  const traits = [handType(r, passedN), ...traderType(r, passedN), ...rhythm(r, now), learning(r, f), ...lifestyle(r)]
   const read = traits.filter((t) => t.value !== 'Not read yet')
   const val: Record<string, string> = Object.fromEntries(read.map((t) => [t.id, t.value]))
   const rs = roles(r, f), ns = niches(r, f)

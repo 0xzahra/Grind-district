@@ -196,8 +196,27 @@ export function createMentorCard(hooks: MentorHooks) {
     let lit: Element | null = null
     const light = (sel?: string) => { lit?.classList.remove('tour-spot'); lit = sel ? document.querySelector(sel) : null; lit?.classList.add('tour-spot'); if (sel === '#goal') lit?.classList.remove('folded') }
     // Seen only once the player finishes or skips it (a tour cut short by a reload shows again next time).
-    const end = (_done: boolean) => { try { localStorage.setItem(TOUR_KEY, '1') } catch { /* private mode */ } light(); root.classList.remove('tour-up'); close() }
+    // The tour moves on by itself (owner, 3 Dec: the card stayed up too long): each step stays for its reading time,
+    // the last one closes itself, and walking off (keys or joystick) after the first step ends it too.
+    let auto = 0
+    const stopAuto = () => { window.clearTimeout(auto); auto = 0 }
+    const walk = (e: Event) => {
+      if (e.type === 'keydown' && !/^(w|a|s|d|arrowup|arrowdown|arrowleft|arrowright)$/i.test((e as KeyboardEvent).key)) return
+      if (!root.querySelector('.mentor-timer')) { window.removeEventListener('keydown', walk); stick?.removeEventListener('pointerdown', walk); return }
+      if (Number(root.dataset.tourStep || 0) < 1) return
+      end(true)
+    }
+    const stick = document.getElementById('stick')
+    window.addEventListener('keydown', walk)
+    stick?.addEventListener('pointerdown', walk)
+    const end = (_done: boolean) => {
+      stopAuto(); window.removeEventListener('keydown', walk); stick?.removeEventListener('pointerdown', walk); delete root.dataset.tourStep
+      try { localStorage.setItem(TOUR_KEY, '1') } catch { /* private mode */ } light(); root.classList.remove('tour-up'); close()
+    }
+    const readMs = (say: string) => Math.min(8000, Math.max(4500, 1800 + say.split(/\s+/).length * 230))
     const show = (i: number) => {
+      stopAuto()
+      root.dataset.tourStep = String(i)
       const step = TOUR[i]!
       const [head, dots] = shell(`Welcome tour \u00b7 ${i + 1} of ${TOUR.length}`, TOUR.length, i)
       head.querySelector('.mentor-x')?.addEventListener('click', () => { dismissed = true; end(false) })
@@ -211,7 +230,14 @@ export function createMentorCard(hooks: MentorHooks) {
         nav.append(i ? btn('Back', 'ghost', () => show(i - 1)) : btn('Skip tour', 'ghost', () => end(false)))
         nav.append(btn('Next', 'primary', () => show(i + 1)))
       }
-      root.replaceChildren(head, dots, h('p', 'mentor-say', step.say), nav)
+      const ms = readMs(step.say) + (last ? 2500 : 0)
+      const bar = h('div', 'mentor-timer'); const fill = h('i'); bar.append(fill)
+      fill.style.transitionDuration = `${ms}ms`
+      root.replaceChildren(head, dots, h('p', 'mentor-say', step.say), nav, bar)
+      requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = '100%' }))
+      // Any tap on the card (a button, or reading closely) hands control back: the timer stops.
+      root.addEventListener('pointerdown', stopAuto, { once: true })
+      auto = window.setTimeout(() => { if (!root.isConnected || root.hidden) return; if (last) end(true); else show(i + 1) }, ms)
       ;(nav.lastElementChild as HTMLButtonElement | null)?.focus({ preventScroll: true })
     }
     show(0)

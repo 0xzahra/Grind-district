@@ -4051,6 +4051,9 @@ html[data-ui='light'] #gd-modal .pt-flag, html[data-ui='light'] #gd-modal .pt-er
 #gd-modal .rp-list { margin: 0; padding-left: 18px; display: grid; gap: 3px; font-size: 13.5px; }
 #gd-modal .rp-quotes p { margin: 0 0 4px; font-size: 13.5px; font-style: italic; color: rgba(246, 241, 230, 0.85); }
 #gd-modal .rp-note { margin-top: 10px; }
+#gd-modal .rp-resident { display: grid; gap: 3px; margin-top: 10px; padding: 9px 12px; border-radius: 12px; background: rgba(120, 170, 255, 0.14); border: 1px solid rgba(120, 170, 255, 0.4); }
+#gd-modal .rp-resident b { font-size: 0.92rem; }
+#gd-modal .rp-resident span { font-size: 0.8rem; opacity: 0.85; line-height: 1.35; }
 @media (max-width: 420px) { #gd-modal .rp-top { grid-template-columns: 104px 1fr; } }
 html[data-ui='light'] #gd-modal .rp-fact { background: rgba(0, 0, 0, 0.04); }
 html[data-ui='light'] #gd-modal .rp-fact span { color: #6b655a; }
@@ -6581,3 +6584,18 @@ html body #gd-modal .tq-prompt { letter-spacing: -0.01em !important; text-transf
 html body #gd-modal .tq-mpick { justify-content: flex-start; text-align: left; }
 .tq-flash { background: #123d27 !important; color: #e9fff2; }
 html[data-ui='light'] .tq-flash { background: #dcf5e6 !important; color: #0b3d22; }
+
+/* Bounty board (Influencer row): your posts, players' posts, residents' posts */
+.bb-lists { display: grid; gap: 8px; margin-top: 6px; }
+.bb-h { margin: 10px 0 2px; font-size: 0.9rem; letter-spacing: 0.02em; }
+.bb-post { padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); }
+.bb-post.bb-mine { border-color: rgba(233, 207, 142, 0.5); }
+.bb-post.bb-res { background: rgba(120, 170, 255, 0.08); border-color: rgba(120, 170, 255, 0.3); }
+.bb-who { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.bb-who small { opacity: 0.7; white-space: nowrap; }
+.bb-text { margin: 4px 0 0; line-height: 1.4; overflow-wrap: anywhere; }
+.bb-keys { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.bb-keys button { min-height: 34px; padding: 4px 12px; }
+/* Welcome tour: a thin bar shows how long each step stays before it moves on by itself */
+.mentor-timer { height: 3px; margin-top: 8px; border-radius: 3px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+.mentor-timer i { display: block; height: 100%; width: 0; background: #e9cf8e; transition-property: width; transition-timing-function: linear; }

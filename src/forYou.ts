@@ -302,9 +302,8 @@ export function paintForYou(card: HTMLElement): void {
     const another = el('button', 'fy-alt', list.length > 1 ? 'Another idea' : ''); another.type = 'button'
     another.hidden = list.length < 2
     another.addEventListener('click', (e) => { e.stopPropagation(); pick++; paintForYou(card) })
-    const nope = el('button', 'fy-nope', 'Not for me'); nope.type = 'button'
-    nope.addEventListener('click', (e) => { e.stopPropagation(); markNope(idea.id); paintForYou(card) })
-    keys.append(go, another, nope)
+    // No "Not for me" key (owner, 3 Dec): Another idea is the one way to move on.
+    keys.append(go, another)
     const parts: HTMLElement[] = [head, body, keys]
     if (p.building) { const b = el('p', 'fy-build'); b.append('Looks like you are building ', el('b', '', p.building), '.'); parts.splice(1, 0, b) }
     card.replaceChildren(...parts)

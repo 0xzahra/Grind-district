@@ -992,6 +992,12 @@
       "body": "Minting a certificate on Arbitrum, OP Mainnet, Polygon, BNB Chain and Robinhood Chain is paused while those contracts are replaced. Base and NEAR work as before, and your certificates themselves are unchanged.",
       "go": "panel:profile",
       "push": false
+    },
+    {
+      "id": "u1203-bounty-board-live",
+      "title": "New: a real bounty board, and residents who follow the clock",
+      "body": "The bounty board on Influencer Row now shows your own posts, posts from players in the city (cheer them or send a message) and a few from residents. Residents now say what they are really doing, following the city's day, and are clearly marked as city characters.",
+      "go": "panel:bounty"
     }
   ]
 }

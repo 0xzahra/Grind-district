@@ -16,6 +16,9 @@ const value = (t: { value: string }) => t.value
   check(!!handType(r).unlock, 'no trades: says how to unlock')
   check(traderType(r).every((t) => t.value === 'Not read yet'), 'no trades: style and risk not read')
   check(value(rhythm(r, NOW)[0]!) === 'Not read yet', 'no activity: rhythm not read')
+  // A learner who has not traded is read from the courses, not left blank (owner, 3 Dec).
+  check(/^Patient/.test(value(handType(r, 10))) && /^Learner first/.test(traderType(r, 10)[0]!.value) && /^Careful/.test(traderType(r, 10)[1]!.value), 'learner with no trades: hands, style and risk read from the courses')
+  check(value(handType(r, 1)) === 'Not read yet', 'one course and no trades: still not read')
   const p = readPersona(r, facts(), NOW)
   check(p.title === 'A story still being written', `blank title (got ${p.title})`)
   check(p.roles.length === 0 && p.niches.length === 0, 'blank: no roles or niches')

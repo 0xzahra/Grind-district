@@ -1,5 +1,6 @@
 import { liteOn } from './deviceTier.ts'
 import { speak } from './speech.ts'
+import { cityHour } from './cityClock.ts'
 import { steadyPlate } from './rig.ts'
 import * as THREE from 'three'
 import { createAvatar, type Avatar } from './avatars.ts'
@@ -267,23 +268,28 @@ export function createCrowd(scene: THREE.Scene, placeName: (x: number, z: number
   const talked: number[] = []
   const MOODS = ['upbeat', 'focused', 'tired', 'chatty', 'calm']
   const moodOf = (i: number) => MOODS[(i * 7 + Math.floor(Date.now() / 864e5)) % MOODS.length]!
+  // The routine follows the city's own clock (the sun the player sees), not the phone's clock.
   const routineNow = (i: number) => {
-    const h = new Date().getHours()
+    const h = cityHour()
     const per = persona(people[i]!)
-    if (h < 6) return 'Should be asleep, honestly'
+    if (h < 5) return 'Should be asleep, honestly'
+    if (h < 7) return 'Early start: coffee and a quick walk'
     if (h < 12) return `Work time: ${per.routine.split(',')[0]!.toLowerCase()}`
     if (h < 14) return 'Lunch break at Grind Café'
-    if (h < 16) return 'Off to lunch, then back to work'
-    if (h < 19) return `After work: ${(per.routine.split(',')[1] ?? ' a walk by the water').trim().toLowerCase()}`
+    if (h < 17) return `Back at work: ${per.routine.split(',')[0]!.toLowerCase()}`
+    if (h < 20) return `After work: ${(per.routine.split(',')[1] ?? ' a walk by the water').trim().toLowerCase()}`
+    if (h < 22) return 'Out with friends for the evening'
     return 'Heading home for the night'
   }
+  // What they are actually doing comes first; the routine fills in only while they are idle.
   const doing = (p: Person, i: number): string => {
-    if (freeWill) return `${moodOf(i)[0]!.toUpperCase()}${moodOf(i).slice(1)} · ${routineNow(i)}`
     const tgt = p.sim.spec.points[p.sim.index]
-    if (!still.has(i) && tgt) return `Heading to ${placeName(tgt.x, tgt.z)}`
     const partner = people.find((o, j) => j !== i && still.has(j) && Math.hypot(o.sim.x - p.sim.x, o.sim.z - p.sim.z) < 2.6)
-    if (partner) return `Chatting with ${persona(partner).name}`
-    return `Hanging out at ${placeName(p.sim.x, p.sim.z)}`
+    const now = !still.has(i) && tgt ? `Heading to ${placeName(tgt.x, tgt.z)}`
+      : partner ? `Chatting with ${persona(partner).name}`
+      : freeWill ? routineNow(i)
+      : `Hanging out at ${placeName(p.sim.x, p.sim.z)}`
+    return freeWill ? `${moodOf(i)[0]!.toUpperCase()}${moodOf(i).slice(1)} · ${now}` : now
   }
   return {
     // maxAlong: how far down the ray the tap can reach (the ground hit). Without it a tap on empty

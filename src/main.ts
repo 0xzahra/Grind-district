@@ -23,6 +23,8 @@ import { setMixerViewer, posedHuman, releaseHuman, type HumanModel, type Look } 
 import { createMentorCard, tourSeen } from './mentor.ts'
 import { nextStep } from './objective.ts'
 import { FREE_WILL_PRICE, buyFreeWill, ownsFreeWill, settleAway, markSeen } from './freeWill.ts'
+import { setCityPhase } from './cityClock.ts'
+import { attachBountyNet, receiveBounty } from './bountyBoard.ts'
 import { createAvatar, type Avatar } from './avatars.ts'
 import { loadSkinPermissions } from './skins.ts'
 import { NFT_COLLECTIONS_ENABLED } from './nft.ts'
@@ -358,6 +360,7 @@ const apiAgents = createRemoteAgents(scene)
   // a running clock, so phones opened onto a dark city.) GN night, Dusk and Auto in Settings still work as before.
   try { if (localStorage.getItem('gd.clock') === null) { localStorage.setItem('gd.clock', 'hold'); if (!forced) setTime('day') } } catch { /* private mode: the saved time stands */ }
   let dayPhase = phaseFor(getSave().timeOfDay)
+  setCityPhase(dayPhase)
   // Phones: extra sky/ground fill so figures never go silhouette-black on dim mobile screens.
   const phoneFill = new THREE.HemisphereLight(0xdfe6ee, 0x6b5a48, 0)
   phoneFill.visible = matchMedia('(pointer: coarse)').matches
@@ -2173,7 +2176,7 @@ const apiAgents = createRemoteAgents(scene)
     scene,
     me: identity(),
     onVisit: (v) => void import('./players.ts').then((m) => m.showVisitInvite(v, () => acceptVisit(v))),
-    onMarket: (m) => market.receive(m),
+    onMarket: (m) => { if (!receiveBounty(m)) market.receive(m) },
     getSelf: () => avatar.object,
     onLine: ({ from, text, self, audio }) => {
       const item = document.createElement('li')
@@ -2224,6 +2227,7 @@ const apiAgents = createRemoteAgents(scene)
     bar.append(txt, go); document.body.append(bar)
   })
   market.attach({ send: (m) => net.market(m), id: () => net.id() })
+  attachBountyNet({ send: (m) => net.market(m), id: () => net.id(), toast: (t) => ui.toast(t) })
 
   void import('./voice.ts').then((m) => m.mountVoice(chat, net, (t) => ui.toast(t), () => {
     if (!interiors.inside) return 'Voice notes are off on the street. Step inside a room to record.'
@@ -2307,7 +2311,7 @@ const apiAgents = createRemoteAgents(scene)
   const showNpcCard = (n: { name: string; trait: string; routine: string; doing: string }) => {
     npcCard?.remove()
     const c = document.createElement('div'); c.id = 'npc-card'; c.setAttribute('role', 'status')
-    const h = document.createElement('strong'); h.textContent = `${n.name} · ${n.trait}`
+    const h = document.createElement('strong'); h.textContent = `${n.name} · city resident · ${n.trait}`
     const d = document.createElement('div'); d.className = 'npc-doing'; d.textContent = n.doing
     // Career mentors say so on the card: tap them for a tip and the lesson they would set you next.
     void import('./residentProfile.ts').then((rp) => { const label = rp.mentorLabel(n.trait); if (label && c.isConnected) { const m = document.createElement('div'); m.className = 'npc-mentor'; m.textContent = `${label} · tap them for a tip`; h.after(m) } })
@@ -3360,6 +3364,7 @@ const apiAgents = createRemoteAgents(scene)
     if (lightAcc > 0.25) {
       lightAcc = 0
       world.setDaylight(dayPhase)
+      setCityPhase(dayPhase)
       seasons.apply(scene.fog instanceof THREE.FogExp2 ? scene.fog : null, world.sun, world.hemi, nightLevel)
       if (homes?.flying && scene.fog instanceof THREE.FogExp2) scene.fog.density *= 0.45 // clearer air up high
       if (clearAir !== 1 && scene.fog instanceof THREE.FogExp2) scene.fog.density *= clearAir // dev only: poster stills
@@ -3534,7 +3539,7 @@ const apiAgents = createRemoteAgents(scene)
         } else {
           const npc = crowd.nearInfo(pos.x, pos.z, 2.4)
           if (npc) passCard.update({
-            key: `n:${npc.name}`, kind: 'npc', name: npc.name, sub: npc.trait, line: npc.doing, hue: (npc.seed * 47) % 360,
+            key: `n:${npc.name}`, kind: 'npc', name: npc.name, sub: `City resident · ${npc.trait}`, line: npc.doing, hue: (npc.seed * 47) % 360,
             open: () => openResident(npc),
             extra: import('./residentProfile.ts').then((m) => m.mentorLabel(npc.trait)).catch(() => null),
           })

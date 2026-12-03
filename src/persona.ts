@@ -98,15 +98,21 @@ function money(r: PersonaRecord, label: string, detail: string): void {
   if (/^Bought /.test(label)) r.buys++
 }
 
-function onAct(kind: string, label: string, detail: string): void {
-  const r = rec(), now = new Date()
+function onAct(kind: string, label: string, detail: string, when?: number): void {
+  const r = rec(), now = new Date(when ?? Date.now())
   r.hours[now.getHours()] = (r.hours[now.getHours()] ?? 0) + 1
   r.days[now.getDay()] = (r.days[now.getDay()] ?? 0) + 1
   const dk = dateKey(now)
   if (r.active[r.active.length - 1] !== dk) r.active = [...r.active.filter((d) => d !== dk), dk].slice(-90)
   bump(r.kinds, kind)
-  r.lastSeen = Date.now()
-  if (kind === 'trade') {
+  r.lastSeen = Math.max(r.lastSeen, now.getTime())
+  if (kind === 'trade' && when !== undefined) {
+    // An old trade read from the log: count it and its kind of coin, but no prices (they have moved since).
+    const b = /^Bought (\S+)$/.exec(label), so = /^Sold (\S+)$/.exec(label)
+    if (b) { r.spot.buys++; const c = coinBySym(b[1]!); if (c) r.spot[c.cat]++; else if (/meme/i.test(b[1]!)) r.spot.meme++ }
+    else if (so) r.spot.sells++
+    else if (/^Converted /.test(label)) r.spot.converts++
+  } else if (kind === 'trade') {
     const conv = /^Converted (\S+) to (\S+)$/.exec(label)
     if (conv) { r.spot.converts++; spot(r, `Sold ${conv[1]}`, ''); spot(r, `Bought ${conv[2]}`, ''); r.spot.sells--; r.spot.buys-- }
     else spot(r, label, detail)
@@ -125,12 +131,28 @@ export function notePlace(id: string): void { bump(rec().places, id); store() }
 /** A screen the player opened (Boutique, Trade, Campus...). */
 export function notePanel(id: string): void { bump(rec().panels, id); store() }
 
+/** Play from before this device's record began (another device, or before the reading existed) is read once from
+ *  the save's activity log, so a returning player is not a blank page. Each activity is counted at most once. */
+function backfill(): void {
+  const k = `gd.persona.seeded:${slotKey()}`
+  let seen: string[] = []
+  try { seen = JSON.parse(localStorage.getItem(k) || '[]') as string[] } catch { /* fresh */ }
+  const done = new Set(seen)
+  const r = rec()
+  const older = getSave().activities.filter((a) => a.at < r.since && !done.has(a.id)).sort((a, b) => a.at - b.at)
+  if (!older.length) return
+  for (const a of older) { onAct(a.kind, a.label, a.detail ?? '', a.at); done.add(a.id) }
+  try { localStorage.setItem(k, JSON.stringify([...done].slice(-200))) } catch { /* private mode */ }
+  flush()
+}
+
 let started = false
 /** Start recording (once, when the city opens). */
 export function startPersona(): void {
   if (started) return
   started = true
-  onActivity(onAct)
+  onActivity((k, l, d) => onAct(k, l, d))
+  backfill()
   const r = rec()
   if (Date.now() - r.lastSeen > 30 * 60_000) { r.sessions++; store() }
   r.lastSeen = Date.now()

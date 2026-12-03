@@ -79,16 +79,19 @@ export function openResidentProfile(r: ResidentInfo, o: { shot: string | null; f
   const close = () => shade.remove()
   shade.addEventListener('click', (e) => { if (e.target === shade) close() })
   const head = el('div', '', 'gm-head'), t = el('div')
-  t.append(el('p', 'Resident · public profile', 'gm-kick'), el('h3', r.name, 'gm-title'), el('p', `@${handleFor(r.name)} · ${r.trait}`, 'gm-sub'))
+  t.append(el('p', 'City resident', 'gm-kick'), el('h3', r.name, 'gm-title'), el('p', `${r.trait} · lives in Grind District`, 'gm-sub'))
   head.append(t, key('Close', 'gm-ghost', close))
   card.append(head)
+  // Said up front, not in small print: this is one of the city's characters, not a person playing.
+  const badge = el('div', '', 'rp-resident')
+  badge.append(el('b', '🏙️ City character, not a real player'), el('span', 'Residents live in the city to chat, mentor and show you around. Real players have a gold ring at their feet and a @username.'))
+  card.append(badge)
   const top = el('div', '', 'rp-top')
   if (o.shot) { const img = el('img', '', 'rp-shot'); img.src = o.shot; img.alt = `${r.name}, full body`; top.append(img) }
   const facts = el('div', '', 'rp-facts')
   const fact = (k: string, v: string) => { const d = el('div', '', 'rp-fact'); d.append(el('span', k), el('b', v)); facts.append(d) }
   fact('Right now', r.doing)
   fact('Daily routine', r.routine)
-  fact('Reputation', String(st.rep))
   fact('In the city since', st.since)
   const you = el('div', '', 'rp-fact'); you.append(el('span', 'You and them'), el('b', '…')); facts.append(you)
   top.append(facts)
@@ -117,7 +120,6 @@ export function openResidentProfile(r: ResidentInfo, o: { shot: string | null; f
   }
   const keys = el('div', '', 'gm-keys')
   card.append(keys)
-  card.append(el('p', `${r.name} is a city resident, not a real player. Real players have a gold ring at their feet: tap one to see their profile and message them.`, 'gm-sub rp-note'))
   shade.append(card); document.body.append(shade)
   void o.friend().then((f) => {
     if (!card.isConnected) return

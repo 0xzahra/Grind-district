@@ -15,6 +15,7 @@ import { equippedFrame } from './career.ts'
 let lookTimer = 0
 const saveLookSoon = () => { clearTimeout(lookTimer); lookTimer = window.setTimeout(() => void publishProfile(), 1500) }
 import { shareLink, profileLink, publishProfile } from './share.ts'
+import * as bounty from './bountyBoard.ts'
 import { publicDoc, type BookRow } from './logic.ts'
 import { guessLowEnd, liteOn, litePref, setLiteNow, setLitePref } from './deviceTier.ts'
 import { renderExchange } from './exchange.ts'
@@ -2001,17 +2002,50 @@ export function mountUi(
       case 'bounty': {
         const area = document.createElement('textarea')
         area.maxLength = 180
-        area.placeholder = 'What did you actually do?'
+        area.placeholder = 'What did you actually do? One honest sentence.'
         const result = para('', 'result')
-        return renderSimple('Influencer row', [
-          para('One post a day. Twenty characters minimum. It files to the portfolio and pays practice funds.'),
-          area,
-          button('Post', 'primary', () => {
+        const done = !!getSave().dailies.bounty
+        const lists = document.createElement('div'); lists.className = 'bb-lists'
+        const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = '') => { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n }
+        const card = (who: string, sub: string, text: string, cls = '') => { const c = el('div', '', `bb-post ${cls}`); const h = el('div', '', 'bb-who'); h.append(el('b', who), el('small', sub)); c.append(h, el('p', text, 'bb-text')); return c }
+        const paint = () => {
+          lists.replaceChildren()
+          const mine = bounty.myPosts()
+          lists.append(el('h4', `Your posts (${mine.length})`, 'bb-h'))
+          if (!mine.length) lists.append(para('Nothing yet. Your posts show here, and players online see them too.', 'muted'))
+          for (const p of mine.slice(0, 8)) {
+            const c = card('You', bounty.ago(p.at), p.text, 'bb-mine')
+            const keys = el('div', '', 'bb-keys')
+            keys.append(button('Share', 'ghost', () => { void import('./share.ts').then((m) => m.shareOrCopy('My bounty in Grind District', `${p.text}\n\n${shareLink('/', 'invite', getSave().username)}`, 'bounty')).then((r) => toast(r === 'copied' ? 'Copied.' : r === 'shared' ? 'Shared.' : 'Could not share.')) }))
+            keys.append(button('Hide', 'ghost', () => { bounty.hideMine(p.id); paint() }))
+            c.append(keys); lists.append(c)
+          }
+          const city = bounty.cityPosts()
+          lists.append(el('h4', `From players (${city.length})`, 'bb-h'))
+          if (!city.length) lists.append(para('No player posts this week yet. When someone online posts, it shows up here straight away.', 'muted'))
+          for (const p of city.slice(0, 12)) {
+            const c = card(p.username ? `${p.name} · @${p.username}` : p.name, bounty.ago(p.at), p.text)
+            const keys = el('div', '', 'bb-keys')
+            const ch = button(bounty.cheered(p.id) ? 'Cheered 👏' : 'Cheer 👏', bounty.cheered(p.id) ? 'ghost' : 'primary', () => { bounty.cheer(p); ch.textContent = 'Cheered 👏'; ch.className = 'ghost'; toast(`You cheered ${p.name}'s bounty.`) })
+            keys.append(ch)
+            if (p.username) keys.append(button('Message', 'ghost', () => { close(); window.dispatchEvent(new CustomEvent('gd:follow', { detail: `dm:${p.username}` })) }))
+            c.append(keys); lists.append(c)
+          }
+          lists.append(el('h4', 'From city residents', 'bb-h'))
+          for (const r of bounty.residentPosts()) lists.append(card(`${r.name} · 🏙️ city resident`, 'today', r.text, 'bb-res'))
+        }
+        const stop = bounty.askCity(() => { if (lists.isConnected) paint(); else stop() })
+        paint()
+        return renderSimple('Influencer row · bounty board', [
+          para(done ? 'You posted today. Come back tomorrow for another; read and cheer the others below.' : 'One post a day, at least twenty characters. It goes on your portfolio, pays practice funds, and players in the city see it.'),
+          ...(done ? [] : [area, button('Post', 'primary', () => {
             const outcome = postBounty(area.value)
             result.textContent = outcome.message
+            if (!outcome.already && getSave().dailies.bounty) { bounty.announceBounty(area.value); area.value = '' ; paint() }
             finish(outcome.message, outcome.rankedUp)
-          }),
+          })]),
           result,
+          lists,
           advice(),
         ])
       }
