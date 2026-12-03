@@ -1744,12 +1744,27 @@ export function mountUi(
         return renderSimple('The Velvet Room', casinoNodes({ para, button, learn: () => open('learn'), trade: () => open('trade') }))
       case 'club':
         return renderSimple("Stockholders' Club", clubNodes({ para, button, trade: () => open('trade') }))
-      case 'intro':
-        return renderSimple('Welcome to Grind District', [
-          para('Everyone starts at zero here.'),
-          para('Your first step: follow the gold marker north to Campus. Zahra gives you a 1-minute lesson.'),
-          button("Let's go", 'primary', close),
-        ])
+      case 'intro': {
+        // Zahra welcomes the player herself: her face, her words in a bubble, read aloud in her voice (owner, 3 Dec).
+        const line = 'Welcome! I\u2019m Zahra, your guide. Everyone starts at zero here. Follow the gold marker to Campus, and I\u2019ll give you a one-minute lesson for your CV.'
+        const who = document.createElement('div'); who.className = 'intro-zahra'
+        const face = document.createElement('span'); face.className = 'iz-face'; face.setAttribute('aria-hidden', 'true')
+        const wave = document.createElement('i'); wave.className = 'iz-wave'; face.append(wave)
+        const bubble = document.createElement('div'); bubble.className = 'iz-bubble'
+        const name = document.createElement('b'); name.textContent = 'Zahra · your guide'
+        const said = document.createElement('p'); said.textContent = line
+        const hear = document.createElement('button'); hear.type = 'button'; hear.className = 'iz-hear'; hear.textContent = '▶ Hear Zahra'
+        hear.onclick = () => speak(line, ZAHRA)
+        bubble.append(name, said, hear); who.append(face, bubble)
+        const onVoice = (e: Event) => {
+          if (!who.isConnected) { window.removeEventListener('gd:voice', onVoice); return }
+          const d = (e as CustomEvent<{ who: string; on: boolean }>).detail
+          if (d?.who === 'zahra') who.classList.toggle('talking', d.on)
+        }
+        window.addEventListener('gd:voice', onVoice)
+        window.setTimeout(() => { if (who.isConnected) speak(line, ZAHRA) }, 450)
+        return renderSimple('Welcome to Grind District', [who, button("Let's go", 'primary', close)])
+      }
       case 'profile': {
         let cvFirst = false
         try { cvFirst = !localStorage.getItem('gd.cvSeen'); if (Object.values(getSave().skills).some((k) => k?.passed)) localStorage.setItem('gd.cvSeen', '1') } catch { /* private mode */ }
