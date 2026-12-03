@@ -148,7 +148,8 @@ export async function callTool(name: string, args: Record<string, unknown>, agen
     }
     case 'solana_token_check': {
       const mint = typeof args.mint === 'string' ? args.mint.trim() : ''
-      const c = (/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint) ? await viaEdge<PoolsOf<typeof solTokenCheck>>(`op=cg-sol-token&mint=${mint}`) : null) ?? await solTokenCheck(mint)
+      const e = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint) ? await viaEdge<PoolsOf<typeof solTokenCheck>>(`op=cg-sol-token&mint=${mint}`) : null
+      const c = e && (e.sym || e.price) ? e : await solTokenCheck(mint)
       if (!c) return fail('No Solana token found at that address (or the networks are busy). Check the mint address.')
       if (!c.sym && !c.price) return fail('The market data for this token is busy right now. Try again in a minute.')
       return ok({ token: { symbol: c.sym, name: c.name, mint: c.mint, usd: c.price, change_24h_pct: c.chg24, fdv_usd: Math.round(c.fdv), pool_usd: Math.round(c.liq), volume_24h_usd: Math.round(c.vol24) }, pool: c.pool, verdict: c.verdict, score: c.score, checks: c.checks.map(({ id, label, status, says, source }) => ({ id, label, status, says, source })), chain: c.chain, holders: c.holders, top10_pct: c.top10, network_fee_usd: c.networkFeeUsd, links: c.links, source: c.credit, note: 'Read-only public data. A good score is not a promise; not financial advice.' })
@@ -170,7 +171,8 @@ export async function callTool(name: string, args: Record<string, unknown>, agen
     }
     case 'base_token_check': {
       const addr = typeof args.address === 'string' ? args.address.trim() : ''
-      const c = (/^0x[0-9a-fA-F]{40}$/.test(addr) ? await viaEdge<PoolsOf<typeof baseTokenCheck>>(`op=cg-base-token&addr=${addr}`) : null) ?? await baseTokenCheck(addr)
+      const e = /^0x[0-9a-fA-F]{40}$/.test(addr) ? await viaEdge<PoolsOf<typeof baseTokenCheck>>(`op=cg-base-token&addr=${addr}`) : null
+      const c = e && (e.sym || e.price) ? e : await baseTokenCheck(addr)
       if (!c) return fail('No Base token found at that address (or the networks are busy). Check the address.')
       if (!c.sym && !c.price) return fail('The market data for this token is busy right now. Try again in a minute.')
       return ok({ token: { symbol: c.sym, name: c.name, address: c.mint, usd: c.price, change_24h_pct: c.chg24, pool_usd: Math.round(c.liq), volume_24h_usd: Math.round(c.vol24) }, stock: c.stock, pool: c.pool, verdict: c.verdict, score: c.score, checks: c.checks.map(({ id, label, status, says, source }) => ({ id, label, status, says, source })), chain: c.chain, network_fee_usd: c.networkFeeUsd, links: c.links, source: c.credit, note: 'Read-only public data. Not financial advice.' })

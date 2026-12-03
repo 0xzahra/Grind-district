@@ -217,7 +217,8 @@ export async function baseDeskHandler(op: string, query: Record<string, string |
     if (!ADDR_RE.test(addr)) return res.status(400).json({ error: 'that is not a Base token address' })
     const c = await baseTokenCheck(addr)
     if (!c) return res.status(404).json({ error: 'no Base token found at that address' })
-    res.setHeader?.('cache-control', 'public, max-age=30, s-maxage=60, stale-while-revalidate=600')
+    // CoinGecko busy (no name, no price): answer, but never let the edge cache a half-empty check.
+    res.setHeader?.('cache-control', !c.sym && !c.price ? 'no-store' : 'public, max-age=30, s-maxage=60, stale-while-revalidate=600')
     return res.status(200).json(c)
   }
   return res.status(404).json({ error: 'unknown op' })

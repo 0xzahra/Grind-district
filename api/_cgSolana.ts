@@ -252,7 +252,7 @@ export async function solanaDeskHandler(op: string, query: Record<string, string
     if (!MINT_RE.test(mint)) return res.status(400).json({ error: 'that is not a Solana token address' })
     const c = await solTokenCheck(mint)
     if (!c) return res.status(404).json({ error: 'no Solana token found at that address' })
-    res.setHeader?.('cache-control', 'public, max-age=30, s-maxage=60, stale-while-revalidate=600')
+    res.setHeader?.('cache-control', !c.sym && !c.price ? 'no-store' : 'public, max-age=30, s-maxage=60, stale-while-revalidate=600')
     return res.status(200).json(c)
   }
   return res.status(404).json({ error: 'unknown op' })
