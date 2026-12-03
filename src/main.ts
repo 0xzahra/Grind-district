@@ -2502,8 +2502,8 @@ const apiAgents = createRemoteAgents(scene)
     travelTo(spot, () => enterRoom(spot))
   }
   must('#go-home').addEventListener('click', goHome)
-  must('#cc-needs').addEventListener('click', () => openSheet('Needs & mood', () => { renderNeeds(sheetBody, goHome); sheetBody.insertBefore(freeWillCard(), sheetBody.children[1] ?? null) }))
-  onNeeds(() => { if (!document.body.classList.contains('rail-shut')) paintNeedsCard(must('#cc-needs')); if (!ccSheet.hidden && sheetBody.querySelector('.nd-mood')) renderNeeds(sheetBody, goHome) })
+  must('#cc-needs').addEventListener('click', () => openSheet('Needs & mood', () => renderNeeds(sheetBody, goHome, [freeWillCard()])))
+  onNeeds(() => { if (!document.body.classList.contains('rail-shut')) paintNeedsCard(must('#cc-needs')); if (!ccSheet.hidden && sheetBody.querySelector('.nd-hero')) renderNeeds(sheetBody, goHome, [freeWillCard()]) })
   window.addEventListener('keydown', (event) => {
     if (event.key === 'Home' && !ui.isOpen()) {
       event.preventDefault()

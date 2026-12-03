@@ -1010,6 +1010,12 @@
       "title": "New for teachers: make a class quiz from your own file",
       "body": "On the Teach desk, tap Make one from my file and choose a Word file, a text file or a spreadsheet, or paste your questions. The Class quiz screen now asks first: are you joining, or are you the teacher?",
       "go": "teach"
+    },
+    {
+      "id": "u1203-needs-page-tidy",
+      "title": "Needs & mood is tidier and tells you what to do next",
+      "body": "Open Needs & mood from the menu: your mood as a ring with the one thing that helps most, your four needs as tiles, and your pyramid with the level to grow next.",
+      "push": false
     }
   ]
 }

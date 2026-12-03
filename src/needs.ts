@@ -175,7 +175,8 @@ export function paintNeedsCard(card: HTMLElement): void {
 /**
  * Maslow's hierarchy as it plays out in the city, from the base up: body (food, water, rest), safety (a home,
  * savings), belonging (friends), esteem (what you have achieved), self-actualisation (becoming all you can) and
- * self-transcendence (meaning beyond yourself). Each level shows how full it is now and what fills it.
+ * self-transcendence (meaning beyond yourself). Each level shows how full it is now and what fills it, and the
+ * lowest level that is not yet full is marked "Grow next" (the base comes first).
  */
 export function maslowPyramid(): HTMLElement {
   const s = getSave(), v = needs()
@@ -183,60 +184,88 @@ export function maslowPyramid(): HTMLElement {
   const passed = PATH_LESSONS.filter((id) => s.skills[id]?.passed).length
   const helped = !!(s.dailies as unknown as Record<string, unknown>)?.bounty
   const levels: Array<{ name: string; what: string; fill: number; how: string; hue: string }> = [
-    { name: 'Self-transcendence', what: 'Meaning', fill: pct((helped ? 40 : 0) + (v.social > 60 ? 30 : v.social / 2) + (mood().id === 'inspired' ? 30 : 0)), how: 'Help others, share what you learn, give back to a community.', hue: '#9b7be8' },
-    { name: 'Self-actualisation', what: 'Full potential', fill: pct((passed / Math.max(1, PATH_LESSONS.length)) * 100), how: `Lessons passed: ${passed} of ${PATH_LESSONS.length}. Every course takes you further.`, hue: '#4f8be8' },
-    { name: 'Esteem', what: 'Accomplishment', fill: pct((s.reputation ?? 0) * 4), how: 'Reputation from courses, jobs and events; certificates on your CV.', hue: '#2bb5a8' },
-    { name: 'Love and belonging', what: 'Friends', fill: pct(v.social), how: 'Chat with players, eat at the Supper Club, join an event.', hue: '#3ec46b' },
-    { name: 'Safety', what: 'Security', fill: pct((s.houseClaimed ? 55 : 0) + Math.min(45, Math.max(0, s.ledger) / 4)), how: 'A home of your own and something put aside.', hue: '#e3b43a' },
-    { name: 'Physiological', what: 'Food, water, rest', fill: pct((v.hunger + v.energy + v.hygiene) / 3), how: 'Eat, drink water, sleep at home, wash.', hue: '#e0793a' },
+    { name: 'Self-transcendence', what: 'Meaning', fill: pct((helped ? 40 : 0) + (v.social > 60 ? 30 : v.social / 2) + (mood().id === 'inspired' ? 30 : 0)), how: 'Help others, share what you learn, post a bounty.', hue: '#9b7be8' },
+    { name: 'Self-actualisation', what: 'Full potential', fill: pct((passed / Math.max(1, PATH_LESSONS.length)) * 100), how: `${passed} of ${PATH_LESSONS.length} path lessons passed. Every course takes you further.`, hue: '#4f8be8' },
+    { name: 'Esteem', what: 'Accomplishment', fill: pct((s.reputation ?? 0) * 4), how: 'Reputation from courses, jobs and events; certificates on your CV.', hue: '#22a99c' },
+    { name: 'Love and belonging', what: 'Friends', fill: pct(v.social), how: 'Chat with players, greet residents, join an event.', hue: '#33b862' },
+    { name: 'Safety', what: 'Security', fill: pct((s.houseClaimed ? 55 : 0) + Math.min(45, Math.max(0, s.ledger) / 4)), how: 'A home of your own and something put aside.', hue: '#d9a62a' },
+    { name: 'Physiological', what: 'Food, rest, a wash', fill: pct((v.hunger + v.energy + v.hygiene) / 3), how: 'Eat, sleep at home, shower.', hue: '#e0793a' },
   ]
-  // A real pyramid (SVG): six bands narrowing to a point, each filled from the left as far as you have got, with
-  // its icon and percentage; the key below names each level and says what fills it.
+  // Grow next: from the base up, the first level under 60%.
+  let next = -1
+  for (let i = levels.length - 1; i >= 0; i--) if (levels[i]!.fill < 60) { next = i; break }
   const ICONS = ['✨', '🚀', '🏆', '🤝', '🛡️', '🍞']
-  const W = 320, TOP = 6, BASE = 266, GAP = 3, bandH = (BASE - TOP) / levels.length
+  const W = 320, TOP = 6, BASE = 250, GAP = 3, bandH = (BASE - TOP) / levels.length
   const xl = (y: number) => W / 2 - ((y - TOP) / (BASE - TOP)) * (W - 16) / 2
   const NS = 'http://www.w3.org/2000/svg'
   const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', `0 0 ${W} ${BASE + 4}`); svg.setAttribute('class', 'mz-svg'); svg.setAttribute('role', 'img')
   svg.setAttribute('aria-label', `Maslow's hierarchy: ${levels.map((l) => `${l.name} ${l.fill}%`).join(', ')}`)
-  const mk = (tag: string, attrs: Record<string, string | number>) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v)); return n }
+  const mk = (tag: string, attrs: Record<string, string | number>) => { const n = document.createElementNS(NS, tag); for (const [k, val] of Object.entries(attrs)) n.setAttribute(k, String(val)); return n }
   const defs = mk('defs', {}); svg.append(defs)
   levels.forEach((l, i) => {
     const y0 = TOP + i * bandH, y1 = y0 + bandH - GAP
     const pts = `${xl(y0)},${y0} ${W - xl(y0)},${y0} ${W - xl(y1)},${y1} ${xl(y1)},${y1}`
     const clip = mk('clipPath', { id: `mzc${i}` }); clip.append(mk('polygon', { points: pts })); defs.append(clip)
-    svg.append(mk('polygon', { points: pts, fill: l.hue, 'fill-opacity': 0.22, stroke: l.hue, 'stroke-opacity': 0.55, 'stroke-width': 1 }))
+    svg.append(mk('polygon', { points: pts, fill: l.hue, 'fill-opacity': 0.18, stroke: l.hue, 'stroke-opacity': i === next ? 1 : 0.5, 'stroke-width': i === next ? 2.5 : 1 }))
     const x0 = xl(y1), wBase = W - 2 * x0
-    const fill = mk('rect', { x: x0, y: y0, width: Math.max(0, wBase * l.fill / 100), height: bandH, fill: l.hue, 'clip-path': `url(#mzc${i})` })
-    svg.append(fill)
-    const label = mk('text', { x: W / 2, y: i === 0 ? y1 - 9 : (y0 + y1) / 2 + 5, 'text-anchor': 'middle', class: 'mz-t' })
-    label.textContent = i === 0 ? ICONS[0]! : `${ICONS[i]}  ${l.fill}%`
-    svg.append(label)
+    svg.append(mk('rect', { x: x0, y: y0, width: Math.max(0, wBase * l.fill / 100), height: bandH, fill: l.hue, 'clip-path': `url(#mzc${i})` }))
+    // The label sits on a small dark pill so it reads on any colour, full or empty.
+    if (i === 0) { const t = mk('text', { x: W / 2, y: y1 - 8, 'text-anchor': 'middle', class: 'mz-ico' }); t.textContent = ICONS[0]!; svg.append(t); return }
+    const cy = (y0 + y1) / 2, pw = 66
+    svg.append(mk('rect', { x: W / 2 - pw / 2, y: cy - 10.5, width: pw, height: 21, rx: 10.5, class: 'mz-pill' }))
+    const t = mk('text', { x: W / 2, y: cy + 4.5, 'text-anchor': 'middle', class: 'mz-t' }); t.textContent = `${ICONS[i]} ${l.fill}%`; svg.append(t)
   })
   const key = el('div', '', 'mz-key')
   levels.forEach((l, i) => {
-    const row = el('div', '', 'mz-krow'); row.style.setProperty('--c', l.hue)
+    const row = el('div', '', `mz-krow${i === next ? ' next' : ''}`); row.style.setProperty('--c', l.hue)
     const head = el('div', '', 'mz-khead')
-    head.append(el('span', ICONS[i]!, 'mz-kico'), el('b', l.name), el('span', `${l.fill}%`, 'mz-kpct'))
+    head.append(el('span', ICONS[i]!, 'mz-kico'), el('b', l.name), ...(i === next ? [el('span', 'Grow next', 'mz-next')] : []), el('span', `${l.fill}%`, 'mz-kpct'))
     const bar = el('div', '', 'mz-kbar'); const f = el('i'); f.style.width = `${l.fill}%`; bar.append(f)
-    row.append(head, el('small', `${l.what}. ${l.how}`, 'mz-khow'), bar)
+    row.append(head, bar, el('small', l.how, 'mz-khow'))
     key.append(row)
   })
   const box = el('div', '', 'mz-pyr')
-  box.append(el('p', "Maslow's hierarchy of needs, in the city", 'mz-kick'), svg, key, el('p', 'The base comes first: when the lower levels are full, the higher ones can grow.', 'cc-muted'))
+  const head = el('div', '', 'nd-sec')
+  head.append(el('h4', 'Your pyramid'), el('small', 'Maslow’s hierarchy of needs, in the city. The base comes first: fill the lower levels and the higher ones can grow.'))
+  box.append(head, svg, key)
   return box
 }
 
-/** The full sheet: mood, each need with its value and what restores it, and the pyramid. */
-export function renderNeeds(root: HTMLElement, goHome: () => void): void {
+const ICON: Record<Need, string> = { energy: '⚡', hunger: '🍽️', hygiene: '🚿', social: '💬' }
+const status = (v: number) => (v >= 70 ? 'Great' : v >= 45 ? 'Okay' : v >= 25 ? 'Low' : 'Very low')
+
+/** The full sheet: mood with the one thing to do next, the four needs, then the pyramid. `extras` (Free Will)
+ *  go after the needs, and stay when the page redraws as needs change. */
+export function renderNeeds(root: HTMLElement, goHome: () => void, extras: HTMLElement[] = []): void {
   const m = mood(), v = needs()
-  const top = el('div', '', `nd-mood ${m.id}`)
-  top.append(el('strong', m.label), el('p', m.note))
-  const list = el('div', '', 'nd-list')
-  for (const n of NEEDS) {
-    const item = el('div', '', 'nd-item')
-    item.append(bar(n, v[n.id], true), el('p', n.fix, 'cc-muted'))
-    list.append(item)
+  const avg = Math.round(NEEDS.reduce((a, n) => a + v[n.id], 0) / NEEDS.length)
+  // Mood: a ring with the overall level, the mood, and the one thing that helps most right now.
+  const hero = el('div', '', `nd-hero ${m.id}`)
+  const NS = 'http://www.w3.org/2000/svg', R = 30, C = 2 * Math.PI * R
+  const ring = document.createElementNS(NS, 'svg'); ring.setAttribute('viewBox', '0 0 76 76'); ring.setAttribute('class', 'nd-ring'); ring.setAttribute('aria-hidden', 'true')
+  const circle = (cls: string, dash?: number) => { const c = document.createElementNS(NS, 'circle'); c.setAttribute('cx', '38'); c.setAttribute('cy', '38'); c.setAttribute('r', String(R)); c.setAttribute('class', cls); if (dash !== undefined) { c.setAttribute('stroke-dasharray', `${(C * dash) / 100} ${C}`); c.setAttribute('transform', 'rotate(-90 38 38)') } return c }
+  ring.append(circle('nd-ring-bg'), circle('nd-ring-fg', avg))
+  const face = el('span', m.id === 'inspired' ? '✨' : m.id === 'content' ? '🙂' : '😮‍💨', 'nd-face')
+  const dial = el('div', '', 'nd-dial'); dial.append(ring, face)
+  const low = NEEDS.find((n) => n.id === m.lowest)!
+  const tip = el('div', '', 'nd-tip')
+  if (v[low.id] >= 70) tip.append(el('p', 'Everything is topped up. Keep learning and working: while you feel Inspired, courses, jobs and events give +3 reputation.'))
+  else {
+    tip.append(el('p', `Next: ${low.label.toLowerCase()} (${Math.round(v[low.id])}). ${low.fix}`))
+    if (low.id !== 'social') { const b = el('button', 'Go home', 'cc-link nd-go'); b.type = 'button'; b.onclick = goHome; tip.append(b) }
   }
-  const home = el('button', 'Go home', 'cc-link'); home.type = 'button'; home.onclick = goHome
-  root.replaceChildren(top, list, el('p', 'Needs fall while you play and barely move while you are away. They never stop you doing anything.', 'cc-muted'), maslowPyramid(), home)
+  const words = el('div', '', 'nd-words')
+  words.append(el('small', `Mood · ${avg}% overall`, 'nd-kick'), el('strong', m.label), el('p', m.note), tip)
+  hero.append(dial, words)
+  // The four needs, as tiles.
+  const tiles = el('div', '', 'nd-tiles')
+  for (const n of NEEDS) {
+    const val = Math.round(v[n.id])
+    const t = el('div', '', `nd-tile${val < 25 ? ' low' : val < 50 ? ' mid' : ''}`)
+    const top = el('div', '', 'nd-ttop'); top.append(el('span', ICON[n.id], 'nd-ticon'), el('b', n.label), el('span', `${val}`, 'nd-tval'))
+    const track = el('span', '', 'nd-track'); const fill = el('i'); fill.style.width = `${val}%`; track.append(fill)
+    t.append(top, track, el('small', status(val), 'nd-tstat'), el('p', n.fix, 'nd-tfix'))
+    tiles.append(t)
+  }
+  root.replaceChildren(hero, tiles, ...extras, maslowPyramid(), el('p', 'Needs fall slowly while you play and barely move while you are away. They never stop you doing anything.', 'cc-muted nd-foot'))
 }
