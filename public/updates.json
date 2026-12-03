@@ -1004,6 +1004,12 @@
       "title": "New: Builders Hub takes more than one answer, and you can share your result",
       "body": "Pick everything that fits you in Find your role, then share a picture of your best-fit Web3 roles. It now has its own key in the menu. Your day card is now light, with your avatar on it.",
       "go": "roles"
+    },
+    {
+      "id": "u1203-quiz-from-file",
+      "title": "New for teachers: make a class quiz from your own file",
+      "body": "On the Teach desk, tap Make one from my file and choose a Word file, a text file or a spreadsheet, or paste your questions. The Class quiz screen now asks first: are you joining, or are you the teacher?",
+      "go": "teach"
     }
   ]
 }

@@ -6602,3 +6602,26 @@ html[data-ui='light'] .tq-flash { background: #dcf5e6 !important; color: #0b3d22
 /* Builders Hub quiz: picked answers (several allowed on some questions) */
 html body .bh-picks .od-pick[aria-pressed="true"] { border-color: #04803f !important; background: linear-gradient(180deg, #3ff09a, #17b866) !important; color: #032612 !important; text-shadow: none !important; }
 html body .bh-picks .od-pick[aria-pressed="true"]::after { content: ' ✓'; color: #032612; font-weight: 800; }
+
+/* Class quiz: who is this for (join vs teach), the three steps, and questions from a file (3 Dec). */
+.tq-who { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tq-who-card { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 12px 14px; border-radius: 14px; cursor: pointer;
+  background: rgba(127, 127, 127, 0.1); border: 1.5px solid rgba(255, 255, 255, 0.14); color: inherit; font: inherit; }
+.tq-who-card b { font-size: 15.5px; }
+.tq-who-card small { font-size: 12.5px; opacity: 0.8; line-height: 1.3; }
+.tq-who-ic { font-size: 22px; line-height: 1; margin-bottom: 4px; }
+html body .tq-who-card.on { border-color: #04803f !important; background: linear-gradient(180deg, #3ff09a, #17b866) !important; color: #032612 !important; text-shadow: none !important; }
+html body .tq-who-card.on small { opacity: 0.85; }
+.tq-who-card:not(.on):hover { border-color: rgba(23, 184, 102, 0.6); }
+.tq-steps { list-style: none; counter-reset: tqs; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.tq-steps li { counter-increment: tqs; display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 12px; background: rgba(127, 127, 127, 0.1); font-size: 12.5px; line-height: 1.35; }
+.tq-steps li::before { content: counter(tqs); display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #17b866; color: #032612; font-weight: 800; font-size: 12px; margin-bottom: 4px; }
+.tq-steps li b { font-size: 14px; }
+@media (max-width: 560px) { .tq-steps { grid-template-columns: 1fr; } .tq-steps li { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; } .tq-steps li::before { margin: 0; } .tq-steps li span { flex-basis: 100%; } }
+textarea.tq-paste { min-height: 180px; font: 500 14px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.tq-qcard.tq-needs { border-color: #e0a53b !important; }
+.tq-needs-say { margin: 6px 0 4px !important; }
+.tq-tapans { display: flex; flex-direction: column; gap: 6px; }
+#gd-modal .gm-key.tq-tapkey { justify-content: flex-start; text-align: left; white-space: normal; }
+html[data-ui='light'] .tq-who-card { background: #ffffff; border-color: rgba(70, 56, 34, 0.22); color: #1d1b17; }
+html[data-ui='light'] .tq-steps li { background: rgba(0, 0, 0, 0.04); }

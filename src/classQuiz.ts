@@ -237,3 +237,139 @@ export function readAns(raw: unknown): { pid: string; n: number; c: number } | n
   const pid = id12(r.pid), n = Number(r.n), c = Number(r.c)
   return pid && Number.isInteger(n) && n >= 0 && n < LIMITS.qs && Number.isInteger(c) && c >= 0 && c < LIMITS.maxChoices ? { pid, n, c } : null
 }
+
+// --- Questions from a teacher's own file ------------------------------------------------------------------------
+// Teachers already have questions in a Word file, a spreadsheet or a plain list. This reads the usual layouts:
+//
+//   1. What does a wallet hold?          Question lines: numbered, or ending with "?"
+//   A) Your coins                        Choice lines: A) a. (A) - • [ ], or plain lines after a question
+//   B) Your keys *                       The right one: a "*" or "(correct)" or "✓" on it, or [x],
+//   Answer: B                            or an "Answer:" line (a letter, a number or the choice's words)
+//   Why: The coins live on the chain.    Optional "Why:" / "Explanation:" line
+//
+// and spreadsheets saved as CSV (question, choices..., answer letter, why). Where the file does not say which
+// choice is right, `answer` is -1 and the editor asks the teacher to tap it.
+
+/** A question read from a file: `answer` is -1 when the file did not mark the right choice. */
+export type DraftQ = { prompt: string; choices: string[]; answer: number; why: string }
+export type ReadQuestions = { title: string; qs: DraftQ[]; skipped: number }
+
+const MARK_RE = /\s*(?:\*+|\(\s*correct\s*\)|\[\s*correct\s*\]|✓|✔|✅|←\s*correct)\s*$/i
+const LEAD_MARK_RE = /^\s*(?:\*+|✓|✔|✅)\s*/
+const Q_NUM_RE = /^(?:q(?:uestion)?\s*)?\d{1,3}\s*[.):\]-]\s*(.+)$/i
+const CHOICE_RE = /^\(?([a-fA-F])\s*[.):\]]\s+(.+)$/
+const BULLET_RE = /^(?:[-–•●○◦▪*]|\[\s?[xX✓ ]?\s?\])\s+(.+)$/
+const TICK_RE = /^\[\s?[xX✓]\s?\]/
+const ANS_RE = /^(?:correct\s+answer|right\s+answer|answer|ans|key|correct)\s*[:=–-]\s*(.+)$/i
+const WHY_RE = /^(?:why|explanation|because|reason|feedback|rationale)\s*[:=–-]\s*(.+)$/i
+
+/** The choice an answer line or cell names: a letter (A to F), a number (1 to 6) or the choice's own words. */
+export function answerIndex(raw: string, choices: string[]): number {
+  const a = raw.trim().replace(/^[([]|[)\].]$/g, '').trim()
+  if (/^[a-fA-F]$/.test(a)) { const i = a.toUpperCase().charCodeAt(0) - 65; return i < choices.length ? i : -1 }
+  if (/^[1-6]$/.test(a)) { const i = Number(a) - 1; return i < choices.length ? i : -1 }
+  const low = a.toLowerCase().replace(/^[a-f][.)]\s+/, '')
+  const i = choices.findIndex((c) => c.toLowerCase() === low)
+  return i >= 0 ? i : choices.findIndex((c) => low.length > 2 && c.toLowerCase().startsWith(low))
+}
+
+/** Split one CSV or TSV line, with "quoted, cells". */
+function cells(line: string, sep: string): string[] {
+  const out: string[] = []; let cur = '', q = false
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i]!
+    if (q) { if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++ } else if (ch === '"') q = false; else cur += ch }
+    else if (ch === '"' && !cur.trim()) q = true
+    else if (ch === sep) { out.push(cur.trim()); cur = '' }
+    else cur += ch
+  }
+  out.push(cur.trim())
+  return out
+}
+
+function fromTable(lines: string[], sep: string): ReadQuestions {
+  let rows = lines.map((l) => cells(l, sep))
+  let head: string[] | null = null
+  if (rows[0] && rows[0].some((c) => /question|prompt/i.test(c))) { head = rows[0].map((c) => c.toLowerCase()); rows = rows.slice(1) }
+  const qs: DraftQ[] = []; let skipped = 0
+  for (const r of rows) {
+    if (!r.some(Boolean)) continue
+    let ansCol = -1, whyCol = -1
+    if (head) { ansCol = head.findIndex((h) => /answer|correct|key|right/.test(h)); whyCol = head.findIndex((h) => /why|explan|feedback|reason|rationale/.test(h)) }
+    else for (let i = 3; i < r.length; i++) if (/^\(?[a-fA-F1-6]\)?$/.test(r[i]!)) { ansCol = i; whyCol = r[i + 1] ? i + 1 : -1; break }
+    const choiceCols = r.map((_, i) => i).filter((i) => i > 0 && i !== ansCol && i !== whyCol && (!head || !/time|secs|seconds|points|image/.test(head[i] ?? '')))
+    const choices = choiceCols.map((i) => r[i]!).filter(Boolean)
+    let answer = ansCol >= 0 && r[ansCol] ? answerIndex(r[ansCol]!, choices) : -1
+    const marked = choices.map((c) => MARK_RE.test(c))
+    if (answer < 0 && marked.filter(Boolean).length === 1) answer = marked.indexOf(true)
+    const q = { prompt: r[0] ?? '', choices: choices.map((c) => c.replace(MARK_RE, '')), answer, why: whyCol >= 0 ? r[whyCol] ?? '' : '' }
+    if (q.prompt && q.choices.length >= LIMITS.minChoices) qs.push(q); else skipped++
+  }
+  return { title: '', qs, skipped }
+}
+
+/** Read questions out of a teacher's text: a pasted list, a Word file's text, or a CSV/TSV spreadsheet. */
+export function parseQuestions(text: string): ReadQuestions {
+  const lines = String(text ?? '').replace(/\r\n?/g, '\n').split('\n').map((l) => l.replace(/ /g, ' ').trim()).filter(Boolean)
+  // A table: most lines split into four or more cells by tabs or commas.
+  for (const sep of ['\t', ',']) {
+    const wide = lines.filter((l) => cells(l, sep).length >= 4).length
+    if (lines.length >= 2 && wide >= Math.max(2, lines.length * 0.7)) return fromTable(lines, sep)
+  }
+  type Open = { prompt: string; choices: string[]; marks: boolean[]; ans: string; why: string; numbered?: boolean }
+  const out: Open[] = []
+  let cur: Open | null = null, title = ''
+  const startQ = (p: string) => { cur = { prompt: p.replace(MARK_RE, '').trim(), choices: [], marks: [], ans: '', why: '' }; out.push(cur) }
+  const addChoice = (c: string, tick = false) => {
+    if (!cur) return
+    const marked = tick || MARK_RE.test(c) || LEAD_MARK_RE.test(c)
+    cur.choices.push(c.replace(MARK_RE, '').replace(LEAD_MARK_RE, '').trim()); cur.marks.push(marked)
+  }
+  const ended = (o: Open) => /[?:…]$/.test(o.prompt)
+  for (const line of lines) {
+    const c = cur as Open | null
+    const ans = ANS_RE.exec(line), why = WHY_RE.exec(line)
+    if (ans && c) { c.ans = ans[1]!; continue }
+    if (why && c) { c.why = c.why ? `${c.why} ${why[1]}` : why[1]!; continue }
+    const ch = CHOICE_RE.exec(line)
+    if (ch && c) { if (c.choices.length < LIMITS.maxChoices) addChoice(ch[2]!); continue }
+    const num = Q_NUM_RE.exec(line)
+    if (num) {
+      // "1. Yes" straight after a question that ended with "?" is a numbered choice, not a new question.
+      const text = num[1]!
+      if (c && ended(c) && !/\?$/.test(text) && text.length < 80 && (c.choices.length > 0 ? /^\d/.test(line) && c.numbered : true)) {
+        if (c.choices.length < LIMITS.maxChoices) { addChoice(text); c.numbered = true }
+        continue
+      }
+      startQ(text); continue
+    }
+    const bullet = BULLET_RE.exec(line)
+    if (bullet && c) { if (c.choices.length < LIMITS.maxChoices) addChoice(bullet[1]!, TICK_RE.test(line)); continue }
+    // A line ending with "?" starts a question, unless it finishes one still being written.
+    if (/\?\s*\**$/.test(line) && !(c && !c.choices.length && !ended(c))) { startQ(line); continue }
+    if (c) {
+      // A plain line: a choice once the question has ended ("?" or ":"), otherwise more of the question.
+      if (c.choices.length || ended(c)) { if (c.choices.length < LIMITS.maxChoices) addChoice(line) }
+      else c.prompt = `${c.prompt} ${line}`
+      continue
+    }
+    if (!title && line.length <= LIMITS.title) title = line.replace(/^#+\s*/, '')
+  }
+  const qs: DraftQ[] = []; let skipped = 0
+  for (const o of out) {
+    const choices = o.choices.slice(0, LIMITS.maxChoices)
+    if (!o.prompt || choices.length < LIMITS.minChoices) { skipped++; continue }
+    let answer = o.ans ? answerIndex(o.ans, choices) : -1
+    if (answer < 0 && o.marks.filter(Boolean).length === 1) answer = o.marks.indexOf(true)
+    qs.push({ prompt: o.prompt, choices, answer, why: o.why })
+  }
+  return { title, qs, skipped }
+}
+
+/** The read questions, clipped to the quiz limits (answer stays -1 where the teacher still has to pick it). */
+export function draftQuestions(r: ReadQuestions): QQ[] {
+  return r.qs.slice(0, LIMITS.qs).map((q) => {
+    const choices = q.choices.slice(0, LIMITS.maxChoices).map((c) => cleanText(c, LIMITS.choice)).filter(Boolean)
+    return { prompt: cleanText(q.prompt, LIMITS.prompt), choices, answer: q.answer >= 0 && q.answer < choices.length ? q.answer : -1, why: cleanText(q.why, LIMITS.why) }
+  }).filter((q) => q.prompt && q.choices.length >= LIMITS.minChoices)
+}

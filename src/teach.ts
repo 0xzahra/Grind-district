@@ -10,7 +10,7 @@
 import qrcode from 'qrcode-generator'
 import {
   LETTERS, LIMITS, TIMES, cleanCode, cleanQuiz, cleanQQ, cleanText, commonSlip, fromLesson, isCode, newCode, newId, ordinal, prepareRun,
-  questionStats, readAns, readJoin, readSt, resultsCsv, secsText, tally,
+  questionStats, readAns, readJoin, readSt, resultsCsv, secsText, tally, parseQuestions, draftQuestions,
   type ClassQuiz, type Phase, type Player, type QQ, type RunQ, type St,
 } from './classQuiz.ts'
 import { COURSES } from './courses.ts'
@@ -503,16 +503,21 @@ export function openTeach(): void {
   const sh = shell('Teach desk', 'For teachers and mentors', closeModal)
   const paint = () => {
     const nodes: HTMLElement[] = []
-    nodes.push(el('p', 'an-says tq-lead-in', 'Run a live quiz for your class or mentees. They answer on their own phones with a six-letter code: no account, nothing to install. You see who got what, and download the results.'))
+    nodes.push(el('p', 'an-says tq-lead-in', 'Run a live quiz for your class or mentees. They answer on their own phones: no account, nothing to install. You see who got what, and download the results.'))
+    const steps = el('ol', 'tq-steps')
+    for (const [b, t] of [['Make a quiz', 'From our lessons, your own questions, or your own file.'], ['Press Run live', 'A join code and QR code appear on your screen.'], ['Students join', 'They open grinddistrict.app, tap Class quiz and type the code.']] as const) {
+      const li = el('li'); li.append(el('b', '', b), el('span', '', t)); steps.append(li)
+    }
+    nodes.push(steps)
     if (live) {
       const box = el('div', 'gm-row tq-live-now')
       box.append(el('b', '', `Live now: ${live.quiz.title}`), el('p', 'gm-meta', `Code ${spaced(live.code)} · ${live.players.length} joined · ${live.ph === 'lobby' ? 'waiting to start' : live.ph === 'end' ? 'finished' : `question ${live.n + 1} of ${live.run.length}`}`), keys(key('Return to it', 'gm-go', showHost)))
       nodes.push(box)
     }
-    nodes.push(keys(key('New quiz', 'gm-go', () => openEditor(null)), key('Open a quiz file', 'gm-ghost', pickFile)))
+    nodes.push(keys(key('Make a new quiz', 'gm-go', () => openEditor(null)), key('Make one from my file', 'gm-ghost', openImport)))
     const qs = myQuizzes()
     nodes.push(el('h4', 'od-title tq-sub', 'Your quizzes'))
-    if (!qs.length) nodes.push(el('p', 'an-says', 'None yet. Tap New quiz: pick questions from our lessons (each comes with its explanation) or write your own.'))
+    if (!qs.length) nodes.push(el('p', 'an-says', 'None yet. Tap Make a new quiz to pick questions from our lessons (each comes with its explanation) or write your own, or Make one from my file to bring in questions you already have.'))
     for (const q of qs) {
       const row = el('div', 'gm-row tq-qrow')
       row.append(el('b', '', q.title), el('p', 'gm-meta', `${q.qs.length} question${q.qs.length === 1 ? '' : 's'} · ${q.secs ? `${q.secs} s each` : 'no timer'} · saved ${fmtDate(q.at)}`))
@@ -542,25 +547,73 @@ export function openTeach(): void {
       nodes.push(d)
     }
     nodes.push(homework())
-    nodes.push(howItWorks(!qs.length))
-    nodes.push(keys(key('Join a quiz instead', 'gm-ghost', () => openJoin())))
+    nodes.push(howItWorks(false))
+    nodes.push(keys(key('I am a student: join a quiz', 'gm-ghost', () => openJoin())))
     sh.body.replaceChildren(...nodes)
   }
-  const pickFile = () => {
-    const inp = el('input'); inp.type = 'file'; inp.accept = '.json,application/json'
+  paint()
+}
+
+/** Make a quiz from questions the teacher already has: a Word file, a text or CSV file, a quiz file from a
+ *  colleague, or text pasted in. The questions open in the editor to check; any without a marked right answer
+ *  wait there for the teacher to tap it. */
+function openImport(): void {
+  const sh = shell('Quiz from your file', 'Teach desk', openTeach)
+  const box = el('textarea', 'tq-input tq-paste'); box.rows = 9; box.setAttribute('aria-label', 'Your questions')
+  box.placeholder = '1. What does a wallet hold?\nA) Your coins\nB) Your keys\nAnswer: B\nWhy: The coins stay on the chain.\n\n2. Which one is a stablecoin?\na. BTC\nb. USDC *\nc. ETH'
+  const err = el('p', 'gm-warn')
+  let fileName = ''
+  const read = (text: string) => {
+    err.textContent = ''
+    const t = text.trim()
+    if (!t) { err.textContent = 'Choose a file or paste your questions first.'; return }
+    // A quiz file from another teacher (Download quiz file) goes straight to the list.
+    if (t.startsWith('{')) {
+      let q: ClassQuiz | null = null
+      try { q = cleanQuiz(JSON.parse(t)) } catch { /* not a quiz file: read it as text */ }
+      if (q) { saveQuiz({ ...q, id: newId() }); openTeach(); return }
+    }
+    const r = parseQuestions(t)
+    const qs = draftQuestions(r)
+    if (!qs.length) { err.textContent = 'No questions found. Each question needs at least two choices under it: see the layout below.'; return }
+    const open = qs.filter((q) => q.answer < 0).length
+    const title = cleanText(r.title || fileName.replace(/\.[a-z0-9]+$/i, '').replace(/[-_]+/g, ' '), LIMITS.title)
+    const said = `Read ${qs.length} question${qs.length === 1 ? '' : 's'}${r.qs.length > qs.length ? ` (a quiz holds ${LIMITS.qs})` : ''}.${open ? ` ${open} need${open === 1 ? 's' : ''} you to tap the right answer.` : ' Check them, then save.'}`
+    openEditor({ id: newId(), title, secs: 30, shuffleQ: false, shuffleA: true, qs, at: Date.now() }, { fresh: true, say: said })
+  }
+  const pick = key('Choose a file', 'gm-go', () => {
+    const inp = el('input'); inp.type = 'file'; inp.accept = '.docx,.txt,.md,.csv,.tsv,.json,text/plain,text/csv,application/json,application/vnd.openxmlformats-officedocument.wordprocessingml.document'
     inp.onchange = () => {
-      const f = inp.files?.[0]
-      if (!f || f.size > 400_000) { toastMsg(sh.body, 'That file is too big for a quiz.'); return }
-      void f.text().then((t) => {
-        let q: ClassQuiz | null = null
-        try { q = cleanQuiz(JSON.parse(t)) } catch { /* not JSON */ }
-        if (!q) { toastMsg(sh.body, 'That file is not a Grind District quiz.'); return }
-        saveQuiz({ ...q, id: newId() }); paint(); toastMsg(sh.body, `Added “${q.title}”: ${q.qs.length} questions.`)
-      })
+      const f = inp.files?.[0]; if (!f) return
+      fileName = f.name; err.textContent = ''
+      void import('./quizImport.ts').then((m) => m.fileText(f)).then((r) => {
+        if ('error' in r) { err.textContent = r.error; return }
+        box.value = r.text.slice(0, 60_000)
+        read(r.text)
+      }).catch(() => { err.textContent = 'Could not read that file. Copy the questions and paste them below instead.' })
     }
     inp.click()
-  }
-  paint()
+  })
+  const how = el('details', 'tq-fold')
+  how.append(el('summary', '', 'How to lay out your questions'))
+  const ul = el('ul', 'gm-brief')
+  for (const t of [
+    'Word (.docx), plain text or a CSV spreadsheet. From Google Docs: File, Download, Word. From a PDF: copy the text and paste it here.',
+    'Start each question on its own line: numbered (1. or Q1) or ending with a question mark.',
+    'Put the choices under it, one a line: A) B) C), a. b. c., dashes, or just one per line.',
+    'Mark the right one with a * at the end, or add a line Answer: B. Bold or highlighted answers in Word count too.',
+    'Optional: a line Why: ... is shown to the class after the answer.',
+    'Spreadsheet: one question a row. Question, then the choices, then the answer letter, then why (optional).',
+    'Nothing marked? No problem: you tap the right answer for each question on the next screen.',
+  ]) ul.append(el('li', '', t))
+  how.append(ul)
+  sh.body.replaceChildren(
+    el('p', 'an-says', 'Bring in questions you already have. They open in the quiz editor so you can check them before you run the quiz.'),
+    keys(pick),
+    el('label', 'tq-label', 'Or paste your questions'), box, err,
+    keys(key('Back', 'gm-ghost', openTeach), key('Read my questions', 'gm-go', () => read(box.value))),
+    how,
+  )
 }
 
 function homework(): HTMLElement {
@@ -597,11 +650,11 @@ function howItWorks(open: boolean): HTMLElement {
   return d
 }
 
-function openEditor(src: ClassQuiz | null): void {
+function openEditor(src: ClassQuiz | null, opts: { fresh?: boolean; say?: string } = {}): void {
   const draft: ClassQuiz = src ? { ...src, qs: src.qs.map((q) => ({ ...q, choices: [...q.choices] })) } : { id: newId(), title: '', secs: 30, shuffleQ: false, shuffleA: true, qs: [], at: Date.now() }
-  let dirty = false
+  let dirty = !!opts.fresh
   const leave = () => { if (dirty && !confirm('Leave without saving your changes?')) return; openTeach() }
-  const sh = shell(src ? 'Edit quiz' : 'New quiz', 'Teach desk', leave)
+  const sh = shell(src && !opts.fresh ? 'Edit quiz' : 'New quiz', 'Teach desk', leave)
   const mark = () => { dirty = true }
 
   const title = el('input', 'tq-input'); title.value = draft.title; title.maxLength = LIMITS.title; title.placeholder = 'Quiz name, e.g. Week 3: wallets and scams'
@@ -614,15 +667,24 @@ function openEditor(src: ClassQuiz | null): void {
   const list = el('div', 'tq-list')
   const count = el('p', 'gm-meta tq-count-line')
   const paintList = () => {
-    count.textContent = `${draft.qs.length} of ${LIMITS.qs} questions`
+    const open = draft.qs.filter((q) => q.answer < 0).length
+    count.textContent = `${draft.qs.length} of ${LIMITS.qs} questions${open ? ` · ${open} still need${open === 1 ? 's' : ''} the right answer` : ''}`
     list.replaceChildren()
     if (!draft.qs.length) list.append(el('p', 'an-says', 'No questions yet. Add some from a lesson, or write your own.'))
     draft.qs.forEach((q, i) => {
-      const card = el('div', 'gm-row tq-qcard')
+      const card = el('div', `gm-row tq-qcard${q.answer < 0 ? ' tq-needs' : ''}`)
       card.append(el('b', '', `${i + 1}. ${q.prompt}`))
-      const ul = el('ul', 'tq-ch')
-      q.choices.forEach((c, k) => ul.append(el('li', k === q.answer ? 'ok' : '', `${LETTERS[k]}. ${c}${k === q.answer ? '  ✓' : ''}`)))
-      card.append(ul)
+      if (q.answer < 0) {
+        // From a file that did not mark the right choice: the teacher taps it here.
+        card.append(el('p', 'gm-warn tq-needs-say', 'Tap the right answer:'))
+        const row = el('div', 'tq-tapans')
+        q.choices.forEach((c, k) => row.append(key(`${LETTERS[k]}. ${c}`, 'gm-ghost tq-tapkey', () => { q.answer = k; mark(); paintList() })))
+        card.append(row)
+      } else {
+        const ul = el('ul', 'tq-ch')
+        q.choices.forEach((c, k) => ul.append(el('li', k === q.answer ? 'ok' : '', `${LETTERS[k]}. ${c}${k === q.answer ? '  ✓' : ''}`)))
+        card.append(ul)
+      }
       if (q.why) card.append(el('p', 'gm-meta', `Why: ${q.why}`))
       if (q.from) card.append(el('p', 'gm-meta', `From the lesson “${lessonTitle(q.from)}”`))
       const move = (d: number) => { const j = i + d; if (j < 0 || j >= draft.qs.length) return; [draft.qs[i], draft.qs[j]] = [draft.qs[j]!, draft.qs[i]!]; mark(); paintList() }
@@ -693,6 +755,7 @@ function openEditor(src: ClassQuiz | null): void {
       keys(key('Cancel', 'gm-ghost', () => form.replaceChildren(key('Write your own question', 'gm-ghost', () => writeForm(null)))), key(at === null ? 'Add this question' : 'Save this question', 'gm-go', () => {
         const made = cleanQQ({ prompt: prompt.value, choices: q.choices, answer: right, why: why.value, ...(q.from ? { from: q.from } : {}) })
         if (!cleanText(prompt.value, LIMITS.prompt)) { err.textContent = 'Write the question first.'; return }
+        if (right < 0 || right >= q.choices.length) { err.textContent = 'Tick the round button next to the right choice.'; return }
         if (!made) { err.textContent = 'Fill in every choice (or remove the empty ones), with at least two.'; return }
         if (at === null && draft.qs.length >= LIMITS.qs) { err.textContent = `A quiz holds ${LIMITS.qs} questions at most.`; return }
         if (at === null) draft.qs.push(made); else draft.qs[at] = made
@@ -705,6 +768,8 @@ function openEditor(src: ClassQuiz | null): void {
   form.append(key('Write your own question', 'gm-ghost', () => writeForm(null)))
 
   const save = (run: boolean) => {
+    const open = draft.qs.findIndex((x) => x.answer < 0)
+    if (open >= 0) { toastMsg(sh.body, `Question ${open + 1} still needs its right answer: tap it under the question.`); list.children[open]?.scrollIntoView({ block: 'center', behavior: 'smooth' }); return }
     const q = cleanQuiz({ ...draft, title: draft.title || 'Class quiz' })
     if (!q) { toastMsg(sh.body, 'Add at least one question first.'); return }
     saveQuiz(q); dirty = false
@@ -721,6 +786,7 @@ function openEditor(src: ClassQuiz | null): void {
     el('h4', 'od-title tq-sub', 'Questions'), count, list,
     keys(key('Back', 'gm-ghost', leave), key('Save', 'gm-ghost', () => save(false)), key('Save and run live', 'gm-go', () => save(true))),
   )
+  if (opts.say) toastMsg(sh.body, opts.say)
 }
 
 // --- Mentee: joining and answering ------------------------------------------------------------------------------
@@ -782,13 +848,13 @@ function onMenteeMsg(event: string, payload: unknown) {
 export function openJoin(code = '', name = ''): void {
   if (mine) { showMentee(); return }
   if (live && hostRoom && !code) { showHost(); return }
-  const sh = shell('Class quiz', 'Join with a code', closeModal)
-  const codeIn = el('input', 'tq-input tq-codein'); codeIn.placeholder = 'ABC 123'; codeIn.autocomplete = 'off'; codeIn.setAttribute('autocapitalize', 'characters'); codeIn.spellcheck = false; codeIn.maxLength = 9; codeIn.value = cleanCode(code); codeIn.setAttribute('aria-label', 'Quiz code')
+  const sh = shell('Class quiz', 'Live quizzes for a class', closeModal)
+  const codeIn = el('input', 'tq-input tq-codein'); codeIn.placeholder = '• • •  • • •'; codeIn.autocomplete = 'off'; codeIn.setAttribute('autocapitalize', 'characters'); codeIn.spellcheck = false; codeIn.maxLength = 9; codeIn.value = cleanCode(code); codeIn.setAttribute('aria-label', 'Quiz code')
   const nameIn = el('input', 'tq-input'); nameIn.placeholder = 'Your name'; nameIn.maxLength = LIMITS.name; nameIn.value = name || myName(); nameIn.setAttribute('autocomplete', 'nickname'); nameIn.setAttribute('aria-label', 'Your name')
   const err = el('p', 'gm-warn')
   const go = () => {
     const c = cleanCode(codeIn.value), n = cleanText(nameIn.value, LIMITS.name)
-    if (!isCode(c)) { err.textContent = 'The code has 6 letters and numbers, like ABC 123. Ask your teacher.'; codeIn.focus(); return }
+    if (!isCode(c)) { err.textContent = 'The code is 6 letters and numbers. Your teacher sees it on their screen after they press Run live.'; codeIn.focus(); return }
     if (!n) { err.textContent = 'Type your name so your teacher knows it is you.'; nameIn.focus(); return }
     store(K_NAME, n)
     let pid = ''
@@ -798,14 +864,22 @@ export function openJoin(code = '', name = ''): void {
   }
   codeIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') nameIn.focus() })
   nameIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') go() })
-  const teach = el('div', 'gm-row tq-teach-card')
-  teach.append(el('b', '', 'Teacher or mentor?'), el('p', 'gm-meta', 'Run a live quiz for your class: build it from our lessons or your own questions, show a code, see every answer, download the results.'), keys(key('Open the Teach desk', 'gm-ghost', openTeach)))
+  // Two doors, said first: students join here; teachers run the quiz from the Teach desk (a teacher who only
+  // saw the code box thought they needed a code to start one).
+  const who = el('div', 'tq-who')
+  const student = el('button', 'tq-who-card on'); student.type = 'button'; student.setAttribute('aria-pressed', 'true')
+  student.append(el('span', 'tq-who-ic', '🎒'), el('b', '', 'I am joining'), el('small', '', 'Type the code your teacher shows'))
+  student.onclick = () => codeIn.focus()
+  const teacher = el('button', 'tq-who-card'); teacher.type = 'button'; teacher.setAttribute('aria-pressed', 'false')
+  teacher.append(el('span', 'tq-who-ic', '🧑‍🏫'), el('b', '', 'I am the teacher'), el('small', '', 'Make a quiz and run it live'))
+  teacher.onclick = openTeach
+  who.append(student, teacher)
   sh.body.append(
-    el('p', 'an-says', 'Your teacher shows a code on the screen. Type it here with your name. No account needed.'),
-    el('label', 'tq-label', 'Code'), codeIn, el('label', 'tq-label', 'Your name'), nameIn, err,
+    who,
+    el('p', 'an-says', 'Your teacher presses Run live and a 6-letter code appears on their screen. Type it here with your name. No account needed.'),
+    el('label', 'tq-label', 'Code from your teacher'), codeIn, el('label', 'tq-label', 'Your name'), nameIn, err,
     keys(key('Join', 'gm-go', go)),
     el('p', 'gm-meta', 'Your teacher sees your name, your answers, and how many Grind District lessons you have passed.'),
-    teach,
   )
   window.setTimeout(() => (codeIn.value ? nameIn : codeIn).focus(), 60)
 }

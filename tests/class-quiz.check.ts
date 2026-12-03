@@ -1,6 +1,6 @@
 // Class quizzes (src/classQuiz.ts): codes, a run's order, results (right answers, then speed), the results file,
 // and that whatever arrives over the wire is clipped and checked before a screen draws it.
-import { newCode, cleanCode, isCode, cleanText, cleanQuiz, fromLesson, prepareRun, tally, questionStats, commonSlip, resultsCsv, readSt, readJoin, readAns, ordinal, LIMITS, type ClassQuiz, type Player } from '../src/classQuiz.ts'
+import { parseQuestions, draftQuestions, answerIndex, newCode, cleanCode, isCode, cleanText, cleanQuiz, fromLesson, prepareRun, tally, questionStats, commonSlip, resultsCsv, readSt, readJoin, readAns, ordinal, LIMITS, type ClassQuiz, type Player } from '../src/classQuiz.ts'
 
 let pass = 0, fail = 0
 const check = (c: boolean, m: string) => { if (c) pass++; else { fail++; console.log('  FAIL', m) } }
@@ -92,6 +92,53 @@ const quiz: ClassQuiz = { id: 'abcd1234', title: 'Spot basics', secs: 20, shuffl
   check(readJoin({ pid: 'aaaaaa', name: '  ', passed: 3 }) === null, 'a blank name cannot join')
   check(readJoin({ pid: 'aaaaaa', name: 'Ada', passed: 1e9 })!.passed === 999, 'lessons passed clipped')
   check(readAns({ pid: 'aaaaaa', n: 2, c: 9 }) === null && readAns({ pid: 'aaaaaa', n: 2, c: 3 })!.c === 3, 'answers checked')
+}
+
+// Questions from a teacher's own file: the usual layouts of a Word list, a pasted list and a spreadsheet.
+{
+  const doc = `Week 3: Wallets
+1. What does a wallet hold?
+A) Your coins
+B) Your keys
+C) Your bank card
+Answer: B
+Why: The coins live on the chain; the wallet holds the keys.
+
+2. Which one is a stablecoin?
+a. BTC
+b. USDC *
+c. ETH
+
+3) Gas is paid in:
+- The network's coin (correct)
+- Points
+4. Never share your:
+(A) Username
+(B) Seed phrase
+Correct answer: Seed phrase`
+  const r = parseQuestions(doc)
+  check(r.title === 'Week 3: Wallets', `title read (${r.title})`)
+  check(r.qs.length === 4, `four questions (${r.qs.length})`)
+  check(r.qs[0]!.answer === 1 && r.qs[0]!.choices.length === 3 && /keys/.test(r.qs[0]!.why), 'answer line and why read')
+  check(r.qs[1]!.answer === 1 && r.qs[1]!.choices[1] === 'USDC', `star marks the right one (${JSON.stringify(r.qs[1])})`)
+  check(r.qs[2]!.answer === 0 && r.qs[2]!.choices[0] === 'The network\'s coin', 'bullets and (correct)')
+  check(r.qs[3]!.answer === 1, 'answer given in words')
+  // Word's own numbering is lost when its text is read: plain lines after a question are its choices.
+  const plain = parseQuestions('Which chain is Base built on?\nEthereum\nSolana\nBitcoin\nWhat is a DAO?\nA group run by shared rules\nA bank\n')
+  check(plain.qs.length === 2 && plain.qs[0]!.choices.length === 3 && plain.qs[0]!.answer === -1, `unnumbered list read, right answer left to the teacher (${JSON.stringify(plain.qs[0])})`)
+  const numbered = parseQuestions('1. Is a seed phrase safe to share?\n1. Yes\n2. No *\n2. What is gas?\n1. A fee\n2. A coin')
+  check(numbered.qs.length === 2 && numbered.qs[0]!.answer === 1 && numbered.qs[1]!.choices.length === 2, `numbered choices (${JSON.stringify(numbered.qs)})`)
+  const csv = parseQuestions('Question,Option A,Option B,Option C,Answer,Explanation\n"What is 2+2, in words?",Three,Four,Five,B,Basic sums\nPick the L2,Base,Bitcoin,,A,\n')
+  check(csv.qs.length === 2 && csv.qs[0]!.prompt === 'What is 2+2, in words?' && csv.qs[0]!.answer === 1 && csv.qs[0]!.why === 'Basic sums', `CSV with a header (${JSON.stringify(csv.qs[0])})`)
+  check(csv.qs[1]!.choices.length === 2 && csv.qs[1]!.answer === 0, 'empty cells dropped')
+  const tsv = parseQuestions('Is BTC a coin?\tYes\tNo\tA\nIs USDC stable?\tYes\tNo\t1')
+  check(tsv.qs.length === 2 && tsv.qs[1]!.answer === 0, 'tab-separated without a header')
+  check(answerIndex('c', ['x', 'y', 'z']) === 2 && answerIndex('7', ['x', 'y']) === -1 && answerIndex('(B)', ['x', 'y']) === 1, 'answer letters and numbers')
+  const tooMany = parseQuestions(Array.from({ length: 60 }, (_, i) => `${i + 1}. Question ${i}?\nA) yes\nB) no\nAnswer: A`).join('\n'))
+  check(draftQuestions(tooMany).length === LIMITS.qs, 'clipped to the quiz limit')
+  check(parseQuestions('just some notes\nwith no questions').qs.length === 0, 'notes without questions read as none')
+  const d = draftQuestions({ title: '', qs: [{ prompt: 'Q?', choices: ['a', 'b'], answer: 5, why: '' }], skipped: 0 })
+  check(d[0]!.answer === -1, 'an answer out of range is left for the teacher')
 }
 
 console.log(`class-quiz: ${pass} passed, ${fail} failed`)
