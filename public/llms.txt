@@ -13,7 +13,7 @@ Key facts:
 - Practice only: spot trading, perpetuals and DeFi use in-game cash earned by playing, never real money.
 - The Solana desk (Trade > Solana): trending and brand-new Solana tokens beyond the top 100, from CoinGecko's on-chain data, each with a safety check read from CoinGecko and straight from Solana mainnet (mint and freeze authority, hidden Token-2022 fees, pool size and lock, age, top holders). Practise spotting a rug pull with earned in-game cash; the lesson "Check a Solana token" teaches the same checks. Any coin CoinGecko lists can also be searched and practised.
 - Places include Campus, McGrind, Grind Café, the Trading floor, Grind Bank (how crypto institutions and spot crypto ETFs work, plus halal savings), a conference centre with Web3 events, a player-run market, homes, a gym, a masjid and a church.
-- Plays in 13 languages: English, Arabic, Chinese, Spanish, Hausa, Swahili, Japanese, Korean, Turkish, French, Portuguese, Hindi and Yoruba.
+- Plays in 14 languages: English, Arabic, Hebrew, Chinese, Spanish, Hausa, Swahili, Japanese, Korean, Turkish, French, Portuguese, Hindi and Yoruba.
 - Built by Zahra Usman.
 
 ## Guides

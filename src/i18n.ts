@@ -2,12 +2,14 @@
 // The interface is written in English; this module swaps exact English UI strings (buttons, menus, settings,
 // Zahra's tour) for the chosen language as they appear on screen, so every panel is covered without each one
 // knowing about languages. Player content (names, chat, messages), the CV page and lesson text stay as written.
-// English (US) also turns UK spellings into US ones. Arabic panels read right to left.
-export type LangId = 'en-US' | 'en-GB' | 'ar' | 'zh' | 'es' | 'ha' | 'sw' | 'ja' | 'ko' | 'tr' | 'fr' | 'pt' | 'hi' | 'yo'
+// English (US) also turns UK spellings into US ones. Arabic and Hebrew panels read right to left.
+import { HE } from './i18nHe.ts'
+export type LangId = 'en-US' | 'en-GB' | 'ar' | 'he' | 'zh' | 'es' | 'ha' | 'sw' | 'ja' | 'ko' | 'tr' | 'fr' | 'pt' | 'hi' | 'yo'
 export const LANGS: Array<{ id: LangId; name: string; speech: string }> = [
   { id: 'en-US', name: 'English (US)', speech: 'en-US' },
   { id: 'en-GB', name: 'English (UK)', speech: 'en-GB' },
   { id: 'ar', name: 'العربية', speech: 'ar' },
+  { id: 'he', name: 'עברית', speech: 'he' },
   { id: 'zh', name: '中文', speech: 'zh-CN' },
   { id: 'es', name: 'Español', speech: 'es' },
   { id: 'ha', name: 'Hausa', speech: 'ha' },
@@ -181,9 +183,11 @@ const ROWS: string[][] = [
   ['Hi, I’m Zahra, your guide here at Campus. I help everyone find their feet in Web3. Want a quick tour, or shall we start your next lesson?', 'مرحبًا، أنا زهراء، مرشدتك هنا في الحرم الجامعي. أساعد الجميع على بدء طريقهم في Web3. هل تريد جولة سريعة، أم نبدأ درسك التالي؟', '你好，我是扎赫拉，校园里的向导。我帮大家在 Web3 里站稳脚跟。要快速逛逛，还是开始下一课？', 'Hola, soy Zahra, tu guía aquí en el Campus. Ayudo a todos a dar sus primeros pasos en Web3. ¿Quieres un recorrido rápido o empezamos tu próxima lección?', 'Sannu, ni ce Zahra, jagorarka a Campus. Ina taimaka wa kowa ya fara a Web3. Kana son ɗan rangadi, ko mu fara darasinka na gaba?', 'Habari, mimi ni Zahra, kiongozi wako hapa Campus. Ninamsaidia kila mtu kuanza vizuri katika Web3. Unataka ziara fupi, au tuanze somo lako lijalo?', 'こんにちは、キャンパス案内のザフラです。みんなが Web3 の第一歩を踏み出せるようお手伝いしています。軽く案内しましょうか、それとも次のレッスンを始めますか？', '안녕하세요, 캠퍼스 가이드 자흐라예요. 모두가 Web3에 첫발을 내딛도록 돕고 있어요. 짧게 둘러볼까요, 아니면 다음 수업을 시작할까요?', 'Merhaba, ben Zahra, kampüsteki rehberin. Herkesin Web3’te ilk adımlarını atmasına yardım ediyorum. Hızlı bir tur mu istersin, yoksa sıradaki dersine mi başlayalım?', "Salut, je suis Zahra, ta guide ici au Campus. J'aide chacun à faire ses premiers pas dans le Web3. Tu veux une petite visite, ou on commence ta prochaine leçon ?", 'Oi, eu sou a Zahra, sua guia aqui no Campus. Ajudo todo mundo a dar os primeiros passos na Web3. Quer um tour rápido ou começamos sua próxima lição?', 'नमस्ते, मैं ज़हरा हूँ, कैंपस में आपकी गाइड। मैं सबको Web3 में क़दम जमाने में मदद करती हूँ। छोटा सा टूर चाहिए, या आपका अगला पाठ शुरू करें?', 'Báwo, èmi ni Zahra, atọ́nà rẹ níbí ní Campus. Mo ń ran gbogbo ènìyàn lọ́wọ́ láti bẹ̀rẹ̀ nínú Web3. Ṣé o fẹ́ ìrìn àjò kúkúrú, àbí ká bẹ̀rẹ̀ ẹ̀kọ́ rẹ tó kàn?'],
 ]
 const TABLE = new Map<string, Record<string, string>>()
-for (const [en, ...tr] of ROWS) { const m: Record<string, string> = {}; ORDER.forEach((l, i) => { if (tr[i]) m[l] = tr[i]! }); TABLE.set(en!, m) }
+for (const [en, ...tr] of ROWS) { const m: Record<string, string> = {}; ORDER.forEach((l, i) => { if (tr[i]) m[l] = tr[i]! }); if (HE[en!]) m.he = HE[en!]!; TABLE.set(en!, m) }
+// Hebrew lines with no row in the table above (Zahra's current tour) still show in Hebrew.
+for (const [en, he] of Object.entries(HE)) if (!TABLE.has(en)) TABLE.set(en, { he })
 // Extra strings other modules add (birthdays, holidays…) register here.
-export function addStrings(rows: string[][]): void { values = null; for (const [en, ...tr] of rows) { const m: Record<string, string> = TABLE.get(en!) ?? {}; ORDER.forEach((l, i) => { if (tr[i]) m[l] = tr[i]! }); TABLE.set(en!, m) } if (current !== 'en-GB') retranslate() }
+export function addStrings(rows: string[][]): void { values = null; for (const [en, ...tr] of rows) { const m: Record<string, string> = TABLE.get(en!) ?? {}; ORDER.forEach((l, i) => { if (tr[i]) m[l] = tr[i]! }); if (HE[en!]) m.he = HE[en!]!; TABLE.set(en!, m) } if (current !== 'en-GB') retranslate() }
 
 // English (US): the game is written with UK spelling.
 const US: Array<[RegExp, string]> = [
@@ -197,6 +201,7 @@ const read = (): LangId | null => { try { const v = localStorage.getItem(KEY); r
 function guess(): LangId {
   const nav = (typeof navigator !== 'undefined' ? navigator.language : 'en-GB') || 'en-GB'
   if (/^en-US/i.test(nav)) return 'en-US'
+  if (/^(he|iw)\b/i.test(nav)) return 'he'
   const hit = LANGS.find((l) => !l.id.startsWith('en') && nav.toLowerCase().startsWith(l.id))
   return hit?.id ?? 'en-GB'
 }

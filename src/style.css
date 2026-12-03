@@ -3000,12 +3000,12 @@ html body .lang-pick.lang-title select { padding-right: 14px; font-size: 11px; m
 html body #menu-panel { padding-top: 40px !important; }
 html body #menu-panel { position: relative; }
 html[data-ui='light'] body .lang-pick { background: var(--key-ivory); color: #2a261f; border-color: rgba(60, 50, 30, 0.35); box-shadow: inset 0 1px 0 #fff, 0 3px 0 #b2aa99, 0 8px 16px rgba(30, 24, 14, 0.22); }
-/* Arabic: panels, cards and the title card read right to left (the 3D view and HUD keep their places). */
-html[data-lang='ar'] :is(#sheet .sheet-card, #nav.cc .cc-sheet, .mentor, #menu-panel, .login-dlg, .toast) { direction: rtl; }
+/* Arabic and Hebrew: panels, cards and the title card read right to left (the 3D view and HUD keep their places). */
+html:is([data-lang='ar'], [data-lang='he']) :is(#sheet .sheet-card, #nav.cc .cc-sheet, .mentor, #menu-panel, .login-dlg, .toast) { direction: rtl; }
 html body .lx-voice { align-self: flex-start; margin: 2px 0 6px; padding: 7px 14px !important; font-size: 13px !important; border-radius: 999px !important; }
 html body .lang-pick { width: max-content; align-self: flex-start; }
-/* Mixed text in Arabic mode: each line takes the direction of its own words (English lesson text stays left to right). */
-html[data-lang='ar'] :is(#sheet .sheet-card, #nav.cc .cc-sheet, .mentor, #menu-panel, .login-dlg, .toast) :is(p, li, span, strong, small, em, h1, h2, h3, h4, label, button, a, div) { unicode-bidi: plaintext; text-align: start; }
+/* Mixed text in Arabic and Hebrew: each line takes the direction of its own words (English lesson text stays left to right). */
+html:is([data-lang='ar'], [data-lang='he']) :is(#sheet .sheet-card, #nav.cc .cc-sheet, .mentor, #menu-panel, .login-dlg, .toast) :is(p, li, span, strong, small, em, h1, h2, h3, h4, label, button, a, div) { unicode-bidi: plaintext; text-align: start; }
 
 /* Birthday, zodiac and holidays (Profile > Birthday and calendar). */
 html body .cal-card { display: grid; gap: 10px; }

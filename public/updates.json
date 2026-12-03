@@ -1022,6 +1022,11 @@
       "title": "Lessons: Watch now moves, and Zahra's voice stays on the right card",
       "body": "In Watch mode each picture now plays like a short film while Zahra talks. In Listen and Watch, the next card waits for her voice to finish, so the words always match what you hear, even on a slow connection.",
       "push": false
+    },
+    {
+      "id": "u1203-hebrew",
+      "title": "New: Grind District now speaks Hebrew (עברית)",
+      "body": "Pick עברית with the globe on the title screen, or in Settings under Language. Menus, settings and Zahra's welcome tour read right to left. שלום!"
     }
   ]
 }
