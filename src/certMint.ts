@@ -154,7 +154,7 @@ export function renderMint(root: HTMLElement, course: SkillId, certId: string): 
   const note = el('p', 'A short exam first, graded on the server. Then this certificate is minted on Base (or another chain you pick) into your own wallet, and it stays there: it cannot be sold or moved. The public certificate page shows it as verified.', 'gm-note')
   const more = el('details', '', 'gm-more')
   const sum = el('summary', 'Fees and what goes on-chain')
-  more.append(sum, el('p', 'You pay the network fee yourself, usually a few cents: ETH on Base, Arbitrum, OP Mainnet and Robinhood Chain, POL on Polygon, BNB on BNB Chain, or 0.05 NEAR attached for storage on NEAR (unused part refunded). Your name, @username, course and issue time become public on-chain. One certificate per course on each chain.'))
+  more.append(sum, el('p', 'You pay the network fee yourself, usually a few cents in ETH on Base, or 0.05 NEAR attached for storage on NEAR (unused part refunded). Your name, @username, course and issue time become public on-chain. One certificate per course on each chain.'))
   const pick = el('div', '', 'gm-picks'); pick.setAttribute('role', 'radiogroup'); pick.setAttribute('aria-label', 'Chain')
   const status = el('p', '', 'gm-status'); status.setAttribute('role', 'status')
   const act = el('div', '', 'gm-act')

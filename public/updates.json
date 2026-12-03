@@ -985,6 +985,13 @@
       "title": "New: Class quiz, for teachers and mentors",
       "body": "Run a live quiz for your class: build it from our lessons or your own questions, show a code, and everyone answers on their own phone. You see who got what and can download the results. Find Class quiz in the menu.",
       "go": "quiz"
+    },
+    {
+      "id": "u1203-mint-base-near",
+      "title": "Certificates mint on Base and NEAR for now",
+      "body": "Minting a certificate on Arbitrum, OP Mainnet, Polygon, BNB Chain and Robinhood Chain is paused while those contracts are replaced. Base and NEAR work as before, and your certificates themselves are unchanged.",
+      "go": "panel:profile",
+      "push": false
     }
   ]
 }

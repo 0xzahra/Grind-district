@@ -12,6 +12,9 @@ export type PublicStats = {
   mintsNearNetwork: 'testnet' | 'mainnet'
   walletConnections: number
   walletsFrom: 'privy' | 'events' | 'none'
+  /** Of walletConnections: made by the game at sign-up vs connected by the player (only when read from Privy). */
+  gameWallets?: number
+  ownWallets?: number
   cloudSaves: number
   cloudSavesToday: number
   logouts: number
@@ -74,12 +77,16 @@ export function formatStatsRows(st: PublicStats | null, onlineNow: number): Stat
     { kind: 'row', label: 'Mints on Base', value: n(st.mintsBase) },
     { kind: 'row', label: nearLabel, value: n(st.mintsNear) },
     { kind: 'row', label: 'Wallet connections', value: n(st.walletConnections) },
+    ...(typeof st.gameWallets === 'number' ? [
+      { kind: 'row' as const, label: 'Game wallets (made at sign-up)', value: n(st.gameWallets) },
+      { kind: 'row' as const, label: 'Own wallets connected', value: n(st.ownWallets ?? 0) },
+    ] : []),
     { kind: 'row', label: 'Cloud saves', value: `${n(st.cloudSaves)}  ·  ${n(st.cloudSavesToday)} today` },
     { kind: 'row', label: 'Logouts', value: n(st.logouts) },
     { kind: 'row', label: 'Account deletions', value: n(st.deletions) },
   )
   const bits = ['Today counts from midnight Lagos time (WAT), so the day\'s numbers start low each morning. Active today is people who opened the game today; Visitors count each browser once.', 'Sign-ins, logouts and deletions count from this update onward.']
-  if (st.walletsFrom === 'privy') bits.push('Wallet connections use linked wallets from sign-in (historical). New browser-only connects are not added on top, so the same person is not counted twice.')
+  if (st.walletsFrom === 'privy') bits.push('Wallet connections use linked wallets from sign-in (historical). New browser-only connects are not added on top, so the same person is not counted twice. Most are game wallets the city makes by itself at sign-up, one per player, so they do not mean the player used crypto; own wallets are ones players connected themselves.')
   else if (st.walletsFrom === 'events') bits.push('Wallet connections count from this update (browser connects).')
   else bits.push('Wallet connections will show once a source is available.')
   rows.push({ kind: 'note', label: bits.join(' ') })
@@ -90,6 +97,19 @@ export type StatTile = { label: string; value: string; sub?: string }
 export type StatCard = { online: string; hero: StatTile[]; sections: Array<{ title: string; kind?: 'chain'; tiles: StatTile[] }>; note: string | null }
 
 const kfmt = (v: number | undefined) => { const x = Math.max(0, Math.round(Number(v) || 0)); return x >= 10000 ? `${(x / 1000).toFixed(x >= 100000 ? 0 : 1)}k` : x.toLocaleString('en-US') }
+
+/** The on-chain numbers said plainly: real-network mints apart from NEAR testnet practice mints, and the wallets the
+ *  game makes at sign-up apart from wallets players connected themselves. Shared by the card, picture and caption. */
+export function chainHonest(st: PublicStats): { minted: number; testMints: number; nearMain: boolean; gameWallets: number | null; ownWallets: number | null } {
+  const nearMain = st.mintsNearNetwork === 'mainnet'
+  return {
+    minted: st.mintsBase + (nearMain ? st.mintsNear : 0),
+    testMints: nearMain ? 0 : st.mintsNear,
+    nearMain,
+    gameWallets: typeof st.gameWallets === 'number' ? st.gameWallets : null,
+    ownWallets: typeof st.ownWallets === 'number' ? st.ownWallets : null,
+  }
+}
 
 /** The city's numbers as a card: the totals so far on top (players, courses passed, certificates), then the city,
  *  learning, on-chain (Base and NEAR together) and players. Who is online now stays in the header pill only. */
@@ -105,16 +125,19 @@ export function statsCard(st: PublicStats | null, onlineNow: number): StatCard {
   if (typeof st.newVisitorsToday === 'number') city.push({ label: 'New today', value: k(st.newVisitorsToday) })
   sections.push({ title: 'City', tiles: city })
   if (typeof st.learners === 'number') sections.push({ title: 'Learning', tiles: [{ label: 'Learners', value: k(st.learners), sub: 'passed a course' }, { label: 'Came back', value: k(st.returning7d), sub: 'within 7 days' }] })
+  const h = chainHonest(st)
   const chain: StatTile[] = [
-    { label: 'Certificates minted', value: k(st.mintsBase + st.mintsNear), sub: `Base ${k(st.mintsBase)} · NEAR ${k(st.mintsNear)}${st.mintsNearNetwork === 'mainnet' ? '' : ' (test)'}` },
-    { label: 'Wallets linked', value: k(st.walletConnections) },
+    { label: 'Certificates minted', value: k(h.minted), sub: h.nearMain ? `Base ${k(st.mintsBase)} · NEAR ${k(st.mintsNear)}` : `on Base${h.testMints ? ` · +${k(h.testMints)} NEAR testnet` : ''}` },
+    ...(h.gameWallets !== null
+      ? [{ label: 'Game wallets', value: k(h.gameWallets), sub: 'made at sign-up' }, { label: 'Own wallets', value: k(h.ownWallets ?? 0), sub: 'connected by players' }]
+      : [{ label: 'Wallets', value: k(st.walletConnections), sub: 'made at sign-up or connected' }]),
   ]
   if (typeof st.nearAccounts === 'number') chain.push({ label: 'NEAR accounts', value: k(st.nearAccounts), sub: 'signed up with NEAR' })
   chain.push({ label: 'AI agents', value: k(st.agentsRegistered), sub: `${k(st.agentsOnline)} online now` })
-  sections.push({ title: 'On-chain · Base + NEAR', kind: 'chain', tiles: chain })
+  sections.push({ title: h.nearMain ? 'On-chain · Base + NEAR' : 'On-chain · Base + NEAR testnet', kind: 'chain', tiles: chain })
   sections.push({ title: 'Players', tiles: [{ label: 'Sign-ups', value: k(st.signups) }, { label: 'Sign-ins', value: k(st.signIns) }, { label: 'Cloud saves', value: k(st.cloudSaves), sub: `${k(st.cloudSavesToday)} today` }, { label: 'Logouts · deletions', value: `${k(st.logouts)} · ${k(st.deletions)}` }] })
   const notes = formatStatsRows(st, onlineNow).filter((r) => r.kind === 'note').map((r) => r.label)
-  return { online: k(onlineNow), hero, sections, note: [...notes, 'Certificates minted counts both chains together. AI agents: registered, with how many are online now.'].join(' ') }
+  return { online: k(onlineNow), hero, sections, note: [...notes, h.nearMain ? 'Certificates minted counts Base and NEAR together.' : 'Certificates minted counts Base only; NEAR testnet practice mints are shown apart.', 'Minting is optional and the player pays the network fee, so most certificates stay off-chain.', 'AI agents: registered, with how many are online now.'].join(' ') }
 }
 
 /** The words that go with a shared stats picture: the totals so far, with the on-chain numbers of Base and NEAR
@@ -125,10 +148,10 @@ export function statsCaption(st: PublicStats | null): { short: string; full: str
     const t = 'Grind District: a free 3D city where you learn Web3, work real jobs and earn a CV with certificates.'
     return { short: `${t} Play free 👇`, full: `${t}\n\nPlay in your browser, no download:` }
   }
-  const k = kfmt, minted = st.mintsBase + st.mintsNear
+  const k = kfmt, h = chainHonest(st)
   const players = `👥 ${k(st.registered)} players${typeof st.visitorsAll === 'number' ? ` · ${k(st.visitorsAll)} visitors` : ''}`
   const learn = `🎓 ${k(st.lessonsPassed)} courses passed · ${k(st.certificates)} certificates`
-  const chain = `⛓️ ${k(minted)} certificates minted on Base + NEAR · ${k(st.walletConnections)} wallets linked`
+  const chain = `⛓️ ${k(h.minted)} certificates minted on ${h.nearMain ? 'Base + NEAR' : 'Base'}${h.testMints ? ` (+${k(h.testMints)} on NEAR testnet)` : ''}${h.ownWallets ? ` · ${k(h.ownWallets)} players connected their own wallet` : ''}`
   const short = ['Grind District in numbers 📊', players, learn, chain, 'Learn Web3 free in a 3D city 👇'].join('\n')
   const full = [
     'Grind District in numbers 📊', '',

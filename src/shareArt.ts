@@ -4,7 +4,7 @@
 import qrcode from 'qrcode-generator'
 import { loadPicture, SITE } from './sharePicture.ts'
 import type { Flyer } from './posters.ts'
-import type { PublicStats } from './statsPanel.ts'
+import { chainHonest, type PublicStats } from './statsPanel.ts'
 
 const SANS = '"Inter Variable", Inter, system-ui, sans-serif'
 const DISPLAY = SANS
@@ -143,10 +143,13 @@ export async function statsShareArt(st: PublicStats | null): Promise<HTMLCanvasE
   g.fillStyle = 'rgba(10, 26, 18, 0.88)'; rr(g, 70, py, W - 140, ph, 26); g.fill()
   g.strokeStyle = 'rgba(233, 207, 142, 0.55)'; g.lineWidth = 2; g.stroke()
   const mw = chainMarks(g, 100, py + 22)
-  g.fillStyle = GOLD; g.font = `800 22px ${SANS}`; g.fillText('ON-CHAIN · BASE + NEAR', 100 + mw + 18, py + 48)
-  const minted = st.mintsBase + st.mintsNear
-  const chain: Array<[string, string]> = [['Certificates minted', big(minted)], ['Wallets linked', big(st.walletConnections)]]
-  if (typeof st.nearAccounts === 'number') chain.push(['NEAR accounts', big(st.nearAccounts)])
+  const h = chainHonest(st)
+  g.fillStyle = GOLD; g.font = `800 22px ${SANS}`; g.fillText(h.nearMain ? 'ON-CHAIN · BASE + NEAR' : 'ON-CHAIN · BASE + NEAR TESTNET', 100 + mw + 18, py + 48)
+  const chain: Array<[string, string]> = [[h.nearMain ? 'Certificates minted' : 'Minted on Base', big(h.minted)]]
+  if (h.testMints) chain.push(['NEAR testnet mints', big(h.testMints)])
+  if (h.gameWallets !== null) chain.push(['Game wallets (sign-up)', big(h.gameWallets)])
+  else chain.push(['Wallets', big(st.walletConnections)])
+  if (typeof st.nearAccounts === 'number' && chain.length < 3) chain.push(['NEAR accounts', big(st.nearAccounts)])
   chain.push(['AI agents', big(st.agentsRegistered)])
   const cw = (W - 200) / chain.length
   chain.forEach(([label, value], i) => {

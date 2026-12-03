@@ -44,6 +44,12 @@ export type Route = {
 
 /** The same GrindCertificate contract (same signer, same base URI) on more EVM mainnets, deployed 28 Nov 2026. */
 export const CERT_MULTI_EVM = '0x6bC81E26832986d56B6e59c31599F3113971Ec33'
+/**
+ * Contracts retired for good: their owner was the deployer wallet whose key was stolen on 3 Dec 2026, so whoever holds
+ * that key can change their signer. The game never offers them, signs for them or trusts their records again, whatever
+ * the env says. Each chain comes back with a fresh contract owned by the Safe (set its VITE_CERT_NFT_<CHAIN> to it).
+ */
+export const RETIRED_CERT_CONTRACTS: ReadonlySet<string> = new Set([CERT_MULTI_EVM.toLowerCase()])
 
 export type EvmCertKey = 'optimism' | 'arbitrum' | 'robinhood' | 'polygon' | 'bsc'
 /** Every EVM chain a certificate can be minted on, Base included. One game wallet address works on all of them. */
@@ -85,7 +91,7 @@ export function evmCertChain(key: EvmCertChainKey, env: Record<string, string | 
   const c = EVM_CERT_CHAINS[key]
   if (!c) return null
   const contract = String(env[c.contractEnv] ?? '').trim()
-  if (!/^0x[0-9a-fA-F]{40}$/.test(contract)) return null
+  if (!/^0x[0-9a-fA-F]{40}$/.test(contract) || RETIRED_CERT_CONTRACTS.has(contract.toLowerCase())) return null
   const sep = key === 'base' && Number(env.VITE_CERT_NFT_BASE_CHAIN) === 84532
   const over = serverRpc ? (key === 'base' ? env.CERT_BASE_RPC : env[`CERT_RPC_${key.toUpperCase()}`]) : undefined
   return { ...c, ...(sep ? BASE_SEPOLIA : {}), ...(over ? { rpc: over } : {}), contract: contract as `0x${string}` }
@@ -101,7 +107,7 @@ const evmRoute = (k: EvmCertKey): Route => {
     id: k, label: c.label, family: 'evm', network: `${k}-mainnet`, chainId: c.chainId, contractEnv: c.contractEnv, deployed: c.deployed,
     standard: 'ERC-721 soulbound (ERC-5192), EIP-712 voucher (same contract and signer as Base)', wallet: 'privy-evm',
     gas: { payer: 'player', sponsorship: 'none' },
-    status: 'deployed', note: `Deployed 28 Nov 2026; owner is the deployer until the Safe is created on ${c.label} and accepts ownership.`,
+    status: 'planned', note: `Paused 3 Dec 2026: the 28 Nov contract's owner key was stolen, so it is retired. Comes back as a fresh contract owned by the Safe on ${c.label}.`,
   }
 }
 

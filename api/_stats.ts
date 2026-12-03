@@ -21,6 +21,10 @@ export type PublicStats = {
   mintsNearNetwork: 'testnet' | 'mainnet'
   walletConnections: number
   walletsFrom: 'privy' | 'events' | 'none'
+  /** Of walletConnections (when read from Privy): wallets the game made by itself at sign-up (one per player, so
+   *  they say nothing about crypto use), and wallets players connected themselves (MetaMask, Phantom, ...). */
+  gameWallets?: number
+  ownWallets?: number
   cloudSaves: number
   cloudSavesToday: number
   logouts: number
@@ -47,7 +51,7 @@ const FETCH_MS = 2_500
 type Cache<T> = { at: number; value: T }
 let statsCache: Cache<PublicStats> | null = null
 let mintCache: Cache<{ base: number; near: number; network: 'testnet' | 'mainnet'; from: 'rpc' | 'events' }> | null = null
-let privyCache: Cache<{ users: number; wallets: number } | null> | null = null
+let privyCache: Cache<{ users: number; wallets: number; game: number; own: number } | null> | null = null
 type Learning = { learners: number; lessonsPassed: number; certificates: number; returning7d: number }
 let learnCache: Cache<Learning | null> | null = null
 
@@ -243,7 +247,7 @@ async function chainMints(db: SupabaseClient): Promise<{ base: number; near: num
   return value
 }
 
-async function privyCounts(): Promise<{ users: number; wallets: number } | null> {
+async function privyCounts(): Promise<{ users: number; wallets: number; game: number; own: number } | null> {
   if (privyCache && Date.now() - privyCache.at < SLOW_TTL_MS) return privyCache.value
   const appId = process.env.PRIVY_APP_ID ?? process.env.VITE_PRIVY_APP_ID
   const secret = process.env.PRIVY_APP_SECRET
@@ -258,7 +262,7 @@ async function privyCounts(): Promise<{ users: number; wallets: number } | null>
     let host = hosts[0]
     let cursor = ''
     let users = 0
-    const wallets = new Set<string>()
+    const wallets = new Set<string>(), game = new Set<string>()
     for (let page = 0; page < 20; page++) {
       const url = new URL(host)
       url.searchParams.set('limit', '100')
@@ -266,19 +270,24 @@ async function privyCounts(): Promise<{ users: number; wallets: number } | null>
       const r = await timeout(fetch(url, { headers }), FETCH_MS)
       if ((!r || !r.ok) && page === 0 && host === hosts[0]) { host = hosts[1]; page -= 1; continue }
       if (!r || !r.ok) break
-      const j = await r.json() as { data?: Array<{ linked_accounts?: Array<{ type?: string; address?: string }>; linkedAccounts?: Array<{ type?: string; address?: string }> }>; next_cursor?: string | null }
+      type Linked = { type?: string; address?: string; wallet_client_type?: string; walletClientType?: string; connector_type?: string; connectorType?: string }
+      const j = await r.json() as { data?: Array<{ linked_accounts?: Linked[]; linkedAccounts?: Linked[] }>; next_cursor?: string | null }
       const batch = j.data ?? []
       users += batch.length
       for (const u of batch) {
         for (const a of u.linked_accounts ?? u.linkedAccounts ?? []) {
-          if (a.type === 'wallet' && a.address) wallets.add(a.address.toLowerCase())
+          if (a.type !== 'wallet' || !a.address) continue
+          const addr = a.address.toLowerCase()
+          wallets.add(addr)
+          // Made by the game at sign-up (Privy's embedded wallet), not connected by the player.
+          if ((a.wallet_client_type ?? a.walletClientType) === 'privy' || (a.connector_type ?? a.connectorType) === 'embedded') game.add(addr)
         }
       }
       if (!j.next_cursor || !batch.length) break
       cursor = j.next_cursor
     }
-    const value = { users, wallets: wallets.size }
-    wallets.clear()
+    const value = { users, wallets: wallets.size, game: game.size, own: wallets.size - game.size }
+    wallets.clear(); game.clear()
     privyCache = { at: Date.now(), value }
     return value
   } catch {
@@ -322,9 +331,11 @@ export async function collectPublicStats(): Promise<PublicStats | { error: strin
   // Wallet connections: Privy linked wallets have history. Browser-connect events would double-count the same people, so they are not added on top.
   let walletConnections = 0
   let walletsFrom: PublicStats['walletsFrom'] = 'none'
+  let split: Pick<PublicStats, 'gameWallets' | 'ownWallets'> = {}
   if (privy && privy.wallets > 0) {
     walletConnections = privy.wallets
     walletsFrom = 'privy'
+    split = { gameWallets: privy.game, ownWallets: privy.own }
   } else if (walletEvents > 0) {
     walletConnections = walletEvents
     walletsFrom = 'events'
@@ -344,6 +355,7 @@ export async function collectPublicStats(): Promise<PublicStats | { error: strin
     mintsNearNetwork: mints.network,
     walletConnections,
     walletsFrom,
+    ...split,
     cloudSaves: count(saves),
     cloudSavesToday: count(savesToday),
     logouts,
