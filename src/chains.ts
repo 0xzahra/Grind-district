@@ -149,7 +149,7 @@ export function openChainAtlas(): void {
     const b = el('button', '', 'ch-cell'); b.type = 'button'
     const top = el('span', '', 'ch-top'); top.append(logoOf(c), el('b', c.name))
     const price = el('small', c.cg ? `${c.coin} …` : c.coin, 'ch-price'), tvl = el('small', '', 'ch-tvl')
-    const kind = el('span', c.kind, 'ch-kind'); if (LIVE.has(c.id)) kind.append(el('i', 'LIVE', 'ch-live'))
+    const kind = el('span', c.kind, 'ch-kind')
     b.append(top, kind, el('span', c.one, 'ch-one'), price, tvl)
     b.onclick = () => openChain(c.id)
     grid.append(b); cells.set(c.id, { price, tvl })

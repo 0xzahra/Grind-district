@@ -3,7 +3,8 @@
 import { partySize } from './messages.ts'
 import { getSave, onActivity, addReputation, earnCash, setTint, slotKey } from './state.ts'
 import { SKILL_META, SKILL_ORDER, COURSE_CASH, type SkillId } from './logic.ts'
-import { WORLDS, worldDone, nextMission, lockReason, careersOpen, tradingOpen, PATH_LESSONS } from './worlds.ts'
+import { WORLDS, worldDone, worldOpen, worldOf, nextMission, lockReason, careersOpen, tradingOpen, PATH_LESSONS } from './worlds.ts'
+import { COURSES } from './courses.ts'
 import { TRACKS, JOBS, JOB_LEVELS, JOB_XP_PER_LEVEL, WEEKLY_POOL, SEASON, RANKS_LADDER, RANK_STEPS, DISCLAIMER, type TaskKind } from './careerData.ts'
 import { schedule } from './events.ts'
 import { courseArt, careerArt } from './courseArt.ts'
@@ -168,14 +169,16 @@ function nextStepCard(): HTMLElement | null {
   return b
 }
 
+const lessonSize = (id: SkillId): string => { const c = COURSES.find((x) => x.id === id); return c ? `${c.questions.length} checks · ${c.minutes}` : '' }
 /** One lesson row: title, status, and a Start/Review button that opens that exact course. */
 function lessonRow(id: SkillId, passed: boolean, next: boolean): HTMLElement {
   const row = el('div', '', 'cr-lesson' + (passed ? ' done' : next ? ' next' : ''))
   const info = el('div', '', 'cr-lesson-info')
   row.append(courseArt(id, 'cr-lesson-art'))
   const lock = lockReason(id)
-  info.append(el('strong', SKILL_META[id].title), el('small', passed ? 'Passed · on your CV' : lock ? `🔒 ${lock}` : `${next ? 'Up next' : 'Not started'} · +$${COURSE_CASH} on pass`))
-  const b = btn(passed ? 'Review' : lock ? 'Locked' : 'Start', () => { if (!lock) window.dispatchEvent(new CustomEvent('gd:course', { detail: id })) }, passed || lock ? 'cr-btn' : 'cr-btn primary')
+  const shut = !!lock && !worldOpen(worldOf(id)?.n ?? 0) // the World's header says why
+  info.append(el('strong', SKILL_META[id].title), el('small', passed ? 'Passed · on your CV' : lock ? (shut ? lessonSize(id) : `🔒 ${lock}`) : `${next ? 'Up next' : 'Not started'} · +$${COURSE_CASH} on pass`))
+  const b = btn(passed ? 'Review' : lock ? '🔒' : 'Start', () => { if (!lock) window.dispatchEvent(new CustomEvent('gd:course', { detail: id })) }, passed || lock ? 'cr-btn' : 'cr-btn primary')
   if (lock) b.setAttribute('aria-disabled', 'true')
   row.append(info, b)
   return row
@@ -205,7 +208,7 @@ export function renderCareer(root: HTMLElement, go: (to: string) => void, onPins
       const box = el('details', '', `cr-world${done ? ' done' : ''}`) as HTMLDetailsElement
       box.open = ids.includes(firstOpen as SkillId) || (!firstOpen && w.n === 1)
       const sum = el('summary', '', 'cr-world-sum')
-      const words = el('span', '', 'cr-world-words'); words.append(el('small', `World ${w.n}${done ? ' · ✓ done' : ''}`), el('b', w.title), el('span', w.reward, 'cr-world-reward'))
+      const words = el('span', '', 'cr-world-words'); words.append(el('small', `World ${w.n}${done ? ' · ✓ done' : ''}${worldOpen(w.n) ? '' : ` · 🔒 ${w.n === 6 ? 'Finish Worlds 1 to 5 to open' : `Finish World ${w.n - 1} to open`}`}`), el('b', w.title), el('span', w.reward, 'cr-world-reward'))
       sum.append(words, el('span', `${got}/${ids.length}`, `cr-world-count${got === ids.length ? ' full' : ''}`), el('i', '', 'cr-world-chev'))
       box.append(sum)
       for (const id of ids) box.append(lessonRow(id, !!s.skills[id]?.passed, id === firstOpen))

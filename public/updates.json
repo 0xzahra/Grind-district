@@ -1027,6 +1027,13 @@
       "id": "u1203-hebrew",
       "title": "New: Grind District now speaks Hebrew (עברית)",
       "body": "Pick עברית with the globe on the title screen, or in Settings under Language. Menus, settings and Zahra's welcome tour read right to left. שלום!"
+    },
+    {
+      "id": "u1203-less-repetition",
+      "title": "Cleaner screens: the same thing is said once",
+      "body": "Locked worlds say what opens them once, at the top, instead of on every lesson. Free clothes and life skills no longer repeat Free on each card, shop cards show each name once, and Profile has one nudge to earn your first certificate. The gold light over Campus now carries a First lesson sign.",
+      "go": "panel:profile",
+      "push": false
     }
   ]
 }

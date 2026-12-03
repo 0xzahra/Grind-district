@@ -29,7 +29,7 @@ export function renderRankRoad(root: HTMLElement, o: { toppedUp: number; total: 
   const head = el('div', '', 'rk-head')
   const nextR = RANKS[now + 1]
   const bar = el('span', '', 'rk-bar'); const fill = el('i'); fill.style.width = `${Math.round((nextR ? progressToNext(s.xp) : 1) * 100)}%`; bar.append(fill)
-  head.append(el('small', 'Your rank'), el('b', `${GLYPH[now]} ${RANKS[now]!.label}`), bar, el('small', nextR ? `Next: ${nextR.label}. Learn on Campus, or buy it below.` : 'Top of the ladder.', 'rk-note'))
+  head.append(bar, el('small', nextR ? `Next: ${nextR.label}. Learn on Campus, or buy it below.` : 'Top of the ladder.', 'rk-note'))
   const road = el('div', '', 'rk-road')
   RANKS.forEach((r, i) => {
     const b = el('button', '', `rk-stop${i < now ? ' done' : ''}${i === now ? ' now' : ''}${i === now + 1 ? ' next' : ''}${i === sel ? ' sel' : ''}`); b.type = 'button'
@@ -70,7 +70,7 @@ export function renderShopRow(root: HTMLElement, cards: ShopCard[]): void {
   for (const c of cards) {
     const b = el('button', '', `shop-card ${c.tone}`); b.type = 'button'
     const media = el('span', '', 'shop-media')
-    if (c.pic) media.append(itemPic(c.pic, c.title))
+    if (c.pic) { const p = itemPic(c.pic); p.setAttribute('aria-label', c.title); media.append(p) }
     else if (c.icon) { const i = el('span', '', 'shop-icon'); i.innerHTML = ICONS[c.icon] ?? ''; media.append(i) }
     const txt = el('span', '', 'shop-txt'); txt.append(el('b', c.title), el('small', c.sub))
     const foot = el('span', '', 'shop-foot'); foot.append(el('strong', c.price), el('span', 'Shop ›', 'shop-go'))

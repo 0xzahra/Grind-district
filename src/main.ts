@@ -396,6 +396,12 @@ const apiAgents = createRemoteAgents(scene)
     const beam = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false }))
     beam.position.y = -6.2; beam.renderOrder = 2; beam.userData.ghost = true
     firstMarker.add(gem, halo, beam); firstMarker.position.set(0, 6.2, -40.4)
+    // The beam says what it is (owner, 3 Dec: "what is that glow line?"): a sign over the gem. It leaves with the
+    // marker once the first lesson is passed.
+    const sign = nameLabel('First lesson', 'Campus'); sign.position.y = 6.5; sign.renderOrder = 3; sign.userData.ghost = true
+    // Readable across the plaza: it keeps about the same size on screen near and far (a name plate shrinks away).
+    { const at = new THREE.Vector3(); sign.onBeforeRender = (_r, _s, cam) => { sign.getWorldPosition(at); const k = THREE.MathUtils.clamp(at.distanceTo(cam.position) * 0.05, 0.7, 3.2); sign.scale.set(k * 2.67, k, 1); sign.updateMatrixWorld() } }
+    firstMarker.add(sign)
   }
   // Zahra, the Campus mentor, stands beside the marker: walking up to her starts the first lesson in the street.
   const ada = posedHuman('woman2', { pose: 'stand', height: 1.68 })
@@ -1558,7 +1564,6 @@ const apiAgents = createRemoteAgents(scene)
       { title: 'Light jet', sub: 'Six seats, regional range', price: '$1,200', pic: 'lightjet', tone: 'sky', go: go(() => ui.open('dealer')) },
       { title: 'Pro phone', sub: 'Titanium, triple camera', price: '$90', pic: 'phonepro', tone: 'graphite', go: go(() => ui.open('gadgets')) },
       { title: 'Sky drone', sub: 'Two-seat electric air taxi', price: '$1,650', pic: 'skydrone', tone: 'sky', go: go(() => ui.open('dealer')) },
-      { title: 'Makeup kit', sub: 'Lipstick, blush, shadow, liner', price: '$120', icon: 'makeup', tone: 'rose', go: go(() => ui.open('boutique')) },
       { title: 'House upgrade', sub: 'Furnish the next tier', price: 'in-game', icon: 'house', tone: 'walnut', go: go(() => travelHook('Your house', true)) },
       { title: "Members' lounge", sub: 'Rooms open by rank', price: 'by rank', icon: 'lounge', tone: 'walnut', go: go(() => travelHook('Members lounge', true)) },
     ])

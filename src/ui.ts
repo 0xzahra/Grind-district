@@ -549,7 +549,7 @@ export function mountUi(
       const worldsDone = WORLDS.filter((w) => worldDone(w.n)).length
       const stat = (n: number, label: string) => { const d = document.createElement('div'); d.className = 'proof-stat'; const b = document.createElement('strong'); b.textContent = String(n); const t = document.createElement('span'); t.textContent = label; d.append(b, t); return d }
       const nums = document.createElement('div'); nums.className = 'proof-nums'
-      nums.append(stat(certIds.length, certIds.length === 1 ? 'course passed' : 'courses passed'), stat(certIds.length, certIds.length === 1 ? 'certificate' : 'certificates'), stat(worldsDone, worldsDone === 1 ? 'world finished' : 'worlds finished'))
+      nums.append(stat(Number(save.reputation) || 0, 'reputation'), stat(certIds.length, certIds.length === 1 ? 'certificate' : 'certificates'), stat(worldsDone, worldsDone === 1 ? 'world finished' : 'worlds finished'))
       proof.append(nums)
       const acts = document.createElement('div'); acts.className = 'proof-acts'
       if (certIds.length) {
@@ -568,9 +568,9 @@ export function mountUi(
     const sub = (t: string) => { const h = document.createElement('p'); h.className = 'kicker pfold-sub'; h.textContent = t; return h }
     const cvWrap = (() => { const wrap = document.createElement('div'); wrap.className = 'cv-wrap'; const paper = renderCvPaper(); const bar = document.createElement('div'); bar.className = 'cv-actions'; bar.append(button('Download PDF', 'primary', () => printCv(paper))); if (certIds.length) bar.append(button('Share my CV page', 'ghost', () => void shareCv())); wrap.append(paper, bar); if (!certIds.length) wrap.append(para('Pass a course on Campus and it goes on your CV, with a page you can share.', 'muted')); return wrap })()
     // Long lists fold (owner, 3 Dec): four show, the rest open with one tap.
-    const certList = (() => { const list = document.createElement('div'); list.className = 'cert-list'; const FOLD = 4; const extra: HTMLElement[] = []; certIds.forEach((id, i) => { const b = button(`✓ ${SKILL_META[id].title}`, 'ghost cert-chip', () => void openCertificate(id)); b.dataset.course = id; if (i >= FOLD && certIds.length > FOLD + 1) { b.hidden = true; extra.push(b) } list.append(b) }); if (extra.length) { const more = button(`Show all ${certIds.length} certificates`, 'ghost cert-more', () => { const show = extra[0]!.hidden; for (const e of extra) e.hidden = !show; more.textContent = show ? 'Show fewer' : `Show all ${certIds.length} certificates` }); list.append(more) } if (!certIds.length) list.append(para('Pass a course on Campus to earn your first certificate.', 'muted')); list.append(button('Open courses', 'primary', () => open('learn'))); return list })()
+    const certList = (() => { const list = document.createElement('div'); list.className = 'cert-list'; const FOLD = 4; const extra: HTMLElement[] = []; certIds.forEach((id, i) => { const b = button(`✓ ${SKILL_META[id].title}`, 'ghost cert-chip', () => void openCertificate(id)); b.dataset.course = id; if (i >= FOLD && certIds.length > FOLD + 1) { b.hidden = true; extra.push(b) } list.append(b) }); if (extra.length) { const more = button(`Show all ${certIds.length} certificates`, 'ghost cert-more', () => { const show = extra[0]!.hidden; for (const e of extra) e.hidden = !show; more.textContent = show ? 'Show fewer' : `Show all ${certIds.length} certificates` }); list.append(more) } if (certIds.length) list.append(button('Open courses', 'primary', () => open('learn'))); return list })()
     const skillSlot = document.createElement('div')
-    const cvFold = fold('CV, certificates and skills', cvFirst && certIds.length > 0, cvWrap, sub(`Certificates · ${certIds.length}`), certList, sub('Skills by world'), skillSlot)
+    const cvFold = fold('CV, certificates and skills', cvFirst && certIds.length > 0, cvWrap, ...(certIds.length ? [sub(`Certificates · ${certIds.length}`), certList] : []), sub('Skills by world'), skillSlot)
     const certFold = cvFold
     // Certificates minted on NEAR are read back from the chain and marked Verified (CV, list, nameplate).
     if (certIds.length) void import('./nftAccess.ts').then((m) => { void m.markVerified(hero); void m.markVerified(cvFold); if (certFold !== cvFold) void m.markVerified(certFold) })
@@ -1182,7 +1182,7 @@ export function mountUi(
       })
       const sw = document.createElement('i'); sw.innerHTML = garment(pc.kind ?? pc.slot, pc.label, `#${pc.hex.toString(16).padStart(6, '0')}`)
       const nm = document.createElement('b'); nm.textContent = pc.label
-      const pr = document.createElement('small'); pr.textContent = on ? 'Wearing' : mine ? (pc.usd ? 'Owned · tap to wear' : 'Free · tap to wear') : pc.pass ? `Grind Pass · tier ${pc.pass}` : money(pc.usd)
+      const pr = document.createElement('small'); pr.textContent = on ? 'Wearing' : mine ? (pc.usd ? 'Owned' : '') : pc.pass ? `Grind Pass · tier ${pc.pass}` : money(pc.usd)
       // Clothes are shown on the real figure that wears them (a studio photograph), not as an icon.
       // Jewellery is shown as the piece itself: a studio render of the watch, ring, necklace or earrings.
       const shot = pc.kind ? null : shotFor(pc, lady)
@@ -1196,7 +1196,7 @@ export function mountUi(
         const have = lookShot(shot.key, shot.model, shot.look, shot.frame, (url) => { if (node.isConnected) show(url) }, shot.extras)
         if (have) show(have)
       }
-      node.append(sw, nm, pr)
+      node.append(sw, nm); if (pr.textContent) node.append(pr)
       if (pc.note) node.title = pc.note
       return node
     }
@@ -1331,7 +1331,7 @@ export function mountUi(
     for (const st of SKIN_TONES) { const b = button('', mo.skin === st.hex ? 'primary' : 'ghost', () => { setMorph({ skin: st.hex }); hooks.onStyle(); saveLookSoon(); open('boutique') }); b.style.setProperty('background', `#${st.hex.toString(16).padStart(6, '0')}`, 'important'); b.title = st.label; b.setAttribute('aria-label', `Skin tone ${st.label}`); tones.append(b) }
     intoLooks(para('Skin tone', 'kicker'), tones)
     void realAppend
-    wrap.append(para(`Gold chain · ${money(CHAIN_USD)} practice. A want, not a need. Resells for ${money(RESELL_USD)}.`, 'muted'))
+    wrap.append(para(`Starter chain · ${money(CHAIN_USD)}, a practice buy (the fine gold chain is under Necklaces). A want, not a need. Resells for ${money(RESELL_USD)}.`, 'muted'))
     if (save.luxury) {
       wrap.append(button('Resell the chain', 'ghost', () => {
         const result = sellChain()

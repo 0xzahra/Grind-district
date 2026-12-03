@@ -302,7 +302,7 @@ export function lifeList(h: H, open: (x: Extra) => void): HTMLElement {
     const passed = d.includes(x.id)
     const tile = el('button', `et-tile${passed ? ' passed' : ''}`); tile.type = 'button'
     tile.append(el('span', 'xl-ico', x.icon), el('span', 'et-t', x.title), el('span', 'et-s', x.line))
-    const meta = el('span', 'et-meta'); meta.append(el('span', `et-chip${passed ? ' done' : ' free'}`, passed ? '✓ Passed' : 'Free'), el('span', 'et-min', `${x.minutes} min`))
+    const meta = el('span', 'et-meta'); if (passed) meta.append(el('span', 'et-chip done', '✓ Passed')); meta.append(el('span', 'et-min', `${x.minutes} min`))
     tile.append(meta)
     tile.addEventListener('click', () => open(x))
     grid.append(tile)

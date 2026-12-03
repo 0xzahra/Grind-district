@@ -89,7 +89,7 @@ export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () =>
     unit.open = open && (hasNext || !done)
     const sum = h('summary', 'lx-unit-sum')
     const uh = h('div', 'lx-unit-h'); uh.append(ring(got / ids.length, 40, done ? '✓' : `${got}/${ids.length}`))
-    const ut = h('div'); ut.append(h('small', '', `World ${w.n}${open ? '' : ' · 🔒 locked'}${done ? ' · ✓ done' : ''}`), h('b', '', w.title), h('small', 'lx-badge', w.n < 6 ? `${done ? '🏅' : '◇'} Reward: ${w.reward} · ${w.unlocks}` : `${open ? '' : '🔒 '}The open city: ${w.unlocks}`))
+    const ut = h('div'); ut.append(h('small', '', `World ${w.n}${open ? '' : ` · 🔒 ${w.n === 6 ? 'Finish Worlds 1 to 5 to open' : `Finish World ${w.n - 1} to open`}`}${done ? ' · ✓ done' : ''}`), h('b', '', w.title), h('small', 'lx-badge', w.n < 6 ? `${done ? '🏅' : '◇'} Reward: ${w.reward} · ${w.unlocks}` : `${open ? '' : '🔒 '}The open city: ${w.unlocks}`))
     uh.append(ut, h('span', 'lx-chev')); sum.append(uh); unit.append(sum)
     const grid = h('div', 'lx-grid')
     const addCard = (id: SkillId, boss = false, target = grid) => {
@@ -99,7 +99,10 @@ export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () =>
       card.type = 'button'
       const body = h('div', 'lx-card-b')
       const pb = h('div', 'lx-bar'); const pf = h('i'); pf.style.width = `${ok ? 100 : isNext ? 8 : 0}%`; pb.append(pf)
-      body.append(h('small', 'lx-level', boss ? `Final check${ok ? ' · ✓ Passed' : ''}` : ok ? '✓ Done' : lock ? '🔒 Locked' : isNext ? 'Up next' : 'Mission'), h('b', '', SKILL_META[id].title), h('span', 'lx-count', lock || `${c.questions.length} checks · ${c.minutes}`), pb)
+      // The world's header says why a locked world is shut, so its cards only show 🔒 and what each lesson holds.
+      const level = boss ? `Final check${ok ? ' · ✓ Passed' : ''}` : ok ? '✓ Done' : lock ? '🔒' : isNext ? 'Up next' : ''
+      if (level) body.append(h('small', 'lx-level', level))
+      body.append(h('b', '', SKILL_META[id].title), h('span', 'lx-count', lock && open ? lock : `${c.questions.length} checks · ${c.minutes}`), pb)
       card.append(courseArt(id), body)
       card.onclick = () => { if (!lock) onCourse(id) }
       target.append(card)

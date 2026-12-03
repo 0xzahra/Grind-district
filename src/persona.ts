@@ -210,11 +210,12 @@ function traitRow(t: Trait): HTMLElement {
   const text = el('span', '', 'ps-text')
   text.append(el('small', t.label, 'ps-label'), el('strong', unread ? 'Not read yet' : t.value, 'ps-val'), el('small', MEANS[t.id] ?? '', 'ps-means'))
   if (unread && t.unlock) text.append(el('small', `To read it: ${t.unlock}`, 'ps-todo'))
-  s.append(el('span', t.icon, 'ps-ico'), text, el('span', unread ? 'needs play' : t.confidence, `ps-conf ${unread ? 'none' : t.confidence}`))
+  s.append(el('span', t.icon, 'ps-ico'), text)
+  if (!unread) s.append(el('span', t.confidence, `ps-conf ${t.confidence}`)) // an unread row already says "Not read yet"
   d.append(s)
   const ul = el('ul', '', 'ps-why')
   for (const w of t.why) ul.append(el('li', w))
-  if (t.unlock) ul.append(el('li', t.unlock, 'ps-unlock'))
+  if (t.unlock && !unread) ul.append(el('li', t.unlock, 'ps-unlock')) // unread rows already say it above
   d.append(ul)
   return d
 }
