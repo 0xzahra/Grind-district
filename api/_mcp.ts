@@ -15,6 +15,13 @@ import { pricesHandler, LIVE_SYMBOLS } from './_prices.js'
 import { solPools, solSearch, solTokenCheck, SOL_CREDIT } from './_cgSolana.js'
 import { baseStocks, basePools, baseTokenCheck, BASE_CREDIT } from './_cgBase.js'
 
+// The market tools read the game's own edge-cached endpoints first (the same answers players see, cached at the
+// edge so a burst of AI calls never hits CoinGecko's rate limit), and fall back to reading the data directly.
+async function viaEdge<T>(q: string): Promise<T | null> {
+  try { const r = await fetch(`${SITE}/api/track?${q}`, { signal: AbortSignal.timeout(9000), headers: { accept: 'application/json' } }); return r.ok ? await r.json() as T : null } catch { return null }
+}
+type PoolsOf<F extends (...a: never[]) => Promise<unknown>> = NonNullable<Awaited<ReturnType<F>>>
+
 type Req = { method?: string; query?: Record<string, string | string[] | undefined>; body?: unknown; headers: Record<string, string | string[] | undefined> }
 type Res = { status(n: number): { json(b: unknown): void; end?: () => void; send?: (b: string) => void }; setHeader(k: string, v: string): void }
 export type AgentCall = (op: string, o: { method: 'GET' | 'POST'; body?: Record<string, unknown>; token?: string }) => Promise<{ status: number; body: unknown }>
@@ -130,7 +137,10 @@ export async function callTool(name: string, args: Record<string, unknown>, agen
     }
     case 'solana_long_tail': {
       const q = typeof args.query === 'string' ? args.query.trim().slice(0, 60) : ''
-      const list = q.length >= 2 ? await solSearch(q) : await solPools(args.list === 'new' ? 'new' : 'trending')
+      const kind = args.list === 'new' ? 'new' : 'trending'
+      const list = q.length >= 2
+        ? (await viaEdge<{ pools?: PoolsOf<typeof solSearch> }>(`op=cg-sol-search&q=${encodeURIComponent(q)}`))?.pools ?? await solSearch(q)
+        : (await viaEdge<{ pools?: PoolsOf<typeof solPools> }>(`op=cg-sol-pools&kind=${kind}`))?.pools ?? await solPools(kind)
       if (!list) return fail('The Solana desk is busy right now. Try again in a moment.')
       const n = Math.min(20, Math.max(1, Number(args.limit) || 10))
       const hours = (iso: string) => Math.round((Date.now() - Date.parse(iso)) / 3_600_000)
@@ -138,19 +148,21 @@ export async function callTool(name: string, args: Record<string, unknown>, agen
     }
     case 'solana_token_check': {
       const mint = typeof args.mint === 'string' ? args.mint.trim() : ''
-      const c = await solTokenCheck(mint)
+      const c = (/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint) ? await viaEdge<PoolsOf<typeof solTokenCheck>>(`op=cg-sol-token&mint=${mint}`) : null) ?? await solTokenCheck(mint)
       if (!c) return fail('No Solana token found at that address (or the networks are busy). Check the mint address.')
+      if (!c.sym && !c.price) return fail('The market data for this token is busy right now. Try again in a minute.')
       return ok({ token: { symbol: c.sym, name: c.name, mint: c.mint, usd: c.price, change_24h_pct: c.chg24, fdv_usd: Math.round(c.fdv), pool_usd: Math.round(c.liq), volume_24h_usd: Math.round(c.vol24) }, pool: c.pool, verdict: c.verdict, score: c.score, checks: c.checks.map(({ id, label, status, says, source }) => ({ id, label, status, says, source })), chain: c.chain, holders: c.holders, top10_pct: c.top10, network_fee_usd: c.networkFeeUsd, links: c.links, source: c.credit, note: 'Read-only public data. A good score is not a promise; not financial advice.' })
     }
     case 'base_stocks': {
       const q = typeof args.query === 'string' ? args.query.trim().slice(0, 40) : ''
-      const rows = await baseStocks(q)
+      const rows = (await viaEdge<{ stocks?: PoolsOf<typeof baseStocks> }>(`op=cg-base-stocks${q ? `&q=${encodeURIComponent(q)}` : ''}`))?.stocks ?? await baseStocks(q)
       if (!rows) return fail('The stock list is busy right now. Try again in a moment.')
       const n = Math.min(30, Math.max(1, Number(args.limit) || 12))
       return ok({ source: BASE_CREDIT, stocks: rows.slice(0, n).map((r) => ({ ticker: r.ticker, token: r.sym, company: r.name, address: r.addr, isin: r.isin, share_reference_usd: r.ref, dex_usd: r.dex, gap_pct: r.premium == null ? null : +r.premium.toFixed(3), pool_usd: Math.round(r.liq), volume_24h_usd: Math.round(r.vol24), paused: r.paused })), note: 'Economic exposure only, no voting rights; offered by Coinbase to eligible people outside the United States. In the game these are practice trades with earned in-game cash. Not financial advice.' })
     }
     case 'base_long_tail': {
-      const list = await basePools(args.list === 'new' ? 'new' : 'trending')
+      const kind = args.list === 'new' ? 'new' : 'trending'
+      const list = (await viaEdge<{ pools?: PoolsOf<typeof basePools> }>(`op=cg-base-pools&kind=${kind}`))?.pools ?? await basePools(kind)
       if (!list) return fail('The Base desk is busy right now. Try again in a moment.')
       const n = Math.min(20, Math.max(1, Number(args.limit) || 10))
       const hours = (iso: string) => Math.round((Date.now() - Date.parse(iso)) / 3_600_000)
@@ -158,8 +170,9 @@ export async function callTool(name: string, args: Record<string, unknown>, agen
     }
     case 'base_token_check': {
       const addr = typeof args.address === 'string' ? args.address.trim() : ''
-      const c = await baseTokenCheck(addr)
+      const c = (/^0x[0-9a-fA-F]{40}$/.test(addr) ? await viaEdge<PoolsOf<typeof baseTokenCheck>>(`op=cg-base-token&addr=${addr}`) : null) ?? await baseTokenCheck(addr)
       if (!c) return fail('No Base token found at that address (or the networks are busy). Check the address.')
+      if (!c.sym && !c.price) return fail('The market data for this token is busy right now. Try again in a minute.')
       return ok({ token: { symbol: c.sym, name: c.name, address: c.mint, usd: c.price, change_24h_pct: c.chg24, pool_usd: Math.round(c.liq), volume_24h_usd: Math.round(c.vol24) }, stock: c.stock, pool: c.pool, verdict: c.verdict, score: c.score, checks: c.checks.map(({ id, label, status, says, source }) => ({ id, label, status, says, source })), chain: c.chain, network_fee_usd: c.networkFeeUsd, links: c.links, source: c.credit, note: 'Read-only public data. Not financial advice.' })
     }
     case 'crypto_prices': {
