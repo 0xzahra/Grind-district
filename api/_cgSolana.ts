@@ -22,6 +22,21 @@ function onchain(): { url: string; headers: Record<string, string>; via: 'pro' |
   if (demo) return { url: 'https://api.coingecko.com/api/v3/onchain', headers: { 'x-cg-demo-api-key': demo }, via: 'demo' }
   return { url: 'https://api.geckoterminal.com/api/v2', headers: {}, via: 'public' }
 }
+/** CoinGecko's core API on the same plan as the on-chain one: the pro key, the demo key or the public tier. */
+export function coreApi(): { url: string; headers: Record<string, string> } {
+  const pro = process.env.COINGECKO_PRO_API_KEY, demo = process.env.COINGECKO_DEMO_API_KEY
+  if (pro) return { url: 'https://pro-api.coingecko.com/api/v3', headers: { 'x-cg-pro-api-key': pro } }
+  if (demo) return { url: 'https://api.coingecko.com/api/v3', headers: { 'x-cg-demo-api-key': demo } }
+  return { url: 'https://api.coingecko.com/api/v3', headers: {} }
+}
+/** A coin's dollar price (CoinGecko id, e.g. 'solana'), cached for a minute. */
+export function usdPrice(id: string): Promise<number | null> {
+  return cached(`usd:${id}`, 60_000, async () => {
+    const c = coreApi()
+    const j = await getJson(`${c.url}/simple/price?ids=${encodeURIComponent(id)}&vs_currencies=usd`, c.headers) as Record<string, { usd?: number }> | null
+    return j?.[id]?.usd ?? null
+  }) as Promise<number | null>
+}
 const rpcUrl = () => process.env.SOLANA_RPC_URL || 'https://api.mainnet-beta.solana.com'
 
 // A cache per server instance: fresh answers for `ttl`, and the last good answer kept for a day to serve when
@@ -155,7 +170,7 @@ export async function solTokenCheck(mint: string): Promise<SolCheck | null> {
     on(`/networks/solana/tokens/${mint}/info`, 10 * 60_000) as Promise<{ data?: { attributes: Record<string, unknown> } } | null>,
     rpc('getAccountInfo', [mint, { encoding: 'jsonParsed', commitment: 'confirmed' }], 5 * 60_000) as Promise<{ context?: { slot?: number }; value?: { owner?: string; data?: { program?: string; parsed?: { type?: string; info?: Record<string, unknown> } } } | null } | null>,
     rpc('getRecentPrioritizationFees', [], 60_000) as Promise<Array<{ prioritizationFee: number }> | null>,
-    cached('solusd', 60_000, async () => { const j = await getJson('https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=usd', process.env.COINGECKO_DEMO_API_KEY ? { 'x-cg-demo-api-key': process.env.COINGECKO_DEMO_API_KEY } : {}) as { solana?: { usd?: number } } | null; return j?.solana?.usd ?? null }) as Promise<number | null>,
+    usdPrice('solana'),
   ])
   const ta = tok?.data?.attributes, ia = info?.data?.attributes ?? {}
   const parsed = acct?.value?.data?.parsed

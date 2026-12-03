@@ -7,7 +7,7 @@
 //
 // Keys stay on the server: the CoinGecko keys as in _cgSolana.ts, and BASE_RPC_URL (else CERT_BASE_RPC, else the
 // public https://mainnet.base.org).
-import { ago, cached, getJson, marketChecks, num, on, parsePools, scoreOf, str, type Check, type JsonApi, type SolPool } from './_cgSolana.js'
+import { ago, cached, getJson, marketChecks, usdPrice, num, on, parsePools, scoreOf, str, type Check, type JsonApi, type SolPool } from './_cgSolana.js'
 
 export const BASE_CREDIT = 'Data by CoinGecko API · stock list by Coinbase · read from Base mainnet'
 const ADDR_RE = /^0x[0-9a-fA-F]{40}$/
@@ -119,7 +119,7 @@ export async function baseTokenCheck(address: string): Promise<BaseCheck | null>
     rpc('eth_getStorageAt', [addr, IMPL_SLOT, 'latest'], 10 * 60_000),
     rpc('eth_blockNumber', [], 15_000),
     rpc('eth_gasPrice', [], 30_000),
-    cached('ethusd', 60_000, async () => { const j = await getJson('https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=usd', process.env.COINGECKO_DEMO_API_KEY ? { 'x-cg-demo-api-key': process.env.COINGECKO_DEMO_API_KEY } : {}) as { ethereum?: { usd?: number } } | null; return j?.ethereum?.usd ?? null }) as Promise<number | null>,
+    usdPrice('ethereum'),
     stockList(),
   ])
   const ta = tok?.data?.attributes, ia = info?.data?.attributes ?? {}
