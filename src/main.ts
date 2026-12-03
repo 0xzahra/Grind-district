@@ -338,7 +338,7 @@ const apiAgents = createRemoteAgents(scene)
   }))
   createStreetProps(scene, { lamps: world.lampSpots, trees: world.treeSpots, obstacles: world.obstacles, graphics: getSave().graphics, walkLines: citizenWalkLines })
   createStreetscape(scene, { obstacles: world.obstacles, graphics: getSave().graphics })
-  // McGrind's ads round the city: billboards, bus shelters, A-frames and wall posters (two draw calls in all).
+  // McGrind's ads, in a few places only: one billboard, a board by its door and its two side walls (two draw calls).
   const flyerSpots = createMcGrindAds(scene, { obstacles: world.obstacles, graphics: getSave().graphics })
   performance.mark('gd:estate-beach-skyline-street')
   const traffic = createTraffic(scene, world.lanes, getSave().graphics)

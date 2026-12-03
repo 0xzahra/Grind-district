@@ -13,7 +13,7 @@ const GOLD = '#e9cf8e', GOLD_DEEP = '#b8923f', MINT = '#3bfaa4', INK = '#f7f3ea'
 async function ready(): Promise<{ logo: HTMLImageElement | null; city: HTMLImageElement | null; cityWide: HTMLImageElement | null }> {
   const fonts = ['500 20px "Inter Variable"', '700 20px "Inter Variable"', '800 20px "Inter Variable"', '900 20px "Inter Variable"']
   await Promise.race([Promise.all(fonts.map((f) => document.fonts?.load(f).catch(() => null))), new Promise((r) => setTimeout(r, 2000))])
-  const [logo, city, cityWide] = await Promise.all([loadPicture('/brand/logo-new.png'), loadPicture('/brand/title-p.jpg'), loadPicture('/brand/title-l.jpg')])
+  const [logo, city, cityWide] = await Promise.all([loadPicture('/brand/logo-new.png'), loadPicture('/brand/title-p.jpg?v=1203'), loadPicture('/brand/title-l.jpg?v=1203')])
   return { logo, city, cityWide }
 }
 

@@ -941,6 +941,19 @@
       "title": "New every day: the Rug Radar",
       "body": "Each day you get three brand-new Solana tokens to read. Call each one: rug coming, will drop or holds up. Come back tomorrow to see what really happened and whether you were right. It's under Radar in the menu.",
       "go": "radar"
+    },
+    {
+      "id": "u1203-title-roads",
+      "title": "Fixed: smooth roads on the start screen",
+      "body": "The picture behind the start screen is new, taken from today's city, so the junction by Campus shows the smooth new kerbs on computers and phones alike.",
+      "push": false
+    },
+    {
+      "id": "u1203-fewer-mcgrind-ads",
+      "title": "Fewer McGrind posters",
+      "body": "McGrind's ads now only sit at McGrind itself and on one billboard on Harbour St. The bus stops, the market and the Campus square are clear again.",
+      "go": "place:McGrind",
+      "push": false
     }
   ]
 }

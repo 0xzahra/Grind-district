@@ -1,7 +1,7 @@
-// McGrind's ad campaign round the city, in Web3 humour for the people who live it: billboards on posts facing the
-// road arms, an ad panel on each bus shelter, A-frame boards outside McGrind and the market, and posters on
-// McGrind's side walls and the market gate. Every poster is a cell of one painted sheet (one texture), all the
-// faces are one mesh and all the frames and posts another, so the whole campaign is two draw calls.
+// McGrind's ads, in Web3 humour for the people who live it, kept to a few places (owner, 3 Dec): one billboard on
+// the west road arm, one A-frame board outside McGrind's door and one poster on each of McGrind's side walls. No
+// bus shelters, market or Campus plaza. Every poster is a cell of one painted sheet (one texture), all the faces
+// are one mesh and all the frames and posts another, so the whole campaign is two draw calls.
 // Original lines and art; the McGrind mark is the game's own.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -107,18 +107,17 @@ export function createMcGrindAds(scene: THREE.Scene, o: { obstacles: Obstacle[];
   const free = (x: number, z: number, hx: number, hz: number) => o.obstacles.every((b) => b.kind === 'circle'
     ? Math.abs(x - b.x) > hx + b.r + 0.2 || Math.abs(z - b.z) > hz + b.r + 0.2
     : Math.abs(x - b.x) > hx + b.hx + 0.2 || Math.abs(z - b.z) > hz + b.hz + 0.2)
-  const has = (x: number, z: number) => o.obstacles.some((b) => b.kind === 'box' && Math.abs(b.x - x) < 0.3 && Math.abs(b.z - z) < 0.3)
   const faces: Face[] = []
   const frames: THREE.BufferGeometry[] = []
   const frame = (geo: THREE.BufferGeometry) => frames.push(geo)
   // Turn a local (lx, lz) offset by yaw and add it to (x, z).
   const at = (x: number, z: number, ry: number, lx: number, lz: number) => [x + lx * Math.cos(ry) + lz * Math.sin(ry), z - lx * Math.sin(ry) + lz * Math.cos(ry)] as const
 
-  // Billboards on two posts, set back from the four road arms, facing the traffic.
-  const spots: Array<[number, number, number]> = [[-29, -7.6, 0], [-29, 7.6, Math.PI], [29, -7.6, 0], [-7.6, -27, Math.PI / 2], [7.6, -27, -Math.PI / 2], [-7.6, 28, Math.PI / 2], [7.6, 28, -Math.PI / 2]]
+  // One billboard on two posts, set back from the west road arm (McGrind's side of town), facing the traffic.
+  const spots: Array<[number, number, number]> = [[-29, -7.6, 0], [-29, 7.6, Math.PI]]
   let boards = 0
   for (const [x, z, ry] of spots) {
-    if (boards >= 4) break
+    if (boards >= 1) break
     const along = Math.abs(Math.sin(ry)) > 0.5
     if (!free(x, z, along ? 0.4 : 3.2, along ? 3.2 : 0.4)) continue
     // The frame spans local z -0.10 .. +0.02: one face just in front of it, the other just behind.
@@ -131,16 +130,8 @@ export function createMcGrindAds(scene: THREE.Scene, o: { obstacles: Obstacle[];
     for (const s of [-1.9, 1.9]) { const [px, pz] = at(x, z, ry, s, -0.04); frame(new THREE.CylinderGeometry(0.09, 0.11, 2.6, 8).translate(px, 1.3, pz)); o.obstacles.push({ kind: 'circle', x: px, z: pz, r: 0.15 }) }
     boards++
   }
-  // Bus shelters (streetscape.ts): a poster on the outer side panel of each.
-  for (const [x, z, ry] of [[26, -5.6, 0], [-5.6, 26, Math.PI / 2]] as const) {
-    if (!has(x, z)) continue
-    const [px, pz] = at(x, z, ry, 1.44, 0)
-    faces.push({ w: 0.8, h: 1.2, x: px, y: 1.25, z: pz, ry: ry + Math.PI / 2, cell: portrait(0) })
-    const [qx, qz] = at(x, z, ry, -1.44, 0)
-    faces.push({ w: 0.8, h: 1.2, x: qx, y: 1.25, z: qz, ry: ry - Math.PI / 2, cell: portrait(4) })
-  }
-  // A-frame boards outside McGrind and the market gate, and near the Campus steps.
-  for (const [x, z, ry, a, b] of [[-25.4, -47.2, 0, 2, 1], [-31.4, -29.4, 0, 3, 5], [5.6, -38.6, -0.4, 0, 2], [-22.6, -46.9, 0.3, 5, 4]] as const) {
+  // One A-frame board outside McGrind's door.
+  for (const [x, z, ry, a, b] of [[-25.4, -47.2, 0, 2, 0]] as const) {
     if (!free(x, z, 0.5, 0.5)) continue
     for (const [side, cell] of [[1, a], [-1, b]] as const) {
       const [fx, fz] = at(x, z, ry, 0, side * 0.2)
@@ -150,11 +141,8 @@ export function createMcGrindAds(scene: THREE.Scene, o: { obstacles: Obstacle[];
     }
     o.obstacles.push({ kind: 'circle', x, z, r: 0.45 })
   }
-  // Wall posters: McGrind's two side walls, and either side of the market gate's door.
-  const walls: Array<[number, number, number, number]> = [
-    [-32.72, -52.0, -Math.PI / 2, 1], [-32.72, -54.4, -Math.PI / 2, 3], [-23.28, -52.0, Math.PI / 2, 5], [-23.28, -54.4, Math.PI / 2, 0],
-    [-32.0, -30.3, 0, 2], [-26.0, -30.3, 0, 4],
-  ]
+  // Wall posters: one on each of McGrind's two side walls.
+  const walls: Array<[number, number, number, number]> = [[-32.72, -53.2, -Math.PI / 2, 1], [-23.28, -53.2, Math.PI / 2, 5]]
   for (const [x, z, ry, cell] of walls) {
     faces.push({ w: 1.1, h: 1.65, x, y: 1.75, z, ry, cell: portrait(cell) })
     const [bx, bz] = at(x, z, ry, 0, -0.02)
