@@ -26,7 +26,7 @@ Add an entry at the END of `public/updates.json`:
 - `id` must be new and unique (date + short name). Never edit or reuse old ids: players have seen them.
 - Write for players, not developers. No code words, no file names.
 - `go` (optional) is where tapping the note leads: `panel:<id>` (trade, boutique, profile, seasons, diploma,
-  homes...), `place:<name>`, `gallery`, `players`, `messages`, `balance`, `quests`, `chains`, `roles`.
+  homes...), `place:<name>`, `gallery`, `players`, `messages`, `balance`, `quests`, `chains`, `roles`, `radar`.
 - That one entry shows in every player's notifications, and the newest entry is sent as a phone alert to
   players who turned phone alerts on (at most one alert a day, `api/_notify.ts`). For small fixes nobody needs
   to be alerted about, add `"push": false`.

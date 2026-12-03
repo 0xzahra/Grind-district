@@ -6185,3 +6185,27 @@ html body .lx-style.on { background: #17b866 !important; color: #fff !important;
 .lx-watchbar { height: 5px; border-radius: 4px; background: rgba(127, 127, 127, 0.22); overflow: hidden; margin: 4px 0 8px; }
 .lx-watchbar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #17b866, #d9a440); }
 .lx-group { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; padding: 12px; border-radius: 14px; background: rgba(23, 184, 102, 0.08); border: 1px solid rgba(23, 184, 102, 0.3); }
+
+/* Rug Radar (3 Dec): three brand-new tokens a day, results tomorrow. */
+#gd-modal .rr-card { width: min(520px, 100%); }
+.rr-row { border-radius: 16px; padding: 12px; border: 1px solid rgba(127, 127, 127, 0.25); background: rgba(127, 127, 127, 0.06); display: flex; flex-direction: column; gap: 8px; }
+.rr-row.good { border-color: rgba(23, 184, 102, 0.55); background: rgba(23, 184, 102, 0.08); } .rr-row.bad { border-color: rgba(229, 72, 77, 0.45); background: rgba(229, 72, 77, 0.06); }
+.rr-top { display: flex; align-items: center; gap: 10px; } .rr-top b { font-family: var(--brand, inherit); font-size: 17px; font-weight: 800; } .rr-top .an-chip { margin-left: auto; }
+.rr-pic { width: 36px; height: 36px; border-radius: 50%; background: #fff; flex: none; object-fit: cover; box-shadow: 0 0 0 1px rgba(127, 127, 127, 0.25); }
+.rr-letter { display: grid; place-items: center; font-weight: 900; color: #1b1d1f; }
+.rr-words { display: flex; flex-direction: column; min-width: 0; } .rr-words small { font-size: 12.5px; opacity: 0.75; }
+.rr-read { margin: 0 0 0 auto !important; padding: 6px 12px !important; }
+.rr-calls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+html body .rr-call { padding: 9px 4px !important; font-size: 12.5px !important; text-align: center; }
+.rr-call.on { border-color: #17b866 !important; background: rgba(23, 184, 102, 0.18) !important; }
+.rr-wait { margin: 0; padding: 12px 14px; border-radius: 14px; background: rgba(217, 164, 64, 0.14); font-weight: 700; font-size: 14px; line-height: 1.45; }
+.rr-stats { padding: 0; }
+.qs-radar { display: flex; align-items: center; gap: 10px; width: 100%; margin: 4px 0 10px; padding: 12px; border-radius: 16px; cursor: pointer; text-align: left; color: inherit; font: inherit;
+  border: 1px solid rgba(23, 184, 102, 0.45); background: linear-gradient(135deg, rgba(23, 184, 102, 0.16), rgba(217, 164, 64, 0.12)); }
+.title-daily { margin: 4px auto 10px; max-width: 30ch; font-size: 13px; font-weight: 700; line-height: 1.4; opacity: 0.9; text-align: center; }
+/* Light theme: the certificate card is ivory like the exam and mint cards (dark stays the default). */
+html[data-ui='light'] body .wallet-dlg.cert-dlg { background: linear-gradient(180deg, #fdfbf6 0%, #f1ece1 100%) !important; color: #1d1b17; border-color: rgba(70, 56, 34, 0.25); box-shadow: 0 24px 60px rgba(20, 16, 10, 0.22); }
+html[data-ui='light'] .cert-dlg .cert-lead strong { color: #7a5514; }
+html[data-ui='light'] .cert-dlg .cert-lead p, html[data-ui='light'] .cert-dlg .cert-meta { color: #4a443a; }
+html[data-ui='light'] .cert-dlg a.cert-dl { color: #7a5514; }
+html[data-ui='light'] .cert-dlg button.ghost { background: var(--key-ivory); color: #1d1b17; border-color: rgba(70, 56, 34, 0.45); }

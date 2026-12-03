@@ -29,6 +29,7 @@ Thousands of new Solana tokens launch every day, and most are gone within a week
 5. **Learn why.** Every red flag links to **Check a Solana token**, a new 6-minute Campus lesson with its own certificate, or to *Liquidity*, *Hidden swap fees* and *Scams*.
 6. **Ask an AI.** The MCP server has `solana_long_tail` and `solana_token_check`, so Claude, ChatGPT, Gemini, Grok or any MCP client can run the same check: *"Is this Solana token safe to buy?"*
 7. **The same on Base.** Trade > Chains > **Base** lists Coinbase's tokenized stocks with the price on Base next to the share's reference price, and Base's trending and new tokens with a check read from CoinGecko and Base mainnet.
+8. **Come back tomorrow: the Rug Radar.** Menu > **Radar**. Every day the game picks three Solana tokens from CoinGecko's *new pools* list. The player reads each one's check and calls it: *Rug coming*, *Will drop* or *Holds up*. The results unlock only the next day (after 00:00 UTC). The game reads each token again from CoinGecko and shows what really happened to the price and the pool, whether the call was right, and a Radar streak. It is a daily reason to return, and it trains the eye on real outcomes, not made-up ones. If a token can't be read, it is marked *not counted*, never scored as a rug.
 
 ### What is new since 1 December 2026
 
@@ -46,6 +47,9 @@ The game existed before (an extended project, as the rules allow). Baseline: com
 | **Ask Zahra**: questions inside a lesson, answered by NEAR AI's private inference (on once `NEARAI_API_KEY` is set) | [`ae1ccb8`](https://github.com/0xzahra/Grind-district/commit/ae1ccb8) | `api/_nearAI.ts`, `src/askZahra.ts` |
 | **AI agents join with a Binance Agent ID** (name.ai, looked up read-only on BNB Chain), alongside email and ERC-8004 | [`ae1ccb8`](https://github.com/0xzahra/Grind-district/commit/ae1ccb8) | `api/agent.ts`, `api/_mcp.ts` |
 | **One avatar per account** across devices; the game refreshes itself when an update lands; the camera key holds view, zoom and turning | [`8766e1c`](https://github.com/0xzahra/Grind-district/commit/8766e1c), [`97bcdb3`](https://github.com/0xzahra/Grind-district/commit/97bcdb3) | `src/net.ts`, `src/freshness.ts`, `src/main.ts` |
+| **Rug Radar**, the daily desk: three brand-new Solana tokens a day, calls locked in, results read again from CoinGecko the next day; streak and accuracy | see `git log -- src/rugRadar.ts` | `src/rugRadar.ts` |
+| **Full analysis on every coin** (fundamentals, trend, momentum, volume, sentiment, risk), the **Market pulse** (total market cap, BTC dominance, Fear & Greed) and real coin logos; four market lessons (TOTAL/TOTAL2/TOTAL3, dominance, liquidity and volume, bull and bear checklists) | [`7cfd27b`](https://github.com/0xzahra/Grind-district/commit/7cfd27b) | `src/analysis.ts`, `api/_coingecko.ts` |
+| **Chain Atlas**: 14 chains with their blocks arriving live, and TVL | [`4e8f3de`](https://github.com/0xzahra/Grind-district/commit/4e8f3de) | `src/chains.ts`, `api/_chains.ts` |
 | **Trade video replay** on the P&L card, the **1-minute demo** at `/demo`, the new front card | [`7dcb96f`](https://github.com/0xzahra/Grind-district/commit/7dcb96f), [`7ac8d1a`](https://github.com/0xzahra/Grind-district/commit/7ac8d1a), [`1beb8e9`](https://github.com/0xzahra/Grind-district/commit/1beb8e9) | `src/pnlCard.ts`, `public/demo.html` |
 
 Not part of this entry, though merged on 2 December: the top-up polish built on a branch on 28 November (`dbe8960`, 249 lines). The Solana sign-in, the Solana Pay top-up and the Solana devnet certificate program were all built before 1 December.
@@ -65,6 +69,9 @@ CoinGecko is the data behind every price a player sees outside the listed desk. 
 | `GET /onchain/networks/solana/pools/{pool}/ohlcv/hour` | The 48-hour chart |
 | `GET /search`, `GET /simple/price`, `GET /coins/{id}/market_chart` | Any-coin search, live price, 24 h change, market cap and chart for Spot, Convert and Perps |
 | `GET /simple/price?ids=solana` | The SOL price, to turn the network fee into dollars |
+| `GET /global` | The Market pulse: total crypto market cap, BTC and ETH dominance, 24 h volume |
+| `GET /coins/{id}`, `GET /coins/{id}/market_chart?days=200` | The full analysis on a coin: supply, valuation, 50- and 200-day trend, momentum and volume |
+| `GET /onchain/networks/solana/new_pools` (again), then `/onchain/networks/solana/tokens/{address}` the next day | The Rug Radar: today's three tokens, and tomorrow's real result for each |
 
 With `COINGECKO_PRO_API_KEY` the server calls `pro-api.coingecko.com`; with `COINGECKO_DEMO_API_KEY`, the Demo API. With no key it still works: the core API's public tier, and CoinGecko's public GeckoTerminal API for on-chain data (same data, 30 calls a minute).
 

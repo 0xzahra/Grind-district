@@ -935,6 +935,12 @@
       "title": "Lesson update: Cloudflare's warning and your keys",
       "body": "Cloudflare's CEO urged everyone to move to post-quantum encryption. The lesson Quantum, AI and your keys now explains what is confirmed, what is only reported, and what to do with your wallet: stay calm, keep it updated and ignore anyone selling a quick fix.",
       "go": "panel:learn"
+    },
+    {
+      "id": "u1203-rug-radar",
+      "title": "New every day: the Rug Radar",
+      "body": "Each day you get three brand-new Solana tokens to read. Call each one: rug coming, will drop or holds up. Come back tomorrow to see what really happened and whether you were right. It's under Radar in the menu.",
+      "go": "radar"
     }
   ]
 }

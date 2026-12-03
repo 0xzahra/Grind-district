@@ -1458,6 +1458,7 @@ const apiAgents = createRemoteAgents(scene)
     if (go.startsWith('panel:')) { ui.open(go.slice(6) as Parameters<typeof ui.open>[0]); return true }
     if (go === 'gallery' || go === 'players') { window.dispatchEvent(new Event(`gd:${go}`)); return true }
     if (go === 'reload') { location.reload(); return true }
+    if (go === 'radar') { void import('./rugRadar.ts').then((m) => m.openRugRadar((t) => ui.toast(t))); return true }
     if (go === 'chains') { void import('./chains.ts').then((m) => m.openChainAtlas()); return true }
     if (go === 'roles') { void import('./buildersHub.ts').then((m) => m.openBuildersHub()); return true }
     if (go === 'quests') { setCC(true); window.setTimeout(() => document.getElementById('cc-quests')?.click(), 60); return true }
@@ -1695,9 +1696,26 @@ const apiAgents = createRemoteAgents(scene)
       else if (place) { const go = el('button', 'Go', 'qs-go'); go.type = 'button'; go.onclick = () => { setCC(false); travelHook(place, true) }; row.append(go) }
       list.append(row)
     }
-    sheetBody.replaceChildren(head, bar, list, el('p', 'New quests every day. They come back at midnight.', 'cc-ctl-note'))
+    // The Rug Radar on top: the daily thing that only pays off tomorrow.
+    const radar = el('button', '', 'qs-radar'); radar.type = 'button'
+    radar.append(el('span', '\u{1F4E1}', 'qs-ico'), (() => { const t = el('div', '', 'qs-text'); t.append(el('b', 'Rug Radar'), el('small', 'Read 3 brand-new tokens today. See tomorrow if you were right.')); return t })(), el('span', 'Open', 'qs-go'))
+    radar.onclick = () => { setCC(false); void import('./rugRadar.ts').then((m) => m.openRugRadar((t) => ui.toast(t))) }
+    sheetBody.replaceChildren(head, radar, bar, list, el('p', 'New quests every day. They come back at midnight.', 'cc-ctl-note'))
   }
   must('#cc-quests').addEventListener('click', () => openSheet('Daily quests', renderQuests))
+  // The Rug Radar: three new tokens a day, results tomorrow (the reason to come back). Its key glows with a 1
+  // when results or today's tokens are waiting; a once-a-day note says which.
+  const openRadar = () => { setCC(false); void import('./rugRadar.ts').then((m) => m.openRugRadar((t) => ui.toast(t))) }
+  must('#cc-radar').addEventListener('click', openRadar)
+  const paintRadar = () => void import('./rugRadar.ts').then((m) => {
+    const st = m.radarState(), dot = document.getElementById('cc-radar-dot')
+    if (dot) dot.hidden = st === 'done'
+    const day = new Date().toISOString().slice(0, 10)
+    if (st === 'results') notify('Your Rug Radar results are in', 'See what happened to yesterday\'s three tokens, and whether you were right.', `radar-res-${day}`, 'radar')
+    else if (st === 'call') notify('Today\'s Rug Radar', 'Three brand-new tokens to read. Make your calls; the results unlock tomorrow.', `radar-call-${day}`, 'radar')
+  })
+  window.addEventListener('gd:revealed', () => window.setTimeout(paintRadar, 9000), { once: true })
+  window.setInterval(paintRadar, 120_000)
   paintQuestKey(); window.setInterval(paintQuestKey, 5000)
   // Messages tab: direct threads (server-side) plus a row into nearby chat.
   must('#cc-msg').addEventListener('click', () => void openInbox())
