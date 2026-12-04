@@ -15,7 +15,7 @@ export const GUIDE: GuideStop[] = [
   { title: 'Trading floor', where: 'West', text: 'Practice book for coins and tokens. Size the clip. A red close can still count if the plan was sized.' },
   { title: 'Influencer row', where: 'East', text: 'Post a bounty. Practice pay and a portfolio line. One post a day.' },
   { title: 'Mempool', where: 'South', text: 'Practice MEME book. Attention can leave. Rank does not follow it.' },
-  { title: 'Boutique', where: 'Northwest of the row', text: 'The man and the woman. Masks wear the collection names in this city’s own shapes.' },
+  { title: 'Boutique', where: 'Menu, or the Atelier in Grind Mall', text: 'Bodies, outfits, jewellery and makeup. Everyday clothes are free.' },
   { title: 'Gadgets', where: 'South of the plaza', text: 'Phones, laptops, accessories and drones. The auto dealership next door sells cars and jets.' },
   { title: 'Gym', where: 'Northwest', text: 'A timing set. One logged set a day.' },
   { title: 'Chain Atlas', where: 'Southeast', text: 'Every big blockchain: what it is, how fast it runs, what people build and earn there, and its blocks arriving live.' },

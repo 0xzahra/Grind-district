@@ -57,7 +57,6 @@ const blocks: Block[] = [
   { x: -48, z: 0, w: 12, d: 16, label: 'Trading floor' },
   { x: 48, z: 0, w: 12, d: 16, label: 'Influencer row' },
   { x: 0, z: 48, w: 16, d: 11, label: 'Mempool' },
-  { x: 22, z: -22, w: 8, d: 7, label: 'Boutique' },
   { x: -22, z: -22, w: 8, d: 8, label: 'Gym' },
   { x: 24, z: 25.5, w: 8, d: 14, label: 'Chain Atlas' },
   ...HOUSES.map((home) => ({ x: home.x, z: home.z, w: home.w, d: home.d, label: home.title })),
@@ -74,12 +73,11 @@ function citySpots(): Spot[] {
   const floor = at(5, 'px')
   const row = at(6, 'nx')
   const trench = at(7, 'nz')
-  const shop = at(8, 'nx')
-  const gym = at(9, 'px')
-  const church = at(10, 'nz')
-  const homes = HOUSES.map((home, index) => ({ home, at: at(11 + index, home.door) }))
-  const net = at(11 + HOUSES.length, 'pz')
-  const desk = at(12 + HOUSES.length, 'px')
+  const gym = at(8, 'px')
+  const church = at(9, 'nz')
+  const homes = HOUSES.map((home, index) => ({ home, at: at(10 + index, home.door) }))
+  const net = at(10 + HOUSES.length, 'pz')
+  const desk = at(11 + HOUSES.length, 'px')
   return [
     { id: 'learn', ...hall, r: 2.5, title: 'Campus', body: 'Take short courses. Each one you pass is added to your CV.', action: 'learn', enter: 'Open the hall' },
     { id: 'conference', ...conference, r: 2.3, title: 'Conference centre', body: 'Web3 events: AMAs, talks, demo days. Join for in-game cash.', action: 'conference', enter: 'Go inside' },
@@ -88,7 +86,6 @@ function citySpots(): Spot[] {
     { id: 'trade', ...floor, r: 2.6, title: 'Trading floor', body: 'Buy and sell coins and tokens with in-game cash and practise sizing your trades.', action: 'trade', enter: 'Open the book' },
     { id: 'bounty', ...row, r: 2.6, title: 'Influencer row', body: 'Post a bounty to earn in-game cash and add it to your portfolio.', action: 'bounty', enter: 'Post a bounty' },
     { id: 'trench', ...trench, r: 2.6, title: 'Mempool', body: 'Trade the volatile MEME coin. Big swings, high risk.', action: 'trench', enter: 'Open the meme book' },
-    { id: 'boutique', ...shop, r: 2.4, title: 'Boutique', body: 'Clothing store. Change your character, outfit and mask.', action: 'boutique', enter: 'Try a body' },
     { id: 'gym', ...gym, r: 2.4, title: 'Gym', body: 'Do a quick timing workout. One set a day keeps your streak going.', action: 'gym', enter: 'Train' },
     { id: 'chains', ...church, r: 2.4, title: 'Chain Atlas', body: 'Every big blockchain in one place, with its blocks arriving live.', enter: 'Open the atlas', run: () => void import('./chains.ts').then((m) => m.openChainAtlas()) },
     ...homes.map(({ home, at: doorAt }) => ({

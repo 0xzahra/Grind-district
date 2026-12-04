@@ -87,7 +87,7 @@ function pageBody(page: Page): { title: string; body: HTMLElement } {
         copy('Move: WASD or arrows (Shift runs), or the Move stick on a phone. Drag to look, scroll or pinch to zoom. E or the Enter button opens a door.'),
         copy('Climb: shrimp, crab, fish, dolphin, shark, whale. You rank up by learning and showing up, not by balance.'),
         copy('Courses and CV: pass courses in the learning hall to earn certificates. Pass three and your CV page unlocks to share.'),
-        copy('Boutique: walk in to try on bodies, shirts and accessories.'),
+        copy('Boutique: open it from the menu to try on bodies, shirts and accessories.'),
       )
       return { title: 'How to play', body }
     case 'city':

@@ -54,7 +54,6 @@ export const FOOTPRINTS: Footprint[] = [
   { x: -48, z: 0, w: 12, d: 16, label: 'Trading floor' },
   { x: 48, z: 0, w: 12, d: 16, label: 'Influencer row' },
   { x: 0, z: 48, w: 16, d: 11, label: 'Mempool' },
-  { x: 22, z: -22, w: 8, d: 7, label: 'Boutique' },
   { x: -22, z: -22, w: 8, d: 8, label: 'Gym' },
   { x: 24, z: 24.5, w: 9, d: 17, label: 'Chain Atlas' },
   { x: -19.8, z: 32.8, w: 12.8, d: 27.2, label: 'Builders Hub' },

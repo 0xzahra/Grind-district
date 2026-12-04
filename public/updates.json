@@ -1034,6 +1034,13 @@
       "body": "Locked worlds say what opens them once, at the top, instead of on every lesson. Free clothes and life skills no longer repeat Free on each card, shop cards show each name once, and Profile has one nudge to earn your first certificate. The gold light over Campus now carries a First lesson sign.",
       "go": "panel:profile",
       "push": false
+    },
+    {
+      "id": "u1204-boutique-building",
+      "title": "The Boutique opens from the menu",
+      "body": "The Boutique's building on the plaza is gone, so that corner is open paving now. Everything in the Boutique is still there: open it with the Boutique key in the menu, or at the Atelier in Grind Mall.",
+      "go": "panel:boutique",
+      "push": false
     }
   ]
 }

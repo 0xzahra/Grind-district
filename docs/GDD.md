@@ -2,12 +2,13 @@
 
 <h1 align="center">Grind District: Game Design Document</h1>
 
-<p align="center"><b>Version 2.9 · 2 December 2026, evening</b><br>
+<p align="center"><b>Version 3.0 · 4 December 2026</b><br>
 City · Career · Skills · CV<br>
 <a href="https://www.grinddistrict.app">www.grinddistrict.app</a> · free, in the browser, phone or desktop</p>
 
 **Changelog**
 
+- **3.0 — 4 December 2026.** The places of worship are gone from the city (the owner's call: the city stays on Web3 and recreation). The **Chain Atlas** stands where the church stood: 14 chains with their blocks arriving live, and TVL. The **Builders Hub** stands where the masjid stood: who is who in Web3, the slang, and a quiz that matches your Web2 skills to a Web3 role. The Boutique's street building is gone too; the Boutique opens from its menu key and from the Atelier in Grind Mall. **Learn your way**: every lesson can be read, heard in Zahra's voice, watched as a film that waits for her voice on each card, or done as a group with an invite link. The **Rug Radar**: three brand-new Solana tokens a day, calls locked in, results read again the next day. The **Class quiz**: at the Teach desk a teacher makes a quiz (by hand, or from a Word, text or CSV file) and runs it live while mentees join with a code. **Needs and mood** opens on a mood ring with the one thing to do next. Zahra greets new players on a welcome card in her recorded voice. **Hebrew** joins the languages (14 in all); Arabic and Hebrew read right to left. Panels are frosted glass with raised keys. Screens say each thing once (a locked World says what opens it at the top, not on every lesson; no repeated Free or LIVE labels), and the gold light to the first lesson carries a *First lesson* sign. The map no longer marks buildings that are gone.
 - **2.9 — 2 December 2026, evening.** Trade has two groups: **Markets** (Spot, Perps, Convert, P2P, Stake, DeFi) and **Chains** (Solana and Base, each with its own tokens and memecoins; Base adds Coinbase's tokenized stocks with the price on Base next to the share's reference price, and a check read from CoinGecko and the contract on Base mainnet). New lessons: *Tokenized stocks* (World 4) and, in Life skills, *Introvert, Extrovert, Ambivert*; Life skills has its own key in the menu (44 lessons on the path, 10 life skills). **Ask Zahra**: questions inside a lesson answered by NEAR AI's private inference, switched on by the owner's key. AI agents can join with a **Binance Agent ID** (name.ai) as well as email or ERC-8004. The MCP server has 20 tools. The camera key holds first or third person, zoom, look round, turn your body and Face me, each with a word under it; the menu's **Shortcuts** key lists the keyboard keys. Chart timeframes (15m, 1H, 6H, 1D). The game refreshes itself when an update lands mid-play.
 - **2.8 — 2 December 2026.** The Solana long-tail desk (now Trade > Chains > Solana): trending and brand-new Solana tokens from CoinGecko's on-chain data, each with a safety check read from CoinGecko and straight from the token's mint account on Solana mainnet, a swap receipt and practice trades with earned in-game cash. A new lesson, *Check a Solana token* (44 lessons on the path). Any coin CoinGecko lists can be searched and practised in Spot, Convert and Perps. The MCP server lets any AI use the city, the lessons and the Solana check. One avatar per account across devices. The front card carries the 1-minute tour and AI agents · MCP. View and body turning moved to the camera key; the online count moved to the Players key; Free Will costs $100 on the Needs page; long treks across the city take a Cab or Premium ride. Section 22 now covers the CoinGecko × Solana entry.
 - **2.6 — 28 November 2026.** Live on grinddistrict.app (commit `947bd81`). First-visit onboarding uses the title line *Walk out with a CV, Resume and Portfolio*, one gold *Go to the Learning Center* card, and the CV and certificate opening after the first lesson. Lessons give instant right-or-wrong feedback, Zahra reacts, a wrong pick gets a free retry, first-try answers earn a share of the course's $15 in-game bonus, and a soft lesson streak is kept (no hearts or XP). The Chain Gallery, a glass hall beside the airport, has seven display slots, with NEAR, Base and Solana filled (display only). The certificate mint screen lists Base, Arbitrum, OP Mainnet, Robinhood Chain, Polygon, BNB Chain, NEAR testnet and Solana devnet. Solana writes a soulbound certificate record, not a token NFT, automatically after the exam, free. UI polish from the same day: a smaller resident card, separate gadget cards, Buy / Equip / Pocket on drones, glasses and jewellery visible on the figure, feet kept on the ground, a tidier settings grid, map travel to Grind Park, the mall, the metro and the masjid, and arriving at the plaza no longer clipping into the kiosk. Live counts at 09:42 WAT: 1,648 visitors, 95 registered, 48 learners, 90 lessons passed, 36 certificates.
@@ -60,7 +61,7 @@ City · Career · Skills · CV<br>
 **What makes it different**
 
 - **Learning leaves proof.** Every pass is filed to a professional CV and gets a certificate with a public page. A certificate can be minted as a soulbound NFT on Base, Arbitrum, OP Mainnet, Robinhood Chain, Polygon, BNB Chain or NEAR, or recorded on Solana devnet, and the game reads it back to unlock things.
-- **A place, not a quiz app.** Lessons happen in a living city with real-looking people, homes, a trading floor, a boutique, a masjid, a church, a gym and a conference centre.
+- **A place, not a quiz app.** Lessons happen in a living city with real-looking people, homes, a trading floor, a Chain Atlas where every big chain's blocks arrive live, a Builders Hub, a gym and a conference centre.
 - **Safe by design.** Practice money only, no seed phrases ever, testnet contracts, simulated prices. Scam awareness is taught before trading.
 - **Built for phones.** Low, Medium and High graphics, a joystick and big 3D buttons, light and dark themes.
 
@@ -132,7 +133,7 @@ flowchart LR
 
 ### The menu
 
-**Learn** comes first: a green card with the first lesson ("Learn at Campus · about a minute · it goes on your CV") or the next one. Until the first lesson is passed, the only next-step card is the gold *Go to the Learning Center* card. Beside it: Messages · Notifications · Map · Home, and Profile (CV, certificates, books) · Career · Settings · Shortcuts. Boutique, Trade and Seasons, plus a featured activity that changes each visit, join once the first lesson is passed, so a new player sees the learning path first. Top to bottom, the same on phones and computers: the four quick keys (Messages · Notifications · Map · Home) in one row, then the cards, then the round keys in a 3 × 3 grid with room for every label. The Balance card opens the wallet (balance, recent trades with their prices, assets and watched wallets); the Needs card opens your mood, each need and Maslow's pyramid. Main keys are in the logo's green; red is kept for delete and reset.
+**Learn** comes first: a green card with the first lesson ("Learn at Campus · about a minute · it goes on your CV") or the next one. Until the first lesson is passed, the only next-step card is the gold *Go to the Learning Center* card. Every key shows from the start. Top to bottom, the same on phones and computers: the four quick keys (Messages · Notifications · Map · Home) in one row, then the Wallet and Needs cards, then the round keys with room for every label: Profile · Daily quests · Career and courses · Rug Radar · Life skills · Seasons · Chain Atlas · Builders Hub · Class quiz · Players · Boutique · Settings · Shortcuts. The Wallet card opens the wallet (balance, recent trades with their prices, assets and watched wallets); the Needs card opens your mood, each need and Maslow's pyramid. Main keys are in the logo's green; red is kept for delete and reset.
 
 **Profile** is four sections under the portrait and nameplate: *CV, certificates and skills*; *Your Web3 persona and birthday* (traits with what each measures, best-fit roles once there is enough play to judge, the calendar and, for fun, your star sign); *Today, status and ranks* (rank, reputation and streak tiles, the day's quests with where to go, status unlocks, the rank road and the staff intercom); and Books, Invite and share.
 
@@ -154,11 +155,12 @@ A walkable district built around a central plaza, with interiors you enter throu
 | **Influencer row (studio)** | Content work: backdrop, softbox set, podcast table. |
 | **Conference centre** | Stage, lectern, schedule screen and five rows of seats. Events and speaker jobs. |
 | **Members' lounge** | Walnut, leather and brass. Stations unlock by rank. At the back is the **Holders' room**, behind a glass door that opens only for certificate NFT holders. |
-| **Boutique** | Free everyday clothes on real hangers, the premium runway collection, fine jewellery with studio renders, two Featured bundles a day at 20% off, and a makeup kit. Your figure stands on a light studio backdrop and turns as you drag. |
+| **Boutique** *(its menu key, and the Atelier in Grind Mall)* | Free everyday clothes on real hangers, the premium runway collection, fine jewellery with studio renders, two Featured bundles a day at 20% off, and a makeup kit. Your figure stands on a light studio backdrop and turns as you drag. |
 | **Homes** | A house you live in: gas cooker, fridge with food, utensils, bathroom, laundry, garden, a tiled pool with a teak deck, a bed to sleep in, work from home. |
 | **Market hall** | Own a business: buy a licence, name it, stock it and set your price. Residents pay from their own wallets. |
 | **Wellness house** | A walk-in building: a salon (two styling chairs at one long real mirror, stylists at work, a hood dryer, a wash basin, product shelves), a counselling room (armchairs, a low table, a lamp, books) and a skin and dental clinic (treatment bed, dental chair, cabinet), each with its staff and clients. They restore needs. |
-| **Grand Masjid** | A men's section behind the imam and a women's section behind a carved screen, with speakers that carry the imam's voice. Pray on your own or join the congregation: the imam and every worshipper stand, bow, prostrate and sit together, and you take your place in the row. Prayer rugs face the qibla. No holiday confetti inside places of prayer. |
+| **Chain Atlas** | Every big blockchain in one place: what it is, how fast it runs, what people build and earn there, and its blocks arriving live. |
+| **Builders Hub** | Who is who in Web3, the slang, and a quiz (pick several answers) that matches your Web2 skills to a Web3 role, with a result to share. |
 | **McGrind** | A restaurant job behind the counter: fry, grill, shave the shawarma, pour drinks with animated hands, and serve each customer what is ready; wages and tips for speed and quality. A patio of diners outside. |
 | **Grind Café** | A glass pavilion by Campus with a barista, tables of students and a terrace; coffee bags, bean tins and pastries on the shelves. |
 | **Etiquette House** | Seven short classes in manners, presence and a steady mind. |
@@ -168,7 +170,7 @@ A walkable district built around a central plaza, with interiors you enter throu
 | **Your street** | Corner store, pharmacy, bakery and laundromat by your home: food, care and clean clothes for in-game dollars. |
 | **Hospital** | A daily check-up, a free ward bed when you are exhausted, physio. |
 | **The Velvet Room** | A casino front, closed for good. Its door opens a card on how gambling and trading differ, with helplines. No game of chance exists in the city. |
-| **Gym, Church, Dealership, Marina, Beach** | Daily life: workouts, rest, cars, the waterfront and the sea. |
+| **Gym, Dealership, Marina, Beach** | Daily life: workouts, rest, cars, the waterfront and the sea. |
 | **Grind Metro and Grind Cab** | Metro stations with a ticket hall (machines and gates) at the foot of real stairs to the platform. Grind Cabs (green, a lit roof sign) pick you up at the kerb, queue behind traffic and keep to city speed. |
 | **Chain Gallery** | A glass hall beside the airport forecourt. Seven display slots; NEAR, Base and Solana are filled, the rest stay dark. Display only: nothing here connects a wallet or sends a transaction. |
 | **Grind International Airport** *(after the deadline)* | By metro, east of the city: a glass terminal, check-in by cabin, gate lounges, the Grind One Lounge, airliners on their stands, a runway over the sea, and the Grind Orbital spaceport past the runway. |
@@ -177,7 +179,7 @@ A walkable district built around a central plaza, with interiors you enter throu
 
 <p align="center"><img src="screenshots/city.jpg" alt="The city from above" width="720"></p>
 
-<p align="center"><img src="screenshots/masjid.jpg" alt="The congregation at prayer" width="360"> <img src="screenshots/wellness.jpg" alt="The Wellness house salon" width="360"></p>
+<p align="center"><img src="screenshots/chain-atlas.jpg" alt="The Chain Atlas on the plaza" width="360"> <img src="screenshots/wellness.jpg" alt="The Wellness house salon" width="360"></p>
 
 <p align="center"><img src="screenshots/mall.jpg" alt="Grind Fresh in Grind Mall" width="240"> <img src="screenshots/cinema.jpg" alt="The cinema" width="240"> <img src="screenshots/metro.jpg" alt="A Metro ticket hall" width="240"> <img src="screenshots/cafe.jpg" alt="Grind Café" width="240"></p>
 
@@ -187,7 +189,7 @@ A walkable district built around a central plaza, with interiors you enter throu
 
 <p align="center"><img src="screenshots/chain-gallery.webp" alt="Chain Gallery: a glass hall with NEAR, Base and Solana on display" width="520"></p>
 
-The map can send you to every listed place, including Grind Park, the mall, the metro and the masjid.
+The map can send you to every listed place, including Grind Park, the mall, the metro and the Chain Atlas.
 
 **Time and weather.** Day, dusk and night with matching light, street lamps and city sound (wind, traffic, footsteps, cups, passing cars).
 
@@ -213,6 +215,8 @@ The map can send you to every listed place, including Grind Park, the mall, the 
 49 courses on the Campus path. Each pass pays +$15 in-game, goes on the CV and gets a certificate. **Ask Zahra** sits in every lesson: the player types a question (or taps *Explain this more simply*, *Give me a real example*...) and Zahra answers about that lesson, read aloud on request. Answers come from NEAR AI Cloud's private inference (open models in sealed enclaves); signed-in players only, 20 questions a day, never financial advice, never a seed phrase. It stays hidden until the owner's NEAR AI key is set.
 
 **Life skills** (their own key in the menu, and the last section of Campus): ten free extra lessons with Zahra's voice and a "your turn" answer: growth and career, discipline, consistency, psychology of the mind, beating procrastination, listening, conversation, public speaking, *Introvert, Extrovert, Ambivert* (where your energy comes from and how to plan a crypto grind around it), and high class and ethics. Reputation, not a certificate.
+
+**Learn your way.** Every lesson can be read, heard in Zahra's voice, watched as a film (each card waits for her voice, so the words match what you hear), or done as a group: an invite link opens the same lesson for a friend, and the lesson shows who is online to ask.
 
 | World | Theme | Missions | Reward |
 | --- | --- | --- | --- |
@@ -298,6 +302,7 @@ One exchange-style screen in two groups, **Markets** and **Chains**, linked to t
 - **Spot:** the portfolio card (value, open P&L, allocation), search across 31 coins and tokens, the selected coin's live price with a line or candle chart, a small 48-hour chart on every row of the market list, and a ticket by percentage or exact amount.
 - **Perps:** long or short with leverage, liquidation price shown, earned balance only; any coin CoinGecko lists can be searched and opened as a perpetual at its live price.
 - **Chains > Solana:** trending and brand-new Solana tokens (CoinGecko on-chain data), each with a safety check that reads the token's mint account on Solana mainnet (mint and freeze authority, Token-2022 fees and extensions) and CoinGecko's pool and holder data, a swap receipt, and practice trades with earned cash.
+- **Rug Radar** (its own menu key): three brand-new Solana tokens a day. Call each one; the results are read again from CoinGecko the next day, with a streak and an accuracy score. Calls only, no money.
 - **Chains > Base:** Coinbase's tokenized stocks (NVIDIA, Apple, Tesla and hundreds more) with the price on Base DEXs next to the share's reference price and the gap between them, plus Base's trending and new tokens; each checked against the contract on Base mainnet (owner, upgradeable proxy) and CoinGecko. Practice only; the real stock tokens are offered by Coinbase to eligible people outside the United States.
 - **Charts:** line or candles, with 15m, 1H, 6H and 1D timeframes for live coins.
 - **Convert:** swap one asset for another.
@@ -383,6 +388,7 @@ Nothing is rolled when you press a button: a visit is fixed by the resident, the
 - **Online pill** shows who is in the city.
 - **Passing cards:** walk past a resident or a real player and a small card says who they are and what they are doing; tap it for the full profile.
 - **Quick replies** above the typing box in Messages: a greeting, thanks or a question in one tap, following what was just said.
+- **Class quiz:** a teacher or mentor makes a quiz at the Teach desk (by hand, or from a Word, text or CSV file) and runs it live; mentees join with a code and answer on their own screens.
 
 ---
 

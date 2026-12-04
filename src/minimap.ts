@@ -130,8 +130,9 @@ export function drawMinimap(
   ctx.font = `600 ${Math.max(9, Math.round(width / 12))}px -apple-system, BlinkMacSystemFont, "Inter Variable", Inter, sans-serif`
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  // Named markers: home, boutique, gym.
-  const marks: Array<[number, number, string, string]> = [[36, 32, 'H', '#e8c98f'], [22, -22, 'B', '#f2ece0'], [-22, -22, 'G', '#f2ece0'], [24, 27, '✝', '#f2ece0'], [-19.8, 33, 'M', '#f2ece0']]
+  // Named markers: home and gym. (The Boutique's street building and the old places of worship are gone, so
+  // their B, cross and M letters went with them, 3 Dec.)
+  const marks: Array<[number, number, string, string]> = [[36, 32, 'H', '#e8c98f'], [-22, -22, 'G', '#f2ece0']]
   ctx.font = `700 ${Math.max(9, Math.round(width / 14))}px -apple-system, BlinkMacSystemFont, "Inter Variable", Inter, sans-serif`
   for (const [ex, ez, el] of ESTATE_PINS) marks.push([ex, ez, el, '#e8c98f'])
   for (const [mx, mz, letter, col] of marks) {

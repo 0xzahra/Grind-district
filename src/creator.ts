@@ -128,7 +128,7 @@ export function mountAvatarCreator(root: HTMLElement, onDone: () => void): void 
       el('p', 'Hair', 'kicker'), hairs,
       el('p', 'Skin', 'kicker'), tones,
       el('p', 'Free modest clothes', 'kicker'), clothes,
-      el('p', 'Paid boutique pieces stay paid — open Boutique in the city later.', 'muted'),
+      el('p', 'Paid boutique pieces stay paid — open the Boutique from the menu later.', 'muted'),
       go,
     )
   }
