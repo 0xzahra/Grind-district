@@ -2,6 +2,7 @@
 import { GRIND_TREASURY_VAULT, BASE_USDC, breakdown, ethToUsdMicro } from './grindConfig.ts'
 import { applyTopup } from './state.ts'
 import { nearTopupOn, renderNearTopup, NEAR_TOPUP_NET } from './topupNear.ts'
+import { NEAR_ENABLED } from './nearGate.ts'
 import { ethPrice } from './topupPrice.ts'
 import { railOn, renderRailTopup } from './topupRails.ts'
 import { gameWalletAddress, payUsdcFromGameWallet, checkGameWalletUsdc, WalletNotSent, GAS_SPONSOR } from './privyWallet.ts'
@@ -93,12 +94,12 @@ export function renderTopup(root: HTMLElement, onCredited: () => void, opts: { d
   // on their own on 19 Nov 00:00 UTC. If NEAR top-ups are not switched on, Base stays, so there is always a top-up.
   const baseHidden = nearTopupOn() && Date.now() < Date.parse('2026-11-19T00:00:00Z')
   if (!baseHidden) tabs.append(tBase)
-  if (nearTopupOn()) tabs.append(tNear)
+  if (NEAR_ENABLED && nearTopupOn()) tabs.append(tNear)
   // Optional rails: hidden unless switched on at build time (VITE_TOPUP_RAILS) or by a tester flag.
   const tSol = chainCard('solana', 'Solana', 'USDC or SOL')
   const tAny = chainCard('any', 'Other chains', 'Pay with any coin')
   if (railOn('solana')) tabs.append(tSol)
-  if (railOn('intents')) tabs.append(tAny)
+  if (NEAR_ENABLED && railOn('intents')) tabs.append(tAny)
   // One chain only (today's default): no picker to confuse anyone, the steps start at "Pick a coin".
   const chainStep = step('Where do you hold your money?', 'Pick the network your wallet is on.')
   chainStep.classList.add('tp-chains-step')
@@ -138,10 +139,10 @@ export function renderTopup(root: HTMLElement, onCredited: () => void, opts: { d
   box.append(chainStep, tabs, baseBox)
   root.append(box)
   // NEAR mainnet panel: built only when the NEAR receiver is configured at build time.
-  const nearPanel = nearTopupOn() ? renderNearTopup(box, () => onCredited(), opts) : null
+  const nearPanel = NEAR_ENABLED && nearTopupOn() ? renderNearTopup(box, () => onCredited(), opts) : null
   nearPanel?.show(false)
   const solPanel = railOn('solana') ? renderRailTopup(box, 'solana', () => onCredited()) : null
-  const anyPanel = railOn('intents') ? renderRailTopup(box, 'intents', () => onCredited()) : null
+  const anyPanel = NEAR_ENABLED && railOn('intents') ? renderRailTopup(box, 'intents', () => onCredited()) : null
 
   const stopPoll = () => { if (pollTimer) { clearInterval(pollTimer); pollTimer = null } }
 
