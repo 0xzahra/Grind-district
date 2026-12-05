@@ -66,7 +66,7 @@ export const LINES = {
   hello: 'Hi, I\u2019m Zahra, your guide here at Campus. I help everyone find their feet in Web3. Want a quick tour, or shall we start your next lesson?',
   /** First visit (no lesson passed yet): what this place is, what they get, and the one step, in plain words. */
   helloNew: 'Hi, I\u2019m Zahra! This is Campus, where you learn Web3 one short lesson at a time. Each one takes a minute, and passing it puts it on your CV with a certificate. Shall we do your first one now?',
-  helloDone: 'Hi again! You\u2019ve done every lesson I teach out here. Campus has the rest, and Career has your next move. Want the tour again?',
+  helloDone: 'Hi again! You\u2019ve done every lesson I teach out here. Campus has the rest, and Learn has your next move. Want the tour again?',
   intro: "Hi, I'm Zahra. Are you new to crypto (a Normie) or already a Homie? Three quick questions and I'll start you at the right lesson.",
   homie: 'Homie. Nice. Everyone in this city still starts at World 1, so it should go fast for you.',
   homieDone: 'Homie. Every mission is already on your CV.',
