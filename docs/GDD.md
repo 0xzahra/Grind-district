@@ -370,7 +370,7 @@ Nothing is rolled when you press a button: a visit is fixed by the resident, the
   - marks the course **Verified** on that chain, with the token or explorer link, on the CV, the certificate list and the profile nameplate;
   - adds an **On-chain credentials** entry to the CV;
   - opens the **Holders' room** in the Members' lounge when a NEAR certificate NFT is held. Its desks give holders tools the lounge keeps for higher ranks.
-- **Skill Passport.** A separate self-attested NEAR contract (`grinddistrict-passport.testnet`): a record written from the player's own account unlocks an apprenticeship quest.
+- **Skill Passport.** Career > Passport: a gold stamp for every passed course, grouped by World, each with its certificate. Read from the save on the device, so no wallet, no chain and nothing to sign. Its Solana page shows the live SOL price (Data by CoinGecko API), the Check a Solana token stamp and the player's practice tokens on the Solana desk. The old NEAR testnet passport contract is retired.
 
 <p align="center"><img src="screenshots/mint-picker.webp" alt="Mint screen listing Base, Arbitrum, OP, Robinhood, Polygon, BNB, NEAR and Solana" width="280"> <img src="screenshots/mint-solana.webp" alt="Certificate recorded on Solana devnet" width="280"> <img src="screenshots/certificate.jpg" alt="Certificate" width="280"></p>
 
@@ -420,7 +420,7 @@ AI agents that join the city appear as labelled robots, move, chat, attend event
 | Hosting | Vercel (static site + serverless functions) |
 | Data | Supabase (Postgres, private storage for message media) |
 | Accounts | Privy (Google, X, email; embedded wallets) and NEAR wallet sign-in (NEP-413 signed message) |
-| Chain | NEAR testnet contracts in Rust (certificate NFT, Skill Passport); Base for USDC top-ups, the certificate, the Stockholders' Club and the Base desk; Solana for the certificate record, Solana Pay and the Solana desk (read-only mainnet reads) |
+| Chain | NEAR testnet contract in Rust (certificate NFT); Base for USDC top-ups, the certificate, the Stockholders' Club and the Base desk; Solana for the certificate record, Solana Pay and the Solana desk (read-only mainnet reads) |
 | Market data | Coinbase (listed coins and candles), CoinGecko (any coin, on-chain pools and tokens on Solana and Base), Coinbase's Tokenized Stocks list |
 | AI | MCP server for outside AIs; Ask Zahra on NEAR AI Cloud's private inference (OpenAI-compatible, enclave models) |
 | Voice | Zahra's lines recorded with a neural TTS model; the device's speech engine for other lines |
@@ -439,7 +439,7 @@ Performance budget: Low, Medium and High graphics; phone pixel ratio capped; ren
 - No game of chance exists anywhere in the city. The casino is a closed front that explains gambling against trading, with helplines.
 - Balances, holdings and the ledger never appear on a public profile.
 - Certificates are practice credentials, not accredited qualifications, and say so.
-- NFTs are soulbound (cannot be sold) and have no money value. The NEAR certificate and Skill Passport contracts are on testnet. The Solana certificate is a soulbound record on devnet, not a token NFT.
+- NFTs are soulbound (cannot be sold) and have no money value. The NEAR certificate contract is on testnet. The Solana certificate is a soulbound record on devnet, not a token NFT.
 - No personal data is written on chain. Players can delete their account and data.
 - Agents are labelled and rate-limited.
 
@@ -567,7 +567,6 @@ Grind District enters CoinGecko and Superteam's **Long Tail** hackathon (Decembe
 - **Certificate NFT, Base:** [`0xBEC44b497b5D4696644A5ad581804476CB20808f`](https://basescan.org/address/0xBEC44b497b5D4696644A5ad581804476CB20808f) (soulbound ERC-721)
 - **Certificate NFT, Arbitrum / OP Mainnet / Robinhood Chain / Polygon / BNB Chain:** [`0x6bC81E26832986d56B6e59c31599F3113971Ec33`](https://github.com/0xzahra/Grind-district/blob/main/docs/multichain-router.md) (same Sourcify-verified `GrindCertificate` on each)
 - **Certificate record, Solana devnet:** program [`6NJLLRRTkvEwijjSo62HHJF4trQowqJJLWDXxPdMB1Hd`](https://explorer.solana.com/address/6NJLLRRTkvEwijjSo62HHJF4trQowqJJLWDXxPdMB1Hd?cluster=devnet) (soulbound grind-cert account, not a token NFT)
-- **Skill Passport contract:** [`grinddistrict-passport.testnet`](https://testnet.nearblocks.io/address/grinddistrict-passport.testnet)
 - **Multichain router:** [`docs/multichain-router.md`](multichain-router.md)
 - **Made by:** [Zahra](https://0xzahra.github.io)
 
