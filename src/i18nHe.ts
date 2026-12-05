@@ -67,7 +67,6 @@ export const HE: Record<string, string> = {
   'Greet': 'לברך',
   'Cancel': 'ביטול',
   'Send': 'שליחה',
-  'Nearby chat': 'צ׳אט באזור',
   'Search by username or name': 'חיפוש לפי שם משתמש או שם',
   'Talk to Zahra': 'לדבר עם זהרה',
   // Settings

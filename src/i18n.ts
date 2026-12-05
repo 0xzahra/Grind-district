@@ -91,7 +91,6 @@ const ROWS: string[][] = [
   ['Greet', 'تحية', '打招呼', 'Saludar', 'Gaisa', 'Salimia', 'あいさつ', '인사하기', 'Selamla', 'Saluer', 'Cumprimentar', 'अभिवादन', 'Kí'],
   ['Cancel', 'إلغاء', '取消', 'Cancelar', 'Soke', 'Ghairi', 'キャンセル', '취소', 'İptal', 'Annuler', 'Cancelar', 'रद्द करें', 'Fagilé'],
   ['Send', 'إرسال', '发送', 'Enviar', 'Aika', 'Tuma', '送信', '보내기', 'Gönder', 'Envoyer', 'Enviar', 'भेजें', 'Fi ránṣẹ́'],
-  ['Nearby chat', 'دردشة قريبة', '附近聊天', 'Chat cercano', 'Hira da na kusa', 'Gumzo la karibu', '近くの人とチャット', '근처 채팅', 'Yakındaki sohbet', 'Discussion à proximité', 'Chat por perto', 'आस-पास चैट', 'Ìfọ̀rọ̀wérọ̀ nítòsí'],
   ['Search by username or name', 'ابحث باسم المستخدم أو الاسم', '按用户名或名字搜索', 'Busca por usuario o nombre', 'Nemo da sunan mai amfani ko suna', 'Tafuta kwa jina la mtumiaji au jina', 'ユーザー名または名前で検索', '사용자 이름 또는 이름으로 검색', 'Kullanıcı adı veya isimle ara', "Rechercher par pseudo ou nom", 'Buscar por usuário ou nome', 'यूज़रनेम या नाम से खोजें', 'Wá pẹ̀lú orúkọ olùmúlò tàbí orúkọ'],
   ['Talk to Zahra', 'تحدّث مع زهراء', '和扎赫拉聊聊', 'Hablar con Zahra', 'Yi magana da Zahra', 'Ongea na Zahra', 'ザフラと話す', '자흐라와 대화하기', 'Zahra ile konuş', 'Parler à Zahra', 'Falar com Zahra', 'ज़हरा से बात करें', 'Bá Zahra sọ̀rọ̀'],
   // Settings
@@ -236,7 +235,7 @@ function translate(text: string): string {
 }
 
 // Player content and the printable CV stay as written.
-const SKIP = 'script, style, textarea, input, select, canvas, svg, [data-no-i18n], .cv-paper, #chat-log, .chat-log, .dm-lines, .dm-thread, .nameplate strong, .npc-card b'
+const SKIP = 'script, style, textarea, input, select, canvas, svg, [data-no-i18n], .cv-paper, .chat-log, .dm-lines, .dm-thread, .nameplate strong, .npc-card b'
 const seen = new WeakMap<Node, { en: string; shown: string }>()
 function textNode(n: Text): void {
   const p = n.parentElement

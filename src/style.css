@@ -927,73 +927,6 @@ body.sheet-open #toast {
   }
 }
 
-#chat {
-  position: fixed;
-  z-index: 6;
-  left: max(14px, env(safe-area-inset-left));
-  bottom: calc(max(14px, env(safe-area-inset-bottom)) + 4.5rem);
-  width: min(20rem, calc(100vw - 2rem));
-  display: grid;
-  gap: 0.3rem;
-  pointer-events: auto;
-}
-
-#chat-log {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 0.2rem;
-  max-height: 7.5rem;
-  overflow: hidden;
-  font-size: 0.82rem;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
-}
-
-#chat-log li b {
-  color: #e8d3a6;
-  font-weight: 600;
-}
-
-.chat-row {
-  display: flex;
-  gap: 0.35rem;
-}
-
-#chat-input {
-  flex: 1;
-  min-width: 0;
-  min-height: 38px;
-  padding: 0 0.7rem;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(28, 28, 30, 0.55);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  backdrop-filter: blur(18px) saturate(160%);
-  color: #f5f5f7;
-  font: inherit;
-}
-
-#chat button {
-  min-height: 38px;
-}
-
-#chat-status {
-  margin: 0;
-  font-size: 0.7rem;
-  color: var(--dim);
-}
-
-body.touch #chat {
-  left: auto;
-  right: max(14px, env(safe-area-inset-right));
-  bottom: calc(max(14px, env(safe-area-inset-bottom)) + 9rem);
-  width: min(15rem, calc(100vw - 9rem));
-}
-
-body.sheet-open #chat {
-  display: none;
-}
 
 /* Wallet dialog + support link */
 .wallet-dlg { position: fixed; inset: auto 50% 50% auto; transform: translate(50%, 50%); z-index: 60; width: min(92vw, 380px); max-height: 88vh; overflow: auto; padding: 18px; border-radius: 12px; background: rgba(0,0,0,0.82); border: 1px solid rgba(255,255,255,0.14); color: #f5f5f7; -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); display: grid; gap: 10px; }
@@ -1081,7 +1014,6 @@ body.touch .pills span, body.touch button.pill, body.touch #nav { backdrop-filte
     justify-content: space-around; }
   #nav .icon-btn { min-width: 0 !important; flex: 1; }
   .music-group #volume { display: none; }
-  #chat { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 150px); }
   .sheet-card { width: 100% !important; border-radius: 18px 18px 0 0 !important; max-height: 78dvh !important; }
   #sheet { padding-left: 0 !important; padding-right: 0 !important; padding-bottom: 0 !important; }
 }
@@ -1151,9 +1083,6 @@ body:has(#menu:not([hidden])) .hud-cluster { display: none !important; }
 }
 .made-by:hover { background: rgba(255, 255, 255, 0.16); }
 
-#chat[hidden] { display: none !important; }
-#chat { padding: 10px; border-radius: 18px; background: rgba(28, 28, 30, 0.5); border: 1px solid rgba(255, 255, 255, 0.12);
-  -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); }
 #msg-btn { position: fixed; z-index: 6; left: max(14px, env(safe-area-inset-left)); bottom: calc(max(14px, env(safe-area-inset-bottom)) + 1rem);
   width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; padding: 0; cursor: pointer; pointer-events: auto;
   background: rgba(28, 28, 30, 0.55); border: 1px solid rgba(255, 255, 255, 0.16); color: #f5f5f7;
@@ -1222,7 +1151,6 @@ body.rail-shut #nav { opacity: 0; pointer-events: none; transform: translate(120
   -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); cursor: pointer; pointer-events: auto; }
 #rail-toggle svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.8; fill: none; }
 #msg-btn { left: auto !important; right: calc(max(12px, env(safe-area-inset-right)) + 70px) !important; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 1rem) !important; }
-#chat { left: auto !important; right: calc(max(12px, env(safe-area-inset-right)) + 70px) !important; }
 #map { width: 56px !important; height: 56px !important; border-radius: 50%; }
 body.map-large #map { width: 120px !important; height: 120px !important; }
 #bell { position: fixed; z-index: 7; top: max(14px, env(safe-area-inset-top)); right: calc(max(12px, env(safe-area-inset-right)) + 66px); width: 42px; height: 42px;
@@ -1302,7 +1230,6 @@ body:has(#menu:not([hidden])) :is(.menu-profile, #menu-profile-name, #hud .pills
 .nav-keys summary { cursor: pointer; list-style: none; } .nav-keys summary::-webkit-details-marker { display: none; } .nav-keys summary::after { content: ' +'; opacity: .6; } .nav-keys[open] summary::after { content: ' −'; }
 /* Message icon sits beside the notification bell, top-right. */
 #msg-btn { top: max(14px, env(safe-area-inset-top)) !important; bottom: auto !important; right: calc(max(12px, env(safe-area-inset-right)) + 100px) !important; width: 42px !important; height: 42px !important; }
-#chat { top: calc(max(14px, env(safe-area-inset-top)) + 54px) !important; bottom: auto !important; }
 body.rail-shut #nav-city.top-map { opacity: 0 !important; pointer-events: none !important; }
 
 /* Phone fixes (390x844 recordings). */
@@ -1330,9 +1257,6 @@ body.rail-shut #nav-city.top-map { opacity: 0 !important; pointer-events: none !
 #rail-toggle { top: max(14px, env(safe-area-inset-top)) !important; right: max(12px, env(safe-area-inset-right)) !important; width: 42px !important; height: 42px !important; }
 #nav { top: calc(max(14px, env(safe-area-inset-top)) + 54px) !important; }
 #hint { display: none !important; }
-/* Top-right group always on top, chat opens beneath it (never hides bell/menu/message). */
-#msg-btn, #bell, #rail-toggle { z-index: 9 !important; position: fixed !important; }
-#chat { z-index: 6 !important; top: calc(max(14px, env(safe-area-inset-top)) + 58px) !important; right: max(12px, env(safe-area-inset-right)) !important; max-height: calc(100dvh - 140px); }
 
 /* ===== Control Centre (iPhone-style) — replaces the side rail. ===== */
 #bell, #msg-btn { display: none !important; }
@@ -1374,8 +1298,6 @@ html body.rail-shut #nav.cc * { pointer-events: none !important; }
 .cc-keys[hidden] { display: none; }
 .cc-keys dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; margin: 0; } .cc-keys dt { font-weight: 600; } .cc-keys dd { margin: 0; opacity: .8; }
 @media (max-height: 700px) { .cc-btn, .cc-circle { width: 48px; height: 48px; } .cc-slider { min-height: 120px; } .cc-grid { gap: 10px; } }
-/* Chat and inbox open from the Control Centre; keep them under the menu button. */
-#chat, #inbox { z-index: 20 !important; top: calc(max(14px, env(safe-area-inset-top)) + 58px) !important; right: max(12px, env(safe-area-inset-right)) !important; }
 body:not(.rail-shut) #stick { opacity: 0; pointer-events: none; }
 
 /* Control Centre v2: light blur so the city stays visible; peek while sliding; sheets for notifications/balance. */
@@ -1416,8 +1338,6 @@ body.cc-peek #nav .cc-slider.active { opacity: .9; }
 .cc-list a { color: #f5f5f7; font-weight: 600; display: block; }
 .cc-go { font-size: 12px; color: #d9b26a; font-weight: 600; }
 .cc-msg.has-unread, #cc-msg.has-unread { box-shadow: inset 0 0 0 2px #d9b26a; }
-.chat-close { position: absolute; top: 6px; right: 8px; width: 28px; height: 28px; border-radius: 50%; border: 0; background: rgba(255,255,255,.12); color: #fff; font-size: 18px; line-height: 1; cursor: pointer; z-index: 2; }
-#chat { position: fixed; padding-top: 38px !important; }
 
 /* Sheet hardening: earlier #nav rules leaked in (translucent, clipped, header overlapping). Solid card, in-flow header, scrolling body. */
 html body #nav.cc .cc-sheet { position: fixed !important; inset: auto !important; left: 50% !important; top: calc(max(14px, env(safe-area-inset-top)) + 62px) !important;
@@ -1499,7 +1419,7 @@ h3, .glass h3, #cc-sheet-body h3 { font-size: var(--t-xs) !important; font-weigh
 /* Body copy inside panels, sheets, popups, CV and lists */
 #sheet p, #cc-sheet-body p, .glass p, .cc-list p, #caption p, .wallet-dlg p, #menu p { font-size: var(--t-sm); line-height: 1.4; }
 .muted, .cc-muted, .cc-list time, .topup-label, .topup-status, .cc-btn-label, .cc-label, .ledger-chip, #bell .badge, .cc-badge { font-size: var(--t-xs) !important; line-height: 1.4; letter-spacing: 0; }
-.cc-list strong, .dm-nearby strong { font-size: var(--t-sm) !important; font-weight: 600 !important; line-height: 1.4 !important; }
+.cc-list strong { font-size: var(--t-sm) !important; font-weight: 600 !important; line-height: 1.4 !important; }
 .cc-big { font-size: var(--t-xl) !important; font-weight: 700 !important; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .cc-wide strong { font-size: var(--t-md) !important; font-weight: 600 !important; }
 button, .pill, #hud-clock, .cc-back, .cc-link, .dm-primary { letter-spacing: 0 !important; }
@@ -2772,8 +2692,6 @@ html[data-ui='light'] body #online-card .stat { border-bottom-color: rgba(40, 32
 html[data-ui='light'] body #online-card .stat span { color: rgba(29, 27, 23, 0.72); }
 html[data-ui='light'] body #online-card .stat-note { color: rgba(29, 27, 23, 0.55); }
 
-/* The nearby box opens under the logo, clear of the control keys, so its close button is always reachable. */
-html body #chat { left: max(12px, env(safe-area-inset-left)) !important; right: auto !important; top: calc(max(14px, env(safe-area-inset-top)) + 52px) !important; bottom: auto !important; max-width: min(300px, calc(100vw - 124px)); }
 /* An unused action button fades out (main.ts) rather than sitting on screen. */
 html body #act { transition: opacity 0.3s ease, transform 70ms ease-out, box-shadow 70ms ease-out !important; }
 html body #act.faded { opacity: 0; pointer-events: none; }
@@ -4081,7 +3999,7 @@ html[data-ui='light'] #gd-modal .rp-quotes p { color: #3d392f; }
 @keyframes mg-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 
 /* Selfie mode: the HUD steps aside; a row of camera keys and a big shutter at the bottom. */
-body.selfie-mode #hud, body.selfie-mode #cam-dock, body.selfie-mode #shot, body.selfie-mode #chat, body.selfie-mode #stick, body.selfie-mode #msg-btn, body.selfie-mode #goal, body.selfie-mode #greet, body.selfie-mode #npc-card { visibility: hidden !important; }
+body.selfie-mode #hud, body.selfie-mode #cam-dock, body.selfie-mode #shot, body.selfie-mode #stick, body.selfie-mode #msg-btn, body.selfie-mode #goal, body.selfie-mode #greet, body.selfie-mode #npc-card { visibility: hidden !important; }
 .selfie-bar { position: fixed; z-index: 7000; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 999px; background: rgba(10, 12, 15, 0.55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .selfie-bar[hidden] { display: none; }
 .selfie-key { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.7); background: var(--key-dark); box-shadow: var(--key-dark-sh); color: #f6f1e6; font: 700 20px/1 var(--sys); cursor: pointer; }
@@ -4469,10 +4387,10 @@ html body #cc-sheet-body .dm2-bar .dm2-clip svg { stroke-width: 2; }
 /* The unread count on the Messages key in the menu. */
 #cc-msg { position: relative; }
 
-/* Messages home: two quick tiles (nearby chat, friends & party) and a rounded search. */
+/* Messages home: a Friends & party tile and a rounded search. */
 html body #cc-sheet-body .dm2-me { margin: 0 2px 6px; font-size: 12px; }
 html body #cc-sheet-body .dm-search input { min-height: 44px; border-radius: 22px !important; padding: 0 16px !important; }
-html body #cc-sheet-body .dm2-quick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 4px; }
+html body #cc-sheet-body .dm2-quick { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 10px 0 4px; }
 html body #cc-sheet-body .dm2-tile { display: grid; gap: 8px; justify-items: start; padding: 12px !important; border-radius: 16px !important; border: 1px solid color-mix(in srgb, currentColor 10%, transparent) !important; background: color-mix(in srgb, currentColor 4%, transparent) !important; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06) !important; text-align: left; }
 html body #cc-sheet-body .dm2-tile-ico { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: linear-gradient(160deg, #3bfaa4, #12c873); box-shadow: 0 3px 8px rgba(18, 200, 115, 0.3); }
 html body #cc-sheet-body .dm2-tile.friends .dm2-tile-ico { background: linear-gradient(160deg, #8fa8ff, #4f5fd8); box-shadow: 0 3px 8px rgba(79, 95, 216, 0.3); }
@@ -4875,7 +4793,7 @@ html body .sheet-card .gcard.back :is(strong, em) { color: rgba(245, 242, 234, 0
 /* Riding in a cab: no move stick (the driver drives). */
 body.cab-ride #stick { display: none !important; }
 /* Drone camera: the city stays playable (the stick shows), the rest of the HUD steps aside for a clean shot. */
-body.drone-mode #hud, body.drone-mode #cam-dock, body.drone-mode #shot, body.drone-mode #chat, body.drone-mode #msg-btn, body.drone-mode #goal, body.drone-mode #greet, body.drone-mode #npc-card, body.drone-mode .pass-card { visibility: hidden !important; }
+body.drone-mode #hud, body.drone-mode #cam-dock, body.drone-mode #shot, body.drone-mode #msg-btn, body.drone-mode #goal, body.drone-mode #greet, body.drone-mode #npc-card, body.drone-mode .pass-card { visibility: hidden !important; }
 html body .drone-bar { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); flex-wrap: nowrap; justify-content: center; gap: 6px; padding: 7px 10px; max-width: calc(100vw - 16px); }
 html body .drone-bar .selfie-key { width: 38px; height: 38px; font-size: 18px !important; }
 html body .drone-bar .selfie-key.selfie-shutter { width: 44px; height: 44px; }
@@ -4992,7 +4910,7 @@ html body.touch.drone-mode #stick { visibility: visible !important; opacity: 0.9
 /* At the wheel: Horn, Brake and Gas sit at the bottom centre (the steering stick stays at the right). */
 html body #drive-pedals { left: min(50%, calc(100vw - 212px)); transform: translateX(-50%); grid-template-columns: 68px 68px; grid-template-rows: auto 68px; }
 /* Camera glasses: a slim bar (bottom-left on phones), a white light while the glasses are on, the HUD steps aside. */
-body.glass-mode #hud, body.glass-mode #cam-dock, body.glass-mode #shot, body.glass-mode #chat, body.glass-mode #msg-btn, body.glass-mode #goal, body.glass-mode #greet, body.glass-mode #npc-card, body.glass-mode .pass-card { visibility: hidden !important; }
+body.glass-mode #hud, body.glass-mode #cam-dock, body.glass-mode #shot, body.glass-mode #msg-btn, body.glass-mode #goal, body.glass-mode #greet, body.glass-mode #npc-card, body.glass-mode .pass-card { visibility: hidden !important; }
 html body .glass-bar { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); gap: 8px; padding: 8px 12px; align-items: center; }
 html body.touch .glass-bar { left: max(12px, env(safe-area-inset-left)); transform: none; bottom: max(18px, env(safe-area-inset-bottom)); }
 html body.touch.glass-mode #stick { visibility: visible !important; opacity: 0.9 !important; pointer-events: auto !important; }
@@ -5910,37 +5828,6 @@ html body:not(.rail-shut) #stick, html[data-ui='light'] body:not(.rail-shut) #st
 #cc-sheet-body .qs-tick { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font: 800 15px/1 Inter, system-ui, sans-serif; color: #04160e; background: #4df5a3; }
 html[data-ui='light'] body #cc-sheet-body .qs-row { background: #ffffff; border-color: rgba(40, 32, 20, 0.1); }
 html[data-ui='light'] body #cc-sheet-body .qs-bar { background: rgba(40, 32, 20, 0.1); }
-
-/* Nearby chat (2 Dec): one tidy card low on the left, clear of the joystick and the top bar. A title row, the
-   messages scroll inside it, and the typing row with Say and Voice sits at the bottom of the same card. */
-html body #chat { top: auto !important; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 70px) !important; left: max(12px, env(safe-area-inset-left)) !important; right: auto !important;
-  width: min(320px, calc(100vw - 24px)) !important; max-width: none !important; max-height: min(48dvh, 380px) !important; padding: 42px 10px 10px !important; gap: 8px !important;
-  grid-template-rows: minmax(0, 1fr) auto auto; border-radius: 20px !important; z-index: 20 !important;
-  background: rgba(20, 21, 25, 0.88) !important; border: 1px solid rgba(255, 255, 255, 0.14) !important; box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42) !important; }
-html body.touch #chat { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 148px) !important; width: min(360px, calc(100vw - 24px)) !important; max-height: min(40dvh, 320px) !important; }
-html body #chat > * { min-width: 0; }
-html body #chat { grid-template-columns: minmax(0, 1fr) !important; }
-html body #chat::before { content: 'Nearby chat'; position: absolute; top: 13px; left: 14px; font: 800 11px/1.2 Inter, system-ui, sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: #e2bd72; }
-html body #chat .chat-close { top: 8px; right: 8px; }
-html body #chat #chat-log { max-height: none; min-height: 44px; overflow-y: auto; overscroll-behavior: contain; gap: 6px; padding: 2px; font-size: 13.5px; line-height: 1.35; text-shadow: none; }
-html body #chat #chat-log li { padding: 6px 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.07); overflow-wrap: anywhere; }
-html body #chat #chat-log:empty::before { content: 'Say hi to players near you. Messages here are public.'; display: block; padding: 8px 4px; font-size: 12.5px; opacity: 0.65; }
-html body #chat .chat-row { gap: 6px; align-items: center; padding: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.12); }
-html body #chat #chat-input { flex: 1 1 auto; width: 0; min-width: 0; min-height: 38px; border: 0 !important; background: transparent !important; -webkit-backdrop-filter: none; backdrop-filter: none; font-size: 15px; padding: 0 10px; }
-html body #chat #chat-input:focus { outline: none; }
-html body #chat .chat-row button { flex: none; min-height: 34px; padding: 0 14px; border-radius: 999px; font: 800 13px/1 Inter, system-ui, sans-serif; cursor: pointer; }
-html body #chat .chat-row button[type='submit'] { border: 0; color: #04160e; background: linear-gradient(180deg, #3bfaa4, #12c873); }
-html body #chat .chat-row .voice-rec { border: 1px solid rgba(255, 255, 255, 0.2); color: inherit; background: rgba(255, 255, 255, 0.08); }
-html body #chat .chat-row .voice-rec.live { color: #ff4d5a; border-color: #ff4d5a; }
-html body #chat #chat-status { padding: 0 6px; font-size: 11.5px; opacity: 0.7; }
-html[data-ui='light'] body #chat { background: rgba(255, 252, 246, 0.97) !important; color: #1d1b17; border-color: rgba(160, 120, 50, 0.35) !important; box-shadow: 0 12px 30px rgba(20, 16, 10, 0.22) !important; }
-html[data-ui='light'] body #chat::before { color: #9a6f1e; }
-html[data-ui='light'] body #chat #chat-log li { background: rgba(40, 32, 20, 0.06); color: #1d1b17; }
-html[data-ui='light'] body #chat #chat-log li b { color: #8a5f12; }
-html[data-ui='light'] body #chat .chat-row { background: #ffffff; border-color: rgba(40, 32, 20, 0.14); }
-html[data-ui='light'] body #chat #chat-input { color: #1d1b17; }
-html[data-ui='light'] body #chat .chat-row .voice-rec { color: #1d1b17; border-color: rgba(40, 32, 20, 0.2); background: rgba(40, 32, 20, 0.05); }
-html[data-ui='light'] body #chat .chat-close { background: rgba(40, 32, 20, 0.08); color: #1d1b17; }
 
 /* Balance, premium (2 Dec): the balance on a dark card with a soft gold edge (in both looks), white figures with
    gold cents, glass round keys with Top up in gold, and icons by kind in Recent instead of letters. */

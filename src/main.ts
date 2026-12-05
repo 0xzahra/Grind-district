@@ -77,7 +77,7 @@ import { PLAZA_BENCH_LEN, STREET_BENCH_LEN, benchSlots, pickBenchSlot, createSea
 import { tickTvs } from './tv.ts'
 import { tickWater } from './water.ts'
 import { createPhysicalSky } from './sky.ts'
-import { startNeeds, tickNeeds, socialised, adjust as adjustNeeds, paintNeedsCard, renderNeeds, onNeeds } from './needs.ts'
+import { startNeeds, tickNeeds, adjust as adjustNeeds, paintNeedsCard, renderNeeds, onNeeds } from './needs.ts'
 import { startPass } from './pass.ts'
 import { startCashAlert } from './sfx.ts'
 import { startReputation } from './rep.ts'
@@ -1374,11 +1374,6 @@ const apiAgents = createRemoteAgents(scene)
   new MutationObserver(() => { if (!document.body.classList.contains('sheet-open')) for (const o of navButtons) o.classList.remove('active') })
     .observe(document.body, { attributes: true, attributeFilter: ['class'] })
 
-  const chat = must<HTMLFormElement>('#chat')
-  const chatInput = must<HTMLInputElement>('#chat-input')
-  const chatLog = must<HTMLOListElement>('#chat-log')
-  const chatStatus = must<HTMLParagraphElement>('#chat-status')
-  // Message icon: the chat stays folded until tapped. Type, or record a voice note indoors.
   mountNotifications()
   // What's new: public/updates.json, one list of release notes. Each entry lands once in the notifications (newest
   // on top, with a link where there is one); the newest is also sent once as a phone alert by the server to players
@@ -1492,8 +1487,7 @@ const apiAgents = createRemoteAgents(scene)
     if (!go) return false
     observeYou(`go:${go}`)
     setCC(false)
-    if (go === 'chat') { if (chat.hidden) must<HTMLButtonElement>('#msg-btn').click(); return true }
-    if (go === 'messages') { setCC(true); void openInbox(); return true }
+    if (go === 'chat' || go === 'messages') { setCC(true); void openInbox(); return true }
     if (go.startsWith('dm:')) { setCC(true); void openThread(go.slice(3)); return true }
     if (go === 'balance') { setCC(true); openBalance(); return true }
     if (go.startsWith('invite:')) { setCC(true); void openFriends(); return true }
@@ -1761,12 +1755,11 @@ const apiAgents = createRemoteAgents(scene)
   window.addEventListener('gd:revealed', () => window.setTimeout(paintRadar, 9000), { once: true })
   window.setInterval(paintRadar, 120_000)
   paintQuestKey(); window.setInterval(paintQuestKey, 5000)
-  // Messages tab: direct threads (server-side) plus a row into nearby chat.
+  // Messages tab: private threads (server-side).
   must('#cc-msg').addEventListener('click', () => void openInbox())
   mountMessages({
     openSheet,
     body: () => sheetBody,
-    openNearby: () => { setCC(false); if (chat.hidden) must<HTMLButtonElement>('#msg-btn').click() },
     isOpen: (title) => !ccSheet.hidden && sheetTitle.textContent === title,
   })
   must('#cc-bell').addEventListener('click', () => openSheet('Notifications', renderNotes))
@@ -2024,14 +2017,13 @@ const apiAgents = createRemoteAgents(scene)
   })
   window.setInterval(() => {
     const n = unreadCount()
-    const msgUnread = must('#msg-btn').classList.contains('unread')
     const total = quietStart() ? 0 : n + dmUnread()
     menuCount.hidden = total === 0
     menuCount.textContent = total > 9 ? '9+' : String(total)
-    dot.hidden = total > 0 || !msgUnread
+    dot.hidden = true
     bellBadge.hidden = n === 0 || quietStart()
     bellBadge.textContent = n > 9 ? '9+' : String(n)
-    must('#cc-msg').classList.toggle('has-unread', msgUnread || dmUnread() > 0)
+    must('#cc-msg').classList.toggle('has-unread', dmUnread() > 0)
     // The banner: only in the open city (not over the menu, a panel, the title, a selfie or a skit).
     const clear = performance.getEntriesByName('gd:revealed').length > 0 && document.body.classList.contains('rail-shut') && !ui.isOpen() && ccSheet.hidden
       && !document.body.classList.contains('selfie-mode') && !document.body.classList.contains('drone-mode') && !document.body.classList.contains('glass-mode') && !document.getElementById('sk-bar') && !document.querySelector('.mentor:not([hidden])')
@@ -2040,25 +2032,6 @@ const apiAgents = createRemoteAgents(scene)
     if (n > 0 && (seenUnread < 0 || n > seenUnread)) showBanner(n)
     seenUnread = n
   }, 800)
-  const msgBtn = must<HTMLButtonElement>('#msg-btn')
-  must('#chat-close').addEventListener('click', () => { if (!chat.hidden) msgBtn.click() })
-  chat.hidden = true
-  msgBtn.addEventListener('click', () => {
-    chat.hidden = !chat.hidden
-    msgBtn.classList.remove('unread')
-    msgBtn.setAttribute('aria-expanded', String(!chat.hidden))
-    if (!chat.hidden) chatInput.focus()
-    chatIdle()
-  })
-  // The nearby box never lingers: left alone (not focused, nothing typed) it closes itself.
-  let chatTimer = 0
-  const chatIdle = () => {
-    window.clearTimeout(chatTimer)
-    if (chat.hidden) return
-    chatTimer = window.setTimeout(() => { if (!chat.hidden && document.activeElement !== chatInput && !chatInput.value.trim()) msgBtn.click(); else chatIdle() }, 9000)
-  }
-  chatInput.addEventListener('input', chatIdle)
-  chatInput.addEventListener('blur', chatIdle)
   const identity = () => {
     const save = getSave()
     return { name: save.name, username: save.username, body: save.body, tint: save.tint }
@@ -2182,38 +2155,7 @@ const apiAgents = createRemoteAgents(scene)
     me: identity(),
     onVisit: (v) => void import('./players.ts').then((m) => m.showVisitInvite(v, () => acceptVisit(v))),
     onMarket: (m) => { if (!receiveBounty(m)) market.receive(m) },
-    getSelf: () => avatar.object,
-    onLine: ({ from, text, self, audio }) => {
-      const item = document.createElement('li')
-      const who = document.createElement('b')
-      who.textContent = self ? 'You' : from
-      item.append(who, ` ${text}`)
-      if (audio) {
-        // Tap-to-play bubble; nothing autoplays.
-        const play = document.createElement('button')
-        play.type = 'button'
-        play.className = 'voice-play'
-        play.textContent = '▶ Play'
-        play.setAttribute('aria-label', `Play voice note from ${self ? 'you' : from}`)
-        const el = new Audio()
-        el.preload = 'none'
-        el.src = audio
-        play.onclick = () => { if (el.paused) { void el.play(); play.textContent = '❚❚ Pause' } else { el.pause(); play.textContent = '▶ Play' } }
-        el.onended = () => { play.textContent = '▶ Play' }
-        item.append(' ', play)
-      }
-      chatLog.append(item)
-      if (chat.hidden && !self) msgBtn.classList.add('unread')
-      if (!self) notify('Nearby message', `${from}: ${text}`.slice(0, 120), undefined, 'chat')
-      while (chatLog.children.length > 5) chatLog.firstElementChild?.remove()
-      window.setTimeout(() => item.remove(), 20000)
-    },
     getProfile: () => encodeShare(getSave()),
-    onStatus: (online) => {
-      chatStatus.textContent = online
-        ? 'Live · 12 m'
-        : 'Solo city.'
-    },
     onCount: (n) => {
       onlineNow = n
       // Lessons read this to offer "players nearby" only when somebody else is actually here.
@@ -2234,11 +2176,6 @@ const apiAgents = createRemoteAgents(scene)
   market.attach({ send: (m) => net.market(m), id: () => net.id() })
   attachBountyNet({ send: (m) => net.market(m), id: () => net.id(), toast: (t) => ui.toast(t) })
 
-  void import('./voice.ts').then((m) => m.mountVoice(chat, net, (t) => ui.toast(t), () => {
-    if (!interiors.inside) return 'Voice notes are off on the street. Step inside a room to record.'
-    if (import.meta.env.VITE_VOICE_NOTES !== '1') return 'Voice notes open soon.'
-    return null
-  }))
   // Profiles show the whole body: your own figure, or another player's figure in the room right now.
   setPresence({
     find: (u) => net.findPeer(u),
@@ -2428,22 +2365,12 @@ const apiAgents = createRemoteAgents(scene)
     }))
   }
   void showNpcCard
-  chat.addEventListener('submit', (event) => {
-    event.preventDefault()
-    net.setMe(identity())
-    if (chatInput.value.trim()) socialised(5)
-    net.say(chatInput.value)
-    chatInput.value = ''
-    chatInput.blur()
-  })
-  chatInput.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') chatInput.blur()
-  })
   window.addEventListener('keydown', (event) => {
     if (event.key !== 'Enter' || ui.isOpen()) return
     if (event.target instanceof HTMLInputElement || event.target instanceof HTMLButtonElement || event.target instanceof HTMLTextAreaElement) return
     event.preventDefault()
-    chatInput.focus()
+    setCC(true)
+    void openInbox()
   })
   act.addEventListener('click', () => input.requestInteract())
 

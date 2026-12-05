@@ -35,7 +35,7 @@
 @media (prefers-reduced-motion: reduce) { #pill-ledger.ledger-up, #pill-ledger.ledger-down, .ledger-chip { animation: none; } }
 
 /* Title/menu screen: no in-game HUD until "Enter the district". */
-body:has(#menu:not([hidden])) :is(#hud, #msg-btn, #chat, #stick, #sheet, #nav, #rail-toggle, #cc-readout, .pills) { display: none !important; }
+body:has(#menu:not([hidden])) :is(#hud, #msg-btn, #stick, #sheet, #nav, #rail-toggle, #cc-readout, .pills) { display: none !important; }
 
 /* Title screen: hide every in-game layer until "Enter the district" (class removed in revealCity). */
 html.title-on #app > :not(#menu):not(#boot):not(#view), html.title-on body > :not(#app):not(script):not(#boot):not(#login-dlg):not(.hot-connector-popup):not(.tq-shade):not(#gd-quiz-pill) { display: none !important; visibility: hidden !important; }

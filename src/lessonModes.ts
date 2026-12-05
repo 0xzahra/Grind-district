@@ -155,7 +155,7 @@ export function groupPanel(o: {
   }))
   const others = onlineNow() - 1
   if (others > 0) {
-    g.append(btn('Ask players nearby to quiz me', 'ghost', o.nearby))
+    g.append(btn('Message a player to quiz me', 'ghost', o.nearby))
     g.append(btn(`See who is online · ${others} other${others === 1 ? '' : 's'}`, 'ghost', o.players))
   } else g.append(para('Nobody else is in the city right now. Quiz friends on this phone, or send them the invite.', 'muted'))
 
