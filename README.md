@@ -165,7 +165,7 @@ A map from each claim above to the code that does it, and a way to check it with
 | Zahra's tour teaches the loop | `src/mentor.ts`, `src/mentorLines.ts` | Open the game in a private window and sign up |
 | Minting needs a pass on a server-graded exam, so editing a save cannot produce a certificate | `api/_certExam.ts` (signed exam paper, grading, 30-minute pass ticket), `api/_certExamBank.ts` (answer key generated from the lessons), `api/_certMint.ts` (voucher refused without a ticket), `src/certExam.ts` (the exam screen) | `npm run build` runs `tests/cert.check.ts`: 16 exam checks (no answers on the paper, wrong or late or someone else's paper refused, tampered ticket refused) |
 | Certificate NFT, soulbound, minted only with a server voucher for the caller's own account | `near/cert-nft/src/lib.rs` (`nft_mint`, `cert_for`), `api/_certVoucher.ts` (ed25519 voucher), `src/certMint.ts` (client) | `cd near/cert-nft && cargo test` → 11 passed |
-| The NFT does something: read back from the chain, never from local state | `src/nftAccess.ts` (*Verified on NEAR*, Holders' room), `api/_certChain.ts` (public certificate page) | `near view grinddistrict-cert.testnet cert_for '{"username":"zara","course_id":"internet"}'` |
+| The NFT does something: read back from the chain, never from local state | `src/nftAccess.ts` (*Verified on NEAR*), `api/_certChain.ts` (public certificate page) | `near view grinddistrict-cert.testnet cert_for '{"username":"zara","course_id":"internet"}'` |
 | Sign in with a NEAR wallet | `api/_nearAuth.ts` (NEP-413 signed message, server-issued single-use nonce, signing key checked against the account on NEAR, then a short game session) | Read the file, or run `tests/near-auth.check.ts` |
 | Learning numbers, live | `api/_stats.ts` (counts only, no names) | `curl -s https://www.grinddistrict.app/api/track?op=stats` → `learners`, `lessonsPassed`, `certificates`, `returning7d` |
 | Skill Passport contract | `near/skill-passport/src/lib.rs` | `cd near/skill-passport && cargo test` → 22 passed; `node near/skill-passport/check-testnet.mjs` → `OK` |
@@ -213,7 +213,7 @@ A NEAR mainnet top-up for in-game purchases (the player sends NEAR from their ow
 
 - **Proof you keep.** A certificate kept only on our server proves something only while we exist and say so. A certificate NFT sits in your own wallet on a public chain (Base), and anyone can check it with one read without asking us.
 - **Earned, not bought.** Certificates are soulbound: they cannot be sold or moved, so they show what you passed, not what you paid for.
-- **The game trusts the chain.** It reads the token back from the chain, not from local data, before it marks a course verified and opens the Holders' room.
+- **The game trusts the chain.** It reads the token back from the chain, not from local data, before it marks a course verified.
 - **Reading chains is a skill too.** The Solana desk teaches players to read a token's mint account and its pools before they buy, from the same public data a professional uses.
 - **Honest limits.** Certificates are practice credentials, not accredited qualifications, and they have no money value.
 

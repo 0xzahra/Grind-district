@@ -11,7 +11,7 @@ Baseline: commit [`39a1707`](https://github.com/0xzahra/Grind-district/commit/39
 | NEAR Skill Passport contract and in-game quest unlock (7 Nov) | [`5e12fab`](https://github.com/0xzahra/Grind-district/commit/5e12fab) [`21b5187`](https://github.com/0xzahra/Grind-district/commit/21b5187) |
 | NEAR sign-in with a signed NEP-413 message | [`baff3dc`](https://github.com/0xzahra/Grind-district/commit/baff3dc) [`4487baa`](https://github.com/0xzahra/Grind-district/commit/4487baa) |
 | Certificate NFT contract (soulbound NEP-171, 11 Nov), certificate art and public `/cert` pages, mint from the game | [`6a72ce0`](https://github.com/0xzahra/Grind-district/commit/6a72ce0) [`920539b`](https://github.com/0xzahra/Grind-district/commit/920539b) |
-| Certificate NFTs that do something: Verified on NEAR marks on CV and profile, the holders-only room | [`948eae5`](https://github.com/0xzahra/Grind-district/commit/948eae5) |
+| Certificate NFTs that do something: Verified on NEAR marks on CV and profile | [`948eae5`](https://github.com/0xzahra/Grind-district/commit/948eae5) |
 | Campus as six worlds with Zahra; her welcome tour and recorded voice | [`261de84`](https://github.com/0xzahra/Grind-district/commit/261de84) [`65a80d7`](https://github.com/0xzahra/Grind-district/commit/65a80d7) [`108f0f4`](https://github.com/0xzahra/Grind-district/commit/108f0f4) |
 | Semi-realistic people with motion-captured walking, sitting and talking | [`0c21457`](https://github.com/0xzahra/Grind-district/commit/0c21457) |
 | Homes you live in (cook, sleep, shower, laundry, garden) | [`87d0a0b`](https://github.com/0xzahra/Grind-district/commit/87d0a0b) |
@@ -39,7 +39,7 @@ A soulbound (non-transferable) NEP-171 NFT for a course a signed-in player has p
 - **Deploy tx (11 Nov 2026):** [`71go32v1…`](https://testnet.nearblocks.io/txns/71go32v12mZtUs5mZMmvyrd1oRL8Zg3f5ZG2fgX6bZVS). Code hash `5paEq75bis1rXiNAJaivSHDzGjvgxo8dipLB8M5ucE5y`. Owner `grinddistrict-passport.testnet`.
 - **Collection:** Grind District Certificate (`GDCERT`).
 - **Metadata:** course name, player name and username, full timestamp, certificate id, issuer, chain, and a link to the public page at `https://www.grinddistrict.app/cert/<id>`.
-- **What holding one does:** the game calls `cert_for({ username, course_id })` (read-only) for each passed course. Tokens it finds mark that course *Verified on NEAR* with the token link on the CV, the certificate list and the profile nameplate, add an *On-chain credentials* entry to the CV, and open the Holders' room in the Members' lounge (`src/nftAccess.ts`).
+- **What holding one does:** the game calls `cert_for({ username, course_id })` (read-only) for each passed course. Tokens it finds mark that course *Verified on NEAR* with the token link on the CV, the certificate list and the profile nameplate, and add an *On-chain credentials* entry to the CV (`src/nftAccess.ts`).
 - **Flag (public, build time):** `VITE_CERT_NFT_NEAR=grinddistrict-cert.testnet`.
 
 ## Skill Passport
@@ -56,7 +56,7 @@ A soulbound (non-transferable) NEP-171 NFT for a course a signed-in player has p
 ## Verification status
 
 - **Contracts:** 22 unit tests pass in `near/skill-passport` and 11 in `near/cert-nft` (`cargo test` in each). A read-only testnet check: `node near/skill-passport/check-testnet.mjs`.
-- **Certificate NFT read-back:** checked in a browser against the live testnet contract. For a username holding tokens #1 and #2 (minted 11 Nov 2026 to `grinddistrict.testnet`), the CV, profile and Holders' room door all showed them.
+- **Certificate NFT read-back:** checked in a browser against the live testnet contract. For a username holding tokens #1 and #2 (minted 11 Nov 2026 to `grinddistrict.testnet`), the CV and profile all showed them.
 - **Skill Passport:** Career → Spot checked in a desktop browser. Not verified end to end: wallet connect → save a passed course → read back → quest unlock.
 - **Messages:** photos and voice notes not yet tested against the live database (text messages are in use).
 - **Needs, Grind Pass, bundles, wallet, makeup kit and the new places:** checked in headless Chromium on a 390 × 844 phone screen. Since `d35292e` they are saved to the account as well.
