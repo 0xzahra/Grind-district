@@ -225,13 +225,13 @@ function matchPane(): HTMLElement {
     const best = top[0]?.role
     for (const step of [
       'Pass World 1 and World 2 on Campus: how the internet and money work, and how not to get scammed.',
-      best ? `Take the lessons above for ${best.name}, and open the career track in Career.` : 'Open Career and pick a track.',
+      best ? `Take the lessons above for ${best.name}, and open the career track in Learn.` : 'Open Learn and pick a track.',
       'Pick one ecosystem in the Chain Atlas and spend three months there: use it, help in its community, write about it.',
       best ? `Do the first step for ${best.name} in public, every week, and keep a log.` : 'Ship something small in public every week.',
       'Put it all on your Grind District CV and share your certificates.',
     ]) path.append(el('li', step))
     nodes.push(el('h4', 'Your path', 'od-title bh-sub'), path)
-    const career = el('button', 'Open Career', 'gm-key gm-go'); career.type = 'button'; career.onclick = () => { document.getElementById('gd-modal')?.remove(); window.dispatchEvent(new CustomEvent('gd:follow', { detail: 'career' })) }
+    const career = el('button', 'Open Learn', 'gm-key gm-go'); career.type = 'button'; career.onclick = () => { document.getElementById('gd-modal')?.remove(); window.dispatchEvent(new CustomEvent('gd:follow', { detail: 'career' })) }
     const atlas = el('button', 'Open the Chain Atlas', 'gm-key gm-ghost'); atlas.type = 'button'; atlas.onclick = () => void import('./chains.ts').then((m) => m.openChainAtlas())
     const again = el('button', 'Take the quiz again', 'gm-key gm-ghost'); again.type = 'button'; again.onclick = () => { answers = []; paintQ(0) }
     const share = el('button', 'Share my result', 'gm-key gm-go'); share.type = 'button'

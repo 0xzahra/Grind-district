@@ -91,7 +91,7 @@ export function nearPassportPage(passedIds: SkillId[], titleOf: (id: SkillId) =>
     p('Optional and separate from your game sign-in. Your game account (guest or email sign-in) keeps your save. A NEAR testnet wallet is only for writing a self-attested course record on NEAR testnet. No real money, no tokens, and we never ask for a seed phrase.'),
   )
   const ol = document.createElement('ol')
-  for (const t of ['Pass a course: Play, walk to Campus (or open Career > Lessons from the menu) and pass its exercises.', 'Connect a NEAR testnet wallet here or on the passed course page.', 'Save the record. Your wallet asks you to approve. The game then reads it back from NEAR and unlocks an apprenticeship quest.']) { const li = document.createElement('li'); li.textContent = t; ol.append(li) }
+  for (const t of ['Pass a course: Play, walk to Campus (or open Learn > Lessons from the menu) and pass its exercises.', 'Connect a NEAR testnet wallet here or on the passed course page.', 'Save the record. Your wallet asks you to approve. The game then reads it back from NEAR and unlocks an apprenticeship quest.']) { const li = document.createElement('li'); li.textContent = t; ol.append(li) }
   w.append(ol, p(`Contract: ${NEAR_CONTRACT} (NEAR testnet)`))
   if (!passedIds.length) {
     // No passed course on this device: no wallet panel and no save button at all. Pass first.
