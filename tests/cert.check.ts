@@ -2,11 +2,10 @@
 // (public page renders only from a record). No chain, no money, no network: an in-memory stand-in for Supabase.
 import { hashTypedData, recoverTypedDataAddress } from 'viem'
 import { privateKeyToAccount } from 'viem/accounts'
-import { verify, createPublicKey } from 'node:crypto'
 import { encodeCertId, decodeCertId, certSerial, issuedWat, issuedIso, certMetadata, certImageUrl, CERT_W, CERT_H } from '../api/_certArt.ts'
 import { CERT_COURSES, CERT_RANKS } from '../api/_certCourses.ts'
 import { setCertDbForTests, issueCert, findCert, recordExamPass, hasExamPass } from '../api/_certStore.ts'
-import { canonicalCert, baseVoucher, signBaseVoucher, VOUCHER_TYPES, certDomain, nearVoucherJson, signNearVoucher, nearSignerPublicKey, b58decode, b58encode } from '../api/_certVoucher.ts'
+import { canonicalCert, baseVoucher, signBaseVoucher, VOUCHER_TYPES, certDomain, b58decode, b58encode } from '../api/_certVoucher.ts'
 import { renderCertPng } from '../api/_certRender.ts'
 import { SKILL_ORDER, SKILL_META, RANKS } from '../src/logic.ts'
 
@@ -84,17 +83,8 @@ ok(who === privateKeyToAccount(key).address, 'voucher recovers to signer')
 ok(bv.rank === '', 'voucher sends an empty rank (contract field kept, nothing shown)')
 ok(bv.issuedAt === BigInt(Math.floor(at / 1000)) && bv.deadline > bv.issuedAt && bv.serial === certSerial(back) && bv.issuedWat === issuedWat(back), 'voucher carries the same fields as the art')
 
-// NEAR ed25519 voucher
+// base58 helpers (still used to check addresses)
 ok(b58encode(b58decode('3yMApqCuCjXDWPrbjfR5mjCPTHqFG8Pux1TxQrEM35jj')) === '3yMApqCuCjXDWPrbjfR5mjCPTHqFG8Pux1TxQrEM35jj', 'base58 round trip')
-const seed = 'ed25519:' + b58encode(Buffer.alloc(32, 7))
-const json = nearVoucherJson('cert.grind.testnet', 'amina.testnet', id, back, at)
-const nsig = signNearVoucher(seed, json)
-const pub = b58decode(nearSignerPublicKey(seed).slice(8))
-const spki = createPublicKey({ key: Buffer.concat([Buffer.from('302a300506032b6570032100', 'hex'), pub]), format: 'der', type: 'spki' })
-ok(verify(null, Buffer.from(json), spki, Buffer.from(nsig, 'base64')), 'NEAR voucher signature verifies')
-const nj = JSON.parse(json)
-ok(nj.rank === '', 'NEAR voucher rank is empty')
-ok(nj.receiver_id === 'amina.testnet' && nj.cert_id === id && nj.issued_at_ms === at && nj.deadline_ms === at + 1_800_000, 'NEAR voucher fields')
 
 // In-memory stand-in for the Supabase tables the certificate code uses.
 type Row = Record<string, unknown>
@@ -221,7 +211,7 @@ delete process.env.VITE_CERT_NFT_BASE; delete process.env.CERT_SIGNER_PRIVATE_KE
 delete process.env.VITE_CERT_NFT_NEAR; delete process.env.CERT_NEAR_SIGNER_KEY
 r = resOf()
 await certVoucher({ chain: 'near', course: 'spot', certId: id, receiver: 'amina.testnet' }, r.res, fakeDb as never, 'near:amina.testnet', 'amina', async () => [])
-ok(r.o.code === 503, 'no NEAR signer/contract: 503')
+ok(r.o.code === 400 && /Base only/.test(String(r.o.body.error)), 'NEAR minting is gone: refused, Base only')
 
 // Certificate exam (api/_certExam.ts): graded on the server, a pass ticket for the voucher
 {

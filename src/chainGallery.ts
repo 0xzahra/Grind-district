@@ -19,9 +19,9 @@ export type ChainSlot = {
 
 /** The shared slot list. Order = slot order (front row left to right, then the back row). */
 export const CHAINS: ChainSlot[] = [
-  { id: 'near', name: 'NEAR', color: '#00ec97', logo: 'near', tagline: 'Simple accounts, chain abstraction', about: 'NEAR Protocol: readable account names and fast, low-fee transactions. In Grind District your NEAR testnet login and course certificates live here.' },
+  { id: 'near', name: 'NEAR', color: '#00ec97', logo: 'near', tagline: 'Simple accounts, chain abstraction', about: 'NEAR Protocol: readable account names and fast, low-fee transactions. In Grind District you can sign in with NEAR, and certificates minted on NEAR earlier still show (legacy).' },
   { id: 'base', name: 'Base', color: '#0052ff', logo: 'base', tagline: 'An Ethereum layer 2 built by Coinbase', about: 'Base: an Ethereum layer 2 with low fees, secured by Ethereum. Grind District certificates can be minted on Base.' },
-  { id: 'solana', name: 'Solana', color: '#9945ff', logo: 'solana', tagline: 'High speed, low cost', about: 'Solana: a fast, low-cost chain. Grind District issues course certificates on Solana devnet and takes top-ups with Solana Pay.' },
+  { id: 'solana', name: 'Solana', color: '#9945ff', logo: 'solana', tagline: 'High speed, low cost', about: 'Solana: a fast, low-cost chain. Grind District reads Solana tokens on the long-tail desk and takes top-ups with Solana Pay.' },
 ]
 
 /** Footprint of the hall (world metres, airport area). The door faces north, towards the metro and terminal. */

@@ -123,6 +123,15 @@ export function renderTopup(root: HTMLElement, onCredited: () => void, opts: { d
   const status = el('p', '', 'topup-status')
   status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite')
   watchStatus(status)
+  // The server credits Base top-ups through the ledger operator; while it is not configured, paying is switched off
+  // and the sheet says so (the server refuses new orders too).
+  let operatorOff = false
+  void fetch('/api/topup-confirm?operator=1').then((r) => r.json()).then((j: { configured?: boolean }) => {
+    if (j.configured !== false) return
+    operatorOff = true
+    paint()
+    status.textContent = 'Top-ups are paused: operator not configured.'
+  }).catch(() => { /* the server still refuses when it is not configured */ })
   const fine = el('p', 'Pays the Grind District treasury on Base automatically. In-game $ is a game balance, not withdrawable. No address or hash to copy.', 'cc-muted')
   const baseBox = el('div', '', 'topup-base')
   baseBox.append(step('Pick a coin'), coinRow, amtLabel, presets, customWrap, table, step('Pay'), pay, payGame, hint('Pay in your wallet. We credit you the moment it lands.'), status, howItWorks(fine))
@@ -183,8 +192,8 @@ export function renderTopup(root: HTMLElement, onCredited: () => void, opts: { d
     }
     custom.hidden = customWrap.hidden = asset !== 'USDC'
     payGame.hidden = asset !== 'USDC' || !gameWalletAddress()
-    payGame.disabled = busy || !!opts.demo || !usdcOk()
-    pay.disabled = busy || !!opts.demo || (asset === 'USDC' && !usdcOk())
+    payGame.disabled = busy || operatorOff || !!opts.demo || !usdcOk()
+    pay.disabled = busy || operatorOff || !!opts.demo || (asset === 'USDC' && !usdcOk())
     pay.textContent = busy ? 'Working…' : currentOrder?.status === 'waiting' ? `Waiting for ${currentOrder.amountLabel}…` : 'Pay with wallet'
   }
 
