@@ -14,7 +14,7 @@ export const certNftOn = (): boolean => /^[a-z0-9._-]{2,64}$/.test(NFT)
 const TESTNET = NFT.endsWith('.testnet')
 const RPC = TESTNET ? 'https://rpc.testnet.near.org' : 'https://rpc.mainnet.near.org'
 const EXPLORER = TESTNET ? 'https://testnet.nearblocks.io' : 'https://nearblocks.io'
-export const certNftNetwork = TESTNET ? 'NEAR testnet' : 'NEAR'
+export const certNftNetwork = 'NEAR (legacy)' // read-only: nothing new is minted on NEAR
 export const certNftContract = NFT
 
 export type HeldCert = { course: SkillId; title: string; tokenId: string; owner: string; explorer: string }

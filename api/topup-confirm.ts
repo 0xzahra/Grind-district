@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { ledgerOperatorStatus, OPERATOR_NOT_CONFIGURED } from './_ledgerOperator.js'
 import { PrivyClient } from '@privy-io/server-auth'
 import { confirmTopup, type Store } from './_grind.js'
 import {
@@ -69,9 +70,10 @@ function store(db: SupabaseClient): Store {
 }
 
 async function runConfirm(db: SupabaseClient, hash: `0x${string}`, from: string, userId: string | null, orderId: string | null) {
-  const op = process.env.GRIND_OPERATOR_KEY
-  if (!op) return { ok: false as const, code: 503, error: 'top-ups are not configured' }
-  const r = await (testHooks.confirm ?? confirmTopup)({ hash, rpc: rpcUrl(), operatorKey: op as `0x${string}`, store: store(db), userId, from })
+  // LEDGER_OPERATOR_ADDRESS must be set and match the operator key; otherwise nothing is credited.
+  const op = ledgerOperatorStatus()
+  if (!op.configured) return { ok: false as const, code: 503, error: OPERATOR_NOT_CONFIGURED, operator: false }
+  const r = await (testHooks.confirm ?? confirmTopup)({ hash, rpc: rpcUrl(), operatorKey: op.key, store: store(db), userId, from })
   if (!r.ok) return r
   // A payment recorded earlier without an owner (someone else confirmed it first) goes to the owner of the order that
   // was opened for this wallet; an owned record is never moved.
@@ -106,6 +108,8 @@ export default async function handler(req: Req, res: Res) {
   }
 
   if (req.method === 'GET') {
+    // Is the ledger operator configured? (true/false only; never the address or key)
+    if (req.query?.operator) return res.status(200).json({ configured: ledgerOperatorStatus().configured })
     const orderId = String(req.query?.order ?? '')
     if (orderId && /^[0-9a-f-]{36}$/i.test(orderId)) {
       const { data } = await db.from('topup_orders').select('*').eq('id', orderId).maybeSingle()
@@ -128,6 +132,8 @@ export default async function handler(req: Req, res: Res) {
   const userId = await (testHooks.auth ?? authUserId)(req.headers)
 
   if (opName === 'create') {
+    // No new top-up orders while the ledger operator is not configured: the payment could not be credited.
+    if (!ledgerOperatorStatus().configured) return res.status(503).json({ error: OPERATOR_NOT_CONFIGURED, operator: false })
     const asset = String(body.asset ?? 'USDC').toUpperCase() === 'ETH' ? 'ETH' : 'USDC'
     const from = String(body.from ?? '').toLowerCase()
     if (!/^0x[0-9a-f]{40}$/.test(from)) return res.status(400).json({ error: 'connect your wallet first' })
