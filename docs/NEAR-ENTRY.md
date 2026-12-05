@@ -44,6 +44,8 @@ A soulbound (non-transferable) NEP-171 NFT for a course a signed-in player has p
 
 ## Skill Passport
 
+> Retired on 5 Dec 2026: the game no longer uses this testnet contract. The Skill Passport is now Career > Passport, read from the save (see `src/skillPassport.ts`). The record below is kept as history.
+
 - **Contract:** [`grinddistrict-passport.testnet`](https://testnet.nearblocks.io/address/grinddistrict-passport.testnet). Source in `near/skill-passport/` (Rust, MIT licence).
 - **Deploy tx (7 Nov 2026):** [`D2eZH2pt…`](https://testnet.nearblocks.io/txns/D2eZH2ptLeMygwHjdkxA7byKLYyK2FN9jPjamUgTNoEh). Code hash `35oDvey4zKf6YD53Uz4vxvkEyTLoExfBTxoYPAavyo4i`. Owner `grinddistrict-passport.testnet`.
 - **What it does:** after passing a course, a player can write a self-attested completion record from their own NEAR testnet account. The game reads it back from chain and only then unlocks an apprenticeship quest.
