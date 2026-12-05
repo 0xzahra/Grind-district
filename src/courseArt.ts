@@ -287,13 +287,13 @@ const ART: Record<SkillId, ArtCard> = {
     bg: ['#24170e', '#5a3a22'], glow: '#ffd27a', pat: 'lines', draw: (d) => {
       const paper = `M38 8H82V63` + 'l-4.4 4.2l-4.4 -4.2'.repeat(5) + `V8z`
       const dot = (x: number, c: string) => `<circle cx="${x}" cy="21" r="5" fill="${c}"/><circle cx="${x}" cy="21" r="5" fill="none" stroke="#7a5214" stroke-opacity=".5" stroke-width=".7"/>`
-      return floor(d, 60, 72, 30)
+      return '<g transform="translate(60 41) scale(.9) translate(-60 -40)">' + (floor(d, 60, 72, 30)
         + `<path d="${paper}" fill="${d.lin([[0, '#fff9e8'], [1, '#e2d4ae']], 0, 0, 0.3, 1)}" stroke="#a89468" stroke-width=".6"/>`
         + dot(48, '#e8b545') + dot(72, '#9aa4b4') + '<path d="M54.5 21h11m-3-3l3 3-3 3" fill="none" stroke="#7a5214" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'
         + coin(d, 60, 38, 7.5, 'gold', 'diamond')
         + '<path d="M45 52h30M45 57h21" stroke="#a89468" stroke-width="1.6" stroke-linecap="round"/>'
         + '<circle cx="73" cy="56.5" r="4.6" fill="#2fd38a"/>' + tick(73, 56.5, 0.55, '#fff', 2.4)
-        + sparkle(90, 14, 4) + sparkle(28, 50, 2.6, 0.6)
+        + sparkle(90, 14, 4) + sparkle(28, 50, 2.6, 0.6)) + '</g>'
     },
   },
   internet: {
@@ -437,13 +437,13 @@ const ART: Record<SkillId, ArtCard> = {
   // Builder paths: code at the root, branching to an app, a bot and a funded grant.
   builderPaths: {
     bg: ['#1a1d24', '#3a4150'], glow: '#ffb35c', pat: 'grid', draw: (d) => {
-      return floor(d, 60, 72, 40) + glass(d, 42, 8, 36, 24, 6, 0.14)
+      return '<g transform="translate(60 41) scale(.9) translate(-60 -40)">' + (floor(d, 60, 72, 40) + glass(d, 42, 8, 36, 24, 6, 0.14)
         + '<path d="M54 15l-5 5 5 5M66 15l5 5-5 5" fill="none" stroke="#ffd9a8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M62 14l-4 12" stroke="#ffd9a8" stroke-width="2" stroke-linecap="round"/>'
         + '<path d="M60 32V40M60 40C60 48 28 44 28 50M60 40V50M60 40C60 48 92 44 92 50" fill="none" stroke="#ffb35c" stroke-width="1.4" stroke-dasharray="2 2.4" stroke-linecap="round"/>'
         // an app (phone), a bot, and a grant coin
         + glass(d, 21.5, 50, 13, 19, 3, 0.2) + '<rect x="24" y="54" width="8" height="4.4" rx="1" fill="#ffd9a8" opacity=".85"/><circle cx="28" cy="63" r="2" fill="#fff3cf"/>'
         + glass(d, 51, 50, 18, 16, 4, 0.2) + '<circle cx="56.4" cy="57" r="1.9" fill="#ffd9a8"/><circle cx="63.6" cy="57" r="1.9" fill="#ffd9a8"/><path d="M56 62h8" stroke="#fff3cf" stroke-width="1.2" stroke-linecap="round"/><path d="M60 50v-3" stroke="#ffd9a8" stroke-width="1.2"/><circle cx="60" cy="46" r="1.3" fill="#ffd9a8"/>'
-        + coin(d, 92, 58, 8.5, 'gold', '$') + sparkle(104, 16, 3.4) + sparkle(16, 22, 2.6, 0.7)
+        + coin(d, 92, 58, 8.5, 'gold', '$') + sparkle(104, 16, 3.4) + sparkle(16, 22, 2.6, 0.7)) + '</g>'
     },
   },
   w5Boss: {
