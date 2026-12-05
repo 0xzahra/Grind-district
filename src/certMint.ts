@@ -15,6 +15,7 @@ import { withBuilderCode } from './builderCode.ts'
 import { EVM_CERT_ORDER, evmCertChain, evmNftUrl, evmTxUrl, type EvmCertChain, type EvmCertChainKey } from './chains/router.ts'
 import { CHAIN_LOGOS } from './chains/certLogos.ts'
 import './certMint.css'
+import { NEAR_ENABLED } from './nearGate.ts'
 
 const BASE_NFT = String(import.meta.env.VITE_CERT_NFT_BASE ?? '')
 const NEAR_NFT = String(import.meta.env.VITE_CERT_NFT_NEAR ?? '')
@@ -143,7 +144,7 @@ export function renderMint(root: HTMLElement, course: SkillId, certId: string): 
   root.replaceChildren()
   // Base first (the owner's choice, 1 Dec): mainnet chains only on this screen. NEAR shows when it is on mainnet;
   // the NEAR test network and the Solana devnet record are no longer offered here.
-  const nearHere = nearMintOn() && NEAR_NET !== 'testnet'
+  const nearHere = NEAR_ENABLED && nearMintOn() && NEAR_NET !== 'testnet'
   if (!evmMintOn() && !nearHere) return
   root.removeAttribute('style')
   root.classList.add('gd-mint')
@@ -154,7 +155,7 @@ export function renderMint(root: HTMLElement, course: SkillId, certId: string): 
   const note = el('p', 'A short exam first, graded on the server. Then this certificate is minted on Base (or another chain you pick) into your own wallet, and it stays there: it cannot be sold or moved. The public certificate page shows it as verified.', 'gm-note')
   const more = el('details', '', 'gm-more')
   const sum = el('summary', 'Fees and what goes on-chain')
-  more.append(sum, el('p', 'You pay the network fee yourself, usually a few cents in ETH on Base, or 0.05 NEAR attached for storage on NEAR (unused part refunded). Your name, @username, course and issue time become public on-chain. One certificate per course on each chain.'))
+  more.append(sum, el('p', NEAR_ENABLED ? 'You pay the network fee yourself, usually a few cents in ETH on Base, or 0.05 NEAR attached for storage on NEAR (unused part refunded). Your name, @username, course and issue time become public on-chain. One certificate per course on each chain.' : 'You pay the network fee yourself, usually a few cents in ETH on Base. Your name, @username, course and issue time become public on-chain. One certificate per course on each chain.'))
   const pick = el('div', '', 'gm-picks'); pick.setAttribute('role', 'radiogroup'); pick.setAttribute('aria-label', 'Chain')
   const status = el('p', '', 'gm-status'); status.setAttribute('role', 'status')
   const act = el('div', '', 'gm-act')
@@ -215,7 +216,7 @@ export function renderMint(root: HTMLElement, course: SkillId, certId: string): 
     links.append(keyLink(`/cert/${certId}`, 'Public certificate page'))
     panel.className = 'gm-panel ok'
     status.textContent = ''
-    act.replaceChildren(card, links, linkTo(HUNT, 'Enjoyed it? Upvote Grind District on NEAR Hunt'))
+    act.replaceChildren(card, links, ...(NEAR_ENABLED ? [linkTo(HUNT, 'Enjoyed it? Upvote Grind District on NEAR Hunt')] : []))
   }
   // Not enough gas on this chain: say which token, on which chain, to which address; nothing was sent.
   const showGas = (ch: EvmLive, addr: string) => {

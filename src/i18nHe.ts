@@ -194,4 +194,11 @@ export const HE: Record<string, string> = {
   "Practice tokens on the Solana desk": "אסימוני תרגול בדלפק של Solana",
   "Open the Rug Radar": "לפתוח את רדאר הנוכלות",
   "Walk to Campus to study in person": "ללכת לקמפוס וללמוד במקום",
+  // NEAR hidden (NEAR_ENABLED off)
+  "Google, X and email need the Privy app set up on this build.": "בבילד הזה צריך להגדיר את אפליקציית Privy בשביל Google, X ואימייל.",
+  "Could not load Google / X / email options. Try again in a moment.": "לא ניתן היה לטעון את אפשרויות Google / X / האימייל. כדאי לנסות שוב בעוד רגע.",
+  "Google, X and email are off in the Privy dashboard.": "בלוח הבקרה של Privy, האפשרויות של Google, X ואימייל כבויות.",
+  "Sign-in options are not available on this build. Try again later.": "אפשרויות ההתחברות לא זמינות בבילד הזה. כדאי לנסות שוב אחר כך.",
+  "If Google, X or email fails here, try again.": "אם Google, X או האימייל נכשלים כאן, כדאי לנסות שוב.",
+  "You pay the network fee yourself, usually a few cents in ETH on Base. Your name, @username, course and issue time become public on-chain. One certificate per course on each chain.": "אתם משלמים בעצמכם את עמלת הרשת, בדרך כלל כמה סנט של ETH ב-Base. השם, @שם המשתמש, הקורס וזמן ההנפקה הופכים לציבוריים על השרשרת. תעודה אחת לכל קורס בכל רשת.",
 }
