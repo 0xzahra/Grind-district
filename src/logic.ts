@@ -131,7 +131,6 @@ export type PanelId =
   | 'house'
   | 'city'
   | 'climate'
-  | 'seasons'
   | 'diploma'
   | 'bounty'
   | 'conference'
@@ -185,7 +184,7 @@ export const TINT_STYLE: Record<string, Array<'office' | 'street' | 'african'>> 
   mint: ['street'], coral: ['street'], kente: ['african'], adire: ['african'], terracotta: ['african', 'street'],
 }
 
-/** Free season-track shirt tints (earned in Career > Weekly, never sold). */
+/** Shirt tints once earned on the season track; now always available in the boutique. */
 export const SEASON_TINTS = [
   { id: 'graphite', hex: 0x3a3d42, label: 'Graphite' },
   { id: 'olive', hex: 0x6b7350, label: 'Olive' },

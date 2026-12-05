@@ -1,7 +1,7 @@
-// Career: learning / practice / jobs progress, Earn Paths, weekly free season, jobs, pinned certs, City Feed.
+// Career: learning / practice / jobs progress, Earn Paths, weekly challenges, jobs, pinned certs, City Feed.
 // localStorage per save slot (same pattern as the save); pins sync to Supabase via the existing /api/profile.
 import { partySize } from './messages.ts'
-import { getSave, onActivity, addReputation, earnCash, setTint, slotKey } from './state.ts'
+import { getSave, onActivity, addReputation, earnCash, slotKey } from './state.ts'
 import { SKILL_META, SKILL_ORDER, COURSE_CASH, type SkillId } from './logic.ts'
 import { WORLDS, worldDone, worldOpen, worldOf, nextMission, lockReason, careersOpen, tradingOpen, PATH_LESSONS } from './worlds.ts'
 import { COURSES } from './courses.ts'
@@ -92,18 +92,9 @@ function onAct(kind: string, label: string): void {
   if (got.k === 'course' && got.course) post(`Passed ${SKILL_META[got.course].title}.`, 'place:Campus')
   store()
 }
-/** The Grind Pass draws itself at the top of the Season tab (pass.ts registers it; no import cycle). */
-let seasonExtra: ((root: HTMLElement, rerender: () => void) => void) | null = null
-export function setSeasonExtra(fn: (root: HTMLElement, rerender: () => void) => void): void { seasonExtra = fn }
-/** Grind Pass tier skip: one season step, granting that step's free reward. False at the top of the track. */
-export function advanceSeason(): boolean {
-  const top = SEASON[SEASON.length - 1]?.at ?? 20
-  if (c.seasonPts >= top) return false
-  c.seasonPts += 1; grantRewards(); store(); return true
-}
-/** Wear a plate frame from the free track or the Grind Pass ('' takes it off). */
+/** Wear a plate frame ('' takes it off). */
 export function equipFrame(id: string): void { c.frame = id; store() }
-function grantRewards(): void { for (const r of SEASON) if (c.seasonPts === r.at) { post(`Unlocked ${r.label} on the free season track.`); if (r.kind === 'house') c.houseItems.push(r.id) } }
+function grantRewards(): void { for (const r of SEASON) if (c.seasonPts === r.at && r.kind === 'house' && !c.houseItems.includes(r.id)) c.houseItems.push(r.id) }
 
 export const rankIdx = (n: number) => RANK_STEPS.reduce((a, s, i) => (n >= s ? i : a), 0)
 export const jobLevel = () => Math.min(JOB_LEVELS.length - 1, Math.floor(c.jobXp / JOB_XP_PER_LEVEL))
@@ -188,12 +179,12 @@ export function renderCareer(root: HTMLElement, go: (to: string) => void, onPins
   const s = getSave()
   const tabs = el('div', '', 'cr-tabs')
   const body = el('div', '', 'cr-body')
-  const T: Array<[string, string]> = [['courses', 'Lessons'], ['paths', 'Careers'], ['overview', 'Progress'], ['history', 'History'], ['weekly', 'Season'], ['jobs', 'Jobs']]
+  const T: Array<[string, string]> = [['courses', 'Lessons'], ['paths', 'Careers'], ['overview', 'Progress'], ['history', 'History'], ['weekly', 'Weekly'], ['jobs', 'Jobs']]
   for (const [id, label] of T) { const b = btn(label, () => renderCareer(root, go, onPins, id), 'cr-tab' + (id === tab ? ' on' : '')); tabs.append(b) }
   root.replaceChildren(tabs, body)
   // The open tab is always fully in view in the scrolling strip.
   requestAnimationFrame(() => { const on = tabs.querySelector<HTMLElement>('.cr-tab.on'); if (on) tabs.scrollLeft = Math.max(0, on.offsetLeft - (tabs.clientWidth - on.offsetWidth) / 2) })
-  // The next-step card guides learning; Season, History and Jobs open straight on their own content.
+  // The next-step card guides learning; Weekly, History and Jobs open straight on their own content.
   if (tab === 'courses' || tab === 'paths' || tab === 'overview') { const n = nextStepCard(); if (n) body.append(n) }
   if (tab === 'courses') {
     const passed = PATH_LESSONS.filter((id) => s.skills[id]?.passed).length
@@ -258,20 +249,8 @@ export function renderCareer(root: HTMLElement, go: (to: string) => void, onPins
       body.append(card)
     }
   } else if (tab === 'weekly') {
-    { const x = seasonExtra; if (x) x(body, () => renderCareer(root, go, onPins, tab)) }
-    body.append(el('h3', `This week · ${c.week}`), el('p', 'Each challenge done moves the season one step. Nothing random.', 'cc-muted'))
+    body.append(el('h3', `This week · ${c.week}`), el('p', 'Each challenge pays +$50 once a week. Nothing random.', 'cc-muted'))
     for (const w of weekly()) body.append(bar(`${w.text} · +$50`, c.weekCounts[w.id] ?? 0, w.count))
-    body.append(el('h3', `Free track · ${c.seasonPts} of ${SEASON[SEASON.length - 1]?.at ?? 20} challenges`))
-    const ol = el('ol', '', 'cr-season')
-    for (const r of SEASON) {
-      const got = c.seasonPts >= r.at
-      const li = el('li', '', got ? 'on' : ''); li.append(el('span', `${r.at}`), el('strong', r.label))
-      if (got && r.kind === 'tint' && r.tint != null) li.append(btn(s.tint === r.tint ? 'Wearing' : 'Wear', () => { setTint(r.tint!); renderCareer(root, go, onPins, tab) }, 'cr-chip'))
-      if (got && r.kind === 'frame') li.append(btn(c.frame === r.id ? 'Equipped' : 'Equip', () => { c.frame = r.id; store(); renderCareer(root, go, onPins, tab) }, 'cr-chip'))
-      if (got && r.kind === 'house') li.append(el('small', 'In your house', 'cc-muted'))
-      ol.append(li)
-    }
-    body.append(ol)
   } else {
     const job = JOBS.find((j) => j.id === c.job)
     if (!job && !careersOpen()) {
@@ -301,7 +280,10 @@ export function renderFeed(root: HTMLElement, go: (to: string) => void): void {
   root.replaceChildren(el('p', 'Real city events. No likes, no counts.', 'cc-muted'), list)
 }
 
-/** Equipped season plate frame id ('' when none), for the profile nameplate. */
+/** Equipped plate frame id ('' when none), for the profile nameplate. */
 export function equippedFrame(): string { return c.frame }
-/** Season house rewards the player has unlocked, placed in their home. */
-export function ownedHouseItems(): string[] { return [...new Set(c.houseItems)] }
+/** House rewards the player has unlocked, plus the former season-track pieces, which are always available. */
+export function ownedHouseItems(): string[] {
+  const always = SEASON.filter((r) => r.kind === 'house').map((r) => r.id)
+  return [...new Set([...always, ...c.houseItems])]
+}

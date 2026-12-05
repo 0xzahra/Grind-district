@@ -16,9 +16,7 @@ import { resumeMusicOnFirstTap } from './music.ts'
 import { speak } from './speech.ts'
 import { setAmbientPlace, setAmbientEnv, ensureAmbientOnGesture } from './ambient-audio.ts'
 import { createWeather } from './weather.ts'
-import { createSeasons } from './seasons.ts'
 import { canGraduate, graduatedOn } from './diploma.ts'
-import { foliageMaterial as seasonFoliage } from './trees.ts'
 import { setMixerViewer, posedHuman, releaseHuman, type HumanModel, type Look } from './humans.ts'
 import { createMentorCard, tourSeen } from './mentor.ts'
 import { nextStep } from './objective.ts'
@@ -78,7 +76,6 @@ import { tickTvs } from './tv.ts'
 import { tickWater } from './water.ts'
 import { createPhysicalSky } from './sky.ts'
 import { startNeeds, tickNeeds, socialised, adjust as adjustNeeds, paintNeedsCard, renderNeeds, onNeeds } from './needs.ts'
-import { startPass } from './pass.ts'
 import { startCashAlert } from './sfx.ts'
 import { startReputation } from './rep.ts'
 import { renderHoldings } from './walletHoldings.ts'
@@ -347,8 +344,6 @@ const apiAgents = createRemoteAgents(scene)
   performance.mark('gd:estate-beach-skyline-street')
   const traffic = createTraffic(scene, world.lanes, getSave().graphics)
   const weather = createWeather(scene, world.groundMat, matchMedia('(pointer: coarse)').matches ? 'low' : getSave().graphics)
-  // Seasons and climate previews (seasons.ts): leaves, snow, light and the waterline.
-  const seasons = createSeasons(scene, { foliage: seasonFoliage(), ground: world.groundMat, beach, weather, graphics: matchMedia('(pointer: coarse)').matches ? 'low' : getSave().graphics, toast: (m) => ui.toast(m) })
   let bob = 0
   let hemiBase = 1
   // ~10 real minutes per in-game day. GN time in Settings picks where the clock starts.
@@ -859,7 +854,6 @@ const apiAgents = createRemoteAgents(scene)
   })
   must('#nav-city').addEventListener('click', () => ui.open('city'))
   must('#nav-settings').addEventListener('click', () => ui.open('settings'))
-  document.getElementById('nav-seasons')?.addEventListener('click', () => ui.open('seasons'))
   document.getElementById('nav-chains')?.addEventListener('click', () => void import('./chains.ts').then((m) => m.openChainAtlas()))
   document.getElementById('nav-hub')?.addEventListener('click', () => void import('./buildersHub.ts').then((m) => m.openBuildersHub()))
   document.getElementById('nav-quiz')?.addEventListener('click', () => void import('./teach.ts').then((m) => m.openJoin()))
@@ -1436,7 +1430,6 @@ const apiAgents = createRemoteAgents(scene)
   startPersona()
   initStaff({ toast: (m) => ui.toast(m), openPanel: (p) => ui.open(p), openMap: () => ui.open('city') })
   { const open = ui.open; ui.open = (p, extra) => { notePanel(p); open(p, extra) } }
-  startPass((m) => ui.toast(m))
   startCashAlert()
   startReputation()
   void import('./cards.ts').then((m) => m.startCards((t) => ui.toast(t)))
@@ -1888,7 +1881,7 @@ const apiAgents = createRemoteAgents(scene)
     else { learnGo = 'panel:profile'; if (t) t.textContent = 'Every course passed'; if (sub) sub.textContent = 'Your CV and certificates' }
     // Every key shows from the start (Boutique, Trade and Seasons used to wait for the first lesson), and the
     // Learn card is gone from the menu: the Next step pill and Campus lead to lessons.
-    for (const id of ['nav-boutique', 'nav-seasons']) { const b = document.getElementById(id); if (b) b.hidden = false }
+    for (const id of ['nav-boutique']) { const b = document.getElementById(id); if (b) b.hidden = false }
     if (learnKey) learnKey.hidden = true
     const grid = document.querySelector('#nav .cc-grid')
     if (grid) grid.classList.toggle('few', [...grid.querySelectorAll<HTMLElement>('.cc-item')].filter((b) => !b.hidden).length <= 4)
@@ -3364,13 +3357,12 @@ const apiAgents = createRemoteAgents(scene)
     // Reduced motion holds the sky still at the chosen GN time.
     // The city is mostly in daylight: the clock runs slowly while the sun is up, briskly through dusk and dawn,
     // and quickly through the night (about 8 minutes of day to 2 of night).
-    if (!calmSky() && !clockHeld()) { const up = Math.sin((dayPhase - 0.25) * Math.PI * 2); const before = dayPhase; dayPhase = (dayPhase + (dt / DAY_SECONDS) * (up > 0.12 ? 0.55 : up < -0.12 ? 2.6 : 1.3)) % 1; if (dayPhase < before) seasons.newDay() }
+    if (!calmSky() && !clockHeld()) { const up = Math.sin((dayPhase - 0.25) * Math.PI * 2); dayPhase = (dayPhase + (dt / DAY_SECONDS) * (up > 0.12 ? 0.55 : up < -0.12 ? 2.6 : 1.3)) % 1 }
     lightAcc += dt
     if (lightAcc > 0.25) {
       lightAcc = 0
       world.setDaylight(dayPhase)
       setCityPhase(dayPhase)
-      seasons.apply(scene.fog instanceof THREE.FogExp2 ? scene.fog : null, world.sun, world.hemi, nightLevel)
       if (homes?.flying && scene.fog instanceof THREE.FogExp2) scene.fog.density *= 0.45 // clearer air up high
       if (clearAir !== 1 && scene.fog instanceof THREE.FogExp2) scene.fog.density *= clearAir // dev only: poster stills
       if (interiors.inside && scene.fog instanceof THREE.FogExp2) scene.fog.density = 0 // no street haze indoors
@@ -3893,8 +3885,6 @@ const apiAgents = createRemoteAgents(scene)
       camera.position.y += Math.sin(bob * 2) * amp
       camera.position.x += Math.cos(bob) * amp * 0.5
     }
-    // No leaves or snow indoors (the Great Hall, the mall) or up in a plane.
-    seasons.tick(dt, camera, !interiors.inside && !homes?.flying && homes?.inside !== 'grad' && homes?.inside !== 'mall' && homes?.inside !== 'gallery')
     { const pulse = weather.tick(dt, camera, !interiors.inside && homes?.inside !== 'gallery', calmSky())
       world.hemi.intensity = hemiBase * (1 - 0.18 * weather.rain()) + pulse * 0.9
       post.setFocus(camera.position.distanceTo(lookTarget)) }

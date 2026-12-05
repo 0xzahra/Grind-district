@@ -373,7 +373,7 @@ export function niches(r: PersonaRecord, f: PersonaFacts): Fit[] {
     fit('refi', 'ReFi and climate', 'Pass “Carbon claims” and check the climate desk.', [
       { n: r.kinds.climate ?? 0, w: 2, why: (n) => `${plural(n, 'climate pledge')}.` },
       { n: passedIn(f, ['carbon']), w: 4, why: coursesWhy },
-      { n: pl('climate') + pl('seasons'), w: 0.6, why: (n) => `${plural(n, 'look')} at the climate view.` },
+      { n: pl('climate'), w: 0.6, why: (n) => `${plural(n, 'look')} at the climate desk.` },
     ]),
     fit('gaming', 'Gaming and play-to-own', 'Explore the Crypto gaming track.', [
       { n: pl('race') + a('race') + a('ride') + pl('casino'), w: 0.8, why: (n) => `${plural(n, 'race, ride or game')}.` },
