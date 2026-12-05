@@ -10,7 +10,7 @@ import { type MaskId } from './logic.ts'
 import { openCertificate, shareCv } from './certs.ts'
 import { renderCvPaper, printCv } from './cvPaper.ts'
 import { lockReason, nextMission, worldOf, WORLDS, worldDone } from './worlds.ts'
-import { equippedFrame } from './career.ts'
+import { equipFrame, equippedFrame } from './career.ts'
 // Signed-in players: the look saves to the account through the existing profile upsert (debounced).
 let lookTimer = 0
 const saveLookSoon = () => { clearTimeout(lookTimer); lookTimer = window.setTimeout(() => void publishProfile(), 1500) }
@@ -39,7 +39,6 @@ import { homesNodes } from './homesShop.ts'
 import { lifeLesson, lifeList } from './lifeLessons.ts'
 import { askZahraKey } from './askZahra.ts'
 import { referralNodes } from './referrals.ts'
-import { seasonsNodes } from './seasons.ts'
 import { diplomaNodes } from './diploma.ts'
 import { societyNodes } from './society.ts'
 import { masterclassNodes } from './masterclass.ts'
@@ -72,6 +71,7 @@ import {
   SKILL_META,
   TAX_USD,
   TINTS,
+  SEASON_TINTS,
   money,
   nextRank,
   progressToNext,
@@ -541,6 +541,14 @@ export function mountUi(
     plate.append(pn, pu)
     markPlate(plate)
     hero.append(plate, renderBadges())
+    // Plate frames (once a season-track or Grind Pass reward) are always available here.
+    const frames = document.createElement('div'); frames.className = 'tabs'
+    const FRAME_OPTS: Array<[string, string]> = [['', 'No frame'], ['frame-slate', 'Slate'], ['frame-brass', 'Brass'], ['frame-gold', 'Gold'], ['frame-pass', 'Emerald'], ['frame-founder', 'Founder']]
+    for (const [id, label] of FRAME_OPTS) {
+      const on = (fr || '') === id
+      frames.append(button(label, on ? 'primary' : 'ghost', () => { equipFrame(id); open('profile') }))
+    }
+    hero.append(para('Nameplate frame', 'kicker'), frames)
     const certIds = (Object.keys(save.skills) as SkillId[]).filter((k) => save.skills[k]?.passed)
     // Proof first: what this player has done, in three numbers, with the two things worth sharing one tap away.
     const proof = document.createElement('div')
@@ -1146,7 +1154,7 @@ export function mountUi(
     wrap.append(bodies, para(BODIES.find((body) => body.id === save.body)?.blurb ?? '', 'muted'))
     const tints = document.createElement('div')
     tints.className = 'tabs'
-    for (const tint of TINTS) {
+    for (const tint of [...TINTS, ...SEASON_TINTS]) {
       const node = button('', save.tint === tint.hex ? 'primary' : 'ghost', () => {
         setTint(tint.hex)
         // Colour wins so the change is visible: on a complete look it recolours the look's top; otherwise a worn top
@@ -1170,9 +1178,7 @@ export function mountUi(
     const isOn = (pc: Piece) => pc.slot === 'acc' ? worn().acc.includes(pc.id) : worn()[pc.slot] === pc.id
     const card = (pc: Piece, premium: boolean) => {
       const on = isOn(pc), mine = owns(pc.id)
-      const node = button('', `ghost ward${on ? ' on' : ''}${premium ? ' lux' : ''}${pc.pass && !mine ? ' pass-locked' : ''}`, () => {
-        // Grind Pass exclusives are never sold here: a locked one opens the Season tab.
-        if (pc.pass && !mine) { close(); window.dispatchEvent(new CustomEvent('gd:career', { detail: 'weekly' })); return }
+      const node = button('', `ghost ward${on ? ' on' : ''}${premium ? ' lux' : ''}`, () => {
         if (!mine) { const r = buyWant(pc.label, pc.usd); if (!r.ok) { finish(r.message); return } own(pc.id) }
         wear(pc)
         saveLookSoon() // other players see the new outfit as this player's picture
@@ -1181,7 +1187,7 @@ export function mountUi(
       })
       const sw = document.createElement('i'); sw.innerHTML = garment(pc.kind ?? pc.slot, pc.label, `#${pc.hex.toString(16).padStart(6, '0')}`)
       const nm = document.createElement('b'); nm.textContent = pc.label
-      const pr = document.createElement('small'); pr.textContent = on ? 'Wearing' : mine ? (pc.usd ? 'Owned' : '') : pc.pass ? `Grind Pass · tier ${pc.pass}` : money(pc.usd)
+      const pr = document.createElement('small'); pr.textContent = on ? 'Wearing' : mine ? (pc.usd ? 'Owned' : '') : money(pc.usd)
       // Clothes are shown on the real figure that wears them (a studio photograph), not as an icon.
       // Jewellery is shown as the piece itself: a studio render of the watch, ring, necklace or earrings.
       const shot = pc.kind ? null : shotFor(pc, lady)
@@ -1980,8 +1986,6 @@ export function mountUi(
       }
       case 'diploma':
         return renderSimple('Graduation 🎓', diplomaNodes({ para, button }, () => { close(); window.dispatchEvent(new CustomEvent('gd:home', { detail: { op: 'enter', id: 'grad', viewing: true } })) }))
-      case 'seasons':
-        return renderSimple('Seasons & climate', seasonsNodes({ para, button }, () => close(), (m) => toast(m)))
       case 'climate': {
         // The Carbon desk: what a carbon credit is, the three questions a good one answers, and a practice pledge
         // to one of three projects, each explained with the check to make.
@@ -2009,7 +2013,6 @@ export function mountUi(
             }))
             return d
           }),
-          button('See climate change in the city', 'ghost', () => open('seasons')),
           advice(),
         ])
       }

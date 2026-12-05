@@ -106,7 +106,7 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
     if (homeFurn?.tier === tier) return
     if (homeFurn) { house.remove(homeFurn.group); homeFurn.dispose() }
     const f = buildHomeFurniture(rankIndex(), ORIGIN.house.x, ORIGIN.house.z)
-    // Season track rewards appear in the home: plant, reading lamp, kilim rug.
+    // House rewards appear in the home: plant, reading lamp, kilim rug.
     const extra: Array<THREE.BufferGeometry | THREE.Material> = []
     const put = (g: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number) => { const me = new THREE.Mesh(g, m); me.position.set(x, y, z); f.group.add(me); extra.push(g, m); return me }
     if (items.includes('house-rug')) { const r = put(new THREE.PlaneGeometry(3.2, 2.1), std(0x7a3b2a, 0.95), 1.5, 0.015, 2.2); r.rotation.x = -Math.PI / 2; put(new THREE.PlaneGeometry(2.6, 1.5), std(0xc9a46a, 0.95), 1.5, 0.02, 2.2).rotation.x = -Math.PI / 2 }
