@@ -378,7 +378,6 @@ Nothing is rolled when you press a button: a visit is fixed by the resident, the
 
 ## 12. Social
 
-- **Nearby chat** with players within 12 m (lines are not saved).
 - **Messages** to anyone by username or name, even when they are offline: text, photos and voice notes. Open their public profile from search.
 - **Friends and party** (up to 4), "join me" to meet up.
 - **Greet** people you pass. **Invites** with a referral link or a **photo card** with a code to scan: the friend gets a $100 welcome gift, you get $50 when they join and $150 when they pass a course (up to 25 friends), and Profile tracks link opens, joins, active friends and the month's top inviters. **Share on 𝕏** for CV and certificates.

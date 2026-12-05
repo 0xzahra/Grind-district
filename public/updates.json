@@ -1041,6 +1041,13 @@
       "body": "The Boutique's building on the plaza is gone, so that corner is open paving now. Everything in the Boutique is still there: open it with the Boutique key in the menu, or at the Atelier in Grind Mall.",
       "go": "panel:boutique",
       "push": false
+    },
+    {
+      "id": "u1205-nearby-chat-off",
+      "title": "Nearby chat has been removed",
+      "body": "There are no public chat bubbles over players any more. To talk to someone, open Messages and send them a private message.",
+      "go": "messages",
+      "push": false
     }
   ]
 }

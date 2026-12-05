@@ -134,7 +134,7 @@
               <button id="cc-feed" type="button" class="cc-item" hidden aria-label="City Feed"><span class="cc-circle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14M5 10h14M5 15h9M5 20h6"/></svg></span><span class="cc-label">Feed</span></button>
             </div>
             <div class="cc-keys" id="cc-keylist" hidden>
-              <dl><dt>W A S D / arrows</dt><dd>Walk</dd><dt>Shift</dt><dd>Run</dd><dt>Drag</dt><dd>Look around</dd><dt>Scroll</dt><dd>Zoom in / out</dd><dt>E</dt><dd>Enter / interact</dd><dt>M</dt><dd>Map</dd><dt>H or Home</dt><dd>Go home</dd><dt>Enter</dt><dd>Chat</dd><dt>V</dt><dd>First / third person (in homes and places)</dd><dt>Q / R</dt><dd>Turn your body left / right</dd><dt>Esc</dt><dd>Close panel</dd></dl>
+              <dl><dt>W A S D / arrows</dt><dd>Walk</dd><dt>Shift</dt><dd>Run</dd><dt>Drag</dt><dd>Look around</dd><dt>Scroll</dt><dd>Zoom in / out</dd><dt>E</dt><dd>Enter / interact</dd><dt>M</dt><dd>Map</dd><dt>H or Home</dt><dd>Go home</dd><dt>Enter</dt><dd>Messages</dd><dt>V</dt><dd>First / third person (in homes and places)</dd><dt>Q / R</dt><dd>Turn your body left / right</dd><dt>Esc</dt><dd>Close panel</dd></dl>
             </div>
             <section id="cc-sheet" class="cc-sheet" hidden aria-live="polite"><header><button id="cc-sheet-back" type="button" class="cc-back" aria-label="Back">‹ Back</button><h2 id="cc-sheet-title"></h2></header><div id="cc-sheet-body"></div></section>
             <button id="cam-in" type="button" hidden></button><button id="cam-out" type="button" hidden></button><button id="cam-turn" type="button" hidden></button>
@@ -155,16 +155,6 @@
           <p id="hint"></p>
         </div>
       </div>
-      <button id="msg-btn" type="button" class="glass-fab" aria-label="Messages" aria-expanded="false" title="Messages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/></svg></button>
-      <form id="chat" autocomplete="off" hidden>
-        <button id="chat-close" type="button" class="chat-close" aria-label="Close chat">×</button>
-        <ol id="chat-log" aria-live="polite"></ol>
-        <div class="chat-row">
-          <input id="chat-input" type="text" maxlength="140" placeholder="Say something nearby" aria-label="Message players near you" enterkeyhint="send" />
-          <button type="submit">Say</button>
-        </div>
-        <p id="chat-status">Solo city.</p>
-      </form>
       <div id="stick" role="group" aria-label="Move joystick">
         <div id="nub"></div>
       </div>

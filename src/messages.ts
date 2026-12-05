@@ -97,7 +97,7 @@ export function playerPic(u: string, name: string, size: number, online = false)
 }
 /** The chat look (no panel title bar: the chat has its own) is only for an open conversation. */
 function chatMode(on: boolean): void { document.getElementById('cc-sheet')?.classList.toggle('dm-chat', on) }
-type Ctx = { openSheet: (title: string, fill: () => void) => void; body: () => HTMLElement; openNearby: () => void; isOpen: (title: string) => boolean }
+type Ctx = { openSheet: (title: string, fill: () => void) => void; body: () => HTMLElement; isOpen: (title: string) => boolean }
 
 const MAX = 500
 const SEEN = 'gd.dm.seen.v1'
@@ -146,13 +146,13 @@ function signedOut(body: HTMLElement, hasSession = false) {
     const status = el('p', '', 'cc-muted'); status.setAttribute('role', 'status')
     const go = el('button', 'Confirm with NEAR wallet', 'dm-primary'); go.type = 'button'
     go.onclick = () => void confirmNear(acct, go, status)
-    body.replaceChildren(el('p', `You are playing as @${handle} with the NEAR account ${acct}. Confirm with that wallet once to open Messages on this device. It is a signed message only: no fee, nothing goes on-chain.`, 'cc-muted'), go, status, nearbyRow())
+    body.replaceChildren(el('p', `You are playing as @${handle} with the NEAR account ${acct}. Confirm with that wallet once to open Messages on this device. It is a signed message only: no fee, nothing goes on-chain.`, 'cc-muted'), go, status)
     return
   }
   if (handle && !hasSession) {
     const again = el('button', `Sign in as @${handle}`, 'dm-primary'); again.type = 'button'
     again.onclick = () => openLogin(`Use the Google, X or email account that owns @${handle}. Another account opens its own progress.`)
-    body.replaceChildren(el('p', `You are playing as @${handle}, but this device's sign-in has expired. Sign in again with the same Google, X or email account you used for @${handle}; a different account would open that account's own progress instead.`, 'cc-muted'), again, nearbyRow())
+    body.replaceChildren(el('p', `You are playing as @${handle}, but this device's sign-in has expired. Sign in again with the same Google, X or email account you used for @${handle}; a different account would open that account's own progress instead.`, 'cc-muted'), again)
     return
   }
   // hasSession: a valid Privy token exists but no username is linked to it yet, so the fix is claiming one, not signing in.
@@ -162,7 +162,7 @@ function signedOut(body: HTMLElement, hasSession = false) {
       : 'Messages go to a player’s Messages tab even when they are offline. Sign in and claim a username to send and receive them.', 'cc-muted'),
   )
   const sign = el('button', hasSession ? 'Claim username' : 'Sign in', 'dm-primary'); sign.type = 'button'; sign.onclick = () => openLogin()
-  body.append(sign, nearbyRow())
+  body.append(sign)
 }
 
 async function confirmNear(acct: string, btn: HTMLButtonElement, status: HTMLElement): Promise<void> {
@@ -199,9 +199,6 @@ function tile(icon: string, title: string, sub: string, cls: string, go: () => v
   b.onclick = go
   return b
 }
-function nearbyRow() {
-  return tile('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 9.5h8M8 12.5h5"/></svg>', 'Nearby chat', 'Talk to players around you', 'near', () => ctx?.openNearby())
-}
 function friendsTile() {
   return tile('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c2.6-.3 4.8 1.2 5.5 4.3"/></svg>', 'Friends & party', 'Add friends, play together', 'friends', () => void openFriends())
 }
@@ -216,7 +213,7 @@ export async function openInbox(): Promise<void> {
   const r = await api<{ me: string; threads: Thread[]; blocked: string[] }>('inbox')
   if (!ctx.isOpen('Messages') || current) return
   if (r.status === 401) return signedOut(body, !(r.data as { noToken?: boolean }).noToken)
-  if (!r.ok) { body.replaceChildren(el('p', r.data.error ?? 'Could not load messages.', 'cc-muted'), nearbyRow()); return }
+  if (!r.ok) { body.replaceChildren(el('p', r.data.error ?? 'Could not load messages.', 'cc-muted')); return }
   setUnread(r.data.threads.reduce((s, t) => s + t.unread, 0))
   const list = el('ol', '', 'cc-list dm-threads dm2-threads')
   for (const t of r.data.threads) {
@@ -233,7 +230,7 @@ export async function openInbox(): Promise<void> {
     li.append(btn); list.append(li)
   }
   if (!r.data.threads.length) list.append(el('li', 'No messages yet. Tap a player in the city, then Message.', 'empty'))
-  const quick = el('div', '', 'dm2-quick'); quick.append(nearbyRow(), friendsTile())
+  const quick = el('div', '', 'dm2-quick'); quick.append(friendsTile())
   body.replaceChildren(el('p', `Signed in as @${r.data.me}`, 'cc-muted dm2-me'), searchBox(), quick, el('h3', 'Conversations'), list)
   if (r.data.blocked.length) {
     const h = el('h3', 'Blocked'); body.append(h)

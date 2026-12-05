@@ -6,19 +6,15 @@ import { tagPlayer } from './player.ts'
 import { createSeating, type Seat } from './seating.ts'
 
 /**
- * Proximity text chat and shared positions over Supabase Realtime.
+ * Shared player positions over Supabase Realtime.
  *
  * Config (build-time, both public-safe): VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.
- * Without them, or when the socket cannot open, the city stays single-player and
- * chat bubbles only show above your own head. Nothing is stored server-side: the
- * channel uses broadcast and presence only, so no table or migration is needed.
- *
- * TODO(voice): proximity voice can reuse this channel for WebRTC signaling
- * (offer/answer/ice as broadcast events addressed by peer id), gated on distance.
- * It still needs a TURN server for phones behind carrier NAT, so it is not wired yet.
+ * Without them, or when the socket cannot open, the city stays single-player.
+ * Nothing is stored server-side: the channel uses broadcast and presence only, so no
+ * table or migration is needed. Speech bubbles (showBubble) are for in-world callouts
+ * such as Dex on the trading floor, not for player-to-player chat.
  */
 
-export const HEAR_RADIUS = 12
 const peerRingGeo = new THREE.RingGeometry(0.42, 0.52, 28)
 const peerRingMat = new THREE.MeshBasicMaterial({ color: 0xd9b26a, transparent: true, opacity: 0.7, depthWrite: false, fog: false })
 // Positions go out 8 times a second while you move or change pose, and as a 2.5 s heartbeat while you stand still
@@ -43,10 +39,6 @@ export type OnlinePlayer = { id: string; username: string; name: string; room: s
 export type Net = {
   online: () => boolean
   peers: () => Array<{ x: number; z: number }>
-  say: (text: string) => void
-  /** Upload a short voice note to Storage and broadcast its URL to nearby players. */
-  sayVoice: (blob: Blob, seconds: number) => Promise<void>
-  canVoice: () => boolean
   tick: (dt: number, me: MeNow) => void
   setMe: (me: Me) => void
   /** Take the avatar back on this device after the same account joined on another one. */
@@ -142,9 +134,7 @@ export function clean(text: string): string {
 export function createNet(options: {
   scene: THREE.Scene
   me: Me
-  getSelf: () => THREE.Object3D
-  onLine: (line: { from: string; text: string; self: boolean; audio?: string }) => void
-  onStatus: (online: boolean) => void
+  onStatus?: (online: boolean) => void
   /** Players in the city right now (presence, includes you). */
   onCount?: (n: number) => void
   /** Public profile payload (encodeShare: no emails, wallets, family requests or location). */
@@ -170,14 +160,9 @@ export function createNet(options: {
   let sinceSent = 0
   let channel: import('@supabase/supabase-js').RealtimeChannel | null = null
   let connected = false
-  let storage: import('@supabase/supabase-js').SupabaseClient | null = null
-  const VOICE = import.meta.env.VITE_VOICE_NOTES === '1'
-  const BUCKET = 'voice-notes'
   let sendAcc = 0
   const waiting = new Map<string, (d: string | null) => void>()
   const answered = new Map<string, number>()
-
-  const near = (x: number, z: number) => Math.hypot(x - pos.x, z - pos.z) <= HEAR_RADIUS
 
   const upsert = (wire: Wire) => {
     if (wire.id === id) return
@@ -247,26 +232,9 @@ export function createNet(options: {
     void import('@supabase/supabase-js')
       .then(({ createClient }) => {
         const client = createClient(url, key, { realtime: { params: { eventsPerSecond: 10 } } })
-        storage = client
         const room = client.channel('grind-district:city', { config: { broadcast: { self: false }, presence: { key: id } } })
         room
           .on('broadcast', { event: 'pos' }, ({ payload }) => upsert(payload as Wire))
-          .on('broadcast', { event: 'chat' }, ({ payload }) => {
-            const message = payload as { id: string; text: string; x: number; z: number; name: string; room?: string }
-            if (!near(message.x, message.z) || (message.room ?? '') !== (pos.room ?? '')) return
-            const text = clean(String(message.text ?? ''))
-            if (!text) return
-            const peer = peers.get(message.id)
-            if (peer) showBubble(peer.avatar.object, text)
-            options.onLine({ from: clean(String(message.name ?? '')) || 'Someone', text, self: false })
-          })
-          .on('broadcast', { event: 'voice' }, ({ payload }) => {
-            const m = payload as { id: string; url: string; x: number; z: number; name: string; s: number }
-            if (!VOICE || !near(m.x, m.z)) return
-            // Only accept notes hosted in our own bucket.
-            if (typeof m.url !== 'string' || !m.url.startsWith(`${url}/storage/v1/object/public/${BUCKET}/`)) return
-            options.onLine({ from: clean(String(m.name ?? '')) || 'Someone', text: `voice note ${Math.round(Number(m.s) || 0)}s`, self: false, audio: m.url })
-          })
           .on('broadcast', { event: 'prof-req' }, ({ payload }) => {
             const m = payload as { to: string; from: string }
             if (m.to !== id || !options.getProfile || typeof m.from !== 'string') return
@@ -304,7 +272,7 @@ export function createNet(options: {
           })
           .subscribe((status) => {
             connected = status === 'SUBSCRIBED'
-            options.onStatus(connected)
+            options.onStatus?.(connected)
             if (connected && !away) {
               void room.track({ id, at: Date.now(), u: me.username })
               // Announce straight away so others see us without waiting for movement.
@@ -313,9 +281,9 @@ export function createNet(options: {
           })
         channel = room
       })
-      .catch(() => options.onStatus(false))
+      .catch(() => options.onStatus?.(false))
   } else {
-    queueMicrotask(() => options.onStatus(false))
+    queueMicrotask(() => options.onStatus?.(false))
   }
 
   return {
@@ -397,24 +365,6 @@ export function createNet(options: {
       if (!to || to === 'guest') return false
       void channel.send({ type: 'broadcast', event: 'visit', payload: { to, from: me.username, name: me.name, ...v } })
       return true
-    },
-    say(raw) {
-      const text = clean(raw)
-      if (!text) return
-      showBubble(options.getSelf(), text)
-      options.onLine({ from: me.name || 'You', text, self: true })
-      if (connected && channel) void channel.send({ type: 'broadcast', event: 'chat', payload: { id, text, x: pos.x, z: pos.z, name: me.name, room: pos.room ?? '' } })
-    },
-    canVoice: () => VOICE && connected && !!storage,
-    async sayVoice(blob, seconds) {
-      if (!VOICE || !storage || !channel) throw new Error('Voice notes are off')
-      const ext = blob.type.includes('mp4') ? 'mp4' : 'webm'
-      const path = `${new Date().toISOString().slice(0, 10)}/${id}-${Date.now()}.${ext}`
-      const up = await storage.storage.from(BUCKET).upload(path, blob, { contentType: blob.type, upsert: false })
-      if (up.error) throw up.error
-      const publicUrl = storage.storage.from(BUCKET).getPublicUrl(path).data.publicUrl
-      options.onLine({ from: me.name || 'You', text: `voice note ${Math.round(seconds)}s`, self: true, audio: publicUrl })
-      void channel.send({ type: 'broadcast', event: 'voice', payload: { id, url: publicUrl, x: pos.x, z: pos.z, name: me.name, s: seconds } })
     },
     tick(dt, self) {
       pos = { ...self, vx: Math.round((self.vx ?? 0) * 100) / 100, vz: Math.round((self.vz ?? 0) * 100) / 100, x: Math.round(self.x * 100) / 100, z: Math.round(self.z * 100) / 100, yaw: Math.round(self.yaw * 100) / 100 }

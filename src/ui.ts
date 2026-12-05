@@ -918,8 +918,7 @@ export function mountUi(
               say: (t) => { if (lessonVoiceOn()) speak(t, ZAHRA) },
               nearby: () => {
                 close()
-                window.dispatchEvent(new CustomEvent('gd:follow', { detail: 'chat' }))
-                window.setTimeout(() => { const c = document.getElementById('chat-input') as HTMLInputElement | null; if (c) { c.value = `Studying "${SKILL_META[id].title}". Who wants to quiz me?`; c.focus() } }, 300)
+                window.dispatchEvent(new CustomEvent('gd:follow', { detail: 'messages' }))
               },
               players: () => { close(); window.dispatchEvent(new Event('gd:players')) },
             }))
