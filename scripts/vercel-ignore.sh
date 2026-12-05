@@ -6,8 +6,8 @@
 # When in doubt (no previous deployment, or its commit is not in the clone) it builds.
 # Only main is deployed. Other branches (bot work branches, merged feature branches) would each store another full
 # copy of the server functions and fill the free plan's Function Storage for a preview nobody opens.
-# Exception: security-and-funnel builds a preview of the Chain Gallery work (drop this line before merging to main).
-if [ "${VERCEL_GIT_COMMIT_REF:-}" != "main" ] && [ "${VERCEL_GIT_COMMIT_REF:-}" != "security-and-funnel" ]; then
+# Exception: security-and-funnel builds a preview of the Chain Gallery work, and cleanup of unused assets (drop these lines before merging to main).
+if [ "${VERCEL_GIT_COMMIT_REF:-}" != "main" ] && [ "${VERCEL_GIT_COMMIT_REF:-}" != "security-and-funnel" ] && [ "${VERCEL_GIT_COMMIT_REF:-}" != "cleanup" ]; then
   echo "Branch ${VERCEL_GIT_COMMIT_REF:-unknown} is not main: no deployment needed."
   exit 0
 fi
