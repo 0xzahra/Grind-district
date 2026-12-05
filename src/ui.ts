@@ -1642,6 +1642,51 @@ export function mountUi(
     support.rel = 'noopener noreferrer'
     support.className = 'help-link'
     support.textContent = 'Suggestions & feedback'
+    // Optional crypto tips go to Zahra's GDD Safe on Base (not a game contract).
+    const TIP_SAFE = '0x43985e56ac0c2CD9F95d4C1248cEB14E66Aa254a'
+    const tipPanel = document.createElement('div')
+    tipPanel.id = 'support-tip-panel'
+    tipPanel.className = 'support-tip'
+    tipPanel.hidden = true
+    tipPanel.setAttribute('role', 'region')
+    tipPanel.setAttribute('aria-label', 'Support Grind District')
+    const tipQr = document.createElement('div')
+    tipQr.className = 'wallet-qr support-tip-qr'
+    tipQr.setAttribute('aria-hidden', 'true')
+    void import('qrcode-generator').then((mod) => {
+      const qrcode = mod.default
+      const q = qrcode(0, 'M')
+      q.addData(TIP_SAFE)
+      q.make()
+      tipQr.innerHTML = q.createSvgTag({ cellSize: 4, margin: 2 })
+    })
+    const tipAddr = para(TIP_SAFE, 'wallet-addr support-tip-addr')
+    tipAddr.dataset.noI18n = ''
+    const tipCopy = button('Copy', 'primary', () => {
+      const done = () => {
+        tipCopy.textContent = 'Copied'
+        window.setTimeout(() => { tipCopy.textContent = 'Copy' }, 1600)
+      }
+      void navigator.clipboard?.writeText(TIP_SAFE).then(done, () => {
+        toast('Copy was blocked. Select the text instead.')
+      })
+    })
+    tipCopy.setAttribute('aria-label', 'Copy tip address')
+    tipPanel.append(
+      para('GDD Safe on Base', 'kicker'),
+      tipQr,
+      tipAddr,
+      tipCopy,
+      para('Send ETH or USDC on Base only. Tips are optional and give no in-game rewards.', 'muted'),
+    )
+    const tipBtn = button('Support Grind District', 'ghost', () => {
+      tipPanel.hidden = !tipPanel.hidden
+      tipBtn.setAttribute('aria-expanded', tipPanel.hidden ? 'false' : 'true')
+      if (!tipPanel.hidden) tipPanel.scrollIntoView({ block: 'nearest' })
+    })
+    tipBtn.classList.add('support-tip-btn')
+    tipBtn.setAttribute('aria-expanded', 'false')
+    tipBtn.setAttribute('aria-controls', 'support-tip-panel')
     // Backing the game on NEAR Hunt (the NEAR hackathon's community board): an upvote is signed with a NEAR
     // mainnet account on their site. A plain link; nothing about the player is sent.
     const hunt = document.createElement('a')
@@ -1739,6 +1784,8 @@ export function mountUi(
       reset,
       para('Grind is in-game currency only. Nothing on-chain moves here.', 'muted'),
       para('Support', 'kicker'),
+      tipBtn,
+      tipPanel,
       support,
       hunt,
       para('NEAR Hunt is the NEAR hackathon\'s community board. Upvotes and comments need a NEAR mainnet account.', 'muted'),
