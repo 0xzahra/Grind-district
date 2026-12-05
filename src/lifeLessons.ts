@@ -6,6 +6,7 @@
 // the lessons leaderboard. Progress lives beside the save (`<slot>.lifeLessons`), so the save format is unchanged.
 import { slotKey, addReputation } from './state.ts'
 import { speak, stopSpeaking } from './speech.ts'
+import { lifeArt, hasLifeArt } from './lifeArt.ts'
 
 type Card = { h: string; t: string }
 type Q = { q: string; options: string[]; right: number; why: string }
@@ -219,7 +220,8 @@ export function lifeLesson(x: Extra, h: H, onBack: () => void): HTMLElement {
   const total = x.cards.length
   const render = () => {
     root.replaceChildren()
-    const head = el('div', 'et-lesson-h'); const words = el('div'); words.append(el('h4', 'soc-h', `${x.icon} ${x.title}`), el('p', 'mc-tag', x.line))
+    if (hasLifeArt(x.id)) root.append(lifeArt(x.id, 'xl-hero'))
+    const head = el('div', 'et-lesson-h'); const words = el('div'); words.append(el('h4', 'soc-h', hasLifeArt(x.id) ? x.title : `${x.icon} ${x.title}`), el('p', 'mc-tag', x.line))
     head.append(words); root.append(head)
     const dd = el('div', 'et-dots'); for (let i = 0; i < total + x.quiz.length + 1; i++) { const at = step < total ? step : total + q; dd.append(el('i', i < at ? 'done' : i === at ? 'on' : '')) } root.append(dd)
     if (step < total) {
@@ -301,7 +303,7 @@ export function lifeList(h: H, open: (x: Extra) => void): HTMLElement {
   for (const x of LIFE) {
     const passed = d.includes(x.id)
     const tile = el('button', `et-tile${passed ? ' passed' : ''}`); tile.type = 'button'
-    tile.append(el('span', 'xl-ico', x.icon), el('span', 'et-t', x.title), el('span', 'et-s', x.line))
+    tile.append(hasLifeArt(x.id) ? lifeArt(x.id) : el('span', 'xl-ico', x.icon), el('span', 'et-t', x.title), el('span', 'et-s', x.line))
     const meta = el('span', 'et-meta'); if (passed) meta.append(el('span', 'et-chip done', '✓ Passed')); meta.append(el('span', 'et-min', `${x.minutes} min`))
     tile.append(meta)
     tile.addEventListener('click', () => open(x))
