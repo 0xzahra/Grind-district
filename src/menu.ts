@@ -2,12 +2,10 @@ import { COURSES } from './courses.ts'
 import { step as journeyStep } from './journey.ts'
 import { GUIDE } from './guide.ts'
 import { SKILL_META } from './logic.ts'
-import { getSave, signUp } from './state.ts'
+import { signUp } from './state.ts'
 import { AGENT_EXPLAINER } from './agentPrompt.ts'
-import { SKILL_ORDER } from './logic.ts'
-import { nearPassportPage } from './nearPassport.ts'
 
-type Page = 'how' | 'city' | 'courses' | 'credits' | 'agents' | 'near'
+type Page = 'how' | 'city' | 'courses' | 'credits' | 'agents'
 
 function must<T extends Element>(selector: string): T {
   const node = document.querySelector<T>(selector)
@@ -125,11 +123,6 @@ function pageBody(page: Page): { title: string; body: HTMLElement } {
       body.append(mcpCard(), more)
       void import('./agent.ts').then((a) => { slot.replaceWith(a.agentJoinForm()) }).catch(() => { slot.textContent = 'Could not load Agents.' })
       return { title: 'AI agents · MCP', body }
-    }
-    case 'near': {
-      const save = getSave()
-      body.append(nearPassportPage(SKILL_ORDER.filter((id) => save.skills[id]?.passed), (id) => SKILL_META[id].title))
-      return { title: 'Skill Passport (NEAR testnet)', body }
     }
     default: {
       const neverPage: never = page
