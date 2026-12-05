@@ -179,4 +179,7 @@ export const HE: Record<string, string> = {
   "Today's reading": 'התחזית של היום',
   'Coming up': 'בקרוב',
   'Update': 'עדכון',
+  'Influencer Row': 'שדרת המשפיענים',
+  'In tribute': 'מחווה',
+  'Bounty board': 'לוח הפרסים',
 }

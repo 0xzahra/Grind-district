@@ -16,6 +16,7 @@ import { groundDetail, INTERLOCK, INTERLOCK_EDGE } from './groundDetail.ts'
 import { marketFront, mcgrindFront } from './brandFronts.ts'
 import { grindCafe, mcgrindPatio } from './grindCafe.ts'
 import { buildGrandMosque, MASJID } from './grandMosque.ts'
+import { dressInfluencerRowTribute } from './rowTribute.ts'
 /** Places of worship (the Grand Masjid, the church): removed on the owner's call, 3 Dec. True brings them back. */
 export const FAITH_PLACES = false
 
@@ -679,6 +680,15 @@ export function createWorld(options: {
   spot('sweets', sweets.x, sweets.z, 2.1, 'Sweet Tooth confectionery', 'Chin chin, chocolates and cake by the slice.', 'sweets', 'Go in')
   const raceway = addBuilding({ x: -12, z: 56.6, w: 6, d: 4.6, h: 3.6, door: 'nz', title: 'Raceway', subtitle: 'time trials', seed: 113, style: 'pavilion' })
   spot('race', raceway.x, raceway.z, 2.1, 'Raceway', 'A five-lap time trial against the clock. No bets, no prize money.', 'race', 'Race')
+  if (!FAITH_PLACES) {
+    // Built before architecture.flush so the pavilion shell is merged into the city (it used to be
+    // added afterwards, so only the fascia sign appeared). Footprint, door and collisions stay the same.
+    // Street dress is an Influencer Row tribute; walking up still opens the Builders Hub.
+    const hubSpec = { x: (MASJID.x0 + MASJID.x1) / 2, z: 30, w: 11, d: 12, h: 6.4, door: 'px' as const, title: 'Builders Hub', subtitle: 'roles · slang · your path', seed: 31, style: 'pavilion' as const, facade: 'render' as const, floors: 2 }
+    const hub = addBuilding(hubSpec)
+    spot('builders', hub.x, hub.z, 2.4, 'Builders Hub', 'Who is who in Web3, the slang everyone uses, and a two-minute quiz that matches your Web2 skills to a Web3 role.', undefined, 'Go in')
+    scene.add(dressInfluencerRowTribute({ x: hubSpec.x, z: hubSpec.z, w: hubSpec.w, d: hubSpec.d }))
+  }
   architecture.flush(scene)
   buildShowroom(scene, { obstacles, pavilion: { x: -20, z: 15.8, w: 5.4, d: 4.2 }, dealer: dealerAt })
 
@@ -692,12 +702,8 @@ export function createWorld(options: {
     reserved.push({ kind: 'box', x: (MASJID.x0 + MASJID.x1) / 2, z: (MASJID.z0 + MASJID.z1) / 2, hx: (MASJID.x1 - MASJID.x0) / 2 + 0.8, hz: (MASJID.z1 - MASJID.z0) / 2 + 0.8 })
     doors.push({ x: MASJID.gate.x, z: MASJID.gate.z, own: grandMasjid!.obstacles[0]! })
     spot('prayer', MASJID.door.x, MASJID.door.z, 1.6, 'Masjid', 'The Grand Masjid. Go inside to the prayer hall; today’s prayer times are on the card.', 'prayer', 'Go inside')
-  } else {
-    // The Builders Hub: who's who in Web3 (OGs, builders, bug hunters, shitposters...), the slang, and the quiz that
-    // matches your Web2 skills to a Web3 role.
-    const hub = addBuilding({ x: (MASJID.x0 + MASJID.x1) / 2, z: 30, w: 11, d: 12, h: 6.4, door: 'px', title: 'Builders Hub', subtitle: 'roles · slang · your path', seed: 31, style: 'pavilion', facade: 'render', floors: 2 })
-    spot('builders', hub.x, hub.z, 2.4, 'Builders Hub', 'Who is who in Web3, the slang everyone uses, and a two-minute quiz that matches your Web2 skills to a Web3 role.', undefined, 'Go in')
   }
+  // Builders Hub (when faith places are off) is built with the rest of the architecture kit, above.
 
   // Walkways: every door gets a paved path to the nearest road or to a path laid before it.
   // Paths are routed around building footprints and the basin, and trees keep off them.
