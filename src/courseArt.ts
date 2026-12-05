@@ -47,6 +47,13 @@ export const SILVER: Stop[] = [[0, '#ffffff'], [0.4, '#dfe5ec'], [0.8, '#97a3b1'
 export const sparkle = (x: number, y: number, s: number, o = 0.9) => `<path d="M${x} ${y - s}Q${x} ${y} ${x + s} ${y}Q${x} ${y} ${x} ${y + s}Q${x} ${y} ${x - s} ${y}Q${x} ${y} ${x} ${y - s}Z" fill="#fff" opacity="${o}"/>`
 export const floor = (d: Defs, x = 60, y = 71, rx = 34) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${rx * 0.14}" fill="${d.rad([[0, '#000', 0.5], [1, '#000', 0]])}"/>`
 
+/** A frosted glass plate: a soft white fill, a cream hairline and a bright top edge. */
+export const glass = (d: Defs, x: number, y: number, w: number, h: number, r = 4, o = 0.1) =>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${d.lin([[0, '#ffffff', o * 1.7], [1, '#ffffff', o * 0.5]])}" stroke="#f1e3b8" stroke-opacity=".4" stroke-width=".7"/>`
+  + `<path d="M${x + r} ${y + 0.5}H${x + w - r}" stroke="#fff" stroke-opacity=".55" stroke-width=".7" stroke-linecap="round"/>`
+/** A cream tick. */
+export const tick = (x: number, y: number, k = 1, c = '#fff', w = 2.2) => `<path d="M${x - 4 * k} ${y}l${3.2 * k} ${3.4 * k}l${5.6 * k} ${-6.6 * k}" fill="none" stroke="${c}" stroke-width="${w * k}" stroke-linecap="round" stroke-linejoin="round"/>`
+
 /** A glossy coin with a thick edge, a raised inner ring and a mark. */
 export function coin(d: Defs, x: number, y: number, r: number, tone: 'gold' | 'silver' | string = 'gold', mark: 'diamond' | '$' | 'G' | 'none' = 'diamond'): string {
   const base = tone === 'gold' ? '#e8b545' : tone === 'silver' ? '#c9d1db' : tone
@@ -275,12 +282,19 @@ const ART: Record<SkillId, ArtCard> = {
       + '<path d="M55 47l4 4 7-7" stroke="#5a3d0c" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
       + sparkle(96, 20, 2.6, 0.6) + sparkle(20, 24, 2, 0.5),
   },
+  // Reading a transfer: a receipt with a sender, a receiver, an amount, a hash and a success mark.
   records: {
-    bg: ['#2a2014', '#5a4426'], glow: '#ffe2a8', pat: 'lines', draw: (d) => floor(d, 60, 70, 34)
-      + `<path d="M24 24c12-4 24-2 36 4v38c-12-6-24-8-36-4z" fill="${d.lin([[0, '#fff8ea'], [1, '#e6d6b4']], 0, 0, 1, 0)}"/>`
-      + `<path d="M96 24c-12-4-24-2-36 4v38c12-6 24-8 36-4z" fill="${d.lin([[0, '#e6d6b4'], [1, '#fff8ea']], 0, 0, 1, 0)}"/>`
-      + [33, 40, 47, 54].map((y) => `<path d="M30 ${y}q12-3 24 1" stroke="#8a7350" stroke-width="1.2" fill="none"/><path d="M66 ${y + 1}q12-4 24-1" stroke="#8a7350" stroke-width="1.2" fill="none"/>`).join('')
-      + `<circle cx="80" cy="56" r="8" fill="${d.rad([[0, '#ff6b5c'], [1, '#9f2a1f']], 0.4, 0.35, 0.8)}"/><path d="M76 56l3 3 6-6" stroke="#ffe2d8" stroke-width="1.6" fill="none" stroke-linecap="round"/>`,
+    bg: ['#24170e', '#5a3a22'], glow: '#ffd27a', pat: 'lines', draw: (d) => {
+      const paper = `M38 8H82V63` + 'l-4.4 4.2l-4.4 -4.2'.repeat(5) + `V8z`
+      const dot = (x: number, c: string) => `<circle cx="${x}" cy="21" r="5" fill="${c}"/><circle cx="${x}" cy="21" r="5" fill="none" stroke="#7a5214" stroke-opacity=".5" stroke-width=".7"/>`
+      return floor(d, 60, 72, 30)
+        + `<path d="${paper}" fill="${d.lin([[0, '#fff9e8'], [1, '#e2d4ae']], 0, 0, 0.3, 1)}" stroke="#a89468" stroke-width=".6"/>`
+        + dot(48, '#e8b545') + dot(72, '#9aa4b4') + '<path d="M54.5 21h11m-3-3l3 3-3 3" fill="none" stroke="#7a5214" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'
+        + coin(d, 60, 38, 7.5, 'gold', 'diamond')
+        + '<path d="M45 52h30M45 57h21" stroke="#a89468" stroke-width="1.6" stroke-linecap="round"/>'
+        + '<circle cx="73" cy="56.5" r="4.6" fill="#2fd38a"/>' + tick(73, 56.5, 0.55, '#fff', 2.4)
+        + sparkle(90, 14, 4) + sparkle(28, 50, 2.6, 0.6)
+    },
   },
   internet: {
     bg: ['#0a1838', '#1a3f7a'], glow: '#6fd3ff', pat: 'hex', draw: (d) => floor(d, 60, 70, 26)
@@ -303,7 +317,15 @@ const ART: Record<SkillId, ArtCard> = {
         + win(66, 12, '#e8b545', '') + coin(d, 86, 30, 7) + sparkle(104, 12, 3.5)
     },
   },
-  w1Boss: { bg: ['#241a08', '#5a4314'], glow: '#ffd76b', pat: 'dots', draw: (d) => floor(d, 60, 66, 22) + trophy(d, '<path d="M60 26l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="#fff8e1"/>') + sparkle(30, 18, 4) + sparkle(92, 26, 3) },
+  // World 1 final: three eras as a podium, 1 then 2 then 3, with the newest crowned.
+  w1Boss: {
+    bg: ['#241a08', '#5a4314'], glow: '#ffd76b', pat: 'dots', draw: (d) => {
+      const step = (x: number, h: number, n: string) => glass(d, x - 12, 70 - h, 24, h, 3, 0.16) + `<text x="${x}" y="${70 - h + 13}" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="11" fill="${d.lin(GOLD, 0, 0, 1, 1)}">${n}</text>`
+      return floor(d, 60, 71, 42) + step(33, 16, '1') + step(60, 27, '2') + step(87, 38, '3')
+        + '<path d="M30 52C42 46 52 44 60 38S78 30 87 22" fill="none" stroke="#ffd76b" stroke-opacity=".55" stroke-width="1" stroke-dasharray="2 2.4" stroke-linecap="round"/>'
+        + coin(d, 87, 22, 8, 'gold', 'diamond') + sparkle(100, 12, 4) + sparkle(24, 26, 2.8, 0.7) + sparkle(70, 14, 2.4, 0.6)
+    },
+  },
   redFlags: {
     bg: ['#2a0e10', '#6a1f22'], glow: '#ff8a7a', pat: 'lines', draw: (d) => floor(d, 54, 70, 26)
       + `<path d="M46 22V60" stroke="#c9d1db" stroke-width="2"/><path d="M46 22c8-4 14 4 24 0v16c-10 4-16-4-24 0z" fill="${d.lin([[0, '#ff6b5c'], [1, '#b8261c']], 0, 0, 1, 1)}"/>`
@@ -315,7 +337,16 @@ const ART: Record<SkillId, ArtCard> = {
       + `<path d="M30 57C34 40 42 30 52 26c-2 10-1 22 4 31z" fill="${d.lin([[0, '#9aa4b0'], [1, '#3a434f']], 0, 0, 1, 1)}"/>`
       + `<ellipse cx="82" cy="58" rx="14" ry="4" fill="#e6d29a"/>` + coin(d, 82, 48, 8) + sparkle(96, 34, 3),
   },
-  w2Boss: { bg: ['#241a08', '#5a4314'], glow: '#ffd76b', pat: 'dots', draw: (d) => floor(d, 60, 66, 22) + trophy(d, shield(d, 60, 32, 0.32, '#c0392b', 'check')) + sparkle(30, 18, 4) + sparkle(92, 26, 3) },
+  // World 2 final: an inbox. Letters fan out, one flagged, the front one checked and safe.
+  w2Boss: {
+    bg: ['#241a08', '#5a4314'], glow: '#ffd76b', pat: 'dots', draw: (d) => {
+      const env = (x: number, y: number, w: number, h: number, rot: number, edge: string) => `<g transform="rotate(${rot} ${x + w / 2} ${y + h / 2})"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${d.lin([[0, '#fff9e8'], [1, '#d8c9a2']], 0, 0, 1, 1)}" stroke="${edge}" stroke-opacity=".7" stroke-width=".8"/><path d="M${x + 1} ${y + 1.5}L${x + w / 2} ${y + h * 0.56}L${x + w - 1} ${y + 1.5}" fill="none" stroke="#a89468" stroke-width=".9" stroke-linejoin="round"/></g>`
+      return floor(d, 60, 72, 40) + env(14, 22, 44, 30, -12, '#ff6b5c') + env(62, 22, 44, 30, 11, '#ffd76b') + env(34, 34, 52, 34, 0, '#2fd38a')
+        + shield(d, 60, 49, 0.36, '#1f8a55', 'check')
+        + '<path d="M22 20l7 12H15z" fill="#e0392b" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><path d="M22 24v4" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="22" cy="30.4" r=".9" fill="#fff"/>'
+        + sparkle(100, 16, 4) + sparkle(18, 60, 2.6, 0.6)
+    },
+  },
   chainBlocks: {
     bg: ['#0c1a2e', '#1f3f66'], glow: '#7fc4ff', pat: 'hex', draw: (d) => floor(d, 60, 70, 40)
       + cube(26, 40, 11, '#3d7fd6') + cube(60, 40, 11, '#3d7fd6', true) + cube(94, 40, 11, '#3d7fd6')
@@ -323,11 +354,19 @@ const ART: Record<SkillId, ArtCard> = {
       + sparkle(60, 20, 4),
   },
   chainTraits: { bg: ['#0e2a1d', '#1f5a3a'], glow: '#9dffb8', pat: 'hex', draw: (d) => floor(d, 60, 70, 24) + shield(d, 60, 38, 1, '#1f8a55', 'chain') + sparkle(86, 18, 3.5) + sparkle(30, 24, 2.5, 0.7) },
+  // Public, private and consortium chains: an open cube, a locked cube and a shared cube, chained together.
   chainTypes: {
-    bg: ['#1a1233', '#43307a'], glow: '#c9b0ff', pat: 'hex', draw: (d) => floor(d, 60, 70, 38)
-      + '<path d="M30 36L60 26L90 36" fill="none" stroke="#d8ccff" stroke-opacity=".6" stroke-dasharray="2 2"/>'
-      + cube(30, 40, 10, '#2fbf8f') + cube(60, 30, 10, '#e8b545', true) + cube(90, 40, 10, '#ff6b8a')
-      + `<circle cx="60" cy="16" r="2" fill="#fff"/>` + sparkle(60, 14, 4),
+    bg: ['#14161c', '#2f3544'], glow: '#ffe08a', pat: 'hex', draw: (d) => {
+      const ring = d.lin(SILVER)
+      return floor(d, 60, 72, 42)
+        + cube(28, 46, 11, '#e8b545', true) + cube(60, 46, 11, '#9aa4b4') + cube(92, 46, 11, '#d9c9a2', true)
+        + [[39, 52], [71, 52]].map(([x, y]) => `<rect x="${x! + 1}" y="${y! - 3}" width="10" height="6" rx="3" fill="none" stroke="${ring}" stroke-width="2"/><rect x="${x! + 7}" y="${y! - 3}" width="10" height="6" rx="3" fill="none" stroke="${ring}" stroke-width="2"/>`).join('')
+        // open: a globe; private: a padlock; consortium: two rings that overlap
+        + '<g fill="none" stroke="#fff3cf" stroke-width="1.5" stroke-linecap="round"><circle cx="28" cy="20" r="6.4"/><ellipse cx="28" cy="20" rx="2.8" ry="6.4"/><path d="M21.6 20h12.8"/></g>'
+        + `<rect x="55" y="19" width="10" height="8" rx="1.8" fill="${d.lin(GOLD, 0, 0, 1, 1)}"/><path d="M57.2 19v-2.6a2.8 2.8 0 0 1 5.6 0V19" fill="none" stroke="#fff3cf" stroke-width="1.5" stroke-linecap="round"/>`
+        + '<g fill="none" stroke="#fff3cf" stroke-width="1.5"><circle cx="88.6" cy="20" r="5"/><circle cx="95.4" cy="20" r="5"/></g>'
+        + sparkle(106, 12, 3.2) + sparkle(14, 62, 2.4, 0.6)
+    },
   },
   chainHistory: {
     bg: ['#20160a', '#4a3416'], glow: '#ffd99a', pat: 'lines', draw: (d) => '<path d="M18 52H102" stroke="#e8b545" stroke-width="2" stroke-dasharray="3 3"/>'
@@ -351,7 +390,18 @@ const ART: Record<SkillId, ArtCard> = {
       + `<rect x="48" y="54" width="24" height="10" rx="2" fill="${d.lin(SILVER)}"/><path d="M48 58h24M48 61h24" stroke="#7b8794"/>`
       + cube(60, 30, 7, '#3d7fd6', true) + sparkle(84, 16, 4) + sparkle(34, 22, 3),
   },
-  w4Boss: { bg: ['#241a08', '#5a4314'], glow: '#ffd76b', pat: 'dots', draw: (d) => floor(d, 60, 66, 22) + trophy(d, '<path d="M54 38l9-9m-1-4a4 4 0 1 0 4 4" stroke="#fff8e1" stroke-width="2.6" fill="none" stroke-linecap="round"/>') + sparkle(30, 18, 4) + sparkle(92, 26, 3) },
+  // World 4 final: pick the right tool. A spanner and a screwdriver crossed, with a checked seal.
+  w4Boss: {
+    bg: ['#241a08', '#5a4314'], glow: '#ffd76b', pat: 'dots', draw: (d) => {
+      const gold = d.lin(GOLD, 0, 0, 1, 1)
+      return floor(d, 60, 71, 38) + glass(d, 20, 12, 80, 54, 8, 0.07)
+        + `<path d="M44 58L74 28" stroke="#6b4a14" stroke-width="9" stroke-linecap="round"/><path d="M44 58L74 28" stroke="${gold}" stroke-width="6.4" stroke-linecap="round"/>`
+        + `<circle cx="77" cy="25" r="11" fill="#6b4a14"/><circle cx="77" cy="25" r="9.6" fill="${gold}"/><path d="M77 25l9-9 3 3-9 9z" fill="#1b1408"/><circle cx="77" cy="25" r="3.2" fill="#1b1408" opacity=".85"/>`
+        + '<path d="M44 58L50 52" stroke="#fff" stroke-opacity=".5" stroke-width="1.4" stroke-linecap="round"/>'
+        + `<path d="M76 58L52 34" stroke="${d.lin(SILVER, 0, 0, 1, 1)}" stroke-width="3.6" stroke-linecap="round"/><path d="M76 58L64 46" stroke="#e9dfc4" stroke-width="7.4" stroke-linecap="round"/><path d="M76 58L64 46" stroke="#8a6a1c" stroke-width="7.4" stroke-opacity=".35" stroke-linecap="round" stroke-dasharray="1.2 2.2"/>`
+        + `<circle cx="90" cy="54" r="9" fill="${gold}"/><circle cx="90" cy="54" r="7" fill="#1b1408"/>` + tick(90, 54, 0.95, '#ffe9a8', 2.1) + sparkle(30, 22, 3.6) + sparkle(104, 18, 2.6, 0.7)
+    },
+  },
   earnWays: {
     bg: ['#0e2a1d', '#1f5a3a'], glow: '#ffe08a', pat: 'dots', draw: (d) => {
       const pod = (x: number, h: number) => `<rect x="${x - 13}" y="${70 - h}" width="26" height="${h}" rx="2" fill="${d.lin([[0, '#e8ecf2'], [1, '#9aa4b0']])}"/>`
@@ -384,17 +434,29 @@ const ART: Record<SkillId, ArtCard> = {
       + '<path d="M54 48C66 48 70 30 84 26M54 52C68 54 74 46 92 46" stroke="#ffd27a" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M80 22l6 4-6 4M88 42l6 4-6 4" stroke="#ffd27a" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
       + coin(d, 40, 34, 7) + sparkle(98, 20, 3),
   },
+  // Builder paths: code at the root, branching to an app, a bot and a funded grant.
   builderPaths: {
-    bg: ['#1a1d24', '#3a4150'], glow: '#ffb35c', pat: 'grid', draw: (d) => floor(d, 60, 70, 30)
-      + '<path d="M36 26L22 40l14 14M84 26l14 14-14 14" stroke="#ffb35c" stroke-opacity=".3" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
-      + '<path d="M36 26L22 40l14 14M84 26l14 14-14 14" stroke="#ffd9a8" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M66 18L54 62" stroke="#ffd9a8" stroke-width="4" stroke-linecap="round"/>'
-      + sparkle(60, 12, 3.5),
+    bg: ['#1a1d24', '#3a4150'], glow: '#ffb35c', pat: 'grid', draw: (d) => {
+      return floor(d, 60, 72, 40) + glass(d, 42, 8, 36, 24, 6, 0.14)
+        + '<path d="M54 15l-5 5 5 5M66 15l5 5-5 5" fill="none" stroke="#ffd9a8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M62 14l-4 12" stroke="#ffd9a8" stroke-width="2" stroke-linecap="round"/>'
+        + '<path d="M60 32V40M60 40C60 48 28 44 28 50M60 40V50M60 40C60 48 92 44 92 50" fill="none" stroke="#ffb35c" stroke-width="1.4" stroke-dasharray="2 2.4" stroke-linecap="round"/>'
+        // an app (phone), a bot, and a grant coin
+        + glass(d, 21.5, 50, 13, 19, 3, 0.2) + '<rect x="24" y="54" width="8" height="4.4" rx="1" fill="#ffd9a8" opacity=".85"/><circle cx="28" cy="63" r="2" fill="#fff3cf"/>'
+        + glass(d, 51, 50, 18, 16, 4, 0.2) + '<circle cx="56.4" cy="57" r="1.9" fill="#ffd9a8"/><circle cx="63.6" cy="57" r="1.9" fill="#ffd9a8"/><path d="M56 62h8" stroke="#fff3cf" stroke-width="1.2" stroke-linecap="round"/><path d="M60 50v-3" stroke="#ffd9a8" stroke-width="1.2"/><circle cx="60" cy="46" r="1.3" fill="#ffd9a8"/>'
+        + coin(d, 92, 58, 8.5, 'gold', '$') + sparkle(104, 16, 3.4) + sparkle(16, 22, 2.6, 0.7)
+    },
   },
   w5Boss: {
-    bg: ['#241a08', '#5a4314'], glow: '#ffd76b', pat: 'dots', draw: (d) => floor(d, 60, 70, 26)
-      + `<circle cx="60" cy="40" r="24" fill="${d.lin(GOLD, 0, 0, 1, 1)}"/><circle cx="60" cy="40" r="19" fill="${d.rad([[0, '#fff8e8'], [1, '#e6d6b4']])}"/>`
-      + '<path d="M60 23l4 17-4 17-4-17z" fill="#c0392b"/><path d="M60 40l4 0-4 17-4-17z" fill="#5d6875"/><path d="M43 40l17-3 17 3-17 3z" fill="#8a93a8" opacity=".6"/><circle cx="60" cy="40" r="2.5" fill="#7a5214"/>'
-      + '<path d="M44 30a19 19 0 0 1 12-8" stroke="#fff" stroke-opacity=".7" stroke-width="2" fill="none" stroke-linecap="round"/>' + sparkle(92, 18, 4),
+    bg: ['#241a08', '#5a4314'], glow: '#ffd76b', pat: 'dots', draw: (d) => {
+      const gold = d.lin(GOLD, 0, 0, 1, 1)
+      return floor(d, 60, 72, 40) + glass(d, 16, 12, 88, 56, 8, 0.08)
+        + '<path d="M16 28H104M16 46H104M42 12V68M74 12V68" stroke="#f1e3b8" stroke-opacity=".08" stroke-width=".6"/>'
+        + '<path d="M28 58C38 34 50 66 60 44S78 40 88 24" fill="none" stroke="#6b4a14" stroke-width="3.6" stroke-linecap="round"/>'
+        + `<path d="M28 58C38 34 50 66 60 44S78 40 88 24" fill="none" stroke="${gold}" stroke-width="2" stroke-linecap="round" stroke-dasharray="0.1 4.6"/>`
+        + '<circle cx="28" cy="58" r="3.4" fill="#fff8e6" stroke="#c8912e" stroke-width="1.2"/><circle cx="60" cy="44" r="2.4" fill="#fff8e6" stroke="#c8912e" stroke-width="1"/>'
+        + '<path d="M88 26V9" stroke="#e9dfc4" stroke-width="1.6" stroke-linecap="round"/><path d="M88 9l13 4.6L88 18z" fill="#e0392b"/><path d="M88 9l13 4.6-13 .8z" fill="#fff" opacity=".25"/>'
+        + sparkle(26, 22, 3.4) + sparkle(100, 52, 2.8, 0.7)
+    },
   },
   wallets: {
     bg: ['#24170e', '#5a3a22'], glow: '#ffd27a', pat: 'lines', draw: (d) => floor(d, 58, 70, 34)
@@ -446,10 +508,10 @@ const ART: Record<SkillId, ArtCard> = {
   },
 }
 
-/** Draws one picture. Cards (Campus, Careers) fill their 3:2 frame. The lesson hero is a wide banner, so it shows
- *  the whole subject (nothing cropped top and bottom) and carries the backdrop out to the sides. Every backdrop is
- *  pulled toward the game's black so the set reads as one family: black ground, a warm spotlight, cream and gold
- *  highlights. */
+/** Draws one picture. Cards (Campus, Careers, Life skills tiles) fill their 3:2 frame. The lesson hero is a wide
+ *  banner, so it shows the whole subject (nothing cropped top and bottom) and carries the backdrop out to the
+ *  sides. Every backdrop is pulled toward the game's black so the set reads as one family: black ground, a warm
+ *  spotlight, cream and gold highlights. */
 export function renderArt(a: ArtCard, cls: string): HTMLElement {
   const hero = cls === 'lx-hero' || cls === 'xl-hero'
   const d = new Defs()
@@ -461,7 +523,7 @@ export function renderArt(a: ArtCard, cls: string): HTMLElement {
   const w = document.createElement('div'); w.className = cls; w.setAttribute('aria-hidden', 'true')
   const x0 = hero ? -90 : 0, wd = hero ? 300 : 120
   const view = hero ? '0 8 120 64' : '0 0 120 80'
-  w.innerHTML = `<svg viewBox="${view}" preserveAspectRatio="${hero ? 'xMidYMid meet' : 'xMidYMid slice'}">${d.out()}<rect x="${x0}" width="${wd}" height="80" fill="${back}"/><rect class="ca-pat" x="${x0 - 14}" y="-14" width="${wd + 28}" height="108" fill="${pat}"/><ellipse class="ca-glow" cx="60" cy="40" rx="${hero ? 70 : 54}" ry="40" fill="${glow}"/><g class="ca-body">${body}</g><rect x="${x0}" width="${wd}" height="80" fill="${vignette}"/><path d="M${x0} 0H${x0 + wd}V22C80 30 40 14 ${x0} 26Z" fill="#fff" opacity=".04"/></svg>`
+  w.innerHTML = `<svg viewBox="${view}" preserveAspectRatio="${hero ? 'xMidYMid meet' : 'xMidYMid slice'}">${d.out()}<rect x="${x0}" y="${hero ? 0 : 0}" width="${wd}" height="80" fill="${back}"/><rect class="ca-pat" x="${x0 - 14}" y="-14" width="${wd + 28}" height="108" fill="${pat}"/><ellipse class="ca-glow" cx="60" cy="40" rx="${hero ? 70 : 54}" ry="40" fill="${glow}"/><g class="ca-body">${body}</g><rect x="${x0}" width="${wd}" height="80" fill="${vignette}"/><path d="M${x0} 0H${x0 + wd}V22C80 30 40 14 ${x0} 26Z" fill="#fff" opacity=".04"/></svg>`
   return w
 }
 
@@ -469,12 +531,15 @@ export function courseArt(id: SkillId, cls = 'lx-art'): HTMLElement {
   return renderArt(ART[id] ?? ART.spot, cls)
 }
 
+/** Grants and hackathons: the gold trophy with a star (it used to be World 1's final picture). */
+const GRANT_ART: ArtCard = { bg: ['#241a08', '#5a4314'], glow: '#ffd76b', pat: 'dots', draw: (d) => floor(d, 60, 66, 22) + trophy(d, '<path d="M60 26l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="#fff8e1"/>') + sparkle(30, 18, 4) + sparkle(92, 26, 3) }
+
 /** The picture for a career track: the course art closest to that kind of work. */
 const TRACK_ART: Record<string, SkillId> = {
   trading: 'spot', investing: 'moneyPaths', defi: 'defi', airdrops: 'airdrops', infofi: 'content', nfts: 'nfts', gaming: 'apps',
-  content: 'content', jobs: 'web2Skill', building: 'building', daos: 'daos', grants: 'w1Boss', infra: 'chainBlocks', business: 'custody', ai: 'agents', scams: 'scams',
+  content: 'content', jobs: 'web2Skill', building: 'building', daos: 'daos', grants: 'w4Boss', infra: 'chainBlocks', business: 'custody', ai: 'agents', scams: 'scams',
 }
-export function careerArt(track: string, cls = 'cr-art'): HTMLElement { return courseArt(TRACK_ART[track] ?? 'useCases', cls) }
+export function careerArt(track: string, cls = 'cr-art'): HTMLElement { return track === 'grants' ? renderArt(GRANT_ART, cls) : courseArt(TRACK_ART[track] ?? 'useCases', cls) }
 
 /** A real photo or diagram for the course (Wikimedia Commons, credited under it); the drawn art when there is none. */
 /** The picture at the top of a lesson: the course's own original illustration (the same art as its Campus
