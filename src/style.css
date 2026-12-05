@@ -6712,3 +6712,8 @@ html[data-ui='light'] body :is(#sheet, #nav.cc) .nd-tile.low .nd-tstat { color: 
 html[data-ui='light'] body :is(#sheet, #nav.cc) .nd-track { background: rgba(40, 32, 20, 0.1); }
 html[data-ui='light'] body :is(#sheet, #nav.cc) .nd-hero.inspired .nd-words > strong { color: #0b8a4f; }
 html[data-ui='light'] body :is(#sheet, #nav.cc) .nd-hero.low .nd-words > strong { color: #c0462a; }
+
+/* ---------- Lesson art frame (courseArt.ts): a fine cream-gold hairline inside every picture ---------- */
+html body .lx-card .lx-art::before, html body .lx-hero::after { content: ''; position: absolute; inset: 4px; border-radius: 9px; border: 1px solid rgba(233, 207, 142, 0.2); pointer-events: none; z-index: 1; }
+html body .lx-hero { position: relative; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32), inset 0 0 0 1px rgba(233, 207, 142, 0.16); }
+html body .lx-hero::after { inset: 5px; border-radius: 10px; }
