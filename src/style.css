@@ -6666,3 +6666,27 @@ html[data-ui='light'] .dish-text b { color: #17140e; } html[data-ui='light'] .di
 .mg-tk.ok { border-color: #17f790; color: #17f790; }
 .mg-st.mg-need { border-color: rgba(217,178,106,.85); box-shadow: 0 0 0 1px rgba(217,178,106,.35), 0 0 14px rgba(217,178,106,.22); }
 @media (max-width: 480px) { .mg-shift .mg-st:not(.mg-wide) .mg-three button { font-size: 11px; letter-spacing: -0.2px; } }
+/* Skill Passport (Career > Passport): gold stamps on the black card, cream type. */
+.sp-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 16px; border: 1px solid rgba(217,178,106,.45); background: linear-gradient(160deg, rgba(217,178,106,.16), rgba(255,255,255,.03)); }
+.sp-who { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sp-who small { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #d9b26a; }
+.sp-who strong { font-size: 18px; color: #f5f2ea; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-handle { font-size: 12px; color: #b8b0a2; }
+.sp-count { display: flex; align-items: baseline; gap: 1px; color: #d9b26a; }
+.sp-count b { font-size: 30px; line-height: 1; }
+.sp-count small { font-size: 13px; opacity: .8; }
+.sp-world { margin: 16px 0 6px; font-size: 13px; color: #b8b0a2; font-weight: 600; }
+.sp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.sp-stamp { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.05); border: 1px solid rgba(217,178,106,.3); }
+.sp-stamp.sp-open { border-color: rgba(255,255,255,.12); }
+.sp-seal { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 2px dashed #d9b26a; color: #d9b26a; font-size: 16px; }
+.sp-open .sp-seal { border-color: rgba(255,255,255,.25); color: #b8b0a2; }
+.sp-stamp-words { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.sp-stamp-words strong { font-size: 14px; color: #f5f2ea; }
+.sp-stamp-words small { font-size: 12px; color: #b8b0a2; }
+.sp-sol { margin-top: 18px; padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.03); }
+.sp-sol h3 { margin: 0 0 6px; color: #f5f2ea; }
+.sp-sol-price { margin: 0; color: #f5f2ea; }
+.sp-sol-price b { margin-left: 4px; }
+.sp-up { color: #7fd99a; }
+.sp-down { color: #ff8a80; }

@@ -9,6 +9,7 @@ import { COURSES } from './courses.ts'
 import { TRACKS, JOBS, JOB_LEVELS, JOB_XP_PER_LEVEL, WEEKLY_POOL, SEASON, RANKS_LADDER, RANK_STEPS, DISCLAIMER, type TaskKind } from './careerData.ts'
 import { schedule } from './events.ts'
 import { courseArt, careerArt } from './courseArt.ts'
+import { renderPassport } from './skillPassport.ts'
 
 type FeedPost = { at: number; text: string; go?: string }
 type Career = {
@@ -180,7 +181,7 @@ export function renderCareer(root: HTMLElement, go: (to: string) => void, onPins
   const s = getSave()
   const tabs = el('div', '', 'cr-tabs')
   const body = el('div', '', 'cr-body')
-  const T: Array<[string, string]> = [['courses', 'Lessons'], ['paths', 'Careers'], ['overview', 'Progress'], ['history', 'History'], ['weekly', 'Weekly'], ['jobs', 'Jobs']]
+  const T: Array<[string, string]> = [['courses', 'Lessons'], ['paths', 'Careers'], ['overview', 'Progress'], ['passport', 'Passport'], ['history', 'History'], ['weekly', 'Weekly'], ['jobs', 'Jobs']]
   for (const [id, label] of T) { const b = btn(label, () => renderCareer(root, go, onPins, id), 'cr-tab' + (id === tab ? ' on' : '')); tabs.append(b) }
   root.replaceChildren(tabs, body)
   // The open tab is always fully in view in the scrolling strip.
@@ -209,6 +210,7 @@ export function renderCareer(root: HTMLElement, go: (to: string) => void, onPins
     return
   }
   if (tab === 'history') { renderFeed(body, go); return }
+  if (tab === 'passport') { renderPassport(body, go); return }
   if (tab === 'overview') {
     const passed = SKILL_ORDER.filter((id) => s.skills[id]?.passed)
     if (upgradeCard) body.append(upgradeCard())
