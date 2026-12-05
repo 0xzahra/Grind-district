@@ -6127,6 +6127,9 @@ html body img.sd-pic-real, html body img.ac-pic-real { background: #ffffff; obje
 .ch-facts { padding: 0; }
 .ch-keys { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .ch-keys .an-learn { margin: 0; }
+.ch-learn { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 16px; border: 1px solid rgba(214, 178, 94, 0.55); background: linear-gradient(160deg, rgba(214, 178, 94, 0.14), rgba(214, 178, 94, 0.04)); }
+.ch-learn .gm-kick { margin: 0; }
+#gd-modal .ch-lesson { width: 100%; min-height: 46px; text-align: left; font-size: 15px; }
 .ch-site { font-size: 13px; font-weight: 700; color: inherit; opacity: 0.8; }
 .bh-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .bh-tab { padding: 10px 6px; border-radius: 12px; border: 1px solid rgba(127, 127, 127, 0.28); background: rgba(127, 127, 127, 0.08); color: inherit; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
