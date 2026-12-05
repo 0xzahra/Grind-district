@@ -7,7 +7,7 @@ import type { SkillId } from './logic.ts'
 type Stop = [number, string, number?]
 let seq = 0
 /** Gradient and pattern definitions for one picture (ids are unique per picture, so many can share a page). */
-class Defs {
+export class Defs {
   private id = `ca${++seq}`
   private n = 0
   private parts: string[] = []
@@ -35,20 +35,20 @@ class Defs {
 }
 
 // ---------------------------------------------------------------- materials
-const mix = (a: string, b: string, t: number) => {
+export const mix = (a: string, b: string, t: number) => {
   const p = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))
   const x = p(a), y = p(b)
   return '#' + x.map((v, i) => Math.round(v + (y[i]! - v) * t).toString(16).padStart(2, '0')).join('')
 }
-const lighten = (c: string, t: number) => mix(c, '#ffffff', t)
-const darken = (c: string, t: number) => mix(c, '#000000', t)
-const GOLD: Stop[] = [[0, '#fff6d6'], [0.35, '#f2c75c'], [0.72, '#c8912e'], [1, '#7a5214']]
-const SILVER: Stop[] = [[0, '#ffffff'], [0.4, '#dfe5ec'], [0.8, '#97a3b1'], [1, '#5d6875']]
-const sparkle = (x: number, y: number, s: number, o = 0.9) => `<path d="M${x} ${y - s}Q${x} ${y} ${x + s} ${y}Q${x} ${y} ${x} ${y + s}Q${x} ${y} ${x - s} ${y}Q${x} ${y} ${x} ${y - s}Z" fill="#fff" opacity="${o}"/>`
-const floor = (d: Defs, x = 60, y = 71, rx = 34) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${rx * 0.14}" fill="${d.rad([[0, '#000', 0.5], [1, '#000', 0]])}"/>`
+export const lighten = (c: string, t: number) => mix(c, '#ffffff', t)
+export const darken = (c: string, t: number) => mix(c, '#000000', t)
+export const GOLD: Stop[] = [[0, '#fff6d6'], [0.35, '#f2c75c'], [0.72, '#c8912e'], [1, '#7a5214']]
+export const SILVER: Stop[] = [[0, '#ffffff'], [0.4, '#dfe5ec'], [0.8, '#97a3b1'], [1, '#5d6875']]
+export const sparkle = (x: number, y: number, s: number, o = 0.9) => `<path d="M${x} ${y - s}Q${x} ${y} ${x + s} ${y}Q${x} ${y} ${x} ${y + s}Q${x} ${y} ${x - s} ${y}Q${x} ${y} ${x} ${y - s}Z" fill="#fff" opacity="${o}"/>`
+export const floor = (d: Defs, x = 60, y = 71, rx = 34) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${rx * 0.14}" fill="${d.rad([[0, '#000', 0.5], [1, '#000', 0]])}"/>`
 
 /** A glossy coin with a thick edge, a raised inner ring and a mark. */
-function coin(d: Defs, x: number, y: number, r: number, tone: 'gold' | 'silver' | string = 'gold', mark: 'diamond' | '$' | 'G' | 'none' = 'diamond'): string {
+export function coin(d: Defs, x: number, y: number, r: number, tone: 'gold' | 'silver' | string = 'gold', mark: 'diamond' | '$' | 'G' | 'none' = 'diamond'): string {
   const base = tone === 'gold' ? '#e8b545' : tone === 'silver' ? '#c9d1db' : tone
   const face = d.rad([[0, lighten(base, 0.7)], [0.55, base], [1, darken(base, 0.35)]], 0.35, 0.3, 0.85)
   const edge = darken(base, 0.45)
@@ -63,7 +63,7 @@ function coin(d: Defs, x: number, y: number, r: number, tone: 'gold' | 'silver' 
     + `<path d="M${x - r * 0.72} ${y - r * 0.2}A${r * 0.78} ${r * 0.78} 0 0 1 ${x - r * 0.1} ${y - r * 0.75}" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="${r * 0.1}" stroke-linecap="round"/>`
 }
 /** A stack of coins seen from the side (ellipses), `n` high. */
-function stack(d: Defs, x: number, y: number, r: number, n: number, tone = '#e8b545'): string {
+export function stack(d: Defs, x: number, y: number, r: number, n: number, tone = '#e8b545'): string {
   const side = d.lin([[0, darken(tone, 0.4)], [0.5, lighten(tone, 0.2)], [1, darken(tone, 0.5)]], 0, 0, 1, 0)
   let s = ''
   for (let i = 0; i < n; i++) {
@@ -75,7 +75,7 @@ function stack(d: Defs, x: number, y: number, r: number, n: number, tone = '#e8b
   return s + `<ellipse cx="${x}" cy="${top}" rx="${r}" ry="${r * 0.34}" fill="${d.rad([[0, lighten(tone, 0.6)], [1, tone]], 0.4, 0.35, 0.8)}"/><ellipse cx="${x}" cy="${top}" rx="${r * 0.7}" ry="${r * 0.22}" fill="none" stroke="${darken(tone, 0.35)}" stroke-opacity=".5" stroke-width=".6"/>`
 }
 /** An isometric cube (top light, left mid, right dark). */
-function cube(x: number, y: number, s: number, c: string, glow = false): string {
+export function cube(x: number, y: number, s: number, c: string, glow = false): string {
   const h = s * 0.58
   return `<path d="M${x} ${y - h}L${x + s} ${y - h / 2}L${x} ${y}L${x - s} ${y - h / 2}Z" fill="${lighten(c, 0.35)}"/>`
     + `<path d="M${x - s} ${y - h / 2}L${x} ${y}L${x} ${y + s * 1.05}L${x - s} ${y + s * 1.05 - h / 2}Z" fill="${c}"/>`
@@ -83,7 +83,7 @@ function cube(x: number, y: number, s: number, c: string, glow = false): string 
     + `<path d="M${x} ${y - h}L${x + s} ${y - h / 2}L${x} ${y}L${x - s} ${y - h / 2}Z" fill="none" stroke="#fff" stroke-opacity="${glow ? 0.8 : 0.35}" stroke-width=".7"/>`
 }
 /** A bevelled shield with a mark inside. */
-function shield(d: Defs, x: number, y: number, s: number, c: string, mark: 'check' | 'chain' | 'bang' | 'star' = 'check'): string {
+export function shield(d: Defs, x: number, y: number, s: number, c: string, mark: 'check' | 'chain' | 'bang' | 'star' = 'check'): string {
   const P = (k: number) => `M${x} ${y - 26 * k}L${x + 22 * k} ${y - 18 * k}V${y - 2 * k}C${x + 22 * k} ${y + 14 * k} ${x + 11 * k} ${y + 23 * k} ${x} ${y + 28 * k}C${x - 11 * k} ${y + 23 * k} ${x - 22 * k} ${y + 14 * k} ${x - 22 * k} ${y - 2 * k}V${y - 18 * k}Z`
   const inner = mark === 'check' ? `<path d="M${x - 9 * s} ${y + 1 * s}l${7 * s} ${7 * s}l${12 * s} ${-14 * s}" fill="none" stroke="#fff" stroke-width="${4.5 * s}" stroke-linecap="round" stroke-linejoin="round"/>`
     : mark === 'bang' ? `<path d="M${x} ${y - 13 * s}V${y + 4 * s}" stroke="#fff" stroke-width="${5 * s}" stroke-linecap="round"/><circle cx="${x}" cy="${y + 12 * s}" r="${3 * s}" fill="#fff"/>`
@@ -96,7 +96,7 @@ function shield(d: Defs, x: number, y: number, s: number, c: string, mark: 'chec
     + inner
 }
 /** A golden trophy with an emblem on the cup. */
-function trophy(d: Defs, emblem: string): string {
+export function trophy(d: Defs, emblem: string): string {
   const g = d.lin(GOLD, 0, 0, 1, 1)
   return `<path d="M44 20h32v8c0 12-7 20-16 20s-16-8-16-20z" fill="${g}"/>`
     + '<path d="M44 23h-7c0 9 4 14 10 15M76 23h7c0 9-4 14-10 15" fill="none" stroke="#e2ac3c" stroke-width="3" stroke-linecap="round"/>'
@@ -105,8 +105,8 @@ function trophy(d: Defs, emblem: string): string {
     + emblem
 }
 
-type Card = { bg: [string, string]; glow: string; pat: 'dots' | 'grid' | 'hex' | 'lines'; draw: (d: Defs) => string }
-const ART: Record<SkillId, Card> = {
+export type ArtCard = { bg: [string, string]; glow: string; pat: 'dots' | 'grid' | 'hex' | 'lines'; draw: (d: Defs) => string }
+const ART: Record<SkillId, ArtCard> = {
   spot: {
     bg: ['#0b1f33', '#123d4f'], glow: '#2fd38a', pat: 'grid', draw: (d) => {
       const candles = [[24, 50, 42, 54, 1], [33, 44, 36, 47, 0], [42, 46, 40, 50, 1], [51, 38, 33, 41, 1], [60, 40, 37, 44, 0], [69, 31, 26, 35, 1], [78, 33, 29, 37, 0], [87, 24, 19, 28, 1], [96, 18, 13, 22, 1]] as const
@@ -446,17 +446,27 @@ const ART: Record<SkillId, Card> = {
   },
 }
 
-export function courseArt(id: SkillId, cls = 'lx-art'): HTMLElement {
-  const a = ART[id] ?? ART.spot
+/** Draws one picture. Cards (Campus, Careers) fill their 3:2 frame. The lesson hero is a wide banner, so it shows
+ *  the whole subject (nothing cropped top and bottom) and carries the backdrop out to the sides. Every backdrop is
+ *  pulled toward the game's black so the set reads as one family: black ground, a warm spotlight, cream and gold
+ *  highlights. */
+export function renderArt(a: ArtCard, cls: string): HTMLElement {
+  const hero = cls === 'lx-hero' || cls === 'xl-hero'
   const d = new Defs()
-  const back = d.lin([[0, a.bg[0]], [1, a.bg[1]]], 0, 0, 1, 1)
+  const back = d.lin([[0, mix(a.bg[0], '#08090b', 0.42)], [1, mix(a.bg[1], '#08090b', 0.34)]], 0, 0, 1, 1)
   const pat = d.pattern(a.pat)
-  const glow = d.rad([[0, a.glow, 0.55], [0.55, a.glow, 0.12], [1, a.glow, 0]])
-  const vignette = d.rad([[0.55, '#000', 0], [1, '#000', 0.45]], 0.5, 0.45, 0.75)
+  const glow = d.rad([[0, mix(a.glow, '#ffe9b0', 0.25), 0.5], [0.55, a.glow, 0.1], [1, a.glow, 0]])
+  const vignette = d.rad([[0.5, '#000', 0], [1, '#000', 0.55]], 0.5, 0.45, 0.75)
   const body = a.draw(d)
   const w = document.createElement('div'); w.className = cls; w.setAttribute('aria-hidden', 'true')
-  w.innerHTML = `<svg viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice">${d.out()}<rect width="120" height="80" fill="${back}"/><rect class="ca-pat" x="-14" y="-14" width="148" height="108" fill="${pat}"/><ellipse class="ca-glow" cx="60" cy="40" rx="54" ry="40" fill="${glow}"/><g class="ca-body">${body}</g><rect width="120" height="80" fill="${vignette}"/><path d="M0 0H120V22C80 30 40 14 0 26Z" fill="#fff" opacity=".05"/></svg>`
+  const x0 = hero ? -90 : 0, wd = hero ? 300 : 120
+  const view = hero ? '0 8 120 64' : '0 0 120 80'
+  w.innerHTML = `<svg viewBox="${view}" preserveAspectRatio="${hero ? 'xMidYMid meet' : 'xMidYMid slice'}">${d.out()}<rect x="${x0}" width="${wd}" height="80" fill="${back}"/><rect class="ca-pat" x="${x0 - 14}" y="-14" width="${wd + 28}" height="108" fill="${pat}"/><ellipse class="ca-glow" cx="60" cy="40" rx="${hero ? 70 : 54}" ry="40" fill="${glow}"/><g class="ca-body">${body}</g><rect x="${x0}" width="${wd}" height="80" fill="${vignette}"/><path d="M${x0} 0H${x0 + wd}V22C80 30 40 14 ${x0} 26Z" fill="#fff" opacity=".04"/></svg>`
   return w
+}
+
+export function courseArt(id: SkillId, cls = 'lx-art'): HTMLElement {
+  return renderArt(ART[id] ?? ART.spot, cls)
 }
 
 /** The picture for a career track: the course art closest to that kind of work. */
