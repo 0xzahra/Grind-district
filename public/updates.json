@@ -1048,6 +1048,12 @@
       "body": "There are no public chat bubbles over players any more. To talk to someone, open Messages and send them a private message.",
       "go": "messages",
       "push": false
+    },
+    {
+      "id": "u1207-chapter-one",
+      "title": "New: Chapter One",
+      "body": "A new opening screen with a drifting dusk city, a title that assembles when you touch it, and a peek at the CV and certificate you can earn. You can play as a guest, or sign in. Replay it from the title card.",
+      "push": false
     }
   ]
 }

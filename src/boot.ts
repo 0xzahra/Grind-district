@@ -11,6 +11,7 @@ import '@fontsource-variable/inter/index.css'
 import '@fontsource/outfit/latin-700.css'
 import '@fontsource/outfit/latin-800.css'
 import { mountMenu, hasAccountSession } from './menu.ts'
+import { mountEntry } from './entry.ts'
 import { loadSave } from './state.ts'
 import { startTracking } from './track.ts'
 import { startJourney, step } from './journey.ts'
@@ -261,6 +262,7 @@ startJourney()
 startTracking()
 
 mountMenu(() => { void begin() })
+mountEntry({ enter: () => { void begin() }, signedIn: hasAccountSession })
 
 // After a WebGL failure reload: auto-retry enter once (no dead-end "city could not open").
 try {
