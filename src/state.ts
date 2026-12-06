@@ -296,8 +296,15 @@ export function addReputation(n: number, label: string, detail: string): void {
 function log(kind: Activity['kind'], label: string, detail: string): void {
   for (const fn of activityHooks) { try { fn(kind, label, detail) } catch { /* a listener never breaks the log */ } }
   save.activities.unshift({ id: makeId(), at: Date.now(), kind, label, detail })
-  if (save.activities.length > 40) save.activities.length = 40
+  // Keep the newest 40, but never drop a paid unlock that ownership is read from (Free Will was lost after 40 more
+  // entries, so the $100 upgrade stopped working on any other device or after a cleared browser).
+  while (save.activities.length > 40) {
+    let i = save.activities.length - 1
+    while (i > 0 && STICKY_LABELS.has(save.activities[i]!.label)) i--
+    save.activities.splice(i, 1)
+  }
 }
+const STICKY_LABELS = new Set(['Unlocked Free Will'])
 
 export function subscribe(listener: Listener): () => void {
   listeners.add(listener)

@@ -25,6 +25,7 @@ export function buyFreeWill(): { ok: boolean; message: string } {
   const r = spendInGame(FREE_WILL_PRICE, LABEL, 'Residents live their own day; you keep earning while away (up to 8 h).')
   if (!r.ok) return r
   try { localStorage.setItem(ownKey(), '1') } catch { /* private mode */ }
+  markSeen()
   window.dispatchEvent(new Event('gd:freewill'))
   return { ok: true, message: `Free Will unlocked for ${money(FREE_WILL_PRICE)} in-game.` }
 }
@@ -33,8 +34,11 @@ export function buyFreeWill(): { ok: boolean; message: string } {
 export function settleAway(now = Date.now()): string | null {
   let last = 0
   try { last = Number(localStorage.getItem(seenKey()) ?? 0) } catch { /* */ }
+  // Not owned (or the account's save has not loaded yet): leave the last-seen time alone so the away hours are
+  // still there once ownership is known.
+  if (!ownsFreeWill()) return null
   markSeen(now)
-  if (!last || !ownsFreeWill()) return null
+  if (!last) return null
   const hours = Math.min(MAX_AWAY_H, (now - last) / 36e5)
   if (hours < 0.25) return null
   const job = JOBS.find((j) => j.id === getCareer().job)

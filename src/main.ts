@@ -63,7 +63,7 @@ import { createCrowd, label as nameLabel, type CrowdInfo } from './npcs.ts'
 import { CITIZENS } from './citizens.ts'
 import { blocked, CITY_LIMIT, PLAYER_R, resolveCollision, walkable, walkPockets, type Obstacle } from './physics.ts'
 import { autoPerformance, integratedGpu, liteOn, noteGpu, noteStruggling, setLiteNow } from './deviceTier.ts'
-import { onActivity, subscribe, setTime, getSave, balanceSplit, loadSave, rememberPlace, rememberHome, setGraphics, tickMarket, spendInGame, bonusXp, isAccountBound } from './state.ts'
+import { onActivity, subscribe, setTime, getSave, balanceSplit, loadSave, rememberPlace, rememberHome, setGraphics, tickMarket, spendInGame, bonusXp, isAccountBound, slotKey } from './state.ts'
 import { mountUi, applyDriveAlpha } from './ui.ts'
 import { claimDaily, loginState } from './luxury.ts'
 import { createWorld, districtName, type Hotspot } from './world.ts'
@@ -1827,10 +1827,15 @@ const apiAgents = createRemoteAgents(scene)
   // Free Will upgrade: residents live their own day; your character keeps earning while you are away.
   crowd.setFreeWill(ownsFreeWill())
   window.addEventListener('gd:freewill', () => crowd.setFreeWill(ownsFreeWill()))
-  const awayCheck = () => { const line = settleAway(); if (line) notify('While you were away', line, `away-${Date.now()}`, 'balance') }
+  // The away pay is settled once per signed-in save before "last seen" is moved on. On a cold open the account
+  // (and its save) can arrive after this code first runs; marking "seen" before settling wiped the hours away,
+  // which is why Free Will often paid nothing.
+  let settledFor = ''
+  const awayCheck = () => { const line = settleAway(); settledFor = ownsFreeWill() ? slotKey() : ''; if (line) notify('While you were away', line, `away-${Date.now()}`, 'balance') }
+  const seenNow = () => { if (settledFor !== slotKey()) awayCheck(); else markSeen() }
   window.setTimeout(awayCheck, 4000)
-  window.setInterval(() => { if (document.visibilityState === 'visible') markSeen() }, 30_000)
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') markSeen(); else awayCheck() })
+  window.setInterval(() => { if (document.visibilityState === 'visible') seenNow() }, 30_000)
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') seenNow(); else awayCheck() })
   // Back from a locked screen or another app: many phones quietly wipe what the GPU drew once (the reflected light
   // every surface gets) without reporting a lost context, and the city came back dark under a bright sky. Draw it
   // again whenever the game returns after a few seconds away, on the next frame (cheap, and only then).
@@ -1852,7 +1857,7 @@ const apiAgents = createRemoteAgents(scene)
   const noteHome = () => { if (homeRestored) rememberHome(atHome()?.home ?? null) }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') noteHome() })
   window.addEventListener('pagehide', noteHome)
-  window.addEventListener('pagehide', () => markSeen())
+  window.addEventListener('pagehide', () => seenNow())
   // Free Will lives on the Needs & mood page now (the owner's call, 2 Dec), at $100 in-game.
   const freeWillCard = () => {
     const card = el('div', '', 'cr-card fw-card')
