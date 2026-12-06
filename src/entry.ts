@@ -10,6 +10,8 @@ const USE_PERMANENT_ENTRY_SEEN = false
 // Kept, switched off: the builder jargon line, the old one-liner and the side-by-side guest and Sign in pair.
 const SHOW_BUILDER_LINE = false
 const SHOW_OLD_ONE_LINER = false
+// Kept, switched off (Zahra, 7 Dec): the "Chapter One" label and any world numbering. Entry shows the logo and one line only.
+const SHOW_CHAPTER_LABEL = false
 const SEEN = 'gd.entrySeen'
 const TITLE = 'GRIND DISTRICT'
 function entrySeen(): boolean { try { return localStorage.getItem(SEEN) === '1' } catch { return false } }
@@ -29,11 +31,11 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
   const root = document.createElement('section')
   root.id = 'entry'
   root.hidden = true
-  root.setAttribute('aria-label', 'Chapter One')
+  root.setAttribute('aria-label', SHOW_CHAPTER_LABEL ? 'Chapter One' : 'Welcome to Grind District')
   root.innerHTML = `
     <div class="en-shade" aria-hidden="true"></div>
     <div class="en-card">
-      <p class="en-label">Chapter One</p>
+      ${SHOW_CHAPTER_LABEL ? '<p class="en-label">Chapter One</p>' : ''}
       <h1 class="en-title">
         <img class="en-logo" src="/brand/logo-new.webp" width="733" height="453" alt="Grind District" />
       </h1>
