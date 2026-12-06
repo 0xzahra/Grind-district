@@ -1060,6 +1060,12 @@
       "title": "Entry screen fixes",
       "body": "The opening screen now uses the Grind District logo, the certificate preview opens a sample certificate you can close, Play as guest goes straight into the city, and the intro comes back when you refresh or tap Replay intro.",
       "push": false
+    },
+    {
+      "id": "u1207-entry-polish",
+      "title": "A calmer, clearer opening",
+      "body": "The opening screen now has one bright Enter the City button, a finished sample CV and certificate, and a clear Practice cash note. Your first certificate also offers a free account so you can keep it.",
+      "push": false
     }
   ]
 }

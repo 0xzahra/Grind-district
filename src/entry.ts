@@ -7,6 +7,9 @@ import './entry.css'
 // Zahra's rule: hide features, do not delete them. Flip these to restore the old behaviour.
 const USE_LETTER_TITLE = false
 const USE_PERMANENT_ENTRY_SEEN = false
+// Kept, switched off: the builder jargon line, the old one-liner and the side-by-side guest and Sign in pair.
+const SHOW_BUILDER_LINE = false
+const SHOW_OLD_ONE_LINER = false
 const SEEN = 'gd.entrySeen'
 const TITLE = 'GRIND DISTRICT'
 function entrySeen(): boolean { try { return localStorage.getItem(SEEN) === '1' } catch { return false } }
@@ -34,17 +37,28 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
       <h1 class="en-title">
         <img class="en-logo" src="/brand/logo-new.webp" width="733" height="453" alt="Grind District" />
       </h1>
-      <p class="en-line">Live in a city, learn Web3 by doing, and walk out with a CV and a certificate to show for it.</p>
+      <p class="en-head">Live in a city, learn Web3 by doing, and walk out with a CV and a certificate to show for it.</p>
+      ${SHOW_OLD_ONE_LINER ? '<p class="en-line">Live in a city, learn Web3 by doing, and walk out with a CV and a certificate to show for it.</p>' : ''}
       <div class="en-actions">
-        <button type="button" class="en-play">Play as guest</button>
-        <button type="button" class="en-signin">Sign in</button>
+        <button type="button" class="en-play">Enter the City</button>
       </div>
-      <p class="en-foot">Builders: AI agents · MCP · onchain tools are inside.</p>
+      <p class="en-account">Already have an account? <button type="button" class="en-signin">Sign in</button></p>
+      ${SHOW_BUILDER_LINE ? '<p class="en-foot">Builders: AI agents, MCP and onchain tools are inside.</p>' : ''}
     </div>
-    <button type="button" class="en-cert" aria-label="Preview of your CV and first certificate. Open the sample certificate.">
-      <span class="en-badge">Preview</span>
-      <div class="en-cv"><b>Sample CV</b><span>Alex Rivera · Wallet basics, Level 1</span><span>Earned 250 Demo Cash</span></div>
-      <div class="en-cc"><small>Your first certificate</small><b>Web3 Foundations</b><i aria-hidden="true"></i></div>
+    <button type="button" class="en-cert" aria-label="Preview of a finished CV and certificate. Open the sample certificate.">
+      <span class="en-badge">Sample</span>
+      <div class="en-cv">
+        <b>Alex Rivera</b>
+        <em>Web3 Foundations graduate</em>
+        <ul><li>Knows how the internet and money work</li><li>Keeps accounts and recovery phrases safe</li><li>Spots scams before they cost money</li></ul>
+        <span class="en-cash"><i aria-hidden="true"></i><span>Practice cash <b>250</b></span><small>in-game money, not real</small></span>
+      </div>
+      <div class="en-cc">
+        <div class="en-thumb"><div class="en-cc-ph"><small>Certificate of completion</small><b>Web3 Foundations</b><span>Alex Rivera</span><u aria-hidden="true"></u></div></div>
+        <span class="en-seal" aria-hidden="true"></span>
+        <span class="en-ribbon" aria-hidden="true"></span>
+        <span class="en-issuer">Issued by Grind District</span>
+      </div>
     </button>
     <div class="en-zoom" hidden role="dialog" aria-label="Sample certificate" aria-modal="true">
       <div class="en-zoom-card">
@@ -124,6 +138,19 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
   root.querySelector('.en-cert')?.addEventListener('click', openZoom)
   zoom.querySelector('.en-zoom-close')?.addEventListener('click', closeZoom)
   zoom.addEventListener('click', (e) => { if (e.target === zoom) closeZoom() })
+
+  // Real certificate art for the thumbnail, painted once when the browser is idle. The CSS card shows until then.
+  const thumb = root.querySelector<HTMLElement>('.en-thumb')
+  const upgradeThumb = () => {
+    void import('./certs.ts').then(async (m) => {
+      const canvas = await m.paintCertificate('internet', SAMPLE)
+      canvas.className = 'en-thumb-art'
+      canvas.setAttribute('aria-hidden', 'true')
+      thumb?.replaceChildren(canvas)
+    }).catch(() => { /* keep the CSS card */ })
+  }
+  const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback
+  if (ric) ric(upgradeThumb, { timeout: 4000 }); else window.setTimeout(upgradeThumb, 2500)
 
   let on = false
   const show = () => {

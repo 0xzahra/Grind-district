@@ -6614,3 +6614,8 @@ html body .lx-hero::after { inset: 5px; border-radius: 10px; }
 .xl-art svg, .xl-hero svg { display: block; width: 100%; height: 100%; }
 .xl-hero { position: relative; width: 100%; aspect-ratio: 12 / 5; border-radius: 14px; overflow: hidden; margin: 0 0 10px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32), inset 0 0 0 1px rgba(233, 207, 142, 0.16); }
 .xl-hero::after { content: ''; position: absolute; inset: 5px; border-radius: 10px; border: 1px solid rgba(233, 207, 142, 0.2); pointer-events: none; }
+
+/* First certificate for a guest: the optional "keep it" prompt. */
+.cert-dlg .cert-keep { display: grid; gap: 6px; padding: 12px 14px; margin: 0 0 6px; border-radius: 12px; background: rgba(233,207,142,.1); border: 1px solid rgba(233,207,142,.35); text-align: left; }
+.cert-dlg .cert-keep strong { color: #f3e2b8; font-size: 15px; } .cert-dlg .cert-keep p { margin: 0; font-size: 13px; line-height: 1.4; color: rgba(245,245,247,.78); }
+.cert-dlg .cert-keep-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }

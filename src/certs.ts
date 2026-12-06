@@ -176,7 +176,22 @@ export async function openCertificate(course: SkillId, opts: { first?: boolean }
     const p = document.createElement('p'); p.textContent = `${SKILL_META[course].title} is on your CV now. Share it, download it, or mint it on-chain (optional).`
     lead.append(h, p)
   }
-  dlg.append(...(opts.first ? [lead] : []), canvas, meta, share, nets, save, mint, close)
+  // A guest's first certificate: offer a free account (email or passkey) so it stays with them. Optional, one tap to skip.
+  const guest = (() => { try { return !(localStorage.getItem('gd.privy.username') || localStorage.getItem('gd.privy.userId') || localStorage.getItem('gd.near.account')) } catch { return false } })()
+  const keep = document.createElement('div')
+  keep.className = 'cert-keep'
+  if (opts.first && guest) {
+    const t = document.createElement('strong'); t.textContent = 'Keep this certificate'
+    const d = document.createElement('p'); d.textContent = 'Create a free account with your email or a passkey so it stays yours on any device.'
+    const row = document.createElement('div'); row.className = 'cert-keep-row'
+    const go = document.createElement('button'); go.type = 'button'; go.className = 'primary'; go.textContent = 'Create free account'
+    go.onclick = () => { void import('./login.ts').then((m) => m.openLogin('Create an account to keep your first certificate.', 'signup')) }
+    const no = document.createElement('button'); no.type = 'button'; no.className = 'ghost'; no.textContent = 'Not now'
+    no.onclick = () => keep.remove()
+    row.append(go, no)
+    keep.append(t, d, row)
+  }
+  dlg.append(...(opts.first ? [lead] : []), ...(keep.childElementCount ? [keep] : []), canvas, meta, share, nets, save, mint, close)
   document.body.append(dlg)
   void fetchServer()
 }
