@@ -8,6 +8,7 @@ import { COINS, cents, money } from './logic.ts'
 import { sharePnl } from './pnlCard.ts'
 import { addReputation, balanceSplit, earnCash, getSave, slotKey, spendInGame } from './state.ts'
 import { livePrice } from './livePrices.ts'
+import { uniswapLink, uniswapPair, uniswapQuote } from './uniswap.ts'
 import {
   CHAINS, CHAIN_IDS, COIN_OF, GAME_SPEED, GRIND_PER_USD_DAY, LIQ_BONUS, MARKET, TURBO_LOSS, VAULTS,
   borrowRoom, bridgeRoute, crossRoute, grow, healthFactor, minOut, proposalsFor, swapQuote, tally, turboDrained,
@@ -372,6 +373,14 @@ export function renderDefi(o: { done: (message: string) => void; live: (f: () =>
       quote([['Balance', bal(ui.chain, ui.from)], ['You pay', `${qty(amount, ui.from)} ${ui.from}`], ['You get (about)', `${qty(q.out, ui.to)} ${ui.to}`], ['Minimum received', `${qty(minOut(q.out, ui.slip), ui.to)} ${ui.to}`], ['Pool fee (0.3%)', money(q.feeUsd)], ['Price impact', `${(q.impact * 100).toFixed(3)}%`], ['Gas', gasLabel(ui.chain)]]),
       btn(`Swap ${ui.from} for ${ui.to}`, 'xch-go buy', () => run(swap(ui.chain, ui.from, ui.to, ui.frac, ui.slip))),
     )
+    if (ui.chain === 'base' && uniswapPair(ui.from, ui.to)) {
+      const real = h('div', 'df-card'), live = h('p', 'xch-note', 'Checking the live Uniswap price on Base…')
+      const size = amount > 0 ? amount : ui.from === 'USDC' ? 10 : 0.005
+      const a = h('a', 'xch-go', `Swap ${ui.from} for ${ui.to} on Uniswap`); a.href = uniswapLink(ui.from, ui.to, size); a.target = '_blank'; a.rel = 'noopener'
+      real.append(h('h3', 'xch-group', 'Do it for real on Uniswap'), live, a, h('p', 'df-dim', 'Opens the Uniswap app on Base. You connect and sign with your own wallet there, with real money. Grind District never sees your keys or sends anything for you.'))
+      body.append(real)
+      void uniswapQuote(ui.from, ui.to, size).then((got) => { live.textContent = got == null ? 'The live Uniswap price could not be loaded right now.' : `Live on Uniswap (Base, 0.05% pool): ${qty(size, ui.from)} ${ui.from} gets about ${qty(got, ui.to)} ${ui.to} right now.` })
+    }
   }
   if (ui.desk === 'vaults') {
     body.append(h('p', 'xch-note', 'Vaults and staking: deposit a token, earn yield on it. Yield runs at game speed (an hour here is a day). A higher yield always means a bigger risk somewhere.'))
