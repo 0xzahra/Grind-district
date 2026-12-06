@@ -1054,6 +1054,12 @@
       "title": "New: Chapter One",
       "body": "A new opening screen with a drifting dusk city, a title that assembles when you touch it, and a peek at the CV and certificate you can earn. You can play as a guest, or sign in. Replay it from the title card.",
       "push": false
+    },
+    {
+      "id": "u1207-entry-fixes",
+      "title": "Entry screen fixes",
+      "body": "The opening screen now uses the Grind District logo, the certificate preview opens a sample certificate you can close, Play as guest goes straight into the city, and the intro comes back when you refresh or tap Replay intro.",
+      "push": false
     }
   ]
 }

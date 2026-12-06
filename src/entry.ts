@@ -1,13 +1,20 @@
-// Chapter One: the first-visit entry screen. It sits over the title poster (a real render of the city) and gives
-// the player one plain choice: play as a guest, or sign in. No forms, no wallet prompt. Cheap CSS and a few
-// listeners only. Shown once (gd.entrySeen); "Replay intro" on the title card brings it back.
+// Chapter One entry screen. It sits over the title poster (a real render of the city) and gives the player
+// one plain choice: play as a guest, or sign in. No forms, no wallet prompt. Shown on every fresh page load
+// for players who are not signed in. "Replay intro" on the title card brings it back any time.
 import './entry.css'
 
+// Kept, switched off: the letter-scatter title and the permanent first-visit flag.
+// Zahra's rule: hide features, do not delete them. Flip these to restore the old behaviour.
+const USE_LETTER_TITLE = false
+const USE_PERMANENT_ENTRY_SEEN = false
 const SEEN = 'gd.entrySeen'
 const TITLE = 'GRIND DISTRICT'
+function entrySeen(): boolean { try { return localStorage.getItem(SEEN) === '1' } catch { return false } }
+function markEntrySeen(): void { try { localStorage.setItem(SEEN, '1') } catch { /* private mode */ } }
 
-function seen(): boolean { try { return localStorage.getItem(SEEN) === '1' } catch { return false } }
-function mark(): void { try { localStorage.setItem(SEEN, '1') } catch { /* private mode */ } }
+const SAMPLE: { n: string; u: string; c: 'internet'; t: string; at: number } = {
+  n: 'Alex Rivera', u: 'alex', c: 'internet', t: 'Web3 Foundations', at: Date.UTC(2026, 0, 1),
+}
 
 export function mountEntry(opts: { enter: () => void; signedIn: () => boolean }): void {
   const menu = document.getElementById('menu')
@@ -24,7 +31,9 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
     <div class="en-shade" aria-hidden="true"></div>
     <div class="en-card">
       <p class="en-label">Chapter One</p>
-      <h1 class="en-title" aria-label="Grind District"><span class="en-word" aria-hidden="true"></span><span class="en-word" aria-hidden="true"></span></h1>
+      <h1 class="en-title">
+        <img class="en-logo" src="/brand/logo-new.webp" width="733" height="453" alt="Grind District" />
+      </h1>
       <p class="en-line">Live in a city, learn Web3 by doing, and walk out with a CV and a certificate to show for it.</p>
       <div class="en-actions">
         <button type="button" class="en-play">Play as guest</button>
@@ -32,25 +41,24 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
       </div>
       <p class="en-foot">Builders: AI agents · MCP · onchain tools are inside.</p>
     </div>
-    <aside class="en-cert" aria-label="Preview of your CV and first certificate">
+    <button type="button" class="en-cert" aria-label="Preview of your CV and first certificate. Open the sample certificate.">
       <span class="en-badge">Preview</span>
       <div class="en-cv"><b>Sample CV</b><span>Alex Rivera · Wallet basics, Level 1</span><span>Earned 250 Demo Cash</span></div>
       <div class="en-cc"><small>Your first certificate</small><b>Web3 Foundations</b><i aria-hidden="true"></i></div>
-    </aside>`
+    </button>
+    <div class="en-zoom" hidden role="dialog" aria-label="Sample certificate" aria-modal="true">
+      <div class="en-zoom-card">
+        <span class="en-badge">Sample</span>
+        <div class="en-zoom-art">
+          <div class="en-cc en-cc-lg"><small>Your first certificate</small><b>Web3 Foundations</b><span>Alex Rivera</span><i aria-hidden="true"></i></div>
+        </div>
+        <button type="button" class="en-zoom-close">Close</button>
+      </div>
+    </div>`
   menu.appendChild(root)
 
-  // Letters: two words, each letter its own span, thrown to a random spot until touched.
-  const words = root.querySelectorAll<HTMLElement>('.en-word')
+  const wordsHost = root.querySelector('.en-title')
   const letters: HTMLElement[] = []
-  TITLE.split(' ').forEach((w, i) => {
-    for (const ch of w) {
-      const s = document.createElement('span')
-      s.className = 'en-l'
-      s.textContent = ch
-      words[i].appendChild(s)
-      letters.push(s)
-    }
-  })
   const scatter = () => {
     for (const l of letters) {
       l.classList.remove('on')
@@ -59,47 +67,117 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
       l.style.setProperty('--r', `${Math.round((Math.random() - 0.5) * 100)}deg`)
     }
   }
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
-  let timer = 0
-  const assemble = () => { window.clearTimeout(timer); letters.forEach((l, i) => window.setTimeout(() => l.classList.add('on'), reduce ? 0 : i * 45)) }
-  letters.forEach((l) => l.addEventListener('pointerenter', () => l.classList.add('on')))
-  root.querySelector('.en-title')?.addEventListener('pointerdown', () => {
-    if (letters.every((l) => l.classList.contains('on')) && !reduce) { scatter(); timer = window.setTimeout(assemble, 650) } else assemble()
-  })
+  let assembleTimer = 0
+  const assemble = () => {
+    window.clearTimeout(assembleTimer)
+    letters.forEach((l, i) => window.setTimeout(() => l.classList.add('on'), reduceMotion ? 0 : i * 45))
+  }
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (USE_LETTER_TITLE && wordsHost) {
+    wordsHost.replaceChildren()
+    wordsHost.setAttribute('aria-label', 'Grind District')
+    TITLE.split(' ').forEach((w) => {
+      const word = document.createElement('span')
+      word.className = 'en-word'
+      word.setAttribute('aria-hidden', 'true')
+      for (const ch of w) {
+        const span = document.createElement('span')
+        span.className = 'en-l'
+        span.textContent = ch
+        word.appendChild(span)
+        letters.push(span)
+      }
+      wordsHost.appendChild(word)
+    })
+    letters.forEach((l) => l.addEventListener('pointerenter', () => l.classList.add('on')))
+    wordsHost.addEventListener('pointerdown', () => {
+      if (letters.every((l) => l.classList.contains('on')) && !reduceMotion) { scatter(); assembleTimer = window.setTimeout(assemble, 650) } else assemble()
+    })
+  }
+
+  const logo = root.querySelector<HTMLImageElement>('.en-logo')
+  const revealLogo = () => {
+    if (!logo || reduceMotion) { logo?.classList.add('on'); return }
+    logo.classList.remove('on')
+    void logo.offsetWidth
+    logo.classList.add('on')
+  }
+  logo?.addEventListener('click', revealLogo)
+
+  const zoom = root.querySelector<HTMLElement>('.en-zoom')!
+  const art = root.querySelector<HTMLElement>('.en-zoom-art')!
+  const closeZoom = () => { zoom.hidden = true }
+  const openZoom = () => {
+    zoom.hidden = false
+    zoom.querySelector<HTMLButtonElement>('.en-zoom-close')?.focus({ preventScroll: true })
+    // Paint the real certificate art when it is ready; the sample card is already on screen.
+    void import('./certs.ts').then(async (m) => {
+      if (zoom.hidden || art.querySelector('canvas')) return
+      const canvas = await m.paintCertificate('internet', SAMPLE)
+      if (zoom.hidden) return
+      canvas.style.width = '100%'
+      canvas.style.height = 'auto'
+      canvas.setAttribute('aria-label', 'Sample certificate for Alex Rivera, Web3 Foundations')
+      art.replaceChildren(canvas)
+    }).catch(() => { /* keep the CSS sample card */ })
+  }
+  root.querySelector('.en-cert')?.addEventListener('click', openZoom)
+  zoom.querySelector('.en-zoom-close')?.addEventListener('click', closeZoom)
+  zoom.addEventListener('click', (e) => { if (e.target === zoom) closeZoom() })
 
   let on = false
   const show = () => {
     on = true
+    closeZoom()
     root.hidden = false
+    root.style.pointerEvents = ''
     menu.classList.add('entry-on')
-    scatter()
-    if (reduce) assemble(); else timer = window.setTimeout(assemble, 1500)
+    if (USE_LETTER_TITLE) {
+      scatter()
+      if (reduceMotion) assemble(); else assembleTimer = window.setTimeout(assemble, 1500)
+    } else {
+      revealLogo()
+    }
     root.querySelector<HTMLButtonElement>('.en-play')?.focus({ preventScroll: true })
   }
   const hide = () => {
     on = false
-    window.clearTimeout(timer)
-    mark()
+    window.clearTimeout(assembleTimer)
+    closeZoom()
+    if (USE_PERMANENT_ENTRY_SEEN) markEntrySeen()
     root.hidden = true
+    root.style.pointerEvents = ''
     menu.classList.remove('entry-on')
   }
-  root.querySelector('.en-play')?.addEventListener('click', () => { hide(); opts.enter() })
+  // Keep the entry cover up while the city loads, so the Sign up / Sign in card never flashes
+  // and a tap cannot fall through onto those buttons.
+  root.querySelector('.en-play')?.addEventListener('click', () => {
+    on = false
+    window.clearTimeout(assembleTimer)
+    closeZoom()
+    if (USE_PERMANENT_ENTRY_SEEN) markEntrySeen()
+    root.style.pointerEvents = 'none'
+    opts.enter()
+  })
   root.querySelector('.en-signin')?.addEventListener('click', () => {
     hide()
-    // Hands over to the title card's own Sign in (Privy: email, passkey and the rest).
     document.querySelector<HTMLButtonElement>('#menu-signin')?.click()
   })
-  window.addEventListener('keydown', (e) => { if (on && e.key === 'Escape') hide() })
+  window.addEventListener('keydown', (e) => {
+    if (!on) return
+    if (e.key === 'Escape') { if (!zoom.hidden) closeZoom(); else hide() }
+  })
 
-  // "Replay intro" on the title card, beside How it works / Class quiz.
   const guide = document.querySelector('.menu-guide')
-  if (guide) {
+  if (guide && !document.getElementById('menu-replay')) {
     const sep = document.createElement('span'); sep.setAttribute('aria-hidden', 'true'); sep.textContent = ' · '
     const a = document.createElement('a'); a.href = '#'; a.id = 'menu-replay'; a.textContent = 'Replay intro'
     a.addEventListener('click', (e) => { e.preventDefault(); show() })
     guide.append(sep, a)
   }
 
-  if (!seen() && !deep && !opts.signedIn()) show()
-  else if (!seen()) mark()
+  const skip = deep || opts.signedIn() || (USE_PERMANENT_ENTRY_SEEN && entrySeen())
+  if (!skip) show()
+  else if (USE_PERMANENT_ENTRY_SEEN && !entrySeen() && (deep || opts.signedIn())) markEntrySeen()
 }
+
