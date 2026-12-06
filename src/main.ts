@@ -366,15 +366,23 @@ const apiAgents = createRemoteAgents(scene)
   // First task (GDD onboarding): until a course is passed, a floating gold marker hangs over the Campus door
   // and a prompt points there; walking up to the door opens the courses.
   const firstMarker = new THREE.Group()
+  // A flat gold arrow painted on the ground a few metres out from the marker, on the player's side, pointing at it
+  // (6 Dec: "add a direction mark on the ground"). Placed each frame in update; leaves with the marker.
+  const groundArrow = (() => {
+    const sh = new THREE.Shape(); sh.moveTo(0, 0.75); sh.lineTo(0.55, 0.1); sh.lineTo(0.2, 0.1); sh.lineTo(0.2, -0.65); sh.lineTo(-0.2, -0.65); sh.lineTo(-0.2, 0.1); sh.lineTo(-0.55, 0.1); sh.closePath()
+    const m = new THREE.Mesh(new THREE.ShapeGeometry(sh).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xf2c879, transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide }))
+    m.position.y = 0.035; m.renderOrder = 1; m.userData.ghost = true; m.visible = false
+    return m
+  })()
   {
     // toneMapped left on (unlike other ghost/HUD markers) so this doesn't bloom into a hazy halo on Medium/High
     // while everything else in the scene is exposure- and AgX-graded: reported as "that ring is weird" on High.
     // Waypoint gem over the Campus door (not a spinning funnel): a slim gold diamond and a soft ring on the paving.
     const gold = new THREE.MeshStandardMaterial({ color: 0xf0cb80, emissive: 0xb08028, emissiveIntensity: 0.9, metalness: 0.7, roughness: 0.25 })
     // Bigger and higher than before (3 Dec: "I can't see the gold marker"): it clears the plaza trees.
-    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.6, 0).scale(1, 1.8, 1), gold); gem.position.y = 0
+    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.6, 0).scale(1, 1.8, 1), gold); gem.position.y = 1.15
     const halo = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.15, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xf2c879, transparent: true, opacity: 0.5, depthWrite: false }))
-    halo.position.y = -6.15
+    halo.position.y = 0.03
     // A soft gold beam of light rises from the Campus door, so the way is seen from anywhere in the plaza, over
     // rooftops and trees. One mesh, no texture: the fade to the sky is in its vertex colours.
     // A wide gold glow with a bright core, in one shape (one draw call); strong enough to read against sunlit walls.
@@ -389,11 +397,11 @@ const apiAgents = createRemoteAgents(scene)
       shade(new THREE.CylinderGeometry(0.22, 0.34, H, 12, 6, true).translate(0, H / 2, 0), [1, 0.95, 0.72], 0.95, 1.05),
     ])!
     const beam = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false }))
-    beam.position.y = -6.2; beam.renderOrder = 2; beam.userData.ghost = true
-    firstMarker.add(gem, halo, beam); firstMarker.position.set(0, 6.2, -40.4)
+    beam.position.y = 0; beam.renderOrder = 2; beam.userData.ghost = true
+    firstMarker.add(gem, halo, beam); firstMarker.position.set(0, 0, -40.4) // on the ground (6 Dec: it hung 6 m up and players could not see it)
     // The beam says what it is (owner, 3 Dec: "what is that glow line?"): a sign over the gem. It leaves with the
     // marker once the first lesson is passed.
-    const sign = nameLabel('First lesson', 'Campus'); sign.position.y = 6.5; sign.renderOrder = 3; sign.userData.ghost = true
+    const sign = nameLabel('First lesson', 'Campus'); sign.position.y = 3.3; sign.renderOrder = 3; sign.userData.ghost = true
     // Readable across the plaza: it keeps about the same size on screen near and far (a name plate shrinks away).
     { const at = new THREE.Vector3(); sign.onBeforeRender = (_r, _s, cam) => { sign.getWorldPosition(at); const k = THREE.MathUtils.clamp(at.distanceTo(cam.position) * 0.05, 0.7, 3.2); sign.scale.set(k * 2.67, k, 1); sign.updateMatrixWorld() } }
     firstMarker.add(sign)
@@ -437,7 +445,7 @@ const apiAgents = createRemoteAgents(scene)
   }
   let firstOpened = false // re-armed when the player walks away from Zahra, so closing the card is never a dead end
   if (needsFirstCourse()) {
-    scene.add(firstMarker)
+    scene.add(firstMarker, groundArrow)
     if (!firstEntry) window.setTimeout(() => { if (needsFirstCourse()) notify('Meet Zahra at Campus', 'Follow the gold marker north of the plaza. Zahra gives you a 1-minute first lesson that files to your CV.', 'first-task', 'place:Campus') }, 2500)
   }
   const calmSky = () => reduceMotion || getSave().reduceMotion
@@ -3603,7 +3611,12 @@ const apiAgents = createRemoteAgents(scene)
     if (firstMarker.parent) {
       // Slow spin + tiny bob so it reads as a Campus waypoint, not a clipping toy.
       const gem = firstMarker.children[0]!
-      gem.position.y = Math.sin(performance.now() / 900) * 0.12
+      gem.position.y = 1.15 + Math.sin(performance.now() / 900) * 0.12
+      { // ground arrow: 4.5 m from the marker toward the player, pointing at the marker; hidden when close or far
+        const dx = pos.x, dz = pos.z + 40.4, d = Math.hypot(dx, dz)
+        groundArrow.visible = !interiors.inside && d > 6 && d < 60
+        if (groundArrow.visible) { groundArrow.position.x = (dx / d) * 4.5; groundArrow.position.z = -40.4 + (dz / d) * 4.5; groundArrow.rotation.y = Math.atan2(dx, dz) }
+      }
       gem.rotation.y = performance.now() / 1400
       // The Next step pill carries an arrow that turns toward Campus, so the way is clear even with the
       // marker behind the camera.
@@ -3613,7 +3626,7 @@ const apiAgents = createRemoteAgents(scene)
         const deg = Math.round(Math.atan2(dx * -fz + dz * fx, dx * fx + dz * fz) * 180 / Math.PI / 3) * 3
         if (deg !== goalDeg) { goalDeg = deg; goalArrow.style.transform = `rotate(${deg}deg)` }
       }
-      if (!needsFirstCourse()) scene.remove(firstMarker)
+      if (!needsFirstCourse()) scene.remove(firstMarker, groundArrow)
       else if (!interiors.inside) {
         const near = Math.hypot(pos.x, pos.z + 40.4) < 3.2 || Math.hypot(pos.x - ada.position.x, pos.z - ada.position.z) < 2.4
         if (near && !firstOpened && !ui.isOpen() && !mentor.dismissed()) { firstOpened = true; mentor.start(nextMission() ?? 'internet') }
