@@ -180,9 +180,9 @@
 #entry .en-signin:hover { background: rgba(255, 243, 207, .28) !important; color: #fff !important; }
 
 #entry .en-cert {
-  width: 320px;
-  right: clamp(28px, 5vw, 80px);
-  bottom: 10vh;
+  width: 420px;
+  right: clamp(28px, 4vw, 64px);
+  bottom: 8vh;
   top: auto;
   left: auto;
   z-index: 4;
@@ -226,8 +226,8 @@
 
 @media (max-width: 600px) {
   #entry .en-cert {
-    width: 46vw; left: 50%; right: auto; top: max(16px, env(safe-area-inset-top));
-    bottom: auto; transform: translateX(-50%) perspective(900px) rotateY(-8deg) rotateZ(0deg);
+    width: 76vw; left: 12vw; right: auto; top: calc(max(12px, env(safe-area-inset-top)) + 54px);
+    bottom: auto; transform: perspective(1100px) rotateY(-5deg) rotateZ(0deg);
   }
   #entry .en-formats {
     top: auto; bottom: calc(var(--en-sheet, 210px) + 12px); left: 50%; transform: translateX(-50%);
