@@ -27,7 +27,7 @@ const BIOS: Record<string, Bio> = {
   'Smart-contract dev': { about: 'Writes tests before deploys and reads contracts, not tweets. Audits at the library.', tags: ['Solidity', 'Audits', 'Testing'], courses: ['building', 'explorer', 'defi'] },
   'Market maker': { about: 'Watches spreads all morning. Says liquidity is a promise and never trades tired.', tags: ['Liquidity', 'Markets', 'Spreads'], courses: ['liquidity', 'spot', 'risk'] },
   'Game designer': { about: 'Fun first, tokens later. Playtests the arcade every week and builds tools for guilds.', tags: ['Games', 'Guilds', 'NFTs'], courses: ['nfts', 'building', 'community'] },
-  'Student': { about: 'Working through the Campus worlds one course at a time. Group study at seven.', tags: ['Learning', 'Campus', 'Study group'], courses: ['wallets', 'internet', 'money'] },
+  'Student': { about: 'Working through the Campus topics one course at a time. Group study at seven.', tags: ['Learning', 'Campus', 'Study group'], courses: ['wallets', 'internet', 'money'] },
 }
 const DEFAULT_BIO: Bio = { about: 'Lives and works in Grind District.', tags: ['Grind District'], courses: ['internet', 'wallets'] }
 export const bioFor = (trait: string): Bio => BIOS[trait] ?? DEFAULT_BIO

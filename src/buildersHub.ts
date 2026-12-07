@@ -224,7 +224,7 @@ function matchPane(): HTMLElement {
     const path = el('ol', '', 'bh-path')
     const best = top[0]?.role
     for (const step of [
-      'Pass World 1 and World 2 on Campus: how the internet and money work, and how not to get scammed.',
+      'Pass How the internet and money work and Scams on Campus: how the internet and money work, and how not to get scammed.',
       best ? `Take the lessons above for ${best.name}, and open the career track in Learn.` : 'Open Learn and pick a track.',
       'Pick one ecosystem in the Chain Atlas and spend three months there: use it, help in its community, write about it.',
       best ? `Do the first step for ${best.name} in public, every week, and keep a log.` : 'Ship something small in public every week.',

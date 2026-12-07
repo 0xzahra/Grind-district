@@ -19,7 +19,7 @@ export function nextStep(): Step {
   const c = getCareer()
   const job = JOBS.find((j) => j.id === c.job)
   const mission = nextMission()
-  if (!job && !careersOpen() && mission) { const w = worldOf(mission); return { text: `Next mission: ${SKILL_META[mission].title}`, sub: `World ${w?.n ?? ''} · ${w?.title ?? 'Campus'} · +$${COURSE_CASH}`, go: `course:${mission}` } }
+  if (!job && !careersOpen() && mission) { const w = worldOf(mission); return { text: `Next mission: ${SKILL_META[mission].title}`, sub: `${w?.title ?? 'Campus'} · +$${COURSE_CASH}`, go: `course:${mission}` } }
   if (!job) return { text: 'Pick your first job', sub: 'Each daily duty pays +$5 or more in-game', go: 'career:jobs' }
   const today = new Date().toISOString().slice(0, 10)
   const done = c.dutyDay === today ? c.duties : []

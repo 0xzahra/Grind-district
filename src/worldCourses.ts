@@ -39,7 +39,7 @@ export const WORLD_COURSES: Course[] = [
   { id: 'w1Boss', minutes: '2 min', paragraphs: [
     'Sorting practice. Sort real examples into Web 1, Web 2 or Web 3.',
     'Web 1 reads. Web 2 reads and writes on someone else\'s platform. Web 3 reads, writes and lets you own.',
-    'Get them right and you earn the Netizen badge, which opens World 2.',
+    'Get them right and you earn the Netizen badge, which opens Scams on Campus.',
     'Sources: the read / read-write / read-write-own framing from Mission 1.3.',
   ], questions: [
     q('A 1990s company page you could only read', ['Web 1', 'Web 2', 'Web 3'], 0, 'Read-only is Web 1.', 'sort'),
@@ -174,7 +174,7 @@ export const WORLD_COURSES: Course[] = [
   { id: 'w4Boss', minutes: '2 min', paragraphs: [
     'Pick the right tool. Five real problems, five Web3 tools.',
     'Smart contracts run rules. Stablecoins hold a steady price. DEXs swap tokens. DAOs let a group vote. NFTs prove ownership of one unique item.',
-    'Pass and you earn the Builder\'s Eye badge, which opens World 5.',
+    'Pass and you earn the Builder\'s Eye badge, which opens The Earning Map.',
     'Sources: Missions 4.1 to 4.3 and the DeFi, stablecoin, NFT and DAO lessons.',
   ], questions: [
     q('Send a family member value that keeps a steady dollar price', ['NFT', 'Stablecoin', 'DAO'], 1, 'A stablecoin targets a steady price.', 'match'),
@@ -212,7 +212,7 @@ export const WORLD_COURSES: Course[] = [
   ], questions: [
     q('A points campaign is…', ['A guaranteed payout', 'A score that may or may not turn into rewards', 'A salary'], 1, 'Points are a score, never a promise.'),
     q('Realistic expectation for time paths:', ['Quit your job next month', 'A side hustle that also builds your reputation', 'Guaranteed $1,000 a week'], 1, 'Side hustle, not a salary.'),
-    q('A campaign asks for a joining fee and your seed phrase. You…', ['Pay and share', 'Walk away', 'Pay but keep the seed'], 1, 'Both are red flags from World 2.'),
+    q('A campaign asks for a joining fee and your seed phrase. You…', ['Pay and share', 'Walk away', 'Pay but keep the seed'], 1, 'Both are red flags from the Scams lesson.'),
   ] },
   { id: 'moneyPaths', minutes: '2 min', paragraphs: [
     'Money paths: staking, DeFi, trading and investing. All of them can lose money.',
@@ -274,4 +274,4 @@ export const EARNING_MAP: Array<{ group: string; note: string; branches: Array<[
     ['Agentic economy', ['AI agents']],
   ] },
 ]
-export const EARNING_WARNING = 'Scams are not a way to earn. They sit on the map as a warning: World 2 taught you the signs.'
+export const EARNING_WARNING = 'Scams are not a way to earn. They sit on the map as a warning: the Scams lesson taught you the signs.'

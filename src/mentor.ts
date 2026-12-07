@@ -130,7 +130,7 @@ export function createMentorCard(hooks: MentorHooks) {
       const adv = advancedNext()
       const [head] = shell('You placed as a Homie', total0, 0)
       const nav = h('div', 'mentor-nav')
-      if (adv === id) nav.append(btn('Start World 1', 'primary', () => showCard(1)))
+      if (adv === id) nav.append(btn('Start learning', 'primary', () => showCard(1)))
       else if (adv) nav.append(btn(`Continue: ${SKILL_META[adv].title}`, 'primary', () => { close(); hooks.fullLesson(adv) }))
       root.replaceChildren(head, h('p', 'mentor-say', adv ? LINES.homie : LINES.homieDone), nav)
     }

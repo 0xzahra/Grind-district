@@ -6,7 +6,7 @@ import type { SkillId } from './logic.ts'
 /** Hand-written first-lesson cards. Other courses fall back to bite-size chunks of their paragraphs. */
 export const FIRST_CARDS: Partial<Record<SkillId, string[]>> = {
   internet: [
-    "Hi, I'm Zahra. Welcome to World 1: The Internet. Your first mission takes a minute, right here.",
+    "Hi, I'm Zahra. Welcome to The Internet. Your first mission takes a minute, right here.",
     'The internet is computers talking to computers. Your phone is one. Servers stay on and answer requests.',
     'Open a page and your phone asks a server for it. The answer comes back in small packets.',
     'Nobody owns the whole internet. It works because everyone follows the same rules, called protocols.',
@@ -68,9 +68,9 @@ export const LINES = {
   helloNew: 'Hi, I\u2019m Zahra! This is Campus, where you learn Web3 one short lesson at a time. Each one takes a minute, and passing it puts it on your CV with a certificate. Shall we do your first one now?',
   helloDone: 'Hi again! You\u2019ve done every lesson I teach out here. Campus has the rest, and Learn has your next move. Want the tour again?',
   intro: "Hi, I'm Zahra. Are you new to crypto (a Normie) or already a Homie? Three quick questions and I'll start you at the right lesson.",
-  homie: 'Homie. Nice. Everyone in this city still starts at World 1, so it should go fast for you.',
+  homie: 'Homie. Nice. Everyone in this city still starts at The Internet, so it should go fast for you.',
   homieDone: 'Homie. Every mission is already on your CV.',
-  pass: 'Nice. That\u2019s on your CV with a certificate. Finish World 1\u2019s three missions to complete it.',
+  pass: 'Nice. That\u2019s on your CV with a certificate. Finish the three Internet missions to complete it.',
 }
 /** Zahra's welcome on the first card a new player sees (ui.ts 'intro'), recorded with her other lines. */
 export const WELCOME_LINE = 'Welcome! I\u2019m Zahra, your guide. Everyone starts at zero here. Follow the gold marker to Campus, and I\u2019ll give you a one-minute lesson for your CV.'

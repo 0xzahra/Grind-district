@@ -1,4 +1,4 @@
-// Graduation: the Campus diploma. You graduate once every core course in the six Campus worlds is passed
+// Graduation: the Campus diploma. You graduate once every core course in the six Campus topics is passed
 // (missions and final checks); the ceremony itself is graduation.ts (lazy). This file is light: progress, the
 // graduated flag beside the save, and the diploma drawn on a canvas to download or share.
 import { getSave, slotKey } from './state.ts'
@@ -78,7 +78,7 @@ export async function diplomaCanvas(name: string, on: string): Promise<HTMLCanva
   g.fillStyle = C.sand; g.font = `500 22px ${F.sans}`
   spaced(g, `@${user}`, cx, 560, 3.2)
   g.fillStyle = C.muted; g.font = `italic 400 30px ${F.serif}`
-  g.fillText(`having passed all ${CORE().length} core courses across the six worlds of study, is awarded the`, cx, 614, 1200)
+  g.fillText(`having passed all ${CORE().length} core courses across the six topics of study, is awarded the`, cx, 614, 1200)
   g.fillStyle = C.ink
   const t = 'DIPLOMA IN WEB3 FOUNDATIONS'
   const tpx = fit(g, t, (px) => `600 ${px}px ${F.sans}`, 50, 30, 1150)
@@ -118,7 +118,7 @@ export function diplomaNodes(h: H, attend: () => void): HTMLElement[] {
   const out: HTMLElement[] = []
   const p = campusProgress(), on = graduatedOn()
   if (!canGraduate()) {
-    out.push(h.para(`Graduation comes when every core course in the six Campus worlds is passed: ${p.passed} of ${p.total} so far. ${p.total - p.passed} to go.`))
+    out.push(h.para(`Graduation comes when every core course in the six Campus topics is passed: ${p.passed} of ${p.total} so far. ${p.total - p.passed} to go.`))
     out.push(h.para('Then there is a ceremony in the Great Hall: cap and gown, your name called, the diploma from Zahra on stage, and the cap toss.'))
     return out
   }

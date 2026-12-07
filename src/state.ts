@@ -623,7 +623,7 @@ export function submitCourse(id: SkillId, picks: number[], pay?: number): Course
   const world1 = ['internet', 'money', 'webEras'] as const
   if ((id === 'w1Boss' || (world1 as readonly string[]).includes(id)) && world1.every((k) => save.skills[k]?.passed) && !save.activities.some((item) => item.label === 'World 1 reward')) {
     save.ledger = cents(save.ledger + WORLD1_REWARD)
-    log('money', 'World 1 reward', `${money(WORLD1_REWARD)} in-game for finishing World 1: The Internet.`)
+    log('money', 'World 1 reward', `${money(WORLD1_REWARD)} in-game for finishing The Internet.`)
   }
   if (stipend) {
     save.ledger = cents(save.ledger + STIPEND_USD)

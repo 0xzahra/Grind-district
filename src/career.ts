@@ -3,7 +3,7 @@
 import { partySize } from './messages.ts'
 import { getSave, onActivity, addReputation, earnCash, slotKey } from './state.ts'
 import { SKILL_META, SKILL_ORDER, COURSE_CASH, type SkillId } from './logic.ts'
-import { WORLDS, worldDone, worldOpen, worldOf, nextMission, lockReason, careersOpen, tradingOpen, PATH_LESSONS } from './worlds.ts'
+import { WORLDS, worldDone, worldOpen, worldOf, nextMission, lockReason, worldLockText, careersOpen, tradingOpen, PATH_LESSONS } from './worlds.ts'
 import { COURSES } from './courses.ts'
 import { TRACKS, JOBS, JOB_LEVELS, JOB_XP_PER_LEVEL, WEEKLY_POOL, SEASON, RANKS_LADDER, RANK_STEPS, DISCLAIMER, type TaskKind } from './careerData.ts'
 import { schedule } from './events.ts'
@@ -199,7 +199,7 @@ export function renderCareer(root: HTMLElement, go: (to: string) => void, onPins
       const box = el('details', '', `cr-world${done ? ' done' : ''}`) as HTMLDetailsElement
       box.open = ids.includes(firstOpen as SkillId) || (!firstOpen && w.n === 1)
       const sum = el('summary', '', 'cr-world-sum')
-      const words = el('span', '', 'cr-world-words'); words.append(el('small', `World ${w.n}${done ? ' · ✓ done' : ''}${worldOpen(w.n) ? '' : ` · 🔒 ${w.n === 6 ? 'Finish Worlds 1 to 5 to open' : `Finish World ${w.n - 1} to open`}`}`), el('b', w.title), el('span', w.reward, 'cr-world-reward'))
+      const words = el('span', '', 'cr-world-words'); words.append(el('small', `${worldOpen(w.n) ? (done ? '✓ done' : 'Topic') : `🔒 ${worldLockText(w.n)}`}`), el('b', w.title), el('span', w.reward, 'cr-world-reward'))
       sum.append(words, el('span', `${got}/${ids.length}`, `cr-world-count${got === ids.length ? ' full' : ''}`), el('i', '', 'cr-world-chev'))
       box.append(sum)
       for (const id of ids) box.append(lessonRow(id, !!s.skills[id]?.passed, id === firstOpen))
@@ -224,7 +224,7 @@ export function renderCareer(root: HTMLElement, go: (to: string) => void, onPins
     }
     body.append(list)
   } else if (tab === 'paths' && !careersOpen()) {
-    body.append(el('h3', 'Careers in the city'), el('p', 'Careers and jobs open when you finish The Earning Map (World 5 on Campus): five short lessons on the real ways people earn in Web3, with your skills, your time, your money or by building, then one final check. It is open to you now.', 'cc-muted'), btn('Start The Earning Map', startEarningMap, 'cr-btn primary'))
+    body.append(el('h3', 'Careers in the city'), el('p', 'Careers and jobs open when you finish The Earning Map (on Campus): five short lessons on the real ways people earn in Web3, with your skills, your time, your money or by building, then one final check. It is open to you now.', 'cc-muted'), btn('Start The Earning Map', startEarningMap, 'cr-btn primary'))
   } else if (tab === 'paths') {
     body.append(el('h3', 'Careers in the city'), el('p', 'Pick one. Do its task at the building once a day to rank up.', 'cc-muted'))
     const first = (txt: string) => (txt.match(/^[^.!?]+[.!?]/)?.[0] ?? txt)
@@ -235,7 +235,7 @@ export function renderCareer(root: HTMLElement, go: (to: string) => void, onPins
       const sum = el('summary'); const words = el('span', '', 'cr-sum-t'); words.append(el('strong', t.title), el('span', `${RANKS_LADDER[r]}${done ? ' · done today ✓' : ''}`, 'cr-sub'), el('span', t.topics, 'cr-topics')); sum.append(careerArt(t.id), words); card.append(sum)
       card.append(el('p', first(t.lesson), 'cr-say'))
       card.append(el('p', `Today: ${t.task.text} · +$10 once a day`, 'cr-task'))
-      if (t.id === 'trading' && !tradingOpen()) { card.append(el('p', '🔒 Trading opens after Worlds 1 to 5. Learn the map and the scams first.', 'cr-risk')); body.append(card); continue }
+      if (t.id === 'trading' && !tradingOpen()) { card.append(el('p', '🔒 Trading opens after the five Campus topics. Learn the map and the scams first.', 'cr-risk')); body.append(card); continue }
       if (t.place) card.append(btn(`Walk to ${t.place} ›`, () => go(`place:${t.place}`), 'cr-btn primary'))
       const nextR = RANK_STEPS[r + 1]
       card.append(nextR != null ? bar(`Next rank: ${RANKS_LADDER[r + 1]}`, n, nextR) : el('p', `Top rank: ${RANKS_LADDER[r]}`, 'cc-muted'))
@@ -254,7 +254,7 @@ export function renderCareer(root: HTMLElement, go: (to: string) => void, onPins
   } else {
     const job = JOBS.find((j) => j.id === c.job)
     if (!job && !careersOpen()) {
-      body.append(el('p', 'Jobs open when you finish The Earning Map (World 5 on Campus), which is open to you now. Until then, every mission you pass on Campus pays +$' + COURSE_CASH + '.', 'cc-muted'), btn('Start The Earning Map', startEarningMap, 'cr-btn primary'))
+      body.append(el('p', 'Jobs open when you finish The Earning Map (on Campus), which is open to you now. Until then, every mission you pass on Campus pays +$' + COURSE_CASH + '.', 'cc-muted'), btn('Start The Earning Map', startEarningMap, 'cr-btn primary'))
     } else if (!job) {
       body.append(el('p', 'Pick a job. Each daily duty at a city building pays +$5 or more in-game, raises Reputation and levels you through 10 ranks.', 'cc-muted'))
       for (const j of JOBS) body.append(btn(j.title, () => { c.job = j.id; c.jobXp = 0; store(); post(`Started work as ${JOB_LEVELS[0]} ${j.title}.`); renderCareer(root, go, onPins, tab) }, 'cr-btn wide'))

@@ -126,10 +126,10 @@ export const DECK: Slide[] = [
     { tag: 'The trader', p: ['Has a plan and a reason to enter', 'Risks a small slice, like 2% of savings', 'Decides the maximum loss [[before]] buying'], hl: true }],
     foot: 'Practise with in-game dollars first. Real money comes after your plan works.' },
   { k: 'split', bg: 'accent', eyebrow: 'Sign in and play, free', title: 'Learn all of this as a game', url: 'grinddistrict.app', kw: 90, kSize: 44, terms: [
-    ['1', 'Open **grinddistrict.app** on your phone or laptop. No download.'], ['2', 'Sign in with Google, X or email.'], ['3', 'Follow Zahra, your guide, through World 1. Each lesson takes a minute.']],
-    foot: '6 worlds · 49 courses · 16 careers · a CV and certificate for every course you pass.', pics: [{ src: 'zahra', w: 300, h: 650, phone: true }, { src: 'campus', w: 300, h: 650, phone: true }] },
+    ['1', 'Open **grinddistrict.app** on your phone or laptop. No download.'], ['2', 'Sign in with Google, X or email.'], ['3', 'Follow Zahra, your guide, through The Internet. Each lesson takes a minute.']],
+    foot: '6 topics · 49 courses · 16 careers · a CV and certificate for every course you pass.', pics: [{ src: 'zahra', w: 300, h: 650, phone: true }, { src: 'campus', w: 300, h: 650, phone: true }] },
   { k: 'split', eyebrow: 'This week', title: 'Your first four steps', kw: 200, terms: [
-    ['1 · Learn', 'Finish World 1 and World 2 on grinddistrict.app'], ['2 · Pick', 'Choose one career track that fits a skill you have'], ['3 · Show', 'Post one thread about what you learned today'], ['4 · Join', 'Join one real Web3 community and help first']],
+    ['1 · Learn', 'Finish The Internet and Scams on grinddistrict.app'], ['2 · Pick', 'Choose one career track that fits a skill you have'], ['3 · Show', 'Post one thread about what you learned today'], ['4 · Join', 'Join one real Web3 community and help first']],
     pics: [{ src: 'certificate', w: 640, h: 456 }] },
   { k: 'split', bg: 'alt', eyebrow: 'Thank you', title: 'Questions?', h1: true, lead: 'Web3 rewards people who learn first. Start free at [[grinddistrict.app]].', pics: [{ src: 'logo', w: 520, h: 520 }] },
 ]

@@ -557,7 +557,7 @@ export function mountUi(
       const worldsDone = WORLDS.filter((w) => worldDone(w.n)).length
       const stat = (n: number, label: string) => { const d = document.createElement('div'); d.className = 'proof-stat'; const b = document.createElement('strong'); b.textContent = String(n); const t = document.createElement('span'); t.textContent = label; d.append(b, t); return d }
       const nums = document.createElement('div'); nums.className = 'proof-nums'
-      nums.append(stat(Number(save.reputation) || 0, 'reputation'), stat(certIds.length, certIds.length === 1 ? 'certificate' : 'certificates'), stat(worldsDone, worldsDone === 1 ? 'world finished' : 'worlds finished'))
+      nums.append(stat(Number(save.reputation) || 0, 'reputation'), stat(certIds.length, certIds.length === 1 ? 'certificate' : 'certificates'), stat(worldsDone, worldsDone === 1 ? 'topic finished' : 'topics finished'))
       proof.append(nums)
       const acts = document.createElement('div'); acts.className = 'proof-acts'
       if (certIds.length) {
@@ -626,7 +626,7 @@ export function mountUi(
       const got = ids.filter((id) => save.skills[id]?.passed).length
       const row = document.createElement('div'); row.className = `skill-world${got === ids.length ? ' done' : ''}`
       const head = document.createElement('div'); head.className = 'skill-world-head'
-      const t = document.createElement('strong'); t.textContent = `${got === ids.length ? '✓ ' : ''}World ${w.n} · ${w.title}`
+      const t = document.createElement('strong'); t.textContent = `${got === ids.length ? '✓ ' : ''}${w.title}`
       const n = document.createElement('span'); n.textContent = `${got}/${ids.length}`
       head.append(t, n)
       const bar = document.createElement('div'); bar.className = 'bar'; const f = document.createElement('div'); f.className = 'bar-fill'; f.style.width = `${Math.round((got / ids.length) * 100)}%`; bar.append(f)
@@ -783,7 +783,7 @@ export function mountUi(
       const course = COURSES.find((item) => item.id === id)
       if (!course) return
       const lock = lockReason(id)
-      if (lock) { const w = worldOf(id); body.replaceChildren(stack(button('← Your worlds', 'ghost', showList), courseVisual(id), para(SKILL_META[id].title, 'kicker'), para(`🔒 ${lock}.${w ? ` This mission is in World ${w.n}: ${w.title}.` : ''}`))); return }
+      if (lock) { const w = worldOf(id); body.replaceChildren(stack(button('← Your topics', 'ghost', showList), courseVisual(id), para(SKILL_META[id].title, 'kicker'), para(`🔒 ${lock}.${w ? ` This mission is in ${w.title}.` : ''}`))); return }
       const save = getSave()
       const passed = save.skills[id]?.passed
       const picks: Array<number | null> = course.questions.map(() => null)

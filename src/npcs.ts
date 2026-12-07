@@ -123,7 +123,7 @@ const MEN_PERSONAS: Persona[] = [
   { name: 'Chidi', trait: 'Smart-contract dev', routine: 'Audits at the library, gym at dusk', lines: ['Read the contract, not the tweet.', 'Tests before deploys.', 'Revoke old approvals.'] },
   { name: 'Omar', trait: 'Market maker', routine: 'Trading floor all morning', lines: ['Spreads tell the story.', 'Liquidity is a promise.', 'Never trade tired.'] },
   { name: 'Diego', trait: 'Game designer', routine: 'Arcade testing, campus talks', lines: ['Fun first, tokens later.', 'Playtesting the new level.', 'Guilds need good tools.'] },
-  { name: 'Femi', trait: 'Student', routine: 'Campus lectures, library evenings', lines: ['World 3 is hard but good.', 'Passed my wallet course!', 'Group study at seven.'] },
+  { name: 'Femi', trait: 'Student', routine: 'Campus lectures, library evenings', lines: ['The blockchain lessons are hard but good.', 'Passed my wallet course!', 'Group study at seven.'] },
 ]
 /** The named residents (for friendships, wallets and the market: town.ts). */
 export const RESIDENTS: ReadonlyArray<{ name: string; trait: string }> = [...WOMEN_PERSONAS, ...MEN_PERSONAS].map(({ name, trait }) => ({ name, trait }))
