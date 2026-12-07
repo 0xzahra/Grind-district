@@ -56,7 +56,7 @@ export function biteCards(paragraphs: string[]): string[] {
 // Three cards only (owner, 2 Dec: "the onboarding is too much, make it simple"): what this is, how to move, the
 // one thing to do first. Everything else the player finds by playing.
 export const TOUR: Array<{ say: string; spot?: string }> = [
-  { say: 'Welcome to Grind District! I\u2019m Zahra. Here you learn Web3 by doing it: pass a one-minute lesson and it goes on your CV with a certificate. Practice money only.' },
+  { say: 'Welcome to Grind District! I\u2019m Zahra. Here you learn Web3 by doing it: pass a one-minute lesson and it goes on your CV with a certificate. No real money involved.' },
   { say: 'Walk with the joystick, or W A S D on a computer. Drag to look around. The gold Next step button always shows what to do next.', spot: '#stick' },
   { say: 'Your first lesson is with me at Campus, just north of here. One rule in this city: never share your seed phrase. Ready?' },
 ]

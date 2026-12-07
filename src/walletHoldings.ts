@@ -56,7 +56,7 @@ function assets(box: HTMLElement): void {
   if (s.meme.qty > 0) toks.push(row('MEME', 'tok', 'Meme Token', `${s.meme.qty.toLocaleString('en-US', { maximumFractionDigits: 4 })} MEME`, usd(s.meme.qty * s.memePrice)))
   group('Tokens', toks)
   const held = COINS.some((c) => (s.coins[c.id]?.qty ?? 0) > 0) || s.unit.qty > 0 || s.meme.qty > 0
-  if (!held) box.append(el('p', 'No coins or tokens yet. Buy some on the Trade screen with practice money.', 'cc-muted wal-empty'))
+  if (!held) box.append(el('p', 'No coins or tokens yet. Buy some on the Trade screen with your in-game dollars.', 'cc-muted wal-empty'))
 }
 
 function nfts(box: HTMLElement, go: { profile: () => void }): void {

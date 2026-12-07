@@ -60,7 +60,7 @@ export function renderLedger(): HTMLElement {
   // Holdings
   const hold = el('section', '', 'ldg-card')
   hold.append(el('h4', 'Holdings'))
-  if (!pos.length) hold.append(el('p', 'No coins or tokens yet. Buy on the Trade screen with practice money.', 'ldg-note'))
+  if (!pos.length) hold.append(el('p', 'No coins or tokens yet. Buy on the Trade screen with your in-game dollars.', 'ldg-note'))
   else {
     const tbl = el('div', '', 'ldg-table')
     const head = el('div', '', 'ldg-tr ldg-th'); for (const h of ['Asset', 'Qty', 'Avg', 'Value', 'P&L']) head.append(el('span', h)); tbl.append(head)

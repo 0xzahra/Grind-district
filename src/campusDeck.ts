@@ -124,7 +124,7 @@ export const DECK: Slide[] = [
   { k: 'cards', bg: 'alt', eyebrow: 'Mindset', title: 'Trading is not gambling, unless you trade like a gambler', cards: [
     { tag: 'The gambler', p: ['Follows hype and tips', 'Goes all in', 'Chases losses to win them back'] },
     { tag: 'The trader', p: ['Has a plan and a reason to enter', 'Risks a small slice, like 2% of savings', 'Decides the maximum loss [[before]] buying'], hl: true }],
-    foot: 'Practise with play money first. Real money comes after your plan works.' },
+    foot: 'Practise with in-game dollars first. Real money comes after your plan works.' },
   { k: 'split', bg: 'accent', eyebrow: 'Sign in and play, free', title: 'Learn all of this as a game', url: 'grinddistrict.app', kw: 90, kSize: 44, terms: [
     ['1', 'Open **grinddistrict.app** on your phone or laptop. No download.'], ['2', 'Sign in with Google, X or email.'], ['3', 'Follow Zahra, your guide, through World 1. Each lesson takes a minute.']],
     foot: '6 worlds · 49 courses · 16 careers · a CV and certificate for every course you pass.', pics: [{ src: 'zahra', w: 300, h: 650, phone: true }, { src: 'campus', w: 300, h: 650, phone: true }] },
