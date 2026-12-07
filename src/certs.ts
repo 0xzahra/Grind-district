@@ -11,6 +11,7 @@ import '@fontsource/outfit/latin-600.css'
 import '@fontsource/cormorant-garamond/latin-400-italic.css'
 import '@fontsource/cormorant-garamond/latin-600.css'
 import '@fontsource/cormorant-garamond/latin-600-italic.css'
+import '@fontsource/archivo-black/index.css'
 
 // Issue snapshot per course (time of first issue) so a certificate stays stable on this device.
 // The real certificate is the server record (see serverCert); this only paints it before that answers.

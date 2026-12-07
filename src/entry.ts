@@ -13,16 +13,19 @@ const SHOW_BUILDER_LINE = false
 const SHOW_OLD_ONE_LINER = false
 // Kept, switched off (Zahra, 7 Dec): the "Chapter One" label and any world numbering. Entry shows the logo and one line only.
 const SHOW_CHAPTER_LABEL = false
-// Kept, switched off (Zahra, 7 Dec): the sample CV block with its cash line, and the flat painted-canvas certificate.
+// Kept, switched off (Zahra, 7 Dec): the sample CV block with its cash line, and the CSS stand-in certificate.
 const SHOW_SAMPLE_CV = false
-const USE_CANVAS_CERT = false
+const USE_CSS_SAMPLE_CERT = false
+const USE_CANVAS_CERT = true
+// Lesson formats card (Listen, Read, Watch) in the middle of the city. Flip to false to hide it.
+const SHOW_LESSON_FORMATS = true
 const SEEN = 'gd.entrySeen'
 const TITLE = 'GRIND DISTRICT'
 function entrySeen(): boolean { try { return localStorage.getItem(SEEN) === '1' } catch { return false } }
 function markEntrySeen(): void { try { localStorage.setItem(SEEN, '1') } catch { /* private mode */ } }
 
 const SAMPLE: { n: string; u: string; c: 'internet'; t: string; at: number } = {
-  n: 'Grind District Graduate', u: 'grind', c: 'internet', t: 'Web3 Foundations', at: Date.UTC(2026, 0, 1),
+  n: 'Grind District Graduate', u: 'you', c: 'internet', t: 'Web3 Foundations', at: Date.UTC(2026, 0, 1),
 }
 
 const ENTERED = 'gd-entered-once'
@@ -62,6 +65,20 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
       <p class="en-account">Already have an account? <button type="button" class="en-signin">Sign in</button></p>
       ${SHOW_BUILDER_LINE ? '<p class="en-foot">Builders: AI agents, MCP and onchain tools are inside.</p>' : ''}
     </div>
+    <button type="button" class="en-replay" aria-label="Replay intro" title="Replay intro">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5V1L7 6l5 5V7a5 5 0 1 1-4.9 6.1L5.1 14A7 7 0 1 0 12 5z"/></svg>
+    </button>
+    ${SHOW_LESSON_FORMATS ? `<aside class="en-formats" aria-label="Every lesson can be taken three ways">
+      <span class="en-formats-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 12h17M12 3.5c2.6 3 3.8 6 3.8 8.5S14.6 17.5 12 20.5C9.4 17.5 8.2 14.5 8.2 12S9.4 6.5 12 3.5z" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+      </span>
+      <p class="en-formats-lead">Every lesson, three ways</p>
+      <ul class="en-formats-list">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 12v5a2 2 0 0 0 2 2h1v-7H5a1 1 0 0 0-1 1zm15-1h-2v7h1a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1zM8 8.5A4.5 4.5 0 0 1 12 5c2 0 3.7 1.2 4.3 3H18a6.5 6.5 0 0 0-12.9.5H8z"/></svg>Listen</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 3h9l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm8 1.5V9h4.5zM8 12h8v1.5H8zm0 3h8v1.5H8z"/></svg>Read</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13zM10 8.8v6.4l6-3.2-6-3.2z"/></svg>Watch</li>
+      </ul>
+    </aside>` : ''}
     <button type="button" class="en-cert" aria-label="See a sample certificate">
       <span class="en-sample-slot"></span>
       ${SHOW_SAMPLE_CV ? `<div class="en-cv"><b>Grind District Graduate</b><em>Web3 Foundations</em><ul><li>Knows how the internet and money work</li><li>Keeps accounts and recovery phrases safe</li><li>Spots scams before they cost money</li></ul><span class="en-cash"><i aria-hidden="true"></i><span>$250</span></span></div>` : ''}
@@ -74,7 +91,18 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
       <button type="button" class="en-zoom-close cs-close">Close</button>
     </div>`
   menu.appendChild(root)
-  root.querySelector('.en-sample-slot')?.append(buildSampleCert())
+  if (USE_CSS_SAMPLE_CERT) root.querySelector('.en-sample-slot')?.append(buildSampleCert())
+
+  const paintedSample = async (): Promise<HTMLCanvasElement> => {
+    const m = await import('./certs.ts')
+    const canvas = await m.paintCertificate('internet', SAMPLE)
+    canvas.className = 'en-thumb-art'
+    canvas.style.width = '100%'
+    canvas.style.height = 'auto'
+    canvas.setAttribute('aria-hidden', 'true')
+    return canvas
+  }
+
 
   const wordsHost = root.querySelector('.en-title')
   const letters: HTMLElement[] = []
@@ -128,35 +156,41 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
   const closeZoom = () => { zoom.hidden = true; art.replaceChildren() }
   const openZoom = () => {
     zoom.hidden = false
-    art.replaceChildren(stage(buildSampleCert()))
-    confetti(zoom)
-    zoom.querySelector<HTMLButtonElement>('.en-zoom-close')?.focus({ preventScroll: true })
-    if (USE_CANVAS_CERT) {
-      // Kept, switched off: the flat painted certificate (real renderer) instead of the 3D card.
-      void import('./certs.ts').then(async (m) => {
-        if (zoom.hidden) return
-        const canvas = await m.paintCertificate('internet', SAMPLE)
-        canvas.style.width = '100%'; canvas.style.height = 'auto'
-        art.replaceChildren(canvas)
-      }).catch(() => { /* keep the 3D card */ })
+    if (USE_CSS_SAMPLE_CERT && !USE_CANVAS_CERT) {
+      art.replaceChildren(stage(buildSampleCert()))
+      confetti(zoom)
+    } else {
+      const hold = document.createElement('div')
+      hold.className = 'cs-canvas-wrap'
+      art.replaceChildren(stage(hold))
+      confetti(zoom)
+      void paintedSample().then((canvas) => { if (!zoom.hidden) hold.replaceChildren(canvas) }).catch(() => {
+        if (!zoom.hidden && USE_CSS_SAMPLE_CERT) art.replaceChildren(stage(buildSampleCert()))
+      })
     }
+    zoom.querySelector<HTMLButtonElement>('.en-zoom-close')?.focus({ preventScroll: true })
   }
   root.querySelector('.en-cert')?.addEventListener('click', openZoom)
   zoom.querySelector('.en-zoom-close')?.addEventListener('click', closeZoom)
   zoom.addEventListener('click', (e) => { if (e.target === zoom) closeZoom() })
 
-  // Real certificate art for the thumbnail, painted once when the browser is idle. The CSS card shows until then.
+  // Real certificate art for the teaser, painted at full resolution then scaled down.
   const thumb = root.querySelector<HTMLElement>('.en-sample-slot')
   const upgradeThumb = () => {
-    void import('./certs.ts').then(async (m) => {
-      const canvas = await m.paintCertificate('internet', SAMPLE)
-      canvas.className = 'en-thumb-art'
-      canvas.setAttribute('aria-hidden', 'true')
-      thumb?.replaceChildren(canvas)
-    }).catch(() => { /* keep the CSS card */ })
+    void paintedSample().then((canvas) => { thumb?.replaceChildren(canvas) }).catch(() => { /* keep the CSS card if it was shown */ })
   }
-  const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback
-  if (USE_CANVAS_CERT) { if (ric) ric(upgradeThumb, { timeout: 4000 }); else window.setTimeout(upgradeThumb, 2500) }
+  if (USE_CANVAS_CERT || !USE_CSS_SAMPLE_CERT) upgradeThumb()
+
+  root.querySelector('.en-replay')?.addEventListener('click', () => {
+    closeZoom()
+    revealLogo()
+    const card = root.querySelector<HTMLElement>('.en-card')
+    if (card && !reduceMotion) {
+      card.classList.remove('en-card-replay')
+      void card.offsetWidth
+      card.classList.add('en-card-replay')
+    }
+  })
 
   let on = false
   const show = () => {
@@ -193,8 +227,9 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
     markEntered(); opts.enter()
   })
   root.querySelector('.en-signin')?.addEventListener('click', () => {
-    hide()
-    document.querySelector<HTMLButtonElement>('#menu-signin')?.click()
+    // Keep the entry cover up so the Sign up card never flashes under the login dialog,
+    // and a leftover tap cannot hit Continue / begin() and leave a black screen.
+    void import('./login.ts').then((m) => m.openLogin('', 'signin'))
   })
   window.addEventListener('keydown', (e) => {
     if (!on) return

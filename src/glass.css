@@ -39,6 +39,11 @@ body:has(#menu:not([hidden])) :is(#hud, #msg-btn, #stick, #sheet, #nav, #rail-to
 
 /* Title screen: hide every in-game layer until "Enter the district" (class removed in revealCity). */
 html.title-on #app > :not(#menu):not(#boot):not(#view), html.title-on body > :not(#app):not(script):not(#boot):not(#login-dlg):not(.hot-connector-popup):not(.tq-shade):not(#gd-quiz-pill) { display: none !important; visibility: hidden !important; }
+html.title-on body > :is([id*="privy" i], [class*="privy" i], iframe[src*="privy"], iframe[src*="auth.privy"], #w3m-modal, w3m-modal) {
+  display: block !important;
+  visibility: visible !important;
+}
+
 
 /* Loader never lingers once the city is revealed. */
 #boot.hidden, #boot[aria-hidden="true"] { display: none !important; }

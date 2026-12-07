@@ -1072,6 +1072,12 @@
       "title": "A certificate worth showing off",
       "body": "Your certificate is now a shiny 3D card that tilts as you move, with a quick burst of confetti on your first one. The opening screen reads shorter on phones, and the sign-in button is easier to see.",
       "push": false
+    },
+    {
+      "id": "u1207-real-cert",
+      "title": "The real certificate, up front",
+      "body": "The sample on the opening screen is now the exact certificate you earn, bigger and tappable. Every lesson can be taken three ways (Listen, Read or Watch), signing in is easier to see and no longer gets stuck, and a small replay button brings the intro back.",
+      "push": false
     }
   ]
 }
