@@ -28,11 +28,6 @@
 .en-cert:hover, .en-cert:focus-visible { animation-play-state: paused; }
 .en-badge { justify-self: start; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: #04140b; background: var(--g); padding: 2px 8px; border-radius: 999px; font-weight: 700; }
 .en-cc-lg { position: relative; padding: 28px 24px; background: linear-gradient(135deg, #f1e7cf, #d9b26a); color: #1a1408; display: grid; gap: 2px; border-radius: 10px; min-height: 160px; } .en-cc-lg b { font-size: 28px; } .en-cc-lg span { font-size: 14px; }
-.en-zoom { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 24px; background: rgba(4,10,8,.72); }
-.en-zoom[hidden] { display: none !important; }
-.en-zoom-card { width: min(720px, 100%); display: grid; gap: 12px; padding: 16px; border-radius: 18px; background: rgba(10,16,13,.94); border: 1px solid rgba(6,238,116,.4); box-shadow: 0 24px 60px rgba(0,0,0,.55); }
-.en-zoom-art canvas { display: block; width: 100%; height: auto; border-radius: 8px; }
-.en-zoom-close { appearance: none; border: 0; cursor: pointer; justify-self: center; font: 700 16px 'Outfit', 'Inter Variable', sans-serif; color: #04140b; background: var(--g); padding: 12px 28px; min-height: 48px; min-width: 120px; border-radius: 999px; }
 @media (max-width: 720px) {
   #entry { align-items: flex-end; padding: 0; }
   .en-shade { background: linear-gradient(0deg, rgba(4,10,8,.92) 0%, rgba(4,10,8,.6) 22%, transparent 34%); }
@@ -42,8 +37,6 @@
   .en-foot { display: none; }
   .en-cert { top: max(14px, env(safe-area-inset-top)); bottom: auto; right: 12px; width: 168px; padding: 8px; gap: 6px; }
   .en-cv span:nth-of-type(2) { display: none; } .en-cc { padding: 8px; } .en-cc b { font-size: 13px; }
-  .en-zoom { padding: 12px; align-items: end; }
-  .en-zoom-card { width: 100%; padding: 12px 12px max(12px, env(safe-area-inset-bottom)); }
 }
 .en-word { display: inline-flex; }
 .en-title:has(.en-word) { font: 800 clamp(34px, 5.4vw, 60px)/1.02 'Outfit', 'Inter Variable', sans-serif; letter-spacing: .02em; display: flex; flex-wrap: wrap; column-gap: .32em; touch-action: manipulation; user-select: none; cursor: pointer; }
@@ -87,3 +80,30 @@
 }
 .en-play:focus-visible { outline: 2px solid #fff3cf; outline-offset: 3px; }
 @media (max-width: 720px) { .en-card { gap: 4px; padding-top: 8px; } .en-label { display: none; } .en-logo { height: 40px; } }
+
+/* 3D certificate preview (replaces the flat glass card), and a clearly tappable Sign in pill */
+.en-cert { width: 280px; padding: 0; gap: 8px; background: none; border: 0; backdrop-filter: none; box-shadow: none; transform: perspective(900px) rotateY(-14deg) rotateZ(2deg); animation: en-float 6s ease-in-out infinite alternate; }
+.en-sample-slot { display: block; filter: drop-shadow(0 18px 28px rgba(0,0,0,.55)); }
+.en-sample-slot .cs-card { width: 100%; }
+.en-cap { font-size: 11px; color: rgba(244,241,232,.6); text-align: center; letter-spacing: .04em; }
+.en-account { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; color: rgba(244,241,232,.78); }
+.en-signin { text-decoration: none; color: #fff3cf; border: 1.5px solid rgba(255,243,207,.75); background: rgba(255,255,255,.1); border-radius: 999px; padding: 7px 18px; min-height: 36px; font: 700 13px 'Outfit', 'Inter Variable', sans-serif; letter-spacing: .02em; transition: background .15s, transform .15s; }
+.en-signin:hover { background: rgba(255,243,207,.2); color: #fff; transform: translateY(-1px); } .en-signin:active { transform: scale(.97); }
+.en-signin:focus-visible { outline: 2px solid #fff3cf; outline-offset: 3px; }
+@media (max-width: 720px) { .en-cert { width: 138px; } .en-cap { display: none; } .en-signin { min-height: 32px; padding: 5px 14px; font-size: 12.5px; } .en-account { font-size: 11.5px; gap: 8px; } }
+
+.en-sample-slot { width: 280px; } @media (max-width: 720px) { .en-sample-slot { width: 138px; } }
+
+/* v4: split copy, phone sizing, crisp logo */
+.en-head-short { display: none; }
+.en-logo { filter: none; }
+@media (max-width: 600px) {
+  .en-head-full { display: none; } .en-head-short { display: inline; }
+  .en-head { font-size: 16px; line-height: 1.35; }
+  .en-card { height: auto; max-height: none; overflow: visible; }
+  .en-logo { height: 54px; }
+  .en-cert, .en-sample-slot { width: 76px; }
+  .en-account { font-size: 15px; gap: 10px; color: rgba(255,248,226,.95); }
+  .en-signin { font-size: 15px; min-height: 40px; padding: 7px 18px; color: #fff8e2; border-color: rgba(255,248,226,.9); background: rgba(255,255,255,.14); }
+  #menu.entry-on > #menu-poster { animation: none; transform: scale(1); }
+}

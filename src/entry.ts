@@ -2,6 +2,7 @@
 // one plain choice: play as a guest, or sign in. No forms, no wallet prompt. Shown on every fresh page load
 // for players who are not signed in. "Replay intro" on the title card brings it back any time.
 import './entry.css'
+import { buildSampleCert, stage, confetti } from './certStage.ts'
 
 // Kept, switched off: the letter-scatter title and the permanent first-visit flag.
 // Zahra's rule: hide features, do not delete them. Flip these to restore the old behaviour.
@@ -12,16 +13,30 @@ const SHOW_BUILDER_LINE = false
 const SHOW_OLD_ONE_LINER = false
 // Kept, switched off (Zahra, 7 Dec): the "Chapter One" label and any world numbering. Entry shows the logo and one line only.
 const SHOW_CHAPTER_LABEL = false
+// Kept, switched off (Zahra, 7 Dec): the sample CV block with its cash line, and the flat painted-canvas certificate.
+const SHOW_SAMPLE_CV = false
+const USE_CANVAS_CERT = false
 const SEEN = 'gd.entrySeen'
 const TITLE = 'GRIND DISTRICT'
 function entrySeen(): boolean { try { return localStorage.getItem(SEEN) === '1' } catch { return false } }
 function markEntrySeen(): void { try { localStorage.setItem(SEEN, '1') } catch { /* private mode */ } }
 
 const SAMPLE: { n: string; u: string; c: 'internet'; t: string; at: number } = {
-  n: 'Alex Rivera', u: 'alex', c: 'internet', t: 'Web3 Foundations', at: Date.UTC(2026, 0, 1),
+  n: 'Your name here', u: 'grind', c: 'internet', t: 'Web3 Foundations', at: Date.UTC(2026, 0, 1),
 }
 
+const ENTERED = 'gd-entered-once'
+/** Hold the browser's install banner back until the player has been inside the city once. Hidden, not removed. */
+function holdInstallBanner(): void {
+  let entered = false
+  try { entered = localStorage.getItem(ENTERED) === '1' } catch { /* private mode */ }
+  if (entered) return
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); (window as unknown as { __gdInstall?: Event }).__gdInstall = e })
+}
+function markEntered(): void { try { localStorage.setItem(ENTERED, '1') } catch { /* private mode */ } }
+
 export function mountEntry(opts: { enter: () => void; signedIn: () => boolean }): void {
+  holdInstallBanner()
   const menu = document.getElementById('menu')
   if (!menu) return
   const q = new URLSearchParams(location.search)
@@ -39,7 +54,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
       <h1 class="en-title">
         <img class="en-logo" src="/brand/logo-new.webp" width="733" height="453" alt="Grind District" />
       </h1>
-      <p class="en-head">Live in a city, learn Web3 by doing, and walk out with a CV and a certificate to show for it.</p>
+      <p class="en-head"><span class="en-head-full">Live in a city, learn Web3 by doing, and walk out with a CV and a certificate to show for it.</span><span class="en-head-short">Learn Web3. Walk out with a CV and certificate.</span></p>
       ${SHOW_OLD_ONE_LINER ? '<p class="en-line">Live in a city, learn Web3 by doing, and walk out with a CV and a certificate to show for it.</p>' : ''}
       <div class="en-actions">
         <button type="button" class="en-play">Enter the City</button>
@@ -47,31 +62,19 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
       <p class="en-account">Already have an account? <button type="button" class="en-signin">Sign in</button></p>
       ${SHOW_BUILDER_LINE ? '<p class="en-foot">Builders: AI agents, MCP and onchain tools are inside.</p>' : ''}
     </div>
-    <button type="button" class="en-cert" aria-label="Preview of a finished CV and certificate. Open the sample certificate.">
-      <span class="en-badge">Sample</span>
-      <div class="en-cv">
-        <b>Alex Rivera</b>
-        <em>Web3 Foundations graduate</em>
-        <ul><li>Knows how the internet and money work</li><li>Keeps accounts and recovery phrases safe</li><li>Spots scams before they cost money</li></ul>
-        <span class="en-cash"><i aria-hidden="true"></i><span>Practice cash <b>250</b></span><small>in-game money, not real</small></span>
-      </div>
-      <div class="en-cc">
-        <div class="en-thumb"><div class="en-cc-ph"><small>Certificate of completion</small><b>Web3 Foundations</b><span>Alex Rivera</span><u aria-hidden="true"></u></div></div>
-        <span class="en-seal" aria-hidden="true"></span>
-        <span class="en-ribbon" aria-hidden="true"></span>
-        <span class="en-issuer">Issued by Grind District</span>
-      </div>
+    <button type="button" class="en-cert" aria-label="See a sample certificate">
+      <span class="en-sample-slot"></span>
+      ${SHOW_SAMPLE_CV ? `<div class="en-cv"><b>Grind District Graduate</b><em>Web3 Foundations</em><ul><li>Knows how the internet and money work</li><li>Keeps accounts and recovery phrases safe</li><li>Spots scams before they cost money</li></ul><span class="en-cash"><i aria-hidden="true"></i><span>$250</span></span></div>` : ''}
+      <span class="en-cap">Sample certificate</span>
     </button>
-    <div class="en-zoom" hidden role="dialog" aria-label="Sample certificate" aria-modal="true">
-      <div class="en-zoom-card">
-        <span class="en-badge">Sample</span>
-        <div class="en-zoom-art">
-          <div class="en-cc en-cc-lg"><small>Your first certificate</small><b>Web3 Foundations</b><span>Alex Rivera</span><i aria-hidden="true"></i></div>
-        </div>
-        <button type="button" class="en-zoom-close">Close</button>
-      </div>
+    <div class="en-zoom cs-modal" hidden role="dialog" aria-label="Sample certificate" aria-modal="true">
+      <p class="cs-line">This is what you walk out with.</p>
+      <div class="en-zoom-art"></div>
+      <p class="cs-cap">Sample certificate</p>
+      <button type="button" class="en-zoom-close cs-close">Close</button>
     </div>`
   menu.appendChild(root)
+  root.querySelector('.en-sample-slot')?.append(buildSampleCert())
 
   const wordsHost = root.querySelector('.en-title')
   const letters: HTMLElement[] = []
@@ -122,27 +125,28 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
 
   const zoom = root.querySelector<HTMLElement>('.en-zoom')!
   const art = root.querySelector<HTMLElement>('.en-zoom-art')!
-  const closeZoom = () => { zoom.hidden = true }
+  const closeZoom = () => { zoom.hidden = true; art.replaceChildren() }
   const openZoom = () => {
     zoom.hidden = false
+    art.replaceChildren(stage(buildSampleCert()))
+    confetti(zoom)
     zoom.querySelector<HTMLButtonElement>('.en-zoom-close')?.focus({ preventScroll: true })
-    // Paint the real certificate art when it is ready; the sample card is already on screen.
-    void import('./certs.ts').then(async (m) => {
-      if (zoom.hidden || art.querySelector('canvas')) return
-      const canvas = await m.paintCertificate('internet', SAMPLE)
-      if (zoom.hidden) return
-      canvas.style.width = '100%'
-      canvas.style.height = 'auto'
-      canvas.setAttribute('aria-label', 'Sample certificate for Alex Rivera, Web3 Foundations')
-      art.replaceChildren(canvas)
-    }).catch(() => { /* keep the CSS sample card */ })
+    if (USE_CANVAS_CERT) {
+      // Kept, switched off: the flat painted certificate (real renderer) instead of the 3D card.
+      void import('./certs.ts').then(async (m) => {
+        if (zoom.hidden) return
+        const canvas = await m.paintCertificate('internet', SAMPLE)
+        canvas.style.width = '100%'; canvas.style.height = 'auto'
+        art.replaceChildren(canvas)
+      }).catch(() => { /* keep the 3D card */ })
+    }
   }
   root.querySelector('.en-cert')?.addEventListener('click', openZoom)
   zoom.querySelector('.en-zoom-close')?.addEventListener('click', closeZoom)
   zoom.addEventListener('click', (e) => { if (e.target === zoom) closeZoom() })
 
   // Real certificate art for the thumbnail, painted once when the browser is idle. The CSS card shows until then.
-  const thumb = root.querySelector<HTMLElement>('.en-thumb')
+  const thumb = root.querySelector<HTMLElement>('.en-sample-slot')
   const upgradeThumb = () => {
     void import('./certs.ts').then(async (m) => {
       const canvas = await m.paintCertificate('internet', SAMPLE)
@@ -152,7 +156,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
     }).catch(() => { /* keep the CSS card */ })
   }
   const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback
-  if (ric) ric(upgradeThumb, { timeout: 4000 }); else window.setTimeout(upgradeThumb, 2500)
+  if (USE_CANVAS_CERT) { if (ric) ric(upgradeThumb, { timeout: 4000 }); else window.setTimeout(upgradeThumb, 2500) }
 
   let on = false
   const show = () => {
@@ -186,7 +190,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
     closeZoom()
     if (USE_PERMANENT_ENTRY_SEEN) markEntrySeen()
     root.style.pointerEvents = 'none'
-    opts.enter()
+    markEntered(); opts.enter()
   })
   root.querySelector('.en-signin')?.addEventListener('click', () => {
     hide()

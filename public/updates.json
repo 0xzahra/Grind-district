@@ -1066,6 +1066,12 @@
       "title": "A calmer, clearer opening",
       "body": "The opening screen now has one bright Enter the City button, a finished sample CV and certificate, and a clear Practice cash note. Your first certificate also offers a free account so you can keep it.",
       "push": false
+    },
+    {
+      "id": "u1207-cert-3d",
+      "title": "A certificate worth showing off",
+      "body": "Your certificate is now a shiny 3D card that tilts as you move, with a quick burst of confetti on your first one. The opening screen reads shorter on phones, and the sign-in button is easier to see.",
+      "push": false
     }
   ]
 }
