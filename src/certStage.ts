@@ -3,7 +3,7 @@
 import './certStage.css'
 import '@fontsource/cormorant-garamond/latin-600-italic.css'
 
-export const SAMPLE_NAME = 'Your name here'
+export const SAMPLE_NAME = 'Grind District Graduate'
 export const SAMPLE_COURSE = 'Web3 Foundations'
 
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -22,7 +22,7 @@ export function buildSampleCert(name = SAMPLE_NAME, course = SAMPLE_COURSE): HTM
     <div class="cs-seal" aria-hidden="true"><img src="/brand/shrimp.png" alt="" width="60" height="60" /></div>
     <div class="cs-ribbon" aria-hidden="true"></div>
     <div class="cs-sheen" aria-hidden="true"></div>`
-  card.querySelector('.cs-name')!.textContent = name
+  const nm = card.querySelector('.cs-name')!; nm.textContent = name; if (name.length > 15) nm.classList.add('long')
   card.querySelector('.cs-course')!.textContent = course
   return card
 }

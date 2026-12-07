@@ -22,7 +22,7 @@ function entrySeen(): boolean { try { return localStorage.getItem(SEEN) === '1' 
 function markEntrySeen(): void { try { localStorage.setItem(SEEN, '1') } catch { /* private mode */ } }
 
 const SAMPLE: { n: string; u: string; c: 'internet'; t: string; at: number } = {
-  n: 'Your name here', u: 'grind', c: 'internet', t: 'Web3 Foundations', at: Date.UTC(2026, 0, 1),
+  n: 'Grind District Graduate', u: 'grind', c: 'internet', t: 'Web3 Foundations', at: Date.UTC(2026, 0, 1),
 }
 
 const ENTERED = 'gd-entered-once'
@@ -65,7 +65,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
     <button type="button" class="en-cert" aria-label="See a sample certificate">
       <span class="en-sample-slot"></span>
       ${SHOW_SAMPLE_CV ? `<div class="en-cv"><b>Grind District Graduate</b><em>Web3 Foundations</em><ul><li>Knows how the internet and money work</li><li>Keeps accounts and recovery phrases safe</li><li>Spots scams before they cost money</li></ul><span class="en-cash"><i aria-hidden="true"></i><span>$250</span></span></div>` : ''}
-      <span class="en-cap">Sample certificate</span>
+      <span class="en-cap">Sample</span>
     </button>
     <div class="en-zoom cs-modal" hidden role="dialog" aria-label="Sample certificate" aria-modal="true">
       <p class="cs-line">This is what you walk out with.</p>
