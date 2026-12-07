@@ -3,6 +3,7 @@ import { getSave } from './state.ts'
 import { shareLink, shareOrCopy, profileLink, publishProfile } from './share.ts'
 import { track } from './track.ts'
 import { step as journeyStep } from './journey.ts'
+import { stage as certStage3d, confetti as certConfetti } from './certStage.ts'
 import { encodeCertId, decodeCertId, drawCertificate, certSerial, issuedWat, CERT_W, CERT_H, type CertData } from '../api/_certArt.ts'
 import '@fontsource/outfit/latin-400.css'
 import '@fontsource/outfit/latin-500.css'
@@ -62,6 +63,9 @@ export async function paintCertificate(course: SkillId, data = certData(course))
   drawCertificate(g, data, encodeCertId(data), { ...a, makeCanvas: (w, h) => { const o = document.createElement('canvas'); o.width = w; o.height = h; return o } })
   return c
 }
+
+// Kept, switched off (Zahra, 7 Dec): the "Keep this certificate" account prompt. Guests are not pushed to sign in here.
+const SHOW_KEEP_PROMPT = false
 
 export async function openCertificate(course: SkillId, opts: { first?: boolean } = {}): Promise<void> {
   try { localStorage.setItem('gd.certSeen', '1') } catch { /* private mode */ }
@@ -172,15 +176,15 @@ export async function openCertificate(course: SkillId, opts: { first?: boolean }
   const lead = document.createElement('div')
   lead.className = 'cert-lead'
   if (opts.first) {
-    const h = document.createElement('strong'); h.textContent = 'Your first certificate'
-    const p = document.createElement('p'); p.textContent = `${SKILL_META[course].title} is on your CV now. Share it, download it, or mint it on-chain (optional).`
+    const h = document.createElement('strong'); h.textContent = 'Certificate earned'
+    const p = document.createElement('p'); p.textContent = `${SKILL_META[course].title} is on your CV now.`
     lead.append(h, p)
   }
   // A guest's first certificate: offer a free account (email or passkey) so it stays with them. Optional, one tap to skip.
   const guest = (() => { try { return !(localStorage.getItem('gd.privy.username') || localStorage.getItem('gd.privy.userId') || localStorage.getItem('gd.near.account')) } catch { return false } })()
   const keep = document.createElement('div')
   keep.className = 'cert-keep'
-  if (opts.first && guest) {
+  if (SHOW_KEEP_PROMPT && opts.first && guest) {
     const t = document.createElement('strong'); t.textContent = 'Keep this certificate'
     const d = document.createElement('p'); d.textContent = 'Create a free account with your email or a passkey so it stays yours on any device.'
     const row = document.createElement('div'); row.className = 'cert-keep-row'
@@ -191,8 +195,12 @@ export async function openCertificate(course: SkillId, opts: { first?: boolean }
     row.append(go, no)
     keep.append(t, d, row)
   }
-  dlg.append(...(opts.first ? [lead] : []), ...(keep.childElementCount ? [keep] : []), canvas, meta, share, nets, save, mint, close)
+  const wrap = document.createElement('div'); wrap.className = 'cs-in-dlg'
+  const flat = document.createElement('div'); flat.className = 'cs-canvas-wrap'; flat.append(canvas)
+  wrap.append(certStage3d(flat))
+  dlg.append(...(opts.first ? [lead] : []), ...(keep.childElementCount ? [keep] : []), wrap, meta, share, nets, save, mint, close)
   document.body.append(dlg)
+  if (opts.first) certConfetti(wrap)
   void fetchServer()
 }
 

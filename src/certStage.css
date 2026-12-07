@@ -1,0 +1,43 @@
+/* 3D certificate stage: tilt, foil sheen, depth shadow, confetti. */
+.cs-stage { --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 40%; position: relative; width: min(560px, 86vw); margin: 0 auto; perspective: 1000px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.cs-idle { transform-style: preserve-3d; animation: cs-idle 7s ease-in-out infinite alternate; }
+.cs-tilt { position: relative; transform-style: preserve-3d; transform: rotateX(var(--rx)) rotateY(var(--ry)); transition: transform .5s cubic-bezier(.2,.8,.2,1); border-radius: 10px; }
+.cs-stage.live .cs-tilt { transition: transform .08s linear; }
+.cs-stage.live .cs-idle { animation-play-state: paused; }
+@keyframes cs-idle { from { transform: rotateX(2deg) rotateY(-4deg); } to { transform: rotateX(-1.5deg) rotateY(4deg) translateY(-4px); } }
+.cs-shadow { position: absolute; left: 8%; right: 8%; bottom: -26px; height: 34px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.55), transparent); filter: blur(8px); }
+.cs-foil { position: absolute; inset: 0; border-radius: 10px; pointer-events: none; mix-blend-mode: soft-light; opacity: .85;
+  background: radial-gradient(circle at var(--mx) var(--my), rgba(255,243,207,.85), rgba(255,243,207,0) 45%), linear-gradient(115deg, transparent 38%, rgba(255,255,255,.55) 50%, transparent 62%) -140% 0 / 250% 100% no-repeat; animation: cs-sweep 1.6s .35s ease-out 1 both; }
+@keyframes cs-sweep { to { background-position: 0 0, 140% 0; } }
+.cs-canvas-wrap { display: block; border-radius: 10px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.55); }
+.cs-canvas-wrap canvas { display: block; width: 100%; height: auto; }
+
+/* The sample certificate itself */
+.cs-card { container-type: inline-size; position: relative; transform-style: preserve-3d; aspect-ratio: 1.414; width: 100%; color: #2a1d08; font-family: 'Cormorant Garamond', Georgia, serif; }
+.cs-face { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 4px; padding: 6%; text-align: center; border-radius: 10px;
+  background: radial-gradient(circle at 50% 40%, rgba(255,255,255,.55), transparent 60%), repeating-radial-gradient(circle at 50% 120%, rgba(185,140,50,.07) 0 2px, transparent 2px 6px), linear-gradient(135deg, #fbf4e2, #ecd9a6);
+  box-shadow: 0 24px 60px rgba(0,0,0,.55), inset 0 0 0 2px rgba(185,140,50,.55), inset 0 0 0 8px #fbf4e2, inset 0 0 0 9px rgba(185,140,50,.6); transform: translateZ(0); }
+.cs-kicker { font: 600 2.2cqw 'Outfit', 'Inter Variable', sans-serif; letter-spacing: .28em; text-transform: uppercase; color: #8a5f17; transform: translateZ(14px); }
+.cs-name { font: italic 600 9cqw/1.1 'Cormorant Garamond', Georgia, serif; color: #3a2a0a; margin-top: 3%; transform: translateZ(24px); text-shadow: 0 1px 0 rgba(255,255,255,.6); }
+.cs-course { font: 800 4cqw 'Outfit', 'Inter Variable', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #1a1408; transform: translateZ(18px); }
+.cs-issuer { font: 600 2cqw 'Outfit', sans-serif; letter-spacing: .2em; text-transform: uppercase; color: #8a5f17; margin-top: 4%; transform: translateZ(10px); }
+.cs-seal { position: absolute; right: 9%; bottom: 8%; width: 17%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; transform: translateZ(48px);
+  background: radial-gradient(circle at 34% 28%, #fff3cf, #e5bd62 45%, #9a6a1c 100%); box-shadow: 0 6px 16px rgba(0,0,0,.5), inset 0 0 0 3px rgba(255,255,255,.35), inset 0 0 0 7px rgba(150,100,20,.35), inset 0 -3px 6px rgba(90,55,5,.45); }
+.cs-seal img { width: 58%; height: auto; filter: brightness(0) opacity(.5) drop-shadow(0 1px 0 rgba(255,255,255,.6)); }
+.cs-ribbon { position: absolute; right: 12%; bottom: -5%; width: 6%; aspect-ratio: .5; background: linear-gradient(180deg, #c99a3c, #7c5412); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); transform: translateZ(34px); }
+.cs-sheen { position: absolute; inset: 0; border-radius: 10px; pointer-events: none; }
+
+/* The entry screen's zoomed sample: dusk backdrop, no panel, reward moment */
+.cs-modal { position: fixed; inset: 0; z-index: 60; display: grid; place-content: center; justify-items: center; gap: 22px; padding: 24px; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 30%, rgba(60,36,30,.55), rgba(6,10,16,.88) 70%); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.cs-modal[hidden] { display: none !important; }
+.cs-line { margin: 0; text-align: center; font: 700 clamp(18px, 4.4vw, 26px) 'Outfit', 'Inter Variable', sans-serif; color: #fff3cf; letter-spacing: .01em; animation: cs-rise .7s .1s cubic-bezier(.2,.8,.2,1) both; }
+.cs-cap { margin: -8px 0 0; font: 500 11px 'Inter Variable', system-ui, sans-serif; color: rgba(244,241,232,.5); }
+.cs-close { appearance: none; border: 0; cursor: pointer; font: 800 16px 'Outfit', 'Inter Variable', sans-serif; letter-spacing: .02em; color: #1a1408; background: linear-gradient(180deg, #fff3cf, #f2c55c); padding: 13px 34px; min-height: 48px; min-width: 130px; border-radius: 999px; box-shadow: 0 8px 24px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.7); }
+.cs-close:focus-visible { outline: 2px solid #fff3cf; outline-offset: 3px; }
+@keyframes cs-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.cs-modal .cs-stage { animation: cs-pop .8s cubic-bezier(.2,1.1,.3,1) both; }
+@keyframes cs-pop { from { opacity: 0; transform: scale(.86) translateY(24px); } to { opacity: 1; transform: none; } }
+.cs-confetti { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+.cs-in-dlg { position: relative; margin: 6px 0 22px; }
+@media (prefers-reduced-motion: reduce) { .cs-idle, .cs-foil, .cs-modal .cs-stage, .cs-line { animation: none; } .cs-foil { opacity: .5; } }
