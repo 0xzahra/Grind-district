@@ -15,8 +15,8 @@
 /* The sample certificate itself */
 .cs-card { container-type: inline-size; position: relative; transform-style: preserve-3d; aspect-ratio: 1.414; width: 100%; color: #2a1d08; font-family: 'Cormorant Garamond', Georgia, serif; }
 .cs-face { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 4px; padding: 6%; text-align: center; border-radius: 10px;
-  background: radial-gradient(circle at 50% 40%, rgba(255,255,255,.55), transparent 60%), repeating-radial-gradient(circle at 50% 120%, rgba(185,140,50,.07) 0 2px, transparent 2px 6px), linear-gradient(135deg, #fbf4e2, #ecd9a6);
-  box-shadow: 0 24px 60px rgba(0,0,0,.55), inset 0 0 0 2px rgba(185,140,50,.55), inset 0 0 0 8px #fbf4e2, inset 0 0 0 9px rgba(185,140,50,.6); transform: translateZ(0); }
+  background: radial-gradient(circle at 50% 40%, rgba(255,243,208,.5), transparent 62%), repeating-radial-gradient(circle at 50% 120%, rgba(185,140,50,.07) 0 2px, transparent 2px 6px), linear-gradient(135deg, #f5e9cb, #e3cb90);
+  box-shadow: 0 24px 60px rgba(0,0,0,.55), inset 0 0 0 1.5px rgba(176,128,40,.8), inset 0 0 0 7px #f1e2bd, inset 0 0 0 8px rgba(176,128,40,.45); transform: translateZ(0); }
 .cs-kicker { font: 600 2.2cqw 'Outfit', 'Inter Variable', sans-serif; letter-spacing: .28em; text-transform: uppercase; color: #8a5f17; transform: translateZ(14px); }
 .cs-name { font: italic 600 9cqw/1.1 'Cormorant Garamond', Georgia, serif; color: #3a2a0a; margin-top: 3%; transform: translateZ(24px); text-shadow: 0 1px 0 rgba(255,255,255,.6); }
 .cs-course { font: 800 4cqw 'Outfit', 'Inter Variable', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #1a1408; transform: translateZ(18px); }
