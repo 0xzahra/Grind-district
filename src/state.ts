@@ -1001,6 +1001,14 @@ export function spendInGame(usd: number, label: string, detail: string): { ok: b
   emit()
   return { ok: true, message: label }
 }
+/** Player-to-player cash (src/cash.ts): a send the server already settled. Never refused; never below zero. */
+export function applyCashDebit(usd: number, label: string, detail: string): void {
+  const amt = cents(Math.max(0, usd))
+  save.ledger = cents(Math.max(0, save.ledger - amt))
+  log('money', label, '-' + money(amt) + ' in-game. ' + detail)
+  persist()
+  emit()
+}
 export function buyWant(label: string, usd: number): { ok: boolean; message: string } {
   if (save.ledger < usd) return { ok: false, message: `Short ${money(usd - save.ledger)}.` }
   save.ledger = cents(save.ledger - usd)
