@@ -211,3 +211,26 @@ export function openCashSheet(to: string, onDone: (summary: string, kind: 'send'
   card.append(head, bal, tabs, pane); shade.append(card); document.body.append(shade)
   show('send')
 }
+
+/** The Players cash hub from the Balance sheet: Send, Request and Receive, with requests and history. */
+export function openCashHub(start: 'send' | 'request' | 'receive' = 'send'): void {
+  document.getElementById('cx-sheet')?.remove()
+  const shade = el('div', '', 'cx-shade'); shade.id = 'cx-sheet'; shade.setAttribute('role', 'dialog'); shade.setAttribute('aria-label', 'Send and receive cash')
+  const card = el('div', '', 'cx-sheet-card cx-hub')
+  const close = () => shade.remove()
+  shade.onclick = (e) => { if (e.target === shade) close() }
+  const head = el('div', '', 'cx-sheet-head'); const x = el('button', '×', 'cx-x'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.onclick = close
+  head.append(el('b', 'Send and receive cash'), x)
+  const bal = el('p', `Your cash: ${usd(getSave().ledger)}`, 'cx-bal')
+  const repaint = () => { bal.textContent = `Your cash: ${usd(getSave().ledger)}` }
+  window.addEventListener('gd-cash', repaint)
+  const tabs = el('div', '', 'cx-tabs'), pane = el('div', '', 'cx-pane')
+  const show = (m: 'send' | 'request' | 'receive') => {
+    for (const b of tabs.children) b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.m === m))
+    if (m === 'receive') pane.replaceChildren(receiveBox(), cashActivity())
+    else pane.replaceChildren(cashForm(m, { onDone: () => window.setTimeout(repaint, 300) }), cashActivity())
+  }
+  for (const m of ['send', 'request', 'receive'] as const) { const b = el('button', m[0]!.toUpperCase() + m.slice(1), 'cx-tab'); b.type = 'button'; b.dataset.m = m; b.onclick = () => show(m); tabs.append(b) }
+  card.append(head, bal, tabs, pane); shade.append(card); document.body.append(shade)
+  show(start)
+}

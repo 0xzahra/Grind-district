@@ -1693,7 +1693,17 @@ const apiAgents = createRemoteAgents(scene)
     // Watch a wallet: public addresses only, read from the chain (watchWallet.ts). Never a seed phrase or key.
     const watch = el('div', '', 'watch-card')
     void import('./watchWallet.ts').then((m) => m.renderWatch(watch)).catch(() => { watch.textContent = '' })
-    sheetBody.append(topSlot, recent, assets, watch)
+    // Players: send, request and receive in-game cash by @username (src/cash.ts). Never on-chain.
+    const pay = el('div', '', 'wal-pay')
+    const payHead = el('div', '', 'wal-pay-head'); payHead.append(el('b', 'Players'), el('small', 'Send and receive cash by @username'))
+    const payRow = el('div', '', 'wal-pay-row')
+    for (const [m, label] of [['send', 'Send'], ['request', 'Request'], ['receive', 'Receive']] as const) {
+      const b = el('button', label, 'wal-pay-btn'); b.type = 'button'
+      b.onclick = () => void import('./cash.ts').then((c) => c.openCashHub(m))
+      payRow.append(b)
+    }
+    pay.append(payHead, payRow)
+    sheetBody.append(pay, topSlot, recent, assets, watch)
   })
   must('#cc-sheet-back').addEventListener('click', closeSheet)
   railToggle.addEventListener('click', () => { const opening = document.body.classList.contains('rail-shut'); if (opening) journeyStep('menu_open'); setCC(opening) })

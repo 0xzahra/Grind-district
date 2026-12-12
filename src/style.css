@@ -6747,3 +6747,13 @@ html[data-ui='light'] .cx-card, html[data-ui='light'] .cx-sheet-card { backgroun
 html[data-ui='light'] .cx-quote, html[data-ui='light'] .cx-h, html[data-ui='light'] .cx-kick, html[data-ui='light'] .cx-bal, html[data-ui='light'] .cx-row.in .cx-amt { color: #8a6a2c; }
 html[data-ui='light'] .cx-msg { color: #3a352c; }
 html[data-ui='light'] .dm-log li.dm-cash-card p { background: rgba(217, 178, 106, 0.18); color: #3a2c10; }
+.wal-pay { display: grid; gap: 8px; margin: 10px 0; padding: 12px 14px; border-radius: 18px; border: 1px solid rgba(217, 178, 106, 0.4); background: linear-gradient(180deg, rgba(32, 30, 26, 0.92), rgba(18, 17, 15, 0.94)); color: #f2ece0; }
+.wal-pay-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.wal-pay-head small { opacity: 0.7; font-size: 12px; }
+.wal-pay-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.wal-pay-btn { min-height: 42px; border-radius: 12px; border: 1px solid rgba(217, 178, 106, 0.55); background: rgba(217, 178, 106, 0.12); color: #e9c983; font: inherit; font-weight: 800; cursor: pointer; }
+.wal-pay-btn:first-child { background: linear-gradient(180deg, #e9c983, #c99a45); color: #17130c; }
+.cx-hub { max-height: 88vh; overflow-y: auto; }
+html[data-ui='light'] .wal-pay { background: linear-gradient(180deg, #fdfbf6, #f1ece2); color: #1d1b17; border-color: rgba(138, 106, 44, 0.45); }
+html[data-ui='light'] .wal-pay-btn { color: #7a5a1c; }
+html[data-ui='light'] .wal-pay-btn:first-child { color: #17130c; }
