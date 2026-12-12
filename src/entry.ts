@@ -94,6 +94,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
         </li>
       </ul>
     </aside>` : ''}
+    <div class="en-sim" aria-hidden="true"><span class="en-sim-chip"><i></i><i></i><i></i><i></i><i></i><i></i></span><b>GD</b></div>
     <button type="button" class="en-cert" aria-label="See a sample certificate">
       <span class="en-sample-slot"></span>
       ${SHOW_SAMPLE_CV ? `<div class="en-cv"><b>Grind District Graduate</b><em>Web3 Foundations</em><ul><li>Knows how the internet and money work</li><li>Keeps accounts and recovery phrases safe</li><li>Spots scams before they cost money</li></ul><span class="en-cash"><i aria-hidden="true"></i><span>$250</span></span></div>` : ''}

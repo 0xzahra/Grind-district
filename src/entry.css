@@ -361,3 +361,12 @@
 #entry .en-cert:focus-visible { outline: 2px solid #fff3cf; outline-offset: 4px; border-radius: 10px; }
 @media (max-width: 600px) { #entry .en-cert { --tilt: perspective(1100px) rotateY(-5deg); } }
 @media (prefers-reduced-motion: reduce) { #entry .en-cert { animation: none; } }
+
+/* Item 2 (12 Dec): a small floating SIM-style card (cream and gold, clipped corner, gold chip) in the same gentle motion as the certificate. Decorative only. */
+#entry .en-sim { position: absolute; z-index: 3; width: 92px; height: 64px; right: calc(clamp(28px, 4vw, 64px) + 330px); bottom: calc(12vh + 20px); pointer-events: none; display: grid; align-content: space-between; justify-items: start; padding: 9px 11px; box-sizing: border-box; color: #3a2a08; background: linear-gradient(145deg, #fff6d8 0%, #e9cf94 55%, #c9a25e 100%); clip-path: polygon(0 0, 72% 0, 100% 28%, 100% 100%, 0 100%); border-radius: 8px; filter: drop-shadow(0 8px 14px rgba(0,0,0,.5)); --tilt: rotate(-9deg); transform: var(--tilt); animation: en-bob 6.5s ease-in-out -2s infinite alternate; }
+#entry .en-sim-chip { width: 26px; height: 20px; border-radius: 4px; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); gap: 1.5px; padding: 1.5px; background: linear-gradient(145deg, #7b5a16, #d9b26a); box-shadow: inset 0 0 0 1px rgba(60,40,5,.5); }
+#entry .en-sim-chip i { display: block; background: linear-gradient(180deg, #f6df9c, #b88a2a); border-radius: 1px; }
+#entry .en-sim b { font: 800 10px/1 'Outfit', 'Inter Variable', sans-serif; letter-spacing: .14em; color: #3a2a08; opacity: .8; }
+@media (max-width: 600px) { #entry .en-sim { width: 62px; height: 43px; padding: 6px 7px; right: 12px; top: 128px; bottom: auto; border-radius: 6px; --tilt: rotate(8deg); }
+  #entry .en-sim-chip { width: 18px; height: 14px; } #entry .en-sim b { font-size: 7px; } }
+@media (prefers-reduced-motion: reduce) { #entry .en-sim { animation: none; } }
