@@ -1670,6 +1670,8 @@ export function mountUi(
         slider(a.ambientState().volume, 'City sound volume', a.setAmbientVolume),
       )
     })))
+    const voiceBox = document.createElement('div')
+    void import('./voiceSettings.ts').then((m) => voiceBox.replaceChildren(m.voicePanel((t) => toast(t))))
     const signedIn = !!(localStorage.getItem('gd.privy.userId') || localStorage.getItem('gd.privy.username') || localStorage.getItem('gd.near.account'))
     const accountRow = document.createElement('div')
     accountRow.className = 'tabs'
@@ -1736,6 +1738,8 @@ export function mountUi(
       para('Sound', 'kicker'),
       soundRow,
       para('Music starts with your first tap and city sound plays in the streets. Turn either off here.', 'muted'),
+      para('Voice chat', 'kicker'),
+      voiceBox,
       para('Keyboard', 'kicker'),
       para('WASD or arrows walk. Shift runs. Drag looks. Scroll zooms. E enters. Q and R turn your body. V switches first and third person in homes and places. M opens the map, H goes home, Enter chats, Esc closes this. On a phone, the camera key at the top right has the same moves.', 'muted'),
       para('Notifications', 'kicker'),

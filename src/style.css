@@ -6628,3 +6628,21 @@ html body .lx-hero::after { inset: 5px; border-radius: 10px; }
 .mg-shift .mg-say.on { background: rgba(15, 122, 72, 0.4); border: 1px solid rgba(23, 247, 144, 0.35); border-radius: 12px; padding: 6px 12px; }
 .mg-shift .mg-clock.mg-low { color: #ff6b5b; font-weight: 800; }
 @media (prefers-reduced-motion: reduce) { .mg-shift .mg-st { transition: none; } }
+
+/* Voice chat: the chip while you are on voice, and the Settings panel with the mic test. Black, cream and gold. */
+#voice-chip { position: fixed; z-index: 8; left: max(12px, env(safe-area-inset-left)); top: calc(max(14px, env(safe-area-inset-top)) + 92px); display: flex; align-items: center; gap: 6px; padding: 5px 6px 5px 12px; border-radius: 999px; background: rgba(10,11,13,.88); border: 1px solid rgba(217,178,106,.55); color: #efe8da; font: 600 12px/1.2 Inter, system-ui, sans-serif; box-shadow: 0 6px 18px rgba(0,0,0,.4); }
+#voice-chip .vc-text { white-space: nowrap; }
+#voice-chip button { min-height: 28px; padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(217,178,106,.6); background: transparent; color: #d9b26a; font: 700 12px/1 Inter, system-ui, sans-serif; cursor: pointer; }
+#voice-chip button:hover { background: rgba(217,178,106,.16); }
+.vc-box { display: grid; gap: 8px; }
+.vc-box .vc-line, .vc-box .vc-note, .vc-box .vc-msg { margin: 0; }
+.vc-box .vc-sub { margin: 6px 0 0; }
+.vc-box .vc-msg:empty { display: none; }
+.vc-meter { height: 12px; border-radius: 999px; background: rgba(10,11,13,.7); border: 1px solid rgba(217,178,106,.45); overflow: hidden; }
+.vc-meter i { display: block; height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, #b8862a, #d9b26a, #efe8da); transition: width .06s linear; }
+.vc-hear { display: flex; align-items: center; gap: 10px; color: #efe8da; font: 600 14px/1.2 Inter, system-ui, sans-serif; }
+.vc-hear input { appearance: none; -webkit-appearance: none; width: 42px; height: 24px; margin: 0; border-radius: 999px; background: rgba(10,11,13,.8); border: 1px solid rgba(217,178,106,.55); position: relative; cursor: pointer; transition: background .15s; flex: none; }
+.vc-hear input::after { content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #efe8da; transition: transform .15s; }
+.vc-hear input:checked { background: #b8862a; }
+.vc-hear input:checked::after { transform: translateX(18px); background: #fff; }
+.vc-hear input:disabled { opacity: .45; cursor: not-allowed; }

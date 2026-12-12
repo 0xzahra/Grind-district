@@ -2187,6 +2187,7 @@ const apiAgents = createRemoteAgents(scene)
     bar.append(txt, go); document.body.append(bar)
   })
   market.attach({ send: (m) => net.market(m), id: () => net.id() })
+  void import('./voice.ts').then((v) => v.attach(net))
   attachBountyNet({ send: (m) => net.market(m), id: () => net.id(), toast: (t) => ui.toast(t) })
 
   // Profiles show the whole body: your own figure, or another player's figure in the room right now.

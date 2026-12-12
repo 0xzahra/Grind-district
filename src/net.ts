@@ -27,7 +27,7 @@ const BUBBLE_MS = 7000
 const MAX_TEXT = 140
 
 export type Me = { name: string; username: string; body: BodyId; tint: number }
-type Wire = { id: string; name: string; username: string; body: BodyId; tint: number; x: number; z: number; yaw: number; moving: boolean; act?: Seat | null; vx?: number; vz?: number; room?: string; emote?: string; t0?: number }
+type Wire = { id: string; name: string; username: string; body: BodyId; tint: number; x: number; z: number; yaw: number; moving: boolean; act?: Seat | null; vx?: number; vz?: number; room?: string; vc?: number; emote?: string; t0?: number }
 type Peer = Wire & { room?: string; emote?: string; seating?: ReturnType<typeof createSeating>; actKey?: string; avatar: Avatar; tx: number; tz: number; vx: number; vz: number; seen: number; lastX: number; lastZ: number }
 /** room: '' in the city, else the shared room you are in ('room:gym', 'area:park') or one person's home
  * ('house:<host>', 'home:duplex:<host>'). You only see, hear and tap players in the same room. */
@@ -61,6 +61,13 @@ export type Net = {
   id: () => string
   /** Grind Market: announce your stall, or buy from someone's (market.ts checks and answers). */
   market: (payload: Record<string, unknown>) => void
+  /** Voice chat plumbing (voice.ts): flag yourself as on voice, list players on voice near you, and pass call setup messages. */
+  voice: {
+    setOn: (on: boolean) => void
+    nearby: (r: number) => Array<{ id: string; username: string; d: number }>
+    send: (to: string, payload: Record<string, unknown>) => void
+    onSignal: (fn: (m: { from: string; t: string; n?: number; d?: string }) => void) => void
+  }
 }
 
 function bubble(text: string): THREE.Sprite {
@@ -161,6 +168,8 @@ export function createNet(options: {
   let channel: import('@supabase/supabase-js').RealtimeChannel | null = null
   let connected = false
   let sendAcc = 0
+  let vcOn = false
+  let onSignal: ((m: { from: string; t: string; n?: number; d?: string }) => void) | null = null
   const waiting = new Map<string, (d: string | null) => void>()
   const answered = new Map<string, number>()
 
@@ -194,7 +203,7 @@ export function createNet(options: {
       peers.set(wire.id, peer)
     }
     if (peer.tint !== wire.tint) peer.avatar.setStyle(wire.tint, false)
-    Object.assign(peer, { t0: Number(wire.t0) || 0, name: wire.name, username: wire.username, tint: wire.tint, yaw: wire.yaw, moving: wire.moving, room: typeof wire.room === 'string' ? wire.room.slice(0, 80) : '', emote: wire.emote === 'dance' ? 'dance' : '' })
+    Object.assign(peer, { t0: Number(wire.t0) || 0, name: wire.name, username: wire.username, tint: wire.tint, yaw: wire.yaw, moving: wire.moving, room: typeof wire.room === 'string' ? wire.room.slice(0, 80) : '', emote: wire.emote === 'dance' ? 'dance' : '', vc: wire.vc ? 1 : 0 })
     peer.avatar.object.userData.dance = peer.emote === 'dance' ? 1 : 0
     // Synced actions: sit / lie / workout pose on the peer's rig.
     const act = wire.act && typeof wire.act.x === 'number' ? { x: +wire.act.x, z: +wire.act.z, yaw: +wire.act.yaw || 0, y: Math.min(1.2, Math.max(0, +wire.act.y || 0)), pose: (['sit', 'lie', 'workout'] as const).find((k) => k === wire.act!.pose) ?? 'sit' } : null
@@ -220,7 +229,7 @@ export function createNet(options: {
     peers.delete(peerId)
   }
 
-  const wire = (): Wire => ({ id, ...me, ...pos, t0 })
+  const wire = (): Wire => ({ id, ...me, ...pos, t0, vc: vcOn ? 1 : 0 })
   /** Leave the shared city on this device (the same account joined on another one). */
   function stepOut() {
     away = true
@@ -261,6 +270,11 @@ export function createNet(options: {
             let look: unknown = undefined
             try { if (m.look && typeof m.look === 'object' && JSON.stringify(m.look).length < 8000) look = m.look } catch { /* not plain data */ }
             options.onVisit?.({ from, name: clean(String(m.name ?? '')).slice(0, 24) || from, room, home: String(m.home ?? '').slice(0, 20), label: clean(String(m.label ?? 'home')).slice(0, 40), look })
+          })
+          .on('broadcast', { event: 'rtc' }, ({ payload }) => {
+            const m = payload as { to?: string; from?: string; t?: string; n?: number; d?: string }
+            if (m.to !== id || typeof m.from !== 'string' || typeof m.t !== 'string' || (m.d !== undefined && (typeof m.d !== 'string' || m.d.length > 20000))) return
+            onSignal?.({ from: m.from, t: m.t, n: typeof m.n === 'number' ? m.n : undefined, d: m.d })
           })
           .on('broadcast', { event: 'mkt' }, ({ payload }) => { if (payload && typeof payload === 'object' && JSON.stringify(payload).length < 600) options.onMarket?.(payload as Record<string, unknown>) })
           .on('presence', { event: 'leave' }, ({ key: gone }) => drop(String(gone)))
@@ -347,6 +361,27 @@ export function createNet(options: {
       if (!connected || !channel) return
       void channel.send({ type: 'broadcast', event: 'mkt', payload: { ...payload, from: id } })
     },
+    voice: {
+      setOn(on) {
+        vcOn = on
+        sentKey = ''
+        if (connected && channel && !away) void channel.send({ type: 'broadcast', event: 'pos', payload: wire() })
+      },
+      nearby(r) {
+        const out: Array<{ id: string; username: string; d: number }> = []
+        for (const [peerId, peer] of peers) {
+          if (!peer.vc || (peer.room ?? '') !== (pos.room ?? '')) continue
+          const o = peer.avatar.object, d = Math.hypot(o.position.x - pos.x, o.position.z - pos.z)
+          if (d <= r) out.push({ id: peerId, username: clean(peer.username).toLowerCase(), d })
+        }
+        return out.sort((a, b) => a.d - b.d)
+      },
+      send(to, payload) {
+        if (!connected || !channel) return
+        void channel.send({ type: 'broadcast', event: 'rtc', payload: { ...payload, to, from: id } })
+      },
+      onSignal(fn) { onSignal = fn },
+    },
     players() {
       const out: OnlinePlayer[] = []
       const listed = new Set<string>([account(me.username)].filter(Boolean))
@@ -373,7 +408,7 @@ export function createNet(options: {
       if (connected && channel && !away && sendAcc > 1 / SEND_HZ) {
         sendAcc = 0
         // Moving: every tick. Standing: only when the pose, seat or facing changed, or as a heartbeat.
-        const key = `${pos.moving ? 1 : 0}|${pos.act ? `${pos.act.x},${pos.act.z},${pos.act.pose}` : ''}|${Math.round(pos.yaw * 4)}|${Math.round(pos.x * 2)},${Math.round(pos.z * 2)}|${pos.room ?? ''}|${pos.emote ?? ''}`
+        const key = `${pos.moving ? 1 : 0}|${pos.act ? `${pos.act.x},${pos.act.z},${pos.act.pose}` : ''}|${Math.round(pos.yaw * 4)}|${Math.round(pos.x * 2)},${Math.round(pos.z * 2)}|${pos.room ?? ''}|${pos.emote ?? ''}|${vcOn ? 1 : 0}`
         if (pos.moving || key !== sentKey || sinceSent > IDLE_BEAT) {
           sentKey = key; sinceSent = 0
           void channel.send({ type: 'broadcast', event: 'pos', payload: wire() })
