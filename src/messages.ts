@@ -1,6 +1,7 @@
 // Direct messages (GDD §9 "full messaging"): a Messages tab in the Control Centre, threads per player,
 // notifications merged into the Control Centre inbox. Server: /api/messages (Privy-verified, service role only).
 import { badgeIfHuman } from './humanCheck.ts'
+import { openCashSheet, requestCard, signedIn as cashSignedIn, syncCash } from './cash.ts'
 const CLAIMED_KEY = 'gd.privy.username'
 const accessToken = async () => (await import('./login.ts')).accessToken()
 const openLogin = (notice = '') => void import('./login.ts').then((m) => m.openLogin(notice))
@@ -332,6 +333,7 @@ export async function openThread(withUser: string): Promise<void> {
     shownId = Math.max(shownId, l.id)
     const mine = l.sender === r.data.me
     const li = el('li', '', mine ? 'mine' : 'theirs')
+    if (/^(💸 Sent you|🧾 Requested) /u.test(l.body ?? '')) li.classList.add('dm-cash-card') // a payment or request card
     if (l.media?.kind === 'image') {
       const img = el('img', '', 'dm-photo'); img.onload = () => img.classList.add('ok'); img.src = l.media.url; img.alt = 'Photo'; img.loading = 'lazy'
       img.onclick = () => window.open(l.media!.url, '_blank', 'noopener')
@@ -544,14 +546,29 @@ export async function openThread(withUser: string): Promise<void> {
       stop = window.setTimeout(() => rec?.stop(), 60_000)
     }
   }
-  form.append(photo, pick, clip, pickFile, ta, count, send, ...(mic ? [mic] : []))
+  // Open cash requests between you and this player, with Accept and Decline right in the conversation.
+  const reqs = el('div', '', 'dm-cash-reqs')
+  const paintReqs = async () => {
+    if (!cashSignedIn()) return
+    const c = await syncCash()
+    if (!c?.ok || !reqs.isConnected) return
+    reqs.replaceChildren(...c.data.requests.filter((x) => x.other.toLowerCase() === u.toLowerCase() && x.status === 'pending').map((x) => requestCard(x, () => void paintReqs())))
+  }
+  // Cash: send or request in-game money with this player; it posts a payment or request card in the thread.
+  const cashBtn = el('button', '$', 'dm2-cash'); cashBtn.type = 'button'; cashBtn.setAttribute('aria-label', `Send or request cash with @${u}`)
+  cashBtn.onclick = () => {
+    if (!cashSignedIn()) { status.textContent = 'Sign in with a verified account to send or request cash. Guests cannot.'; return }
+    openCashSheet(u, (summary) => { sendQuick(summary); if (summary.startsWith('🧾')) void paintReqs() })
+  }
+  form.append(photo, pick, clip, pickFile, cashBtn, ta, count, send, ...(mic ? [mic] : []))
   sync()
   if (r.data.blocked) {
     form.hidden = true
     quick.hidden = true
     status.textContent = `You blocked ${name}. Unblock them from their profile to message again.`
   } else window.setTimeout(() => ta.focus({ preventScroll: true }), 60)
-  body.replaceChildren(head, log, status, tray, quick, form)
+  body.replaceChildren(head, reqs, log, status, tray, quick, form)
+  void paintReqs()
   log.scrollTop = log.scrollHeight
   void poll()
 }
