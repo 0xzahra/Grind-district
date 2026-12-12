@@ -6619,3 +6619,12 @@ html body .lx-hero::after { inset: 5px; border-radius: 10px; }
 .cert-dlg .cert-keep { display: grid; gap: 6px; padding: 12px 14px; margin: 0 0 6px; border-radius: 12px; background: rgba(233,207,142,.1); border: 1px solid rgba(233,207,142,.35); text-align: left; }
 .cert-dlg .cert-keep strong { color: #f3e2b8; font-size: 15px; } .cert-dlg .cert-keep p { margin: 0; font-size: 13px; line-height: 1.4; color: rgba(245,245,247,.78); }
 .cert-dlg .cert-keep-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+/* McGrind shift: clearer feedback. A station glows for a moment after each result; the clock turns red at the end. */
+.mg-shift .mg-st { transition: box-shadow 0.2s, border-color 0.2s; }
+.mg-shift .mg-st.mg-f-good { border-color: #17f790; box-shadow: 0 0 0 2px rgba(23, 247, 144, 0.75), 0 0 22px rgba(23, 247, 144, 0.45); }
+.mg-shift .mg-st.mg-f-ok { border-color: #ffd36b; box-shadow: 0 0 0 2px rgba(255, 211, 107, 0.7), 0 0 18px rgba(255, 211, 107, 0.3); }
+.mg-shift .mg-st.mg-f-miss { border-color: #ff6b5b; box-shadow: 0 0 0 2px rgba(255, 107, 91, 0.8), 0 0 20px rgba(255, 107, 91, 0.4); }
+.mg-shift .mg-say { font-size: 16px; }
+.mg-shift .mg-say.on { background: rgba(15, 122, 72, 0.4); border: 1px solid rgba(23, 247, 144, 0.35); border-radius: 12px; padding: 6px 12px; }
+.mg-shift .mg-clock.mg-low { color: #ff6b5b; font-weight: 800; }
+@media (prefers-reduced-motion: reduce) { .mg-shift .mg-st { transition: none; } }

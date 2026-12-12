@@ -10,7 +10,7 @@
 import { addReputation, earnCash } from './state.ts'
 import { drawMcGrindMark } from './brandFronts.ts'
 import { liteOn } from './deviceTier.ts'
-import { kitchenSound } from './sfx.ts'
+import { kitchenCue, kitchenSound } from './sfx.ts'
 import { CounterArt, DrinksArt, FryerArt, GOOD, GrillArt, OKAY, BAD, SpitArt, kitchenDpr, type Item } from './kitchenArt.ts'
 
 type Grade = 'perfect' | 'ok'
@@ -32,7 +32,7 @@ const SPIT_BAND: [number, number] = [0.4, 0.6]
 const FILL_BAND: [number, number] = [0.85, 0.96]
 
 /** `got` holds what has already been handed over, item by item, so part of an order can go out as it is cooked. */
-type Order = { id: number; name: string; items: Item[]; got: Array<Grade | null>; patience: number; max: number }
+type Order = { id: number; name: string; items: Item[]; got: Array<Grade | null>; patience: number; max: number; warned?: boolean }
 type Period = { title: string; every: number; size: [number, number]; tip: number }
 
 /** Which part of the day it is in Lagos: lunch and dinner are rushes, late night is calm with better tips. */
@@ -103,6 +103,8 @@ export function openShift(o: { toast: (m: string) => void; onEnd?: () => void })
     const free = NAMES.filter((nm) => !orders.some((q) => q.name === nm))
     const name = free[Math.floor(Math.random() * free.length)] ?? NAMES[nextId % NAMES.length]!
     orders.push({ id: nextId++, name, items, got: items.map(() => null), patience: max, max })
+    kitchenCue('new')
+    if (sayFor <= 0) say(`${name} is at the counter: ${items.map((it) => MENU[it].title.toLowerCase()).join(', ')}.`)
   }
   /** What an order still needs (items not handed over yet). */
   const left = (ord: Order) => ord.items.filter((_, i) => !ord.got[i])
@@ -165,6 +167,19 @@ export function openShift(o: { toast: (m: string) => void; onEnd?: () => void })
     return { card, note, row }
   }
 
+  // Every result a station shows (the little pop-up over its picture) is also heard and flashed on its card: a chime
+  // and a green glow for perfect, a tick and gold for okay, a thud and red for a miss or a burn.
+  const feedback = (card: HTMLElement, art: { pop: (text: string, col: string, x?: number, y?: number) => void }, name: string) => {
+    const orig = art.pop.bind(art)
+    art.pop = (text, col, x, y) => {
+      orig(text, col, x, y)
+      const k = col === GOOD ? 'good' : col === BAD ? 'miss' : 'ok'
+      kitchenCue(k)
+      card.classList.remove('mg-f-good', 'mg-f-ok', 'mg-f-miss'); void card.offsetWidth; card.classList.add(`mg-f-${k}`)
+      window.setTimeout(() => card.classList.remove(`mg-f-${k}`), 650)
+      if (col === BAD && sayFor <= 0) say(`${name}: ${text.toLowerCase()}. Start it again.`)
+    }
+  }
   // Fryer: drop a basket (two portions), lift between 70% and 88% for golden; past 100% they burn.
   const fryArt = new FryerArt()
   const fryer = station('Fryer', fryArt.view.c)
@@ -177,6 +192,7 @@ export function openShift(o: { toast: (m: string) => void; onEnd?: () => void })
     else { const g: Grade = p >= FRY_BAND[0] && p <= FRY_BAND[1] ? 'perfect' : 'ok'; fryArt.lift(p, true); fryArt.pop(g === 'perfect' ? 'Golden! ×2' : 'Fries ×2', g === 'perfect' ? GOOD : OKAY); window.setTimeout(() => addReady('fries', g, 2), 700) }
   }, true)
   fryer.row.append(fryBtn)
+  feedback(fryer.card, fryArt, 'Fryer')
   // Grill: put a patty on, flip it between 40% and 60%, take it off between 85% and 100%; it becomes a burger.
   const grillArt = new GrillArt()
   const grill = station('Grill', grillArt.view.c)
@@ -196,6 +212,7 @@ export function openShift(o: { toast: (m: string) => void; onEnd?: () => void })
     grillArt.flipAt = -1
   }, true)
   grill.row.append(grillBtn)
+  feedback(grill.card, grillArt, 'Grill')
   // Shawarma: the knife sweeps the spit; shave three times while it is across the crisp band, then wrap.
   const spitArt = new SpitArt()
   const spit = station('Shawarma', spitArt.view.c)
@@ -216,9 +233,11 @@ export function openShift(o: { toast: (m: string) => void; onEnd?: () => void })
     say0(shaveBtn, 'Shave (0/3)')
   })
   spit.row.classList.add('mg-two'); spit.row.append(shaveBtn, wrapBtn)
+  feedback(spit.card, spitArt, 'Shawarma')
   // Drinks: pick one (boba: add pearls first), then hold Fill and let go at the line (85% to 96%).
   const drinkArt = new DrinksArt()
   const bar = station('Drinks', drinkArt.view.c)
+  feedback(bar.card, drinkArt, 'Drinks')
   let pick: 'shake' | 'smoothie' | 'boba' | null = null, pearls = false, level = 0, holding = false
   const pickRow = el('div', 'mg-three'), pearlBtn = pressBtn('Add pearls', () => { pearls = true; drinkArt.pearls = true; drinkArt.addPearls(); barRow() }, true)
   const pickBtns = (['shake', 'smoothie', 'boba'] as const).map((d) => pressBtn(d === 'shake' ? 'Shake' : d === 'smoothie' ? 'Smoothie' : 'Boba', () => {
@@ -256,6 +275,7 @@ export function openShift(o: { toast: (m: string) => void; onEnd?: () => void })
   syncLine()
 
   // --- The clock: customers arrive, patience runs, food cooks; the kitchen is drawn. ---
+  let fryWas = false, grillWas = false, lastCued = false
   let last = performance.now(), textAcc = 0, lastDraw = 0, drawEvery = 0, costEma = 0
   const finish = (early: boolean) => {
     if (ended) return
@@ -290,10 +310,20 @@ export function openShift(o: { toast: (m: string) => void; onEnd?: () => void })
     nextIn -= dt
     let lineChanged = false
     if (nextIn <= 0 && t < SHIFT_SECS - 8) { newOrder(); nextIn = per.every * (0.7 + Math.random() * 0.6); lineChanged = true }
+    for (const ord of orders) if (!ord.warned && ord.patience > 0 && ord.patience / ord.max < 0.25) { ord.warned = true; kitchenCue('warn'); say(`${ord.name} is running out of patience!`) }
     for (const ord of [...orders]) { ord.patience -= dt; if (ord.patience <= 0) { orders.splice(orders.indexOf(ord), 1); lost++; counter.left(ord.id); say(`${ord.name} gave up waiting and left.`); lineChanged = true } }
     if (fry >= 0) { fry += dt / 6; if (fry > 1.18) { fry = -1; fryBtn.textContent = 'Drop fries'; fryArt.lift(1.2, false); fryArt.pop('Burnt', BAD); say('The fries burnt. Lift them sooner.') } }
     if (patty >= 0) { patty += dt / 8; if (patty > 1.2) { patty = -1; flipped = null; grillBtn.textContent = 'Patty on'; grillArt.off(false); grillArt.flipAt = -1; grillArt.pop('Burnt', BAD); say('A patty burnt on the grill.') } }
     if (holding) { level += dt / 2.2; if (level > 1.06) { level = 1.07; pourStop() } }
+    // Heard as well as seen: a blip the moment the fries are golden, and when the patty is due its flip or its end.
+    const fryIn = fry >= FRY_BAND[0] && fry <= FRY_BAND[1]
+    if (fryIn && !fryWas) kitchenCue('ready')
+    fryWas = fryIn
+    const band = flipped ? DONE_BAND : FLIP_BAND
+    const grillIn = patty >= band[0] && patty <= band[1]
+    if (grillIn && !grillWas) kitchenCue('ready')
+    grillWas = grillIn
+    if (!lastCued && t >= SHIFT_SECS - 10) { lastCued = true; kitchenCue('last'); say('Ten seconds left: serve the line.'); clock.classList.add('mg-low') }
     fryArt.cook = fry; grillArt.cook = patty; drinkArt.level = level
     textAcc += dt
     if (sayFor > 0) { sayFor -= dt; if (sayFor <= 0) sayLine.classList.remove('on') }

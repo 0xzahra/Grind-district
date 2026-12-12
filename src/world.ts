@@ -422,7 +422,7 @@ export function createWorld(options: {
   }
   // McGrind: the city's burger, fries, shawarma and boba restaurant (green, its own mark). Work a shift inside.
   const mcg = addBuilding({ x: -28, z: -53, w: 9, d: 7, h: 5, door: 'pz', title: 'McGrind', subtitle: 'open day and night', seed: 61, style: 'pavilion', facade: 'render' })
-  spot('mcgrind', mcg.x, mcg.z, 2.4, 'McGrind', 'Burgers, fries, shawarma and boba. Order a meal, or work a shift in the kitchen to earn cash for bills and the next bull run.', undefined, 'Go inside')
+  spot('mcgrind', mcg.x, mcg.z, 2.4, 'McGrind', 'Coffee, smoothies, boba, burgers, loaded fries and shawarma. Order at the counter, or work a shift in the kitchen to earn cash for bills and the next bull run.', undefined, 'Go inside')
   scene.add(mcgrindFront(-28, -53, 9, 7, 5))
   if (!SHOW_GRANT_CAFE) {
     // The Grind Café is merged into McGrind: a glass show window with a coffee hatch (the café's menu and daily board

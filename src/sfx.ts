@@ -102,3 +102,34 @@ export function kitchenSound(kind: 'sizzle' | 'fry' | 'chop' | 'bell'): void {
   ns.connect(f).connect(env).connect(out); ns.start(t); ns.stop(t + dur + 0.02)
   done(dur * 1000 + 400)
 }
+
+/**
+ * Cues for the McGrind shift, so each thing you do can be heard as well as seen: a rising chime for a perfect job, a
+ * soft tick for an okay one, a low thud for a miss or a burn, a blip when food is ready to lift or flip, a door chime
+ * for a new customer, a double beep when someone is running out of patience, and three beeps for the last ten seconds.
+ * Quiet and short; silent at volume 0 or until the first tap opens the audio.
+ */
+export function kitchenCue(kind: 'good' | 'ok' | 'miss' | 'ready' | 'new' | 'warn' | 'last'): void {
+  const vol = Math.max(0, Math.min(100, getSave().volume ?? 70)) / 100
+  if (vol <= 0) return
+  const a = audio()
+  if (!a || a.state !== 'running') return
+  const t0 = a.currentTime + 0.005
+  const out = a.createGain(); out.gain.value = 0.22 * vol; out.connect(a.destination)
+  const note = (f: number, at: number, dur: number, type: OscillatorType = 'sine', to = f) => {
+    const o = a.createOscillator(); o.type = type
+    o.frequency.setValueAtTime(f, t0 + at)
+    if (to !== f) o.frequency.exponentialRampToValueAtTime(to, t0 + at + dur)
+    const g = a.createGain()
+    g.gain.setValueAtTime(0.0001, t0 + at); g.gain.exponentialRampToValueAtTime(1, t0 + at + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + dur)
+    o.connect(g).connect(out); o.start(t0 + at); o.stop(t0 + at + dur + 0.03)
+  }
+  if (kind === 'good') { note(880, 0, 0.16); note(1319, 0.09, 0.28) }
+  else if (kind === 'ok') note(660, 0, 0.14, 'triangle')
+  else if (kind === 'miss') note(170, 0, 0.3, 'sawtooth', 80)
+  else if (kind === 'ready') { note(1040, 0, 0.07, 'triangle'); note(1040, 0.1, 0.07, 'triangle') }
+  else if (kind === 'new') { note(784, 0, 0.18); note(988, 0.14, 0.3) }
+  else if (kind === 'warn') { note(523, 0, 0.12, 'square'); note(523, 0.2, 0.12, 'square') }
+  else { for (let i = 0; i < 3; i++) note(740, i * 0.22, 0.1, 'square') }
+  window.setTimeout(() => { try { out.disconnect() } catch { /* already gone */ } }, 1500)
+}
