@@ -300,3 +300,5 @@
   letter-spacing: .02em; color: rgba(244, 241, 232, .62); text-shadow: 0 1px 8px rgba(0,0,0,.5);
 }
 @media (max-width: 600px) { #entry .en-company { margin: 12px 0 0; font-size: 11px; } }
+/* Zahra, 12 Dec: no ™ next to the name yet. Hidden, kept in code; the element carries the hidden attribute. */
+#entry .en-tm[hidden] { display: none !important; }
