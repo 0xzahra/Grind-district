@@ -336,3 +336,16 @@
   #entry .en-formats-hint { font-size: 10px; }
 }
 
+
+/* Step 3b: on phones the card is narrower and shorter too, about 70 percent of the old area, to sit with the smaller certificate */
+@media (max-width: 600px) {
+  #entry .en-formats { width: min(284px, calc(100% - 40px)); padding: 8px 10px 10px; gap: 3px; border-radius: 14px; }
+  #entry .en-formats-lead { font-size: 13.5px; }
+  #entry .en-formats-sub { font-size: 10.5px; }
+  #entry .en-formats-list { gap: 5px; margin-top: 2px; }
+  #entry .en-formats-list li { padding: 5px 2px 5px; gap: 1px; border-radius: 10px; }
+  #entry .en-fi { width: 22px; height: 22px; margin-bottom: 1px; }
+  #entry .en-fi svg { width: 12px; height: 12px; }
+  #entry .en-formats-name { font-size: 11.5px; }
+  #entry .en-formats-hint { font-size: 9.5px; }
+}
