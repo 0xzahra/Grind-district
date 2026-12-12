@@ -1,3 +1,4 @@
+// (Version check: the live auto update was tested by deploying this file twice.)
 // New deploy while playing: the game picks it up by itself at a safe moment, so nobody has to sign in again.
 // Signals: /release.json names a newer build (freshness.ts), a lazy chunk from the old build fails to load
 // (vite:preloadError), or index.html now references a different entry script (checked every 3 minutes).
