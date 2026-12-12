@@ -225,7 +225,7 @@ export async function startCity(onReveal: () => void, onFail: (error: unknown) =
   const hintCopy = () => (
     document.body.classList.contains('touch')
       ? 'Stick to walk. Drag the right side to look. The mint button enters.'
-      : 'WASD to walk. Shift runs. Drag to look. E enters.'
+      : 'WASD to walk. Shift runs. Drag to look, or press C for mouse look. E enters.'
   )
   hint.textContent = hintCopy()
 
@@ -823,6 +823,7 @@ const apiAgents = createRemoteAgents(scene)
     tryNow()
   }
   window.addEventListener('gd:tour', () => startTour(true))
+  window.addEventListener('gd:mouselook', (e) => ui.toast((e as CustomEvent<boolean>).detail ? 'Mouse look on. Move the mouse to turn. Press C or Esc to stop.' : 'Mouse look off.'))
   // Grind Park photo booth: four shots of the player from different angles, made into a strip (photoBooth.ts).
   window.addEventListener('gd:photobooth', () => {
     const shots = [0, 0.5, -0.5, 0.2].map((yaw) => portraitShot(yaw, undefined, true))

@@ -43,6 +43,22 @@ export function createInput(canvas: HTMLCanvasElement, stick: HTMLElement, nub: 
   let zoom = 0
   let pendingTap: { nx: number; ny: number } | null = null
   let interactQueued = false
+  // Mouse look (computers only, opt in with C): the pointer is held by the game, so moving the mouse turns the camera with
+  // no button held. Esc, C again, or any panel opening gives the pointer back. Dragging works exactly as before.
+  let locked = false
+  const canLock = () => typeof canvas.requestPointerLock === 'function' && matchMedia('(pointer: fine)').matches
+  const setLock = (on: boolean) => {
+    try { if (on) { if (document.pointerLockElement !== canvas) void Promise.resolve(canvas.requestPointerLock()).catch(() => undefined) } else if (document.pointerLockElement) document.exitPointerLock() } catch { /* not allowed here */ }
+  }
+  document.addEventListener('pointerlockchange', () => {
+    locked = document.pointerLockElement === canvas
+    window.dispatchEvent(new CustomEvent('gd:mouselook', { detail: locked }))
+  })
+  document.addEventListener('mousemove', (event) => {
+    if (!locked) return
+    lookX += event.movementX
+    lookY += event.movementY
+  })
 
   const placeNub = (dx: number, dy: number) => {
     nub.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`
@@ -156,7 +172,7 @@ export function createInput(canvas: HTMLCanvasElement, stick: HTMLElement, nub: 
 
   const endLook = (event: PointerEvent) => {
     if (event.pointerId !== lookId) return
-    if (!dragged && event.button === 0) {
+    if (!dragged && event.button === 0 && !locked) {
       const rect = canvas.getBoundingClientRect()
       pendingTap = {
         nx: ((event.clientX - rect.left) / rect.width) * 2 - 1,
@@ -195,6 +211,7 @@ export function createInput(canvas: HTMLCanvasElement, stick: HTMLElement, nub: 
     if (isTyping(event.target)) return
     if (event.code.startsWith('Arrow')) event.preventDefault()
     if (event.code === 'KeyE' && !event.repeat) interactQueued = true
+    if (event.code === 'KeyC' && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey && canLock()) { setLock(!locked); return }
     down.add(event.code)
   })
 
@@ -203,6 +220,7 @@ export function createInput(canvas: HTMLCanvasElement, stick: HTMLElement, nub: 
   })
 
   const releaseAll = () => {
+    setLock(false)
     down.clear()
     joyX = 0
     joyY = 0
@@ -228,6 +246,7 @@ export function createInput(canvas: HTMLCanvasElement, stick: HTMLElement, nub: 
       interactQueued = true
     },
     read() {
+      if (locked && (document.body.classList.contains('sheet-open') || !(document.getElementById('menu')?.hidden ?? true) || document.getElementById('login-dlg') || document.querySelector('.mentor:not([hidden]), .gdesk, #cert-dlg'))) setLock(false)
       let keyX = 0
       let keyY = 0
       if (down.has('KeyW') || down.has('ArrowUp')) keyY += 1
