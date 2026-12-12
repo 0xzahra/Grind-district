@@ -103,6 +103,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
       <div class="en-zoom-art"></div>
       <p class="cs-cap">Sample certificate</p>
       <button type="button" class="en-zoom-close cs-close">Close</button>
+      <button type="button" class="en-zoom-x" aria-label="Close sample certificate" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>`
   menu.appendChild(root)
   if (USE_CSS_SAMPLE_CERT) root.querySelector('.en-sample-slot')?.append(buildSampleCert())
@@ -186,7 +187,9 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
   }
   root.querySelector('.en-cert')?.addEventListener('click', openZoom)
   zoom.querySelector('.en-zoom-close')?.addEventListener('click', closeZoom)
-  zoom.addEventListener('click', (e) => { if (e.target === zoom) closeZoom() })
+  zoom.querySelector('.en-zoom-x')?.addEventListener('click', closeZoom)
+  // Tapping anywhere outside the certificate closes it (the certificate itself stays open when tapped).
+  zoom.addEventListener('click', (e) => { if (!(e.target as Element).closest('.cs-stage, .cs-canvas-wrap, .en-zoom-close, .en-zoom-x')) closeZoom() })
 
   // Real certificate art for the teaser, painted at full resolution then scaled down.
   const thumb = root.querySelector<HTMLElement>('.en-sample-slot')

@@ -180,7 +180,7 @@
 #entry .en-signin:hover { background: rgba(255, 243, 207, .28) !important; color: #fff !important; }
 
 #entry .en-cert {
-  width: 420px;
+  width: 295px;
   right: clamp(28px, 4vw, 64px);
   bottom: 8vh;
   top: auto;
@@ -241,7 +241,7 @@
 
 @media (max-width: 600px) {
   #entry .en-cert {
-    width: 76vw; left: 12vw; right: auto; top: calc(max(12px, env(safe-area-inset-top)) + 54px);
+    width: 53vw; left: 23.5vw; right: auto; top: calc(max(12px, env(safe-area-inset-top)) + 54px);
     bottom: auto; transform: perspective(1100px) rotateY(-5deg) rotateZ(0deg);
   }
   #entry .en-formats {
@@ -304,3 +304,9 @@
 #entry .en-tm[hidden] { display: none !important; }
 /* Copyright line above the ZU LABS credit on the opening screen */
 #entry .en-company .en-copy { display: block; }
+
+/* Step 1 (12 Dec): sample certificate is about 70 percent of its old size; tapping it opens it full size with an X, Close, Esc or a tap outside */
+.en-zoom-x { appearance: none; position: absolute; top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); width: 44px; height: 44px; border-radius: 50%; cursor: pointer; display: grid; place-items: center; padding: 0; color: #fff8e8; background: rgba(8,14,12,.7); border: 1.5px solid rgba(255,243,207,.75); z-index: 2; }
+.en-zoom-x svg { width: 20px; height: 20px; }
+.en-zoom-x:hover { background: rgba(255,243,207,.2); }
+.en-zoom-x:focus-visible { outline: 2px solid #fff3cf; outline-offset: 3px; }
