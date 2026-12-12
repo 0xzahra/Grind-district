@@ -1,7 +1,7 @@
-// A shift at McGrind: customers walk up to the counter with an order and a patience bar, and you cook to their
-// order on four stations, each a timing skill: lift the fries when they are golden, flip the patty in its window
-// and take it off when done, shave the shawarma when the knife is across the crisp band and wrap it, and fill drinks
-// to the line (boba needs its pearls first). Serve a full order for its price plus a tip for speed and quality.
+// A shift at McGrind: customers walk up to the counter with an order from the whole menu and a patience bar, and you
+// cook to their order on five stations, each a timing skill: lift the fries when they are golden (and load them), flip
+// the patty in its window and take it off when done, shave the shawarma when the knife is across the crisp band and
+// wrap it, fill drinks to the line (boba needs its pearls first), and brew the coffee, steep the tea and bake the pie. Serve a full order for its price plus a tip for speed and quality.
 // Lunch and dinner are rushes; late night is quieter with better tips. Pay is earned in-game cash at the end of the
 // shift (full pay for three shifts a day, half after), and a well-rated shift adds a little reputation. Kept on this
 // device; nothing in the save changes.
@@ -11,7 +11,7 @@ import { addReputation, earnCash } from './state.ts'
 import { drawMcGrindMark } from './brandFronts.ts'
 import { liteOn } from './deviceTier.ts'
 import { kitchenCue, kitchenSound } from './sfx.ts'
-import { CounterArt, DrinksArt, FryerArt, GOOD, GrillArt, OKAY, BAD, SpitArt, kitchenDpr, type Item } from './kitchenArt.ts'
+import { BarArt, CounterArt, DrinksArt, FryerArt, GOOD, GrillArt, OKAY, BAD, SpitArt, kitchenDpr, type Item } from './kitchenArt.ts'
 
 type Grade = 'perfect' | 'ok'
 const MENU: Record<Item, { icon: string; title: string; price: number }> = {
@@ -26,6 +26,24 @@ const MENU: Record<Item, { icon: string; title: string; price: number }> = {
   loaded: { icon: '🍟', title: 'Loaded fries', price: 4.5 },
   pie: { icon: '🥧', title: 'Meat pie', price: 4.0 },
 }
+/** The menu as the kitchen sees it: what each dish is made of. The meal deal is a burger, fries and a cold drink for $5. */
+type Dish = { id: string; title: string; items: Item[]; price?: number; tier: 0 | 1 | 2 }
+const DISHES: Dish[] = [
+  { id: 'cold', title: 'Cold drink', items: ['cold'], tier: 0 },
+  { id: 'coffee', title: 'Coffee', items: ['coffee'], tier: 0 },
+  { id: 'burger', title: 'Hamburger', items: ['burger'], tier: 0 },
+  { id: 'smoothie', title: 'Smoothie', items: ['smoothie'], tier: 0 },
+  { id: 'tea', title: 'Tea and chin chin', items: ['tea'], tier: 0 },
+  { id: 'pie', title: 'Meat pie', items: ['pie'], tier: 0 },
+  { id: 'shawarma', title: 'Shawarma', items: ['shawarma'], tier: 1 },
+  { id: 'boba', title: 'Boba tea', items: ['boba'], tier: 1 },
+  { id: 'loaded', title: 'Loaded fries', items: ['loaded'], tier: 1 },
+  { id: 'meal', title: 'Meal deal', items: ['burger', 'fries', 'cold'], price: 5, tier: 2 },
+]
+/** Rough cooking time for each item, in seconds: it sets how long a customer waits. */
+/** Which station makes each item. */
+const STATION_OF: Record<Item, string> = { fries: 'fryer', loaded: 'fryer', burger: 'grill', shawarma: 'spit', cold: 'drinks', smoothie: 'drinks', boba: 'drinks', coffee: 'cafe', tea: 'cafe', pie: 'cafe' }
+const SECS: Record<Item, number> = { cold: 4, coffee: 9, tea: 11, smoothie: 8, boba: 11, burger: 15, shawarma: 14, pie: 14, fries: 9, loaded: 20 }
 const NAMES = ['Ada', 'Tunde', 'Zainab', 'Chidi', 'Amaka', 'Musa', 'Kemi', 'Ifeanyi', 'Halima', 'Seyi', 'Bola', 'Emeka', 'Fatima', 'Uche', 'Yusuf', 'Ngozi', 'Dayo', 'Aisha']
 const SHIFT_SECS = 150
 const DAY_KEY = 'gd.mcgrind.day'
@@ -34,9 +52,12 @@ const FLIP_BAND: [number, number] = [0.4, 0.6]
 const DONE_BAND: [number, number] = [0.85, 1]
 const SPIT_BAND: [number, number] = [0.4, 0.6]
 const FILL_BAND: [number, number] = [0.85, 0.96]
+const BREW_BAND: [number, number] = [0.68, 0.86]
+const STEEP_BAND: [number, number] = [0.55, 0.8]
+const BAKE_BAND: [number, number] = [0.72, 0.92]
 
 /** `got` holds what has already been handed over, item by item, so part of an order can go out as it is cooked. */
-type Order = { id: number; name: string; items: Item[]; got: Array<Grade | null>; patience: number; max: number; warned?: boolean }
+type Order = { id: number; name: string; items: Item[]; titles: string[]; base: number; got: Array<Grade | null>; patience: number; max: number; warned?: boolean }
 type Period = { title: string; every: number; size: [number, number]; tip: number }
 
 /** Which part of the day it is in Lagos: lunch and dinner are rushes, late night is calm with better tips. */
@@ -84,13 +105,15 @@ export function openShift(o: { toast: (m: string) => void; onEnd?: () => void })
   const serveBtns = [0, 1, 2, 3].map((i) => { const b = pressBtn('Serve', () => serveSlot(i)); b.classList.add('mg-sv'); serveRow.append(b); return b })
   // What just happened, said in the panel itself (the city's toasts sit under the shift panel).
   const sayLine = el('p', 'mg-say'); sayLine.setAttribute('aria-live', 'polite')
-  front.append(counter.view.c, serveRow, sayLine)
+  // A plain-words ticket for each customer in line (what they asked for, ticked off when it is on the pass).
+  const tickets = el('div', 'mg-tickets'); tickets.setAttribute('aria-hidden', 'true')
+  front.append(counter.view.c, serveRow, tickets, sayLine)
   counter.view.c.addEventListener('click', (e) => { const i = counter.slotAt(e); if (i >= 0) serveSlot(i) })
   // --- Stations ---
   const stations = el('div', 'mg-stations')
   root.append(head, front, stations)
 
-  let t = 0, nextIn = 2, nextId = 1, served = 0, lost = 0, earned = 0, tips = 0, stars = 0, ended = false
+  let t = 0, nextIn = 2, nextId = 1, served = 0, lost = 0, earned = 0, tips = 0, stars = 0, streak = 0, ended = false
   const orders: Order[] = []
   const ready = new Map<Item, Grade[]>()
   let sayFor = 0
@@ -99,16 +122,27 @@ export function openShift(o: { toast: (m: string) => void; onEnd?: () => void })
   const addReady = (it: Item, g: Grade, n = 1) => { const l = ready.get(it) ?? []; for (let i = 0; i < n; i++) l.push(g); ready.set(it, l); counter.setPass(passList()) }
   // --- Orders ---
   const newOrder = () => {
-    const n = per.size[0] + Math.floor(Math.random() * (per.size[1] - per.size[0] + 1))
-    const pool: Item[] = ['fries', 'burger', 'shawarma', 'cold', 'smoothie', 'boba', 'fries', 'burger']
-    const items = Array.from({ length: n }, () => pool[Math.floor(Math.random() * pool.length)]!)
-    const max = 26 + items.length * 9
+    // The first customers ask for one easy thing; later ones add the dishes that take two steps, then the meal deal.
+    const tier = orders.length === 0 && nextId === 1 ? 0 : t < 35 ? 0 : t < 75 ? 1 : 2
+    const target = nextId === 1 ? 1 : per.size[0] + Math.floor(Math.random() * (per.size[1] - per.size[0] + 1))
+    const pool = DISHES.filter((d) => d.tier <= tier)
+    const dishes: Dish[] = []
+    for (let tries = 0; tries < 8 && dishes.length < target; tries++) {
+      const d = pool[Math.floor(Math.random() * pool.length)]!
+      if (dishes.reduce((n, x) => n + x.items.length, 0) + d.items.length > 4) continue // four things fit on a ticket
+      dishes.push(d)
+    }
+    if (!dishes.length) dishes.push(pool[0]!)
+    const items = dishes.flatMap((d) => d.items)
+    const base = dishes.reduce((n, d) => n + (d.price ?? d.items.reduce((m, it) => m + MENU[it].price, 0)), 0)
+    const max = Math.round(22 + items.reduce((n, it) => n + SECS[it], 0) * 0.9)
     // a name nobody in the line has, so two Serve buttons never read the same
     const free = NAMES.filter((nm) => !orders.some((q) => q.name === nm))
     const name = free[Math.floor(Math.random() * free.length)] ?? NAMES[nextId % NAMES.length]!
-    orders.push({ id: nextId++, name, items, got: items.map(() => null), patience: max, max })
+    const titles = dishes.map((d) => d.title)
+    orders.push({ id: nextId++, name, items, titles, base, got: items.map(() => null), patience: max, max })
     kitchenCue('new')
-    if (sayFor <= 0) say(`${name} is at the counter: ${items.map((it) => MENU[it].title.toLowerCase()).join(', ')}.`)
+    if (sayFor <= 0) say(`${name} is at the counter: ${titles.join(', ').toLowerCase()}.`)
   }
   /** What an order still needs (items not handed over yet). */
   const left = (ord: Order) => ord.items.filter((_, i) => !ord.got[i])
@@ -131,19 +165,25 @@ export function openShift(o: { toast: (m: string) => void; onEnd?: () => void })
       syncLine()
       return
     }
-    let perfect = 0, base = 0
-    ord.items.forEach((it, i) => { if (ord.got[i] === 'perfect') perfect++; base += MENU[it].price })
+    let perfect = 0
+    const base = ord.base
+    ord.items.forEach((_, i) => { if (ord.got[i] === 'perfect') perfect++ })
     const q = perfect / ord.items.length, speed = ord.patience / ord.max
-    const tip = base * (0.05 + 0.3 * speed) * (0.5 + 0.5 * q) * per.tip
+    // Three perfect orders in a row start a streak: a few percent more tip for each, up to a quarter.
+    streak = q === 1 ? streak + 1 : 0
+    const bonus = 1 + Math.min(5, Math.max(0, streak - 2)) * 0.05
+    const tip = base * (0.05 + 0.3 * speed) * (0.5 + 0.5 * q) * per.tip * bonus
     earned += base; tips += tip; served++
     stars += 3 + Math.round(q * 1 + speed * 1)
     orders.splice(orders.indexOf(ord), 1)
     counter.served(ord.id, `+${money(base + tip)}`)
     counter.setPass(passList())
     kitchenSound('bell')
-    say(q === 1 ? `${ord.name}: "Perfect, thank you!" +${money(base + tip)}` : `Served ${ord.name}. +${money(base + tip)}`)
+    say(q === 1 ? `${ord.name}: "Perfect, thank you!" +${money(base + tip)}${streak >= 3 ? ` · streak ×${streak}` : ''}` : `Served ${ord.name}. +${money(base + tip)}`)
     syncLine()
   }
+  let ticketKey = ''
+  const cardOf: Record<string, HTMLElement> = {}
   const serveSlot = (i: number) => { const ord = orders[i]; if (ord) serve(ord) }
   // The line: four fixed buttons under the four places at the counter (never rebuilt, so no tap is lost).
   const syncLine = () => {
@@ -157,6 +197,17 @@ export function openShift(o: { toast: (m: string) => void; onEnd?: () => void })
       say0(b, `Serve ${ord.name}`)
       b.classList.toggle('primary', ok); b.classList.toggle('ghost', !ok)
     })
+    // The tickets, and a glow on the stations that still have something to make for the line.
+    const key = orders.slice(0, 4).map((q) => `${q.name}|${q.titles.join(',')}|${has(q) ? 1 : 0}`).join(';')
+    if (key !== ticketKey) {
+      ticketKey = key
+      tickets.replaceChildren(...orders.slice(0, 4).map((q) => { const c = el('span', `mg-tk${has(q) ? ' ok' : ''}`); c.textContent = `${q.name}: ${q.titles.join(', ').toLowerCase()}${has(q) ? ' ✓' : ''}`; return c }))
+    }
+    const need = new Map<Item, number>()
+    for (const q of orders) for (const it of left(q)) need.set(it, (need.get(it) ?? 0) + 1)
+    const lit = new Set<string>()
+    for (const [it, n] of need) if ((ready.get(it)?.length ?? 0) < n) lit.add(STATION_OF[it])
+    for (const [k, card] of Object.entries(cardOf)) card.classList.toggle('mg-need', lit.has(k))
   }
 
   // --- Station kit: a canvas with the cook's hands, a line of guidance, and the buttons ---
@@ -195,7 +246,25 @@ export function openShift(o: { toast: (m: string) => void; onEnd?: () => void })
     else if (p > 1) { fryArt.lift(p, false); fryArt.pop('Burnt', BAD) }
     else { const g: Grade = p >= FRY_BAND[0] && p <= FRY_BAND[1] ? 'perfect' : 'ok'; fryArt.lift(p, true); fryArt.pop(g === 'perfect' ? 'Golden! ×2' : 'Fries ×2', g === 'perfect' ? GOOD : OKAY); window.setTimeout(() => addReady('fries', g, 2), 700) }
   }, true)
-  fryer.row.append(fryBtn)
+  // Loaded fries: take one portion of fries off the pass, then add cheese, chicken and sauce, quick (six seconds is perfect).
+  let loadStep = 0, loadT0 = 0
+  const LOAD_LABEL = ['Make loaded', 'Add cheese', 'Add chicken', 'Add sauce']
+  const loadBtn = pressBtn(LOAD_LABEL[0]!, () => {
+    if (loadStep === 0) {
+      const l = ready.get('fries')
+      if (!l?.length) { fryArt.pop('Cook fries first', OKAY); say('Loaded fries start from a portion of fries. Cook some first.'); return }
+      l.shift(); counter.setPass(passList()); syncLine()
+      loadStep = 1; loadT0 = t; kitchenSound('chop'); fryArt.pop('Into the box', OKAY, 160, 120); say0(loadBtn, LOAD_LABEL[1]!); return
+    }
+    kitchenSound('chop')
+    if (loadStep < 3) { fryArt.pop(loadStep === 1 ? 'Cheese!' : 'Chicken!', OKAY, 160, 120); loadStep++; say0(loadBtn, LOAD_LABEL[loadStep]!); return }
+    const g: Grade = t - loadT0 <= 6 ? 'perfect' : 'ok'
+    loadStep = 0; say0(loadBtn, LOAD_LABEL[0]!)
+    fryArt.pop(g === 'perfect' ? 'Perfect loaded fries!' : 'Loaded fries', g === 'perfect' ? GOOD : OKAY, 160, 120)
+    window.setTimeout(() => addReady('loaded', g), 500)
+  })
+  fryer.row.classList.add('mg-two'); fryer.row.append(fryBtn, loadBtn)
+  cardOf.fryer = fryer.card
   feedback(fryer.card, fryArt, 'Fryer')
   // Grill: put a patty on, flip it between 40% and 60%, take it off between 85% and 100%; it becomes a burger.
   const grillArt = new GrillArt()
@@ -216,6 +285,7 @@ export function openShift(o: { toast: (m: string) => void; onEnd?: () => void })
     grillArt.flipAt = -1
   }, true)
   grill.row.append(grillBtn)
+  cardOf.grill = grill.card
   feedback(grill.card, grillArt, 'Grill')
   // Shawarma: the knife sweeps the spit; shave three times while it is across the crisp band, then wrap.
   const spitArt = new SpitArt()
@@ -237,10 +307,12 @@ export function openShift(o: { toast: (m: string) => void; onEnd?: () => void })
     say0(shaveBtn, 'Shave (0/3)')
   })
   spit.row.classList.add('mg-two'); spit.row.append(shaveBtn, wrapBtn)
+  cardOf.spit = spit.card
   feedback(spit.card, spitArt, 'Shawarma')
   // Drinks: pick one (boba: add pearls first), then hold Fill and let go at the line (85% to 96%).
   const drinkArt = new DrinksArt()
   const bar = station('Drinks', drinkArt.view.c)
+  cardOf.drinks = bar.card; bar.card.classList.add('mg-half')
   feedback(bar.card, drinkArt, 'Drinks')
   let pick: 'cold' | 'smoothie' | 'boba' | null = null, pearls = false, level = 0, holding = false
   const pickRow = el('div', 'mg-three'), pearlBtn = pressBtn('Add pearls', () => { pearls = true; drinkArt.pearls = true; drinkArt.addPearls(); barRow() }, true)
@@ -275,16 +347,50 @@ export function openShift(o: { toast: (m: string) => void; onEnd?: () => void })
     else { say0(fillBtn, 'Hold to fill'); bar.row.replaceChildren(fillBtn) }
   }
   barRow()
+  // Coffee, tea and the oven: three timing jobs on one card. Brew and pour in the band, steep and pour (then the chin chin),
+  // bake the pie and take it out when golden.
+  const barArt = new BarArt()
+  const cafe = station('Coffee, tea and oven', barArt.view.c)
+  cafe.card.classList.add('mg-wide'); cardOf.cafe = cafe.card
+  feedback(cafe.card, barArt, 'Coffee bar')
+  let brew = -1, steep = -1, bake = -1, poured: Grade | null = null
+  const hit = (p: number, b: [number, number]): Grade => (p >= b[0] && p <= b[1] ? 'perfect' : 'ok')
+  const coffeeBtn = pressBtn('Brew coffee', () => {
+    if (brew < 0) { brew = 0; kitchenSound('sizzle'); say0(coffeeBtn, 'Pour coffee'); return }
+    const p = brew; brew = -1; say0(coffeeBtn, 'Brew coffee')
+    if (p < 0.5) { barArt.out('coffee', false); barArt.pop('Weak: binned', OKAY, 59, 70); say('Weak coffee. Let it brew to the green band.') }
+    else if (p > 1) { barArt.out('coffee', false); barArt.pop('Bitter', BAD, 59, 70) }
+    else { const g = hit(p, BREW_BAND); barArt.out('coffee', true); barArt.pop(g === 'perfect' ? 'Rich coffee!' : 'Coffee', g === 'perfect' ? GOOD : OKAY, 59, 70); window.setTimeout(() => addReady('coffee', g), 700) }
+  }, true)
+  const teaBtn = pressBtn('Steep tea', () => {
+    if (poured) {
+      const g = poured; poured = null; barArt.poured = false; say0(teaBtn, 'Steep tea')
+      barArt.out('tea', true); barArt.pop(g === 'perfect' ? 'Tea and chin chin!' : 'Tea and chin chin', g === 'perfect' ? GOOD : OKAY, 160, 70); window.setTimeout(() => addReady('tea', g), 700); return
+    }
+    if (steep < 0) { steep = 0; kitchenSound('sizzle'); say0(teaBtn, 'Pour tea'); return }
+    const p = steep; steep = -1
+    if (p < 0.4) { barArt.pop('Too weak', OKAY, 160, 70); say('The tea is too pale. Steep it to the green band.'); say0(teaBtn, 'Steep tea') }
+    else if (p > 1.1) { barArt.pop('Stewed', BAD, 160, 70); say0(teaBtn, 'Steep tea') }
+    else { poured = hit(p, STEEP_BAND); barArt.poured = true; barArt.pop(poured === 'perfect' ? 'Nice cup!' : 'Poured', poured === 'perfect' ? GOOD : OKAY, 160, 70); say0(teaBtn, 'Add chin chin') }
+  })
+  const pieBtn = pressBtn('Pie in', () => {
+    if (bake < 0) { bake = 0; kitchenSound('sizzle'); say0(pieBtn, 'Take out'); return }
+    const p = bake; bake = -1; say0(pieBtn, 'Pie in')
+    if (p < 0.6) { barArt.out('pie', false); barArt.pop('Raw: binned', OKAY, 261, 70); say('The pie was still pale. Bake it to the green band.') }
+    else if (p > 1.12) { barArt.out('pie', false); barArt.pop('Burnt', BAD, 261, 70) }
+    else { const g = hit(p, BAKE_BAND); barArt.out('pie', true); barArt.pop(g === 'perfect' ? 'Golden pie!' : 'Meat pie', g === 'perfect' ? GOOD : OKAY, 261, 70); window.setTimeout(() => addReady('pie', g), 700) }
+  }, true)
+  cafe.row.classList.add('mg-three'); cafe.row.append(coffeeBtn, teaBtn, pieBtn)
   counter.setPass([])
   syncLine()
 
   // --- The clock: customers arrive, patience runs, food cooks; the kitchen is drawn. ---
-  let fryWas = false, grillWas = false, lastCued = false
+  let fryWas = false, grillWas = false, lastCued = false, coffeeWas = false, teaWas = false, pieWas = false
   let last = performance.now(), textAcc = 0, lastDraw = 0, drawEvery = 0, costEma = 0
   const finish = (early: boolean) => {
     if (ended) return
     ended = true
-    for (const v of [counter.view, fryArt.view, grillArt.view, spitArt.view, drinkArt.view]) v.stop()
+    for (const v of [counter.view, fryArt.view, grillArt.view, spitArt.view, drinkArt.view, barArt.view]) v.stop()
     const day = (() => { try { const v = JSON.parse(localStorage.getItem(DAY_KEY) ?? 'null') as { d?: string; n?: number } | null; const today = new Date(Date.now() + 3_600_000).toISOString().slice(0, 10); return v?.d === today ? { d: today, n: v.n ?? 0 } : { d: today, n: 0 } } catch { return { d: '', n: 0 } } })()
     const full = day.n < 3
     const gross = earned + tips
@@ -308,16 +414,19 @@ export function openShift(o: { toast: (m: string) => void; onEnd?: () => void })
   }
   quit.onclick = () => finish(true)
   const frame = (now: number) => {
-    if (ended || !root.isConnected) { if (!ended) for (const v of [counter.view, fryArt.view, grillArt.view, spitArt.view, drinkArt.view]) v.stop(); return }
+    if (ended || !root.isConnected) { if (!ended) for (const v of [counter.view, fryArt.view, grillArt.view, spitArt.view, drinkArt.view, barArt.view]) v.stop(); return }
     const dt = Math.min(0.1, (now - last) / 1000); last = now
     t += dt
     nextIn -= dt
     let lineChanged = false
     if (nextIn <= 0 && t < SHIFT_SECS - 8) { newOrder(); nextIn = per.every * (0.7 + Math.random() * 0.6); lineChanged = true }
     for (const ord of orders) if (!ord.warned && ord.patience > 0 && ord.patience / ord.max < 0.25) { ord.warned = true; kitchenCue('warn'); say(`${ord.name} is running out of patience!`) }
-    for (const ord of [...orders]) { ord.patience -= dt; if (ord.patience <= 0) { orders.splice(orders.indexOf(ord), 1); lost++; counter.left(ord.id); say(`${ord.name} gave up waiting and left.`); lineChanged = true } }
+    for (const ord of [...orders]) { ord.patience -= dt; if (ord.patience <= 0) { orders.splice(orders.indexOf(ord), 1); lost++; streak = 0; counter.left(ord.id); say(`${ord.name} gave up waiting and left.`); lineChanged = true } }
     if (fry >= 0) { fry += dt / 6; if (fry > 1.18) { fry = -1; fryBtn.textContent = 'Drop fries'; fryArt.lift(1.2, false); fryArt.pop('Burnt', BAD); say('The fries burnt. Lift them sooner.') } }
     if (patty >= 0) { patty += dt / 8; if (patty > 1.2) { patty = -1; flipped = null; grillBtn.textContent = 'Patty on'; grillArt.off(false); grillArt.flipAt = -1; grillArt.pop('Burnt', BAD); say('A patty burnt on the grill.') } }
+    if (brew >= 0) { brew += dt / 4.5; if (brew > 1.15) { brew = -1; say0(coffeeBtn, 'Brew coffee'); barArt.out('coffee', false); barArt.pop('Bitter', BAD, 59, 70); say('The coffee over-brewed. Pour it sooner.') } }
+    if (steep >= 0) { steep += dt / 6; if (steep > 1.3) { steep = -1; say0(teaBtn, 'Steep tea'); barArt.pop('Stewed', BAD, 160, 70); say('The tea stewed. Pour it sooner.') } }
+    if (bake >= 0) { bake += dt / 9; if (bake > 1.25) { bake = -1; say0(pieBtn, 'Pie in'); barArt.out('pie', false); barArt.pop('Burnt', BAD, 261, 70); say('The pie burnt in the oven.') } }
     if (holding) { level += dt / 2.2; if (level > 1.06) { level = 1.07; pourStop() } }
     // Heard as well as seen: a blip the moment the fries are golden, and when the patty is due its flip or its end.
     const fryIn = fry >= FRY_BAND[0] && fry <= FRY_BAND[1]
@@ -328,15 +437,20 @@ export function openShift(o: { toast: (m: string) => void; onEnd?: () => void })
     if (grillIn && !grillWas) kitchenCue('ready')
     grillWas = grillIn
     if (!lastCued && t >= SHIFT_SECS - 10) { lastCued = true; kitchenCue('last'); say('Ten seconds left: serve the line.'); clock.classList.add('mg-low') }
-    fryArt.cook = fry; grillArt.cook = patty; drinkArt.level = level
+    const inB = (v: number, b: [number, number]) => v >= b[0] && v <= b[1]
+    const cIn = inB(brew, BREW_BAND), tIn = inB(steep, STEEP_BAND), pIn = inB(bake, BAKE_BAND)
+    if ((cIn && !coffeeWas) || (tIn && !teaWas) || (pIn && !pieWas)) kitchenCue('ready')
+    coffeeWas = cIn; teaWas = tIn; pieWas = pIn
+    fryArt.cook = fry; grillArt.cook = patty; drinkArt.level = level; barArt.coffee = brew; barArt.tea = steep; barArt.pie = bake
     textAcc += dt
     if (sayFor > 0) { sayFor -= dt; if (sayFor <= 0) sayLine.classList.remove('on') }
     if (lineChanged || textAcc > 0.1) syncLine()
     if (textAcc > 0.1) {
       textAcc = 0
-      say0(fryer.note, fry < 0 ? 'Two portions a basket. Lift when golden.' : fry < 0.6 ? 'Pale…' : fry < FRY_BAND[0] ? 'Nearly…' : fry <= FRY_BAND[1] ? 'Golden: lift now!' : 'Darkening!')
       say0(grill.note, patty < 0 ? 'Flip in the first window, take off in the second.' : !flipped ? (patty >= FLIP_BAND[0] && patty <= FLIP_BAND[1] ? 'Flip now!' : 'Sizzling…') : patty >= DONE_BAND[0] && patty <= DONE_BAND[1] ? 'Done: take it off!' : 'Cooking the other side…')
       say0(spit.note, shaves.length >= 3 ? 'Three shaves in: wrap it.' : 'Tap Shave when the knife is on the gold band.')
+      say0(fryer.note, loadStep ? 'Loading the fries: cheese, chicken, sauce. Quick!' : fry < 0 ? 'Two portions a basket. Lift when golden.' : fry < 0.6 ? 'Pale…' : fry < FRY_BAND[0] ? 'Nearly…' : fry <= FRY_BAND[1] ? 'Golden: lift now!' : 'Darkening!')
+      say0(cafe.note, poured ? 'Tea poured: add the chin chin.' : brew >= 0 && inB(brew, BREW_BAND) ? 'Coffee: pour now!' : steep >= 0 && inB(steep, STEEP_BAND) ? 'Tea: pour now!' : bake >= 0 && inB(bake, BAKE_BAND) ? 'Pie: take it out!' : brew >= 0 || steep >= 0 || bake >= 0 ? 'Watch the green bands.' : 'Brew, steep or bake, then pour or take out in the band.')
       say0(bar.note, !pick ? 'Pick a drink.' : pick === 'boba' && !pearls ? 'Pearls in first.' : holding ? 'Let go at the green line.' : 'Hold, and let go at the line.')
       say0(clock, `${Math.max(0, Math.ceil(SHIFT_SECS - t))}s`)
       say0(till, `${money(earned + tips)} · ${served} served`)
@@ -352,6 +466,7 @@ export function openShift(o: { toast: (m: string) => void; onEnd?: () => void })
       grillArt.draw(s, flipped ? DONE_BAND : FLIP_BAND, dpr)
       spitArt.draw(s, marker(), SPIT_BAND, dpr)
       drinkArt.draw(s, FILL_BAND, dpr)
+      barArt.draw(s, { coffee: BREW_BAND, tea: STEEP_BAND, pie: BAKE_BAND }, dpr)
       costEma += (performance.now() - c0 - costEma) * 0.1
       if (!drawEvery && costEma > 7) drawEvery = 1000 / 30
     }

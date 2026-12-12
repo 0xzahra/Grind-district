@@ -927,6 +927,96 @@ export class DrinksArt extends Station {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
+// Coffee, tea and the oven: a coffee machine with a cup under the spout, a pot and glass of tea with its chin chin,
+// and an oven with a meat pie behind the window. Each one has its own gauge; the shift decides what the taps do.
+const coffeeTone = (p: number) => ramp([[0, '#c9a37a'], [0.5, '#7a4a2a'], [0.8, '#4a2a18'], [1.1, '#2a160c']], p)
+const teaTone = (p: number) => ramp([[0, '#f3e6b8'], [0.45, '#e2b25a'], [0.7, '#c6772c'], [1.0, '#8a4a1a'], [1.2, '#4a2410']], p)
+const pieTone = (p: number) => ramp([[0, '#e8c98c'], [0.5, '#e0b068'], [0.8, '#d28a38'], [1.0, '#a8561e'], [1.2, '#2c1a10']], p)
+function paintBar(g: G): void {
+  tiles(g, 320, 130)
+  counterTop(g, 320, 220, 130)
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 9px ${FONT}`
+  // coffee machine
+  steel(g, 14, 30, 90, 100, true)
+  rr(g, 22, 38, 74, 26, 5); g.fillStyle = '#0d1411'; g.fill(); g.fillStyle = '#17f790'; g.fillText('COFFEE', 59, 51)
+  g.fillStyle = '#23262a'; g.fillRect(40, 70, 38, 14); g.fillStyle = '#b9c0c6'; g.fillRect(54, 84, 10, 8)
+  g.fillStyle = '#2b3236'; g.fillRect(24, 122, 70, 8)
+  // teapot and chin chin plate
+  g.fillStyle = '#e9dfc9'; ell(g, 160, 128, 52, 5); g.fill()
+  g.fillStyle = '#fff4dc'; g.beginPath(); g.moveTo(132, 96); g.bezierCurveTo(128, 58, 192, 58, 188, 96); g.bezierCurveTo(186, 112, 134, 112, 132, 96); g.fill()
+  g.fillStyle = MCGRIND_GREEN; g.fillRect(134, 86, 52, 7)
+  g.strokeStyle = '#fff4dc'; g.lineWidth = 6; g.beginPath(); g.arc(194, 82, 12, -1.3, 1.3); g.stroke()
+  g.beginPath(); g.moveTo(130, 84); g.quadraticCurveTo(116, 76, 118, 66); g.lineWidth = 6; g.stroke()
+  rr(g, 152, 52, 16, 7, 3); g.fillStyle = '#d9a83a'; g.fill()
+  g.fillStyle = '#17f790'; g.fillText('TEA', 160, 76)
+  // oven
+  steel(g, 216, 40, 90, 90, true)
+  g.fillStyle = '#17f790'; g.fillText('OVEN', 261, 50)
+  rr(g, 226, 58, 70, 50, 6); g.fillStyle = '#2a160a'; g.fill()
+  g.strokeStyle = '#b9c0c6'; g.lineWidth = 3; rr(g, 226, 58, 70, 50, 6); g.stroke()
+  g.fillStyle = '#9aa4aa'; g.fillRect(232, 114, 58, 4)
+}
+export class BarArt extends Station {
+  /** Brew, steep and bake progress from the shift (-1 while idle). */
+  coffee = -1
+  tea = -1
+  pie = -1
+  /** The tea has been poured and waits for its chin chin. */
+  poured = false
+  constructor() { super(paintBar) }
+  /** A finished item leaves for the pass (`keep`) or the bin. */
+  out(it: 'coffee' | 'tea' | 'pie', keep: boolean): void {
+    const from: Pt = it === 'coffee' ? [59, 112] : it === 'tea' ? [160, 112] : [261, 92]
+    this.send(it, from, 44, 0.12, keep ? [306, -24] : [18, 236])
+  }
+  draw(now: number, band: { coffee: [number, number]; tea: [number, number]; pie: [number, number] }, dpr: number): void {
+    if (!this.view.begin(dpr)) return
+    const g = this.view.g
+    // coffee: the stream from the spout while it brews, and a cup filling up
+    const cupX = 59, cupB = 120
+    if (this.coffee >= 0) {
+      const lv = clamp(this.coffee, 0, 1.05)
+      g.strokeStyle = coffeeTone(Math.min(1, this.coffee)); g.lineWidth = 3
+      if (this.coffee < 1.0) { g.beginPath(); g.moveTo(cupX, 92); for (let y = 92; y < cupB - lv * 24; y += 6) g.lineTo(cupX + Math.sin(y * 0.5 + now * 20) * 0.5, y); g.stroke() }
+      steam(g, now, cupX, cupB - 26, 24, 3, 0.35)
+    }
+    g.fillStyle = '#fff9ef'; poly(g, [cupX - 17, cupB - 28, cupX + 17, cupB - 28, cupX + 12, cupB, cupX - 12, cupB]); g.fill()
+    if (this.coffee >= 0) { g.save(); poly(g, [cupX - 17, cupB - 28, cupX + 17, cupB - 28, cupX + 12, cupB, cupX - 12, cupB]); g.clip(); g.fillStyle = coffeeTone(Math.min(1.1, this.coffee)); const h = clamp(this.coffee, 0, 1) * 24; g.fillRect(cupX - 20, cupB - h, 40, h); g.restore() }
+    g.strokeStyle = '#c9b98f'; g.lineWidth = 1; poly(g, [cupX - 17, cupB - 28, cupX + 17, cupB - 28, cupX + 12, cupB, cupX - 12, cupB]); g.stroke()
+    g.fillStyle = MCGRIND_GREEN; g.fillRect(cupX - 15, cupB - 16, 30, 5)
+    // tea: a glass that darkens as it steeps, its tag hanging in; after the pour, the chin chin bowl
+    const tx = 160, tb = 122
+    g.fillStyle = 'rgba(255,255,255,0.35)'; poly(g, [tx - 15, tb - 30, tx + 15, tb - 30, tx + 12, tb, tx - 12, tb]); g.fill()
+    if (this.tea >= 0 || this.poured) {
+      g.save(); poly(g, [tx - 15, tb - 30, tx + 15, tb - 30, tx + 12, tb, tx - 12, tb]); g.clip()
+      g.fillStyle = teaTone(this.poured ? 0.7 : this.tea); const h = this.poured ? 24 : 6 + clamp(this.tea, 0, 1) * 18; g.fillRect(tx - 20, tb - h, 40, h); g.restore()
+      if (!this.poured) { g.strokeStyle = '#d8c9a4'; g.lineWidth = 1; line(g, tx + 6, tb - 30, tx + 18, tb - 38 + Math.sin(now * 2) * 1.5); g.fillStyle = '#fff4dc'; g.fillRect(tx + 16, tb - 44, 8, 8) }
+      steam(g, now, tx, tb - 30, 22, 3, 0.3)
+    }
+    g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = 1.2; poly(g, [tx - 15, tb - 30, tx + 15, tb - 30, tx + 12, tb, tx - 12, tb]); g.stroke()
+    if (this.poured) {
+      g.fillStyle = '#fff4dc'; g.beginPath(); g.moveTo(180, tb - 12); g.lineTo(206, tb - 12); g.bezierCurveTo(206, tb, 200, tb + 2, 193, tb + 2); g.bezierCurveTo(186, tb + 2, 180, tb, 180, tb - 12); g.fill()
+      g.fillStyle = '#e0a040'; for (const [cx, cy, r] of [[185, tb - 14, 0.3], [192, tb - 17, -0.3], [199, tb - 14, 0.2], [190, tb - 11, 0.5], [197, tb - 10, -0.2]] as Array<[number, number, number]>) { g.save(); g.translate(cx, cy); g.rotate(r); g.fillRect(-3, -3, 6, 6); g.restore() }
+    }
+    // oven: the pie browns behind the glass, the window glows while it bakes
+    const hot = this.pie >= 0
+    const glow = g.createLinearGradient(0, 58, 0, 108); glow.addColorStop(0, hot ? '#7a3510' : '#2a160a'); glow.addColorStop(1, hot ? '#e0742a' : '#3a2010')
+    g.fillStyle = glow; rr(g, 228, 60, 66, 46, 5); g.fill()
+    if (hot || this.pie === -1) {
+      const col = pieTone(hot ? Math.min(1.25, this.pie) : 0)
+      if (hot) { g.beginPath(); g.moveTo(240, 102); g.bezierCurveTo(238, 80, 284, 80, 282, 102); g.closePath(); g.fillStyle = col; g.fill(); g.strokeStyle = 'rgba(0,0,0,0.25)'; g.lineWidth = 1; g.stroke() }
+    }
+    if (this.pie > 1) steam(g, now, 261, 56, 40, 4, clamp((this.pie - 1) * 3) * 0.6, true)
+    gauge(g, 18, 196, 82, 9, this.coffee, band.coffee)
+    gauge(g, 119, 196, 82, 9, this.tea, band.tea)
+    gauge(g, 220, 196, 82, 9, this.pie, band.pie)
+    g.font = `700 8px ${FONT}`; g.fillStyle = '#5f6f66'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'
+    g.fillText('BREW', 59, 216); g.fillText('STEEP', 160, 216); g.fillText('BAKE', 261, 216)
+    this.finish(g, now)
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
 // The counter: customers walk up, say their order in a bubble, wait (their face says how long), and take a tray.
 export type Guest = { id: number; name: string; items: Item[]; got: boolean[]; k: number; ready: boolean }
 type Look = { skin: string; top: string; hair: 'hijab' | 'gele' | 'braids' | 'short' | 'kufi' | 'afro'; wrap: string }
