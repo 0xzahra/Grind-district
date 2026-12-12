@@ -47,6 +47,8 @@ const SECS: Record<Item, number> = { cold: 4, coffee: 9, tea: 11, smoothie: 8, b
 const NAMES = ['Ada', 'Tunde', 'Zainab', 'Chidi', 'Amaka', 'Musa', 'Kemi', 'Ifeanyi', 'Halima', 'Seyi', 'Bola', 'Emeka', 'Fatima', 'Uche', 'Yusuf', 'Ngozi', 'Dayo', 'Aisha']
 const SHIFT_SECS = 150
 const DAY_KEY = 'gd.mcgrind.day'
+/** Shift pay is scaled so a great day shift lands around $24 to $34, close to but short of the $40 smartphone. */
+const PAY_SCALE = 0.23
 const FRY_BAND: [number, number] = [0.7, 0.88]
 const FLIP_BAND: [number, number] = [0.4, 0.6]
 const DONE_BAND: [number, number] = [0.85, 1]
@@ -394,7 +396,7 @@ export function openShift(o: { toast: (m: string) => void; onEnd?: () => void })
     const day = (() => { try { const v = JSON.parse(localStorage.getItem(DAY_KEY) ?? 'null') as { d?: string; n?: number } | null; const today = new Date(Date.now() + 3_600_000).toISOString().slice(0, 10); return v?.d === today ? { d: today, n: v.n ?? 0 } : { d: today, n: 0 } } catch { return { d: '', n: 0 } } })()
     const full = day.n < 3
     const gross = earned + tips
-    const pay = Math.round((full ? gross : gross / 2) * 100) / 100
+    const pay = Math.round((full ? gross : gross / 2) * PAY_SCALE * 100) / 100
     try { localStorage.setItem(DAY_KEY, JSON.stringify({ d: day.d, n: day.n + 1 })) } catch { /* private mode */ }
     const rating = served ? Math.min(5, stars / served) : 0
     if (pay > 0) earnCash(pay, 'McGrind shift', `${served} customer${served === 1 ? '' : 's'} served${full ? '' : ' (half pay after three shifts today)'}.`)
@@ -402,7 +404,7 @@ export function openShift(o: { toast: (m: string) => void; onEnd?: () => void })
     const sum = el('div', 'mg-sum')
     sum.append(el('h3', '', early ? 'Shift ended early' : 'Shift over'),
       el('p', '', `Served ${served} · walked out ${lost} · rating ${rating ? rating.toFixed(1) : '–'} / 5`),
-      el('p', '', `Food ${money(earned)} + tips ${money(tips)}${full ? '' : ' · half pay after three shifts today'} = paid ${money(pay)}`),
+      el('p', '', `Food ${money(earned * PAY_SCALE)} + tips ${money(tips * PAY_SCALE)}${full ? '' : ' · half pay after three shifts today'} = paid ${money(pay)}`),
       el('p', 'mg-save', 'Bills first, then put a little aside: the next bull run rewards the ones who saved through the bear.'))
     const again = el('button', 'primary', 'Work another shift'); again.type = 'button'
     const done = el('button', 'ghost', 'Done'); done.type = 'button'
