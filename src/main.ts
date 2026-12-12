@@ -1,5 +1,6 @@
 import { startForYou, paintForYou, observe as observeYou } from './forYou.ts'
 import { FAR } from './regionMap.ts'
+import { SHOW_AIRPORT } from './metroRoute.ts'
 import { nextMission } from './worlds.ts'
 import { step as journeyStep } from './journey.ts'
 import { createDriveUi, nearestRoad, planRoute } from './drive.ts'
@@ -2824,7 +2825,7 @@ const apiAgents = createRemoteAgents(scene)
       try { last = JSON.parse(localStorage.getItem('gd.lastIn') ?? 'null') } catch { /* none */ }
       if (last?.id && Date.now() - (last.at ?? 0) < 3 * 86_400_000) {
         if (last.k === 'room') { const door = world.hotspots.find((h) => h.id === last!.id); if (door && interiors.roomFor(door.id)) enterRoom(door) }
-        else if (last.k === 'home' && /^(park|airport|yacht|hotel|mall|surf|gallery)$/.test(last.id)) void enterHome(last.id as AreaId, false)
+        else if (last.k === 'home' && /^(park|airport|yacht|hotel|mall|surf|gallery)$/.test(last.id) && (SHOW_AIRPORT || last.id !== 'airport')) void enterHome(last.id as AreaId, false)
       }
       return void window.setTimeout(finish, 1500)
     }
@@ -2865,6 +2866,7 @@ const apiAgents = createRemoteAgents(scene)
   const fadeScreen = () => { const f = document.createElement('div'); f.className = 'ride-fade'; document.body.append(f); window.setTimeout(() => f.remove(), 900) }
   let homeBusy = false
   const enterHome = async (id: AreaId, viewing: boolean, at?: [number, number], hostLook: HomeLook | null = null) => {
+    if (id === 'airport' && !SHOW_AIRPORT) return // hidden for now (metroRoute.ts SHOW_AIRPORT)
     notePlace(id)
     if (homeBusy) return
     if (ride?.driving) { ui.toast('Park the car first.'); return }

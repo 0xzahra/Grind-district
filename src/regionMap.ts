@@ -2,12 +2,12 @@
 // Grind Metro loop and its stations, Grind Park with the zoo, golf and rides to the south-west, and Grind
 // International Airport with the spaceport, the cliffs and the drop zone to the east. Drag to move, pinch or
 // scroll (or + and -) to zoom; tap any place to go straight there.
-import { CTRL, STATIONS } from './metroRoute.ts'
+import { CTRL, SHOW_AIRPORT, STATIONS } from './metroRoute.ts'
 
 /** `where` is the row's direction in the list of places; `inside` marks a ride or lounge within a bigger place (a pin on
  *  the map, but not its own row in the list: the row for the place it is inside covers it). */
 export type FarPlace = { id: string; area: 'park' | 'airport'; title: string; glyph: string; kind: 'fun' | 'nature' | 'travel' | 'thrill'; x: number; z: number; at?: [number, number]; text: string; where: string; inside?: string }
-export const FAR: FarPlace[] = [
+const FAR_ALL: FarPlace[] = [
   { id: 'park', area: 'park', title: 'Grind Park', glyph: '🎡', kind: 'fun', x: -122, z: 128, where: 'Southwest', text: 'Ferris wheel, carousel, roller coaster, water slides, swings and a slide, a picnic lawn, a lake and ice cream.' },
   { id: 'wheel', area: 'park', title: 'Ferris wheel & carousel', glyph: '🎠', kind: 'fun', x: -145, z: 150, at: [-128, 142.4], text: 'A slow turn over the whole district, then the carousel.', where: 'Grind Park', inside: 'park' },
   { id: 'coaster', area: 'park', title: 'Roller coaster', glyph: '🎢', kind: 'thrill', x: -171, z: 116, at: [-171, 117.8], text: 'Lift hill, drop and loop.', where: 'Grind Park', inside: 'park' },
@@ -21,6 +21,9 @@ export const FAR: FarPlace[] = [
   { id: 'cliff', area: 'airport', title: 'Cliff climbing', glyph: '🧗', kind: 'thrill', x: 446, z: -66, at: [440, -67], text: 'Guided climb up a 34 m sea cliff, then abseil down.', where: 'Far east, by the sea' },
   { id: 'skydive', area: 'airport', title: 'Skydiving', glyph: '🪂', kind: 'thrill', x: 258, z: 92, at: [251, 101], text: 'Tandem-style briefing, the door, freefall, canopy and a flared landing.', where: 'East, by the airport' },
 ]
+
+/** Places beyond the centre. The airport grounds (and everything out east of them) stay out while SHOW_AIRPORT is off. */
+export const FAR: FarPlace[] = FAR_ALL.filter((p) => SHOW_AIRPORT || p.area !== 'airport')
 
 // The airport grounds run far east; squeeze everything past x = 200 so the map stays readable on a phone.
 const X = (x: number) => (x < 200 ? x : 200 + (x - 200) * 0.45)
@@ -51,7 +54,7 @@ const KIND: Record<string, string> = { health: '#e0525a', stay: '#c9a25e', shop:
 /** The single district map and its caption. */
 export function districtMapNodes(_button: Btn, o: { city?: CityLayer; goFar: (p: FarPlace) => void; goPin: (p: CityPin) => void }): HTMLElement[] {
   const wrap = document.createElement('div'); wrap.className = 'region-map'
-  const svg = s('svg', { viewBox: `${VB.x0} ${VB.z0} ${VB.w} ${VB.h}`, role: 'img', 'aria-label': 'Map of the whole district: the city centre, the metro, Grind Park and Grind International Airport' })
+  const svg = s('svg', { viewBox: `${VB.x0} ${VB.z0} ${VB.w} ${VB.h}`, role: 'img', 'aria-label': 'Map of the whole district: the city centre, the metro and Grind Park'+(SHOW_AIRPORT ? ' and Grind International Airport' : '') })
   const defs = s('defs', {})
   const sea = s('linearGradient', { id: 'rm-sea', x1: 0, y1: 0, x2: 0, y2: 1 }); sea.append(s('stop', { offset: 0, 'stop-color': '#0d2f4a' }), s('stop', { offset: 1, 'stop-color': '#1a4a6a' }))
   const land = s('radialGradient', { id: 'rm-land', cx: 0.35, cy: 0.45, r: 0.8 }); land.append(s('stop', { offset: 0, 'stop-color': '#1d2a22' }), s('stop', { offset: 1, 'stop-color': '#121a16' }))
@@ -65,10 +68,12 @@ export function districtMapNodes(_button: Btn, o: { city?: CityLayer; goFar: (p:
   svg.append(s('rect', { x: X(-244), y: 90, width: 140, height: 112, rx: 22, fill: '#1f4a2e', stroke: '#3c7a4e', 'stroke-width': 1.2, 'vector-effect': 'non-scaling-stroke' }))
   svg.append(s('ellipse', { cx: X(-178), cy: 168, rx: 16, ry: 9, fill: '#2b6a8a', opacity: 0.8 }))
   svg.append(s('text', { x: X(-238), y: 103, class: 'rm-area' }, 'PARK & ZOO'))
-  svg.append(s('rect', { x: X(134), y: -78, width: X(470) - X(134), height: 206, rx: 14, fill: '#232a2c', stroke: '#3e4a4e', 'stroke-width': 1.2, 'vector-effect': 'non-scaling-stroke' }))
-  svg.append(s('rect', { x: X(150), y: 106, width: X(430) - X(150), height: 9, rx: 2, fill: '#3a4245' }))
-  for (let x = 160; x < 420; x += 24) svg.append(s('rect', { x: X(x), y: 110, width: 7, height: 1.2, fill: '#e8e2d0', opacity: 0.8 }))
-  svg.append(s('text', { x: X(140), y: -66, class: 'rm-area' }, 'GRIND INTERNATIONAL'))
+  if (SHOW_AIRPORT) { // the airport grounds, runway and label
+    svg.append(s('rect', { x: X(134), y: -78, width: X(470) - X(134), height: 206, rx: 14, fill: '#232a2c', stroke: '#3e4a4e', 'stroke-width': 1.2, 'vector-effect': 'non-scaling-stroke' }))
+    svg.append(s('rect', { x: X(150), y: 106, width: X(430) - X(150), height: 9, rx: 2, fill: '#3a4245' }))
+    for (let x = 160; x < 420; x += 24) svg.append(s('rect', { x: X(x), y: 110, width: 7, height: 1.2, fill: '#e8e2d0', opacity: 0.8 }))
+    svg.append(s('text', { x: X(140), y: -66, class: 'rm-area' }, 'GRIND INTERNATIONAL'))
+  }
   // The city centre: the satellite view of the streets, or a plain block until it is ready.
   if (o.city?.url) {
     const L = o.city.limit

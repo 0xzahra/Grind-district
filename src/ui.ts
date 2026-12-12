@@ -46,6 +46,7 @@ import { raceNodes } from './race.ts'
 import { cardNodes, checkCards } from './cards.ts'
 import { photoCardNodes, shareCardToX } from './photoCard.ts'
 import { districtMapNodes, farPlaceRows } from './regionMap.ts'
+import { SHOW_AIRPORT } from './metroRoute.ts'
 import { clubNodes, markPlate } from './stockClub.ts'
 import { KIT_USD, kitOwned, buyKit, makeup, setMakeup, LIPSTICK, BLUSH as BLUSH_SHADES, SHADOW, sampleSvg, LINER_SVG } from './makeup.ts'
 import { lookShot, newShootBatch, type Frame } from './lookShots.ts'
@@ -1975,7 +1976,7 @@ export function mountUi(
         return renderSimple('The city', [
           para('Travel by', 'kicker'), travelRow, travelNote,
           nodes[0]!, nodes[1]!, toggle,
-          para('Every place in the district: the doors on the street, then the rest of the city, the park, the zoo, the airport and beyond. Tap a pin or a row to go straight there.'),
+          para('Every place in the district: the doors on the street, then the rest of the city, the park, the zoo'+(SHOW_AIRPORT ? ', the airport' : '')+' and beyond. Tap a pin or a row to go straight there.'),
           // One tap: travel there and walk straight in.
           ...GUIDE.map((stop) => entry(`${stop.title} · ${stop.where}`, stop.text, () => hooks.travel?.(stop.title, true))),
           ...[...(m?.pins ?? []), ...(m?.more ?? [])].filter((pin) => pin.id).map((pin) => pin.id!.startsWith('metro-')
