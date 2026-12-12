@@ -25,7 +25,8 @@ function entrySeen(): boolean { try { return localStorage.getItem(SEEN) === '1' 
 function markEntrySeen(): void { try { localStorage.setItem(SEEN, '1') } catch { /* private mode */ } }
 
 const SAMPLE: { n: string; u: string; c: 'internet'; t: string; at: number } = {
-  n: 'Grind District Graduate', u: 'you', c: 'internet', t: 'Web3 Foundations', at: Date.UTC(2026, 0, 1),
+  // The day Grind District started being built: the repo's first commit, 31 October 2026, 08:04 West Africa Time (07:04 UTC).
+  n: 'Grind District Graduate', u: 'you', c: 'internet', t: 'Web3 Foundations', at: Date.UTC(2026, 9, 31, 7, 4, 50),
 }
 
 const ENTERED = 'gd-entered-once'
