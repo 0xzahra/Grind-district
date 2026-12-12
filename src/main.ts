@@ -2327,6 +2327,7 @@ const apiAgents = createRemoteAgents(scene)
       sessionStorage.setItem('gd.savePrompted', '1')
     })
     window.addEventListener('beforeunload', (e) => {
+      if ((window as unknown as { __gdReloading?: boolean }).__gdReloading) return // our own update reload: the save was just written
       if (st.isAccountBound() || !sessionStorage.getItem('gd.savePrompted')) return
       e.preventDefault(); e.returnValue = ''
     })

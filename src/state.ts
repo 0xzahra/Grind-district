@@ -115,6 +115,9 @@ function persist(): void {
   }
 }
 
+/** Save right now (the update reload calls this before reloading). */
+export function saveNow(): void { persist() }
+
 function emit(rankedUp?: RankId): void {
   settleBuckets()
   for (const listener of listeners) listener(rankedUp)
