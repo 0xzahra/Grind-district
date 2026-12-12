@@ -17,7 +17,7 @@ import { marketFront, mcgrindFront } from './brandFronts.ts'
 import { grindCafe, mcgrindPatio, mcgrindWindow } from './grindCafe.ts'
 import { CAFE_NAME, SHOW_GRANT_CAFE } from './cafeFlag.ts'
 import { buildGrandMosque, MASJID } from './grandMosque.ts'
-import { GALLERY_CX, GALLERY_CZ, GALLERY_D, GALLERY_DOOR_AT, GALLERY_W, inGallery } from './galleryPlan.ts'
+import { GALLERY_CX, GALLERY_CZ, GALLERY_D, GALLERY_DOOR_AT, GALLERY_W, SHOW_BUILDERS_HUB_BUILDING, inGallery } from './galleryPlan.ts'
 /** Places of worship (the Grand Masjid, the church): removed on the owner's call, 3 Dec. True brings them back. */
 export const FAITH_PLACES = false
 /** The old stand-alone Chain Atlas building (south-east of the plaza). Hidden since the Chain Gallery took its place and brought the Atlas inside it (cityGallery.ts); true brings the old building back. */
@@ -80,7 +80,7 @@ export function districtName(x: number, z: number): string {
   if (Math.hypot(x + 48, z) < 22) return 'Trading floor'
   if (Math.hypot(x - 48, z) < 22) return 'Influencer row'
   if (Math.hypot(x, z - 48) < 22) return 'Mempool'
-  if (x > MASJID.x0 && x < MASJID.x1 && z > MASJID.z0 && z < MASJID.z1) return FAITH_PLACES ? 'The Masjid' : 'Builders Hub'
+  if (x > MASJID.x0 && x < MASJID.x1 && z > MASJID.z0 && z < MASJID.z1) return FAITH_PLACES ? 'The Masjid' : SHOW_BUILDERS_HUB_BUILDING ? 'Builders Hub' : 'The streets'
   if (!SHOW_OLD_ATLAS && inGallery(x, z)) return 'Chain Gallery'
   if (Math.hypot(x + 40, z - 40) < 14) return 'The basin'
   if (z < -16 && Math.abs(x) < 8) return 'Campus'
@@ -715,7 +715,7 @@ export function createWorld(options: {
     reserved.push({ kind: 'box', x: (MASJID.x0 + MASJID.x1) / 2, z: (MASJID.z0 + MASJID.z1) / 2, hx: (MASJID.x1 - MASJID.x0) / 2 + 0.8, hz: (MASJID.z1 - MASJID.z0) / 2 + 0.8 })
     doors.push({ x: MASJID.gate.x, z: MASJID.gate.z, own: grandMasjid!.obstacles[0]! })
     spot('prayer', MASJID.door.x, MASJID.door.z, 1.6, 'Masjid', 'The Grand Masjid. Go inside to the prayer hall; today’s prayer times are on the card.', 'prayer', 'Go inside')
-  } else {
+  } else if (SHOW_BUILDERS_HUB_BUILDING) {
     // The Builders Hub: who's who in Web3 (OGs, builders, bug hunters, shitposters...), the slang, and the quiz that
     // matches your Web2 skills to a Web3 role.
     const hub = addBuilding({ x: (MASJID.x0 + MASJID.x1) / 2, z: 30, w: 11, d: 12, h: 6.4, door: 'px', title: 'Builders Hub', subtitle: 'roles · slang · your path', seed: 31, style: 'pavilion', facade: 'render', floors: 2 })

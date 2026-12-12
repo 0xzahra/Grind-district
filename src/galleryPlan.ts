@@ -2,9 +2,12 @@
 // the flat map, the minimap, the gallery visitors and the gallery builder all share them.
 //
 // TO MOVE THE GALLERY: change GALLERY_AT (the centre of the hall, world metres). Everything else follows it. It now stands on
-// the old Chain Atlas site, south-east of the plaza. The hall is 19 m wide (x) and 24 m deep (z); the doorway faces north.
+// the Builders Hub's old spot, south-west of the plaza. The hall is 19 m wide (x) and 24 m deep (z); the doorway faces north.
 
-export const GALLERY_AT = { x: 20.5, z: 34.5 }
+export const GALLERY_AT = { x: -19.8, z: 32.8 }
+
+/** The Builders Hub street building (the Hub itself stays in the menu). Hidden since the Chain Gallery took its spot; true brings the building back (and move GALLERY_AT). */
+export const SHOW_BUILDERS_HUB_BUILDING = false as boolean
 
 const HALF_W = 9.5, HALF_D = 12
 
