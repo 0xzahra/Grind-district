@@ -6646,3 +6646,15 @@ html body .lx-hero::after { inset: 5px; border-radius: 10px; }
 .vc-hear input:checked { background: #b8862a; }
 .vc-hear input:checked::after { transform: translateX(18px); background: #fff; }
 .vc-hear input:disabled { opacity: .45; cursor: not-allowed; }
+
+/* McGrind menu: a picture, the name and note, and the price on a Buy button. Black, cream and gold. */
+.dish-row { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 12px; padding: 8px 10px 8px 8px; border-radius: 16px; background: rgba(10,11,13,.5); border: 1px solid rgba(217,178,106,.3); }
+.dish-pic { width: 64px; height: 64px; display: block; border-radius: 16px; background: #f2dfb8; box-shadow: 0 2px 8px rgba(0,0,0,.35); overflow: hidden; }
+.dish-pic .dish-img { display: block; width: 64px; height: 64px; }
+.dish-text { display: grid; gap: 2px; min-width: 0; }
+.dish-text b { color: #efe8da; font: 700 15px/1.25 Inter, system-ui, sans-serif; }
+.dish-text small { color: rgba(239,232,218,.72); font: 500 12.5px/1.35 Inter, system-ui, sans-serif; }
+.dish-row .dish-buy { min-width: 72px; min-height: 40px; padding: 8px 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (max-width: 380px) { .dish-row { grid-template-columns: 54px 1fr auto; gap: 9px; } .dish-pic, .dish-pic .dish-img { width: 54px; height: 54px; } .dish-row .dish-buy { min-width: 64px; padding: 8px 9px; } }
+html[data-ui='light'] .dish-row { background: rgba(255,255,255,.7); border-color: rgba(0,0,0,.1); }
+html[data-ui='light'] .dish-text b { color: #17140e; } html[data-ui='light'] .dish-text small { color: rgba(23,20,14,.7); }

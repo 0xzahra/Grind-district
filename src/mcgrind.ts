@@ -18,9 +18,13 @@ const MENU: Record<Item, { icon: string; title: string; price: number }> = {
   fries: { icon: '🍟', title: 'Fries', price: 2.0 },
   burger: { icon: '🍔', title: 'Burger', price: 4.0 },
   shawarma: { icon: '🥙', title: 'Shawarma', price: 4.5 },
-  shake: { icon: '🥤', title: 'Milkshake', price: 3.0 },
-  smoothie: { icon: '🍹', title: 'Smoothie', price: 3.0 },
+  cold: { icon: '🥤', title: 'Cold drink', price: 1.5 },
+  smoothie: { icon: '🍹', title: 'Smoothie', price: 3.5 },
   boba: { icon: '🧋', title: 'Boba tea', price: 3.5 },
+  coffee: { icon: '☕', title: 'Coffee', price: 3.0 },
+  tea: { icon: '🍵', title: 'Tea and chin chin', price: 2.0 },
+  loaded: { icon: '🍟', title: 'Loaded fries', price: 4.5 },
+  pie: { icon: '🥧', title: 'Meat pie', price: 4.0 },
 }
 const NAMES = ['Ada', 'Tunde', 'Zainab', 'Chidi', 'Amaka', 'Musa', 'Kemi', 'Ifeanyi', 'Halima', 'Seyi', 'Bola', 'Emeka', 'Fatima', 'Uche', 'Yusuf', 'Ngozi', 'Dayo', 'Aisha']
 const SHIFT_SECS = 150
@@ -96,7 +100,7 @@ export function openShift(o: { toast: (m: string) => void; onEnd?: () => void })
   // --- Orders ---
   const newOrder = () => {
     const n = per.size[0] + Math.floor(Math.random() * (per.size[1] - per.size[0] + 1))
-    const pool: Item[] = ['fries', 'burger', 'shawarma', 'shake', 'smoothie', 'boba', 'fries', 'burger']
+    const pool: Item[] = ['fries', 'burger', 'shawarma', 'cold', 'smoothie', 'boba', 'fries', 'burger']
     const items = Array.from({ length: n }, () => pool[Math.floor(Math.random() * pool.length)]!)
     const max = 26 + items.length * 9
     // a name nobody in the line has, so two Serve buttons never read the same
@@ -238,9 +242,9 @@ export function openShift(o: { toast: (m: string) => void; onEnd?: () => void })
   const drinkArt = new DrinksArt()
   const bar = station('Drinks', drinkArt.view.c)
   feedback(bar.card, drinkArt, 'Drinks')
-  let pick: 'shake' | 'smoothie' | 'boba' | null = null, pearls = false, level = 0, holding = false
+  let pick: 'cold' | 'smoothie' | 'boba' | null = null, pearls = false, level = 0, holding = false
   const pickRow = el('div', 'mg-three'), pearlBtn = pressBtn('Add pearls', () => { pearls = true; drinkArt.pearls = true; drinkArt.addPearls(); barRow() }, true)
-  const pickBtns = (['shake', 'smoothie', 'boba'] as const).map((d) => pressBtn(d === 'shake' ? 'Shake' : d === 'smoothie' ? 'Smoothie' : 'Boba', () => {
+  const pickBtns = (['cold', 'smoothie', 'boba'] as const).map((d) => pressBtn(d === 'cold' ? 'Cold drink' : d === 'smoothie' ? 'Smoothie' : 'Boba', () => {
     if (pick) return
     pick = d; pearls = false; level = 0; drinkArt.pick = d; drinkArt.pearls = false; drinkArt.level = 0; drinkArt.place(d); barRow()
   }))

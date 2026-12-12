@@ -1947,7 +1947,20 @@ export function mountUi(
         ]
         const menuNodes = [
           para('Menu', 'kicker'),
-          ...PLACES.cafe.items.map((it, i) => button(`${it.label} · $${it.usd.toFixed(2)}`, 'ghost', () => { finish(buyAt('cafe', i).message); open('cafe') })),
+          ...PLACES.cafe.items.map((it, i) => {
+            // A picture, the name and what it is, the price and a Buy button; the picture is drawn once and kept.
+            const row = document.createElement('div'); row.className = 'dish-row'
+            const pic = document.createElement('span'); pic.className = 'dish-pic'
+            const text = document.createElement('div'); text.className = 'dish-text'
+            const name = document.createElement('b'); name.textContent = it.label
+            const note = document.createElement('small'); note.textContent = it.note ?? ''
+            text.append(name, note)
+            const buy = button(`$${it.usd.toFixed(2)}`, 'primary dish-buy', () => { finish(buyAt('cafe', i).message); open('cafe') })
+            buy.setAttribute('aria-label', `Buy ${it.label} for $${it.usd.toFixed(2)}`)
+            row.append(pic, text, buy)
+            void import('./menuArt.ts').then((m) => { const id = m.DISH_FOR_LABEL[it.label]; if (id) pic.append(m.dishIcon(id, 64)) })
+            return row
+          }),
           button('Glass of water · free', 'ghost', () => {
             finish(orderWater().message)
             open('cafe')

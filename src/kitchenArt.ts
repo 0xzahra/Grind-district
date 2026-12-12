@@ -6,8 +6,8 @@
 // cached layer, so a frame is one image copy plus a few hundred simple shapes.
 import { MCGRIND_BRIGHT, MCGRIND_GREEN } from './brandFronts.ts'
 
-export type Item = 'fries' | 'burger' | 'shawarma' | 'shake' | 'smoothie' | 'boba'
-type Drink = 'shake' | 'smoothie' | 'boba'
+export type Item = 'fries' | 'burger' | 'shawarma' | 'cold' | 'smoothie' | 'boba' | 'coffee' | 'tea' | 'loaded' | 'pie'
+type Drink = 'cold' | 'smoothie' | 'boba'
 type G = CanvasRenderingContext2D
 type Pt = [number, number]
 
@@ -154,7 +154,7 @@ export function hand(g: G, x: number, y: number, a: number, pose: Pose, base: Pt
 
 // ---------------------------------------------------------------------------------------------------------------
 // Food, drawn in a unit box: bottom centre at (0, 0), height 1.
-const DRINK: Record<Drink, string> = { shake: '#f5a3bd', smoothie: '#f39a2b', boba: '#c99f78' }
+const DRINK: Record<Drink, string> = { cold: '#e2574c', smoothie: '#f39a2b', boba: '#c99f78' }
 const PEARL = '#2b1a12'
 
 export function drawItem(g: G, it: Item, x: number, y: number, s: number, alpha = 1): void {
@@ -162,6 +162,10 @@ export function drawItem(g: G, it: Item, x: number, y: number, s: number, alpha 
   if (it === 'fries') friesBox(g)
   else if (it === 'burger') burgerIcon(g)
   else if (it === 'shawarma') wrapIcon(g)
+  else if (it === 'coffee') coffeeIcon(g)
+  else if (it === 'tea') teaIcon(g)
+  else if (it === 'loaded') loadedIcon(g)
+  else if (it === 'pie') pieIcon(g)
   else cupIcon(g, it)
   g.restore()
 }
@@ -207,16 +211,77 @@ function cupIcon(g: G, d: Drink): void {
   g.strokeStyle = 'rgba(255,255,255,0.75)'; g.lineWidth = 0.025; g.stroke()
   g.fillStyle = MCGRIND_GREEN; poly(g, [-0.285, -0.5, 0.285, -0.5, 0.268, -0.38, -0.268, -0.38]); g.fill()
   g.strokeStyle = 'rgba(255,255,255,0.45)'; g.lineWidth = 0.035; line(g, -0.2, -0.7, -0.15, -0.08)
-  if (d === 'shake') {
-    g.beginPath(); g.ellipse(0, top, tw, 0.2, 0, Math.PI, 0); g.closePath(); g.fillStyle = '#fff1f4'; g.fill()
-    g.strokeStyle = 'rgba(255,255,255,0.8)'; g.lineWidth = 0.02; g.stroke()
-    ell(g, 0.03, top - 0.2, 0.05, 0.05); g.fillStyle = '#d8283f'; g.fill()
-    g.strokeStyle = '#e8364a'; g.lineWidth = 0.05; line(g, 0.1, top - 0.1, 0.18, top - 0.32)
+  if (d === 'cold') {
+    // ice cubes at the rim, a lid with a red straw
+    g.fillStyle = 'rgba(255,255,255,0.8)'
+    for (const [ix, iy, ir] of [[-0.14, top + 0.12, 0.09], [0.1, top + 0.08, 0.1], [-0.02, top + 0.22, 0.08]] as Array<[number, number, number]>) { rr(g, ix - ir, iy - ir, ir * 2, ir * 2, 0.03); g.fill() }
+    rr(g, -tw - 0.02, top - 0.05, tw * 2 + 0.04, 0.07, 0.03); g.fillStyle = '#f2f2f2'; g.fill()
+    g.strokeStyle = '#e8364a'; g.lineWidth = 0.05; line(g, 0.1, top - 0.04, 0.2, top - 0.34)
   } else {
     rr(g, -tw - 0.02, top - 0.05, tw * 2 + 0.04, 0.07, 0.03); g.fillStyle = d === 'boba' ? 'rgba(255,255,255,0.85)' : '#f2f2f2'; g.fill()
     g.strokeStyle = d === 'boba' ? '#1e1e24' : MCGRIND_BRIGHT; g.lineWidth = d === 'boba' ? 0.09 : 0.05
     line(g, 0.05, top - 0.04, 0.13, top - 0.3)
   }
+}
+
+const CREAM = '#fff4dc'
+function steamLines(g: G, x: number, y: number, n = 3): void {
+  g.strokeStyle = 'rgba(255,255,255,0.8)'; g.lineWidth = 0.035
+  for (let i = 0; i < n; i++) { const sx = x + (i - (n - 1) / 2) * 0.16; g.beginPath(); g.moveTo(sx, y); g.bezierCurveTo(sx - 0.07, y - 0.08, sx + 0.07, y - 0.14, sx, y - 0.24); g.stroke() }
+}
+/** Coffee: a cream cup with a green band on a saucer, a latte heart on top and steam. */
+function coffeeIcon(g: G): void {
+  ell(g, 0, -0.04, 0.44, 0.07); g.fillStyle = '#e9dfc9'; g.fill()
+  g.strokeStyle = '#c9b98f'; g.lineWidth = 0.02; g.stroke()
+  g.strokeStyle = CREAM; g.lineWidth = 0.075; g.beginPath(); g.arc(0.3, -0.34, 0.14, -1.35, 1.5); g.stroke()
+  g.strokeStyle = '#d8c9a4'; g.lineWidth = 0.02; g.beginPath(); g.arc(0.3, -0.34, 0.175, -1.35, 1.5); g.stroke()
+  g.beginPath(); g.moveTo(-0.34, -0.55); g.lineTo(0.34, -0.55); g.bezierCurveTo(0.34, -0.2, 0.2, -0.06, 0, -0.06); g.bezierCurveTo(-0.2, -0.06, -0.34, -0.2, -0.34, -0.55); g.closePath()
+  g.fillStyle = CREAM; g.fill()
+  g.save(); g.clip(); g.fillStyle = MCGRIND_GREEN; g.fillRect(-0.4, -0.36, 0.8, 0.1); g.fillStyle = 'rgba(0,0,0,0.08)'; g.fillRect(0.1, -0.6, 0.3, 0.6); g.restore()
+  ell(g, 0, -0.55, 0.34, 0.075); g.fillStyle = '#5a3321'; g.fill()
+  g.fillStyle = '#e9cfa6'; g.beginPath(); g.moveTo(0, -0.5); g.bezierCurveTo(-0.1, -0.58, -0.1, -0.6, 0, -0.58); g.bezierCurveTo(0.1, -0.6, 0.1, -0.58, 0, -0.5); g.fill()
+  steamLines(g, 0, -0.66)
+}
+/** Tea and chin chin: a glass of tea with its tag, and a little bowl of golden chin chin. */
+function teaIcon(g: G): void {
+  // bowl of chin chin (left)
+  const cubes: Array<[number, number, number]> = [[-0.4, -0.3, 0.2], [-0.3, -0.34, -0.3], [-0.2, -0.3, 0.1], [-0.35, -0.24, -0.2], [-0.24, -0.26, 0.4], [-0.45, -0.25, 0.3]]
+  g.fillStyle = '#e0a040'
+  for (const [cx, cy, r] of cubes) { g.save(); g.translate(cx, cy); g.rotate(r); rr(g, -0.045, -0.045, 0.09, 0.09, 0.02); g.fill(); g.restore() }
+  g.fillStyle = 'rgba(255,255,255,0.35)'; for (const [cx, cy] of cubes.slice(0, 3)) { g.fillRect(cx - 0.03, cy - 0.035, 0.03, 0.015) }
+  g.beginPath(); g.moveTo(-0.55, -0.22); g.lineTo(-0.1, -0.22); g.bezierCurveTo(-0.1, -0.02, -0.2, 0, -0.325, 0); g.bezierCurveTo(-0.45, 0, -0.55, -0.02, -0.55, -0.22); g.closePath(); g.fillStyle = CREAM; g.fill()
+  g.fillStyle = MCGRIND_GREEN; g.fillRect(-0.55, -0.22, 0.45, 0.035)
+  // glass of tea (right)
+  poly(g, [0.0, -0.62, 0.46, -0.62, 0.4, -0.04, 0.06, -0.04]); g.fillStyle = 'rgba(255,255,255,0.22)'; g.fill()
+  poly(g, [0.02, -0.5, 0.44, -0.5, 0.39, -0.06, 0.07, -0.06]); g.fillStyle = '#c6772c'; g.fill()
+  g.fillStyle = 'rgba(255,255,255,0.28)'; g.fillRect(0.05, -0.5, 0.06, 0.4)
+  poly(g, [0.0, -0.62, 0.46, -0.62, 0.4, -0.04, 0.06, -0.04]); g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = 0.025; g.stroke()
+  g.strokeStyle = '#d8c9a4'; g.lineWidth = 0.02; line(g, 0.34, -0.5, 0.42, -0.74)
+  g.fillStyle = CREAM; rr(g, 0.38, -0.8, 0.1, 0.1, 0.015); g.fill(); g.fillStyle = MCGRIND_GREEN; g.fillRect(0.38, -0.8, 0.1, 0.025)
+  steamLines(g, 0.22, -0.66, 2)
+}
+/** Loaded fries: the green box of fries under melted cheese, chicken pieces, sauce and spring onion. */
+function loadedIcon(g: G): void {
+  friesBox(g)
+  g.fillStyle = '#f5c431'; g.beginPath(); g.moveTo(-0.36, -0.66); g.bezierCurveTo(-0.34, -0.78, -0.2, -0.7, -0.15, -0.8); g.bezierCurveTo(-0.08, -0.9, 0.02, -0.74, 0.1, -0.82); g.bezierCurveTo(0.2, -0.9, 0.3, -0.72, 0.36, -0.66); g.bezierCurveTo(0.3, -0.58, 0.2, -0.64, 0.12, -0.58); g.bezierCurveTo(0, -0.56, -0.1, -0.64, -0.2, -0.57); g.bezierCurveTo(-0.3, -0.56, -0.36, -0.6, -0.36, -0.66); g.fill()
+  g.fillStyle = '#a8642a'
+  for (const [cx, cy, r] of [[-0.18, -0.76, 0.3], [0.05, -0.8, -0.2], [0.24, -0.72, 0.5], [-0.02, -0.68, 0.1]] as Array<[number, number, number]>) { g.save(); g.translate(cx, cy); g.rotate(r); rr(g, -0.07, -0.045, 0.14, 0.09, 0.03); g.fill(); g.restore() }
+  g.strokeStyle = '#d8283f'; g.lineWidth = 0.035; g.beginPath(); g.moveTo(-0.3, -0.7); g.bezierCurveTo(-0.15, -0.62, 0, -0.78, 0.15, -0.66); g.bezierCurveTo(0.22, -0.62, 0.28, -0.7, 0.32, -0.68); g.stroke()
+  g.strokeStyle = '#fff3d6'; g.lineWidth = 0.025; g.beginPath(); g.moveTo(-0.26, -0.64); g.bezierCurveTo(-0.1, -0.7, 0.05, -0.58, 0.2, -0.64); g.stroke()
+  g.fillStyle = '#58b947'; for (const [cx, cy] of [[-0.1, -0.84], [0.12, -0.86], [0.28, -0.78], [-0.24, -0.8]] as Pt[]) { ell(g, cx, cy, 0.025, 0.014, 0.5); g.fill() }
+}
+/** Meat pie: a golden hand pie with a crimped edge and a glaze, on a paper wrap. */
+function pieIcon(g: G): void {
+  g.beginPath(); g.moveTo(-0.5, -0.04); g.lineTo(0.5, -0.04); g.lineTo(0.42, -0.14); g.lineTo(-0.42, -0.14); g.closePath(); g.fillStyle = '#f7f0e2'; g.fill()
+  g.fillStyle = MCGRIND_GREEN; g.fillRect(-0.46, -0.1, 0.92, 0.03)
+  g.beginPath(); g.moveTo(-0.46, -0.16); g.bezierCurveTo(-0.5, -0.66, 0.5, -0.66, 0.46, -0.16); g.closePath()
+  const gr = g.createLinearGradient(0, -0.62, 0, -0.16); gr.addColorStop(0, '#f0bf6a'); gr.addColorStop(0.6, '#d79a45'); gr.addColorStop(1, '#b8782c'); g.fillStyle = gr; g.fill()
+  g.strokeStyle = '#a8662a'; g.lineWidth = 0.03; g.stroke()
+  g.strokeStyle = '#a8662a'; g.lineWidth = 0.025
+  for (let i = 0; i <= 12; i++) { const px = -0.44 + i * 0.0733; line(g, px, -0.18, px + 0.02, -0.12) }
+  g.strokeStyle = '#a8662a'; g.lineWidth = 0.03; for (const [x1, y1, x2, y2] of [[-0.14, -0.5, -0.06, -0.38], [0.02, -0.52, 0.1, -0.4], [0.18, -0.46, 0.24, -0.36]] as number[][]) line(g, x1!, y1!, x2!, y2!)
+  ell(g, -0.17, -0.46, 0.12, 0.045, -0.5); g.fillStyle = 'rgba(255,255,255,0.28)'; g.fill()
+  steamLines(g, 0, -0.62, 2)
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -730,7 +795,7 @@ export class SpitArt extends Station {
 // ---------------------------------------------------------------------------------------------------------------
 // Drinks: a machine with three taps. Set the cup under its tap (pearls first for boba), hold to pour, let go at
 // the line, lid and straw, out to the pass.
-const TAP: Record<Drink, number> = { shake: 92, smoothie: 160, boba: 228 }
+const TAP: Record<Drink, number> = { cold: 92, smoothie: 160, boba: 228 }
 const CUP_B = 196, CUP_H = 98, CUP_TW = 27, CUP_BW = 20, IN_B = 193, IN_H = 90
 function paintDrinks(g: G): void {
   tiles(g, 320, 130)
@@ -738,7 +803,7 @@ function paintDrinks(g: G): void {
   steel(g, 28, 4, 264, 80)
   rr(g, 38, 12, 244, 40, 8); g.fillStyle = '#0d1411'; g.fill()
   g.textAlign = 'center'; g.textBaseline = 'middle'
-  for (const [d, label] of [['shake', 'SHAKE'], ['smoothie', 'SMOOTHIE'], ['boba', 'BOBA TEA']] as Array<[Drink, string]>) {
+  for (const [d, label] of [['cold', 'COLD DRINK'], ['smoothie', 'SMOOTHIE'], ['boba', 'BOBA TEA']] as Array<[Drink, string]>) {
     const x = TAP[d]
     ell(g, x, 26, 6, 6); g.fillStyle = DRINK[d]; g.fill()
     g.font = `800 8.5px ${FONT}`; g.fillStyle = '#e8f4ee'; g.fillText(label, x, 41)
@@ -753,7 +818,7 @@ export class DrinksArt extends Station {
   pearls = false
   level = 0
   pouring = false
-  private lastPick: Drink = 'shake'
+  private lastPick: Drink = 'cold'
   private lastLevel = 0
   private lastPearls = false
   constructor() { super(paintDrinks) }
@@ -797,7 +862,7 @@ export class DrinksArt extends Station {
       }
     }
     // a slow drip from the taps when nothing pours
-    if (!this.pouring) for (const dd of ['shake', 'smoothie', 'boba'] as Drink[]) {
+    if (!this.pouring) for (const dd of ['cold', 'smoothie', 'boba'] as Drink[]) {
       const ph = (now * 0.4 + hash(TAP[dd]) * 3) % 1
       if (ph < 0.5) { g.fillStyle = DRINK[dd]; ell(g, TAP[dd], 96 + ph * 200, 1.6, 2.2); g.fill() }
     }
@@ -835,10 +900,9 @@ export class DrinksArt extends Station {
         ell(g, cupX, CUP_B + 4, 36, 4); g.globalAlpha = 0.7; g.fill(); g.globalAlpha = cupAlpha
       }
       if (lid) {
-        if (d === 'shake') { g.beginPath(); g.ellipse(cupX, cupB - CUP_H, CUP_TW + 1, 16, 0, Math.PI, 0); g.closePath(); g.fillStyle = 'rgba(255,240,244,0.92)'; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1; g.stroke() }
-        else { rr(g, cupX - CUP_TW - 2, cupB - CUP_H - 4, CUP_TW * 2 + 4, 6, 3); g.fillStyle = '#f2f2f2'; g.fill() }
+        rr(g, cupX - CUP_TW - 2, cupB - CUP_H - 4, CUP_TW * 2 + 4, 6, 3); g.fillStyle = '#f2f2f2'; g.fill()
       }
-      if (straw) { g.strokeStyle = d === 'boba' ? '#1e1e24' : d === 'shake' ? '#e8364a' : MCGRIND_BRIGHT; g.lineWidth = d === 'boba' ? 6 : 3.5; line(g, cupX + 6, cupB - CUP_H + 10, cupX + 14, cupB - CUP_H - 30) }
+      if (straw) { g.strokeStyle = d === 'boba' ? '#1e1e24' : d === 'cold' ? '#e8364a' : MCGRIND_BRIGHT; g.lineWidth = d === 'boba' ? 6 : 3.5; line(g, cupX + 6, cupB - CUP_H + 10, cupX + 14, cupB - CUP_H - 30) }
       g.globalAlpha = 1
       if (pearlDrop >= 0) { g.fillStyle = PEARL; for (let i = 0; i < 10; i++) { const t = clamp(pearlDrop * 1.4 - i * 0.04); if (t <= 0 || t >= 1) continue; ell(g, cupX - 10 + hash(i) * 20, lerp(CUP_B - CUP_H - 6, CUP_B - 8, t * t), 3, 3); g.fill() } }
       // the right hand steadies the cup while it is set down and filled
