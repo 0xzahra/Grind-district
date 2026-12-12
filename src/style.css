@@ -6665,3 +6665,4 @@ html[data-ui='light'] .dish-text b { color: #17140e; } html[data-ui='light'] .di
 .mg-tk { padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(217,178,106,.5); background: rgba(10,11,13,.55); color: #efe8da; font: 600 12px/1.4 Inter, system-ui, sans-serif; }
 .mg-tk.ok { border-color: #17f790; color: #17f790; }
 .mg-st.mg-need { border-color: rgba(217,178,106,.85); box-shadow: 0 0 0 1px rgba(217,178,106,.35), 0 0 14px rgba(217,178,106,.22); }
+@media (max-width: 480px) { .mg-shift .mg-st:not(.mg-wide) .mg-three button { font-size: 11px; letter-spacing: -0.2px; } }
