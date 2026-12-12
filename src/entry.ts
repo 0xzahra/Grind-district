@@ -55,7 +55,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
     <div class="en-card">
       ${SHOW_CHAPTER_LABEL ? '<p class="en-label">Chapter One</p>' : ''}
       <h1 class="en-title">
-        <img class="en-logo" src="/brand/logo-new.webp" width="733" height="453" alt="Grind District" />
+        <span class="en-logo-wrap"><img class="en-logo" src="/brand/logo-new.webp" width="733" height="453" alt="Grind District" /><sup class="en-tm" aria-label="trademark">™</sup></span>
       </h1>
       <p class="en-head"><span class="en-head-full">Live in a city, learn <em>Web3</em> by doing, and walk out with a <em>CV and a certificate</em> to show for it.</span><span class="en-head-short">Learn <em>Web3</em>. Walk out with a <em>CV and certificate</em>.</span></p>
       ${SHOW_OLD_ONE_LINER ? '<p class="en-line">Live in a city, learn Web3 by doing, and walk out with a CV and a certificate to show for it.</p>' : ''}
@@ -63,6 +63,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
         <button type="button" class="en-play">Enter the City</button>
       </div>
       <p class="en-account">Already have an account? <button type="button" class="en-signin">Sign in</button></p>
+      <p class="en-company" data-no-i18n>A game by ZU LABS LTD, RC 10060779</p>
       ${SHOW_BUILDER_LINE ? '<p class="en-foot">Builders: AI agents, MCP and onchain tools are inside.</p>' : ''}
     </div>
     <button type="button" class="en-replay" aria-label="Replay intro" title="Replay intro">

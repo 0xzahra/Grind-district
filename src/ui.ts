@@ -2157,6 +2157,7 @@ export function mountUi(
           para('Everything in the city is priced in in-game dollars. You earn them by learning, working and checking in each day, and you can add to them with a top-up in USDC or ETH on Base. Your balance always shows how much was earned and how much was topped up.'),
           para('The city never asks for a seed phrase. Nothing here is financial, legal or investment advice. The city does not run on Solana.', 'muted'),
           para('Made by Zahra. grinddistrict.app', 'muted'),
+          para('Grind District is made by ZU LABS LTD, a private company limited by shares, RC 10060779.', 'muted'),
         ])
       case 'tax':
         return renderSimple('Family request', [
