@@ -178,10 +178,10 @@ export function openShift(o: { toast: (m: string) => void; onEnd?: () => void })
     earned += base; tips += tip; served++
     stars += 3 + Math.round(q * 1 + speed * 1)
     orders.splice(orders.indexOf(ord), 1)
-    counter.served(ord.id, `+${money(base + tip)}`)
+    counter.served(ord.id, `+${money((base + tip) * PAY_SCALE)}`)
     counter.setPass(passList())
     kitchenSound('bell')
-    say(q === 1 ? `${ord.name}: "Perfect, thank you!" +${money(base + tip)}${streak >= 3 ? ` · streak ×${streak}` : ''}` : `Served ${ord.name}. +${money(base + tip)}`)
+    say(q === 1 ? `${ord.name}: "Perfect, thank you!" +${money((base + tip) * PAY_SCALE)}${streak >= 3 ? ` · streak ×${streak}` : ''}` : `Served ${ord.name}. +${money((base + tip) * PAY_SCALE)}`)
     syncLine()
   }
   let ticketKey = ''
@@ -455,7 +455,7 @@ export function openShift(o: { toast: (m: string) => void; onEnd?: () => void })
       say0(cafe.note, poured ? 'Tea poured: add the chin chin.' : brew >= 0 && inB(brew, BREW_BAND) ? 'Coffee: pour now!' : steep >= 0 && inB(steep, STEEP_BAND) ? 'Tea: pour now!' : bake >= 0 && inB(bake, BAKE_BAND) ? 'Pie: take it out!' : brew >= 0 || steep >= 0 || bake >= 0 ? 'Watch the green bands.' : 'Brew, steep or bake, then pour or take out in the band.')
       say0(bar.note, !pick ? 'Pick a drink.' : pick === 'boba' && !pearls ? 'Pearls in first.' : holding ? 'Let go at the green line.' : 'Hold, and let go at the line.')
       say0(clock, `${Math.max(0, Math.ceil(SHIFT_SECS - t))}s`)
-      say0(till, `${money(earned + tips)} · ${served} served`)
+      say0(till, `${money((earned + tips) * PAY_SCALE)} · ${served} served`)
       const ids = orders.slice(0, 4).map((q) => `${q.name}: ${q.items.map((i) => MENU[i].title).join(', ')}`).join('; ')
       counter.view.c.setAttribute('aria-label', ids ? `At the counter: ${ids}` : 'No one at the counter')
     }
