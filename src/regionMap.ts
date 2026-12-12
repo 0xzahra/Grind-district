@@ -23,7 +23,7 @@ const FAR_ALL: FarPlace[] = [
 ]
 
 /** Places beyond the centre. The airport grounds (and everything out east of them) stay out while SHOW_AIRPORT is off. */
-export const FAR: FarPlace[] = FAR_ALL.filter((p) => SHOW_AIRPORT || p.area !== 'airport')
+export const FAR: FarPlace[] = FAR_ALL.filter((p) => (SHOW_AIRPORT || p.area !== 'airport') && p.id !== 'chains') // 'chains': the airport gallery moved into the city
 
 // The airport grounds run far east; squeeze everything past x = 200 so the map stays readable on a phone.
 const X = (x: number) => (x < 200 ? x : 200 + (x - 200) * 0.45)

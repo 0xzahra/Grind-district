@@ -1,6 +1,7 @@
 // Car lanes and building footprints, shared by the renderer and the automated lane check.
 // Roads: two straight arms (x and z axes) from the plaza ring out to a turnaround that stops well short of
 // the civic buildings at the arm ends (trading floor, influencer row, learning hall, mempool).
+import { GALLERY_FOOT } from './galleryPlan.ts'
 export const ROAD_HALF = 3.2
 // Roundabout round the plaza: one-way ring of asphalt between RING_IN and RING_OUT; the arms join it.
 export const RING_IN = 15.6
@@ -55,7 +56,7 @@ export const FOOTPRINTS: Footprint[] = [
   { x: 48, z: 0, w: 12, d: 16, label: 'Influencer row' },
   { x: 0, z: 48, w: 16, d: 11, label: 'Mempool' },
   { x: -22, z: -22, w: 8, d: 8, label: 'Gym' },
-  { x: 24, z: 24.5, w: 9, d: 17, label: 'Chain Atlas' },
+  { ...GALLERY_FOOT, label: 'Chain Gallery' }, // Chain Atlas inside (galleryPlan.ts)
   { x: -19.8, z: 32.8, w: 12.8, d: 27.2, label: 'Builders Hub' },
   { x: 36, z: 32, w: 7, d: 6, label: 'Your house' },
   { x: 52, z: 18, w: 6, d: 5, label: 'Notes house' },

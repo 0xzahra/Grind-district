@@ -853,7 +853,7 @@ const apiAgents = createRemoteAgents(scene)
   // Map rows, pins and feed links name places loosely ("Plaza", "The Grind Ring"); the 3D spot is "Grind Ring".
   function findSpot(title: string): Hotspot | undefined {
     const bare = (t: string) => t.replace(/^the\s+/i, '').trim().toLowerCase()
-    const alias: Record<string, string> = { plaza: 'grind ring', 'campus café': CAFE_NAME.toLowerCase(), 'campus cafe': CAFE_NAME.toLowerCase(), 'grind café': CAFE_NAME.toLowerCase(), 'grind cafe': CAFE_NAME.toLowerCase() }
+    const alias: Record<string, string> = { 'chain atlas': 'chain gallery', plaza: 'grind ring', 'campus café': CAFE_NAME.toLowerCase(), 'campus cafe': CAFE_NAME.toLowerCase(), 'grind café': CAFE_NAME.toLowerCase(), 'grind cafe': CAFE_NAME.toLowerCase() }
     const want = alias[bare(title)] ?? bare(title)
     return world.hotspots.find((h) => bare(h.title) === want) ?? world.hotspots.find((h) => want.startsWith(bare(h.title)) || bare(h.title).startsWith(want))
   }
@@ -1733,7 +1733,7 @@ const apiAgents = createRemoteAgents(scene)
   }))
   // Quests: today's quests as a page in the menu, each with where it happens and a Go key; the streak on top.
   // The number on the key is how many are left today.
-  const QUEST_AT: Record<string, [string, string]> = { 'Pass a course': ['Campus', '\u{1F393}'], 'Gym set': ['Gym', '\u{1F3CB}\uFE0F'], [QUEST_CAFE]: [CAFE_NAME, '\u2615'], 'Post a bounty': ['Influencer row', '\u{1F4E3}'], 'Visit the Chain Atlas': ['Chain Atlas', '\u26D3\uFE0F'], 'Carbon desk': ['Carbon desk', '\u{1F331}'] }
+  const QUEST_AT: Record<string, [string, string]> = { 'Pass a course': ['Campus', '\u{1F393}'], 'Gym set': ['Gym', '\u{1F3CB}\uFE0F'], [QUEST_CAFE]: [CAFE_NAME, '\u2615'], 'Post a bounty': ['Influencer row', '\u{1F4E3}'], 'Visit the Chain Atlas': ['Chain Gallery', '\u26D3\uFE0F'], 'Carbon desk': ['Carbon desk', '\u{1F331}'] }
   const questsLeft = must<HTMLElement>('#cc-quests-left')
   const paintQuestKey = () => { try { const left = todayTasks(getSave()).filter((t) => !t.done).length; questsLeft.hidden = left === 0; questsLeft.textContent = String(left) } catch { /* save still loading */ } }
   const renderQuests = () => {
@@ -2947,6 +2947,8 @@ const apiAgents = createRemoteAgents(scene)
   // --- The Grind Metro (metro.ts): a train round the city and out to Grind Park, loaded once the city is open.
   let metro: Metro | null = null
   let pitchTick: ((dt: number, px: number, pz: number, busy: boolean) => void) | null = null
+  // The Chain Gallery (cityGallery.ts): the Chain Atlas hall on the old Atlas site; its blocks open the atlas pages.
+  let cityGallery: import('./cityGallery.ts').CityGallery | null = null
   let metroCam = { dist: 0, pitch: 0 }
   // Inside the train the view turns with the car: the last heading seen, so a bend turns your look with it.
   let metroYawBase: number | null = null
@@ -3012,6 +3014,8 @@ const apiAgents = createRemoteAgents(scene)
       void import('./venues.ts').then((v) => { staged((into) => { streetSpots.push(...v.cityVenues(into, (id) => void enterHome(id, true))) }) })
       // The Pitch: a promoter's coin booth beside the Conference Centre (scam awareness, practice money only).
       void import('./pitch.ts').then((p) => { staged((into) => { const b = p.buildPitch(into, { obstacles: world.obstacles, at: { x: 21.8, z: -48.8 }, toast: (t) => ui.toast(t), openCourse: (c) => window.dispatchEvent(new CustomEvent('gd:course', { detail: c })) }); streetSpots.push(b.spot); pitchTick = b.tick }) })
+      // The Chain Gallery: a glass hall with a block for every chain and the Chain Atlas inside it (the old Atlas building is hidden).
+      void import('./cityGallery.ts').then((cg) => { staged((into) => { cityGallery = cg.buildCityGallery(into, { obstacles: world.obstacles, toast: (t) => ui.toast(t) }); streetSpots.push(...cityGallery.spots) }) })
       // Each city station's stop at the city's edge, by its sign and ticket machine: buy the ticket here and the
       // stairs take you up onto the train (the platforms stand past the edge, where nobody can walk).
       for (const st of m.STATIONS) if (st.id !== 'park' && st.id !== 'airport') streetSpots.push({ id: `metro-${st.id}`, x: st.street[0] + 0.6, z: st.street[1], r: 3.4, title: `${st.title} station · Grind Metro`, body: 'Buy a $2 ticket at the machine and the stairs take you up onto the train. Trains go round the city and out to Grind Park every few minutes.', enter: 'Buy a ticket & board · $2', use: () => boardMetro(st.id) })
@@ -3450,11 +3454,13 @@ const apiAgents = createRemoteAgents(scene)
       const inHome = Boolean(homes?.inside)
       const tapped = interiors.inside || inHome ? null : net.pick(raycaster, reach)
       const npc = !tapped && !interiors.inside && !inHome ? crowd.pick(raycaster, reach) : null
+      const galleryHit = !tapped && !npc && !interiors.inside && !inHome && cityGallery ? cityGallery.pick(raycaster.ray, reach) : null
       const zahraHit = !tapped && !interiors.inside && !inHome && Math.hypot(pos.x - ada.position.x, pos.z - ada.position.z) < 30 && raycaster.intersectObject(ada, true).some((h) => h.distance < reach)
       if (inHome && homes!.arranging) homes!.arrangeTap(raycaster, groundHit ? tapPoint.clone() : null)
       else if (zahraHit) { if (!mentor.isOpen() && !ui.isOpen()) mentor.hello() }
       else if (tapped) void openPeer(tapped)
       else if (npc) openResident(npc)
+      else if (galleryHit) cityGallery?.open(galleryHit)
       else if (groundHit) {
         target = tapPoint.clone()
         const room = interiors.bounds() ?? (homes?.inside ? homes.bounds() : null)

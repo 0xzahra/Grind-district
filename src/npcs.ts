@@ -236,7 +236,7 @@ export function createCrowd(scene: THREE.Scene, placeName: (x: number, z: number
   const assignPoses = () => {
     for (const q of posed) q.seating.stand()
     posed.length = 0
-    const walkers = people.filter((p) => p.sim.spec.points.length > 1 && !(p.sim.inside ?? 0))
+    const walkers = people.filter((p) => p.sim.spec.points.length > 1 && !p.sim.spec.stay && !(p.sim.inside ?? 0))
     const women = walkers.filter((p) => p.sim.spec.body === 'zuri')
     poseSeats.forEach((seat, k) => {
       if (lastPlayer && Math.hypot(lastPlayer.x - seat.x, lastPlayer.z - seat.z) < 0.45) return

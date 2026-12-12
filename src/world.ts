@@ -17,8 +17,11 @@ import { marketFront, mcgrindFront } from './brandFronts.ts'
 import { grindCafe, mcgrindPatio, mcgrindWindow } from './grindCafe.ts'
 import { CAFE_NAME, SHOW_GRANT_CAFE } from './cafeFlag.ts'
 import { buildGrandMosque, MASJID } from './grandMosque.ts'
+import { GALLERY_CX, GALLERY_CZ, GALLERY_D, GALLERY_DOOR_AT, GALLERY_W, inGallery } from './galleryPlan.ts'
 /** Places of worship (the Grand Masjid, the church): removed on the owner's call, 3 Dec. True brings them back. */
 export const FAITH_PLACES = false
+/** The old stand-alone Chain Atlas building (south-east of the plaza). Hidden since the Chain Gallery took its place and brought the Atlas inside it (cityGallery.ts); true brings the old building back. */
+export const SHOW_OLD_ATLAS = false
 
 export type Hotspot = {
   id: string
@@ -78,6 +81,7 @@ export function districtName(x: number, z: number): string {
   if (Math.hypot(x - 48, z) < 22) return 'Influencer row'
   if (Math.hypot(x, z - 48) < 22) return 'Mempool'
   if (x > MASJID.x0 && x < MASJID.x1 && z > MASJID.z0 && z < MASJID.z1) return FAITH_PLACES ? 'The Masjid' : 'Builders Hub'
+  if (!SHOW_OLD_ATLAS && inGallery(x, z)) return 'Chain Gallery'
   if (Math.hypot(x + 40, z - 40) < 14) return 'The basin'
   if (z < -16 && Math.abs(x) < 8) return 'Campus'
   if (x < -16 && Math.abs(z) < 8) return 'Trading floor'
@@ -480,7 +484,10 @@ export function createWorld(options: {
   // Hub where the masjid stood.
   // Church: gabled stone nave, tall bell tower + spire + cross on the north facade, arched stained glass,
   // double doors, steps and a forecourt. Faces north to the plaza, away from the house row.
-  const church = !FAITH_PLACES ? addBuilding({ x: 24, z: 27, w: 8, d: 11, h: 7.2, door: 'nz', title: 'Chain Atlas', subtitle: 'every chain, live', seed: 29, style: 'glass', floors: 3 }) : (() => {
+  // The Chain Gallery (cityGallery.ts, built after the city opens) stands on the old Atlas site and holds the Atlas inside it; trees and
+  // lamps keep clear of its footprint. SHOW_OLD_ATLAS brings the separate Atlas building back instead.
+  if (!SHOW_OLD_ATLAS) reserved.push({ kind: 'box', x: GALLERY_CX, z: GALLERY_CZ, hx: GALLERY_W / 2 + 1.8, hz: GALLERY_D / 2 + 1.8 })
+  const church = !FAITH_PLACES ? (SHOW_OLD_ATLAS ? addBuilding({ x: 24, z: 27, w: 8, d: 11, h: 7.2, door: 'nz', title: 'Chain Atlas', subtitle: 'every chain, live', seed: 29, style: 'glass', floors: 3 }) : GALLERY_DOOR_AT) : (() => {
     const cx = 24
     const cz = 27
     const W = 8
@@ -616,7 +623,8 @@ export function createWorld(options: {
     return at
   })()
   if (FAITH_PLACES) spot('church', church.x, church.z, 2.4, 'Church', 'A quiet place to sit and rest.', 'church', 'Step in')
-  else spot('chains', church.x, church.z, 2.4, 'Chain Atlas', 'Every big blockchain in one place: what it is, how fast it runs, what people build and earn there, and its blocks arriving live.', undefined, 'Open the atlas')
+  else if (SHOW_OLD_ATLAS) spot('chains', church.x, church.z, 2.4, 'Chain Atlas', 'Every big blockchain in one place: what it is, how fast it runs, what people build and earn there, and its blocks arriving live.', undefined, 'Open the atlas')
+  else spot('chains', church.x, church.z, 2.6, 'Chain Gallery', 'A glass hall with a block for every blockchain, and the Chain Atlas inside it. Tap a block to read about that chain, or open the whole atlas from the stand in the middle.', undefined, 'Open the atlas')
   for (const home of HOUSES) {
     const door = addBuilding({
       x: home.x,

@@ -1,0 +1,32 @@
+// Where the Chain Gallery stands in the city and how it is laid out. Plain numbers only, so the city, the lane check,
+// the flat map, the minimap, the gallery visitors and the gallery builder all share them.
+//
+// TO MOVE THE GALLERY: change GALLERY_AT (the centre of the hall, world metres). Everything else follows it. It now stands on
+// the old Chain Atlas site, south-east of the plaza. The hall is 19 m wide (x) and 24 m deep (z); the doorway faces north.
+
+export const GALLERY_AT = { x: 20.5, z: 34.5 }
+
+const HALF_W = 9.5, HALF_D = 12
+
+/** Footprint in world metres. */
+export const CITY_GALLERY = { x0: GALLERY_AT.x - HALF_W, x1: GALLERY_AT.x + HALF_W, z0: GALLERY_AT.z - HALF_D, z1: GALLERY_AT.z + HALF_D, h: 5.6, door: [GALLERY_AT.x - 2, GALLERY_AT.x + 2] as [number, number] }
+
+export const GALLERY_CX = GALLERY_AT.x
+export const GALLERY_CZ = GALLERY_AT.z
+export const GALLERY_W = HALF_W * 2
+export const GALLERY_D = HALF_D * 2
+
+/** Centre and size, in the shape the lane check, the flat map and the minimap use. */
+export const GALLERY_FOOT = { x: GALLERY_AT.x, z: GALLERY_AT.z, w: GALLERY_W, d: GALLERY_D }
+
+/** The ring of chain blocks round the Chain Atlas stand in the middle. */
+export const GALLERY_RING = { x: GALLERY_AT.x, z: GALLERY_AT.z + 2.2, r: 6.8 }
+
+/** The welcome spot just inside the doorway. */
+export const GALLERY_DOOR_AT = { x: GALLERY_CX, z: CITY_GALLERY.z0 + 1.9 }
+
+/** A point in the hall, in metres from the middle of the Atlas stand (for the visitors' routes). */
+export const galleryPoint = (dx: number, dz: number): { x: number; z: number } => ({ x: GALLERY_RING.x + dx, z: GALLERY_RING.z + dz })
+
+/** True inside the hall (for the district name on the map and in the "Heading to" lines). */
+export const inGallery = (x: number, z: number): boolean => x > CITY_GALLERY.x0 && x < CITY_GALLERY.x1 && z > CITY_GALLERY.z0 && z < CITY_GALLERY.z1

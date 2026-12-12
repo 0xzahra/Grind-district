@@ -1,4 +1,5 @@
 import { assetUrl } from './assets.ts'
+import { GALLERY_FOOT } from './galleryPlan.ts'
 import { CAFE_NAME, SHOW_GRANT_CAFE } from './cafeFlag.ts'
 import { bootCitizens, stepCitizens, type CitizenSim } from './citizens.ts'
 import { HOUSES, type HouseId } from './houses.ts'
@@ -59,7 +60,7 @@ const blocks: Block[] = [
   { x: 48, z: 0, w: 12, d: 16, label: 'Influencer row' },
   { x: 0, z: 48, w: 16, d: 11, label: 'Mempool' },
   { x: -22, z: -22, w: 8, d: 8, label: 'Gym' },
-  { x: 24, z: 25.5, w: 8, d: 14, label: 'Chain Atlas' },
+  { ...GALLERY_FOOT, label: 'Chain Gallery' },
   ...HOUSES.map((home) => ({ x: home.x, z: home.z, w: home.w, d: home.d, label: home.title })),
   { x: 28, z: -16, w: 8, d: 6, label: 'Terminal café' },
   { x: -28, z: 16, w: 4.4, d: 2.6, label: 'Carbon' },
@@ -88,7 +89,7 @@ function citySpots(): Spot[] {
     { id: 'bounty', ...row, r: 2.6, title: 'Influencer row', body: 'Post a bounty to earn in-game cash and add it to your portfolio.', action: 'bounty', enter: 'Post a bounty' },
     { id: 'trench', ...trench, r: 2.6, title: 'Mempool', body: 'Trade the volatile MEME coin. Big swings, high risk.', action: 'trench', enter: 'Open the meme book' },
     { id: 'gym', ...gym, r: 2.4, title: 'Gym', body: 'Do a quick timing workout. One set a day keeps your streak going.', action: 'gym', enter: 'Train' },
-    { id: 'chains', ...church, r: 2.4, title: 'Chain Atlas', body: 'Every big blockchain in one place, with its blocks arriving live.', enter: 'Open the atlas', run: () => void import('./chains.ts').then((m) => m.openChainAtlas()) },
+    { id: 'chains', ...church, r: 2.4, title: 'Chain Gallery', body: 'Every big blockchain in one place, with the Chain Atlas inside and its blocks arriving live.', enter: 'Open the atlas', run: () => void import('./chains.ts').then((m) => m.openChainAtlas()) },
     ...homes.map(({ home, at: doorAt }) => ({
       id: home.id,
       ...doorAt,

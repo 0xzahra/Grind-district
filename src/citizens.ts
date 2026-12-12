@@ -1,4 +1,5 @@
 import type { BodyId, DroneId, MaskId } from './logic.ts'
+import { galleryPoint as gp } from './galleryPlan.ts'
 
 export type CitizenSpec = {
   rank: string
@@ -13,6 +14,8 @@ export type CitizenSpec = {
   pause?: boolean
   /** Plaza pair id: partners pick the same next stop and idle time, so they keep meeting. */
   pair?: number
+  /** Keeps to its own place (the Chain Gallery visitors): never picked to sit on a plaza bench. */
+  stay?: boolean
 }
 
 export type CitizenSim = {
@@ -57,6 +60,11 @@ export const CITIZENS: CitizenSpec[] = [
   { rank: 'Crab', body: 'player', tint: 0x1a4cff, luxury: false, mask: 'ape', drone: 'halo', speed: 0, points: [{ x: -12, z: 6 }] },
   { rank: 'Whale', body: 'zuri', tint: 0xf0d7b0, luxury: true, mask: 'azuki', drone: 'halo', speed: 0, points: [{ x: 6, z: -12 }] },
   { rank: 'Shrimp', body: 'player', tint: 0xff6f61, luxury: false, mask: 'none', drone: 'scout', speed: 0, points: [{ x: -4, z: 12 }] },
+  // Chain Gallery (galleryPlan.ts): a guide by the doorway and visitors strolling the lobby and the ring. They stay inside.
+  { rank: 'Fish', body: 'zuri', tint: 0x3f6b5a, luxury: false, mask: 'none', drone: 'none', speed: 0.5, pause: true, stay: true, points: [gp(-3, -10.5), gp(2, -11.1), gp(4, -9.1), gp(-4, -8.5)] },
+  { rank: 'Crab', body: 'zuri', tint: 0xf0d7b0, luxury: false, mask: 'none', drone: 'none', speed: 0.55, pause: true, stay: true, points: [gp(6, -11.2), gp(7.5, -8.3), gp(-6.5, -9.7), gp(-7, -11.7)] },
+  { rank: 'Fish', body: 'zuri', tint: 0xff6f61, luxury: false, mask: 'none', drone: 'none', speed: 0.5, pause: true, stay: true, points: [gp(3.2, 0), gp(2, 2.8), gp(-2, 2.8), gp(-3.2, 0)] },
+  { rank: 'Crab', body: 'player', tint: 0x9fd4ff, luxury: false, mask: 'none', drone: 'none', speed: 0.55, pause: true, stay: true, points: [gp(-2.7, -2.9), gp(0, -3.7), gp(2.7, -2.9), gp(2.5, 2.1)] },
 ]
 
 // The once-static plaza people now stroll the Grind Ring in pairs: each pair shares meeting spots

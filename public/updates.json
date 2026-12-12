@@ -1084,6 +1084,13 @@
       "title": "Lessons are tidier",
       "body": "Lessons now take less room on your screen: a small picture by the lesson name, slimmer keys and shorter cards, so the lesson and the Next button fit together.",
       "push": false
+    },
+    {
+      "id": "u1212-chain-gallery",
+      "title": "The Chain Gallery is in the city",
+      "body": "A glass hall south-west of the plaza, where the Builders Hub building stood (the Builders Hub is still in the menu), with a block for every blockchain and the Chain Atlas inside it. Tap a block to see that chain's price, then read its page. Visitors and a guide walk the hall.",
+      "go": "place:Chain Gallery",
+      "push": false
     }
   ]
 }

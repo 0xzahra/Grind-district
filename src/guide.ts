@@ -19,7 +19,7 @@ export const GUIDE: GuideStop[] = [
   { title: 'Boutique', where: 'Menu, or the Atelier in Grind Mall', text: 'Bodies, outfits, jewellery and makeup. Everyday clothes are free.' },
   { title: 'Gadgets', where: 'South of the plaza', text: 'Phones, laptops, accessories and drones. The auto dealership next door sells cars and jets.' },
   { title: 'Gym', where: 'Northwest', text: 'A timing set. One logged set a day.' },
-  { title: 'Chain Atlas', where: 'Southeast', text: 'Every big blockchain: what it is, how fast it runs, what people build and earn there, and its blocks arriving live.' },
+  { title: 'Chain Gallery', where: 'Southeast', text: 'A glass hall with a block for every blockchain and the Chain Atlas inside: what each chain is, how fast it runs, what people build and earn there, and its blocks arriving live.' },
   { title: 'Builders Hub', where: 'Southwest', text: 'Who is who in Web3, the slang, and a quiz that matches your Web2 skills to a Web3 role.' },
   { title: 'The houses', where: 'East row', text: 'Your house, the notes house, the set house, the grove house, and a vacant room. Knock. The row is part of the city.' },
   { title: 'Carbon desk', where: 'By the basin', text: 'A practice pledge. It names a project. It does not retire a real credit.' },
