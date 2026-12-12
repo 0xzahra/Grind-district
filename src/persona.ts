@@ -118,7 +118,7 @@ function onAct(kind: string, label: string, detail: string, when?: number): void
     else spot(r, label, detail)
   } else if (kind === 'money') money(r, label, detail)
   else if (kind === 'tax') { if (/^Paid the family/.test(label)) r.family.paid++; else if (/^Left the family/.test(label)) r.family.left++ }
-  else if (kind === 'social') { if (/church|masjid/i.test(label)) bump(r.acts, 'faith'); else if (/café board/i.test(label)) bump(r.acts, 'news'); else if (/order|café|coffee|tea|water/i.test(label)) bump(r.acts, 'cafe') }
+  else if (kind === 'social') { if (/church|masjid/i.test(label)) bump(r.acts, 'faith'); else if (/(café|mcgrind) board/i.test(label)) bump(r.acts, 'news'); else if (/order|café|coffee|tea|water/i.test(label)) bump(r.acts, 'cafe') }
   else if (kind === 'skill') { if (/^Gym/.test(label)) bump(r.acts, 'gym'); else if (/^Joined /.test(label)) bump(r.acts, 'event'); else if (/talk/i.test(label)) bump(r.acts, 'talk') }
   else if (kind === 'gig') { if (/bounty/i.test(label)) bump(r.acts, 'bounty') }
   store()

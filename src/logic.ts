@@ -1,3 +1,4 @@
+import { QUEST_CAFE } from './cafeFlag.ts'
 import { EXTRA_BODIES_ENABLED, NFT_COLLECTIONS_ENABLED } from './nft.ts'
 import { cleanStakes, type Stake } from './staking.ts'
 export const ZAHRA = 'https://0xzahra.github.io'
@@ -915,7 +916,7 @@ export function todayTasks(save: Save): { label: string; done: boolean }[] {
     { label: 'Pass a course', done: save.dailies.lesson },
     // No daily trading quest: trading is not an everyday habit (a sized trade still counts toward the streak).
     { label: 'Gym set', done: save.dailies.gym },
-    { label: 'Read the café', done: save.dailies.cafe },
+    { label: QUEST_CAFE, done: save.dailies.cafe },
     { label: 'Post a bounty', done: save.dailies.bounty },
     { label: 'Visit the Chain Atlas', done: save.dailies.church },
     { label: 'Carbon desk', done: save.dailies.climate },

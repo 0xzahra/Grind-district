@@ -1,3 +1,4 @@
+import { BOARD_NAME } from './cafeFlag.ts'
 import { attribution, track, trackFunnelOnce } from './track.ts'
 import { ensurePrices, livePrice } from './livePrices.ts'
 import { grade, courseById } from './courses.ts'
@@ -742,7 +743,7 @@ export function readCafe(): { message: string; rankedUp?: RankId; already: boole
   if (save.dailies.cafe) return { already: true, message: 'You already read today’s board. New lines tomorrow.' }
   const bonus = markDaily(save, today(), 'cafe')
   const rankedUp = gainXp(8 + bonus)
-  log('social', 'Read the café board', 'Gossip is the season, not a trade signal.')
+  log('social', `Read the ${BOARD_NAME}`, 'Gossip is the season, not a trade signal.')
   persist()
   emit(rankedUp)
   return { already: false, rankedUp, message: 'Board read. News is not a signal to trade. Daily quest done.' }

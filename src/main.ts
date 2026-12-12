@@ -1,7 +1,7 @@
 import { startForYou, paintForYou, observe as observeYou } from './forYou.ts'
 import { FAR } from './regionMap.ts'
 import { SHOW_AIRPORT } from './metroRoute.ts'
-import { CAFE_NAME } from './cafeFlag.ts'
+import { CAFE_NAME, QUEST_CAFE } from './cafeFlag.ts'
 import { nextMission } from './worlds.ts'
 import { step as journeyStep } from './journey.ts'
 import { createDriveUi, nearestRoad, planRoute } from './drive.ts'
@@ -1723,7 +1723,7 @@ const apiAgents = createRemoteAgents(scene)
   }))
   // Quests: today's quests as a page in the menu, each with where it happens and a Go key; the streak on top.
   // The number on the key is how many are left today.
-  const QUEST_AT: Record<string, [string, string]> = { 'Pass a course': ['Campus', '\u{1F393}'], 'Gym set': ['Gym', '\u{1F3CB}\uFE0F'], 'Read the café': [CAFE_NAME, '\u2615'], 'Post a bounty': ['Influencer row', '\u{1F4E3}'], 'Visit the Chain Atlas': ['Chain Atlas', '\u26D3\uFE0F'], 'Carbon desk': ['Carbon desk', '\u{1F331}'] }
+  const QUEST_AT: Record<string, [string, string]> = { 'Pass a course': ['Campus', '\u{1F393}'], 'Gym set': ['Gym', '\u{1F3CB}\uFE0F'], [QUEST_CAFE]: [CAFE_NAME, '\u2615'], 'Post a bounty': ['Influencer row', '\u{1F4E3}'], 'Visit the Chain Atlas': ['Chain Atlas', '\u26D3\uFE0F'], 'Carbon desk': ['Carbon desk', '\u{1F331}'] }
   const questsLeft = must<HTMLElement>('#cc-quests-left')
   const paintQuestKey = () => { try { const left = todayTasks(getSave()).filter((t) => !t.done).length; questsLeft.hidden = left === 0; questsLeft.textContent = String(left) } catch { /* save still loading */ } }
   const renderQuests = () => {

@@ -1,3 +1,4 @@
+import { BOARD_LABELS } from './cafeFlag.ts'
 // Career: learning / practice / jobs progress, Earn Paths, weekly challenges, jobs, pinned certs, City Feed.
 // localStorage per save slot (same pattern as the save); pins sync to Supabase via the existing /api/profile.
 import { partySize } from './messages.ts'
@@ -47,7 +48,7 @@ function kindOf(kind: string, label: string): { k: TaskKind; course?: SkillId } 
   if (kind === 'trade') return { k: 'trade' }
   if (label.startsWith('Joined ') || label.startsWith('Sat through the campus talk')) return { k: 'conference' }
   if (label === 'Posted a bounty') return { k: 'bounty' }
-  if (label === 'Read the café board') return { k: 'cafe' }
+  if (BOARD_LABELS.includes(label)) return { k: 'cafe' }
   if (label.startsWith('Gym ')) return { k: 'gym' }
   if (label.startsWith('Pledged to')) return { k: 'pledge' }
   if (label.startsWith('Read Unit 4')) return { k: 'robot' }

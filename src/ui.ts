@@ -47,7 +47,7 @@ import { cardNodes, checkCards } from './cards.ts'
 import { photoCardNodes, shareCardToX } from './photoCard.ts'
 import { districtMapNodes, farPlaceRows } from './regionMap.ts'
 import { SHOW_AIRPORT } from './metroRoute.ts'
-import { CAFE_NAME, SHOW_GRANT_CAFE } from './cafeFlag.ts'
+import { CAFE_NAME, SHOW_GRANT_CAFE, QUEST_CAFE } from './cafeFlag.ts'
 import { clubNodes, markPlate } from './stockClub.ts'
 import { KIT_USD, kitOwned, buyKit, makeup, setMakeup, LIPSTICK, BLUSH as BLUSH_SHADES, SHADOW, sampleSvg, LINER_SVG } from './makeup.ts'
 import { lookShot, newShootBatch, type Frame } from './lookShots.ts'
@@ -679,8 +679,8 @@ export function mountUi(
     const qh = el('div', 'td-qhead'); qh.append(el('b', '', 'Daily quests'), el('span', 'td-count', `${done} of ${tasks.length}`))
     const qbar = el('div', 'td-bar wide'); const qf = el('i'); qf.style.width = `${tasks.length ? Math.round(done / tasks.length * 100) : 0}%`; qbar.append(qf)
     wrap.append(qh, qbar)
-    const GO: Record<string, string> = { 'Pass a course': 'Campus', 'Gym set': 'Gym', 'Read the café': CAFE_NAME, 'Post a bounty': 'Influencer row', 'Visit the Chain Atlas': 'Chain Atlas', 'Carbon desk': 'Carbon desk' }
-    const ICON: Record<string, string> = { 'Pass a course': '🎓', 'Gym set': '🏋️', 'Read the café': '☕', 'Post a bounty': '📣', 'Visit the Chain Atlas': '⛓️', 'Carbon desk': '🌱' }
+    const GO: Record<string, string> = { 'Pass a course': 'Campus', 'Gym set': 'Gym', [QUEST_CAFE]: CAFE_NAME, 'Post a bounty': 'Influencer row', 'Visit the Chain Atlas': 'Chain Atlas', 'Carbon desk': 'Carbon desk' }
+    const ICON: Record<string, string> = { 'Pass a course': '🎓', 'Gym set': '🏋️', [QUEST_CAFE]: '☕', 'Post a bounty': '📣', 'Visit the Chain Atlas': '⛓️', 'Carbon desk': '🌱' }
     const list = el('div', 'td-quests')
     for (const task of tasks) {
       const q = el('div', `td-quest${task.done ? ' done' : ''}`)
@@ -2139,7 +2139,7 @@ export function mountUi(
           para('Practise', 'kicker'),
           para('The trading screen has Spot, Perps, Convert, P2P and a DeFi desk for the major coins, tokens and memecoins. Prices are live from the market; trades use in-game money and no real order is ever placed. Take a job in Careers, do its task each day, and rise from Curious to Mentor.'),
           para('Live', 'kicker'),
-          para('Claim your home and use it: cook, shower, do the laundry, tend the garden, work at the desk, sleep. Dress at the Boutique, train at the gym, sit in the masjid or the church, read at the café, hear a talk at the conference centre, and meet other players. Search any player by username in Messages, add friends, party up, or talk to people standing near you.'),
+          para('Claim your home and use it: cook, shower, do the laundry, tend the garden, work at the desk, sleep. Dress at the Boutique, train at the gym, sit in the masjid or the church, read the daily board at McGrind, hear a talk at the conference centre, and meet other players. Search any player by username in Messages, add friends, party up, or talk to people standing near you.'),
           para('Money', 'kicker'),
           para('Everything in the city is priced in in-game dollars. You earn them by learning, working and checking in each day, and you can add to them with a top-up in USDC or ETH on Base. Your balance always shows how much was earned and how much was topped up.'),
           para('The city never asks for a seed phrase. Nothing here is financial, legal or investment advice. The city does not run on Solana.', 'muted'),
@@ -2162,7 +2162,7 @@ export function mountUi(
       case 'season':
         return renderSimple(`${seasonLabel(seasonAt())} season`, [
           para(seasonAt() === 'bull'
-            ? 'Bids are easier. Size still matters. The café is loud.'
+            ? `Bids are easier. Size still matters. ${SHOW_GRANT_CAFE ? 'The café' : 'McGrind'} is loud.`
             : 'Marks are heavy. The street is open. Your CV does not mark to market.'),
           para('Seasons flip every six minutes in this build, for everyone on the same clock.'),
           button('Read it at the café', 'primary', () => open('cafe')),

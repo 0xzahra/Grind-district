@@ -1,5 +1,5 @@
 import { liteOn } from './deviceTier.ts'
-import { CAFE_NAME } from './cafeFlag.ts'
+import { CAFE_NAME, BOARD_NAME } from './cafeFlag.ts'
 import { speak } from './speech.ts'
 import { cityHour } from './cityClock.ts'
 import { steadyPlate } from './rig.ts'
@@ -129,7 +129,7 @@ const MEN_PERSONAS: Persona[] = [
 /** The named residents (for friendships, wallets and the market: town.ts). */
 export const RESIDENTS: ReadonlyArray<{ name: string; trait: string }> = [...WOMEN_PERSONAS, ...MEN_PERSONAS].map(({ name, trait }) => ({ name, trait }))
 
-const CHAT = ['Did you see the demo day list?', 'Passed Risk sizing this morning.', 'Size first, story second.', 'Never sharing a seed. Ever.', 'The café board is gossip, not a signal.', 'Heading to the Campus.', 'Who is speaking at the podium?', 'Reading proposals before I vote.', 'Testnet points are a score, not a promise.', 'Same time at the gym tomorrow?']
+const CHAT = ['Did you see the demo day list?', 'Passed Risk sizing this morning.', 'Size first, story second.', 'Never sharing a seed. Ever.', `The ${BOARD_NAME} is gossip, not a signal.`, 'Heading to the Campus.', 'Who is speaking at the podium?', 'Reading proposals before I vote.', 'Testnet points are a score, not a promise.', 'Same time at the gym tomorrow?']
 function bubble(text: string): THREE.Sprite {
   // Sized to the words and wrapped onto two lines at most, so a long line never runs off the edge and the
   // bubble stays narrow enough not to cover the player or the person beside the speaker.

@@ -1,5 +1,5 @@
 import { assetUrl } from './assets.ts'
-import { CAFE_NAME } from './cafeFlag.ts'
+import { CAFE_NAME, SHOW_GRANT_CAFE } from './cafeFlag.ts'
 import { bootCitizens, stepCitizens, type CitizenSim } from './citizens.ts'
 import { HOUSES, type HouseId } from './houses.ts'
 import { createInput } from './input.ts'
@@ -52,7 +52,7 @@ function door(x: number, z: number, w: number, d: number, side: 'px' | 'nx' | 'p
 const blocks: Block[] = [
   { x: 0, z: -48, w: 16, d: 11, label: 'Campus' },
   { x: 16, z: -54, w: 8, d: 7, label: 'Conference' },
-  { x: -16, z: -54, w: 8, d: 7, label: 'Café' },
+  { x: -16, z: -54, w: 8, d: 7, label: SHOW_GRANT_CAFE ? 'Café' : 'McGrind' }, // index 2: citySpots() reads blocks by index
   { x: -12, z: -36, w: 3.2, d: 2.2, label: 'Safety desk' },
   { x: 12, z: -36, w: 3.2, d: 2.2, label: 'Lessons desk' },
   { x: -48, z: 0, w: 12, d: 16, label: 'Trading floor' },
@@ -99,7 +99,7 @@ function citySpots(): Spot[] {
       enter: home.enter,
       house: home.id,
     })),
-    { id: 'net', ...net, r: 2.3, title: 'Internet café', body: 'Read today\'s market headlines, same as the campus café.', action: 'cafe', enter: 'Read the room' },
+    { id: 'net', ...net, r: 2.3, title: 'Internet café', body: `Read today's market headlines, same as the board at ${SHOW_GRANT_CAFE ? 'the campus café' : 'McGrind'}.`, action: 'cafe', enter: 'Read the room' },
     { id: 'climate', ...desk, r: 2.3, title: 'Carbon desk', body: 'Back a climate project with in-game cash and log your pledge.', action: 'climate', enter: 'The desk' },
     { id: 'gadgets', ...at(blocks.length - 1, 'nz'), r: 2.2, title: 'Gadgets', body: 'Phones, laptops, accessories and drones for in-game cash.', action: 'gadgets', enter: 'Open the case' },
     { id: 'builders', x: -19.8, z: 32.7, r: 2.6, title: 'Builders Hub', body: 'Who is who in Web3, the slang, and the Web2-to-Web3 quiz.', enter: 'Go in', run: () => void import('./buildersHub.ts').then((m) => m.openBuildersHub()) },

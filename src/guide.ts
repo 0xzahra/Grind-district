@@ -23,6 +23,6 @@ export const GUIDE: GuideStop[] = [
   { title: 'Builders Hub', where: 'Southwest', text: 'Who is who in Web3, the slang, and a quiz that matches your Web2 skills to a Web3 role.' },
   { title: 'The houses', where: 'East row', text: 'Your house, the notes house, the set house, the grove house, and a vacant room. Knock. The row is part of the city.' },
   { title: 'Carbon desk', where: 'By the basin', text: 'A practice pledge. It names a project. It does not retire a real credit.' },
-  { title: 'Terminal café', where: 'Toward the row', text: 'The same market board as Grind Café.' },
+  { title: 'Terminal café', where: 'Toward the row', text: `The same market board as ${SHOW_GRANT_CAFE ? 'Grind Café' : 'McGrind'}.` },
   { title: 'Plaza', where: 'Center', text: 'The ring, the rank ladder, and Unit 4. The robot is labeled Agent.' },
 ]

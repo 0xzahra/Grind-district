@@ -1,3 +1,4 @@
+import { BOARD_NAME } from './cafeFlag.ts'
 // The personality reading: pure functions over a player's long-term play record (persona.ts keeps the record on
 // the device). Everything here is computed from what the player actually did, with the evidence shown and a
 // confidence that grows with the amount of play behind it. When there is not enough play yet, a trait says so and
@@ -295,7 +296,7 @@ export function roles(r: PersonaRecord, f: PersonaFacts): Fit[] {
       { n: pl('trading') + pl('trade') + tr('trading'), w: 0.6, why: (n) => `${plural(n, 'visit')} to the trading floor.` },
       { n: f.job === 'analyst' ? 4 : 0, w: 2, why: () => 'Works as a market analyst.' },
     ]),
-    fit('analyst', 'Research analyst', 'Read the café board and the TV news, then pass “Reading a block explorer”.', [
+    fit('analyst', 'Research analyst', `Read the ${BOARD_NAME} and the TV news, then pass “Reading a block explorer”.`, [
       { n: passedIn(f, ['chainBlocks', 'chainTraits', 'chainHistory', 'trilemma', 'useCases', 'internet', 'money', 'webEras', 'layers', 'explorer', 'records']), w: 2, why: coursesWhy },
       { n: a('news') + pl('cafe') + a('talk'), w: 1, why: (n) => `${plural(n, 'time')} reading the news or sitting in on talks.` },
       { n: r.spot.holds.filter((h) => h > 1440).length, w: 0.8, why: (n) => `${plural(n, 'position')} held for days on a thesis.` },
