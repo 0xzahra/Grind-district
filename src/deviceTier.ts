@@ -20,7 +20,7 @@ export const LOW_END_GPU = /Mali-(G(3[1-9]|5[0-9]|6[0-8])|T\d)|PowerVR|IMG|Adren
 /** Computers drawing with no real graphics chip (software rendering) or an old integrated one (Intel HD, before UHD). */
 export const LOW_END_PC_GPU = /SwiftShader|llvmpipe|softpipe|Microsoft Basic Render|Intel\(R\) HD Graphics|Intel HD Graphics|GMA \d/i
 /** Integrated computer graphics: fine for Medium, but High at the screen's full 4K density is too much for them. */
-export const INTEGRATED_PC_GPU = /Intel|AMD Radeon(\(TM\))? (Graphics|Vega \d+ Graphics)|Radeon\(TM\) Graphics|Mali|Adreno/i
+export const INTEGRATED_PC_GPU = /Intel|AMD Radeon(\(TM\))? (Graphics|Vega \d+ Graphics|R[2-7] Graphics|\d{3}M\b)|Radeon\(TM\) Graphics|Mali|Adreno/i
 
 export function litePref(): LitePref { const v = get('gd.lite'); return v === 'on' || v === 'off' ? v : 'auto' }
 export function setLitePref(v: LitePref): void { set('gd.lite', v) }
