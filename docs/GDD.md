@@ -2,12 +2,13 @@
 
 <h1 align="center">Grind District: Game Design Document</h1>
 
-<p align="center"><b>Version 3.0 · 4 December 2026</b><br>
+<p align="center"><b>Version 3.1 · 12 December 2026</b><br>
 City · Career · Skills · CV<br>
 <a href="https://www.grinddistrict.app">www.grinddistrict.app</a> · free, in the browser, phone or desktop</p>
 
 **Changelog**
 
+- **3.1 — 12 December 2026.** Everything live on grinddistrict.app as of today (commit `3c83552`). **McGrind, round one:** McGrind and the Grind Café beside it are one McGrind. The front has a glass show window in two bays (the kitchen and display case on one side, a take-away coffee hatch on the other with two staff and customers waiting), more crew inside, and a wide window on the west wall over the bay. The café's menu and daily market board are served at McGrind, and the terrace runs on across the old café plot. The old glass pavilion stays built but hidden (`SHOW_GRANT_CAFE = false` in `src/cafeFlag.ts`); nothing was deleted. With the café hidden, the daily board is the **McGrind board**, and the daily task, career duty, quiz and guide lines say McGrind too (old saves keep working). **McGrind, round two:** a normal single door, 1.3 m wide with green panels either side, and a single leaf inside, instead of a 3.3 m gap. The menu has ten items, each with its own drawn picture and the price on a Buy button: coffee $3, tea and chin chin $2, smoothie $3.50, boba tea $3.50, cold drink $1.50, hamburger $4, loaded fries $4.50, shawarma $4.50, meal deal $5 (a burger, fries and a cold drink) and meat pie $4. On a shift every menu item can be cooked, on five stations: Fryer (fries and loaded fries), Grill, Shawarma, Drinks (cold drink, smoothie, boba) and a new **Coffee, tea and oven** station (coffee, tea and chin chin, meat pie). Orders show as plain-words tickets, the stations that still have something to make glow, the first customer asks for one easy thing, patience is set by how long the order takes to cook, and three perfect orders in a row start a streak that adds 5% tip for each further perfect order, up to 25%. Sound cues play for every result, with warnings for a new customer and a customer running out of patience, and a ten second countdown at the end. Drink button labels are smaller on narrow phones. **Voice chat:** Settings has a **Voice chat** section. Nothing listens until you tap **Join voice chat**. Players in the same place within about 20 m hear each other, quieter the further away they stand, up to five other players at once. A small chip on screen shows Mute and Leave. A **mic test** shows a live level bar, with an optional **Hear myself** switch (use headphones). Calls go straight between browsers (peer-to-peer WebRTC, audio only), with public STUN and an optional TURN relay when one is configured. **Also since 3.0:** a new opening screen on every fresh page load for players who are not signed in (the logo, one line, a big **Enter the City** button, *Already have an account? Sign in*, a large tappable sample of the real certificate, and an *Every lesson, three ways* card: Listen, Read or Watch). The certificate is a 3D card that tilts, with a foil sheen, a seal and a short confetti burst. The seasons system and the Grind Pass are gone (weekly challenges stay; former season looks are available without a pass). The Career button in the menu is now **Learn**. Nearby chat bubbles are gone; players talk through private Messages, and now by voice chat. The Holders Room is gone. Certificates mint on Base only. **Grind International Airport** is hidden behind `SHOW_AIRPORT = false` in `src/metroRoute.ts` (no metro branch or station, no map pins, no prompts; nothing deleted), and the Chain Gallery on its grounds is off the map with it. On computers, **C** turns on mouse look with no button held. A gold marker on the ground and a ground arrow point to Campus. The DeFi Swap desk shows a live Uniswap v3 quote on Base and a link that opens the swap in the Uniswap app, where the player signs with their own wallet. Free Will keeps paying for hours away. **Enter the City** answers the tap at once. The walk-through no longer introduces Zahra twice. Lesson banners show the whole picture on a black backdrop with a cream-gold frame, and the ten Life skills lessons have their own pictures. Player-facing text no longer uses World or chapter numbers. The **Skill Passport** moved to Career > Passport: a gold stamp for every passed course, with its certificate, read from the save on the device; the old NEAR testnet passport contract is retired. NEAR sign-in, the NEAR top-up and the NEAR certificate mint are hidden behind `NEAR_ENABLED = false` in `src/nearGate.ts`, so they can come back later.
 - **3.0 — 4 December 2026.** The places of worship are gone from the city (the owner's call: the city stays on Web3 and recreation). The **Chain Atlas** stands where the church stood: 14 chains with their blocks arriving live, and TVL. The **Builders Hub** stands where the masjid stood: who is who in Web3, the slang, and a quiz that matches your Web2 skills to a Web3 role. The Boutique's street building is gone too; the Boutique opens from its menu key and from the Atelier in Grind Mall. **Learn your way**: every lesson can be read, heard in Zahra's voice, watched as a film that waits for her voice on each card, or done as a group with an invite link. The **Rug Radar**: three brand-new Solana tokens a day, calls locked in, results read again the next day. The **Class quiz**: at the Teach desk a teacher makes a quiz (by hand, or from a Word, text or CSV file) and runs it live while mentees join with a code. **Needs and mood** opens on a mood ring with the one thing to do next. Zahra greets new players on a welcome card in her recorded voice. **Hebrew** joins the languages (14 in all); Arabic and Hebrew read right to left. Panels are frosted glass with raised keys. Screens say each thing once (a locked World says what opens it at the top, not on every lesson; no repeated Free or LIVE labels), and the gold light to the first lesson carries a *First lesson* sign. The map no longer marks buildings that are gone.
 - **2.9 — 2 December 2026, evening.** Trade has two groups: **Markets** (Spot, Perps, Convert, P2P, Stake, DeFi) and **Chains** (Solana and Base, each with its own tokens and memecoins; Base adds Coinbase's tokenized stocks with the price on Base next to the share's reference price, and a check read from CoinGecko and the contract on Base mainnet). New lessons: *Tokenized stocks* (World 4) and, in Life skills, *Introvert, Extrovert, Ambivert*; Life skills has its own key in the menu (44 lessons on the path, 10 life skills). **Ask Zahra**: questions inside a lesson answered by NEAR AI's private inference, switched on by the owner's key. AI agents can join with a **Binance Agent ID** (name.ai) as well as email or ERC-8004. The MCP server has 20 tools. The camera key holds first or third person, zoom, look round, turn your body and Face me, each with a word under it; the menu's **Shortcuts** key lists the keyboard keys. Chart timeframes (15m, 1H, 6H, 1D). The game refreshes itself when an update lands mid-play.
 - **2.8 — 2 December 2026.** The Solana long-tail desk (now Trade > Chains > Solana): trending and brand-new Solana tokens from CoinGecko's on-chain data, each with a safety check read from CoinGecko and straight from the token's mint account on Solana mainnet, a swap receipt and practice trades with earned in-game cash. A new lesson, *Check a Solana token* (44 lessons on the path). Any coin CoinGecko lists can be searched and practised in Spot, Convert and Perps. The MCP server lets any AI use the city, the lessons and the Solana check. One avatar per account across devices. The front card carries the 1-minute tour and AI agents · MCP. View and body turning moved to the camera key; the online count moved to the Players key; Free Will costs $100 on the Needs page; long treks across the city take a Cab or Premium ride. Section 22 now covers the CoinGecko × Solana entry.
@@ -53,7 +54,7 @@ City · Career · Skills · CV<br>
 | **Genre** | Life simulation and learning game (social, light RPG progression) |
 | **Platform** | Web browser on phones and desktops. No install. |
 | **Audience** | People new to crypto ("Normies") and people already in it ("Homies") who want proof of skill. Ages 16+, mobile-first, with emerging markets in mind. |
-| **Business model** | Free to play. Optional premium cosmetics, the Grind Pass and paid ranks, bought with in-game balance; paid ranks need a real top-up first (USDC or ETH on Base). No pay-to-win: lessons, certificates and the CV are always free. |
+| **Business model** | Free to play. Optional premium cosmetics and paid ranks, bought with in-game balance; paid ranks need a real top-up first (USDC or ETH on Base). No pay-to-win: lessons, certificates and the CV are always free. |
 | **Status** | Live at grinddistrict.app. Certificates are minted on Base mainnet only, after a server-graded exam. Certificates minted on NEAR earlier are shown read-only (legacy). |
 
 **One-line pitch.** Everyone starts at zero as a Shrimp. Walk the city, learn one minute at a time with Zahra, work a job, trade with practice money, and climb to Whale. Leave with a CV, certificates and NFTs that do something.
@@ -104,6 +105,7 @@ flowchart LR
 
 ### First ten minutes
 
+0. **Opening screen.** On every fresh page load, a player who is not signed in sees the logo and one line (*Live in a city, learn Web3 by doing, and walk out with a CV and a certificate to show for it.*), one big **Enter the City** button, and *Already have an account? Sign in*. Under it, a large sample of the real certificate (tappable, *Grind District Graduate*) and an *Every lesson, three ways* card (Listen, Read or Watch). *Replay intro* on the title card brings it back. The tap is answered at once while the city loads.
 1. **Sign up** on the title screen (*Walk out with a CV, Resume and Portfolio.*) with Google, X, email, a NEAR wallet or a Solana wallet. You get a $1,000 in-game welcome bonus once per account. A calm line notes that lessons are free.
 2. **Zahra's welcome tour.** Zahra, your guide, gives a one-minute spoken tour: what Web3 is, how to move, where the menu is, what Campus, Career and the trading floor are for, and the one rule (never share your seed phrase). Her face shows on the card while she talks.
 3. **Go to the Learning Center.** New players get one gold *Go to the Learning Center* card and no extra clutter until they pass a first lesson. Tap *Go* to arrive at Campus beside Zahra. She places you as a **Normie** or a **Homie** with three quick questions, then teaches your first one-minute lesson.
@@ -119,7 +121,7 @@ flowchart LR
 | --- | --- | --- |
 | Move | Joystick, bottom left | W A S D or arrow keys |
 | Run | Push the joystick further | Shift |
-| Look around | Drag the screen | Drag |
+| Look around | Drag the screen | Drag, or press C for mouse look (no button held; Esc or C again gives the pointer back) |
 | Zoom | Pinch, or the camera keys | Scroll wheel |
 | Use / enter / talk | The gold action button | E |
 | Walk to a place | Tap the ground (a walk, never a run), or Map → a place | Click the ground |
@@ -133,13 +135,13 @@ flowchart LR
 
 ### The menu
 
-**Learn** comes first: a green card with the first lesson ("Learn at Campus · about a minute · it goes on your CV") or the next one. Until the first lesson is passed, the only next-step card is the gold *Go to the Learning Center* card. Every key shows from the start. Top to bottom, the same on phones and computers: the four quick keys (Messages · Notifications · Map · Home) in one row, then the Wallet and Needs cards, then the round keys with room for every label: Profile · Daily quests · Career and courses · Rug Radar · Life skills · Seasons · Chain Atlas · Builders Hub · Class quiz · Players · Boutique · Settings · Shortcuts. The Wallet card opens the wallet (balance, recent trades with their prices, assets and watched wallets); the Needs card opens your mood, each need and Maslow's pyramid. Main keys are in the logo's green; red is kept for delete and reset.
+**Learn** comes first: a green card with the first lesson ("Learn at Campus · about a minute · it goes on your CV") or the next one. Until the first lesson is passed, the only next-step card is the gold *Go to the Learning Center* card. Every key shows from the start. Top to bottom, the same on phones and computers: the four quick keys (Messages · Notifications · Map · Home) in one row, then the Wallet and Needs cards, then the round keys with room for every label: Profile · Daily quests · Learn · Rug Radar · Life skills · Chain Atlas · Builders Hub · Class quiz · Players · Boutique · Settings · Shortcuts. The Wallet card opens the wallet (balance, recent trades with their prices, assets and watched wallets); the Needs card opens your mood, each need and Maslow's pyramid. Main keys are in the logo's green; red is kept for delete and reset.
 
 **Profile** is four sections under the portrait and nameplate: *CV, certificates and skills*; *Your Web3 persona and birthday* (traits with what each measures, best-fit roles once there is enough play to judge, the calendar and, for fun, your star sign); *Today, status and ranks* (rank, reputation and streak tiles, the day's quests with where to go, status unlocks, the rank road and the staff intercom); and Books, Invite and share.
 
 ### Settings
 
-Graphics **Low / Medium / High** · time of day **GM day / Dusk / GN night** or **Auto** (the city opens in GM day and stays there; only Auto lets the day and the seasons run) · theme **Dark / Light** · voices, music and city sound with volumes · notifications · replay Zahra's tour · account (sign out, change email, delete account, reset progress).
+Graphics **Low / Medium / High** · time of day **GM day / Dusk / GN night** or **Auto** (the city opens in GM day and stays there; only Auto lets the day run) · theme **Dark / Light** · voices, music and city sound with volumes · **Voice chat** (Join voice chat, Mute, and a mic test with a live level bar and *Hear myself*) · notifications · replay Zahra's tour · account (sign out, change email, delete account, reset progress).
 
 ---
 
@@ -161,8 +163,8 @@ A walkable district built around a central plaza, with interiors you enter throu
 | **Wellness house** | A walk-in building: a salon (two styling chairs at one long real mirror, stylists at work, a hood dryer, a wash basin, product shelves), a counselling room (armchairs, a low table, a lamp, books) and a skin and dental clinic (treatment bed, dental chair, cabinet), each with its staff and clients. They restore needs. |
 | **Chain Atlas** | Every big blockchain in one place: what it is, how fast it runs, what people build and earn there, and its blocks arriving live. |
 | **Builders Hub** | Who is who in Web3, the slang, and a quiz (pick several answers) that matches your Web2 skills to a Web3 role, with a result to share. |
-| **McGrind** | A restaurant job behind the counter: fry, grill, shave the shawarma, pour drinks with animated hands, and serve each customer what is ready; wages and tips for speed and quality. A patio of diners outside. |
-| **Grind Café** | A glass pavilion by Campus with a barista, tables of students and a terrace; coffee bags, bean tins and pastries on the shelves. |
+| **McGrind** | McGrind and the old Grind Café are one building. Outside: a glass show window with a take-away coffee hatch, staff and customers, and a normal 1.3 m single door. Inside: a restaurant job behind the counter on five stations (Fryer, Grill, Shawarma, Drinks, and Coffee, tea and oven), with animated hands; every menu item can be cooked, orders show as plain-words tickets, and the stations still needed glow. Pay and tips for speed and quality, with a tip bonus for a streak of perfect orders. The counter and hatch sell the menu: coffee, tea and chin chin, smoothie, boba tea, cold drink, hamburger, loaded fries, shawarma, the $5 meal deal and meat pie, each with its own picture. The daily market board is the McGrind board. A wide window inside looks over the bay, and a terrace of diners runs outside. |
+| **Grind Café** *(hidden, merged into McGrind)* | The glass pavilion by Campus is kept in the code but hidden (`SHOW_GRANT_CAFE = false`); its menu and daily board now live at McGrind. |
 | **Etiquette House** | Seven short classes in manners, presence and a steady mind. |
 | **Collectors' Gallery** | Your album of 27 District Cards. |
 | **Raceway** | A five-lap time trial against the clock. No bets, no prize money. |
@@ -172,8 +174,8 @@ A walkable district built around a central plaza, with interiors you enter throu
 | **The Velvet Room** | A casino front, closed for good. Its door opens a card on how gambling and trading differ, with helplines. No game of chance exists in the city. |
 | **Gym, Dealership, Marina, Beach** | Daily life: workouts, rest, cars, the waterfront and the sea. |
 | **Grind Metro and Grind Cab** | Metro stations with a ticket hall (machines and gates) at the foot of real stairs to the platform. Grind Cabs (green, a lit roof sign) pick you up at the kerb, queue behind traffic and keep to city speed. |
-| **Chain Gallery** | A glass hall beside the airport forecourt. Seven display slots; NEAR, Base and Solana are filled, the rest stay dark. Display only: nothing here connects a wallet or sends a transaction. |
-| **Grind International Airport** *(after the deadline)* | By metro, east of the city: a glass terminal, check-in by cabin, gate lounges, the Grind One Lounge, airliners on their stands, a runway over the sea, and the Grind Orbital spaceport past the runway. |
+| **Chain Gallery** | A glass hall beside the airport forecourt (its map pin is off while the airport is hidden). Seven display slots; NEAR, Base and Solana are filled, the rest stay dark. Display only: nothing here connects a wallet or sends a transaction. |
+| **Grind International Airport** *(hidden)* | Hidden behind `SHOW_AIRPORT = false` (12 Dec): no metro branch or station, no map pins, no prompts; nothing deleted. By metro, east of the city: a glass terminal, check-in by cabin, gate lounges, the Grind One Lounge, airliners on their stands, a runway over the sea, and the Grind Orbital spaceport past the runway. |
 | **The Grind Grand** *(after the deadline)* | A hotel tower west of the city: a marble lobby, a suite for the night, and a lift to a rooftop infinity pool and sky bar. |
 | **Grind Mall** *(after the deadline)* | East of the city, glass from the street as from inside: two floors round an atrium with an escalator and a glass lift; the Grind Fresh supermarket with stocked gondola shelves (cereal, tins, oil, milk, rice, jam) and trolleys; fashion, tech, a pharmacy, a food court; and a raked cinema showing *Night Market*, an original short film drawn frame by frame. |
 
@@ -193,7 +195,7 @@ The map can send you to every listed place, including Grind Park, the mall, the 
 
 **Time and weather.** Day, dusk and night with matching light, street lamps and city sound (wind, traffic, footsteps, cups, passing cars).
 
-**Seasons and climate** *(after the deadline).* Seasons turn every two in-game days from the real season: spring blossom, summer light, autumn's orange trees and falling leaves, winter snow on the trees and streets. **Seasons & climate** in the menu shows any season now and previews 2050 and 2100 under low and high emissions (IPCC AR6 global figures): the waterline climbs the beach with sea-level rise (the 2100 high path floods it to the promenade), heat haze thickens, parks dry out, storms come more often, with what each future means and what helps. **El Niño and La Niña** years come round every few in-game years (a warmer, hazier year with sudden downpours, or a cooler, wetter one), explained with their real effects round the world, and either can be previewed.
+**Seasons and climate** *(removed 5 December 2026).* The seasons system, the Seasons menu key and the climate previews are gone. As first built: seasons turn every two in-game days from the real season: spring blossom, summer light, autumn's orange trees and falling leaves, winter snow on the trees and streets. **Seasons & climate** in the menu shows any season now and previews 2050 and 2100 under low and high emissions (IPCC AR6 global figures): the waterline climbs the beach with sea-level rise (the 2100 high path floods it to the promenade), heat haze thickens, parks dry out, storms come more often, with what each future means and what helps. **El Niño and La Niña** years come round every few in-game years (a warmer, hazier year with sudden downpours, or a cooler, wetter one), explained with their real effects round the world, and either can be previewed.
 
 <p align="center"><img src="shots-2026-11-15/season-winter.jpg" alt="Winter" width="200"> <img src="shots-2026-11-15/season-autumn.jpg" alt="Autumn" width="200"> <img src="shots-2026-11-15/climate-today.jpg" alt="The beach today" width="200"> <img src="shots-2026-11-15/climate-2100-high.jpg" alt="The beach in 2100 on the high-emission path" width="200"></p>
 
@@ -245,21 +247,20 @@ The map can send you to every listed place, including Grind Park, the mall, the 
 
 **Daily and weekly.** Daily check-in (fixed reward that grows with the streak, up to $15). Weekly challenges in Career. The "Next step" button always says what to do next.
 
-### Needs, mood and the season
+### Needs and mood
 
-Needs give players a reason to come back each day; the season gives them a goal until 31 January 2027. Nothing in either is random.
+Needs give players a reason to come back each day. Nothing in them is random.
 
 | System | How it works |
 | --- | --- |
 | **Needs** | Energy, hunger, hygiene and social fall slowly while you play; time away barely counts. The bed, cooker and fridge, shower, street shops, hospital, greeting people and events bring them back. A low need only nudges; nothing is lost. |
 | **Maslow's pyramid** | The Needs sheet draws Maslow's hierarchy as it plays out in the city, each level filled from play: physiological (food, water, rest), safety (a home, savings), love and belonging (friends), esteem (reputation, certificates), self-actualisation (lessons passed) and self-transcendence (prayer, giving back). |
 | **Mood** | With every need looked after you are Inspired: courses, jobs and events give +3 reputation, up to ten times a day. |
-| **Free season** | Season 1 · Founders: weekly challenges move you along 20 steps; every free step gives an item or +5 reputation. |
-| **Grind Pass** | A premium track beside the free one for $750 in-game: $1,000 back in in-game cash across the steps, exclusive looks and jewellery the boutique never sells, two plate frames, +50 reputation and a Season 1 Founder badge. Steps already reached are given at once; one step can be skipped for $90. |
+| **Weekly challenges** | Weekly challenges stay, under a Weekly tab. The season and the Grind Pass were removed on 5 December 2026; former season looks, tints, frames and house items are available without a pass. |
 | **Featured today** | Two boutique bundles a day: a runway look with a matching piece of jewellery at 20% off, the same for everyone, with a countdown to midnight. |
 | **Cash alert** | A short ka-ching whenever money comes in, at the game's sound level. |
 
-<p align="center"><img src="screenshots/needs.jpg" alt="Needs and mood" width="240"> <img src="screenshots/grind-pass.jpg" alt="Grind Pass: free and premium tracks" width="240"></p>
+<p align="center"><img src="screenshots/needs.jpg" alt="Needs and mood" width="240"></p>
 
 ### More to do
 
@@ -323,10 +324,10 @@ Assets are grouped as **Coins** and **Tokens**. Nothing touches a real exchange.
 | Sources | Sinks |
 | --- | --- |
 | Welcome bonus $1,000 (once per account) | Boutique: premium looks, jewellery, Featured bundles, the $120 makeup kit |
-| +$15 per course passed; +$50 for World 1 | Grind Pass $750; one step skip $90 |
+| +$15 per course passed; +$50 for World 1 | (the Grind Pass and its step skip were removed on 5 December) |
 | Daily check-in, up to $15 with a streak; $25 birthday gift once a year | Street shops, pharmacy and hospital, which restore needs |
 | Job duties and weekly challenges | Homes and furniture |
-| Grind Pass cash back, $1,000 across the season | Cars and status items (with upkeep) |
+| McGrind shifts (food plus tips) | Cars and status items (with upkeep) |
 | Practice trading gains | Paid ranks (only after a real top-up above $5) |
 | Takings from your business; tickets to events you host | Business licence, stock and rent; hall hire; gifts; the Founders card pack |
 | Optional top-up: USDC or ETH on Base (default $5, 1 to 1,000); NEAR on mainnet (the player sends NEAR from their own wallet, the server checks the transaction and credits once; added 15 Nov, switched off until configured); any chain through NEAR Intents 1Click (SOL, USDC or ETH on Solana, Base and Arbitrum, swapped to USDC for grinddistrict.near and credited once NEAR Intents reports success; live 21 Nov) | Practice trading losses and perps liquidations |
@@ -362,7 +363,7 @@ Nothing is rolled when you press a button: a visit is fixed by the resident, the
 ## 11. Proof: CV, certificates and on-chain credentials
 
 - **CV.** A professional, printable CV built from what you completed: profile, experience (job and practical tracks), education and certifications (the five-module Web3 Foundations Programme and specialist courses), skills. No ranks or XP on it. Download as PDF; share a public page at `/cv/<username>`.
-- **Certificates.** A premium certificate for every pass, each with a public page at `/cert/<id>` and an image for sharing.
+- **Certificates.** A premium certificate for every pass, each with a public page at `/cert/<id>` and an image for sharing. In the game it shows as a 3D card that tilts, with a foil sheen, a seal and a short confetti burst on the first one.
 - **Minting starts with a short exam graded on the server**: the course's own checks, shuffled and timed by the server, three in four to pass. A pass returns a signed 30-minute ticket and a mint voucher is refused without it, so editing a save cannot produce a certificate. The exam is open-book, not proctored. The mint screen then lists every live chain.
 - **Certificate NFTs (Base only).** A passed course can be minted as a **soulbound ERC-721 NFT** on Base mainnet (`0xBEC44b497b5D4696644A5ad581804476CB20808f`), one per username and course; the player pays gas. There is no chain picker. Certificates minted on NEAR earlier stay visible read-only, labelled legacy. The earlier contracts on Arbitrum, OP Mainnet, Robinhood Chain, Polygon and BNB Chain are retired, and the Solana devnet record is no longer written. Routing notes: [`docs/multichain-router.md`](multichain-router.md).
 - **NFTs that do something.** The game reads each certificate back from the chain (never from local data) and then:
@@ -378,7 +379,8 @@ Nothing is rolled when you press a button: a visit is fixed by the resident, the
 
 ## 12. Social
 
-- **Messages** to anyone by username or name, even when they are offline: text, photos and voice notes. Open their public profile from search.
+- **Messages** to anyone by username or name, even when they are offline: text, photos and voice notes. Open their public profile from search. Nearby chat bubbles were removed on 5 December, so messages between players are private.
+- **Voice chat.** Opt in from Settings > Voice chat with **Join voice chat**; the mic stays off until then. Players in the same place, within about 20 m, hear each other, quieter with distance (a link is kept out to about 30 m), up to five other players at once. The chip on screen shows who is heard or that you are muted, with **Mute** and **Leave**. The mic test in Settings shows a live level bar and an optional **Hear myself** switch. Audio goes peer to peer between browsers over WebRTC; only the call setup travels through the game's realtime channel. If the browser blocks sound until a tap, the chip says *Tap anywhere to hear players*.
 - **Friends and party** (up to 4), "join me" to meet up.
 - **Greet** people you pass. **Invites** with a referral link or a **photo card** with a code to scan: the friend gets a $100 welcome gift, you get $50 when they join and $150 when they pass a course (up to 25 friends), and Profile tracks link opens, joins, active friends and the month's top inviters. **Share on 𝕏** for CV and certificates.
 - **Friendships with residents:** four levels, built by showing up (see the town economy).
@@ -421,8 +423,9 @@ AI agents that join the city appear as labelled robots, move, chat, attend event
 | Market data | Coinbase (listed coins and candles), CoinGecko (any coin, on-chain pools and tokens on Solana and Base), Coinbase's Tokenized Stocks list |
 | AI | MCP server for outside AIs; Ask Zahra on NEAR AI Cloud's private inference (OpenAI-compatible, enclave models) |
 | Voice | Zahra's lines recorded with a neural TTS model; the device's speech engine for other lines |
+| Voice chat | Peer-to-peer WebRTC audio between players; realtime carries only the call setup; public STUN, optional TURN relay when configured |
 | Quality | Type checks, logic and cert test suites in the build; real-WebGL screenshot tests on phone and desktop sizes |
-| Saves | The save follows the account. Needs, the Grind Pass, the season, the makeup kit and the wardrobe travel with it; the Stockholders' Club wallet address stays on the device |
+| Saves | The save follows the account. Needs, the makeup kit and the wardrobe travel with it; the Stockholders' Club wallet address stays on the device |
 | Licence | MIT for all code. Third-party art keeps its own licences; the name, logo, music and voices are not covered |
 
 Performance budget: Low, Medium and High graphics; phone pixel ratio capped; rendering pauses behind full-screen panels; assets cached with long-lived immutable URLs.
@@ -458,7 +461,7 @@ North star: **weekly players who pass at least one lesson.**
 
 | Phase | When | What |
 | --- | --- | --- |
-| **Now** | Nov 2026 | Live city, six worlds, careers, practice trading, homes, boutique, messages, Zahra's tour and voice, 14 languages, needs and mood, the Grind Pass season, wallet and ledger, street shops and hospital, a town economy with player businesses, friendships, the Etiquette House, Raceway and District Cards, push and email alerts for messages, certificate NFTs (NEAR legacy certificates still show as Verified on NEAR). Since 28 Nov: the first-visit Learning Center card, instant lesson feedback with a free retry and a soft streak, the Chain Gallery, and a mint screen for Base, Arbitrum, OP Mainnet, Robinhood Chain, Polygon, BNB Chain, NEAR testnet and a Solana devnet certificate record. Since 15 Nov: a short exam graded on the server before any certificate mint, live learning numbers, a Learn-first menu, a NEAR top-up for in-game purchases (off until configured), the city opening in daytime and faster; luxury homes, the metro, Grind Park with its rides, zoo and golf, the airport with three cabins, the party jet and yacht, a trip to orbit, the four seasons and climate previews, the hotel and the mall. |
+| **Now** | Nov to 12 Dec 2026 | Live city, six worlds, careers, practice trading, homes, boutique, messages, Zahra's tour and voice, 14 languages, needs and mood, wallet and ledger, street shops and hospital, a town economy with player businesses, friendships, the Etiquette House, Raceway and District Cards, push and email alerts for messages, certificate NFTs (NEAR legacy certificates still show as Verified on NEAR). Since 28 Nov: the first-visit Learning Center card, instant lesson feedback with a free retry and a soft streak, the Chain Gallery, and a mint screen for Base, Arbitrum, OP Mainnet, Robinhood Chain, Polygon, BNB Chain, NEAR testnet and a Solana devnet certificate record. Since 15 Nov: a short exam graded on the server before any certificate mint, live learning numbers, a Learn-first menu, a NEAR top-up for in-game purchases (off until configured), the city opening in daytime and faster; luxury homes, the metro, Grind Park with its rides, zoo and golf, the airport with three cabins, the party jet and yacht, a trip to orbit, the four seasons and climate previews, the hotel and the mall. | Since 5 to 12 Dec: Base-only certificate minting, the Holders Room and nearby chat removed, the seasons system and Grind Pass removed, the new opening screen and 3D certificate, the airport hidden, McGrind merged with the Grind Café and its new menu and kitchen, and voice chat (see the 3.1 changelog).
 | **Next** | Dec 2026 – Q1 2027 | Ask Zahra live on NEAR AI, then an AI companion you feed and dress, run on NEAR AI. Sign-in from any chain (NEAR Intents). Private, selective sharing of certificates on Midnight. Alerts for daily streaks and events. A conference host like Zahra and live events. Satellite map. More homes and cars. Gas-sponsored certificate mints. |
 | **Then** | Q1 – Q2 2027 | Agents that help their owners play and earn rewards. Partner courses from Web3 projects with their own certificates. Guilds and team challenges. Creator tools for community lessons. |
 | **Later** | H2 2027 | Mainnet credentials, verifiable by employers. Job board linking CVs to real Web3 roles. Seasonal cities. Governance of the course catalogue by holders. A token only after legal review (see section 20). |
@@ -512,7 +515,7 @@ North star: **weekly players who pass at least one lesson.**
 | Farming rewards with bots | Rate limits, labelled agents, caps, verified progress only |
 | Regulation of tokens | No token today; legal review before any launch |
 | Gambling harm | No game of chance; the casino is a closed front with a gambling vs trading card and helplines |
-| Pay to win | The Grind Pass and bundles are cosmetics and cash back, nothing random; learning, the CV and certificates stay free; a bought rank never skips a lesson |
+| Pay to win | Boutique bundles are cosmetics, nothing random; learning, the CV and certificates stay free; a bought rank never skips a lesson |
 | Progress on a new device | Needs, pass, season, makeup kit and wardrobe now travel with the account's save |
 | A runaway economy | Residents can only spend their wages; one business at a time; catch-up after time away is capped at two hours |
 | Collecting as gambling | Every card is earned or bought with its contents shown; no blind packs and no odds |

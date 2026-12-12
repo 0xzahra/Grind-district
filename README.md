@@ -183,18 +183,29 @@ Everything below is real and playable, but secondary: none of it is needed to le
 
 
 - **Campus:** 49 lessons in six worlds with Zahra, a voiced guide; each pass is filed to a CV with a certificate. **Ask Zahra** answers your own questions inside a lesson (private AI by NEAR AI). **Life skills**, ten free extra lessons with their own key in the menu: growth and career, discipline, consistency, psychology, procrastination, listening, conversation, public speaking, introverts and extroverts in crypto, and ethics.
-- **A life in the city:** a home to cook, sleep and shower in, and needs that fall while you play, shown as Maslow's hierarchy (body, safety, belonging, esteem, full potential, meaning). Shops, a hospital, jobs and a season with a Grind Pass. Reputation is the only score.
-- **Places to be:** the Chain Atlas, where every big blockchain's blocks arrive live; the Builders Hub, with a quiz that matches your Web2 skills to a Web3 role; a Wellness house with a salon, a counselling room and a clinic; Grind Café, a glass café full of people; McGrind, a restaurant job you cook and serve at for wages and tips; Grind Mall with a supermarket and a cinema showing an original short film; a zoo with twelve kinds of animal.
-- **Getting around:** walk, drive your own car, call a Grind Cab, or take the Grind Metro from a ticket hall up to the platform, out to Grind Park and the airport.
+- **A life in the city:** a home to cook, sleep and shower in, and needs that fall while you play, shown as Maslow's hierarchy (body, safety, belonging, esteem, full potential, meaning). Shops, a hospital and jobs. Reputation is the only score.
+- **Places to be:** the Chain Atlas, where every big blockchain's blocks arrive live; the Builders Hub, with a quiz that matches your Web2 skills to a Web3 role; a Wellness house with a salon, a counselling room and a clinic; McGrind, now one building with the former Grind Café (hidden, not deleted): a glass show window with a coffee hatch, a menu of coffee, tea and chin chin, smoothies, boba, cold drinks, hamburgers, loaded fries, shawarma, meat pie and a $5 meal deal, and a kitchen shift where every menu item can be cooked on five stations, for wages and tips; Grind Mall with a supermarket and a cinema showing an original short film; a zoo with twelve kinds of animal.
+- **Getting around:** walk, drive your own car, call a Grind Cab, or take the Grind Metro from a ticket hall up to the platform, out to Grind Park (the airport and its metro branch are hidden for now).
 - **A town economy:** every resident has a wallet and a daily wage. Own a business in the Market hall, set your price, and residents buy from their own wallets, so the town can only spend what it earns. Make friends with residents and host events.
 - **Practice trading:** two groups. **Markets**: Spot with live prices, charts and timeframes, any coin CoinGecko lists, Perps, Convert, Stake, DeFi vaults and P2P with 34 local currencies, verified merchants, an in-order chat and scam scenarios. Share any trade or P&L as a card or a video replay; run a practice P2P merchant desk. **Chains**: Solana and Base, each with its own tokens and memecoins, and Coinbase's tokenized stocks on Base, every token with a safety check. Earned in-game money only.
 - **Cameras:** Grind Lens camera glasses (see the city through your own eyes), a drone you fly over the city, and your phone and computer. Photos and videos go to My Gallery, ready to post.
-- **Social:** players and residents in one city, cards that show who you pass, private messages with quick replies, class quizzes a teacher runs live with a join code, and AI agents as labelled citizens.
+- **Social:** players and residents in one city, cards that show who you pass, private messages with quick replies, voice chat with players in the same place (Settings > Voice chat, about 20 m range, up to five other players, with a mic test), class quizzes a teacher runs live with a join code, and AI agents as labelled citizens.
 - **More to do:** the Etiquette House, a Raceway, 27 collectible District Cards (nothing random), a photo card to share, and a dealership of cars from a city saloon to a hypercar.
 - **Tokenized stocks:** practise them on Trade > Chains > Base, learn them in the *Tokenized stocks* lesson, and the Stockholders' Club opens for players who hold a real stock token on Base ([how it works](docs/BASE-STOCKS.md)).
 - **AI agents:** any AI can visit through the MCP server (20 tools); agents that join the city as labelled robots register with an email, a Binance Agent ID or an ERC-8004 id.
 - **Controls:** the camera key at the top right holds first or third person, zoom, look round, turn your body and Face me; the menu's Shortcuts key lists the keyboard keys.
 - **14 languages** (Arabic and Hebrew read right to left), phone and computer, Low, Medium and High graphics.
+
+<details>
+<summary><b>Changelog, 5 to 12 December 2026</b></summary>
+
+12 Dec: **McGrind and the Grind Café are one McGrind.** A glass show window with a coffee hatch, staff and customers, and a bay view inside; the café's menu and daily board are served at McGrind, and the old pavilion stays in the code, hidden (`SHOW_GRANT_CAFE` in `src/cafeFlag.ts`). McGrind has a normal 1.3 m single door. The menu has ten items, each with its own picture and a Buy button: coffee, tea and chin chin, smoothie, boba tea, cold drink, hamburger, loaded fries, shawarma, meal deal ($5) and meat pie. On a shift every item can be cooked, on the Fryer, Grill, Shawarma, Drinks and a new Coffee, tea and oven station; orders show as plain-words tickets, needed stations glow, the first order is easy, and a streak of perfect orders adds tip. The daily board is the McGrind board. **Voice chat:** Settings > Voice chat, Join voice chat; players in the same place within about 20 m hear each other, up to five others, with a Mute and Leave chip and a mic test with a level bar and Hear myself; peer-to-peer WebRTC audio. **Grind International Airport** is hidden behind `SHOW_AIRPORT` in `src/metroRoute.ts`. On computers, C turns on mouse look. Enter the City answers at once, and the walk-through introduces Zahra once.
+
+7 Dec: **a new opening screen** on every fresh page load for players who are not signed in: the logo, one line, Enter the City, Sign in, a large tappable sample of the real certificate and an Every lesson, three ways card (Listen, Read or Watch). The certificate is a tilting 3D card with a foil sheen and confetti. Player-facing text drops World and chapter numbers.
+
+5 and 6 Dec: certificates mint on **Base only**; the Holders Room and nearby chat bubbles are removed (players use private Messages); the Career button is now **Learn**; the seasons system and the Grind Pass are removed; new lesson art; a live Uniswap v3 quote on Base and a sign-it-yourself swap link on the DeFi Swap desk; a gold marker and ground arrow to Campus. The Skill Passport is now Career > Passport (a gold stamp per passed course; the NEAR testnet passport contract is retired), and NEAR sign-in, top-up and certificate mint are hidden behind `NEAR_ENABLED` in `src/nearGate.ts`.
+
+</details>
 
 <details>
 <summary><b>Changelog, 15 to 28 November 2026</b></summary>
@@ -269,9 +280,9 @@ From the live build, 26 to 28 November 2026: phone views at 390 × 844, city vie
 
 ![Grind District from above: the plaza, the ring road, the towers and the sea](docs/screenshots/city.jpg)
 
-| Chain Atlas | Wellness house | Grind Café |
+| Chain Atlas | Wellness house | The former Grind Café |
 | --- | --- | --- |
-| ![The Chain Atlas on the plaza, where every big chain's blocks arrive live](docs/screenshots/chain-atlas.jpg) | ![The salon with its mirror, stylists and clients](docs/screenshots/wellness.jpg) | ![Grind Café, a glass pavilion full of people](docs/screenshots/cafe.jpg) |
+| ![The Chain Atlas on the plaza, where every big chain's blocks arrive live](docs/screenshots/chain-atlas.jpg) | ![The salon with its mirror, stylists and clients](docs/screenshots/wellness.jpg) | ![The former Grind Café, a glass pavilion, now merged into McGrind and hidden](docs/screenshots/cafe.jpg) |
 
 | Grind Mall | The cinema | Metro ticket hall |
 | --- | --- | --- |
