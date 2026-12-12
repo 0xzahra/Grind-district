@@ -310,3 +310,29 @@
 .en-zoom-x svg { width: 20px; height: 20px; }
 .en-zoom-x:hover { background: rgba(255,243,207,.2); }
 .en-zoom-x:focus-visible { outline: 2px solid #fff3cf; outline-offset: 3px; }
+
+/* Step 3 (12 Dec): "Every lesson, three ways" is about 70 percent of its old size, with a clearer order: title, one line, then three even choices. Same three options, same black, cream and gold. */
+#entry .en-formats { gap: 6px; padding: 12px 14px 14px; border-radius: 16px; max-width: min(340px, calc(100% - 360px)); }
+#entry .en-formats-lead { display: flex; align-items: center; justify-content: center; gap: 7px; font: 700 14.5px/1.2 'Outfit', 'Inter Variable', sans-serif; letter-spacing: .02em; color: #fff3cf; }
+#entry .en-formats-mark { width: 16px; height: 16px; flex: none; display: grid; place-items: center; color: #f2c55c; opacity: .9; }
+#entry .en-formats-mark svg { width: 16px; height: 16px; }
+#entry .en-formats-sub { font: 500 12px/1.35 'Outfit', 'Inter Variable', sans-serif; color: #d9d0b8; max-width: 26em; }
+#entry .en-formats-list { gap: 8px; margin-top: 4px; width: 100%; }
+#entry .en-formats-list li { flex: 1 1 0; min-width: 0; gap: 2px; padding: 8px 6px 7px; border-radius: 12px; background: rgba(255,243,207,.07); border: 1px solid rgba(255,243,207,.28); }
+#entry .en-fi { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 3px; background: rgba(242,197,92,.14); border: 1px solid rgba(242,197,92,.5); color: #f2c55c; }
+#entry .en-fi svg { width: 15px; height: 15px; margin: 0; color: inherit; }
+#entry .en-formats-list li:nth-child(1) .en-fi, #entry .en-formats-list li:nth-child(2) .en-fi, #entry .en-formats-list li:nth-child(3) .en-fi { color: #f2c55c; }
+#entry .en-formats-name { font: 700 12.5px/1.15 'Outfit', 'Inter Variable', sans-serif; color: #fff3cf; }
+#entry .en-formats-hint { font: 500 10.5px/1.2 'Outfit', 'Inter Variable', sans-serif; color: #cfc6ad; }
+@media (max-width: 600px) {
+  #entry .en-formats { bottom: calc(var(--en-sheet, 300px) + 12px); width: min(312px, calc(100% - 32px)); max-width: none; padding: 10px 12px 12px; gap: 4px; }
+  #entry .en-formats-lead { font-size: 14px; }
+  #entry .en-formats-sub { font-size: 11px; }
+  #entry .en-formats-list { gap: 6px; margin-top: 3px; }
+  #entry .en-formats-list li { padding: 7px 4px 6px; }
+  #entry .en-fi { width: 26px; height: 26px; margin-bottom: 2px; }
+  #entry .en-fi svg { width: 14px; height: 14px; }
+  #entry .en-formats-name { font-size: 12px; }
+  #entry .en-formats-hint { font-size: 10px; }
+}
+

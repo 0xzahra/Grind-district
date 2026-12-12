@@ -71,24 +71,22 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5V1L7 6l5 5V7a5 5 0 1 1-4.9 6.1L5.1 14A7 7 0 1 0 12 5z"/></svg>
     </button>
     ${SHOW_LESSON_FORMATS ? `<aside class="en-formats" aria-label="Every lesson can be taken three ways. Listen, read or watch. Mix them and it sticks.">
-      <span class="en-formats-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 12h17M12 3.5c2.6 3 3.8 6 3.8 8.5S14.6 17.5 12 20.5C9.4 17.5 8.2 14.5 8.2 12S9.4 6.5 12 3.5z" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
-      </span>
-      <p class="en-formats-lead">Every lesson, three ways</p>
+      <p class="en-formats-lead"><span class="en-formats-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 12h17M12 3.5c2.6 3 3.8 6 3.8 8.5S14.6 17.5 12 20.5C9.4 17.5 8.2 14.5 8.2 12S9.4 6.5 12 3.5z" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+      </span><span>Every lesson, three ways</span></p>
       <p class="en-formats-sub">Listen, read or watch. Mix them and it sticks.</p>
       <ul class="en-formats-list">
         <li>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 12v5a2 2 0 0 0 2 2h1v-7H5a1 1 0 0 0-1 1zm15-1h-2v7h1a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1zM8 8.5A4.5 4.5 0 0 1 12 5c2 0 3.7 1.2 4.3 3H18a6.5 6.5 0 0 0-12.9.5H8z"/></svg>
+          <span class="en-fi" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 12v5a2 2 0 0 0 2 2h1v-7H5a1 1 0 0 0-1 1zm15-1h-2v7h1a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1zM8 8.5A4.5 4.5 0 0 1 12 5c2 0 3.7 1.2 4.3 3H18a6.5 6.5 0 0 0-12.9.5H8z"/></svg></span>
           <span class="en-formats-name">Listen</span>
           <span class="en-formats-hint">On the go</span>
         </li>
         <li>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 3h9l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm8 1.5V9h4.5zM8 12h8v1.5H8zm0 3h8v1.5H8z"/></svg>
+          <span class="en-fi" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 3h9l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm8 1.5V9h4.5zM8 12h8v1.5H8zm0 3h8v1.5H8z"/></svg></span>
           <span class="en-formats-name">Read</span>
           <span class="en-formats-hint">At your pace</span>
         </li>
         <li>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13zM10 8.8v6.4l6-3.2-6-3.2z"/></svg>
+          <span class="en-fi" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13zM10 8.8v6.4l6-3.2-6-3.2z"/></svg></span>
           <span class="en-formats-name">Watch</span>
           <span class="en-formats-hint">See it done</span>
         </li>
@@ -210,6 +208,15 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
     }
   })
 
+  // The lesson formats card sits just above the bottom sheet on phones; measure the sheet so nothing overlaps as it changes.
+  const fit = () => {
+    const card = root.querySelector<HTMLElement>('.en-card')
+    if (!card || root.hidden) return
+    root.style.setProperty('--en-sheet', `${Math.max(0, Math.round(card.getBoundingClientRect().height) - 30)}px`)
+  }
+  window.addEventListener('resize', fit)
+  if (typeof ResizeObserver === 'function') { const ro = new ResizeObserver(fit); const c = root.querySelector('.en-card'); if (c) ro.observe(c) }
+
   let on = false
   const show = () => {
     on = true
@@ -217,6 +224,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
     root.hidden = false
     root.style.pointerEvents = ''
     menu.classList.add('entry-on')
+    fit()
     if (USE_LETTER_TITLE) {
       scatter()
       if (reduceMotion) assemble(); else assembleTimer = window.setTimeout(assemble, 1500)
