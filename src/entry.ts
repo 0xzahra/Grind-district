@@ -15,6 +15,8 @@ const SHOW_OLD_ONE_LINER = false
 const SHOW_CHAPTER_LABEL = false
 // Kept, switched off (Zahra, 7 Dec): the sample CV block with its cash line, and the CSS stand-in certificate.
 const SHOW_SAMPLE_CV = false
+// Kept, switched off (Zahra, 12 Dec): the old two-line credit. The opening screen shows one white line instead.
+const SHOW_TWO_LINE_CREDIT = false
 const USE_CSS_SAMPLE_CERT = false
 const USE_CANVAS_CERT = true
 // Lesson formats card (Listen, Read, Watch) in the middle of the city. Flip to false to hide it.
@@ -64,7 +66,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
         <button type="button" class="en-play">Enter the City</button>
       </div>
       <p class="en-account">Already have an account? <button type="button" class="en-signin">Sign in</button></p>
-      <p class="en-company" data-no-i18n><span class="en-copy">© 2026 ZU LABS LTD</span>A game by ZU LABS LTD, RC 10060779</p>
+      <p class="en-company" data-no-i18n>${SHOW_TWO_LINE_CREDIT ? '<span class="en-copy">© 2026 ZU LABS LTD</span>A game by ZU LABS LTD, RC 10060779' : '© 2026 ZU LABS LTD, RC 10060779'}</p>
       ${SHOW_BUILDER_LINE ? '<p class="en-foot">Builders: AI agents, MCP and onchain tools are inside.</p>' : ''}
     </div>
     <button type="button" class="en-replay" aria-label="Replay intro" title="Replay intro">
