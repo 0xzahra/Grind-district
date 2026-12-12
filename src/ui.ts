@@ -1932,8 +1932,7 @@ export function mountUi(
         // and a small menu that looks after energy and hunger.
         const read = getSave().dailies.cafe
         const card = (head: string, sub: string, cls: string) => { const d = document.createElement('div'); d.className = cls; const b = document.createElement('strong'); b.textContent = head; const m = document.createElement('small'); m.textContent = sub; d.append(b, m); return d }
-        return renderSimple(SHOW_GRANT_CAFE ? 'Grind Café ☕' : 'McGrind coffee bar ☕', [
-          para(SHOW_GRANT_CAFE ? 'Coffee, a seat by the window, and today’s market talk. Learn to tell news from noise.' : 'Coffee, boba and a bite at the McGrind hatch, and today’s market talk. Learn to tell news from noise.'),
+        const boardNodes = [
           para(`Today’s board · ${seasonLabel(seasonAt()).toLowerCase()} market`, 'kicker'),
           ...cafeBoard(seasonAt(), getSave().dailies.day).map(([h, m]) => card(h, m, 'cafe-news')),
           button(read ? 'Read today ✓' : 'I’ve read today’s board', read ? 'ghost' : 'primary', () => {
@@ -1941,12 +1940,18 @@ export function mountUi(
             finish(outcome.message, outcome.rankedUp)
             open('cafe')
           }),
+        ]
+        const menuNodes = [
           para('Menu', 'kicker'),
-          ...PLACES.cafe.items.map((it, i) => button(`${it.label} · $${it.usd}`, 'ghost', () => { finish(buyAt('cafe', i).message); open('cafe') })),
+          ...PLACES.cafe.items.map((it, i) => button(`${it.label} · $${it.usd.toFixed(2)}`, 'ghost', () => { finish(buyAt('cafe', i).message); open('cafe') })),
           button('Glass of water · free', 'ghost', () => {
             finish(orderWater().message)
             open('cafe')
           }),
+        ]
+        return renderSimple(SHOW_GRANT_CAFE ? 'Grind Café ☕' : 'McGrind coffee bar ☕', [
+          para(SHOW_GRANT_CAFE ? 'Coffee, a seat by the window, and today’s market talk. Learn to tell news from noise.' : 'Coffee, boba and a bite at the McGrind hatch, and today’s market talk. Learn to tell news from noise.'),
+          ...(SHOW_GRANT_CAFE ? [...boardNodes, ...menuNodes] : [...menuNodes, ...boardNodes]),
           para('Market talk is not advice. Practice only.', 'muted'),
         ])
       }

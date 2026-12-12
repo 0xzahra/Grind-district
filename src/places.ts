@@ -17,11 +17,18 @@ const markUsed = (id: string) => { try { const u = JSON.parse(localStorage.getIt
 
 export const PLACES: Record<PlaceId, Place> = {
   cafe: {
-    title: 'Café',
-    intro: 'Coffee, tea and something to eat by the window (Grind Café and the Terminal café).',
+    title: 'McGrind',
+    intro: 'Coffee, smoothies, boba, burgers, loaded fries and shawarma at the McGrind counter and hatch (the Terminal café serves the same board).',
     items: [
       { label: 'Coffee', usd: 3, d: { energy: 25 }, note: 'A strong cup before the next lesson.' },
       { label: 'Tea and chin chin', usd: 2, d: { energy: 10, hunger: 10 }, note: 'Hot tea and a little bowl of chin chin.' },
+      { label: 'Smoothie', usd: 3.5, d: { energy: 12, hunger: 12 }, note: 'Fresh fruit blended cold.' },
+      { label: 'Boba tea', usd: 3.5, d: { energy: 10, hunger: 8, social: 4 }, note: 'Milk tea with chewy pearls.' },
+      { label: 'Cold drink', usd: 1.5, d: { energy: 6, hunger: 3 }, note: 'A cold bottle from the fridge.' },
+      { label: 'Hamburger', usd: 4, d: { hunger: 40, energy: 3 }, note: 'A grilled patty in a toasted bun.' },
+      { label: 'Loaded fries', usd: 4.5, d: { hunger: 38, energy: 3 }, note: 'Golden fries under cheese, chicken and sauce.' },
+      { label: 'Shawarma', usd: 4.5, d: { hunger: 42 }, note: 'Shaved off the spit and wrapped warm.' },
+      { label: 'Meal deal', usd: 5, d: { hunger: 55, energy: 6 }, note: 'A burger, fries and a drink.' },
       { label: 'Meat pie', usd: 4, d: { hunger: 35 }, note: 'Warm from the oven.' },
     ],
   },

@@ -2511,7 +2511,7 @@ const apiAgents = createRemoteAgents(scene)
     sit: (s) => sitOn(s),
     openCareer: (tab) => { setCC(true); openCareer(tab) },
     shift: () => void import('./mcgrind.ts').then((m) => m.openShift({ toast: (t) => ui.toast(t) })),
-    eatMeal: () => buyFood(4, 'McGrind meal', 'A burger, fries and a drink.', { hunger: 55, energy: 6 }),
+    eatMeal: () => ui.open('cafe'),
     snack: () => buyFood(2, 'Market snack', 'Something hot from a trader.', { hunger: 22 }),
     bank: (tab) => void import('./bank.ts').then((m) => m.openBank({ tab, toast: (t) => ui.toast(t) })),
     dine: () => buyFood(5, 'Dinner at Barakah Club', 'Shared with friends at the table.', { hunger: 55, social: 15 }),

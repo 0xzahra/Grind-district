@@ -45,9 +45,9 @@ export function buildMcGrind(c: HallCtx, h: { shift: () => void; order: () => vo
   c.box(1.0, 0.9, 6.0, steel, 5.0, -0.5)
   // Menu boards over the counter, facing the customers.
   const menus: Array<(g: CanvasRenderingContext2D) => void> = [
-    (g) => { g.fillStyle = '#fff4dc'; g.font = '800 64px "Inter Variable", Inter, sans-serif'; g.fillText('Burgers & Fries', 40, 90); g.font = '600 46px "Inter Variable", Inter, sans-serif'; g.fillText('🍔 Grind Burger   $4.00', 40, 190); g.fillText('🍟 Golden Fries    $2.00', 40, 270); g.fillText('🍔🍟 Meal deal      $5.50', 40, 350) },
+    (g) => { g.fillStyle = '#fff4dc'; g.font = '800 60px "Inter Variable", Inter, sans-serif'; g.fillText('Burgers & Fries', 40, 82); g.font = '600 42px "Inter Variable", Inter, sans-serif'; g.fillText('🍔 Hamburger       $4.00', 40, 156); g.fillText('🍟 Golden fries     $2.00', 40, 226); g.fillText('🧀 Loaded fries      $4.50', 40, 296); g.fillText('🍔🍟 Meal deal       $5.00', 40, 362) },
     (g) => { drawMcGrindMark(g, 40, 40, 300); g.fillStyle = '#fff4dc'; g.font = '900 96px "Archivo Black", "Inter Variable", sans-serif'; g.fillText('McGrind', 370, 170); g.fillStyle = '#17f790'; g.font = '700 40px "Inter Variable", Inter, sans-serif'; g.fillText('Now hiring: day & night shifts', 372, 250) },
-    (g) => { g.fillStyle = '#fff4dc'; g.font = '800 64px "Inter Variable", Inter, sans-serif'; g.fillText('Shawarma & Drinks', 40, 90); g.font = '600 46px "Inter Variable", Inter, sans-serif'; g.fillText('🥙 Shawarma        $4.50', 40, 190); g.fillText('🥤 Shake · 🍹 Smoothie $3', 40, 270); g.fillText('🧋 Boba tea          $3.50', 40, 350) },
+    (g) => { g.fillStyle = '#fff4dc'; g.font = '800 60px "Inter Variable", Inter, sans-serif'; g.fillText('Coffee, Drinks & Wraps', 40, 82); g.font = '600 42px "Inter Variable", Inter, sans-serif'; g.fillText('☕ Coffee            $3.00', 40, 156); g.fillText('🍹 Smoothie          $3.50', 40, 226); g.fillText('🧋 Boba tea          $3.50', 40, 296); g.fillText('🥙 Shawarma        $4.50', 40, 362) },
   ]
   menus.forEach((draw, k) => {
     const t = c.canvasTex(1024, 384, (g) => { g.fillStyle = '#0f7a48'; g.fillRect(0, 0, 1024, 384); g.strokeStyle = '#17f790'; g.lineWidth = 8; g.strokeRect(8, 8, 1008, 368); draw(g) })
@@ -100,7 +100,7 @@ export function buildMcGrind(c: HallCtx, h: { shift: () => void; order: () => vo
   const GREET = ['Welcome to McGrind! One combo coming right up.', 'Hi! Burger, fries and a cold drink. Enjoy.', 'Good to see you. Fresh fries just came out.']
   let greets = 0
   c.obstacles.push({ kind: 'circle', x: c.ox + 8.0, z: c.oz - 2.4, r: 0.3 }, { kind: 'circle', x: c.ox + 2.1, z: c.oz + 0.8, r: 0.3 })
-  c.use({ id: 'mcgrind-order', x: 0.1, z: -1.6, r: 1.3, title: 'McGrind counter', body: 'A burger, fries and a drink. Fills you up.', enter: 'Order a meal · $4', run: () => { const line = GREET[greets++ % GREET.length]!; speak(line, { gender: 'f', seed: 11 }); sayLine('mcgrind-cashier', line); till.play('nod'); h.order() } })
+  c.use({ id: 'mcgrind-order', x: 0.1, z: -1.6, r: 1.3, title: 'McGrind counter', body: 'Coffee, smoothies, boba, burgers, loaded fries and shawarma. Pick from the menu.', enter: 'See the menu', run: () => { const line = GREET[greets++ % GREET.length]!; speak(line, { gender: 'f', seed: 11 }); sayLine('mcgrind-cashier', line); till.play('nod'); h.order() } })
   c.use({ id: 'mcgrind-shift', x: 2.9, z: -6.7, r: 1.4, title: 'McGrind kitchen', body: 'Cook and serve the line for two and a half minutes. Earned cash at the end, tips for speed and quality.', enter: 'Work a shift', run: h.shift })
   return () => 0
 }
