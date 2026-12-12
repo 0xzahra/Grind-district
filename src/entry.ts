@@ -15,6 +15,9 @@ const SHOW_OLD_ONE_LINER = false
 const SHOW_CHAPTER_LABEL = false
 // Kept, switched off (Zahra, 7 Dec): the sample CV block with its cash line, and the CSS stand-in certificate.
 const SHOW_SAMPLE_CV = false
+// Kept, switched off (Zahra, 12 Dec): the floating SIM-style card and the floating sample certificate. The CV card opens the certificate instead.
+const SHOW_SIM_CARD = false
+const SHOW_FLOATING_CERT = false
 // Kept, switched off (Zahra, 12 Dec): the old two-line credit. The opening screen shows one white line instead.
 const SHOW_TWO_LINE_CREDIT = false
 const USE_CSS_SAMPLE_CERT = false
@@ -66,13 +69,14 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
         <button type="button" class="en-play">Enter the City</button>
       </div>
       <p class="en-account">Already have an account? <button type="button" class="en-signin">Sign in</button></p>
+      <p class="en-links"><a href="/how-it-works">How it works</a><a class="en-quiz-link" href="/?classquiz">Class quiz</a></p>
       <p class="en-company" data-no-i18n>${SHOW_TWO_LINE_CREDIT ? '<span class="en-copy">© 2026 ZU LABS LTD</span>A game by ZU LABS LTD, RC 10060779' : '© 2026 ZU LABS LTD, RC 10060779'}</p>
       ${SHOW_BUILDER_LINE ? '<p class="en-foot">Builders: AI agents, MCP and onchain tools are inside.</p>' : ''}
     </div>
     <button type="button" class="en-replay" aria-label="Replay intro" title="Replay intro">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5V1L7 6l5 5V7a5 5 0 1 1-4.9 6.1L5.1 14A7 7 0 1 0 12 5z"/></svg>
     </button>
-    ${SHOW_LESSON_FORMATS ? `<aside class="en-formats" aria-label="Every lesson can be taken three ways. Listen, read or watch. Mix them and it sticks.">
+    <div class="en-stack">${SHOW_LESSON_FORMATS ? `<aside class="en-formats" aria-label="Every lesson can be taken three ways. Listen, read or watch. Mix them and it sticks.">
       <p class="en-formats-lead"><span class="en-formats-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 12h17M12 3.5c2.6 3 3.8 6 3.8 8.5S14.6 17.5 12 20.5C9.4 17.5 8.2 14.5 8.2 12S9.4 6.5 12 3.5z" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
       </span><span>Every lesson, three ways</span></p>
       <p class="en-formats-sub">Listen, read or watch. Mix them and it sticks.</p>
@@ -94,18 +98,32 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
         </li>
       </ul>
     </aside>` : ''}
-    <button type="button" class="en-sim" aria-label="See the Grind District city card"><span class="en-sim-chip"><i></i><i></i><i></i><i></i><i></i><i></i></span><b>GD</b></button>
-    <button type="button" class="en-cert" aria-label="See a sample certificate">
+    <nav class="en-pills" aria-label="AI, MCP, CV and demo">
+      <button type="button" class="en-pill en-pill-ai"><span class="en-pi" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 4v3M14 4v3M10 17v3M14 17v3M4 10h3M4 14h3M17 10h3M17 14h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span><b>AI agents</b></button>
+      <a class="en-pill" href="/mcp"><span class="en-pi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8h14M5 12h14M5 16h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/><circle cx="8" cy="12" r="1.4" fill="currentColor"/><circle cx="8" cy="16" r="1.4" fill="currentColor"/></svg></span><b>MCP server</b></a>
+      <button type="button" class="en-pill en-pill-cv"><span class="en-pi" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 3h9l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm8 1.5V9h4.5zM8 12h8v1.5H8zm0 3h8v1.5H8z"/></svg></span><b>Walk out with a CV</b></button>
+      <a class="en-pill" href="/demo?src=title"><span class="en-pi" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M9.5 7.2v9.6l7.6-4.8z"/></svg></span><b>Learn to play</b></a>
+    </nav>
+    </div>
+    ${SHOW_SIM_CARD ? `<button type="button" class="en-sim" aria-label="See the Grind District city card"><span class="en-sim-chip"><i></i><i></i><i></i><i></i><i></i><i></i></span><b>GD</b></button>` : ''}
+    ${SHOW_FLOATING_CERT ? `<button type="button" class="en-cert" aria-label="See a sample certificate">
       <span class="en-sample-slot"></span>
       ${SHOW_SAMPLE_CV ? `<div class="en-cv"><b>Grind District Graduate</b><em>Web3 Foundations</em><ul><li>Knows how the internet and money work</li><li>Keeps accounts and recovery phrases safe</li><li>Spots scams before they cost money</li></ul><span class="en-cash"><i aria-hidden="true"></i><span>$250</span></span></div>` : ''}
       <span class="en-cap">Sample</span>
-    </button>
-    <div class="en-simzoom cs-modal" hidden role="dialog" aria-label="Grind District city card" aria-modal="true">
+    </button>` : ''}
+    ${SHOW_SIM_CARD ? `<div class="en-simzoom cs-modal" hidden role="dialog" aria-label="Grind District city card" aria-modal="true">
       <p class="cs-line">Your city card.</p>
       <div class="en-sim en-sim-big" aria-hidden="true"><span class="en-sim-chip"><i></i><i></i><i></i><i></i><i></i><i></i></span><b>GD</b></div>
       <p class="cs-cap en-simzoom-cap">Sign in to keep your username, rank and CV with you.</p>
       <button type="button" class="en-simzoom-close cs-close">Close</button>
       <button type="button" class="en-zoom-x en-simzoom-x" aria-label="Close city card" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>` : ''}
+    <div class="en-aizoom cs-modal" hidden role="dialog" aria-label="AI agents in Grind District" aria-modal="true">
+      <p class="cs-line">AI agents in the city</p>
+      <p class="cs-cap en-aizoom-text">Claude, ChatGPT, Cursor or your own agent can plug in through the MCP server. They can read the lessons, check live coin prices, see the leaderboard and walk a robot around. An AI agent joins as a labelled robot.</p>
+      <div class="en-aizoom-links"><a class="cs-close en-aizoom-go" href="/?ai=1">Open the AI agents page</a><a class="en-aizoom-mcp" href="/mcp">MCP server</a></div>
+      <button type="button" class="en-aizoom-close cs-close">Close</button>
+      <button type="button" class="en-zoom-x en-aizoom-x" aria-label="Close AI agents" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div class="en-zoom cs-modal" hidden role="dialog" aria-label="Sample certificate" aria-modal="true">
       <p class="cs-line">This is what you walk out with.</p>
@@ -175,16 +193,25 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
   }
   logo?.addEventListener('click', revealLogo)
 
-  const simZoom = root.querySelector<HTMLElement>('.en-simzoom')!
-  const closeSim = () => { simZoom.hidden = true }
-  const openSim = () => { simZoom.hidden = false; simZoom.querySelector<HTMLButtonElement>('.en-simzoom-close')?.focus({ preventScroll: true }) }
+  // The SIM-style card is switched off (SHOW_SIM_CARD); its handlers stay, and do nothing when the card is not drawn.
+  const simZoom = root.querySelector<HTMLElement>('.en-simzoom')
+  const closeSim = () => { if (simZoom) simZoom.hidden = true }
+  const openSim = () => { if (simZoom) { simZoom.hidden = false; simZoom.querySelector<HTMLButtonElement>('.en-simzoom-close')?.focus({ preventScroll: true }) } }
   root.querySelector('.en-sim')?.addEventListener('click', openSim)
-  simZoom.querySelector('.en-simzoom-close')?.addEventListener('click', closeSim)
-  simZoom.querySelector('.en-simzoom-x')?.addEventListener('click', closeSim)
-  simZoom.addEventListener('click', (e) => { if (!(e.target as Element).closest('.en-sim-big, .en-simzoom-close, .en-simzoom-x')) closeSim() })
+  simZoom?.querySelector('.en-simzoom-close')?.addEventListener('click', closeSim)
+  simZoom?.querySelector('.en-simzoom-x')?.addEventListener('click', closeSim)
+  simZoom?.addEventListener('click', (e) => { if (!(e.target as Element).closest('.en-sim-big, .en-simzoom-close, .en-simzoom-x')) closeSim() })
+  // AI agents card: a short explanation with a way on to the AI agents page and the MCP server.
+  const aiZoom = root.querySelector<HTMLElement>('.en-aizoom')!
+  const closeAi = () => { aiZoom.hidden = true }
+  const openAi = () => { aiZoom.hidden = false; aiZoom.querySelector<HTMLButtonElement>('.en-aizoom-close')?.focus({ preventScroll: true }) }
+  root.querySelector('.en-pill-ai')?.addEventListener('click', openAi)
+  aiZoom.querySelector('.en-aizoom-close')?.addEventListener('click', closeAi)
+  aiZoom.querySelector('.en-aizoom-x')?.addEventListener('click', closeAi)
+  aiZoom.addEventListener('click', (e) => { if (!(e.target as Element).closest('.en-aizoom-text, .en-aizoom-links, .en-aizoom-close, .en-aizoom-x')) closeAi() })
   const zoom = root.querySelector<HTMLElement>('.en-zoom')!
   const art = root.querySelector<HTMLElement>('.en-zoom-art')!
-  const closeZoom = () => { zoom.hidden = true; art.replaceChildren(); closeSim() }
+  const closeZoom = () => { zoom.hidden = true; art.replaceChildren(); closeSim(); closeAi() }
   const openZoom = () => {
     zoom.hidden = false
     if (USE_CSS_SAMPLE_CERT && !USE_CANVAS_CERT) {
@@ -202,6 +229,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
     zoom.querySelector<HTMLButtonElement>('.en-zoom-close')?.focus({ preventScroll: true })
   }
   root.querySelector('.en-cert')?.addEventListener('click', openZoom)
+  root.querySelector('.en-pill-cv')?.addEventListener('click', openZoom)
   zoom.querySelector('.en-zoom-close')?.addEventListener('click', closeZoom)
   zoom.querySelector('.en-zoom-x')?.addEventListener('click', closeZoom)
   // Tapping anywhere outside the certificate closes it (the certificate itself stays open when tapped).
@@ -212,7 +240,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
   const upgradeThumb = () => {
     void paintedSample().then((canvas) => { thumb?.replaceChildren(canvas) }).catch(() => { /* keep the CSS card if it was shown */ })
   }
-  if (USE_CANVAS_CERT || !USE_CSS_SAMPLE_CERT) upgradeThumb()
+  if (SHOW_FLOATING_CERT && (USE_CANVAS_CERT || !USE_CSS_SAMPLE_CERT)) upgradeThumb()
 
   root.querySelector('.en-replay')?.addEventListener('click', () => {
     closeZoom()
@@ -287,6 +315,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
     }
     markEntered(); opts.enter()
   })
+  root.querySelector('.en-quiz-link')?.addEventListener('click', (e) => { e.preventDefault(); void import('./teach.ts').then((m) => m.openJoin()) })
   root.querySelector('.en-signin')?.addEventListener('click', () => {
     // Keep the entry cover up so the Sign up card never flashes under the login dialog,
     // and a leftover tap cannot hit Continue / begin() and leave a black screen.
@@ -294,7 +323,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
   })
   window.addEventListener('keydown', (e) => {
     if (!on) return
-    if (e.key === 'Escape') { if (!zoom.hidden || !simZoom.hidden) closeZoom(); else hide() }
+    if (e.key === 'Escape') { if (!zoom.hidden || !aiZoom.hidden || (simZoom && !simZoom.hidden)) closeZoom(); else hide() }
   })
 
   const guide = document.querySelector('.menu-guide')

@@ -380,3 +380,34 @@
 #entry .en-simzoom .en-sim-chip { width: 26%; height: 31%; border-radius: 8px; gap: 3px; padding: 3px; }
 #entry .en-simzoom .en-sim b { font-size: clamp(16px, 5.4vw, 24px); }
 #entry .en-simzoom-cap { max-width: 26em; text-align: center; font-size: 14px; color: rgba(244,241,232,.85); margin: 0; }
+
+/* Items 1 to 4 (12 Dec): four floating cards beside the lesson card: AI agents, MCP server, Walk out with a CV, Learn to play. How it works stays a plain link. */
+#entry .en-stack { position: absolute; z-index: 3; left: 60%; top: 38%; transform: translate(-50%, -50%); display: flex; flex-direction: row; align-items: center; gap: 16px; width: max-content; }
+#entry .en-stack .en-formats { position: relative; left: auto; top: auto; bottom: auto; transform: none; max-width: 340px; }
+#entry .en-pills { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+#entry .en-pill { appearance: none; font: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 7px 15px 7px 8px; border-radius: 999px; text-decoration: none; color: #fff3cf; background: rgba(6,10,9,.8); border: 1.5px solid rgba(255,243,207,.5); box-shadow: 0 8px 18px rgba(0,0,0,.4); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); animation: en-pill-float 4.6s ease-in-out infinite alternate; transition: border-color .15s, background .15s, color .15s; }
+#entry .en-pill:nth-child(2) { animation-delay: -1.2s; } #entry .en-pill:nth-child(3) { animation-delay: -2.4s; } #entry .en-pill:nth-child(4) { animation-delay: -3.5s; }
+@keyframes en-pill-float { from { transform: translateY(0); } to { transform: translateY(-4px); } }
+#entry .en-pill b { font: 600 13.5px/1.1 'Outfit', 'Inter Variable', sans-serif; letter-spacing: .01em; white-space: nowrap; }
+#entry .en-pi { width: 26px; height: 26px; border-radius: 50%; flex: none; display: grid; place-items: center; background: rgba(242,197,92,.16); border: 1px solid rgba(242,197,92,.55); color: #f2c55c; }
+#entry .en-pi svg { width: 15px; height: 15px; }
+#entry .en-pill:hover, #entry .en-pill:focus-visible { animation-play-state: paused; transform: translateY(-3px) scale(1.04); border-color: #f2c55c; background: rgba(20,26,22,.92); color: #fff; }
+#entry .en-pill:active { transform: scale(.97); }
+#entry .en-pill:focus-visible { outline: 2px solid #fff3cf; outline-offset: 3px; }
+@media (max-width: 600px) {
+  #entry .en-stack { left: 50%; top: auto; bottom: calc(var(--en-sheet, 300px) + 12px); transform: translateX(-50%); flex-direction: column; gap: 10px; max-width: calc(100% - 20px); }
+  #entry .en-stack .en-formats { width: min(284px, calc(100vw - 40px)); max-width: none; }
+  #entry .en-pills { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 350px; }
+  #entry .en-pill { min-height: 40px; padding: 6px 12px 6px 7px; gap: 6px; }
+  #entry .en-pill b { font-size: 13px; } #entry .en-pi { width: 24px; height: 24px; } #entry .en-pi svg { width: 14px; height: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { #entry .en-pill { animation: none; transition: none; } #entry .en-pill:hover, #entry .en-pill:focus-visible { transform: none; } }
+/* text links under the sign-in row: How it works (a real link, for search and AI readers) and Class quiz */
+#entry .en-links { margin: 12px 0 0; display: flex; gap: 18px; flex-wrap: wrap; font: 600 13.5px/1.2 'Outfit', 'Inter Variable', sans-serif; }
+#entry .en-links a { color: #fff3cf; text-decoration: underline; text-underline-offset: 3px; padding: 6px 0; min-height: 20px; }
+#entry .en-links a:hover { color: #fff; }
+/* AI agents card opens a short explanation */
+#entry .en-aizoom-text { max-width: 30em; text-align: center; font-size: 15px; line-height: 1.5; color: rgba(244,241,232,.92); margin: 0; }
+#entry .en-aizoom-links { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 16px; }
+#entry .en-aizoom-go { text-decoration: none; display: inline-block; text-align: center; }
+#entry .en-aizoom-mcp { color: #fff3cf; text-decoration: underline; text-underline-offset: 3px; font: 600 15px 'Outfit', sans-serif; }
