@@ -273,3 +273,13 @@
 
 @media (min-width: 601px) { #entry .en-formats { left: 60%; top: 38%; } }
 @media (max-width: 600px) { #entry { --en-sheet: 300px; } }
+
+/* Enter the City: shows it is working while the city builds */
+#entry .en-play.en-busy { cursor: progress; }
+#entry .en-play.en-busy::before {
+  content: ''; display: inline-block; width: 14px; height: 14px; margin-right: 10px; vertical-align: -2px;
+  border: 2px solid rgba(26,20,8,.25); border-top-color: #1a1408; border-radius: 50%;
+  animation: en-spin .8s linear infinite;
+}
+@keyframes en-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { #entry .en-play.en-busy::before { animation: none; border-top-color: rgba(26,20,8,.25); border-right-color: #1a1408; } }

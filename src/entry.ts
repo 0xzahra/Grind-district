@@ -237,6 +237,24 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
     closeZoom()
     if (USE_PERMANENT_ENTRY_SEEN) markEntrySeen()
     root.style.pointerEvents = 'none'
+    // Answer the tap at once: the city takes a moment to build, and the cover gave no sign anything was happening.
+    const btn = root.querySelector<HTMLButtonElement>('.en-play')
+    const label = btn?.textContent ?? 'Enter the City'
+    if (btn) { btn.classList.add('en-busy'); btn.setAttribute('aria-busy', 'true'); btn.textContent = 'Opening the city' }
+    const play = document.getElementById('play')
+    if (btn && play) {
+      const mirror = new MutationObserver(() => {
+        const s = (play.textContent ?? '').trim()
+        if (/^Preparing graphics/.test(s)) btn.textContent = s
+        else if (s === 'Opening the district') btn.textContent = 'Opening the city'
+        else if (s === 'Enter the district') {
+          // The city could not open and the title card is back: give the entry button back too.
+          mirror.disconnect(); btn.classList.remove('en-busy'); btn.removeAttribute('aria-busy'); btn.textContent = label
+          root.style.pointerEvents = ''; on = true
+        }
+      })
+      mirror.observe(play, { childList: true, characterData: true, subtree: true })
+    }
     markEntered(); opts.enter()
   })
   root.querySelector('.en-signin')?.addEventListener('click', () => {

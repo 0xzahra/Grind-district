@@ -235,8 +235,22 @@ const prefetchCity = () => {
   if (opening) return
   void import('./main.ts').catch(() => undefined)
   void import('./assets.ts').catch(() => undefined)
-  for (const u of ['/models/figures/r2/motion-m.glb', '/models/figures/r2/motion-f.glb', '/tex/nature/grass_t.webp', '/tex/nature/pavers_t.webp', '/tex/nature/wood_t.webp']) {
+  for (const u of ['/models/figures/r2/motion-m.glb', '/models/figures/r2/motion-f.glb', '/tex/nature/grass_t.webp', '/tex/nature/pavers_t.webp', '/tex/nature/wood_t.webp', '/tex/sky.hdr', '/tex/nature/asphalt.webp', '/tex/nature/grass.webp', '/tex/nature/leaves.webp', '/tex/nature/brick.webp']) {
     void fetch(u, { priority: 'low' } as RequestInit).catch(() => undefined)
+  }
+  // What the city asks for in its first seconds after Enter (seen in the network log): the theme music (2.9 MB, the sound
+  // that arrived late), the robot guide, the outfit model, the people's skin masks and the street, metro, pitch and ride code. Fetched now, quietly, so Enter
+  // does not wait on them. Computers on a normal connection only; phones and data saver keep to the list above.
+  const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean; effectiveType?: string } }
+  const roomy = !matchMedia('(pointer: coarse)').matches && (nav.deviceMemory ?? 8) >= 4 && !nav.connection?.saveData && !/(^|-)2g$/.test(nav.connection?.effectiveType ?? '')
+  if (roomy) {
+    const more = ['/assets/audio/market-velocity.mp3', '/notify/zahra-icon.png', '/models/chars/RobotExpressive.glb', '/models/figures/r2/look_tux.glb', '/models/figures/r2/look_tux.mask.png']
+    for (const f of ['man1', 'man2', 'man3', 'man4', 'woman1', 'woman2', 'woman3', 'woman4', 'abaya']) more.push(`/models/figures/r2/${f}.mask.png`)
+    window.setTimeout(() => {
+      if (opening) return
+      for (const u of more) void fetch(u, { priority: 'low' } as RequestInit).catch(() => undefined)
+      for (const m of [import('./metro.ts'), import('./venues.ts'), import('./pitch.ts'), import('./ride.ts')]) void m.catch(() => undefined)
+    }, 1200)
   }
 }
 void previewSettled.then(() => {
