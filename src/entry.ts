@@ -94,12 +94,19 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
         </li>
       </ul>
     </aside>` : ''}
-    <div class="en-sim" aria-hidden="true"><span class="en-sim-chip"><i></i><i></i><i></i><i></i><i></i><i></i></span><b>GD</b></div>
+    <button type="button" class="en-sim" aria-label="See the Grind District city card"><span class="en-sim-chip"><i></i><i></i><i></i><i></i><i></i><i></i></span><b>GD</b></button>
     <button type="button" class="en-cert" aria-label="See a sample certificate">
       <span class="en-sample-slot"></span>
       ${SHOW_SAMPLE_CV ? `<div class="en-cv"><b>Grind District Graduate</b><em>Web3 Foundations</em><ul><li>Knows how the internet and money work</li><li>Keeps accounts and recovery phrases safe</li><li>Spots scams before they cost money</li></ul><span class="en-cash"><i aria-hidden="true"></i><span>$250</span></span></div>` : ''}
       <span class="en-cap">Sample</span>
     </button>
+    <div class="en-simzoom cs-modal" hidden role="dialog" aria-label="Grind District city card" aria-modal="true">
+      <p class="cs-line">Your city card.</p>
+      <div class="en-sim en-sim-big" aria-hidden="true"><span class="en-sim-chip"><i></i><i></i><i></i><i></i><i></i><i></i></span><b>GD</b></div>
+      <p class="cs-cap en-simzoom-cap">Sign in to keep your username, rank and CV with you.</p>
+      <button type="button" class="en-simzoom-close cs-close">Close</button>
+      <button type="button" class="en-zoom-x en-simzoom-x" aria-label="Close city card" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
     <div class="en-zoom cs-modal" hidden role="dialog" aria-label="Sample certificate" aria-modal="true">
       <p class="cs-line">This is what you walk out with.</p>
       <div class="en-zoom-art"></div>
@@ -168,9 +175,16 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
   }
   logo?.addEventListener('click', revealLogo)
 
+  const simZoom = root.querySelector<HTMLElement>('.en-simzoom')!
+  const closeSim = () => { simZoom.hidden = true }
+  const openSim = () => { simZoom.hidden = false; simZoom.querySelector<HTMLButtonElement>('.en-simzoom-close')?.focus({ preventScroll: true }) }
+  root.querySelector('.en-sim')?.addEventListener('click', openSim)
+  simZoom.querySelector('.en-simzoom-close')?.addEventListener('click', closeSim)
+  simZoom.querySelector('.en-simzoom-x')?.addEventListener('click', closeSim)
+  simZoom.addEventListener('click', (e) => { if (!(e.target as Element).closest('.en-sim-big, .en-simzoom-close, .en-simzoom-x')) closeSim() })
   const zoom = root.querySelector<HTMLElement>('.en-zoom')!
   const art = root.querySelector<HTMLElement>('.en-zoom-art')!
-  const closeZoom = () => { zoom.hidden = true; art.replaceChildren() }
+  const closeZoom = () => { zoom.hidden = true; art.replaceChildren(); closeSim() }
   const openZoom = () => {
     zoom.hidden = false
     if (USE_CSS_SAMPLE_CERT && !USE_CANVAS_CERT) {
@@ -280,7 +294,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
   })
   window.addEventListener('keydown', (e) => {
     if (!on) return
-    if (e.key === 'Escape') { if (!zoom.hidden) closeZoom(); else hide() }
+    if (e.key === 'Escape') { if (!zoom.hidden || !simZoom.hidden) closeZoom(); else hide() }
   })
 
   const guide = document.querySelector('.menu-guide')

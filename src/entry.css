@@ -370,3 +370,13 @@
 @media (max-width: 600px) { #entry .en-sim { width: 62px; height: 43px; padding: 6px 7px; right: 12px; top: 128px; bottom: auto; border-radius: 6px; --tilt: rotate(8deg); }
   #entry .en-sim-chip { width: 18px; height: 14px; } #entry .en-sim b { font-size: 7px; } }
 @media (prefers-reduced-motion: reduce) { #entry .en-sim { animation: none; } }
+
+/* Item 2b (12 Dec): the SIM-style card is tappable and opens larger, with one line about it, an X and Close; tap outside or Esc also close it */
+#entry button.en-sim { appearance: none; border: 0; cursor: pointer; pointer-events: auto; font: inherit; }
+#entry button.en-sim::after { content: ''; position: absolute; inset: -8px; }
+#entry button.en-sim:hover, #entry button.en-sim:focus-visible { animation-play-state: paused; filter: drop-shadow(0 8px 14px rgba(0,0,0,.5)) brightness(1.08); }
+#entry button.en-sim:focus-visible { outline: 2px solid #fff3cf; outline-offset: 4px; }
+#entry .en-simzoom .en-sim { position: relative; right: auto; left: auto; top: auto; bottom: auto; width: min(280px, 78vw); height: min(196px, 55vw); padding: 7% 8%; border-radius: 16px; --tilt: rotate(-4deg); pointer-events: none; }
+#entry .en-simzoom .en-sim-chip { width: 26%; height: 31%; border-radius: 8px; gap: 3px; padding: 3px; }
+#entry .en-simzoom .en-sim b { font-size: clamp(16px, 5.4vw, 24px); }
+#entry .en-simzoom-cap { max-width: 26em; text-align: center; font-size: 14px; color: rgba(244,241,232,.85); margin: 0; }
