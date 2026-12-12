@@ -6757,3 +6757,43 @@ html[data-ui='light'] .dm-log li.dm-cash-card p { background: rgba(217, 178, 106
 html[data-ui='light'] .wal-pay { background: linear-gradient(180deg, #fdfbf6, #f1ece2); color: #1d1b17; border-color: rgba(138, 106, 44, 0.45); }
 html[data-ui='light'] .wal-pay-btn { color: #7a5a1c; }
 html[data-ui='light'] .wal-pay-btn:first-child { color: #17130c; }
+
+/* ===== Lessons, compact pass (12 Dec 2026). The lesson reader and the Campus list take less room: a small back key,
+   a little picture beside the lesson name, one slim row for the Read / Listen / Watch / Group keys, smaller text
+   cards and keys. Same black, cream and gold look. Only layout changes: lesson text, checks and saves are untouched. ===== */
+html body #sheet .sheet-card .stack:has(> .bite) { display: grid; grid-template-columns: 88px minmax(0, 1fr); column-gap: 12px; row-gap: 8px; align-items: center; }
+html body #sheet .sheet-card .stack:has(> .bite) > * { grid-column: 1 / -1; margin-top: 0 !important; }
+html body #sheet .sheet-card .stack:has(> .bite) > button.ghost:first-child { grid-column: 1 / -1; justify-self: start; width: auto !important; min-width: 0 !important; min-height: 0 !important; padding: 6px 14px !important; font-size: 13px !important; border-radius: 999px !important; }
+html body #sheet .sheet-card .stack:has(> .bite) > .lx-hero { grid-column: 1; width: 88px; aspect-ratio: 3 / 2; border-radius: 10px; box-shadow: inset 0 0 0 1px rgba(233, 207, 142, 0.16); }
+html body #sheet .sheet-card .stack:has(> .bite) > .lx-hero::after { inset: 3px; border-radius: 7px; }
+html body #sheet .sheet-card .stack:has(> .bite) > .kicker { grid-column: 2; margin: 0 !important; font-size: 17px; line-height: 1.25; font-weight: 700; letter-spacing: 0; text-transform: none; opacity: 1; }
+html body #sheet .sheet-card .stack:has(> .bite) > .lx-hero + .kicker { align-self: center; }
+html body #sheet .sheet-card .stack:has(> .bite) > .kicker:not(.lx-hero + .kicker) { grid-column: 1 / -1; }
+html body #sheet .bite { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: center; padding: 10px 12px 12px; border-radius: 14px; }
+html body #sheet .bite > * { grid-column: 1 / -1; margin-top: 0; }
+html body #sheet .bite .lx-styles { gap: 5px; margin-bottom: 6px; }
+html body #sheet .bite .lx-style { padding: 6px 2px !important; font-size: 12.5px !important; border-radius: 10px !important; }
+html body #sheet .bite > .lx-style-tip { display: none !important; }
+html body #sheet .bite > .bite-dots { grid-column: 1; margin: 4px 0; }
+html body #sheet .bite > .bite-dots:not(:has(+ .lx-voice)) { grid-column: 1 / -1; }
+html body #sheet .bite > .bite-dots + .lx-voice { grid-column: 2; align-self: center; margin: 4px 0 !important; padding: 4px 10px !important; min-height: 0 !important; font-size: 12px !important; }
+html body #sheet .bite .bite-say { font-size: 17px !important; line-height: 1.5 !important; margin: 6px 0 10px !important; min-height: 3em; }
+html body #sheet .bite .ex-nav { margin-top: 2px; gap: 8px; }
+html body #sheet .bite .ex-nav button { min-height: 42px !important; padding: 8px 18px !important; font-size: 15px !important; }
+html body #sheet .bite .lx-listen { margin: 0 0 2px; padding: 8px 10px; }
+@media (min-width: 561px) {
+  .lx-stage { aspect-ratio: 16 / 9; }
+  html body #sheet .bite .lx-ctrls { margin-bottom: 8px; }
+}
+html body #sheet .bite .lx-ctrls { gap: 12px; }
+html body #sheet .sheet-card .bite button.lx-ctl.big { width: 48px; height: 48px; }
+html body #sheet .sheet-card .bite button.lx-ctl { width: 38px; height: 38px; }
+/* Campus list: slimmer header, next-lesson and leaderboard rows, and shorter lesson pictures. */
+html body #sheet .lx-head { padding: 8px 12px; gap: 10px; }
+html body #sheet .lx-lvl .lx-ring svg { width: 46px; height: 46px; }
+html body #sheet .lx-continue { padding: 10px 14px; }
+html body #sheet .lx-board { padding: 8px 12px; }
+html body #sheet .lx-card .lx-art { aspect-ratio: 16 / 8; }
+html body #sheet .lx-card-b { padding: 6px 8px 8px; gap: 2px; }
+html body #sheet .lx-grid { gap: 8px; row-gap: 10px; }
+

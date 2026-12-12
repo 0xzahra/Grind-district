@@ -1078,6 +1078,12 @@
       "title": "The real certificate, up front",
       "body": "The sample on the opening screen is now the exact certificate you earn, bigger and tappable. Every lesson can be taken three ways (Listen, Read or Watch), signing in is easier to see and no longer gets stuck, and a small replay button brings the intro back.",
       "push": false
+    },
+    {
+      "id": "u1212-lessons-compact",
+      "title": "Lessons are tidier",
+      "body": "Lessons now take less room on your screen: a small picture by the lesson name, slimmer keys and shorter cards, so the lesson and the Next button fit together.",
+      "push": false
     }
   ]
 }
