@@ -54,6 +54,20 @@ export function buildMcGrind(c: HallCtx, h: { shift: () => void; order: () => vo
     const m = c.add(new THREE.PlaneGeometry(3.3, 1.24), new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: 0.35, roughness: 0.6 }), 1.75, 2.75, -3.6 + k * 3.9)
     m.rotation.y = -Math.PI / 2; m.castShadow = false
   })
+  // A wide window on the west wall over the bay at golden hour: the view from the dining tables.
+  const view = c.canvasTex(1536, 384, (g) => {
+    const sky = g.createLinearGradient(0, 0, 0, 384); sky.addColorStop(0, '#6aa7d8'); sky.addColorStop(0.55, '#f6c98a'); sky.addColorStop(1, '#f19a5c'); g.fillStyle = sky; g.fillRect(0, 0, 1536, 384)
+    const sun = g.createRadialGradient(1080, 250, 6, 1080, 250, 190); sun.addColorStop(0, 'rgba(255,244,214,1)'); sun.addColorStop(1, 'rgba(255,214,140,0)'); g.fillStyle = sun; g.fillRect(800, 60, 560, 380)
+    // far towers, then nearer ones, then the water
+    for (let i = 0; i < 46; i++) { const x = i * 34 + (i % 3) * 5, h = 60 + ((i * 53) % 110); g.fillStyle = 'rgba(70,86,110,.55)'; g.fillRect(x, 260 - h, 26, h) }
+    for (let i = 0; i < 28; i++) { const x = i * 56 + (i % 4) * 7, h = 80 + ((i * 71) % 140); g.fillStyle = '#2f3b4f'; g.fillRect(x, 292 - h, 42, h); g.fillStyle = 'rgba(255,214,140,.8)'; for (let k = 0; k < 5; k++) g.fillRect(x + 6 + (k % 2) * 16, 292 - h + 14 + k * 22, 8, 10) }
+    const sea = g.createLinearGradient(0, 292, 0, 384); sea.addColorStop(0, '#3f87b0'); sea.addColorStop(1, '#245a82'); g.fillStyle = sea; g.fillRect(0, 292, 1536, 92)
+    g.fillStyle = 'rgba(255,230,170,.55)'; for (let i = 0; i < 40; i++) g.fillRect(960 + ((i * 37) % 260), 300 + (i % 9) * 9, 40 + (i % 5) * 14, 2)
+  })
+  const bayView = c.add(new THREE.PlaneGeometry(12.5, 2.4), new THREE.MeshStandardMaterial({ map: view, emissiveMap: view, emissive: 0xffffff, emissiveIntensity: 0.75, roughness: 0.9 }), -9.93, 1.9, 0)
+  bayView.rotation.y = Math.PI / 2; bayView.castShadow = false
+  for (const z of [-6.25, -2.1, 2.1, 6.25]) c.box(0.12, 2.5, 0.12, steel, -9.9, z, 0.65, false)
+  c.box(0.14, 0.1, 12.7, steel, -9.9, 0, 3.15, false); c.box(0.2, 0.08, 12.7, cream, -9.9, 0, 0.62, false)
   // Dining: four tables for two (the door path down the middle stays clear).
   const tops: B6[] = [], chairs: B6[] = []
   const diners: CrowdSpot[] = []
@@ -78,6 +92,10 @@ export function buildMcGrind(c: HallCtx, h: { shift: () => void; order: () => vo
   const crew = { top: 0x0f7a48, bottom: 0x23262a, shoes: 0x1a1c1f }
   standing(c.group, { model: 'man2', look: { ...crew, skin: 0x5a3825, hair: 0x0e0c0b } }, 8.0, 0, -2.4, Math.PI / 2)
   const cashier = standing(c.group, { model: 'woman2', look: { ...crew, skin: 0x8d5a3b, hair: 0x16110e } }, 2.1, 0, 0.8, -Math.PI / 2)
+  // More crew at the drinks machine and the boba jars, and a shift lead by the fryer.
+  standing(c.group, { model: 'woman1', look: { ...crew, skin: 0x6f4329, hair: 0x16110e } }, 8.3, 0, 4.3, Math.PI / 2)
+  standing(c.group, { model: 'man1', look: { ...crew, skin: 0xbf8a62, hair: 0x2a1d14 } }, 8.2, 0, 6.3, Math.PI / 2)
+  c.obstacles.push({ kind: 'circle', x: c.ox + 8.3, z: c.oz + 4.3, r: 0.3 }, { kind: 'circle', x: c.ox + 8.2, z: c.oz + 6.3, r: 0.3 })
   const till = selfTalker(cashier, 'mcgrind-cashier')
   const GREET = ['Welcome to McGrind! One combo coming right up.', 'Hi! Burger, fries and a cold drink. Enjoy.', 'Good to see you. Fresh fries just came out.']
   let greets = 0

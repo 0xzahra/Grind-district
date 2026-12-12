@@ -14,7 +14,8 @@ import { facetMap, paintFacets } from './facets.ts'
 import { createTrees, foliageMaterial } from './trees.ts'
 import { groundDetail, INTERLOCK, INTERLOCK_EDGE } from './groundDetail.ts'
 import { marketFront, mcgrindFront } from './brandFronts.ts'
-import { grindCafe, mcgrindPatio } from './grindCafe.ts'
+import { grindCafe, mcgrindPatio, mcgrindWindow } from './grindCafe.ts'
+import { CAFE_NAME, SHOW_GRANT_CAFE } from './cafeFlag.ts'
 import { buildGrandMosque, MASJID } from './grandMosque.ts'
 /** Places of worship (the Grand Masjid, the church): removed on the owner's call, 3 Dec. True brings them back. */
 export const FAITH_PLACES = false
@@ -410,7 +411,7 @@ export function createWorld(options: {
   const nearOnly: Array<{ o: THREE.Object3D; x: number; z: number; r: number }> = []
   // Grind Café (was the brick Campus café): a glass pavilion you can see into and walk into, with a barista,
   // customers at the tables and outside on the terrace. Its step is where the old door was.
-  {
+  if (SHOW_GRANT_CAFE) {
     const cafe = grindCafe(-16, -54, !liteOn())
     scene.add(cafe.group)
     nearOnly.push({ o: cafe.people, x: -16, z: -54, r: 42 })
@@ -423,6 +424,20 @@ export function createWorld(options: {
   const mcg = addBuilding({ x: -28, z: -53, w: 9, d: 7, h: 5, door: 'pz', title: 'McGrind', subtitle: 'open day and night', seed: 61, style: 'pavilion', facade: 'render' })
   spot('mcgrind', mcg.x, mcg.z, 2.4, 'McGrind', 'Burgers, fries, shawarma and boba. Order a meal, or work a shift in the kitchen to earn cash for bills and the next bull run.', undefined, 'Go inside')
   scene.add(mcgrindFront(-28, -53, 9, 7, 5))
+  if (!SHOW_GRANT_CAFE) {
+    // The Grind Café is merged into McGrind: a glass show window with a coffee hatch (the café's menu and daily board
+    // are served there), and the terrace runs on across the old café plot. Set SHOW_GRANT_CAFE for the old pavilion.
+    const win = mcgrindWindow(mcg.x, mcg.z, 7, !liteOn())
+    scene.add(win.group)
+    nearOnly.push({ o: win.people, x: mcg.x + 2, z: mcg.z + 4, r: 42 })
+    obstacles.push(...win.obstacles)
+    reserved.push({ kind: 'box', x: -16, z: -54, hx: 4 + 1.8, hz: 3.5 + 1.8 })
+    const terrace = mcgrindPatio(-14, -53, !liteOn())
+    scene.add(terrace.group)
+    nearOnly.push({ o: terrace.people, x: -14, z: -50, r: 42 })
+    obstacles.push(...terrace.obstacles)
+    spot('campus-cafe', mcg.x + 2.9, -53 + 3.5 + 1.95, 1.7, CAFE_NAME, 'The coffee hatch at McGrind: coffee, boba, smoothies and a bite, and today\'s market board in plain words.', 'cafe', 'Menu and board')
+  }
   // McGrind's patio: parasols, tables of people eating, friends chatting by the hiring boards.
   {
     const patio = mcgrindPatio(mcg.x, mcg.z, !liteOn())

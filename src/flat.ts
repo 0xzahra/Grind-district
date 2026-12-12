@@ -1,4 +1,5 @@
 import { assetUrl } from './assets.ts'
+import { CAFE_NAME } from './cafeFlag.ts'
 import { bootCitizens, stepCitizens, type CitizenSim } from './citizens.ts'
 import { HOUSES, type HouseId } from './houses.ts'
 import { createInput } from './input.ts'
@@ -81,7 +82,7 @@ function citySpots(): Spot[] {
   return [
     { id: 'learn', ...hall, r: 2.5, title: 'Campus', body: 'Take short courses. Each one you pass is added to your CV.', action: 'learn', enter: 'Open the hall' },
     { id: 'conference', ...conference, r: 2.3, title: 'Conference centre', body: 'Web3 events: AMAs, talks, demo days. Join for in-game cash.', action: 'conference', enter: 'Go inside' },
-    { id: 'campus-cafe', ...cafe, r: 2.3, title: 'Grind Café', body: 'Coffee, tea and today\'s market board in plain words.', action: 'cafe', enter: 'Read the room' },
+    { id: 'campus-cafe', ...cafe, r: 2.3, title: CAFE_NAME, body: 'Coffee, tea and today\'s market board in plain words.', action: 'cafe', enter: 'Read the room' },
     { id: 'booth-safety', x: -12, z: -34.3, r: 1.9, title: 'Safety desk', body: 'The one rule that keeps a wallet safe: never share your seed phrase. A one-minute lesson.', action: 'learn', enter: 'Start the lesson' },
     { id: 'trade', ...floor, r: 2.6, title: 'Trading floor', body: 'Buy and sell coins and tokens with in-game cash and practise sizing your trades.', action: 'trade', enter: 'Open the book' },
     { id: 'bounty', ...row, r: 2.6, title: 'Influencer row', body: 'Post a bounty to earn in-game cash and add it to your portfolio.', action: 'bounty', enter: 'Post a bounty' },

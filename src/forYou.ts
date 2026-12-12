@@ -124,7 +124,7 @@ const SIGNALS: Array<[RegExp, Partial<Record<Goal, number>>]> = [
   [/^course_complete$|^cert_viewed$/, { learner: 1.5 }],
   [/^go:(roles|chains)$|^panel:diploma$|^place:Chain Gallery$|^panel:bounty$/, { builder: 1 }],
   [/^place:(McGrind|Grind Market)$|^panel:(market|kiosk|dealer)$/, { earner: 1 }],
-  [/^go:(players|messages|chat)$|^panel:(club|society|conference)$|^place:(Barakah Club|Grind Café)$/, { social: 1 }],
+  [/^go:(players|messages|chat)$|^panel:(club|society|conference)$|^place:(Barakah Club|Grind Café|McGrind coffee bar)$/, { social: 1 }],
   [/^go:gallery$|^panel:(gadgets|boutique|salon|cards)$|^place:Influencer row$|^cert_shared$|^cv_shared$|^share_click$/, { creator: 1 }],
   [/^panel:city$|^place:/, { explorer: 0.5 }],
 ]

@@ -1,3 +1,4 @@
+import { CAFE_NAME, SHOW_GRANT_CAFE } from './cafeFlag.ts'
 export type GuideStop = {
   title: string
   where: string
@@ -7,8 +8,8 @@ export type GuideStop = {
 export const GUIDE: GuideStop[] = [
   { title: 'Campus', where: 'North', text: 'Twenty courses. A pass writes the CV, resume, and portfolio. The first Spot pass drops a $25 practice stipend.' },
   { title: 'Conference centre', where: 'Campus', text: 'Stage, rows of seats and a schedule of in-game Web3 events: AMAs, Spaces-style talks, hackathon demo days. Join one for in-game cash and reputation.' },
-  { title: 'Grind Café', where: 'By McGrind', text: 'The glass café: coffee, tea and meat pies, and today’s market board in plain words. One read a day.' },
-  { title: 'McGrind', where: 'Beside Grind Café', text: 'Burgers, fries, shawarma and boba. Eat, or work a paid shift in the kitchen.' },
+  { title: CAFE_NAME, where: SHOW_GRANT_CAFE ? 'By McGrind' : 'At the McGrind window', text: 'Coffee, tea, boba and a bite, and today’s market board in plain words. One read a day.' },
+  { title: 'McGrind', where: SHOW_GRANT_CAFE ? 'Beside Grind Café' : 'West of the Conference Centre', text: 'Coffee, smoothies, boba, burgers, loaded fries and shawarma. Eat, or work a paid shift in the kitchen.' },
   { title: 'Grind Market', where: 'West of McGrind', text: 'A covered market hall. Rent a stall, stock it and sell.' },
   { title: 'Grind Bank', where: 'West', text: 'How crypto institutions keep your coins, spot crypto ETFs to practise with, and halal savings.' },
   { title: 'Supper Club', where: 'West', text: 'Dinner with friends at tables for four.' },

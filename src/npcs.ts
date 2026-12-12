@@ -1,4 +1,5 @@
 import { liteOn } from './deviceTier.ts'
+import { CAFE_NAME } from './cafeFlag.ts'
 import { speak } from './speech.ts'
 import { cityHour } from './cityClock.ts'
 import { steadyPlate } from './rig.ts'
@@ -275,7 +276,7 @@ export function createCrowd(scene: THREE.Scene, placeName: (x: number, z: number
     if (h < 5) return 'Should be asleep, honestly'
     if (h < 7) return 'Early start: coffee and a quick walk'
     if (h < 12) return `Work time: ${per.routine.split(',')[0]!.toLowerCase()}`
-    if (h < 14) return 'Lunch break at Grind Café'
+    if (h < 14) return `Lunch break at ${CAFE_NAME}`
     if (h < 17) return `Back at work: ${per.routine.split(',')[0]!.toLowerCase()}`
     if (h < 20) return `After work: ${(per.routine.split(',')[1] ?? ' a walk by the water').trim().toLowerCase()}`
     if (h < 22) return 'Out with friends for the evening'

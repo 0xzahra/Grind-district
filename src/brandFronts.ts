@@ -51,7 +51,7 @@ export function mcgrindFront(x: number, z: number, w: number, d: number, h: numb
     g.fillStyle = '#ffffff'; g.font = '900 150px "Archivo Black", "Inter Variable", Inter, system-ui, sans-serif'; g.textBaseline = 'middle'
     g.fillText('McGrind', 258, 120, 720)
     g.fillStyle = MCGRIND_BRIGHT; g.font = '700 36px "Inter Variable", Inter, system-ui, sans-serif'
-    g.fillText('BURGERS · FRIES · SHAWARMA · BOBA · OPEN DAY & NIGHT', 262, 214, 740)
+    g.fillText('COFFEE, BURGERS, FRIES, BOBA AND SMOOTHIES. OPEN DAY AND NIGHT', 262, 214, 740)
   })
   const signMat = new THREE.MeshStandardMaterial({ map: sign, emissiveMap: sign, emissive: 0xffffff, emissiveIntensity: 0.45, roughness: 0.5 })
   const green = new THREE.MeshStandardMaterial({ color: 0x0f7a48, roughness: 0.55 })

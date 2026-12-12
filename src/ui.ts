@@ -47,6 +47,7 @@ import { cardNodes, checkCards } from './cards.ts'
 import { photoCardNodes, shareCardToX } from './photoCard.ts'
 import { districtMapNodes, farPlaceRows } from './regionMap.ts'
 import { SHOW_AIRPORT } from './metroRoute.ts'
+import { CAFE_NAME, SHOW_GRANT_CAFE } from './cafeFlag.ts'
 import { clubNodes, markPlate } from './stockClub.ts'
 import { KIT_USD, kitOwned, buyKit, makeup, setMakeup, LIPSTICK, BLUSH as BLUSH_SHADES, SHADOW, sampleSvg, LINER_SVG } from './makeup.ts'
 import { lookShot, newShootBatch, type Frame } from './lookShots.ts'
@@ -678,7 +679,7 @@ export function mountUi(
     const qh = el('div', 'td-qhead'); qh.append(el('b', '', 'Daily quests'), el('span', 'td-count', `${done} of ${tasks.length}`))
     const qbar = el('div', 'td-bar wide'); const qf = el('i'); qf.style.width = `${tasks.length ? Math.round(done / tasks.length * 100) : 0}%`; qbar.append(qf)
     wrap.append(qh, qbar)
-    const GO: Record<string, string> = { 'Pass a course': 'Campus', 'Gym set': 'Gym', 'Read the café': 'Grind Café', 'Post a bounty': 'Influencer row', 'Visit the Chain Atlas': 'Chain Atlas', 'Carbon desk': 'Carbon desk' }
+    const GO: Record<string, string> = { 'Pass a course': 'Campus', 'Gym set': 'Gym', 'Read the café': CAFE_NAME, 'Post a bounty': 'Influencer row', 'Visit the Chain Atlas': 'Chain Atlas', 'Carbon desk': 'Carbon desk' }
     const ICON: Record<string, string> = { 'Pass a course': '🎓', 'Gym set': '🏋️', 'Read the café': '☕', 'Post a bounty': '📣', 'Visit the Chain Atlas': '⛓️', 'Carbon desk': '🌱' }
     const list = el('div', 'td-quests')
     for (const task of tasks) {
@@ -1931,8 +1932,8 @@ export function mountUi(
         // and a small menu that looks after energy and hunger.
         const read = getSave().dailies.cafe
         const card = (head: string, sub: string, cls: string) => { const d = document.createElement('div'); d.className = cls; const b = document.createElement('strong'); b.textContent = head; const m = document.createElement('small'); m.textContent = sub; d.append(b, m); return d }
-        return renderSimple('Grind Café ☕', [
-          para('Coffee, a seat by the window, and today’s market talk. Learn to tell news from noise.'),
+        return renderSimple(SHOW_GRANT_CAFE ? 'Grind Café ☕' : 'McGrind coffee bar ☕', [
+          para(SHOW_GRANT_CAFE ? 'Coffee, a seat by the window, and today’s market talk. Learn to tell news from noise.' : 'Coffee, boba and a bite at the McGrind hatch, and today’s market talk. Learn to tell news from noise.'),
           para(`Today’s board · ${seasonLabel(seasonAt()).toLowerCase()} market`, 'kicker'),
           ...cafeBoard(seasonAt(), getSave().dailies.day).map(([h, m]) => card(h, m, 'cafe-news')),
           button(read ? 'Read today ✓' : 'I’ve read today’s board', read ? 'ghost' : 'primary', () => {

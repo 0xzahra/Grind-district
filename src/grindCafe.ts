@@ -8,7 +8,7 @@
 import * as THREE from 'three'
 import { placeGoods, TINTS, type Placed } from './groceries.ts'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { hallCrowd, standing, STUDENTS, ATTENDEES, type CrowdSpot } from './hallCrowd.ts'
+import { hallCrowd, standing, STUDENTS, ATTENDEES, type Cast, type CrowdSpot } from './hallCrowd.ts'
 import type { Obstacle } from './physics.ts'
 import { MCGRIND_GREEN } from './brandFronts.ts'
 import { houseplantMaterial, houseplantGeometry } from './trees.ts'
@@ -213,5 +213,75 @@ export function mcgrindPatio(doorX: number, doorZ: number, many: boolean): Built
   // Friends chatting outside, and one reading the hiring board.
   hallCrowd(people, [{ x: doorX + 2.2, z: doorZ + 3.2, yaw: 2.36 }, { x: doorX + 3.0, z: doorZ + 2.4, yaw: -0.79 }, { x: doorX + 6.4, z: doorZ + 1.0, yaw: -Math.PI / 2 }], STUDENTS.slice(1, 4), { cap: many ? 3 : 2, pose: 'stand' })
   obstacles.push({ kind: 'circle', x: doorX + 2.6, z: doorZ + 2.8, r: 0.6 })
+  return { group, obstacles, people }
+}
+
+/**
+ * McGrind's glass show window: two lit bays either side of the door (a painted view of the kitchen and display case
+ * behind steel-framed glass) and a take-away hatch on the right with a counter, two staff behind it and customers
+ * in front. The door at (cx, cz + d / 2) stays clear. Parts are merged per material and tapped through (ghost).
+ */
+export function mcgrindWindow(cx: number, cz: number, d: number, many: boolean): Built {
+  const group = new THREE.Group(); group.name = 'mcgrind-window'
+  const parts: Parts = new Map()
+  const face = cz + d / 2
+  const steel = std(0x1f2a26, 0.4, 0.6), cream = std(0xfff4dc, 0.6), green = std(0x0f7a48, 0.55), wood = std(0x8a5a36, 0.65)
+  const glass = new THREE.MeshStandardMaterial({ color: 0xdff5ea, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.16, depthWrite: false })
+  const view = (variant: number) => {
+    const t = tex(512, 320, (g) => {
+      const wall = g.createLinearGradient(0, 0, 0, 320); wall.addColorStop(0, '#fff1d2'); wall.addColorStop(1, '#f1d9a8'); g.fillStyle = wall; g.fillRect(0, 0, 512, 320)
+      g.fillStyle = MCGRIND_GREEN; g.fillRect(0, 214, 512, 106)
+      g.fillStyle = '#17f790'; g.fillRect(0, 210, 512, 6)
+      // pendant lamps with a warm glow
+      for (const lx of [90, 256, 422]) {
+        g.fillStyle = '#2a2a2a'; g.fillRect(lx - 1.5, 0, 3, 52)
+        const glow = g.createRadialGradient(lx, 66, 4, lx, 66, 70); glow.addColorStop(0, 'rgba(255,214,120,.95)'); glow.addColorStop(1, 'rgba(255,214,120,0)'); g.fillStyle = glow; g.fillRect(lx - 72, 0, 144, 140)
+        g.fillStyle = '#ffe3a3'; g.beginPath(); g.arc(lx, 62, 16, 0, Math.PI * 2); g.fill()
+      }
+      if (variant === 0) {
+        // shelves of cups and jars, and a coffee machine
+        g.fillStyle = '#6b3a1f'; g.fillRect(30, 118, 190, 7); g.fillRect(30, 168, 190, 7)
+        for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#fff4dc' : '#e9b872'; g.fillRect(40 + i * 22, 98, 14, 20); g.fillStyle = i % 3 ? '#e89ab0' : '#8a5a36'; g.fillRect(40 + i * 22, 148, 14, 20) }
+        g.fillStyle = '#b9c0c6'; g.fillRect(300, 120, 150, 90); g.fillStyle = '#23262a'; g.fillRect(318, 136, 40, 40); g.fillRect(392, 136, 40, 40); g.fillStyle = '#17f790'; g.fillRect(366, 140, 18, 8)
+      } else {
+        // a display case of fries, burgers and boba under a menu board
+        g.fillStyle = '#0f7a48'; g.fillRect(40, 70, 190, 70); g.strokeStyle = '#17f790'; g.lineWidth = 4; g.strokeRect(42, 72, 186, 66)
+        g.fillStyle = '#fff4dc'; g.font = '700 22px sans-serif'; g.fillText('COFFEE  BOBA', 56, 100); g.fillText('SMOOTHIES', 56, 128)
+        g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(270, 130, 200, 84); g.fillStyle = '#e2a24a'; for (let i = 0; i < 4; i++) g.fillRect(282 + i * 46, 168, 34, 34)
+        g.fillStyle = '#e89ab0'; for (let i = 0; i < 3; i++) g.fillRect(290 + i * 58, 140, 18, 28)
+      }
+    })
+    return new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: 0.7, roughness: 0.8 })
+  }
+  const bays = [{ x: cx - 2.9, hatch: false }, { x: cx + 2.9, hatch: true }]
+  const obstacles: Obstacle[] = []
+  bays.forEach((b, i) => {
+    const bw = 2.5, y0 = 0.95, bh = 1.65
+    put(parts, view(i), new THREE.PlaneGeometry(bw, bh), b.x, y0 + bh / 2, face + 0.04)
+    // steel frame, mullion and a cream sill under it
+    box(parts, steel, bw + 0.14, 0.07, 0.1, b.x, y0 - 0.04, face + 0.1); box(parts, steel, bw + 0.14, 0.07, 0.1, b.x, y0 + bh - 0.03, face + 0.1)
+    for (const sx of [-1, 1]) box(parts, steel, 0.07, bh + 0.1, 0.1, b.x + sx * (bw / 2 + 0.035), y0 - 0.05, face + 0.1)
+    box(parts, steel, 0.05, bh, 0.08, b.x, y0, face + 0.1)
+    box(parts, cream, bw + 0.3, 0.07, 0.3, b.x, y0 - 0.11, face + 0.16)
+    box(parts, green, bw + 0.3, 0.9, 0.06, b.x, 0.04, face + 0.03)
+    // glass: the whole bay on the left, only the upper half over the hatch on the right
+    const gh = b.hatch ? bh * 0.42 : bh
+    put(parts, glass, new THREE.PlaneGeometry(bw, gh), b.x, y0 + bh - gh / 2, face + 0.09)
+    if (b.hatch) {
+      box(parts, wood, bw + 0.2, 0.06, 0.62, b.x, 0.98, face + 0.62); box(parts, green, bw + 0.2, 0.98, 0.5, b.x, 0, face + 0.62)
+      for (const k of [-0.7, 0.1, 0.8]) { box(parts, cream, 0.2, 0.1, 0.2, b.x + k, 1.04, face + 0.62); cyl(parts, cream, 0.05, 0.04, 0.13, b.x + k + 0.3, 1.04, face + 0.55, 10) }
+      obstacles.push({ kind: 'box', x: b.x, z: face + 0.62, hx: bw / 2 + 0.1, hz: 0.3 })
+    } else obstacles.push({ kind: 'box', x: b.x, z: face + 0.2, hx: bw / 2 + 0.1, hz: 0.2 })
+  })
+  build(parts, group, false)
+  const people = new THREE.Group(); people.name = 'mcgrind-window-people'; group.add(people)
+  const crew = { bottom: 0x23262a, shoes: 0x1a1c1f }
+  const staff: Cast[] = [
+    { model: 'woman2', look: { ...crew, top: 0x0f7a48, skin: 0x8d5a3b, hair: 0x16110e } },
+    { model: 'man2', look: { ...crew, top: 0x0f7a48, skin: 0x5a3825, hair: 0x0e0c0b } },
+  ]
+  // Two staff at the hatch (facing the street), and customers waiting in front of it (facing the window).
+  hallCrowd(people, [{ x: cx + 2.35, z: face + 0.22, yaw: 0 }, { x: cx + 3.45, z: face + 0.22, yaw: 0 }], staff, { cap: many ? 2 : 1, pose: 'stand' })
+  hallCrowd(people, [{ x: cx + 1.9, z: face + 1.7, yaw: Math.PI }, { x: cx + 3.9, z: face + 1.5, yaw: Math.PI }, { x: cx - 2.4, z: face + 1.2, yaw: Math.PI }], [...STUDENTS.slice(0, 4)], { cap: many ? 3 : 2, pose: 'stand' })
   return { group, obstacles, people }
 }
