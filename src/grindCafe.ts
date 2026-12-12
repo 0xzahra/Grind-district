@@ -273,6 +273,26 @@ export function mcgrindWindow(cx: number, cz: number, d: number, many: boolean):
       obstacles.push({ kind: 'box', x: b.x, z: face + 0.62, hx: bw / 2 + 0.1, hz: 0.3 })
     } else obstacles.push({ kind: 'box', x: b.x, z: face + 0.2, hx: bw / 2 + 0.1, hz: 0.2 })
   })
+  // The door: a normal single door (1.3 m wide, 2.2 m high) in a steel frame with a glass transom, and solid green
+  // panels either side of it, so the opening between the two bays is no wider than a door (it used to be 3.3 m).
+  {
+    const dw = 1.3, dh = 2.2, top = 2.6, zf = face + 0.1
+    for (const sx of [-1, 1]) {
+      const px = cx + sx * (dw / 2 + 0.45)
+      box(parts, green, 0.9, top, 0.16, px, 0, face + 0.05)
+      box(parts, cream, 0.9, 0.16, 0.2, px, 0, face + 0.06)                    // cream kick plate
+      box(parts, steel, 0.9, 0.05, 0.2, px, top - 0.05, face + 0.06)
+      box(parts, steel, 0.05, top, 0.2, px + sx * 0.425, 0, face + 0.06)
+    }
+    for (const sx of [-1, 1]) box(parts, steel, 0.07, dh + 0.07, 0.14, cx + sx * (dw / 2 + 0.035), 0, zf)   // jambs
+    box(parts, steel, dw + 0.14, 0.07, 0.14, cx, dh, zf)                         // head
+    box(parts, steel, dw + 0.14, 0.05, 0.14, cx, top - 0.05, zf)
+    put(parts, glass, new THREE.PlaneGeometry(dw, top - dh - 0.12), cx, dh + 0.07 + (top - dh - 0.12) / 2, zf)   // transom
+    put(parts, glass, new THREE.PlaneGeometry(dw - 0.06, dh - 0.05), cx, (dh - 0.05) / 2 + 0.03, zf + 0.02)      // door leaf
+    box(parts, steel, dw - 0.06, 0.04, 0.05, cx, 0.4, zf + 0.04); box(parts, steel, dw - 0.06, 0.04, 0.05, cx, dh - 0.12, zf + 0.04)
+    box(parts, steel, 0.04, 0.55, 0.06, cx + dw / 2 - 0.14, 0.7, zf + 0.09)      // pull handle
+    box(parts, cream, dw + 0.5, 0.05, 0.5, cx, 0, face + 0.3)                    // threshold step
+  }
   build(parts, group, false)
   const people = new THREE.Group(); people.name = 'mcgrind-window-people'; group.add(people)
   const crew = { bottom: 0x23262a, shoes: 0x1a1c1f }
