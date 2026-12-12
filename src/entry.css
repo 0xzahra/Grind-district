@@ -411,3 +411,7 @@
 #entry .en-aizoom-links { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 16px; }
 #entry .en-aizoom-go { text-decoration: none; display: inline-block; text-align: center; }
 #entry .en-aizoom-mcp { color: #fff3cf; text-decoration: underline; text-underline-offset: 3px; font: 600 15px 'Outfit', sans-serif; }
+
+/* Zahra, 12 Dec: the credit is a quiet footer. Much smaller, still white, centred at the very bottom of the screen, below everything else. */
+#entry .en-company { position: fixed; left: 50%; bottom: max(6px, env(safe-area-inset-bottom)); transform: translateX(-50%); margin: 0; width: max-content; max-width: calc(100vw - 120px); text-align: center; z-index: 6; pointer-events: none; font: 500 9px/1.2 'Outfit', 'Inter Variable', system-ui, sans-serif; letter-spacing: .03em; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.85); }
+@media (max-width: 720px) { #entry .en-card { padding-bottom: calc(max(12px, env(safe-area-inset-bottom)) + 16px); } #entry .en-company { margin: 0; font-size: 9px; } }

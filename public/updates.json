@@ -1091,6 +1091,12 @@
       "body": "A glass hall south-west of the plaza, where the Builders Hub building stood (the Builders Hub is still in the menu), with a block for every blockchain and the Chain Atlas inside it. Tap a block to see that chain's price, then read its page. Visitors and a guide walk the hall.",
       "go": "place:Chain Gallery",
       "push": false
+    },
+    {
+      "id": "u1212-credit-small",
+      "title": "A quieter credit line",
+      "body": "The company line on the opening screen is smaller and sits at the very bottom.",
+      "push": false
     }
   ]
 }
