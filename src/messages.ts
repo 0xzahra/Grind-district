@@ -1,5 +1,6 @@
 // Direct messages (GDD §9 "full messaging"): a Messages tab in the Control Centre, threads per player,
 // notifications merged into the Control Centre inbox. Server: /api/messages (Privy-verified, service role only).
+import { badgeIfHuman } from './humanCheck.ts'
 const CLAIMED_KEY = 'gd.privy.username'
 const accessToken = async () => (await import('./login.ts')).accessToken()
 const openLogin = (notice = '') => void import('./login.ts').then((m) => m.openLogin(notice))
@@ -294,7 +295,8 @@ export async function openThread(withUser: string): Promise<void> {
   const back = el('button', '‹', 'dm2-back'); back.type = 'button'; back.setAttribute('aria-label', 'All messages'); back.onclick = () => void openInbox()
   const who = el('button', '', 'dm2-who'); who.type = 'button'; who.setAttribute('aria-label', `@${u}'s profile`); who.onclick = () => void openProfile(u)
   const meta = el('span', '', 'dm2-meta')
-  meta.append(el('b', name), el('small', here ? 'Online now' : r.data.peer?.seen ? `Last seen ${ago(r.data.peer.seen).toLowerCase() === 'yesterday' ? 'yesterday' : ago(r.data.peer.seen)}` : `@${u}`, here ? 'on' : ''))
+  const nameB = el('b', name); badgeIfHuman(nameB, u, true)
+  meta.append(nameB, el('small', here ? 'Online now' : r.data.peer?.seen ? `Last seen ${ago(r.data.peer.seen).toLowerCase() === 'yesterday' ? 'yesterday' : ago(r.data.peer.seen)}` : `@${u}`, here ? 'on' : ''))
   who.append(avatar(u, name, r.data.peer?.char ?? null, 42, !!here), meta)
   head.append(back, who)
   const log = el('ol', '', 'dm-log dm2-log')
@@ -841,7 +843,8 @@ export async function openProfile(username: string): Promise<void> {
   }
   const dot = el('span', '', `pf2-dot${here ? ' on' : ''}`); pic.append(dot)
   const who = el('div', '', 'pf2-who')
-  who.append(el('h2', p.name || `@${u}`), el('p', `@${u}`, 'pf2-handle'))
+  const h2 = el('h2', p.name || `@${u}`); badgeIfHuman(h2, u)
+  who.append(h2, el('p', `@${u}`, 'pf2-handle'))
   who.append(el('p', here ? 'Online now · in the city' : p.seen ? `Last seen ${when(p.seen)}` : 'Offline', `pf2-status${here ? ' on' : ''}`))
   const badges = el('div', '', 'pf2-badges')
   const badge = (t: string, cls = '') => badges.append(el('span', t, `pf2-badge ${cls}`))

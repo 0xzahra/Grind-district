@@ -6698,3 +6698,7 @@ html[data-ui='light'] .dish-text b { color: #17140e; } html[data-ui='light'] .di
 .sheet-card .town-person em.npc-pill { background: rgba(217, 178, 106, 0.18); color: #d9b26a; }
 html[data-ui='light'] .npc-pill, html[data-ui='light'] .sheet-card .town-person em.npc-pill { background: rgba(138, 106, 44, 0.12); color: #7a5a1c; border-color: rgba(138, 106, 44, 0.45); }
 html[data-ui='light'] body #npc-card .npc-role { color: #8a6a2c !important; }
+/* Verified human: a gold check mark beside a real player's name (api/_human.ts). Guests and NPCs never get it. */
+.human-badge { display: inline-flex; align-items: center; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 800; font-style: normal; letter-spacing: 0.02em; line-height: 1.5; vertical-align: middle; background: rgba(233, 190, 90, 0.18); color: #e9be5a; border: 1px solid rgba(233, 190, 90, 0.55); white-space: nowrap; }
+.human-badge.compact { padding: 0 5px; font-size: 10.5px; }
+html[data-ui='light'] .human-badge { background: rgba(138, 106, 44, 0.12); color: #7a5a1c; border-color: rgba(138, 106, 44, 0.5); }

@@ -3485,7 +3485,7 @@ const apiAgents = createRemoteAgents(scene)
         const peer = net.nearestPeer(pos.x, pos.z, 2.8)
         if (peer) {
           const named = peer.username && peer.username !== 'guest'
-          passCard.update({ key: `p:${peer.id}`, kind: 'player', name: peer.name || (named ? `@${peer.username}` : 'Guest'), sub: named ? `@${peer.username}` : 'Playing as a guest', line: 'In the city now · say hi', hue: 42, open: () => void openPeer(peer) })
+          passCard.update({ key: `p:${peer.id}`, kind: 'player', name: peer.name || (named ? `@${peer.username}` : 'Guest'), sub: named ? `@${peer.username}` : 'Playing as a guest', extra: named ? import('./humanCheck.ts').then((h) => h.isHuman(peer.username)).then((ok) => (ok ? '✓ Verified human' : null)).catch(() => null) : undefined, line: 'In the city now · say hi', hue: 42, open: () => void openPeer(peer) })
         } else {
           const npc = crowd.nearInfo(pos.x, pos.z, 2.4)
           if (npc) passCard.update({
