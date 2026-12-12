@@ -353,3 +353,11 @@
 /* Step 4 (12 Dec): one credit line, white, a little bolder */
 #entry .en-company { margin: 14px 0 0; font: 600 12.5px/1.4 'Outfit', 'Inter Variable', system-ui, sans-serif; letter-spacing: .02em; color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.6); }
 @media (max-width: 600px) { #entry .en-company { margin: 10px 0 0; font-size: 12px; } }
+
+/* Item 1 (12 Dec): the sample certificate floats with a slow, gentle bob and sway. Tap still opens it full size. */
+#entry .en-cert { --tilt: perspective(900px) rotateY(-12deg) rotateZ(-2.5deg); transform: var(--tilt); animation: en-bob 5.5s ease-in-out infinite alternate; transition: filter .2s; }
+@keyframes en-bob { from { transform: var(--tilt) translateY(0) rotateZ(-.6deg); } to { transform: var(--tilt) translateY(-12px) rotateZ(.8deg); } }
+#entry .en-cert:hover, #entry .en-cert:focus-visible { animation-play-state: paused; filter: brightness(1.06); }
+#entry .en-cert:focus-visible { outline: 2px solid #fff3cf; outline-offset: 4px; border-radius: 10px; }
+@media (max-width: 600px) { #entry .en-cert { --tilt: perspective(1100px) rotateY(-5deg); } }
+@media (prefers-reduced-motion: reduce) { #entry .en-cert { animation: none; } }
