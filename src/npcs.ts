@@ -10,6 +10,9 @@ import { createDrone, spinDrone } from './drones.ts'
 import type { Obstacle } from './physics.ts'
 import { PLAZA_BENCH_LEN, benchSlots, createSeating, kioskSeats, plazaSeats, workoutSpots, type Seat } from './seating.ts'
 
+/** NPCs show an "NPC" tag and their role, never a level. Friendship levels stay in the code, hidden (set true to bring them back). */
+export const SHOW_NPC_LEVELS = false
+
 type Person = {
   avatar: Avatar
   sim: CitizenSim
@@ -75,7 +78,7 @@ function robot(): { object: THREE.Group; x: number; z: number } {
   antenna.position.y = 1.48
   const tip = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), mint)
   tip.position.y = 1.64
-  root.add(body, head, eye, antenna, tip, label('Unit 4', 'Agent'))
+  root.add(body, head, eye, antenna, tip, label('Unit 4', 'NPC, Agent'))
   // Upgrade to the three.js RobotExpressive model (CC0, Tomás Laulhé) with walk animation once loaded.
   // The model is 450 KB: it loads once the city is on screen (the box robot stands in until then), so it never
   // delays the district opening.

@@ -61,7 +61,7 @@ import { setLookRenderer } from './lookShots.ts'
 import { createStreetProps } from './props.ts'
 import { createStreetscape } from './streetscape.ts'
 import { applyPrefs } from './prefs.ts'
-import { createCrowd, label as nameLabel, type CrowdInfo } from './npcs.ts'
+import { createCrowd, label as nameLabel, SHOW_NPC_LEVELS, type CrowdInfo } from './npcs.ts'
 import { CITIZENS } from './citizens.ts'
 import { blocked, CITY_LIMIT, PLAYER_R, resolveCollision, walkable, walkPockets, type Obstacle } from './physics.ts'
 import { autoPerformance, integratedGpu, liteOn, noteGpu, noteStruggling, setLiteNow } from './deviceTier.ts'
@@ -414,7 +414,7 @@ const apiAgents = createRemoteAgents(scene)
   const ZAHRA_REST = -0.35
   ada.rotation.y = ZAHRA_REST
   {
-    const tag = nameLabel('Zahra', 'Campus mentor')
+    const tag = nameLabel('Zahra', 'NPC, Campus mentor')
     tag.position.y = 2.25
     ada.add(tag)
   }
@@ -2267,7 +2267,11 @@ const apiAgents = createRemoteAgents(scene)
   const showNpcCard = (n: { name: string; trait: string; routine: string; doing: string }) => {
     npcCard?.remove()
     const c = document.createElement('div'); c.id = 'npc-card'; c.setAttribute('role', 'status')
-    const h = document.createElement('strong'); h.textContent = `${n.name} · city resident · ${n.trait}`
+    const h = document.createElement('strong'); h.className = 'npc-head'; h.textContent = n.name
+    // An NPC tag and their role instead of a level, so a resident never reads as a real player.
+    const pill = document.createElement('span'); pill.className = 'npc-pill'; pill.textContent = 'NPC'
+    const role = document.createElement('span'); role.className = 'npc-role'; role.textContent = n.trait
+    h.append(pill, role)
     const d = document.createElement('div'); d.className = 'npc-doing'; d.textContent = n.doing
     // Career mentors say so on the card: tap them for a tip and the lesson they would set you next.
     void import('./residentProfile.ts').then((rp) => { const label = rp.mentorLabel(n.trait); if (label && c.isConnected) { const m = document.createElement('div'); m.className = 'npc-mentor'; m.textContent = `${label} · tap them for a tip`; h.after(m) } })
@@ -2277,7 +2281,7 @@ const apiAgents = createRemoteAgents(scene)
     let hide = window.setTimeout(() => { c.remove(); if (npcCard === c) npcCard = null }, 6000)
     void import('./town.ts').then((town) => {
       if (!c.isConnected) return
-      const f = document.createElement('div'); f.className = 'npc-friend'; f.textContent = town.friendLine(n.name)
+      const f = document.createElement('div'); f.className = 'npc-friend'; f.textContent = town.friendLine(n.name); if (!SHOW_NPC_LEVELS) f.hidden = true
       const row = document.createElement('div'); row.className = 'npc-acts'
       const act = (label: string, run: () => { ok: boolean; message: string }) => {
         const b = document.createElement('button'); b.type = 'button'; b.textContent = label
@@ -3485,7 +3489,7 @@ const apiAgents = createRemoteAgents(scene)
         } else {
           const npc = crowd.nearInfo(pos.x, pos.z, 2.4)
           if (npc) passCard.update({
-            key: `n:${npc.name}`, kind: 'npc', name: npc.name, sub: `City resident · ${npc.trait}`, line: npc.doing, hue: (npc.seed * 47) % 360,
+            key: `n:${npc.name}`, kind: 'npc', name: npc.name, sub: npc.trait, line: npc.doing, hue: (npc.seed * 47) % 360,
             open: () => openResident(npc),
             extra: import('./residentProfile.ts').then((m) => m.mentorLabel(npc.trait)).catch(() => null),
           })

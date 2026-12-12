@@ -15,7 +15,7 @@
 // slot, so the same moment always plays out the same way: nothing is rolled when you press a button.
 // Stored per save slot beside the save (save format unchanged).
 import { slotKey, getSave, earnCash, spendInGame, addReputation } from './state.ts'
-import { RESIDENTS } from './npcs.ts'
+import { RESIDENTS, SHOW_NPC_LEVELS } from './npcs.ts'
 import { socialised } from './needs.ts'
 
 export type BizKind = 'juice' | 'sweets' | 'books' | 'salon' | 'print'
@@ -205,7 +205,7 @@ function residentsList(h: H): HTMLElement {
   for (const r of [...RESIDENTS].sort((a, b) => levelOf(b.name) - levelOf(a.name) || walletOf(b.name) - walletOf(a.name))) {
     const row = el('div', 'town-person')
     const lvl = levelOf(r.name)
-    row.append(el('b', '', r.name), el('span', '', r.trait), el('em', `lv${lvl}`, LEVELS[lvl]), el('i', '', `$${Math.round(walletOf(r.name))}`))
+    row.append(el('b', '', r.name), el('span', '', r.trait), SHOW_NPC_LEVELS ? el('em', `lv${lvl}`, LEVELS[lvl]) : el('em', 'npc-pill', 'NPC'), el('i', '', `$${Math.round(walletOf(r.name))}`))
     box.append(row)
   }
   void h

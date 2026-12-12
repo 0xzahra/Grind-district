@@ -6690,3 +6690,11 @@ html[data-ui='light'] .dish-text b { color: #17140e; } html[data-ui='light'] .di
 .sp-sol-price b { margin-left: 4px; }
 .sp-up { color: #7fd99a; }
 .sp-down { color: #ff8a80; }
+/* NPC tag: residents show "NPC" and their role instead of a level, so they never read as real players. */
+.npc-pill { display: inline-block; flex: 0 0 auto; font-style: normal; font-size: 10.5px; font-weight: 800; letter-spacing: 0.06em; line-height: 1.5; padding: 0 7px; border-radius: 999px; background: rgba(217, 178, 106, 0.18); color: #d9b26a; border: 1px solid rgba(217, 178, 106, 0.45); vertical-align: middle; text-transform: none; }
+#npc-card .npc-head { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+#npc-card .npc-role { font-weight: 600; font-size: 12.5px; color: #d9b26a; }
+#gd-modal .rp-kick { display: flex; align-items: center; gap: 8px; }
+.sheet-card .town-person em.npc-pill { background: rgba(217, 178, 106, 0.18); color: #d9b26a; }
+html[data-ui='light'] .npc-pill, html[data-ui='light'] .sheet-card .town-person em.npc-pill { background: rgba(138, 106, 44, 0.12); color: #7a5a1c; border-color: rgba(138, 106, 44, 0.45); }
+html[data-ui='light'] body #npc-card .npc-role { color: #8a6a2c !important; }
