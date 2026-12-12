@@ -75,6 +75,10 @@ function pick(gender: 'f' | 'm', want2 = 'en'): SpeechSynthesisVoice | undefined
 /** The voice is clearly a man's by its name (many phones only name voices by language). */
 const manlyName = (v: SpeechSynthesisVoice | undefined) => !!v && MALE.test(v.name) && !/female|woman/i.test(v.name)
 
+/** A computer with no spoken voices at all (Linux Chrome has none): the device voice would stay silent, and asking it to
+ *  speak would also cut off the recorded line that is playing. Phones are left alone (their list can load late). */
+const noDeviceVoice = (): boolean => { try { if (!all.length) load(); return !all.length && !matchMedia('(pointer: coarse)').matches } catch { return false } }
+
 const duck = duckMusic
 
 /** Play one of Zahra's recorded lines (English, or a native recording of a translated line). If the clip cannot
@@ -110,7 +114,7 @@ export function speak(text: string, who: { gender: 'f' | 'm'; seed?: number; voi
 }
 /** Say a line with the phone's own voice (`want2` is the language, two letters). */
 function speakDevice(text: string, who: { gender: 'f' | 'm'; seed?: number; voice?: 'zahra' }, want2: string): void {
-  if (!voicesOn()) return
+  if (!voicesOn() || noDeviceVoice()) return
   const name = who.voice ?? 'person'
   try {
     stopSpeaking()
@@ -152,7 +156,7 @@ export function voiceFor(text: string, who: { voice?: 'zahra' } = {}): 'clip' | 
   if (!clipsOn() || !text.trim()) return 'none'
   if (!isEnglish() && untranslated(text)) return 'none'
   if (ZAHRA_RECORDED && who.voice === 'zahra' && ZAHRA_CLIPS.has(clipKey(text))) return 'clip'
-  return voicesOn() ? 'device' : 'none'
+  return voicesOn() && !noDeviceVoice() ? 'device' : 'none'
 }
 const fetched = new Set<string>()
 let queue: Promise<unknown> = Promise.resolve()

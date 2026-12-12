@@ -813,8 +813,12 @@ const apiAgents = createRemoteAgents(scene)
       calm = busy() ? 0 : calm + 1
       if (calm < 2) { window.setTimeout(tryNow, 1000); return }
       tourWaiting = false
+      const asked = tourAsked
       tourAsked = false
-      mentor.tour()
+      // Zahra has already welcomed a player who closed the intro card, so the walk-through starts at how to move
+      // (it used to introduce her a second time, in a voice with no recording). A tour asked for starts at the top.
+      const welcomed = (() => { try { return localStorage.getItem('gd.introSeen') === '1' || getSave().seenIntro } catch { return false } })()
+      mentor.tour(!force && !asked && welcomed ? 1 : 0)
     }
     tryNow()
   }
