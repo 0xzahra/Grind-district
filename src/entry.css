@@ -302,3 +302,5 @@
 @media (max-width: 600px) { #entry .en-company { margin: 12px 0 0; font-size: 11px; } }
 /* Zahra, 12 Dec: no ™ next to the name yet. Hidden, kept in code; the element carries the hidden attribute. */
 #entry .en-tm[hidden] { display: none !important; }
+/* Copyright line above the ZU LABS credit on the opening screen */
+#entry .en-company .en-copy { display: block; }
