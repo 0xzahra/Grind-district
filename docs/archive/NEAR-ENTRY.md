@@ -29,7 +29,7 @@ Baseline: commit [`39a1707`](https://github.com/0xzahra/Grind-district/commit/39
 | Needs, Grind Pass, season, makeup kit and wardrobe saved to the account | [`d35292e`](https://github.com/0xzahra/Grind-district/commit/d35292e) |
 | Speed: panels open in under 0.3 s on a slow phone; lighter title screen | [`2777cf3`](https://github.com/0xzahra/Grind-district/commit/2777cf3) [`82ff5f3`](https://github.com/0xzahra/Grind-district/commit/82ff5f3) |
 
-Not part of the NEAR entry: the Base top-up (built before 1 Nov, Solidity in `contracts/` with an internal review in `contracts/AUDIT.md`) and the Stockholders' Club ([`BASE-STOCKS.md`](BASE-STOCKS.md)), a Base feature.
+Not part of the NEAR entry: the Base top-up (built before 1 Nov, Solidity in `contracts/` with an internal review in `contracts/AUDIT.md`) and the Stockholders' Club ([`BASE-STOCKS.md`](../BASE-STOCKS.md)), a Base feature.
 
 ## Certificate NFTs
 
