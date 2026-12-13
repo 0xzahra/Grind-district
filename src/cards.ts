@@ -71,7 +71,7 @@ export function checkCards(visited?: string): Card[] {
     window.setTimeout(() => addReputation(5, `Reputation: ${SETS[set].label} set complete`, 'Every card in the set collected.'), 60)
   }
   write(s)
-  toast(fresh.length === 1 ? `New card: ${fresh[0]!.title}.` : `${fresh.length} new cards: ${fresh.map((c) => c.title).join(', ')}.`)
+  if (!document.body.classList.contains('sheet-open')) toast(fresh.length === 1 ? `New card: ${fresh[0]!.title}.` : `${fresh.length} new cards: ${fresh.map((c) => c.title).join(', ')}.`)
   return fresh
 }
 export const cardsHeld = (): number => Object.keys(read().got).length

@@ -14,7 +14,7 @@ import { facetMap, paintFacets } from './facets.ts'
 import { createTrees, foliageMaterial } from './trees.ts'
 import { groundDetail, INTERLOCK, INTERLOCK_EDGE } from './groundDetail.ts'
 import { marketFront, mcgrindFront } from './brandFronts.ts'
-import { grindCafe, mcgrindPatio, mcgrindWindow } from './grindCafe.ts'
+import { grindCafe, mcgrindDining, mcgrindPatio, mcgrindWindow } from './grindCafe.ts'
 import { CAFE_NAME, SHOW_GRANT_CAFE } from './cafeFlag.ts'
 import { buildGrandMosque, MASJID } from './grandMosque.ts'
 import { GALLERY_CX, GALLERY_CZ, GALLERY_D, GALLERY_DOOR_AT, GALLERY_W, SHOW_BUILDERS_HUB_BUILDING, inGallery } from './galleryPlan.ts'
@@ -431,12 +431,12 @@ export function createWorld(options: {
   if (!SHOW_GRANT_CAFE) {
     // The Grind Café is merged into McGrind: a glass show window with a coffee hatch (the café's menu and daily board
     // are served there), and the terrace runs on across the old café plot. Set SHOW_GRANT_CAFE for the old pavilion.
-    const win = mcgrindWindow(mcg.x, mcg.z, 7, !liteOn())
+    const win = mcgrindWindow(-28, -53, 7, !liteOn())
     scene.add(win.group)
     nearOnly.push({ o: win.people, x: mcg.x + 2, z: mcg.z + 4, r: 42 })
     obstacles.push(...win.obstacles)
     reserved.push({ kind: 'box', x: -16, z: -54, hx: 4 + 1.8, hz: 3.5 + 1.8 })
-    const terrace = mcgrindPatio(-14, -53, !liteOn())
+    const terrace = mcgrindDining(!liteOn())
     scene.add(terrace.group)
     nearOnly.push({ o: terrace.people, x: -14, z: -50, r: 42 })
     obstacles.push(...terrace.obstacles)
@@ -944,7 +944,9 @@ export function createWorld(options: {
     legR.position.set(0.52, 0.23, 0)
     group.add(seat, back, legL, legR)
     scene.add(group)
-    obstacles.push({ kind: 'circle', x, z, r: 0.72 })
+    for (const d of [-0.51, 0, 0.51]) obstacles.push({
+      kind: 'circle', x: x + d * Math.cos(group.rotation.y), z: z - d * Math.sin(group.rotation.y), r: 0.36,
+    })
   }
   for (const angle of [Math.PI / 4, (3 * Math.PI) / 4, (5 * Math.PI) / 4, (7 * Math.PI) / 4]) {
     addBench(Math.cos(angle) * 6.6, Math.sin(angle) * 6.6)

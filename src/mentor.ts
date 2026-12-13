@@ -1,26 +1,15 @@
-// Zahra, the Campus mentor: the first lesson happens in the street, not in a quiz app.
-// A few short cards (one or two sentences each), then two quick questions, then the pass files to the CV
-// through the same submitCourse() as the Campus panel, so save, certificate and CV data are unchanged.
-import { recordLessonDay } from './lessonStreak.ts'
+// Campus and the Learn tab share the same feed, exercises and certificate flow.
+import { COURSES } from './courses.ts'
 import { speak, stopSpeaking } from './speech.ts'
-import { COURSES, type Course } from './courses.ts'
-import { getSave, submitCourse, slotKey, type CourseResult } from './state.ts'
-import { SKILL_META, type SkillId } from './logic.ts'
+import { getSave, slotKey } from './state.ts'
+import { type SkillId } from './logic.ts'
 import { nextMission } from './worlds.ts'
-import { track } from './track.ts'
-import { FIRST_CARDS, PLACEMENT, TOUR, LINES, biteCards } from './mentorLines.ts'
+import { TOUR, LINES, biteCards } from './mentorLines.ts'
 export { biteCards }
 
-const QUICK = 2
-
-// Placement: Zahra asks three quick questions once. Normie (beginner) starts with the basics lesson;
-// Homie (already knows the space) gets the label, but everyone plays World 1 from the start.
-// Stored per save slot beside the save (not inside it), so save and account formats are unchanged.
 export type Level = 'normie' | 'homie'
 const levelKey = () => `${slotKey()}.level`
 export function getLevel(): Level | null { try { const v = localStorage.getItem(levelKey()); return v === 'homie' || v === 'normie' ? v : null } catch { return null } }
-function setLevel(l: Level): void { try { localStorage.setItem(levelKey(), l) } catch { /* private mode */ } }
-/** Everyone starts at World 1 (Homie is a label only); this is just the next mission on the path. */
 export function advancedNext(): SkillId | undefined { return nextMission() }
 
 
@@ -96,96 +85,9 @@ export function createMentorCard(hooks: MentorHooks) {
   const btn = (text: string, cls: string, on: () => void) => { const b = h('button', `mentor-btn ${cls}`, text); b.type = 'button'; b.onclick = on; return b }
 
   const start = (id: SkillId) => {
-    const course: Course | undefined = COURSES.find((c) => c.id === id)
-    if (!course) return
     if (getSave().skills[id]?.passed) return
-    const cards = FIRST_CARDS[id] ?? biteCards(course.paragraphs).slice(0, 4)
-    const qs = course.questions.slice(0, QUICK)
-    const total = cards.length + qs.length
-    const picks: number[] = course.questions.map((q) => q.answer)
-    open = true
-    hooks.face?.()
-    root.hidden = false
-    document.body.classList.add('mentor-on')
-    try { if (!localStorage.getItem('gd.firstCourseStarted')) localStorage.setItem('gd.firstCourseStarted', '1') } catch { /* private mode */ }
-    track('course_start', { course: id, first: true, where: 'mentor' })
-
-    const total0 = total
-    const placement = (qi: number, right: number) => {
-      const q = PLACEMENT[qi]!
-      const [head, dots] = shell(`Quick check ${qi + 1} of ${PLACEMENT.length} · Normie or Homie?`, PLACEMENT.length, qi)
-      const list = h('div', 'mentor-choices')
-      q.choices.forEach((choice, ci) => list.append(btn(choice, 'choice', () => {
-        const r = right + (ci === q.answer ? 1 : 0)
-        if (qi + 1 < PLACEMENT.length) { placement(qi + 1, r); return }
-        const lvl: Level = r >= 2 ? 'homie' : 'normie'
-        setLevel(lvl)
-        track('course_start', { course: id, placement: lvl, score: r })
-        if (lvl === 'normie') { showCard(1); return }
-        homie()
-      })))
-      root.replaceChildren(head, dots, h('p', 'mentor-say', q.prompt), list)
-    }
-    const homie = () => {
-      const adv = advancedNext()
-      const [head] = shell('You placed as a Homie', total0, 0)
-      const nav = h('div', 'mentor-nav')
-      if (adv === id) nav.append(btn('Start learning', 'primary', () => showCard(1)))
-      else if (adv) nav.append(btn(`Continue: ${SKILL_META[adv].title}`, 'primary', () => { close(); hooks.fullLesson(adv) }))
-      root.replaceChildren(head, h('p', 'mentor-say', adv ? LINES.homie : LINES.homieDone), nav)
-    }
-    const intro = () => {
-      const [head, dots] = shell('Campus mentor', total0, 0)
-      const nav = h('div', 'mentor-nav')
-      nav.append(btn("I'm new", 'ghost', () => { setLevel('normie'); showCard(1) }), btn('Test me (3 questions)', 'primary', () => placement(0, 0)))
-      root.replaceChildren(head, dots, h('p', 'mentor-say', LINES.intro), nav)
-    }
-    const showCard = (i: number) => {
-      const [head, dots] = shell(`Campus mentor · ${SKILL_META[id].title}`, total, i)
-      const nav = h('div', 'mentor-nav')
-      if (i > 0) nav.append(btn('Back', 'ghost', () => showCard(i - 1)))
-      nav.append(btn(i === cards.length - 1 ? 'Ask me' : 'Next', 'primary', () => (i + 1 < cards.length ? showCard(i + 1) : showQ(0))))
-      root.replaceChildren(head, dots, h('p', 'mentor-say', cards[i]!), nav)
-      ;(nav.lastElementChild as HTMLButtonElement | null)?.focus({ preventScroll: true })
-    }
-    const showQ = (qi: number) => {
-      const q = qs[qi]!
-      const [head, dots] = shell(`Quick question ${qi + 1} of ${qs.length}`, total, cards.length + qi)
-      const result = h('p', 'mentor-hint')
-      const list = h('div', 'mentor-choices')
-      q.choices.forEach((choice, ci) => list.append(btn(choice, 'choice', () => {
-        if (ci !== q.answer) { result.textContent = `Not quite. ${q.hint} Try again, it is free.`; return }
-        picks[course.questions.indexOf(q)] = ci
-        // A short reaction, then straight on (about a second): no screen change while she says it.
-        result.textContent = qi % 2 ? 'Yes, exactly.' : 'Nice, that is it.'
-        list.querySelectorAll('button').forEach((b) => { (b as HTMLButtonElement).disabled = true })
-        window.dispatchEvent(new CustomEvent('gd:gesture', { detail: 'nod' }))
-        window.setTimeout(() => { if (!root.contains(list)) return; if (qi + 1 < qs.length) showQ(qi + 1); else pass() }, 900)
-      })))
-      root.replaceChildren(head, dots, h('p', 'mentor-say', q.prompt), list, result)
-    }
-    const pass = () => {
-      // The remaining exercises stay in the full Campus lesson; the in-world first lesson only asks two.
-      const first = !Object.values(getSave().skills).some((x) => x?.passed)
-      const outcome: CourseResult = submitCourse(id, picks)
-      const [head] = shell('Lesson passed', total, total)
-      if (outcome.ok) {
-        recordLessonDay()
-        if (outcome.rankedUp) hooks.onRank()
-        hooks.toast(`${SKILL_META[id].title} filed to your CV.${outcome.stipend ? ' +$25 practice funds.' : ''}`)
-        // The payoff, at once: the CV with this course on it, and the certificate on top (share, download, mint).
-        if (first && hooks.showProof) { close(); hooks.showProof(id, true); return }
-      }
-      const nav = h('div', 'mentor-nav')
-      nav.append(btn('Read the full lesson', 'ghost', () => { close(); hooks.fullLesson(id) }))
-      if (outcome.ok && hooks.showProof) nav.append(btn('See certificate', 'ghost', () => { close(); hooks.showProof?.(id, false) }))
-      nav.append(btn('What next?', 'primary', () => { close(); hooks.next() }))
-      root.replaceChildren(head, h('p', 'mentor-say', LINES.pass), nav)
-    }
-    const lvl = getLevel()
-    if (lvl === 'homie') homie()
-    else if (lvl === 'normie') showCard(0)
-    else intro()
+    close()
+    hooks.fullLesson(id)
   }
   /** `from` is the card to start on: 1 skips the welcome card when the intro card has already welcomed the player. */
   const tour = (from = 0) => {
@@ -252,7 +154,7 @@ export function createMentorCard(hooks: MentorHooks) {
     root.hidden = false
     document.body.classList.add('mentor-on')
     const next = nextMission()
-    const due = next && !getSave().skills[next]?.passed && (FIRST_CARDS[next] || COURSES.some((c) => c.id === next))
+    const due = next && !getSave().skills[next]?.passed && COURSES.some((c) => c.id === next)
     const fresh = !Object.values(getSave().skills).some((x) => x?.passed)
     const [head] = shell(fresh ? 'Campus guide · start here' : 'Campus guide', 0, 0)
     const nav = h('div', 'mentor-nav')

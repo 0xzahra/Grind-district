@@ -760,7 +760,7 @@ export function upgradeToHuman(avatar: ShrimpAvatar, model: HumanModel, opts: { 
         // foot a few centimetres under the street (or over it). Lift or lower the hips so the lower foot rests where
         // it does in the figure's own standing pose. Seated, swimming and dancing poses are left as they are.
         if (plant && !root.userData.dance && person.position.y === 0 && person.rotation.x === 0) {
-          plant.hips.updateMatrixWorld(true)
+          plant.hips.updateWorldMatrix(true, true)
           let low = Infinity
           for (const [bone, rest] of plant.feet) { tmpFoot.setFromMatrixPosition(bone.matrixWorld); person.worldToLocal(tmpFoot); low = Math.min(low, tmpFoot.y - rest) }
           if (Number.isFinite(low)) {

@@ -139,3 +139,27 @@ export function blocked(obstacles: readonly Obstacle[], x: number, z: number, ra
   }
   return false
 }
+
+/** Keep a held stick moving past a round kiosk, tree or pedestrian. Pick the
+ * nearer tangent, including when the stick points exactly through the centre. */
+export function steerAround(pos: Vec, velocity: Vec, nearby: readonly Obstacle[]): void {
+  const speed = Math.hypot(velocity.x, velocity.z)
+  if (speed < 0.1) return
+  let nearest = 0.24
+  let turnX = velocity.x, turnZ = velocity.z
+  for (const o of nearby) {
+    if (o.kind !== 'circle') continue
+    const dx = pos.x - o.x, dz = pos.z - o.z
+    const distance = Math.hypot(dx, dz)
+    const gap = distance - o.r - PLAYER_R
+    if (gap >= nearest || distance < 0.001 || dx * velocity.x + dz * velocity.z >= 0) continue
+    const tangent = (velocity.x * dz - velocity.z * dx) / distance
+    if (Math.abs(tangent) >= speed * 0.72) continue
+    nearest = gap
+    const slide = (tangent < 0 ? -1 : 1) * speed * 0.72 / distance
+    turnX = dz * slide
+    turnZ = -dx * slide
+  }
+  velocity.x = turnX
+  velocity.z = turnZ
+}
