@@ -5,13 +5,14 @@ import { getSave } from './state.ts'
 import { RANKS, SKILL_META, type SkillId } from './logic.ts'
 import { openCertificate } from './certs.ts'
 import { courseArt } from './courseArt.ts'
-import { WORLDS, worldOpen, worldDone, lockReason, worldLockText, nextMission, worldOf, badges, scamShield } from './worlds.ts'
+import { PATH_LESSONS, WORLDS, worldOpen, worldDone, lockReason, worldLockText, nextMission, worldOf, badges, scamShield } from './worlds.ts'
 import { EARNING_MAP, EARNING_WARNING } from './worldCourses.ts'
 
 /** World 5's browsable Earning Map: four groups, each branch expands to its list. */
-function earningMap(): HTMLElement {
+function earningMap(link: HTMLElement): HTMLElement {
   const box = h('details', 'lx-map')
   box.append(h('summary', '', '🗺️ Open the Earning Map · Money · Skills · Time · Builder'))
+  box.append(link)
   for (const g of EARNING_MAP) {
     const grp = h('details', 'lx-map-g'); grp.append(h('summary', '', `${g.group} — ${g.note}`))
     for (const [name, items] of g.branches) {
@@ -40,8 +41,16 @@ export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () =>
   const root = h('div', 'lx')
   const passed = (id: SkillId) => Boolean(s.skills[id]?.passed)
   // Count what is on the path: the old World 1 sorting check is off it, so it is not counted.
-  const onPath = COURSES.filter((c) => c.id !== 'w1Boss')
-  const done = onPath.filter((c) => passed(c.id)).length
+  const selling = () => {
+    const key = h('button', 'lx-continue marketing-link')
+    key.type = 'button'
+    key.append(h('small', '', 'Life skills · Open anytime'), h('b', '', 'Marketing & Selling'),
+      h('span', '', passed('marketing') ? '✓ On your CV · Review clips' : '14 clips · 5 min · Earn a certificate'))
+    key.onclick = () => onCourse('marketing')
+    return key
+  }
+  const onPath = PATH_LESSONS
+  const done = onPath.filter(passed).length
   const rankI = RANKS.reduce((a, r, i) => (s.xp >= r.xp ? i : a), 0)
   const next = RANKS[rankI + 1]
   const cur = RANKS[rankI]
@@ -111,7 +120,8 @@ export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () =>
     if (w.boss) addCard(w.boss, true)
     unit.append(grid)
     if (w.extra) { unit.append(h('p', 'lx-sub', `${w.extra.title}${w.extra.needsShield && !scamShield() ? ' · 🔒 earn Scam Shield' : w.extra.needsShield ? '' : ' · optional'}`)); const g2 = h('div', 'lx-grid'); unit.append(g2); w.extra.missions.forEach((id) => addCard(id, false, g2)) }
-    if (w.n === 5) unit.append(earningMap())
+    if (w.n === 5) unit.append(earningMap(selling()))
+    if (w.n === 6) unit.append(selling())
     root.append(unit)
   }
   // Extra lessons (lifeLessons.ts): life skills after the worlds, folded like a world.
@@ -119,7 +129,7 @@ export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () =>
     const unit = h('details', 'lx-unit lx-world lx-life') as HTMLDetailsElement
     const sum = h('summary', 'lx-unit-sum'); const uh = h('div', 'lx-unit-h'); const ut = h('div')
     ut.append(h('small', '', 'Extra lessons · free'), h('b', '', 'Life skills'), h('small', 'lx-badge', 'Career, habits, mind, people and speaking · reputation'))
-    uh.append(h('span', 'xl-ico big', '🌱'), ut, h('span', 'lx-chev')); sum.append(uh); unit.append(sum, extra)
+    uh.append(h('span', 'xl-ico big', '🌱'), ut, h('span', 'lx-chev')); sum.append(uh); unit.append(sum, selling(), extra)
     root.append(unit)
   }
   // Certificates gallery

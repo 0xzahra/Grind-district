@@ -1,3 +1,4 @@
+import { beats, marketing, topics } from './marketing/course.ts'
 import { COURSES, everySkillHasCourse, grade, courseById } from './courses.ts'
 import {
   buyHolding,
@@ -34,7 +35,15 @@ function check(condition: boolean, message: string): void {
 check(everySkillHasCourse(), 'every skill needs one course')
 const spot = courseById('spot')
 check(!!spot, 'spot course exists')
-check(COURSES.length === 50 && COURSES.every((course) => course.paragraphs.length >= 4 && course.questions.length >= 3 && course.questions.length <= (/Boss$/.test(course.id) ? 8 : 5)), 'fifty missions, each with a lesson and three to five exercises (bosses up to eight)')
+const regular = COURSES.filter(c => c.id !== 'marketing')
+check(regular.length === 50 && regular.every(c => c.paragraphs.length >= 4 && c.questions.length >= 3 && c.questions.length <= (/Boss$/.test(c.id) ? 8 : 5)), 'original mission sizes are unchanged')
+check(topics.length === 7 && beats.length === 14 && marketing.questions.length === beats.length &&
+  beats.every((b, i) => b.level === (i % 2 ? 'Intermediate' : 'Beginner') && b.labels.split('|').length === 3), 'marketing has two illustrated levels and one decision per clip')
+const responses = marketing.questions.map(q => q.answer)
+check(grade(marketing, responses).ok && !grade(marketing, responses.slice(1)).ok, 'marketing credit needs all decisions')
+const learner = createSave()
+learner.skills.marketing = { passed: true, tries: 1 }
+check(documents(hydrate(learner)).cv.includes('Can position and share work clearly'), 'marketing CV credit survives a reload')
 if (spot) {
   const good = grade(spot, spot.questions.map((question) => question.answer))
   check(good.ok, 'spot answers pass')

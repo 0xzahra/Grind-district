@@ -1147,6 +1147,13 @@
       "title": "Learn to spot a rug pull",
       "body": "Check Solana tokens with play money, try the 1-minute demo and read clearer Campus cards. Choose game emails and twice-daily reminders in Settings.",
       "go": "panel:settings"
+    },
+    {
+      "id": "u1213-marketing",
+      "title": "Marketing & Selling is open",
+      "body": "Help Amina land her first client. Try 14 short clips in Campus under Life skills and earn a certificate for your CV.",
+      "go": "course:marketing",
+      "push": false
     }
   ]
 }

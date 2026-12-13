@@ -204,6 +204,9 @@ export function renderCareer(root: HTMLElement, go: (to: string) => void, onPins
   root.append(body)
   // The next-step card guides learning; Weekly, History and Jobs open straight on their own content.
   if (tab === 'courses' || tab === 'paths' || tab === 'overview') { const n = nextStepCard(); if (n) body.append(n) }
+  const selling = (label = 'Marketing & Selling · 14 clips', clip = 0) =>
+    btn(label, () => window.dispatchEvent(new CustomEvent('gd:marketing', { detail: clip })), 'cr-btn marketing-link')
+  if (['courses', 'paths', 'overview'].includes(tab)) body.append(selling())
   if (tab === 'courses') {
     const passed = PATH_LESSONS.filter((id) => s.skills[id]?.passed).length
     body.append(el('h3', 'Courses on Campus'), bar('Courses passed', passed, PATH_LESSONS.length), el('p', 'Each pass adds a certificate to your CV.', 'cc-muted'),
@@ -230,7 +233,7 @@ export function renderCareer(root: HTMLElement, go: (to: string) => void, onPins
   if (tab === 'overview') {
     const passed = SKILL_ORDER.filter((id) => s.skills[id]?.passed)
     if (upgradeCard) body.append(upgradeCard())
-    body.append(el('h3', 'Progress'), bar('Learning · courses passed', passed.filter((id) => id !== 'w1Boss').length, PATH_LESSONS.length), bar('Trading practice · sized trades', c.trades, 25), bar(`Jobs · ${c.job ? JOB_LEVELS[jobLevel()] : 'no job yet'}`, jobLevel() + (c.job ? 1 : 0), 10))
+    body.append(el('h3', 'Progress'), bar('Learning · courses passed', passed.filter((id) => PATH_LESSONS.includes(id)).length, PATH_LESSONS.length), bar('Trading practice · sized trades', c.trades, 25), bar(`Jobs · ${c.job ? JOB_LEVELS[jobLevel()] : 'no job yet'}`, jobLevel() + (c.job ? 1 : 0), 10))
     body.append(el('h3', 'Pinned certificates'), el('p', 'Pin up to 3. They show on your /cv page and share card.', 'cc-muted'))
     if (!passed.length) body.append(el('p', 'Pass a course in the Campus to earn a certificate.', 'cc-muted'))
     const list = el('div', '', 'cr-pins')
@@ -255,6 +258,13 @@ export function renderCareer(root: HTMLElement, go: (to: string) => void, onPins
       card.append(el('p', first(t.lesson), 'cr-say'))
       card.append(el('p', `Today: ${t.task.text} · +$10 once a day`, 'cr-task'))
       if (t.id === 'trading' && !tradingOpen()) { card.append(el('p', '🔒 Trading opens after the five Campus topics. Learn the map and the scams first.', 'cr-risk')); body.append(card); continue }
+      const related: Record<string, [string, number]> = {
+        jobs: ['Freelancing · First client', 10], content: ['Content · Distribution', 8],
+        daos: ['Community · Public proof', 12], ai: ['AI agents · Responsible promotion', 12],
+        grants: ['Grants · Proposal', 13], business: ['Position your offer', 4],
+      }
+      const link = related[t.id]
+      if (link) card.append(selling(...link))
       if (t.place) card.append(btn(`Walk to ${t.place} ›`, () => go(`place:${t.place}`), 'cr-btn primary'))
       const nextR = RANK_STEPS[r + 1]
       card.append(nextR != null ? bar(`Next rank: ${RANKS_LADDER[r + 1]}`, n, nextR) : el('p', `Top rank: ${RANKS_LADDER[r]}`, 'cc-muted'))

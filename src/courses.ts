@@ -1,3 +1,4 @@
+import { marketing } from './marketing/course.ts'
 import { MORE_COURSES } from './coursesMore.ts'
 import { WORLD_COURSES } from './worldCourses.ts'
 import { SKILL_ORDER, type Season, type SkillId } from './logic.ts'
@@ -726,7 +727,7 @@ const BEAR: Array<[string, string]> = [
   ['Homes stay open when prices fall.', 'Real life goes on in a down market. Pay your bills first, then save.'],
 ]
 
-export const COURSES: Course[] = [...BASE_COURSES, ...MORE_COURSES, ...WORLD_COURSES]
+export const COURSES: Course[] = [...BASE_COURSES, ...MORE_COURSES, ...WORLD_COURSES, marketing]
 
 export function courseById(id: SkillId): Course | undefined {
   return COURSES.find((course) => course.id === id)

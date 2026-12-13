@@ -133,7 +133,7 @@ import {
 
 type Tab = 'today' | 'cv' | 'resume' | 'portfolio' | 'books'
 type PeerView = { shot: string | null; partial: boolean; onMessage: () => void }
-type OpenExtra = { shared?: SharedProfile; tab?: Tab; house?: HouseId; peer?: PeerView; course?: SkillId }
+type OpenExtra = { shared?: SharedProfile; tab?: Tab; house?: HouseId; peer?: PeerView; course?: SkillId; startClip?: number }
 
 type Hooks = {
   /** Grind Ring kiosk: free stools, take one, and show the drink that was just served. */
@@ -464,6 +464,7 @@ export function mountUi(
   }
   let houseId: HouseId = 'yours'
   let courseHold: SkillId | null = null
+  let startClip = 0
 
   sheet.addEventListener('pointerdown', (event) => {
     if (event.target !== sheet) return
@@ -780,6 +781,39 @@ export function mountUi(
     const showCourse = (id: SkillId) => {
       const course = COURSES.find((item) => item.id === id)
       if (!course) return
+      if (id === 'marketing') {
+        leaveLesson()
+        const start = startClip
+        startClip = 0
+        const loading = para('Opening Marketing & Selling…')
+        body.replaceChildren(loading, button('Your path', 'ghost', showList))
+        void import('./marketing/studioPlayer.ts').then(({ studio }) => {
+          if (!loading.isConnected) return
+          const passed = getSave().skills[id]?.passed
+          if (!passed) track('course_start', { course: id })
+          body.replaceChildren(studio({
+            start, back: showList, leave: close,
+            certificate: passed ? () => void openCertificate(id) : undefined,
+            finish: (answers, missed) => {
+              if (answers.length !== course.questions.length || answers.some(i => i < 0)) return
+              const first = !Object.values(getSave().skills).some(x => x?.passed)
+              if (!getSave().skills[id]?.passed) {
+                const pay = Math.round(COURSE_CASH * 100 * (answers.length - missed.size) / answers.length) / 100
+                const result = submitCourse(id, answers, pay)
+                if (!result.ok) { toast('Replay any unfinished decisions.'); return }
+                recordLessonDay()
+                journeyStep('lesson_complete', { course: id })
+                finish('Added to your CV · Can position and share work clearly', result.rankedUp)
+              }
+              const verify = import('./certMint.ts').then(m => m.verifyCourse(course, answers)).catch(() => false)
+              showList()
+              void openCertificate(id, { first, verify })
+            },
+          }))
+          body.closest('.sheet-card')?.scrollTo(0, 0)
+        }).catch(() => { loading.textContent = 'Could not load the clips. Check your connection and reopen the track.' })
+        return
+      }
       const lock = lockReason(id)
       if (lock) { const w = worldOf(id); body.replaceChildren(stack(button('← Your topics', 'ghost', showList), courseVisual(id), para(SKILL_META[id].title, 'kicker'), para(`🔒 ${lock}.${w ? ` This mission is in ${w.title}.` : ''}`))); return }
       const save = getSave()
@@ -2390,6 +2424,7 @@ export function mountUi(
     if (extra?.shared) peerHold = extra.peer ?? null
     if (extra?.house) houseId = extra.house
     courseHold = extra?.course ?? null
+    startClip = extra?.startClip ?? 0
     sheet.hidden = false
     sheet.setAttribute('role', 'dialog')
     sheet.setAttribute('aria-modal', 'true')

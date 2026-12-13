@@ -18,7 +18,7 @@ export const WORLDS: World[] = [
 
 /** The lessons on the Campus path: every course except the old World 1 sorting check, which is off the path. One
  *  count everywhere a player sees "N of M lessons" (Campus, Career, the leaderboard and the needs card). */
-export const PATH_LESSONS: SkillId[] = SKILL_ORDER.filter((id) => id !== 'w1Boss')
+export const PATH_LESSONS: SkillId[] = SKILL_ORDER.filter((id) => id !== 'w1Boss' && id !== 'marketing')
 const passed = (id: SkillId) => Boolean(getSave().skills[id]?.passed)
 
 /** A World is done when its final check is passed (World 1: when its three missions are passed). */

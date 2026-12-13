@@ -47,11 +47,13 @@ export const SKILL_ORDER = [
   'marketCaps', 'flowRead', 'topDown', 'cycleRisk',
   // Added 3 Dec (World 5 deep dive): what quantum computers mean for wallets, after Cloudflare's post-quantum warnings.
   'quantumKeys',
+  'marketing', // Optional life skill, outside the numbered Campus path.
 ] as const
 
 export type SkillId = (typeof SKILL_ORDER)[number]
 
 export const SKILL_META: Record<SkillId, { title: string; cv: string }> = {
+  marketing: { title: 'Marketing & Selling', cv: 'Can position and share work clearly' },
   spot: { title: 'Spot trading', cv: 'Spot trading — owns the asset and reads the spread' },
   risk: { title: 'Risk sizing', cv: 'Risk sizing — decides the clip before the story gets loud' },
   staking: { title: 'Staking', cv: 'Staking — knows lockup, variable rewards, and receipt tokens' },

@@ -15,7 +15,7 @@ export const LB_REWARDS = [5000, 3000, 2000] as const
 /** Weeks start Monday 00:00 WAT. The first week that pays is the one starting Mon 30 Nov 2026. */
 export const FIRST_PAID_WEEK = Date.UTC(2026, 10, 30) - WAT
 /** Lessons on the path (the old World 1 sorting practice is not on it). */
-export const LB_COURSES = Object.keys(CERT_COURSES).filter((c) => c !== 'w1Boss')
+export const LB_COURSES = Object.keys(CERT_COURSES).filter((c) => c !== 'w1Boss' && c !== 'marketing')
 /** "Passed <title>" in a save's activity log, back to the course id. */
 const BY_TITLE = new Map(LB_COURSES.map((c) => [`Passed ${CERT_COURSES[c]}`, c]))
 

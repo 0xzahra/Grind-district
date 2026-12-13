@@ -1494,6 +1494,7 @@ const apiAgents = createRemoteAgents(scene)
     if (go.startsWith('invite:')) { setCC(true); void openFriends(); return true }
     if (go === 'feed' || go === 'career') { setCC(true); careerOpeners[go](); return true }
     if (go.startsWith('place:')) { travelHook(go.slice(6), true); return true }
+    if (go === 'course:marketing') { ui.open('learn', { course: 'marketing' }); return true }
     if (go.startsWith('panel:')) { ui.open(go.slice(6) as Parameters<typeof ui.open>[0]); return true }
     if (go === 'gallery' || go === 'players') { window.dispatchEvent(new Event(`gd:${go}`)); return true }
     if (go === 'reload') { location.reload(); return true }
@@ -1759,6 +1760,11 @@ const apiAgents = createRemoteAgents(scene)
   window.addEventListener('gd:career', (e) => { setCC(true); openCareer((e as CustomEvent).detail) })
   // Career > Lessons: close the control centre first (same order as every other menu item), then open that exact
   // course in the lesson sheet on the next tick, so the menu's own close can never swallow the course sheet.
+  window.addEventListener('gd:marketing', (e) => {
+    const startClip = (e as CustomEvent<number>).detail
+    setCC(false)
+    window.setTimeout(() => ui.open('learn', { course: 'marketing', startClip }), 0)
+  })
   window.addEventListener('gd:course', (e) => {
     const course = (e as CustomEvent).detail as SkillId
     setCC(false)
