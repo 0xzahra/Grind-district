@@ -1147,6 +1147,13 @@
       "title": "Learn to spot a rug pull",
       "body": "Check Solana tokens with play money, try the 1-minute demo and read clearer Campus cards. Choose game emails and twice-daily reminders in Settings.",
       "go": "panel:settings"
+    },
+    {
+      "id": "u1213-studio",
+      "title": "Watch, play and save Campus lessons",
+      "body": "Swipe through animated clips and try the four Campus Challenge decisions. Download a clip or full lesson with the Grind District logo to watch offline.",
+      "go": "panel:learn",
+      "push": false
     }
   ]
 }

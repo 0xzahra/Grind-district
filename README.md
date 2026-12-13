@@ -12,7 +12,7 @@
 | Campus | [Check a Solana token](src/courses.ts) | Pass a lesson to earn a shareable CV and a certificate. |
 | Base certificate | [`0xBEC44b497b5D4696644A5ad581804476CB20808f`](https://basescan.org/address/0xBEC44b497b5D4696644A5ad581804476CB20808f) | Deployed on Base mainnet, 0 mints as of 13 December 2026. |
 
-**Known limitations.** Trades use practice money only. A risk score cannot guarantee safety. Optional minting requires a separate [server-graded exam](api/_certExam.ts) and a network fee. The 3D view requires WebGL. If it fails, [open the demo](https://www.grinddistrict.app/demo).
+**Known limitations.** Trades use practice money only. A risk score cannot guarantee safety. Optional minting requires [server-graded lesson decisions](api/_certExam.ts) and a network fee. The 3D view requires WebGL. If it fails, [open the demo](https://www.grinddistrict.app/demo).
 
 ## Run locally
 
@@ -24,7 +24,7 @@ npm run build
 npm run dev
 ```
 
-49 lessons · 6 worlds · 14 languages
+49 lessons · 6 topics · 14 languages
 
 **History** · [November entries, changelogs and retired networks](docs/archive/README.md)
 
@@ -100,7 +100,7 @@ With `COINGECKO_PRO_API_KEY` the server calls `pro-api.coingecko.com`; with `COI
 
 | Campus | Your CV | Your certificate |
 | --- | --- | --- |
-| ![Campus: worlds, missions and progress](docs/screenshots/campus.jpg) | ![A CV built from the courses the player passed](docs/screenshots/cv.jpg) | ![Certificate of completion](docs/screenshots/certificate.jpg) |
+| ![Campus: topics, missions and progress](docs/screenshots/campus.jpg) | ![A CV built from the courses the player passed](docs/screenshots/cv.jpg) | ![Certificate of completion](docs/screenshots/certificate.jpg) |
 
 | Title | First visit | A lesson |
 | --- | --- | --- |
@@ -137,7 +137,7 @@ From the live build, 26 to 28 November 2026: phone views at 390 × 844, city vie
 
 | Zahra's tour | The menu | Campus |
 | --- | --- | --- |
-| ![Zahra's welcome tour](docs/screenshots/zahra-tour.jpg) | ![The menu: quick keys, the wallet and needs cards and the keys](docs/screenshots/menu.jpg) | ![Campus: worlds, missions and progress](docs/screenshots/campus.jpg) |
+| ![Zahra's welcome tour](docs/screenshots/zahra-tour.jpg) | ![The menu: quick keys, the wallet and needs cards and the keys](docs/screenshots/menu.jpg) | ![Campus: topics, missions and progress](docs/screenshots/campus.jpg) |
 
 | Your CV | Web3 persona | Today |
 | --- | --- | --- |

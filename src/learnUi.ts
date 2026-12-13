@@ -9,7 +9,7 @@ import { WORLDS, worldOpen, worldDone, lockReason, worldLockText, nextMission, w
 import { EARNING_MAP, EARNING_WARNING } from './worldCourses.ts'
 
 /** World 5's browsable Earning Map: four groups, each branch expands to its list. */
-function earningMap(): HTMLElement {
+function earningMap(onCourse: (id: SkillId) => void): HTMLElement {
   const box = h('details', 'lx-map')
   box.append(h('summary', '', '🗺️ Open the Earning Map · Money · Skills · Time · Builder'))
   for (const g of EARNING_MAP) {
@@ -17,6 +17,19 @@ function earningMap(): HTMLElement {
     for (const [name, items] of g.branches) {
       const br = h('details', 'lx-map-b'); br.append(h('summary', '', `${name} · ${items.length}`))
       const ul = h('ul'); for (const it of items) ul.append(h('li', '', it)); br.append(ul); grp.append(br)
+    }
+    const routes: Record<string,[SkillId,string]> = {
+      Money: ['moneyPaths','Compare fees and downside with a practice budget.'],
+      Skills: ['web2Skill','Turn a degree project into a portfolio sample.'],
+      Time: ['timePaths','Check eligibility, payout and hours before entering.'],
+      Builder: ['builderPaths','Test a campus problem with three classmates.'],
+    }
+    const [id, task] = routes[g.group]!
+    grp.append(h('p', '', task))
+    if (!lockReason(id)) {
+      const start = h('button','ghost', SKILL_META[id].title + ' →')
+      start.onclick = () => onCourse(id)
+      grp.append(start)
     }
     box.append(grp)
   }
@@ -64,7 +77,7 @@ export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () =>
   if (nextCourse) {
     const w = worldOf(nextCourse.id)
     const card = h('button', 'lx-continue')
-    card.append(h('small', '', `Your next certificate · ${w?.title ?? 'Campus'}`), h('b', '', SKILL_META[nextCourse.id].title), h('span', '', `On your CV in ${nextCourse.minutes} · ${nextCourse.questions.length} checks · +5 reputation`))
+    card.append(h('small', '', `Your next certificate · ${w?.title ?? 'Campus'}`), h('b', '', SKILL_META[nextCourse.id].title), h('span', '', `On your CV in ${nextCourse.minutes} · ${nextCourse.questions.length} decisions · +5 reputation`))
     card.onclick = () => onCourse(nextCourse.id)
     root.append(card)
   }
@@ -102,7 +115,7 @@ export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () =>
       // The world's header says why a locked world is shut, so its cards only show 🔒 and what each lesson holds.
       const level = boss ? `Final check${ok ? ' · ✓ Passed' : ''}` : ok ? '✓ Done' : lock ? '🔒' : isNext ? 'Up next' : ''
       if (level) body.append(h('small', 'lx-level', level))
-      body.append(h('b', '', SKILL_META[id].title), h('span', 'lx-count', lock && open ? lock : `${c.questions.length} checks · ${c.minutes}`), pb)
+      body.append(h('b', '', SKILL_META[id].title), h('span', 'lx-count', lock && open ? lock : `${c.questions.length} decisions · ${c.minutes}`), pb)
       card.append(courseArt(id), body)
       card.onclick = () => { if (!lock) onCourse(id) }
       target.append(card)
@@ -111,7 +124,7 @@ export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () =>
     if (w.boss) addCard(w.boss, true)
     unit.append(grid)
     if (w.extra) { unit.append(h('p', 'lx-sub', `${w.extra.title}${w.extra.needsShield && !scamShield() ? ' · 🔒 earn Scam Shield' : w.extra.needsShield ? '' : ' · optional'}`)); const g2 = h('div', 'lx-grid'); unit.append(g2); w.extra.missions.forEach((id) => addCard(id, false, g2)) }
-    if (w.n === 5) unit.append(earningMap())
+    if (w.n === 5) unit.append(earningMap(onCourse))
     root.append(unit)
   }
   // Extra lessons (lifeLessons.ts): life skills after the worlds, folded like a world.

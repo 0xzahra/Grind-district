@@ -46,7 +46,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
       </div>
       <h1 class="en-head">Learn to spot a <em>rug pull</em> before it costs you.</h1>
       <p class="en-sub">A free 3D city where you check real Solana tokens with play money — and walk out with a CV and a certificate. No wallet needed to start.</p>
-      <p class="en-counts">49 lessons · 6 worlds · 14 languages</p>
+      <p class="en-counts">49 lessons · 6 topics · 14 languages</p>
       ${SHOW_OLD_ONE_LINER ? '<p class="en-line">Live in a city, learn Web3 by doing, and walk out with a CV and a certificate to show for it.</p>' : ''}
       <div class="en-actions">
         <button type="button" class="en-play" id="play">Enter the City</button>

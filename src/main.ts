@@ -1422,7 +1422,7 @@ const apiAgents = createRemoteAgents(scene)
     else if (kind === 'skill' && label.startsWith('Passed')) {
       notify('Course complete', `${label}. ${detail}`, undefined, 'panel:profile')
       // The last Campus course: graduation is ready.
-      if (canGraduate() && !graduatedOn()) window.setTimeout(() => notify('You finished Campus 🎓', 'Every course in all six worlds passed. Your graduation is ready: cap and gown are waiting in the Great Hall.', 'grad-ready', 'panel:diploma'), 1500)
+      if (canGraduate() && !graduatedOn()) window.setTimeout(() => notify('You finished Campus 🎓', 'Every course in all six topics passed. Your graduation is ready: cap and gown are waiting in the Great Hall.', 'grad-ready', 'panel:diploma'), 1500)
     }
     else if (label === 'Sign-up bonus') notify('Sign-up bonus', detail, undefined, 'balance')
   })
