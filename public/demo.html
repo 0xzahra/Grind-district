@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>Grind District demo: your first five minutes</title>
-<meta name="description" content="A 1-minute interactive tour of Grind District, the free 3D city where you learn Web3 by playing: sign up, take a short lesson with Zahra, earn a certificate, practise trading any coin with in-game cash, and race on the weekly leaderboard.">
+<meta name="description" content="A 1-minute interactive tour of Grind District, the free 3D city where you learn Web3 by playing: take a short lesson with Zahra, earn a certificate, practise trading any coin with in-game cash, and race on the weekly leaderboard.">
 <link rel="canonical" href="https://www.grinddistrict.app/demo">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Grind District">
 <meta property="og:title" content="Grind District demo: your first five minutes">
-<meta property="og:description" content="Tap through the real game: a short lesson, a certificate, practice trading and the weekly race. Free, in your browser.">
+<meta property="og:description" content="Tap through the real game: a short lesson, a certificate, practice trading and the weekly race. Your first Campus lesson.">
 <meta property="og:image" content="https://www.grinddistrict.app/og-image-v4.png">
 <meta property="og:url" content="https://www.grinddistrict.app/demo">
 <meta name="twitter:card" content="summary_large_image">
@@ -18,7 +18,7 @@
 <meta name="twitter:description" content="Tap through the real game: a lesson, a certificate, practice trading and the weekly race.">
 <meta name="twitter:image" content="https://www.grinddistrict.app/og-image-v4.png">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="preload" as="image" href="/demo/1-title.jpg">
+<link rel="preload" as="image" href="/demo/4-lesson.jpg">
 <style>
 :root{--bg:#f6f1e6;--card:#fff;--line:#e4dccb;--ink:#13201a;--sub:#3e4943;--mute:#5d6862;--green:#22c873;--gold:#a8740f}
 *{box-sizing:border-box}
@@ -84,10 +84,10 @@ footer .zulabs{color:var(--ink);font-weight:600}
       <div class="screen" id="screen" aria-live="polite"></div>
     </div>
     <div class="side">
-      <p class="kick" id="kick">Interactive demo · 1 of 10</p>
+      <p class="kick" id="kick">Interactive demo · 1 of 7</p>
       <div class="dots" id="dots" aria-hidden="true"></div>
       <div id="words">
-        <h1 id="title">Free, in your browser</h1>
+        <h1 id="title">Your first Campus lesson</h1>
         <p class="body" id="body"></p>
       </div>
       <div class="end" id="end">
@@ -97,7 +97,7 @@ footer .zulabs{color:var(--ink);font-weight:600}
           <li>Free to play; lessons and certificates are free.</li>
           <li>No download and no wallet needed to start.</li>
           <li>Trading uses in-game cash only. No token.</li>
-          <li>AIs can visit too: connect any MCP client to <code>grinddistrict.app/mcp</code>.</li>
+          <li>AIs can visit too: connect any MCP client to <code>/mcp</code>.</li>
         </ul>
       </div>
       <div class="keys">
@@ -115,9 +115,6 @@ footer .zulabs{color:var(--ink);font-weight:600}
 // The tour: real phone screenshots of the first session (public/demo/), each with the spot a player taps.
 // Spots are where that key sat on screen, as fractions of the screen (captured with the screenshots).
 const STEPS = [
-  { img: '1-title', alt: 'The Grind District title screen with Sign up, Sign in, the 1-minute tour and AI agents · MCP', box: { x: 0.2427, y: 0.4755, w: 0.5146, h: 0.0524 }, tip: 'Sign up', title: 'Free, in your browser', body: 'Open grinddistrict.app on any phone or computer. No download and no wallet. Tap Sign up, or just look around first.' },
-  { img: '2-welcome', alt: 'Zahra, your guide, welcomes you: everyone starts at zero; your first step is a 1-minute lesson at Campus', box: { x: 0.0461, y: 0.9254, w: 0.3592, h: 0.0524 }, tip: "Let's go", title: 'Everyone starts at zero', body: 'Zahra, your guide, points you to your first step: a 1-minute lesson at Campus.' },
-  { img: '3-campus', alt: 'Campus with your next certificate on top and the six worlds of lessons below', box: { x: 0.0461, y: 0.4469, w: 0.9078, h: 0.0906 }, tip: 'Start', title: '49 short lessons, 6 worlds', body: 'Your next certificate is always on top. From how the internet works to wallets, scams, blockchains and careers.' },
   { img: '4-lesson', alt: 'A lesson card with Read, Listen, Watch and Group: The internet is a global network of computers and servers', box: { x: 0.0825, y: 0.9172, w: 0.3592, h: 0.0524 }, tip: 'Next', title: 'Learn your way', body: 'A lesson is a few short cards. Read it, listen to Zahra, watch it play, or learn with friends. Tap Next.' },
   { img: '5-check', alt: 'A check question with four answers and Zahra saying it is worth $5 in-game on the first try', box: { x: 0.0461, y: 0.8538, w: 0.9078, h: 0.0691 }, tip: 'Pick this', title: 'Quick checks', body: 'Three questions. Right the first time earns in-game cash; a miss gets a hint, never a penalty.' },
   { img: '6-certificate', alt: 'Your first certificate, What the internet is, with Share, Post on X, Cast on Farcaster and Download', box: { x: 0.0761, y: 0.5931, w: 0.8477, h: 0.0524 }, tip: 'Share', title: 'A certificate for every pass', body: 'It goes on your CV at once. Share it, download it, or mint it on Base or NEAR if you want proof on-chain.' },

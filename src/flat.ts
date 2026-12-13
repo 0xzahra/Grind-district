@@ -653,9 +653,6 @@ export async function startFlat(onReady: () => void): Promise<void> {
           const shared = decodeShare(matched[1])
           history.replaceState(null, '', `${location.pathname}${location.search}`)
           if (shared) ui.open('shared', { shared })
-          else if (!getSave().seenIntro) ui.open('intro')
-        } else if (!getSave().seenIntro) {
-          ui.open('intro')
         }
       }
     } catch (error) {

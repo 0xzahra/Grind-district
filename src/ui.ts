@@ -480,7 +480,6 @@ export function mountUi(
     sheet.replaceChildren()
     document.body.classList.remove('sheet-open')
     if (was === 'intro') dismissIntro()
-    if (was === 'shared' && !getSave().seenIntro) open('intro')
   }
 
   const frame = (title: string, body: HTMLElement): HTMLElement => {
