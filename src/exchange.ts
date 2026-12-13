@@ -1,3 +1,5 @@
+import { LIFE } from './lifeLessons.ts'
+import { sideLessonKey, lessonRoutes, type Desk } from './lessonLinks.ts'
 // The trading screen: Spot, Perps and Convert on one clean card. One asset in focus at a time with a big price,
 // a simple line chart and a single order ticket; the market list sits underneath. Practice prices only.
 import { COINS, COIN_CATEGORIES, RANKS, SKILL_META, TOKEN_IDS, cents, coinPrice, formatQty, money, rankFor, seasonAt, seasonLabel, type Holding, type RankId, type SkillId } from './logic.ts'
@@ -183,10 +185,10 @@ const icon = (a: Asset): HTMLElement => {
   return n
 }
 
-export function renderExchange(desk: 'unit' | 'meme', hooks: { finish: (message: string, rankedUp?: RankId) => void }): { el: HTMLElement; paint: () => void } {
+export function renderExchange(desk: 'unit' | 'meme', hooks: { finish: (message: string, rankedUp?: RankId) => void }, initial:Desk='spot'): { el: HTMLElement; paint: () => void } {
   startTape()
   const root = h('div', 'xch')
-  let tab: 'spot' | 'sol' | 'base' | 'perps' | 'convert' | 'p2p' | 'stake' | 'defi' = 'spot'
+  let tab: Desk = initial
   wantFast()
   let live: Array<() => void> = []
   // What each tab has selected; kept while the screen is open so switching tabs loses nothing.
@@ -1053,20 +1055,29 @@ export function renderExchange(desk: 'unit' | 'meme', hooks: { finish: (message:
   }
 
   const body = h('div', 'xch-body')
-  const show = () => { live = []; dropCharts(); body.replaceChildren(tab === 'spot' ? spot() : tab === 'sol' ? renderSolDesk((m) => hooks.finish(m), courses) : tab === 'base' ? renderSolDesk((m) => hooks.finish(m), courses, 'base') : tab === 'perps' ? perpsPane() : tab === 'convert' ? convertPane() : tab === 'stake' ? stakePane() : tab === 'defi' ? renderDefi({ done: (m) => hooks.finish(m), live: (f) => live.push(f) }) : p2pPane()); paintNow() }
+  const related = document.createElement('details')
+  related.className = 'linked-lessons'
+  const show = () => {
+    const ids = (Object.keys(SKILL_META) as SkillId[]).filter(id => id!=='w1Boss' && lessonRoutes[id]?.[0]===tab)
+    const extras=[...LIFE,{id:'challenge',title:'Campus Challenge'}].filter(x=>lessonRoutes[x.id]?.[0]===tab)
+    related.replaceChildren(h('summary','','Related lessons · '+(ids.length+extras.length)),courses(ids),...extras.map(x=>sideLessonKey(x.id,x.title)))
+    related.open=false
+    live = []; dropCharts(); body.replaceChildren(tab === 'spot' ? spot() : tab === 'sol' ? renderSolDesk((m) => hooks.finish(m), courses) : tab === 'base' ? renderSolDesk((m) => hooks.finish(m), courses, 'base') : tab === 'perps' ? perpsPane() : tab === 'convert' ? convertPane() : tab === 'stake' ? stakePane() : tab === 'defi' ? renderDefi({ done: (m) => hooks.finish(m), live: (f) => live.push(f) }) : p2pPane()); paintNow() }
   // Two groups (the owner's call, 2 Dec): Markets (the desks) and Chains (each blockchain with its own coins,
   // tokens, memecoins and, on Base, tokenized stocks).
   const MARKETS = ['spot', 'perps', 'convert', 'p2p', 'stake', 'defi'] as const, CHAINS = ['sol', 'base'] as const
-  const marketsRow = segmented(['Spot', 'Perps', 'Convert', 'P2P', 'Stake', 'DeFi'], 0, (i) => { tab = MARKETS[i]!; p2pOrder = null; result.textContent = ''; show() }, 'tabs')
-  const chainsRow = segmented(['◎ Solana', '◉ Base'], 0, (i) => { tab = CHAINS[i]!; result.textContent = ''; show() }, 'chains')
-  chainsRow.hidden = true
+  const chain = tab==='sol' || tab==='base'
+  const marketsRow = segmented(['Spot', 'Perps', 'Convert', 'P2P', 'Stake', 'DeFi'], Math.max(0,MARKETS.findIndex(x=>x===tab)), (i) => { tab = MARKETS[i]!; p2pOrder = null; result.textContent = ''; show() }, 'tabs')
+  const chainsRow = segmented(['◎ Solana', '◉ Base'], tab==='base'?1:0, (i) => { tab = CHAINS[i]!; result.textContent = ''; show() }, 'chains')
+  chainsRow.hidden = !chain
+  marketsRow.hidden = chain
   const picked = (row: HTMLElement) => Math.max(0, [...row.children].findIndex((c) => c.getAttribute('aria-selected') === 'true'))
-  const groupRow = segmented(['📊 Markets', '⛓ Chains'], 0, (i) => {
+  const groupRow = segmented(['📊 Markets', '⛓ Chains'], chain?1:0, (i) => {
     marketsRow.hidden = i === 1; chainsRow.hidden = i === 0
     tab = i ? CHAINS[picked(chainsRow)]! : MARKETS[picked(marketsRow)]!
     p2pOrder = null; result.textContent = ''; show()
   }, 'groups')
-  root.append(groupRow, marketsRow, chainsRow, body)
+  root.append(groupRow, marketsRow, chainsRow, related, body)
   // New prices (or a chart's hourly closes) landed: repaint what is on screen.
   let seen = false
   const born = performance.now()

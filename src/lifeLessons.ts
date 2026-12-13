@@ -213,151 +213,46 @@ type H = { para: (text: string, c?: string) => HTMLElement; button: (text: strin
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n }
 type SpeechRec = { lang: string; interimResults: boolean; maxAlternatives: number; start: () => void; stop: () => void; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onerror: (() => void) | null; onend: (() => void) | null }
 
-/** One Extra lesson: cards (read aloud), three checks, then your turn. `onBack` returns to the list. */
-export function lifeLesson(x: Extra, h: H, onBack: () => void): HTMLElement {
+/** Reflection after the inline decisions. Only a finished lesson can award reputation. */
+export function lifeLesson(x: Extra, h: H, onBack: () => void, missed: number): HTMLElement {
   const root = el('div', 'soc xl')
-  let step = 0, q = 0, review = false, firstTry = true, missed = 0
-  const total = x.cards.length
-  const used = new Set([x.id])
-  const illustrations = x.cards.map((card, i) => {
-    if (!i) return x.id
-    const words = card.h.toLowerCase() + ' ' + card.t.toLowerCase()
-    const matches: [RegExp, string][] = [
-      [/practice|repeat|again|daily|habit/, 'consistency'], [/focus|plan|discipline/, 'discipline'],
-      [/ask|question|conversation/, 'conversation'], [/listen|hear/, 'listening'], [/talk|speak|voice/, 'speaking'],
-      [/time|minute|start|later/, 'procrastination'], [/people|energy|social/, 'temperament'],
-      [/brain|mind|think|feel/, 'psychology'], [/skill|work|career/, 'growth'], [/respect|honest|trust/, 'ethics'],
-    ]
-    const subject = matches.find(([pattern, id]) => !used.has(id) && pattern.test(words))?.[1]
-      ?? LIFE.find(item => !used.has(item.id))?.id ?? x.id
-    used.add(subject)
-    return subject
-  })
-  const advance = (direction: number) => {
-    if (step >= total || (step === 0 && direction < 0)) return
-    stopSpeaking()
-    step = review && direction > 0 ? total : step + direction
-    review = false
-    render()
+  // Your turn: a line you type or say. Zahra answers it; nothing is graded or sent anywhere.
+  const card = el('div', 'et-card'); card.append(el('p', 'mc-card-h', 'Your turn'), el('p', 'soc-card-t', x.turn))
+  root.append(card)
+  const box = el('textarea', 'xl-turn'); box.rows = 3; box.maxLength = 280; box.placeholder = 'Type your answer, or tap the mic and say it'
+  box.setAttribute('aria-label', 'Your answer')
+  root.append(box)
+  const reply = el('p', 'xl-reply'); reply.setAttribute('aria-live', 'polite'); root.append(reply)
+  const row = el('div', 'xl-row')
+  const Rec = (window as unknown as { SpeechRecognition?: new () => SpeechRec; webkitSpeechRecognition?: new () => SpeechRec }).SpeechRecognition ?? (window as unknown as { webkitSpeechRecognition?: new () => SpeechRec }).webkitSpeechRecognition
+  if (Rec) {
+    const mic = h.button('🎤 Say it', 'ghost', () => {
+      try {
+        stopSpeaking()
+        const r = new Rec(); r.lang = 'en-US'; r.interimResults = false; r.maxAlternatives = 1
+        mic.textContent = '● Listening…'
+        r.onresult = (e) => { const t = e.results[0]?.[0]?.transcript ?? ''; box.value = `${box.value ? `${box.value} ` : ''}${t}`.slice(0, 280) }
+        r.onerror = () => { mic.textContent = '🎤 Say it' }
+        r.onend = () => { mic.textContent = '🎤 Say it' }
+        r.start()
+      } catch { mic.textContent = '🎤 Say it' }
+    })
+    row.append(mic)
   }
-  let touchY = 0, touchX = 0, allowNext = false, allowPrev = false
-  root.addEventListener('touchstart', e => {
-    allowNext = allowPrev = e.touches.length === 1
-    for (let n = root.parentElement; n; n = n.parentElement) {
-      if (n.scrollTop > 2) allowPrev = false
-      if (n.scrollHeight > n.clientHeight + n.scrollTop + 2 && /auto|scroll/.test(getComputedStyle(n).overflowY)) allowNext = false
-      if (n.id === 'sheet') break
-    }
-    touchY = e.touches[0]!.clientY
-    touchX = e.touches[0]!.clientX
-  }, { passive: true })
-  root.addEventListener('touchend', e => {
-    const finger = e.changedTouches[0]
-    if (!finger || e.touches.length || step >= total) return
-    const dy = touchY - finger.clientY
-    if (dy > 0 ? !allowNext : !allowPrev) return
-    if (Math.abs(dy) > Math.max(52, Math.abs(finger.clientX - touchX))) advance(Math.sign(dy))
-  }, { passive: true })
-  root.addEventListener('keydown', e => {
-    if (step < total && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
-      e.preventDefault()
-      advance(e.key === 'ArrowDown' ? 1 : -1)
-      root.focus({ preventScroll: true })
-    }
-  })
-  root.tabIndex = -1
-  const render = () => {
-    root.replaceChildren()
-    root.classList.toggle('xl-watching', step < total)
-    for (let n = root.parentElement; n; n = n.parentElement) {
-      n.scrollTop = 0
-      if (n.id === 'sheet') break
-    }
-    const head = el('div', 'et-lesson-h'); const words = el('div'); words.append(el('h4', 'soc-h', hasLifeArt(x.id) ? x.title : `${x.icon} ${x.title}`), el('p', 'mc-tag', x.line))
-    head.append(words); root.append(head)
-    const dd = el('div', 'et-dots'); for (let i = 0; i < total + x.quiz.length + 1; i++) { const at = step < total ? step : total + q; dd.append(el('i', i < at ? 'done' : i === at ? 'on' : '')) } root.append(dd)
-    if (step < total) {
-      const c = x.cards[step]!
-      const clip = el('article', 'life-clip')
-      clip.append(lifeArt(illustrations[step]!, 'life-scene'),
-        el('small', '', review ? 'Review' : `Zahra  /  ${step + 1} of ${total}`),
-        el('h3', '', c.h), el('p', '', c.t))
-      const controls = el('div', 'life-actions')
-      controls.append(h.button('Share', 'ghost', async () => {
-        const text = `${x.title} · ${c.h}\n${c.t}`
-        try {
-          if (navigator.share) await navigator.share({ text, url: location.origin })
-          else { await navigator.clipboard.writeText(text + '\n' + location.origin); h.finish('Copied lesson') }
-        } catch (e) { if ((e as Error).name !== 'AbortError') h.finish('Sharing is unavailable.') }
-      }), h.button('Listen', 'ghost', () => { stopSpeaking(); speak(c.h + '. ' + c.t, ZAHRA) }))
-      const nav = el('div', 'life-actions')
-      if (step > 0 && !review) nav.append(h.button('Previous', 'ghost', () => advance(-1)))
-      nav.append(h.button(review ? 'Try again' : step === total - 1 ? 'Start practice' : 'Next ↑', 'primary', () => advance(1)))
-      root.append(clip, controls, nav)
-      say(`${c.h}. ${c.t}`)
-    } else if (q < x.quiz.length) {
-      const it = x.quiz[q]!
-      const card = el('div', 'et-card ask'); card.append(el('p', 'mc-card-h', `Check ${q + 1} of ${x.quiz.length}`), el('p', 'soc-card-t', it.q))
-      root.append(card)
-      it.options.forEach((o, i) => root.append(h.button(o, 'ghost', () => {
-        if (i === it.right) {
-          const praise = ['Yes! Exactly.', 'Spot on.', 'That is it. Well done.'][q % 3]!
-          say(`${praise} ${it.why}`)
-          h.finish(`${praise} ${it.why}`)
-          q += 1; firstTry = true; render()
-        } else {
-          missed += firstTry ? 1 : 0; firstTry = false
-          // Replay the card with the most shared words from this explanation, then retry the same check.
-          const terms = it.why.toLowerCase().match(/[a-z]{4,}/g) ?? []
-          const score = x.cards.map(c => terms.filter(word => (c.h + ' ' + c.t).toLowerCase().includes(word)).length)
-          step = score.indexOf(Math.max(...score))
-          review = true
-          h.finish(it.why)
-          render()
-        }
-      })))
-    } else {
-      // Your turn: a line you type or say. Zahra answers it; nothing is graded or sent anywhere.
-      const card = el('div', 'et-card'); card.append(el('p', 'mc-card-h', 'Your turn'), el('p', 'soc-card-t', x.turn))
-      root.append(card)
-      const box = el('textarea', 'xl-turn'); box.rows = 3; box.maxLength = 280; box.placeholder = 'Type your answer, or tap the mic and say it'
-      box.setAttribute('aria-label', 'Your answer')
-      root.append(box)
-      const reply = el('p', 'xl-reply'); reply.setAttribute('aria-live', 'polite'); root.append(reply)
-      const row = el('div', 'xl-row')
-      const Rec = (window as unknown as { SpeechRecognition?: new () => SpeechRec; webkitSpeechRecognition?: new () => SpeechRec }).SpeechRecognition ?? (window as unknown as { webkitSpeechRecognition?: new () => SpeechRec }).webkitSpeechRecognition
-      if (Rec) {
-        const mic = h.button('🎤 Say it', 'ghost', () => {
-          try {
-            stopSpeaking()
-            const r = new Rec(); r.lang = 'en-US'; r.interimResults = false; r.maxAlternatives = 1
-            mic.textContent = '● Listening…'
-            r.onresult = (e) => { const t = e.results[0]?.[0]?.transcript ?? ''; box.value = `${box.value ? `${box.value} ` : ''}${t}`.slice(0, 280) }
-            r.onerror = () => { mic.textContent = '🎤 Say it' }
-            r.onend = () => { mic.textContent = '🎤 Say it' }
-            r.start()
-          } catch { mic.textContent = '🎤 Say it' }
-        })
-        row.append(mic)
-      }
-      const doneMsg = () => {
-        const msg = pass(x.id)
-        h.finish(`${missed ? `${missed} to review next time. ` : 'Every check first time. '}${msg}`)
-      }
-      row.append(h.button('Send to Zahra', 'primary', () => {
-        const line = zahraReply(box.value, x.id)
-        reply.textContent = `Zahra: ${line}`
-        say(line)
-        if (!root.querySelector('.xl-finish')) { const f = h.button('Finish the lesson', 'primary', () => { doneMsg(); onBack() }); f.classList.add('xl-finish'); reply.after(f) }
-      }))
-      row.append(h.button('Skip', 'ghost', () => { doneMsg(); onBack() }))
-      root.append(row)
-      if (x.more) root.append(h.para(x.more, 'muted'))
-      if (x.id === 'ethics' && h.etiquette) root.append(h.button('Open the Etiquette House classes', 'ghost', () => h.etiquette!()))
-    }
-    root.append(h.button('All life skills', 'ghost', () => { stopSpeaking(); onBack() }))
+  const doneMsg = () => {
+    const msg = pass(x.id)
+    h.finish(`${missed ? `${missed} to review next time. ` : 'Every check first time. '}${msg}`)
   }
-  render()
+  row.append(h.button('Send to Zahra', 'primary', () => {
+    const line = zahraReply(box.value, x.id)
+    reply.textContent = `Zahra: ${line}`
+    say(line)
+    if (!root.querySelector('.xl-finish')) { const f = h.button('Finish the lesson', 'primary', () => { doneMsg(); onBack() }); f.classList.add('xl-finish'); reply.after(f) }
+  }))
+  row.append(h.button('Skip', 'ghost', () => { doneMsg(); onBack() }))
+  root.append(row)
+  if (x.more) root.append(h.para(x.more, 'muted'))
+  if (x.id === 'ethics' && h.etiquette) root.append(h.button('Open the Etiquette House classes', 'ghost', () => h.etiquette!()))
   return root
 }
 
@@ -366,7 +261,7 @@ export function lifeList(h: H, open: (x: Extra) => void): HTMLElement {
   const box = el('div', 'soc')
   const d = lifeDone()
   const sec = el('div', 'et-sec'); sec.append(el('h4', 'soc-h', 'Life skills'), el('span', 'et-sec-tag free', `${d.length}/${LIFE.length}`))
-  box.append(sec, h.para('Free. Career, habits, mind, people and speaking, with Zahra reading each card. Reputation, not a certificate.', 'et-lead'))
+  box.append(sec, h.para('Free. Career, habits, mind, people and speaking, with recordings where available. Earn reputation.', 'et-lead'))
   const grid = el('div', 'et-grid')
   for (const x of LIFE) {
     const passed = d.includes(x.id)

@@ -171,7 +171,7 @@ export function buildCityGallery(scene: THREE.Scene, o: { obstacles: Obstacle[];
       const pl = new THREE.PlaneGeometry(BLOCK.w - 0.1, BLOCK.bodyH - 0.14)
       const uv = pl.getAttribute('uv'); for (let k = 0; k < uv.count; k++) uv.setXY(k, u0 + uv.getX(k) * (u1 - u0), v0 + uv.getY(k) * (v1 - v0))
       if (side < 0) pl.rotateY(Math.PI)
-      pl.translate(0, BLOCK.baseH + BLOCK.bodyH / 2, side * (BLOCK.d / 2 + 0.006)); cards.push(pl.applyMatrix4(m))
+      pl.translate(0, BLOCK.baseH + BLOCK.bodyH / 2, side * (BLOCK.d / 2 + 0.024)); cards.push(pl.applyMatrix4(m))
     }
     const strip = box(BLOCK.w + 0.1, 0.05, 0.03, 0, BLOCK.baseH / 2, 0.325).applyMatrix4(m).toNonIndexed()
     const col = new THREE.Color(BRAND[p.id] ?? '#d8b04a'), arr = new Float32Array(strip.getAttribute('position').count * 3)
@@ -180,8 +180,8 @@ export function buildCityGallery(scene: THREE.Scene, o: { obstacles: Obstacle[];
     o.obstacles.push({ kind: 'circle', x: p.x, z: p.z, r: 0.62 })
   })
   const plinthMesh = new THREE.Mesh(merge(plinths), new THREE.MeshStandardMaterial({ color: 0xd9d3c7, roughness: 0.4 })); plinthMesh.receiveShadow = true; add(plinthMesh)
-  const bodyMesh = new THREE.Mesh(merge(bodies), new THREE.MeshStandardMaterial({ color: 0x15181d, roughness: 0.5, metalness: 0.3 })); bodyMesh.castShadow = true; add(bodyMesh)
-  add(new THREE.Mesh(merge(cards), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })))
+  const bodyMesh = new THREE.Mesh(merge(bodies), new THREE.MeshBasicMaterial({ color: 0x356760, toneMapped: false })); bodyMesh.castShadow = true; add(bodyMesh)
+  add(new THREE.Mesh(merge(cards), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 })))
   add(new THREE.Mesh(mergeGeometries(strips)!, new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })))
 
   // Tapping a block: the chain's market line first (its coin price and the day's move, or its one-line summary if the

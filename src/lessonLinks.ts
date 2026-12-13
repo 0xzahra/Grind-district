@@ -1,0 +1,59 @@
+import type { PanelId, SkillId } from './logic.ts'
+
+export const desks = {spot:'Spot', perps:'Perps', convert:'Convert', stake:'Stake', defi:'DeFi', p2p:'P2P', sol:'Solana', base:'Base'}
+export type Desk = keyof typeof desks
+type Destination = 'roles'|'chains'|'radar'|'career'|Extract<PanelId,'bounty'|'climate'|'robot'|'society'|'profile'|'conference'|'wellness'|'tax'|'gym'>
+type Route = [Desk,Destination]
+export const lessonRoutes:Record<Exclude<SkillId,'w1Boss'>,Route> & Record<string,Route> = {
+ internet:['spot','chains'],money:['convert','tax'],webEras:['sol','chains'],redFlags:['sol','radar'],
+ p2pSharks:['p2p','radar'],scams:['sol','radar'],w2Boss:['p2p','radar'],wallets:['convert','chains'],
+ custody:['convert','chains'],explorer:['sol','chains'],solCheck:['sol','radar'],records:['spot','tax'],
+ chainBlocks:['sol','chains'],chainTraits:['base','chains'],chainTypes:['sol','chains'],chainHistory:['spot','chains'],
+ trilemma:['sol','chains'],layers:['base','chains'],apps:['defi','chains'],useCases:['base','climate'],w4Boss:['base','chains'],
+ defi:['defi','chains'],liquidity:['defi','chains'],swapFees:['convert','chains'],stockTokens:['base','chains'],
+ stables:['convert','chains'],nfts:['base','chains'],daos:['defi','roles'],carbon:['base','climate'],
+ earnWays:['spot','career'],web2Skill:['spot','profile'],timePaths:['sol','bounty'],moneyPaths:['stake','career'],
+ builderPaths:['sol','roles'],w5Boss:['spot','career'],community:['p2p','bounty'],content:['spot','bounty'],
+ airdrops:['sol','radar'],staking:['stake','chains'],building:['base','roles'],agents:['spot','robot'],
+ marketCaps:['spot','radar'],flowRead:['perps','radar'],topDown:['spot','chains'],cycleRisk:['perps','wellness'],
+ quantumKeys:['base','chains'],spot:['spot','chains'],risk:['perps','wellness'],memes:['sol','radar'],
+ marketing:['spot','bounty'],challenge:['sol','radar'],growth:['spot','career'],discipline:['perps','gym'],
+ consistency:['spot','gym'],psychology:['perps','wellness'],procrastination:['spot','career'],listening:['p2p','society'],
+ conversation:['p2p','society'],speaking:['spot','conference'],temperament:['p2p','wellness'],ethics:['p2p','society'],
+}
+const labels:Record<Destination,string> = {roles:'Role finder',chains:'Chain Atlas',radar:'Rug Radar',career:'Career',bounty:'Bounty board',climate:'Carbon desk',robot:'AI agents',society:'Etiquette',profile:'My CV',conference:'Conference',wellness:'Wellness',tax:'Tax desk',gym:'Gym'}
+
+export function sideLessonKey(id:string, title:string){
+ const button=document.createElement('button')
+ button.type='button'
+ button.className='an-learn'
+ button.textContent=title
+ button.onclick=()=>{
+  document.getElementById('gd-modal')?.remove()
+  window.dispatchEvent(new CustomEvent('gd:course',{detail:id}))
+ }
+ return button
+}
+
+export function practiceLinks(id:string, leave:()=>void) {
+ const [desk,place]=lessonRoutes[id]!
+ const row=document.createElement('details')
+ row.className='st-more practice-links'
+ const label=document.createElement('summary')
+ label.textContent='Try in the city'
+ row.append(label)
+ const add=(title:string,go:string)=>{
+  const button=document.createElement('button')
+  button.type='button'
+  button.textContent=title
+  button.onclick=()=>{
+   leave()
+   window.dispatchEvent(new CustomEvent('gd:follow',{detail:go}))
+  }
+  row.append(button)
+ }
+ add('Trade · '+desks[desk],'desk:'+desk)
+ add('Builders Hub','roles')
+ if(place!=='roles')add(labels[place],['chains','radar','career'].includes(place)?place:'panel:'+place)
+ return row
+}

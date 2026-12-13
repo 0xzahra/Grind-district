@@ -1,3 +1,4 @@
+import { controlsSetting } from './playControls.ts'
 import { itemPic } from './itemPics.ts'
 import { GLYPH as RANK_GLYPH } from './walletRanks.ts'
 import { personaNodes, note as personaNote } from './persona.ts'
@@ -25,9 +26,8 @@ import { step as journeyStep } from './journey.ts'
 import { getAddress } from 'viem'
 import { COURSES, cafeBoard } from './courses.ts'
 import { renderLearnHome } from './learnUi.ts'
-import { biteCards } from './mentor.ts'
-import { rememberLine, questionLine } from './mentorLines.ts'
-import { clipVisuals } from './clipVisuals.ts'
+import { filmFor } from './studio.ts'
+import { studio } from './studioPlayer.ts'
 import { courseVisual } from './courseArt.ts'
 import { renderBadges, renderLuxury } from './luxury.ts'
 import { GUIDE } from './guide.ts'
@@ -37,7 +37,7 @@ import { renderLedger } from './ledger.ts'
 import { PLACES, placeNodes, casinoNodes, wellnessNodes, buyAt } from './places.ts'
 import { marketNodes, hostNodes } from './town.ts'
 import { homesNodes } from './homesShop.ts'
-import { lifeLesson, lifeList } from './lifeLessons.ts'
+import { LIFE, lifeLesson, lifeList } from './lifeLessons.ts'
 import { askZahraKey } from './askZahra.ts'
 import { referralNodes } from './referrals.ts'
 import { diplomaNodes } from './diploma.ts'
@@ -56,8 +56,8 @@ import { HOUSES, type HouseId } from './houses.ts'
 import { languagePicker } from './i18n.ts'
 import { renderCalendar } from './calendar.ts'
 import { prayerNodes } from './prayer.ts'
-import { speak, stopSpeaking, setVoices, voiceFor, prefetchVoice } from './speech.ts'
-import { cardMs, STYLE_TIP, watchStage, listenStrip, groupPanel } from './lessonModes.ts'
+import { speak, stopSpeaking } from './speech.ts'
+import { groupPanel } from './lessonModes.ts'
 import { WELCOME_LINE } from './mentorLines.ts'
 import { recordLessonDay } from './lessonStreak.ts'
 import {
@@ -133,7 +133,7 @@ import {
 
 type Tab = 'today' | 'cv' | 'resume' | 'portfolio' | 'books'
 type PeerView = { shot: string | null; partial: boolean; onMessage: () => void }
-type OpenExtra = { shared?: SharedProfile; tab?: Tab; house?: HouseId; peer?: PeerView; course?: SkillId; startClip?: number }
+type OpenExtra = { shared?: SharedProfile; tab?: Tab; house?: HouseId; peer?: PeerView; course?: SkillId; startClip?: number; desk?: import('./lessonLinks.ts').Desk }
 
 type Hooks = {
   /** Grind Ring kiosk: free stools, take one, and show the drink that was just served. */
@@ -319,23 +319,7 @@ function garment(slot: string, label: string, c: string): string {
 }
 
 // Lesson voice: on unless the player paused it (then it stays paused until they press Play).
-const LESSON_VOICE = 'gd.lessonVoice'
-const lessonVoiceOn = () => { try { return localStorage.getItem(LESSON_VOICE) !== 'off' } catch { return true } }
-const setLessonVoice = (on: boolean) => { try { localStorage.setItem(LESSON_VOICE, on ? 'on' : 'off') } catch { /* session only */ } }
 const ZAHRA = { gender: 'f', seed: 3, voice: 'zahra' } as const
-// How a player likes to learn (owner, 3 Dec: not everyone likes reading): Read, Listen (Zahra reads each card),
-// Watch (the lesson plays itself like a short video, voice and progress bar) or Group (learn with friends).
-type LearnStyle = 'read' | 'listen' | 'watch' | 'group'
-const LEARN_STYLE = 'gd.learnStyle'
-const learnStyle = (): LearnStyle => { try { const v = localStorage.getItem(LEARN_STYLE); return v === 'listen' || v === 'read' || v === 'group' ? v : 'watch' } catch { return 'read' } }
-/** Returns true when it had to turn voices back on (Listen and Watch need one, and Settings had them off). */
-const setLearnStyle = (v: LearnStyle): boolean => {
-  try { localStorage.setItem(LEARN_STYLE, v) } catch { /* session only */ }
-  if (v === 'read') setLessonVoice(false)
-  if (v === 'listen' || v === 'watch') { setLessonVoice(true); try { if (localStorage.getItem('gd.voices') === 'off') { setVoices(true); return true } } catch { /* */ } }
-  return false
-}
-let watchTimer = 0
 
 /** Driving keys transparency (a device setting beside the others, not part of the save): 30% to 100%. */
 const DRIVE_ALPHA = 'gd.drive.alpha'
@@ -464,6 +448,7 @@ export function mountUi(
   }
   let houseId: HouseId = 'yours'
   let courseHold: SkillId | null = null
+  let initialDesk: import('./lessonLinks.ts').Desk = 'spot'
   let startClip = 0
 
   sheet.addEventListener('pointerdown', (event) => {
@@ -767,18 +752,32 @@ export function mountUi(
   const renderLearn = (): HTMLElement => {
     const body = document.createElement('div')
     body.className = 'stack'
-    const showList = () => {
-      leaveLesson()
-      const life = lifeList({ para, button, finish: (m) => finish(m) }, (x) => {
+    const showExtra = (x: (typeof LIFE)[number]) => {
         leaveLesson()
-        body.replaceChildren(lifeLesson(x, { para, button, finish: (m) => finish(m), etiquette: () => open('society') }, showList))
+        const film = filmFor(x.id)!
+        body.replaceChildren(studio(film, {
+          back: showList, leave: close,
+          finish: (_, missed) => body.replaceChildren(lifeLesson(x, { para, button, finish: (m) => finish(m), etiquette: () => open('society') }, showList, missed.size))
+        }))
         body.scrollTop = sheet.scrollTop = 0
         body.closest('.sheet-card')?.scrollTo(0, 0)
-      })
+    }
+    const showChallenge = () => {
+      leaveLesson()
+      body.replaceChildren(studio(filmFor('challenge')!, { back: showList, leave: close, finish: () => toast('Campus Challenge complete') }))
+    }
+    const showList = () => {
+      leaveLesson()
+      const life = lifeList({para,button,finish:m=>finish(m)},showExtra)
       body.replaceChildren(renderLearnHome((id) => showCourse(id), () => { void import('./leaderboard.ts').then((m) => { body.replaceChildren(m.renderLeaderboard(button('← Your path', 'ghost', showList))) }) }, life))
+      const challenge = button('Campus Challenge · 4 decisions', 'ghost st-event', showChallenge)
+      body.querySelector('.lx-head')?.after(challenge)
       body.append(advice())
     }
     const showCourse = (id: SkillId) => {
+      if (String(id)==='challenge') {showChallenge();return}
+      const extra = LIFE.find(x=>x.id===id)
+      if(extra){showExtra(extra);return}
       const course = COURSES.find((item) => item.id === id)
       if (!course) return
       if (id === 'marketing') {
@@ -818,13 +817,8 @@ export function mountUi(
       if (lock) { const w = worldOf(id); body.replaceChildren(stack(button('← Your topics', 'ghost', showList), courseVisual(id), para(SKILL_META[id].title, 'kicker'), para(`🔒 ${lock}.${w ? ` This mission is in ${w.title}.` : ''}`))); return }
       const save = getSave()
       const passed = save.skills[id]?.passed
-      const picks: Array<number | null> = course.questions.map(() => null)
-      // Quick check pay: the one-time course bonus split across the questions. A first-try right answer earns its
-      // share; after a wrong pick the free retry still counts for the CV but earns $0 for that question.
-      const shareCents = Math.floor((COURSE_CASH * 100) / course.questions.length)
-      const shares = course.questions.map((_, k) => (k < course.questions.length - 1 ? shareCents : COURSE_CASH * 100 - shareCents * (course.questions.length - 1)) / 100)
-      const missed = new Set<number>()
-      const earnedQ: number[] = course.questions.map(() => 0)
+      const film = filmFor(id)
+      if (!film) { showList(); return }
       if (!passed) {
         // first: the player has never passed a course and has not opened one before on this device.
         let fresh = !Object.values(save.skills).some((skill) => skill?.passed)
@@ -838,340 +832,49 @@ export function mountUi(
         lessonsTried.add(id)
         lessonNow = { id, card: 0, where: 'lesson' }
       }
-      const total = course.questions.length
-      // Each view replaces the whole body and scrolls the sheet to the top, so an exercise never sits on top of lesson text.
-      const toTop = () => { let n: HTMLElement | null = body; while (n) { if (n.scrollHeight > n.clientHeight + 1) n.scrollTop = 0; n = n.parentElement } }
-      const showLesson = () => {
-        const wrap = stack(button('← Your path', 'ghost', showList), para(SKILL_META[id].title, 'kicker'))
-        if (save.focus && !passed) wrap.append(para('Prayer focus is on. This pass counts a quarter more.'))
-        if (passed) {
-          // Passed: the way forward first (the next lesson on your path), then this course's certificate.
-          const next = nextMission()
-          const keys = document.createElement('div'); keys.className = 'lx-passed-keys'
-          if (next && next !== id) keys.append(button(`Next lesson: ${SKILL_META[next].title} →`, 'primary', () => showCourse(next)))
-          keys.append(button('View certificate', next && next !== id ? 'ghost' : 'primary', () => void openCertificate(id)))
-          wrap.append(keys)
-        }
-        // Bite-size cards (one or two sentences, large type) instead of a wall of small text.
-        // The last card is the one line to keep (the same line your CV gets): easier to remember than a paragraph.
-        const keep = SKILL_META[id].cv.split(' — ')[1]
-        const cards = [...biteCards(course.paragraphs), ...(keep ? [rememberLine(keep)] : [])]
-        const sources = course.paragraphs.find((p) => /^Sources?:/i.test(p.trim()))
-        const cardBox = document.createElement('div')
-        cardBox.className = 'bite'
-        // Zahra's recordings for this lesson's cards come down now, in order, so none holds up its card later.
-        prefetchVoice(cards)
-        const visual = clipVisuals(id, cards)
-        // Listen and Watch play on by themselves until paused. Each paint gets a token, so a timer or voice event
-        // left over from an earlier card can never move the lesson on twice.
-        let paused = false
-        let tok = 0
-        let unhook = () => { /* nothing to undo yet */ }
-        let wheelAt = 0
-        const paint = (i: number) => {
-          window.clearTimeout(watchTimer); unhook(); unhook = () => { /* */ }
-          const my = ++tok
-          const alive = () => my === tok && cardBox.isConnected
-          if (lessonNow?.id === id) { lessonNow.card = Math.max(lessonNow.card, i); lessonNow.where = 'lesson' }
-          const text = cards[i] ?? ''
-          const last = i === cards.length - 1
-          const dots = document.createElement('div')
-          dots.className = 'bite-dots'
-          for (let k = 0; k < cards.length; k++) { const d = document.createElement('i'); if (k < i) d.className = 'on'; else if (k === i) d.className = 'now'; dots.append(d) }
-          const nav = document.createElement('div')
-          nav.className = 'ex-nav'
-          if (i > 0) nav.append(button('← Back', 'ghost', () => paint(i - 1)))
-          if (i < cards.length - 1) nav.append(button(`Next · ${i + 1}/${cards.length}`, 'primary', () => paint(i + 1)))
-          else nav.append(button(passed ? 'Review the exercises' : `Earn the certificate · ${total} checks`, 'primary', () => showExercise(0)))
-          const voice = button(lessonVoiceOn() ? '⏸ Pause voice' : '▶ Play voice', 'ghost lx-voice', () => {
-            const on = !lessonVoiceOn(); setLessonVoice(on)
-            voice.textContent = on ? '⏸ Pause voice' : '▶ Play voice'
-            if (on) speak(cards[i] ?? '', ZAHRA); else stopSpeaking()
-          })
-          // The four ways to learn, above the card, with one line under them saying what the chosen one does.
-          const style = learnStyle()
-          const auto = style === 'listen' || style === 'watch'
-          // Watch: the film is the picture, so the course picture above it steps aside (owner's video, 3 Dec).
-          wrap.classList.toggle('lx-watching', style === 'watch')
-          const styles = document.createElement('div'); styles.className = 'lx-styles'; styles.setAttribute('role', 'group'); styles.setAttribute('aria-label', 'How do you want to learn?')
-          for (const [k, label] of [['read', '📖 Read'], ['listen', '🎧 Listen'], ['watch', '🎬 Watch'], ['group', '👥 Group']] as const) {
-            const b = button(label, `ghost lx-style${style === k ? ' on' : ''}`, () => { if (setLearnStyle(k)) toast('Voices are on again, so Zahra can read to you.'); paused = false; if (k === 'read') stopSpeaking(); paint(i) })
-            b.setAttribute('aria-pressed', String(style === k)); styles.append(b)
-          }
-          const tip = para(STYLE_TIP[style], 'lx-style-tip')
-          const toggle = () => { paused = !paused; paint(i) }
-          const again = () => { paused = false; paint(i) }
-          let talk: (on: boolean) => void = () => { /* */ }
-          let start: () => void = () => { /* */ }
-          let ending: () => void = () => { /* */ }
-          const ms = cardMs(text)
-          // A recorded line is waited for (it may still be downloading); the phone's own voice starts at once.
-          const waitVoice = auto && !paused && voiceFor(text, ZAHRA) === 'clip'
-          let gaveUp: () => void = () => { /* */ }
-          if (style === 'watch') {
-            const art = visual(i)
-            const st = watchStage({ art, title: SKILL_META[id].title, text, i, n: cards.length, ms, paused, wait: waitVoice, onTap: toggle })
-            const actions = document.createElement('div')
-            actions.className = 'clip-actions'
-            const share = button('Share', 'ghost', async () => {
-              const url = new URL('/', location.origin)
-              url.searchParams.set('lesson', id)
-              url.searchParams.set('clip', String(i + 1))
-              try {
-                if (navigator.share) await navigator.share({ title: SKILL_META[id].title, text, url: url.href })
-                else { await navigator.clipboard.writeText(url.href); toast('Link copied.') }
-              } catch (e) { if ((e as Error).name !== 'AbortError') toast('Could not share this clip.') }
-            })
-            actions.append(share)
-            const slide = (forward: boolean) => {
-              if (!alive()) return
-              if (forward && last) { stopSpeaking(); showExercise(0) }
-              else if (forward || i > 0) { paused = false; paint(i + (forward ? 1 : -1)) }
-            }
-            let origin: number | null = null
-            st.root.onpointerdown = e => {
-              if ((e.target as Element).closest('button')) return
-              origin = e.clientY
-              st.root.setPointerCapture(e.pointerId)
-            }
-            st.root.onpointermove = e => {
-              if (origin !== null) st.root.style.transform = `translateY(${(e.clientY - origin) * 0.32}px)`
-            }
-            st.root.onpointercancel = () => { origin = null; st.root.style.transform = '' }
-            st.root.onpointerup = e => {
-              const dy = origin === null ? 0 : e.clientY - origin
-              origin = null
-              if (Math.abs(dy) > 42) slide(dy < 0)
-              else st.root.style.transform = ''
-            }
-            st.root.addEventListener('wheel', e => {
-              if (Math.abs(e.deltaY) < 10 || (i === 0 && e.deltaY < 0)) return
-              e.preventDefault()
-              if (performance.now() < wheelAt) return
-              wheelAt = performance.now() + 550
-              slide(e.deltaY > 0)
-            }, { passive: false })
-            const playback = button(paused ? 'Play' : 'Pause', 'ghost', toggle)
-            const jump = button(last ? 'Exercises' : 'Next ↑', 'ghost', () => slide(true))
-            const controls = document.createElement('div')
-            controls.className = 'clip-controls'
-            if (i) controls.append(button('↓ Back', 'ghost', () => slide(false)))
-            controls.append(playback, jump)
-            st.root.append(actions, controls)
-            st.root.style.setProperty('--caption-size', text.length > 165 ? '15px' : text.length > 100 ? '17px' : '20px')
-            cardBox.replaceChildren(st.root, styles)
-            talk = st.talking; start = st.start
-            if (paused) st.start()
-            // The film's last card: a closing screen with the way on (the check) and Watch again.
-            ending = () => {
-              const over = document.createElement('div')
-              over.append(para('🎓', 'lx-over-ico'), para('That is the whole lesson.', 'lx-over-h'),
-                button(passed ? 'Review the exercises' : `Earn the certificate · ${total} checks`, 'primary', () => showExercise(0)),
-                button('↻ Watch again', 'ghost', () => { paused = false; paint(0) }))
-              st.end(over); controls.hidden = actions.hidden = true
-            }
-          } else if (style === 'listen') {
-            const strip = listenStrip({ i, n: cards.length, paused, wait: waitVoice, toggle, again })
-            cardBox.replaceChildren(styles, tip, strip.root, dots, para(text, 'bite-say'), nav)
-            talk = strip.talking; gaveUp = strip.gaveUp
-            ending = () => { nav.querySelector('.primary')?.classList.add('lx-nudge') }
-          } else cardBox.replaceChildren(styles, tip, dots, voice, para(text, 'bite-say'), nav)
-          if (auto ? !paused : lessonVoiceOn()) speak(text, ZAHRA); else stopSpeaking()
-          if (last && sources) cardBox.append(para(sources, 'muted'))
-          // Listen and Watch: the next card comes when Zahra finishes this one. With no voice on this phone (or a
-          // slow one), the captions and a reading-pace timer carry the card instead, so it never gets stuck.
-          if (auto && !paused) {
-            let spoke = false, began = false
-            const startOnce = () => { if (!began) { began = true; start() } }
-            const done = () => { unhook(); unhook = () => { /* */ }; if (!alive()) return; if (last) ending(); else paint(i + 1) }
-            const onVoice = (e: Event) => {
-              if (!alive()) { window.removeEventListener('gd:voice', onVoice); return }
-              const d = (e as CustomEvent<{ who: string; on: boolean }>).detail
-              if (d?.who !== 'zahra') return
-              talk(d.on)
-              if (d.on) { spoke = true; startOnce(); window.clearTimeout(watchTimer); watchTimer = window.setTimeout(done, ms + 20000) }
-              else if (spoke) { window.clearTimeout(watchTimer); watchTimer = window.setTimeout(done, 650) }
-            }
-            window.addEventListener('gd:voice', onVoice)
-            unhook = () => window.removeEventListener('gd:voice', onVoice)
-            // The card waits for Zahra's voice: captions and the film start when she does, so words and voice match
-            // (owner, 3 Dec). Only if her recording has not arrived after 12 s does the card carry on without it.
-            const waitMs = waitVoice ? 12000 : 900
-            window.setTimeout(() => { if (!spoke && alive()) { startOnce(); gaveUp() } }, waitMs)
-            watchTimer = window.setTimeout(() => { if (!spoke) done() }, ms + waitMs)
-          }
-          // Group: a quiz on one phone, an invite, and players nearby when anyone else is in the city.
-          if (style === 'group') {
-            cardBox.append(groupPanel({
-              btn: button, para, host: cardBox, title: SKILL_META[id].title, link: `https://www.grinddistrict.app/?lesson=${id}`,
-              questions: course.questions, toast, back: () => paint(i),
-              say: (t) => { if (lessonVoiceOn()) speak(t, ZAHRA) },
-              nearby: () => {
-                close()
-                window.dispatchEvent(new CustomEvent('gd:follow', { detail: 'messages' }))
-              },
-              players: () => { close(); window.dispatchEvent(new Event('gd:players')) },
-            }))
-          }
-        }
-        const params = new URLSearchParams(location.search)
-        const clip = params.get('lesson') === id ? Number(params.get('clip')) : 0
-        paint(Number.isInteger(clip) && clip > 0 && clip <= cards.length ? clip - 1 : 0)
-        wrap.append(cardBox, askZahraKey(id, SKILL_META[id].title), advice())
-        body.replaceChildren(wrap)
-        toTop()
-      }
-      const showExercise = (questionIndex: number) => {
-        const question = course.questions[questionIndex]
-        if (!question) return
-        stopSpeaking()
-        if (lessonNow?.id === id) { if (lessonNow.where !== 'check') journeyStep('exercise_start', { course: id }); lessonNow.where = 'check' }
-        const wrap = stack(button('← Back to the lesson', 'ghost', showLesson))
-        const head = document.createElement('div')
-        head.className = 'ex-head'
-        head.append(para(SKILL_META[id].title, 'kicker'), para(`Exercise ${questionIndex + 1} of ${total}`, 'ex-count'))
-        const bar = document.createElement('div')
-        bar.className = 'ex-bar'
-        bar.style.setProperty('--p', String((questionIndex + 1) / total))
-        head.append(bar)
-        // Zahra reads the question and its choices too (the same voice switch as the lesson cards).
-        const sayQuestion = () => speak(questionLine(question), ZAHRA)
-        const qVoice = button(lessonVoiceOn() ? '⏸ Pause voice' : '▶ Play voice', 'ghost lx-voice', () => {
-          const on = !lessonVoiceOn(); setLessonVoice(on)
-          qVoice.textContent = on ? '⏸ Pause voice' : '▶ Play voice'
-          if (on) sayQuestion(); else stopSpeaking()
-        })
-        head.append(qVoice)
-        // A 'match' question is one pick from a few (not pairs), so it says so (owner, 3 Dec).
-        if (question.kind) wrap.append(head, para(question.kind === 'sort' ? 'Sort it' : question.kind === 'match' ? 'Which one fits?' : 'Slide it', 'ex-kind'), para(question.kind === 'match' ? question.prompt.replace(/^Match it:\s*/i, '') : question.prompt, 'ex-prompt'))
-        else wrap.append(head, para(question.prompt, 'ex-prompt'))
-        if (lessonVoiceOn()) window.setTimeout(() => { if (wrap.isConnected) sayQuestion() }, 250)
-        const result = para('', 'result')
-        if (question.kind === 'slider') {
-          // Slider check: drag along the options (timeline / trilemma tightrope); the stop you leave it on is your answer.
-          const val = picks[questionIndex] ?? Math.floor((question.choices.length - 1) / 2)
-          const range = document.createElement('input'); range.type = 'range'; range.min = '0'; range.max = String(question.choices.length - 1); range.step = '1'; range.value = String(val); range.className = 'ex-slider'; range.disabled = Boolean(passed)
-          const ticks = document.createElement('div'); ticks.className = 'ex-ticks'
-          const paintTicks = () => { ticks.replaceChildren(...question.choices.map((c, k) => { const t = document.createElement('span'); t.textContent = c; if (String(k) === range.value) t.className = 'on'; return t })) }
-          range.oninput = () => { picks[questionIndex] = Number(range.value); paintTicks(); result.textContent = '' }
-          if (picks[questionIndex] === null) picks[questionIndex] = val
-          paintTicks(); wrap.append(range, ticks)
-          range.addEventListener('change', () => { picks[questionIndex] = Number(range.value) })
-          range.addEventListener('pointerup', () => { picks[questionIndex] = Number(range.value) })
-        }
-        // Live quick check (not yet passed): Zahra asks, a tap shows right or wrong at once, and a right answer moves
-        // on by itself in about a second. Wrong picks are greyed out and the retry is free. No hearts, no lockout.
-        const live = !passed && question.kind !== 'slider'
-        let settled = false
-        const zahra = document.createElement('div'); zahra.className = 'lx-zahra'
-        const zFace = document.createElement('span'); zFace.className = 'lx-zahra-face'; zFace.setAttribute('aria-hidden', 'true')
-        const zSay = para(live ? (missed.has(questionIndex) ? 'Have another go, it is free.' : `Worth +${money(shares[questionIndex] ?? 0)} on the first try.`) : '', 'lx-zahra-say')
-        zSay.setAttribute('aria-live', 'polite')
-        zahra.append(zFace, zSay)
-        const RIGHT = ['Yes! That is it. Well done.', 'Brilliant, you got it.', 'Spot on. Keep going.', 'Correct! You are on fire.', 'That is right. I am proud of you.']
-        // Wrong: a light telling-off, corrective, never harsh. Then the hint, and the retry is free.
-        const WRONG = ['Hmm, no. Read it again, slowly.', 'Not that one. Come on, you know this.', 'Ah ah, not quite. Focus, then try again.', 'Wrong one, my friend. Look at the hint.']
-        const say = (line: string) => { if (lessonVoiceOn()) speak(line, ZAHRA) }
-        const advance = () => { if (!wrap.isConnected) return; if (questionIndex < total - 1) showExercise(questionIndex + 1); else submitNow() }
-        const answer = (node: HTMLButtonElement, choiceIndex: number) => {
-          if (settled) return
-          if (choiceIndex === question.answer) {
-            settled = true
-            picks[questionIndex] = choiceIndex
-            const got = missed.has(questionIndex) ? 0 : shares[questionIndex] ?? 0
-            earnedQ[questionIndex] = got
-            node.classList.add('is-right')
-            if (got) { const coin = document.createElement('span'); coin.className = 'lx-coin'; coin.textContent = `+${money(got)}`; coin.setAttribute('aria-hidden', 'true'); node.append(coin) }
-            wrap.querySelectorAll<HTMLButtonElement>('[data-c]').forEach((peer) => { peer.disabled = true })
-            zahra.classList.remove('oops'); zahra.classList.add('yay')
-            const praise = RIGHT[(questionIndex + choiceIndex) % RIGHT.length]!
-            zSay.textContent = `${praise}${got ? ` +${money(got)}` : ' It counts for your CV.'}`
-            say(praise)
-            window.dispatchEvent(new CustomEvent('gd:gesture', { detail: 'nod' }))
-            window.setTimeout(advance, 1100)
-          } else {
-            missed.add(questionIndex)
-            node.classList.add('is-wrong', 'lx-shake'); node.disabled = true
-            zahra.classList.remove('yay'); zahra.classList.add('oops')
-            const scold = WRONG[(questionIndex + choiceIndex + missed.size) % WRONG.length]!
-            zSay.textContent = `${scold} ${question.hint} Try again, it is free.`
-            say(`${scold} ${question.hint}`)
-            settled = true
-            window.setTimeout(() => { if (wrap.isConnected) showExercise(questionIndex) }, 2400)
-          }
-        }
-        if (live) { wrap.classList.add('lx-live'); wrap.append(zahra) }
-        if (question.kind !== 'slider') question.choices.forEach((choice, choiceIndex) => {
-          const node = button(choice, 'ghost choice', () => {
-            if (live) { answer(node, choiceIndex); return }
-            if (passed) return
-            picks[questionIndex] = choiceIndex
-            wrap.querySelectorAll<HTMLButtonElement>('[data-c]').forEach((peer) => peer.setAttribute('aria-pressed', String(peer.dataset.c === String(choiceIndex))))
-            result.textContent = ''
-          })
-          node.dataset.c = String(choiceIndex)
-          if (live) { node.classList.add('lx-answer'); const k = document.createElement('span'); k.className = 'lx-letter'; k.setAttribute('aria-hidden', 'true'); k.textContent = 'ABCDEF'[choiceIndex] ?? ''; node.prepend(k) }
-          node.setAttribute('aria-pressed', String(picks[questionIndex] === choiceIndex))
-          node.disabled = Boolean(passed)
-          wrap.append(node)
-        })
-        const nav = document.createElement('div')
-        nav.className = 'ex-nav'
-        if (questionIndex > 0 && !live) nav.append(button('← Previous', 'ghost', () => showExercise(questionIndex - 1)))
-        if (live) { /* answers move on by themselves */ } else if (!passed && question.kind === 'slider') {
-          // Slider: leave it on your answer, then Check (same instant feedback and free retry).
-          nav.append(button('Check', 'primary', () => {
-            if (settled) return
-            const v = picks[questionIndex] ?? -1
-            if (v === question.answer) {
-              settled = true
-              const got = missed.has(questionIndex) ? 0 : shares[questionIndex] ?? 0
-              earnedQ[questionIndex] = got
-              result.textContent = `Correct.${got ? ` +${money(got)}` : ' It counts for your CV.'}`
-              window.setTimeout(advance, 1100)
-            } else { missed.add(questionIndex); result.textContent = `Not quite. ${question.hint} Try again, it is free.` }
-          }))
-        } else if (questionIndex < total - 1) {
-          nav.append(button('Next →', 'primary', () => {
-            if (picks[questionIndex] === null && !passed) { result.textContent = 'Pick an answer first.'; return }
-            showExercise(questionIndex + 1)
-          }))
-        } else {
-          const submit = button('On your CV', 'primary', () => undefined)
-          submit.disabled = true
-          nav.append(submit)
-        }
-        function submitNow(): void {
-          const missing = picks.findIndex((pick) => pick === null)
-          if (missing >= 0) { showExercise(missing); return }
-          const firstPass = !Object.values(getSave().skills).some((x) => x?.passed)
-          const pay = Math.round(earnedQ.reduce((a, b) => a + b, 0) * 100) / 100
-          const outcome: CourseResult = submitCourse(id, picks.map((pick) => pick ?? -1), pay)
-          if (outcome.ok) {
-            journeyStep('lesson_complete', { course: id })
-            lessonNow = null
-            const days = recordLessonDay()
-            const extra = (outcome.stipend ? ' Campus put $25.00 practice on your ledger.' : '') + (pay > 0 ? ` +${money(pay)} course bonus.` : '')
-            const focus = outcome.focus ? ' Focus added a quarter.' : ''
-            const bonus = days > 1 ? ` ${days}-day lesson streak.` : ''
-            finish(`Filed to your CV.${focus}${bonus}${extra}`, outcome.rankedUp)
-            if (lessonVoiceOn()) speak(firstPass ? 'You passed your first lesson! It is on your CV now, with a certificate. Well done.' : days > 1 ? `Passed! That is a ${days} day streak. Keep it going.` : 'You passed! Filed to your CV. Well done.', ZAHRA)
-            // First pass: straight to the payoff, the CV with this course on it and the certificate on top.
-            if (firstPass) open('profile')
-            else showCourse(id)
-            // Keep local play available when offline. Only the server can grant a mint ticket.
-            const verify = import('./certMint.ts').then((m) => m.verifyCourse(course!, picks)).catch(() => false)
-            void openCertificate(id, { first: firstPass, verify })
+      const player = studio(film, {
+        back: showList, leave: close,
+        ask: askZahraKey(id, SKILL_META[id].title),
+        certificate: passed ? () => void openCertificate(id) : undefined,
+        onward: passed ? () => { const next = nextMission(); if (next && next !== id) showCourse(next); else showList() } : undefined,
+        track: (i, checking) => {
+          if (lessonNow?.id !== id) return
+          if (checking && lessonNow.where !== 'check') journeyStep('exercise_start', { course: id })
+          lessonNow.card = Math.max(lessonNow.card, i)
+          lessonNow.where = checking ? 'check' : 'lesson'
+        },
+        group: (resume) => {
+          const back = () => { body.replaceChildren(player); resume() }
+          body.replaceChildren(stack(button('‹ Back to clip', 'ghost', back), groupPanel({
+            btn: button, para, host: body, title: film.title, link: location.origin + '/watch.html?lesson=' + id,
+            questions: course.questions, toast, back, say: () => {},
+            nearby: () => { close(); window.dispatchEvent(new CustomEvent('gd:follow', { detail: 'messages' })) },
+            players: () => { close(); window.dispatchEvent(new Event('gd:players')) },
+          })))
+        },
+        finish: (answers, missed) => {
+          const picks = answers.slice(0, course.questions.length)
+          if (picks.length !== course.questions.length || picks.some(n => n < 0)) return
+          if (passed) {
+            const verify = import('./certMint.ts').then(m => m.verifyCourse(course, picks)).catch(() => false)
+            void openCertificate(id, { verify })
             return
           }
-          if (outcome.already) { result.textContent = 'Already on your CV.'; return }
-          result.textContent = outcome.hints.filter(Boolean).join(' ')
+          const firstPass = !Object.values(getSave().skills).some(x => x?.passed)
+          const cents = COURSE_CASH * 100, share = Math.floor(cents / picks.length)
+          const pay = picks.reduce((v, _, k) => v + (missed.has(k) ? 0 : k === picks.length - 1 ? cents - share * k : share), 0) / 100
+          const outcome: CourseResult = submitCourse(id, picks, pay)
+          if (!outcome.ok) { toast(outcome.already ? 'Already on your CV.' : 'Return to the lesson and try again.'); return }
+          journeyStep('lesson_complete', { course: id }); lessonNow = null
+          const days = recordLessonDay()
+          finish('Filed to your CV.' + (pay ? ' +' + money(pay) + ' practice bonus.' : '') + (days > 1 ? ' ' + days + '-day streak.' : ''), outcome.rankedUp)
+          const verify = import('./certMint.ts').then(m => m.verifyCourse(course, picks)).catch(() => false)
+          if (firstPass) open('profile')
+          else showList()
+          void openCertificate(id, { first: firstPass, verify })
         }
-        wrap.append(nav, result)
-        body.replaceChildren(wrap)
-        toTop()
-      }
-      showLesson()
+      })
+      body.replaceChildren(player)
     }
     if (courseHold) { const c = courseHold; courseHold = null; showCourse(c) } else showList()
     return frame('Campus', body)
@@ -1180,7 +883,7 @@ export function mountUi(
   // Trading: Spot, Perps and Convert on one card (exchange.ts). The card repaints its numbers a few times a
   // second while it is open.
   const renderTrade = (symbol: 'unit' | 'meme'): HTMLElement => {
-    const ex = renderExchange(symbol, { finish })
+    const ex = renderExchange(symbol, { finish }, initialDesk)
     const loop = () => {
       if (current !== (symbol === 'unit' ? 'trade' : 'trench')) return
       ex.paint()
@@ -1841,6 +1544,7 @@ export function mountUi(
       nameLabel,
       userLabel,
       nameError,
+      controlsSetting(),
       para('GN time', 'kicker'),
       para('Choose your GN time. The city stays open in all three.', 'muted'),
       times,
@@ -2336,7 +2040,7 @@ export function mountUi(
         return renderSimple('About', [
           para('Grind District is a Web3 life sim: one shared city where you learn crypto safely, practise with in-game money, and build a CV you can share.'),
           para('Learn', 'kicker'),
-          para('Zahra meets you at Campus and places you as a Normie or a Homie. Six worlds take you from what the internet is, through scams and wallet safety, blockchain basics, layers and real uses, to the earning map and your career. Every course you pass is filed to your CV with a certificate, and certificates can be minted on Base or NEAR.'),
+          para('Zahra meets you at Campus and places you as a Normie or a Homie. Six topics take you from what the internet is, through scams and wallet safety, blockchain basics, layers and real uses, to the earning map and your career. Every course you pass is filed to your CV with a certificate, and certificates can be minted on Base or NEAR.'),
           para('Practise', 'kicker'),
           para('The trading screen has Spot, Perps, Convert, P2P and a DeFi desk for the major coins, tokens and memecoins. Prices are live from the market; trades use in-game money and no real order is ever placed. Take a job in Careers, do its task each day, and rise from Curious to Mentor.'),
           para('Live', 'kicker'),
@@ -2424,6 +2128,7 @@ export function mountUi(
     if (extra?.shared) peerHold = extra.peer ?? null
     if (extra?.house) houseId = extra.house
     courseHold = extra?.course ?? null
+    initialDesk = extra?.desk ?? 'spot'
     startClip = extra?.startClip ?? 0
     sheet.hidden = false
     sheet.setAttribute('role', 'dialog')

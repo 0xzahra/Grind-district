@@ -165,7 +165,27 @@ export function openBuildersHub(tab: 'match' | 'roles' | 'slang' = 'match'): voi
     pane.replaceChildren(t === 'match' ? matchPane() : t === 'roles' ? rolesPane() : slangPane())
   }
   for (const [t, label] of [['match', '🧭 Find your role'], ['roles', '👥 Who\'s who'], ['slang', '💬 Slang']] as const) { const b = el('button', label, 'bh-tab'); b.type = 'button'; b.dataset.t = t; b.onclick = () => show(t); tabs.append(b) }
-  body.append(tabs, pane)
+  const learn = document.createElement('details')
+  learn.className = 'linked-lessons'
+  learn.append(el('summary','Explore Campus lessons'))
+  learn.ontoggle=()=>{
+    if(!learn.open || learn.childElementCount>1)return
+    void import('./worlds.ts').then(({WORLDS})=>{
+      for(const w of WORLDS){
+        const group=document.createElement('details')
+        group.append(el('summary',w.title))
+        for(const id of [...w.missions,...(w.boss?[w.boss]:[]),...(w.extra?.missions??[])])group.append(lessonKey(id))
+        learn.append(group)
+      }
+      learn.append(lessonKey('marketing'))
+      void Promise.all([import('./lifeLessons.ts'),import('./lessonLinks.ts')]).then(([{LIFE},{sideLessonKey}])=>{
+        const life=document.createElement('details')
+        life.append(el('summary','Life skills'),...LIFE.map(x=>sideLessonKey(x.id,x.title)))
+        learn.append(life,sideLessonKey('challenge','Campus Challenge'))
+      })
+    })
+  }
+  body.append(tabs, learn, pane)
   show(tab)
 }
 

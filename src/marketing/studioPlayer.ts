@@ -1,10 +1,12 @@
+import { practiceLinks } from '../lessonLinks.ts'
 import './studio.css'
-import { film, topics, type Film } from './course.ts'
+import { film, topics } from './course.ts'
 import { illustrate } from './studioCanvas.ts'
-import { movie, readingTime } from './studioVideo.ts'
+import { readingTime } from '../studioVideo.ts'
+import { downloadLesson } from '../lessonDownload.ts'
 
 type Options={
- back:()=>void; leave:()=>void; start?:number; certificate?:()=>void
+ junior?:boolean; back:()=>void; leave:()=>void; start?:number; certificate?:()=>void
  finish?:(picks:number[],missed:Set<number>)=>void
 }
 export function node<K extends keyof HTMLElementTagNameMap>(tag:K,cls='',s=''){
@@ -16,30 +18,6 @@ function btn(s:string,fn:()=>void,cls=''){
 function get(key:string){try{return localStorage.getItem(key)}catch{return null}}
 function put(key:string,value:string){try{localStorage.setItem(key,value)}catch{/* device storage unavailable */}}
 const shareUrl=(i:number)=>location.origin+'/marketing.html?clip='+(i+1)
-function download(film:Film,i:number){
- const dlg=node('dialog','studio-modal'),panel=node('div','studio')
- const abort=new AbortController()
- let url=''
- const title=node('strong','',film.title),msg=node('div','st-note','Vertical video with captions and a Grind District watermark. Keep this tab open while it plays through.')
- const actions=node('div','st-actions')
- const close=btn('Close',()=>dlg.close())
- dlg.onclose=()=>{abort.abort();if(url)URL.revokeObjectURL(url);dlg.remove()}
- const save=async(one:number|null)=>{
-  actions.replaceChildren();msg.textContent='Preparing video…';close.textContent='Cancel'
-  try{
-   const file=await movie(film,one,abort.signal,t=>msg.textContent=t+' · keep this tab open')
-   if(abort.signal.aborted)return
-   url=URL.createObjectURL(file)
-   const a=node('a','st-go','Save '+file.name.split('.').pop()!.toUpperCase());a.download=file.name;a.href=url
-   actions.append(a)
-   if(navigator.canShare?.({files:[file]}))actions.append(btn('Save or share',()=>void navigator.share({files:[file]}).catch(()=>{})))
-   msg.textContent='Ready · '+(file.size/1e6).toFixed(1)+' MB. On iPhone, select Save Video or Save to Files.'
-  }catch(e){msg.textContent=e instanceof Error?e.message:'Video export failed. Try again.';actions.append(btn('Try again',()=>void save(one)))}
-  close.textContent='Close'
- }
- actions.append(btn('This clip',()=>void save(i)),btn('Full lesson',()=>void save(null),'st-go'))
- panel.append(title,msg,actions,close);dlg.append(panel);document.body.append(dlg);dlg.showModal()
-}
 export function studio(o:Options){
  const f=film
  const root=node('section','studio');root.setAttribute('aria-label',f.title);root.tabIndex=-1
@@ -79,7 +57,7 @@ export function studio(o:Options){
    const url=shareUrl(i)
    if(navigator.share)try{await navigator.share({title:f.beats[i]!.heading,url});return}catch(e){if((e as Error).name==='AbortError')return}
    try{await navigator.clipboard.writeText(url);status.textContent='Clip link copied'}catch{const a=node('input');a.readOnly=true;a.value=url;status.replaceChildren(a);a.select()}
-  }),btn('↓ Download',()=>{pause();download(f,i)}))
+  }),btn('Download',()=>{pause();downloadLesson({...f,draw:(g,t,k)=>illustrate(g,f.beats[k]!,t,k)})}))
   root.append(row,status)
  }
  let pause=()=>{}
@@ -96,6 +74,7 @@ export function studio(o:Options){
   if(!o.finish)panel.append(node('p','st-note','This shared page is for practice. Complete all 14 decisions inside Campus for your certificate and CV line.'))
   panel.append(btn(o.finish?'Your path':'Open the city',o.back),btn('Replay lesson',()=>{picks.fill(-1);skipped.clear();replay=-1;retryOnly=false;paint(0)}))
   root.append(panel);social()
+  if(o.finish&&!o.junior)root.append(practiceLinks(f.id,()=>exit(o.leave)))
   if(o.finish&&missing<0)o.finish(picks.slice(),missed)
  }
  function advance(){
@@ -141,7 +120,7 @@ export function studio(o:Options){
   const scene=node('canvas','st-art');scene.width=720;scene.height=540;scene.setAttribute('aria-label',beat.labels.replaceAll('|',', '))
   const g=scene.getContext('2d',{alpha:false})!
   const panel=node('article','st-story'),copy=node('div','st-copy')
-  copy.append(node('small','',(replay>=0?'Replay · your clue':beat.level)+'   /   '+(i+1)+' of '+f.beats.length))
+  copy.append(node('small','',(replay>=0?'Replay · your clue':'18+ city · '+beat.level)+'   /   '+(i+1)+' of '+f.beats.length))
   if(beat.heading!==f.title)copy.append(node('h3','',beat.heading))
   copy.append(node('p','',beat.text))
   if(replay>=0&&f.checks[replay]!.hint!==beat.text)copy.append(node('p','st-hint',f.checks[replay]!.hint))
@@ -163,6 +142,11 @@ export function studio(o:Options){
   controls.firstElementChild!.setAttribute('aria-label','Previous clip')
   root.append(controls);social()
   const foot=node('div','st-foot')
+  if(o.finish && !o.junior){
+   const links=practiceLinks(f.id,()=>exit(o.leave))
+   links.ontoggle=()=>{if(links.open)pause()}
+   foot.append(links)
+  }
   const chapters=node('details','st-more')
   chapters.append(node('summary','','Topics'))
   topics.forEach((label,j)=>{

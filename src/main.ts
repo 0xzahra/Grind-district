@@ -217,7 +217,7 @@ export async function startCity(onReveal: () => void, onFail: (error: unknown) =
   const touchQuery = window.matchMedia('(pointer: coarse)')
   const setTouch = () => {
     document.body.classList.toggle('touch', touchQuery.matches)
-    stick.setAttribute('aria-hidden', touchQuery.matches ? 'false' : 'true')
+    stick.setAttribute('aria-hidden', 'false')
   }
   setTouch()
   touchQuery.addEventListener('change', setTouch)
@@ -1494,6 +1494,13 @@ const apiAgents = createRemoteAgents(scene)
     if (go.startsWith('invite:')) { setCC(true); void openFriends(); return true }
     if (go === 'feed' || go === 'career') { setCC(true); careerOpeners[go](); return true }
     if (go.startsWith('place:')) { travelHook(go.slice(6), true); return true }
+    if (go.startsWith('desk:')) {
+      const desk = go.slice(5)
+      if (['spot','perps','convert','stake','defi','p2p','sol','base'].includes(desk)) {
+        ui.open('trade', { desk: desk as import('./lessonLinks.ts').Desk })
+        return true
+      }
+    }
     if (go === 'course:marketing') { ui.open('learn', { course: 'marketing' }); return true }
     if (go.startsWith('panel:')) { ui.open(go.slice(6) as Parameters<typeof ui.open>[0]); return true }
     if (go === 'gallery' || go === 'players') { window.dispatchEvent(new Event(`gd:${go}`)); return true }

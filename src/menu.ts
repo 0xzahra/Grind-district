@@ -217,7 +217,7 @@ export function mountMenu(enter: () => void): void {
     })
     el.addEventListener('click', () => run())
   }
-  bindTap('.en-signin', () => openAuth('signin'))
+  bindTap('.en-signin', () => { void import('./playControls.ts').then(async m=>{if(await m.chooseAge())openAuth('signin')}) })
 
   must('#account-existing').addEventListener('click', () => { void import('./login.ts').then((m) => m.openLogin('', 'signin')) })
   must('#account-new').addEventListener('click', () => { void import('./login.ts').then((m) => m.openLogin('', 'signup')) })

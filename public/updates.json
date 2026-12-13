@@ -1154,6 +1154,13 @@
       "body": "Help Amina land her first client. Try 14 short clips in Campus under Life skills and earn a certificate for your CV.",
       "go": "course:marketing",
       "push": false
+    },
+    {
+      "id": "u1213-campus-city",
+      "title": "Take a whole lesson with you",
+      "body": "Sign in to save all clips in a lesson. Try a related Trade desk or Builders Hub activity, explore Junior or Teen Campus, and adjust button transparency in Settings.",
+      "go": "panel:learn",
+      "push": false
     }
   ]
 }

@@ -14,7 +14,7 @@ import { buildBoard, claimBoard } from './_leaderboard.js'
 // POST with a Privy Bearer token or a NEP-413 NEAR proof: upsert the caller's public share-card / progress.
 // The username comes from the server's players row, never from the client.
 type Req = { method?: string; query?: Record<string, string | string[] | undefined>; headers: Record<string, string | undefined>; body?: Record<string, unknown> & { near?: NearAuth } }
-type Res = { status(n: number): { json(b: unknown): void } }
+type Res = { setHeader(name: string, value: string): void; status(n: number): { json(b: unknown): void } }
 
 export default async function handler(req: Req, res: Res) {
   if (req.query?.op === 'reward-wallet') return rewardWallet(req, res)
@@ -45,6 +45,11 @@ export default async function handler(req: Req, res: Res) {
   const db = createClient(url, key, { auth: { persistSession: false } })
   const p = await db.from('players').select('username').eq('privy_user_id', userId).maybeSingle()
   if (!p.data) return res.status(404).json({ error: 'claim a username first' })
+  // Reuse the verified session and claimed player lookup above. No save or asset upload.
+  if (req.query?.op === 'lesson-export') {
+    res.setHeader('Cache-Control', 'private, no-store')
+    return res.status(200).json({ allowed: true })
+  }
   if (req.query?.op === 'grant') {
     // One-time grants per Privy account. Insert-if-absent: fresh=true only the first time (idempotent).
     // `starter` is the single $1,000 new-player credit. Legacy ids `signup` and `start:shrimp` alias to it

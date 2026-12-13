@@ -1,0 +1,52 @@
+/* Scoped, layered overrides keep the same geometry in both legacy game themes. */
+@layer playControls {
+  :root { --gd-right:env(safe-area-inset-right,0px); --gd-bottom:env(safe-area-inset-bottom,0px) }
+  body.rail-shut :is(#rail-toggle,#shot,#cam-dock) {
+    position:fixed!important; inset:auto!important; width:44px!important; height:44px!important;
+    margin:0!important; transform:none!important;
+  }
+  body.rail-shut #rail-toggle { right:calc(var(--gd-right) + 14px)!important; bottom:calc(var(--gd-bottom) + 144px)!important }
+  body.rail-shut #shot { right:calc(var(--gd-right) + 72px)!important; bottom:calc(var(--gd-bottom) + 148px)!important }
+  body.rail-shut #cam-dock { right:calc(var(--gd-right) + 126px)!important; bottom:calc(var(--gd-bottom) + 119px)!important }
+  body.rail-shut #cam-toggle { width:44px!important;height:44px!important;flex:none!important }
+  body.rail-shut #cam-panel:not([hidden]) {
+    position:absolute!important; inset:auto -110px 85px auto!important; display:grid!important;
+    grid-template-columns:repeat(4,1fr)!important;width:min(265px,90vw)!important;
+    max-height:calc(100dvh - 218px - var(--gd-bottom));overflow:auto;pointer-events:auto;
+  }
+  body.rail-shut:not(.sheet-open,.cc-sheet-on,.drone-mode,.glass-mode,.selfie-mode,.cab-ride,.car-drive) #stick {
+    left:auto!important;right:calc(16px + var(--gd-right))!important;bottom:calc(16px + var(--gd-bottom))!important;
+    width:116px!important;height:116px!important;opacity:var(--hud-opacity)!important
+  }
+  body.rail-shut #stick::after {content:none!important}
+  body.rail-shut:not(.sheet-open,.cc-sheet-on,.drone-mode,.glass-mode,.selfie-mode) :is(#cam-toggle,#shot,#rail-toggle) {opacity:var(--hud-opacity)!important}
+  body.rail-shut #online-chip {right:calc(var(--gd-right) + 14px)!important}
+  #sheet .an-open {
+    color:#f6fff9!important;-webkit-text-fill-color:#f6fff9!important;text-shadow:none!important;
+    background:linear-gradient(#205146,#0b352e)!important;box-shadow:inset 0 1px #ffffff52,0 3px #062921!important;
+    border:1px solid #397463!important;font-weight:700!important
+  }
+  #age-choice {
+    margin:auto!important; inset:0!important; width:min(370px,92vw)!important; max-height:92dvh!important;
+    box-sizing:border-box; padding:22px!important; border:1px solid #40615b!important;
+    border-radius:26px!important; color:#f6fff9!important;background:linear-gradient(150deg,#132e2f,#061619)!important;
+    font:500 15px/1.45 system-ui;box-shadow:0 18px 60px #00121488
+  }
+  #age-choice::backdrop {background:#031016a8}
+  #age-choice small {color:#51f9ae!important; letter-spacing:.14em;font-weight:800}
+  #age-choice :is(h2,p) {margin:6px 0 12px!important;color:inherit!important}
+  #age-choice button {
+    color:white!important; background:linear-gradient(#264745,#142f30)!important;
+    border:1px solid #42615d!important;border-radius:16px!important;box-shadow:0 3px #001315!important;
+    width:100%!important; padding:13px!important; margin:6px 0!important;font:650 15px system-ui!important;cursor:pointer
+  }
+  #age-choice button:is(:hover,:focus-visible) {outline:2px solid #45fca1!important}
+  #junior-campus {margin:auto!important;width:min(93vw,438px)!important;max-height:95dvh!important}
+  #junior-campus>.studio {max-height:92dvh!important}
+  .control-setting {display:grid;gap:8px;padding-block:10px}
+  .control-setting input[type=range] {width:100%!important;accent-color:#04c37d;height:30px!important}
+  .control-setting strong::after {content:'◉';float:right;color:#00ba75;opacity:var(--hud-opacity)}
+  .linked-lessons summary {cursor:pointer;padding:11px 4px;font-weight:650}
+  .linked-lessons button,.studio .practice-links[open] button {display:block!important;width:100%!important;margin:7px 0!important;white-space:normal!important}
+  .studio .practice-links[open] {width:100%}
+}
