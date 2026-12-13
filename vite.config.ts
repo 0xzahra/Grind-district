@@ -8,6 +8,16 @@ export default defineConfig({
   define: { __BUILD__: JSON.stringify(BUILD) },
   plugins: [
     {
+      name: 'preview-share-links',
+      apply: 'build',
+      transformIndexHtml(html) {
+        // Link unfurlers may follow og:url or canonical instead of the URL a player shared.
+        const host = process.env.VERCEL_BRANCH_URL ?? process.env.VERCEL_URL ?? ''
+        if (process.env.VERCEL_ENV !== 'preview' || !/^[a-z0-9-]+\.vercel\.app$/i.test(host)) return html
+        return html.replaceAll('https://www.grinddistrict.app/', `https://${host}/`)
+      },
+    },
+    {
       name: 'release-json',
       apply: 'build',
       generateBundle() {

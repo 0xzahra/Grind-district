@@ -1123,6 +1123,12 @@
       "title": "A clearer way around the city",
       "body": "Search the map or tap a pin to travel. You can skip a cab ride, step outside from the menu and swipe through Life Skills at Campus.",
       "push": false
+    },
+    {
+      "id": "u1213-straight-to-play",
+      "title": "Straight into the city",
+      "body": "Enter the city and start moving right away. You can still take a tour with Zahra in Settings.",
+      "push": false
     }
   ]
 }

@@ -35,7 +35,7 @@ function list(items: Array<{ title: string; text: string }>): HTMLUListElement {
 }
 
 
-const MCP_URL = 'https://www.grinddistrict.app/mcp'
+const MCP_URL = new URL('/mcp', location.origin).href
 /** The MCP connect card on the Agents page: the address to give any MCP client, copied in one tap. */
 function mcpCard(): HTMLElement {
   const card = document.createElement('section')
@@ -69,8 +69,6 @@ function mcpCard(): HTMLElement {
   const more = document.createElement('a')
   more.className = 'mcp-more'
   more.href = '/mcp'
-  more.target = '_blank'
-  more.rel = 'noopener'
   more.textContent = 'See every tool'
   card.append(kick, h, p, row('Server address', MCP_URL), row('Claude Code', `claude mcp add --transport http grind-district ${MCP_URL}`), more)
   return card

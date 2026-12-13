@@ -53,6 +53,7 @@ ok(Array.isArray(batch.body) && (batch.body as unknown[]).length === 2, 'a batch
 // HTTP edges.
 ok((await hit('GET', undefined, { accept: 'text/event-stream' })).status === 405, 'GET for an event stream is 405 (no stream offered)')
 const page = await hit('GET', undefined, { accept: 'text/html' })
+ok(String(page.body).includes('href="/?ai=1"') && String(page.body).includes('href="/"'), 'MCP back and play links preserve the deployment origin')
 ok(page.status === 200 && String(page.body).includes('/mcp') && String(page.body).includes('claude mcp add'), 'a browser gets a page saying how to connect')
 ok((await hit('OPTIONS')).status === 204 && init.headers['access-control-allow-origin'] === '*', 'CORS preflight works')
 
