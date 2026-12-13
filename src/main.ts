@@ -1,5 +1,7 @@
 import { startForYou, paintForYou, observe as observeYou } from './forYou.ts'
 import { FAR } from './regionMap.ts'
+import { SHOW_AIRPORT } from './metroRoute.ts'
+import { CAFE_NAME, QUEST_CAFE } from './cafeFlag.ts'
 import { nextMission } from './worlds.ts'
 import { step as journeyStep } from './journey.ts'
 import { createDriveUi, nearestRoad, planRoute } from './drive.ts'
@@ -16,9 +18,7 @@ import { resumeMusicOnFirstTap } from './music.ts'
 import { speak } from './speech.ts'
 import { setAmbientPlace, setAmbientEnv, ensureAmbientOnGesture } from './ambient-audio.ts'
 import { createWeather } from './weather.ts'
-import { createSeasons } from './seasons.ts'
 import { canGraduate, graduatedOn } from './diploma.ts'
-import { foliageMaterial as seasonFoliage } from './trees.ts'
 import { setMixerViewer, posedHuman, releaseHuman, type HumanModel, type Look } from './humans.ts'
 import { createMentorCard, tourSeen } from './mentor.ts'
 import { nextStep } from './objective.ts'
@@ -29,6 +29,7 @@ import { createAvatar, type Avatar } from './avatars.ts'
 import { loadSkinPermissions } from './skins.ts'
 import { NFT_COLLECTIONS_ENABLED } from './nft.ts'
 import { createAgentCompanion, createRemoteAgents } from './agent.ts'
+import { CITY_GALLERY } from './galleryPlan.ts'
 import { MAP_LIMIT, satelliteCanvas } from './minimap.ts'
 import { publishProfile, setCharacterSource } from './share.ts'
 import { startPrayerReminders } from './prayer.ts'
@@ -61,11 +62,11 @@ import { setLookRenderer } from './lookShots.ts'
 import { createStreetProps } from './props.ts'
 import { createStreetscape } from './streetscape.ts'
 import { applyPrefs } from './prefs.ts'
-import { createCrowd, label as nameLabel, type CrowdInfo } from './npcs.ts'
+import { createCrowd, label as nameLabel, SHOW_NPC_LEVELS, type CrowdInfo } from './npcs.ts'
 import { CITIZENS } from './citizens.ts'
 import { blocked, CITY_LIMIT, PLAYER_R, resolveCollision, walkable, walkPockets, type Obstacle } from './physics.ts'
 import { autoPerformance, integratedGpu, liteOn, noteGpu, noteStruggling, setLiteNow } from './deviceTier.ts'
-import { onActivity, subscribe, setTime, getSave, balanceSplit, loadSave, rememberPlace, rememberHome, setGraphics, tickMarket, spendInGame, bonusXp, isAccountBound } from './state.ts'
+import { onActivity, subscribe, setTime, getSave, balanceSplit, loadSave, rememberPlace, rememberHome, setGraphics, tickMarket, spendInGame, bonusXp, isAccountBound, slotKey } from './state.ts'
 import { mountUi, applyDriveAlpha } from './ui.ts'
 import { claimDaily, loginState } from './luxury.ts'
 import { createWorld, districtName, type Hotspot } from './world.ts'
@@ -77,8 +78,7 @@ import { PLAZA_BENCH_LEN, STREET_BENCH_LEN, benchSlots, pickBenchSlot, createSea
 import { tickTvs } from './tv.ts'
 import { tickWater } from './water.ts'
 import { createPhysicalSky } from './sky.ts'
-import { startNeeds, tickNeeds, socialised, adjust as adjustNeeds, paintNeedsCard, renderNeeds, onNeeds } from './needs.ts'
-import { startPass } from './pass.ts'
+import { startNeeds, tickNeeds, adjust as adjustNeeds, paintNeedsCard, renderNeeds, onNeeds } from './needs.ts'
 import { startCashAlert } from './sfx.ts'
 import { startReputation } from './rep.ts'
 import { renderHoldings } from './walletHoldings.ts'
@@ -228,7 +228,7 @@ export async function startCity(onReveal: () => void, onFail: (error: unknown) =
   const hintCopy = () => (
     document.body.classList.contains('touch')
       ? 'Stick to walk. Drag the right side to look. The mint button enters.'
-      : 'WASD to walk. Shift runs. Drag to look. E enters.'
+      : 'WASD to walk. Shift runs. Drag to look, or press C for mouse look. E enters.'
   )
   hint.textContent = hintCopy()
 
@@ -347,8 +347,6 @@ const apiAgents = createRemoteAgents(scene)
   performance.mark('gd:estate-beach-skyline-street')
   const traffic = createTraffic(scene, world.lanes, getSave().graphics)
   const weather = createWeather(scene, world.groundMat, matchMedia('(pointer: coarse)').matches ? 'low' : getSave().graphics)
-  // Seasons and climate previews (seasons.ts): leaves, snow, light and the waterline.
-  const seasons = createSeasons(scene, { foliage: seasonFoliage(), ground: world.groundMat, beach, weather, graphics: matchMedia('(pointer: coarse)').matches ? 'low' : getSave().graphics, toast: (m) => ui.toast(m) })
   let bob = 0
   let hemiBase = 1
   // ~10 real minutes per in-game day. GN time in Settings picks where the clock starts.
@@ -371,15 +369,23 @@ const apiAgents = createRemoteAgents(scene)
   // First task (GDD onboarding): until a course is passed, a floating gold marker hangs over the Campus door
   // and a prompt points there; walking up to the door opens the courses.
   const firstMarker = new THREE.Group()
+  // A flat gold arrow painted on the ground a few metres out from the marker, on the player's side, pointing at it
+  // (6 Dec: "add a direction mark on the ground"). Placed each frame in update; leaves with the marker.
+  const groundArrow = (() => {
+    const sh = new THREE.Shape(); sh.moveTo(0, 0.75); sh.lineTo(0.55, 0.1); sh.lineTo(0.2, 0.1); sh.lineTo(0.2, -0.65); sh.lineTo(-0.2, -0.65); sh.lineTo(-0.2, 0.1); sh.lineTo(-0.55, 0.1); sh.closePath()
+    const m = new THREE.Mesh(new THREE.ShapeGeometry(sh).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xf2c879, transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide }))
+    m.position.y = 0.035; m.renderOrder = 1; m.userData.ghost = true; m.visible = false
+    return m
+  })()
   {
     // toneMapped left on (unlike other ghost/HUD markers) so this doesn't bloom into a hazy halo on Medium/High
     // while everything else in the scene is exposure- and AgX-graded: reported as "that ring is weird" on High.
     // Waypoint gem over the Campus door (not a spinning funnel): a slim gold diamond and a soft ring on the paving.
     const gold = new THREE.MeshStandardMaterial({ color: 0xf0cb80, emissive: 0xb08028, emissiveIntensity: 0.9, metalness: 0.7, roughness: 0.25 })
     // Bigger and higher than before (3 Dec: "I can't see the gold marker"): it clears the plaza trees.
-    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.6, 0).scale(1, 1.8, 1), gold); gem.position.y = 0
+    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.6, 0).scale(1, 1.8, 1), gold); gem.position.y = 1.15
     const halo = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.15, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xf2c879, transparent: true, opacity: 0.5, depthWrite: false }))
-    halo.position.y = -6.15
+    halo.position.y = 0.03
     // A soft gold beam of light rises from the Campus door, so the way is seen from anywhere in the plaza, over
     // rooftops and trees. One mesh, no texture: the fade to the sky is in its vertex colours.
     // A wide gold glow with a bright core, in one shape (one draw call); strong enough to read against sunlit walls.
@@ -394,11 +400,11 @@ const apiAgents = createRemoteAgents(scene)
       shade(new THREE.CylinderGeometry(0.22, 0.34, H, 12, 6, true).translate(0, H / 2, 0), [1, 0.95, 0.72], 0.95, 1.05),
     ])!
     const beam = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false }))
-    beam.position.y = -6.2; beam.renderOrder = 2; beam.userData.ghost = true
-    firstMarker.add(gem, halo, beam); firstMarker.position.set(0, 6.2, -40.4)
+    beam.position.y = 0; beam.renderOrder = 2; beam.userData.ghost = true
+    firstMarker.add(gem, halo, beam); firstMarker.position.set(0, 0, -40.4) // on the ground (6 Dec: it hung 6 m up and players could not see it)
     // The beam says what it is (owner, 3 Dec: "what is that glow line?"): a sign over the gem. It leaves with the
     // marker once the first lesson is passed.
-    const sign = nameLabel('First lesson', 'Campus'); sign.position.y = 6.5; sign.renderOrder = 3; sign.userData.ghost = true
+    const sign = nameLabel('First lesson', 'Campus'); sign.position.y = 3.3; sign.renderOrder = 3; sign.userData.ghost = true
     // Readable across the plaza: it keeps about the same size on screen near and far (a name plate shrinks away).
     { const at = new THREE.Vector3(); sign.onBeforeRender = (_r, _s, cam) => { sign.getWorldPosition(at); const k = THREE.MathUtils.clamp(at.distanceTo(cam.position) * 0.05, 0.7, 3.2); sign.scale.set(k * 2.67, k, 1); sign.updateMatrixWorld() } }
     firstMarker.add(sign)
@@ -409,7 +415,7 @@ const apiAgents = createRemoteAgents(scene)
   const ZAHRA_REST = -0.35
   ada.rotation.y = ZAHRA_REST
   {
-    const tag = nameLabel('Zahra', 'Campus mentor')
+    const tag = nameLabel('Zahra', 'NPC, Campus mentor')
     tag.position.y = 2.25
     ada.add(tag)
   }
@@ -442,7 +448,7 @@ const apiAgents = createRemoteAgents(scene)
   }
   let firstOpened = false // re-armed when the player walks away from Zahra, so closing the card is never a dead end
   if (needsFirstCourse()) {
-    scene.add(firstMarker)
+    scene.add(firstMarker, groundArrow)
     if (!firstEntry) window.setTimeout(() => { if (needsFirstCourse()) notify('Meet Zahra at Campus', 'Follow the gold marker north of the plaza. Zahra gives you a 1-minute first lesson that files to your CV.', 'first-task', 'place:Campus') }, 2500)
   }
   const calmSky = () => reduceMotion || getSave().reduceMotion
@@ -706,6 +712,19 @@ const apiAgents = createRemoteAgents(scene)
     }
   })()
   applyDriveAlpha()
+  function travelFar(area: 'park' | 'airport', at?: [number, number], title?: string) {
+    if (homeBusy || metro?.riding || ride?.driving) { ui.toast('Finish your ride or trip first.'); return }
+    // The map is a shortcut for the train, not a free pass: it costs the same $2 metro fare (free if you are
+    // already there). Rides inside still charge their fare or need the day pass.
+    if (homes?.inside !== area) {
+      const paid = spendInGame(2, 'Grind Metro fare', `Map: straight to ${title ?? area}`)
+      if (!paid.ok) { ui.toast(paid.message); return }
+    }
+    ui.close()
+    setCCRef?.(false)
+    if (interiors.inside) leaveRoom()
+    void enterHome(area, true, at)
+  }
   const ui = mountUi(sheet, toast, {
     rank: must('#pill-rank'),
     place: must('#pill-place'),
@@ -738,6 +757,8 @@ const apiAgents = createRemoteAgents(scene)
         const h = findSpot(g.title)
         return h && Math.abs(h.x) < MAP_LIMIT && Math.abs(h.z) < MAP_LIMIT ? [{ title: g.title, x: h.x, z: h.z }] : []
       })
+      const home = world.hotspots.find((h) => h.house === 'yours')
+      if (home) pins.push({ title: 'Home', x: home.x, z: home.z, id: home.id, kind: 'home' })
       // Places added since the guide was written: tap one to arrive beside it.
       // Those outside the satellite view are not pins, but they still get a row in the list of places.
       const more: Array<{ title: string; x: number; z: number; id: string }> = []
@@ -752,20 +773,10 @@ const apiAgents = createRemoteAgents(scene)
     goSpot: (id) => {
       const h = streetSpots.find((x) => x.id === id) ?? world.hotspots.find((x) => x.id === id)
       if (!h) { ui.toast('That place is still opening. Try again in a moment.'); return }
-      if (homes?.inside) leaveHome()
+      if (h.house === 'yours') { goHome(); return }
       travelTo(h)
     },
-    goFar: (area, at, title) => {
-      // The map is a shortcut for the train, not a free pass: it costs the same $2 metro fare (free if you are
-      // already there). Rides inside still charge their fare or need the day pass.
-      if (homes?.inside !== area) {
-        const paid = spendInGame(2, 'Grind Metro fare', `Map: straight to ${title ?? area}`)
-        if (!paid.ok) { ui.toast(paid.message); return }
-      }
-      ui.close()
-      window.dispatchEvent(new CustomEvent('gd:home', { detail: { op: 'enter', id: area, viewing: true, at } }))
-      if (title) window.setTimeout(() => ui.toast(`You are at ${title}.`), 3200)
-    },
+    goFar: travelFar,
   })
   performance.mark('gd:pre-mentor')
   let runStepRef: ((go: string) => void) | null = null
@@ -810,12 +821,17 @@ const apiAgents = createRemoteAgents(scene)
       calm = busy() ? 0 : calm + 1
       if (calm < 2) { window.setTimeout(tryNow, 1000); return }
       tourWaiting = false
+      const asked = tourAsked
       tourAsked = false
-      mentor.tour()
+      // Zahra has already welcomed a player who closed the intro card, so the walk-through starts at how to move
+      // (it used to introduce her a second time, in a voice with no recording). A tour asked for starts at the top.
+      const welcomed = (() => { try { return localStorage.getItem('gd.introSeen') === '1' || getSave().seenIntro } catch { return false } })()
+      mentor.tour(!force && !asked && welcomed ? 1 : 0)
     }
     tryNow()
   }
   window.addEventListener('gd:tour', () => startTour(true))
+  window.addEventListener('gd:mouselook', (e) => ui.toast((e as CustomEvent<boolean>).detail ? 'Mouse look on. Move the mouse to turn. Press C or Esc to stop.' : 'Mouse look off.'))
   // Grind Park photo booth: four shots of the player from different angles, made into a strip (photoBooth.ts).
   window.addEventListener('gd:photobooth', () => {
     const shots = [0, 0.5, -0.5, 0.2].map((yaw) => portraitShot(yaw, undefined, true))
@@ -834,6 +850,8 @@ const apiAgents = createRemoteAgents(scene)
       }
       pos.x = x
       pos.z = z
+      avatar.object.position.set(x, levelY, z)
+      moveBasisYaw = null
       vel.x = 0
       vel.z = 0
       target = null
@@ -843,7 +861,7 @@ const apiAgents = createRemoteAgents(scene)
   // Map rows, pins and feed links name places loosely ("Plaza", "The Grind Ring"); the 3D spot is "Grind Ring".
   function findSpot(title: string): Hotspot | undefined {
     const bare = (t: string) => t.replace(/^the\s+/i, '').trim().toLowerCase()
-    const alias: Record<string, string> = { plaza: 'grind ring', 'campus café': 'grind café', 'campus cafe': 'grind café' }
+    const alias: Record<string, string> = { 'chain atlas': 'chain gallery', plaza: 'grind ring', 'campus café': CAFE_NAME.toLowerCase(), 'campus cafe': CAFE_NAME.toLowerCase(), 'grind café': CAFE_NAME.toLowerCase(), 'grind cafe': CAFE_NAME.toLowerCase() }
     const want = alias[bare(title)] ?? bare(title)
     return world.hotspots.find((h) => bare(h.title) === want) ?? world.hotspots.find((h) => want.startsWith(bare(h.title)) || bare(h.title).startsWith(want))
   }
@@ -859,7 +877,6 @@ const apiAgents = createRemoteAgents(scene)
   })
   must('#nav-city').addEventListener('click', () => ui.open('city'))
   must('#nav-settings').addEventListener('click', () => ui.open('settings'))
-  document.getElementById('nav-seasons')?.addEventListener('click', () => ui.open('seasons'))
   document.getElementById('nav-chains')?.addEventListener('click', () => void import('./chains.ts').then((m) => m.openChainAtlas()))
   document.getElementById('nav-hub')?.addEventListener('click', () => void import('./buildersHub.ts').then((m) => m.openBuildersHub()))
   document.getElementById('nav-quiz')?.addEventListener('click', () => void import('./teach.ts').then((m) => m.openJoin()))
@@ -911,6 +928,9 @@ const apiAgents = createRemoteAgents(scene)
     window.setTimeout(() => { done(); card.classList.remove('in'); window.setTimeout(() => card.remove(), 400) }, ms)
   })
   const travelTo = (spot: Hotspot, then?: () => void) => {
+    if (homeBusy || metro?.riding) { ui.toast('Wait until you arrive to travel again.'); return }
+    if (homes?.inside) leaveHome()
+    if (interiors.inside) leaveRoom()
     // At the wheel of a car in the city: drive there by itself instead of jumping (places beyond the city's
     // roads, and a route that cannot be found, still travel the usual way).
     const inCity = Math.max(Math.abs(spot.x), Math.abs(spot.z)) < CITY_LIMIT - 1
@@ -922,13 +942,19 @@ const apiAgents = createRemoteAgents(scene)
     // On foot in the city, with Cab or Premium chosen on the map: a car comes and drives you there.
     const by = (() => { try { return localStorage.getItem('gd.travelBy') } catch { return null } })()
     if ((by === 'cab' || by === 'premium') && !ride?.driving && !interiors.inside && !homes?.inside && !metro?.riding && inCity && Math.hypot(dest.x - pos.x, dest.z - pos.z) > 12) {
-      void callCab(spot, dest, by, then).then((ok) => { if (!ok) quickTravel(spot, then) })  // no road, or short of the fare
+      void callCab(spot, dest, by, then).then((ok) => {
+        if (ok) return
+        const distance = Math.hypot(dest.x - pos.x, dest.z - pos.z)
+        if (distance > QUICK_MAX && !LEARN_SPOTS.test(spot.id)) rideChoice(spot, dest, Math.round(distance), then)
+        else quickTravel(spot, then)
+      })
       return
     }
     // Quick is for places close by (the owner's rule, 2 Dec): a long trek across the city is a Cab or a Premium
     // ride, or a walk behind the gold marker.
     const trek = Math.hypot(dest.x - pos.x, dest.z - pos.z)
     if (!LEARN_SPOTS.test(spot.id) && !ride?.driving && !interiors.inside && !homes?.inside && !metro?.riding && inCity && trek > QUICK_MAX) { rideChoice(spot, dest, Math.round(trek), then); return }
+    if (ride?.driving) endRide()
     quickTravel(spot, then)
   }
   const QUICK_MAX = 55
@@ -965,7 +991,11 @@ const apiAgents = createRemoteAgents(scene)
     setCCRef?.(false)
     const tx = spot.x - (spot.x / len) * step, tz = spot.z - (spot.z / len) * step
     const arrive = () => {
-      hooksTeleport(tx, tz)
+      // The gallery entrance faces north. Turn inward on arrival.
+      const gallery = spot.id === 'chains'
+      hooksTeleport(gallery ? spot.x : tx, gallery ? spot.z : tz)
+      camYaw = gallery ? Math.PI : Math.atan2(pos.x - spot.x, pos.z - spot.z)
+      reanchorView()
       ui.setPlace(districtName(pos.x, pos.z))
       ui.toast(`You are at ${spot.title}.`)
       // Let the city draw the new place before its panel opens: a panel freezes the view behind it, and opening
@@ -998,7 +1028,7 @@ const apiAgents = createRemoteAgents(scene)
     if (!spot) {
       const far = FAR.find((p) => !p.inside && (bare(p.title) === want || bare(p.title).startsWith(want) || want === p.area || want === `grind ${p.area}`))
         ?? FAR.find((p) => bare(p.title) === want)
-      if (far) { if (homes?.inside !== far.area) { const paid = spendInGame(2, 'Grind Metro fare', `Straight to ${far.title}`); if (!paid.ok) { ui.toast(paid.message); return } } ui.close(); window.dispatchEvent(new CustomEvent('gd:home', { detail: { op: 'enter', id: far.area, viewing: true, at: far.at } })); window.setTimeout(() => ui.toast(`You are at ${far.title}.`), 3200); return }
+      if (far) { travelFar(far.area, far.at, far.title); return }
     }
     if (!spot) { ui.toast(`Couldn't find ${title} on the map.`); return }
     travelTo(spot, () => {
@@ -1374,11 +1404,6 @@ const apiAgents = createRemoteAgents(scene)
   new MutationObserver(() => { if (!document.body.classList.contains('sheet-open')) for (const o of navButtons) o.classList.remove('active') })
     .observe(document.body, { attributes: true, attributeFilter: ['class'] })
 
-  const chat = must<HTMLFormElement>('#chat')
-  const chatInput = must<HTMLInputElement>('#chat-input')
-  const chatLog = must<HTMLOListElement>('#chat-log')
-  const chatStatus = must<HTMLParagraphElement>('#chat-status')
-  // Message icon: the chat stays folded until tapped. Type, or record a voice note indoors.
   mountNotifications()
   // What's new: public/updates.json, one list of release notes. Each entry lands once in the notifications (newest
   // on top, with a link where there is one); the newest is also sent once as a phone alert by the server to players
@@ -1436,7 +1461,6 @@ const apiAgents = createRemoteAgents(scene)
   startPersona()
   initStaff({ toast: (m) => ui.toast(m), openPanel: (p) => ui.open(p), openMap: () => ui.open('city') })
   { const open = ui.open; ui.open = (p, extra) => { notePanel(p); open(p, extra) } }
-  startPass((m) => ui.toast(m))
   startCashAlert()
   startReputation()
   void import('./cards.ts').then((m) => m.startCards((t) => ui.toast(t)))
@@ -1492,8 +1516,7 @@ const apiAgents = createRemoteAgents(scene)
     if (!go) return false
     observeYou(`go:${go}`)
     setCC(false)
-    if (go === 'chat') { if (chat.hidden) must<HTMLButtonElement>('#msg-btn').click(); return true }
-    if (go === 'messages') { setCC(true); void openInbox(); return true }
+    if (go === 'chat' || go === 'messages') { setCC(true); void openInbox(); return true }
     if (go.startsWith('dm:')) { setCC(true); void openThread(go.slice(3)); return true }
     if (go === 'balance') { setCC(true); openBalance(); return true }
     if (go.startsWith('invite:')) { setCC(true); void openFriends(); return true }
@@ -1556,7 +1579,7 @@ const apiAgents = createRemoteAgents(scene)
   /** "Things to buy" (the shop): the city's showcase of cars, the jet, phones, looks and upgrades. */
   const cityShopRow = (into: HTMLElement) => {
     const go = (fn: () => void) => () => { ui.close(); setCC(false); fn() }
-    into.append(el('h3', 'Things to buy in the city'))
+    into.append(el('h3', 'City extras'))
     const shop = el('div')
     renderShopRow(shop, [
       { title: 'Grand tourer', sub: 'Two seats, tan leather', price: '$900', pic: 'tourer', tone: 'graphite', go: go(() => ui.open('dealer')) },
@@ -1681,7 +1704,7 @@ const apiAgents = createRemoteAgents(scene)
         const ico = el('span', '', `wal-tx-ico t-${kind}`); ico.innerHTML = TX_ICO[kind]!
         // A trade says how much of what, at what price: "0.0021 BTC at $64,281.50".
         const deal = a.kind === 'trade' ? (a.detail.match(/:\s*(.+? at \$[\d,]+(?:\.\d+)?)/)?.[1] ?? a.detail.match(/practice at (\$[\d,]+(?:\.\d+)?)/)?.[1]?.replace(/^/, 'at ') ?? '') : ''
-        const nm = el('div'); nm.append(el('b', a.label), el('small', deal ? `${when(a.at)} · ${deal}` : when(a.at)))
+        const nm = el('div'); nm.append(el('b', a.label === 'World 1 reward' ? 'The Internet reward' : a.label), el('small', deal ? `${when(a.at)} · ${deal}` : when(a.at)))
         row.append(ico, nm, el('span', m ? `${sign}$${m[2]}` : '', `wal-tx-amt${sign === '+' ? ' in' : sign === '-' ? ' out' : ''}`))
         recent.append(row)
       }
@@ -1691,7 +1714,17 @@ const apiAgents = createRemoteAgents(scene)
     // Watch a wallet: public addresses only, read from the chain (watchWallet.ts). Never a seed phrase or key.
     const watch = el('div', '', 'watch-card')
     void import('./watchWallet.ts').then((m) => m.renderWatch(watch)).catch(() => { watch.textContent = '' })
-    sheetBody.append(topSlot, recent, assets, watch)
+    // Players: send, request and receive in-game cash by @username (src/cash.ts). Never on-chain.
+    const pay = el('div', '', 'wal-pay')
+    const payHead = el('div', '', 'wal-pay-head'); payHead.append(el('b', 'Players'), el('small', 'Send and receive cash by @username'))
+    const payRow = el('div', '', 'wal-pay-row')
+    for (const [m, label] of [['send', 'Send'], ['request', 'Request'], ['receive', 'Receive']] as const) {
+      const b = el('button', label, 'wal-pay-btn'); b.type = 'button'
+      b.onclick = () => void import('./cash.ts').then((c) => c.openCashHub(m))
+      payRow.append(b)
+    }
+    pay.append(payHead, payRow)
+    sheetBody.append(pay, topSlot, recent, assets, watch)
   })
   must('#cc-sheet-back').addEventListener('click', closeSheet)
   railToggle.addEventListener('click', () => { const opening = document.body.classList.contains('rail-shut'); if (opening) journeyStep('menu_open'); setCC(opening) })
@@ -1721,7 +1754,7 @@ const apiAgents = createRemoteAgents(scene)
   }))
   // Quests: today's quests as a page in the menu, each with where it happens and a Go key; the streak on top.
   // The number on the key is how many are left today.
-  const QUEST_AT: Record<string, [string, string]> = { 'Pass a course': ['Campus', '\u{1F393}'], 'Gym set': ['Gym', '\u{1F3CB}\uFE0F'], 'Read the café': ['Grind Café', '\u2615'], 'Post a bounty': ['Influencer row', '\u{1F4E3}'], 'Visit the Chain Atlas': ['Chain Atlas', '\u26D3\uFE0F'], 'Carbon desk': ['Carbon desk', '\u{1F331}'] }
+  const QUEST_AT: Record<string, [string, string]> = { 'Pass a course': ['Campus', '\u{1F393}'], 'Gym set': ['Gym', '\u{1F3CB}\uFE0F'], [QUEST_CAFE]: [CAFE_NAME, '\u2615'], 'Post a bounty': ['Influencer row', '\u{1F4E3}'], 'Visit the Chain Atlas': ['Chain Gallery', '\u26D3\uFE0F'], 'Carbon desk': ['Carbon desk', '\u{1F331}'] }
   const questsLeft = must<HTMLElement>('#cc-quests-left')
   const paintQuestKey = () => { try { const left = todayTasks(getSave()).filter((t) => !t.done).length; questsLeft.hidden = left === 0; questsLeft.textContent = String(left) } catch { /* save still loading */ } }
   const renderQuests = () => {
@@ -1761,12 +1794,11 @@ const apiAgents = createRemoteAgents(scene)
   window.addEventListener('gd:revealed', () => window.setTimeout(paintRadar, 9000), { once: true })
   window.setInterval(paintRadar, 120_000)
   paintQuestKey(); window.setInterval(paintQuestKey, 5000)
-  // Messages tab: direct threads (server-side) plus a row into nearby chat.
+  // Messages tab: private threads (server-side).
   must('#cc-msg').addEventListener('click', () => void openInbox())
   mountMessages({
     openSheet,
     body: () => sheetBody,
-    openNearby: () => { setCC(false); if (chat.hidden) must<HTMLButtonElement>('#msg-btn').click() },
     isOpen: (title) => !ccSheet.hidden && sheetTitle.textContent === title,
   })
   must('#cc-bell').addEventListener('click', () => openSheet('Notifications', renderNotes))
@@ -1833,10 +1865,15 @@ const apiAgents = createRemoteAgents(scene)
   // Free Will upgrade: residents live their own day; your character keeps earning while you are away.
   crowd.setFreeWill(ownsFreeWill())
   window.addEventListener('gd:freewill', () => crowd.setFreeWill(ownsFreeWill()))
-  const awayCheck = () => { const line = settleAway(); if (line) notify('While you were away', line, `away-${Date.now()}`, 'balance') }
+  // The away pay is settled once per signed-in save before "last seen" is moved on. On a cold open the account
+  // (and its save) can arrive after this code first runs; marking "seen" before settling wiped the hours away,
+  // which is why Free Will often paid nothing.
+  let settledFor = ''
+  const awayCheck = () => { const line = settleAway(); settledFor = ownsFreeWill() ? slotKey() : ''; if (line) notify('While you were away', line, `away-${Date.now()}`, 'balance') }
+  const seenNow = () => { if (settledFor !== slotKey()) awayCheck(); else markSeen() }
   window.setTimeout(awayCheck, 4000)
-  window.setInterval(() => { if (document.visibilityState === 'visible') markSeen() }, 30_000)
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') markSeen(); else awayCheck() })
+  window.setInterval(() => { if (document.visibilityState === 'visible') seenNow() }, 30_000)
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') seenNow(); else awayCheck() })
   // Back from a locked screen or another app: many phones quietly wipe what the GPU drew once (the reflected light
   // every surface gets) without reporting a lost context, and the city came back dark under a bright sky. Draw it
   // again whenever the game returns after a few seconds away, on the next frame (cheap, and only then).
@@ -1858,7 +1895,7 @@ const apiAgents = createRemoteAgents(scene)
   const noteHome = () => { if (homeRestored) rememberHome(atHome()?.home ?? null) }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') noteHome() })
   window.addEventListener('pagehide', noteHome)
-  window.addEventListener('pagehide', () => markSeen())
+  window.addEventListener('pagehide', () => seenNow())
   // Free Will lives on the Needs & mood page now (the owner's call, 2 Dec), at $100 in-game.
   const freeWillCard = () => {
     const card = el('div', '', 'cr-card fw-card')
@@ -1888,7 +1925,7 @@ const apiAgents = createRemoteAgents(scene)
     else { learnGo = 'panel:profile'; if (t) t.textContent = 'Every course passed'; if (sub) sub.textContent = 'Your CV and certificates' }
     // Every key shows from the start (Boutique, Trade and Seasons used to wait for the first lesson), and the
     // Learn card is gone from the menu: the Next step pill and Campus lead to lessons.
-    for (const id of ['nav-boutique', 'nav-seasons']) { const b = document.getElementById(id); if (b) b.hidden = false }
+    for (const id of ['nav-boutique']) { const b = document.getElementById(id); if (b) b.hidden = false }
     if (learnKey) learnKey.hidden = true
     const grid = document.querySelector('#nav .cc-grid')
     if (grid) grid.classList.toggle('few', [...grid.querySelectorAll<HTMLElement>('.cc-item')].filter((b) => !b.hidden).length <= 4)
@@ -2024,14 +2061,13 @@ const apiAgents = createRemoteAgents(scene)
   })
   window.setInterval(() => {
     const n = unreadCount()
-    const msgUnread = must('#msg-btn').classList.contains('unread')
     const total = quietStart() ? 0 : n + dmUnread()
     menuCount.hidden = total === 0
     menuCount.textContent = total > 9 ? '9+' : String(total)
-    dot.hidden = total > 0 || !msgUnread
+    dot.hidden = true
     bellBadge.hidden = n === 0 || quietStart()
     bellBadge.textContent = n > 9 ? '9+' : String(n)
-    must('#cc-msg').classList.toggle('has-unread', msgUnread || dmUnread() > 0)
+    must('#cc-msg').classList.toggle('has-unread', dmUnread() > 0)
     // The banner: only in the open city (not over the menu, a panel, the title, a selfie or a skit).
     const clear = performance.getEntriesByName('gd:revealed').length > 0 && document.body.classList.contains('rail-shut') && !ui.isOpen() && ccSheet.hidden
       && !document.body.classList.contains('selfie-mode') && !document.body.classList.contains('drone-mode') && !document.body.classList.contains('glass-mode') && !document.getElementById('sk-bar') && !document.querySelector('.mentor:not([hidden])')
@@ -2040,25 +2076,6 @@ const apiAgents = createRemoteAgents(scene)
     if (n > 0 && (seenUnread < 0 || n > seenUnread)) showBanner(n)
     seenUnread = n
   }, 800)
-  const msgBtn = must<HTMLButtonElement>('#msg-btn')
-  must('#chat-close').addEventListener('click', () => { if (!chat.hidden) msgBtn.click() })
-  chat.hidden = true
-  msgBtn.addEventListener('click', () => {
-    chat.hidden = !chat.hidden
-    msgBtn.classList.remove('unread')
-    msgBtn.setAttribute('aria-expanded', String(!chat.hidden))
-    if (!chat.hidden) chatInput.focus()
-    chatIdle()
-  })
-  // The nearby box never lingers: left alone (not focused, nothing typed) it closes itself.
-  let chatTimer = 0
-  const chatIdle = () => {
-    window.clearTimeout(chatTimer)
-    if (chat.hidden) return
-    chatTimer = window.setTimeout(() => { if (!chat.hidden && document.activeElement !== chatInput && !chatInput.value.trim()) msgBtn.click(); else chatIdle() }, 9000)
-  }
-  chatInput.addEventListener('input', chatIdle)
-  chatInput.addEventListener('blur', chatIdle)
   const identity = () => {
     const save = getSave()
     return { name: save.name, username: save.username, body: save.body, tint: save.tint }
@@ -2182,38 +2199,7 @@ const apiAgents = createRemoteAgents(scene)
     me: identity(),
     onVisit: (v) => void import('./players.ts').then((m) => m.showVisitInvite(v, () => acceptVisit(v))),
     onMarket: (m) => { if (!receiveBounty(m)) market.receive(m) },
-    getSelf: () => avatar.object,
-    onLine: ({ from, text, self, audio }) => {
-      const item = document.createElement('li')
-      const who = document.createElement('b')
-      who.textContent = self ? 'You' : from
-      item.append(who, ` ${text}`)
-      if (audio) {
-        // Tap-to-play bubble; nothing autoplays.
-        const play = document.createElement('button')
-        play.type = 'button'
-        play.className = 'voice-play'
-        play.textContent = '▶ Play'
-        play.setAttribute('aria-label', `Play voice note from ${self ? 'you' : from}`)
-        const el = new Audio()
-        el.preload = 'none'
-        el.src = audio
-        play.onclick = () => { if (el.paused) { void el.play(); play.textContent = '❚❚ Pause' } else { el.pause(); play.textContent = '▶ Play' } }
-        el.onended = () => { play.textContent = '▶ Play' }
-        item.append(' ', play)
-      }
-      chatLog.append(item)
-      if (chat.hidden && !self) msgBtn.classList.add('unread')
-      if (!self) notify('Nearby message', `${from}: ${text}`.slice(0, 120), undefined, 'chat')
-      while (chatLog.children.length > 5) chatLog.firstElementChild?.remove()
-      window.setTimeout(() => item.remove(), 20000)
-    },
     getProfile: () => encodeShare(getSave()),
-    onStatus: (online) => {
-      chatStatus.textContent = online
-        ? 'Live · 12 m'
-        : 'Solo city.'
-    },
     onCount: (n) => {
       onlineNow = n
       // Lessons read this to offer "players nearby" only when somebody else is actually here.
@@ -2232,13 +2218,9 @@ const apiAgents = createRemoteAgents(scene)
     bar.append(txt, go); document.body.append(bar)
   })
   market.attach({ send: (m) => net.market(m), id: () => net.id() })
+  void import('./voice.ts').then((v) => v.attach(net))
   attachBountyNet({ send: (m) => net.market(m), id: () => net.id(), toast: (t) => ui.toast(t) })
 
-  void import('./voice.ts').then((m) => m.mountVoice(chat, net, (t) => ui.toast(t), () => {
-    if (!interiors.inside) return 'Voice notes are off on the street. Step inside a room to record.'
-    if (import.meta.env.VITE_VOICE_NOTES !== '1') return 'Voice notes open soon.'
-    return null
-  }))
   // Profiles show the whole body: your own figure, or another player's figure in the room right now.
   setPresence({
     find: (u) => net.findPeer(u),
@@ -2316,7 +2298,11 @@ const apiAgents = createRemoteAgents(scene)
   const showNpcCard = (n: { name: string; trait: string; routine: string; doing: string }) => {
     npcCard?.remove()
     const c = document.createElement('div'); c.id = 'npc-card'; c.setAttribute('role', 'status')
-    const h = document.createElement('strong'); h.textContent = `${n.name} · city resident · ${n.trait}`
+    const h = document.createElement('strong'); h.className = 'npc-head'; h.textContent = n.name
+    // An NPC tag and their role instead of a level, so a resident never reads as a real player.
+    const pill = document.createElement('span'); pill.className = 'npc-pill'; pill.textContent = 'NPC'
+    const role = document.createElement('span'); role.className = 'npc-role'; role.textContent = n.trait
+    h.append(pill, role)
     const d = document.createElement('div'); d.className = 'npc-doing'; d.textContent = n.doing
     // Career mentors say so on the card: tap them for a tip and the lesson they would set you next.
     void import('./residentProfile.ts').then((rp) => { const label = rp.mentorLabel(n.trait); if (label && c.isConnected) { const m = document.createElement('div'); m.className = 'npc-mentor'; m.textContent = `${label} · tap them for a tip`; h.after(m) } })
@@ -2326,7 +2312,7 @@ const apiAgents = createRemoteAgents(scene)
     let hide = window.setTimeout(() => { c.remove(); if (npcCard === c) npcCard = null }, 6000)
     void import('./town.ts').then((town) => {
       if (!c.isConnected) return
-      const f = document.createElement('div'); f.className = 'npc-friend'; f.textContent = town.friendLine(n.name)
+      const f = document.createElement('div'); f.className = 'npc-friend'; f.textContent = town.friendLine(n.name); if (!SHOW_NPC_LEVELS) f.hidden = true
       const row = document.createElement('div'); row.className = 'npc-acts'
       const act = (label: string, run: () => { ok: boolean; message: string }) => {
         const b = document.createElement('button'); b.type = 'button'; b.textContent = label
@@ -2362,6 +2348,7 @@ const apiAgents = createRemoteAgents(scene)
       sessionStorage.setItem('gd.savePrompted', '1')
     })
     window.addEventListener('beforeunload', (e) => {
+      if ((window as unknown as { __gdReloading?: boolean }).__gdReloading) return // our own update reload: the save was just written
       if (st.isAccountBound() || !sessionStorage.getItem('gd.savePrompted')) return
       e.preventDefault(); e.returnValue = ''
     })
@@ -2428,22 +2415,12 @@ const apiAgents = createRemoteAgents(scene)
     }))
   }
   void showNpcCard
-  chat.addEventListener('submit', (event) => {
-    event.preventDefault()
-    net.setMe(identity())
-    if (chatInput.value.trim()) socialised(5)
-    net.say(chatInput.value)
-    chatInput.value = ''
-    chatInput.blur()
-  })
-  chatInput.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') chatInput.blur()
-  })
   window.addEventListener('keydown', (event) => {
     if (event.key !== 'Enter' || ui.isOpen()) return
     if (event.target instanceof HTMLInputElement || event.target instanceof HTMLButtonElement || event.target instanceof HTMLTextAreaElement) return
     event.preventDefault()
-    chatInput.focus()
+    setCC(true)
+    void openInbox()
   })
   act.addEventListener('click', () => input.requestInteract())
 
@@ -2571,7 +2548,7 @@ const apiAgents = createRemoteAgents(scene)
     sit: (s) => sitOn(s),
     openCareer: (tab) => { setCC(true); openCareer(tab) },
     shift: () => void import('./mcgrind.ts').then((m) => m.openShift({ toast: (t) => ui.toast(t) })),
-    eatMeal: () => buyFood(4, 'McGrind meal', 'A burger, fries and a drink.', { hunger: 55, energy: 6 }),
+    eatMeal: () => ui.open('cafe'),
     snack: () => buyFood(2, 'Market snack', 'Something hot from a trader.', { hunger: 22 }),
     bank: (tab) => void import('./bank.ts').then((m) => m.openBank({ tab, toast: (t) => ui.toast(t) })),
     dine: () => buyFood(5, 'Dinner at Barakah Club', 'Shared with friends at the table.', { hunger: 55, social: 15 }),
@@ -2863,7 +2840,8 @@ const apiAgents = createRemoteAgents(scene)
       else r.park()
     }
     if (r.mode !== 'free') { const f = document.createElement('div'); f.className = 'ride-fade'; document.body.append(f); window.setTimeout(() => f.remove(), 900) }
-    if (Math.hypot(out.x - pos.x, out.z - pos.z) > 12) cameraReady = false
+    camYaw = r.heading + Math.PI
+    reanchorView()
     pos.x = out.x; pos.z = out.z
     avatar.object.visible = true
     avatar.object.position.set(pos.x, 0, pos.z)
@@ -2886,7 +2864,7 @@ const apiAgents = createRemoteAgents(scene)
       try { last = JSON.parse(localStorage.getItem('gd.lastIn') ?? 'null') } catch { /* none */ }
       if (last?.id && Date.now() - (last.at ?? 0) < 3 * 86_400_000) {
         if (last.k === 'room') { const door = world.hotspots.find((h) => h.id === last!.id); if (door && interiors.roomFor(door.id)) enterRoom(door) }
-        else if (last.k === 'home' && /^(park|airport|yacht|hotel|mall|surf|gallery)$/.test(last.id)) void enterHome(last.id as AreaId, false)
+        else if (last.k === 'home' && /^(park|airport|yacht|hotel|mall|surf|gallery)$/.test(last.id) && (SHOW_AIRPORT || last.id !== 'airport')) void enterHome(last.id as AreaId, false)
       }
       return void window.setTimeout(finish, 1500)
     }
@@ -2919,6 +2897,16 @@ const apiAgents = createRemoteAgents(scene)
   let homeCam = { dist: 0, pitch: 0 }
   let ridePitchSaved: number | null = null
   const rideSeat: Seat = { x: 0, z: 0, yaw: 0, y: 0.45 }
+  function reanchorView() {
+    if (seating.sitting) seating.stand()
+    avatar.object.rotation.set(0, 0, 0)
+    faceYaw = camYaw + Math.PI
+    avatar.face(Math.sin(faceYaw), Math.cos(faceYaw), 1, true)
+    avatar.face(0, 0, 1, false)
+    moveBasisYaw = null
+    camVel.set(0, 0, 0)
+    cameraReady = false
+  }
   let rideHid = false
   const loadHomes = async (): Promise<Homes> => {
     if (!homes) { const m = await import('./homes.ts'); homes ??= m.createHomes(scene, { toast: (t) => ui.toast(t), openPanel: () => ui.open('homes'), leave: () => leaveHome(), train: (id) => boardMetro(id), fade: () => fadeScreen(), you: () => (avatar.object.userData.ownFigure as (() => { model: HumanModel; look: Look; height: number }) | undefined)?.() ?? null }); parkPillars() }
@@ -2927,6 +2915,7 @@ const apiAgents = createRemoteAgents(scene)
   const fadeScreen = () => { const f = document.createElement('div'); f.className = 'ride-fade'; document.body.append(f); window.setTimeout(() => f.remove(), 900) }
   let homeBusy = false
   const enterHome = async (id: AreaId, viewing: boolean, at?: [number, number], hostLook: HomeLook | null = null) => {
+    if (id === 'airport' && !SHOW_AIRPORT) return // hidden for now (metroRoute.ts SHOW_AIRPORT)
     notePlace(id)
     if (homeBusy) return
     if (ride?.driving) { ui.toast('Park the car first.'); return }
@@ -2956,6 +2945,7 @@ const apiAgents = createRemoteAgents(scene)
   const leaveHome = () => {
     if (!homes?.inside) return
     noteInside(null)
+    if (seating.sitting) reanchorView()
     const out = homes.leave()
     setHomeInView(null)
     fadeScreen()
@@ -2990,6 +2980,8 @@ const apiAgents = createRemoteAgents(scene)
   // --- The Grind Metro (metro.ts): a train round the city and out to Grind Park, loaded once the city is open.
   let metro: Metro | null = null
   let pitchTick: ((dt: number, px: number, pz: number, busy: boolean) => void) | null = null
+  // The Chain Gallery (cityGallery.ts): the Chain Atlas hall on the old Atlas site; its blocks open the atlas pages.
+  let cityGallery: import('./cityGallery.ts').CityGallery | null = null
   let metroCam = { dist: 0, pitch: 0 }
   // Inside the train the view turns with the car: the last heading seen, so a bend turns your look with it.
   let metroYawBase: number | null = null
@@ -3024,6 +3016,7 @@ const apiAgents = createRemoteAgents(scene)
     avatar.object.visible = true
     camDistGoal = metroCam.dist || 5.6; camPitch = metroCam.pitch || 0.42
     metroCam = { dist: 0, pitch: 0 }
+    reanchorView()
     if (id === 'park' || id === 'airport') { levelY = 0; void enterHome(id, true); return }
     const st = STATIONS_AT[id]
     fadeScreen()
@@ -3045,6 +3038,7 @@ const apiAgents = createRemoteAgents(scene)
     void renderer.compileAsync(holder, camera, scene).catch(() => undefined).finally(() => { holder.visible = true })
   }
   window.addEventListener('gd:revealed', () => window.setTimeout(() => {
+    void import('./cityGallery.ts').then((cg) => { staged((into) => { cityGallery = cg.buildCityGallery(into, { obstacles: world.obstacles, toast: (t) => ui.toast(t) }); streetSpots.push(...cityGallery.spots) }) })
     void import('./metro.ts').then((m) => {
       staged((into) => { metro = m.createMetro(into, { onArrive: (id) => metroArrive(id), onView: (inside) => {
         // Window seat: the camera sits inside the car; outside: the chase view behind the train.
@@ -3364,13 +3358,12 @@ const apiAgents = createRemoteAgents(scene)
     // Reduced motion holds the sky still at the chosen GN time.
     // The city is mostly in daylight: the clock runs slowly while the sun is up, briskly through dusk and dawn,
     // and quickly through the night (about 8 minutes of day to 2 of night).
-    if (!calmSky() && !clockHeld()) { const up = Math.sin((dayPhase - 0.25) * Math.PI * 2); const before = dayPhase; dayPhase = (dayPhase + (dt / DAY_SECONDS) * (up > 0.12 ? 0.55 : up < -0.12 ? 2.6 : 1.3)) % 1; if (dayPhase < before) seasons.newDay() }
+    if (!calmSky() && !clockHeld()) { const up = Math.sin((dayPhase - 0.25) * Math.PI * 2); dayPhase = (dayPhase + (dt / DAY_SECONDS) * (up > 0.12 ? 0.55 : up < -0.12 ? 2.6 : 1.3)) % 1 }
     lightAcc += dt
     if (lightAcc > 0.25) {
       lightAcc = 0
       world.setDaylight(dayPhase)
       setCityPhase(dayPhase)
-      seasons.apply(scene.fog instanceof THREE.FogExp2 ? scene.fog : null, world.sun, world.hemi, nightLevel)
       if (homes?.flying && scene.fog instanceof THREE.FogExp2) scene.fog.density *= 0.45 // clearer air up high
       if (clearAir !== 1 && scene.fog instanceof THREE.FogExp2) scene.fog.density *= clearAir // dev only: poster stills
       if (interiors.inside && scene.fog instanceof THREE.FogExp2) scene.fog.density = 0 // no street haze indoors
@@ -3441,7 +3434,7 @@ const apiAgents = createRemoteAgents(scene)
     let directed = false
     let moving = false
     const homeRide = homes?.inside ? homes.tick(dt, pos.x, pos.z) : null
-    if (!homeRide && seating.sitting === rideSeat) seating.stand()
+    if (!homeRide && seating.sitting === rideSeat) reanchorView()
     if (!homeRide && rideHid) { rideHid = false; avatar.object.visible = true }
     if (homeRide) {
       // A lift or escalator carries you: no walking until it stops.
@@ -3451,7 +3444,7 @@ const apiAgents = createRemoteAgents(scene)
       // On a ride you sit: in the coaster car, on the wheel's bench, on a carousel horse, down the slides.
       const rs = homes!.rideSeat
       if (rs) { rideSeat.x = pos.x; rideSeat.z = pos.z; rideSeat.yaw = rs.yaw; rideSeat.y = rs.y; if (!seating.sitting) seating.sit(rideSeat, avatar.object) }
-      else if (seating.sitting === rideSeat) seating.stand()
+      else if (seating.sitting === rideSeat) reanchorView()
       const rf = rs ? null : homes!.rideFace
       if (rf !== null) avatar.face(Math.sin(rf), Math.cos(rf), dt, true)
       // Following a golf ball: the player steps out of the picture until it stops.
@@ -3494,11 +3487,13 @@ const apiAgents = createRemoteAgents(scene)
       const inHome = Boolean(homes?.inside)
       const tapped = interiors.inside || inHome ? null : net.pick(raycaster, reach)
       const npc = !tapped && !interiors.inside && !inHome ? crowd.pick(raycaster, reach) : null
+      const galleryHit = !tapped && !npc && !interiors.inside && !inHome && cityGallery ? cityGallery.pick(raycaster.ray, reach) : null
       const zahraHit = !tapped && !interiors.inside && !inHome && Math.hypot(pos.x - ada.position.x, pos.z - ada.position.z) < 30 && raycaster.intersectObject(ada, true).some((h) => h.distance < reach)
       if (inHome && homes!.arranging) homes!.arrangeTap(raycaster, groundHit ? tapPoint.clone() : null)
       else if (zahraHit) { if (!mentor.isOpen() && !ui.isOpen()) mentor.hello() }
       else if (tapped) void openPeer(tapped)
       else if (npc) openResident(npc)
+      else if (galleryHit) cityGallery?.open(galleryHit)
       else if (groundHit) {
         target = tapPoint.clone()
         const room = interiors.bounds() ?? (homes?.inside ? homes.bounds() : null)
@@ -3540,11 +3535,11 @@ const apiAgents = createRemoteAgents(scene)
         const peer = net.nearestPeer(pos.x, pos.z, 2.8)
         if (peer) {
           const named = peer.username && peer.username !== 'guest'
-          passCard.update({ key: `p:${peer.id}`, kind: 'player', name: peer.name || (named ? `@${peer.username}` : 'Guest'), sub: named ? `@${peer.username}` : 'Playing as a guest', line: 'In the city now · say hi', hue: 42, open: () => void openPeer(peer) })
+          passCard.update({ key: `p:${peer.id}`, kind: 'player', name: peer.name || (named ? `@${peer.username}` : 'Guest'), sub: named ? `@${peer.username}` : 'Playing as a guest', extra: named ? import('./humanCheck.ts').then((h) => h.isHuman(peer.username)).then((ok) => (ok ? '✓ Verified human' : null)).catch(() => null) : undefined, line: 'In the city now · say hi', hue: 42, open: () => void openPeer(peer) })
         } else {
           const npc = crowd.nearInfo(pos.x, pos.z, 2.4)
           if (npc) passCard.update({
-            key: `n:${npc.name}`, kind: 'npc', name: npc.name, sub: `City resident · ${npc.trait}`, line: npc.doing, hue: (npc.seed * 47) % 360,
+            key: `n:${npc.name}`, kind: 'npc', name: npc.name, sub: npc.trait, line: npc.doing, hue: (npc.seed * 47) % 360,
             open: () => openResident(npc),
             extra: import('./residentProfile.ts').then((m) => m.mentorLabel(npc.trait)).catch(() => null),
           })
@@ -3602,6 +3597,7 @@ const apiAgents = createRemoteAgents(scene)
     else if (interiors.inside) blockers.push(...interiors.obstacles())
     else blockers.push(...world.obstacles, ...crowdObstacles)
     if (ride && !ride.driving && !interiors.inside) blockers.push(...ride.shape())
+    const startX = pos.x, startZ = pos.z
     // Sub-step so a fast frame on a slow phone can never tunnel through a wall; boxes slide.
     const steps = Math.max(1, Math.ceil((Math.hypot(vel.x, vel.z) * dt) / 0.2))
     for (let i = 0; i < steps && !seating.sitting; i += 1) {
@@ -3621,12 +3617,15 @@ const apiAgents = createRemoteAgents(scene)
     if (homes?.inside) levelY += (homes.floorY(pos.x, pos.z) - levelY) * (1 - Math.exp(-9 * dt))
     // The big halls have stepped seating tiers and a stage: the player climbs them as in the homes.
     else if (interiors.inside) levelY += (interiors.floorY(pos.x, pos.z) - levelY) * (1 - Math.exp(-12 * dt))
-    avatar.object.position.set(pos.x, homes?.inside || interiors.inside ? levelY : 0, pos.z)
-    const groundSpeed = Math.hypot(vel.x, vel.z)
+    const inGallery = cityGallery && pos.x >= CITY_GALLERY.x0 && pos.x <= CITY_GALLERY.x1 && pos.z >= CITY_GALLERY.z0 && pos.z <= CITY_GALLERY.z1
+    const footY = homes?.inside || interiors.inside ? levelY : inGallery ? 0.1 : 0
+    avatar.object.position.set(pos.x, footY, pos.z)
+    // Collision resolution and room bounds can cancel the entire intended stride.
+    const groundSpeed = Math.min(Math.hypot(vel.x, vel.z), Math.hypot(pos.x - startX, pos.z - startZ) / Math.max(dt, 0.001))
     moving = groundSpeed > 0.22
     // Face where the body actually goes (after collision), falling back to the input while starting.
-    const faceX = groundSpeed > 0.3 ? vel.x / groundSpeed : dirX
-    const faceZ = groundSpeed > 0.3 ? vel.z / groundSpeed : dirZ
+    const faceX = groundSpeed > 0.3 ? pos.x - startX : dirX
+    const faceZ = groundSpeed > 0.3 ? pos.z - startZ : dirZ
     if (groundSpeed > 0.3) faceYaw = Math.atan2(faceX, faceZ)
     stillFor = groundSpeed > 0.2 ? 0 : stillFor + dt
     // Only a seat turns the whole figure (seating.ts), and it turns it back on standing. Any other turn left on it
@@ -3636,7 +3635,8 @@ const apiAgents = createRemoteAgents(scene)
       avatar.object.rotation.y = 0
       if (!(wishLen > 0.05 || groundSpeed > 0.3)) for (let i = 0; i < 2; i++) avatar.face(Math.sin(faceYaw + left), Math.cos(faceYaw + left), 1, true)
     }
-    avatar.face(faceX, faceZ, dt, wishLen > 0.05 || groundSpeed > 0.3)
+    const faceLength = Math.hypot(faceX, faceZ) || 1
+    avatar.face(faceX / faceLength, faceZ / faceLength, dt, wishLen > 0.05 || groundSpeed > 0.3)
     // Talking with Zahra: the two of you face each other while her card is open (she turns to you, you to her);
     // afterwards she eases back to her place by the Campus steps.
     {
@@ -3653,7 +3653,7 @@ const apiAgents = createRemoteAgents(scene)
     }
     // Tapping the ground walks (the walk animation, never the jog); the stick and keys pick walk or run by speed.
     avatar.object.userData.walkOnly = tapWalk
-    avatar.step(dt, moving, Math.hypot(vel.x, vel.z))
+    avatar.step(dt, moving, groundSpeed)
     seating.apply(avatar.object, dt)
     // Pools (homes, the hotel and the indoor pool at home): tread water when still, swim face down when moving.
     {
@@ -3662,11 +3662,11 @@ const apiAgents = createRemoteAgents(scene)
       if (inWater && !swimming) personaNote('swim')
       swimming = inWater
       swimMove += ((inWater && moving ? 1 : 0) - swimMove) * (1 - Math.exp(-4 * dt))
-      const baseY = homes?.inside || interiors.inside ? levelY : 0
+      const baseY = footY
       const bob = inWater ? Math.sin(elapsed * 2.2) * 0.03 : 0
       const wantY = inWater ? waterY - (1.32 - 0.34 * swimMove) + bob : baseY
       swimY = Math.abs(swimY - wantY) > 3 ? wantY : swimY + (wantY - swimY) * (1 - Math.exp(-8 * dt))
-      if (inWater || Math.abs(swimY - baseY) > 0.01) avatar.object.position.y = swimY
+      if (inWater || (swimPosed && Math.abs(swimY - baseY) > 0.01)) avatar.object.position.y = swimY
       else swimY = baseY
       const person = avatar.object.userData.person as THREE.Object3D | undefined
       if (person && !seating.sitting && (inWater || swimPosed)) {
@@ -3684,7 +3684,12 @@ const apiAgents = createRemoteAgents(scene)
     if (firstMarker.parent) {
       // Slow spin + tiny bob so it reads as a Campus waypoint, not a clipping toy.
       const gem = firstMarker.children[0]!
-      gem.position.y = Math.sin(performance.now() / 900) * 0.12
+      gem.position.y = 1.15 + Math.sin(performance.now() / 900) * 0.12
+      { // ground arrow: 4.5 m from the marker toward the player, pointing at the marker; hidden when close or far
+        const dx = pos.x, dz = pos.z + 40.4, d = Math.hypot(dx, dz)
+        groundArrow.visible = !interiors.inside && d > 6 && d < 60
+        if (groundArrow.visible) { groundArrow.position.x = (dx / d) * 4.5; groundArrow.position.z = -40.4 + (dz / d) * 4.5; groundArrow.rotation.y = Math.atan2(dx, dz) }
+      }
       gem.rotation.y = performance.now() / 1400
       // The Next step pill carries an arrow that turns toward Campus, so the way is clear even with the
       // marker behind the camera.
@@ -3694,7 +3699,7 @@ const apiAgents = createRemoteAgents(scene)
         const deg = Math.round(Math.atan2(dx * -fz + dz * fx, dx * fx + dz * fz) * 180 / Math.PI / 3) * 3
         if (deg !== goalDeg) { goalDeg = deg; goalArrow.style.transform = `rotate(${deg}deg)` }
       }
-      if (!needsFirstCourse()) scene.remove(firstMarker)
+      if (!needsFirstCourse()) scene.remove(firstMarker, groundArrow)
       else if (!interiors.inside) {
         const near = Math.hypot(pos.x, pos.z + 40.4) < 3.2 || Math.hypot(pos.x - ada.position.x, pos.z - ada.position.z) < 2.4
         if (near && !firstOpened && !ui.isOpen() && !mentor.dismissed()) { firstOpened = true; mentor.start(nextMission() ?? 'internet') }
@@ -3893,8 +3898,6 @@ const apiAgents = createRemoteAgents(scene)
       camera.position.y += Math.sin(bob * 2) * amp
       camera.position.x += Math.cos(bob) * amp * 0.5
     }
-    // No leaves or snow indoors (the Great Hall, the mall) or up in a plane.
-    seasons.tick(dt, camera, !interiors.inside && !homes?.flying && homes?.inside !== 'grad' && homes?.inside !== 'mall' && homes?.inside !== 'gallery')
     { const pulse = weather.tick(dt, camera, !interiors.inside && homes?.inside !== 'gallery', calmSky())
       world.hemi.intensity = hemiBase * (1 - 0.18 * weather.rain()) + pulse * 0.9
       post.setFocus(camera.position.distanceTo(lookTarget)) }

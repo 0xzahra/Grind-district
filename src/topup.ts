@@ -2,6 +2,7 @@
 import { GRIND_TREASURY_VAULT, BASE_USDC, breakdown, ethToUsdMicro } from './grindConfig.ts'
 import { applyTopup } from './state.ts'
 import { nearTopupOn, renderNearTopup, NEAR_TOPUP_NET } from './topupNear.ts'
+import { NEAR_ENABLED } from './nearGate.ts'
 import { ethPrice } from './topupPrice.ts'
 import { railOn, renderRailTopup } from './topupRails.ts'
 import { gameWalletAddress, payUsdcFromGameWallet, checkGameWalletUsdc, WalletNotSent, GAS_SPONSOR } from './privyWallet.ts'
@@ -93,12 +94,12 @@ export function renderTopup(root: HTMLElement, onCredited: () => void, opts: { d
   // on their own on 19 Nov 00:00 UTC. If NEAR top-ups are not switched on, Base stays, so there is always a top-up.
   const baseHidden = nearTopupOn() && Date.now() < Date.parse('2026-11-19T00:00:00Z')
   if (!baseHidden) tabs.append(tBase)
-  if (nearTopupOn()) tabs.append(tNear)
+  if (NEAR_ENABLED && nearTopupOn()) tabs.append(tNear)
   // Optional rails: hidden unless switched on at build time (VITE_TOPUP_RAILS) or by a tester flag.
   const tSol = chainCard('solana', 'Solana', 'USDC or SOL')
   const tAny = chainCard('any', 'Other chains', 'Pay with any coin')
   if (railOn('solana')) tabs.append(tSol)
-  if (railOn('intents')) tabs.append(tAny)
+  if (NEAR_ENABLED && railOn('intents')) tabs.append(tAny)
   // One chain only (today's default): no picker to confuse anyone, the steps start at "Pick a coin".
   const chainStep = step('Where do you hold your money?', 'Pick the network your wallet is on.')
   chainStep.classList.add('tp-chains-step')
@@ -123,16 +124,25 @@ export function renderTopup(root: HTMLElement, onCredited: () => void, opts: { d
   const status = el('p', '', 'topup-status')
   status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite')
   watchStatus(status)
+  // The server credits Base top-ups through the ledger operator; while it is not configured, paying is switched off
+  // and the sheet says so (the server refuses new orders too).
+  let operatorOff = false
+  void fetch('/api/topup-confirm?operator=1').then((r) => r.json()).then((j: { configured?: boolean }) => {
+    if (j.configured !== false) return
+    operatorOff = true
+    paint()
+    status.textContent = 'Top-ups are paused: operator not configured.'
+  }).catch(() => { /* the server still refuses when it is not configured */ })
   const fine = el('p', 'Pays the Grind District treasury on Base automatically. In-game $ is a game balance, not withdrawable. No address or hash to copy.', 'cc-muted')
   const baseBox = el('div', '', 'topup-base')
   baseBox.append(step('Pick a coin'), coinRow, amtLabel, presets, customWrap, table, step('Pay'), pay, payGame, hint('Pay in your wallet. We credit you the moment it lands.'), status, howItWorks(fine))
   box.append(chainStep, tabs, baseBox)
   root.append(box)
   // NEAR mainnet panel: built only when the NEAR receiver is configured at build time.
-  const nearPanel = nearTopupOn() ? renderNearTopup(box, () => onCredited(), opts) : null
+  const nearPanel = NEAR_ENABLED && nearTopupOn() ? renderNearTopup(box, () => onCredited(), opts) : null
   nearPanel?.show(false)
   const solPanel = railOn('solana') ? renderRailTopup(box, 'solana', () => onCredited()) : null
-  const anyPanel = railOn('intents') ? renderRailTopup(box, 'intents', () => onCredited()) : null
+  const anyPanel = NEAR_ENABLED && railOn('intents') ? renderRailTopup(box, 'intents', () => onCredited()) : null
 
   const stopPoll = () => { if (pollTimer) { clearInterval(pollTimer); pollTimer = null } }
 
@@ -183,8 +193,8 @@ export function renderTopup(root: HTMLElement, onCredited: () => void, opts: { d
     }
     custom.hidden = customWrap.hidden = asset !== 'USDC'
     payGame.hidden = asset !== 'USDC' || !gameWalletAddress()
-    payGame.disabled = busy || !!opts.demo || !usdcOk()
-    pay.disabled = busy || !!opts.demo || (asset === 'USDC' && !usdcOk())
+    payGame.disabled = busy || operatorOff || !!opts.demo || !usdcOk()
+    pay.disabled = busy || operatorOff || !!opts.demo || (asset === 'USDC' && !usdcOk())
     pay.textContent = busy ? 'Working…' : currentOrder?.status === 'waiting' ? `Waiting for ${currentOrder.amountLabel}…` : 'Pay with wallet'
   }
 

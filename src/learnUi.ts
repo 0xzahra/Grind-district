@@ -5,7 +5,7 @@ import { getSave } from './state.ts'
 import { RANKS, SKILL_META, type SkillId } from './logic.ts'
 import { openCertificate } from './certs.ts'
 import { courseArt } from './courseArt.ts'
-import { WORLDS, worldOpen, worldDone, lockReason, nextMission, worldOf, badges, scamShield } from './worlds.ts'
+import { WORLDS, worldOpen, worldDone, lockReason, worldLockText, nextMission, worldOf, badges, scamShield } from './worlds.ts'
 import { EARNING_MAP, EARNING_WARNING } from './worldCourses.ts'
 
 /** World 5's browsable Earning Map: four groups, each branch expands to its list. */
@@ -64,7 +64,7 @@ export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () =>
   if (nextCourse) {
     const w = worldOf(nextCourse.id)
     const card = h('button', 'lx-continue')
-    card.append(h('small', '', `Your next certificate · World ${w?.n ?? 1}: ${w?.title ?? ''}`), h('b', '', SKILL_META[nextCourse.id].title), h('span', '', `On your CV in ${nextCourse.minutes} · ${nextCourse.questions.length} checks · +5 reputation`))
+    card.append(h('small', '', `Your next certificate · ${w?.title ?? 'Campus'}`), h('b', '', SKILL_META[nextCourse.id].title), h('span', '', `On your CV in ${nextCourse.minutes} · ${nextCourse.questions.length} checks · +5 reputation`))
     card.onclick = () => onCourse(nextCourse.id)
     root.append(card)
   }
@@ -76,7 +76,7 @@ export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () =>
     root.append(lb)
   }
   const earned = badges()
-  root.append(h('p', 'lx-sub', `Your worlds · ${done}/${onPath.length} missions · ${earned.length ? `Badges: ${earned.join(', ')}` : 'no badges yet'}`))
+  root.append(h('p', 'lx-sub', `Your topics · ${done}/${onPath.length} missions · ${earned.length ? `Badges: ${earned.join(', ')}` : 'no badges yet'}`))
   for (const w of WORLDS) {
     const ids = [...w.missions, ...(w.boss ? [w.boss] : [])]
     const got = ids.filter(passed).length
@@ -89,7 +89,7 @@ export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () =>
     unit.open = open && (hasNext || !done)
     const sum = h('summary', 'lx-unit-sum')
     const uh = h('div', 'lx-unit-h'); uh.append(ring(got / ids.length, 40, done ? '✓' : `${got}/${ids.length}`))
-    const ut = h('div'); ut.append(h('small', '', `World ${w.n}${open ? '' : ` · 🔒 ${w.n === 6 ? 'Finish Worlds 1 to 5 to open' : `Finish World ${w.n - 1} to open`}`}${done ? ' · ✓ done' : ''}`), h('b', '', w.title), h('small', 'lx-badge', w.n < 6 ? `${done ? '🏅' : '◇'} Reward: ${w.reward} · ${w.unlocks}` : `${open ? '' : '🔒 '}The open city: ${w.unlocks}`))
+    const ut = h('div'); ut.append(h('small', '', `${open ? (done ? '✓ done' : 'Topic') : `🔒 ${worldLockText(w.n)}`}${open || !done ? '' : ' · ✓ done'}`), h('b', '', w.title), h('small', 'lx-badge', w.n < 6 ? `${done ? '🏅' : '◇'} Reward: ${w.reward} · ${w.unlocks}` : `${open ? '' : '🔒 '}The open city: ${w.unlocks}`))
     uh.append(ut, h('span', 'lx-chev')); sum.append(uh); unit.append(sum)
     const grid = h('div', 'lx-grid')
     const addCard = (id: SkillId, boss = false, target = grid) => {

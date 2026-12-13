@@ -1,4 +1,4 @@
-// Account copies of the small stores kept beside the save: needs and mood, the Grind Pass, season and job
+// Account copies of the small stores kept beside the save: needs and mood, the (legacy) Grind Pass, career and job
 // progress, the makeup kit and the wardrobe. They used to live only on the device, so a new phone lost them.
 //
 // How it works, without changing the save format or any server code:

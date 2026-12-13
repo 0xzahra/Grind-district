@@ -5,6 +5,7 @@
 import { SKILL_META, type SkillId } from './logic.ts'
 import { TRACKS } from './careerData.ts'
 import { getSave } from './state.ts'
+import { SHOW_NPC_LEVELS } from './npcs.ts'
 import { nextMission, lockReason } from './worlds.ts'
 
 export type ResidentInfo = { name: string; trait: string; routine: string; doing: string; lines?: string[] }
@@ -27,7 +28,7 @@ const BIOS: Record<string, Bio> = {
   'Smart-contract dev': { about: 'Writes tests before deploys and reads contracts, not tweets. Audits at the library.', tags: ['Solidity', 'Audits', 'Testing'], courses: ['building', 'explorer', 'defi'] },
   'Market maker': { about: 'Watches spreads all morning. Says liquidity is a promise and never trades tired.', tags: ['Liquidity', 'Markets', 'Spreads'], courses: ['liquidity', 'spot', 'risk'] },
   'Game designer': { about: 'Fun first, tokens later. Playtests the arcade every week and builds tools for guilds.', tags: ['Games', 'Guilds', 'NFTs'], courses: ['nfts', 'building', 'community'] },
-  'Student': { about: 'Working through the Campus worlds one course at a time. Group study at seven.', tags: ['Learning', 'Campus', 'Study group'], courses: ['wallets', 'internet', 'money'] },
+  'Student': { about: 'Working through the Campus topics one course at a time. Group study at seven.', tags: ['Learning', 'Campus', 'Study group'], courses: ['wallets', 'internet', 'money'] },
 }
 const DEFAULT_BIO: Bio = { about: 'Lives and works in Grind District.', tags: ['Grind District'], courses: ['internet', 'wallets'] }
 export const bioFor = (trait: string): Bio => BIOS[trait] ?? DEFAULT_BIO
@@ -79,7 +80,8 @@ export function openResidentProfile(r: ResidentInfo, o: { shot: string | null; f
   const close = () => shade.remove()
   shade.addEventListener('click', (e) => { if (e.target === shade) close() })
   const head = el('div', '', 'gm-head'), t = el('div')
-  t.append(el('p', 'City resident', 'gm-kick'), el('h3', r.name, 'gm-title'), el('p', `${r.trait} · lives in Grind District`, 'gm-sub'))
+  const kick = el('p', '', 'gm-kick rp-kick'); kick.append(el('span', 'NPC', 'npc-pill'), el('span', r.trait))
+  t.append(kick, el('h3', r.name, 'gm-title'), el('p', 'Lives in Grind District', 'gm-sub'))
   head.append(t, key('Close', 'gm-ghost', close))
   card.append(head)
   // Said up front, not in small print: this is one of the city's characters, not a person playing.
@@ -94,6 +96,7 @@ export function openResidentProfile(r: ResidentInfo, o: { shot: string | null; f
   fact('Daily routine', r.routine)
   fact('In the city since', st.since)
   const you = el('div', '', 'rp-fact'); you.append(el('span', 'You and them'), el('b', '…')); facts.append(you)
+  if (!SHOW_NPC_LEVELS) you.hidden = true // NPC levels stay hidden
   top.append(facts)
   card.append(top)
   // Career mentor: one tip from their path and the lesson they would set you next, one tap away.

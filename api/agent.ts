@@ -82,7 +82,7 @@ export default async function handler(req: Req, res: Res) {
   if (op === 'events') return res.status(200).json({ events: EVENTS })
   if (op === 'list') {
     const since = new Date(Date.now() - 5 * 60_000).toISOString()
-    const { data } = await db.from('agents').select('id,name,x,z,last_chat,last_chat_at').gte('last_seen', since).order('last_seen', { ascending: false }).limit(24)
+    const { data } = await db.from('agents').select('id,name,x,z').gte('last_seen', since).order('last_seen', { ascending: false }).limit(24)
     return res.status(200).json({ agents: data ?? [] })
   }
 

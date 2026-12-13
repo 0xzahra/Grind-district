@@ -1,4 +1,4 @@
-// The Pitch: a scam-awareness scenario on practice money (words and numbers in pitchCore.ts).
+// The Pitch: a scam-awareness scenario on in-game dollars (words and numbers in pitchCore.ts).
 // Dex Sterling works a neon booth outside the Conference Centre, pushing the coin of the day. Ask him questions and
 // each answer gives a red flag away. Walk away (the win), or buy in with in-game dollars and watch the pump: the
 // sell button never works (a honeypot) and then the creator pulls the liquidity. A closing card goes through every
@@ -169,7 +169,7 @@ export function buildPitch(scene: THREE.Scene, o: { obstacles: Obstacle[]; at: {
   const spot: Hotspot = { id: 'pitch', x: o.at.x, z: o.at.z + 2.0, r: 1.7, title: 'The Pitch', body: '', enter: '', use: () => open() }
   const paintSpot = () => {
     if (offline) { spot.body = `The booth is dark. ${PROMOTER} is gone, and so is the liquidity. He will be back tomorrow with a new coin.`; spot.enter = 'What happened here?' }
-    else { spot.body = `${PROMOTER} is pushing ${coin.name} ($${coin.sym}), a coin that "cannot lose". Hear him out: practice money only.`; spot.enter = 'Hear the pitch' }
+    else { spot.body = `${PROMOTER} is pushing ${coin.name} ($${coin.sym}), a coin that "cannot lose". Hear him out: in-game dollars only.`; spot.enter = 'Hear the pitch' }
   }
   const goDark = () => {
     offline = true
@@ -291,7 +291,7 @@ export function buildPitch(scene: THREE.Scene, o: { obstacles: Obstacle[]; at: {
     requestAnimationFrame(step)
   }
   const lesson = (outcome: 'walked' | 'rugged', askedIds: string[], stake: number, tries: number) => {
-    const { card, close } = shell('The Pitch · what just happened', outcome === 'walked' ? 'You walked away. That is the win.' : `Rugged: ${money(stake)} of practice money gone`)
+    const { card, close } = shell('The Pitch · what just happened', outcome === 'walked' ? 'You walked away. That is the win.' : `Rugged: ${money(stake)} of in-game dollars gone`)
     card.append(el('p', outcome === 'walked'
       ? 'Nothing lost, and you kept your time. Most people who hear a pitch like this one lose money.'
       : `In real life this money would be gone for good. Here it was practice.${tries ? ` You tried to sell ${tries} time${tries > 1 ? 's' : ''}: the contract never let you. That is a honeypot.` : ''} The creator then pulled the liquidity, so nobody could sell at any price.`, 'gm-sub'))
@@ -309,7 +309,7 @@ export function buildPitch(scene: THREE.Scene, o: { obstacles: Obstacle[]; at: {
     const m = readMem()
     if (!m.rep) {
       const n = reputationFor(outcome, askedIds.length)
-      addReputation(n, 'The Pitch', outcome === 'walked' ? 'Walked away from a coin that could not lose' : 'Learned a rug pull on practice money')
+      addReputation(n, 'The Pitch', outcome === 'walked' ? 'Walked away from a coin that could not lose' : 'Learned a rug pull on in-game dollars')
       personaNote(outcome === 'walked' ? 'pitch-walk' : 'pitch-rug')
       m.rep = true; writeMem(m)
       card.append(el('p', `Reputation +${n}`, 'gm-ok'))

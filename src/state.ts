@@ -1,3 +1,4 @@
+import { BOARD_NAME } from './cafeFlag.ts'
 import { attribution, track, trackFunnelOnce } from './track.ts'
 import { ensurePrices, livePrice } from './livePrices.ts'
 import { grade, courseById } from './courses.ts'
@@ -113,6 +114,9 @@ function persist(): void {
     // Private mode can refuse the write. The session still plays.
   }
 }
+
+/** Save right now (the update reload calls this before reloading). */
+export function saveNow(): void { persist() }
 
 function emit(rankedUp?: RankId): void {
   settleBuckets()
@@ -296,8 +300,15 @@ export function addReputation(n: number, label: string, detail: string): void {
 function log(kind: Activity['kind'], label: string, detail: string): void {
   for (const fn of activityHooks) { try { fn(kind, label, detail) } catch { /* a listener never breaks the log */ } }
   save.activities.unshift({ id: makeId(), at: Date.now(), kind, label, detail })
-  if (save.activities.length > 40) save.activities.length = 40
+  // Keep the newest 40, but never drop a paid unlock that ownership is read from (Free Will was lost after 40 more
+  // entries, so the $100 upgrade stopped working on any other device or after a cleared browser).
+  while (save.activities.length > 40) {
+    let i = save.activities.length - 1
+    while (i > 0 && STICKY_LABELS.has(save.activities[i]!.label)) i--
+    save.activities.splice(i, 1)
+  }
 }
+const STICKY_LABELS = new Set(['Unlocked Free Will'])
 
 export function subscribe(listener: Listener): () => void {
   listeners.add(listener)
@@ -616,7 +627,7 @@ export function submitCourse(id: SkillId, picks: number[], pay?: number): Course
   const world1 = ['internet', 'money', 'webEras'] as const
   if ((id === 'w1Boss' || (world1 as readonly string[]).includes(id)) && world1.every((k) => save.skills[k]?.passed) && !save.activities.some((item) => item.label === 'World 1 reward')) {
     save.ledger = cents(save.ledger + WORLD1_REWARD)
-    log('money', 'World 1 reward', `${money(WORLD1_REWARD)} in-game for finishing World 1: The Internet.`)
+    log('money', 'World 1 reward', `${money(WORLD1_REWARD)} in-game for finishing The Internet.`)
   }
   if (stipend) {
     save.ledger = cents(save.ledger + STIPEND_USD)
@@ -735,7 +746,7 @@ export function readCafe(): { message: string; rankedUp?: RankId; already: boole
   if (save.dailies.cafe) return { already: true, message: 'You already read today’s board. New lines tomorrow.' }
   const bonus = markDaily(save, today(), 'cafe')
   const rankedUp = gainXp(8 + bonus)
-  log('social', 'Read the café board', 'Gossip is the season, not a trade signal.')
+  log('social', `Read the ${BOARD_NAME}`, 'Gossip is the season, not a trade signal.')
   persist()
   emit(rankedUp)
   return { already: false, rankedUp, message: 'Board read. News is not a signal to trade. Daily quest done.' }
@@ -992,6 +1003,14 @@ export function spendInGame(usd: number, label: string, detail: string): { ok: b
   persist()
   emit()
   return { ok: true, message: label }
+}
+/** Player-to-player cash (src/cash.ts): a send the server already settled. Never refused; never below zero. */
+export function applyCashDebit(usd: number, label: string, detail: string): void {
+  const amt = cents(Math.max(0, usd))
+  save.ledger = cents(Math.max(0, save.ledger - amt))
+  log('money', label, '-' + money(amt) + ' in-game. ' + detail)
+  persist()
+  emit()
 }
 export function buyWant(label: string, usd: number): { ok: boolean; message: string } {
   if (save.ledger < usd) return { ok: false, message: `Short ${money(usd - save.ledger)}.` }

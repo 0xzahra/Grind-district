@@ -33,7 +33,7 @@ export const CHAINS: Chain[] = [
     does: ['Trading on DEXs and aggregators', 'Memecoins launched in minutes (most fail fast)', 'Payments and stablecoins', 'DePIN: networks of real-world devices'],
     earn: ['Rust development and hackathons', 'Community, content and design roles for projects', 'Reading tokens before others buy them blind (see Trade > Solana)'],
     risks: ['Rug pulls and honeypots among new tokens', 'The network had outages in its early years', 'Hype moves faster than research'], site: 'https://solana.com', lessons: ['solCheck', 'liquidity', 'scams'] },
-  { id: 'base', name: 'Base', kind: 'Layer 2 on Ethereum', born: '2023', coin: 'ETH (gas)', cg: 'ethereum', logo: '', llama: 'base', secs: 2, desk: 'base',
+  { id: 'base', name: 'Base', kind: 'Layer 2 on Ethereum', born: '2023', coin: 'ETH (gas)', cg: 'ethereum', logo: '/coins/base.svg', llama: 'base', secs: 2, desk: 'base',
     one: 'Coinbase\'s Layer 2: cheap, fast Ethereum apps with easy sign-in for millions of Coinbase users.',
     works: ['An optimistic rollup on the OP Stack: it runs transactions cheaply, then posts them to Ethereum for security.', 'Fees are paid in ETH; it has no coin of its own.'],
     speed: 'A new block every 2 seconds', fees: 'Usually under a cent',
@@ -65,7 +65,7 @@ export const CHAINS: Chain[] = [
     does: ['Perpetual futures with leverage', 'Spot trading', 'Vaults that copy a trader\'s strategy', 'Apps on HyperEVM'],
     earn: ['Building on HyperEVM', 'Market-making and vault strategies (professional, risky)', 'Analytics and content about its markets'],
     risks: ['Leverage: a small move can liquidate you', 'Thin markets can be pushed around', 'A young validator set'], site: 'https://hyperliquid.xyz', lessons: ['cycleRisk', 'flowRead', 'risk'] },
-  { id: 'robinhood', name: 'Robinhood Chain', kind: 'Layer 2 on Ethereum', born: '2025', coin: 'ETH (gas)', cg: '', logo: '', llama: '', secs: 0,
+  { id: 'robinhood', name: 'Robinhood Chain', kind: 'Layer 2 on Ethereum', born: '2025', coin: 'ETH (gas)', cg: '', logo: '/coins/robinhood.svg', llama: '', secs: 0,
     one: 'Robinhood\'s own Layer 2, built with Arbitrum\'s technology, for tokenized stocks and other real-world assets.',
     works: ['Announced by Robinhood in 2025 as an Ethereum Layer 2 on Arbitrum\'s technology.', 'It aims to put assets like stocks on-chain, so they can be held and moved around the clock. Check robinhood.com for what is live today.'],
     speed: 'Layer 2 speed (seconds)', fees: 'Layer 2 fees (cents or less)',
@@ -109,17 +109,23 @@ export const CHAINS: Chain[] = [
     works: ['Ouroboros proof of stake: anyone can stake ADA through a pool without locking it.', 'An "extended UTXO" model, like Bitcoin\'s, with smart contracts added.'],
     speed: 'A new block about every 20 seconds', fees: 'Well under a dollar', does: ['Staking without lock-ups', 'DeFi and identity projects', 'On-chain governance'],
     earn: ['Smart-contract development (Aiken, Plutus)', 'Running a stake pool', 'Governance roles'], risks: ['A smaller DeFi ecosystem than the largest chains'], site: 'https://cardano.org', lessons: ['staking', 'chainHistory'] },
+  { id: 'polygon', name: 'Polygon', kind: 'Layer 1 (Ethereum sidechain)', born: '2020', coin: 'POL', cg: 'polygon-ecosystem-token', logo: '/coins/pol.png', llama: 'polygon', secs: 2,
+    one: 'A low-fee network that runs Ethereum apps, popular for payments, games and brand projects.',
+    works: ['Polygon PoS is a proof-of-stake chain that runs the same smart contracts as Ethereum (EVM) and checkpoints its state to Ethereum.', 'POL is its token, used for fees and staking; it replaced MATIC in 2024. "AggLayer" is Polygon\'s way of linking separate chains together.'],
+    speed: 'A new block about every 2 seconds', fees: 'A fraction of a cent',
+    does: ['Cheap payments and stablecoin transfers', 'Games, collectibles and loyalty programs for big brands', 'DeFi with low fees', 'Identity, ticketing and credentials'],
+    earn: ['Solidity development', 'Building consumer and brand apps', 'Grants and hackathons'],
+    risks: ['It is a separate chain from Ethereum, so it has its own security and bridge risk', 'Many low-quality tokens use cheap fees to spam', 'Bridges are a common target for hacks'], site: 'https://polygon.technology', lessons: ['layers', 'chainTypes', 'nfts'] },
 ]
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = ''): HTMLElementTagNameMap[K] => { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n }
 async function get<T>(q: string): Promise<T | null> { try { const r = await fetch(`/api/track?${q}`, { signal: AbortSignal.timeout(9000) }); return r.ok ? await r.json() as T : null } catch { return null } }
 const usd = (v: number) => (v >= 1e9 ? `$${(v / 1e9).toFixed(1)}B` : v >= 1e6 ? `$${(v / 1e6).toFixed(0)}M` : v >= 1000 ? `$${v.toLocaleString('en-US', { maximumFractionDigits: 0 })}` : v >= 1 ? `$${v.toFixed(2)}` : v > 0 ? `$${v.toPrecision(3)}` : '—')
 const logoOf = (c: Chain, big = false) => {
-  if (c.id === 'base') { const s = el('span', '', `ch-logo${big ? ' big' : ''} ch-base`); s.innerHTML = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#0052ff"/><rect x="7" y="17" width="19" height="6" fill="#fff"/></svg>'; return s }
   if (c.logo) { const i = el('img', '', `ch-logo${big ? ' big' : ''}`); i.src = c.logo; i.alt = ''; return i }
   return el('span', c.name[0] ?? '?', `ch-logo ch-letter${big ? ' big' : ''}`)
 }
-const LIVE = new Set(['bitcoin', 'ethereum', 'solana', 'base', 'arbitrum', 'optimism', 'bnb', 'hyperliquid', 'hedera', 'near', 'sui', 'ton', 'avalanche', 'cardano'])
+const LIVE = new Set(['bitcoin', 'ethereum', 'solana', 'base', 'arbitrum', 'optimism', 'bnb', 'hyperliquid', 'polygon', 'hedera', 'near', 'sui', 'ton', 'avalanche', 'cardano'])
 
 function shell(title: string, kick: string, back?: () => void): { body: HTMLElement; alive: () => boolean } {
   document.getElementById('gd-modal')?.remove()
@@ -202,9 +208,13 @@ export function openChain(id: string): void {
   body.append(sec('How it works', c.works, true), sec('What people do there', c.does.map((x) => `• ${x}`)), sec('How people earn there', c.earn.map((x) => `• ${x}`)), sec('Risks to know', c.risks.map((x) => `• ${x}`)))
   const keys = el('div', '', 'ch-keys')
   if (c.desk) { const t = el('button', `Practise on ${c.name} (Trade)`, 'gm-key gm-go'); t.type = 'button'; t.onclick = () => { document.getElementById('gd-modal')?.remove(); window.dispatchEvent(new CustomEvent('gd:follow', { detail: 'panel:trade' })) }; keys.append(t) }
-  for (const l of c.lessons.slice(0, 2)) { const b = el('button', `Lesson: ${l}`, 'an-learn'); b.type = 'button'; b.dataset.lesson = l; b.onclick = () => { document.getElementById('gd-modal')?.remove(); window.dispatchEvent(new CustomEvent('gd:course', { detail: l })) }; keys.append(b) }
+  // The Campus lessons for this chain: one clear gold button each, not a small pill.
+  const learn = el('div', '', 'ch-learn'); learn.append(el('p', `Learn ${c.name} on Campus`, 'gm-kick'))
+  for (const l of c.lessons) { const b = el('button', 'Start the lesson', 'gm-key gm-go ch-lesson'); b.type = 'button'; b.dataset.lesson = l; b.onclick = () => { document.getElementById('gd-modal')?.remove(); window.dispatchEvent(new CustomEvent('gd:course', { detail: l })) }; learn.append(b) }
   const site = el('a', `Official site: ${c.site.replace(/^https:\/\/(www\.)?/, '')}`, 'ch-site'); site.href = c.site; site.target = '_blank'; site.rel = 'noopener'
-  body.append(keys, site, el('p', 'Blocks read live from the chain · prices: data by CoinGecko API · TVL: DefiLlama. Education, not financial advice.', 'an-foot'))
+  hero.after(learn)
+  if (keys.childElementCount) hero.after(keys)
+  body.append(site, el('p', 'Blocks read live from the chain · prices: data by CoinGecko API · TVL: DefiLlama. Education, not financial advice.', 'an-foot'))
   // Lesson keys show the lesson's title.
-  void import('./logic.ts').then((m) => { for (const b of keys.querySelectorAll<HTMLButtonElement>('[data-lesson]')) { const meta = m.SKILL_META[b.dataset.lesson as SkillId]; if (meta) b.textContent = `Lesson: ${meta.title}` } })
+  void import('./logic.ts').then((m) => { for (const b of learn.querySelectorAll<HTMLButtonElement>("[data-lesson]")) { const meta = m.SKILL_META[b.dataset.lesson as SkillId]; if (meta) b.textContent = `Learn: ${meta.title}  ›` } })
 }

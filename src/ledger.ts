@@ -60,7 +60,7 @@ export function renderLedger(): HTMLElement {
   // Holdings
   const hold = el('section', '', 'ldg-card')
   hold.append(el('h4', 'Holdings'))
-  if (!pos.length) hold.append(el('p', 'No coins or tokens yet. Buy on the Trade screen with practice money.', 'ldg-note'))
+  if (!pos.length) hold.append(el('p', 'No coins or tokens yet. Buy on the Trade screen with your in-game dollars.', 'ldg-note'))
   else {
     const tbl = el('div', '', 'ldg-table')
     const head = el('div', '', 'ldg-tr ldg-th'); for (const h of ['Asset', 'Qty', 'Avg', 'Value', 'P&L']) head.append(el('span', h)); tbl.append(head)
@@ -100,7 +100,7 @@ export function renderLedger(): HTMLElement {
     for (const { a, amt } of moves) {
       const r = el('div', '', 'ldg-tr')
       const d = new Date(a.at)
-      r.append(el('span', d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }), 'ldg-date'), el('span', a.label, 'ldg-entry'), el('span', amt! > 0 ? money(amt!) : '', 'up'), el('span', amt! < 0 ? money(-amt!) : '', 'down'))
+      r.append(el('span', d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }), 'ldg-date'), el('span', a.label === 'World 1 reward' ? 'The Internet reward' : a.label, 'ldg-entry'), el('span', amt! > 0 ? money(amt!) : '', 'up'), el('span', amt! < 0 ? money(-amt!) : '', 'down'))
       if (amt! > 0) tin += amt!; else tout += -amt!
       tbl.append(r)
     }

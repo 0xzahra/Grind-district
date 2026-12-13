@@ -1,13 +1,15 @@
-// Career: learning / practice / jobs progress, Earn Paths, weekly free season, jobs, pinned certs, City Feed.
+import { BOARD_LABELS } from './cafeFlag.ts'
+// Career: learning / practice / jobs progress, Earn Paths, weekly challenges, jobs, pinned certs, City Feed.
 // localStorage per save slot (same pattern as the save); pins sync to Supabase via the existing /api/profile.
 import { partySize } from './messages.ts'
-import { getSave, onActivity, addReputation, earnCash, setTint, slotKey } from './state.ts'
+import { getSave, onActivity, addReputation, earnCash, slotKey } from './state.ts'
 import { SKILL_META, SKILL_ORDER, COURSE_CASH, type SkillId } from './logic.ts'
-import { WORLDS, worldDone, worldOpen, worldOf, nextMission, lockReason, careersOpen, tradingOpen, PATH_LESSONS } from './worlds.ts'
+import { WORLDS, worldDone, worldOpen, worldOf, nextMission, lockReason, worldLockText, careersOpen, tradingOpen, PATH_LESSONS } from './worlds.ts'
 import { COURSES } from './courses.ts'
 import { TRACKS, JOBS, JOB_LEVELS, JOB_XP_PER_LEVEL, WEEKLY_POOL, SEASON, RANKS_LADDER, RANK_STEPS, DISCLAIMER, type TaskKind } from './careerData.ts'
 import { schedule } from './events.ts'
 import { courseArt, careerArt } from './courseArt.ts'
+import { renderPassport } from './skillPassport.ts'
 
 type FeedPost = { at: number; text: string; go?: string }
 type Career = {
@@ -47,7 +49,7 @@ function kindOf(kind: string, label: string): { k: TaskKind; course?: SkillId } 
   if (kind === 'trade') return { k: 'trade' }
   if (label.startsWith('Joined ') || label.startsWith('Sat through the campus talk')) return { k: 'conference' }
   if (label === 'Posted a bounty') return { k: 'bounty' }
-  if (label === 'Read the café board') return { k: 'cafe' }
+  if (BOARD_LABELS.includes(label)) return { k: 'cafe' }
   if (label.startsWith('Gym ')) return { k: 'gym' }
   if (label.startsWith('Pledged to')) return { k: 'pledge' }
   if (label.startsWith('Read Unit 4')) return { k: 'robot' }
@@ -92,18 +94,9 @@ function onAct(kind: string, label: string): void {
   if (got.k === 'course' && got.course) post(`Passed ${SKILL_META[got.course].title}.`, 'place:Campus')
   store()
 }
-/** The Grind Pass draws itself at the top of the Season tab (pass.ts registers it; no import cycle). */
-let seasonExtra: ((root: HTMLElement, rerender: () => void) => void) | null = null
-export function setSeasonExtra(fn: (root: HTMLElement, rerender: () => void) => void): void { seasonExtra = fn }
-/** Grind Pass tier skip: one season step, granting that step's free reward. False at the top of the track. */
-export function advanceSeason(): boolean {
-  const top = SEASON[SEASON.length - 1]?.at ?? 20
-  if (c.seasonPts >= top) return false
-  c.seasonPts += 1; grantRewards(); store(); return true
-}
-/** Wear a plate frame from the free track or the Grind Pass ('' takes it off). */
+/** Wear a plate frame ('' takes it off). */
 export function equipFrame(id: string): void { c.frame = id; store() }
-function grantRewards(): void { for (const r of SEASON) if (c.seasonPts === r.at) { post(`Unlocked ${r.label} on the free season track.`); if (r.kind === 'house') c.houseItems.push(r.id) } }
+function grantRewards(): void { for (const r of SEASON) if (c.seasonPts === r.at && r.kind === 'house' && !c.houseItems.includes(r.id)) c.houseItems.push(r.id) }
 
 export const rankIdx = (n: number) => RANK_STEPS.reduce((a, s, i) => (n >= s ? i : a), 0)
 export const jobLevel = () => Math.min(JOB_LEVELS.length - 1, Math.floor(c.jobXp / JOB_XP_PER_LEVEL))
@@ -188,12 +181,12 @@ export function renderCareer(root: HTMLElement, go: (to: string) => void, onPins
   const s = getSave()
   const tabs = el('div', '', 'cr-tabs')
   const body = el('div', '', 'cr-body')
-  const T: Array<[string, string]> = [['courses', 'Lessons'], ['paths', 'Careers'], ['overview', 'Progress'], ['history', 'History'], ['weekly', 'Season'], ['jobs', 'Jobs']]
+  const T: Array<[string, string]> = [['courses', 'Lessons'], ['paths', 'Careers'], ['overview', 'Progress'], ['passport', 'Passport'], ['history', 'History'], ['weekly', 'Weekly'], ['jobs', 'Jobs']]
   for (const [id, label] of T) { const b = btn(label, () => renderCareer(root, go, onPins, id), 'cr-tab' + (id === tab ? ' on' : '')); tabs.append(b) }
   root.replaceChildren(tabs, body)
   // The open tab is always fully in view in the scrolling strip.
   requestAnimationFrame(() => { const on = tabs.querySelector<HTMLElement>('.cr-tab.on'); if (on) tabs.scrollLeft = Math.max(0, on.offsetLeft - (tabs.clientWidth - on.offsetWidth) / 2) })
-  // The next-step card guides learning; Season, History and Jobs open straight on their own content.
+  // The next-step card guides learning; Weekly, History and Jobs open straight on their own content.
   if (tab === 'courses' || tab === 'paths' || tab === 'overview') { const n = nextStepCard(); if (n) body.append(n) }
   if (tab === 'courses') {
     const passed = PATH_LESSONS.filter((id) => s.skills[id]?.passed).length
@@ -208,7 +201,7 @@ export function renderCareer(root: HTMLElement, go: (to: string) => void, onPins
       const box = el('details', '', `cr-world${done ? ' done' : ''}`) as HTMLDetailsElement
       box.open = ids.includes(firstOpen as SkillId) || (!firstOpen && w.n === 1)
       const sum = el('summary', '', 'cr-world-sum')
-      const words = el('span', '', 'cr-world-words'); words.append(el('small', `World ${w.n}${done ? ' · ✓ done' : ''}${worldOpen(w.n) ? '' : ` · 🔒 ${w.n === 6 ? 'Finish Worlds 1 to 5 to open' : `Finish World ${w.n - 1} to open`}`}`), el('b', w.title), el('span', w.reward, 'cr-world-reward'))
+      const words = el('span', '', 'cr-world-words'); words.append(el('small', `${worldOpen(w.n) ? (done ? '✓ done' : 'Topic') : `🔒 ${worldLockText(w.n)}`}`), el('b', w.title), el('span', w.reward, 'cr-world-reward'))
       sum.append(words, el('span', `${got}/${ids.length}`, `cr-world-count${got === ids.length ? ' full' : ''}`), el('i', '', 'cr-world-chev'))
       box.append(sum)
       for (const id of ids) box.append(lessonRow(id, !!s.skills[id]?.passed, id === firstOpen))
@@ -217,6 +210,7 @@ export function renderCareer(root: HTMLElement, go: (to: string) => void, onPins
     return
   }
   if (tab === 'history') { renderFeed(body, go); return }
+  if (tab === 'passport') { renderPassport(body, go); return }
   if (tab === 'overview') {
     const passed = SKILL_ORDER.filter((id) => s.skills[id]?.passed)
     if (upgradeCard) body.append(upgradeCard())
@@ -233,7 +227,7 @@ export function renderCareer(root: HTMLElement, go: (to: string) => void, onPins
     }
     body.append(list)
   } else if (tab === 'paths' && !careersOpen()) {
-    body.append(el('h3', 'Careers in the city'), el('p', 'Careers and jobs open when you finish The Earning Map (World 5 on Campus): five short lessons on the real ways people earn in Web3, with your skills, your time, your money or by building, then one final check. It is open to you now.', 'cc-muted'), btn('Start The Earning Map', startEarningMap, 'cr-btn primary'))
+    body.append(el('h3', 'Careers in the city'), el('p', 'Careers and jobs open when you finish The Earning Map (on Campus): five short lessons on the real ways people earn in Web3, with your skills, your time, your money or by building, then one final check. It is open to you now.', 'cc-muted'), btn('Start The Earning Map', startEarningMap, 'cr-btn primary'))
   } else if (tab === 'paths') {
     body.append(el('h3', 'Careers in the city'), el('p', 'Pick one. Do its task at the building once a day to rank up.', 'cc-muted'))
     const first = (txt: string) => (txt.match(/^[^.!?]+[.!?]/)?.[0] ?? txt)
@@ -244,7 +238,7 @@ export function renderCareer(root: HTMLElement, go: (to: string) => void, onPins
       const sum = el('summary'); const words = el('span', '', 'cr-sum-t'); words.append(el('strong', t.title), el('span', `${RANKS_LADDER[r]}${done ? ' · done today ✓' : ''}`, 'cr-sub'), el('span', t.topics, 'cr-topics')); sum.append(careerArt(t.id), words); card.append(sum)
       card.append(el('p', first(t.lesson), 'cr-say'))
       card.append(el('p', `Today: ${t.task.text} · +$10 once a day`, 'cr-task'))
-      if (t.id === 'trading' && !tradingOpen()) { card.append(el('p', '🔒 Trading opens after Worlds 1 to 5. Learn the map and the scams first.', 'cr-risk')); body.append(card); continue }
+      if (t.id === 'trading' && !tradingOpen()) { card.append(el('p', '🔒 Trading opens after the five Campus topics. Learn the map and the scams first.', 'cr-risk')); body.append(card); continue }
       if (t.place) card.append(btn(`Walk to ${t.place} ›`, () => go(`place:${t.place}`), 'cr-btn primary'))
       const nextR = RANK_STEPS[r + 1]
       card.append(nextR != null ? bar(`Next rank: ${RANKS_LADDER[r + 1]}`, n, nextR) : el('p', `Top rank: ${RANKS_LADDER[r]}`, 'cc-muted'))
@@ -258,24 +252,12 @@ export function renderCareer(root: HTMLElement, go: (to: string) => void, onPins
       body.append(card)
     }
   } else if (tab === 'weekly') {
-    { const x = seasonExtra; if (x) x(body, () => renderCareer(root, go, onPins, tab)) }
-    body.append(el('h3', `This week · ${c.week}`), el('p', 'Each challenge done moves the season one step. Nothing random.', 'cc-muted'))
+    body.append(el('h3', `This week · ${c.week}`), el('p', 'Each challenge pays +$50 once a week. Nothing random.', 'cc-muted'))
     for (const w of weekly()) body.append(bar(`${w.text} · +$50`, c.weekCounts[w.id] ?? 0, w.count))
-    body.append(el('h3', `Free track · ${c.seasonPts} of ${SEASON[SEASON.length - 1]?.at ?? 20} challenges`))
-    const ol = el('ol', '', 'cr-season')
-    for (const r of SEASON) {
-      const got = c.seasonPts >= r.at
-      const li = el('li', '', got ? 'on' : ''); li.append(el('span', `${r.at}`), el('strong', r.label))
-      if (got && r.kind === 'tint' && r.tint != null) li.append(btn(s.tint === r.tint ? 'Wearing' : 'Wear', () => { setTint(r.tint!); renderCareer(root, go, onPins, tab) }, 'cr-chip'))
-      if (got && r.kind === 'frame') li.append(btn(c.frame === r.id ? 'Equipped' : 'Equip', () => { c.frame = r.id; store(); renderCareer(root, go, onPins, tab) }, 'cr-chip'))
-      if (got && r.kind === 'house') li.append(el('small', 'In your house', 'cc-muted'))
-      ol.append(li)
-    }
-    body.append(ol)
   } else {
     const job = JOBS.find((j) => j.id === c.job)
     if (!job && !careersOpen()) {
-      body.append(el('p', 'Jobs open when you finish The Earning Map (World 5 on Campus), which is open to you now. Until then, every mission you pass on Campus pays +$' + COURSE_CASH + '.', 'cc-muted'), btn('Start The Earning Map', startEarningMap, 'cr-btn primary'))
+      body.append(el('p', 'Jobs open when you finish The Earning Map (on Campus), which is open to you now. Until then, every mission you pass on Campus pays +$' + COURSE_CASH + '.', 'cc-muted'), btn('Start The Earning Map', startEarningMap, 'cr-btn primary'))
     } else if (!job) {
       body.append(el('p', 'Pick a job. Each daily duty at a city building pays +$5 or more in-game, raises Reputation and levels you through 10 ranks.', 'cc-muted'))
       for (const j of JOBS) body.append(btn(j.title, () => { c.job = j.id; c.jobXp = 0; store(); post(`Started work as ${JOB_LEVELS[0]} ${j.title}.`); renderCareer(root, go, onPins, tab) }, 'cr-btn wide'))
@@ -301,7 +283,10 @@ export function renderFeed(root: HTMLElement, go: (to: string) => void): void {
   root.replaceChildren(el('p', 'Real city events. No likes, no counts.', 'cc-muted'), list)
 }
 
-/** Equipped season plate frame id ('' when none), for the profile nameplate. */
+/** Equipped plate frame id ('' when none), for the profile nameplate. */
 export function equippedFrame(): string { return c.frame }
-/** Season house rewards the player has unlocked, placed in their home. */
-export function ownedHouseItems(): string[] { return [...new Set(c.houseItems)] }
+/** House rewards the player has unlocked, plus the former season-track pieces, which are always available. */
+export function ownedHouseItems(): string[] {
+  const always = SEASON.filter((r) => r.kind === 'house').map((r) => r.id)
+  return [...new Set([...always, ...c.houseItems])]
+}

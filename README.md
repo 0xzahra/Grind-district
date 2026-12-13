@@ -1,6 +1,6 @@
 # Grind District
 
-**Learn Web3 in a 3D city and leave with proof.** Pass a short lesson at Campus and it goes on your CV with a certificate, which you can mint as a soulbound NFT on Base, Arbitrum, OP Mainnet, Robinhood Chain, Polygon, BNB Chain or NEAR testnet. After the exam, the game also writes a soulbound certificate record on Solana devnet (not a token NFT).
+**Learn Web3 in a 3D city and leave with proof.** Pass a short lesson at Campus and it goes on your CV with a certificate, which you can mint as a soulbound NFT on Base after a short server-graded exam.
 
 Millions of people want to work in Web3, but they learn from scattered videos, get scammed on the way, and end up with nothing that proves what they know. Grind District turns a short lesson into proof you keep.
 
@@ -121,22 +121,20 @@ As of 2 December 2026, 16:00 WAT: 1,751 visitors, 100 registered, 50 learners, 9
 
 | A right answer | Chain Gallery | Mint screen |
 | --- | --- | --- |
-| ![Zahra reacts to a right answer](docs/screenshots/lesson-right.webp) | ![The Chain Gallery beside the airport](docs/screenshots/chain-gallery.webp) | ![The live mint picker with Base, Arbitrum, OP, Robinhood, Polygon, BNB, NEAR and Solana](docs/screenshots/mint-picker.webp) |
+| ![Zahra reacts to a right answer](docs/screenshots/lesson-right.webp) | ![The Chain Gallery beside the airport](docs/screenshots/chain-gallery.webp) | ![The earlier mint picker (before minting moved to Base only)](docs/screenshots/mint-picker.webp) |
 
-![Certificate recorded on Solana devnet, with a medal card and explorer link](docs/screenshots/mint-solana.webp)
+![Earlier: a certificate recorded on Solana devnet (no longer offered)](docs/screenshots/mint-solana.webp)
 
-## Certificate chains (live 28 November 2026)
+## Certificate chain
 
-After the exam, the mint screen lists every live chain. Players pay their own gas on EVM and NEAR. Solana is recorded by the game server, free.
+After the exam, a certificate is minted on **Base mainnet only**, into the player's game wallet. The player pays their own gas. There is no chain picker.
 
-| Chain | What is minted | Contract or program |
+| Chain | What is minted | Contract |
 | --- | --- | --- |
 | **Base** (mainnet) | Soulbound ERC-721 NFT | [`0xBEC44b497b5D4696644A5ad581804476CB20808f`](https://basescan.org/address/0xBEC44b497b5D4696644A5ad581804476CB20808f) |
-| **Arbitrum, OP Mainnet, Robinhood Chain, Polygon, BNB Chain** | Soulbound ERC-721 NFT (same Sourcify-verified `GrindCertificate` on each) | [`0x6bC81E26832986d56B6e59c31599F3113971Ec33`](https://github.com/0xzahra/Grind-district/blob/main/docs/multichain-router.md) |
-| **NEAR** (testnet) | Soulbound NEP-171 NFT | [`grinddistrict-cert.testnet`](https://testnet.nearblocks.io/address/grinddistrict-cert.testnet) |
-| **Solana** (devnet) | A soulbound certificate record (not a token NFT). Written automatically after the exam, no wallet needed. | Program [`6NJLLRRTkvEwijjSo62HHJF4trQowqJJLWDXxPdMB1Hd`](https://explorer.solana.com/address/6NJLLRRTkvEwijjSo62HHJF4trQowqJJLWDXxPdMB1Hd?cluster=devnet) |
+| **NEAR** (legacy, read-only) | Certificates minted on NEAR earlier still show on their public page. Nothing new is minted there. | `VITE_CERT_NFT_NEAR` |
 
-The five newer EVM contracts are live in the picker. No player mint on those five has been recorded yet. Robinhood Chain (id 4663) also needs to be allowed in the Privy dashboard before a mint there can go through. Full routing notes are in [`docs/multichain-router.md`](docs/multichain-router.md).
+The earlier certificate contracts on Arbitrum, OP Mainnet, Robinhood Chain, Polygon and BNB Chain are retired and no longer offered, and the Solana devnet record is no longer written. Routing notes are in [`docs/multichain-router.md`](docs/multichain-router.md).
 
 <details>
 <summary><b>Earlier entry: Dev3pack (Solana devnet certificates, 27–29 Nov 2026)</b>: not part of the December entry</summary>
@@ -147,7 +145,7 @@ The five newer EVM contracts are live in the picker. No player mint on those fiv
 | **Solana program (devnet)** | `grind-cert`, Grind District's own Rust program (native `solana-program`, no framework): [`6NJLLRRTkvEwijjSo62HHJF4trQowqJJLWDXxPdMB1Hd`](https://explorer.solana.com/address/6NJLLRRTkvEwijjSo62HHJF4trQowqJJLWDXxPdMB1Hd?cluster=devnet). Source: [`programs/grind-cert/src/lib.rs`](programs/grind-cert/src/lib.rs). Deploy tx: [44YTEs9w…](https://explorer.solana.com/tx/44YTEs9wMkYH7i9CYNsAh2e96cibKc5PbjS8cyDbw2sxrFJLpkkSGbtYbEiDw9nng1ivffKXSRmaRs1ivcnKeNSf?cluster=devnet). Config set up (issuer + project owner): [4hXJqQ3c…](https://explorer.solana.com/tx/4hXJqQ3cMNi6S7xhVTLwjXYFMLZMygsyUEMTCdvwZTcrJHuwXz5MwSaEZ6XtnydNFE76R2YDhVFs9iKyHJvan87t?cluster=devnet). |
 | **How Solana is used** | 1) **Certificates:** when a player passes a course and its server-graded exam, the game server (the only issuer) writes a soulbound certificate account on Solana: one PDA per player and course (`["cert", player_id, sha256(course)]`) holding the course id, the sha256 of the certificate id, a serial number and the on-chain timestamp. There is no transfer instruction, so it cannot be moved or sold. No name, email or wallet goes on-chain: `player_id` is an HMAC of the username. The public certificate page reads the record back and shows *Recorded on Solana*. The live mint screen also has a Solana devnet button, already ticked when the record has landed, with a medal card and a Solana Explorer link. This is a grind-cert account, not a Metaplex or Token-2022 NFT. 2) **Top-ups:** an optional Solana Pay top-up (SOL or USDC) for in-game dollars, live since 21 Nov. |
 | **Program instructions** | `InitConfig` (issuer + project owner address, once), `Issue` (issuer only, one per player and course), `SetIssuer` (key rotation), `Revoke`, `Close` (issuer only; used to clean up self-tests). Errors: `NotIssuer` 6000, `AlreadyInitialized` 6001, `BadAccount` 6002, `AlreadyIssued` 6003. |
-| **Server and game code** | `api/_certSolana.ts` (builds and sends `Issue`, reads records back), `api/profile.ts` (`op=cert-issue` records on Solana after the exam pass), `api/_certMint.ts` (`chain: "solana"`, same gates as Base and NEAR: exam pass ticket, one per course), `src/chains/router.ts` + [`docs/multichain-router.md`](docs/multichain-router.md) (route `solana-devnet`), `tests/chains.check.ts` (Solana checks). |
+| **Server and game code** | `api/_certSolana.ts` (since removed: it built and sent `Issue` and read records back), `api/profile.ts` (`op=cert-issue` records on Solana after the exam pass), `api/_certMint.ts` (`chain: "solana"`, same gates as Base and NEAR: exam pass ticket, one per course), `src/chains/router.ts` + [`docs/multichain-router.md`](docs/multichain-router.md) (route `solana-devnet`), `tests/chains.check.ts` (Solana checks). |
 | **Check it yourself** | `solana account GUgLpSq12rRVBWt1e2mdyAdqJkskJPdo2437iwQg7G1f -u devnet` (the config: issuer, owner, number issued) · `solana program show 6NJLLRRTkvEwijjSo62HHJF4trQowqJJLWDXxPdMB1Hd -u devnet` |
 | **Run and test** | `cd programs/grind-cert && cargo build-sbf` builds the program. With `solana-test-validator` running: deploy it, then `CERT_SOLANA_RPC=http://127.0.0.1:8899 GD_SOL_ACTION=init node --experimental-strip-types --import ./scripts/ts-hooks.mjs scripts/solana-cert.mjs` and `GD_SOL_ACTION=selftest …` (issues a record through the server code, checks the on-chain fields, checks that a second issue is refused and a non-issuer is refused, then closes it). `npm run build` runs the TypeScript checks. |
 | **Before 27 Nov vs during the hackathon** | **Before:** the game itself (the city, lessons, CV, server-graded exam), certificate NFTs on Base and NEAR testnet, sign-in, and the Solana Pay and NEAR Intents top-ups. **During (27–29 Nov):** the multichain certificate router, the NEAR mainnet certificate contract alongside testnet, the optional EAS attestation on Base, and all of the Solana certificate work: the `grind-cert` Rust program, its devnet deployment, the server issuer, the route, tests and this section. |
@@ -167,10 +165,10 @@ A map from each claim above to the code that does it, and a way to check it with
 | Zahra's tour teaches the loop | `src/mentor.ts`, `src/mentorLines.ts` | Open the game in a private window and sign up |
 | Minting needs a pass on a server-graded exam, so editing a save cannot produce a certificate | `api/_certExam.ts` (signed exam paper, grading, 30-minute pass ticket), `api/_certExamBank.ts` (answer key generated from the lessons), `api/_certMint.ts` (voucher refused without a ticket), `src/certExam.ts` (the exam screen) | `npm run build` runs `tests/cert.check.ts`: 16 exam checks (no answers on the paper, wrong or late or someone else's paper refused, tampered ticket refused) |
 | Certificate NFT, soulbound, minted only with a server voucher for the caller's own account | `near/cert-nft/src/lib.rs` (`nft_mint`, `cert_for`), `api/_certVoucher.ts` (ed25519 voucher), `src/certMint.ts` (client) | `cd near/cert-nft && cargo test` → 11 passed |
-| The NFT does something: read back from the chain, never from local state | `src/nftAccess.ts` (*Verified on NEAR*, Holders' room), `api/_certChain.ts` (public certificate page) | `near view grinddistrict-cert.testnet cert_for '{"username":"zara","course_id":"internet"}'` |
+| The NFT does something: read back from the chain, never from local state | `src/nftAccess.ts` (*Verified on NEAR*), `api/_certChain.ts` (public certificate page) | `near view grinddistrict-cert.testnet cert_for '{"username":"zara","course_id":"internet"}'` |
 | Sign in with a NEAR wallet | `api/_nearAuth.ts` (NEP-413 signed message, server-issued single-use nonce, signing key checked against the account on NEAR, then a short game session) | Read the file, or run `tests/near-auth.check.ts` |
 | Learning numbers, live | `api/_stats.ts` (counts only, no names) | `curl -s https://www.grinddistrict.app/api/track?op=stats` → `learners`, `lessonsPassed`, `certificates`, `returning7d` |
-| Skill Passport contract | `near/skill-passport/src/lib.rs` | `cd near/skill-passport && cargo test` → 22 passed; `node near/skill-passport/check-testnet.mjs` → `OK` |
+| Skill Passport (Career > Passport) | `src/skillPassport.ts` | `node --experimental-strip-types --import ./scripts/ts-hooks.mjs tests/skill-passport.check.ts` → `skill-passport ok` |
 | MCP server: any AI can connect and use the city through tools | `api/_mcp.ts` (Streamable HTTP, stateless JSON-RPC; 20 tools), `api/_mcpLessons.ts` (the 49 lessons without answers, generated), routed at `/mcp` into `api/agent.ts` | `claude mcp add --transport http grind-district https://www.grinddistrict.app/mcp`; `npm run check` runs `tests/mcp.check.ts` (29 checks) |
 | Solana tokens checked from CoinGecko on-chain data and the Solana mint account | `api/_cgSolana.ts` (`solTokenCheck`, `solPools`, `solSearch`), `src/solDesk.ts` (Trade > Chains > Solana) | `scripts/sol-check.ts <mint>`; `curl "https://www.grinddistrict.app/api/track?op=cg-sol-token&mint=<mint>"` |
 | Base tokenized stocks compared with the share's reference price; Base tokens checked against the contract on Base mainnet | `api/_cgBase.ts` (`baseStocks`, `baseTokenCheck`), `src/solDesk.ts` (Trade > Chains > Base) | `curl "https://www.grinddistrict.app/api/track?op=cg-base-stocks"` |
@@ -185,18 +183,29 @@ Everything below is real and playable, but secondary: none of it is needed to le
 
 
 - **Campus:** 49 lessons in six worlds with Zahra, a voiced guide; each pass is filed to a CV with a certificate. **Ask Zahra** answers your own questions inside a lesson (private AI by NEAR AI). **Life skills**, ten free extra lessons with their own key in the menu: growth and career, discipline, consistency, psychology, procrastination, listening, conversation, public speaking, introverts and extroverts in crypto, and ethics.
-- **A life in the city:** a home to cook, sleep and shower in, and needs that fall while you play, shown as Maslow's hierarchy (body, safety, belonging, esteem, full potential, meaning). Shops, a hospital, jobs and a season with a Grind Pass. Reputation is the only score.
-- **Places to be:** the Chain Atlas, where every big blockchain's blocks arrive live; the Builders Hub, with a quiz that matches your Web2 skills to a Web3 role; a Wellness house with a salon, a counselling room and a clinic; Grind Café, a glass café full of people; McGrind, a restaurant job you cook and serve at for wages and tips; Grind Mall with a supermarket and a cinema showing an original short film; a zoo with twelve kinds of animal.
-- **Getting around:** walk, drive your own car, call a Grind Cab, or take the Grind Metro from a ticket hall up to the platform, out to Grind Park and the airport.
+- **A life in the city:** a home to cook, sleep and shower in, and needs that fall while you play, shown as Maslow's hierarchy (body, safety, belonging, esteem, full potential, meaning). Shops, a hospital and jobs. Reputation is the only score.
+- **Places to be:** the Chain Atlas, where every big blockchain's blocks arrive live; the Builders Hub, with a quiz that matches your Web2 skills to a Web3 role; a Wellness house with a salon, a counselling room and a clinic; McGrind, now one building with the former Grind Café (hidden, not deleted): a glass show window with a coffee hatch, a menu of coffee, tea and chin chin, smoothies, boba, cold drinks, hamburgers, loaded fries, shawarma, meat pie and a $5 meal deal, and a kitchen shift where every menu item can be cooked on five stations, for wages and tips; Grind Mall with a supermarket and a cinema showing an original short film; a zoo with twelve kinds of animal.
+- **Getting around:** walk, drive your own car, call a Grind Cab, or take the Grind Metro from a ticket hall up to the platform, out to Grind Park (the airport and its metro branch are hidden for now).
 - **A town economy:** every resident has a wallet and a daily wage. Own a business in the Market hall, set your price, and residents buy from their own wallets, so the town can only spend what it earns. Make friends with residents and host events.
 - **Practice trading:** two groups. **Markets**: Spot with live prices, charts and timeframes, any coin CoinGecko lists, Perps, Convert, Stake, DeFi vaults and P2P with 34 local currencies, verified merchants, an in-order chat and scam scenarios. Share any trade or P&L as a card or a video replay; run a practice P2P merchant desk. **Chains**: Solana and Base, each with its own tokens and memecoins, and Coinbase's tokenized stocks on Base, every token with a safety check. Earned in-game money only.
 - **Cameras:** Grind Lens camera glasses (see the city through your own eyes), a drone you fly over the city, and your phone and computer. Photos and videos go to My Gallery, ready to post.
-- **Social:** players and residents in one city, cards that show who you pass, nearby chat, messages with quick replies, class quizzes a teacher runs live with a join code, and AI agents as labelled citizens.
+- **Social:** players and residents in one city, cards that show who you pass, private messages with quick replies, voice chat with players in the same place (Settings > Voice chat, about 20 m range, up to five other players, with a mic test), class quizzes a teacher runs live with a join code, and AI agents as labelled citizens.
 - **More to do:** the Etiquette House, a Raceway, 27 collectible District Cards (nothing random), a photo card to share, and a dealership of cars from a city saloon to a hypercar.
 - **Tokenized stocks:** practise them on Trade > Chains > Base, learn them in the *Tokenized stocks* lesson, and the Stockholders' Club opens for players who hold a real stock token on Base ([how it works](docs/BASE-STOCKS.md)).
 - **AI agents:** any AI can visit through the MCP server (20 tools); agents that join the city as labelled robots register with an email, a Binance Agent ID or an ERC-8004 id.
 - **Controls:** the camera key at the top right holds first or third person, zoom, look round, turn your body and Face me; the menu's Shortcuts key lists the keyboard keys.
 - **14 languages** (Arabic and Hebrew read right to left), phone and computer, Low, Medium and High graphics.
+
+<details>
+<summary><b>Changelog, 5 to 12 December 2026</b></summary>
+
+12 Dec: **McGrind and the Grind Café are one McGrind.** A glass show window with a coffee hatch, staff and customers, and a bay view inside; the café's menu and daily board are served at McGrind, and the old pavilion stays in the code, hidden (`SHOW_GRANT_CAFE` in `src/cafeFlag.ts`). McGrind has a normal 1.3 m single door. The menu has ten items, each with its own picture and a Buy button: coffee, tea and chin chin, smoothie, boba tea, cold drink, hamburger, loaded fries, shawarma, meal deal ($5) and meat pie. On a shift every item can be cooked, on the Fryer, Grill, Shawarma, Drinks and a new Coffee, tea and oven station; orders show as plain-words tickets, needed stations glow, the first order is easy, and a streak of perfect orders adds tip. The daily board is the McGrind board. **Voice chat:** Settings > Voice chat, Join voice chat; players in the same place within about 20 m hear each other, up to five others, with a Mute and Leave chip and a mic test with a level bar and Hear myself; peer-to-peer WebRTC audio. **Grind International Airport** is hidden behind `SHOW_AIRPORT` in `src/metroRoute.ts`. On computers, C turns on mouse look. Enter the City answers at once, and the walk-through introduces Zahra once.
+
+7 Dec: **a new opening screen** on every fresh page load for players who are not signed in: the logo, one line, Enter the City, Sign in, a large tappable sample of the real certificate and an Every lesson, three ways card (Listen, Read or Watch). The certificate is a tilting 3D card with a foil sheen and confetti. Player-facing text drops World and chapter numbers.
+
+5 and 6 Dec: certificates mint on **Base only**; the Holders Room and nearby chat bubbles are removed (players use private Messages); the Career button is now **Learn**; the seasons system and the Grind Pass are removed; new lesson art; a live Uniswap v3 quote on Base and a sign-it-yourself swap link on the DeFi Swap desk; a gold marker and ground arrow to Campus. The Skill Passport is now Career > Passport (a gold stamp per passed course; the NEAR testnet passport contract is retired), and NEAR sign-in, top-up and certificate mint are hidden behind `NEAR_ENABLED` in `src/nearGate.ts`.
+
+</details>
 
 <details>
 <summary><b>Changelog, 15 to 28 November 2026</b></summary>
@@ -213,9 +222,9 @@ A NEAR mainnet top-up for in-game purchases (the player sends NEAR from their ow
 
 ## Why onchain
 
-- **Proof you keep.** A certificate kept only on our server proves something only while we exist and say so. A certificate NFT sits in your own wallet on a public chain (Base, Arbitrum, OP Mainnet, Robinhood Chain, Polygon, BNB Chain or NEAR testnet), and anyone can check it with one read without asking us.
+- **Proof you keep.** A certificate kept only on our server proves something only while we exist and say so. A certificate NFT sits in your own wallet on a public chain (Base), and anyone can check it with one read without asking us.
 - **Earned, not bought.** Certificates are soulbound: they cannot be sold or moved, so they show what you passed, not what you paid for.
-- **The game trusts the chain.** It reads the token back from the chain, not from local data, before it marks a course verified and opens the Holders' room.
+- **The game trusts the chain.** It reads the token back from the chain, not from local data, before it marks a course verified.
 - **Reading chains is a skill too.** The Solana desk teaches players to read a token's mint account and its pools before they buy, from the same public data a professional uses.
 - **Honest limits.** Certificates are practice credentials, not accredited qualifications, and they have no money value.
 
@@ -271,9 +280,9 @@ From the live build, 26 to 28 November 2026: phone views at 390 × 844, city vie
 
 ![Grind District from above: the plaza, the ring road, the towers and the sea](docs/screenshots/city.jpg)
 
-| Chain Atlas | Wellness house | Grind Café |
+| Chain Atlas | Wellness house | The former Grind Café |
 | --- | --- | --- |
-| ![The Chain Atlas on the plaza, where every big chain's blocks arrive live](docs/screenshots/chain-atlas.jpg) | ![The salon with its mirror, stylists and clients](docs/screenshots/wellness.jpg) | ![Grind Café, a glass pavilion full of people](docs/screenshots/cafe.jpg) |
+| ![The Chain Atlas on the plaza, where every big chain's blocks arrive live](docs/screenshots/chain-atlas.jpg) | ![The salon with its mirror, stylists and clients](docs/screenshots/wellness.jpg) | ![The former Grind Café, a glass pavilion, now merged into McGrind and hidden](docs/screenshots/cafe.jpg) |
 
 | Grind Mall | The cinema | Metro ticket hall |
 | --- | --- | --- |

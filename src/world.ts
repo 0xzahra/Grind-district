@@ -14,10 +14,14 @@ import { facetMap, paintFacets } from './facets.ts'
 import { createTrees, foliageMaterial } from './trees.ts'
 import { groundDetail, INTERLOCK, INTERLOCK_EDGE } from './groundDetail.ts'
 import { marketFront, mcgrindFront } from './brandFronts.ts'
-import { grindCafe, mcgrindPatio } from './grindCafe.ts'
+import { grindCafe, mcgrindPatio, mcgrindWindow } from './grindCafe.ts'
+import { CAFE_NAME, SHOW_GRANT_CAFE } from './cafeFlag.ts'
 import { buildGrandMosque, MASJID } from './grandMosque.ts'
+import { GALLERY_CX, GALLERY_CZ, GALLERY_D, GALLERY_DOOR_AT, GALLERY_W, SHOW_BUILDERS_HUB_BUILDING, inGallery } from './galleryPlan.ts'
 /** Places of worship (the Grand Masjid, the church): removed on the owner's call, 3 Dec. True brings them back. */
 export const FAITH_PLACES = false
+/** The old stand-alone Chain Atlas building (south-east of the plaza). Hidden since the Chain Gallery took its place and brought the Atlas inside it (cityGallery.ts); true brings the old building back. */
+export const SHOW_OLD_ATLAS = false
 
 export type Hotspot = {
   id: string
@@ -76,7 +80,8 @@ export function districtName(x: number, z: number): string {
   if (Math.hypot(x + 48, z) < 22) return 'Trading floor'
   if (Math.hypot(x - 48, z) < 22) return 'Influencer row'
   if (Math.hypot(x, z - 48) < 22) return 'Mempool'
-  if (x > MASJID.x0 && x < MASJID.x1 && z > MASJID.z0 && z < MASJID.z1) return FAITH_PLACES ? 'The Masjid' : 'Builders Hub'
+  if (x > MASJID.x0 && x < MASJID.x1 && z > MASJID.z0 && z < MASJID.z1) return FAITH_PLACES ? 'The Masjid' : SHOW_BUILDERS_HUB_BUILDING ? 'Builders Hub' : 'The streets'
+  if (!SHOW_OLD_ATLAS && inGallery(x, z)) return 'Chain Gallery'
   if (Math.hypot(x + 40, z - 40) < 14) return 'The basin'
   if (z < -16 && Math.abs(x) < 8) return 'Campus'
   if (x < -16 && Math.abs(z) < 8) return 'Trading floor'
@@ -410,7 +415,7 @@ export function createWorld(options: {
   const nearOnly: Array<{ o: THREE.Object3D; x: number; z: number; r: number }> = []
   // Grind Café (was the brick Campus café): a glass pavilion you can see into and walk into, with a barista,
   // customers at the tables and outside on the terrace. Its step is where the old door was.
-  {
+  if (SHOW_GRANT_CAFE) {
     const cafe = grindCafe(-16, -54, !liteOn())
     scene.add(cafe.group)
     nearOnly.push({ o: cafe.people, x: -16, z: -54, r: 42 })
@@ -421,8 +426,22 @@ export function createWorld(options: {
   }
   // McGrind: the city's burger, fries, shawarma and boba restaurant (green, its own mark). Work a shift inside.
   const mcg = addBuilding({ x: -28, z: -53, w: 9, d: 7, h: 5, door: 'pz', title: 'McGrind', subtitle: 'open day and night', seed: 61, style: 'pavilion', facade: 'render' })
-  spot('mcgrind', mcg.x, mcg.z, 2.4, 'McGrind', 'Burgers, fries, shawarma and boba. Order a meal, or work a shift in the kitchen to earn cash for bills and the next bull run.', undefined, 'Go inside')
+  spot('mcgrind', mcg.x, mcg.z, 2.4, 'McGrind', 'Coffee, smoothies, boba, burgers, loaded fries and shawarma. Order at the counter, or work a shift in the kitchen to earn cash for bills and the next bull run.', undefined, 'Go inside')
   scene.add(mcgrindFront(-28, -53, 9, 7, 5))
+  if (!SHOW_GRANT_CAFE) {
+    // The Grind Café is merged into McGrind: a glass show window with a coffee hatch (the café's menu and daily board
+    // are served there), and the terrace runs on across the old café plot. Set SHOW_GRANT_CAFE for the old pavilion.
+    const win = mcgrindWindow(mcg.x, mcg.z, 7, !liteOn())
+    scene.add(win.group)
+    nearOnly.push({ o: win.people, x: mcg.x + 2, z: mcg.z + 4, r: 42 })
+    obstacles.push(...win.obstacles)
+    reserved.push({ kind: 'box', x: -16, z: -54, hx: 4 + 1.8, hz: 3.5 + 1.8 })
+    const terrace = mcgrindPatio(-14, -53, !liteOn())
+    scene.add(terrace.group)
+    nearOnly.push({ o: terrace.people, x: -14, z: -50, r: 42 })
+    obstacles.push(...terrace.obstacles)
+    spot('campus-cafe', mcg.x + 2.9, -53 + 3.5 + 1.95, 1.7, CAFE_NAME, 'The coffee hatch at McGrind: coffee, boba, smoothies and a bite, and today\'s market board in plain words.', 'cafe', 'Menu and board')
+  }
   // McGrind's patio: parasols, tables of people eating, friends chatting by the hiring boards.
   {
     const patio = mcgrindPatio(mcg.x, mcg.z, !liteOn())
@@ -465,7 +484,10 @@ export function createWorld(options: {
   // Hub where the masjid stood.
   // Church: gabled stone nave, tall bell tower + spire + cross on the north facade, arched stained glass,
   // double doors, steps and a forecourt. Faces north to the plaza, away from the house row.
-  const church = !FAITH_PLACES ? addBuilding({ x: 24, z: 27, w: 8, d: 11, h: 7.2, door: 'nz', title: 'Chain Atlas', subtitle: 'every chain, live', seed: 29, style: 'glass', floors: 3 }) : (() => {
+  // The Chain Gallery (cityGallery.ts, built after the city opens) stands on the old Atlas site and holds the Atlas inside it; trees and
+  // lamps keep clear of its footprint. SHOW_OLD_ATLAS brings the separate Atlas building back instead.
+  if (!SHOW_OLD_ATLAS) reserved.push({ kind: 'box', x: GALLERY_CX, z: GALLERY_CZ, hx: GALLERY_W / 2 + 1.8, hz: GALLERY_D / 2 + 1.8 })
+  const church = !FAITH_PLACES ? (SHOW_OLD_ATLAS ? addBuilding({ x: 24, z: 27, w: 8, d: 11, h: 7.2, door: 'nz', title: 'Chain Atlas', subtitle: 'every chain, live', seed: 29, style: 'glass', floors: 3 }) : GALLERY_DOOR_AT) : (() => {
     const cx = 24
     const cz = 27
     const W = 8
@@ -601,7 +623,8 @@ export function createWorld(options: {
     return at
   })()
   if (FAITH_PLACES) spot('church', church.x, church.z, 2.4, 'Church', 'A quiet place to sit and rest.', 'church', 'Step in')
-  else spot('chains', church.x, church.z, 2.4, 'Chain Atlas', 'Every big blockchain in one place: what it is, how fast it runs, what people build and earn there, and its blocks arriving live.', undefined, 'Open the atlas')
+  else if (SHOW_OLD_ATLAS) spot('chains', church.x, church.z, 2.4, 'Chain Atlas', 'Every big blockchain in one place: what it is, how fast it runs, what people build and earn there, and its blocks arriving live.', undefined, 'Open the atlas')
+  else spot('chains', church.x, church.z, 2.6, 'Chain Gallery', 'A glass hall with a block for every blockchain, and the Chain Atlas inside it. Tap a block to read about that chain, or open the whole atlas from the stand in the middle.', undefined, 'Open the atlas')
   for (const home of HOUSES) {
     const door = addBuilding({
       x: home.x,
@@ -637,7 +660,7 @@ export function createWorld(options: {
   }
   // z was -16: its footprint overlapped the Boutique shell (22,-22) by ~2.3m x / 0.8m z. Moved clear.
   const net = addBuilding({ x: 28, z: -13, w: 8, d: 6, h: 3.4, door: 'pz', title: 'Terminal café', subtitle: 'gossip and posts', seed: 37, style: 'glass' })
-  spot('net', net.x, net.z, 2.3, 'Internet café', 'Read today\'s market headlines, same as the campus café.', 'cafe', 'Read the room')
+  spot('net', net.x, net.z, 2.3, 'Internet café', `Read today's market headlines, same as the board at ${SHOW_GRANT_CAFE ? 'the campus café' : 'McGrind'}.`, 'cafe', 'Read the room')
   const desk = addBuilding({ x: -28, z: 16, w: 4.4, d: 2.6, h: 2.6, door: 'px', title: 'Carbon desk', subtitle: 'practice pledge', seed: 41, style: 'kiosk', mint: true })
   spot('climate', desk.x, desk.z, 2.3, 'Carbon desk', 'Back a climate project with in-game cash and log your pledge.', 'climate', 'The desk')
   // Glass pavilion facing the plaza, just clear of the roundabout; the dealership platform sits beside it.
@@ -692,7 +715,7 @@ export function createWorld(options: {
     reserved.push({ kind: 'box', x: (MASJID.x0 + MASJID.x1) / 2, z: (MASJID.z0 + MASJID.z1) / 2, hx: (MASJID.x1 - MASJID.x0) / 2 + 0.8, hz: (MASJID.z1 - MASJID.z0) / 2 + 0.8 })
     doors.push({ x: MASJID.gate.x, z: MASJID.gate.z, own: grandMasjid!.obstacles[0]! })
     spot('prayer', MASJID.door.x, MASJID.door.z, 1.6, 'Masjid', 'The Grand Masjid. Go inside to the prayer hall; today’s prayer times are on the card.', 'prayer', 'Go inside')
-  } else {
+  } else if (SHOW_BUILDERS_HUB_BUILDING) {
     // The Builders Hub: who's who in Web3 (OGs, builders, bug hunters, shitposters...), the slang, and the quiz that
     // matches your Web2 skills to a Web3 role.
     const hub = addBuilding({ x: (MASJID.x0 + MASJID.x1) / 2, z: 30, w: 11, d: 12, h: 6.4, door: 'px', title: 'Builders Hub', subtitle: 'roles · slang · your path', seed: 31, style: 'pavilion', facade: 'render', floors: 2 })

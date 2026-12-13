@@ -1,9 +1,10 @@
 import { track, flushTracking } from './track.ts'
 // Privy sign-in (Google, X, email) when the Privy app has them on, plus Continue with NEAR (NEP-413 signed login).
-// Lazy-loaded. Without VITE_PRIVY_APP_ID the Privy methods are hidden; NEAR still works. Guest play is gated off.
+// Lazy-loaded. Without VITE_PRIVY_APP_ID the Privy methods are hidden. The NEAR button is off while NEAR_ENABLED is false. Guest play is gated off.
 // creator.ts pulls in Three and the people: loaded only after sign-in, so the sign-in card itself opens fast.
 import { ensureEmbeddedWallet, GAME_WALLET_KEY } from './privyWallet.ts'
 import type { SolWallet } from './solanaLogin.ts'
+import { NEAR_ENABLED } from './nearGate.ts'
 const APP_ID = import.meta.env.VITE_PRIVY_APP_ID as string | undefined
 const USERNAME = /^[a-z0-9_]{3,20}$/
 export const CLAIMED_KEY = 'gd.privy.username'
@@ -206,8 +207,7 @@ export function openLogin(notice = '', mode: LoginMode = 'signin'): void {
   const mo = new MutationObserver(() => { if (document.body.classList.contains('sheet-open')) { mo.disconnect(); dismiss() } })
   mo.observe(document.body, { attributes: true, attributeFilter: ['class'] })
   document.body.append(dlg)
-  void warmNearLoginConnector()
-  warmNearChallenge()
+  if (NEAR_ENABLED) { void warmNearLoginConnector(); warmNearChallenge() }
   void import('./solanaLogin.ts').then((m) => m.watchSolanaWallets()).catch(() => { /* wallet list is optional */ })
   const msg = el('p', notice, 'muted')
 
@@ -324,7 +324,7 @@ export function openLogin(notice = '', mode: LoginMode = 'signin'): void {
       if (err !== true) { state.textContent = String(err); save.disabled = false }
     }
     body.replaceChildren(
-      el('p', 'Choose your Game ID. This is your unique username in the city — it stays with this account (Google, X, email, NEAR, or Solana wallet).'),
+      el('p', NEAR_ENABLED ? 'Choose your Game ID. This is your unique username in the city — it stays with this account (Google, X, email, NEAR, or Solana wallet).' : 'Choose your Game ID. This is your unique username in the city — it stays with this account (Google, X, email, or Solana wallet).'),
       input, state, save,
     )
     void userId
@@ -527,7 +527,9 @@ export function openLogin(notice = '', mode: LoginMode = 'signin'): void {
       const sol = await import('./solanaLogin.ts')
       const wallets = sol.listSolanaWallets()
       if (wallets.length === 0) {
-        msg.textContent = 'No Solana wallet found in this browser. Install Phantom or Solflare, or open Grind District inside your wallet app\u2019s browser. You can also use Google, X, email or NEAR.'
+        msg.textContent = NEAR_ENABLED
+          ? 'No Solana wallet found in this browser. Install Phantom or Solflare, or open Grind District inside your wallet app\u2019s browser. You can also use Google, X, email or NEAR.'
+          : 'No Solana wallet found in this browser. Install Phantom or Solflare, or open Grind District inside your wallet app\u2019s browser. You can also use Google, X or email.'
         return
       }
       if (wallets.length === 1) { void go(wallets[0]); return }
@@ -619,15 +621,15 @@ export function openLogin(notice = '', mode: LoginMode = 'signin'): void {
       if (opts.twitter) stack.append(social('twitter'))
       if (opts.google) stack.append(social('google'))
     }
-    stack.append(nearButton())
+    if (NEAR_ENABLED) stack.append(nearButton())
     if (APP_ID && opts?.solana) stack.append(solanaButton())
-    parts.push(stack)
+    if (stack.childElementCount) parts.push(stack)
     if (!APP_ID) {
-      parts.push(el('p', 'Google, X and email need the Privy app set up on this build. NEAR still works.', 'muted'))
+      parts.push(el('p', NEAR_ENABLED ? 'Google, X and email need the Privy app set up on this build. NEAR still works.' : 'Google, X and email need the Privy app set up on this build.', 'muted'))
     } else if (privyError) {
       parts.push(el('p', privyError, 'muted'))
     } else if (!opts) {
-      parts.push(el('p', 'Could not load Google / X / email options. Try NEAR.', 'muted'))
+      parts.push(el('p', NEAR_ENABLED ? 'Could not load Google / X / email options. Try NEAR.' : 'Could not load Google / X / email options. Try again in a moment.', 'muted'))
     } else if (opts.email) {
       const emailBox = el('div', '', 'login-email')
       emailBox.append(
@@ -636,9 +638,12 @@ export function openLogin(notice = '', mode: LoginMode = 'signin'): void {
       )
       parts.push(emailBox)
     } else if (!opts.google && !opts.twitter && !opts.email) {
-      parts.push(el('p', 'Google, X and email are off in the Privy dashboard. NEAR still works.', 'muted'))
+      parts.push(el('p', NEAR_ENABLED ? 'Google, X and email are off in the Privy dashboard. NEAR still works.' : 'Google, X and email are off in the Privy dashboard.', 'muted'))
     }
-    if (APP_ID && opts && !opts.domainOk && (opts.google || opts.twitter || opts.email)) parts.push(el('p', `If Google, X or email fails here, use NEAR${opts.alt ? ` or open ${opts.alt}` : ''}.`, 'muted login-domain-note'))
+    if (!stack.childElementCount && !(APP_ID && opts?.email)) {
+      parts.push(el('p', 'Sign-in options are not available on this build. Try again later.', 'muted'))
+    }
+    if (APP_ID && opts && !opts.domainOk && (opts.google || opts.twitter || opts.email)) parts.push(el('p', NEAR_ENABLED ? `If Google, X or email fails here, use NEAR${opts.alt ? ` or open ${opts.alt}` : ''}.` : (opts.alt ? `If Google, X or email fails here, open ${opts.alt}.` : 'If Google, X or email fails here, try again.'), 'muted login-domain-note'))
     parts.push(el('p', 'No funds or transactions are requested to sign in.', 'muted'))
     body.insertBefore(el('div', '', 'login-options'), msg).append(...parts)
   }
@@ -654,7 +659,7 @@ export function openLogin(notice = '', mode: LoginMode = 'signin'): void {
     try {
       await withTimeout(p.initialize(), 10_000, 'timed out')
     } catch (e) {
-      if (!closed) renderOptions(null, `Could not reach the sign-in service: ${(e as Error).message || 'network error'}. Try NEAR.`)
+      if (!closed) renderOptions(null, `Could not reach the sign-in service: ${(e as Error).message || 'network error'}.${NEAR_ENABLED ? ' Try NEAR.' : ' Try again in a moment.'}`)
       return
     }
     if (closed) return
@@ -674,7 +679,7 @@ export function openLogin(notice = '', mode: LoginMode = 'signin'): void {
       if (!closed) renderOptions(null)
     }
   }).catch((e) => {
-    if (!closed) renderOptions(null, `Could not reach the sign-in service: ${(e as Error).message || 'network error'}. Try NEAR.`)
+    if (!closed) renderOptions(null, `Could not reach the sign-in service: ${(e as Error).message || 'network error'}.${NEAR_ENABLED ? ' Try NEAR.' : ' Try again in a moment.'}`)
   })
 }
 

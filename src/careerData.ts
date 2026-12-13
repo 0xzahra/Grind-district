@@ -1,3 +1,4 @@
+import { BOARD_NAME } from './cafeFlag.ts'
 import type { SkillId } from './logic.ts'
 
 /** Practice tasks map to real game activity (matched against the activity log). */
@@ -44,7 +45,7 @@ export const WEEKLY_POOL: Array<{ id: string; text: string; kind: TaskKind; coun
   { id: 't3', text: 'Make 3 practice trades', kind: 'trade', count: 3 },
   { id: 'ev1', text: 'Attend a conference event', kind: 'conference', count: 1 },
   { id: 'b1', text: 'Post a bounty', kind: 'bounty', count: 1 },
-  { id: 'cafe2', text: 'Read the café board twice', kind: 'cafe', count: 2 },
+  { id: 'cafe2', text: `Read the ${BOARD_NAME} twice`, kind: 'cafe', count: 2 },
   { id: 'gym2', text: 'Log 2 gym sets', kind: 'gym', count: 2 },
   { id: 'robot', text: 'Read the agent label', kind: 'robot', count: 1 },
   { id: 'pledge', text: 'Make a practice pledge', kind: 'pledge', count: 1 },

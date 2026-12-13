@@ -1,12 +1,15 @@
 import { PrivyClient } from '@privy-io/server-auth'
 import { createClient } from '@supabase/supabase-js'
 import { ensureWallet } from './_wallet.js'
+import cash from './_cash.js'
 
 // GET: the signed-in player's in-game wallet, deposit address (env DEPOSIT_ADDRESS) and deposit tag.
-type Req = { method?: string; headers: Record<string, string | undefined> }
+type Req = { method?: string; headers: Record<string, string | undefined>; query?: Record<string, string | string[] | undefined>; body?: Record<string, unknown> }
 type Res = { status(n: number): { json(b: unknown): void } }
 
 export default async function handler(req: Req, res: Res) {
+  // In-game cash between players (api/_cash.ts). Separate tables; the USDC wallet below is untouched.
+  if (String(req.query?.op ?? '').startsWith('cash-')) return cash(req, res)
   const depositAddress = /^0x[0-9a-fA-F]{40}$/.test(process.env.DEPOSIT_ADDRESS ?? '') ? process.env.DEPOSIT_ADDRESS : null
   const appId = process.env.PRIVY_APP_ID ?? process.env.VITE_PRIVY_APP_ID
   const secret = process.env.PRIVY_APP_SECRET

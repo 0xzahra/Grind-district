@@ -111,6 +111,7 @@ export function startPreview(canvas: HTMLCanvasElement): () => void {
     renderer.setSize(w, h, false)
     composer.setSize(w, h)
     camera.aspect = w / h
+    camera.fov = camera.aspect < 0.8 ? 58 : 46 // phone portrait: pull back so more of the district fits
     camera.updateProjectionMatrix()
   }
   resize()

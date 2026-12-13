@@ -1,5 +1,7 @@
 // Direct messages (GDD §9 "full messaging"): a Messages tab in the Control Centre, threads per player,
 // notifications merged into the Control Centre inbox. Server: /api/messages (Privy-verified, service role only).
+import { badgeIfHuman } from './humanCheck.ts'
+import { openCashSheet, requestCard, signedIn as cashSignedIn, syncCash } from './cash.ts'
 const CLAIMED_KEY = 'gd.privy.username'
 const accessToken = async () => (await import('./login.ts')).accessToken()
 const openLogin = (notice = '') => void import('./login.ts').then((m) => m.openLogin(notice))
@@ -97,7 +99,7 @@ export function playerPic(u: string, name: string, size: number, online = false)
 }
 /** The chat look (no panel title bar: the chat has its own) is only for an open conversation. */
 function chatMode(on: boolean): void { document.getElementById('cc-sheet')?.classList.toggle('dm-chat', on) }
-type Ctx = { openSheet: (title: string, fill: () => void) => void; body: () => HTMLElement; openNearby: () => void; isOpen: (title: string) => boolean }
+type Ctx = { openSheet: (title: string, fill: () => void) => void; body: () => HTMLElement; isOpen: (title: string) => boolean }
 
 const MAX = 500
 const SEEN = 'gd.dm.seen.v1'
@@ -146,13 +148,13 @@ function signedOut(body: HTMLElement, hasSession = false) {
     const status = el('p', '', 'cc-muted'); status.setAttribute('role', 'status')
     const go = el('button', 'Confirm with NEAR wallet', 'dm-primary'); go.type = 'button'
     go.onclick = () => void confirmNear(acct, go, status)
-    body.replaceChildren(el('p', `You are playing as @${handle} with the NEAR account ${acct}. Confirm with that wallet once to open Messages on this device. It is a signed message only: no fee, nothing goes on-chain.`, 'cc-muted'), go, status, nearbyRow())
+    body.replaceChildren(el('p', `You are playing as @${handle} with the NEAR account ${acct}. Confirm with that wallet once to open Messages on this device. It is a signed message only: no fee, nothing goes on-chain.`, 'cc-muted'), go, status)
     return
   }
   if (handle && !hasSession) {
     const again = el('button', `Sign in as @${handle}`, 'dm-primary'); again.type = 'button'
     again.onclick = () => openLogin(`Use the Google, X or email account that owns @${handle}. Another account opens its own progress.`)
-    body.replaceChildren(el('p', `You are playing as @${handle}, but this device's sign-in has expired. Sign in again with the same Google, X or email account you used for @${handle}; a different account would open that account's own progress instead.`, 'cc-muted'), again, nearbyRow())
+    body.replaceChildren(el('p', `You are playing as @${handle}, but this device's sign-in has expired. Sign in again with the same Google, X or email account you used for @${handle}; a different account would open that account's own progress instead.`, 'cc-muted'), again)
     return
   }
   // hasSession: a valid Privy token exists but no username is linked to it yet, so the fix is claiming one, not signing in.
@@ -162,7 +164,7 @@ function signedOut(body: HTMLElement, hasSession = false) {
       : 'Messages go to a player’s Messages tab even when they are offline. Sign in and claim a username to send and receive them.', 'cc-muted'),
   )
   const sign = el('button', hasSession ? 'Claim username' : 'Sign in', 'dm-primary'); sign.type = 'button'; sign.onclick = () => openLogin()
-  body.append(sign, nearbyRow())
+  body.append(sign)
 }
 
 async function confirmNear(acct: string, btn: HTMLButtonElement, status: HTMLElement): Promise<void> {
@@ -199,9 +201,6 @@ function tile(icon: string, title: string, sub: string, cls: string, go: () => v
   b.onclick = go
   return b
 }
-function nearbyRow() {
-  return tile('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 9.5h8M8 12.5h5"/></svg>', 'Nearby chat', 'Talk to players around you', 'near', () => ctx?.openNearby())
-}
 function friendsTile() {
   return tile('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c2.6-.3 4.8 1.2 5.5 4.3"/></svg>', 'Friends & party', 'Add friends, play together', 'friends', () => void openFriends())
 }
@@ -216,7 +215,7 @@ export async function openInbox(): Promise<void> {
   const r = await api<{ me: string; threads: Thread[]; blocked: string[] }>('inbox')
   if (!ctx.isOpen('Messages') || current) return
   if (r.status === 401) return signedOut(body, !(r.data as { noToken?: boolean }).noToken)
-  if (!r.ok) { body.replaceChildren(el('p', r.data.error ?? 'Could not load messages.', 'cc-muted'), nearbyRow()); return }
+  if (!r.ok) { body.replaceChildren(el('p', r.data.error ?? 'Could not load messages.', 'cc-muted')); return }
   setUnread(r.data.threads.reduce((s, t) => s + t.unread, 0))
   const list = el('ol', '', 'cc-list dm-threads dm2-threads')
   for (const t of r.data.threads) {
@@ -233,7 +232,7 @@ export async function openInbox(): Promise<void> {
     li.append(btn); list.append(li)
   }
   if (!r.data.threads.length) list.append(el('li', 'No messages yet. Tap a player in the city, then Message.', 'empty'))
-  const quick = el('div', '', 'dm2-quick'); quick.append(nearbyRow(), friendsTile())
+  const quick = el('div', '', 'dm2-quick'); quick.append(friendsTile())
   body.replaceChildren(el('p', `Signed in as @${r.data.me}`, 'cc-muted dm2-me'), searchBox(), quick, el('h3', 'Conversations'), list)
   if (r.data.blocked.length) {
     const h = el('h3', 'Blocked'); body.append(h)
@@ -297,7 +296,8 @@ export async function openThread(withUser: string): Promise<void> {
   const back = el('button', '‹', 'dm2-back'); back.type = 'button'; back.setAttribute('aria-label', 'All messages'); back.onclick = () => void openInbox()
   const who = el('button', '', 'dm2-who'); who.type = 'button'; who.setAttribute('aria-label', `@${u}'s profile`); who.onclick = () => void openProfile(u)
   const meta = el('span', '', 'dm2-meta')
-  meta.append(el('b', name), el('small', here ? 'Online now' : r.data.peer?.seen ? `Last seen ${ago(r.data.peer.seen).toLowerCase() === 'yesterday' ? 'yesterday' : ago(r.data.peer.seen)}` : `@${u}`, here ? 'on' : ''))
+  const nameB = el('b', name); badgeIfHuman(nameB, u, true)
+  meta.append(nameB, el('small', here ? 'Online now' : r.data.peer?.seen ? `Last seen ${ago(r.data.peer.seen).toLowerCase() === 'yesterday' ? 'yesterday' : ago(r.data.peer.seen)}` : `@${u}`, here ? 'on' : ''))
   who.append(avatar(u, name, r.data.peer?.char ?? null, 42, !!here), meta)
   head.append(back, who)
   const log = el('ol', '', 'dm-log dm2-log')
@@ -333,6 +333,7 @@ export async function openThread(withUser: string): Promise<void> {
     shownId = Math.max(shownId, l.id)
     const mine = l.sender === r.data.me
     const li = el('li', '', mine ? 'mine' : 'theirs')
+    if (/^(💸 Sent you|🧾 Requested) /u.test(l.body ?? '')) li.classList.add('dm-cash-card') // a payment or request card
     if (l.media?.kind === 'image') {
       const img = el('img', '', 'dm-photo'); img.onload = () => img.classList.add('ok'); img.src = l.media.url; img.alt = 'Photo'; img.loading = 'lazy'
       img.onclick = () => window.open(l.media!.url, '_blank', 'noopener')
@@ -545,14 +546,29 @@ export async function openThread(withUser: string): Promise<void> {
       stop = window.setTimeout(() => rec?.stop(), 60_000)
     }
   }
-  form.append(photo, pick, clip, pickFile, ta, count, send, ...(mic ? [mic] : []))
+  // Open cash requests between you and this player, with Accept and Decline right in the conversation.
+  const reqs = el('div', '', 'dm-cash-reqs')
+  const paintReqs = async () => {
+    if (!cashSignedIn()) return
+    const c = await syncCash()
+    if (!c?.ok || !reqs.isConnected) return
+    reqs.replaceChildren(...c.data.requests.filter((x) => x.other.toLowerCase() === u.toLowerCase() && x.status === 'pending').map((x) => requestCard(x, () => void paintReqs())))
+  }
+  // Cash: send or request in-game money with this player; it posts a payment or request card in the thread.
+  const cashBtn = el('button', '$', 'dm2-cash'); cashBtn.type = 'button'; cashBtn.setAttribute('aria-label', `Send or request cash with @${u}`)
+  cashBtn.onclick = () => {
+    if (!cashSignedIn()) { status.textContent = 'Sign in with a verified account to send or request cash. Guests cannot.'; return }
+    openCashSheet(u, (summary) => { sendQuick(summary); if (summary.startsWith('🧾')) void paintReqs() })
+  }
+  form.append(photo, pick, clip, pickFile, cashBtn, ta, count, send, ...(mic ? [mic] : []))
   sync()
   if (r.data.blocked) {
     form.hidden = true
     quick.hidden = true
     status.textContent = `You blocked ${name}. Unblock them from their profile to message again.`
   } else window.setTimeout(() => ta.focus({ preventScroll: true }), 60)
-  body.replaceChildren(head, log, status, tray, quick, form)
+  body.replaceChildren(head, reqs, log, status, tray, quick, form)
+  void paintReqs()
   log.scrollTop = log.scrollHeight
   void poll()
 }
@@ -844,7 +860,8 @@ export async function openProfile(username: string): Promise<void> {
   }
   const dot = el('span', '', `pf2-dot${here ? ' on' : ''}`); pic.append(dot)
   const who = el('div', '', 'pf2-who')
-  who.append(el('h2', p.name || `@${u}`), el('p', `@${u}`, 'pf2-handle'))
+  const h2 = el('h2', p.name || `@${u}`); badgeIfHuman(h2, u)
+  who.append(h2, el('p', `@${u}`, 'pf2-handle'))
   who.append(el('p', here ? 'Online now · in the city' : p.seen ? `Last seen ${when(p.seen)}` : 'Offline', `pf2-status${here ? ' on' : ''}`))
   const badges = el('div', '', 'pf2-badges')
   const badge = (t: string, cls = '') => badges.append(el('span', t, `pf2-badge ${cls}`))

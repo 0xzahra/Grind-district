@@ -1,5 +1,7 @@
 # Moving the certificate contract to NEAR mainnet
 
+> Note (December 2026): certificate minting is now on Base mainnet only. NEAR minting was removed; the NEAR contract is read only for legacy display. This page is kept for history.
+
 The game, the server and the public certificate page already follow the contract named in `VITE_CERT_NFT_NEAR`: a name ending in `.testnet` uses NEAR testnet, anything else uses NEAR mainnet (RPC, explorer links, wallet network and the `cert_for` read-back all switch together). Moving to mainnet takes three steps, and only the owner can do them, because they need a funded mainnet wallet. Nothing in this repository holds a key.
 
 What it costs: about 3 NEAR to the contract account for its storage (the contract is small), plus a little gas. Each player then attaches 0.05 NEAR when they mint (storage for their token; the unused part is refunded).

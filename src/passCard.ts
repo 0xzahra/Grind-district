@@ -31,14 +31,14 @@ export function createPassCard(): { update: (s: PassSubject | null) => void; hid
   const show = (s: PassSubject) => {
     hide()
     const b = document.createElement('button'); b.type = 'button'; b.className = `pass-card ${s.kind}`
-    b.setAttribute('aria-label', `${s.name}, ${s.kind === 'player' ? 'real player' : s.sub}. Open their profile.`)
+    b.setAttribute('aria-label', `${s.name}, ${s.kind === 'player' ? 'real player' : `NPC, ${s.sub}`}. Open their profile.`)
     const face = document.createElement('span'); face.className = 'pass-face'
     face.textContent = (s.name.replace(/^@/, '').trim()[0] ?? '?').toUpperCase()
     face.style.background = `hsl(${s.hue} 42% 38%)`
     const words = document.createElement('span'); words.className = 'pass-words'
     const top = document.createElement('span'); top.className = 'pass-top'
     const nm = document.createElement('b'); nm.textContent = s.name
-    const tag = document.createElement('i'); tag.textContent = s.kind === 'player' ? 'Real player' : 'Resident'
+    const tag = document.createElement('i'); tag.textContent = s.kind === 'player' ? 'Real player' : 'NPC'
     top.append(nm, tag)
     const sub = document.createElement('small'); sub.className = 'pass-sub'; sub.textContent = s.sub
     const line = document.createElement('small'); line.className = 'pass-line'; line.textContent = s.line

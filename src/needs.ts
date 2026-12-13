@@ -1,3 +1,4 @@
+import { BOARD_LABELS } from './cafeFlag.ts'
 // Needs and mood, in the spirit of The Sims and Lagos Life: energy, hunger, hygiene and social fall slowly while
 // you play and come back through what the city already has: the bed, the cooker and fridge, the shower, the
 // Grind Ring stand, greeting residents, chatting, events. It never blocks play. When every need is looked after
@@ -133,7 +134,7 @@ export function startNeeds(say: (m: string) => void): void {
     let counts = false
     if (label.startsWith('Gym ')) d = { energy: -12, hygiene: -22, hunger: -6 }
     else if (label === 'Ordered water') d = { hunger: 20 }
-    else if (label === 'Read the café board') d = { hunger: 15, social: 10 }
+    else if (BOARD_LABELS.includes(label)) d = { hunger: 15, social: 10 }
     else if (label === 'Sat in the church' || label === 'Sat in the masjid') d = { social: 18, energy: 6 }
     else if (label.startsWith('Joined ')) { d = { social: 30, energy: -6 }; counts = true }
     else if (label === 'Sat through the campus talk') { d = { social: 15 }; counts = true }

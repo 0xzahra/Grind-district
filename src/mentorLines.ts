@@ -6,7 +6,7 @@ import type { SkillId } from './logic.ts'
 /** Hand-written first-lesson cards. Other courses fall back to bite-size chunks of their paragraphs. */
 export const FIRST_CARDS: Partial<Record<SkillId, string[]>> = {
   internet: [
-    "Hi, I'm Zahra. Welcome to World 1: The Internet. Your first mission takes a minute, right here.",
+    "Hi, I'm Zahra. Welcome to The Internet. Your first mission takes a minute, right here.",
     'The internet is computers talking to computers. Your phone is one. Servers stay on and answer requests.',
     'Open a page and your phone asks a server for it. The answer comes back in small packets.',
     'Nobody owns the whole internet. It works because everyone follows the same rules, called protocols.',
@@ -56,7 +56,7 @@ export function biteCards(paragraphs: string[]): string[] {
 // Three cards only (owner, 2 Dec: "the onboarding is too much, make it simple"): what this is, how to move, the
 // one thing to do first. Everything else the player finds by playing.
 export const TOUR: Array<{ say: string; spot?: string }> = [
-  { say: 'Welcome to Grind District! I\u2019m Zahra. Here you learn Web3 by doing it: pass a one-minute lesson and it goes on your CV with a certificate. Practice money only.' },
+  { say: 'Welcome to Grind District! I\u2019m Zahra. Here you learn Web3 by doing it: pass a one-minute lesson and it goes on your CV with a certificate. No real money involved.' },
   { say: 'Walk with the joystick, or W A S D on a computer. Drag to look around. The gold Next step button always shows what to do next.', spot: '#stick' },
   { say: 'Your first lesson is with me at Campus, just north of here. One rule in this city: never share your seed phrase. Ready?' },
 ]
@@ -66,11 +66,11 @@ export const LINES = {
   hello: 'Hi, I\u2019m Zahra, your guide here at Campus. I help everyone find their feet in Web3. Want a quick tour, or shall we start your next lesson?',
   /** First visit (no lesson passed yet): what this place is, what they get, and the one step, in plain words. */
   helloNew: 'Hi, I\u2019m Zahra! This is Campus, where you learn Web3 one short lesson at a time. Each one takes a minute, and passing it puts it on your CV with a certificate. Shall we do your first one now?',
-  helloDone: 'Hi again! You\u2019ve done every lesson I teach out here. Campus has the rest, and Career has your next move. Want the tour again?',
+  helloDone: 'Hi again! You\u2019ve done every lesson I teach out here. Campus has the rest, and Learn has your next move. Want the tour again?',
   intro: "Hi, I'm Zahra. Are you new to crypto (a Normie) or already a Homie? Three quick questions and I'll start you at the right lesson.",
-  homie: 'Homie. Nice. Everyone in this city still starts at World 1, so it should go fast for you.',
+  homie: 'Homie. Nice. Everyone in this city still starts at The Internet, so it should go fast for you.',
   homieDone: 'Homie. Every mission is already on your CV.',
-  pass: 'Nice. That\u2019s on your CV with a certificate. Finish World 1\u2019s three missions to complete it.',
+  pass: 'Nice. That\u2019s on your CV with a certificate. Finish the three Internet missions to complete it.',
 }
 /** Zahra's welcome on the first card a new player sees (ui.ts 'intro'), recorded with her other lines. */
 export const WELCOME_LINE = 'Welcome! I\u2019m Zahra, your guide. Everyone starts at zero here. Follow the gold marker to Campus, and I\u2019ll give you a one-minute lesson for your CV.'

@@ -11,7 +11,7 @@ export type Piece = {
   figure?: string; palette?: { top?: number; bottom?: number; shoes?: number }
   kind?: Jewel
   note?: string
-  /** Grind Pass exclusive: never sold in the boutique, granted by a pass tier (see pass.ts). */
+  /** Former Grind Pass exclusive (tier number kept on the item). Now sold in the boutique. */
   pass?: number
   /** Couture: hand-beaded (couture.ts). Real pearls, gold and diamonds on the figure, drop fringes; the bralette
    *  sets bare the midriff. */
@@ -24,6 +24,7 @@ export const PIECES: Piece[] = [
   { id: 'free-bomber', slot: 'look', label: 'Bomber & hoodie', usd: 0, hex: 0x2b2f2c, for: 'gent', figure: 'man3' },
   { id: 'free-office', slot: 'look', label: 'Charcoal office suit', usd: 0, hex: 0x33363b, for: 'gent', figure: 'man4' },
   { id: 'free-kurta', slot: 'look', label: 'White kurta & kufi', usd: 0, hex: 0xe9e2d4, for: 'gent', figure: 'kurta' },
+  { id: 'free-hoodie', slot: 'look', label: 'Midnight hoodie & jeans', usd: 0, hex: 0x292f42, for: 'lady', figure: 'woman3', palette: { top: 0x292f42, bottom: 0x495772 } },
   { id: 'free-blouse', slot: 'look', label: 'Pink shirt & jeans', usd: 0, hex: 0xd98aa0, for: 'lady', figure: 'woman3' },
   { id: 'free-dress', slot: 'look', label: 'Knit dress & boots', usd: 0, hex: 0x5a3a2c, for: 'lady', figure: 'woman4' },
   { id: 'free-trouser-suit', slot: 'look', label: 'Trouser suit', usd: 0, hex: 0x1f2227, for: 'lady', figure: 'woman1' },
@@ -89,7 +90,7 @@ export const PIECES: Piece[] = [
   { id: 'ring-signet', slot: 'acc', label: 'Gold signet ring', usd: 210, hex: 0xd9b26a, for: 'gent', kind: 'ring' },
   { id: 'watch-rose', slot: 'acc', label: 'Rose-gold watch', usd: 380, hex: 0xd9a08a, kind: 'watch' },
   { id: 'watch-gold', slot: 'acc', label: 'Gold watch', usd: 540, hex: 0xd9b26a, kind: 'watch' },
-  // ---- Grind Pass · Season 1 exclusives (pass = the tier that grants them; usd = shown value only) ----
+  // ---- Former Grind Pass exclusives: now sold in the boutique at these prices. ----
   { id: 'pass-ring-onyx', slot: 'acc', label: 'Onyx signet ring', usd: 240, hex: 0x2a2a2e, for: 'gent', kind: 'ring', pass: 2 },
   { id: 'pass-ear-emerald', slot: 'acc', label: 'Emerald studs', usd: 240, hex: 0x1f8a5a, for: 'lady', kind: 'earrings', pass: 2 },
   { id: 'pass-watch-onyx', slot: 'acc', label: 'Onyx chronograph', usd: 420, hex: 0x2a2a2e, kind: 'watch', pass: 3 },

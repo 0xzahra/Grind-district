@@ -12,6 +12,7 @@ const LIVE: Record<string, { kind: 'evm' | 'btc' | 'sol' | 'hedera' | 'near' | '
   arbitrum: evm('https://arb1.arbitrum.io/rpc'),
   optimism: evm('https://mainnet.optimism.io'),
   bnb: evm('https://bsc-dataseed.binance.org'),
+  polygon: evm('https://polygon-bor-rpc.publicnode.com'),
   avalanche: evm('https://api.avax.network/ext/bc/C/rpc'),
   hyperliquid: evm('https://rpc.hyperliquid.xyz/evm'),
   bitcoin: { kind: 'btc', url: 'https://mempool.space/api/blocks/tip/height' },

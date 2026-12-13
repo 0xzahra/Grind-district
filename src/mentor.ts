@@ -130,7 +130,7 @@ export function createMentorCard(hooks: MentorHooks) {
       const adv = advancedNext()
       const [head] = shell('You placed as a Homie', total0, 0)
       const nav = h('div', 'mentor-nav')
-      if (adv === id) nav.append(btn('Start World 1', 'primary', () => showCard(1)))
+      if (adv === id) nav.append(btn('Start learning', 'primary', () => showCard(1)))
       else if (adv) nav.append(btn(`Continue: ${SKILL_META[adv].title}`, 'primary', () => { close(); hooks.fullLesson(adv) }))
       root.replaceChildren(head, h('p', 'mentor-say', adv ? LINES.homie : LINES.homieDone), nav)
     }
@@ -187,7 +187,8 @@ export function createMentorCard(hooks: MentorHooks) {
     else if (lvl === 'normie') showCard(0)
     else intro()
   }
-  const tour = () => {
+  /** `from` is the card to start on: 1 skips the welcome card when the intro card has already welcomed the player. */
+  const tour = (from = 0) => {
     if (open) return
     open = true
     hooks.face?.()
@@ -240,7 +241,7 @@ export function createMentorCard(hooks: MentorHooks) {
       auto = window.setTimeout(() => { if (!root.isConnected || root.hidden) return; if (last) end(true); else show(i + 1) }, ms)
       ;(nav.lastElementChild as HTMLButtonElement | null)?.focus({ preventScroll: true })
     }
-    show(0)
+    show(Math.min(Math.max(0, from), TOUR.length - 1))
   }
   /** Tapping Zahra (or walking up to her) at Campus: she says hello and offers the tour or the next lesson. */
   const hello = () => {

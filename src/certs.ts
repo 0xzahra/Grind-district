@@ -3,6 +3,7 @@ import { getSave } from './state.ts'
 import { shareLink, shareOrCopy, profileLink, publishProfile } from './share.ts'
 import { track } from './track.ts'
 import { step as journeyStep } from './journey.ts'
+import { stage as certStage3d, confetti as certConfetti } from './certStage.ts'
 import { encodeCertId, decodeCertId, drawCertificate, certSerial, issuedWat, CERT_W, CERT_H, type CertData } from '../api/_certArt.ts'
 import '@fontsource/outfit/latin-400.css'
 import '@fontsource/outfit/latin-500.css'
@@ -10,6 +11,7 @@ import '@fontsource/outfit/latin-600.css'
 import '@fontsource/cormorant-garamond/latin-400-italic.css'
 import '@fontsource/cormorant-garamond/latin-600.css'
 import '@fontsource/cormorant-garamond/latin-600-italic.css'
+import '@fontsource/archivo-black/index.css'
 
 // Issue snapshot per course (time of first issue) so a certificate stays stable on this device.
 // The real certificate is the server record (see serverCert); this only paints it before that answers.
@@ -63,7 +65,10 @@ export async function paintCertificate(course: SkillId, data = certData(course))
   return c
 }
 
-export async function openCertificate(course: SkillId, opts: { first?: boolean } = {}): Promise<void> {
+// Kept, switched off (Zahra, 7 Dec): the "Keep this certificate" account prompt. Guests are not pushed to sign in here.
+const SHOW_KEEP_PROMPT = false
+
+export async function openCertificate(course: SkillId, opts: { first?: boolean; verify?: Promise<boolean> } = {}): Promise<void> {
   try { localStorage.setItem('gd.certSeen', '1') } catch { /* private mode */ }
   journeyStep('cv_seen', { via: 'certificate' })
   document.getElementById('cert-dlg')?.remove()
@@ -98,6 +103,8 @@ export async function openCertificate(course: SkillId, opts: { first?: boolean }
   const fetchServer = async () => {
     share.disabled = true
     share.textContent = 'Preparing link…'
+    if (opts.verify) await opts.verify
+    if (!dlg.isConnected) return
     const r = await import('./certMint.ts').then((m) => m.serverCert(course, id)).catch(() => ({ error: 'Could not reach Grind District' }))
     if (!dlg.isConnected) return
     share.disabled = false
@@ -172,12 +179,31 @@ export async function openCertificate(course: SkillId, opts: { first?: boolean }
   const lead = document.createElement('div')
   lead.className = 'cert-lead'
   if (opts.first) {
-    const h = document.createElement('strong'); h.textContent = 'Your first certificate'
-    const p = document.createElement('p'); p.textContent = `${SKILL_META[course].title} is on your CV now. Share it, download it, or mint it on-chain (optional).`
+    const h = document.createElement('strong'); h.textContent = 'Certificate earned'
+    const p = document.createElement('p'); p.textContent = `${SKILL_META[course].title} is on your CV now.`
     lead.append(h, p)
   }
-  dlg.append(...(opts.first ? [lead] : []), canvas, meta, share, nets, save, mint, close)
+  // A guest's first certificate: offer a free account (email or passkey) so it stays with them. Optional, one tap to skip.
+  const guest = (() => { try { return !(localStorage.getItem('gd.privy.username') || localStorage.getItem('gd.privy.userId') || localStorage.getItem('gd.near.account')) } catch { return false } })()
+  const keep = document.createElement('div')
+  keep.className = 'cert-keep'
+  if (SHOW_KEEP_PROMPT && opts.first && guest) {
+    const t = document.createElement('strong'); t.textContent = 'Keep this certificate'
+    const d = document.createElement('p'); d.textContent = 'Create a free account with your email or a passkey so it stays yours on any device.'
+    const row = document.createElement('div'); row.className = 'cert-keep-row'
+    const go = document.createElement('button'); go.type = 'button'; go.className = 'primary'; go.textContent = 'Create free account'
+    go.onclick = () => { void import('./login.ts').then((m) => m.openLogin('Create an account to keep your first certificate.', 'signup')) }
+    const no = document.createElement('button'); no.type = 'button'; no.className = 'ghost'; no.textContent = 'Not now'
+    no.onclick = () => keep.remove()
+    row.append(go, no)
+    keep.append(t, d, row)
+  }
+  const wrap = document.createElement('div'); wrap.className = 'cs-in-dlg'
+  const flat = document.createElement('div'); flat.className = 'cs-canvas-wrap'; flat.append(canvas)
+  wrap.append(certStage3d(flat))
+  dlg.append(...(opts.first ? [lead] : []), ...(keep.childElementCount ? [keep] : []), wrap, meta, mint, share, nets, save, close)
   document.body.append(dlg)
+  if (opts.first) certConfetti(wrap)
   void fetchServer()
 }
 

@@ -36,7 +36,7 @@ The current hackathon (Nov 2026) adds two practical rules: an AI first checks th
 
 | Pattern | Grind District today |
 | --- | --- |
-| NEAR at the core | Certificate NFTs (soulbound NEP-171) are read back from the chain and open the Holders' room and mark the CV *Verified on NEAR*; NEAR sign-in (NEP-413); Skill Passport contract |
+| NEAR at the core | Certificate NFTs (soulbound NEP-171) are read back from the chain and mark the CV *Verified on NEAR*; NEAR sign-in (NEP-413); Skill Passport contract |
 | One flow end to end with proof | Learn → pass → mint on NEAR → the game reads it back and opens a room; tokens #1 and #2 on testnet |
 | One-sentence utility | Learn Web3 by living it, and leave with proof that works on chain |
 | Consumer feel | Phone-first, no install, 14 languages, Google/X/email/NEAR sign-in, voiced guide |

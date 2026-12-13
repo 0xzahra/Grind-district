@@ -1,3 +1,4 @@
+import { CAFE_NAME, SHOW_GRANT_CAFE } from './cafeFlag.ts'
 export type GuideStop = {
   title: string
   where: string
@@ -7,8 +8,8 @@ export type GuideStop = {
 export const GUIDE: GuideStop[] = [
   { title: 'Campus', where: 'North', text: 'Twenty courses. A pass writes the CV, resume, and portfolio. The first Spot pass drops a $25 practice stipend.' },
   { title: 'Conference centre', where: 'Campus', text: 'Stage, rows of seats and a schedule of in-game Web3 events: AMAs, Spaces-style talks, hackathon demo days. Join one for in-game cash and reputation.' },
-  { title: 'Grind Café', where: 'By McGrind', text: 'The glass café: coffee, tea and meat pies, and today’s market board in plain words. One read a day.' },
-  { title: 'McGrind', where: 'Beside Grind Café', text: 'Burgers, fries, shawarma and boba. Eat, or work a paid shift in the kitchen.' },
+  { title: CAFE_NAME, where: SHOW_GRANT_CAFE ? 'By McGrind' : 'At the McGrind window', text: 'Coffee, tea, boba and a bite, and today’s market board in plain words. One read a day.' },
+  { title: 'McGrind', where: SHOW_GRANT_CAFE ? 'Beside Grind Café' : 'West of the Conference Centre', text: 'Coffee, smoothies, boba, burgers, loaded fries and shawarma. Eat, or work a paid shift in the kitchen.' },
   { title: 'Grind Market', where: 'West of McGrind', text: 'A covered market hall. Rent a stall, stock it and sell.' },
   { title: 'Grind Bank', where: 'West', text: 'How crypto institutions keep your coins, spot crypto ETFs to practise with, and halal savings.' },
   { title: 'Supper Club', where: 'West', text: 'Dinner with friends at tables for four.' },
@@ -18,10 +19,10 @@ export const GUIDE: GuideStop[] = [
   { title: 'Boutique', where: 'Menu, or the Atelier in Grind Mall', text: 'Bodies, outfits, jewellery and makeup. Everyday clothes are free.' },
   { title: 'Gadgets', where: 'South of the plaza', text: 'Phones, laptops, accessories and drones. The auto dealership next door sells cars and jets.' },
   { title: 'Gym', where: 'Northwest', text: 'A timing set. One logged set a day.' },
-  { title: 'Chain Atlas', where: 'Southeast', text: 'Every big blockchain: what it is, how fast it runs, what people build and earn there, and its blocks arriving live.' },
-  { title: 'Builders Hub', where: 'Southwest', text: 'Who is who in Web3, the slang, and a quiz that matches your Web2 skills to a Web3 role.' },
+  { title: 'Chain Gallery', where: 'Southwest', text: 'A glass hall with a block for every blockchain and the Chain Atlas inside: what each chain is, how fast it runs, what people build and earn there, and its blocks arriving live.' },
+  { title: 'Builders Hub', where: 'The menu', text: 'Who is who in Web3, the slang, and a quiz that matches your Web2 skills to a Web3 role.' },
   { title: 'The houses', where: 'East row', text: 'Your house, the notes house, the set house, the grove house, and a vacant room. Knock. The row is part of the city.' },
   { title: 'Carbon desk', where: 'By the basin', text: 'A practice pledge. It names a project. It does not retire a real credit.' },
-  { title: 'Terminal café', where: 'Toward the row', text: 'The same market board as Grind Café.' },
+  { title: 'Terminal café', where: 'Toward the row', text: `The same market board as ${SHOW_GRANT_CAFE ? 'Grind Café' : 'McGrind'}.` },
   { title: 'Plaza', where: 'Center', text: 'The ring, the rank ladder, and Unit 4. The robot is labeled Agent.' },
 ]

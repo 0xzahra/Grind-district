@@ -1041,6 +1041,69 @@
       "body": "The Boutique's building on the plaza is gone, so that corner is open paving now. Everything in the Boutique is still there: open it with the Boutique key in the menu, or at the Atelier in Grind Mall.",
       "go": "panel:boutique",
       "push": false
+    },
+    {
+      "id": "u1205-nearby-chat-off",
+      "title": "Nearby chat has been removed",
+      "body": "There are no public chat bubbles over players any more. To talk to someone, open Messages and send them a private message.",
+      "go": "messages",
+      "push": false
+    },
+    {
+      "id": "u1207-chapter-one",
+      "title": "New: Chapter One",
+      "body": "A new opening screen with a drifting dusk city, a title that assembles when you touch it, and a peek at the CV and certificate you can earn. You can play as a guest, or sign in. Replay it from the title card.",
+      "push": false
+    },
+    {
+      "id": "u1207-entry-fixes",
+      "title": "Entry screen fixes",
+      "body": "The opening screen now uses the Grind District logo, the certificate preview opens a sample certificate you can close, Play as guest goes straight into the city, and the intro comes back when you refresh or tap Replay intro.",
+      "push": false
+    },
+    {
+      "id": "u1207-entry-polish",
+      "title": "A calmer, clearer opening",
+      "body": "The opening screen now has one bright Enter the City button, a finished sample CV and certificate, and a clear Practice cash note. Your first certificate also offers a free account so you can keep it.",
+      "push": false
+    },
+    {
+      "id": "u1207-cert-3d",
+      "title": "A certificate worth showing off",
+      "body": "Your certificate is now a shiny 3D card that tilts as you move, with a quick burst of confetti on your first one. The opening screen reads shorter on phones, and the sign-in button is easier to see.",
+      "push": false
+    },
+    {
+      "id": "u1207-real-cert",
+      "title": "The real certificate, up front",
+      "body": "The sample on the opening screen is now the exact certificate you earn, bigger and tappable. Every lesson can be taken three ways (Listen, Read or Watch), signing in is easier to see and no longer gets stuck, and a small replay button brings the intro back.",
+      "push": false
+    },
+    {
+      "id": "u1212-lessons-compact",
+      "title": "Lessons are tidier",
+      "body": "Lessons now take less room on your screen: a small picture by the lesson name, slimmer keys and shorter cards, so the lesson and the Next button fit together.",
+      "push": false
+    },
+    {
+      "id": "u1212-chain-gallery",
+      "title": "The Chain Gallery is in the city",
+      "body": "A glass hall south-west of the plaza, where the Builders Hub building stood (the Builders Hub is still in the menu), with a block for every blockchain and the Chain Atlas inside it. Tap a block to see that chain's price, then read its page. Visitors and a guide walk the hall.",
+      "go": "place:Chain Gallery",
+      "push": false
+    },
+    {
+      "id": "u1212-credit-small",
+      "title": "A quieter credit line",
+      "body": "The company line on the opening screen is smaller and sits at the very bottom.",
+      "push": false
+    },
+    {
+      "id": "u1213-city-map-lessons",
+      "title": "Find your next stop",
+      "body": "Search the city map, travel from home or step inside the Chain Gallery. On Campus, swipe through lesson clips and share your favourites.",
+      "go": "panel:city",
+      "push": false
     }
   ]
 }

@@ -5,12 +5,13 @@ import { getMorph, setMorph, HAIRS, SKIN_TONES } from './morph.ts'
 import { isLicensed, skinSlots } from './skins.ts'
 import { schedule } from './events.ts'
 import { NFT_COLLECTIONS_ENABLED } from './nft.ts'
+import { NEAR_ENABLED } from './nearGate.ts'
 import { notificationsOn, setNotifications } from './agent.ts'
 import { type MaskId } from './logic.ts'
 import { openCertificate, shareCv } from './certs.ts'
 import { renderCvPaper, printCv } from './cvPaper.ts'
 import { lockReason, nextMission, worldOf, WORLDS, worldDone } from './worlds.ts'
-import { equippedFrame } from './career.ts'
+import { equipFrame, equippedFrame } from './career.ts'
 // Signed-in players: the look saves to the account through the existing profile upsert (debounced).
 let lookTimer = 0
 const saveLookSoon = () => { clearTimeout(lookTimer); lookTimer = window.setTimeout(() => void publishProfile(), 1500) }
@@ -39,7 +40,6 @@ import { homesNodes } from './homesShop.ts'
 import { lifeLesson, lifeList } from './lifeLessons.ts'
 import { askZahraKey } from './askZahra.ts'
 import { referralNodes } from './referrals.ts'
-import { seasonsNodes } from './seasons.ts'
 import { diplomaNodes } from './diploma.ts'
 import { societyNodes } from './society.ts'
 import { masterclassNodes } from './masterclass.ts'
@@ -47,6 +47,7 @@ import { raceNodes } from './race.ts'
 import { cardNodes, checkCards } from './cards.ts'
 import { photoCardNodes, shareCardToX } from './photoCard.ts'
 import { districtMapNodes, farPlaceRows } from './regionMap.ts'
+import { CAFE_NAME, SHOW_GRANT_CAFE, QUEST_CAFE } from './cafeFlag.ts'
 import { clubNodes, markPlate } from './stockClub.ts'
 import { KIT_USD, kitOwned, buyKit, makeup, setMakeup, LIPSTICK, BLUSH as BLUSH_SHADES, SHADOW, sampleSvg, LINER_SVG } from './makeup.ts'
 import { lookShot, newShootBatch, type Frame } from './lookShots.ts'
@@ -72,6 +73,7 @@ import {
   SKILL_META,
   TAX_USD,
   TINTS,
+  SEASON_TINTS,
   money,
   nextRank,
   progressToNext,
@@ -326,7 +328,7 @@ const ZAHRA = { gender: 'f', seed: 3, voice: 'zahra' } as const
 // Watch (the lesson plays itself like a short video, voice and progress bar) or Group (learn with friends).
 type LearnStyle = 'read' | 'listen' | 'watch' | 'group'
 const LEARN_STYLE = 'gd.learnStyle'
-const learnStyle = (): LearnStyle => { try { const v = localStorage.getItem(LEARN_STYLE); return v === 'listen' || v === 'watch' || v === 'group' ? v : 'read' } catch { return 'read' } }
+const learnStyle = (): LearnStyle => { try { const v = localStorage.getItem(LEARN_STYLE); return v === 'listen' || v === 'read' || v === 'group' ? v : 'watch' } catch { return 'read' } }
 /** Returns true when it had to turn voices back on (Listen and Watch need one, and Settings had them off). */
 const setLearnStyle = (v: LearnStyle): boolean => {
   try { localStorage.setItem(LEARN_STYLE, v) } catch { /* session only */ }
@@ -541,6 +543,14 @@ export function mountUi(
     plate.append(pn, pu)
     markPlate(plate)
     hero.append(plate, renderBadges())
+    // Plate frames (once a season-track or Grind Pass reward) are always available here.
+    const frames = document.createElement('div'); frames.className = 'tabs'
+    const FRAME_OPTS: Array<[string, string]> = [['', 'No frame'], ['frame-slate', 'Slate'], ['frame-brass', 'Brass'], ['frame-gold', 'Gold'], ['frame-pass', 'Emerald'], ['frame-founder', 'Founder']]
+    for (const [id, label] of FRAME_OPTS) {
+      const on = (fr || '') === id
+      frames.append(button(label, on ? 'primary' : 'ghost', () => { equipFrame(id); open('profile') }))
+    }
+    hero.append(para('Nameplate frame', 'kicker'), frames)
     const certIds = (Object.keys(save.skills) as SkillId[]).filter((k) => save.skills[k]?.passed)
     // Proof first: what this player has done, in three numbers, with the two things worth sharing one tap away.
     const proof = document.createElement('div')
@@ -549,7 +559,7 @@ export function mountUi(
       const worldsDone = WORLDS.filter((w) => worldDone(w.n)).length
       const stat = (n: number, label: string) => { const d = document.createElement('div'); d.className = 'proof-stat'; const b = document.createElement('strong'); b.textContent = String(n); const t = document.createElement('span'); t.textContent = label; d.append(b, t); return d }
       const nums = document.createElement('div'); nums.className = 'proof-nums'
-      nums.append(stat(Number(save.reputation) || 0, 'reputation'), stat(certIds.length, certIds.length === 1 ? 'certificate' : 'certificates'), stat(worldsDone, worldsDone === 1 ? 'world finished' : 'worlds finished'))
+      nums.append(stat(Number(save.reputation) || 0, 'reputation'), stat(certIds.length, certIds.length === 1 ? 'certificate' : 'certificates'), stat(worldsDone, worldsDone === 1 ? 'topic finished' : 'topics finished'))
       proof.append(nums)
       const acts = document.createElement('div'); acts.className = 'proof-acts'
       if (certIds.length) {
@@ -618,7 +628,7 @@ export function mountUi(
       const got = ids.filter((id) => save.skills[id]?.passed).length
       const row = document.createElement('div'); row.className = `skill-world${got === ids.length ? ' done' : ''}`
       const head = document.createElement('div'); head.className = 'skill-world-head'
-      const t = document.createElement('strong'); t.textContent = `${got === ids.length ? '✓ ' : ''}World ${w.n} · ${w.title}`
+      const t = document.createElement('strong'); t.textContent = `${got === ids.length ? '✓ ' : ''}${w.title}`
       const n = document.createElement('span'); n.textContent = `${got}/${ids.length}`
       head.append(t, n)
       const bar = document.createElement('div'); bar.className = 'bar'; const f = document.createElement('div'); f.className = 'bar-fill'; f.style.width = `${Math.round((got / ids.length) * 100)}%`; bar.append(f)
@@ -669,8 +679,8 @@ export function mountUi(
     const qh = el('div', 'td-qhead'); qh.append(el('b', '', 'Daily quests'), el('span', 'td-count', `${done} of ${tasks.length}`))
     const qbar = el('div', 'td-bar wide'); const qf = el('i'); qf.style.width = `${tasks.length ? Math.round(done / tasks.length * 100) : 0}%`; qbar.append(qf)
     wrap.append(qh, qbar)
-    const GO: Record<string, string> = { 'Pass a course': 'Campus', 'Gym set': 'Gym', 'Read the café': 'Grind Café', 'Post a bounty': 'Influencer row', 'Visit the Chain Atlas': 'Chain Atlas', 'Carbon desk': 'Carbon desk' }
-    const ICON: Record<string, string> = { 'Pass a course': '🎓', 'Gym set': '🏋️', 'Read the café': '☕', 'Post a bounty': '📣', 'Visit the Chain Atlas': '⛓️', 'Carbon desk': '🌱' }
+    const GO: Record<string, string> = { 'Pass a course': 'Campus', 'Gym set': 'Gym', [QUEST_CAFE]: CAFE_NAME, 'Post a bounty': 'Influencer row', 'Visit the Chain Atlas': 'Chain Gallery', 'Carbon desk': 'Carbon desk' }
+    const ICON: Record<string, string> = { 'Pass a course': '🎓', 'Gym set': '🏋️', [QUEST_CAFE]: '☕', 'Post a bounty': '📣', 'Visit the Chain Atlas': '⛓️', 'Carbon desk': '🌱' }
     const list = el('div', 'td-quests')
     for (const task of tasks) {
       const q = el('div', `td-quest${task.done ? ' done' : ''}`)
@@ -775,7 +785,7 @@ export function mountUi(
       const course = COURSES.find((item) => item.id === id)
       if (!course) return
       const lock = lockReason(id)
-      if (lock) { const w = worldOf(id); body.replaceChildren(stack(button('← Your worlds', 'ghost', showList), courseVisual(id), para(SKILL_META[id].title, 'kicker'), para(`🔒 ${lock}.${w ? ` This mission is in World ${w.n}: ${w.title}.` : ''}`))); return }
+      if (lock) { const w = worldOf(id); body.replaceChildren(stack(button('← Your topics', 'ghost', showList), courseVisual(id), para(SKILL_META[id].title, 'kicker'), para(`🔒 ${lock}.${w ? ` This mission is in ${w.title}.` : ''}`))); return }
       const save = getSave()
       const passed = save.skills[id]?.passed
       const picks: Array<number | null> = course.questions.map(() => null)
@@ -802,7 +812,7 @@ export function mountUi(
       // Each view replaces the whole body and scrolls the sheet to the top, so an exercise never sits on top of lesson text.
       const toTop = () => { let n: HTMLElement | null = body; while (n) { if (n.scrollHeight > n.clientHeight + 1) n.scrollTop = 0; n = n.parentElement } }
       const showLesson = () => {
-        const wrap = stack(button('← Your path', 'ghost', showList), courseVisual(id), para(SKILL_META[id].title, 'kicker'))
+        const wrap = stack(button('← Your path', 'ghost', showList), para(SKILL_META[id].title, 'kicker'))
         if (save.focus && !passed) wrap.append(para('Prayer focus is on. This pass counts a quarter more.'))
         if (passed) {
           // Passed: the way forward first (the next lesson on your path), then this course's certificate.
@@ -826,6 +836,7 @@ export function mountUi(
         let paused = false
         let tok = 0
         let unhook = () => { /* nothing to undo yet */ }
+        let wheelAt = 0
         const paint = (i: number) => {
           window.clearTimeout(watchTimer); unhook(); unhook = () => { /* */ }
           const my = ++tok
@@ -867,9 +878,63 @@ export function mountUi(
           const waitVoice = auto && !paused && voiceFor(text, ZAHRA) === 'clip'
           let gaveUp: () => void = () => { /* */ }
           if (style === 'watch') {
-            const st = watchStage({ art: courseVisual(id, 'lx-stage-art'), title: SKILL_META[id].title, text, i, n: cards.length, ms, paused, wait: waitVoice, onTap: toggle })
+            const topics: [RegExp, SkillId][] = [
+              [/wallet|keys?|password/i, 'custody'], [/block|ledger/i, 'chainBlocks'],
+              [/scam|steal|phish/i, 'scams'], [/coins?|trade|price/i, 'spot'],
+              [/internet|web|browser/i, 'internet'], [/community|vote/i, 'daos'],
+              [/income|earn|payment/i, 'moneyPaths'], [/app|game/i, 'apps'],
+            ]
+            const topic = topics.find(([pattern]) => pattern.test(text))?.[1] ?? id
+            const art = courseVisual(topic, 'lx-stage-art')
+            art.style.filter = `hue-rotate(${i * 29}deg)`
+            const st = watchStage({ art, title: SKILL_META[id].title, text, i, n: cards.length, ms, paused, wait: waitVoice, onTap: toggle })
             const keys = stageKeys({ paused, canBack: i > 0, canNext: !last, back: () => paint(i - 1), toggle, next: () => paint(i + 1), again })
-            cardBox.replaceChildren(styles, tip, st.root, keys, nav)
+            const actions = document.createElement('div')
+            actions.className = 'clip-actions'
+            const key = `gd.like.${id}.${i}`
+            let liked = false
+            try { liked = localStorage.getItem(key) === '1' } catch { /* session only */ }
+            const like = button('♥ Like', 'ghost', () => {
+              liked = !liked
+              like.setAttribute('aria-pressed', String(liked))
+              try { localStorage.setItem(key, liked ? '1' : '0') } catch { /* session only */ }
+            })
+            like.setAttribute('aria-pressed', String(liked))
+            const share = button('Share', 'ghost', async () => {
+              const url = new URL('/', location.origin)
+              url.searchParams.set('lesson', id)
+              url.searchParams.set('clip', String(i + 1))
+              try {
+                if (navigator.share) await navigator.share({ title: SKILL_META[id].title, text, url: url.href })
+                else { await navigator.clipboard.writeText(url.href); toast('Link copied.') }
+              } catch (e) { if ((e as Error).name !== 'AbortError') toast('Could not share this clip.') }
+            })
+            actions.append(like, share)
+            const slide = (forward: boolean) => {
+              if (!alive()) return
+              if (forward && last) { stopSpeaking(); showExercise(0) }
+              else if (forward || i > 0) { paused = false; paint(i + (forward ? 1 : -1)) }
+            }
+            let origin: number | null = null
+            st.root.onpointerdown = e => {
+              if ((e.target as Element).closest('button')) return
+              origin = e.clientY
+              st.root.setPointerCapture(e.pointerId)
+            }
+            st.root.onpointercancel = () => { origin = null }
+            st.root.onpointerup = e => {
+              const dy = origin === null ? 0 : e.clientY - origin
+              origin = null
+              if (Math.abs(dy) > 42) slide(dy < 0)
+            }
+            st.root.addEventListener('wheel', e => {
+              if (Math.abs(e.deltaY) < 10 || (i === 0 && e.deltaY < 0)) return
+              e.preventDefault()
+              if (performance.now() < wheelAt) return
+              wheelAt = performance.now() + 550
+              slide(e.deltaY > 0)
+            }, { passive: false })
+            cardBox.replaceChildren(styles, st.root, actions, keys, nav)
             talk = st.talking; start = st.start
             if (paused) st.start()
             // The film's last card: a closing screen with the way on (the check) and Watch again.
@@ -918,15 +983,16 @@ export function mountUi(
               say: (t) => { if (lessonVoiceOn()) speak(t, ZAHRA) },
               nearby: () => {
                 close()
-                window.dispatchEvent(new CustomEvent('gd:follow', { detail: 'chat' }))
-                window.setTimeout(() => { const c = document.getElementById('chat-input') as HTMLInputElement | null; if (c) { c.value = `Studying "${SKILL_META[id].title}". Who wants to quiz me?`; c.focus() } }, 300)
+                window.dispatchEvent(new CustomEvent('gd:follow', { detail: 'messages' }))
               },
               players: () => { close(); window.dispatchEvent(new Event('gd:players')) },
             }))
           }
         }
-        paint(0)
-        wrap.append(cardBox, askZahraKey(id, SKILL_META[id].title), button(passed ? 'Jump to the exercises' : 'Skip to the certificate check', 'ghost', () => showExercise(0)), advice())
+        const params = new URLSearchParams(location.search)
+        const clip = params.get('lesson') === id ? Number(params.get('clip')) : 0
+        paint(Number.isInteger(clip) && clip > 0 && clip <= cards.length ? clip - 1 : 0)
+        wrap.append(cardBox, askZahraKey(id, SKILL_META[id].title), advice())
         body.replaceChildren(wrap)
         toTop()
       }
@@ -1005,6 +1071,8 @@ export function mountUi(
             const scold = WRONG[(questionIndex + choiceIndex + missed.size) % WRONG.length]!
             zSay.textContent = `${scold} ${question.hint} Try again, it is free.`
             say(`${scold} ${question.hint}`)
+            settled = true
+            window.setTimeout(() => { if (wrap.isConnected) showExercise(questionIndex) }, 2400)
           }
         }
         if (live) { wrap.classList.add('lx-live'); wrap.append(zahra) }
@@ -1064,8 +1132,11 @@ export function mountUi(
             finish(`Filed to your CV.${focus}${bonus}${extra}`, outcome.rankedUp)
             if (lessonVoiceOn()) speak(firstPass ? 'You passed your first lesson! It is on your CV now, with a certificate. Well done.' : days > 1 ? `Passed! That is a ${days} day streak. Keep it going.` : 'You passed! Filed to your CV. Well done.', ZAHRA)
             // First pass: straight to the payoff, the CV with this course on it and the certificate on top.
-            if (firstPass) { open('profile'); void openCertificate(id, { first: true }); return }
-            showCourse(id)
+            if (firstPass) open('profile')
+            else showCourse(id)
+            // Keep local play available when offline. Only the server can grant a mint ticket.
+            const verify = import('./certMint.ts').then((m) => m.verifyCourse(course!, picks)).catch(() => false)
+            void openCertificate(id, { first: firstPass, verify })
             return
           }
           if (outcome.already) { result.textContent = 'Already on your CV.'; return }
@@ -1112,6 +1183,12 @@ export function mountUi(
   const renderBoutique = (): HTMLElement => {
     const save = getSave()
     const wrap = stack(para('Everyday clothes are free. The Runway collection and fine jewellery are premium, paid from your in-game balance. Tap a piece to wear it.', 'muted'))
+    wrap.append(para('Gadgets', 'kicker'),
+      button('Phones, computers and drones', 'ghost', () => open('gadgets')),
+      para('Liabilities', 'kicker'),
+      button('Cars and planes', 'ghost', () => open('dealer')),
+      button('Ships and cruises · Harbour', 'ghost', () => hooks.goSpot?.('cruise')),
+      button('Houses', 'ghost', () => open('homes')))
     { // Live outfit preview: your own avatar on a light studio backdrop, after every change. Drag sideways to turn
       // it round. Drawn a frame after the panel paints (so the Boutique opens at once), straight into a canvas.
       if (hooks.portrait) {
@@ -1147,7 +1224,7 @@ export function mountUi(
     wrap.append(bodies, para(BODIES.find((body) => body.id === save.body)?.blurb ?? '', 'muted'))
     const tints = document.createElement('div')
     tints.className = 'tabs'
-    for (const tint of TINTS) {
+    for (const tint of [...TINTS, ...SEASON_TINTS]) {
       const node = button('', save.tint === tint.hex ? 'primary' : 'ghost', () => {
         setTint(tint.hex)
         // Colour wins so the change is visible: on a complete look it recolours the look's top; otherwise a worn top
@@ -1171,9 +1248,7 @@ export function mountUi(
     const isOn = (pc: Piece) => pc.slot === 'acc' ? worn().acc.includes(pc.id) : worn()[pc.slot] === pc.id
     const card = (pc: Piece, premium: boolean) => {
       const on = isOn(pc), mine = owns(pc.id)
-      const node = button('', `ghost ward${on ? ' on' : ''}${premium ? ' lux' : ''}${pc.pass && !mine ? ' pass-locked' : ''}`, () => {
-        // Grind Pass exclusives are never sold here: a locked one opens the Season tab.
-        if (pc.pass && !mine) { close(); window.dispatchEvent(new CustomEvent('gd:career', { detail: 'weekly' })); return }
+      const node = button('', `ghost ward${on ? ' on' : ''}${premium ? ' lux' : ''}`, () => {
         if (!mine) { const r = buyWant(pc.label, pc.usd); if (!r.ok) { finish(r.message); return } own(pc.id) }
         wear(pc)
         saveLookSoon() // other players see the new outfit as this player's picture
@@ -1182,7 +1257,7 @@ export function mountUi(
       })
       const sw = document.createElement('i'); sw.innerHTML = garment(pc.kind ?? pc.slot, pc.label, `#${pc.hex.toString(16).padStart(6, '0')}`)
       const nm = document.createElement('b'); nm.textContent = pc.label
-      const pr = document.createElement('small'); pr.textContent = on ? 'Wearing' : mine ? (pc.usd ? 'Owned' : '') : pc.pass ? `Grind Pass · tier ${pc.pass}` : money(pc.usd)
+      const pr = document.createElement('small'); pr.textContent = on ? 'Wearing' : mine ? (pc.usd ? 'Owned' : '') : money(pc.usd)
       // Clothes are shown on the real figure that wears them (a studio photograph), not as an icon.
       // Jewellery is shown as the piece itself: a studio render of the watch, ring, necklace or earrings.
       const shot = pc.kind ? null : shotFor(pc, lady)
@@ -1663,6 +1738,8 @@ export function mountUi(
         slider(a.ambientState().volume, 'City sound volume', a.setAmbientVolume),
       )
     })))
+    const voiceBox = document.createElement('div')
+    void import('./voiceSettings.ts').then((m) => voiceBox.replaceChildren(m.voicePanel((t) => toast(t))))
     const signedIn = !!(localStorage.getItem('gd.privy.userId') || localStorage.getItem('gd.privy.username') || localStorage.getItem('gd.near.account'))
     const accountRow = document.createElement('div')
     accountRow.className = 'tabs'
@@ -1729,6 +1806,8 @@ export function mountUi(
       para('Sound', 'kicker'),
       soundRow,
       para('Music starts with your first tap and city sound plays in the streets. Turn either off here.', 'muted'),
+      para('Voice chat', 'kicker'),
+      voiceBox,
       para('Keyboard', 'kicker'),
       para('WASD or arrows walk. Shift runs. Drag looks. Scroll zooms. E enters. Q and R turn your body. V switches first and third person in homes and places. M opens the map, H goes home, Enter chats, Esc closes this. On a phone, the camera key at the top right has the same moves.', 'muted'),
       para('Notifications', 'kicker'),
@@ -1740,14 +1819,22 @@ export function mountUi(
       para('Grind is in-game currency only. Nothing on-chain moves here.', 'muted'),
       para('Support', 'kicker'),
       support,
-      hunt,
-      para('NEAR Hunt is the NEAR hackathon\'s community board. Upvotes and comments need a NEAR mainnet account.', 'muted'),
+      ...(NEAR_ENABLED ? [hunt, para('NEAR Hunt is the NEAR hackathon\'s community board. Upvotes and comments need a NEAR mainnet account.', 'muted')] : []),
       button('About this city', 'ghost', () => open('about')),
     ))
   }
 
   const renderSimple = (title: string, nodes: HTMLElement[]): HTMLElement => frame(title, stack(...nodes))
 
+  const travelPicker = () => {
+    const by = (() => { try { return localStorage.getItem('gd.travelBy') ?? 'quick' } catch { return 'quick' } })()
+    const travelRow = document.createElement('div'); travelRow.className = 'tabs travel-by'
+    for (const [id, label] of [['quick', 'Quick'], ['cab', `Cab · ${money(4)}`], ['premium', `Premium · ${money(9)}`]] as const) {
+      travelRow.append(button(label, by === id ? 'primary' : 'ghost', () => { try { localStorage.setItem('gd.travelBy', id) } catch { /* private mode */ } open('city') }))
+    }
+    const travelNote = para(by === 'quick' ? 'Tap to travel nearby. For longer trips, walk or choose a ride.' : by === 'cab' ? 'Grind Cab: a car pulls up and drives you there through the streets. Sit back, or tap Stop here to get out early.' : 'Grind Premium: an executive car with a smooth, quiet ride to the door.', 'muted')
+    return [para('Travel by', 'kicker'), travelRow, travelNote]
+  }
   const renderHouse = (): HTMLElement => {
     const home = HOUSES.find((item) => item.id === houseId) ?? HOUSES[0]
     if (!home) return renderSimple('House', [para('That door did not open.')])
@@ -1760,6 +1847,7 @@ export function mountUi(
       case 'yours': {
         const claimed = getSave().houseClaimed
         return renderSimple('Your house', [
+          ...travelPicker(),
           para('Front room, a desk, and a closet. Messaging and voice are later.'),
           para(claimed ? 'The key is yours. The notes house, the set house, the grove house, and a vacant room are on this row.' : 'The room is empty until you claim it.'),
           button(claimed ? 'The room is yours' : 'Claim the room', 'primary', () => {
@@ -1842,7 +1930,7 @@ export function mountUi(
       case 'wellness':
         return renderSimple('Wellness house', wellnessNodes({ para, button, go: (p) => open(p) }))
       case 'homes':
-        return renderSimple('Grind Realty', homesNodes({ para, button, finish: (m) => finish(m), reopen: () => open('homes') }))
+        return renderSimple('Grind Realty', [...travelPicker(), ...homesNodes({ para, button, finish: (m) => finish(m), reopen: () => open('homes') })])
       case 'market':
         return renderSimple('Market hall', marketNodes({ para, button, finish: (m) => finish(m), reopen: () => open('market') }))
       case 'society':
@@ -1925,8 +2013,7 @@ export function mountUi(
         // and a small menu that looks after energy and hunger.
         const read = getSave().dailies.cafe
         const card = (head: string, sub: string, cls: string) => { const d = document.createElement('div'); d.className = cls; const b = document.createElement('strong'); b.textContent = head; const m = document.createElement('small'); m.textContent = sub; d.append(b, m); return d }
-        return renderSimple('Grind Café ☕', [
-          para('Coffee, a seat by the window, and today’s market talk. Learn to tell news from noise.'),
+        const boardNodes = [
           para(`Today’s board · ${seasonLabel(seasonAt()).toLowerCase()} market`, 'kicker'),
           ...cafeBoard(seasonAt(), getSave().dailies.day).map(([h, m]) => card(h, m, 'cafe-news')),
           button(read ? 'Read today ✓' : 'I’ve read today’s board', read ? 'ghost' : 'primary', () => {
@@ -1934,12 +2021,31 @@ export function mountUi(
             finish(outcome.message, outcome.rankedUp)
             open('cafe')
           }),
+        ]
+        const menuNodes = [
           para('Menu', 'kicker'),
-          ...PLACES.cafe.items.map((it, i) => button(`${it.label} · $${it.usd}`, 'ghost', () => { finish(buyAt('cafe', i).message); open('cafe') })),
+          ...PLACES.cafe.items.map((it, i) => {
+            // A picture, the name and what it is, the price and a Buy button; the picture is drawn once and kept.
+            const row = document.createElement('div'); row.className = 'dish-row'
+            const pic = document.createElement('span'); pic.className = 'dish-pic'
+            const text = document.createElement('div'); text.className = 'dish-text'
+            const name = document.createElement('b'); name.textContent = it.label
+            const note = document.createElement('small'); note.textContent = it.note ?? ''
+            text.append(name, note)
+            const buy = button(`$${it.usd.toFixed(2)}`, 'primary dish-buy', () => { finish(buyAt('cafe', i).message); open('cafe') })
+            buy.setAttribute('aria-label', `Buy ${it.label} for $${it.usd.toFixed(2)}`)
+            row.append(pic, text, buy)
+            void import('./menuArt.ts').then((m) => { const id = m.DISH_FOR_LABEL[it.label]; if (id) pic.append(m.dishIcon(id, 64)) })
+            return row
+          }),
           button('Glass of water · free', 'ghost', () => {
             finish(orderWater().message)
             open('cafe')
           }),
+        ]
+        return renderSimple(SHOW_GRANT_CAFE ? 'Grind Café ☕' : 'McGrind coffee bar ☕', [
+          para(SHOW_GRANT_CAFE ? 'Coffee, a seat by the window, and today’s market talk. Learn to tell news from noise.' : 'Coffee, boba and a bite at the McGrind hatch, and today’s market talk. Learn to tell news from noise.'),
+          ...(SHOW_GRANT_CAFE ? [...boardNodes, ...menuNodes] : [...menuNodes, ...boardNodes]),
           para('Market talk is not advice. Practice only.', 'muted'),
         ])
       }
@@ -1951,38 +2057,56 @@ export function mountUi(
         // places further out. Rides inside the park and the lounge at the airport live under their place's row.
         const m = hooks.satMap?.()
         const nodes = districtMapNodes(button, {
-          city: m && m.url ? { url: m.url, limit: m.limit, pins: m.pins, me: m.me } : undefined,
+          city: m ? { url: m.url, limit: m.limit, pins: m.pins, me: m.me } : undefined,
           goFar: (p) => hooks.goFar?.(p.area, p.at, p.title),
-          goPin: (pin) => pin.id ? hooks.goSpot?.(pin.id) : hooks.travel?.(pin.title, true),
+          goPin: (pin) => pin.id ? hooks.goSpot?.(pin.id) : hooks.travel?.(pin.title, false),
         })
-        const toggle = button('Show list of places', 'ghost', () => { const l = toggle.parentElement?.querySelectorAll<HTMLElement>('.map-entry'); const hide = !(l?.[0]?.hidden); l?.forEach((n) => { n.hidden = hide }); toggle.textContent = hide ? 'Show list of places' : 'Hide list' })
-        requestAnimationFrame(() => toggle.parentElement?.querySelectorAll<HTMLElement>('.map-entry').forEach((n) => { n.hidden = true }))
+        const search = document.createElement('input')
+        search.type = 'search'
+        search.placeholder = 'Search places'
+        search.setAttribute('aria-label', search.placeholder)
+        const empty = para('No matching places.', 'muted')
+        let expanded = false
+        const toggle = button('Show list of places', 'ghost', () => {
+          expanded = !expanded
+          if (!expanded) search.value = ''
+          filterPlaces()
+        })
+        const filterPlaces = () => {
+          const query = search.value.trim().toLowerCase()
+          let matches = 0
+          for (const row of card.querySelectorAll<HTMLElement>('.map-entry')) {
+            row.hidden = !expanded || !row.textContent?.toLowerCase().includes(query)
+            if (!row.hidden) matches++
+          }
+          empty.hidden = !expanded || matches > 0
+          toggle.textContent = expanded ? 'Hide list' : 'Show list of places'
+          toggle.setAttribute('aria-expanded', String(expanded))
+          nodes[0]!.hidden = nodes[1]!.hidden = !!query
+        }
+        search.oninput = () => { expanded = true; filterPlaces() }
+        const find = button('Search', 'ghost', () => { expanded = true; filterPlaces(); search.focus() })
+        const tools = document.createElement('div')
+        tools.className = 'map-search'
+        tools.append(search, find)
         const entry = (text: string, tip: string, go: () => void) => { const row = document.createElement('div'); row.className = 'map-entry'; const name = button(text, 'ghost', go); name.title = tip; row.append(name); return row }
         // Which way from the plaza (north is -z, east is +x), in the guide's own words.
         const compass = (x: number, z: number) => Math.hypot(x, z) < 14 ? 'Center' : ['North', 'Northeast', 'East', 'Southeast', 'South', 'Southwest', 'West', 'Northwest'][((Math.round(Math.atan2(x, -z) / (Math.PI / 4)) % 8) + 8) % 8]!
-        // How to get there: straight there (quick), or a car comes and drives you (Grind Cab, Grind Premium).
-        const by = (() => { try { return localStorage.getItem('gd.travelBy') ?? 'quick' } catch { return 'quick' } })()
-        const travelRow = document.createElement('div'); travelRow.className = 'tabs travel-by'
-        for (const [id, label] of [['quick', 'Quick'], ['cab', `Cab · ${money(4)}`], ['premium', `Premium · ${money(9)}`]] as const) {
-          travelRow.append(button(label, by === id ? 'primary' : 'ghost', () => { try { localStorage.setItem('gd.travelBy', id) } catch { /* private mode */ } open('city') }))
-        }
-        const travelNote = para(by === 'quick' ? 'Quick: tap a place and you are there.' : by === 'cab' ? 'Grind Cab: a car pulls up and drives you there through the streets. Sit back, or tap Stop here to get out early.' : 'Grind Premium: an executive car with a smooth, quiet ride to the door.', 'muted')
-        return renderSimple('The city', [
-          para('Travel by', 'kicker'), travelRow, travelNote,
-          nodes[0]!, nodes[1]!, toggle,
-          para('Every place in the district: the doors on the street, then the rest of the city, the park, the zoo, the airport and beyond. Tap a pin or a row to go straight there.'),
-          // One tap: travel there and walk straight in.
-          ...GUIDE.map((stop) => entry(`${stop.title} · ${stop.where}`, stop.text, () => hooks.travel?.(stop.title, true))),
+        const card = renderSimple('The city', [
+          ...travelPicker(),
+          tools, nodes[0]!, nodes[1]!, toggle, empty,
+          ...GUIDE.map((stop) => entry(`${stop.title} · ${stop.where}`, stop.text, () => hooks.travel?.(stop.title, false))),
           ...[...(m?.pins ?? []), ...(m?.more ?? [])].filter((pin) => pin.id).map((pin) => pin.id!.startsWith('metro-')
             ? entry(`${pin.title.replace('Metro · ', '')} · Metro stop, ${compass(pin.x, pin.z).toLowerCase()}`, pin.title, () => hooks.goSpot?.(pin.id!))
             : entry(`${pin.title} · ${compass(pin.x, pin.z)}`, pin.title, () => hooks.goSpot?.(pin.id!))),
           ...farPlaceRows(button, (p) => hooks.goFar?.(p.area, p.at, p.title)),
         ])
+        card.classList.add('city-map-sheet')
+        filterPlaces()
+        return card
       }
       case 'diploma':
         return renderSimple('Graduation 🎓', diplomaNodes({ para, button }, () => { close(); window.dispatchEvent(new CustomEvent('gd:home', { detail: { op: 'enter', id: 'grad', viewing: true } })) }))
-      case 'seasons':
-        return renderSimple('Seasons & climate', seasonsNodes({ para, button }, () => close(), (m) => toast(m)))
       case 'climate': {
         // The Carbon desk: what a carbon credit is, the three questions a good one answers, and a practice pledge
         // to one of three projects, each explained with the check to make.
@@ -2010,7 +2134,6 @@ export function mountUi(
             }))
             return d
           }),
-          button('See climate change in the city', 'ghost', () => open('seasons')),
           advice(),
         ])
       }
@@ -2126,11 +2249,12 @@ export function mountUi(
           para('Practise', 'kicker'),
           para('The trading screen has Spot, Perps, Convert, P2P and a DeFi desk for the major coins, tokens and memecoins. Prices are live from the market; trades use in-game money and no real order is ever placed. Take a job in Careers, do its task each day, and rise from Curious to Mentor.'),
           para('Live', 'kicker'),
-          para('Claim your home and use it: cook, shower, do the laundry, tend the garden, work at the desk, sleep. Dress at the Boutique, train at the gym, sit in the masjid or the church, read at the café, hear a talk at the conference centre, and meet other players. Search any player by username in Messages, add friends, party up, or talk to people standing near you.'),
+          para('Claim your home and use it: cook, shower, do the laundry, tend the garden, work at the desk, sleep. Dress at the Boutique, train at the gym, sit in the masjid or the church, read the daily board at McGrind, hear a talk at the conference centre, and meet other players. Search any player by username in Messages, add friends, party up, or talk to people standing near you.'),
           para('Money', 'kicker'),
           para('Everything in the city is priced in in-game dollars. You earn them by learning, working and checking in each day, and you can add to them with a top-up in USDC or ETH on Base. Your balance always shows how much was earned and how much was topped up.'),
           para('The city never asks for a seed phrase. Nothing here is financial, legal or investment advice. The city does not run on Solana.', 'muted'),
           para('Made by Zahra. grinddistrict.app', 'muted'),
+          para('Grind District is made by ZU LABS LTD, a private company limited by shares, RC 10060779.', 'muted'),
         ])
       case 'tax':
         return renderSimple('Family request', [
@@ -2149,7 +2273,7 @@ export function mountUi(
       case 'season':
         return renderSimple(`${seasonLabel(seasonAt())} season`, [
           para(seasonAt() === 'bull'
-            ? 'Bids are easier. Size still matters. The café is loud.'
+            ? `Bids are easier. Size still matters. ${SHOW_GRANT_CAFE ? 'The café' : 'McGrind'} is loud.`
             : 'Marks are heavy. The street is open. Your CV does not mark to market.'),
           para('Seasons flip every six minutes in this build, for everyone on the same clock.'),
           button('Read it at the café', 'primary', () => open('cafe')),

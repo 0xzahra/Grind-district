@@ -52,7 +52,7 @@ const linked: Record<string, string[]> = { 'did:ada': [GAME], 'did:bola': [] }
 proofDeps.linked = async (u) => linked[u] ?? []
 proofDeps.verify = (address, message, signature) => verifyMessage({ address: address as `0x${string}`, message, signature: signature as `0x${string}` })
 testHooks.auth = async (h) => (h.authorization ?? '').replace('Bearer ', '') || null
-process.env.GRIND_OPERATOR_KEY = '0x' + 'ab'.repeat(32) // only checked for presence; the chain step is stubbed
+process.env.GRIND_OPERATOR_KEY = '0x' + 'ab'.repeat(32) // throwaway test key; the chain step is stubbed
 const paid: Record<string, string> = {} // tx hash -> real payer
 testHooks.confirm = async (o) => {
   if (paid[o.hash] !== (o.from ?? '').toLowerCase()) return { ok: false, code: 403, error: 'sender does not match the address you entered' }
@@ -65,6 +65,24 @@ async function call(user: string | null, body: Record<string, unknown>) {
   let code = 0, out: any = null
   await handler({ method: 'POST', body, headers: user ? { authorization: `Bearer ${user}` } : {} }, { status(n: number) { code = n; return { json(b: unknown) { out = b } } } })
   return { code, out }
+}
+
+// ---- ledger operator: top-ups stay off until LEDGER_OPERATOR_ADDRESS is set and matches the operator key ----
+{
+  const getOp = async () => { let code = 0, out: any = null; await handler({ method: 'GET', query: { operator: '1' }, headers: {} }, { status(n: number) { code = n; return { json(b: unknown) { out = b } } } }); return { code, out } }
+  delete process.env.LEDGER_OPERATOR_ADDRESS
+  let g = await getOp()
+  ok(g.code === 200 && g.out?.configured === false, 'operator status: not configured while LEDGER_OPERATOR_ADDRESS is unset')
+  let c = await call('did:ada', { op: 'create', asset: 'USDC', from: GAME, amount: 5 })
+  ok(c.code === 503 && c.out?.error === 'operator not configured', 'no new top-up order while the operator is not configured')
+  c = await call('did:ada', { op: 'confirm', hash: '0x' + '9'.repeat(64), from: GAME })
+  ok(c.code === 503 && c.out?.error === 'operator not configured', 'no credit while the operator is not configured')
+  process.env.LEDGER_OPERATOR_ADDRESS = '0x' + '2'.repeat(40)
+  g = await getOp()
+  ok(g.out?.configured === false, 'an address that does not match the operator key stays not configured')
+  process.env.LEDGER_OPERATOR_ADDRESS = privateKeyToAccount(process.env.GRIND_OPERATOR_KEY as `0x${string}`).address
+  g = await getOp()
+  ok(g.out?.configured === true && !JSON.stringify(g.out).includes('0x'), 'configured when it matches; the status never shows the address or key')
 }
 
 // ---- provePayer ----

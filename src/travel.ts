@@ -19,6 +19,8 @@ import { buildSpaceport, ORBIT_USD } from './space.ts'
 /** The spaceport and the trip to orbit (removed on the owner's call, 3 Dec). True brings them back. */
 const WITH_SPACE = false as boolean
 import { buildChainGallery } from './chainGallery.ts'
+/** The old Chain Gallery beside the airport forecourt. Hidden since the gallery moved into the city; true builds it again. */
+const AIRPORT_GALLERY = false as boolean
 import { crownCards, foliageMaterial, palmCrownGeometry, palmLeafMaterial } from './trees.ts'
 
 export type TravelCtx = {
@@ -691,7 +693,7 @@ export function buildAirport(A: Arch, X: TravelCtx): void {
     A.block(0, { x0: 219, z0: 94, x1: 249, z1: 122 })
   }
   // --- Chain Gallery (chainGallery.ts): the glass hall south of the forecourt, display only.
-  buildChainGallery(A)
+  if (AIRPORT_GALLERY) buildChainGallery(A) // the gallery now stands in the city (cityGallery.ts); this airport copy stays hidden
   // --- Terminal: curtain walls of glass, a curved roof on tree columns, a polished floor.
   const T = { x0: 200, x1: 224, z0: -24, z1: 56 }
   flat(T.x1 - T.x0, T.z1 - T.z0, std(0xe9e5de, 0.28, 0.05), (T.x0 + T.x1) / 2, (T.z0 + T.z1) / 2, 0.02)

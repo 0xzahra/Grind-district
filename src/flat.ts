@@ -1,4 +1,6 @@
 import { assetUrl } from './assets.ts'
+import { GALLERY_FOOT, SHOW_BUILDERS_HUB_BUILDING } from './galleryPlan.ts'
+import { CAFE_NAME, SHOW_GRANT_CAFE } from './cafeFlag.ts'
 import { bootCitizens, stepCitizens, type CitizenSim } from './citizens.ts'
 import { HOUSES, type HouseId } from './houses.ts'
 import { createInput } from './input.ts'
@@ -51,14 +53,14 @@ function door(x: number, z: number, w: number, d: number, side: 'px' | 'nx' | 'p
 const blocks: Block[] = [
   { x: 0, z: -48, w: 16, d: 11, label: 'Campus' },
   { x: 16, z: -54, w: 8, d: 7, label: 'Conference' },
-  { x: -16, z: -54, w: 8, d: 7, label: 'Café' },
+  { x: -16, z: -54, w: 8, d: 7, label: SHOW_GRANT_CAFE ? 'Café' : 'McGrind' }, // index 2: citySpots() reads blocks by index
   { x: -12, z: -36, w: 3.2, d: 2.2, label: 'Safety desk' },
   { x: 12, z: -36, w: 3.2, d: 2.2, label: 'Lessons desk' },
   { x: -48, z: 0, w: 12, d: 16, label: 'Trading floor' },
   { x: 48, z: 0, w: 12, d: 16, label: 'Influencer row' },
   { x: 0, z: 48, w: 16, d: 11, label: 'Mempool' },
   { x: -22, z: -22, w: 8, d: 8, label: 'Gym' },
-  { x: 24, z: 25.5, w: 8, d: 14, label: 'Chain Atlas' },
+  { ...GALLERY_FOOT, label: 'Chain Gallery' },
   ...HOUSES.map((home) => ({ x: home.x, z: home.z, w: home.w, d: home.d, label: home.title })),
   { x: 28, z: -16, w: 8, d: 6, label: 'Terminal café' },
   { x: -28, z: 16, w: 4.4, d: 2.6, label: 'Carbon' },
@@ -81,13 +83,13 @@ function citySpots(): Spot[] {
   return [
     { id: 'learn', ...hall, r: 2.5, title: 'Campus', body: 'Take short courses. Each one you pass is added to your CV.', action: 'learn', enter: 'Open the hall' },
     { id: 'conference', ...conference, r: 2.3, title: 'Conference centre', body: 'Web3 events: AMAs, talks, demo days. Join for in-game cash.', action: 'conference', enter: 'Go inside' },
-    { id: 'campus-cafe', ...cafe, r: 2.3, title: 'Grind Café', body: 'Coffee, tea and today\'s market board in plain words.', action: 'cafe', enter: 'Read the room' },
+    { id: 'campus-cafe', ...cafe, r: 2.3, title: CAFE_NAME, body: 'Coffee, tea and today\'s market board in plain words.', action: 'cafe', enter: 'Read the room' },
     { id: 'booth-safety', x: -12, z: -34.3, r: 1.9, title: 'Safety desk', body: 'The one rule that keeps a wallet safe: never share your seed phrase. A one-minute lesson.', action: 'learn', enter: 'Start the lesson' },
     { id: 'trade', ...floor, r: 2.6, title: 'Trading floor', body: 'Buy and sell coins and tokens with in-game cash and practise sizing your trades.', action: 'trade', enter: 'Open the book' },
     { id: 'bounty', ...row, r: 2.6, title: 'Influencer row', body: 'Post a bounty to earn in-game cash and add it to your portfolio.', action: 'bounty', enter: 'Post a bounty' },
     { id: 'trench', ...trench, r: 2.6, title: 'Mempool', body: 'Trade the volatile MEME coin. Big swings, high risk.', action: 'trench', enter: 'Open the meme book' },
     { id: 'gym', ...gym, r: 2.4, title: 'Gym', body: 'Do a quick timing workout. One set a day keeps your streak going.', action: 'gym', enter: 'Train' },
-    { id: 'chains', ...church, r: 2.4, title: 'Chain Atlas', body: 'Every big blockchain in one place, with its blocks arriving live.', enter: 'Open the atlas', run: () => void import('./chains.ts').then((m) => m.openChainAtlas()) },
+    { id: 'chains', ...church, r: 2.4, title: 'Chain Gallery', body: 'Every big blockchain in one place, with the Chain Atlas inside and its blocks arriving live.', enter: 'Open the atlas', run: () => void import('./chains.ts').then((m) => m.openChainAtlas()) },
     ...homes.map(({ home, at: doorAt }) => ({
       id: home.id,
       ...doorAt,
@@ -98,10 +100,10 @@ function citySpots(): Spot[] {
       enter: home.enter,
       house: home.id,
     })),
-    { id: 'net', ...net, r: 2.3, title: 'Internet café', body: 'Read today\'s market headlines, same as the campus café.', action: 'cafe', enter: 'Read the room' },
+    { id: 'net', ...net, r: 2.3, title: 'Internet café', body: `Read today's market headlines, same as the board at ${SHOW_GRANT_CAFE ? 'the campus café' : 'McGrind'}.`, action: 'cafe', enter: 'Read the room' },
     { id: 'climate', ...desk, r: 2.3, title: 'Carbon desk', body: 'Back a climate project with in-game cash and log your pledge.', action: 'climate', enter: 'The desk' },
     { id: 'gadgets', ...at(blocks.length - 1, 'nz'), r: 2.2, title: 'Gadgets', body: 'Phones, laptops, accessories and drones for in-game cash.', action: 'gadgets', enter: 'Open the case' },
-    { id: 'builders', x: -19.8, z: 32.7, r: 2.6, title: 'Builders Hub', body: 'Who is who in Web3, the slang, and the Web2-to-Web3 quiz.', enter: 'Go in', run: () => void import('./buildersHub.ts').then((m) => m.openBuildersHub()) },
+    ...(SHOW_BUILDERS_HUB_BUILDING ? [{ id: 'builders', x: -19.8, z: 32.7, r: 2.6, title: 'Builders Hub', body: 'Who is who in Web3, the slang, and the Web2-to-Web3 quiz.', enter: 'Go in', run: () => void import('./buildersHub.ts').then((m) => m.openBuildersHub()) }] : []),
     { id: 'ring', x: 0, z: 0, r: 4.4, title: 'The Grind Ring', body: 'The central plaza where every player meets.' },
     { id: 'ladder', x: -9, z: -8, r: 2.3, title: 'The ladder', body: 'The rank ladder: shrimp to whale. Climb it by learning and coming back daily.' },
     { id: 'water', x: -34, z: 34, r: 2.4, title: 'The basin', body: 'A park pond. The carbon desk is just to the north.' },

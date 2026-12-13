@@ -1,11 +1,8 @@
 // Certificate NFTs that do something in the game. A course certificate minted on NEAR (the soulbound NEP-171
 // contract in VITE_CERT_NFT_NEAR, e.g. grinddistrict-cert.testnet) is read back from the chain, never trusted
-// from local state, and then:
-//   - marks that course "Verified on NEAR" on the CV, the profile and the certificate list, with the token link;
-//   - works as a membership pass: the Holders' suite in the Members' lounge opens only for players whose
-//     username holds at least one certificate token, and its desks give holders tools the lounge keeps for
-//     higher ranks.
-// Read-only NEAR RPC view calls (cert_for). Nothing here writes to the save, the ledger or the account.
+// from local state, and then marks that course "Verified on NEAR" on the CV, the profile and the certificate
+// list, with the token link. Read-only NEAR RPC view calls (cert_for). Nothing here writes to the save, the
+// ledger or the account.
 import { getSave } from './state.ts'
 import { SKILL_META, SKILL_ORDER, type SkillId } from './logic.ts'
 
@@ -14,7 +11,7 @@ export const certNftOn = (): boolean => /^[a-z0-9._-]{2,64}$/.test(NFT)
 const TESTNET = NFT.endsWith('.testnet')
 const RPC = TESTNET ? 'https://rpc.testnet.near.org' : 'https://rpc.mainnet.near.org'
 const EXPLORER = TESTNET ? 'https://testnet.nearblocks.io' : 'https://nearblocks.io'
-export const certNftNetwork = TESTNET ? 'NEAR testnet' : 'NEAR'
+export const certNftNetwork = 'NEAR (legacy)' // read-only: nothing new is minted on NEAR
 export const certNftContract = NFT
 
 export type HeldCert = { course: SkillId; title: string; tokenId: string; owner: string; explorer: string }

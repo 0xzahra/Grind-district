@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { ESTATE_PINS } from './estate.ts'
+import { GALLERY_FOOT } from './galleryPlan.ts'
 const LIMIT = 62
 export const MAP_LIMIT = LIMIT
 
@@ -12,6 +13,7 @@ const PLOTS: Array<{ x: number; z: number; w: number; d: number; door?: boolean 
   { x: 0, z: 48, w: 16, d: 11 },
   { x: -22, z: -22, w: 8, d: 8, door: true },
   { x: -28, z: 16, w: 4.4, d: 2.6, door: true },
+  { ...GALLERY_FOOT, door: true }, // Chain Gallery
   { x: 36, z: 32, w: 7, d: 6 },
   { x: 52, z: 18, w: 6, d: 5 },
   { x: 52, z: 28, w: 6, d: 5 },

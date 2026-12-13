@@ -1,4 +1,5 @@
 import { liteOn } from './deviceTier.ts'
+import { CAFE_NAME, BOARD_NAME } from './cafeFlag.ts'
 import { speak } from './speech.ts'
 import { cityHour } from './cityClock.ts'
 import { steadyPlate } from './rig.ts'
@@ -8,6 +9,9 @@ import { BRISK, CITIZENS, stepCitizens, type CitizenSim, type Solid } from './ci
 import { createDrone, spinDrone } from './drones.ts'
 import type { Obstacle } from './physics.ts'
 import { PLAZA_BENCH_LEN, benchSlots, createSeating, kioskSeats, plazaSeats, workoutSpots, type Seat } from './seating.ts'
+
+/** NPCs show an "NPC" tag and their role, never a level. Friendship levels stay in the code, hidden (set true to bring them back). */
+export const SHOW_NPC_LEVELS = false
 
 type Person = {
   avatar: Avatar
@@ -74,7 +78,7 @@ function robot(): { object: THREE.Group; x: number; z: number } {
   antenna.position.y = 1.48
   const tip = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), mint)
   tip.position.y = 1.64
-  root.add(body, head, eye, antenna, tip, label('Unit 4', 'Agent'))
+  root.add(body, head, eye, antenna, tip, label('Unit 4', 'NPC, Agent'))
   // Upgrade to the three.js RobotExpressive model (CC0, Tomás Laulhé) with walk animation once loaded.
   // The model is 450 KB: it loads once the city is on screen (the box robot stands in until then), so it never
   // delays the district opening.
@@ -123,12 +127,12 @@ const MEN_PERSONAS: Persona[] = [
   { name: 'Chidi', trait: 'Smart-contract dev', routine: 'Audits at the library, gym at dusk', lines: ['Read the contract, not the tweet.', 'Tests before deploys.', 'Revoke old approvals.'] },
   { name: 'Omar', trait: 'Market maker', routine: 'Trading floor all morning', lines: ['Spreads tell the story.', 'Liquidity is a promise.', 'Never trade tired.'] },
   { name: 'Diego', trait: 'Game designer', routine: 'Arcade testing, campus talks', lines: ['Fun first, tokens later.', 'Playtesting the new level.', 'Guilds need good tools.'] },
-  { name: 'Femi', trait: 'Student', routine: 'Campus lectures, library evenings', lines: ['World 3 is hard but good.', 'Passed my wallet course!', 'Group study at seven.'] },
+  { name: 'Femi', trait: 'Student', routine: 'Campus lectures, library evenings', lines: ['The blockchain lessons are hard but good.', 'Passed my wallet course!', 'Group study at seven.'] },
 ]
 /** The named residents (for friendships, wallets and the market: town.ts). */
 export const RESIDENTS: ReadonlyArray<{ name: string; trait: string }> = [...WOMEN_PERSONAS, ...MEN_PERSONAS].map(({ name, trait }) => ({ name, trait }))
 
-const CHAT = ['Did you see the demo day list?', 'Passed Risk sizing this morning.', 'Size first, story second.', 'Never sharing a seed. Ever.', 'The café board is gossip, not a signal.', 'Heading to the Campus.', 'Who is speaking at the podium?', 'Reading proposals before I vote.', 'Testnet points are a score, not a promise.', 'Same time at the gym tomorrow?']
+const CHAT = ['Did you see the demo day list?', 'Passed Risk sizing this morning.', 'Size first, story second.', 'Never sharing a seed. Ever.', `The ${BOARD_NAME} is gossip, not a signal.`, 'Heading to the Campus.', 'Who is speaking at the podium?', 'Reading proposals before I vote.', 'Testnet points are a score, not a promise.', 'Same time at the gym tomorrow?']
 function bubble(text: string): THREE.Sprite {
   // Sized to the words and wrapped onto two lines at most, so a long line never runs off the edge and the
   // bubble stays narrow enough not to cover the player or the person beside the speaker.
@@ -232,7 +236,7 @@ export function createCrowd(scene: THREE.Scene, placeName: (x: number, z: number
   const assignPoses = () => {
     for (const q of posed) q.seating.stand()
     posed.length = 0
-    const walkers = people.filter((p) => p.sim.spec.points.length > 1 && !(p.sim.inside ?? 0))
+    const walkers = people.filter((p) => p.sim.spec.points.length > 1 && !p.sim.spec.stay && !(p.sim.inside ?? 0))
     const women = walkers.filter((p) => p.sim.spec.body === 'zuri')
     poseSeats.forEach((seat, k) => {
       if (lastPlayer && Math.hypot(lastPlayer.x - seat.x, lastPlayer.z - seat.z) < 0.45) return
@@ -275,7 +279,7 @@ export function createCrowd(scene: THREE.Scene, placeName: (x: number, z: number
     if (h < 5) return 'Should be asleep, honestly'
     if (h < 7) return 'Early start: coffee and a quick walk'
     if (h < 12) return `Work time: ${per.routine.split(',')[0]!.toLowerCase()}`
-    if (h < 14) return 'Lunch break at Grind Café'
+    if (h < 14) return `Lunch break at ${CAFE_NAME}`
     if (h < 17) return `Back at work: ${per.routine.split(',')[0]!.toLowerCase()}`
     if (h < 20) return `After work: ${(per.routine.split(',')[1] ?? ' a walk by the water').trim().toLowerCase()}`
     if (h < 22) return 'Out with friends for the evening'
