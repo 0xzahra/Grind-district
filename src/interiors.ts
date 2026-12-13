@@ -1050,7 +1050,7 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
       if (id === 'house' && cvTex) { paintDesktop((cvTex.image as HTMLCanvasElement).getContext('2d')!, 512, 320); cvTex.needsUpdate = true }
       // Home: spawn a few steps in, facing the rooms (camera behind, toward the door), so the view opens on the interior.
       if (id === 'house') return { x: o.x - SIZE[id].w / 2 + 3.2, z: o.z + DOOR_Z.house!, yaw: Math.PI / 2 }
-      return { x: o.x - SIZE[id].w / 2 + 2.0, z: o.z + (DOOR_Z[id] ?? 0), yaw: -Math.PI / 2 }
+      return { x: o.x - SIZE[id].w / 2 + 2.0, z: o.z + (DOOR_Z[id] ?? 0), yaw: Math.PI / 2 }
     },
     exit(doorX: number, doorZ: number): { x: number; z: number } {
       const id = inside

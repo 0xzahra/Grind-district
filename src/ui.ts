@@ -28,6 +28,7 @@ import { COURSES, cafeBoard } from './courses.ts'
 import { renderLearnHome } from './learnUi.ts'
 import { biteCards } from './mentor.ts'
 import { rememberLine, questionLine } from './mentorLines.ts'
+import { clipVisuals } from './clipVisuals.ts'
 import { courseVisual } from './courseArt.ts'
 import { renderBadges, renderLuxury } from './luxury.ts'
 import { GUIDE } from './guide.ts'
@@ -57,7 +58,7 @@ import { languagePicker } from './i18n.ts'
 import { renderCalendar } from './calendar.ts'
 import { prayerNodes } from './prayer.ts'
 import { speak, stopSpeaking, setVoices, voiceFor, prefetchVoice } from './speech.ts'
-import { cardMs, STYLE_TIP, watchStage, stageKeys, listenStrip, groupPanel } from './lessonModes.ts'
+import { cardMs, STYLE_TIP, watchStage, listenStrip, groupPanel } from './lessonModes.ts'
 import { WELCOME_LINE } from './mentorLines.ts'
 import { recordLessonDay } from './lessonStreak.ts'
 import {
@@ -157,7 +158,6 @@ type Hooks = {
   /** The rank ladder (moved from the Balance sheet to the Profile). */
   ranks?: (into: HTMLElement) => void
   /** "Things to buy": the city's showcase row (moved from the Balance sheet to the shop). */
-  cityShop?: (into: HTMLElement) => void
 }
 
 export type Ui = {
@@ -165,6 +165,7 @@ export type Ui = {
   open: (panel: PanelId, extra?: OpenExtra) => void
   close: () => void
   toast: (text: string) => void
+  travelRow: () => HTMLElement
   setPlace: (place: string) => void
   refresh: () => void
 }
@@ -831,6 +832,7 @@ export function mountUi(
         cardBox.className = 'bite'
         // Zahra's recordings for this lesson's cards come down now, in order, so none holds up its card later.
         prefetchVoice(cards)
+        const visual = clipVisuals(id, cards)
         // Listen and Watch play on by themselves until paused. Each paint gets a token, so a timer or voice event
         // left over from an earlier card can never move the lesson on twice.
         let paused = false
@@ -878,17 +880,8 @@ export function mountUi(
           const waitVoice = auto && !paused && voiceFor(text, ZAHRA) === 'clip'
           let gaveUp: () => void = () => { /* */ }
           if (style === 'watch') {
-            const topics: [RegExp, SkillId][] = [
-              [/wallet|keys?|password/i, 'custody'], [/block|ledger/i, 'chainBlocks'],
-              [/scam|steal|phish/i, 'scams'], [/coins?|trade|price/i, 'spot'],
-              [/internet|web|browser/i, 'internet'], [/community|vote/i, 'daos'],
-              [/income|earn|payment/i, 'moneyPaths'], [/app|game/i, 'apps'],
-            ]
-            const topic = topics.find(([pattern]) => pattern.test(text))?.[1] ?? id
-            const art = courseVisual(topic, 'lx-stage-art')
-            art.style.filter = `hue-rotate(${i * 29}deg)`
+            const art = visual(i)
             const st = watchStage({ art, title: SKILL_META[id].title, text, i, n: cards.length, ms, paused, wait: waitVoice, onTap: toggle })
-            const keys = stageKeys({ paused, canBack: i > 0, canNext: !last, back: () => paint(i - 1), toggle, next: () => paint(i + 1), again })
             const actions = document.createElement('div')
             actions.className = 'clip-actions'
             const key = `gd.like.${id}.${i}`
@@ -921,11 +914,15 @@ export function mountUi(
               origin = e.clientY
               st.root.setPointerCapture(e.pointerId)
             }
-            st.root.onpointercancel = () => { origin = null }
+            st.root.onpointermove = e => {
+              if (origin !== null) st.root.style.transform = `translateY(${(e.clientY - origin) * 0.32}px)`
+            }
+            st.root.onpointercancel = () => { origin = null; st.root.style.transform = '' }
             st.root.onpointerup = e => {
               const dy = origin === null ? 0 : e.clientY - origin
               origin = null
               if (Math.abs(dy) > 42) slide(dy < 0)
+              else st.root.style.transform = ''
             }
             st.root.addEventListener('wheel', e => {
               if (Math.abs(e.deltaY) < 10 || (i === 0 && e.deltaY < 0)) return
@@ -934,7 +931,15 @@ export function mountUi(
               wheelAt = performance.now() + 550
               slide(e.deltaY > 0)
             }, { passive: false })
-            cardBox.replaceChildren(styles, st.root, actions, keys, nav)
+            const playback = button(paused ? 'Play' : 'Pause', 'ghost', toggle)
+            const jump = button(last ? 'Exercises' : 'Next ↑', 'ghost', () => slide(true))
+            const controls = document.createElement('div')
+            controls.className = 'clip-controls'
+            if (i) controls.append(button('↓ Back', 'ghost', () => slide(false)))
+            controls.append(playback, jump)
+            st.root.append(actions, controls)
+            st.root.style.setProperty('--caption-size', text.length > 165 ? '15px' : text.length > 100 ? '17px' : '20px')
+            cardBox.replaceChildren(st.root, styles)
             talk = st.talking; start = st.start
             if (paused) st.start()
             // The film's last card: a closing screen with the way on (the check) and Watch again.
@@ -943,7 +948,7 @@ export function mountUi(
               over.append(para('🎓', 'lx-over-ico'), para('That is the whole lesson.', 'lx-over-h'),
                 button(passed ? 'Review the exercises' : `Earn the certificate · ${total} checks`, 'primary', () => showExercise(0)),
                 button('↻ Watch again', 'ghost', () => { paused = false; paint(0) }))
-              st.end(over); keys.hidden = true
+              st.end(over); controls.hidden = actions.hidden = true
             }
           } else if (style === 'listen') {
             const strip = listenStrip({ i, n: cards.length, paused, wait: waitVoice, toggle, again })
@@ -1182,13 +1187,23 @@ export function mountUi(
 
   const renderBoutique = (): HTMLElement => {
     const save = getSave()
-    const wrap = stack(para('Everyday clothes are free. The Runway collection and fine jewellery are premium, paid from your in-game balance. Tap a piece to wear it.', 'muted'))
-    wrap.append(para('Gadgets', 'kicker'),
-      button('Phones, computers and drones', 'ghost', () => open('gadgets')),
-      para('Liabilities', 'kicker'),
+    const wrap = stack(para('Everyday clothes are free. Tap to try them on.', 'muted'))
+    const tabs = document.createElement('div')
+    tabs.className = 'boutique-tabs'
+    const liabilities = stack(
       button('Cars and planes', 'ghost', () => open('dealer')),
-      button('Ships and cruises · Harbour', 'ghost', () => hooks.goSpot?.('cruise')),
+      button('Ships and cruises', 'ghost', () => hooks.goSpot?.('cruise')),
       button('Houses', 'ghost', () => open('homes')))
+    const clothes = button('Clothes', 'ghost', () => select(false))
+    const assets = button('Liabilities', 'ghost', () => select(true))
+    function select(show: boolean) {
+      wrap.hidden = show
+      liabilities.hidden = !show
+      clothes.setAttribute('aria-pressed', String(!show))
+      assets.setAttribute('aria-pressed', String(show))
+    }
+    tabs.append(clothes, button('Gadgets', 'ghost', () => open('gadgets')), assets)
+    select(false)
     { // Live outfit preview: your own avatar on a light studio backdrop, after every change. Drag sideways to turn
       // it round. Drawn a frame after the panel paints (so the Boutique opens at once), straight into a canvas.
       if (hooks.portrait) {
@@ -1463,9 +1478,7 @@ export function mountUi(
       }
       wrap.append(para('Swimwear · free', 'kicker'), cuts, shades, para('You change into it as soon as you get into a pool (at home, in the luxury homes and on the hotel roof) and back into your clothes when you climb out.', 'muted'))
     }
-    // Things to buy around the city (moved here from the Balance sheet): cars, the jet, phones and more.
-    if (hooks.cityShop) { const city = document.createElement('section'); city.className = 'city-shop'; hooks.cityShop(city); if (city.childElementCount) wrap.append(city) }
-    return frame('Boutique', wrap)
+    return frame('Boutique', stack(tabs, wrap, liabilities))
   }
 
   const DRIVABLE_CARS: string[] = ['cityhatch', 'familysedan', 'saloon', 'tourer', 'evcoupe', 'sportsaloon', 'executive', 'supercar', 'hypercar']
@@ -1479,7 +1492,7 @@ export function mountUi(
       const tag = document.createElement('small'); tag.textContent = owned ? 'Yours' : money(v.price)
       head.append(nm, tag)
       const acts = document.createElement('div'); acts.className = 'gadget-acts'
-      if (!owned) acts.append(button(`Buy ${v.label} · ${money(v.price)}`, 'ghost', () => { const outcome = buyVehicle(v.id); hooks.onStyle(); finish(outcome.message); open('gadgets') }))
+      if (!owned) acts.append(button(`Buy · ${money(v.price)}`, 'ghost', () => { const outcome = buyVehicle(v.id); hooks.onStyle(); finish(outcome.message); open('gadgets') }))
       else if (WEARABLE.has(v.id)) {
         const on = wornGadgets().includes(v.id)
         acts.append(button(on ? `Take off the ${v.label.toLowerCase()}` : `Wear the ${v.label.toLowerCase()}`, on ? 'ghost' : 'primary', () => { setGadgetWorn(v.id, !on); hooks.onStyle(); finish(on ? `${v.label} off.` : `${v.label} on. You can see it on your character.`); open('gadgets') }))
@@ -1952,9 +1965,7 @@ export function mountUi(
         const bubble = document.createElement('div'); bubble.className = 'iz-bubble'
         const name = document.createElement('b'); name.textContent = 'Zahra · your guide'
         const said = document.createElement('p'); said.textContent = line
-        const hear = document.createElement('button'); hear.type = 'button'; hear.className = 'iz-hear'; hear.textContent = '▶ Hear Zahra'
-        hear.onclick = () => speak(line, ZAHRA)
-        bubble.append(name, said, hear); who.append(face, bubble)
+        bubble.append(name, said); who.append(face, bubble)
         const onVoice = (e: Event) => {
           if (!who.isConnected) { window.removeEventListener('gd:voice', onVoice); return }
           const d = (e as CustomEvent<{ who: string; on: boolean }>).detail
@@ -1962,7 +1973,9 @@ export function mountUi(
         }
         window.addEventListener('gd:voice', onVoice)
         window.setTimeout(() => { if (who.isConnected) speak(line, ZAHRA) }, 450)
-        return renderSimple('Welcome to Grind District', [who, button("Let's go", 'primary', close)])
+        const welcome = renderSimple('Welcome to Grind District', [who, button("Let's go", 'primary', close)])
+        welcome.classList.add('welcome-card')
+        return welcome
       }
       case 'profile': {
         let cvFirst = false
@@ -2065,6 +2078,13 @@ export function mountUi(
         search.type = 'search'
         search.placeholder = 'Search places'
         search.setAttribute('aria-label', search.placeholder)
+        const shortcuts = document.createElement('div')
+        shortcuts.className = 'map-shortcuts'
+        for (const name of ['Chain Gallery', 'McGrind', 'Carbon desk', 'Home']) {
+          const pin = m?.pins.find(p => p.title === name)
+          if (pin) shortcuts.append(button(name, 'ghost', () => pin.id ? hooks.goSpot?.(pin.id) : hooks.travel?.(name, false)))
+        }
+        shortcuts.append(button('Park', 'ghost', () => hooks.goFar?.('park')))
         const empty = para('No matching places.', 'muted')
         let expanded = false
         const toggle = button('Show list of places', 'ghost', () => {
@@ -2082,9 +2102,13 @@ export function mountUi(
           empty.hidden = !expanded || matches > 0
           toggle.textContent = expanded ? 'Hide list' : 'Show list of places'
           toggle.setAttribute('aria-expanded', String(expanded))
-          nodes[0]!.hidden = nodes[1]!.hidden = !!query
+          shortcuts.hidden = nodes[0]!.hidden = nodes[1]!.hidden = !!query
         }
-        search.oninput = () => { expanded = true; filterPlaces() }
+        search.oninput = () => { expanded = !!search.value; filterPlaces() }
+        search.onkeydown = e => {
+          if (e.key === 'Enter' && card.querySelectorAll('.map-entry:not([hidden])').length === 1)
+            card.querySelector<HTMLButtonElement>('.map-entry:not([hidden]) button')?.click()
+        }
         const find = button('Search', 'ghost', () => { expanded = true; filterPlaces(); search.focus() })
         const tools = document.createElement('div')
         tools.className = 'map-search'
@@ -2094,7 +2118,7 @@ export function mountUi(
         const compass = (x: number, z: number) => Math.hypot(x, z) < 14 ? 'Center' : ['North', 'Northeast', 'East', 'Southeast', 'South', 'Southwest', 'West', 'Northwest'][((Math.round(Math.atan2(x, -z) / (Math.PI / 4)) % 8) + 8) % 8]!
         const card = renderSimple('The city', [
           ...travelPicker(),
-          tools, nodes[0]!, nodes[1]!, toggle, empty,
+          tools, shortcuts, toggle, nodes[0]!, nodes[1]!, empty,
           ...GUIDE.map((stop) => entry(`${stop.title} · ${stop.where}`, stop.text, () => hooks.travel?.(stop.title, false))),
           ...[...(m?.pins ?? []), ...(m?.more ?? [])].filter((pin) => pin.id).map((pin) => pin.id!.startsWith('metro-')
             ? entry(`${pin.title.replace('Metro · ', '')} · Metro stop, ${compass(pin.x, pin.z).toLowerCase()}`, pin.title, () => hooks.goSpot?.(pin.id!))
@@ -2372,6 +2396,7 @@ export function mountUi(
   // Courses tab in the Control Centre: opens the same learn panel as the hall, so progress is shared.
   document.querySelector('#nav-courses')?.addEventListener('click', () => open('learn'))
   return {
+    travelRow: () => travelPicker()[1]!,
     isOpen: () => current !== null,
     open,
     close,

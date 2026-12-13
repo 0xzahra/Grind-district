@@ -1,9 +1,32 @@
 // Auto-drive (src/drive.ts): a route around buildings, and an autopilot that follows it to the door.
 import { planRoute, followRoute, nearestRoad, onRoad, type P } from '../src/drive.ts'
-import type { Obstacle } from '../src/physics.ts'
+import { type Obstacle, steerAround, resolveCollision, PLAYER_R } from '../src/physics.ts'
 
 let pass = 0, fail = 0
 const check = (c: boolean, m: string) => { if (c) pass++; else { fail++; console.log('  FAIL', m) } }
+
+// The starting line runs into the round kiosk. A held stick should carry a
+// player past it on both a slow and a fast screen without tunnelling.
+for (const dt of [1 / 60, 0.15]) {
+  const kiosk: Obstacle[] = [{ kind: 'circle', x: 0, z: 0, r: 2.7 }]
+  const pos = { x: 0, z: 8 }, vel = { x: 0, z: 0 }
+  let nearest = Infinity
+  for (let t = 0; t < 3; t += dt) {
+    const rate = 1 - Math.exp(-10 * dt)
+    vel.x -= vel.x * rate
+    vel.z += (-7.2 - vel.z) * rate
+    steerAround(pos, vel, kiosk)
+    const steps = Math.ceil(Math.hypot(vel.x, vel.z) * dt / 0.2)
+    for (let n = 0; n < steps; n++) {
+      pos.x += vel.x * dt / steps
+      pos.z += vel.z * dt / steps
+      resolveCollision(pos, vel, kiosk, PLAYER_R)
+      nearest = Math.min(nearest, Math.hypot(pos.x, pos.z))
+    }
+  }
+  check(nearest >= 2.7 + PLAYER_R - 1e-6, 'shoes clear the kiosk')
+  check(pos.z < -3, 'forward motion continues around the kiosk')
+}
 
 // A wall between start and goal with gaps at both ends, and a round fountain.
 const obs: Obstacle[] = [

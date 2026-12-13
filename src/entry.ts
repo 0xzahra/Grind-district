@@ -1,4 +1,4 @@
-// Chapter One entry screen. It sits over the title poster (a real render of the city) and gives the player
+// Entry screen. It sits over the title poster (a real render of the city) and gives the player
 // one plain choice: play as a guest, or sign in. No forms, no wallet prompt. Shown on every fresh page load
 // for players who are not signed in. "Replay intro" on the title card brings it back any time.
 import './entry.css'
@@ -11,8 +11,6 @@ const USE_PERMANENT_ENTRY_SEEN = false
 // Kept, switched off: the builder jargon line, the old one-liner and the side-by-side guest and Sign in pair.
 const SHOW_BUILDER_LINE = false
 const SHOW_OLD_ONE_LINER = false
-// Kept, switched off (Zahra, 7 Dec): the "Chapter One" label and any world numbering. Entry shows the logo and one line only.
-const SHOW_CHAPTER_LABEL = false
 // Kept, switched off (Zahra, 7 Dec): the sample CV block with its cash line, and the CSS stand-in certificate.
 const SHOW_SAMPLE_CV = false
 // Kept, switched off (Zahra, 12 Dec): the floating SIM-style card and the floating sample certificate. The CV card opens the certificate instead.
@@ -22,8 +20,6 @@ const SHOW_FLOATING_CERT = false
 const SHOW_TWO_LINE_CREDIT = false
 const USE_CSS_SAMPLE_CERT = false
 const USE_CANVAS_CERT = true
-// Lesson formats card (Listen, Read, Watch) in the middle of the city. Flip to false to hide it.
-const SHOW_LESSON_FORMATS = false
 const SEEN = 'gd.entrySeen'
 const TITLE = 'GRIND DISTRICT'
 function entrySeen(): boolean { try { return localStorage.getItem(SEEN) === '1' } catch { return false } }
@@ -55,11 +51,10 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
   const root = document.createElement('section')
   root.id = 'entry'
   root.hidden = true
-  root.setAttribute('aria-label', SHOW_CHAPTER_LABEL ? 'Chapter One' : 'Welcome to Grind District')
+  root.setAttribute('aria-label', 'Welcome to Grind District')
   root.innerHTML = `
     <div class="en-shade" aria-hidden="true"></div>
     <div class="en-card">
-      ${SHOW_CHAPTER_LABEL ? '<p class="en-label">Chapter One</p>' : ''}
       <h1 class="en-title">
         <span class="en-logo-wrap"><img class="en-logo" src="/brand/logo-new.webp" width="733" height="453" alt="Grind District" /><sup class="en-tm" aria-label="trademark" hidden>™</sup></span>
       </h1>
@@ -76,28 +71,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
     <button type="button" class="en-replay" aria-label="Replay intro" title="Replay intro">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5V1L7 6l5 5V7a5 5 0 1 1-4.9 6.1L5.1 14A7 7 0 1 0 12 5z"/></svg>
     </button>
-    <div class="en-stack">${SHOW_LESSON_FORMATS ? `<aside class="en-formats" aria-label="Every lesson can be taken three ways. Listen, read or watch. Mix them and it sticks.">
-      <p class="en-formats-lead"><span class="en-formats-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 12h17M12 3.5c2.6 3 3.8 6 3.8 8.5S14.6 17.5 12 20.5C9.4 17.5 8.2 14.5 8.2 12S9.4 6.5 12 3.5z" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
-      </span><span>Every lesson, three ways</span></p>
-      <p class="en-formats-sub">Listen, read or watch. Mix them and it sticks.</p>
-      <ul class="en-formats-list">
-        <li>
-          <span class="en-fi" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 12v5a2 2 0 0 0 2 2h1v-7H5a1 1 0 0 0-1 1zm15-1h-2v7h1a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1zM8 8.5A4.5 4.5 0 0 1 12 5c2 0 3.7 1.2 4.3 3H18a6.5 6.5 0 0 0-12.9.5H8z"/></svg></span>
-          <span class="en-formats-name">Listen</span>
-          <span class="en-formats-hint">On the go</span>
-        </li>
-        <li>
-          <span class="en-fi" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 3h9l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm8 1.5V9h4.5zM8 12h8v1.5H8zm0 3h8v1.5H8z"/></svg></span>
-          <span class="en-formats-name">Read</span>
-          <span class="en-formats-hint">At your pace</span>
-        </li>
-        <li>
-          <span class="en-fi" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13zM10 8.8v6.4l6-3.2-6-3.2z"/></svg></span>
-          <span class="en-formats-name">Watch</span>
-          <span class="en-formats-hint">See it done</span>
-        </li>
-      </ul>
-    </aside>` : ''}
+    <div class="en-stack">
     <details class="en-more"><summary>More</summary><nav class="en-pills" aria-label="AI, MCP, CV and demo">
       <button type="button" class="en-pill en-pill-ai"><span class="en-pi" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 4v3M14 4v3M10 17v3M14 17v3M4 10h3M4 14h3M17 10h3M17 14h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span><b>AI agents</b></button>
       <a class="en-pill" href="/mcp"><span class="en-pi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8h14M5 12h14M5 16h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/><circle cx="8" cy="12" r="1.4" fill="currentColor"/><circle cx="8" cy="16" r="1.4" fill="currentColor"/></svg></span><b>MCP server</b></a>

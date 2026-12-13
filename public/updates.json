@@ -1104,6 +1104,13 @@
       "body": "Search the city map, travel from home or step inside the Chain Gallery. On Campus, swipe through lesson clips and share your favourites.",
       "go": "panel:city",
       "push": false
+    },
+    {
+      "id": "u1213-walk-and-watch",
+      "title": "Walk through the plaza",
+      "body": "Hold the stick to move around the kiosk, choose a trip from inside your house or visit McGrind’s new glass dining room. Swipe up during Zahra’s first lesson to move between clips.",
+      "go": "panel:city",
+      "push": false
     }
   ]
 }
