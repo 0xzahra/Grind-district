@@ -330,11 +330,9 @@ html body.car-drive #drive-pedals .drive-key.on { transform: translateY(2px); }
 @media (max-width: 500px) {
   html body.car-drive #drive-pedals { left: max(16px,env(safe-area-inset-left)); transform: none; grid-template-columns: repeat(2,clamp(50px,17vw,64px)); grid-template-rows: auto 58px; }
 }
-@supports (backdrop-filter:blur(8px)) {
-  html body #sheet .sheet-card,html body #nav.cc #cc-sheet,html body #online-card {
-    background: radial-gradient(ellipse 85% 200px at 0 0,#40dfb31c,transparent),color-mix(in srgb,var(--city-bg) 94%,transparent) !important;
-    backdrop-filter: blur(10px) saturate(125%) !important; -webkit-backdrop-filter: blur(10px) saturate(125%) !important;
-  }
+html body #sheet .sheet-card,html body #nav.cc #cc-sheet,html body #online-card {
+  background: radial-gradient(ellipse 85% 200px at 0 0,#40dfb31c,transparent),var(--city-bg) !important;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
 }
 
 @media (min-width: 740px) {

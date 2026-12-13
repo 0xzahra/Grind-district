@@ -5,8 +5,7 @@
 #entry .en-account[hidden], #entry #menu-note:empty { display: none !important; }
 #entry #menu-note { color: #fff !important; font-size: 14px !important; margin: 6px 0 !important; }
 .en-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(4,10,8,.86) 0%, rgba(4,10,8,.55) 38%, rgba(8,14,12,.12) 70%), linear-gradient(0deg, rgba(6,238,116,.10), transparent 40%); }
-#menu.entry-on > #menu-poster { animation: en-drift 38s ease-in-out infinite alternate; filter: saturate(.9) brightness(.8); }
-@keyframes en-drift { from { transform: scale(1.04) translate3d(0, 0, 0); } to { transform: scale(1.14) translate3d(-2.2%, -1.2%, 0); } }
+#menu.entry-on > #menu-poster { animation: none; transform: none; filter: none; }
 .en-card { position: relative; width: min(440px, 100%); display: grid; gap: 14px; animation: en-rise .9s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes en-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 .en-label { margin: 0; font-size: 12px; letter-spacing: .28em; text-transform: uppercase; color: var(--g); }
