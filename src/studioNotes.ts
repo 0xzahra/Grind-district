@@ -2,7 +2,7 @@ import type { SkillId } from './logic.ts'
 
 // Each decision points back to its teaching beat, in original paragraph order.
 // Scene captions, worked example, deeper case and short local-language takeaways.
-export type Scene = 'calendar'|'desk'|'energy'|'timer'|'signal'|'podium'|'wire'|'scale'|'bars'|'chat'|'chain'|'venn'|'matrix'|'line'|'pie'|'candle'|'steps'|'shield'
+export type Scene = 'school'|'calendar'|'desk'|'energy'|'timer'|'signal'|'podium'|'wire'|'scale'|'bars'|'chat'|'chain'|'venn'|'matrix'|'line'|'pie'|'candle'|'steps'|'shield'
 type Notes = [number[], 'BUILD'|'EARN'|'OWN', Scene, string, string, string, string, string]
 export const notes: Record<Exclude<SkillId,'w1Boss'|'marketing'>, Notes> = {
  internet:[[1,2,3],'BUILD','wire','Phone|Server|Packets','Amina checks the exam timetable. Her phone requests a page. The server sends pieces back and her browser assembles them.','If other pages open, the campus server may be down. Test a second device before blaming the network. A saved copy can show yesterday’s dates.','Wayarka tana aika buƙata. Sabar tana amsawa.','Fóònù rẹ fi ìbéèrè ránṣẹ́. Sẹ́fà dáhùn.'],

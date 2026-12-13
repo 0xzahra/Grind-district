@@ -1175,6 +1175,13 @@
       "body": "Open Life skills in the menu to watch 50 short clips with Zahra. Practise a pitch, get back on track after a break or try a better way to listen.",
       "go": "panel:learn",
       "push": false
+    },
+    {
+      "id": "u1213-ada-etiquette",
+      "title": "A new Junior Campus story and lower class prices",
+      "body": "Help Ada return a missing bag in Junior Campus. Etiquette House masterclasses now cost $3 in game money each or $2 each in a bundle. The seven short classes are still free.",
+      "go": "panel:society",
+      "push": false
     }
   ]
 }

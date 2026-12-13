@@ -73,7 +73,8 @@ export function studio(f:Film,o:Options){
   panel.append(node('small','',f.id==='challenge'?'Campus Challenge':'Your takeaway'),node('h3','',f.title),node('p','',f.beats.find(b=>b.level.endsWith('Advanced'))?.text??f.beats.at(-1)!.text))
   panel.append(node('strong','',picks.filter(n=>n>=0).length+' / '+picks.length+' decisions solved'))
   if(missing>=0)panel.append(btn('Try skipped decisions',()=>{skipped.clear();retryOnly=true;check(missing)},'st-go'))
-  if(o.onward)panel.append(btn('Next lesson ↑',o.onward,'st-go'))
+  if(o.junior&&missing<0)panel.append(node('strong','','★ Stop complete'))
+  if(o.onward)panel.append(btn(o.junior?'Next stop ↑':'Next lesson ↑',o.onward,'st-go'))
   if(o.certificate)panel.append(btn('View certificate',()=>exit(o.certificate!),'st-go'))
   if(!o.finish&&f.course)panel.append(node('p','st-note','Practice here is private. Complete the lesson in Campus to add it to your CV.'))
   panel.append(btn(o.finish?'Your path':'Open the city',o.back),btn('Replay lesson',()=>{picks.fill(-1);skipped.clear();retryOnly=false;paint(0)}))
@@ -188,7 +189,7 @@ export function studio(f:Film,o:Options){
    foot.append(links)
   }
   if(o.group)foot.append(btn('Group',()=>exit(()=>o.group!(()=>paint(i)))))
-  if(o.onward)foot.append(btn('Next lesson',()=>exit(o.onward!)))
+  if(o.onward&&!o.junior)foot.append(btn('Next lesson',()=>exit(o.onward!)))
   if(o.certificate)foot.append(btn('Certificate',()=>exit(o.certificate!)))
   const details=node('details','st-more');details.append(node('summary','','Notes'),node('p','',f.sources),...(beat.level==='LIFE SKILLS'?[]:[node('p','','Practice only. No financial advice.')]))
   details.ontoggle=()=>{if(details.open)pause()}

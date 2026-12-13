@@ -52,7 +52,28 @@ export function illustrate(g:G,beat:Beat,seconds:number,index:number) {
   box(x-76,y-75,152,166,22,'#04131a66');box(x-76,y-83,152,166,22,turn===i?mint:sky)
   for(let k=0;k<3;k++){box(x-51,y-48+k*40,102,26,7,dark);dot(x+32,y-35+k*40,5,k===turn?gold:mint)}
  }
- if(scene==='calendar'){
+ if(scene==='school'){
+  const bounce=(j:number)=>Math.max(0,Math.sin((p*3-j)*Math.PI))*(turn===j?23:0)
+  box(0,347,720,41,6,'#c38754');box(0,384,720,13,2,'#7b4c34')
+  for(const x of [121,360,597])box(x-77,337,154,15,7,'#08162560')
+  // Three objects land on the bench in the same order as the spoken words.
+  g.save();g.translate(121,270-bounce(0));g.rotate(.38*wave)
+  dot(0,0,75,'#2876de');dot(-7,-7,67,'#4bbaff')
+  g.beginPath();g.arc(-81,0,81,-1.01,1.01);g.strokeStyle=white;g.lineWidth=9;g.stroke()
+  dot(-31,-33,11,'#ffffff99');g.restore()
+  const y=345-bounce(1)
+  box(318,y-219,84,92,26,'#a12f42');box(334,y-201,52,57,18,ink)
+  box(261,y-179,198,179,34,'#ab3340');box(269,y-184,182,175,32,'#ff5655')
+  box(285,y-97,150,81,19,'#c52f49');box(291,y-90,138,62,16,'#f54350')
+  line(294,y-115,426,y-115,white,6);box(396,y-118,13,27,6,gold)
+  const tuck=a==='Ball'?0:.5-.5*Math.cos(p*2*Math.PI)
+  g.save();g.translate(597-237*tuck,250-bounce(2)-108*tuck);g.rotate(.12*wave)
+  g.scale(1-.34*tuck,1-.34*tuck)
+  box(-77,-94,154,188,13,'#007e62');box(-64,-87,138,175,8,white)
+  box(-77,-101,154,175,13,'#24db86');line(-57,-94,-57,68,'#008665',6)
+  box(-38,-61,94,53,9,white);txt('ABC',9,-33,29,ink)
+  g.restore()
+ }else if(scene==='calendar'){
   // Days fill in from left to right. Wednesday can still count after a missed Tuesday.
   const gap=b==='Missed Tue'
   box(99,71,522,296,25,dark);box(99,60,522,294,25,white)
