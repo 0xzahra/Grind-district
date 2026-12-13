@@ -122,6 +122,10 @@
       "schedule": "0 6 * * *"
     },
     {
+      "path": "/api/messages?op=nudge&slot=am",
+      "schedule": "40 8 * * *"
+    },
+    {
       "path": "/api/messages?op=nudge",
       "schedule": "40 16 * * *"
     }

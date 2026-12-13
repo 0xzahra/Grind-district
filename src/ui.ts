@@ -1705,6 +1705,9 @@ export function mountUi(
     })
     const notifyRow = document.createElement('div')
     notifyRow.className = 'tabs'
+    const schedule = document.createElement('div')
+    schedule.className = 'tabs'
+    schedule.style.flexWrap = 'wrap'
     notifyRow.append(button(notificationsOn() ? 'Notifications on' : 'Notifications off', notificationsOn() ? 'primary' : 'ghost', () => {
       setNotifications(!notificationsOn())
       open('settings')
@@ -1720,7 +1723,28 @@ export function mountUi(
         void m.emailAlerts(mail.dataset.on !== '1').then((st) => { if (!st) { toast('Sign in with Google or email to get email alerts.'); mail.disabled = false; return } toast(st.on ? 'Email alerts are on for new messages.' : 'Email alerts are off.'); open('settings') })
       })
       notifyRow.append(phone, mail)
-      void m.emailAlerts().then((st) => { if (!st) { mail.textContent = 'Email alerts (sign in)'; return } mail.dataset.on = st.on ? '1' : ''; mail.textContent = st.on ? 'Email alerts on' : 'Email alerts off'; if (st.on) { mail.classList.remove('ghost'); mail.classList.add('primary') } })
+      void Promise.all([m.emailAlerts(), m.gameAlerts()]).then(([st, prefs]) => {
+        if (!st) { mail.textContent = 'Email alerts (sign in)'; return }
+        mail.dataset.on = st.on ? '1' : ''
+        mail.textContent = st.on ? 'Email alerts on' : 'Email alerts off'
+        if (st.on) { mail.classList.remove('ghost'); mail.classList.add('primary') }
+        if (!prefs) return
+        const toggle = (key: 'updates' | 'twice', title: string) => {
+          const active = prefs[key]
+          const control = button(title + (active ? ' on' : ' off'), active ? 'primary' : 'ghost', async () => {
+            control.disabled = true
+            const saved = await m.gameAlerts({ key, on: !active })
+            if (!saved || saved[key] === active) { toast('Could not save alerts. Try again.'); control.disabled = false; return }
+            open('settings')
+          })
+          control.setAttribute('aria-pressed', String(active))
+          schedule.append(control)
+        }
+        if (st.ready && st.on) toggle('updates', 'Game emails')
+        toggle('twice', 'Twice daily')
+        schedule.append(para('Reminders run around 08:40 and 16:40 UTC. Turn on phone alerts or game emails to receive them. ' +
+          (st.ready && st.on ? 'Game emails include the latest release when you subscribe.' : st.ready ? 'Enable email alerts to choose game emails.' : 'Email delivery is currently unavailable.'), 'muted'))
+      })
     })
     const support = document.createElement('a')
     support.href = 'https://t.me/flowerflowchat'
@@ -1822,7 +1846,7 @@ export function mountUi(
       para('Keyboard', 'kicker'),
       para('WASD or arrows walk. Shift runs. Drag looks. Scroll zooms. E enters. Q and R turn your body. V switches first and third person in homes and places. M opens the map, H goes home, Enter chats, Esc closes this. On a phone, the camera key at the top right has the same moves.', 'muted'),
       para('Notifications', 'kicker'),
-      notifyRow,
+      notifyRow, schedule,
       para('Account', 'kicker'),
       accountRow,
       para('Sign-in stays until you sign out or delete the account. Reset only clears game progress.', 'muted'),

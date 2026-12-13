@@ -1141,6 +1141,12 @@
       "title": "Try the demo from the title screen",
       "body": "Tap 1-minute demo to look around without waiting for the 3D city to load.",
       "push": false
+    },
+    {
+      "id": "u1213-safety",
+      "title": "Learn to spot a rug pull",
+      "body": "Check Solana tokens with play money, try the 1-minute demo and read clearer Campus cards. Choose game emails and twice-daily reminders in Settings.",
+      "go": "panel:settings"
     }
   ]
 }
