@@ -1,6 +1,6 @@
 # NEAR hackathon entry: details
 
-The short version is in the [README](../README.md). This page has the full list of what was built in the window, both contracts and the verification notes.
+The short version is in the [README](../../README.md). This page has the full list of what was built in the window, both contracts and the verification notes.
 
 ## Built since 1 Nov 2026
 
