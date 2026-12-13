@@ -49,11 +49,12 @@ export default async function handler(req: Req, res: Res) {
   // Notifications: the push public key, and the one-click email opt-out link from an alert email.
   if (String(req.query?.op ?? '') === 'push-key') return res.status(200).json({ key: vapidKeys().pub })
   // A preview must never alert production users.
-  if (['news-ping', 'nudge'].includes(String(req.query?.op)) && process.env.VERCEL_ENV === 'preview') return res.status(403).json({ skipped: 'preview' })
+  if (req.query?.op === 'news-ping' && process.env.VERCEL_ENV === 'preview') return res.status(403).json({ skipped: 'preview' })
   if (String(req.query?.op ?? '') === 'news-ping') return res.status(200).json(await broadcastUpdate(db, String(req.query?.id ?? '')).catch(() => ({ skipped: 'error' })))
   // The daily come-back reminders (vercel.json cron). Two independent slots; ?dry=1 only counts who would get one.
   if (String(req.query?.op ?? '') === 'nudge') {
     if (!cronAuthorized(req.headers)) return res.status(401).json({ error: 'unauthorized' })
+    if (process.env.VERCEL_ENV === 'preview') return res.status(403).json({ skipped: 'preview' })
     return res.status(200).json(await nudgeLapsed(db, String(req.query?.dry ?? '') === '1', req.query?.slot === 'am' ? 'am' : 'pm').catch(() => ({ error: 'failed' })))
   }
   if (String(req.query?.op ?? '') === 'email-off') {
