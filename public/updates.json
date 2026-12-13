@@ -1135,6 +1135,12 @@
       "title": "Take the helm",
       "body": "See your character aboard the cruiser and follow the gates across the open bay. Back in town, stop at the McGrind terrace for coffee and the market board.",
       "push": false
+    },
+    {
+      "id": "u1213-demo",
+      "title": "Try the demo from the title screen",
+      "body": "Tap 1-minute demo to look around without waiting for the 3D city to load.",
+      "push": false
     }
   ]
 }

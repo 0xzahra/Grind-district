@@ -41,13 +41,16 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
   root.innerHTML = `
     <div class="en-shade" aria-hidden="true"></div>
     <div class="en-card">
-      <h1 class="en-title">
+      <div class="en-title">
         <span class="en-logo-wrap"><img class="en-logo" src="/brand/logo-new.webp" width="733" height="453" alt="Grind District" /><sup class="en-tm" aria-label="trademark" hidden>™</sup></span>
-      </h1>
-      <p class="en-head">Learn <em>Web3</em> in a 3D city</p>
+      </div>
+      <h1 class="en-head">Learn to spot a <em>rug pull</em> before it costs you.</h1>
+      <p class="en-sub">A free 3D city where you check real Solana tokens with play money — and walk out with a CV and a certificate. No wallet needed to start.</p>
+      <p class="en-counts">49 lessons · 6 worlds · 14 languages</p>
       ${SHOW_OLD_ONE_LINER ? '<p class="en-line">Live in a city, learn Web3 by doing, and walk out with a CV and a certificate to show for it.</p>' : ''}
       <div class="en-actions">
         <button type="button" class="en-play" id="play">Enter the City</button>
+        <a class="en-demo" href="/demo">1-minute demo</a>
       </div>
       <p class="en-account en-guest">Already have an account? <button type="button" class="en-signin">Sign in</button></p>
 
@@ -57,10 +60,9 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
     </div>
     <p class="en-company" data-no-i18n>${SHOW_TWO_LINE_CREDIT ? '<span class="en-copy">© 2026 ZU LABS LTD</span>A game by ZU LABS LTD, RC 10060779' : '© 2026 ZU LABS LTD, RC 10060779'}</p>
     <div class="en-stack">
-    <details class="en-more"><summary>More</summary><div class="en-options"><nav class="en-pills" aria-label="AI, MCP, CV and demo">
+    <details class="en-more"><summary>More</summary><div class="en-options"><nav class="en-pills" aria-label="AI, MCP and sample CV">
       <button type="button" class="en-pill en-pill-ai"><span class="en-pi" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 4v3M14 4v3M10 17v3M14 17v3M4 10h3M4 14h3M17 10h3M17 14h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span><b>AI agents &amp; MCP</b></button>
       <button type="button" class="en-pill en-pill-cv"><span class="en-pi" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 3h9l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm8 1.5V9h4.5zM8 12h8v1.5H8zm0 3h8v1.5H8z"/></svg></span><b>Sample CV</b></button>
-      <a class="en-pill" href="/demo?src=title"><span class="en-pi" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M9.5 7.2v9.6l7.6-4.8z"/></svg></span><b>Learn to play</b></a>
     </nav>
       <p class="en-links"><a href="/how-it-works">How it works</a><a class="en-quiz-link" href="/?classquiz">Class quiz</a></p>
     </div></details>

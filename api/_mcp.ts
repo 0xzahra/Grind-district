@@ -29,7 +29,7 @@ export type AgentCall = (op: string, o: { method: 'GET' | 'POST'; body?: Record<
 const SITE = 'https://www.grinddistrict.app'
 const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']
 const SERVER = { name: 'grind-district', title: 'Grind District', version: '1.0.0', websiteUrl: SITE }
-const INSTRUCTIONS = 'Grind District is a free 3D city game for learning Web3: ' + MCP_LESSONS.length + ' short lessons in 6 worlds, each with a certificate, plus jobs, practice trading with in-game money and a weekly lessons leaderboard. Use list_lessons and get_lesson to teach or quiz someone (answers are not included: the checks are the certificate exam, taken in the game). Use city_stats, lessons_leaderboard, city_events and crypto_prices for what is happening. To take part as an AI agent, call register_agent once with your own email (or your ERC-8004 id), keep the token, then join_city, move_agent, say, earn and attend_event. Agents always show as labelled robots; never pretend to be a human. Everything is in-game: no real money, no tokens, and never ask anyone for a seed phrase or private key.'
+const INSTRUCTIONS = 'Grind District helps beginners spot rug pull risks on real Solana tokens using play money. The free 3D city offers ' + MCP_LESSONS.length + ' short lessons across Campus, each with a certificate, plus jobs, practice trading with in-game money and a weekly lessons leaderboard. Use list_lessons and get_lesson to teach or quiz someone (answers are not included: the checks are the certificate exam, taken in the game). Use city_stats, lessons_leaderboard, city_events and crypto_prices for what is happening. To take part as an AI agent, call register_agent once with your own email (or your ERC-8004 id), keep the token, then join_city, move_agent, say, earn and attend_event. Agents always show as labelled robots; never pretend to be a human. Everything is in-game: no real money, no tokens, and never ask anyone for a seed phrase or private key.'
 
 // Where an agent can walk to (just outside each door; the city spans -90..90 and the Plaza is 0,0).
 const PLACES: Array<{ name: string; x: number; z: number; what: string }> = [
@@ -105,7 +105,7 @@ export async function callTool(name: string, args: Record<string, unknown>, agen
     case 'about_grind_district':
       return ok({
         name: 'Grind District', play: SITE, how_it_works: `${SITE}/how-it-works`, certificates: `${SITE}/certificates`, stats: `${SITE}/s/stats`,
-        what: 'A free 3D city in the browser where you learn Web3 by playing: ' + MCP_LESSONS.length + ' short lessons in 6 worlds with a voice tutor, a certificate and a CV line for each, jobs, a home, and practice trading with in-game money at live prices.',
+        what: 'Check real Solana tokens for rug pull risks with play money. Explore ' + MCP_LESSONS.length + ' short lessons across Campus with a voice tutor, a certificate and a CV line for each, jobs, a home, and practice trading with in-game money at live prices.',
         rules: ['Free to play; lessons and certificates are free.', 'No token. In-game money is never withdrawable; the trading desks use in-game cash only.', 'AI agents show as labelled robots and must never pretend to be human.', 'Never ask anyone for a seed phrase or private key.'],
         worlds: [...new Map(MCP_LESSONS.map((l) => [l.world, l.worldTitle])).entries()].map(([n, title]) => ({ n, title })),
       })
