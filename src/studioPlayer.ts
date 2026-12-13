@@ -190,7 +190,7 @@ export function studio(f:Film,o:Options){
   if(o.group)foot.append(btn('Group',()=>exit(()=>o.group!(()=>paint(i)))))
   if(o.onward)foot.append(btn('Next lesson',()=>exit(o.onward!)))
   if(o.certificate)foot.append(btn('Certificate',()=>exit(o.certificate!)))
-  const details=node('details','st-more');details.append(node('summary','','Notes'),node('p','',f.sources),node('p','','Practice only. No financial advice.'))
+  const details=node('details','st-more');details.append(node('summary','','Notes'),node('p','',f.sources),...(beat.level==='LIFE SKILLS'?[]:[node('p','','Practice only. No financial advice.')]))
   details.ontoggle=()=>{if(details.open)pause()}
   for(const [name,url] of readingFor(f.id)){
    const link=node('a','',name);link.href=url;link.rel='noopener noreferrer';link.target='_blank';details.append(link)

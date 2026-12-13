@@ -8,7 +8,9 @@ import { slotKey, addReputation } from './state.ts'
 import { speak, stopSpeaking } from './speech.ts'
 import { lifeArt, hasLifeArt } from './lifeArt.ts'
 
-type Card = { h: string; t: string }
+import type { Scene } from './studioNotes.ts'
+
+type Card = { h: string; scene: Scene; labels: string; t: string }
 type Q = { q: string; options: string[]; right: number; why: string }
 export type Extra = { id: string; title: string; icon: string; line: string; minutes: number; cards: Card[]; quiz: Q[]; turn: string; more?: string }
 
@@ -16,15 +18,15 @@ export const LIFE: Extra[] = [
   {
     id: 'growth', title: 'Growth and Career', icon: '📈', line: 'Stack skills, show proof, get noticed.', minutes: 6,
     cards: [
-      { h: 'Stack skills, do not chase one', t: 'Being in the top 25% at two or three things that fit together beats being average at ten. Writing plus Web3 plus community is a job. Pick the skill next to the one you have, not a random new one.' },
-      { h: 'Proof beats promises', t: 'Show what you did, not what you say you can do: a thread you wrote, a dashboard you built, a community you grew. One link to real work opens more doors than a long CV.' },
-      { h: 'Ask for feedback on purpose', t: 'Ask one person a month: "What is one thing I could do better?" Then thank them and change something they can see. People help those who visibly use their help.' },
-      { h: 'Find a mentor by being useful', t: 'Do not ask a stranger "Will you mentor me?". Read their work, try what they teach, and send a short note with your result. That is how mentors are made.' },
-      { h: 'Write your next step down', t: 'Where do you want to be in a year? Write the role, the skill it needs and the first small proof you can make this week. A goal on paper gets done far more often than one in your head.' },
+      { h: "Stack two skills", scene: 'venn', labels: 'Writing|A guide|Design', t: "Ada writes well. Her club needs a visual guide. She learns basic layout and combines both skills to make a one-page welcome guide." },
+      { h: "Give them something to open", scene: 'desk', labels: 'Problem|Sample|Link', t: "A client asks what Ada can do. She shares the guide with permission and explains how it helps new members find their first meeting." },
+      { h: "Ask for one edit", scene: 'chat', labels: 'Any trouble?|Tiny print|Fixed it!', t: "Ada asks a new member which part was confusing. The meeting time was hard to read. She enlarges it and sends the revision back." },
+      { h: "Start a mentor conversation", scene: 'chat', labels: 'I tried it|Here it is|Any tips?', t: "Ada tries a designer’s tip, then sends both versions. “Your tip helped me simplify this guide. What would you change next?”" },
+      { h: "Plan backwards", scene: 'steps', labels: 'One poster|Portfolio|Design role', t: "Ada wants a design role. She needs a portfolio. This Friday, she’ll make a poster and ask the club to test it." },
     ],
     quiz: [
-      { q: 'Which gets you hired faster?', options: ['Saying you are a fast learner', 'A link to something real you made', 'A longer list of courses'], right: 1, why: 'Proof of work speaks for you when you are not in the room.' },
-      { q: 'The best way to find a mentor?', options: ['Message ten people asking "mentor me?"', 'Use their advice, then send them your result', 'Wait to be discovered'], right: 1, why: 'Being useful and showing results is what turns a stranger into a mentor.' },
+      { q: 'Which gives a client evidence of your skills?', options: ['Saying you are a fast learner', 'A link to something real you made', 'A longer list of courses'], right: 1, why: 'Proof of work speaks for you when you are not in the room.' },
+      { q: 'You tried a designer’s tip. What could start a useful conversation?', options: ['Message ten people asking "mentor me?"', 'Use their advice, then send them your result', 'Wait to be discovered'], right: 1, why: 'Being useful and showing results is what turns a stranger into a mentor.' },
       { q: 'What is skill stacking?', options: ['Doing many unrelated courses', 'Being strong at a few skills that fit together', 'Listing every tool you have touched'], right: 1, why: 'Two or three skills that fit together make you rare.' },
     ],
     turn: 'In one line, what is the one skill you will build next, and the first proof you will make this week?',
@@ -32,14 +34,14 @@ export const LIFE: Extra[] = [
   {
     id: 'discipline', title: 'Discipline', icon: '🧭', line: 'Systems, not willpower.', minutes: 5,
     cards: [
-      { h: 'Willpower runs out; systems do not', t: 'Disciplined people are not stronger. They set things up so the right choice is the easy one: the gym bag packed the night before, the phone charging in another room, the lesson booked at the same hour every day.' },
-      { h: 'Design your room', t: 'Make good habits obvious and bad ones awkward. Book open on the desk. Snacks out of sight. Apps that eat your time logged out, off the home screen.' },
-      { h: 'Keep small promises to yourself', t: 'Every promise you keep to yourself, however small, builds trust in your own word. Start with promises you cannot fail: ten push-ups, one page, one lesson. Then grow them.' },
-      { h: 'Start in two minutes', t: 'Shrink any habit to a two-minute start: put on your shoes, open the document, read one card. Starting is the hard part; once you are moving, carrying on is easy.' },
-      { h: 'Discipline is freedom', t: 'The point is not to suffer. A few fixed routines free your head for what matters, and the results let you choose your life instead of reacting to it.' },
+      { h: "Set up the night before", scene: 'calendar', labels: 'Pack bag|Set alarm|Walk', t: "Tobi keeps missing workouts. Tonight he packs his bag and sets a reminder. Tomorrow’s plan is a five-minute walk after breakfast." },
+      { h: "Make the good choice easy", scene: 'desk', labels: 'Phone away|Book open|First page', t: "Tobi usually scrolls while he studies. He charges his phone across the room and leaves his book open at the next page." },
+      { h: "Keep a small promise", scene: 'steps', labels: 'One page|Repeat|Add a page', t: "Tobi promises himself one page after breakfast. Each time he follows through, he builds trust in his plan. He can add a page later." },
+      { h: "Give it two minutes", scene: 'timer', labels: 'Shoes on|Two minutes|Keep going?', t: "A whole workout feels like too much. Tobi puts on his shoes and walks for two minutes. Then he decides whether to continue." },
+      { h: "Make room for friends", scene: 'calendar', labels: 'Study|Walk|Free time', t: "When a friend calls, Tobi knows when he’s free. A regular study hour makes it easier to say yes to a game later." },
     ],
     quiz: [
-      { q: 'What makes a habit stick best?', options: ['More willpower', 'A setup that makes the right choice easy', 'Waiting until you feel motivated'], right: 1, why: 'Environment beats motivation, every day.' },
+      { q: 'What can help a new habit stick?', options: ['More willpower', 'A setup that makes the right choice easy', 'Waiting until you feel motivated'], right: 1, why: 'Environment beats motivation, every day.' },
       { q: 'You keep skipping workouts. A good first fix?', options: ['A 2-hour plan from tomorrow', 'Pack the bag tonight and start with 5 minutes', 'Buy expensive gear'], right: 1, why: 'Lower the start until it is impossible to skip.' },
       { q: 'Why keep tiny promises to yourself?', options: ['They do not matter', 'Each one builds trust in your own word', 'To post about them'], right: 1, why: 'Self-trust grows one kept promise at a time.' },
     ],
@@ -48,11 +50,11 @@ export const LIFE: Extra[] = [
   {
     id: 'consistency', title: 'Consistency', icon: '🔁', line: 'Never miss twice.', minutes: 5,
     cards: [
-      { h: 'Small and daily beats big and rare', t: 'Ten minutes a day is over 60 hours a year. One five-hour burst a month feels heroic but loses. The calendar rewards those who turn up.' },
-      { h: 'Never miss twice', t: 'Missing a day is life. Missing two is the start of a new habit: not doing it. When you slip, make the next day count, even at the smallest size.' },
-      { h: 'Have a minimum day', t: 'Decide the smallest version you will do on your worst day: one card, one paragraph, one walk round the block. The streak survives, and so does the identity.' },
-      { h: 'Make progress visible', t: 'A streak counter, ticks on a calendar, a jar of marbles. Seeing the chain makes you want to protect it. Your Campus streak is one of these.' },
-      { h: 'Review every week', t: 'Ten minutes each Sunday: what worked, what did not, what changes next week. Consistency is not doing the same thing forever; it is turning up and adjusting.' },
+      { h: "What ten minutes adds up to", scene: 'calendar', labels: '10 minutes|7 days|70 minutes', t: "Zainab sketches for ten minutes a day. After one week, that’s seventy minutes of practice. How much time could you set aside?" },
+      { h: "Recover after a gap", scene: 'calendar', labels: 'Monday|Missed Tue|Restart Wed', t: "On Tuesday, Zainab misses her sketch. On Wednesday, she draws one leaf. A missed day doesn’t erase Monday’s work." },
+      { h: "Pick a minimum day", scene: 'desk', labels: 'Busy day|One leaf|Done', t: "An exam is coming up. Zainab’s smallest version of practice is one leaf on a scrap of paper. That counts today." },
+      { h: "Make progress visible", scene: 'calendar', labels: 'Draw|Mark it|Look back', t: "Zainab marks each day she draws. Her calendar shows a pattern. Practice is easier on days when she carries a pencil." },
+      { h: "The Sunday review", scene: 'desk', labels: 'What worked?|What got in?|One change', t: "On Sunday, Zainab checks her week. She missed two bus rides without a pencil. For next week, she packs a spare." },
     ],
     quiz: [
       { q: 'You missed yesterday. Best move?', options: ['Give up, the streak is gone', 'Do today, even the minimum version', 'Wait for Monday to restart'], right: 1, why: 'Never miss twice: the next day matters most.' },
@@ -64,11 +66,11 @@ export const LIFE: Extra[] = [
   {
     id: 'psychology', title: 'Psychology of the Mind', icon: '🧠', line: 'Know the traps your brain sets.', minutes: 6,
     cards: [
-      { h: 'Losses hurt twice as much', t: 'Losing $100 feels about twice as bad as winning $100 feels good. That is why people hold losing trades too long, hoping to get back to even. Decide your exit before you enter.' },
-      { h: 'Fear of missing out', t: 'When everyone seems to be winning, your brain screams to jump in, usually at the top. Slow down: if it is real, it will still be real tomorrow. Scammers use this fear on purpose.' },
-      { h: 'You see what you already believe', t: 'Confirmation bias: we notice the news that agrees with us and skip the rest. Before a big decision, look for the best argument against it, on purpose.' },
-      { h: 'Sunk cost', t: 'Money or time already spent is gone whatever you do next. Ask only: "From here, is this still the best use of my next hour or dollar?"' },
-      { h: 'Name the feeling', t: 'Saying "I feel anxious" or "I feel greedy" out loud calms the brain\'s alarm and lets you think again. Pause, name it, breathe, then decide.' },
+      { h: "The break-even trap", scene: 'signal', labels: 'Entry|Down 40%|Reassess', t: "A practice token drops forty percent. Sam wants to hold until he breaks even. His entry price alone tells him nothing about what happens next." },
+      { h: "When the feed gets loud", scene: 'chat', labels: 'Buy now!|Who says?|Check later', t: "Everyone in the group seems to be winning. Sam feels left out. He closes the feed and checks the claims independently the next day." },
+      { h: "Test your favourite idea", scene: 'venn', labels: 'For|Evidence|Against', t: "Sam likes a project and keeps reading praise. To catch confirmation bias, he looks for the strongest evidence against his own view." },
+      { h: "The next hour", scene: 'timer', labels: 'Time spent|One hour|Best use?', t: "Sam has spent hours on a failing project. That time is gone. If he had one fresh hour, would he still choose this project?" },
+      { h: "Name the feeling", scene: 'energy', labels: 'Anxious|Breathe|Decide', t: "Sam says, “I’m anxious about losing.” Naming the feeling gives him a moment to breathe and check his plan before acting." },
     ],
     quiz: [
       { q: 'A coin you hold is down 40%. The trap is…', options: ['Holding only to "get back to even"', 'Deciding on fresh facts from today', 'Checking your plan'], right: 0, why: 'Loss aversion keeps people in bad positions; decide from here, not from your entry.' },
@@ -80,14 +82,14 @@ export const LIFE: Extra[] = [
   {
     id: 'procrastination', title: 'Beating Procrastination', icon: '⏳', line: 'It is a feeling, not laziness.', minutes: 5,
     cards: [
-      { h: 'It is about feelings', t: 'We put things off to escape a bad feeling: boredom, fear of doing it badly, not knowing where to start. Fix the feeling and the task moves.' },
-      { h: 'Find the next tiny action', t: '"Write the report" is foggy. "Open the file and write the title" is clear. Always ask: what is the very next physical step?' },
-      { h: 'Use a timer', t: 'Work for 25 minutes on one thing, then take a 5-minute break. Anyone can do 25 minutes. After four rounds, take a longer break.' },
-      { h: 'Remove the exits', t: 'Phone in another room, one tab open, notifications off. Procrastination needs an easy escape; take it away for the 25 minutes.' },
-      { h: 'Forgive and restart', t: 'People who forgive themselves for putting something off procrastinate less next time. Guilt makes the task feel worse. Say "fine, starting now" and go.' },
+      { h: "Find the uncomfortable bit", scene: 'chat', labels: 'I’m stuck|What hurts?|A bad draft', t: "Aisha keeps avoiding a report. She’s afraid the first draft will sound silly. She gives herself permission to write one messy sentence." },
+      { h: "Make the first action tiny", scene: 'desk', labels: 'Open file|Add title|First line', t: "“Finish the report” feels huge. Aisha opens the file and types a title. Now she has a clear next step, the first sentence." },
+      { h: "Try a focus sprint", scene: 'timer', labels: '25 minutes|One task|5 min break', t: "Aisha tries twenty-five minutes on one section, followed by a five-minute break. If that feels too long, she can start with less." },
+      { h: "Close the escape routes", scene: 'desk', labels: 'Mute alerts|One tab|Write', t: "Every alert takes Aisha away from her draft. She mutes notifications, closes spare tabs and keeps only the report in front of her." },
+      { h: "Restart at lunch", scene: 'timer', labels: 'Morning gone|Reset|25 minutes', t: "The morning slipped away. Aisha lets it go and starts a fresh twenty-five-minute timer after lunch. What could you restart today?" },
     ],
     quiz: [
-      { q: 'Why do we really procrastinate?', options: ['We are lazy', 'To avoid a bad feeling about the task', 'We have too much time'], right: 1, why: 'It is mood repair; deal with the feeling and the task moves.' },
+      { q: 'Why might Aisha keep avoiding her report?', options: ['We are lazy', 'To avoid a bad feeling about the task', 'We have too much time'], right: 1, why: 'It is mood repair; deal with the feeling and the task moves.' },
       { q: 'Your task feels huge. First step?', options: ['Wait for inspiration', 'Name the next tiny physical action', 'Plan everything perfectly'], right: 1, why: 'A clear tiny step beats a foggy big goal.' },
       { q: 'You wasted the morning. Best move?', options: ['Beat yourself up', 'Forgive it and start a 25-minute timer', 'Write the whole day off'], right: 1, why: 'Self-forgiveness makes the restart easier.' },
     ],
@@ -96,11 +98,11 @@ export const LIFE: Extra[] = [
   {
     id: 'listening', title: 'Listening', icon: '👂', line: 'Listen to understand, not to reply.', minutes: 5,
     cards: [
-      { h: 'Most people wait to talk', t: 'While the other person speaks, most of us are planning our answer. Try to listen only to understand. You will hear twice as much.' },
-      { h: 'Reflect it back', t: '"So you are saying the launch slipped because of the audit?" Repeating the point in your own words shows you heard and lets them correct you.' },
-      { h: 'Ask one more question', t: 'Before giving advice, ask one more: "What happened next?" or "What would help most?" The real issue often comes out in the second answer.' },
-      { h: 'Be easy with silence', t: 'After someone finishes, wait a beat. People often add the most important thing after a short pause.' },
-      { h: 'Your body listens too', t: 'Face them, phone away, nod, keep relaxed eye contact. People feel heard before they hear a word from you.' },
+      { h: "Listen for the problem", scene: 'chat', labels: 'We’re late|Go on…|Audit delay', t: "Femi hears, “The launch is late.” He almost jumps in with advice. He waits and learns that the team is still waiting for an audit." },
+      { h: "Check what you heard", scene: 'chat', labels: 'The audit?|Yes, Friday|What helps?', t: "“So the audit delayed the launch?” Femi checks his understanding, gives his friend room to correct him, then asks what would help." },
+      { h: "Ask one more question", scene: 'chat', labels: 'What next?|A message|I can help', t: "“What happened next?” His friend says customers are asking for an update. Now Femi can offer to help draft a message." },
+      { h: "Leave a little silence", scene: 'podium', labels: 'Listen|Pause|New detail', t: "His friend finishes speaking. Femi waits a moment. She adds one more detail. Customers need the update in two languages." },
+      { h: "Make attention visible", scene: 'chat', labels: 'Phone away|Face them|Nod', t: "Femi puts his phone away, turns towards his friend and nods. He follows her lead on eye contact so both feel comfortable." },
     ],
     quiz: [
       { q: 'A friend tells you about a problem. Best first reply?', options: ['Your own similar story', 'Reflect what they said and ask one more question', 'Instant advice'], right: 1, why: 'Understanding comes before advice.' },
@@ -112,15 +114,15 @@ export const LIFE: Extra[] = [
   {
     id: 'conversation', title: 'Conversation', icon: '💬', line: 'Easy talk with anyone.', minutes: 5,
     cards: [
-      { h: 'Open questions', t: 'Questions that start with how, what or why open people up: "How did you get into design?" Yes-or-no questions end the talk.' },
-      { h: 'Four safe topics', t: 'Family, work, free time and dreams. When the talk slows, move to the next one: "What do you do when you are not working?"' },
-      { h: 'Give a little, then ask', t: 'Share something small about yourself, then hand the talk back with a question. A conversation is a game of catch, not a speech.' },
-      { h: 'Remember and follow up', t: 'Use their name, remember one detail and bring it up next time: "How did the exam go?" People never forget someone who remembered.' },
-      { h: 'End well', t: 'Leave on a high: "I have loved hearing about your project. Let me not keep you; let\'s talk again." A clean ending makes the whole talk feel good.' },
+      { h: "Open the conversation", scene: 'chat', labels: 'What brings you?|Design|Tell me more', t: "At a campus event, Amaka asks, “What brought you here?” The answer gives her a natural way to ask about design." },
+      { h: "Keep a few topics ready", scene: 'desk', labels: 'Work|Free time|Dreams', t: "When talk slows, try another topic. Work, hobbies, dreams or family can help. Follow their comfort level and leave personal questions optional." },
+      { h: "Pass the conversation back", scene: 'chat', labels: 'I sketch|And you?|Photography', t: "Amaka shares one detail. “I sketch on my commute. What do you make for fun?” Now the other person has room to talk." },
+      { h: "Remember a detail", scene: 'chat', labels: 'Your exam?|I passed!|Congrats', t: "At the next meetup, Amaka remembers her new friend’s exam. “How did it go?” A small follow-up shows she was listening." },
+      { h: "End with care", scene: 'chat', labels: 'I need to go|Stay in touch?|Yes', t: "“I need to get to class. I enjoyed talking about design. Would you like to stay in touch?” Amaka leaves space for an honest answer." },
     ],
     quiz: [
       { q: 'Which question keeps a talk going?', options: ['"Do you like it here?"', '"What brought you to this event?"', '"Nice weather, right?"'], right: 1, why: 'Open questions invite stories.' },
-      { q: 'The talk has gone quiet. Easy next move?', options: ['Walk away', 'Switch to another of the four topics', 'Check your phone'], right: 1, why: 'Family, work, free time and dreams are always open.' },
+      { q: 'The talk has gone quiet. Easy next move?', options: ['Walk away', 'Switch to another of the four topics', 'Check your phone'], right: 1, why: 'Try a different topic and let them choose what to share.' },
       { q: 'What makes people remember you?', options: ['Talking about yourself', 'Remembering their detail and following up', 'Being the loudest'], right: 1, why: 'Being remembered starts with remembering.' },
     ],
     turn: 'Write one open question you could ask someone you meet today.',
@@ -128,11 +130,11 @@ export const LIFE: Extra[] = [
   {
     id: 'speaking', title: 'Public Speaking', icon: '🎤', line: 'One message, said clearly.', minutes: 6,
     cards: [
-      { h: 'One message', t: 'Before any talk, finish this sentence: "If they remember one thing, it is…". Everything else in the talk supports that one line.' },
-      { h: 'A simple shape', t: 'Point, reason, example, point again. "Save first. Because emergencies come. Last year my phone broke and I paid cash. So: save first." It works for one minute or twenty.' },
-      { h: 'Pause on purpose', t: 'A pause after a key line lets it land and makes you look calm. Replace "um" with silence; the audience hears confidence.' },
-      { h: 'Your voice is an instrument', t: 'Change your pace, volume and tone: slower and lower for the serious part, brighter for the story. A flat voice loses a room even with great words.' },
-      { h: 'Practise out loud', t: 'Rehearse standing up, out loud, three times, and record one on your phone. Nerves are just energy: breathe slowly, plant your feet, look at one friendly face.' },
+      { h: "One message for the room", scene: 'podium', labels: 'One idea|Save early|Remember', t: "David has sixty seconds to speak. If the audience remembers one thing, he wants it to be this. Start a small emergency fund." },
+      { h: "Give the idea a shape", scene: 'steps', labels: 'Point|Reason|Example', t: "David makes his point, explains why and gives an example. “My phone broke. My savings covered the repair.” Then he repeats his point." },
+      { h: "Use a pause", scene: 'podium', labels: 'Speak|Pause|Continue', t: "David loses his place. He pauses, breathes and returns to his main point. A little silence gives the audience time to think too." },
+      { h: "Let your voice change", scene: 'podium', labels: 'Slow down|Lift your tone|Soften', t: "David slows down for the key idea and brightens his voice for the story. Try saying the same sentence two different ways." },
+      { h: "Rehearse on your feet", scene: 'podium', labels: 'Stand|Record|Review', t: "David practises out loud three times, standing up. He records one run on his phone and listens for words he rushed." },
     ],
     quiz: [
       { q: 'What should you decide first?', options: ['Your slides', 'The one message they must remember', 'Your jokes'], right: 1, why: 'One clear message holds the talk together.' },
@@ -145,11 +147,11 @@ export const LIFE: Extra[] = [
   {
     id: 'temperament', title: 'Introvert, Extrovert, Ambivert', icon: '🔋', line: 'Know where your energy comes from, and grind your way.', minutes: 6,
     cards: [
-      { h: 'It is about energy, not shyness', t: 'An introvert recharges alone and tires after a lot of people. An extrovert recharges with people and tires when alone too long. An ambivert sits in between and leans either way depending on the day. Shy means nervous around people; it is different, and any type can be shy or confident.' },
-      { h: 'Most people are in between', t: 'Temperament is a scale, not two boxes. Most people are ambiverts. Nobody is better: each type has strengths, and each can learn the skills of the others. Knowing your type tells you how to plan your day, not what you can or cannot do.' },
-      { h: 'Introverts in crypto', t: 'Strengths: deep research, reading whitepapers and contracts, writing long threads, building, analysing on-chain data, calm decisions in a panic. Watch out: staying invisible. Your work speaks only if people see it, so post it, and pick small groups or text over big calls.' },
-      { h: 'Extroverts in crypto', t: 'Strengths: community management, Spaces and events, partnerships, business development, getting a room excited. Watch out: hype. Energy from the crowd can turn into FOMO and loud calls you have not checked. Build a habit of quiet research before you speak.' },
-      { h: 'Ambiverts, and everyone: plan your energy', t: 'Ambiverts can switch: a research morning, a Spaces evening. Whatever you are, plan your grind around your battery: deep work when you are fresh, people time when you have energy for it, and real rest. Burnout hits every type. Crypto runs all day, every day; you do not have to.' },
+      { h: "Where do you recharge?", scene: 'energy', labels: 'Quiet time|Recharge|Company', t: "After a busy event, Nneka wants quiet. Musa wants company. Introversion and extroversion describe tendencies in how we recharge. Shyness is a different question." },
+      { h: "A scale with room to move", scene: 'energy', labels: 'Solo|A mix|Together', t: "You might enjoy a lively workshop and still need a quiet evening. Some people call that mix being an ambivert. Your needs can change." },
+      { h: "Share quiet work", scene: 'desk', labels: 'Research|Chart|Publish', t: "Nneka enjoys quiet research. She turns her findings into a chart and shares a short write-up. People can discover her work without a live talk." },
+      { h: "Check the crowd’s claims", scene: 'chat', labels: 'Great pitch!|Evidence?|Check first', t: "Musa loves the excitement of a live discussion. Before trusting a token pitch, he checks the contract, liquidity and team away from the crowd." },
+      { h: "Plan around your energy", scene: 'calendar', labels: 'Research|Meetup|Rest', t: "Nneka schedules research when she feels fresh, a meetup later and time to rest. Which task fits your energy right now?" },
     ],
     quiz: [
       { q: 'What really separates introverts from extroverts?', options: ['Introverts are shy, extroverts are confident', 'Where they get their energy: alone, or with people', 'Introverts are smarter'], right: 1, why: 'It is about how you recharge. Shyness is a separate thing.' },
@@ -161,11 +163,11 @@ export const LIFE: Extra[] = [
   {
     id: 'ethics', title: 'High Class and Ethics', icon: '🤝', line: 'Integrity is the real luxury.', minutes: 6,
     cards: [
-      { h: 'Integrity when nobody watches', t: 'Class is how you act when nobody is looking: returning extra change, not taking credit for others\' work, keeping secrets you were trusted with.' },
-      { h: 'Keep your word, and your time', t: 'Turn up when you said, do what you said, and say early when you cannot. Being reliable is rarer than being talented, and people pay for it.' },
-      { h: 'Honest in business', t: 'Never fake numbers, volume or reviews, and say clearly when you are paid to promote something. In Web3 a reputation takes years to build and one dishonest post to lose.' },
-      { h: 'Respect everyone the same', t: 'How you treat the cleaner, the waiter and the new intern says more about you than how you treat the boss. Learn names, say thank you, look people in the eye.' },
-      { h: 'Give credit, take blame', t: 'Share credit in public and take responsibility for mistakes straight away. Leaders who do this get loyalty money cannot buy.' },
+      { h: "When nobody is looking", scene: 'chat', labels: 'Extra change|Tell them|Return it', t: "The cashier gives Kemi too much change. Nobody else notices. She points it out and returns the extra money." },
+      { h: "Tell them before you’re late", scene: 'chat', labels: 'Running late|New time?|Agreed', t: "Kemi will miss a meeting. She tells her teammate early, apologises and asks whether a later time works. Then she keeps the new appointment." },
+      { h: "Make sponsorship clear", scene: 'desk', labels: 'Paid post|Disclose|Real results', t: "A project pays Kemi to post. She labels the promotion clearly at the start and uses only results she can support. No invented reviews." },
+      { h: "Respect every role", scene: 'chat', labels: 'Good morning|Thank you|See you', t: "Kemi greets the cleaner, the intern and the manager with the same care. She learns their names and thanks each person for their help." },
+      { h: "Share credit in public", scene: 'podium', labels: 'Name the team|Own mistakes|Fix them', t: "Her teammate’s idea wins the pitch. Kemi credits him in front of the room. When she spots her own error, she names it and corrects it." },
     ],
     quiz: [
       { q: 'You are paid to post about a project. The ethical move?', options: ['Post as if it were your own idea', 'Say clearly it is a paid promotion', 'Post and delete later'], right: 1, why: 'Disclosure keeps your followers\' trust, and in many places it is the law.' },
@@ -214,7 +216,7 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
 type SpeechRec = { lang: string; interimResults: boolean; maxAlternatives: number; start: () => void; stop: () => void; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onerror: (() => void) | null; onend: (() => void) | null }
 
 /** Reflection after the inline decisions. Only a finished lesson can award reputation. */
-export function lifeLesson(x: Extra, h: H, onBack: () => void, missed: number): HTMLElement {
+export function lifeLesson(x: Extra, h: H, onBack: () => void, missed: number, next?: () => void): HTMLElement {
   const root = el('div', 'soc xl')
   // Your turn: a line you type or say. Zahra answers it; nothing is graded or sent anywhere.
   const card = el('div', 'et-card'); card.append(el('p', 'mc-card-h', 'Your turn'), el('p', 'soc-card-t', x.turn))
@@ -251,6 +253,7 @@ export function lifeLesson(x: Extra, h: H, onBack: () => void, missed: number): 
   }))
   row.append(h.button('Skip', 'ghost', () => { doneMsg(); onBack() }))
   root.append(row)
+  if (next) row.append(h.button('Finish & watch next ↑', 'primary', () => { doneMsg(); next() }))
   if (x.more) root.append(h.para(x.more, 'muted'))
   if (x.id === 'ethics' && h.etiquette) root.append(h.button('Open the Etiquette House classes', 'ghost', () => h.etiquette!()))
   return root
@@ -261,13 +264,13 @@ export function lifeList(h: H, open: (x: Extra) => void): HTMLElement {
   const box = el('div', 'soc')
   const d = lifeDone()
   const sec = el('div', 'et-sec'); sec.append(el('h4', 'soc-h', 'Life skills'), el('span', 'et-sec-tag free', `${d.length}/${LIFE.length}`))
-  box.append(sec, h.para('Free. Career, habits, mind, people and speaking, with recordings where available. Earn reputation.', 'et-lead'))
+  box.append(sec, h.para('Swipe through short videos, listen to Zahra and try a decision. Finish a lesson to earn reputation.', 'et-lead'))
   const grid = el('div', 'et-grid')
   for (const x of LIFE) {
     const passed = d.includes(x.id)
     const tile = el('button', `et-tile${passed ? ' passed' : ''}`); tile.type = 'button'
     tile.append(hasLifeArt(x.id) ? lifeArt(x.id) : el('span', 'xl-ico', x.icon), el('span', 'et-t', x.title), el('span', 'et-s', x.line))
-    const meta = el('span', 'et-meta'); if (passed) meta.append(el('span', 'et-chip done', '✓ Passed')); meta.append(el('span', 'et-min', `${x.minutes} min`))
+    const meta = el('span', 'et-meta'); if (passed) meta.append(el('span', 'et-chip done', '✓ Passed')); meta.append(el('span', 'et-min', `▶ ${x.cards.length} clips`))
     tile.append(meta)
     tile.addEventListener('click', () => open(x))
     grid.append(tile)

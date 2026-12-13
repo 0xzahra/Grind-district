@@ -1168,6 +1168,13 @@
       "body": "Pause a lesson, drag the timeline to replay a moment, jump ahead five seconds or choose a speed from 0.5× to 2×.",
       "go": "panel:learn",
       "push": false
+    },
+    {
+      "id": "u1213-life-videos",
+      "title": "Life skills in motion",
+      "body": "Open Life skills in the menu to watch 50 short clips with Zahra. Practise a pitch, get back on track after a break or try a better way to listen.",
+      "go": "panel:learn",
+      "push": false
     }
   ]
 }

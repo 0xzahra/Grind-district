@@ -52,7 +52,88 @@ export function illustrate(g:G,beat:Beat,seconds:number,index:number) {
   box(x-76,y-75,152,166,22,'#04131a66');box(x-76,y-83,152,166,22,turn===i?mint:sky)
   for(let k=0;k<3;k++){box(x-51,y-48+k*40,102,26,7,dark);dot(x+32,y-35+k*40,5,k===turn?gold:mint)}
  }
- if(scene==='wire'||scene==='chain'){
+ if(scene==='calendar'){
+  // Days fill in from left to right. Wednesday can still count after a missed Tuesday.
+  const gap=b==='Missed Tue'
+  box(99,71,522,296,25,dark);box(99,60,522,294,25,white)
+  box(99,60,522,68,20,sky);box(99,107,522,21,0,sky)
+  for(const x of [154,566])box(x-7,42,14,40,7,gold)
+  txt('THIS WEEK',360,95,26,white)
+  for(let j=0;j<7;j++){
+   const x=147+j*71,y=228,missed=gap&&j===1,k=ease((p*8-j)*1.6)
+   txt('MTWTFSS'[j]!,x,164,23,ink)
+   box(x-29,y-29,58,58,14,missed?'#fbd3c0':k?mint:'#dce6e7')
+   if(missed)line(x-9,y,x+9,y,ink)
+   else if(k){line(x-14,y,x-4,y+10*k,ink,6);line(x-4,y+10*k,x+14*k,y-11*k,ink,6)}
+  }
+  txt(a==='10 minutes'?Math.min(7,Math.floor(p*8)+1)*10+' min':[a,b,c][turn]!,360,304,30,ink,430)
+ }else if(scene==='desk'){
+  // The current action is written and checked off on a notebook.
+  person(122,392,1,1.12,mint)
+  box(243,58,397,318,26,dark);box(243,47,397,315,26,white)
+  for(let j=0;j<7;j++)box(232,83+j*39,36,11,5,gold)
+  for(const [j,label] of [a,b,c].entries()){
+   const y=117+j*83,k=ease((p*3-j)*1.9)
+   box(286,y-18,36,36,9,k?mint:'#d9e2e3')
+   if(k){line(294,y,303,y+8*k,ink,5);line(303,y+8*k,314,y-8*k,ink,5)}
+   txt(label,465,y,29,ink,235)
+   line(338,y+29,591,y+29,'#d3dfe2',3)
+  }
+  const u=596,v=126+turn*83+wave*6
+  line(u,v,u+30,v-58,gold,16);dot(u,v,6,ink);line(u+27,v-52,u+34,v-64,ink,15)
+ }else if(scene==='timer'){
+  const cx=340,cy=205,angle=p*Math.PI*2-Math.PI/2
+  dot(cx,cy,166,dark);dot(cx,cy,148,ink)
+  g.beginPath();g.arc(cx,cy,147,-Math.PI/2,angle);g.strokeStyle=mint;g.lineWidth=12;g.stroke()
+  for(let j=0;j<12;j++){
+   const r=j*Math.PI/6
+   dot(cx+122*Math.sin(r),cy+122*Math.cos(r),j%3?3:6,white)
+  }
+  line(cx,cy,cx+99*Math.cos(angle),cy+99*Math.sin(angle),gold,8)
+  dot(cx,cy,12,gold)
+  box(239,238,202,49,16,dark);txt([a,b,c][turn]!,cx,263,25,white,182)
+  person(587,393,-1,.86,mint)
+ }else if(scene==='energy'){
+  if(b==='Breathe'){
+   for(let j=3;j>=1;j--)dot(360,203,61+j*(31+8*wave),mint+'33')
+   dot(360,203,80+wave*14,mint)
+   txt(Math.cos(2*Math.PI*p)>=0?'Inhale':'Exhale',360,203,29,dark)
+  }else{
+   person(113,391,1,1.01,mint);person(602,391,-1,1.01,gold)
+   box(222,134,269,130,22,white);box(489,171,17,57,6,white);box(233,145,247,108,14,ink)
+   for(let j=0;j<5;j++)box(244+46*j,155,40,88,6,j<1+Math.round(2+2*wave)?mint:sky)
+   txt([a,b,c][turn]!,360,310,28,white,260)
+  }
+ }else if(scene==='podium'){
+  // A stage, a speaker and a sound trace with a deliberate rest.
+  g.beginPath();g.moveTo(300,0);g.lineTo(418,0);g.lineTo(585,390);g.lineTo(132,390);g.closePath()
+  g.fillStyle=gold+'30';g.fill()
+  person(326,381,1,1.05,mint)
+  box(241,304,224,93,10,dark);box(221,283,264,28,9,gold)
+  line(430,278,448,205,white,6);line(448,205,406,181,white,6)
+  line(416,185,398,175,dark,19);dot(393,172,13,gold)
+  const rest=b==='Pause'&&turn===1
+  for(let j=0;j<11;j++){
+   const h=rest?2:6+Math.abs(Math.sin(j*.72+p*26))*Math.sin((j+1)*Math.PI/12)*(beat.heading.includes('voice')?[18,62,28][turn]!:44)
+   line(488+j*16,160-h,488+j*16,160+h,mint,8)
+  }
+  if(rest)txt('Pause',568,109,24,gold)
+  for(let j=0;j<9;j++)dot(43+j*80,427+6*Math.sin(p*6.28+j),38,dark)
+ }else if(scene==='signal'){
+  const values=[100,94,96,79,84,69,60]
+  for(const v of [100,80,60]){
+   const y=89+(100-v)*5.8
+   line(124,y,632,y,'#ffffff40',3);txt(String(v),75,y,22)
+  }
+  const point=Math.min(6,p*9)
+  for(let j=1;j<=Math.ceil(point);j++){
+   const k=Math.min(1,point-j+1),v=values[j-1]!,u=v+(values[j]!-v)*k
+   const x=131+(j-1)*80,y=89+(100-v)*5.8
+   line(x,y,x+80*k,89+(100-u)*5.8,u>v?mint:'#ff9487',7)
+  }
+  if(point>=6){dot(611,321,11,gold);txt('−40%',579,263,30,gold)}
+  txt('Practice price',360,387,23)
+ }else if(scene==='wire'||scene==='chain'){
   const link=scene==='chain'
   for(let i=0;i<2;i++)line(170+220*i,210,329+220*i,210,'#ffffff80',5)
   if(link){[140,360,580].forEach(stage)}
@@ -113,7 +194,7 @@ export function illustrate(g:G,beat:Beat,seconds:number,index:number) {
    const bars=a==='₦30k prize'?[300,40,260]:[220,84,162]
    ;[a,b,c].forEach((s,i)=>{const x=106+i*174,h=(steps?73+i*78:bars[i]!)*(.6+.4*ease(seconds*1.8-i*.43))
     box(x,365-h,148,h,12,i===turn?gold:mint);txt(s,x+74,Math.min(338,365-h/2),21,dark,132)
-    if(steps&&i===turn)person(x+72,362-h,1,.46,white)
+    if(steps&&i===turn)person(x+72,362-h,1,.43,white)
     if(!steps)dot(x+74,335-h+wave*6,12,gold)})
    if(!steps)txt('Illustration · no live prices',360,400,20)
   }

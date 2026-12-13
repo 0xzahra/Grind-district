@@ -755,9 +755,11 @@ export function mountUi(
     const showExtra = (x: (typeof LIFE)[number]) => {
         leaveLesson()
         const film = filmFor(x.id)!
+        const next = LIFE[LIFE.indexOf(x)+1]
         body.replaceChildren(studio(film, {
           back: showList, leave: close,
-          finish: (_, missed) => body.replaceChildren(lifeLesson(x, { para, button, finish: (m) => finish(m), etiquette: () => open('society') }, showList, missed.size))
+          onward: next ? () => showExtra(next) : undefined,
+          finish: (_, missed) => body.replaceChildren(lifeLesson(x, { para, button, finish: (m) => finish(m), etiquette: () => open('society') }, showList, missed.size, next ? () => showExtra(next) : undefined))
         }))
         body.scrollTop = sheet.scrollTop = 0
         body.closest('.sheet-card')?.scrollTo(0, 0)

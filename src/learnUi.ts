@@ -141,7 +141,7 @@ export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () =>
   if (extra) {
     const unit = h('details', 'lx-unit lx-world lx-life') as HTMLDetailsElement
     const sum = h('summary', 'lx-unit-sum'); const uh = h('div', 'lx-unit-h'); const ut = h('div')
-    ut.append(h('small', '', 'Extra lessons · free'), h('b', '', 'Life skills'), h('small', 'lx-badge', 'Career, habits, mind, people and speaking · reputation'))
+    ut.append(h('small', '', 'Extra lessons · free'), h('b', '', 'Life skills'), h('small', 'lx-badge', 'Watch short videos · practise · earn reputation'))
     uh.append(h('span', 'xl-ico big', '🌱'), ut, h('span', 'lx-chev')); sum.append(uh); unit.append(sum, selling(), extra)
     root.append(unit)
   }
