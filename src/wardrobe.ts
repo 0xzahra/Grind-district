@@ -24,6 +24,7 @@ export const PIECES: Piece[] = [
   { id: 'free-bomber', slot: 'look', label: 'Bomber & hoodie', usd: 0, hex: 0x2b2f2c, for: 'gent', figure: 'man3' },
   { id: 'free-office', slot: 'look', label: 'Charcoal office suit', usd: 0, hex: 0x33363b, for: 'gent', figure: 'man4' },
   { id: 'free-kurta', slot: 'look', label: 'White kurta & kufi', usd: 0, hex: 0xe9e2d4, for: 'gent', figure: 'kurta' },
+  { id: 'free-hoodie', slot: 'look', label: 'Midnight hoodie & jeans', usd: 0, hex: 0x292f42, for: 'lady', figure: 'woman3', palette: { top: 0x292f42, bottom: 0x495772 } },
   { id: 'free-blouse', slot: 'look', label: 'Pink shirt & jeans', usd: 0, hex: 0xd98aa0, for: 'lady', figure: 'woman3' },
   { id: 'free-dress', slot: 'look', label: 'Knit dress & boots', usd: 0, hex: 0x5a3a2c, for: 'lady', figure: 'woman4' },
   { id: 'free-trouser-suit', slot: 'look', label: 'Trouser suit', usd: 0, hex: 0x1f2227, for: 'lady', figure: 'woman1' },

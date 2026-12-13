@@ -186,7 +186,7 @@ export function grindCafe(cx: number, cz: number, many: boolean): Built {
  * McGrind's patio: green-and-white parasols over tables either side of the door, with people eating, and a few
  * friends chatting by the A-boards. The door at (doorX, doorZ) stays clear.
  */
-export function mcgrindPatio(doorX: number, doorZ: number, many: boolean): Built {
+export function mcgrindPatio(doorX: number, doorZ: number, many: boolean, covered = false): Built {
   const group = new THREE.Group(); group.name = 'mcgrind-patio'
   const parts: Parts = new Map()
   const steel = std(0x1f2a26, 0.45, 0.6), top = std(0xf4f1ea, 0.5), seat = std(0x0f7a48, 0.6), food = std(0xe2a24a, 0.6), cup = top
@@ -196,8 +196,8 @@ export function mcgrindPatio(doorX: number, doorZ: number, many: boolean): Built
   const obstacles: Obstacle[] = []
   for (const [tx, tz] of tables) {
     box(parts, top, 0.9, 0.04, 0.9, tx, 0.74, tz); cyl(parts, steel, 0.04, 0.04, 0.72, tx, 0.02, tz, 8); box(parts, steel, 0.6, 0.03, 0.6, tx, 0, tz)
-    cyl(parts, steel, 0.025, 0.025, 2.3, tx, 0, tz, 6)
-    put(parts, canvas, new THREE.ConeGeometry(1.35, 0.5, 8, 1, true), tx, 2.35, tz)
+    if (!covered) cyl(parts, steel, 0.025, 0.025, 2.3, tx, 0, tz, 6)
+    if (!covered) put(parts, canvas, new THREE.ConeGeometry(1.35, 0.5, 8, 1, true), tx, 2.35, tz)
     box(parts, food, 0.18, 0.08, 0.18, tx - 0.15, 0.78, tz); cyl(parts, cup, 0.05, 0.04, 0.14, tx + 0.2, 0.78, tz + 0.1, 10)
     for (const s of [-1, 1]) {
       const sz = tz + s * 0.75
@@ -205,15 +205,57 @@ export function mcgrindPatio(doorX: number, doorZ: number, many: boolean): Built
       for (const [dx, dz] of [[-0.18, -0.17], [0.18, -0.17], [-0.18, 0.17], [0.18, 0.17]]) box(parts, steel, 0.035, 0.43, 0.035, tx + dx!, 0, sz + dz!)
       seated.push({ x: tx, z: sz, yaw: s > 0 ? Math.PI : 0 })
     }
-    obstacles.push({ kind: 'circle', x: tx, z: tz, r: 1.05 })
+    obstacles.push({ kind: 'box', x: tx, z: tz, hx: 0.45, hz: 0.45 })
+    for (const side of [-1, 1]) obstacles.push({ kind: 'box', x: tx, z: tz + side * 0.75, hx: 0.23, hz: 0.23 })
   }
   build(parts, group)
   const people = new THREE.Group(); people.name = 'mcgrind-patio-people'; group.add(people)
   hallCrowd(people, seated, [...ATTENDEES.slice(0, 2), ...STUDENTS.slice(2, 4)], { cap: many ? seated.length : 3, seatY: 0.45 })
   // Friends chatting outside, and one reading the hiring board.
-  hallCrowd(people, [{ x: doorX + 2.2, z: doorZ + 3.2, yaw: 2.36 }, { x: doorX + 3.0, z: doorZ + 2.4, yaw: -0.79 }, { x: doorX + 6.4, z: doorZ + 1.0, yaw: -Math.PI / 2 }], STUDENTS.slice(1, 4), { cap: many ? 3 : 2, pose: 'stand' })
+  hallCrowd(people, [{ x: doorX + 2.2, z: doorZ + 3.2, yaw: 2.36 }, { x: doorX + 3.0, z: doorZ + 2.4, yaw: -0.79 }, { x: doorX + (covered ? 4.2 : 6.4), z: doorZ + 1.0, yaw: -Math.PI / 2 }], STUDENTS.slice(1, 4), { cap: many ? 3 : 2, pose: 'stand' })
   obstacles.push({ kind: 'circle', x: doorX + 2.6, z: doorZ + 2.8, r: 0.6 })
   return { group, obstacles, people }
+}
+
+/** One continuous dining room from the restaurant's east wall to the end of the old terrace.
+ * The two openings on the plaza side are wide enough to walk between the tables. */
+export function mcgrindDining(many: boolean): Built {
+  const room = mcgrindPatio(-15, -54.1, many, true)
+  const parts: Parts = new Map()
+  const steel = std(0x143b31, 0.35, 0.5), wood = std(0xa77349, 0.65)
+  const warm = new THREE.MeshBasicMaterial({ color: 0xffebaf })
+  const glass = new THREE.MeshStandardMaterial({ color: 0x87e1e4, roughness: 0.18, transparent: true, opacity: 0.26, depthWrite: false })
+  // Roof, timber soffit, fascia and a continuous ribbon of warm light.
+  box(parts, steel, 15.4, 0.32, 10.1, -16, 4.44, -51.65)
+  box(parts, wood, 15.1, 0.12, 9.8, -16, 4.32, -51.65)
+  box(parts, warm, 15.2, 0.07, 0.06, -16, 4.5, -46.56)
+  const wall = (x: number, z: number, w: number, d: number, mat: THREE.Material) => {
+    box(parts, mat, w, 4.32, d, x, 0, z)
+    room.obstacles.push({ kind: 'box', x, z, hx: w / 2, hz: d / 2 })
+  }
+  wall(-16.25, -56.4, 14.5, 0.16, wood)
+  wall(-9, -51.8, 0.1, 9.2, glass)
+  wall(-23.45, -48.35, 0.1, 2.3, glass)
+  for (const x of [-23.35, -21.3, -18.4, -16.3, -14.2, -12.1, -9.05]) {
+    wall(x, -47.2, 0.14, 0.16, steel)
+    box(parts, steel, 0.08, 0.9, 0.08, x, 3.42, -52)
+    cyl(parts, warm, 0.12, 0.32, 0.25, x, 3.2, -52)
+  }
+  wall(-22.32, -47.2, 2, 0.08, glass)
+  wall(-15.25, -47.2, 6.2, 0.08, glass)
+  // Brass lettering over the walk-in bay, aligned with the menu interaction.
+  const fascia = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 0.8), new THREE.MeshBasicMaterial({ map: tex(1024, 128, (g) => {
+    g.fillStyle = '#09392e'; g.fillRect(0, 0, 1024, 128)
+    g.fillStyle = '#eac88a'; g.fillRect(0, 123, 1024, 5)
+    cupMark(g, 88, 62, 84, '#33f19c')
+    g.fillStyle = '#fff4d6'; g.font = `700 66px ${FONT}`; g.textBaseline = 'middle'
+    g.fillText('McGRIND   /   TERRACE', 166, 66, 815)
+  }), toneMapped: false }))
+  fascia.position.set(-19.85, 4.09, -46.51)
+  fascia.userData.ghost = true
+  room.group.add(fascia)
+  build(parts, room.group)
+  return room
 }
 
 /**

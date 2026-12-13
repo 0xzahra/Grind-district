@@ -4,6 +4,7 @@ import './style.css'
 // Panel theme (Settings > Theme): applied before anything paints, so there is no flash of the other theme.
 try { if (localStorage.getItem('gd.ui') === 'light') document.documentElement.dataset.ui = 'light' } catch { /* private mode: dark */ }
 import './glass.css'
+import './cityUI.css'
 // The game's typeface: the system face on Apple devices (San Francisco), and Inter, the open typeface drawn to
 // the same model, everywhere else. Bundled, so Android and Windows see the same clean letters.
 import '@fontsource-variable/inter/index.css'
@@ -20,8 +21,6 @@ import { resumeMusicOnFirstTap } from './music.ts'
 import { languagePicker, startI18n } from './i18n.ts'
 
 watchUpdates()
-// Languages: the picker sits at the top of the title card (Settings has the same switch).
-document.getElementById('menu-panel')?.prepend(languagePicker('lang-pick lang-title'))
 startI18n()
 // The theme starts with the first tap on the title screen and carries on into the city.
 resumeMusicOnFirstTap()
@@ -66,9 +65,12 @@ function must<T extends Element>(selector: string): T {
 }
 
 const menu = must<HTMLElement>('#menu')
+mountEntry({ enter: () => { void begin() }, signedIn: hasAccountSession })
+document.getElementById('entry')?.prepend(languagePicker('lang-pick lang-title'))
 const play = must<HTMLButtonElement>('#play')
 const menuNote = must<HTMLParagraphElement>('#menu-note')
 let opening = false
+let retriedLaunch = false
 let stopPreview: () => void = () => {}
 
 function revealCity() {
@@ -96,7 +98,7 @@ async function begin() {
   performance.mark('gd:frames')
 
   let shown = false
-  let attempts = 0
+  let tryingFlat = false
   let watchdog = 0
   const reveal = () => { shown = true; window.clearTimeout(watchdog); revealCity() }
 
@@ -119,7 +121,9 @@ async function begin() {
   }
 
   const flatFallback = async (why: unknown) => {
-    if (shown) return
+    if (shown || tryingFlat) return
+    tryingFlat = true
+    window.clearTimeout(watchdog)
     console.error('[grind] 3D city failed to open; trying overhead map.', why)
     try {
       await openFlat()
@@ -127,19 +131,23 @@ async function begin() {
     } catch (error) {
       console.error('[grind] Overhead map failed.', error)
     }
-    attempts += 1
-    if (attempts <= 1) {
-      try { sessionStorage.setItem('gd.autoEnter', '1') } catch { /* */ }
-      menuNote.textContent = 'Opening again…'
-      location.reload()
-      return
+    // Carry the retry across navigation. A local attempt counter resets on every reload.
+    if (!retriedLaunch && navigator.onLine) {
+      try {
+        sessionStorage.setItem('gd.autoEnter', '1')
+        menuNote.textContent = 'Opening again…'
+        location.reload()
+        return
+      } catch { /* No session storage. Leave retry in the player's hands. */ }
     }
     opening = false
     play.disabled = false
-    play.textContent = 'Enter the district'
+    play.textContent = hasAccountSession() ? 'Continue' : 'Enter the City'
     menu.hidden = false
     document.getElementById('menu')?.classList.add('menu-fallback')
-    menuNote.textContent = 'Could not open the 3D city. Tap Enter to try the map view again.'
+    menuNote.textContent = 'The city could not load. Check your connection and try again.'
+    play.textContent = 'Try again'
+    play.addEventListener('click', (event) => { event.stopImmediatePropagation(); location.reload() }, { capture: true, once: true })
   }
 
   watchdog = window.setTimeout(() => { void flatFallback(new Error('timeout')) }, 45000)
@@ -232,7 +240,8 @@ if (matchMedia('(pointer: coarse)').matches) {
 // Fetch the city while the title card is up: its code, the walking animations and the ground textures, so
 // tapping Continue opens the district without waiting on a download. Low priority, after the card has painted.
 const prefetchCity = () => {
-  if (opening) return
+  const network = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection
+  if (opening || network?.saveData || /(^|-)2g$/.test(network?.effectiveType ?? '')) return
   void import('./main.ts').catch(() => undefined)
   void import('./assets.ts').catch(() => undefined)
   for (const u of ['/models/figures/r2/motion-m.glb', '/models/figures/r2/motion-f.glb', '/tex/nature/grass_t.webp', '/tex/nature/pavers_t.webp', '/tex/nature/wood_t.webp', '/tex/sky.hdr', '/tex/nature/asphalt.webp', '/tex/nature/grass.webp', '/tex/nature/leaves.webp', '/tex/nature/brick.webp']) {
@@ -276,17 +285,15 @@ startJourney()
 startTracking()
 
 mountMenu(() => { void begin() })
-mountEntry({ enter: () => { void begin() }, signedIn: hasAccountSession })
+window.dispatchEvent(new Event('gd:ready'))
 
 // After a WebGL failure reload: auto-retry enter once (no dead-end "city could not open").
 try {
   if (sessionStorage.getItem('gd.autoEnter') === '1') {
+    retriedLaunch = true
     sessionStorage.removeItem('gd.autoEnter')
     const note = document.getElementById('menu-note')
     if (note) note.textContent = 'Opening again…'
     window.setTimeout(() => { void begin() }, 280)
   }
 } catch { /* private mode */ }
-
-const focusHome = document.querySelector<HTMLButtonElement>('#menu-create') ?? document.querySelector<HTMLButtonElement>('#menu-signin') ?? play
-focusHome.focus()

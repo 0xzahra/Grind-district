@@ -219,12 +219,26 @@ ok(r.o.code === 400 && /Base only/.test(String(r.o.body.error)), 'NEAR minting i
   const { COURSES } = await import('../src/courses.ts')
   const mirror = COURSES.every((c) => JSON.stringify(EXAM_BANK[c.id]) === JSON.stringify(c.questions.map((q) => [q.prompt, q.choices, q.answer]))) && Object.keys(EXAM_BANK).length === COURSES.length
   ok(mirror, `api/_certExamBank.ts matches the lessons (${COURSES.length} courses); rerun scripts/gen-cert-exam.ts if not`)
-  const { startExam, gradeExam, checkTicket, passMark } = await import('../api/_certExam.ts')
+  const { startExam, gradeExam, checkTicket, passMark, renewPass } = await import('../api/_certExam.ts')
   delete process.env.CERT_NEAR_SIGNER_KEY; delete process.env.CERT_SIGNER_PRIVATE_KEY; delete process.env.CERT_EXAM_KEY
   const off = startExam('amina', 'spot')
   ok(!off.ok && off.status === 503, 'no signer key: exams are honestly off')
   process.env.CERT_EXAM_KEY = 'test-only-exam-key'
   const t0 = Date.parse('2026-11-15T12:00:00Z')
+  const renewed = await renewPass(memDb, 'did:privy:amina', 'amina', 'spot', t0)
+  ok(checkTicket('amina', 'spot', renewed, t0).ok, 'stored graded pass renews the owner’s ticket')
+  ok(!await renewPass(memDb, 'did:privy:other', 'other', 'spot', t0), 'no renewal without a server record')
+  ok(!await renewPass(memDb, 'did:privy:amina', 'amina', 'risk', t0), 'a different lesson cannot renew this ticket')
+  const { lessonAnswers } = await import('../src/certExam.ts')
+  for (const course of COURSES) {
+    const paper = startExam('amina', course.id, t0)
+    if (!paper.ok) throw Error('Missing course paper')
+    const picks = course.questions.map(q => q.answer)
+    const reordered = lessonAnswers(course.questions, picks, paper.paper.questions)
+    const result = gradeExam('amina', course.id, paper.paper.token, reordered, t0)
+    ok(result.ok && result.result.score === picks.length, 'lesson choices survive shuffling: ' + course.id)
+    ok(lessonAnswers(course.questions, [], paper.paper.questions) === null, 'missing choices rejected: ' + course.id)
+  }
   const s1 = startExam('Amina', 'spot', t0)
   ok(s1.ok && s1.paper.questions.length === EXAM_BANK.spot!.length, 'paper has every question of the course')
   ok(s1.ok && !/"answer"|,\s*\d+\]\]/.test(JSON.stringify(s1.paper.questions)), 'paper carries no answers')

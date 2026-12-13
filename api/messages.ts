@@ -4,7 +4,7 @@ import { cleanUsername } from './_username.js'
 import { attachUploaded, EDITED, markFor, ownsPath, plainText, previewBody, removeMedia, signLines, splitBody, storeMedia, uploadSlot } from './_dmMedia.js'
 import { verifyNearAuth, nearUserId, issueDmSession, readDmSession, nearAuthConfigured } from './_nearAuth.js'
 import { cronAuthorized } from './_cron.js'
-import { broadcastUpdate, cleanSub, emailOff, emailToken, notifyMessage, nudgeLapsed, savePushSub, setEmailOff, vapidKeys } from './_notify.js'
+import { alertFrequency, alertPreferences, setAlertChoice, broadcastUpdate, cleanSub, emailOff, emailToken, notifyMessage, nudgeLapsed, savePushSub, setEmailOff, vapidKeys } from './_notify.js'
 
 // Direct messages. Identity = Privy token -> players.username, or for NEAR sign-ins a Messages session token
 // (op=near-session swaps the NEAR game session, or a fresh signed login, for a 30-day token bound to near:<account>).
@@ -48,12 +48,13 @@ export default async function handler(req: Req, res: Res) {
   const db = createClient(url, key, { auth: { persistSession: false } })
   // Notifications: the push public key, and the one-click email opt-out link from an alert email.
   if (String(req.query?.op ?? '') === 'push-key') return res.status(200).json({ key: vapidKeys().pub })
-  // A game session after a deploy: send the current release's phone alert once (see broadcastUpdate).
+  // A preview must never alert production users.
+  if (['news-ping', 'nudge'].includes(String(req.query?.op)) && process.env.VERCEL_ENV === 'preview') return res.status(403).json({ skipped: 'preview' })
   if (String(req.query?.op ?? '') === 'news-ping') return res.status(200).json(await broadcastUpdate(db, String(req.query?.id ?? '')).catch(() => ({ skipped: 'error' })))
-  // The daily come-back reminders (vercel.json cron). Once a day at most; ?dry=1 only counts who would get one.
+  // The daily come-back reminders (vercel.json cron). Two independent slots; ?dry=1 only counts who would get one.
   if (String(req.query?.op ?? '') === 'nudge') {
     if (!cronAuthorized(req.headers)) return res.status(401).json({ error: 'unauthorized' })
-    return res.status(200).json(await nudgeLapsed(db, String(req.query?.dry ?? '') === '1').catch(() => ({ error: 'failed' })))
+    return res.status(200).json(await nudgeLapsed(db, String(req.query?.dry ?? '') === '1', req.query?.slot === 'am' ? 'am' : 'pm').catch(() => ({ error: 'failed' })))
   }
   if (String(req.query?.op ?? '') === 'email-off') {
     const u = cleanUsername(req.query?.u), t = String(req.query?.t ?? '')
@@ -84,6 +85,14 @@ export default async function handler(req: Req, res: Res) {
     const sub = cleanSub(b.sub)
     if (!sub) return res.status(400).json({ error: 'bad subscription' })
     return res.status(200).json({ ok: await savePushSub(db, user, sub, b.on !== false) })
+  }
+  if (op === 'game-alerts') {
+    if (req.method === 'POST') {
+      if ((b.key !== 'twice' && b.key !== 'updates') || typeof b.on !== 'boolean') return res.status(400).json({ error: 'Invalid choice' })
+      if (!await setAlertChoice(db, user, b.key, b.on)) return res.status(503).json({ error: 'Could not save alerts' })
+    }
+    const [prefs, twice] = await Promise.all([alertPreferences(db, user), alertFrequency(db, user)])
+    return res.status(200).json({ twice: twice === true, updates: prefs?.updates === true && !prefs.off })
   }
   if (op === 'email-pref') {
     if (req.method === 'POST') await setEmailOff(db, user, b.on === false)

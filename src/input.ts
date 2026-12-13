@@ -78,6 +78,7 @@ export function createInput(canvas: HTMLCanvasElement, stick: HTMLElement, nub: 
   }
 
   stick.addEventListener('pointerdown', (event) => {
+    if (stickId !== null) return
     try {
       stick.setPointerCapture(event.pointerId)
     } catch {
@@ -106,6 +107,7 @@ export function createInput(canvas: HTMLCanvasElement, stick: HTMLElement, nub: 
 
   stick.addEventListener('pointerup', endStick)
   stick.addEventListener('pointercancel', endStick)
+  stick.addEventListener('lostpointercapture', endStick)
 
   // Two-finger pinch on the city canvas zooms (the joystick lives on its own element).
   const touches = new Map<number, { x: number; y: number }>()

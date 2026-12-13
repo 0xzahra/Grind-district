@@ -53,6 +53,30 @@ export async function savePushSub(db: SupabaseClient, user: string, sub: Sub, on
 }
 
 export const emailToken = (user: string) => createHmac('sha256', secret()).update(`email-off:${user}`).digest('base64url').slice(0, 22)
+// Message alerts alone are not consent for update emails or twice-daily reminders.
+type Preferences = { off?: boolean; updates?: boolean }
+export async function alertPreferences(db: SupabaseClient, user: string) {
+  return readJson<Preferences>(db, `email/${user}.json`)
+}
+export async function setAlertChoice(db: SupabaseClient, user: string, key: 'updates' | 'twice', on: boolean) {
+  // A separate file for frequency keeps a phone-only change independent of email consent.
+  if (key === 'twice') return writeJson(db, `frequency/${user}.json`, { twice: on })
+  if (!on) {
+    const prefs = await alertPreferences(db, user)
+    if (!prefs) return false
+    return setEmailOff(db, user, prefs.off === true)
+  }
+  if ((await alertPreferences(db, user))?.off) return false
+  const ok = await writeJson(db, `email/${user}.json`, { off: false, updates: true, at: new Date().toISOString() })
+  if (ok && process.env.VERCEL_ENV === 'production') {
+    const latest = await latestUpdate()
+    if (latest && latest.push !== false) await sendUpdateMail(db, user, latest).catch(() => false)
+  }
+  return ok
+}
+export async function alertFrequency(db: SupabaseClient, user: string) {
+  return (await readJson<{ twice: boolean }>(db, `frequency/${user}.json`))?.twice
+}
 export async function setEmailOff(db: SupabaseClient, user: string, off: boolean): Promise<boolean> {
   return writeJson(db, `email/${user}.json`, { off, at: new Date().toISOString() })
 }
@@ -125,15 +149,16 @@ export async function notifyMessage(db: SupabaseClient, from: string, to: string
 // ---- Game updates: one phone alert per release to every player who turned phone alerts on ----
 // The release notes live in public/updates.json (served at /updates.json). Each game session pings
 // ?op=news-ping&id=<newest id>; the server reads the live list, and if that id is the newest entry (and it does not
-// say "push": false) sends it once as a phone alert. Only push (people chose phone alerts in the game); never
-// email. At most one alert a day: a newer note that comes sooner waits for the next ping after the day is up.
-// A lock file created without overwrite makes sure two pings never send the same note twice.
+// say "push": false) sends it once. Only explicit update subscribers receive email.
 type Update = { id: string; title: string; body?: string; push?: boolean }
 const DAY_GAP_MS = 20 * 3600_000
-export async function broadcastUpdate(db: SupabaseClient, id: string): Promise<{ sent: number; devices: number } | { skipped: string }> {
+async function latestUpdate() {
+  const list = await fetch(`${ORIGIN}/updates.json`, { cache: 'no-store', signal: AbortSignal.timeout(5000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null) as { updates?: Update[] } | null
+  return list?.updates?.[list.updates.length - 1]
+}
+export async function broadcastUpdate(db: SupabaseClient, id: string): Promise<{ sent: number; devices: number; emailed: number } | { skipped: string }> {
   if (!/^[\w.-]{1,64}$/.test(id)) return { skipped: 'bad id' }
-  const list = await fetch(`${ORIGIN}/updates.json`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null) as { updates?: Update[] } | null
-  const latest = list?.updates?.[list.updates.length - 1]
+  const latest = await latestUpdate()
   if (!latest || latest.id !== id) return { skipped: 'not the newest update' }
   if (latest.push === false) return { skipped: 'no alert for this one' }
   const last = await readJson<{ at?: string }>(db, 'broadcast/last.json')
@@ -141,21 +166,26 @@ export async function broadcastUpdate(db: SupabaseClient, id: string): Promise<{
   const lock = await db.storage.from(BUCKET).upload(`broadcast/${id}.json`, new Blob([JSON.stringify({ at: new Date().toISOString() })], { type: 'application/json' }), { upsert: false, contentType: 'application/json' })
   if (lock.error) return { skipped: 'already sent' }
   await writeJson(db, 'broadcast/last.json', { at: new Date().toISOString(), id })
-  const files: string[] = []
-  for (let offset = 0; offset < 5000; offset += 100) {
-    const r = await db.storage.from(BUCKET).list('push', { limit: 100, offset })
-    if (r.error || !r.data?.length) break
-    for (const f of r.data) if (f.name.endsWith('.json')) files.push(f.name)
-    if (r.data.length < 100) break
+  const names = new Set<string>()
+  for (const dir of ['push', 'email']) {
+    for (let offset = 0; offset < 5000; offset += 100) {
+      const r = await db.storage.from(BUCKET).list(dir, { limit: 100, offset })
+      if (r.error || !r.data?.length) break
+      for (const f of r.data) if (f.name.endsWith('.json')) names.add(f.name)
+      if (r.data.length < 100) break
+    }
   }
+  const files = [...names]
   const webpush = (await import('web-push')).default
   const k = vapidKeys()
   webpush.setVapidDetails('mailto:noreply@grinddistrict.app', k.pub, k.priv)
   const payload = JSON.stringify({ title: latest.title.slice(0, 80), body: String(latest.body ?? '').slice(0, 200), url: `${ORIGIN}/?src=push-update`, tag: `update:${id}`, image: notePicture(latest.title, String(latest.body ?? ''), 'See what is new'), cta: 'See what is new' })
-  let sent = 0, devices = 0
+  let sent = 0, devices = 0, emailed = 0
   // A few players at a time, so the function stays well inside its time limit.
   for (let i = 0; i < files.length; i += 8) {
     await Promise.all(files.slice(i, i + 8).map(async (name) => {
+      const user = name.slice(0, -5)
+      if (await sendUpdateMail(db, user, latest).catch(() => false)) emailed++
       const path = `push/${name}`
       const subs = (await readJson<Sub[]>(db, path)) ?? []
       if (!subs.length) return
@@ -167,8 +197,22 @@ export async function broadcastUpdate(db: SupabaseClient, id: string): Promise<{
       if (dead.length) await writeJson(db, path, subs.filter((s) => !dead.includes(s.endpoint)))
     }))
   }
-  await writeJson(db, `broadcast/${id}.json`, { at: new Date().toISOString(), players: files.length, devices, sent })
-  return { sent, devices }
+  await writeJson(db, `broadcast/${id}.json`, { at: new Date().toISOString(), players: files.length, devices, sent, emailed })
+  return { sent, devices, emailed }
+}
+
+async function sendUpdateMail(db: SupabaseClient, user: string, note: Update) {
+  const prefs = await alertPreferences(db, user)
+  if (!prefs?.updates || prefs.off || !/^[\w.-]{1,64}$/.test(note.id)) return false
+  const addr = await emailOf(db, user)
+  if (!addr) return false
+  const off = `${ORIGIN}/api/messages?op=email-off&u=${encodeURIComponent(user)}&t=${emailToken(user)}`
+  // An opt-in and a release ping can race. Deliver at most one copy per player.
+  const lock = await db.storage.from(BUCKET).upload(`release-email/${note.id}/${user}.json`, new Blob(['{}'], { type: 'application/json' }), { upsert: false })
+  if (lock.error) return false
+  const body = note.body ?? ''
+  return sendEmail(addr, note.title, `${body}\n\n${ORIGIN}\n\nTurn off emails: ${off}`,
+    `<h2>${esc(note.title)}</h2><p>${esc(body)}</p><p><a href="${ORIGIN}">Open Grind District</a></p><a href="${esc(off)}">Turn off emails</a>`)
 }
 
 /** The big picture for a notification: Zahra beside the words (api/og.ts, kind=note). */
@@ -180,7 +224,8 @@ export const notePicture = (title: string, body: string, cta: string) =>
 // otherwise the next course. By phone alert (only devices where they turned alerts on) and by email (Google or
 // email sign-ins, when email is set up on the server, and never after they turn emails off). At most one every
 // three days, and after four unanswered reminders it stops until they come back. Runs from the daily cron
-// (vercel.json); a lock file per day makes extra calls do nothing.
+// Explicit twice-daily subscribers get the morning and evening slots instead.
+// Turning that choice off suppresses both slots and the legacy reminders.
 type Nudge = { at: string; n: number; seen: string }
 const DAY = 86_400_000
 function reminder(passed: number, n: number): { title: string; body: string; cta: string } {
@@ -194,11 +239,11 @@ function reminder(passed: number, n: number): { title: string; body: string; cta
     ? { title: 'Your next course is ready', body: `You have passed ${courses}. Pick up where you left off at Campus.`, cta: 'Continue' }
     : { title: 'The district misses you', body: `${courses} passed and counting. Come back and finish the next one.`, cta: 'Continue' }
 }
-export async function nudgeLapsed(db: SupabaseClient, dry = false): Promise<Record<string, number | string>> {
+export async function nudgeLapsed(db: SupabaseClient, dry = false, slot: 'am' | 'pm' = 'pm'): Promise<Record<string, number | string>> {
   const today = new Date().toISOString().slice(0, 10)
   if (!dry) {
-    const lock = await db.storage.from(BUCKET).upload(`nudge-runs/${today}.json`, new Blob(['{}'], { type: 'application/json' }), { upsert: false, contentType: 'application/json' })
-    if (lock.error) return { skipped: 'already ran today' }
+    const lock = await db.storage.from(BUCKET).upload(`nudge-runs/${today}${slot === 'am' ? '-am' : ''}.json`, new Blob(['{}'], { type: 'application/json' }), { upsert: false, contentType: 'application/json' })
+    if (lock.error) return { skipped: 'already ran this slot' }
   }
   const [players, saves] = await Promise.all([
     db.from('players').select('username, privy_user_id, created_at').not('username', 'is', null).limit(10000),
@@ -221,13 +266,19 @@ export async function nudgeLapsed(db: SupabaseClient, dry = false): Promise<Reco
       const pr = progress.get(String(p.privy_user_id ?? ''))
       const seen = pr?.seen || String(p.created_at ?? '')
       const seenAt = Date.parse(seen)
-      if (!Number.isFinite(seenAt) || Date.now() - seenAt < 2 * DAY) return
-      lapsed++
-      const past = await readJson<Nudge>(db, `nudge/${p.username}.json`)
-      const n = past && past.seen === seen ? past.n : 0 // they came back since: start counting again
-      if (past && past.seen === seen && Date.now() - Date.parse(past.at) < 3 * DAY) return
-      if (n >= 4) return
-      const msg = reminder(pr?.passed ?? 0, n)
+      const twice = await alertFrequency(db, p.username)
+      if (twice === false || (!twice && slot === 'am')) return
+      let n = 0
+      if (!twice) {
+        if (!Number.isFinite(seenAt) || Date.now() - seenAt < 2 * DAY) return
+        lapsed++
+        const past = await readJson<Nudge>(db, `nudge/${p.username}.json`)
+        n = past && past.seen === seen ? past.n : 0
+        if (n >= 4 || (past?.seen === seen && Date.now() - Date.parse(past.at) < 3 * DAY)) return
+      }
+      const msg = twice && slot === 'am'
+        ? { title: 'Can you spot a rug pull?', body: 'Check a Solana token with play money. Look for mint and freeze authority before you trade.', cta: 'Open the city' }
+        : reminder(pr?.passed ?? 0, twice ? Math.floor(Date.now() / DAY) : n)
       const url = `${ORIGIN}/?src=reminder`
       const image = notePicture(msg.title, msg.body, msg.cta)
       if (dry) { reminded++; return }
@@ -239,7 +290,8 @@ export async function nudgeLapsed(db: SupabaseClient, dry = false): Promise<Reco
         await Promise.all(subs.map((s) => webpush.sendNotification(s, payload, { TTL: 12 * 3600 }).then(() => { pushed++; reached = true }, (e: { statusCode?: number }) => { if (e?.statusCode === 404 || e?.statusCode === 410) dead.push(s.endpoint) })))
         if (dead.length) await writeJson(db, `push/${p.username}.json`, subs.filter((s) => !dead.includes(s.endpoint)))
       }
-      if (mail && !(await emailOff(db, p.username))) {
+      const prefs = mail ? await alertPreferences(db, p.username) : null
+      if (mail && prefs?.updates === true && !prefs.off) {
         const addr = await emailOf(db, p.username)
         if (addr) {
           const off = `${ORIGIN}/api/messages?op=email-off&u=${encodeURIComponent(p.username)}&t=${emailToken(p.username)}`
@@ -254,7 +306,7 @@ export async function nudgeLapsed(db: SupabaseClient, dry = false): Promise<Reco
         }
       }
       if (reached) reminded++
-      await writeJson(db, `nudge/${p.username}.json`, { at: new Date().toISOString(), n: n + 1, seen })
+      if (!twice) await writeJson(db, `nudge/${p.username}.json`, { at: new Date().toISOString(), n: n + 1, seen })
     }))
   }
   return { players: rows.length, lapsed, reminded, pushed, emailed, email: mail ? 'on' : 'not set up' }

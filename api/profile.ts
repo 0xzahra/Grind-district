@@ -4,7 +4,7 @@ import rewardWallet from './_rewardWallet.js'
 import { createHash, randomBytes } from 'node:crypto'
 import { issueNearChallenge, nearUserId, verifyNearAuth, type NearAuth } from './_nearAuth.js'
 import { certVoucher } from './_certMint.js'
-import { startExam, gradeExam, consumePaper, tooManyFailedPapers } from './_certExam.js'
+import { startExam, gradeExam, renewPass, consumePaper, tooManyFailedPapers } from './_certExam.js'
 import { BUCKET as DM_BUCKET } from './_dmMedia.js'
 import { issueCert, recordExamPass } from './_certStore.js'
 import { bustStatsCache, insertAnalyticsEvent } from './_stats.js'
@@ -137,6 +137,12 @@ export default async function handler(req: Req, res: Res) {
     // Last week's top 3 claim their in-game prize. One grant row per player and week: a second claim pays nothing.
     const r = await claimBoard(db, userId)
     return r.ok ? res.status(200).json(r) : res.status(r.status).json({ error: r.error })
+  }
+  if (req.query?.op === 'cert-renew') {
+    try {
+      const ticket = await renewPass(db, userId, p.data.username, String(req.body?.course ?? ''))
+      return res.status(200).json({ ticket })
+    } catch { return res.status(503).json({ error: 'Could not verify course completion' }) }
   }
   if (req.query?.op === 'cert-exam') {
     // A fresh certificate exam paper: the course's checks, shuffled, no answers, with a time limit.

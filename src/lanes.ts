@@ -42,6 +42,8 @@ export const ARMS = [
 
 export type Footprint = { x: number; z: number; w: number; d: number; label: string }
 // Every building shell (centre, width in x, depth in z). Keep in sync with world.ts / houses.ts.
+// The shop and its cases share one footprint west of the gallery approach.
+export const GADGETS = { x: -36, z: 16, w: 5.4, d: 4.2 }
 export const FOOTPRINTS: Footprint[] = [
   { x: 0, z: -48, w: 16, d: 11, label: 'Campus' },
   { x: 16, z: -54, w: 8, d: 7, label: 'Conference' },
@@ -50,7 +52,6 @@ export const FOOTPRINTS: Footprint[] = [
   { x: -29, z: -34, w: 9, d: 7, label: 'Grind Market' },
   { x: -53, z: -41, w: 10, d: 8, label: 'Grind Bank' },
   { x: -52, z: -28, w: 10, d: 8, label: 'Supper Club' },
-  { x: -12, z: -36, w: 3.2, d: 2.2, label: 'Safety desk' },
   { x: 12, z: -36, w: 3.2, d: 2.2, label: 'Lessons desk' },
   { x: -48, z: 0, w: 12, d: 16, label: 'Trading floor' },
   { x: 48, z: 0, w: 12, d: 16, label: 'Influencer row' },
@@ -65,7 +66,7 @@ export const FOOTPRINTS: Footprint[] = [
   { x: 36, z: 46, w: 6, d: 5, label: 'Vacant house' },
   { x: 28, z: -16, w: 8, d: 6, label: 'Terminal café' },
   { x: -28, z: 16, w: 4.4, d: 2.6, label: 'Carbon desk' },
-  { x: -20, z: 15.8, w: 5.4, d: 4.2, label: 'Gadgets' },
+  { ...GADGETS, label: 'Gadgets' },
 ]
 
 /** Lane centre point for arm `arm`, progress t (0 = plaza ring, 1 = turnaround), outbound or inbound lane. */

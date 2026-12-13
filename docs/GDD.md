@@ -365,7 +365,7 @@ Nothing is rolled when you press a button: a visit is fixed by the resident, the
 - **CV.** A professional, printable CV built from what you completed: profile, experience (job and practical tracks), education and certifications (the five-module Web3 Foundations Programme and specialist courses), skills. No ranks or XP on it. Download as PDF; share a public page at `/cv/<username>`.
 - **Certificates.** A premium certificate for every pass, each with a public page at `/cert/<id>` and an image for sharing. In the game it shows as a 3D card that tilts, with a foil sheen, a seal and a short confetti burst on the first one.
 - **Minting starts with a short exam graded on the server**: the course's own checks, shuffled and timed by the server, three in four to pass. A pass returns a signed 30-minute ticket and a mint voucher is refused without it, so editing a save cannot produce a certificate. The exam is open-book, not proctored. The mint screen then lists every live chain.
-- **Certificate NFTs (Base only).** A passed course can be minted as a **soulbound ERC-721 NFT** on Base mainnet (`0xBEC44b497b5D4696644A5ad581804476CB20808f`), one per username and course; the player pays gas. There is no chain picker. Certificates minted on NEAR earlier stay visible read-only, labelled legacy. The earlier contracts on Arbitrum, OP Mainnet, Robinhood Chain, Polygon and BNB Chain are retired, and the Solana devnet record is no longer written. Routing notes: [`docs/multichain-router.md`](multichain-router.md).
+- **Certificate NFTs (Base only).** A passed course can be minted as a **soulbound ERC-721 NFT** on Base mainnet (`0xBEC44b497b5D4696644A5ad581804476CB20808f`), one per username and course; the player pays gas. There is no chain picker. Certificates minted on NEAR earlier stay visible read-only, labelled legacy. The earlier contracts on Arbitrum, OP Mainnet, Robinhood Chain, Polygon and BNB Chain are retired, and the Solana devnet record is no longer written. Routing notes: [`docs/archive/multichain-router.md`](archive/multichain-router.md).
 - **NFTs that do something.** The game reads each certificate back from the chain (never from local data) and then:
   - marks the course **Verified** on that chain, with the token or explorer link, on the CV, the certificate list and the profile nameplate;
   - adds an **On-chain credentials** entry to the CV.
@@ -565,9 +565,9 @@ Grind District enters CoinGecko and Superteam's **Long Tail** hackathon (Decembe
 - **Source:** https://github.com/0xzahra/Grind-district
 - **Certificate NFT, NEAR testnet:** [`grinddistrict-cert.testnet`](https://testnet.nearblocks.io/address/grinddistrict-cert.testnet) (soulbound NEP-171)
 - **Certificate NFT, Base:** [`0xBEC44b497b5D4696644A5ad581804476CB20808f`](https://basescan.org/address/0xBEC44b497b5D4696644A5ad581804476CB20808f) (soulbound ERC-721)
-- **Certificate NFT, Arbitrum / OP Mainnet / Robinhood Chain / Polygon / BNB Chain:** [`0x6bC81E26832986d56B6e59c31599F3113971Ec33`](https://github.com/0xzahra/Grind-district/blob/main/docs/multichain-router.md) (same Sourcify-verified `GrindCertificate` on each)
+- **Certificate NFT, Arbitrum / OP Mainnet / Robinhood Chain / Polygon / BNB Chain:** [`0x6bC81E26832986d56B6e59c31599F3113971Ec33`](https://github.com/0xzahra/Grind-district/blob/main/docs/archive/multichain-router.md) (same Sourcify-verified `GrindCertificate` on each)
 - **Certificate record, Solana devnet:** program [`6NJLLRRTkvEwijjSo62HHJF4trQowqJJLWDXxPdMB1Hd`](https://explorer.solana.com/address/6NJLLRRTkvEwijjSo62HHJF4trQowqJJLWDXxPdMB1Hd?cluster=devnet) (soulbound grind-cert account, not a token NFT)
-- **Multichain router:** [`docs/multichain-router.md`](multichain-router.md)
+- **Multichain router:** [`docs/archive/multichain-router.md`](archive/multichain-router.md)
 - **Made by:** [Zahra](https://0xzahra.github.io)
 
 ---

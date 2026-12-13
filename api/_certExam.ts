@@ -130,6 +130,19 @@ export async function tooManyFailedPapers(db: SupabaseClient, username: string, 
   return !error && (count ?? 0) >= FAILED_PAPERS_PER_HOUR
 }
 
+/** Only the authenticated owner's stored, graded result can renew an expired ticket. */
+export async function renewPass(db: SupabaseClient, userId: string, username: string, course: string, now = Date.now()) {
+  const key = examKey()
+  if (!key || !EXAM_BANK[course]?.length) throw new Error('verification unavailable')
+  const { data, error } = await db.from('cert_passes').select('score,of_total')
+    .eq('privy_user_id', userId).eq('course_id', course).eq('source', 'exam').maybeSingle()
+  if (error) throw new Error('verification unavailable')
+  if (!data) return null
+  const { score, of_total: total } = data
+  if (!Number.isInteger(total) || total < 1 || !Number.isInteger(score) || score > total || score < passMark(total)) return null
+  return seal({ k: 'pass', u: username.toLowerCase(), c: course, s: score, n: total, iat: now, exp: now + TICKET_TTL_MS } satisfies Ticket, key)
+}
+
 /** The pass ticket the mint voucher requires: signed by this server, for this player and course, not expired. */
 export function checkTicket(username: string, course: string, ticket: unknown, now = Date.now()): { ok: true; score: number; of: number } | { ok: false } {
   const key = examKey()

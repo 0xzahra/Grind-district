@@ -9,6 +9,7 @@ import {
   hydrate,
   lagosDay,
   markDaily,
+  todayTasks,
   cleanDisplayName,
   cleanDrone,
   cleanMask,
@@ -87,6 +88,8 @@ check(sharedText(round ?? { n: 'Reef', u: '', x: 0, p: 0, s: 0, k: [], a: [] }).
 check(decodeShare('nope') === null, 'bad share links are ignored')
 
 const fresh = createSave()
+const quests = todayTasks(fresh)
+check(quests.length === 4 && !quests.some(q => /gym|carbon|radar/i.test(q.label)), 'daily quests match the four activities on the menu')
 check(fresh.signedUp === false && fresh.name === '' && fresh.username === '', 'a new save waits for a name and a username')
 check(cleanDisplayName('  Reef   Lane ') === 'Reef Lane', 'a display name keeps spaces and trims')
 check(cleanUsername('Reef_01') === 'reef_01' && cleanUsername('ab') === '' && cleanUsername('!!!') === '', 'a username is 3 to 16 letters, numbers, or underscores')

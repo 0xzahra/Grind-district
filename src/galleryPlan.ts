@@ -33,3 +33,6 @@ export const galleryPoint = (dx: number, dz: number): { x: number; z: number } =
 
 /** True inside the hall (for the district name on the map and in the "Heading to" lines). */
 export const inGallery = (x: number, z: number): boolean => x > CITY_GALLERY.x0 && x < CITY_GALLERY.x1 && z > CITY_GALLERY.z0 && z < CITY_GALLERY.z1
+
+// The gallery slab tops out at 10 cm, above the plaza paving. Use the same support for all walkers.
+export const streetHeight = (x: number, z: number) => inGallery(x, z) ? 0.11 : 0.04

@@ -35,17 +35,17 @@ function list(items: Array<{ title: string; text: string }>): HTMLUListElement {
 }
 
 
-const MCP_URL = 'https://www.grinddistrict.app/mcp'
+const MCP_URL = new URL('/mcp', location.origin).href
 /** The MCP connect card on the Agents page: the address to give any MCP client, copied in one tap. */
 function mcpCard(): HTMLElement {
   const card = document.createElement('section')
   card.className = 'mcp-card'
   const kick = document.createElement('p')
   kick.className = 'mcp-kick'
-  kick.textContent = 'MCP server · live'
+  kick.textContent = 'MCP server'
   const h = document.createElement('h3')
-  h.textContent = 'Plug any AI into the city'
-  const p = copy('Claude, ChatGPT, Cursor or your own agent can read the lessons, check live coin prices and Solana tokens, see the city and the leaderboard, and walk a robot around. No sign-in needed to look around.')
+  h.textContent = 'Connect your AI assistant'
+  const p = copy('Use ChatGPT, Claude or Cursor to explore lessons, check prices or guide a robot around the city.')
   const row = (label: string, value: string) => {
     const r = document.createElement('div')
     r.className = 'mcp-row'
@@ -69,8 +69,6 @@ function mcpCard(): HTMLElement {
   const more = document.createElement('a')
   more.className = 'mcp-more'
   more.href = '/mcp'
-  more.target = '_blank'
-  more.rel = 'noopener'
   more.textContent = 'See every tool'
   card.append(kick, h, p, row('Server address', MCP_URL), row('Claude Code', `claude mcp add --transport http grind-district ${MCP_URL}`), more)
   return card
@@ -116,7 +114,7 @@ function pageBody(page: Page): { title: string; body: HTMLElement } {
       // The MCP card is all most people need. Linking your own robot agent to your account (a claim code) is
       // optional, so it waits folded away underneath.
       const more = document.createElement('details'); more.className = 'mcp-more-box'
-      const sum = document.createElement('summary'); sum.textContent = 'Optional: link your own robot agent to your account'
+      const sum = document.createElement('summary'); sum.textContent = 'Link a robot to your account'
       const slot = document.createElement('div')
       slot.textContent = 'Loading agents…'
       more.append(sum, copy(AGENT_EXPLAINER), slot)
@@ -140,7 +138,7 @@ export function hasAccountSession(): boolean {
 }
 
 export function mountMenu(enter: () => void): void {
-  const home = must<HTMLElement>('#menu-home')
+  const panel = must<HTMLElement>('#menu-panel')
   const page = must<HTMLElement>('#menu-page')
   const signup = must<HTMLElement>('#menu-signup')
   const title = must<HTMLHeadingElement>('#menu-page-title')
@@ -158,7 +156,7 @@ export function mountMenu(enter: () => void): void {
     const built = pageBody(next)
     title.textContent = built.title
     slot.replaceChildren(built.body)
-    home.hidden = true
+    panel.hidden = false
     signup.hidden = true
     account.hidden = true
     page.hidden = false
@@ -172,13 +170,12 @@ export function mountMenu(enter: () => void): void {
     account.hidden = true
     slot.replaceChildren()
     page.parentElement?.classList.remove('menu-long')
-    home.hidden = false
-    const focus = document.querySelector<HTMLButtonElement>('#menu-create') ?? document.querySelector<HTMLButtonElement>('#menu-signin') ?? play
-    focus?.focus()
+    panel.hidden = true
+    play.focus({ preventScroll: true })
   }
 
   const showAccount = () => {
-    home.hidden = true
+    panel.hidden = false
     page.hidden = true
     signup.hidden = true
     account.hidden = false
@@ -195,29 +192,13 @@ export function mountMenu(enter: () => void): void {
     enter()
   }
 
-  const refreshHome = () => {
-    const session = hasAccountSession()
-    const handle = localStorage.getItem('gd.privy.username')
-    play.hidden = !session
-    play.disabled = false
-    play.textContent = 'Continue' // the line under it says who is signed in, so the key stays narrow
-    note.textContent = session ? (handle ? `Signed in as @${handle}.` : 'Signed in on this device.') : ''
-    // Opening card: Sign up / Sign in / Agents. Continue only appears after a real session.
-    const create = document.querySelector<HTMLButtonElement>('#menu-create')
-    const signin = document.querySelector<HTMLButtonElement>('#menu-signin')
-    if (create) create.hidden = session
-    if (signin) signin.hidden = session
-  }
-
-  play.addEventListener('click', enterIfSignedIn)
   const openAuth = (mode: 'signup' | 'signin') => {
     journeyStep('auth_open', { mode })
-    const note = document.getElementById('menu-note')
-    if (note) note.textContent = mode === 'signup' ? 'Opening sign up…' : 'Opening sign in…'
+    note.textContent = ''
     void import('./login.ts')
       .then((m) => m.openLogin('', mode))
       .catch((e: unknown) => {
-        if (note) note.textContent = `Could not open ${mode === 'signup' ? 'sign up' : 'sign in'}. Check your connection and try again.`
+        note.textContent = `Could not open ${mode === 'signup' ? 'sign up' : 'sign in'}. Check your connection and try again.`
         console.error('[grind] openLogin failed', e)
       })
   }
@@ -236,9 +217,7 @@ export function mountMenu(enter: () => void): void {
     })
     el.addEventListener('click', () => run())
   }
-  bindTap('#menu-create', () => openAuth('signup'))
-  bindTap('#menu-signin', () => openAuth('signin'))
-  must('#menu-ai').addEventListener('click', () => show('agents'))
+  bindTap('.en-signin', () => openAuth('signin'))
 
   must('#account-existing').addEventListener('click', () => { void import('./login.ts').then((m) => m.openLogin('', 'signin')) })
   must('#account-new').addEventListener('click', () => { void import('./login.ts').then((m) => m.openLogin('', 'signup')) })
@@ -248,12 +227,14 @@ export function mountMenu(enter: () => void): void {
     else showAccount()
   })
   if (location.search.includes('privy_oauth_code')) void import('./login.ts').then((m) => m.resumeOAuth())
-  must('#menu-back').addEventListener('click', back)
+  window.addEventListener('gd:agents', () => {
+    show('agents')
+    must<HTMLButtonElement>('#menu-back-top').focus({ preventScroll: true })
+  })
   must('#menu-back-top').addEventListener('click', back) // a long page (Agents) keeps a way back at the top
   // Back from the MCP help page (/mcp links here with ?ai=1): open straight on the AI agents · MCP card.
-  if (/[?&]ai=1\b/.test(location.search)) show('agents')
-  // Class quizzes (teach.ts): the title link, and ?quiz=CODE from a teacher's QR code.
-  must('#menu-quiz').addEventListener('click', (e) => { e.preventDefault(); void import('./teach.ts').then((m) => m.openJoin()) })
+  if (new URLSearchParams(location.search).get('ai') === '1') show('agents')
+  // Class quizzes opened by a teacher’s QR code.
   void import('./teach.ts').then((m) => m.bootFromUrl()).catch(() => {})
   must('#signup-back').addEventListener('click', back)
 
@@ -289,16 +270,11 @@ export function mountMenu(enter: () => void): void {
       back()
       return
     }
-    if (!signup.hidden || !account.hidden || !page.hidden) return
+    // Leave keyboard input on links, disclosure controls, the language picker and dialogs to the browser.
+    if (!panel.hidden || event.defaultPrevented || event.target !== document.body) return
     if (event.key !== 'Enter' && event.key !== ' ') return
-    const target = event.target
-    if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) return
-    if (target instanceof HTMLButtonElement) return
+    if (document.querySelector('dialog[open], [aria-modal="true"]:not([hidden])')) return
     event.preventDefault()
-    if (hasAccountSession()) enterIfSignedIn()
-    else void import('./login.ts').then((m) => m.openLogin('', 'signin'))
+    play.click()
   })
-
-  window.addEventListener('gd-auth-changed', () => refreshHome())
-  refreshHome()
 }

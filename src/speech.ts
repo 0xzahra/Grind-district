@@ -70,11 +70,8 @@ function pick(gender: 'f' | 'm', want2 = 'en'): SpeechSynthesisVoice | undefined
   // "female" contains "male": a man's pool never takes a voice named female or woman.
   const pool = voices.filter((v) => want.test(v.name) && !(gender === 'f' && /\bmale\b/i.test(v.name) && !/female/i.test(v.name)) && !(gender === 'm' && /female|woman/i.test(v.name)))
   const ordered = [...pool.filter((v) => QUALITY.test(v.name)), ...pool.filter((v) => /en-(gb|ng|za|au)/i.test(v.lang)), ...pool]
-  return ordered[0] ?? voices.find((v) => !avoid.test(v.name) && !(gender === 'm' && /female|woman/i.test(v.name))) ?? voices[0]
+  return ordered.find(v => QUALITY.test(v.name)) ?? voices.find(v => QUALITY.test(v.name) && !avoid.test(v.name)) ?? ordered[0] ?? voices.find((v) => !avoid.test(v.name) && !(gender === 'm' && /female|woman/i.test(v.name))) ?? voices[0]
 }
-/** The voice is clearly a man's by its name (many phones only name voices by language). */
-const manlyName = (v: SpeechSynthesisVoice | undefined) => !!v && MALE.test(v.name) && !/female|woman/i.test(v.name)
-
 /** A computer with no spoken voices at all (Linux Chrome has none): the device voice would stay silent, and asking it to
  *  speak would also cut off the recorded line that is playing. Phones are left alone (their list can load late). */
 const noDeviceVoice = (): boolean => { try { if (!all.length) load(); return !all.length && !matchMedia('(pointer: coarse)').matches } catch { return false } }
@@ -95,7 +92,7 @@ function speakClip(text: string, name: string, who: { gender: 'f' | 'm'; seed?: 
   a.src = `/assets/voice/zahra/${clipKey(text)}.mp3`
   try { void a.play().catch((e: unknown) => { if ((e as { name?: string })?.name !== 'AbortError') fail() }) } catch { fail() }
 }
-/** Say a line as a person. `seed` gives each person a slightly different pitch and pace. Interrupts the last line. */
+/** Say a line as a person. Interrupts the last line. */
 export function speak(text: string, who: { gender: 'f' | 'm'; seed?: number; voice?: 'zahra' } = { gender: 'f' }): void {
   if (!clipsOn() || !text.trim()) return
   const name = who.voice ?? 'person'
@@ -121,18 +118,13 @@ function speakDevice(text: string, who: { gender: 'f' | 'm'; seed?: number; voic
     const my = ++playToken
     // Web addresses read the way people say them ("revoke dot cash", not "revoke cache").
     const said = text.replace(/\b([a-z0-9-]+)\.(cash|com|app|org|io|xyz|near)\b/gi, '$1 dot $2')
-    const u = new SpeechSynthesisUtterance(said.replace(/[·•]/g, ',').replace(/[\u{1F300}-\u{1FAFF}]/gu, ''))
+    const clear = want2 === 'en' ? said.replace(/\b(CV|NFT|DAO|URL|USD|USDC|API|AI)\b/g, term => term.split('').join(' ')).replace(/\bWeb3\b/gi, 'Web three') : said
+    const u = new SpeechSynthesisUtterance(clear.replace(/[·•]/g, ',').replace(/[\u{1F300}-\u{1FAFF}]/gu, ''))
     const v = pick(who.gender, want2)
     if (v) { u.voice = v; u.lang = v.lang } else if (want2 !== 'en') u.lang = speechLang()
-    const k = ((who.seed ?? 0) * 0.618) % 1
-    // Clear and well paced: native voices at their natural pitch, a little slower than default.
-    // A man on a phone with no man's voice (Android often names voices only by language, and they are usually
-    // women's): the same voice pitched well down, so men still sound like men.
-    const deep = who.gender === 'm' && !manlyName(v)
-    // Zahra: bright, clear and a touch brisker, the teacher's voice in the room.
-    const zahra = who.voice === 'zahra'
-    u.pitch = deep ? 0.55 + k * 0.1 : want2 !== 'en' ? 1 : zahra ? 1.08 : who.gender === 'f' ? 1.02 + k * 0.12 : 0.86 + k * 0.12
-    u.rate = want2 !== 'en' ? 0.92 : zahra ? 1.0 : 0.94 + k * 0.06
+    // Keep formants natural even on phones with only one installed voice.
+    u.pitch = 1
+    u.rate = want2 === 'en' ? 0.94 : 0.92
     u.volume = 1
     u.onstart = () => { began(my, name) }
     u.onend = u.onerror = () => ended(my)

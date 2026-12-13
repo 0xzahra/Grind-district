@@ -1,3 +1,4 @@
+import { CITY_GALLERY, GALLERY_DOOR_AT, streetHeight } from './galleryPlan.ts'
 // Asserts that no car lane point (straight lanes, U-turns, spawn range) lies inside any building + margin,
 // and that every lane stays on the painted road.
 import { ARMS, LANE_OUTER, ROAD_END, ROAD_HALF, insideFootprint, lanePoint, uturnPoint } from './lanes.ts'
@@ -84,4 +85,15 @@ console.log('lanes ok: no lane point inside any building footprint')
     if (Math.hypot(a.x - b.x, a.z - b.z) > 0.01) throw new Error('side road does not join the east arm lane')
   }
   console.log('side road ok: lanes clear of buildings, joins the east arm without a jump')
+}
+
+// Leave the full walkway from the roundabout to the gallery entrance open.
+for (let z = CITY_GALLERY.z0 - 7; z < CITY_GALLERY.z0 - 0.5; z += 0.25) {
+  for (let x = CITY_GALLERY.door[0]; x <= CITY_GALLERY.door[1]; x += 0.25) {
+    const hit = insideFootprint(x, z, 0.4)
+    if (hit) throw new Error(`${hit.label} blocks the entrance to Chain Gallery`)
+  }
+}
+if (streetHeight(GALLERY_DOOR_AT.x, GALLERY_DOOR_AT.z) < 0.1 || streetHeight(0, 8) !== 0.04) {
+  throw new Error('Gallery visitors must stand on the raised slab and plaza visitors on paving')
 }

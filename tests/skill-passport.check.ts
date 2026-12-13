@@ -9,7 +9,7 @@ const fail = (msg: string) => { throw new Error(msg) }
 if (m.passportGroups(() => false).length !== 0) fail('no passes must mean no stamps')
 const first = WORLDS[0]!.missions[0]!
 const g = m.passportGroups((id) => id === first || id === 'solCheck')
-if (!g[0] || g[0].ids.join() !== first || !g[0].title.startsWith('World 1')) fail('a World 1 pass must stamp under World 1 first')
+if (!g[0] || g[0].ids.join() !== first || g[0].title !== WORLDS[0]!.title) fail('the first stamp must show the topic name without a number')
 if (!g.some((x) => x.ids.includes('solCheck'))) fail('the Solana check must stamp when passed')
 const all = g.flatMap((x) => x.ids)
 if (new Set(all).size !== all.length) fail('a course must stamp once')

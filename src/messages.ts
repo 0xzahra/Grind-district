@@ -644,6 +644,11 @@ export async function emailAlerts(on?: boolean): Promise<{ on: boolean; ready: b
   return r.ok ? r.data : null
 }
 
+export async function gameAlerts(choice?: { key: 'updates' | 'twice'; on: boolean }) {
+  const r = await api<{ updates: boolean; twice: boolean }>('game-alerts', choice ? { post: choice } : {})
+  return r.ok ? r.data : null
+}
+
 export function mountMessages(c: Ctx): void {
   ctx = c
   // A tapped alert opens that conversation (fresh tab: ?dm=<user>; open tab: a message from the service worker).

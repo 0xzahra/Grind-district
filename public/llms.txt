@@ -1,6 +1,6 @@
 # Grind District
 
-> Grind District is a free 3D city game in the browser where complete beginners learn Web3 by living it: walk the city, finish short lessons with a guide named Zahra, work jobs, practise trading with in-game cash, and leave with a shareable CV and a certificate for every lesson passed, optionally minted on-chain as a soulbound NFT.
+> Grind District teaches beginners to spot rug pull risks on real Solana tokens with play money. Campus lessons in the free 3D city lead to a shareable CV and a certificate. Optional minting on Base requires a separate graded exam.
 
 Key facts:
 

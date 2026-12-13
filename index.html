@@ -18,26 +18,26 @@
     <meta name="color-scheme" content="dark" />
     <meta
       name="description"
-      content="Learn Web3 by living in a free 3D city. Walk in, take short lessons with Zahra, work a job, practise trading with in-game cash, and leave with a CV and certificates you can share or mint on-chain."
+      content="Learn to spot rug pulls on real Solana tokens with play money. Earn a shareable CV and a certificate. 49 lessons · 6 worlds · 14 languages."
     />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <title>Grind District · Learn Web3 by living in a free 3D city</title>
+    <title>Grind District · Learn to spot a rug pull before it costs you.</title>
     <link rel="canonical" href="https://www.grinddistrict.app/" />
     <script type="application/ld+json">
-    {"@context":"https://schema.org","@type":["VideoGame","WebApplication"],"name":"Grind District","url":"https://www.grinddistrict.app/","description":"A free 3D city game in the browser where beginners learn Web3 by living it: short lessons with a guide, jobs, practice trading with in-game cash, and a CV with a certificate for every lesson passed, optionally minted on-chain as a soulbound NFT.","genre":["Educational","Life simulation"],"applicationCategory":"EducationalApplication","operatingSystem":"Web browser","gamePlatform":["Web browser","Mobile web"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"inLanguage":["en","ar","zh","es","ha","sw","ja","ko","tr","fr","pt","hi","yo"],"author":{"@type":"Person","name":"Zahra Usman"},"sameAs":["https://github.com/0xzahra/Grind-district"]}
+    {"@context":"https://schema.org","@type":["VideoGame","WebApplication"],"name":"Grind District","url":"https://www.grinddistrict.app/","description":"Learn to spot rug pulls on real Solana tokens with play money. Earn a shareable CV and a certificate. 49 lessons · 6 worlds · 14 languages.","genre":["Educational","Life simulation"],"applicationCategory":"EducationalApplication","operatingSystem":"Web browser","gamePlatform":["Web browser","Mobile web"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"inLanguage":["en","ar","he","zh","es","ha","sw","ja","ko","tr","fr","pt","hi","yo"],"author":{"@type":"Person","name":"Zahra Usman"},"sameAs":["https://github.com/0xzahra/Grind-district"]}
     </script>
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Grind District" />
-    <meta property="og:title" content="Grind District · City · Career · Skills · CV" />
-    <meta property="og:description" content="Live a Web3 life. Build proof that travels with you. A free 3D city: learn Web3 with Zahra, work a job, trade with practice money and leave with a real CV." />
+    <meta property="og:title" content="Grind District · Learn to spot a rug pull before it costs you." />
+    <meta property="og:description" content="Learn to spot rug pulls on real Solana tokens with play money. Earn a shareable CV and a certificate. 49 lessons · 6 worlds · 14 languages." />
     <meta property="og:url" content="https://www.grinddistrict.app/" />
     <meta property="og:image" content="https://www.grinddistrict.app/og-image-v4.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Grind District · City · Career · Skills · CV" />
-    <meta name="twitter:description" content="Live a Web3 life. Build proof that travels with you. A free 3D city: learn Web3 with Zahra, work a job, trade with practice money and leave with a real CV." />
+    <meta name="twitter:title" content="Grind District · Learn to spot a rug pull before it costs you." />
+    <meta name="twitter:description" content="Learn to spot rug pulls on real Solana tokens with play money. Earn a shareable CV and a certificate. 49 lessons · 6 worlds · 14 languages." />
     <meta name="twitter:image" content="https://www.grinddistrict.app/og-image-v4.png" />
     <script>
     // First paint: keep ?src= / ?ref= / utm_* so guests and later sign-ins keep their source (no PII).
@@ -60,6 +60,7 @@
     <div id="app">
       <canvas id="view" aria-label="Grind District. Walk with the keyboard or the on-screen stick."></canvas>
       <div id="hud">
+        <a class="map-demo" href="/demo">1-minute demo</a>
         <h1 class="sr-only">Grind District</h1>
         <header>
           <img class="hud-logo-new" src="/brand/logo-new.webp" width="733" height="453" alt="Grind District" />
@@ -106,8 +107,8 @@
             <div class="cc-grid">
               <button type="button" class="cc-card cc-wide" id="cc-learn" aria-label="Learn at Campus"><span class="cc-circle cc-accent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5 12 5l9 3.5-9 3.5-9-3.5Zm3 2.2V15c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.3M21 8.5V14"/></svg></span><span class="cc-learn-text"><strong id="cc-learn-title">Learn at Campus</strong><small id="cc-learn-sub">Your first lesson · about a minute · it goes on your CV</small></span></button>
               <div class="cc-card cc-quad">
-                <button id="cc-msg" type="button" class="cc-btn" aria-label="Messages" title="Messages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/></svg><span class="cc-btn-label">Messages</span></button>
-                <button id="cc-bell" type="button" class="cc-btn" aria-label="Notifications" title="Notifications"><span id="cc-bell-badge" class="cc-badge" hidden></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16Zm4 4h4"/></svg><span class="cc-btn-label">Notifications</span></button>
+                <button id="cc-msg" type="button" class="cc-btn" aria-label="Messages" title="Messages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/></svg><span class="cc-btn-label">Inbox</span></button>
+                <button id="cc-bell" type="button" class="cc-btn" aria-label="Notifications" title="Notifications"><span id="cc-bell-badge" class="cc-badge" hidden></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16Zm4 4h4"/></svg><span class="cc-btn-label">Alerts</span></button>
                 <button id="nav-city" type="button" class="cc-btn" aria-label="Map" title="Map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14"/></svg><span class="cc-btn-label">Map</span></button>
                 <button id="go-home" type="button" class="cc-btn" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4v-9Z"/></svg><span class="cc-btn-label">Home</span></button>
               </div>
@@ -158,41 +159,11 @@
         <div id="nub"></div>
       </div>
       <div id="sheet" hidden></div>
-      <div id="menu">
+      <div id="menu" class="entry-on">
         <canvas id="menu-preview" aria-hidden="true"></canvas>
         <div id="menu-poster" aria-hidden="true"></div>
         <button id="menu-profile" type="button" class="menu-profile" hidden aria-label="Profile" title="Profile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0"/></svg><span id="menu-profile-name"></span></button>
-        <div id="menu-panel">
-        <div id="menu-home">
-          <h2 class="sr-only">Grind District</h2>
-          <img class="panel-logo" src="/brand/logo-new.webp" width="733" height="453" alt="Grind District" />
-          <p class="title-headline">Play a 3D city. Learn crypto. Walk out with a CV.</p>
-          <ul class="title-chips" aria-label="What is inside">
-            <li><span aria-hidden="true">🎓</span><b>Free lessons</b></li>
-            <li><span aria-hidden="true">📈</span><b>Live markets</b></li>
-            <li><span aria-hidden="true">🎮</span><b>Jobs &amp; games</b></li>
-            <li><span aria-hidden="true">📜</span><b>Certificates</b></li>
-          </ul>
-          <nav class="menu-actions" aria-label="Game menu">
-            <button id="menu-create" type="button" class="glass-btn primary" autofocus>Sign up</button>
-            <button id="menu-signin" type="button" class="glass-btn">Sign in</button>
-            <button id="play" type="button" class="glass-btn primary" hidden>Continue</button>
-          </nav>
-          <p id="menu-note"></p>
-          <div class="gd-show" role="group" aria-label="See it first">
-            <a class="gd-tile gd-tour" href="/demo?src=title">
-              <span class="gd-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="gd-fill" d="M9.5 7.2v9.6l7.6-4.8z" /></svg></span>
-              <b>1-minute tour</b>
-              <small>See it first</small>
-            </a>
-            <button id="menu-ai" type="button" class="gd-tile gd-ai">
-              <span class="gd-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2.2" /><path d="M10 4v3M14 4v3M10 17v3M14 17v3M4 10h3M4 14h3M17 10h3M17 14h3" /><path class="gd-fill" d="M10.4 14.2l1.6-4.4 1.6 4.4M10.9 12.9h2.2" /></svg></span>
-              <b>AI agents · MCP</b>
-              <small>Plug your AI in</small>
-            </button>
-          </div>
-          <p class="menu-guide"><a href="/how-it-works">How it works</a><span aria-hidden="true"> · </span><a id="menu-quiz" href="/?classquiz">Class quiz</a></p>
-        </div>
+        <div id="menu-panel" hidden>
         <div id="menu-account" hidden>
           <h2>Enter the district</h2>
           <p>Sign in to keep your username, rank and CV with your account.</p>
@@ -230,7 +201,6 @@
           <button id="menu-back-top" type="button" class="menu-back-top" aria-label="Back to the start">‹ Back</button>
           <h2 id="menu-page-title"></h2>
           <div id="menu-page-body"></div>
-          <button id="menu-back" type="button">Back</button>
         </div>
         </div>
       </div>
@@ -242,13 +212,38 @@
     </div>
     <noscript>
       <main class="noscript-about">
-        <h1>Grind District: learn Web3 by living in a free 3D city</h1>
-        <p>Grind District is a free 3D city game in your browser for complete beginners. Walk the city, finish short lessons with your guide Zahra, and every lesson you pass is written onto your CV with a certificate anyone can check by link. Work paid shifts at McGrind, practise trading with in-game cash (never real money), and mint certificates as soulbound NFTs on Base if you want on-chain proof.</p>
-        <p>42 short lessons in 6 worlds: The Internet, The Scam That Taught Me, Blockchain Basics, Layers and Uses, The Earning Map and Your Career. 16 career tracks. 14 languages. No wallet needed to start.</p>
-        <p><a href="/how-it-works">How it works: a beginner's guide</a> · <a href="/certificates">Certificates</a> · <a href="/vs-courses">Grind District vs Web3 courses</a> · <a href="/shipped.html">What we shipped</a></p>
+        <h1>Learn to spot a rug pull before it costs you.</h1>
+        <p>A free 3D city where you check real Solana tokens with play money — and walk out with a CV and a certificate. No wallet needed to start.</p>
+        <p>49 lessons · 6 worlds · 14 languages. Pass a lesson for a shareable CV and a certificate. Minting on Base is optional and requires a separate graded exam.</p>
+        <p><a href="/demo">1-minute demo</a> · <a href="/how-it-works">How it works: a beginner's guide</a> · <a href="/certificates">Certificates</a> · <a href="/vs-courses">Grind District vs Web3 courses</a> · <a href="/shipped.html">What we shipped</a></p>
         <p>The game needs JavaScript turned on to play.</p>
       </main>
     </noscript>
+    <!-- Works even if the entry module never arrives or this browser cannot parse it. -->
+    <div id="launch-help" hidden role="alert" style="position:fixed;inset:0;z-index:2147483647;background:#08161b;color:#effff8;font:16px/1.5 system-ui;text-align:center;padding:20vh 24px 24px;overflow:auto">
+      <img src="/brand/logo-new.webp" alt="Grind District" width="112" />
+      <h2>Still waiting for the city?</h2>
+      <a href="/demo" style="display:inline-block;color:#edfff6;border:1px solid #82ebba;border-radius:24px;padding:10px 18px;background:#123d31;font-weight:700;text-decoration:none">1-minute demo</a>
+      <p>Check your connection and try again. If you opened this link in another app, try your phone’s browser.</p>
+      <button type="button" style="font:700 16px system-ui;color:#021b10;background:linear-gradient(#73ffbb,#06ed79 45%,#00c969);border:none;border-radius:24px;padding:11px 23px;box-shadow:0 4px #017740">Try again</button>
+    </div>
+    <script>
+      (function () {
+        var help = document.getElementById('launch-help')
+        function offerRetry() { help.hidden = false }
+        function failed(e) {
+          if (e.target && e.target.tagName === 'SCRIPT' && e.target.type === 'module') offerRetry()
+        }
+        var timer = setTimeout(offerRetry, 20000)
+        window.addEventListener('error', failed, true)
+        help.querySelector('button').onclick = function () { location.reload() }
+        window.addEventListener('gd:ready', function () {
+          clearTimeout(timer)
+          window.removeEventListener('error', failed, true)
+          help.remove()
+        }, { once: true })
+      })()
+    </script>
     <script type="module" src="/src/boot.ts"></script>
   </body>
 </html>

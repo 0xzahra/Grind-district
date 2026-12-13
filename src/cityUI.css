@@ -1,0 +1,343 @@
+/* Shared surfaces for the city HUD, directory, career and player sheets. */
+:root {
+  --city-bg: #0c151a;
+  --city-panel: #152329;
+  --city-key: #203138;
+  --city-ink: #f4f8fa;
+  --city-muted: #a7bbc2;
+  --city-stroke: #bedde420;
+  --city-accent: #06ed79;
+  /* The logo green sits at the centre of the lit face. A darker lip gives the key depth. */
+  --city-green-face: linear-gradient(180deg, #86ffbf 0%, #28fa90 22%, var(--logo-green) 49%, #00c969);
+  --logo-green: #06ed79;
+  --key-gold: var(--city-green-face);
+  --key-gold-sh: var(--city-green-edge);
+  --city-green-edge: inset 0 1px 0 #edfff6c9, inset 0 -2px 3px #008d4745, 0 3px 0 #047544, 0 5px 9px #020d0b59, 0 0 12px #06ed791a;
+  --city-key-face: linear-gradient(180deg, #405059, #25333c 46%, #172329);
+  --city-key-edge: inset 0 1px 0 #ffffff3d, inset 0 -1px 2px #0002, 0 3px 0 #040d11, 0 5px 8px #02080f50;
+  --city-gold: #f4d294;
+  --city-elevation: 0 12px 38px #04101740, inset 0 1px #ffffff0c;
+}
+html[data-ui="light"] {
+  --city-bg: #f5f7f5;
+  --city-key-face: linear-gradient(#fff, #f6f8f4 42%, #dfe8e4);
+  --city-key-edge: inset 0 1px 0 #fff, 0 3px 0 #9fafa9, 0 4px 7px #071a1226;
+  --city-panel: #fff;
+  --city-key: #e5eeeb;
+  --city-ink: #102526;
+  --city-muted: #506865;
+  --city-stroke: #19373120;
+  --city-accent: #056248;
+  --city-gold: #7c5314;
+}
+html body #sheet .sheet-card, html body #nav.cc #cc-sheet, html body #online-card {
+  background: radial-gradient(ellipse 85% 200px at 0 0, #40dfb314, transparent), var(--city-bg) !important;
+  color: var(--city-ink) !important; border: 1px solid var(--city-stroke) !important;
+  box-shadow: var(--city-elevation) !important; border-radius: 24px !important;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  overscroll-behavior: contain;
+}
+html body #sheet .sheet-card .sheet-head, html body #nav.cc #cc-sheet > header {
+  background: var(--city-bg) !important; border-bottom: 1px solid var(--city-stroke);
+}
+html body #sheet .sheet-card .sheet-head { padding: 12px 18px !important; }
+html body #sheet .sheet-card #sheet-title, html body #nav.cc #cc-sheet-title {
+  font: 720 clamp(19px, 2vw, 24px)/1.2 'Inter Variable', sans-serif !important; letter-spacing: -.04em;
+}
+html body #sheet .sheet-card .sheet-head button,
+html body #nav.cc #cc-sheet #cc-sheet-back, html body #online-card .sc-dismiss {
+  padding: 6px 13px !important; min-height: 36px !important; font-size: 13px !important;
+  color: var(--city-ink) !important; background: var(--city-key-face) !important;
+  border: 1px solid var(--city-stroke) !important; box-shadow: var(--city-key-edge) !important; border-radius: 14px !important;
+}
+html body #sheet .sheet-card :is(button.primary, button.ghost),
+html body #nav.cc #cc-sheet :is(.cr-btn, .qs-go, .cr-tab),
+html body #online-card button, html body #nav.cc .cc-circle {
+  border-radius: 20px !important; box-shadow: var(--city-key-edge) !important;
+  border: 1px solid var(--city-stroke) !important;
+  transition: background-color .14s ease, filter .14s ease, transform .1s ease;
+}
+html body #sheet .sheet-card :is(button.primary, button.ghost),
+html body #nav.cc #cc-sheet :is(.cr-btn, .qs-go, .cr-tab),
+html body #online-card button {
+  font: 680 13px/1.25 'Inter Variable', sans-serif !important;
+  letter-spacing: -.018em; text-shadow: none !important;
+  padding: 7px 14px !important; min-height: 37px !important;
+}
+html body #sheet .sheet-card button.ghost, html body #nav.cc #cc-sheet .cr-btn,
+html body #online-card .stat-share, html body #nav.cc .cc-circle:not(.cc-accent) {
+  background: var(--city-key-face) !important; color: var(--city-ink) !important;
+}
+html body #sheet .sheet-card button.primary, html body #nav.cc #cc-sheet .qs-go, html body #online-card .stat-players,
+html body #hud #act.primary, html body #goal.goal-pill .goal-go, html body #sheet .sheet-card button[aria-pressed="true"].ghost {
+  background: var(--city-green-face) !important; color: #052a22 !important;
+  box-shadow: var(--city-green-edge) !important; border: 0 !important; text-shadow: none !important;
+}
+html body #hud #act.primary { border-radius: 24px !important; min-height: 40px !important; padding: 8px 17px !important;
+  font-size: 14px !important; width: fit-content !important; min-width: 0 !important; max-width: min(52vw, 240px); }
+html body #hud :is(#rail-toggle, #shot, #cam-toggle), html body #online-chip {
+  background: linear-gradient(#40505b, #19262e 48%, #0a1318) !important;
+  border: 1px solid #ffffff36 !important; box-shadow: inset 0 1px #ffffff45, 0 3px #030c11, 0 5px 10px #02171447 !important;
+  color: #f7fffb !important; border-radius: 99px !important;
+}
+html body #online-chip { font-variant-numeric: tabular-nums; padding-inline: 12px !important; }
+html body #goal.goal-pill:not(.folded) {
+  background: #0a181ef2 !important; border: 1px solid #f7dca44d !important;
+  border-radius: 16px !important; box-shadow: 0 5px 16px #03090930 !important;
+  text-shadow: none !important;
+}
+html body #goal.goal-pill:not(.folded) b { color: #fff !important; }
+html body #goal.goal-pill:not(.folded) small { color: #cee1e0 !important; }
+html body #goal.goal-pill .goal-go { animation: none !important; border-radius: 11px !important; }
+html body #stick { background: radial-gradient(circle, #10272326 42%, #07151150 84%) !important; border: 1px solid #ffffff90 !important; box-shadow: inset 0 0 0 5px #ffffff14 !important; }
+html body #stick #nub { background: radial-gradient(circle at 35% 18%, #daffe9, #06ed79 58%, #029f54) !important; box-shadow: 0 4px 12px #0b302d55 !important; border: 1px solid #effffa99; }
+html body .pass-card { border-radius: 16px !important; box-shadow: 0 4px 14px #09141238 !important; }
+body.in-room #goal, body.in-room .pass-card, body.online-open .pass-card,
+body.online-open #goal, body.online-open #cam-dock, body.cab-ride #cam-dock, body.cab-ride .pass-card,
+body.sheet-open .pass-card, body.sheet-open #stick, body.cc-sheet-on #stick { display: none !important; }
+html body.cab-ride #auto-drive {
+  padding: 5px; gap: 5px; background: #0a171ef5; border-radius: 18px;
+  border: 1px solid #ffffff26; box-shadow: 0 5px 18px #06121240;
+}
+html body.cab-ride #auto-drive button {
+  min-height: 37px !important; border: 0 !important; border-radius: 13px !important; margin: 0 !important;
+  color: #fff !important; background: linear-gradient(#405059, #19242d) !important; padding: 6px 9px !important;
+  font: 640 13px/1.22 'Inter Variable',sans-serif !important; box-shadow: var(--city-key-edge) !important;
+}
+html body.cab-ride #auto-drive button.auto-skip {
+  background: var(--city-green-face) !important; box-shadow: var(--city-green-edge) !important; color: #10271e !important; white-space: nowrap;
+}
+html body.cab-ride #auto-drive { width: min(94vw,430px); max-width: 94vw; }
+html body.cab-ride #auto-drive span { flex: 1; font-size: 12px; text-align: left; padding-left: 7px; }
+html body #online-card .sc-dismiss { line-height: 1 !important; font-size: 20px !important; cursor: pointer; }
+.sc-message { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px; font-size: 14px; color: var(--city-muted); }
+html body #online-card :is(.sc-tile, .sc-sec) { border-radius: 15px; box-shadow: none; }
+html body #online-card .sc-hero { margin-top: 10px; }
+html body #sheet .sheet-card.city-map-sheet > .stack { gap: 10px !important; }
+html body #sheet .sheet-card.city-map-sheet .map-search { order: -1; gap: 6px; }
+html body #sheet .city-map-sheet .map-search input {
+  border: 1px solid var(--city-stroke) !important; border-radius: 14px; padding: 0 14px !important;
+  background: var(--city-panel) !important; color: var(--city-ink) !important; font-size: 16px;
+}
+html body #sheet .city-map-sheet .map-search input::placeholder { color: var(--city-muted); font-size: 14px; }
+html body #sheet .sheet-card.city-map-sheet .travel-by { padding: 4px; border: 1px solid var(--city-stroke); border-radius: 17px; background: var(--city-panel); }
+html body #sheet .sheet-card .travel-by button[data-ride] {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  font-size: 13px !important; line-height: 1.2; padding: 7px 2px !important;
+  min-height: 43px !important; margin: 0 !important; border: none !important; border-radius: 12px !important;
+}
+html body #sheet .sheet-card .travel-by button.ghost { background: var(--city-key-face) !important; }
+html body #sheet .sheet-card .travel-by button small { font-size: 11px; opacity: .85; color: inherit !important; }
+html body #sheet .sheet-card.city-map-sheet :is(.travel-tip, .region-cap) { font-size: 12px !important; text-align: center; color: var(--city-muted); margin: 0; padding: 0; }
+html body #sheet .sheet-card.city-map-sheet .region-map {
+  width: min(100%, 52dvh, 440px); border: 1px solid var(--city-stroke); border-radius: 18px;
+  margin: 0 auto; background: #10211d;
+}
+html body #sheet .sheet-card.city-map-sheet .region-map image { filter: brightness(1.04) saturate(.92); }
+html body #sheet .sheet-card.city-map-sheet .sat-zoom button {
+  background: #0e1c24ee !important; color: #fff !important; border: 1px solid #ffffff38 !important;
+  width: 36px !important; height: 36px !important; border-radius: 12px !important;
+}
+html body #sheet .sheet-card.city-map-sheet .map-shortcuts { justify-content: center; gap: 9px 6px; }
+html body #sheet .sheet-card.city-map-sheet .map-shortcuts button.ghost { flex: 0 0 auto; font-size: 12px !important; padding: 7px 8px !important; min-height: 37px !important; }
+html body #nav.cc #cc-sheet .cr-tabs {
+  display: grid !important; grid-template-columns: repeat(4,minmax(0,1fr)) !important; gap: 5px !important;
+  mask-image: none !important; padding: 4px; background: var(--city-panel); border: 1px solid var(--city-stroke); border-radius: 15px;
+}
+html body #nav.cc #cc-sheet .cr-tab {
+  color: var(--city-ink) !important; background: var(--city-key-face) !important; padding: 5px 0 !important;
+  border: none !important; font-size: clamp(11px, 3.15vw, 14px) !important; min-width: 0 !important; min-height: 40px !important;
+}
+html body #nav.cc #cc-sheet .cr-tab.on { color: #06251e !important; background: var(--city-green-face) !important; box-shadow: var(--city-green-edge) !important; border-radius: 20px !important; }
+.cr-switch { display: flex; gap: 16px; margin-bottom: 12px; }
+html body #nav.cc #cc-sheet .cr-switch .cr-tab { flex: 1; box-shadow: none !important; background: none !important; border-bottom: 2px solid var(--city-stroke) !important; border-radius: 0 !important; }
+html body #nav.cc #cc-sheet .cr-switch .cr-tab.on { background: none !important; border-color: var(--city-accent) !important; color: var(--city-accent) !important; }
+html body #nav.cc #cc-sheet :is(.qs-row, .cr-card, .cr-next, .cr-hero) {
+  border: 1px solid var(--city-stroke); background: var(--city-panel); border-radius: 18px; box-shadow: none;
+}
+html body #nav.cc #cc-sheet .qs-row { gap: 10px; padding: 12px; }
+html body #nav.cc #cc-sheet .qs-go { min-width: 48px; padding: 8px 14px !important; }
+html body #nav.cc #cc-sheet .qs-ico { background: var(--city-key); border-radius: 12px; }
+html body #sheet .sheet-card.player-profile :is(.proof-strip, details.pfold) {
+  border-radius: 18px !important; border: 1px solid var(--city-stroke) !important;
+  background: var(--city-panel) !important; box-shadow: none !important;
+}
+html body #sheet .player-profile .proof-stat strong { color: var(--city-accent) !important; }
+html body #sheet .player-profile .proof-stat span { font-size: 12px; }
+html body #sheet .sheet-card.player-profile .pfold-head { padding: 13px 16px !important; }
+html body #sheet .player-profile .pfold-title { font: 650 15px/1.3 'Inter Variable',sans-serif; }
+html body #sheet .player-profile .pfold-chev { background: var(--city-key-face) !important; border: 0 !important; box-shadow: var(--city-key-edge) !important; color: var(--city-accent); }
+@media (hover:hover) {
+  :is(#sheet, #cc-sheet, #online-card, #hud) button:enabled:hover { filter: brightness(1.12); }
+}
+@media (min-width: 840px) {
+  html body #sheet .sheet-card.city-map-sheet { width: min(860px, 92vw) !important; max-width: 92vw !important; }
+  html body #sheet .sheet-card.city-map-sheet > .stack {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(310px, 1.3fr); align-content: start; align-items: start;
+  }
+  html body #sheet .sheet-card.city-map-sheet > .stack > * { grid-column: 1; }
+  html body #sheet .sheet-card.city-map-sheet .region-map { grid-column: 2; grid-row: 1 / span 4; }
+  html body #sheet .sheet-card.city-map-sheet .region-cap { grid-column: 2; grid-row: 5; }
+  html body #sheet .sheet-card.city-map-sheet > .stack:has(.region-map[hidden]) { grid-template-columns: 1fr; }
+}
+@media (max-width: 540px) {
+  html body #sheet .sheet-card { border-radius: 24px 24px 0 0 !important; }
+  html body #sheet .sheet-card.city-map-sheet > .stack { padding: 12px 16px max(18px, env(safe-area-inset-bottom)) !important; }
+  html body #sheet .sheet-card.city-map-sheet .region-map { width: min(100%, 45dvh); }
+}
+html body #sheet .sheet-card .xl { display: grid; gap: 9px; }
+html body #sheet .sheet-card .xl-watching .et-lesson-h .mc-tag { display: none; }
+html body #sheet .sheet-card .xl .life-clip {
+  display: grid; gap: 8px; min-width: 0; padding: 0 18px 20px; overflow: hidden;
+  border-radius: 22px; background: linear-gradient(150deg,#0c1419,#12292b); border: 1px solid #ffffff24;
+}
+html body #sheet .sheet-card .life-clip .life-scene { width: calc(100% + 36px); max-width: none; margin: 0 -18px 4px; height: clamp(108px,22dvh,250px); mask-image: linear-gradient(black 78%, transparent); }
+.life-scene svg { display: block; width: 100%; height: 100%; }
+html body #sheet .sheet-card .life-clip h3 { margin: 0; font: 740 21px/1.16 'Inter Variable',sans-serif !important; text-transform: none !important; color: #fff !important; letter-spacing: -.035em !important; }
+html body #sheet .sheet-card .life-clip small { color: #87f4c9 !important; font-weight: 650; }
+html body #sheet .sheet-card .life-clip p { margin: 0; font: 480 16px/1.55 'Inter Variable',sans-serif; color: #e1ecee !important; }
+html body #sheet .sheet-card .life-actions { display: flex; justify-content: center; gap: 8px; }
+html body #sheet .sheet-card .life-actions button { flex: 0 1 auto; min-width: 0 !important; padding-inline: 14px !important; margin: 0 !important; }
+@media (prefers-reduced-motion:no-preference) {
+  .life-clip { animation: reveal-clip .21s ease-out; }
+  @keyframes reveal-clip { from { opacity: .6; transform: translateY(12px); } }
+}
+
+/* Give shortcuts a continuous surface, including when the city behind them is bright. */
+html body #nav.cc .cc-grid {
+  padding: 12px; border-radius: 24px; border: 1px solid var(--city-stroke);
+  background: radial-gradient(ellipse 100% 270px at 100% 0, #20867626, transparent), var(--city-bg);
+  box-shadow: var(--city-elevation);
+}
+html body #nav.cc .cc-grid .cc-card {
+  background: var(--city-panel) !important; border: 1px solid var(--city-stroke) !important;
+  box-shadow: none !important; border-radius: 18px !important; color: var(--city-ink) !important;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+}
+html body #nav.cc .cc-grid .cc-quad .cc-btn, html body #nav.cc .cc-grid .fy-keys button {
+  background: var(--city-key-face) !important; color: var(--city-ink) !important; text-shadow: none !important;
+  border: 1px solid var(--city-stroke) !important; border-radius: 13px !important; box-shadow: var(--city-key-edge) !important;
+}
+html body #nav.cc .cc-grid .cc-item .cc-label {
+  background: transparent !important; border: none !important; color: var(--city-ink) !important;
+  box-shadow: none !important; text-shadow: none !important; padding-inline: 0 !important;
+}
+html body #nav.cc .cc-grid .cc-circle.cc-accent, html body #nav.cc .cc-grid .fy-keys button.fy-go {
+  color: #09271e !important; background: var(--city-green-face) !important; box-shadow: var(--city-green-edge) !important;
+}
+html body #nav.cc .cc-grid .cc-cat { color: var(--city-muted) !important; text-shadow: none !important; letter-spacing: .1em; }
+html body #nav.cc .cc-grid :is(.cc-btn, .cc-item):focus-visible,
+html body :is(#sheet, #cc-sheet, #online-card) button:focus-visible {
+  outline: 2px solid var(--city-accent) !important; outline-offset: 2px;
+}
+@media (hover:hover) {
+  #nav.cc .cc-grid :is(.cc-btn, .cc-item):hover { filter: brightness(1.2); }
+}
+@media (max-width: 390px) {
+  html body #nav.cc .cc-grid { padding: 8px; }
+  html body #nav.cc .cc-grid .fy-keys button { padding: 8px; }
+}
+html body #sheet .sheet-card:has(.xl) { max-height: 94dvh !important; }
+html body #sheet .sheet-card .xl-watching .et-lesson-h { margin: 0; }
+html body #sheet .sheet-card .xl-watching .et-lesson-h h4 { margin: 0; font-size: 16px; }
+html body #sheet .sheet-card .xl .life-clip > p { font-size: clamp(15px,2dvh,17px); line-height: 1.45; }
+html body #sheet .sheet-card .life-clip > small { margin: 0; }
+html body #sheet .sheet-card .life-clip > h3 { opacity: 1; }
+@media (max-width: 540px) {
+  html body #sheet .sheet-card:has(.xl-watching) { max-height: 98dvh !important; }
+  html body.cab-ride #auto-drive { top: calc(env(safe-area-inset-top, 0px) + 115px); }
+}
+
+html body #online-card .sc-actions, html body #sheet .player-profile .proof-acts {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; padding-bottom: 4px;
+}
+html body #online-card .sc-actions button, html body #sheet .sheet-card .proof-acts button,
+html body #sheet .sheet-card .xl > button.ghost, html body #sheet .sheet-card > .stack > button.primary {
+  flex: 0 1 auto !important; min-width: 0 !important; width: fit-content !important; max-width: 100% !important;
+  justify-self: center; align-self: center; white-space: normal;
+}
+html body #sheet .sheet-card .life-actions button.primary { min-width: min(124px, 46%) !important; }
+html body #sheet .sheet-card .xl .life-actions + button { margin: 2px auto 4px !important; }
+html body #sheet .sheet-card .travel-by { gap: 7px; }
+html body #sheet .sheet-card .travel-by button[data-ride] { flex: 1 1 0; }
+html body #sheet .sheet-card .life-clip small { color: #76ffc1 !important; }
+html body #online-card .sc-dismiss { width: 36px; padding: 4px !important; border-radius: 100% !important; }
+html body :is(#entry, #hud, #sheet, #nav, #online-card) button:enabled:active:not(.cc-card):not(.cc-item) {
+  translate: 0 2px; box-shadow: inset 0 2px 4px #001a164a, 0 1px 0 #05150faf !important;
+}
+
+html body #sheet .sheet-card.player-profile { max-height: 93dvh !important; }
+html body #sheet .sheet-card .gadget-acts button:not(.choice) { width: fit-content !important; min-width: 0; }
+html body #sheet .sheet-card .travel-by button[data-ride] { border-radius: 18px !important; }
+html body #caption.door-caption {
+  width: fit-content; max-width: min(57vw,245px); padding: 9px 12px !important;
+  border-radius: 15px; background: #09151bf0 !important; pointer-events: none;
+}
+html body #caption.door-caption h2 { font-size: 15px !important; margin: 0; color: var(--logo-green) !important; }
+html body #caption.door-caption p { font-size: 12px !important; line-height: 1.3; margin: 4px 0 0; }
+
+/* Theme the icon and its raised face together. Some light UI rules also set WebKit text fill. */
+html[data-ui] body #hud :is(#shot,#rail-toggle,#cam-toggle),
+html[data-ui] body #hud #online-chip {
+  background: var(--city-key-face) !important; box-shadow: var(--city-key-edge) !important;
+  color: var(--city-ink) !important; border: 1px solid var(--city-stroke) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+html[data-ui] body #hud :is(#shot,#rail-toggle,#cam-toggle) :is(svg,svg *) {
+  color: var(--city-ink) !important; stroke: currentColor !important; fill: none !important;
+  stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; opacity: 1 !important;
+}
+html body #goal.goal-pill:not(.folded) .goal-kick { color: #ffe1a8 !important; -webkit-text-fill-color: currentColor !important; }
+html body #sheet .sheet-card .sheet-head:has(button + h2) { gap: 10px; }
+html body #sheet .sheet-card .sheet-head:has(button + h2) #sheet-title { flex: 1; min-width: 0; font-size: 17px !important; }
+html body #sheet .sheet-card .sheet-head:has(button + h2) button { flex-shrink: 0; }
+html body #sheet .sheet-card .shop-category.ghost {
+  display: grid !important; grid-template-columns: 42px 1fr 12px; gap: 13px; align-items: center;
+  text-align: left; padding: 11px 16px 11px 11px !important; border-radius: 18px !important;
+  background: linear-gradient(105deg,#36e9b010,transparent 64%),var(--city-panel) !important;
+  border: 1px solid var(--city-stroke) !important; color: var(--city-ink) !important;
+  box-shadow: inset 0 1px #ffffff26,0 2px var(--city-stroke),0 4px 8px #031b1510 !important;
+}
+html body #sheet .sheet-card .shop-category.ghost svg {
+  width: 42px; height: 42px; padding: 7px; border-radius: 14px;
+  background: linear-gradient(145deg,#246654,#0b2a24); box-shadow: inset 0 1px #c8ffe681,0 2px #071614;
+  fill: none !important; stroke: #81ffbf !important; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round;
+}
+html body #sheet .sheet-card .shop-category.ghost small { display: block; font-size: 12px; font-weight: 500; margin-top: 3px; color: var(--city-muted) !important; }
+.shop-category::after { content: ''; width: 7px; height: 7px; border: solid var(--city-accent); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+html body #nav.cc #cc-needs { display: grid !important; grid-template-columns: minmax(0,1fr); gap: 11px; }
+html body #nav.cc #cc-needs .nd-head { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
+html body #nav.cc #cc-needs .nd-head small { max-width: 68%; text-align: right; }
+html body #nav.cc #cc-needs .nd-bars { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px 18px; }
+html body #nav.cc #cc-needs .nd-row { grid-template-columns: 1fr auto; gap: 4px; }
+html body #nav.cc #cc-needs .nd-row :is(.nd-name,.nd-val) { font-size: 12px; color: var(--city-ink); font-variant-numeric: tabular-nums; }
+html body #nav.cc #cc-needs .nd-track { grid-column: 1/-1; grid-row: 2; height: 6px; }
+html[data-ui='light'] body #nav.cc #cc-needs .nd-track i { filter: brightness(.82); }
+html[data-ui] body #sheet .sheet-card .lx-watching .lx-stage :is(.clip-actions,.clip-controls) button.ghost {
+  color: #fff !important; -webkit-text-fill-color: currentColor !important; text-shadow: none !important;
+  background: linear-gradient(#334752f5,#0c1e29f5) !important; border: 1px solid #e2f8ff4a !important;
+  box-shadow: inset 0 1px #fff2,0 2px #010a10,0 4px 9px #010a1055 !important;
+  font-weight: 650; padding-inline: clamp(7px,3vw,15px) !important;
+}
+html[data-ui] body #sheet .sheet-card:has(.lx-watching) .sheet-head { margin-inline: -10px !important; padding-inline: 16px !important; }
+html body #ride-hud .rh-line { flex-shrink: 0; font-variant-numeric: tabular-nums; }
+html body #ride-hud .rh-line:not(:empty)::before { margin-inline: 2px; }
+html body.car-drive #drive-pedals .drive-key { border-radius: 18px; border: 1px solid #ffffff42; box-shadow: inset 0 1px #fff3,0 3px #182127,0 6px 12px #04171538; }
+html body.car-drive #drive-pedals .drive-gas { color: #062418; background: var(--city-green-face); box-shadow: var(--city-green-edge); }
+html body.car-drive #drive-pedals .drive-brake { color: white; background: linear-gradient(#d34d52,#951d31); box-shadow: inset 0 1px #fff5,0 3px #61111d,0 6px 12px #04171538; }
+html body.car-drive #drive-pedals .drive-horn { background: var(--city-key-face); color: var(--city-ink); box-shadow: var(--city-key-edge); }
+html body.car-drive #drive-pedals .drive-key.on { transform: translateY(2px); }
+@media (max-width: 500px) {
+  html body.car-drive #drive-pedals { left: max(16px,env(safe-area-inset-left)); transform: none; grid-template-columns: repeat(2,clamp(50px,17vw,64px)); grid-template-rows: auto 58px; }
+}
+html body #sheet .sheet-card,html body #nav.cc #cc-sheet,html body #online-card {
+  background: radial-gradient(ellipse 85% 200px at 0 0,#40dfb31c,transparent),var(--city-bg) !important;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+}
+
+@media (min-width: 740px) {
+  html body #sheet .sheet-card:is(:has(.boutique-tabs),:has(.lx-watching),:has(.sheet-head button + h2)) {
+    max-width: 600px !important; align-self: center; max-height: 92dvh !important;
+  }
+  html body #sheet .sheet-card:has(.lx-watching) { max-width: 520px !important; max-height: 98dvh !important; }
+}

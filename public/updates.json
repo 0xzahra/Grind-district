@@ -1097,6 +1097,56 @@
       "title": "A quieter credit line",
       "body": "The company line on the opening screen is smaller and sits at the very bottom.",
       "push": false
+    },
+    {
+      "id": "u1213-city-map-lessons",
+      "title": "Find your next stop",
+      "body": "Search the city map, travel from home or step inside the Chain Gallery. On Campus, swipe through lesson clips and share your favourites.",
+      "go": "panel:city",
+      "push": false
+    },
+    {
+      "id": "u1213-walk-and-watch",
+      "title": "Walk through the plaza",
+      "body": "Hold the stick to move around the kiosk, choose a trip from inside your house or visit McGrind’s new glass dining room. Swipe up during Zahra’s first lesson to move between clips.",
+      "go": "panel:city",
+      "push": false
+    },
+    {
+      "id": "u1213-one-opening",
+      "title": "One welcome screen",
+      "body": "Enter the city or continue where you left off from the same city view. Tap More for the tour, class quiz and sample certificate.",
+      "push": false
+    },
+    {
+      "id": "u1213-city-controls",
+      "title": "A clearer way around the city",
+      "body": "Search the map or tap a pin to travel. You can skip a cab ride, step outside from the menu and swipe through Life Skills at Campus.",
+      "push": false
+    },
+    {
+      "id": "u1213-straight-to-play",
+      "title": "Straight into the city",
+      "body": "Enter the city and start moving right away. You can still take a tour with Zahra in Settings.",
+      "push": false
+    },
+    {
+      "id": "u1213-terrace",
+      "title": "Take the helm",
+      "body": "See your character aboard the cruiser and follow the gates across the open bay. Back in town, stop at the McGrind terrace for coffee and the market board.",
+      "push": false
+    },
+    {
+      "id": "u1213-demo",
+      "title": "Try the demo from the title screen",
+      "body": "Tap 1-minute demo to look around without waiting for the 3D city to load.",
+      "push": false
+    },
+    {
+      "id": "u1213-safety",
+      "title": "Learn to spot a rug pull",
+      "body": "Check Solana tokens with play money, try the 1-minute demo and read clearer Campus cards. Choose game emails and twice-daily reminders in Settings.",
+      "go": "panel:settings"
     }
   ]
 }

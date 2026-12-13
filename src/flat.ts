@@ -1,3 +1,4 @@
+import { GADGETS } from './lanes.ts'
 import { assetUrl } from './assets.ts'
 import { GALLERY_FOOT, SHOW_BUILDERS_HUB_BUILDING } from './galleryPlan.ts'
 import { CAFE_NAME, SHOW_GRANT_CAFE } from './cafeFlag.ts'
@@ -54,7 +55,6 @@ const blocks: Block[] = [
   { x: 0, z: -48, w: 16, d: 11, label: 'Campus' },
   { x: 16, z: -54, w: 8, d: 7, label: 'Conference' },
   { x: -16, z: -54, w: 8, d: 7, label: SHOW_GRANT_CAFE ? 'Café' : 'McGrind' }, // index 2: citySpots() reads blocks by index
-  { x: -12, z: -36, w: 3.2, d: 2.2, label: 'Safety desk' },
   { x: 12, z: -36, w: 3.2, d: 2.2, label: 'Lessons desk' },
   { x: -48, z: 0, w: 12, d: 16, label: 'Trading floor' },
   { x: 48, z: 0, w: 12, d: 16, label: 'Influencer row' },
@@ -64,7 +64,7 @@ const blocks: Block[] = [
   ...HOUSES.map((home) => ({ x: home.x, z: home.z, w: home.w, d: home.d, label: home.title })),
   { x: 28, z: -16, w: 8, d: 6, label: 'Terminal café' },
   { x: -28, z: 16, w: 4.4, d: 2.6, label: 'Carbon' },
-  { x: -20, z: 15.8, w: 5.4, d: 4.2, label: 'Gadgets' },
+  { ...GADGETS, label: 'Gadgets' },
 ]
 
 function citySpots(): Spot[] {
@@ -72,19 +72,18 @@ function citySpots(): Spot[] {
   const hall = at(0, 'pz')
   const conference = at(1, 'pz')
   const cafe = at(2, 'pz')
-  const floor = at(5, 'px')
-  const row = at(6, 'nx')
-  const trench = at(7, 'nz')
-  const gym = at(8, 'px')
-  const church = at(9, 'nz')
-  const homes = HOUSES.map((home, index) => ({ home, at: at(10 + index, home.door) }))
-  const net = at(10 + HOUSES.length, 'pz')
-  const desk = at(11 + HOUSES.length, 'px')
+  const floor = at(4, 'px')
+  const row = at(5, 'nx')
+  const trench = at(6, 'nz')
+  const gym = at(7, 'px')
+  const church = at(8, 'nz')
+  const homes = HOUSES.map((home, index) => ({ home, at: at(9 + index, home.door) }))
+  const net = at(9 + HOUSES.length, 'pz')
+  const desk = at(10 + HOUSES.length, 'px')
   return [
     { id: 'learn', ...hall, r: 2.5, title: 'Campus', body: 'Take short courses. Each one you pass is added to your CV.', action: 'learn', enter: 'Open the hall' },
     { id: 'conference', ...conference, r: 2.3, title: 'Conference centre', body: 'Web3 events: AMAs, talks, demo days. Join for in-game cash.', action: 'conference', enter: 'Go inside' },
     { id: 'campus-cafe', ...cafe, r: 2.3, title: CAFE_NAME, body: 'Coffee, tea and today\'s market board in plain words.', action: 'cafe', enter: 'Read the room' },
-    { id: 'booth-safety', x: -12, z: -34.3, r: 1.9, title: 'Safety desk', body: 'The one rule that keeps a wallet safe: never share your seed phrase. A one-minute lesson.', action: 'learn', enter: 'Start the lesson' },
     { id: 'trade', ...floor, r: 2.6, title: 'Trading floor', body: 'Buy and sell coins and tokens with in-game cash and practise sizing your trades.', action: 'trade', enter: 'Open the book' },
     { id: 'bounty', ...row, r: 2.6, title: 'Influencer row', body: 'Post a bounty to earn in-game cash and add it to your portfolio.', action: 'bounty', enter: 'Post a bounty' },
     { id: 'trench', ...trench, r: 2.6, title: 'Mempool', body: 'Trade the volatile MEME coin. Big swings, high risk.', action: 'trench', enter: 'Open the meme book' },
@@ -652,9 +651,6 @@ export async function startFlat(onReady: () => void): Promise<void> {
           const shared = decodeShare(matched[1])
           history.replaceState(null, '', `${location.pathname}${location.search}`)
           if (shared) ui.open('shared', { shared })
-          else if (!getSave().seenIntro) ui.open('intro')
-        } else if (!getSave().seenIntro) {
-          ui.open('intro')
         }
       }
     } catch (error) {

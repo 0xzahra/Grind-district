@@ -5,7 +5,7 @@ import { LOOK, lightBudget } from './lookPalette.ts'
 import { liteOn } from './deviceTier.ts'
 import { CITY_LIMIT, type Obstacle } from './physics.ts'
 import * as THREE from 'three'
-import { FLARE, FOOTPRINTS, LANE_INNER, LANE_OUTER, MOUTH, MOUTH_R, RING_IN, RING_OUT, ROAD_END, ROAD_HALF, SIDE_LINES, SIDE_RECTS, TURN_C, TURN_R } from './lanes.ts'
+import { GADGETS, FLARE, FOOTPRINTS, LANE_INNER, LANE_OUTER, MOUTH, MOUTH_R, RING_IN, RING_OUT, ROAD_END, ROAD_HALF, SIDE_LINES, SIDE_RECTS, TURN_C, TURN_R } from './lanes.ts'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { createArchitecture, type Facade, type Style } from './architecture.ts'
 import { buildShowroom } from './showcase.ts'
@@ -14,7 +14,7 @@ import { facetMap, paintFacets } from './facets.ts'
 import { createTrees, foliageMaterial } from './trees.ts'
 import { groundDetail, INTERLOCK, INTERLOCK_EDGE } from './groundDetail.ts'
 import { marketFront, mcgrindFront } from './brandFronts.ts'
-import { grindCafe, mcgrindPatio, mcgrindWindow } from './grindCafe.ts'
+import { grindCafe, mcgrindDining, mcgrindPatio, mcgrindWindow } from './grindCafe.ts'
 import { CAFE_NAME, SHOW_GRANT_CAFE } from './cafeFlag.ts'
 import { buildGrandMosque, MASJID } from './grandMosque.ts'
 import { GALLERY_CX, GALLERY_CZ, GALLERY_D, GALLERY_DOOR_AT, GALLERY_W, SHOW_BUILDERS_HUB_BUILDING, inGallery } from './galleryPlan.ts'
@@ -426,20 +426,21 @@ export function createWorld(options: {
   }
   // McGrind: the city's burger, fries, shawarma and boba restaurant (green, its own mark). Work a shift inside.
   const mcg = addBuilding({ x: -28, z: -53, w: 9, d: 7, h: 5, door: 'pz', title: 'McGrind', subtitle: 'open day and night', seed: 61, style: 'pavilion', facade: 'render' })
-  spot('mcgrind', mcg.x, mcg.z, 2.4, 'McGrind', 'Coffee, smoothies, boba, burgers, loaded fries and shawarma. Order at the counter, or work a shift in the kitchen to earn cash for bills and the next bull run.', undefined, 'Go inside')
+  spot('mcgrind', mcg.x, mcg.z, 2.4, 'McGrind', 'Order food or work a shift.', undefined, 'Go inside')
   scene.add(mcgrindFront(-28, -53, 9, 7, 5))
   if (!SHOW_GRANT_CAFE) {
     // The Grind Café is merged into McGrind: a glass show window with a coffee hatch (the café's menu and daily board
     // are served there), and the terrace runs on across the old café plot. Set SHOW_GRANT_CAFE for the old pavilion.
-    const win = mcgrindWindow(mcg.x, mcg.z, 7, !liteOn())
+    const win = mcgrindWindow(-28, -53, 7, !liteOn())
     scene.add(win.group)
     nearOnly.push({ o: win.people, x: mcg.x + 2, z: mcg.z + 4, r: 42 })
     obstacles.push(...win.obstacles)
     reserved.push({ kind: 'box', x: -16, z: -54, hx: 4 + 1.8, hz: 3.5 + 1.8 })
-    const terrace = mcgrindPatio(-14, -53, !liteOn())
+    const terrace = mcgrindDining(!liteOn())
     scene.add(terrace.group)
     nearOnly.push({ o: terrace.people, x: -14, z: -50, r: 42 })
     obstacles.push(...terrace.obstacles)
+    spot('cafe-counter', -19.85, -47.1, 2.6, 'McGrind terrace', 'Order coffee or read today’s market board.', 'cafe', 'Menu and board')
     spot('campus-cafe', mcg.x + 2.9, -53 + 3.5 + 1.95, 1.7, CAFE_NAME, 'The coffee hatch at McGrind: coffee, boba, smoothies and a bite, and today\'s market board in plain words.', 'cafe', 'Menu and board')
   }
   // McGrind's patio: parasols, tables of people eating, friends chatting by the hiring boards.
@@ -459,13 +460,8 @@ export function createWorld(options: {
   // The Supper Club (id 'barakah'): where friends gather to eat together.
   const barakah = addBuilding({ x: -52, z: -28, w: 10, d: 8, h: 5, door: 'px', title: 'Supper Club', subtitle: 'friends · food · good company', seed: 73, style: 'glass', facade: 'charcoal' })
   spot('barakah', barakah.x, barakah.z, 2.4, 'Supper Club', 'Where friends gather to eat together: dining tables of four, shared dishes and a host at the counter.', undefined, 'Go inside')
-  // Two campus desks with a job each (they were blank "Booth" stands nobody could use, 2 Dec): the Safety desk
-  // teaches the seed-phrase rule in a minute, and at the Ask Zahra desk you ask any Web3 question. A poster on
-  // the back wall of each says what it is, readable through the glass.
-  addBuilding({ x: -12, z: -36, w: 3.2, d: 2.2, h: 2.6, door: 'pz', title: 'Safety desk', subtitle: 'never share your seed', seed: 2, style: 'kiosk' })
   addBuilding({ x: 12, z: -36, w: 3.2, d: 2.2, h: 2.6, door: 'pz', title: 'Lessons desk', subtitle: 'free Web3 lessons', seed: 4, style: 'kiosk' })
-  scene.add(deskPoster(-12, -36.62, 'safety'), deskPoster(12, -36.62, 'learn'))
-  spot('booth-safety', -12, -34.3, 1.9, 'Safety desk', 'The one rule that keeps a wallet safe, and the tricks scammers use to get round it. A one-minute lesson for your CV.', undefined, 'Start the lesson')
+  scene.add(deskPoster(12, -36.62))
   spot('booth-learn', 12, -34.3, 1.9, 'Lessons desk', 'Free Web3 lessons with Zahra: short, simple and in plain words. Each one you pass goes on your CV.', undefined, 'Pick a lesson')
 
   const floor = addBuilding({ x: -48, z: 0, w: 12, d: 16, h: 6, door: 'px', title: 'Trade', subtitle: 'spot book', seed: 11, style: 'glass', mint: true, floors: 3 })
@@ -664,7 +660,7 @@ export function createWorld(options: {
   const desk = addBuilding({ x: -28, z: 16, w: 4.4, d: 2.6, h: 2.6, door: 'px', title: 'Carbon desk', subtitle: 'practice pledge', seed: 41, style: 'kiosk', mint: true })
   spot('climate', desk.x, desk.z, 2.3, 'Carbon desk', 'Back a climate project with in-game cash and log your pledge.', 'climate', 'The desk')
   // Glass pavilion facing the plaza, just clear of the roundabout; the dealership platform sits beside it.
-  const gadgets = addBuilding({ x: -20, z: 15.8, w: 5.4, d: 4.2, h: 3.1, door: 'nz', title: 'Gadgets', subtitle: 'phones · laptops · drones', seed: 47, style: 'pavilion' })
+  const gadgets = addBuilding({ ...GADGETS, h: 3.1, door: 'nz', title: 'Gadgets', subtitle: 'phones · laptops · drones', seed: 47, style: 'pavilion' })
   spot('gadgets', gadgets.x, gadgets.z, 2.2, 'Gadgets', 'Phones, laptops, accessories and drones for in-game cash.', 'gadgets', 'Open the case')
   const dealerAt = { x: -27, z: 10.4 }
   spot('dealer', dealerAt.x + 2.2, dealerAt.z - 3.1, 2.2, 'Auto dealership', 'Cars, jets and air taxis for in-game cash.', 'dealer', 'Browse')
@@ -703,7 +699,7 @@ export function createWorld(options: {
   const raceway = addBuilding({ x: -12, z: 56.6, w: 6, d: 4.6, h: 3.6, door: 'nz', title: 'Raceway', subtitle: 'time trials', seed: 113, style: 'pavilion' })
   spot('race', raceway.x, raceway.z, 2.1, 'Raceway', 'A five-lap time trial against the clock. No bets, no prize money.', 'race', 'Race')
   architecture.flush(scene)
-  buildShowroom(scene, { obstacles, pavilion: { x: -20, z: 15.8, w: 5.4, d: 4.2 }, dealer: dealerAt })
+  buildShowroom(scene, { obstacles, pavilion: GADGETS, dealer: dealerAt })
 
   // Grand Masjid (grandMosque.ts): golden dome, tiled hall, arcaded courtyard, two minarets by the street gate.
   // Built before the walkways so its gate gets a paved path to the road and other paths keep off it.
@@ -944,7 +940,9 @@ export function createWorld(options: {
     legR.position.set(0.52, 0.23, 0)
     group.add(seat, back, legL, legR)
     scene.add(group)
-    obstacles.push({ kind: 'circle', x, z, r: 0.72 })
+    for (const d of [-0.51, 0, 0.51]) obstacles.push({
+      kind: 'circle', x: x + d * Math.cos(group.rotation.y), z: z - d * Math.sin(group.rotation.y), r: 0.36,
+    })
   }
   for (const angle of [Math.PI / 4, (3 * Math.PI) / 4, (5 * Math.PI) / 4, (7 * Math.PI) / 4]) {
     addBench(Math.cos(angle) * 6.6, Math.sin(angle) * 6.6)
@@ -989,6 +987,14 @@ export function createWorld(options: {
   }
 
   // Real trees (trees.ts): bark trunks with boughs and crowns of photographed leaves, two instanced meshes.
+  // Keep the gallery doors and the approach to the dining terrace clear.
+  for (let i = treeSpots.length - 1; i >= 0; i--) {
+    const [x, z] = treeSpots[i]!
+    const dining = Math.abs(x + 16) < 10 && Math.abs(z + 51.65) < 7.3
+    const approach = Math.abs(x + 19.85) < 4 && Math.abs(z + 40) < 6
+    if (!SHOW_GRANT_CAFE && (dining || approach)) { treeSpots.splice(i, 1); continue }
+    if (Math.abs(x - GALLERY_CX) < 4 && Math.abs(z - (GALLERY_DOOR_AT.z - 4)) < 4) treeSpots.splice(i, 1)
+  }
   const trees = createTrees(scene, treeSpots, { light: window.matchMedia('(pointer: coarse)').matches, anisotropy })
   for (const [x, z, base] of treeSpots) obstacles.push({ kind: 'circle', x, z, r: 0.2 * base * 1.9 })
 
@@ -1299,38 +1305,29 @@ export function createWorld(options: {
 }
 
 /** The poster on the back wall of a campus desk: what the desk is for, in big type (one plane, one draw). */
-function deskPoster(x: number, z: number, kind: 'safety' | 'learn'): THREE.Mesh {
+function deskPoster(x: number, z: number): THREE.Mesh {
   const c = document.createElement('canvas'); c.width = 768; c.height = 448
   const g = c.getContext('2d')!
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4
   const F = '"Inter Variable", Inter, system-ui, sans-serif'
   const paint = (face?: HTMLImageElement) => {
     const grd = g.createLinearGradient(0, 0, 0, 448)
-    grd.addColorStop(0, kind === 'safety' ? '#102a1f' : '#1a1430'); grd.addColorStop(1, kind === 'safety' ? '#07150f' : '#0d0a1a')
+    grd.addColorStop(0, '#1a1430'); grd.addColorStop(1, '#0d0a1a')
     g.fillStyle = grd; g.fillRect(0, 0, 768, 448)
     g.strokeStyle = '#e2bd72'; g.lineWidth = 8; g.strokeRect(14, 14, 740, 420)
     g.textAlign = 'left'
-    if (kind === 'safety') {
-      // A shield with a lock.
-      g.fillStyle = '#17b866'; g.beginPath(); g.moveTo(130, 80); g.lineTo(215, 112); g.lineTo(215, 205); g.quadraticCurveTo(215, 290, 130, 330); g.quadraticCurveTo(45, 290, 45, 205); g.lineTo(45, 112); g.closePath(); g.fill()
-      g.fillStyle = '#062915'; g.fillRect(95, 190, 70, 60); g.lineWidth = 12; g.strokeStyle = '#062915'; g.beginPath(); g.arc(130, 190, 24, Math.PI, 0); g.stroke()
-      g.fillStyle = '#ffffff'; g.font = `900 64px ${F}`; g.fillText('SAFETY DESK', 250, 130)
-      g.fillStyle = '#4df5a3'; g.font = `800 40px ${F}`; g.fillText('Never share your', 250, 200); g.fillText('seed phrase.', 250, 248)
-      g.fillStyle = '#c9d6cf'; g.font = `600 30px ${F}`; g.fillText('Not to support. Not to anyone.', 250, 310)
-    } else {
-      if (face) { g.save(); g.beginPath(); g.arc(130, 200, 92, 0, Math.PI * 2); g.clip(); g.drawImage(face, 38, 108, 184, 184); g.restore() }
-      else { g.fillStyle = '#2b2346'; g.beginPath(); g.arc(130, 200, 92, 0, Math.PI * 2); g.fill() }
-      g.strokeStyle = '#e2bd72'; g.lineWidth = 8; g.beginPath(); g.arc(130, 200, 92, 0, Math.PI * 2); g.stroke()
-      g.fillStyle = '#ffffff'; g.font = `900 62px ${F}`; g.fillText('FREE LESSONS', 260, 130)
-      g.fillStyle = '#f3dc9f'; g.font = `800 40px ${F}`; g.fillText('Start here with', 260, 200); g.fillText('Zahra.', 260, 248)
-      g.fillStyle = '#d6d0e6'; g.font = `600 30px ${F}`; g.fillText('One minute each, for your CV.', 260, 310)
-    }
+    if (face) { g.save(); g.beginPath(); g.arc(130, 200, 92, 0, Math.PI * 2); g.clip(); g.drawImage(face, 38, 108, 184, 184); g.restore() }
+    else { g.fillStyle = '#2b2346'; g.beginPath(); g.arc(130, 200, 92, 0, Math.PI * 2); g.fill() }
+    g.strokeStyle = '#e2bd72'; g.lineWidth = 8; g.beginPath(); g.arc(130, 200, 92, 0, Math.PI * 2); g.stroke()
+    g.fillStyle = '#ffffff'; g.font = `900 62px ${F}`; g.fillText('FREE LESSONS', 260, 130)
+    g.fillStyle = '#f3dc9f'; g.font = `800 40px ${F}`; g.fillText('Start here with', 260, 200); g.fillText('Zahra.', 260, 248)
+    g.fillStyle = '#d6d0e6'; g.font = `600 30px ${F}`; g.fillText('One minute each, for your CV.', 260, 310)
     g.fillStyle = '#e2bd72'; g.font = `800 30px ${F}`; g.textAlign = 'center'
-    g.fillText(kind === 'safety' ? 'Step up · a one-minute lesson for your CV' : 'Step up and pick a lesson · free', 384, 392)
+    g.fillText('Step up and pick a lesson · free', 384, 392)
     tex.needsUpdate = true
   }
   paint()
-  if (kind === 'learn') { const img = new Image(); img.onload = () => paint(img); img.src = '/notify/zahra-icon.png' }
+  { const img = new Image(); img.onload = () => paint(img); img.src = '/notify/zahra-icon.png' }
   const m = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 1.46), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }))
   m.position.set(x, 1.35, z)
   m.userData.ghost = true

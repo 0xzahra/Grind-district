@@ -68,6 +68,9 @@ export function mcgrindFront(x: number, z: number, w: number, d: number, h: numb
   for (let i = 0; i < 7; i++) box((w - 0.4) / 14, 0.1, 1.72, x - (w - 0.4) / 2 + ((i * 2 + 0.5) * (w - 0.4)) / 14, 2.79, face + 0.85, cream)
   box(w - 0.4, 0.05, 0.05, x, 2.72, face + 1.7, bright)
   for (const sx of [-1, 1]) box(0.35, h, 0.35, x + sx * (w / 2 - 0.05), h / 2, face + 0.05, green)
+  // Continuous cap above the window bays and the central entrance.
+  box(w + 0.5, 0.22, d + 0.6, x, h + 0.12, z, green)
+  box(w + 0.54, 0.06, d + 0.64, x, h + 0.24, z, cream)
   // A standing mark on the roof that can be seen from the Campus road.
   const mark = tex(256, 256, (g) => drawMcGrindMark(g, 8, 8, 240))
   const markMat = new THREE.MeshStandardMaterial({ map: mark, emissiveMap: mark, emissive: 0xffffff, emissiveIntensity: 0.4, roughness: 0.5, side: THREE.DoubleSide })
