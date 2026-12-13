@@ -44,7 +44,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
       <h1 class="en-title">
         <span class="en-logo-wrap"><img class="en-logo" src="/brand/logo-new.webp" width="733" height="453" alt="Grind District" /><sup class="en-tm" aria-label="trademark" hidden>™</sup></span>
       </h1>
-      <p class="en-head">Explore the city. Learn <em>Web3</em>.</p>
+      <p class="en-head">Learn <em>Web3</em> in a 3D city</p>
       ${SHOW_OLD_ONE_LINER ? '<p class="en-line">Live in a city, learn Web3 by doing, and walk out with a CV and a certificate to show for it.</p>' : ''}
       <div class="en-actions">
         <button type="button" class="en-play" id="play">Enter the City</button>
@@ -58,9 +58,8 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
     <p class="en-company" data-no-i18n>${SHOW_TWO_LINE_CREDIT ? '<span class="en-copy">© 2026 ZU LABS LTD</span>A game by ZU LABS LTD, RC 10060779' : '© 2026 ZU LABS LTD, RC 10060779'}</p>
     <div class="en-stack">
     <details class="en-more"><summary>More</summary><div class="en-options"><nav class="en-pills" aria-label="AI, MCP, CV and demo">
-      <button type="button" class="en-pill en-pill-ai"><span class="en-pi" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 4v3M14 4v3M10 17v3M14 17v3M4 10h3M4 14h3M17 10h3M17 14h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span><b>AI agents</b></button>
-      <a class="en-pill" href="/mcp"><span class="en-pi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8h14M5 12h14M5 16h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/><circle cx="8" cy="12" r="1.4" fill="currentColor"/><circle cx="8" cy="16" r="1.4" fill="currentColor"/></svg></span><b>MCP server</b></a>
-      <button type="button" class="en-pill en-pill-cv"><span class="en-pi" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 3h9l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm8 1.5V9h4.5zM8 12h8v1.5H8zm0 3h8v1.5H8z"/></svg></span><b>Walk out with a CV</b></button>
+      <button type="button" class="en-pill en-pill-ai"><span class="en-pi" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 4v3M14 4v3M10 17v3M14 17v3M4 10h3M4 14h3M17 10h3M17 14h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span><b>AI agents &amp; MCP</b></button>
+      <button type="button" class="en-pill en-pill-cv"><span class="en-pi" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 3h9l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm8 1.5V9h4.5zM8 12h8v1.5H8zm0 3h8v1.5H8z"/></svg></span><b>Sample CV</b></button>
       <a class="en-pill" href="/demo?src=title"><span class="en-pi" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M9.5 7.2v9.6l7.6-4.8z"/></svg></span><b>Learn to play</b></a>
     </nav>
       <p class="en-links"><a href="/how-it-works">How it works</a><a class="en-quiz-link" href="/?classquiz">Class quiz</a></p>
@@ -79,13 +78,6 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
       <button type="button" class="en-simzoom-close cs-close">Close</button>
       <button type="button" class="en-zoom-x en-simzoom-x" aria-label="Close city card" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>` : ''}
-    <div class="en-aizoom cs-modal" hidden role="dialog" aria-label="AI agents in Grind District" aria-modal="true">
-      <p class="cs-line">AI agents in the city</p>
-      <p class="cs-cap en-aizoom-text">Claude, ChatGPT, Cursor or your own agent can plug in through the MCP server. They can read the lessons, check live coin prices, see the leaderboard and walk a robot around. An AI agent joins as a labelled robot.</p>
-      <div class="en-aizoom-links"><a class="cs-close en-aizoom-go" href="/?ai=1">Open the AI agents page</a><a class="en-aizoom-mcp" href="/mcp">MCP server</a></div>
-      <button type="button" class="en-aizoom-close cs-close">Close</button>
-      <button type="button" class="en-zoom-x en-aizoom-x" aria-label="Close AI agents" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg></button>
-    </div>
     <div class="en-zoom cs-modal" hidden role="dialog" aria-label="Sample certificate" aria-modal="true">
       <p class="cs-line">This is what you walk out with.</p>
       <div class="en-zoom-art"></div>
@@ -162,17 +154,13 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
   simZoom?.querySelector('.en-simzoom-close')?.addEventListener('click', closeSim)
   simZoom?.querySelector('.en-simzoom-x')?.addEventListener('click', closeSim)
   simZoom?.addEventListener('click', (e) => { if (!(e.target as Element).closest('.en-sim-big, .en-simzoom-close, .en-simzoom-x')) closeSim() })
-  // AI agents card: a short explanation with a way on to the AI agents page and the MCP server.
-  const aiZoom = root.querySelector<HTMLElement>('.en-aizoom')!
-  const closeAi = () => { aiZoom.hidden = true }
-  const openAi = () => { aiZoom.hidden = false; aiZoom.querySelector<HTMLButtonElement>('.en-aizoom-close')?.focus({ preventScroll: true }) }
-  root.querySelector('.en-pill-ai')?.addEventListener('click', openAi)
-  aiZoom.querySelector('.en-aizoom-close')?.addEventListener('click', closeAi)
-  aiZoom.querySelector('.en-aizoom-x')?.addEventListener('click', closeAi)
-  aiZoom.addEventListener('click', (e) => { if (!(e.target as Element).closest('.en-aizoom-text, .en-aizoom-links, .en-aizoom-close, .en-aizoom-x')) closeAi() })
+  root.querySelector('.en-pill-ai')?.addEventListener('click', () => {
+    more.open = false
+    window.dispatchEvent(new Event('gd:agents'))
+  })
   const zoom = root.querySelector<HTMLElement>('.en-zoom')!
   const art = root.querySelector<HTMLElement>('.en-zoom-art')!
-  const closeZoom = () => { zoom.hidden = true; art.replaceChildren(); closeSim(); closeAi() }
+  const closeZoom = () => { zoom.hidden = true; art.replaceChildren(); closeSim() }
   const openZoom = () => {
     zoom.hidden = false
     if (USE_CSS_SAMPLE_CERT && !USE_CANVAS_CERT) {
@@ -242,7 +230,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
   })
   window.addEventListener('keydown', (event) => {
     if (menu.hidden || event.key !== 'Escape' || event.defaultPrevented) return
-    if (more.open || !zoom.hidden || !aiZoom.hidden || (simZoom && !simZoom.hidden)) {
+    if (more.open || !zoom.hidden || (simZoom && !simZoom.hidden)) {
       closeZoom()
       more.open = false
       more.querySelector('summary')?.focus({ preventScroll: true })

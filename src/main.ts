@@ -30,7 +30,7 @@ import { createAvatar, type Avatar } from './avatars.ts'
 import { loadSkinPermissions } from './skins.ts'
 import { NFT_COLLECTIONS_ENABLED } from './nft.ts'
 import { createAgentCompanion, createRemoteAgents } from './agent.ts'
-import { CITY_GALLERY } from './galleryPlan.ts'
+import { streetHeight } from './galleryPlan.ts'
 import { MAP_LIMIT } from './minimap.ts'
 import { publishProfile, setCharacterSource } from './share.ts'
 import { startPrayerReminders } from './prayer.ts'
@@ -1731,11 +1731,7 @@ const apiAgents = createRemoteAgents(scene)
       else if (place) { const go = el('button', 'Go', 'qs-go'); go.type = 'button'; go.onclick = () => { setCC(false); travelHook(place, true) }; row.append(go) }
       list.append(row)
     }
-    // The Rug Radar on top: the daily thing that only pays off tomorrow.
-    const radar = el('button', '', 'qs-radar'); radar.type = 'button'
-    radar.append(el('span', '\u{1F4E1}', 'qs-ico'), (() => { const t = el('div', '', 'qs-text'); t.append(el('b', 'Rug Radar'), el('small', 'Read 3 brand-new tokens today. See tomorrow if you were right.')); return t })(), el('span', 'Open', 'qs-go'))
-    radar.onclick = () => { setCC(false); void import('./rugRadar.ts').then((m) => m.openRugRadar((t) => ui.toast(t))) }
-    sheetBody.replaceChildren(head, radar, bar, list, el('p', 'New quests every day. They come back at midnight.', 'cc-ctl-note'))
+    sheetBody.replaceChildren(head, bar, list, el('p', 'New quests every day. They come back at midnight.', 'cc-ctl-note'))
   }
   must('#cc-quests').addEventListener('click', () => openSheet('Daily quests', renderQuests))
   // The Rug Radar: three new tokens a day, results tomorrow (the reason to come back). Its key glows with a 1
@@ -2083,7 +2079,20 @@ const apiAgents = createRemoteAgents(scene)
     const words = mk('div', 'sc-words'); words.append(mk('p', 'stat-title', 'City stats'), mk('span', 'sc-sub', 'Totals since launch'))
     head.append(words, mk('span', 'sc-live', `${card.online} online`))
     const tile = (t: { label: string; value: string; sub?: string }, big = false) => { const d = mk('div', big ? 'sc-tile sc-big' : 'sc-tile'); d.append(mk('b', '', t.value), mk('span', '', t.label)); if (t.sub) d.append(mk('small', '', t.sub)); return d }
+    const dismiss = mk('button', 'sc-dismiss', '×')
+    dismiss.setAttribute('aria-label', 'Close city stats')
+    dismiss.onclick = closeOnlineCard
+    head.append(dismiss)
     const nodes: HTMLElement[] = [head]
+    if (!st || statsFailed) {
+      const message = mk('div', 'sc-message', statsFailed ? (st ? 'Showing the last available totals.' : 'City totals are unavailable.') : 'Loading city totals…')
+      if (statsFailed) {
+        const retry = mk('button', 'sc-retry', 'Retry')
+        retry.onclick = () => { void loadOnlineStats(); paintOnlineCard(st) }
+        message.append(retry)
+      }
+      nodes.push(message)
+    }
     if (card.hero.length) { const hero = mk('div', 'sc-hero'); hero.append(...card.hero.map((t) => tile(t, true))); nodes.push(hero) }
     for (const sec of card.sections) {
       const box = mk('section', sec.kind === 'chain' ? 'sc-sec sc-chain' : 'sc-sec'); const grid = mk('div', 'sc-grid')
@@ -2095,10 +2104,10 @@ const apiAgents = createRemoteAgents(scene)
       nodes.push(box)
     }
     if (card.note) { const d = mk('details', 'sc-note'); d.append(mk('summary', '', 'About these numbers'), mk('p', 'stat-note', card.note)); nodes.push(d) }
-    const who = mk('button', 'stat-players', 'See who is online · invite them home') as HTMLButtonElement; who.type = 'button'
+    const who = mk('button', 'stat-players', 'Players online') as HTMLButtonElement; who.type = 'button'
     who.onclick = () => { closeOnlineCard(); window.dispatchEvent(new Event('gd:players')) }
     // Share the numbers as a picture card (logo, live figures, a call to play and a QR code).
-    const share = mk('button', 'stat-share', 'Share the city stats') as HTMLButtonElement; share.type = 'button'
+    const share = mk('button', 'stat-share', 'Share stats') as HTMLButtonElement; share.type = 'button'
     share.onclick = () => {
       share.disabled = true; share.textContent = 'Making the picture…'
       void Promise.all([import('./shareArt.ts'), import('./sharePicture.ts')]).then(async ([A, S]) => {
@@ -2106,23 +2115,36 @@ const apiAgents = createRemoteAgents(scene)
         const canvas = await A.statsShareArt(lastStats)
         const cap = statsCaption(lastStats)
         await S.sharePicture({ canvas, name: 'grind-district-city-stats', heading: 'Share the city stats', text: cap.short, caption: cap.full, url: `${S.SITE}/s/stats`, toast: (m) => ui.toast(m) })
-      }).catch(() => ui.toast('Sharing is not available just now.')).finally(() => { share.disabled = false; share.textContent = 'Share the city stats' })
+      }).catch(() => ui.toast('Sharing is not available just now.')).finally(() => { share.disabled = false; share.textContent = 'Share stats' })
     }
-    nodes.push(share, who)
+    const actions = mk('div', 'sc-actions')
+    if (st) actions.append(share)
+    actions.append(who)
+    nodes.push(actions)
     onlineCard.replaceChildren(...nodes)
   }
+  let fetchingTotals = false
+  let statsFailed = false
   const loadOnlineStats = async () => {
-    const raw = await fetch('/api/track?op=stats').then((r) => r.ok ? r.json() : null).catch(() => null)
+    if (fetchingTotals) return
+    fetchingTotals = true
+    statsFailed = false
+    const request = new AbortController()
+    const timeout = window.setTimeout(() => request.abort(), 22000)
+    const raw = await fetch('/api/track?op=stats', { signal: request.signal }).then((r) => r.ok ? r.json() : null).catch(() => null)
+    window.clearTimeout(timeout)
+    fetchingTotals = false
+    statsFailed = !isPublicStats(raw)
     const st = isPublicStats(raw) ? raw : lastStats
     if (isPublicStats(raw)) garden.set(raw.lessonsPassed, raw.certificates)
     if (st) { lastStats = st; activeToday = st.activeToday; visitorsAll = st.visitorsAll ?? 0; paintChip() }
     if (!onlineCard.hidden) paintOnlineCard(st)
   }
   const openOnlineCard = () => {
-    paintOnlineCard(lastStats)
     onlineCard.hidden = false
     document.body.classList.add('online-open')
     void loadOnlineStats()
+    paintOnlineCard(lastStats)
     window.clearInterval(onlineCardTimer)
     onlineCardTimer = window.setInterval(() => {
       if (onlineCard.hidden || !document.body.classList.contains('rail-shut')) { closeOnlineCard(); return }
@@ -2141,6 +2163,7 @@ const apiAgents = createRemoteAgents(scene)
   })
   // The Online pill on the top bar (back by the owner's call, 3 Dec): a glowing green dot and one number.
   document.body.append(onlineChip)
+  paintChip()
   // Today's count loads a little after the city opens, then every ten minutes.
   window.setTimeout(() => { void loadOnlineStats(); window.setInterval(() => { if (!document.hidden) void loadOnlineStats() }, 600_000) }, 6000)
   document.body.append(onlineCard)
@@ -2429,6 +2452,7 @@ const apiAgents = createRemoteAgents(scene)
   const introPos = new THREE.Vector3()
   const shoulder = new THREE.Vector3()
   let lookIdle = 0
+  const springDelta = new THREE.Vector3()
   const camVel = new THREE.Vector3()
   const lookSmooth = new THREE.Vector3()
   const vel = { x: 0, z: 0 }
@@ -2450,17 +2474,15 @@ const apiAgents = createRemoteAgents(scene)
     setCC(false)
     travelTo(spot, () => enterRoom(spot))
   }
-  must('#go-home').addEventListener('click', goHome)
-  const homeTravel = document.createElement('nav')
-  homeTravel.id = 'home-travel'
-  homeTravel.setAttribute('aria-label', 'Travel from home')
-  homeTravel.hidden = true
-  const outside = document.createElement('button')
-  outside.type = 'button'
-  outside.textContent = 'Step outside'
-  outside.onclick = () => { if (homes?.inside) leaveHome(); else if (interiors.inside) leaveRoom() }
-  homeTravel.append(outside, ui.travelRow())
-  must('#hud').append(homeTravel)
+  // One contextual menu key. Travel choices belong in the city map, never over the room.
+  const homeKey = must<HTMLButtonElement>('#go-home')
+  let canStepOutside = false
+  homeKey.addEventListener('click', () => {
+    if (!canStepOutside) return goHome()
+    setCC(false)
+    if (homes?.inside) leaveHome()
+    else if (interiors.inside) leaveRoom()
+  })
   must('#cc-needs').addEventListener('click', () => openSheet('Needs & mood', () => renderNeeds(sheetBody, goHome, [freeWillCard()])))
   onNeeds(() => { if (!document.body.classList.contains('rail-shut')) paintNeedsCard(must('#cc-needs')); if (!ccSheet.hidden && sheetBody.querySelector('.nd-hero')) renderNeeds(sheetBody, goHome, [freeWillCard()]) })
   window.addEventListener('keydown', (event) => {
@@ -2671,7 +2693,8 @@ const apiAgents = createRemoteAgents(scene)
     vel.z = 0
     target = null
     camYaw = at.yaw + Math.PI
-    camDist = camDistGoal = Math.min(camDist, 4.2)
+    camDist = camDistGoal = 4.2
+    camPitch = 0.27
     smoothCam.set(pos.x + Math.sin(camYaw) * 3, 2.6, pos.z + Math.cos(camYaw) * 3)
     reanchorView()
     exitCooldown = 1
@@ -3087,6 +3110,12 @@ const apiAgents = createRemoteAgents(scene)
   let taxLatch = false
   let crowdObstacles: Obstacle[] = []
   const blockers: Obstacle[] = []
+  function collectNearby(source: readonly Obstacle[], reach: number) {
+    for (const o of source) {
+      if (Math.abs(pos.x - o.x) <= reach + (o.kind === 'circle' ? o.r : o.hx)
+        && Math.abs(pos.z - o.z) <= reach + (o.kind === 'circle' ? o.r : o.hz)) blockers.push(o)
+    }
+  }
 
   const raycaster = new THREE.Raycaster()
   const floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)
@@ -3237,7 +3266,7 @@ const apiAgents = createRemoteAgents(scene)
     const id = next?.id ?? null
     if (id === activeSpot) {
       // Keep label in sync if we stood up into the same hotspot.
-      if (next) act.textContent = next.enter ?? 'Enter'
+      if (next && act.textContent !== (next.enter ?? 'Enter')) act.textContent = next.enter ?? 'Enter'
       return
     }
     activeSpot = id
@@ -3250,9 +3279,11 @@ const apiAgents = createRemoteAgents(scene)
     }
     captionTitle.textContent = next.title
     captionBody.textContent = next.body
+    caption.classList.toggle('door-caption', next.id === 'mcgrind')
     caption.hidden = false
     captionTimer = window.setTimeout(() => { caption.hidden = true }, 4000)
-    act.hidden = !(next.action || next.use || next.exit)
+    // A walk-in venue can have a room without a separate panel action (McGrind).
+    act.hidden = !(next.action || next.use || next.exit || (!interiors.inside && interiors.roomFor(next.id)))
     act.textContent = next.enter ?? 'Enter'
   }
 
@@ -3425,7 +3456,9 @@ const apiAgents = createRemoteAgents(scene)
     // rooms and homes keep the close limit so the camera never leaves the walls.
     const outdoorArea = homes?.inside === 'park' || homes?.inside === 'airport'
     const zMax = (ride?.driving && ride.kind === 'boat') || metro?.riding ? 18 : interiors.inside ? CAM_ZMAX : !ride?.driving && document.body.classList.contains('touch') ? 8 : homes?.inside ? (outdoorArea ? 36 : CAM_ZMAX) : 24
-    camDistGoal = THREE.MathUtils.clamp(camDistGoal + THREE.MathUtils.clamp(frame.zoom * 0.012, -1.5, 1.5), CAM_ZMIN, zMax)
+    const onFoot = !ride?.driving && !metro?.riding && !homes?.moving
+    const minDist = onFoot ? Math.max(CAM_ZMIN, 3.6) : CAM_ZMIN
+    camDistGoal = THREE.MathUtils.clamp(camDistGoal + THREE.MathUtils.clamp(frame.zoom * 0.012, -1.5, 1.5), minDist, zMax)
     camDist += (camDistGoal - camDist) * (1 - Math.exp(-10 * dt))
 
     exitCooldown = Math.max(0, exitCooldown - dt)
@@ -3450,10 +3483,14 @@ const apiAgents = createRemoteAgents(scene)
 
     let directed = false
     let moving = false
-    const showHomeTravel = interiors.inside === 'house' || /^(duplex|mansion|penthouse|skyhouse)$/.test(homes?.inside ?? '')
-    if (homeTravel.hidden === showHomeTravel) {
-      homeTravel.hidden = !showHomeTravel
-      document.body.classList.toggle('at-home', showHomeTravel)
+    const insideRoom = !!interiors.inside || /^(duplex|mansion|penthouse|skyhouse)$/.test(homes?.inside ?? '')
+    if (insideRoom !== canStepOutside) {
+      canStepOutside = insideRoom
+      document.body.classList.toggle('in-room', insideRoom)
+      const label = insideRoom ? 'Outside' : 'Home'
+      homeKey.title = label
+      homeKey.setAttribute('aria-label', label)
+      homeKey.querySelector('.cc-btn-label')!.textContent = label
     }
     const homeRide = homes?.inside ? homes.tick(dt, pos.x, pos.z) : null
     if (!homeRide && seating.sitting === rideSeat) dismount()
@@ -3564,7 +3601,7 @@ const apiAgents = createRemoteAgents(scene)
     passT += dt
     if (passT > 0.25) {
       passT = 0
-      const busyNow = directed || showHomeTravel || mentor.isOpen() || !revealed || ui.isOpen() || document.body.classList.contains('sheet-open') || !!ride?.driving || !!metro?.riding || !!document.getElementById('gd-modal')
+      const busyNow = directed || insideRoom || mentor.isOpen() || !revealed || ui.isOpen() || document.body.classList.contains('sheet-open') || !!ride?.driving || !!metro?.riding || !!document.getElementById('gd-modal')
       if (busyNow) passCard.update(null)
       else {
         const peer = net.nearestPeer(pos.x, pos.z, 2.8)
@@ -3572,7 +3609,7 @@ const apiAgents = createRemoteAgents(scene)
           const named = peer.username && peer.username !== 'guest'
           passCard.update({ key: `p:${peer.id}`, kind: 'player', name: peer.name || (named ? `@${peer.username}` : 'Guest'), sub: named ? `@${peer.username}` : 'Playing as a guest', extra: named ? import('./humanCheck.ts').then((h) => h.isHuman(peer.username)).then((ok) => (ok ? '✓ Verified human' : null)).catch(() => null) : undefined, line: 'In the city now · say hi', hue: 42, open: () => void openPeer(peer) })
         } else {
-          const npc = crowd.nearInfo(pos.x, pos.z, 2.4)
+          const npc = document.body.matches('.touch.first-entry') ? null : crowd.nearInfo(pos.x, pos.z, 2.4)
           if (npc) passCard.update({
             key: `n:${npc.name}`, kind: 'npc', name: npc.name, sub: npc.trait, line: npc.doing, hue: (npc.seed * 47) % 360,
             open: () => openResident(npc),
@@ -3640,19 +3677,16 @@ const apiAgents = createRemoteAgents(scene)
       vel.x = 0
       vel.z = 0
     }
+    // Cull directly into the reusable stride buffer. Only nearby shapes enter the collision loop.
     blockers.length = 0
-    if (homes?.inside) blockers.push(...homes.obstacles())
-    else if (interiors.inside) blockers.push(...interiors.obstacles())
-    else blockers.push(...world.obstacles, ...crowdObstacles)
-    if (ride && !ride.driving && !interiors.inside) blockers.push(...ride.shape())
-    // Cull once for the entire swept stride, including room for a collision correction.
     const reach = PLAYER_R + Math.hypot(vel.x, vel.z) * stride + 1
-    let count = 0
-    for (const o of blockers) {
-      if (Math.abs(pos.x - o.x) <= reach + (o.kind === 'circle' ? o.r : o.hx)
-        && Math.abs(pos.z - o.z) <= reach + (o.kind === 'circle' ? o.r : o.hz)) blockers[count++] = o
+    if (homes?.inside) collectNearby(homes.obstacles(), reach)
+    else if (interiors.inside) collectNearby(interiors.obstacles(), reach)
+    else {
+      collectNearby(world.obstacles, reach)
+      collectNearby(crowdObstacles, reach)
     }
-    blockers.length = count
+    if (ride && !ride.driving && !interiors.inside) collectNearby(ride.shape(), reach)
     if (directed || tapWalk) steerAround(pos, vel, blockers)
     const startX = pos.x, startZ = pos.z
     // Sub-step so a fast frame on a slow phone can never tunnel through a wall; boxes slide.
@@ -3674,8 +3708,7 @@ const apiAgents = createRemoteAgents(scene)
     if (homes?.inside) levelY += (homes.floorY(pos.x, pos.z) - levelY) * (1 - Math.exp(-9 * stride))
     // The big halls have stepped seating tiers and a stage: the player climbs them as in the homes.
     else if (interiors.inside) levelY += (interiors.floorY(pos.x, pos.z) - levelY) * (1 - Math.exp(-12 * stride))
-    const inGallery = cityGallery && pos.x >= CITY_GALLERY.x0 && pos.x <= CITY_GALLERY.x1 && pos.z >= CITY_GALLERY.z0 && pos.z <= CITY_GALLERY.z1
-    const footY = homes?.inside || interiors.inside ? levelY : inGallery ? 0.1 : 0.04
+    const footY = homes?.inside || interiors.inside ? levelY : streetHeight(pos.x, pos.z)
     avatar.object.position.set(pos.x, footY, pos.z)
     // Collision resolution and room bounds can cancel the entire intended stride.
     const groundSpeed = Math.min(Math.hypot(vel.x, vel.z), Math.hypot(pos.x - startX, pos.z - startZ) / Math.max(stride, 0.001))
@@ -3965,10 +3998,12 @@ const apiAgents = createRemoteAgents(scene)
     } else {
       // Critically damped spring toward the ideal spot; the collision pull below snaps in instantly.
       const k = 38
-      camVel.addScaledVector(pulledCam.copy(ideal).sub(smoothCam), k * dt).multiplyScalar(Math.exp(-2 * Math.sqrt(k) * dt))
+      camVel.addScaledVector(springDelta.subVectors(ideal, smoothCam), k * dt).multiplyScalar(Math.exp(-2 * Math.sqrt(k) * dt))
       smoothCam.addScaledVector(camVel, dt)
     }
-    const safe = indoors ? pulledCam.copy(smoothCam) : pullCamera(lookTarget, smoothCam)
+    // The ideal camera ray was just tested. At rest, reuse it instead of querying the scene twice.
+    const settled = !boomBlocked && ideal.distanceToSquared(smoothCam) < 1e-8
+    const safe = indoors || settled ? pulledCam.copy(smoothCam) : pullCamera(lookTarget, smoothCam)
     if (safe.y < 0.4) safe.y = 0.4
     if (!indoors) keepOutOfBuildings(lookTarget, safe)
     if (indoors) cutAway(safe)

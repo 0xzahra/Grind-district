@@ -6852,21 +6852,10 @@ body:has(#login-dlg) #entry { visibility: hidden; }
   @keyframes logo-arrival { from { transform: rotateX(30deg) rotateY(-20deg) translateZ(-65px); } }
 }
 
-/* Keep travel available in the room, clear of the stick and door prompt. */
-#home-travel:not([hidden]) {
-  position: fixed; top: calc(env(safe-area-inset-top) + 66px); left: 50%; transform: translateX(-50%);
-  width: min(430px, 94vw); display: flex; align-items: center; gap: 4px;
-  pointer-events: auto; padding: 5px; border-radius: 18px; background: #101b1bef;
-  border: 1px solid #ffffff29; z-index: 20; box-shadow: 0 5px 24px #071d2426;
-}
-#home-travel .travel-by { display: contents; }
-#home-travel button, #sheet .city-map-sheet .travel-by button {
+#sheet .city-map-sheet .travel-by button {
   flex: 1 1 auto; min-width: 0; padding: 6px; font-size: 12px; line-height: 1.3;
   min-height: 42px; white-space: normal; border-radius: 13px; margin: 0;
 }
-#home-travel button { background: #ffffff0d; color: white; border: 0; box-shadow: none; font-weight: 600; }
-#home-travel button:first-child { color: #79ebbe; }
-body.at-home #goal, body:not(.rail-shut) #home-travel, body.sheet-open #home-travel,
 body:not(.rail-shut) .pass-card, body:has(.mentor:not([hidden])) .pass-card,
 body.cab-ride #act, body.cab-ride #goal, body.sheet-open #goal { display: none !important; }
 #sheet .sheet-card.city-map-sheet { gap: 9px; max-height: calc(96dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important; touch-action: pan-y; }
@@ -6888,15 +6877,6 @@ html body .pass-card { width: fit-content; max-width: min(200px,56vw); padding: 
 html body .pass-card :is(.pass-line,.pass-extra) { display: none; }
 html body #sheet .sheet-card { border-radius: 22px 22px 0 0; }
 html:not([data-ui="light"]) body #sheet .sheet-card { background: #11191c !important; border: 1px solid #ffffff1f !important; }
-html:not([data-ui="light"]) body #sheet .sheet-card button.ghost:not(.lx-answer,.lx-style,[aria-pressed=true],.on),
-html:not([data-ui="light"]) body #nav.cc button.cc-key {
-  background: #213033 !important; color: #ecf6f3 !important; box-shadow: none !important;
-  border: 1px solid #ffffff12 !important; text-shadow: none !important;
-}
-html body #sheet .sheet-card button.primary:not(.lx-answer) {
-  background: #62eeb1 !important; color: #09251d !important; box-shadow: none !important;
-  border: 1px solid transparent !important; text-shadow: none !important;
-}
 html body #sheet .sheet-card .sheet-head button.ghost { padding: 7px 13px !important; min-height: 37px !important; font-size: 13px !important; }
 html body #sheet .welcome-card .sheet-head h2 { font-size: clamp(17px,5vw,22px); }
 html body #sheet .welcome-card .sheet-head button, .welcome-card .iz-wave { display: none !important; }
@@ -6905,7 +6885,7 @@ html body #sheet .welcome-card .iz-bubble p { font-size: 15px !important; font-w
 html body #sheet .welcome-card button.primary { width: 100% !important; min-height: 48px !important; font-size: 16px !important; }
 html body #sheet .boutique-tabs { display: grid; grid-template-columns: repeat(3,1fr); gap: 5px; }
 html body #sheet .boutique-tabs button { min-width: 0; padding: 10px 2px !important; font-size: 13px !important; margin: 0; }
-html body #sheet .boutique-tabs button[aria-pressed=true] { background: #72ebba !important; color: #0b2b20 !important; box-shadow: none !important; }
+html body #sheet .boutique-tabs button[aria-pressed=true] { background: var(--city-green-face) !important; color: #0b2b20 !important; box-shadow: var(--city-green-edge) !important; }
 .boutique-tabs ~ [hidden] { display: none !important; }
 #sheet .gadget-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 #sheet .gadget-head small { white-space: nowrap; flex: none; }
@@ -6957,7 +6937,6 @@ html body #sheet .lx-watching .lx-styles { width: 100%; }
 }
 body.sheet-open #cam-dock, body.cc-sheet-on #cam-dock, body.mentor-on #cam-dock,
 body:not(.rail-shut) #cam-dock { display: none !important; }
-body.at-home #cam-dock { top: calc(max(14px, env(safe-area-inset-top)) + 116px) !important; }
 html body #sheet .sheet-card.city-map-sheet .travel-by {
   display: grid !important; grid-template-columns: repeat(3,minmax(0,1fr)) !important; gap: 5px;
 }
@@ -6965,16 +6944,15 @@ html body #sheet .sheet-card.city-map-sheet .travel-by button { padding: 6px 2px
 html body #sheet .sheet-card.city-map-sheet .map-shortcuts button { padding: 6px 8px !important; }
 html body #sheet .sheet-card.city-map-sheet .region-cap { margin: 0; line-height: 1.4; padding: 0 0 9px; font-size: 12px; }
 html body #sheet .sheet-card.city-map-sheet .region-map { width: min(100%,36dvh); }
-html body #sheet .sheet-card .lx-watching .lx-styles button { box-shadow: none !important; background: #213033 !important; color: #f3f8fb !important; }
-html body #sheet .sheet-card .lx-watching .lx-styles button.on { background: #9af1cf !important; color: #103128 !important; }
+html body #sheet .sheet-card .lx-watching .lx-styles button { box-shadow: var(--city-key-edge) !important; background: var(--city-key-face) !important; color: var(--city-ink) !important; }
+html body #sheet .sheet-card .lx-watching .lx-styles button.on { background: var(--city-green-face) !important; box-shadow: var(--city-green-edge) !important; color: #103128 !important; }
 html body #sheet .sheet-card .lx-watching .lx-stage { height: clamp(390px, calc(100dvh - 166px - env(safe-area-inset-bottom)), 760px); }
 html body #sheet .sheet-card:has(.lx-live) { max-height: calc(98dvh - env(safe-area-inset-top)) !important; overflow-y: auto !important; }
 html body #sheet .sheet-card.city-map-sheet .travel-by button {
   width: 100% !important; max-width: 100% !important; min-width: 0 !important; margin: 0 !important;
 }
-html body #sheet .sheet-card.city-map-sheet .map-shortcuts { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); }
-html body #sheet .sheet-card.city-map-sheet .map-shortcuts button { grid-column: span 2; width: 100% !important; min-width: 0 !important; padding: 6px 1px !important; }
-html body #sheet .sheet-card.city-map-sheet .map-shortcuts button:nth-child(n+4) { grid-column: span 3; }
+html body #sheet .sheet-card.city-map-sheet .map-shortcuts { display: flex; flex-wrap: wrap; }
+html body #sheet .sheet-card.city-map-sheet .map-shortcuts button { width: auto !important; min-width: 0 !important; padding: 6px 1px !important; }
 html body #sheet .sheet-card.city-map-sheet .map-shortcuts[hidden] { display: none !important; }
 html:not([data-ui='light']) body #nav.cc .cc-quad .cc-btn {
   padding: 7px 2px !important; background: #19252a !important; border: 1px solid #ffffff16 !important;

@@ -83,9 +83,9 @@ export function districtMapNodes(_button: Btn, o: { city?: CityLayer; goFar: (p:
   svg.append(s('path', { d: loopPath(CTRL), fill: 'none', stroke: '#0b100d', 'stroke-width': 6, 'stroke-linejoin': 'round', 'vector-effect': 'non-scaling-stroke' }))
   svg.append(s('path', { d: loopPath(CTRL), fill: 'none', stroke: '#e0b04c', 'stroke-width': 3, 'stroke-linejoin': 'round', 'vector-effect': 'non-scaling-stroke' }))
   // Pins keep their size on screen at any zoom: each is drawn at the origin and placed with translate + scale.
-  const pins: Array<{ g: SVGGElement; x: number; z: number; city: boolean }> = []
+  const pins: Array<{ g: SVGGElement; x: number; z: number; label: SVGTextElement | null }> = []
   let dragged = false
-  const pin = (x: number, z: number, cls: string, label: string, onTap: (() => void) | null, opts: { r?: number; glyph?: string; fill?: string; side?: boolean; city?: boolean } = {}) => {
+  const pin = (x: number, z: number, cls: string, label: string, onTap: (() => void) | null, opts: { r?: number; glyph?: string; fill?: string; side?: boolean } = {}) => {
     const g = s('g', { class: cls, ...(onTap ? { role: 'button', tabindex: 0, 'aria-label': label } : {}) }) as SVGGElement
     const r = opts.r ?? 6
     g.append(s('circle', { cx: 0, cy: 0, r, ...(opts.fill ? { fill: opts.fill } : {}) }))
@@ -101,10 +101,10 @@ export function districtMapNodes(_button: Btn, o: { city?: CityLayer; goFar: (p:
       })
       g.addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Enter') onTap() })
     }
-    svg.append(g); pins.push({ g, x, z, city: !!opts.city })
+    svg.append(g); pins.push({ g, x, z, label: g.querySelector<SVGTextElement>('.rm-label, .rm-station') })
   }
   for (const st of STATIONS) pin(X(st.at[0]), st.at[1], 'rm-stn', st.id === 'park' || st.id === 'airport' ? '' : st.title, null, { r: 4, fill: '#fff', side: true })
-  for (const c of o.city?.pins ?? []) pin(c.x, c.z, 'rm-pin rm-citypin', c.title, () => o.goPin(c), { r: 7, fill: KIND[c.kind ?? 'place'] ?? KIND.place, city: true })
+  for (const c of o.city?.pins ?? []) pin(c.x, c.z, 'rm-pin rm-citypin', c.title, () => o.goPin(c), { r: 7, fill: KIND[c.kind ?? 'place'] ?? KIND.place })
   for (const p of FAR) pin(X(p.x), p.z, `rm-pin rm-${p.kind}`, p.title, () => o.goFar(p), { r: 10, glyph: p.glyph, side: p.id === 'park' || p.id === 'airport' })
   if (o.city?.me) pin(o.city.me.x, o.city.me.z, 'rm-me', '', null, { r: 5, fill: '#4fa3ff' })
   wrap.append(svg)
@@ -112,23 +112,31 @@ export function districtMapNodes(_button: Btn, o: { city?: CityLayer; goFar: (p:
   // Pan and zoom by moving the viewBox (crisp at every zoom).
   const view = { x: VB.x0, y: VB.z0, w: VB.w }
   const aspect = 0.8 // a taller window than the district's own shape, so it reads well on a phone
+  let lastScale = 0, frame = 0
+  const schedule = () => {
+    if (!frame) frame = requestAnimationFrame(() => { frame = 0; apply() })
+  }
   const apply = () => {
     view.w = Math.max(70, Math.min(VB.w, view.w))
     const h = view.w * aspect
     view.x = Math.max(VB.x0, Math.min(VB.x0 + VB.w - view.w, view.x))
     view.y = h >= VB.h ? VB.z0 - (h - VB.h) / 2 : Math.max(VB.z0, Math.min(VB.z0 + VB.h - h, view.y))
-    svg.setAttribute('viewBox', `${view.x} ${view.y} ${view.w} ${h}`)
     const u = view.w / Math.max(1, svg.clientWidth || 340)
-    for (const p of pins) p.g.setAttribute('transform', `translate(${p.x} ${p.z}) scale(${u})`)
+    svg.setAttribute('viewBox', `${view.x} ${view.y} ${view.w} ${h}`)
+    // Panning changes the viewBox alone. Pin sizes change only on zoom or resize.
+    if (lastScale !== u) for (const p of pins) p.g.setAttribute('transform', `translate(${p.x} ${p.z}) scale(${u})`)
+    lastScale = u
     // Keep pins at their world coordinates. Only print a name if it fits without
     // obscuring another label or target. The complete list remains searchable.
     const occupied = pins.map(p => ({ x: (p.x - view.x) / u, y: (p.z - view.y) / u, w: 8, h: 8 }))
     const width = view.w / u, height = h / u
     for (const p of pins) {
-      const label = p.g.querySelector<SVGTextElement>('.rm-label')
+      const label = p.label
       if (!label) continue
-      const x = (p.x - view.x) / u, y = (p.z - view.y) / u + 16
-      const w = (label.textContent?.length ?? 0) * 2.65 + 3
+      const side = label.classList.contains('rm-station')
+      const w = (label.textContent?.length ?? 0) * 2.95 + 3
+      const x = (p.x - view.x) / u + (side ? w + 10 : 0)
+      const y = (p.z - view.y) / u + (side ? 0 : 16)
       const hide = x < w || x > width - w || y < 6 || y > height - 6 ||
         occupied.some(r => Math.abs(r.x - x) < r.w + w && Math.abs(r.y - y) < r.h + 6)
       label.style.display = hide ? 'none' : ''
@@ -139,7 +147,7 @@ export function districtMapNodes(_button: Btn, o: { city?: CityLayer; goFar: (p:
   }
   const zoomAt = (f: number, cx = view.x + view.w / 2, cy = view.y + view.w * aspect / 2) => {
     const nw = Math.max(70, Math.min(VB.w, view.w / f)); const k = nw / view.w
-    view.x = cx - (cx - view.x) * k; view.y = cy - (cy - view.y) * k; view.w = nw; apply()
+    view.x = cx - (cx - view.x) * k; view.y = cy - (cy - view.y) * k; view.w = nw; schedule()
   }
   const toUnits = (px: number) => px * view.w / Math.max(1, svg.clientWidth || 340)
   const pts = new Map<number, { x: number; y: number }>()
@@ -151,7 +159,7 @@ export function districtMapNodes(_button: Btn, o: { city?: CityLayer; goFar: (p:
     if (pts.size === 2) { dragged = true; const [a1, b1] = [...pts.values()]; const d = Math.hypot(a1!.x - b1!.x, a1!.y - b1!.y); if (pinch0) { zoomAt(d / pinch0); pinch0 = d } dragged = true; return }
     moved += Math.abs(cur.x - prev.x) + Math.abs(cur.y - prev.y)
     if (moved > 6) { dragged = true; if (!svg.hasPointerCapture(e.pointerId)) svg.setPointerCapture(e.pointerId) }
-    if (dragged) { view.x -= toUnits(cur.x - prev.x); view.y -= toUnits(cur.y - prev.y); apply() }
+    if (dragged) { view.x -= toUnits(cur.x - prev.x); view.y -= toUnits(cur.y - prev.y); schedule() }
   })
   const end = (e: PointerEvent) => { pts.delete(e.pointerId); if (pts.size < 2) pinch0 = 0; window.setTimeout(() => { if (!pts.size) dragged = false }, 0) }
   svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end)
@@ -166,8 +174,15 @@ export function districtMapNodes(_button: Btn, o: { city?: CityLayer; goFar: (p:
     view.w = 172; view.x = (me?.x ?? 0) * 0.25 - 86; view.y = (me?.z ?? 0) * 0.1 - 86 * aspect
     apply()
   })
+  if (typeof ResizeObserver !== 'undefined') {
+    const size = new ResizeObserver(() => {
+      if (!svg.isConnected) size.disconnect()
+      else if (svg.clientWidth) schedule()
+    })
+    size.observe(svg)
+  }
   apply()
-  const cap = document.createElement('small'); cap.className = 'region-cap'; cap.textContent = 'Tap a pin to go. Pinch to zoom or use ⤢ for the whole district.'
+  const cap = document.createElement('small'); cap.className = 'region-cap'; cap.textContent = 'Tap a pin to travel. Use ⤢ for the full district.'
   return [wrap, cap]
 }
 

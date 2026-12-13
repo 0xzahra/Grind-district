@@ -113,7 +113,7 @@ export function initCareer(opts: { toast: (m: string) => void; rankUp: (label: s
 const MOMENTS = [
   { id: 'market', title: 'Pop-up market on the plaza', place: 'Plaza', go: 'place:The Grind Ring', x: 0, z: 0 },
   { id: 'lecture', title: 'Guest lecturer at the Campus', place: 'Campus', go: 'place:Campus', x: 0, z: -44 },
-  { id: 'cars', title: 'Car show outside Gadgets', place: 'Gadgets', go: 'place:Gadgets', x: -16, z: 18 },
+  { id: 'cars', title: 'Car show outside Gadgets', place: 'Gadgets', go: 'place:Gadgets', x: -36, z: 12 },
 ]
 export function currentMoment(now = Date.now()) {
   const slot = Math.floor(now / (3 * 36e5)); const into = now - slot * 3 * 36e5
@@ -181,17 +181,33 @@ export function renderCareer(root: HTMLElement, go: (to: string) => void, onPins
   const s = getSave()
   const tabs = el('div', '', 'cr-tabs')
   const body = el('div', '', 'cr-body')
-  const T: Array<[string, string]> = [['courses', 'Lessons'], ['paths', 'Careers'], ['overview', 'Progress'], ['passport', 'Passport'], ['history', 'History'], ['weekly', 'Weekly'], ['jobs', 'Jobs']]
-  for (const [id, label] of T) { const b = btn(label, () => renderCareer(root, go, onPins, id), 'cr-tab' + (id === tab ? ' on' : '')); tabs.append(b) }
-  root.replaceChildren(tabs, body)
-  // The open tab is always fully in view in the scrolling strip.
-  requestAnimationFrame(() => { const on = tabs.querySelector<HTMLElement>('.cr-tab.on'); if (on) tabs.scrollLeft = Math.max(0, on.offsetLeft - (tabs.clientWidth - on.offsetWidth) / 2) })
+  // Keep related destinations in one section. Direct links still open the exact view.
+  const groups = [
+    { name: 'Lessons', views: [['courses', 'Lessons']] },
+    { name: 'Work', views: [['paths', 'Careers'], ['jobs', 'Jobs']] },
+    { name: 'Progress', views: [['overview', 'Overview'], ['weekly', 'Weekly']] },
+    { name: 'Passport', views: [['passport', 'Stamps'], ['history', 'History']] },
+  ] as const
+  const select = (id: string, label: string, active: boolean) => {
+    const b = btn(label, () => renderCareer(root, go, onPins, id), 'cr-tab' + (active ? ' on' : ''))
+    b.setAttribute('aria-pressed', String(active))
+    return b
+  }
+  const current = groups.find(group => group.views.some(([id]) => tab === id))
+  for (const group of groups) tabs.append(select(group.views[0][0], group.name, current === group))
+  root.replaceChildren(tabs)
+  if (current && current.views.length > 1) {
+    const sub = el('div', '', 'cr-switch')
+    for (const [id, label] of current.views) sub.append(select(id, label, id === tab))
+    root.append(sub)
+  }
+  root.append(body)
   // The next-step card guides learning; Weekly, History and Jobs open straight on their own content.
   if (tab === 'courses' || tab === 'paths' || tab === 'overview') { const n = nextStepCard(); if (n) body.append(n) }
   if (tab === 'courses') {
     const passed = PATH_LESSONS.filter((id) => s.skills[id]?.passed).length
-    body.append(el('h3', 'Courses on Campus'), bar('Courses passed', passed, PATH_LESSONS.length), el('p', 'Each pass is filed to your CV, resume and portfolio with a certificate.', 'cc-muted'),
-      btn('Walk to Campus to study in person', () => go('place:Campus')))
+    body.append(el('h3', 'Courses on Campus'), bar('Courses passed', passed, PATH_LESSONS.length), el('p', 'Each pass adds a certificate to your CV.', 'cc-muted'),
+      btn('Visit Campus', () => go('place:Campus')))
     const firstOpen = nextMission()
     // Each World folds into a dropdown: its name, reward and progress on one line, the lessons inside. The World
     // with your next lesson opens by itself; tap any World to open or close it.

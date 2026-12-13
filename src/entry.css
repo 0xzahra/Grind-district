@@ -325,11 +325,11 @@
 #entry .en-account { margin-top: 6px; min-height: 42px; overflow-wrap: anywhere; }
 #entry .en-card { min-width: 0; }
 #entry #play.en-play {
-  font: 800 17px 'Outfit', sans-serif !important; color: #1a1408 !important;
-  background: linear-gradient(#fff3cf, #f2c55c) !important;
-  border: 0 !important; border-radius: 99px !important; min-height: 50px !important;
-  width: fit-content !important; min-width: min(184px, 100%) !important; max-width: 100%;
-  padding: 12px 29px !important; box-shadow: 0 8px 26px #0004, inset 0 1px #fff9 !important;
+  font: 800 16px 'Outfit', sans-serif !important; color: #061e14 !important;
+  background: var(--city-green-face) !important;
+  border: 0 !important; border-radius: 99px !important; min-height: 44px !important;
+  width: fit-content !important; min-width: min(144px, 100%) !important; max-width: 100%;
+  padding: 10px 23px !important; box-shadow: var(--city-green-edge) !important;
   white-space: normal !important; animation: none;
 }
 #entry:has(#play:disabled) { pointer-events: none; }
@@ -342,4 +342,38 @@
   #entry .en-logo { height: 40px; }
   #entry :is(.en-title, .en-head, .en-actions, .en-account) { margin: 0 0 6px; }
   #entry .en-head { font-size: 16px; }
+}
+
+/* The AI page uses the same raised controls as the title and one way back. */
+html body #menu.entry-on #menu-panel.menu-long:has(.mcp-card) {
+  width: min(390px, 92vw) !important; max-height: calc(94dvh - env(safe-area-inset-top)) !important;
+  padding: 16px !important; border-radius: 23px !important; color: var(--city-ink) !important;
+  background: var(--city-bg) !important; box-shadow: var(--city-elevation) !important;
+  border: 1px solid var(--city-stroke) !important;
+}
+html body #menu #menu-page:not([hidden]):has(.mcp-card) { display: grid; gap: 12px; min-width: 0; }
+html body #menu #menu-page:has(.mcp-card) #menu-page-title {
+  color: var(--city-ink) !important; font-size: 20px !important; margin: 0 !important; text-align: left;
+}
+html body #menu #menu-page .mcp-card {
+  background: var(--city-panel) !important; border: 1px solid var(--city-stroke) !important;
+  border-radius: 17px; padding: 14px; box-shadow: none !important;
+}
+html body #menu #menu-page .mcp-card :is(h3,p,small,code),
+html body #menu #menu-page .mcp-more-box summary { color: var(--city-ink) !important; text-shadow: none; }
+html body #menu #menu-page .mcp-row { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 6px 9px; margin: 12px 0; }
+html body #menu #menu-page .mcp-row small { grid-column: 1/-1; }
+html body #menu #menu-page .mcp-row code { white-space: normal; overflow-wrap: anywhere; background: var(--city-bg) !important; font-size: 12px; }
+html body #menu #menu-page :is(.mcp-more,.mcp-card .mcp-kick) { color: var(--city-accent) !important; }
+html body #menu #menu-page:has(.mcp-card) :is(.mcp-copy,#menu-back-top) {
+  width: fit-content !important; justify-self: start; align-self: center; min-width: 0 !important;
+  font-size: 13px !important; padding: 7px 14px !important; margin: 0 !important; min-height: 36px !important;
+  border-radius: 20px !important; color: var(--city-ink) !important; background: var(--city-key-face) !important;
+  box-shadow: var(--city-key-edge) !important; border: 0 !important;
+}
+html body #menu #menu-page .mcp-card button.mcp-copy {
+  background: var(--city-green-face) !important; color: #041b10 !important; box-shadow: var(--city-green-edge) !important;
+}
+#menu.entry-on #entry .en-more summary, #menu.entry-on #entry .lang-pick.lang-title {
+  background: linear-gradient(#2f3d45,#0a151be8) !important; box-shadow: inset 0 1px #ffffff35,0 2px #041014,0 4px 10px #0003 !important;
 }
