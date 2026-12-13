@@ -275,3 +275,71 @@ html body #caption.door-caption {
 }
 html body #caption.door-caption h2 { font-size: 15px !important; margin: 0; color: var(--logo-green) !important; }
 html body #caption.door-caption p { font-size: 12px !important; line-height: 1.3; margin: 4px 0 0; }
+
+/* Theme the icon and its raised face together. Some light UI rules also set WebKit text fill. */
+html[data-ui] body #hud :is(#shot,#rail-toggle,#cam-toggle),
+html[data-ui] body #hud #online-chip {
+  background: var(--city-key-face) !important; box-shadow: var(--city-key-edge) !important;
+  color: var(--city-ink) !important; border: 1px solid var(--city-stroke) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+html[data-ui] body #hud :is(#shot,#rail-toggle,#cam-toggle) :is(svg,svg *) {
+  color: var(--city-ink) !important; stroke: currentColor !important; fill: none !important;
+  stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; opacity: 1 !important;
+}
+html body #goal.goal-pill:not(.folded) .goal-kick { color: #ffe1a8 !important; -webkit-text-fill-color: currentColor !important; }
+html body #sheet .sheet-card .sheet-head:has(button + h2) { gap: 10px; }
+html body #sheet .sheet-card .sheet-head:has(button + h2) #sheet-title { flex: 1; min-width: 0; font-size: 17px !important; }
+html body #sheet .sheet-card .sheet-head:has(button + h2) button { flex-shrink: 0; }
+html body #sheet .sheet-card .shop-category.ghost {
+  display: grid !important; grid-template-columns: 42px 1fr 12px; gap: 13px; align-items: center;
+  text-align: left; padding: 11px 16px 11px 11px !important; border-radius: 18px !important;
+  background: linear-gradient(105deg,#36e9b010,transparent 64%),var(--city-panel) !important;
+  border: 1px solid var(--city-stroke) !important; color: var(--city-ink) !important;
+  box-shadow: inset 0 1px #ffffff26,0 2px var(--city-stroke),0 4px 8px #031b1510 !important;
+}
+html body #sheet .sheet-card .shop-category.ghost svg {
+  width: 42px; height: 42px; padding: 7px; border-radius: 14px;
+  background: linear-gradient(145deg,#246654,#0b2a24); box-shadow: inset 0 1px #c8ffe681,0 2px #071614;
+  fill: none !important; stroke: #81ffbf !important; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round;
+}
+html body #sheet .sheet-card .shop-category.ghost small { display: block; font-size: 12px; font-weight: 500; margin-top: 3px; color: var(--city-muted) !important; }
+.shop-category::after { content: ''; width: 7px; height: 7px; border: solid var(--city-accent); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+html body #nav.cc #cc-needs { display: grid !important; grid-template-columns: minmax(0,1fr); gap: 11px; }
+html body #nav.cc #cc-needs .nd-head { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
+html body #nav.cc #cc-needs .nd-head small { max-width: 68%; text-align: right; }
+html body #nav.cc #cc-needs .nd-bars { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px 18px; }
+html body #nav.cc #cc-needs .nd-row { grid-template-columns: 1fr auto; gap: 4px; }
+html body #nav.cc #cc-needs .nd-row :is(.nd-name,.nd-val) { font-size: 12px; color: var(--city-ink); font-variant-numeric: tabular-nums; }
+html body #nav.cc #cc-needs .nd-track { grid-column: 1/-1; grid-row: 2; height: 6px; }
+html[data-ui='light'] body #nav.cc #cc-needs .nd-track i { filter: brightness(.82); }
+html[data-ui] body #sheet .sheet-card .lx-watching .lx-stage :is(.clip-actions,.clip-controls) button.ghost {
+  color: #fff !important; -webkit-text-fill-color: currentColor !important; text-shadow: none !important;
+  background: linear-gradient(#334752f5,#0c1e29f5) !important; border: 1px solid #e2f8ff4a !important;
+  box-shadow: inset 0 1px #fff2,0 2px #010a10,0 4px 9px #010a1055 !important;
+  font-weight: 650; padding-inline: clamp(7px,3vw,15px) !important;
+}
+html[data-ui] body #sheet .sheet-card:has(.lx-watching) .sheet-head { margin-inline: -10px !important; padding-inline: 16px !important; }
+html body #ride-hud .rh-line { flex-shrink: 0; font-variant-numeric: tabular-nums; }
+html body #ride-hud .rh-line:not(:empty)::before { margin-inline: 2px; }
+html body.car-drive #drive-pedals .drive-key { border-radius: 18px; border: 1px solid #ffffff42; box-shadow: inset 0 1px #fff3,0 3px #182127,0 6px 12px #04171538; }
+html body.car-drive #drive-pedals .drive-gas { color: #062418; background: var(--city-green-face); box-shadow: var(--city-green-edge); }
+html body.car-drive #drive-pedals .drive-brake { color: white; background: linear-gradient(#d34d52,#951d31); box-shadow: inset 0 1px #fff5,0 3px #61111d,0 6px 12px #04171538; }
+html body.car-drive #drive-pedals .drive-horn { background: var(--city-key-face); color: var(--city-ink); box-shadow: var(--city-key-edge); }
+html body.car-drive #drive-pedals .drive-key.on { transform: translateY(2px); }
+@media (max-width: 500px) {
+  html body.car-drive #drive-pedals { left: max(16px,env(safe-area-inset-left)); transform: none; grid-template-columns: repeat(2,clamp(50px,17vw,64px)); grid-template-rows: auto 58px; }
+}
+@supports (backdrop-filter:blur(8px)) {
+  html body #sheet .sheet-card,html body #nav.cc #cc-sheet,html body #online-card {
+    background: radial-gradient(ellipse 85% 200px at 0 0,#40dfb31c,transparent),color-mix(in srgb,var(--city-bg) 94%,transparent) !important;
+    backdrop-filter: blur(10px) saturate(125%) !important; -webkit-backdrop-filter: blur(10px) saturate(125%) !important;
+  }
+}
+
+@media (min-width: 740px) {
+  html body #sheet .sheet-card:is(:has(.boutique-tabs),:has(.lx-watching),:has(.sheet-head button + h2)) {
+    max-width: 600px !important; align-self: center; max-height: 92dvh !important;
+  }
+  html body #sheet .sheet-card:has(.lx-watching) { max-width: 520px !important; max-height: 98dvh !important; }
+}

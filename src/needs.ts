@@ -169,7 +169,7 @@ export function paintNeedsCard(card: HTMLElement): void {
   const head = el('span', '', 'nd-head')
   head.append(el('strong', m.label), el('small', m.id === 'inspired' ? '+3 reputation on courses, jobs and events' : 'Needs · tap for what helps'))
   const bars = el('span', '', 'nd-bars')
-  for (const n of NEEDS) bars.append(bar(n, v[n.id], false))
+  for (const n of NEEDS) bars.append(bar(n, v[n.id], true))
   card.dataset.mood = m.id
   card.replaceChildren(head, bars)
 }

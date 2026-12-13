@@ -52,7 +52,6 @@ export const FOOTPRINTS: Footprint[] = [
   { x: -29, z: -34, w: 9, d: 7, label: 'Grind Market' },
   { x: -53, z: -41, w: 10, d: 8, label: 'Grind Bank' },
   { x: -52, z: -28, w: 10, d: 8, label: 'Supper Club' },
-  { x: -12, z: -36, w: 3.2, d: 2.2, label: 'Safety desk' },
   { x: 12, z: -36, w: 3.2, d: 2.2, label: 'Lessons desk' },
   { x: -48, z: 0, w: 12, d: 16, label: 'Trading floor' },
   { x: 48, z: 0, w: 12, d: 16, label: 'Influencer row' },
