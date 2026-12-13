@@ -20,8 +20,6 @@ import { resumeMusicOnFirstTap } from './music.ts'
 import { languagePicker, startI18n } from './i18n.ts'
 
 watchUpdates()
-// Languages: the picker sits at the top of the title card (Settings has the same switch).
-document.getElementById('menu-panel')?.prepend(languagePicker('lang-pick lang-title'))
 startI18n()
 // The theme starts with the first tap on the title screen and carries on into the city.
 resumeMusicOnFirstTap()
@@ -66,6 +64,8 @@ function must<T extends Element>(selector: string): T {
 }
 
 const menu = must<HTMLElement>('#menu')
+mountEntry({ enter: () => { void begin() }, signedIn: hasAccountSession })
+document.getElementById('entry')?.prepend(languagePicker('lang-pick lang-title'))
 const play = must<HTMLButtonElement>('#play')
 const menuNote = must<HTMLParagraphElement>('#menu-note')
 let opening = false
@@ -136,7 +136,7 @@ async function begin() {
     }
     opening = false
     play.disabled = false
-    play.textContent = 'Enter the district'
+    play.textContent = hasAccountSession() ? 'Continue' : 'Enter the City'
     menu.hidden = false
     document.getElementById('menu')?.classList.add('menu-fallback')
     menuNote.textContent = 'Could not open the 3D city. Tap Enter to try the map view again.'
@@ -276,7 +276,6 @@ startJourney()
 startTracking()
 
 mountMenu(() => { void begin() })
-mountEntry({ enter: () => { void begin() }, signedIn: hasAccountSession })
 
 // After a WebGL failure reload: auto-retry enter once (no dead-end "city could not open").
 try {
@@ -287,6 +286,3 @@ try {
     window.setTimeout(() => { void begin() }, 280)
   }
 } catch { /* private mode */ }
-
-const focusHome = document.querySelector<HTMLButtonElement>('#menu-create') ?? document.querySelector<HTMLButtonElement>('#menu-signin') ?? play
-focusHome.focus()

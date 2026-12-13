@@ -1,13 +1,8 @@
-// Entry screen. It sits over the title poster (a real render of the city) and gives the player
-// one plain choice: play as a guest, or sign in. No forms, no wallet prompt. Shown on every fresh page load
-// for players who are not signed in. "Replay intro" on the title card brings it back any time.
+// Shared city opening for guests, returning players and the backdrop of deep links.
 import './entry.css'
 import { buildSampleCert, stage, confetti } from './certStage.ts'
 
-// Kept, switched off: the letter-scatter title and the permanent first-visit flag.
-// Zahra's rule: hide features, do not delete them. Flip these to restore the old behaviour.
 const USE_LETTER_TITLE = false
-const USE_PERMANENT_ENTRY_SEEN = false
 // Kept, switched off: the builder jargon line, the old one-liner and the side-by-side guest and Sign in pair.
 const SHOW_BUILDER_LINE = false
 const SHOW_OLD_ONE_LINER = false
@@ -20,11 +15,7 @@ const SHOW_FLOATING_CERT = false
 const SHOW_TWO_LINE_CREDIT = false
 const USE_CSS_SAMPLE_CERT = false
 const USE_CANVAS_CERT = true
-const SEEN = 'gd.entrySeen'
 const TITLE = 'GRIND DISTRICT'
-function entrySeen(): boolean { try { return localStorage.getItem(SEEN) === '1' } catch { return false } }
-function markEntrySeen(): void { try { localStorage.setItem(SEEN, '1') } catch { /* private mode */ } }
-
 const SAMPLE: { n: string; u: string; c: 'internet'; t: string; at: number } = {
   // The day Grind District started being built: the repo's first commit, 31 October 2026, 08:04 West Africa Time (07:04 UTC).
   n: 'Grind District', u: 'you', c: 'internet', t: 'Web3 Foundations', at: Date.UTC(2026, 9, 31, 7, 4, 50),
@@ -44,13 +35,8 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
   holdInstallBanner()
   const menu = document.getElementById('menu')
   if (!menu) return
-  const q = new URLSearchParams(location.search)
-  // Links that deep-link into the title card (sign-in return, AI page, class quiz) skip the intro.
-  const deep = q.has('privy_oauth_code') || q.has('ai') || q.has('quiz') || q.has('classquiz') || location.hash.startsWith('#profile=')
-
   const root = document.createElement('section')
   root.id = 'entry'
-  root.hidden = true
   root.setAttribute('aria-label', 'Welcome to Grind District')
   root.innerHTML = `
     <div class="en-shade" aria-hidden="true"></div>
@@ -61,25 +47,24 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
       <p class="en-head">Explore the city. Learn <em>Web3</em>.</p>
       ${SHOW_OLD_ONE_LINER ? '<p class="en-line">Live in a city, learn Web3 by doing, and walk out with a CV and a certificate to show for it.</p>' : ''}
       <div class="en-actions">
-        <button type="button" class="en-play">Enter the City</button>
+        <button type="button" class="en-play" id="play">Enter the City</button>
       </div>
-      <p class="en-account">Already have an account? <button type="button" class="en-signin">Sign in</button></p>
+      <p class="en-account en-guest">Already have an account? <button type="button" class="en-signin">Sign in</button></p>
 
+      <p class="en-account en-session" data-no-i18n hidden></p>
+      <p id="menu-note" role="status"></p>
       ${SHOW_BUILDER_LINE ? '<p class="en-foot">Builders: AI agents, MCP and onchain tools are inside.</p>' : ''}
     </div>
     <p class="en-company" data-no-i18n>${SHOW_TWO_LINE_CREDIT ? '<span class="en-copy">© 2026 ZU LABS LTD</span>A game by ZU LABS LTD, RC 10060779' : '© 2026 ZU LABS LTD, RC 10060779'}</p>
-    <button type="button" class="en-replay" aria-label="Replay intro" title="Replay intro">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5V1L7 6l5 5V7a5 5 0 1 1-4.9 6.1L5.1 14A7 7 0 1 0 12 5z"/></svg>
-    </button>
     <div class="en-stack">
-    <details class="en-more"><summary>More</summary><nav class="en-pills" aria-label="AI, MCP, CV and demo">
+    <details class="en-more"><summary>More</summary><div class="en-options"><nav class="en-pills" aria-label="AI, MCP, CV and demo">
       <button type="button" class="en-pill en-pill-ai"><span class="en-pi" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 4v3M14 4v3M10 17v3M14 17v3M4 10h3M4 14h3M17 10h3M17 14h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span><b>AI agents</b></button>
       <a class="en-pill" href="/mcp"><span class="en-pi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8h14M5 12h14M5 16h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/><circle cx="8" cy="12" r="1.4" fill="currentColor"/><circle cx="8" cy="16" r="1.4" fill="currentColor"/></svg></span><b>MCP server</b></a>
       <button type="button" class="en-pill en-pill-cv"><span class="en-pi" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 3h9l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm8 1.5V9h4.5zM8 12h8v1.5H8zm0 3h8v1.5H8z"/></svg></span><b>Walk out with a CV</b></button>
       <a class="en-pill" href="/demo?src=title"><span class="en-pi" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M9.5 7.2v9.6l7.6-4.8z"/></svg></span><b>Learn to play</b></a>
     </nav>
       <p class="en-links"><a href="/how-it-works">How it works</a><a class="en-quiz-link" href="/?classquiz">Class quiz</a></p>
-    </details>
+    </div></details>
     </div>
     ${SHOW_SIM_CARD ? `<button type="button" class="en-sim" aria-label="See the Grind District city card"><span class="en-sim-chip"><i></i><i></i><i></i><i></i><i></i><i></i></span><b>GD</b></button>` : ''}
     ${SHOW_FLOATING_CERT ? `<button type="button" class="en-cert" aria-label="See a sample certificate">
@@ -167,7 +152,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
     void logo.offsetWidth
     logo.classList.add('on')
   }
-  logo?.addEventListener('click', revealLogo)
+
 
   // The SIM-style card is switched off (SHOW_SIM_CARD); its handlers stay, and do nothing when the card is not drawn.
   const simZoom = root.querySelector<HTMLElement>('.en-simzoom')
@@ -218,100 +203,49 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
   }
   if (SHOW_FLOATING_CERT && (USE_CANVAS_CERT || !USE_CSS_SAMPLE_CERT)) upgradeThumb()
 
-  root.querySelector('.en-replay')?.addEventListener('click', () => {
-    closeZoom()
-    revealLogo()
-    const card = root.querySelector<HTMLElement>('.en-card')
-    if (card && !reduceMotion) {
-      card.classList.remove('en-card-replay')
-      void card.offsetWidth
-      card.classList.add('en-card-replay')
-    }
+  const play = root.querySelector<HTMLButtonElement>('#play')!
+  const guest = root.querySelector<HTMLElement>('.en-guest')!
+  const session = root.querySelector<HTMLElement>('.en-session')!
+  const more = root.querySelector<HTMLDetailsElement>('.en-more')!
+  const refresh = () => {
+    const signedIn = opts.signedIn()
+    guest.hidden = signedIn
+    session.hidden = !signedIn
+    const handle = signedIn && localStorage.getItem('gd.privy.username')
+    session.textContent = signedIn ? (handle ? `Signed in as @${handle}` : 'Signed in on this device') : ''
+    if (!play.disabled) play.textContent = signedIn ? 'Continue' : 'Enter the City'
+  }
+  refresh()
+  window.addEventListener('gd-auth-changed', refresh)
+  window.addEventListener('pageshow', () => { more.open = false; refresh() })
+  window.addEventListener('storage', (event) => {
+    if (!event.key || event.key.startsWith('gd.privy.') || event.key === 'gd.near.account') refresh()
   })
-
-  // The lesson formats card sits just above the bottom sheet on phones; measure the sheet so nothing overlaps as it changes.
-  const fit = () => {
-    const card = root.querySelector<HTMLElement>('.en-card')
-    if (!card || root.hidden) return
-    root.style.setProperty('--en-sheet', `${Math.max(0, Math.round(card.getBoundingClientRect().height) - 30)}px`)
-  }
-  window.addEventListener('resize', fit)
-  if (typeof ResizeObserver === 'function') { const ro = new ResizeObserver(fit); const c = root.querySelector('.en-card'); if (c) ro.observe(c) }
-
-  let on = false
-  const show = () => {
-    on = true
-    closeZoom()
-    root.hidden = false
-    root.style.pointerEvents = ''
-    menu.classList.add('entry-on')
-    fit()
-    if (USE_LETTER_TITLE) {
-      scatter()
-      if (reduceMotion) assemble(); else assembleTimer = window.setTimeout(assemble, 1500)
-    } else {
-      revealLogo()
-    }
-    root.querySelector<HTMLButtonElement>('.en-play')?.focus({ preventScroll: true })
-  }
-  const hide = () => {
-    on = false
+  if (USE_LETTER_TITLE) {
+    scatter()
+    if (reduceMotion) assemble()
+    else assembleTimer = window.setTimeout(assemble, 1500)
+  } else revealLogo()
+  logo?.addEventListener('click', revealLogo)
+  play.addEventListener('click', () => {
     window.clearTimeout(assembleTimer)
     closeZoom()
-    if (USE_PERMANENT_ENTRY_SEEN) markEntrySeen()
-    root.hidden = true
-    root.style.pointerEvents = ''
-    menu.classList.remove('entry-on')
-  }
-  // Keep the entry cover up while the city loads, so the Sign up / Sign in card never flashes
-  // and a tap cannot fall through onto those buttons.
-  root.querySelector('.en-play')?.addEventListener('click', () => {
-    on = false
-    window.clearTimeout(assembleTimer)
-    closeZoom()
-    if (USE_PERMANENT_ENTRY_SEEN) markEntrySeen()
-    root.style.pointerEvents = 'none'
-    // Answer the tap at once: the city takes a moment to build, and the cover gave no sign anything was happening.
-    const btn = root.querySelector<HTMLButtonElement>('.en-play')
-    const label = btn?.textContent ?? 'Enter the City'
-    if (btn) { btn.classList.add('en-busy'); btn.setAttribute('aria-busy', 'true'); btn.textContent = 'Opening the city' }
-    const play = document.getElementById('play')
-    if (btn && play) {
-      const mirror = new MutationObserver(() => {
-        const s = (play.textContent ?? '').trim()
-        if (/^Preparing graphics/.test(s)) btn.textContent = s
-        else if (s === 'Opening the district') btn.textContent = 'Opening the city'
-        else if (s === 'Enter the district') {
-          // The city could not open and the title card is back: give the entry button back too.
-          mirror.disconnect(); btn.classList.remove('en-busy'); btn.removeAttribute('aria-busy'); btn.textContent = label
-          root.style.pointerEvents = ''; on = true
-        }
-      })
-      mirror.observe(play, { childList: true, characterData: true, subtree: true })
-    }
-    markEntered(); opts.enter()
+    markEntered()
+    opts.enter()
   })
   root.querySelector('.en-quiz-link')?.addEventListener('click', (e) => { e.preventDefault(); void import('./teach.ts').then((m) => m.openJoin()) })
-  root.querySelector('.en-signin')?.addEventListener('click', () => {
-    // Keep the entry cover up so the Sign up card never flashes under the login dialog,
-    // and a leftover tap cannot hit Continue / begin() and leave a black screen.
-    void import('./login.ts').then((m) => m.openLogin('', 'signin'))
+  root.addEventListener('click', (event) => {
+    if (!(event.target as Element).closest('summary')) more.open = false
   })
-  window.addEventListener('keydown', (e) => {
-    if (!on) return
-    if (e.key === 'Escape') { if (!zoom.hidden || !aiZoom.hidden || (simZoom && !simZoom.hidden)) closeZoom(); else hide() }
+  root.addEventListener('focusout', (event) => {
+    if (event.relatedTarget instanceof Node && !more.contains(event.relatedTarget)) more.open = false
   })
-
-  const guide = document.querySelector('.menu-guide')
-  if (guide && !document.getElementById('menu-replay')) {
-    const sep = document.createElement('span'); sep.setAttribute('aria-hidden', 'true'); sep.textContent = ' · '
-    const a = document.createElement('a'); a.href = '#'; a.id = 'menu-replay'; a.textContent = 'Replay intro'
-    a.addEventListener('click', (e) => { e.preventDefault(); show() })
-    guide.append(sep, a)
-  }
-
-  const skip = deep || opts.signedIn() || (USE_PERMANENT_ENTRY_SEEN && entrySeen())
-  if (!skip) show()
-  else if (USE_PERMANENT_ENTRY_SEEN && !entrySeen() && (deep || opts.signedIn())) markEntrySeen()
+  window.addEventListener('keydown', (event) => {
+    if (menu.hidden || event.key !== 'Escape' || event.defaultPrevented) return
+    if (more.open || !zoom.hidden || !aiZoom.hidden || (simZoom && !simZoom.hidden)) {
+      closeZoom()
+      more.open = false
+      more.querySelector('summary')?.focus({ preventScroll: true })
+    }
+  })
 }
-

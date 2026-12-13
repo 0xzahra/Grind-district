@@ -140,7 +140,7 @@ export function hasAccountSession(): boolean {
 }
 
 export function mountMenu(enter: () => void): void {
-  const home = must<HTMLElement>('#menu-home')
+  const panel = must<HTMLElement>('#menu-panel')
   const page = must<HTMLElement>('#menu-page')
   const signup = must<HTMLElement>('#menu-signup')
   const title = must<HTMLHeadingElement>('#menu-page-title')
@@ -158,7 +158,7 @@ export function mountMenu(enter: () => void): void {
     const built = pageBody(next)
     title.textContent = built.title
     slot.replaceChildren(built.body)
-    home.hidden = true
+    panel.hidden = false
     signup.hidden = true
     account.hidden = true
     page.hidden = false
@@ -172,13 +172,12 @@ export function mountMenu(enter: () => void): void {
     account.hidden = true
     slot.replaceChildren()
     page.parentElement?.classList.remove('menu-long')
-    home.hidden = false
-    const focus = document.querySelector<HTMLButtonElement>('#menu-create') ?? document.querySelector<HTMLButtonElement>('#menu-signin') ?? play
-    focus?.focus()
+    panel.hidden = true
+    play.focus({ preventScroll: true })
   }
 
   const showAccount = () => {
-    home.hidden = true
+    panel.hidden = false
     page.hidden = true
     signup.hidden = true
     account.hidden = false
@@ -195,29 +194,13 @@ export function mountMenu(enter: () => void): void {
     enter()
   }
 
-  const refreshHome = () => {
-    const session = hasAccountSession()
-    const handle = localStorage.getItem('gd.privy.username')
-    play.hidden = !session
-    play.disabled = false
-    play.textContent = 'Continue' // the line under it says who is signed in, so the key stays narrow
-    note.textContent = session ? (handle ? `Signed in as @${handle}.` : 'Signed in on this device.') : ''
-    // Opening card: Sign up / Sign in / Agents. Continue only appears after a real session.
-    const create = document.querySelector<HTMLButtonElement>('#menu-create')
-    const signin = document.querySelector<HTMLButtonElement>('#menu-signin')
-    if (create) create.hidden = session
-    if (signin) signin.hidden = session
-  }
-
-  play.addEventListener('click', enterIfSignedIn)
   const openAuth = (mode: 'signup' | 'signin') => {
     journeyStep('auth_open', { mode })
-    const note = document.getElementById('menu-note')
-    if (note) note.textContent = mode === 'signup' ? 'Opening sign up…' : 'Opening sign in…'
+    note.textContent = ''
     void import('./login.ts')
       .then((m) => m.openLogin('', mode))
       .catch((e: unknown) => {
-        if (note) note.textContent = `Could not open ${mode === 'signup' ? 'sign up' : 'sign in'}. Check your connection and try again.`
+        note.textContent = `Could not open ${mode === 'signup' ? 'sign up' : 'sign in'}. Check your connection and try again.`
         console.error('[grind] openLogin failed', e)
       })
   }
@@ -236,9 +219,7 @@ export function mountMenu(enter: () => void): void {
     })
     el.addEventListener('click', () => run())
   }
-  bindTap('#menu-create', () => openAuth('signup'))
-  bindTap('#menu-signin', () => openAuth('signin'))
-  must('#menu-ai').addEventListener('click', () => show('agents'))
+  bindTap('.en-signin', () => openAuth('signin'))
 
   must('#account-existing').addEventListener('click', () => { void import('./login.ts').then((m) => m.openLogin('', 'signin')) })
   must('#account-new').addEventListener('click', () => { void import('./login.ts').then((m) => m.openLogin('', 'signup')) })
@@ -251,9 +232,8 @@ export function mountMenu(enter: () => void): void {
   must('#menu-back').addEventListener('click', back)
   must('#menu-back-top').addEventListener('click', back) // a long page (Agents) keeps a way back at the top
   // Back from the MCP help page (/mcp links here with ?ai=1): open straight on the AI agents · MCP card.
-  if (/[?&]ai=1\b/.test(location.search)) show('agents')
-  // Class quizzes (teach.ts): the title link, and ?quiz=CODE from a teacher's QR code.
-  must('#menu-quiz').addEventListener('click', (e) => { e.preventDefault(); void import('./teach.ts').then((m) => m.openJoin()) })
+  if (new URLSearchParams(location.search).get('ai') === '1') show('agents')
+  // Class quizzes opened by a teacher’s QR code.
   void import('./teach.ts').then((m) => m.bootFromUrl()).catch(() => {})
   must('#signup-back').addEventListener('click', back)
 
@@ -289,16 +269,11 @@ export function mountMenu(enter: () => void): void {
       back()
       return
     }
-    if (!signup.hidden || !account.hidden || !page.hidden) return
+    // Leave keyboard input on links, disclosure controls, the language picker and dialogs to the browser.
+    if (!panel.hidden || event.defaultPrevented || event.target !== document.body) return
     if (event.key !== 'Enter' && event.key !== ' ') return
-    const target = event.target
-    if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) return
-    if (target instanceof HTMLButtonElement) return
+    if (document.querySelector('dialog[open], [aria-modal="true"]:not([hidden])')) return
     event.preventDefault()
-    if (hasAccountSession()) enterIfSignedIn()
-    else void import('./login.ts').then((m) => m.openLogin('', 'signin'))
+    play.click()
   })
-
-  window.addEventListener('gd-auth-changed', () => refreshHome())
-  refreshHome()
 }
