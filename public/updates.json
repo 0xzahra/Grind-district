@@ -1161,6 +1161,13 @@
       "body": "Sign in to save all clips in a lesson. Try a related Trade desk or Builders Hub activity, explore Junior or Teen Campus, and adjust button transparency in Settings.",
       "go": "panel:learn",
       "push": false
+    },
+    {
+      "id": "u1213-clip-controls",
+      "title": "Learn at your own pace",
+      "body": "Pause a lesson, drag the timeline to replay a moment, jump ahead five seconds or choose a speed from 0.5× to 2×.",
+      "go": "panel:learn",
+      "push": false
     }
   ]
 }

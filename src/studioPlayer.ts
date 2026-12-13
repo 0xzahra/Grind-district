@@ -1,3 +1,4 @@
+import { clipControls } from './clipControls.ts'
 import { practiceLinks } from './lessonLinks.ts'
 import './studio.css'
 import { teenLessons, readingFor, type Film } from './studio.ts'
@@ -26,11 +27,10 @@ export function studio(f:Film,o:Options){
  let i=0,replay=-1,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,epoch=0,raf=0,timer=0
  const audio=new Audio()
  let sound=get('gd.lessonVoice')!=='off'&&get('gd.voices')!=='off'
- const likeKey='gd.liked.'+f.id
- let liked=get(likeKey)==='1', next=()=>{},back=()=>{}
+ let next=()=>{},back=()=>{}
  function stop(){
   ++epoch;cancelAnimationFrame(raf);clearTimeout(timer)
-  audio.onended=audio.onerror=null;audio.pause();audio.removeAttribute('src')
+  audio.onloadedmetadata=audio.onended=audio.onerror=null;audio.pause();audio.removeAttribute('src')
  }
  function reset(){
   if(root.contains(document.activeElement))root.focus({preventScroll:true})
@@ -57,10 +57,7 @@ export function studio(f:Film,o:Options){
  function social(){
   if(o.junior)return
   const row=node('div','st-social')
-  const like=btn('',()=>{liked=!liked;put(likeKey,liked?'1':'0');sync()})
-  function sync(){like.textContent=liked?'♥ Liked':'♡ Like';like.setAttribute('aria-pressed',String(liked))}
-  sync()
-  row.append(like,btn('Share',async()=>{
+  row.append(btn('Share',async()=>{
    pause()
    const url=shareUrl(f,i)
    if(navigator.share)try{await navigator.share({title:f.title,url});return}catch(e){if((e as Error).name==='AbortError')return}
@@ -140,19 +137,39 @@ export function studio(f:Film,o:Options){
   panel.append(scene,copy);root.append(panel)
   const src=narration(beat.text)
   let elapsed=0,last=performance.now(),lastDraw=-100,voiceDone=!src||!sound
+  const transport=clipControls(seek,rate=>{speed=rate;audio.playbackRate=rate})
+  let speed=transport.rate
+  const duration=()=>Math.max(readingTime(beat.text),sound&&src&&isFinite(audio.duration)?audio.duration+.35:0)
+  function draw(){
+   const length=duration()
+   illustrate(g,beat,elapsed,i)
+   transport.update(elapsed,length)
+   meter.style.setProperty('--at',Math.min(100,elapsed/length*100)+'%')
+  }
+  function seek(time:number){
+   elapsed=Math.min(time,duration())
+   last=performance.now()
+   if(src&&sound){
+    voiceDone=isFinite(audio.duration)&&elapsed>=audio.duration
+    audio.currentTime=elapsed
+    if(voiceDone)audio.pause()
+    else if(!paused&&audio.paused)sync()
+   }
+   draw()
+  }
   const controls=node('div','st-controls')
   back=()=>{replay=-1;if(i>0)paint(i-1);else exit(o.back)}
   next=()=>{if(replay>=0){const q=replay;replay=-1;check(q)}else advance()}
   const toggle=btn('',()=>{paused=!paused;sync()})
   const voice=btn('',()=>{sound=!sound;put('gd.lessonVoice',sound?'on':'off');if(sound){status.replaceChildren();paused=false;audio.currentTime=0;elapsed=0}sync()})
   function sync(){
-   toggle.textContent=paused?'▶ Play':'Pause'
+   toggle.textContent=paused?'Play':'Pause'
    voice.textContent=!src?'Captions':sound?'Sound on':'Listen';voice.disabled=!src
    voice.setAttribute('aria-pressed',String(sound))
    if(!src)voice.title='Captioned segment. Sound preference applies to recorded clips.'
-   if(paused||!sound||!src){audio.pause();voiceDone=!src||!sound}
-   else if(!audio.ended){
-    voiceDone=false
+   voiceDone=!src||!sound||audio.ended||(isFinite(audio.duration)&&elapsed>=audio.duration)
+   if(paused||voiceDone)audio.pause()
+   else {
     audio.play().catch(()=>{if(epoch===my&&!paused&&sound){sound=false;voiceDone=true;sync();status.textContent='Tap Listen for narration.'}})
    }
    last=performance.now()
@@ -163,7 +180,7 @@ export function studio(f:Film,o:Options){
   const skip=btn(replay>=0?'Retry':i===f.beats.length-1?'Finish ↑':'Next ↑',next,'st-go')
   controls.append(btn('‹',back),toggle,voice,skip)
   controls.firstElementChild!.setAttribute('aria-label','Previous clip')
-  root.append(controls);social()
+  root.append(transport.row,controls);social()
   const foot=node('div','st-foot')
   if(o.finish && !o.junior){
    const links=practiceLinks(f.id,()=>exit(o.leave))
@@ -185,21 +202,26 @@ export function studio(f:Film,o:Options){
   function tick(now:number){
    if(epoch!==my||paused||!root.isConnected)return
    if(document.hidden){pause();return}
-   elapsed+=Math.min(.12,(now-last)/1000);last=now
-   const duration=Math.max(readingTime(beat.text),sound&&src&&isFinite(audio.duration)?audio.duration+.35:0)
-   if(now-lastDraw>49){illustrate(g,beat,elapsed,i);lastDraw=now;meter.style.setProperty('--at',Math.min(100,elapsed/duration*100)+'%')}
-   if(elapsed>=duration&&(voiceDone||elapsed>duration+8)){next();return}
+   const delta=Math.max(0,Math.min(.25,(now-last)/1000))*speed
+   last=now
+   elapsed=src&&sound&&!voiceDone&&audio.readyState>=2?audio.currentTime:elapsed+delta
+   if(now-lastDraw>49){draw();lastDraw=now}
+   if(elapsed>=duration()&&(voiceDone||elapsed>duration()+8)){next();return}
    raf=requestAnimationFrame(tick)
   }
-  illustrate(g,beat,1.5,i)
-  if(src){audio.src=src;audio.onended=()=>{voiceDone=true};audio.onerror=()=>{voiceDone=true;status.textContent='Recording unavailable · captions only'}}
+  draw()
+  if(src){
+   audio.defaultPlaybackRate=speed;audio.src=src;audio.playbackRate=speed
+   audio.onloadedmetadata=()=>{if(epoch===my)draw()}
+   audio.onended=()=>{voiceDone=true};audio.onerror=()=>{voiceDone=true;status.textContent='Recording unavailable · captions only'}
+  }
   if(!root.isConnected)window.setTimeout(()=>{if(epoch===my&&root.isConnected)sync()},0);else sync()
  }
  let x=0,y=0,start=0
  root.addEventListener('touchstart',e=>{x=e.touches[0]!.clientX;y=e.touches[0]!.clientY;start=root.scrollTop},{passive:true})
  root.addEventListener('touchend',e=>{
   const t=e.changedTouches[0]!,dy=t.clientY-y
-  if(root.querySelector('details[open]'))return
+  if((e.target as Element).closest('.st-timeline')||root.querySelector('details[open]'))return
   if(Math.abs(dy)<55||Math.abs(dy)<Math.abs(t.clientX-x)||Math.abs(start-root.scrollTop)>6)return
   if(dy<0)next();else back()
  },{passive:true})

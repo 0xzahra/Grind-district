@@ -1,3 +1,4 @@
+import { clipControls } from '../clipControls.ts'
 import { practiceLinks } from '../lessonLinks.ts'
 import './studio.css'
 import { film, topics } from './course.ts'
@@ -15,8 +16,6 @@ export function node<K extends keyof HTMLElementTagNameMap>(tag:K,cls='',s=''){
 function btn(s:string,fn:()=>void,cls=''){
  const el=node('button',cls,s);el.type='button';el.onclick=fn;return el
 }
-function get(key:string){try{return localStorage.getItem(key)}catch{return null}}
-function put(key:string,value:string){try{localStorage.setItem(key,value)}catch{/* device storage unavailable */}}
 const shareUrl=(i:number)=>location.origin+'/marketing.html?clip='+(i+1)
 export function studio(o:Options){
  const f=film
@@ -47,12 +46,7 @@ export function studio(o:Options){
  const status=node('div','st-status');status.setAttribute('role','status')
  function social(){
   const row=node('div','st-social')
-  const likeKey='gd.liked.marketing.'+(i+1)
-  let liked=get(likeKey)==='1'
-  const like=btn('',()=>{liked=!liked;put(likeKey,liked?'1':'0');sync()})
-  function sync(){like.textContent=liked?'♥ Liked':'♡ Like';like.setAttribute('aria-pressed',String(liked))}
-  sync()
-  row.append(like,btn('Share',async()=>{
+  row.append(btn('Share',async()=>{
    pause()
    const url=shareUrl(i)
    if(navigator.share)try{await navigator.share({title:f.beats[i]!.heading,url});return}catch(e){if((e as Error).name==='AbortError')return}
@@ -126,6 +120,20 @@ export function studio(o:Options){
   if(replay>=0&&f.checks[replay]!.hint!==beat.text)copy.append(node('p','st-hint',f.checks[replay]!.hint))
   panel.append(scene,copy);root.append(panel)
   let elapsed=0,last=performance.now(),lastDraw=-100
+  const transport=clipControls(seek,rate=>{speed=rate;})
+  let speed=transport.rate
+  const duration=()=>readingTime(beat.text)
+  function draw(){
+   const length=duration()
+   illustrate(g,beat,elapsed,i)
+   transport.update(elapsed,length)
+   meter.style.setProperty('--at',Math.min(100,elapsed/length*100)+'%')
+  }
+  function seek(time:number){
+   elapsed=Math.min(time,duration())
+   last=performance.now()
+   draw()
+  }
   const controls=node('div','st-controls')
   back=()=>{replay=-1;if(i>0)paint(i-1);else exit(o.back)}
   next=()=>{if(replay>=0){const q=replay;replay=-1;check(q)}else advance()}
@@ -140,7 +148,7 @@ export function studio(o:Options){
   const skip=btn(replay>=0?'Retry':skipped.has(i)||picks[i]!>=0?'Next ↑':'Your move',next,'st-go')
   controls.append(btn('‹',back),toggle,skip)
   controls.firstElementChild!.setAttribute('aria-label','Previous clip')
-  root.append(controls);social()
+  root.append(transport.row,controls);social()
   const foot=node('div','st-foot')
   if(o.finish && !o.junior){
    const links=practiceLinks(f.id,()=>exit(o.leave))
@@ -163,20 +171,21 @@ export function studio(o:Options){
   function tick(now:number){
    if(epoch!==my||paused||!root.isConnected)return
    if(document.hidden){pause();return}
-   elapsed+=Math.min(.12,(now-last)/1000);last=now
-   const duration=readingTime(beat.text)
-   if(now-lastDraw>49){illustrate(g,beat,elapsed,i);lastDraw=now;meter.style.setProperty('--at',Math.min(100,elapsed/duration*100)+'%')}
-   if(elapsed>=duration){next();return}
+   const delta=Math.max(0,Math.min(.25,(now-last)/1000))*speed
+   last=now
+   elapsed=elapsed+delta
+   if(now-lastDraw>49){draw();lastDraw=now}
+   if(elapsed>=duration()){next();return}
    raf=requestAnimationFrame(tick)
   }
-  illustrate(g,beat,paused?5.5:0,i)
+  draw()
   if(!root.isConnected)window.setTimeout(()=>{if(epoch===my&&root.isConnected)sync()},0);else sync()
  }
  let x=0,y=0,start=0
  root.addEventListener('touchstart',e=>{x=e.touches[0]!.clientX;y=e.touches[0]!.clientY;start=root.scrollTop},{passive:true})
  root.addEventListener('touchend',e=>{
   const t=e.changedTouches[0]!,dy=t.clientY-y
-  if(root.querySelector('details[open]'))return
+  if((e.target as Element).closest('.st-timeline')||root.querySelector('details[open]'))return
   if(Math.abs(dy)<55||Math.abs(dy)<Math.abs(t.clientX-x)||Math.abs(start-root.scrollTop)>6)return
   if(dy<0)next();else back()
  },{passive:true})
