@@ -152,7 +152,7 @@ export function createSkyline(scene: THREE.Scene, graphics: Graphics) {
   const linePts = line.getSpacedPoints(Math.round(line.getLength() / 4))
   const grounds: Array<[number, number, number, number]> = [[130, -70, 482, 70], [-308, 94, -104, 214], [-116, -64, -84, -32], [80, -50, 128, -2]]
   const blocked = (x: number, z: number, rad: number) =>
-    linePts.some((p) => Math.hypot(p.x - x, p.z - z) < rad + 5) || grounds.some(([x0, z0, x1, z1]) => x > x0 - rad && x < x1 + rad && z > z0 - rad && z < z1 + rad)
+    z - rad < -62 || linePts.some((p) => Math.hypot(p.x - x, p.z - z) < rad + 5) || grounds.some(([x0, z0, x1, z1]) => x > x0 - rad && x < x1 + rad && z > z0 - rad && z < z1 + rad)
   let skip = false
   const put = (kind: number, x: number, y: number, z: number, w: number, h: number, d: number, a: number, tint: number) => {
     if (skip) return
@@ -163,7 +163,7 @@ export function createSkyline(scene: THREE.Scene, graphics: Graphics) {
   }
   for (let i = 0; i < count; i++) {
     const a = (i / count) * Math.PI * 2 + rand() * 0.05
-    // North of the city is the beach and the sea: those towers stand across the bay instead.
+    // Consume the same seeded draws even when the footprint falls on the beach or at sea.
     const rr = rand(), north = Math.sin(a) < -0.5
     const r = north ? 330 + rr * 120 : 104 + rr * 36
     const x = Math.cos(a) * r, z = Math.sin(a) * r

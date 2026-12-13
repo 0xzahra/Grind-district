@@ -371,6 +371,8 @@ export function mountUi(
   hooks: Hooks,
 ): Ui {
   let current: PanelId | null = null
+  let boutiqueReturn: 'clothes' | 'liabilities' | null = null
+  let showLiabilities = false
   let place = 'The Plaza'
   let sharedHold: SharedProfile | null = null
   let peerHold: PeerView | null = null
@@ -476,6 +478,8 @@ export function mountUi(
     stop()
     stopSpeaking()
     current = null
+    boutiqueReturn = null
+    showLiabilities = false
     sheet.hidden = true
     sheet.replaceChildren()
     document.body.classList.remove('sheet-open')
@@ -490,6 +494,11 @@ export function mountUi(
     const heading = document.createElement('h2')
     heading.id = 'sheet-title'
     heading.textContent = title
+    if (boutiqueReturn) {
+      const back = button('‹ Back', 'ghost', () => open('boutique'))
+      back.setAttribute('aria-label', 'Back to Boutique')
+      head.append(back)
+    }
     head.append(heading, button('Close', 'ghost', close))
     card.append(head, body)
     return card
@@ -870,15 +879,6 @@ export function mountUi(
             const st = watchStage({ art, title: SKILL_META[id].title, text, i, n: cards.length, ms, paused, wait: waitVoice, onTap: toggle })
             const actions = document.createElement('div')
             actions.className = 'clip-actions'
-            const key = `gd.like.${id}.${i}`
-            let liked = false
-            try { liked = localStorage.getItem(key) === '1' } catch { /* session only */ }
-            const like = button('♥ Like', 'ghost', () => {
-              liked = !liked
-              like.setAttribute('aria-pressed', String(liked))
-              try { localStorage.setItem(key, liked ? '1' : '0') } catch { /* session only */ }
-            })
-            like.setAttribute('aria-pressed', String(liked))
             const share = button('Share', 'ghost', async () => {
               const url = new URL('/', location.origin)
               url.searchParams.set('lesson', id)
@@ -888,7 +888,7 @@ export function mountUi(
                 else { await navigator.clipboard.writeText(url.href); toast('Link copied.') }
               } catch (e) { if ((e as Error).name !== 'AbortError') toast('Could not share this clip.') }
             })
-            actions.append(like, share)
+            actions.append(share)
             const slide = (forward: boolean) => {
               if (!alive()) return
               if (forward && last) { stopSpeaking(); showExercise(0) }
@@ -1176,10 +1176,25 @@ export function mountUi(
     const wrap = stack(para('Everyday clothes are free. Tap to try them on.', 'muted'))
     const tabs = document.createElement('div')
     tabs.className = 'boutique-tabs'
+    const category = (label: string, hint: string, path: string, go: () => void) => {
+      const key = button('', 'ghost', go)
+      key.classList.add('shop-category')
+      const art = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+      art.setAttribute('aria-hidden', 'true')
+      art.setAttribute('viewBox', '0 0 32 32')
+      const icon = document.createElementNS(art.namespaceURI, 'path')
+      icon.setAttribute('d', path)
+      art.append(icon)
+      const copy = document.createElement('span'), sub = document.createElement('small')
+      sub.textContent = hint
+      copy.append(label, sub)
+      key.append(art, copy)
+      return key
+    }
     const liabilities = stack(
-      button('Cars and planes', 'ghost', () => open('dealer')),
-      button('Ships and cruises', 'ghost', () => hooks.goSpot?.('cruise')),
-      button('Houses', 'ghost', () => open('homes')))
+      category('Cars and planes', 'Visit the showroom', 'M4 23v-7l4-8h16l4 8v7H4ZM5 16h22M8 19h3m10 0h3M7 23v3m18-3v3', () => open('dealer')),
+      category('Ships and cruises', 'Go to the harbour', 'M16 4v4M9 14V8h14v6M8 23l-5-7 13-5 13 5-5 7m-8-12v10M3 26q3 3 7 0t6 0 6 0 7 0', () => hooks.goSpot?.('cruise')),
+      category('Houses', 'Explore homes', 'M3 15 16 4l13 11M6 13v14h7V17h6v10h7V13', () => open('homes')))
     const clothes = button('Clothes', 'ghost', () => select(false))
     const assets = button('Liabilities', 'ghost', () => select(true))
     function select(show: boolean) {
@@ -1189,7 +1204,7 @@ export function mountUi(
       assets.setAttribute('aria-pressed', String(show))
     }
     tabs.append(clothes, button('Gadgets', 'ghost', () => open('gadgets')), assets)
-    select(false)
+    select(showLiabilities)
     { // Live outfit preview: your own avatar on a light studio backdrop, after every change. Drag sideways to turn
       // it round. Drawn a frame after the panel paints (so the Boutique opens at once), straight into a canvas.
       if (hooks.portrait) {
@@ -1509,10 +1524,7 @@ export function mountUi(
   }
   const renderGadgets = (): HTMLElement => {
     const save = getSave()
-    const wrap = stack(
-      para('Phones, computers, accessories and drones. In-game cash only. Equip a drone and it flies beside you; pocket it and it stays yours.'),
-      para('Fly the drone camera to film yourself from the air while you walk: take photos or record videos for your socials. They go to My Gallery.', 'muted'),
-    )
+    const wrap = stack(para('Shop with in-game cash. Photos and videos from your devices go to My Gallery.', 'muted'))
     // Your cameras: everything you own that can take a photo or a video, one tap each. All of it goes to My Gallery.
     {
       const own = (save.ownedVehicles ?? []) as string[]
@@ -2340,6 +2352,11 @@ export function mountUi(
 
   open = (panel: PanelId, extra?: OpenExtra) => {
     const previous = current
+    if (previous !== panel) {
+      const fromShop = previous === 'boutique' && (panel === 'gadgets' || panel === 'dealer' || panel === 'homes')
+      showLiabilities = panel === 'boutique' && boutiqueReturn === 'liabilities'
+      boutiqueReturn = fromShop ? (panel === 'gadgets' ? 'clothes' : 'liabilities') : null
+    }
     stop()
     current = panel
     if (panel === 'learn' && previous !== 'learn') journeyStep('learn_open')

@@ -154,6 +154,10 @@ function cruiser(): THREE.Group {
   win.scale.set(1, 0.38, 0.985)
   add(new THREE.BoxGeometry(2.1, 0.08, 2.5), white, 0, deckAt + 1.75, -0.35)
   for (const sx of [-1, 1]) for (const z of [-1.4, 0.55]) add(new THREE.CylinderGeometry(0.035, 0.035, 0.95, 10), chrome, sx * 0.95, deckAt + 1.27, z - 0.35)
+  // The wheel is outside the canopy on the aft face of the cabin.
+  add(new THREE.BoxGeometry(0.6, 0.2, 0.28), glass, 0.32, deckAt + 0.94, -1.65)
+  add(new THREE.TorusGeometry(0.19, 0.024, 6, 24), chrome, 0.32, deckAt + 1, -1.88)
+  add(new THREE.BoxGeometry(0.37, 0.04, 0.04), chrome, 0.32, deckAt + 1, -1.88)
   // Aft seating and a sun pad on the foredeck.
   add(new THREE.BoxGeometry(2.0, 0.42, 0.7), cushion, 0, deckAt + 0.21, -3.4)
   add(new THREE.BoxGeometry(0.55, 0.42, 1.5), cushion, -0.8, deckAt + 0.21, -2.4)
@@ -388,6 +392,7 @@ export function createRide(scene: THREE.Scene, opts: RideOpts, deps: { toast: (m
     const s = new THREE.Shape()
     s.moveTo(0, 0.9); s.lineTo(0.75, -0.2); s.lineTo(0.3, -0.2); s.lineTo(0.3, -0.75); s.lineTo(-0.3, -0.75); s.lineTo(-0.3, -0.2); s.lineTo(-0.75, -0.2); s.lineTo(0, 0.9)
     const m = new THREE.Mesh(new THREE.ShapeGeometry(s).rotateX(-Math.PI / 2).rotateY(Math.PI), hot)
+    if (isBoat) m.geometry.rotateX(-0.52)
     m.renderOrder = 5
     return m
   })()
@@ -596,6 +601,10 @@ export function createRide(scene: THREE.Scene, opts: RideOpts, deps: { toast: (m
     model: opts.model,
     temp: !!opts.temp,
     object: root,
+    // Transform the aft helm with the hull, including wave pitch, roll and heave.
+    placeCaptain(out: THREE.Vector3) {
+      return model.localToWorld(out.set(0.32, 1.07, -2.34))
+    },
     extras,
     set auto(v: boolean) { auto = v },
     /** Tests only: run several physics steps per frame. */
@@ -809,7 +818,7 @@ export function createRide(scene: THREE.Scene, opts: RideOpts, deps: { toast: (m
           const gi = route.gates[next]!
           const gp = route.pts[gi]!
           if (Math.hypot(gp.x - x, gp.z - z) < 9) { progress = Math.max(progress, gi); next += 1; beep(false); if (next >= route.gates.length) finishCruise() }
-          if (!cruiseDone) line.textContent = `Buoy gate ${next + 1} of ${route.gates.length}`
+          if (!cruiseDone) line.textContent = `Gate ${next + 1}/${route.gates.length}`
           bay?.buoys.forEach((b, i) => { const on = i === next; b.red.scale.setScalar(on ? 1.3 : 1); b.green.scale.setScalar(on ? 1.3 : 1) })
         }
       }
@@ -817,9 +826,9 @@ export function createRide(scene: THREE.Scene, opts: RideOpts, deps: { toast: (m
       if (route && driving && chevron.visible && phase !== 'done') {
         const n = route.pts.length
         const ahead = route.pts[race ? wrap(progress + 22, n) : Math.min(n - 1, progress + (isBoat ? 40 : 24))]!
-        chevron.position.set(x, isBoat ? 4.2 : 2.5, z)
+        chevron.position.set(x, isBoat ? 5.25 : 2.5, z)
         chevron.rotation.y = Math.atan2(ahead.x - x, ahead.z - z)
-        chevron.scale.setScalar(isBoat ? 1.6 : 0.9)
+        chevron.scale.setScalar(isBoat ? 1.05 : 0.9)
       }
       if (resultUntil && elapsed > resultUntil) { resultUntil = 0; line.textContent = '' }
     },

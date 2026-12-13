@@ -1,12 +1,48 @@
+import { execFileSync } from 'node:child_process'
+import { cpSync } from 'node:fs'
+import { relative, resolve, sep } from 'node:path'
 import { defineConfig } from 'vite'
 
 // Every build carries its own version (the deployed commit on Vercel), and ships /release.json saying which
 // version is live. Open games compare the two to notice a newer version (src/freshness.ts).
 const BUILD = (process.env.VERCEL_GIT_COMMIT_SHA ?? '').slice(0, 12) || `local-${Date.now().toString(36)}`
 
+// A preview only needs current narration. Production keeps the full archive so
+// old clients can still fetch retired lines. Never mutate public/ or re-encode speech.
+const preview = process.env.VERCEL_ENV === 'preview'
+const clips = new Set<string>()
 export default defineConfig({
+  build: { copyPublicDir: !preview },
   define: { __BUILD__: JSON.stringify(BUILD) },
   plugins: [
+    preview && {
+      name: 'preview-media',
+      apply: 'build',
+      buildStart() {
+        const output = execFileSync(process.execPath, [
+          '--experimental-strip-types', '--import', './scripts/ts-hooks.mjs', 'scripts/preview-voice.ts',
+        ], { encoding: 'utf8' })
+        clips.clear()
+        for (const key of JSON.parse(output)) clips.add(key)
+        if (!clips.size) throw new Error('Missing preview narration')
+      },
+      transform(_code, id) {
+        if (id.endsWith('/src/zahraVoice.ts')) {
+          return `export const ZAHRA_CLIPS = new Set(${JSON.stringify([...clips])})`
+        }
+      },
+      writeBundle({ dir }) {
+        if (!dir) throw new Error('Missing build destination')
+        const source = resolve('public')
+        cpSync(source, dir, { recursive: true, filter(file) {
+          const path = relative(source, file).split(sep).join('/')
+          // The two MP3s have identical audio. Vercel rewrites the old URL.
+          if (path === 'assets/audio/theme.mp3') return false
+          const match = /^assets\/voice\/zahra\/([a-f0-9]{8})\.mp3$/.exec(path)
+          return !match || clips.has(match[1])
+        } })
+      },
+    },
     {
       name: 'preview-share-links',
       apply: 'build',

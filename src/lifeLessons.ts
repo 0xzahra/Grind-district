@@ -283,16 +283,7 @@ export function lifeLesson(x: Extra, h: H, onBack: () => void): HTMLElement {
         el('small', '', review ? 'Review' : `Zahra  /  ${step + 1} of ${total}`),
         el('h3', '', c.h), el('p', '', c.t))
       const controls = el('div', 'life-actions')
-      const key = `gd.like.life.${x.id}.${step}`
-      let liked = false
-      try { liked = localStorage.getItem(key) === '1' } catch { /* private browsing */ }
-      const like = h.button('♥ Like', 'ghost', () => {
-        liked = !liked
-        like.setAttribute('aria-pressed', String(liked))
-        try { localStorage.setItem(key, liked ? '1' : '0') } catch { /* private browsing */ }
-      })
-      like.setAttribute('aria-pressed', String(liked))
-      controls.append(like, h.button('Share', 'ghost', async () => {
+      controls.append(h.button('Share', 'ghost', async () => {
         const text = `${x.title} · ${c.h}\n${c.t}`
         try {
           if (navigator.share) await navigator.share({ text, url: location.origin })

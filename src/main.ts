@@ -318,9 +318,7 @@ export async function startCity(onReveal: () => void, onFail: (error: unknown) =
 const apiAgents = createRemoteAgents(scene)
   performance.mark('gd:crowd-agents')
   const physSky = createPhysicalSky(scene)
-  // The two campus desks: the Safety desk opens the wallet-safety lesson, the Lessons desk the list of lessons.
   for (const h of world.hotspots) {
-    if (h.id === 'booth-safety') h.use = () => window.dispatchEvent(new CustomEvent('gd:course', { detail: 'wallets' }))
     if (h.id === 'booth-learn') h.use = () => ui.open('learn')
     // Where the church and the masjid stood (removed 3 Dec): the Chain Atlas and the Builders Hub.
     if (h.id === 'chains') h.use = () => void import('./chains.ts').then((m) => m.openChainAtlas())
@@ -1457,7 +1455,7 @@ const apiAgents = createRemoteAgents(scene)
       const jobId = getCareer().job
       const jobTitle = jobId ? (JOBS.find((j) => j.id === jobId)?.title ?? '') : ''
       // The rank lives on the Profile now; the wallet card says what you do and where the history is.
-      must('#cc-rank').textContent = jobTitle ? `${jobTitle} · tap for history` : 'Tap for history and wallets'
+      must('#cc-rank').textContent = jobTitle ? `${jobTitle} · tap for history` : 'History and wallets'
     }
   }
   // For You (forYou.ts): one idea at a time, picked from what this player does. Sits under the Needs card and is
@@ -2809,7 +2807,7 @@ const apiAgents = createRemoteAgents(scene)
     if (!ride || interiors.inside) return
     if (seating.sitting) seating.stand()
     ride.resume()
-    avatar.object.visible = false
+    avatar.object.visible = ride.kind === 'boat'
     target = null; vel.x = 0; vel.z = 0
     rideCam = { dist: camDistGoal, pitch: camPitch }
     camDistGoal = ride.kind === 'boat' ? 14.5 : 7.4
@@ -3546,7 +3544,12 @@ const apiAgents = createRemoteAgents(scene)
       vel.x = 0; vel.z = 0
       moving = Math.abs(ride.speed) > 0.5
       stillFor = Math.abs(ride.speed) > 0.2 ? 0 : stillFor + dt
-      avatar.object.position.set(pos.x, 0, pos.z)
+      if (ride.kind === 'boat') {
+        ride.placeCaptain(avatar.object.position)
+        faceYaw = ride.heading
+        avatar.face(Math.sin(faceYaw), Math.cos(faceYaw), 1, true)
+        avatar.step(dt, false, 0)
+      } else avatar.object.position.set(pos.x, 0, pos.z)
     } else {
     if (!paused && frame.tap) {
       pointer.set(frame.tap.nx, frame.tap.ny)

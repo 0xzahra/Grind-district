@@ -243,6 +243,17 @@ export function mcgrindDining(many: boolean): Built {
   }
   wall(-22.32, -47.2, 2, 0.08, glass)
   wall(-15.25, -47.2, 6.2, 0.08, glass)
+  // Brass lettering over the walk-in bay, aligned with the menu interaction.
+  const fascia = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 0.8), new THREE.MeshBasicMaterial({ map: tex(1024, 128, (g) => {
+    g.fillStyle = '#09392e'; g.fillRect(0, 0, 1024, 128)
+    g.fillStyle = '#eac88a'; g.fillRect(0, 123, 1024, 5)
+    cupMark(g, 88, 62, 84, '#33f19c')
+    g.fillStyle = '#fff4d6'; g.font = `700 66px ${FONT}`; g.textBaseline = 'middle'
+    g.fillText('McGRIND   /   TERRACE', 166, 66, 815)
+  }), toneMapped: false }))
+  fascia.position.set(-19.85, 4.09, -46.51)
+  fascia.userData.ghost = true
+  room.group.add(fascia)
   build(parts, room.group)
   return room
 }

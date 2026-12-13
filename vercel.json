@@ -25,6 +25,7 @@
     }
   ],
   "rewrites": [
+    { "source": "/assets/audio/theme.mp3", "destination": "/assets/audio/market-velocity.mp3" },
     { "source": "/mcp", "destination": "/api/agent?op=mcp" },
     { "source": "/api/mcp", "destination": "/api/agent?op=mcp" },
     { "source": "/demo", "destination": "/demo.html" },

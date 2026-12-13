@@ -377,3 +377,29 @@ html body #menu #menu-page .mcp-card button.mcp-copy {
 #menu.entry-on #entry .en-more summary, #menu.entry-on #entry .lang-pick.lang-title {
   background: linear-gradient(#2f3d45,#0a151be8) !important; box-shadow: inset 0 1px #ffffff35,0 2px #041014,0 4px 10px #0003 !important;
 }
+
+/* The title sits over a dark vignette in both day and night mode. */
+html body #menu.entry-on #entry .en-account .en-signin {
+  color: #edfff5 !important; -webkit-text-fill-color: currentColor !important;
+  font-weight: 700 !important; text-decoration: none !important;
+  background: linear-gradient(#314c46ee,#102821ef) !important;
+  box-shadow: inset 0 1px #ffffff30, 0 3px #020f0b, 0 6px 10px #0004 !important;
+  border: 1px solid #6de7ad66 !important; padding: 7px 15px !important;
+  border-radius: 22px !important; min-height: 38px !important;
+}
+#menu.entry-on #entry .en-options {
+  background: linear-gradient(145deg, #17332cf5, #09161bec 65%);
+  border: 1px solid #c0fce132; box-shadow: inset 0 1px #ffffff21,0 14px 32px #0005;
+  backdrop-filter: blur(12px); max-height: calc(100dvh - 96px - env(safe-area-inset-top));
+}
+#menu.entry-on #entry .en-options .en-pi {
+  color: #71ffbd !important; background: linear-gradient(#285448, #12362c);
+  box-shadow: inset 0 1px #afffde47, 0 2px #071611; border-radius: 10px;
+}
+#menu.entry-on #entry .en-options .en-pill::after {
+  content: ''; margin-inline-start: auto; width: 6px; height: 6px; transform: rotate(45deg);
+  border: solid #b0c8c1; border-width: 1.5px 1.5px 0 0;
+}
+#menu.entry-on #entry .en-options .en-pill:is(:focus-visible,:hover) { background: #a0ffda15 !important; }
+#menu.entry-on #entry .en-options .en-links a { color: #b0f9d8 !important; -webkit-text-fill-color: currentColor !important; }
+#menu.entry-on #entry .en-account .en-signin:active { transform: translateY(2px); }
