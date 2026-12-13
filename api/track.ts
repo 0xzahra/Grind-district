@@ -1,3 +1,4 @@
+import { isPublicStats } from '../src/statsPanel.js'
 import { createClient } from '@supabase/supabase-js'
 import { stocksHandler } from './_stocks.js'
 import { newsHandler } from './_news.js'
@@ -35,8 +36,23 @@ export default async function handler(req: Req, res: Res) {
   if (req.method === 'GET' && req.query?.op === 'stats') {
     // Public aggregate stats only (no identities). Cached briefly; mint and Privy reads are cached longer.
     const out = await collectPublicStats()
+    // Previews have no analytics database. Read public aggregates only, without forwarding request headers.
+    if ('error' in out && process.env.VERCEL_ENV === 'preview' && out.status === 503) {
+      try {
+        const live = await fetch('https://www.grinddistrict.app/api/track?op=stats', {
+          signal: AbortSignal.timeout(17500), redirect: 'error',
+        })
+        if (live.ok) {
+          const totals = await live.json()
+          if (isPublicStats(totals)) {
+            ;(res as Res & { setHeader?: (k: string, v: string) => void }).setHeader?.('cache-control', 'public, s-maxage=90, stale-while-revalidate=300')
+            return res.status(200).json(totals)
+          }
+        }
+      } catch { /* Keep the original unavailable response. */ }
+    }
     if ('error' in out) return res.status(out.status).json({ error: out.error })
-    ;(res as unknown as { setHeader?: (k: string, v: string) => void }).setHeader?.('cache-control', 'public, max-age=30')
+    ;(res as unknown as { setHeader?: (k: string, v: string) => void }).setHeader?.('cache-control', 'public, max-age=30, s-maxage=60, stale-while-revalidate=180')
     return res.status(200).json(out)
   }
   if (req.method === 'GET' && req.query?.op === 'funnel') {

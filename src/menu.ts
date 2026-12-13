@@ -42,10 +42,10 @@ function mcpCard(): HTMLElement {
   card.className = 'mcp-card'
   const kick = document.createElement('p')
   kick.className = 'mcp-kick'
-  kick.textContent = 'MCP server · live'
+  kick.textContent = 'MCP server'
   const h = document.createElement('h3')
-  h.textContent = 'Plug any AI into the city'
-  const p = copy('Claude, ChatGPT, Cursor or your own agent can read the lessons, check live coin prices and Solana tokens, see the city and the leaderboard, and walk a robot around. No sign-in needed to look around.')
+  h.textContent = 'Connect your AI assistant'
+  const p = copy('Use ChatGPT, Claude or Cursor to explore lessons, check prices or guide a robot around the city.')
   const row = (label: string, value: string) => {
     const r = document.createElement('div')
     r.className = 'mcp-row'
@@ -116,7 +116,7 @@ function pageBody(page: Page): { title: string; body: HTMLElement } {
       // The MCP card is all most people need. Linking your own robot agent to your account (a claim code) is
       // optional, so it waits folded away underneath.
       const more = document.createElement('details'); more.className = 'mcp-more-box'
-      const sum = document.createElement('summary'); sum.textContent = 'Optional: link your own robot agent to your account'
+      const sum = document.createElement('summary'); sum.textContent = 'Link a robot to your account'
       const slot = document.createElement('div')
       slot.textContent = 'Loading agents…'
       more.append(sum, copy(AGENT_EXPLAINER), slot)
@@ -229,7 +229,10 @@ export function mountMenu(enter: () => void): void {
     else showAccount()
   })
   if (location.search.includes('privy_oauth_code')) void import('./login.ts').then((m) => m.resumeOAuth())
-  must('#menu-back').addEventListener('click', back)
+  window.addEventListener('gd:agents', () => {
+    show('agents')
+    must<HTMLButtonElement>('#menu-back-top').focus({ preventScroll: true })
+  })
   must('#menu-back-top').addEventListener('click', back) // a long page (Agents) keeps a way back at the top
   // Back from the MCP help page (/mcp links here with ?ai=1): open straight on the AI agents · MCP card.
   if (new URLSearchParams(location.search).get('ai') === '1') show('agents')

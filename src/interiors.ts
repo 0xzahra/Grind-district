@@ -271,7 +271,7 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
       box(0.1, 0.12, 1.9, doorMat, -w / 2 + 0.05, DZ, 2.3, false), // lintel
       ...[-1, 1].map((s) => box(0.1, 2.42, 0.1, doorMat, -w / 2 + 0.05, DZ + s * 0.85, 0, false)), // jambs
     ]
-    const exitSign = add(new THREE.PlaneGeometry(0.9, 0.3), new THREE.MeshBasicMaterial({ map: canvasTex(256, 86, (g) => {
+    const exitSign = add(new THREE.PlaneGeometry(single ? 1.26 : 0.9, single ? 0.4 : 0.3), new THREE.MeshBasicMaterial({ map: canvasTex(256, 86, (g) => {
       g.fillStyle = '#0d5a34'; g.fillRect(0, 0, 256, 86); g.strokeStyle = '#eafff2'; g.lineWidth = 4; g.strokeRect(5, 5, 246, 76); g.fillStyle = '#f4fff8'; g.font = '700 44px -apple-system, BlinkMacSystemFont, "Inter Variable", Inter, sans-serif'; g.textAlign = 'center'; g.fillText('EXIT', 128, 59)
     }) }), -w / 2 + 0.06, Math.min(2.6, H - 0.2), DZ)
     exitSign.rotation.y = Math.PI / 2

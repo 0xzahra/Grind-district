@@ -64,10 +64,35 @@ export function buildMcGrind(c: HallCtx, h: { shift: () => void; order: () => vo
     const sea = g.createLinearGradient(0, 292, 0, 384); sea.addColorStop(0, '#3f87b0'); sea.addColorStop(1, '#245a82'); g.fillStyle = sea; g.fillRect(0, 292, 1536, 92)
     g.fillStyle = 'rgba(255,230,170,.55)'; for (let i = 0; i < 40; i++) g.fillRect(960 + ((i * 37) % 260), 300 + (i % 9) * 9, 40 + (i % 5) * 14, 2)
   })
-  const bayView = c.add(new THREE.PlaneGeometry(12.5, 2.4), new THREE.MeshStandardMaterial({ map: view, emissiveMap: view, emissive: 0xffffff, emissiveIntensity: 0.75, roughness: 0.9 }), -9.93, 1.9, 0)
-  bayView.rotation.y = Math.PI / 2; bayView.castShadow = false
-  for (const z of [-6.25, -2.1, 2.1, 6.25]) c.box(0.12, 2.5, 0.12, steel, -9.9, z, 0.65, false)
-  c.box(0.14, 0.1, 12.7, steel, -9.9, 0, 3.15, false); c.box(0.2, 0.08, 12.7, cream, -9.9, 0, 0.62, false)
+  // Two framed bays leave the actual doorway and the EXIT sign clear. Split one panorama across them.
+  const frames: B6[] = [], rails: B6[] = []
+  const vista = new THREE.MeshBasicMaterial({ map: view, toneMapped: false })
+  const glazing = new THREE.MeshStandardMaterial({ color: 0xa6dcf6, transparent: true, opacity: 0.14, roughness: 0.12, depthWrite: false })
+  for (const side of [-1, 1]) {
+    const z = side * 4.05
+    const panel = new THREE.PlaneGeometry(5.6, 2.4)
+    const uv = panel.getAttribute('uv')
+    for (let i = 0; i < uv.count; i++) uv.setX(i, (uv.getX(i) + (side < 0 ? 1 : 0)) * 0.5)
+    const windowView = c.add(panel, vista, -9.97, 1.87, z)
+    const pane = c.add(new THREE.PlaneGeometry(5.6, 2.4), glazing, -9.93, 1.87, z)
+    for (const piece of [windowView, pane]) {
+      piece.rotation.y = Math.PI / 2
+      piece.castShadow = false
+      piece.userData.ghost = true
+    }
+    for (const offset of [-2.8, -0.94, 0.94, 2.8]) frames.push([-9.89, 0.64, z + offset, 0.13, 2.50, 0.065])
+    for (const height of [0.62, 2.65, 3.07]) frames.push([-9.89, height, z, 0.13, 0.07, 5.67])
+    rails.push([-9.83, 0.57, z, 0.3, 0.07, 5.75], [-9.85, 3.15, z, 0.23, 0.04, 5.75])
+    frames.push([-9.87, 0, side * 0.75, 0.18, 2.85, 0.14])
+  }
+  frames.push([-9.87, 2.8, 0, 0.18, 0.12, 1.65])
+  boxes(c, dark, frames)
+  boxes(c, gold, rails)
+  // A lit service pass and a striped floor threshold identify the staff entrance.
+  boxes(c, steel, [[5, 0.92, -0.5, 1.12, 0.05, 6.1], [5, 2.6, -0.5, 1.55, 0.32, 6.1]])
+  boxes(c, bright, [[5, 2.56, -0.5, 0.8, 0.04, 5.7], [1.2, 0.014, -5.85, 0.08, 0.01, 3.25]])
+  boxes(c, brown, [-2.7, -1.6, -0.5, 0.6, 1.7].map(z => [5, 0.97, z, 0.66, 0.045, 0.72]))
+  boxes(c, cream, [-2.7, -1.6, -0.5, 0.6, 1.7].map(z => [5, 1.02, z, 0.38, 0.17, 0.43]))
   // Dining: four tables for two (the door path down the middle stays clear).
   const tops: B6[] = [], chairs: B6[] = []
   const diners: CrowdSpot[] = []
@@ -96,12 +121,17 @@ export function buildMcGrind(c: HallCtx, h: { shift: () => void; order: () => vo
   standing(c.group, { model: 'woman1', look: { ...crew, skin: 0x6f4329, hair: 0x16110e } }, 8.3, 0, 4.3, Math.PI / 2)
   standing(c.group, { model: 'man1', look: { ...crew, skin: 0xbf8a62, hair: 0x2a1d14 } }, 8.2, 0, 6.3, Math.PI / 2)
   c.obstacles.push({ kind: 'circle', x: c.ox + 8.3, z: c.oz + 4.3, r: 0.3 }, { kind: 'circle', x: c.ox + 8.2, z: c.oz + 6.3, r: 0.3 })
+  // Keep the centre clear for walking. The prep chefs face the island from opposite sides.
+  for (const [x, z, yaw, model] of [[4, -1.6, Math.PI / 2, 'woman2'], [6, 1.7, -Math.PI / 2, 'man1']] as const) {
+    standing(c.group, { model, look: { ...crew, top: 0xfff6e3, skin: 0x784830, hair: 0x16110e } }, x, 0, z, yaw)
+    c.obstacles.push({ kind: 'circle', x: c.ox + x, z: c.oz + z, r: 0.31 })
+  }
   const till = selfTalker(cashier, 'mcgrind-cashier')
   const GREET = ['Welcome to McGrind! One combo coming right up.', 'Hi! Burger, fries and a cold drink. Enjoy.', 'Good to see you. Fresh fries just came out.']
   let greets = 0
   c.obstacles.push({ kind: 'circle', x: c.ox + 8.0, z: c.oz - 2.4, r: 0.3 }, { kind: 'circle', x: c.ox + 2.1, z: c.oz + 0.8, r: 0.3 })
   c.use({ id: 'mcgrind-order', x: 0.1, z: -1.6, r: 1.3, title: 'McGrind counter', body: 'Coffee, smoothies, boba, burgers, loaded fries and shawarma. Pick from the menu.', enter: 'See the menu', run: () => { const line = GREET[greets++ % GREET.length]!; speak(line, { gender: 'f', seed: 11 }); sayLine('mcgrind-cashier', line); till.play('nod'); h.order() } })
-  c.use({ id: 'mcgrind-shift', x: 2.9, z: -6.7, r: 1.4, title: 'McGrind kitchen', body: 'Cook and serve the line for two and a half minutes. Earned cash at the end, tips for speed and quality.', enter: 'Work a shift', run: h.shift })
+  c.use({ id: 'mcgrind-shift', x: 2.35, z: -5.9, r: 2.0, title: 'McGrind kitchen', body: 'Cook and serve the line for two and a half minutes. Earned cash at the end, tips for speed and quality.', enter: 'Work a shift', run: h.shift })
   return () => 0
 }
 

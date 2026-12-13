@@ -237,7 +237,15 @@ export function createDriveUi(toast: (m: string) => void, arrived: (title: strin
   pedals.append(hornKey, brakeKey, gasKey)
   const chip = el('div', '', 'auto-drive'); chip.id = 'auto-drive'; chip.hidden = true; chip.setAttribute('role', 'status')
   const chipText = el('span'), stop = el('button', 'Stop', 'auto-stop'); stop.type = 'button'
-  chip.append(chipText, stop)
+  const skip = el('button', 'Skip ride', 'auto-skip')
+  skip.type = 'button'
+  skip.onclick = () => {
+    if (!cab || !route) return
+    const destination = title
+    stopAuto()
+    arrived(destination, true)
+  }
+  chip.append(chipText, skip, stop)
   document.body.append(pedals, chip)
   // Keyboard: Space brakes, H sounds the horn (W/S and the arrows still drive).
   window.addEventListener('keydown', (e) => {
@@ -256,7 +264,10 @@ export function createDriveUi(toast: (m: string) => void, arrived: (title: strin
   // takes the shortcut (quick travel, fare kept). The chip says what it is doing.
   let dest: P = { x: 0, z: 0 }, statics: readonly Obstacle[] = [], lim = 60, bestLeft = Infinity, sinceBest = 0, replans = 0, stalled = 0, note = ''
   let cabProgress = Infinity, progressAt = 0
-  const setChip = (left: number) => { chipText.textContent = `${cab ? cab.label : 'Auto-drive'} to ${title} · ${note || `${Math.max(0, Math.round(left))} m`}` }
+  const setChip = (left: number) => {
+    const text = `${cab ? cab.label : 'Auto'} · ${title} · ${note || `${Math.max(0, Math.round(left))} m`}`
+    if (chipText.textContent !== text) chipText.textContent = text
+  }
   const stopAuto = () => { route = null; chip.hidden = true; cab = null; stop.textContent = 'Stop' }
   const stopAutoBy = (why: string) => { if (route && !cab) { stopAuto(); toast(`Auto-drive off: ${why}.`) } }
   stop.onclick = () => { if (cab) { const c = cab; stopAuto(); c.stop(); return } stopAuto(); toast('Auto-drive stopped. The wheel is yours.') }
@@ -273,6 +284,7 @@ export function createDriveUi(toast: (m: string) => void, arrived: (title: strin
       cab = asCab ?? null
       cabProgress = Infinity
       progressAt = performance.now()
+      skip.hidden = !cab
       stop.textContent = cab ? 'Stop here' : 'Stop'
       pedals.hidden = pedals.hidden || !!cab
       setChip(Math.hypot(to.x - from.x, to.z - from.z)); chip.hidden = false
@@ -297,7 +309,7 @@ export function createDriveUi(toast: (m: string) => void, arrived: (title: strin
           if (r.left < cabProgress - 1.5) {
             cabProgress = r.left
             progressAt = now
-          } else if (now - progressAt > 6500) return giveUp()
+          } else if (now - progressAt > 3500) return giveUp()
         }
         if (note && Math.abs(car.speed) > 2) note = ''
         setChip(r.left)
@@ -308,7 +320,7 @@ export function createDriveUi(toast: (m: string) => void, arrived: (title: strin
           const cap = Math.max(0, (gap - 1.2) * 0.85)
           if (car.speed >= cap - 0.2 && queued < (cab ? 2 : 9)) {
             queued += dt; bestLeft = Math.min(bestLeft, r.left); sinceBest = 0; stuckT = 0
-            if (cab && queued > 1.5 && car.speed < 0.5) { note = 'waiting for traffic…'; setChip(r.left) }
+            if (cab && queued > 1.5 && car.speed < 0.5) { note = 'Traffic ahead'; setChip(r.left) }
             return { x: r.x, y: car.speed > cap + 1.5 ? -1 : car.speed > cap ? -0.4 : 0 }
           }
         } else queued = 0

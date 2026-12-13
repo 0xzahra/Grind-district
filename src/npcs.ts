@@ -1,3 +1,4 @@
+import { streetHeight } from './galleryPlan.ts'
 import { liteOn } from './deviceTier.ts'
 import { CAFE_NAME, BOARD_NAME } from './cafeFlag.ts'
 import { speak } from './speech.ts'
@@ -208,7 +209,7 @@ export function createCrowd(scene: THREE.Scene, placeName: (x: number, z: number
     avatar.object.userData.persona = named
     const start = spec.points[0]
     if (!start) continue
-    avatar.object.position.set(start.x, 0, start.z)
+    avatar.object.position.set(start.x, streetHeight(start.x, start.z), start.z)
     let drone: THREE.Group | null = null
     if (false as boolean && spec.drone !== 'none') { // follow drones retired
       drone = createDrone(spec.drone)
@@ -400,7 +401,7 @@ export function createCrowd(scene: THREE.Scene, placeName: (x: number, z: number
         // walking their routes and reappear as you come closer.
         const far = lite && !!player && (player.x - person.sim.x) ** 2 + (player.z - person.sim.z) ** 2 > 38 * 38
         if (!far) person.avatar.step(dt, moving && !seated, (person.sim.pace ?? person.sim.spec.speed) * BRISK)
-        person.avatar.object.position.set(person.sim.x, 0, person.sim.z)
+        person.avatar.object.position.set(person.sim.x, streetHeight(person.sim.x, person.sim.z), person.sim.z)
         const q = posed.find((o) => o.p === person)
         if (q) q.seating.apply(person.avatar.object, dt)
         if (person.drone) spinDrone(person.drone, dt, performance.now() / 1000)

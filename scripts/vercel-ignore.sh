@@ -16,8 +16,9 @@ prev="${VERCEL_GIT_PREVIOUS_SHA:-}"
 git cat-file -e "${prev}^{commit}" 2>/dev/null || exit 1
 if git diff --quiet "$prev" HEAD -- . \
   ':(exclude)docs' ':(exclude)*.md' ':(exclude)contracts' ':(exclude)near' ':(exclude)scratch' \
-  ':(exclude)shots' ':(exclude)devshots' ':(exclude)supabase' ':(exclude)tools'; then
-  echo "Only docs and notes changed since ${prev}: no deployment needed."
+  ':(exclude)shots' ':(exclude)devshots' ':(exclude)supabase' ':(exclude)tools' \
+  ':(exclude)tests' ':(exclude)src/*.check.ts' ':(exclude).github' ':(exclude).gitignore'; then
+  echo "Only files outside the running game changed since ${prev}: no deployment needed."
   exit 0
 fi
 exit 1

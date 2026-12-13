@@ -915,11 +915,9 @@ export function todayTasks(save: Save): { label: string; done: boolean }[] {
   return [
     { label: 'Pass a course', done: save.dailies.lesson },
     // No daily trading quest: trading is not an everyday habit (a sized trade still counts toward the streak).
-    { label: 'Gym set', done: save.dailies.gym },
     { label: QUEST_CAFE, done: save.dailies.cafe },
     { label: 'Post a bounty', done: save.dailies.bounty },
     { label: 'Visit the Chain Atlas', done: save.dailies.church },
-    { label: 'Carbon desk', done: save.dailies.climate },
   ]
 }
 

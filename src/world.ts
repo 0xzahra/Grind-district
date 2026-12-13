@@ -5,7 +5,7 @@ import { LOOK, lightBudget } from './lookPalette.ts'
 import { liteOn } from './deviceTier.ts'
 import { CITY_LIMIT, type Obstacle } from './physics.ts'
 import * as THREE from 'three'
-import { FLARE, FOOTPRINTS, LANE_INNER, LANE_OUTER, MOUTH, MOUTH_R, RING_IN, RING_OUT, ROAD_END, ROAD_HALF, SIDE_LINES, SIDE_RECTS, TURN_C, TURN_R } from './lanes.ts'
+import { GADGETS, FLARE, FOOTPRINTS, LANE_INNER, LANE_OUTER, MOUTH, MOUTH_R, RING_IN, RING_OUT, ROAD_END, ROAD_HALF, SIDE_LINES, SIDE_RECTS, TURN_C, TURN_R } from './lanes.ts'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { createArchitecture, type Facade, type Style } from './architecture.ts'
 import { buildShowroom } from './showcase.ts'
@@ -426,7 +426,7 @@ export function createWorld(options: {
   }
   // McGrind: the city's burger, fries, shawarma and boba restaurant (green, its own mark). Work a shift inside.
   const mcg = addBuilding({ x: -28, z: -53, w: 9, d: 7, h: 5, door: 'pz', title: 'McGrind', subtitle: 'open day and night', seed: 61, style: 'pavilion', facade: 'render' })
-  spot('mcgrind', mcg.x, mcg.z, 2.4, 'McGrind', 'Coffee, smoothies, boba, burgers, loaded fries and shawarma. Order at the counter, or work a shift in the kitchen to earn cash for bills and the next bull run.', undefined, 'Go inside')
+  spot('mcgrind', mcg.x, mcg.z, 2.4, 'McGrind', 'Order food or work a shift.', undefined, 'Go inside')
   scene.add(mcgrindFront(-28, -53, 9, 7, 5))
   if (!SHOW_GRANT_CAFE) {
     // The Grind Café is merged into McGrind: a glass show window with a coffee hatch (the café's menu and daily board
@@ -664,7 +664,7 @@ export function createWorld(options: {
   const desk = addBuilding({ x: -28, z: 16, w: 4.4, d: 2.6, h: 2.6, door: 'px', title: 'Carbon desk', subtitle: 'practice pledge', seed: 41, style: 'kiosk', mint: true })
   spot('climate', desk.x, desk.z, 2.3, 'Carbon desk', 'Back a climate project with in-game cash and log your pledge.', 'climate', 'The desk')
   // Glass pavilion facing the plaza, just clear of the roundabout; the dealership platform sits beside it.
-  const gadgets = addBuilding({ x: -20, z: 15.8, w: 5.4, d: 4.2, h: 3.1, door: 'nz', title: 'Gadgets', subtitle: 'phones · laptops · drones', seed: 47, style: 'pavilion' })
+  const gadgets = addBuilding({ ...GADGETS, h: 3.1, door: 'nz', title: 'Gadgets', subtitle: 'phones · laptops · drones', seed: 47, style: 'pavilion' })
   spot('gadgets', gadgets.x, gadgets.z, 2.2, 'Gadgets', 'Phones, laptops, accessories and drones for in-game cash.', 'gadgets', 'Open the case')
   const dealerAt = { x: -27, z: 10.4 }
   spot('dealer', dealerAt.x + 2.2, dealerAt.z - 3.1, 2.2, 'Auto dealership', 'Cars, jets and air taxis for in-game cash.', 'dealer', 'Browse')
@@ -703,7 +703,7 @@ export function createWorld(options: {
   const raceway = addBuilding({ x: -12, z: 56.6, w: 6, d: 4.6, h: 3.6, door: 'nz', title: 'Raceway', subtitle: 'time trials', seed: 113, style: 'pavilion' })
   spot('race', raceway.x, raceway.z, 2.1, 'Raceway', 'A five-lap time trial against the clock. No bets, no prize money.', 'race', 'Race')
   architecture.flush(scene)
-  buildShowroom(scene, { obstacles, pavilion: { x: -20, z: 15.8, w: 5.4, d: 4.2 }, dealer: dealerAt })
+  buildShowroom(scene, { obstacles, pavilion: GADGETS, dealer: dealerAt })
 
   // Grand Masjid (grandMosque.ts): golden dome, tiled hall, arcaded courtyard, two minarets by the street gate.
   // Built before the walkways so its gate gets a paved path to the road and other paths keep off it.
@@ -991,6 +991,11 @@ export function createWorld(options: {
   }
 
   // Real trees (trees.ts): bark trunks with boughs and crowns of photographed leaves, two instanced meshes.
+  // Keep branches out of the camera at the gallery doors without reseeding the other trees.
+  for (let i = treeSpots.length - 1; i >= 0; i--) {
+    const [x, z] = treeSpots[i]!
+    if (Math.abs(x - GALLERY_CX) < 4 && Math.abs(z - (GALLERY_DOOR_AT.z - 4)) < 4) treeSpots.splice(i, 1)
+  }
   const trees = createTrees(scene, treeSpots, { light: window.matchMedia('(pointer: coarse)').matches, anisotropy })
   for (const [x, z, base] of treeSpots) obstacles.push({ kind: 'circle', x, z, r: 0.2 * base * 1.9 })
 

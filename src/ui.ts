@@ -11,7 +11,6 @@ import { type MaskId } from './logic.ts'
 import { openCertificate, shareCv } from './certs.ts'
 import { renderCvPaper, printCv } from './cvPaper.ts'
 import { lockReason, nextMission, worldOf, WORLDS, worldDone } from './worlds.ts'
-import { equipFrame, equippedFrame } from './career.ts'
 // Signed-in players: the look saves to the account through the existing profile upsert (debounced).
 let lookTimer = 0
 const saveLookSoon = () => { clearTimeout(lookTimer); lookTimer = window.setTimeout(() => void publishProfile(), 1500) }
@@ -49,7 +48,7 @@ import { cardNodes, checkCards } from './cards.ts'
 import { photoCardNodes, shareCardToX } from './photoCard.ts'
 import { districtMapNodes, farPlaceRows } from './regionMap.ts'
 import { CAFE_NAME, SHOW_GRANT_CAFE, QUEST_CAFE } from './cafeFlag.ts'
-import { clubNodes, markPlate } from './stockClub.ts'
+import { clubNodes } from './stockClub.ts'
 import { KIT_USD, kitOwned, buyKit, makeup, setMakeup, LIPSTICK, BLUSH as BLUSH_SHADES, SHADOW, sampleSvg, LINER_SVG } from './makeup.ts'
 import { lookShot, newShootBatch, type Frame } from './lookShots.ts'
 import type { Extras, HumanModel, Look } from './humans.ts'
@@ -165,7 +164,6 @@ export type Ui = {
   open: (panel: PanelId, extra?: OpenExtra) => void
   close: () => void
   toast: (text: string) => void
-  travelRow: () => HTMLElement
   setPlace: (place: string) => void
   refresh: () => void
 }
@@ -535,23 +533,7 @@ export function mountUi(
       requestAnimationFrame(() => window.setTimeout(() => { if (!img.isConnected) return; const s = hooks.portrait?.(); if (s) img.src = s; else img.remove() }, 0))
       window.setTimeout(() => { if (!img.isConnected) return; const next = hooks.portrait?.(); if (next) img.src = next }, 900)
     }
-    // Nameplate under the portrait wears the equipped season frame (slate, brass, gold).
-    const plate = document.createElement('div')
-    const fr = equippedFrame()
-    plate.className = `nameplate${fr ? ` ${fr}` : ''}`
-    const pn = document.createElement('strong'); pn.textContent = save.name || 'Player'
-    const pu = document.createElement('span'); pu.textContent = save.username ? `@${save.username}` : rankFor(save.xp).label
-    plate.append(pn, pu)
-    markPlate(plate)
-    hero.append(plate, renderBadges())
-    // Plate frames (once a season-track or Grind Pass reward) are always available here.
-    const frames = document.createElement('div'); frames.className = 'tabs'
-    const FRAME_OPTS: Array<[string, string]> = [['', 'No frame'], ['frame-slate', 'Slate'], ['frame-brass', 'Brass'], ['frame-gold', 'Gold'], ['frame-pass', 'Emerald'], ['frame-founder', 'Founder']]
-    for (const [id, label] of FRAME_OPTS) {
-      const on = (fr || '') === id
-      frames.append(button(label, on ? 'primary' : 'ghost', () => { equipFrame(id); open('profile') }))
-    }
-    hero.append(para('Nameplate frame', 'kicker'), frames)
+    hero.append(renderBadges())
     const certIds = (Object.keys(save.skills) as SkillId[]).filter((k) => save.skills[k]?.passed)
     // Proof first: what this player has done, in three numbers, with the two things worth sharing one tap away.
     const proof = document.createElement('div')
@@ -581,9 +563,9 @@ export function mountUi(
     // Long lists fold (owner, 3 Dec): four show, the rest open with one tap.
     const certList = (() => { const list = document.createElement('div'); list.className = 'cert-list'; const FOLD = 4; const extra: HTMLElement[] = []; certIds.forEach((id, i) => { const b = button(`✓ ${SKILL_META[id].title}`, 'ghost cert-chip', () => void openCertificate(id)); b.dataset.course = id; if (i >= FOLD && certIds.length > FOLD + 1) { b.hidden = true; extra.push(b) } list.append(b) }); if (extra.length) { const more = button(`Show all ${certIds.length} certificates`, 'ghost cert-more', () => { const show = extra[0]!.hidden; for (const e of extra) e.hidden = !show; more.textContent = show ? 'Show fewer' : `Show all ${certIds.length} certificates` }); list.append(more) } if (certIds.length) list.append(button('Open courses', 'primary', () => open('learn'))); return list })()
     const skillSlot = document.createElement('div')
-    const cvFold = fold('CV, certificates and skills', cvFirst && certIds.length > 0, cvWrap, ...(certIds.length ? [sub(`Certificates · ${certIds.length}`), certList] : []), sub('Skills by world'), skillSlot)
+    const cvFold = fold('CV & certificates', cvFirst && certIds.length > 0, cvWrap, ...(certIds.length ? [sub(`Certificates · ${certIds.length}`), certList] : []), sub('Skills by world'), skillSlot)
     const certFold = cvFold
-    // Certificates minted on NEAR are read back from the chain and marked Verified (CV, list, nameplate).
+    // Certificates minted on NEAR are read back from the chain and marked Verified (CV and list).
     if (certIds.length) void import('./nftAccess.ts').then((m) => { void m.markVerified(hero); void m.markVerified(cvFold); if (certFold !== cvFold) void m.markVerified(certFold) })
     // Invite and share: two tidy boxes. Invite friends (copy the link or post it, then how invites pay and how
     // they are going), and the picture cards to share (the photo card, today's journal card).
@@ -649,16 +631,16 @@ export function mountUi(
     const rankBox = document.createElement('div'); rankBox.className = 'prof-ranks'
     hooks.ranks?.(rankBox)
     const staffKey = button('Staff at home', 'ghost', () => { void import('./staff.ts').then((m) => m.openStaffDesk()) })
-    const card = frame(save.name, stack(
+    const card = frame('Profile', stack(
       hero, proof, cvFold,
-      fold('Your Web3 persona and birthday', false, persona, sub('Birthday, calendar and your sign (for fun)'), cal),
-      fold('Today, status and ranks', false, renderToday(save), sub('Status and unlocks'), lux, sub('Ranks'), rankBox, staffKey),
+      fold('Persona & birthday', false, persona, sub('Birthday, calendar and your sign (for fun)'), cal),
+      fold('Activity & rank', false, renderToday(save), sub('Status and unlocks'), lux, sub('Ranks'), rankBox, staffKey),
       fold('Books', false, renderBooks()),
       fold('Invite and share', false, share),
       foldOwn(renderRewardWallet(), 'Rewards wallet (Base)'),
       advice(),
     ))
-    card.classList.add('glass-sheet')
+    card.classList.add('glass-sheet', 'player-profile')
     return card
   }
 
@@ -778,7 +760,12 @@ export function mountUi(
     body.className = 'stack'
     const showList = () => {
       leaveLesson()
-      const life = lifeList({ para, button, finish: (m) => finish(m) }, (x) => { leaveLesson(); body.replaceChildren(lifeLesson(x, { para, button, finish: (m) => finish(m), etiquette: () => open('society') }, showList)) })
+      const life = lifeList({ para, button, finish: (m) => finish(m) }, (x) => {
+        leaveLesson()
+        body.replaceChildren(lifeLesson(x, { para, button, finish: (m) => finish(m), etiquette: () => open('society') }, showList))
+        body.scrollTop = sheet.scrollTop = 0
+        body.closest('.sheet-card')?.scrollTo(0, 0)
+      })
       body.replaceChildren(renderLearnHome((id) => showCourse(id), () => { void import('./leaderboard.ts').then((m) => { body.replaceChildren(m.renderLeaderboard(button('← Your path', 'ghost', showList))) }) }, life))
       body.append(advice())
     }
@@ -1842,11 +1829,20 @@ export function mountUi(
   const travelPicker = () => {
     const by = (() => { try { return localStorage.getItem('gd.travelBy') ?? 'quick' } catch { return 'quick' } })()
     const travelRow = document.createElement('div'); travelRow.className = 'tabs travel-by'
-    for (const [id, label] of [['quick', 'Quick'], ['cab', `Cab · ${money(4)}`], ['premium', `Premium · ${money(9)}`]] as const) {
-      travelRow.append(button(label, by === id ? 'primary' : 'ghost', () => { try { localStorage.setItem('gd.travelBy', id) } catch { /* private mode */ } open('city') }))
+    for (const [id, label, price] of [['quick', 'Quick', 'Free'], ['cab', 'Cab', '$4'], ['premium', 'Premium', '$9']] as const) {
+      const option = button(label, by === id ? 'primary' : 'ghost', () => {
+        try { localStorage.setItem('gd.travelBy', id) } catch { /* private mode */ }
+        open('city')
+      })
+      option.dataset.ride = id
+      option.setAttribute('aria-pressed', String(by === id))
+      const fare = document.createElement('small')
+      fare.textContent = price
+      option.append(fare)
+      travelRow.append(option)
     }
-    const travelNote = para(by === 'quick' ? 'Tap to travel nearby. For longer trips, walk or choose a ride.' : by === 'cab' ? 'Grind Cab: a car pulls up and drives you there through the streets. Sit back, or tap Stop here to get out early.' : 'Grind Premium: an executive car with a smooth, quiet ride to the door.', 'muted')
-    return [para('Travel by', 'kicker'), travelRow, travelNote]
+    const travelNote = para(by === 'quick' ? 'Nearby trips are instant. Walk or ride farther.' : 'Choose a destination for pickup at the kerb.', 'muted travel-tip')
+    return [travelRow, travelNote]
   }
   const renderHouse = (): HTMLElement => {
     const home = HOUSES.find((item) => item.id === houseId) ?? HOUSES[0]
@@ -1860,7 +1856,6 @@ export function mountUi(
       case 'yours': {
         const claimed = getSave().houseClaimed
         return renderSimple('Your house', [
-          ...travelPicker(),
           para('Front room, a desk, and a closet. Messaging and voice are later.'),
           para(claimed ? 'The key is yours. The notes house, the set house, the grove house, and a vacant room are on this row.' : 'The room is empty until you claim it.'),
           button(claimed ? 'The room is yours' : 'Claim the room', 'primary', () => {
@@ -1943,7 +1938,7 @@ export function mountUi(
       case 'wellness':
         return renderSimple('Wellness house', wellnessNodes({ para, button, go: (p) => open(p) }))
       case 'homes':
-        return renderSimple('Grind Realty', [...travelPicker(), ...homesNodes({ para, button, finish: (m) => finish(m), reopen: () => open('homes') })])
+        return renderSimple('Grind Realty', [...homesNodes({ para, button, finish: (m) => finish(m), reopen: () => open('homes') })])
       case 'market':
         return renderSimple('Market hall', marketNodes({ para, button, finish: (m) => finish(m), reopen: () => open('market') }))
       case 'society':
@@ -2065,9 +2060,6 @@ export function mountUi(
       case 'house':
         return renderHouse()
       case 'city': {
-        // One map for the whole district (the city centre as a satellite view with its places, the metro, the park
-        // and the airport), then one list of every place: the street's doors, the newer places on the map, and the
-        // places further out. Rides inside the park and the lounge at the airport live under their place's row.
         const m = hooks.satMap?.()
         const nodes = districtMapNodes(button, {
           city: m ? { url: m.url, limit: m.limit, pins: m.pins, me: m.me } : undefined,
@@ -2086,46 +2078,52 @@ export function mountUi(
         }
         shortcuts.append(button('Park', 'ghost', () => hooks.goFar?.('park')))
         const empty = para('No matching places.', 'muted')
-        let expanded = false
-        const toggle = button('Show list of places', 'ghost', () => {
-          expanded = !expanded
-          if (!expanded) search.value = ''
-          filterPlaces()
-        })
+        let results: HTMLElement[] | undefined
         const filterPlaces = () => {
           const query = search.value.trim().toLowerCase()
-          let matches = 0
-          for (const row of card.querySelectorAll<HTMLElement>('.map-entry')) {
-            row.hidden = !expanded || !row.textContent?.toLowerCase().includes(query)
-            if (!row.hidden) matches++
+          if (query && !results) {
+            results = placeRows()
+            empty.after(...results)
           }
-          empty.hidden = !expanded || matches > 0
-          toggle.textContent = expanded ? 'Hide list' : 'Show list of places'
-          toggle.setAttribute('aria-expanded', String(expanded))
+          const seen = new Set<string>()
+          for (const row of results ?? []) {
+            const text = row.textContent?.toLowerCase() ?? ''
+            const name = text.split(' · ')[0]!
+            row.hidden = !query || !text.includes(query) || seen.has(name)
+            if (!row.hidden) seen.add(name)
+          }
+          empty.hidden = !query || seen.size > 0
           shortcuts.hidden = nodes[0]!.hidden = nodes[1]!.hidden = !!query
         }
-        search.oninput = () => { expanded = !!search.value; filterPlaces() }
-        search.onkeydown = e => {
-          if (e.key === 'Enter' && card.querySelectorAll('.map-entry:not([hidden])').length === 1)
-            card.querySelector<HTMLButtonElement>('.map-entry:not([hidden]) button')?.click()
+        search.oninput = filterPlaces
+        const submit = () => {
+          filterPlaces()
+          const rows = card.querySelectorAll<HTMLButtonElement>('.map-entry:not([hidden]) button')
+          if (rows.length === 1) rows[0]!.click()
+          else if (rows.length) rows[0]!.focus()
+          else search.focus()
         }
-        const find = button('Search', 'ghost', () => { expanded = true; filterPlaces(); search.focus() })
+        search.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); submit() } }
+        const find = button('Search', 'ghost', submit)
         const tools = document.createElement('div')
         tools.className = 'map-search'
         tools.append(search, find)
         const entry = (text: string, tip: string, go: () => void) => { const row = document.createElement('div'); row.className = 'map-entry'; const name = button(text, 'ghost', go); name.title = tip; row.append(name); return row }
         // Which way from the plaza (north is -z, east is +x), in the guide's own words.
         const compass = (x: number, z: number) => Math.hypot(x, z) < 14 ? 'Center' : ['North', 'Northeast', 'East', 'Southeast', 'South', 'Southwest', 'West', 'Northwest'][((Math.round(Math.atan2(x, -z) / (Math.PI / 4)) % 8) + 8) % 8]!
-        const card = renderSimple('The city', [
-          ...travelPicker(),
-          tools, shortcuts, toggle, nodes[0]!, nodes[1]!, empty,
+        const placeRows = () => [
           ...GUIDE.map((stop) => entry(`${stop.title} · ${stop.where}`, stop.text, () => hooks.travel?.(stop.title, false))),
           ...[...(m?.pins ?? []), ...(m?.more ?? [])].filter((pin) => pin.id).map((pin) => pin.id!.startsWith('metro-')
             ? entry(`${pin.title.replace('Metro · ', '')} · Metro stop, ${compass(pin.x, pin.z).toLowerCase()}`, pin.title, () => hooks.goSpot?.(pin.id!))
             : entry(`${pin.title} · ${compass(pin.x, pin.z)}`, pin.title, () => hooks.goSpot?.(pin.id!))),
           ...farPlaceRows(button, (p) => hooks.goFar?.(p.area, p.at, p.title)),
+        ]
+        const card = renderSimple('City map', [
+          ...travelPicker(),
+          tools, nodes[0]!, nodes[1]!, shortcuts, empty,
         ])
         card.classList.add('city-map-sheet')
+        shortcuts.setAttribute('aria-label', 'Popular places')
         filterPlaces()
         return card
       }
@@ -2396,7 +2394,6 @@ export function mountUi(
   // Courses tab in the Control Centre: opens the same learn panel as the hall, so progress is shared.
   document.querySelector('#nav-courses')?.addEventListener('click', () => open('learn'))
   return {
-    travelRow: () => travelPicker()[1]!,
     isOpen: () => current !== null,
     open,
     close,

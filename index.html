@@ -200,7 +200,6 @@
           <button id="menu-back-top" type="button" class="menu-back-top" aria-label="Back to the start">‹ Back</button>
           <h2 id="menu-page-title"></h2>
           <div id="menu-page-body"></div>
-          <button id="menu-back" type="button">Back</button>
         </div>
         </div>
       </div>
@@ -214,11 +213,35 @@
       <main class="noscript-about">
         <h1>Grind District: learn Web3 by living in a free 3D city</h1>
         <p>Grind District is a free 3D city game in your browser for complete beginners. Walk the city, finish short lessons with your guide Zahra, and every lesson you pass is written onto your CV with a certificate anyone can check by link. Work paid shifts at McGrind, practise trading with in-game cash (never real money), and mint certificates as soulbound NFTs on Base if you want on-chain proof.</p>
-        <p>42 short lessons in 6 worlds: The Internet, The Scam That Taught Me, Blockchain Basics, Layers and Uses, The Earning Map and Your Career. 16 career tracks. 14 languages. No wallet needed to start.</p>
+        <p>Short lessons on The Internet, The Scam That Taught Me, Blockchain Basics, Layers and Uses, The Earning Map and Your Career. 16 career tracks. 14 languages. No wallet needed to start.</p>
         <p><a href="/how-it-works">How it works: a beginner's guide</a> · <a href="/certificates">Certificates</a> · <a href="/vs-courses">Grind District vs Web3 courses</a> · <a href="/shipped.html">What we shipped</a></p>
         <p>The game needs JavaScript turned on to play.</p>
       </main>
     </noscript>
+    <!-- Works even if the entry module never arrives or this browser cannot parse it. -->
+    <div id="launch-help" hidden role="alert" style="position:fixed;inset:0;z-index:2147483647;background:#08161b;color:#effff8;font:16px/1.5 system-ui;text-align:center;padding:20vh 24px 24px;overflow:auto">
+      <img src="/brand/logo-new.webp" alt="Grind District" width="112" />
+      <h2>Still waiting for the city?</h2>
+      <p>Check your connection and try again. If you opened this link in another app, try your phone’s browser.</p>
+      <button type="button" style="font:700 16px system-ui;color:#021b10;background:linear-gradient(#73ffbb,#06ed79 45%,#00c969);border:none;border-radius:24px;padding:11px 23px;box-shadow:0 4px #017740">Try again</button>
+    </div>
+    <script>
+      (function () {
+        var help = document.getElementById('launch-help')
+        function offerRetry() { help.hidden = false }
+        function failed(e) {
+          if (e.target && e.target.tagName === 'SCRIPT' && e.target.type === 'module') offerRetry()
+        }
+        var timer = setTimeout(offerRetry, 20000)
+        window.addEventListener('error', failed, true)
+        help.querySelector('button').onclick = function () { location.reload() }
+        window.addEventListener('gd:ready', function () {
+          clearTimeout(timer)
+          window.removeEventListener('error', failed, true)
+          help.remove()
+        }, { once: true })
+      })()
+    </script>
     <script type="module" src="/src/boot.ts"></script>
   </body>
 </html>

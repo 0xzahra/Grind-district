@@ -1,3 +1,4 @@
+import { GADGETS } from './lanes.ts'
 import { assetUrl } from './assets.ts'
 import { GALLERY_FOOT, SHOW_BUILDERS_HUB_BUILDING } from './galleryPlan.ts'
 import { CAFE_NAME, SHOW_GRANT_CAFE } from './cafeFlag.ts'
@@ -64,7 +65,7 @@ const blocks: Block[] = [
   ...HOUSES.map((home) => ({ x: home.x, z: home.z, w: home.w, d: home.d, label: home.title })),
   { x: 28, z: -16, w: 8, d: 6, label: 'Terminal café' },
   { x: -28, z: 16, w: 4.4, d: 2.6, label: 'Carbon' },
-  { x: -20, z: 15.8, w: 5.4, d: 4.2, label: 'Gadgets' },
+  { ...GADGETS, label: 'Gadgets' },
 ]
 
 function citySpots(): Spot[] {

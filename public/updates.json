@@ -1117,6 +1117,12 @@
       "title": "One welcome screen",
       "body": "Enter the city or continue where you left off from the same city view. Tap More for the tour, class quiz and sample certificate.",
       "push": false
+    },
+    {
+      "id": "u1213-city-controls",
+      "title": "A clearer way around the city",
+      "body": "Search the map or tap a pin to travel. You can skip a cab ride, step outside from the menu and swipe through Life Skills at Campus.",
+      "push": false
     }
   ]
 }

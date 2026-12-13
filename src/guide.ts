@@ -17,7 +17,7 @@ export const GUIDE: GuideStop[] = [
   { title: 'Influencer row', where: 'East', text: 'Post a bounty. Practice pay and a portfolio line. One post a day.' },
   { title: 'Mempool', where: 'South', text: 'Practice MEME book. Attention can leave. Rank does not follow it.' },
   { title: 'Boutique', where: 'Menu, or the Atelier in Grind Mall', text: 'Bodies, outfits, jewellery and makeup. Everyday clothes are free.' },
-  { title: 'Gadgets', where: 'South of the plaza', text: 'Phones, laptops, accessories and drones. The auto dealership next door sells cars and jets.' },
+  { title: 'Gadgets', where: 'Southwest of the plaza', text: 'Phones, laptops, accessories and drones. The nearby auto dealership sells cars and jets.' },
   { title: 'Gym', where: 'Northwest', text: 'A timing set. One logged set a day.' },
   { title: 'Chain Gallery', where: 'Southwest', text: 'A glass hall with a block for every blockchain and the Chain Atlas inside: what each chain is, how fast it runs, what people build and earn there, and its blocks arriving live.' },
   { title: 'Builders Hub', where: 'The menu', text: 'Who is who in Web3, the slang, and a quiz that matches your Web2 skills to a Web3 role.' },
