@@ -6797,3 +6797,57 @@ html body #sheet .lx-card .lx-art { aspect-ratio: 16 / 8; }
 html body #sheet .lx-card-b { padding: 6px 8px 8px; gap: 2px; }
 html body #sheet .lx-grid { gap: 8px; row-gap: 10px; }
 
+
+#sheet .sheet-card.city-map-sheet {
+  max-height: calc(90dvh - env(safe-area-inset-bottom)) !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  padding-bottom: max(20px, env(safe-area-inset-bottom));
+}
+.city-map-sheet .travel-by { display: flex; flex-wrap: wrap; gap: 6px; }
+.city-map-sheet .map-search { display: flex; gap: 8px; }
+.city-map-sheet .map-search input { min-width: 0; flex: 1; }
+.city-map-sheet .region-map { width: min(100%, 43dvh); margin-inline: auto; }
+.city-map-sheet .region-map svg { min-height: 0; }
+.city-map-sheet [hidden] { display: none !important; }
+.rm-me { pointer-events: none; }
+
+.clip-actions { display: flex; gap: 10px; justify-content: flex-end; }
+.clip-actions button[aria-pressed=true] { background: #992d50; color: white; }
+.lx-watching .lx-stage {
+  touch-action: pan-x pinch-zoom;
+  width: min(100%, 36dvh);
+  aspect-ratio: 9 / 14;
+  max-height: 56dvh;
+  margin-inline: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lx-watching .lx-stage { animation: clip-enter 180ms ease-out; }
+  @keyframes clip-enter { from { transform: translateY(18px); opacity: .55; } }
+}
+
+body:has(#login-dlg) #entry { visibility: hidden; }
+#login-dlg.wallet-dlg { background: rgba(12, 18, 19, .97) !important; }
+#login-dlg .login-wordmark {
+  display: grid;
+  place-items: center;
+  font-size: 0 !important;
+  perspective: 520px;
+  opacity: 1;
+  padding: 0;
+  height: clamp(70px, 14dvh, 128px);
+  border-radius: 12px;
+  background: linear-gradient(0deg, #10141899, transparent), url('/brand/title-l-1920.webp') center 55% / cover;
+}
+#login-dlg .login-wordmark::before {
+  content: '';
+  aspect-ratio: 733 / 453;
+  background: url('/brand/logo-new.webp') center / contain no-repeat;
+  height: clamp(62px, 12dvh, 110px);
+  filter: drop-shadow(0 3px 0 #553217) drop-shadow(0 5px 9px #0009);
+  transform: rotateX(8deg) translateZ(24px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #login-dlg .login-wordmark::before { animation: logo-arrival .5s ease-out; }
+  @keyframes logo-arrival { from { transform: rotateX(30deg) rotateY(-20deg) translateZ(-65px); } }
+}

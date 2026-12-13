@@ -205,7 +205,8 @@ export function mcgrindPatio(doorX: number, doorZ: number, many: boolean): Built
       for (const [dx, dz] of [[-0.18, -0.17], [0.18, -0.17], [-0.18, 0.17], [0.18, 0.17]]) box(parts, steel, 0.035, 0.43, 0.035, tx + dx!, 0, sz + dz!)
       seated.push({ x: tx, z: sz, yaw: s > 0 ? Math.PI : 0 })
     }
-    obstacles.push({ kind: 'circle', x: tx, z: tz, r: 1.05 })
+    obstacles.push({ kind: 'box', x: tx, z: tz, hx: 0.45, hz: 0.45 })
+    for (const side of [-1, 1]) obstacles.push({ kind: 'box', x: tx, z: tz + side * 0.75, hx: 0.23, hz: 0.23 })
   }
   build(parts, group)
   const people = new THREE.Group(); people.name = 'mcgrind-patio-people'; group.add(people)

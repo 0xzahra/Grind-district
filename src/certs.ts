@@ -68,7 +68,7 @@ export async function paintCertificate(course: SkillId, data = certData(course))
 // Kept, switched off (Zahra, 7 Dec): the "Keep this certificate" account prompt. Guests are not pushed to sign in here.
 const SHOW_KEEP_PROMPT = false
 
-export async function openCertificate(course: SkillId, opts: { first?: boolean } = {}): Promise<void> {
+export async function openCertificate(course: SkillId, opts: { first?: boolean; verify?: Promise<boolean> } = {}): Promise<void> {
   try { localStorage.setItem('gd.certSeen', '1') } catch { /* private mode */ }
   journeyStep('cv_seen', { via: 'certificate' })
   document.getElementById('cert-dlg')?.remove()
@@ -103,6 +103,8 @@ export async function openCertificate(course: SkillId, opts: { first?: boolean }
   const fetchServer = async () => {
     share.disabled = true
     share.textContent = 'Preparing link…'
+    if (opts.verify) await opts.verify
+    if (!dlg.isConnected) return
     const r = await import('./certMint.ts').then((m) => m.serverCert(course, id)).catch(() => ({ error: 'Could not reach Grind District' }))
     if (!dlg.isConnected) return
     share.disabled = false
@@ -199,7 +201,7 @@ export async function openCertificate(course: SkillId, opts: { first?: boolean }
   const wrap = document.createElement('div'); wrap.className = 'cs-in-dlg'
   const flat = document.createElement('div'); flat.className = 'cs-canvas-wrap'; flat.append(canvas)
   wrap.append(certStage3d(flat))
-  dlg.append(...(opts.first ? [lead] : []), ...(keep.childElementCount ? [keep] : []), wrap, meta, share, nets, save, mint, close)
+  dlg.append(...(opts.first ? [lead] : []), ...(keep.childElementCount ? [keep] : []), wrap, meta, mint, share, nets, save, close)
   document.body.append(dlg)
   if (opts.first) certConfetti(wrap)
   void fetchServer()

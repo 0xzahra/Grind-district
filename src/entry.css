@@ -260,16 +260,15 @@
 }
 
 /* v7b: Sign in as a raised 3D key: gold gradient, top highlight, bottom bevel, dark text for contrast */
-#entry .en-signin {
-  color: #1a1408 !important;
-  background: linear-gradient(180deg, #fff6d8 0%, #f2c55c 100%) !important;
-  border: 1px solid #b8892a !important;
-  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.85), inset 0 -3px 0 rgba(150,100,20,.45), 0 3px 0 #8a5f17, 0 8px 18px rgba(0,0,0,.45) !important;
-  text-shadow: 0 1px 0 rgba(255,255,255,.6) !important;
-  font-weight: 700 !important;
+#entry .en-signin, #entry .en-signin:hover {
+  color: #fff3cf !important;
+  padding: 5px 6px !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
-#entry .en-signin:hover { filter: brightness(1.05); background: linear-gradient(180deg, #fff6d8 0%, #f2c55c 100%) !important; color: #1a1408 !important; }
-#entry .en-signin:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -1px 0 rgba(150,100,20,.45), 0 1px 0 #8a5f17, 0 3px 8px rgba(0,0,0,.4) !important; }
 
 @media (min-width: 601px) { #entry .en-formats { left: 60%; top: 38%; } }
 @media (max-width: 600px) { #entry { --en-sheet: 300px; } }
@@ -415,3 +414,29 @@
 /* Zahra, 12 Dec: the credit is a quiet footer. Much smaller, still white, centred at the very bottom of the screen, below everything else. */
 #entry .en-company { position: fixed; left: 50%; bottom: max(6px, env(safe-area-inset-bottom)); transform: translateX(-50%); margin: 0; width: max-content; max-width: calc(100vw - 120px); text-align: center; z-index: 6; pointer-events: none; font: 500 9px/1.2 'Outfit', 'Inter Variable', system-ui, sans-serif; letter-spacing: .03em; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.85); }
 @media (max-width: 720px) { #entry .en-card { padding-bottom: calc(max(12px, env(safe-area-inset-bottom)) + 16px); } #entry .en-company { margin: 0; font-size: 9px; } }
+
+#entry .en-stack {
+  inset: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) auto auto;
+  transform: none;
+  width: auto;
+  max-width: calc(100vw - 80px);
+}
+#entry .en-more {
+  background: rgba(9, 16, 16, .86);
+  border: 1px solid #fff4;
+  border-radius: 21px;
+  max-height: 55dvh;
+  overflow: auto;
+}
+#entry .en-more summary { cursor: pointer; color: white; padding: 12px 16px; font-size: 14px; }
+#entry .en-more[open] { padding: 0 14px 14px; }
+#entry .en-more[open] summary { padding-inline: 2px; }
+#entry .en-more .en-pill { animation: none; }
+#entry .en-logo { margin-bottom: 0; }
+#entry .en-account { margin-top: 8px; }
+
+#entry .en-title { margin-bottom: clamp(16px, 3vh, 32px); }
+@media (max-width: 600px) {
+  #entry .en-play { font-size: 17px; min-height: 46px; padding: 12px 26px; }
+  #entry .en-head { font-size: 17px; margin-bottom: 20px; }
+}

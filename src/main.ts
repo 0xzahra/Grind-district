@@ -29,6 +29,7 @@ import { createAvatar, type Avatar } from './avatars.ts'
 import { loadSkinPermissions } from './skins.ts'
 import { NFT_COLLECTIONS_ENABLED } from './nft.ts'
 import { createAgentCompanion, createRemoteAgents } from './agent.ts'
+import { CITY_GALLERY } from './galleryPlan.ts'
 import { MAP_LIMIT, satelliteCanvas } from './minimap.ts'
 import { publishProfile, setCharacterSource } from './share.ts'
 import { startPrayerReminders } from './prayer.ts'
@@ -711,6 +712,19 @@ const apiAgents = createRemoteAgents(scene)
     }
   })()
   applyDriveAlpha()
+  function travelFar(area: 'park' | 'airport', at?: [number, number], title?: string) {
+    if (homeBusy || metro?.riding || ride?.driving) { ui.toast('Finish your ride or trip first.'); return }
+    // The map is a shortcut for the train, not a free pass: it costs the same $2 metro fare (free if you are
+    // already there). Rides inside still charge their fare or need the day pass.
+    if (homes?.inside !== area) {
+      const paid = spendInGame(2, 'Grind Metro fare', `Map: straight to ${title ?? area}`)
+      if (!paid.ok) { ui.toast(paid.message); return }
+    }
+    ui.close()
+    setCCRef?.(false)
+    if (interiors.inside) leaveRoom()
+    void enterHome(area, true, at)
+  }
   const ui = mountUi(sheet, toast, {
     rank: must('#pill-rank'),
     place: must('#pill-place'),
@@ -743,6 +757,8 @@ const apiAgents = createRemoteAgents(scene)
         const h = findSpot(g.title)
         return h && Math.abs(h.x) < MAP_LIMIT && Math.abs(h.z) < MAP_LIMIT ? [{ title: g.title, x: h.x, z: h.z }] : []
       })
+      const home = world.hotspots.find((h) => h.house === 'yours')
+      if (home) pins.push({ title: 'Home', x: home.x, z: home.z, id: home.id, kind: 'home' })
       // Places added since the guide was written: tap one to arrive beside it.
       // Those outside the satellite view are not pins, but they still get a row in the list of places.
       const more: Array<{ title: string; x: number; z: number; id: string }> = []
@@ -757,20 +773,10 @@ const apiAgents = createRemoteAgents(scene)
     goSpot: (id) => {
       const h = streetSpots.find((x) => x.id === id) ?? world.hotspots.find((x) => x.id === id)
       if (!h) { ui.toast('That place is still opening. Try again in a moment.'); return }
-      if (homes?.inside) leaveHome()
+      if (h.house === 'yours') { goHome(); return }
       travelTo(h)
     },
-    goFar: (area, at, title) => {
-      // The map is a shortcut for the train, not a free pass: it costs the same $2 metro fare (free if you are
-      // already there). Rides inside still charge their fare or need the day pass.
-      if (homes?.inside !== area) {
-        const paid = spendInGame(2, 'Grind Metro fare', `Map: straight to ${title ?? area}`)
-        if (!paid.ok) { ui.toast(paid.message); return }
-      }
-      ui.close()
-      window.dispatchEvent(new CustomEvent('gd:home', { detail: { op: 'enter', id: area, viewing: true, at } }))
-      if (title) window.setTimeout(() => ui.toast(`You are at ${title}.`), 3200)
-    },
+    goFar: travelFar,
   })
   performance.mark('gd:pre-mentor')
   let runStepRef: ((go: string) => void) | null = null
@@ -844,6 +850,8 @@ const apiAgents = createRemoteAgents(scene)
       }
       pos.x = x
       pos.z = z
+      avatar.object.position.set(x, levelY, z)
+      moveBasisYaw = null
       vel.x = 0
       vel.z = 0
       target = null
@@ -920,6 +928,9 @@ const apiAgents = createRemoteAgents(scene)
     window.setTimeout(() => { done(); card.classList.remove('in'); window.setTimeout(() => card.remove(), 400) }, ms)
   })
   const travelTo = (spot: Hotspot, then?: () => void) => {
+    if (homeBusy || metro?.riding) { ui.toast('Wait until you arrive to travel again.'); return }
+    if (homes?.inside) leaveHome()
+    if (interiors.inside) leaveRoom()
     // At the wheel of a car in the city: drive there by itself instead of jumping (places beyond the city's
     // roads, and a route that cannot be found, still travel the usual way).
     const inCity = Math.max(Math.abs(spot.x), Math.abs(spot.z)) < CITY_LIMIT - 1
@@ -931,13 +942,19 @@ const apiAgents = createRemoteAgents(scene)
     // On foot in the city, with Cab or Premium chosen on the map: a car comes and drives you there.
     const by = (() => { try { return localStorage.getItem('gd.travelBy') } catch { return null } })()
     if ((by === 'cab' || by === 'premium') && !ride?.driving && !interiors.inside && !homes?.inside && !metro?.riding && inCity && Math.hypot(dest.x - pos.x, dest.z - pos.z) > 12) {
-      void callCab(spot, dest, by, then).then((ok) => { if (!ok) quickTravel(spot, then) })  // no road, or short of the fare
+      void callCab(spot, dest, by, then).then((ok) => {
+        if (ok) return
+        const distance = Math.hypot(dest.x - pos.x, dest.z - pos.z)
+        if (distance > QUICK_MAX && !LEARN_SPOTS.test(spot.id)) rideChoice(spot, dest, Math.round(distance), then)
+        else quickTravel(spot, then)
+      })
       return
     }
     // Quick is for places close by (the owner's rule, 2 Dec): a long trek across the city is a Cab or a Premium
     // ride, or a walk behind the gold marker.
     const trek = Math.hypot(dest.x - pos.x, dest.z - pos.z)
     if (!LEARN_SPOTS.test(spot.id) && !ride?.driving && !interiors.inside && !homes?.inside && !metro?.riding && inCity && trek > QUICK_MAX) { rideChoice(spot, dest, Math.round(trek), then); return }
+    if (ride?.driving) endRide()
     quickTravel(spot, then)
   }
   const QUICK_MAX = 55
@@ -974,7 +991,11 @@ const apiAgents = createRemoteAgents(scene)
     setCCRef?.(false)
     const tx = spot.x - (spot.x / len) * step, tz = spot.z - (spot.z / len) * step
     const arrive = () => {
-      hooksTeleport(tx, tz)
+      // The gallery entrance faces north. Turn inward on arrival.
+      const gallery = spot.id === 'chains'
+      hooksTeleport(gallery ? spot.x : tx, gallery ? spot.z : tz)
+      camYaw = gallery ? Math.PI : Math.atan2(pos.x - spot.x, pos.z - spot.z)
+      reanchorView()
       ui.setPlace(districtName(pos.x, pos.z))
       ui.toast(`You are at ${spot.title}.`)
       // Let the city draw the new place before its panel opens: a panel freezes the view behind it, and opening
@@ -1007,7 +1028,7 @@ const apiAgents = createRemoteAgents(scene)
     if (!spot) {
       const far = FAR.find((p) => !p.inside && (bare(p.title) === want || bare(p.title).startsWith(want) || want === p.area || want === `grind ${p.area}`))
         ?? FAR.find((p) => bare(p.title) === want)
-      if (far) { if (homes?.inside !== far.area) { const paid = spendInGame(2, 'Grind Metro fare', `Straight to ${far.title}`); if (!paid.ok) { ui.toast(paid.message); return } } ui.close(); window.dispatchEvent(new CustomEvent('gd:home', { detail: { op: 'enter', id: far.area, viewing: true, at: far.at } })); window.setTimeout(() => ui.toast(`You are at ${far.title}.`), 3200); return }
+      if (far) { travelFar(far.area, far.at, far.title); return }
     }
     if (!spot) { ui.toast(`Couldn't find ${title} on the map.`); return }
     travelTo(spot, () => {
@@ -1558,7 +1579,7 @@ const apiAgents = createRemoteAgents(scene)
   /** "Things to buy" (the shop): the city's showcase of cars, the jet, phones, looks and upgrades. */
   const cityShopRow = (into: HTMLElement) => {
     const go = (fn: () => void) => () => { ui.close(); setCC(false); fn() }
-    into.append(el('h3', 'Things to buy in the city'))
+    into.append(el('h3', 'City extras'))
     const shop = el('div')
     renderShopRow(shop, [
       { title: 'Grand tourer', sub: 'Two seats, tan leather', price: '$900', pic: 'tourer', tone: 'graphite', go: go(() => ui.open('dealer')) },
@@ -1683,7 +1704,7 @@ const apiAgents = createRemoteAgents(scene)
         const ico = el('span', '', `wal-tx-ico t-${kind}`); ico.innerHTML = TX_ICO[kind]!
         // A trade says how much of what, at what price: "0.0021 BTC at $64,281.50".
         const deal = a.kind === 'trade' ? (a.detail.match(/:\s*(.+? at \$[\d,]+(?:\.\d+)?)/)?.[1] ?? a.detail.match(/practice at (\$[\d,]+(?:\.\d+)?)/)?.[1]?.replace(/^/, 'at ') ?? '') : ''
-        const nm = el('div'); nm.append(el('b', a.label), el('small', deal ? `${when(a.at)} · ${deal}` : when(a.at)))
+        const nm = el('div'); nm.append(el('b', a.label === 'World 1 reward' ? 'The Internet reward' : a.label), el('small', deal ? `${when(a.at)} · ${deal}` : when(a.at)))
         row.append(ico, nm, el('span', m ? `${sign}$${m[2]}` : '', `wal-tx-amt${sign === '+' ? ' in' : sign === '-' ? ' out' : ''}`))
         recent.append(row)
       }
@@ -2819,7 +2840,8 @@ const apiAgents = createRemoteAgents(scene)
       else r.park()
     }
     if (r.mode !== 'free') { const f = document.createElement('div'); f.className = 'ride-fade'; document.body.append(f); window.setTimeout(() => f.remove(), 900) }
-    if (Math.hypot(out.x - pos.x, out.z - pos.z) > 12) cameraReady = false
+    camYaw = r.heading + Math.PI
+    reanchorView()
     pos.x = out.x; pos.z = out.z
     avatar.object.visible = true
     avatar.object.position.set(pos.x, 0, pos.z)
@@ -2875,6 +2897,16 @@ const apiAgents = createRemoteAgents(scene)
   let homeCam = { dist: 0, pitch: 0 }
   let ridePitchSaved: number | null = null
   const rideSeat: Seat = { x: 0, z: 0, yaw: 0, y: 0.45 }
+  function reanchorView() {
+    if (seating.sitting) seating.stand()
+    avatar.object.rotation.set(0, 0, 0)
+    faceYaw = camYaw + Math.PI
+    avatar.face(Math.sin(faceYaw), Math.cos(faceYaw), 1, true)
+    avatar.face(0, 0, 1, false)
+    moveBasisYaw = null
+    camVel.set(0, 0, 0)
+    cameraReady = false
+  }
   let rideHid = false
   const loadHomes = async (): Promise<Homes> => {
     if (!homes) { const m = await import('./homes.ts'); homes ??= m.createHomes(scene, { toast: (t) => ui.toast(t), openPanel: () => ui.open('homes'), leave: () => leaveHome(), train: (id) => boardMetro(id), fade: () => fadeScreen(), you: () => (avatar.object.userData.ownFigure as (() => { model: HumanModel; look: Look; height: number }) | undefined)?.() ?? null }); parkPillars() }
@@ -2913,6 +2945,7 @@ const apiAgents = createRemoteAgents(scene)
   const leaveHome = () => {
     if (!homes?.inside) return
     noteInside(null)
+    if (seating.sitting) reanchorView()
     const out = homes.leave()
     setHomeInView(null)
     fadeScreen()
@@ -2983,6 +3016,7 @@ const apiAgents = createRemoteAgents(scene)
     avatar.object.visible = true
     camDistGoal = metroCam.dist || 5.6; camPitch = metroCam.pitch || 0.42
     metroCam = { dist: 0, pitch: 0 }
+    reanchorView()
     if (id === 'park' || id === 'airport') { levelY = 0; void enterHome(id, true); return }
     const st = STATIONS_AT[id]
     fadeScreen()
@@ -3004,6 +3038,7 @@ const apiAgents = createRemoteAgents(scene)
     void renderer.compileAsync(holder, camera, scene).catch(() => undefined).finally(() => { holder.visible = true })
   }
   window.addEventListener('gd:revealed', () => window.setTimeout(() => {
+    void import('./cityGallery.ts').then((cg) => { staged((into) => { cityGallery = cg.buildCityGallery(into, { obstacles: world.obstacles, toast: (t) => ui.toast(t) }); streetSpots.push(...cityGallery.spots) }) })
     void import('./metro.ts').then((m) => {
       staged((into) => { metro = m.createMetro(into, { onArrive: (id) => metroArrive(id), onView: (inside) => {
         // Window seat: the camera sits inside the car; outside: the chase view behind the train.
@@ -3014,8 +3049,6 @@ const apiAgents = createRemoteAgents(scene)
       void import('./venues.ts').then((v) => { staged((into) => { streetSpots.push(...v.cityVenues(into, (id) => void enterHome(id, true))) }) })
       // The Pitch: a promoter's coin booth beside the Conference Centre (scam awareness, practice money only).
       void import('./pitch.ts').then((p) => { staged((into) => { const b = p.buildPitch(into, { obstacles: world.obstacles, at: { x: 21.8, z: -48.8 }, toast: (t) => ui.toast(t), openCourse: (c) => window.dispatchEvent(new CustomEvent('gd:course', { detail: c })) }); streetSpots.push(b.spot); pitchTick = b.tick }) })
-      // The Chain Gallery: a glass hall with a block for every chain and the Chain Atlas inside it (the old Atlas building is hidden).
-      void import('./cityGallery.ts').then((cg) => { staged((into) => { cityGallery = cg.buildCityGallery(into, { obstacles: world.obstacles, toast: (t) => ui.toast(t) }); streetSpots.push(...cityGallery.spots) }) })
       // Each city station's stop at the city's edge, by its sign and ticket machine: buy the ticket here and the
       // stairs take you up onto the train (the platforms stand past the edge, where nobody can walk).
       for (const st of m.STATIONS) if (st.id !== 'park' && st.id !== 'airport') streetSpots.push({ id: `metro-${st.id}`, x: st.street[0] + 0.6, z: st.street[1], r: 3.4, title: `${st.title} station · Grind Metro`, body: 'Buy a $2 ticket at the machine and the stairs take you up onto the train. Trains go round the city and out to Grind Park every few minutes.', enter: 'Buy a ticket & board · $2', use: () => boardMetro(st.id) })
@@ -3401,7 +3434,7 @@ const apiAgents = createRemoteAgents(scene)
     let directed = false
     let moving = false
     const homeRide = homes?.inside ? homes.tick(dt, pos.x, pos.z) : null
-    if (!homeRide && seating.sitting === rideSeat) seating.stand()
+    if (!homeRide && seating.sitting === rideSeat) reanchorView()
     if (!homeRide && rideHid) { rideHid = false; avatar.object.visible = true }
     if (homeRide) {
       // A lift or escalator carries you: no walking until it stops.
@@ -3411,7 +3444,7 @@ const apiAgents = createRemoteAgents(scene)
       // On a ride you sit: in the coaster car, on the wheel's bench, on a carousel horse, down the slides.
       const rs = homes!.rideSeat
       if (rs) { rideSeat.x = pos.x; rideSeat.z = pos.z; rideSeat.yaw = rs.yaw; rideSeat.y = rs.y; if (!seating.sitting) seating.sit(rideSeat, avatar.object) }
-      else if (seating.sitting === rideSeat) seating.stand()
+      else if (seating.sitting === rideSeat) reanchorView()
       const rf = rs ? null : homes!.rideFace
       if (rf !== null) avatar.face(Math.sin(rf), Math.cos(rf), dt, true)
       // Following a golf ball: the player steps out of the picture until it stops.
@@ -3564,6 +3597,7 @@ const apiAgents = createRemoteAgents(scene)
     else if (interiors.inside) blockers.push(...interiors.obstacles())
     else blockers.push(...world.obstacles, ...crowdObstacles)
     if (ride && !ride.driving && !interiors.inside) blockers.push(...ride.shape())
+    const startX = pos.x, startZ = pos.z
     // Sub-step so a fast frame on a slow phone can never tunnel through a wall; boxes slide.
     const steps = Math.max(1, Math.ceil((Math.hypot(vel.x, vel.z) * dt) / 0.2))
     for (let i = 0; i < steps && !seating.sitting; i += 1) {
@@ -3583,12 +3617,15 @@ const apiAgents = createRemoteAgents(scene)
     if (homes?.inside) levelY += (homes.floorY(pos.x, pos.z) - levelY) * (1 - Math.exp(-9 * dt))
     // The big halls have stepped seating tiers and a stage: the player climbs them as in the homes.
     else if (interiors.inside) levelY += (interiors.floorY(pos.x, pos.z) - levelY) * (1 - Math.exp(-12 * dt))
-    avatar.object.position.set(pos.x, homes?.inside || interiors.inside ? levelY : 0, pos.z)
-    const groundSpeed = Math.hypot(vel.x, vel.z)
+    const inGallery = cityGallery && pos.x >= CITY_GALLERY.x0 && pos.x <= CITY_GALLERY.x1 && pos.z >= CITY_GALLERY.z0 && pos.z <= CITY_GALLERY.z1
+    const footY = homes?.inside || interiors.inside ? levelY : inGallery ? 0.1 : 0
+    avatar.object.position.set(pos.x, footY, pos.z)
+    // Collision resolution and room bounds can cancel the entire intended stride.
+    const groundSpeed = Math.min(Math.hypot(vel.x, vel.z), Math.hypot(pos.x - startX, pos.z - startZ) / Math.max(dt, 0.001))
     moving = groundSpeed > 0.22
     // Face where the body actually goes (after collision), falling back to the input while starting.
-    const faceX = groundSpeed > 0.3 ? vel.x / groundSpeed : dirX
-    const faceZ = groundSpeed > 0.3 ? vel.z / groundSpeed : dirZ
+    const faceX = groundSpeed > 0.3 ? pos.x - startX : dirX
+    const faceZ = groundSpeed > 0.3 ? pos.z - startZ : dirZ
     if (groundSpeed > 0.3) faceYaw = Math.atan2(faceX, faceZ)
     stillFor = groundSpeed > 0.2 ? 0 : stillFor + dt
     // Only a seat turns the whole figure (seating.ts), and it turns it back on standing. Any other turn left on it
@@ -3598,7 +3635,8 @@ const apiAgents = createRemoteAgents(scene)
       avatar.object.rotation.y = 0
       if (!(wishLen > 0.05 || groundSpeed > 0.3)) for (let i = 0; i < 2; i++) avatar.face(Math.sin(faceYaw + left), Math.cos(faceYaw + left), 1, true)
     }
-    avatar.face(faceX, faceZ, dt, wishLen > 0.05 || groundSpeed > 0.3)
+    const faceLength = Math.hypot(faceX, faceZ) || 1
+    avatar.face(faceX / faceLength, faceZ / faceLength, dt, wishLen > 0.05 || groundSpeed > 0.3)
     // Talking with Zahra: the two of you face each other while her card is open (she turns to you, you to her);
     // afterwards she eases back to her place by the Campus steps.
     {
@@ -3615,7 +3653,7 @@ const apiAgents = createRemoteAgents(scene)
     }
     // Tapping the ground walks (the walk animation, never the jog); the stick and keys pick walk or run by speed.
     avatar.object.userData.walkOnly = tapWalk
-    avatar.step(dt, moving, Math.hypot(vel.x, vel.z))
+    avatar.step(dt, moving, groundSpeed)
     seating.apply(avatar.object, dt)
     // Pools (homes, the hotel and the indoor pool at home): tread water when still, swim face down when moving.
     {
@@ -3624,11 +3662,11 @@ const apiAgents = createRemoteAgents(scene)
       if (inWater && !swimming) personaNote('swim')
       swimming = inWater
       swimMove += ((inWater && moving ? 1 : 0) - swimMove) * (1 - Math.exp(-4 * dt))
-      const baseY = homes?.inside || interiors.inside ? levelY : 0
+      const baseY = footY
       const bob = inWater ? Math.sin(elapsed * 2.2) * 0.03 : 0
       const wantY = inWater ? waterY - (1.32 - 0.34 * swimMove) + bob : baseY
       swimY = Math.abs(swimY - wantY) > 3 ? wantY : swimY + (wantY - swimY) * (1 - Math.exp(-8 * dt))
-      if (inWater || Math.abs(swimY - baseY) > 0.01) avatar.object.position.y = swimY
+      if (inWater || (swimPosed && Math.abs(swimY - baseY) > 0.01)) avatar.object.position.y = swimY
       else swimY = baseY
       const person = avatar.object.userData.person as THREE.Object3D | undefined
       if (person && !seating.sitting && (inWater || swimPosed)) {

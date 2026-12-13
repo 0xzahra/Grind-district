@@ -1198,8 +1198,8 @@ export function createHomes(scene: THREE.Scene, deps: { toast: (m: string) => vo
         cam: 6.8,
         view: () => { const f = frameAt(track, ((coasterS(time) / TL) % 1 + 1) % 1); return { heading: f.heading, pitch: Math.max(0.22, Math.min(0.55, -f.pitch * 0.5 + 0.26)) } },
         path: () => { const f = frameAt(track, (((coasterS(time) - 0.9) / TL) % 1 + 1) % 1); nn.crossVectors(upv, f.t).normalize(); bb.crossVectors(f.t, nn).normalize(); const sp = coaster.at(Math.max(0, time - t0 - 1.2) + 0.016) - coaster.at(Math.max(0, time - t0 - 1.2)); wind(sp * 60); return { x: f.p.x + bb.x * 0.15, z: f.p.z + bb.z * 0.15, y: f.p.y + bb.y * 0.15 } },
-        seat: () => { const f = frameAt(track, (((coasterS(time) - 0.9) / TL) % 1 + 1) % 1); return { yaw: f.heading, y: 0.45 } },
-        from: { x: -175, z: 112, y: 0 }, to: { x: -171, z: 116, y: 0 }, t: 0, dur: coaster.T + 1.2, toLv: 0,
+        seat: () => { const f = frameAt(track, (((coasterS(time) - 0.9) / TL) % 1 + 1) % 1); return { yaw: f.heading, y: 0.625 } },
+        from: { x: -175, z: 112, y: 0 }, to: { x: -171, z: 116, y: 0 }, exit: { x: -171, z: 116 }, t: 0, dur: coaster.T + 1.2, toLv: 0,
         done: () => { wind(0); deps.toast(adjust({ social: 8 }, 'quiet') || 'What a ride!') },
       })
       deps.toast('Lap bar down. Here comes the lift hill.')
@@ -1332,7 +1332,7 @@ export function createHomes(scene: THREE.Scene, deps: { toast: (m: string) => vo
       let k0 = 0, best = Infinity
       for (let k = 0; k < W.n; k++) { const p = cabinAt(k, time); if (p.y < best) { best = p.y; k0 = k } }
       const t0 = time
-      startMove({ cam: 17, seat: () => ({ yaw: Math.PI / 2, y: 0.45 }), path: () => { const p = cabinAt(k0, time); return { x: p.x, z: p.z, y: p.y - 2.3 } }, from: { x: W.x, z: W.z, y: 0 }, to: { x: W.x + 4.2, z: W.z, y: 0 }, t: 0, dur: W.period, toLv: 0 })
+      startMove({ cam: 17, seat: () => ({ yaw: Math.PI / 2, y: 0.62 }), path: () => { const p = cabinAt(k0, time); return { x: p.x, z: p.z, y: p.y - 2.3 } }, from: { x: W.x, z: W.z, y: 0 }, to: { x: W.x + 4.2, z: W.z, y: 0 }, exit: { x: W.x + 4.2, z: W.z }, t: 0, dur: W.period, toLv: 0 })
       void t0
       deps.toast('Hold on: one full turn of the Ferris wheel.')
     } })
@@ -1365,7 +1365,7 @@ export function createHomes(scene: THREE.Scene, deps: { toast: (m: string) => vo
       const paid = charge(2, 'Carousel ride')
       if (!paid.ok) { deps.toast(paid.message); return }
       const k = 3
-      startMove({ cam: 3.8, seat: () => { const a = (k / 12) * Math.PI * 2 + caroAngle(time); return { yaw: -a, y: 0.45 } }, path: () => { const a = (k / 12) * Math.PI * 2 + caroAngle(time); return { x: C.x + Math.cos(a) * C.r, z: C.z + Math.sin(a) * C.r, y: 1.33 + Math.sin(time * 2.2 + k) * 0.25 } }, from: { x: C.x, z: C.z, y: 0 }, to: { x: C.x, z: C.z - 7.4, y: 0 }, t: 0, dur: C.period * 2, toLv: 0 })
+      startMove({ cam: 3.8, seat: () => { const a = (k / 12) * Math.PI * 2 + caroAngle(time); return { yaw: -a, y: 0.45 } }, path: () => { const a = (k / 12) * Math.PI * 2 + caroAngle(time); return { x: C.x + Math.cos(a) * C.r, z: C.z + Math.sin(a) * C.r, y: 1.33 + Math.sin(time * 2.2 + k) * 0.25 } }, from: { x: C.x, z: C.z, y: 0 }, to: { x: C.x, z: C.z - 7.4, y: 0 }, exit: { x: C.x, z: C.z - 7.4 }, t: 0, dur: C.period * 2, toLv: 0 })
     } })
     // Back to the city by train, an ice cream, a go on the swings.
     levels[0]!.uses.push({ id: 'park-train', x: -118.5, z: 121.5, r: 1.8, title: 'Grind Metro', body: 'Grind Park station. Trains round the city to the Beach, the Marina, the Raceway and the Sky Tower.', enter: 'Take the train · $2', use: () => deps.train('park') })

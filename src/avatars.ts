@@ -208,6 +208,7 @@ export function createAvatar(body: BodyId, tint: number, luxury: boolean, varian
       const w = of('watch'), n = of('necklace'), e = of('earrings'), r = of('ring')
       const g = wornGadgets()
       return {
+        hood: female && worn().look === 'free-hoodie',
         shades: has('shades'), cap: has('cap'),
         watch: w ? metalOf(w) ?? 'steel' : g.includes('watch') ? 'onyx' : undefined,
         necklace: /pendant/.test(n) ? 'pendant' : /pearl/.test(n) ? 'pearls' : n || lux ? 'chain' : undefined,

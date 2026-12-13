@@ -1097,6 +1097,13 @@
       "title": "A quieter credit line",
       "body": "The company line on the opening screen is smaller and sits at the very bottom.",
       "push": false
+    },
+    {
+      "id": "u1213-city-map-lessons",
+      "title": "Find your next stop",
+      "body": "Search the city map, travel from home or step inside the Chain Gallery. On Campus, swipe through lesson clips and share your favourites.",
+      "go": "panel:city",
+      "push": false
     }
   ]
 }

@@ -40,6 +40,7 @@ export type Look = {
 export type { Makeup } from './skinPaint.ts'
 export type Metal = 'gold' | 'rose' | 'steel' | 'onyx' | 'platinum'
 export type Extras = {
+  hood?: boolean
   chain?: boolean; shades?: boolean; cap?: boolean; pearls?: boolean
   /** `true` is the steel watch (older saves). */
   watch?: boolean | Metal
@@ -448,6 +449,11 @@ function measure(t: Template): Fit | null {
 }
 
 /** Build the jewellery for `e` on a person (rest pose) and hang each piece on the bone that carries it. */
+const hoodFabric = new THREE.MeshStandardMaterial({ color: 0x292f42, roughness: 0.95 })
+const hoodRoll = new THREE.TorusGeometry(0.114, 0.042, 8, 24)
+const hoodBack = new THREE.SphereGeometry(0.13, 16, 10)
+const hoodCord = new THREE.CylinderGeometry(0.0035, 0.0035, 0.15, 6)
+
 function jewels(person: THREE.Object3D, t: Template, e: Extras): THREE.Object3D[] {
   const fit = measure(t)
   const made: THREE.Object3D[] = []
@@ -467,6 +473,23 @@ function jewels(person: THREE.Object3D, t: Template, e: Extras): THREE.Object3D[
   const covered = COVERED.has(t.name)
   const MET = e.metal ? METAL[e.metal] : GOLD
   const STONE = e.stone === 'emerald' ? EMERALD : GEM
+  if (e.hood && fit.nape && fit.chest && !covered) {
+    const hood = new THREE.Group()
+    const roll = new THREE.Mesh(hoodRoll, hoodFabric)
+    roll.rotation.x = Math.PI / 2 + 0.18
+    roll.position.z = 0.042
+    roll.scale.y = 0.85
+    const back = new THREE.Mesh(hoodBack, hoodFabric)
+    back.scale.set(1.12, 1.1, 0.53)
+    back.position.set(0, -0.085, -0.052)
+    hood.add(roll, back)
+    hang('Bip01_Spine2', hood, fit.nape)
+    for (const side of [-1, 1]) {
+      const cord = new THREE.Mesh(hoodCord, PEARL)
+      cord.rotation.z = side * 0.08
+      hang('Bip01_Spine2', cord, fit.chest.clone().add(new THREE.Vector3(side * 0.04, -0.045, 0.016)))
+    }
+  }
   if (e.buds && fit.ears && !covered) for (const [i, lobe] of fit.ears.entries()) {
     const b = new THREE.Mesh(new THREE.SphereGeometry(0.0075, 10, 8), BUD); b.scale.set(0.8, 1, 0.8)
     hang(B.head, b, lobe.clone().add(new THREE.Vector3((i === 0 ? 1 : -1) * 0.002, 0.012, 0.004)))

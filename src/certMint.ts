@@ -8,7 +8,7 @@ import { gameWalletAddress } from './privyWallet.ts'
 import { adoptCertId } from './certs.ts'
 import { track } from './track.ts'
 import type { SkillId } from './logic.ts'
-import { takeExam, heldTicket } from './certExam.ts'
+import { takeExam, heldTicket, verifyLesson, rememberPass } from './certExam.ts'
 import { withBuilderCode } from './builderCode.ts'
 import { baseCertChain, evmNftUrl, evmTxUrl, type EvmCertChain } from './chains/router.ts'
 import { CHAIN_LOGOS } from './chains/certLogos.ts'
@@ -86,13 +86,16 @@ export async function certExam(course: SkillId): Promise<boolean> {
 }
 
 /** The server-graded certificate exam's two calls (api/_certExam.ts), signed in like every other profile call. */
-const examPost = async (op: 'cert-exam' | 'cert-grade', body: Record<string, unknown>) => {
+const examPost = async (op: 'cert-exam' | 'cert-grade' | 'cert-renew', body: Record<string, unknown>) => {
   const auth = await authHeaders()
   if (!auth) return { ok: false, j: { error: 'Sign in to your Grind District account first (Menu > Account), then try again.' } as Record<string, unknown> }
   const r = await fetch(`/api/profile?op=${op}`, { method: 'POST', headers: { 'content-type': 'application/json', ...auth.headers }, body: JSON.stringify({ ...body, ...(auth.near ? { near: auth.near } : {}) }) }).catch(() => null)
   const j = ((await r?.json().catch(() => ({}))) ?? {}) as Record<string, unknown>
   return { ok: !!r?.ok, j }
 }
+
+export const verifyCourse = (course: import('./courses.ts').Course, picks: readonly (number | null)[]) =>
+  verifyLesson(course.id, course.questions, picks, examPost)
 
 async function voucher(body: Record<string, unknown>): Promise<Record<string, unknown>> {
   const auth = await authHeaders()
@@ -119,7 +122,7 @@ export function renderMint(root: HTMLElement, course: SkillId, certId: string): 
   const title = el('p', 'Mint as NFT on Base', 'gm-title')
   const seal = el('span', 'Soulbound · no money value', 'gm-seal')
   head.append(title, seal)
-  const note = el('p', 'A short exam first, graded on the server. Then this certificate is minted on Base into your own game wallet, and it stays there: it cannot be sold or moved. The public certificate page shows it as verified.', 'gm-note')
+  const note = el('p', 'Keep your verified certificate in your game wallet on Base. Minting is optional. The certificate cannot be sold or transferred.', 'gm-note')
   const more = el('details', '', 'gm-more')
   const sum = el('summary', 'Fees and what goes on-chain')
   more.append(sum, el('p', 'You pay the network fee yourself, usually a few cents in ETH on Base. Your name, @username, course and issue time become public on-chain. One certificate per course.'))
@@ -185,9 +188,16 @@ export function renderMint(root: HTMLElement, course: SkillId, certId: string): 
     }
   }
 
-  // Every mint starts with the short exam, graded on the server; a pass in the last 25 minutes is reused.
+  // Reuse the graded lesson. Older local-only records still need server verification.
   const examFirst = async (again: () => void): Promise<boolean> => {
-    set('Certificate exam: a few questions from this course, graded on the server…')
+    if (heldTicket(course)) return true
+    set('Checking your completed lesson…')
+    const pass = await examPost('cert-renew', { course }).catch(() => null)
+    if (pass?.ok && typeof pass.j.ticket === 'string') {
+      rememberPass(course, pass.j.ticket)
+      return true
+    }
+    if (!pass?.ok) { set('Could not verify your lesson. Try again.', btn('Retry', again)); return false }
     const ticket = await takeExam(course, examPost)
     if (!ticket) { set('Minting needs a pass on the short certificate exam (graded on the server, not on this device). Take it when you are ready.', btn('Take the exam', again)); return false }
     return true

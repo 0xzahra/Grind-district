@@ -47,7 +47,6 @@ import { raceNodes } from './race.ts'
 import { cardNodes, checkCards } from './cards.ts'
 import { photoCardNodes, shareCardToX } from './photoCard.ts'
 import { districtMapNodes, farPlaceRows } from './regionMap.ts'
-import { SHOW_AIRPORT } from './metroRoute.ts'
 import { CAFE_NAME, SHOW_GRANT_CAFE, QUEST_CAFE } from './cafeFlag.ts'
 import { clubNodes, markPlate } from './stockClub.ts'
 import { KIT_USD, kitOwned, buyKit, makeup, setMakeup, LIPSTICK, BLUSH as BLUSH_SHADES, SHADOW, sampleSvg, LINER_SVG } from './makeup.ts'
@@ -329,7 +328,7 @@ const ZAHRA = { gender: 'f', seed: 3, voice: 'zahra' } as const
 // Watch (the lesson plays itself like a short video, voice and progress bar) or Group (learn with friends).
 type LearnStyle = 'read' | 'listen' | 'watch' | 'group'
 const LEARN_STYLE = 'gd.learnStyle'
-const learnStyle = (): LearnStyle => { try { const v = localStorage.getItem(LEARN_STYLE); return v === 'listen' || v === 'watch' || v === 'group' ? v : 'read' } catch { return 'read' } }
+const learnStyle = (): LearnStyle => { try { const v = localStorage.getItem(LEARN_STYLE); return v === 'listen' || v === 'read' || v === 'group' ? v : 'watch' } catch { return 'read' } }
 /** Returns true when it had to turn voices back on (Listen and Watch need one, and Settings had them off). */
 const setLearnStyle = (v: LearnStyle): boolean => {
   try { localStorage.setItem(LEARN_STYLE, v) } catch { /* session only */ }
@@ -813,7 +812,7 @@ export function mountUi(
       // Each view replaces the whole body and scrolls the sheet to the top, so an exercise never sits on top of lesson text.
       const toTop = () => { let n: HTMLElement | null = body; while (n) { if (n.scrollHeight > n.clientHeight + 1) n.scrollTop = 0; n = n.parentElement } }
       const showLesson = () => {
-        const wrap = stack(button('← Your path', 'ghost', showList), courseVisual(id), para(SKILL_META[id].title, 'kicker'))
+        const wrap = stack(button('← Your path', 'ghost', showList), para(SKILL_META[id].title, 'kicker'))
         if (save.focus && !passed) wrap.append(para('Prayer focus is on. This pass counts a quarter more.'))
         if (passed) {
           // Passed: the way forward first (the next lesson on your path), then this course's certificate.
@@ -837,6 +836,7 @@ export function mountUi(
         let paused = false
         let tok = 0
         let unhook = () => { /* nothing to undo yet */ }
+        let wheelAt = 0
         const paint = (i: number) => {
           window.clearTimeout(watchTimer); unhook(); unhook = () => { /* */ }
           const my = ++tok
@@ -878,9 +878,63 @@ export function mountUi(
           const waitVoice = auto && !paused && voiceFor(text, ZAHRA) === 'clip'
           let gaveUp: () => void = () => { /* */ }
           if (style === 'watch') {
-            const st = watchStage({ art: courseVisual(id, 'lx-stage-art'), title: SKILL_META[id].title, text, i, n: cards.length, ms, paused, wait: waitVoice, onTap: toggle })
+            const topics: [RegExp, SkillId][] = [
+              [/wallet|keys?|password/i, 'custody'], [/block|ledger/i, 'chainBlocks'],
+              [/scam|steal|phish/i, 'scams'], [/coins?|trade|price/i, 'spot'],
+              [/internet|web|browser/i, 'internet'], [/community|vote/i, 'daos'],
+              [/income|earn|payment/i, 'moneyPaths'], [/app|game/i, 'apps'],
+            ]
+            const topic = topics.find(([pattern]) => pattern.test(text))?.[1] ?? id
+            const art = courseVisual(topic, 'lx-stage-art')
+            art.style.filter = `hue-rotate(${i * 29}deg)`
+            const st = watchStage({ art, title: SKILL_META[id].title, text, i, n: cards.length, ms, paused, wait: waitVoice, onTap: toggle })
             const keys = stageKeys({ paused, canBack: i > 0, canNext: !last, back: () => paint(i - 1), toggle, next: () => paint(i + 1), again })
-            cardBox.replaceChildren(styles, tip, st.root, keys, nav)
+            const actions = document.createElement('div')
+            actions.className = 'clip-actions'
+            const key = `gd.like.${id}.${i}`
+            let liked = false
+            try { liked = localStorage.getItem(key) === '1' } catch { /* session only */ }
+            const like = button('♥ Like', 'ghost', () => {
+              liked = !liked
+              like.setAttribute('aria-pressed', String(liked))
+              try { localStorage.setItem(key, liked ? '1' : '0') } catch { /* session only */ }
+            })
+            like.setAttribute('aria-pressed', String(liked))
+            const share = button('Share', 'ghost', async () => {
+              const url = new URL('/', location.origin)
+              url.searchParams.set('lesson', id)
+              url.searchParams.set('clip', String(i + 1))
+              try {
+                if (navigator.share) await navigator.share({ title: SKILL_META[id].title, text, url: url.href })
+                else { await navigator.clipboard.writeText(url.href); toast('Link copied.') }
+              } catch (e) { if ((e as Error).name !== 'AbortError') toast('Could not share this clip.') }
+            })
+            actions.append(like, share)
+            const slide = (forward: boolean) => {
+              if (!alive()) return
+              if (forward && last) { stopSpeaking(); showExercise(0) }
+              else if (forward || i > 0) { paused = false; paint(i + (forward ? 1 : -1)) }
+            }
+            let origin: number | null = null
+            st.root.onpointerdown = e => {
+              if ((e.target as Element).closest('button')) return
+              origin = e.clientY
+              st.root.setPointerCapture(e.pointerId)
+            }
+            st.root.onpointercancel = () => { origin = null }
+            st.root.onpointerup = e => {
+              const dy = origin === null ? 0 : e.clientY - origin
+              origin = null
+              if (Math.abs(dy) > 42) slide(dy < 0)
+            }
+            st.root.addEventListener('wheel', e => {
+              if (Math.abs(e.deltaY) < 10 || (i === 0 && e.deltaY < 0)) return
+              e.preventDefault()
+              if (performance.now() < wheelAt) return
+              wheelAt = performance.now() + 550
+              slide(e.deltaY > 0)
+            }, { passive: false })
+            cardBox.replaceChildren(styles, st.root, actions, keys, nav)
             talk = st.talking; start = st.start
             if (paused) st.start()
             // The film's last card: a closing screen with the way on (the check) and Watch again.
@@ -935,8 +989,10 @@ export function mountUi(
             }))
           }
         }
-        paint(0)
-        wrap.append(cardBox, askZahraKey(id, SKILL_META[id].title), button(passed ? 'Jump to the exercises' : 'Skip to the certificate check', 'ghost', () => showExercise(0)), advice())
+        const params = new URLSearchParams(location.search)
+        const clip = params.get('lesson') === id ? Number(params.get('clip')) : 0
+        paint(Number.isInteger(clip) && clip > 0 && clip <= cards.length ? clip - 1 : 0)
+        wrap.append(cardBox, askZahraKey(id, SKILL_META[id].title), advice())
         body.replaceChildren(wrap)
         toTop()
       }
@@ -1015,6 +1071,8 @@ export function mountUi(
             const scold = WRONG[(questionIndex + choiceIndex + missed.size) % WRONG.length]!
             zSay.textContent = `${scold} ${question.hint} Try again, it is free.`
             say(`${scold} ${question.hint}`)
+            settled = true
+            window.setTimeout(() => { if (wrap.isConnected) showExercise(questionIndex) }, 2400)
           }
         }
         if (live) { wrap.classList.add('lx-live'); wrap.append(zahra) }
@@ -1074,8 +1132,11 @@ export function mountUi(
             finish(`Filed to your CV.${focus}${bonus}${extra}`, outcome.rankedUp)
             if (lessonVoiceOn()) speak(firstPass ? 'You passed your first lesson! It is on your CV now, with a certificate. Well done.' : days > 1 ? `Passed! That is a ${days} day streak. Keep it going.` : 'You passed! Filed to your CV. Well done.', ZAHRA)
             // First pass: straight to the payoff, the CV with this course on it and the certificate on top.
-            if (firstPass) { open('profile'); void openCertificate(id, { first: true }); return }
-            showCourse(id)
+            if (firstPass) open('profile')
+            else showCourse(id)
+            // Keep local play available when offline. Only the server can grant a mint ticket.
+            const verify = import('./certMint.ts').then((m) => m.verifyCourse(course!, picks)).catch(() => false)
+            void openCertificate(id, { first: firstPass, verify })
             return
           }
           if (outcome.already) { result.textContent = 'Already on your CV.'; return }
@@ -1122,6 +1183,12 @@ export function mountUi(
   const renderBoutique = (): HTMLElement => {
     const save = getSave()
     const wrap = stack(para('Everyday clothes are free. The Runway collection and fine jewellery are premium, paid from your in-game balance. Tap a piece to wear it.', 'muted'))
+    wrap.append(para('Gadgets', 'kicker'),
+      button('Phones, computers and drones', 'ghost', () => open('gadgets')),
+      para('Liabilities', 'kicker'),
+      button('Cars and planes', 'ghost', () => open('dealer')),
+      button('Ships and cruises · Harbour', 'ghost', () => hooks.goSpot?.('cruise')),
+      button('Houses', 'ghost', () => open('homes')))
     { // Live outfit preview: your own avatar on a light studio backdrop, after every change. Drag sideways to turn
       // it round. Drawn a frame after the panel paints (so the Boutique opens at once), straight into a canvas.
       if (hooks.portrait) {
@@ -1759,6 +1826,15 @@ export function mountUi(
 
   const renderSimple = (title: string, nodes: HTMLElement[]): HTMLElement => frame(title, stack(...nodes))
 
+  const travelPicker = () => {
+    const by = (() => { try { return localStorage.getItem('gd.travelBy') ?? 'quick' } catch { return 'quick' } })()
+    const travelRow = document.createElement('div'); travelRow.className = 'tabs travel-by'
+    for (const [id, label] of [['quick', 'Quick'], ['cab', `Cab · ${money(4)}`], ['premium', `Premium · ${money(9)}`]] as const) {
+      travelRow.append(button(label, by === id ? 'primary' : 'ghost', () => { try { localStorage.setItem('gd.travelBy', id) } catch { /* private mode */ } open('city') }))
+    }
+    const travelNote = para(by === 'quick' ? 'Tap to travel nearby. For longer trips, walk or choose a ride.' : by === 'cab' ? 'Grind Cab: a car pulls up and drives you there through the streets. Sit back, or tap Stop here to get out early.' : 'Grind Premium: an executive car with a smooth, quiet ride to the door.', 'muted')
+    return [para('Travel by', 'kicker'), travelRow, travelNote]
+  }
   const renderHouse = (): HTMLElement => {
     const home = HOUSES.find((item) => item.id === houseId) ?? HOUSES[0]
     if (!home) return renderSimple('House', [para('That door did not open.')])
@@ -1771,6 +1847,7 @@ export function mountUi(
       case 'yours': {
         const claimed = getSave().houseClaimed
         return renderSimple('Your house', [
+          ...travelPicker(),
           para('Front room, a desk, and a closet. Messaging and voice are later.'),
           para(claimed ? 'The key is yours. The notes house, the set house, the grove house, and a vacant room are on this row.' : 'The room is empty until you claim it.'),
           button(claimed ? 'The room is yours' : 'Claim the room', 'primary', () => {
@@ -1853,7 +1930,7 @@ export function mountUi(
       case 'wellness':
         return renderSimple('Wellness house', wellnessNodes({ para, button, go: (p) => open(p) }))
       case 'homes':
-        return renderSimple('Grind Realty', homesNodes({ para, button, finish: (m) => finish(m), reopen: () => open('homes') }))
+        return renderSimple('Grind Realty', [...travelPicker(), ...homesNodes({ para, button, finish: (m) => finish(m), reopen: () => open('homes') })])
       case 'market':
         return renderSimple('Market hall', marketNodes({ para, button, finish: (m) => finish(m), reopen: () => open('market') }))
       case 'society':
@@ -1980,33 +2057,53 @@ export function mountUi(
         // places further out. Rides inside the park and the lounge at the airport live under their place's row.
         const m = hooks.satMap?.()
         const nodes = districtMapNodes(button, {
-          city: m && m.url ? { url: m.url, limit: m.limit, pins: m.pins, me: m.me } : undefined,
+          city: m ? { url: m.url, limit: m.limit, pins: m.pins, me: m.me } : undefined,
           goFar: (p) => hooks.goFar?.(p.area, p.at, p.title),
-          goPin: (pin) => pin.id ? hooks.goSpot?.(pin.id) : hooks.travel?.(pin.title, true),
+          goPin: (pin) => pin.id ? hooks.goSpot?.(pin.id) : hooks.travel?.(pin.title, false),
         })
-        const toggle = button('Show list of places', 'ghost', () => { const l = toggle.parentElement?.querySelectorAll<HTMLElement>('.map-entry'); const hide = !(l?.[0]?.hidden); l?.forEach((n) => { n.hidden = hide }); toggle.textContent = hide ? 'Show list of places' : 'Hide list' })
-        requestAnimationFrame(() => toggle.parentElement?.querySelectorAll<HTMLElement>('.map-entry').forEach((n) => { n.hidden = true }))
+        const search = document.createElement('input')
+        search.type = 'search'
+        search.placeholder = 'Search places'
+        search.setAttribute('aria-label', search.placeholder)
+        const empty = para('No matching places.', 'muted')
+        let expanded = false
+        const toggle = button('Show list of places', 'ghost', () => {
+          expanded = !expanded
+          if (!expanded) search.value = ''
+          filterPlaces()
+        })
+        const filterPlaces = () => {
+          const query = search.value.trim().toLowerCase()
+          let matches = 0
+          for (const row of card.querySelectorAll<HTMLElement>('.map-entry')) {
+            row.hidden = !expanded || !row.textContent?.toLowerCase().includes(query)
+            if (!row.hidden) matches++
+          }
+          empty.hidden = !expanded || matches > 0
+          toggle.textContent = expanded ? 'Hide list' : 'Show list of places'
+          toggle.setAttribute('aria-expanded', String(expanded))
+          nodes[0]!.hidden = nodes[1]!.hidden = !!query
+        }
+        search.oninput = () => { expanded = true; filterPlaces() }
+        const find = button('Search', 'ghost', () => { expanded = true; filterPlaces(); search.focus() })
+        const tools = document.createElement('div')
+        tools.className = 'map-search'
+        tools.append(search, find)
         const entry = (text: string, tip: string, go: () => void) => { const row = document.createElement('div'); row.className = 'map-entry'; const name = button(text, 'ghost', go); name.title = tip; row.append(name); return row }
         // Which way from the plaza (north is -z, east is +x), in the guide's own words.
         const compass = (x: number, z: number) => Math.hypot(x, z) < 14 ? 'Center' : ['North', 'Northeast', 'East', 'Southeast', 'South', 'Southwest', 'West', 'Northwest'][((Math.round(Math.atan2(x, -z) / (Math.PI / 4)) % 8) + 8) % 8]!
-        // How to get there: straight there (quick), or a car comes and drives you (Grind Cab, Grind Premium).
-        const by = (() => { try { return localStorage.getItem('gd.travelBy') ?? 'quick' } catch { return 'quick' } })()
-        const travelRow = document.createElement('div'); travelRow.className = 'tabs travel-by'
-        for (const [id, label] of [['quick', 'Quick'], ['cab', `Cab · ${money(4)}`], ['premium', `Premium · ${money(9)}`]] as const) {
-          travelRow.append(button(label, by === id ? 'primary' : 'ghost', () => { try { localStorage.setItem('gd.travelBy', id) } catch { /* private mode */ } open('city') }))
-        }
-        const travelNote = para(by === 'quick' ? 'Quick: tap a place and you are there.' : by === 'cab' ? 'Grind Cab: a car pulls up and drives you there through the streets. Sit back, or tap Stop here to get out early.' : 'Grind Premium: an executive car with a smooth, quiet ride to the door.', 'muted')
-        return renderSimple('The city', [
-          para('Travel by', 'kicker'), travelRow, travelNote,
-          nodes[0]!, nodes[1]!, toggle,
-          para('Every place in the district: the doors on the street, then the rest of the city, the park, the zoo'+(SHOW_AIRPORT ? ', the airport' : '')+' and beyond. Tap a pin or a row to go straight there.'),
-          // One tap: travel there and walk straight in.
-          ...GUIDE.map((stop) => entry(`${stop.title} · ${stop.where}`, stop.text, () => hooks.travel?.(stop.title, true))),
+        const card = renderSimple('The city', [
+          ...travelPicker(),
+          tools, nodes[0]!, nodes[1]!, toggle, empty,
+          ...GUIDE.map((stop) => entry(`${stop.title} · ${stop.where}`, stop.text, () => hooks.travel?.(stop.title, false))),
           ...[...(m?.pins ?? []), ...(m?.more ?? [])].filter((pin) => pin.id).map((pin) => pin.id!.startsWith('metro-')
             ? entry(`${pin.title.replace('Metro · ', '')} · Metro stop, ${compass(pin.x, pin.z).toLowerCase()}`, pin.title, () => hooks.goSpot?.(pin.id!))
             : entry(`${pin.title} · ${compass(pin.x, pin.z)}`, pin.title, () => hooks.goSpot?.(pin.id!))),
           ...farPlaceRows(button, (p) => hooks.goFar?.(p.area, p.at, p.title)),
         ])
+        card.classList.add('city-map-sheet')
+        filterPlaces()
+        return card
       }
       case 'diploma':
         return renderSimple('Graduation 🎓', diplomaNodes({ para, button }, () => { close(); window.dispatchEvent(new CustomEvent('gd:home', { detail: { op: 'enter', id: 'grad', viewing: true } })) }))

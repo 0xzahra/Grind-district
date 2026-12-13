@@ -24,7 +24,7 @@ export function passportGroups(passed: (id: SkillId) => boolean): Array<{ title:
   for (const w of WORLDS) {
     const ids = [...w.missions, ...(w.boss ? [w.boss] : []), ...(w.extra?.missions ?? [])].filter((id) => !seen.has(id) && passed(id))
     ids.forEach((id) => seen.add(id))
-    if (ids.length) out.push({ title: `World ${w.n} · ${w.title}`, ids })
+    if (ids.length) out.push({ title: w.title, ids })
   }
   const rest = SKILL_ORDER.filter((id) => !seen.has(id) && passed(id))
   if (rest.length) out.push({ title: 'Other courses', ids: rest })

@@ -23,7 +23,7 @@ const SHOW_TWO_LINE_CREDIT = false
 const USE_CSS_SAMPLE_CERT = false
 const USE_CANVAS_CERT = true
 // Lesson formats card (Listen, Read, Watch) in the middle of the city. Flip to false to hide it.
-const SHOW_LESSON_FORMATS = true
+const SHOW_LESSON_FORMATS = false
 const SEEN = 'gd.entrySeen'
 const TITLE = 'GRIND DISTRICT'
 function entrySeen(): boolean { try { return localStorage.getItem(SEEN) === '1' } catch { return false } }
@@ -31,7 +31,7 @@ function markEntrySeen(): void { try { localStorage.setItem(SEEN, '1') } catch {
 
 const SAMPLE: { n: string; u: string; c: 'internet'; t: string; at: number } = {
   // The day Grind District started being built: the repo's first commit, 31 October 2026, 08:04 West Africa Time (07:04 UTC).
-  n: 'Grind District Graduate', u: 'you', c: 'internet', t: 'Web3 Foundations', at: Date.UTC(2026, 9, 31, 7, 4, 50),
+  n: 'Grind District', u: 'you', c: 'internet', t: 'Web3 Foundations', at: Date.UTC(2026, 9, 31, 7, 4, 50),
 }
 
 const ENTERED = 'gd-entered-once'
@@ -63,13 +63,13 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
       <h1 class="en-title">
         <span class="en-logo-wrap"><img class="en-logo" src="/brand/logo-new.webp" width="733" height="453" alt="Grind District" /><sup class="en-tm" aria-label="trademark" hidden>™</sup></span>
       </h1>
-      <p class="en-head"><span class="en-head-full">Live in a city, learn <em>Web3</em> by doing, and walk out with a <em>CV and a certificate</em> to show for it.</span><span class="en-head-short">Learn <em>Web3</em>. Walk out with a <em>CV and certificate</em>.</span></p>
+      <p class="en-head">Explore the city. Learn <em>Web3</em>.</p>
       ${SHOW_OLD_ONE_LINER ? '<p class="en-line">Live in a city, learn Web3 by doing, and walk out with a CV and a certificate to show for it.</p>' : ''}
       <div class="en-actions">
         <button type="button" class="en-play">Enter the City</button>
       </div>
       <p class="en-account">Already have an account? <button type="button" class="en-signin">Sign in</button></p>
-      <p class="en-links"><a href="/how-it-works">How it works</a><a class="en-quiz-link" href="/?classquiz">Class quiz</a></p>
+
       ${SHOW_BUILDER_LINE ? '<p class="en-foot">Builders: AI agents, MCP and onchain tools are inside.</p>' : ''}
     </div>
     <p class="en-company" data-no-i18n>${SHOW_TWO_LINE_CREDIT ? '<span class="en-copy">© 2026 ZU LABS LTD</span>A game by ZU LABS LTD, RC 10060779' : '© 2026 ZU LABS LTD, RC 10060779'}</p>
@@ -98,17 +98,19 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
         </li>
       </ul>
     </aside>` : ''}
-    <nav class="en-pills" aria-label="AI, MCP, CV and demo">
+    <details class="en-more"><summary>More</summary><nav class="en-pills" aria-label="AI, MCP, CV and demo">
       <button type="button" class="en-pill en-pill-ai"><span class="en-pi" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 4v3M14 4v3M10 17v3M14 17v3M4 10h3M4 14h3M17 10h3M17 14h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span><b>AI agents</b></button>
       <a class="en-pill" href="/mcp"><span class="en-pi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8h14M5 12h14M5 16h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/><circle cx="8" cy="12" r="1.4" fill="currentColor"/><circle cx="8" cy="16" r="1.4" fill="currentColor"/></svg></span><b>MCP server</b></a>
       <button type="button" class="en-pill en-pill-cv"><span class="en-pi" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 3h9l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm8 1.5V9h4.5zM8 12h8v1.5H8zm0 3h8v1.5H8z"/></svg></span><b>Walk out with a CV</b></button>
       <a class="en-pill" href="/demo?src=title"><span class="en-pi" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M9.5 7.2v9.6l7.6-4.8z"/></svg></span><b>Learn to play</b></a>
     </nav>
+      <p class="en-links"><a href="/how-it-works">How it works</a><a class="en-quiz-link" href="/?classquiz">Class quiz</a></p>
+    </details>
     </div>
     ${SHOW_SIM_CARD ? `<button type="button" class="en-sim" aria-label="See the Grind District city card"><span class="en-sim-chip"><i></i><i></i><i></i><i></i><i></i><i></i></span><b>GD</b></button>` : ''}
     ${SHOW_FLOATING_CERT ? `<button type="button" class="en-cert" aria-label="See a sample certificate">
       <span class="en-sample-slot"></span>
-      ${SHOW_SAMPLE_CV ? `<div class="en-cv"><b>Grind District Graduate</b><em>Web3 Foundations</em><ul><li>Knows how the internet and money work</li><li>Keeps accounts and recovery phrases safe</li><li>Spots scams before they cost money</li></ul><span class="en-cash"><i aria-hidden="true"></i><span>$250</span></span></div>` : ''}
+      ${SHOW_SAMPLE_CV ? `<div class="en-cv"><b>Grind District</b><em>Web3 Foundations</em><ul><li>Knows how the internet and money work</li><li>Keeps accounts and recovery phrases safe</li><li>Spots scams before they cost money</li></ul><span class="en-cash"><i aria-hidden="true"></i><span>$250</span></span></div>` : ''}
       <span class="en-cap">Sample</span>
     </button>` : ''}
     ${SHOW_SIM_CARD ? `<div class="en-simzoom cs-modal" hidden role="dialog" aria-label="Grind District city card" aria-modal="true">

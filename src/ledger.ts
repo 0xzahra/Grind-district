@@ -100,7 +100,7 @@ export function renderLedger(): HTMLElement {
     for (const { a, amt } of moves) {
       const r = el('div', '', 'ldg-tr')
       const d = new Date(a.at)
-      r.append(el('span', d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }), 'ldg-date'), el('span', a.label, 'ldg-entry'), el('span', amt! > 0 ? money(amt!) : '', 'up'), el('span', amt! < 0 ? money(-amt!) : '', 'down'))
+      r.append(el('span', d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }), 'ldg-date'), el('span', a.label === 'World 1 reward' ? 'The Internet reward' : a.label, 'ldg-entry'), el('span', amt! > 0 ? money(amt!) : '', 'up'), el('span', amt! < 0 ? money(-amt!) : '', 'down'))
       if (amt! > 0) tin += amt!; else tout += -amt!
       tbl.append(r)
     }

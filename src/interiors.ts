@@ -362,7 +362,9 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
       // Island: timber base, stone top with an overhang and two stools tucked under it.
       box(1.8, 0.86, 0.9, std(0x5a4030, 0.55), 7.0, -4.2)
       box(2.0, 0.05, 1.1, std(0xe9e3d8, 0.3), 7.0, -4.2, 0.86, false)
-      for (const sx of [6.55, 7.45]) { add(new THREE.CylinderGeometry(0.17, 0.17, 0.05, 14), std(0x3a2a20, 0.7), sx, 0.64, -3.5); add(new THREE.CylinderGeometry(0.02, 0.02, 0.62, 6), dark, sx, 0.31, -3.5); add(new THREE.CylinderGeometry(0.15, 0.17, 0.02, 14), dark, sx, 0.01, -3.5) }
+      for (const sx of [6.55, 7.45]) {
+        obstacles.push({ kind: 'circle', x: o.x + sx, z: o.z - 3.5, r: 0.17 })
+        add(new THREE.CylinderGeometry(0.17, 0.17, 0.05, 14), std(0x3a2a20, 0.7), sx, 0.64, -3.5); add(new THREE.CylinderGeometry(0.02, 0.02, 0.62, 6), dark, sx, 0.31, -3.5); add(new THREE.CylinderGeometry(0.15, 0.17, 0.02, 14), dark, sx, 0.01, -3.5) }
       const steps: Array<[number, number, number, number?]> = []
       for (let k = 0; k < 7; k++) steps.push([5.3, 0.12 + k * 0.24, -1.6 - k * 0.32])
       inst(new THREE.BoxGeometry(1.0, 0.24, 0.32), std(0x6b4e37, 0.6), steps, undefined)
@@ -788,7 +790,7 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
       const chairSpots: Array<[number, number, number, number?]> = desks.map(([x, z]) => [x, 0, z + 0.82])
       chairSpots.push([w / 2 - 1.6, 0, d / 2 - 0.72])
       const chair = ergoChairGeometry()
-      inst(chair.frame, steelMat, chairSpots)
+      inst(chair.frame, steelMat, chairSpots, [0.32, 0.32])
       inst(chair.pad, std(0x1d2126, 0.85), chairSpots)
       // Every desk is a trading seat: sit down and the screens open (Spot, Perps, Convert, P2P, Stake, DeFi).
       desks.forEach(([x, z], i) => {
