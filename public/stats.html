@@ -4,23 +4,45 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light dark">
+<script>
+try {
+  const selected = localStorage.getItem('gd.ui')
+  if (selected === 'light' || selected === 'dark') document.documentElement.dataset.ui = selected
+} catch {}
+</script>
 <title>Grind District stats</title>
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <style>
-:root{--bg:#070a09;--card:#111614;--line:#1f2925;--ink:#eef3ef;--mute:#8d9a94;--green:#2ee68a;--gold:#d8b26a;--red:#ff6b6b}
+html{color-scheme:light dark}
+html[data-ui=light]{color-scheme:light}
+html[data-ui=dark]{color-scheme:dark}
+:root{--bg:light-dark(#f7f7f0,#0c1712);--card:light-dark(#fffdf7,#16251d);--line:light-dark(#d3dfd4,#3a5447);--ink:light-dark(#172e22,#eff6ef);--mute:light-dark(#44584c,#b1c7b8);--green:light-dark(#176446,#65e2a4);--selected:light-dark(#fffdf7,#10241a);--gold:light-dark(#785820,#e7bb71);--red:light-dark(#972d35,#ffb0ae);--track:light-dark(#e2ebe3,#253d31);--hero:light-dark(#edf3e9,#1c3628)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
-main{max-width:860px;margin:0 auto;padding:20px 16px 48px}
-h1{font-size:22px;margin:4px 0 2px}h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:28px 0 10px;font-weight:600}
+main{max-width:860px;margin:0 auto;padding:clamp(20px,5vw,50px) 16px 56px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:clamp(28px,6vw,64px)}
+nav a,.note a{color:var(--green);text-underline-offset:.2em}
+#theme-toggle{min-height:44px;padding:6px 13px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.kicker{margin:0 0 7px;color:var(--green);font-size:12px;font-weight:700;letter-spacing:.13em;text-transform:uppercase}
+header{margin-bottom:22px}header .sub{font-size:15px;max-width:54ch}
+#credentials{grid-template-columns:repeat(3,minmax(0,1fr))}
+#credentials .tile{padding:clamp(10px,2.7vw,22px)}
+#credentials .tile strong{font-size:clamp(17px,4vw,28px);overflow-wrap:anywhere}
+#funnel{margin-top:28px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:15px}
+#funnel summary{min-height:26px;font-weight:650;cursor:pointer}
+#funnel[open] summary{padding-bottom:10px;border-bottom:1px solid var(--line)}
+@media(max-width:365px){#credentials{grid-template-columns:repeat(2,minmax(0,1fr))}}
+h1{font-size:clamp(28px,6vw,52px);line-height:1.08;letter-spacing:-.04em;margin:4px 0 11px}h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:28px 0 10px;font-weight:600}
 .sub{color:var(--mute);margin:0 0 14px;font-size:13px}
-.hero{background:linear-gradient(180deg,#13201a,#0d1411);border:1px solid #234032;border-radius:16px;padding:16px 18px}
+.hero{background:var(--hero);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
 .hero b{color:var(--green)}.hero p{margin:4px 0}
 .pick{display:flex;gap:6px;margin:12px 0 0}
 .pick button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
-.pick button[aria-pressed=true]{background:var(--green);color:#06120c;border-color:var(--green);font-weight:600}
+.pick button[aria-pressed=true]{background:var(--green);color:var(--selected);border-color:var(--green);font-weight:600}
 .step{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
-.step .bar{grid-column:1/-1;height:8px;background:#18201c;border-radius:6px;overflow:hidden}
+.step .bar{grid-column:1/-1;height:8px;background:var(--track);border-radius:6px;overflow:hidden}
 .step .bar i{display:block;height:100%;background:var(--green);border-radius:6px}
 .step.worst .bar i{background:var(--gold)}
 .step small{color:var(--mute);grid-column:1/-1;font-size:12px}
@@ -39,11 +61,13 @@ th{color:var(--mute);font-weight:500}
 </head>
 <body>
 <main>
-<h1>Learning in Grind District</h1>
-<p class="sub">Learning progress and optional on-chain certificates are counted separately.</p>
+<nav aria-label="City stats navigation"><a href="/">← Back to the city</a><button id="theme-toggle" type="button" hidden>Light mode</button></nav>
+<header><p class="kicker">Grind District · City stats</p><h1>Learning in Grind District</h1>
+<p class="sub">See how many courses players have passed, how many certificates were issued, and how many went on-chain.</p></header>
 <div class="tiles" id="credentials" aria-live="polite">Loading certificate totals…</div>
 <p class="note" id="source"></p>
 <p class="note"><a href="https://basescan.org/address/0xBEC44b497b5D4696644A5ad581804476CB20808f">View the Base certificate contract</a></p>
+<details id="funnel"><summary>First-session and retention detail</summary>
 <h2>Where do players leave?</h2>
 <p class="sub">Grind District · first sessions and returns · counts only, no names or wallets</p>
 <div class="hero" id="hero"><p>Loading…</p></div>
@@ -74,11 +98,26 @@ th{color:var(--mute);font-weight:500}
 <h2>Top-ups</h2>
 <div class="tiles" id="tops"></div>
 <p class="note" id="gen"></p>
+</details>
 </main>
 <script>
 const $ = (id) => document.getElementById(id)
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 const key = new URLSearchParams(location.search).get('key') || ''
+const theme = $('theme-toggle')
+const root = document.documentElement
+const scheme = matchMedia('(prefers-color-scheme: dark)')
+const usingDark = () => root.dataset.ui ? root.dataset.ui === 'dark' : scheme.matches
+const syncTheme = () => { theme.textContent = usingDark() ? 'Light mode' : 'Dark mode' }
+theme.hidden = false
+syncTheme()
+theme.addEventListener('click', () => {
+  root.dataset.ui = usingDark() ? 'light' : 'dark'
+  try { localStorage.setItem('gd.ui', root.dataset.ui) } catch {}
+  syncTheme()
+})
+scheme.addEventListener('change', syncTheme)
+
 const pctTxt = (v) => (v == null ? '—' : `${v}%`)
 const secsTxt = (s) => (s == null ? '' : s < 90 ? `${s}s` : `${Math.round(s / 60)} min`)
 const tile = (label, value) => `<div class="tile"><span>${esc(label)}</span><strong>${esc(value)}</strong></div>`
@@ -112,7 +151,7 @@ async function load() {
     d = await r.json()
     if (!r.ok) throw new Error(d.error || r.status)
   } catch (e) {
-    $('hero').innerHTML = `<p class="err">Could not load the numbers (${esc(e.message || e)}).</p>`
+    $('hero').innerHTML = '<p class="err">First-session stats are not available in this build. The public totals above are separate.</p>'
     return
   }
   const total = d.firstSessions
@@ -146,7 +185,15 @@ async function load() {
   $('gen').textContent = `Updated ${new Date(d.generatedAt).toLocaleString()}. Shares, page views, mints and top-up screen opens are for the last ${d.windowDays} days; payments are all time.`
 }
 document.querySelectorAll('#pick button').forEach((b) => b.addEventListener('click', () => { days = Number(b.dataset.d); try { localStorage.setItem('gd.stats.days', String(days)) } catch {} void load() }))
-void load()
+const funnel = $('funnel')
+let requestedFunnel = false
+const loadOnOpen = () => {
+  if (!funnel.open || requestedFunnel) return
+  requestedFunnel = true
+  void load()
+}
+funnel.addEventListener('toggle', loadOnOpen)
+if (key) { funnel.open = true; loadOnOpen() }
 </script>
 </body>
 </html>

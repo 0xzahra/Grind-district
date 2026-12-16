@@ -1246,6 +1246,12 @@
       "title": "Get tips from Zahra while you practise",
       "body": "Open Zahra’s tip in Campus, the Trade desks, Builders Hub or Rug Radar. The help stays out of the way until you want it.",
       "push": false
+    },
+    {
+      "id": "u1216-readable-stats",
+      "title": "Make city stats easier to read",
+      "body": "Stats now follows your city theme. You can switch between light and dark there, and open the detailed session analytics only when you want them.",
+      "push": false
     }
   ]
 }
