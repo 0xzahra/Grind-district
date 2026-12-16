@@ -2,11 +2,13 @@
 
 <h1 align="center">Grind District: Game Design Document</h1>
 
-<p align="center"><b>Version 3.2 · Review build · 16 December 2026</b><br>
+<p align="center"><b>Version 3.2.1 · 16 December 2026</b><br>
 City · Career · Skills · CV<br>
 <a href="https://www.grinddistrict.app">www.grinddistrict.app</a> · free, in the browser, phone or desktop</p>
 
 **Changelog**
+
+- **3.2.1 — 16 December 2026.** The sun beside More switches the opening and menus to light mode. The moon returns to dark mode. The music button plays or pauses the same track, retaining its position within the session. Both preferences use Settings and persist on this device where storage is available. City lighting stays independent. More now labels the sample certificate correctly.
 
 - **3.2 — 16 December 2026, local review build.** The opening pairs BUILD. EARN. OWN. with jobs, play-money trading and the CV. More holds the lesson and language counts. The layout leaves room for the city, keeps sign-in clear of the footer and allows scrolling on short screens. Demo and menu icons respond to interaction when motion is enabled. The first gold prompt names Campus and the internet lesson. The city poster, age paths, saved progress, rewards and certificate rules are unchanged.
 
@@ -107,7 +109,7 @@ flowchart LR
 
 ### First ten minutes
 
-0. **Opening screen.** The city poster, logo and BUILD. EARN. OWN. introduce the game. Choose **Enter the City**, try the **1-minute demo** or sign in. Returning players see **Continue** and the account label. Open **More** for AI agents, a sample CV, course counts, the guide and the class quiz.
+0. **Opening screen.** The city poster, logo and BUILD. EARN. OWN. introduce the game. Choose **Enter the City**, try the **1-minute demo** or sign in. Returning players see **Continue** and the account label. Open **More** for AI agents, a sample certificate, course counts, the guide and the class quiz.
 1. **Choose an age group.** Under 13 opens Junior Campus and ages 13–17 open Teen Campus. Adults can enter the full city as guests. Choosing a path needs no birth date.
 2. **Find Campus.** In the full city, players with no passed lessons see **Start your first lesson** and **How the internet works**. The arrow and distance guide the walk outdoors. Tap **Go** to take the existing shortcut to Campus. Zahra’s welcome tour remains available in Settings.
 3. **First lesson.** The first Campus lesson is *What the internet is*. Move through its illustrated clips, then try the decision. The existing lesson player handles playback, practice and retries.

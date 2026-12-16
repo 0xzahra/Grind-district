@@ -17,6 +17,14 @@ async function run() {
         return url.origin === base.origin && !url.pathname.startsWith('/api/') && r.request().method() === 'GET'
           ? r.continue() : r.abort()
       })
+      if (!returning && !suffix) {
+        await page.addInitScript(() => {
+          window.tracks = []
+          window.Audio = class extends Audio {
+            constructor(src) { super(src); if (src?.endsWith('market-velocity.mp3')) window.tracks.push(this) }
+          }
+        })
+      }
       if (returning) {
         await page.addInitScript(() => {
           localStorage.setItem('gd.privy.username', 'preview')
@@ -34,6 +42,30 @@ async function run() {
       assert.equal(await page.locator('.en-session').isVisible(), returning)
       assert.equal(await page.locator('.en-motto').innerText(), 'BUILD. EARN. OWN.')
       assert.equal(await page.locator('.en-demo').getAttribute('href'), '/demo')
+      if (!suffix && !returning) {
+        const theme = page.locator('.en-theme')
+        const music = page.locator('.en-music')
+        await theme.tap()
+        assert.equal(await theme.getAttribute('aria-label'), 'Switch to dark theme')
+        assert.equal(await page.evaluate(() => document.documentElement.dataset.ui), 'light')
+        await music.tap()
+        await page.waitForFunction(() => window.tracks[0]?.currentTime > 0.3)
+        assert.equal(await music.getAttribute('aria-label'), 'Pause music')
+        await music.tap()
+        const paused = await page.evaluate(() => window.tracks[0].currentTime)
+        await page.waitForTimeout(250)
+        assert.equal(await page.evaluate(() => window.tracks[0].currentTime), paused)
+        assert.equal(await music.getAttribute('aria-label'), 'Play music')
+        await music.tap()
+        await page.waitForFunction(at => window.tracks[0].currentTime > at, paused)
+        assert.equal(await page.evaluate(() => window.tracks.length), 1)
+        await music.tap()
+        await page.reload({ waitUntil: 'domcontentloaded' })
+        await play.waitFor()
+        assert.deepEqual(await page.evaluate(() => [document.documentElement.dataset.ui, localStorage.getItem('gd.music')]), ['light', 'off'])
+        await theme.tap()
+        assert.equal(await theme.getAttribute('aria-label'), 'Switch to light theme')
+      }
       await page.locator('.en-more summary').tap()
       await page.locator('.en-options').waitFor()
       assert(await page.locator('.en-options .en-counts').isVisible())

@@ -1189,6 +1189,12 @@
       "body": "Look for the gold Campus arrow in the city. Tap Go to start your first lesson on how the internet works.",
       "go": "panel:learn",
       "push": false
+    },
+    {
+      "id": "u1216-theme-music",
+      "title": "Set the mood before you enter",
+      "body": "Use the sun or moon beside More to switch themes. Tap the music note to play or pause the soundtrack.",
+      "push": false
     }
   ]
 }
