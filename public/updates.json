@@ -1270,6 +1270,12 @@
       "title": "See current lesson artwork in the tour",
       "body": "The tour now shows current Campus clips and certificate artwork instead of old screenshots. The preview stays above the question on phones.",
       "push": false
+    },
+    {
+      "id": "u1216-city-navigation-tour",
+      "title": "Learn to move around the city before playing",
+      "body": "The interactive demo now lets you rehearse movement, camera, map and doors, then points out places to explore and topics to learn.",
+      "push": false
     }
   ]
 }
