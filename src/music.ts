@@ -15,6 +15,7 @@ export function musicTap(): MediaStream | null {
   if (!a || a.paused) return null
   try { return a.captureStream?.() ?? a.mozCaptureStream?.() ?? null } catch { return null }
 }
+export const musicPlaying = () => !!audio && !audio.paused
 export const musicVolume = () => volume
 const level = () => (volume / 100) * 0.6
 let fade = 0
@@ -28,6 +29,9 @@ function el(): HTMLAudioElement {
   if (!audio) {
     audio = new Audio(TRACK)
     audio.loop = true
+    const notify = () => window.dispatchEvent(new Event('gd:music-change'))
+    audio.addEventListener('play', notify)
+    audio.addEventListener('pause', notify)
     audio.preload = 'auto'
     document.addEventListener('visibilitychange', () => { if (document.hidden) audio?.pause(); else if (musicOn()) void audio?.play().catch(() => {}) })
   }
@@ -56,7 +60,7 @@ export function duckMusic(on: boolean): void { if (!audio || audio.paused) retur
 /** Call only from a tap handler. Returns false if the browser refused playback. */
 export async function setMusic(on: boolean): Promise<boolean> {
   write(PREF, on ? 'on' : 'off')
-  if (!on) { audio?.pause(); void import('./ambient-audio.ts').then((a) => a.syncAmbientToMusic()).catch(() => {}); return true }
+  if (!on) { window.clearInterval(fade); audio?.pause(); void import('./ambient-audio.ts').then((a) => a.syncAmbientToMusic()).catch(() => {}); return true }
   try { const a = el(); a.volume = level(); await a.play(); void import('./ambient-audio.ts').then((m) => m.syncAmbientToMusic()).catch(() => {}); return true } catch { write(PREF, 'off'); return false }
 }
 let armed = false
@@ -64,7 +68,14 @@ let armed = false
 export function resumeMusicOnFirstTap(): void {
   if (armed || !musicOn()) return
   armed = true
-  const go = () => { window.removeEventListener('pointerdown', go); window.removeEventListener('keydown', go); if (musicOn()) startSoon() }
+  const go = (event:Event) => {
+    if (event.target instanceof Element && event.target.closest('.en-theme')) return
+    window.removeEventListener('pointerdown', go)
+    window.removeEventListener('keydown', go)
+    // The title music key handles its own activation. Avoid a play/pause double toggle.
+    if (event.target instanceof Element && event.target.closest('.en-music')) return
+    if (musicOn()) startSoon()
+  }
   window.addEventListener('pointerdown', go, { passive: true })
   window.addEventListener('keydown', go)
 }

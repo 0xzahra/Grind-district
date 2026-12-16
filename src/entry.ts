@@ -1,5 +1,7 @@
 // Shared city opening for guests, returning players and the backdrop of deep links.
 import './entry.css'
+import { musicPlaying, setMusic } from './music.ts'
+import { setUiLight } from './playControls.ts'
 import { buildSampleCert, stage, confetti } from './certStage.ts'
 
 const USE_LETTER_TITLE = false
@@ -60,13 +62,22 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
     </div>
     <p class="en-company" data-no-i18n>${SHOW_TWO_LINE_CREDIT ? '<span class="en-copy">© 2026 ZU LABS LTD</span>A game by ZU LABS LTD, RC 10060779' : '© 2026 ZU LABS LTD, RC 10060779'}</p>
     <div class="en-stack">
-    <details class="en-more"><summary>More</summary><div class="en-options"><nav class="en-pills" aria-label="AI, MCP and sample CV">
+    <details class="en-more"><summary>More</summary><div class="en-options"><nav class="en-pills" aria-label="AI, MCP and sample certificate">
       <button type="button" class="en-pill en-pill-ai"><span class="en-pi" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 4v3M14 4v3M10 17v3M14 17v3M4 10h3M4 14h3M17 10h3M17 14h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span><b>AI agents &amp; MCP</b></button>
-      <button type="button" class="en-pill en-pill-cv"><span class="en-pi" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 3h9l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm8 1.5V9h4.5zM8 12h8v1.5H8zm0 3h8v1.5H8z"/></svg></span><b>Sample CV</b></button>
+      <button type="button" class="en-pill en-pill-cv"><span class="en-pi" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 3h9l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm8 1.5V9h4.5zM8 12h8v1.5H8zm0 3h8v1.5H8z"/></svg></span><b>Sample certificate</b></button>
     </nav>
       <p class="en-counts">49 lessons · 6 worlds · 14 languages</p>
       <p class="en-links"><a href="/how-it-works">How it works</a><a class="en-quiz-link" href="/?classquiz">Class quiz</a></p>
     </div></details>
+    <button type="button" class="en-pref en-music" aria-label="Play music" title="Play music">
+      <svg aria-hidden="true" viewBox="0 0 26 24">
+        <path d="M12 17V4l9 3v4l-9-3M12 17a4 3.5 0 1 1-8 0 4 3.5 0 0 1 8 0Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M17 13v9l7-4.5Z"/><path d="M16 14h3v8h-3zm5 0h3v8h-3z"/>
+      </svg>
+    </button>
+    <button type="button" class="en-pref en-theme" aria-label="Switch to light theme" title="Switch to light theme">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><g><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g><path d="M20 14A8.5 8.5 0 0 1 10 3a9 9 0 1 0 10 11Z"/></svg>
+    </button>
     </div>
     ${SHOW_SIM_CARD ? `<button type="button" class="en-sim" aria-label="See the Grind District city card"><span class="en-sim-chip"><i></i><i></i><i></i><i></i><i></i><i></i></span><b>GD</b></button>` : ''}
     ${SHOW_FLOATING_CERT ? `<button type="button" class="en-cert" aria-label="See a sample certificate">
@@ -198,7 +209,29 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
   const guest = root.querySelector<HTMLElement>('.en-guest')!
   const session = root.querySelector<HTMLElement>('.en-session')!
   const more = root.querySelector<HTMLDetailsElement>('.en-more')!
+  const theme = root.querySelector<HTMLButtonElement>('.en-theme')!
+  const music = root.querySelector<HTMLButtonElement>('.en-music')!
+  const syncPrefs = () => {
+    const light = document.documentElement.dataset.ui === 'light'
+    theme.dataset.light = String(light)
+    theme.title = light ? 'Switch to dark theme' : 'Switch to light theme'
+    theme.setAttribute('aria-label', theme.title)
+    music.dataset.playing = String(musicPlaying())
+    music.title = musicPlaying() ? 'Pause music' : 'Play music'
+    music.setAttribute('aria-label', music.title)
+  }
+  theme.onclick = () => { setUiLight(document.documentElement.dataset.ui !== 'light'); syncPrefs() }
+  music.onclick = async () => {
+    const ok = await setMusic(!musicPlaying())
+    syncPrefs()
+    if (!ok) {
+      music.title = 'Playback blocked. Tap to retry.'
+      music.setAttribute('aria-label', music.title)
+    }
+  }
+  window.addEventListener('gd:music-change', syncPrefs)
   const refresh = () => {
+    syncPrefs()
     const signedIn = opts.signedIn()
     guest.hidden = signedIn
     session.hidden = !signedIn

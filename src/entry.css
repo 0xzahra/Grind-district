@@ -366,7 +366,7 @@ html body #menu #menu-page .mcp-card button.mcp-copy {
   background: linear-gradient(#2f3d45,#0a151be8) !important; box-shadow: inset 0 1px #ffffff35,0 2px #041014,0 4px 10px #0003 !important;
 }
 
-/* The title sits over a dark vignette in both day and night mode. */
+/* The default title sits over a dark vignette. */
 html body #menu.entry-on #entry .en-account .en-signin {
   color: #edfff5 !important; -webkit-text-fill-color: currentColor !important;
   font-weight: 700 !important; text-decoration: none !important;
@@ -459,3 +459,65 @@ html body #menu.entry-on #entry .en-account .en-signin {
   #entry .en-sub { font-size: 14px; max-width: 58ch; }
 }
 html:is([data-lang="ar"],[data-lang="he"]) #entry :is(.en-card, .en-options) { direction: rtl; }
+
+/* Use the city settings without starting a second soundtrack or renderer. */
+#entry .en-stack { display: flex; align-items: center; gap: 8px; }
+#menu.entry-on #entry .en-pref {
+  display: grid; place-items: center; width: 44px; height: 44px; min-width: 44px !important; padding: 0 !important;
+  background: linear-gradient(#2f3d45,#0a151bf5) !important; border: 1px solid #fff4 !important;
+  border-radius: 50% !important; box-shadow: inset 0 1px #ffffff35,0 2px #041014,0 4px 10px #0003 !important;
+  color: #f1fff9 !important; cursor: pointer;
+}
+#entry .en-pref svg { width: 20px; height: 20px; }
+#entry .en-theme svg { stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; fill: none; }
+#entry .en-theme[data-light=true] svg > :first-child,
+#entry .en-music[data-playing=true] svg > :nth-child(2),
+#entry .en-music[data-playing=false] svg > :last-child,
+#entry .en-theme[data-light=false] svg > :last-child { display: none; }
+#menu.entry-on #entry .en-pref svg { color: #f1fff9 !important; }
+#menu.entry-on #entry .en-music svg { width: 24px; height: 22px; fill: currentColor; }
+#menu.entry-on #entry .en-music[data-playing=true] svg { color: #7affbb !important; }
+#entry .en-pref:focus-visible { outline: 2px solid #bbffde; outline-offset: 2px; }
+@media (prefers-reduced-motion:no-preference) {
+  #entry .en-theme svg { transition: transform .24s ease; }
+  #entry .en-theme[data-light=true] svg { transform: rotate(-20deg); }
+  #entry .en-music:active svg { transform: scale(.86); }
+}
+html[data-ui=light] #menu.entry-on #entry .en-options { background: #f5f9f8fa; border-color: #bbd4cb; }
+html[data-ui=light] #menu.entry-on #entry .en-options :is(.en-pill, .en-pill b, .en-counts, .en-links a) {
+  color: #15342e !important; -webkit-text-fill-color: currentColor !important;
+}
+html[data-ui=light] #menu.entry-on #entry .en-options .en-pill::after { border-color: #45746a; }
+
+/* Day mode keeps the same poster and leaves the 3D clock alone. */
+html[data-ui=light] #menu.entry-on #entry {
+  --en-ink: #0b3028;
+  --en-face: linear-gradient(#fffffffa, #e6f4eff5);
+  --en-edge: inset 0 1px white, 0 2px 0 #a7bfb6, 0 5px 14px #142a2433;
+}
+html[data-ui=light] #entry .en-shade {
+  background: linear-gradient(90deg, #f6fcf9 0%, #f5fbf8ed max(355px,32%), transparent max(610px,61%));
+}
+html[data-ui=light] #entry .en-logo { filter: brightness(.6) saturate(1.3); }
+html[data-ui=light] #entry .en-motto { color: #006745; border-color: #00764e55; }
+html[data-ui=light] body #menu.entry-on #entry :is(.en-head, .en-sub, .en-account, .en-guest span, #menu-note, .en-demo, .en-signin, .en-pref svg, .en-more summary, .lang-code) {
+  color: var(--en-ink) !important; -webkit-text-fill-color: currentColor !important; text-shadow: none !important;
+}
+html[data-ui=light] body #menu.entry-on #entry :is(.en-pref, .en-more summary, .lang-pick.lang-title, .en-demo, .en-account .en-signin) {
+  background: var(--en-face) !important; box-shadow: var(--en-edge) !important; border: 1px solid #17392f30 !important;
+}
+html[data-ui=light] body #menu.entry-on #entry .en-music[data-playing=true] svg { color: #00754b !important; }
+html[data-ui=light] #entry .en-demo::before { border-left-color: #047449; }
+html[data-ui=light] #entry .en-more summary::after { border-color: #006849; }
+html[data-ui=light] #entry .en-company { color: #17392f; text-shadow: none; }
+@media (min-width:721px) and (min-height:481px) {
+  html[data-ui=light] #entry .en-company { background: #f5fbf8ed; padding: 3px 9px; border-radius: 9px; }
+}
+html[data-ui=light] #entry :focus-visible { outline-color: #006744 !important; }
+@media (max-width:720px), (max-height:480px) {
+  html[data-ui=light] #entry .en-shade { background: linear-gradient(0deg,#f5fbf8 1%,#f5fbf880 28%,transparent 60%); }
+  html[data-ui=light] #entry .en-card { background: linear-gradient(transparent, #f5fbf8f5 15%, #f5fbf8); }
+}
+@media (max-height:480px) {
+  html[data-ui=light] #entry .en-card { background: #f5fbf8f5; }
+}
