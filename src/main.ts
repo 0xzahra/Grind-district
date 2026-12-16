@@ -3,6 +3,7 @@ import { startForYou, paintForYou, observe as observeYou } from './forYou.ts'
 import { FAR } from './regionMap.ts'
 import { SHOW_AIRPORT } from './metroRoute.ts'
 import { CAFE_NAME, QUEST_CAFE } from './cafeFlag.ts'
+import { t as translate } from './i18n.ts'
 import { nextMission } from './worlds.ts'
 import { step as journeyStep } from './journey.ts'
 import { createDriveUi, nearestRoad, planRoute } from './drive.ts'
@@ -1815,16 +1816,19 @@ const apiAgents = createRemoteAgents(scene)
   const paintGoal = () => {
     const st = nextStep()
     goalGo = st.go
-    let sub = st.go === 'mentor' ? 'One minute with Zahra' : st.sub
-    let toCampus = false
-    if (st.go === 'mentor' && !interiors.inside && !homes?.inside) { const d = Math.round(Math.hypot(pos.x, pos.z + 40.4)); if (d > 4) { sub = `Gold marker · ${d} m`; toCampus = true } }
-    goal.classList.toggle('to-campus', toCampus)
-    goalKick.textContent = quietStart() && st.go === 'mentor' ? 'Your first win' : 'Next step'
-    if (goalText.textContent !== st.text) { goal.classList.remove('folded'); goalArmed = false; goalText.textContent = st.text }
+    const first = st.go === 'mentor'
+    const distance = first && !interiors.inside && !homes?.inside ? Math.round(Math.hypot(pos.x, pos.z + 40.4)) : 0
+    const kick = first ? translate('Campus') + (distance > 4 ? ` · ${distance} m` : '') : 'Next step'
+    const text = translate(st.text)
+    const sub = first ? translate('How the internet works') : st.sub
+    goal.classList.toggle('to-campus', distance > 4)
+    goal.classList.toggle('first-lesson', first)
+    if (goalKick.textContent !== kick) goalKick.textContent = kick
+    if (goalText.textContent !== text) { goal.classList.remove('folded'); goalArmed = false; goalText.textContent = text }
     // Fold timer starts only once the pill is actually on screen (not behind the welcome sheet).
     if (!goalArmed && goal.getClientRects().length > 0 && !document.body.classList.contains('sheet-open') && getComputedStyle(goal).visibility !== 'hidden') { goalArmed = true; foldGoal(6000) }
     if (goalSub.textContent !== sub) goalSub.textContent = sub
-    goal.setAttribute('aria-label', `Next step: ${st.text}. ${sub}`)
+    goal.setAttribute('aria-label', `${kick}. ${text}. ${sub}`)
   }
   window.setInterval(() => { try { paintGoal() } catch { /* city still booting: rooms are set up further down */ } }, 1000)
   // Free Will upgrade: residents live their own day; your character keeps earning while you are away.

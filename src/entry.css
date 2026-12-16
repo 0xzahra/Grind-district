@@ -277,7 +277,7 @@
 
 /* Zahra, 12 Dec: the credit is a quiet footer. Much smaller, still white, centred at the very bottom of the screen, below everything else. */
 #entry .en-company { position: fixed; left: 50%; bottom: max(6px, env(safe-area-inset-bottom)); transform: translateX(-50%); margin: 0; width: max-content; max-width: calc(100vw - 120px); text-align: center; z-index: 6; pointer-events: none; font: 500 9px/1.2 'Outfit', 'Inter Variable', system-ui, sans-serif; letter-spacing: .03em; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.85); }
-@media (max-width: 720px) { #entry .en-card { padding-bottom: calc(max(12px, env(safe-area-inset-bottom)) + 16px); } #entry .en-company { margin: 0; font-size: 9px; } }
+
 
 /* Both controls stay anchored when the menu expands. */
 #entry .lang-pick.lang-title, #entry .en-stack {
@@ -332,17 +332,6 @@
   white-space: normal !important; animation: none;
 }
 #entry:has(#play:disabled) { pointer-events: none; }
-@media (max-width: 600px) {
-  #entry .en-head { font-size: 17px; margin-bottom: 20px; }
-}
-@media (max-height: 480px) {
-  #entry { align-items: end; padding: 0; }
-  #entry .en-card { padding: 0 20px 24px; max-height: calc(100dvh - 66px); overflow-y: auto; }
-  #entry .en-logo { height: 40px; }
-  #entry :is(.en-title, .en-head, .en-actions, .en-account) { margin: 0 0 6px; }
-  #entry .en-head { font-size: 16px; }
-}
-
 /* The AI page uses the same raised controls as the title and one way back. */
 html body #menu.entry-on #menu-panel.menu-long:has(.mcp-card) {
   width: min(390px, 92vw) !important; max-height: calc(94dvh - env(safe-area-inset-top)) !important;
@@ -403,12 +392,33 @@ html body #menu.entry-on #entry .en-account .en-signin {
 #menu.entry-on #entry .en-options .en-links a { color: #b0f9d8 !important; -webkit-text-fill-color: currentColor !important; }
 #menu.entry-on #entry .en-account .en-signin:active { transform: translateY(2px); }
 
-#entry .en-card { max-height: calc(100dvh - 72px - env(safe-area-inset-top)); overflow-y: auto; scrollbar-width: none; }
-#entry .en-head { margin: 0 0 14px; max-width: 21ch; font: 750 clamp(30px, 7.9vw, 43px)/1.07 'Outfit',sans-serif; letter-spacing: -.032em; color: white; }
-#entry .en-head em { color: #5bffa9; white-space: nowrap; }
-#entry .en-sub { margin: 0; color: #f0f5f2; font: 450 clamp(15px, 1.25vw, 17px)/1.5 'Inter Variable',sans-serif; max-width: 45ch; }
-#entry .en-counts { margin: 14px 0 20px; font: 550 13px/1.4 'Inter Variable',sans-serif; color: #bce7d5; }
-#entry .en-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 14px; }
+/* Keep the scrollable copy between the fixed controls and the copyright line. */
+#entry {
+  --entry-gap: clamp(8px, 2dvh, 18px);
+  box-sizing: border-box;
+  padding-top: calc(max(14px, env(safe-area-inset-top)) + 52px);
+  padding-bottom: calc(max(6px, env(safe-area-inset-bottom)) + 19px);
+}
+#entry .en-card {
+  max-height: 100%; box-sizing: border-box; overflow-y: auto; scrollbar-width: thin;
+  grid-template-columns: minmax(0, 1fr); gap: 0; text-align: start; overscroll-behavior: contain;
+}
+#entry .en-title { display: flex; align-items: center; gap: 15px; margin-bottom: var(--entry-gap); }
+#entry .en-logo-wrap { display: block; }
+#entry .en-motto {
+  font-size: clamp(10px, 2.7vw, 12px); font-weight: 750; line-height: 1.5; letter-spacing: .13em;
+  color: #a1ffce; border-inline-start: 1px solid #bfffe866; padding-inline-start: 14px;
+}
+#entry .en-head {
+  /* The shared h1 style reads --t-xl. Scope the size here, leaving menu headings alone. */
+  --t-xl: clamp(24px, 7vw, 28px);
+  margin: 0 0 10px; max-width: 22ch; color: white; text-wrap: balance;
+}
+#entry .en-sub { margin: 0; color: #f0f5f2; font: 450 clamp(15px, 1.25vw, 17px)/1.45 'Inter Variable',sans-serif; max-width: 41ch; }
+#entry .en-counts { margin: 6px 0 10px; font: 550 12px/1.4 'Inter Variable',sans-serif; text-align: center; color: #bce7d5; }
+#entry .en-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: calc(var(--entry-gap) + 4px) 0 var(--entry-gap); }
+#entry .en-account { margin: 0; gap: 5px 10px; }
+#entry .en-guest span { min-width: 0; }
 #entry .en-demo {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 15px;
   font: 650 15px 'Outfit',sans-serif; color: #fff !important; text-decoration: none;
@@ -418,17 +428,34 @@ html body #menu.entry-on #entry .en-account .en-signin {
 #entry .en-demo::before { content: ''; border: solid transparent; border-width: 5px 0 5px 8px; border-left-color: #6bffb1; }
 #entry .en-demo:hover { border-color: #6bffb1; }
 #entry .en-demo:active { transform: translateY(2px); }
-@media (max-width: 720px) {
-  #entry .en-card { background: linear-gradient(transparent, #030e0ce6 22%, #03100ff7); padding-top: 42px; }
-  #entry .en-title { margin-bottom: 15px; }
+#entry :is(.en-demo, .en-signin, .en-more summary):focus-visible { outline: 2px solid #b0f9d8; outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  #entry .en-more summary::after { transition: transform .18s ease-out; }
+  #entry .en-demo:is(:hover, :focus-visible, :active)::before { animation: en-play-tip .32s ease-out; }
+  #entry .en-pill:is(:hover, :focus-visible) svg { animation: en-icon-lift .3s ease-out; }
+}
+@keyframes en-play-tip { 50% { transform: translateX(3px); } }
+@keyframes en-icon-lift { 50% { transform: translateY(-2px); } }
+@media (prefers-reduced-motion: reduce) { #entry .en-logo.on { animation: none; } }
+@media (max-width: 720px), (max-height: 480px) {
+  #entry { align-items: flex-end; padding-inline: 0; }
+  #entry .en-shade { background: linear-gradient(0deg, #03100f 0%, #03100fbb 22%, transparent 65%); }
+  #entry .en-card {
+    width: 100%; background: linear-gradient(transparent, #03100fcc 20%, #03100ff5);
+    padding: clamp(12px, 5dvh, 40px) max(20px, env(safe-area-inset-right)) 4px max(20px, env(safe-area-inset-left));
+  }
+  #entry .en-logo { height: clamp(32px, 6.5dvh, 52px); }
   #entry .en-sub { font-size: 15px; }
 }
-@media (max-width: 355px) {
+@media (max-width: 374px) {
   #entry #play.en-play, #entry .en-demo { font-size: 14px !important; min-width: 0 !important; padding-inline: 12px !important; }
+  #entry .en-account { font-size: 14px !important; }
+  #entry .en-title { gap: 10px; }
+  #entry .en-motto { padding-inline-start: 10px; }
 }
-@media (max-height: 560px) {
-  #entry .en-card { padding-top: 4px; background: #041410e8; }
-  #entry .en-title, #entry .en-counts { display: none; }
-  #entry .en-head { font-size: 23px; max-width: none; margin-bottom: 6px; }
-  #entry .en-sub { font-size: 13px; margin-bottom: 10px; }
+@media (max-height: 480px) {
+  #entry .en-card { padding-top: 6px; background: #041410de; }
+  #entry .en-head { --t-xl: 23px; max-width: none; margin-bottom: 5px; }
+  #entry .en-sub { font-size: 14px; max-width: 58ch; }
 }
+html:is([data-lang="ar"],[data-lang="he"]) #entry :is(.en-card, .en-options) { direction: rtl; }

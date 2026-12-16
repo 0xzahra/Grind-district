@@ -1,10 +1,14 @@
 # Grind District
 
-[Grind District](https://www.grinddistrict.app/) helps beginners spot rug pull risks by checking real long-tail Solana tokens with play money in a free 3D city.
+**BUILD. EARN. OWN.**
 
-**Consumer Apps — CoinGecko × Superteam Long Tail**
+[Grind District](https://www.grinddistrict.app/) is a free 3D city where you can learn digital skills, try a job, trade with play money and pass lessons to build your CV.
 
 [Live app](https://www.grinddistrict.app/) · [1-minute demo](https://www.grinddistrict.app/demo) · [MCP endpoint](https://www.grinddistrict.app/mcp) (POST)
+
+### Consumer Apps — CoinGecko × Superteam Long Tail
+
+Check real Solana tokens for rug pull risks at the safety desk and practise with play money.
 
 | Component | Path or address | Status |
 | --- | --- | --- |
