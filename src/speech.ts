@@ -54,7 +54,7 @@ const MALE = /male|man\b|daniel|alex|fred|oliver|arthur|george|david|mark|guy|ry
 const QUALITY = /natural|neural|premium|enhanced|online|google|siri|wavenet/i
 // Chinese voices may be tagged zh-* or cmn-*; Portuguese prefers Brazil, Spanish any region.
 const LANG_TAGS: Record<string, RegExp> = { zh: /^(zh|cmn)/i, pt: /^pt/i, ar: /^ar/i, sw: /^sw/i, ha: /^ha/i, yo: /^yo/i }
-/** The phone has a voice for this language (two-letter code). */
+/** The phone has a voice for this language (primary language subtag). */
 export const hasVoiceFor = (code: string): boolean => { if (!all.length) load(); const re = LANG_TAGS[code] ?? new RegExp(`^${code}`, 'i'); return all.some((v) => re.test(v.lang)) }
 function pick(gender: 'f' | 'm', want2 = 'en'): SpeechSynthesisVoice | undefined {
   if (!all.length) load()
@@ -100,7 +100,7 @@ export function speak(text: string, who: { gender: 'f' | 'm'; seed?: number; voi
   if (!isEnglish() && untranslated(text)) return
   if (ZAHRA_RECORDED && who.voice === 'zahra' && ZAHRA_CLIPS.has(clipKey(text))) return speakClip(text, name, who)
   if (!voicesOn()) return
-  let want2 = !isEnglish() && isTranslation(text) ? speechLang().slice(0, 2).toLowerCase() : 'en'
+  let want2 = !isEnglish() && isTranslation(text) ? speechLang().split('-')[0]!.toLowerCase() : 'en'
   // No voice for that language on this phone (often Hausa or Yoruba): say the English line instead, in Zahra's
   // recorded voice where there is one, rather than an English voice mangling the other language.
   if (want2 !== 'en' && !hasVoiceFor(want2)) {
@@ -109,7 +109,7 @@ export function speak(text: string, who: { gender: 'f' | 'm'; seed?: number; voi
   }
   speakDevice(text, who, want2)
 }
-/** Say a line with the phone's own voice (`want2` is the language, two letters). */
+/** Say a line with the phone's own voice (`want2` is the primary language subtag). */
 function speakDevice(text: string, who: { gender: 'f' | 'm'; seed?: number; voice?: 'zahra' }, want2: string): void {
   if (!voicesOn() || noDeviceVoice()) return
   const name = who.voice ?? 'person'

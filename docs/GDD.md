@@ -149,6 +149,8 @@ flowchart LR
 
 ### Settings
 
+**Language on the `lesson-art` test branch:** Igbo and Nigerian Fulfulde are opt-in starter UI translations, labeled Beta. Untranslated text stays in English. Swahili now covers the age-path dialog as well as the existing opening and settings. Course scripts, certificate text and recorded narration are not covered by this pass. Native-speaker review is still needed before calling either beta locale complete.
+
 Graphics **Low / Medium / High** · time of day **GM day / Dusk / GN night** or **Auto** (the city opens in GM day and stays there; only Auto lets the day run) · theme **Dark / Light** · voices, music and city sound with volumes · **Voice chat** (Join voice chat, Mute, and a mic test with a live level bar and *Hear myself*) · notifications · replay Zahra's tour · account (sign out, change email, delete account, reset progress).
 
 ---

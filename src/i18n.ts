@@ -4,8 +4,9 @@
 // knowing about languages. Player content (names, chat, messages), the CV page and lesson text stay as written.
 // English (US) also turns UK spellings into US ones. Arabic and Hebrew panels read right to left.
 import { HE } from './i18nHe.ts'
-export type LangId = 'en-US' | 'en-GB' | 'ar' | 'he' | 'zh' | 'es' | 'ha' | 'sw' | 'ja' | 'ko' | 'tr' | 'fr' | 'pt' | 'hi' | 'yo'
-export const LANGS: Array<{ id: LangId; name: string; speech: string }> = [
+import { STARTER_STRINGS } from './i18nStarter.ts'
+export type LangId = 'en-US' | 'en-GB' | 'ar' | 'he' | 'zh' | 'es' | 'ha' | 'sw' | 'ja' | 'ko' | 'tr' | 'fr' | 'pt' | 'hi' | 'yo' | 'ig' | 'fuv'
+export const LANGS: Array<{ id: LangId; name: string; speech: string; partial?: boolean }> = [
   { id: 'en-US', name: 'English (US)', speech: 'en-US' },
   { id: 'en-GB', name: 'English (UK)', speech: 'en-GB' },
   { id: 'ar', name: 'العربية', speech: 'ar' },
@@ -21,6 +22,8 @@ export const LANGS: Array<{ id: LangId; name: string; speech: string }> = [
   { id: 'pt', name: 'Português', speech: 'pt-BR' },
   { id: 'hi', name: 'हिन्दी', speech: 'hi' },
   { id: 'yo', name: 'Yorùbá', speech: 'yo' },
+  { id: 'ig', name: 'Igbo', speech: 'ig-NG', partial: true },
+  { id: 'fuv', name: 'Fulfulde (Nigeria)', speech: 'fuv-NG', partial: true },
 ]
 const ORDER = ['ar', 'zh', 'es', 'ha', 'sw', 'ja', 'ko', 'tr', 'fr', 'pt', 'hi', 'yo'] as const
 // English, then: Arabic, Chinese, Spanish, Hausa, Swahili, Japanese, Korean, Turkish, French, Portuguese, Hindi, Yoruba.
@@ -217,6 +220,7 @@ const TABLE = new Map<string, Record<string, string>>()
 for (const [en, ...tr] of ROWS) { const m: Record<string, string> = {}; ORDER.forEach((l, i) => { if (tr[i]) m[l] = tr[i]! }); if (HE[en!]) m.he = HE[en!]!; TABLE.set(en!, m) }
 // Hebrew lines with no row in the table above (Zahra's current tour) still show in Hebrew.
 for (const [en, he] of Object.entries(HE)) if (!TABLE.has(en)) TABLE.set(en, { he })
+for (const [en, translated] of Object.entries(STARTER_STRINGS)) TABLE.set(en, { ...TABLE.get(en), ...translated })
 // Extra strings other modules add (birthdays, holidays…) register here.
 export function addStrings(rows: string[][]): void { values = null; for (const [en, ...tr] of rows) { const m: Record<string, string> = TABLE.get(en!) ?? {}; ORDER.forEach((l, i) => { if (tr[i]) m[l] = tr[i]! }); if (HE[en!]) m.he = HE[en!]!; TABLE.set(en!, m) } if (current !== 'en-GB') retranslate() }
 
@@ -233,7 +237,7 @@ function guess(): LangId {
   const nav = (typeof navigator !== 'undefined' ? navigator.language : 'en-GB') || 'en-GB'
   if (/^en-US/i.test(nav)) return 'en-US'
   if (/^(he|iw)\b/i.test(nav)) return 'he'
-  const hit = LANGS.find((l) => !l.id.startsWith('en') && nav.toLowerCase().startsWith(l.id))
+  const hit = LANGS.find((l) => !l.partial && !l.id.startsWith('en') && nav.toLowerCase().split('-')[0] === l.id)
   return hit?.id ?? 'en-GB'
 }
 let current: LangId = read() ?? guess()
@@ -347,12 +351,12 @@ export function languagePicker(cls = 'lang-pick'): HTMLLabelElement {
   const globe = document.createElement('span'); globe.textContent = '🌐'; globe.setAttribute('aria-hidden', 'true')
   const sel = document.createElement('select')
   sel.setAttribute('aria-label', 'Language')
-  for (const l of LANGS) { const o = document.createElement('option'); o.value = l.id; o.textContent = l.name; sel.append(o) }
+  for (const l of LANGS) { const o = document.createElement('option'); o.value = l.id; o.textContent = l.partial ? `${l.name} · Beta (some text in English)` : l.name; sel.append(o) }
   sel.value = current
   // A two-letter code beside the globe: the title card shows only the globe and this code (the full list opens
   // on tap), so the pill stays small and clear of the logo.
   const code = document.createElement('span'); code.className = 'lang-code'; code.setAttribute('aria-hidden', 'true')
-  const short = () => { code.textContent = current === 'en-US' ? 'EN' : current === 'en-GB' ? 'UK' : current.slice(0, 2).toUpperCase() }
+  const short = () => { code.textContent = current === 'en-US' ? 'EN' : current === 'en-GB' ? 'UK' : current === 'fuv' ? 'FF' : current.split('-')[0]!.toUpperCase() }
   short()
   sel.onchange = () => { setLang(sel.value as LangId); short() }
   window.addEventListener('gd:lang', () => { sel.value = current; short() })
