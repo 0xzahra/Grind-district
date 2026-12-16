@@ -181,16 +181,16 @@ export async function openCertificate(course: SkillId, opts: { first?: boolean; 
   close.className = 'ghost'
   close.textContent = 'Close'
   close.onclick = () => dlg.remove()
+  const guest = (() => { try { return !(localStorage.getItem('gd.privy.username') || localStorage.getItem('gd.privy.userId') || localStorage.getItem('gd.near.account')) } catch { return false } })()
   // Right after a first pass: say plainly what just happened (the CV underneath already lists the course).
   const lead = document.createElement('div')
   lead.className = 'cert-lead'
   if (opts.first) {
     const h = document.createElement('strong'); h.textContent = 'Certificate earned'
-    const p = document.createElement('p'); p.textContent = `${SKILL_META[course].title} is on your CV now.`
+    const p = document.createElement('p'); p.textContent = guest ? `${SKILL_META[course].title} is on your CV on this device. No wallet needed.` : `${SKILL_META[course].title} is on your CV now.`
     lead.append(h, p)
   }
   // A guest's first certificate: offer a free account (email or passkey) so it stays with them. Optional, one tap to skip.
-  const guest = (() => { try { return !(localStorage.getItem('gd.privy.username') || localStorage.getItem('gd.privy.userId') || localStorage.getItem('gd.near.account')) } catch { return false } })()
   const keep = document.createElement('div')
   keep.className = 'cert-keep'
   if (guest) {

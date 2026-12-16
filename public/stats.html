@@ -34,13 +34,16 @@ th{color:var(--mute);font-weight:500}
 .wrap{overflow-x:auto}
 .note{color:var(--mute);font-size:12px;margin-top:8px}
 .err{color:var(--red)}
+.note a{color:var(--green);text-underline-offset:.2em}
 </style>
 </head>
 <body>
 <main>
 <h1>Learning in Grind District</h1>
+<p class="sub">Learning progress and optional on-chain certificates are counted separately.</p>
 <div class="tiles" id="credentials" aria-live="polite">Loading certificate totals…</div>
 <p class="note" id="source"></p>
+<p class="note"><a href="https://basescan.org/address/0xBEC44b497b5D4696644A5ad581804476CB20808f">View the Base certificate contract</a></p>
 <h2>Where do players leave?</h2>
 <p class="sub">Grind District · first sessions and returns · counts only, no names or wallets</p>
 <div class="hero" id="hero"><p>Loading…</p></div>
@@ -92,7 +95,11 @@ fetch('/api/track?op=stats').then(r => {
     tile('Courses passed in synced saves', show(st.lessonsPassed))
   $('source').textContent = 'All-time server certificates. Minting on Base is optional. ' +
     (counted ? 'Mints come from contract supply.' : fallback ? 'Contract supply unavailable. Showing recorded events, which can miss or repeat mints.' : 'Contract supply unavailable.')
-}).catch(() => { $('credentials').textContent = 'Certificate totals unavailable.' })
+}).catch(() => {
+  $('credentials').innerHTML = tile('Certificates issued', 'Unavailable') + tile('Base mints', 'Unavailable') +
+    tile('Courses passed in synced saves', 'Unavailable')
+  $('source').textContent = 'These totals could not be loaded. Unavailable does not mean zero. Refresh to try again.'
+})
 let days = 14
 try { days = Number(localStorage.getItem('gd.stats.days')) || 14 } catch {}
 

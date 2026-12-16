@@ -1222,6 +1222,12 @@
       "title": "Jump from the tour to your first lesson",
       "body": "Finish the interactive demo and try a Campus lesson as a guest. The tour explains what you can save and makes clear that trading uses play money only.",
       "push": false
+    },
+    {
+      "id": "u1216-certificate-proof",
+      "title": "See where your certificate is saved",
+      "body": "Your first certificate tells you when it is saved on this device. The public stats page links to the Base certificate contract and distinguishes unavailable totals from zero.",
+      "push": false
     }
   ]
 }
