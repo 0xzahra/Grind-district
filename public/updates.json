@@ -1264,6 +1264,12 @@
       "title": "A clearer choice when you reach the city",
       "body": "Play without a wallet, try the interactive tour, or sign in if you already have progress to pick up.",
       "push": false
+    },
+    {
+      "id": "u1216-demo-current-media",
+      "title": "See current lesson artwork in the tour",
+      "body": "The tour now shows current Campus clips and certificate artwork instead of old screenshots. The preview stays above the question on phones.",
+      "push": false
     }
   ]
 }

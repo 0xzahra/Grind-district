@@ -18,7 +18,7 @@
 <meta name="twitter:description" content="Try an example decision, then start a free guest lesson in the 3D city.">
 <meta name="twitter:image" content="https://www.grinddistrict.app/og-image-v4.png">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="preload" as="image" href="/demo/4-lesson.jpg">
+<link rel="preload" as="image" href="/demo/current-lesson.webp">
 <style>
 :root{--bg:#f6f1e6;--card:#fff;--line:#e4dccb;--ink:#13201a;--sub:#3e4943;--mute:#5d6862;--green:#22c873;--gold:#a8740f}
 *{box-sizing:border-box}
@@ -30,15 +30,9 @@ header img{height:30px;display:block}
 header a.play-top{color:#062915;background:linear-gradient(180deg,#4df5a3,var(--green));box-shadow:0 3px 0 rgba(0,0,0,.14),0 8px 16px rgba(23,184,102,.25);font-weight:700;text-decoration:none;border-radius:999px;padding:8px 16px;font-size:14px}
 .stage{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;margin-top:18px}
 .phone{position:relative;justify-self:end;border-radius:38px;padding:10px;background:linear-gradient(160deg,#ffffff,#e4ddcf);box-shadow:0 30px 70px rgba(19,32,26,.18),0 2px 0 rgba(255,255,255,.9) inset,0 0 0 1px rgba(19,32,26,.08)}
-.screen{position:relative;height:min(76vh,800px);aspect-ratio:412/839;border-radius:30px;overflow:hidden;background:#ece6d9}
-.screen img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s ease}
-.screen img.on{opacity:1}
-.spot{position:absolute;border-radius:14px;cursor:pointer;border:0;padding:0;background:transparent;box-shadow:0 0 0 3px rgba(34,200,115,.95),0 0 0 9999px rgba(19,32,26,.2);transition:all .35s ease}
-.spot::after{content:'';position:absolute;inset:-8px;border-radius:18px;border:3px solid rgba(34,200,115,.75);animation:pulse 1.6s ease-out infinite}
-.spot:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
-.tip{position:absolute;left:50%;transform:translate(-50%,0);white-space:nowrap;background:var(--green);color:#062915;font-weight:800;font-size:12px;letter-spacing:.04em;border-radius:999px;padding:4px 10px;pointer-events:none;box-shadow:0 4px 12px rgba(19,32,26,.25)}
-@keyframes pulse{0%{transform:scale(.96);opacity:1}100%{transform:scale(1.12);opacity:0}}
-@media (prefers-reduced-motion:reduce){.spot::after{animation:none}.screen img{transition:none}}
+.screen{position:relative;height:min(76vh,800px);aspect-ratio:9/16;border-radius:30px;overflow:hidden;background:#0b201b}
+.screen :is(img,video){position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain}
+.screen [hidden]{display:none!important}
 .side{max-width:420px}
 .kick{color:var(--gold);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin:0 0 8px}
 .side h1{font-size:clamp(26px,3.4vw,38px);font-weight:800;line-height:1.12;margin:0 0 12px;letter-spacing:-.02em}
@@ -77,8 +71,7 @@ footer .zulabs{color:var(--ink);font-weight:600}
   .side h1{font-size:24px;margin-bottom:6px}
   .side p.body{font-size:16px;min-height:0;margin-bottom:14px}
   .hint{display:none}
-  .stage.choosing .side{grid-row:1}
-  .stage.choosing .screen{height:min(38dvh,390px)}
+  .stage.choosing .screen{height:min(40dvh,395px)}
 }
 </style>
 </head>
@@ -117,53 +110,68 @@ footer .zulabs{color:var(--ink);font-weight:600}
         <a class="go" id="play" href="/?src=demo&amp;lesson=internet" hidden>Try the first lesson →</a>
         <a class="back" id="again" href="#" hidden>Watch again</a>
       </div>
-      <p class="hint">Tap the green spot on the screen, or use the arrow keys.</p>
+      <p class="hint">Use Next, swipe the preview, or press the arrow keys.</p>
     </div>
   </section>
-  <footer>Screens from the game. The interface may differ slightly from this tour. <a href="/how-it-works">How it works</a> · <a href="/certificates">Certificates</a><br><span class="zulabs">© 2026 ZU LABS LTD, RC 10060779</span></footer>
+  <footer>Artwork rendered from the current lessons and certificate design. This tour previews the learning experience, not recorded 3D city gameplay. <a href="/how-it-works">How it works</a> · <a href="/certificates">Certificates</a><br><span class="zulabs">© 2026 ZU LABS LTD, RC 10060779</span></footer>
 </div>
 <script>
-// The tour: real phone screenshots of the first session (public/demo/), each with the spot a player taps.
-// Spots are where that key sat on screen, as fractions of the screen (captured with the screenshots).
+// Current previews use the Campus illustration renderer and the certificate design.
 const STEPS = [
-  { img: '4-lesson', alt: 'A lesson card with Read, Listen, Watch and Group: The internet is a global network of computers and servers', box: { x: 0.0825, y: 0.9172, w: 0.3592, h: 0.0524 }, tip: 'Next', title: 'Learn your way', body: 'A lesson is a few short cards. Read it, listen to Zahra, watch it play, or learn with friends. Tap Next.' },
-  { img: '5-check', alt: 'A quick check inside a Campus lesson', box: { x: 0.0461, y: 0.8538, w: 0.9078, h: 0.0691 }, tip: 'Continue', title: 'Make a choice', body: 'Campus asks you to make small decisions, then explains what happened. Try a different example here before you play.' },
-  { img: '6-certificate', alt: 'Your first certificate, What the internet is, with Share, Post on X, Cast on Farcaster and Download', box: { x: 0.0761, y: 0.5931, w: 0.8477, h: 0.0524 }, tip: 'Share', title: 'A certificate for every pass', body: 'It goes on your CV at once. Keep playing as a guest, or create an account to save it. Optional on-chain minting uses Base.' },
-  { img: '7-trade', alt: 'The Trade screen: searching Ethfi finds Ether.fi from every coin on CoinGecko', box: { x: 0.0461, y: 0.5432, w: 0.9078, h: 0.062 }, tip: 'Open it', title: 'Practise trading any coin', body: 'Search any coin, even a brand-new token, and see its live price. Price data by CoinGecko.' },
-  { img: '8-coin', alt: 'Ether.fi at its live price with a chart, a Full analysis key and a Buy key for $25 of in-game cash', box: { x: 0.085, y: 0.7575, w: 0.8301, h: 0.0477 }, tip: 'Buy', title: 'In-game cash only', body: 'Explore a market chart, then try a simulated trade. Real prices, play money only. You can share a picture or a replay, but there are no payouts.' },
-  { img: '9-leaderboard', alt: "The lessons leaderboard: this week's race podium, prizes and the all-time list", box: { x: 0.085, y: 0.1023, w: 0.8301, h: 0.0548 }, tip: 'Share', title: 'A weekly race', body: 'Pass the most lessons in a week to win in-game prizes. Share the board, or tap a player to say hi.' },
+  { media: 'current-lesson', video: true, alt: 'Animated artwork from the first Campus lesson', title: 'Learn by playing', body: 'Start with a short lesson guided by Zahra. This silent clip shows the animated artwork you’ll see in Campus.' },
+  { media: 'current-practice', video: true, alt: 'Current lesson artwork: a phone sends a request to a server', title: 'Make a choice', body: 'Campus asks you to make small decisions, then explains what happened. Try a different example here before you play.' },
+  { media: 'current-certificate', alt: 'Sample of the current Grind District certificate, marked not issued', title: 'Put it on your CV', body: 'Pass a lesson and it goes on your in-game CV. Play first as a guest, then create an account if you want to save it. Minting on Base is optional.' },
+  { media: 'current-market', alt: 'Current Spot trading lesson artwork', title: 'Explore the market', body: 'Use the city’s Trade desks to explore charts and try transactions with simulated money. Real prices, practice only.' },
+  { media: 'current-play-money', alt: 'Current risk-sizing lesson artwork', title: 'Practise with play money', body: 'Try a decision and see the outcome without risking real money. Practice balances cannot be withdrawn, and there are no payouts.' },
+  { media: 'current-progress', alt: 'Current consistency lesson artwork', title: 'Find your rhythm', body: 'Build skills across short lessons, try another career path, or see how other players are progressing on the Campus leaderboard.' },
 ]
 const N = STEPS.length + 1
 const $ = (id) => document.getElementById(id)
 const screen = $('screen'), dots = $('dots'), stage = document.querySelector('.stage')
-const imgs = STEPS.map((s, i) => { const im = new Image(); im.alt = s.alt; im.decoding = 'async'; if (i > 1) im.loading = 'lazy'; im.src = `/demo/${s.img}.jpg`; screen.append(im); return im })
-const spot = document.createElement('button'); spot.type = 'button'; spot.className = 'spot'
-const tip = document.createElement('span'); tip.className = 'tip'
-screen.append(spot, tip)
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
+const media = STEPS.map((s, i) => {
+  const item = s.video ? document.createElement('video') : new Image()
+  item.hidden = true
+  if (s.video) {
+    item.setAttribute('aria-label', s.alt)
+    item.poster = `/demo/${s.media}.webp`
+    item.preload = 'none'
+    item.playsInline = true
+    item.muted = true
+    item.controls = true
+  } else {
+    item.alt = s.alt
+    item.decoding = 'async'
+    if (i > 1) item.loading = 'lazy'
+    item.src = `/demo/${s.media}.webp`
+  }
+  screen.append(item)
+  return item
+})
 for (let i = 0; i < N; i++) dots.append(document.createElement('i'))
 let at = 0
 function show(i) {
   at = Math.max(0, Math.min(N - 1, i))
   const s = STEPS[at], last = at === N - 1
-  imgs.forEach((im, k) => im.classList.toggle('on', k === (last ? STEPS.length - 1 : at)))
-  const next = imgs[at + 1]; if (next) next.loading = 'eager'
+  media.forEach((item, k) => {
+    item.hidden = k !== (last ? STEPS.length - 1 : at)
+    if (!STEPS[k].video) return
+    if (item.hidden) {
+      item.pause()
+      return
+    }
+    if (!item.hasAttribute('src')) item.src = `/demo/${STEPS[k].media}.mp4`
+    if (!reduceMotion.matches) void item.play().catch(() => {})
+  })
   $('kick').textContent = `Interactive demo · ${at + 1} of ${N}`
   ;[...dots.children].forEach((d, k) => { d.className = k < at ? 'done' : k === at ? 'now' : '' })
   $('words').style.display = last ? 'none' : ''
   $('end').classList.toggle('on', last)
   $('next').hidden = last; $('play').hidden = !last; $('again').hidden = !last
   $('back').disabled = at === 0; $('trial').hidden = at !== 1; stage.classList.toggle('choosing', at === 1)
-  spot.hidden = tip.hidden = last
   if (!last) {
-    $('title').textContent = s.title; $('body').textContent = s.body
-    const pad = 0.008
-    spot.style.left = `${(s.box.x - pad) * 100}%`; spot.style.top = `${(s.box.y - pad) * 100}%`
-    spot.style.width = `${(s.box.w + pad * 2) * 100}%`; spot.style.height = `${(s.box.h + pad * 2) * 100}%`
-    spot.setAttribute('aria-label', `${s.tip}: go to step ${at + 2}`)
-    tip.textContent = s.tip
-    const below = s.box.y < 0.5
-    tip.style.left = `${(s.box.x + s.box.w / 2) * 100}%`
-    tip.style.top = below ? `calc(${(s.box.y + s.box.h) * 100}% + 14px)` : `calc(${s.box.y * 100}% - 34px)`
+    $('title').textContent = s.title
+    $('body').textContent = s.body
   }
   try { history.replaceState(null, '', at ? `#${at + 1}` : location.pathname + location.search) } catch {}
 }
@@ -174,11 +182,10 @@ choices.forEach(b => b.addEventListener('click', () => {
     ? 'Good call. Urgency and guaranteed returns are both warning signs. In Grind District the money is simulated, so you can practise without risking yours.'
     : 'Slow down. A countdown is not proof the offer is real. Check who is behind it before connecting anything.'
 }))
-spot.onclick = () => show(at + 1)
 $('next').onclick = () => show(at + 1)
 $('back').onclick = () => show(at - 1)
 $('again').onclick = (e) => { e.preventDefault(); show(0) }
-addEventListener('keydown', (e) => { if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return; if (e.target instanceof HTMLElement && (e.target.closest('#trial') || (e.key === ' ' && e.target.closest('button, a, input, textarea, select, [contenteditable]')))) return; if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); show(at + 1) } else if (e.key === 'ArrowLeft') { e.preventDefault(); show(at - 1) } })
+addEventListener('keydown', (e) => { if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return; if (e.target instanceof HTMLElement && (e.target.closest('#trial, video') || (e.key === ' ' && e.target.closest('button, a, input, textarea, select, [contenteditable]')))) return; if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); show(at + 1) } else if (e.key === 'ArrowLeft') { e.preventDefault(); show(at - 1) } })
 // Swipe on the phone screen.
 let x0 = null
 screen.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX }, { passive: true })
