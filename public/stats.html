@@ -38,7 +38,10 @@ th{color:var(--mute);font-weight:500}
 </head>
 <body>
 <main>
-<h1>Where do players leave?</h1>
+<h1>Learning in Grind District</h1>
+<div class="tiles" id="credentials" aria-live="polite">Loading certificate totals…</div>
+<p class="note" id="source"></p>
+<h2>Where do players leave?</h2>
 <p class="sub">Grind District · first sessions and returns · counts only, no names or wallets</p>
 <div class="hero" id="hero"><p>Loading…</p></div>
 <div class="pick" id="pick"><button data-d="7">7 days</button><button data-d="14">14 days</button><button data-d="30">30 days</button></div>
@@ -76,6 +79,20 @@ const key = new URLSearchParams(location.search).get('key') || ''
 const pctTxt = (v) => (v == null ? '—' : `${v}%`)
 const secsTxt = (s) => (s == null ? '' : s < 90 ? `${s}s` : `${Math.round(s / 60)} min`)
 const tile = (label, value) => `<div class="tile"><span>${esc(label)}</span><strong>${esc(value)}</strong></div>`
+// These public totals are independent of the date-filtered session funnel.
+fetch('/api/track?op=stats').then(r => {
+  if (!r.ok) throw Error()
+  return r.json()
+}).then(st => {
+  const show = n => Number.isSafeInteger(n) && n >= 0 ? n.toLocaleString() : 'Unavailable'
+  const counted = st.baseSource === 'rpc'
+  const fallback = st.baseSource === 'events'
+  $('credentials').innerHTML = tile('Certificates issued', show(st.certificates)) +
+    tile(counted ? 'Base mints' : fallback ? 'Base mint events' : 'Base mints', show(counted || fallback ? st.mintsBase : undefined)) +
+    tile('Courses passed in synced saves', show(st.lessonsPassed))
+  $('source').textContent = 'All-time server certificates. Minting on Base is optional. ' +
+    (counted ? 'Mints come from contract supply.' : fallback ? 'Contract supply unavailable. Showing recorded events, which can miss or repeat mints.' : 'Contract supply unavailable.')
+}).catch(() => { $('credentials').textContent = 'Certificate totals unavailable.' })
 let days = 14
 try { days = Number(localStorage.getItem('gd.stats.days')) || 14 } catch {}
 

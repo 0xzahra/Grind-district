@@ -1202,6 +1202,20 @@
       "title": "Set the mood before you enter",
       "body": "Use the sun or moon beside More to switch themes. Tap the music note to play or pause the soundtrack.",
       "push": false
+    },
+    {
+      "id": "u1214-next-lesson",
+      "title": "Keep watching after a shared lesson",
+      "body": "Jump straight to the next lesson without signing in. Download a fresh copy for full narration and a QR code that opens the next lesson.",
+      "go": "panel:learn",
+      "push": false
+    },
+    {
+      "id": "u1216-first-win",
+      "title": "Keep your first certificate",
+      "body": "Finish a Campus lesson as a guest, then choose whether to save your CV with a new account. Look under Lesson tools for sharing and downloads.",
+      "go": "panel:learn",
+      "push": false
     }
   ]
 }

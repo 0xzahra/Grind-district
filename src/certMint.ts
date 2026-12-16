@@ -94,8 +94,31 @@ const examPost = async (op: 'cert-exam' | 'cert-grade' | 'cert-renew', body: Rec
   return { ok: !!r?.ok, j }
 }
 
-export const verifyCourse = (course: import('./courses.ts').Course, picks: readonly (number | null)[]) =>
-  verifyLesson(course.id, course.questions, picks, examPost)
+// Retain only the learner's own selections in memory, bound to this save object.
+// A new account can adopt that very same save. Loading another account replaces it.
+type Course = import('./courses.ts').Course
+const pending = new WeakMap<ReturnType<typeof getSave>, Map<SkillId, () => Promise<boolean>>>()
+export function verifyCourse(course: Course, picks: readonly (number | null)[]) {
+  const owner = getSave()
+  const attempts = pending.get(owner) ?? new Map()
+  pending.set(owner, attempts)
+  const actual = [...picks]
+  let active: Promise<boolean> | undefined
+  const retry = async () => {
+    if (getSave() !== owner || !owner.skills[course.id]?.passed) return false
+    if (active) return active
+    active = verifyLesson(course.id, course.questions, actual, (op, body) =>
+      getSave() === owner ? examPost(op, body) : Promise.resolve({ ok: false, j: {} }))
+    try {
+      const ok = await active
+      if (ok && attempts.get(course.id) === retry) attempts.delete(course.id)
+      return ok
+    } finally { active = undefined }
+  }
+  attempts.set(course.id, retry)
+  return owner.username && owner.username !== 'guest' ? retry() : Promise.resolve(false)
+}
+export const pendingLesson = (id: SkillId) => pending.get(getSave())?.get(id)
 
 async function voucher(body: Record<string, unknown>): Promise<Record<string, unknown>> {
   const auth = await authHeaders()
@@ -119,10 +142,10 @@ export function renderMint(root: HTMLElement, course: SkillId, certId: string): 
   root.removeAttribute('style')
   root.classList.add('gd-mint')
   const head = el('div', '', 'gm-head')
-  const title = el('p', 'Mint as NFT on Base', 'gm-title')
+  const title = el('p', 'Make this permanent', 'gm-title')
   const seal = el('span', 'Soulbound · no money value', 'gm-seal')
   head.append(title, seal)
-  const note = el('p', 'Keep your verified certificate in your game wallet on Base. Minting is optional. The certificate cannot be sold or transferred.', 'gm-note')
+  const note = el('p', 'Mint to your game wallet on Base. You pay the network fee. This optional certificate cannot be sold or transferred.', 'gm-note')
   const more = el('details', '', 'gm-more')
   const sum = el('summary', 'Fees and what goes on-chain')
   more.append(sum, el('p', 'You pay the network fee yourself, usually a few cents in ETH on Base. Your name, @username, course and issue time become public on-chain. One certificate per course.'))
@@ -198,8 +221,15 @@ export function renderMint(root: HTMLElement, course: SkillId, certId: string): 
       return true
     }
     if (!pass?.ok) { set('Could not verify your lesson. Try again.', btn('Retry', again)); return false }
+    const retry = pendingLesson(course)
+    if (retry) {
+      if (await retry().catch(() => false)) return true
+      set('Could not sync the decisions you made. Retry when connected.', btn('Retry sync', again))
+      return false
+    }
+    // Only old local completions without either a server pass or the original choices.
     const ticket = await takeExam(course, examPost)
-    if (!ticket) { set('Minting needs a pass on the short certificate exam (graded on the server, not on this device). Take it when you are ready.', btn('Take the exam', again)); return false }
+    if (!ticket) { set('This device has an earlier local result. Confirm the lesson decisions once for a server record.', btn('Confirm lesson', again)); return false }
     return true
   }
 

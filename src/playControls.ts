@@ -1,37 +1,91 @@
 import './playControls.css'
 
-let ready = false
+// Route preference only. Never use this to grant permissions, rewards or account access.
+type Path = 'junior' | 'teen' | 'city'
+function pathKey() {
+  try {
+    const id = localStorage.getItem('gd.privy.userId')
+    const near = localStorage.getItem('gd.near.account')
+    return id ? 'gd.path.' + id : near ? 'gd.path.near:' + near : null
+  } catch { return null }
+}
+function savedPath(key: string | null) {
+  try {
+    const path = key && localStorage.getItem(key)
+    return path === 'junior' || path === 'teen' || path === 'city' ? path : null
+  } catch { return null }
+}
+function remember(key: string | null, path: Path) {
+  try { if (key) localStorage.setItem(key, path) } catch { /* storage unavailable */ }
+}
+let guestCity = false
+// A guest can choose the adult path immediately before signing in. An existing
+// account preference always wins, including Junior and Teen Campus.
+window.addEventListener('gd-auth-changed', () => {
+  const key = pathKey()
+  if (guestCity && key && !savedPath(key)) remember(key, 'city')
+  if (key) guestCity = false
+})
+window.addEventListener('storage', e => {
+  if (!e.key || e.key === 'gd.privy.userId' || e.key === 'gd.near.account') guestCity = false
+})
+
 let choosing: Promise<boolean> | undefined
-export function chooseAge():Promise<boolean> {
-  if (ready) return Promise.resolve(true)
+export function chooseAge(change = false): Promise<boolean> {
   if (choosing) return choosing
-  choosing = new Promise<boolean>(resolve => {
+  const key = pathKey()
+  const saved = change ? null : savedPath(key)
+  if (saved === 'city' || (!change && !key && guestCity)) return Promise.resolve(true)
+  choosing = openPath(key, saved).finally(() => { choosing = undefined })
+  return choosing
+}
+async function openPath(key: string | null, saved: Path | null): Promise<boolean> {
+  if (saved && saved !== 'city') {
+    try {
+      const { juniorCampus } = await import('./juniorCampus.ts')
+      if (pathKey() === key) juniorCampus(saved === 'teen')
+      return false
+    } catch { /* Offer a retry if the Campus chunk could not load. */ }
+  }
+  return new Promise<boolean>(resolve => {
+    let enter = false
     const card = document.createElement('dialog')
     card.id = 'age-choice'
     card.setAttribute('aria-labelledby','age-label')
-    card.innerHTML = '<small>GRIND DISTRICT</small><h2 id="age-label">How old are you?</h2><p>Choose a path for this visit. No birthday needed.</p>'
-    const action=(label:string,run:()=>void)=>{
-      const b=document.createElement('button')
-      b.type='button'
-      b.textContent=label
-      b.onclick=run
+    card.innerHTML = '<small>GRIND DISTRICT</small><h2 id="age-label">How old are you?</h2><p></p>'
+    const note = card.querySelector('p')!
+    note.textContent = key ? 'We’ll remember this path for your account on this device. Change it under More.' : 'Choose a path for this visit. No birthday needed.'
+    const action = (label: string, run: () => void) => {
+      const b = document.createElement('button')
+      b.type = 'button'
+      b.textContent = label
+      b.onclick = run
       card.append(b)
     }
-    const trail=async(teen:boolean)=>{
+    const trail = async (path: 'junior' | 'teen') => {
       try {
-        const {juniorCampus}=await import('./juniorCampus.ts')
-        if(card.open){card.close();juniorCampus(teen)}
-      } catch {card.querySelector('p')!.textContent='Could not load Campus. Check your connection and try again.'}
+        const { juniorCampus } = await import('./juniorCampus.ts')
+        if (!card.open || pathKey() !== key) return
+        juniorCampus(path === 'teen')
+        remember(key, path)
+        card.close()
+      } catch { note.textContent = 'Could not load Campus. Check your connection and try again.' }
     }
-    action('Under 13 · Junior Campus',()=>void trail(false))
-    action('13–17 · Teen Campus',()=>void trail(true))
-    action('18+ · Full city',()=>{ready=true;card.close()})
-    action('Back',()=>card.close())
-    card.onclose=()=>{card.remove();choosing=undefined;resolve(ready)}
+    action('Under 13 · Junior Campus', () => void trail('junior'))
+    action('13–17 · Teen Campus', () => void trail('teen'))
+    action('18+ · Full city', () => {
+      if (key === pathKey()) {
+        remember(key, 'city')
+        guestCity = !key
+        enter = true
+      }
+      card.close()
+    })
+    action('Back', () => card.close())
+    card.onclose = () => { card.remove(); resolve(enter && key === pathKey()) }
     document.body.append(card)
     card.showModal()
   })
-  return choosing
 }
 
 let transparency=10

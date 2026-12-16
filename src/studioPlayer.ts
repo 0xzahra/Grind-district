@@ -1,3 +1,5 @@
+import { lessonActions } from './lessonActions.ts'
+import { nextLesson, nextLessonLink } from './lessonSequence.ts'
 import { clipControls } from './clipControls.ts'
 import { practiceLinks } from './lessonLinks.ts'
 import './studio.css'
@@ -45,8 +47,9 @@ export function studio(f:Film,o:Options){
  const exit=(fn:()=>void)=>{stop();fn()}
  const top=()=>{
   const nav=node('div','st-nav')
-  nav.append(btn(o.finish?'‹ Path':'‹ City',()=>exit(o.back)),node('span','st-title',f.title),btn('Exit',()=>exit(o.leave)))
-  nav.lastElementChild!.setAttribute('aria-label','Exit lesson')
+  if(o.finish)nav.append(btn('‹ Path',()=>exit(o.back)))
+  nav.append(node('span','st-title',f.title),btn(o.finish?'Exit':'City',()=>exit(o.leave)))
+  nav.lastElementChild!.setAttribute('aria-label',o.finish?'Exit lesson':'Visit the city')
   root.append(nav)
   const meter=node('div','st-meter')
   f.beats.forEach((_,j)=>meter.append(node('i',i>j?'done':i===j?'current':'')))
@@ -54,7 +57,7 @@ export function studio(f:Film,o:Options){
   return meter.querySelector<HTMLElement>('.current')!
  }
  const status=node('div','st-status');status.setAttribute('role','status')
- function social(){
+ function social(parent:HTMLElement=root){
   if(o.junior)return
   const row=node('div','st-social')
   row.append(btn('Share',async()=>{
@@ -63,7 +66,7 @@ export function studio(f:Film,o:Options){
    if(navigator.share)try{await navigator.share({title:f.title,url});return}catch(e){if((e as Error).name==='AbortError')return}
    try{await navigator.clipboard.writeText(url);status.textContent='Clip link copied'}catch{const a=node('input');a.readOnly=true;a.value=url;status.replaceChildren(a);a.select()}
   }),btn('Download',()=>{pause();downloadLesson({...f,draw:(g,t,k)=>illustrate(g,f.beats[k]!,t,k)})}))
-  root.append(row,status)
+  parent.append(row,status)
  }
  let pause=()=>{}
  function end(){
@@ -72,12 +75,17 @@ export function studio(f:Film,o:Options){
   const panel=node('div','st-panel')
   panel.append(node('small','',f.id==='challenge'?'Campus Challenge':'Your takeaway'),node('h3','',f.title),node('p','',f.beats.find(b=>b.level.endsWith('Advanced'))?.text??f.beats.at(-1)!.text))
   panel.append(node('strong','',picks.filter(n=>n>=0).length+' / '+picks.length+' decisions solved'))
-  if(missing>=0)panel.append(btn('Try skipped decisions',()=>{skipped.clear();retryOnly=true;check(missing)},'st-go'))
+  if(!o.finish){
+   const link=nextLessonLink(f.id)
+   panel.append(node('small','','Up next · '+nextLesson(f.id).title),link)
+   next=()=>link.click()
+  }
+  if(missing>=0)panel.append(btn('Try skipped decisions',()=>{skipped.clear();retryOnly=true;check(missing)},o.finish?'st-go':''))
   if(o.junior&&missing<0)panel.append(node('strong','','★ Stop complete'))
   if(o.onward)panel.append(btn(o.junior?'Next stop ↑':'Next lesson ↑',o.onward,'st-go'))
   if(o.certificate)panel.append(btn('View certificate',()=>exit(o.certificate!),'st-go'))
-  if(!o.finish&&f.course)panel.append(node('p','st-note','Practice here is private. Complete the lesson in Campus to add it to your CV.'))
-  panel.append(btn(o.finish?'Your path':'Open the city',o.back),btn('Replay lesson',()=>{picks.fill(-1);skipped.clear();retryOnly=false;paint(0)}))
+  if(o.finish)panel.append(btn('Your path',o.back))
+  panel.append(btn('Replay lesson',()=>{picks.fill(-1);skipped.clear();retryOnly=false;paint(0)}))
   root.append(panel);social()
   if(o.finish&&!o.junior)root.append(practiceLinks(f.id,()=>exit(o.leave)))
   if(o.finish&&(missing<0||f.beats[f.anchors[missing]!]!.level==='INTERLUDE'))o.finish(picks,missed)
@@ -159,7 +167,7 @@ export function studio(f:Film,o:Options){
    draw()
   }
   const controls=node('div','st-controls')
-  back=()=>{replay=-1;if(i>0)paint(i-1);else exit(o.back)}
+  back=()=>{replay=-1;if(i>0)paint(i-1);else if(o.finish)exit(o.back);else paint(0)}
   next=()=>{if(replay>=0){const q=replay;replay=-1;check(q)}else advance()}
   const toggle=btn('',()=>{paused=!paused;sync()})
   const voice=btn('',()=>{sound=!sound;put('gd.lessonVoice',sound?'on':'off');if(sound){status.replaceChildren();paused=false;audio.currentTime=0;elapsed=0}sync()})
@@ -181,7 +189,10 @@ export function studio(f:Film,o:Options){
   const skip=btn(replay>=0?'Retry':i===f.beats.length-1?'Finish ↑':'Next ↑',next,'st-go')
   controls.append(btn('‹',back),toggle,voice,skip)
   controls.firstElementChild!.setAttribute('aria-label','Previous clip')
-  root.append(transport.row,controls);social()
+  if(!o.finish&&i===0)(controls.firstElementChild as HTMLButtonElement).disabled=true
+  root.append(transport.row,controls)
+  const tools=o.junior?root:lessonActions(root,pause)
+  social(tools)
   const foot=node('div','st-foot')
   if(o.finish && !o.junior){
    const links=practiceLinks(f.id,()=>exit(o.leave))
@@ -190,6 +201,7 @@ export function studio(f:Film,o:Options){
   }
   if(o.group)foot.append(btn('Group',()=>exit(()=>o.group!(()=>paint(i)))))
   if(o.onward&&!o.junior)foot.append(btn('Next lesson',()=>exit(o.onward!)))
+  if(!o.finish&&i===f.beats.length-1)root.append(nextLessonLink(f.id))
   if(o.certificate)foot.append(btn('Certificate',()=>exit(o.certificate!)))
   const details=node('details','st-more');details.append(node('summary','','Notes'),node('p','',f.sources),...(beat.level==='LIFE SKILLS'?[]:[node('p','','Practice only. No financial advice.')]))
   details.ontoggle=()=>{if(details.open)pause()}
@@ -198,7 +210,7 @@ export function studio(f:Film,o:Options){
   }
   if(o.ask)details.append(o.ask)
   if(!o.junior)foot.append(details)
-  root.append(foot)
+  if(foot.childElementCount)tools.append(foot)
   scene.onclick=()=>toggle.click()
   function tick(now:number){
    if(epoch!==my||paused||!root.isConnected)return

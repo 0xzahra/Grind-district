@@ -413,7 +413,7 @@ export function setName(name: string): { ok: true } | { ok: false; error: string
 /** Bind this device's save to a signed-in account (Privy or NEAR).
  *  Order: server save → this account's own slot → fresh save.
  *  Never silently adopt another player's local/legacy SAVE_KEY into a new login. */
-export function adoptAccount(privyUserId: string, handle: string, serverSave?: unknown): 'migrated' | 'kept' | 'server' | 'fresh' {
+export function adoptAccount(privyUserId: string, handle: string, serverSave?: unknown, firstClaim = false): 'migrated' | 'kept' | 'server' | 'fresh' {
   const before = slotKey()
   const prevUser = (() => { try { return localStorage.getItem('gd.privy.userId') } catch { return null } })()
   localStorage.setItem('gd.privy.userId', privyUserId)
@@ -429,7 +429,7 @@ export function adoptAccount(privyUserId: string, handle: string, serverSave?: u
   if (outcome === 'fresh') {
     // Only carry the in-memory guest save if it is truly unbound guest progress on this device
     // (no username yet, and we were not already on a different Privy/NEAR account).
-    const guestCarry = !save.username && !save.signedUp && (!prevUser || prevUser === privyUserId) && before !== after
+    const guestCarry = firstClaim && !save.username && !save.signedUp && !prevUser && before !== after
     if (guestCarry && (save.xp > 0 || save.ledger > 0 || save.activities.length > 0)) {
       outcome = 'migrated'
     } else {
@@ -460,6 +460,10 @@ export function adoptAccount(privyUserId: string, handle: string, serverSave?: u
   applyStarts()
   persist()
   emit()
+  if (outcome === 'migrated') {
+    // Consume the unbound guest copy only after the account slot has been saved.
+    try { if (localStorage.getItem(after)) localStorage.removeItem(before) } catch { /* storage unavailable */ }
+  }
   return outcome
 }
 export const isAccountBound = () => !!localStorage.getItem('gd.privy.userId') && !!localStorage.getItem('gd.privy.username')

@@ -17,6 +17,7 @@ export type PublicStats = {
   agentsRegistered: number
   agentsOnline: number
   mintsBase: number
+  baseSource: 'rpc' | 'events' | 'unavailable'
   mintsNear: number
   mintsNearNetwork: 'testnet' | 'mainnet'
   walletConnections: number
@@ -50,9 +51,9 @@ const FETCH_MS = 2_500
 
 type Cache<T> = { at: number; value: T }
 let statsCache: Cache<PublicStats> | null = null
-let mintCache: Cache<{ base: number; near: number; network: 'testnet' | 'mainnet'; from: 'rpc' | 'events' }> | null = null
+let mintCache: Cache<{ base: number; near: number; network: 'testnet' | 'mainnet'; baseSource: 'rpc' | 'events' | 'unavailable'; from: 'rpc' | 'events' }> | null = null
 let privyCache: Cache<{ users: number; wallets: number; game: number; own: number } | null> | null = null
-type Learning = { learners: number; lessonsPassed: number; certificates: number; returning7d: number }
+type Learning = { learners: number; lessonsPassed: number; certificates?: number; returning7d: number }
 let learnCache: Cache<Learning | null> | null = null
 
 /** Learning numbers from the synced saves, the certificate records and the visit events. Cached five minutes. */
@@ -76,7 +77,7 @@ async function learningStats(db: SupabaseClient): Promise<Learning | null> {
     const seen = Date.parse(String(row.updated_at ?? '')), made = joined.get(String(row.privy_user_id ?? ''))
     if (Number.isFinite(seen) && made !== undefined && seen >= weekAgo && lagosDayStart(seen) !== lagosDayStart(made)) returning7d += 1
   }
-  const value = { learners, lessonsPassed, certificates: count(certs), returning7d }
+  const value = { learners, lessonsPassed, ...(certs.error || certs.count == null ? {} : { certificates: certs.count }), returning7d }
   learnCache = { at: Date.now(), value }
   return value
 }
@@ -176,7 +177,7 @@ async function uniqueActiveToday(db: SupabaseClient, since: string): Promise<num
   return new Set((r.data ?? []).map((row) => String((row as { anon_id?: string }).anon_id ?? '')).filter(Boolean)).size
 }
 
-async function mintEventsByChain(db: SupabaseClient): Promise<{ base: number; near: number }> {
+async function mintEventsByChain(db: SupabaseClient): Promise<{ base: number; near: number; available: boolean }> {
   const r = await db.from('events').select('props').eq('name', 'cert_minted').limit(5000)
   let base = 0, near = 0
   for (const row of r.data ?? []) {
@@ -184,7 +185,7 @@ async function mintEventsByChain(db: SupabaseClient): Promise<{ base: number; ne
     if (chain === 'base') base += 1
     else if (chain === 'near') near += 1
   }
-  return { base, near }
+  return { base, near, available: !r.error && !!r.data }
 }
 
 async function timeout<T>(p: Promise<T>, ms: number): Promise<T | null> {
@@ -226,7 +227,7 @@ async function nearTotalSupply(contract: string): Promise<number | null> {
   }
 }
 
-async function chainMints(db: SupabaseClient): Promise<{ base: number; near: number; network: 'testnet' | 'mainnet'; from: 'rpc' | 'events' }> {
+async function chainMints(db: SupabaseClient): Promise<{ base: number; near: number; network: 'testnet' | 'mainnet'; baseSource: 'rpc' | 'events' | 'unavailable'; from: 'rpc' | 'events' }> {
   if (mintCache && Date.now() - mintCache.at < SLOW_TTL_MS) return mintCache.value
   const baseAddr = (process.env.VITE_CERT_NFT_BASE ?? '').trim()
   const nearId = (process.env.VITE_CERT_NFT_NEAR ?? '').trim()
@@ -239,6 +240,7 @@ async function chainMints(db: SupabaseClient): Promise<{ base: number; near: num
   // On-chain is the source of truth. Event counts are only a fallback when an RPC read fails, never added on top.
   const value = {
     base: rpcBase ?? ev.base,
+    baseSource: (rpcBase != null ? 'rpc' : ev.available ? 'events' : 'unavailable') as PublicStats['baseSource'],
     near: rpcNear ?? ev.near,
     network,
     from: (rpcBase == null && rpcNear == null ? 'events' : 'rpc') as 'rpc' | 'events',
@@ -351,6 +353,7 @@ export async function collectPublicStats(): Promise<PublicStats | { error: strin
     agentsRegistered: count(agentsRegistered),
     agentsOnline: count(agentsOnline),
     mintsBase: mints.base,
+    baseSource: mints.baseSource,
     mintsNear: mints.near,
     mintsNearNetwork: mints.network,
     walletConnections,

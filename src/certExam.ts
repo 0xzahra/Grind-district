@@ -6,11 +6,15 @@ import { SKILL_META, type SkillId } from './logic.ts'
 type Post = (op: 'cert-exam' | 'cert-grade', body: Record<string, unknown>) => Promise<{ ok: boolean; j: Record<string, unknown> }>
 type Paper = { token: string; seconds: number; passMark: number; questions: Array<{ prompt: string; choices: string[] }> }
 
+// The server also binds tickets to a player. Never reuse a cached ticket across logins.
+const keyFor = (course: SkillId) => {
+  try { return JSON.stringify([localStorage.getItem('gd.privy.userId'), course]) } catch { return course }
+}
 const held = new Map<string, { ticket: string; until: number }>()
 
 /** A pass ticket already earned for this course in the last 25 minutes, if any. */
 export const heldTicket = (course: SkillId): string | null => {
-  const h = held.get(course)
+  const h = held.get(keyFor(course))
   return h && h.until > Date.now() ? h.ticket : null
 }
 
@@ -47,7 +51,7 @@ export async function verifyLesson(course: SkillId, questions: Paper['questions'
 }
 
 export function rememberPass(course: SkillId, ticket: string) {
-  held.set(course, { ticket, until: Date.now() + 25 * 60 * 1000 })
+  held.set(keyFor(course), { ticket, until: Date.now() + 25 * 60 * 1000 })
 }
 
 /** Run the exam. Resolves with a pass ticket, or null if the player closes it or does not pass. */

@@ -65,9 +65,6 @@ export async function paintCertificate(course: SkillId, data = certData(course))
   return c
 }
 
-// Kept, switched off (Zahra, 7 Dec): the "Keep this certificate" account prompt. Guests are not pushed to sign in here.
-const SHOW_KEEP_PROMPT = false
-
 export async function openCertificate(course: SkillId, opts: { first?: boolean; verify?: Promise<boolean> } = {}): Promise<void> {
   try { localStorage.setItem('gd.certSeen', '1') } catch { /* private mode */ }
   journeyStep('cv_seen', { via: 'certificate' })
@@ -100,10 +97,17 @@ export async function openCertificate(course: SkillId, opts: { first?: boolean; 
   show()
   // The share link names the server's record of this certificate; it is fetched (issued on first ask) here.
   let link = ''
+  const owner = getSave()
   const fetchServer = async () => {
+    if (getSave() !== owner) { dlg.remove(); return }
     share.disabled = true
     share.textContent = 'Preparing link…'
-    if (opts.verify) await opts.verify
+    if (opts.verify) {
+      await opts.verify
+      opts.verify = undefined
+    } else {
+      await import('./certMint.ts').then(m => m.pendingLesson(course)?.()).catch(() => false)
+    }
     if (!dlg.isConnected) return
     const r = await import('./certMint.ts').then((m) => m.serverCert(course, id)).catch(() => ({ error: 'Could not reach Grind District' }))
     if (!dlg.isConnected) return
@@ -119,9 +123,11 @@ export async function openCertificate(course: SkillId, opts: { first?: boolean; 
     } else if ('exam' in r && r.exam) {
       // The share link needs a pass on the short exam graded on the server (taken once per course).
       link = ''
-      share.textContent = 'Take the exam for a share link'
+      const retry = (await import('./certMint.ts')).pendingLesson(course)
+      share.textContent = retry ? 'Retry syncing decisions' : 'Confirm earlier lesson for a link'
       share.title = r.error
       share.onclick = async () => {
+        if (retry) return void fetchServer()
         const passed = await import('./certMint.ts').then((m) => m.certExam(course)).catch(() => false)
         share.onclick = onShare
         if (passed) void fetchServer()
@@ -187,12 +193,12 @@ export async function openCertificate(course: SkillId, opts: { first?: boolean; 
   const guest = (() => { try { return !(localStorage.getItem('gd.privy.username') || localStorage.getItem('gd.privy.userId') || localStorage.getItem('gd.near.account')) } catch { return false } })()
   const keep = document.createElement('div')
   keep.className = 'cert-keep'
-  if (SHOW_KEEP_PROMPT && opts.first && guest) {
-    const t = document.createElement('strong'); t.textContent = 'Keep this certificate'
-    const d = document.createElement('p'); d.textContent = 'Create a free account with your email or a passkey so it stays yours on any device.'
+  if (guest) {
+    const t = document.createElement('strong'); t.textContent = 'Make this permanent'
+    const d = document.createElement('p'); d.textContent = 'Create a free account to save your guest CV. An existing account opens its own progress.'
     const row = document.createElement('div'); row.className = 'cert-keep-row'
     const go = document.createElement('button'); go.type = 'button'; go.className = 'primary'; go.textContent = 'Create free account'
-    go.onclick = () => { void import('./login.ts').then((m) => m.openLogin('Create an account to keep your first certificate.', 'signup')) }
+    go.onclick = () => { dlg.remove(); void import('./login.ts').then((m) => m.openLogin('Create an account to keep your first certificate.', 'signup')) }
     const no = document.createElement('button'); no.type = 'button'; no.className = 'ghost'; no.textContent = 'Not now'
     no.onclick = () => keep.remove()
     row.append(go, no)
@@ -204,7 +210,11 @@ export async function openCertificate(course: SkillId, opts: { first?: boolean; 
   dlg.append(...(opts.first ? [lead] : []), ...(keep.childElementCount ? [keep] : []), wrap, meta, mint, share, nets, save, close)
   document.body.append(dlg)
   if (opts.first) certConfetti(wrap)
-  void fetchServer()
+  if (guest) {
+    share.hidden = nets.hidden = true
+    share.remove()
+    nets.remove()
+  } else void fetchServer()
 }
 
 export function passedCount(): number {

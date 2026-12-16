@@ -2,11 +2,13 @@
 
 <h1 align="center">Grind District: Game Design Document</h1>
 
-<p align="center"><b>Version 3.2.1 · 16 December 2026</b><br>
+<p align="center"><b>Version 3.3.0 · 16 December 2026</b><br>
 City · Career · Skills · CV<br>
 <a href="https://www.grinddistrict.app">www.grinddistrict.app</a> · free, in the browser, phone or desktop</p>
 
 **Changelog**
+
+- **3.3.0 — 16 December 2026 · lesson-art.** Adult guests can finish a lesson before choosing an account. A fresh signup can keep the current guest save. Existing saves take priority. The server checks lesson decisions for certificate links and optional Base minting. Old local results without recorded answers need confirmation. More lets signed-in players revisit their age path on this device. Lesson tools group secondary controls. Downloads use one narration timeline and end with the next lesson. Stats separates issued certificates, synced passes and Base mints.
 
 - **3.2.1 — 16 December 2026.** The sun beside More switches the opening and menus to light mode. The moon returns to dark mode. The music button plays or pauses the same track, retaining its position within the session. Both preferences use Settings and persist on this device where storage is available. City lighting stays independent. More now labels the sample certificate correctly.
 
@@ -59,7 +61,7 @@ City · Career · Skills · CV<br>
 | **Platform** | Web browser on phones and desktops. No install. |
 | **Audience** | People new to crypto ("Normies") and people already in it ("Homies") who want proof of skill. Ages 16+, mobile-first, with emerging markets in mind. |
 | **Business model** | Free to play. Optional premium cosmetics and paid ranks, bought with in-game balance; paid ranks need a real top-up first (USDC or ETH on Base). No pay-to-win: lessons, certificates and the CV are always free. |
-| **Status** | Live at grinddistrict.app. Certificates are minted on Base mainnet only, after a server-graded exam. Certificates minted on NEAR earlier are shown read-only (legacy). |
+| **Status** | Live at grinddistrict.app. Certificates are minted on Base mainnet only, after server verification of the course decisions. Certificates minted on NEAR earlier are shown read-only (legacy). |
 
 **One-line pitch.** Everyone starts at zero as a Shrimp. Walk the city, learn one minute at a time with Zahra, work a job, trade with practice money, and climb to Whale. Leave with a CV, certificates and NFTs that do something.
 
@@ -113,7 +115,7 @@ flowchart LR
 1. **Choose an age group.** Under 13 opens Junior Campus and ages 13–17 open Teen Campus. Adults can enter the full city as guests. Choosing a path needs no birth date.
 2. **Find Campus.** In the full city, players with no passed lessons see **Start your first lesson** and **How the internet works**. The arrow and distance guide the walk outdoors. Tap **Go** to take the existing shortcut to Campus. Zahra’s welcome tour remains available in Settings.
 3. **First lesson.** The first Campus lesson is *What the internet is*. Move through its illustrated clips, then try the decision. The existing lesson player handles playback, practice and retries.
-4. **After a pass.** The next steps point to the CV and certificate. Onchain minting is optional and has a separate assessment.
+4. **After a pass.** The next steps point to the CV and certificate. Optional Base minting reuses the recorded pass.
 
 *Earlier title and onboarding screens, retained for comparison.*
 
@@ -370,7 +372,7 @@ Nothing is rolled when you press a button: a visit is fixed by the resident, the
 
 - **CV.** A professional, printable CV built from what you completed: profile, experience (job and practical tracks), education and certifications (the five-module Web3 Foundations Programme and specialist courses), skills. No ranks or XP on it. Download as PDF; share a public page at `/cv/<username>`.
 - **Certificates.** A premium certificate for every pass, each with a public page at `/cert/<id>` and an image for sharing. In the game it shows as a 3D card that tilts, with a foil sheen, a seal and a short confetti burst on the first one.
-- **Minting starts with a short exam graded on the server**: the course's own checks, shuffled and timed by the server, three in four to pass. A pass returns a signed 30-minute ticket and a mint voucher is refused without it, so editing a save cannot produce a certificate. The exam is open-book, not proctored. The mint screen then lists every live chain.
+- **Minting reuses a server-graded pass.** The server checks the choices from the lesson and signs a short-lived ticket. A recorded pass can renew that ticket. The wallet confirms the network fee before minting. Historical local results without saved choices need one confirmation.
 - **Certificate NFTs (Base only).** A passed course can be minted as a **soulbound ERC-721 NFT** on Base mainnet (`0xBEC44b497b5D4696644A5ad581804476CB20808f`), one per username and course; the player pays gas. There is no chain picker. Certificates minted on NEAR earlier stay visible read-only, labelled legacy. The earlier contracts on Arbitrum, OP Mainnet, Robinhood Chain, Polygon and BNB Chain are retired, and the Solana devnet record is no longer written. Routing notes: [`docs/archive/multichain-router.md`](archive/multichain-router.md).
 - **NFTs that do something.** The game reads each certificate back from the chain (never from local data) and then:
   - marks the course **Verified** on that chain, with the token or explorer link, on the CV, the certificate list and the profile nameplate;

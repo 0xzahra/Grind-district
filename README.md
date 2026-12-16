@@ -14,9 +14,9 @@ Check real Solana tokens for rug pull risks at the safety desk and practise with
 | --- | --- | --- |
 | Solana safety desk | [Trade → Chains → Solana](src/solDesk.ts) | Check mint and freeze authority alongside [CoinGecko pool data](api/_cgSolana.ts). |
 | Campus | [Check a Solana token](src/courses.ts) | Pass a lesson to earn a shareable CV and a certificate. |
-| Base certificate | [`0xBEC44b497b5D4696644A5ad581804476CB20808f`](https://basescan.org/address/0xBEC44b497b5D4696644A5ad581804476CB20808f) | Deployed on Base mainnet, 0 mints as of 13 December 2026. |
+| Base certificate | [`0xBEC44b497b5D4696644A5ad581804476CB20808f`](https://basescan.org/address/0xBEC44b497b5D4696644A5ad581804476CB20808f) | Base mainnet · [public totals](https://www.grinddistrict.app/stats.html). Earlier NEAR records are read-only. |
 
-**Known limitations.** Trades use practice money only. A risk score cannot guarantee safety. Optional minting requires a separate [server-graded exam](api/_certExam.ts) and a network fee. The 3D view requires WebGL. If it fails, [open the demo](https://www.grinddistrict.app/demo).
+**Known limitations.** Trades use practice money only. A risk score cannot guarantee safety. The [server grades lesson decisions](api/_certExam.ts). A recorded pass can be reused for optional minting through the game wallet. The player pays the Base network fee. Older local results with no saved decisions may need confirmation. The 3D view requires WebGL. If it fails, [open the demo](https://www.grinddistrict.app/demo).
 
 ## Run locally
 

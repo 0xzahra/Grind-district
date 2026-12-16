@@ -66,3 +66,9 @@ html body #sheet .sheet-card:has(.studio)>.stack{padding:0!important;margin:0!im
 .studio .st-actions button{flex:1}
 .studio .st-foot{gap:10px}
 .studio .st-controls button:last-child{flex:2}
+
+.studio .st-tools>summary {list-style:none;display:flex;justify-content:center;align-items:center;gap:8px;min-height:44px;color:#ccebe4!important;cursor:pointer}
+.studio .st-tools>summary::after {content:'⌄';font-size:18px}
+.studio .st-tools[open]>summary::after {transform:rotate(180deg)}
+.studio .st-tools[open] {padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.studio .st-tools>summary:focus-visible {outline:2px solid #ffe498}

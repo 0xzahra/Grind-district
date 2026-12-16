@@ -214,16 +214,29 @@ export function openLogin(notice = '', mode: LoginMode = 'signin'): void {
   const bind = async (token: string | null, j: { username?: string | null; userId?: string; save?: unknown }, nearProof?: unknown, opts?: { firstClaim?: boolean }) => {
     if (!j.userId || !j.username) return false
     localStorage.setItem(CLAIMED_KEY, j.username)
-    localStorage.setItem('gd.privy.userId', j.userId)
     if (j.userId.startsWith('near:')) localStorage.setItem(NEAR_KEY, j.userId.slice(5))
     const via = j.userId.startsWith('near:') ? 'near' : 'privy'
     // Counts only: via is "near" or "privy", never an id, email or name.
     if (opts?.firstClaim) track('account_created', { via })
     track('sign_in', { via })
     void flushTracking()
-    const { adoptAccount, holdNearProof } = await import('./state.ts')
+    const { adoptAccount, holdNearProof, getSave } = await import('./state.ts')
     if (nearProof) holdNearProof(nearProof)
-    const how = adoptAccount(j.userId, j.username, j.save ?? undefined)
+    const how = adoptAccount(j.userId, j.username, j.save ?? undefined, !!opts?.firstClaim)
+    if (how === 'migrated') {
+      // Never copy a guest result into an existing account or repay a lesson.
+      const owner = getSave()
+      const courses = Object.keys(owner.skills) as import('./logic.ts').SkillId[]
+      if (courses.length) void import('./certMint.ts').then(async m => {
+        for (const id of courses) {
+          if (getSave() !== owner) break
+          if (await m.pendingLesson(id)?.() && getSave() === owner) {
+            const certs = await import('./certs.ts')
+            if (getSave() === owner) await m.serverCert(id, certs.certId(id))
+          }
+        }
+      }).catch(() => { /* Reopening a certificate retries sync. */ })
+    }
     // The account's needs, Grind Pass, season, makeup kit and wardrobe come back with its save (extras.ts).
     try { (await import('./extras.ts')).applyExtras(j.save, j.userId) } catch { /* the save itself is loaded */ }
     // A returning account already has its look in its save: the join-time creator is only for brand-new accounts
@@ -343,7 +356,6 @@ export function openLogin(notice = '', mode: LoginMode = 'signin'): void {
     if (!r || !r.ok) { body.replaceChildren(el('p', (j as { error?: string }).error ?? 'Could not reach the server. Try again.', 'muted')); return }
     if (!j.username) {
       localStorage.removeItem(CLAIMED_KEY)
-      if (j.userId) localStorage.setItem('gd.privy.userId', j.userId)
       const draft = readDraft()
       if (draft && USERNAME.test(draft)) {
         body.replaceChildren(el('p', `Claiming @${draft}…`, 'muted'))
@@ -368,7 +380,6 @@ export function openLogin(notice = '', mode: LoginMode = 'signin'): void {
     if (j.dmSession?.token && j.dmSession.exp && j.userId) { try { localStorage.setItem('gd.dm.near.v1', JSON.stringify({ uid: j.userId, token: j.dmSession.token, exp: j.dmSession.exp })) } catch { /* session only */ } }
     if (!j.username) {
       localStorage.removeItem(CLAIMED_KEY)
-      if (j.userId) localStorage.setItem('gd.privy.userId', j.userId)
       const draft = readDraft()
       if (draft && USERNAME.test(draft)) {
         body.replaceChildren(el('p', `Claiming @${draft}…`, 'muted'))

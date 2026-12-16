@@ -1,3 +1,5 @@
+import { lessonActions } from '../lessonActions.ts'
+import { nextLesson, nextLessonLink } from '../lessonSequence.ts'
 import { clipControls } from '../clipControls.ts'
 import { practiceLinks } from '../lessonLinks.ts'
 import './studio.css'
@@ -35,8 +37,9 @@ export function studio(o:Options){
  const exit=(fn:()=>void)=>{stop();fn()}
  const top=()=>{
   const nav=node('div','st-nav')
-  nav.append(btn(o.finish?'‹ Path':'‹ City',()=>exit(o.back)),node('span','st-title',f.title),btn('Exit',()=>exit(o.leave)))
-  nav.lastElementChild!.setAttribute('aria-label','Exit lesson')
+  if(o.finish)nav.append(btn('‹ Path',()=>exit(o.back)))
+  nav.append(node('span','st-title',f.title),btn(o.finish?'Exit':'City',()=>exit(o.leave)))
+  nav.lastElementChild!.setAttribute('aria-label',o.finish?'Exit lesson':'Visit the city')
   root.append(nav)
   const meter=node('div','st-meter')
   f.beats.forEach((_,j)=>meter.append(node('i',i===j?'current':picks[j]!>=0?'done':'')))
@@ -44,7 +47,7 @@ export function studio(o:Options){
   return meter.querySelector<HTMLElement>('.current')!
  }
  const status=node('div','st-status');status.setAttribute('role','status')
- function social(){
+ function social(parent:HTMLElement=root){
   const row=node('div','st-social')
   row.append(btn('Share',async()=>{
    pause()
@@ -52,7 +55,7 @@ export function studio(o:Options){
    if(navigator.share)try{await navigator.share({title:f.beats[i]!.heading,url});return}catch(e){if((e as Error).name==='AbortError')return}
    try{await navigator.clipboard.writeText(url);status.textContent='Clip link copied'}catch{const a=node('input');a.readOnly=true;a.value=url;status.replaceChildren(a);a.select()}
   }),btn('Download',()=>{pause();downloadLesson({...f,draw:(g,t,k)=>illustrate(g,f.beats[k]!,t,k)})}))
-  root.append(row,status)
+  parent.append(row,status)
  }
  let pause=()=>{}
  function end(){
@@ -62,11 +65,16 @@ export function studio(o:Options){
   panel.append(node('small','',missing<0?'Track complete':'Your progress'),node('h3','',f.title),
    node('p','','Write one sentence naming the person you help and what changes for them. Share one example with permission.'))
   panel.append(node('strong','',picks.filter(n=>n>=0).length+' / '+picks.length+' decisions solved'))
-  if(missing>=0)panel.append(btn('Finish remaining clips',()=>{skipped.clear();retryOnly=true;paint(missing)},'st-go'))
+  if(!o.finish){
+   const link=nextLessonLink(f.id)
+   panel.append(node('small','','Up next · '+nextLesson(f.id).title),link)
+   next=()=>link.click()
+  }
+  if(missing>=0)panel.append(btn('Finish remaining clips',()=>{skipped.clear();retryOnly=true;paint(missing)},o.finish?'st-go':''))
 
   if(o.certificate)panel.append(btn('View certificate',()=>exit(o.certificate!),'st-go'))
-  if(!o.finish)panel.append(node('p','st-note','This shared page is for practice. Complete all 14 decisions inside Campus for your certificate and CV line.'))
-  panel.append(btn(o.finish?'Your path':'Open the city',o.back),btn('Replay lesson',()=>{picks.fill(-1);skipped.clear();replay=-1;retryOnly=false;paint(0)}))
+  if(o.finish)panel.append(btn('Your path',o.back))
+  panel.append(btn('Replay lesson',()=>{picks.fill(-1);skipped.clear();replay=-1;retryOnly=false;paint(0)}))
   root.append(panel);social()
   if(o.finish&&!o.junior)root.append(practiceLinks(f.id,()=>exit(o.leave)))
   if(o.finish&&missing<0)o.finish(picks.slice(),missed)
@@ -135,7 +143,7 @@ export function studio(o:Options){
    draw()
   }
   const controls=node('div','st-controls')
-  back=()=>{replay=-1;if(i>0)paint(i-1);else exit(o.back)}
+  back=()=>{replay=-1;if(i>0)paint(i-1);else if(o.finish)exit(o.back);else paint(0)}
   next=()=>{if(replay>=0){const q=replay;replay=-1;check(q)}else advance()}
   const toggle=btn('',()=>{paused=!paused;sync()})
   function sync(){
@@ -148,7 +156,10 @@ export function studio(o:Options){
   const skip=btn(replay>=0?'Retry':skipped.has(i)||picks[i]!>=0?'Next ↑':'Your move',next,'st-go')
   controls.append(btn('‹',back),toggle,skip)
   controls.firstElementChild!.setAttribute('aria-label','Previous clip')
-  root.append(transport.row,controls);social()
+  if(!o.finish&&i===0)(controls.firstElementChild as HTMLButtonElement).disabled=true
+  root.append(transport.row,controls)
+  const tools=o.junior?root:lessonActions(root,pause)
+  social(tools)
   const foot=node('div','st-foot')
   if(o.finish && !o.junior){
    const links=practiceLinks(f.id,()=>exit(o.leave))
@@ -164,9 +175,9 @@ export function studio(o:Options){
   })
   chapters.ontoggle=()=>{if(chapters.open)pause()}
   foot.append(chapters)
-  if(!o.finish)foot.append(btn('Earn on Campus',()=>exit(o.back)))
+  if(!o.finish&&i===f.beats.length-1)root.append(nextLessonLink(f.id))
   if(o.certificate)foot.append(btn('Certificate',()=>exit(o.certificate!)))
-  root.append(foot)
+  if(foot.childElementCount)tools.append(foot)
   scene.onclick=()=>toggle.click()
   function tick(now:number){
    if(epoch!==my||paused||!root.isConnected)return

@@ -8,6 +8,7 @@ export type PublicStats = {
   agentsRegistered: number
   agentsOnline: number
   mintsBase: number
+  baseSource?: 'rpc' | 'events' | 'unavailable'
   mintsNear: number
   mintsNearNetwork: 'testnet' | 'mainnet'
   walletConnections: number
@@ -116,7 +117,7 @@ export function chainHonest(st: PublicStats): { minted: number; testMints: numbe
 export function statsCard(st: PublicStats | null, onlineNow: number): StatCard {
   const k = kfmt
   if (!st) return { online: k(onlineNow), hero: [], sections: [], note: 'The city\'s numbers could not load just now. They come back in a moment.' }
-  const hero: StatTile[] = [{ label: 'Players', value: k(st.registered) }, { label: 'Courses passed', value: k(st.lessonsPassed) }, { label: 'Certificates', value: k(st.certificates) }]
+  const hero: StatTile[] = [{ label: 'Players', value: k(st.registered) }, { label: 'Courses passed', value: k(st.lessonsPassed) }, { label: 'Certificates issued', value: k(st.certificates) }]
   const sections: StatCard['sections'] = []
   const city: StatTile[] = []
   if (typeof st.visitorsAll === 'number') city.push({ label: 'Visitors', value: k(st.visitorsAll), sub: 'all time' })
@@ -127,7 +128,7 @@ export function statsCard(st: PublicStats | null, onlineNow: number): StatCard {
   if (typeof st.learners === 'number') sections.push({ title: 'Learning', tiles: [{ label: 'Learners', value: k(st.learners), sub: 'passed a course' }, { label: 'Came back', value: k(st.returning7d), sub: 'within 7 days' }] })
   const h = chainHonest(st)
   const chain: StatTile[] = [
-    { label: 'Certificates minted', value: k(h.minted), sub: h.nearMain ? `Base ${k(st.mintsBase)} · NEAR ${k(st.mintsNear)}` : `on Base${h.testMints ? ` · +${k(h.testMints)} NEAR testnet` : ''}` },
+    { label: st.baseSource === 'events' ? 'Recorded mint events' : 'Certificates minted', value: st.baseSource === 'unavailable' ? '—' : k(h.minted), sub: h.nearMain ? `Base ${k(st.mintsBase)} · NEAR ${k(st.mintsNear)}` : `on Base${h.testMints ? ` · +${k(h.testMints)} NEAR testnet` : ''}` },
     ...(h.gameWallets !== null
       ? [{ label: 'Game wallets', value: k(h.gameWallets), sub: 'made at sign-up' }, { label: 'Own wallets', value: k(h.ownWallets ?? 0), sub: 'connected by players' }]
       : [{ label: 'Wallets', value: k(st.walletConnections), sub: 'made at sign-up or connected' }]),
@@ -137,7 +138,7 @@ export function statsCard(st: PublicStats | null, onlineNow: number): StatCard {
   sections.push({ title: h.nearMain ? 'On-chain · Base + NEAR' : 'On-chain · Base + NEAR testnet', kind: 'chain', tiles: chain })
   sections.push({ title: 'Players', tiles: [{ label: 'Sign-ups', value: k(st.signups) }, { label: 'Sign-ins', value: k(st.signIns) }, { label: 'Cloud saves', value: k(st.cloudSaves), sub: `${k(st.cloudSavesToday)} today` }, { label: 'Logouts · deletions', value: `${k(st.logouts)} · ${k(st.deletions)}` }] })
   const notes = formatStatsRows(st, onlineNow).filter((r) => r.kind === 'note').map((r) => r.label)
-  return { online: k(onlineNow), hero, sections, note: [...notes, h.nearMain ? 'Certificates minted counts Base and NEAR together.' : 'Certificates minted counts Base only; NEAR testnet practice mints are shown apart.', 'Minting is optional and the player pays the network fee, so most certificates stay off-chain.', 'AI agents: registered, with how many are online now.'].join(' ') }
+  return { online: k(onlineNow), hero, sections, note: [...notes, h.nearMain ? 'Certificates minted counts Base and NEAR together.' : 'Certificates minted counts Base only; NEAR testnet practice mints are shown apart.', 'Minting is optional and the player pays the network fee, so you can keep your certificate off-chain.', 'AI agents: registered, with how many are online now.'].join(' ') }
 }
 
 /** The words that go with a shared stats picture: the totals so far, with the on-chain numbers of Base and NEAR
@@ -145,7 +146,7 @@ export function statsCard(st: PublicStats | null, onlineNow: number): StatCard {
  *  sheet and Copy caption. Counts only, never who. */
 export function statsCaption(st: PublicStats | null): { short: string; full: string } {
   if (!st) {
-    const t = 'Grind District: a free 3D city where you learn Web3, work real jobs and earn a CV with certificates.'
+    const t = 'Grind District: a free 3D city where you learn Web3, try simulated jobs and earn a CV with certificates.'
     return { short: `${t} Play free 👇`, full: `${t}\n\nPlay in your browser, no download:` }
   }
   const k = kfmt, h = chainHonest(st)
@@ -159,7 +160,7 @@ export function statsCaption(st: PublicStats | null): { short: string; full: str
     `${learn}${typeof st.learners === 'number' ? ` · ${k(st.learners)} learners` : ''}`,
     `${chain}${typeof st.nearAccounts === 'number' ? ` · ${k(st.nearAccounts)} NEAR accounts` : ''}`,
     `🤖 ${k(st.agentsRegistered)} AI agents in the city`, '',
-    'A free 3D city where you learn Web3, work real jobs and earn a CV with certificates you can mint on-chain.', '',
+    'A free 3D city where you learn Web3, try simulated jobs and earn a CV with certificates you can mint on-chain.', '',
     'Play in your browser, no download:',
   ].join('\n')
   return { short, full }

@@ -2,7 +2,7 @@
 #entry { text-align: left; --g: #06ee74; position: fixed; inset: 0; z-index: 30; color: #f4f1e8; font-family: 'Inter Variable', system-ui, sans-serif; display: flex; align-items: center; padding: 0 clamp(20px, 6vw, 96px); }
 #entry[hidden] { display: none !important; }
 #menu.entry-on > #menu-panel[hidden], #menu-panel:not([hidden]) ~ #entry,
-#entry .en-account[hidden], #entry #menu-note:empty { display: none !important; }
+#entry .en-path[hidden], #entry .en-account[hidden], #entry #menu-note:empty { display: none !important; }
 #entry #menu-note { color: #fff !important; font-size: 14px !important; margin: 6px 0 !important; }
 .en-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(4,10,8,.86) 0%, rgba(4,10,8,.55) 38%, rgba(8,14,12,.12) 70%), linear-gradient(0deg, rgba(6,238,116,.10), transparent 40%); }
 #menu.entry-on > #menu-poster { animation: none; transform: none; filter: none; }
