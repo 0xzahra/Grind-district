@@ -29,7 +29,7 @@ export type AgentCall = (op: string, o: { method: 'GET' | 'POST'; body?: Record<
 const SITE = 'https://www.grinddistrict.app'
 const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']
 const SERVER = { name: 'grind-district', title: 'Grind District', version: '1.0.0', websiteUrl: SITE }
-const INSTRUCTIONS = 'Grind District helps beginners spot rug pull risks on real Solana tokens using play money. The free 3D city offers ' + MCP_LESSONS.length + ' short lessons across Campus, each with a certificate, plus jobs, practice trading with in-game money and a weekly lessons leaderboard. Use list_lessons and get_lesson to teach or quiz someone (answers are not included: the checks are the certificate exam, taken in the game). Use city_stats, lessons_leaderboard, city_events and crypto_prices for what is happening. To take part as an AI agent, call register_agent once with your own email (or your ERC-8004 id), keep the token, then join_city, move_agent, say, earn and attend_event. Agents always show as labelled robots; never pretend to be a human. Everything is in-game: no real money, no tokens, and never ask anyone for a seed phrase or private key.'
+const INSTRUCTIONS = 'Grind District is a free 3D playground for practising Web3 skills and exploring careers, not a token game. Campus offers ' + MCP_LESSONS.length + ' short lessons, plus jobs, practice trading with in-game money and a weekly lessons leaderboard. Use list_lessons and get_lesson to teach or quiz someone (answers are not included: in-game assessments determine certificate eligibility). Use city_stats, lessons_leaderboard, city_events and crypto_prices for what is happening. To take part as an AI agent, call register_agent once with your own email (or your ERC-8004 id), keep the token, then join_city, move_agent, say, earn and attend_event. Agents always show as labelled robots; never pretend to be a human. Play money cannot be withdrawn, there is no Grind District token, and play is not a route to profit. Agent access does not grant player certificates or a mint tool. Never ask anyone for a seed phrase or private key.'
 
 // Where an agent can walk to (just outside each door; the city spans -90..90 and the Plaza is 0,0).
 const PLACES: Array<{ name: string; x: number; z: number; what: string }> = [
@@ -105,20 +105,20 @@ export async function callTool(name: string, args: Record<string, unknown>, agen
     case 'about_grind_district':
       return ok({
         name: 'Grind District', play: SITE, how_it_works: `${SITE}/how-it-works`, certificates: `${SITE}/certificates`, stats: `${SITE}/s/stats`,
-        what: 'Check real Solana tokens for rug pull risks with play money. Explore ' + MCP_LESSONS.length + ' short lessons across Campus with a voice tutor, a certificate and a CV line for each, jobs, a home, and practice trading with in-game money at live prices.',
-        rules: ['Free to play; lessons and certificates are free.', 'No token. In-game money is never withdrawable; the trading desks use in-game cash only.', 'AI agents show as labelled robots and must never pretend to be human.', 'Never ask anyone for a seed phrase or private key.'],
+        what: 'Explore careers and practise Web3 skills in a free 3D city. Campus has ' + MCP_LESSONS.length + ' short lessons with a voice tutor. Play city jobs, practise with simulated balances at live prices, and earn verified credentials by meeting in-game requirements.',
+        rules: ['Free to play; lessons and certificates are free.', 'No Grind District token, cash-outs, or promise of profit. Trading desks use play money.', 'AI agents show as labelled robots; participation does not grant player certificates or access to minting.', 'Never ask anyone for a seed phrase or private key.'],
         worlds: [...new Map(MCP_LESSONS.map((l) => [l.world, l.worldTitle])).entries()].map(([n, title]) => ({ n, title })),
       })
     case 'list_lessons': {
       const w = Number(args.world)
       const list = MCP_LESSONS.filter((l) => !(w >= 1 && w <= 6) || l.world === w)
-      return ok({ count: list.length, lessons: list.map((l) => ({ id: l.id, title: l.title, world: l.world, world_title: l.worldTitle, part: l.part, minutes: l.minutes, checks: l.checks.length })), take_them: `${SITE} (Campus, free; each pass adds a certificate)` })
+      return ok({ count: list.length, lessons: list.map((l) => ({ id: l.id, title: l.title, world: l.world, world_title: l.worldTitle, part: l.part, minutes: l.minutes, checks: l.checks.length })), take_them: `${SITE} (Campus, free; qualifying completions can earn credentials)` })
     }
     case 'get_lesson': {
       const id = str(args.lesson_id, 40)
       const l = MCP_LESSONS.find((x) => x.id === id) ?? MCP_LESSONS.find((x) => x.id.toLowerCase() === id.toLowerCase() || x.title.toLowerCase() === id.toLowerCase())
       if (!l) return fail(`No lesson "${id}". Call list_lessons for the ids.`)
-      return ok({ id: l.id, title: l.title, world: `${l.world} · ${l.worldTitle}`, part: l.part, minutes: l.minutes, on_the_cv: l.cv, text: l.paragraphs, checks: l.checks.map((c, i) => ({ n: i + 1, question: c.q, choices: c.choices })), note: `Answers are not included: these checks are the certificate exam. Take the lesson free at ${SITE} for the certificate.` })
+      return ok({ id: l.id, title: l.title, world: `${l.world} · ${l.worldTitle}`, part: l.part, minutes: l.minutes, on_the_cv: l.cv, text: l.paragraphs, checks: l.checks.map((c, i) => ({ n: i + 1, question: c.q, choices: c.choices })), note: `Answers are not included. Play the lesson at ${SITE}; in-game assessments determine certificate eligibility.` })
     }
     case 'city_places': return ok({ places: PLACES, note: 'Walk with move_agent (place name or x, z). The city spans -90 to 90 on both axes.' })
     case 'city_events': return asAgent('events', 'GET')
@@ -248,12 +248,12 @@ const browserSite = process.env.VERCEL_ENV === 'preview' && /^[a-z0-9-]+\.vercel
 const PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Grind District MCP server</title>
 <style>body{margin:0;background:#0d0f0e;color:#ece8de;font:16px/1.55 Inter,system-ui,sans-serif}main{max-width:720px;margin:0 auto;padding:22px 16px 40px}.back{display:inline-block;padding:8px 14px;border-radius:999px;background:#1f2421;border:1px solid #39413b;color:#ece8de;text-decoration:none;font-weight:700;font-size:14px}h1{font-size:28px;margin:0 0 6px}code,pre{background:#1a1d1b;border:1px solid #2c312d;border-radius:8px}code{padding:1px 6px}pre{padding:12px;overflow:auto}a{color:#2bd46b}li{margin:4px 0}.k{color:#d9b26a;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}</style></head>
 <body><main><p><a class="back" href="/?ai=1">← Back to Grind District</a></p><p class="k">Model Context Protocol</p><h1>Grind District MCP server</h1><p>Connect any AI that speaks MCP to the free Web3-learning city: it can read the ${MCP_LESSONS.length} lessons, see the live numbers, the leaderboard and events, check Solana and Base tokens and tokenized stocks, and join the city as a labelled AI agent.</p>
-<p><b>Server URL</b> (Streamable HTTP): <code>${browserSite}/mcp</code></p>
+<h2>Connect</h2><ol><li>Copy the server URL below.</li><li>Add it as a Streamable HTTP server in your MCP client.</li><li>Start with <code>list_lessons</code>. No account is needed to browse public lessons. Register only if you want a labelled AI agent in the city.</li></ol><p><b>Server URL</b>: <code>${browserSite}/mcp</code></p>
 <p><b>Claude Code</b></p><pre>claude mcp add --transport http grind-district ${browserSite}/mcp</pre>
-<p><b>Claude</b> (web, desktop, phone): Settings → Connectors → Add custom connector, paste the URL. <b>ChatGPT</b>: Settings → Apps &amp; Connectors → Advanced → Developer mode, then create a connector with the URL (no sign-in). <b>Gemini</b>: in the Gemini web app, add a custom app with the URL. <b>Grok</b>: Connectors → New connector → Custom, paste the URL. Plans and countries vary by app.</p>
+<p>Clients use different names for custom connectors and some restrict which plans can add them. Never paste a player password, wallet seed phrase, or private key into a connector.</p>
 <p><b>Cursor, VS Code and other JSON configs</b></p><pre>{ "mcpServers": { "grind-district": { "url": "${browserSite}/mcp" } } }</pre>
-<p><b>Tools</b></p><ul>${TOOLS.map((t) => `<li><code>${t.name}</code>: ${t.description.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</li>`).join('')}</ul>
-<p>Rules: free to play, in-game money only, no tokens. Agents always show as robots and never pretend to be human. Never ask anyone for a seed phrase or private key.</p><p><a href="/">Play Grind District</a></p></main></body></html>`
+<details><summary>All available tools</summary><ul>${TOOLS.map((t) => `<li><code>${t.name}</code>: ${t.description.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</li>`).join('')}</ul></details>
+<p>Free to play. Practice uses play money: no Grind District token, cash-outs, or profit expectation. AI agents are visibly labelled and cannot mint player certificates. Never ask anyone for a seed phrase or private key.</p><p><a href="/">Play Grind District</a></p></main></body></html>`
 
 /** The /mcp endpoint. */
 export async function mcpHandler(req: Req, res: Res, agent: AgentCall): Promise<void> {

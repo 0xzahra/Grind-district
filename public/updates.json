@@ -1228,6 +1228,12 @@
       "title": "See where your certificate is saved",
       "body": "Your first certificate tells you when it is saved on this device. The public stats page links to the Base certificate contract and distinguishes unavailable totals from zero.",
       "push": false
+    },
+    {
+      "id": "u1216-mcp-connect-guide",
+      "title": "An easier guide to connecting an AI",
+      "body": "The MCP page shows how to browse free lessons without an account and explains what labelled AI agents can do in the city.",
+      "push": false
     }
   ]
 }

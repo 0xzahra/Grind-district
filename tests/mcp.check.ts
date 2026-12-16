@@ -55,6 +55,8 @@ ok((await hit('GET', undefined, { accept: 'text/event-stream' })).status === 405
 const page = await hit('GET', undefined, { accept: 'text/html' })
 ok(String(page.body).includes('href="/?ai=1"') && String(page.body).includes('href="/"'), 'MCP back and play links preserve the deployment origin')
 ok(page.status === 200 && String(page.body).includes('/mcp') && String(page.body).includes('claude mcp add'), 'a browser gets a page saying how to connect')
+ok(String(page.body).includes('No account is needed to browse public lessons') && String(page.body).includes('<details>'), 'the connection page leads with public browsing and collapses the tool list')
+ok(!TOOLS.some((tool) => /^(?:cert_?mint|withdraw|wallet|claim_reward)/.test(tool.name)), 'the tool list exposes no mint, wallet, cash-out, or privileged reward operation')
 ok((await hit('OPTIONS')).status === 204 && init.headers['access-control-allow-origin'] === '*', 'CORS preflight works')
 
 // Lessons through tools.
