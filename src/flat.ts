@@ -17,6 +17,7 @@ import { publishProfile } from './share.ts'
 import { districtName } from './world.ts'
 import { GUIDE } from './guide.ts'
 import { installLayers } from './layers.ts'
+import { practiceTarget } from './lessonLinks.ts'
 
 const WALK = 2.7
 const RUN = 5.5
@@ -295,6 +296,22 @@ export async function startFlat(onReady: () => void): Promise<void> {
   }
   document.querySelector('#cc-sheet-back')?.addEventListener('click', closeCareer)
   window.addEventListener('gd:career', (e) => openCareer((e as CustomEvent).detail))
+  // Practice links in lessons use the same safe, authored destinations when WebGL is unavailable.
+  window.addEventListener('gd:follow', (e) => {
+    const destination = practiceTarget((e as CustomEvent).detail)
+    if (!destination) return
+    closeCareer()
+    if (destination.kind === 'desk') { ui.open('trade', { desk: destination.desk }); return }
+    if (destination.kind === 'panel') { ui.open(destination.panel); return }
+    if (destination.view === 'career') { openCareer(); return }
+    const opened = destination.view === 'roles'
+      ? import('./buildersHub.ts').then((m) => m.openBuildersHub())
+      : destination.view === 'chains'
+        ? import('./chains.ts').then((m) => m.openChainAtlas())
+        : import('./rugRadar.ts').then((m) => m.openRugRadar((text) => ui.toast(text)))
+    void opened.catch(() => ui.toast('Could not open this practice area. Try again.'))
+  })
+
   // Career > a lesson: close Career, then open that course in the lesson panel (same as the 3D city).
   window.addEventListener('gd:course', (e) => {
     const course = (e as CustomEvent).detail

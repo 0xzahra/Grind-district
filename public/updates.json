@@ -1234,6 +1234,12 @@
       "title": "An easier guide to connecting an AI",
       "body": "The MCP page shows how to browse free lessons without an account and explains what labelled AI agents can do in the city.",
       "push": false
+    },
+    {
+      "id": "u1216-practice-links-fallback",
+      "title": "Try city practice from a lesson",
+      "body": "Lesson shortcuts now open the practice desk or area even when your browser uses the overhead map.",
+      "push": false
     }
   ]
 }
