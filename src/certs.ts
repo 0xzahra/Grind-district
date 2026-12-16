@@ -187,7 +187,7 @@ export async function openCertificate(course: SkillId, opts: { first?: boolean; 
   lead.className = 'cert-lead'
   if (opts.first) {
     const h = document.createElement('strong'); h.textContent = 'Certificate earned'
-    const p = document.createElement('p'); p.textContent = guest ? `${SKILL_META[course].title} is on your CV on this device. No wallet needed.` : `${SKILL_META[course].title} is on your CV now.`
+    const p = document.createElement('p'); p.textContent = guest ? `Your CV on this device now includes “${SKILL_META[course].title}”. No wallet needed.` : `Your CV now includes “${SKILL_META[course].title}”.`
     lead.append(h, p)
   }
   // A guest's first certificate: offer a free account (email or passkey) so it stays with them. Optional, one tap to skip.

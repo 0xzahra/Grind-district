@@ -52,9 +52,9 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
       ${SHOW_OLD_ONE_LINER ? '<p class="en-line">Live in a city, learn Web3 by doing, and walk out with a CV and a certificate to show for it.</p>' : ''}
       <div class="en-actions">
         <button type="button" class="en-play" id="play">Enter the City</button>
-        <a class="en-demo" href="/demo">1-minute demo</a>
+        <a class="en-demo" href="/demo">Interactive demo</a>
       </div>
-      <p class="en-account en-guest"><span>Already have an account?</span> <button type="button" class="en-signin">Sign in</button></p>
+      <p class="en-account en-guest"><span class="en-guest-note">No wallet needed to start.</span> <button type="button" class="en-signin">Sign in</button></p>
 
       <p class="en-account en-session" data-no-i18n hidden></p>
       <p id="menu-note" role="status"></p>

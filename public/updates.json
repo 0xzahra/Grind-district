@@ -1258,6 +1258,12 @@
       "title": "Try a choice in the interactive tour",
       "body": "The tour now gives feedback on a short practice choice. Start the free guest lesson whenever you’re ready; the tour itself doesn’t alter your progress.",
       "push": false
+    },
+    {
+      "id": "u1216-city-entry-choices",
+      "title": "A clearer choice when you reach the city",
+      "body": "Play without a wallet, try the interactive tour, or sign in if you already have progress to pick up.",
+      "push": false
     }
   ]
 }
