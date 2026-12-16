@@ -70,9 +70,10 @@ th{color:var(--mute);font-weight:500}
 <details id="funnel"><summary>First-session and retention detail</summary>
 <h2>Where do players leave?</h2>
 <p class="sub">Grind District · first sessions and returns · counts only, no names or wallets</p>
-<div class="hero" id="hero"><p>Loading…</p></div>
+<div class="hero" id="hero" role="status" aria-live="polite"><p>Choose a range to see first-session activity.</p></div>
 <div class="pick" id="pick"><button data-d="7">7 days</button><button data-d="14">14 days</button><button data-d="30">30 days</button></div>
 
+<div id="funnel-results" hidden>
 <h2>First session, step by step</h2>
 <div id="steps"></div>
 <p class="note" id="stepsNote"></p>
@@ -98,6 +99,7 @@ th{color:var(--mute);font-weight:500}
 <h2>Top-ups</h2>
 <div class="tiles" id="tops"></div>
 <p class="note" id="gen"></p>
+</div>
 </details>
 </main>
 <script>
@@ -140,18 +142,36 @@ fetch('/api/track?op=stats').then(r => {
   $('source').textContent = 'These totals could not be loaded. Unavailable does not mean zero. Refresh to try again.'
 })
 let days = 14
-try { days = Number(localStorage.getItem('gd.stats.days')) || 14 } catch {}
+try { const saved = Number(localStorage.getItem('gd.stats.days')); if ([7, 14, 30].includes(saved)) days = saved } catch {}
+let loadId = 0
+const noRows = (cols, reason) => `<tr><td colspan="${cols}">${esc(reason)}</td></tr>`
 
 async function load() {
-  document.querySelectorAll('#pick button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.d) === days)))
-  $('hero').innerHTML = '<p>Loading…</p>'
+  const selected = days
+  const id = ++loadId
+  const results = $('funnel-results')
+  document.querySelectorAll('#pick button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.d) === selected)))
+  results.hidden = true
+  $('hero').innerHTML = `<p>Loading the last ${selected} days…</p>`
   let d
   try {
-    const r = await fetch(`/api/track?op=funnel&days=${days}${key ? `&key=${encodeURIComponent(key)}` : ''}`)
+    const r = await fetch(`/api/track?op=funnel&days=${selected}${key ? `&key=${encodeURIComponent(key)}` : ''}`)
+    if (id !== loadId) return
+    if (!r.ok) {
+      const msg = r.status === 401 || r.status === 403
+        ? 'This report is restricted. Open your existing owner stats link to view these counts.'
+        : r.status === 503
+          ? 'First-session data isn’t connected to this test build.'
+          : 'The data source couldn’t load this range. Select a range to try again.'
+      $('hero').innerHTML = `<p class="err">${msg} Unavailable does not mean zero.</p>`
+      return
+    }
     d = await r.json()
-    if (!r.ok) throw new Error(d.error || r.status)
-  } catch (e) {
-    $('hero').innerHTML = '<p class="err">First-session stats are not available in this build. The public totals above are separate.</p>'
+    if (id !== loadId) return
+    if (!Array.isArray(d?.steps) || !Array.isArray(d.lessonLeaves) || !Array.isArray(d.cohorts) || !d.retention?.signedUp || !d.proof || !d.topups || !Number.isSafeInteger(d.firstSessions)) throw new Error('Incomplete result')
+  } catch {
+    if (id !== loadId) return
+    $('hero').innerHTML = '<p class="err">The data source couldn’t load this range. Select a range to try again. Unavailable does not mean zero.</p>'
     return
   }
   const total = d.firstSessions
@@ -169,20 +189,21 @@ async function load() {
   $('stepsNote').textContent = `Opened the menu: ${d.menuOpened} of ${total}. Each player counts once, at the furthest step they reached in their first visit.`
   $('leaves').querySelector('tbody').innerHTML = d.lessonLeaves.length
     ? d.lessonLeaves.map((l) => `<tr><td>${esc(l.course)}</td><td>${l.card + 1}</td><td>${l.where === 'check' ? 'quick check' : 'lesson cards'}</td><td>${l.count}</td></tr>`).join('')
-    : '<tr><td colspan="4">None yet.</td></tr>'
+    : noRows(4, 'No unfinished lessons were recorded in this range.')
   const rt = d.retention
   $('ret').innerHTML = tile('Visitors (all time)', rt.visitors) + tile('Back the next day', pctTxt(rt.d1)) + tile('Back after 7 days', pctTxt(rt.d7)) + tile('Back after 30 days', pctTxt(rt.d30))
     + tile(`Signed-up players (${rt.signedUp.players})`, `${pctTxt(rt.signedUp.d7)} after 7 days`)
-  $('coh').querySelector('tbody').innerHTML = d.cohorts.map((c) => `<tr><td>${esc(c.week)}</td><td>${c.size}</td><td>${pctTxt(c.d1)}</td><td>${pctTxt(c.d7)}</td><td>${pctTxt(c.d30)}</td><td>${c.learned}%</td></tr>`).join('')
+  $('coh').querySelector('tbody').innerHTML = d.cohorts.length ? d.cohorts.map((c) => `<tr><td>${esc(c.week)}</td><td>${c.size}</td><td>${pctTxt(c.d1)}</td><td>${pctTxt(c.d7)}</td><td>${pctTxt(c.d30)}</td><td>${c.learned}%</td></tr>`).join('') : noRows(6, 'No first-visit groups yet.')
   const p = d.proof
   const np = d.newPlayers || { byDay: [], bySource: [] }
   const nrow = (r) => `<tr><td>${esc(r.label)}</td><td>${r.visitors}</td><td>${r.signedUp}</td><td>${r.learned}</td></tr>`
-  $('src').querySelector('tbody').innerHTML = np.bySource.length ? np.bySource.map(nrow).join('') : '<tr><td colspan="4">No new players in this window yet.</td></tr>'
-  $('byday').querySelector('tbody').innerHTML = np.byDay.map(nrow).join('')
+  $('src').querySelector('tbody').innerHTML = np.bySource.length ? np.bySource.map(nrow).join('') : noRows(4, 'No new-player sources were recorded in this range.')
+  $('byday').querySelector('tbody').innerHTML = np.byDay.length ? np.byDay.map(nrow).join('') : noRows(4, 'No daily breakdown was returned for this range.')
   $('proof').innerHTML = tile('Certificates shared', p.certShares) + tile('CVs shared', p.cvShares) + tile('Certificate pages opened', p.certViews) + tile('CV pages opened', p.cvViews) + tile('Certificates minted', p.mints)
   const t = d.topups
   $('tops').innerHTML = tile('Payments', t.payments) + tile('Players who topped up', t.payers) + tile('Total (USD)', `$${t.usd.toFixed(2)}`) + tile('Played again on a later day', t.payersBack == null ? '—' : t.payersBack) + tile('Top-up screen opened', t.attempts)
   $('gen').textContent = `Updated ${new Date(d.generatedAt).toLocaleString()}. Shares, page views, mints and top-up screen opens are for the last ${d.windowDays} days; payments are all time.`
+  results.hidden = false
 }
 document.querySelectorAll('#pick button').forEach((b) => b.addEventListener('click', () => { days = Number(b.dataset.d); try { localStorage.setItem('gd.stats.days', String(days)) } catch {} void load() }))
 const funnel = $('funnel')
