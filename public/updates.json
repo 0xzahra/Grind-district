@@ -1216,6 +1216,12 @@
       "body": "Finish a Campus lesson as a guest, then choose whether to save your CV with a new account. Look under Lesson tools for sharing and downloads.",
       "go": "panel:learn",
       "push": false
+    },
+    {
+      "id": "u1216-demo-first-lesson",
+      "title": "Jump from the tour to your first lesson",
+      "body": "Finish the interactive demo and try a Campus lesson as a guest. The tour explains what you can save and makes clear that trading uses play money only.",
+      "push": false
     }
   ]
 }
