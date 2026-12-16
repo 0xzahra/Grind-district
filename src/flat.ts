@@ -651,6 +651,10 @@ export async function startFlat(onReady: () => void): Promise<void> {
           const shared = decodeShare(matched[1])
           history.replaceState(null, '', `${location.pathname}${location.search}`)
           if (shared) ui.open('shared', { shared })
+        } else {
+          // Keep demo and shared lesson links usable on devices without WebGL.
+          const course = new URLSearchParams(location.search).get('lesson')
+          if (course && /^[a-zA-Z0-9]{2,30}$/.test(course)) window.dispatchEvent(new CustomEvent('gd:course', { detail: course }))
         }
       }
     } catch (error) {
