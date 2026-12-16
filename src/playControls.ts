@@ -57,3 +57,10 @@ export function controlsSetting(){
   label.append(title,slider)
   return label
 }
+
+/** Panel preference shared by the title screen and Settings. City lighting is independent. */
+export function setUiLight(light:boolean) {
+  if (light) document.documentElement.dataset.ui='light'
+  else delete document.documentElement.dataset.ui
+  try { localStorage.setItem('gd.ui', light?'light':'dark') } catch { /* session only */ }
+}

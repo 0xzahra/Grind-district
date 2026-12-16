@@ -1,4 +1,4 @@
-import { controlsSetting } from './playControls.ts'
+import { controlsSetting, setUiLight } from './playControls.ts'
 import { itemPic } from './itemPics.ts'
 import { GLYPH as RANK_GLYPH } from './walletRanks.ts'
 import { personaNodes, note as personaNote } from './persona.ts'
@@ -1374,8 +1374,7 @@ export function mountUi(
     const light = document.documentElement.dataset.ui === 'light'
     for (const [label, on] of [['Dark', false], ['Light', true]] as const) {
       theme.append(button(label, on === light ? 'primary' : 'ghost', () => {
-        if (on) document.documentElement.dataset.ui = 'light'; else delete document.documentElement.dataset.ui
-        try { localStorage.setItem('gd.ui', on ? 'light' : 'dark') } catch { /* session only */ }
+        setUiLight(on)
         open('settings')
       }))
     }
