@@ -1,0 +1,17 @@
+.zahra-guide {
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-radius: 12px;
+  margin: 6px 0 10px;
+  padding-inline: .75rem;
+  line-height: 1.45;
+}
+.zahra-guide summary {
+  box-sizing: border-box;
+  cursor: pointer;
+  min-block-size: 44px;
+  padding-block: 11px;
+  font-weight: 650;
+}
+.zahra-guide summary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.zahra-guide p { margin-block: 0 .75rem; overflow-wrap: anywhere; }
+.zahra-guide details[hidden] { display: none; }

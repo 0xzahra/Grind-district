@@ -1240,6 +1240,12 @@
       "title": "Try city practice from a lesson",
       "body": "Lesson shortcuts now open the practice desk or area even when your browser uses the overhead map.",
       "push": false
+    },
+    {
+      "id": "u1216-zahra-tips",
+      "title": "Get tips from Zahra while you practise",
+      "body": "Open Zahra’s tip in Campus, the Trade desks, Builders Hub or Rug Radar. The help stays out of the way until you want it.",
+      "push": false
     }
   ]
 }

@@ -39,6 +39,7 @@ import { marketNodes, hostNodes } from './town.ts'
 import { homesNodes } from './homesShop.ts'
 import { LIFE, lifeLesson, lifeList } from './lifeLessons.ts'
 import { askZahraKey } from './askZahra.ts'
+import { createZahraGuide } from './zahraGuide.ts'
 import { referralNodes } from './referrals.ts'
 import { diplomaNodes } from './diploma.ts'
 import { societyNodes } from './society.ts'
@@ -768,10 +769,11 @@ export function mountUi(
       leaveLesson()
       body.replaceChildren(studio(filmFor('challenge')!, { back: showList, leave: close, finish: () => toast('Campus Challenge complete') }))
     }
+    const guide = createZahraGuide('campus').el
     const showList = () => {
       leaveLesson()
       const life = lifeList({para,button,finish:m=>finish(m)},showExtra)
-      body.replaceChildren(renderLearnHome((id) => showCourse(id), () => { void import('./leaderboard.ts').then((m) => { body.replaceChildren(m.renderLeaderboard(button('← Your path', 'ghost', showList))) }) }, life))
+      body.replaceChildren(guide, renderLearnHome((id) => showCourse(id), () => { void import('./leaderboard.ts').then((m) => { body.replaceChildren(m.renderLeaderboard(button('← Your path', 'ghost', showList))) }) }, life))
       const challenge = button('Campus Challenge · 4 decisions', 'ghost st-event', showChallenge)
       body.querySelector('.lx-head')?.after(challenge)
       body.append(advice())
