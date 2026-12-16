@@ -12,7 +12,7 @@ const BUILD = (process.env.VERCEL_GIT_COMMIT_SHA ?? '').slice(0, 12) || `local-$
 const preview = process.env.VERCEL_ENV === 'preview'
 const clips = new Set<string>()
 export default defineConfig({
-  build: { copyPublicDir: !preview, rollupOptions: { input: ['index.html','watch.html'] } },
+  build: { copyPublicDir: !preview, rollupOptions: { input: ['index.html','watch.html','marketing.html'] } },
   define: { __BUILD__: JSON.stringify(BUILD) },
   plugins: [
     preview && {

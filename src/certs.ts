@@ -117,15 +117,14 @@ export async function openCertificate(course: SkillId, opts: { first?: boolean; 
       link = shareLink(`/cert/${r.serial || id}`, 'cert', getSave().username)
       share.textContent = 'Share certificate'
     } else if ('exam' in r && r.exam) {
+      // The share link needs a pass on the short exam graded on the server (taken once per course).
       link = ''
-      share.textContent = 'Sync lesson for a share link'
+      share.textContent = 'Take the exam for a share link'
       share.title = r.error
       share.onclick = async () => {
-        share.disabled = true
-        const passed = await import('./certMint.ts').then((m) => m.syncLesson(course)).catch(() => false)
-        share.disabled = false
-        if (passed) { share.onclick = onShare; void fetchServer() }
-        else share.textContent = 'Retry sync · If no answers were saved, replay the lesson on Campus'
+        const passed = await import('./certMint.ts').then((m) => m.certExam(course)).catch(() => false)
+        share.onclick = onShare
+        if (passed) void fetchServer()
       }
     } else {
       link = ''

@@ -2,9 +2,9 @@ import type { SkillId } from './logic.ts'
 
 // Each decision points back to its teaching beat, in original paragraph order.
 // Scene captions, worked example, deeper case and short local-language takeaways.
-export type Scene = 'wire'|'scale'|'bars'|'chat'|'chain'|'venn'|'matrix'|'line'|'pie'|'candle'|'steps'|'shield'
+export type Scene = 'school'|'calendar'|'desk'|'energy'|'timer'|'signal'|'podium'|'wire'|'scale'|'bars'|'chat'|'chain'|'venn'|'matrix'|'line'|'pie'|'candle'|'steps'|'shield'
 type Notes = [number[], 'BUILD'|'EARN'|'OWN', Scene, string, string, string, string, string]
-export const notes: Record<Exclude<SkillId,'w1Boss'>, Notes> = {
+export const notes: Record<Exclude<SkillId,'w1Boss'|'marketing'>, Notes> = {
  internet:[[1,2,3],'BUILD','wire','Phone|Server|Packets','Amina checks the exam timetable. Her phone requests a page. The server sends pieces back and her browser assembles them.','If other pages open, the campus server may be down. Test a second device before blaming the network. A saved copy can show yesterday’s dates.','Wayarka tana aika buƙata. Sabar tana amsawa.','Fóònù rẹ fi ìbéèrè ránṣẹ́. Sẹ́fà dáhùn.'],
  money:[[1,0,1],'OWN','scale','Income|Costs|Savings','A ₦20,000 design job brings in income. After ₦5,000 in costs you have ₦15,000 left. Savings are an asset. A loan you owe is a liability.','Wealth is assets less liabilities. If savings grow 10% and prices rise 15%, purchasing power changes by 1.10 ÷ 1.15 − 1, about −4.3%.','Kuɗin shiga da dukiya sun bambanta.','Owó tó ń wọlé yàtọ̀ sí ọrọ̀ tí o ní.'],
  webEras:[[2,1,2],'BUILD','steps','Read|Publish|Sign','Read a school notice, post a reply, sign a vote. One app can combine all three. These labels overlap.','Test portability. Can you recover a profile if the app closes? A wallet may still control a token while its image, followers or login disappear.','Ka bincika abin da ka mallaka.','Ṣàyẹ̀wò ohun tí o ní gan-an.'],

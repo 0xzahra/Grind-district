@@ -13,8 +13,8 @@ const cases: [string,Scene,string,string,string,string,string][] = [
  ['What do you own?','venn','Equity|Price|Claim','The terms promise cash linked to a share price. There is no transfer of shares or voting rights. Your claim depends on the issuer paying.','Can you vote at the company meeting?','No, the terms only track price','Yes, the ticker matches'],
 ]
 const lifeAnchors: Record<string,number[]> = {
- growth:[1,2,0], discipline:[1,1,2], consistency:[1,2,4], psychology:[3,1,2], procrastination:[0,1,4],
- listening:[1,3,4], conversation:[0,4,3], speaking:[0,2,4], temperament:[0,2,3], ethics:[2,1,4],
+ growth:[1,3,0], discipline:[1,0,2], consistency:[1,2,4], psychology:[0,1,2], procrastination:[0,1,4],
+ listening:[1,3,4], conversation:[0,1,3], speaking:[0,2,4], temperament:[0,2,3], ethics:[2,1,4],
 }
 const sides: Partial<Record<SkillId,[string, Scene, string, string, string, string, string]>> = {
  internet:['Your data budget','matrix','Need|Want|Later','Draw two axes, essential vs optional and now vs later. Reserve data for today’s application before a video subscription. Plan for next month’s fees.','What gets funded first?','The application due today','Another streaming plan'],
@@ -44,12 +44,13 @@ const corrections: Partial<Record<SkillId,Record<number,string>>> = {
 }
 const intro = (heading:string,scene:Scene,labels:string,text:string,level:string):Beat => ({heading,scene,labels,text,level})
 const decision = (i:number,prompt:string,yes:string,no:string,hint:string):Question => ({prompt,choices:i%2?[no,yes]:[yes,no],answer:i%2,hint})
+export const teenLessons=['internet','chainBlocks','listening','speaking','ethics']
 export function filmFor(id:string): Film | null {
  if (id==='challenge') return {id,title:'Campus Challenge',beats:cases.map(([h,s,l,t],i)=>intro(h,s,l,t,['BUILD','EARN','EARN','OWN'][i]!)),checks:cases.map((c,i)=>decision(i,c[4],c[5],c[6],c[3])),anchors:[0,1,2,3],sources:'FTC · Crypto scams | Ethereum.org · Transactions | SEC · Tokenization'}
  const x=LIFE.find(x=>x.id===id)
- if (x) return {id,title:x.title,beats:x.cards.map((c,i)=>intro(c.h,(['chat','steps','matrix','venn','wire'] as Scene[])[i%5]!, 'Notice|Try|Reflect',c.t,'LIFE SKILLS')),checks:x.quiz.map(q=>({prompt:q.q,choices:q.options,answer:q.right,hint:q.why})),anchors:lifeAnchors[id]!,sources:x.turn}
+ if (x) return {id,title:x.title,beats:x.cards.map(c=>intro(c.h,c.scene,c.labels,c.t,'LIFE SKILLS')),checks:x.quiz.map(q=>({prompt:q.q,choices:q.options,answer:q.right,hint:q.why})),anchors:lifeAnchors[id]!,sources:x.turn}
  const course=COURSES.find(c=>c.id===id)
- if (!course||course.id==='w1Boss') return null
+ if (!course||course.id==='w1Boss'||course.id==='marketing') return null
  const key=course.id
  const [anchors,pillar,scene,labels,example,deeper,ha,yo]=notes[key]
  const title=SKILL_META[key].title

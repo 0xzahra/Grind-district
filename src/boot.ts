@@ -11,6 +11,7 @@ import '@fontsource-variable/inter/index.css'
 // The brand face for titles, keys and labels (owner, 3 Dec: rich, bold, appealing): Outfit, bold weights only.
 import '@fontsource/outfit/latin-700.css'
 import '@fontsource/outfit/latin-800.css'
+import { chooseAge } from './playControls.ts'
 import { mountMenu, hasAccountSession } from './menu.ts'
 import { mountEntry } from './entry.ts'
 import { loadSave } from './state.ts'
@@ -86,6 +87,7 @@ function revealCity() {
 
 async function begin() {
   if (opening) return
+  if (!await chooseAge() || opening) return
   opening = true
   performance.mark('gd:enter')
   play.disabled = true
@@ -285,6 +287,13 @@ startJourney()
 startTracking()
 
 mountMenu(() => { void begin() })
+const entryUrl = new URL(location.href)
+const lessonAccount = entryUrl.searchParams.get('lessonAccount')
+if (entryUrl.searchParams.has('lesson') && (lessonAccount==='signin'||lessonAccount==='signup')) {
+  entryUrl.searchParams.delete('lessonAccount')
+  history.replaceState(history.state,'',entryUrl)
+  void chooseAge().then(ok=>{if(ok)void import('./login.ts').then(m=>m.openLogin('',lessonAccount))})
+}
 window.dispatchEvent(new Event('gd:ready'))
 
 // After a WebGL failure reload: auto-retry enter once (no dead-end "city could not open").

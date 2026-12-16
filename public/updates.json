@@ -1154,6 +1154,48 @@
       "body": "Swipe through animated clips and try the four Campus Challenge decisions. Download a clip or full lesson with the Grind District logo to watch offline.",
       "go": "panel:learn",
       "push": false
+    },
+    {
+      "id": "u1213-marketing",
+      "title": "Marketing & Selling is open",
+      "body": "Help Amina land her first client. Try 14 short clips in Campus under Life skills and earn a certificate for your CV.",
+      "go": "course:marketing",
+      "push": false
+    },
+    {
+      "id": "u1213-campus-city",
+      "title": "Take a whole lesson with you",
+      "body": "Sign in to save all clips in a lesson. Try a related Trade desk or Builders Hub activity, explore Junior or Teen Campus, and adjust button transparency in Settings.",
+      "go": "panel:learn",
+      "push": false
+    },
+    {
+      "id": "u1213-clip-controls",
+      "title": "Learn at your own pace",
+      "body": "Pause a lesson, drag the timeline to replay a moment, jump ahead five seconds or choose a speed from 0.5× to 2×.",
+      "go": "panel:learn",
+      "push": false
+    },
+    {
+      "id": "u1213-life-videos",
+      "title": "Life skills in motion",
+      "body": "Open Life skills in the menu to watch 50 short clips with Zahra. Practise a pitch, get back on track after a break or try a better way to listen.",
+      "go": "panel:learn",
+      "push": false
+    },
+    {
+      "id": "u1213-ada-etiquette",
+      "title": "A new Junior Campus story and lower class prices",
+      "body": "Help Ada return a missing bag in Junior Campus. Etiquette House masterclasses now cost $3 in game money each or $2 each in a bundle. The seven short classes are still free.",
+      "go": "panel:society",
+      "push": false
+    },
+    {
+      "id": "u1216-first-lesson",
+      "title": "Find your first lesson",
+      "body": "Look for the gold Campus arrow in the city. Tap Go to start your first lesson on how the internet works.",
+      "go": "panel:learn",
+      "push": false
     }
   ]
 }

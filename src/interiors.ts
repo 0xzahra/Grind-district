@@ -807,6 +807,16 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
     }
 
     if (id === 'studio') {
+      for (const [x,z,person,yaw] of [
+        [2,-d/2+1.5,posedHuman('woman4',{pose:'stand',height:1.7,look:{top:0xf3b144,bottom:0x263749,skin:0x874d36}}),0],
+        [3,-d/2+4.5,posedHuman('man4',{pose:'stand',height:1.8,look:{top:0x138b79,bottom:0x292c35,skin:0x603923}}),-2.65],
+      ] as const) {
+        person.position.set(x,0.05,z)
+        person.rotation.y=yaw
+        group.add(person)
+        obstacles.push({kind:'circle', x:o.x+x,z:o.z+z,r:0.34})
+      }
+      use({id:'studio-host',x:2,z:-d/2+1.5,r:1.9,title:'Studio host',body:'Show me what your audience can do after watching your video. Let’s practise a pitch.',enter:'Marketing & Selling',run:()=>window.dispatchEvent(new CustomEvent('gd:course',{detail:'marketing'}))})
       // Influencer row studio: backdrop + softbox set, podcast table with mics, lounge.
       const fabric = std(0xcfc6b8, 1)
       box(5.0, 3.0, 0.08, std(0x6a5a4c, 1), 2.0, -d / 2 + 0.3, 0, false)

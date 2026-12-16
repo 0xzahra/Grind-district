@@ -1,3 +1,4 @@
+import { controlsSetting } from './playControls.ts'
 import { itemPic } from './itemPics.ts'
 import { GLYPH as RANK_GLYPH } from './walletRanks.ts'
 import { personaNodes, note as personaNote } from './persona.ts'
@@ -36,7 +37,7 @@ import { renderLedger } from './ledger.ts'
 import { PLACES, placeNodes, casinoNodes, wellnessNodes, buyAt } from './places.ts'
 import { marketNodes, hostNodes } from './town.ts'
 import { homesNodes } from './homesShop.ts'
-import { lifeLesson, lifeList } from './lifeLessons.ts'
+import { LIFE, lifeLesson, lifeList } from './lifeLessons.ts'
 import { askZahraKey } from './askZahra.ts'
 import { referralNodes } from './referrals.ts'
 import { diplomaNodes } from './diploma.ts'
@@ -132,7 +133,7 @@ import {
 
 type Tab = 'today' | 'cv' | 'resume' | 'portfolio' | 'books'
 type PeerView = { shot: string | null; partial: boolean; onMessage: () => void }
-type OpenExtra = { shared?: SharedProfile; tab?: Tab; house?: HouseId; peer?: PeerView; course?: SkillId }
+type OpenExtra = { shared?: SharedProfile; tab?: Tab; house?: HouseId; peer?: PeerView; course?: SkillId; startClip?: number; desk?: import('./lessonLinks.ts').Desk }
 
 type Hooks = {
   /** Grind Ring kiosk: free stools, take one, and show the drink that was just served. */
@@ -447,6 +448,8 @@ export function mountUi(
   }
   let houseId: HouseId = 'yours'
   let courseHold: SkillId | null = null
+  let initialDesk: import('./lessonLinks.ts').Desk = 'spot'
+  let startClip = 0
 
   sheet.addEventListener('pointerdown', (event) => {
     if (event.target !== sheet) return
@@ -749,29 +752,69 @@ export function mountUi(
   const renderLearn = (): HTMLElement => {
     const body = document.createElement('div')
     body.className = 'stack'
-    const showList = () => {
-      leaveLesson()
-      const life = lifeList({ para, button, finish: (m) => finish(m) }, (x) => {
+    const showExtra = (x: (typeof LIFE)[number]) => {
         leaveLesson()
         const film = filmFor(x.id)!
+        const next = LIFE[LIFE.indexOf(x)+1]
         body.replaceChildren(studio(film, {
           back: showList, leave: close,
-          finish: (_, missed) => body.replaceChildren(lifeLesson(x, { para, button, finish: (m) => finish(m), etiquette: () => open('society') }, showList, missed.size))
+          onward: next ? () => showExtra(next) : undefined,
+          finish: (_, missed) => body.replaceChildren(lifeLesson(x, { para, button, finish: (m) => finish(m), etiquette: () => open('society') }, showList, missed.size, next ? () => showExtra(next) : undefined))
         }))
         body.scrollTop = sheet.scrollTop = 0
         body.closest('.sheet-card')?.scrollTo(0, 0)
-      })
+    }
+    const showChallenge = () => {
+      leaveLesson()
+      body.replaceChildren(studio(filmFor('challenge')!, { back: showList, leave: close, finish: () => toast('Campus Challenge complete') }))
+    }
+    const showList = () => {
+      leaveLesson()
+      const life = lifeList({para,button,finish:m=>finish(m)},showExtra)
       body.replaceChildren(renderLearnHome((id) => showCourse(id), () => { void import('./leaderboard.ts').then((m) => { body.replaceChildren(m.renderLeaderboard(button('← Your path', 'ghost', showList))) }) }, life))
-      const challenge = button('Campus Challenge · 4 decisions', 'ghost st-event', () => {
-        leaveLesson()
-        body.replaceChildren(studio(filmFor('challenge')!, { back: showList, leave: close, finish: () => toast('Campus Challenge complete') }))
-      })
+      const challenge = button('Campus Challenge · 4 decisions', 'ghost st-event', showChallenge)
       body.querySelector('.lx-head')?.after(challenge)
       body.append(advice())
     }
     const showCourse = (id: SkillId) => {
+      if (String(id)==='challenge') {showChallenge();return}
+      const extra = LIFE.find(x=>x.id===id)
+      if(extra){showExtra(extra);return}
       const course = COURSES.find((item) => item.id === id)
       if (!course) return
+      if (id === 'marketing') {
+        leaveLesson()
+        const start = startClip
+        startClip = 0
+        const loading = para('Opening Marketing & Selling…')
+        body.replaceChildren(loading, button('Your path', 'ghost', showList))
+        void import('./marketing/studioPlayer.ts').then(({ studio }) => {
+          if (!loading.isConnected) return
+          const passed = getSave().skills[id]?.passed
+          if (!passed) track('course_start', { course: id })
+          body.replaceChildren(studio({
+            start, back: showList, leave: close,
+            certificate: passed ? () => void openCertificate(id) : undefined,
+            finish: (answers, missed) => {
+              if (answers.length !== course.questions.length || answers.some(i => i < 0)) return
+              const first = !Object.values(getSave().skills).some(x => x?.passed)
+              if (!getSave().skills[id]?.passed) {
+                const pay = Math.round(COURSE_CASH * 100 * (answers.length - missed.size) / answers.length) / 100
+                const result = submitCourse(id, answers, pay)
+                if (!result.ok) { toast('Replay any unfinished decisions.'); return }
+                recordLessonDay()
+                journeyStep('lesson_complete', { course: id })
+                finish('Added to your CV · Can position and share work clearly', result.rankedUp)
+              }
+              const verify = import('./certMint.ts').then(m => m.verifyCourse(course, answers)).catch(() => false)
+              showList()
+              void openCertificate(id, { first, verify })
+            },
+          }))
+          body.closest('.sheet-card')?.scrollTo(0, 0)
+        }).catch(() => { loading.textContent = 'Could not load the clips. Check your connection and reopen the track.' })
+        return
+      }
       const lock = lockReason(id)
       if (lock) { const w = worldOf(id); body.replaceChildren(stack(button('← Your topics', 'ghost', showList), courseVisual(id), para(SKILL_META[id].title, 'kicker'), para(`🔒 ${lock}.${w ? ` This mission is in ${w.title}.` : ''}`))); return }
       const save = getSave()
@@ -842,7 +885,7 @@ export function mountUi(
   // Trading: Spot, Perps and Convert on one card (exchange.ts). The card repaints its numbers a few times a
   // second while it is open.
   const renderTrade = (symbol: 'unit' | 'meme'): HTMLElement => {
-    const ex = renderExchange(symbol, { finish })
+    const ex = renderExchange(symbol, { finish }, initialDesk)
     const loop = () => {
       if (current !== (symbol === 'unit' ? 'trade' : 'trench')) return
       ex.paint()
@@ -1503,6 +1546,7 @@ export function mountUi(
       nameLabel,
       userLabel,
       nameError,
+      controlsSetting(),
       para('GN time', 'kicker'),
       para('Choose your GN time. The city stays open in all three.', 'muted'),
       times,
@@ -2086,6 +2130,8 @@ export function mountUi(
     if (extra?.shared) peerHold = extra.peer ?? null
     if (extra?.house) houseId = extra.house
     courseHold = extra?.course ?? null
+    initialDesk = extra?.desk ?? 'spot'
+    startClip = extra?.startClip ?? 0
     sheet.hidden = false
     sheet.setAttribute('role', 'dialog')
     sheet.setAttribute('aria-modal', 'true')

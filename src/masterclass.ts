@@ -13,9 +13,12 @@ type Card = { h: string; t: string }
 type Q = { q: string; options: string[]; right: number; why: string }
 export type Masterclass = { id: string; title: string; tagline: string; minutes: number; usd: number; cards: Card[]; scenario: Q; quiz: Q[] }
 
+// Practice dollars only. Individual tiles and the spend action share the same price.
+const CLASS_PRICE = 3
+const BUNDLE_EACH = 2
 export const MASTERCLASSES: Masterclass[] = [
   {
-    id: 'mindset', title: 'The Wealth Mindset', tagline: 'How wealth is really built, kept and passed on.', minutes: 12, usd: 300,
+    id: 'mindset', title: 'The Wealth Mindset', tagline: 'How wealth is really built, kept and passed on.', minutes: 12, usd: CLASS_PRICE,
     cards: [
       { h: 'Income is not wealth', t: 'Wealth is what you own that keeps paying you after you stop working: businesses, shares, property, skills that compound. A big salary spent in full leaves nothing. Track your net worth (what you own minus what you owe) once a month; it is the only score that matters.' },
       { h: 'Pay yourself first', t: 'The day money arrives, move a fixed share (start at 10%, aim for 20 to 30%) into savings and investments before you spend anything. Automate it so willpower never enters the room. People who wait to save "what is left" never have anything left.' },
@@ -33,7 +36,7 @@ export const MASTERCLASSES: Masterclass[] = [
     ],
   },
   {
-    id: 'quiet', title: 'Quiet Luxury: Old Money, New Money', tagline: 'Money talks; wealth whispers.', minutes: 10, usd: 300,
+    id: 'quiet', title: 'Quiet Luxury: Old Money, New Money', tagline: 'Money talks; wealth whispers.', minutes: 10, usd: CLASS_PRICE,
     cards: [
       { h: 'The difference', t: 'New money often shows itself: big logos, the latest everything, prices mentioned. Old money assumes nobody needs to be told: plain, perfect quality, worn for years, never discussed. You do not need to be born rich to carry yourself with the second style.' },
       { h: 'Quality over labels', t: 'Choose fabric and fit over branding: wool, cotton, linen, cashmere, leather that ages well. A tailor who takes in a good jacket for little money does more than any logo. Three excellent outfits beat thirty loud ones.' },
@@ -51,7 +54,7 @@ export const MASTERCLASSES: Masterclass[] = [
     ],
   },
   {
-    id: 'signal', title: 'Signal, Tact and Larping', tagline: 'What to show, what to keep private, and how to spot people who fake it.', minutes: 14, usd: 300,
+    id: 'signal', title: 'Signal, Tact and Larping', tagline: 'What to show, what to keep private, and how to spot people who fake it.', minutes: 14, usd: CLASS_PRICE,
     cards: [
       { h: 'The levels of what you show', t: 'Think of five levels. Privacy: you never owe anyone your numbers. Tact: leaving things unsaid to be kind ("It was lovely" about a so-so meal). Curation: showing your best real work. Puffery: inflating it ("I basically run the team"). Misrepresentation: inventing it (fake wealth, fake results). Live in the first three.' },
       { h: 'Tact is not lying', t: 'Tact chooses which true thing to say and when. "I am so glad you invited me" is tact; "I loved the fish" when you hated it is a small kindness most cultures accept. Saying you own a company you do not is a lie, and lies about money and status come back.' },
@@ -69,7 +72,7 @@ export const MASTERCLASSES: Masterclass[] = [
     ],
   },
   {
-    id: 'dining', title: 'Fine Dining and Hosting', tagline: 'Read any table, order with ease, host a dinner people remember.', minutes: 12, usd: 300,
+    id: 'dining', title: 'Fine Dining and Hosting', tagline: 'Read any table, order with ease, host a dinner people remember.', minutes: 12, usd: CLASS_PRICE,
     cards: [
       { h: 'Read the table: BMW', t: 'Bread plate on the left, Meal in the middle, Water and glasses on the right. Cutlery works from the outside in, one set per course; the small fork and spoon above the plate are for dessert.' },
       { h: 'Napkin and posture', t: 'Napkin on your lap once everyone sits; on your chair if you step away; loosely folded on the left of the plate when you leave. Sit straight, wrists at the table edge, elbows off while eating, phone away.' },
@@ -87,7 +90,7 @@ export const MASTERCLASSES: Masterclass[] = [
     ],
   },
   {
-    id: 'room', title: 'Working the Room at the Top', tagline: 'Galas, launches and dinners: meet the right people and be remembered.', minutes: 11, usd: 300,
+    id: 'room', title: 'Working the Room at the Top', tagline: 'Galas, launches and dinners: meet the right people and be remembered.', minutes: 11, usd: CLASS_PRICE,
     cards: [
       { h: 'Before you arrive', t: 'Know three things: who is hosting, two or three people you hope to meet and why, and one thing you can offer each of them. Arrive in the first half hour, when people are open and not yet in tight circles.' },
       { h: 'Joining a group', t: 'Approach open groups (people standing in a C, not a closed O). Wait for a pause, smile, and say: "Mind if I join you? I\'m Ada." Groups of three are easiest to join; pairs deep in talk are not.' },
@@ -105,7 +108,7 @@ export const MASTERCLASSES: Masterclass[] = [
     ],
   },
   {
-    id: 'presence', title: 'Presence and Voice', tagline: 'Walk in, speak, and hold a room with calm authority.', minutes: 10, usd: 300,
+    id: 'presence', title: 'Presence and Voice', tagline: 'Walk in, speak, and hold a room with calm authority.', minutes: 10, usd: CLASS_PRICE,
     cards: [
       { h: 'Posture first', t: 'Stand tall with weight on both feet, shoulders back and down, chin level. Take up the space you need; do not shrink. Before a big moment, two minutes of slow breathing in an open stance settles the voice.' },
       { h: 'Eye contact', t: 'Hold it for most of the time someone is speaking (about 60 to 70%), breaking it naturally to think. In a group, give each person a moment of your eyes as you talk.' },
@@ -123,7 +126,7 @@ export const MASTERCLASSES: Masterclass[] = [
     ],
   },
   {
-    id: 'travel', title: 'First Class Travel and Fine Hotels', tagline: 'Fly, check in and be looked after like a regular.', minutes: 10, usd: 300,
+    id: 'travel', title: 'First Class Travel and Fine Hotels', tagline: 'Fly, check in and be looked after like a regular.', minutes: 10, usd: CLASS_PRICE,
     cards: [
       { h: 'The airport', t: 'Arrive early and unhurried. Premium cabins and airline status give priority check-in, security and boarding, and lounge access; credit cards and alliances can give lounge access too. In the lounge, eat and rest; it is a quiet space, so take calls outside.' },
       { h: 'On board', t: 'Greet the crew, learn your seat\'s controls, and ask for what you need politely: they want to help. Dress smart-comfortable: layers, clean shoes you can slip off. Keep your voice low; premium cabins are quiet.' },
@@ -141,7 +144,7 @@ export const MASTERCLASSES: Masterclass[] = [
     ],
   },
   {
-    id: 'deals', title: 'Negotiation and Deals', tagline: 'Get fair deals without losing friends.', minutes: 12, usd: 300,
+    id: 'deals', title: 'Negotiation and Deals', tagline: 'Get fair deals without losing friends.', minutes: 12, usd: CLASS_PRICE,
     cards: [
       { h: 'Know your walk-away', t: 'Before any negotiation, decide your best alternative if there is no deal (negotiators call it your BATNA) and your walk-away point. The person who can walk away calmly holds the power.' },
       { h: 'Do the homework', t: 'Know the market price, what the other side needs, their deadline and their alternatives. Most negotiations are won before anyone speaks.' },
@@ -159,7 +162,7 @@ export const MASTERCLASSES: Masterclass[] = [
     ],
   },
   {
-    id: 'posture', title: 'Posture and Poise', tagline: 'Stand, sit and walk like you belong in any room.', minutes: 9, usd: 300,
+    id: 'posture', title: 'Posture and Poise', tagline: 'Stand, sit and walk like you belong in any room.', minutes: 9, usd: CLASS_PRICE,
     cards: [
       { h: 'The stack', t: 'Stand with your ears over your shoulders, shoulders over hips and hips over ankles. Weight even on both feet, knees soft rather than locked, chin level with the floor. Imagine a thread lifting the crown of your head: taller, not stiffer.' },
       { h: 'Shoulders and hands', t: 'Roll your shoulders up, back, then let them drop. That opens the chest without puffing it out. Hands rest at your sides or lightly together in front at waist height: out of your pockets, and never folded across your chest when you meet someone.' },
@@ -189,8 +192,6 @@ const read = (): Store => { try { const v = JSON.parse(localStorage.getItem(key(
 const write = (s: Store) => { try { localStorage.setItem(key(), JSON.stringify(s)) } catch { /* private mode */ } }
 export const masterclassesPassed = (): number => read().passed.length
 export const masterclassDiploma = (): boolean => hasDiploma(read().passed)
-// Unlocking the rest together costs $225 a class instead of $300 (the old "all eight for $1,800").
-const BUNDLE_EACH = 225
 const NEW_IDS = new Set(['posture'])
 
 type H = { para: (text: string, c?: string) => HTMLElement; button: (text: string, c: string, f: () => void) => HTMLElement; finish: (m: string) => void }
@@ -245,7 +246,7 @@ export function masterclassNodes(h: H): HTMLElement[] {
       const sec = el('div', 'et-sec'); sec.append(el('h4', 'soc-h', 'Society Masterclasses'), el('span', 'et-sec-tag', 'Premium'))
       root.append(sec)
       const count = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'][MASTERCLASSES.length] ?? String(MASTERCLASSES.length)
-      root.append(h.para(`${count} in-depth classes with the real detail: money, manners, presence, posture and how the polished world actually works. Paid with game dollars you earn: $${MASTERCLASSES[0]!.usd} each, or $${BUNDLE_EACH} each when you unlock the rest together.`, 'et-lead'))
+      root.append(h.para(`${count} classes on money, manners and confidence. Spend $${CLASS_PRICE} in game money per class, or $${BUNDLE_EACH} each when you unlock two or more remaining classes together.`, 'et-lead'))
       const locked = MASTERCLASSES.filter((m) => !s.owned.includes(m.id))
       if (locked.length > 1) {
         const price = locked.length * BUNDLE_EACH

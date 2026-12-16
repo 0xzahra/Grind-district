@@ -482,6 +482,10 @@ const ART: Record<SkillId, ArtCard> = {
         + `<path d="M74 10h22a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H84l-6 5v-5h-4a4 4 0 0 1-4-4V14a4 4 0 0 1 4-4z" fill="#fff"/><path d="M85 22c-4-3-6-5-6-7a2.4 2.4 0 0 1 6-1 2.4 2.4 0 0 1 6 1c0 2-2 4-6 7z" fill="#ff5d7a"/>`
     },
   },
+  marketing: {
+    bg: ['#082329','#106254'], glow: '#4bf3ac', pat: 'dots', draw: d => floor(d, 60, 70, 34)
+      + '<g transform="rotate(-10 60 40)"><rect x="30" y="14" width="56" height="51" rx="6" fill="#fff6dc"/><path d="M38 24h40M38 32h24" stroke="#11344a" stroke-width="5"/><path d="M43 55l12-12 8 6 16-16" stroke="#008b57" stroke-width="5" fill="none"/><circle cx="79" cy="33" r="6" fill="#ffc457"/></g>',
+  },
   content: {
     bg: ['#2a0e33', '#6a2a7a'], glow: '#ffb0f0', pat: 'dots', draw: (d) => floor(d, 54, 70, 28)
       + `<path d="M32 34h10l30-16v44L42 46H32z" fill="${d.lin([[0, '#ffffff'], [1, '#c9b0e8']], 0, 0, 1, 1)}"/><path d="M36 46l4 14h7l-3-14" fill="#9a7ab8"/>`

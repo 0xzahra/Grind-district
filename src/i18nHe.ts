@@ -3,6 +3,13 @@
 // Hebrew, so each line reads right to left. Zahra speaks to players in the plural (gender neutral).
 export const HE: Record<string, string> = {
   // Title screen and sign-in
+  'Learn digital skills in a 3D city.': 'לומדים מיומנויות דיגיטליות בעיר תלת־ממדית.',
+  'Try a job, trade with play money and pass lessons to build your CV.': 'מתנסים בעבודה, סוחרים בכסף של המשחק ומוסיפים לקורות החיים שיעורים שעברתם בהצלחה.',
+  'Enter the City': 'כניסה לעיר',
+  '1-minute demo': 'הדגמה בדקה',
+  'Already have an account?': 'כבר יש לכם חשבון?',
+  'Start your first lesson': 'התחילו בשיעור הראשון',
+  'How the internet works': 'איך האינטרנט עובד',
   'Sign up': 'הרשמה',
   'Sign in': 'התחברות',
   'Agents': 'סוכנים',

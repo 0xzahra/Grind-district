@@ -1,3 +1,6 @@
+import { existsSync } from 'node:fs'
+import { narration } from '../src/studioVideo.ts'
+import { lessonRoutes, desks } from '../src/lessonLinks.ts'
 import assert from 'node:assert/strict'
 import { COURSES } from '../src/courses.ts'
 import { LIFE } from '../src/lifeLessons.ts'
@@ -8,6 +11,9 @@ import { lessonAnswers } from '../src/certExam.ts'
 assert.deepEqual(new Set(WORLD_ORDER), new Set(PATH_LESSONS))
 assert.equal(filmFor('unknown'), null)
 assert.equal(filmFor('challenge')?.checks.length, 4)
+for (const id of [...WORLD_ORDER, ...LIFE.map(x => x.id), 'challenge', 'marketing']) {
+  assert(desks[lessonRoutes[id]![0]], id)
+}
 let clips = 0, decisions = 0
 for (const id of [...WORLD_ORDER, ...LIFE.map(x => x.id), 'challenge']) {
   const film = filmFor(id)
@@ -22,6 +28,14 @@ for (const id of [...WORLD_ORDER, ...LIFE.map(x => x.id), 'challenge']) {
     assert(beat.text.trim() && beat.heading && beat.labels.split('|').length === 3, id)
     assert(!/\b(?:world|chapter) \d/i.test(beat.text), id)
     clips++
+  }
+  if (LIFE.some(l => l.id===id)) {
+    assert.equal(new Set(film.anchors).size,film.checks.length,id)
+    for (const beat of film.beats) {
+      assert.notEqual(beat.labels,'Notice|Try|Reflect')
+      const voice=narration(beat.text)
+      assert(voice && existsSync('public'+voice),id+' / '+beat.heading)
+    }
   }
   if (!film.course) continue
   for (const level of ['Basics','Applied','Advanced']) assert(film.beats.some(b => b.level.endsWith(level)), id)

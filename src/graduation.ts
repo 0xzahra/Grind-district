@@ -113,7 +113,7 @@ export function buildGraduation(A: Arch, X: TravelCtx): void {
         path: (u) => {
           const tt = u * T
           if (tt > 0.5) say('open', 'Zahra: "Welcome, graduates of Grind District Campus, and the families who got you here."')
-          if (tt > 5) say('class', 'Zahra: "Six topics. Every lesson. You learned how money and the internet really work, and how not to be fooled."')
+          if (tt > 5) say('class', 'Zahra: "Six worlds. Every lesson. You learned how money and the internet really work, and how not to be fooled."')
           if (tt > 9) say('name', `Zahra: "${name}!" Rise and walk up to the stage.`)
           if (tt > 16) { say('award', `The Diploma in Web3 Foundations, awarded to ${name}. 🎓`); if (!said.has('clap1')) { said.add('clap1'); applause(5) } }
           if (tt > 29) { say('toss', 'Zahra: "Graduates, you may toss your caps!"'); if (!said.has('clap2')) { said.add('clap2'); applause(7); tossed = tt; confetti.visible = true; for (const c of caps) { c.vy = 5.5 + Math.random() * 2.5; c.spin = (Math.random() - 0.5) * 9 } } }

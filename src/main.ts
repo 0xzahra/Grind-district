@@ -3,6 +3,7 @@ import { startForYou, paintForYou, observe as observeYou } from './forYou.ts'
 import { FAR } from './regionMap.ts'
 import { SHOW_AIRPORT } from './metroRoute.ts'
 import { CAFE_NAME, QUEST_CAFE } from './cafeFlag.ts'
+import { t as translate } from './i18n.ts'
 import { nextMission } from './worlds.ts'
 import { step as journeyStep } from './journey.ts'
 import { createDriveUi, nearestRoad, planRoute } from './drive.ts'
@@ -217,7 +218,7 @@ export async function startCity(onReveal: () => void, onFail: (error: unknown) =
   const touchQuery = window.matchMedia('(pointer: coarse)')
   const setTouch = () => {
     document.body.classList.toggle('touch', touchQuery.matches)
-    stick.setAttribute('aria-hidden', touchQuery.matches ? 'false' : 'true')
+    stick.setAttribute('aria-hidden', 'false')
   }
   setTouch()
   touchQuery.addEventListener('change', setTouch)
@@ -1422,7 +1423,7 @@ const apiAgents = createRemoteAgents(scene)
     else if (kind === 'skill' && label.startsWith('Passed')) {
       notify('Course complete', `${label}. ${detail}`, undefined, 'panel:profile')
       // The last Campus course: graduation is ready.
-      if (canGraduate() && !graduatedOn()) window.setTimeout(() => notify('You finished Campus 🎓', 'Every course in all six topics passed. Your graduation is ready: cap and gown are waiting in the Great Hall.', 'grad-ready', 'panel:diploma'), 1500)
+      if (canGraduate() && !graduatedOn()) window.setTimeout(() => notify('You finished Campus 🎓', 'Every course in all six worlds passed. Your graduation is ready: cap and gown are waiting in the Great Hall.', 'grad-ready', 'panel:diploma'), 1500)
     }
     else if (label === 'Sign-up bonus') notify('Sign-up bonus', detail, undefined, 'balance')
   })
@@ -1494,6 +1495,14 @@ const apiAgents = createRemoteAgents(scene)
     if (go.startsWith('invite:')) { setCC(true); void openFriends(); return true }
     if (go === 'feed' || go === 'career') { setCC(true); careerOpeners[go](); return true }
     if (go.startsWith('place:')) { travelHook(go.slice(6), true); return true }
+    if (go.startsWith('desk:')) {
+      const desk = go.slice(5)
+      if (['spot','perps','convert','stake','defi','p2p','sol','base'].includes(desk)) {
+        ui.open('trade', { desk: desk as import('./lessonLinks.ts').Desk })
+        return true
+      }
+    }
+    if (go === 'course:marketing') { ui.open('learn', { course: 'marketing' }); return true }
     if (go.startsWith('panel:')) { ui.open(go.slice(6) as Parameters<typeof ui.open>[0]); return true }
     if (go === 'gallery' || go === 'players') { window.dispatchEvent(new Event(`gd:${go}`)); return true }
     if (go === 'reload') { location.reload(); return true }
@@ -1759,6 +1768,11 @@ const apiAgents = createRemoteAgents(scene)
   window.addEventListener('gd:career', (e) => { setCC(true); openCareer((e as CustomEvent).detail) })
   // Career > Lessons: close the control centre first (same order as every other menu item), then open that exact
   // course in the lesson sheet on the next tick, so the menu's own close can never swallow the course sheet.
+  window.addEventListener('gd:marketing', (e) => {
+    const startClip = (e as CustomEvent<number>).detail
+    setCC(false)
+    window.setTimeout(() => ui.open('learn', { course: 'marketing', startClip }), 0)
+  })
   window.addEventListener('gd:course', (e) => {
     const course = (e as CustomEvent).detail as SkillId
     setCC(false)
@@ -1802,16 +1816,19 @@ const apiAgents = createRemoteAgents(scene)
   const paintGoal = () => {
     const st = nextStep()
     goalGo = st.go
-    let sub = st.go === 'mentor' ? 'One minute with Zahra' : st.sub
-    let toCampus = false
-    if (st.go === 'mentor' && !interiors.inside && !homes?.inside) { const d = Math.round(Math.hypot(pos.x, pos.z + 40.4)); if (d > 4) { sub = `Gold marker · ${d} m`; toCampus = true } }
-    goal.classList.toggle('to-campus', toCampus)
-    goalKick.textContent = quietStart() && st.go === 'mentor' ? 'Your first win' : 'Next step'
-    if (goalText.textContent !== st.text) { goal.classList.remove('folded'); goalArmed = false; goalText.textContent = st.text }
+    const first = st.go === 'mentor'
+    const distance = first && !interiors.inside && !homes?.inside ? Math.round(Math.hypot(pos.x, pos.z + 40.4)) : 0
+    const kick = first ? translate('Campus') + (distance > 4 ? ` · ${distance} m` : '') : 'Next step'
+    const text = translate(st.text)
+    const sub = first ? translate('How the internet works') : st.sub
+    goal.classList.toggle('to-campus', distance > 4)
+    goal.classList.toggle('first-lesson', first)
+    if (goalKick.textContent !== kick) goalKick.textContent = kick
+    if (goalText.textContent !== text) { goal.classList.remove('folded'); goalArmed = false; goalText.textContent = text }
     // Fold timer starts only once the pill is actually on screen (not behind the welcome sheet).
     if (!goalArmed && goal.getClientRects().length > 0 && !document.body.classList.contains('sheet-open') && getComputedStyle(goal).visibility !== 'hidden') { goalArmed = true; foldGoal(6000) }
     if (goalSub.textContent !== sub) goalSub.textContent = sub
-    goal.setAttribute('aria-label', `Next step: ${st.text}. ${sub}`)
+    goal.setAttribute('aria-label', `${kick}. ${text}. ${sub}`)
   }
   window.setInterval(() => { try { paintGoal() } catch { /* city still booting: rooms are set up further down */ } }, 1000)
   // Free Will upgrade: residents live their own day; your character keeps earning while you are away.

@@ -3,12 +3,12 @@
 // NEAR earlier is shown read-only as legacy; nothing new is minted there. Hidden behind env: with no Base contract
 // configured the panel is not shown.
 import { encodeAbiParameters, encodeFunctionData, keccak256, decodeFunctionResult } from 'viem'
-import { getSave, slotKey } from './state.ts'
+import { getSave } from './state.ts'
 import { gameWalletAddress } from './privyWallet.ts'
 import { adoptCertId } from './certs.ts'
 import { track } from './track.ts'
 import type { SkillId } from './logic.ts'
-import { heldTicket, verifyLesson, rememberPass } from './certExam.ts'
+import { takeExam, heldTicket, verifyLesson, rememberPass } from './certExam.ts'
 import { withBuilderCode } from './builderCode.ts'
 import { baseCertChain, evmNftUrl, evmTxUrl, type EvmCertChain } from './chains/router.ts'
 import { CHAIN_LOGOS } from './chains/certLogos.ts'
@@ -80,6 +80,11 @@ export async function serverCert(course: SkillId, hintId: string): Promise<{ cer
   if (!r?.ok || typeof j?.certId !== 'string') return { error: String(j?.error ?? 'Could not reach Grind District'), ...(j?.exam === true ? { exam: true } : {}) }
   return { certId: j.certId, serial: String(j.serial ?? '') }
 }
+/** The short server-graded exam for this course (a pass is recorded on the server). true = passed. */
+export async function certExam(course: SkillId): Promise<boolean> {
+  return !!(await takeExam(course, examPost))
+}
+
 /** The server-graded certificate exam's two calls (api/_certExam.ts), signed in like every other profile call. */
 const examPost = async (op: 'cert-exam' | 'cert-grade' | 'cert-renew', body: Record<string, unknown>) => {
   const auth = await authHeaders()
@@ -89,40 +94,8 @@ const examPost = async (op: 'cert-exam' | 'cert-grade' | 'cert-renew', body: Rec
   return { ok: !!r?.ok, j }
 }
 
-// Keep only the player's actual unsynced choices. Never reuse them across accounts or revised papers.
-const pendingKey = (course: SkillId) => slotKey() + '.campus.' + course
-const questionSet = (course: import('./courses.ts').Course) =>
-  JSON.stringify(course.questions.map(q => [q.prompt, q.choices]))
-
-export async function verifyCourse(course: import('./courses.ts').Course, picks: readonly (number | null)[]) {
-  const key = pendingKey(course.id)
-  const record = JSON.stringify({ set: questionSet(course), picks })
-  try { localStorage.setItem(key, record) } catch { /* private browsing */ }
-  const ok = await verifyLesson(course.id, course.questions, picks, examPost)
-  if (ok) {
-    try { if (localStorage.getItem(key) === record) localStorage.removeItem(key) } catch { /* optional */ }
-  }
-  return ok
-}
-
-export async function syncLesson(id: SkillId): Promise<boolean> {
-  if (heldTicket(id)) return true
-  const key = pendingKey(id)
-  const pass = await examPost('cert-renew', { course: id }).catch(() => null)
-  if (!pass?.ok || key !== pendingKey(id)) return false
-  if (typeof pass.j.ticket === 'string') {
-    rememberPass(id, pass.j.ticket)
-    return true
-  }
-  const { COURSES } = await import('./courses.ts')
-  const course = COURSES.find(c => c.id === id)
-  if (!course || key !== pendingKey(id)) return false
-  try {
-    const saved = JSON.parse(localStorage.getItem(key) || 'null')
-    if (saved?.set !== questionSet(course) || !Array.isArray(saved.picks)) return false
-    return await verifyCourse(course, saved.picks)
-  } catch { return false }
-}
+export const verifyCourse = (course: import('./courses.ts').Course, picks: readonly (number | null)[]) =>
+  verifyLesson(course.id, course.questions, picks, examPost)
 
 async function voucher(body: Record<string, unknown>): Promise<Record<string, unknown>> {
   const auth = await authHeaders()
@@ -219,9 +192,15 @@ export function renderMint(root: HTMLElement, course: SkillId, certId: string): 
   const examFirst = async (again: () => void): Promise<boolean> => {
     if (heldTicket(course)) return true
     set('Checking your completed lesson…')
-    if (await syncLesson(course)) return true
-    set('Could not sync your lesson. Check your connection and sign-in. For older progress with no synced answers, replay the decisions on Campus.', btn('Retry sync', again))
-    return false
+    const pass = await examPost('cert-renew', { course }).catch(() => null)
+    if (pass?.ok && typeof pass.j.ticket === 'string') {
+      rememberPass(course, pass.j.ticket)
+      return true
+    }
+    if (!pass?.ok) { set('Could not verify your lesson. Try again.', btn('Retry', again)); return false }
+    const ticket = await takeExam(course, examPost)
+    if (!ticket) { set('Minting needs a pass on the short certificate exam (graded on the server, not on this device). Take it when you are ready.', btn('Take the exam', again)); return false }
+    return true
   }
 
   const mint = async (addr: string) => {
