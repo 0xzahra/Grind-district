@@ -2,6 +2,7 @@ import { PrivyClient } from '@privy-io/server-auth'
 import { createClient } from '@supabase/supabase-js'
 import rewardWallet from './_rewardWallet.js'
 import { createHash, randomBytes } from 'node:crypto'
+import { writeAccountSave } from './_accountSave.js'
 import { issueNearChallenge, nearUserId, verifyNearAuth, type NearAuth } from './_nearAuth.js'
 import { validPractice } from './_practice.js'
 import { certVoucher } from './_certMint.js'
@@ -74,11 +75,9 @@ export default async function handler(req: Req, res: Res) {
     return res.status(200).json({ fresh: (ins.data ?? []).length === 1, amount })
   }
   if (req.query?.op === 'progress') {
-    // Server copy of the save (local stays the source of truth): last write wins, 256 KB cap.
-    const raw = JSON.stringify(req.body?.save ?? null)
-    if (!req.body?.save || raw.length > 262_144) return res.status(400).json({ error: 'bad save' })
-    const up = await db.from('player_progress').upsert({ privy_user_id: userId, save: req.body.save, updated_at: new Date().toISOString() }, { onConflict: 'privy_user_id' })
-    return up.error ? res.status(503).json({ error: 'progress sync unavailable' }) : res.status(200).json({ ok: true })
+    res.setHeader('Cache-Control', 'private, no-store')
+    const { status, body } = await writeAccountSave(db, userId, req.body?.save, req.body?.expectedRevision)
+    return res.status(status).json(body)
   }
   if (req.query?.op === 'delete-account') {
     const username = p.data.username

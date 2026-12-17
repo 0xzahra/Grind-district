@@ -114,7 +114,10 @@ const load = (): Store => { try { const s = JSON.parse(localStorage.getItem(KEY)
 let store = load()
 // The account's wardrobe arrived with its save (extras.ts): read it again.
 if (typeof window !== 'undefined') window.addEventListener('gd:extras-applied', () => { store = load() })
-const save = () => localStorage.setItem(KEY, JSON.stringify(store))
+const save = () => {
+  localStorage.setItem(KEY, JSON.stringify(store))
+  window.dispatchEvent(new Event('gd:avatar-edited'))
+}
 export const owns = (id: string) => store.owned.includes(id) || !PIECES.find((p) => p.id === id)?.usd
 export const worn = (): Worn => store.worn
 export const piece = (id?: string) => PIECES.find((p) => p.id === id)

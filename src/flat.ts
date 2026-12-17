@@ -205,6 +205,8 @@ export async function startFlat(onReady: () => void): Promise<void> {
     satMap: () => flatMap(),
   })
 
+  window.addEventListener('gd:toast', (e) => { const m = String((e as CustomEvent).detail ?? ''); if (m) ui.toast(m) })
+
   // Map rows, pins, feed links and "Walk to Campus" all travel by place name, as in the 3D city.
   function findFlatSpot(title: string): Spot | undefined {
     const bare = (t: string) => t.replace(/^the\s+/i, '').trim().toLowerCase()

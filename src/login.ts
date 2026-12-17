@@ -1,3 +1,4 @@
+import { bindProgress, finishAvatar, hasCachedProgress, isProgressReady, observeOfflineProgress, progressNotice, recoveryCopy, syncAccountProgress, type ClaimSave } from './accountProgress.ts'
 import { track, flushTracking } from './track.ts'
 // Privy sign-in (Google, X, email) when the Privy app has them on, plus Continue with NEAR (NEP-413 signed login).
 // Lazy-loaded. Without VITE_PRIVY_APP_ID the Privy methods are hidden. The NEAR button is off while NEAR_ENABLED is false. Guest play is gated off.
@@ -134,28 +135,44 @@ async function withTimeout<T>(p: Promise<T>, ms: number, label = 'timed out'): P
 }
 
 
-async function enterAs(_handle: string): Promise<void> {
+async function enterAs(needsAvatar: boolean, afterReady?: () => void): Promise<void> {
   window.dispatchEvent(new Event('gd-auth-changed'))
   const menu = document.getElementById('menu')
-  if (!menu || menu.hidden) return
+  const inCity = !menu || menu.hidden
   const body = document.querySelector<HTMLElement>('#login-dlg .wallet-body')
   const finish = () => {
     document.getElementById('login-dlg')?.remove()
-    // Refresh Continue label, then enter without restarting the title preview mid-flight.
     window.dispatchEvent(new Event('gd-auth-changed'))
-    window.dispatchEvent(new Event('gd-enter-city'))
+    if (inCity) window.dispatchEvent(new Event('gd:account-appearance'))
+    else window.dispatchEvent(new Event('gd-enter-city'))
+    afterReady?.()
   }
-  if (body) {
+  if (needsAvatar && body) {
     const creator = await import('./creator.ts').catch(() => null)
-    if (creator?.needsAvatarCreator()) {
-      creator.mountAvatarCreator(body, finish)
+    if (!creator) {
+      body.replaceChildren(el('p', 'Could not open the avatar creator. Open Sign in to try again.', 'muted'))
       return
     }
+    creator.mountAvatarCreator(body, () => {
+      body.replaceChildren(el('p', 'Saving your look to your account…', 'muted'))
+      void withTimeout(finishAvatar(), 3_000).catch(() => false).then(finish)
+    }, inCity ? 'Save avatar and return to the city' : 'Continue into the district')
+    return
   }
-  // Existing account / returning player: enter immediately (no second "Enter" tap).
-  // City open has its own auto-retry if WebGL fails the first time.
-  const note = el('p', 'Opening the district…', 'muted')
-  body?.append(note)
+  if (body && progressNotice() && recoveryCopy()) {
+    const download = el('button', 'Download this browser’s copy', 'glass-btn ghost')
+    download.type = 'button'
+    download.onclick = () => {
+      const url = URL.createObjectURL(new Blob([JSON.stringify(recoveryCopy())], { type: 'application/json' }))
+      const a = el('a'); a.href = url; a.download = 'grind-district-local-save.json'; a.click()
+      window.setTimeout(() => URL.revokeObjectURL(url), 10_000)
+    }
+    const open = el('button', 'Open account save', 'glass-btn primary')
+    open.type = 'button'; open.onclick = finish
+    body.append(el('p', progressNotice(), 'muted'), open, download)
+    return
+  }
+  body?.append(el('p', 'Opening the district…', 'muted'))
   finish()
 }
 
@@ -204,26 +221,35 @@ export function openLogin(notice = '', mode: LoginMode = 'signin'): void {
   if (acct) acct.hidden = true
   window.addEventListener('gd-login-closed', () => { if (acct && acctWas === false && !document.getElementById('login-dlg')) acct.hidden = false }, { once: true })
   dlg.append(logo, el('h2', heading), body, close)
-  const mo = new MutationObserver(() => { if (document.body.classList.contains('sheet-open')) { mo.disconnect(); dismiss() } })
+  // It is valid to sign in over the lesson or CV that opened this card. Only a newly opened sheet cancels it.
+  let sheetWasOpen = document.body.classList.contains('sheet-open')
+  const mo = new MutationObserver(() => {
+    const sheetOpen = document.body.classList.contains('sheet-open')
+    if (sheetOpen && !sheetWasOpen) { mo.disconnect(); dismiss() }
+    sheetWasOpen = sheetOpen
+  })
   mo.observe(document.body, { attributes: true, attributeFilter: ['class'] })
   document.body.append(dlg)
   if (NEAR_ENABLED) { void warmNearLoginConnector(); warmNearChallenge() }
   void import('./solanaLogin.ts').then((m) => m.watchSolanaWallets()).catch(() => { /* wallet list is optional */ })
   const msg = el('p', notice, 'muted')
 
-  const bind = async (token: string | null, j: { username?: string | null; userId?: string; save?: unknown }, nearProof?: unknown, opts?: { firstClaim?: boolean }) => {
-    if (!j.userId || !j.username) return false
-    localStorage.setItem(CLAIMED_KEY, j.username)
+  const bind = async (token: string | null, j: ClaimSave, nearProof?: unknown, opts?: { firstClaim?: boolean }) => {
+    if (closed || !j.userId || !j.username) return false
+    const result = bindProgress(j, { token, near: nearProof, refresh: accessToken }, !!opts?.firstClaim)
+    if (!result) {
+      body.replaceChildren(el('p', 'Could not safely load your account save. Close this card and try signing in again.', 'muted'))
+      return false
+    }
+    const how = result.outcome
     if (j.userId.startsWith('near:')) localStorage.setItem(NEAR_KEY, j.userId.slice(5))
+    else localStorage.removeItem(NEAR_KEY)
     const via = j.userId.startsWith('near:') ? 'near' : 'privy'
-    // Counts only: via is "near" or "privy", never an id, email or name.
     if (opts?.firstClaim) track('account_created', { via })
     track('sign_in', { via })
     void flushTracking()
-    const { adoptAccount, holdNearProof, getSave } = await import('./state.ts')
-    if (nearProof) holdNearProof(nearProof)
-    const how = adoptAccount(j.userId, j.username, j.save ?? undefined, !!opts?.firstClaim)
-    if (how === 'migrated') {
+    const { getSave } = await import('./state.ts')
+    const afterReady = how !== 'migrated' ? undefined : () => {
       // Never copy a guest result into an existing account or repay a lesson.
       const owner = getSave()
       const courses = Object.keys(owner.skills) as import('./logic.ts').SkillId[]
@@ -237,11 +263,6 @@ export function openLogin(notice = '', mode: LoginMode = 'signin'): void {
         }
       }).catch(() => { /* Reopening a certificate retries sync. */ })
     }
-    // The account's needs, Grind Pass, season, makeup kit and wardrobe come back with its save (extras.ts).
-    try { (await import('./extras.ts')).applyExtras(j.save, j.userId) } catch { /* the save itself is loaded */ }
-    // A returning account already has its look in its save: the join-time creator is only for brand-new accounts
-    // (the device flag alone missed returning players on a new phone or after clearing the browser).
-    if (how === 'server' || how === 'kept') { try { (await import('./creator.ts')).markAvatarCreated() } catch { /* offline: the creator shows once */ } }
     const st = await import('./state.ts')
     // Sign-up bonus on a first username claim. NEAR accounts also check on login: their starter grant used to
     // need a Privy token and never landed. The server pays it once per account (fresh only the first time).
@@ -249,8 +270,6 @@ export function openLogin(notice = '', mode: LoginMode = 'signin'): void {
     // wait at most 1.5 s to show the line here; the credit still lands in the background either way.
     const bonusP = opts?.firstClaim || nearProof ? st.grantSignupBonus('') : Promise.resolve(false)
     const bonus = await Promise.race([bonusP, new Promise<boolean>((r) => setTimeout(() => r(false), 1500))])
-    if (token) void syncProgress(token)
-    else if (nearProof) void syncProgressNear(nearProof)
     const howLine = how === 'fresh'
       ? 'Starting a fresh account on this device.'
       : how === 'migrated'
@@ -263,7 +282,7 @@ export function openLogin(notice = '', mode: LoginMode = 'signin'): void {
       el('p', howLine, 'muted'),
       ...(bonus ? [el('p', `Welcome bonus: $${st.SIGNUP_BONUS.toLocaleString()} in-game added (once per account).`)] : []),
     )
-    void enterAs(j.username)
+    if (!closed) void enterAs(result.needsAvatar, afterReady)
     return true
   }
 
@@ -295,7 +314,7 @@ export function openLogin(notice = '', mode: LoginMode = 'signin'): void {
     if (auth.token) headers.authorization = `Bearer ${auth.token}`
     if (auth.near) bodyJson.near = auth.near
     const r = await fetch('/api/claim-username', { method: 'POST', headers, body: JSON.stringify(bodyJson) })
-    const j = (await r.json().catch(() => ({}))) as { username?: string; userId?: string; error?: string; invitedBy?: string | null }
+    const j = (await r.json().catch(() => ({}))) as ClaimSave & { error?: string; invitedBy?: string | null }
     if (j.username && (await bind(auth.token ?? null, j, auth.near, { firstClaim: true }))) {
       try { sessionStorage.removeItem(DRAFT_KEY) } catch { /* */ }
       if (j.invitedBy) { body.append(el('p', `@${j.username} joined via @${j.invitedBy}'s invite link.`)); localStorage.removeItem('gd.invitedBy') }
@@ -352,7 +371,7 @@ export function openLogin(notice = '', mode: LoginMode = 'signin'): void {
     void ensureEmbeddedWallet(privy as unknown as Parameters<typeof ensureEmbeddedWallet>[0])
     body.replaceChildren(el('p', 'Signing you in…', 'muted'))
     const r = await fetch('/api/claim-username', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` }, body: '{}' }).catch(() => null)
-    const j = r ? (await r.json().catch(() => ({}))) as { username?: string | null; userId?: string; save?: unknown; error?: string } : {}
+    const j = r ? (await r.json().catch(() => ({}))) as ClaimSave & { error?: string } : {}
     if (!r || !r.ok) { body.replaceChildren(el('p', (j as { error?: string }).error ?? 'Could not reach the server. Try again.', 'muted')); return }
     if (!j.username) {
       localStorage.removeItem(CLAIMED_KEY)
@@ -372,7 +391,7 @@ export function openLogin(notice = '', mode: LoginMode = 'signin'): void {
   const afterNearLogin = async (proof: Record<string, unknown>) => {
     body.replaceChildren(el('p', 'Signing you in with NEAR…', 'muted'))
     const r = await fetch('/api/claim-username', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ near: proof }) }).catch(() => null)
-    const j = r ? (await r.json().catch(() => ({}))) as { username?: string | null; userId?: string; save?: unknown; error?: string; nearSession?: { token?: string }; dmSession?: { token?: string; exp?: number } } : {}
+    const j = r ? (await r.json().catch(() => ({}))) as ClaimSave & { error?: string; nearSession?: { token?: string }; dmSession?: { token?: string; exp?: number } } : {}
     if (!r || !r.ok || !j.nearSession?.token) { warmNearChallenge(); body.replaceChildren(el('p', (j as { error?: string }).error ?? 'Could not reach the server. Try again.', 'muted'), nearButton()); return }
     // The signed message is single-use: everything after this uses the game session it was swapped for.
     const auth = { session: j.nearSession.token }
@@ -706,35 +725,36 @@ export async function accessToken(): Promise<string | null> {
   }
 }
 
-/** The save as it is sent to the account: with the small stores kept beside it (needs, Grind Pass, season,
- *  makeup kit, wardrobe) under one extra key. The local save itself is not changed. See extras.ts. */
-async function withExtras<T extends object>(save: T): Promise<T> {
+// Continue on an already-signed-in browser resolves the account save before either renderer starts.
+export async function prepareAccountProgress(): Promise<'ready' | 'local' | 'verify' | 'avatar'> {
+  if (isProgressReady()) return 'ready'
+  const uid = localStorage.getItem('gd.privy.userId')
+  if (!uid) return localStorage.getItem(CLAIMED_KEY) ? 'verify' : 'ready'
+  const fallback = () => {
+    if (!hasCachedProgress(uid)) return 'verify' as const
+    observeOfflineProgress()
+    return 'local' as const
+  }
   try {
-    const x = await import('./extras.ts')
-    x.markOwner(localStorage.getItem('gd.privy.userId'))
-    return { ...save, extras: x.collectExtras() }
-  } catch { return save }
+    const token = await withTimeout(accessToken(), 3500)
+    if (!token) return fallback()
+    const r = await fetch('/api/claim-username', {
+      method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+      body: '{}', signal: AbortSignal.timeout(4000),
+    })
+    if (!r.ok || localStorage.getItem('gd.privy.userId') !== uid) return fallback()
+    const j = await r.json() as ClaimSave
+    if (j.userId !== uid) return fallback()
+    const result = bindProgress(j, { token, refresh: accessToken })
+    return !result ? fallback() : result.needsAvatar ? 'avatar' : 'ready'
+  } catch { return fallback() }
 }
 
-export async function syncProgress(token?: string | null): Promise<boolean> {
-  if (!localStorage.getItem(CLAIMED_KEY)) return true
-  const t = token ?? await accessToken()
-  if (!t) return false
-  const { getSave } = await import('./state.ts')
-  const r = await fetch('/api/profile?op=progress', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${t}` }, body: JSON.stringify({ save: await withExtras(getSave()) }) }).catch(() => null)
-  return !!r && r.ok
-}
-
-async function syncProgressNear(near: unknown): Promise<boolean> {
-  if (!localStorage.getItem(CLAIMED_KEY)) return true
-  const { getSave } = await import('./state.ts')
-  const r = await fetch('/api/profile?op=progress', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ save: await withExtras(getSave()), near }) }).catch(() => null)
-  return !!r && r.ok
-}
+export const syncProgress = (_token?: string | null) => syncAccountProgress(true)
 
 /** Sign out: push progress, end Privy and NEAR sessions, clear this device's binding, reload to the opening screen. */
 export async function signOut(): Promise<void> {
-  const saved = await syncProgress().catch(() => false)
+  const saved = await syncAccountProgress().catch(() => false)
   if (!saved && localStorage.getItem(CLAIMED_KEY) && !confirm('Could not save your progress to your account just now. It stays on this device under your account. Sign out anyway?')) return
   track('logout')
   await flushTracking()

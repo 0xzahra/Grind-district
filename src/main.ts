@@ -686,6 +686,7 @@ const apiAgents = createRemoteAgents(scene)
     syncDrone()
   }
 
+  window.addEventListener('gd:account-appearance', () => { applyBody(); applyLook() })
   applyLook()
   applyGraphics()
   applyPrefs()
@@ -2331,7 +2332,7 @@ const apiAgents = createRemoteAgents(scene)
     npcCard = c
   }
   // Guests: after the first reward or purchase, offer to save progress to an account (once per session);
-  // on leaving with progress, the browser asks to confirm. Signed-in players sync their save every minute.
+  // on leaving with progress, the browser asks to confirm. Account sync is shared by both renderers.
   {
     // Already loaded: no await here (an await let a queue of other work run before the city could open).
     const st = { onActivity, isAccountBound }
@@ -2345,7 +2346,6 @@ const apiAgents = createRemoteAgents(scene)
       if (st.isAccountBound() || !sessionStorage.getItem('gd.savePrompted')) return
       e.preventDefault(); e.returnValue = ''
     })
-    window.setInterval(() => { if (st.isAccountBound() && !document.hidden) void import('./login.ts').then((m) => m.syncProgress()) }, 60_000)
   }
   // Tap another player: their public profile (full-body shot + what they chose to share), then Message.
   let peerTarget: THREE.Object3D | null = null

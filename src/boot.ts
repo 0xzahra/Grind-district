@@ -94,6 +94,23 @@ async function begin() {
   play.disabled = true
   play.textContent = 'Opening the district'
   menuNote.textContent = ''
+  let accountNote = ''
+  if (hasAccountSession()) {
+    play.textContent = 'Loading your account save'
+    const auth = await import('./login.ts').catch(() => null)
+    const progress = await auth?.prepareAccountProgress().catch(() => 'verify' as const)
+    if (progress === 'verify' || progress === 'avatar' || !progress) {
+      opening = false
+      play.disabled = false
+      play.textContent = 'Continue'
+      menuNote.textContent = progress === 'avatar' ? 'Finish choosing your avatar before entering.' : 'Could not load your account save. Sign in to try again.'
+      auth?.openLogin(menuNote.textContent)
+      return
+    }
+    if (progress === 'local') accountNote = 'Using this browser’s save. Sign in again to sync it with your account.'
+    else accountNote = (await import('./accountProgress.ts')).progressNotice()
+    play.textContent = 'Opening the district'
+  }
   try { stopPreview() } catch { /* */ }
   stopPreview = () => {}
   // Two frames so Mac Safari frees the title-preview GL context before the city canvas asks for one.
@@ -103,7 +120,10 @@ async function begin() {
   let shown = false
   let tryingFlat = false
   let watchdog = 0
-  const reveal = () => { shown = true; window.clearTimeout(watchdog); revealCity() }
+  const reveal = () => {
+    shown = true; window.clearTimeout(watchdog); revealCity()
+    if (accountNote) window.dispatchEvent(new CustomEvent('gd:toast', { detail: accountNote }))
+  }
 
   const freshView = () => {
     const cur = document.querySelector<HTMLCanvasElement>('#view')
@@ -118,7 +138,7 @@ async function begin() {
   const openFlat = async () => {
     freshView()
     const { startFlat } = await import('./flat.ts')
-    await startFlat(revealCity)
+    await startFlat(reveal)
     shown = true
     window.clearTimeout(watchdog)
   }
@@ -297,6 +317,9 @@ window.addEventListener('gd-enter-city', () => {
   void begin()
 })
 
+window.addEventListener('gd:progress-notice', () => {
+  void import('./accountProgress.ts').then(m => window.dispatchEvent(new CustomEvent('gd:toast', { detail: m.progressNotice() })))
+})
 watchStarterReceipt()
 loadSave(window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 900 ? 'low' : 'medium')
 startJourney()

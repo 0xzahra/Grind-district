@@ -69,6 +69,8 @@ function today(): string {
 
 // Per-user, versioned save slot: Privy user id when signed in, else a stable guest id.
 const SLOT_VERSION = 'v1'
+let activeSlot: string | null = null
+export const accountSlot = (uid: string): string => `gd.save.${SLOT_VERSION}.privy-${uid}`
 function userId(): string {
   try {
     const privy = localStorage.getItem('gd.privy.userId')
@@ -106,11 +108,12 @@ export function balanceSplit(): { total: number; earned: number; toppedUp: numbe
 
 function persist(): void {
   settleBuckets()
+  // Another tab can replace the login markers. Its account must not receive this tab's in-memory save.
+  if (activeSlot !== slotKey()) return
   try {
     const json = JSON.stringify(save)
-    localStorage.setItem(slotKey(), json)
+    localStorage.setItem(activeSlot, json)
     localStorage.setItem(SAVE_KEY, json)
-    void syncProgress(json)
   } catch {
     // Private mode can refuse the write. The session still plays.
   }
@@ -331,15 +334,21 @@ export function loadSave(prefer: Graphics): Save {
       const raw = localStorage.getItem(key)
       if (!raw) continue
       try {
-        loaded = hydrate(JSON.parse(raw) as unknown)
+        const data = JSON.parse(raw) as unknown
+        if (key === SAVE_KEY && data && typeof data === 'object' && 'signedUp' in data &&
+            data.signedUp === true && 'username' in data && data.username && data.username !== 'guest') continue
+        loaded = hydrate(data)
         break
       } catch (error) {
         console.warn(`[grind] Ignoring a corrupt save in ${key}.`, error)
       }
     }
     save = loaded ?? createSave(new Date(), { graphics: prefer })
+    // A stale account marker, with no stored account snapshot, cannot create a default account save.
+    activeSlot = loaded || !localStorage.getItem('gd.privy.userId') ? slotKey() : null
   } catch {
     save = createSave(new Date(), { graphics: prefer })
+    activeSlot = null
   }
   startAutosave()
   applyDay(save, lagosDay(new Date()))
@@ -438,6 +447,7 @@ export function adoptAccount(privyUserId: string, handle: string, serverSave?: u
       outcome = 'fresh'
     }
   }
+  activeSlot = after
   save.username = handle
   if (!save.name) save.name = handle
   save.signedUp = true
@@ -453,10 +463,11 @@ export function adoptAccount(privyUserId: string, handle: string, serverSave?: u
   }
   // Record the starts this save already holds; a migrated guest save loses any the account had already been paid.
   const holds = save.startTier
+  const owner = save
   for (let t = 0; t <= holds; t++) {
     const id = RANKS[t]!.id, amt = RANK_START[id] - (t > 0 ? RANK_START[RANKS[t - 1]!.id] : 0)
     const gid = t === 0 ? 'starter' : `start:${id}`
-    void serverGrant(gid, amt).then((fresh) => { if (!fresh && outcome === 'migrated') { save.ledger = cents(Math.max(0, save.ledger - amt)); persist(); emit() } })
+    void serverGrant(gid, amt).then((fresh) => { if (!fresh && outcome === 'migrated' && save === owner && activeSlot === slotKey()) { save.ledger = cents(Math.max(0, save.ledger - amt)); persist(); emit() } })
   }
   applyStarts()
   persist()
@@ -467,7 +478,7 @@ export function adoptAccount(privyUserId: string, handle: string, serverSave?: u
   }
   return outcome
 }
-export const isAccountBound = () => !!localStorage.getItem('gd.privy.userId') && !!localStorage.getItem('gd.privy.username')
+export const isAccountBound = () => activeSlot === slotKey() && !!localStorage.getItem('gd.privy.userId') && !!localStorage.getItem('gd.privy.username')
 
 export function setUsername(name: string): { ok: true } | { ok: false; error: string } {
   // Usernames are owned by the Privy account (claimed server-side); they cannot be changed locally.
@@ -482,9 +493,11 @@ export function setUsername(name: string): { ok: true } | { ok: false; error: st
 }
 
 export function setBody(body: Save['body']): void {
+  if (save.body === body) return
   save.body = body
   persist()
   emit()
+  window.dispatchEvent(new Event('gd:body-edited'))
 }
 
 export function setMask(mask: MaskId): void {
@@ -933,23 +946,6 @@ export function describeTrade(symbol: 'unit' | 'meme'): { price: number; pnl: nu
   const holding = symbol === 'unit' ? save.unit : save.meme
   const price = symbol === 'unit' ? save.unitPrice : save.memePrice
   return { price, pnl: positionPnl(holding, price), qty: holding.qty, avg: holding.avg }
-}
-
-/**
- * Server sync stub (flag VITE_PROGRESS_SYNC=1). Posts the save to /api/progress, throttled to one
- * write per 30 s. The table is in supabase/migrations/20261031_player_progress.sql; the endpoint is not built yet.
- */
-let lastSync = 0
-async function syncProgress(json: string): Promise<void> {
-  if (import.meta.env.VITE_PROGRESS_SYNC !== '1') return
-  const now = Date.now()
-  if (now - lastSync < 30_000) return
-  lastSync = now
-  try {
-    await fetch('/api/progress', { method: 'POST', headers: { 'content-type': 'application/json' }, body: json, keepalive: true })
-  } catch {
-    // Offline is fine: local save is the source of truth.
-  }
 }
 
 export const SIGNUP_BONUS = 1000

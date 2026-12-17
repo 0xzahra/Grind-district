@@ -1,21 +1,11 @@
 // First-time avatar creator shown right after Sign up / username claim.
 // Body + face shape, free modest clothes (incl. kaftan/abaya). No makeup. Paid boutique pieces stay paid.
 // Live face+body preview updates as options change.
-import { setBody } from './state.ts'
+import { getSave, setBody } from './state.ts'
 import { paintStarterReceipt } from './starterReceipt.ts'
 import { setMorph, getMorph, HAIRS, SKIN_TONES, FACE_SHAPES } from './morph.ts'
 import { PIECES, own, wear, worn, type Piece } from './wardrobe.ts'
 import { mountCreatorPreview } from './creatorPreview.ts'
-
-const KEY = 'gd.avatar.created'
-
-export const needsAvatarCreator = (): boolean => {
-  try { return localStorage.getItem(KEY) !== '1' } catch { return true }
-}
-export const markAvatarCreated = (): void => {
-  try { localStorage.setItem(KEY, '1') } catch { /* private */ }
-  try { if (!localStorage.getItem('gd.morph.v1')) setMorph({ h: 1, b: 1, f: 1 }) } catch { /* */ }
-}
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = '') => {
   const n = document.createElement(tag)
@@ -34,9 +24,9 @@ const FREE_MODEST: Array<{ id: string; note: string }> = [
 ]
 
 /** Fill a container with the join-time creator. Calls onDone when the player taps Continue. */
-export function mountAvatarCreator(root: HTMLElement, onDone: () => void): void {
+export function mountAvatarCreator(root: HTMLElement, onDone: () => void, label = 'Continue into the district'): void {
   root.replaceChildren()
-  let body: 'player' | 'zuri' = 'player'
+  let body: 'player' | 'zuri' = getSave().body === 'zuri' ? 'zuri' : 'player'
   const previewHost = el('div', '', 'creator-preview-host')
   const controls = el('div', '', 'creator-controls')
   const preview = mountCreatorPreview(previewHost, () => body)
@@ -47,7 +37,7 @@ export function mountAvatarCreator(root: HTMLElement, onDone: () => void): void 
     for (const [id, label] of [['player', 'Gentleman'], ['zuri', 'Lady']] as const) {
       const b = el('button', label, id === body ? 'glass-btn primary' : 'glass-btn ghost')
       b.type = 'button'
-      b.onclick = () => { body = id; setBody(id); paint(); preview.refresh() }
+      b.onclick = () => { body = id; paint(); preview.refresh() }
       bodies.append(b)
     }
     // Sliders
@@ -108,12 +98,11 @@ export function mountAvatarCreator(root: HTMLElement, onDone: () => void): void 
       clothes.append(b)
     }
 
-    const go = el('button', 'Continue into the district', 'glass-btn primary')
+    const go = el('button', label, 'glass-btn primary')
     go.type = 'button'
     go.onclick = () => {
       setBody(body)
       setMorph({ lip: null, blush: null }) // enforce no makeup
-      markAvatarCreated()
       preview.dispose()
       onDone()
     }
@@ -133,7 +122,6 @@ export function mountAvatarCreator(root: HTMLElement, onDone: () => void): void 
       go,
     )
   }
-  setBody(body)
   root.replaceChildren(previewHost, controls)
   paintStarterReceipt()
   paint()

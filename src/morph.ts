@@ -1,7 +1,8 @@
 // Character creator v2: height/build morphs and hair colour on the existing sculpts. Local, per device.
 export type Morph = { h: number; b: number; f?: number; hair: number | null; skin?: number | null; lip?: number | null; blush?: number | null }
 const KEY = 'gd.morph.v1'
-let m: Morph = { h: 1, b: 1, f: 1, hair: null }
+const base = (): Morph => ({ h: 1, b: 1, f: 1, hair: null })
+let m = base()
 try { m = { ...m, ...(JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Morph>) } } catch { /* default */ }
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, Number(v) || 1))
 export const getMorph = (): Morph => ({ h: clamp(m.h, 0.92, 1.08), b: clamp(m.b, 0.9, 1.15), f: clamp(m.f ?? 1, 0.88, 1.12), hair: m.hair, skin: m.skin ?? null, lip: null, blush: null })
@@ -14,6 +15,19 @@ export function setMorph(p: Partial<Morph>): void {
   if ('lip' in p) m.lip = null
   if ('blush' in p) m.blush = null
   try { localStorage.setItem(KEY, JSON.stringify(m)) } catch { /* private */ }
+  window.dispatchEvent(new Event('gd:avatar-edited'))
+}
+/** Copies only appearance data. Restoring a remote snapshot never triggers a new cloud write. */
+export function restoreMorph(raw: Record<string, unknown> | undefined): void {
+  const color = (v: unknown) => typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 0xffffff ? v : null
+  m = raw ? {
+    h: clamp(Number(raw.h), 0.92, 1.08), b: clamp(Number(raw.b), 0.9, 1.15), f: clamp(Number(raw.f), 0.88, 1.12),
+    hair: color(raw.hair), skin: color(raw.skin),
+  } : base()
+  try {
+    if (raw) localStorage.setItem(KEY, JSON.stringify(m))
+    else localStorage.removeItem(KEY)
+  } catch { /* private */ }
 }
 export const HAIRS = [
   { label: 'Black', hex: 0x15110e }, { label: 'Dark brown', hex: 0x2a1a12 }, { label: 'Chestnut', hex: 0x5a3622 },
