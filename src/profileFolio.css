@@ -197,3 +197,21 @@ html body #sheet .sheet-card.player-profile.profile-folio :is(summary,button,a):
   .profile-folio .folio-portrait { block-size: 120px; }
   .profile-folio .proof-acts { grid-template-columns: minmax(0,1fr); }
 }
+
+/* Desktop Profile is a two-column dossier, not a full-height utility rail. */
+@media (min-width: 821px) and (hover: hover) and (pointer: fine) {
+  html body #sheet .sheet-card.player-profile.profile-folio {
+    align-self: start !important;
+    width: min(760px, 78vw) !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: min(860px, calc(100dvh - 140px)) !important;
+  }
+  .profile-folio .folio-layout {
+    grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+    gap: 0 clamp(16px, 2.2vw, 26px);
+  }
+  .profile-folio .folio-nameplate:has(.folio-portrait) {
+    grid-template-columns: minmax(0, 1fr) clamp(76px, 9vw, 106px);
+  }
+}
