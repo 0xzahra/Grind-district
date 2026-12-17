@@ -161,7 +161,9 @@ flowchart LR
 
 **Control centre.** The city menu keeps the player’s Needs, recommendations and shortcuts together. In the 3D city, Close returns keyboard focus to the menu button. The overhead map keeps its navigation open and omits the unused Close button and empty Needs section.
 
-**Phone and Desktop (lesson-art preview).** Both Control Centre launchers mirror the same city apps, permissions and saved progress. Owned devices can also open the launcher from Gadgets. The phone camera and other gadget actions remain separate.
+**Phone and Desktop (lesson-art preview).** Both Control Centre launchers mirror the same city apps, permissions and saved progress. Owned devices can also open the launcher from Gadgets. The phone camera and other gadget actions remain separate. The phone uses a status area, searchable app grid and compact dock. The desktop uses a menu bar, app window and desktop dock. Quick controls use the game’s own theme and music settings.
+
+**Wallet and Boutique (lesson-art preview).** The play-money balance and player transfer controls sit closer together. Boutique clothing appears five across, with up to 25 items per page; the apparel, prices and purchase actions are unchanged.
 
 **Link previews (lesson-art preview).** The home, demo, guide, certificate info, comparison and City Updates pages share an original crop of the city plaza. The crawler gets one 1200 × 630 JPEG, readable copy and a URL on the correct deployment. The public site does not change until this is released there.
 

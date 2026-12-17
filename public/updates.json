@@ -1466,6 +1466,20 @@
       "title": "Hear residents more clearly",
       "body": "Open a resident’s career tip and tap Listen or Stop. Passing voices yield to conversations and lessons, and city sound and music dip so the speaker is easier to hear. Available voices vary by device.",
       "push": false
+    },
+    {
+      "id": "u1217-glass-devices",
+      "date": "2026-12-17",
+      "title": "A new look for the city’s Phone and Desktop",
+      "body": "Open either device in the Control Centre. Find the same city apps in distinct glass layouts with a dock and quick controls for the game’s theme and music.",
+      "push": false
+    },
+    {
+      "id": "u1217-compact-wallet-boutique",
+      "date": "2026-12-17",
+      "title": "Less scrolling in the Wallet and Boutique",
+      "body": "Find Send, Request and Receive closer to your play-money balance. Browse the same clothes and prices in five columns, up to 25 pieces per page.",
+      "push": false
     }
   ]
 }

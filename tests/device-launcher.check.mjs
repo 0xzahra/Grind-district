@@ -33,6 +33,8 @@ async function run(theme, mobile, devices, fallback = false) {
     page.on('pageerror', e => errors.push(e.message))
     await page.addInitScript(({theme,key,fixture,fallback}) => {
       localStorage.setItem('gd.ui',theme)
+      // Stop the synthetic browser playing sound; verify the actual app toggles/volume state instead.
+      HTMLMediaElement.prototype.play = () => Promise.resolve()
       if (fixture) localStorage.setItem(key,JSON.stringify(fixture))
       if (fallback) {
         const get = HTMLCanvasElement.prototype.getContext
@@ -66,6 +68,29 @@ async function run(theme, mobile, devices, fallback = false) {
     assert.equal(await page.evaluate(()=>document.documentElement.dataset.ui || 'dark'),theme)
     const ids = () => dialog.locator('[data-app]').evaluateAll(ns=>ns.map(n=>n.dataset.app))
     const first = await ids()
+    assert.equal(await dialog.locator('.gd-device-status time').textContent().then(v=>/\d/.test(v)),true)
+    await press('.gd-device-controls')
+    assert.equal(await dialog.locator('.gd-device-controls').getAttribute('aria-expanded'),'true')
+    const controls = dialog.locator('#gd-quick-controls')
+    await controls.getByRole('heading',{name:/control cent(?:er|re)/i}).waitFor()
+    await controls.getByRole('button',{name:/^theme/i}).click()
+    assert.equal(await page.evaluate(()=>document.documentElement.dataset.ui||'dark'),theme==='dark'?'light':'dark')
+    await controls.getByRole('button',{name:/^theme/i}).click()
+    assert.equal(await page.evaluate(()=>localStorage.getItem('gd.ui')),theme)
+    const savedMusic = await page.evaluate(()=>localStorage.getItem('gd.music') !== 'off')
+    await controls.getByRole('button',{name:/^music /i}).click()
+    await page.waitForFunction(expected=>(localStorage.getItem('gd.music') !== 'off') === expected,!savedMusic)
+    await controls.getByRole('button',{name:/^music /i}).click()
+    await page.waitForFunction(expected=>(localStorage.getItem('gd.music') !== 'off') === expected,savedMusic)
+    const slider = controls.getByRole('slider')
+    await slider.press('Home')
+    await page.waitForFunction(()=>localStorage.getItem('gd.music.volume') === '0')
+    await slider.press('End')
+    await page.waitForFunction(()=>localStorage.getItem('gd.music.volume') === '100')
+    await shot('controls-'+sizes[0][0]+(fallback?'-map':''))
+    await page.keyboard.press('Escape')
+    assert.equal(await dialog.locator('.gd-device-controls').getAttribute('aria-expanded'),'false')
+    assert.ok(await dialog.locator('.gd-device-controls').evaluate(el=>document.activeElement===el),'focus returns to the toggle')
     if (!fallback) {
       const count = $('#cc-quests-left')
       const original = await count.evaluate(b=>[b.hidden,b.textContent])
@@ -89,7 +114,7 @@ async function run(theme, mobile, devices, fallback = false) {
           return {
             outer:[rect.left,rect.top,innerWidth-rect.right,innerHeight-rect.bottom],
             spill: [d,body,...d.querySelectorAll('button,.gd-device-label')].filter(el=>el.scrollWidth>el.clientWidth+1).map(n=>n.className),
-            small: [...d.querySelectorAll('button,input')].filter(el=>el.offsetWidth<44||el.offsetHeight<44).map(n=>n.innerText),
+            small: [...d.querySelectorAll('button,input')].filter(el=>el.offsetParent && (el.offsetWidth<44||el.offsetHeight<44)).map(n=>n.innerText),
             scroll: body.scrollHeight - body.clientHeight,
           }
         })
@@ -100,7 +125,9 @@ async function run(theme, mobile, devices, fallback = false) {
       }
     }
     await page.setViewportSize({width:sizes[0][0],height:sizes[0][1]})
-    const search = dialog.locator('input')
+    const search = dialog.locator('input[type=search]')
+    await page.keyboard.press('Control+k')
+    assert.ok(await search.evaluate(el=>document.activeElement===el))
     await page.evaluate(()=>{document.querySelector('#nav-city').disabled = true})
     await press('[data-app=nav-city]')
     await dialog.waitFor()

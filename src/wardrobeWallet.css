@@ -1,0 +1,163 @@
+/* Only these two game sheets. A scoped layer wins over the older global !important
+   button and spacing resets, without changing the HUD, gameplay or checkout forms. */
+@layer wardrobe-wallet {
+  #cc-sheet:has(.wal-hero) {
+    --safe-top:max(12px,env(safe-area-inset-top));
+    width:min(408px,calc(100vw - 16px))!important;
+    top:max(var(--safe-top),min(64px,5dvh))!important;
+    max-height:calc(100dvh - max(var(--safe-top),min(64px,5dvh)) - max(12px,env(safe-area-inset-bottom)))!important;
+  }
+  #cc-sheet:has(.wal-hero) > header { width:100%!important; padding:6px 12px!important }
+  #cc-sheet:has(.wal-hero) #cc-sheet-back { min-height:44px!important }
+  #cc-sheet-body:has(.wal-hero) { padding:10px!important; scroll-padding:10px }
+  .wal-hero {
+    padding:10px 14px 12px!important; border-radius:20px!important;
+    background:radial-gradient(85% 115% at 100% 0,#b392402d,transparent),linear-gradient(142deg,#143c32,#0b201b 72%)!important;
+    box-shadow:inset 0 1px 0 #fff2,0 3px 8px #00170e1c!important;
+  }
+  .wal-greet { margin:0!important; gap:9px }
+  .wal-greet > div { min-width:0; flex:1 }
+  .wal-greet b { font-size:14px!important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  .wal-greet small,.wal-id small { font-size:12px!important; color:#c2d8cc!important }
+  .wal-avatar { width:34px!important; height:34px!important; font-size:13px!important }
+  .wal-eye {
+    min-height:44px!important; width:44px!important; border-radius:50%!important;
+    color:#f6dfaa!important; background:#ffffff0a!important; border:1px solid #fff2!important;
+  }
+  .wal-eye svg { width:20px!important; height:20px!important }
+  .wal-big {
+    text-align:center!important; margin:4px 0 0!important; font-variant-numeric:tabular-nums;
+    font-size:clamp(32px,9vw,38px)!important; line-height:1.1!important; overflow-wrap:anywhere;
+  }
+  .wal-big small { font-size:.6em!important }
+  .wal-id { margin:2px 0 10px!important; gap:5px; overflow-wrap:anywhere }
+  .wal-id .gw-chip { max-width:100%; flex-wrap:wrap }
+  .wal-round { margin:0 0 10px!important; gap:4px; grid-template-columns:repeat(4,minmax(0,1fr)) }
+  .wal-round .wal-act { gap:5px!important; min-height:54px!important; min-width:0!important; padding:0!important }
+  .wal-act-c { width:39px!important; height:39px!important; border-radius:14px!important }
+  .wal-act-c svg { width:19px!important; height:19px!important }
+  .wal-round .wal-act small { font-size:12px!important; line-height:1.2!important; letter-spacing:0!important }
+  .wal-split {
+    display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    padding:8px 0 0!important; border-top:1px solid #fff2; margin:0!important; gap:0!important;
+  }
+  .wal-split span {
+    display:grid!important; gap:2px!important; padding:0 4px!important; background:none!important;
+    border:0!important; border-radius:0!important; text-align:center!important; min-width:0;
+  }
+  .wal-split span + span { border-inline-start:1px solid #fff2!important }
+  .wal-split small { font-size:11px!important; text-transform:none!important; letter-spacing:0!important; color:#c2d8cc!important }
+  .wal-split b { font-size:15px!important; overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
+  .wal-split-note { font-size:11px!important; color:#c2d8cc!important; line-height:1.3; margin:6px 0 0!important }
+  .wal-pay {
+    border:1px solid var(--city-stroke); background:var(--city-panel)!important;
+    color:var(--city-ink)!important; padding:10px 12px 13px!important; margin:8px 0!important; gap:8px;
+  }
+  .wal-pay-head { flex-wrap:wrap; gap:2px }
+  .wal-pay-head small { color:var(--city-muted)!important; opacity:1; font-size:12px }
+  .wal-pay-row { grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px }
+  .wal-pay-row .wal-pay-btn {
+    min-width:0!important; padding:6px 2px!important; font-size:13px!important; min-height:44px!important;
+    background:var(--city-key-face)!important; color:var(--city-ink)!important;
+    box-shadow:var(--city-key-edge)!important; border:1px solid var(--city-stroke)!important;
+  }
+  .wal-pay-row .wal-pay-btn:first-child {
+    background:linear-gradient(#ffe8af,#e7b959)!important; color:#221909!important;
+    box-shadow:inset 0 1px #fff8,0 3px #996c24,0 5px 8px #0002!important;
+  }
+
+  #sheet .bt-shop {
+    padding:0 12px max(16px,env(safe-area-inset-bottom))!important;
+    max-height:calc(100dvh - max(12px,env(safe-area-inset-top)))!important;
+    scroll-padding-top:64px;
+  }
+  #sheet .bt-shop .sheet-head { top:0!important; margin:0 -12px 10px!important; padding:6px 14px!important; min-height:0!important }
+  .bt-shop .sheet-head button { min-height:44px!important }
+  .bt-shop > .stack,.bt-clothes,.bt-browser,.bt-shelf { display:grid; grid-template-columns:minmax(0,1fr); gap:10px!important }
+  .bt-shop .boutique-tabs button,.bt-fit .tabs button,.bt-tabs button,.bt-pager button,.bt-item button {
+    min-height:44px!important; min-width:0!important; width:100%!important; font-size:13px!important;
+    margin:0!important; padding:5px 3px!important; border-radius:13px!important; text-align:center!important;
+  }
+  .bt-fit { display:grid; grid-template-columns:minmax(0,1fr); gap:5px 12px; align-items:center; padding:0 3px }
+  .bt-fit:has(.outfit-stage) { grid-template-columns:clamp(61px,18vw,82px) minmax(0,1fr) }
+  .bt-fit .outfit-stage { grid-area:1/1/4/2; margin:0!important; width:100%!important }
+  .bt-fit .outfit-preview { width:100%!important; height:auto!important; aspect-ratio:176/293!important; border-radius:13px!important; box-shadow:0 2px 5px #0213092e!important }
+  .bt-fit .bt-caption { margin:0!important; color:var(--city-ink)!important; font-size:15px!important; line-height:1.2; font-weight:750 }
+  .bt-fit .outfit-hint { margin:0!important; padding:0!important; color:var(--city-muted)!important; background:none; font-size:12px }
+  .bt-fit .tabs,.bt-tabs { display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px!important; margin:0!important }
+  .bt-tabs { grid-template-columns:repeat(3,minmax(0,1fr)); border-bottom:1px solid var(--city-stroke) }
+  .bt-tabs button {
+    color:var(--city-muted)!important; background:none!important; border:0!important;
+    border-bottom:3px solid transparent!important; border-radius:0!important; box-shadow:none!important; text-shadow:none!important;
+  }
+  .bt-tabs button[aria-pressed=true] { color:var(--city-accent)!important; border-color:var(--city-accent)!important }
+  .bt-pager { display:grid; grid-template-columns:minmax(0,1fr) 44px auto 44px; align-items:center; gap:8px }
+  .bt-pager select {
+    font-family:inherit; font-size:13px!important; font-weight:650;
+    width:100%!important; min-width:0; min-height:44px; border:1px solid var(--city-stroke)!important; border-radius:12px!important;
+    padding:0 8px!important; background:var(--city-panel)!important; color:var(--city-ink)!important; text-overflow:ellipsis;
+  }
+  .bt-pager button { font-size:23px!important; line-height:1!important }
+  .bt-pager button:disabled { opacity:.46!important; cursor:default }
+  .bt-pager output { font-size:13px; font-weight:700; font-variant-numeric:tabular-nums; color:var(--city-muted) }
+  .bt-grid {
+    display:grid!important; grid-template-columns:repeat(5,minmax(0,1fr))!important;
+    align-items:stretch; gap:clamp(4px,1.4vw,8px)!important; margin:2px 0 0!important;
+  }
+  .bt-grid button.ward {
+    display:grid!important; grid-template-columns:minmax(0,1fr)!important; grid-template-rows:auto!important;
+    position:relative; padding:0!important; margin:0!important; min-height:44px!important; min-width:0!important;
+    width:100%!important; gap:0!important; border-radius:11px!important; overflow:hidden;
+    background:var(--city-key-face)!important; border:1px solid var(--city-stroke)!important;
+    box-shadow:0 2px 0 var(--gd-lip),0 3px 5px #00170e12!important;
+  }
+  .bt-grid .ward i {
+    display:grid; grid-row:1!important; place-items:center; width:100%!important; height:auto!important;
+    aspect-ratio:3/4!important; margin:0!important; border:none!important; border-radius:0!important; overflow:hidden;
+  }
+  .bt-grid .jewel .shop-pic { margin:0!important; border-radius:0!important }
+  .bt-grid .jewel .shop-pic:not(:has(img)) { display:grid; place-items:center; aspect-ratio:3/4; width:100%; background:#32413e!important }
+  .bt-grid .jewel .shop-pic:not(:has(img)) svg { width:70%!important; height:auto!important; opacity:1!important }
+  .bt-grid .ward:not(.photo) svg { width:65%; height:auto }
+  .bt-grid .ward small {
+    display:block!important; color:#fbe3ab!important; padding:3px 0!important; margin:0!important; text-align:center!important;
+    font-size:clamp(11px,3vw,13px)!important; line-height:1.2!important; letter-spacing:0!important;
+    background:#162820!important; text-shadow:none!important; opacity:1!important; font-variant-numeric:tabular-nums;
+  }
+  .bt-grid .ward.on { border-color:var(--city-accent)!important; box-shadow:0 0 0 1px var(--city-accent)!important }
+  .bt-grid .ward.on small { color:#092c18!important; background:#62eda6!important }
+  .bt-grid .ward.on:not(.lux) small { position:absolute; inset:auto 0 0; font-size:11px!important }
+  .bt-extras > summary { font-weight:700; padding:12px 4px; cursor:pointer }
+  .bt-customise .tabs button { min-width:0!important; padding:8px!important; min-height:44px!important }
+  .bt-customise .swatches button,.bt-customise .skin-tones button { min-width:44px!important }
+  .bt-item[open] {
+    display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:auto; padding:20px;
+    width:min(340px,calc(100vw - 32px)); background:var(--city-bg); color:var(--city-ink);
+    border-radius:20px; border:1px solid var(--city-stroke); box-shadow:var(--city-elevation);
+  }
+  .bt-item::backdrop { background:#031710a8 }
+  .bt-item :is(strong,p,small) { grid-column:1/-1; margin:0!important; color:var(--city-ink)!important }
+  .bt-item strong { font-size:18px }
+  .bt-item button:last-child { background:var(--city-green-face)!important; box-shadow:var(--city-green-edge)!important; color:#092c18!important }
+  :is(.bt-shop,.wal-hero,.wal-pay) :is(button,select,summary):focus-visible { outline:2px solid var(--city-accent)!important; outline-offset:2px!important }
+  .wal-hero button:focus-visible { outline-color:#ffe5a1!important }
+  :is(.bt-grid,.bt-pager,.wal-pay) button:enabled:active {
+    translate:0 var(--gd-key-travel)!important; transform:none!important; box-shadow:var(--gd-sink)!important;
+  }
+  @media (prefers-reduced-motion:reduce) {
+    .bt-grid .ward.photo i:not(:has(img)) { animation:none!important }
+    .wal-act:active .wal-act-c { transform:none!important }
+  }
+}
+
+/* The overhead recovery renderer opens the legacy in-game Wallet. Keep all five
+   destinations visible without squeezing their labels or changing Base controls. */
+@layer wardrobe-wallet {
+  #wallet-dlg { grid-template-columns:minmax(0,1fr); width:min(394px,calc(100vw - 20px))!important; padding:14px!important; border-radius:20px!important; background:#111f24!important }
+  #wallet-dlg .wallet-econ { display:grid; gap:10px; grid-template-columns:minmax(0,1fr) }
+  #wallet-dlg .wx-hero { background:linear-gradient(135deg,#1b4434,#0c2118)!important; color:white; padding:12px!important; overflow-wrap:anywhere }
+  #wallet-dlg .wx-tabs { display:grid!important; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px!important }
+  #wallet-dlg .wx-tabs button { grid-column:span 2; min-width:0!important; padding:5px 2px!important; min-height:44px!important; font-size:13px!important }
+  #wallet-dlg .wx-tabs button:nth-last-child(-n+2) { grid-column:span 3 }
+  #wallet-dlg .wx-tabs button[aria-pressed=true] { background:var(--city-green-face)!important; color:#092c18!important; box-shadow:var(--city-green-edge)!important }
+}

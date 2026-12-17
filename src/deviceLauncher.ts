@@ -1,5 +1,7 @@
 // Two views of the existing city controls. No separate app state, purchases, or device permissions.
 import { lang, t, type LangId } from './i18n.ts'
+import { setUiLight } from './playControls.ts'
+import { musicOn, setMusic, musicVolume, setMusicVolume } from './music.ts'
 import './deviceLauncher.css'
 
 type Device = 'phone' | 'desktop'
@@ -28,6 +30,9 @@ const outlines = {
   phone: 'M8 2.5h8a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2ZM10 18.5h4',
   desktop: 'M4 16V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10M2 17h20l-1 2a2 2 0 0 1-2 1H5a2 2 0 0 1-2-1Z',
   close: 'm6 6 12 12M6 18 18 6',
+  controls: 'M3 7h8m5 0h5M3 17h4m5 0h9M16 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0ZM12 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z',
+  theme: 'M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z',
+  music: 'M9 17V5l11-2v12M9 17a3 2 0 1 1-6 0 3 2 0 0 1 6 0Zm11-2a3 2 0 1 1-6 0 3 2 0 0 1 6 0Z',
   search: 'M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0ZM15.5 15.5l5 5',
   needs: 'M2 12h5l2-5 4.5 10 2-5H22M5 9a7 7 0 0 1 14 0M5 15a7 7 0 0 0 14 0',
   playground: 'M12 3 2 8l10 5 10-5-10-5ZM2 12l10 5 10-5M2 16l10 5 10-5',
@@ -77,29 +82,101 @@ function showDevice(layout: Device, beforeLaunch?: () => void) {
   const names: Record<string, string> = { 'cc-status': wallet, 'cc-needs': needs, 'cc-playground': playground, shot: gallery }
   const dialog = node('dialog', 'gd-device')
   const header = node('div', 'gd-device-bar')
+  const brand = node('span', 'gd-device-brand')
+  const shrimp = node('img')
+  shrimp.src = '/brand/shrimp-new.png'; shrimp.alt = ''; shrimp.width = 20; shrimp.height = 20
+  brand.append(shrimp, node('strong', '', 'Grind District'))
+  const status = node('div', 'gd-device-status')
+  const clock = node('time')
+  const shortDate = node('span')
+  status.append(shortDate, clock)
+  const sensor = node('span', 'gd-device-sensor')
+  sensor.setAttribute('aria-hidden', 'true')
+  const toggleControls = key('gd-device-controls', () => showControls(controls.hidden === true))
+  toggleControls.setAttribute('aria-label', t('Control centre'))
+  toggleControls.setAttribute('aria-expanded', 'false')
+  toggleControls.setAttribute('aria-controls', 'gd-quick-controls')
+  toggleControls.title = t('Control centre')
+  toggleControls.append(icon('controls'))
   const swap = key('gd-device-switch', () => display(layout === 'phone' ? 'desktop' : 'phone'))
   const close = key('gd-device-close', () => dialog.close())
   close.setAttribute('aria-label', t('Close')); close.append(icon('close'))
-  const title = node('strong')
-  header.append(title, swap, close)
+  header.append(brand, status, swap, sensor, toggleControls, close)
   const body = node('div', 'gd-device-body')
   const widget = node('div', 'gd-device-widget')
-  const clock = node('time'), date = node('span')
+  const date = node('span', 'gd-device-date')
+  const day = node('span', 'gd-device-day')
+  const city = node('strong', 'gd-device-city', 'Grind District')
+  const firstDay = new Intl.DateTimeFormat(lang(), { day: 'numeric' })
+  const displayDate = new Intl.DateTimeFormat(lang(), { weekday: 'short', month: 'short', day: 'numeric' })
+  const displayTime = new Intl.DateTimeFormat(lang(), { hour: 'numeric', minute: '2-digit' })
   const paintTime = () => {
     const now = new Date()
-    clock.textContent = now.toLocaleTimeString(lang(), { hour: '2-digit', minute: '2-digit', hour12: false })
-    date.textContent = now.toLocaleDateString(lang(), { weekday: 'short', month: 'short', day: 'numeric' })
+    const localTime = displayTime.formatToParts(now).filter(part => part.type !== 'dayPeriod').map(part => part.value).join('').trim()
+    clock.textContent = localTime
+    shortDate.textContent = date.textContent = displayDate.format(now)
+    day.textContent = firstDay.format(now)
   }
   paintTime()
+  widget.append(day, city, date)
   const find = node('label', 'gd-device-find')
   const input = node('input')
   input.type = 'search'; input.placeholder = search; input.autocomplete = 'off'; input.enterKeyHint = 'go'
   input.setAttribute('aria-label', search)
   find.append(icon('search'), input)
-  widget.append(clock, date, find)
   const grid = node('div', 'gd-device-grid'), dock = node('div', 'gd-device-dock')
   const empty = node('div', 'gd-device-empty', none)
   empty.setAttribute('role', 'status')
+  const controls = node('section', 'gd-device-quick')
+  controls.id = 'gd-quick-controls'; controls.hidden = true
+  const controlsHeading = node('h2', '', t('Control centre'))
+  controls.setAttribute('aria-label', t('Control centre'))
+  const tiles = node('div', 'gd-device-tiles')
+  const volume = node('label', 'gd-device-volume')
+  const volumeText = node('span', '', t('Music volume'))
+  const level = node('input')
+  const levelValue = node('output')
+  level.type = 'range'; level.min = '0'; level.max = '100'
+  level.value = String(musicVolume()); levelValue.value = level.value + '%'
+  level.oninput = () => { setMusicVolume(Number(level.value)); levelValue.value = level.value + '%' }
+  volume.append(volumeText, levelValue, level)
+  const themeBtn = key('gd-device-tile', () => {
+    setUiLight(document.documentElement.dataset.ui !== 'light')
+    syncControls()
+  })
+  const themeValue = node('small')
+  themeBtn.append(icon('theme'), node('strong', '', t('Theme')), themeValue)
+  const note = node('p', 'gd-device-note')
+  note.hidden = true; note.setAttribute('role', 'status')
+  const musicBtn = key('gd-device-tile', () => {
+    if (musicBtn.getAttribute('aria-busy') === 'true') return
+    musicBtn.setAttribute('aria-busy', 'true')
+    void setMusic(!musicOn()).then(ok => {
+      musicBtn.removeAttribute('aria-busy')
+      syncControls()
+      note.textContent = ok ? '' : t('This browser blocked the music. Tap again.')
+      note.hidden = ok
+    })
+  })
+  const musicValue = node('strong')
+  musicBtn.append(icon('music'), musicValue)
+  function syncControls() {
+    const light = document.documentElement.dataset.ui === 'light'
+    themeBtn.setAttribute('aria-pressed', String(light))
+    themeValue.textContent = t(light ? 'Light' : 'Dark')
+    musicBtn.setAttribute('aria-pressed', String(musicOn()))
+    musicValue.textContent = t(musicOn() ? 'Music on' : 'Music off')
+  }
+  tiles.append(themeBtn, musicBtn)
+  controls.append(controlsHeading, tiles, volume, note)
+  function showControls(show: boolean, restoreFocus = true) {
+    toggleControls.setAttribute('aria-expanded', String(show))
+    dialog.toggleAttribute('data-controls', show)
+    controls.hidden = !show
+    body.hidden = show
+    if (show) { syncControls(); themeBtn.focus({ preventScroll: true }) }
+    else if (restoreFocus) toggleControls.focus({ preventScroll: true })
+  }
   const buttons: HTMLButtonElement[] = []
   const badgeUpdates: (() => void)[] = []
   const badges = new MutationObserver(() => badgeUpdates.forEach(update => update()))
@@ -117,6 +194,7 @@ function showDevice(layout: Device, beforeLaunch?: () => void) {
       if (live && !live.closest('[inert]')) live.click()
     })
     app.dataset.app = id
+    app.setAttribute('aria-label', label); app.title = label
     const tile = node('span', 'gd-device-icon')
     tile.dataset.tint = tint
     const glyph = id === 'cc-needs' ? icon('needs') : id === 'cc-playground' ? icon('playground') :
@@ -141,7 +219,7 @@ function showDevice(layout: Device, beforeLaunch?: () => void) {
   }
   function filter() {
     const query = input.value.trim().toLocaleLowerCase(lang())
-    dialog.toggleAttribute('data-searching', !!query)
+    dialog.toggleAttribute('data-searching', !!query || document.activeElement === input)
     for (const button of buttons) button.hidden = !button.textContent?.toLocaleLowerCase(lang()).includes(query)
     dock.hidden = !dock.querySelector('button:not([hidden])')
     grid.hidden = !grid.querySelector('button:not([hidden])')
@@ -151,25 +229,33 @@ function showDevice(layout: Device, beforeLaunch?: () => void) {
   function display(next: Device) {
     layout = next
     dialog.dataset.device = next
-    title.textContent = next === 'phone' ? phone : desktop
-    dialog.setAttribute('aria-label', title.textContent)
-    swap.replaceChildren(icon(next === 'phone' ? 'desktop' : 'phone'), next === 'phone' ? desktop : phone)
+    const destination = next === 'phone' ? desktop : phone
+    dialog.setAttribute('aria-label', next === 'phone' ? phone : desktop)
+    swap.setAttribute('aria-label', destination); swap.title = destination
+    swap.replaceChildren(icon(next === 'phone' ? 'desktop' : 'phone'), node('span', '', destination))
     body.scrollTop = 0
   }
   input.oninput = filter
+  input.onfocus = filter
+  input.onblur = () => { if (!input.value) dialog.removeAttribute('data-searching') }
   dialog.addEventListener('keydown', event => {
     event.stopPropagation() // Don't move the player, open chat or close the underlying menu.
     if (event.isComposing) return
     if (event.key === 'Escape') {
       event.preventDefault()
-      if (input.value) { input.value = ''; filter(); input.focus() } else dialog.close()
+      if (!controls.hidden) showControls(false)
+      else if (input.value) { input.value = ''; filter(); input.focus() } else dialog.close()
+    } else if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault()
+      if (!controls.hidden) showControls(false, false)
+      input.focus({ preventScroll: true })
     } else if (event.key === 'Enter' && event.target === input) {
       event.preventDefault()
       buttons.find(b => !b.hidden && !b.disabled)?.click()
     }
   })
-  body.append(widget, grid, empty, dock)
-  dialog.append(header, body)
+  body.append(widget, find, grid, empty, dock)
+  dialog.append(header, body, controls)
   display(layout); filter()
   document.body.append(dialog); dialog.showModal()
   const timer = window.setInterval(paintTime, 15_000)

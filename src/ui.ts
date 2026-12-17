@@ -3,6 +3,7 @@ import { runLab } from './practiceLab.ts'
 import { controlsSetting, setUiLight } from './playControls.ts'
 import { settingsGroup, settingsRow, rememberSettings } from './settingsPanel.ts'
 import { aboutCity, founderLinks } from './about.ts'
+import { browseWardrobe, wardrobeView, pieceDetails, type Collection } from './boutiqueGrid.ts'
 import { itemPic } from './itemPics.ts'
 import { GLYPH as RANK_GLYPH } from './walletRanks.ts'
 import { personaNodes, note as personaNote } from './persona.ts'
@@ -362,6 +363,7 @@ export function mountUi(
   let current: PanelId | null = null
   let boutiqueReturn: 'clothes' | 'liabilities' | null = null
   let showLiabilities = false
+  let wardrobe = wardrobeView()
   let place = 'The Plaza'
   let sharedHold: SharedProfile | null = null
   let peerHold: PeerView | null = null
@@ -471,6 +473,7 @@ export function mountUi(
     current = null
     boutiqueReturn = null
     showLiabilities = false
+    wardrobe = wardrobeView()
     sheet.hidden = true
     sheet.replaceChildren()
     document.body.classList.remove('sheet-open')
@@ -950,7 +953,10 @@ export function mountUi(
 
   const renderBoutique = (): HTMLElement => {
     const save = getSave()
-    const wrap = stack(para('Everyday clothes are free. Tap to try them on.', 'muted'))
+    const wrap = stack(), fit = document.createElement('div'), customise = stack()
+    wrap.classList.add('bt-clothes')
+    fit.className = 'bt-fit'
+    customise.classList.add('bt-customise')
     const tabs = document.createElement('div')
     tabs.className = 'boutique-tabs'
     const category = (label: string, hint: string, path: string, go: () => void) => {
@@ -989,7 +995,7 @@ export function mountUi(
         const cv = document.createElement('canvas'); cv.className = 'outfit-preview'
         cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Your current outfit. Drag to turn.')
         const hint = document.createElement('span'); hint.className = 'outfit-hint'; hint.textContent = 'Drag to turn'
-        stage.append(cv, hint); wrap.append(stage)
+        stage.append(cv); fit.append(stage, hint)
         let yaw = 0, queued = false, dragX: number | null = null
         const draw = () => { queued = false; if (cv.isConnected) hooks.portrait?.(yaw, cv) }
         const later = () => { if (queued) return; queued = true; requestAnimationFrame(() => window.setTimeout(draw, 0)) }
@@ -1008,13 +1014,19 @@ export function mountUi(
     bodies.className = 'tabs'
     for (const body of BODIES) {
       const node = button(body.label, save.body === body.id ? 'primary' : 'ghost', () => {
+        wardrobe = wardrobeView()
         setBody(body.id)
         hooks.onBody()
         open('boutique')
       })
       bodies.append(node)
     }
-    wrap.append(bodies, para(BODIES.find((body) => body.id === save.body)?.blurb ?? '', 'muted'))
+    const chosen = para(wardrobe.caption || 'Your look', 'bt-caption')
+    chosen.setAttribute('role', 'status')
+    fit.prepend(chosen)
+    fit.append(bodies)
+    wrap.append(fit)
+    customise.append(para(BODIES.find((body) => body.id === save.body)?.blurb ?? '', 'muted'))
     const tints = document.createElement('div')
     tints.className = 'tabs'
     for (const tint of [...TINTS, ...SEASON_TINTS]) {
@@ -1031,32 +1043,44 @@ export function mountUi(
       tints.append(node)
     }
     tints.classList.add('swatches')
-    wrap.append(para('Colour · recolours your top', 'kicker'), tints)
+    customise.append(para('Colour · recolours your top', 'kicker'), tints)
     // Wardrobe. Two clearly separate rails: FREE (the outfits the figures already wear, and the free pieces) and
     // PREMIUM (the Runway collection and jewellery, paid in in-game dollars). Buying wears it; tapping an owned
     // piece wears or removes it.
     const lady = save.body === 'zuri'
-    newShootBatch()
     const mineOf = (pc: Piece) => !pc.for || pc.for === (lady ? 'lady' : 'gent')
     const isOn = (pc: Piece) => pc.slot === 'acc' ? worn().acc.includes(pc.id) : worn()[pc.slot] === pc.id
     const card = (pc: Piece, premium: boolean) => {
       const on = isOn(pc), mine = owns(pc.id)
-      const node = button('', `ghost ward${on ? ' on' : ''}${premium ? ' lux' : ''}`, () => {
-        if (!mine) { const r = buyWant(pc.label, pc.usd); if (!r.ok) { finish(r.message); return } own(pc.id) }
+      const equip = () => {
+        if (!owns(pc.id)) { const r = buyWant(pc.label, pc.usd); if (!r.ok) { finish(r.message); return } own(pc.id) }
         wear(pc)
+        wardrobe.caption = `${isOn(pc) ? 'Wearing' : 'Removed'} · ${pc.label}`
         saveLookSoon() // other players see the new outfit as this player's picture
         hooks.onBody()
         open('boutique')
+      }
+      const node = button('', `ghost ward${on ? ' on' : ''}${premium ? ' lux' : ''}`, () => {
+        // On small tiles show the full name and exact price before spending play money.
+        if (mine) equip()
+        else pieceDetails(pc, node, equip)
       })
+      node.dataset.piece = pc.id
+      node.setAttribute('aria-label', [pc.label, on ? 'Wearing' : mine ? (pc.usd ? 'Owned' : 'Free') : `${money(pc.usd)} in play money`].join(' · '))
+      if (mine) node.setAttribute('aria-pressed', String(on))
+      else node.setAttribute('aria-haspopup', 'dialog')
       const sw = document.createElement('i'); sw.innerHTML = garment(pc.kind ?? pc.slot, pc.label, `#${pc.hex.toString(16).padStart(6, '0')}`)
-      const nm = document.createElement('b'); nm.textContent = pc.label
-      const pr = document.createElement('small'); pr.textContent = on ? 'Wearing' : mine ? (pc.usd ? 'Owned' : '') : money(pc.usd)
+      const pr = document.createElement('small'); pr.textContent = on ? 'Wearing' : mine ? (pc.usd ? 'Owned' : '') : money(pc.usd).replace(/\.00$/, '')
       // Clothes are shown on the real figure that wears them (a studio photograph), not as an icon.
       // Jewellery is shown as the piece itself: a studio render of the watch, ring, necklace or earrings.
       const shot = pc.kind ? null : shotFor(pc, lady)
       if (pc.kind) {
         node.classList.add('photo', 'jewel')
-        sw.replaceChildren(itemPic(`jw:${pc.id}`))
+        const photo = itemPic(`jw:${pc.id}`)
+        // The shared showroom has no jewellery fallback of its own; retain the original
+        // wardrobe SVG until the photograph arrives (or permanently in map mode).
+        if (!photo.querySelector('img')) photo.replaceChildren(...Array.from(sw.childNodes))
+        sw.replaceChildren(photo)
       } else if (shot) {
         node.classList.add('photo')
         const img = document.createElement('img'); img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'
@@ -1064,31 +1088,24 @@ export function mountUi(
         const have = lookShot(shot.key, shot.model, shot.look, shot.frame, (url) => { if (node.isConnected) show(url) }, shot.extras)
         if (have) show(have)
       }
-      node.append(sw, nm); if (pr.textContent) node.append(pr)
-      if (pc.note) node.title = pc.note
+      node.append(sw); if (pr.textContent) node.append(pr)
+      node.title = [pc.label, pc.note].filter(Boolean).join(' · ')
       return node
     }
-    const rail = (title: string, list: Piece[], premium: boolean, into: HTMLElement) => {
-      if (!list.length) return
-      const grid = document.createElement('div'); grid.className = 'wardrobe'
-      for (const pc of list) grid.append(card(pc, premium))
-      into.append(para(title, 'kicker'), grid)
+    const collections: Collection[] = []
+    const rail = (title: string, list: Piece[], premium: boolean) => {
+      if (list.length) collections.push({ title, list, premium })
     }
     const all = PIECES.filter((x) => mineOf(x) && !x.pass)
     const by = (slot: Slot, paid: boolean) => all.filter((x) => x.slot === slot && !x.kind && (x.usd > 0) === paid)
     const passPieces = PIECES.filter((x) => mineOf(x) && x.pass)
-    const free = document.createElement('section'); free.className = 'rail-free'
-    const freeHead = document.createElement('div'); freeHead.className = 'rail-head'
-    freeHead.append(Object.assign(document.createElement('b'), { textContent: 'Free wardrobe' }), Object.assign(document.createElement('small'), { textContent: 'Yours from day one. Nothing here costs anything.' }))
-    free.append(freeHead)
-    rail('Everyday looks', by('look', false), false, free)
-    rail('Tops & dresses', by('top', false), false, free)
-    rail('Trousers', by('bottom', false), false, free)
-    rail('Shoes', by('shoes', false), false, free)
-    const lux = document.createElement('section'); lux.className = 'rail-lux'
-    const luxHead = document.createElement('div'); luxHead.className = 'rail-head'
-    luxHead.append(Object.assign(document.createElement('b'), { textContent: 'Premium · Runway collection' }), Object.assign(document.createElement('small'), { textContent: 'Evening wear, tailoring and fine jewellery. Paid with your in-game balance.' }))
-    lux.append(luxHead)
+    rail('Everyday looks', by('look', false), false)
+    rail('Tops & dresses', by('top', false), false)
+    rail('Trousers', by('bottom', false), false)
+    rail('Shoes', by('shoes', false), false)
+    rail('Accessories', by('acc', false), false)
+    const lux = document.createElement('details'); lux.className = 'bt-extras'
+    lux.append(Object.assign(document.createElement('summary'), { textContent: 'Featured bundles & makeup' }))
     // Featured today: two bundles (a runway look and a piece of jewellery) at 20% off, until midnight.
     const deals = featured(lady)
     if (deals.length) {
@@ -1164,19 +1181,19 @@ export function mountUi(
       }
       lux.append(mk)
     }
-    rail('Grind Pass exclusives', passPieces, true, lux)
-    rail('Couture · hand-beaded', all.filter((x) => !!x.couture), true, lux)
-    rail('Runway looks', by('look', true).filter((x) => !x.couture), true, lux)
-    rail('Tailoring & dresses', by('top', true), true, lux)
-    rail('Trousers', by('bottom', true), true, lux)
-    rail('Shoes', by('shoes', true), true, lux)
+    rail('Grind Pass exclusives', passPieces, true)
+    rail('Couture · hand-beaded', all.filter((x) => !!x.couture), true)
+    rail('Runway looks', by('look', true).filter((x) => !x.couture), true)
+    rail('Tailoring & dresses', by('top', true), true)
+    rail('Trousers', by('bottom', true), true)
+    rail('Shoes', by('shoes', true), true)
     const jewel = (kind: string) => all.filter((x) => x.kind === kind)
-    rail('Earrings', jewel('earrings'), true, lux)
-    rail('Necklaces', jewel('necklace'), true, lux)
-    rail('Rings', jewel('ring'), true, lux)
-    rail('Watches', jewel('watch'), true, lux)
-    rail('Accessories', all.filter((x) => x.slot === 'acc' && !x.kind), true, lux)
-    wrap.append(free, lux)
+    rail('Earrings', jewel('earrings'), true)
+    rail('Necklaces', jewel('necklace'), true)
+    rail('Rings', jewel('ring'), true)
+    rail('Watches', jewel('watch'), true)
+    rail('Accessories', by('acc', true), true)
+
     const mo = getMorph()
     const slider = (label: string, key: 'h' | 'b' | 'f', min: number, max: number) => {
       const row = document.createElement('label'); row.className = 'morph-row'
@@ -1187,8 +1204,7 @@ export function mountUi(
     }
     const looks = document.createElement('details'); looks.className = 'looks-more'
     const lsum = document.createElement('summary'); lsum.textContent = 'Body, face, hair & skin'; looks.append(lsum)
-    const realAppend = wrap.append.bind(wrap)
-    wrap.append(looks)
+    customise.append(looks)
     const intoLooks = (...n: Array<Node | string>) => looks.append(...n)
     intoLooks(para('Body', 'kicker'), slider('Height', 'h', 0.92, 1.08), slider('Build', 'b', 0.9, 1.15))
     intoLooks(para('Face shape', 'kicker'), slider('Face', 'f', 0.88, 1.12))
@@ -1198,17 +1214,16 @@ export function mountUi(
     const tones = document.createElement('div'); tones.className = 'tabs skin-tones'
     for (const st of SKIN_TONES) { const b = button('', mo.skin === st.hex ? 'primary' : 'ghost', () => { setMorph({ skin: st.hex }); hooks.onStyle(); saveLookSoon(); open('boutique') }); b.style.setProperty('background', `#${st.hex.toString(16).padStart(6, '0')}`, 'important'); b.title = st.label; b.setAttribute('aria-label', `Skin tone ${st.label}`); tones.append(b) }
     intoLooks(para('Skin tone', 'kicker'), tones)
-    void realAppend
-    wrap.append(para(`Starter chain · ${money(CHAIN_USD)}, a practice buy (the fine gold chain is under Necklaces). A want, not a need. Resells for ${money(RESELL_USD)}.`, 'muted'))
+    customise.append(para(`Starter chain · ${money(CHAIN_USD)}, a practice buy (the fine gold chain is under Necklaces). A want, not a need. Resells for ${money(RESELL_USD)}.`, 'muted'))
     if (save.luxury) {
-      wrap.append(button('Resell the chain', 'ghost', () => {
+      customise.append(button('Resell the chain', 'ghost', () => {
         const result = sellChain()
         hooks.onStyle()
         finish(result.message)
         open('boutique')
       }))
     } else {
-      wrap.append(button('Buy the chain', 'primary', () => {
+      customise.append(button('Buy the chain', 'primary', () => {
         const result = buyChain()
         hooks.onStyle()
         finish(result.message)
@@ -1216,8 +1231,8 @@ export function mountUi(
       }))
     }
     if (NFT_COLLECTIONS_ENABLED) {
-    wrap.append(para('Masks', 'kicker'))
-    wrap.append(para('The collection names from the city list, worn as masks. Each mesh is a Grind District cut. It is not the licensed artwork.', 'muted'))
+    customise.append(para('Masks', 'kicker'))
+    customise.append(para('The collection names from the city list, worn as masks. Each mesh is a Grind District cut. It is not the licensed artwork.', 'muted'))
     const masks = document.createElement('div')
     masks.className = 'tabs'
     masks.append(button('Bare face', save.mask === 'none' ? 'primary' : 'ghost', () => {
@@ -1233,11 +1248,11 @@ export function mountUi(
       }))
     }
     const worn = MASKS.find((mask) => mask.id === save.mask)
-    wrap.append(masks, para(worn?.blurb ?? 'No mask. The face is yours.', 'muted'))
-    wrap.append(para('Collection skins', 'kicker'))
+    customise.append(masks, para(worn?.blurb ?? 'No mask. The face is yours.', 'muted'))
+    customise.append(para('Collection skins', 'kicker'))
     const slotRows = Object.entries(skinSlots()).map(([id, slot]) =>
       `${slot!.collection}: ${isLicensed(id as MaskId) ? 'licensed face live' : 'awaiting permission (original placeholder)'}`)
-    wrap.append(para(slotRows.length ? slotRows.join(' · ') : 'Collection slots load with the city.', 'muted'))
+    customise.append(para(slotRows.length ? slotRows.join(' · ') : 'Collection slots load with the city.', 'muted'))
     }
     // Swimwear: free, worn automatically in any pool and swapped back for your clothes when you climb out (main.ts).
     {
@@ -1254,9 +1269,12 @@ export function mountUi(
         b.style.setProperty('background', `#${hex.toString(16).padStart(6, '0')}`, 'important'); b.title = name; b.setAttribute('aria-label', `Swimwear colour ${name}`)
         shades.append(b)
       }
-      wrap.append(para('Swimwear · free', 'kicker'), cuts, shades, para('You change into it as soon as you get into a pool (at home, in the luxury homes and on the hotel roof) and back into your clothes when you climb out.', 'muted'))
+      customise.append(para('Swimwear · free', 'kicker'), cuts, shades, para('You change into it as soon as you get into a pool (at home, in the luxury homes and on the hotel roof) and back into your clothes when you climb out.', 'muted'))
     }
-    return frame('Boutique', stack(tabs, wrap, liabilities))
+    wrap.append(browseWardrobe(wardrobe, collections, card, newShootBatch, customise, lux))
+    const shop = frame('Boutique', stack(tabs, wrap, liabilities))
+    shop.classList.add('bt-shop')
+    return shop
   }
 
   const DRIVABLE_CARS: string[] = ['cityhatch', 'familysedan', 'saloon', 'tourer', 'evcoupe', 'sportsaloon', 'executive', 'supercar', 'hypercar']

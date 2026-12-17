@@ -39,10 +39,12 @@ function row(ico: string, icoCls: string, name: string, sub: string, right: stri
   return r
 }
 
-function assets(box: HTMLElement): void {
+function assets(box: HTMLElement, hideBalance = false): void {
   const s = getSave(), b = balanceSplit()
   const group = (title: string, rows: HTMLElement[]) => { if (!rows.length) return; box.append(el('p', title, 'wal-group')); for (const r of rows) box.append(r) }
-  group('Cash & stablecoins', [row('$', 'cash', 'USD balance', `Earned ${usd(b.earned)} · topped up ${usd(b.toppedUp)} from USDC`, usd(b.total))])
+  group('Cash & stablecoins', [hideBalance
+    ? row('$', 'cash', 'USD balance', 'Balance hidden', '$ ••••')
+    : row('$', 'cash', 'USD balance', `Earned ${usd(b.earned)} · topped up ${usd(b.toppedUp)} from USDC`, usd(b.total))])
   const coin = (cat: string) => COINS.filter((c) => c.cat === cat).flatMap((c) => {
     const q = s.coins[c.id]?.qty ?? 0
     if (!(q > 0)) return []
@@ -117,7 +119,7 @@ function watch(box: HTMLElement, rerender: () => void): void {
 }
 
 /** Draw the tabbed holdings card into root (redraws itself on tab changes). */
-export function renderHoldings(root: HTMLElement, go: { profile: () => void }): void {
+export function renderHoldings(root: HTMLElement, go: { profile: () => void; hideBalance?: boolean }): void {
   const card = el('div', '', 'wal-hold')
   const seg = el('div', '', 'wal-seg')
   for (const [id, label] of [['assets', 'Assets'], ['nfts', 'NFTs'], ['watch', 'Watchlist']] as const) {
@@ -126,7 +128,7 @@ export function renderHoldings(root: HTMLElement, go: { profile: () => void }): 
     seg.append(b)
   }
   const box = el('div', '', 'wal-hold-body')
-  if (tab === 'assets') assets(box)
+  if (tab === 'assets') assets(box, go.hideBalance)
   else if (tab === 'nfts') nfts(box, go)
   else watch(box, () => renderHoldings(root, go))
   card.append(seg, box)

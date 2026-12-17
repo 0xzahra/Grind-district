@@ -1569,28 +1569,26 @@ const apiAgents = createRemoteAgents(scene)
   }
   const openBalance = () => openSheet('Balance', () => {
     const save = getSave()
-    // The big balance sits in a sticky head so it stays in view while the top-up form grows below it,
-    // and it re-reads the ledger every second while the sheet is open (credits land asynchronously).
-    // Wallet: a banking-app layout (mint header with the balance and four round actions, a dark Recent card).
+    // Keep the account, quick actions and player transfers together on short phones.
     const hero = el('div', '', 'wal-hero')
-    const hr = new Date().getHours()
     const greet = el('div', '', 'wal-greet')
     const ini = (save.name || save.username || 'G').trim().split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()
-    const who = el('div'); who.append(el('b', `Hi, ${(save.name || save.username || 'there').split(' ')[0]}`), el('small', hr < 12 ? 'Good morning 👋' : hr < 17 ? 'Good afternoon 👋' : 'Good evening 👋'))
-    greet.append(el('span', ini, 'wal-avatar'), who)
+    const who = el('div')
+    who.append(el('b', save.name || save.username || 'Guest wallet'), el('small', 'Available · play money'))
     let hideBal = false; try { hideBal = localStorage.getItem('gd.wallet.hide') === '1' } catch { /* private mode */ }
-    const eye = el('button', '', 'wal-eye'); eye.type = 'button'; eye.setAttribute('aria-label', 'Show or hide balance')
-    const label = el('p', '', 'wal-label'); label.append(el('span', 'Available balance'), eye)
+    const eye = el('button', '', 'wal-eye'); eye.type = 'button'
+    greet.append(el('span', ini, 'wal-avatar'), who, eye)
     const big = el('p', '', 'cc-big wal-big')
     const paintBig = () => {
       const v = getSave().ledger
       big.dataset.v = v.toFixed(2)
+      eye.setAttribute('aria-label', hideBal ? 'Show balance' : 'Hide balance')
       eye.innerHTML = hideBal ? '<svg viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A9.8 9.8 0 0 1 12 5c5 0 9 4.5 10 7-.4 1-1.3 2.4-2.6 3.7M6.6 6.6C4.5 8 3 10 2 12c1 2.5 5 7 10 7 1.6 0 3-.4 4.3-1"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M2 12c1-2.5 5-7 10-7s9 4.5 10 7c-1 2.5-5 7-10 7S3 14.5 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>'
       if (hideBal) { big.replaceChildren('$ ••••••'); return }
       const [w, c] = v.toFixed(2).split('.')
       big.replaceChildren(`$${Number(w).toLocaleString('en-US')}`, el('small', `.${c}`))
     }
-    eye.onclick = () => { hideBal = !hideBal; try { localStorage.setItem('gd.wallet.hide', hideBal ? '1' : '0') } catch { /* private mode */ } paintBig() }
+    eye.onclick = () => { hideBal = !hideBal; try { localStorage.setItem('gd.wallet.hide', hideBal ? '1' : '0') } catch { /* private mode */ } paintBig(); paintSplit(); paintAssets() }
     paintBig()
     const idRow = el('div', '', 'wal-id')
     const chips = gameWalletChip()
@@ -1601,12 +1599,12 @@ const apiAgents = createRemoteAgents(scene)
     else idRow.append(el('small', `Wallet ID ${save.username ? '@' + save.username : 'guest'}`))
     idRow.append(el('span', 'USD', 'wal-cur'))
     const split = el('p', '', 'cc-split wal-split')
-    const paintSplit = () => { const b = balanceSplit(); split.replaceChildren(); for (const [k, v] of [['Earned in the city', b.earned], ['Topped up', b.toppedUp]] as const) { const c = el('span'); c.append(el('small', k), el('b', `$${v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`)); split.append(c) } }
+    const paintSplit = () => { const b = balanceSplit(); split.replaceChildren(); for (const [k, v] of [['Earned in the city', b.earned], ['Topped up', b.toppedUp]] as const) { const c = el('span'); c.append(el('small', k), el('b', hideBal ? '$ ••••' : `$${v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`)); split.append(c) } }
     paintSplit()
     const roundActs = el('div', '', 'wal-round')
     // Which money goes first, in one line (state.ts settleBuckets): earned, then topped up.
-    const splitNote = el('p', 'Spending uses earned money first. In-game dollars cannot be withdrawn.', 'wal-split-note')
-    hero.append(greet, label, big, idRow, roundActs, split, splitNote)
+    const splitNote = el('p', 'Earned money is spent first. No withdrawals.', 'wal-split-note')
+    hero.append(greet, big, idRow, roundActs, split, splitNote)
     sheetBody.replaceChildren(hero)
     const tick = window.setInterval(() => {
       if (ccSheet.hidden || sheetTitle.textContent !== 'Balance' || !big.isConnected) { clearInterval(tick); return }
@@ -1633,7 +1631,7 @@ const apiAgents = createRemoteAgents(scene)
     // Everything held, valued at practice prices.
     const assets = el('div', '', 'wal-assets')
     // Assets, NFTs and Watchlist tabs (walletHoldings.ts).
-    const paintAssets = () => renderHoldings(assets, { profile: go(() => ui.open('profile')) })
+    const paintAssets = () => renderHoldings(assets, { profile: go(() => ui.open('profile')), hideBalance: hideBal })
     paintSpend(); paintAssets()
     // Four round actions on the mint header. Top up presses the existing Top up button (its handler and the
     // top-up flow are unchanged); it opens the form just under the header.
@@ -1691,7 +1689,7 @@ const apiAgents = createRemoteAgents(scene)
     void import('./watchWallet.ts').then((m) => m.renderWatch(watch)).catch(() => { watch.textContent = '' })
     // Players: send, request and receive in-game cash by @username (src/cash.ts). Never on-chain.
     const pay = el('div', '', 'wal-pay')
-    const payHead = el('div', '', 'wal-pay-head'); payHead.append(el('b', 'Players'), el('small', 'Send and receive cash by @username'))
+    const payHead = el('div', '', 'wal-pay-head'); payHead.append(el('b', 'Players'), el('small', 'Play money · @username'))
     const payRow = el('div', '', 'wal-pay-row')
     for (const [m, label] of [['send', 'Send'], ['request', 'Request'], ['receive', 'Receive']] as const) {
       const b = el('button', label, 'wal-pay-btn'); b.type = 'button'
@@ -1700,6 +1698,7 @@ const apiAgents = createRemoteAgents(scene)
     }
     pay.append(payHead, payRow)
     sheetBody.append(pay, topSlot, recent, assets, watch)
+    sheetBody.scrollTop = 0
   })
   must('#cc-sheet-back').addEventListener('click', closeSheet)
   railToggle.addEventListener('click', () => { const opening = document.body.classList.contains('rail-shut'); if (opening) journeyStep('menu_open'); setCC(opening) })
