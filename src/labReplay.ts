@@ -43,7 +43,7 @@ export function repricePool(units: number, price: number) {
   return { initial, floor, updated, filled: updated.out >= floor }
 }
 
-// Quantum is an optional explanation of this device's arithmetic. Both
+// The trade breakdown is an optional explanation of this device's arithmetic. Both
 // execution paths use the same fictional entry, target and number of units.
 // No prediction, network request, real transaction or change in eligibility.
 type Breakdown = {

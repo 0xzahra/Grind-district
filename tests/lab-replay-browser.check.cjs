@@ -27,7 +27,7 @@ async function layouts(browser, local, width, theme) {
     await page.waitForFunction(() => window.ready === true)
     const ids = await page.evaluate(() => window.checkIds)
     assert.equal(ids.length,9)
-    const chosen = process.env.QUANTUM_ONLY === '1' ? ['risk'] : ids
+    const chosen = process.env.TRADE_ONLY === '1' ? ['risk'] : ids
     for (const id of chosen) {
       // Pass a real result from the in-game exercise through to the on-device CV.
       await page.evaluate(async key => {
@@ -57,6 +57,10 @@ async function layouts(browser, local, width, theme) {
       const outcome = dialog.locator('.gd-field-outcome')
       const details = dialog.locator('.gd-field')
       const primary = dialog.locator('footer button').first()
+      if (id === 'risk') {
+        assert.equal(await dialog.getAttribute('aria-label'),'Trading & DeFi')
+        assert.equal(await details.locator(':scope > summary').innerText(),'Fill simulator')
+      }
       const move = (target) => target.tap()
       assert.equal(await page.evaluate(() => window.visibleCourse()),false)
       assert.equal(await dialog.locator('.gd-mode-plain').getAttribute('aria-pressed'),'true')
@@ -81,20 +85,22 @@ async function layouts(browser, local, width, theme) {
           await move(toggle)
         }
       }
-      const quantum = dialog.locator('.gd-quantum')
-      assert.equal(await quantum.isVisible(),false)
+      const breakdown = dialog.locator('.gd-trade-breakdown')
+      assert.equal(await breakdown.isVisible(),false)
       const initialScore = await score.textContent()
       for (let i=0; i<3; i++) {
         await move(dialog.locator('.gd-field-picks button').nth(i))
         const before = await outcome.innerText()
         await move(toggle)
         assert.notEqual(await outcome.innerText(),before,id)
-        assert.equal(await quantum.isVisible(),id === 'risk')
+        assert.equal(await breakdown.isVisible(),id === 'risk')
         if (id === 'risk') {
-          assert.equal(await quantum.evaluate(el=>el.open),false)
-          await move(quantum.locator('summary'))
-          assert.equal(await quantum.locator('dd').count(),4)
-          assert.match(await quantum.innerText(),i === 2 ? /whole swap clears/ : /Loss on fills/)
+          assert.equal(await breakdown.evaluate(el=>el.open),false)
+          assert.equal(await breakdown.locator('summary').innerText(),'What changed?')
+          assert.doesNotMatch(await dialog.innerText(),/quantum/i)
+          await move(breakdown.locator('summary'))
+          assert.equal(await breakdown.locator('dd').count(),4)
+          assert.match(await breakdown.innerText(),i === 2 ? /whole swap clears/ : /Loss on fills/)
           await checkLayout()
         }
         assert.equal(await outcome.locator('code').isVisible(),false)
@@ -102,7 +108,7 @@ async function layouts(browser, local, width, theme) {
         await checkLayout()
         await move(toggle)
         assert.equal(await outcome.innerText(),before)
-        assert.equal(await quantum.isVisible(),false)
+        assert.equal(await breakdown.isVisible(),false)
       }
       await move(dialog.locator('.gd-mode-tech'))
       await move(toggle)
@@ -117,11 +123,11 @@ async function layouts(browser, local, width, theme) {
       assert.equal(await page.evaluate(() => window.visibleCourse()),false,'A replay cannot award CV credit')
       await checkLayout()
       if (id === 'risk') {
-        await move(quantum.locator('summary'))
-        assert.match(await quantum.innerText(),/minimum stops the swap/)
+        await move(breakdown.locator('summary'))
+        assert.match(await breakdown.innerText(),/minimum stops the swap/)
         const target = async () => {
-          await quantum.scrollIntoViewIfNeeded()
-          assert.ok(await quantum.evaluate(el => el.scrollWidth <= el.clientWidth + 1))
+          await breakdown.scrollIntoViewIfNeeded()
+          assert.ok(await breakdown.evaluate(el => el.scrollWidth <= el.clientWidth + 1))
           await checkLayout()
         }
         await target()
@@ -129,11 +135,11 @@ async function layouts(browser, local, width, theme) {
         const baseScore = await score.textContent()
         await move(dialog.locator('.gd-field-picks button').nth(1))
         await target()
-        assert.match(await quantum.innerText(),/Gap below target/)
+        assert.match(await breakdown.innerText(),/Gap below target/)
         assert.equal(await score.textContent(),baseScore)
         if (process.env.LAB_PROOF) await page.screenshot({path: process.env.LAB_PROOF + '/gap-' + engine + '-' + width + '-' + theme + '.png'})
         await dialog.locator('[type=number]').fill('8')
-        assert.match(await quantum.innerText(),/Only part of the order sold/)
+        assert.match(await breakdown.innerText(),/Only part of the order sold/)
         await dialog.locator('[type=number]').fill(String(valid))
         assert.equal(await score.textContent(),baseScore)
       }
@@ -144,7 +150,7 @@ async function layouts(browser, local, width, theme) {
       assert.equal(await page.evaluate(() => window.visibleCourse()),true,'Missing guest CV item: ' + id)
     }
     assert.deepEqual(errors,[])
-    console.log('PASS',engine,width,theme,chosen.length,'gated labs ·',chosen.length*3,'reversible cases · technical detail · Quantum breakdowns · on-device CV')
+    console.log('PASS',engine,width,theme,chosen.length,'gated labs ·',chosen.length*3,'reversible cases · technical detail · trade breakdowns · on-device CV')
   } finally { await context.close() }
 }
 

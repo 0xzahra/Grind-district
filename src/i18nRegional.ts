@@ -71,7 +71,7 @@ export const regional: [string, string, string, string][] = [
   // Interface only: examples, results and narration require separate review.
   ['Optional exercise · Your plan stays unchanged', 'Nnwale nhọrọ · Atụmatụ gị agaghị agbanwe', 'Ƴeewndam suɓaango · Peewal maa waylataako', 'Zoezi la hiari · Mpango wako haubadiliki'],
   ['Restore first case', 'Laghachi n’ihe atụ mbụ', 'Rutto e yeru arano', 'Rudia mfano wa kwanza'],
-  ['Quantum AI · Fill simulator', 'Quantum AI · Nnwale ịzụ ahịa', 'Quantum AI · Ƴeewndam yeeyde', 'Quantum AI · Jaribio la mauzo'],
+  ['Fill simulator', 'Nnwale ịzụ ahịa', 'Ƴeewndam yeeyde', 'Jaribio la mauzo'],
   ['Stress the exit', 'Nwaa irere n’ọnọdụ siri ike', 'Ƴeewndo yeeyde e caɗeele', 'Jaribu kuuza katika hali ngumu'],
   ['Gap', 'Mwụli ọnụ ahịa', 'Waylugol coggu ɗoon e ɗoon', 'Pengo la bei'],
   ['DeFi swap', 'Mgbanwe DeFi', 'Waylugol DeFi', 'Badilisha DeFi'],
@@ -122,6 +122,6 @@ export const regional: [string, string, string, string][] = [
   ['Product', 'Ngwaahịa', 'Ko peewnaa', 'Bidhaa'],
   ['Developer', 'Onye na-ede koodu', 'Binduɗo kod', 'Msanidi programu'],
   ['Shorten the week', 'Belata oge ọrụ izu a', 'Ustu sahaa golle e yontere', 'Punguza muda wa kazi wiki hii'],
-  ['Quantum · What changed?', 'Quantum · Gịnị gbanwere?', 'Quantum · Ko honɗun wayli?', 'Quantum · Nini kilibadilika?'],
+  ['What changed?', 'Gịnị gbanwere?', 'Ko honɗun wayli?', 'Nini kilibadilika?'],
   ['Local rules · Play money · No forecasts', 'Iwu dị n’ekwentị · Ego egwuregwu · Enweghị amụma', 'Sariyaaji e kaɓirgol · Ceede fijaaku · Alaa wiide ko warata', 'Hesabu kwenye kifaa · Pesa za mchezo · Hakuna utabiri'],
 ]

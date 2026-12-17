@@ -13,7 +13,7 @@ type Case = {
 }
 export const cases: Record<Practical, Case> = {
   risk: {
-    name: 'Trading & DeFi · Quantum AI', brief: 'Use the tighter exit on at least 4 units. Keep the simulated loss at $10 or less.',
+    name: 'Trading & DeFi', brief: 'Use the tighter exit on at least 4 units. Keep the simulated loss at $10 or less.',
     units: 'Units', control: 'Tighten the exit from $5 to $2', metric: 'Simulated loss',
     maths: 'Units × exit distance ($5 or $2). This calculator assumes an exact fill. Gaps, fees and slippage can increase losses.',
     alert: 'A “guaranteed” signal ignores fill risk. Test the downside first.', hint: 'Multiply the number of units by the distance to your exit.',
@@ -284,7 +284,7 @@ export function runLab(id: Practical, standalone = false): Promise<Attempt | nul
   // Only the authored practice context and model output go to the existing mentor service.
   void import('./askZahra.ts').then(async ({ isReady, ask }) => {
     if (!(await isReady()) || !dlg.open || slider.disabled) return
-    const request = node('button', id === 'risk' ? 'Quantum AI · Explain this risk' : 'Ask Zahra to explain')
+    const request = node('button', 'Ask Zahra to explain')
     request.onclick = async () => {
       const at = revision
       request.disabled = true

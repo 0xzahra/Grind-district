@@ -9,7 +9,7 @@ const { tableFor, setLang, t } = await import('../src/i18n.ts')
 const labels = new Set([
   ...Object.values(projects).flatMap(p => [p.title,p.action,...p.options]),
   ...Object.values(replayActions),
-  'Quantum · What changed?', 'Local rules · Play money · No forecasts',
+  'What changed?', 'Local rules · Play money · No forecasts',
   'Optional exercise · Your plan stays unchanged','Restore first case','Safety check','Check the details',
 ])
 assert.equal(new Set(regional.map(r=>r[0])).size,regional.length,'Duplicate English entry in regional controls')

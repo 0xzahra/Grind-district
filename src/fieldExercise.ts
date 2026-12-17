@@ -31,12 +31,12 @@ export function fieldExercise(id: Practical, expanded: boolean) {
   outcome.setAttribute('aria-live', 'polite')
   outcome.setAttribute('aria-atomic', 'true')
   outcome.append(line, cells, detail, trace)
-  const why = id === 'risk' ? node('details', '', 'gd-quantum') : null
+  const why = id === 'risk' ? node('details', '', 'gd-trade-breakdown') : null
   const analysis = why && node('div')
   if (why && analysis) {
     analysis.setAttribute('aria-live', 'polite')
     analysis.setAttribute('aria-atomic', 'true')
-    why.append(node('summary', 'Quantum · What changed?'), node('small', 'Local rules · Play money · No forecasts'), analysis)
+    why.append(node('summary', 'What changed?'), node('small', 'Local rules · Play money · No forecasts'), analysis)
   }
   let chosen: Variant = 0, plan: Attempt = { units: 1, control: false }, tech = false
   let changed = false

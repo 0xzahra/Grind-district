@@ -75,7 +75,7 @@ export function createZahraGuide(area: ZahraArea, desk?: HTMLElement) {
     const select = picker.querySelector('select')!
     select.value = labs[where]
     select.dispatchEvent(new Event('change'))
-    title.textContent = where === 'spot' || where === 'defi' || where === 'perps' ? 'Quantum AI · Tips & labs' : 'Tips & all labs'
+    title.textContent = 'Tips & all labs'
     tip.textContent = info.text
     check.open = false
     el.append(check)

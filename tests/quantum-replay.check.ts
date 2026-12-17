@@ -42,4 +42,4 @@ for (const control of [true,false]) for (let units=1; units<=10; units++) {
   }
   for (const other of practicalCourses) if (other !== 'risk') assert.ok(!replay(other,a,0).breakdown)
 }
-console.log('PASS',count,'Quantum comparisons: complete, partial and gap fills, pool thresholds, blocked fees and unchanged grades')
+console.log('PASS',count,'Trade breakdowns: complete, partial and gap fills, pool thresholds, blocked fees and unchanged grades')

@@ -12,7 +12,7 @@ type Brief = {
 }
 export const projects: Record<Practical, Brief> = {
   risk: {
-    title: 'Quantum AI · Fill simulator',
+    title: 'Fill simulator',
     plain: 'Try a $50 play-money entry. Compare a simple estimate with a market where fewer buyers are available.',
     technical: 'Compare a $50 entry with a price gap or a swap. The replay uses bids or the city’s DeFi pool, not a forecast.',
     action: 'Stress the exit', options: ['Spot', 'Gap', 'DeFi swap'],
