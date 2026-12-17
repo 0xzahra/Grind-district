@@ -19,7 +19,7 @@ const previewLinks = (html: string) => {
 }
 export default defineConfig({
   build: { copyPublicDir: !preview, rollupOptions: { input: ['index.html','watch.html','marketing.html'] } },
-  define: { __BUILD__: JSON.stringify(BUILD) },
+  define: { __BUILD__: JSON.stringify(BUILD), __PREVIEW__: JSON.stringify(preview) },
   plugins: [
     preview && {
       name: 'preview-media',

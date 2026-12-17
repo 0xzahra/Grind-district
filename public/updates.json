@@ -1370,6 +1370,12 @@
       "title": "Keep your place after a refresh",
       "body": "Your age group now stays with this tab while you play as a guest. The picker matches your theme. Open More to change your age group or read Updates.",
       "push": false
+    },
+    {
+      "id": "u1217-linked-campus",
+      "title": "Start your lesson from the demo",
+      "body": "Tap First lesson in the demo or Start the first lesson in the guide. The lesson now waits until you can see the city, so you won’t miss the opening while it loads.",
+      "push": false
     }
   ]
 }

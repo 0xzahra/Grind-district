@@ -104,6 +104,15 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
       <button type="button" class="en-zoom-close cs-close">Close</button>
       <button type="button" class="en-zoom-x" aria-label="Close sample certificate" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>`
+  // Report the loaded bundle, never a newer release.json sitting on the server.
+  if (typeof __PREVIEW__ !== 'undefined' && __PREVIEW__ && /^[0-9a-f]{12}$/.test(__BUILD__)) {
+    const release = document.createElement('footer')
+    release.className = 'en-release'
+    release.setAttribute('data-no-i18n', '')
+    release.dir = 'ltr'
+    release.textContent = 'Preview · ' + __BUILD__.slice(0, 7)
+    root.querySelector('.en-options')?.append(release)
+  }
   menu.appendChild(root)
   if (USE_CSS_SAMPLE_CERT) root.querySelector('.en-sample-slot')?.append(buildSampleCert())
 

@@ -246,7 +246,9 @@ export async function startCity(onReveal: () => void, onFail: (error: unknown) =
   // Count the opened invite link for the friend who shared it, and give an invited player their welcome gift.
   void import('./referrals.ts').then((m) => { m.recordInviteOpen(); window.addEventListener('gd:revealed', () => window.setTimeout(() => void m.checkInviteGift((t) => ui.toast(t)), 5000), { once: true }) })
   performance.mark('gd:city-start')
-  const guidedCity = new URLSearchParams(location.search).get('tour') === 'zahra'
+  const cityRequest = new URLSearchParams(location.search)
+  const guidedCity = cityRequest.get('tour') === 'zahra'
+  const linkedLesson = cityRequest.get('lesson')
   let guide: ReturnType<typeof startCityTour> | undefined
   const renderer = createRenderer(canvas)
   if (!renderer) {
@@ -454,7 +456,7 @@ const apiAgents = createRemoteAgents(scene)
   let firstOpened = false // re-armed when the player walks away from Zahra, so closing the card is never a dead end
   if (needsFirstCourse()) {
     scene.add(firstMarker, groundArrow)
-    if (!firstEntry) window.setTimeout(() => { if (needsFirstCourse()) notify('Meet Zahra at Campus', 'Follow the gold marker north of the plaza. Zahra gives you a 1-minute first lesson that files to your CV.', 'first-task', 'place:Campus') }, 2500)
+    if (!firstEntry) window.setTimeout(() => { if (needsFirstCourse()) notify('Meet Zahra at Campus', `Follow the gold beam north of the fountain, or tap Go on “${translate('Start your first lesson')}” to reach Campus.`, 'first-task', 'place:Campus') }, 2500)
   }
   const calmSky = () => reduceMotion || getSave().reduceMotion
   // The sky (and so the season) stays where the player put it unless they choose Auto in Settings: the day
@@ -1015,8 +1017,6 @@ const apiAgents = createRemoteAgents(scene)
       else if (spot.action) ui.open(spot.action as Parameters<typeof ui.open>[0])
     })
   }
-  // An invite link from a friend (?lesson=<id>, the lesson's Group mode): open that lesson once the city is up.
-  { const ls = new URLSearchParams(location.search).get('lesson'); if (ls && /^[a-zA-Z0-9]{2,30}$/.test(ls)) window.setTimeout(() => window.dispatchEvent(new CustomEvent('gd:course', { detail: ls })), 3500) }
   // Test hook: ?room=<hotspot id|action> walks you into that room after boot. Only moves the local player.
   const roomParam = new URLSearchParams(location.search).get('room')
   if (roomParam) Object.assign(window, { __roomObstacles: () => ({ obs: interiors.obstacles(), r: PLAYER_R, at: { ...pos } }) }) // read-only, for the walk-path check
@@ -1409,7 +1409,7 @@ const apiAgents = createRemoteAgents(scene)
   // Phones with alerts on pick up the newest notification design (sw.js) on their next visit.
   try { if ('serviceWorker' in navigator) void navigator.serviceWorker.getRegistration('/sw.js').then((r) => r?.update()).catch(() => undefined) } catch { /* unsupported */ }
   installLayers()
-  if (!localStorage.getItem('gd.welcomed') && !localStorage.getItem('gd.privy.username')) notify('Welcome to Grind District', 'Start at Campus: Zahra teaches a five-minute lesson, and it goes on your CV with a certificate you keep. Tap the gold Next step button any time.', 'welcome', 'place:Campus')
+  if (!localStorage.getItem('gd.welcomed') && !localStorage.getItem('gd.privy.username')) notify('Welcome to Grind District', `Tap Go on “${translate('Start your first lesson')}” to meet Zahra at Campus. Pass the checks to add a certificate to your CV.`, 'welcome', 'place:Campus')
   localStorage.setItem('gd.welcomed', '1')
   // Good surprise: one soft dawn greeting per local day (streak-aware, no network).
   try {
@@ -1897,7 +1897,7 @@ const apiAgents = createRemoteAgents(scene)
     const s = getSave(), passed = SKILL_ORDER.filter((id) => s.skills[id]?.passed)
     const t = document.getElementById('cc-learn-title'), sub = document.getElementById('cc-learn-sub')
     const nextId = nextMission()
-    if (!passed.length) { learnGo = 'mentor'; if (t) t.textContent = 'Learn at Campus'; if (sub) sub.textContent = 'Your first lesson · about a minute · it goes on your CV' }
+    if (!passed.length) { learnGo = 'mentor'; if (t) t.textContent = 'Learn at Campus'; if (sub) sub.textContent = translate('How the internet works') }
     else if (nextId) { learnGo = `course:${nextId}`; if (t) t.textContent = `Next lesson: ${SKILL_META[nextId].title}`; if (sub) sub.textContent = `${passed.length} passed · each one adds a certificate to your CV` }
     else { learnGo = 'panel:profile'; if (t) t.textContent = 'Every course passed'; if (sub) sub.textContent = 'Your CV and certificates' }
     // Every key shows from the start (Boutique, Trade and Seasons used to wait for the first lesson), and the
@@ -3822,7 +3822,7 @@ const apiAgents = createRemoteAgents(scene)
       if (!needsFirstCourse()) scene.remove(firstMarker, groundArrow)
       else if (firstMarker.visible && !walkTrip) {
         const near = Math.hypot(pos.x, pos.z + 40.4) < 3.2 || Math.hypot(pos.x - ada.position.x, pos.z - ada.position.z) < 2.4
-        if (!guide && near && !firstOpened && !ui.isOpen() && !mentor.dismissed()) { firstOpened = true; mentor.start(nextMission() ?? 'internet') }
+        if (revealed && !guide && near && !firstOpened && !ui.isOpen() && !mentor.dismissed()) { firstOpened = true; mentor.start(nextMission() ?? 'internet') }
         else if (!near && Math.hypot(pos.x, pos.z + 40.4) > 6) firstOpened = false
       }
     }
@@ -4214,7 +4214,7 @@ const apiAgents = createRemoteAgents(scene)
           if (paceSum / paceN > 22) {
             lock30 = true; try { localStorage.setItem(FPS_KEY, '1') } catch { /* private mode */ }
             // A phone this slow also gets Lite, now and on later visits (unless Full was chosen in Settings).
-            if (noteStruggling()) { setLiteNow(true); applyGraphics(); if (!quietStart()) ui.toast('Light performance on for smoother play. Change it in Settings > Performance.') }
+            if (noteStruggling()) { setLiteNow(true); applyGraphics(); if (!quietStart()) ui.toast('Light performance on for smoother play. Change it in Settings > Graphics > Performance.') }
           }
           paceT = paceSum = paceN = 0
         }
@@ -4250,7 +4250,7 @@ const apiAgents = createRemoteAgents(scene)
             pcStepAt = now
             const g = getSave().graphics
             if (g !== 'low') { setGraphics(g === 'high' ? 'medium' : 'low'); applyGraphics(); if (!quietStart()) ui.toast(`Graphics set to ${g === 'high' ? 'Medium' : 'Low'} to keep the game smooth. Change it in Settings.`) }
-            else if (!liteOn() && noteStruggling()) { setLiteNow(true); applyGraphics(); if (!quietStart()) ui.toast('Light performance on for smoother play. Change it in Settings > Performance.') }
+            else if (!liteOn() && noteStruggling()) { setLiteNow(true); applyGraphics(); if (!quietStart()) ui.toast('Light performance on for smoother play. Change it in Settings > Graphics > Performance.') }
           }
           pcT = pcN = 0
         }
@@ -4296,6 +4296,11 @@ const apiAgents = createRemoteAgents(scene)
           const shared = decodeShare(matched[1])
           history.replaceState(null, '', `${location.pathname}${location.search}`)
           if (shared) ui.open('shared', { shared })
+        } else if (!guidedCity && linkedLesson && /^[a-zA-Z0-9]{2,30}$/.test(linkedLesson)) {
+          // Demo, guide and shared lesson links wait for this one successful 3D reveal.
+          // The usual course route still handles locks, progress and the decision checks.
+          firstOpened = Math.hypot(pos.x, pos.z + 40.4) < 5
+          window.dispatchEvent(new CustomEvent('gd:course', { detail: linkedLesson }))
         }
         // Only after the first frame of the actual world. Do not pause input or replace its camera.
         if (guidedCity) guide = startCityTour({

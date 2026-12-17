@@ -438,6 +438,7 @@ html body #menu.entry-on #entry .en-account .en-signin {
   margin: 0 0 10px; max-width: 22ch; color: white; text-wrap: balance;
 }
 #entry .en-sub { margin: 0; color: #f0f5f2; font: 450 clamp(15px, 1.25vw, 17px)/1.45 'Inter Variable',sans-serif; max-width: 41ch; }
+#entry .en-release { margin: 8px 0 1px; font: 600 12px/1.35 'Inter Variable', sans-serif; font-variant-numeric: tabular-nums; text-align: center; color: #bce7d5; }
 #entry .en-counts { margin: 6px 0 10px; font: 550 12px/1.4 'Inter Variable',sans-serif; text-align: center; color: #bce7d5; }
 #entry .en-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: calc(var(--entry-gap) + 4px) 0 var(--entry-gap); }
 #entry .en-account { margin: 0; gap: 5px 10px; }
@@ -507,7 +508,7 @@ html:is([data-lang="ar"],[data-lang="he"]) #entry :is(.en-card, .en-options) { d
   #entry .en-music:active svg { transform: scale(.86); }
 }
 html[data-ui=light] #menu.entry-on #entry .en-options { background: #f5f9f8fa; border-color: #bbd4cb; }
-html[data-ui=light] #menu.entry-on #entry .en-options :is(.en-pill, .en-pill b, .en-counts, .en-links a) {
+html[data-ui=light] #menu.entry-on #entry .en-options :is(.en-pill, .en-pill b, .en-counts, .en-release, .en-links a) {
   color: #15342e !important; -webkit-text-fill-color: currentColor !important;
 }
 html[data-ui=light] #menu.entry-on #entry .en-options .en-pill::after { border-color: #45746a; }
