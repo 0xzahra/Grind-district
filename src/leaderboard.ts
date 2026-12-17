@@ -1,7 +1,21 @@
 // Lessons leaderboard (Campus and Players). Data comes from the server (api/profile op=lb): every signed-in player's
 // saved lessons together with the exams graded on the server (shown with a tick). Only in-game display names are
 // shown. Last week's top 3 claim in-game cash with the Claim key; the server pays each prize once (op=lb-claim).
-import { creditBoardReward, getSave, heldNearProof } from './state.ts'
+import { creditBoardReward, getSave, heldNearProof, isAccountBound, slotKey } from './state.ts'
+import { renderGuestBoard } from './guestLeaderboard.ts'
+
+// The local slot is a display guard, not authorization. The member endpoints
+// still verify the server-side identity and calculate the caller's own prize.
+function memberSlot() {
+  try { return isAccountBound() ? slotKey() : null } catch { return null }
+}
+function refreshBoards() {
+  for (const root of document.querySelectorAll('.lx.lb')) root.dispatchEvent(new Event('reload-board'))
+}
+window.addEventListener('gd-auth-changed', refreshBoards)
+window.addEventListener('storage', e => {
+  if (!e.key || e.key === 'gd.privy.userId' || e.key === 'gd.privy.username') refreshBoards()
+})
 const money = (n: number): string => `$${Math.round(n).toLocaleString('en-US')}`
 
 type Entry = { rank: number; name: string; user?: string; passed: number; verified?: number; me?: boolean }
@@ -27,21 +41,22 @@ const left = (end: number) => {
 }
 const day = (ms: number) => new Date(ms).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Africa/Lagos' })
 
-async function call(op: 'lb' | 'lb-claim'): Promise<Response | 'signin'> {
+async function call(op: 'lb' | 'lb-claim', owner: string): Promise<Response | 'signin'> {
+  if (!owner || memberSlot() !== owner) return 'signin'
   const { accessToken } = await import('./login.ts')
   const t = await accessToken()
   const near = heldNearProof()
-  if (!t && !near) return 'signin'
+  if ((!t && !near) || memberSlot() !== owner) return 'signin'
   return fetch(`/api/profile?op=${op}`, {
-    method: 'POST',
+    method: 'POST', cache: 'no-store', signal: AbortSignal.timeout(16_000),
     headers: { 'content-type': 'application/json', ...(t ? { authorization: `Bearer ${t}` } : {}) },
     body: JSON.stringify(t ? {} : { near }),
   })
 }
 
-async function fetchBoard(): Promise<Board | 'signin' | 'error'> {
+async function fetchBoard(owner: string): Promise<Board | 'signin' | 'error'> {
   try {
-    const r = await call('lb')
+    const r = await call('lb', owner)
     if (r === 'signin' || r.status === 401 || r.status === 404) return 'signin'
     if (!r.ok) return 'error'
     return await r.json() as Board
@@ -49,7 +64,7 @@ async function fetchBoard(): Promise<Board | 'signin' | 'error'> {
 }
 
 /** The Claim key for last week's top 3. The server records the prize once; only a fresh claim is added here. */
-function claimKey(c: NonNullable<Board['claim']>): HTMLElement {
+function claimKey(c: NonNullable<Board['claim']>, owner: string): HTMLElement {
   const box = h('div', `lb-prize${c.claimed ? '' : ' fresh'}`)
   const words = h('div', 'lb-prize-words')
   words.append(h('b', '', `${MEDAL[c.rank - 1]} You finished #${c.rank} last week`), h('span', '', c.claimed ? `${money(c.amount)} in-game cash claimed.` : `Your prize: ${money(c.amount)} in-game cash.`))
@@ -59,10 +74,11 @@ function claimKey(c: NonNullable<Board['claim']>): HTMLElement {
   btn.onclick = async () => {
     btn.disabled = true; btn.textContent = 'Claiming…'
     try {
-      const r = await call('lb-claim')
-      const j = r === 'signin' ? null : await r.json().catch(() => null) as { ok?: boolean; fresh?: boolean; amount?: number; rank?: number; error?: string } | null
-      if (j?.ok) {
-        if (j.fresh) creditBoardReward(Number(j.amount) || c.amount, Number(j.rank) || c.rank)
+      const r = await call('lb-claim', owner)
+      const j = r === 'signin' ? null : await r.json().catch(() => null) as { ok?: boolean; fresh?: boolean; amount?: number; rank?: number; period?: string; error?: string } | null
+      if (memberSlot() !== owner) return
+      if (r !== 'signin' && r.ok && j?.ok && j.amount === c.amount && j.rank === c.rank && j.period === c.period && typeof j.fresh === 'boolean') {
+        if (j.fresh) creditBoardReward(c.amount, c.rank)
         box.classList.remove('fresh'); btn.remove()
         words.lastElementChild!.textContent = j.fresh ? `${money(c.amount)} in-game cash added to your balance.` : `${money(c.amount)} was already claimed.`
         return
@@ -116,13 +132,18 @@ export function renderLeaderboard(back: HTMLElement): HTMLElement {
   const root = h('div', 'lx lb')
   root.append(back, h('p', 'lx-sub', 'Lessons leaderboard'))
   const body = h('div', 'lb-body'); root.append(body)
-  body.append(h('p', 'muted', 'Loading the board…'))
-  void fetchBoard().then((b) => {
+  let generation = 0
+  const load = async () => {
+    const request = ++generation
+    const owner = memberSlot()
+    if (!owner) return renderGuestBoard(body, 'guest', load)
+    body.replaceChildren(h('p', 'muted', 'Loading the board…'))
+    const b = await fetchBoard(owner)
+    if (request !== generation || memberSlot() !== owner) return
+    if (b === 'signin' || b === 'error') return renderGuestBoard(body, b === 'signin' ? 'expired' : 'offline', load)
     body.replaceChildren()
-    if (b === 'signin') { body.append(h('p', 'lb-note', 'Sign in to see the leaderboard and play for the weekly prizes.')); return }
-    if (b === 'error') { body.append(h('p', 'lb-note', 'The board could not load right now. Try again in a moment.')); return }
     const total = b.total
-    if (b.claim) body.append(claimKey(b.claim))
+    if (b.claim) body.append(claimKey(b.claim, owner))
     const share = h('button', 'lb-share', 'Share the leaderboard'); share.type = 'button'; share.onclick = () => shareBoard(b)
     body.append(share)
     // Two different races, said plainly: this week's (lessons passed since Monday, for the prizes) and all time.
@@ -147,7 +168,9 @@ export function renderLeaderboard(back: HTMLElement): HTMLElement {
     body.append(h('p', 'lb-sub', `On the way · ranked by lessons passed${b.players ? ` · ${b.players.toLocaleString('en-US')} learners` : ''}`))
     const way = h('ol', 'lb-list'); if (!b.climbing.length) way.append(h('li', 'muted lb-empty', 'No one yet.')); for (const e of b.climbing) way.append(row(e, total)); body.append(way)
     body.append(h('p', 'muted lb-fine', 'Tap a player to open their profile: message them, see their CV, or invite them home. Every signed-in player with a passed lesson is on the board, new players as soon as their progress saves. ✓ marks lessons also passed in the certificate exam, graded on the server.'))
-  })
+  }
+  root.addEventListener('reload-board', load)
+  void load()
   return root
 }
 

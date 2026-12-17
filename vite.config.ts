@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { cpSync } from 'node:fs'
+import { cpSync, readFileSync, writeFileSync } from 'node:fs'
 import { relative, resolve, sep } from 'node:path'
 import { defineConfig } from 'vite'
 
@@ -11,9 +11,15 @@ const BUILD = (process.env.VERCEL_GIT_COMMIT_SHA ?? '').slice(0, 12) || `local-$
 // old clients can still fetch retired lines. Never mutate public/ or re-encode speech.
 const preview = process.env.VERCEL_ENV === 'preview'
 const clips = new Set<string>()
+const previewLinks = (html: string) => {
+  const host = process.env.VERCEL_BRANCH_URL ?? process.env.VERCEL_URL ?? ''
+  return preview && /^[a-z0-9-]+\.vercel\.app$/i.test(host)
+    ? html.replaceAll('https://www.grinddistrict.app/', 'https://' + host + '/')
+    : html
+}
 export default defineConfig({
   build: { copyPublicDir: !preview, rollupOptions: { input: ['index.html','watch.html','marketing.html'] } },
-  define: { __BUILD__: JSON.stringify(BUILD) },
+  define: { __BUILD__: JSON.stringify(BUILD), __PREVIEW__: JSON.stringify(preview) },
   plugins: [
     preview && {
       name: 'preview-media',
@@ -41,6 +47,11 @@ export default defineConfig({
           const match = /^assets\/voice\/zahra\/([a-f0-9]{8})\.mp3$/.exec(path)
           return !match || clips.has(match[1])
         } })
+        // Files copied from public/ do not pass through transformIndexHtml.
+        for (const name of ['demo.html', 'how-it-works.html', 'certificates.html', 'shipped.html', 'vs-courses.html']) {
+          const page = resolve(dir, name)
+          writeFileSync(page, previewLinks(readFileSync(page, 'utf8')))
+        }
       },
     },
     {
@@ -48,9 +59,7 @@ export default defineConfig({
       apply: 'build',
       transformIndexHtml(html) {
         // Link unfurlers may follow og:url or canonical instead of the URL a player shared.
-        const host = process.env.VERCEL_BRANCH_URL ?? process.env.VERCEL_URL ?? ''
-        if (process.env.VERCEL_ENV !== 'preview' || !/^[a-z0-9-]+\.vercel\.app$/i.test(host)) return html
-        return html.replaceAll('https://www.grinddistrict.app/', `https://${host}/`)
+        return previewLinks(html)
       },
     },
     {

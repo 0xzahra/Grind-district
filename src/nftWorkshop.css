@@ -1,0 +1,63 @@
+@import './studyTheme.css';
+dialog.gd-nft{
+  display:none;color-scheme:dark;width:min(94vw,465px);max-width:100vw;box-sizing:border-box;
+  max-height:calc(96dvh - env(safe-area-inset-top));padding:0;
+  color:var(--study-ink);background:var(--study-page);border:1px solid var(--study-rule);
+  border-radius:22px;font:480 15px/1.45 var(--study-sans);overflow:hidden;overflow-wrap:anywhere;
+  box-shadow:0 28px 80px #0005;text-align:left;--nft-gutter:clamp(12px,4.5vw,22px);
+}
+html[data-ui=light] dialog.gd-nft{color-scheme:light}
+dialog.gd-nft[open]{display:flex;flex-direction:column}
+dialog.gd-nft::backdrop{background:rgb(3 14 11 / .72)}
+.gd-nft *{box-sizing:border-box}
+.gd-nft [hidden]{display:none!important}
+.gd-nft :is(.nft-head,footer,.nft-run,.nft-sample,.nft-sums>div){display:flex;align-items:center;justify-content:space-between;gap:10px}
+.gd-nft :is(.nft-head,footer){flex:none;padding:4px var(--nft-gutter)}
+.gd-nft .nft-head{border-bottom:1px solid var(--study-rule)}
+.gd-nft .nft-head span,.gd-nft .nft-run>span{font-size:11px;font-weight:740;letter-spacing:.1em;text-transform:uppercase;color:var(--study-gold)}
+.gd-nft button{display:block}
+.gd-nft button,.gd-nft summary{min-height:44px;border:none;cursor:pointer;color:var(--study-ink);background:transparent;padding:8px;
+  font:650 14px/1.3 var(--study-sans);text-align:start;white-space:normal;min-width:0;max-width:100%;touch-action:manipulation}
+.gd-nft :focus-visible{outline:2px solid var(--study-gold);outline-offset:-2px}
+.gd-nft h2:focus{outline:none}
+.gd-nft .nft-body{padding:4px var(--nft-gutter) 10px;overflow:auto;overscroll-behavior:contain;min-height:0;touch-action:pan-y;scrollbar-width:thin}
+/* Keep the city HUD’s heading rules out of the workshop on Campus. */
+@layer studio-contrast{
+  .gd-nft h2{font:400 clamp(23px,6.5vw,30px)/1.12 var(--study-display)!important;color:var(--study-ink)!important;letter-spacing:-.04em!important;margin:4px 0 12px}
+}
+.gd-nft :is(p,details){margin:10px 0}
+.gd-nft .nft-body .nft-sample{justify-content:flex-start;padding-inline-end:10px;background:var(--study-tint);border-radius:12px;overflow:hidden}
+.gd-nft .nft-sample :is(strong,span){display:block}
+.gd-nft .nft-sample span,.gd-nft .nft-choices span,.gd-nft .nft-credit{font:480 13px/1.4 var(--study-sans);color:var(--study-muted)}
+.gd-nft .nft-print{position:relative;isolation:isolate;width:76px;height:68px;flex:none;overflow:hidden;
+  background:radial-gradient(circle at 68% 39%,#ffe9b5 0 12%,transparent 13%),linear-gradient(150deg,#d48047,#ffcf8c 67%,#ac5039)}
+.gd-nft .nft-print:before{content:'';position:absolute;inset:48% -5px 0;background:#16473b;clip-path:polygon(0 23%,25% 56%,45% 5%,73% 32%,100% 0,100% 100%,0 100%)}
+.gd-nft .nft-print:after{content:'';position:absolute;inset:12px 13px -6px;border:5px solid #ffe4bf;border-bottom:none;border-radius:32px 32px 0 0;box-shadow:0 0 0 40px #142f29}
+.gd-nft .nft-print.nft-missing{background:var(--study-lift)}
+.gd-nft .nft-print.nft-missing:before{display:none}
+.gd-nft .nft-print.nft-missing:after{content:'?';display:grid;place-items:center;inset:0;border:none;box-shadow:none;color:var(--study-muted);font:28px var(--study-display)}
+.gd-nft .nft-choices{display:grid;gap:7px}
+.gd-nft :is(.nft-choices,.nft-compare) button{border:1px solid var(--study-rule);border-radius:10px;background:var(--study-tint);padding:10px 12px}
+.gd-nft :is(.nft-choices,.nft-compare) button[aria-pressed=true]{border-color:var(--study-green);background:var(--study-lift);box-shadow:inset 3px 0 var(--study-green)}
+.gd-nft .nft-choices :is(b,span){display:block}
+.gd-nft .nft-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.gd-nft .nft-compare button{text-align:center}
+.gd-nft .nft-reply{font-size:14px;color:var(--study-green)}
+.gd-nft .nft-reply:empty{display:none}
+.gd-nft .nft-run button{font-size:13px;text-align:right;padding-inline:3px}
+.gd-nft .nft-run button[aria-pressed=true]{color:var(--study-green);text-decoration:underline;text-underline-offset:4px}
+.gd-nft .nft-technical{background:var(--study-tint);padding:10px 12px;border-inline-start:2px solid var(--study-gold);font-size:14px}
+.gd-nft .nft-ask{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 8px;font-size:14px}
+.gd-nft .nft-ask b{color:var(--study-green)}
+.gd-nft .nft-ask input{grid-column:1/-1;display:block;min-height:44px;min-width:0;width:100%;accent-color:var(--study-green);cursor:pointer}
+.gd-nft .nft-sums{padding:6px 12px;margin-top:12px;background:var(--study-tint);border-radius:12px;font-variant-numeric:tabular-nums}
+.gd-nft .nft-sums>div{padding:5px 0}
+.gd-nft .nft-sums>div:last-child{border-top:1px solid var(--study-rule);color:var(--study-green);font-weight:690}
+.gd-nft details{border-block:1px solid var(--study-rule);font-size:14px}
+.gd-nft summary{line-height:28px;padding-inline:0}
+.gd-nft details p{margin-top:0}
+.gd-nft>.gd-coach{border:0;border-top:1px solid var(--study-rule);border-radius:0;max-height:28dvh;overflow:auto;background:transparent;padding-inline:var(--nft-gutter)}
+.gd-nft footer{border-top:1px solid var(--study-rule);padding-block:10px max(10px,env(safe-area-inset-bottom))}
+.gd-nft footer button{text-align:center}
+.gd-nft button.nft-confirm{flex:1;background:var(--study-action);color:var(--study-on-action);border-radius:10px}
+.gd-nft button.nft-confirm:disabled{filter:none;background:var(--study-tint);color:var(--study-muted);cursor:default;border:1px solid var(--study-rule)}

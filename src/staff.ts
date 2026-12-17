@@ -7,6 +7,7 @@
 import * as THREE from 'three'
 import { posedHuman, MEN, WOMEN } from './humans.ts'
 import { sayLine, selfTalker } from './gestures.ts'
+import { speakNpc } from './speech.ts'
 import { getSave, slotKey, spendInGame } from './state.ts'
 import { SKILL_META, SKILL_ORDER, money } from './logic.ts'
 import { nextMission } from './worlds.ts'
@@ -130,6 +131,10 @@ export function act(role: RoleId): void {
   personaNote('staff')
   // What they say is said by them: mouth and hands move while the line is up.
   const tell = (m: string) => { hooks.toast(m); sayLine(`staff-${role}`, m.replace(/^[^:“]{1,24}:\s*/, '')) }
+  const quote = (line: string) => {
+    tell(`${h.name}: “${line}”`)
+    speakNpc(line, { npc: `staff-${role}`, gender: h.woman ? 'f' : 'm', seed: 40 + h.model })
+  }
   const left = cooling(h)
   if (role === 'chef') {
     if (left) { tell(`${h.name} is still clearing up from the last meal. Next one in ${mins(left)}.`); return }
@@ -144,11 +149,11 @@ export function act(role: RoleId): void {
   } else if (role === 'gardener') {
     if (left) { tell(`${h.name} is busy in the planter. Come back in ${mins(left)}.`); return }
     touch(role)
-    tell(`${h.name}: “${GARDEN[Math.floor(Math.random() * GARDEN.length)]}”`)
+    quote(GARDEN[Math.floor(Math.random() * GARDEN.length)]!)
     adjust({ social: 10 }, 'later')
   } else if (role === 'guard') {
     personaNote('security')
-    tell(`${h.name}: “All quiet. ${TIPS[Math.floor(Math.random() * TIPS.length)]}”`)
+    quote(`All quiet. ${TIPS[Math.floor(Math.random() * TIPS.length)]}`)
   } else if (role === 'driver') {
     tell(`${h.name} brings the car round. Tap anywhere on the map to go.`)
     hooks.openMap()

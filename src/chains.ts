@@ -3,6 +3,7 @@
 // number ticking up as blocks arrive (api/_chains.ts), so a player sees ten-minute Bitcoin blocks next to Solana's
 // sub-second slots. Prices from CoinGecko, value locked from DefiLlama. Education, not advice.
 import { attendChurch } from './state.ts'
+import { createZahraGuide } from './zahraGuide.ts'
 import type { SkillId } from './logic.ts'
 
 type Chain = {
@@ -140,7 +141,7 @@ function shell(title: string, kick: string, back?: () => void): { body: HTMLElem
   const x = el('button', 'Close', 'gm-key gm-ghost'); x.type = 'button'; x.onclick = close; keys.append(x)
   head.append(words, keys)
   const body = el('div', '', 'an-body')
-  card.append(head, body); shade.append(card); document.body.append(shade)
+  card.append(head, createZahraGuide('atlas', body).el, body); shade.append(card); document.body.append(shade)
   return { body, alive: () => shade.isConnected }
 }
 

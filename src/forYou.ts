@@ -217,7 +217,7 @@ const IDEAS: Def[] = [
   { id: 'defi', icon: '💧', goals: { trader: 1, builder: 0.4 }, when: (f) => (f.passed.has('defi') || f.passed.has('liquidity')) && f.trades < 3,
     title: () => 'Try what you learned at the DeFi desk', why: () => 'You passed the DeFi lessons. The DeFi desk lets you add liquidity and swap with real prices and earned cash.', go: () => 'panel:trade', key: 'Open Trade' },
   { id: 'first', icon: '🎓', goals: { learner: 1 }, when: (f) => f.passed.size === 0 && !!f.next,
-    title: () => 'Your first certificate is a few minutes away', why: (f) => `${t(f.next!)}: a few short cards and three checks. It goes straight on your CV.`, go: (f) => `course:${f.next}`, key: 'Start' },
+    title: (f) => t(f.next!), why: () => 'Pass this lesson to add your first certificate to your CV.', go: (f) => `course:${f.next}`, key: 'Start' },
 ]
 
 /** The best ideas for right now, best first. */
@@ -279,35 +279,69 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
   if (text) n.textContent = text
   return n
 }
-let pick = 0
-/** Fill the For You card (call each time the menu opens). Shows nothing at all if there is no idea. */
+// Keep the next unlocked lesson within reach, without duplicating the
+// activity that rotates below it. New players can still choose another idea.
+function menuIdeas(featured?: string): Idea[] {
+  const options = ideas(IDEAS.length)
+  const next = nextMission()
+  const list: Idea[] = []
+  if (next) {
+    const retry = (getSave().skills[next]?.tries ?? 0) > 0
+    const first = options.find(i => i.id === 'first')
+    const lesson = first ?? {
+      id: 'next', icon: '🎓', title: t(next), why: 'Next up at Campus', go: 'course:' + next, key: 'Continue',
+    }
+    list.push(retry ? { ...lesson, key: 'Retry', why: 'Try the lesson again to add it to your CV.' } : lesson)
+  }
+  for (const idea of options) {
+    if (list.length === 4) break
+    if (idea.go !== featured && !list.some(item => item.go === idea.go)) list.push(idea)
+  }
+  return list
+}
+
 export function paintForYou(card: HTMLElement): void {
   try {
-    const list = ideas(4)
+    const featured = card.parentElement?.querySelector<HTMLElement>('#cc-featured')
+    const list = menuIdeas(document.body.classList.contains('first-entry') ? undefined : featured?.dataset.destination)
     if (!list.length) { card.hidden = true; return }
     card.hidden = false
-    const idea = list[pick % list.length]!
-    markShown(idea.id)
     const p = portrait()
     const head = el('div', 'fy-head')
-    head.append(el('span', 'fy-kick', 'For you'), el('span', 'fy-who', p.line))
-    const body = el('div', 'fy-body')
-    const ico = el('span', 'fy-ico', idea.icon); ico.setAttribute('aria-hidden', 'true')
-    const words = el('div', 'fy-words')
-    words.append(el('b', 'fy-title', idea.title), el('span', 'fy-why', idea.why))
-    body.append(ico, words)
-    const keys = el('div', 'fy-keys')
-    const go = el('button', 'fy-go primary', `${idea.key} ›`); go.type = 'button'
-    go.addEventListener('click', (e) => { e.stopPropagation(); markTapped(idea.id); observe(`idea:${idea.id}`); act(idea.go) })
-    const another = el('button', 'fy-alt', list.length > 1 ? 'Another idea' : ''); another.type = 'button'
+    head.append(el('span', 'fy-kick', 'For you'))
+    if (p.building) {
+      const info = el('details', 'fy-context')
+      info.append(el('summary', '', NAME[p.top]), el('p', '', p.line + ' You’re building ' + p.building + '.'))
+      head.append(info)
+    }
+    const another = el('button', 'fy-alt', 'Another idea')
+    another.type = 'button'
     another.hidden = list.length < 2
-    another.addEventListener('click', (e) => { e.stopPropagation(); pick++; paintForYou(card) })
-    // No "Not for me" key (owner, 3 Dec): Another idea is the one way to move on.
-    keys.append(go, another)
-    const parts: HTMLElement[] = [head, body, keys]
-    if (p.building) { const b = el('p', 'fy-build'); b.append('Looks like you are building ', el('b', '', p.building), '.'); parts.splice(1, 0, b) }
-    card.replaceChildren(...parts)
-    card.setAttribute('aria-label', `For you: ${idea.title}`)
+    head.append(another)
+    const go = el('button', 'fy-go')
+    go.type = 'button'
+    const ico = el('span', 'fy-ico'); ico.setAttribute('aria-hidden', 'true')
+    const words = el('span', 'fy-words')
+    const title = el('b', 'fy-title')
+    const why = el('span', 'fy-why')
+    words.setAttribute('aria-live', 'polite')
+    words.append(title, why)
+    const key = el('span', 'fy-action')
+    go.append(ico, words, key)
+    let index = 0
+    const draw = () => {
+      const idea = list[index]!
+      markShown(idea.id)
+      ico.textContent = idea.icon
+      title.textContent = idea.title
+      why.textContent = idea.why
+      key.textContent = idea.key
+      go.classList.toggle('long-label', idea.key.length > 9)
+      go.onclick = (e) => { e.stopPropagation(); markTapped(idea.id); observe(`idea:${idea.id}`); act(idea.go) }
+    }
+    another.onclick = (e) => { e.stopPropagation(); index = (index + 1) % list.length; draw() }
+    draw()
+    card.replaceChildren(head, go)
   } catch { card.hidden = true }
 }
 

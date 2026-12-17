@@ -52,20 +52,28 @@ function take(job: Job): Promise<string | null> {
             camera.lookAt(0, cy, 0)
             studio.environment = environment()
             studio.environmentIntensity = 0.4
-            const target = new THREE.WebGLRenderTarget(W, H, { samples: 0 })
+            // Boutique shares the city renderer. Even if a photo fails halfway through,
+            // the next city frame must not be sent into a 300 × 400 offscreen buffer.
             const prevTarget = r.getRenderTarget(), prevExposure = r.toneMappingExposure, prevAlpha = r.getClearAlpha()
             const prevClear = r.getClearColor(new THREE.Color())
-            r.toneMappingExposure = 1
-            r.setRenderTarget(target)
-            r.setClearColor(0x000000, 0)
-            r.clear()
-            r.render(studio, camera)
             const px = new Uint8Array(W * H * 4)
-            r.readRenderTargetPixels(target, 0, 0, W, H, px)
-            r.setRenderTarget(prevTarget)
-            r.setClearColor(prevClear, prevAlpha)
-            r.toneMappingExposure = prevExposure
-            target.dispose()
+            const target = new THREE.WebGLRenderTarget(W, H, { samples: 0 })
+            // Match the jewellery previews: the JPEG canvas expects sRGB, not linear RGB.
+            target.texture.colorSpace = THREE.SRGBColorSpace
+            try {
+              r.toneMappingExposure = 1
+              r.setRenderTarget(target)
+              r.setClearColor(0x000000, 0)
+              r.clear()
+              r.render(studio, camera)
+              r.readRenderTargetPixels(target, 0, 0, W, H, px)
+            } finally {
+              r.toneMappingExposure = prevExposure
+              try {
+                r.setRenderTarget(prevTarget)
+                r.setClearColor(prevClear, prevAlpha)
+              } finally { target.dispose() }
+            }
             // Onto an ivory studio backdrop (the certificate's paper), flipped upright.
             const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H
             const g = canvas.getContext('2d')

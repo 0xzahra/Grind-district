@@ -1,3 +1,5 @@
+import { nextLesson } from '../src/lessonSequence.ts'
+import { film as marketing } from '../src/marketing/course.ts'
 import { existsSync } from 'node:fs'
 import { narration } from '../src/studioVideo.ts'
 import { lessonRoutes, desks } from '../src/lessonLinks.ts'
@@ -13,7 +15,18 @@ assert.equal(filmFor('unknown'), null)
 assert.equal(filmFor('challenge')?.checks.length, 4)
 for (const id of [...WORLD_ORDER, ...LIFE.map(x => x.id), 'challenge', 'marketing']) {
   assert(desks[lessonRoutes[id]![0]], id)
+  const film=id==='marketing'?marketing:filmFor(id)!
+  for(const beat of film.beats) {
+    const voice=narration(beat.text)
+    assert(voice && existsSync('public'+voice),id+' / '+beat.heading)
+  }
+  const next=nextLesson(id)
+  assert.notEqual(id,next.id)
+  if(next.id==='marketing')assert.equal(next.href,'/marketing.html')
+  else assert.equal(filmFor(new URL(next.href,'https://grinddistrict.app').searchParams.get('lesson')!)?.title,next.title)
 }
+assert.equal(nextLesson('internet').href,'/watch.html?lesson=money')
+assert.equal(nextLesson('growth').id,'discipline')
 let clips = 0, decisions = 0
 for (const id of [...WORLD_ORDER, ...LIFE.map(x => x.id), 'challenge']) {
   const film = filmFor(id)
@@ -33,8 +46,6 @@ for (const id of [...WORLD_ORDER, ...LIFE.map(x => x.id), 'challenge']) {
     assert.equal(new Set(film.anchors).size,film.checks.length,id)
     for (const beat of film.beats) {
       assert.notEqual(beat.labels,'Notice|Try|Reflect')
-      const voice=narration(beat.text)
-      assert(voice && existsSync('public'+voice),id+' / '+beat.heading)
     }
   }
   if (!film.course) continue

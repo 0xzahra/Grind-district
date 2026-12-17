@@ -43,3 +43,15 @@
 @media (prefers-reduced-motion: reduce) { .cs-idle, .cs-foil, .cs-modal .cs-stage, .cs-line { animation: none; } .cs-foil { opacity: .5; } }
 
 .cs-name.long { font-size: 6.4cqw; }
+
+/* Certificate actions keep a full tap area in both colour themes. */
+html body .cert-dlg .cert-keep-row { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); }
+html body .wallet-dlg.cert-dlg a.cert-dl { display: grid; place-items: center; box-sizing: border-box; min-height: 44px; border: 1px solid currentColor; border-radius: 14px; font-weight: 700; text-decoration: none; }
+html[data-ui='light'] .cert-dlg .cert-keep { background: #fff8e9; border-color: #d6c698; }
+html[data-ui='light'] .cert-dlg .cert-keep strong { color: #553911; }
+html[data-ui='light'] .cert-dlg .cert-keep p { color: #493f30; }
+html body .wallet-dlg.cert-dlg { grid-template-columns: minmax(0, 1fr); }
+.cert-dlg .cs-in-dlg .cs-stage { max-width: 100%; touch-action: pan-y pinch-zoom; }
+.cert-dlg .cert-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+html body .wallet-dlg.cert-dlg .cert-keep-row > button,
+html body .wallet-dlg.cert-dlg .cert-actions > * { min-height: 44px; font-size: 14px; font-weight: 750; padding: 8px 4px; line-height: 1.2; }

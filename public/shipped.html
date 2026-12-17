@@ -2,64 +2,109 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="dark">
-<title>What we shipped · Grind District</title>
-<meta name="description" content="Every update to Grind District, the free 3D city where you learn Web3 and walk out with a CV. Newest first.">
-<meta property="og:title" content="What we shipped · Grind District">
-<meta property="og:description" content="Every update to the free 3D city where you learn Web3 and walk out with a CV, resume and portfolio. Newest first.">
-<meta property="og:image" content="https://www.grinddistrict.app/og-image-v4.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>City updates · Grind District</title>
+<meta name="description" content="Read what changed in Grind District, from the controls in the plaza to the certificates on your CV.">
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Grind District" />
+<meta property="og:title" content="City updates · Grind District">
+<meta property="og:description" content="Read what changed in Grind District, from the controls in the plaza to the certificates on your CV.">
+<meta property="og:image" content="https://www.grinddistrict.app/og-city-v6.jpg" />
+<meta property="og:image:secure_url" content="https://www.grinddistrict.app/og-city-v6.jpg" />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Grind District logo above the 3D plaza. Learn Web3 by playing. Start free. No wallet needed." />
+<link rel="canonical" href="https://www.grinddistrict.app/shipped.html">
 <meta property="og:url" content="https://www.grinddistrict.app/shipped.html">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="What we shipped · Grind District">
-<meta name="twitter:image" content="https://www.grinddistrict.app/og-image-v4.png">
+<meta name="twitter:title" content="City updates · Grind District">
+<meta name="twitter:description" content="Read what changed in Grind District, from the controls in the plaza to the certificates on your CV." />
+<meta name="twitter:image" content="https://www.grinddistrict.app/og-city-v6.jpg" />
+<meta name="twitter:image:alt" content="Grind District logo above the 3D plaza. Learn Web3 by playing. Start free. No wallet needed." />
 <link rel="icon" href="/favicon.ico" sizes="48x48">
-<style>
-:root{--bg:#070a09;--card:#111614;--line:#1f2925;--ink:#eef3ef;--mute:#8d9a94;--green:#2ee68a;--gold:#d8b26a}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
-main{max-width:760px;margin:0 auto;padding:24px 16px 56px}
-header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-header img{height:34px}
-h1{font-size:26px;margin:14px 0 4px}
-.sub{color:var(--mute);margin:0 0 18px}
-.play{display:inline-block;background:var(--green);color:#06120c;font-weight:700;text-decoration:none;border-radius:999px;padding:10px 18px;margin:4px 8px 4px 0}
-.copy{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font:inherit;font-size:14px;cursor:pointer}
-h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:30px 0 10px;font-weight:600}
-.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 10px}
-.item b{display:block;font-size:16px;margin-bottom:4px}
-.item p{margin:0;color:#cfd8d3;font-size:15px}
-.count{color:var(--mute);font-size:13px;margin-top:22px}
-.err{color:#ff6b6b}
-</style>
+<script src="/guide-pages.js"></script>
+<link rel="stylesheet" href="/demo/city-tour.css?replay=1">
+<link rel="stylesheet" href="/guide-pages.css">
+<link rel="stylesheet" href="/shipped.css">
+<script src="/shipped.js" defer></script>
 </head>
 <body>
+<header>
+  <a class="logo" href="/" aria-label="Grind District home"><img src="/brand/logo-new.webp" width="733" height="453" alt="Grind District"></a>
+  <nav aria-label="City guide">
+    <a href="/how-it-works">Guide</a>
+    <a href="/vs-courses">Compare</a>
+  </nav>
+  <button type="button" hidden class="btn" id="theme-toggle">
+    <svg aria-hidden="true" viewBox="0 0 24 24">
+      <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g>
+      <path class="moon" d="M21 13a9 9 0 0 1-10-10A9 9 0 1 0 21 13Z"/>
+    </svg>
+  </button>
+</header>
 <main>
-<header><img src="/brand/logo-new.png" alt="Grind District"></header>
-<h1>What we shipped</h1>
-<p class="sub">Every update to Grind District, newest first. A free 3D city where you learn Web3 by living it and walk out with a CV, resume and portfolio.</p>
-<a class="play" href="/?src=shipped">Play free in your browser</a><button class="copy" id="copy" type="button">Copy this page's link</button>
-<div id="list"><p>Loading…</p></div>
-<p class="count" id="count"></p>
+  <div class="mast">
+    <h1>City updates</h1>
+    <a class="btn primary" href="/?src=shipped">Play free</a>
+  </div>
+  <div id="archive" hidden>
+    <div class="origin">
+      <button type="button" id="first">First build · 31 Oct 2026</button>
+      <button type="button" id="latest">Latest</button>
+    </div>
+    <details id="picker">
+      <summary>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M7 3v4m10-4v4M3 10h18M7 14h2m3 0h1m3 0h1M7 17h2"/></svg>
+        <span>Calendar</span>
+        <span id="span"></span>
+      </summary>
+      <div class="chooser">
+        <section aria-label="Find a date">
+          <div class="month-line">
+            <button type="button" aria-label="Previous month" id="prev"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+            <h2 id="month" aria-live="polite"></h2>
+            <button type="button" aria-label="Next month" id="next-month"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+          </div>
+          <div class="week" aria-hidden="true"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span></div>
+          <div id="days" role="group" aria-labelledby="month"></div>
+          <p class="key">Pick a marked day to read its notes.</p>
+        </section>
+        <form id="range">
+          <h2>Browse a date range</h2>
+          <div class="bounds">
+            <label>From<input type="date" id="from" name="from" required></label>
+            <label>To<input type="date" id="to" name="to" required></label>
+          </div>
+          <p class="err" id="range-error" role="alert" hidden></p>
+          <div class="actions">
+            <button type="submit" class="btn primary">Show range</button>
+            <button type="button" id="reset" class="btn">All dates</button>
+          </div>
+        </form>
+      </div>
+    </details>
+    <div class="results-bar">
+      <p id="count" role="status" aria-atomic="true"></p>
+      <button type="button" id="all" hidden>All dates</button>
+      <button type="button" id="copy" aria-live="polite">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 15 6-6M7.5 9.5l-3 3a5 5 0 1 0 7 7l3-3m-5-9 3-3a5 5 0 1 1 7 7l-3 3"/></svg>
+        <span>Copy link</span>
+      </button>
+    </div>
+  </div>
+  <div id="list"><p role="status">Loading updates…</p></div>
+  <noscript>Turn on JavaScript to browse the archive by date.</noscript>
 </main>
-<script>
-const $ = (id) => document.getElementById(id)
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
-// Release ids start with the month and day they shipped (u1124-… is 24 November).
-const dayOf = (id) => { const m = /^u(\d\d)(\d\d)-/.exec(id); return m ? `${Number(m[2])} ${MONTHS[Number(m[1]) - 1] || ''}`.trim() : 'Earlier' }
-fetch('/updates.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) => {
-  const list = (d.updates || []).slice().reverse()
-  const groups = []
-  for (const u of list) { const day = dayOf(u.id); let g = groups[groups.length - 1]; if (!g || g.day !== day) { g = { day, items: [] }; groups.push(g) } g.items.push(u) }
-  $('list').innerHTML = groups.map((g) => `<h2>${esc(g.day)}</h2>` + g.items.map((u) => `<div class="item"><b>${esc(u.title)}</b><p>${esc(u.body)}</p></div>`).join('')).join('')
-  $('count').textContent = `${list.length} updates so far.`
-}).catch(() => { $('list').innerHTML = '<p class="err">Could not load the updates. Try again in a moment.</p>' })
-$('copy').onclick = async () => {
-  const url = 'https://www.grinddistrict.app/shipped.html?src=shipped'
-  try { await navigator.clipboard.writeText(url); $('copy').textContent = 'Link copied' } catch { prompt('Copy this link', url) }
-}
-</script>
+<footer>
+  <div class="actions">
+    <a class="btn" href="/how-it-works">How it works</a>
+    <a class="btn" href="/certificates">Certificates</a>
+    <a class="btn" href="/stats.html">City stats</a>
+  </div>
+  <p class="note">© 2026 ZU LABS LTD, RC 10060779</p>
+</footer>
 <script>
 // Pass the visitor's source on: the ?src= they arrived with (or the site that sent them, from the referrer) goes to
 // the Play buttons and the other guide pages, so the city's stats can tell X from LinkedIn from Telegram.

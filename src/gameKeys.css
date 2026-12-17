@@ -1,0 +1,94 @@
+/* Physical keys, not larger controls. Load this layer before the lazily
+   mounted city/studio resets: their flat surfaces use !important. */
+@layer game-keys {
+  :root {
+    --gd-key-travel:2px;
+    --gd-lip:#06110c;
+    --gd-rim:#ffffff30;
+    --gd-shadow:#020c0859;
+    --gd-cta-lip:#588164;
+    --gd-sheen:linear-gradient(178deg,#fff2,transparent 54%,#00170e17);
+    --gd-sink:inset 0 2px 4px #00180f50,inset 0 -1px #fff3;
+  }
+  html[data-ui=light] {
+    --gd-lip:#a6b6a9;
+    --gd-rim:#fffc;
+    --gd-shadow:#0b2b2026;
+    --gd-cta-lip:#063923;
+    --gd-sheen:linear-gradient(178deg,#fffb,transparent 55%,#1028180d);
+  }
+
+  @media (prefers-reduced-motion:reduce) {
+    :root {--gd-key-travel:0px}
+  }
+
+  /* Preserve diagram colours, mint/cream theme tokens and the two
+     illustrated Campus/Playground faces. Don't raise tabs or text links. */
+  :where(#cc-picks .fy-action,#nav .cc-grid :is(.cc-item,.cc-btn,#cc-playground,#cc-status),
+    .studio :is(.st-controls button,.st-tools>summary,.st-choice,.st-go),
+    #sheet .gd-guide-rail + .lx .lx-feature,.gd-lab footer button:first-child,
+    .gd-ai .ai-page .ai-primary,.gd-nft .nft-confirm):not(:disabled) {
+    box-shadow:inset 0 1px var(--gd-rim),inset 0 -1px 2px #00190e1c,
+      0 2px var(--gd-lip),0 4px 5px -1px var(--gd-shadow)!important;
+  }
+  #nav .cc-grid :is(.cc-item,.cc-btn,#cc-status):enabled {
+    background:var(--gd-sheen) var(--city-panel)!important;
+  }
+  @media (hover:hover) {
+    #nav .cc-grid :is(.cc-item,.cc-btn,#cc-status):enabled:hover {background-color:var(--city-key)!important}
+  }
+  .studio :is(.st-controls button:not(.st-go),.st-tools>summary,.st-choice:not(.st-go)):not(:disabled) {
+    background:var(--gd-sheen) var(--st-panel)!important;
+    border-color:var(--st-hair)!important;
+  }
+  :is(#cc-picks .fy-action,.studio .st-go,.gd-lab footer button:first-child,
+    .gd-ai .ai-page .ai-primary,.gd-nft .nft-confirm):not(:disabled) {
+    --gd-lip:var(--gd-cta-lip); --gd-rim:#fff5;
+    background-image:linear-gradient(180deg,#fff2,transparent 52%,#0524131c)!important;
+  }
+  #nav #cc-playground,#sheet .gd-guide-rail + .lx .lx-feature {
+    --gd-lip:#05291e; --gd-rim:#8ad4ac52;
+  }
+
+  /* Press the whole key once, not its icon again. The HUD already has
+     raised faces; give those the same travel, inset and focus treatment. */
+  #hud #act,#online-chip {min-height:44px!important}
+  #nav .cc-item:active .cc-circle {transform:none!important}
+  :where(#hud :is(#rail-toggle,#shot,#act),#cam-dock :is(#cam-toggle,.cam-btn),#online-chip,
+    #nav .cc-grid :is(.cc-item,.cc-btn,#cc-playground,#cc-status),
+    .studio :is(.st-controls button,.st-tools>summary,.st-choice,.st-go),
+    #sheet .gd-guide-rail + .lx .lx-feature,.gd-lab footer button:first-child,
+    .gd-ai .ai-page .ai-primary,.gd-nft .nft-confirm):not(:disabled) {
+    /* Keep transform separate from translate: the older sheet rule
+       adds both, and the production CSS optimiser folds them together. */
+    transform:none!important;
+    transition:translate 80ms ease-out,box-shadow 80ms ease-out,opacity .3s!important;
+    &:active {
+      /* Respond on the first frame even on a slow GPU; ease only the release. */
+      transition:none!important;
+      translate:0 var(--gd-key-travel)!important;
+      box-shadow:var(--gd-sink)!important;
+    }
+    &:focus-visible {
+      outline:2px solid var(--study-green,var(--city-accent))!important;
+      outline-offset:2px!important;
+    }
+    @media (prefers-reduced-motion:reduce) {
+      transition:none!important;
+    }
+    @media (forced-colors:active) {
+      outline:1px solid ButtonText!important;
+      &:active {outline:2px solid Highlight!important;outline-offset:-3px!important}
+      &:focus-visible {outline:3px solid Highlight!important}
+    }
+  }
+  /* The whole recommendation/goal is the hit target; depress only its cue. */
+  #cc-picks .fy-go:active .fy-action {
+    translate:0 var(--gd-key-travel)!important;
+    box-shadow:var(--gd-sink)!important;
+  }
+  #goal.goal-pill:active .goal-go {
+    translate:0 calc(-50% + var(--gd-key-travel))!important;
+    box-shadow:var(--gd-sink)!important;
+  }
+}

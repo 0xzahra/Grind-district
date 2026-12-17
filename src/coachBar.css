@@ -1,0 +1,80 @@
+@import './studyTheme.css';
+/* One voice rail across Campus, the reader and every practice desk. */
+.gd-coach, .gd-guide-rail {
+  --coach-paper:var(--study-tint);--coach-ink:var(--study-ink);--coach-accent:var(--study-green);
+  --coach-rule:var(--study-rule);--coach-gold:var(--study-gold);--coach-key:var(--study-lift);
+  min-width:0; box-sizing:border-box; flex:none;
+}
+.gd-coach {
+  color:var(--coach-ink);background:var(--coach-paper);padding:3px 10px 8px;
+  border:1px solid var(--coach-rule);border-radius:8px;
+}
+.gd-coach-row {display:flex;align-items:center;gap:3px;min-width:0;flex-wrap:wrap}
+.gd-guide-face {display:inline-flex;align-items:center;gap:7px}
+.gd-coach-photo {
+  position:relative;display:grid;place-items:center;flex:none;border-radius:6px;
+  width:28px;height:32px;box-sizing:border-box;background:#143425;color:#f6d6a0;
+  border:1px solid var(--study-gold);font:400 20px/1 var(--study-display);isolation:isolate;
+}
+.gd-coach-photo img{
+  position:absolute;inset:1px;width:calc(100% - 2px);height:calc(100% - 2px);
+  border-radius:4px;object-fit:cover;object-position:50% 30%;
+}
+@layer studio-contrast{
+  html body .gd-guide-face .gd-coach-name{
+    display:grid;gap:2px;text-align:start;font:670 13px/1.18 var(--study-sans)!important;color:var(--study-ink)!important;
+  }
+  html body .gd-guide-face .gd-coach-name span:last-child{
+    font:480 11px/1.2 var(--study-sans)!important;letter-spacing:0!important;color:var(--study-muted)!important;
+  }
+}
+/* Isolate these tap targets from global game button bevels, including in the player. */
+@layer studio-contrast {
+  html body .gd-coach-row button.gd-coach-key {
+    display:inline-flex!important;align-items:center;justify-content:center;gap:6px;
+    font:620 13px/1.18 'Inter Variable',system-ui,sans-serif!important;letter-spacing:0!important;
+    min-height:44px!important;min-width:44px!important;width:auto!important;max-width:100%;
+    border-radius:6px!important; background:transparent!important;color:var(--coach-accent)!important;
+    border:0!important;box-shadow:none!important;margin:0!important;padding:5px 7px!important;
+    white-space:normal!important;text-shadow:none!important;cursor:pointer;overflow-wrap:anywhere;
+  }
+  html body .gd-coach-row button.gd-guide-face {
+    margin-inline-end:auto!important;padding-inline:0 4px!important;
+    gap:9px;color:var(--coach-ink)!important;font-size:15px!important;font-weight:740!important;
+  }
+  html body .gd-coach-row button.gd-coach-key:focus-visible {outline:2px solid var(--coach-accent)!important;outline-offset:-1px}
+  html body .gd-coach-row button.gd-coach-key:disabled {opacity:.7!important;cursor:default}
+  @media(hover:hover) {
+    html body .gd-coach-row button.gd-coach-key:hover {background:var(--coach-key)!important}
+  }
+}
+.gd-guide-face i {
+  display:inline-block;width:6px;height:6px;transform:rotate(45deg);border:solid var(--study-green);
+  border-width:0 1.5px 1.5px 0;margin-inline-end:2px;
+}
+.gd-guide-face[aria-expanded=true] i {transform:translateY(2px) rotate(225deg)}
+.gd-coach-row .gd-listen:before {
+  content:'';width:13px;height:13px;flex:none;
+  background:linear-gradient(currentColor 0 0) 0 50% / 2px 5px,
+             linear-gradient(currentColor 0 0) 33% 50% / 2px 11px,
+             linear-gradient(currentColor 0 0) 67% 50% / 2px 13px,
+             linear-gradient(currentColor 0 0) 100% 50% / 2px 7px;
+  background-repeat:no-repeat;
+}
+:is(.gd-speaking,.gd-buffering) .gd-coach-row .gd-listen:before {width:9px;height:9px;background:currentColor;border-radius:2px}
+.gd-coach-copy,.gd-coach-note {
+  font:480 13px/1.38 'Inter Variable',system-ui,sans-serif;letter-spacing:0;text-align:start;
+  color:var(--coach-ink);overflow-wrap:anywhere;
+}
+.gd-coach-copy:not([hidden]){margin-top:2px}
+.gd-coach-note:not(:empty){display:block;font-size:12px;margin-top:5px}
+.gd-coach:has(.gd-coach-copy[hidden]){padding-block:2px}
+.gd-speaking .gd-coach-photo,.gd-lesson-guide:has(+.gd-speaking) .gd-coach-photo {outline:1px solid var(--study-green);outline-offset:1px}
+@media(prefers-reduced-motion:no-preference){
+ .gd-speaking .gd-coach-photo {animation:gd-saying 1.5s ease-in-out infinite}
+ @keyframes gd-saying{50%{outline-offset:3px}}
+}
+@media(max-height:540px){
+ .gd-coach-copy,.gd-coach-note{font-size:13px}
+ .gd-coach{padding-block:2px 5px}
+}

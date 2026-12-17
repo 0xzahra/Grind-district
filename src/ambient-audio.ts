@@ -2,6 +2,7 @@
 // once the city is open, recorded CC0 layers (soundscape.ts, /audio/*.mp3) load lazily on top of it.
 // Outside: traffic, birds or crickets, chatter, wind in leaves, footsteps, horns, a rare dog or siren, rain.
 // Inside: café room tone, AC hum, footsteps, kitchen clinks, and the street faintly through the walls.
+import { musicDucked } from './music.ts'
 import type { Soundscape } from './soundscape.ts'
 
 const PREF = 'grind-district-ambient', LEVEL = 'grind-district-ambient-volume'
@@ -59,7 +60,7 @@ function masterLevel(): number {
   if (!active || !wanted) return 0
   // Keep overall bed quiet/pleasant; plaza proximity only boosts outdoors a little.
   const place = indoors ? 1 : 0.75 + 0.25 * plazaNear
-  return (volume / 100) * 0.95 * place
+  return (volume / 100) * 0.95 * place * (musicDucked() ? 0.35 : 1)
 }
 
 function ramp(g: GainNode | null, value: number, seconds = 0.75): void {
@@ -76,6 +77,11 @@ function ramp(g: GainNode | null, value: number, seconds = 0.75): void {
     g.gain.value = dest
   }
 }
+
+// Both the procedural street and recorded layers pass through this one gain.
+if (typeof window !== 'undefined') window.addEventListener('gd:mix-change', () => {
+  ramp(master, masterLevel(), musicDucked() ? 0.08 : 0.4)
+})
 
 function applyCrossfade(seconds = 1.1): void {
   if (!master) return

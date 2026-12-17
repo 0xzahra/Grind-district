@@ -1,0 +1,252 @@
+/* Keep the same entry point in 3D and overhead mode. */
+html body #nav.cc .cc-grid #cc-playground{
+  order:2!important;grid-column:1 / -1!important;align-self:center;
+  display:flex!important;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;
+  width:100%;min-height:50px!important;min-width:0;margin:2px 0;padding:11px 16px!important;
+  font:720 16px/1.2 'Inter Variable',system-ui,sans-serif!important;letter-spacing:-.2px;
+  background:#104439!important;color:#effff8!important;box-shadow:0 2px 0 #072f25!important;
+  border:1px solid #3b796b!important;border-radius:16px!important;text-shadow:none!important
+}
+html body #nav.cc .cc-grid #cc-playground span{font-size:14px;color:#a2f8cd}
+html body #nav.cc .cc-grid #cc-playground:focus-visible{outline:3px solid #0ba56a;outline-offset:2px}
+
+/* The guide and actions stay put. Only the exercise scrolls, including
+   when the keypad reduces the available height. */
+dialog.gd-lab {
+  --paper:var(--study-page);--ink:var(--study-ink);--muted:var(--study-muted);--line:var(--study-rule);--layer:var(--study-tint);
+  --accent:var(--study-green);--accent-soft:var(--study-lift);--cta:var(--study-action);--cta-ink:var(--study-on-action);
+  --gold:var(--study-gold);--track:var(--study-track);--thumb:var(--study-green);--focus:var(--study-gold);
+  --retry-bg:#342816;--retry-ink:#ffdda7;--pass-bg:#143b2b;--pass-ink:#c5fadd;
+  --lab-pad:clamp(12px,4.6vw,21px);
+  color-scheme:dark;box-sizing:border-box;width:min(520px,96vw);max-width:100vw;
+  max-height:calc(96dvh - env(safe-area-inset-top));overflow:hidden;border:1px solid var(--line);border-radius:20px;
+  padding:0;background:var(--paper);color:var(--ink);box-shadow:0 28px 80px #0005;
+  font:480 15px/1.42 var(--study-sans);overflow-wrap:anywhere;
+}
+html[data-ui=light] dialog.gd-lab {
+  --retry-bg:#fff1da;--retry-ink:#693d08;--pass-bg:#dff7e9;--pass-ink:#10492d;
+  color-scheme:light;
+}
+dialog.gd-lab[open]{display:flex;flex-direction:column}
+dialog.gd-lab::backdrop{background:#02100ec7}
+.gd-lab [hidden]{display:none!important}
+.gd-lab>.gd-coach{
+  margin:0;border:0;border-top:1px solid var(--line);border-radius:0;
+  background:transparent;padding:2px var(--lab-pad) 8px;max-height:32dvh;overflow:auto;
+}
+.gd-lab .gd-lab-head{
+  display:flex;flex:none;align-items:center;gap:12px;padding:2px var(--lab-pad);border-bottom:1px solid var(--line);
+  color:var(--muted);font:550 12px/1.2 var(--study-sans);
+}
+.gd-lab .gd-lab-head>small{
+  display:flex;align-items:center;gap:9px;color:var(--gold);text-transform:uppercase;
+  font:750 10.5px/1.2 var(--study-sans);letter-spacing:.115em;
+}
+.gd-lab .gd-lab-head>small:before{
+  content:'';width:18px;height:18px;flex:none;background:currentColor;
+  mask:url("data:image/svg+xml,%3Csvg viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1.5 17V6l6-3 6 3 5-3v11l-5 3-6-3Z' fill='none' stroke='black' stroke-width='1.6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.gd-lab .gd-lab-head>span{padding-inline-start:12px;border-inline-start:1px solid var(--line);font-variant-numeric:tabular-nums}
+.gd-lab .gd-lab-head .gd-lab-close{
+  display:flex;justify-content:center;align-items:center;width:44px;flex:none;margin-inline:auto -10px;
+  background:transparent;border:none;padding:0;color:var(--muted);
+}
+.gd-lab .gd-lab-head .gd-lab-close:before{width:14px;height:14px}
+.gd-lab .gd-lab-body{
+  min-height:0;overflow:auto;overflow-anchor:none;overscroll-behavior:contain;padding:9px var(--lab-pad) 0;
+  scroll-padding-block:10px;scrollbar-width:thin;
+}
+.gd-lab .gd-lab-title{display:flex;align-items:center;gap:8px;min-height:44px;position:relative}
+@layer studio-contrast {
+  .gd-lab .gd-lab-title h2,.gd-lab output strong{font-family:var(--study-display)!important}
+}
+.gd-lab .gd-lab-title h2 {
+  font:400 clamp(22px,6.65vw,29px)/1.17 var(--study-display)!important;
+  color:inherit!important;letter-spacing:-.035em;text-wrap:balance;margin:0;
+}
+/* The full title can wrap; a native picker still owns the whole row. */
+.gd-lab .gd-lab-title:has(select):after {
+  content:'';margin-inline:auto 6px;flex:none;pointer-events:none;
+  border:solid var(--accent);border-width:0 1px 1px 0;width:9px;height:9px;transform:translateY(-2px) rotate(45deg);
+}
+.gd-lab .gd-lab-title:has(select:focus-visible){outline:2px solid var(--gold);outline-offset:2px}
+.gd-lab .gd-lab-title select{
+  position:absolute;inset:0;display:block;width:100%;height:100%;cursor:pointer;opacity:0;
+  font-size:16px;margin:0;padding:0;box-sizing:border-box;
+}
+.gd-lab p{margin:6px 0 10px;color:inherit}
+.gd-lab button,.gd-lab-picker :is(button,select) {
+  display:block;box-sizing:border-box;font:inherit;font-weight:660;
+  min-height:44px;max-width:100%;min-width:0;width:100%;
+  border-radius:11px;border:1px solid var(--line);color:var(--ink);
+  background:var(--layer);padding:8px;cursor:pointer;white-space:normal;overflow-wrap:anywhere;
+}
+.gd-lab button:active:not(:disabled){transform:translateY(1px)}
+.gd-lab button:disabled{cursor:default}
+.gd-lab :focus-visible,.gd-lab-picker :focus-visible{outline:2px solid var(--focus,currentColor);outline-offset:2px}
+
+/* A shared switch, not two separate flows. Both explanations remain visible. */
+.gd-lab .gd-modes,.gd-lab .gd-field-picks {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 0;
+  margin:3px 0 10px;isolation:isolate;
+}
+.gd-lab .gd-field-picks:before {
+  content:'';grid-area:1/1/2/-1;border-radius:13px;background:var(--layer);z-index:-1;
+}
+.gd-lab :is(.gd-modes,.gd-field-picks) button {
+  grid-row:1;background:transparent;padding:6px 3px;font-size:14px;line-height:1.2;
+  border-radius:13px;color:var(--muted);border:2px solid transparent;
+}
+.gd-lab :is(.gd-modes,.gd-field-picks) button:nth-child(1){grid-column:1}
+.gd-lab :is(.gd-modes,.gd-field-picks) button:nth-child(2){grid-column:2}
+.gd-lab .gd-field-picks button:nth-child(3){grid-column:3}
+.gd-lab .gd-field-picks button[aria-pressed=true] {
+  color:var(--cta-ink);background:var(--cta);font-weight:740;border-color:var(--layer);
+}
+.gd-lab .gd-modes{border-bottom:1px solid var(--line);margin:6px 0 12px}
+.gd-lab .gd-modes button{
+  min-height:52px;border:0;border-bottom:2px solid transparent;border-radius:0;margin-bottom:-1px;padding:7px 3px;
+}
+.gd-lab .gd-modes button[aria-pressed=true]{color:var(--accent);border-color:var(--accent);font-weight:740}
+.gd-lab .gd-mode-note{display:block;margin-top:3px;font:450 12px/1.25 var(--study-sans);color:inherit;text-wrap:balance}
+.gd-lab p.gd-brief{margin-block:2px 6px;text-wrap:pretty}
+.gd-lab label,.gd-lab output{display:flex;align-items:center;gap:10px;min-height:44px}
+.gd-lab input{accent-color:var(--thumb)}
+.gd-lab .gd-guard{cursor:pointer;font-size:14px;border-radius:7px}
+.gd-lab .gd-guard:has(:checked){color:var(--accent)}
+.gd-lab input[type=checkbox]{flex:none;width:20px;height:20px;margin:0 2px 0 1px;cursor:pointer}
+@media (forced-colors:none) {
+  .gd-lab input[type=checkbox]:not(:checked){
+    appearance:none;background:transparent;border-radius:5px;border:1px solid var(--muted);
+  }
+}
+.gd-lab label:has([type=range]){display:grid;gap:0;margin-top:10px}
+.gd-lab label:has([type=range]) strong,.gd-lab-form .gd-rule label {
+  display:flex;gap:8px;align-items:center;justify-content:space-between;font-weight:660;
+}
+.gd-lab label strong span:last-child{font-size:20px;color:var(--accent);font-variant-numeric:tabular-nums}
+.gd-lab input[type=range] {
+  --progress:linear-gradient(to right,var(--thumb) var(--fraction),var(--track) var(--fraction));
+  appearance:none;width:100%;height:44px;padding:0;margin:0;background:none;cursor:pointer;
+}
+.gd-lab input[type=range]:is(:dir(rtl),:lang(ar),:lang(he)){--progress:linear-gradient(to left,var(--thumb) var(--fraction),var(--track) var(--fraction))}
+.gd-lab input[type=range]::-webkit-slider-runnable-track {background:var(--progress);height:4px;border-radius:9px}
+.gd-lab input[type=range]::-moz-range-track {background:var(--progress);height:4px;border-radius:9px}
+.gd-lab input[type=range]::-webkit-slider-thumb {
+  appearance:none;width:20px;height:20px;background:var(--thumb);border-radius:50%;
+  margin-top:-8px;box-shadow:0 0 0 2px var(--paper),0 0 0 3px var(--thumb);
+}
+.gd-lab input[type=range]::-moz-range-thumb {width:20px;height:20px;background:var(--thumb);border-radius:50%;border:none;box-shadow:0 0 0 2px var(--paper),0 0 0 3px var(--thumb)}
+.gd-lab .gd-rule p{font-size:13px;line-height:1.4;color:var(--muted)}
+.gd-lab .gd-rule input[type=number] {
+  display:block;box-sizing:border-box;max-width:100%;font-size:16px;
+  padding:8px;border-radius:10px;width:35%;min-height:44px;margin:0;
+  background:var(--layer);border:1px solid var(--line);color:inherit;
+}
+.gd-lab .gd-rule input[aria-invalid=true],.gd-lab .gd-focus-step{outline:2px solid var(--focus);outline-offset:2px}
+.gd-lab .gd-lab-form output{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;
+  margin:7px 0 10px;padding:12px 14px 14px;background:var(--layer);
+  border-radius:11px;color:var(--ink);font-size:14px;font-weight:630;
+}
+.gd-lab output small{display:block;font:500 12px/1.3 var(--study-sans);margin-top:2px;color:var(--muted)}
+.gd-lab output strong{font:600 33px/1.12 var(--study-display);font-variant-numeric:tabular-nums;letter-spacing:-.035em}
+.gd-lab-meter{grid-column:1/-1;display:block;position:relative;height:3px;border-radius:4px;background:var(--track)}
+.gd-lab-meter:before,.gd-lab-meter:after{content:'';display:block;position:absolute}
+.gd-lab-meter:before{width:var(--fill);height:100%;border-radius:4px;background:var(--accent);inset-inline-start:0}
+.gd-lab-meter:after{width:2px;height:11px;inset-inline-start:var(--target);margin-inline-start:-1px;top:-4px;background:var(--gold)}
+.gd-lab .gd-workshop-open{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:transparent;border:0;border-block:1px solid var(--line);border-radius:0;
+  margin:6px 0 10px;padding:9px 0;text-align:start;color:var(--accent);font-size:14px;
+}
+.gd-lab .gd-workshop-open:after{
+  content:'';flex:none;margin-inline-end:5px;width:7px;height:7px;
+  border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);
+}
+.gd-lab .gd-workshop-open:dir(rtl):after{transform:rotate(135deg)}
+.gd-lab .gd-lab-body aside>p{
+  font-size:14px;margin:0 0 12px;color:var(--muted);
+}
+.gd-lab .gd-lab-body aside[data-result]>p{background:var(--retry-bg);color:var(--retry-ink);padding:10px;border-inline-start:2px solid var(--gold)}
+.gd-lab .gd-lab-body aside[data-result=pass]>p{background:var(--pass-bg);color:var(--pass-ink);border-color:var(--thumb)}
+.gd-lab .gd-lab-body aside button{margin-block:5px 10px}
+.gd-lab .gd-lab-body aside button+button{margin-top:0}
+.gd-lab details{border-top:1px solid var(--line)}
+.gd-lab summary {
+  min-height:44px;box-sizing:border-box;cursor:pointer;padding:11px 0;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  list-style:none;font-weight:680;font-size:14px;color:var(--accent);
+}
+.gd-lab summary::-webkit-details-marker{display:none}
+.gd-lab summary:after{content:'+';font-weight:500;font-size:18px;line-height:1}
+.gd-lab details[open]>summary:after{content:'−'}
+.gd-lab .gd-field-note{font-size:13px;color:var(--muted);margin:0}
+.gd-lab .gd-field-picks{grid-template-columns:repeat(3,minmax(0,1fr));margin:7px 0 10px}
+.gd-lab .gd-field-picks button{font-size:13px}
+.gd-lab .gd-field-outcome{background:var(--layer);border-radius:12px;padding:10px 12px}
+.gd-lab .gd-field-outcome code{display:block;white-space:pre-wrap;font:600 13px/1.5 ui-monospace,monospace;color:var(--accent)}
+.gd-field-cells:not(:empty){display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:8px 0}
+.gd-field-cells i{text-align:center;background:var(--accent-soft);font:700 14px/2 ui-monospace,monospace;color:var(--accent);border-radius:6px}
+.gd-field-cells .sensitive{background:#ffe2bf;color:#763909}
+.gd-lab footer {
+  flex:none;display:flex;gap:8px;border-top:1px solid var(--line);
+  padding:11px var(--lab-pad) max(12px,env(safe-area-inset-bottom));align-items:center;gap:12px;
+}
+.gd-lab footer button:first-child{
+  background:var(--cta);color:var(--cta-ink);border-color:transparent;flex:1 1 62%;
+  display:flex;align-items:center;justify-content:center;min-height:47px;font-weight:720;
+}
+.gd-lab footer small{flex:1 1 38%;font:480 12px/1.35 var(--study-sans);color:var(--muted);text-wrap:balance}
+.gd-lab footer button:not(:first-child){background:transparent;flex:1 1 35%}
+.gd-lab-picker{min-width:0;max-width:100%;margin:8px 0}
+.gd-lab-picker p{font-size:.9em;padding:6px 0}
+.gd-lab-picker select{font-size:16px;color-scheme:dark;white-space:nowrap!important;text-overflow:ellipsis}
+html[data-ui=light] .gd-lab-picker select{color-scheme:light}
+@media(prefers-reduced-motion:no-preference){
+ .gd-lab[open]{animation:lab-rise .2s ease-out}
+ @keyframes lab-rise{from{opacity:0;transform:translateY(10px)}}
+}
+@media(max-width:370px),(max-height:680px){
+ dialog.gd-lab{--lab-pad:12px;max-height:calc(98dvh - env(safe-area-inset-top));font-size:14px;line-height:1.36}
+ .gd-lab .gd-lab-body{padding-top:4px}
+ .gd-lab .gd-lab-title h2{font-size:clamp(21px,6.7vw,25px)!important}
+ .gd-lab footer{padding-block:8px max(8px,env(safe-area-inset-bottom))}
+ .gd-lab .gd-lab-head{gap:7px}
+ .gd-lab>.gd-coach{padding-inline:12px}
+ .gd-lab .gd-lab-title select,.zahra-guide .gd-lab-picker select{font-size:16px!important}
+ .gd-lab .gd-modes button{font-size:13px}
+ .gd-mode-note{font-size:12px}
+}
+@media(max-height:430px){
+ .gd-lab>.gd-coach{max-height:22dvh;overflow:auto}
+ .gd-lab footer{padding:6px 10px}
+}
+@media(forced-colors:active){
+ .gd-lab input[type=range]{appearance:auto}
+ .gd-lab .gd-lab-title:has(select) h2{display:none}
+ .gd-lab .gd-lab-title select{position:static;opacity:1;height:44px;appearance:auto}
+ .gd-lab .gd-lab-close:before{forced-color-adjust:none;color:ButtonText}
+ .gd-lab-meter{display:none}
+ .gd-lab .gd-lab-title:has(select):after{display:none}
+ .gd-lab button[aria-pressed=true]{outline:2px solid Highlight}
+}
+
+/* The independent Life Skills rehearsal sits beside the lab index. Keep the
+   close target in place on short phones without adding a row to the desk. */
+.gd-lab .gd-lab-head:has(.gd-people-link){
+  display:grid;grid-template-columns:minmax(0,1fr) auto 36px;gap:0 6px;padding-block:4px;
+}
+.gd-lab .gd-lab-head:has(.gd-people-link)>small{align-self:end;gap:4px;letter-spacing:.06em}
+.gd-lab .gd-lab-head:has(.gd-people-link)>span{grid-column:1;align-self:start;border:0;padding:2px 0 0}
+.gd-lab .gd-lab-head:has(.gd-people-link) .gd-lab-close{grid-area:1/3/3/4;max-width:none;margin:0}
+.gd-lab .gd-lab-head .gd-people-link{
+  grid-area:1/2/3/3;max-width:min(45vw,200px);padding:6px 9px;font-size:13px;
+  background:linear-gradient(#ffffff0a,transparent),var(--layer);color:var(--accent);
+  border:1px solid var(--line);box-shadow:inset 0 1px #fff2,0 2px var(--line);
+}
+.gd-lab .gd-lab-head .gd-people-link:active{box-shadow:inset 0 1px 3px #06191024}
+@media(max-width:409px) {
+  .gd-lab .gd-lab-head:has(.gd-people-link)>small:before{display:none}
+  .gd-lab .gd-lab-head .gd-people-link{font-size:12px;padding-inline:6px}
+}

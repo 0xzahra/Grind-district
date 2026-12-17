@@ -1,0 +1,38 @@
+/* Keep the camera, avatar and touch controls clear while teaching in the real viewport. */
+body.city-guided #goal, body.city-guided #greet, body.city-guided #hint,
+body:not(.rail-shut) #city-guide, body:is(.sheet-open,.cc-sheet-on,.mentor-on,.selfie-mode,.drone-mode,.glass-mode,.cab-ride) #city-guide,
+body:has(#online-card:not([hidden]),.wallet-dlg,.login-dlg,.mentor:not([hidden])) #city-guide { display:none!important }
+#city-guide {
+  position:fixed; z-index:22; top:calc(env(safe-area-inset-top,0px) + 64px); left:50%; transform:translateX(-50%);
+  width:min(366px,calc(100vw - 24px)); box-sizing:border-box; padding:12px 14px 9px;
+  border:1px solid #f7ffd944; border-radius:19px; background:#091c1bf0; color:#fbfff7;
+  box-shadow:0 9px 26px #06100f38; font:500 14px/1.33 'Inter Variable',sans-serif; text-align:left;
+}
+#city-guide small { font-size:10px; letter-spacing:1.45px; font-weight:800; color:#f3ce78 }
+#city-guide strong { display:block; font-size:18px; line-height:1.2; margin:3px 28px 4px 0 }
+#city-guide p { color:#eff6f2; font:inherit; margin:0; text-wrap:pretty }
+#city-guide footer { display:flex; gap:6px; margin-top:8px }
+#city-guide button { padding:0 11px; min-width:44px; min-height:44px; font:700 13px/1.15 'Inter Variable',sans-serif; border:none; border-radius:12px; color:inherit; background:#ffffff14; cursor:pointer; touch-action:manipulation }
+#city-guide button:focus-visible { outline:3px solid #f2c374; outline-offset:1px }
+#city-guide>button { position:absolute; top:4px; right:4px; background:transparent; font-size:24px }
+#city-guide button:disabled { opacity:.44; cursor:default }
+#city-guide footer button:last-child { flex:1; background:#6df6b2; color:#08291c }
+#city-guide[data-step="4"] footer button:nth-child(2) { background:#6df6b2; color:#08291c }
+#city-guide[data-step="4"] footer button:last-child { background:#ffffff14; color:inherit }
+html[data-ui=light] #city-guide { color:#102820; background:#fffef8f7; border-color:#193f3324 }
+html[data-ui=light] #city-guide p { color:#2b473c }
+html[data-ui=light] #city-guide small { color:#835611 }
+html[data-ui=light] #city-guide footer button:not(:last-child), html[data-ui=light] #city-guide[data-step="4"] footer button:last-child { background:#163c3212 }
+@media (max-height:530px) and (orientation:landscape) {
+  #city-guide { top:max(env(safe-area-inset-top),6px); width:min(370px,57vw); padding:7px 12px }
+  #city-guide strong { display:inline; font-size:14px; margin-left:8px }
+  #city-guide small { font-size:9px; letter-spacing:.3px }
+  #city-guide p { font-size:12px; margin-right:22px }
+  #city-guide footer { margin-top:4px }
+}
+@media (max-width:360px) { #city-guide button { font-size:12px; padding:0 7px } }
+/* Nearby-area toasts normally share the goal's top anchor. Keep the instruction legible. */
+html body.city-guided.rail-shut:not(.sheet-open) #toast { top:calc(env(safe-area-inset-top,0px) + 246px)!important }
+@media (max-height:530px) and (orientation:landscape) {
+  html body.city-guided.rail-shut:not(.sheet-open) #toast { top:calc(env(safe-area-inset-top,0px) + 158px)!important }
+}

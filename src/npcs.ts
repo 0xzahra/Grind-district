@@ -1,7 +1,7 @@
 import { streetHeight } from './galleryPlan.ts'
 import { liteOn } from './deviceTier.ts'
 import { CAFE_NAME, BOARD_NAME } from './cafeFlag.ts'
-import { speak } from './speech.ts'
+import { speakNpc, stopPassingSpeech } from './speech.ts'
 import { cityHour } from './cityClock.ts'
 import { steadyPlate } from './rig.ts'
 import * as THREE from 'three'
@@ -160,7 +160,7 @@ function bubble(text: string): THREE.Sprite {
   return sp
 }
 
-export type CrowdInfo = { name: string; trait: string; routine: string; doing: string; lines: string[]; object: THREE.Object3D }
+export type CrowdInfo = { seed: number; gender: 'f' | 'm'; name: string; trait: string; routine: string; doing: string; lines: string[]; object: THREE.Object3D }
 // Residents further than this from the camera are too small on screen to be a deliberate tap.
 const PICK_RANGE = 30
 const segA = new THREE.Vector3()
@@ -178,7 +178,7 @@ export function bodyHit(ray: THREE.Ray, x: number, z: number, radius = 0.45): nu
   return along > 0 ? along : null
 }
 
-export function createCrowd(scene: THREE.Scene, placeName: (x: number, z: number) => string = () => 'the city'): { setFreeWill: (on: boolean) => void; tick: (dt: number, player?: { x: number; z: number }) => Obstacle[]; nearest: (x: number, z: number, r: number) => boolean; nearestPerson: (x: number, z: number, r: number) => { name: string; gender: 'f' | 'm'; seed: number; say: (text: string) => void } | null; nearInfo: (x: number, z: number, r: number) => (CrowdInfo & { seed: number; gender: 'f' | 'm' }) | null; talker: () => { x: number; z: number } | null; occupied: (x: number, z: number) => boolean; pick: (ray: THREE.Raycaster, maxAlong?: number) => CrowdInfo | null; robotAt: () => { x: number; z: number }; debug: () => Array<{ x: number; z: number; state: string; body: string }> } {
+export function createCrowd(scene: THREE.Scene, placeName: (x: number, z: number) => string = () => 'the city'): { setFreeWill: (on: boolean) => void; tick: (dt: number, player?: { x: number; z: number }, quiet?: boolean) => Obstacle[]; nearest: (x: number, z: number, r: number) => boolean; nearestPerson: (x: number, z: number, r: number) => { name: string; gender: 'f' | 'm'; seed: number; say: (text: string) => void } | null; nearInfo: (x: number, z: number, r: number) => CrowdInfo | null; talker: () => { x: number; z: number } | null; occupied: (x: number, z: number) => boolean; pick: (ray: THREE.Raycaster, maxAlong?: number) => CrowdInfo | null; robotAt: () => { x: number; z: number }; debug: () => Array<{ x: number; z: number; state: string; body: string }> } {
   const people: Person[] = []
   let talkingNow: { i: number; until: number } | null = null
   /** Resident `i` says a line to the player: mouth, the talk clip and a turn to face them, for its reading time. */
@@ -270,7 +270,8 @@ export function createCrowd(scene: THREE.Scene, placeName: (x: number, z: number
   const gaze: Array<{ t: number; cool: number }> = []
   // Free Will: each resident has a mood for the day and a routine by the hour, and talks to you up close.
   let freeWill = false
-  const talked: number[] = []
+  const talked: number[] = [], turns: number[] = []
+  let nextLine = 0, passing = -1
   const MOODS = ['upbeat', 'focused', 'tired', 'chatty', 'calm']
   const moodOf = (i: number) => MOODS[(i * 7 + Math.floor(Date.now() / 864e5)) % MOODS.length]!
   // The routine follows the city's own clock (the sun the player sees), not the phone's clock.
@@ -306,7 +307,7 @@ export function createCrowd(scene: THREE.Scene, placeName: (x: number, z: number
         const along = bodyHit(ray.ray, p.sim.x, p.sim.z)
         if (along !== null && along < bestD) {
           const per = persona(people[i]!)
-          bestD = along; best = { name: per.name, trait: per.trait, routine: per.routine, doing: doing(p, i), lines: per.lines, object: p.avatar.object }
+          bestD = along; best = { seed: i, gender: p.sim.spec.body === 'zuri' ? 'f' : 'm', name: per.name, trait: per.trait, routine: per.routine, doing: doing(p, i), lines: per.lines, object: p.avatar.object }
         }
       }
       return best
@@ -334,7 +335,7 @@ export function createCrowd(scene: THREE.Scene, placeName: (x: number, z: number
     /** Unit 4, the labelled agent: where it stands (a tap there opens its card). */
     robotAt() { return { x: robotX, z: robotZ } },
     debug() { return people.map((p, i) => ({ x: +p.sim.x.toFixed(2), z: +p.sim.z.toFixed(2), state: posed.some((q) => q.p === p) ? 'seated' : still.has(i) ? 'idle' : 'walking', body: p.sim.spec.body })) },
-    tick(dt, player) {
+    tick(dt, player, quiet = false) {
       lastPlayer = player ?? null
       const lite = liteOn()
       const obstacles: Obstacle[] = []
@@ -348,18 +349,27 @@ export function createCrowd(scene: THREE.Scene, placeName: (x: number, z: number
         if (a && live.length < 0) { const per = persona(a); const sp = bubble(chatLine % 3 === 2 ? CHAT[chatLine % CHAT.length]! : `${per.name}: ${per.lines[chatLine % per.lines.length]}`); a.avatar.object.add(sp); live.push({ sp, host: a.avatar.object, ttl: 3.6 }) }
         chatLine += 1
       }
-      if (freeWill && player && live.length < 1) {
-        // Walk up to someone and they talk to you: their mood, what they are doing now, or one of their lines.
-        const now = performance.now() / 1000
-        const i = people.findIndex((p, k) => Math.hypot(p.sim.x - player.x, p.sim.z - player.z) < 2.6 && (talked[k] ?? -99) < now - 20)
+      if (passing >= 0) {
+        const p = people[passing]!
+        if (!freeWill || !player || quiet || Math.hypot(p.sim.x - player.x, p.sim.z - player.z) > 4) {
+          stopPassingSpeech(`resident-${passing}`)
+          passing = -1
+        }
+      }
+      if (freeWill && player && !quiet && !live.length && performance.now() >= nextLine) {
+        const now = performance.now()
+        const i = people.findIndex((p, k) => p.avatar.object.visible && Math.hypot(p.sim.x - player.x, p.sim.z - player.z) < 2.6 && (talked[k] ?? -Infinity) < now - 30000)
         if (i >= 0) {
-          talked[i] = now
-          const per = persona(people[i]!)
-          const turn = Math.floor(now) % 3
-          const text = turn === 0 ? `${per.name}: Feeling ${moodOf(i)} today.` : turn === 1 ? `${per.name}: ${routineNow(i)}.` : `${per.name}: ${per.lines[Math.floor(now) % per.lines.length]}`
-          const sp = bubble(text); people[i]!.avatar.object.add(sp); live.push({ sp, host: people[i]!.avatar.object, ttl: 3.6 })
-          speak(text.replace(/^[^:]{1,20}:\s*/, ''), { gender: people[i]!.sim.spec.body === 'zuri' ? 'f' : 'm', seed: i })
-          talkTo(i, text) // mouth moving, hands talking, turned to face you
+          // Alternate personal lines and local colour. Using the same time modulo for
+          // both the turn and the quote used to select only the third quote.
+          talked[i] = now; nextLine = now + 9000
+          const p = people[i]!, per = persona(p), turn = turns[i] ?? 0
+          turns[i] = turn + 1
+          const line = turn % 2 === 0 ? per.lines[(i + turn / 2) % per.lines.length]!
+            : turn % 4 === 1 ? `Feeling ${moodOf(i)} today.` : `${routineNow(i)}.`
+          const sp = bubble(`${per.name}: ${line}`); p.avatar.object.add(sp); live.push({ sp, host: p.avatar.object, ttl: 3.6 })
+          if (speakNpc(line, { npc: `resident-${i}`, gender: p.sim.spec.body === 'zuri' ? 'f' : 'm', seed: i, passing: true, done: () => { passing = -1 } })) passing = i
+          talkTo(i, line)
         }
       }
       // Look at the player only when very close (< 2.2 m) and only briefly (2 s, then 12 s cooldown).

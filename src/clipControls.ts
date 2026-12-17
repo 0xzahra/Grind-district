@@ -38,7 +38,7 @@ export function clipControls(seek:(seconds:number)=>void, rateChanged:(rate:numb
   forward.onclick=()=>seek(Math.min(Number(slider.max),slider.valueAsNumber+5))
   row.onkeydown=e=>e.stopPropagation()
   row.onwheel=e=>e.stopPropagation()
-  row.append(stamp,slider,forward,speed)
+  row.append(stamp,slider)
   function update(time:number,length:number) {
     const end=Math.ceil(length*100)/100
     slider.max=String(end)
@@ -49,5 +49,5 @@ export function clipControls(seek:(seconds:number)=>void, rateChanged:(rate:numb
       slider.setAttribute('aria-valuetext',timeText)
     }
   }
-  return {row,update,rate:Number(speed.value)}
+  return {row,forward,speed,update,rate:Number(speed.value)}
 }

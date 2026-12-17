@@ -1,0 +1,116 @@
+/* Campus only. In particular, the city controls, the standalone leaderboard and
+   other sheets that use the coach are not re-themed by this stylesheet. */
+#sheet .gd-guide-rail + .lx{
+  display:flex;flex-direction:column;gap:0;margin-top:0;min-width:0;overflow-wrap:anywhere;
+  font:500 14px/1.3 var(--study-sans);color:var(--study-ink);
+}
+#sheet .gd-guide-rail + .lx :is(.lx-head,.lx-unit-h){gap:9px}
+#sheet .gd-guide-rail + .lx .lx-meta{gap:0;min-width:0}
+#sheet .gd-guide-rail + .lx .lx-ring{flex:none}
+#sheet .gd-guide-rail + .lx .lx-ring circle:first-child{stroke:var(--study-rule);stroke-width:2.6}
+#sheet .gd-guide-rail + .lx .lx-ring circle:last-child{stroke:var(--study-gold);stroke-width:2.6}
+#sheet .gd-guide-rail + .lx .lx-path-heading{display:flex;justify-content:space-between;align-items:center;margin:13px 0 7px;gap:7px}
+#sheet .gd-guide-rail + .lx .lx-path-heading span{color:var(--study-gold);font:620 12px/1.25 var(--study-sans)}
+#sheet .gd-guide-rail + .lx .lx-shortcuts{
+  display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);
+  border-block:1px solid var(--study-rule);
+}
+#sheet .gd-guide-rail + .lx .lx-medallion{
+  position:relative;aspect-ratio:1;justify-self:center;width:100%;
+  border-radius:50%;box-shadow:0 0 0 4px #113824,0 0 0 5px #dcb06a88,0 0 0 11px #174534,0 0 0 12px #dcb06a55,0 0 0 18px #184735,0 0 0 19px #dcb06a33;
+}
+#sheet .gd-guide-rail + .lx .lx-medallion svg{display:block;width:100%;height:100%;border-radius:50%}
+#sheet .gd-guide-rail + .lx .lx-feature-copy{display:grid;gap:3px;min-width:0;z-index:1}
+#sheet .gd-guide-rail + .lx .lx-unit-sum{display:block}
+#sheet .gd-guide-rail + .lx .lx-unit-h{min-height:44px;padding-inline-end:5px}
+#sheet .gd-guide-rail + .lx .lx-chev{margin:0;margin-inline-start:auto;width:8px;height:8px;border-color:var(--study-gold)}
+#sheet .gd-guide-rail + .lx .lx-cert{gap:4px}
+#sheet .gd-guide-rail + .lx .lx-certs>.muted{grid-column:1/-1}
+@layer studio-contrast{
+  #sheet .sheet-card:has(.gd-guide-rail + .lx) {
+    --path-pad:clamp(12px,4.4vw,22px);
+    width:min(100%,628px)!important;max-width:628px!important;max-height:calc(94dvh - env(safe-area-inset-top))!important;
+    padding:0 var(--path-pad) max(16px,env(safe-area-inset-bottom))!important;
+    border:1px solid var(--study-rule)!important;background:var(--study-page)!important;color:var(--study-ink)!important;
+    scroll-padding-top:214px;
+  }
+  #sheet .sheet-card:has(.gd-guide-rail + .lx) .sheet-head {
+    top:0!important;z-index:5!important;margin:0!important;min-height:56px!important;padding:0!important;
+    border:0!important;background:var(--study-page)!important;
+  }
+  #sheet .sheet-card:has(.gd-guide-rail + .lx) .sheet-head h2,#sheet .gd-guide-rail + .lx .lx-path-heading h3{
+    font:400 27px/1.16 var(--study-display)!important;color:var(--study-ink)!important;
+    letter-spacing:-.035em!important;text-transform:none!important;margin:0!important;
+  }
+  #sheet .gd-guide-rail + .lx .lx-path-heading h3{font-size:23px!important;opacity:1!important}
+  #sheet .sheet-card:has(.gd-guide-rail + .lx)>.stack{gap:14px!important}
+  #sheet .sheet-card:has(.gd-guide-rail + .lx) .gd-guide-rail{top:56px;box-shadow:0 -5px var(--study-page)}
+  #sheet .sheet-card:has(.gd-guide-rail + .lx) .sheet-head button,#sheet .gd-guide-rail + .lx .lx-shortcuts button {
+    display:flex!important;flex-direction:column;justify-content:center;align-items:center;
+    background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;
+    min-height:44px!important;min-width:44px!important;text-shadow:none!important;padding:6px 4px!important;gap:1px!important;
+    font:630 13px/1.3 var(--study-sans)!important;color:var(--study-green)!important;
+    text-align:center!important;white-space:normal!important;
+  }
+  #sheet .gd-guide-rail + .lx .lx-shortcuts button+button {border-inline-start:1px solid var(--study-rule)!important}
+  #sheet .gd-guide-rail + .lx .lx-shortcuts b{font:inherit!important}
+  #sheet .gd-guide-rail + .lx :is(.lx-head,.lx-unit,.lx-ring,.lx-streak,.lx-card,.lx-continue,.lx-cert) {
+    border:0!important;box-shadow:none!important;text-shadow:none!important;
+    color:var(--study-ink)!important;background:transparent!important;text-align:start!important;
+  }
+  #sheet .gd-guide-rail + .lx :is(.lx-head,.lx-streak){padding:0!important}
+  #sheet .gd-guide-rail + .lx .lx-head {min-height:52px}
+  #sheet .gd-guide-rail + .lx :is(.lx-meta,.lx-unit-h,.lx-streak) b{font:660 14px/1.2 var(--study-sans)!important}
+  #sheet .gd-guide-rail + .lx .lx-unit-h b{font-size:15px!important;color:var(--study-ink)!important}
+  #sheet .gd-guide-rail + .lx :is(.lx-meta,.lx-unit-h,.lx-shortcuts,.lx-streak,.lx-cert) small,
+  #sheet .gd-guide-rail + .lx :is(.lx-count,.lx-map ul,.lx-map summary,.lx-map-warn,.lx-welcome,.lx-certs>.muted) {
+    color:var(--study-muted)!important;font:480 12px/1.32 var(--study-sans)!important;opacity:1!important;
+  }
+  #sheet .gd-guide-rail + .lx .lx-map summary{min-height:44px;font-size:14px!important}
+  #sheet .gd-guide-rail + .lx :is(.lx-streak b,.lx-map>summary,.lx-world.locked .lx-badge,.lx-level){color:var(--study-gold)!important}
+  #sheet .gd-guide-rail + .lx .lx-streak{align-items:flex-end!important;text-align:end!important}
+  #sheet .gd-guide-rail + .lx .lx-ring span{color:var(--study-ink)!important;text-shadow:none!important;font:700 11px/1 var(--study-sans)!important}
+  #sheet .gd-guide-rail + .lx .lx-continue{
+    background:linear-gradient(110deg,#11392f,#1a4333)!important;border-radius:14px!important;
+    padding:14px 16px!important;overflow:hidden;margin-top:0!important;gap:4px!important;
+  }
+  #sheet .gd-guide-rail + .lx .lx-continue:after{content:none!important}
+  #sheet .gd-guide-rail + .lx .lx-feature{
+    display:grid!important;grid-template-columns:minmax(0,1fr) clamp(60px,23vw,96px);
+    align-items:center!important;gap:14px!important;padding-inline-end:20px!important;width:100%!important;
+  }
+  #sheet .gd-guide-rail + .lx .lx-continue small{
+    color:#ffdc9e!important;opacity:1!important;font:680 11px/1.28 var(--study-sans)!important;
+    text-transform:uppercase!important;letter-spacing:.09em!important;
+  }
+  #sheet .gd-guide-rail + .lx .lx-continue b{
+    font:400 clamp(22px,6.85vw,31px)/1.09 var(--study-display)!important;
+    letter-spacing:-.034em;color:#fffbef!important;
+  }
+  #sheet .gd-guide-rail + .lx .lx-continue span{color:#d9eee2!important;opacity:1!important;font:480 12px/1.33 var(--study-sans)!important}
+  #sheet .gd-guide-rail + .lx .lx-continue .lx-start{display:flex;align-items:center;color:#baebcd!important;margin-top:6px;font:680 13px/1.25 var(--study-sans)!important}
+  #sheet .gd-guide-rail + .lx .lx-sub{color:var(--study-gold)!important;font:630 12px/1.35 var(--study-sans)!important;margin:10px 0!important}
+  #sheet .gd-guide-rail + .lx .lx-unit{
+    border-block-start:1px solid var(--study-rule)!important;padding:6px 0!important;
+    margin:0!important;border-radius:0!important;
+  }
+  #sheet .gd-guide-rail + .lx .lx-unit[open]{padding-block:10px 14px!important}
+  #sheet .gd-guide-rail + .lx .lx-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+  @media(min-width:550px){
+    #sheet .gd-guide-rail + .lx .lx-grid:has(>:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  }
+  #sheet .gd-guide-rail + .lx .lx-card{border-radius:0!important;justify-content:flex-start!important;gap:0!important}
+  #sheet .gd-guide-rail + .lx .lx-card .lx-art{aspect-ratio:1.85!important;border-radius:10px!important;box-shadow:none!important;border:0!important}
+  #sheet .gd-guide-rail + .lx .lx-card .lx-card-b{padding:8px 0 0!important}
+  #sheet .gd-guide-rail + .lx .lx-card b{font:650 14px/1.22 var(--study-sans)!important}
+  #sheet .gd-guide-rail + .lx .lx-cert{background:var(--study-tint)!important;border:1px solid var(--study-rule)!important;border-radius:8px!important}
+  #sheet .gd-guide-rail + .lx :is(button,summary):focus-visible{outline:2px solid var(--study-gold);outline-offset:1px}
+  @media(max-width:370px){
+    #sheet .sheet-card:has(.gd-guide-rail + .lx){--path-pad:11px}
+    #sheet .gd-guide-rail + .lx .lx-feature{padding:12px 14px!important;gap:10px!important;grid-template-columns:minmax(0,1fr) 60px}
+    #sheet .gd-guide-rail + .lx .lx-shortcuts button{font-size:12px!important}
+  }
+  @media(max-height:540px){
+    #sheet .sheet-card:has(.gd-guide-rail + .lx){scroll-padding-top:60px}
+  }
+}

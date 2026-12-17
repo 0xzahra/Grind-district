@@ -51,7 +51,9 @@ async function certAsset(req: Req, res: Res, kind: 'certpng' | 'certmeta') {
 /** /s/stats and /p/<flyer>: a page whose link preview is the shared picture (the live city stats card, or the
  *  poster itself), with a key into the game. Posts on X and Farcaster show the picture from these. */
 function sharePage(req: Req, res: Res) {
-  const origin = ORIGIN
+  const branch = process.env.VERCEL_BRANCH_URL ?? process.env.VERCEL_URL ?? ''
+  const origin = req.query.kind === 'stats' && process.env.VERCEL_ENV === 'preview' && /^[a-z0-9-]+\.vercel\.app$/i.test(branch)
+    ? 'https://' + branch : ORIGIN
   let title = 'Grind District · live city stats', desc = 'A whole city is learning Web3, live. Free to play in your browser, on a phone or a computer.'
   let image = `${origin}/api/og?kind=stats&h=${Math.floor(Date.now() / 3_600_000)}`, imgW = 1200, imgH = 630, pageUrl = `${origin}/s/stats`, src = 'stats'
   if (req.query.kind === 'poster') {

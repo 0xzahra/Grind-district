@@ -41,6 +41,7 @@ export function stage(inner: HTMLElement): HTMLElement {
   if (!reduced()) {
     const move = (e: PointerEvent) => {
       const r = st.getBoundingClientRect()
+      if (!r.width || !r.height || reduced()) { rest(); return }
       const x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width))
       const y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))
       st.style.setProperty('--ry', `${((x - 0.5) * 20).toFixed(1)}deg`)
@@ -53,6 +54,8 @@ export function stage(inner: HTMLElement): HTMLElement {
     st.addEventListener('pointermove', move)
     st.addEventListener('pointerdown', move)
     st.addEventListener('pointerleave', rest)
+    // A phone scroll cancels a touch before pointerup. Never strand the certificate at a tilt.
+    st.addEventListener('pointercancel', rest)
     st.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') rest() })
   }
   return st

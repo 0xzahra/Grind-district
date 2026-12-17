@@ -1,3 +1,4 @@
+import { createZahraGuide } from './zahraGuide.ts'
 // The Builders Hub: who's who in Web3 (OGs, builders, bug hunters, shitposters...), the slang everyone uses (with a
 // quick quiz), and the Web2-to-Web3 match: six questions about what you do and like today, then your best-fit Web3
 // roles, the skills that carry over, what to learn, and a path through the game's lessons and career tracks.
@@ -151,7 +152,7 @@ function shell(title: string, kick: string): { body: HTMLElement } {
   const x = el('button', 'Close', 'gm-key gm-ghost'); x.type = 'button'; x.onclick = close
   head.append(words, x)
   const body = el('div', '', 'an-body')
-  card.append(head, body); shade.append(card); document.body.append(shade)
+  card.append(head, createZahraGuide('builders', body).el, body); shade.append(card); document.body.append(shade)
   return { body }
 }
 const lessonKey = (id: SkillId, label?: string) => { const b = el('button', label ?? 'Lesson', 'an-learn'); b.type = 'button'; b.onclick = () => { document.getElementById('gd-modal')?.remove(); window.dispatchEvent(new CustomEvent('gd:course', { detail: id })) }; void import('./logic.ts').then((m) => { if (!label) b.textContent = `Lesson: ${m.SKILL_META[id]?.title ?? id}` }); return b }

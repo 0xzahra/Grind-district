@@ -41,6 +41,21 @@
     width:100%!important; padding:13px!important; margin:6px 0!important;font:650 15px system-ui!important;cursor:pointer
   }
   #age-choice button:is(:hover,:focus-visible) {outline:2px solid #45fca1!important}
+  #age-choice button {min-height:46px!important;white-space:normal!important;overflow-wrap:anywhere}
+  #age-choice button:focus-visible {outline-offset:2px!important}
+  html[data-ui=light] #age-choice {
+    color-scheme:light;color:#102d27!important;border-color:#afc6bd!important;
+    background:linear-gradient(150deg,#fff,#edf7f1)!important;box-shadow:0 18px 64px #001a1560
+  }
+  html[data-ui=light] #age-choice::backdrop {background:#03262270}
+  html[data-ui=light] #age-choice small {color:#006548!important}
+  html[data-ui=light] #age-choice p {color:#334e46!important}
+  html[data-ui=light] #age-choice button {
+    color:#102d27!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important;
+    background:linear-gradient(#fff,#e3f0eb)!important;border-color:#afc6bd!important;
+    box-shadow:0 3px #9fb6ad,0 6px 12px #112c2114!important
+  }
+  html[data-ui=light] #age-choice button:is(:hover,:focus-visible) {outline-color:#006548!important}
   #junior-campus {margin:auto!important;width:min(93vw,438px)!important;max-height:95dvh!important}
   #junior-campus>.studio {max-height:92dvh!important}
   .control-setting {display:grid;gap:8px;padding-block:10px}

@@ -71,6 +71,7 @@ export const LIFE: Extra[] = [
       { h: "Test your favourite idea", scene: 'venn', labels: 'For|Evidence|Against', t: "Sam likes a project and keeps reading praise. To catch confirmation bias, he looks for the strongest evidence against his own view." },
       { h: "The next hour", scene: 'timer', labels: 'Time spent|One hour|Best use?', t: "Sam has spent hours on a failing project. That time is gone. If he had one fresh hour, would he still choose this project?" },
       { h: "Name the feeling", scene: 'energy', labels: 'Anxious|Breathe|Decide', t: "Sam says, “I’m anxious about losing.” Naming the feeling gives him a moment to breathe and check his plan before acting." },
+      { h: "When a game feels like a shift", scene: 'chat', labels: 'Daily payout?|Feels like a shift|Play to practise', t: "Sam sees a game promising a daily payout if he logs in and grinds. When the reward is the only reason to play, the game starts to feel like a shift. Grind District is a playground for practice: no token, no cash-out, and no profit to chase. Try a skill, make a mistake safely, and get better at it." },
     ],
     quiz: [
       { q: 'A coin you hold is down 40%. The trap is…', options: ['Holding only to "get back to even"', 'Deciding on fresh facts from today', 'Checking your plan'], right: 0, why: 'Loss aversion keeps people in bad positions; decide from here, not from your entry.' },

@@ -1149,6 +1149,13 @@
       "go": "panel:settings"
     },
     {
+      "id": "u1213-studio",
+      "title": "Watch, play and save Campus lessons",
+      "body": "Swipe through animated clips and try the four Campus Challenge decisions. Download a clip or full lesson with the Grind District logo to watch offline.",
+      "go": "panel:learn",
+      "push": false
+    },
+    {
       "id": "u1213-marketing",
       "title": "Marketing & Selling is open",
       "body": "Help Amina land her first client. Try 14 short clips in Campus under Life skills and earn a certificate for your CV.",
@@ -1194,6 +1201,251 @@
       "id": "u1216-theme-music",
       "title": "Set the mood before you enter",
       "body": "Use the sun or moon beside More to switch themes. Tap the music note to play or pause the soundtrack.",
+      "push": false
+    },
+    {
+      "id": "u1214-next-lesson",
+      "title": "Keep watching after a shared lesson",
+      "body": "Jump straight to the next lesson without signing in. Download a fresh copy for full narration and a QR code that opens the next lesson.",
+      "go": "panel:learn",
+      "push": false
+    },
+    {
+      "id": "u1216-demo-first-lesson",
+      "title": "Jump from the tour to your first lesson",
+      "body": "Finish the interactive demo and try a Campus lesson as a guest. The tour explains what you can save and makes clear that trading uses play money only.",
+      "push": false
+    },
+    {
+      "id": "u1216-certificate-proof",
+      "title": "See where your certificate is saved",
+      "body": "Your first certificate tells you when it is saved on this device. The public stats page links to the Base certificate contract and distinguishes unavailable totals from zero.",
+      "push": false
+    },
+    {
+      "id": "u1216-practice-links-fallback",
+      "title": "Try city practice from a lesson",
+      "body": "Lesson shortcuts now open the practice desk or area even when your browser uses the overhead map.",
+      "push": false
+    },
+    {
+      "id": "u1216-zahra-tips",
+      "title": "Get tips from Zahra while you practise",
+      "body": "Open Zahra’s tip in Campus, the Trade desks, Builders Hub or Rug Radar. The help stays out of the way until you want it.",
+      "push": false
+    },
+    {
+      "id": "u1216-readable-stats",
+      "title": "Make city stats easier to read",
+      "body": "Stats now follows your city theme. You can switch between light and dark there, and open the detailed session analytics only when you want them.",
+      "push": false
+    },
+    {
+      "id": "u1216-demo-practice-choice",
+      "title": "Try a choice in the interactive tour",
+      "body": "The tour now gives feedback on a short practice choice. Start the free guest lesson whenever you’re ready; the tour itself doesn’t alter your progress.",
+      "push": false
+    },
+    {
+      "id": "u1216-city-entry-choices",
+      "title": "A clearer choice when you reach the city",
+      "body": "Play without a wallet, try the interactive tour, or sign in if you already have progress to pick up.",
+      "push": false
+    },
+    {
+      "id": "u1216-demo-current-media",
+      "title": "See current lesson artwork in the tour",
+      "body": "The tour now shows current Campus clips and certificate artwork instead of old screenshots. The preview stays above the question on phones.",
+      "push": false
+    },
+    {
+      "id": "u1216-city-navigation-tour",
+      "title": "Learn to move around the city before playing",
+      "body": "The interactive demo now lets you rehearse movement, camera, map and doors, then points out places to explore and topics to learn.",
+      "push": false
+    },
+    {
+      "id": "u1217-guide",
+      "title": "Take a tour in the 3D city",
+      "body": "Choose Interactive demo for Zahra’s tour, a first lesson or the optional controls guide. More lesson controls now support Igbo, Nigerian Fulfulde and Swahili.",
+      "push": false
+    },
+    {
+      "id": "u1217-labs",
+      "title": "Try a practice desk with Zahra",
+      "body": "Find nine simulations under Zahra’s tip on Campus, in Career, at Trade or in Builders Hub. Try a plan and change the numbers to see what happens.",
+      "push": false
+    },
+    {
+      "id": "u1217-city-guide",
+      "title": "Take the controls with Zahra",
+      "body": "Walk through the plaza, try the camera and use the city map to find Campus. You can start your first lesson at any step. More → Stats now separates certificate records from verified Base mints.",
+      "push": false
+    },
+    {
+      "id": "u1217-guest-proof",
+      "title": "See your first certificate on your CV",
+      "body": "Pass your first lesson as a guest and open View my CV to see it on the printable page. You can also share the certificate image on supported phones. No wallet needed.",
+      "push": false
+    },
+    {
+      "id": "u1217-boutique-preview",
+      "title": "Clearer outfits in the Boutique",
+      "body": "Dark fabrics and faces are easier to see in the wardrobe. If one photo fails, the city view is no longer left pointing at the failed photo.",
+      "go": "panel:boutique",
+      "push": false
+    },
+    {
+      "id": "u1217-earned-skills",
+      "title": "Your CV shows what you passed",
+      "body": "Your first two lessons stay on your printable CV until you finish their module. The Skills section only appears when you have completed work to show.",
+      "go": "panel:profile",
+      "push": false
+    },
+    {
+      "id": "u1217-interactive-replay",
+      "title": "Try the city before you play",
+      "body": "Open Interactive demo on the title screen and tap the highlights to see how to enter, find Campus and save your work. You can still choose the live 3D tour.",
+      "push": false
+    },
+    {
+      "id": "u1217-zahra-practice",
+      "title": "Compare three outcomes in each practice lab",
+      "body": "On Campus, tap Zahra to try a practice desk or get help during a lesson. Switch on Technical mode to see how your choices change the numbers.",
+      "go": "panel:learn",
+      "push": false
+    },
+    {
+      "id": "u1217-first-win-proof",
+      "title": "See your certificate before signing up",
+      "body": "Download your first guest certificate or open your CV. Save a copy before signing in. If the image fails to load, try again without repeating the lesson.",
+      "go": "panel:profile",
+      "push": false
+    },
+    {
+      "id": "u1217-regional-ui",
+      "title": "More controls in Igbo, Fulfulde and Kiswahili",
+      "body": "Choose your language with the globe to see the city controls, Zahra’s welcome tour and lesson tools in that language. Igbo and Fulfulde are in beta, and some text stays in English.",
+      "push": false
+    },
+    {
+      "id": "u1217-compact-city-settings",
+      "title": "Less scrolling in Settings",
+      "body": "Your theme and language are at the top. Tap a row for more controls. The menu now keeps your next step and a featured activity together, and Compare and Updates follow your theme.",
+      "push": false
+    },
+    {
+      "id": "u1217-lesson-dock",
+      "title": "More room for your lesson",
+      "body": "Back, Play or Pause, and Next stay together. Tap Lesson tools beside the progress bar for sound, playback speed and the five-second skip.",
+      "push": false
+    },
+    {
+      "id": "u1217-mentor-playground",
+      "title": "Pick a playground and practise with Zahra",
+      "body": "Open Playground under Learn & live. Use the slider in Non-technical or switch to Technical for exact values. Tap Zahra in a lesson for a spoken tip without leaving the screen.",
+      "push": false
+    },
+    {
+      "id": "u1217-visit-path",
+      "title": "Keep your place after a refresh",
+      "body": "Your age group now stays with this tab while you play as a guest. The picker matches your theme. Open More to change your age group or read Updates.",
+      "push": false
+    },
+    {
+      "id": "u1217-linked-campus",
+      "title": "Start your lesson from the demo",
+      "body": "Tap First lesson in the demo or Start the first lesson in the guide. The lesson now waits until you can see the city, so you won’t miss the opening while it loads.",
+      "push": false
+    },
+    {
+      "id": "u1217-city-calendar",
+      "date": "2026-12-17",
+      "title": "Look back at the first build",
+      "body": "Open Calendar to pick a day or a date range. The archive goes back to 31 October, when work began on Grind District.",
+      "push": false
+    },
+    {
+      "id": "u1217-public-lesson-race",
+      "title": "Follow the lesson race as a guest",
+      "body": "Open Players, then Leaderboard to see this week’s top scores and all-time progress. Sign in for learner profiles or to claim your own weekly prize in play money.",
+      "go": "players",
+      "push": false
+    },
+    {
+      "id": "u1217-about-city",
+      "date": "2026-12-17",
+      "title": "A shorter route around the city",
+      "body": "Open About this city in Settings → Support to jump to Campus, Playground, the map or your CV. You’ll also find Zahra’s portfolio and an optional tip button.",
+      "go": "panel:about",
+      "push": false
+    },
+    {
+      "id": "u1217-study-view",
+      "date": "2026-12-17",
+      "title": "Switch views without starting over",
+      "body": "Campus, Marketing and all nine labs now follow your light or dark theme. Switch between the slider and exact inputs without losing your plan. Tap Zahra for a spoken clue or mute guidance without leaving the lesson.",
+      "go": "panel:learn",
+      "push": false
+    },
+    {
+      "id": "u1217-learning-folio",
+      "date": "2026-12-17",
+      "title": "A clearer view of your next lesson",
+      "body": "Start at the top of Campus. Find Back, Play and Next in one row under the clip. Tap Tools for speed, sharing and downloads, or tap Zahra for a hint. In Playground, the meter shows how your plan compares with the target.",
+      "go": "panel:learn",
+      "push": false
+    },
+    {
+      "id": "u1217-control-profile",
+      "date": "2026-12-17",
+      "title": "Your CV is at the top of Profile",
+      "body": "Open Profile from the compact Control centre to find your CV, certificates and activity. Tap Account to jump straight to your account settings.",
+      "go": "panel:profile",
+      "push": false
+    },
+    {
+      "id": "u1217-playground-replay",
+      "date": "2026-12-17",
+      "title": "Try a second scenario",
+      "body": "In any Playground exercise, change one condition and compare the result. Try a thinner market or a smaller DeFi pool without changing your scored plan or spending anything.",
+      "go": "panel:learn",
+      "push": false
+    },
+    {
+      "id": "u1217-workshops-quantum",
+      "date": "2026-12-17",
+      "title": "Practise creating, reviewing and trading",
+      "body": "Open Tools in NFT basics or Agents to practise releasing art with Zahra or reviewing AI responses. Both workshops are also in Playground. In Trading & DeFi, try a thinner market and open “What changed?” to see how your order filled. Nothing is bought, sold or sent.",
+      "go": "panel:learn",
+      "push": false
+    },
+    {
+      "id": "u1217-people-and-starter",
+      "date": "2026-12-17",
+      "title": "Practise conversations and see your starter credit",
+      "body": "Open Human Interactions in Playground, or in Tools during Listening, Conversation or Public Speaking. Try a reply and see how it changes the conversation. New players can see their confirmed one-time $1,000 play-money credit in Wallet.",
+      "push": false
+    },
+    {
+      "id": "u1217-city-devices",
+      "date": "2026-12-17",
+      "title": "Open your city apps on Phone or Desktop",
+      "body": "Choose Phone or Desktop in Control Centre. Both show the same game apps and use the same progress. If you own a phone or computer in the city, you can also open it under Gadgets. Main city, lesson and Playground buttons now look like raised keys and press in when tapped.",
+      "push": false
+    },
+    {
+      "id": "u1217-city-link-card",
+      "date": "2026-12-17",
+      "title": "A clearer preview when you share Grind District",
+      "body": "The new share card shows the city plaza and is easier to read at chat size. You can start free without a wallet and practise with play money.",
+      "push": false
+    },
+    {
+      "id": "u1217-city-voices",
+      "date": "2026-12-17",
+      "title": "Hear residents more clearly",
+      "body": "Open a resident’s career tip and tap Listen or Stop. Passing voices yield to conversations and lessons, and city sound and music dip so the speaker is easier to hear. Available voices vary by device.",
       "push": false
     }
   ]

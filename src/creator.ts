@@ -2,6 +2,7 @@
 // Body + face shape, free modest clothes (incl. kaftan/abaya). No makeup. Paid boutique pieces stay paid.
 // Live face+body preview updates as options change.
 import { setBody } from './state.ts'
+import { paintStarterReceipt } from './starterReceipt.ts'
 import { setMorph, getMorph, HAIRS, SKIN_TONES, FACE_SHAPES } from './morph.ts'
 import { PIECES, own, wear, worn, type Piece } from './wardrobe.ts'
 import { mountCreatorPreview } from './creatorPreview.ts'
@@ -134,6 +135,7 @@ export function mountAvatarCreator(root: HTMLElement, onDone: () => void): void 
   }
   setBody(body)
   root.replaceChildren(previewHost, controls)
+  paintStarterReceipt()
   paint()
   preview.refresh()
 }

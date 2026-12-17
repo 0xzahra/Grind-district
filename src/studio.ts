@@ -27,9 +27,11 @@ const sides: Partial<Record<SkillId,[string, Scene, string, string, string, stri
  agents:['AI work without coding','wire','Brief|Draft|Review','Pair a language student with a DAO researcher. Agree on a glossary, compare the draft to the original proposal and mark unresolved numbers before quoting a fee.','What belongs in the portfolio?','An approved sample with corrections explained','The private source folder'],
 }
 const resources: Partial<Record<SkillId,string>> = {
+ nfts:'Uploading stores a file. Minting records a token. Listing sets an asking price. None of these means a sale. Compare the costs in the NFT creator workshop. Sources: Zahra’s creator guide, Ethereum and IPFS documentation.',
  stockTokens:'SEC Nigeria · Registered operators | NGX · Find a Broker | Investor.gov · Stocks | SEC · Statement on tokenization',
  risk:'BabyPips · Position sizing', spot:'BabyPips · Japanese candlesticks | Zahra’s library · Candlestick Patterns',
  solCheck:'Solana documentation · Set Authority | CoinGecko · Onchain markets',
+ agents:'Rank two replies by comparing them. Rate one reply against a rubric. Check what the source says, what the tool returned and what the agent was allowed to do. Try both roles in AI studio. Sources: Grind District’s agent rules and OpenAI’s evaluation and safety guides.',
  quantumKeys:'NIST · Post-quantum cryptography standards', topDown:'Zahra’s library · Moving Averages and Ilimin Trading a Matakin Farko',
  flowRead:'Coinalyze, CoinGlass and CoinAnk · Derivatives dashboards', builderPaths:'The Builder Transformation Playbook | Getting Started in Tech',
 }
@@ -93,6 +95,8 @@ const links = [
  ['Nigerian Exchange', 'https://ngxgroup.com/exchange/', 'stockTokens moneyPaths'],
  ['Coinalyze', 'https://coinalyze.net/', 'flowRead'],
  ['CoinGlass', 'https://www.coinglass.com/', 'flowRead'],
+ ['OpenAI · Comparing and rating answers', 'https://developers.openai.com/api/docs/guides/evaluation-best-practices', 'agents'],
+ ['OpenAI · Tools, approvals and safety', 'https://developers.openai.com/api/docs/guides/agent-builder-safety', 'agents'],
  ['CoinGecko · Movers', 'https://www.coingecko.com/en/crypto-gainers-losers', 'marketCaps memes'],
  ['CoinMarketCap · Movers', 'https://coinmarketcap.com/gainers-losers/', 'marketCaps'],
  ['Binance · Markets', 'https://www.binance.com/en/markets/overview', 'marketCaps spot'],
@@ -105,6 +109,10 @@ const links = [
  ['BabyPips · Position sizing', 'https://www.babypips.com/learn/forex/position-sizing', 'risk cycleRisk'],
  ['Investor.gov · Bonds', 'https://www.investor.gov/introduction-investing/investing-basics/investment-products/bonds-or-fixed-income-products/bonds', 'moneyPaths'],
  ['BabyPips · Candlesticks', 'https://www.babypips.com/learn/forex/what-is-a-japanese-candlestick', 'topDown spot'],
- ['US SEC · Statement on tokenization', 'https://www.sec.gov/newsroom/speeches-statements/peirce-statement-tokenized-securities-070925', 'stockTokens challenge nfts'],
+ ['US SEC · Statement on tokenization', 'https://www.sec.gov/newsroom/speeches-statements/peirce-statement-tokenized-securities-070925', 'stockTokens challenge'],
+ ['Zahra’s creator guide · 2024 marketplace examples', 'https://0xzahra.medium.com/how-to-upload-your-artwork-mint-sell-your-nfts-complete-guide-205566173b08', 'nfts'],
+ ['ERC-721 · Ownership and approvals', 'https://eips.ethereum.org/EIPS/eip-721', 'nfts'],
+ ['IPFS · Keeping artwork available', 'https://docs.ipfs.tech/concepts/persistence/', 'nfts'],
+ ['ERC-2981 · Royalty requests', 'https://eips.ethereum.org/EIPS/eip-2981', 'nfts'],
 ] as const
 export const readingFor = (id: string) => links.filter(([, , lessons]) => lessons.split(' ').includes(id))

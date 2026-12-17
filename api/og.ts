@@ -62,15 +62,15 @@ function notePicture(q: URLSearchParams): Response {
 /** The live city stats as a 1200 x 630 link preview for /s/stats: the city photo, the logo, the headline figures
  *  and a call to play. Counts only (the same public numbers as the Online card); refreshed every hour. */
 async function statsPicture(): Promise<Response> {
-  type S = { visitorsAll?: number; learners?: number; lessonsPassed?: number; certificates?: number; registered?: number; mintsBase?: number; mintsNear?: number }
+  type S = { visitorsAll?: number; learners?: number; lessonsPassed?: number; certificates?: number; registered?: number; mintsBase?: number; baseSource?: 'events' | 'rpc' | 'unavailable' }
   const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 6000)
   const st = await fetch(`${ORIGIN}/api/track?op=stats`, { signal: ctl.signal }).then((r) => (r.ok ? (r.json() as Promise<S>) : null)).catch(() => null)
   clearTimeout(t)
   const k = (v: number | undefined) => { const x = Math.max(0, Math.round(Number(v) || 0)); return x >= 10000 ? `${(x / 1000).toFixed(x >= 100000 ? 0 : 1)}k` : x.toLocaleString('en-US') }
   const tiles: Array<[string, string]> = st ? ([
     ['Players', st.registered], ['Courses passed', st.lessonsPassed], ['Certificates', st.certificates],
-    ['Visitors', st.visitorsAll], ['Learners', st.learners], ['On-chain mints', (st.mintsBase ?? 0) + (st.mintsNear ?? 0)],
-  ] as Array<[string, number | undefined]>).filter(([, v]) => typeof v === 'number').slice(0, 6).map(([l, v]) => [l, k(v)]) : []
+    ['Visitors', st.visitorsAll], ['Learners', st.learners], [st.baseSource === 'events' ? 'Mint events' : 'Base mints', st.baseSource === 'rpc' || st.baseSource === 'events' ? st.mintsBase : undefined],
+  ] as Array<[string, number | undefined]>).filter(([, v]) => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0).slice(0, 6).map(([l, v]) => [l, k(v)]) : []
   const facts: Array<[string, string]> = [['To play', 'Free'], ['Live city', '24/7'], ['Web3 CV', 'Yours']]
   const show = tiles.length >= 3 ? tiles : [...tiles, ...facts].slice(0, 3)
   const tile = ([label, value]: [string, string], i: number) => h('div', { width: 172, height: 128, flexDirection: 'column', justifyContent: 'center', padding: '0 20px', borderRadius: 22, background: 'rgba(255,255,255,0.09)', border: `2px solid ${i === 0 ? 'rgba(59,250,164,0.55)' : 'rgba(233,207,142,0.42)'}` },

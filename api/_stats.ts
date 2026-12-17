@@ -6,7 +6,7 @@ export const STATS_EVENT_NAMES = [
   'cv_shared', 'share_click', 'transfer', 'topup_attempt',
   'opened_page', 'guest_play', 'account_created', 'first_lesson',
   'sign_in', 'logout', 'account_deleted', 'wallet_connected',
-  'step', 'session_length', 'return_session', 'first_course_start', 'first_course_complete', 'cv_updated', 'cert_viewed',
+  'step', 'session_length', 'return_session', 'first_course_start', 'first_course_complete', 'cv_updated', 'cert_viewed', 'practice_start', 'practice_complete',
 ] as const
 
 export type PublicStats = {
@@ -17,6 +17,7 @@ export type PublicStats = {
   agentsRegistered: number
   agentsOnline: number
   mintsBase: number
+  baseSource: 'rpc' | 'events' | 'unavailable'
   mintsNear: number
   mintsNearNetwork: 'testnet' | 'mainnet'
   walletConnections: number
@@ -50,9 +51,9 @@ const FETCH_MS = 2_500
 
 type Cache<T> = { at: number; value: T }
 let statsCache: Cache<PublicStats> | null = null
-let mintCache: Cache<{ base: number; near: number; network: 'testnet' | 'mainnet'; from: 'rpc' | 'events' }> | null = null
+let mintCache: Cache<{ base: number; near: number; network: 'testnet' | 'mainnet'; baseSource: 'rpc' | 'events' | 'unavailable'; from: 'rpc' | 'events' }> | null = null
 let privyCache: Cache<{ users: number; wallets: number; game: number; own: number } | null> | null = null
-type Learning = { learners: number; lessonsPassed: number; certificates: number; returning7d: number }
+type Learning = Pick<PublicStats, 'learners' | 'lessonsPassed' | 'certificates' | 'returning7d'>
 let learnCache: Cache<Learning | null> | null = null
 
 /** Learning numbers from the synced saves, the certificate records and the visit events. Cached five minutes. */
@@ -60,9 +61,9 @@ async function learningStats(db: SupabaseClient): Promise<Learning | null> {
   if (learnCache && Date.now() - learnCache.at < SLOW_TTL_MS) return learnCache.value
   // Three small reads (one row per player, plus a count), so this answers well inside the stats call.
   const [saves, certs, players] = await Promise.all([
-    db.from('player_progress').select('privy_user_id, updated_at, skills:save->skills').limit(10000),
+    db.from('player_progress').select('privy_user_id, updated_at, skills:save->skills', { count: 'exact' }).limit(10000),
     db.from('certificates').select('cert_id', { count: 'exact', head: true }),
-    db.from('players').select('privy_user_id, created_at').limit(10000),
+    db.from('players').select('privy_user_id, created_at', { count: 'exact' }).limit(10000),
   ])
   if (saves.error && certs.error) { learnCache = { at: Date.now(), value: null }; return null }
   const joined = new Map<string, number>()
@@ -76,7 +77,14 @@ async function learningStats(db: SupabaseClient): Promise<Learning | null> {
     const seen = Date.parse(String(row.updated_at ?? '')), made = joined.get(String(row.privy_user_id ?? ''))
     if (Number.isFinite(seen) && made !== undefined && seen >= weekAgo && lagosDayStart(seen) !== lagosDayStart(made)) returning7d += 1
   }
-  const value = { learners, lessonsPassed, certificates: count(certs), returning7d }
+  // A missing or server-truncated query is not a measured zero.
+  const saved = !saves.error && saves.data && saves.data.length === saves.count
+  const joinedAll = !players.error && players.data && players.data.length === players.count
+  const value: Learning = {
+    ...(saved ? { learners, lessonsPassed } : {}),
+    ...(certs.error || certs.count == null ? {} : { certificates: certs.count }),
+    ...(saved && joinedAll ? { returning7d } : {}),
+  }
   learnCache = { at: Date.now(), value }
   return value
 }
@@ -87,6 +95,7 @@ const TIGHT_KEYS = new Set(['via', 'source'])
 export function publicEventProps(name: string, props: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = {}
   for (const [k, v] of Object.entries(props)) {
+    if ((name === 'practice_start' || name === 'practice_complete') && k !== 'course') continue
     if (/user|email|address|wallet|username|privy/i.test(k) && k !== 'via') continue
     if (TIGHT_EVENTS.has(name) && !TIGHT_KEYS.has(k)) continue
     if (typeof v === 'string') out[k] = v.slice(0, 80)
@@ -176,22 +185,17 @@ async function uniqueActiveToday(db: SupabaseClient, since: string): Promise<num
   return new Set((r.data ?? []).map((row) => String((row as { anon_id?: string }).anon_id ?? '')).filter(Boolean)).size
 }
 
-async function mintEventsByChain(db: SupabaseClient): Promise<{ base: number; near: number }> {
-  const r = await db.from('events').select('props').eq('name', 'cert_minted').limit(5000)
-  let base = 0, near = 0
-  for (const row of r.data ?? []) {
-    const chain = String((row as { props?: { chain?: string } }).props?.chain ?? '')
-    if (chain === 'base') base += 1
-    else if (chain === 'near') near += 1
-  }
-  return { base, near }
+async function mintEventsByChain(db: SupabaseClient): Promise<{ base: number; near: number; available: boolean }> {
+  const events = (chain: string) => db.from('events').select('id', { count: 'exact', head: true }).eq('name', 'cert_minted').eq('props->>chain', chain)
+  const [base, near] = await Promise.all([events('base'), events('near')])
+  return { base: base.count ?? 0, near: near.count ?? 0, available: !base.error && base.count != null }
 }
 
 async function timeout<T>(p: Promise<T>, ms: number): Promise<T | null> {
   return Promise.race([p, new Promise<null>((resolve) => setTimeout(() => resolve(null), ms))])
 }
 
-async function baseTotalSupply(contract: string): Promise<number | null> {
+export async function baseTotalSupply(contract: string): Promise<number | null> {
   try {
     const r = await timeout(fetch('https://mainnet.base.org', {
       method: 'POST',
@@ -200,9 +204,9 @@ async function baseTotalSupply(contract: string): Promise<number | null> {
     }), FETCH_MS)
     if (!r || !r.ok) return null
     const j = await r.json() as { result?: string }
-    if (!j.result || j.result === '0x') return null
+    if (typeof j.result !== 'string' || !/^0x[0-9a-f]{64}$/i.test(j.result)) return null
     const n = Number(BigInt(j.result))
-    return Number.isFinite(n) ? n : null
+    return Number.isSafeInteger(n) && n >= 0 ? n : null
   } catch {
     return null
   }
@@ -210,7 +214,7 @@ async function baseTotalSupply(contract: string): Promise<number | null> {
 
 async function nearTotalSupply(contract: string): Promise<number | null> {
   try {
-    const r = await timeout(fetch('https://rpc.testnet.near.org', {
+    const r = await timeout(fetch(contract.endsWith('.testnet') ? 'https://rpc.testnet.near.org' : 'https://rpc.mainnet.near.org', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ jsonrpc: '2.0', id: 'gd', method: 'query', params: { request_type: 'call_function', finality: 'final', account_id: contract, method_name: 'nft_total_supply', args_base64: 'e30=' } }),
@@ -220,17 +224,17 @@ async function nearTotalSupply(contract: string): Promise<number | null> {
     const bytes = j.result?.result
     if (!bytes?.length) return null
     const n = Number(JSON.parse(Buffer.from(bytes).toString('utf8')))
-    return Number.isFinite(n) ? n : null
+    return Number.isSafeInteger(n) && n >= 0 ? n : null
   } catch {
     return null
   }
 }
 
-async function chainMints(db: SupabaseClient): Promise<{ base: number; near: number; network: 'testnet' | 'mainnet'; from: 'rpc' | 'events' }> {
+async function chainMints(db: SupabaseClient): Promise<{ base: number; near: number; network: 'testnet' | 'mainnet'; baseSource: 'rpc' | 'events' | 'unavailable'; from: 'rpc' | 'events' }> {
   if (mintCache && Date.now() - mintCache.at < SLOW_TTL_MS) return mintCache.value
   const baseAddr = (process.env.VITE_CERT_NFT_BASE ?? '').trim()
   const nearId = (process.env.VITE_CERT_NFT_NEAR ?? '').trim()
-  const network: 'testnet' | 'mainnet' = nearId.endsWith('.near') ? 'mainnet' : 'testnet'
+  const network: 'testnet' | 'mainnet' = !nearId || nearId.endsWith('.testnet') ? 'testnet' : 'mainnet'
   const [rpcBase, rpcNear, ev] = await Promise.all([
     baseAddr ? baseTotalSupply(baseAddr) : Promise.resolve(null),
     nearId ? nearTotalSupply(nearId) : Promise.resolve(null),
@@ -239,6 +243,7 @@ async function chainMints(db: SupabaseClient): Promise<{ base: number; near: num
   // On-chain is the source of truth. Event counts are only a fallback when an RPC read fails, never added on top.
   const value = {
     base: rpcBase ?? ev.base,
+    baseSource: (rpcBase != null ? 'rpc' : ev.available ? 'events' : 'unavailable') as PublicStats['baseSource'],
     near: rpcNear ?? ev.near,
     network,
     from: (rpcBase == null && rpcNear == null ? 'events' : 'rpc') as 'rpc' | 'events',
@@ -351,6 +356,7 @@ export async function collectPublicStats(): Promise<PublicStats | { error: strin
     agentsRegistered: count(agentsRegistered),
     agentsOnline: count(agentsOnline),
     mintsBase: mints.base,
+    baseSource: mints.baseSource,
     mintsNear: mints.near,
     mintsNearNetwork: mints.network,
     walletConnections,

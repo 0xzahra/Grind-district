@@ -1,0 +1,72 @@
+@import './studyTheme.css';
+
+/* Readable in both study themes. These selectors do not touch city controls. */
+dialog.gd-ai {
+  --pad:clamp(12px,4.4vw,22px);
+  box-sizing:border-box;width:min(96vw,520px);max-width:100vw;
+  max-height:calc(96dvh - env(safe-area-inset-top));overflow:hidden;padding:0;
+  border:1px solid var(--study-rule);border-radius:20px;background:var(--study-page);
+  color:var(--study-ink);font:480 15px/1.43 var(--study-sans);overflow-wrap:anywhere;
+  box-shadow:0 28px 80px #0005;color-scheme:dark;
+}
+html[data-ui=light] dialog.gd-ai {color-scheme:light}
+dialog.gd-ai[open]{display:flex;flex-direction:column}
+dialog.gd-ai::backdrop{background:#03150feb}
+.gd-ai .ai-head,.gd-ai .ai-modes {display:flex;align-items:center;gap:8px;justify-content:space-between}
+.gd-ai .ai-head {padding:8px var(--pad) 3px}
+.gd-ai .ai-head strong {font-size:17px;display:block}
+.gd-ai .ai-head small,.gd-ai .ai-muted {font:480 13px/1.4 var(--study-sans);color:var(--study-muted)}
+.gd-ai .ai-page {min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;overflow-anchor:none;padding:0 var(--pad) 12px;scroll-padding:8px}
+.gd-ai .ai-modes {font-size:13px;font-weight:660;color:var(--study-gold);margin-block:2px 6px}
+.gd-ai .ai-work {display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.gd-ai p,.gd-ai h2 {margin:0}
+/* The city assigns every h2 a fixed light colour. Keep the title legible
+   when this dialog is opened over the light Playground. */
+@layer studio-contrast {
+  html body dialog.gd-ai .ai-work h2 {
+    font:400 clamp(22px,6.9vw,29px)/1.14 var(--study-display)!important;
+    color:var(--study-ink)!important;letter-spacing:-.035em!important;text-wrap:balance;
+  }
+  html body dialog.gd-ai :is(.ai-head,.ai-switch,.ai-page) button {
+    display:block!important;box-shadow:none!important;opacity:1!important;
+  }
+}
+.gd-ai .ai-paper {padding:12px;background:var(--study-tint);border-radius:10px}
+.gd-ai .ai-ask {font-weight:670}
+.gd-ai .ai-choices,.gd-ai .ai-result,.gd-ai .ai-debrief {display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.gd-ai .ai-result,.gd-ai .ai-debrief {border-inline-start:2px solid var(--study-gold);padding-inline-start:12px}
+.gd-ai .ai-result small,.gd-ai .ai-debrief small {font-weight:720;color:var(--study-green)}
+.gd-ai .ai-switch,.gd-ai .ai-settings {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.gd-ai .ai-switch {padding-inline:var(--pad);border-bottom:1px solid var(--study-rule)}
+.gd-ai :is(.ai-head,.ai-switch,.ai-page) button,.gd-ai select,.gd-ai summary {
+  cursor:pointer;box-sizing:border-box;max-width:100%;min-width:0;min-height:44px;
+  border-radius:10px;padding:9px 10px;border:1px solid var(--study-rule);
+  color:inherit;background:var(--study-tint);font:640 14px/1.32 var(--study-sans);
+  text-align:center;white-space:normal;overflow-wrap:anywhere;
+}
+.gd-ai :is(.ai-head,.ai-switch,.ai-modes) button,.gd-ai .ai-page button.ai-back,.gd-ai summary {
+  background:transparent;border:none;color:var(--study-green);padding-inline:3px;
+}
+.gd-ai .ai-head button{min-width:44px}
+.gd-ai .ai-switch button{color:var(--study-muted);border-radius:0;border-bottom:2px solid transparent}
+.gd-ai .ai-switch button[aria-pressed=true]{color:var(--study-green);border-bottom-color:currentColor}
+.gd-ai .ai-page .ai-modes button {font-size:13px}
+.gd-ai .ai-page button.ai-primary,.gd-ai .ai-settings button[aria-pressed=true] {background:var(--study-action);color:var(--study-on-action)}
+.gd-ai .ai-choices button {text-align:left;justify-content:start;padding:10px 12px}
+.gd-ai summary {text-align:left;padding-block:12px}
+.gd-ai details {border-block:1px solid var(--study-rule);font-size:14px}
+.gd-ai details p {margin-bottom:10px}
+.gd-ai select {font-size:16px;text-align:left;width:100%}
+.gd-ai code {display:block;white-space:pre-wrap;color:var(--study-green);font:600 13px/1.48 ui-monospace,monospace}
+.gd-ai :is(button,select,summary):focus-visible {outline:2px solid var(--study-gold);outline-offset:-2px}
+.gd-ai [tabindex="-1"]:focus {outline:none}
+.gd-ai>.gd-coach {border-radius:0;border:none;border-top:1px solid var(--study-rule);padding:2px var(--pad) max(10px,env(safe-area-inset-bottom));max-height:26dvh;overflow:auto}
+@media(max-width:360px){
+  dialog.gd-ai{font-size:14px}
+  .gd-ai .ai-head small{font-size:12px}
+  .gd-ai .ai-work,.gd-ai .ai-choices{gap:6px}
+  .gd-ai .ai-paper{padding:8px}
+  .gd-ai .ai-modes{margin:0}
+  .gd-ai .ai-choices button{padding:7px 9px}
+}
+@media(max-height:450px){.gd-ai .ai-head small{display:none}.gd-ai .ai-head{padding-block:0}.gd-ai>.gd-coach{max-height:20dvh}}

@@ -15,6 +15,7 @@ import { chooseAge } from './playControls.ts'
 import { mountMenu, hasAccountSession } from './menu.ts'
 import { mountEntry } from './entry.ts'
 import { loadSave } from './state.ts'
+import { watchStarterReceipt } from './starterReceipt.ts'
 import { startTracking } from './track.ts'
 import { startJourney, step } from './journey.ts'
 import { watchUpdates } from './update.ts'
@@ -126,6 +127,20 @@ async function begin() {
     if (shown || tryingFlat) return
     tryingFlat = true
     window.clearTimeout(watchdog)
+    if (new URLSearchParams(location.search).get('tour') === 'zahra') {
+      // A guided 3D request must not silently hand off to the accessibility map.
+      menu.hidden = false
+      play.disabled = false
+      play.textContent = 'Retry 3D'
+      play.addEventListener('click', (e) => { e.stopImmediatePropagation(); location.reload() }, { capture: true, once: true })
+      menuNote.textContent = 'The 3D city could not open. Check your connection and WebGL 2 support.'
+      const alternative = document.querySelector<HTMLAnchorElement>('#entry .en-demo')
+      if (alternative) {
+        alternative.href = '/?lesson=internet&src=demo&guided=1'
+        alternative.textContent = 'Try a lesson instead'
+      }
+      return
+    }
     console.error('[grind] 3D city failed to open; trying overhead map.', why)
     try {
       await openFlat()
@@ -282,6 +297,7 @@ window.addEventListener('gd-enter-city', () => {
   void begin()
 })
 
+watchStarterReceipt()
 loadSave(window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 900 ? 'low' : 'medium')
 startJourney()
 startTracking()
@@ -295,6 +311,13 @@ if (entryUrl.searchParams.has('lesson') && (lessonAccount==='signin'||lessonAcco
   void chooseAge().then(ok=>{if(ok)void import('./login.ts').then(m=>m.openLogin('',lessonAccount))})
 }
 window.dispatchEvent(new Event('gd:ready'))
+// Explicit replay and guide links use the same path picker and renderer.
+// "Play free" from either page still opens the lobby rather than forcing a tour.
+const entrySource = entryUrl.searchParams.get('src')
+if ((entrySource === 'demo' || entrySource === 'guide') && (entryUrl.searchParams.get('tour') === 'zahra' ||
+    (entryUrl.searchParams.get('guided') === '1' && entryUrl.searchParams.get('lesson') === 'internet'))) {
+  void begin()
+}
 
 // After a WebGL failure reload: auto-retry enter once (no dead-end "city could not open").
 try {
