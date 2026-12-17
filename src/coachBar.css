@@ -52,7 +52,7 @@ html[data-ui=light] :is(.gd-coach,.gd-guide-rail) {
              linear-gradient(currentColor 0 0) 100% 50% / 2px 7px;
   background-repeat:no-repeat;
 }
-.gd-speaking .gd-coach-row .gd-listen:before {width:9px;height:9px;background:currentColor;border-radius:2px}
+:is(.gd-speaking,.gd-buffering) .gd-coach-row .gd-listen:before {width:9px;height:9px;background:currentColor;border-radius:2px}
 .gd-coach-copy,.gd-coach-note {
   font:480 14px/1.38 'Inter Variable',system-ui,sans-serif;letter-spacing:0;text-align:start;
   color:var(--coach-ink);overflow-wrap:anywhere;

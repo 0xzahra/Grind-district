@@ -51,10 +51,23 @@ async function check(browser, local, width, height, theme) {
   const rail = find('.gd-guide-rail')
   assert.equal(await rail.locator('.gd-coach-copy').isVisible(), true)
   assert.deepEqual(await page.evaluate(() => window.spoken), [], 'no guide sound before a gesture')
+  const voiceUrl = local + '/assets/voice/zahra/*.mp3'
+  if (width === 375) {
+    // The preview returned a valid clip after the old 8s deadline.
+    await page.route(voiceUrl, async route => {
+      await new Promise(resolve => setTimeout(resolve, 9300))
+      await route.continue()
+    }, {times:1})
+  }
   await tap(rail.locator('.gd-coach-labs'))
   await dialog.waitFor()
-  await page.waitForFunction(() => window.spoken.includes(true))
   const voice = dialog.locator('.gd-coach')
+  if (width === 375) {
+    await voice.locator('.gd-coach-note').filter({hasText:'Loading voice'}).waitFor()
+    assert.ok(await voice.getByRole('button',{name:'Stop Zahra’s voice'}).isVisible())
+  }
+  await page.waitForFunction(() => window.spoken.includes(true), null, {timeout:14000})
+  assert.equal(await voice.locator('.gd-coach-note').textContent(), '')
   await tap(voice.getByRole('button', {name:'Mute guidance'}))
   assert.equal(await page.evaluate(() => window.spoken.at(-1)), false)
   const before = await page.evaluate(() => window.spoken.length)
@@ -69,6 +82,36 @@ async function check(browser, local, width, height, theme) {
   await page.keyboard.press('Escape')
   await dialog.waitFor({state:'hidden'})
   assert.equal(await rail.isVisible(), true)
+  if (width === 375) {
+    // Hold one real audio response until the player cancels or replaces it.
+    for (const action of ['stop','close','mute','mode']) {
+      let release
+      const gate = new Promise(resolve => { release = resolve })
+      await page.route(voiceUrl, async route => { await gate; await route.continue() }, {times:1})
+      const count = () => page.evaluate(() => window.spoken.filter(Boolean).length)
+      const previous = await count()
+      const requested = page.waitForRequest(voiceUrl)
+      await tap(rail.locator('.gd-coach-labs'))
+      await requested
+      assert.equal(await voice.locator('.gd-coach-note').textContent(), '')
+      try {
+        if (action === 'stop') await tap(voice.getByRole('button',{name:'Stop Zahra’s voice'}))
+        if (action === 'close') await page.keyboard.press('Escape')
+        if (action === 'mute') await tap(voice.getByRole('button',{name:'Mute guidance'}))
+        if (action === 'mode') await tap(tech)
+      } finally { release() }
+      if (action === 'mode') await page.waitForFunction(n => window.spoken.filter(Boolean).length > n,previous)
+      await page.waitForTimeout(350)
+      assert.equal(await count(),previous + Number(action === 'mode'),action + ': stale cue played')
+      if (action === 'mute') {
+        await tap(voice.getByRole('button',{name:'Unmute guidance'}))
+        await page.waitForFunction(n => window.spoken.filter(Boolean).length > n,previous)
+      }
+      if (action !== 'close') await page.keyboard.press('Escape')
+      await dialog.waitFor({state:'hidden'})
+    }
+    console.log('PASS delayed recording, stop, exit, mute and replacement cue')
+  }
   await tap(find('.zahra-guide > summary'))
   await page.evaluate(() => window.switchDesk('perps'))
   assert.equal(await find('.gd-lab-picker select').inputValue(), 'risk')

@@ -170,5 +170,16 @@ export function speakGuide(text: string): () => void {
   const before = playToken
   speak(text, { gender: 'f', voice: 'zahra', seed: 3 })
   const token = playToken
-  return () => { if (before !== token && token === playToken) stopSpeaking() }
+  return () => {
+    if (before === token || token !== playToken) return
+    // A paused player may still download a pending cue. Release only our own
+    // unstarted recording, never a lesson or another character's audio.
+    const pending = player && !nowName && player.networkState === player.NETWORK_LOADING
+      && player.getAttribute('src')?.startsWith('/assets/voice/zahra/') ? player : null
+    stopSpeaking()
+    if (pending && playToken === token + 1) {
+      pending.removeAttribute('src')
+      pending.load()
+    }
+  }
 }
