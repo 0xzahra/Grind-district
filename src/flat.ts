@@ -17,6 +17,7 @@ import { publishProfile } from './share.ts'
 import { districtName } from './world.ts'
 import { GUIDE } from './guide.ts'
 import { installLayers } from './layers.ts'
+import { cityMentor } from './cityMentor.ts'
 import { practiceTarget } from './lessonLinks.ts'
 
 const WALK = 2.7
@@ -203,6 +204,8 @@ export async function startFlat(onReady: () => void): Promise<void> {
     travel: (title, enter) => travelFlat(title, enter),
     satMap: () => flatMap(),
   })
+
+  cityMentor(true)
 
   // Map rows, pins, feed links and "Walk to Campus" all travel by place name, as in the 3D city.
   function findFlatSpot(title: string): Spot | undefined {
