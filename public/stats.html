@@ -33,13 +33,13 @@ header{margin-bottom:22px}header .sub{font-size:15px;max-width:54ch}
 #funnel{margin-top:28px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:15px}
 #funnel summary{min-height:26px;font-weight:650;cursor:pointer}
 #funnel[open] summary{padding-bottom:10px;border-bottom:1px solid var(--line)}
-@media(max-width:365px){#credentials{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:440px){#credentials{grid-template-columns:repeat(2,minmax(0,1fr))}}
 h1{font-size:clamp(28px,6vw,52px);line-height:1.08;letter-spacing:-.04em;margin:4px 0 11px}h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:28px 0 10px;font-weight:600}
 .sub{color:var(--mute);margin:0 0 14px;font-size:13px}
 .hero{background:var(--hero);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
 .hero b{color:var(--green)}.hero p{margin:4px 0}
 .pick{display:flex;gap:6px;margin:12px 0 0}
-.pick button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.pick button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;min-height:44px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
 .pick button[aria-pressed=true]{background:var(--green);color:var(--selected);border-color:var(--green);font-weight:600}
 .step{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .step .bar{grid-column:1/-1;height:8px;background:var(--track);border-radius:6px;overflow:hidden}
@@ -63,16 +63,16 @@ th{color:var(--mute);font-weight:500}
 <main>
 <nav aria-label="City stats navigation"><a href="/">← Back to the city</a><button id="theme-toggle" type="button" hidden>Light mode</button></nav>
 <header><p class="kicker">Grind District · City stats</p><h1>Learning in Grind District</h1>
-<p class="sub">See how many courses players have passed, how many certificates were issued, and how many went on-chain.</p></header>
+<p class="sub">All-time city totals. A learner has passed at least one course. Certificates can stay off-chain.</p></header>
 <div class="tiles" id="credentials" aria-live="polite">Loading certificate totals…</div>
 <p class="note" id="source"></p>
 <p class="note"><a href="https://basescan.org/address/0xBEC44b497b5D4696644A5ad581804476CB20808f">View the Base certificate contract</a></p>
-<details id="funnel"><summary>First-session and retention detail</summary>
-<h2>Where do players leave?</h2>
-<p class="sub">Grind District · first sessions and returns · counts only, no names or wallets</p>
-<div class="hero" id="hero" role="status" aria-live="polite"><p>Choose a range to see first-session activity.</p></div>
+<details id="funnel"><summary>First visits · 7, 14 or 30 days</summary>
+<h2>How far did new players get?</h2>
+<p class="sub">Choose a period. The all-time totals above stay the same.</p>
 <div class="pick" id="pick"><button data-d="7">7 days</button><button data-d="14">14 days</button><button data-d="30">30 days</button></div>
 
+<div class="hero" id="hero" role="status" aria-live="polite" style="margin-top:12px"><p>Choose a range to see first-session activity.</p></div>
 <div id="funnel-results" hidden>
 <h2>First session, step by step</h2>
 <div id="steps"></div>
@@ -131,14 +131,15 @@ fetch('/api/track?op=stats').then(r => {
   const show = n => Number.isSafeInteger(n) && n >= 0 ? n.toLocaleString() : 'Unavailable'
   const counted = st.baseSource === 'rpc'
   const fallback = st.baseSource === 'events'
-  $('credentials').innerHTML = tile('Certificates issued', show(st.certificates)) +
-    tile(counted ? 'Base mints' : fallback ? 'Base mint events' : 'Base mints', show(counted || fallback ? st.mintsBase : undefined)) +
-    tile('Courses passed in synced saves', show(st.lessonsPassed))
-  $('source').textContent = 'All-time server certificates. Minting on Base is optional. ' +
+  $('credentials').innerHTML = tile('Registered players', show(st.registered)) +
+    tile('Courses passed in synced saves', show(st.lessonsPassed)) + tile('Certificates issued', show(st.certificates)) +
+    tile('Visitors · browsers', show(st.visitorsAll)) + tile('Learners', show(st.learners)) +
+    tile(counted ? 'Base mints' : fallback ? 'Base mint events' : 'Base mints', show(counted || fallback ? st.mintsBase : undefined))
+  const live = st.source === 'live-public' ? 'Public live city totals, not test activity. Checked ' + new Date(st.checkedAt).toLocaleString() + '. ' : ''
+  $('source').textContent = live + 'Issued certificates are server records. ' +
     (counted ? 'Mints come from contract supply.' : fallback ? 'Contract supply unavailable. Showing recorded events, which can miss or repeat mints.' : 'Contract supply unavailable.')
 }).catch(() => {
-  $('credentials').innerHTML = tile('Certificates issued', 'Unavailable') + tile('Base mints', 'Unavailable') +
-    tile('Courses passed in synced saves', 'Unavailable')
+  $('credentials').textContent = 'City totals unavailable.'
   $('source').textContent = 'These totals could not be loaded. Unavailable does not mean zero. Refresh to try again.'
 })
 let days = 14
@@ -168,7 +169,25 @@ async function load() {
     }
     d = await r.json()
     if (id !== loadId) return
-    if (!Array.isArray(d?.steps) || !Array.isArray(d.lessonLeaves) || !Array.isArray(d.cohorts) || !d.retention?.signedUp || !d.proof || !d.topups || !Number.isSafeInteger(d.firstSessions)) throw new Error('Incomplete result')
+    if (d?.source === 'live-public') {
+      // The public snapshot has no cohort, payment, source or course rows.
+      const fmt = n => n === '<5' ? n : Number.isSafeInteger(n) && n >= 0 ? n.toLocaleString() : null
+      const time = new Date(d.generatedAt)
+      const stages = [
+        ['First sessions', fmt(d.firstSessions)],
+        ['Entered the city', fmt(d.reached?.enter_city)],
+        ['Started a lesson', fmt(d.reached?.lesson_start)],
+        ['Passed a lesson', fmt(d.reached?.lesson_complete)],
+        ['Reached CV or certificate', fmt(d.reached?.cv_seen)],
+      ]
+      if (d.windowDays !== selected || !Number.isFinite(time.valueOf()) || stages.some(([,value]) => value == null)) throw Error('Incomplete live summary')
+      $('hero').innerHTML = `<p><b>Live city · last ${selected} days</b></p>` +
+        stages.map(([label, value]) => `<div class="step"><span>${label}</span><strong class="num">${esc(value)}</strong></div>`).join('') +
+        '<p class="note">Each browser counts once at its furthest step and all earlier steps. These are estimates of progress, not separate actions. Counts below five are grouped unless zero.</p>' +
+        `<p class="note">Public live report, not test activity. Generated ${esc(time.toLocaleString())}.</p>`
+      return
+    }
+    if (d?.windowDays !== selected || !Array.isArray(d?.steps) || !Array.isArray(d.lessonLeaves) || !Array.isArray(d.cohorts) || !d.retention?.signedUp || !d.proof || !d.topups || !Number.isSafeInteger(d.firstSessions)) throw new Error('Incomplete result')
   } catch {
     if (id !== loadId) return
     $('hero').innerHTML = '<p class="err">The data source couldn’t load this range. Select a range to try again. Unavailable does not mean zero.</p>'
@@ -199,7 +218,7 @@ async function load() {
   const nrow = (r) => `<tr><td>${esc(r.label)}</td><td>${r.visitors}</td><td>${r.signedUp}</td><td>${r.learned}</td></tr>`
   $('src').querySelector('tbody').innerHTML = np.bySource.length ? np.bySource.map(nrow).join('') : noRows(4, 'No new-player sources were recorded in this range.')
   $('byday').querySelector('tbody').innerHTML = np.byDay.length ? np.byDay.map(nrow).join('') : noRows(4, 'No daily breakdown was returned for this range.')
-  $('proof').innerHTML = tile('Certificates shared', p.certShares) + tile('CVs shared', p.cvShares) + tile('Certificate pages opened', p.certViews) + tile('CV pages opened', p.cvViews) + tile('Certificates minted', p.mints)
+  $('proof').innerHTML = tile('Certificates shared', p.certShares) + tile('CVs shared', p.cvShares) + tile('Certificate pages opened', p.certViews) + tile('CV pages opened', p.cvViews) + tile('Recorded mint events', p.mints)
   const t = d.topups
   $('tops').innerHTML = tile('Payments', t.payments) + tile('Players who topped up', t.payers) + tile('Total (USD)', `$${t.usd.toFixed(2)}`) + tile('Played again on a later day', t.payersBack == null ? '—' : t.payersBack) + tile('Top-up screen opened', t.attempts)
   $('gen').textContent = `Updated ${new Date(d.generatedAt).toLocaleString()}. Shares, page views, mints and top-up screen opens are for the last ${d.windowDays} days; payments are all time.`

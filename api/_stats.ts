@@ -53,7 +53,7 @@ type Cache<T> = { at: number; value: T }
 let statsCache: Cache<PublicStats> | null = null
 let mintCache: Cache<{ base: number; near: number; network: 'testnet' | 'mainnet'; baseSource: 'rpc' | 'events' | 'unavailable'; from: 'rpc' | 'events' }> | null = null
 let privyCache: Cache<{ users: number; wallets: number; game: number; own: number } | null> | null = null
-type Learning = { learners: number; lessonsPassed: number; certificates?: number; returning7d: number }
+type Learning = Pick<PublicStats, 'learners' | 'lessonsPassed' | 'certificates' | 'returning7d'>
 let learnCache: Cache<Learning | null> | null = null
 
 /** Learning numbers from the synced saves, the certificate records and the visit events. Cached five minutes. */
@@ -61,9 +61,9 @@ async function learningStats(db: SupabaseClient): Promise<Learning | null> {
   if (learnCache && Date.now() - learnCache.at < SLOW_TTL_MS) return learnCache.value
   // Three small reads (one row per player, plus a count), so this answers well inside the stats call.
   const [saves, certs, players] = await Promise.all([
-    db.from('player_progress').select('privy_user_id, updated_at, skills:save->skills').limit(10000),
+    db.from('player_progress').select('privy_user_id, updated_at, skills:save->skills', { count: 'exact' }).limit(10000),
     db.from('certificates').select('cert_id', { count: 'exact', head: true }),
-    db.from('players').select('privy_user_id, created_at').limit(10000),
+    db.from('players').select('privy_user_id, created_at', { count: 'exact' }).limit(10000),
   ])
   if (saves.error && certs.error) { learnCache = { at: Date.now(), value: null }; return null }
   const joined = new Map<string, number>()
@@ -77,7 +77,14 @@ async function learningStats(db: SupabaseClient): Promise<Learning | null> {
     const seen = Date.parse(String(row.updated_at ?? '')), made = joined.get(String(row.privy_user_id ?? ''))
     if (Number.isFinite(seen) && made !== undefined && seen >= weekAgo && lagosDayStart(seen) !== lagosDayStart(made)) returning7d += 1
   }
-  const value = { learners, lessonsPassed, ...(certs.error || certs.count == null ? {} : { certificates: certs.count }), returning7d }
+  // A missing or server-truncated query is not a measured zero.
+  const saved = !saves.error && saves.data && saves.data.length === saves.count
+  const joinedAll = !players.error && players.data && players.data.length === players.count
+  const value: Learning = {
+    ...(saved ? { learners, lessonsPassed } : {}),
+    ...(certs.error || certs.count == null ? {} : { certificates: certs.count }),
+    ...(saved && joinedAll ? { returning7d } : {}),
+  }
   learnCache = { at: Date.now(), value }
   return value
 }
@@ -179,21 +186,16 @@ async function uniqueActiveToday(db: SupabaseClient, since: string): Promise<num
 }
 
 async function mintEventsByChain(db: SupabaseClient): Promise<{ base: number; near: number; available: boolean }> {
-  const r = await db.from('events').select('props').eq('name', 'cert_minted').limit(5000)
-  let base = 0, near = 0
-  for (const row of r.data ?? []) {
-    const chain = String((row as { props?: { chain?: string } }).props?.chain ?? '')
-    if (chain === 'base') base += 1
-    else if (chain === 'near') near += 1
-  }
-  return { base, near, available: !r.error && !!r.data }
+  const events = (chain: string) => db.from('events').select('id', { count: 'exact', head: true }).eq('name', 'cert_minted').eq('props->>chain', chain)
+  const [base, near] = await Promise.all([events('base'), events('near')])
+  return { base: base.count ?? 0, near: near.count ?? 0, available: !base.error && base.count != null }
 }
 
 async function timeout<T>(p: Promise<T>, ms: number): Promise<T | null> {
   return Promise.race([p, new Promise<null>((resolve) => setTimeout(() => resolve(null), ms))])
 }
 
-async function baseTotalSupply(contract: string): Promise<number | null> {
+export async function baseTotalSupply(contract: string): Promise<number | null> {
   try {
     const r = await timeout(fetch('https://mainnet.base.org', {
       method: 'POST',
@@ -202,9 +204,9 @@ async function baseTotalSupply(contract: string): Promise<number | null> {
     }), FETCH_MS)
     if (!r || !r.ok) return null
     const j = await r.json() as { result?: string }
-    if (!j.result || j.result === '0x') return null
+    if (typeof j.result !== 'string' || !/^0x[0-9a-f]{64}$/i.test(j.result)) return null
     const n = Number(BigInt(j.result))
-    return Number.isFinite(n) ? n : null
+    return Number.isSafeInteger(n) && n >= 0 ? n : null
   } catch {
     return null
   }
@@ -212,7 +214,7 @@ async function baseTotalSupply(contract: string): Promise<number | null> {
 
 async function nearTotalSupply(contract: string): Promise<number | null> {
   try {
-    const r = await timeout(fetch('https://rpc.testnet.near.org', {
+    const r = await timeout(fetch(contract.endsWith('.testnet') ? 'https://rpc.testnet.near.org' : 'https://rpc.mainnet.near.org', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ jsonrpc: '2.0', id: 'gd', method: 'query', params: { request_type: 'call_function', finality: 'final', account_id: contract, method_name: 'nft_total_supply', args_base64: 'e30=' } }),
@@ -222,7 +224,7 @@ async function nearTotalSupply(contract: string): Promise<number | null> {
     const bytes = j.result?.result
     if (!bytes?.length) return null
     const n = Number(JSON.parse(Buffer.from(bytes).toString('utf8')))
-    return Number.isFinite(n) ? n : null
+    return Number.isSafeInteger(n) && n >= 0 ? n : null
   } catch {
     return null
   }
@@ -232,7 +234,7 @@ async function chainMints(db: SupabaseClient): Promise<{ base: number; near: num
   if (mintCache && Date.now() - mintCache.at < SLOW_TTL_MS) return mintCache.value
   const baseAddr = (process.env.VITE_CERT_NFT_BASE ?? '').trim()
   const nearId = (process.env.VITE_CERT_NFT_NEAR ?? '').trim()
-  const network: 'testnet' | 'mainnet' = nearId.endsWith('.near') ? 'mainnet' : 'testnet'
+  const network: 'testnet' | 'mainnet' = !nearId || nearId.endsWith('.testnet') ? 'testnet' : 'mainnet'
   const [rpcBase, rpcNear, ev] = await Promise.all([
     baseAddr ? baseTotalSupply(baseAddr) : Promise.resolve(null),
     nearId ? nearTotalSupply(nearId) : Promise.resolve(null),

@@ -1,5 +1,5 @@
 import { SKILL_META, type SkillId } from './logic.ts'
-import { getSave } from './state.ts'
+import { getSave, slotKey } from './state.ts'
 import { shareLink, shareOrCopy, profileLink, publishProfile } from './share.ts'
 import { track } from './track.ts'
 import { step as journeyStep } from './journey.ts'
@@ -16,10 +16,10 @@ import '@fontsource/archivo-black/index.css'
 // Issue snapshot per course (time of first issue) so a certificate stays stable on this device.
 // The real certificate is the server record (see serverCert); this only paints it before that answers.
 // Device-local (localStorage), not part of the save. The pass time comes from the save's activity log when present.
-const SNAP_KEY = 'gd.certs.v1'
+const snapKey = () => slotKey() + '.certs.v2'
 type Snap = { at: number }
-const readSnaps = (): Record<string, Snap> => { try { return JSON.parse(localStorage.getItem(SNAP_KEY) || '{}') as Record<string, Snap> } catch { return {} } }
-const writeSnap = (course: string, s: Snap) => { try { localStorage.setItem(SNAP_KEY, JSON.stringify({ ...readSnaps(), [course]: s })) } catch { /* private mode */ } }
+const readSnaps = (): Record<string, Snap> => { try { return JSON.parse(localStorage.getItem(snapKey()) || '{}') as Record<string, Snap> } catch { return {} } }
+const writeSnap = (course: string, s: Snap) => { try { localStorage.setItem(snapKey(), JSON.stringify({ ...readSnaps(), [course]: s })) } catch { /* private mode */ } }
 
 /** The certificate's fields for a passed course (stable after first issue on this device). */
 export function certData(course: SkillId): CertData {
@@ -74,9 +74,11 @@ export async function openCertificate(course: SkillId, opts: { first?: boolean; 
   dlg.className = 'wallet-dlg cert-dlg'
   dlg.setAttribute('role', 'dialog')
   dlg.setAttribute('aria-label', 'Certificate')
+  const owner = getSave()
   let data = certData(course)
   let id = encodeCertId(data)
   const canvas = await paintCertificate(course, data)
+  if (getSave() !== owner) return
   canvas.style.width = '100%'
   canvas.style.height = 'auto'
   canvas.style.borderRadius = '8px'
@@ -97,7 +99,6 @@ export async function openCertificate(course: SkillId, opts: { first?: boolean; 
   show()
   // The share link names the server's record of this certificate; it is fetched (issued on first ask) here.
   let link = ''
-  const owner = getSave()
   const fetchServer = async () => {
     if (getSave() !== owner) { dlg.remove(); return }
     share.disabled = true
@@ -108,9 +109,9 @@ export async function openCertificate(course: SkillId, opts: { first?: boolean; 
     } else {
       await import('./certMint.ts').then(m => m.pendingLesson(course)?.()).catch(() => false)
     }
-    if (!dlg.isConnected) return
+    if (!dlg.isConnected || getSave() !== owner) { dlg.remove(); return }
     const r = await import('./certMint.ts').then((m) => m.serverCert(course, id)).catch(() => ({ error: 'Could not reach Grind District' }))
-    if (!dlg.isConnected) return
+    if (!dlg.isConnected || getSave() !== owner) { dlg.remove(); return }
     share.disabled = false
     if ('certId' in r) {
       if (r.certId !== id) {
@@ -118,6 +119,9 @@ export async function openCertificate(course: SkillId, opts: { first?: boolean; 
         const d = decodeCertId(r.certId)
         if (d) { data = d; id = r.certId; await paintCertificate(course, data).then((c) => canvas.getContext('2d')!.drawImage(c, 0, 0)).catch(() => null); show() }
       }
+      if (!dlg.isConnected || getSave() !== owner) { dlg.remove(); return }
+      share.onclick = onShare
+      share.title = ''
       link = shareLink(`/cert/${r.serial || id}`, 'cert', getSave().username)
       share.textContent = 'Share certificate'
     } else if ('exam' in r && r.exam) {
@@ -140,6 +144,7 @@ export async function openCertificate(course: SkillId, opts: { first?: boolean; 
     void import('./certMint.ts').then((m) => m.renderMint(mint, course, id)).catch(() => { mint.textContent = '' })
   }
   const onShare = async () => {
+    if (getSave() !== owner) { dlg.remove(); return }
     if (!link) return void fetchServer()
     const r = await shareOrCopy(`${SKILL_META[course].title} certificate`, link, 'cert')
     if (r !== 'failed') track('cert_shared', { course })

@@ -41,12 +41,14 @@ export function lessonAnswers(questions: Paper['questions'], picks: readonly (nu
 }
 
 export async function verifyLesson(course: SkillId, questions: Paper['questions'], picks: readonly (number | null)[], post: Post, practice?: Attempt) {
+  const account = keyFor(course)
   const paper = await post('cert-exam', { course })
+  if (account !== keyFor(course)) return false
   if (!paper.ok || typeof paper.j.token !== 'string' || !Array.isArray(paper.j.questions)) return false
   const answers = lessonAnswers(questions, picks, paper.j.questions)
   if (!answers) return false
   const grade = await post('cert-grade', { course, token: paper.j.token, answers, practice })
-  if (!grade.ok || !grade.j.passed || typeof grade.j.ticket !== 'string') return false
+  if (account !== keyFor(course) || !grade.ok || !grade.j.passed || typeof grade.j.ticket !== 'string') return false
   rememberPass(course, grade.j.ticket)
   return true
 }
@@ -57,6 +59,7 @@ export function rememberPass(course: SkillId, ticket: string) {
 
 /** Run the exam. Resolves with a pass ticket, or null if the player closes it or does not pass. */
 export async function takeExam(course: SkillId, post: Post): Promise<string | null> {
+  const account = keyFor(course)
   const ready = heldTicket(course)
   if (ready) return ready
   const practice = practical(course) ? await import('./practiceLab.ts').then(m => m.runLab(course)) : null
@@ -123,8 +126,10 @@ export async function takeExam(course: SkillId, post: Post): Promise<string | nu
       const submit = async () => {
         window.clearInterval(timer)
         say('Grading on the server…')
+        if (account !== keyFor(course)) return finish(null)
         const r = await post('cert-grade', { course, token: paper.token, answers: picks, practice }).catch(() => null)
         if (!r?.ok) return say(String(r?.j.error ?? 'Could not reach Grind District. Your answers were not graded.'), key('New paper', 'cx-go', () => void start()))
+        if (account !== keyFor(course)) return finish(null)
         const g = r.j as { score: number; of: number; passMark: number; passed: boolean; missed: number[]; ticket?: string }
         if (g.passed && g.ticket) {
           rememberPass(course, g.ticket)

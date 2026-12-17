@@ -1,5 +1,6 @@
 // Online pill stats: public counts only, honest empty history, and the API event allowlist.
-import { formatStatsRows, isPublicStats, type PublicStats } from '../src/statsPanel.ts'
+import { previewTotals, previewJourney } from '../api/_previewStats.ts'
+import { statsCard, statsCaption, formatStatsRows, isPublicStats, type PublicStats } from '../src/statsPanel.ts'
 import { STATS_EVENT_NAMES, lagosDayStart, publicEventProps } from '../api/_stats.ts'
 
 const sample: PublicStats = {
@@ -76,3 +77,46 @@ check(visit.src === 'invite' && visit.utm_source === 'x', 'existing attribution 
 
 console.log('ok - city stats panel, allowlist and Lagos day')
 
+
+// Public reports may be read in a preview, never copied wholesale.
+const previousEnv = process.env.VERCEL_ENV
+const originalFetch = globalThis.fetch
+try {
+  let calls = 0
+  let status = 200
+  let range = 14
+  let supply = '0x' + '0'.repeat(64)
+  globalThis.fetch = async (url, options) => {
+    calls++
+    if (url === 'https://mainnet.base.org') return Response.json({ result: supply })
+    check(options?.credentials === 'omit' && !options?.headers && options.redirect === 'error', 'no caller credentials or redirects')
+    if (url === 'https://www.grinddistrict.app/api/track?op=stats') return Response.json({ ...sample, certificates: 5, extra: 'private', learners: -3 })
+    check(url === 'https://www.grinddistrict.app/api/track?op=funnel&days=14', 'only fixed aggregate endpoint')
+    return Response.json({
+      windowDays: range, generatedAt: '2026-12-01T02:00:00Z', firstSessions: 12, topups: { payments: 17 },
+      steps: ['enter_city', 'lesson_start', 'lesson_complete', 'cv_seen'].map((id, i) => ({ id, label: 'private', reached: [10, 5, 2, 0][i] })),
+    }, { status })
+  }
+  process.env.VERCEL_ENV = 'production'
+  check(await previewJourney(14) === null && await previewTotals() === null && calls === 0, 'production never uses preview relay')
+  process.env.VERCEL_ENV = 'preview'
+  check(await previewJourney(21) === null && calls === 0, 'no arbitrary range requests')
+  const snapshot = await previewJourney(14)
+  check(snapshot?.windowDays === 14 && snapshot.firstSessions === 12 && snapshot.reached.lesson_complete === '<5' && snapshot.reached.cv_seen === 0, 'aggregate, suppressed small counts and real zero')
+  check(!/private|topups/.test(JSON.stringify(snapshot)), 'private fields cannot escape')
+  const totals = await previewTotals()
+  check(totals?.certificates === 5 && totals.learners === undefined && totals.source === 'live-public' && totals.baseSource === 'rpc' && totals.mintsBase === 0 && !('extra' in totals), 'only valid public counters and independently checked supply')
+  supply = '0x'
+  const noChain = await previewTotals()
+  check(noChain?.baseSource === 'unavailable' && !statsCaption(noChain).short.includes('0 certificates minted'), 'an unavailable chain is not zero')
+  check(statsCard(noChain, 0).hero[1].value === '—', 'a missing course total is not zero')
+  range = 7
+  check(await previewJourney(14) === null, 'reject a mismatched upstream range')
+  status = 401
+  check(await previewJourney(14) === null, 'a restricted report stays unavailable')
+} finally {
+  globalThis.fetch = originalFetch
+  if (previousEnv === undefined) delete process.env.VERCEL_ENV
+  else process.env.VERCEL_ENV = previousEnv
+}
+console.log('ok - public preview projections, scope, source labels and missing data')

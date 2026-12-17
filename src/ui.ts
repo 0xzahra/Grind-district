@@ -1909,6 +1909,9 @@ export function mountUi(
           ...farPlaceRows(button, (p) => hooks.goFar?.(p.area, p.at, p.title)),
         ]
         const card = renderSimple('City map', [
+          ...(document.body.classList.contains('city-guided')
+            ? [button('Go to Campus', 'primary', () => hooks.travel?.('Campus', false))]
+            : []),
           ...travelPicker(),
           tools, nodes[0]!, nodes[1]!, shortcuts, empty,
         ])

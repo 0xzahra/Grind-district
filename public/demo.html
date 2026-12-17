@@ -2,71 +2,35 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="dark">
-<title>Grind District demo · Explore the 3D city</title>
-<meta name="description" content="Learn how to move, look around, use the map, enter places and find things to do in Grind District. Try the controls, then enter the city as a guest.">
+<meta name="color-scheme" content="dark light">
+<title>Grind District · Tour the 3D city with Zahra</title>
+<meta name="description" content="Walk the streets, turn the camera, use the map and find Campus. Play in your browser as a guest.">
 <link rel="canonical" href="https://www.grinddistrict.app/demo">
-<meta property="og:title" content="How to play Grind District">
-<meta property="og:description" content="Practise the controls and find your way around the city.">
+<meta property="og:url" content="https://www.grinddistrict.app/demo">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Grind District · Tour the 3D city with Zahra">
+<meta property="og:description" content="Walk the streets and find Campus. Try a job or take your first lesson. No wallet needed to start.">
 <meta property="og:image" content="https://www.grinddistrict.app/og-image-v4.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://www.grinddistrict.app/og-image-v4.png">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="stylesheet" href="/demo/city-tour.css">
-<script type="module" src="/demo/city-tour.js"></script>
+<script src="/demo/city-tour.js" defer></script>
 </head><body>
-<header class="bar">
-  <a class="brand" href="/?src=demo" aria-label="Grind District home"><img src="/brand/logo-new.webp" width="733" height="453" alt="Grind District"></a>
-  <a class="pill" href="/?src=demo">Skip tour</a>
-</header>
-<main class="layout">
-  <section class="start-city" aria-labelledby="demo-start">
-    <img src="/demo/plaza.webp" alt="The Campus beacon and movement stick in the 3D city" width="390" height="844" fetchpriority="high">
-    <div>
-      <p class="kicker">BUILD. EARN. OWN.</p>
-      <h1 id="demo-start">Meet Zahra in the city</h1>
-      <p>Walk through the plaza, find Campus and try a short lesson. Pass the checks to start your CV.</p>
-      <a class="pill primary" href="/?src=demo&amp;tour=zahra">Start the 3D tour →</a>
-      <a class="pill" href="/?lesson=internet&amp;src=demo&amp;guided=1">Try the first lesson</a>
-      <p class="practice-note">No wallet required. Trades use play money. There’s no token payout.</p>
-      <a class="jump" href="#practice">Practise the controls without 3D ↓</a>
-    </div>
+<header><a href="/?src=demo" aria-label="Grind District home"><img src="/brand/logo-new.webp" width="733" height="453" alt="Grind District"></a>
+<a href="/?src=demo">Skip tour</a></header>
+<main>
+  <div class="plaza"><img src="/demo/plaza.webp" alt="A player at the Grind Ring kiosk, facing the gold Campus beacon" width="390" height="844" fetchpriority="high"></div>
+  <section>
+    <small>CITY TOUR · WITH ZAHRA</small>
+    <h1>Meet me in <br>the plaza.</h1>
+    <p>Take the controls. Walk past Grind Ring, turn the camera and use the city map to find Campus.</p>
+    <a class="primary" href="/?src=demo&amp;tour=zahra">Start the 3D tour <span aria-hidden="true">→</span></a>
+    <a class="lesson" href="/?lesson=internet&amp;src=demo&amp;guided=1">Try the first lesson</a>
+    <p class="note">No wallet needed. Play money only. The full city uses WebGL 2.</p>
+    <a class="guide" href="/how-it-works">Read the controls guide</a>
   </section>
-  <details class="practice" id="practice">
-    <summary>Controls guide · seven short steps</summary>
-  <nav class="steps" aria-label="Tour steps" id="steps"></nav>
-  <section class="stage" aria-label="Grind District interactive city tour">
-    <div class="visual">
-      <div class="visual-head"><b>Practice board</b><span id="board-mode">City orientation</span></div>
-      <div class="map-scroll">
-        <div id="board" class="board" role="group" aria-label="Illustrated practice map. Use the direction buttons or arrow keys." tabindex="0">
-          <span class="park" aria-hidden="true"></span>
-          <span class="plaza pin" style="--x:50%;--y:68%" aria-hidden="true">Plaza</span>
-          <span class="pin" data-pin="campus" style="--x:50%;--y:26%" aria-hidden="true">Campus</span>
-          <span class="pin" data-pin="mcgrind" style="--x:23%;--y:42%" aria-hidden="true">McGrind</span>
-          <span class="pin" data-pin="gallery" style="--x:25%;--y:81%" aria-hidden="true">Chain Gallery</span>
-          <span class="pin" data-pin="bounties" style="--x:77%;--y:51%" aria-hidden="true">Influencer row</span>
-          <span class="north" aria-hidden="true">N ↑</span>
-          <div class="inside" aria-hidden="true"><b id="room-name"></b><span>Inside a location</span></div>
-          <span id="walker" class="walker" aria-hidden="true"><i></i></span>
-        </div>
-      </div>
-      <p id="status" class="status" role="status" aria-live="polite">You’re at the Plaza, the city centre.</p>
-      <div id="controls" class="controls"></div>
-      <p class="provenance">Illustrated control rehearsal, not a recording or an exact city map. Actions here don’t affect your game.</p>
-    </div>
-    <div class="side">
-      <p class="kicker" id="kicker">CITY FIELD GUIDE · 1 / 7</p>
-      <h2 id="title" tabindex="-1">Find your feet in Grind District</h2>
-      <p class="intro" id="intro"></p>
-      <ul class="details" id="details"></ul>
-      <div class="nav">
-        <button id="back" type="button">Back</button>
-        <button id="next" class="primary" type="button">Next step →</button>
-        <a id="play" class="pill primary" href="/?src=demo" hidden>Enter the city as a guest</a>
-      </div>
-    </div>
-  </section>
-  </details>
-  <noscript><p><a href="/?src=demo">Open the real game</a> or <a href="/how-it-works">read the controls guide</a>. The practice board needs JavaScript.</p></noscript>
 </main>
-<footer><a href="/how-it-works">How it works</a><span>Grind District · Free browser game</span></footer>
 </body></html>

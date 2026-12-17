@@ -43,6 +43,8 @@ import { createDrone, releaseDrone, spinDrone } from './drones.ts'
 import { tagPlayer } from './player.ts'
 import { assetUrl } from './assets.ts'
 import { startFlat } from './flat.ts'
+import { startCityTour } from './cityTour.ts'
+import './cityTour.css'
 import { createInput } from './input.ts'
 import { money, decodeShare, rankFor, seasonAt, wearsPlate, type DroneId, type Graphics, type SkillId } from './logic.ts'
 import { drawMinimap, bakeSatellite, satelliteUrl } from './minimap.ts'
@@ -244,8 +246,11 @@ export async function startCity(onReveal: () => void, onFail: (error: unknown) =
   // Count the opened invite link for the friend who shared it, and give an invited player their welcome gift.
   void import('./referrals.ts').then((m) => { m.recordInviteOpen(); window.addEventListener('gd:revealed', () => window.setTimeout(() => void m.checkInviteGift((t) => ui.toast(t)), 5000), { once: true }) })
   performance.mark('gd:city-start')
+  const guidedCity = new URLSearchParams(location.search).get('tour') === 'zahra'
+  let guide: ReturnType<typeof startCityTour> | undefined
   const renderer = createRenderer(canvas)
   if (!renderer) {
+    if (guidedCity) throw new Error('WebGL 2 is unavailable for the city tour')
     await startFlat(onReveal)
     return
   }
@@ -831,11 +836,7 @@ const apiAgents = createRemoteAgents(scene)
     }
     tryNow()
   }
-  window.addEventListener('gd:tour', () => startTour(true))
-  if (new URLSearchParams(location.search).get('tour') === 'zahra') {
-    // Wait until the menu has yielded to the actual WebGL view.
-    window.setTimeout(() => startTour(true), 350)
-  }
+  window.addEventListener('gd:tour', () => { guide?.stop(); startTour(true) })
   window.addEventListener('gd:mouselook', (e) => ui.toast((e as CustomEvent<boolean>).detail ? 'Mouse look on. Move the mouse to turn. Press C or Esc to stop.' : 'Mouse look off.'))
   // Grind Park photo booth: four shots of the player from different angles, made into a strip (photoBooth.ts).
   window.addEventListener('gd:photobooth', () => {
@@ -902,7 +903,7 @@ const apiAgents = createRemoteAgents(scene)
     }
     // On foot in the city, with Cab or Premium chosen on the map: a car comes and drives you there.
     const by = (() => { try { return localStorage.getItem('gd.travelBy') } catch { return null } })()
-    if ((by === 'cab' || by === 'premium') && !ride?.driving && !interiors.inside && !homes?.inside && !metro?.riding && inCity && Math.hypot(dest.x - pos.x, dest.z - pos.z) > 12) {
+    if (!(guide && spot.id === 'learn') && (by === 'cab' || by === 'premium') && !ride?.driving && !interiors.inside && !homes?.inside && !metro?.riding && inCity && Math.hypot(dest.x - pos.x, dest.z - pos.z) > 12) {
       void callCab(spot, dest, by, then).then((ok) => {
         if (ok) return
         const distance = Math.hypot(dest.x - pos.x, dest.z - pos.z)
@@ -3817,10 +3818,11 @@ const apiAgents = createRemoteAgents(scene)
       if (!needsFirstCourse()) scene.remove(firstMarker, groundArrow)
       else if (firstMarker.visible && !walkTrip) {
         const near = Math.hypot(pos.x, pos.z + 40.4) < 3.2 || Math.hypot(pos.x - ada.position.x, pos.z - ada.position.z) < 2.4
-        if (near && !firstOpened && !ui.isOpen() && !mentor.dismissed()) { firstOpened = true; mentor.start(nextMission() ?? 'internet') }
+        if (!guide && near && !firstOpened && !ui.isOpen() && !mentor.dismissed()) { firstOpened = true; mentor.start(nextMission() ?? 'internet') }
         else if (!near && Math.hypot(pos.x, pos.z + 40.4) > 6) firstOpened = false
       }
     }
+    if (guide && !paused) guide.observe(pos.x, pos.z, frame.lookX, frame.lookY, Math.hypot(pos.x, pos.z + 40.4) < 5)
     tickTvs(dt, pos.x, pos.z, camera)
     tickWater(dt, camera)
     if (follower && droneCam) {
@@ -4291,7 +4293,19 @@ const apiAgents = createRemoteAgents(scene)
           history.replaceState(null, '', `${location.pathname}${location.search}`)
           if (shared) ui.open('shared', { shared })
         }
-        // The guided tour is available on request from Zahra, without interrupting movement.
+        // Only after the first frame of the actual world. Do not pause input or replace its camera.
+        if (guidedCity) guide = startCityTour({
+          touch: touchQuery.matches, x: pos.x, z: pos.z,
+          openMap: () => ui.open('city'),
+          openLesson: () => ui.open('learn', { course: 'internet' }),
+          finish: () => {
+            guide = undefined
+            firstOpened = Math.hypot(pos.x, pos.z + 40.4) < 5
+            const url = new URL(location.href)
+            url.searchParams.delete('tour')
+            history.replaceState(history.state, '', url)
+          },
+        })
         // Birthday and holiday greetings (each once a day), after the city has settled.
         window.setTimeout(() => void Promise.all([import('./calendar.ts'), import('./notify.ts')]).then(([c, n]) => c.celebrateToday((m) => ui.toast(m), (title, body, key) => n.notify(title, body, key))), tourSeen() ? 5000 : 60000)
       }

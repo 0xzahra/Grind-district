@@ -1,6 +1,8 @@
 // Public, counts-only rows for the Online pill card. No names, emails, or wallet addresses.
 
 export type PublicStats = {
+  source?: 'live-public'
+  checkedAt?: string
   registered: number
   signups: number
   signIns: number
@@ -39,20 +41,20 @@ export function isPublicStats(v: unknown): v is PublicStats {
     'registered', 'signups', 'signIns', 'activeToday', 'agentsRegistered', 'agentsOnline',
     'mintsBase', 'mintsNear', 'walletConnections', 'cloudSaves', 'cloudSavesToday', 'logouts', 'deletions',
   ]
-  if (!nums.every((k) => typeof o[k] === 'number' && Number.isFinite(o[k]))) return false
+  if (!nums.every((k) => typeof o[k] === 'number' && Number.isSafeInteger(o[k]) && Number(o[k]) >= 0)) return false
   if (o.mintsNearNetwork !== 'testnet' && o.mintsNearNetwork !== 'mainnet') return false
   if (o.walletsFrom !== 'privy' && o.walletsFrom !== 'events' && o.walletsFrom !== 'none') return false
   return true
 }
 
-const n = (v: number | undefined) => String(Math.max(0, Math.round(Number(v) || 0)))
+const n = (v: number | undefined) => v == null ? '—' : String(Math.max(0, Math.round(Number(v) || 0)))
 
 /** Build the card’s lines. Online now is passed from live presence, not the API. */
 export function formatStatsRows(st: PublicStats | null, onlineNow: number): StatRow[] {
   // Visitors, all time leads (it is the number on the pill); Online now is who is in the city this minute.
   const rows: StatRow[] = [{ kind: 'title', label: 'City stats' }]
   if (st && typeof st.visitorsAll === 'number') rows.push({ kind: 'row', label: 'Visitors, all time', value: n(st.visitorsAll) })
-  if (st) rows.push({ kind: 'row', label: 'Active today', value: n(Math.max(st.activeToday, onlineNow)) })
+  if (st) rows.push({ kind: 'row', label: 'Active today', value: n(st.source === 'live-public' ? st.activeToday : Math.max(st.activeToday, onlineNow)) })
   rows.push({ kind: 'row', label: 'Online now', value: n(onlineNow) })
   // Visitors: everyone who opens the game, signed up or not. "Today" starts at midnight Lagos time.
   if (st && typeof st.visitsToday === 'number') rows.push({ kind: 'row', label: 'Visits today (game opened)', value: n(st.visitsToday) })
@@ -75,7 +77,7 @@ export function formatStatsRows(st: PublicStats | null, onlineNow: number): Stat
     { kind: 'row', label: 'Sign-ins', value: n(st.signIns) },
     { kind: 'row', label: 'Agents registered', value: n(st.agentsRegistered) },
     { kind: 'row', label: 'Agents online', value: n(st.agentsOnline) },
-    { kind: 'row', label: 'Mints on Base', value: n(st.mintsBase) },
+    { kind: 'row', label: st.baseSource === 'events' ? 'Base mint events' : 'Mints on Base', value: st.baseSource === 'unavailable' ? '—' : n(st.mintsBase) },
     { kind: 'row', label: nearLabel, value: n(st.mintsNear) },
     { kind: 'row', label: 'Wallet connections', value: n(st.walletConnections) },
     ...(typeof st.gameWallets === 'number' ? [
@@ -87,6 +89,7 @@ export function formatStatsRows(st: PublicStats | null, onlineNow: number): Stat
     { kind: 'row', label: 'Account deletions', value: n(st.deletions) },
   )
   const bits = ['Today counts from midnight Lagos time (WAT), so the day\'s numbers start low each morning. Active today is people who opened the game today; Visitors count each browser once.', 'Sign-ins, logouts and deletions count from this update onward.']
+  if (st.source === 'live-public') bits.unshift('Public live city totals, not test activity.' + (st.checkedAt ? ' Checked ' + new Date(st.checkedAt).toLocaleString() + '.' : ''))
   if (st.walletsFrom === 'privy') bits.push('Wallet connections use linked wallets from sign-in (historical). New browser-only connects are not added on top, so the same person is not counted twice. Most are game wallets the city makes by itself at sign-up, one per player, so they do not mean the player used crypto; own wallets are ones players connected themselves.')
   else if (st.walletsFrom === 'events') bits.push('Wallet connections count from this update (browser connects).')
   else bits.push('Wallet connections will show once a source is available.')
@@ -97,7 +100,7 @@ export function formatStatsRows(st: PublicStats | null, onlineNow: number): Stat
 export type StatTile = { label: string; value: string; sub?: string }
 export type StatCard = { online: string; hero: StatTile[]; sections: Array<{ title: string; kind?: 'chain'; tiles: StatTile[] }>; note: string | null }
 
-const kfmt = (v: number | undefined) => { const x = Math.max(0, Math.round(Number(v) || 0)); return x >= 10000 ? `${(x / 1000).toFixed(x >= 100000 ? 0 : 1)}k` : x.toLocaleString('en-US') }
+const kfmt = (v: number | undefined) => { if (v == null) return '—'; const x = Math.max(0, Math.round(Number(v) || 0)); return x >= 10000 ? `${(x / 1000).toFixed(x >= 100000 ? 0 : 1)}k` : x.toLocaleString('en-US') }
 
 /** The on-chain numbers said plainly: real-network mints apart from NEAR testnet practice mints, and the wallets the
  *  game makes at sign-up apart from wallets players connected themselves. Shared by the card, picture and caption. */
@@ -117,11 +120,11 @@ export function chainHonest(st: PublicStats): { minted: number; testMints: numbe
 export function statsCard(st: PublicStats | null, onlineNow: number): StatCard {
   const k = kfmt
   if (!st) return { online: k(onlineNow), hero: [], sections: [], note: 'The city\'s numbers could not load just now. They come back in a moment.' }
-  const hero: StatTile[] = [{ label: 'Players', value: k(st.registered) }, { label: 'Courses passed', value: k(st.lessonsPassed) }, { label: 'Certificates issued', value: k(st.certificates) }]
+  const hero: StatTile[] = [{ label: 'Registered players', value: k(st.registered) }, { label: 'Courses passed', value: k(st.lessonsPassed) }, { label: 'Certificates issued', value: k(st.certificates) }]
   const sections: StatCard['sections'] = []
   const city: StatTile[] = []
   if (typeof st.visitorsAll === 'number') city.push({ label: 'Visitors', value: k(st.visitorsAll), sub: 'all time' })
-  city.push({ label: 'Active today', value: k(Math.max(st.activeToday, onlineNow)) })
+  city.push({ label: 'Active today', value: k(st.source === 'live-public' ? st.activeToday : Math.max(st.activeToday, onlineNow)) })
   if (typeof st.visitsToday === 'number') city.push({ label: 'Visits today', value: k(st.visitsToday) })
   if (typeof st.newVisitorsToday === 'number') city.push({ label: 'New today', value: k(st.newVisitorsToday) })
   sections.push({ title: 'City', tiles: city })
@@ -150,9 +153,11 @@ export function statsCaption(st: PublicStats | null): { short: string; full: str
     return { short: `${t} Play free 👇`, full: `${t}\n\nPlay in your browser, no download:` }
   }
   const k = kfmt, h = chainHonest(st)
-  const players = `👥 ${k(st.registered)} players${typeof st.visitorsAll === 'number' ? ` · ${k(st.visitorsAll)} visitors` : ''}`
+  const players = `👥 ${k(st.registered)} registered players${typeof st.visitorsAll === 'number' ? ` · ${k(st.visitorsAll)} visitors` : ''}`
   const learn = `🎓 ${k(st.lessonsPassed)} courses passed · ${k(st.certificates)} certificates`
-  const chain = `⛓️ ${k(h.minted)} certificates minted on ${h.nearMain ? 'Base + NEAR' : 'Base'}${h.testMints ? ` (+${k(h.testMints)} on NEAR testnet)` : ''}${h.ownWallets ? ` · ${k(h.ownWallets)} players connected their own wallet` : ''}`
+  const mint = st.baseSource === 'unavailable' ? 'Base supply unavailable' : st.baseSource === 'events'
+    ? `${k(st.mintsBase)} recorded Base mint events` : `${k(h.minted)} certificates minted on ${h.nearMain ? 'Base + NEAR' : 'Base'}`
+  const chain = `⛓️ ${mint}${h.testMints ? ` (+${k(h.testMints)} on NEAR testnet)` : ''}${h.ownWallets ? ` · ${k(h.ownWallets)} players connected their own wallet` : ''}`
   const short = ['Grind District in numbers 📊', players, learn, chain, 'Learn Web3 free in a 3D city 👇'].join('\n')
   const full = [
     'Grind District in numbers 📊', '',

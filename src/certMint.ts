@@ -39,9 +39,17 @@ const ABI = [
 ] as const
 
 type Minted = { chain: 'base' | 'near'; tokenId: string; explorer: string; tx?: string }
-const MINT_KEY = 'gd.certs.mints'
-const mints = (): Record<string, Partial<Record<string, Minted>>> => { try { return JSON.parse(localStorage.getItem(MINT_KEY) || '{}') } catch { return {} } }
-const remember = (course: string, m: Minted) => { try { const all = mints(); all[course] = { ...all[course], [m.chain]: m }; localStorage.setItem(MINT_KEY, JSON.stringify(all)) } catch { /* private mode */ } }
+// A browser can be shared by several learners. The RPC, never a course-only
+// local cache, establishes ownership. Retain only a receipt link for a verified
+// token on this contract; accounts without a current match see no cached proof.
+const txKey = (ch: BaseLive, tokenId: bigint) => `gd.certs.tx:${ch.contract.toLowerCase()}:${tokenId}`
+const receipt = (ch: BaseLive, tokenId: bigint): string | undefined => {
+  try {
+    const hash = localStorage.getItem(txKey(ch, tokenId))
+    if (hash && /^0x[0-9a-f]{64}$/i.test(hash)) return hash
+  } catch { /* private browsing */ }
+  return undefined
+}
 
 async function baseTokenOf(ch: BaseLive, username: string, course: string): Promise<bigint> {
   const key = keccak256(encodeAbiParameters([{ type: 'string' }, { type: 'string' }], [username, course]))
@@ -192,17 +200,31 @@ export function renderMint(root: HTMLElement, course: SkillId, certId: string): 
     legacy.replaceChildren(document.createTextNode('Also minted earlier on NEAR (legacy, read-only): '), keyLink(m.explorer, `Token #${m.tokenId}`))
     legacy.hidden = false
   }
-  const savedNear = mints()[course]?.near
-  if (savedNear) showLegacy(savedNear)
-  else void nearLegacyToken(username, course).then((m) => { if (m) { remember(course, m); showLegacy(m) } }).catch(() => { /* legacy read is best effort */ })
+  void nearLegacyToken(username, course).then((m) => {
+    if (m && getSave().username === username) showLegacy(m)
+  }).catch(() => { /* legacy read is best effort */ })
 
+  let submitted: string | undefined
+  const confirmed = (id: bigint) => {
+    if (getSave().username !== username) return
+    const tx = submitted ?? receipt(ch, id)
+    if (submitted) {
+      // A submitted transaction can still fail. Only log the mint once
+      // the player's token is visible on Base, including a manual recheck.
+      const hash = submitted
+      submitted = undefined
+      try { localStorage.setItem(txKey(ch, id), hash) } catch { /* private browsing */ }
+      track('cert_minted', { course, chain: 'base' })
+    }
+    showMinted({ chain: 'base', tokenId: id.toString(), explorer: evmNftUrl(ch, ch.contract, id), tx })
+  }
   const show = async () => {
-    const saved = mints()[course]?.base
-    if (saved) return showMinted(saved)
     set('Checking Base…')
     try {
       const id = await baseTokenOf(ch, username, course)
-      if (id > 0n) { const m: Minted = { chain: 'base', tokenId: id.toString(), explorer: evmNftUrl(ch, ch.contract, id) }; remember(course, m); return showMinted(m) }
+      if (getSave().username !== username) return
+      if (id > 0n) return confirmed(id)
+      if (submitted) return set('Not confirmed yet. Check the transaction before trying again.', keyLink(evmTxUrl(ch, submitted), 'View transaction'), btn('Check again', () => void show()))
       const addr = gameWalletAddress()
       if (!addr) return set('Base minting uses your game wallet. Sign in with Google, X or email to create it, then come back.')
       return set(`Not minted yet. Mints to your game wallet ${addr.slice(0, 6)}…${addr.slice(-4)} on Base.`, btn('Mint on Base', () => void mint(addr)))
@@ -216,6 +238,7 @@ export function renderMint(root: HTMLElement, course: SkillId, certId: string): 
     if (heldTicket(course)) return true
     set('Checking your completed lesson…')
     const pass = await examPost('cert-renew', { course }).catch(() => null)
+    if (getSave().username !== username) return false
     if (pass?.ok && typeof pass.j.ticket === 'string') {
       rememberPass(course, pass.j.ticket)
       return true
@@ -234,17 +257,20 @@ export function renderMint(root: HTMLElement, course: SkillId, certId: string): 
   }
 
   const mint = async (addr: string) => {
-    if (!(await examFirst(() => void mint(addr)))) return
+    const sameWallet = () => getSave().username === username && gameWalletAddress() === addr && root.isConnected
+    if (!sameWallet() || !(await examFirst(() => void mint(addr))) || !sameWallet()) return
     set('Preparing your certificate…')
     try {
       const j = await voucher({ chain: 'base', course, certId, to: addr })
-      if (j.already) { const a = j.already as { tokenId: string; explorer: string }; const m: Minted = { chain: 'base', tokenId: a.tokenId, explorer: a.explorer }; remember(course, m); return showMinted(m) }
+      if (!sameWallet()) return
+      if (j.already) { const a = j.already as { tokenId: string; explorer: string }; const m: Minted = { chain: 'base', tokenId: a.tokenId, explorer: a.explorer }; return showMinted(m) }
       if (typeof j.certId === 'string') adoptCertId(course, j.certId)
       const v = j.voucher as Record<string, string>
       const call = encodeFunctionData({ abi: ABI, functionName: 'mint', args: [{ to: v.to as `0x${string}`, courseId: v.courseId, courseTitle: v.courseTitle, playerName: v.playerName, username: v.username, rank: v.rank, issuedAt: BigInt(v.issuedAt), issuedWat: v.issuedWat, serial: v.serial, certId: v.certId, deadline: BigInt(v.deadline) }, j.signature as `0x${string}`] })
       const data = withBuilderCode(call) // Base Builder Code on the end
       set('Confirm in your game wallet…')
       const { callFromGameWallet, WalletNeedsFunds } = await import('./privyWallet.ts')
+      if (!sameWallet()) return
       let hash: string
       try {
         ;({ hash } = await callFromGameWallet(String(j.contract), data, ch.chainId))
@@ -252,12 +278,12 @@ export function renderMint(root: HTMLElement, course: SkillId, certId: string): 
         if (e instanceof WalletNeedsFunds) return showGas(addr)
         throw e
       }
-      track('cert_minted', { course, chain: 'base' })
+      submitted = hash
       set('Submitted. Waiting for Base to confirm…', keyLink(evmTxUrl(ch, hash), 'View transaction'))
       for (let i = 0; i < 20; i += 1) {
         await new Promise((r) => setTimeout(r, 3000))
         const id = await baseTokenOf(ch, username, course).catch(() => 0n)
-        if (id > 0n) { const m: Minted = { chain: 'base', tokenId: id.toString(), explorer: evmNftUrl(ch, ch.contract, id), tx: hash }; remember(course, m); return showMinted(m) }
+        if (id > 0n) return confirmed(id)
       }
       set('Still confirming. Check the transaction; this panel shows the token once it lands.', keyLink(evmTxUrl(ch, hash), 'View transaction'), btn('Check again', () => void show()))
     } catch (e) {

@@ -1,96 +1,45 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import vm from 'node:vm'
+import { startCityTour } from '../src/cityTour.ts'
 
-class El {
-  constructor(tag) {
-    this.tag = tag
-    this.children = []
-    this.attrs = new Map()
-    this.listeners = new Map()
-    this.dataset = {}
-    this.style = { setProperty: (key, val) => this.attrs.set(key, val) }
-  }
-  append(...xs) { this.children.push(...xs) }
-  replaceChildren(...xs) { this.children = xs }
-  addEventListener(key, cb) { this.listeners.set(key, cb) }
-  get firstElementChild() { return this.children[0] }
-  setAttribute(key, val) { this.attrs.set(key, val) }
-  removeAttribute(key) { this.attrs.delete(key) }
-  querySelectorAll(sel) {
-    const name = sel === '[data-pin]' ? 'pin' : 'place'
-    return this.children.filter(child => Object.hasOwn(child.dataset, name))
-  }
-  querySelector() { return this.children.find(child => Object.hasOwn(child.dataset, 'action')) }
-  focus() {}
-}
-
-const ids = Object.fromEntries(['board','controls','status','steps','title','room-name','kicker','intro','board-mode','details','back','next','play'].map(x => [x, new El(x)]))
-for (const pin of ['campus','mcgrind','gallery','bounties']) {
-  const el = new El('span'); el.dataset.pin = pin; ids.board.append(el)
-}
-const location = { hash:'#2', pathname:'/demo', search:'' }
-const globals = new Map()
-const html = readFileSync('public/demo.html', 'utf8')
-const css = readFileSync('public/demo/city-tour.css', 'utf8')
-const script = readFileSync('public/demo/city-tour.js', 'utf8')
-vm.runInNewContext(script, {
-  document: { getElementById: id => ids[id], createElement: tag => new El(tag) },
-  addEventListener: (key, cb) => globals.set(key,cb),
-  matchMedia: () => ({ matches: false }),
-  history: { replaceState(_state,_title,href) { location.hash = href.startsWith('#') ? href : '' } },
-  location,
-})
-const click = (label) => {
-  const target = ids.controls.children.find(ch => ch.textContent === label)
-  assert.ok(target, label)
-  target.onclick()
-}
-const press = code => ids.board.listeners.get('keydown')({code,preventDefault(){}})
-
-assert.equal(ids.steps.children.length, 7)
-assert.equal(ids.title.textContent, 'Walk, turn and look around')
-assert.equal(ids.board.attrs.get('--py'), '68%')
-press('KeyW')
-press('ArrowUp')
-click('↑ North')
-assert.equal(ids.board.attrs.get('--py'), '26%')
-assert.match(ids.status.textContent, /reached the Campus door/)
-click('Look right')
-assert.equal(ids.board.attrs.get('--look'), '45deg')
-assert.equal(ids.board.attrs.get('--py'), '26%')
-click('Zoom')
-assert.equal(ids.board.attrs.get('--zoom'), '1.33')
-
-ids.next.onclick()
-assert.equal(location.hash, '#3')
-click('Open map places')
-click('McGrind')
-assert.match(ids.status.textContent, /Route selected: McGrind/)
-assert.equal(ids.board.attrs.get('--px'), '23%')
-ids.next.onclick()
-assert.equal(location.hash, '#4')
-press('KeyE')
-assert.equal(ids.board.dataset.inside, 'true')
-assert.match(ids.status.textContent, /entered McGrind/)
-click('Use exit')
-assert.equal(ids.board.dataset.inside, 'false')
-assert.match(ids.status.textContent, /returned to the street/)
-ids.next.onclick()
-click('Chain Gallery')
-assert.match(ids.status.textContent, /Chain Atlas/)
-ids.next.onclick()
-click('Careers')
-assert.match(ids.status.textContent, /community, content/)
-ids.next.onclick()
-assert.equal(ids.play.hidden, false)
-assert.equal(ids.next.hidden, true)
-assert.match(html, /id="play"[^>]+href="\/\?src=demo"/)
-assert.doesNotMatch(html + script, /data-trial|current-practice\.mp4|src=demo&lesson/)
-assert.ok(html.indexOf('class="visual"') < html.indexOf('class="side"'))
-assert.match(css, /@media\(max-width:740px\)\{\.stage\{grid-template-columns:1fr\}/)
-assert.match(html, /not a recording or an exact city map/)
-assert.doesNotMatch(script, /\b(?:fetch|localStorage|sessionStorage)\b/)
-location.hash = '#1'; globals.get('hashchange')()
-assert.equal(ids.title.textContent, 'Find your feet in Grind District')
-console.log('Demo navigation passes movement, camera, map, doors, activities, Campus, guest CTA, deep links and mobile-order checks.')
+const demo = readFileSync('public/demo.html', 'utf8')
+assert.match(demo, /href="\/\?src=demo&amp;tour=zahra"/)
+assert.match(demo, /href="\/\?lesson=internet&amp;src=demo&amp;guided=1"/)
+assert.doesNotMatch(demo, /board|Practice decision|current-practice\.mp4|<canvas/)
+assert.match(demo, /WebGL 2/)
+const game = readFileSync('src/main.ts', 'utf8')
+assert.match(game,/if \(guidedCity\) throw new Error\('WebGL 2/)
+assert.match(game,/post\.render\(\)[\s\S]*onReveal\(\)[\s\S]*startCityTour\(\{/)
+assert.match(game,/guide\.observe\(pos\.x, pos\.z, frame\.lookX, frame\.lookY/)
+const elements = new Map()
+const buttons = [{},{},{},{}]
+const root = { dataset:{}, setAttribute(){}, querySelectorAll(){return buttons}, querySelector(key){
+  if (!elements.has(key)) elements.set(key, {})
+  return elements.get(key)
+}, remove(){} }
+let guiding = false
+globalThis.document = {createElement:()=>root,body:{append(){}, classList:{add(){guiding=true},remove(){guiding=false}}}}
+let map = 0, lesson = 0, exits = 0
+const start = touch => startCityTour({touch,x:0,z:7,openMap(){map++},openLesson(){lesson++},finish(){exits++}})
+const [close, back, first, next] = buttons
+const t = start(true)
+assert.ok(guiding)
+assert.ok(back.disabled)
+assert.match(elements.get('p').textContent,/stick/)
+const step = n => assert.equal(root.dataset.step,String(n))
+t.observe(0,7,80,0,false); step(1)
+t.observe(0,6,0,0,false); step(2)
+t.observe(0,5,8,0,false); step(2)
+t.observe(0,5,12,0,false); step(3)
+next.onclick(); assert.equal(map,1)
+t.observe(0,5,0,0,false); step(3)
+t.observe(0,-39,0,0,true); step(4)
+back.onclick();step(3)
+first.onclick()
+assert.equal(lesson,1); assert.equal(exits,1); assert.ok(!guiding)
+t.stop(); assert.equal(exits,1)
+start(false)
+assert.match(elements.get('p').textContent,/W A S D/)
+next.onclick();step(2);next.onclick();step(3);close.onclick()
+assert.equal(exits,2);assert.equal(lesson,1)
+console.log('Tour passed: real city launch, no illustrated substitute, walking, turning, map, arrival, shortcut and exit.')

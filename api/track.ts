@@ -1,4 +1,4 @@
-import { isPublicStats } from '../src/statsPanel.js'
+import { previewJourney, previewTotals } from './_previewStats.js'
 import { createClient } from '@supabase/supabase-js'
 import { stocksHandler } from './_stocks.js'
 import { newsHandler } from './_news.js'
@@ -38,18 +38,11 @@ export default async function handler(req: Req, res: Res) {
     const out = await collectPublicStats()
     // Previews have no analytics database. Read public aggregates only, without forwarding request headers.
     if ('error' in out && process.env.VERCEL_ENV === 'preview' && out.status === 503) {
-      try {
-        const live = await fetch('https://www.grinddistrict.app/api/track?op=stats', {
-          signal: AbortSignal.timeout(17500), redirect: 'error',
-        })
-        if (live.ok) {
-          const totals = await live.json()
-          if (isPublicStats(totals)) {
-            ;(res as Res & { setHeader?: (k: string, v: string) => void }).setHeader?.('cache-control', 'public, s-maxage=90, stale-while-revalidate=300')
-            return res.status(200).json(totals)
-          }
-        }
-      } catch { /* Keep the original unavailable response. */ }
+      const totals = await previewTotals().catch(() => null)
+      if (totals) {
+        ;(res as Res & { setHeader?: (k: string, v: string) => void }).setHeader?.('cache-control', 'public, s-maxage=90, stale-while-revalidate=300')
+        return res.status(200).json(totals)
+      }
     }
     if ('error' in out) return res.status(out.status).json({ error: out.error })
     ;(res as unknown as { setHeader?: (k: string, v: string) => void }).setHeader?.('cache-control', 'public, max-age=30, s-maxage=60, stale-while-revalidate=180')
@@ -60,6 +53,14 @@ export default async function handler(req: Req, res: Res) {
     const q = req.query
     if (!funnelAllowed(typeof q.key === 'string' ? q.key : undefined)) return res.status(401).json({ error: 'key needed' })
     const out = await collectFunnel(Number(q.days) || 14).catch(() => ({ error: 'could not read events', status: 500 }))
+    if ('error' in out && out.status === 503 && process.env.VERCEL_ENV === 'preview'
+      && !process.env.STATS_KEY && q.key === undefined && typeof q.days === 'string' && /^(7|14|30)$/.test(q.days)) {
+      const snapshot = await previewJourney(Number(q.days)).catch(() => null)
+      if (snapshot) {
+        ;(res as Res & { setHeader?: (k: string, v: string) => void }).setHeader?.('cache-control', 'private, max-age=60')
+        return res.status(200).json(snapshot)
+      }
+    }
     if ('error' in out) return res.status(out.status).json({ error: out.error })
     ;(res as unknown as { setHeader?: (k: string, v: string) => void }).setHeader?.('cache-control', 'private, max-age=60')
     return res.status(200).json(out)

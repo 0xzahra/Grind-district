@@ -126,6 +126,20 @@ async function begin() {
     if (shown || tryingFlat) return
     tryingFlat = true
     window.clearTimeout(watchdog)
+    if (new URLSearchParams(location.search).get('tour') === 'zahra') {
+      // A guided 3D request must not silently hand off to the accessibility map.
+      menu.hidden = false
+      play.disabled = false
+      play.textContent = 'Retry 3D'
+      play.addEventListener('click', (e) => { e.stopImmediatePropagation(); location.reload() }, { capture: true, once: true })
+      menuNote.textContent = 'The 3D city could not open. Check your connection and WebGL 2 support.'
+      const alternative = document.querySelector<HTMLAnchorElement>('#entry .en-demo')
+      if (alternative) {
+        alternative.href = '/?lesson=internet&src=demo&guided=1'
+        alternative.textContent = 'Try a lesson instead'
+      }
+      return
+    }
     console.error('[grind] 3D city failed to open; trying overhead map.', why)
     try {
       await openFlat()

@@ -3,8 +3,11 @@ export const TRANSFER_FEE_BPS = 200 // 2% on player-to-player transfers, credite
 export const TREASURY_SAFE = '0x43985e56ac0c2CD9F95d4C1248cEB14E66Aa254a'
 
 export function transferQuote(amount: number): { fee: number; net: number } {
-  const fee = Math.round(amount * TRANSFER_FEE_BPS) / 10000
-  return { fee, net: Math.round((amount - fee) * 100) / 100 }
+  // Match cash_send: round the transfer to cents first, round the fee once,
+  // then subtract those exact cents. Rounding the other way can add a cent.
+  const cents = Math.round(amount * 100)
+  const fee = Math.round(cents * TRANSFER_FEE_BPS / 10000)
+  return { fee: fee / 100, net: (cents - fee) / 100 }
 }
 
 export const TOPUP = {
