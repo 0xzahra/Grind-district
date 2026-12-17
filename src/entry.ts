@@ -1,7 +1,7 @@
 // Shared city opening for guests, returning players and the backdrop of deep links.
 import './entry.css'
 import { musicPlaying, setMusic } from './music.ts'
-import { chooseAge, setUiLight } from './playControls.ts'
+import { chooseAge, hasGuestPath, setUiLight } from './playControls.ts'
 import { buildSampleCert, stage, confetti } from './certStage.ts'
 
 const USE_LETTER_TITLE = false
@@ -69,7 +69,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
     </nav>
       <p class="en-counts">49 lessons · 6 worlds · 14 languages · 2 beta</p>
       <p class="en-links">
-        <a href="/how-it-works"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5q4-2 9 1 5-3 9-1v14q-4-2-9 1-5-3-9-1zM12 6v14"/></svg>How it works</a>
+        <a href="/shipped.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 20h14a2 2 0 0 0 2-2V7h-4M5 20a2 2 0 0 0 2-2V4h10v14a2 2 0 0 0 2 2M5 20a2 2 0 0 1-2-2V9h4M10 8h4m-4 4h4m-4 4h2"/></svg>Updates</a>
         <a href="/stats.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3v18h18M8 16v-5m5 5V4m5 12V8"/></svg>Stats</a>
         <a class="en-quiz-link" href="/?classquiz"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="m8 13 3 3 5-7"/></svg>Class quiz</a>
       </p>
@@ -240,7 +240,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
   const refresh = () => {
     syncPrefs()
     const signedIn = opts.signedIn()
-    pathButton.hidden = !signedIn
+    pathButton.hidden = !signedIn && !hasGuestPath()
     guest.hidden = signedIn
     session.hidden = !signedIn
     const handle = signedIn && localStorage.getItem('gd.privy.username')
@@ -249,6 +249,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
   }
   refresh()
   window.addEventListener('gd-auth-changed', refresh)
+  window.addEventListener('gd:path-changed', refresh)
   window.addEventListener('pageshow', () => { more.open = false; refresh() })
   window.addEventListener('storage', (event) => {
     if (!event.key || event.key.startsWith('gd.privy.') || event.key === 'gd.near.account') refresh()

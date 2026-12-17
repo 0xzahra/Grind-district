@@ -34,6 +34,7 @@ export const HE: Record<string, string> = {
   'See it first': 'להציץ קודם',
   'AI agents · MCP': 'סוכני AI · MCP',
   'Plug your AI in': 'לחבר את ה־AI שלך',
+  'Updates': 'עדכונים',
   'How it works': 'איך זה עובד',
   'City · career · skills · CV': 'עיר · קריירה · מיומנויות · קורות חיים',
   'Live a Web3 life. Build proof that travels with you.': 'חיים חיי Web3. בונים הוכחות שהולכות איתך לכל מקום.',

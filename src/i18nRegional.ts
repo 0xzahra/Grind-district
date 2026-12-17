@@ -13,6 +13,7 @@ export const regional: [string, string, string, string][] = [
   ['Back', 'Laghachi', 'Rutto', 'Rudi'],
   ['Close', 'Mechie', 'Uddo', 'Funga'],
   ['More', 'Ọzọ', 'Ɓeydu', 'Zaidi'],
+  ['Updates', 'Mmelite', 'Kabaruuji kesi', 'Masasisho'],
   ['How it works', 'Otu o si arụ ọrụ', 'No gollirta', 'Jinsi inavyofanya kazi'],
   ['Sample certificate', 'Ihe atụ asambodo', 'Yeru seedamfaagu', 'Mfano wa cheti'],
   ['Stats', 'Ọnụọgụ', 'Konte', 'Takwimu'],

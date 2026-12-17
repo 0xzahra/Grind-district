@@ -29,7 +29,7 @@ const keys = interfaceRows.map(([en]) => en)
 assert.equal(new Set(keys).size, keys.length, 'duplicate source in regional pack')
 const common = [...Object.keys(o.tableFor('ha')), ...Object.keys(o.tableFor('yo')),
   ...Object.keys(o.tableFor('he')), ...keys, ...TOUR.map(x => x.say), ...FIXED_LINES,
-  'Make this permanent', 'How it works', 'Stats', 'Class quiz', 'Technical mode', 'Lesson tools',
+  'Make this permanent', 'How it works', 'Updates', 'Stats', 'Class quiz', 'Technical mode', 'Lesson tools',
   'Practice labs', 'See my certificate', 'Search places', 'Pause music', 'Try in the city']
 const slots = (v: string) => (v.match(/\{\w+\}|@username/g) ?? []).sort()
 for (const lang of ['ig','fuv','sw'] as const) {

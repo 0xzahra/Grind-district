@@ -9,25 +9,41 @@ function pathKey() {
     return id ? 'gd.path.' + id : near ? 'gd.path.near:' + near : null
   } catch { return null }
 }
-function savedPath(key: string | null) {
+const GUEST_PATH = 'gd.guest.path'
+let guestPath: Path | null = null
+function savedPath(key: string | null): Path | null {
+  if (!key && guestPath) return guestPath
   try {
-    const path = key && localStorage.getItem(key)
+    const path = key ? localStorage.getItem(key) : sessionStorage.getItem(GUEST_PATH)
     return path === 'junior' || path === 'teen' || path === 'city' ? path : null
   } catch { return null }
 }
+export const hasGuestPath = () => !pathKey() && !!savedPath(null)
 function remember(key: string | null, path: Path) {
-  try { if (key) localStorage.setItem(key, path) } catch { /* storage unavailable */ }
+  if (!key) guestPath = path
+  try {
+    if (key) localStorage.setItem(key, path)
+    else sessionStorage.setItem(GUEST_PATH, path)
+  } catch {
+    // A quota-limited tab may still be able to read an older choice.
+    if (!key) try { sessionStorage.removeItem(GUEST_PATH) } catch { /* storage blocked */ }
+  }
+  window.dispatchEvent(new Event('gd:path-changed'))
 }
-let guestCity = false
-// A guest can choose the adult path immediately before signing in. An existing
-// account preference always wins, including Junior and Teen Campus.
+// Never read a guest's session preference as an account choice. Only an
+// explicit adult choice in the current page can travel with immediate signup.
+function endGuestVisit() {
+  guestPath = null
+  try { sessionStorage.removeItem(GUEST_PATH) } catch { /* private browsing */ }
+}
+if (pathKey()) endGuestVisit()
 window.addEventListener('gd-auth-changed', () => {
   const key = pathKey()
-  if (guestCity && key && !savedPath(key)) remember(key, 'city')
-  if (key) guestCity = false
+  if (guestPath === 'city' && key && !savedPath(key)) remember(key, 'city')
+  endGuestVisit()
 })
 window.addEventListener('storage', e => {
-  if (!e.key || e.key === 'gd.privy.userId' || e.key === 'gd.near.account') guestCity = false
+  if (!e.key || e.key === 'gd.privy.userId' || e.key === 'gd.near.account') endGuestVisit()
 })
 
 let choosing: Promise<boolean> | undefined
@@ -35,7 +51,7 @@ export function chooseAge(change = false): Promise<boolean> {
   if (choosing) return choosing
   const key = pathKey()
   const saved = change ? null : savedPath(key)
-  if (saved === 'city' || (!change && !key && guestCity)) return Promise.resolve(true)
+  if (saved === 'city') return Promise.resolve(true)
   choosing = openPath(key, saved).finally(() => { choosing = undefined })
   return choosing
 }
@@ -54,6 +70,8 @@ async function openPath(key: string | null, saved: Path | null): Promise<boolean
     card.setAttribute('aria-labelledby','age-label')
     card.innerHTML = '<small>GRIND DISTRICT</small><h2 id="age-label">How old are you?</h2><p></p>'
     const note = card.querySelector('p')!
+    note.id = 'age-note'
+    card.setAttribute('aria-describedby', note.id)
     note.textContent = key ? 'We’ll remember this path for your account on this device. Change it under More.' : 'Choose a path for this visit. No birthday needed.'
     const action = (label: string, run: () => void) => {
       const b = document.createElement('button')
@@ -76,7 +94,6 @@ async function openPath(key: string | null, saved: Path | null): Promise<boolean
     action('18+ · Full city', () => {
       if (key === pathKey()) {
         remember(key, 'city')
-        guestCity = !key
         enter = true
       }
       card.close()

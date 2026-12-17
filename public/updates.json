@@ -1364,6 +1364,12 @@
       "title": "Pick a playground and practise with Zahra",
       "body": "Open Playground under Learn & live. Use the slider in Non-technical or switch to Technical for exact values. Tap Zahra in a lesson for a spoken tip without leaving the screen.",
       "push": false
+    },
+    {
+      "id": "u1217-visit-path",
+      "title": "Keep your place after a refresh",
+      "body": "Your age group now stays with this tab while you play as a guest. The picker matches your theme. Open More to change your age group or read Updates.",
+      "push": false
     }
   ]
 }
