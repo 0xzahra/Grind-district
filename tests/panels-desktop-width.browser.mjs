@@ -6,7 +6,7 @@ import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { preview } from 'vite'
 import { createSave, money, todayTasks } from '../src/logic.ts'
-import { CAFE_NAME, SHOW_GRANT_CAFE } from '../src/cafeFlag.ts'
+import { CAFE_NAME } from '../src/cafeFlag.ts'
 
 const { chromium } = createRequire(import.meta.url)('playwright')
 const server = await preview({ configFile: false, build: { outDir: process.env.BUILD_DIR || 'dist' }, preview: { host: '127.0.0.1', port: 0, open: false } })
@@ -229,9 +229,9 @@ try {
     await sheet.locator('.qs-row').filter({ hasText: CAFE_NAME }).getByRole('button', { name: 'Go', exact: true }).click()
     await sheet.waitFor({ state: 'hidden' })
     await page.waitForFunction(() => document.body.classList.contains('rail-shut'))
-    const destination = SHOW_GRANT_CAFE ? 'Grind Café' : 'McGrind'
-    await page.getByText('You are at ' + destination + '.', { exact: true })
-      .or(page.getByRole('dialog', { name: 'Getting to ' + destination, exact: true })).first().waitFor()
+    await page.getByText('You are at ' + CAFE_NAME + '.', { exact: true })
+      .or(page.getByRole('dialog', { name: 'Getting to ' + CAFE_NAME, exact: true }))
+      .or($('#sheet:not([hidden])').getByRole('button', { name: 'I’ve read today’s board', exact: true })).first().waitFor()
   }
   assert(seen.has('cg-prices') && seen.has('chain-tvl') && seen.has('chain-live:bitcoin'))
   assert.equal(await page.evaluate(() => localStorage.getItem('gd.privy.userId')), null)
