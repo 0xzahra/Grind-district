@@ -9,7 +9,7 @@ export type EventName =
   // Retention and first-session drop-off (journey.ts): milestone steps, session length, returns on a later day,
   // the first course started and passed, CV updates, and certificate / CV views.
   | 'step' | 'session_length' | 'return_session' | 'first_course_start' | 'first_course_complete' | 'cv_updated'
-  | 'cert_viewed'
+  | 'cert_viewed' | 'practice_start' | 'practice_complete'
 
 const ON = import.meta.env.VITE_TRACKING === '1'
 const BUF = 'gd.events.buffer'

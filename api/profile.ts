@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js'
 import rewardWallet from './_rewardWallet.js'
 import { createHash, randomBytes } from 'node:crypto'
 import { issueNearChallenge, nearUserId, verifyNearAuth, type NearAuth } from './_nearAuth.js'
+import { validPractice } from './_practice.js'
 import { certVoucher } from './_certMint.js'
 import { startExam, gradeExam, renewPass, consumePaper, tooManyFailedPapers } from './_certExam.js'
 import { BUCKET as DM_BUCKET } from './_dmMedia.js'
@@ -160,6 +161,8 @@ export default async function handler(req: Req, res: Res) {
   if (req.query?.op === 'cert-grade') {
     // Graded here against the server's answer key; a pass returns the ticket the mint voucher needs.
     const course = String(req.body?.course ?? '')
+    // The paper still establishes course and identity. Recalculate the simulation before granting a pass.
+    if (!validPractice(course, req.body?.practice)) return res.status(400).json({ error: 'Complete the practice brief in Campus first.' })
     const r = gradeExam(p.data.username, course, req.body?.token, req.body?.answers)
     if (!r.ok) return res.status(r.status).json({ error: r.error })
     // Each paper is handed in once: a second hand-in of the same paper is refused.

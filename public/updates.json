@@ -1282,6 +1282,12 @@
       "title": "Take a tour in the 3D city",
       "body": "Choose Interactive demo for Zahra’s tour, a first lesson or the optional controls guide. More lesson controls now support Igbo, Nigerian Fulfulde and Swahili.",
       "push": false
+    },
+    {
+      "id": "u1217-labs",
+      "title": "Try a practice desk with Zahra",
+      "body": "Find nine simulations under Zahra’s tip on Campus, in Career, at Trade or in Builders Hub. Try a plan and change the numbers to see what happens.",
+      "push": false
     }
   ]
 }

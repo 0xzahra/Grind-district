@@ -1,11 +1,10 @@
 import { lessonActions } from '../lessonActions.ts'
 import { nextLesson, nextLessonLink } from '../lessonSequence.ts'
-import { clipControls } from '../clipControls.ts'
+import { clipPlayback } from '../clipPlayback.ts'
 import { practiceLinks } from '../lessonLinks.ts'
 import './studio.css'
 import { film, topics } from './course.ts'
 import { illustrate } from './studioCanvas.ts'
-import { readingTime } from '../studioVideo.ts'
 import { downloadLesson } from '../lessonDownload.ts'
 
 type Options={
@@ -23,11 +22,10 @@ export function studio(o:Options){
  const f=film
  const root=node('section','studio');root.setAttribute('aria-label',f.title);root.tabIndex=-1
  const picks:number[]=f.checks.map(()=>-1),missed=new Set<number>(),skipped=new Set<number>()
- let i=0,replay=-1,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,epoch=0,raf=0,timer=0
+ let i=0,replay=-1,epoch=0,timer=0
  let next=()=>{},back=()=>{}
  function stop(){
-  ++epoch;cancelAnimationFrame(raf);clearTimeout(timer)
-
+  ++epoch;clearTimeout(timer);playback.stop()
  }
  function reset(){
   if(root.contains(document.activeElement))root.focus({preventScroll:true})
@@ -47,6 +45,7 @@ export function studio(o:Options){
   return meter.querySelector<HTMLElement>('.current')!
  }
  const status=node('div','st-status');status.setAttribute('role','status')
+ const playback=clipPlayback(root,status)
  function social(parent:HTMLElement=root){
   const row=node('div','st-social')
   row.append(btn('Share',async()=>{
@@ -116,7 +115,7 @@ export function studio(o:Options){
  function paint(at:number){
 
   reset();status.replaceChildren()
-  i=at;const beat=f.beats[i]!,my=epoch
+  i=at;const beat=f.beats[i]!
 
   const meter=top()
   const scene=node('canvas','st-art');scene.width=720;scene.height=540;scene.setAttribute('aria-label',beat.labels.replaceAll('|',', '))
@@ -127,34 +126,14 @@ export function studio(o:Options){
   copy.append(node('p','',beat.text))
   if(replay>=0&&f.checks[replay]!.hint!==beat.text)copy.append(node('p','st-hint',f.checks[replay]!.hint))
   panel.append(scene,copy);root.append(panel)
-  let elapsed=0,last=performance.now(),lastDraw=-100
-  const transport=clipControls(seek,rate=>{speed=rate;})
-  let speed=transport.rate
-  const duration=()=>readingTime(beat.text)
-  function draw(){
-   const length=duration()
-   illustrate(g,beat,elapsed,i)
-   transport.update(elapsed,length)
-   meter.style.setProperty('--at',Math.min(100,elapsed/length*100)+'%')
-  }
-  function seek(time:number){
-   elapsed=Math.min(time,duration())
-   last=performance.now()
-   draw()
-  }
   const controls=node('div','st-controls')
   back=()=>{replay=-1;if(i>0)paint(i-1);else if(o.finish)exit(o.back);else paint(0)}
   next=()=>{if(replay>=0){const q=replay;replay=-1;check(q)}else advance()}
-  const toggle=btn('',()=>{paused=!paused;sync()})
-  function sync(){
-   toggle.textContent=paused?'Play':'Pause'
-   last=performance.now()
-   cancelAnimationFrame(raf)
-   if(!paused)raf=requestAnimationFrame(tick)
-  }
-  pause=()=>{paused=true;sync()}
+  const clip=playback.play(beat.text,meter,t=>illustrate(g,beat,t,i),next)
+  const {transport,toggle,voice}=clip
+  pause=clip.pause
   const skip=btn(replay>=0?'Retry':skipped.has(i)||picks[i]!>=0?'Next ↑':'Your move',next,'st-go')
-  controls.append(btn('‹',back),toggle,skip)
+  controls.append(btn('‹',back),toggle,voice,skip)
   controls.firstElementChild!.setAttribute('aria-label','Previous clip')
   if(!o.finish&&i===0)(controls.firstElementChild as HTMLButtonElement).disabled=true
   root.append(transport.row,controls)
@@ -179,18 +158,7 @@ export function studio(o:Options){
   if(o.certificate)foot.append(btn('Certificate',()=>exit(o.certificate!)))
   if(foot.childElementCount)tools.append(foot)
   scene.onclick=()=>toggle.click()
-  function tick(now:number){
-   if(epoch!==my||paused||!root.isConnected)return
-   if(document.hidden){pause();return}
-   const delta=Math.max(0,Math.min(.25,(now-last)/1000))*speed
-   last=now
-   elapsed=elapsed+delta
-   if(now-lastDraw>49){draw();lastDraw=now}
-   if(elapsed>=duration()){next();return}
-   raf=requestAnimationFrame(tick)
-  }
-  draw()
-  if(!root.isConnected)window.setTimeout(()=>{if(epoch===my&&root.isConnected)sync()},0);else sync()
+
  }
  let x=0,y=0,start=0
  root.addEventListener('touchstart',e=>{x=e.touches[0]!.clientX;y=e.touches[0]!.clientY;start=root.scrollTop},{passive:true})

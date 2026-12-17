@@ -1,6 +1,7 @@
 // The certificate exam a player takes before minting: the course's checks, picked and shuffled by the server,
 // answered here and graded on the server (api/_certExam.ts). A pass gives a ticket that the mint needs.
 // This screen never sees the answers; it only shows the paper and sends back the choices.
+import { practical, type Attempt } from '../api/_practice.ts'
 import { SKILL_META, type SkillId } from './logic.ts'
 
 type Post = (op: 'cert-exam' | 'cert-grade', body: Record<string, unknown>) => Promise<{ ok: boolean; j: Record<string, unknown> }>
@@ -39,12 +40,12 @@ export function lessonAnswers(questions: Paper['questions'], picks: readonly (nu
   return answers
 }
 
-export async function verifyLesson(course: SkillId, questions: Paper['questions'], picks: readonly (number | null)[], post: Post) {
+export async function verifyLesson(course: SkillId, questions: Paper['questions'], picks: readonly (number | null)[], post: Post, practice?: Attempt) {
   const paper = await post('cert-exam', { course })
   if (!paper.ok || typeof paper.j.token !== 'string' || !Array.isArray(paper.j.questions)) return false
   const answers = lessonAnswers(questions, picks, paper.j.questions)
   if (!answers) return false
-  const grade = await post('cert-grade', { course, token: paper.j.token, answers })
+  const grade = await post('cert-grade', { course, token: paper.j.token, answers, practice })
   if (!grade.ok || !grade.j.passed || typeof grade.j.ticket !== 'string') return false
   rememberPass(course, grade.j.ticket)
   return true
@@ -55,9 +56,11 @@ export function rememberPass(course: SkillId, ticket: string) {
 }
 
 /** Run the exam. Resolves with a pass ticket, or null if the player closes it or does not pass. */
-export function takeExam(course: SkillId, post: Post): Promise<string | null> {
+export async function takeExam(course: SkillId, post: Post): Promise<string | null> {
   const ready = heldTicket(course)
-  if (ready) return Promise.resolve(ready)
+  if (ready) return ready
+  const practice = practical(course) ? await import('./practiceLab.ts').then(m => m.runLab(course)) : null
+  if (practical(course) && !practice) return null
   const title = SKILL_META[course]?.title ?? 'this course'
   return new Promise((resolve) => {
     const shade = el('div', '', 'cx-shade'); shade.id = 'cert-exam'
@@ -120,7 +123,7 @@ export function takeExam(course: SkillId, post: Post): Promise<string | null> {
       const submit = async () => {
         window.clearInterval(timer)
         say('Grading on the server…')
-        const r = await post('cert-grade', { course, token: paper.token, answers: picks }).catch(() => null)
+        const r = await post('cert-grade', { course, token: paper.token, answers: picks, practice }).catch(() => null)
         if (!r?.ok) return say(String(r?.j.error ?? 'Could not reach Grind District. Your answers were not graded.'), key('New paper', 'cx-go', () => void start()))
         const g = r.j as { score: number; of: number; passMark: number; passed: boolean; missed: number[]; ticket?: string }
         if (g.passed && g.ticket) {

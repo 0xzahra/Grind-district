@@ -2,11 +2,13 @@
 
 <h1 align="center">Grind District: Game Design Document</h1>
 
-<p align="center"><b>Version 3.3.1 · 17 December 2026</b><br>
+<p align="center"><b>Version 3.4.0 · 17 December 2026</b><br>
 City · Career · Skills · CV<br>
 <a href="https://www.grinddistrict.app">www.grinddistrict.app</a> · free, in the browser, phone or desktop</p>
 
 **Changelog**
+
+- **3.4.0 — 17 December 2026 · lesson-art.** Forty Campus courses retain their direct quiz route. New passes in Risk sizing, NFTs, DAOs, Agents, Airdrops, P2P, Community, Scams and Builder paths require a matching simulation. The server recomputes the result before recording a pass. Standalone practice pays nothing. Technical mode exposes the formula and numeric input. Local guidance works offline after loading. Optional AI explanations depend on server availability. Both clip players now share a narration clock and music ducking.
 
 - **3.3.1 — 17 December 2026 · lesson-art.** The demo opens the real city through its existing age picker and tour. The illustrated guide stays optional. Igbo and Nigerian Fulfulde remain opt-in starter translations. More links to Stats. The MCP card presents a single public address with optional client setup.
 

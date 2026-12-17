@@ -1,3 +1,5 @@
+import { practical, type Attempt } from '../api/_practice.ts'
+import { runLab } from './practiceLab.ts'
 import { controlsSetting, setUiLight } from './playControls.ts'
 import { itemPic } from './itemPics.ts'
 import { GLYPH as RANK_GLYPH } from './walletRanks.ts'
@@ -860,22 +862,34 @@ export function mountUi(
           const picks = answers.slice(0, course.questions.length)
           if (picks.length !== course.questions.length || picks.some(n => n < 0)) return
           if (passed) {
-            const verify = import('./certMint.ts').then(m => m.verifyCourse(course, picks)).catch(() => false)
-            void openCertificate(id, { verify })
+            // A replay cannot issue another reward or overwrite a recorded server pass.
+            void openCertificate(id)
             return
           }
-          const firstPass = !Object.values(getSave().skills).some(x => x?.passed)
-          const cents = COURSE_CASH * 100, share = Math.floor(cents / picks.length)
-          const pay = picks.reduce((v, _, k) => v + (missed.has(k) ? 0 : k === picks.length - 1 ? cents - share * k : share), 0) / 100
-          const outcome: CourseResult = submitCourse(id, picks, pay)
-          if (!outcome.ok) { toast(outcome.already ? 'Already on your CV.' : 'Return to the lesson and try again.'); return }
-          journeyStep('lesson_complete', { course: id }); lessonNow = null
-          const days = recordLessonDay()
-          finish('Filed to your CV.' + (pay ? ' +' + money(pay) + ' practice bonus.' : '') + (days > 1 ? ' ' + days + '-day streak.' : ''), outcome.rankedUp)
-          const verify = import('./certMint.ts').then(m => m.verifyCourse(course, picks)).catch(() => false)
-          if (firstPass) open('profile')
-          else showList()
-          void openCertificate(id, { first: firstPass, verify })
+          const complete = (practice?: Attempt) => {
+            if (getSave() !== save || !player.isConnected) return
+            const firstPass = !Object.values(getSave().skills).some(x => x?.passed)
+            const cents = COURSE_CASH * 100, share = Math.floor(cents / picks.length)
+            const pay = picks.reduce((v, _, k) => v + (missed.has(k) ? 0 : k === picks.length - 1 ? cents - share * k : share), 0) / 100
+            const outcome: CourseResult = submitCourse(id, picks, pay, practice)
+            if (!outcome.ok) { toast(outcome.already ? 'Already on your CV.' : 'Return to the lesson and try again.'); return }
+            journeyStep('lesson_complete', { course: id }); lessonNow = null
+            const days = recordLessonDay()
+            finish('Filed to your CV.' + (pay ? ' +' + money(pay) + ' practice bonus.' : '') + (days > 1 ? ' ' + days + '-day streak.' : ''), outcome.rankedUp)
+            const verify = import('./certMint.ts').then(m => m.verifyCourse(course, picks, practice)).catch(() => false)
+            if (firstPass) open('profile')
+            else showList()
+            void openCertificate(id, { first: firstPass, verify })
+          }
+          if (!practical(id)) return complete()
+          // Leave the lesson usable after closing the lab. Retrying never repeats the quiz.
+          const start = button('Finish practical check', 'st-go', async () => {
+            const result = await runLab(id)
+            if (result) complete(result)
+          })
+          const summary = player.querySelector('.st-panel')
+          summary?.querySelector('strong')?.after(start)
+          start.click()
         }
       })
       body.replaceChildren(player)

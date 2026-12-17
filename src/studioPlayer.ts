@@ -1,11 +1,10 @@
 import { lessonActions } from './lessonActions.ts'
 import { nextLesson, nextLessonLink } from './lessonSequence.ts'
-import { clipControls } from './clipControls.ts'
+import { clipPlayback } from './clipPlayback.ts'
 import { practiceLinks } from './lessonLinks.ts'
 import './studio.css'
 import { teenLessons, readingFor, type Film } from './studio.ts'
 import { illustrate } from './studioCanvas.ts'
-import { narration, readingTime } from './studioVideo.ts'
 import { downloadLesson } from './lessonDownload.ts'
 
 type Options={
@@ -20,29 +19,19 @@ export function node<K extends keyof HTMLElementTagNameMap>(tag:K,cls='',s=''){
 function btn(s:string,fn:()=>void,cls=''){
  const el=node('button',cls,s);el.type='button';el.onclick=fn;return el
 }
-function get(key:string){try{return localStorage.getItem(key)}catch{return null}}
-function put(key:string,value:string){try{localStorage.setItem(key,value)}catch{/* device storage unavailable */}}
 const shareUrl=(film:Film,i:number)=>location.origin+'/watch.html?lesson='+encodeURIComponent(film.id)+'&clip='+(i+1)
 export function studio(f:Film,o:Options){
  const root=node('section','studio');root.setAttribute('aria-label',f.title);root.tabIndex=-1
  const picks:number[]=f.checks.map(()=>-1),missed=new Set<number>(),skipped=new Set<number>()
- let i=0,replay=-1,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,epoch=0,raf=0,timer=0
- const audio=new Audio()
- let sound=get('gd.lessonVoice')!=='off'&&get('gd.voices')!=='off'
+ let i=0,replay=-1,epoch=0,timer=0
  let next=()=>{},back=()=>{}
  function stop(){
-  ++epoch;cancelAnimationFrame(raf);clearTimeout(timer)
-  audio.onloadedmetadata=audio.onended=audio.onerror=null;audio.pause();audio.removeAttribute('src')
+  ++epoch;clearTimeout(timer);playback.stop()
  }
  function reset(){
   if(root.contains(document.activeElement))root.focus({preventScroll:true})
   stop();root.replaceChildren()
   for(let p:HTMLElement|null=root;p;p=p.parentElement){if(p.scrollTop)p.scrollTop=0;if(p.id==='sheet')break}
- }
- const observe=new MutationObserver(()=>{if(!root.isConnected){stop();observe.disconnect()}})
- function watchRemoval(){
-  observe.disconnect()
-  for(let parent=root.parentElement;parent;parent=parent.parentElement)observe.observe(parent,{childList:true})
  }
  const exit=(fn:()=>void)=>{stop();fn()}
  const top=()=>{
@@ -57,6 +46,7 @@ export function studio(f:Film,o:Options){
   return meter.querySelector<HTMLElement>('.current')!
  }
  const status=node('div','st-status');status.setAttribute('role','status')
+ const playback=clipPlayback(root,status)
  function social(parent:HTMLElement=root){
   if(o.junior)return
   const row=node('div','st-social')
@@ -126,9 +116,8 @@ export function studio(f:Film,o:Options){
   root.append(more)
  }
  function paint(at:number){
-  queueMicrotask(watchRemoval)
   reset();status.replaceChildren()
-  i=at;const beat=f.beats[i]!,my=epoch
+  i=at;const beat=f.beats[i]!
   o.track?.(i,false)
   const meter=top()
   const scene=node('canvas','st-art');scene.width=720;scene.height=540;scene.setAttribute('aria-label',beat.labels.replaceAll('|',', '))
@@ -144,48 +133,12 @@ export function studio(f:Film,o:Options){
    copy.append(tip)
   }
   panel.append(scene,copy);root.append(panel)
-  const src=narration(beat.text)
-  let elapsed=0,last=performance.now(),lastDraw=-100,voiceDone=!src||!sound
-  const transport=clipControls(seek,rate=>{speed=rate;audio.playbackRate=rate})
-  let speed=transport.rate
-  const duration=()=>Math.max(readingTime(beat.text),sound&&src&&isFinite(audio.duration)?audio.duration+.35:0)
-  function draw(){
-   const length=duration()
-   illustrate(g,beat,elapsed,i)
-   transport.update(elapsed,length)
-   meter.style.setProperty('--at',Math.min(100,elapsed/length*100)+'%')
-  }
-  function seek(time:number){
-   elapsed=Math.min(time,duration())
-   last=performance.now()
-   if(src&&sound){
-    voiceDone=isFinite(audio.duration)&&elapsed>=audio.duration
-    audio.currentTime=elapsed
-    if(voiceDone)audio.pause()
-    else if(!paused&&audio.paused)sync()
-   }
-   draw()
-  }
   const controls=node('div','st-controls')
   back=()=>{replay=-1;if(i>0)paint(i-1);else if(o.finish)exit(o.back);else paint(0)}
   next=()=>{if(replay>=0){const q=replay;replay=-1;check(q)}else advance()}
-  const toggle=btn('',()=>{paused=!paused;sync()})
-  const voice=btn('',()=>{sound=!sound;put('gd.lessonVoice',sound?'on':'off');if(sound){status.replaceChildren();paused=false;audio.currentTime=0;elapsed=0}sync()})
-  function sync(){
-   toggle.textContent=paused?'Play':'Pause'
-   voice.textContent=!src?'Captions':sound?'Sound on':'Listen';voice.disabled=!src
-   voice.setAttribute('aria-pressed',String(sound))
-   if(!src)voice.title='Captioned segment. Sound preference applies to recorded clips.'
-   voiceDone=!src||!sound||audio.ended||(isFinite(audio.duration)&&elapsed>=audio.duration)
-   if(paused||voiceDone)audio.pause()
-   else {
-    audio.play().catch(()=>{if(epoch===my&&!paused&&sound){sound=false;voiceDone=true;sync();status.textContent='Tap Listen for narration.'}})
-   }
-   last=performance.now()
-   cancelAnimationFrame(raf)
-   if(!paused)raf=requestAnimationFrame(tick)
-  }
-  pause=()=>{paused=true;sync()}
+  const clip=playback.play(beat.text,meter,t=>illustrate(g,beat,t,i),next)
+  const {transport,toggle,voice}=clip
+  pause=clip.pause
   const skip=btn(replay>=0?'Retry':i===f.beats.length-1?'Finish ↑':'Next ↑',next,'st-go')
   controls.append(btn('‹',back),toggle,voice,skip)
   controls.firstElementChild!.setAttribute('aria-label','Previous clip')
@@ -212,23 +165,7 @@ export function studio(f:Film,o:Options){
   if(!o.junior)foot.append(details)
   if(foot.childElementCount)tools.append(foot)
   scene.onclick=()=>toggle.click()
-  function tick(now:number){
-   if(epoch!==my||paused||!root.isConnected)return
-   if(document.hidden){pause();return}
-   const delta=Math.max(0,Math.min(.25,(now-last)/1000))*speed
-   last=now
-   elapsed=src&&sound&&!voiceDone&&audio.readyState>=2?audio.currentTime:elapsed+delta
-   if(now-lastDraw>49){draw();lastDraw=now}
-   if(elapsed>=duration()&&(voiceDone||elapsed>duration()+8)){next();return}
-   raf=requestAnimationFrame(tick)
-  }
-  draw()
-  if(src){
-   audio.defaultPlaybackRate=speed;audio.src=src;audio.playbackRate=speed
-   audio.onloadedmetadata=()=>{if(epoch===my)draw()}
-   audio.onended=()=>{voiceDone=true};audio.onerror=()=>{voiceDone=true;status.textContent='Recording unavailable · captions only'}
-  }
-  if(!root.isConnected)window.setTimeout(()=>{if(epoch===my&&root.isConnected)sync()},0);else sync()
+
  }
  let x=0,y=0,start=0
  root.addEventListener('touchstart',e=>{x=e.touches[0]!.clientX;y=e.touches[0]!.clientY;start=root.scrollTop},{passive:true})

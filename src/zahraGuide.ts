@@ -1,10 +1,13 @@
 import './zahraGuide.css'
+import { practicePicker } from './practiceLab.ts'
+import type { Practical } from '../api/_practice.ts'
 import type { Desk } from './lessonLinks.ts'
 
-export type ZahraArea = 'campus' | 'builders' | 'radar' | Desk
+export type ZahraArea = 'campus' | 'career' | 'builders' | 'radar' | Desk
 type Tip = { text: string; check?: [prompt: string, answer: string] }
 export const ZAHRA_TIPS: Record<ZahraArea, Tip> = {
   campus: { text: 'Pick one short lesson and try its quick checks. Your first pass goes on your CV. You do not need a wallet.' },
+  career: { text: 'Plan a work sample and its review. Use your CV to show a finished lesson alongside your own portfolio.' },
   builders: { text: 'Try both sides of a project: write a welcome message for a new player, or sketch how a developer could test the signup flow. Both are useful skills.' },
   radar: { text: 'Compare several clues. Missing or conflicting data means you do not know enough. A green flag is not a guarantee.', check: ['A stranger sends a limited-time reward link. What do you check first?', 'Use the project’s known official channel to verify it. Do not connect your wallet or enter a recovery phrase from that message.'] },
   spot: { text: 'Try one small simulated order. Then look at the price you saw before the order and the price shown after it fills.' },
@@ -28,9 +31,16 @@ export function createZahraGuide(area: ZahraArea) {
   const prompt = document.createElement('summary')
   const answer = document.createElement('p')
   check.append(prompt, answer)
-  el.append(title, tip, check)
+  const labs: Record<ZahraArea, Practical> = {
+    campus:'builderPaths', career:'builderPaths', builders:'agents', radar:'scams', spot:'risk', perps:'risk',
+    convert:'p2pSharks', p2p:'p2pSharks', stake:'airdrops', defi:'risk', sol:'scams', base:'nfts',
+  }
+  const picker = practicePicker(labs[area])
+  el.append(title, tip, check, picker)
   const show = (where: ZahraArea) => {
     const info = ZAHRA_TIPS[where]
+    picker.querySelector('select')!.value = labs[where]
+    title.textContent = where === 'spot' || where === 'defi' || where === 'perps' ? 'Zahra’s tip · Quantum AI' : 'Zahra’s tip · Practice'
     tip.textContent = info.text
     check.hidden = !info.check
     check.open = false

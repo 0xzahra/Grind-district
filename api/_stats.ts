@@ -6,7 +6,7 @@ export const STATS_EVENT_NAMES = [
   'cv_shared', 'share_click', 'transfer', 'topup_attempt',
   'opened_page', 'guest_play', 'account_created', 'first_lesson',
   'sign_in', 'logout', 'account_deleted', 'wallet_connected',
-  'step', 'session_length', 'return_session', 'first_course_start', 'first_course_complete', 'cv_updated', 'cert_viewed',
+  'step', 'session_length', 'return_session', 'first_course_start', 'first_course_complete', 'cv_updated', 'cert_viewed', 'practice_start', 'practice_complete',
 ] as const
 
 export type PublicStats = {
@@ -88,6 +88,7 @@ const TIGHT_KEYS = new Set(['via', 'source'])
 export function publicEventProps(name: string, props: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = {}
   for (const [k, v] of Object.entries(props)) {
+    if ((name === 'practice_start' || name === 'practice_complete') && k !== 'course') continue
     if (/user|email|address|wallet|username|privy/i.test(k) && k !== 'via') continue
     if (TIGHT_EVENTS.has(name) && !TIGHT_KEYS.has(k)) continue
     if (typeof v === 'string') out[k] = v.slice(0, 80)

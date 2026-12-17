@@ -1,3 +1,4 @@
+import { validPractice, type Attempt } from '../api/_practice.ts'
 import { BOARD_NAME } from './cafeFlag.ts'
 import { attribution, track, trackFunnelOnce } from './track.ts'
 import { ensurePrices, livePrice } from './livePrices.ts'
@@ -589,11 +590,12 @@ const COURSE_REP = 5
 
 // pay (optional): the course bonus actually earned in the quick check (first-try answers). It can only lower the
 // one-time bonus, never raise it, and never affects grading or the CV.
-export function submitCourse(id: SkillId, picks: number[], pay?: number): CourseResult {
+export function submitCourse(id: SkillId, picks: number[], pay?: number, practice?: Attempt): CourseResult {
   const course = courseById(id)
   if (!course) return { ok: false, hints: ['That course is not on the board.'], tries: 0 }
   const prev = save.skills[id] ?? { passed: false, tries: 0 }
   if (prev.passed) return { ok: false, already: true }
+  if (!validPractice(id, practice)) return { ok: false, hints: ['Finish the practical check first.'], tries: prev.tries }
   const graded = grade(course, picks)
   const tries = prev.tries + 1
   if (!graded.ok) {

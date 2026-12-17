@@ -98,7 +98,7 @@ const examPost = async (op: 'cert-exam' | 'cert-grade' | 'cert-renew', body: Rec
 // A new account can adopt that very same save. Loading another account replaces it.
 type Course = import('./courses.ts').Course
 const pending = new WeakMap<ReturnType<typeof getSave>, Map<SkillId, () => Promise<boolean>>>()
-export function verifyCourse(course: Course, picks: readonly (number | null)[]) {
+export function verifyCourse(course: Course, picks: readonly (number | null)[], practice?: import('../api/_practice.ts').Attempt) {
   const owner = getSave()
   const attempts = pending.get(owner) ?? new Map()
   pending.set(owner, attempts)
@@ -108,7 +108,7 @@ export function verifyCourse(course: Course, picks: readonly (number | null)[]) 
     if (getSave() !== owner || !owner.skills[course.id]?.passed) return false
     if (active) return active
     active = verifyLesson(course.id, course.questions, actual, (op, body) =>
-      getSave() === owner ? examPost(op, body) : Promise.resolve({ ok: false, j: {} }))
+      getSave() === owner ? examPost(op, body) : Promise.resolve({ ok: false, j: {} }), practice)
     try {
       const ok = await active
       if (ok && attempts.get(course.id) === retry) attempts.delete(course.id)

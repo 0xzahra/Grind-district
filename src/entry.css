@@ -527,3 +527,8 @@ html[data-ui=light] #entry :focus-visible { outline-color: #006744 !important; }
 #entry .en-guest .en-signin { white-space: nowrap; }
 #entry .en-actions .en-demo { text-wrap: balance; text-align: center; padding-block: .25rem; }
 @media (max-width:374px) { #entry .en-guest { gap: 0 10px; } #entry .en-guest .en-guest-note { font-size: .78rem; } }
+
+@media (prefers-reduced-motion:no-preference) {
+  #entry .en-pref svg { transition:transform .18s ease-out }
+  #entry .en-pref:active svg { transform:scale(.88) rotate(-10deg) }
+}
