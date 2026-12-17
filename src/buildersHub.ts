@@ -256,7 +256,7 @@ function learningStart(): HTMLElement {
   const cvHelp = el('details','','bh-start-cv')
   cvHelp.append(el('summary','Game CV or my existing CV?'),
     el('p','Your game CV builds as you pass Campus lessons and their required checks. Find it in Profile → CV & certificates. Guest records stay on this device. You can save a PDF.'),
-    el('p','Already have a CV? Use the private role finder below with a few skill lines, a .txt excerpt, or a PDF with selectable text. The text isn’t saved or uploaded, and it never becomes part of your game CV.'))
+    el('p','Already have a CV? Use the private role finder below with a few skill lines, a .txt excerpt, or a PDF with selectable text. The excerpt isn’t saved or uploaded. You can draft a separate private CV note if you choose.'))
   section.append(el('h4','Where do you want to start?'),el('p','Switch anytime. Age group and Playground mode stay the same.','bh-start-note'),
     choices,outcome,cvHelp)
   return section

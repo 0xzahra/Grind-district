@@ -1,93 +1,159 @@
-// One CV, laid out like a real printed document: white page, name and professional title, a short profile,
-// experience, education and certifications, skills. It reads like a CV an employer would get: no game rank,
-// no XP, and foundation lessons roll up into their completed modules.
-// "Download PDF" prints just the page (the browser's Save as PDF). Reads the save; writes nothing.
+// The CV is a read-only Campus record. Course-level certificates remain individual; programme and
+// topic completion are a summary of the existing Campus rules, not new credentials.
 import { SKILL_META, SKILL_ORDER, type SkillId } from './logic.ts'
 import { isCoursePassLabel } from './courseTitleHistory.ts'
 import { getSave, isAccountBound } from './state.ts'
 import { getCareer, jobLevel } from './career.ts'
 import { JOBS, JOB_LEVELS, TRACKS } from './careerData.ts'
 import { courseById } from './courses.ts'
-import { WORLDS, worldDone } from './worlds.ts'
+import { WORLDS, worldDone, type World } from './worlds.ts'
 import './cvProof.css'
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e }
 const month = (ts: number) => new Date(ts).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'Africa/Lagos' })
-/** What finishing each foundation module shows an employer. */
-const MODULE_SKILL: Record<number, string> = { 1: 'Internet and Web3 fundamentals', 2: 'Scam and fraud awareness', 3: 'Blockchain fundamentals', 4: 'Layer 1 / Layer 2 and use-case analysis', 5: 'Web3 career planning' }
+const count = (n: number, label: string) => `${n} ${label}${n === 1 ? '' : 's'}`
+const MODULE_SKILL: Record<number, string> = { 1: 'Internet and Web3 fundamentals', 2: 'Scam and fraud awareness', 3: 'Blockchain fundamentals', 4: 'Blockchain layers and use cases', 5: 'Web3 career planning', 6: 'Practice-market literacy and risk sizing' }
 
-export function renderCvPaper(): HTMLElement {
-  const s = getSave(), c = getCareer()
+const progressFor = (world: World, passed: Set<SkillId>) => {
+  const required = [...world.missions, ...(world.boss ? [world.boss] : [])]
+  const requiredPassed = required.filter((id) => passed.has(id))
+  const optionalPassed = (world.extra?.missions ?? []).filter((id) => passed.has(id))
+  return { world, complete: worldDone(world.n), requiredCount: required.length, requiredPassed, optionalPassed, evidence: [...requiredPassed, ...optionalPassed] }
+}
+
+export function renderCvPaper(openCertificate?: (id: SkillId) => void): HTMLElement {
+  const s = getSave(), c = getCareer(), bound = isAccountBound()
   const passed = SKILL_ORDER.filter((id) => s.skills[id]?.passed)
-  // Specialist courses are the full-length ones (seven to ten minutes of reading and a graded exercise).
+  const passedSet = new Set(passed)
+  const topics = WORLDS.map((w) => progressFor(w, passedSet))
+  const foundations = topics.filter(({ world }) => world.n < 6)
+  const foundationsDone = foundations.filter(({ complete }) => complete)
+  const topicDone = topics.filter(({ complete }) => complete)
+  const topicsInProgress = topics.filter(({ complete, evidence }) => !complete && evidence.length)
   const specialist = passed.filter((id) => parseInt(courseById(id)?.minutes ?? '0', 10) >= 5)
-  const modules = WORLDS.filter((w) => w.n < 6) // the five foundation worlds (World 6 is the career world)
-  const done = modules.filter((w) => worldDone(w.n))
   const passedAt = (id: SkillId) => s.activities.find((a) => a.kind === 'skill' && isCoursePassLabel(id, SKILL_META[id].title, a.label))?.at
   const job = JOBS.find((j) => j.id === c.job)
   const tracks = TRACKS.filter((t) => t.courses.some((id) => specialist.includes(id)))
-  const title = job ? 'Practice focus: ' + job.title : 'Web3 learning record'
+
   const page = el('div', 'cv-paper')
   const head = el('div', 'cv-head')
-  head.append(el('div', 'cv-source', isAccountBound() ? 'Grind District · Campus record' : 'Grind District · Guest record'),
-    el('div', 'cv-name', s.name || 'Player'), el('div', 'cv-role', title))
-  head.append(el('div', 'cv-contact', [isAccountBound() && s.username ? `@${s.username}` : '', 'grinddistrict.app'].filter(Boolean).join('   ·   ')))
+  head.append(el('div', 'cv-source', bound ? 'Grind District · Campus record' : 'Grind District · Guest record'),
+    el('div', 'cv-name', s.name || 'Player'), el('div', 'cv-role', job ? 'Practice focus: ' + job.title : 'Web3 learning record'))
+  head.append(el('div', 'cv-contact', [bound && s.username ? `@${s.username}` : '', 'grinddistrict.app'].filter(Boolean).join('   ·   ')))
   page.append(head)
-  const section = (name: string) => { const sec = el('div', 'cv-sec'); sec.append(el('div', 'cv-h', name)); page.append(sec); return sec }
+  const section = (name: string) => { const sec = el('section', 'cv-sec'); sec.append(el('h3', 'cv-h', name)); page.append(sec); return sec }
   const item = (sec: HTMLElement, name: string, where: string, when: string, lines: string[] = []) => {
-    const row = el('div', 'cv-item'); const top = el('div', 'cv-item-top')
-    top.append(el('strong', '', name), el('span', 'cv-when', when)); row.append(top)
+    const row = el('div', 'cv-item')
+    const top = el('div', 'cv-item-top')
+    top.append(el('strong', '', name))
+    if (when) top.append(el('span', 'cv-when', when))
+    row.append(top)
     if (where) row.append(el('em', '', where))
-    if (lines.length) { const ul = el('ul'); for (const l of lines) ul.append(el('li', '', l)); row.append(ul) }
+    if (lines.length) { const ul = el('ul'); for (const line of lines) ul.append(el('li', '', line)); row.append(ul) }
     sec.append(row)
     return row
   }
-  const passedLabel = passed.length === 1 ? '1 lesson' : `${passed.length} lessons`
-  section('Profile').append(el('div', 'cv-p', passed.length
-    ? `Grind District Campus learner. Passed ${passedLabel} and completed ${done.length} of ${modules.length} foundation modules.`
-    : 'Enrolled in the Grind District Campus programme.'))
-  const exp = section('Simulated roles and practice')
-  if (job) item(exp, `${JOB_LEVELS[jobLevel()]} ${job.title}`, 'Grind District · simulated role', 'Present', job.duties.map((d) => d.text))
-  for (const t of tracks.slice(0, 4)) {
-    const completed = t.courses.filter((id) => specialist.includes(id)).map((id) => SKILL_META[id].title)
-    item(exp, `${t.title} · practice track`, 'Grind District Campus', '', ['Passed: ' + completed.join(' · ')])
+  const edu = section('Campus learning')
+  edu.dataset.sec = 'edu' // nftAccess.ts places already-verified on-chain credentials here
+  const foundationStatus = foundationsDone.length === foundations.length ? 'Completed' : foundations.some(({ evidence }) => evidence.length) ? 'In progress' : 'Not started'
+  const source = bound ? 'Grind District Campus' : 'Grind District Campus · saved on this device'
+  const summary = item(edu, 'Web3 Foundations Programme', source, foundationStatus)
+  summary.dataset.cvProgramme = foundationStatus.toLowerCase().replaceAll(' ', '-')
+  summary.append(el('p', 'cv-p cv-progress', `${foundationsDone.length} of ${foundations.length} foundation topics completed`))
+  if (passed.length === 1) summary.append(el('p', 'cv-p cv-first-pass', `Lesson passed: ${SKILL_META[passed[0]!].title}`))
+
+  if (topicDone.length) {
+    const block = el('div', 'cv-topic-group')
+    block.dataset.cvTopics = 'completed'
+    block.append(el('h4', 'cv-subhead', 'Completed Campus topics'))
+    const list = el('ul', 'cv-topic-list')
+    for (const { world } of topicDone) {
+      const row = el('li')
+      row.append(el('strong', '', world.title))
+      if (world.badge) row.append(el('span', 'cv-topic-note', world.badge + ' badge'))
+      list.append(row)
+    }
+    block.append(list)
+    edu.append(block)
   }
-  if (!job && !tracks.length) exp.append(el('div', 'cv-p cv-muted', 'Roles appear here once a job is taken in Careers.'))
-  const edu = section('Campus learning and certificates')
-  edu.dataset.sec = 'edu' // nftAccess.ts adds the on-chain credentials here
-  const current = modules.find((w) => !worldDone(w.n))
-  item(edu, 'Web3 Foundations Programme', 'Grind District Campus', done.length >= modules.length ? 'Completed' : `${done.length} of ${modules.length} modules`,
-    done.length ? done.map((w) => `${w.title}${w.badge ? ` (${w.badge} badge)` : ''}`) : [`In progress: ${current ? current.title : 'foundation modules'}`])
-  // Group required lessons only once their own module is complete. Keep elective
-  // lessons separate: finishing a module does not imply finishing its side paths.
-  const short = passed.filter((id) => !specialist.includes(id) &&
-    !done.some((w) => w.missions.includes(id) || w.boss === id))
-  for (const id of short.slice(0, 2)) {
-    const at = passedAt(id)
-    item(edu, SKILL_META[id].title + ' · certificate', 'Grind District Campus',
-      at ? month(at) : '', [isAccountBound() ? 'Lesson completed' : 'Guest completion · saved on this device']).dataset.course = id
+  if (topicsInProgress.length) {
+    const block = el('div', 'cv-topic-group')
+    block.dataset.cvTopics = 'in-progress'
+    block.append(el('h4', 'cv-subhead', 'Topics in progress'))
+    const list = el('ul', 'cv-topic-list')
+    for (const { world, requiredCount, requiredPassed, optionalPassed } of topicsInProgress) {
+      const row = el('li')
+      row.append(el('strong', '', world.title), el('span', 'cv-topic-note',
+        `${requiredPassed.length}/${requiredCount} required passed${optionalPassed.length ? ` · ${optionalPassed.length} optional passed` : ''}`))
+      list.append(row)
+    }
+    block.append(list)
+    edu.append(block)
   }
-  if (short.length > 2) item(edu, 'Other completed lessons', 'Grind District Campus', '',
-    [short.slice(2).map((id) => SKILL_META[id].title).join(' · ')])
-  for (const id of specialist) { const at = passedAt(id); item(edu, `${SKILL_META[id].title} · certificate`, 'Grind District Campus', at ? month(at) : '', [SKILL_META[id].cv.replace(/^[^—]+— /, '').replace(/^./, (ch) => ch.toUpperCase())]).dataset.course = id }
+
+  if (job || tracks.length) {
+    const exp = section('Simulated roles and practice')
+    if (job) item(exp, `${JOB_LEVELS[jobLevel()]} ${job.title}`, 'Grind District · simulated role', 'Present', job.duties.map((d) => d.text))
+    if (tracks.length) item(exp, 'Practice areas explored', 'Grind District Campus', '', [tracks.map((t) => t.title).join(' · ')])
+  }
+
+  const covered = new Set(topicDone.flatMap(({ requiredPassed }) => requiredPassed))
   const tags = [...new Set([
-    ...done.map((w) => MODULE_SKILL[w.n] ?? w.title),
-    ...specialist.map((id) => SKILL_META[id].title),
-    ...short.map((id) => SKILL_META[id].cv.includes(' — ') ? SKILL_META[id].cv.split(' — ')[0]! : SKILL_META[id].title),
-  ])].slice(0, 14)
+    ...topicDone.map(({ world }) => MODULE_SKILL[world.n] ?? world.title),
+    ...passed.filter((id) => !covered.has(id)).map((id) => SKILL_META[id].cv.includes(' — ') ? SKILL_META[id].cv.split(' — ')[0]! : SKILL_META[id].title),
+  ])].slice(0, 6)
   if (tags.length) {
     const list = el('div', 'cv-skills')
     for (const tag of tags) list.append(el('span', 'cv-chip', tag))
-    section('Skills practised in Grind District').append(list)
+    section('Skills practised').append(list)
   }
-  page.append(el('div', 'cv-foot', `Grind District Campus · grinddistrict.app · ${month(Date.now())}. This records learning in the game, not outside employment or accreditation. An on-chain verification link applies only to that certificate.`))
+
+  if (passed.length) {
+    const evidence = el('details', 'cv-evidence')
+    const toggle = el('summary', '', 'Lesson evidence')
+    toggle.append(el('span', 'cv-evidence-count', count(passed.length, 'lesson')))
+    evidence.append(toggle, el('p', 'cv-p cv-evidence-help', openCertificate
+      ? 'Select a lesson to open its own certificate. Leave this section open to include lesson details in your PDF.'
+      : 'Individual lesson passes, grouped by Campus topic.'))
+    const groups = topics.map(({ world, evidence: ids }) => ({ name: world.title, ids }))
+    const grouped = new Set(groups.flatMap(({ ids }) => ids))
+    groups.push({ name: 'Other Campus learning', ids: passed.filter((id) => !grouped.has(id)) })
+    for (const { name, ids } of groups) {
+      if (!ids.length) continue
+      const group = el('div', 'cv-evidence-group')
+      group.append(el('h4', 'cv-subhead', name))
+      for (const id of ids) {
+        const row = el('div', 'cv-item cv-evidence-item')
+        row.dataset.course = id
+        const top = el('div', 'cv-item-top')
+        const label = SKILL_META[id].title
+        if (openCertificate) {
+          const open = el('button', 'cv-evidence-open', label)
+          open.type = 'button'
+          open.setAttribute('aria-label', `Open certificate: ${label}`)
+          open.addEventListener('click', () => openCertificate(id))
+          top.append(open)
+        } else top.append(el('strong', '', label))
+        const at = passedAt(id)
+        if (at) top.append(el('span', 'cv-when', month(at)))
+        row.append(top, el('div', 'cv-evidence-skill', SKILL_META[id].cv))
+        group.append(row)
+      }
+      evidence.append(group)
+    }
+    page.append(evidence)
+  }
+  page.append(el('div', 'cv-foot', `Grind District Campus · grinddistrict.app · ${month(Date.now())}. Programme and topic completion are learning records, not separate certificates or accreditation. Practice roles are not employment. A verification link applies only to its specific certificate.`))
   return page
 }
 
-/** Print only the CV page; on phones and desktops the print dialog offers "Save as PDF". */
+/** Print the compact CV; open Lesson evidence first to add the individual passes. */
 export function printCv(page: HTMLElement): void {
   document.getElementById('print-cv')?.remove()
-  const box = el('div'); box.id = 'print-cv'; box.append(page.cloneNode(true))
+  const copy = page.cloneNode(true) as HTMLElement
+  const evidence = copy.querySelector<HTMLDetailsElement>('.cv-evidence')
+  if (evidence && !evidence.open) evidence.remove()
+  const box = el('div'); box.id = 'print-cv'; box.append(copy)
   document.body.append(box); document.body.classList.add('printing-cv')
   const done = () => { box.remove(); document.body.classList.remove('printing-cv'); window.removeEventListener('afterprint', done) }
   window.addEventListener('afterprint', done)

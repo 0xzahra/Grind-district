@@ -153,6 +153,7 @@ type Hooks = {
   onBody: () => void
   onLook: () => void
   onGraphics: () => void
+  offerVr?: (group: HTMLDetailsElement) => void
   onPrefs: () => void
   onRank: (label: string) => void
   travel?: (title: string, enter?: boolean) => void
@@ -523,7 +524,7 @@ export function mountUi(
         }
       }),
     })
-    const certIds = (Object.keys(save.skills) as SkillId[]).filter((k) => save.skills[k]?.passed)
+    const certIds = (Object.keys(save.skills) as SkillId[]).filter((id) => Object.hasOwn(SKILL_META, id) && save.skills[id]?.passed)
     // Proof first: what this player has done, in three numbers, with the CV and certificate available without publishing.
     const proof = document.createElement('div')
     proof.className = 'proof-strip'
@@ -553,12 +554,11 @@ export function mountUi(
     }
     // The core loop's payoff comes first: the CV and its certificates, right under the name card. The CV opens by
     // itself the first time a player comes to see their first course on it.
-    // The CV, its certificates and the skills behind them are one section: the paper, then the certificate list,
-    // then how far each world of Campus has got (filled in below, once the skills are worked out).
+    // The paper already groups topic progress. Its optional lesson evidence opens the existing individual certificates.
     const sub = (t: string) => { const h = document.createElement('p'); h.className = 'kicker pfold-sub'; h.textContent = t; return h }
     const cvWrap = document.createElement('div')
     cvWrap.className = 'cv-wrap'
-    const paper = renderCvPaper()
+    const paper = renderCvPaper((id) => { if (getSave() === save) void openCertificate(id) })
     const cvBar = document.createElement('div')
     cvBar.className = 'cv-actions'
     cvBar.append(button('Download PDF', 'primary', () => { if (getSave() === save) printCv(paper) }))
@@ -570,7 +570,7 @@ export function mountUi(
     const proofLabel = document.createElement('strong')
     proofLabel.textContent = 'What this CV proves'
     const proofText = document.createElement('span')
-    proofText.textContent = 'This is your Grind District learning record. Only certificates with a verification link can be checked independently. Practice roles are simulated.'
+    proofText.textContent = 'Completed topics summarize your Campus work. Open Lesson evidence for individual certificates. Only certificates with a verification link can be checked independently.'
     proofNote.append(proofLabel, proofText)
     const roleHelp = button('Open private role finder', 'ghost', () => {
       if (getSave() !== save || roleHelp.getAttribute('aria-busy') === 'true') return
@@ -582,14 +582,24 @@ export function mountUi(
     })
     roleHelp.setAttribute('aria-haspopup','dialog')
     cvBar.append(roleHelp)
-    cvWrap.append(proofNote,paper,cvBar,para('Your private skill choices are separate from this CV. They are not saved or shared.','muted cv-role-note'))
+    const privateNotes = document.createElement('div')
+    cvWrap.append(proofNote,cvBar,paper,para('The role finder doesn’t save your excerpt. Only a separate note you approve stays on this device.','muted cv-role-note'),privateNotes)
     if (!certIds.length) cvWrap.append(para('Pass a course on Campus and it goes on your CV.', 'muted'))
     else if (!signedIn) cvWrap.append(para('Saved on this device. You can keep the PDF without signing up. If you create an account, eligible records can get a shareable verification link.', 'muted'))
-    // Long lists fold (owner, 3 Dec): four show, the rest open with one tap.
-    const certList = (() => { const list = document.createElement('div'); list.className = 'cert-list'; const FOLD = 4; const extra: HTMLElement[] = []; certIds.forEach((id, i) => { const b = button(`✓ ${SKILL_META[id].title}`, 'ghost cert-chip', () => void openCertificate(id)); b.dataset.course = id; if (i >= FOLD && certIds.length > FOLD + 1) { b.hidden = true; extra.push(b) } list.append(b) }); if (extra.length) { const more = button(`Show all ${certIds.length} certificates`, 'ghost cert-more', () => { const show = extra[0]!.hidden; for (const e of extra) e.hidden = !show; more.textContent = show ? 'Show fewer' : `Show all ${certIds.length} certificates` }); list.append(more) } if (certIds.length) list.append(button('Open courses', 'primary', () => open('learn'))); return list })()
-    const skillSlot = document.createElement('div')
-    const cvFold = profileDisclosure('cv', 'CV & certificates', cvFirst && certIds.length > 0, cvWrap, ...(certIds.length ? [sub(`Certificates · ${certIds.length}`), certList] : []), sub('Skills by world'), skillSlot)
+    const cvFold = profileDisclosure('cv', 'CV & certificates', cvFirst && certIds.length > 0, cvWrap,
+      ...(certIds.length ? [button('Open courses', 'ghost', () => open('learn'))] : []))
     if (cvFirst && certIds.length) cvFold.open = true
+    let notesMounted = false
+    const openNotes = () => {
+      if (!cvFold.open || notesMounted || getSave()!==save) return
+      notesMounted=true
+      void import('./privateCvNotes.ts').then(m => {
+        if (privateNotes.isConnected && getSave()===save) m.mountPrivateCvNotes(privateNotes,{current:()=>getSave()===save})
+      }).catch(()=>{ notesMounted=false })
+    }
+    cvFold.addEventListener('toggle',openNotes)
+    // The saved preference may already be expanded at initial render.
+    if (cvFold.open) queueMicrotask(openNotes)
     if (signedIn && certIds.length) {
       // Never query a shared guest handle. NEAR records remain legacy, read-only.
       void import('./nftAccess.ts').then((m) => {
@@ -633,23 +643,6 @@ export function mountUi(
       })()),
     )
     share.append(invite, cards)
-    // Skills: the worlds of Campus and how far this player is through each (replaces the personality reading).
-    const skills = document.createElement('div')
-    skills.className = 'skill-worlds'
-    for (const w of WORLDS) {
-      const ids = [...w.missions, ...(w.boss ? [w.boss] : []), ...(w.extra?.missions ?? [])]
-      const got = ids.filter((id) => save.skills[id]?.passed).length
-      const row = document.createElement('div'); row.className = `skill-world${got === ids.length ? ' done' : ''}`
-      const head = document.createElement('div'); head.className = 'skill-world-head'
-      const t = document.createElement('strong'); t.textContent = `${got === ids.length ? '✓ ' : ''}${w.title}`
-      const n = document.createElement('span'); n.textContent = `${got}/${ids.length}`
-      head.append(t, n)
-      const bar = document.createElement('div'); bar.className = 'bar'; const f = document.createElement('div'); f.className = 'bar-fill'; f.style.width = `${Math.round((got / ids.length) * 100)}%`; bar.append(f)
-      row.append(head, bar)
-      if (got && got < ids.length) row.append(para(ids.filter((id) => save.skills[id]?.passed).map((id) => SKILL_META[id].title).join(' · '), 'muted skill-world-list'))
-      skills.append(row)
-    }
-    skillSlot.append(skills)
     // Your Web3 persona with your birthday beside it: traits, best-fit roles and niche read from how you play
     // (persona.ts), then the birthday, the calendar and, just for fun, your star sign's reading.
     let persona: HTMLElement
@@ -1676,6 +1669,10 @@ export function mountUi(
       ),
     )
     body.classList.add('preferences')
+    if (!signedIn && hooks.offerVr && window.isSecureContext && navigator.xr) {
+      const panel = body.querySelector<HTMLDetailsElement>('details[data-setting="graphics"]')!
+      panel.addEventListener('toggle', () => { if (panel.open) hooks.offerVr?.(panel) }, { once: true })
+    }
     const card = frame('Settings', body)
     card.classList.add('glass-sheet', 'settings-glass')
     return card

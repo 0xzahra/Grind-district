@@ -268,6 +268,7 @@ export async function startCity(onReveal: () => void, onFail: (error: unknown) =
   renderer.shadowMap.type = THREE.PCFShadowMap
 
   const scene = new THREE.Scene()
+  let vrActive = false // The seated preview owns the renderer, not the player's position.
   const camera = new THREE.PerspectiveCamera(52, 1, 0.1, 260)
   const mark = await withTimeout(loadTexture('/brand/shrimp.png'), 5000, blankTexture, 'District mark')
   const image = mark.image as { width?: number; height?: number }
@@ -529,6 +530,7 @@ const apiAgents = createRemoteAgents(scene)
   performance.mark('gd:post')
   const probe = createProbe(() => getSave().graphics, (g) => { if (liteOn()) return; setGraphics(g); applyGraphics() })
   const applyGraphics = () => {
+    if (vrActive) return // XR controls the framebuffer size until the session ends.
     // Lite (low-end phones) draws as Low whatever the saved setting, at 1x, with one lamp light.
     const lite = liteOn()
     const graphics = lite ? 'low' : getSave().graphics
@@ -595,6 +597,7 @@ const apiAgents = createRemoteAgents(scene)
   // While a menu holds the city still nothing redraws; after a refresh draw a few fresh frames (set once the loop exists).
   let redrawSoon = () => { /* set with the render loop */ }
   const refreshGpu = (why: string) => {
+    if (vrActive) return
     try { applyEnvironment(renderer, scene, true) } catch (e) { console.warn('[grind] env', why, e) }
     try {
       const seen = new Set<THREE.Texture>()
@@ -758,6 +761,23 @@ const apiAgents = createRemoteAgents(scene)
     onBody: applyBody,
     onLook: applyLook,
     onGraphics: applyGraphics,
+    offerVr: (__PREVIEW__ || import.meta.env.DEV) ? panel => {
+      const available = () => revealed && !abandoned && !failed && !gpuDropped && !vrActive &&
+        !getSave().signedUp && !isAccountBound() && !interiors.inside && !homes?.inside &&
+        !metro?.riding && !ride && !rideBusy && !selfie && !droneCam && !glassCam && !guide
+      if (!available()) return
+      void import('./cityVr.ts').then(({ offerCityVr }) => offerCityVr(panel, {
+        renderer, scene, world, available,
+        pause: () => { vrActive = true },
+        resume: () => {
+          vrActive = false
+          last = rafPrev = pcLast = performance.now()
+          if (abandoned || renderer.getContext().isContextLost()) return
+          if (gpuDropped) refreshGpu('VR return')
+          resize(); redrawSoon()
+        },
+      })).catch(() => { /* Graphics still works without the optional preview. */ })
+    } : undefined,
     kioskStools: () => freeStools().length,
     kioskSit: () => { const s = freeStools()[0]; if (s) sitOn(s) },
     kioskServed: (label: string) => serveCup(label),
@@ -4213,7 +4233,7 @@ const apiAgents = createRemoteAgents(scene)
   const frame = (now: number) => {
     if (abandoned) return
     requestAnimationFrame(frame)
-    if (failed) return
+    if (failed || vrActive) return
     // High-refresh computer screens (120 to 165 Hz) asked the city for 2 to 3 times the frames a 60 Hz screen does:
     // hot, throttled graphics chips and stutter. There the city draws every other screen frame (60 to 82 a second).
     rafEma += (Math.min(50, now - rafPrev) - rafEma) * 0.05; rafPrev = now

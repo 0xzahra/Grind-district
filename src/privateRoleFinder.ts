@@ -1,4 +1,6 @@
 import type { SkillId } from './logic.ts'
+import { getSave } from './state.ts'
+import { noteSelection } from './privateCvNoteData.ts'
 import { detectRoleSkills, EXCERPT_LIMIT, maskCvContacts, readPlainCv, roleSkills, suggestRoleRoutes, type RoleSkill, type SuggestedRole } from './privateRoleFacts.ts'
 import './privateRoleFinder.css'
 
@@ -17,6 +19,7 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag:K, text = '', cls = ''): 
 export function openPrivateRoleFinder(options:Options): void {
   if (document.querySelector('dialog.gd-role-finder[open]')) return
   const opener = options.opener ?? document.activeElement
+  const owner = getSave()
   const dlg = el('dialog','','gd-role-finder ph-no-capture')
   dlg.lang = 'en'
   dlg.dir = 'ltr'
@@ -33,7 +36,7 @@ export function openPrivateRoleFinder(options:Options): void {
   close.onclick = () => dlg.close()
   head.append(title,close)
   const body = el('div','','rf-body')
-  const footer = el('p','Nothing you enter here is uploaded, saved by Grind District or added to your CV.','rf-foot')
+  const footer = el('p','The excerpt and suggestions aren’t saved or uploaded. Only a separate note you approve stays on this device.','rf-foot')
   dlg.append(head,body,footer)
   let detected = new Map<RoleSkill,string>()
   const checked = new Set<RoleSkill>()
@@ -42,7 +45,9 @@ export function openPrivateRoleFinder(options:Options): void {
   const stopReading = () => { reading?.abort(); reading = undefined }
   let fields: { excerpt:HTMLTextAreaElement; file:HTMLInputElement } | undefined
   let lesson: SkillId | undefined
+  let stopDraftWatch = () => {}
   const clearPreview = () => {
+    stopDraftWatch();stopDraftWatch=()=>{}
     ++revision
     stopReading()
     if (fields) {
@@ -71,6 +76,23 @@ export function openPrivateRoleFinder(options:Options): void {
     body.scrollTop = 0
     if (dlg.open) h.focus({preventScroll:true})
     return h
+  }
+  async function draftNote(button:HTMLButtonElement, prepare:()=>{skills?:RoleSkill[];draft?:string}|undefined) {
+    if (button.hasAttribute('aria-busy') || getSave()!==owner) return
+    // Capture only the chosen note fields at the click, before a browser
+    // moves focus away from the user's textarea selection.
+    const input=prepare(), turn=revision
+    if (!input) return
+    button.setAttribute('aria-busy','true')
+    try {
+      const { openPrivateCvNoteEditor } = await import('./privateCvNotes.ts')
+      if (!dlg.open || !button.isConnected || getSave()!==owner || revision!==turn) return
+      if (!openPrivateCvNoteEditor({...input,opener:button})) {
+        footer.textContent='The note editor couldn’t open for this player. You can reopen it in your in-game CV.'
+      }
+    } catch {
+      if (dlg.open) footer.textContent='Couldn’t open the note editor. Try again.'
+    } finally { button.removeAttribute('aria-busy') }
   }
   function preview() {
     clearPreview()
@@ -164,7 +186,25 @@ export function openPrivateRoleFinder(options:Options): void {
     manual.onclick = () => { clearPreview(); detected.clear(); checked.clear(); skills() }
     tools.append(load,mask)
     body.append(manual,label,field,tools,file,status,hint,review,action)
-    sync()
+    const picked = () => !action.disabled && reviewed.checked
+      ? noteSelection(field.value.slice(field.selectionStart,field.selectionEnd)) : ''
+    const draftKey = el('button','Draft a note from selected text','rf-quiet')
+    const syncDraft = () => { draftKey.disabled = !picked() }
+    draftKey.onclick = () => { void draftNote(draftKey,()=>{ const draft=picked(); return draft ? {draft} : undefined }) }
+    draftKey.setAttribute('aria-haspopup','dialog')
+    const draftHint = el('p','To start a private CV note, select one short line from the reviewed excerpt. Leave out contact details.','rf-hint')
+    draftHint.id='rf-note-selection'
+    draftKey.setAttribute('aria-describedby',draftHint.id)
+    // The field selection can change through drag handles, keyboard or paste.
+    for (const event of ['select','keyup','pointerup','input']) field.addEventListener(event,syncDraft)
+    reviewed.addEventListener('change',syncDraft)
+    // Programmatic file/mask edits clear the review. The click gate above
+    // also rechecks the cursor range after the lazy chunk has loaded.
+    const observer=new MutationObserver(syncDraft)
+    observer.observe(action,{attributes:true,attributeFilter:['disabled']})
+    stopDraftWatch=()=>observer.disconnect()
+    body.append(draftKey,draftHint)
+    sync();syncDraft()
   }
   function skills() {
     begin('2 / 3 · Confirm skills','Choose what you actually do','Suggestions use simple English skill words only. A phrase can be missed or read out of context, so nothing is checked for you. Add or remove any skill yourself.')
@@ -219,7 +259,10 @@ export function openPrivateRoleFinder(options:Options): void {
     }
     const edit = el('button','Edit my skills','rf-primary')
     edit.onclick = skills
-    body.append(result,edit)
+    const note = el('button','Draft a private CV note','rf-quiet')
+    note.setAttribute('aria-haspopup','dialog')
+    note.onclick = () => { void draftNote(note,()=>({skills:[...checked]})) }
+    body.append(result,edit,note)
   }
   preview()
   document.body.append(dlg)

@@ -1,0 +1,37 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Private CV notes: synthetic fixture</title>
+<button type="button" id="finder">Open private role finder</button>
+<button type="button" id="print">Build print preview</button>
+<div id="proof"></div><div id="notes"></div>
+<script type="module">
+import '/src/style.css'
+import { accountSlot, getSave, loadSave } from '/src/state.ts'
+import { createSave } from '/src/logic.ts'
+import { renderCvPaper, printCv } from '/src/cvPaper.ts'
+import { openCVRoleFinder } from '/src/buildersHub.ts'
+import { mountPrivateCvNotes } from '/src/privateCvNotes.ts'
+document.documentElement.dataset.ui = new URLSearchParams(location.search).get('theme') || 'light'
+document.documentElement.style.overflow='auto';document.body.style.overflow='auto'
+const proof = document.querySelector('#proof'), notes = document.querySelector('#notes')
+function switchView(id, initialize = false) {
+  if (id === 'guest') {
+    localStorage.removeItem('gd.privy.userId')
+    localStorage.removeItem('gd.privy.username')
+    if (initialize) localStorage.setItem('gd.guestId', 'notes-test-guest')
+  } else {
+    if (!localStorage.getItem(accountSlot(id))) localStorage.setItem(accountSlot(id),JSON.stringify(createSave()))
+    localStorage.setItem('gd.privy.userId',id);localStorage.setItem('gd.privy.username',id)
+  }
+  loadSave('low')
+  // Synthetic completion only in the fixture. No real identity, network or award.
+  getSave().skills.internet={passed:true}
+  proof.replaceChildren(renderCvPaper())
+  mountPrivateCvNotes(notes)
+}
+document.querySelector('#finder').onclick=(e)=>void openCVRoleFinder(e.currentTarget)
+window.print=()=>{window.printed=document.querySelector('#print-cv').textContent;dispatchEvent(new Event('afterprint'))}
+document.querySelector('#print').onclick=()=>printCv(proof.querySelector('.cv-paper'))
+window.switchView=switchView
+switchView(new URLSearchParams(location.search).get('user')??'guest',!localStorage.getItem('gd.guestId'))
+window.ready=true
+</script>
