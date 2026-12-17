@@ -1,7 +1,7 @@
 // Prints every lesson line Zahra reads aloud on the Campus lesson screen, for scripts/gen-zahra-voice.py: the
 // cards, each lesson's "Remember this" line, and every check read with its choices (Listen, Watch and the
 // Group quiz all use these same lines, so they play in her recorded voice).
-import { welcome, cityStops } from '../src/juniorStories.ts'
+import { juniorJourney, teenJourney, campusReadAloud } from '../src/juniorStories.ts'
 import { LIFE } from '../src/lifeLessons.ts'
 import { filmFor } from '../src/studio.ts'
 import { WORLD_ORDER } from '../src/worlds.ts'
@@ -15,12 +15,7 @@ for (const id of [...WORLD_ORDER,...LIFE.map(x=>x.id),'challenge','marketing']) 
   for (const beat of film.beats) out.add(beat.text)
   for (const q of film.checks) out.add(questionLine({ prompt: id === 'marketing' ? q.prompt : quizPrompt(q.prompt), choices: q.choices }))
 }
-for (const stops of [[...welcome, ...cityStops], cityStops]) {
-  for (const [i, [, , , text, prompt, correct, other]] of stops.entries()) {
-    out.add(text)
-    out.add(questionLine({ prompt: quizPrompt(prompt), choices: i % 2 ? [other, correct] : [correct, other] }))
-  }
-}
+for (const story of [juniorJourney, teenJourney]) for (const step of story.steps) out.add(campusReadAloud(step))
 for (const c of COURSES) {
   for (const card of biteCards(c.paragraphs)) out.add(card)
   const keep = (SKILL_META as Record<string, { cv?: string }>)[c.id]?.cv?.split(' — ')[1]

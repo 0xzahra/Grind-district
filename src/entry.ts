@@ -2,7 +2,7 @@
 import './entry.css'
 import { entryCopy } from './entryCopy.ts'
 import { musicPlaying, setMusic } from './music.ts'
-import { chooseAge, hasGuestPath, setUiLight } from './playControls.ts'
+import { changeAgeFromTitle, hasGuestPath, setUiLight } from './playControls.ts'
 import { buildSampleCert, stage, confetti } from './certStage.ts'
 
 const USE_LETTER_TITLE = false
@@ -248,7 +248,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
   }
   window.addEventListener('gd:music-change', syncPrefs)
   const pathButton = root.querySelector<HTMLButtonElement>('.en-path')!
-  pathButton.onclick = () => { void chooseAge(true) }
+  pathButton.onclick = () => { void changeAgeFromTitle() }
   const refresh = () => {
     syncPrefs()
     const signedIn = opts.signedIn()

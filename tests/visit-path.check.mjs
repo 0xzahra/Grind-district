@@ -7,7 +7,7 @@ import { registerHooks } from 'node:module'
 registerHooks({
   resolve(spec, context, next) {
     if (spec === './playControls.css') return { shortCircuit: true, url: 'data:text/javascript,export default {}' }
-    if (spec === './juniorCampus.ts') return { shortCircuit: true, url: 'data:text/javascript,export const juniorCampus = teen => window.teen = teen' }
+    if (spec === './juniorCampus.ts') return { shortCircuit: true, url: 'data:text/javascript,export const juniorCampus = (teen, opts) => { window.teen = teen; window.changePath = opts.changePath }' }
     return next(spec, context)
   }
 })
@@ -25,11 +25,14 @@ globalThis.localStorage = storage()
 globalThis.sessionStorage = storage()
 globalThis.document = {
   documentElement: { style: { setProperty() {} } },
+  querySelector() { return { focus() {} } },
   body: { append(node) { dlg = node } },
   createElement() {
     return {
-      keys: [], append(node) { this.keys.push(node) },
-      setAttribute() {}, querySelector() { return {} }, remove() { dlg = undefined },
+      keys: [], append(...children) { this.keys.push(...children) },
+      get textContent() { return this.text ?? this.keys.map(k => k.textContent).join(' ') },
+      set textContent(value) { this.text = value },
+      setAttribute() {}, querySelector(selector) { return { id: selector.slice(1) } }, remove() { dlg = undefined },
       showModal() { this.open = true }, close() { this.open = false; this.onclose() },
     }
   },
@@ -43,6 +46,7 @@ async function pick(pages, label, change = false) {
   assert.ok(dlg?.open)
   const target = dlg.keys.find(k => k.textContent.startsWith(label))
   assert.ok(target, label)
+  if (label !== 'Back') assert.ok(target.keys[1]?.textContent, 'each age path has a first activity')
   target.onclick()
   return entering
 }
@@ -109,4 +113,42 @@ assert.equal(await pick(pages, 'Under 13', true), false)
 assert.equal(sessionStorage.size, 0, 'a failed save must discard a previous adult choice')
 assert.equal(await pages.chooseAge(), false)
 assert.equal(window.teen, false)
-console.log('Visit paths: all three routes, refresh, Back, disabled storage, account changes and sign-out passed')
+// Both newly opened and saved youth routes can show their picker again. No implicit adult start.
+for (const start of ['junior', 'teen']) {
+  globalThis.sessionStorage = storage()
+  sessionStorage.setItem('gd.guest.path', start)
+  pages = await reload()
+  let launches = 0
+  window.addEventListener('gd-enter-city', () => { launches++ })
+  assert.equal(await pages.chooseAge(), false)
+  const switchYouth = window.changePath()
+  assert.equal(window.changePath(), switchYouth, 'concurrent changes share one picker')
+  assert.ok(dlg?.open, 'change path reveals the picker only once')
+  const expected = start !== 'teen'
+  dlg.keys[expected ? 1 : 0].onclick()
+  assert.equal(await switchYouth, true, 'different youth route replaces the old activity')
+  assert.equal(window.teen, expected)
+  assert.equal(launches, 0)
+  const samePath = window.changePath()
+  dlg.keys[expected ? 1 : 0].onclick()
+  assert.equal(await samePath, false, 'reselecting the current route retains the activity')
+  const cancel = window.changePath()
+  dlg.keys[3].onclick()
+  assert.equal(await cancel, false, 'youth can keep its active dialog and stars on Back')
+  assert.equal(launches, 0, 'Back cannot enter the full city')
+  assert.equal(await pages.chooseAge(), false)
+  const toCity = window.changePath()
+  dlg.keys[2].onclick()
+  assert.equal(await toCity, true)
+  assert.equal(launches, 1)
+  assert.equal(await pages.chooseAge(), true, 'explicit choice survives the adult entry check')
+}
+
+// A signed-in player can still explicitly switch in a tab with unavailable writes.
+globalThis.localStorage = storage()
+localStorage.setItem('gd.privy.userId', 'no-writes')
+localStorage.setItem = () => { throw Error('Quota exceeded') }
+pages = await reload()
+assert.equal(await pick(pages, '18+'), true)
+assert.equal(await pages.chooseAge(), true)
+console.log('Visit paths: youth route round trips, explicit city choice, Back, refresh, disabled storage, account changes and sign-out passed')
