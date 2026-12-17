@@ -226,3 +226,48 @@
     .bt-shop .bt-item[open] { width:min(418px,calc(100vw - 40px)); }
   }
 }
+
+/* Desktop Balance keeps the existing 760px Top-up width even when checkout is
+   closed. The overhead map renders a different wallet and shares the same cap. */
+@layer wardrobe-wallet {
+  @media (min-width:900px) and (hover:hover) and (pointer:fine) {
+    #cc-sheet:has(> #cc-sheet-body > .wal-hero),
+    #wallet-dlg {
+      box-sizing:border-box;
+      width:min(760px,calc(100vw - 50px))!important;
+    }
+    body.cc-sheet-on #nav.cc:has(#cc-sheet:not([hidden]) > #cc-sheet-body > .wal-hero) { overflow:clip!important }
+    #cc-sheet:has(> #cc-sheet-body > .wal-hero + div:empty) > header {
+      max-width:none!important;
+      box-sizing:border-box;
+      padding-inline:18px!important;
+    }
+
+    /* Before a checkout or recovery control is mounted in the slot after the
+       hero, the overview can spend its width on the latest activity. Keep the
+       original single-column flow for any mounted payment panel or error. */
+    #cc-sheet-body:has(> .wal-hero + div:empty) {
+      display:grid!important;
+      padding:14px 18px 18px!important;
+      overscroll-behavior:contain;
+      grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
+      align-content:start;
+      align-items:start;
+      gap:12px;
+    }
+    #cc-sheet-body:has(> .wal-hero + div:empty) > * { min-width:0; margin:0!important }
+    #cc-sheet-body:has(> .wal-hero + div:empty) > .wal-hero { grid-area:1/1/3/2 }
+    #cc-sheet-body:has(> .wal-hero + div:empty) > .wal-recent { grid-area:1/2 }
+    #cc-sheet-body:has(> .wal-hero + div:empty) > .wal-assets { grid-area:2/2 }
+    #cc-sheet-body:has(> .wal-hero + div:empty) > .wal-watch-secondary { grid-column:1/-1 }
+    #cc-sheet-body > .wal-hero + div:empty { display:none }
+
+    #wallet-dlg { max-height:calc(100dvh - 48px); padding:18px!important; overscroll-behavior:contain }
+    #wallet-dlg .wallet-econ > .wx-pane:has(> .wx-row):not(:has(> :not(.wx-row,p))) {
+      grid-template-columns:repeat(2,minmax(0,1fr))!important;
+      column-gap:14px;
+    }
+    #wallet-dlg .wx-pane > :not(.wx-row) { grid-column:1/-1 }
+    #wallet-dlg .wx-row > div { min-width:0; overflow-wrap:anywhere }
+  }
+}

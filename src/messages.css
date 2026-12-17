@@ -36,3 +36,101 @@
 .pf-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .pf-skills,.pf-certs{margin:4px 0 8px 18px;padding:0}
 .pf-badge.agent{background:#3a3550;color:#efe9ff}
+
+/* Inbox uses a stable view marker so loading, guest and empty states have the
+   same desktop frame as a populated list. The phone styles above are unchanged. */
+@media (min-width: 50rem) and (any-pointer: fine), (min-width: 64rem) {
+  html body.cc-sheet-on #nav.cc:has(> #cc-sheet:is(.dm-inbox,.dm-chat):not([hidden])) { overflow: clip !important; }
+  html body.cc-sheet-on #nav.cc:has(> #cc-sheet:is(.dm-inbox,.dm-chat):not([hidden])) > .cc-grid { display: none !important; }
+  html body #nav.cc #cc-sheet:is(.dm-inbox,.dm-chat):has(> #cc-sheet-body) {
+    --dm-read-top: clamp(24px, 7dvh, 68px);
+    top: var(--dm-read-top) !important;
+    width: min(54rem, calc(100vw - 48px)) !important;
+    max-height: min(48rem, calc(100dvh - var(--dm-read-top) - 24px)) !important;
+  }
+  html body #nav.cc #cc-sheet.dm-inbox:has(> #cc-sheet-body) > header {
+    width: 100% !important;
+    box-sizing: border-box;
+    gap: 16px;
+    padding: 14px clamp(18px, 2.5vw, 26px);
+  }
+  html body #nav.cc #cc-sheet.dm-inbox:has(> #cc-sheet-body) #cc-sheet-title {
+    min-width: 0;
+    font-size: clamp(1.5rem, 2.2vw, 1.75rem) !important;
+  }
+  html body #nav.cc #cc-sheet.dm-inbox:has(> #cc-sheet-body) #cc-sheet-back {
+    min-height: 44px !important;
+    min-width: 72px;
+    padding-inline: 16px !important;
+    font-size: .9375rem !important;
+  }
+  html body #nav.cc #cc-sheet.dm-inbox:has(> #cc-sheet-body) > #cc-sheet-body {
+    padding: 16px clamp(18px, 2.5vw, 26px) 22px !important;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+  }
+  html body #nav.cc #cc-sheet.dm-inbox #cc-sheet-body > .cc-muted {
+    max-width: 66ch;
+    font-size: .9375rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  html body #nav.cc #cc-sheet.dm-inbox #cc-sheet-body > .dm-primary {
+    width: fit-content !important;
+    max-width: 100%;
+    min-height: 44px !important;
+    padding-inline: 20px;
+  }
+  html body #nav.cc #cc-sheet.dm-inbox #cc-sheet-body:has(> .dm2-threads) {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(12rem, 16rem);
+    align-content: start;
+    column-gap: 16px;
+  }
+  #cc-sheet.dm-inbox #cc-sheet-body:has(> .dm2-threads) > * { grid-column: 1/-1; min-width: 0; }
+  #cc-sheet.dm-inbox #cc-sheet-body > .dm-search { grid-column: 1; }
+  #cc-sheet.dm-inbox #cc-sheet-body > .dm2-quick {
+    grid-column: 2;
+    align-self: start;
+    min-width: 0;
+    margin: 6px 0 0;
+  }
+  #cc-sheet.dm-inbox #cc-sheet-body .dm-search input {
+    min-height: 48px;
+    font-size: 1rem;
+    padding-inline: 14px;
+  }
+  html body #cc-sheet.dm-inbox #cc-sheet-body .dm2-tile {
+    min-width: 0;
+    min-height: 48px !important;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    text-align: start;
+    padding: 4px 12px !important;
+  }
+  html body #cc-sheet.dm-inbox #cc-sheet-body .dm2-row {
+    min-height: 64px !important;
+    gap: 14px;
+    padding: 10px 12px !important;
+    text-align: start;
+  }
+  #cc-sheet.dm-inbox #cc-sheet-body .dm2-row-top b { font-size: 1rem; }
+  #cc-sheet.dm-inbox #cc-sheet-body .dm2-row-top time { font-size: .8125rem; }
+  #cc-sheet.dm-inbox #cc-sheet-body .dm2-row-last {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: .9375rem;
+    line-height: 1.4;
+  }
+  #cc-sheet.dm-inbox :is(.dm2-row, .dm2-tile, .dm-primary, #cc-sheet-back, .dm-search input):focus-visible {
+    outline: 2px solid #69dfa4;
+    outline-offset: -3px;
+  }
+  html[data-ui='light'] #cc-sheet.dm-inbox :is(.dm2-row, .dm2-tile, .dm-primary, #cc-sheet-back, .dm-search input):focus-visible {
+    outline-color: #0a6b43;
+  }
+}

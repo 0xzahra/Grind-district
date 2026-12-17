@@ -1501,7 +1501,7 @@ const apiAgents = createRemoteAgents(scene)
   nav.addEventListener('click', (e) => { const id = (e.target as HTMLElement | null)?.closest?.('button')?.id; const k = id ? MENU_DID[id] : undefined; if (k) observeYou(k) }, true)
   window.addEventListener('gd:gallery', () => observeYou('go:gallery'))
   nav.inert = true
-  const closeSheet = () => { ccSheet.hidden = true; ccSheet.classList.remove('dm-chat'); document.body.classList.remove('cc-sheet-on'); sheetBody.replaceChildren() }
+  const closeSheet = () => { ccSheet.hidden = true; ccSheet.classList.remove('dm-chat', 'dm-inbox'); document.body.classList.remove('cc-sheet-on'); sheetBody.replaceChildren() }
   let bakeWhenStill = () => { /* set once the map helpers exist */ }
   const setCC = (open: boolean) => {
     if (open) stopPassingSpeech()
@@ -1547,8 +1547,9 @@ const apiAgents = createRemoteAgents(scene)
   }
   setNoteFollow(follow)
   window.addEventListener('gd:follow', (e) => { follow(String((e as CustomEvent).detail ?? '')) })
-  const openSheet = (title: string, fill: () => void) => {
+  const openSheet = (title: string, fill: () => void, view?: 'inbox') => {
     sheetTitle.textContent = title
+    ccSheet.classList.toggle('dm-inbox', view === 'inbox')
     ccSheet.hidden = false; ccSheet.classList.remove('dm-chat'); document.body.classList.add('cc-sheet-on')
     fill()
   }

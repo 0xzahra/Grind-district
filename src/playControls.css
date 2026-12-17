@@ -4,21 +4,42 @@
     --gd-right:env(safe-area-inset-right,0px); --gd-bottom:env(safe-area-inset-bottom,0px);
     --gd-stick-size:116px;
     --gd-stick-right:calc(16px + var(--gd-right)); --gd-stick-bottom:calc(16px + var(--gd-bottom));
+    --gd-cam-size:44px; --gd-cam-right:calc(var(--gd-right) + 126px);
+  }
+  body {
     --gd-help-right:calc(var(--gd-stick-right) + var(--gd-stick-size) + 10px);
     --gd-help-bottom:calc(var(--gd-stick-bottom) + (var(--gd-stick-size) - 44px) / 2);
+    --gd-walking-lift:calc(var(--gd-stick-size) - 116px);
+  }
+  /* A larger PC walking dock: keep Help to the left and move the other keys
+     clear of the rim. Touch, compact windows and driving keep the old dock. */
+  @media (min-width:980px) and (min-height:450px) and (hover:hover) and (pointer:fine) {
+    body.rail-shut:not(.touch,.flat,.sheet-open,.cc-sheet-on,.drone-mode,.glass-mode,.selfie-mode,.cab-ride,.car-drive,.riding,.on-metro) {
+      --gd-stick-size:144px; --gd-nub-size:56px;
+      --gd-cam-size:52px; --gd-cam-right:var(--gd-help-right);
+    }
+    body.rail-shut #stick > #nub { width:var(--gd-nub-size,48px)!important; height:var(--gd-nub-size,48px)!important; }
+  }
+  @media (min-width:1280px) and (min-height:450px) and (hover:hover) and (pointer:fine) {
+    body.rail-shut:not(.touch,.flat,.sheet-open,.cc-sheet-on,.drone-mode,.glass-mode,.selfie-mode,.cab-ride,.car-drive,.riding,.on-metro) {
+      --gd-stick-size:156px; --gd-nub-size:60px;
+    }
   }
   body.rail-shut :is(#rail-toggle,#shot,#cam-dock) {
     position:fixed!important; inset:auto!important; width:44px!important; height:44px!important;
     margin:0!important; transform:none!important;
   }
-  body.rail-shut #rail-toggle { right:calc(var(--gd-right) + 14px)!important; bottom:calc(var(--gd-bottom) + 144px)!important }
-  body.rail-shut #shot { right:calc(var(--gd-right) + 72px)!important; bottom:calc(var(--gd-bottom) + 148px)!important }
-  body.rail-shut #cam-dock { right:calc(var(--gd-right) + 126px)!important; bottom:calc(var(--gd-bottom) + 119px)!important }
-  body.rail-shut #cam-toggle { width:44px!important;height:44px!important;flex:none!important }
+  body.rail-shut #rail-toggle { right:calc(var(--gd-right) + 14px)!important; bottom:calc(var(--gd-bottom) + 144px + var(--gd-walking-lift))!important }
+  body.rail-shut #shot { right:calc(var(--gd-right) + 72px)!important; bottom:calc(var(--gd-bottom) + 148px + var(--gd-walking-lift))!important }
+  body.rail-shut #cam-dock {
+    right:var(--gd-cam-right)!important;bottom:calc(var(--gd-bottom) + 119px + var(--gd-walking-lift))!important;
+  }
+  body.rail-shut :is(#cam-dock,#cam-toggle) { width:var(--gd-cam-size)!important;height:var(--gd-cam-size)!important }
+  body.rail-shut #cam-toggle { flex:none!important }
   body.rail-shut #cam-panel:not([hidden]) {
     position:absolute!important; inset:auto -110px 85px auto!important; display:grid!important;
     grid-template-columns:repeat(4,1fr)!important;width:min(265px,90vw)!important;
-    max-height:calc(100dvh - 218px - var(--gd-bottom));overflow:auto;pointer-events:auto;
+    max-height:calc(100dvh - 218px - var(--gd-bottom) - var(--gd-walking-lift));overflow:auto;pointer-events:auto;
   }
   body.rail-shut:not(.sheet-open,.cc-sheet-on,.drone-mode,.glass-mode,.selfie-mode,.cab-ride,.car-drive) #stick {
     left:auto!important;right:var(--gd-stick-right)!important;bottom:var(--gd-stick-bottom)!important;
