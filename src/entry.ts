@@ -45,7 +45,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
     <div class="en-card">
       <div class="en-title">
         <span class="en-logo-wrap"><img class="en-logo" src="/brand/logo-new.webp" width="733" height="453" alt="Grind District" /><sup class="en-tm" aria-label="trademark" hidden>™</sup></span>
-        <span class="en-motto" data-no-i18n><bdi dir="ltr">BUILD. EARN. OWN.</bdi></span>
+        <span class="en-motto" data-no-i18n><bdi dir="ltr">BUILD, EARN &amp; OWN.</bdi></span>
       </div>
       <h1 class="en-head">Learn digital skills in a 3D city.</h1>
       <p class="en-sub">Try a job, trade with play money and pass lessons to build your CV.</p>
@@ -68,7 +68,11 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
       <button type="button" class="en-pill en-path" hidden><span class="en-pi" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><b>Change age group</b></button>
     </nav>
       <p class="en-counts">49 lessons · 6 worlds · 14 languages · 2 beta</p>
-      <p class="en-links"><a href="/how-it-works">How it works</a><a href="/stats.html">Stats</a><a class="en-quiz-link" href="/?classquiz">Class quiz</a></p>
+      <p class="en-links">
+        <a href="/how-it-works"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5q4-2 9 1 5-3 9-1v14q-4-2-9 1-5-3-9-1zM12 6v14"/></svg>How it works</a>
+        <a href="/stats.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3v18h18M8 16v-5m5 5V4m5 12V8"/></svg>Stats</a>
+        <a class="en-quiz-link" href="/?classquiz"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="m8 13 3 3 5-7"/></svg>Class quiz</a>
+      </p>
     </div></details>
     <button type="button" class="en-pref en-music" aria-label="Play music" title="Play music">
       <svg aria-hidden="true" viewBox="0 0 26 24">

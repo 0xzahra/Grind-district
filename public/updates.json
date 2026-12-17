@@ -1314,6 +1314,12 @@
       "body": "Your first two lessons stay on your printable CV until you finish their module. The Skills section only appears when you have completed work to show.",
       "go": "panel:profile",
       "push": false
+    },
+    {
+      "id": "u1217-interactive-replay",
+      "title": "Try the city before you play",
+      "body": "Open Interactive demo on the title screen and tap the highlights to see how to enter, find Campus and save your work. You can still choose the live 3D tour.",
+      "push": false
     }
   ]
 }

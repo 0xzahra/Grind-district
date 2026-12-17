@@ -317,8 +317,16 @@
 #entry .en-pill:is(:hover, :focus-visible) { background: #ffffff14 !important; }
 #entry .en-pi { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; background: #f2c55c17; color: #ffda87; }
 #entry .en-pi svg { width: 18px; height: 18px; }
-#entry .en-links { display: flex; align-items: center; justify-content: space-around; gap: 6px; margin: 6px 0 0; border-top: 1px solid #fff2; }
-#entry .en-links a { color: #fff3cf; padding: 14px 4px; font: 550 13px 'Inter Variable', sans-serif; text-underline-offset: 4px; }
+#entry .en-links { display: grid; grid-template-columns: 1.25fr .85fr 1.1fr; gap: 6px; margin: 8px 2px 5px; }
+#entry .en-links a {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-width: 0;
+  padding: 9px 2px; min-height: 52px; font: 650 12px/1.2 'Inter Variable', sans-serif; text-align: center;
+  overflow-wrap: anywhere; text-wrap: balance; text-decoration: none; border: 1px solid #8cf4c42b;
+  background: linear-gradient(#294a43,#132d2a); border-radius: 13px; box-shadow: inset 0 1px #fff2,0 2px #031710;
+}
+#entry .en-links svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+#entry .en-links a:is(:hover, :focus-visible) { outline: 2px solid #8af8c6; outline-offset: 1px; }
+#entry .en-links a:active { transform: translateY(2px); }
 #entry .en-logo { margin-bottom: 0; }
 #entry .en-title { margin-bottom: clamp(16px, 3vh, 32px); }
 #entry .en-account { margin-top: 6px; min-height: 42px; overflow-wrap: anywhere; }
@@ -369,10 +377,10 @@ html body #menu #menu-page .mcp-card button.mcp-copy {
 /* The default title sits over a dark vignette. */
 html body #menu.entry-on #entry .en-account .en-signin {
   color: #edfff5 !important; -webkit-text-fill-color: currentColor !important;
-  font-weight: 650 !important; text-decoration: underline !important; text-underline-offset: 4px;
-  background: transparent !important; box-shadow: none !important;
-  border: 0 !important; padding: 7px 5px !important;
-  border-radius: 6px !important; min-height: 44px !important;
+  font-weight: 650 !important; text-decoration: none !important;
+  background: linear-gradient(#294a43,#132d2a) !important; box-shadow: inset 0 1px #fff2,0 2px #031710 !important;
+  border: 1px solid #b1ebd152 !important; padding: 7px 15px !important;
+  border-radius: 24px !important; min-height: 44px !important;
 }
 #menu.entry-on #entry .en-options {
   background: linear-gradient(145deg, #17332cf5, #09161bec 65%);
@@ -502,7 +510,7 @@ html[data-ui=light] #entry .en-motto { color: #006745; border-color: #00764e55; 
 html[data-ui=light] body #menu.entry-on #entry :is(.en-head, .en-sub, .en-account, .en-guest span, #menu-note, .en-demo, .en-signin, .en-pref svg, .en-more summary, .lang-code) {
   color: var(--en-ink) !important; -webkit-text-fill-color: currentColor !important; text-shadow: none !important;
 }
-html[data-ui=light] body #menu.entry-on #entry :is(.en-pref, .en-more summary, .lang-pick.lang-title, .en-demo) {
+html[data-ui=light] body #menu.entry-on #entry :is(.en-pref, .en-more summary, .lang-pick.lang-title, .en-demo, .en-guest .en-signin, .en-links a) {
   background: var(--en-face) !important; box-shadow: var(--en-edge) !important; border: 1px solid #17392f30 !important;
 }
 html[data-ui=light] body #menu.entry-on #entry .en-music[data-playing=true] svg { color: #00754b !important; }

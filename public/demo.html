@@ -3,39 +3,65 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
-<title>Grind District · Tour the 3D city with Zahra</title>
-<meta name="description" content="Walk the streets, turn the camera, use the map and find Campus. Play in your browser as a guest.">
+<title>Grind District · Interactive demo</title>
+<meta name="description" content="Follow the interactive replay from guest entry to Campus, sign-up and the Trading floor.">
 <link rel="canonical" href="https://www.grinddistrict.app/demo">
 <meta property="og:url" content="https://www.grinddistrict.app/demo">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Grind District · Tour the 3D city with Zahra">
-<meta property="og:description" content="Walk the streets and find Campus. Try a job or take your first lesson. No wallet needed to start.">
+<meta property="og:title" content="Grind District · Interactive demo">
+<meta property="og:description" content="Tap through the real game screens to see how to join the city, find Campus and save your first certificate.">
 <meta property="og:image" content="https://www.grinddistrict.app/og-city-v5.jpg">
 <meta property="og:image:type" content="image/jpeg" />
-<meta property="og:image:alt" content="Grind District’s 3D plaza seen from above. Build. Earn. Own. Explore a 3D city. Try a career. Turn your skills into a CV." />
+<meta property="og:image:alt" content="Grind District’s 3D plaza seen from above. Explore the city, try a career and turn your skills into a CV." />
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta name="twitter:title" content="Grind District · Tour the 3D city with Zahra">
-<meta name="twitter:description" content="Walk the streets and find Campus. Try a job or take your first lesson. No wallet needed to start.">
+<meta name="twitter:title" content="Grind District · Interactive demo">
+<meta name="twitter:description" content="Tap through the real game screens to see how to join the city, find Campus and save your first certificate.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://www.grinddistrict.app/og-city-v5.jpg">
-<meta name="twitter:image:alt" content="Grind District’s 3D plaza seen from above. Build. Earn. Own. Explore a 3D city. Try a career. Turn your skills into a CV." />
+<meta name="twitter:image:alt" content="Grind District’s 3D plaza seen from above. Explore the city, try a career and turn your skills into a CV." />
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="stylesheet" href="/demo/city-tour.css">
 <script src="/demo/city-tour.js" defer></script>
-</head><body>
-<header><a href="/?src=demo" aria-label="Grind District home"><img src="/brand/logo-new.webp" width="733" height="453" alt="Grind District"></a>
-<a href="/?src=demo">Skip tour</a></header>
+</head>
+<body>
+<header>
+  <a class="logo" href="/" aria-label="Grind District home"><img src="/brand/logo-new.webp" width="733" height="453" alt="Grind District"></a>
+  <nav aria-label="How to play">
+    <a href="/demo" aria-current="page">Demo</a>
+    <a href="/how-it-works">Guide</a>
+  </nav>
+  <a class="btn primary play" href="/?src=demo">Play free</a>
+</header>
 <main>
-  <div class="plaza"><img src="/demo/plaza.webp" alt="A player at the Grind Ring kiosk, facing the gold Campus beacon" width="390" height="844" fetchpriority="high"></div>
-  <section>
-    <small>CITY TOUR · WITH ZAHRA</small>
-    <h1>Meet me in <br>the plaza.</h1>
-    <p>Take the controls. Walk past Grind Ring, turn the camera and use the city map to find Campus.</p>
-    <a class="primary" href="/?src=demo&amp;tour=zahra">Start the 3D tour <span aria-hidden="true">→</span></a>
-    <a class="lesson" href="/?lesson=internet&amp;src=demo&amp;guided=1">Try the first lesson</a>
-    <p class="note">No wallet needed. Play money only. The full city uses WebGL 2.</p>
-    <a class="guide" href="/how-it-works">Read the controls guide</a>
+  <section class="replay" data-replay aria-label="Interactive demo">
+    <div class="stage">
+      <div class="phone" id="phone">
+        <img src="/demo/replay-enter.webp" alt="Aerial view of Campus and the Enter the City button." width="585" height="1266" fetchpriority="high" id="screen" draggable="false">
+        <span hidden id="stamp">Example only</span>
+        <button hidden id="spot" type="button"><span></span></button>
+        <p hidden id="missing">This screen didn’t load. Tap Next to continue or Back to retry.</p>
+      </div>
+    </div>
+    <div class="copy">
+      <div aria-live="polite" aria-atomic="true">
+        <small>Interactive demo · <span id="count"></span></small>
+        <div id="progress" aria-hidden="true"></div>
+        <h1 id="heading">Enter as a guest</h1>
+        <p id="body">Open Grind District and choose Enter the City to play without a wallet or account.</p>
+      </div>
+      <div class="controls">
+        <button type="button" class="btn" id="back" disabled>← Back</button>
+        <button type="button" class="btn primary" id="next">Next →</button>
+        <button type="button" class="btn" id="auto" aria-pressed="false">Watch</button>
+      </div>
+      <noscript>Turn on JavaScript to try the replay, or choose Guide above for written instructions.</noscript>
+      <div class="actions">
+        <a class="btn" href="/?src=demo&amp;tour=zahra">Try the 3D tour</a>
+        <a class="btn" href="/?lesson=internet&amp;src=demo&amp;guided=1">First lesson</a>
+      </div>
+      <p class="note">This replay uses game captures. The live 3D tour requires WebGL 2.</p>
+    </div>
   </section>
 </main>
 </body></html>

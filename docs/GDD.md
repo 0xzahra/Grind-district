@@ -2,11 +2,13 @@
 
 <h1 align="center">Grind District: Game Design Document</h1>
 
-<p align="center"><b>Version 3.4.5 · 17 December 2026</b><br>
+<p align="center"><b>Version 3.4.6 · 17 December 2026</b><br>
 City · Career · Skills · CV<br>
 <a href="https://www.grinddistrict.app">www.grinddistrict.app</a> · free, in the browser, phone or desktop</p>
 
 **Changelog**
+
+- **3.4.6 · 17 December 2026 · lesson-art.** Interactive demo is a replay, not entry into the 3D game. Real phone-layout captures show guest entry, full-city controls, Campus, local proof, optional sign-up and a walk to the Trading floor. Sign-up shows sample provider options. No live login or trade is made. Demo and Guide share navigation, while Try the 3D tour still opens the actual interactive city. More keeps Stats and Class quiz beside the guide.
 
 - **3.4.5 · 17 December 2026 · lesson-art.** Printable profiles list skills only for passed lessons and completed modules. The first two short lessons stay visible until their module is complete. Optional lessons are not lost on module completion. Simulated roles and practice tracks are labelled as such.
 
@@ -125,7 +127,7 @@ flowchart LR
 
 ### First ten minutes
 
-0. **Opening screen.** The player can enter without a wallet, sign in, or open the **Interactive demo**. In the full city the guide responds to walking, a camera swipe/drag, and arrival at Campus. The actual city map includes **Go to Campus** during the tour. Back, Next, First lesson and End tour let players set the pace. The normal spoken tour remains available in Settings. If the 3D tour cannot load, explain this instead of showing the accessibility map as a 3D tour. Non-tour entry and lesson links keep the map fallback. Open **More** for public Stats and the guide.
+0. **Opening screen.** The player can enter without a wallet, sign in, or open the **Interactive demo**. The replay lets visitors tap the highlighted controls, go back, watch automatically or restart. The separate **Try the 3D tour** action opens the game. In the full city the guide responds to walking, a camera swipe/drag, and arrival at Campus. The actual city map includes **Go to Campus** during the tour. Back, Next, First lesson and End tour let players set the pace. The normal spoken tour remains available in Settings. If the 3D tour cannot load, explain this instead of showing the accessibility map as a 3D tour. Non-tour entry and lesson links keep the map fallback. Open **More** for public Stats and the guide.
 1. **Choose an age group.** Under 13 opens Junior Campus and ages 13–17 open Teen Campus. Adults can enter the full city as guests. Choosing a path needs no birth date.
 2. **Find Campus.** In the full city, players with no passed lessons see **Start your first lesson** and **How the internet works**. The arrow and distance guide the walk outdoors. Tap **Go** to take the existing shortcut to Campus. Zahra’s welcome tour remains available in Settings.
 3. **First lesson.** The first Campus lesson is *What the internet is*. Move through its illustrated clips, then try the decision. The existing lesson player handles playback, practice and retries.

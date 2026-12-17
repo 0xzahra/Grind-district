@@ -7,6 +7,23 @@ assert.match(demo, /href="\/\?src=demo&amp;tour=zahra"/)
 assert.match(demo, /href="\/\?lesson=internet&amp;src=demo&amp;guided=1"/)
 assert.doesNotMatch(demo, /board|Practice decision|current-practice\.mp4|<canvas/)
 assert.match(demo, /WebGL 2/)
+const replay = readFileSync('public/demo/city-tour.js', 'utf8')
+const guide = readFileSync('public/how-it-works.html', 'utf8')
+assert.match(demo, /data-replay/)
+assert.match(demo, /id="spot"/)
+assert.doesNotMatch(demo, /<form|<input|<iframe/)
+assert.doesNotMatch(replay, /fetch\(|postMessage|setItem|<form/)
+const shots = [...replay.matchAll(/^    \['([a-z]+)', (?:\[([0-9,]+)\]|null),/gm)]
+assert.deepEqual(shots.map(m => m[1]), ['enter','path','walk','walk','menu','map','campus','proof','signup','signup','explore','travel','floor'])
+for (const [, file, box] of shots) {
+  const bytes = readFileSync('public/demo/replay-' + file + '.webp')
+  assert.equal(bytes.toString('ascii', 8, 12), 'WEBP')
+  if (!box) continue
+  const [x,y,w,h] = box.split(',').map(Number)
+  assert.ok(x >= 0 && y >= 0 && x+w <= 390 && y+h <= 844 && w > 0 && h > 0, file)
+}
+for (const m of guide.matchAll(/href="\/demo#(\d+)"/g)) assert.ok(shots[Number(m[1])-1])
+console.log('Replay passed: all game captures, in-bounds highlights, no live inputs and guide links.')
 const game = readFileSync('src/main.ts', 'utf8')
 assert.match(game,/if \(guidedCity\) throw new Error\('WebGL 2/)
 assert.match(game,/post\.render\(\)[\s\S]*onReveal\(\)[\s\S]*startCityTour\(\{/)
