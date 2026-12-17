@@ -3,6 +3,8 @@
 // All recordings are CC0 — see docs/SOUNDS.md for sources.
 // Everything routes through the ambient out/in buses, so the City sound switch and volume slider still apply.
 
+import { recordedVehicleBed } from './vehicleAudio.ts'
+
 export interface SoundEnv {
   indoors: boolean
   plazaNear: number // 0..1, 1 = in the plaza
@@ -77,7 +79,7 @@ export function createSoundscape(ctx: AudioContext, outBus: AudioNode, inBus: Au
     const day = 1 - env.night, wet = env.rain, dry = 1 - 0.75 * wet
     const near = env.plazaNear
     return {
-      traffic: (0.42 + 0.2 * near) * (0.55 + 0.45 * day),
+      traffic: recordedVehicleBed(near, env.night),
       birds: 0.5 * day * dry * (0.6 + 0.4 * (1 - near)),
       chatter: (0.1 + 0.42 * near) * (0.35 + 0.65 * day) * (1 - 0.6 * wet),
       leaves: 0.3 * (0.7 + 0.3 * (1 - near)) * (1 - 0.5 * wet),

@@ -13,6 +13,8 @@ import { addReputation, getSave, slotKey } from './state.ts'
 import { adjust } from './needs.ts'
 import { KART, OWNED } from './race.ts'
 import { raceDirection, stepCarMotion, tuneCar, type CarMotion } from './carMotion.ts'
+import { motorCue } from './vehicleAudio.ts'
+import { ambientState, onAmbientLevelChange } from './ambient-audio.ts'
 import './vehicleHud.css'
 
 type P = { x: number; z: number }
@@ -244,34 +246,36 @@ function ac(): AudioContext | null {
 }
 const volume = () => Math.max(0, Math.min(100, getSave().volume ?? 70)) / 100
 
-/** A soft engine note that rises with speed and opens up under throttle; the boat's is lower. */
-function engine(kind: 'car' | 'boat'): { set: (speed01: number, load: number) => void; stop: () => void } {
+/** Barely audible movement; the city sound control also mutes the motor. */
+function engine(kind: 'car' | 'boat', cab: boolean): { set: (speed01: number, load: number) => void; stop: () => void } {
   const a = ac()
   if (!a) return { set: () => undefined, stop: () => undefined }
   const out = a.createGain(); out.gain.value = 0
-  const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = kind === 'car' ? 900 : 500
-  const o1 = a.createOscillator(); o1.type = 'sawtooth'
-  const o2 = a.createOscillator(); o2.type = 'square'
-  const g2 = a.createGain(); g2.gain.value = 0.35
-  o1.connect(lp); o2.connect(g2).connect(lp); lp.connect(out).connect(a.destination)
-  o1.start(); o2.start()
+  const tone = a.createOscillator(); tone.type = 'sine'
+  tone.connect(out).connect(a.destination)
+  tone.start()
   let live = true
+  let speed = 0, load = 0
+  const apply = () => {
+    if (!live) return
+    const city = ambientState()
+    const cue = motorCue(kind, cab, speed, load, city.wanted && !document.hidden ? city.volume / 100 : 0)
+    if (cue.gain > 0 && a.state === 'suspended') void a.resume().catch(() => undefined)
+    const t = a.currentTime
+    tone.frequency.setTargetAtTime(cue.hz, t, 0.15)
+    out.gain.setTargetAtTime(cue.gain, t, cue.gain ? 0.17 : 0.055)
+  }
+  const unlisten = onAmbientLevelChange(apply)
+  document.addEventListener('visibilitychange', apply)
   return {
-    set(s, load) {
-      if (!live) return
-      if (a.state === 'suspended') void a.resume().catch(() => undefined)
-      const t = a.currentTime
-      const base = kind === 'car' ? 46 + s * 120 : 38 + s * 70
-      o1.frequency.setTargetAtTime(base, t, 0.08)
-      o2.frequency.setTargetAtTime(base * 0.5, t, 0.08)
-      lp.frequency.setTargetAtTime((kind === 'car' ? 500 : 320) + load * 900 + s * 600, t, 0.1)
-      out.gain.setTargetAtTime(load <= 0 ? 0 : volume() * (kind === 'car' ? 0.05 + load * 0.05 : 0.07 + load * 0.05), t, 0.12)
-    },
+    set(s, power) { speed = s; load = power; apply() },
     stop() {
       if (!live) return
       live = false
+      unlisten()
+      document.removeEventListener('visibilitychange', apply)
       try { out.gain.setTargetAtTime(0, a.currentTime, 0.05) } catch { /* */ }
-      window.setTimeout(() => { try { o1.stop(); o2.stop(); out.disconnect() } catch { /* already stopped */ } }, 400)
+      window.setTimeout(() => { try { tone.stop(); out.disconnect() } catch { /* already stopped */ } }, 400)
     },
   }
 }
@@ -356,7 +360,7 @@ export function createRide(scene: THREE.Scene, opts: RideOpts, deps: { toast: (m
   let vx = 0, vz = 0, steer = 0, spin = 0, bob = 0, roll = 0, pitch = 0
   let driving = true
   let elapsed = 0
-  const snd = engine(opts.kind)
+  const snd = engine(opts.kind, !!opts.cab)
 
   // HUD: one small chip at the top (speed, and the race or cruise line), a countdown in the middle.
   const hud = document.createElement('div'); hud.id = 'ride-hud'; hud.setAttribute('role', 'status')

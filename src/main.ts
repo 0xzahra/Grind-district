@@ -3500,7 +3500,7 @@ const apiAgents = createRemoteAgents(scene)
   phoneFill.intensity = phoneFill.visible ? 0.15 * (1 - nightLevel) + 0.06 : 0
     }
     world.tick(elapsed, focus.set(pos.x, 0, pos.z))
-    watch.tick(elapsed, focus, nightLevel)
+    watch.tick(elapsed)
     skyline.tick(elapsed, nightLevel)
     beach.tick(dt)
     ambient.tick(elapsed, focus, nightLevel)
