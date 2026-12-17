@@ -131,6 +131,8 @@ async function check(browser, local, width, height, theme) {
     assert.notEqual(await dialog.locator('aside [role=status]').innerText(), old)
     assert.equal(await dialog.locator('aside').getAttribute('data-result'),'retry')
     assert.equal(await dialog.locator('.gd-guard.gd-focus-step').isVisible(),true)
+    assert.equal(await dialog.locator('.gd-field').evaluate(el => el.open), false)
+    await tap(dialog.locator('.gd-field > summary'))
     const outcomes = new Set()
     for (let variant = 0; variant < 3; variant++) {
       await tap(dialog.locator('.gd-field-picks button').nth(variant))
@@ -140,7 +142,14 @@ async function check(browser, local, width, height, theme) {
     await tap(tech)
     assert.ok(await numeric.isVisible())
     assert.equal(await mode(tech),'true')
+    const scale = dialog.locator('.gd-lab-meter')
+    const fraction = () => scale.evaluate(el => el.style.getPropertyValue('--fill'))
+    const target = await scale.evaluate(el => el.style.getPropertyValue('--target'))
+    assert.match(target, /^\d+(?:\.\d+)?%$/)
+    const initial = await fraction()
     await numeric.fill('3')
+    assert.notEqual(await fraction(), initial)
+    assert.equal(await scale.evaluate(el => el.style.getPropertyValue('--target')), target)
     const value = dialog.locator('.gd-lab-form output strong')
     const result = await value.textContent()
     assert.ok(result && result !== '—', 'The live result needs a readable value')
@@ -150,6 +159,7 @@ async function check(browser, local, width, height, theme) {
     await tap(tech)
     assert.equal(await numeric.inputValue(),'3')
     await numeric.fill('11')
+    assert.ok(await scale.isHidden(), 'An invalid attempt must conceal the old marker')
     assert.equal(await value.textContent(),'—','Do not leave a stale result for invalid input')
     await tap(primary)
     assert.equal(await numeric.evaluate(input => input.validity.valid), false)
@@ -204,7 +214,7 @@ async function check(browser, local, width, height, theme) {
   await tap(page.getByRole('button', {name:'Open lesson'}))
   await tap(find('.gd-lesson-guide'))
   assert.equal(await find('dialog[open]').count(),0)
-  assert.ok(await find('.st-nav + .gd-lesson-advice').isVisible())
+  assert.ok(await find('.gd-lesson-guide + .gd-lesson-advice').isVisible())
   assert.ok(await find('.studio .st-controls').isVisible())
   assert.equal(await find('.studio .gd-guide-face').count(),1)
   await tap(find('.gd-lesson-advice').getByRole('button',{name:'Try a skill'}))
@@ -231,7 +241,7 @@ async function check(browser, local, width, height, theme) {
 
 async function main() {
   const { createServer } = await import('vite')
-  const server = await createServer({cacheDir:'tests/.out/mentor-browser', server:{host:'127.0.0.1', port:4832}})
+  const server = await createServer({cacheDir:'tests/.out/mentor-browser', server:{host:'127.0.0.1', port:4832, fs:{allow:[process.cwd(), require('node:fs').realpathSync('node_modules')]}}})
   await server.listen()
   let browser
   try {

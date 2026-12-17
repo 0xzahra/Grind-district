@@ -1,4 +1,5 @@
 import './settingsPanel.css'
+import './controlCentre.css'
 
 // Each section owns its existing controls. Disclosure state lives only in the
 // open sheet: we never put names, sign-in details or preferences in a new save.

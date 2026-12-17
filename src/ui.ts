@@ -15,6 +15,7 @@ import { notificationsOn, setNotifications } from './agent.ts'
 import { type MaskId } from './logic.ts'
 import { openCertificate, shareCv } from './certs.ts'
 import { renderCvPaper, printCv } from './cvPaper.ts'
+import { profileDisclosure, profileKey, profileNameplate } from './profileFolio.ts'
 import { lockReason, nextMission, worldOf, WORLDS, worldDone } from './worlds.ts'
 // Signed-in players: the look saves to the account through the existing profile upsert (debounced).
 let lookTimer = 0
@@ -173,9 +174,6 @@ export type Ui = {
   setPlace: (place: string) => void
   refresh: () => void
 }
-
-// A transparent pixel: holds an image's place (no alt-text flash) until its real picture is taken.
-const BLANK_IMG = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
 
 function button(label: string, className: string, onClick: () => void): HTMLButtonElement {
   const node = document.createElement('button')
@@ -498,45 +496,29 @@ export function mountUi(
 
   const advice = () => para('Practice only. Not financial, legal, or investment advice.', 'muted')
 
-  // Profile sections fold away under their titles so the sheet is not overwhelming: only the portrait, name and
-  // username stay open. Each fold remembers whether the player left it open (this device only).
-  const fold = (title: string, open: boolean, ...nodes: Node[]): HTMLElement => {
-    const d = document.createElement('details'); d.className = 'pfold glass'
-    const k = `gd.pfold.${title}`
-    try { const v = localStorage.getItem(k); d.open = v === null ? open : v === '1' } catch { d.open = open }
-    const s = document.createElement('summary'); s.className = 'pfold-head'
-    const t = document.createElement('span'); t.className = 'pfold-title'; t.textContent = title
-    const chev = document.createElement('span'); chev.className = 'pfold-chev'; chev.setAttribute('aria-hidden', 'true')
-    s.append(t, chev)
-    const body = document.createElement('div'); body.className = 'pfold-body'; body.append(...nodes)
-    d.append(s, body)
-    d.addEventListener('toggle', () => { try { localStorage.setItem(k, d.open ? '1' : '0') } catch { /* private mode */ } })
-    return d
-  }
-  /** A section that brings its own heading: the heading becomes the fold's title. */
-  const foldOwn = (sec: HTMLElement, fallback: string): HTMLElement => {
-    const h = sec.querySelector(':scope > h3'); const title = h?.textContent?.trim() || fallback
-    h?.remove(); sec.classList.remove('glass')
-    return fold(title, false, sec)
-  }
   const renderProfile = (cvFirst = false): HTMLElement => {
     const save = getSave()
     if (Object.values(save.skills).some((x) => x?.passed)) journeyStep('cv_seen', { via: 'profile' })
-    const hero = document.createElement('div')
-    hero.className = 'profile-hero'
-    // The full-body portrait is taken a frame after the profile paints, so the panel opens at once.
-    if (hooks.portrait) {
-      const img = document.createElement('img')
-      img.src = BLANK_IMG
-      img.alt = `${save.name}, full body`
-      hero.append(img)
-      requestAnimationFrame(() => window.setTimeout(() => { if (!img.isConnected) return; const s = hooks.portrait?.(); if (s) img.src = s; else img.remove() }, 0))
-      window.setTimeout(() => { if (!img.isConnected) return; const next = hooks.portrait?.(); if (next) img.src = next }, 900)
-    }
-    hero.append(renderBadges())
     const signedIn = isAccountBound()
+    const title = save.name.trim() && (signedIn || save.name !== 'Player') ? save.name : 'Guest'
+    const hero = profileNameplate({
+      title, rank: rankFor(save.xp).label + ' rank',
+      status: signedIn ? (save.username ? '@' + save.username : 'Signed in') : 'Saved on this device',
+      portrait: hooks.portrait, badges: renderBadges(),
+      current: () => getSave() === save,
+      account: button('Account', 'primary folio-account', () => {
+        if (getSave() !== save) return
+        open('settings')
+        const section = sheet.querySelector<HTMLDetailsElement>('details[data-setting="account"]')
+        if (section) {
+          section.open = true
+          section.querySelector('summary')?.focus({ preventScroll: true })
+          section.scrollIntoView({ block: 'nearest' })
+        }
+      }),
+    })
     const certIds = (Object.keys(save.skills) as SkillId[]).filter((k) => save.skills[k]?.passed)
-    // Proof first: what this player has done, in three numbers, with the two things worth sharing one tap away.
+    // Proof first: what this player has done, in three numbers, with the CV and certificate available without publishing.
     const proof = document.createElement('div')
     proof.className = 'proof-strip'
     {
@@ -548,18 +530,18 @@ export function mountUi(
       const acts = document.createElement('div'); acts.className = 'proof-acts'
       if (certIds.length) {
         const latest = [...certIds].reverse().find(Boolean)!
-        if (!signedIn) acts.append(button('View my CV', 'primary', () => {
+        acts.append(profileKey(button('View my CV', 'primary', () => {
           if (getSave() !== save) return
-          const fold = cvFold as HTMLDetailsElement
-          fold.open = true
+          cvFold.open = true
           cvWrap.tabIndex = -1
           cvWrap.focus({ preventScroll: true })
-          cvWrap.scrollIntoView({ block: 'center' })
-        }))
-        else acts.append(button('Share my CV', 'primary', () => void shareCv().then((r) => toast(r === 'copied' ? 'CV link copied.' : r === 'shared' ? 'CV shared.' : 'Could not share just now.'))))
-        acts.append(button('Latest certificate', 'ghost', () => void openCertificate(latest)))
+          cvWrap.scrollIntoView({ block: 'start' })
+        })))
+        acts.append(profileKey(button('Latest certificate', 'ghost', () => {
+          if (getSave() === save) void openCertificate(latest)
+        })))
       } else {
-        acts.append(button('Earn your first certificate', 'primary', () => open('learn')))
+        acts.append(profileKey(button('Earn your first certificate', 'primary', () => open('learn'))))
       }
       proof.append(acts)
     }
@@ -574,15 +556,17 @@ export function mountUi(
     const cvBar = document.createElement('div')
     cvBar.className = 'cv-actions'
     cvBar.append(button('Download PDF', 'primary', () => { if (getSave() === save) printCv(paper) }))
-    if (certIds.length && signedIn) cvBar.append(button('Share my CV page', 'ghost', () => void shareCv()))
+    if (certIds.length && signedIn) cvBar.append(button('Share my CV page', 'ghost', () => {
+      if (getSave() === save) void shareCv().then((r) => toast(r === 'copied' ? 'CV link copied.' : r === 'shared' ? 'CV shared.' : 'Could not share just now.'))
+    }))
     cvWrap.append(paper, cvBar)
     if (!certIds.length) cvWrap.append(para('Pass a course on Campus and it goes on your CV.', 'muted'))
     else if (!signedIn) cvWrap.append(para('Saved on this device. Your PDF is yours to keep. A new account lets you share a verified link.', 'muted'))
     // Long lists fold (owner, 3 Dec): four show, the rest open with one tap.
     const certList = (() => { const list = document.createElement('div'); list.className = 'cert-list'; const FOLD = 4; const extra: HTMLElement[] = []; certIds.forEach((id, i) => { const b = button(`✓ ${SKILL_META[id].title}`, 'ghost cert-chip', () => void openCertificate(id)); b.dataset.course = id; if (i >= FOLD && certIds.length > FOLD + 1) { b.hidden = true; extra.push(b) } list.append(b) }); if (extra.length) { const more = button(`Show all ${certIds.length} certificates`, 'ghost cert-more', () => { const show = extra[0]!.hidden; for (const e of extra) e.hidden = !show; more.textContent = show ? 'Show fewer' : `Show all ${certIds.length} certificates` }); list.append(more) } if (certIds.length) list.append(button('Open courses', 'primary', () => open('learn'))); return list })()
     const skillSlot = document.createElement('div')
-    const cvFold = fold('CV & certificates', cvFirst && certIds.length > 0, cvWrap, ...(certIds.length ? [sub(`Certificates · ${certIds.length}`), certList] : []), sub('Skills by world'), skillSlot)
-    if (cvFirst && certIds.length) (cvFold as HTMLDetailsElement).open = true
+    const cvFold = profileDisclosure('cv', 'CV & certificates', cvFirst && certIds.length > 0, cvWrap, ...(certIds.length ? [sub(`Certificates · ${certIds.length}`), certList] : []), sub('Skills by world'), skillSlot)
+    if (cvFirst && certIds.length) cvFold.open = true
     if (signedIn && certIds.length) {
       // Never query a shared guest handle. NEAR records remain legacy, read-only.
       void import('./nftAccess.ts').then((m) => {
@@ -654,16 +638,24 @@ export function mountUi(
     const rankBox = document.createElement('div'); rankBox.className = 'prof-ranks'
     hooks.ranks?.(rankBox)
     const staffKey = button('Staff at home', 'ghost', () => { void import('./staff.ts').then((m) => m.openStaffDesk()) })
-    const card = frame('Profile', stack(
-      hero, proof, cvFold,
-      fold('Persona & birthday', false, persona, sub('Birthday, calendar and your sign (for fun)'), cal),
-      fold('Activity & rank', false, renderToday(save), sub('Status and unlocks'), lux, sub('Ranks'), rankBox, staffKey),
-      fold('Books', false, renderBooks()),
-      fold('Invite and share', false, share),
-      foldOwn(renderRewardWallet(), 'Rewards wallet (Base)'),
-      advice(),
-    ))
-    card.classList.add('glass-sheet', 'player-profile')
+    const top = document.createElement('div'); top.className = 'folio-top'; top.append(hero, proof)
+    const pouch = renderRewardWallet()
+    pouch.querySelector(':scope > h3')?.remove()
+    pouch.classList.remove('glass')
+    const register = document.createElement('div'); register.className = 'folio-register'
+    register.append(
+      cvFold,
+      profileDisclosure('persona', 'Persona & birthday', false, persona, sub('Birthday, calendar and your sign (for fun)'), cal),
+      profileDisclosure('activity', 'Activity & rank', false, renderToday(save), sub('Status and unlocks'), lux, sub('Ranks'), rankBox, staffKey),
+      profileDisclosure('books', 'Books', false, renderBooks()),
+      profileDisclosure('share', 'Invite and share', false, share),
+      profileDisclosure('wallet', 'Rewards wallet (Base)', false, pouch),
+    )
+    const layout = document.createElement('div'); layout.className = 'folio-layout'
+    const disclaimer = advice(); disclaimer.classList.add('folio-disclaimer')
+    layout.append(top, register, disclaimer)
+    const card = frame('Profile', layout)
+    card.classList.add('glass-sheet', 'player-profile', 'profile-folio')
     return card
   }
 
@@ -801,9 +793,10 @@ export function mountUi(
     const showList = () => {
       leaveLesson()
       const life = lifeList({para,button,finish:m=>finish(m)},showExtra)
-      body.replaceChildren(guide, renderLearnHome((id) => showCourse(id), () => { void import('./leaderboard.ts').then((m) => { body.replaceChildren(m.renderLeaderboard(button('← Your path', 'ghost', showList))) }) }, life))
-      const challenge = button('Campus Challenge · 4 decisions', 'ghost st-event', showChallenge)
-      body.querySelector('.lx-head')?.after(challenge)
+      const board = () => void import('./leaderboard.ts').then((m) => {
+        if (guide.isConnected) body.replaceChildren(m.renderLeaderboard(button('← Your path', 'ghost', showList)))
+      })
+      body.replaceChildren(guide, renderLearnHome(showCourse, board, life, showChallenge))
       body.append(advice())
     }
     const showCourse = (id: SkillId) => {

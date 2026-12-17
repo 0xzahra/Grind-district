@@ -21,7 +21,7 @@
   .preferences details { margin:0!important; padding:0!important; border-top:1px solid var(--city-stroke) }
   .preferences summary {
     display:grid; align-items:center; grid-template-columns:20px minmax(0,auto) minmax(0,1fr) 12px;
-    gap:10px; padding:8px 4px; min-height:49px; list-style:none; cursor:pointer;
+    gap:10px; padding:8px 4px; min-height:48px; list-style:none; cursor:pointer;
     font-size:15px; font-weight:680; line-height:1.25; color:var(--city-ink)!important; overflow-wrap:anywhere;
   }
   .preferences summary::-webkit-details-marker { display:none }
@@ -174,4 +174,39 @@
     #cc-picks .fy-go.long-label :is(.fy-action,.fy-words) { grid-column:1/-1 }
   }
   @media(hover:hover) { #cc-picks button:hover { background:var(--city-key)!important } }
+}
+
+/* Flat, legible faces for the existing Settings controls; no setting state or
+   rendering path changes. Device preferences keep their native disclosure. */
+@layer cityPreferences {
+  #sheet .settings-glass {
+    border-radius:19px 19px 0 0!important; background:var(--city-bg)!important;
+  }
+  #sheet .settings-glass .sheet-head {
+    border-color:var(--cc-line)!important; padding:5px 16px!important;
+  }
+  #sheet .settings-glass .preferences .pref-inner {
+    border-radius:10px; background:var(--city-panel);
+  }
+  #sheet .settings-glass .preferences :is(.pref-inner,.quick) button,
+  #sheet .settings-glass .preferences .lang-pick {
+    border-radius:9px!important; box-shadow:none!important;
+  }
+  #sheet .settings-glass .preferences :is(.pref-inner,.quick) button.ghost,
+  #sheet .settings-glass .preferences .lang-pick {
+    background:var(--city-panel)!important; color:var(--city-ink)!important;
+    border:1px solid var(--city-stroke)!important;
+  }
+  #sheet .settings-glass .preferences :is(.pref-inner,.quick) :is(button.primary,button[aria-pressed=true]) {
+    background:var(--cc-primary)!important; color:var(--cc-on-primary)!important;
+  }
+  #sheet .settings-glass .preferences .lang-pick select {
+    padding-inline:0 20px!important;
+  }
+  [dir=rtl] #sheet .settings-glass .lang-pick select {
+    background-position:left 1px top 54%, left 6px top 54%!important;
+  }
+  @media(min-width:740px) {
+    #sheet .settings-glass { max-width:600px!important; align-self:center; border-radius:19px!important }
+  }
 }

@@ -17,14 +17,28 @@ const action = (name: string) => {
   return b
 }
 
+// The initial remains behind the bundled portrait if it is still loading or unavailable.
+export function mentorMark(button: HTMLButtonElement, detail: string) {
+  button.classList.add('gd-guide-face')
+  const portrait = node('span', 'Z', 'gd-coach-photo')
+  portrait.setAttribute('aria-hidden', 'true')
+  const photo = node('img')
+  photo.alt = ''
+  photo.onerror = () => photo.remove()
+  photo.src = '/notify/zahra-icon.png'
+  portrait.append(photo)
+  const label = node('span', '', 'gd-coach-name')
+  label.append(node('span', 'Zahra'), node('span', detail))
+  button.append(portrait, label, node('i'))
+}
+
 export function coachBar(line: string, inline = false) {
   const bar = node('div', '', 'gd-coach')
   bar.setAttribute('role', 'region')
   bar.setAttribute('aria-label', 'Zahra, your guide')
   const row = node('div', '', 'gd-coach-row')
   const face = action('Show or hide Zahra’s advice')
-  face.classList.add('gd-guide-face')
-  face.append(node('span', 'Zahra'), node('i'))
+  if (!inline) mentorMark(face, 'Your guide')
   face.setAttribute('aria-expanded', 'true')
   const listen = action('Replay Zahra’s voice')
   listen.classList.add('gd-listen')

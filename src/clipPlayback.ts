@@ -62,6 +62,8 @@ export function clipPlayback(root: HTMLElement, status: HTMLElement) {
   const voice=btn('',()=>{sound=!sound;put('gd.lessonVoice',sound?'on':'off');if(sound){status.replaceChildren();paused=false;audio.currentTime=0;elapsed=0}sync()})
   function sync(){
    toggle.textContent=paused?'Play':'Pause'
+   toggle.title=toggle.textContent
+   toggle.dataset.state=paused?'play':'pause'
    voice.textContent=!src?'Captions':sound?'Sound on':'Listen';voice.disabled=!src
    voice.setAttribute('aria-pressed',String(sound))
    if(!src)voice.title='Captioned segment. Sound preference applies to recorded clips.'

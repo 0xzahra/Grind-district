@@ -12,8 +12,8 @@ type Case = {
 }
 export const cases: Record<Practical, Case> = {
   risk: {
-    name: 'Trading & DeFi · Quantum AI', brief: 'Stress-test a play-money order for at least 4 units. Cap the modelled loss at $10 using the tighter exit.',
-    units: 'Units', control: 'Use a $2 exit distance', metric: 'Modelled loss ($)',
+    name: 'Trading & DeFi · Quantum AI', brief: 'Use the tighter exit on at least 4 units. Keep the simulated loss at $10 or less.',
+    units: 'Units', control: 'Tighten the exit from $5 to $2', metric: 'Simulated loss',
     maths: 'Units × exit distance ($5 or $2). This calculator assumes an exact fill. Gaps, fees and slippage can increase losses.',
     alert: 'A “guaranteed” signal ignores fill risk. Test the downside first.', hint: 'Multiply the number of units by the distance to your exit.',
     done: 'You sized an order against a loss limit. Compare the fill price in Spot with a swap quote in DeFi.',
@@ -48,7 +48,7 @@ export const cases: Record<Practical, Case> = {
   },
   p2pSharks: {
     name: 'P2P & stablecoin arbitrage', brief: 'Compare two fictional quotes with a $4 spread per lot and $12 total costs. Find a positive difference within a 6-lot limit. Verify settlement.',
-    units: 'Lots', control: 'Check settled funds and payer identity', metric: 'Net difference ($)',
+    units: 'Lots', control: 'Check settled funds and payer identity', metric: 'Net difference',
     maths: 'Net = 4 × lots − 12. Quotes are hypothetical. A depeg, delay or reversal can erase the spread.',
     alert: 'A payment screenshot can be edited. Check the account directly before releasing anything.', hint: 'Cover the fixed costs first. Respect the lot cap.',
     done: 'You compared net quotes and checked the payment. No money moved.',
@@ -75,6 +75,45 @@ export const cases: Record<Practical, Case> = {
     done: 'You planned a reviewed sample. A completed course goes on your CV as learning, not employment.',
   },
 }
+// This marker is one public constraint from the brief, not a score or a
+// solution. Derive the scale and current value from the same local model as
+// before. Only the submitted attempt can determine whether a plan passes.
+const limits: Record<Practical, [number, string]> = {
+  risk: [10, '$10 limit'],
+  nfts: [20, '20-credit budget'],
+  daos: [30, '30 votes for quorum'],
+  agents: [10, '10 minutes available'],
+  airdrops: [8, '8 places available'],
+  p2pSharks: [0, 'Above $0 · at most 6 lots'],
+  community: [12, '12 minutes available'],
+  scams: [1, 'Keep at least 1 safe line'],
+  builderPaths: [7, '7 hours available'],
+}
+function readout(id: Practical) {
+  const [target, goal] = limits[id]
+  const result = node('output')
+  const metric = node('strong')
+  metric.dir = 'ltr'
+  const measure = node('span', cases[id].metric)
+  measure.append(node('small', goal))
+  const marker = node('span', '', 'gd-lab-meter')
+  marker.setAttribute('aria-hidden', 'true')
+  result.append(measure, metric, marker)
+  const ends = [1, 10].flatMap(units => [false, true].map(control => simulate(id, { units, control }).value))
+  const min = Math.min(...ends, 0)
+  const max = Math.max(...ends, target)
+  const fraction = (n: number) => (100 * (n - min) / (max - min)) + '%'
+  marker.style.setProperty('--target', fraction(target))
+  const dollars = id === 'risk' || id === 'p2pSharks'
+  function show(n: number | null) {
+    marker.hidden = n === null
+    if (n === null) { metric.textContent = '—'; return }
+    metric.textContent = (n < 0 ? '−' : '') + (dollars ? '$' : '') + Math.abs(n)
+    marker.style.setProperty('--fill', fraction(n))
+  }
+  return { result, show }
+}
+
 function labSelect(first: Practical) {
   const sel = node('select')
   sel.setAttribute('aria-label','Choose a playground')
@@ -92,9 +131,21 @@ export function runLab(id: Practical, standalone = false): Promise<Attempt | nul
   const dlg = node('dialog', '', 'gd-lab')
   dlg.setAttribute('aria-label', c.name)
   dlg.addEventListener('keydown', event => event.stopPropagation())
+  const header = node('div', '', 'gd-lab-head')
+  const eyebrow = node('small', standalone ? 'Playground' : 'Campus')
+  const number = (n: number) => String(n).padStart(2, '0')
+  const position = node('span', standalone ? 'Lab' : 'Practical check')
+  if (standalone) {
+    const index = node('bdi', number(practicalCourses.indexOf(id) + 1) + ' / ' + number(practicalCourses.length))
+    index.dir = 'ltr'
+    position.append(' ', index)
+  }
+  const leave = node('button', '', 'gd-lab-close')
+  leave.title = standalone ? 'Close' : 'Leave for now'
+  leave.setAttribute('aria-label', leave.title)
+  header.append(eyebrow, position, leave)
   const headline = node('div', '', 'gd-lab-title')
-  const eyebrow = node('small', standalone ? 'PLAYGROUND  /  PRACTICE ONLY' : 'CAMPUS  /  PRACTICAL CHECK')
-  headline.append(eyebrow)
+  headline.append(node('h2', c.name))
   if (standalone) {
     const select = labSelect(id)
     select.onchange = () => {
@@ -102,23 +153,27 @@ export function runLab(id: Practical, standalone = false): Promise<Attempt | nul
       void runLab(select.value as Practical, true)
     }
     headline.append(select)
-  } else headline.append(node('h2', c.name))
+  }
   const guide = coachBar(coachCues.intro)
   const modes = node('div', '', 'gd-modes')
   modes.setAttribute('role','group')
   modes.setAttribute('aria-label','Playground mode')
   const plain = node('button', 'Non-technical', 'gd-mode-plain')
   const technical = node('button', 'Technical', 'gd-mode-tech')
-  const plainTip = node('span', 'Slide to try a value.', 'gd-mode-note')
-  const techTip = node('span', 'Type a value and see the maths.', 'gd-mode-note')
+  const plainTip = node('span', 'Drag the slider', 'gd-mode-note')
+  const techTip = node('span', 'Enter a value', 'gd-mode-note')
   plainTip.id = 'gd-plain-help'
   techTip.id = 'gd-tech-help'
   plain.setAttribute('aria-describedby', plainTip.id)
   technical.setAttribute('aria-describedby', techTip.id)
-  modes.append(plain, technical, plainTip, techTip)
+  plain.setAttribute('aria-label', 'Non-technical')
+  technical.setAttribute('aria-label', 'Technical')
+  plain.append(plainTip)
+  technical.append(techTip)
+  modes.append(plain, technical)
   let tech = false
   const rule = node('div', '', 'gd-rule')
-  const field = fieldExercise(id, standalone)
+  const field = fieldExercise(id, false)
   field.box.addEventListener('click', e => {
     if (e.target instanceof Element && e.target.closest('.gd-field-picks button')) guide.say(coachCues.compare)
   })
@@ -135,9 +190,7 @@ export function runLab(id: Practical, standalone = false): Promise<Attempt | nul
   opt.type = 'checkbox'
   const guard = node('label', '', 'gd-guard')
   guard.append(opt, node('span', c.control))
-  const result = node('output')
-  const metric = node('strong')
-  result.append(node('span', c.metric), ' ', metric)
+  const { result, show } = readout(id)
   const numeric = node('input')
   numeric.type = 'number'
   numeric.min = '1'; numeric.max = '10'; numeric.step = '1'
@@ -158,7 +211,6 @@ export function runLab(id: Practical, standalone = false): Promise<Attempt | nul
   explain.append(node('summary','Explain this step'), node('p', c.hint), node('p',c.alert))
   mentor.append(feedback, explain, surprise)
   const run = node('button','Test my plan')
-  const leave = node('button',standalone ? 'Close' : 'Leave for now')
   const state = (): Attempt => ({units: slider.valueAsNumber, control: opt.checked})
   let revision = 0
   const update = () => {
@@ -169,7 +221,7 @@ export function runLab(id: Practical, standalone = false): Promise<Attempt | nul
     const fill = (a.units - Number(slider.min)) / (Number(slider.max) - Number(slider.min))
     slider.style.setProperty('--fraction', (100 * fill) + '%')
     if (numeric.valueAsNumber !== a.units) numeric.value = String(a.units)
-    metric.textContent = String(model.value)
+    show(model.value)
     field.refresh(a, tech)
     feedback.textContent = !a.control ? c.alert : model.pass ? 'Your figures fit the brief. Test your plan.' : c.hint
     mentor.removeAttribute('data-result')
@@ -191,7 +243,7 @@ export function runLab(id: Practical, standalone = false): Promise<Attempt | nul
     numeric.setAttribute('aria-invalid','true')
     mentor.dataset.result = 'retry'
     feedback.textContent = coachCues.invalid
-    metric.textContent = '—'
+    show(null)
   }
   numeric.oninput = () => {
     if (!numeric.validity.valid) { revision++; invalid(); return }
@@ -213,13 +265,14 @@ export function runLab(id: Practical, standalone = false): Promise<Attempt | nul
   }
   for (const control of [opt, slider, numeric]) control.addEventListener('change', trigger)
   const actions = node('footer')
-  actions.append(run, leave)
-  const brief = node('p', (id === 'risk' ? 'Rule-based practice model. ' : '') + c.brief, 'gd-brief')
+  const scope = node('small', id === 'risk' ? 'Rule-based, play money only' : standalone ? 'Practice only' : 'Pass for your certificate')
+  actions.append(run, scope)
+  const brief = node('p', c.brief, 'gd-brief')
   const form = node('div', '', 'gd-lab-form')
   form.append(rule, label, guard, result)
   const board = node('section', '', 'gd-lab-body')
-  board.append(headline, modes, brief, form, mentor, field.box)
-  dlg.append(guide.bar, board, actions)
+  board.append(headline, brief, modes, form, mentor, field.box)
+  dlg.append(header, board, guide.bar, actions)
   document.body.append(dlg)
   dlg.showModal()
   guide.welcome()
@@ -273,7 +326,7 @@ export function runLab(id: Practical, standalone = false): Promise<Attempt | nul
       feedback.textContent = 'Plan passed. ' + c.done
       guide.say(standalone ? coachCues.done : coachCues.passed, true)
       run.textContent = standalone ? 'Done' : 'See my certificate'
-      leave.hidden = true
+      scope.hidden = leave.hidden = true
       if (standalone) {
         const choose = node('button', 'Choose another lab')
         choose.onclick = () => {

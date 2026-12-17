@@ -1,4 +1,4 @@
-import { lessonMentor } from '../lessonMentor.ts'
+import { studyFrame } from '../studyFrame.ts'
 import { lessonActions } from '../lessonActions.ts'
 import { nextLesson, nextLessonLink } from '../lessonSequence.ts'
 import { clipPlayback } from '../clipPlayback.ts'
@@ -34,18 +34,12 @@ export function studio(o:Options){
   for(let p:HTMLElement|null=root;p;p=p.parentElement){if(p.scrollTop)p.scrollTop=0;if(p.id==='sheet')break}
  }
  const exit=(fn:()=>void)=>{stop();fn()}
- const top=(stage:'watch'|'check'|'end'='watch')=>{
-  const nav=node('div','st-nav')
-  if(o.finish)nav.append(btn('‹ Path',()=>exit(o.back)))
-  nav.append(node('span','st-title',f.title),btn(o.finish?'Exit':'City',()=>exit(o.leave)))
-  nav.lastElementChild!.setAttribute('aria-label',o.finish?'Exit lesson':'Visit the city')
-  if(o.finish&&!o.junior)nav.lastElementChild!.before(lessonMentor(f.id, stage==='watch'&&replay>=0?'retry':stage, ()=>pause()))
-  root.append(nav)
-  const meter=node('div','st-meter')
-  f.beats.forEach((_,j)=>meter.append(node('i',i===j?'current':picks[j]!>=0?'done':'')))
-  root.append(meter)
-  return meter.querySelector<HTMLElement>('.current')!
- }
+ const top=(stage:'watch'|'check'|'end'='watch')=>studyFrame(root,{
+  id:f.id,title:f.title,clip:i,length:f.beats.length,junior:o.junior,
+  stage:stage==='watch'&&replay>=0?'retry':stage,
+  complete:j=>picks[j]! >= 0,
+  path:o.finish?()=>exit(o.back):undefined,leave:()=>exit(o.leave),pause:()=>pause(),
+ })
  const status=node('div','st-status');status.setAttribute('role','status')
  const playback=clipPlayback(root,status)
  function social(parent:HTMLElement=root){
@@ -60,7 +54,7 @@ export function studio(o:Options){
  }
  let pause=()=>{}
  function end(){
-  reset();status.replaceChildren();top('end');pause=()=>{};back=()=>paint(i);next=()=>{}
+  reset();status.replaceChildren();top('end').guide();pause=()=>{};back=()=>paint(i);next=()=>{}
   const missing=picks.findIndex(p=>p===-1)
   const panel=node('div','st-panel')
   panel.append(node('small','',missing<0?'Track complete':'Your progress'),node('h3','',f.title),
@@ -87,7 +81,7 @@ export function studio(o:Options){
  let retryOnly=false
  function check(q:number){
 
-  i=q;reset();status.replaceChildren();top('check')
+  i=q;reset();status.replaceChildren();top('check').guide()
   const quiz=f.checks[q]!,panel=node('div','st-panel')
   const mini=node('canvas','st-mini');mini.width=720;mini.height=540
   illustrate(mini.getContext('2d')!,f.beats[i]!,4,i)
@@ -119,21 +113,21 @@ export function studio(o:Options){
   reset();status.replaceChildren()
   i=at;const beat=f.beats[i]!
 
-  const meter=top()
+  const {meter,guide}=top()
   const scene=node('canvas','st-art');scene.width=720;scene.height=540;scene.setAttribute('aria-label',beat.labels.replaceAll('|',', '))
   const g=scene.getContext('2d',{alpha:false})!
   const panel=node('article','st-story'),copy=node('div','st-copy')
-  copy.append(node('small','',(replay>=0?'Replay · your clue':'18+ city · '+beat.level)+'   /   '+(i+1)+' of '+f.beats.length))
+  copy.append(node('small','',(replay>=0?'Replay · your clue':'18+ city · '+beat.level)))
   if(beat.heading!==f.title)copy.append(node('h3','',beat.heading))
-  copy.append(node('p','',beat.text))
+  const caption=node('p','',beat.text);caption.dir='auto';copy.append(caption)
   if(replay>=0&&f.checks[replay]!.hint!==beat.text)copy.append(node('p','st-hint',f.checks[replay]!.hint))
-  panel.append(scene,copy);root.append(panel)
+  panel.append(scene,copy);root.append(panel);guide()
   back=()=>{replay=-1;if(i>0)paint(i-1);else if(o.finish)exit(o.back);else paint(0)}
   next=()=>{if(replay>=0){const q=replay;replay=-1;check(q)}else advance()}
   const clip=playback.play(beat.text,meter,t=>illustrate(g,beat,t,i),next)
   const {toggle}=clip
   pause=clip.pause
-  const skip=btn(replay>=0?'Retry':skipped.has(i)||picks[i]!>=0?'Next ↑':'Your move',next,'st-go')
+  const skip=btn(replay>=0?'Retry':skipped.has(i)||picks[i]!>=0?'Next':'Your move',next,'st-go')
   const previous=btn('Back',back)
   previous.title=i===0&&o.finish?'Back to your path':'Previous clip'
   previous.disabled=!o.finish&&i===0

@@ -1406,6 +1406,22 @@
       "body": "Campus, Marketing and all nine labs now follow your light or dark theme. Switch between the slider and exact inputs without losing your plan. Tap Zahra for a spoken clue or mute guidance without leaving the lesson.",
       "go": "panel:learn",
       "push": false
+    },
+    {
+      "id": "u1217-learning-folio",
+      "date": "2026-12-17",
+      "title": "A clearer view of your next lesson",
+      "body": "Start at the top of Campus. Find Back, Play and Next in one row under the clip. Tap Tools for speed, sharing and downloads, or tap Zahra for a hint. In Playground, the meter shows how your plan compares with the target.",
+      "go": "panel:learn",
+      "push": false
+    },
+    {
+      "id": "u1217-control-profile",
+      "date": "2026-12-17",
+      "title": "Your CV is at the top of Profile",
+      "body": "Open Profile from the compact Control centre to find your CV, certificates and activity. Tap Account to jump straight to your account settings.",
+      "go": "panel:profile",
+      "push": false
     }
   ]
 }

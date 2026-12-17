@@ -1,4 +1,4 @@
-import { coachBar } from './coachBar.ts'
+import { coachBar, mentorMark } from './coachBar.ts'
 import { coachCues } from './coachCues.ts'
 // The mentor receives only a stage and an authored course ID. Never pass quiz
 // choices, answer keys, typed questions or account information here.
@@ -29,9 +29,8 @@ export function lessonMentor(id: string, stage: Stage, pause: () => void) {
   button.setAttribute('aria-label', 'Zahra · lesson guide')
   button.title = 'Zahra'
   button.setAttribute('aria-expanded', 'false')
-  const avatar = node('span', 'Zahra', 'gd-guide-face')
-  avatar.setAttribute('aria-hidden', 'true')
-  button.append(avatar)
+  mentorMark(button, stage === 'check' ? 'Help with this decision'
+    : stage === 'end' ? 'Review the lesson' : stage === 'retry' ? 'Try again' : 'Help with this clip')
   if (stage === 'retry') button.classList.add('gd-guide-retry')
   const cue = coachCues[stage === 'retry' ? 'replay' : stage]
   const guide = coachBar(cue, true)
@@ -57,11 +56,10 @@ export function lessonMentor(id: string, stage: Stage, pause: () => void) {
   // Help stays in the lesson flow. The artboard, play controls and choices
   // remain reachable, with no modal, extra exam or answer inspection.
   const open = (manual: boolean) => {
-    const nav = button.closest('.st-nav')
-    if (!nav?.isConnected) return
+    if (!button.isConnected) return
     if (manual) pause()
-    nav.after(panel)
-    owner = nav.closest('.studio')
+    button.after(panel)
+    owner = button.closest('.studio')
     if (owner) {
       owner.addEventListener('click', onAction, true)
       changes = new MutationObserver(() => { if (!button.isConnected) stopWatching() })

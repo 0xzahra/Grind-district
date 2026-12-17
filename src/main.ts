@@ -1707,6 +1707,7 @@ const apiAgents = createRemoteAgents(scene)
     // composedPath, not closest: a sheet button that removes itself on click (Top up) is detached by now and would close everything.
     if (event.composedPath().includes(ccSheet) || !target.isConnected) return
     const hit = target.closest('button, a')
+    if (hit?.id === 'cc-dismiss') { setCC(false); railToggle.focus({ preventScroll: true }); return }
     // Buttons that open a sheet inside the control centre (Career, Feed, ...) must not close it: closing runs
     // closeSheet, so the sheet flashed open then vanished. Only close when the tap left no sheet open.
     if (!hit || hit.closest('#cc-keylist') || ['cc-keys', 'cc-bell', 'cc-status', 'cc-msg', 'cc-career', 'cc-feed', 'cc-needs', 'cc-quests'].includes(hit.id)) return

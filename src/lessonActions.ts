@@ -10,11 +10,16 @@ export function lessonActions(root: HTMLElement, clip: Clip, back: HTMLButtonEle
   dock.className = 'st-dock'
   const controls = document.createElement('div')
   controls.className = 'st-controls'
+  back.classList.add('st-icon', 'st-back')
+  back.setAttribute('aria-label', back.title)
+  toggle.classList.add('st-icon', 'st-toggle')
+  transport.row.dir = 'ltr'
   controls.append(back, toggle, next)
   const tools = document.createElement('details')
   tools.className = 'st-tools'
   const title = document.createElement('summary')
-  title.textContent = 'Lesson tools'
+  title.textContent = 'Tools'
+  title.setAttribute('aria-label', 'Lesson tools')
   const settings = document.createElement('div')
   settings.className = 'st-play-settings'
   settings.append(voice, transport.forward, transport.speed)
@@ -35,7 +40,7 @@ export function lessonActions(root: HTMLElement, clip: Clip, back: HTMLButtonEle
       toggle.focus({ preventScroll: true })
     }
   })
-  dock.append(controls, transport.row, tools)
+  dock.append(transport.row, controls, tools)
   root.append(dock)
   return tools
 }

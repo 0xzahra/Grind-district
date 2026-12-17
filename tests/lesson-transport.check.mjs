@@ -82,18 +82,36 @@ try {
       assert.equal(contrast.isLight, theme === 'light', 'The reader must follow the city theme')
       assert.ok(contrast.ratio >= 4.5, 'The title must be readable over the current theme')
     }
+    if (mode === 'internet' && width === 320) {
+      for (const lang of ['ig','fuv','sw','ar','he','en-GB']) {
+        await p.evaluate(async lang => (await import('/src/i18n.ts')).setLang(lang), lang)
+        await fits()
+        if (['ig','fuv','sw'].includes(lang)) {
+          assert.notEqual((await summary.innerText()).trim(), 'Tools')
+          assert.notEqual((await find('.st-counter span').innerText()).toLowerCase(), 'clip')
+        }
+        assert.equal(await find('.st-counter bdi').getAttribute('dir'), 'ltr')
+        assert.equal(await find('.st-copy p').first().getAttribute('dir'), 'auto')
+        await capture('locale-' + lang)
+      }
+    }
     await capture('closed')
     assert.equal(await buttons.count(), 3)
     assert.equal(await buttons.first().innerText(), 'Back')
+    assert.equal(await buttons.first().getAttribute('aria-label'),mode === 'shared' ? 'Previous clip' : 'Back to your path')
+    assert.equal(await find('.st-timeline').getAttribute('dir'),'ltr')
+    assert.equal(await find('.st-copy > p').first().getAttribute('dir'),'auto')
     assert.equal(await buttons.first().isDisabled(), mode === 'shared')
     assert.equal(await buttons.nth(1).innerText(), 'Play')
+    assert.equal(await buttons.nth(1).getAttribute('data-state'),'play')
     assert.ok(await buttons.evaluateAll(els => els.every(el => el.getBoundingClientRect().height >= 44)))
     assert.equal(await speed.isVisible(), false)
     assert.ok(await seek.isVisible())
     const pos = (await seek.boundingBox())
-    assert.ok(pos.width >= 80, mode+' seek bar too narrow: '+pos.width)
+    assert.ok(pos.width >= 150, mode+' seek bar too narrow: '+pos.width)
     await buttons.nth(1).tap()
     assert.equal(await buttons.nth(1).innerText(), 'Pause')
+    assert.equal(await buttons.nth(1).getAttribute('data-state'),'pause')
     await summary.tap()
     await p.waitForFunction(() => document.querySelector('.st-controls button:nth-child(2)').textContent === 'Play')
     await fits()
@@ -127,7 +145,7 @@ try {
     if (mode === 'internet' || mode === 'shared') {
       assert.equal(await speed.inputValue(), '2')
       await buttons.first().tap()
-      assert.match(await find('.st-copy small').innerText(), /1 of 7/i)
+      assert.equal(await find('.st-counter bdi').innerText(), '01 / 07')
       await buttons.last().tap()
       await buttons.last().tap()
       assert.ok(await find('.st-choice').first().isVisible(), 'Next still lands on the required check')
