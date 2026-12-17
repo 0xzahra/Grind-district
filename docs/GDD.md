@@ -8,6 +8,8 @@ City · Career · Skills · CV<br>
 
 **Changelog**
 
+- **17 December 2026 · Realty, Trading Room and lesson polish (release `63b69eb`).** Grind Realty uses in-game photos for its four listings. Free viewings and prices are unchanged. The Trading Room is brighter even at night; exterior lighting is unchanged. The Campus display title is **Blockchain trilemma**; lesson IDs, questions and existing certificates retain their original records.
+
 - **17 December 2026 · Desktop Profile and Settings (release `56ee09f`).** Both panels now use two columns on supported desktop layouts, up to 760 px wide. Profile keeps the portrait and name beside the existing disclosures. Expanded Settings sections span both columns, and Close stays within reach while scrolling. Phone layouts, account behavior, and CV visibility are unchanged.
 
 - **17 December 2026 · City and learning interface.** Control Centre adds Phone and Desktop views of the same game apps. Profile puts the CV first, with a downloadable guest copy. A one-time $1,000 **play-money** receipt appears in the avatar creator and Wallet only after the existing grant is confirmed. Tap Listen or Stop on resident tips; background music and city sound dip during dialogue. Main city and lesson keys show pressed feedback with less movement when requested.
