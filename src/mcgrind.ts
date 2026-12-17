@@ -6,14 +6,17 @@
 // shift (full pay for three shifts a day, half after), and a well-rated shift adds a little reputation. Kept on this
 // device; nothing in the save changes.
 // Everything is drawn (kitchenArt.ts): the cook's gloved hands do each job you tap, and the customer takes the tray.
-// Timing taps answer on press, not release, and the drawing slows to 30 a second if a phone needs it.
+// The equipment is the control; a native tap lets players scroll without accidentally cooking.
 import { addReputation, earnCash } from './state.ts'
 import { drawMcGrindMark } from './brandFronts.ts'
 import { liteOn } from './deviceTier.ts'
 import { kitchenCue, kitchenSound } from './sfx.ts'
+import './mcgrindTap.css'
 import { BarArt, CounterArt, DrinksArt, FryerArt, GOOD, GrillArt, OKAY, BAD, SpitArt, kitchenDpr, type Item } from './kitchenArt.ts'
 
 type Grade = 'perfect' | 'ok'
+type StationId = 'fryer' | 'grill' | 'spit' | 'drinks' | 'cafe'
+const STATION_LABEL: Record<StationId, string> = { fryer: 'Fryer', grill: 'Grill', spit: 'Shawarma', drinks: 'Drinks', cafe: 'Coffee & oven' }
 const MENU: Record<Item, { icon: string; title: string; price: number }> = {
   fries: { icon: '🍟', title: 'Fries', price: 2.0 },
   burger: { icon: '🍔', title: 'Burger', price: 4.0 },
@@ -42,7 +45,7 @@ const DISHES: Dish[] = [
 ]
 /** Rough cooking time for each item, in seconds: it sets how long a customer waits. */
 /** Which station makes each item. */
-const STATION_OF: Record<Item, string> = { fries: 'fryer', loaded: 'fryer', burger: 'grill', shawarma: 'spit', cold: 'drinks', smoothie: 'drinks', boba: 'drinks', coffee: 'cafe', tea: 'cafe', pie: 'cafe' }
+const STATION_OF: Record<Item, StationId> = { fries: 'fryer', loaded: 'fryer', burger: 'grill', shawarma: 'spit', cold: 'drinks', smoothie: 'drinks', boba: 'drinks', coffee: 'cafe', tea: 'cafe', pie: 'cafe' }
 const SECS: Record<Item, number> = { cold: 4, coffee: 9, tea: 11, smoothie: 8, boba: 11, burger: 15, shawarma: 14, pie: 14, fries: 9, loaded: 20 }
 const NAMES = ['Ada', 'Tunde', 'Zainab', 'Chidi', 'Amaka', 'Musa', 'Kemi', 'Ifeanyi', 'Halima', 'Seyi', 'Bola', 'Emeka', 'Fatima', 'Uche', 'Yusuf', 'Ngozi', 'Dayo', 'Aisha']
 const SHIFT_SECS = 150
@@ -75,11 +78,22 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
 const money = (n: number) => `$${n.toFixed(2)}`
 /** Set text only when it changed (no layout work for the same words). */
 const say0 = (e: HTMLElement, t: string) => { if (e.textContent !== t) e.textContent = t }
-/** A button that acts the moment a finger or mouse presses it (a click from the keyboard still works). */
+/** Native activation handles mouse, touch, keyboard and assistive clicks exactly once. */
 function pressBtn(label: string, run: () => void, primary = false): HTMLButtonElement {
-  const b = el('button', primary ? 'primary' : 'ghost', label); b.type = 'button'
-  b.addEventListener('pointerdown', (e) => { if (e.button !== 0) return; e.preventDefault(); run() })
-  b.addEventListener('click', (e) => { if (e.detail === 0) run() })
+  const b = el('button', primary ? 'primary' : 'ghost', label); b.type = 'button'; b.onclick = run
+  return b
+}
+function hitPad(b: HTMLButtonElement, kind: string): HTMLButtonElement {
+  b.classList.remove('primary', 'ghost')
+  b.classList.add('mg-hit')
+  b.dataset.hit = kind
+  const activate = b.onclick
+  b.onclick = e => {
+    // A new step has a new timing window. The old green cue must not outlive a tap,
+    // including the moment a good flip changes this same target to Take off & build.
+    b.classList.remove('mg-tap-now')
+    activate?.call(b, e)
+  }
   return b
 }
 
@@ -88,7 +102,8 @@ export function openShift(o: { toast: (m: string) => void; onEnd?: () => void })
   if (document.getElementById('mg-shift')) return
   const per = period()
   const dpr = kitchenDpr(liteOn())
-  const root = el('div', 'mg-shift'); root.id = 'mg-shift'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'McGrind shift')
+  const previousFocus = document.activeElement
+  const root = el('div', 'mg-shift'); root.id = 'mg-shift'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'McGrind shift'); root.setAttribute('aria-modal', 'true'); root.tabIndex = -1
   document.body.append(root)
   document.body.classList.add('sheet-open')
   // --- Header: mark, period, clock, takings ---
@@ -112,10 +127,22 @@ export function openShift(o: { toast: (m: string) => void; onEnd?: () => void })
   front.append(counter.view.c, serveRow, tickets, sayLine)
   counter.view.c.addEventListener('click', (e) => { const i = counter.slotAt(e); if (i >= 0) serveSlot(i) })
   // --- Stations ---
+  const guide = el('div', 'mg-guide')
+  const guideText = el('p', 'mg-next', 'First customer is on the way. Tap the equipment to cook.')
+  const guideGo = el('button', 'ghost mg-next-go'); guideGo.type = 'button'; guideGo.hidden = true
+  const stationKeys = el('div', 'mg-station-keys'); stationKeys.setAttribute('role', 'group'); stationKeys.setAttribute('aria-label', 'Cooking stations')
+  guide.append(guideText, guideGo, stationKeys)
   const stations = el('div', 'mg-stations')
-  root.append(head, front, stations)
+  root.append(head, front, guide, stations)
+  root.focus({ preventScroll: true })
 
   let t = 0, nextIn = 2, nextId = 1, served = 0, lost = 0, earned = 0, tips = 0, stars = 0, streak = 0, ended = false
+  let frameId = 0
+  const timers = new Set<number>()
+  const later = (fn: () => void, ms: number) => {
+    const h = window.setTimeout(() => { timers.delete(h); if (!ended && root.isConnected) fn() }, ms)
+    timers.add(h)
+  }
   const orders: Order[] = []
   const ready = new Map<Item, Grade[]>()
   let sayFor = 0
@@ -185,8 +212,23 @@ export function openShift(o: { toast: (m: string) => void; onEnd?: () => void })
     syncLine()
   }
   let ticketKey = ''
-  const cardOf: Record<string, HTMLElement> = {}
-  const serveSlot = (i: number) => { const ord = orders[i]; if (ord) serve(ord) }
+  const cardOf = {} as Record<StationId, HTMLElement>
+  const keyOf = {} as Record<StationId, HTMLButtonElement>
+  let activeStation: StationId = 'grill', chosen = false, firstStation = false
+  const openStation = (id: StationId, manual = false, reveal = false) => {
+    if (manual) chosen = true
+    activeStation = id
+    for (const k of Object.keys(cardOf) as StationId[]) {
+      cardOf[k].classList.toggle('mg-active', k === id)
+      keyOf[k].setAttribute('aria-pressed', String(k === id))
+    }
+    if (reveal) {
+      const card = cardOf[id]
+      card.scrollIntoView({ block: 'nearest' })
+      card.querySelector<HTMLButtonElement>('.mg-hit:not([hidden])')?.focus({ preventScroll: true })
+    }
+  }
+  const serveSlot = (i: number) => { const ord = orders[i]; if (ord && !ended) serve(ord) }
   // The line: four fixed buttons under the four places at the counter (never rebuilt, so no tap is lost).
   const syncLine = () => {
     counter.sync(orders.map((q) => ({ id: q.id, name: q.name, items: q.items, got: q.got.map(Boolean), k: q.patience / q.max, ready: has(q) })), Math.max(0, orders.length - 4))
@@ -207,21 +249,48 @@ export function openShift(o: { toast: (m: string) => void; onEnd?: () => void })
     }
     const need = new Map<Item, number>()
     for (const q of orders) for (const it of left(q)) need.set(it, (need.get(it) ?? 0) + 1)
-    const lit = new Set<string>()
+    const lit = new Set<StationId>()
     for (const [it, n] of need) if ((ready.get(it)?.length ?? 0) < n) lit.add(STATION_OF[it])
-    for (const [k, card] of Object.entries(cardOf)) card.classList.toggle('mg-need', lit.has(k))
+    for (const k of Object.keys(cardOf) as StationId[]) {
+      cardOf[k].classList.toggle('mg-need', lit.has(k)); keyOf[k].classList.toggle('mg-need', lit.has(k))
+    }
+    const first = orders[0]
+    const items = first ? left(first) : []
+    const item = items.find((it, i) => items.slice(0,i+1).filter(x => x === it).length > (ready.get(it)?.length ?? 0))
+    const next = item ? STATION_OF[item] : undefined
+    if (next && !firstStation) {
+      firstStation = true
+      if (!chosen && !stations.contains(document.activeElement)) openStation(next)
+    }
+    const suggest = next !== undefined && next !== activeStation
+    guideGo.hidden = !suggest
+    if (next && suggest) {
+      say0(guideGo, `Open ${STATION_LABEL[next]}`)
+      guideGo.onclick = () => { openStation(next, true, true); syncLine() }
+    }
+    say0(guideText, first && item ? `${first.name} needs ${MENU[item].title.toLowerCase()} · ${STATION_LABEL[next!]}`
+      : first ? `Ready for ${first.name}. Tap their Serve button.` : 'Waiting for a customer. Tap the equipment to practise.')
   }
 
-  // --- Station kit: a canvas with the cook's hands, a line of guidance, and the buttons ---
-  const station = (name: string, view: HTMLCanvasElement) => {
-    const card = el('div', 'mg-st')
-    view.className = 'mg-cv'
+  // --- A native button sits over the equipment it controls. The canvas remains visual only. ---
+  const station = (id: StationId, view: HTMLCanvasElement, layout = '') => {
+    const name = STATION_LABEL[id]
+    const card = el('section', 'mg-st'); card.dataset.station = id; cardOf[id] = card
+    const stage = el('div', 'mg-stage'), pad = el('div', 'mg-pad' + (layout ? ' ' + layout : ''))
+    view.className = 'mg-cv'; view.setAttribute('aria-hidden', 'true')
+    view.width = 320; view.height = 230
+    stage.append(view, pad)
     const info = el('div', 'mg-st-l'), note = el('small', 'mg-note')
-    info.append(el('b', '', name), note)
+    const title = el('b', '', name); title.id = 'mg-st-title-' + id
+    card.setAttribute('aria-labelledby', title.id)
+    info.append(title, note)
     const row = el('div', 'mg-row')
-    card.append(view, info, row)
+    card.append(info, stage, row)
     stations.append(card)
-    return { card, note, row }
+    const key = pressBtn(name, () => { openStation(id, true, true); syncLine() }); key.className = 'mg-station-key'
+    stationKeys.append(key); keyOf[id] = key
+    card.addEventListener('focusin', () => { if (activeStation !== id) { openStation(id, true); syncLine() } })
+    return { card, note, pad, row }
   }
 
   // Every result a station shows (the little pop-up over its picture) is also heard and flashed on its card: a chime
@@ -233,20 +302,20 @@ export function openShift(o: { toast: (m: string) => void; onEnd?: () => void })
       const k = col === GOOD ? 'good' : col === BAD ? 'miss' : 'ok'
       kitchenCue(k)
       card.classList.remove('mg-f-good', 'mg-f-ok', 'mg-f-miss'); void card.offsetWidth; card.classList.add(`mg-f-${k}`)
-      window.setTimeout(() => card.classList.remove(`mg-f-${k}`), 650)
+      later(() => card.classList.remove(`mg-f-${k}`), 650)
       if (col === BAD && sayFor <= 0) say(`${name}: ${text.toLowerCase()}. Start it again.`)
     }
   }
   // Fryer: drop a basket (two portions), lift between 70% and 88% for golden; past 100% they burn.
   const fryArt = new FryerArt()
-  const fryer = station('Fryer', fryArt.view.c)
+  const fryer = station('fryer', fryArt.view.c)
   let fry = -1
   const fryBtn = pressBtn('Drop fries', () => {
     if (fry < 0) { fry = 0; fryArt.drop(); kitchenSound('fry'); fryBtn.textContent = 'Lift basket'; return }
     const p = fry; fry = -1; fryBtn.textContent = 'Drop fries'
     if (p < 0.6) { fryArt.lift(p, false); fryArt.pop('Pale: binned', OKAY); say('Pale fries: lift them when golden.') }
     else if (p > 1) { fryArt.lift(p, false); fryArt.pop('Burnt', BAD) }
-    else { const g: Grade = p >= FRY_BAND[0] && p <= FRY_BAND[1] ? 'perfect' : 'ok'; fryArt.lift(p, true); fryArt.pop(g === 'perfect' ? 'Golden! ×2' : 'Fries ×2', g === 'perfect' ? GOOD : OKAY); window.setTimeout(() => addReady('fries', g, 2), 700) }
+    else { const g: Grade = p >= FRY_BAND[0] && p <= FRY_BAND[1] ? 'perfect' : 'ok'; fryArt.lift(p, true); fryArt.pop(g === 'perfect' ? 'Golden! ×2' : 'Fries ×2', g === 'perfect' ? GOOD : OKAY); later(() => addReady('fries', g, 2), 700) }
   }, true)
   // Loaded fries: take one portion of fries off the pass, then add cheese, chicken and sauce, quick (six seconds is perfect).
   let loadStep = 0, loadT0 = 0
@@ -263,35 +332,34 @@ export function openShift(o: { toast: (m: string) => void; onEnd?: () => void })
     const g: Grade = t - loadT0 <= 6 ? 'perfect' : 'ok'
     loadStep = 0; say0(loadBtn, LOAD_LABEL[0]!)
     fryArt.pop(g === 'perfect' ? 'Perfect loaded fries!' : 'Loaded fries', g === 'perfect' ? GOOD : OKAY, 160, 120)
-    window.setTimeout(() => addReady('loaded', g), 500)
+    later(() => addReady('loaded', g), 500)
   })
-  fryer.row.classList.add('mg-two'); fryer.row.append(fryBtn, loadBtn)
-  cardOf.fryer = fryer.card
+  fryer.pad.append(hitPad(fryBtn, 'basket'))
+  loadBtn.classList.add('mg-secondary'); fryer.row.append(loadBtn)
   feedback(fryer.card, fryArt, 'Fryer')
   // Grill: put a patty on, flip it between 40% and 60%, take it off between 85% and 100%; it becomes a burger.
   const grillArt = new GrillArt()
-  const grill = station('Grill', grillArt.view.c)
+  const grill = station('grill', grillArt.view.c)
   let patty = -1, flipped: Grade | null = null
   const grillBtn = pressBtn('Patty on', () => {
-    if (patty < 0) { patty = 0; flipped = null; grillArt.flipAt = -1; grillArt.put(); window.setTimeout(() => kitchenSound('sizzle'), 300); grillBtn.textContent = 'Flip'; return }
+    if (patty < 0) { patty = 0; flipped = null; grillArt.flipAt = -1; grillArt.put(); later(() => kitchenSound('sizzle'), 300); grillBtn.textContent = 'Flip'; return }
     if (!flipped) {
       flipped = patty >= FLIP_BAND[0] && patty <= FLIP_BAND[1] ? 'perfect' : 'ok'
-      grillArt.flipAt = patty; grillArt.flip(); window.setTimeout(() => kitchenSound('sizzle'), 380)
+      grillArt.flipAt = patty; grillArt.flip(); later(() => kitchenSound('sizzle'), 380)
       grillArt.pop(flipped === 'perfect' ? 'Nice flip!' : patty < FLIP_BAND[0] ? 'Early flip' : 'Late flip', flipped === 'perfect' ? GOOD : OKAY)
-      grillBtn.textContent = 'Take off & build'; return
+      grillBtn.textContent = 'Take off & build'; say0(grill.note, 'Cooking the other side…'); return
     }
     const p = patty; patty = -1; grillBtn.textContent = 'Patty on'
     if (p < 0.75) { grillArt.off(false); grillArt.pop('Still pink: binned', OKAY); say('Still pink inside. Leave it longer next time.') }
     else if (p > 1.08) { grillArt.off(false); grillArt.pop('Burnt', BAD) }
-    else { const g: Grade = flipped === 'perfect' && p >= DONE_BAND[0] && p <= DONE_BAND[1] ? 'perfect' : 'ok'; grillArt.off(true); grillArt.pop(g === 'perfect' ? 'Perfect burger!' : 'Burger', g === 'perfect' ? GOOD : OKAY, 250, 90); window.setTimeout(() => addReady('burger', g), 1100) }
+    else { const g: Grade = flipped === 'perfect' && p >= DONE_BAND[0] && p <= DONE_BAND[1] ? 'perfect' : 'ok'; grillArt.off(true); grillArt.pop(g === 'perfect' ? 'Perfect burger!' : 'Burger', g === 'perfect' ? GOOD : OKAY, 250, 90); later(() => addReady('burger', g), 1100) }
     grillArt.flipAt = -1
   }, true)
-  grill.row.append(grillBtn)
-  cardOf.grill = grill.card
+  grill.pad.append(hitPad(grillBtn, 'grill'))
   feedback(grill.card, grillArt, 'Grill')
   // Shawarma: the knife sweeps the spit; shave three times while it is across the crisp band, then wrap.
   const spitArt = new SpitArt()
-  const spit = station('Shawarma', spitArt.view.c)
+  const spit = station('spit', spitArt.view.c)
   let shaves: number[] = []
   const marker = () => (Math.sin(t * 2.6) + 1) / 2
   const shaveBtn = pressBtn('Shave (0/3)', () => {
@@ -300,60 +368,74 @@ export function openShift(o: { toast: (m: string) => void; onEnd?: () => void })
     shaves.push(good ? 1 : 0); spitArt.shaves = shaves; spitArt.shave(m, good); kitchenSound('chop')
     spitArt.pop(good ? 'Crisp!' : 'Off the band', good ? GOOD : OKAY, 128, 24)
     say0(shaveBtn, `Shave (${shaves.length}/3)`)
+    if (shaves.length === 3) {
+      const focused = document.activeElement === shaveBtn
+      shaveBtn.hidden = true; wrapBtn.hidden = false
+      if (focused) wrapBtn.focus({ preventScroll: true })
+    }
   }, true)
   const wrapBtn = pressBtn('Wrap', () => {
     if (shaves.length < 3) { spitArt.pop('Shave 3 first', OKAY); return }
     const g: Grade = shaves.filter(Boolean).length >= 2 ? 'perfect' : 'ok'
     spitArt.wrap(); spitArt.pop(g === 'perfect' ? 'Perfect wrap!' : 'Wrapped', g === 'perfect' ? GOOD : OKAY, 250, 120)
-    shaves = []; window.setTimeout(() => { spitArt.shaves = shaves; addReady('shawarma', g) }, 1150)
+    shaves = []; later(() => { spitArt.shaves = shaves; addReady('shawarma', g) }, 1150)
     say0(shaveBtn, 'Shave (0/3)')
+    const focused = document.activeElement === wrapBtn
+    wrapBtn.hidden = true; shaveBtn.hidden = false
+    if (focused) shaveBtn.focus({ preventScroll: true })
   })
-  spit.row.classList.add('mg-two'); spit.row.append(shaveBtn, wrapBtn)
-  cardOf.spit = spit.card
+  wrapBtn.hidden = true; spit.pad.append(hitPad(shaveBtn, 'shave'), hitPad(wrapBtn, 'wrap'))
   feedback(spit.card, spitArt, 'Shawarma')
-  // Drinks: pick one (boba: add pearls first), then hold Fill and let go at the line (85% to 96%).
+  // Drinks: pick one (boba: add pearls first), then tap to start and stop at the line (85% to 96%).
   const drinkArt = new DrinksArt()
-  const bar = station('Drinks', drinkArt.view.c)
-  cardOf.drinks = bar.card; bar.card.classList.add('mg-half')
+  const bar = station('drinks', drinkArt.view.c)
+  bar.card.classList.add('mg-half')
   feedback(bar.card, drinkArt, 'Drinks')
   let pick: 'cold' | 'smoothie' | 'boba' | null = null, pearls = false, level = 0, holding = false
-  const pickRow = el('div', 'mg-three'), pearlBtn = pressBtn('Add pearls', () => { pearls = true; drinkArt.pearls = true; drinkArt.addPearls(); barRow() }, true)
-  const pickBtns = (['cold', 'smoothie', 'boba'] as const).map((d) => pressBtn(d === 'cold' ? 'Cold drink' : d === 'smoothie' ? 'Smoothie' : 'Boba', () => {
+  const pearlBtn = hitPad(pressBtn('Add pearls', () => { pearls = true; drinkArt.pearls = true; drinkArt.addPearls(); barRow() }, true), 'pearls')
+  const pickBtns = (['cold', 'smoothie', 'boba'] as const).map((d) => hitPad(pressBtn(d === 'cold' ? 'Cold drink' : d === 'smoothie' ? 'Smoothie' : 'Boba', () => {
     if (pick) return
     pick = d; pearls = false; level = 0; drinkArt.pick = d; drinkArt.pearls = false; drinkArt.level = 0; drinkArt.place(d); barRow()
-  }))
-  pickRow.append(...pickBtns)
-  const fillBtn = el('button', 'primary mg-fill', 'Hold to fill'); fillBtn.type = 'button'
-  const pourStart = (e?: Event) => { e?.preventDefault(); if (!pick || holding) return; holding = true; level = 0; drinkArt.pouring = true; fillBtn.classList.add('on'); say0(fillBtn, 'Let go at the line') }
+  }), d))
+  const fillBtn = hitPad(pressBtn('Start pouring', () => { if (holding) pourStop(); else pourStart() }, true), 'pour')
+  const pourStart = () => {
+    if (!pick || holding || (pick === 'boba' && !pearls)) return
+    holding = true; level = 0; drinkArt.pouring = true; fillBtn.classList.add('on')
+    say0(fillBtn, 'Stop pouring')
+  }
   const pourStop = () => {
-    if (!holding) return
+    if (!holding || !pick) return
     holding = false; drinkArt.pouring = false; fillBtn.classList.remove('on')
-    const d = pick!, lv = level; pick = null; drinkArt.pick = null
+    const d = pick, lv = level; pick = null; drinkArt.pick = null
     if (lv < 0.7) { drinkArt.done(d, lv, false, false); drinkArt.pop('Half a cup', OKAY); say('Half a cup. Poured away.') }
     else if (lv > 1) { drinkArt.done(d, lv, false, true); drinkArt.pop('Spilled', BAD) }
-    else { const g: Grade = lv >= FILL_BAND[0] && lv <= FILL_BAND[1] ? 'perfect' : 'ok'; drinkArt.done(d, lv, true, false); drinkArt.pop(g === 'perfect' ? 'Right on the line!' : MENU[d].title, g === 'perfect' ? GOOD : OKAY); window.setTimeout(() => addReady(d, g), 650) }
-    level = 0; drinkArt.level = 0; barRow()
+    else { const g: Grade = lv >= FILL_BAND[0] && lv <= FILL_BAND[1] ? 'perfect' : 'ok'; drinkArt.done(d, lv, true, false); drinkArt.pop(g === 'perfect' ? 'Right on the line!' : MENU[d].title, g === 'perfect' ? GOOD : OKAY); later(() => addReady(d, g), 650) }
+    level = 0; drinkArt.level = 0; barRow(d)
   }
-  fillBtn.addEventListener('pointerdown', (e) => { if (e.button === 0) pourStart(e) })
-  for (const ev of ['pointerup', 'pointerleave', 'pointercancel'] as const) fillBtn.addEventListener(ev, pourStop)
-  fillBtn.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) pourStart(e) })
-  fillBtn.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') pourStop() })
-  const cancelBtn = pressBtn('Cancel', () => { pick = null; drinkArt.pick = null; drinkArt.cancel(); barRow() })
+  const cancelBtn = pressBtn('Cancel drink', () => {
+    const d = pick; pick = null; holding = false; level = 0
+    drinkArt.pick = null; drinkArt.pouring = false; drinkArt.level = 0; drinkArt.cancel(); fillBtn.classList.remove('on')
+    barRow(d ?? undefined)
+  })
+  cancelBtn.classList.add('mg-secondary'); bar.row.append(cancelBtn)
   let barState = ''
-  const barRow = () => {
+  const barRow = (lastPick?: NonNullable<typeof pick>) => {
     const st = !pick ? 'pick' : pick === 'boba' && !pearls ? 'pearls' : 'fill'
     if (st === barState) return
-    barState = st
-    if (st === 'pick') bar.row.replaceChildren(pickRow)
-    else if (st === 'pearls') { const two = el('div', 'mg-two'); two.append(pearlBtn, cancelBtn); bar.row.replaceChildren(two) }
-    else { say0(fillBtn, 'Hold to fill'); bar.row.replaceChildren(fillBtn) }
+    barState = st; bar.pad.dataset.drink = pick ?? ''; bar.pad.classList.toggle('mg-pick', st === 'pick')
+    const focused = bar.card.contains(document.activeElement)
+    cancelBtn.hidden = st === 'pick'
+    if (st === 'pick') bar.pad.replaceChildren(...pickBtns)
+    else if (st === 'pearls') bar.pad.replaceChildren(pearlBtn)
+    else { say0(fillBtn, 'Start pouring'); bar.pad.replaceChildren(fillBtn) }
+    if (focused) (st === 'pick' && lastPick ? pickBtns.find(b => b.dataset.hit === lastPick) : bar.pad.querySelector<HTMLButtonElement>('button'))?.focus({ preventScroll: true })
   }
   barRow()
   // Coffee, tea and the oven: three timing jobs on one card. Brew and pour in the band, steep and pour (then the chin chin),
   // bake the pie and take it out when golden.
   const barArt = new BarArt()
-  const cafe = station('Coffee, tea and oven', barArt.view.c)
-  cafe.card.classList.add('mg-wide'); cardOf.cafe = cafe.card
+  const cafe = station('cafe', barArt.view.c, 'mg-triple')
+  cafe.card.classList.add('mg-wide')
   feedback(cafe.card, barArt, 'Coffee bar')
   let brew = -1, steep = -1, bake = -1, poured: Grade | null = null
   const hit = (p: number, b: [number, number]): Grade => (p >= b[0] && p <= b[1] ? 'perfect' : 'ok')
@@ -362,12 +444,12 @@ export function openShift(o: { toast: (m: string) => void; onEnd?: () => void })
     const p = brew; brew = -1; say0(coffeeBtn, 'Brew coffee')
     if (p < 0.5) { barArt.out('coffee', false); barArt.pop('Weak: binned', OKAY, 59, 70); say('Weak coffee. Let it brew to the green band.') }
     else if (p > 1) { barArt.out('coffee', false); barArt.pop('Bitter', BAD, 59, 70) }
-    else { const g = hit(p, BREW_BAND); barArt.out('coffee', true); barArt.pop(g === 'perfect' ? 'Rich coffee!' : 'Coffee', g === 'perfect' ? GOOD : OKAY, 59, 70); window.setTimeout(() => addReady('coffee', g), 700) }
+    else { const g = hit(p, BREW_BAND); barArt.out('coffee', true); barArt.pop(g === 'perfect' ? 'Rich coffee!' : 'Coffee', g === 'perfect' ? GOOD : OKAY, 59, 70); later(() => addReady('coffee', g), 700) }
   }, true)
   const teaBtn = pressBtn('Steep tea', () => {
     if (poured) {
       const g = poured; poured = null; barArt.poured = false; say0(teaBtn, 'Steep tea')
-      barArt.out('tea', true); barArt.pop(g === 'perfect' ? 'Tea and chin chin!' : 'Tea and chin chin', g === 'perfect' ? GOOD : OKAY, 160, 70); window.setTimeout(() => addReady('tea', g), 700); return
+      barArt.out('tea', true); barArt.pop(g === 'perfect' ? 'Tea and chin chin!' : 'Tea and chin chin', g === 'perfect' ? GOOD : OKAY, 160, 70); later(() => addReady('tea', g), 700); return
     }
     if (steep < 0) { steep = 0; kitchenSound('sizzle'); say0(teaBtn, 'Pour tea'); return }
     const p = steep; steep = -1
@@ -380,19 +462,29 @@ export function openShift(o: { toast: (m: string) => void; onEnd?: () => void })
     const p = bake; bake = -1; say0(pieBtn, 'Pie in')
     if (p < 0.6) { barArt.out('pie', false); barArt.pop('Raw: binned', OKAY, 261, 70); say('The pie was still pale. Bake it to the green band.') }
     else if (p > 1.12) { barArt.out('pie', false); barArt.pop('Burnt', BAD, 261, 70) }
-    else { const g = hit(p, BAKE_BAND); barArt.out('pie', true); barArt.pop(g === 'perfect' ? 'Golden pie!' : 'Meat pie', g === 'perfect' ? GOOD : OKAY, 261, 70); window.setTimeout(() => addReady('pie', g), 700) }
+    else { const g = hit(p, BAKE_BAND); barArt.out('pie', true); barArt.pop(g === 'perfect' ? 'Golden pie!' : 'Meat pie', g === 'perfect' ? GOOD : OKAY, 261, 70); later(() => addReady('pie', g), 700) }
   }, true)
-  cafe.row.classList.add('mg-three'); cafe.row.append(coffeeBtn, teaBtn, pieBtn)
+  cafe.pad.append(hitPad(coffeeBtn, 'coffee'), hitPad(teaBtn, 'tea'), hitPad(pieBtn, 'pie'))
+  openStation(activeStation)
   counter.setPass([])
   syncLine()
 
   // --- The clock: customers arrive, patience runs, food cooks; the kitchen is drawn. ---
-  let fryWas = false, grillWas = false, lastCued = false, coffeeWas = false, teaWas = false, pieWas = false
+  let fryWas = false, grillWas = false, lastCued = false, coffeeWas = false, teaWas = false, pieWas = false, fillWas = false
   let last = performance.now(), textAcc = 0, lastDraw = 0, drawEvery = 0, costEma = 0
+  const stopArt = () => {
+    cancelAnimationFrame(frameId)
+    timers.forEach(h => clearTimeout(h)); timers.clear()
+    for (const v of [counter.view, fryArt.view, grillArt.view, spitArt.view, drinkArt.view, barArt.view]) v.stop()
+  }
+  const close = () => {
+    root.remove(); document.body.classList.remove('sheet-open'); o.onEnd?.()
+    if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus({ preventScroll: true })
+  }
   const finish = (early: boolean) => {
     if (ended) return
     ended = true
-    for (const v of [counter.view, fryArt.view, grillArt.view, spitArt.view, drinkArt.view, barArt.view]) v.stop()
+    stopArt()
     const day = (() => { try { const v = JSON.parse(localStorage.getItem(DAY_KEY) ?? 'null') as { d?: string; n?: number } | null; const today = new Date(Date.now() + 3_600_000).toISOString().slice(0, 10); return v?.d === today ? { d: today, n: v.n ?? 0 } : { d: today, n: 0 } } catch { return { d: '', n: 0 } } })()
     const full = day.n < 3
     const gross = earned + tips
@@ -408,15 +500,23 @@ export function openShift(o: { toast: (m: string) => void; onEnd?: () => void })
       el('p', 'mg-save', 'Bills first, then put a little aside: the next bull run rewards the ones who saved through the bear.'))
     const again = el('button', 'primary', 'Work another shift'); again.type = 'button'
     const done = el('button', 'ghost', 'Done'); done.type = 'button'
-    const close = () => { root.remove(); document.body.classList.remove('sheet-open'); o.onEnd?.() }
     again.onclick = () => { close(); openShift(o) }
     done.onclick = close
     sum.append(again, done)
-    root.replaceChildren(head, sum)
+    root.replaceChildren(head, sum); quit.hidden = true; done.focus({ preventScroll: true })
   }
   quit.onclick = () => finish(true)
+  root.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (ended) close(); else finish(true) }
+    if (e.key !== 'Tab') return
+    const keys = [...root.querySelectorAll<HTMLButtonElement>('button:not([disabled]):not([hidden])')]
+      .filter(b => b.getClientRects().length && getComputedStyle(b).visibility === 'visible')
+    const first = keys[0], last = keys.at(-1)
+    if (e.shiftKey && (document.activeElement === first || document.activeElement === root)) { e.preventDefault(); last?.focus() }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus() }
+  })
   const frame = (now: number) => {
-    if (ended || !root.isConnected) { if (!ended) for (const v of [counter.view, fryArt.view, grillArt.view, spitArt.view, drinkArt.view, barArt.view]) v.stop(); return }
+    if (ended || !root.isConnected) { if (!ended) stopArt(); return }
     const dt = Math.min(0.1, (now - last) / 1000); last = now
     t += dt
     nextIn -= dt
@@ -443,6 +543,16 @@ export function openShift(o: { toast: (m: string) => void; onEnd?: () => void })
     const cIn = inB(brew, BREW_BAND), tIn = inB(steep, STEEP_BAND), pIn = inB(bake, BAKE_BAND)
     if ((cIn && !coffeeWas) || (tIn && !teaWas) || (pIn && !pieWas)) kitchenCue('ready')
     coffeeWas = cIn; teaWas = tIn; pieWas = pIn
+    fryBtn.classList.toggle('mg-tap-now', fryIn)
+    grillBtn.classList.toggle('mg-tap-now', grillIn)
+    coffeeBtn.classList.toggle('mg-tap-now', cIn)
+    teaBtn.classList.toggle('mg-tap-now', tIn || !!poured)
+    pieBtn.classList.toggle('mg-tap-now', pIn)
+    const fillIn = holding && inB(level, FILL_BAND)
+    if (fillIn && !fillWas) kitchenCue('ready')
+    fillWas = fillIn
+    fillBtn.classList.toggle('mg-tap-now', fillIn)
+    shaveBtn.classList.toggle('mg-tap-now', !shaveBtn.hidden && inB(marker(), SPIT_BAND))
     fryArt.cook = fry; grillArt.cook = patty; drinkArt.level = level; barArt.coffee = brew; barArt.tea = steep; barArt.pie = bake
     textAcc += dt
     if (sayFor > 0) { sayFor -= dt; if (sayFor <= 0) sayLine.classList.remove('on') }
@@ -453,7 +563,7 @@ export function openShift(o: { toast: (m: string) => void; onEnd?: () => void })
       say0(spit.note, shaves.length >= 3 ? 'Three shaves in: wrap it.' : 'Tap Shave when the knife is on the gold band.')
       say0(fryer.note, loadStep ? 'Loading the fries: cheese, chicken, sauce. Quick!' : fry < 0 ? 'Two portions a basket. Lift when golden.' : fry < 0.6 ? 'Pale…' : fry < FRY_BAND[0] ? 'Nearly…' : fry <= FRY_BAND[1] ? 'Golden: lift now!' : 'Darkening!')
       say0(cafe.note, poured ? 'Tea poured: add the chin chin.' : brew >= 0 && inB(brew, BREW_BAND) ? 'Coffee: pour now!' : steep >= 0 && inB(steep, STEEP_BAND) ? 'Tea: pour now!' : bake >= 0 && inB(bake, BAKE_BAND) ? 'Pie: take it out!' : brew >= 0 || steep >= 0 || bake >= 0 ? 'Watch the green bands.' : 'Brew, steep or bake, then pour or take out in the band.')
-      say0(bar.note, !pick ? 'Pick a drink.' : pick === 'boba' && !pearls ? 'Pearls in first.' : holding ? 'Let go at the green line.' : 'Hold, and let go at the line.')
+      say0(bar.note, !pick ? 'Pick a drink.' : pick === 'boba' && !pearls ? 'Pearls in first.' : holding ? (inB(level, FILL_BAND) ? 'At the line: tap the cup again.' : 'Tap again at the green line.') : 'Tap the cup to start, then tap again at the line.')
       say0(clock, `${Math.max(0, Math.ceil(SHIFT_SECS - t))}s`)
       say0(till, `${money((earned + tips) * PAY_SCALE)} · ${served} served`)
       const ids = orders.slice(0, 4).map((q) => `${q.name}: ${q.items.map((i) => MENU[i].title).join(', ')}`).join('; ')
@@ -474,7 +584,7 @@ export function openShift(o: { toast: (m: string) => void; onEnd?: () => void })
     }
     if (t >= SHIFT_SECS && !orders.length) return finish(false)
     if (t >= SHIFT_SECS + 20) return finish(false)
-    requestAnimationFrame(frame)
+    frameId = requestAnimationFrame(frame)
   }
-  requestAnimationFrame(frame)
+  frameId = requestAnimationFrame(frame)
 }
