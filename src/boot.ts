@@ -309,8 +309,10 @@ if (entryUrl.searchParams.has('lesson') && (lessonAccount==='signin'||lessonAcco
   void chooseAge().then(ok=>{if(ok)void import('./login.ts').then(m=>m.openLogin('',lessonAccount))})
 }
 window.dispatchEvent(new Event('gd:ready'))
-// Explicit demo actions still go through the normal path picker and renderer.
-if (entryUrl.searchParams.get('src') === 'demo' && (entryUrl.searchParams.get('tour') === 'zahra' ||
+// Explicit replay and guide links use the same path picker and renderer.
+// "Play free" from either page still opens the lobby rather than forcing a tour.
+const entrySource = entryUrl.searchParams.get('src')
+if ((entrySource === 'demo' || entrySource === 'guide') && (entryUrl.searchParams.get('tour') === 'zahra' ||
     (entryUrl.searchParams.get('guided') === '1' && entryUrl.searchParams.get('lesson') === 'internet'))) {
   void begin()
 }
