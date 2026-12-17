@@ -8,6 +8,8 @@ City · Career · Skills · CV<br>
 
 **Changelog**
 
+- **3.4.2 · 17 December 2026 · lesson-art.** The game and demo share a 1200 × 630 aerial capture of the actual 3D plaza. Both point to the current preview host on preview builds. Share artwork no longer counts testnet activity as Base supply. A missing supply source is not a zero.
+
 - **3.4.1 · 17 December 2026 · lesson-art.** The interactive tour uses the live camera, stick and map after the first WebGL frame. A retry or first-lesson link replaces silent map fallback for this tour only. More → Stats keeps the in-game view in place. The public page separates all-time totals and 7, 14 and 30-day first visits; trial builds can read published aggregate counts without production secrets. A submitted transaction is not a confirmed mint. Check the current Base token before displaying success. The internal transfer estimate rounds to the same cents as the existing 2% server rule; no database change.
 
 - **3.4.0 — 17 December 2026 · lesson-art.** Forty Campus courses retain their direct quiz route. New passes in Risk sizing, NFTs, DAOs, Agents, Airdrops, P2P, Community, Scams and Builder paths require a matching simulation. The server recomputes the result before recording a pass. Standalone practice pays nothing. Technical mode exposes the formula and numeric input. Local guidance works offline after loading. Optional AI explanations depend on server availability. Both clip players now share a narration clock and music ducking.
