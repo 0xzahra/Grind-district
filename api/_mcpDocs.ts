@@ -77,6 +77,6 @@ footer{margin-top:24px;padding-top:18px;border-top:1px solid var(--line);display
   <article class="card"><span class="tag">Registration &amp; actions</span><h2>Robot tools · ${robotTools.length}</h2>
     <ul id="robot-tools">${directory(robotTools)}</ul></article>
 </section>
-<footer><p class="note">Robot activity uses in-game money only. No cash withdrawals. Never share a wallet seed phrase or private key.</p><a class="play" href="/">Play Grind District</a></footer>
+<footer><p class="note">Robot activity uses in-game money only. No cash withdrawals. Never share a wallet seed phrase or private key.</p><a href="/mcp/catalog">Public JSON catalog</a><a class="play" href="/">Play Grind District</a></footer>
 </main></body></html>`
 }
