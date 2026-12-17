@@ -8,6 +8,7 @@ City · Career · Skills · CV<br>
 
 **Changelog**
 
+- **17 December 2026 · Help beside Move (release `612b6c7`).** Zahra’s portrait opens local movement, camera and room tips on phone and desktop. It works for guests without an AI service.
 - **17 December 2026 · Simpler intro and wider desktop Boutique (release `227f41e`).** The title screen explains lessons, exercises and the play-money sandbox. Clothes, Gadgets and Liabilities use more desktop space; items, prices and phone layouts are unchanged.
 - **17 December 2026 · Tap-first McGrind and quieter streets (release `b16b52f`).** Use the kitchen equipment directly with touch, mouse, or keyboard. Cooking times and shift pay are unchanged. Moving vehicles are quieter, and the old drone ring no longer follows the player.
 - **17 December 2026 · Desktop city panels (release `519280b`).** Daily quests, Needs & mood, and both the Chain Atlas list and detail views use more space on desktop. Phone layouts, quest rewards, and lesson links are unchanged.
