@@ -41,7 +41,7 @@ import { marketNodes, hostNodes } from './town.ts'
 import { homesNodes } from './homesShop.ts'
 import { LIFE, lifeLesson, lifeList } from './lifeLessons.ts'
 import { askZahraKey } from './askZahra.ts'
-import { createZahraGuide } from './zahraGuide.ts'
+import { createZahraGuide, type ZahraArea } from './zahraGuide.ts'
 import { referralNodes } from './referrals.ts'
 import { diplomaNodes } from './diploma.ts'
 import { societyNodes } from './society.ts'
@@ -795,7 +795,7 @@ export function mountUi(
       leaveLesson()
       body.replaceChildren(studio(filmFor('challenge')!, { back: showList, leave: close, finish: () => toast('Campus Challenge complete') }))
     }
-    const guide = createZahraGuide('campus').el
+    const guide = createZahraGuide('campus', body).el
     const showList = () => {
       leaveLesson()
       const life = lifeList({para,button,finish:m=>finish(m)},showExtra)
@@ -1639,6 +1639,11 @@ export function mountUi(
   }
 
   const renderSimple = (title: string, nodes: HTMLElement[]): HTMLElement => frame(title, stack(...nodes))
+  const guidedDesk = (area: ZahraArea, title: string, nodes: HTMLElement[]): HTMLElement => {
+    const body = stack(...nodes)
+    body.prepend(createZahraGuide(area, body).el)
+    return frame(title, body)
+  }
 
   const travelPicker = () => {
     const by = (() => { try { return localStorage.getItem('gd.travelBy') ?? 'quick' } catch { return 'quick' } })()
@@ -1754,13 +1759,13 @@ export function mountUi(
       case 'homes':
         return renderSimple('Grind Realty', [...homesNodes({ para, button, finish: (m) => finish(m), reopen: () => open('homes') })])
       case 'market':
-        return renderSimple('Market hall', marketNodes({ para, button, finish: (m) => finish(m), reopen: () => open('market') }))
+        return guidedDesk('market', 'Market hall', marketNodes({ para, button, finish: (m) => finish(m), reopen: () => open('market') }))
       case 'society':
         return renderSimple('Etiquette House', [...masterclassNodes({ para, button, finish: (m) => finish(m) }), ...societyNodes({ para, button, finish: (m) => finish(m) })])
       case 'race':
         return renderSimple('Raceway', raceNodes({ para, button, finish: (m) => finish(m) }))
       case 'cards':
-        return renderSimple("Collectors' Gallery", cardNodes({ para, button, finish: (m) => finish(m), reopen: () => open('cards') }))
+        return guidedDesk('creator', "Collectors' Gallery", cardNodes({ para, button, finish: (m) => finish(m), reopen: () => open('cards') }))
       case 'casino':
         return renderSimple('The Velvet Room', casinoNodes({ para, button, learn: () => open('learn'), trade: () => open('trade') }))
       case 'club':
@@ -1955,7 +1960,7 @@ export function mountUi(
           stoves: ['Cleaner cookstoves burn less wood and charcoal, so homes breathe cleaner air and fewer trees are cut.', 'Check: are the stoves used every day, or left in a cupboard?'],
           trees: ['Trees planted along the roads take in carbon as they grow and cool the street.', 'Check: will they still be standing in twenty years?'],
         }
-        return renderSimple('Carbon desk', [
+        return guidedDesk('climate', 'Carbon desk', [
           para('Learn how carbon credits work, then make a practice pledge.', 'kicker'),
           para('A carbon credit is a certificate that says one tonne of carbon dioxide was kept out of the air, or taken out of it. Companies buy them to balance pollution they cannot cut yet.'),
           para('A good credit answers three questions: what was cut, who measured it, and would it have happened anyway without the money? A nice logo answers none of them.'),
@@ -2013,7 +2018,7 @@ export function mountUi(
         }
         const stop = bounty.askCity(() => { if (lists.isConnected) paint(); else stop() })
         paint()
-        return renderSimple('Influencer row · bounty board', [
+        return guidedDesk('community', 'Influencer row · bounty board', [
           para(done ? 'You posted today. Come back tomorrow for another; read and cheer the others below.' : 'One post a day, at least twenty characters. It goes on your portfolio, pays practice funds, and players in the city see it.'),
           ...(done ? [] : [area, button('Post', 'primary', () => {
             const outcome = postBounty(area.value)
@@ -2027,7 +2032,7 @@ export function mountUi(
         ])
       }
       case 'conference':
-        return renderSimple('Conference centre', [
+        return guidedDesk('community', 'Conference centre', [
           para('Upcoming Web3 events in the hall. Doors open two hours before each one; join to earn in-game cash and reputation.'),
           ...schedule().slice(0, 4).map((ev) => {
             const joined = getSave().eventsJoined.includes(ev.id)
@@ -2065,7 +2070,7 @@ export function mountUi(
           const n = Number(st.agentsOnline) || 0, reg = Number(st.agentsRegistered) || 0
           online.textContent = n > 0 ? `${n} AI agent${n === 1 ? ' is' : 's are'} in the city right now (${reg} registered). Each one wears a label like mine.` : `No other agents are in the city right now (${reg} registered). Builders can bring one in from the title screen: Agents.`
         }).catch(() => { online.textContent = 'Agents builders bring in wear a label like mine. The Agents page on the title screen shows how.' })
-        return renderSimple('Unit 4', [
+        return guidedDesk('robot', 'Unit 4', [
           para('I am Unit 4, the city’s labelled agent. I greet new arrivals and explain how agents work here.', 'kicker'),
           online,
           para('This is an agent. The label says so. Agents attach to robots, not to people.'),

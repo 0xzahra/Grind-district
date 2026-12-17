@@ -1,12 +1,20 @@
 import './zahraGuide.css'
+import { projects } from './labScenarios.ts'
 import { practicePicker } from './practiceLab.ts'
 import type { Practical } from '../api/_practice.ts'
 import type { Desk } from './lessonLinks.ts'
 
-export type ZahraArea = 'campus' | 'career' | 'builders' | 'radar' | Desk
+export type ZahraArea = 'campus' | 'career' | 'builders' | 'radar' | 'community' | 'creator' | 'robot' | 'governance' | 'market' | 'climate' | 'atlas' | Desk
 type Tip = { text: string; check?: [prompt: string, answer: string] }
 export const ZAHRA_TIPS: Record<ZahraArea, Tip> = {
   campus: { text: 'Pick one short lesson and try its quick checks. Your first pass goes on your CV. You do not need a wallet.' },
+  community: { text: 'Write for one student. What can they do after reading the post? Get permission before publishing a name or a photo.' },
+  creator: { text: 'The item and the rights to its artwork are different things. Try a small exhibition budget before you choose a collection.' },
+  robot: { text: 'Start with a task the helper can draft but cannot send. In the lab, see what happens when two people book the last seat.' },
+  governance: { text: 'Look for the rule that decides who can vote, then check whether a minority can control the outcome.' },
+  climate: { text: 'Ask what was measured and who checked it. Compare the claim with what would have happened without the project.' },
+  atlas: { text: 'Compare how two networks record the same kind of activity. Fast blocks alone do not tell you who can verify them.' },
+  market: { text: 'Compare the cost of a sale with the amount you actually keep. Shoppers see your price, not your margin.' },
   career: { text: 'Plan a work sample and its review. Use your CV to show a finished lesson alongside your own portfolio.' },
   builders: { text: 'Try both sides of a project: write a welcome message for a new player, or sketch how a developer could test the signup flow. Both are useful skills.' },
   radar: { text: 'Compare several clues. Missing or conflicting data means you do not know enough. A green flag is not a guarantee.', check: ['A stranger sends a limited-time reward link. What do you check first?', 'Use the project’s known official channel to verify it. Do not connect your wallet or enter a recovery phrase from that message.'] },
@@ -20,33 +28,59 @@ export const ZAHRA_TIPS: Record<ZahraArea, Tip> = {
   base: { text: 'Check what the asset represents before looking at its chart. A token that tracks a price is not the same as holding the underlying asset.' },
 }
 
-/** Authored, local help. No audio autoplay, AI request, save, or reward. */
-export function createZahraGuide(area: ZahraArea) {
+const labs: Record<ZahraArea, Practical> = {
+  campus:'builderPaths', career:'builderPaths', builders:'agents', radar:'scams', spot:'risk', perps:'risk',
+  convert:'p2pSharks', p2p:'p2pSharks', stake:'airdrops', defi:'risk', sol:'scams', base:'nfts',
+  climate:'community', atlas:'airdrops', community:'community', creator:'nfts', robot:'agents', governance:'daos', market:'p2pSharks',
+}
+
+/** Local guidance only. Listen for explicit desk actions, not private text,
+ * payment details or global input. The listener belongs to the desk's DOM. */
+export function createZahraGuide(area: ZahraArea, desk?: HTMLElement) {
   const el = document.createElement('details')
   el.className = 'zahra-guide'
   const title = document.createElement('summary')
-  title.textContent = 'Zahra’s tip'
+  title.className = 'gd-guide-face'
   const tip = document.createElement('p')
   const check = document.createElement('details')
   const prompt = document.createElement('summary')
   const answer = document.createElement('p')
   check.append(prompt, answer)
-  const labs: Record<ZahraArea, Practical> = {
-    campus:'builderPaths', career:'builderPaths', builders:'agents', radar:'scams', spot:'risk', perps:'risk',
-    convert:'p2pSharks', p2p:'p2pSharks', stake:'airdrops', defi:'risk', sol:'scams', base:'nfts',
-  }
   const picker = practicePicker(labs[area])
-  el.append(title, tip, check, picker)
+  el.append(title, tip, picker, check)
+  let current: ZahraArea | undefined, actions = 0
   const show = (where: ZahraArea) => {
+    if (current === where) return
+    el.classList.remove('gd-has-cue')
+    current = where
+    actions = 0
     const info = ZAHRA_TIPS[where]
-    picker.querySelector('select')!.value = labs[where]
-    title.textContent = where === 'spot' || where === 'defi' || where === 'perps' ? 'Zahra’s tip · Quantum AI' : 'Zahra’s tip · Practice'
+    const select = picker.querySelector('select')!
+    select.value = labs[where]
+    select.dispatchEvent(new Event('change'))
+    title.textContent = where === 'spot' || where === 'defi' || where === 'perps' ? 'Zahra · Quantum AI' : 'Zahra · Practice labs'
     tip.textContent = info.text
-    check.hidden = !info.check
     check.open = false
-    prompt.textContent = info.check?.[0] ?? ''
-    answer.textContent = info.check?.[1] ?? ''
+    el.append(check)
+    const [cue, reason] = info.check ?? projects[labs[where]].surprise
+    prompt.textContent = cue
+    answer.textContent = reason
   }
   show(area)
+  // One optional, non-blocking check after interacting. No click logging,
+  // no input inspection, no network requests, no timer and no saved state.
+  desk?.addEventListener('click', e => {
+    if (!el.isConnected || !(e.target instanceof Element) || el.contains(e.target) || !e.target.closest('button,summary')) return
+    if (++actions !== 2) return
+    title.textContent = 'Zahra · Safety check'
+    tip.after(check)
+    if (el.open) check.open = true
+    else el.classList.add('gd-has-cue')
+  })
+  el.addEventListener('toggle', () => {
+    if (!el.open || !el.classList.contains('gd-has-cue')) return
+    el.classList.remove('gd-has-cue')
+    check.open = true
+  })
   return { el, show }
 }

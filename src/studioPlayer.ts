@@ -1,3 +1,4 @@
+import { lessonMentor } from './lessonMentor.ts'
 import { lessonActions } from './lessonActions.ts'
 import { nextLesson, nextLessonLink } from './lessonSequence.ts'
 import { clipPlayback } from './clipPlayback.ts'
@@ -34,11 +35,12 @@ export function studio(f:Film,o:Options){
   for(let p:HTMLElement|null=root;p;p=p.parentElement){if(p.scrollTop)p.scrollTop=0;if(p.id==='sheet')break}
  }
  const exit=(fn:()=>void)=>{stop();fn()}
- const top=()=>{
+ const top=(stage:'watch'|'check'|'end'='watch')=>{
   const nav=node('div','st-nav')
   if(o.finish)nav.append(btn('‹ Path',()=>exit(o.back)))
   nav.append(node('span','st-title',f.title),btn(o.finish?'Exit':'City',()=>exit(o.leave)))
   nav.lastElementChild!.setAttribute('aria-label',o.finish?'Exit lesson':'Visit the city')
+  if(o.finish&&!o.junior)nav.lastElementChild!.before(lessonMentor(f.id, stage==='watch'&&replay>=0?'retry':stage, ()=>pause()))
   root.append(nav)
   const meter=node('div','st-meter')
   f.beats.forEach((_,j)=>meter.append(node('i',i>j?'done':i===j?'current':'')))
@@ -60,7 +62,7 @@ export function studio(f:Film,o:Options){
  }
  let pause=()=>{}
  function end(){
-  reset();top();pause=()=>{};back=()=>paint(i);next=()=>{}
+  reset();top('end');pause=()=>{};back=()=>paint(i);next=()=>{}
   const missing=picks.findIndex(p=>p===-1)
   const panel=node('div','st-panel')
   panel.append(node('small','',f.id==='challenge'?'Campus Challenge':'Your takeaway'),node('h3','',f.title),node('p','',f.beats.find(b=>b.level.endsWith('Advanced'))?.text??f.beats.at(-1)!.text))
@@ -88,7 +90,7 @@ export function studio(f:Film,o:Options){
  let retryOnly=false
  function check(q:number){
 
-  i=f.anchors[q]!;reset();top();o.track?.(i,true)
+  i=f.anchors[q]!;reset();top('check');o.track?.(i,true)
   const quiz=f.checks[q]!,panel=node('div','st-panel')
   const mini=node('canvas','st-mini');mini.width=720;mini.height=540
   illustrate(mini.getContext('2d')!,f.beats[i]!,4,i)

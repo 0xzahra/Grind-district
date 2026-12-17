@@ -1,29 +1,58 @@
-dialog.gd-lab{box-sizing:border-box;width:min(440px,94vw);max-height:92dvh;overflow:auto;border:1px solid #36514b;padding:clamp(15px,4vw,25px);border-radius:24px;background:#0b1e1c;color:#f3fcf9;line-height:1.43;font:500 15px/1.43 'Inter Variable',system-ui,sans-serif;overscroll-behavior:contain}
-dialog.gd-lab::backdrop{background:#02100edb}
-.gd-lab h2{font-size:clamp(21px,5vw,27px);line-height:1.14;margin:8px 0}
-.gd-lab p{margin:6px 0 10px}
+dialog.gd-lab {
+  --line:#375a54;--accent:#87f7c5;--paper:#0b201e;--layer:#153732;--accent-soft:#114f3e;
+  color-scheme:dark;box-sizing:border-box;width:min(480px,94vw);max-width:100vw;max-height:92dvh;overflow:hidden;
+  border:1px solid var(--line);border-radius:24px;padding:0;background:var(--paper);color:#f3fcf9;
+  box-shadow:0 28px 80px #0005;font:500 15px/1.43 'Inter Variable',system-ui,sans-serif;overflow-wrap:anywhere
+}
+dialog.gd-lab[open]{display:flex;flex-direction:column}
+dialog.gd-lab::backdrop{background:#02100ed9}
+.gd-lab .gd-lab-body{min-height:0;overflow:auto;overscroll-behavior:contain;padding:18px;scrollbar-width:thin}
+.gd-lab .gd-lab-title h2{font:750 clamp(21px,5vw,27px)/1.14 Outfit,system-ui,sans-serif!important;color:inherit!important;margin:6px 0 12px;letter-spacing:-.025em}
+.gd-lab p{margin:6px 0 10px;color:inherit}
 .gd-lab label,.gd-lab output{display:flex;align-items:center;gap:10px;min-height:44px}
 .gd-lab label:has([type=range]){display:grid;margin-top:8px;gap:2px}
-.gd-lab input{accent-color:#00cb79}
+.gd-lab input{accent-color:#00bc75}
 .gd-lab input[type=range]{width:100%;height:36px;margin:0}
-.gd-lab input[type=checkbox]{flex:none;width:21px;height:21px}
+.gd-lab input[type=checkbox]{flex:none;width:21px;height:21px;margin:0}
 .gd-lab input[type=number]{display:block;box-sizing:border-box;margin-top:8px;max-width:100%;font-size:16px;padding:8px;border-radius:10px}
-.gd-lab p[hidden]{display:none}
-.gd-lab small,.gd-lab aside strong{color:#68fabb;font-weight:750}
-.gd-lab output{font-weight:800;font-size:18px}
-.gd-lab aside{background:#15413a;padding:12px 15px 4px;border-radius:14px}
-.gd-lab button,.gd-lab-picker :is(button,select){display:block;font:inherit;font-weight:700;margin-top:9px;min-height:45px;max-width:100%;width:100%;border-radius:14px;border:1px solid #507e76;color:#fff;background:#143530;padding:8px;cursor:pointer}
-.gd-lab-picker{min-width:0;max-width:100%;margin-bottom:10px}
-.gd-lab>button:first-of-type,.gd-lab-picker button{background:#39ed99;color:#03271b}
-.gd-lab button[hidden]{display:none}
-html[data-ui=light] dialog.gd-lab{background:#f7faf5;color:#092820}
-html[data-ui=light] .gd-lab aside{background:#def1e6}
-html[data-ui=light] .gd-lab :is(small,aside strong){color:#056943}
+.gd-lab [hidden]{display:none!important}
+.gd-lab small,.gd-lab aside strong{color:var(--accent);font-weight:750}
+.gd-lab output{font-weight:800;font-size:17px;border-top:1px solid var(--line);margin-top:6px;font-variant-numeric:tabular-nums}
+.gd-lab aside,.gd-lab .gd-field{background:var(--layer);padding:10px 14px;border-radius:15px;margin-top:10px}
+.gd-lab aside p:last-child,.gd-field p:last-child{margin-bottom:2px}
+.gd-lab footer{flex:none;display:flex;gap:8px;padding:12px 16px max(14px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.gd-lab button,.gd-lab-picker :is(button,select){display:block;box-sizing:border-box;font:inherit;font-weight:700;min-height:45px;max-width:100%;min-width:0;width:100%;border-radius:14px;border:1px solid #507e76;color:#fff;background:#143530;padding:8px;cursor:pointer;white-space:normal;overflow-wrap:anywhere}
+.gd-lab footer button:first-child,.gd-lab .gd-field-picks button[aria-pressed=true],.gd-lab-picker button{background:#52ecaa;color:#03271b;border-color:#188358;box-shadow:inset 0 1px 0 #ffffff52,0 2px 0 #005537}
+.gd-lab button:active{transform:translateY(1px)}
+.gd-lab :focus-visible,.gd-lab-picker :focus-visible{outline:2px solid var(--accent,currentColor);outline-offset:2px}
+.gd-lab-picker button{font-weight:750!important;text-align:center!important;border-radius:14px!important}
+.gd-lab-picker{min-width:0;max-width:100%;margin:8px 0}
+.gd-lab-picker p{font-size:.9em;padding:6px 0}
+.gd-lab-picker select{font-size:16px;color-scheme:dark}
+.gd-lab .gd-field{padding:0 13px;border:1px solid var(--line);background:transparent}
+.gd-field[open]{padding-bottom:10px!important}
+.gd-lab summary{min-height:44px;box-sizing:border-box;cursor:pointer;padding:11px 0;font-weight:750;color:var(--accent)}
+.gd-lab .gd-field-picks{display:flex;gap:5px;margin:7px 0 10px}
+.gd-lab .gd-field-picks button{padding:6px 3px;font-size:13px;line-height:1.3}
+.gd-lab .gd-field-outcome{background:var(--layer);border-radius:12px;padding:10px 12px}
+.gd-field-outcome code{display:block;white-space:pre-wrap;font:600 13px/1.5 ui-monospace,monospace;color:var(--accent)}
+.gd-field-cells:not(:empty){display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:8px 0}
+.gd-field-cells i{text-align:center;background:var(--accent-soft);font:700 14px/2 ui-monospace,monospace;color:var(--accent);border-radius:6px}
+.gd-field-cells .sensitive{background:#ffe2bf;color:#763909}
+.gd-field-note{font-size:13px;opacity:.9}
+.gd-lab .gd-safety{border-top:1px solid var(--line)}
+.gd-guide-face{display:flex;align-items:center;gap:9px}
+.gd-guide-face:before{content:'';display:inline-block;border-radius:50%;width:28px;height:28px;background:#c0eddb url('/notify/zahra-icon.png') 50% 32%/126% no-repeat;box-shadow:0 0 0 1px currentColor;flex:none}
+html[data-ui=light] dialog.gd-lab{color-scheme:light;--paper:#fbfcf8;--line:#a6c9b9;--layer:#e6f4ed;--accent:#075239;--accent-soft:#c2ead6;color:#092820}
 @media(prefers-reduced-motion:no-preference){.gd-lab[open]{animation:lab-rise .2s ease-out}@keyframes lab-rise{from{opacity:0;transform:translateY(10px)}}}
-
-@media(max-height:630px){
- dialog.gd-lab{max-height:96dvh;padding:12px;font-size:14px;line-height:1.32}
- .gd-lab h2{font-size:19px;margin:5px 0}
- .gd-lab aside{padding:8px 12px 1px}
- .gd-lab output{min-height:30px;font-size:16px}
+@media(max-height:680px){
+ dialog.gd-lab{max-height:96dvh;font-size:14px;line-height:1.32}
+ .gd-lab .gd-lab-body,.gd-lab footer{padding:10px 12px}
+ .gd-lab output{min-height:32px;font-size:15px}
+}
+/* Native select popups do not resize the closed control for a second line. */
+.zahra-guide .gd-lab-picker select{white-space:nowrap!important;text-overflow:ellipsis}
+.gd-lab .gd-lab-title h2{text-wrap:balance}
+@media(max-width:360px){
+ .zahra-guide .gd-lab-picker select{font-size:14px!important;padding-inline:7px!important}
 }

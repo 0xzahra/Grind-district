@@ -15,3 +15,41 @@
 .zahra-guide summary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .zahra-guide p { margin-block: 0 .75rem; overflow-wrap: anywhere; }
 .zahra-guide details[hidden] { display: none; }
+
+.zahra-guide {
+  padding-inline:12px;
+  border-color:color-mix(in srgb,#40da90 38%, transparent);
+  background:#11352e;
+  color:#f2fffa;
+  min-width:0;
+  flex:none;
+}
+.zahra-guide>summary {display:flex;list-style:none;letter-spacing:normal;font-size:14px;gap:9px}
+.zahra-guide>summary:after {content:'+';margin-inline-start:auto;font-size:20px;line-height:1}
+.zahra-guide[open]>summary:after {content:'−'}
+.zahra-guide section,.zahra-guide summary {overflow-wrap:anywhere}
+.zahra-guide.gd-has-cue>summary{color:#ffe29a}
+html[data-ui=light] .zahra-guide{background:#e9f6ef;color:#11332a}
+html[data-ui=light] .zahra-guide.gd-has-cue>summary{color:#784300}
+.zahra-guide details{border-block-start:1px solid color-mix(in srgb,currentColor 22%,transparent)}
+.zahra-guide .gd-lab-picker select{margin-bottom:4px}
+.gd-lesson-advice .gd-lab-body>h2{color:inherit!important;margin:0;font-size:21px!important}
+.studio .st-nav:has(.gd-lesson-guide){position:sticky;top:0;z-index:2;background:#081720;box-shadow:0 -14px 0 #081720;gap:6px}
+.studio .st-nav:has(.gd-lesson-guide) .st-title{min-width:0;overflow-wrap:anywhere;font-size:14px}
+.studio .st-nav:has(.gd-lesson-guide)>button{flex:none}
+.studio .st-nav .gd-lesson-guide.gd-guide-retry .gd-guide-face:before{outline:2px solid #ffe18b}
+@media(max-width:360px){
+ .studio .st-nav:has(.gd-lesson-guide){gap:4px}
+ .studio .st-nav:has(.gd-lesson-guide) .st-title{font-size:12px}
+}
+/* Keep the guide reachable as a long desk scrolls. Allow the open panel to
+   scroll instead of swallowing the whole viewport on a small phone. */
+#sheet .sheet-card .zahra-guide{position:sticky;top:0;z-index:4;align-self:start}
+#sheet .sheet-card:has(>.sheet-head) .zahra-guide{top:calc(44px + .75rem)}
+#sheet .sheet-card:has(.zahra-guide){scroll-padding-top:120px}
+#gd-modal .zahra-guide,#cc-sheet-body .zahra-guide{position:sticky;top:0;z-index:4}
+.zahra-guide[open]{max-height:min(440px,52dvh);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.zahra-guide[open]>summary{position:sticky;top:0;background:inherit;z-index:1}
+@media(max-height:500px){
+ #sheet .sheet-card .zahra-guide,#cc-sheet-body .zahra-guide{position:static}
+}

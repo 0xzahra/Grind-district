@@ -45,7 +45,7 @@ function shell(): { body: HTMLElement } {
   const x = el('button', 'Close', 'gm-key gm-ghost'); x.type = 'button'; x.onclick = close
   head.append(words, x)
   const body = el('div', '', 'an-body')
-  card.append(head, createZahraGuide('radar').el, body); shade.append(card); document.body.append(shade)
+  card.append(head, createZahraGuide('radar', body).el, body); shade.append(card); document.body.append(shade)
   return { body }
 }
 

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campus mentor and practice labs · local check</title>
+<link rel="stylesheet" href="/src/style.css">
+<div id="sheet"><div class="sheet-card"><div class="sheet-head"><h2>Campus</h2><button class="ghost" type="button">Close</button></div><div class="stack" id="root"></div></div></div>
+<script type="module">
+  import { createZahraGuide } from '../src/zahraGuide.ts'
+  import { runLab } from '../src/practiceLab.ts'
+  import { studio } from '../src/studioPlayer.ts'
+  import { filmFor } from '../src/studio.ts'
+  import { practicalCourses, validPractice } from '../api/_practice.ts'
+
+  const root = document.querySelector('#root')
+  const guide = createZahraGuide('campus', root)
+  const outcome = document.createElement('output')
+  const params = new URLSearchParams(location.search)
+  document.documentElement.dataset.ui = params.get('theme') || 'dark'
+  document.body.classList.add('sheet-open')
+  function lesson() {
+    root.replaceChildren(studio(filmFor('internet'), { back: home, leave: home, finish: () => {} }))
+  }
+  const open = document.createElement('button')
+  open.textContent = 'Open lesson'
+  open.className = 'primary'
+  open.onclick = lesson
+  function home() { root.replaceChildren(guide.el, open, outcome) }
+  home()
+  // Local browser checks use the actual scoring contract instead of a fixture answer key.
+  window.checkPractical = async (id) => {
+    outcome.textContent = "Checking"
+    const result = await runLab(id)
+    outcome.textContent = !result ? 'Left' : validPractice(id,result) ? 'Valid' : 'Invalid'
+  }
+  window.switchDesk = guide.show
+  window.checkIds = practicalCourses
+  window.ready = true
+</script>

@@ -1,3 +1,4 @@
+import { lessonMentor } from '../lessonMentor.ts'
 import { lessonActions } from '../lessonActions.ts'
 import { nextLesson, nextLessonLink } from '../lessonSequence.ts'
 import { clipPlayback } from '../clipPlayback.ts'
@@ -33,11 +34,12 @@ export function studio(o:Options){
   for(let p:HTMLElement|null=root;p;p=p.parentElement){if(p.scrollTop)p.scrollTop=0;if(p.id==='sheet')break}
  }
  const exit=(fn:()=>void)=>{stop();fn()}
- const top=()=>{
+ const top=(stage:'watch'|'check'|'end'='watch')=>{
   const nav=node('div','st-nav')
   if(o.finish)nav.append(btn('‹ Path',()=>exit(o.back)))
   nav.append(node('span','st-title',f.title),btn(o.finish?'Exit':'City',()=>exit(o.leave)))
   nav.lastElementChild!.setAttribute('aria-label',o.finish?'Exit lesson':'Visit the city')
+  if(o.finish&&!o.junior)nav.lastElementChild!.before(lessonMentor(f.id, stage==='watch'&&replay>=0?'retry':stage, ()=>pause()))
   root.append(nav)
   const meter=node('div','st-meter')
   f.beats.forEach((_,j)=>meter.append(node('i',i===j?'current':picks[j]!>=0?'done':'')))
@@ -58,7 +60,7 @@ export function studio(o:Options){
  }
  let pause=()=>{}
  function end(){
-  reset();status.replaceChildren();top();pause=()=>{};back=()=>paint(i);next=()=>{}
+  reset();status.replaceChildren();top('end');pause=()=>{};back=()=>paint(i);next=()=>{}
   const missing=picks.findIndex(p=>p===-1)
   const panel=node('div','st-panel')
   panel.append(node('small','',missing<0?'Track complete':'Your progress'),node('h3','',f.title),
@@ -85,7 +87,7 @@ export function studio(o:Options){
  let retryOnly=false
  function check(q:number){
 
-  i=q;reset();status.replaceChildren();top()
+  i=q;reset();status.replaceChildren();top('check')
   const quiz=f.checks[q]!,panel=node('div','st-panel')
   const mini=node('canvas','st-mini');mini.width=720;mini.height=540
   illustrate(mini.getContext('2d')!,f.beats[i]!,4,i)

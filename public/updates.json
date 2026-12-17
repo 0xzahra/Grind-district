@@ -1320,6 +1320,13 @@
       "title": "Try the city before you play",
       "body": "Open Interactive demo on the title screen and tap the highlights to see how to enter, find Campus and save your work. You can still choose the live 3D tour.",
       "push": false
+    },
+    {
+      "id": "u1217-zahra-practice",
+      "title": "Compare three outcomes in each practice lab",
+      "body": "On Campus, tap Zahra to try a practice desk or get help during a lesson. Switch on Technical mode to see how your choices change the numbers.",
+      "go": "panel:learn",
+      "push": false
     }
   ]
 }

@@ -1,5 +1,7 @@
 import { practicalCourses, simulate, type Practical, type Attempt } from '../api/_practice.ts'
 import { track } from './track.ts'
+import { fieldExercise, node, safetyCheck } from './fieldExercise.ts'
+import { projects } from './labScenarios.ts'
 import './practiceLab.css'
 
 type Case = {
@@ -71,11 +73,6 @@ export const cases: Record<Practical, Case> = {
     done: 'You planned a reviewed sample. A completed course goes on your CV as learning, not employment.',
   },
 }
-function node<K extends keyof HTMLElementTagNameMap>(tag: K, text = '') {
-  const el = document.createElement(tag)
-  el.textContent = text
-  return el
-}
 export function runLab(id: Practical, standalone = false): Promise<Attempt | null> {
   const c = cases[id]
   const dlg = node('dialog')
@@ -89,9 +86,11 @@ export function runLab(id: Practical, standalone = false): Promise<Attempt | nul
   tech.prepend(switchMode)
   const rule = node('p', c.maths)
   rule.hidden = true
-  switchMode.onchange = () => { rule.hidden = !switchMode.checked }
+  const field = fieldExercise(id, standalone)
+  switchMode.onchange = () => { rule.hidden = !switchMode.checked; update() }
   const slider = node('input')
   slider.type = 'range'
+  slider.setAttribute('aria-label',c.units)
   slider.min = '1'; slider.max = '10'; slider.value = '1'
   const amount = node('strong')
   const label = node('label')
@@ -107,14 +106,29 @@ export function runLab(id: Practical, standalone = false): Promise<Attempt | nul
   numeric.setAttribute('aria-label',c.units)
   numeric.value = '1'
   rule.append(numeric)
-  numeric.onchange = () => {
-    if (numeric.validity.valid && numeric.value) slider.value = numeric.value
+  numeric.required = true
+  numeric.oninput = () => {
+    if (!numeric.validity.valid) return
+    slider.value = numeric.value
     update()
   }
   const mentor = node('aside')
   const feedback = node('p', c.alert)
   feedback.setAttribute('role','status')
-  mentor.append(node('strong','Zahra'), feedback)
+  const name = node('strong', 'Zahra', 'gd-guide-face')
+  const surprise = safetyCheck(id)
+  surprise.hidden = true
+  mentor.append(name, feedback, surprise)
+  // Do not block a learner with another question. Show one short risk cue
+  // on a committed change, not dozens of slider or pointer events.
+  let changes = 0
+  const after = 1 + Math.floor(Math.random() * 2)
+  const trigger = () => {
+    if (++changes === after) surprise.hidden = false
+  }
+  for (const control of [opt, slider, numeric]) control.addEventListener('change', trigger)
+  const headline = node('div', '', 'gd-lab-title')
+  headline.append(eyebrow, title)
   const run = node('button','Test my plan')
   const leave = node('button',standalone ? 'Close' : 'Leave for now')
   const state = (): Attempt => ({units: slider.valueAsNumber, control: opt.checked})
@@ -124,13 +138,21 @@ export function runLab(id: Practical, standalone = false): Promise<Attempt | nul
     const a = state()
     const model = simulate(id, a)
     amount.textContent = c.units + ' · ' + a.units
-    numeric.value = String(a.units)
+    if (numeric.valueAsNumber !== a.units) numeric.value = String(a.units)
     result.textContent = c.metric + ' · ' + model.value
+    field.refresh(a, switchMode.checked)
     feedback.textContent = !a.control ? c.alert : model.pass ? 'Your figures fit the brief. Test the plan.' : c.hint
   }
   slider.oninput = opt.onchange = update
   update()
-  dlg.append(eyebrow,title,node('p',(id === 'risk' ? 'Rule-based practice model. ' : '') + c.brief),tech,rule,label,guard,result,mentor,run,leave)
+  const actions = node('footer')
+  actions.append(run, leave)
+  const brief = node('p', (id === 'risk' ? 'Rule-based practice model. ' : '') + c.brief)
+  const form = node('div', '', 'gd-lab-form')
+  form.append(tech, rule, label, guard, result)
+  const board = node('section', '', 'gd-lab-body')
+  board.append(headline, brief, form, mentor, field.box)
+  dlg.append(board, actions)
   document.body.append(dlg)
   dlg.showModal()
   // Only the authored practice context and model output go to the existing mentor service.
@@ -158,6 +180,7 @@ export function runLab(id: Practical, standalone = false): Promise<Attempt | nul
     dlg.onclose = () => { dlg.remove(); resolve(passed) }
     run.onclick = () => {
       if (passed) { dlg.close(); return }
+      if (switchMode.checked && !numeric.reportValidity()) return
       const a = state()
       if (!simulate(id,a).pass) {
         feedback.textContent = a.control ? c.hint : c.alert
@@ -166,18 +189,30 @@ export function runLab(id: Practical, standalone = false): Promise<Attempt | nul
       }
       passed = a
       mentor.querySelector('button')?.remove()
-      numeric.disabled = slider.disabled = opt.disabled = true
+      numeric.disabled = slider.disabled = opt.disabled = switchMode.disabled = true
+      surprise.hidden = false
       feedback.textContent = c.done
       run.textContent = standalone ? 'Done' : 'See my certificate'
       leave.hidden = true
+      mentor.scrollIntoView({ block: 'nearest' })
+      if (standalone) {
+        const restart = node('button', 'Start over')
+        restart.onclick = () => {
+          // This is an unscored sandbox. A replay creates no course pass.
+          dlg.close()
+          void runLab(id, true)
+        }
+        actions.append(restart)
+      }
       track('practice_complete',{course:id})
       if (standalone && id === 'builderPaths') {
         const cv = node('button','Open my CV')
         cv.onclick = () => {
           dlg.close()
+          document.getElementById('gd-modal')?.remove()
           window.dispatchEvent(new CustomEvent('gd:follow',{detail:'panel:profile'}))
         }
-        dlg.append(cv)
+        mentor.append(cv)
       }
     }
   })
@@ -196,6 +231,10 @@ export function practicePicker(first: Practical) {
   const start = node('button','Try a simulation')
   start.type = 'button'
   start.onclick = () => void runLab(sel.value as Practical,true)
-  wrap.append(sel,start)
+  const desc = node('p')
+  const describe = () => { desc.textContent = projects[sel.value as Practical].plain }
+  sel.onchange = describe
+  describe()
+  wrap.append(sel, desc, start)
   return wrap
 }
