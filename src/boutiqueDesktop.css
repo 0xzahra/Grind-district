@@ -1,0 +1,115 @@
+/* The same wardrobe, gadget cards and actions, with room to browse on a
+   laptop. Keep the touch sheet and the shared modal/card styles unchanged. */
+@layer boutique-desktop {
+  @media (min-width: 821px) and (hover: hover) and (pointer: fine) {
+    #sheet:not([hidden]):has(> :is(.boutique-display, .gadget-display)) {
+      place-items: center !important;
+      padding: 18px max(18px, env(safe-area-inset-right)) 18px max(18px, env(safe-area-inset-left)) !important;
+      background: #03110dba !important;
+    }
+    #sheet > .sheet-card:is(.boutique-display, .gadget-display) {
+      --shop-pad: clamp(16px, 2vw, 24px);
+      width: min(1040px, calc(100vw - 48px)) !important;
+      max-width: 100% !important;
+      height: auto !important;
+      max-height: min(880px, calc(100dvh - 36px)) !important;
+      padding: 0 var(--shop-pad) 16px !important;
+      border-radius: 22px !important;
+      overscroll-behavior: contain;
+      scrollbar-gutter: stable;
+      scroll-padding-top: 64px;
+    }
+    #sheet > :is(.boutique-display, .gadget-display) > .sheet-head {
+      top: 0 !important;
+      z-index: 2;
+      margin: 0 calc(0px - var(--shop-pad)) 10px !important;
+      padding: 8px var(--shop-pad) !important;
+    }
+    #sheet .boutique-display .boutique-clothes:not([hidden]):has(> .outfit-stage) {
+      /* The shared unlayered .stack defaults to one column for mobile. */
+      grid-template-columns: clamp(148px, 18vw, 185px) minmax(0, 1fr) !important;
+      column-gap: clamp(12px, 2vw, 22px);
+      align-items: start;
+    }
+    #sheet .boutique-display .boutique-clothes:has(> .outfit-stage) > :not(.outfit-stage) {
+      grid-column: 2;
+      min-width: 0;
+      margin-block-start: 0 !important;
+    }
+    #sheet .boutique-display .boutique-clothes > .outfit-stage {
+      grid-area: 1 / 1 / span 7 / 2;
+      position: sticky !important;
+      top: 64px;
+      width: min(100%, 176px) !important;
+      margin: 0 auto !important;
+    }
+    #sheet .boutique-display .boutique-clothes > .swatches > button {
+      flex: 0 0 34px;
+      width: 34px !important;
+      height: 34px !important;
+      min-width: 0 !important;
+      min-height: 0 !important;
+      padding: 0 !important;
+      border-radius: 50% !important;
+    }
+    #sheet .boutique-display .outfit-preview {
+      width: 100% !important;
+      height: auto !important;
+      aspect-ratio: 176 / 293;
+    }
+    #sheet .boutique-display > .stack .boutique-liabilities:not([hidden]) {
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 12px;
+    }
+    #sheet .boutique-display .boutique-liabilities > .shop-category {
+      margin-block-start: 0 !important;
+    }
+    #sheet .boutique-display .wardrobe {
+      grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+      gap: 8px;
+    }
+    #sheet .boutique-display .wardrobe > .ward {
+      grid-template-columns: minmax(0, 1fr) !important;
+      grid-template-rows: auto auto auto;
+      align-content: start;
+      gap: 4px;
+      min-width: 0;
+      padding: 5px 5px 8px !important;
+      border-radius: 14px !important;
+    }
+    #sheet .boutique-display .wardrobe > .ward :is(b, small) {
+      overflow-wrap: anywhere;
+    }
+    #sheet .boutique-display .wardrobe > .ward > i {
+      grid-row: auto;
+    }
+    #sheet .boutique-display .wardrobe > .ward.photo > i {
+      max-height: clamp(100px, 19dvh, 156px);
+    }
+    #sheet .boutique-display .wardrobe > .ward.photo:not(.jewel) > i img {
+      object-fit: contain;
+    }
+    #sheet .boutique-display .boutique-clothes :is(.rail-free,.rail-lux) {
+      margin-top: 4px !important;
+    }
+    #sheet .boutique-display .boutique-clothes :is(.rail-free,.rail-lux) > .kicker {
+      margin: 16px 2px 8px !important;
+    }
+    #sheet .gadget-display > .stack {
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 11px;
+      align-items: stretch;
+    }
+    #sheet .gadget-display > .stack > :not(.gadget-card) {
+      grid-column: 1 / -1;
+    }
+    #sheet .gadget-display .gadget-card {
+      margin: 0 !important;
+      grid-template-rows: auto auto 1fr auto;
+    }
+    #sheet .gadget-display .gadget-head {
+      flex-wrap: wrap;
+      row-gap: 4px;
+    }
+  }
+}

@@ -1,4 +1,5 @@
 import { runLab } from './practiceLab.ts'
+import './boutiqueDesktop.css'
 import { controlsSetting, setUiLight } from './playControls.ts'
 import { settingsGroup, settingsRow, rememberSettings } from './settingsPanel.ts'
 import { aboutCity, founderLinks } from './about.ts'
@@ -939,6 +940,7 @@ export function mountUi(
   const renderBoutique = (): HTMLElement => {
     const save = getSave()
     const wrap = stack(para('Everyday clothes are free. Tap to try them on.', 'muted'))
+    wrap.classList.add('boutique-clothes')
     const tabs = document.createElement('div')
     tabs.className = 'boutique-tabs'
     const category = (label: string, hint: string, path: string, go: () => void) => {
@@ -960,6 +962,7 @@ export function mountUi(
       category('Cars and planes', 'Visit the showroom', 'M4 23v-7l4-8h16l4 8v7H4ZM5 16h22M8 19h3m10 0h3M7 23v3m18-3v3', () => open('dealer')),
       category('Ships and cruises', 'Go to the harbour', 'M16 4v4M9 14V8h14v6M8 23l-5-7 13-5 13 5-5 7m-8-12v10M3 26q3 3 7 0t6 0 6 0 7 0', () => hooks.goSpot?.('cruise')),
       category('Houses', 'Explore homes', 'M3 15 16 4l13 11M6 13v14h7V17h6v10h7V13', () => open('homes')))
+    liabilities.classList.add('boutique-liabilities')
     const clothes = button('Clothes', 'ghost', () => select(false))
     const assets = button('Liabilities', 'ghost', () => select(true))
     function select(show: boolean) {
@@ -1244,7 +1247,9 @@ export function mountUi(
       }
       wrap.append(para('Swimwear · free', 'kicker'), cuts, shades, para('You change into it as soon as you get into a pool (at home, in the luxury homes and on the hotel roof) and back into your clothes when you climb out.', 'muted'))
     }
-    return frame('Boutique', stack(tabs, wrap, liabilities))
+    const panel = frame('Boutique', stack(tabs, wrap, liabilities))
+    panel.classList.add('boutique-display')
+    return panel
   }
 
   const DRIVABLE_CARS: string[] = ['cityhatch', 'familysedan', 'saloon', 'tourer', 'evcoupe', 'sportsaloon', 'executive', 'supercar', 'hypercar']
@@ -1333,7 +1338,9 @@ export function mountUi(
     wrap.append(para('Phones, computers and accessories', 'kicker'))
     for (const v of VEHICLES.filter((x) => x.kind === 'phone' || x.kind === 'laptop' || x.kind === 'accessory')) wrap.append(...shopItem(v, 'gadgets'))
     wrap.append(advice())
-    return frame('Gadgets', wrap)
+    const card = frame('Gadgets', wrap)
+    card.classList.add('gadget-display')
+    return card
   }
 
   const renderSettings = (): HTMLElement => {

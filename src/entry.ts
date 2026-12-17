@@ -1,5 +1,6 @@
 // Shared city opening for guests, returning players and the backdrop of deep links.
 import './entry.css'
+import { entryCopy } from './entryCopy.ts'
 import { musicPlaying, setMusic } from './music.ts'
 import { chooseAge, hasGuestPath, setUiLight } from './playControls.ts'
 import { buildSampleCert, stage, confetti } from './certStage.ts'
@@ -45,10 +46,10 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
     <div class="en-card">
       <div class="en-title">
         <span class="en-logo-wrap"><img class="en-logo" src="/brand/logo-new.webp" width="733" height="453" alt="Grind District" /><sup class="en-tm" aria-label="trademark" hidden>™</sup></span>
-        <span class="en-motto" data-no-i18n><bdi dir="ltr">BUILD, EARN &amp; OWN.</bdi></span>
       </div>
-      <h1 class="en-head">Learn digital skills in a 3D city.</h1>
-      <p class="en-sub">Try a job, trade with play money and pass lessons to build your CV.</p>
+      <p class="en-product">${entryCopy.product}</p>
+      <h1 class="en-head">${entryCopy.headline}</h1>
+      <p class="en-sub">${entryCopy.practice}</p>
       ${SHOW_OLD_ONE_LINER ? '<p class="en-line">Live in a city, learn Web3 by doing, and walk out with a CV and a certificate to show for it.</p>' : ''}
       <div class="en-actions">
         <button type="button" class="en-play" id="play">Enter the City</button>
