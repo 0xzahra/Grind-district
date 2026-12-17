@@ -355,19 +355,35 @@ html body #menu #menu-page .mcp-card {
   background: var(--city-panel) !important; border: 1px solid var(--city-stroke) !important;
   border-radius: 17px; padding: 14px; box-shadow: none !important;
 }
+/* No stale connection actions while the agent module is loading. */
+html body #menu #menu-page .mcp-card:not([data-mcp-server]) { display:none !important; }
 html body #menu #menu-page .mcp-card :is(h3,p,small,code),
 html body #menu #menu-page .mcp-more-box summary { color: var(--city-ink) !important; text-shadow: none; }
-html body #menu #menu-page .mcp-row { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 6px 9px; margin: 12px 0; }
-html body #menu #menu-page .mcp-row small { grid-column: 1/-1; }
-html body #menu #menu-page .mcp-row code { white-space: normal; overflow-wrap: anywhere; background: var(--city-bg) !important; font-size: 12px; }
+html body #menu #menu-page .mcp-row { display: grid; grid-template-columns: minmax(0,1fr); gap: 12px; margin: 6px 0; }
+html body #menu #menu-page .mcp-address { display: block; min-width: 0; text-decoration: none; }
+html body #menu #menu-page .mcp-address code {
+  display:block; padding: 12px; white-space: normal; overflow-wrap: anywhere; background: var(--city-bg) !important;
+  border-color: var(--city-stroke); font: 600 13px/1.45 ui-monospace, monospace !important; user-select: all;
+}
+html body #menu #menu-page .mcp-address:focus-visible,
+html body #menu #menu-page .mcp-register:focus-visible { outline: 2px solid var(--city-accent); outline-offset: 4px; }
+html body #menu #menu-page .mcp-more-box summary { display:flex; align-items:center; justify-content:space-between; min-height:44px; font-size:14px; }
+html body #menu #menu-page .mcp-more-box p { color:var(--city-ink) !important; font-size:13px !important; line-height:1.5; }
+html body #menu #menu-page .mcp-register {
+  display:flex; align-items:center; justify-content:center; min-height:44px; border-radius:22px; background:var(--city-key-face);
+  box-shadow:var(--city-key-edge); text-decoration:none; color:var(--city-ink); font-size:14px; font-weight:700; margin-bottom:14px;
+}
+html body #menu #menu-page .mcp-more-box .agent-join { border-top:1px solid var(--city-stroke); margin-top:18px; padding-top:10px; }
 html body #menu #menu-page :is(.mcp-more,.mcp-card .mcp-kick) { color: var(--city-accent) !important; }
-html body #menu #menu-page:has(.mcp-card) :is(.mcp-copy,#menu-back-top) {
+html body #menu #menu-page:has(.mcp-card) #menu-back-top,
+html body #menu #menu-page:has(.mcp-card) button.mcp-copy {
   width: fit-content !important; justify-self: start; align-self: center; min-width: 0 !important;
   font-size: 13px !important; padding: 7px 14px !important; margin: 0 !important; min-height: 36px !important;
   border-radius: 20px !important; color: var(--city-ink) !important; background: var(--city-key-face) !important;
   box-shadow: var(--city-key-edge) !important; border: 0 !important;
 }
-html body #menu #menu-page .mcp-card button.mcp-copy {
+html body #menu #menu-page:has(.mcp-card) .mcp-card .mcp-row button.mcp-copy {
+  width:100% !important; min-height:46px !important; font-size:15px !important; border-radius:24px !important;
   background: var(--city-green-face) !important; color: #041b10 !important; box-shadow: var(--city-green-edge) !important;
 }
 #menu.entry-on #entry .en-more summary, #menu.entry-on #entry .lang-pick.lang-title {

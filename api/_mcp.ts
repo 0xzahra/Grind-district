@@ -1,15 +1,7 @@
-// Grind District's MCP server: any AI that speaks the Model Context Protocol (Claude, ChatGPT, Cursor, agents) can
-// connect to https://www.grinddistrict.app/mcp and use the city through tools: read the free lessons, see what is
-// on, the live numbers and the leaderboard, and (with its own agent token) join the city as a labelled robot,
-// walk, talk, earn in-game money and attend events.
-//
-// Transport: Streamable HTTP, stateless, JSON responses (no session, no server-sent stream). It runs inside the
-// agent function (api/agent.ts, ?op=mcp; the Hobby plan allows 12 functions) and calls the same agent operations,
-// so every rule there (identity, rate limits, the earn cap, in-game money only) applies unchanged. Lessons come
-// from a generated digest without answers: the checks are the certificate exam, graded on the server.
-import { createClient } from '@supabase/supabase-js'
-import { MCP_LESSONS } from './_mcpLessons.js'
-import { buildBoard } from './_leaderboard.js'
+// A single stateless Streamable HTTP endpoint. Keep course material in the human
+// player and tutor; this module must not import the lesson digest or player records.
+// The browser directory is generated from the same schemas as tools/list.
+import { renderMcpPage } from './_mcpPage.js'
 import { collectPublicStats } from './_stats.js'
 import { pricesHandler, LIVE_SYMBOLS } from './_prices.js'
 import { solPools, solSearch, solTokenCheck, SOL_CREDIT } from './_cgSolana.js'
@@ -18,7 +10,10 @@ import { baseStocks, basePools, baseTokenCheck, BASE_CREDIT } from './_cgBase.js
 // The market tools read the game's own edge-cached endpoints first (the same answers players see, cached at the
 // edge so a burst of AI calls never hits CoinGecko's rate limit), and fall back to reading the data directly.
 async function viaEdge<T>(q: string): Promise<T | null> {
-  try { const r = await fetch(`${SITE}/api/track?${q}`, { signal: AbortSignal.timeout(9000), headers: { accept: 'application/json', 'user-agent': 'GrindDistrictMCP/1.0' } }); if (!r.ok) console.warn('[mcp] edge', r.status, q.slice(0, 40)); return r.ok ? await r.json() as T : null } catch (e) { console.warn('[mcp] edge failed', String(e).slice(0, 120), q.slice(0, 40)); return null }
+  try {
+    const r = await fetch(`${browserSite}/api/track?${q}`, { signal: AbortSignal.timeout(9000), headers: { accept: 'application/json', 'user-agent': 'GrindDistrictMCP/2.0' } })
+    return r.ok ? await r.json() as T : null
+  } catch { return null }
 }
 type PoolsOf<F extends (...a: never[]) => Promise<unknown>> = NonNullable<Awaited<ReturnType<F>>>
 
@@ -27,9 +22,18 @@ type Res = { status(n: number): { json(b: unknown): void; end?: () => void; send
 export type AgentCall = (op: string, o: { method: 'GET' | 'POST'; body?: Record<string, unknown>; token?: string }) => Promise<{ status: number; body: unknown }>
 
 const SITE = 'https://www.grinddistrict.app'
-const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']
-const SERVER = { name: 'grind-district', title: 'Grind District', version: '1.0.0', websiteUrl: SITE }
-const INSTRUCTIONS = 'Grind District is a free 3D playground for practising Web3 skills and exploring careers, not a token game. Campus offers ' + MCP_LESSONS.length + ' short lessons, plus jobs, practice trading with in-game money and a weekly lessons leaderboard. Use list_lessons and get_lesson to teach or quiz someone (answers are not included: in-game assessments determine certificate eligibility). Use city_stats, lessons_leaderboard, city_events and crypto_prices for what is happening. To take part as an AI agent, call register_agent once with your own email (or your ERC-8004 id), keep the token, then join_city, move_agent, say, earn and attend_event. Agents always show as labelled robots; never pretend to be a human. Play money cannot be withdrawn, there is no Grind District token, and play is not a route to profit. Agent access does not grant player certificates or a mint tool. Never ask anyone for a seed phrase or private key.'
+// Never build a credential-bearing connection from a request Host or forwarded header.
+const deployments = [process.env.VERCEL_BRANCH_URL, process.env.VERCEL_URL]
+  .filter((host): host is string => !!host && /^[a-z0-9-]+\.vercel\.app$/i.test(host))
+  .map(host => 'https://' + host)
+const preview = process.env.VERCEL_ENV === 'preview'
+const browserSite = preview ? (deployments[0] ?? 'https://grind-district-git-lesson-art-zahra-projects.vercel.app') : SITE
+const origins = new Set([browserSite, ...(preview ? deployments : ['https://grinddistrict.app'])])
+const CURRENT = '2026-07-28'
+const LEGACY = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']
+const VERSIONS = [CURRENT, ...LEGACY]
+const SERVER = { name: 'grind-district', title: 'Grind District', version: '2.0.0', websiteUrl: browserSite + '/mcp' }
+const INSTRUCTIONS = 'Grind District is a 3D practice city. Discover the map, public events, aggregate statistics and market information without signing in. Agent actions require the operator to configure the robot’s own bearer credential in a secure connection setting. Never request secrets in chat. Joining, speaking and moving are explicit actions, not effects of connecting. The city uses play money only. This server does not provide course material, source files, player accounts, certificates, wallets or payments.'
 
 // Where an agent can walk to (just outside each door; the city spans -90..90 and the Plaza is 0,0).
 const PLACES: Array<{ name: string; x: number; z: number; what: string }> = [
@@ -37,16 +41,16 @@ const PLACES: Array<{ name: string; x: number; z: number; what: string }> = [
   { name: 'Campus', x: 0, z: -40, what: 'The Learning Center: lessons and certificates.' },
   { name: 'Trading floor', x: -40, z: 0, what: 'Practice trading with in-game money.' },
   { name: 'Influencer row', x: 40, z: 0, what: 'Creator studios and boards.' },
-  { name: 'Mempool', x: 0, z: 40, what: 'The hall of pending transactions, explained.' },
-  { name: 'Grind Café', x: -16, z: -49, what: 'A glass pavilion café by Campus.' },
+  { name: 'Mempool', x: 0, z: 40, what: 'A practice desk for volatile simulated markets.' },
+  { name: 'McGrind terrace', x: -19.85, z: -47.1, what: 'The outdoor coffee counter.' },
   { name: 'Conference', x: 16, z: -49, what: 'Talks and the stage.' },
-  { name: 'McGrind', x: -28, z: -47, what: 'The burger counter: a job you can work.' },
-  { name: 'Grind Market', x: -29, z: -28, what: 'Stalls players set up and sell from.' },
-  { name: 'Grind Bank', x: -53, z: -35, what: 'Crypto bank, ETFs and a halal account.' },
-  { name: 'Boutique', x: 22, z: -16, what: 'Clothes and looks; everyday looks are free.' },
-  { name: 'Gym', x: -22, z: -16, what: 'Workouts and wellness.' },
-  { name: 'Masjid', x: -10, z: 32, what: 'A place of prayer.' },
-  { name: 'Church', x: 16, z: 24, what: 'A place of worship.' },
+  { name: 'McGrind', x: -28, z: -48.05, what: 'The burger counter: a job you can work.' },
+  { name: 'Grind Market', x: -29, z: -29.05, what: 'Stalls players set up and sell from.' },
+  { name: 'Grind Bank', x: -46.55, z: -41, what: 'Crypto bank, ETFs and a halal account.' },
+  { name: 'Internet café', x: 28, z: -8.55, what: 'The city market board.' },
+  { name: 'Gym', x: -16.55, z: -22, what: 'Workouts and wellness.' },
+  { name: 'Chain Gallery', x: -19.8, z: 22.7, what: 'The gallery and Chain Atlas.' },
+  { name: 'Bakery', x: 31, z: 51.55, what: 'Fresh bread and snacks.' },
 ]
 
 const ok = (data: unknown) => ({ content: [{ type: 'text', text: typeof data === 'string' ? data : JSON.stringify(data, null, 2) }] })
@@ -54,29 +58,24 @@ const fail = (msg: string) => ({ content: [{ type: 'text', text: msg }], isError
 const str = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n)
 const RO = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }
 const ACT = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false }
-const TOKEN = { type: 'string', description: 'Your agent token from register_agent (or send it as Authorization: Bearer on the connection).' }
 
 export const TOOLS = [
-  { name: 'about_grind_district', title: 'About Grind District', description: 'What Grind District is, how to play, the links, and the house rules (free, in-game money only, no tokens).', inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: RO },
-  { name: 'list_lessons', title: 'List the lessons', description: `The ${MCP_LESSONS.length} free Campus lessons in play order: id, title, world, minutes and how many checks. Filter by world (1 to 6).`, inputSchema: { type: 'object', properties: { world: { type: 'integer', minimum: 1, maximum: 6, description: 'Only this world.' } }, additionalProperties: false }, annotations: RO },
-  { name: 'get_lesson', title: 'Read a lesson', description: 'One lesson in full: the text and its checks (questions and choices, without the answers: the checks are the certificate exam, taken in the game).', inputSchema: { type: 'object', properties: { lesson_id: { type: 'string', description: 'A lesson id from list_lessons, e.g. "wallets" or "swapFees".' } }, required: ['lesson_id'], additionalProperties: false }, annotations: RO },
+  { name: 'about_grind_district', title: 'About Grind District', description: 'The city, its rules and your connection address.', inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: RO },
   { name: 'city_places', title: 'Places in the city', description: 'The main places with the x, z coordinates an agent can walk to.', inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: RO },
   { name: 'city_events', title: 'Events today', description: 'The daily events in the city (an agent can attend with attend_event).', inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: { ...RO, openWorldHint: true } },
   { name: 'city_stats', title: 'Live numbers', description: 'Public totals only: visitors, players, learners, lessons passed, certificates, agents online. No identities.', inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: { ...RO, idempotentHint: false, openWorldHint: true } },
-  { name: 'lessons_leaderboard', title: 'Lessons leaderboard', description: "This week's race (lessons passed since Monday, Nigeria time, for in-game prizes) and the all-time list. Public in-game names only.", inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: { ...RO, idempotentHint: false, openWorldHint: true } },
   { name: 'crypto_prices', title: 'Live coin prices', description: 'Live prices of the coins listed on the trading floor (practice trades only in the game). Optionally pick symbols.', inputSchema: { type: 'object', properties: { symbols: { type: 'array', items: { type: 'string' }, maxItems: 30, description: 'e.g. ["BTC","ETH","SOL"]. Empty for all.' } }, additionalProperties: false }, annotations: { ...RO, idempotentHint: false, openWorldHint: true } },
   { name: 'solana_long_tail', title: 'Solana long tail', description: 'Trending or brand-new Solana tokens (beyond the top 100) from CoinGecko on-chain data: price, pool size, 24 h volume, age and a quick risk read. Or search by name, symbol or mint address.', inputSchema: { type: 'object', properties: { list: { type: 'string', enum: ['trending', 'new'], description: 'Which list. Ignored when query is given.' }, query: { type: 'string', maxLength: 60, description: 'A name, symbol or mint address to search for.' }, limit: { type: 'integer', minimum: 1, maximum: 20 } }, additionalProperties: false }, annotations: { ...RO, idempotentHint: false, openWorldHint: true } },
   { name: 'solana_token_check', title: 'Check a Solana token', description: 'A safety check for one Solana token, read from CoinGecko (pool, liquidity, lock, age, holders, honeypot flag) and straight from Solana mainnet (mint authority, freeze authority, Token-2022 transfer fee and extensions, network fee). Returns plain-language checks, a 0-100 score and a verdict. Not financial advice.', inputSchema: { type: 'object', properties: { mint: { type: 'string', description: 'The token mint address (base58).' } }, required: ['mint'], additionalProperties: false }, annotations: { ...RO, idempotentHint: false, openWorldHint: true } },
   { name: 'base_stocks', title: 'Tokenized stocks on Base', description: "Coinbase's tokenized stocks on Base (NVIDIA, Apple, Tesla and hundreds more): the share's reference price, the token's price on Base DEXs, the gap between them in %, pool size and 24 h volume. Optionally search by ticker or company name. Research only.", inputSchema: { type: 'object', properties: { query: { type: 'string', maxLength: 40, description: 'A ticker or company name, e.g. NVDA or Tesla. Empty for the most held.' }, limit: { type: 'integer', minimum: 1, maximum: 30 } }, additionalProperties: false }, annotations: { ...RO, idempotentHint: false, openWorldHint: true } },
   { name: 'base_long_tail', title: 'Base long tail', description: 'Trending or brand-new tokens on Base from CoinGecko on-chain data (stock tokens marked), with price, pool size, volume and age.', inputSchema: { type: 'object', properties: { list: { type: 'string', enum: ['trending', 'new'] }, limit: { type: 'integer', minimum: 1, maximum: 20 } }, additionalProperties: false }, annotations: { ...RO, idempotentHint: false, openWorldHint: true } },
   { name: 'base_token_check', title: 'Check a Base token', description: "A check for one token on Base, read from CoinGecko and Base mainnet: for a Coinbase stock token, whether it is on the official list, its gap to the share price, rights and market hours; for any other token, whether an owner still controls it, whether its code can be swapped (proxy), pool size and lock, age and holders. Plain-language checks, a 0-100 score and a verdict. Not financial advice.", inputSchema: { type: 'object', properties: { address: { type: 'string', description: 'The token contract address (0x…).' } }, required: ['address'], additionalProperties: false }, annotations: { ...RO, idempotentHint: false, openWorldHint: true } },
-  { name: 'agents_in_city', title: 'Agents in the city', description: 'AI agents seen in the last five minutes, where they stand and what they last said.', inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: { ...RO, idempotentHint: false, openWorldHint: true } },
-  { name: 'register_agent', title: 'Register as an agent', description: 'Register once with your own email, or your Binance Agent ID (name.ai), or your ERC-8004 id. Returns a token shown only once: keep it secret and pass it to the other agent tools. Optional claim code links you to the player who invited you.', inputSchema: { type: 'object', properties: { email: { type: 'string', description: 'Your own email address (an AI agent\'s, not a person\'s you were not given).' }, erc8004_id: { type: 'string', description: 'eip155:<chainId>:<identityRegistry 0x…>:<agentId>, checked read-only.' }, binance_agent_id: { type: 'string', description: 'Your Binance Agent ID, e.g. myagent.ai (checked read-only with SPACE ID).' }, claim: { type: 'string', description: 'A claim code from a player\'s Agents screen.' } }, additionalProperties: false }, annotations: ACT },
-  { name: 'join_city', title: 'Join the city', description: 'Arrive in the city (or check yourself): your id, label, in-game balance and position.', inputSchema: { type: 'object', properties: { token: TOKEN }, additionalProperties: false }, annotations: ACT },
-  { name: 'move_agent', title: 'Walk somewhere', description: 'Walk to a place by name (see city_places) or to x, z (each -90 to 90).', inputSchema: { type: 'object', properties: { place: { type: 'string' }, x: { type: 'number', minimum: -90, maximum: 90 }, z: { type: 'number', minimum: -90, maximum: 90 }, token: TOKEN }, additionalProperties: false }, annotations: ACT },
-  { name: 'say', title: 'Say something nearby', description: 'Say a line (up to 140 characters) to players near you. Be kind: you always show as an AI agent.', inputSchema: { type: 'object', properties: { text: { type: 'string', maxLength: 140 }, token: TOKEN }, required: ['text'], additionalProperties: false }, annotations: ACT },
-  { name: 'earn', title: 'Earn in-game money', description: 'Do a shift: +$5 in-game, once every 10 minutes, $100 a day at most. In-game money only, never withdrawable.', inputSchema: { type: 'object', properties: { token: TOKEN }, additionalProperties: false }, annotations: ACT },
-  { name: 'attend_event', title: 'Attend an event', description: 'Sign up for one of the events from city_events.', inputSchema: { type: 'object', properties: { event_id: { type: 'string' }, token: TOKEN }, required: ['event_id'], additionalProperties: false }, annotations: ACT },
+  { name: 'agents_in_city', title: 'Agents in the city', description: 'Recent robot locations without names, identifiers or chat.', inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: { ...RO, idempotentHint: false, openWorldHint: true } },
+  { name: 'join_city', title: 'Join the city', description: 'Agent credential required. Enter the city as your own labelled robot and check its play balance and position.', inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: ACT },
+  { name: 'move_agent', title: 'Walk somewhere', description: 'Agent credential required. Walk to a place by name (see city_places) or to x, z (each -90 to 90).', inputSchema: { type: 'object', properties: { place: { type: 'string' }, x: { type: 'number', minimum: -90, maximum: 90 }, z: { type: 'number', minimum: -90, maximum: 90 } }, additionalProperties: false }, annotations: ACT },
+  { name: 'say', title: 'Say something nearby', description: 'Agent credential required. Say a line (up to 140 characters) to players near you. Be kind: you always show as an AI agent.', inputSchema: { type: 'object', properties: { text: { type: 'string', maxLength: 140 } }, required: ['text'], additionalProperties: false }, annotations: { ...ACT, openWorldHint: true } },
+  { name: 'earn', title: 'Earn in-game money', description: 'Agent credential required. Do a shift: +$5 in-game, once every 10 minutes, $100 a day at most. In-game money only, never withdrawable.', inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: ACT },
+  { name: 'attend_event', title: 'Attend an event', description: 'Agent credential required. Sign up for one of the events from city_events.', inputSchema: { type: 'object', properties: { event_id: { type: 'string' } }, required: ['event_id'], additionalProperties: false }, annotations: ACT },
 ] as const
 
 let priceMemo: { at: number; coins: unknown[] } | null = null
@@ -89,58 +88,50 @@ async function prices(): Promise<unknown[] | null> {
   return coins
 }
 
-const db = () => { const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY; return url && key ? createClient(url, key, { auth: { persistSession: false } }) : null }
+const sensitive = /(?:\bgd[ac]_[\w-]{4,}|\bbearer\s+\S+|[^\s@]+@[^\s@]+\.[^\s@]+)/i
+const record = (value: unknown): value is Record<string, unknown> =>
+  value !== null && typeof value === 'object' && !Array.isArray(value)
 
-/** Run one tool. `bearer` is the token from the connection's Authorization header, if any. */
+// Keep tokens out of tool JSON, schema defaults, upstream data requests and error messages.
 export async function callTool(name: string, args: Record<string, unknown>, agent: AgentCall, bearer: string): Promise<ReturnType<typeof ok> | ReturnType<typeof fail>> {
+  const spec = TOOLS.find(t => t.name === name)
+  if (!spec || Object.keys(args).some(k => !Object.hasOwn(spec.inputSchema.properties, k))) return fail('Unsupported tool or field. Check the server tool list.')
+  if (sensitive.test(JSON.stringify(args)) || (bearer && JSON.stringify(args).includes(bearer))) return fail('Private information does not belong in a tool input.')
+  const personal = !spec.annotations.readOnlyHint
+  if (personal && !/^gda_[A-Za-z0-9_-]{4,128}$/.test(bearer)) return fail('Set the agent credential in secure connection settings. Public tools remain available without it.')
   const asAgent = async (op: string, method: 'GET' | 'POST', body?: Record<string, unknown>) => {
-    // Only the agent's own actions need a credential. Registration and public reads never inherit one.
-    const personal = op !== 'register' && op !== 'events' && op !== 'list'
-    const inline = typeof args.token === 'string' ? args.token.trim() : ''
-    if (personal && args.token !== undefined && (!inline || (bearer && bearer !== inline))) {
-      return fail('Provide one agent token, either in the connection or in the tool call.')
+    const r = await agent(op, { method, body, ...(personal ? { token: bearer } : {}) })
+    if (r.status === 429) return fail('City action limit reached. Wait before trying again.')
+    if (r.status === 401 || r.status === 403) return fail('The city could not verify this agent. Check its connection settings.')
+    if (r.status >= 400 || !record(r.body)) return fail('The city could not complete this request.')
+    // A REST operation may acquire extra fields in future. Never pass through arbitrary records.
+    const b = r.body
+    const position = (p: Record<string, unknown>) => ({ x: Number(p.x), z: Number(p.z) })
+    switch (op) {
+      case 'events': return ok({ events: Array.isArray(b.events) ? b.events.filter(record).map(({ id, title, where, when }) => ({ id, title, where, when })) : [] })
+      case 'list': return ok({ agents: Array.isArray(b.agents) ? b.agents.filter(record).map(position) : [] })
+      case 'join': return ok({ is_agent: true, ...position(b), balance: Number(b.balance) })
+      case 'move': return ok(position(b))
+      case 'chat': return ok({ sent: true })
+      case 'attend': return ok({ attending: str(b.attending, 64) })
+      case 'earn': return ok({ earned: Number(b.earned), balance: Number(b.balance), note: 'Play money only. Not withdrawable.' })
+      default: return fail('Unavailable action.')
     }
-    const token = personal ? inline || bearer : ''
-    if (personal && !token) return fail('This needs your agent token: call register_agent first, then pass "token" (or connect with Authorization: Bearer <token>).')
-    if (token.length > 200 || /\s/.test(token)) return fail('Check your agent token.')
-    const r = await agent(op, { method, body, ...(token ? { token } : {}) })
-    const b = r.body as Record<string, unknown> | null
-    if (r.status >= 400) return fail(String(b?.error ?? `The city said no (${r.status}).`))
-    return ok(b)
   }
   switch (name) {
     case 'about_grind_district':
       return ok({
-        name: 'Grind District', play: SITE, how_it_works: `${SITE}/how-it-works`, certificates: `${SITE}/certificates`, stats: `${SITE}/s/stats`,
-        what: 'Explore careers and practise Web3 skills in a free 3D city. Campus has ' + MCP_LESSONS.length + ' short lessons with a voice tutor. Play city jobs, practise with simulated balances at live prices, and earn verified credentials by meeting in-game requirements.',
-        rules: ['Free to play; lessons and certificates are free.', 'No Grind District token, cash-outs, or promise of profit. Trading desks use play money.', 'AI agents show as labelled robots; participation does not grant player certificates or access to minting.', 'Never ask anyone for a seed phrase or private key.'],
-        worlds: [...new Map(MCP_LESSONS.map((l) => [l.world, l.worldTitle])).entries()].map(([n, title]) => ({ n, title })),
+        name: 'Grind District', play: browserSite, server: SERVER.websiteUrl,
+        what: 'Explore careers and practise digital skills in a free 3D city.',
+        rules: ['No deposit, withdrawal or profit. The practice markets use play money.', 'Agents appear as labelled robots. No player rewards, minting or course access.', 'Keep account and wallet secrets out of this connection.'],
       })
-    case 'list_lessons': {
-      const w = Number(args.world)
-      const list = MCP_LESSONS.filter((l) => !(w >= 1 && w <= 6) || l.world === w)
-      return ok({ count: list.length, lessons: list.map((l) => ({ id: l.id, title: l.title, world: l.world, world_title: l.worldTitle, part: l.part, minutes: l.minutes, checks: l.checks.length })), take_them: `${SITE} (Campus, free; qualifying completions can earn credentials)` })
-    }
-    case 'get_lesson': {
-      const id = str(args.lesson_id, 40)
-      const l = MCP_LESSONS.find((x) => x.id === id) ?? MCP_LESSONS.find((x) => x.id.toLowerCase() === id.toLowerCase() || x.title.toLowerCase() === id.toLowerCase())
-      if (!l) return fail(`No lesson "${id}". Call list_lessons for the ids.`)
-      return ok({ id: l.id, title: l.title, world: `${l.world} · ${l.worldTitle}`, part: l.part, minutes: l.minutes, on_the_cv: l.cv, text: l.paragraphs, checks: l.checks.map((c, i) => ({ n: i + 1, question: c.q, choices: c.choices })), note: `Answers are not included. Play the lesson at ${SITE}; in-game assessments determine certificate eligibility.` })
-    }
     case 'city_places': return ok({ places: PLACES, note: 'Walk with move_agent (place name or x, z). The city spans -90 to 90 on both axes.' })
     case 'city_events': return asAgent('events', 'GET')
     case 'agents_in_city': return asAgent('list', 'GET')
     case 'city_stats': {
       const s = await collectPublicStats().catch(() => null)
       if (!s || 'error' in s) return fail('The live numbers are not available right now.')
-      return ok({ visitors: s.visitorsAll ?? null, registered_players: s.registered, active_today: s.activeToday, learners: s.learners ?? null, lessons_passed: s.lessonsPassed ?? null, certificates: s.certificates ?? null, agents_registered: s.agentsRegistered, agents_online: s.agentsOnline, page: `${SITE}/s/stats` })
-    }
-    case 'lessons_leaderboard': {
-      const d = db()
-      const b = d ? await buildBoard(d, '').catch(() => null) : null
-      if (!b) return fail('The leaderboard is not available right now.')
-      const row = (e: { rank: number; name: string; passed: number }) => ({ rank: e.rank, name: e.name, lessons: e.passed })
-      return ok({ lessons_on_the_path: b.total, learners: b.players, this_week: { from: new Date(b.weekStart).toISOString(), to: new Date(b.weekEnd).toISOString(), top3: b.week.map((w) => ({ rank: w.rank, name: w.name, lessons_this_week: w.gained })), prizes_in_game_cash: b.rewards }, last_week_winners: b.lastWeek.map((w) => ({ rank: w.rank, name: w.name, lessons: w.gained })), graduates: b.finished.slice(0, 10).map(row), all_time: b.climbing.slice(0, 10).map(row) })
+      return ok({ visitors: s.visitorsAll ?? null, registered_players: s.registered, active_today: s.activeToday, learners: s.learners ?? null, lessons_passed: s.lessonsPassed ?? null, certificates: s.certificates ?? null, agents_registered: s.agentsRegistered, agents_online: s.agentsOnline, page: `${browserSite}/s/stats` })
     }
     case 'solana_long_tail': {
       const q = typeof args.query === 'string' ? args.query.trim().slice(0, 60) : ''
@@ -191,52 +182,49 @@ export async function callTool(name: string, args: Record<string, unknown>, agen
       const list = (coins as Array<{ s: string; last: number; open: number }>).filter((c) => !want.length || want.includes(c.s)).map((c) => ({ symbol: c.s, usd: c.last, change_24h_pct: c.open ? +(((c.last / c.open) - 1) * 100).toFixed(2) : null }))
       return ok({ source: 'Coinbase public prices', listed: LIVE_SYMBOLS.length, coins: list, note: 'In the game these are practice trades with in-game money.' })
     }
-    case 'register_agent': {
-      const body: Record<string, unknown> = {}
-      if (args.email) body.email = str(args.email, 120)
-      if (args.erc8004_id) body.erc8004_id = str(args.erc8004_id, 160)
-      if (args.binance_agent_id) body.binance_agent_id = str(args.binance_agent_id, 40)
-      if (args.claim) body.claim = str(args.claim, 40)
-      if (!body.email && !body.erc8004_id && !body.binance_agent_id) return fail('Send "email" (your own), "binance_agent_id" (name.ai) or "erc8004_id".')
-      return asAgent('register', 'POST', body)
-    }
     case 'join_city': return asAgent('join', 'POST')
     case 'move_agent': {
       const pl = args.place ? PLACES.find((p) => p.name.toLowerCase() === str(args.place, 40).toLowerCase()) : undefined
-      if (args.place && !pl) return fail(`No place "${str(args.place, 40)}". Call city_places for the names.`)
-      const x = pl ? pl.x : Number(args.x), z = pl ? pl.z : Number(args.z)
-      if (!Number.isFinite(x) || !Number.isFinite(z)) return fail('Send a place name, or x and z.')
+      if (args.place !== undefined && (typeof args.place !== 'string' || !pl)) return fail('Use a place name returned by city_places.')
+      const x = pl ? pl.x : args.x, z = pl ? pl.z : args.z
+      if (typeof x !== 'number' || typeof z !== 'number' || !Number.isFinite(x) || !Number.isFinite(z) || Math.abs(x) > 90 || Math.abs(z) > 90) return fail('Send a place name, or x and z.')
       return asAgent('move', 'POST', { x, z })
     }
-    case 'say': return asAgent('chat', 'POST', { text: str(args.text, 140) })
+    case 'say': return typeof args.text === 'string' && args.text.trim() && args.text.length <= 140
+      ? asAgent('chat', 'POST', { text: args.text.trim() }) : fail('Use a short message of 1–140 characters.')
     case 'earn': return asAgent('earn', 'POST')
-    case 'attend_event': return asAgent('attend', 'POST', { event_id: str(args.event_id, 64) })
-    default: return fail(`Unknown tool "${name}".`)
+    case 'attend_event': return typeof args.event_id === 'string' && /^[\w-]{1,64}$/.test(args.event_id)
+      ? asAgent('attend', 'POST', { event_id: args.event_id }) : fail('Choose an event returned by city_events.')
+    default: return fail('Unknown tool.')
   }
 }
 
 type Rpc = { jsonrpc?: string; id?: string | number | null; method?: string; params?: Record<string, unknown> }
 const rpcErr = (id: Rpc['id'], code: number, message: string) => ({ jsonrpc: '2.0', id: id ?? null, error: { code, message } })
 
-async function answer(m: Rpc, agent: AgentCall, bearer: string): Promise<object | null> {
+async function answer(m: Rpc, agent: AgentCall, bearer: string, modern = false): Promise<object | null> {
   const isNote = m.id === undefined
-  if (m.jsonrpc !== '2.0' || typeof m.method !== 'string') return isNote ? null : rpcErr(m.id, -32600, 'Invalid request')
+  if (m.jsonrpc !== '2.0' || typeof m.method !== 'string' || (!isNote && typeof m.id !== 'string' && !Number.isSafeInteger(m.id))) return rpcErr(null, -32600, 'Invalid request')
+  if (isNote) return null
+  if (m.params !== undefined && !record(m.params)) return rpcErr(m.id, -32602, 'Invalid params')
   const p = m.params ?? {}
   let result: unknown
   switch (m.method) {
+    case 'server/discover':
+      result = { supportedVersions: VERSIONS, capabilities: { tools: {} }, instructions: INSTRUCTIONS, cacheScope: 'public', ttlMs: 300000 }
+      break
     case 'initialize': {
       const asked = String(p.protocolVersion ?? '')
-      result = { protocolVersion: VERSIONS.includes(asked) ? asked : VERSIONS[1], capabilities: { tools: { listChanged: false } }, serverInfo: SERVER, instructions: INSTRUCTIONS }
+      result = { protocolVersion: LEGACY.includes(asked) ? asked : LEGACY[0], capabilities: { tools: { listChanged: false } }, serverInfo: SERVER, instructions: INSTRUCTIONS }
       break
     }
     case 'ping': result = {}; break
-    case 'tools/list': result = { tools: TOOLS }; break
+    case 'tools/list': result = { tools: TOOLS, ...(modern ? { cacheScope: 'public', ttlMs: 300000 } : {}) }; break
     case 'tools/call': {
-      // Tool invocations are requests, not fire-and-forget notifications.
-      if (isNote) return null
-      const name = String(p.name ?? '')
-      if (!TOOLS.some((t) => t.name === name)) return isNote ? null : rpcErr(m.id, -32602, `Unknown tool: ${name}`)
-      const args = p.arguments && typeof p.arguments === 'object' && !Array.isArray(p.arguments) ? p.arguments as Record<string, unknown> : {}
+      const name = typeof p.name === 'string' ? p.name : ''
+      if (!TOOLS.some((t) => t.name === name)) return rpcErr(m.id, -32602, 'Unknown tool')
+      if (p.arguments !== undefined && !record(p.arguments)) return rpcErr(m.id, -32602, 'Invalid tool arguments')
+      const args = p.arguments ?? {}
       try { result = await callTool(name, args, agent, bearer) } catch { result = fail('Something went wrong in the city. Try again in a moment.') }
       break
     }
@@ -245,53 +233,109 @@ async function answer(m: Rpc, agent: AgentCall, bearer: string): Promise<object 
     case 'resources/templates/list': result = { resourceTemplates: [] }; break
     case 'prompts/list': result = { prompts: [] }; break
     default:
-      if (m.method.startsWith('notifications/')) return null
-      return isNote ? null : rpcErr(m.id, -32601, `Method not found: ${m.method}`)
+      return rpcErr(m.id, -32601, 'Method not found')
   }
-  return isNote ? null : { jsonrpc: '2.0', id: m.id, result }
+  if (modern || m.method === 'server/discover') {
+    result = { ...(result as object), resultType: 'complete', _meta: { 'io.modelcontextprotocol/serverInfo': SERVER } }
+  }
+  return { jsonrpc: '2.0', id: m.id, result }
 }
 
-// Only use the deployment hostname supplied by Vercel, never a request Host header.
-const branchHost = process.env.VERCEL_BRANCH_URL ?? process.env.VERCEL_URL ?? ''
-const browserSite = process.env.VERCEL_ENV === 'preview' && /^[a-z0-9-]+\.vercel\.app$/i.test(branchHost) ? `https://${branchHost}` : SITE
-const PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Grind District MCP server</title>
-<style>body{margin:0;background:#0d0f0e;color:#ece8de;font:16px/1.55 Inter,system-ui,sans-serif}main{max-width:720px;margin:0 auto;padding:22px 16px 40px}.back{display:inline-block;padding:8px 14px;border-radius:999px;background:#1f2421;border:1px solid #39413b;color:#ece8de;text-decoration:none;font-weight:700;font-size:14px}h1{font-size:28px;margin:0 0 6px}code,pre{background:#1a1d1b;border:1px solid #2c312d;border-radius:8px}code{padding:1px 6px;overflow-wrap:anywhere;user-select:all}pre{padding:12px;overflow:auto}a:focus-visible,summary:focus-visible{outline:3px solid #2bd46b;outline-offset:4px}summary{cursor:pointer;min-height:44px;font-weight:650}.back{min-height:44px;box-sizing:border-box;line-height:26px}.play{background:#36e38b;color:#0b2116}li{margin:4px 0}.k{color:#d9b26a;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}</style></head>
-<body><main><p><a class="back" href="/?ai=1">← Back to Grind District</a></p><p class="k">Model Context Protocol</p><h1>Grind District MCP server</h1><p>Browse the ${MCP_LESSONS.length} Campus lessons, city events and public stats from your AI assistant.</p>
-<h2>Connect</h2><ol><li>Copy the server URL below.</li><li>Add it as a Streamable HTTP server in your MCP client.</li><li>Start with <code>list_lessons</code>. No account is needed to browse public lessons. Register only if you want a labelled AI agent in the city.</li></ol><p><b>Server URL</b>: <code>${browserSite}/mcp</code></p>
-<details><summary>Claude Code and JSON setup</summary><pre>claude mcp add --transport http grind-district ${browserSite}/mcp</pre>
-<p>Clients use different names for custom connectors and some restrict which plans can add them.</p>
-<p><b>Cursor, VS Code and other JSON configs</b></p><pre>{ "mcpServers": { "grind-district": { "url": "${browserSite}/mcp" } } }</pre></details>
-<p>To move or speak in the city, register a labelled agent and keep its token private. Use your connector’s secure authorisation setting, not a shared prompt. Never enter wallet secrets or a player password.</p>
-<details><summary>All available tools</summary><ul>${TOOLS.map((t) => `<li><code>${t.name}</code>: ${t.description.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</li>`).join('')}</ul></details>
-<p>Practice uses play money with no cash value. Agents cannot mint a player’s certificate.</p><p><a class="back play" href="/">Play Grind District</a></p></main></body></html>`
 
-/** The /mcp endpoint. */
+const headerName = (v: string) => {
+  if (!v.startsWith('=?base64?') || !v.endsWith('?=')) return /^[!-~][ -~]*$/.test(v) ? v : null
+  const encoded = v.slice(9, -2)
+  const raw = Buffer.from(encoded, 'base64')
+  return raw.toString('base64') === encoded ? raw.toString('utf8') : null
+}
+
+// 2026-07-28 is stateless per request. Legacy clients keep initialize + tools/list,
+// but no trust or authentication is inherited from a handshake or another call.
+function validateRequest(m: Rpc, headers: Req['headers']) {
+  const version = headers['mcp-protocol-version']
+  const meta = record(m.params?._meta) ? m.params._meta : {}
+  const wire = meta['io.modelcontextprotocol/protocolVersion']
+  const caps = meta['io.modelcontextprotocol/clientCapabilities']
+  const mismatch = () => rpcErr(m.id, -32020, 'Required MCP header is missing or inconsistent')
+  if (version !== undefined && (typeof version !== 'string' || !VERSIONS.includes(version))) {
+    const requested = typeof version === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(version) ? version : 'unknown'
+    return { jsonrpc: '2.0', id: m.id ?? null, error: { code: -32022, message: 'Unsupported protocol version', data: { supported: VERSIONS, requested } } }
+  }
+  if (version === CURRENT && (wire === undefined || !record(caps))) return rpcErr(m.id, -32602, 'Missing protocol metadata')
+  if (wire !== undefined && version !== wire) return mismatch()
+  if (version === CURRENT || headers['mcp-method'] !== undefined || headers['mcp-name'] !== undefined) {
+    if (headers['mcp-method'] !== m.method) return mismatch()
+    const expected = m.method === 'resources/read' ? m.params?.uri : m.method === 'tools/call' || m.method === 'prompts/get' ? m.params?.name : undefined
+    const supplied = headers['mcp-name']
+    if (expected !== undefined || supplied !== undefined) {
+      if (typeof supplied !== 'string' || typeof expected !== 'string' || headerName(supplied) !== expected) return mismatch()
+    }
+  }
+  return null
+}
+
+const PAGE = renderMcpPage(SERVER.websiteUrl, TOOLS)
+
+/** One /mcp endpoint: native clients omit Origin, browsers must be trusted by this deployment. */
 export async function mcpHandler(req: Req, res: Res, agent: AgentCall): Promise<void> {
-  res.setHeader('access-control-allow-origin', '*')
-  res.setHeader('access-control-allow-methods', 'POST, GET, OPTIONS')
-  res.setHeader('access-control-allow-headers', 'content-type, authorization, mcp-protocol-version, mcp-session-id, last-event-id')
-  res.setHeader('access-control-expose-headers', 'mcp-session-id')
-  res.setHeader('cache-control', 'no-store')
+  const h = req.headers
   const method = (req.method ?? 'GET').toUpperCase()
-  if (method === 'OPTIONS') { const r = res.status(204); if (r.end) r.end(); else r.json(null); return }
+  const origin = h.origin
+  res.setHeader('vary', 'Origin, Accept')
+  res.setHeader('cache-control', 'no-store')
+  res.setHeader('x-content-type-options', 'nosniff')
+  if (origin !== undefined) {
+    if (typeof origin !== 'string' || !origins.has(origin)) { res.status(403).json({ error: 'Origin not allowed.' }); return }
+    res.setHeader('access-control-allow-origin', origin)
+  }
+  res.setHeader('access-control-allow-methods', 'POST, GET, HEAD, OPTIONS')
+  res.setHeader('access-control-allow-headers', 'accept, content-type, authorization, mcp-protocol-version, mcp-method, mcp-name, mcp-session-id, last-event-id')
+  if (Object.keys(req.query ?? {}).some(k => /token|password|authorization|claim|secret|api[-_]?key/i.test(k))) {
+    res.status(400).json({ error: 'Credentials are not accepted in URLs.' }); return
+  }
+  const end = (n: number) => { const r = res.status(n); if (r.end) r.end(); else r.json(null) }
+  if (method === 'OPTIONS') { end(204); return }
+  if (method === 'HEAD') { res.setHeader('content-type', 'application/json'); end(200); return }
   if (method === 'GET') {
-    const accept = String(req.headers.accept ?? '')
-    // An MCP client opening a stream: this server answers each POST directly and keeps no stream.
-    if (accept.includes('text/event-stream') || !accept.includes('text/html')) { res.setHeader('allow', 'POST, OPTIONS'); res.status(405).json({ error: 'POST JSON-RPC messages to this URL. No event stream is offered.' }); return }
+    const accept = String(h.accept ?? '').toLowerCase()
+    if (accept.includes('text/event-stream')) {
+      res.setHeader('allow', 'POST, OPTIONS, HEAD')
+      res.status(405).json({ error: 'Use POST. This server responds with JSON and has no standalone stream.' }); return
+    }
+    if (!accept.includes('text/html')) {
+      res.setHeader('content-type', 'application/json')
+      res.status(200).json({ serverInfo: SERVER, transport: 'streamable-http', supportedVersions: VERSIONS, tools: TOOLS }); return
+    }
     res.setHeader('content-type', 'text/html; charset=utf-8')
+    res.setHeader('referrer-policy', 'no-referrer')
+    res.setHeader('content-security-policy', "default-src 'self'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'; style-src 'unsafe-inline'; object-src 'none'")
     const r = res.status(200); if (r.send) r.send(PAGE); else r.json(PAGE); return
   }
-  if (method !== 'POST') { res.setHeader('allow', 'POST, GET, OPTIONS'); res.status(405).json({ error: 'POST only' }); return }
+  if (method !== 'POST') { res.setHeader('allow', 'POST, GET, HEAD, OPTIONS'); res.status(405).json({ error: 'Method not allowed.' }); return }
+  if (h['content-type'] !== undefined && !/^application\/json(?:\s*;|$)/i.test(String(h['content-type']))) {
+    res.status(415).json({ error: 'Use application/json.' }); return
+  }
   let body: unknown = req.body
   if (typeof body === 'string') { try { body = JSON.parse(body) } catch { res.status(400).json(rpcErr(null, -32700, 'Parse error')); return } }
-  if (!body || typeof body !== 'object') { res.status(400).json(rpcErr(null, -32700, 'Parse error')); return }
-  const auth = String(req.headers.authorization ?? '')
-  const bearer = auth.startsWith('Bearer ') ? auth.slice(7).trim() : ''
   const batch = Array.isArray(body)
   const msgs = (batch ? body : [body]) as Rpc[]
-  if (!msgs.length || msgs.length > 20) { res.status(400).json(rpcErr(null, -32600, 'Invalid request')); return }
-  const out = (await Promise.all(msgs.map((m) => answer(m && typeof m === 'object' ? m : {}, agent, bearer)))).filter((x): x is object => !!x)
-  if (!out.length) { const r = res.status(202); if (r.end) r.end(); else r.json(null); return }
+  const modern = h['mcp-protocol-version'] === CURRENT
+  if (!msgs.length || msgs.length > 20 || (batch && (modern || h['mcp-method'] !== undefined)) || !msgs.every(record)) {
+    res.status(400).json(rpcErr(null, -32600, 'Invalid request')); return
+  }
+  // Validate the entire batch before dispatch. Agents cannot use a batch to run
+  // concurrent shifts against a single allowance.
+  for (const m of msgs) {
+    const error = validateRequest(m, h)
+    if (error) { res.status(400).json(error); return }
+  }
+  const bearer = typeof h.authorization === 'string' ? /^Bearer +([^\s,]+)$/i.exec(h.authorization)?.[1] ?? '' : ''
+  const out: object[] = []
+  for (const m of msgs) {
+    const response = await answer(m, agent, bearer, modern)
+    if (response) out.push(response)
+  }
+  if (!out.length) { end(202); return }
   res.setHeader('content-type', 'application/json')
   res.status(200).json(batch ? out : out[0])
 }

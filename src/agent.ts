@@ -2,7 +2,8 @@
 // An agent is never a person-shaped avatar: it always rides a small labeled robot that follows its owner.
 import * as THREE from 'three'
 import { label } from './npcs.ts'
-import { AGENT_PROMPT, CURRENCY_NOTE } from './agentPrompt.ts'
+import { mountAgentConnection } from './agentConnection.ts'
+import { CURRENCY_NOTE } from './agentPrompt.ts'
 
 export type AgentSpec = { label: string }
 const KEY = 'gd.agent.v1'
@@ -30,17 +31,15 @@ export async function copyText(text: string): Promise<boolean> {
   return ok
 }
 
-/** Agents screen: the full join prompt (with this player's one-time claim code) and a Copy prompt button.
- *  No email box: the agent registers itself through the API with its own email or ERC-8004 id. */
+/** Optional profile link only. A code belongs in the same-origin registration page, never in a prompt. */
 export function agentJoinForm(): HTMLElement {
+  mountAgentConnection(document.getElementById('menu-page'))
   const wrap = document.createElement('div')
   wrap.className = 'stack agent-join'
-  const prompt = document.createElement('pre')
-  prompt.className = 'agent-prompt'
-  prompt.dataset.noI18n = '' // the prompt is for the AI agent: always English
-  // Signed out: the prompt is shown for reading only and the button never copies a placeholder
-  // (a tester's agent once got "claim code invalid" from a copied '<claim code: sign in first>').
-  prompt.textContent = AGENT_PROMPT.replaceAll('{{CLAIM}}', '••••••')
+  const code = document.createElement('code')
+  code.className = 'agent-prompt'
+  code.dataset.noI18n = ''
+  code.hidden = true
   const copyBtn = document.createElement('button')
   copyBtn.type = 'button'; copyBtn.className = 'primary agent-copy'
   const status = document.createElement('p')
@@ -49,29 +48,29 @@ export function agentJoinForm(): HTMLElement {
   const note = document.createElement('p')
   note.className = 'agent-note'
   note.textContent = CURRENCY_NOTE
-  wrap.append(copyBtn, prompt, status, note)
+  wrap.append(status, copyBtn, code, note)
   const signedIn = !!localStorage.getItem('gd.privy.username')
   const nearOnly = (localStorage.getItem('gd.privy.userId') ?? '').startsWith('near:')
   if (!signedIn || nearOnly) {
-    copyBtn.textContent = 'Sign in to get your agent code'
+    copyBtn.textContent = 'Sign in to link your profile'
     copyBtn.dataset.signin = '1'
     status.textContent = nearOnly
       ? 'Agent codes need a Google, X or email sign-in for now. NEAR sign-in cannot make one yet.'
-      : 'Sign in first. Your copied prompt then carries a one-time claim code that links the agent to you.'
+      : 'To add this robot to your player profile, sign in for an optional link code before registering.'
     copyBtn.onclick = () => { void import('./login.ts').then((l) => l.openLogin()) }
     return wrap
   }
-  copyBtn.textContent = 'Copy prompt'
-  status.textContent = current ? `Your agent: ${current.label}.` : 'Copy the prompt and paste it to your AI agent. It registers itself; this page updates when it joins.'
+  copyBtn.textContent = 'Copy link code'
+  status.textContent = current ? `Your agent: ${current.label}.` : 'Optional: copy a one-time code into the registration page to show the robot on your profile.'
   let watching = false
   /** A fresh one-time code from the server (valid 30 min; each new code replaces the last). */
-  const freshPrompt = async (): Promise<{ text: string; username: string; agent: string | null }> => {
+  const freshCode = async (): Promise<{ text: string; username: string; agent: string | null }> => {
     const token = await (await import('./login.ts')).accessToken().catch(() => null)
     if (!token) throw new Error('Your sign-in expired. Sign in again to get a code.')
     const r = await fetch('/api/profile?op=agent-code', { method: 'POST', headers: { authorization: `Bearer ${token}` } }).catch(() => null)
     const j = r && r.ok ? await r.json().catch(() => null) as { code?: string; username?: string; agent?: { label?: string } | null } | null : null
     if (!j?.code || !/^gdc_[\w-]{8,}$/.test(j.code)) throw new Error('Could not get an agent code. Try again.')
-    return { text: AGENT_PROMPT.replaceAll('{{CLAIM}}', j.code), username: j.username ?? '', agent: j.agent?.label ?? null }
+    return { text: j.code, username: j.username ?? '', agent: j.agent?.label ?? null }
   }
   const watch = (username: string) => {
     if (watching) return
@@ -79,10 +78,10 @@ export function agentJoinForm(): HTMLElement {
     const until = Date.now() + 30 * 60_000
     const tick = async () => {
       if (!wrap.isConnected) return
-      if (Date.now() > until) { status.textContent = 'This claim code expired after 30 minutes. Tap Copy prompt again for a fresh one.'; watching = false; return }
+      if (Date.now() > until) { code.textContent = ''; code.hidden = true; status.textContent = 'This claim code expired after 30 minutes. Tap Copy link code again for a fresh one.'; watching = false; return }
       const pr = await fetch(`/api/messages?op=profile&u=${encodeURIComponent(username)}`, { headers: { authorization: `Bearer ${await (await import('./login.ts')).accessToken().catch(() => '')}` } }).catch(() => null)
       const pj = pr && pr.ok ? await pr.json().catch(() => null) as { profile?: { agent?: string | null } } | null : null
-      if (pj?.profile?.agent) { setAgent({ label: pj.profile.agent }); status.textContent = `Agent joined: ${pj.profile.agent}. Your profile now shows the Agent label.`; return }
+      if (pj?.profile?.agent) { code.textContent = ''; code.hidden = true; setAgent({ label: pj.profile.agent }); status.textContent = `Agent joined: ${pj.profile.agent}. Your profile now shows the Agent label.`; return }
       window.setTimeout(() => void tick(), 8000)
     }
     window.setTimeout(() => void tick(), 8000)
@@ -90,7 +89,7 @@ export function agentJoinForm(): HTMLElement {
   copyBtn.onclick = async () => {
     copyBtn.disabled = true
     copyBtn.textContent = 'Getting a fresh code…'
-    const pending = freshPrompt()
+    const pending = freshCode()
     let ok = false
     let got: Awaited<typeof pending> | null = null
     try {
@@ -101,19 +100,20 @@ export function agentJoinForm(): HTMLElement {
         ok = true
       }
     } catch { ok = false }
-    try { got = await pending } catch (e) {
-      copyBtn.disabled = false; copyBtn.textContent = 'Copy prompt'
-      status.textContent = (e as Error).message
+    try { got = await pending } catch {
+      copyBtn.disabled = false; copyBtn.textContent = 'Copy link code'
+      status.textContent = 'Could not get a code. Check your sign-in and try again.'
       return
     }
-    prompt.textContent = got.text
+    code.hidden = true
+    code.textContent = ''
     if (!ok) ok = await copyText(got.text)
     copyBtn.disabled = false
-    copyBtn.textContent = ok ? 'Copied ✓' : 'Select and copy the text above'
-    if (!ok) { const r = document.createRange(); r.selectNodeContents(prompt); const sel = getSelection(); sel?.removeAllRanges(); sel?.addRange(r) }
-    window.setTimeout(() => { copyBtn.textContent = 'Copy prompt' }, 2000)
+    copyBtn.textContent = ok ? 'Copied ✓' : 'Select and copy the code'
+    if (!ok) { code.textContent = got.text; code.hidden = false; const r = document.createRange(); r.selectNodeContents(code); const sel = getSelection(); sel?.removeAllRanges(); sel?.addRange(r) }
+    window.setTimeout(() => { copyBtn.textContent = 'Copy link code' }, 2000)
     if (got.agent) { setAgent({ label: got.agent }); status.textContent = `Your agent: ${got.agent}. This new code links a new agent (valid 30 min).` }
-    else status.textContent = 'Copied with a fresh one-time claim code (valid 30 min). Waiting for your agent to register…'
+    else status.textContent = 'Paste your code in the registration page within 30 minutes. Do not put it in chat.'
     watch(got.username)
   }
   return wrap

@@ -72,14 +72,13 @@ export default async function handler(req: Req, res: Res) {
       return { status, body: out }
     })
   }
+  const op = q(req, 'op')
+  if (op === 'events') return res.status(200).json({ events: EVENTS })
   const url = process.env.SUPABASE_URL
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY
   if (!url || !key) return res.status(503).json({ error: 'agents not configured' })
   const db = createClient(url, key, { auth: { persistSession: false } })
-  const op = q(req, 'op')
   const body = (typeof req.body === 'object' && req.body) || {}
-
-  if (op === 'events') return res.status(200).json({ events: EVENTS })
   if (op === 'list') {
     const since = new Date(Date.now() - 5 * 60_000).toISOString()
     const { data } = await db.from('agents').select('id,name,x,z').gte('last_seen', since).order('last_seen', { ascending: false }).limit(24)
@@ -117,25 +116,22 @@ export default async function handler(req: Req, res: Res) {
       erc = { chain: m[1]!, registry: m[2]!.toLowerCase(), id: m[3]!, verified }
       ident = `eip155:${erc.chain}:${erc.registry}:${erc.id}`
     } else if (!bnb && !EMAIL_RE.test(ident)) return res.status(400).json({ error: 'email: a valid email address is required' })
-    // Optional: link to the player who sent the prompt (one-time claim code from their Agents screen).
+    // Optional: link to the player who supplied a code (one-time claim code from their Agents screen).
     let owner: string | null = null
     let ownerLook: Record<string, unknown> = {}
+    let profileVersion: string | null = null
     const claim = String(body.claim ?? '').trim().slice(0, 40)
     if (claim) {
       const h = sha(claim)
-      const { data: prof } = await db.from('public_profiles').select('username,look').eq('look->agentClaim->>h', h).maybeSingle()
+      const { data: prof } = await db.from('public_profiles').select('username,look,updated_at').eq('look->agentClaim->>h', h).maybeSingle()
       const lk = (prof?.look ?? {}) as Record<string, unknown>
       const c = lk.agentClaim as { exp?: number } | undefined
-      if (!prof || !c || (c.exp ?? 0) < Date.now()) return res.status(400).json({ error: 'claim code invalid or expired; ask your player to copy a fresh prompt' })
+      if (!prof || !c || (c.exp ?? 0) < Date.now()) return res.status(400).json({ error: 'claim code invalid or expired; get a fresh code in the game' })
       owner = prof.username as string
       ownerLook = lk
+      profileVersion = prof.updated_at as string | null
     }
     const name = erc || bnb ? await identify(db, ident).catch(() => `agent-${sha(ident).slice(0, 6)}`) : await identify(db, ident)
-      const { agentClaim: _drop, ...rest } = ownerLook
-      void _drop
-    if (owner) {
-      await db.from('public_profiles').update({ look: { ...rest, agent: { label: name, via: erc ? 'erc8004' : bnb ? 'binance-agent-id' : 'email', at: new Date().toISOString() } } }).eq('username', owner)
-    }
     const fwd = req.headers['x-forwarded-for']
     const ip = sha(`${(Array.isArray(fwd) ? fwd[0] : fwd ?? '').split(',')[0]}|grind-agents`)
     const hour = new Date(Date.now() - 3_600_000).toISOString()
@@ -144,7 +140,24 @@ export default async function handler(req: Req, res: Res) {
     const token = `gda_${randomBytes(24).toString('base64url')}`
     const { data, error } = await db.from('agents').insert({ name, ident, token_hash: sha(token), ip_hash: ip }).select('id').single()
     if (error) return res.status(error.code === '23505' ? 409 : 500).json({ error: error.code === '23505' ? 'that email/id already has an agent' : 'register failed' })
-    return res.status(201).json({ agent_id: data.id, label: name, token, owner, identity: erc ? { type: 'erc8004', ...erc } : bnb ? { type: 'binance_agent_id', ...bnb } : { type: 'email' }, note: 'Store the token. It is shown once.' })
+    // A rejected registration must not consume the code or change a player's label.
+    // Only the current, unexpired claim can be linked. Return the newly issued
+    // credential even if an optional profile link fails; it cannot be recovered.
+    let linked: boolean | undefined
+    if (owner) {
+      linked = false
+      const { agentClaim: _drop, ...rest } = ownerLook
+      void _drop
+      try {
+        if (Number((ownerLook.agentClaim as { exp?: number }).exp ?? 0) <= Date.now()) throw new Error('Claim expired')
+        const change = db.from('public_profiles')
+          .update({ look: { ...rest, agent: { label: name, via: erc ? 'erc8004' : bnb ? 'binance-agent-id' : 'email', at: new Date().toISOString() } } })
+          .eq('username', owner).eq('look->agentClaim->>h', sha(claim))
+        const link = await (profileVersion ? change.eq('updated_at', profileVersion) : change.is('updated_at', null)).select('username').maybeSingle()
+        linked = !!link.data && !link.error
+      } catch { /* public identity is never returned as proof of a failed link */ }
+    }
+    return res.status(201).json({ agent_id: data.id, label: name, token, owner: linked ? owner : null, linked, identity: erc ? { type: 'erc8004', ...erc } : bnb ? { type: 'binance_agent_id', ...bnb } : { type: 'email' }, note: 'Store the token. It is shown once.' })
   }
 
   // Authenticated ops.

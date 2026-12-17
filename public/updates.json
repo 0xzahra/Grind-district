@@ -1340,6 +1340,12 @@
       "title": "More controls in Igbo, Fulfulde and Kiswahili",
       "body": "Choose your language with the globe to see the city controls, Zahra’s welcome tour and lesson tools in that language. Igbo and Fulfulde are in beta, and some text stays in English.",
       "push": false
+    },
+    {
+      "id": "u1217-one-mcp-address",
+      "title": "One address for AI assistants",
+      "body": "Open More → AI agents · MCP and copy the server address. Compatible assistants find the tools automatically. Lessons stay in the game.",
+      "push": false
     }
   ]
 }
