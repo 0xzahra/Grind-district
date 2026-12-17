@@ -3,7 +3,6 @@ import { step as journeyStep } from './journey.ts'
 import { GUIDE } from './guide.ts'
 import { lessonDisplayTitle } from './lessonDisplayTitle.ts'
 import { signUp } from './state.ts'
-import { AGENT_EXPLAINER } from './agentPrompt.ts'
 
 type Page = 'how' | 'city' | 'courses' | 'credits' | 'agents'
 
@@ -36,7 +35,7 @@ function list(items: Array<{ title: string; text: string }>): HTMLUListElement {
 
 
 const MCP_URL = new URL('/mcp', location.origin).href
-/** The MCP connect card on the Agents page: the address to give any MCP client, copied in one tap. */
+/** Public connection information is independent of optional robot registration. */
 function mcpCard(): HTMLElement {
   const card = document.createElement('section')
   card.className = 'mcp-card'
@@ -45,32 +44,56 @@ function mcpCard(): HTMLElement {
   kick.textContent = 'MCP server'
   const h = document.createElement('h3')
   h.textContent = 'Connect your AI assistant'
-  const p = copy('Use ChatGPT, Claude or Cursor to explore lessons, check prices or guide a robot around the city.')
+  const p = copy('Use a client that supports remote MCP over Streamable HTTP. Read public lessons, city events and market data without signing in.')
   const row = (label: string, value: string) => {
     const r = document.createElement('div')
     r.className = 'mcp-row'
     const code = document.createElement('code')
     code.dataset.noI18n = ''
+    code.dir = 'ltr'
+    code.tabIndex = 0
     code.textContent = value
     const b = document.createElement('button')
     b.type = 'button'
     b.className = 'mcp-copy'
     b.textContent = 'Copy'
-    b.setAttribute('aria-label', `Copy ${label}`)
-    b.onclick = () => {
-      const done = () => { b.textContent = 'Copied'; window.setTimeout(() => { b.textContent = 'Copy' }, 1600) }
-      void navigator.clipboard?.writeText(value).then(done, () => { b.textContent = 'Hold to copy' })
+    b.setAttribute('aria-label', `Copy ${label.toLowerCase()}`)
+    const status = document.createElement('span')
+    status.className = 'mcp-copy-status'
+    status.role = 'status'
+    let reset = 0
+    b.onclick = async () => {
+      try {
+        if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable')
+        await navigator.clipboard.writeText(value)
+        b.textContent = 'Copied'
+        status.textContent = `${label} copied.`
+      } catch {
+        code.focus({ preventScroll: true })
+        const range = document.createRange()
+        range.selectNodeContents(code)
+        const selection = window.getSelection()
+        if (selection) { selection.removeAllRanges(); selection.addRange(range) }
+        status.textContent = 'Use your device’s Copy command.'
+      }
+      window.clearTimeout(reset)
+      reset = window.setTimeout(() => { b.textContent = 'Copy'; status.textContent = '' }, 3000)
     }
     const l = document.createElement('small')
     l.textContent = label
-    r.append(l, code, b)
+    r.append(l, code, b, status)
     return r
   }
+  const setup = document.createElement('details')
+  setup.className = 'mcp-client-setup'
+  const heading = document.createElement('summary')
+  heading.textContent = 'Claude Code setup'
+  setup.append(heading, row('Terminal command', `claude mcp add --transport http grind-district ${MCP_URL}`))
   const more = document.createElement('a')
   more.className = 'mcp-more'
   more.href = '/mcp'
-  more.textContent = 'See every tool'
-  card.append(kick, h, p, row('Server address', MCP_URL), row('Claude Code', `claude mcp add --transport http grind-district ${MCP_URL}`), more)
+  more.textContent = 'Connection guide and tools'
+  card.append(kick, h, p, row('Server address', MCP_URL), setup, more)
   return card
 }
 
@@ -117,7 +140,7 @@ function pageBody(page: Page): { title: string; body: HTMLElement } {
       const sum = document.createElement('summary'); sum.textContent = 'Link a robot to your account'
       const slot = document.createElement('div')
       slot.textContent = 'Loading agents…'
-      more.append(sum, copy(AGENT_EXPLAINER), slot)
+      more.append(sum, copy('Optional. Sign in here only to link a robot to your player account. In-city robot actions use the agent’s own credential.'), slot)
       body.append(mcpCard(), more)
       void import('./agent.ts').then((a) => { slot.replaceWith(a.agentJoinForm()) }).catch(() => { slot.textContent = 'Could not load Agents.' })
       return { title: 'AI agents · MCP', body }

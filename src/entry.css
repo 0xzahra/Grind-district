@@ -541,3 +541,26 @@ html[data-ui=light] #entry :focus-visible { outline-color: #006744 !important; }
   #entry .en-pref svg { transition:transform .18s ease-out }
   #entry .en-pref:active svg { transform:scale(.88) rotate(-10deg) }
 }
+
+/* The connection screen has more room on desktop without changing the title card or its other pages. */
+@media (min-width: 761px) {
+  html body #menu.entry-on #menu-panel.menu-long:has(.mcp-card) {
+    width: min(690px, calc(100vw - 64px)) !important;
+    max-height: calc(90dvh - env(safe-area-inset-top)) !important;
+    padding: clamp(18px, 2.2vw, 30px) !important;
+  }
+  html body #menu #menu-page:has(.mcp-card) #menu-page-title { font-size: 25px !important; }
+  html body #menu #menu-page .mcp-card { padding: 20px; }
+}
+#menu #menu-page .mcp-client-setup { border-top: 1px solid var(--city-stroke); }
+#menu #menu-page .mcp-client-setup summary,
+#menu #menu-page .mcp-more-box summary { min-height: 44px; display: flex; align-items: center; gap: 8px; }
+#menu #menu-page .mcp-client-setup summary { font-size: 13px; font-weight: 700; color: var(--city-ink) !important; cursor: pointer; }
+#menu #menu-page .mcp-client-setup summary::before { content: '▸'; color: var(--city-accent); }
+#menu #menu-page .mcp-client-setup[open] summary::before { content: '▾'; }
+html body #menu #menu-page .mcp-card .mcp-row code { direction: ltr; text-align: left; user-select: text; line-height: 1.5; }
+html body #menu #menu-page .mcp-card button.mcp-copy { min-height: 44px !important; }
+#menu #menu-page :is(.mcp-more,.mcp-copy-status) { min-width: 0; }
+#menu #menu-page .mcp-more { display: inline-flex; align-items: center; min-height: 44px; }
+#menu #menu-page .mcp-copy-status { grid-column: 1 / -1; font-size: 12px; color: var(--city-ink); }
+#menu #menu-page .mcp-copy-status:empty { display: none; }
