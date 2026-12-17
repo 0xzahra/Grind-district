@@ -1376,6 +1376,13 @@
       "title": "Start your lesson from the demo",
       "body": "Tap First lesson in the demo or Start the first lesson in the guide. The lesson now waits until you can see the city, so you won’t miss the opening while it loads.",
       "push": false
+    },
+    {
+      "id": "u1217-city-calendar",
+      "date": "2026-12-17",
+      "title": "Look back at the first build",
+      "body": "Open Calendar to pick a day or a date range. The archive goes back to 31 October, when work began on Grind District.",
+      "push": false
     }
   ]
 }

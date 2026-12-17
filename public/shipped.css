@@ -1,0 +1,84 @@
+/* The release archive uses the city guide palette and theme. */
+main { padding: clamp(18px,3vw,30px) 0 32px }
+main button:not(.btn) { border:0; background:none; padding:0; font-size:14px; font-weight:680; min-height:44px }
+main svg { width:20px; height:20px; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; fill:none; flex-shrink:0 }
+.mast, .origin, .results-bar, .month-line { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0 12px }
+h1 { margin:0; font-size:clamp(30px,7vw,44px) }
+.origin { margin:4px 0 12px; color:var(--sub) }
+#first, #latest, #copy, #all { display:inline-flex; align-items:center; gap:7px }
+#first::after, #latest::after { content:''; display:block; border:solid currentColor; border-width:1.6px 1.6px 0 0; transform:rotate(45deg); width:5px; height:5px; margin-right:2px }
+#latest, #all { color:var(--gold) }
+main button:not(.btn):not(:disabled):hover { color:var(--ink) }
+#picker { border-radius:18px; border:1px solid var(--line); background:var(--surface); box-shadow:0 2px 3px #101b1506; scroll-margin-top:16px }
+main summary { min-height:56px; font-size:clamp(15px,1.7vw,17px); line-height:1.3; letter-spacing:-.015em; gap:9px; padding:14px 0; flex-wrap:wrap }
+main summary::after, main details[open]>summary::after { content:''; border:solid currentColor; border-width:0 1.7px 1.7px 0; width:7px; height:7px; margin:-3px 3px 0 4px; color:var(--sub); transform:rotate(45deg) }
+main details[open]>summary::after { transform:rotate(225deg); margin-top:4px }
+#picker>summary { padding:12px 15px; border-radius:18px }
+#picker>summary svg { color:var(--gold) }
+#span { margin-inline-start:auto; color:var(--sub); font-variant-numeric:tabular-nums; font-size:14px; font-weight:540 }
+#picker[open] { padding-bottom:0 }
+.chooser { display:grid; grid-template-columns:minmax(0,1fr); border-top:1px solid var(--line); padding:10px 16px 18px; gap:15px }
+.chooser h2 { font-size:16px; line-height:1.35; letter-spacing:-.018em; margin:0 }
+.month-line button { width:44px; display:grid; place-items:center; border-radius:50% }
+.week, #days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:2px }
+.week { text-align:center; font-size:12px; color:var(--sub); padding:7px 0; font-weight:640 }
+#days button { font-size:15px; font-weight:680; position:relative; font-variant-numeric:tabular-nums; border-radius:11px; min-height:40px }
+#days button[disabled] { opacity:.5; font-weight:450 }
+#days button:not([disabled]) { background:color-mix(in srgb,var(--green) 12%,transparent) }
+#days button.inside, #days button:not([disabled]):hover, .month-line button:not([disabled]):hover { background:color-mix(in srgb,var(--green) 23%,transparent) }
+#days button[aria-pressed=true] { background:var(--ink); color:var(--paper) }
+#days button:not([disabled])::after { content:''; position:absolute; width:4px; height:4px; border-radius:50%; bottom:4px; left:calc(50% - 2px); background:var(--green) }
+#days button[aria-pressed=true]::after { background:currentColor }
+.key { margin:9px 0 0; font-size:13px }
+#range { border-top:1px solid var(--line); padding-top:15px; min-width:0 }
+.bounds { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:10px }
+.bounds label { color:var(--sub); font-size:13px; font-weight:660; min-width:0 }
+.bounds input { display:block; margin-top:4px; min-width:0; width:100%; height:46px; color:var(--ink); font:inherit; font-size:15px; font-weight:560; border:1px solid var(--line); border-radius:10px; background:var(--paper); padding:0 7px; text-align:left }
+.bounds input::-webkit-date-and-time-value { text-align:left }
+#range-error { margin:8px 0 0; font-size:14px }
+#range .actions { margin-top:14px }
+.results-bar { padding:8px 0; gap:0 10px }
+#count { font-size:14px; font-weight:540; margin:0 auto 0 0 }
+#copy svg { width:16px; height:16px }
+#list { margin-top:0 }
+.issue { scroll-margin-top:10px }
+.issue time { font-variant-numeric:tabular-nums }
+.issue summary { min-height:62px; letter-spacing:-.02em; font-size:clamp(16px,2.1vw,19px) }
+.badge { margin-left:auto; font-size:13px; font-weight:540; color:var(--sub); letter-spacing:0 }
+.issue[open] { padding:0 0 18px }
+.issue[open]>summary { position:sticky; top:0; z-index:1; background:var(--paper); color:var(--gold); min-height:54px }
+.issue[open]>summary .badge { color:var(--gold) }
+.notes { border-radius:0 14px 14px 0; border-left:3px solid var(--green); padding:15px 16px; background:color-mix(in srgb,var(--surface) 85%,transparent) }
+.item h3 { margin:0 0 4px; line-height:1.35; font-size:clamp(16px,2vw,19px); letter-spacing:-.018em }
+.item p { margin-top:0; font-weight:440; line-height:1.52; font-size:clamp(14px,1.75vw,16px); max-width:70ch }
+.item+.item, .notes div:not([hidden]) { margin-top:13px; padding-top:13px; border-top:1px solid var(--line) }
+.notes .expand { color:var(--gold); margin:3px 0 -8px; display:flex; align-items:center; gap:9px }
+.expand::after { content:'+'; font-weight:500; font-size:20px }
+.expand[aria-expanded=true]::after { content:'−' }
+.empty { padding:18px 0; border-top:1px solid var(--line) }
+.err + .btn { margin-top:12px }
+@media (min-width:720px) {
+  .chooser { grid-template-columns:1fr 1fr; padding:14px 24px 22px; gap:28px }
+  #range { border-top:0; border-left:1px solid var(--line); padding:14px 0 0 24px }
+  .bounds { grid-template-columns:1fr; gap:14px }
+  .notes { padding:19px 24px }
+  #days button { min-height:44px }
+}
+@media (max-width:375px) {
+  .chooser { padding:8px 10px 15px }
+  #picker>summary { padding:10px; gap:6px; font-size:14px }
+  #picker>summary svg { width:18px }
+  #span, #copy, #count, #all, .badge { font-size:12px }
+  .bounds input { padding:0 3px; font-size:13px }
+  .results-bar { gap:0 6px }
+  .issue summary { gap:6px; font-size:15px }
+  .notes { padding:12px }
+  h1 { font-size:28px }
+}
+@media (max-width:345px) {
+  .bounds { grid-template-columns:1fr }
+  .bounds input { font-size:16px; padding:0 10px }
+}
+@media (prefers-reduced-motion:no-preference) {
+  main summary::after { transition:transform .16s ease }
+}
