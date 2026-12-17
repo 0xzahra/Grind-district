@@ -1307,6 +1307,13 @@
       "body": "Dark fabrics and faces are easier to see in the wardrobe. If one photo fails, the city view is no longer left pointing at the failed photo.",
       "go": "panel:boutique",
       "push": false
+    },
+    {
+      "id": "u1217-earned-skills",
+      "title": "Your CV shows what you passed",
+      "body": "Your first two lessons stay on your printable CV until you finish their module. The Skills section only appears when you have completed work to show.",
+      "go": "panel:profile",
+      "push": false
     }
   ]
 }

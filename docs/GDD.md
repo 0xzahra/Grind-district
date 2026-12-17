@@ -2,11 +2,13 @@
 
 <h1 align="center">Grind District: Game Design Document</h1>
 
-<p align="center"><b>Version 3.4.4 · 17 December 2026</b><br>
+<p align="center"><b>Version 3.4.5 · 17 December 2026</b><br>
 City · Career · Skills · CV<br>
 <a href="https://www.grinddistrict.app">www.grinddistrict.app</a> · free, in the browser, phone or desktop</p>
 
 **Changelog**
+
+- **3.4.5 · 17 December 2026 · lesson-art.** Printable profiles list skills only for passed lessons and completed modules. The first two short lessons stay visible until their module is complete. Optional lessons are not lost on module completion. Simulated roles and practice tracks are labelled as such.
 
 - **3.4.4 · 17 December 2026 · lesson-art.** Clothing previews in the Boutique use the same sRGB output as jewellery. An interrupted thumbnail read restores the shared city renderer and releases the failed photo buffer before the next outfit.
 

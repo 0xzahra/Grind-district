@@ -7,6 +7,7 @@ register('data:text/javascript,' + encodeURIComponent(
 const store = new Map<string, string>()
 class Node {
   dataset: Record<string,string> = {}
+  className = ''
   textContent = ''
   children: Node[] = []
   append(...items: Node[]) { this.children.push(...items) }
@@ -23,16 +24,35 @@ const paper = () => (renderCvPaper() as unknown as Node).all()
 const guest = getSave()
 guest.username = 'guest'
 const first = () => paper().filter(n=>n.dataset.course==='internet')
+const chips = () => paper().filter(n=>n.className === 'cv-chip').map(n=>n.textContent)
+const noUnrelatedSkills = () => assert.ok(!paper().some(n=>/wallet security|online safety/i.test(n.textContent)))
 assert.equal(first().length,0)
+assert.deepEqual(chips(),[])
+noUnrelatedSkills()
 guest.skills.internet = {passed:true,tries:1}
 assert.equal(first().length,1)
 assert.ok(first()[0]!.all().some(n=>n.textContent.includes('Guest completion')))
 assert.ok(!paper().some(n=>n.textContent.includes('@guest')))
 assert.ok(!paper().some(n=>n.textContent.includes('Verified')))
+assert.deepEqual(chips(),['Internet basics'])
+noUnrelatedSkills()
+guest.skills.money = {passed:true,tries:1}
+assert.equal(first().length,1)
+assert.ok(paper().some(n=>n.dataset.course==='money'))
+assert.deepEqual(chips(),['Internet basics','Money basics'])
+noUnrelatedSkills()
+guest.skills.webEras = {passed:true,tries:1}
+assert.equal(first().length,0) // rolled into the completed module
+assert.ok(chips().includes('Internet and Web3 fundamentals'))
+noUnrelatedSkills()
+delete guest.skills.money
+delete guest.skills.webEras
 store.set('gd.privy.username','learner')
 store.set('gd.privy.userId','fixture')
 guest.username = 'learner'
 assert.ok(paper().some(n=>n.textContent.includes('@learner')))
 assert.ok(!paper().some(n=>n.textContent.includes('Guest completion')))
 assert.equal(first().length,1)
-console.log('Guest proof: first course once on paper; no phantom @guest handle, unearned verification or network.')
+assert.deepEqual(chips(),['Internet basics'])
+noUnrelatedSkills()
+console.log('CV: no empty-save tags, only earned skills, two short courses retained until module completion; account isolation, no unearned verification or network.')
