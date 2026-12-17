@@ -1,0 +1,62 @@
+/* Kitchen art is the target. Preserve the existing five-station desktop grid. */
+#mg-shift .mg-head {
+  position:sticky; top:0; z-index:4; box-sizing:border-box; padding:5px 8px;
+  border-radius:12px; background:#0b2118; box-shadow:0 5px 12px #06100a66;
+}
+#mg-shift .mg-quit { min-height:44px; }
+#mg-shift .mg-guide {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; gap:5px 12px;
+  background:#122b20; border:1px solid #2b5340; border-radius:14px; padding:9px;
+}
+#mg-shift .mg-next { margin:0; align-self:center; color:#e8fff2; font-weight:700; font-size:14px; }
+#mg-shift .mg-next-go { min-height:44px; padding:5px 9px; color:#e4f5ec; font-size:12px; }
+#mg-shift .mg-next-go[hidden], #mg-shift .mg-hit[hidden], #mg-shift .mg-secondary[hidden] { display:none!important; }
+#mg-shift .mg-station-keys { grid-column:1/-1; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px }
+#mg-shift .mg-station-key {
+  box-sizing:border-box; min-width:0; min-height:44px; padding:4px; border:1px solid #416553; border-radius:9px;
+  background:#172c22; color:#e7f2eb; font:700 13px/1.2 Inter,system-ui,sans-serif; touch-action:manipulation;
+}
+#mg-shift .mg-station-key.mg-need:not([aria-pressed=true]) { border-color:#e3bc70;color:#ffe3a3; }
+#mg-shift .mg-station-key[aria-pressed=true] { background:#aeeccd; color:#08331f; border-color:#62d89a; }
+#mg-shift .mg-st-l { min-height:0; flex-wrap:wrap; gap:2px 7px; padding:3px 5px; }
+#mg-shift .mg-st-l b { white-space:normal; }
+#mg-shift .mg-note { color:#b8d2c5; }
+#mg-shift .mg-stage { position:relative; overflow:hidden; isolation:isolate; border:1px solid #3f6251; border-radius:12px; }
+#mg-shift .mg-cv { display:block; width:100%; height:auto; pointer-events:none; }
+#mg-shift .mg-pad { position:absolute; inset:0; display:grid; grid-template-columns:minmax(0,1fr); gap:1px; }
+#mg-shift .mg-pad.mg-triple { grid-template-columns:repeat(3,minmax(0,1fr)); }
+#mg-shift .mg-pad.mg-pick { grid-template-columns:40% 20% 40%; }
+#mg-shift .mg-pad[data-drink=cold]:not(.mg-pick) { grid-template-columns:46% 1fr; }
+#mg-shift .mg-pad[data-drink=smoothie]:not(.mg-pick) { grid-template-columns:30% 40% 30%; }
+#mg-shift .mg-pad[data-drink=smoothie]:not(.mg-pick) .mg-hit { grid-column:2; }
+#mg-shift .mg-pad[data-drink=boba]:not(.mg-pick) { grid-template-columns:54% 46%; }
+#mg-shift .mg-pad[data-drink=boba]:not(.mg-pick) .mg-hit { grid-column:2; }
+#mg-shift .mg-pad button.mg-hit {
+  display:flex; align-items:flex-end; justify-content:center; width:100%; height:100%; min-width:0; min-height:44px;
+  text-align:center; padding:0 3px 7px; margin:0; border:1px solid transparent; border-radius:10px;
+  background:linear-gradient(180deg,transparent 71%,#082619ed 91%); color:#f2fff8;
+  font:750 13px/1.15 Inter,system-ui,sans-serif; cursor:pointer; text-shadow:0 1px 2px #06120c;
+  touch-action:manipulation; -webkit-user-select:none; user-select:none;
+}
+#mg-shift .mg-pad button.mg-hit:active { background:linear-gradient(180deg,#a3f0b533 35%,#092a1dec 90%); }
+#mg-shift .mg-pad button.mg-hit.mg-tap-now {
+  border-color:#6fffb1; background:linear-gradient(180deg,#66eba52b 45%,#0c6037f5 86%);
+}
+#mg-shift :is(.mg-hit,.mg-station-key,.mg-next-go,.mg-quit,.mg-secondary):focus-visible {
+  outline:2px solid #ffe39a; outline-offset:-3px;
+}
+#mg-shift .mg-secondary { min-height:44px; white-space:normal; color:#f4fff9; touch-action:manipulation; }
+#mg-shift .mg-row:empty { display:none; }
+#mg-shift .mg-serves .mg-sv { min-height:44px; touch-action:manipulation; }
+@media(max-width:640px) {
+  #mg-shift .mg-stations { grid-template-columns:minmax(0,1fr); }
+  #mg-shift .mg-st:not(.mg-active) { display:none; }
+  #mg-shift .mg-title b { font-size:15px; }
+  #mg-shift .mg-head { grid-template-columns:auto minmax(0,1fr) auto auto; gap:6px; }
+  #mg-shift .mg-mark { width:30px; height:30px; }
+  #mg-shift .mg-clock { min-width:0; font-size:16px; padding:6px; }
+  #mg-shift .mg-till { grid-row:2; grid-column:2/-1; font-size:12px; }
+  #mg-shift .mg-counter { max-height:180px; object-fit:fill; }
+  #mg-shift .mg-station-key { font-size:11px; }
+  #mg-shift .mg-pad button.mg-hit { font-size:12px; }
+}

@@ -3,6 +3,7 @@
 // Outside: traffic, birds or crickets, chatter, wind in leaves, footsteps, horns, a rare dog or siren, rain.
 // Inside: café room tone, AC hum, footsteps, kitchen clinks, and the street faintly through the walls.
 import { musicDucked } from './music.ts'
+import { vehicleBed, vehiclePassing } from './vehicleAudio.ts'
 import type { Soundscape } from './soundscape.ts'
 
 const PREF = 'grind-district-ambient', LEVEL = 'grind-district-ambient-volume'
@@ -46,6 +47,14 @@ const storedVolume = Number(read(LEVEL) ?? '55')
 let volume = Number.isFinite(storedVolume) ? Math.max(0, Math.min(100, storedVolume)) : 55
 
 export function ambientState() { return { wanted, active, volume, message, indoors } }
+
+const levelListeners = new Set<() => void>()
+/** Notifies separate City-sound sources even while a settings panel pauses the 3D update loop. */
+export function onAmbientLevelChange(listener: () => void): () => void {
+  levelListeners.add(listener)
+  return () => { levelListeners.delete(listener) }
+}
+const notifyLevel = () => { for (const listener of levelListeners) listener() }
 
 function clearTimers(): void {
   for (const id of timers) window.clearTimeout(id)
@@ -112,8 +121,8 @@ function applyCrossfade(seconds = 1.1): void {
     ramp(stepInG, 0.0001, seconds)
     ramp(kitchenG, 0.0001, seconds)
     ramp(windG, 0.35 * k, seconds)
-    ramp(trafficG, (0.45 + 0.2 * plazaNear) * k, seconds)
-    ramp(passG, scape ? 0.3 : 0.55, seconds)
+    ramp(trafficG, vehicleBed(plazaNear, !!scape), seconds)
+    ramp(passG, vehiclePassing(!!scape), seconds)
     ramp(voiceG, (0.28 + 0.2 * plazaNear) * k, seconds)
     ramp(hornG, scape ? 0.0001 : 0.4, seconds)
     ramp(stepOutG, scape ? 0.25 : 0.5, seconds)
@@ -124,6 +133,7 @@ export function setAmbientVolume(value: number): void {
   volume = Number.isFinite(value) ? Math.max(0, Math.min(100, value)) : 55
   write(LEVEL, String(volume))
   applyCrossfade(0.25)
+  notifyLevel()
 }
 
 export function setAmbientPlace(inside: boolean, distFromPlaza = 20): void {
@@ -422,10 +432,10 @@ function buildGraph(ctx: AudioContext): void {
   // Distant traffic bed — rumble only
   {
     // A city hum: tyre roar and engines a block away, sitting in the range a phone speaker plays.
-    const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 420; f.Q.value = 0.6
-    const g = ctx.createGain(); g.gain.value = 1.1
+    const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 240; f.Q.value = 0.55
+    const g = ctx.createGain(); g.gain.value = 0.8
     const lfo = ctx.createOscillator(); const lg = ctx.createGain()
-    lfo.frequency.value = 0.07; lg.gain.value = 120
+    lfo.frequency.value = 0.07; lg.gain.value = 30
     lfo.connect(lg); lg.connect(f.frequency); lfo.start()
     loopNoise(ctx, 'pink', 4, g, f)
     g.connect(trafficG)
@@ -444,6 +454,7 @@ export async function setAmbientEnabled(on: boolean): Promise<void> {
   const attempt = ++generation
   wanted = on
   write(PREF, on ? 'on' : 'off')
+  notifyLevel()
   if (!on) {
     active = false
     clearTimers()
