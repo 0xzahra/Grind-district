@@ -1,7 +1,7 @@
 import { COURSES } from './courses.ts'
 import { step as journeyStep } from './journey.ts'
 import { GUIDE } from './guide.ts'
-import { SKILL_META } from './logic.ts'
+import { lessonDisplayTitle } from './lessonDisplayTitle.ts'
 import { signUp } from './state.ts'
 import { AGENT_EXPLAINER } from './agentPrompt.ts'
 
@@ -96,7 +96,7 @@ function pageBody(page: Page): { title: string; body: HTMLElement } {
       body.append(
         copy('Each course is a short reading and four exercises. Miss one and the hall tells you which idea to reread. A pass files itself. There is nothing to buy.'),
         list(COURSES.map((course) => ({
-          title: `${SKILL_META[course.id].title} · ${course.minutes}`,
+          title: `${lessonDisplayTitle(course.id)} · ${course.minutes}`,
           text: course.paragraphs[0] ?? '',
         }))),
       )

@@ -9,7 +9,8 @@ import { step as journeyStep } from './journey.ts'
 import { createDriveUi, nearestRoad, planRoute } from './drive.ts'
 import { talkGestures, sayLine } from './gestures.ts'
 import { createGarden } from './cityGrowth.ts'
-import { RANKS, RANK_START, SKILL_ORDER, SKILL_META, todayTasks } from './logic.ts'
+import { RANKS, RANK_START, SKILL_ORDER, todayTasks } from './logic.ts'
+import { lessonDisplayTitle } from './lessonDisplayTitle.ts'
 import { gameWalletChip } from './privyWallet.ts'
 import { nearWalletChip } from './nearWallet.ts'
 import { openFriends } from './messages.ts'
@@ -1901,7 +1902,7 @@ const apiAgents = createRemoteAgents(scene)
     const t = document.getElementById('cc-learn-title'), sub = document.getElementById('cc-learn-sub')
     const nextId = nextMission()
     if (!passed.length) { learnGo = 'mentor'; if (t) t.textContent = 'Learn at Campus'; if (sub) sub.textContent = translate('How the internet works') }
-    else if (nextId) { learnGo = `course:${nextId}`; if (t) t.textContent = `Next lesson: ${SKILL_META[nextId].title}`; if (sub) sub.textContent = `${passed.length} passed · each one adds a certificate to your CV` }
+    else if (nextId) { learnGo = `course:${nextId}`; if (t) t.textContent = `Next lesson: ${lessonDisplayTitle(nextId)}`; if (sub) sub.textContent = `${passed.length} passed · each one adds a certificate to your CV` }
     else { learnGo = 'panel:profile'; if (t) t.textContent = 'Every course passed'; if (sub) sub.textContent = 'Your CV and certificates' }
     // Every key shows from the start (Boutique, Trade and Seasons used to wait for the first lesson), and the
     // Learn card is gone from the menu: the Next step pill and Campus lead to lessons.
@@ -3461,7 +3462,7 @@ const apiAgents = createRemoteAgents(scene)
       // the sky it flooded the whole screen at dusk.
       post.setNight(1 - THREE.MathUtils.smoothstep(sunUp, -0.12, 0.04))
       // Ease everything with the same curve: env map and exposure fall away after dusk.
-      scene.environmentIntensity = 0.5 * (1 - nightLevel) + 0.07 * nightLevel
+      scene.environmentIntensity = interiors.reflectionOverride ?? (0.5 * (1 - nightLevel) + 0.07 * nightLevel)
       // Night: let the street lamps do the lighting (deeper blue between the warm pools).
       warmAmbient.intensity = 0.3 * (1 - nightLevel) + 0.035 * nightLevel
       renderer.toneMappingExposure = THREE.MathUtils.lerp(0.84, 0.8, nightLevel) // Neutral mapping: normal daylight, not washed out

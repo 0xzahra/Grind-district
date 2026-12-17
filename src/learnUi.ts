@@ -4,6 +4,7 @@ import { lessonStreak, welcomeBack } from './lessonStreak.ts'
 import { COURSES } from './courses.ts'
 import { getSave } from './state.ts'
 import { RANKS, SKILL_META, type SkillId } from './logic.ts'
+import { lessonDisplayTitle } from './lessonDisplayTitle.ts'
 import { openCertificate } from './certs.ts'
 import { courseArt } from './courseArt.ts'
 import { PATH_LESSONS, WORLDS, worldOpen, worldDone, lockReason, worldLockText, nextMission, badges, scamShield } from './worlds.ts'
@@ -76,7 +77,7 @@ export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () =>
   if (nextCourse) {
     const card = h('button', 'lx-continue lx-feature')
     card.type = 'button'
-    const title = SKILL_META[nextCourse.id].title
+    const title = lessonDisplayTitle(nextCourse.id)
     const label = h('span', 'lx-feature-copy')
     label.append(h('small', '', done ? 'Next certificate' : 'First certificate'),
       h('b', '', title), h('span', 'lx-time', nextCourse.minutes + ' · ' + nextCourse.questions.length + ' decisions'),
@@ -142,7 +143,7 @@ export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () =>
       // A world header explains its lock. For an open world, show any remaining requirement on the card.
       const level = boss ? `Final check${ok ? ' · ✓ Passed' : ''}` : ok ? '✓ Done' : ''
       if (level) body.append(h('small', 'lx-level', level))
-      body.append(h('b', '', SKILL_META[id].title), h('span', 'lx-count', lock && open ? lock : c.minutes + ' · ' + c.questions.length + ' decisions'))
+      body.append(h('b', '', lessonDisplayTitle(id)), h('span', 'lx-count', lock && open ? lock : c.minutes + ' · ' + c.questions.length + ' decisions'))
       card.append(courseArt(id), body)
       card.onclick = () => { if (!lock) onCourse(id) }
       target.append(card)
