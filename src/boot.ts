@@ -15,6 +15,7 @@ import { chooseAge } from './playControls.ts'
 import { mountMenu, hasAccountSession } from './menu.ts'
 import { mountEntry } from './entry.ts'
 import { loadSave } from './state.ts'
+import { watchStarterReceipt } from './starterReceipt.ts'
 import { startTracking } from './track.ts'
 import { startJourney, step } from './journey.ts'
 import { watchUpdates } from './update.ts'
@@ -296,6 +297,7 @@ window.addEventListener('gd-enter-city', () => {
   void begin()
 })
 
+watchStarterReceipt()
 loadSave(window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 900 ? 'low' : 'medium')
 startJourney()
 startTracking()

@@ -6835,6 +6835,19 @@ html body #sheet .lx-grid { gap: 8px; row-gap: 10px; }
 
 body:has(#login-dlg) #entry { visibility: hidden; }
 #login-dlg.wallet-dlg { background: rgba(12, 18, 19, .97) !important; }
+#login-dlg #creator-starter {
+  white-space: pre-line;
+  color: #aff1cd !important;
+  font-weight: 600;
+  font-size: 13px !important;
+}
+html body #nav.cc #cc-status #cc-starter {
+  grid-column: 1 / -1;
+  white-space: pre-line;
+  color: var(--city-accent) !important;
+  opacity: 1 !important;
+  font-weight: 600;
+}
 #login-dlg .login-wordmark {
   display: grid;
   place-items: center;

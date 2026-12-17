@@ -1,13 +1,13 @@
 /* One local palette across the reader, syllabus, mentor and practice desk.
    Keep these tokens out of the city, HUD, profile and unrelated dialogs. */
-:where(.studio,.sheet-card:has(.studio,.gd-guide-rail + .lx),.gd-coach,.gd-guide-rail,.gd-lab,.gd-ai,.gd-nft){
+:where(.studio,.sheet-card:has(.studio,.gd-guide-rail + .lx),.gd-coach,.gd-guide-rail,.gd-lab,.gd-ai,.gd-nft,.gd-people){
   --study-display: Georgia, 'Times New Roman', serif;
   --study-sans: 'Inter Variable', system-ui, sans-serif;
   --study-page:#101814; --study-ink:#f4efe3; --study-muted:#bec8be; --study-rule:#36473e;
   --study-tint:#1a2922; --study-lift:#25392f; --study-green:#a9d3bb; --study-gold:#e3bd78;
   --study-action:#afd4bc; --study-on-action:#0b2b20; --study-track:#495d52;
 }
-html[data-ui=light] :where(.studio,.sheet-card:has(.studio,.gd-guide-rail + .lx),.gd-coach,.gd-guide-rail,.gd-lab,.gd-ai,.gd-nft){
+html[data-ui=light] :where(.studio,.sheet-card:has(.studio,.gd-guide-rail + .lx),.gd-coach,.gd-guide-rail,.gd-lab,.gd-ai,.gd-nft,.gd-people){
   --study-page:#faf7ef; --study-ink:#172d24; --study-muted:#485b51; --study-rule:#c9d3c8;
   --study-tint:#edf1e7; --study-lift:#dce8da; --study-green:#11583c; --study-gold:#815413;
   --study-action:#135a41; --study-on-action:#fffdf4; --study-track:#adc0b1;

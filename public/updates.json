@@ -1438,6 +1438,27 @@
       "body": "Open Tools in NFT basics or Agents to practise releasing art with Zahra or reviewing AI responses. Both workshops are also in Playground. In Trading & DeFi, try a thinner market and open “What changed?” to see how your order filled. Nothing is bought, sold or sent.",
       "go": "panel:learn",
       "push": false
+    },
+    {
+      "id": "u1217-people-and-starter",
+      "date": "2026-12-17",
+      "title": "Practise conversations and see your starter credit",
+      "body": "Open Human Interactions in Playground, or in Tools during Listening, Conversation or Public Speaking. Try a reply and see how it changes the conversation. New players can see their confirmed one-time $1,000 play-money credit in Wallet.",
+      "push": false
+    },
+    {
+      "id": "u1217-city-devices",
+      "date": "2026-12-17",
+      "title": "Open your city apps on Phone or Desktop",
+      "body": "Choose Phone or Desktop in Control Centre. Both show the same game apps and use the same progress. If you own a phone or computer in the city, you can also open it under Gadgets. Main city, lesson and Playground buttons now look like raised keys and press in when tapped.",
+      "push": false
+    },
+    {
+      "id": "u1217-city-link-card",
+      "date": "2026-12-17",
+      "title": "A clearer preview when you share Grind District",
+      "body": "The new share card shows the city plaza and is easier to read at chat size. You can start free without a wallet and practise with play money.",
+      "push": false
     }
   ]
 }

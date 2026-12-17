@@ -48,7 +48,7 @@ export default defineConfig({
           return !match || clips.has(match[1])
         } })
         // Files copied from public/ do not pass through transformIndexHtml.
-        for (const name of ['demo.html', 'how-it-works.html']) {
+        for (const name of ['demo.html', 'how-it-works.html', 'certificates.html', 'shipped.html', 'vs-courses.html']) {
           const page = resolve(dir, name)
           writeFileSync(page, previewLinks(readFileSync(page, 'utf8')))
         }

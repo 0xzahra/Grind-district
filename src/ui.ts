@@ -60,6 +60,7 @@ import { lookShot, newShootBatch, type Frame } from './lookShots.ts'
 import type { Extras, HumanModel, Look } from './humans.ts'
 import { HOUSES, type HouseId } from './houses.ts'
 import { languagePicker } from './i18n.ts'
+import { mountDeviceLaunchers } from './deviceLauncher.ts'
 import { renderCalendar } from './calendar.ts'
 import { prayerNodes } from './prayer.ts'
 import { speak, stopSpeaking } from './speech.ts'
@@ -475,6 +476,8 @@ export function mountUi(
     document.body.classList.remove('sheet-open')
     if (was === 'intro') dismissIntro()
   }
+
+  const deviceButton = mountDeviceLaunchers(close)
 
   const frame = (title: string, body: HTMLElement): HTMLElement => {
     const card = document.createElement('div')
@@ -1268,6 +1271,7 @@ export function mountUi(
       head.append(nm, tag)
       const acts = document.createElement('div'); acts.className = 'gadget-acts'
       if (!owned) acts.append(button(`Buy · ${money(v.price)}`, 'ghost', () => { const outcome = buyVehicle(v.id); hooks.onStyle(); finish(outcome.message); open('gadgets') }))
+      else if (v.kind === 'phone' || v.kind === 'laptop') acts.append(deviceButton(v.kind === 'phone' ? 'phone' : 'desktop'))
       else if (WEARABLE.has(v.id)) {
         const on = wornGadgets().includes(v.id)
         acts.append(button(on ? `Take off the ${v.label.toLowerCase()}` : `Wear the ${v.label.toLowerCase()}`, on ? 'ghost' : 'primary', () => { setGadgetWorn(v.id, !on); hooks.onStyle(); finish(on ? `${v.label} off.` : `${v.label} on. You can see it on your character.`); open('gadgets') }))

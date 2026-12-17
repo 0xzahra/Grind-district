@@ -1,0 +1,175 @@
+/* Keep the existing full menu available. Its new keys are views, not shop items. */
+@layer cityPreferences {
+  #nav.cc .cc-grid .gd-device-row {
+    grid-column: 1/-1; order: -1; display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 2px; border-radius: 15px; padding: 3px; margin-block: 2px;
+    background: var(--city-panel); border: 1px solid var(--city-stroke);
+  }
+  #nav.cc .cc-grid .gd-device-row button {
+    display: flex!important; gap: 7px; min-width: 0!important; min-height: 44px!important;
+    align-items: center; justify-content: center; font: 650 14px/1.2 var(--cc-type)!important;
+    padding: 5px!important; border: 0!important; background: transparent!important;
+    color: var(--city-ink)!important; border-radius: 12px!important; box-shadow: none!important;
+    overflow-wrap: anywhere;
+  }
+  #nav.cc .cc-grid .gd-device-row button:is(:hover,:focus-visible,:active) { background: var(--city-key)!important }
+  #nav.cc .cc-grid .gd-device-row svg {
+    width: 22px!important; height: 22px!important; flex: none;
+    stroke: var(--city-accent)!important; fill: none!important; stroke-width: 1.7;
+    stroke-linejoin: round; stroke-linecap: round;
+  }
+}
+
+/* Original District wallpaper: overlapping, fine-edged dunes. No image downloads. */
+dialog.gd-device {
+  --ink: #f6fcf6; --glass: #081e28a8; --line: #d1ffeb3b; --accent: #bef6d7;
+  --wall: #0a2430; --sky: #216258; --crest: #ceefb973; --dune: #164e43; --shade: #0a202c;
+  --side: max(7px,env(safe-area-inset-left),env(safe-area-inset-right));
+  --top: max(7px,env(safe-area-inset-top),env(safe-area-inset-bottom));
+  --icon: clamp(41px, 6.6dvh, 53px); --gap: clamp(5px, 1.5dvh, 14px);
+  color-scheme: dark; font: 500 14px/1.25 'Inter Variable', system-ui, sans-serif;
+  position: fixed; inset: 0; margin: auto; overflow: hidden; padding: 0;
+  width: 388px; height: 716px;
+  max-width: calc(100vw - 2 * var(--side)); max-height: calc(100dvh - 2 * var(--top));
+  border: 4px solid #172723; border-radius: 40px;
+  box-shadow: 0 0 0 1px #b5c1b9, 0 0 0 3px #30433a, 0 32px 84px #020d16aa;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse 125% 86% at 113% 112%, var(--shade) 29%, transparent 74%),
+    radial-gradient(ellipse 134% 76% at 128% 98%, var(--dune) 67%, var(--crest) 70%, transparent 70.4%),
+    radial-gradient(ellipse 114% 86% at -11% 106%, var(--wall) 53%, var(--dune) 73%, var(--crest) 76%, transparent 76.4%),
+    radial-gradient(ellipse 106% 80% at 19% 50%, var(--sky), transparent 81%), var(--wall);
+}
+html[data-ui=light] dialog.gd-device {
+  color-scheme: light; --ink: #103930; --glass: #fffff9b3; --line: #1a554e32; --accent: #114e40;
+  --wall: #e2f1de; --sky: #fff0cf; --crest: #fffff5; --dune: #9fd4c4; --shade: #96bfc4;
+  border-color: #f7f7f2; box-shadow: 0 0 0 1px #a9b7b1, 0 0 0 3px #e3e3d8, 0 32px 84px #020d16aa;
+}
+.gd-device::backdrop { background: #030e14cd }
+html:is([data-lang=ar],[data-lang=he]) :is(.gd-device,.gd-device-row) { direction: rtl }
+.gd-device[open] { display: flex; flex-direction: column }
+.gd-device button, .gd-device input {
+  background: none; color: inherit; font: inherit; margin: 0; border: 0; border-radius: 12px;
+  min-width: 0; min-height: 44px; padding: 0; box-shadow: none; text-shadow: none;
+  -webkit-text-fill-color: currentColor; white-space: normal; overflow-wrap: anywhere;
+}
+.gd-device button:focus-visible, .gd-device-find:focus-within { outline: 2px solid var(--ink); outline-offset: 1px }
+.gd-device svg {
+  width: 21px; height: 21px; flex: none; stroke: currentColor; stroke-width: 1.75;
+  stroke-linecap: round; stroke-linejoin: round; fill: none;
+}
+.gd-device-bar {
+  display: flex; align-items: center; gap: 6px; padding: 4px 12px;
+  border-bottom: 1px solid var(--line); background: var(--glass);
+}
+.gd-device-bar strong { margin-inline: 6px auto; display: flex; align-items: center; gap: 8px; overflow-wrap: anywhere }
+.gd-device-bar strong::before {
+  content: ''; display: block; width: 8px; height: 8px; flex: none; border-radius: 50%;
+  background: #13c67d; box-shadow: 0 0 0 4px #13c67d20;
+}
+.gd-device-bar .gd-device-switch { gap: 6px; padding-inline: 6px; font-size: 13px; font-weight: 650 }
+.gd-device-bar .gd-device-close { border-radius: 50%; background: var(--line); width: 44px; flex: none }
+.gd-device-body {
+  flex: 1; display: flex; flex-direction: column; gap: var(--gap); padding: var(--gap) 12px 12px;
+  min-height: 0; overflow: auto; scrollbar-width: thin; overscroll-behavior: contain; scroll-padding: 10px;
+}
+.gd-device-widget { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap) 8px; margin-inline: 6px }
+.gd-device-widget time {
+  font: 450 clamp(36px,7dvh,56px)/1 'Inter Variable', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums; letter-spacing: -.075em;
+}
+.gd-device-widget span { margin-inline-start: auto; color: var(--accent); font-size: 14px; font-weight: 650 }
+.gd-device-find {
+  display: flex; align-items: center; background: var(--glass); border: 1px solid var(--line);
+  width: 100%; padding-inline: 12px; gap: 8px; border-radius: 22px;
+}
+.gd-device-find input { width: 100%; outline: none; font-size: 16px; appearance: none }
+.gd-device-find input::placeholder { color: var(--ink); font-size: 14px; opacity: .8 }
+.gd-device-grid, .gd-device-dock {
+  display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); align-items: start;
+  justify-items: stretch; gap: var(--gap) 2px; padding: 4px;
+}
+.gd-device-empty { margin: auto; padding: 22px 8px; text-align: center }
+.gd-device-dock {
+  margin-top: auto; border-radius: 24px; background: var(--glass);
+  border: 1px solid var(--line); padding-block: 10px;
+}
+.gd-device .gd-device-app { display: flex; flex-direction: column; justify-content: start; gap: 5px; min-width: 0 }
+.gd-device-icon {
+  display: grid; position: relative; place-items: center; width: var(--icon); height: var(--icon); border-radius: 26%;
+  background: linear-gradient(155deg, var(--tone), var(--base));
+  color: #fff; border: 1px solid #ffffff70;
+  box-shadow: 0 3px 8px #06211930, inset 0 1px 1px #ffffff5c, inset 0 -2px 4px #06191824;
+}
+.gd-device-icon[data-tint=jade] { --tone: #19b280; --base: #00634f }
+.gd-device-icon[data-tint=blue] { --tone: #5cafe2; --base: #174e96 }
+.gd-device-icon[data-tint=amber] { --tone: #ffc970; --base: #c15219 }
+.gd-device-icon[data-tint=violet] { --tone: #ae8df6; --base: #5a40a2 }
+.gd-device-icon[data-tint=rose] { --tone: #fa8892; --base: #a72b54 }
+.gd-device-icon[data-tint=ink] { --tone: #617987; --base: #152939 }
+.gd-device-icon svg { width: 59%; height: 59%; stroke-width: 1.65 }
+.gd-device-icon[data-badge]::after {
+  content: attr(data-badge); position: absolute; top: -5px; inset-inline-end: -5px;
+  border-radius: 12px; padding: 2px 4px; min-width: 12px; background: #fbdfa9;
+  color: #142720; box-shadow: 0 1px 4px #143d3559; font: 750 11px/14px 'Inter Variable', system-ui, sans-serif;
+}
+.gd-device-icon[data-badge=""]::after { min-width: 8px; height: 12px; top: -3px; inset-inline-end: -3px }
+.gd-device-label { font: 650 12px/1.25 'Inter Variable', system-ui, sans-serif; text-align: center; max-width: 100% }
+.gd-device button:disabled { opacity: .5 }
+
+/* The same nodes reflow into a widescreen workspace. The dock travels to
+   the side on small touch screens rather than shrinking the app targets. */
+.gd-device[data-device=desktop] { width: 994px; height: 628px; border-radius: 22px }
+.gd-device[data-device=desktop] .gd-device-body {
+  display: grid; grid-template-columns: minmax(0,1fr) minmax(0,2fr); grid-template-rows: 1fr auto;
+  align-items: center; padding: 16px clamp(12px,3vw,40px); gap: clamp(14px,3vw,36px);
+}
+.gd-device[data-device=desktop] .gd-device-widget {
+  display: grid; gap: 12px; align-self: start; padding-top: 18px; margin: 0;
+}
+.gd-device[data-device=desktop] .gd-device-widget span { margin: 0 }
+.gd-device[data-device=desktop] .gd-device-grid { gap: 18px 8px }
+.gd-device[data-device=desktop] .gd-device-dock {
+  grid-area: 2/1/3/-1; justify-self: center; width: min(450px,100%); margin: 0; padding-inline: 12px;
+}
+@media (max-width: 675px) {
+  .gd-device[data-device=desktop] { height: 594px; --icon: clamp(40px,11vw,50px) }
+  .gd-device[data-device=desktop] .gd-device-body {
+    grid-template-columns: minmax(0,1fr) minmax(83px,21%); grid-template-rows: auto 1fr;
+    padding: 10px 5px; gap: 12px 3px; align-items: center;
+  }
+  .gd-device[data-device=desktop] .gd-device-widget { grid-column: 1/-1; display: flex; padding: 0; margin-inline: 5px }
+  .gd-device[data-device=desktop] .gd-device-grid { grid-area: 2/1; gap: var(--gap) 0; padding-inline: 0 }
+  .gd-device[data-device=desktop] .gd-device-dock { grid-area: 2/2; grid-template-columns: 1fr; padding-inline: 2px; border-radius: 20px }
+}
+@media (max-width: 355px), (max-height: 640px) {
+  dialog.gd-device { --icon: 40px; --gap: 5px }
+  .gd-device-body { padding-inline: 6px }
+  .gd-device-widget time { font-size: 34px }
+  .gd-device-label { font-size: 11px }
+  .gd-device-dock { padding-block: 6px }
+}
+@media (max-width: 355px) {
+  .gd-device[data-device=desktop] .gd-device-body { padding-inline: 3px; grid-template-columns: minmax(0,1fr) 72px; gap: 8px 2px }
+}
+@media (min-width: 500px) and (max-width: 675px) and (max-height: 445px) {
+  .gd-device[data-device=desktop] .gd-device-widget { display: flex; flex-wrap: nowrap; gap: 14px }
+  .gd-device[data-device=desktop] .gd-device-widget span { white-space: nowrap }
+  .gd-device[data-device=desktop] .gd-device-widget .gd-device-find { width: auto; margin-inline-start: auto; flex: 1 }
+}
+/* Put matches next to search instead of leaving the dock behind the touch keyboard. */
+.gd-device[data-searching] .gd-device-body {
+  display: grid; grid-template-columns: repeat(4,minmax(0,1fr));
+  grid-template-rows: auto; align-content: start; align-items: start; gap: 12px 2px;
+}
+.gd-device[data-searching] :is(.gd-device-widget,.gd-device-empty) { grid-column: 1/-1; margin: 0; padding: 0 }
+.gd-device[data-searching] .gd-device-widget :is(time,span) { display: none }
+.gd-device[data-searching] :is(.gd-device-grid,.gd-device-dock) { display: contents }
+@media (prefers-reduced-motion: no-preference) {
+  .gd-device-icon { transition: transform .15s ease }
+  .gd-device-app:active .gd-device-icon { transform: scale(.94) }
+  @media (hover:hover) {
+    .gd-device-app:hover .gd-device-icon { transform: translateY(-3px) }
+    .gd-device-bar button:hover { background: var(--line) }
+  }
+}

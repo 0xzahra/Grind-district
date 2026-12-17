@@ -144,7 +144,11 @@ export function runLab(id: Practical, standalone = false): Promise<Attempt | nul
   const leave = node('button', '', 'gd-lab-close')
   leave.title = standalone ? 'Close' : 'Leave for now'
   leave.setAttribute('aria-label', leave.title)
-  header.append(eyebrow, position, leave)
+  const guide = coachBar(coachCues.intro)
+  header.append(eyebrow, position)
+  // Keep optional Life Skills out of certificate checks and the nine scored labs.
+  if (standalone) addWorkshop(header, 'people', guide.dismiss)
+  header.append(leave)
   const headline = node('div', '', 'gd-lab-title')
   headline.append(node('h2', c.name))
   if (standalone) {
@@ -155,7 +159,6 @@ export function runLab(id: Practical, standalone = false): Promise<Attempt | nul
     }
     headline.append(select)
   }
-  const guide = coachBar(coachCues.intro)
   const modes = node('div', '', 'gd-modes')
   modes.setAttribute('role','group')
   modes.setAttribute('aria-label','Playground mode')
