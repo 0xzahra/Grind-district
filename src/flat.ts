@@ -258,6 +258,7 @@ export async function startFlat(onReady: () => void): Promise<void> {
   on('#nav-profile', () => ui.open('profile'))
   on('#nav-boutique', () => ui.open('boutique'))
   on('#nav-trade', () => ui.open('trade'))
+  on('#nav-hub', () => window.dispatchEvent(new CustomEvent('gd:follow', { detail: 'roles' })))
   on('#nav-city', () => ui.open('city'))
   on('#go-home', () => travelFlat('Your house', true))
   cityMentor(true)

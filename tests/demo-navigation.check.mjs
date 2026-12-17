@@ -19,7 +19,8 @@ assert.match(demo, /id="spot"/)
 assert.doesNotMatch(demo, /<form|<input|<iframe/)
 assert.doesNotMatch(replay, /fetch\(|postMessage|setItem|<form/)
 const shots = [...replay.matchAll(/^    \['([a-z]+)', (?:\[([0-9,]+)\]|null),/gm)]
-assert.deepEqual(shots.map(m => m[1]), ['enter','path','walk','walk','menu','map','campus','proof','signup','signup','explore','travel','floor'])
+const chapters = ['enter','path','walk','lesson','mentor','practice','creator','proof','cv']
+assert.deepEqual(shots.map(m => m[1]), chapters)
 for (const [, file, box] of shots) {
   const bytes = readFileSync('public/demo/replay-' + file + '.webp')
   assert.equal(bytes.toString('ascii', 8, 12), 'WEBP')
@@ -27,7 +28,14 @@ for (const [, file, box] of shots) {
   const [x,y,w,h] = box.split(',').map(Number)
   assert.ok(x >= 0 && y >= 0 && x+w <= 390 && y+h <= 844 && w > 0 && h > 0, file)
 }
-for (const m of guide.matchAll(/href="\/demo#(\d+)"/g)) assert.ok(shots[Number(m[1])-1])
+for (const m of guide.matchAll(/href="\/demo#([a-z]+)"/g)) assert.ok(chapters.includes(m[1]),m[1])
+assert.match(guide, /Web3 experience doesn’t decide how you practise/)
+assert.match(guide, /Open private role finder/)
+assert.match(guide, /doesn’t upload, save or share the excerpt/)
+assert.match(guide, /Minting a non-transferable copy on Base is optional/)
+const howTo = JSON.parse(guide.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1])
+assert.equal(howTo['@graph'][0].step.length,5)
+assert.match(howTo['@graph'][0].step[3].text,/Chart Lab/)
 console.log('Replay passed: all game captures, in-bounds highlights, no live inputs and guide links.')
 const game = readFileSync('src/main.ts', 'utf8')
 assert.match(game,/if \(guidedCity\) throw new Error\('WebGL 2/)

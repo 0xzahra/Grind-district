@@ -2,7 +2,7 @@ import { practical, type Attempt } from '../api/_practice.ts'
 import { runLab } from './practiceLab.ts'
 import { controlsSetting, setUiLight } from './playControls.ts'
 import { settingsGroup, settingsRow, rememberSettings } from './settingsPanel.ts'
-import { aboutCity, founderLinks } from './about.ts'
+import { aboutGame, founderLinks } from './about.ts'
 import { browseWardrobe, wardrobeView, pieceDetails, type Collection } from './boutiqueGrid.ts'
 import { itemPic } from './itemPics.ts'
 import { GLYPH as RANK_GLYPH } from './walletRanks.ts'
@@ -1671,7 +1671,7 @@ export function mountUi(
       settingsGroup('support', 'Support', ['About', 'Portfolio', 'Tips'],
         support,
         ...(NEAR_ENABLED ? [hunt, para('NEAR Hunt is the NEAR hackathon\'s community board. Upvotes and comments need a NEAR mainnet account.', 'muted')] : []),
-        button('About this city', 'ghost', () => open('about')),
+        button('About the game', 'ghost', () => open('about')),
         founderLinks(),
       ),
     )
@@ -2129,7 +2129,7 @@ export function mountUi(
       case 'settings':
         return renderSettings()
       case 'about': {
-        const card = frame('About Grind District', aboutCity({
+        const card = frame('About the game', aboutGame({
           campus: () => open('learn'),
           lab: () => { void runLab('risk', true) },
           map: () => open('city'),

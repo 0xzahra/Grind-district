@@ -1,5 +1,6 @@
 // Auto-drive (src/drive.ts): a route around buildings, and an autopilot that follows it to the door.
 import { planRoute, followRoute, nearestRoad, onRoad, type P } from '../src/drive.ts'
+import { raceDirection, stepCarMotion, tuneCar, type CarMotion } from '../src/carMotion.ts'
 import { type Obstacle, steerAround, resolveCollision, PLAYER_R } from '../src/physics.ts'
 
 let pass = 0, fail = 0
@@ -72,5 +73,55 @@ for (let i = 0; campus && i < campus.length - 1; i++) for (let k = 0; k < 20; k+
   allLen += l; if (onRoad(x, z, 1)) onLen += l
 }
 check(!!campus && onLen / allLen > 0.8, `the Campus route keeps to roads (${Math.round((onLen / Math.max(1, allLen)) * 100)}% on road)`)
+// Driver response at varying frame intervals, including the mobile 20–30 fps range.
+const car = { top: 150, acc: 95 }
+const street = tuneCar(car,false,false), circuit = tuneCar(car,true,false)
+check(Math.abs(street.top * 3.6 - 45)<1e-6 && Math.abs(circuit.top * 3.6 - 63)<1e-6, 'club car uses city pace; circuit pace unchanged')
+check(tuneCar({top:205,acc:140},false,false).top > street.top, 'owned supercar still has higher street speed')
+check(raceDirection(Math.PI,0,1)==='Wrong way' && raceDirection(0,0,1)==='', 'direction cue follows track tangent')
+const pace: number[] = []
+for(const dt of [1/120,1/60,1/30,1/20]) {
+  const fresh = (v=0): CarMotion => ({ speed:v, steer:0, reverseFor:0, load:0 })
+  const run = (m:CarMotion,x:number,y:number,seconds:number,grass=false) => {
+    for(let t=0;t<seconds-1e-10;t+=dt) stepCarMotion(m,street,x,y,wb,Math.min(dt,seconds-t),grass)
+  }
+  const braking=fresh()
+  run(braking,0,-1,.15)
+  check(braking.speed===0, `a quick brake tap does not back up at ${dt}`)
+  run(braking,0,-1,.50)
+  check(braking.speed<-.5 && braking.speed>=-5, `an intentional hold reverses at ${dt}`)
+  const roll=fresh()
+  run(roll,0,1,2)
+  pace.push(roll.speed)
+  check(roll.speed * 3.6 > 28 && roll.speed * 3.6 < 33, `smooth initial acceleration at ${dt}`)
+  run(roll,0,0,2)
+  check(roll.speed < 1.1 && roll.speed >= 0, `releasing the pedal slows without reversing at ${dt}`)
+  run(roll,0,0,1)
+  check(roll.speed===0, `coasting comes to rest at ${dt}`)
+  const left=fresh(12), right=fresh(12)
+  run(left,-1,1,.25); run(right,1,1,.25)
+  check(left.steer < -0.1 && right.steer > 0.1 && Math.abs(left.steer+right.steer)<1e-8, `mirrored turning at ${dt}`)
+  check(right.speed**2 * Math.tan(right.steer)/wb <= street.grip + 1e-8,`street steering is speed-limited at ${dt}`)
+}
+check(Math.max(...pace)-Math.min(...pace)<.1,'nearly identical acceleration across frame rates')
+// The new manual curve is not used by a cab or established map route.
+const assisted=tuneCar(car,false,true)
+const actual:CarMotion={speed:0,steer:0,reverseFor:0,load:0}
+let oldSpeed=0, oldSteer=0
+for(let i=0;i<480;i++) {
+  const d=i%2 ? 1/60 : 1/30, x=Math.sin(i*0.05), y=i<90 ? 1 : i<150 ? 0.3 : i<230 ? -1 : i<270 ? 0 : 0.55
+  if(y>0.05) {
+    const want=assisted.top*Math.min(1,y*1.1)
+    if(oldSpeed < -0.3) oldSpeed=Math.min(0,oldSpeed+16*d)
+    else if(oldSpeed<want) oldSpeed=Math.min(want,oldSpeed+assisted.acc*(1-(oldSpeed/assisted.top)*0.55)*d)
+    else oldSpeed=Math.max(want,oldSpeed-3*d)
+  } else if(y < -0.05) oldSpeed=oldSpeed>0.4 ? Math.max(0,oldSpeed+15*y*d) : Math.max(5*y,oldSpeed-4*d)
+  else oldSpeed=Math.abs(oldSpeed)<2.2*d ? 0 : oldSpeed-Math.sign(oldSpeed)*2.2*d
+  oldSteer+=(x*(0.72/(1+Math.abs(oldSpeed)/9))-oldSteer)*(1-Math.exp(-7*d))
+  stepCarMotion(actual,assisted,x,y,wb,d,false)
+  if(Math.abs(actual.speed-oldSpeed)>1e-9 || Math.abs(actual.steer-oldSteer)>1e-9) break
+  if(i===479) check(true,'map auto-drive and cab throttle, brake and steering control law is unchanged')
+}
+check(Math.abs(actual.speed-oldSpeed)<1e-9&&Math.abs(actual.steer-oldSteer)<1e-9,'assisted controls match the prior response at every tested step')
 console.log(fail ? `drive: ${pass} passed, ${fail} failed` : `drive: ${pass} passed, 0 failed`)
 if (fail) process.exit(1)

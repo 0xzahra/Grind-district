@@ -190,18 +190,22 @@ export function raceNodes(h: H): HTMLElement[] {
   // The city circuit: two laps in 3D, out along every street and round the ring, in the car picked above.
   const city = el('div', 'race-city')
   const cityBest = Number((() => { try { return (JSON.parse(localStorage.getItem(`${slotKey()}.cityrace`) ?? '{}') as { best?: number }).best ?? 0 } catch { return 0 } })())
-  city.append(
-    h.para('Grind Raceway circuit', 'kicker'),
-    h.para(`Two laps against three rival drivers on the circuit south of the city. The stick drives, gates and a gold arrow show the way, and your best run comes back as a ghost.${cityBest ? ` Your best: ${Math.floor(cityBest / 60)}:${(cityBest % 60).toFixed(1).padStart(4, '0')}.` : ''}`, 'muted'),
-    h.button('Race on the circuit', 'primary', () => {
-      window.dispatchEvent(new CustomEvent('gd:ride', { detail: { kind: 'car', model: car.id, label: car.label, mode: 'race', temp: true } }))
-    }),
-    // Four cars race themselves (yours on autopilot): watch from your seat, or touch the stick to join in.
-    h.button('Watch an auto race (4 cars)', 'ghost', () => {
-      window.dispatchEvent(new CustomEvent('gd:ride', { detail: { kind: 'car', model: car.id, label: car.label, mode: 'race', temp: true, autoRace: true } }))
-    }),
-  )
-  root.append(city, h.para('Time trial', 'kicker'), h.para('A five-lap time trial. Hold to accelerate, let go to brake. No bets and no prize money: you race the clock.'), picks, hud, cv, noteEl, pedal, info)
+  city.append(h.para('Grind Raceway circuit', 'kicker'))
+  if (document.body.classList.contains('flat')) {
+    city.append(h.para('The 3D circuit needs browser graphics. You can still play the pedal-only time trial below.', 'muted'))
+  } else {
+    city.append(
+      h.para(`Drive two laps against three rivals. Steer left or right. Press Gas to go, Brake to stop, and hold Brake after stopping to reverse. Follow the gold arrow through each gate.${cityBest ? ` Your best: ${Math.floor(cityBest / 60)}:${(cityBest % 60).toFixed(1).padStart(4, '0')}.` : ''}`, 'muted'),
+      h.button('Drive the 3D circuit', 'primary', () => {
+        window.dispatchEvent(new CustomEvent('gd:ride', { detail: { kind: 'car', model: car.id, label: car.label, mode: 'race', temp: true } }))
+      }),
+      h.button('Watch the AI race', 'ghost', () => {
+        window.dispatchEvent(new CustomEvent('gd:ride', { detail: { kind: 'car', model: car.id, label: car.label, mode: 'race', temp: true, autoRace: true } }))
+      }),
+      h.para('The AI race drives itself and doesn’t count as a personal time.', 'muted'),
+    )
+  }
+  root.append(city, h.para('Pedal-only time trial', 'kicker'), h.para('Five laps with automatic steering. Hold to accelerate and release to brake for bends. You race the clock, not for a payout.'), picks, hud, cv, noteEl, pedal, info)
   if (cars.length === 1) root.append(h.para('Cars from the dealership are quicker than the club kart.', 'muted'))
   // Start drawing once the panel is in the page.
   requestAnimationFrame(() => { last = 0; raf = requestAnimationFrame(tick) })

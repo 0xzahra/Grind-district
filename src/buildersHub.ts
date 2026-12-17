@@ -189,9 +189,82 @@ export async function openCVRoleFinder(trigger?: HTMLElement): Promise<void> {
 }
 const lessonKey = (id: SkillId, label?: string) => { const b = el('button', label ?? 'Lesson', 'an-learn'); b.type = 'button'; b.onclick = () => openRoleLesson(id); void import('./logic.ts').then((m) => { if (!label) b.textContent = `Lesson: ${m.SKILL_META[id]?.title ?? id}` }); return b }
 
+/** Optional navigation. The choice isn't a player attribute or saved state. */
+function learningStart(): HTMLElement {
+  const section = el('section', '', 'bh-start')
+  section.setAttribute('aria-label','Where to start learning')
+  // Choosing a route isn't a practice action for Zahra's desk safety checks.
+  section.addEventListener('click', event => event.stopPropagation())
+  const choices = el('div','','bh-start-choices')
+  choices.setAttribute('role','group')
+  choices.setAttribute('aria-label','Choose a starting point')
+  const outcome = el('div','','bh-start-route')
+  outcome.id = 'bh-start-route'
+  outcome.hidden = true
+  outcome.setAttribute('role','region')
+  outcome.setAttribute('aria-label','Your starting point')
+  const caption = el('p','','bh-start-note')
+  caption.setAttribute('role','status')
+  const actions = el('div','','bh-start-actions')
+  outcome.append(caption, actions)
+  const key = (name: string, cls = '') => { const b = el('button',name,cls); b.type = 'button'; return b }
+  const first = key('New to Web3')
+  const familiar = key('Know the basics')
+  for (const b of [first,familiar]) {
+    b.setAttribute('aria-pressed','false')
+    b.setAttribute('aria-controls',outcome.id)
+  }
+  choices.append(first,familiar)
+  first.onclick = event => {
+    first.setAttribute('aria-pressed','true')
+    familiar.setAttribute('aria-pressed','false')
+    outcome.hidden = false
+    caption.textContent = 'Start at Campus. See what happens when you open a website. Pass the lesson’s checks to add it to your game CV.'
+    const open = key('Start “What the internet is”','bh-start-go')
+    open.onclick = () => openRoleLesson('internet')
+    actions.replaceChildren(open)
+    if (event.detail > 0) outcome.scrollIntoView({block:'nearest'})
+  }
+  familiar.onclick = event => {
+    first.setAttribute('aria-pressed','false')
+    familiar.setAttribute('aria-pressed','true')
+    outcome.hidden = false
+    caption.textContent = 'Plan a portfolio work sample in the Earning Map. It’s rehearsal, so it won’t award a certificate or skip a lesson.'
+    const lab = key('Try career practice','bh-start-go')
+    lab.setAttribute('aria-haspopup','dialog')
+    lab.onclick = async () => {
+      if (lab.hasAttribute('aria-busy')) return
+      lab.setAttribute('aria-busy','true')
+      try {
+        const { runLab } = await import('./practiceLab.ts')
+        if (lab.isConnected) await runLab('builderPaths', true)
+      } catch {
+        if (lab.isConnected) caption.textContent = 'Practice didn’t open. Tap to try again.'
+      } finally {
+        lab.removeAttribute('aria-busy')
+        if (lab.isConnected && !document.querySelector('dialog[open]')) lab.focus({preventScroll:true})
+      }
+    }
+    const profile = key('Open Profile')
+    profile.onclick = () => {
+      document.getElementById('gd-modal')?.remove()
+      window.dispatchEvent(new CustomEvent('gd:follow',{detail:'panel:profile'}))
+    }
+    actions.replaceChildren(lab,profile)
+    if (event.detail > 0) outcome.scrollIntoView({block:'nearest'})
+  }
+  const cvHelp = el('details','','bh-start-cv')
+  cvHelp.append(el('summary','Game CV or my existing CV?'),
+    el('p','Your game CV builds as you pass Campus lessons and their required checks. Find it in Profile → CV & certificates. Guest records stay on this device. You can save a PDF.'),
+    el('p','Already have a CV? Use the private role finder below with a few skill lines or a .txt excerpt. The text isn’t saved or uploaded, and it never becomes part of your game CV.'))
+  section.append(el('h4','Where do you want to start?'),el('p','Switch anytime. Age group and Playground mode stay the same.','bh-start-note'),
+    choices,outcome,cvHelp)
+  return section
+}
+
 /** The hub: three tabs (find your role, who's who, slang). */
 export function openBuildersHub(tab: 'match' | 'roles' | 'slang' = 'match'): void {
-  const { body } = shell('Builders Hub', 'Careers · Learn by doing')
+  const { body } = shell('Builders Hub', 'Career studio')
   const tabs = el('div', '', 'bh-tabs'), pane = el('div', '', 'bh-pane')
   tabs.setAttribute('role','group')
   tabs.setAttribute('aria-label','Builders Hub sections')
@@ -226,6 +299,7 @@ export function openBuildersHub(tab: 'match' | 'roles' | 'slang' = 'match'): voi
 
 function matchPane(): HTMLElement {
   const box = el('div', '', 'bh-match')
+  const start = learningStart()
   let answers: Ans[] = []
   try {
     const v2 = JSON.parse(localStorage.getItem(KEY2) ?? 'null') as unknown
@@ -262,8 +336,8 @@ function matchPane(): HTMLElement {
   }
   const paintIntro = () => {
     const intro = el('div','','bh-intro')
-    intro.append(el('small','Career compass'),el('h4','Find your next thing to learn','od-title'),
-      el('p','You don’t have to start over in Web3. See where skills from work, school or a side project can take you.','an-says'))
+    intro.append(el('small','Career compass'),el('h4','Find your next step','od-title'),
+      el('p','You don’t need to code to start in research, design, teaching or community work.','an-says'))
     const choices = el('div','','bh-pathways')
     const tile = (tag:string,title:string,sub:string) => {
       const card = el('button','','bh-pathway')
@@ -282,7 +356,7 @@ function matchPane(): HTMLElement {
         .finally(() => privateKey.removeAttribute('aria-busy'))
     }
     const notes = el('p','The role quiz saves its last answers on this device. The private finder never adds anything to your profile or CV.','an-says bh-fine')
-    const nodes: HTMLElement[] = [intro,choices,notes]
+    const nodes: HTMLElement[] = [intro,start,choices,notes]
     if (answers.length === QUIZ.length) {
       const again = el('button', 'See my last quiz result', 'gm-key gm-ghost'); again.type = 'button'; again.onclick = paintResult; nodes.push(again)
     }

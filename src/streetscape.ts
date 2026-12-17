@@ -5,6 +5,7 @@ import type { Graphics } from './logic.ts'
 import type { Obstacle } from './physics.ts'
 import { FLARE, MOUTH, MOUTH_ANG, MOUTH_R, RING_IN, RING_OUT, ROAD_HALF, TURN_C, TURN_R } from './lanes.ts'
 import { pbrSet } from './pbrTex.ts'
+import { CAMPUS_ARM, CROSSING_ALONG, STOP_OFFSET, type CampusPhase } from './campusCrossing.ts'
 
 /**
  * Street infrastructure, all instanced and sharing a few materials: granite kerbs, paver sidewalks (CC0 Poly Haven
@@ -12,7 +13,7 @@ import { pbrSet } from './pbrTex.ts'
  * manholes, kerb drains, timber power poles with wires, park grass (CC0 leafy_grass), hedges, flower beds,
  * a railing round the basin, roundabout kerbs and a few parked cars (instanced car kit). Original geometry, no brands.
  */
-export function createStreetscape(scene: THREE.Scene, o: { obstacles: Obstacle[]; graphics: Graphics }): void {
+export function createStreetscape(scene: THREE.Scene, o: { obstacles: Obstacle[]; graphics: Graphics }): (phase: CampusPhase) => void {
   const { obstacles, graphics } = o
   const low = graphics === 'low'
   const free = (x: number, z: number, r: number) => o.obstacles.every((b) => b.kind === 'circle' ? Math.hypot(x - b.x, z - b.z) > b.r + r : Math.abs(x - b.x) > b.hx + r || Math.abs(z - b.z) > b.hz + r)
@@ -28,6 +29,7 @@ export function createStreetscape(scene: THREE.Scene, o: { obstacles: Obstacle[]
     im.raycast = () => undefined
     im.computeBoundingSphere()
     scene.add(im)
+    return im
   }
   const paint = new THREE.MeshStandardMaterial({ color: 0x2d3133, roughness: 0.45, metalness: 0.6 })
   const granite = new THREE.MeshStandardMaterial({ color: 0x9c9890, roughness: 0.85 })
@@ -91,19 +93,86 @@ export function createStreetscape(scene: THREE.Scene, o: { obstacles: Obstacle[]
     }
   }
   inst(new THREE.BoxGeometry(1, 0.15, 1), granite, ringKerb)
-  const stripes: T[] = [], stops: T[] = [], lights: T[] = []
-  for (const [dx, dz] of arms) {
-    for (let k = -2; k <= 2; k++) stripes.push({ ...along(dx, dz, A0 + 1.6, k * 1.1), y: 0.012, sx: dx ? 2.2 : 0.55, sz: dx ? 0.55 : 2.2, ry: 0 })
+  const stripes: T[] = [], stops: T[] = [], lights: T[] = [], campusLights: T[] = []
+  for (const [a, [dx, dz]] of arms.entries()) {
+    if (a === CAMPUS_ARM) {
+      for (let k = -3; k <= 3; k++) stripes.push({ ...along(dx, dz, CROSSING_ALONG, k * 0.92), y: 0.014, sx: 0.53, sz: 2.2, ry: 0 })
+      for (const dir of [-1, 1]) {
+        stops.push({ ...along(dx, dz, CROSSING_ALONG - dir * STOP_OFFSET, dir * ROAD_HALF / 2), y: 0.014, sx: ROAD_HALF - 0.3, sz: 0.2, ry: 0 })
+        // A slim lane arrow makes the right-hand traffic legible in both directions.
+        const x = dir * ROAD_HALF / 2, z = -(CROSSING_ALONG + 4.7)
+        stops.push({ x, z, y: 0.013, sx: 0.11, sz: 1.17 })
+        for (const side of [-1, 1]) stops.push({ x: x + side * 0.18, z: z - dir * 0.49, y: 0.013, ry: side * dir * 0.66, sx: 0.12, sz: 0.59 })
+        // Poles stand on opposite kerbs, facing the corresponding approaching lane.
+        const options = [0, 0.45, -0.4, 0.92].map(dt => along(dx, dz, CROSSING_ALONG + dir * 1.9 + dt, dir * (ROAD_HALF + 0.48)))
+        const p = options.find(p => free(p.x, p.z, 0.28))
+        if (p) campusLights.push({ ...p, ry: dir > 0 ? 0 : Math.PI })
+      }
+    } else {
+      for (let k = -2; k <= 2; k++) stripes.push({ ...along(dx, dz, A0 + 1.6, k * 1.1), y: 0.012, sx: dx ? 2.2 : 0.55, sz: dx ? 0.55 : 2.2, ry: 0 })
+      for (const side of [-1, 1]) {
+        const p = along(dx, dz, A0 + 3.2, side * (ROAD_HALF + 0.45))
+        if (free(p.x, p.z, 0.3)) lights.push({ ...p, ry: Math.atan2(-dx, -dz) })
+      }
+    }
     for (let k = 0; k < 4; k++) stops.push({ ...along(dx, dz, RING_OUT + 0.5, -0.4 - k * 0.8), y: 0.012, sx: dx ? 0.25 : 0.5, sz: dx ? 0.5 : 0.25, ry: 0 })
-    for (const s of [-1, 1]) { const p = along(dx, dz, A0 + 3.2, s * (ROAD_HALF + 0.45)); if (free(p.x, p.z, 0.3)) lights.push({ ...p, ry: Math.atan2(-dx, -dz) }) }
   }
-  inst(new THREE.BoxGeometry(1, 0.01, 1), white, [...stripes, ...stops])
-  inst(new THREE.CylinderGeometry(0.06, 0.07, 3, 8).translate(0, 1.5, 0), paint, lights, true)
-  inst(new THREE.BoxGeometry(0.32, 0.9, 0.26).translate(0, 2.85, 0.12), paint, lights, true)
-  const lamp = (c: number, y: number, e: number) => inst(new THREE.CircleGeometry(0.09, 12).translate(0, y, 0.255),
-    new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: e, roughness: 0.3 }), lights)
-  lamp(0x5a1a14, 3.12, 0.15); lamp(0x6a5214, 2.85, 0.1); lamp(0x2bd17a, 2.58, 0.9)
-  for (const l of lights) obstacles.push({ kind: 'circle', x: l.x, z: l.z, r: 0.2 })
+  const poles = [...lights, ...campusLights]
+  const crossingPaint = inst(new THREE.BoxGeometry(1, 0.01, 1), white, [...stripes, ...stops])
+  if (crossingPaint) crossingPaint.name = 'City crosswalk markings'
+  inst(new THREE.CylinderGeometry(0.06, 0.07, 3.32, 8).translate(0, 1.66, 0), paint, poles, true)
+  inst(new THREE.BoxGeometry(0.37, 0.96, 0.26).translate(0, 2.85, 0.12), paint, poles, true)
+  const lens = (y: number) => new THREE.CircleGeometry(0.115, 12).translate(0, y, 0.252)
+  const off = [0x511715, 0x614b18, 0x154f39]
+  const lit = [0xff4b3e, 0xffc443, 0x40eb8e]
+  const elevations = [3.15, 2.85, 2.55]
+  const active = elevations.map((y, i) => {
+    const steady = i === 2 ? lit[i] : off[i]
+    const g = lens(y)
+    inst(g, new THREE.MeshBasicMaterial({ color: steady, toneMapped: false }), lights)
+    const m = new THREE.MeshBasicMaterial({ color: off[i], toneMapped: false })
+    const mesh = inst(g, m, campusLights)
+    if (mesh) mesh.name = 'Campus traffic ' + ['red', 'amber', 'green'][i]
+    return m
+  })
+  // Small walk/wait icons face the two pavements; visible in daylight with no point lights or flashing.
+  const pedMounts = campusLights.map(p => ({ ...p, ry: p.x > 0 ? -Math.PI / 2 : Math.PI / 2 }))
+  // Move the pedestrian head toward the stripe so a walker can see it before stepping off the kerb.
+  for (const p of pedMounts) p.z += p.z < -CROSSING_ALONG ? 0.24 : -0.24
+  inst(new THREE.BoxGeometry(0.37, 0.35, 0.24).translate(0, 2.02, 0.1), paint, pedMounts, true)
+  const signalCards = [false, true].map(walk => {
+    const c = document.createElement('canvas'); c.width = 96; c.height = 96
+    const ctx = c.getContext('2d')!
+    ctx.fillStyle = '#182125'; ctx.fillRect(0, 0, 96, 96)
+    ctx.strokeStyle = ctx.fillStyle = walk ? '#74ffc2' : '#ff6a53'
+    ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.lineJoin = 'round'
+    if (walk) {
+      ctx.beginPath(); ctx.arc(51, 22, 6, 0, 2 * Math.PI); ctx.fill()
+      ctx.beginPath(); ctx.moveTo(28, 47); ctx.lineTo(47, 34); ctx.lineTo(61, 44); ctx.lineTo(71, 43)
+      ctx.moveTo(47, 34); ctx.lineTo(43, 55); ctx.lineTo(57, 66); ctx.lineTo(64, 79)
+      ctx.moveTo(43, 55); ctx.lineTo(35, 70); ctx.lineTo(24, 78); ctx.stroke()
+    } else {
+      ctx.beginPath(); ctx.moveTo(34, 45); ctx.lineTo(34, 65); ctx.quadraticCurveTo(34, 77, 47, 77); ctx.lineTo(53, 77)
+      ctx.quadraticCurveTo(67, 77, 67, 62); ctx.lineTo(67, 37)
+      ctx.moveTo(58, 47); ctx.lineTo(58, 26); ctx.moveTo(49, 47); ctx.lineTo(49, 20)
+      ctx.moveTo(41, 47); ctx.lineTo(41, 27); ctx.stroke()
+    }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace
+    return t
+  })
+  const pedestrianFace = new THREE.MeshBasicMaterial({ map: signalCards[0], toneMapped: false })
+  const pedestrianSign = inst(new THREE.PlaneGeometry(0.29, 0.29).translate(0, 2.02, 0.224), pedestrianFace, pedMounts)
+  if (pedestrianSign) pedestrianSign.name = 'Campus pedestrian signal'
+  for (const l of poles) obstacles.push({ kind: 'circle', x: l.x, z: l.z, r: 0.2 })
+  let previousPhase: CampusPhase | undefined
+  const showCampusSignal = (phase: CampusPhase) => {
+    if (phase === previousPhase) return
+    previousPhase = phase
+    const l = phase === 'green' ? 2 : phase === 'amber' ? 1 : 0
+    active.forEach((m, i) => m.color.setHex((l === i ? lit : off)[i]!))
+    pedestrianFace.map = signalCards[phase === 'walk' ? 1 : 0]!
+  }
+  showCampusSignal('green')
 
   // Street name signs (generic names) on a post at each crossing.
   const names = ['Ledger Ave', 'Harbour St', 'Campus Rd', 'Market Way']
@@ -224,4 +293,5 @@ export function createStreetscape(scene: THREE.Scene, o: { obstacles: Obstacle[]
     }
     ;(window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 1500)))(go)
   }
+  return showCampusSignal
 }

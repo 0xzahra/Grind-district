@@ -172,8 +172,8 @@ export function runLab(id: Practical, standalone = false, makerWallet?: Practice
   const plain = node('button', 'Non-technical', 'gd-mode-plain')
   const technical = node('button', 'Technical', 'gd-mode-tech')
   const aiModes = standalone && id === 'agents'
-  const plainTip = node('span', aiModes ? 'Guided examples' : 'Drag the slider', 'gd-mode-note')
-  const techTip = node('span', aiModes ? 'Exact input & review notes' : 'Enter a value', 'gd-mode-note')
+  const plainTip = node('span', aiModes ? 'No code · guided examples' : 'No code · guided controls', 'gd-mode-note')
+  const techTip = node('span', aiModes ? 'Exact inputs & review notes' : 'Exact values & formulas', 'gd-mode-note')
   plainTip.id = 'gd-plain-help'
   techTip.id = 'gd-tech-help'
   plain.setAttribute('aria-describedby', plainTip.id)
@@ -322,7 +322,14 @@ export function runLab(id: Practical, standalone = false, makerWallet?: Practice
     board.append(node('h3', here + ' · practice', 'gd-lab-activity-title'))
   } else if (wallet) addMakerEntry(board, id, wallet, guide.dismiss, () => tech)
   board.append(brief)
-  if (!standalone) board.append(modes)
+  if (standalone) {
+    const modeHelp = node('details', '', 'gd-explain gd-mode-explainer')
+    modeHelp.append(node('summary', 'Which mode should I pick?'),
+      node('p', 'Non-technical uses guided controls. It is a full practice path, not a lower score.'),
+      node('p', 'Technical is for players who want exact inputs, formulas or implementation notes. If you know some coding, start here; you can also try it without coding.'),
+      node('p', 'New to Web3? Start with a Campus lesson. Already familiar? Pick a practice in the Playground. Either way, you can switch modes at any time.'))
+    board.append(modeHelp)
+  } else board.append(modes)
   board.append(form)
   // A committed number can reveal a safety check. Keep top-level launchers
   // above the result so that cannot move a tap target before opening it.

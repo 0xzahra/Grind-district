@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { ARMS, lanePoint, uturnPoint, sidePoint, ringRoute, insideFootprint, ROAD_HALF, SIDE_JOIN_T, SIDE_LEN, SIDE_STOPS } from './lanes.ts'
 import type { Graphics } from './logic.ts'
 import type { Obstacle } from './physics.ts'
+import { campusStopGap, campusVehicleAt, type CampusPhase } from './campusCrossing.ts'
 import { type CarKind } from './cars.ts'
 import { createFineFleet } from './fineFleet.ts'
 
@@ -44,7 +45,8 @@ const PARK_STOPS = SIDE_STOPS.filter((st) => {
 })
 
 export function createTraffic(scene: THREE.Scene, lanes: Lanes, graphics: Graphics): {
-  tick: (dt: number, time: number, focus: { x: number; z: number }, people?: Obstacle[]) => Obstacle[]
+  tick: (dt: number, time: number, focus: { x: number; z: number }, people?: Obstacle[], crossing?: { phase: CampusPhase; occupied: boolean }) => Obstacle[]
+  campusOccupied: () => boolean
   /** Read-only snapshot for local traffic checks. */
   debug: () => Array<{ blk: number[]; fol: number[]; hold: number; wait: number; id: number; leg: string; s: number; v: number; x: number; z: number; h: number; len: number; on: boolean }>
 } {
@@ -309,7 +311,8 @@ export function createTraffic(scene: THREE.Scene, lanes: Lanes, graphics: Graphi
   const followers: Array<Array<[number, number]>> = cars.map(() => []) // [car id, road distance] ahead on the same route
   let first = true
   return {
-    tick(dt, time, focus, people = []) {
+    campusOccupied: () => !first && cars.some(c => c.gone <= 0 && campusVehicleAt(c.px, c.pz, c.h, c.len)),
+    tick(dt, time, focus, people = [], crossing) {
       void time
       dt = Math.min(dt, 0.1)
       obstacles.length = 0
@@ -398,6 +401,12 @@ export function createTraffic(scene: THREE.Scene, lanes: Lanes, graphics: Graphi
         yieldTo(focus.x, focus.z)
         // a car-sized circle (the player's car or cab) is wide: give it the room a car needs, not a person's
         for (const p of people) if (p.kind === 'circle') yieldTo(p.x, p.z, p.r > 0.6 ? 1.2 + p.r : 1.7)
+        // Both approaches stop at the painted bars. Once the bonnet is over a bar, clear
+        // the zebra instead of braking in its middle. On amber, clear if braking is too late.
+        const gap = campusStopGap(c.leg.kind, c.leg.arm, c.leg.to, c.pz, c.len, c.leg.len - c.s)
+        const stopForCrossing = !!crossing && (crossing.occupied || crossing.phase === 'red' || crossing.phase === 'walk' ||
+          (crossing.phase === 'amber' && gap > c.v * c.v / 16 + 0.4))
+        if (stopForCrossing && gap >= -0.08 && gap < 10) target = Math.min(target, Math.max(0, gap * 1.25))
         // Give way before the ring.
         // The stop line sits so the bonnet stays out of the ring lane (it used to poke into passing ring cars).
         {
@@ -425,6 +434,9 @@ export function createTraffic(scene: THREE.Scene, lanes: Lanes, graphics: Graphi
         else c.v = Math.min(target, c.v + 2.6 * dt)
         // Last check, whatever the rules above decided (gridlock creep included): never nose into another car's body.
         if (c.v > 0 && c.wait <= 0 && bumps(c, fx, fz, c.v * dt)) c.v = 0
+        // Limit the final tiny step even at a low frame rate. Generic pedestrian avoidance above
+        // still applies after the stop bar and away from the zebra; the gridlock escape cannot override it.
+        if (stopForCrossing && gap >= -0.08) c.v = Math.min(c.v, Math.max(0, gap) / Math.max(dt, 1e-6))
         const before = c.s
         if (c.wait <= 0) {
           c.s += c.v * dt

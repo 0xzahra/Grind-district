@@ -89,13 +89,13 @@ export function founderLinks() {
 
 type Destinations = { campus: () => void; lab: () => void; map: () => void; cv: () => void }
 
-export function aboutCity(actions: Destinations) {
+export function aboutGame(actions: Destinations) {
   const wrap = node('div', 'gd-about')
   const cover = node('div', 'district-cover')
   cover.append(
-    node('span', '', 'BUILD, EARN & OWN.'),
-    node('strong', '', 'A free 3D city for learning Web3'),
-    node('small', '', 'Start as a guest without a wallet'),
+    node('span', '', 'BUILD, EARN & OWN'),
+    node('strong', '', 'A free Web3 learning game'),
+    node('small', '', 'Play in your browser. Start without an account or wallet.'),
   )
   const links = node('div', 'district-paths')
   function route(id: keyof Destinations, label: string, detail: string) {
@@ -108,10 +108,22 @@ export function aboutCity(actions: Destinations) {
     button.append(icon(id), text, icon('arrow'))
     links.append(button)
   }
-  route('campus', 'Campus', PATH_LESSONS.length + ' lessons across ' + WORLDS.length + ' worlds with Zahra')
-  route('lab', 'Playground', practicalCourses.length + ' labs, from trading to AI')
-  route('map', 'City map', 'Find jobs, shops and friends')
-  route('cv', 'Profile', 'View your CV and certificates')
+  route('campus', 'Campus', PATH_LESSONS.length + ' short lessons across ' + WORLDS.length + ' worlds with Zahra')
+  route('lab', 'Playground', 'Practise safely in ' + practicalCourses.length + ' labs, from wallets to AI')
+  route('cv', 'Profile', 'See your passed lessons and certificates on your game CV')
+  route('map', 'City map', 'Explore the 3D city and find places to practise')
+
+  const start = node('section', 'district-start')
+  start.setAttribute('aria-label', 'Where to start')
+  const hint = (label: string, description: string) => {
+    const row = node('p', '')
+    row.append(node('strong', '', label), document.createTextNode(' ' + description))
+    return row
+  }
+  start.append(
+    hint('New to Web3?', 'Start in Campus with the basics. If you know them already, try a scenario in Playground.'),
+    hint('Choose how to practise.', 'Non-technical needs no code. Switch to Technical to work with exact inputs and see how the results change.'),
+  )
 
   const rules = node('details', 'district-rules')
   const summary = node('summary', '', 'Money, certificates and safety')
@@ -119,7 +131,7 @@ export function aboutCity(actions: Destinations) {
   rules.append(
     summary,
     node('p', '', 'Trades use play money, never real orders. In-game dollars come from lessons, jobs or optional top-ups and cannot be withdrawn.'),
-    node('p', '', 'A passed lesson goes on your CV. Practical lessons include a simulation. Minting an eligible certificate on Base is optional.'),
+    node('p', '', 'Passed lessons go on your game CV. Some lessons include a simulation before you pass. You can optionally mint an eligible certificate on Base as proof of completion.'),
     node('p', '', 'Never share your recovery phrase or private key. This game is for education, not financial, legal or investment advice.'),
   )
   const creator = node('footer', 'district-credit')
@@ -128,6 +140,6 @@ export function aboutCity(actions: Destinations) {
     node('small', '', 'ZU LABS LTD · RC 10060779'),
     founderLinks(),
   )
-  wrap.append(cover, links, rules, creator)
+  wrap.append(cover, links, start, rules, creator)
   return wrap
 }

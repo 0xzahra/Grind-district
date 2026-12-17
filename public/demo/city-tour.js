@@ -14,52 +14,47 @@ function startReplay(root) {
   // Hotspot coordinates are in the 390 x 844 CSS pixels of the source phone.
   // The age choices are a single neutral target; no age response is recorded.
   const steps = [
-    ['enter', [20,710,147,44], 'Tap here', 'Enter as a guest',
-      'Tap the green outline to follow a player through the city. In the game, Enter the City starts a visit without a wallet or account.',
+    ['enter', [20,710,147,44], 'Enter', 'Enter as a guest',
+      'A free Web3 learning game. Start the first lesson without an account or wallet.',
       'The opening view over Campus, with Enter the City highlighted.'],
-    ['path', [41,368,308,168], 'Age paths', 'Choose your path',
-      'Choose your own age group when you play. Younger players start at Junior or Teen Campus. This replay follows the adult city route.',
-      'The age picker shows Junior Campus, Teen Campus and the full city.'],
-    ['walk', [258,712,116,116], 'Walk', 'Find your feet',
-      'Drag the stick to walk and swipe anywhere else to look around. On a computer, use W A S D and drag to turn.',
-      'A player facing Grind Ring in the plaza with a round stick at the bottom right.'],
-    ['walk', [331,655,46,46], 'Menu', 'Open the city menu',
-      'Follow the gold beam to Campus, or tap the three lines above the stick to find a shortcut.',
-      'The city menu sits above the stick, next to the camera.'],
-    ['menu', [199,96,74,62], 'Map', 'See the district',
-      'Tap Map in the top row. You can search for a place by name or pick a pin to plan your trip.',
-      'The player menu shows Map between Alerts and Home.'],
-    ['map', [171,452,58,45], 'Campus', 'Head to Campus',
-      'Campus is just north of the fountain. Tap its pin to travel there, or use Go on your first lesson prompt.',
-      'City map with Campus at the top of the central plaza.'],
-    ['campus', [278,732,96,41], 'Next', 'Try your first lesson',
-      'Tap Next to move through the clips and answer the checks. Some courses also ask you to pass a practice task.',
-      'A Campus clip about the internet, with playback controls and Next.'],
-    ['proof', [46,276,175,44], 'See sign-up', 'Keep your work',
-      'After you pass, the certificate goes on your guest CV on this device. Choose Create free account to save it, or Not now to keep playing.',
-      'Example guest certificate and the Make this permanent prompt.'],
-    ['signup', [80,315,230,36], 'Game ID', 'Pick a public Game ID',
-      'In the game, choose a username with 3 to 20 letters, numbers or underscores. This example won’t ask you for any details.',
-      'Example sign-up dialog with a blank Game ID field.'],
-    ['signup', [80,400,230,227], 'Options', 'Finish signing up',
-      'Choose an available sign-in method and follow its prompts. Returning players can use Sign in on the opening screen to load their own progress.',
-      'Example provider options, including email verification by code.'],
-    ['explore', [25,709,340,79], 'Trading floor', 'Choose another stop',
-      'Back in the menu, try the featured activity or find the Trading floor on the map. You can also work a shift at McGrind.',
-      'The city menu features the Trading floor and an in-game balance.'],
-    ['travel', [35,513,320,50], 'Walk there', 'Take the free route',
-      'For a longer trip, Walk there follows the streets for you. Move the stick at any time to take over. A cab costs play money.',
-      'The travel panel offers two rides and a free walking route.'],
-    ['floor', null, '', 'Your turn to play',
-      'This is the Trading floor. Play free to practise with play money. The replay didn’t save progress or place a trade.',
-      'The player stands among the desks and charts inside the 3D Trading floor.'],
+    ['path', [39,368,312,172], 'Pick a path', 'Choose your path',
+      'Pick your age group in the game. This replay follows the full city. Younger players start in Junior or Teen Campus.',
+      'The age picker offers Junior Campus, Teen Campus and the full city.'],
+    ['walk', [258,712,116,116], 'Walk', 'Find Campus',
+      'Follow the gold beam or tap Go on the first-lesson prompt. Drag the stick to walk and swipe elsewhere to turn.',
+      'A player faces Grind Ring and the gold Campus beam in the 3D plaza.'],
+    ['lesson', [21,686,348,44], 'Zahra', 'Learn it',
+      'Start with “What the internet is.” Watch a short clip and put the idea to work in a decision.',
+      'The first Campus lesson shows an illustration, captions and a compact playback dock.'],
+    ['mentor', null, '', 'Ask Zahra for a clue',
+      'Tap Zahra’s portrait for help without leaving the lesson. Open Try a skill to compare an everyday example and a technical one.',
+      'Zahra’s lesson guide is open and shows examples for the first internet lesson.'],
+    ['practice', null, '', 'Try it in the Playground',
+      'In Trading & DeFi, open Chart Lab and reveal trades one at a time. The prices are simulated so you can see how a candle forms.',
+      'Chart Lab shows a simulated price chart as a candlestick forms.'],
+    ['creator', null, '', 'Try making something',
+      'In the NFT Creator Launchpad, make a collection and preview an item before a simulated mint. Fees use play money, not a real wallet.',
+      'A sample item and its simulated mint fee are shown in the Creator Marketplace.'],
+    ['proof', null, '', 'Earn your first certificate',
+      'A passed lesson appears on your in-game CV. Some courses also require a practical check. Optional Playground drills don’t issue certificates by themselves.',
+      'An example guest certificate from the first Campus lesson, with an optional free account prompt.'],
+    ['cv', null, '', 'Prove it',
+      'Guests keep their CV on this device. After signing up and verifying an eligible completion, share your certificate or optionally mint it on Base.',
+      'A sample guest learning record in the in-game CV, showing the completed internet lesson.'],
   ]
+  // Preserve links people shared from the old navigation-first replay.
+  const legacy = ['enter','path','walk','walk','walk','walk','lesson','proof','cv','cv','practice','walk','practice']
+  const chapterAt = {enter:'enter',path:'enter',walk:'enter',lesson:'lesson',mentor:'lesson',
+    practice:'practice',creator:'practice',proof:'proof',cv:'proof'}
 
   const find = id => root.querySelector('#' + id)
   const phone = find('phone'), screen = find('screen'), spot = find('spot')
   const back = find('back'), next = find('next'), auto = find('auto')
   const last = steps.length - 1
   const bars = steps.map(() => find('progress').appendChild(document.createElement('span')))
+  const chapters = Array.from(root.querySelectorAll('[data-demo-step]'))
+  root.querySelector('.replay-chapters').hidden = false
+  root.querySelector('.controls').hidden = false
   const source = n => '/demo/replay-' + steps[n][0] + '.webp'
   let index = 0, timer, playing = false, origin
   function pause() {
@@ -76,7 +71,9 @@ function startReplay(root) {
   }
   function fromHash() {
     pause()
-    show(Math.max(0, Math.min(last, (Number.parseInt(location.hash.slice(1), 10) || 1) - 1)), false)
+    const hash = location.hash.slice(1)
+    const target = /^\d+$/.test(hash) ? legacy[Number(hash) - 1] : hash
+    show(Math.max(0, steps.findIndex(([id]) => id === target)), false)
   }
   function show(n, sync = true) {
     if (n < 0 || n > last) return
@@ -95,7 +92,11 @@ function startReplay(root) {
     find('count').textContent = (n + 1) + ' of ' + steps.length
     find('heading').textContent = heading
     find('body').textContent = body
-    find('stamp').hidden = file !== 'proof'
+    find('stamp').hidden = file !== 'proof' && file !== 'cv'
+    for (const chapter of chapters) {
+      if (chapter.dataset.demoStep === chapterAt[file]) chapter.setAttribute('aria-current','step')
+      else chapter.removeAttribute('aria-current')
+    }
     bars.forEach((bar, i) => bar.className = i < n ? 'past' : i === n ? 'active' : '')
     back.disabled = !n
     next.textContent = done ? 'Watch again' : 'Next →'
@@ -113,7 +114,7 @@ function startReplay(root) {
     spot.hidden = !box || !screen.complete || !screen.naturalWidth
     if (hadFocus && (done || (spot.hidden && document.activeElement !== auto))) next.focus({preventScroll:true})
     if (sync) {
-      try { history.replaceState(null, '', '#' + (n + 1)) } catch { /* optional deep link */ }
+      try { history.replaceState(null, '', '#' + file) } catch { /* optional deep link */ }
     }
     if (!done) { const preload = new Image(); preload.src = source(n + 1) }
     schedule()
@@ -125,6 +126,12 @@ function startReplay(root) {
     schedule()
   }
   screen.onerror = () => { pause(); spot.hidden = true; find('missing').hidden = false }
+  for (const chapter of chapters) chapter.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.altKey || event.shiftKey || event.metaKey || event.ctrlKey) return
+    event.preventDefault()
+    pause()
+    show(steps.findIndex(([id]) => id === chapter.dataset.demoStep))
+  })
   back.onclick = () => move(-1)
   next.onclick = () => move(index === last ? -last : 1)
   spot.onclick = () => move(1)

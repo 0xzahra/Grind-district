@@ -30,7 +30,7 @@
   }
   #sheet .district-cover strong {
     font: 740 clamp(22px, 6vw, 26px)/1.12 'Inter Variable', sans-serif !important;
-    letter-spacing: -.035em; max-width: 14ch; color: #fffdf5 !important; text-wrap: balance;
+    letter-spacing: -.035em; max-width: 18ch; color: #fffdf5 !important; text-wrap: balance;
   }
   #sheet .district-cover small {
     color: #f3fff9 !important; font-size: 12px !important; font-weight: 520;
@@ -41,6 +41,17 @@
     width: 17px; height: 17px; flex: none;
   }
   #sheet .district-paths { margin-block: 6px 0 }
+  #sheet .district-start {
+    margin: 12px 0 6px; padding: 10px 12px; border: 1px solid var(--city-stroke);
+    border-inline-start: 2px solid var(--city-accent); border-radius: 10px;
+    background: var(--city-panel);
+  }
+  #sheet .district-start p {
+    margin: 0 !important; color: var(--city-muted) !important;
+    font: 470 13px/1.43 'Inter Variable', sans-serif !important;
+  }
+  #sheet .district-start p + p { margin-top: 6px !important }
+  #sheet .district-start strong { color: var(--city-ink) !important; font-weight: 680 !important }
   #sheet .district-paths .district-stop, #sheet .district-rules summary {
     align-items: center; cursor: pointer; text-align: start !important;
     min-height: 44px !important; width: 100% !important; min-width: 0 !important;

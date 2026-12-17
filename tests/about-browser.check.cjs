@@ -78,10 +78,20 @@ async function check(browser, width, height, theme) {
   }
 
   await checkLinks()
-  await tap(find('[data-setting="support"] button.ghost'))
-  assert.equal(await find('.district-stop').count(), 4)
+  const about = find('[data-setting="support"] button.ghost')
+  assert.equal(await about.textContent(), 'About the game')
+  await tap(about)
+  assert.equal(await find('#sheet-title').textContent(), 'About the game')
+  assert.match(await find('.district-cover').innerText(), /Web3 learning game/)
+  assert.match(await find('.district-cover').innerText(), /without an account or wallet/)
+  assert.match(await find('.district-start').innerText(), /New to Web3/)
+  assert.match(await find('.district-start').innerText(), /Non-technical needs no code/)
+  assert.match(await find('.district-start').innerText(), /Technical to work with exact inputs/)
+  assert.deepEqual(await find('.district-stop strong').allTextContents(), ['Campus', 'Playground', 'Profile', 'City map'])
+  assert.ok(await find('.about-city').evaluate(node => node.scrollWidth <= node.clientWidth))
   await tap(find('.district-rules summary'))
   assert.match(await find('.district-rules').innerText(), /play money/)
+  assert.match(await find('.district-rules').innerText(), /optionally mint an eligible certificate on Base/)
   await tap(find('.district-rules summary'))
   await checkLinks()
   for (const title of ['Campus', 'City map', 'Profile']) {

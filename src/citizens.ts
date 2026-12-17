@@ -1,5 +1,6 @@
 import type { BodyId, DroneId, MaskId } from './logic.ts'
 import { galleryPoint as gp } from './galleryPlan.ts'
+import { CAMPUS_CURB, CROSSING_ALONG, pedestrianMayStart, type CampusPhase } from './campusCrossing.ts'
 
 export type CitizenSpec = {
   rank: string
@@ -16,6 +17,8 @@ export type CitizenSpec = {
   pair?: number
   /** Keeps to its own place (the Chain Gallery visitors): never picked to sit on a plaza bench. */
   stay?: boolean
+  /** Uses the marked Campus crossing instead of the old unmarked street route. */
+  crossesCampus?: boolean
 }
 
 export type CitizenSim = {
@@ -34,6 +37,7 @@ export type CitizenSim = {
   pace?: number
   /** Gone into a building for this many seconds (hidden; only while the player is not close). -1: going in. */
   inside?: number
+  crossing?: boolean
 }
 
 /** A round body people walk around: the player, the robot. */
@@ -45,7 +49,7 @@ export const CITIZENS: CitizenSpec[] = [
   { rank: 'Dolphin', body: 'zuri', tint: 0x1a4cff, luxury: false, mask: 'azuki', drone: 'none', speed: 1.2, points: [{ x: 37, z: -2 }, { x: 37, z: 2 }] },
   { rank: 'Shrimp', body: 'player', tint: 0xf0d7b0, luxury: false, mask: 'none', drone: 'none', speed: 1.35, points: [{ x: -2, z: 37 }, { x: 2, z: 37 }] },
   { rank: 'Shark', body: 'player', tint: 0xf0d7b0, luxury: true, mask: 'degods', drone: 'halo', speed: 1.45, points: [{ x: 0, z: -10 }, { x: 10, z: 0 }, { x: 0, z: 10 }, { x: -10, z: 0 }] },
-  { rank: 'Crab', body: 'zuri', tint: 0xff6f61, luxury: false, mask: 'none', drone: 'scout', speed: 1.2, points: [{ x: -8, z: -28 }, { x: 8, z: -28 }] },
+  { rank: 'Crab', body: 'zuri', tint: 0xff6f61, luxury: false, mask: 'none', drone: 'scout', speed: 1.2, crossesCampus: true, points: [{ x: -CAMPUS_CURB, z: -CROSSING_ALONG }, { x: CAMPUS_CURB, z: -CROSSING_ALONG }] },
   { rank: 'Fish', body: 'zuri', tint: 0x3f6b5a, luxury: false, mask: 'pudgy', drone: 'none', speed: 1.15, points: [{ x: -28, z: -6 }, { x: -28, z: 6 }] },
   { rank: 'Crab', body: 'player', tint: 0x1a4cff, luxury: false, mask: 'punk', drone: 'none', speed: 1.3, points: [{ x: -4, z: 20 }, { x: 4, z: 20 }] },
   { rank: 'Dolphin', body: 'zuri', tint: 0xf0d7b0, luxury: true, mask: 'ape', drone: 'courier', speed: 1.18, points: [{ x: 42, z: 16 }, { x: 42, z: 26 }] },
@@ -88,7 +92,7 @@ export const CITIZENS: CitizenSpec[] = [
 // so walkers weave instead of skating on a ruler line (Zahra phase-2).
 {
   CITIZENS.forEach((c, i) => {
-    if (c.points.length !== 2 || c.speed <= 0) return
+    if (c.points.length !== 2 || c.speed <= 0 || c.crossesCampus) return
     const a = c.points[0]!, b = c.points[1]!
     const dx = b.x - a.x, dz = b.z - a.z
     const len = Math.hypot(dx, dz) || 1
@@ -150,7 +154,8 @@ function nextLeg(person: CitizenSim, focus?: { x: number; z: number }): void {
  * Move everyone one step. `solids` (the player, the robot) are walked round, never into, and people keep
  * apart from each other. A coarse grid keeps the neighbour checks local.
  */
-export function stepCitizens(people: CitizenSim[], dt: number, solids: Solid[] = [], focus?: { x: number; z: number }): void {
+export function stepCitizens(people: CitizenSim[], dt: number, solids: Solid[] = [], focus?: { x: number; z: number },
+  crossing: { phase: CampusPhase; occupied: boolean } = { phase: 'green', occupied: false }): void {
   for (const person of people) {
     if (person.spec.points.length < 2) continue
     if (person.inside !== undefined && person.inside > 0) {
@@ -164,7 +169,19 @@ export function stepCitizens(people: CitizenSim[], dt: number, solids: Solid[] =
     }
     if ((person.wait ?? 0) > 0) { person.wait! -= dt; continue }
     let dx: number, dz: number, dist: number, speed = person.spec.speed
-    if (!person.spec.pause) {
+    if (person.spec.crossesCampus) {
+      const target = person.spec.points[person.index]!
+      dx = target.x - person.x; dz = target.z - person.z; dist = Math.hypot(dx, dz)
+      if (dist < 0.2) {
+        person.crossing = false
+        person.index = (person.index + 1) % person.spec.points.length
+        // Leave one leg per WALK phase instead of immediately crossing back.
+        person.wait = 5
+        continue
+      }
+      if (!person.crossing && !pedestrianMayStart(crossing.phase, crossing.occupied)) continue
+      person.crossing = true
+    } else if (!person.spec.pause) {
       if (person.tx === undefined || person.tz === undefined) nextLeg(person, focus)
       dx = person.tx! - person.x; dz = person.tz! - person.z; dist = Math.hypot(dx, dz)
       if (dist < 0.3) {
@@ -219,6 +236,7 @@ export function stepCitizens(people: CitizenSim[], dt: number, solids: Solid[] =
     const step = Math.min(dist, speed * BRISK * dt)
     person.x += ux * step
     person.z += uz * step
+    if (person.spec.crossesCampus) person.z = Math.max(-CROSSING_ALONG - 0.64, Math.min(-CROSSING_ALONG + 0.64, person.z))
   }
   separate(people, solids)
   for (const person of people) {

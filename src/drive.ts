@@ -203,7 +203,7 @@ function hornOn(on: boolean): void {
 
 export type DriveUi = {
   /** Merge the pedals and the autopilot into this frame's stick input. */
-  input(stick: { x: number; y: number }, car: DriveCar, top: number, dt: number): { x: number; y: number }
+  input(stick: { x: number; y: number }, car: DriveCar, top: number, dt: number): { x: number; y: number; assisted?: true }
   /** Start driving to a place; false when no route was found (the caller travels the usual way). */
   autoTo(title: string, to: P, from: P, obstacles: readonly Obstacle[], limit: number, cab?: { label: string; stop: () => void }): boolean
   stopAuto(): void
@@ -235,6 +235,13 @@ export function createDriveUi(toast: (m: string) => void, arrived: (title: strin
   const brakeKey = pedal('Brake', 'drive-brake', 'Brake (hold to reverse)', () => { held.brake = true; stopAutoBy('you braked') }, () => { held.brake = false })
   const gasKey = pedal('Gas', 'drive-gas', 'Gas', () => { held.gas = true; stopAutoBy('you took the wheel') }, () => { held.gas = false })
   pedals.append(hornKey, brakeKey, gasKey)
+  const releasePedals = () => {
+    held.gas = held.brake = false
+    for (const key of [hornKey, brakeKey, gasKey]) key.classList.remove('on')
+    if (horn) hornOn(false)
+  }
+  window.addEventListener('blur', releasePedals)
+  document.addEventListener('visibilitychange', () => { if (document.hidden) releasePedals() })
   const chip = el('div', '', 'auto-drive'); chip.id = 'auto-drive'; chip.hidden = true; chip.setAttribute('role', 'status')
   const chipText = el('span'), stop = el('button', 'Stop', 'auto-stop'); stop.type = 'button'
   const skip = el('button', 'Skip ride', 'auto-skip')
@@ -274,7 +281,7 @@ export function createDriveUi(toast: (m: string) => void, arrived: (title: strin
   return {
     get auto() { return !!route },
     get passenger() { return !!cab },
-    show(on) { pedals.hidden = !on || !!cab; if (!on) { held.gas = held.brake = false; hornOn(false) } },
+    show(on) { pedals.hidden = !on || !!cab; if (!on) releasePedals() },
     stopAuto,
     autoTo(t, to, from, obstacles, limit, asCab) {
       const path = planRoute(from, to, obstacles, limit)
@@ -299,7 +306,7 @@ export function createDriveUi(toast: (m: string) => void, arrived: (title: strin
         // No real progress for a long while (blocked, queued, backing and filling): a cab takes the shortcut.
         stalled = Math.abs(car.speed) < 0.8 ? stalled + dt : Math.max(0, stalled - dt * 2)
         if (cab && stalled > 4) return giveUp()
-        if (backT > 0) { backT -= dt; note = 'finding a way round…'; return { x: 0, y: -1 } }
+        if (backT > 0) { backT -= dt; note = 'finding a way round…'; return { x: 0, y: -1, assisted: true } }
         // A cab keeps to city speed (about 45 km/h on the straights); your own car on auto-drive a little gentler.
         const r = followRoute(route, car, top, cab ? 12.5 : 9)
         // Wall time matters on slow phones. Creeping back and forth in a queue
@@ -321,7 +328,7 @@ export function createDriveUi(toast: (m: string) => void, arrived: (title: strin
           if (car.speed >= cap - 0.2 && queued < (cab ? 2 : 9)) {
             queued += dt; bestLeft = Math.min(bestLeft, r.left); sinceBest = 0; stuckT = 0
             if (cab && queued > 1.5 && car.speed < 0.5) { note = 'Traffic ahead'; setChip(r.left) }
-            return { x: r.x, y: car.speed > cap + 1.5 ? -1 : car.speed > cap ? -0.4 : 0 }
+            return { x: r.x, y: car.speed > cap + 1.5 ? -1 : car.speed > cap ? -0.4 : 0, assisted: true }
           }
         } else queued = 0
         if (r.left < bestLeft - 0.8) { bestLeft = r.left; sinceBest = 0 } else sinceBest += dt
@@ -335,7 +342,7 @@ export function createDriveUi(toast: (m: string) => void, arrived: (title: strin
         stuckT = Math.abs(car.speed) < 0.25 && !r.done ? stuckT + dt : 0
         if (stuckT > (cab ? 1.2 : 2.5)) { stuckT = 0; backT = cab ? 1.2 : 0.9 }
         if (r.done) { const t = title, wasCab = !!cab; stopAuto(); arrived(t, wasCab) }
-        return { x: r.x, y: r.y }
+        return { x: r.x, y: r.y, assisted: true }
       }
       if (cab) return { x: 0, y: 0 }
       let y = stick.y

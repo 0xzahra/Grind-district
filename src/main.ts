@@ -59,6 +59,7 @@ import type { Metro, StationId } from './metro.ts'
 import { cleanLook, lookOf, setHomeInView, type HomeId, type HomeLook, type StyleId } from './homesShop.ts'
 import { dmUnread, mountMessages, openInbox, openThread, openProfile, playerPic, setPortraitMaker, setPresence } from './messages.ts'
 import { createTraffic } from './traffic.ts'
+import { campusPedestrianAt, campusPhase } from './campusCrossing.ts'
 import { applyEnvironment, createPost, createProbe } from './quality.ts'
 import { createWatch } from './watch.ts'
 import { createSkyline } from './skyline.ts'
@@ -351,7 +352,7 @@ const apiAgents = createRemoteAgents(scene)
     return { x1: p.x, z1: p.z, x2: next.x, z2: next.z }
   }))
   createStreetProps(scene, { lamps: world.lampSpots, trees: world.treeSpots, obstacles: world.obstacles, graphics: getSave().graphics, walkLines: citizenWalkLines })
-  createStreetscape(scene, { obstacles: world.obstacles, graphics: getSave().graphics })
+  const showCampusSignal = createStreetscape(scene, { obstacles: world.obstacles, graphics: getSave().graphics })
   // McGrind's ads, in a few places only: one billboard, a board by its door and its two side walls (two draw calls).
   const flyerSpots = createMcGrindAds(scene, { obstacles: world.obstacles, graphics: getSave().graphics })
   performance.mark('gd:estate-beach-skyline-street')
@@ -2814,7 +2815,7 @@ const apiAgents = createRemoteAgents(scene)
     // Places of prayer stay quiet: no holiday confetti in the masjid or the Barakah Club.
     document.body.classList.toggle('in-prayer-space', interiors.inside === 'mosque' || interiors.inside === 'barakah')
   }, 200)
-  const rideSpot: Hotspot = { id: '__ride__', x: 0, z: 0, r: 99, title: '', body: 'Stick up to go, back to brake, left and right to steer.', enter: 'Get out', use: () => endRide() }
+  const rideSpot: Hotspot = { id: '__ride__', x: 0, z: 0, r: 99, title: '', body: 'Steer left or right. Gas to go, brake to stop. Keep braking to reverse.', enter: 'Get out', use: () => endRide() }
   const parkedSpot: Hotspot = { id: '__parked__', x: 0, z: 0, r: 3.4, title: 'Your car', body: 'Parked. Take the wheel any time.', enter: 'Drive', use: () => takeWheel() }
   const bestOwnedCar = () => {
     const own = (getSave().ownedVehicles ?? []) as string[]
@@ -2830,8 +2831,12 @@ const apiAgents = createRemoteAgents(scene)
     camDistGoal = ride.kind === 'boat' ? 14.5 : 7.4
     camPitch = ride.kind === 'boat' ? 0.34 : 0.28
     camYaw = ride.heading + Math.PI
-    // A ride can start somewhere else (the circuit, the bay): the camera jumps there instead of gliding.
-    if (Math.hypot(ride.x - pos.x, ride.z - pos.z) > 12) cameraReady = false
+    // Keep the first steering input intuitive even when entering a parked car
+    // nearby: face forward from behind it instead of orbiting from the old view.
+    if (ride.kind === 'car' || Math.hypot(ride.x - pos.x, ride.z - pos.z) > 12) {
+      cameraReady = false
+      camVel.set(0, 0, 0)
+    }
     pos.x = ride.x; pos.z = ride.z
   }
   /** Your own car waits by your house (the most valuable one you own). */
@@ -3353,6 +3358,7 @@ const apiAgents = createRemoteAgents(scene)
     __blankCheck: () => { blankStage = 0; blankAt = 0 },
     __drawStats: () => { const i = renderer.info; i.autoReset = false; i.reset(); post.render(); const r = { calls: i.render.calls, tris: i.render.triangles, geos: i.memory.geometries, tex: i.memory.textures, progs: i.programs?.length ?? 0, ratio: +renderer.getPixelRatio().toFixed(2) }; i.autoReset = true; return r },
   })
+  if (DEV_PERF) Object.assign(window, { __campusCrossing: () => ({ phase: campusPhase(elapsed), occupied: traffic.campusOccupied() }) })
   let clearAir = 1
   if (import.meta.env.DEV && location.search.includes('debugmap')) Object.assign(window, { __view: (p?: number[], t?: number[]) => { debugView = p && t ? [p, t] : null; introT = 1 }, __clearAir: (k: number) => { clearAir = k }, __skyline: (on: boolean) => skyline.show(on), __hide: (name: string, on = false) => { const o = scene.getObjectByName(name); if (o) o.visible = on; return !!o }, __res: () => +renderer.getPixelRatio().toFixed(3), __scene: () => scene, __facing: () => { const p = (avatar.object.userData.person as THREE.Object3D | undefined) ?? avatar.object; const v = new THREE.Vector3(0, 0, 1).applyQuaternion(p.getWorldQuaternion(new THREE.Quaternion())); return { root: +avatar.object.rotation.y.toFixed(3), body: +Math.atan2(v.x, v.z).toFixed(3), move: Math.hypot(vel.x, vel.z) > 0.3 ? +Math.atan2(vel.x, vel.z).toFixed(3) : null, speed: +Math.hypot(vel.x, vel.z).toFixed(2) } }, __setGraphics: (g: Graphics) => { setGraphics(g); applyGraphics() }, __npcs: () => crowd.debug(), __tapNpc: (i: number) => { const n = crowd.debug()[i]; if (!n) return null; const rc = new THREE.Raycaster(new THREE.Vector3(n.x + 3, 1.1, n.z), new THREE.Vector3(-1, 0, 0)); const hit = crowd.pick(rc); if (hit) openResident(hit); return hit?.name ?? null }, __info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }), __open: (p: string) => ui.open(p as Parameters<typeof ui.open>[0]), __pick: (sx: number, sy: number) => {
     const rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2((sx / innerWidth) * 2 - 1, -(sy / innerHeight) * 2 + 1), camera)
@@ -3401,7 +3407,13 @@ const apiAgents = createRemoteAgents(scene)
     const streetBusy = !revealed || !!interiors.inside || !!homes?.inside || roomBusy || ui.isOpen() || mentor.isOpen()
       || document.body.classList.contains('sheet-open') || document.body.classList.contains('cc-sheet-on') || !!document.getElementById('gd-modal')
     if (streetBusy) stopPassingSpeech()
-    crowdObstacles = crowd.tick(dt, interiors.inside ? undefined : { x: avatar.object.position.x, z: avatar.object.position.z }, streetBusy)
+    const crossingPhase = campusPhase(elapsed)
+    const drivingCar = ride?.driving && ride.kind === 'car' ? ride : null
+    const playerCar = drivingCar?.shape()
+    const carOnZebra = playerCar?.some(p => p.kind === 'circle' && campusPedestrianAt(p.x, p.z, p.r)) ?? false
+    showCampusSignal(crossingPhase)
+    crowdObstacles = crowd.tick(dt, interiors.inside ? undefined : { x: avatar.object.position.x, z: avatar.object.position.z }, streetBusy,
+      { phase: crossingPhase, occupied: carOnZebra || traffic.campusOccupied() })
     {
       // Greet: appears beside a resident, leaves 1.5 s after you walk off, and steps aside after 6 s even if
       // you linger in a crowd (comes back the next time you walk up to someone).
@@ -3428,7 +3440,10 @@ const apiAgents = createRemoteAgents(scene)
     metro?.tick(dt)
     if (!interiors.inside && !homes?.inside) pitchTick?.(dt, pos.x, pos.z, streetBusy)
     // Traffic gives way to the car you drive as it does to people.
-    crowdObstacles.push(...traffic.tick(dt, elapsed, pos, ride && ride.driving && ride.kind === 'car' ? crowdObstacles.concat(ride.shape()) : crowdObstacles))
+    const onZebra = (!interiors.inside && !homes?.inside && !drivingCar && campusPedestrianAt(pos.x, pos.z)) ||
+      crowdObstacles.some(p => p.kind === 'circle' && campusPedestrianAt(p.x, p.z, p.r))
+    crowdObstacles.push(...traffic.tick(dt, elapsed, pos, playerCar ? crowdObstacles.concat(playerCar) : crowdObstacles,
+      { phase: crossingPhase, occupied: onZebra }))
     // Reduced motion holds the sky still at the chosen GN time.
     // The city is mostly in daylight: the clock runs slowly while the sun is up, briskly through dusk and dawn,
     // and quickly through the night (about 8 minutes of day to 2 of night).

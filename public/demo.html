@@ -4,13 +4,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <title>Grind District · Interactive demo</title>
-<meta name="description" content="Follow the interactive replay from guest entry to Campus, sign-up and the Trading floor.">
+<meta name="description" content="Learn it. Try it. Prove it. Follow a free guest lesson, a simulated Playground exercise and a first certificate on the in-game CV.">
 <link rel="canonical" href="https://www.grinddistrict.app/demo">
 <meta property="og:url" content="https://www.grinddistrict.app/demo">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Grind District" />
 <meta property="og:title" content="Grind District · Interactive demo">
-<meta property="og:description" content="Tap through the real game screens to see how to join the city, find Campus and save your first certificate.">
+<meta property="og:description" content="Tap through real game screens: start a Web3 lesson, try a practice task and see a first certificate on the in-game CV.">
 <meta property="og:image" content="https://www.grinddistrict.app/og-city-v6.jpg" />
 <meta property="og:image:secure_url" content="https://www.grinddistrict.app/og-city-v6.jpg" />
 <meta property="og:image:type" content="image/jpeg" />
@@ -18,13 +18,13 @@
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content="Grind District logo above the 3D plaza. Learn Web3 by playing. Start free. No wallet needed." />
 <meta name="twitter:title" content="Grind District · Interactive demo">
-<meta name="twitter:description" content="Tap through the real game screens to see how to join the city, find Campus and save your first certificate.">
+<meta name="twitter:description" content="Tap through real game screens: start a Web3 lesson, try a practice task and see a first certificate on the in-game CV.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://www.grinddistrict.app/og-city-v6.jpg" />
 <meta name="twitter:image:alt" content="Grind District logo above the 3D plaza. Learn Web3 by playing. Start free. No wallet needed." />
 <link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="stylesheet" href="/demo/city-tour.css?replay=1">
-<script src="/demo/city-tour.js?replay=1" defer></script>
+<link rel="stylesheet" href="/demo/city-tour.css?replay=2">
+<script src="/demo/city-tour.js?replay=2" defer></script>
 </head>
 <body>
 <header>
@@ -46,23 +46,30 @@
       </div>
     </div>
     <div class="copy">
+      <p class="journey-line">Learn it. Try it. Prove it.</p>
       <div aria-live="polite" aria-atomic="true">
-        <small>Interactive demo · <span id="count"></span></small>
+        <small>Interactive demo · <span id="count">1 of 9</span></small>
         <div id="progress" aria-hidden="true"></div>
         <h1 id="heading">Enter as a guest</h1>
-        <p id="body">Open Grind District and choose Enter the City to play without a wallet or account.</p>
+        <p id="body">A free Web3 learning game. Start the first lesson without an account or wallet.</p>
       </div>
-      <div class="controls">
+      <div class="controls" hidden>
         <button type="button" class="btn" id="back" disabled>← Back</button>
         <button type="button" class="btn primary" id="next">Next →</button>
         <button type="button" class="btn" id="auto" aria-pressed="false">Watch</button>
       </div>
+      <nav class="replay-chapters" aria-label="Replay chapters" hidden>
+        <a href="#enter" data-demo-step="enter">Enter</a>
+        <a href="#lesson" data-demo-step="lesson">Learn</a>
+        <a href="#practice" data-demo-step="practice">Try</a>
+        <a href="#proof" data-demo-step="proof">Prove</a>
+      </nav>
       <noscript>Turn on JavaScript to try the replay, or choose Guide above for written instructions.</noscript>
       <div class="actions">
+        <a class="btn primary" href="/?lesson=internet&amp;src=demo&amp;guided=1">First lesson</a>
         <a class="btn" href="/?src=demo&amp;tour=zahra">Try the 3D tour</a>
-        <a class="btn" href="/?lesson=internet&amp;src=demo&amp;guided=1">First lesson</a>
       </div>
-      <p class="note">This replay uses game captures. The live 3D tour requires WebGL 2.</p>
+      <p class="note">This replay uses game captures. It doesn’t save progress or connect a wallet. The live 3D tour requires WebGL 2.</p>
     </div>
   </section>
 </main>

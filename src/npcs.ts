@@ -5,6 +5,7 @@ import { speakNpc, stopPassingSpeech } from './speech.ts'
 import { cityHour } from './cityClock.ts'
 import { steadyPlate } from './rig.ts'
 import * as THREE from 'three'
+import type { CampusPhase } from './campusCrossing.ts'
 import { createAvatar, type Avatar } from './avatars.ts'
 import { BRISK, CITIZENS, stepCitizens, type CitizenSim, type Solid } from './citizens.ts'
 import { createDrone, spinDrone } from './drones.ts'
@@ -178,7 +179,7 @@ export function bodyHit(ray: THREE.Ray, x: number, z: number, radius = 0.45): nu
   return along > 0 ? along : null
 }
 
-export function createCrowd(scene: THREE.Scene, placeName: (x: number, z: number) => string = () => 'the city'): { setFreeWill: (on: boolean) => void; tick: (dt: number, player?: { x: number; z: number }, quiet?: boolean) => Obstacle[]; nearest: (x: number, z: number, r: number) => boolean; nearestPerson: (x: number, z: number, r: number) => { name: string; gender: 'f' | 'm'; seed: number; say: (text: string) => void } | null; nearInfo: (x: number, z: number, r: number) => CrowdInfo | null; talker: () => { x: number; z: number } | null; occupied: (x: number, z: number) => boolean; pick: (ray: THREE.Raycaster, maxAlong?: number) => CrowdInfo | null; robotAt: () => { x: number; z: number }; debug: () => Array<{ x: number; z: number; state: string; body: string }> } {
+export function createCrowd(scene: THREE.Scene, placeName: (x: number, z: number) => string = () => 'the city'): { setFreeWill: (on: boolean) => void; tick: (dt: number, player?: { x: number; z: number }, quiet?: boolean, crossing?: { phase: CampusPhase; occupied: boolean }) => Obstacle[]; nearest: (x: number, z: number, r: number) => boolean; nearestPerson: (x: number, z: number, r: number) => { name: string; gender: 'f' | 'm'; seed: number; say: (text: string) => void } | null; nearInfo: (x: number, z: number, r: number) => CrowdInfo | null; talker: () => { x: number; z: number } | null; occupied: (x: number, z: number) => boolean; pick: (ray: THREE.Raycaster, maxAlong?: number) => CrowdInfo | null; robotAt: () => { x: number; z: number }; debug: () => Array<{ x: number; z: number; state: string; body: string }> } {
   const people: Person[] = []
   let talkingNow: { i: number; until: number } | null = null
   /** Resident `i` says a line to the player: mouth, the talk clip and a turn to face them, for its reading time. */
@@ -237,7 +238,7 @@ export function createCrowd(scene: THREE.Scene, placeName: (x: number, z: number
   const assignPoses = () => {
     for (const q of posed) q.seating.stand()
     posed.length = 0
-    const walkers = people.filter((p) => p.sim.spec.points.length > 1 && !p.sim.spec.stay && !(p.sim.inside ?? 0))
+    const walkers = people.filter((p) => p.sim.spec.points.length > 1 && !p.sim.spec.stay && !p.sim.spec.crossesCampus && !(p.sim.inside ?? 0))
     const women = walkers.filter((p) => p.sim.spec.body === 'zuri')
     poseSeats.forEach((seat, k) => {
       if (lastPlayer && Math.hypot(lastPlayer.x - seat.x, lastPlayer.z - seat.z) < 0.45) return
@@ -335,7 +336,7 @@ export function createCrowd(scene: THREE.Scene, placeName: (x: number, z: number
     /** Unit 4, the labelled agent: where it stands (a tap there opens its card). */
     robotAt() { return { x: robotX, z: robotZ } },
     debug() { return people.map((p, i) => ({ x: +p.sim.x.toFixed(2), z: +p.sim.z.toFixed(2), state: posed.some((q) => q.p === p) ? 'seated' : still.has(i) ? 'idle' : 'walking', body: p.sim.spec.body })) },
-    tick(dt, player, quiet = false) {
+    tick(dt, player, quiet = false, crossing) {
       lastPlayer = player ?? null
       const lite = liteOn()
       const obstacles: Obstacle[] = []
@@ -380,7 +381,7 @@ export function createCrowd(scene: THREE.Scene, placeName: (x: number, z: number
       // Walk round the player, the robot and anyone seated, never through them.
       const solids: Solid[] = [{ x: robotX, z: robotZ, r: 0.45 }, ...posed.map((q) => ({ x: q.seat.x, z: q.seat.z, r: 0.35 }))]
       if (player) solids.push({ x: player.x, z: player.z, r: 0.38 })
-      stepCitizens(people.filter((person) => !posed.some((q) => q.p === person)).map((person) => person.sim), dt, solids, player)
+      stepCitizens(people.filter((person) => !posed.some((q) => q.p === person)).map((person) => person.sim), dt, solids, player, crossing)
       for (const q of posed) { q.p.sim.x = q.seat.x; q.p.sim.z = q.seat.z }
       people.forEach((person, index) => {
         const prior = before[index]

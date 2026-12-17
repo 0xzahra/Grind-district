@@ -113,7 +113,7 @@ export const HE: Record<string, string> = {
   'Delete my account / data…': 'מחיקת החשבון / הנתונים שלי…',
   'Reset game progress…': 'איפוס ההתקדמות במשחק…',
   'Suggestions & feedback': 'הצעות ומשוב',
-  'About this city': 'על העיר הזאת',
+  'About the game': 'על המשחק',
   'Tour with Zahra': 'סיור עם זהרה',
   'Phone alerts on': 'התראות לטלפון מופעלות',
   'Phone alerts off': 'התראות לטלפון כבויות',

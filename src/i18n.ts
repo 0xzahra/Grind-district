@@ -4,6 +4,7 @@
 // knowing about languages. Player content (names, chat, messages), the CV page and lesson text stay as written.
 // English (US) also turns UK spellings into US ones. Arabic and Hebrew panels read right to left.
 import { HE } from './i18nHe.ts'
+import { entryTranslations } from './entryCopy.ts'
 import { interfaceRows } from './i18nInterface.ts'
 import { regional } from './i18nRegional.ts'
 import { STARTER_STRINGS } from './i18nStarter.ts'
@@ -142,7 +143,7 @@ const ROWS: string[][] = [
   ['Delete my account / data…', 'حذف حسابي / بياناتي…', '删除我的账户/数据…', 'Eliminar mi cuenta / datos…', 'Goge asusuna / bayanai…', 'Futa akaunti / data yangu…', 'アカウント・データを削除…', '계정/데이터 삭제…', 'Hesabımı / verilerimi sil…', 'Supprimer mon compte / mes données…', 'Excluir minha conta / dados…', 'मेरा खाता / डेटा हटाएँ…', 'Pa àkáǹtì / dátà mi rẹ́…'],
   ['Reset game progress…', 'إعادة ضبط تقدّم اللعبة…', '重置游戏进度…', 'Reiniciar progreso…', 'Sake saita ci gaban wasa…', 'Weka upya maendeleo ya mchezo…', '進行状況をリセット…', '게임 진행 초기화…', 'Oyun ilerlemesini sıfırla…', 'Réinitialiser la progression…', 'Redefinir progresso…', 'गेम प्रगति रीसेट करें…', 'Tún ìlọsíwájú eré ṣe…'],
   ['Suggestions & feedback', 'اقتراحات وملاحظات', '建议与反馈', 'Sugerencias y comentarios', 'Shawarwari da ra’ayoyi', 'Mapendekezo na maoni', 'ご意見・ご要望', '제안 및 피드백', 'Öneriler ve geri bildirim', 'Suggestions et avis', 'Sugestões e feedback', 'सुझाव और प्रतिक्रिया', 'Àbá àti èsì'],
-  ['About this city', 'عن هذه المدينة', '关于这座城市', 'Sobre esta ciudad', 'Game da wannan birni', 'Kuhusu jiji hili', 'この街について', '이 도시에 대해', 'Bu şehir hakkında', 'À propos de cette ville', 'Sobre esta cidade', 'इस शहर के बारे में', 'Nípa ìlú yìí'],
+  ['About the game', 'عن اللعبة', '关于游戏', 'Sobre el juego', 'Game da wasan', 'Kuhusu mchezo', 'ゲームについて', '게임 소개', 'Oyun hakkında', 'À propos du jeu', 'Sobre o jogo', 'खेल के बारे में', 'Nípa eré náà'],
   ['Tour with Zahra', 'جولة مع زهراء', '跟扎赫拉逛逛', 'Recorrido con Zahra', 'Rangadi tare da Zahra', 'Ziara na Zahra', 'ザフラと街めぐり', '자흐라와 둘러보기', 'Zahra ile tur', 'Visite avec Zahra', 'Tour com Zahra', 'ज़हरा के साथ टूर', 'Ìrìn àjò pẹ̀lú Zahra'],
   ['Phone alerts on', 'تنبيهات الهاتف مفعّلة', '手机提醒开', 'Alertas del móvil activadas', 'Faɗakarwar waya a kunne', 'Arifa za simu zimewashwa', 'スマホ通知オン', '휴대폰 알림 켜짐', 'Telefon uyarıları açık', 'Alertes téléphone activées', 'Alertas no celular ligados', 'फ़ोन अलर्ट चालू', 'Ìkìlọ̀ fóònù wà ní títàn'],
   ['Phone alerts off', 'تنبيهات الهاتف متوقفة', '手机提醒关', 'Alertas del móvil desactivadas', 'Faɗakarwar waya a kashe', 'Arifa za simu zimezimwa', 'スマホ通知オフ', '휴대폰 알림 꺼짐', 'Telefon uyarıları kapalı', 'Alertes téléphone désactivées', 'Alertas no celular desligados', 'फ़ोन अलर्ट बंद', 'Ìkìlọ̀ fóònù wà ní pípa'],
@@ -225,6 +226,7 @@ for (const [en, ...tr] of ROWS) { const m: Record<string, string> = {}; ORDER.fo
 for (const [en, he] of Object.entries(HE)) if (!TABLE.has(en)) TABLE.set(en, { he })
 for (const [en, ig, fuv, sw] of regional) TABLE.set(en, { ig, fuv, sw, ...TABLE.get(en) })
 for (const [en, translated] of Object.entries(STARTER_STRINGS)) TABLE.set(en, { ...TABLE.get(en), ...translated })
+for (const [en, translated] of Object.entries(entryTranslations)) TABLE.set(en, { ...TABLE.get(en), ...translated })
 // Extend the same lookup used for UI, speech fallback and reversible language changes.
 // Preserve existing core translations when an older source is also in the regional pack.
 for (const [en, ig, fuv, sw] of interfaceRows) {

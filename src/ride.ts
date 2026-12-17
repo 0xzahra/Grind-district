@@ -1,6 +1,6 @@
 // Driving and boating with one stick and one button.
 // The stick does everything: push up to go, pull back to brake (hold it to reverse), left and right to steer.
-// The gold action button says Get out (or Back to harbour). No pedals, no gears, no handbrake.
+// Gas/Brake also work on touch. The gold action button says Get out (or Back to harbour).
 // Three modes: a free drive in the city (your own car, or a test drive from the dealership), a two-lap race on the
 // Grind Raceway circuit against three rival drivers (gates to drive through, a gold arrow over the car, your place
 // and time at the top, a ghost of your best run), and a cruise on the bay in a day cruiser, round buoys and a
@@ -12,6 +12,8 @@ import { buildTrack, TRACK_W, RUNOFF, type Track } from './circuit.ts'
 import { addReputation, getSave, slotKey } from './state.ts'
 import { adjust } from './needs.ts'
 import { KART, OWNED } from './race.ts'
+import { raceDirection, stepCarMotion, tuneCar, type CarMotion } from './carMotion.ts'
+import './vehicleHud.css'
 
 type P = { x: number; z: number }
 export type RideOpts = {
@@ -29,7 +31,7 @@ export type RideOpts = {
   cab?: 'cab' | 'premium'
 }
 export type Ride = ReturnType<typeof createRide>
-type Input = { x: number; y: number } | null
+type Input = { x: number; y: number; assisted?: true } | null
 
 // ---------------------------------------------------------------- routes
 
@@ -327,7 +329,11 @@ function cabLivery(model: THREE.Object3D, tier: 'cab' | 'premium'): void {
 
 export function createRide(scene: THREE.Scene, opts: RideOpts, deps: { toast: (m: string) => void }) {
   const isBoat = opts.kind === 'boat'
-  const spec = isBoat ? { top: 15, acc: 3.6 } : (() => { const c = OWNED[opts.model] ?? KART; return { top: (c.top / 3.6) * 0.42, acc: (c.acc / 100) * 6.8 } })()
+  const modelTune = OWNED[opts.model] ?? KART
+  const carTune = !isBoat ? tuneCar(modelTune, opts.mode === 'race') : null
+  const roadAssistTune = carTune && opts.mode === 'free' ? tuneCar(modelTune, false, true) : null
+  const spec = (opts.cab ? roadAssistTune : carTune) ?? { top: 15, acc: 3.6 }
+  const motion: CarMotion = { speed: 0, steer: 0, reverseFor: 0, load: 0 }
   const model = isBoat ? cruiser() : fineCar(opts.model === 'kart' ? 'saloon' : opts.model)
   if (opts.model === 'kart') model.traverse((o) => {
     const m = (o as THREE.Mesh).material as THREE.MeshPhysicalMaterial | undefined
@@ -357,6 +363,8 @@ export function createRide(scene: THREE.Scene, opts: RideOpts, deps: { toast: (m
   const spd = document.createElement('b'); spd.className = 'rh-speed'; spd.textContent = '0'
   const unit = document.createElement('small'); unit.textContent = isBoat ? 'knots' : 'km/h'
   const line = document.createElement('span'); line.className = 'rh-line'
+  hud.classList.add('gd-vehicle-hud')
+  hud.dataset.mode = opts.mode
   hud.append(spd, unit, line)
   const count = document.createElement('div'); count.id = 'ride-count'; count.hidden = true
   document.body.append(hud, count)
@@ -476,7 +484,8 @@ export function createRide(scene: THREE.Scene, opts: RideOpts, deps: { toast: (m
   /** Debug: drive the route by itself (used to set the par time and check the circuit). */
   let auto = !!(opts.autoRace && opts.mode === 'race')
   // A run the autopilot drove (even in part) is a show, not a lap time: no best, ghost, medal or reputation.
-  let watched = auto
+  const watched = auto
+  let stoppingAuto = false
   let turbo = 1, inTurbo = false
   const autopilot = (): { x: number; y: number } => {
     if (!route) return { x: 0, y: 0 }
@@ -497,6 +506,9 @@ export function createRide(scene: THREE.Scene, opts: RideOpts, deps: { toast: (m
 
   const finishRace = () => {
     phase = 'done'
+    // A watched finish is a result, not another lap. Leave manual finishes under player control.
+    stoppingAuto = auto
+    auto = false
     const sec = Math.round(raceT * 100) / 100
     const n = race!.pts.length
     place = 1 + rivals.filter((r) => r.d >= RACE_LAPS * n).length
@@ -557,12 +569,12 @@ export function createRide(scene: THREE.Scene, opts: RideOpts, deps: { toast: (m
     rivalObs.length = 0
     for (const r of rivals) {
       const finished = r.d >= RACE_LAPS * n
-      if (phase === 'go' || finished) {
+      if (phase !== 'count') {
         const i = wrap(Math.floor(race.t.start + r.d), n)
-        let want = finished ? 7 : Math.min(spec.top, race.t.safe(i) * r.skill)
-        // Someone just ahead in the same line: hold back a touch and pull out to pass.
-        r.latGoal = r.baseLat
-        const others = [...rivals.filter((o) => o !== r).map((o) => ({ d: o.d, lat: o.lat, v: o.v })), { d: playerD, lat: playerLat, v: Math.abs(speedNow) }]
+        let want = finished ? 0 : Math.min(spec.top, race.t.safe(i) * r.skill)
+        // Pull up off the racing line after the finish; let the field behind finish too.
+        r.latGoal = finished ? (r.baseLat < 0 ? -1 : 1) * (TRACK_W / 2 - 1.4) : r.baseLat
+        const others = finished ? [] : [...rivals.filter((o) => o !== r).map((o) => ({ d: o.d, lat: o.lat, v: o.v })), { d: playerD, lat: playerLat, v: Math.abs(speedNow) }]
         for (const o of others) {
           const gap = o.d - r.d
           if (gap > 0 && gap < 9 && Math.abs(o.lat - r.lat) < 2.3) {
@@ -629,7 +641,7 @@ export function createRide(scene: THREE.Scene, opts: RideOpts, deps: { toast: (m
       }
       return { x: x - Math.sin(heading) * (len / 2 + 1), z: z - Math.cos(heading) * (len / 2 + 1) }
     },
-    park() { driving = false; vx = vz = 0; steer = 0; snd.set(0, 0); hud.hidden = true; count.hidden = true; document.body.classList.remove('riding') },
+    park() { driving = false; vx = vz = 0; steer = 0; motion.reverseFor = 0; snd.set(0, 0); hud.hidden = true; count.hidden = true; document.body.classList.remove('riding') },
     resume() { driving = true; hud.hidden = false; document.body.classList.add('riding') },
     step(dt: number, input: Input, obstacles: readonly Obstacle[], still: readonly Obstacle[] = obstacles): void {
       if (turbo > 1 && !inTurbo) { inTurbo = true; for (let i = 0; i < turbo; i++) this.step(dt, input, obstacles, still); inTurbo = false; return }
@@ -640,7 +652,12 @@ export function createRide(scene: THREE.Scene, opts: RideOpts, deps: { toast: (m
       if (driving && input) { ix = input.x; iy = input.y }
       // Watching an auto race: the player's own stick (or a pedal) joins it, from wherever the car is.
       if (auto && watched && driving && input && Math.hypot(input.x, input.y) > 0.3 && phase !== 'done') { auto = false; deps.toast('You have the wheel. Race on!') }
-      if (auto && driving) { const a = autopilot(); ix = a.x; iy = a.y }
+      if (stoppingAuto && (Math.hypot(ix, iy) > 0.3 || this.speed < 0.35)) stoppingAuto = false
+      if ((auto || stoppingAuto) && driving) {
+        const a = autopilot()
+        ix = a.x
+        iy = stoppingAuto ? -0.7 : a.y
+      }
       // Countdown before a race: everyone waits on the grid.
       if (phase === 'count') {
         countT -= dt
@@ -655,32 +672,31 @@ export function createRide(scene: THREE.Scene, opts: RideOpts, deps: { toast: (m
       const rx = -Math.cos(heading), rz = Math.sin(heading)
       let vf = vx * fx + vz * fz
       let vl = vx * rx + vz * rz
-      // Throttle and brakes from the stick: up goes, back brakes, held back reverses. Grass slows you.
-      const top = onGrass ? spec.top * 0.55 : spec.top
       let load = 0
-      if (iy > 0.05) {
-        const want = top * Math.min(1, iy * 1.1)
-        if (vf < -0.3) vf = Math.min(0, vf + 16 * dt)
-        else if (vf < want) { vf = Math.min(want, vf + spec.acc * (1 - (vf / spec.top) * 0.55) * dt); load = iy }
-        else vf = Math.max(want, vf - (onGrass ? 9 : 3) * dt)
-      } else if (iy < -0.05) {
-        if (vf > 0.4) vf = Math.max(0, vf - (isBoat ? 6 : 15) * -iy * dt)
-        else vf = Math.max(-(isBoat ? 2.5 : 5) * -iy, vf - (isBoat ? 1.5 : 4) * dt)
-        load = vf < 0 ? 0.4 : 0
+      if (carTune) {
+        motion.speed = vf
+        motion.steer = steer
+        stepCarMotion(motion, roadAssistTune && (input?.assisted || opts.cab) ? roadAssistTune : carTune, ix, iy, wb, dt, onGrass)
+        vf = motion.speed
+        steer = motion.steer
+        load = motion.load
+        heading -= (vf / wb) * Math.tan(steer) * dt
+        vl *= Math.exp(-9 * dt)
       } else {
-        const drag = isBoat ? 1.6 : onGrass ? 6 : 2.2
-        vf = Math.abs(vf) < drag * dt ? 0 : vf - Math.sign(vf) * drag * dt
-      }
-      // Steering: wide lock when slow, gentle at speed. The boat's rudder needs way on.
-      if (isBoat) {
+        // Boat throttle and rudder are unchanged.
+        if (iy > 0.05) {
+          const want = spec.top * Math.min(1, iy * 1.1)
+          if (vf < -0.3) vf = Math.min(0, vf + 16 * dt)
+          else if (vf < want) { vf = Math.min(want, vf + spec.acc * (1 - (vf / spec.top) * 0.55) * dt); load = iy }
+          else vf = Math.max(want, vf - 3 * dt)
+        } else if (iy < -0.05) {
+          if (vf > 0.4) vf = Math.max(0, vf - 6 * -iy * dt)
+          else vf = Math.max(-2.5 * -iy, vf - 1.5 * dt)
+          load = vf < 0 ? 0.4 : 0
+        } else vf = Math.abs(vf) < 1.6 * dt ? 0 : vf - Math.sign(vf) * 1.6 * dt
         steer += (ix * 0.6 - steer) * (1 - Math.exp(-4 * dt))
         heading -= steer * Math.min(1, Math.abs(vf) / 4) * Math.sign(vf || 1) * 0.75 * dt
         vl *= Math.exp(-2.2 * dt)
-      } else {
-        const lock = 0.72 / (1 + Math.abs(vf) / 9)
-        steer += (ix * lock - steer) * (1 - Math.exp(-7 * dt))
-        heading -= (vf / wb) * Math.tan(steer) * dt
-        vl *= Math.exp(-9 * dt)
       }
       const nfx = Math.sin(heading), nfz = Math.cos(heading), nrx = -Math.cos(heading), nrz = Math.sin(heading)
       vx = nfx * vf + nrx * vl
@@ -739,7 +755,13 @@ export function createRide(scene: THREE.Scene, opts: RideOpts, deps: { toast: (m
       }
       place3d()
       snd.set(THREE.MathUtils.clamp(Math.abs(sp) / spec.top, 0, 1), driving ? Math.max(load, 0.15) : 0)
-      if (driving) spd.textContent = String(Math.round(Math.abs(sp) * (isBoat ? 1.944 : 3.6)))
+      if (driving) {
+        spd.textContent = String(Math.round(Math.abs(sp) * (isBoat ? 1.944 : 3.6)))
+        if (!isBoat && !race) {
+          const state = sp < -0.25 ? 'Reversing' : ''
+          if (line.textContent !== state) line.textContent = state
+        }
+      }
 
       // Wake behind the stern.
       if (wake) {
@@ -788,7 +810,10 @@ export function createRide(scene: THREE.Scene, opts: RideOpts, deps: { toast: (m
           }
           if (phase === 'go') {
             place = 1 + rivals.filter((r) => r.d > playerD).length
-            line.textContent = `${auto && watched ? 'Watching · stick to join · ' : ''}P${place}/${RIVALS.length + 1} · lap ${lap}/${RACE_LAPS} · ${fmt(raceT)}`
+            const tangent = race.t.tan[hint]!
+            const headingCue = raceDirection(heading, tangent.x, tangent.z)
+            const cue = auto && watched ? 'Watching · steer to join' : headingCue || (sp < -0.25 ? 'Reversing' : `Gate ${next + 1}/${race.gates.length}`)
+            line.textContent = `${cue} · Lap ${lap}/${RACE_LAPS} · P${place}/${RIVALS.length + 1} · ${fmt(raceT)}`
           }
           trailT += dt
           if (trailT > 0.1) { trailT = 0; trail.push(Math.round(x * 10) / 10, Math.round(z * 10) / 10, Math.round(heading * 100) / 100) }

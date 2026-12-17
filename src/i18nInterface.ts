@@ -95,7 +95,7 @@ export const interfaceRows: [string, string, string, string?][] = [
   ["Delete my account / data…", "Hichapụ akaụntụ na data m…", "Momtu konte e keɓe am…"],
   ["Reset game progress…", "Malite egwuregwu ọzọ n’isi…", "Fuɗɗito fijaaku…"],
   ["Suggestions & feedback", "Atụmatụ na nzaghachi", "Miijooji e jaabawuuji"],
-  ["About this city", "Banyere obodo a", "Baɗte saare ndee"],
+  ["About the game", "Banyere egwuregwu ahụ", "Baɗte fijaaku nguu"],
   ["Tour with Zahra", "Soro Zahra gagharịa", "Yahdu e Zahra"],
   ["Phone alerts on", "Ọkwa ekwentị dị", "Tintine telefon ina ɗo"],
   ["Phone alerts off", "Akwụsịrị ọkwa ekwentị", "Tintine telefon dartii"],
