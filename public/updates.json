@@ -1515,6 +1515,41 @@
       "title": "Replay candles, compare venues, and research a token",
       "body": "In Playground → Trading & DeFi, Chart Lab builds 5-minute through daily candles from the same fictional trade tape. Practise one-, two- and three-candle patterns. Use Research a token to check supply, valuation, permissions and audit evidence, or compare order-book and pool quotes. Nothing is spent. Exchange displays separate Coinbase history when available, not fictional bars under a live label.",
       "push": false
+    },
+    {
+      "id": "u1217-practice-picker",
+      "date": "2026-12-17",
+      "title": "Find the practice you came for",
+      "body": "Choose a mode at the top of a standalone lab. Trading & DeFi and AI Agents have their own activity pickers. Zahra's hints follow the current activity; tap to hear them when an on-device voice is available.",
+      "push": false
+    },
+    {
+      "id": "u1217-wallet-actions",
+      "date": "2026-12-17",
+      "title": "Wallet actions in one row",
+      "body": "Top up, Send, Request and Receive sit together in Balance. Shop and Trade are right below.",
+      "push": false
+    },
+    {
+      "id": "u1217-speaking-room",
+      "date": "2026-12-17",
+      "title": "Try speaking with no audience",
+      "body": "Open Playground → Human Interactions → Private speaking room. Practise a voice note, an audio room, or an interview. Type privately or speak aloud; the game does not record or send your answer.",
+      "push": false
+    },
+    {
+      "id": "u1217-hear-quiz",
+      "date": "2026-12-17",
+      "title": "Hear the pop quiz before you answer",
+      "body": "Tap Hear quiz to hear the question and choices. Zahra still gives feedback after you pick. When recordings and an installed voice are unavailable, the question and choices stay on screen.",
+      "push": false
+    },
+    {
+      "id": "u1217-builder-cv-paths",
+      "date": "2026-12-17",
+      "title": "Find a path from the skills you already have",
+      "body": "In Builders Hub, paste a skills excerpt or open a plain text file for private learning suggestions. Nothing is uploaded or added to your CV. Profile separates learning records, simulated work and verified credentials.",
+      "push": false
     }
   ]
 }

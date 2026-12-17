@@ -32,6 +32,10 @@ export const PLACEMENT = [
 export const rememberLine = (keep: string): string => `Remember this: ${keep.charAt(0).toUpperCase()}${keep.slice(1)}.`
 /** How Zahra reads a check aloud: the question, then each choice with its number. Recorded in her voice. */
 export const questionLine = (q: { prompt: string; choices: string[] }): string => `${q.prompt} ${q.choices.map((c, k) => `${k + 1}: ${c}.`).join(' ')}`
+// Story instructions are reflected in the artwork and controls. Read the text
+// actually shown in the pop quiz rather than the authored scene marker.
+export const quizPrompt = (prompt: string): string => prompt.replace(/^\d+\. |^(?:Slide it|Slide the timeline|Match it|Sort it|Connect it|Stack it|Roleplay|Flag it): /, '')
+
 export function biteCards(paragraphs: string[]): string[] {
   const out: string[] = []
   for (const p of paragraphs) {

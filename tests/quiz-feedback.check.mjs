@@ -17,6 +17,7 @@ try {
   for (const [mode,width,height,theme] of [
     ['internet',320,568,'light'], ['marketing',390,844,'dark'],
     ['junior',320,568,'dark'], ['late',390,844,'light'],
+    ['local',320,568,'dark'], ['offline',320,568,'light'],
   ]) {
     const ctx = await browser.newContext({ viewport:{width,height}, hasTouch:true, isMobile:true,
       colorScheme:theme, reducedMotion:mode==='internet'?'no-preference':'reduce', serviceWorkers:'block' })
@@ -33,6 +34,19 @@ try {
       window.heard=[]
       window.overlap=false
       const players = []
+      window.installedSpeech = []
+      if (mode === 'local' || mode === 'offline') {
+        const service = { lang:'en-GB', name:'Online premium voice', localService:false }
+        const installed = { lang:'en-GB', name:'Installed voice', localService:true }
+        let playback
+        speechSynthesis.getVoices = () => mode === 'local' ? [service, installed] : [service]
+        speechSynthesis.speak = line => {
+          window.installedSpeech.push({ text:line.text, local:line.voice.localService })
+          playback = setTimeout(() => line.onstart?.(), 0)
+        }
+        speechSynthesis.cancel = () => clearTimeout(playback)
+        window.SpeechSynthesisUtterance = class { constructor(text) { this.text=text } }
+      }
       // Observe actual play events, never stub the sound clock.
       window.Audio = new Proxy(Audio, {construct(target,args) {
         const a = new target(...args)
@@ -57,6 +71,7 @@ try {
       const { filmFor } = await import('/src/studio.ts')
       const { narration } = await import('/src/studioVideo.ts')
       const { coachCues } = await import('/src/coachCues.ts')
+      const { quizPrompt, questionLine } = await import('/src/mentorLines.ts')
       const film=mode==='marketing' ? (await import('/src/marketing/course.ts')).film : filmFor('internet')
       const root=document.querySelector('#root')
       const leave=()=>root.replaceChildren()
@@ -67,7 +82,8 @@ try {
         root.replaceChildren((await import('/src/studioPlayer.ts')).studio(first,{junior:true,leave,back:leave,finish}))
       }
       const q=film.checks[0]
-      return { target:q.answer, miss:(q.answer+1)%q.choices.length,
+      const text=questionLine({prompt:mode==='marketing'?q.prompt:quizPrompt(q.prompt), choices:q.choices})
+      return { target:q.answer, miss:(q.answer+1)%q.choices.length, text, question:narration(text),
         clip:narration(film.beats[mode==='marketing'?0:film.anchors[0]].text),
         intro:narration(coachCues.popQuiz), yes:narration(coachCues.correct), no:narration(coachCues.rewatch) }
     },mode)
@@ -77,7 +93,8 @@ try {
       const waiting = new Promise(resolve => { release=resolve })
       await ctx.route('**'+info.intro,async r=>{await waiting;await r.continue().catch(()=>{})})
     }
-    if (mode==='internet'||mode==='late') await tapNext()
+    if (mode==='local'||mode==='offline') await ctx.route('**'+info.question,r=>r.abort('internetdisconnected'))
+    if (['internet','late','local','offline'].includes(mode)) await tapNext()
     const counter=await $('.st-counter').innerText()
     if (mode==='internet') {
       await p.waitForFunction(path=>window.heard.includes(path), info.clip)
@@ -88,7 +105,21 @@ try {
     const prompt=await $('.st-panel h3').innerText()
     assert.match(await $('.st-quiz-guide').innerText(),/short pop quiz/)
     assert.ok(await $('.studio').evaluate(root=>[root,...root.querySelectorAll('.st-quiz-guide,.st-panel,.gd-coach-copy')].every(el=>el.scrollWidth<=el.clientWidth+1)))
-    if (mode==='late') {
+    const hear=p.getByRole('button',{name:'Read question and choices'})
+    if (mode==='local' || mode==='offline') {
+      await hear.tap()
+      if (mode==='local') {
+        await p.waitForFunction(()=>window.installedSpeech.length === 1)
+        assert.deepEqual(await p.evaluate(()=>window.installedSpeech), [{text:info.text,local:true}],
+          'the fallback reads only the authored prompt and all choices in order, with an installed voice')
+        await p.keyboard.press('Escape')
+        assert.equal(await $('.st-quiz-guide.gd-reading').count(),0)
+      } else {
+        await p.getByText('Audio unavailable. You can still read the question and choices.').waitFor()
+        assert.equal(await p.evaluate(()=>window.installedSpeech.length),0,'remote voices must never read a quiz')
+      }
+      assert.ok(await one.isEnabled(),'unavailable audio never blocks answering')
+    } else if (mode==='late') {
       await $('.st-quiz-guide.gd-buffering').waitFor()
       await $('.st-exit').tap()
       release()
@@ -96,7 +127,17 @@ try {
       assert.ok(!(await read()).includes(info.intro))
       assert.equal(await $('.st-quiz-guide').count(),0)
     } else {
-      if (mode!=='junior') await $('.st-quiz-guide.gd-speaking').waitFor()
+      if (mode!=='junior') {
+        await $('.st-quiz-guide.gd-speaking').waitFor()
+        assert.ok(info.question && !(await read()).includes(info.question),'question reads are never automatic')
+        await hear.tap()
+        await p.waitForFunction(path=>window.heard.includes(path),info.question)
+        await p.getByRole('button',{name:'Stop reading the quiz'}).waitFor()
+      } else {
+        await hear.tap()
+        assert.ok(await p.getByText('Check Voices in Settings and lesson sound to listen.').isVisible())
+        assert.deepEqual(await read(),[])
+      }
       await shot('quiz')
       const wrong=$('.st-choice').nth(info.miss)
       if(mode==='internet') {
@@ -121,6 +162,12 @@ try {
       await one.waitFor()
       assert.equal(await $('.st-panel h3').innerText(),prompt)
       assert.equal(await $('.st-quiz-guide.gd-speaking').count(),0,'no second interruption on retry')
+      if (mode!=='junior') {
+        await hear.tap()
+        await p.waitForFunction(path=>window.heard.filter(x=>x===path).length===2,info.question)
+        // No other MP3 (including a feedback line) replaces the read after a miss.
+        assert.equal((await read()).at(-1),info.question)
+      }
       await $('.st-choice').nth(info.target).tap()
       assert.match(await $('.st-reward').innerText(),/Correct!/)
       await p.waitForTimeout(300)

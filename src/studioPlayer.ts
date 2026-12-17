@@ -1,3 +1,4 @@
+import { quizPrompt } from './mentorLines.ts'
 import { quizFeedback } from './quizFeedback.ts'
 import { studyFrame } from './studyFrame.ts'
 import { lessonActions } from './lessonActions.ts'
@@ -88,12 +89,15 @@ export function studio(f:Film,o:Options){
  let retryOnly=false
  function check(q:number,retrying=false){
   i=f.anchors[q]!;reset();top()
-  const cue=quizFeedback(root,retrying)
-  stopQuiz=cue.stop;o.track?.(i,true)
   const quiz=f.checks[q]!,panel=node('div','st-panel')
+  const prompt=quizPrompt(quiz.prompt)
+  const cue=quizFeedback(root,retrying,prompt,quiz.choices)
+  stopQuiz=cue.stop;o.track?.(i,true)
+  const row=node('div','st-quiz-strip')
+  row.append(node('small','',f.id==='challenge'?'Campus Challenge':'Your move'),cue.readKey)
   const mini=node('canvas','st-mini');mini.width=720;mini.height=540
   illustrate(mini.getContext('2d')!,f.beats[i]!,4,i)
-  panel.append(mini,node('small','',f.id==='challenge'?'Campus Challenge':'Your move'),node('h3','',quiz.prompt.replace(/^\d+\. |^(?:Slide it|Slide the timeline|Match it|Sort it|Connect it|Stack it|Roleplay|Flag it): /,'')))
+  panel.append(mini,row,node('h3','',prompt))
   quiz.choices.forEach((s,k)=>{
    const choice=btn(s,()=>{
     if(choice.disabled||!choice.isConnected)return

@@ -1,0 +1,217 @@
+import type { SkillId } from './logic.ts'
+import { detectRoleSkills, EXCERPT_LIMIT, maskCvContacts, readPlainCv, roleSkills, suggestRoleRoutes, type RoleSkill, type SuggestedRole } from './privateRoleFacts.ts'
+import './privateRoleFinder.css'
+
+type Route = { name:string; what:string; lesson?:SkillId; lessonLabel?:string }
+type Options = { describe:(id:SuggestedRole)=>Route|undefined; start:(lesson:SkillId)=>void; opener?:HTMLElement }
+
+const el = <K extends keyof HTMLElementTagNameMap>(tag:K, text = '', cls = ''): HTMLElementTagNameMap[K] => {
+  const node = document.createElement(tag)
+  if (text) node.textContent = text
+  if (cls) node.className = cls
+  if (node instanceof HTMLButtonElement) node.type = 'button'
+  return node
+}
+
+/** Private scratch space: no fetch, service worker message, tracker, saved state or CV export. */
+export function openPrivateRoleFinder(options:Options): void {
+  if (document.querySelector('dialog.gd-role-finder[open]')) return
+  const opener = options.opener ?? document.activeElement
+  const dlg = el('dialog','','gd-role-finder ph-no-capture')
+  dlg.lang = 'en'
+  dlg.dir = 'ltr'
+  dlg.setAttribute('aria-label','Private role finder')
+  dlg.setAttribute('data-ph-no-capture','')
+  dlg.setAttribute('data-clarity-mask','true')
+  for (const event of ['keydown','keypress','keyup','input','change','paste','beforeinput']) {
+    dlg.addEventListener(event,e => e.stopPropagation())
+  }
+  const head = el('div','','rf-head')
+  const title = el('div')
+  title.append(el('small','Builders Hub · Device only'),el('strong','Private role finder'))
+  const close = el('button','Close','rf-quiet')
+  close.onclick = () => dlg.close()
+  head.append(title,close)
+  const body = el('div','','rf-body')
+  const footer = el('p','Nothing you enter here is uploaded, saved by Grind District or added to your CV.','rf-foot')
+  dlg.append(head,body,footer)
+  let detected = new Map<RoleSkill,string>()
+  const checked = new Set<RoleSkill>()
+  let revision = 0
+  let fields: { excerpt:HTMLTextAreaElement; file:HTMLInputElement } | undefined
+  let lesson: SkillId | undefined
+  const clearPreview = () => {
+    ++revision
+    if (fields) {
+      fields.excerpt.value = ''
+      fields.file.value = ''
+      fields = undefined
+    }
+  }
+  const dispose = () => {
+    clearPreview()
+    detected.clear()
+    checked.clear()
+  }
+  const gone = () => { dispose(); if (dlg.open) dlg.close() }
+  dlg.onclose = () => {
+    window.removeEventListener('pagehide',gone)
+    dispose()
+    dlg.remove()
+    if (lesson) options.start(lesson)
+    else if (opener instanceof HTMLElement && opener.isConnected) opener.focus({preventScroll:true})
+  }
+  function begin(step:string, title:string, detail:string) {
+    const h = el('h2',title)
+    h.tabIndex = -1
+    body.replaceChildren(el('small',step,'rf-step'),h,el('p',detail,'rf-detail'))
+    body.scrollTop = 0
+    if (dlg.open) h.focus({preventScroll:true})
+    return h
+  }
+  function preview() {
+    clearPreview()
+    begin('1 / 3 · Preview','Start with skills, not a full CV','Paste a few lines about work you’ve done, or read a UTF-8 .txt excerpt from this device. PDF, Word and images aren’t supported.')
+    const field = el('textarea')
+    const label = el('label','Editable excerpt')
+    field.id = 'rf-private-excerpt'
+    label.htmlFor = field.id
+    field.maxLength = EXCERPT_LIMIT
+    field.rows = 5
+    field.spellcheck = false
+    field.autocomplete = 'off'
+    field.autocapitalize = 'off'
+    field.setAttribute('autocorrect','off')
+    field.setAttribute('data-private','')
+    field.placeholder = 'Example: Wrote guides, moderated a community and taught workshops.'
+    field.setAttribute('aria-describedby','rf-private-review')
+    const file = el('input')
+    file.type = 'file'
+    file.accept = '.txt,text/plain'
+    file.hidden = true
+    fields = {excerpt:field,file}
+    const status = el('p','','rf-status')
+    status.setAttribute('role','status')
+    const tools = el('div','','rf-row')
+    const load = el('button','Read a .txt file','rf-quiet')
+    load.onclick = () => file.click()
+    const mask = el('button','Mask common contacts','rf-quiet')
+    const review = el('label','','rf-check')
+    const reviewed = el('input')
+    reviewed.type = 'checkbox'
+    reviewed.autocomplete = 'off'
+    review.append(reviewed,el('span','I’ve reviewed this excerpt and removed private details.'))
+    const hint = el('p','Remove names, addresses, dates of birth, IDs and anything personal. The mask can miss details; read the preview yourself.','rf-hint')
+    hint.id = 'rf-private-review'
+    const action = el('button','Find skill words','rf-primary')
+    const manual = el('button','Skip text and choose skills','rf-quiet rf-skip')
+    function sync() {
+      const has = !!field.value.trim()
+      mask.disabled = reviewed.disabled = !has
+      action.disabled = !has || !reviewed.checked
+    }
+    field.oninput = () => {
+      ++revision
+      reviewed.checked = false
+      status.textContent = ''
+      sync()
+    }
+    reviewed.onchange = sync
+    file.onchange = async () => {
+      const chosen = file.files?.[0]
+      file.value = ''
+      if (!chosen) return
+      const seq = ++revision
+      status.textContent = 'Reading this file on your device…'
+      try {
+        const value = await readPlainCv(chosen)
+        if (!dlg.open || revision !== seq) return
+        field.value = value
+        reviewed.checked = false
+        status.textContent = 'Text is ready to review. No file was uploaded.'
+        sync()
+      } catch (err) {
+        if (dlg.open && revision === seq) status.textContent = (err as Error).message
+      }
+    }
+    mask.onclick = () => {
+      ++revision
+      const before = field.value
+      field.value = maskCvContacts(before)
+      reviewed.checked = false
+      status.textContent = before === field.value ? 'No common contact patterns found. Check for other details yourself.' : 'Common contact patterns masked. Check for anything else before continuing.'
+      sync()
+    }
+    action.onclick = () => {
+      if (!reviewed.checked || !field.value.trim()) return
+      checked.clear()
+      detected = detectRoleSkills(field.value)
+      clearPreview()
+      skills()
+    }
+    manual.onclick = () => { clearPreview(); detected.clear(); checked.clear(); skills() }
+    tools.append(load,mask)
+    body.append(manual,label,field,tools,file,status,hint,review,action)
+    sync()
+  }
+  function skills() {
+    begin('2 / 3 · Confirm skills','Choose what you actually do','Suggestions use simple English skill words only. A phrase can be missed or read out of context, so nothing is checked for you. Add or remove any skill yourself.')
+    const list = el('fieldset','','rf-skills')
+    list.append(el('legend','Your skills'))
+    const extras = el('details','','rf-extras')
+    const extraList = el('fieldset','','rf-skills')
+    extraList.append(el('legend','More skills'))
+    extras.append(el('summary','Browse the other skills'),extraList)
+    const names = [...roleSkills].sort((a,b) => Number(detected.has(b.id))-Number(detected.has(a.id)))
+    const action = el('button','Explore learning routes','rf-primary')
+    for (const skill of names) {
+      const row = el('label','','rf-check rf-skill')
+      const input = el('input')
+      input.type = 'checkbox'
+      input.checked = checked.has(skill.id)
+      input.autocomplete = 'off'
+      input.onchange = () => {
+        if (input.checked) checked.add(skill.id)
+        else checked.delete(skill.id)
+        action.disabled = !checked.size
+      }
+      const copy = el('span',skill.name)
+      const phrase = detected.get(skill.id)
+      if (phrase) copy.append(el('small','Suggested word: “'+phrase+'”'))
+      row.append(input,copy)
+      if (detected.size && !phrase && !input.checked) extraList.append(row)
+      else list.append(row)
+    }
+    action.disabled = !checked.size
+    action.onclick = () => { if (checked.size) routes() }
+    const back = el('button','Start over and clear','rf-quiet')
+    back.onclick = () => { dispose(); preview() }
+    body.append(list)
+    if (extraList.childElementCount > 1) body.append(extras)
+    body.append(action,back)
+  }
+  function routes() {
+    begin('3 / 3 · Choose a route','Try a route, not a job label','These are learning ideas ordered by overlap with the skills you checked. They are self-described, not verified credentials or a hiring decision.')
+    const result = el('div','','rf-results')
+    for (const route of suggestRoleRoutes(checked)) {
+      const info = options.describe(route.id)
+      if (!info) continue
+      const card = el('article')
+      card.append(el('h3',info.name),el('p',info.what),el('p','You checked: '+route.matches.map(id => roleSkills.find(skill=>skill.id===id)!.name).join(' · '),'rf-overlap'))
+      if (info.lesson) {
+        const practice = el('button',info.lessonLabel ? 'Try: '+info.lessonLabel : 'Try the first lesson','rf-quiet')
+        practice.onclick = () => { lesson = info.lesson; dlg.close() }
+        card.append(practice)
+      }
+      result.append(card)
+    }
+    const edit = el('button','Edit my skills','rf-primary')
+    edit.onclick = skills
+    body.append(result,edit)
+  }
+  preview()
+  document.body.append(dlg)
+  dlg.showModal()
+  body.querySelector('h2')?.focus({preventScroll:true})
+  window.addEventListener('pagehide',gone)
+}

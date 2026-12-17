@@ -17,7 +17,7 @@ function fold(label: string, lines: string[]) {
 
 // Optional, transient learning workspace. Never post answers or touch a course
 // attempt. Only fixed cues (not choice text or traces) reach the voice rail.
-export function openAiWorkshop(technical = false): void {
+export function openAiWorkshop(technical = false, activity: 'review' | 'workflow' = 'review'): void {
   if (document.querySelector('dialog.gd-ai[open]')) return
   const opener = document.activeElement
   const dlg = node('dialog', '', 'gd-ai')
@@ -30,7 +30,7 @@ export function openAiWorkshop(technical = false): void {
   brand.append(node('strong', 'AI studio'), node('small', 'Practice only · No course credit'))
   const leave = key('Close', () => dlg.close())
   header.append(brand, leave)
-  const guide = coachBar(coachCues.check)
+  const guide = coachBar(activity === 'workflow' ? areaCues.robot : coachCues.check)
   const body = node('div', '', 'ai-page')
   const content = node('div', '', 'ai-work')
   const guideTo = (el: HTMLElement) => {
@@ -39,7 +39,7 @@ export function openAiWorkshop(technical = false): void {
     el.scrollIntoView({ block: 'nearest' })
   }
 
-  let building = false, index = 0
+  let building = activity === 'workflow', index = 0
   const picks = new Map<number, number>()
   const switcher = node('div', '', 'ai-switch')
   switcher.setAttribute('role', 'group')

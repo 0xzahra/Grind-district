@@ -16,11 +16,9 @@ const entries: { label: string; open: (back: () => void) => Promise<() => void> 
   } },
 ]
 
-export function addTradingPracticeEntries(board: HTMLElement, pause: () => void) {
-  const panel = node('section', '', 'gd-trading-practice-entry')
-  const heading = node('h3', 'Trading practice')
-  const choices = node('div')
-  panel.append(heading, choices)
+/** The hub owns the category grid. Keep the three activities and their
+ * close/focus behavior here so they also work inside the existing lab. */
+export function addTradingPracticeEntries(choices: HTMLElement, pause: () => void) {
   for (const entry of entries) {
     const button = node('button', entry.label)
     button.type = 'button'
@@ -43,5 +41,4 @@ export function addTradingPracticeEntries(board: HTMLElement, pause: () => void)
     }
     choices.append(button)
   }
-  board.append(panel)
 }

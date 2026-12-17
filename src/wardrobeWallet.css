@@ -49,22 +49,23 @@
   .wal-split small { font-size:11px!important; text-transform:none!important; letter-spacing:0!important; color:#c2d8cc!important }
   .wal-split b { font-size:15px!important; overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
   .wal-split-note { font-size:11px!important; color:#c2d8cc!important; line-height:1.3; margin:6px 0 0!important }
-  .wal-pay {
-    border:1px solid var(--city-stroke); background:var(--city-panel)!important;
-    color:var(--city-ink)!important; padding:10px 12px 13px!important; margin:8px 0!important; gap:8px;
+  .wal-shortcuts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:0 0 11px }
+  .wal-shortcuts .wal-door {
+    display:flex; align-items:center; justify-content:center; gap:7px; min-width:0!important; min-height:44px!important;
+    border-radius:12px!important; padding:5px 3px!important; font-size:13px!important; line-height:1.2!important;
+    border:1px solid #fff2!important; background:linear-gradient(#294b3e,#153229)!important; color:#edfbf2!important;
+    box-shadow:inset 0 1px #fff2,0 2px #061e16!important; text-shadow:none!important;
   }
-  .wal-pay-head { flex-wrap:wrap; gap:2px }
-  .wal-pay-head small { color:var(--city-muted)!important; opacity:1; font-size:12px }
-  .wal-pay-row { grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px }
-  .wal-pay-row .wal-pay-btn {
-    min-width:0!important; padding:6px 2px!important; font-size:13px!important; min-height:44px!important;
-    background:var(--city-key-face)!important; color:var(--city-ink)!important;
-    box-shadow:var(--city-key-edge)!important; border:1px solid var(--city-stroke)!important;
+  .wal-door[data-wallet-action=shop] {
+    background:var(--city-green-face)!important; color:#092c18!important;
+    box-shadow:inset 0 1px #fff5,0 2px #08633f!important;
   }
-  .wal-pay-row .wal-pay-btn:first-child {
-    background:linear-gradient(#ffe8af,#e7b959)!important; color:#221909!important;
-    box-shadow:inset 0 1px #fff8,0 3px #996c24,0 5px 8px #0002!important;
-  }
+  .wal-door small { font-size:13px!important; color:inherit!important; font-weight:750 }
+  .wal-door-icon { display:grid; place-items:center }
+  .wal-door-icon svg { width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
+  .wal-watch-secondary { color:var(--city-muted); padding:5px 6px }
+  .wal-watch-secondary > summary { cursor:pointer; min-height:44px; padding:11px 0; font-size:13px; font-weight:650 }
+  .wal-watch-secondary > summary:hover { color:var(--city-ink) }
 
   #sheet .bt-shop {
     padding:0 12px max(16px,env(safe-area-inset-bottom))!important;
@@ -139,9 +140,9 @@
   .bt-item :is(strong,p,small) { grid-column:1/-1; margin:0!important; color:var(--city-ink)!important }
   .bt-item strong { font-size:18px }
   .bt-item button:last-child { background:var(--city-green-face)!important; box-shadow:var(--city-green-edge)!important; color:#092c18!important }
-  :is(.bt-shop,.wal-hero,.wal-pay) :is(button,select,summary):focus-visible { outline:2px solid var(--city-accent)!important; outline-offset:2px!important }
+  :is(.bt-shop,.wal-quick,.wal-hero,.wal-watch-secondary) :is(button,select,summary):focus-visible { outline:2px solid var(--city-accent)!important; outline-offset:2px!important }
   .wal-hero button:focus-visible { outline-color:#ffe5a1!important }
-  :is(.bt-grid,.bt-pager,.wal-pay) button:enabled:active {
+  :is(.bt-grid,.bt-pager,.wal-shortcuts) button:enabled:active {
     translate:0 var(--gd-key-travel)!important; transform:none!important; box-shadow:var(--gd-sink)!important;
   }
   @media (prefers-reduced-motion:reduce) {
@@ -150,14 +151,16 @@
   }
 }
 
-/* The overhead recovery renderer opens the legacy in-game Wallet. Keep all five
-   destinations visible without squeezing their labels or changing Base controls. */
+/* The overhead recovery renderer uses the same quick keys and keeps its
+   original Base deposit and wallet-link controls. */
 @layer wardrobe-wallet {
   #wallet-dlg { grid-template-columns:minmax(0,1fr); width:min(394px,calc(100vw - 20px))!important; padding:14px!important; border-radius:20px!important; background:#111f24!important }
   #wallet-dlg .wallet-econ { display:grid; gap:10px; grid-template-columns:minmax(0,1fr) }
   #wallet-dlg .wx-hero { background:linear-gradient(135deg,#1b4434,#0c2118)!important; color:white; padding:12px!important; overflow-wrap:anywhere }
-  #wallet-dlg .wx-tabs { display:grid!important; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px!important }
-  #wallet-dlg .wx-tabs button { grid-column:span 2; min-width:0!important; padding:5px 2px!important; min-height:44px!important; font-size:13px!important }
-  #wallet-dlg .wx-tabs button:nth-last-child(-n+2) { grid-column:span 3 }
+  #wallet-dlg .wal-round .wal-act small { color:#f7ebcf!important }
+  #wallet-dlg .wal-act-c { background:linear-gradient(#2b483c,#122820)!important; color:#fbe3a2!important }
+  #wallet-dlg .wal-act:first-child .wal-act-c { background:linear-gradient(#ffe7a6,#d9a944)!important; color:#281b08!important }
+  #wallet-dlg .wx-tabs { display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px!important }
+  #wallet-dlg .wx-tabs button { min-width:0!important; padding:5px 2px!important; min-height:44px!important; font-size:13px!important }
   #wallet-dlg .wx-tabs button[aria-pressed=true] { background:var(--city-green-face)!important; color:#092c18!important; box-shadow:var(--city-green-edge)!important }
 }

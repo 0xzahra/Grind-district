@@ -1,4 +1,34 @@
-.gd-trading-practice-entry{display:grid;gap:7px;padding:10px;border:1px solid #77a18a75;border-radius:12px}
-.gd-trading-practice-entry h3{font-size:.88em;margin:0;line-height:1.25}
-.gd-trading-practice-entry>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,105px),1fr));gap:6px}
-.gd-trading-practice-entry button{min-height:44px;white-space:normal;padding:5px 8px;line-height:1.2}
+/* Small-screen category keys, shared by the two starter topic hubs. */
+.gd-lab-standalone .gd-lab-categories{display:grid;gap:5px;margin:6px 0 10px}
+@layer studio-contrast {
+  .gd-lab-standalone .gd-lab-categories h3{
+    color:var(--muted)!important;margin:0!important;opacity:1!important;
+    font:700 12px/1.2 var(--study-sans)!important;letter-spacing:.02em!important;text-transform:none!important
+  }
+  .gd-lab-standalone h3.gd-lab-activity-title{
+    color:var(--ink)!important;margin:8px 0 2px!important;opacity:1!important;
+    font:400 18px/1.2 var(--study-display)!important;letter-spacing:-.02em!important;text-transform:none!important
+  }
+}
+.gd-lab-standalone .gd-lab-category-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px
+}
+.gd-lab-standalone .gd-lab-category-grid button{
+  min-height:44px;padding:6px 7px;font-size:13px;margin:0;border-radius:10px;
+  border:1px solid var(--line);background:var(--layer);color:var(--ink);
+  text-align:start;line-height:1.22;display:block
+}
+.gd-lab-standalone .gd-lab-category-grid button[aria-current=true]{
+  border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:740
+}
+.gd-lab-standalone .gd-lab-category-grid button.gd-workshop-open:after{content:none}
+.gd-lab-standalone .gd-maker-entry.gd-maker-category-wallet{
+  margin:0;padding:0 3px 4px;background:transparent;border:none;border-bottom:1px solid var(--line);
+  border-radius:0;gap:0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap
+}
+.gd-lab-standalone .gd-maker-category-wallet > :is(small,p){display:none}
+.gd-lab-standalone .gd-maker-category-wallet:has(details[open]){display:grid;justify-content:stretch}
+.gd-lab-standalone .gd-maker-category-wallet summary{font-size:12px}
+@media(max-width:350px) {
+  .gd-lab-standalone .gd-lab-category-grid button {font-size:12.5px}
+}

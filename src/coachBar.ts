@@ -1,6 +1,6 @@
 import { coachIcon } from './coachIcons.ts'
 import { node } from './fieldExercise.ts'
-import { speakGuide, voiceFor, isSpeaking } from './speech.ts'
+import { speakGuide, voiceFor, isSpeaking, speechBusy } from './speech.ts'
 import './coachBar.css'
 
 // Only short, authored interface cues reach speech. We neither inspect fields
@@ -36,7 +36,7 @@ export function mentorMark(button: HTMLButtonElement, detail: string) {
   button.append(portrait, label)
 }
 
-export function coachBar(line: string, inline = false) {
+export function coachBar(line: string, inline = false, localOnly = false, manual = false) {
   const bar = node('div', '', 'gd-coach')
   bar.setAttribute('role', 'region')
   bar.setAttribute('aria-label', 'Zahra, your guide')
@@ -62,7 +62,7 @@ export function coachBar(line: string, inline = false) {
   }
   const note = node('span', '', 'gd-coach-note')
   note.setAttribute('role', 'status')
-  let current = line, speaking = false, pending = false, loading = false
+  let current = line, speaking = false, pending = false, loading = false, reading = false
   let stopAudio: (() => void) | undefined
   let disconnect: MutationObserver | undefined
   let delay = 0, notice = 0
@@ -79,6 +79,7 @@ export function coachBar(line: string, inline = false) {
     note.textContent = off ? 'Check Voices in Settings and lesson sound to listen.' : loading ? 'Loading voice…' : ''
     bar.classList.toggle('gd-buffering', pending)
     bar.classList.toggle('gd-speaking', speaking)
+    bar.classList.toggle('gd-reading', reading && canStop)
   }
   const clearWait = () => {
     clearTimeout(delay)
@@ -95,7 +96,7 @@ export function coachBar(line: string, inline = false) {
     const stop = stopAudio
     stopAudio = undefined
     stop?.()
-    speaking = false
+    speaking = reading = false
     paint()
   }
   const onVoice = (event: Event) => {
@@ -105,22 +106,39 @@ export function coachBar(line: string, inline = false) {
     speaking = true
     paint()
   }
-  const play = (explicit = false) => {
+  const play = (explicit = false, read?: { text: string; language: string }) => {
     paint()
-    if (quiet() || muted || !bar.isConnected || document.hidden || bar.closest('[hidden], [inert]') || !bar.getClientRects().length) return
+    if (!bar.isConnected || document.hidden || bar.closest('[hidden], [inert]') || !bar.getClientRects().length) return
+    if (quiet() || muted) {
+      if (read) note.textContent = quiet() ? 'Check Voices in Settings and lesson sound to listen.' : 'Guidance is muted. Open Zahra’s controls to unmute.'
+      return
+    }
     if (!explicit && (!navigator.userActivation?.hasBeenActive || (isSpeaking() && !active))) return
-    if (voiceFor(current, { voice: 'zahra' }) === 'none') {
+    if (manual && (!explicit || (speechBusy() && !active))) return
+    const text = read?.text ?? current
+    const route = { localLang: read?.language ?? (localOnly ? 'en' : undefined) }
+    if (voiceFor(text, { voice: 'zahra', ...route }) === 'none') {
       // A caption-only step must not keep reading this guide's previous step.
       dismiss()
-      note.textContent = 'Voice unavailable. You can still read the tip.'
+      note.textContent = read ? 'Audio unavailable. You can still read the question and choices.' : 'Voice unavailable. You can still read the tip.'
       return
     }
     active?.()
     active = dismiss
     pending = true
+    reading = !!read
     paint()
     // Do not interrupt a lesson, another character or a newly opened desk on exit.
-    stopAudio = speakGuide(current)
+    stopAudio = speakGuide(text, {
+      ...route,
+      // A rejected recording may report immediately, before observation has
+      // started. Defer cleanup; a cancelled older clip cannot close a new one.
+      unavailable: () => queueMicrotask(() => {
+        if (active !== dismiss || !pending) return
+        dismiss()
+        note.textContent = read ? 'Audio unavailable. You can still read the question and choices.' : 'Voice unavailable. You can still read the tip.'
+      }),
+    })
     window.addEventListener('gd:voice', onVoice)
     document.addEventListener('visibilitychange', dismiss)
     disconnect = new MutationObserver(() => {
@@ -178,13 +196,18 @@ export function coachBar(line: string, inline = false) {
   return {
     bar, dismiss, play, paint,
     add: (child: HTMLElement) => listen.before(child),
+    read(text: string, language: string) {
+      if (reading) dismiss()
+      else play(true, {text, language})
+    },
     say(text: string, force = false) {
       const same = text === current
       current = text
       if (!same) caption.textContent = transcript.textContent = text
-      if (force || !same) play()
+      if (manual) { if (!same) dismiss() }
+      else if (force || !same) play()
     },
     // A newly mounted guide gets one greeting, not a running loop.
-    welcome() { queueMicrotask(() => { if (bar.isConnected) play() }) },
+    welcome() { if (!manual) queueMicrotask(() => { if (bar.isConnected) play() }) },
   }
 }

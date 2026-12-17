@@ -321,7 +321,7 @@ export async function startFlat(onReady: () => void): Promise<void> {
     closeCareer()
     window.setTimeout(() => ui.open('learn', { course }), 0)
   })
-  on('#cc-status', () => { void import('./wallet.ts').then((m) => m.openWallet()) })
+  on('#cc-status', () => { void import('./wallet.ts').then((m) => m.openWallet({ shop: () => ui.open('boutique'), trade: () => ui.open('trade') })) })
   map.addEventListener('click', () => ui.open('city'))
   applyPrefs()
   on('#pill-rank', () => ui.open('profile'))

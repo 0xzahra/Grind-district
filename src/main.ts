@@ -87,6 +87,7 @@ import { startNeeds, tickNeeds, adjust as adjustNeeds, paintNeedsCard, renderNee
 import { startCashAlert } from './sfx.ts'
 import { startReputation } from './rep.ts'
 import { renderHoldings } from './walletHoldings.ts'
+import { walletQuickKeys } from './walletQuick.ts'
 import { renderRankRoad } from './walletRanks.ts'
 import { createEstate } from './estate.ts'
 import { createBeach } from './beach.ts'
@@ -1599,11 +1600,8 @@ const apiAgents = createRemoteAgents(scene)
     const split = el('p', '', 'cc-split wal-split')
     const paintSplit = () => { const b = balanceSplit(); split.replaceChildren(); for (const [k, v] of [['Earned in the city', b.earned], ['Topped up', b.toppedUp]] as const) { const c = el('span'); c.append(el('small', k), el('b', hideBal ? '$ ••••' : `$${v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`)); split.append(c) } }
     paintSplit()
-    const roundActs = el('div', '', 'wal-round')
     // Which money goes first, in one line (state.ts settleBuckets): earned, then topped up.
     const splitNote = el('p', 'Earned money is spent first. No withdrawals.', 'wal-split-note')
-    hero.append(greet, big, idRow, roundActs, split, splitNote)
-    sheetBody.replaceChildren(hero)
     const tick = window.setInterval(() => {
       if (ccSheet.hidden || sheetTitle.textContent !== 'Balance' || !big.isConnected) { clearInterval(tick); return }
       if (big.dataset.v !== getSave().ledger.toFixed(2)) { paintBig(); paintSplit(); paintSpend(); paintAssets(); paintRecent() }
@@ -1631,25 +1629,17 @@ const apiAgents = createRemoteAgents(scene)
     // Assets, NFTs and Watchlist tabs (walletHoldings.ts).
     const paintAssets = () => renderHoldings(assets, { profile: go(() => ui.open('profile')), hideBalance: hideBal })
     paintSpend(); paintAssets()
-    // Four round actions on the mint header. Top up presses the existing Top up button (its handler and the
-    // top-up flow are unchanged); it opens the form just under the header.
-    const ICON: Record<string, string> = {
-      top: '<svg viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>',
-      trade: '<svg viewBox="0 0 24 24"><path d="M4 16.5 9.5 11l3.5 3.5L20 7.5M15 7.5h5v5"/></svg>',
-      shop: '<svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7L6 8Zm3 0a3 3 0 0 1 6 0"/></svg>',
-      more: '<svg viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="6" height="6" rx="1.6"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.6"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.6"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.6"/></svg>',
-    }
-    const round = (icon: string, text: string, fn: () => void) => {
-      const b = el('button', '', 'wal-act'); b.type = 'button'
-      const c = el('span', '', 'wal-act-c'); c.innerHTML = ICON[icon]!
-      b.append(c, el('small', text)); b.onclick = fn; return b
-    }
-    roundActs.append(
-      round('top', 'Top up', () => { topBtn.click(); window.setTimeout(() => topSlot.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 300) }),
-      round('trade', 'Trade', go(() => ui.open('trade'))),
-      round('shop', 'Shop', go(() => ui.open('boutique'))),
-      round('more', 'Watch', () => watch.scrollIntoView({ behavior: 'smooth', block: 'start' })),
-    )
+    // The transfer buttons go straight to the existing cash hub. Opening is
+    // play money only; authentication, balance and review checks stay there.
+    const cash = (mode: 'send' | 'request' | 'receive') => () => void import('./cash.ts').then((c) => c.openCashHub(mode))
+    const keys = walletQuickKeys({
+      topup: () => { topBtn.click(); window.setTimeout(() => topSlot.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 300) },
+      send: cash('send'), request: cash('request'), receive: cash('receive'),
+      shop: go(() => ui.open('boutique')),
+      trade: go(() => ui.open('trade')),
+    })
+    hero.append(greet, big, idRow, keys, split, splitNote)
+    sheetBody.replaceChildren(hero)
     const TX_ICO: Record<string, string> = {
       in: '<svg viewBox="0 0 24 24"><path d="M17 7 7 17m0 0h7.5M7 17V9.5"/></svg>',
       out: '<svg viewBox="0 0 24 24"><path d="M7 17 17 7m0 0H9.5M17 7v7.5"/></svg>',
@@ -1682,20 +1672,17 @@ const apiAgents = createRemoteAgents(scene)
       if (!moves.length) recent.append(el('p', 'No balance moves yet. Pass a course or check in to earn your first dollars.', 'cc-muted'))
     }
     paintRecent()
-    // Watch a wallet: public addresses only, read from the chain (watchWallet.ts). Never a seed phrase or key.
-    const watch = el('div', '', 'watch-card')
-    void import('./watchWallet.ts').then((m) => m.renderWatch(watch)).catch(() => { watch.textContent = '' })
-    // Players: send, request and receive in-game cash by @username (src/cash.ts). Never on-chain.
-    const pay = el('div', '', 'wal-pay')
-    const payHead = el('div', '', 'wal-pay-head'); payHead.append(el('b', 'Players'), el('small', 'Play money · @username'))
-    const payRow = el('div', '', 'wal-pay-row')
-    for (const [m, label] of [['send', 'Send'], ['request', 'Request'], ['receive', 'Receive']] as const) {
-      const b = el('button', label, 'wal-pay-btn'); b.type = 'button'
-      b.onclick = () => void import('./cash.ts').then((c) => c.openCashHub(m))
-      payRow.append(b)
-    }
-    pay.append(payHead, payRow)
-    sheetBody.append(pay, topSlot, recent, assets, watch)
+    // Keep saved public addresses available, but not as a primary wallet
+    // action or an automatic third-party lookup when Balance opens.
+    const monitor = el('details', '', 'wal-watch-secondary')
+    const watched = el('div')
+    monitor.append(el('summary', 'Monitor a public address'), watched)
+    monitor.addEventListener('toggle', () => {
+      if (monitor.open && !watched.hasChildNodes()) {
+        void import('./watchWallet.ts').then((m) => { if (monitor.open && monitor.isConnected) m.renderWatch(watched) }).catch(() => { watched.textContent = 'Address monitor unavailable. Reopen Balance to retry.' })
+      }
+    })
+    sheetBody.append(topSlot, recent, assets, monitor)
     sheetBody.scrollTop = 0
   })
   must('#cc-sheet-back').addEventListener('click', closeSheet)

@@ -1,0 +1,21 @@
+.cv-paper .cv-source {
+  color:#37534a;font-weight:740;text-transform:uppercase;font-size:10.5px;
+  letter-spacing:.1em;margin:0 0 5px;
+}
+.cv-paper :is(.cv-name,.cv-role,.cv-item,.cv-contact){overflow-wrap:anywhere}
+.cv-paper .cv-item-top{display:flex;flex-wrap:wrap;gap:1px 9px}
+.cv-paper .cv-item-top strong{min-width:0}
+.cv-paper .cv-when{margin-inline-start:auto}
+.cv-paper .cv-foot{color:#545a65!important}
+.cv-proof-note {
+  box-sizing:border-box;margin:0 0 11px;padding:9px 11px;border-inline-start:2px solid var(--ink,#708679);
+  overflow-wrap:anywhere;font-size:13px;line-height:1.42;
+}
+.cv-proof-note strong,.cv-proof-note span{display:block}
+.cv-proof-note span{margin-top:3px}
+.cv-role-note{font-size:12px;margin:8px 0 0}
+@media print {
+  .cv-paper .cv-item{break-inside:avoid}
+  .cv-paper .cv-h{break-after:avoid}
+  .cv-proof-note,.cv-role-note{display:none!important}
+}

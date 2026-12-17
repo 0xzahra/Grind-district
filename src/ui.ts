@@ -531,7 +531,7 @@ export function mountUi(
       const worldsDone = WORLDS.filter((w) => worldDone(w.n)).length
       const stat = (n: number, label: string) => { const d = document.createElement('div'); d.className = 'proof-stat'; const b = document.createElement('strong'); b.textContent = String(n); const t = document.createElement('span'); t.textContent = label; d.append(b, t); return d }
       const nums = document.createElement('div'); nums.className = 'proof-nums'
-      nums.append(stat(Number(save.reputation) || 0, 'reputation'), stat(certIds.length, certIds.length === 1 ? 'certificate' : 'certificates'), stat(worldsDone, worldsDone === 1 ? 'topic finished' : 'topics finished'))
+      nums.append(stat(Number(save.reputation) || 0, 'reputation'), stat(certIds.length, certIds.length === 1 ? 'lesson passed' : 'lessons passed'), stat(worldsDone, worldsDone === 1 ? 'topic finished' : 'topics finished'))
       proof.append(nums)
       const acts = document.createElement('div'); acts.className = 'proof-acts'
       if (certIds.length) {
@@ -565,9 +565,26 @@ export function mountUi(
     if (certIds.length && signedIn) cvBar.append(button('Share my CV page', 'ghost', () => {
       if (getSave() === save) void shareCv().then((r) => toast(r === 'copied' ? 'CV link copied.' : r === 'shared' ? 'CV shared.' : 'Could not share just now.'))
     }))
-    cvWrap.append(paper, cvBar)
+    const proofNote = document.createElement('div')
+    proofNote.className = 'cv-proof-note'
+    const proofLabel = document.createElement('strong')
+    proofLabel.textContent = 'What this CV proves'
+    const proofText = document.createElement('span')
+    proofText.textContent = 'This is your Grind District learning record. Only certificates with a verification link can be checked independently. Practice roles are simulated.'
+    proofNote.append(proofLabel, proofText)
+    const roleHelp = button('Open private role finder', 'ghost', () => {
+      if (getSave() !== save || roleHelp.getAttribute('aria-busy') === 'true') return
+      roleHelp.setAttribute('aria-busy','true')
+      void import('./buildersHub.ts').then(m => {
+        if (roleHelp.isConnected && getSave() === save) return m.openCVRoleFinder(roleHelp)
+      }).catch(() => toast('Could not open the role finder just now.'))
+        .finally(() => roleHelp.removeAttribute('aria-busy'))
+    })
+    roleHelp.setAttribute('aria-haspopup','dialog')
+    cvBar.append(roleHelp)
+    cvWrap.append(proofNote,paper,cvBar,para('Your private skill choices are separate from this CV. They are not saved or shared.','muted cv-role-note'))
     if (!certIds.length) cvWrap.append(para('Pass a course on Campus and it goes on your CV.', 'muted'))
-    else if (!signedIn) cvWrap.append(para('Saved on this device. Your PDF is yours to keep. A new account lets you share a verified link.', 'muted'))
+    else if (!signedIn) cvWrap.append(para('Saved on this device. You can keep the PDF without signing up. If you create an account, eligible records can get a shareable verification link.', 'muted'))
     // Long lists fold (owner, 3 Dec): four show, the rest open with one tap.
     const certList = (() => { const list = document.createElement('div'); list.className = 'cert-list'; const FOLD = 4; const extra: HTMLElement[] = []; certIds.forEach((id, i) => { const b = button(`✓ ${SKILL_META[id].title}`, 'ghost cert-chip', () => void openCertificate(id)); b.dataset.course = id; if (i >= FOLD && certIds.length > FOLD + 1) { b.hidden = true; extra.push(b) } list.append(b) }); if (extra.length) { const more = button(`Show all ${certIds.length} certificates`, 'ghost cert-more', () => { const show = extra[0]!.hidden; for (const e of extra) e.hidden = !show; more.textContent = show ? 'Show fewer' : `Show all ${certIds.length} certificates` }); list.append(more) } if (certIds.length) list.append(button('Open courses', 'primary', () => open('learn'))); return list })()
     const skillSlot = document.createElement('div')

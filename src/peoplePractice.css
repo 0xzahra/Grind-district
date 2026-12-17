@@ -46,8 +46,9 @@ dialog.gd-people::backdrop{background:#03150feb}
   border:1px solid var(--study-rule);border-radius:12px;padding:9px 11px;cursor:pointer;
   box-shadow:inset 0 1px #fff2,0 2px var(--study-rule);touch-action:manipulation;
 }
-.gd-people .pp-choice{display:flex;align-items:center;justify-content:space-between;text-align:start;gap:10px;font-weight:550}
-.gd-people .pp-choice:after{content:'';width:7px;height:7px;flex:none;transform:rotate(45deg);margin-right:3px;border:solid var(--study-green);border-width:1.7px 1.7px 0 0}
+.gd-people :is(.pp-choice,.pp-rehearse){display:flex;align-items:center;justify-content:space-between;text-align:start;gap:10px;font-weight:550}
+.gd-people button.pp-rehearse{width:100%;margin-bottom:12px;color:var(--study-green);font-weight:650}
+.gd-people :is(.pp-choice,.pp-rehearse):after{content:'';width:7px;height:7px;flex:none;transform:rotate(45deg);margin-right:3px;border:solid var(--study-green);border-width:1.7px 1.7px 0 0}
 .gd-people .pp-next{background:var(--study-action);color:var(--study-on-action);border-color:var(--study-action)}
 .gd-people .pp-close{font-size:13px}
 .gd-people :is(.pp-switch .pp-btn,.pp-back,.pp-replay) {
@@ -57,12 +58,12 @@ dialog.gd-people::backdrop{background:#03150feb}
 .gd-people .pp-switch .pp-btn{color:var(--study-muted);font-size:clamp(12px,3.6vw,14px)}
 .gd-people .pp-switch .pp-btn[aria-pressed=true]{color:var(--study-green);box-shadow:inset 0 -2px currentColor}
 .gd-people .pp-btn:focus-visible{outline:2px solid var(--study-gold);outline-offset:2px}
-.gd-people :is(.pp-choice,.pp-next,.pp-pair .pp-btn,.pp-close):active{box-shadow:inset 0 2px 4px #05160a26;transform:translateY(2px)}
+.gd-people :is(.pp-choice,.pp-rehearse,.pp-next,.pp-pair .pp-btn,.pp-close):active{box-shadow:inset 0 2px 4px #05160a26;transform:translateY(2px)}
 .gd-people>.gd-coach {
   margin:0;border:0;border-top:1px solid var(--study-rule);border-radius:0;overflow:auto;
   background:transparent;padding:2px var(--pad) 8px;max-height:30dvh;
 }
-@media(hover:hover){.gd-people .pp-choice:hover{border-color:var(--study-green);background:var(--study-lift)}}
+@media(hover:hover){.gd-people :is(.pp-choice,.pp-rehearse):hover{border-color:var(--study-green);background:var(--study-lift)}}
 @media(max-height:680px){
   .gd-people .pp-page{padding-block:9px}
   .gd-people .pp-actions{gap:7px}

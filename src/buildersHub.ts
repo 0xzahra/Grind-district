@@ -1,4 +1,5 @@
 import { createZahraGuide } from './zahraGuide.ts'
+import './buildersFolio.css'
 // The Builders Hub: who's who in Web3 (OGs, builders, bug hunters, shitposters...), the slang everyone uses (with a
 // quick quiz), and the Web2-to-Web3 match: six questions about what you do and like today, then your best-fit Web3
 // roles, the skills that carry over, what to learn, and a path through the game's lessons and career tracks.
@@ -142,30 +143,63 @@ export function matchRoles(answers: Array<Ans | string>): Array<{ role: Role; pc
 }
 
 function shell(title: string, kick: string): { body: HTMLElement } {
+  const opener = document.activeElement
   document.getElementById('gd-modal')?.remove()
   const shade = el('div', '', 'gm-shade'); shade.id = 'gd-modal'
   shade.setAttribute('role', 'dialog'); shade.setAttribute('aria-modal', 'true'); shade.setAttribute('aria-label', title)
   const card = el('div', '', 'gm-card an-card bh-card')
-  const close = () => shade.remove()
+  const close = () => {
+    shade.remove()
+    if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true })
+  }
   shade.onclick = (e) => { if (e.target === shade) close() }
   const head = el('div', '', 'gm-head'), words = el('div'); words.append(el('p', kick, 'gm-kick'), el('h3', title, 'gm-title'))
   const x = el('button', 'Close', 'gm-key gm-ghost'); x.type = 'button'; x.onclick = close
+  shade.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || event.defaultPrevented) return
+    event.preventDefault(); event.stopPropagation(); close()
+  })
   head.append(words, x)
   const body = el('div', '', 'an-body')
   card.append(head, createZahraGuide('builders', body).el, body); shade.append(card); document.body.append(shade)
+  x.focus({ preventScroll: true })
   return { body }
 }
-const lessonKey = (id: SkillId, label?: string) => { const b = el('button', label ?? 'Lesson', 'an-learn'); b.type = 'button'; b.onclick = () => { document.getElementById('gd-modal')?.remove(); window.dispatchEvent(new CustomEvent('gd:course', { detail: id })) }; void import('./logic.ts').then((m) => { if (!label) b.textContent = `Lesson: ${m.SKILL_META[id]?.title ?? id}` }); return b }
+
+const openRoleLesson = (id: SkillId) => {
+  document.getElementById('gd-modal')?.remove()
+  window.dispatchEvent(new CustomEvent('gd:course', { detail: id }))
+}
+
+/** Keep the private scratchpad out of player state and the quiz's save/share paths. */
+export async function openCVRoleFinder(trigger?: HTMLElement): Promise<void> {
+  const opener = trigger ?? document.activeElement
+  const [{ openPrivateRoleFinder }, { SKILL_META }] = await Promise.all([import('./privateRoleFinder.ts'),import('./logic.ts')])
+  if (opener instanceof HTMLElement && !opener.isConnected) return
+  openPrivateRoleFinder({
+    describe: id => {
+      const role = ROLES.find(entry => entry.id === id)
+      if (!role) return
+      const lesson = role.lessons[0]
+      return {name:role.name,what:role.what,lesson,lessonLabel:lesson && SKILL_META[lesson]?.title}
+    },
+    start: openRoleLesson,
+    opener: opener instanceof HTMLElement ? opener : undefined,
+  })
+}
+const lessonKey = (id: SkillId, label?: string) => { const b = el('button', label ?? 'Lesson', 'an-learn'); b.type = 'button'; b.onclick = () => openRoleLesson(id); void import('./logic.ts').then((m) => { if (!label) b.textContent = `Lesson: ${m.SKILL_META[id]?.title ?? id}` }); return b }
 
 /** The hub: three tabs (find your role, who's who, slang). */
 export function openBuildersHub(tab: 'match' | 'roles' | 'slang' = 'match'): void {
-  const { body } = shell('Builders Hub', 'Roles · slang · your path')
+  const { body } = shell('Builders Hub', 'Careers · Learn by doing')
   const tabs = el('div', '', 'bh-tabs'), pane = el('div', '', 'bh-pane')
+  tabs.setAttribute('role','group')
+  tabs.setAttribute('aria-label','Builders Hub sections')
   const show = (t: typeof tab) => {
-    for (const b of tabs.children) b.setAttribute('aria-selected', String((b as HTMLElement).dataset.t === t))
+    for (const b of tabs.children) b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.t === t))
     pane.replaceChildren(t === 'match' ? matchPane() : t === 'roles' ? rolesPane() : slangPane())
   }
-  for (const [t, label] of [['match', '🧭 Find your role'], ['roles', '👥 Who\'s who'], ['slang', '💬 Slang']] as const) { const b = el('button', label, 'bh-tab'); b.type = 'button'; b.dataset.t = t; b.onclick = () => show(t); tabs.append(b) }
+  for (const [t, label] of [['match', 'Find a role'], ['roles', 'Role directory'], ['slang', 'Glossary']] as const) { const b = el('button', label, 'bh-tab'); b.type = 'button'; b.dataset.t = t; b.onclick = () => show(t); tabs.append(b) }
   const learn = document.createElement('details')
   learn.className = 'linked-lessons'
   learn.append(el('summary','Explore Campus lessons'))
@@ -186,7 +220,7 @@ export function openBuildersHub(tab: 'match' | 'roles' | 'slang' = 'match'): voi
       })
     })
   }
-  body.append(tabs, learn, pane)
+  body.append(tabs, pane, learn)
   show(tab)
 }
 
@@ -209,7 +243,7 @@ function matchPane(): HTMLElement {
     const sync = () => { go.disabled = !chosen.size; go.textContent = chosen.size > 1 ? `Next · ${chosen.size} picked ›` : 'Next ›' }
     for (const [label] of q.a) {
       const b = el('button', label, 'od-pick'); b.type = 'button'
-      b.setAttribute('aria-pressed', String(chosen.has(label)))
+      if (q.multi) b.setAttribute('aria-pressed', String(chosen.has(label)))
       b.onclick = () => {
         if (!q.multi) { answers[i] = [label]; next(i); return }
         if (chosen.has(label)) chosen.delete(label); else chosen.add(label)
@@ -221,20 +255,45 @@ function matchPane(): HTMLElement {
     go.onclick = () => { if (chosen.size) next(i) }
     sync()
     const back = el('button', '‹ Back', 'gm-key gm-ghost'); back.type = 'button'; back.onclick = () => (i > 0 ? paintQ(i - 1) : paintIntro())
-    box.replaceChildren(el('p', `Question ${i + 1} of ${QUIZ.length}`, 'gm-kick'), bar, el('h4', q.q, 'od-title'), picks, ...(q.multi ? [go] : []), back)
+    const heading = el('h4', q.q, 'od-title')
+    heading.tabIndex = -1
+    box.replaceChildren(el('p', `Question ${i + 1} of ${QUIZ.length}`, 'gm-kick'), bar, heading, picks, ...(q.multi ? [go] : []), back)
+    heading.focus({preventScroll:true})
   }
   const paintIntro = () => {
-    const go = el('button', 'Start · 6 quick questions', 'gm-key gm-go'); go.type = 'button'; go.onclick = () => { answers = []; paintQ(0) }
-    const nodes: HTMLElement[] = [el('h4', 'Turn your Web2 skills into a Web3 role', 'od-title'), el('p', 'Tell us what you do and like today. We match you to the Web3 roles that fit, show what carries over, what to learn, and the lessons and career track to start with.', 'an-says'), go]
-    if (answers.length === QUIZ.length) { const again = el('button', 'See my last result', 'gm-key gm-ghost'); again.type = 'button'; again.onclick = paintResult; nodes.push(again) }
+    const intro = el('div','','bh-intro')
+    intro.append(el('small','Career compass'),el('h4','Find your next thing to learn','od-title'),
+      el('p','You don’t have to start over in Web3. See where skills from work, school or a side project can take you.','an-says'))
+    const choices = el('div','','bh-pathways')
+    const tile = (tag:string,title:string,sub:string) => {
+      const card = el('button','','bh-pathway')
+      card.type = 'button'
+      card.append(el('small',tag),el('strong',title),el('span',sub))
+      choices.append(card)
+      return card
+    }
+    const go = tile('6 questions','Take the role quiz','Explore routes from your interests and current skills.')
+    go.onclick = () => { answers = []; paintQ(0) }
+    const privateKey = tile('Device only','Try the private role finder','Check your skills yourself, or start with a short text excerpt.')
+    privateKey.onclick = () => {
+      if (privateKey.getAttribute('aria-busy') === 'true') return
+      privateKey.setAttribute('aria-busy','true')
+      void openCVRoleFinder(privateKey).catch(() => { privateKey.querySelector('span')!.textContent = 'Couldn’t open the finder just now. Tap to retry.' })
+        .finally(() => privateKey.removeAttribute('aria-busy'))
+    }
+    const notes = el('p','The role quiz saves its last answers on this device. The private finder never adds anything to your profile or CV.','an-says bh-fine')
+    const nodes: HTMLElement[] = [intro,choices,notes]
+    if (answers.length === QUIZ.length) {
+      const again = el('button', 'See my last quiz result', 'gm-key gm-ghost'); again.type = 'button'; again.onclick = paintResult; nodes.push(again)
+    }
     box.replaceChildren(...nodes)
   }
   const paintResult = () => {
     const top = matchRoles(answers)
-    const nodes: HTMLElement[] = [el('h4', 'Your best-fit Web3 roles', 'od-title')]
+    const nodes: HTMLElement[] = [el('h4', 'Web3 roles to explore', 'od-title'),el('p','Based on your quiz choices. These are learning suggestions, not proof of skill or hiring recommendations.','an-says')]
     for (const [k, m] of top.entries()) {
       const c = el('div', '', `bh-fit${k === 0 ? ' best' : ''}`)
-      const h = el('div', '', 'bh-fit-h'); h.append(el('span', m.role.emoji, 'bh-emoji'), el('b', m.role.name), el('em', `${m.pct}% fit`, 'an-chip up'))
+      const h = el('div', '', 'bh-fit-h'); h.append(el('span', m.role.emoji, 'bh-emoji'), el('b', m.role.name), el('em', k === 0 ? 'Explore first' : 'Another route', 'an-chip up'))
       c.append(h, el('p', m.role.what, 'an-says'), el('p', `How it pays: ${m.role.earn}`, 'an-says'), el('p', `First step: ${m.role.start}`, 'an-says'), el('p', `Watch out: ${m.role.watch}`, 'an-says bh-watch'))
       const keys = el('div', '', 'ch-keys'); for (const l of m.role.lessons.slice(0, 2)) keys.append(lessonKey(l)); c.append(keys)
       nodes.push(c)
@@ -249,17 +308,19 @@ function matchPane(): HTMLElement {
       best ? `Take the lessons above for ${best.name}, and open the career track in Learn.` : 'Open Learn and pick a track.',
       'Pick one ecosystem in the Chain Atlas and spend three months there: use it, help in its community, write about it.',
       best ? `Do the first step for ${best.name} in public, every week, and keep a log.` : 'Ship something small in public every week.',
-      'Put it all on your Grind District CV and share your certificates.',
+      'Your Grind District CV records Campus completions. Keep your outside projects in your own portfolio.',
     ]) path.append(el('li', step))
     nodes.push(el('h4', 'Your path', 'od-title bh-sub'), path)
     const career = el('button', 'Open Learn', 'gm-key gm-go'); career.type = 'button'; career.onclick = () => { document.getElementById('gd-modal')?.remove(); window.dispatchEvent(new CustomEvent('gd:follow', { detail: 'career' })) }
     const atlas = el('button', 'Open the Chain Atlas', 'gm-key gm-ghost'); atlas.type = 'button'; atlas.onclick = () => void import('./chains.ts').then((m) => m.openChainAtlas())
     const again = el('button', 'Take the quiz again', 'gm-key gm-ghost'); again.type = 'button'; again.onclick = () => { answers = []; paintQ(0) }
     const share = el('button', 'Share my result', 'gm-key gm-go'); share.type = 'button'
-    share.onclick = () => void shareResult(top.map((t) => ({ name: t.role.name, emoji: t.role.emoji, pct: t.pct })), (m) => { share.textContent = m })
+    share.onclick = () => void shareResult(top.map((t) => ({ name: t.role.name, emoji: t.role.emoji })), (m) => { share.textContent = m })
     nodes.splice(1, 0, share)
     nodes.push(career, atlas, again)
     box.replaceChildren(...nodes)
+    nodes[0]!.tabIndex = -1
+    nodes[0]!.focus({preventScroll:true})
   }
   paintIntro()
   return box
@@ -318,9 +379,9 @@ function slangQuiz(box: HTMLElement, done: () => void): void {
   ask()
 }
 
-/** A light share card for the quiz result: the three best-fit roles with their fit, the city's name and link.
+/** Share only explicitly chosen quiz ideas, never private CV text or fit scores.
  *  Phones that can share files attach the picture; elsewhere it downloads and the post text opens on X. */
-async function shareResult(top: Array<{ name: string; emoji: string; pct: number }>, say: (m: string) => void): Promise<void> {
+async function shareResult(top: Array<{ name: string; emoji: string }>, say: (m: string) => void): Promise<void> {
   const W = 1080, H = 1350
   const c = document.createElement('canvas'); c.width = W; c.height = H
   const g = c.getContext('2d')!
@@ -329,8 +390,8 @@ async function shareResult(top: Array<{ name: string; emoji: string; pct: number
   g.fillStyle = bg; g.fillRect(0, 0, W, H)
   g.fillStyle = '#1f8f4e'; g.fillRect(0, 0, W, 14)
   g.fillStyle = '#1f8f4e'; g.font = `700 34px ${SANS}`; g.fillText('GRIND DISTRICT · BUILDERS HUB', 80, 120)
-  g.fillStyle = '#14201a'; g.font = `800 76px ${SANS}`; g.fillText('My Web3 roles', 80, 220)
-  g.fillStyle = '#4a5a50'; g.font = `500 34px ${SANS}`; g.fillText('From the Web2-to-Web3 quiz', 80, 276)
+  g.fillStyle = '#14201a'; g.font = `800 76px ${SANS}`; g.fillText('Roles I’m exploring', 80, 220)
+  g.fillStyle = '#4a5a50'; g.font = `500 34px ${SANS}`; g.fillText('Learning ideas from the Builders Hub quiz', 80, 276)
   const rr = (x: number, y: number, w: number, h: number, r: number) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath() }
   top.slice(0, 3).forEach((t, i) => {
     const y = 340 + i * 250
@@ -338,14 +399,13 @@ async function shareResult(top: Array<{ name: string; emoji: string; pct: number
     g.lineWidth = i === 0 ? 5 : 2; g.strokeStyle = i === 0 ? '#1f8f4e' : 'rgba(31,143,78,0.35)'; g.stroke()
     g.font = `120px ${SANS}`; g.fillText(t.emoji, 120, y + 150)
     g.fillStyle = '#14201a'; g.font = `800 58px ${SANS}`; g.fillText(t.name, 290, y + 105, W - 420)
-    g.fillStyle = '#4a5a50'; g.font = `600 36px ${SANS}`; g.fillText(i === 0 ? `Best fit · ${t.pct}%` : `${t.pct}% fit`, 290, y + 160)
+    g.fillStyle = '#4a5a50'; g.font = `600 36px ${SANS}`; g.fillText(i === 0 ? 'Explore first' : 'Another learning route', 290, y + 160)
     rr(290, y + 178, W - 450, 12, 6); g.fillStyle = 'rgba(31,143,78,0.15)'; g.fill()
-    rr(290, y + 178, (W - 450) * t.pct / 100, 12, 6); g.fillStyle = '#1f8f4e'; g.fill()
   })
   g.fillStyle = '#14201a'; g.font = `700 40px ${SANS}`; g.fillText('Find yours free in a 3D city:', 80, 1180)
   g.fillStyle = '#1f8f4e'; g.font = `800 48px ${SANS}`; g.fillText('grinddistrict.app', 80, 1244)
   const best = top[0]
-  const text = best ? `My best-fit Web3 role is ${best.name} ${best.emoji} (${best.pct}% fit)${top[1] ? `, then ${top.slice(1).map((t) => t.name).join(' and ')}` : ''}. Find yours in Grind District's Builders Hub:` : 'Find your Web3 role in Grind District:'
+  const text = best ? 'Web3 roles I’m exploring: ' + top.map(t => t.name).join(', ') + '. Try the learning quiz in Grind District’s Builders Hub:' : 'Explore Web3 roles in Grind District:'
   const link = 'https://www.grinddistrict.app/?src=roles'
   const blob = await new Promise<Blob | null>((res) => c.toBlob(res, 'image/png'))
   const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean }

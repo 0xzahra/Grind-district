@@ -7,6 +7,7 @@ import { gameWalletChip } from './privyWallet.ts'
 // WalletConnect is not wired (needs a project ID). Lazy-loaded from Settings.
 import qrcode from 'qrcode-generator'
 import { cashForm, cashActivity, receiveBox, syncCash } from './cash.ts'
+import { walletQuickKeys } from './walletQuick.ts'
 
 type Eip1193 = { request(a: { method: string; params?: unknown[] }): Promise<unknown>; on?(e: string, f: (...a: unknown[]) => void): void }
 const RPC = 'https://mainnet.base.org'
@@ -65,7 +66,7 @@ function qrNode(addr: string): HTMLElement {
   const d = el('div', '', 'wallet-qr'); d.innerHTML = q.createSvgTag({ cellSize: 4, margin: 2 }); return d
 }
 
-export function openWallet(): void {
+export function openWallet(go: { shop: () => void; trade: () => void }): void {
   document.getElementById('wallet-dlg')?.remove()
   const dlg = el('div', '', 'wallet-dlg')
   dlg.id = 'wallet-dlg'
@@ -114,15 +115,23 @@ export function openWallet(): void {
     if (!acts.length) pane.append(el('p', 'No activity yet.', 'muted'))
     for (const a of acts) pane.append(asset(a.kind.slice(0, 1).toUpperCase() + a.kind.slice(1), a.label, new Date(a.at).toLocaleDateString(), new Date(a.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })))
   }
-  const showReceive = () => { pane.replaceChildren(receiveBox(), el('p', 'Top up with USDC', 'wx-sub'), deposit) }
+  const showReceive = () => { pane.replaceChildren(receiveBox()) }
   // Player-to-player in-game cash (src/cash.ts): send to a @username, request, and the history and requests.
   const showSend = () => { pane.replaceChildren(cashForm('send'), cashActivity()) }
   const showRequest = () => { pane.replaceChildren(cashForm('request'), cashActivity()) }
   const tab = (label: string, f: () => void) => { const b = el('button', label, 'ghost'); b.onclick = () => { tabs.querySelectorAll('button').forEach((x) => x.removeAttribute('aria-pressed')); b.setAttribute('aria-pressed', 'true'); f() }; return b }
+  const choose = (show: () => void) => {
+    for (const b of tabs.querySelectorAll('button')) b.removeAttribute('aria-pressed')
+    show()
+  }
   const tA = tab('Assets', showAssets)
-  tabs.append(tA, tab('Send', showSend), tab('Request', showRequest), tab('Receive', showReceive), tab('Activity', showActivity))
+  tabs.append(tA, tab('Activity', showActivity))
   void syncCash()
-  econ.append(hero, tabs, pane, el('p', `Upgrades spend earned cash first. Review the player transfer amount and fee before sending.`, 'muted'))
+  econ.append(hero, walletQuickKeys({
+    topup: () => choose(() => pane.replaceChildren(el('p', 'Top up with USDC', 'wx-sub'), deposit)),
+    send: () => choose(showSend), request: () => choose(showRequest), receive: () => choose(showReceive),
+    shop: () => { dlg.remove(); go.shop() }, trade: () => { dlg.remove(); go.trade() },
+  }), tabs, pane, el('p', `Upgrades spend earned cash first. Review the player transfer amount and fee before sending.`, 'muted'))
   const deposit = el('div', '', 'wallet-deposit')
   deposit.append(el('p', 'Checking top-ups…', 'muted'))
   void (async () => {

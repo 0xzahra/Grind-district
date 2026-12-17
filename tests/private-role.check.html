@@ -1,0 +1,23 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Builders Hub private role check</title>
+<link rel="stylesheet" href="/src/style.css">
+<button id="hub-launch">Open Builders Hub</button>
+<section id="test-paper"></section>
+<output id="test-lesson"></output>
+<script type="module">
+  import {openBuildersHub} from '../src/buildersHub.ts'
+  import {renderCvPaper} from '../src/cvPaper.ts'
+  import {loadSave,submitCourse} from '../src/state.ts'
+  import {courseById} from '../src/courses.ts'
+  const theme = new URLSearchParams(location.search).get('theme')
+  document.documentElement.dataset.ui = theme === 'light' ? 'light' : 'dark'
+  localStorage.setItem('gd.voices','off')
+  loadSave('low')
+  submitCourse('internet',courseById('internet').questions.map(q=>q.answer))
+  document.querySelector('#test-paper').append(renderCvPaper())
+  document.querySelector('#hub-launch').onclick = () => openBuildersHub()
+  window.addEventListener('gd:course',event=>document.querySelector('#test-lesson').value=event.detail)
+  window.ready = true
+</script>

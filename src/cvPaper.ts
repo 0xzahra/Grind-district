@@ -8,6 +8,7 @@ import { getCareer, jobLevel } from './career.ts'
 import { JOBS, JOB_LEVELS, TRACKS } from './careerData.ts'
 import { courseById } from './courses.ts'
 import { WORLDS, worldDone } from './worlds.ts'
+import './cvProof.css'
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e }
 const month = (ts: number) => new Date(ts).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'Africa/Lagos' })
@@ -24,10 +25,11 @@ export function renderCvPaper(): HTMLElement {
   const passedAt = (id: SkillId) => s.activities.find((a) => a.kind === 'skill' && a.label === `Passed ${SKILL_META[id].title}`)?.at
   const job = JOBS.find((j) => j.id === c.job)
   const tracks = TRACKS.filter((t) => t.courses.some((id) => specialist.includes(id)))
-  const title = job ? `${JOB_LEVELS[jobLevel()]} ${job.title}` : done.length >= modules.length ? 'Web3 Generalist' : done.length || specialist.length ? 'Web3 Associate' : 'Web3 Trainee'
+  const title = job ? 'Practice focus: ' + job.title : 'Web3 learning record'
   const page = el('div', 'cv-paper')
   const head = el('div', 'cv-head')
-  head.append(el('div', 'cv-name', s.name || 'Player'), el('div', 'cv-role', title))
+  head.append(el('div', 'cv-source', isAccountBound() ? 'Grind District · Campus record' : 'Grind District · Guest record'),
+    el('div', 'cv-name', s.name || 'Player'), el('div', 'cv-role', title))
   head.append(el('div', 'cv-contact', [isAccountBound() && s.username ? `@${s.username}` : '', 'grinddistrict.app'].filter(Boolean).join('   ·   ')))
   page.append(head)
   const section = (name: string) => { const sec = el('div', 'cv-sec'); sec.append(el('div', 'cv-h', name)); page.append(sec); return sec }
@@ -43,14 +45,14 @@ export function renderCvPaper(): HTMLElement {
   section('Profile').append(el('div', 'cv-p', passed.length
     ? `Grind District Campus learner. Passed ${passedLabel} and completed ${done.length} of ${modules.length} foundation modules.`
     : 'Enrolled in the Grind District Campus programme.'))
-  const exp = section('Experience')
+  const exp = section('Simulated roles and practice')
   if (job) item(exp, `${JOB_LEVELS[jobLevel()]} ${job.title}`, 'Grind District · simulated role', 'Present', job.duties.map((d) => d.text))
   for (const t of tracks.slice(0, 4)) {
     const completed = t.courses.filter((id) => specialist.includes(id)).map((id) => SKILL_META[id].title)
     item(exp, `${t.title} · practice track`, 'Grind District Campus', '', ['Passed: ' + completed.join(' · ')])
   }
   if (!job && !tracks.length) exp.append(el('div', 'cv-p cv-muted', 'Roles appear here once a job is taken in Careers.'))
-  const edu = section('Education and certifications')
+  const edu = section('Campus learning and certificates')
   edu.dataset.sec = 'edu' // nftAccess.ts adds the on-chain credentials here
   const current = modules.find((w) => !worldDone(w.n))
   item(edu, 'Web3 Foundations Programme', 'Grind District Campus', done.length >= modules.length ? 'Completed' : `${done.length} of ${modules.length} modules`,
@@ -75,9 +77,9 @@ export function renderCvPaper(): HTMLElement {
   if (tags.length) {
     const list = el('div', 'cv-skills')
     for (const tag of tags) list.append(el('span', 'cv-chip', tag))
-    section('Skills').append(list)
+    section('Skills practised in Grind District').append(list)
   }
-  page.append(el('div', 'cv-foot', `Grind District Campus · grinddistrict.app · ${month(Date.now())}. Course records come from the Grind District learning game; trading practice uses simulated balances.`))
+  page.append(el('div', 'cv-foot', `Grind District Campus · grinddistrict.app · ${month(Date.now())}. This records learning in the game, not outside employment or accreditation. An on-chain verification link applies only to that certificate.`))
   return page
 }
 

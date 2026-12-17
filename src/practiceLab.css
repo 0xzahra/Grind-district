@@ -250,3 +250,15 @@ html[data-ui=light] .gd-lab-picker select{color-scheme:light}
   .gd-lab .gd-lab-head:has(.gd-people-link)>small:before{display:none}
   .gd-lab .gd-lab-head .gd-people-link{font-size:12px;padding-inline:6px}
 }
+
+/* Standalone hierarchy: topic → gameplay mode → optional categories → task.
+   The graded Campus lab keeps its original controls and layout. */
+.gd-lab-standalone .gd-lab-mode-strip{margin:1px 0 9px}
+.gd-lab-standalone .gd-lab-kicker{
+  color:var(--gold);font-size:10.5px;font-weight:750;letter-spacing:.075em;text-transform:uppercase
+}
+.gd-lab-standalone .gd-lab-mode-strip .gd-modes{margin:0}
+.gd-lab-standalone .gd-lab-mode-strip button{min-height:48px;padding-block:4px}
+@media(max-width:350px) {
+  .gd-lab-standalone .gd-lab-mode-strip button{min-height:46px}
+}

@@ -83,12 +83,14 @@ export function studio(o:Options){
  let retryOnly=false
  function check(q:number,retrying=false){
   i=q;reset();status.replaceChildren();top()
-  const cue=quizFeedback(root,retrying)
-  stopQuiz=cue.stop
   const quiz=f.checks[q]!,panel=node('div','st-panel')
+  const cue=quizFeedback(root,retrying,quiz.prompt,quiz.choices)
+  stopQuiz=cue.stop
+  const row=node('div','st-quiz-strip')
+  row.append(node('small','','Your move · '+(q+1)+' / '+picks.length),cue.readKey)
   const mini=node('canvas','st-mini');mini.width=720;mini.height=540
   illustrate(mini.getContext('2d')!,f.beats[i]!,4,i)
-  panel.append(mini,node('small','','Your move · '+(q+1)+' / '+picks.length),node('h3','',quiz.prompt))
+  panel.append(mini,row,node('h3','',quiz.prompt))
   quiz.choices.forEach((s,k)=>{
    const choice=btn(s,()=>{
     if(choice.disabled||!choice.isConnected)return

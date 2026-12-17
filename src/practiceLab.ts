@@ -1,5 +1,5 @@
 import { coachBar } from './coachBar.ts'
-import { coachCues } from './coachCues.ts'
+import { practiceCue, type PracticeCuePhase } from './practiceCues.ts'
 import { addMakerEntry } from './makerEntry.ts'
 import { addTradingPracticeEntries } from './tradingPracticeEntry.ts'
 import { getSave } from './state.ts'
@@ -136,6 +136,7 @@ export function runLab(id: Practical, standalone = false, makerWallet?: Practice
   const c = cases[id]
   const dlg = node('dialog', '', 'gd-lab')
   dlg.setAttribute('aria-label', c.name)
+  if (standalone) dlg.classList.add('gd-lab-standalone')
   dlg.addEventListener('keydown', event => event.stopPropagation())
   const header = node('div', '', 'gd-lab-head')
   const eyebrow = node('small', standalone ? 'Playground' : 'Campus')
@@ -149,7 +150,8 @@ export function runLab(id: Practical, standalone = false, makerWallet?: Practice
   const leave = node('button', '', 'gd-lab-close')
   leave.title = standalone ? 'Close' : 'Leave for now'
   leave.setAttribute('aria-label', leave.title)
-  const guide = coachBar(coachCues.intro)
+  const cue = (phase: PracticeCuePhase) => practiceCue(id, phase)
+  const guide = coachBar(cue('intro'), false, true, true)
   header.append(eyebrow, position)
   // Keep optional Life Skills out of certificate checks and the nine scored labs.
   if (standalone) addWorkshop(header, 'people', guide.dismiss)
@@ -169,8 +171,9 @@ export function runLab(id: Practical, standalone = false, makerWallet?: Practice
   modes.setAttribute('aria-label','Playground mode')
   const plain = node('button', 'Non-technical', 'gd-mode-plain')
   const technical = node('button', 'Technical', 'gd-mode-tech')
-  const plainTip = node('span', 'Drag the slider', 'gd-mode-note')
-  const techTip = node('span', 'Enter a value', 'gd-mode-note')
+  const aiModes = standalone && id === 'agents'
+  const plainTip = node('span', aiModes ? 'Guided examples' : 'Drag the slider', 'gd-mode-note')
+  const techTip = node('span', aiModes ? 'Exact input & review notes' : 'Enter a value', 'gd-mode-note')
   plainTip.id = 'gd-plain-help'
   techTip.id = 'gd-tech-help'
   plain.setAttribute('aria-describedby', plainTip.id)
@@ -184,7 +187,7 @@ export function runLab(id: Practical, standalone = false, makerWallet?: Practice
   const rule = node('div', '', 'gd-rule')
   const field = fieldExercise(id, false)
   field.box.addEventListener('click', e => {
-    if (e.target instanceof Element && e.target.closest('.gd-field-picks button')) guide.say(coachCues.compare)
+    if (e.target instanceof Element && e.target.closest('.gd-field-picks button')) guide.say(cue('compare'))
   })
   const slider = node('input')
   slider.type = 'range'
@@ -221,9 +224,7 @@ export function runLab(id: Practical, standalone = false, makerWallet?: Practice
   mentor.append(feedback, explain, surprise)
   const run = node('button','Test my plan')
   const state = (): Attempt => ({units: slider.valueAsNumber, control: opt.checked})
-  let revision = 0
   const update = () => {
-    revision++
     const a = state()
     const model = simulate(id, a)
     inputValue.textContent = String(a.units)
@@ -244,18 +245,18 @@ export function runLab(id: Practical, standalone = false, makerWallet?: Practice
     rule.hidden = !tech
     label.hidden = tech
     update()
-    if (announce) guide.say(tech ? coachCues.technical : coachCues.plain, true)
+    if (announce) guide.say(tech ? cue('technical') : cue('plain'))
   }
   plain.onclick = () => setMode(false)
   technical.onclick = () => setMode(true)
   const invalid = () => {
     numeric.setAttribute('aria-invalid','true')
     mentor.dataset.result = 'retry'
-    feedback.textContent = coachCues.invalid
+    feedback.textContent = cue('invalid')
     show(null)
   }
   numeric.oninput = () => {
-    if (!numeric.validity.valid) { revision++; invalid(); return }
+    if (!numeric.validity.valid) { invalid(); return }
     slider.value = numeric.value
     update()
   }
@@ -269,8 +270,8 @@ export function runLab(id: Practical, standalone = false, makerWallet?: Practice
     if (tech && !numeric.validity.valid) return
     if (++changes === after) {
       surprise.hidden = false
-      guide.say(coachCues.safety)
-    } else guide.say(simulate(id,state()).pass ? coachCues.ready : coachCues.adjust)
+      guide.say(cue('safety'))
+    } else guide.say(simulate(id,state()).pass ? cue('ready') : cue('adjust'))
   }
   for (const control of [opt, slider, numeric]) control.addEventListener('change', trigger)
   const actions = node('footer')
@@ -281,34 +282,55 @@ export function runLab(id: Practical, standalone = false, makerWallet?: Practice
   form.append(rule, label, guard, result)
   const board = node('section', '', 'gd-lab-body')
   board.append(headline)
-  if (standalone && id === 'risk') addTradingPracticeEntries(board, guide.dismiss)
-  if (wallet) addMakerEntry(board, id, wallet, guide.dismiss, () => tech)
-  board.append(brief, modes, form)
-  // Committing a number on blur may reveal a safety check. Insert that
-  // below the launcher so a tap cannot move its target before the click.
-  addWorkshop(board, id, guide.dismiss, () => tech)
+  const categorised = standalone && (id === 'risk' || id === 'agents')
+  if (standalone) {
+    // Players choose a mode before they see inputs or optional workspaces.
+    const switcher = node('div', '', 'gd-lab-mode-strip')
+    const label = id === 'risk' ? 'Gameplay mode · Fill risk'
+      : id === 'agents' ? 'Gameplay mode · Plan & evaluate' : 'Gameplay mode'
+    switcher.append(node('small', label, 'gd-lab-kicker'), modes)
+    board.append(switcher)
+  }
+  if (categorised) {
+    const categories = node('section', '', 'gd-lab-categories')
+    const choices = node('div', '', 'gd-lab-category-grid')
+    choices.setAttribute('role', 'group')
+    choices.setAttribute('aria-label', 'Practice categories')
+    const here = id === 'risk' ? 'Fill risk' : 'Plan an agent'
+    const plan = node('button', here, 'gd-lab-current')
+    plan.setAttribute('aria-current', 'true')
+    brief.tabIndex = -1
+    plan.onclick = () => {
+      brief.focus({ preventScroll: true })
+      brief.scrollIntoView({ block:'nearest' })
+    }
+    categories.append(node('h3', 'Practice categories'), choices)
+    choices.append(plan)
+    board.append(categories)
+    if (id === 'risk') addTradingPracticeEntries(choices, guide.dismiss)
+    else if (wallet) {
+      addMakerEntry(board, id, wallet, guide.dismiss, () => tech)
+      const studio = board.querySelector<HTMLButtonElement>('.gd-maker-launch')
+      if (studio) {
+        studio.title = 'No-code practice studio'
+        studio.parentElement?.classList.add('gd-maker-category-wallet')
+        choices.append(studio)
+      }
+      addWorkshop(choices, id, guide.dismiss, () => tech, { label:'AI evaluation', aiActivity:'review' })
+      addWorkshop(choices, id, guide.dismiss, () => tech, { label:'Test a workflow', aiActivity:'workflow' })
+    }
+    board.append(node('h3', here + ' · practice', 'gd-lab-activity-title'))
+  } else if (wallet) addMakerEntry(board, id, wallet, guide.dismiss, () => tech)
+  board.append(brief)
+  if (!standalone) board.append(modes)
+  board.append(form)
+  // A committed number can reveal a safety check. Keep top-level launchers
+  // above the result so that cannot move a tap target before opening it.
+  if (!categorised) addWorkshop(board, id, guide.dismiss, () => tech)
   board.append(mentor, field.box)
   dlg.append(header, board, guide.bar, actions)
   document.body.append(dlg)
   dlg.showModal()
-  guide.welcome()
-  // Only the authored practice context and model output go to the existing mentor service.
-  void import('./askZahra.ts').then(async ({ isReady, ask }) => {
-    if (!(await isReady()) || !dlg.open || slider.disabled) return
-    const request = node('button', 'Ask Zahra to explain')
-    request.onclick = async () => {
-      const at = revision
-      request.disabled = true
-      const prompt = 'Explain one concept in this fictional exercise in two short sentences. No solution or financial advice. ' +
-        c.brief + ' ' + result.textContent
-      const r = await ask(id, prompt).catch(() => null)
-      if (dlg.open && at === revision && !slider.disabled) {
-        feedback.textContent = r?.answer || (r?.signin ? 'Sign in for AI explanations. ' : '') + c.hint
-      }
-      request.disabled = false
-    }
-    explain.append(request)
-  }).catch(() => { /* Local guidance stays available. */ })
   track('practice_start',{course:id})
   return new Promise(resolve => {
     let passed: Attempt | null = null
@@ -318,7 +340,7 @@ export function runLab(id: Practical, standalone = false, makerWallet?: Practice
       if (passed) { dlg.close(); return }
       if (tech && !numeric.validity.valid) {
         invalid()
-        guide.say(coachCues.invalid, true)
+        guide.say(cue('invalid'))
         numeric.focus()
         numeric.scrollIntoView({block:'center'})
         return
@@ -328,19 +350,18 @@ export function runLab(id: Practical, standalone = false, makerWallet?: Practice
         mentor.dataset.result = 'retry'
         feedback.textContent = !a.control ? 'Not yet. Check “' + c.control + '” and test again.' : 'Not yet. ' + c.hint
         guard.classList.toggle('gd-focus-step', !a.control)
-        guide.say(coachCues.retry, true)
+        guide.say(cue('retry'))
         const focus = !a.control ? opt : tech ? numeric : slider
         focus.focus({preventScroll:true})
         result.scrollIntoView({block:'center'})
         return
       }
       passed = a
-      explain.querySelector('button')?.remove()
       numeric.disabled = slider.disabled = opt.disabled = plain.disabled = technical.disabled = true
       surprise.hidden = false
       mentor.dataset.result = 'pass'
       feedback.textContent = 'Plan passed. ' + c.done
-      guide.say(standalone ? coachCues.done : coachCues.passed, true)
+      guide.say(standalone ? cue('done') : cue('passed'))
       run.textContent = standalone ? 'Done' : 'See my certificate'
       scope.hidden = leave.hidden = true
       if (standalone) {

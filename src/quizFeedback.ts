@@ -1,21 +1,47 @@
-// The players keep their own grading, anchors and progression. This presenter
-// hears only the outcome, never a question, answer, account or typed value.
+// Keep grading and progression in the players. The audio key receives only
+// authored display copy, never the correct index, a pick or typed information.
 import { coachBar } from './coachBar.ts'
 import { coachCues } from './coachCues.ts'
+import { questionLine } from './mentorLines.ts'
+import { isEnglish, speechLang, t } from './i18n.ts'
 
-export function quizFeedback(root: HTMLElement, retry: boolean) {
-  const guide = coachBar(retry ? coachCues.check : coachCues.popQuiz)
+export function quizFeedback(root: HTMLElement, retry: boolean, prompt: string, choices: readonly string[]) {
+  const guide = coachBar(retry ? coachCues.check : coachCues.popQuiz, false, true)
   const bar = guide.bar
   bar.classList.add('st-quiz-guide')
   root.append(bar)
   const lifetime = new AbortController()
   const { signal } = lifetime
   let timer = 0
+  const readKey = document.createElement('button')
+  readKey.type = 'button'
+  readKey.className = 'st-quiz-read'
+  const readLabel = 'Read question and choices'
+  const paintRead = () => {
+    const reading = bar.classList.contains('gd-reading')
+    readKey.textContent = reading ? 'Stop reading' : 'Hear quiz'
+    readKey.setAttribute('aria-label', reading ? 'Stop reading the quiz' : readLabel)
+  }
+  paintRead()
+  const activity = new MutationObserver(paintRead)
+  activity.observe(bar, { attributes: true, attributeFilter: ['class'] })
+  readKey.onclick = () => {
+    if (readKey.disabled) return
+    const visible = { prompt: t(prompt), choices: choices.map(t) }
+    const translated = visible.prompt !== prompt || visible.choices.some((text, i) => text !== choices[i])
+    guide.read(questionLine(visible), !isEnglish() && translated ? speechLang() : 'en')
+  }
+  root.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !bar.classList.contains('gd-reading')) return
+    event.preventDefault()
+    event.stopPropagation()
+    guide.dismiss()
+  }, {capture:true,signal})
 
   // A pointer press or keyboard focus is earlier than click. Silence even a
   // still-loading introduction as soon as the player starts to answer.
   function quiet(event: Event) {
-    if (event.target instanceof Node && !bar.contains(event.target)) guide.dismiss()
+    if (event.target instanceof Node && !bar.contains(event.target) && !readKey.contains(event.target)) guide.dismiss()
   }
   root.addEventListener('pointerdown', quiet, {capture:true,signal})
   root.addEventListener('focusin', quiet, {capture:true,signal})
@@ -24,6 +50,7 @@ export function quizFeedback(root: HTMLElement, retry: boolean) {
   function stop() {
     lifetime.abort()
     clearTimeout(timer)
+    activity.disconnect()
     guide.dismiss()
   }
 
@@ -63,5 +90,5 @@ export function quizFeedback(root: HTMLElement, retry: boolean) {
     }
     timer = window.setTimeout(settle, correct ? 950 : 1450)
   }
-  return { result, stop }
+  return { result, stop, readKey }
 }

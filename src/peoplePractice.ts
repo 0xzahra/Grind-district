@@ -4,6 +4,7 @@ import { node } from './fieldExercise.ts'
 import { lifeArt } from './lifeArt.ts'
 import { gestures, scenes, type Beat } from './peopleScenes.ts'
 import type { mountActor } from './peopleActor.ts'
+import { openSpeakingRehearsal } from './speakingRehearsal.ts'
 import './peoplePractice.css'
 
 // A local rehearsal, deliberately disconnected from quiz attempts, the CV,
@@ -47,7 +48,17 @@ export function openPeoplePractice(lesson: string) {
   const step = node('small')
   round.append(step, replay)
   const actions = node('div', '', 'pp-actions')
-  page.append(stage, round, actions)
+  const rehearse = node('button', 'Private speaking room', 'pp-btn pp-rehearse')
+  rehearse.setAttribute('aria-haspopup','dialog')
+  // Both activities load with the Human Interactions workshop. The private
+  // room can open after the connection drops; it doesn't need another chunk.
+  rehearse.onclick = () => {
+    if (!dlg.open || !rehearse.isConnected) return
+    guide.dismiss()
+    rehearse.focus({ preventScroll:true })
+    openSpeakingRehearsal(dlg, rehearse)
+  }
+  page.append(rehearse, stage, round, actions)
   dlg.append(header, tabs, page, guide.bar)
 
   const switches = scenes.map(item => {

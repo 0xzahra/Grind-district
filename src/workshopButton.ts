@@ -1,6 +1,9 @@
 // Optional practice. Only load a workshop when the learner opens it. Pass
 // mode only: workshop decisions cannot grant course credit or update a save.
-export function addWorkshop(parent: HTMLElement, id: string, pause: () => void, technical = () => false) {
+export function addWorkshop(
+  parent: HTMLElement, id: string, pause: () => void, technical = () => false,
+  options: { label: string; aiActivity: 'review' | 'workflow' } | null = null,
+) {
   const people = id === 'people' || id === 'listening' || id === 'conversation' || id === 'speaking'
   if (!people && id !== 'nfts' && id !== 'agents') return
   const launch = document.createElement('button')
@@ -8,7 +11,7 @@ export function addWorkshop(parent: HTMLElement, id: string, pause: () => void, 
   launch.className = id === 'people' ? 'gd-people-link' : 'gd-workshop-open'
   launch.setAttribute('aria-haspopup', 'dialog')
   launch.lang = 'en'
-  const label = people ? 'Human interactions' : id === 'nfts' ? 'NFT creator workshop' : 'AI studio · Review & build'
+  const label = options?.label ?? (people ? 'Human interactions' : id === 'nfts' ? 'NFT creator workshop' : 'AI studio · Review & build')
   launch.textContent = label
   launch.onclick = async () => {
     if (launch.hasAttribute('aria-busy')) return
@@ -25,7 +28,7 @@ export function addWorkshop(parent: HTMLElement, id: string, pause: () => void, 
       // The player may have moved on or closed the tools during a slow load.
       if (!launch.isConnected || !launch.getClientRects().length || launch.closest('dialog:not([open]), details:not([open]), [inert]')) return
       launch.focus({ preventScroll: true })
-      open(technical())
+      open(technical(), options?.aiActivity)
     } catch {
       launch.textContent = 'Retry · ' + label
     } finally {
