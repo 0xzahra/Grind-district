@@ -248,6 +248,30 @@ const branchHost = process.env.VERCEL_BRANCH_URL ?? process.env.VERCEL_URL ?? ''
 const browserSite = process.env.VERCEL_ENV === 'preview' && /^[a-z0-9-]+\.vercel\.app$/i.test(branchHost) ? `https://${branchHost}` : SITE
 const PAGE = renderMcpDocs(browserSite + '/mcp', TOOLS)
 
+/** The explicit /mcp/catalog URL exposes only static, public descriptors. */
+export function mcpCatalogHandler(method: string | undefined, res: Res): void {
+  const allowed = 'GET, HEAD, OPTIONS'
+  res.setHeader('allow', allowed)
+  res.setHeader('cache-control', 'no-store')
+  res.setHeader('x-content-type-options', 'nosniff')
+  res.setHeader('access-control-allow-origin', '*')
+  res.setHeader('access-control-allow-methods', allowed)
+  const verb = method?.toUpperCase()
+  const end = (code: number) => { const out = res.status(code); if (out.end) out.end(); else out.json(null) }
+  if (verb === 'OPTIONS') { end(204); return }
+  res.setHeader('content-type', 'application/json; charset=utf-8')
+  if (verb === 'HEAD') { end(200); return }
+  if (verb !== 'GET') { res.status(405).json({ error: 'Use GET to read this catalog.' }); return }
+  res.status(200).json({
+    catalogVersion: 1,
+    serverInfo: SERVER,
+    endpoint: browserSite + '/mcp',
+    transport: 'streamable-http',
+    supportedVersions: VERSIONS,
+    tools: TOOLS,
+  })
+}
+
 /** The /mcp endpoint. */
 export async function mcpHandler(req: Req, res: Res, agent: AgentCall): Promise<void> {
   res.setHeader('access-control-allow-origin', '*')

@@ -4,6 +4,8 @@
 import { mcpHandler, TOOLS } from '../api/_mcp.ts'
 import { MCP_LESSONS } from '../api/_mcpLessons.ts'
 import { mcpLessons } from '../scripts/gen-mcp-lessons.ts'
+import agentHandler from '../api/agent.ts'
+import { readFileSync } from 'node:fs'
 
 let pass = 0, failed = 0
 const ok = (c: unknown, msg: string) => { if (c) { pass++; console.log(`  ok ${msg}`) } else { failed++; console.error(`  FAIL ${msg}`) } }
@@ -64,6 +66,39 @@ ok(JSON.stringify(tags(robotDocs)) === JSON.stringify(TOOLS.filter((t) => !t.ann
 ok(TOOLS.length === 20 && calls.length === 0 && !/<(?:form|input|script)\b/i.test(docs), 'showing connection help invokes no tool and collects no credentials')
 ok(page.headers['content-type'] === 'text/html; charset=utf-8' && (await hit('GET', undefined, { accept: 'application/json' })).status === 405, 'HTML documentation does not change legacy JSON GET behavior')
 ok((await hit('OPTIONS')).status === 204 && init.headers['access-control-allow-origin'] === '*', 'CORS preflight works')
+
+// Public catalog: through the production API function, without reading caller headers or dispatching a tool.
+async function catalog(method: string | undefined): Promise<Out> {
+  const out: Out = { status: 0, body: undefined, headers: {} }
+  await agentHandler({
+    method, query: { op: 'mcp-catalog', unrelated: 'unused-fixture-value' },
+    get headers(): never { throw new Error('A caller credential or other header was read') },
+    get body(): never { throw new Error('A caller body was read') },
+  }, {
+    setHeader: (k, v) => { out.headers[k.toLowerCase()] = v },
+    status: (n) => { out.status = n; return { json: (b) => { out.body = b }, end: () => undefined } },
+  })
+  return out
+}
+const rewrites = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8')).rewrites as Array<{ source: string; destination: string }>
+ok(rewrites.filter(r => r.source.includes('mcp')).map(r => [r.source, r.destination].join(':')).join('|') === '/mcp/catalog:/api/agent?op=mcp-catalog|/mcp:/api/agent?op=mcp|/api/mcp:/api/agent?op=mcp', 'only the explicit JSON catalog route is added; legacy route targets stay unchanged')
+const json = await catalog('GET')
+const metadata = json.body as { tools: unknown[]; endpoint: string; supportedVersions: string[]; serverInfo: { name: string }; catalogVersion: number; transport: string }
+ok(json.status === 200 && json.headers['content-type'] === 'application/json; charset=utf-8' && json.headers['x-content-type-options'] === 'nosniff', 'explicit catalog GET returns JSON')
+ok(metadata.catalogVersion === 1 && metadata.transport === 'streamable-http' && metadata.serverInfo.name === 'grind-district' && metadata.endpoint.endsWith('/mcp'), 'catalog identifies the existing MCP connection without inventing a new transport')
+ok(metadata.tools.length === 20 && JSON.stringify(metadata.tools) === JSON.stringify(tools), 'catalog lists the exact 20 production tools and input schemas reported by JSON-RPC')
+ok(metadata.supportedVersions.join(',') === '2025-11-25,2025-06-18,2025-03-26,2024-11-05', 'catalog only advertises actual supported legacy protocol versions')
+ok(Object.keys(metadata).sort().join(',') === 'catalogVersion,endpoint,serverInfo,supportedVersions,tools,transport' && !JSON.stringify(metadata).includes('unused-fixture-value') && calls.length === 0, 'catalog returns no caller data, credentials, stored records or tool results')
+const head = await catalog('HEAD')
+ok(head.status === 200 && head.body === undefined && head.headers['content-type'] === json.headers['content-type'], 'HEAD returns equivalent metadata headers without a body')
+const preflight = await catalog('OPTIONS')
+ok(preflight.status === 204 && preflight.body === undefined && preflight.headers['access-control-allow-methods'] === 'GET, HEAD, OPTIONS' && preflight.headers['access-control-allow-credentials'] === undefined, 'catalog preflight is public without credentials')
+for (const method of ['POST', 'PATCH', 'DELETE', undefined]) {
+  const bad = await catalog(method)
+  ok(bad.status === 405 && bad.headers.allow === 'GET, HEAD, OPTIONS', `catalog rejects ${method ?? 'a missing method'} before any dispatch`)
+}
+ok((await hit('GET', undefined, { accept: 'application/json' })).status === 405 && ((await hit('POST', rpc(21, 'server/discover'))).body as { error?: { code?: number } }).error?.code === -32601, 'bare legacy MCP GET and unsupported discovery stay unchanged')
+ok(docs.includes('href="/mcp/catalog"'), 'the HTML connection guide links the explicit catalog')
 
 // Lessons through tools.
 const ls = await hit('POST', rpc(8, 'tools/call', { name: 'list_lessons', arguments: { world: 4 } }))
