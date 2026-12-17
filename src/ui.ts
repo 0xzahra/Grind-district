@@ -102,6 +102,7 @@ import {
   markHouseVisit,
   declineTax,
   isAccountBound,
+  slotKey,
   dismissIntro,
   finishGym,
   getSave,
@@ -531,6 +532,7 @@ export function mountUi(
       window.setTimeout(() => { if (!img.isConnected) return; const next = hooks.portrait?.(); if (next) img.src = next }, 900)
     }
     hero.append(renderBadges())
+    const signedIn = isAccountBound()
     const certIds = (Object.keys(save.skills) as SkillId[]).filter((k) => save.skills[k]?.passed)
     // Proof first: what this player has done, in three numbers, with the two things worth sharing one tap away.
     const proof = document.createElement('div')
@@ -544,7 +546,15 @@ export function mountUi(
       const acts = document.createElement('div'); acts.className = 'proof-acts'
       if (certIds.length) {
         const latest = [...certIds].reverse().find(Boolean)!
-        acts.append(button('Share my CV', 'primary', () => void shareCv().then((r) => toast(r === 'copied' ? 'CV link copied.' : r === 'shared' ? 'CV shared.' : 'Could not share just now.'))))
+        if (!signedIn) acts.append(button('View my CV', 'primary', () => {
+          if (getSave() !== save) return
+          const fold = cvFold as HTMLDetailsElement
+          fold.open = true
+          cvWrap.tabIndex = -1
+          cvWrap.focus({ preventScroll: true })
+          cvWrap.scrollIntoView({ block: 'center' })
+        }))
+        else acts.append(button('Share my CV', 'primary', () => void shareCv().then((r) => toast(r === 'copied' ? 'CV link copied.' : r === 'shared' ? 'CV shared.' : 'Could not share just now.'))))
         acts.append(button('Latest certificate', 'ghost', () => void openCertificate(latest)))
       } else {
         acts.append(button('Earn your first certificate', 'primary', () => open('learn')))
@@ -556,14 +566,28 @@ export function mountUi(
     // The CV, its certificates and the skills behind them are one section: the paper, then the certificate list,
     // then how far each world of Campus has got (filled in below, once the skills are worked out).
     const sub = (t: string) => { const h = document.createElement('p'); h.className = 'kicker pfold-sub'; h.textContent = t; return h }
-    const cvWrap = (() => { const wrap = document.createElement('div'); wrap.className = 'cv-wrap'; const paper = renderCvPaper(); const bar = document.createElement('div'); bar.className = 'cv-actions'; bar.append(button('Download PDF', 'primary', () => printCv(paper))); if (certIds.length) bar.append(button('Share my CV page', 'ghost', () => void shareCv())); wrap.append(paper, bar); if (!certIds.length) wrap.append(para('Pass a course on Campus and it goes on your CV, with a page you can share.', 'muted')); return wrap })()
+    const cvWrap = document.createElement('div')
+    cvWrap.className = 'cv-wrap'
+    const paper = renderCvPaper()
+    const cvBar = document.createElement('div')
+    cvBar.className = 'cv-actions'
+    cvBar.append(button('Download PDF', 'primary', () => { if (getSave() === save) printCv(paper) }))
+    if (certIds.length && signedIn) cvBar.append(button('Share my CV page', 'ghost', () => void shareCv()))
+    cvWrap.append(paper, cvBar)
+    if (!certIds.length) cvWrap.append(para('Pass a course on Campus and it goes on your CV.', 'muted'))
+    else if (!signedIn) cvWrap.append(para('Saved on this device. Your PDF is yours to keep. A new account lets you share a verified link.', 'muted'))
     // Long lists fold (owner, 3 Dec): four show, the rest open with one tap.
     const certList = (() => { const list = document.createElement('div'); list.className = 'cert-list'; const FOLD = 4; const extra: HTMLElement[] = []; certIds.forEach((id, i) => { const b = button(`✓ ${SKILL_META[id].title}`, 'ghost cert-chip', () => void openCertificate(id)); b.dataset.course = id; if (i >= FOLD && certIds.length > FOLD + 1) { b.hidden = true; extra.push(b) } list.append(b) }); if (extra.length) { const more = button(`Show all ${certIds.length} certificates`, 'ghost cert-more', () => { const show = extra[0]!.hidden; for (const e of extra) e.hidden = !show; more.textContent = show ? 'Show fewer' : `Show all ${certIds.length} certificates` }); list.append(more) } if (certIds.length) list.append(button('Open courses', 'primary', () => open('learn'))); return list })()
     const skillSlot = document.createElement('div')
     const cvFold = fold('CV & certificates', cvFirst && certIds.length > 0, cvWrap, ...(certIds.length ? [sub(`Certificates · ${certIds.length}`), certList] : []), sub('Skills by world'), skillSlot)
-    const certFold = cvFold
-    // Certificates minted on NEAR are read back from the chain and marked Verified (CV and list).
-    if (certIds.length) void import('./nftAccess.ts').then((m) => { void m.markVerified(hero); void m.markVerified(cvFold); if (certFold !== cvFold) void m.markVerified(certFold) })
+    if (cvFirst && certIds.length) (cvFold as HTMLDetailsElement).open = true
+    if (signedIn && certIds.length) {
+      // Never query a shared guest handle. NEAR records remain legacy, read-only.
+      void import('./nftAccess.ts').then((m) => {
+        if (getSave() !== save) return
+        void m.markVerified(hero); void m.markVerified(cvFold)
+      })
+    }
     // Invite and share: two tidy boxes. Invite friends (copy the link or post it, then how invites pay and how
     // they are going), and the picture cards to share (the photo card, today's journal card).
     const share = document.createElement('div'); share.className = 'share-sec'
@@ -1764,7 +1788,7 @@ export function mountUi(
       }
       case 'profile': {
         let cvFirst = false
-        try { cvFirst = !localStorage.getItem('gd.cvSeen'); if (Object.values(getSave().skills).some((k) => k?.passed)) localStorage.setItem('gd.cvSeen', '1') } catch { /* private mode */ }
+        try { cvFirst = !localStorage.getItem(slotKey() + '.cvSeen'); if (Object.values(getSave().skills).some((k) => k?.passed)) localStorage.setItem(slotKey() + '.cvSeen', '1') } catch { /* private mode */ }
         return renderProfile(cvFirst)
       }
       case 'learn':

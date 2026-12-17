@@ -1294,6 +1294,12 @@
       "title": "Take the controls with Zahra",
       "body": "Walk through the plaza, try the camera and use the city map to find Campus. You can start your first lesson at any step. More → Stats now separates certificate records from verified Base mints.",
       "push": false
+    },
+    {
+      "id": "u1217-guest-proof",
+      "title": "See your first certificate on your CV",
+      "body": "Pass your first lesson as a guest and open View my CV to see it on the printable page. You can also share the certificate image on supported phones. No wallet needed.",
+      "push": false
     }
   ]
 }

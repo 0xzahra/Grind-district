@@ -194,6 +194,16 @@ export function renderMint(root: HTMLElement, course: SkillId, certId: string): 
     act.replaceChildren(box, row, btn(`I added ${ch.native}, mint on ${ch.label}`, () => void mint(addr)))
   }
   const username = getSave().username
+  const initialWallet = gameWalletAddress()
+  // The account can change during the wallet dialog, the RPC wait or a later manual recheck.
+  // Never attach a pending transaction, success or receipt to a different player or address.
+  const current = () => {
+    if (!root.isConnected) return false
+    if (getSave().username === username && gameWalletAddress() === initialWallet) return true
+    set('Account or wallet changed. Reopen the certificate to check its status.')
+    legacy.hidden = true
+    return false
+  }
 
   // A legacy NEAR certificate (minted before minting moved to Base only) is shown read-only.
   const showLegacy = (m: Minted) => {
@@ -201,12 +211,12 @@ export function renderMint(root: HTMLElement, course: SkillId, certId: string): 
     legacy.hidden = false
   }
   void nearLegacyToken(username, course).then((m) => {
-    if (m && getSave().username === username) showLegacy(m)
+    if (m && current()) showLegacy(m)
   }).catch(() => { /* legacy read is best effort */ })
 
   let submitted: string | undefined
   const confirmed = (id: bigint) => {
-    if (getSave().username !== username) return
+    if (!current()) return
     const tx = submitted ?? receipt(ch, id)
     if (submitted) {
       // A submitted transaction can still fail. Only log the mint once
@@ -219,16 +229,18 @@ export function renderMint(root: HTMLElement, course: SkillId, certId: string): 
     showMinted({ chain: 'base', tokenId: id.toString(), explorer: evmNftUrl(ch, ch.contract, id), tx })
   }
   const show = async () => {
+    if (!current()) return
     set('Checking Base…')
     try {
       const id = await baseTokenOf(ch, username, course)
-      if (getSave().username !== username) return
+      if (!current()) return
       if (id > 0n) return confirmed(id)
       if (submitted) return set('Not confirmed yet. Check the transaction before trying again.', keyLink(evmTxUrl(ch, submitted), 'View transaction'), btn('Check again', () => void show()))
       const addr = gameWalletAddress()
       if (!addr) return set('Base minting uses your game wallet. Sign in with Google, X or email to create it, then come back.')
       return set(`Not minted yet. Mints to your game wallet ${addr.slice(0, 6)}…${addr.slice(-4)} on Base.`, btn('Mint on Base', () => void mint(addr)))
     } catch {
+      if (!current()) return
       set('Could not reach Base. Nothing was changed.', btn('Retry', () => void show()))
     }
   }
@@ -238,7 +250,7 @@ export function renderMint(root: HTMLElement, course: SkillId, certId: string): 
     if (heldTicket(course)) return true
     set('Checking your completed lesson…')
     const pass = await examPost('cert-renew', { course }).catch(() => null)
-    if (getSave().username !== username) return false
+    if (!current()) return false
     if (pass?.ok && typeof pass.j.ticket === 'string') {
       rememberPass(course, pass.j.ticket)
       return true
@@ -257,7 +269,7 @@ export function renderMint(root: HTMLElement, course: SkillId, certId: string): 
   }
 
   const mint = async (addr: string) => {
-    const sameWallet = () => getSave().username === username && gameWalletAddress() === addr && root.isConnected
+    const sameWallet = () => current() && initialWallet === addr
     if (!sameWallet() || !(await examFirst(() => void mint(addr))) || !sameWallet()) return
     set('Preparing your certificate…')
     try {
@@ -275,18 +287,23 @@ export function renderMint(root: HTMLElement, course: SkillId, certId: string): 
       try {
         ;({ hash } = await callFromGameWallet(String(j.contract), data, ch.chainId))
       } catch (e) {
+        if (!sameWallet()) return
         if (e instanceof WalletNeedsFunds) return showGas(addr)
         throw e
       }
+      if (!sameWallet()) return
       submitted = hash
       set('Submitted. Waiting for Base to confirm…', keyLink(evmTxUrl(ch, hash), 'View transaction'))
       for (let i = 0; i < 20; i += 1) {
         await new Promise((r) => setTimeout(r, 3000))
+        if (!sameWallet()) return
         const id = await baseTokenOf(ch, username, course).catch(() => 0n)
+        if (!sameWallet()) return
         if (id > 0n) return confirmed(id)
       }
       set('Still confirming. Check the transaction; this panel shows the token once it lands.', keyLink(evmTxUrl(ch, hash), 'View transaction'), btn('Check again', () => void show()))
     } catch (e) {
+      if (!sameWallet()) return
       set(`Not minted: ${(e as Error).message}`, btn('Try again', () => void show()))
     }
   }

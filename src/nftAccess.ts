@@ -3,7 +3,7 @@
 // from local state, and then marks that course "Verified on NEAR" on the CV, the profile and the certificate
 // list, with the token link. Read-only NEAR RPC view calls (cert_for). Nothing here writes to the save, the
 // ledger or the account.
-import { getSave } from './state.ts'
+import { getSave, isAccountBound } from './state.ts'
 import { SKILL_META, SKILL_ORDER, type SkillId } from './logic.ts'
 
 const NFT = String(import.meta.env.VITE_CERT_NFT_NEAR ?? '')
@@ -34,7 +34,7 @@ let inflight: { user: string; p: Promise<HeldCert[]> } | null = null
 /** Certificates the signed-in player holds on NEAR, read from the chain (cached for five minutes). */
 export function certNfts(force = false): Promise<HeldCert[]> {
   const s = getSave(), user = s.username
-  if (!certNftOn() || !user) return Promise.resolve([])
+  if (!isAccountBound() || !certNftOn() || !user) return Promise.resolve([])
   if (!force && cache?.user === user && Date.now() - cache.at < FRESH_MS) return Promise.resolve(cache.held)
   if (inflight?.user === user) return inflight.p
   // Only passed courses can have been minted (the game signs a mint voucher only for a pass).
@@ -80,9 +80,10 @@ const tag = (h: HeldCert, label = `Verified on NEAR · #${h.tokenId}`): HTMLAnch
 /** After a chain read, add "Verified on NEAR" marks inside `root`: on every element with data-course set to a
  *  held course, under the profile nameplate, and as an on-chain credentials entry on the CV page. */
 export async function markVerified(root: HTMLElement): Promise<void> {
-  if (!certNftOn() || !getSave().username) return
+  const owner = getSave()
+  if (!isAccountBound() || !certNftOn() || !owner.username) return
   const held = await certNfts().catch(() => [] as HeldCert[])
-  if (!held.length || !root.isConnected) return
+  if (!held.length || !root.isConnected || getSave() !== owner || !isAccountBound()) return
   const by = new Map(held.map((h) => [h.course, h]))
   root.querySelectorAll<HTMLElement>('[data-course]').forEach((el) => {
     const h = by.get(el.dataset.course as SkillId)

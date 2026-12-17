@@ -1,5 +1,5 @@
 import { SKILL_META, type SkillId } from './logic.ts'
-import { getSave, slotKey } from './state.ts'
+import { getSave, isAccountBound, slotKey } from './state.ts'
 import { shareLink, shareOrCopy, profileLink, publishProfile } from './share.ts'
 import { track } from './track.ts'
 import { step as journeyStep } from './journey.ts'
@@ -66,7 +66,7 @@ export async function paintCertificate(course: SkillId, data = certData(course))
 }
 
 export async function openCertificate(course: SkillId, opts: { first?: boolean; verify?: Promise<boolean> } = {}): Promise<void> {
-  try { localStorage.setItem('gd.certSeen', '1') } catch { /* private mode */ }
+  try { localStorage.setItem(slotKey() + '.certSeen', '1') } catch { /* private mode */ }
   journeyStep('cv_seen', { via: 'certificate' })
   document.getElementById('cert-dlg')?.remove()
   const dlg = document.createElement('div')
@@ -75,6 +75,7 @@ export async function openCertificate(course: SkillId, opts: { first?: boolean; 
   dlg.setAttribute('role', 'dialog')
   dlg.setAttribute('aria-label', 'Certificate')
   const owner = getSave()
+  const guest = !isAccountBound()
   let data = certData(course)
   let id = encodeCertId(data)
   const canvas = await paintCertificate(course, data)
@@ -161,6 +162,7 @@ export async function openCertificate(course: SkillId, opts: { first?: boolean; 
     const b = document.createElement('button')
     b.type = 'button'; b.className = `ghost cert-net cert-net-${via}`; b.textContent = label
     b.onclick = async () => {
+      if (getSave() !== owner) { dlg.remove(); return }
       if (!link) return void fetchServer()
       const url = open()
       if (url) window.open(url, '_blank', 'noopener')
@@ -178,7 +180,24 @@ export async function openCertificate(course: SkillId, opts: { first?: boolean; 
     const file = new File([blob], `grind-district-${course}-certificate.png`, { type: 'image/png' })
     const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean }
     if (!nav.canShare?.({ files: [file] })) return
-    nets.append(net('Share image', 'image', () => { void nav.share({ files: [file], text: `${blurb()} ${link ? tagged('image') : ''}`.trim() }).catch(() => undefined); return null }))
+    if (guest) {
+      // Share the learner's own image only. A device-local pass has no public verification URL.
+      if (!dlg.isConnected || getSave() !== owner || !nav.share) return
+      const send = document.createElement('button')
+      send.type = 'button'
+      send.className = 'primary cert-net'
+      send.textContent = 'Share image'
+      send.onclick = async () => {
+        if (getSave() !== owner) { dlg.remove(); return }
+        try {
+          await nav.share({ files: [file], text: 'I completed “' + SKILL_META[course].title + '” as a guest in Grind District.' })
+          track('cert_shared', { course, via: 'image' })
+        } catch { /* dismissal is not a share */ }
+      }
+      save.before(send)
+    } else {
+      nets.append(net('Share image', 'image', () => { void nav.share({ files: [file], text: blurb() + ' ' + tagged('image') }).catch(() => undefined); return null }))
+    }
   }, 'image/png')
   const mint = document.createElement('div')
   mint.className = 'cert-mint'
@@ -186,7 +205,6 @@ export async function openCertificate(course: SkillId, opts: { first?: boolean; 
   close.className = 'ghost'
   close.textContent = 'Close'
   close.onclick = () => dlg.remove()
-  const guest = (() => { try { return !(localStorage.getItem('gd.privy.username') || localStorage.getItem('gd.privy.userId') || localStorage.getItem('gd.near.account')) } catch { return false } })()
   // Right after a first pass: say plainly what just happened (the CV underneath already lists the course).
   const lead = document.createElement('div')
   lead.className = 'cert-lead'
@@ -228,6 +246,7 @@ export function passedCount(): number {
 
 export async function shareCv(): Promise<string> {
   const s = getSave()
+  if (!isAccountBound() || !s.username) return 'failed'
   const link = profileLink(s.username)
   void publishProfile()
   const r = await shareOrCopy(`${s.name}'s Grind District CV`, link, 'cv')

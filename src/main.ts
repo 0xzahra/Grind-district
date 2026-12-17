@@ -1812,7 +1812,7 @@ const apiAgents = createRemoteAgents(scene)
   // tap the open pill to go. A new step opens it again briefly.
   let goalTimer = 0, goalArmed = false
   // Until the first lesson is passed (and its CV and certificate seen) the pill stays open: it is the guide.
-  const coreDone = () => { try { return !needsFirstCourse() && (Object.values(getSave().skills).filter((k) => k?.passed).length >= 2 || (!!localStorage.getItem('gd.cvSeen') && !!localStorage.getItem('gd.certSeen'))) } catch { return true } }
+  const coreDone = () => { try { return !needsFirstCourse() && (Object.values(getSave().skills).filter((k) => k?.passed).length >= 2 || (!!localStorage.getItem(slotKey() + '.cvSeen') && !!localStorage.getItem(slotKey() + '.certSeen'))) } catch { return true } }
   const foldGoal = (ms = 5000) => { window.clearTimeout(goalTimer); goalTimer = window.setTimeout(() => { if (coreDone()) goal.classList.add('folded') }, ms) }
   goal.addEventListener('click', () => {
     if (goal.classList.contains('folded')) { goal.classList.remove('folded'); foldGoal(6000); return }

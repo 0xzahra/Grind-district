@@ -1,9 +1,9 @@
 // One CV, laid out like a real printed document: white page, name and professional title, a short profile,
 // experience, education and certifications, skills. It reads like a CV an employer would get: no game rank,
-// no XP, and the one-minute lessons are not listed one by one (they roll up into the foundation programme).
+// no XP, and foundation lessons roll up into the programme after the first certificate.
 // "Download PDF" prints just the page (the browser's Save as PDF). Reads the save; writes nothing.
 import { SKILL_META, SKILL_ORDER, type SkillId } from './logic.ts'
-import { getSave } from './state.ts'
+import { getSave, isAccountBound } from './state.ts'
 import { getCareer, jobLevel } from './career.ts'
 import { JOBS, JOB_LEVELS, TRACKS } from './careerData.ts'
 import { courseById } from './courses.ts'
@@ -28,7 +28,7 @@ export function renderCvPaper(): HTMLElement {
   const page = el('div', 'cv-paper')
   const head = el('div', 'cv-head')
   head.append(el('div', 'cv-name', s.name || 'Player'), el('div', 'cv-role', title))
-  head.append(el('div', 'cv-contact', [s.username ? `@${s.username}` : '', 'grinddistrict.app'].filter(Boolean).join('   ·   ')))
+  head.append(el('div', 'cv-contact', [isAccountBound() && s.username ? `@${s.username}` : '', 'grinddistrict.app'].filter(Boolean).join('   ·   ')))
   page.append(head)
   const section = (name: string) => { const sec = el('div', 'cv-sec'); sec.append(el('div', 'cv-h', name)); page.append(sec); return sec }
   const item = (sec: HTMLElement, name: string, where: string, when: string, lines: string[] = []) => {
@@ -52,6 +52,13 @@ export function renderCvPaper(): HTMLElement {
   const current = modules.find((w) => !worldDone(w.n))
   item(edu, 'Web3 Foundations Programme', 'Grind District Campus', done.length >= modules.length ? 'Completed' : `${done.length} of ${modules.length} modules`,
     done.length ? done.map((w) => `${w.title}${w.badge ? ` (${w.badge} badge)` : ''}`) : [`In progress: ${current ? current.title : 'foundation modules'}`])
+  // The first short lesson used to appear only as “0 of 5 modules” in the PDF.
+  // Keep that first win visible without listing 49 individual lines later.
+  if (passed.length === 1 && !specialist.length) {
+    const first = passed[0]!, at = passedAt(first)
+    item(edu, SKILL_META[first].title + ' · certificate', 'Grind District Campus',
+      at ? month(at) : '', [isAccountBound() ? 'Lesson completed' : 'Guest completion · saved on this device']).dataset.course = first
+  }
   for (const id of specialist) { const at = passedAt(id); item(edu, `${SKILL_META[id].title} · certificate`, 'Grind District Campus', at ? month(at) : '', [SKILL_META[id].cv.replace(/^[^—]+— /, '').replace(/^./, (ch) => ch.toUpperCase())]).dataset.course = id }
   const sk = section('Skills')
   const tags = [...new Set([...done.map((w) => MODULE_SKILL[w.n] ?? w.title), ...specialist.map((id) => SKILL_META[id].title), ...tracks.map((t) => t.title)])].slice(0, 14)

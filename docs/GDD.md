@@ -2,11 +2,13 @@
 
 <h1 align="center">Grind District: Game Design Document</h1>
 
-<p align="center"><b>Version 3.4.0 · 17 December 2026</b><br>
+<p align="center"><b>Version 3.4.3 · 17 December 2026</b><br>
 City · Career · Skills · CV<br>
 <a href="https://www.grinddistrict.app">www.grinddistrict.app</a> · free, in the browser, phone or desktop</p>
 
 **Changelog**
+
+- **3.4.3 · 17 December 2026 · lesson-art.** A learner with one short course now sees it on their printable CV. Guest completions are local, not verified public links. Guests can open their CV and share a certificate image on supported devices. Certificate guidance follows the active save and a changed wallet or account cannot display the previous mint result. The tour steps aside while city stats are open.
 
 - **3.4.2 · 17 December 2026 · lesson-art.** The game and demo share a 1200 × 630 aerial capture of the actual 3D plaza. Both point to the current preview host on preview builds. Share artwork no longer counts testnet activity as Base supply. A missing supply source is not a zero.
 

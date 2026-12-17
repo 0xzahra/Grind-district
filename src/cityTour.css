@@ -1,7 +1,7 @@
 /* Keep the camera, avatar and touch controls clear while teaching in the real viewport. */
 body.city-guided #goal, body.city-guided #greet, body.city-guided #hint,
 body:not(.rail-shut) #city-guide, body:is(.sheet-open,.cc-sheet-on,.mentor-on,.selfie-mode,.drone-mode,.glass-mode,.cab-ride) #city-guide,
-body:has(.wallet-dlg,.login-dlg,.mentor:not([hidden])) #city-guide { display:none!important }
+body:has(#online-card:not([hidden]),.wallet-dlg,.login-dlg,.mentor:not([hidden])) #city-guide { display:none!important }
 #city-guide {
   position:fixed; z-index:22; top:calc(env(safe-area-inset-top,0px) + 64px); left:50%; transform:translateX(-50%);
   width:min(366px,calc(100vw - 24px)); box-sizing:border-box; padding:12px 14px 9px;
