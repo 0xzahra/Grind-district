@@ -1,8 +1,8 @@
 # Grind District
 
-**BUILD. EARN. OWN.**
+**Learn it, try it and prove it.**
 
-[Grind District](https://www.grinddistrict.app/) is a free 3D city where you can learn digital skills, try a job, trade with play money and pass lessons to build your CV.
+[Grind District](https://www.grinddistrict.app/) is a free Web3 learning game. Start from scratch, answer short exercises, and practise in a sandbox with play money. Completed lessons go on your in-game CV. No wallet needed to start.
 
 [Live app](https://www.grinddistrict.app/) · [1-minute demo](https://www.grinddistrict.app/demo) · [MCP endpoint](https://www.grinddistrict.app/mcp) (POST)
 

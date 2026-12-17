@@ -8,6 +8,7 @@ City · Career · Skills · CV<br>
 
 **Changelog**
 
+- **17 December 2026 · Simpler intro and wider desktop Boutique (release `227f41e`).** The title screen explains lessons, exercises and the play-money sandbox. Clothes, Gadgets and Liabilities use more desktop space; items, prices and phone layouts are unchanged.
 - **17 December 2026 · Tap-first McGrind and quieter streets (release `b16b52f`).** Use the kitchen equipment directly with touch, mouse, or keyboard. Cooking times and shift pay are unchanged. Moving vehicles are quieter, and the old drone ring no longer follows the player.
 - **17 December 2026 · Desktop city panels (release `519280b`).** Daily quests, Needs & mood, and both the Chain Atlas list and detail views use more space on desktop. Phone layouts, quest rewards, and lesson links are unchanged.
 - **17 December 2026 · MCP connection guide and catalog (releases `bca0748`, `5e66876`).** The in-game MCP panel is wider on PC, and the connection guide distinguishes 14 public reads from six registration and robot tools. The read-only JSON catalog mirrors the same 20 tools. Existing robot connections and actions are unchanged.
@@ -65,14 +66,14 @@ City · Career · Skills · CV<br>
 
 | | |
 | --- | --- |
-| **High concept** | A shared 3D city where you learn Web3 by living it. You take short lessons, get a job, practise trading with in-game money, and come out with a real CV and certificates you can prove. |
+| **High concept** | A free Web3 learning game. Players take short lessons, answer exercises, and practise what they learned in a sandbox with play money. Completed lessons go on an in-game CV. The 3D city is where this happens. |
 | **Genre** | Life simulation and learning game (social, light RPG progression) |
 | **Platform** | Web browser on phones and desktops. No install. |
 | **Audience** | People new to crypto ("Normies") and people already in it ("Homies") who want proof of skill. Ages 16+, mobile-first, with emerging markets in mind. |
 | **Business model** | Free to play. Optional premium cosmetics and paid ranks, bought with in-game balance; paid ranks need a real top-up first (USDC or ETH on Base). No pay-to-win: lessons, certificates and the CV are always free. |
 | **Status** | Live at grinddistrict.app. Certificates are minted on Base mainnet only, after a server-graded exam. Certificates minted on NEAR earlier are shown read-only (legacy). |
 
-**One-line pitch.** Everyone starts at zero as a Shrimp. Walk the city, learn one minute at a time with Zahra, work a job, trade with practice money, and climb to Whale. Leave with a CV, certificates and NFTs that do something.
+**One-line pitch.** Learn Web3 from scratch, try it in a sandbox with play money, and show what you learned on your in-game CV.
 
 **What makes it different**
 
