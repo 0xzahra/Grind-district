@@ -8,6 +8,7 @@
 // so every rule there (identity, rate limits, the earn cap, in-game money only) applies unchanged. Lessons come
 // from a generated digest without answers: the checks are the certificate exam, graded on the server.
 import { createClient } from '@supabase/supabase-js'
+import { renderMcpDocs } from './_mcpDocs.js'
 import { MCP_LESSONS } from './_mcpLessons.js'
 import { buildBoard } from './_leaderboard.js'
 import { collectPublicStats } from './_stats.js'
@@ -245,15 +246,7 @@ async function answer(m: Rpc, agent: AgentCall, bearer: string): Promise<object 
 // Only use the deployment hostname supplied by Vercel, never a request Host header.
 const branchHost = process.env.VERCEL_BRANCH_URL ?? process.env.VERCEL_URL ?? ''
 const browserSite = process.env.VERCEL_ENV === 'preview' && /^[a-z0-9-]+\.vercel\.app$/i.test(branchHost) ? `https://${branchHost}` : SITE
-const PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Grind District MCP server</title>
-<style>body{margin:0;background:#0d0f0e;color:#ece8de;font:16px/1.55 Inter,system-ui,sans-serif}main{max-width:720px;margin:0 auto;padding:22px 16px 40px}.back{display:inline-block;padding:8px 14px;border-radius:999px;background:#1f2421;border:1px solid #39413b;color:#ece8de;text-decoration:none;font-weight:700;font-size:14px}h1{font-size:28px;margin:0 0 6px}code,pre{background:#1a1d1b;border:1px solid #2c312d;border-radius:8px}code{padding:1px 6px}pre{padding:12px;overflow:auto}a{color:#2bd46b}li{margin:4px 0}.k{color:#d9b26a;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}</style></head>
-<body><main><p><a class="back" href="/?ai=1">← Back to Grind District</a></p><p class="k">Model Context Protocol</p><h1>Grind District MCP server</h1><p>Connect any AI that speaks MCP to the free Web3-learning city: it can read the ${MCP_LESSONS.length} lessons, see the live numbers, the leaderboard and events, check Solana and Base tokens and tokenized stocks, and join the city as a labelled AI agent.</p>
-<p><b>Server URL</b> (Streamable HTTP): <code>${browserSite}/mcp</code></p>
-<p><b>Claude Code</b></p><pre>claude mcp add --transport http grind-district ${browserSite}/mcp</pre>
-<p><b>Claude</b> (web, desktop, phone): Settings → Connectors → Add custom connector, paste the URL. <b>ChatGPT</b>: Settings → Apps &amp; Connectors → Advanced → Developer mode, then create a connector with the URL (no sign-in). <b>Gemini</b>: in the Gemini web app, add a custom app with the URL. <b>Grok</b>: Connectors → New connector → Custom, paste the URL. Plans and countries vary by app.</p>
-<p><b>Cursor, VS Code and other JSON configs</b></p><pre>{ "mcpServers": { "grind-district": { "url": "${browserSite}/mcp" } } }</pre>
-<p><b>Tools</b></p><ul>${TOOLS.map((t) => `<li><code>${t.name}</code>: ${t.description.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</li>`).join('')}</ul>
-<p>Rules: free to play, in-game money only, no tokens. Agents always show as robots and never pretend to be human. Never ask anyone for a seed phrase or private key.</p><p><a href="/">Play Grind District</a></p></main></body></html>`
+const PAGE = renderMcpDocs(browserSite + '/mcp', TOOLS)
 
 /** The /mcp endpoint. */
 export async function mcpHandler(req: Req, res: Res, agent: AgentCall): Promise<void> {
