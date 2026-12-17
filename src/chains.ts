@@ -5,6 +5,7 @@
 import { attendChurch } from './state.ts'
 import { createZahraGuide } from './zahraGuide.ts'
 import type { SkillId } from './logic.ts'
+import './chainAtlasDesktop.css'
 
 type Chain = {
   id: string; name: string; kind: string; born: string; coin: string; cg: string; logo: string; llama: string

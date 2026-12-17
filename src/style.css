@@ -6988,3 +6988,81 @@ body.cab-ride #greet, body.cab-ride #caption, body.cab-ride #hint { display: non
 html body.cab-ride #auto-drive { width: min(88vw,360px); max-width: 90vw; justify-content: space-between; border-radius: 18px; }
 html body.cab-ride #auto-drive span { white-space: normal; line-height: 1.35; }
 html body.cab-ride #auto-drive .auto-stop { flex: none; white-space: nowrap; min-height: 38px; }
+
+/* Desktop Daily quests and Needs only. The Control Centre backdrop is the
+   fixed containing block; clip its scroll while either sheet is open. */
+@media (min-width: 50rem) and (any-pointer: fine) {
+  html body.cc-sheet-on #nav.cc:has(> #cc-sheet:not([hidden]) > #cc-sheet-body > :is(.qs-list, .nd-hero)) {
+    overflow: clip !important;
+  }
+  html body.cc-sheet-on #nav.cc:has(> #cc-sheet:not([hidden]) > #cc-sheet-body > :is(.qs-list, .nd-hero)) > .cc-grid {
+    display: none !important;
+  }
+  html body #nav.cc #cc-sheet:has(> #cc-sheet-body > :is(.qs-list, .nd-hero)) {
+    --wellness-sheet-top: clamp(24px, 7dvh, 68px);
+    top: var(--wellness-sheet-top) !important;
+    width: min(var(--wellness-sheet-width), calc(100vw - 48px)) !important;
+    max-height: min(46rem, calc(100dvh - var(--wellness-sheet-top) - 24px)) !important;
+  }
+  #cc-sheet:has(> #cc-sheet-body > .qs-list) { --wellness-sheet-width: 44rem; }
+  #cc-sheet:has(> #cc-sheet-body > .nd-hero) { --wellness-sheet-width: 50rem; }
+  html body #nav.cc #cc-sheet:has(> #cc-sheet-body > :is(.qs-list, .nd-hero)) > header {
+    width: 100% !important;
+    max-width: none !important;
+    box-sizing: border-box;
+    gap: 16px;
+    padding: 14px 24px;
+  }
+  html body #nav.cc #cc-sheet:has(> #cc-sheet-body > :is(.qs-list, .nd-hero)) #cc-sheet-title {
+    min-width: 0;
+    font-size: clamp(1.5rem, 2.2vw, 1.75rem) !important;
+  }
+  html body #nav.cc #cc-sheet:has(> #cc-sheet-body > :is(.qs-list, .nd-hero)) #cc-sheet-body {
+    padding: 14px 24px 22px !important;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+  }
+  html body #nav.cc #cc-sheet:has(> #cc-sheet-body > :is(.qs-list, .nd-hero)) #cc-sheet-back {
+    min-height: 44px !important;
+    min-width: 72px;
+    padding-inline: 16px !important;
+    font-size: 0.9375rem !important;
+  }
+  #cc-sheet:has(> #cc-sheet-body > :is(.qs-list, .nd-hero)) :is(#cc-sheet-back, .qs-go, .nd-go, .fw-card button):focus-visible {
+    outline: 2px solid #69dfa4;
+    outline-offset: 3px;
+  }
+  html[data-ui='light'] #cc-sheet:has(> #cc-sheet-body > :is(.qs-list, .nd-hero)) :is(#cc-sheet-back, .qs-go, .nd-go, .fw-card button):focus-visible {
+    outline-color: #0a6b43;
+  }
+
+  #cc-sheet-body > .qs-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  #cc-sheet-body .qs-list > .qs-row { min-width: 0; padding: 12px 14px; }
+  #cc-sheet-body .qs-text { overflow-wrap: anywhere; }
+  #cc-sheet-body .qs-text b { font-size: 1rem; }
+  #cc-sheet-body .qs-text small { font-size: 0.875rem; }
+  html body #nav.cc #cc-sheet #cc-sheet-body .qs-go { min-height: 44px !important; }
+
+  #cc-sheet-body:has(> .nd-hero) > .nd-tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(8px, 1.2vw, 14px);
+  }
+  #cc-sheet-body:has(> .nd-hero) .nd-ttop { grid-template-columns: auto minmax(0, 1fr) auto; }
+  #cc-sheet-body:has(> .nd-hero) .nd-ttop b { overflow-wrap: anywhere; }
+  #cc-sheet-body:has(> .nd-hero) > .fw-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 5px 16px;
+    align-items: center;
+    padding: 12px 14px;
+  }
+  #cc-sheet-body:has(> .nd-hero) > .fw-card :is(strong, p:nth-of-type(2)),
+  #cc-sheet-body:has(> .nd-hero) > .fw-card:not(:has(> button)) > p { grid-column: 1 / -1; }
+  html body #nav.cc #cc-sheet:has(> #cc-sheet-body > .nd-hero) :is(.nd-go, .fw-card button) { min-height: 44px !important; }
+  #cc-sheet-body:has(> .nd-hero) > .mz-pyr {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: 14px 20px;
+    align-items: center;
+  }
+  #cc-sheet-body:has(> .nd-hero) > .mz-pyr > .nd-sec { grid-column: 1 / -1; }
+}
