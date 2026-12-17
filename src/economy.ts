@@ -1,12 +1,12 @@
-// Economy display rules. Mechanics unchanged: this only describes fees and the top-up config.
-export const TRANSFER_FEE_BPS = 200 // 2% on player-to-player transfers, credited to the treasury ledger
+// Never assume zero: only the server can quote player-to-player transfers.
 export const TREASURY_SAFE = '0x43985e56ac0c2CD9F95d4C1248cEB14E66Aa254a'
 
-export function transferQuote(amount: number): { fee: number; net: number } {
+export function transferQuote(amount: number, bps: number): { fee: number; net: number } {
   // Match cash_send: round the transfer to cents first, round the fee once,
   // then subtract those exact cents. Rounding the other way can add a cent.
+  if (!Number.isInteger(bps) || bps < 0 || bps > 10_000) throw new RangeError("Invalid rate")
   const cents = Math.round(amount * 100)
-  const fee = Math.round(cents * TRANSFER_FEE_BPS / 10000)
+  const fee = Math.round(cents * bps / 10000)
   return { fee: fee / 100, net: (cents - fee) / 100 }
 }
 

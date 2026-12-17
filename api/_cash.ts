@@ -6,6 +6,7 @@ import { isPrivyUser } from './_human.js'
 // Player-to-player IN-GAME cash (supabase/migrations/20261212110000_cash_transfers.sql). Never on-chain; never
 // touches wallets / wallet_ledger (USDC top-ups), GrindTreasury or GrindLedger. Routed from /api/wallet?op=cash-*.
 // Only verified humans (a Privy account with a claimed username, see _human.ts) can send, request or answer.
+// POST op=cash-fee     {} -> { bps, legacy } (read only; no sync or player mutation)
 // POST op=cash-sync    {cash, applied[]}                 -> {balance, pending[], requests, history, me}
 // POST op=cash-send    {to, amount, note?, cash, applied} -> {transfer, ...sync}
 // POST op=cash-request {to, amount, note?}               -> {request}
@@ -20,6 +21,14 @@ const fail = (res: Res, e: unknown) => {
   const m = String((e as { message?: string })?.message ?? e ?? '')
   if (m.startsWith('cash: ')) return res.status(400).json({ error: m.slice(6) })
   return res.status(500).json({ error: 'Something went wrong, nothing was moved' })
+}
+
+// Only a missing quote RPC matches the reviewed legacy migration (2%).
+// Network, permissions and malformed data must never be interpreted as a free transfer.
+export function cashRate(r: { data: unknown; error: { code?: string } | null }) {
+  if (r.error?.code === 'PGRST202') return { bps: 200, legacy: true }
+  if (r.error || (r.data !== 0 && r.data !== 200)) return null
+  return { bps: r.data, legacy: false }
 }
 
 async function who(db: SupabaseClient, name: unknown): Promise<{ id: string; username: string } | null> {
@@ -64,6 +73,14 @@ export default async function cash(req: Req, res: Res) {
   const b = req.body ?? {}
   const op = String(req.query?.op ?? '')
   try {
+    // Clients that predate quotes still receive the actual fee + net on their receipts.
+    const quoted = b.expectedBps !== undefined && (op === 'cash-send' || op === 'cash-request' || (op === 'cash-answer' && b.accept === true))
+    if (op === 'cash-fee' || quoted) {
+      const rate = cashRate(await db.rpc('cash_transfer_fee_bps'))
+      if (!rate) return res.status(503).json({ error: 'Could not verify the player transfer fee. Please retry.' })
+      if (op === 'cash-fee') return res.status(200).json(rate)
+      if (rate.bps !== b.expectedBps) return res.status(409).json({ error: 'The transfer fee changed. Review the updated amount before continuing.' })
+    }
     if (op === 'cash-sync') return res.status(200).json({ me, ...(await state(db, userId, b.cash, b.applied)) })
     if (op === 'cash-send' || op === 'cash-request') {
       const to = await who(db, b.to)

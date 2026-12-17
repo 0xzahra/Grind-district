@@ -1,6 +1,6 @@
 import { getSave, balanceSplit } from './state'
 import { COINS, money, formatQty } from './logic.ts'
-import { TOPUP, TRANSFER_FEE_BPS, topupReady } from './economy'
+import { TOPUP, topupReady } from './economy'
 import { track, flushTracking } from './track'
 import { gameWalletChip } from './privyWallet.ts'
 // Optional real wallet on Base (8453). Injected EIP-1193 only; the city never holds keys.
@@ -122,7 +122,7 @@ export function openWallet(): void {
   const tA = tab('Assets', showAssets)
   tabs.append(tA, tab('Send', showSend), tab('Request', showRequest), tab('Receive', showReceive), tab('Activity', showActivity))
   void syncCash()
-  econ.append(hero, tabs, pane, el('p', `Upgrades spend earned cash first. Player transfers carry a ${TRANSFER_FEE_BPS / 100}% fee to the city treasury.`, 'muted'))
+  econ.append(hero, tabs, pane, el('p', `Upgrades spend earned cash first. Review the player transfer amount and fee before sending.`, 'muted'))
   const deposit = el('div', '', 'wallet-deposit')
   deposit.append(el('p', 'Checking top-ups…', 'muted'))
   void (async () => {

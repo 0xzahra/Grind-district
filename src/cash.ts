@@ -3,7 +3,7 @@
 // Sync: transfers the server settled but this save has not applied yet come back as "pending"; each is applied
 // once (ids remembered beside the save in localStorage), then the save's cash is reported back.
 import { getSave, earnCash, applyCashDebit } from './state.ts'
-import { TRANSFER_FEE_BPS, transferQuote } from './economy.ts'
+import { transferQuote } from './economy.ts'
 
 export type CashItem = { id: number; dir: 'in' | 'out'; other: string; amount: number; fee: number; net: number; note: string | null; at?: string }
 export type CashRequest = { id: number; dir: 'asked' | 'asked-you'; other: string; amount: number; note: string | null; status: string; at: string }
@@ -50,18 +50,18 @@ export async function syncCash(): Promise<Out<CashState> | null> {
   if (r.ok && r.data.pending?.length) { applyPending(r.data.pending); r = await call<CashState>('cash-sync', body()) }
   return r
 }
-export async function sendCash(to: string, amount: number, note = ''): Promise<Out<CashState & { transfer: { amount: number; fee: number; net: number }; to: string }>> {
+export async function sendCash(to: string, amount: number, note = '', expectedBps?: number): Promise<Out<CashState & { transfer: { amount: number; fee: number; net: number }; to: string }>> {
   await syncCash()
-  const r = await call<CashState & { transfer: { amount: number; fee: number; net: number }; to: string }>('cash-send', { to, amount, note, ...body() })
+  const r = await call<CashState & { transfer: { amount: number; fee: number; net: number }; to: string }>('cash-send', { to, amount, note, expectedBps, ...body() })
   if (r.ok && r.data.pending?.length) { applyPending(r.data.pending); void call('cash-sync', body()) }
   return r
 }
-export async function requestCash(to: string, amount: number, note = ''): Promise<Out<{ request: { id: number; amount: number }; to: string }>> {
-  return call('cash-request', { to, amount, note })
+export async function requestCash(to: string, amount: number, note = '', expectedBps?: number): Promise<Out<{ request: { id: number; amount: number }; to: string }>> {
+  return call('cash-request', { to, amount, note, expectedBps })
 }
-export async function answerRequest(id: number, accept: boolean): Promise<Out<CashState & { answer: { status: string } }>> {
+export async function answerRequest(id: number, accept: boolean, expectedBps?: number): Promise<Out<CashState & { answer: { status: string } }>> {
   if (accept) await syncCash()
-  const r = await call<CashState & { answer: { status: string } }>('cash-answer', { id, accept, ...body() })
+  const r = await call<CashState & { answer: { status: string } }>('cash-answer', { id, accept, expectedBps, ...body() })
   if (r.ok && r.data.pending?.length) { applyPending(r.data.pending); void call('cash-sync', body()) }
   return r
 }
@@ -69,6 +69,56 @@ export async function answerRequest(id: number, accept: boolean): Promise<Out<Ca
 // ---- UI ------------------------------------------------------------------------------------------------------
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = ''): HTMLElementTagNameMap[K] => { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n }
 const cleanTo = (v: string) => v.trim().replace(/^@+/, '').toLowerCase()
+
+type Rate = { bps: number; legacy: boolean }
+
+// A quote is read-only. Share only simultaneous lookups, never a cached rate across visits.
+let reading: Promise<Rate | null> | undefined
+function readRate(): Promise<Rate | null> {
+  if (!reading) {
+    let timer: ReturnType<typeof setTimeout>
+    const deadline = new Promise<null>((resolve) => { timer = setTimeout(() => resolve(null), 8000) })
+    const lookup = call<Rate>('cash-fee', {}).then(({ ok, data }) => {
+      if (!ok || (data?.bps !== 0 && data?.bps !== 200) || typeof data.legacy !== 'boolean') return null
+      if (data.legacy && data.bps !== 200) return null
+      return data
+    })
+    reading = Promise.race([lookup, deadline]).finally(() => { clearTimeout(timer); reading = undefined })
+  }
+  return reading
+}
+
+function rateControl(button: HTMLButtonElement, quote: HTMLElement, describe: (rate: Rate) => void) {
+  const retry = el('button', 'Retry fee check', 'cx-ghost')
+  retry.type = 'button'
+  retry.hidden = true
+  let current: Rate | null = null
+  const refresh = async () => {
+    retry.hidden = true
+    button.disabled = true
+    current = null
+    quote.textContent = 'Checking the transfer fee…'
+    current = await readRate()
+    if (!current) {
+      quote.textContent = 'Fee unavailable. No transfer made.'
+      retry.hidden = false
+      return
+    }
+    describe(current)
+    button.disabled = false
+  }
+  retry.onclick = () => void refresh()
+  void refresh()
+  return { retry, refresh, get: () => current }
+}
+
+function quoteText(rate: Rate, amount: number, mode: 'send' | 'request' | 'accept') {
+  const label = rate.legacy ? 'Estimate: ' : ''
+  if (!Number.isFinite(amount) || amount <= 0) return mode === 'request' ? 'Nothing moves until they tap Accept.' : label + 'City fee: ' + (rate.bps / 100) + '%.'
+  const q = transferQuote(amount, rate.bps)
+  const who = mode === 'request' ? 'If they accept, you get ' : 'They get '
+  return label + who + usd(q.net) + '. City fee: ' + usd(q.fee) + ' (' + (rate.bps / 100) + '%).'
+}
 
 /** The guest message: only verified, signed-in players can move cash. */
 function guestNote(): HTMLElement {
@@ -90,15 +140,17 @@ export function cashForm(mode: 'send' | 'request', o: { to?: string; lockTo?: bo
   const go = el('button', mode === 'send' ? 'Review' : 'Send request', 'cx-go'); go.type = 'button'
   const msg = el('p', '', 'cx-msg'); msg.setAttribute('role', 'status')
   let armed = ''
+  const describe = (r: Rate) => { quote.textContent = quoteText(r, Number(amt.value), mode) }
+  const rate = rateControl(go, quote, describe)
   const paint = () => {
-    const n = Number(amt.value)
     armed = ''; if (mode === 'send') go.textContent = 'Review'
-    if (!(n > 0)) { quote.textContent = mode === 'send' ? `A ${TRANSFER_FEE_BPS / 100}% fee goes to the city treasury.` : 'Nothing moves until they tap Accept.'; return }
-    const q = transferQuote(n)
-    quote.textContent = mode === 'send' ? `They get ${usd(q.net)}. City fee ${usd(q.fee)} (${TRANSFER_FEE_BPS / 100}%).` : `If they accept, you get ${usd(q.net)} after the ${TRANSFER_FEE_BPS / 100}% city fee.`
+    const r = rate.get()
+    if (r) describe(r)
   }
   amt.oninput = paint; toIn.oninput = paint; paint()
   go.onclick = async () => {
+    const fee = rate.get()
+    if (!fee || go.disabled) return
     const to = cleanTo(toIn.value), n = Math.round(Number(amt.value) * 100) / 100
     if (!/^[a-z0-9_]{3,16}$/.test(to)) { msg.textContent = 'Enter their @username.'; return }
     if (to === myName().toLowerCase()) { msg.textContent = 'Pick another player.'; return }
@@ -107,13 +159,13 @@ export function cashForm(mode: 'send' | 'request', o: { to?: string; lockTo?: bo
     const key = `${to}|${n}`
     if (mode === 'send' && armed !== key) { armed = key; go.textContent = `Confirm: send ${usd(n)} to @${to}`; msg.textContent = 'Check the @username. Sent cash cannot be taken back.'; return }
     go.disabled = true; msg.textContent = mode === 'send' ? 'Sending…' : 'Sending request…'
-    const r = mode === 'send' ? await sendCash(to, n, noteIn.value) : await requestCash(to, n, noteIn.value)
+    const r = mode === 'send' ? await sendCash(to, n, noteIn.value, fee.bps) : await requestCash(to, n, noteIn.value, fee.bps)
     go.disabled = false; armed = ''
-    if (!r.ok) { msg.textContent = r.data.error ?? 'Could not do that. Nothing was moved.'; paint(); return }
+    if (!r.ok) { msg.textContent = r.data.error ?? 'Could not do that. Nothing was moved.'; paint(); void rate.refresh(); return }
     if (mode === 'send') {
       const t = (r.data as { transfer: { amount: number; net: number } }).transfer
       msg.textContent = `Sent ${usd(t.amount)} to @${to}. They got ${usd(t.net)}.`
-      o.onDone?.(`💸 Sent you ${usd(t.amount)} in-game cash (you get ${usd(t.net)} after the city fee)${noteIn.value.trim() ? `: ${noteIn.value.trim()}` : ''}`, 'send')
+      o.onDone?.(`💸 Sent you ${usd(t.amount)} in-game cash (you get ${usd(t.net)})${noteIn.value.trim() ? `: ${noteIn.value.trim()}` : ''}`, 'send')
     } else {
       msg.textContent = `Request for ${usd(n)} sent to @${to}. Nothing moves until they accept.`
       o.onDone?.(`🧾 Requested ${usd(n)} in-game cash${noteIn.value.trim() ? `: ${noteIn.value.trim()}` : ''}. Tap Accept or Decline above, or open Wallet.`, 'request')
@@ -121,7 +173,7 @@ export function cashForm(mode: 'send' | 'request', o: { to?: string; lockTo?: bo
     amt.value = ''; noteIn.value = ''; paint()
     window.dispatchEvent(new CustomEvent('gd-cash'))
   }
-  box.append(toIn, amt, noteIn, quote, go, msg)
+  box.append(toIn, amt, noteIn, quote, rate.retry, go, msg)
   return box
 }
 
@@ -134,21 +186,28 @@ export function requestCard(r: CashRequest, after?: () => void): HTMLElement {
   if (r.note) c.append(el('small', `"${r.note}"`, 'cx-note'))
   if (r.dir === 'asked-you' && r.status === 'pending') {
     const row = el('div', '', 'cx-acts'), msg = el('small', '', 'cx-msg')
+    let pending = false
     const act = (label: string, accept: boolean, cls: string) => {
       const b = el('button', label, cls); b.type = 'button'
       b.onclick = async () => {
+        const fee = rate.get()
+        if (pending || (accept && !fee)) return
         if (accept && r.amount > getSave().ledger) { msg.textContent = `You have ${usd(getSave().ledger)} in cash.`; return }
+        pending = true
         for (const x of row.querySelectorAll('button')) (x as HTMLButtonElement).disabled = true
         msg.textContent = accept ? 'Paying…' : 'Declining…'
-        const a = await answerRequest(r.id, accept)
-        if (!a.ok) { msg.textContent = a.data.error ?? 'Could not do that'; for (const x of row.querySelectorAll('button')) (x as HTMLButtonElement).disabled = false; return }
+        const a = await answerRequest(r.id, accept, accept ? fee?.bps : undefined)
+        if (!a.ok) { pending = false; msg.textContent = a.data.error ?? 'Could not do that'; for (const x of row.querySelectorAll('button')) (x as HTMLButtonElement).disabled = false; void rate.refresh(); return }
         msg.textContent = accept ? `Paid ${usd(r.amount)} to @${r.other}.` : 'Declined. Nothing moved.'
-        row.remove(); window.dispatchEvent(new CustomEvent('gd-cash')); after?.()
+        row.remove(); quote.remove(); rate.retry.remove(); window.dispatchEvent(new CustomEvent('gd-cash')); after?.()
       }
       return b
     }
-    row.append(act('Decline', false, 'cx-ghost'), act(`Accept and pay ${usd(r.amount)}`, true, 'cx-go'))
-    c.append(row, msg)
+    const pay = act(`Accept and pay ${usd(r.amount)}`, true, 'cx-go')
+    const quote = el('small', '', 'cx-quote')
+    const rate = rateControl(pay, quote, (s) => { quote.textContent = quoteText(s, r.amount, 'accept') })
+    row.append(act('Decline', false, 'cx-ghost'), pay)
+    c.append(quote, rate.retry, row, msg)
   }
   return c
 }
@@ -191,7 +250,7 @@ export function receiveBox(): HTMLElement {
   box.append(el('small', 'Players send cash to your @username', 'cx-kick'), el('b', `@${name}`, 'cx-handle'))
   const copy = el('button', 'Copy username', 'cx-go'); copy.type = 'button'
   copy.onclick = () => { void navigator.clipboard?.writeText(`@${name}`).then(() => { copy.textContent = 'Copied ✓' }).catch(() => { copy.textContent = `@${name}` }) }
-  box.append(copy, el('p', `They see a ${TRANSFER_FEE_BPS / 100}% city fee before they send. In-game cash only, never crypto.`, 'cx-empty'))
+  box.append(copy, el('p', `Senders see the transfer fee before confirming. In-game cash only, never crypto.`, 'cx-empty'))
   return box
 }
 

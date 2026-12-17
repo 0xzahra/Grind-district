@@ -1,0 +1,48 @@
+import {PGlite} from '@electric-sql/pglite'
+import { readFileSync } from 'node:fs'
+import assert from 'node:assert/strict'
+const db = new PGlite('memory://')
+const one = async s => (await db.query(s)).rows[0]
+const fund = "select balance::text as n from cash_treasury where id=1"
+const snap = () => one("select (select json_agg(c order by c.privy_user_id) from cash_accounts c) as accounts,(select json_agg(t order by t.id) from cash_transfers t) as hist,(select json_agg(x order by x.id) from cash_requests x) as requests,(select json_agg(y order by y.id) from cash_treasury y) as treasury")
+const meta = () => one("select md5(pg_get_functiondef(oid)) as digest,proacl::text as grants,proconfig,prosecdef from pg_proc where oid='public.cash_send(text,text,numeric,text,bigint)'::regprocedure")
+try {
+await db.exec("create schema auth; create function auth.jwt() returns json language sql as $$ select '{}'::json $$; create role anon; create role authenticated; create role service_role; create table public.players (privy_user_id text primary key,username text); insert into public.players values ('a','ada'),('b','bea'),('c','cam');")
+await db.exec(readFileSync(new URL('../../supabase/migrations/20261212110000_cash_transfers.sql', import.meta.url),'utf8'))
+let role=await meta()
+console.log("baseline",role)
+await db.exec("select cash_sync('a',1000);select cash_sync('b',0);")
+const first=await one("select cash_send('a','b',100) as t")
+assert.equal(first.t.net,98);assert.equal(first.t.fee,2);assert.equal((await one(fund)).n,'2.00')
+const req=await one("select cash_request('b','a',1.25) as r")
+const before=await snap()
+const change=readFileSync(new URL('./apply.sql', import.meta.url),'utf8')
+await db.exec(change)
+const after=await snap()
+assert.deepEqual(before,after)
+const end=await meta()
+console.log('proposed',end,await one(`select md5(pg_get_functiondef('public.cash_transfer_fee_bps()'::regprocedure)) as helper_digest`))
+assert.deepEqual({...end,digest:null},{...role,digest:null})
+const second=await one("select cash_send('a','b',100) as t")
+assert.equal(second.t.net,100);assert.equal(second.t.fee,0)
+const pay=await one("select cash_answer('a',"+req.r.id+",true) as a")
+assert.equal(pay.a.transfer.net,1.25);assert.equal(pay.a.transfer.fee,0)
+const posted=await snap()
+assert.deepEqual(posted.hist[0],before.hist[0])
+assert.equal(posted.accounts[0].balance,798.75)
+assert.equal(posted.accounts[1].balance,199.25)
+assert.deepEqual(posted.treasury,before.treasury)
+await assert.rejects(one("select cash_answer('a',"+req.r.id+",true)"),/already answered/)
+await assert.rejects(one("select cash_send('a','b',900)"),/not enough cash/)
+await assert.rejects(one("select cash_send('a','b',0.89)"),/amount must be/)
+await assert.rejects(one("select cash_send('a','a',3)"),/pick another/)
+assert.deepEqual(await snap(),posted)
+await assert.rejects(db.exec(change),/implementation changed/)
+for(let i=3;i<30;i++)await one("select cash_send('a','c',1)")
+await assert.rejects(one("select cash_send('a','c',1)"),/too many transfers/)
+const uploaded=await snap()
+await db.exec(readFileSync(new URL('./rollback.sql', import.meta.url),'utf8'))
+assert.equal((await one("select to_regprocedure('public.cash_transfer_fee_bps()') is null as gone")).gone,true);assert.deepEqual(await meta(),role);assert.deepEqual(await snap(),uploaded)
+console.log("PASS",JSON.stringify({first,second,pay,unchangedTreasury:true,noHistoricalMutation:true,txRejections:true,rateLimit:true,grantsUnchanged:true,rollback:true}))
+} catch(e){console.error(e.message);process.exitCode=1}
+finally {await db.close()}
