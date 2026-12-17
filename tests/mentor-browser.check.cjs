@@ -50,6 +50,20 @@ async function check(browser, local, width, height, theme) {
   }
   const rail = find('.gd-guide-rail')
   assert.equal(await rail.locator('.gd-coach-copy').isVisible(), true)
+  const coachKey = rail.locator('.gd-guide-face')
+  assert.equal(await coachKey.getAttribute('aria-expanded'),'false')
+  assert.ok((await rail.boundingBox()).height < 85,'folded mentor should leave the Campus in view')
+  assert.equal(await rail.locator('.gd-coach-mute').isVisible(),false)
+  assert.equal(await rail.locator('.zahra-guide > summary').isVisible(),false)
+  assert.ok(await rail.getByRole('button',{name:'Playground'}).isVisible())
+  await coachKey.focus()
+  await page.keyboard.press('Enter')
+  assert.equal(await coachKey.getAttribute('aria-expanded'),'true')
+  assert.ok(await rail.locator('.gd-coach-mute').isVisible())
+  assert.ok(await rail.locator('.zahra-guide > summary').isVisible())
+  await page.keyboard.press('Escape')
+  assert.equal(await coachKey.getAttribute('aria-expanded'),'false')
+  assert.ok(await coachKey.evaluate(el=>el===document.activeElement))
   assert.deepEqual(await page.evaluate(() => window.spoken), [], 'no guide sound before a gesture')
   const voiceUrl = local + '/assets/voice/zahra/*.mp3'
   if (width === 375) {
@@ -68,9 +82,18 @@ async function check(browser, local, width, height, theme) {
   }
   await page.waitForFunction(() => window.spoken.includes(true), null, {timeout:14000})
   assert.equal(await voice.locator('.gd-coach-note').textContent(), '')
+  const controls = voice.locator('.gd-guide-face')
+  const cue = await voice.locator('.gd-coach-copy').innerText()
+  await tap(controls)
+  assert.equal(await voice.locator('.gd-coach-copy').innerText(),cue)
+  assert.equal(await controls.getAttribute('aria-expanded'),'true')
   await tap(voice.getByRole('button', {name:'Mute guidance'}))
   assert.equal(await page.evaluate(() => window.spoken.at(-1)), false)
   const before = await page.evaluate(() => window.spoken.length)
+  await page.keyboard.press('Escape')
+  assert.ok(await dialog.isVisible())
+  assert.equal(await controls.getAttribute('aria-expanded'),'false')
+  assert.ok(await controls.evaluate(el=>el===document.activeElement))
   await tap(tech)
   await tap(plain)
   assert.equal(await page.evaluate(() => window.spoken.length),before)
@@ -97,7 +120,11 @@ async function check(browser, local, width, height, theme) {
       try {
         if (action === 'stop') await tap(voice.getByRole('button',{name:'Stop Zahra’s voice'}))
         if (action === 'close') await page.keyboard.press('Escape')
-        if (action === 'mute') await tap(voice.getByRole('button',{name:'Mute guidance'}))
+        if (action === 'mute') {
+          await tap(controls)
+          await tap(voice.getByRole('button',{name:'Mute guidance'}))
+          await tap(controls)
+        }
         if (action === 'mode') await tap(tech)
       } finally { release() }
       if (action === 'mode') await page.waitForFunction(n => window.spoken.filter(Boolean).length > n,previous)
@@ -112,6 +139,7 @@ async function check(browser, local, width, height, theme) {
     }
     console.log('PASS delayed recording, stop, exit, mute and replacement cue')
   }
+  await tap(coachKey)
   await tap(find('.zahra-guide > summary'))
   await page.evaluate(() => window.switchDesk('perps'))
   assert.equal(await find('.gd-lab-picker select').inputValue(), 'risk')
@@ -200,6 +228,7 @@ async function check(browser, local, width, height, theme) {
     await page.waitForFunction(() => document.querySelector('#root>output')?.textContent === 'Valid')
   }
   await tap(find('.zahra-guide > summary'))
+  await tap(coachKey)
   await page.evaluate(() => {
     const button = document.createElement('button')
     document.querySelector('#root').append(button)
@@ -212,11 +241,20 @@ async function check(browser, local, width, height, theme) {
   await page.waitForFunction(() => document.querySelector('.zahra-guide details').open)
   await tap(find('.zahra-guide > summary'))
   await tap(page.getByRole('button', {name:'Open lesson'}))
+  await find('.gd-lesson-guide').focus()
+  await page.keyboard.press('Enter')
+  assert.equal(await find('.gd-lesson-guide').getAttribute('aria-expanded'),'true')
+  await page.keyboard.press('Escape')
+  assert.equal(await find('.gd-lesson-guide').getAttribute('aria-expanded'),'false')
   await tap(find('.gd-lesson-guide'))
   assert.equal(await find('dialog[open]').count(),0)
   assert.ok(await find('.gd-lesson-guide + .gd-lesson-advice').isVisible())
   assert.ok(await find('.studio .st-controls').isVisible())
   assert.equal(await find('.studio .gd-guide-face').count(),1)
+  assert.ok(await find('.gd-lesson-advice .gd-coach-key').evaluateAll(keys =>
+    keys.length === 4 && keys.every(key=> key.getAttribute('aria-label') && key.querySelector('svg[aria-hidden=true]') &&
+      key.offsetWidth >= 44 && key.offsetHeight >= 44)))
+  assert.equal(await find('.gd-coach-photo').evaluate(el=>getComputedStyle(el).animationName),'none')
   await tap(find('.gd-lesson-advice').getByRole('button',{name:'Try a skill'}))
   const example = find('.gd-lesson-advice .gd-field')
   assert.ok(await example.isVisible())

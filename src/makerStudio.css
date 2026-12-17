@@ -1,0 +1,82 @@
+/* A native, inline studio. The host supplies the scroll container and mentor. */
+.gd-maker {
+  --mk-bg:var(--study-tint,#1a2922);--mk-ink:var(--study-ink,#f4efe3);
+  --mk-sub:var(--study-muted,#bec8be);--mk-line:var(--study-rule,#36473e);
+  --mk-accent:var(--study-action,#afd4bc);--mk-on:var(--study-on-action,#0b2b20);
+  --mk-tip:var(--study-green,#a9d3bb);--mk-gold:var(--study-gold,#e3bd78);
+  color-scheme:dark;color:var(--mk-ink);font:480 15px/1.42 var(--study-sans,'Inter Variable',system-ui,sans-serif);
+  overflow-wrap:anywhere;min-width:0;font-variant-numeric:tabular-nums;
+}
+html[data-ui=light] .gd-maker {
+  --mk-bg:var(--study-tint,#edf1e7);--mk-ink:var(--study-ink,#172d24);
+  --mk-sub:var(--study-muted,#485b51);--mk-line:var(--study-rule,#c9d3c8);
+  --mk-accent:var(--study-action,#135a41);--mk-on:var(--study-on-action,#fffdf4);
+  --mk-tip:var(--study-green,#11583c);--mk-gold:var(--study-gold,#815413);color-scheme:light;
+}
+.gd-maker,.gd-maker .mk-fields,.gd-maker .mk-addons[open]{
+  display:grid;gap:9px;grid-template-columns:minmax(0,1fr);
+}
+.gd-maker *{min-width:0;max-width:100%;box-sizing:border-box}
+.gd-maker [hidden]{display:none!important}
+.gd-maker :is(h3,dl,dd,p,form,small){margin:0}
+.gd-maker .mk-line,.gd-maker .mk-prompt{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.gd-maker .mk-line {
+  color:var(--mk-sub);font-size:12px;font-weight:660;scroll-margin:8px;
+}
+.gd-maker .mk-line span:first-child{color:var(--mk-gold);text-transform:uppercase;letter-spacing:.09em}
+@layer studio-contrast {
+  /* The city sets global uppercase, tiny h3 text. This is a workspace title. */
+  .gd-maker h3 {
+    font:400 clamp(23px,6vw,30px)/1.14 var(--study-display,Georgia,serif)!important;
+    letter-spacing:-.025em!important;color:var(--mk-ink)!important;
+    text-transform:none!important;margin:0!important;opacity:1!important;
+  }
+}
+.gd-maker h3:focus,.gd-maker .mk-alert:focus{outline:none}
+.gd-maker .mk-fields .mk-field {display:grid;grid-template-columns:minmax(0,1fr);gap:4px;font:650 13px/1.33 var(--study-sans,system-ui)}
+.gd-maker .mk-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.gd-maker .mk-fields :is(input,select) {
+  width:100%;min-height:44px;border:1px solid var(--mk-line);border-radius:10px;background:var(--mk-bg);
+  color:var(--mk-ink);padding:8px 10px;font:500 16px/1.3 var(--study-sans,system-ui);text-align:start;
+  user-select:text;-webkit-user-select:text;touch-action:manipulation;
+}
+.gd-maker .mk-fields input::placeholder {color:var(--mk-sub);opacity:.92}
+.gd-maker .mk-fields input:user-invalid {border-color:var(--mk-gold)}
+.gd-maker :is(button,summary,select){cursor:pointer}
+.gd-maker button.mk-link,.gd-maker button.mk-main,.gd-maker .mk-addons summary {
+  display:block;min-height:44px;width:100%;padding:9px 12px;border-radius:12px;background:transparent;
+  color:var(--mk-tip);font:700 14px/1.3 var(--study-sans,system-ui);text-align:center;
+  white-space:normal;overflow-wrap:anywhere;box-shadow:none;text-shadow:none;border:1px solid var(--mk-line);
+}
+.gd-maker button.mk-main{border-color:transparent;background:var(--mk-accent);color:var(--mk-on);box-shadow:0 2px 0 #0002}
+.gd-maker button:disabled {opacity:.62;cursor:default}
+.gd-maker button:active:not(:disabled){transform:translateY(1px)}
+.gd-maker .mk-prompt button.mk-link,.gd-maker .mk-inbox button.mk-link{border:0;width:auto;padding-inline:0}
+.gd-maker .mk-prompt button.mk-link{flex:none;max-width:50%}
+.gd-maker .mk-addons summary {display:list-item;text-align:start;border:0;padding-inline:0}
+.gd-maker .mk-addons[open] .mk-field{margin-block:0 8px}
+.gd-maker .mk-addons,.gd-maker .mk-price,.gd-maker .mk-seal .mk-spec{border-top:1px solid var(--mk-line)}
+.gd-maker .mk-fields select {text-overflow:ellipsis}
+.gd-maker :is(button,input,select,summary):focus-visible{outline:2px solid var(--mk-gold);outline-offset:-2px}
+.gd-maker .mk-muted,.gd-maker small,.gd-maker dt {font-size:13px;color:var(--mk-sub)}
+.gd-maker .mk-spec {display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:6px 14px;align-items:baseline}
+.gd-maker .mk-spec dd{text-align:right;font-weight:630;font-size:14px}
+.gd-maker .mk-inbox,.gd-maker .mk-seal,.gd-maker .mk-chart {
+  display:grid;gap:6px;grid-template-columns:minmax(0,1fr);padding:12px;border-radius:13px;
+  background:var(--mk-bg);font-size:14px;
+}
+.gd-maker .mk-inbox strong,.gd-maker .mk-inbox small,.gd-maker .mk-seal small{font-weight:700;color:var(--mk-tip);font-size:13px}
+.gd-maker .mk-inbox small{margin-top:4px}
+.gd-maker .mk-inbox button.mk-link{margin-bottom:-6px;justify-self:start}
+.gd-maker .mk-price,.gd-maker .mk-seal .mk-spec {padding-top:8px}
+.gd-maker .mk-price small {display:block;margin-top:6px}
+.gd-maker .mk-alert {color:var(--mk-gold);font-weight:630;font-size:14px}
+.gd-maker .mk-seal strong {font-size:19px;font-weight:700;letter-spacing:-.015em}
+.gd-maker .mk-split {height:9px;border-radius:9px;background:linear-gradient(90deg,var(--mk-tip) var(--members),var(--mk-gold) var(--members))}
+@media (max-width:360px),(max-height:540px) {
+  .gd-maker,.gd-maker .mk-fields{gap:6px}
+  .gd-maker .mk-seal,.gd-maker .mk-chart,.gd-maker .mk-inbox{padding:9px}
+  .gd-maker .mk-line{font-size:11.5px;letter-spacing:0}
+}

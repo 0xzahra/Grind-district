@@ -1480,6 +1480,20 @@
       "title": "Less scrolling in the Wallet and Boutique",
       "body": "Find Send, Request and Receive closer to your play-money balance. Browse the same clothes and prices in five columns, up to 25 pieces per page.",
       "push": false
+    },
+    {
+      "id": "u1217-guidance-rail",
+      "date": "2026-12-17",
+      "title": "More room for the lesson, with Zahra still close",
+      "body": "Open Zahra’s portrait when you need the next tip. The mentor stays out of the way of lesson and practice controls. Voice controls are available when you open the guide.",
+      "push": false
+    },
+    {
+      "id": "u1217-maker-studios",
+      "date": "2026-12-17",
+      "title": "Make something in the Playground",
+      "body": "In NFT & Creator Launchpad, build a profile, make a collection and preview your art before a practice mint. In the Agent and Token studios, fill out a setup, review it and try a simulated launch. Fees use a separate practice copy of city play money. No real signups, tokens or transactions.",
+      "push": false
     }
   ]
 }

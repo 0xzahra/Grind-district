@@ -1,13 +1,13 @@
 /* Keep the voice, context and optional lab picker in one attached rail. */
 .gd-guide-rail{
-  position:relative;display:block;width:100%;z-index:3;border-radius:8px;
+  position:relative;display:block;width:100%;z-index:3;border-radius:15px;
   background:var(--coach-paper);border:1px solid var(--coach-rule);color:var(--coach-ink);
 }
 .gd-guide-rail>.gd-coach,.gd-guide-rail>.zahra-guide{width:100%;box-sizing:border-box;border:0}
-.gd-guide-rail>.gd-coach{padding-bottom:8px}
-.gd-guide-rail>.gd-coach:has(.gd-coach-copy[hidden]){padding-bottom:2px}
+.gd-guide-rail>.gd-coach{padding:4px 8px}
+.gd-guide-rail>.gd-coach:not(.gd-coach-open) + .zahra-guide:not(.gd-has-cue):not([open]){display:none}
 .gd-guide-rail>.zahra-guide{
-  margin:0;background:var(--coach-paper);padding-inline:12px;border-radius:0 0 8px 8px;
+  margin:0;background:var(--coach-paper);padding-inline:12px;border-radius:0 0 15px 15px;
   color:var(--coach-ink);min-width:0;line-height:1.4;
 }
 .gd-guide-rail .zahra-guide[open]{
@@ -31,15 +31,11 @@
   position:sticky;top:0;z-index:4;align-self:start;
 }
 #sheet .sheet-card:has(>.sheet-head) .gd-guide-rail{top:calc(44px + .75rem)}
-#sheet .sheet-card:has(.gd-guide-rail){scroll-padding-top:222px}
+#sheet .sheet-card:has(.gd-guide-rail){scroll-padding-top:140px}
 @layer studio-contrast {
   .gd-guide-rail .zahra-guide p{
     font:470 14px/1.42 'Inter Variable',system-ui,sans-serif!important;
     margin:0 0 8px!important;color:var(--coach-ink)!important;overflow-wrap:anywhere;
-  }
-  html body .gd-guide-rail .gd-coach-row button.gd-coach-labs{
-    background:var(--coach-key)!important;color:var(--coach-accent)!important;
-    padding:5px 8px!important;border-radius:6px!important;
   }
   .gd-guide-rail .gd-lab-picker :is(button,select){
     box-shadow:none!important;min-height:44px!important;border-radius:6px!important;
@@ -51,24 +47,24 @@
   }
 }
 /* The guide stays in reading order rather than covering a question or clip. */
-.studio .gd-lesson-guide i{margin-inline-start:auto;border-color:var(--st-gold)}
+.studio .gd-lesson-guide i{border-color:var(--st-gold)}
 .studio .gd-lesson-guide.gd-guide-retry .gd-coach-photo{outline:2px solid var(--st-gold)}
 .studio .gd-lesson-advice{
-  border-radius:0;border:0;border-block-end:1px solid var(--coach-rule);background:transparent;
-  padding:7px 8px 2px;margin-bottom:6px;
+  border-radius:0 0 13px 13px;border:0;background:var(--coach-paper);
+  padding:1px 10px 6px;margin-bottom:6px;
 }
 .studio .gd-lesson-advice .gd-coach-copy{margin:0 0 2px}
-.studio .gd-lesson-advice .gd-coach-row{justify-content:start;padding:0}
+.studio .gd-lesson-advice .gd-coach-row{justify-content:flex-end;padding:0;gap:5px}
+.studio .gd-lesson-advice .gd-coach-row [data-glyph=skill]{margin-inline-end:auto!important}
 .studio .gd-lesson-advice .gd-field{border-top:1px solid var(--coach-rule);padding-block:9px 4px}
 .studio .gd-lesson-advice .gd-field[hidden]{display:none!important}
 .studio .gd-lesson-guide+.st-panel{margin-top:7px}
 @layer studio-contrast {
-  .studio button.gd-lesson-guide{
-    justify-content:start;width:100%!important;gap:8px;padding:4px!important;
-    border:0!important;border-block:1px solid var(--st-hair)!important;border-radius:0!important;background:transparent!important;
+  html body .studio button.gd-lesson-guide{
+    justify-content:flex-start;width:100%!important;gap:8px;padding:4px 8px!important;
+    border:0!important;border-radius:13px!important;background:var(--st-panel)!important;
   }
-  .studio .gd-lesson-guide .gd-coach-photo{width:25px;height:30px}
-  .studio .gd-lesson-guide[aria-expanded=true]{background:var(--st-panel)!important}
+  html body .studio button.gd-lesson-guide[aria-expanded=true]{border-radius:13px 13px 0 0!important}
   .studio .gd-lesson-advice summary{
     width:100%!important;justify-content:flex-start;cursor:pointer;line-height:1.28;
     font-size:14px!important;font-weight:660!important;min-height:44px!important;box-sizing:border-box;
@@ -82,20 +78,6 @@
 @media(max-height:540px){
  #sheet .sheet-card .gd-guide-rail,#gd-modal .gd-guide-rail,#cc-sheet-body .gd-guide-rail{position:static}
 }
-@media(max-width:415px){
- .gd-guide-rail>.gd-coach,.gd-guide-rail>.zahra-guide{padding-inline:9px}
- .gd-guide-rail .gd-coach-row{gap:2px}
- .gd-guide-rail .gd-coach-photo{width:23px;height:28px}
- @layer studio-contrast{
-    html body .gd-guide-rail .gd-coach-row button.gd-coach-key{font-size:12px!important;padding-inline:4px!important}
-    html body .gd-guide-rail .gd-coach-row button.gd-guide-face{gap:6px;padding-inline:2px 1px!important}
- }
-}
 @media(max-width:370px){
-  .gd-guide-rail .gd-listen:before,.gd-guide-rail .gd-guide-face i,.gd-lesson-advice .gd-listen:before{display:none}
   .gd-guide-rail>.gd-coach,.gd-guide-rail>.zahra-guide{padding-inline:6px}
-  @layer studio-contrast{
-    html body .studio .gd-lesson-advice .gd-coach-row button.gd-coach-key{padding:4px!important;font-size:12px!important}
-    html body .gd-guide-rail .gd-coach-row button.gd-coach-key{padding-inline:2px!important}
-  }
 }

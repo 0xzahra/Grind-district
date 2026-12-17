@@ -1,10 +1,11 @@
+import { coachIcon } from './coachIcons.ts'
 import { node } from './fieldExercise.ts'
 import { speakGuide, voiceFor, isSpeaking } from './speech.ts'
 import './coachBar.css'
 
 // Only short, authored interface cues reach speech. We neither inspect fields
 // nor use chat, answers or player information to choose words.
-let muted = false
+let muted = false, nextCoach = 0
 let active: (() => void) | null = null
 const quiet = () => {
   try { return localStorage.getItem('gd.voices') === 'off' || localStorage.getItem('gd.lessonVoice') === 'off' }
@@ -29,7 +30,10 @@ export function mentorMark(button: HTMLButtonElement, detail: string) {
   portrait.append(photo)
   const label = node('span', '', 'gd-coach-name')
   label.append(node('span', 'Zahra'), node('span', detail))
-  button.append(portrait, label, node('i'))
+  const chevron = node('i')
+  chevron.setAttribute('aria-hidden','true')
+  label.firstElementChild!.append(chevron)
+  button.append(portrait, label)
 }
 
 export function coachBar(line: string, inline = false) {
@@ -37,14 +41,25 @@ export function coachBar(line: string, inline = false) {
   bar.setAttribute('role', 'region')
   bar.setAttribute('aria-label', 'Zahra, your guide')
   const row = node('div', '', 'gd-coach-row')
-  const face = action('Show or hide Zahra’s advice')
-  if (!inline) mentorMark(face, 'Your guide')
-  face.setAttribute('aria-expanded', 'true')
+  const face = action('Zahra · guidance controls')
   const listen = action('Replay Zahra’s voice')
   listen.classList.add('gd-listen')
   const mute = action('Mute guidance')
-  const caption = node('div', line, 'gd-coach-copy')
-  caption.setAttribute('role', 'status')
+  mute.classList.add('gd-coach-mute')
+  const caption = node('span', line, 'gd-coach-copy')
+  caption.id = 'gd-tip-' + ++nextCoach
+  const transcript = node('span', '', 'gd-coach-announcement')
+  if (inline) caption.setAttribute('role', 'status')
+  transcript.setAttribute('role', 'status')
+  // The face doubles as the disclosure. A short cue is readable even with
+  // controls closed; opening it shows the full transcript and sound options.
+  if (!inline) {
+    mentorMark(face, 'Your guide')
+    face.setAttribute('aria-expanded', 'false')
+    face.setAttribute('aria-describedby', caption.id)
+    mute.id = 'gd-voice-' + nextCoach
+    face.setAttribute('aria-controls', mute.id)
+  }
   const note = node('span', '', 'gd-coach-note')
   note.setAttribute('role', 'status')
   let current = line, speaking = false, pending = false, loading = false
@@ -54,14 +69,12 @@ export function coachBar(line: string, inline = false) {
   const paint = () => {
     const off = quiet()
     const canStop = speaking || pending
-    listen.textContent = canStop ? 'Stop' : 'Listen'
-    listen.setAttribute('aria-label', canStop ? 'Stop Zahra’s voice' : 'Replay Zahra’s voice')
-    listen.title = listen.getAttribute('aria-label')!
-    listen.disabled = off || muted
+    coachIcon(listen, canStop ? 'stop' : muted && mute.hidden ? 'quiet' : 'listen',
+      canStop ? 'Stop Zahra’s voice' : muted && mute.hidden ? 'Unmute guidance' : 'Replay Zahra’s voice')
+    listen.disabled = off || (muted && !mute.hidden)
     mute.disabled = off
-    mute.textContent = off || muted ? 'Unmute' : 'Mute'
-    mute.title = off ? 'Turn on voices in Settings and lesson sound first' : muted ? 'Unmute guidance' : 'Mute guidance'
-    mute.setAttribute('aria-label', mute.title)
+    coachIcon(mute, off || muted ? 'quiet' : 'sound',
+      off ? 'Turn on voices in Settings and lesson sound first' : muted ? 'Unmute guidance' : 'Mute guidance')
     mute.setAttribute('aria-pressed', String(off || muted))
     note.textContent = off ? 'Check Voices in Settings and lesson sound to listen.' : loading ? 'Loading voice…' : ''
     bar.classList.toggle('gd-buffering', pending)
@@ -95,7 +108,7 @@ export function coachBar(line: string, inline = false) {
   const play = (explicit = false) => {
     paint()
     if (quiet() || muted || !bar.isConnected || document.hidden || bar.closest('[hidden], [inert]') || !bar.getClientRects().length) return
-    if (!explicit && (!navigator.userActivation?.hasBeenActive || caption.hidden || (isSpeaking() && !active))) return
+    if (!explicit && (!navigator.userActivation?.hasBeenActive || (isSpeaking() && !active))) return
     if (voiceFor(current, { voice: 'zahra' }) === 'none') { note.textContent = 'Voice unavailable. You can still read the tip.'; return }
     active?.()
     active = dismiss
@@ -119,14 +132,31 @@ export function coachBar(line: string, inline = false) {
     delay = window.setTimeout(() => {
       if (pending && active === dismiss) {
         dismiss()
-        note.textContent = 'Audio unavailable. Tap Listen to retry.'
+        note.textContent = 'Audio unavailable. Tap the sound wave to retry.'
       }
     }, 30000)
   }
-  face.onclick = () => {
-    caption.hidden = !caption.hidden
-    face.setAttribute('aria-expanded', String(!caption.hidden))
-    if (caption.hidden) dismiss()
+  if (!inline) {
+    const label = face.querySelector('.gd-coach-name')!
+    const detail = label.lastElementChild as HTMLElement
+    const fold = (open: boolean) => {
+      face.setAttribute('aria-expanded', String(open))
+      bar.classList.toggle('gd-coach-open',open)
+      detail.hidden = mute.hidden = !open
+      if (open) row.after(caption)
+      else label.append(caption)
+      paint()
+    }
+    face.onclick = () => fold(!!mute.hidden)
+    bar.addEventListener('keydown', e => {
+      if (e.key !== 'Escape' || mute.hidden) return
+      e.stopPropagation()
+      e.preventDefault()
+      fold(false)
+      face.focus({preventScroll:true})
+    })
+    row.append(face)
+    fold(false)
   }
   mute.onclick = () => {
     muted = !muted
@@ -134,11 +164,10 @@ export function coachBar(line: string, inline = false) {
     else play(true)
     document.querySelectorAll('.gd-coach').forEach(el => el.dispatchEvent(new Event('gd:guide-mute')))
   }
-  listen.onclick = () => speaking || pending ? dismiss() : play(true)
-  if (!inline) row.append(face)
+  listen.onclick = () => speaking || pending ? dismiss() : muted ? mute.click() : play(true)
   row.append(listen, mute)
   if (inline) bar.append(caption, row, note)
-  else bar.append(row, caption, note)
+  else bar.append(row, note, transcript)
   bar.addEventListener('gd:guide-mute', paint)
   paint()
   return {
@@ -147,7 +176,7 @@ export function coachBar(line: string, inline = false) {
     say(text: string, force = false) {
       const same = text === current
       current = text
-      if (!same) caption.textContent = text
+      if (!same) caption.textContent = transcript.textContent = text
       if (force || !same) play()
     },
     // A newly mounted guide gets one greeting, not a running loop.

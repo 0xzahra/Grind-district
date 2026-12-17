@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 400" width="680" height="400">
+ <title>Indigo evening, Kano</title>
+ <desc>A copper sun over indigo cloth and an old city gate.</desc>
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#d3764d"/><stop offset=".78" stop-color="#f9c776"/></linearGradient>
+  <linearGradient id="wall" x2="1" y2="1"><stop stop-color="#aa5236"/><stop offset="1" stop-color="#71352f"/></linearGradient>
+  <pattern id="cloth" width="38" height="38" patternUnits="userSpaceOnUse">
+   <path d="M0 19 19 0l19 19-19 19Z M10 19l9-9 9 9-9 9Z" fill="none" stroke="#cfe9e0" stroke-width="1.5"/>
+   <circle cx="19" cy="19" r="3" fill="#cfe9e0"/>
+  </pattern>
+  <path id="bolt" d="M0 0q54 28 112 8v166q-61 24-112-6Z"/>
+ </defs>
+ <path fill="url(#sky)" d="M0 0h680v400H0z"/>
+ <circle cx="451" cy="128" r="84" fill="#ffe6a1"/>
+ <path fill="#bd6642" d="M0 218q50-34 103-19t100 17q114-102 220-35t257-4v223H0Z"/>
+ <path fill="#9c4a33" d="M0 229h373v-34h24v-10h13v10h71v-21q20-44 43 0v21h84v-6h16v40h56v171H0Z"/>
+ <path fill="#80342b" d="M0 306h680v94H0z"/>
+ <path fill="#502d32" d="M236 305V145h29v-30h14v17h125v-17h14v30h25v159h-52v-51q-2-44-52-76-56 34-56 76v52Z"/>
+ <path fill="url(#wall)" d="M214 306V139h27v-30h12v20h32v-18h12v18h66v-18h12v18h29v-20h12v30h12v167h-37v-52q0-39-69-84-62 40-62 84v52Z"/>
+ <path fill="none" stroke="#e99758" stroke-width="4" d="M247 305v-51q0-49 75-99 81 51 81 99v51M228 146h186"/>
+ <path fill="#e99758" d="m228 170 9-9 9 9-9 9Zm180 0 8-9 8 9-8 9Z"/>
+ <path fill="#f0a456" d="M308 305h54l165 95H139Z"/>
+ <path fill="#232b49" d="M0 324q129-13 249 76H0Zm680-18q-124 19-214 94h214Z"/>
+ <g transform="translate(-11 132) rotate(6)">
+  <use href="#bolt" fill="#19456a"/><use href="#bolt" fill="url(#cloth)"/>
+  <g transform="translate(117 8)"><use href="#bolt" fill="#2c385c"/><use href="#bolt" fill="url(#cloth)" opacity=".55"/></g>
+ </g>
+ <g transform="translate(515 125) rotate(-12)">
+  <use href="#bolt" fill="#155368"/><use href="#bolt" fill="url(#cloth)"/>
+  <g transform="translate(117 7)"><use href="#bolt" fill="#223956"/><use href="#bolt" fill="url(#cloth)"/></g>
+ </g>
+ <path stroke="#282d42" stroke-width="4" fill="none" d="M0 133q133 35 229 30m272-36q102-5 179-37"/>
+ <path stroke="#242b4d" fill="none" stroke-width="3" stroke-linecap="round" d="M210 72q8-3 16 5 5-10 15-11m-54-8q6-2 12 5 4-8 11-9m58 17q6-3 13 4 3-8 10-9"/>
+</svg>

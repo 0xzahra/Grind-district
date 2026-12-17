@@ -1,3 +1,4 @@
+import { coachIcon } from './coachIcons.ts'
 import { coachBar, mentorMark } from './coachBar.ts'
 import { coachCues } from './coachCues.ts'
 // The mentor receives only a stage and an authored course ID. Never pass quiz
@@ -70,6 +71,7 @@ export function lessonMentor(id: string, stage: Stage, pause: () => void) {
     guide.play(manual)
   }
   const done = node('button','Hide','gd-coach-key')
+  coachIcon(done, 'hide', 'Hide')
   done.onclick = () => { close(); button.focus({preventScroll:true}) }
   panel.addEventListener('keydown', e => {
     e.stopPropagation()
@@ -86,10 +88,11 @@ export function lessonMentor(id: string, stage: Stage, pause: () => void) {
     const role = node('section', '', 'gd-field')
     role.hidden = true
     const learn = node('button', 'Try a skill', 'gd-coach-key')
+    coachIcon(learn, 'skill', 'Try a skill')
     learn.setAttribute('aria-expanded','false')
     learn.onclick = () => {
       role.hidden = !role.hidden
-      learn.textContent = role.hidden ? 'Try a skill' : 'Less'
+      coachIcon(learn,'skill',role.hidden ? 'Try a skill' : 'Hide skill example')
       learn.setAttribute('aria-expanded',String(!role.hidden))
     }
     guide.add(learn)
@@ -98,6 +101,13 @@ export function lessonMentor(id: string, stage: Stage, pause: () => void) {
     panel.append(role)
   }
   guide.add(done)
+  button.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && panel.isConnected) {
+      event.preventDefault()
+      event.stopPropagation()
+      close()
+    }
+  })
   button.onclick = () => panel.isConnected ? close() : open(true)
   // Keep the lesson's own narration uninterrupted. At a decision the clip
   // has stopped, so Zahra can speak one short cue beside the question.

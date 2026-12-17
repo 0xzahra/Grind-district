@@ -1,3 +1,4 @@
+import { coachIcon } from './coachIcons.ts'
 import { coachBar } from './coachBar.ts'
 import { coachCues, areaCues } from './coachCues.ts'
 import './zahraGuide.css'
@@ -46,7 +47,7 @@ export function createZahraGuide(area: ZahraArea, desk?: HTMLElement) {
   const play = document.createElement('button')
   play.type = 'button'
   play.className = 'gd-coach-key gd-coach-labs'
-  play.textContent = 'Playground'
+  coachIcon(play, 'lab', 'Playground')
   play.setAttribute('aria-haspopup','dialog')
   coach.add(play)
   const el = document.createElement('details')

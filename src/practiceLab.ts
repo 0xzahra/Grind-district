@@ -1,5 +1,8 @@
 import { coachBar } from './coachBar.ts'
 import { coachCues } from './coachCues.ts'
+import { addMakerEntry } from './makerEntry.ts'
+import { getSave } from './state.ts'
+import { makePracticeWallet, type PracticeWallet } from './practiceWallet.ts'
 import { addWorkshop } from './workshopButton.ts'
 import { practicalCourses, simulate, type Practical, type Attempt } from '../api/_practice.ts'
 import { track } from './track.ts'
@@ -127,7 +130,8 @@ function labSelect(first: Practical) {
   return sel
 }
 
-export function runLab(id: Practical, standalone = false): Promise<Attempt | null> {
+export function runLab(id: Practical, standalone = false, makerWallet?: PracticeWallet): Promise<Attempt | null> {
+  const wallet = standalone ? makerWallet ?? makePracticeWallet(getSave().ledger) : undefined
   const c = cases[id]
   const dlg = node('dialog', '', 'gd-lab')
   dlg.setAttribute('aria-label', c.name)
@@ -155,7 +159,7 @@ export function runLab(id: Practical, standalone = false): Promise<Attempt | nul
     const select = labSelect(id)
     select.onchange = () => {
       dlg.close()
-      void runLab(select.value as Practical, true)
+      void runLab(select.value as Practical, true, wallet)
     }
     headline.append(select)
   }
@@ -275,7 +279,9 @@ export function runLab(id: Practical, standalone = false): Promise<Attempt | nul
   const form = node('div', '', 'gd-lab-form')
   form.append(rule, label, guard, result)
   const board = node('section', '', 'gd-lab-body')
-  board.append(headline, brief, modes, form)
+  board.append(headline)
+  if (wallet) addMakerEntry(board, id, wallet, guide.dismiss, () => tech)
+  board.append(brief, modes, form)
   // Committing a number on blur may reveal a safety check. Insert that
   // below the launcher so a tap cannot move its target before the click.
   addWorkshop(board, id, guide.dismiss, () => tech)
@@ -345,7 +351,7 @@ export function runLab(id: Practical, standalone = false): Promise<Attempt | nul
         const restart = node('button', 'Start over')
         restart.onclick = () => {
           dlg.close()
-          void runLab(id, true)
+          void runLab(id, true, wallet)
         }
         actions.append(restart)
       }
