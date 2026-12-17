@@ -1,0 +1,356 @@
+// The optional Chart Lab runs on an explicitly fictional tape. This module
+// has no exchange, wallet, reward, account or networking dependencies.
+import {
+  candlePatterns, chartCandles, chartFrames, chartPairs, classroomTape, exampleCandles,
+  frameLabel, replayEnd, replayStart, type ChartCandle, type ChartFrame,
+} from './chartLabData.ts'
+import './chartLab.css'
+
+const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = '') => {
+  const n = document.createElement(tag)
+  if (cls) n.className = cls
+  if (text) n.textContent = text
+  return n
+}
+const key = (text: string, act: () => void, cls = '') => {
+  const b = el('button',text,cls)
+  b.type = 'button'
+  b.onclick = act
+  return b
+}
+const ico = (b: HTMLButtonElement, title: string) => {
+  b.setAttribute('aria-label',title)
+  b.title = title
+  return b
+}
+const UTC = (t: number) => new Date(t*1000).toISOString()
+const day = (t: number) => UTC(t).slice(5,10)
+const clock = (t: number, second = false) => UTC(t).slice(11,second ? 19 : 16)
+const tapeTime = (t: number) => day(t) + ' ' + clock(t)
+const px = (x: number, abbreviated = false): string => x.toLocaleString('en-US', {
+  minimumFractionDigits:abbreviated ? 0 : 2, maximumFractionDigits:abbreviated ? 1 : 2,
+})
+const vol = (milli: number) => (milli/1000).toLocaleString('en-US',{maximumFractionDigits:3})
+
+const svgNS = 'http://www.w3.org/2000/svg'
+function graphic<K extends keyof SVGElementTagNameMap>(tag: K, config: Record<string, string|number> = {}) {
+  const n = document.createElementNS(svgNS,tag)
+  for (const [k,v] of Object.entries(config)) n.setAttribute(k,String(v))
+  return n
+}
+const seg = (x1: number,y1: number,x2: number,y2: number,cls: string) => graphic('line',{x1,y1,x2,y2,class:cls})
+const svgText = (x: number,y: number,text: string,anchor = 'middle') => {
+  const n = graphic('text',{x,y,'text-anchor':anchor})
+  n.textContent = text
+  return n
+}
+
+/** One picture, one metric scale. Buttons outside the plot let keyboard and
+ * screen-reader users inspect every drawn candle. No change is made to prices. */
+function plot(rows: ChartCandle[], selected: ChartCandle | null, frame: ChartFrame, samplePattern = false) {
+  const svg = graphic('svg',{ viewBox:'0 0 360 188',role:'img', 'aria-label':samplePattern
+    ? 'Fictional candle pattern diagram. The price table gives the same information.'
+    : 'Fictional candlestick chart and sample volume. Use previous and next candles to read exact values.' })
+  if (!rows.length) return svg
+  const left = 12, right = samplePattern ? 315 : 304, highY = 15, lowY = samplePattern ? 152 : 143
+  const count = rows.length, distance = (right-left) / count
+  const max = Math.max(...rows.map(c=>c.high)), min = Math.min(...rows.map(c=>c.low))
+  const pad = Math.max((max-min)*.075, .01)
+  const upper = max+pad, lower = min-pad
+  const y = (n: number) => lowY - ((n-lower)/(upper-lower))*(lowY-highY)
+  const centre = (i: number) => left + ((i+.5)*distance)
+  const maxVolume = Math.max(...rows.map(c=>c.milliVolume),1)
+  for (let i=0;i<=4;i++) {
+    const fraction = i/4, line = Math.round(highY+(lowY-highY)*fraction)
+    const level = upper-(upper-lower)*fraction
+    svg.append(seg(left,line,right,line,'cl-grid'),svgText(right+5,line+4,px(level,true),'start'))
+  }
+  if (!samplePattern) svg.append(seg(left,149,right,149,'cl-grid'))
+  for (let i=0;i<count;i++) {
+    const bar = rows[i]
+    const x = centre(i), width = Math.min(distance*.61, samplePattern ? 32 : 20)
+    const middle = Math.min(y(bar.open),y(bar.close))
+    const height = Math.max(1.9,Math.abs(y(bar.open)-y(bar.close)))
+    const direction = bar.close > bar.open ? 'up' : bar.close < bar.open ? 'down' : 'even'
+    const active = selected?.start === bar.start
+    const g = graphic('g',{ class:'cl-'+direction + (bar.complete ? '' : ' cl-forming'), 'data-candle':i })
+    if (active) g.append(graphic('rect',{ x:x-distance/2+.4,y:6,width:distance-.8,height:166,rx:4,class:'cl-picked' }))
+    if (!samplePattern) {
+      const v = 18*bar.milliVolume/maxVolume
+      g.append(graphic('rect',{x:x-width/2,y:171-v,width,height:v,rx:1,class:'cl-volume'}))
+    }
+    g.append(seg(x,y(bar.high),x,y(bar.low),'cl-wick'),
+      graphic('rect',{x:x-width/2,y:middle-(height<2 ? .9 : 0),width,height,rx:.5,class:'cl-body'}))
+    if (!samplePattern) g.append(graphic('rect',{x:left+i*distance,y:5,width:distance,height:167,class:'cl-hit'}))
+    svg.append(g)
+    if (samplePattern || i === 0 || i === Math.floor((count-1)/2) || i === count-1) {
+      const label = samplePattern ? String(i+1) : frame >= 240 ? (frame===1440 ? day(bar.start) : clock(bar.start)) : clock(bar.start)
+      svg.append(svgText(x,184,label))
+    }
+  }
+  return svg
+}
+
+function cards(items: [string,string][], cls = 'cl-oh') {
+  const dl = el('dl','',cls)
+  for (const [name,value] of items) {
+    const group = el('div')
+    group.append(el('dt',name),el('dd',value))
+    dl.append(group)
+  }
+  return dl
+}
+
+function disclosure(title: string, ...nodes: Node[]) {
+  const details = el('details')
+  details.append(el('summary',title),...nodes)
+  return details
+}
+
+/** Optional modal, separate from assessment and existing exchange. */
+export function openChartLab(onClose?: () => void): void {
+  const returnTo = document.activeElement instanceof HTMLElement ? document.activeElement : null
+  const dialog = el('dialog','','gd-chart-lab')
+  dialog.lang = 'en'
+  dialog.dir = 'ltr'
+  dialog.setAttribute('aria-label','Chart Lab')
+  dialog.addEventListener('keydown',e=>e.stopPropagation())
+  const head = el('div','','cl-head')
+  const title = el('div')
+  title.append(el('small','TRADING & DEFI','cl-label'),el('h2','Chart Lab'))
+  const close = ico(key('×',()=>dialog.close(),'cl-close'),'Close Chart Lab')
+  head.append(title,close)
+  const tabs = el('div','','cl-tabs')
+  tabs.setAttribute('role','group')
+  tabs.setAttribute('aria-label','Chart Lab activity')
+  const replayTab = key('Candle replay',()=>setTab(false))
+  const patternTab = key('Pattern practice',()=>setTab(true))
+  tabs.append(replayTab,patternTab)
+  const body = el('div','','cl-scroll')
+  const replayPanel = el('section','','cl-replay')
+  const patternPanel = el('section','','cl-pattern')
+  body.append(replayPanel,patternPanel)
+  dialog.append(head,tabs,body)
+  document.body.append(dialog)
+
+  const market = el('select')
+  market.setAttribute('aria-label','Asset pair')
+  chartPairs.forEach(p=>market.add(new Option(p.symbol)))
+  let pair = chartPairs[0] as typeof chartPairs[number]
+  let tape = classroomTape(pair)
+  let frame: ChartFrame = 5
+  let selected: number | null = null
+  let position = 0, playing = false, timer = 0
+  const through = () => position === 0 ? replayStart : position > tape.replay.length ? replayEnd : tape.replay[position-1].t
+  const lastStep = tape.replay.length + 1
+  const markets = el('label','','cl-market')
+  const quote = el('small','')
+  markets.append(el('span','Asset pair'),market,quote)
+  const frames = el('div','','cl-frames')
+  frames.setAttribute('role','group')
+  frames.setAttribute('aria-label','Candle timeframe')
+  const frameKeys = chartFrames.map(f=>{
+    const b = key(frameLabel(f),()=>{ frame = f; selected = null; draw() })
+    b.title = f < 60 ? f+' minutes per candle' : f === 1440 ? 'One UTC day per candle' : f/60+' hours per candle'
+    frames.append(b)
+    return b
+  })
+
+  const figure = el('div','','cl-chart')
+  const values = el('div','','cl-values')
+  const inspect = el('div','','cl-inspect')
+  const prev = ico(key('‹',()=>browse(-1),'cl-square'),'Inspect previous candle')
+  const next = ico(key('›',()=>browse(1),'cl-square'),'Inspect next candle')
+  const candleLabel = el('p','','cl-candle-label')
+  candleLabel.setAttribute('role','status')
+  inspect.append(prev,candleLabel,next)
+  const replayHead = el('div','','cl-replay-head')
+  const replayCopy = el('p')
+  replayCopy.setAttribute('role','status')
+  replayCopy.setAttribute('aria-atomic','true')
+  replayHead.append(replayCopy)
+  const controls = el('div','','cl-replay-controls')
+  const restart = ico(key('↺',reset,'cl-square'),'Restart replay')
+  const advance = key('Reveal next trade',()=>{ pause(); step() },'cl-primary')
+  const auto = key('Play',()=>playing ? pause() : play())
+  auto.setAttribute('aria-label','Play replay')
+  controls.append(restart,advance,auto)
+  const ordered = el('ol','','cl-tape')
+  const trades = disclosure('Trade timestamps',ordered)
+  const context = el('div','','cl-context')
+  const topdown = disclosure('Compare 1d and 4h context',el('p','Start with the longer view, then narrow your question. A rising short candle and a falling daily candle can both be true.'),context)
+  const explain = disclosure('What a candle does and doesn’t tell you',
+    el('p','Open is the first observed price in the interval. Close is the last. The wick marks high and low. An unfinished candle can still change.'),
+    el('p','OHLC alone does not tell you whether high or low came first. Here, each revealed trade is a separate timestamped observation in a sample tape. Between observations nothing is assumed.'),
+    el('p','Volume here is the sum of sample trade quantities in the pair’s base asset, not the number of trades and not exchange volume.'))
+  replayPanel.append(el('p','Synthetic prices and volume · UTC · No trades placed','cl-source'),markets,frames,
+    controls,replayHead,figure,inspect,values,trades,topdown,explain)
+
+  function reset() {
+    pause()
+    position=0
+    selected=null
+    draw()
+  }
+  market.onchange=()=>{
+    pair=chartPairs[market.selectedIndex] ?? chartPairs[0]
+    tape=classroomTape(pair)
+    reset()
+  }
+  function step() {
+    if (position < lastStep) {
+      position++
+      selected=null
+      draw()
+    }
+    if (position >= lastStep) pause()
+  }
+  function play() {
+    if (position >= lastStep) reset()
+    playing=true
+    auto.textContent='Pause'
+    auto.setAttribute('aria-label','Pause replay')
+    const tick=()=>{
+      if (!playing || !dialog.open) return
+      step()
+      if (playing) timer=window.setTimeout(tick,950)
+    }
+    tick()
+  }
+  function pause() {
+    window.clearTimeout(timer)
+    playing=false
+    auto.textContent='Play'
+    auto.setAttribute('aria-label','Play replay')
+  }
+  let visible: ChartCandle[] = []
+  function browse(n: number) {
+    const i = selected === null ? visible.length-1 : visible.findIndex(r=>r.start===selected)
+    const pick=visible[i+n]
+    if (!pick) return
+    selected = pick.start
+    draw()
+  }
+  function describe(shape: ChartCandle) {
+    return shape.close > shape.open ? 'Up close' : shape.close < shape.open ? 'Down close' : 'Even close'
+  }
+  function draw() {
+    const t=through()
+    const rows=chartCandles(tape.trades,frame,t)
+    visible=rows.slice(-13)
+    const focus=(selected === null ? null : visible.find(c=>c.start===selected)) ?? visible[visible.length-1]
+    const i=visible.indexOf(focus)
+    frameKeys.forEach((b,j)=>b.setAttribute('aria-pressed',String(chartFrames[j]===frame)))
+    quote.textContent=pair.quote+' per '+pair.base
+    const graph=plot(visible,focus,frame)
+    graph.addEventListener('click',e=>{
+      const target=e.target instanceof Element ? e.target.closest('[data-candle]') : null
+      const pick=target ? visible[Number(target.getAttribute('data-candle'))] : null
+      if (pick) { selected=pick.start; draw() }
+    })
+    const legend=el('div','','cl-legend')
+    legend.append(el('span','Hollow ↑ Up close'),el('span','Solid ↓ Down close'),el('span','Sample volume'))
+    figure.replaceChildren(graph,legend)
+    prev.disabled=i<=0
+    next.disabled=i>=visible.length-1
+    const during = focus.complete ? 'Closed' : 'Forming'
+    candleLabel.replaceChildren(el('strong',(frame===1440?day(focus.start):tapeTime(focus.start))+' UTC'),
+      el('small',during+' · '+describe(focus)))
+    const value=cards([['Open',px(focus.open)],['High',px(focus.high)],['Low',px(focus.low)],['Close',px(focus.close)]])
+    const volume=el('p',vol(focus.milliVolume)+' '+pair.base+' sample volume · '+focus.samples+' observed '+(focus.samples===1?'trade':'trades'))
+    values.replaceChildren(value,volume)
+    const n=Math.min(position,tape.replay.length)
+    if (!n) {
+      replayCopy.textContent='Ready. The first trade opens the 23:55 UTC candle.'
+    } else if (position >= lastStep) {
+      const high = Math.max(...tape.replay.map(trade=>trade.price)), low = Math.min(...tape.replay.map(trade=>trade.price))
+      const hiAt = tape.replay.find(trade=>trade.price===high)!.t, loAt=tape.replay.find(trade=>trade.price===low)!.t
+      replayCopy.textContent='Closed at 00:00 UTC. In this tape the '+(hiAt<loAt?'high':'low')+' came first. OHLC alone would not show that.'
+    } else {
+      const trade=tape.replay[n-1], prior=tape.replay.slice(0,n-1)
+      const kind=!prior.length ? 'Open' : trade.price>Math.max(...prior.map(k=>k.price)) ? 'New high' : trade.price<Math.min(...prior.map(k=>k.price)) ? 'New low' : 'Trade'
+      replayCopy.textContent=kind+' · '+clock(trade.t,true)+' UTC · '+px(trade.price)+' '+pair.quote+' · '+n+'/'+tape.replay.length
+    }
+    ordered.replaceChildren(...tape.replay.slice(0,n).map(trade=>el('li',clock(trade.t,true)+' UTC · '+px(trade.price)+' '+pair.quote+' · '+vol(trade.milliUnits)+' '+pair.base)))
+    if (!n) ordered.append(el('li','Reveal the first trade to see its time and size.'))
+    advance.textContent=n<tape.replay.length?'Reveal next trade':position>=lastStep?'Replay complete':'Close interval'
+    advance.disabled=position>=lastStep
+    restart.disabled=position===0
+    const daily=chartCandles(tape.trades,1440,t).at(-1)!
+    const four=chartCandles(tape.trades,240,t).at(-1)!
+    context.replaceChildren(cards([
+      ['1d · '+(daily.complete?'closed':'forming'),describe(daily)+' ('+px(daily.open)+' → '+px(daily.close)+')'],
+      ['4h · '+(four.complete?'closed':'forming'),describe(four)+' ('+px(four.open)+' → '+px(four.close)+')'],
+    ],'cl-compare'),el('p','Same pair and replay clock. The daily candle starts at 00:00 UTC. The four-hour candle starts at '+clock(four.start)+' UTC.'))
+  }
+
+  let caseIndex=0, choice:number|null=null
+  function pattern() {
+    const p=candlePatterns[caseIndex]!, rows=exampleCandles(p)
+    patternPanel.replaceChildren(el('p','Illustrated examples · '+(caseIndex+1)+' of '+candlePatterns.length,'cl-label'),
+      el('h3',p.question),el('p','Read the shape, not a signal. These examples use fictional prices.'))
+    const board=el('div','','cl-chart')
+    board.append(plot(rows,null,5,true))
+    patternPanel.append(board)
+    const table=el('table','','cl-pattern-values'), caption=el('caption','Example candles · prices'), header=el('tr')
+    for (const name of ['Bar','Open','High','Low','Close']) header.append(el('th',name))
+    table.append(caption,header)
+    rows.forEach((r,i)=>{
+      const line=el('tr')
+      for (const text of [i+1,r.open,r.high,r.low,r.close].map(String)) line.append(el('td',text))
+      table.append(line)
+    })
+    patternPanel.append(disclosure('Read exact prices',table))
+    const choices=el('div','','cl-choices')
+    choices.setAttribute('role','group')
+    choices.setAttribute('aria-label','Choose the description')
+    const feedback=el('div','','cl-feedback')
+    feedback.setAttribute('role','status')
+    feedback.setAttribute('aria-atomic','true')
+    const buttons=p.choices.map((name,i)=>key(name,()=>{ choice=i; reveal() }))
+    function reveal() {
+      buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(choice===i)))
+      feedback.replaceChildren()
+      if (choice===null) return
+      if (choice!==p.right) {
+        feedback.append(el('strong','Try again'),el('p',p.hint))
+        return
+      }
+      feedback.append(el('strong','Correct · '+p.title),el('p',p.why))
+    }
+    choices.append(...buttons)
+    reveal()
+    const move=(n: number)=>{
+      caseIndex=(caseIndex+n+candlePatterns.length)%candlePatterns.length
+      choice=null
+      pattern()
+      const h=patternPanel.querySelector('h3')!
+      h.tabIndex=-1
+      h.focus({preventScroll:true})
+      body.scrollTop=0
+    }
+    const nav=el('div','','cl-pattern-nav')
+    nav.append(key('Previous example',()=>move(-1)),key(caseIndex === candlePatterns.length-1?'Back to first example':'Next example',()=>move(1),'cl-primary'))
+    patternPanel.append(choices,feedback,nav)
+  }
+
+  function setTab(showPatterns: boolean) {
+    if (showPatterns) pause()
+    patternPanel.hidden=!showPatterns
+    replayPanel.hidden=showPatterns
+    replayTab.setAttribute('aria-pressed',String(!showPatterns))
+    patternTab.setAttribute('aria-pressed',String(showPatterns))
+    body.scrollTop=0
+  }
+  draw()
+  pattern()
+  setTab(false)
+  dialog.onclose=()=>{
+    pause()
+    dialog.remove()
+    if (returnTo?.isConnected && !returnTo.closest('dialog:not([open])')) returnTo.focus({preventScroll:true})
+    onClose?.()
+  }
+  dialog.showModal()
+  close.focus({preventScroll:true})
+}

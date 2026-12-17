@@ -17,6 +17,7 @@ import { publishProfile } from './share.ts'
 import { districtName } from './world.ts'
 import { GUIDE } from './guide.ts'
 import { installLayers } from './layers.ts'
+import { cityMentor } from './cityMentor.ts'
 import { practiceTarget } from './lessonLinks.ts'
 
 const WALK = 2.7
@@ -217,7 +218,7 @@ export async function startFlat(onReady: () => void): Promise<void> {
     ui.close()
     pos.x = spot.x; pos.z = spot.z; vel.x = 0; vel.z = 0; target = null
     ui.toast(`Travelled to ${spot.title}.`)
-    if (enter && spot.action) ui.open(spot.action)
+    if (enter && spot.action) ui.open(spot.action, spot.house ? { house: spot.house } : undefined)
     else if (enter && spot.run) spot.run()
   }
   // A readable top-down map for the Map panel (the 3D city bakes a satellite picture; here we draw the plan).
@@ -258,6 +259,8 @@ export async function startFlat(onReady: () => void): Promise<void> {
   on('#nav-boutique', () => ui.open('boutique'))
   on('#nav-trade', () => ui.open('trade'))
   on('#nav-city', () => ui.open('city'))
+  on('#go-home', () => travelFlat('Your house', true))
+  cityMentor(true)
   on('#nav-settings', () => ui.open('settings'))
   // Career sheet (same control-centre sheet as the 3D path).
   initCareer({ toast: (m) => ui.toast(m), rankUp: () => undefined })

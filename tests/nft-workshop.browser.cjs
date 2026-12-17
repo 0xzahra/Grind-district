@@ -49,7 +49,8 @@ async function inspect(browser, origin, width, height, theme) {
         el.querySelector('b').getBoundingClientRect().bottom <= el.querySelector('span').getBoundingClientRect().top + 1),
       inBounds: node.getBoundingClientRect().width <= innerWidth && node.getBoundingClientRect().height <= innerHeight,
       noOverflow: [node, node.querySelector('.nft-body'), node.querySelector('footer')].every(part => part.scrollWidth <= part.clientWidth + 1),
-      touch: [...node.querySelectorAll('button,summary,input')].every(el => el.getBoundingClientRect().height >= 44),
+      touch: [...node.querySelectorAll('button,summary,input')].every(el =>
+        el.matches('.gd-coach-mute[hidden]') ? el.getBoundingClientRect().height === 0 : el.getBoundingClientRect().height >= 44),
     }))
     assert.equal(state.ink, theme === 'dark' ? '#f4efe3' : '#172d24')
     assert.ok(state.headerSafe && state.headingInk && state.readableChoices && state.inBounds && state.noOverflow && state.touch, JSON.stringify(state))
@@ -78,6 +79,14 @@ async function inspect(browser, origin, width, height, theme) {
     assert.equal(await key('Technical details').getAttribute('aria-pressed'), 'false')
     assert.equal(await confirm.isEnabled(), false)
     await fit()
+    const face = find('.gd-coach .gd-guide-face')
+    const mute = find('.gd-coach .gd-coach-mute')
+    assert.ok(await mute.isHidden())
+    await press(face)
+    assert.ok(await mute.isVisible())
+    await fit()
+    await press(face)
+    assert.ok(await mute.isHidden())
     const guide = find('.gd-coach .gd-coach-copy')
     assert.match(await guide.innerText(), /rights to the artwork/)
     await shot('start')

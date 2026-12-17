@@ -272,6 +272,22 @@ async function check(browser, local, width, height, theme) {
   await page.evaluate(() => document.querySelector('#root').replaceChildren())
   assert.equal(await find('.gd-lesson-advice').count(),0)
   await dialog.waitFor({state:'hidden'})
+  // Browsers without a device voice can switch from a bundled recording
+  // to a caption-only step. The stale speaker and recording must both stop.
+  await page.evaluate(async () => {
+    Object.defineProperty(window, 'SpeechSynthesisUtterance', { value: undefined, configurable: true })
+    const { coachBar } = await import('/src/coachBar.ts')
+    const { areaCues } = await import('/src/coachCues.ts')
+    window.stepGuide = coachBar(areaCues.creator)
+    document.querySelector('#root').append(window.stepGuide.bar)
+  })
+  await tap(find('.gd-listen'))
+  await find('.gd-coach.gd-speaking').waitFor()
+  await page.evaluate(() => window.stepGuide.say('A caption-only step for this local test.'))
+  assert.equal(await page.evaluate(() => window.spoken.at(-1)), false)
+  assert.equal(await find('.gd-coach.gd-speaking,.gd-coach.gd-buffering').count(), 0)
+  assert.match(await find('.gd-coach-note').innerText(), /Voice unavailable/)
+  assert.match(await find('.gd-coach-copy').innerText(), /caption-only step/)
   assert.deepEqual(errors, [])
   console.log('PASS', width, theme, 'nine labs × three scenarios, challenge, replay, guide and safety cue')
   await context.close()

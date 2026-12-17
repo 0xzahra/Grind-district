@@ -1,3 +1,4 @@
+import { quizFeedback } from '../quizFeedback.ts'
 import { studyFrame } from '../studyFrame.ts'
 import { lessonActions } from '../lessonActions.ts'
 import { nextLesson, nextLessonLink } from '../lessonSequence.ts'
@@ -23,10 +24,11 @@ export function studio(o:Options){
  const f=film
  const root=node('section','studio');root.setAttribute('aria-label',f.title);root.tabIndex=-1
  const picks:number[]=f.checks.map(()=>-1),missed=new Set<number>(),skipped=new Set<number>()
- let i=0,replay=-1,epoch=0,timer=0
+ let i=0,replay=-1
+ let stopQuiz: (()=>void) | undefined
  let next=()=>{},back=()=>{}
  function stop(){
-  ++epoch;clearTimeout(timer);playback.stop()
+  stopQuiz?.();stopQuiz=undefined;playback.stop()
  }
  function reset(){
   if(root.contains(document.activeElement))root.focus({preventScroll:true})
@@ -34,7 +36,7 @@ export function studio(o:Options){
   for(let p:HTMLElement|null=root;p;p=p.parentElement){if(p.scrollTop)p.scrollTop=0;if(p.id==='sheet')break}
  }
  const exit=(fn:()=>void)=>{stop();fn()}
- const top=(stage:'watch'|'check'|'end'='watch')=>studyFrame(root,{
+ const top=(stage:'watch'|'end'='watch')=>studyFrame(root,{
   id:f.id,title:f.title,clip:i,length:f.beats.length,junior:o.junior,
   stage:stage==='watch'&&replay>=0?'retry':stage,
   complete:j=>picks[j]! >= 0,
@@ -79,29 +81,28 @@ export function studio(o:Options){
   if(i+1<f.beats.length)paint(i+1);else end()
  }
  let retryOnly=false
- function check(q:number){
-
-  i=q;reset();status.replaceChildren();top('check').guide()
+ function check(q:number,retrying=false){
+  i=q;reset();status.replaceChildren();top()
+  const cue=quizFeedback(root,retrying)
+  stopQuiz=cue.stop
   const quiz=f.checks[q]!,panel=node('div','st-panel')
   const mini=node('canvas','st-mini');mini.width=720;mini.height=540
   illustrate(mini.getContext('2d')!,f.beats[i]!,4,i)
   panel.append(mini,node('small','','Your move · '+(q+1)+' / '+picks.length),node('h3','',quiz.prompt))
-  const reward=node('div','st-reward');reward.setAttribute('role','status')
   quiz.choices.forEach((s,k)=>{
    const choice=btn(s,()=>{
-    if(k!==quiz.answer){missed.add(q);replay=q;paint(i);return}
-    next=back=()=>{};picks[q]=k;skipped.delete(q);choice.classList.add('st-go')
-    panel.querySelectorAll('button').forEach(b=>b.disabled=true)
-    reward.textContent='✓ Nice · '+picks.filter(n=>n!==-1).length+' / '+picks.length+' solved'
-    const stamp=epoch
-    timer=window.setTimeout(()=>{
-     if(epoch!==stamp||!root.isConnected)return
+    if(choice.disabled||!choice.isConnected)return
+    next=back=()=>{}
+    const correct=k===quiz.answer
+    if(correct){picks[q]=k;skipped.delete(q)}else missed.add(q)
+    cue.result(choice,correct,picks.filter(n=>n!==-1).length,picks.length,()=>{
+     if(!correct){replay=q;paint(i);return}
      if(retryOnly){const m=picks.indexOf(-1);if(m>=0)paint(m);else end()}else advance()
-    },850)
+    })
    },'st-choice')
    panel.append(choice)
   })
-  panel.append(reward,btn('Skip practice',()=>{skipped.add(q);if(retryOnly)end();else advance()},'st-skip'))
+  panel.append(btn('Skip practice',()=>{skipped.add(q);if(retryOnly)end();else advance()},'st-skip'))
   root.append(panel);pause=()=>{};next=()=>{};back=()=>{replay=q;paint(i)}
   const more=node('div','st-foot')
   more.append(btn('Replay clue',back))
@@ -123,7 +124,7 @@ export function studio(o:Options){
   if(replay>=0&&f.checks[replay]!.hint!==beat.text)copy.append(node('p','st-hint',f.checks[replay]!.hint))
   panel.append(scene,copy);root.append(panel);guide()
   back=()=>{replay=-1;if(i>0)paint(i-1);else if(o.finish)exit(o.back);else paint(0)}
-  next=()=>{if(replay>=0){const q=replay;replay=-1;check(q)}else advance()}
+  next=()=>{if(replay>=0){const q=replay;replay=-1;check(q,true)}else advance()}
   const clip=playback.play(beat.text,meter,t=>illustrate(g,beat,t,i),next)
   const {toggle}=clip
   pause=clip.pause

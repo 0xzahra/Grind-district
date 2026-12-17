@@ -1,0 +1,153 @@
+// CHROMIUM_PATH=/path/to/chromium node tests/quiz-feedback.check.mjs
+// Real local players + MP3 playback. No credentials, outside requests or writes.
+import { createRequire } from 'node:module'
+import { realpathSync } from 'node:fs'
+import { join } from 'node:path'
+import assert from 'node:assert/strict'
+import { createServer } from 'vite'
+
+const { chromium } = createRequire(import.meta.url)('playwright')
+const server = await createServer({ cacheDir: 'tests/.out/quiz-feedback',
+  server: { host:'127.0.0.1', port:0, fs:{ allow:[process.cwd(),realpathSync('node_modules')] } } })
+let browser
+try {
+  await server.listen()
+  const origin = 'http://127.0.0.1:' + server.httpServer.address().port
+  browser = await chromium.launch({ executablePath:process.env.CHROMIUM_PATH, headless:true })
+  for (const [mode,width,height,theme] of [
+    ['internet',320,568,'light'], ['marketing',390,844,'dark'],
+    ['junior',320,568,'dark'], ['late',390,844,'light'],
+  ]) {
+    const ctx = await browser.newContext({ viewport:{width,height}, hasTouch:true, isMobile:true,
+      colorScheme:theme, reducedMotion:mode==='internet'?'no-preference':'reduce', serviceWorkers:'block' })
+    await ctx.route('**/*', route => {
+      const r=route.request(), u=new URL(r.url())
+      return r.method()==='GET' && u.origin===origin && (!u.pathname.startsWith('/api/') || u.pathname.endsWith('.ts'))
+        ? route.continue() : route.abort()
+    })
+    const p = await ctx.newPage(), errors=[]
+    p.setDefaultTimeout(16000)
+    p.on('pageerror', error => errors.push(error.message))
+    await p.addInitScript(mode => {
+      if (mode === 'junior') localStorage.setItem('gd.lessonVoice', 'off')
+      window.heard=[]
+      window.overlap=false
+      const players = []
+      // Observe actual play events, never stub the sound clock.
+      window.Audio = new Proxy(Audio, {construct(target,args) {
+        const a = new target(...args)
+        players.push(a)
+        a.addEventListener('playing',()=>{
+          if (a.muted || a.paused || !a.src.includes('/assets/voice/')) return
+          window.heard.push(new URL(a.src).pathname)
+          if (players.some(b => a!==b && !b.paused && !b.muted && !b.ended && b.src.includes('/assets/voice/'))) window.overlap=true
+        })
+        return a
+      }})
+    },mode)
+    const $ = s => p.locator(s)
+    const tapNext = () => $('.st-controls button').last().tap()
+    const one = $('.st-choice').first()
+    const read = () => p.evaluate(()=>window.heard)
+    const shot = name => process.env.CAPTURE_DIR && p.screenshot({path:join(process.env.CAPTURE_DIR, mode+'-'+name+'.png')})
+    await p.goto(origin + '/tests/mentor.check.html?theme='+theme)
+    await p.waitForFunction(()=>window.ready)
+    await p.getByRole('button',{name:'Open lesson'}).tap()
+    const info=await p.evaluate(async mode => {
+      const { filmFor } = await import('/src/studio.ts')
+      const { narration } = await import('/src/studioVideo.ts')
+      const { coachCues } = await import('/src/coachCues.ts')
+      const film=mode==='marketing' ? (await import('/src/marketing/course.ts')).film : filmFor('internet')
+      const root=document.querySelector('#root')
+      const leave=()=>root.replaceChildren()
+      const finish=(picks,missed)=>{ window.finished={ solved:picks.filter(p=>p>=0).length, missed:missed.size } }
+      if (mode==='marketing') root.replaceChildren((await import('/src/marketing/studioPlayer.ts')).studio({leave,back:leave,finish}))
+      if (mode==='junior') {
+        const first={ ...film, checks:film.checks.slice(0,1), anchors:[0], beats:[film.beats[film.anchors[0]]] }
+        root.replaceChildren((await import('/src/studioPlayer.ts')).studio(first,{junior:true,leave,back:leave,finish}))
+      }
+      const q=film.checks[0]
+      return { target:q.answer, miss:(q.answer+1)%q.choices.length,
+        clip:narration(film.beats[mode==='marketing'?0:film.anchors[0]].text),
+        intro:narration(coachCues.popQuiz), yes:narration(coachCues.correct), no:narration(coachCues.rewatch) }
+    },mode)
+    assert.ok(info.yes && info.no && info.intro)
+    let release
+    if (mode==='late') {
+      const waiting = new Promise(resolve => { release=resolve })
+      await ctx.route('**'+info.intro,async r=>{await waiting;await r.continue().catch(()=>{})})
+    }
+    if (mode==='internet'||mode==='late') await tapNext()
+    const counter=await $('.st-counter').innerText()
+    if (mode==='internet') {
+      await p.waitForFunction(path=>window.heard.includes(path), info.clip)
+      assert.ok(!(await read()).includes(info.intro))
+      // Wait for the real end of the anchoring clip, not a manual Next tap.
+    } else await tapNext()
+    await one.waitFor()
+    const prompt=await $('.st-panel h3').innerText()
+    assert.match(await $('.st-quiz-guide').innerText(),/short pop quiz/)
+    assert.ok(await $('.studio').evaluate(root=>[root,...root.querySelectorAll('.st-quiz-guide,.st-panel,.gd-coach-copy')].every(el=>el.scrollWidth<=el.clientWidth+1)))
+    if (mode==='late') {
+      await $('.st-quiz-guide.gd-buffering').waitFor()
+      await $('.st-exit').tap()
+      release()
+      await p.waitForTimeout(550)
+      assert.ok(!(await read()).includes(info.intro))
+      assert.equal(await $('.st-quiz-guide').count(),0)
+    } else {
+      if (mode!=='junior') await $('.st-quiz-guide.gd-speaking').waitFor()
+      await shot('quiz')
+      const wrong=$('.st-choice').nth(info.miss)
+      if(mode==='internet') {
+        await wrong.focus()
+        assert.equal(await $('.st-quiz-guide.gd-speaking').count(),0,'focus ends the intro')
+      }
+      await wrong.tap()
+      assert.match(await $('.st-reward').innerText(),/Not quite/)
+      assert.equal(await $('.st-choice:enabled').count(),0)
+      if (mode!=='junior') await p.waitForFunction(path=>window.heard.includes(path),info.no)
+      assert.ok(await $('.st-reward').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight+1))
+      await shot('retry')
+      await $('.st-copy small').waitFor()
+      assert.match(await $('.st-copy small').innerText(),/Replay/i)
+      assert.equal(await $('.st-counter').innerText(),counter)
+      if (mode==='internet') {
+        await p.waitForFunction(path=>window.heard.filter(x=>x===path).length===2,info.clip)
+      } else {
+        assert.equal(await $('.st-toggle').getAttribute('data-state'),'play','reduced motion keeps replay paused')
+        await tapNext()
+      }
+      await one.waitFor()
+      assert.equal(await $('.st-panel h3').innerText(),prompt)
+      assert.equal(await $('.st-quiz-guide.gd-speaking').count(),0,'no second interruption on retry')
+      await $('.st-choice').nth(info.target).tap()
+      assert.match(await $('.st-reward').innerText(),/Correct!/)
+      await p.waitForTimeout(300)
+      await shot('correct')
+      if (mode!=='junior') {
+        await p.waitForFunction(path=>window.heard.includes(path),info.yes)
+        assert.deepEqual((await read()).filter(x=>[info.intro,info.no,info.yes].includes(x)), [info.intro,info.no,info.yes])
+      }
+      if(mode==='marketing') {
+        await $('.st-exit').tap()
+        await p.waitForTimeout(1300)
+        assert.equal(await $('.studio').count(),0,'leaving cancels progression')
+      } else if(mode==='junior') {
+        await p.waitForFunction(()=>window.finished)
+        assert.deepEqual(await p.evaluate(()=>window.finished),{solved:1,missed:1})
+        assert.deepEqual(await read(),[],'lesson sound off suppresses all cues')
+      } else {
+        await $('.st-copy small').waitFor()
+        assert.notEqual(await $('.st-counter').innerText(),counter)
+      }
+    }
+    assert.equal(await p.evaluate(()=>window.overlap),false,'guide and lesson speech must not overlap')
+    assert.deepEqual(errors,[])
+    console.log('PASS',mode,width,theme)
+    await ctx.close()
+  }
+} finally {
+  await browser?.close()
+  await server.close()
+}

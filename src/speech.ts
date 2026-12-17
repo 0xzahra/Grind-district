@@ -195,6 +195,8 @@ export function stopSpeaking(): void {
   try { if (player && !player.paused) player.pause() } catch { /* */ }
   ended(playToken)
 }
+/** The shared player is reserved, including while the next line is still loading. */
+export const speechBusy = (): boolean => current !== null
 /** Someone is speaking right now. */
 export const isSpeaking = (): boolean => nowName !== null
 
@@ -223,11 +225,13 @@ export function prefetchVoice(lines: string[]): void {
 /** Stop only this cue when its panel closes. A lesson or character that has
  * since taken the shared player keeps its own audio. */
 export function speakGuide(text: string): () => void {
-  const before = playToken
-  speak(text, { gender: 'f', voice: 'zahra', seed: 3 })
-  const token = playToken
+  // An MP3 failure switches playback tokens but keeps the same Speaker object.
+  // Follow only this cue across that handoff, never the next lesson or NPC.
+  const cue: Speaker = { gender: 'f', voice: 'zahra', seed: 3 }
+  speak(text, cue)
   return () => {
-    if (before === token || token !== playToken) return
+    if (current !== cue) return
+    const token = playToken
     // A paused player may still download a pending cue. Release only our own
     // unstarted recording, never a lesson or another character's audio.
     const pending = player && !nowName && player.networkState === player.NETWORK_LOADING

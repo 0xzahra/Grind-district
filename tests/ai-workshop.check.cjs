@@ -111,6 +111,7 @@ async function exercise(browser, origin, width, height, theme) {
 
   await page.goto(origin + '/tests/mentor.check.html?theme=' + theme)
   await page.waitForFunction(() => window.ready)
+  await press(page.locator('.gd-guide-rail .gd-guide-face'))
   await press(page.locator('.zahra-guide > summary'))
   await page.locator('.gd-lab-picker select').selectOption('agents')
   // Exercise both timings for the safety check in the local lab fixture.

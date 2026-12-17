@@ -1,7 +1,7 @@
 // The candlestick view on the trading screen, drawn with TradingView's free Lightweight Charts library
 // (https://www.tradingview.com/lightweight-charts/). Loaded only when a player first picks "Candles", so the
-// game's first load does not grow. Real hourly candles for listed coins (livePrices.ts hourlyBars); practice
-// assets get candles grouped from their own practice tape. Display only. The TradingView attribution is the
+// game's first load does not grow. Real Coinbase candles keep their own periods and OHLC; practice
+// assets get explicitly labeled candles grouped from their own tape. Display only. The TradingView attribution is the
 // "Chart by TradingView" link under the chart (exchange.ts), as the library's licence asks.
 import type { Bar } from './livePrices.ts'
 
@@ -9,18 +9,33 @@ type Lib = typeof import('lightweight-charts')
 let lib: Promise<Lib> | null = null
 const load = (): Promise<Lib> => (lib ??= import('lightweight-charts'))
 
-export type CandleView = { el: HTMLElement; set(bars: Bar[], last: number): void; destroy(): void }
+export type CandleView = { el: HTMLElement; set(bars: Bar[], view: string): void; destroy(): void }
 
 /** Decimals that keep about four significant digits, so SHIB and BTC both read well. */
 const decimals = (p: number): number => (p >= 10000 ? 0 : p >= 1 ? 2 : Math.min(12, Math.max(4, Math.ceil(-Math.log10(p)) + 3)))
 
-/** Practice candles from a list of prices: every `per` points make one candle, one per "hour" ending now. */
+/** A venue may omit intervals, send duplicates, or have too few observations.
+ * Chart only intact bars keyed to the requested timeframe, never inferring a bar
+ * from the headline quote. Sorting also avoids a renderer error on bad input. */
+export function venueCandles(bars: readonly Bar[], duration: number): Bar[] {
+  const kept = new Map<number, Bar>()
+  for (const bar of bars) {
+    const [t,o,h,l,c] = bar
+    if (bar.length<5 || !bar.slice(0,5).every(n=>Number.isFinite(n)&&n>0) || !Number.isInteger(t) || t%duration ||
+      h<Math.max(o,c) || l>Math.min(o,c)) continue
+    kept.set(t,bar)
+  }
+  return [...kept.values()].sort((a,b)=>a[0]-b[0])
+}
+
+/** Practice candles from a sequence of sample prices, not real intervals. */
 export function barsFromSeries(data: number[], per = 3): Bar[] {
   const out: Bar[] = []
   const n = Math.floor(data.length / per)
+  // Placeholder spacing for display only; practice mode hides its clock axis.
   const end = Math.floor(Date.now() / 3_600_000) * 3600
   for (let i = 0; i < n; i++) {
-    const seg = data.slice(i * per, i * per + per + 1)
+    const seg = data.slice(i * per, i * per + per)
     out.push([end - (n - 1 - i) * 3600, seg[0]!, Math.max(...seg), Math.min(...seg), seg[seg.length - 1]!])
   }
   return out
@@ -30,25 +45,35 @@ export function candleChart(): CandleView {
   const el = document.createElement('div')
   el.className = 'xch-candles'
   el.setAttribute('role', 'img')
-  el.setAttribute('aria-label', 'Hourly candlestick chart')
+  el.setAttribute('aria-label', 'Candlestick chart')
   let chart: import('lightweight-charts').IChartApi | null = null
   let series: import('lightweight-charts').ISeriesApi<'Candlestick'> | null = null
-  let pending: { bars: Bar[]; last: number } | null = null
-  let sig = '', dec = -1, dead = false, fitted = false
+  let pending: { bars: Bar[]; view: string } | null = null
+  let sig = '', latestView = '', dec = -1, dead = false, fitted = false
 
-  const apply = (bars: Bar[], last: number) => {
-    if (!series || !chart || !bars.length) return
+  const apply = (bars: Bar[], view: string) => {
+    if (!series || !chart) return
+    if (view !== latestView) {
+      latestView = view
+      sig = ''
+      fitted = false
+      chart.timeScale().applyOptions({ visible:view !== 'practice' })
+    }
+    if (!bars.length) {
+      if (sig !== 'empty') series.setData([])
+      sig = 'empty'
+      fitted = false
+      return
+    }
     const tail = bars[bars.length - 1]!
-    const d = decimals(last || tail[4])
+    const d = decimals(tail[4])
     if (d !== dec) { dec = d; series.applyOptions({ priceFormat: { type: 'price', precision: d, minMove: 10 ** -d } }) }
-    const s = `${bars.length}:${bars[0]![0]}:${tail[0]}:${tail[1]}`
+    const s = bars.map(bar=>bar.join(':')).join(';')
     if (s !== sig) {
       sig = s
       series.setData(bars.map((b) => ({ time: b[0] as import('lightweight-charts').UTCTimestamp, open: b[1], high: b[2], low: b[3], close: b[4] })))
       if (!fitted) { chart.timeScale().fitContent(); fitted = true }
     }
-    // The last candle follows the price now.
-    if (last > 0) series.update({ time: tail[0] as import('lightweight-charts').UTCTimestamp, open: tail[1], high: Math.max(tail[2], last), low: Math.min(tail[3], last), close: last })
   }
 
   load().then((L) => {
@@ -66,12 +91,12 @@ export function candleChart(): CandleView {
       handleScale: { mouseWheel: false, pinch: true, axisPressedMouseMove: true, axisDoubleClickReset: true },
     })
     series = chart.addSeries(L.CandlestickSeries, { upColor: '#2fc48d', downColor: '#f0616d', borderVisible: false, wickUpColor: '#2fc48d', wickDownColor: '#f0616d', priceLineColor: 'rgba(217,178,106,0.8)' })
-    if (pending) apply(pending.bars, pending.last)
+    if (pending) apply(pending.bars, pending.view)
   }).catch(() => { el.dataset.failed = 'true'; el.textContent = 'The candle chart could not load. The line chart still works.' })
 
   return {
     el,
-    set(bars, last) { if (dead) return; if (series) apply(bars, last); else pending = { bars, last } },
+    set(bars, view) { if (dead) return; if (series) apply(bars, view); else pending = { bars, view } },
     destroy() { dead = true; try { chart?.remove() } catch { /* already gone */ } chart = null; series = null },
   }
 }

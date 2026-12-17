@@ -1494,6 +1494,27 @@
       "title": "Make something in the Playground",
       "body": "In NFT & Creator Launchpad, build a profile, make a collection and preview your art before a practice mint. In the Agent and Token studios, fill out a setup, review it and try a simulated launch. Fees use a separate practice copy of city play money. No real signups, tokens or transactions.",
       "push": false
+    },
+    {
+      "id": "u1217-zahra-city-guide",
+      "date": "2026-12-17",
+      "title": "Zahra is closer when you need your next step",
+      "body": "Find Zahra’s portrait in the city. She offers tips for your current area, including your home, without reading messages or forms. Voice is optional and stays quiet during lessons.",
+      "push": false
+    },
+    {
+      "id": "u1217-replay-quiz-clip",
+      "date": "2026-12-17",
+      "title": "Hear what comes next in a lesson quiz",
+      "body": "At the break after a clip, Zahra can introduce the pop quiz and give brief feedback after your answer. Missed one? Replay the clip and return to the same question. Your existing progress and grading rules stay the same.",
+      "push": false
+    },
+    {
+      "id": "u1217-chart-research-practice",
+      "date": "2026-12-17",
+      "title": "Replay candles, compare venues, and research a token",
+      "body": "In Playground → Trading & DeFi, Chart Lab builds 5-minute through daily candles from the same fictional trade tape. Practise one-, two- and three-candle patterns. Use Research a token to check supply, valuation, permissions and audit evidence, or compare order-book and pool quotes. Nothing is spent. Exchange displays separate Coinbase history when available, not fictional bars under a live label.",
+      "push": false
     }
   ]
 }

@@ -1,6 +1,7 @@
 import { coachBar } from './coachBar.ts'
 import { coachCues } from './coachCues.ts'
 import { addMakerEntry } from './makerEntry.ts'
+import { addTradingPracticeEntries } from './tradingPracticeEntry.ts'
 import { getSave } from './state.ts'
 import { makePracticeWallet, type PracticeWallet } from './practiceWallet.ts'
 import { addWorkshop } from './workshopButton.ts'
@@ -280,6 +281,7 @@ export function runLab(id: Practical, standalone = false, makerWallet?: Practice
   form.append(rule, label, guard, result)
   const board = node('section', '', 'gd-lab-body')
   board.append(headline)
+  if (standalone && id === 'risk') addTradingPracticeEntries(board, guide.dismiss)
   if (wallet) addMakerEntry(board, id, wallet, guide.dismiss, () => tech)
   board.append(brief, modes, form)
   // Committing a number on blur may reveal a safety check. Insert that

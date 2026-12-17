@@ -8,8 +8,8 @@ import { lockReason } from './worlds.ts'
 import { addReputation, balanceSplit, convertCoin, earnCash, getSave, stakeCoin, trade, tradeCoin, unstakeCoin } from './state.ts'
 import { MAX_STAKES, MIN_STAKE_USD, STAKE_PLANS, accrued, canStake, isLocked, planApr, unlockAt, type Stake, type StakePlan } from './staking.ts'
 import { LEVERAGE, MAX_PERPS, closePerp, liqPrice, markPrice, openPerp, perpCash, perpPnl, perps, sweepPerps, type Perp } from './perps.ts'
-import { TIMEFRAMES, barsAt, hourly, hourlyBars, liveAt, liveChange, livePrice, wantFast } from './livePrices.ts'
-import { barsFromSeries, candleChart, type CandleView } from './candleChart.ts'
+import { TIMEFRAMES, barsAt, hourly, liveAt, liveChange, livePrice, wantFast } from './livePrices.ts'
+import { barsFromSeries, candleChart, venueCandles, type CandleView } from './candleChart.ts'
 import { renderDefi } from './defi.ts'
 import { sharePnl, type PnlInfo } from './pnlCard.ts'
 import { moreCoins, openCoinPerp, trackCoinPerps } from './anyCoin.ts'
@@ -241,6 +241,12 @@ export function renderExchange(desk: 'unit' | 'meme', hooks: { finish: (message:
     canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', `${a.sym} recent price`)
     // Line or TradingView-style candles: one small switch beside the price.
     const frame = h('div', 'xch-chartbox')
+    const source = h('p', 'xch-note xch-chart-source')
+    source.setAttribute('role','status')
+    const empty = h('p', 'xch-chart xch-note xch-chart-empty')
+    empty.style.cssText = 'min-height:132px;display:grid;place-items:center;text-align:center'
+    empty.setAttribute('role','status')
+    const market = !a.desk && a.id !== 'usd'
     const credit = h('a', 'xch-tv', 'Chart by TradingView')
     credit.href = 'https://www.tradingview.com/'; credit.target = '_blank'; credit.rel = 'noopener'
     let candles: CandleView | null = null
@@ -259,7 +265,7 @@ export function renderExchange(desk: 'unit' | 'meme', hooks: { finish: (message:
     const priceRow = h('div', 'xch-pricerow'), priceCol = h('div')
     priceCol.append(price, chg)
     priceRow.append(priceCol, modes)
-    frame.append(canvas)
+    frame.append(canvas, empty)
     setMode()
     // Timeframe: how much time each candle (or each point of the line) covers.
     const tfs = segmented(TIMEFRAMES.map(([l]) => l), Math.max(0, TIMEFRAMES.findIndex(([, g]) => g === chartTf)), (i) => {
@@ -267,8 +273,8 @@ export function renderExchange(desk: 'unit' | 'meme', hooks: { finish: (message:
       try { localStorage.setItem(TF_KEY, String(chartTf)) } catch { /* private mode */ }
       paintNow()
     }, 'tf')
-    tfs.hidden = !isLive(a)
-    wrap.append(head, priceRow, tfs, frame, credit, stamp)
+    tfs.hidden = !market
+    wrap.append(head, priceRow, tfs, frame, credit, source, stamp)
     // Listed coins open their full analysis (CoinGecko data): fundamental, technical, sentiment, macro and more.
     void import('./analysis.ts').then((m) => {
       const id = m.CG_ID[a.id]
@@ -282,11 +288,37 @@ export function renderExchange(desk: 'unit' | 'meme', hooks: { finish: (message:
       price.textContent = coinPrice(p)
       chg.textContent = `${d >= 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(2)}% ${real ? '24h' : 'recent'}`
       chg.dataset.dir = dir(d)
-      tfs.hidden = !real
-      const tfBars = real && chartTf !== 3600 ? barsAt(a.id, chartTf) : []
-      if (chartMode === 'line') drawChart(canvas, tfBars.length > 6 ? [...tfBars.slice(-60).map((k) => k[4]), p] : [...series(a), p], d >= 0)
-      else if (candles) { const real48 = real ? (chartTf !== 3600 ? tfBars : hourlyBars(a.id)) : []; candles.set(real48.length > 6 ? real48 : barsFromSeries([...series(a), p]), p) }
-      stamp.textContent = real ? `● Live market price · Coinbase · updated ${ago(liveAt())}. You trade it with in-game money only.` : a.desk ? 'The city\'s own token: a practice market.' : 'Live prices are loading. Showing practice prices.'
+      const timeLabel = TIMEFRAMES.find(([, g]) => g === chartTf)![0]
+      const history = market ? venueCandles(barsAt(a.id, chartTf), chartTf) : []
+      const practice = market ? [] : [...series(a), p]
+      const hasData = market
+        ? history.length >= (chartMode === 'line' ? 2 : 1)
+        : practice.length >= (chartMode === 'line' ? 2 : 3)
+      // Fresh quote and chart are separate. If this period's data is missing,
+      // never substitute candles from another timeframe or the practice tape.
+      empty.hidden = hasData
+      if (!hasData) {
+        const status = market ? 'No ' + timeLabel + ' history returned from Coinbase yet.' : 'Not enough city practice samples yet.'
+        if (empty.textContent !== status) empty.textContent = status
+      }
+      canvas.hidden = chartMode !== 'line' || !hasData
+      if (candles) {
+        candles.el.hidden = chartMode !== 'candles' || !hasData
+        const label = market ? timeLabel + ' Coinbase candlesticks' : 'City practice candles from sample prices'
+        candles.el.setAttribute('aria-label',label)
+      }
+      credit.hidden = chartMode !== 'candles' || !hasData
+      if (chartMode === 'line' && hasData) drawChart(canvas, market ? history.slice(-60).map(k=>k[4]) : practice, d>=0)
+      else if (chartMode === 'candles' && candles) candles.set(
+        market ? history : barsFromSeries(practice), market ? a.id+':'+chartTf : 'practice',
+      )
+      const reference = !hasData ? '' : market
+        ? 'Coinbase ' + a.sym + '-USD · ' + timeLabel + (chartMode === 'line' ? ' candle closes' : ' candles') + ' · read-only'
+        : 'City practice tape · synthetic prices, no real timeframe'
+      if (source.textContent !== reference) source.textContent = reference
+      stamp.textContent = real
+        ? `● Live market quote · Coinbase · updated ${ago(liveAt())}. Trades use in-game money only.`
+        : a.desk ? 'The city’s own token: a practice market.' : 'Live quote unavailable. Showing the game’s practice price.'
       stamp.dataset.live = String(real)
     })
     return wrap

@@ -111,6 +111,7 @@ async function inspect(browser, origin, width, height, theme, id, tab) {
       document.body.classList.add('flat')
       window.switchDesk('perps')
     })
+    await press(page.locator('.gd-guide-rail .gd-guide-face'))
     await press(page.locator('.zahra-guide > summary'))
     await page.locator('.gd-lab-picker select').selectOption('nfts')
     await press(page.locator('.gd-lab-picker button'))

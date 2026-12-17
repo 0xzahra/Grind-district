@@ -1,0 +1,85 @@
+/* One portrait for local help and the optional Web3 chat. The player keeps the
+   right-hand controls, the mission and the online count in their usual places. */
+@layer cityMentor {
+  body #ask-zahra.gd-city-face:not([hidden]) {
+    pointer-events:auto!important; display:block!important; position:fixed!important;
+    inset:max(11px,env(safe-area-inset-top)) auto auto calc(max(14px,env(safe-area-inset-left)) + 68px)!important;
+    width:44px!important; height:44px!important; min-width:44px!important; min-height:44px!important;
+    flex:none!important; padding:0!important; margin:0!important; border:2px solid #fff4da!important;
+    border-radius:50%!important; background:#122e2a!important; overflow:visible!important;
+    box-shadow:0 0 0 1px #16322d91,0 3px 0 #123931,0 5px 13px #0004!important;
+  }
+  body #ask-zahra.gd-city-face .azh-face {
+    position:absolute!important; inset:0!important; padding:0!important; border:0!important;
+    border-radius:50%!important; background:#18362d url(/notify/zahra-icon.png) center 30% / 123% no-repeat!important;
+  }
+  body #ask-zahra.gd-city-face .azh-tag {
+    position:absolute!important; bottom:-5px!important; left:50%!important;
+    transform:translateX(-50%)!important; padding:2px 6px!important;
+    background:#102b25!important; color:#ecfff2!important; -webkit-text-fill-color:currentColor!important;
+    box-shadow:0 0 0 1px #c2eedc!important; font:700 10px/1.1 'Inter Variable',system-ui,sans-serif!important;
+  }
+  body #ask-zahra.gd-city-speaking {
+    border-color:#c7ffdf!important; box-shadow:0 0 0 3px #18f890,0 0 16px 5px #06ed79b5!important;
+  }
+  body #ask-zahra.gd-city-speaking::after {
+    content:''; position:absolute; inset:-7px; border:1.5px solid #35ff9d; border-radius:50%;
+    pointer-events:none; animation:city-guide-talk 1.2s ease-out infinite;
+  }
+  @keyframes city-guide-talk { to { opacity:0; transform:scale(1.23) } }
+  body.reduce-motion #ask-zahra.gd-city-speaking::after { animation:none!important }
+  @media (prefers-reduced-motion:reduce) {
+    body #ask-zahra.gd-city-speaking::after { animation:none!important }
+  }
+  body #city-mentor:not([hidden]) {
+    display:grid!important; position:fixed!important; box-sizing:border-box; z-index:31;
+    grid-template-columns:1fr; gap:4px; overflow:auto; overscroll-behavior:contain;
+    inset:calc(max(14px,env(safe-area-inset-top)) + 130px) auto auto max(14px,env(safe-area-inset-left));
+    width:min(277px,calc(100vw - 28px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+    max-height:max(128px,calc(100dvh - 352px - env(safe-area-inset-bottom)));
+    padding:12px 13px 10px!important; border:1px solid var(--city-stroke);
+    border-radius:19px; background:var(--city-bg); color:var(--city-ink);
+    box-shadow:0 9px 32px #0004,inset 0 1px #ffffff1f; pointer-events:auto;
+    text-align:start; font:500 14px/1.4 'Inter Variable',system-ui,sans-serif;
+  }
+  body #city-mentor strong, body #city-mentor p, body #city-mentor small {
+    display:block!important; margin:0!important; padding:0!important; border:0!important;
+    font:inherit!important; letter-spacing:normal!important; white-space:normal!important;
+    text-align:start!important; color:inherit!important; text-transform:none!important; text-shadow:none!important;
+    -webkit-text-fill-color:currentColor!important; overflow-wrap:anywhere;
+  }
+  body #city-mentor strong { color:var(--city-accent)!important; font-weight:740!important; font-size:13px!important }
+  body #city-mentor small { color:var(--city-muted)!important; font-size:12px!important }
+  body #city-mentor small:empty, body #city-mentor [hidden],body #city-mentor[hidden],
+  body #ask-zahra.gd-city-face[hidden] { display:none!important }
+  body #city-mentor > div { display:flex!important; gap:7px; margin-top:2px; align-items:center; flex-wrap:wrap }
+  body #city-mentor button {
+    display:grid!important; place-items:center; margin:0!important; cursor:pointer;
+    width:44px!important; min-width:44px!important; height:44px!important; min-height:44px!important;
+    padding:0!important; border-radius:50%!important; color:var(--city-ink)!important;
+    background:var(--city-key-face)!important; border:1px solid var(--city-stroke)!important;
+    box-shadow:var(--city-key-edge)!important; pointer-events:auto;
+  }
+  body #city-mentor button svg { width:20px!important; height:20px!important; fill:none; stroke:currentColor;
+    stroke-width:1.8; stroke-linejoin:round; stroke-linecap:round; }
+  body #city-mentor button:last-child { margin-inline-start:auto!important; background:none!important; box-shadow:none!important }
+  body #city-mentor button[aria-pressed=true] { color:#052b19!important; background:var(--city-green-face)!important; box-shadow:var(--city-green-edge)!important }
+  body #city-mentor button:focus-visible, body #ask-zahra.gd-city-face:focus-visible { outline:3px solid var(--city-accent)!important; outline-offset:2px }
+  body #city-mentor button:active { transform:translateY(2px)!important }
+  body.in-room #city-mentor:not([hidden]) { top:calc(max(14px,env(safe-area-inset-top)) + 64px) }
+  /* The map's menu stays open. Dock with the active heading, not over its desk buttons. */
+  body.flat #ask-zahra.gd-city-face:not([hidden]) { position:relative!important; inset:auto!important; margin-inline:2px!important }
+  body.flat:not(.sheet-open,.cc-sheet-on) #nav.cc { top:calc(58px + env(safe-area-inset-top))!important; height:auto!important }
+  body.flat #nav .cc-heading:has(#city-mentor:not([hidden])) { flex-wrap:wrap; position:relative!important }
+  body.flat #city-mentor:not([hidden]) {
+    position:relative!important; inset:auto; width:100%; max-height:45dvh; flex:1 0 100%; z-index:3;
+    grid-column:1/-1; padding-block:8px!important;
+  }
+  body.flat #sheet .sheet-head:has(.gd-city-face) { display:grid!important; grid-template-columns:minmax(0,1fr) auto auto!important; gap:8px!important; overflow:visible!important }
+  @media (max-height:465px) and (min-width:490px) {
+    body:not(.flat) #city-mentor:not([hidden]) {
+      top:calc(max(14px,env(safe-area-inset-top)) + 120px);
+      max-height:calc(100dvh - 152px); width:min(242px,calc(50vw - 24px));
+    }
+  }
+}

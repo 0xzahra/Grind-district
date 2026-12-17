@@ -106,8 +106,20 @@
 .st-social>button{flex:1 0 auto}
 .st-status,.st-note{font-size:14px;color:var(--st-soft);padding-block:5px}
 .st-status:empty,.st-reward:empty{display:none}
-.st-reward{color:var(--st-accent);font-weight:700;animation:st-reward .3s ease-out}
-@keyframes st-reward{from{transform:translateY(7px);opacity:.4}}
+.studio .st-quiz-guide{margin-bottom:8px;min-height:68px;display:grid;align-content:center}
+html body .studio .st-quiz-guide .gd-coach-name .gd-coach-copy{-webkit-line-clamp:unset}
+.st-reward{color:var(--st-accent);font-weight:700;animation:st-reward .3s ease-out;scroll-margin-block:8px}
+.st-reward span{display:block;font-size:13px;font-weight:540;color:var(--st-soft)}
+.st-missed+.st-reward{color:var(--st-gold)}
+.st-go+.st-reward:before{content:'✓ ';font-weight:760}
+@layer studio-contrast {
+  html body .studio .st-quiz-guide .gd-coach-row button.gd-guide-face{justify-content:flex-start!important}
+  html body .studio button.st-choice:disabled{filter:none!important;cursor:default}
+  .studio button.st-choice.st-missed{border:2px solid var(--st-gold)!important}
+  .studio button.st-choice.st-go:disabled {background:var(--st-cta)!important;color:var(--st-on-cta)!important}
+  .studio button.st-choice:is(.st-go,.st-missed){opacity:1!important}
+}
+@keyframes st-reward{from{transform:translateY(3px)}}
 .st-foot{justify-content:center}
 .st-more[open]{width:100%;display:grid;gap:12px}
 .studio-modal{background:transparent!important;max-width:min(94vw,520px);padding:0;border:0;border-radius:22px}

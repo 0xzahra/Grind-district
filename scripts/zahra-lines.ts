@@ -1,10 +1,13 @@
 // Prints every line Zahra says on her card that has a recorded clip (scripts/gen-zahra-voice.py reads it).
 // Tour, greeting, placement, the hand-written first lessons and the World 1 / World 2 lessons she teaches.
+import { directions, places } from '../src/cityCues.ts'
 import { COURSES } from '../src/courses.ts'
 import { FIRST_CARDS, PLACEMENT, TOUR, FIXED_LINES, biteCards } from '../src/mentorLines.ts'
 import { areaCues, coachCues } from '../src/coachCues.ts'
 // Both the recording generator and preview-media consume this list.
 const out = new Set<string>([...Object.values(areaCues), ...Object.values(coachCues)])
+for (const [place, [, line]] of Object.entries(places)) if (place !== 'mosque' && place !== 'barakah') out.add(line)
+for (const line of Object.values(directions)) out.add(line)
 for (const t of TOUR) out.add(t.say)
 for (const l of FIXED_LINES) out.add(l)
 for (const p of PLACEMENT) out.add(p.prompt)

@@ -1,0 +1,4 @@
+.gd-trading-practice-entry{display:grid;gap:7px;padding:10px;border:1px solid #77a18a75;border-radius:12px}
+.gd-trading-practice-entry h3{font-size:.88em;margin:0;line-height:1.25}
+.gd-trading-practice-entry>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,105px),1fr));gap:6px}
+.gd-trading-practice-entry button{min-height:44px;white-space:normal;padding:5px 8px;line-height:1.2}

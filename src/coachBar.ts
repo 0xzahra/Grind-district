@@ -109,7 +109,12 @@ export function coachBar(line: string, inline = false) {
     paint()
     if (quiet() || muted || !bar.isConnected || document.hidden || bar.closest('[hidden], [inert]') || !bar.getClientRects().length) return
     if (!explicit && (!navigator.userActivation?.hasBeenActive || (isSpeaking() && !active))) return
-    if (voiceFor(current, { voice: 'zahra' }) === 'none') { note.textContent = 'Voice unavailable. You can still read the tip.'; return }
+    if (voiceFor(current, { voice: 'zahra' }) === 'none') {
+      // A caption-only step must not keep reading this guide's previous step.
+      dismiss()
+      note.textContent = 'Voice unavailable. You can still read the tip.'
+      return
+    }
     active?.()
     active = dismiss
     pending = true

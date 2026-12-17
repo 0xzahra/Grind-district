@@ -22,6 +22,7 @@ import { setAmbientPlace, setAmbientEnv, ensureAmbientOnGesture } from './ambien
 import { createWeather } from './weather.ts'
 import { canGraduate, graduatedOn } from './diploma.ts'
 import { setMixerViewer, posedHuman, releaseHuman, type HumanModel, type Look } from './humans.ts'
+import { cityMentor } from './cityMentor.ts'
 import { createMentorCard, tourSeen } from './mentor.ts'
 import { nextStep } from './objective.ts'
 import { FREE_WILL_PRICE, buyFreeWill, ownsFreeWill, settleAway, markSeen } from './freeWill.ts'
@@ -1368,10 +1369,7 @@ const apiAgents = createRemoteAgents(scene)
   document.querySelector('#cam-body-left')?.addEventListener('click', (e) => { e.stopPropagation(); turnBy(Math.PI / 4) })
   document.querySelector('#cam-body-right')?.addEventListener('click', (e) => { e.stopPropagation(); turnBy(-Math.PI / 4) })
   document.querySelector('#cam-face-me')?.addEventListener('click', (e) => { e.stopPropagation(); faceCamera() })
-  // Ask Zahra from anywhere: the key with her face on the top bar (inside a lesson, the lesson's own key asks about it).
-  document.querySelector('#ask-zahra')?.addEventListener('click', (e) => { e.stopPropagation(); void import('./askZahra.ts').then((m) => m.openAskZahra()) })
-  // The top-bar key shows only while NEAR AI is answering (no AI credit means no key).
-  void import('./askZahra.ts').then((m) => m.askZahraOn()).then((on) => { const k = document.getElementById('ask-zahra'); if (k) k.hidden = !on })
+  const companion = cityMentor()
   window.addEventListener('keydown', (e) => {
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement | null)?.closest?.('input, textarea, select, [contenteditable]')) return
     const k = e.key.toLowerCase()
@@ -2713,6 +2711,7 @@ const apiAgents = createRemoteAgents(scene)
     noteInside({ k: 'room', id: doorSpot.id })
     streetDoor = { x: doorSpot.x, z: doorSpot.z }
     const at = interiors.enter(room)
+    companion.room(room)
     levelY = 0
     pos.x = at.x
     pos.z = at.z
@@ -2732,6 +2731,7 @@ const apiAgents = createRemoteAgents(scene)
     if (seating.sitting) seating.stand()
     noteInside(null)
     const out = interiors.exit(streetDoor.x, streetDoor.z)
+    companion.room('street')
     levelY = 0
     pos.x = out.x
     pos.z = out.z
@@ -2987,6 +2987,7 @@ const apiAgents = createRemoteAgents(scene)
       if (ui.isOpen()) ui.close()
       if (seating.sitting) seating.stand()
       const s = h.enter(id, viewing, hostLook)
+      companion.area(id)
       // From the map: arrive at a particular place inside the area (the zoo, the golf course, the cliffs).
       if (at && (id === 'park' || id === 'airport')) { s.x = at[0]; s.z = at[1]; s.y = 0 }
       setHomeInView(id === 'park' || id === 'airport' || id === 'yacht' || id === 'hotel' || id === 'mall' || id === 'grad' || id === 'surf' || id === 'gallery' ? null : id)
@@ -3008,6 +3009,7 @@ const apiAgents = createRemoteAgents(scene)
     noteInside(null)
     if (seating.sitting) reanchorView()
     const out = homes.leave()
+    companion.room('street')
     setHomeInView(null)
     fadeScreen()
     pos.x = out.x; pos.z = out.z; levelY = 0
@@ -3060,7 +3062,7 @@ const apiAgents = createRemoteAgents(scene)
     if (homes?.moving) { ui.toast('Wait for the ride to finish.'); return }
     const paid = spendInGame(2, 'Grind Metro fare', 'A ride on the train')
     if (!paid.ok) { ui.toast(paid.message); return }
-    if (homes?.inside) homes.leave()
+    if (homes?.inside) { homes.leave(); companion.room('street') }
     if (seating.sitting) seating.stand()
     if (ui.isOpen()) ui.close()
     metro.board(id)

@@ -1,0 +1,15 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Token research · local practice check</title>
+<link rel="stylesheet" href="/src/style.css">
+<dialog aria-label="Practice launcher"><button>Open token research</button><output>0</output></dialog>
+<script type="module">
+  import { openTokenResearchPractice } from '../src/tokenResearchPractice.ts'
+  document.documentElement.dataset.ui = new URLSearchParams(location.search).get('theme') === 'light' ? 'light' : 'dark'
+  localStorage.setItem('gd.voices','off')
+  const dlg = document.querySelector('dialog')
+  const closed = dlg.querySelector('output')
+  dlg.querySelector('button').onclick = () => openTokenResearchPractice(() => { closed.value = String(+closed.value + 1) })
+  dlg.showModal()
+</script>

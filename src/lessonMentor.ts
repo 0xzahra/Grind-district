@@ -9,7 +9,7 @@ import { node, safetyCheck } from './fieldExercise.ts'
 import './practiceLab.css'
 import './zahraGuide.css'
 
-type Stage = 'watch' | 'retry' | 'check' | 'end'
+type Stage = 'watch' | 'retry' | 'end'
 // Keep guidance relevant to the topic even when the course follows the
 // direct quiz route. This mapping selects examples, not completion rules.
 const examples: Record<string, Practical> = {
@@ -30,8 +30,7 @@ export function lessonMentor(id: string, stage: Stage, pause: () => void) {
   button.setAttribute('aria-label', 'Zahra · lesson guide')
   button.title = 'Zahra'
   button.setAttribute('aria-expanded', 'false')
-  mentorMark(button, stage === 'check' ? 'Help with this decision'
-    : stage === 'end' ? 'Review the lesson' : stage === 'retry' ? 'Try again' : 'Help with this clip')
+  mentorMark(button, stage === 'end' ? 'Review the lesson' : stage === 'retry' ? 'Try again' : 'Help with this clip')
   if (stage === 'retry') button.classList.add('gd-guide-retry')
   const cue = coachCues[stage === 'retry' ? 'replay' : stage]
   const guide = coachBar(cue, true)
@@ -56,9 +55,9 @@ export function lessonMentor(id: string, stage: Stage, pause: () => void) {
   }
   // Help stays in the lesson flow. The artboard, play controls and choices
   // remain reachable, with no modal, extra exam or answer inspection.
-  const open = (manual: boolean) => {
+  const open = () => {
     if (!button.isConnected) return
-    if (manual) pause()
+    pause()
     button.after(panel)
     owner = button.closest('.studio')
     if (owner) {
@@ -67,8 +66,8 @@ export function lessonMentor(id: string, stage: Stage, pause: () => void) {
       changes.observe(owner,{childList:true})
     }
     button.setAttribute('aria-expanded','true')
-    if (manual) panel.scrollIntoView({block:'nearest'})
-    guide.play(manual)
+    panel.scrollIntoView({block:'nearest'})
+    guide.play(true)
   }
   const done = node('button','Hide','gd-coach-key')
   coachIcon(done, 'hide', 'Hide')
@@ -108,12 +107,7 @@ export function lessonMentor(id: string, stage: Stage, pause: () => void) {
       close()
     }
   })
-  button.onclick = () => panel.isConnected ? close() : open(true)
-  // Keep the lesson's own narration uninterrupted. At a decision the clip
-  // has stopped, so Zahra can speak one short cue beside the question.
-  queueMicrotask(() => {
-    if (!button.isConnected) return
-    if (stage === 'check') open(false)
-  })
+  // Never speak automatically over a clip, including a retry.
+  button.onclick = () => panel.isConnected ? close() : open()
   return button
 }
