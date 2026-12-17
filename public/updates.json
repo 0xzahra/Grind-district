@@ -1390,6 +1390,14 @@
       "body": "Open Players, then Leaderboard to see this week’s top scores and all-time progress. Sign in for learner profiles or to claim your own weekly prize in play money.",
       "go": "players",
       "push": false
+    },
+    {
+      "id": "u1217-about-city",
+      "date": "2026-12-17",
+      "title": "A shorter route around the city",
+      "body": "Open About this city in Settings → Support to jump to Campus, Playground, the map or your CV. You’ll also find Zahra’s portfolio and an optional tip button.",
+      "go": "panel:about",
+      "push": false
     }
   ]
 }

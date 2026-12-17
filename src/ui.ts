@@ -2,6 +2,7 @@ import { practical, type Attempt } from '../api/_practice.ts'
 import { runLab } from './practiceLab.ts'
 import { controlsSetting, setUiLight } from './playControls.ts'
 import { settingsGroup, settingsRow, rememberSettings } from './settingsPanel.ts'
+import { aboutCity, founderLinks } from './about.ts'
 import { itemPic } from './itemPics.ts'
 import { GLYPH as RANK_GLYPH } from './walletRanks.ts'
 import { personaNodes, note as personaNote } from './persona.ts'
@@ -1635,10 +1636,11 @@ export function mountUi(
       ),
       settingsGroup('voice', 'Voice chat', ['Mic test'], voiceBox),
       settingsGroup('alerts', 'Notifications', [notificationsOn() ? 'On' : 'Off'], notifyRow, schedule),
-      settingsGroup('support', 'Support', ['About this city'],
+      settingsGroup('support', 'Support', ['About', 'Portfolio', 'Tips'],
         support,
         ...(NEAR_ENABLED ? [hunt, para('NEAR Hunt is the NEAR hackathon\'s community board. Upvotes and comments need a NEAR mainnet account.', 'muted')] : []),
         button('About this city', 'ghost', () => open('about')),
+        founderLinks(),
       ),
     )
     body.classList.add('preferences')
@@ -2094,21 +2096,16 @@ export function mountUi(
       }
       case 'settings':
         return renderSettings()
-      case 'about':
-        return renderSimple('About', [
-          para('Grind District is a Web3 life sim: one shared city where you learn crypto safely, practise with in-game money, and build a CV you can share.'),
-          para('Learn', 'kicker'),
-          para('Zahra meets you at Campus and places you as a Normie or a Homie. Six topics take you from what the internet is, through scams and wallet safety, blockchain basics, layers and real uses, to the earning map and your career. Every course you pass is filed to your CV with a certificate, and a verified certificate can be minted on Base if you choose.'),
-          para('Practise', 'kicker'),
-          para('The trading screen has Spot, Perps, Convert, P2P and a DeFi desk for the major coins, tokens and memecoins. Prices are live from the market; trades use in-game money and no real order is ever placed. Take a job in Careers, do its task each day, and rise from Curious to Mentor.'),
-          para('Live', 'kicker'),
-          para('Claim your home and use it: cook, shower, do the laundry, tend the garden, work at the desk, sleep. Dress at the Boutique, train at the gym, sit in the masjid or the church, read the daily board at McGrind, hear a talk at the conference centre, and meet other players. Search any player by username in Messages, add friends, party up, or talk to people standing near you.'),
-          para('Money', 'kicker'),
-          para('Everything in the city is priced in in-game dollars. You earn them by learning, working and checking in each day, and you can add to them with a top-up in USDC or ETH on Base. Your balance always shows how much was earned and how much was topped up.'),
-          para('The city never asks for a seed phrase. Nothing here is financial, legal or investment advice. The city does not run on Solana.', 'muted'),
-          para('Made by Zahra. grinddistrict.app', 'muted'),
-          para('Grind District is made by ZU LABS LTD, a private company limited by shares, RC 10060779.', 'muted'),
-        ])
+      case 'about': {
+        const card = frame('About Grind District', aboutCity({
+          campus: () => open('learn'),
+          lab: () => { void runLab('risk', true) },
+          map: () => open('city'),
+          cv: () => open('profile'),
+        }))
+        card.classList.add('about-city')
+        return card
+      }
       case 'tax':
         return renderSimple('Family request', [
           para(`A cousin asked for ${money(TAX_USD)} practice toward transport. Paying is reputation. Not paying has no penalty.`),

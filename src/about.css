@@ -1,0 +1,136 @@
+/* Use the same poster already loaded behind the lobby. The disclosure and
+   receipt address are scoped to the founder, never the game wallet. */
+@layer cityPreferences {
+  #sheet .about-city {
+    --about-padding: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
+    color: var(--city-ink) !important; background: var(--city-bg) !important;
+    padding: 0 var(--about-padding) max(16px, env(safe-area-inset-bottom)) !important;
+    scroll-padding-block: 62px 12px;
+  }
+  #sheet .about-city .sheet-head {
+    top: 0 !important; margin: 0 calc(-1 * var(--about-padding)) 12px !important;
+    padding: 8px var(--about-padding) !important; border-color: var(--city-stroke) !important;
+    background: var(--city-bg) !important; box-shadow: none !important;
+  }
+  #sheet .about-city .sheet-head button { min-height: 44px !important }
+  #sheet :is(.gd-about,.gd-founder) {
+    font: 450 14px/1.4 'Inter Variable', sans-serif; color: var(--city-ink);
+    overflow-wrap: anywhere; min-width: 0; text-align: start;
+  }
+  .gd-about .district-cover {
+    display: grid; gap: 5px; padding: 16px; border-radius: 16px;
+    background: linear-gradient(90deg, #03251ffc, #052821ed 38%, #05282150 86%),
+      #123a31 url('/brand/title-p.jpg?v=1203') center 42% / cover;
+  }
+  @media(min-width:821px) and (orientation:landscape) {
+    .gd-about .district-cover { background-image: linear-gradient(90deg, #03251ffc, #052821ed 38%, #05282150 86%), url('/brand/title-l.jpg?v=1203') }
+  }
+  #sheet .district-cover span {
+    font-size: 11px; font-weight: 760; letter-spacing: .12em; color: #8bf5c4 !important;
+  }
+  #sheet .district-cover strong {
+    font: 740 clamp(22px, 6vw, 26px)/1.12 'Inter Variable', sans-serif !important;
+    letter-spacing: -.035em; max-width: 14ch; color: #fffdf5 !important; text-wrap: balance;
+  }
+  #sheet .district-cover small {
+    color: #f3fff9 !important; font-size: 12px !important; font-weight: 520;
+    text-shadow: 0 1px 3px #042720;
+  }
+  #sheet :is(.gd-about,.gd-founder) svg {
+    fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+    width: 17px; height: 17px; flex: none;
+  }
+  #sheet .district-paths { margin-block: 6px 0 }
+  #sheet .district-paths .district-stop, #sheet .district-rules summary {
+    align-items: center; cursor: pointer; text-align: start !important;
+    min-height: 44px !important; width: 100% !important; min-width: 0 !important;
+    background: none !important; border: 0 !important; border-radius: 0 !important;
+    border-bottom: 1px solid var(--city-stroke) !important; box-shadow: none !important;
+    margin: 0 !important; padding: 10px 2px !important;
+    font: 660 14px/1.35 'Inter Variable', sans-serif !important; text-shadow: none !important;
+    color: var(--city-ink) !important; white-space: normal !important;
+  }
+  #sheet .district-paths .district-stop {
+    display: grid !important; grid-template-columns: 23px minmax(0,1fr) 17px; gap: 12px;
+  }
+  #sheet .district-stop svg:first-child { width: 22px; height: 22px; color: var(--city-accent) !important }
+  #sheet .district-stop strong { font: 680 15px/1.35 'Inter Variable', sans-serif !important; color: var(--city-ink) !important }
+  #sheet :is(.district-stop,.district-credit) small {
+    display: block; margin-block-start: 2px; color: var(--city-muted) !important;
+    font: 470 13px/1.38 'Inter Variable', sans-serif !important;
+  }
+  #sheet :is(.district-stop,.district-rules summary) svg:last-child { color: var(--city-muted) !important }
+  #sheet .district-rules summary {
+    list-style: none; display: flex; justify-content: space-between; gap: 10px;
+    font-size: 13px !important; font-weight: 600 !important;
+  }
+  .district-rules summary::-webkit-details-marker { display: none }
+  .district-rules summary svg { transform: rotate(90deg) }
+  .district-rules[open] summary svg { transform: rotate(-90deg) }
+  #sheet .district-rules p {
+    margin: 9px 2px !important; color: var(--city-muted) !important;
+    font: 460 13px/1.5 'Inter Variable', sans-serif !important;
+  }
+  #sheet .district-credit { padding-top: 14px }
+  #sheet .district-credit > strong { color: var(--city-ink) !important; font-weight: 700 !important }
+  #sheet .district-credit small { font-size: 11px !important; letter-spacing: .06em; color: var(--city-gold) !important }
+  #sheet .district-credit .gd-founder { margin-top: 10px }
+  #sheet [data-setting="support"] .pref-inner > :is(.help-link,button.ghost) {
+    display: flex !important; align-items: center; justify-content: space-between !important;
+    gap: 8px; color: var(--city-ink) !important; background: none !important;
+    border: 0 !important; border-bottom: 1px solid var(--city-stroke) !important;
+    border-radius: 0 !important; box-shadow: none !important; text-align: start !important;
+    font-weight: 650 !important; text-shadow: none !important; cursor: pointer;
+  }
+  #sheet [data-setting="support"] .pref-inner > :is(.help-link,button.ghost)::after {
+    content: ''; position: static; width: 11px; height: 11px; flex: none;
+    color: var(--city-accent); border: solid currentColor; border-width: 2px 2px 0 0;
+    background: linear-gradient(135deg, transparent 43%, currentColor 44% 56%, transparent 57%);
+  }
+  #sheet [data-setting="support"] .pref-inner > button.ghost::after {
+    width: 8px; height: 8px; background: none; margin-inline-end: 3px; transform: rotate(45deg);
+  }
+  #sheet .gd-founder {
+    display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 8px;
+  }
+  #sheet .gd-founder :is(button,a) {
+    display: flex !important; justify-content: center !important; align-items: center !important; gap: 6px;
+    width: 100% !important; min-height: 44px !important; min-width: 0 !important; height: auto !important;
+    font: 670 13px/1.35 'Inter Variable', sans-serif !important; padding: 6px !important;
+    margin: 0 !important; text-align: center !important; text-decoration: none !important;
+    background: var(--city-key) !important; color: var(--city-ink) !important; cursor: pointer;
+    border-radius: 12px !important; border: 1px solid var(--city-stroke) !important;
+    box-shadow: none !important; text-shadow: none !important; white-space: normal !important;
+  }
+  #sheet .gd-founder .creator-site svg { width: 15px; height: 15px }
+  #sheet .gd-founder :is(.creator-tip,.creator-copy) {
+    background: #194e40 !important; color: #f4fff9 !important; border-color: #387961 !important;
+  }
+  #sheet .gd-founder .creator-tip svg { color: #aeffd2 !important }
+  #sheet .creator-info {
+    grid-column: 1 / -1; display: grid; gap: 9px; padding: 12px; min-width: 0;
+    color: var(--city-muted) !important; background: var(--city-panel); font-size: 13px;
+    border-radius: 13px; border: 1px solid var(--city-stroke); scroll-margin-bottom: 12px;
+  }
+  #sheet .creator-info[hidden], #sheet .creator-status:empty { display: none !important }
+  #sheet .creator-info strong { font-weight: 720 !important; color: var(--city-ink) !important; font-size: 14px }
+  #sheet .creator-address {
+    width: 100%; min-width: 0; min-height: 44px; display: grid; align-items: center;
+    padding: 9px; background: var(--city-bg); border-radius: 9px;
+    word-break: break-all; text-wrap: balance; text-align: start; user-select: all !important; -webkit-user-select: all !important;
+    color: var(--city-ink) !important; font: 550 13px/1.5 ui-monospace, monospace; letter-spacing: 0;
+  }
+  #sheet .creator-status { color: var(--city-accent) !important }
+  #sheet :is(.gd-about,.gd-founder) :is(a,button,summary):focus-visible {
+    outline: 2px solid var(--city-accent) !important; outline-offset: 2px !important;
+  }
+  @media (hover:hover) {
+    #sheet .district-paths .district-stop:hover, #sheet .district-rules summary:hover { background: var(--city-key) !important }
+    #sheet .gd-founder :is(a,button):hover { filter: brightness(1.12) }
+  }
+  @media (max-width:350px) {
+    #sheet .gd-founder { grid-template-columns: minmax(0,1fr) }
+    #sheet .district-stop { gap: 8px !important }
+    #sheet .district-cover { padding: 14px }
+  }
+}
