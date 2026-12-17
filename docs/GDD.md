@@ -8,6 +8,8 @@ City · Career · Skills · CV<br>
 
 **Changelog**
 
+- **17 December 2026 · Desktop Profile and Settings (release `56ee09f`).** Both panels now use two columns on supported desktop layouts, up to 760 px wide. Profile keeps the portrait and name beside the existing disclosures. Expanded Settings sections span both columns, and Close stays within reach while scrolling. Phone layouts, account behavior, and CV visibility are unchanged.
+
 - **17 December 2026 · City and learning interface.** Control Centre adds Phone and Desktop views of the same game apps. Profile puts the CV first, with a downloadable guest copy. A one-time $1,000 **play-money** receipt appears in the avatar creator and Wallet only after the existing grant is confirmed. Tap Listen or Stop on resident tips; background music and city sound dip during dialogue. Main city and lesson keys show pressed feedback with less movement when requested.
 - **Campus and Playground.** Lesson tools group playback, sharing and practice. Zahra offers tips during lessons and nine optional labs. The NFT creator and AI workshops are simulations. Human Interactions lets learners compare twelve conversation outcomes with captioned character gestures. This release preserves production authentication, certificate eligibility, reward and payment rules. Guest learners should download proof before signing in. Igbo and Nigerian Fulfulde UI translations remain in beta.
 - **Discovery and public pages.** City Updates groups dates and adds a calendar. The guest lesson race shows anonymous scores. The interactive demo uses a replay and links to the 3D guide or first lesson. Six pages share the new 3D plaza link artwork. About and Support link to the founder portfolio and an optional Base tipping address.
