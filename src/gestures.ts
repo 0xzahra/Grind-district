@@ -44,6 +44,7 @@ export function talkGestures(figure: THREE.Object3D, who: string): Gesturer {
   window.addEventListener('gd:voice', (e) => {
     const d = (e as CustomEvent<{ who: string; on: boolean }>).detail
     if (!d || d.who !== who) return
+    if (d.on) talkUntil = 0 // The real voice now owns the gesture, not the caption's estimated reading time.
     if (talking && !d.on) nodT = 0 // a small nod to close the line
     talking = d.on
   })
@@ -135,15 +136,21 @@ export function sayLine(who: string, text: string): void {
  *  room nobody ticks (house staff, a cashier) still talks with its mouth and hands, at no cost while it is quiet. */
 export function selfTalker(figure: THREE.Object3D, who: string): Gesturer {
   const g = talkGestures(figure, who)
-  let until = 0, raf = 0, last = 0
+  let until = 0, raf = 0, last = 0, speaking = false
   const loop = (now: number) => {
     g.tick(Math.min(0.1, Math.max(0, (now - last) / 1000))); last = now
-    raf = now < until && figure.parent ? requestAnimationFrame(loop) : 0
+    raf = (speaking || now < until) && figure.parent ? requestAnimationFrame(loop) : 0
   }
   const wake = (ms: number) => {
     until = Math.max(until, performance.now() + ms + 1400)
     if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop) }
   }
+  window.addEventListener('gd:voice', (e) => {
+    const d = (e as CustomEvent<{ who: string; on: boolean }>).detail
+    if (d?.who !== who) return
+    speaking = d.on
+    wake(0) // The line may start late or run longer than its caption.
+  })
   window.addEventListener('gd:talk', (e) => { const d = (e as CustomEvent<{ who: string; ms: number }>).detail; if (d?.who === who && d.ms > 0) wake(d.ms) })
   return { tick: g.tick, setTalking: (on) => { g.setTalking(on); if (on) wake(8000) }, play: (x) => { g.play(x); wake(2600) } }
 }

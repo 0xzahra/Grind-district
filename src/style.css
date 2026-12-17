@@ -4575,7 +4575,9 @@ body.sheet-open #drive-pedals { display: none; }
 
 /* Career mentors: a tip from their path and the lesson they would set you next. */
 .rp-mentor { margin: 10px 0 4px; padding: 12px 14px; border-radius: 14px; background: rgba(46, 230, 138, 0.07); border: 1px solid rgba(46, 230, 138, 0.3); display: grid; gap: 6px; }
-.rp-mentor .gm-kick { margin: 0; }
+.rp-mentor .gm-kick { margin: 0; flex: 1 1 100px; overflow-wrap: anywhere; }
+#gd-modal .rp-mentor .rp-listen { min-height: 44px; min-width: 72px; }
+html[data-ui='light'] #gd-modal .rp-mentor :is(.rp-mentor-tip, .rp-mentor-next) { color: #183d35; }
 .rp-mentor-tip { margin: 0; font-size: 14.5px; line-height: 1.45; color: #f0f2ef; }
 .rp-mentor-next { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; color: rgba(245, 245, 247, 0.78); }
 #npc-card .npc-mentor { font-size: 12px; font-weight: 700; color: #8ff0bd; margin-top: 2px; }

@@ -17,7 +17,7 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { MIN_BOOM, overHead, travelBeforeWall } from './cameraBoom.ts'
 import { resumeMusicOnFirstTap } from './music.ts'
-import { speak } from './speech.ts'
+import { speakNpc, stopNpcSpeech, stopPassingSpeech } from './speech.ts'
 import { setAmbientPlace, setAmbientEnv, ensureAmbientOnGesture } from './ambient-audio.ts'
 import { createWeather } from './weather.ts'
 import { canGraduate, graduatedOn } from './diploma.ts'
@@ -296,7 +296,7 @@ export async function startCity(onReveal: () => void, onFail: (error: unknown) =
       'Hey — welcome.',
       'Good to see you.',
       'Welcome to the district.',
-      'Morning.',
+      'Glad you stopped by.',
       'How is the grind?',
     ]
     const line = tips[Math.floor(Date.now() / 8000) % tips.length]!
@@ -306,7 +306,8 @@ export async function startCity(onReveal: () => void, onFail: (error: unknown) =
     const gain = adjustNeeds({ social: 10 }, 'quiet')
     const said = who ? `${who.name}: ${line}` : line
     greetToast(gain ? `${said} · ${gain}` : said)
-    speak(line, who ? { gender: who.gender, seed: who.seed } : { gender: getSave().body === 'zuri' ? 'f' : 'm', seed: 1 })
+    speakNpc(line, who ? { npc: `resident-${who.seed}`, gender: who.gender, seed: who.seed }
+      : { npc: 'greet', gender: getSave().body === 'zuri' ? 'f' : 'm', seed: 1 })
     // You say hello (your mouth moves), then they answer face to face.
     avatar.object.userData.talkUntil = performance.now() + 900
     who?.say(line)
@@ -1482,6 +1483,7 @@ const apiAgents = createRemoteAgents(scene)
   const closeSheet = () => { ccSheet.hidden = true; ccSheet.classList.remove('dm-chat'); document.body.classList.remove('cc-sheet-on'); sheetBody.replaceChildren() }
   let bakeWhenStill = () => { /* set once the map helpers exist */ }
   const setCC = (open: boolean) => {
+    if (open) stopPassingSpeech()
     document.body.classList.toggle('rail-shut', !open)
     nav.inert = !open // keyboard and screen readers skip the shut menu too
     railToggle.setAttribute('aria-expanded', String(open))
@@ -2638,7 +2640,7 @@ const apiAgents = createRemoteAgents(scene)
   window.setInterval(() => { const at = crowd.robotAt(); unitSpot.x = at.x; unitSpot.z = at.z }, 250)
   streetSpots.push({ id: 'kiosk', x: 0, z: 3.15, r: 1.5, title: 'Grind Ring kiosk', body: 'Welcome to Grind. Tea or coffee?', enter: 'Order', use: () => {
     const line = SERVER_LINES[Math.floor(Math.random() * SERVER_LINES.length)]!
-    speak(line, { gender: 'm', seed: 7 }); sayLine('server', line)
+    speakNpc(line, { npc: 'server', gender: 'm', seed: 7 }); sayLine('server', line)
     ui.open('kiosk')
   } })
   // The drink you ordered is set on the counter in front of you (or your stool) for a minute.
@@ -2683,6 +2685,7 @@ const apiAgents = createRemoteAgents(scene)
     const room = interiors.roomFor(doorSpot.id)
     if (!room) return false
     if (roomBusy) return true
+    stopNpcSpeech()
     if (interiors.isBuilt(room)) return stepInto(doorSpot, room)
     roomBusy = true
     const veil = document.createElement('div'); veil.className = 'room-fade'; document.body.append(veil)
@@ -2726,6 +2729,7 @@ const apiAgents = createRemoteAgents(scene)
     return true
   }
   const leaveRoom = () => {
+    stopNpcSpeech()
     if (seating.sitting) seating.stand()
     noteInside(null)
     const out = interiors.exit(streetDoor.x, streetDoor.z)
@@ -3406,7 +3410,10 @@ const apiAgents = createRemoteAgents(scene)
       applyLook()
       ui.refresh()
     }
-    crowdObstacles = crowd.tick(dt, interiors.inside ? undefined : { x: avatar.object.position.x, z: avatar.object.position.z })
+    const streetBusy = !revealed || !!interiors.inside || !!homes?.inside || roomBusy || ui.isOpen() || mentor.isOpen()
+      || document.body.classList.contains('sheet-open') || document.body.classList.contains('cc-sheet-on') || !!document.getElementById('gd-modal')
+    if (streetBusy) stopPassingSpeech()
+    crowdObstacles = crowd.tick(dt, interiors.inside ? undefined : { x: avatar.object.position.x, z: avatar.object.position.z }, streetBusy)
     {
       // Greet: appears beside a resident, leaves 1.5 s after you walk off, and steps aside after 6 s even if
       // you linger in a crowd (comes back the next time you walk up to someone).
@@ -3419,13 +3426,19 @@ const apiAgents = createRemoteAgents(scene)
     }
     agentBot.tick(dt, avatar.object.position)
     if (servedCup && (cupTimer -= dt) <= 0) { scene.remove(servedCup); servedCup = null }
-    if (!interiors.inside && !ui.isOpen()) {
+    if (!streetBusy) {
       const d = Math.hypot(avatar.object.position.x - 0.35, avatar.object.position.z - 0.32)
-      if (d < 3.8 && elapsed - serverSpoke > 60) { serverSpoke = elapsed; const line = SERVER_LINES[Math.floor(elapsed) % SERVER_LINES.length]!; speak(line, { gender: 'm', seed: 7 }); sayLine('server', line); serverMoves?.play('wave') }
+      if (d > 5) stopPassingSpeech('server')
+      if (d < 3.8 && elapsed - serverSpoke > 60) {
+        serverSpoke = elapsed
+        const line = SERVER_LINES[Math.floor(elapsed) % SERVER_LINES.length]!
+        speakNpc(line, { npc: 'server', gender: 'm', seed: 7, passing: true })
+        sayLine('server', line); serverMoves?.play('wave')
+      }
     }
   apiAgents.tick(dt)
     metro?.tick(dt)
-    if (!interiors.inside && !homes?.inside) pitchTick?.(dt, pos.x, pos.z, ui.isOpen() || mentor.isOpen() || !!document.getElementById('gd-modal'))
+    if (!interiors.inside && !homes?.inside) pitchTick?.(dt, pos.x, pos.z, streetBusy)
     // Traffic gives way to the car you drive as it does to people.
     crowdObstacles.push(...traffic.tick(dt, elapsed, pos, ride && ride.driving && ride.kind === 'car' ? crowdObstacles.concat(ride.shape()) : crowdObstacles))
     // Reduced motion holds the sky still at the chosen GN time.

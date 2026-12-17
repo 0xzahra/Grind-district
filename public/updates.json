@@ -1459,6 +1459,13 @@
       "title": "A clearer preview when you share Grind District",
       "body": "The new share card shows the city plaza and is easier to read at chat size. You can start free without a wallet and practise with play money.",
       "push": false
+    },
+    {
+      "id": "u1217-city-voices",
+      "date": "2026-12-17",
+      "title": "Hear residents more clearly",
+      "body": "Open a resident’s career tip and tap Listen or Stop. Passing voices yield to conversations and lessons, and city sound and music dip so the speaker is easier to hear. Available voices vary by device.",
+      "push": false
     }
   ]
 }
