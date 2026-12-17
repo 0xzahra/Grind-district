@@ -1300,6 +1300,13 @@
       "title": "See your first certificate on your CV",
       "body": "Pass your first lesson as a guest and open View my CV to see it on the printable page. You can also share the certificate image on supported phones. No wallet needed.",
       "push": false
+    },
+    {
+      "id": "u1217-boutique-preview",
+      "title": "Clearer outfits in the Boutique",
+      "body": "Dark fabrics and faces are easier to see in the wardrobe. If one photo fails, the city view is no longer left pointing at the failed photo.",
+      "go": "panel:boutique",
+      "push": false
     }
   ]
 }

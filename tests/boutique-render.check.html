@@ -1,0 +1,49 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Boutique renderer recovery check</title>
+<!-- Open /tests/boutique-render.check.html on the local Vite dev server. Requires WebGL 2. -->
+<p id="status">Checking the Boutique renderer…</p>
+<script type="module">
+  import * as THREE from 'three'
+  import { lookShot, setLookRenderer } from '../src/lookShots.ts'
+  const output = document.querySelector('#status')
+  const renderer = new THREE.WebGLRenderer({alpha: true})
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
+  const read = renderer.readRenderTargetPixels.bind(renderer)
+  const background = new THREE.Color(0x225634)
+  setLookRenderer(renderer, () => null)
+  renderer.setClearColor(background, 0.45)
+  renderer.toneMappingExposure = 1.45
+  let failed = false, disposed = 0, srgb = true
+  renderer.readRenderTargetPixels = (target, ...args) => {
+    srgb &&= target.texture.colorSpace === THREE.SRGBColorSpace
+    target.addEventListener('dispose', () => { disposed++ })
+    if (!failed) {
+      failed = true
+      throw new Error('Simulated photo read interruption')
+    }
+    return read(target,...args)
+  }
+  let url
+  lookShot('interrupted','woman1',undefined,'full',()=>{ throw Error('Unexpected interrupted image') })
+  lookShot('next','woman1',undefined,'full',result=>{url = result})
+  const end = performance.now() + 30000
+  while(!url && performance.now() < end) await wait(50)
+  const result = {
+    failed, restored: renderer.getRenderTarget() === null,
+    exposure: renderer.toneMappingExposure,
+    alpha: renderer.getClearAlpha(),
+    color: renderer.getClearColor(new THREE.Color()).equals(background),
+    disposed, srgb, recovered: Boolean(url?.startsWith('data:image/jpeg'))
+  }
+  output.textContent = JSON.stringify(result)
+  output.dataset.pass = String(failed && result.restored && result.exposure === 1.45 &&
+    result.alpha === 0.45 && result.color && disposed === 2 && srgb && result.recovered)
+  if (url) {
+    const image = document.createElement('img')
+    image.alt = 'Recovered Boutique preview'
+    image.src = url
+    document.body.append(image)
+  }
+  renderer.dispose()
+</script>

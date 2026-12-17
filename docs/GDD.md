@@ -2,11 +2,13 @@
 
 <h1 align="center">Grind District: Game Design Document</h1>
 
-<p align="center"><b>Version 3.4.3 · 17 December 2026</b><br>
+<p align="center"><b>Version 3.4.4 · 17 December 2026</b><br>
 City · Career · Skills · CV<br>
 <a href="https://www.grinddistrict.app">www.grinddistrict.app</a> · free, in the browser, phone or desktop</p>
 
 **Changelog**
+
+- **3.4.4 · 17 December 2026 · lesson-art.** Clothing previews in the Boutique use the same sRGB output as jewellery. An interrupted thumbnail read restores the shared city renderer and releases the failed photo buffer before the next outfit.
 
 - **3.4.3 · 17 December 2026 · lesson-art.** A learner with one short course now sees it on their printable CV. Guest completions are local, not verified public links. Guests can open their CV and share a certificate image on supported devices. Certificate guidance follows the active save and a changed wallet or account cannot display the previous mint result. The tour steps aside while city stats are open.
 
