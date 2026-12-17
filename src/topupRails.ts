@@ -8,8 +8,7 @@
 // Same 2% fee; in-game $ only, not withdrawable.
 import qrcode from 'qrcode-generator'
 import { applyTopup } from './state.ts'
-import { breakdown } from './grindConfig.ts'
-import { step, coinChip, howItWorks, hint, watchStatus, plainEnd } from './topupUi.ts'
+import { step, coinChip, howItWorks, hint, watchStatus, plainEnd, paymentNetwork, showTopupQuote } from './topupUi.ts'
 
 export type Rail = 'solana' | 'intents'
 const FLAGS = String(import.meta.env.VITE_TOPUP_RAILS ?? '').split(',').map((s) => s.trim())
@@ -18,10 +17,9 @@ export const railOn = (r: Rail) => FLAGS.includes(r) || tester()
 const PAYERS_KEY = 'gd.topup.rails.payers'
 const ORDER_KEY = (r: Rail) => `gd.topup.rails.order.${r}`
 const PRESETS = [5, 10, 25, 50]
-const usd = (micro: bigint) => `$${(Number(micro) / 1e6).toFixed(2)}`
 
 type Cfg = { intents: null | { receiver: string; assets: Array<{ id: string; label: string; refund: string }> }; solana: null | { receiver: string; cluster: string }; min: number; max: number }
-type Reply = { ok?: boolean; already?: boolean; waiting?: boolean; error?: string; stage?: string; orderId?: string; amountLabel?: string; depositAddress?: string; depositMemo?: string; payUrl?: string; receiver?: string; creditUsd?: number | null; hash?: string | null; timeEstimate?: number; status?: string }
+type Reply = { ok?: boolean; already?: boolean; waiting?: boolean; error?: string; stage?: string; orderId?: string; amountLabel?: string; depositAddress?: string; depositMemo?: string; payUrl?: string; receiver?: string; creditUsd?: number | null; hash?: string | null; timeEstimate?: number; status?: string; expiresAt?: string }
 
 const savedPayers = (): string[] => { try { const a = JSON.parse(localStorage.getItem(PAYERS_KEY) ?? '[]'); return Array.isArray(a) ? a.filter((x) => typeof x === 'string').slice(-5) : [] } catch { return [] } }
 const savePayer = (a: string) => { try { localStorage.setItem(PAYERS_KEY, JSON.stringify([...savedPayers().filter((x) => x !== a), a].slice(-5))) } catch { /* private mode */ } }
@@ -63,7 +61,7 @@ export async function syncRailTopups(onChange: () => void): Promise<void> {
 let cfgP: Promise<Cfg | null> | null = null
 const config = () => (cfgP ??= api({ query: '?rails=-config' }).then((r) => (r.status === 200 ? (r.j as unknown as Cfg) : null)).catch(() => null))
 
-export function renderRailTopup(root: HTMLElement, rail: Rail, onCredited: () => void): { show(on: boolean): void } {
+export function renderRailTopup(root: HTMLElement, rail: Rail, onCredited: () => void, opts: { demo?: boolean } = {}): { show(on: boolean): void } {
   const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = '') => { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n }
   let dollars = 5
   let solAsset: 'SOL' | 'USDC' = 'USDC'
@@ -72,6 +70,8 @@ export function renderRailTopup(root: HTMLElement, rail: Rail, onCredited: () =>
   let waiting = false
   let timer: ReturnType<typeof setInterval> | null = null
   let cfg: Cfg | null = null
+  const available = () => !opts.demo && (rail === 'solana' ? !!cfg?.solana : !!cfg?.intents)
+  const solNetwork = () => cfg?.solana?.cluster === 'mainnet' || cfg?.solana?.cluster === 'mainnet-beta' ? 'Mainnet' : /^(devnet|testnet)$/.test(cfg?.solana?.cluster ?? '') ? cfg!.solana!.cluster : 'network not verified'
   const box = el('div', '', 'topup-rail')
   box.hidden = true
   const presets = el('div', '', 'topup-presets')
@@ -84,40 +84,47 @@ export function renderRailTopup(root: HTMLElement, rail: Rail, onCredited: () =>
   const payBox = el('div', '', 'topup-railpay')
   const status = el('p', '', 'topup-status')
   const fine = el('p', rail === 'solana'
-    ? 'Pay SOL or USDC on Solana from any Solana wallet (Phantom, Solflare, Backpack…). The game spots the payment by its one-time code. In-game $ is a game balance, not withdrawable.'
-    : 'Pay from another chain. NEAR Intents swaps it to USDC for the Grind District NEAR account, then the game credits you. If anything goes wrong, NEAR Intents refunds to the address you enter. In-game $ is a game balance, not withdrawable.', 'cc-muted')
+    ? 'Use the Solana network shown above. The game checks the payment by its one-time code.'
+    : 'Use the chain shown next to the selected asset. NEAR Intents handles the conversion and uses your refund address if it cannot complete.', 'cc-muted')
+  const network = el('div')
   watchStatus(status)
   status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite')
-  box.append(step(rail === 'solana' ? 'Pick a coin' : 'Pick the coin you will pay with', rail === 'solana' ? '' : 'Any coin on the list works. We swap it for you.'), pick, step('How much?'), presets)
+  box.append(network, step(rail === 'solana' ? 'Payment asset' : 'Asset and network', rail === 'solana' ? '' : 'Pick the asset on the network your wallet uses.'), pick, step('Amount to pay', 'Presets in USD equivalent'), presets)
   box.append(step('Pay'))
   if (rail === 'intents') {
     const rl = el('label', 'Your refund address', 'tp-field-label')
     rl.append(el('small', 'Only used if something goes wrong. Double-check it is on the same chain as your coin.'))
     box.append(rl, refund)
   }
-  box.append(table, go, hint(rail === 'solana' ? 'Scan the code or tap to open your wallet. We spot the payment on our own.' : 'We give you a one-time address. Send the coin there and we do the rest.'), payBox, status, howItWorks(fine))
+  box.append(table, hint('Play credits have no cash value and cannot be withdrawn. Your wallet or route provider may also charge fees.'), go, payBox, status, howItWorks(fine))
   root.append(box)
   const stop = () => { if (timer) { clearInterval(timer); timer = null } waiting = false }
 
   const assets = () => cfg?.intents?.assets ?? []
   const paint = () => {
+    network.replaceChildren(rail === 'solana'
+      ? paymentNetwork('solana', `Solana · ${solNetwork()}`, 'SOL or USDC on this Solana network')
+      : paymentNetwork('any', 'NEAR Intents', 'Payment network follows the selected asset'))
     presets.replaceChildren()
     for (const n of PRESETS) { const b = el('button', `$${n}`, dollars === n ? 'on' : '') as HTMLButtonElement; b.type = 'button'; b.onclick = () => { dollars = n; paint() }; presets.append(b) }
     pick.replaceChildren()
-    if (rail === 'solana') for (const a of ['USDC', 'SOL'] as const) { const b = coinChip(a, 'on Solana', solAsset === a); b.setAttribute('aria-pressed', String(solAsset === a)); b.onclick = () => { solAsset = a; paint() }; pick.append(b) }
+    if (rail === 'solana') for (const a of ['USDC', 'SOL'] as const) { const b = coinChip(a, `Solana · ${solNetwork()}`, solAsset === a); b.setAttribute('aria-pressed', String(solAsset === a)); b.onclick = () => { solAsset = a; paint() }; pick.append(b) }
     else for (const a of assets()) { const [sym, chain] = a.label.split(' · '); const b = coinChip(sym ?? a.label, chain ? `on ${chain}` : '', coin === a.id); b.setAttribute('aria-pressed', String(coin === a.id)); b.onclick = () => { coin = a.id; paint() }; pick.append(b) }
     const a = assets().find((x) => x.id === coin)
     refund.placeholder = a ? `Your ${a.label.split(' · ')[1]} address (refunds go here)` : 'Your address (refunds go here)'
-    const b = breakdown(BigInt(dollars) * 1_000_000n)
-    table.replaceChildren(el('dt', 'You pay'), el('dd', `$${dollars}.00 in ${rail === 'solana' ? solAsset : a?.label.split(' · ')[0] ?? 'crypto'}`), el('dt', '2% fee'), el('dd', usd(b.fee)), el('dt', 'You receive', 'topup-get'), el('dd', usd(b.credit), 'topup-get'))
-    const live = rail === 'solana' ? !!cfg?.solana : !!cfg?.intents
+    const exact = rail === 'solana' && solAsset === 'USDC'
+    const paid = exact ? `${dollars.toFixed(2)} USDC` : `≈ $${dollars.toFixed(2)} USD in ${rail === 'solana' ? solAsset : a?.label.split(' · ')[0] ?? 'crypto'}`
+    showTopupQuote(table, paid, BigInt(dollars) * 1_000_000n, !exact)
+    const live = available()
     go.disabled = busy || !live || (rail === 'intents' && !coin)
-    go.textContent = !live ? 'Not switched on yet' : waiting ? 'Waiting for payment…' : busy ? 'Working…' : rail === 'solana' ? 'Pay with Solana wallet' : 'Get deposit address'
+    go.textContent = !live ? 'Top-ups unavailable' : waiting ? 'Waiting for payment…' : busy ? 'Working…' : rail === 'solana' ? 'Pay with Solana wallet' : 'Get payment details'
+    payBox.hidden = !live
   }
 
   const qr = (data: string) => { const q = qrcode(0, 'M'); q.addData(data); q.make(); const d = el('div', '', 'topup-qr'); d.innerHTML = q.createSvgTag({ cellSize: 4, margin: 2 }); return d }
   const showPay = (o: Reply) => {
     payBox.replaceChildren()
+    if (!available() || !o.expiresAt || !(Date.parse(o.expiresAt) > Date.now())) return
     if (rail === 'solana' && o.payUrl) {
       const row = el('div', '', 'topup-addr'); const side = el('div')
       const open = el('a', 'Open in wallet', 'topup-go') as HTMLAnchorElement; open.href = o.payUrl; open.style.cssText = 'display:block;text-align:center;text-decoration:none;margin-bottom:6px'
@@ -160,6 +167,7 @@ export function renderRailTopup(root: HTMLElement, rail: Rail, onCredited: () =>
   }
 
   go.onclick = async () => {
+    if (!available() || busy) return
     busy = true; paint(); status.textContent = ''
     try {
       let body: Record<string, unknown>
@@ -179,8 +187,8 @@ export function renderRailTopup(root: HTMLElement, rail: Rail, onCredited: () =>
 
   let loaded = false
   const resume = () => {
-    if (timer) return
-    try { const o = JSON.parse(localStorage.getItem(ORDER_KEY(rail)) ?? 'null') as Reply | null; if (o?.orderId) { busy = true; showPay(o); watch(o.orderId) } } catch { /* none */ }
+    if (timer || !available()) return
+    try { const o = JSON.parse(localStorage.getItem(ORDER_KEY(rail)) ?? 'null') as Reply | null; if (o?.orderId && o.expiresAt && Date.parse(o.expiresAt) > Date.now()) { busy = true; showPay(o); watch(o.orderId) } } catch { /* none */ }
   }
   return {
     show(on: boolean) {
@@ -191,8 +199,6 @@ export function renderRailTopup(root: HTMLElement, rail: Rail, onCredited: () =>
       paint()
       void config().then((c) => {
         cfg = c
-        if (rail === 'solana' && c?.solana?.receiver) fine.textContent += ` Payments go to the Grind District Solana wallet ${c.solana.receiver.slice(0, 4)}…${c.solana.receiver.slice(-4)}.`
-        if (rail === 'intents' && c?.intents?.receiver) fine.textContent = fine.textContent.replace('the Grind District NEAR account', `the Grind District NEAR account (${c.intents.receiver})`)
         if (rail === 'intents' && !coin) coin = c?.intents?.assets[0]?.id ?? ''
         paint()
         if (!box.hidden) resume()

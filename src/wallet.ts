@@ -103,7 +103,7 @@ export function openWallet(go: { shop: () => void; trade: () => void }): void {
   const showAssets = () => {
     pane.replaceChildren(
       asset('Cash', 'Earned in the city', usd(split.earned), 'Spendable', 'In-game'),
-      asset('Cash', 'Topped up (USDC on Base)', usd(split.toppedUp), 'Spendable', 'In-game'),
+      asset('Cash', 'Purchased play credits', usd(split.toppedUp), 'Spendable', 'In-game'),
     )
     for (const [sym, name, qty, val] of rows) pane.append(asset(sym, name, usd(val), `${formatQty(qty)} held`, 'Practice — not real'))
     if (!rows.length) pane.append(el('p', 'No practice holdings yet. Try the trading floor.', 'muted'))
@@ -128,44 +128,42 @@ export function openWallet(go: { shop: () => void; trade: () => void }): void {
   tabs.append(tA, tab('Activity', showActivity))
   void syncCash()
   econ.append(hero, walletQuickKeys({
-    topup: () => choose(() => pane.replaceChildren(el('p', 'Top up with USDC', 'wx-sub'), deposit)),
+    topup: () => choose(() => { pane.replaceChildren(deposit); void showLegacyDeposit() }),
     send: () => choose(showSend), request: () => choose(showRequest), receive: () => choose(showReceive),
     shop: () => { dlg.remove(); go.shop() }, trade: () => { dlg.remove(); go.trade() },
   }), tabs, pane, el('p', `Upgrades spend earned cash first. Review the player transfer amount and fee before sending.`, 'muted'))
   const deposit = el('div', '', 'wallet-deposit')
-  deposit.append(el('p', 'Checking top-ups…', 'muted'))
-  void (async () => {
-    // Never block the panel: the Privy SDK is only loaded for a signed-in player, and every await has a timeout.
+  const showLegacyDeposit = async () => {
+    const heading = el('p', 'USDC on Base Mainnet · tagged deposit', 'wx-sub')
+    deposit.replaceChildren(heading, el('p', 'Play credits have no cash value or withdrawals.', 'muted'))
+    const status = el('p', 'Checking deposit availability…', 'muted'); status.setAttribute('role', 'status'); deposit.append(status)
+    // Resolve a signed-in session only when a player opens this legacy deposit screen.
     const within = <T,>(p: Promise<T>, ms: number, fallback: T) => Promise.race([p, new Promise<T>((r) => setTimeout(() => r(fallback), ms))])
-    await new Promise((r) => setTimeout(r, 0))
-    let token: string | null = null
-    if (localStorage.getItem('gd.privy.userId') || localStorage.getItem('gd.privy.username')) {
-      token = await within(import('./login.ts').then((m) => m.accessToken()).catch(() => null), 4000, null)
-    }
+    const token = (localStorage.getItem('gd.privy.userId') || localStorage.getItem('gd.privy.username'))
+      ? await within(import('./login.ts').then((m) => m.accessToken()).catch(() => null), 4000, null) : null
+    if (!token) { status.textContent = 'Sign in before using a tagged deposit.'; return }
     let info: { configured?: boolean; depositAddress?: string | null; wallet?: { deposit_tag: string; balance: number } } = {}
     try {
-      const ctrl = new AbortController()
-      const t = setTimeout(() => ctrl.abort(), 5000)
-      info = await (await fetch('/api/wallet', { signal: ctrl.signal, headers: token ? { authorization: `Bearer ${token}` } : {} })).json()
-      clearTimeout(t)
+      const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 5000)
+      try {
+        const r = await fetch('/api/wallet', { signal: ctrl.signal, headers: { authorization: `Bearer ${token}` }, cache: 'no-store' })
+        if (r.status === 401) { status.textContent = 'Sign in again to use a tagged deposit.'; return }
+        if (r.ok) info = await r.json()
+      } finally { clearTimeout(timer) }
     } catch { /* offline, disabled or slow */ }
-    deposit.replaceChildren()
-    if (!info.depositAddress) {
-      deposit.append(el('p', 'Top-ups are coming soon.', 'muted'))
-      return
-    }
-    if (!info.wallet) {
-      deposit.append(el('p', 'Sign in to get your personal deposit tag.', 'muted'))
+    if (!info.configured || !info.depositAddress || !isAddr(info.depositAddress) || !/^\d{6}$/.test(info.wallet?.deposit_tag ?? '')) {
+      status.textContent = 'Tagged deposits are unavailable. Do not send funds.'
       return
     }
     track('topup_attempt', { shown: true })
+    status.remove()
     deposit.append(
-      el('p', 'Top up with USDC on Base', 'wallet-ingame'),
+      el('p', 'This option sends real native USDC on Base Mainnet. Never send ETH or use another network here.', 'muted'),
       qrNode(info.depositAddress),
       el('p', info.depositAddress, 'wallet-addr'),
-      el('p', `End the amount with your tag: e.g. 10.${info.wallet.deposit_tag} USDC. Credits land within a day.`, 'muted'),
+      el('p', `End the amount with your tag: e.g. 10.${info.wallet!.deposit_tag} USDC. This is a tagged deposit, not the Base wallet checkout.`, 'muted'),
     )
-  })()
+  }
   const linkToggle = el('button', 'Link an external wallet (optional)', 'ghost')
   body.hidden = true
   linkToggle.onclick = () => { body.hidden = !body.hidden }

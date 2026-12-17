@@ -1,6 +1,9 @@
 // Look and feel of the top-up sheet only: chain logos, step headings, the "How this works" fold and the
 // waiting / credited / refunded status pill. Nothing here touches payments, amounts, fees or addresses.
 
+import { breakdown, FEE_BPS } from './grindConfig.ts'
+import './topupPresentation.css'
+
 export type ChainId = 'base' | 'near' | 'solana' | 'any'
 
 // Small round badges drawn inline (no image requests). Fixed strings, never player text.
@@ -73,6 +76,34 @@ export function chainCard(id: ChainId, name: string, sub: string, badge = ''): H
   return b
 }
 
+/** Compact network badge remains visible even when this is the only payment network. */
+export function paymentNetwork(id: ChainId, name: string, sub: string): HTMLElement {
+  const node = document.createElement('div')
+  node.className = 'tp-network'
+  const copy = document.createElement('div'), label = document.createElement('strong'), detail = document.createElement('small')
+  label.textContent = name; detail.textContent = sub
+  copy.append(label, detail); node.append(logo(id), copy)
+  return node
+}
+
+/** Render the same fee/credit math used in settlement. Never describe credits as real money. */
+export function showTopupQuote(table: HTMLDListElement, paid: string, amount: bigint, estimate = false): void {
+  const usd = (n: bigint) => (Number(n) / 1e6).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+  const b = breakdown(amount)
+  const prefix = estimate ? '≈ ' : ''
+  const row = (key: string, value: string, emphasis = false) => {
+    const term = document.createElement('dt'), detail = document.createElement('dd')
+    term.textContent = key; detail.textContent = value
+    if (emphasis) term.className = detail.className = 'topup-get'
+    return [term, detail]
+  }
+  table.replaceChildren(
+    ...row('You pay', paid),
+    ...row(`Top-up fee (${Number(FEE_BPS) / 100}%)`, `${prefix}$${usd(b.fee)} USD`),
+    ...row('Play credits added', prefix + usd(b.credit), true),
+  )
+}
+
 /** Puts the long explanation behind a small "How this works" fold. `body` is the existing paragraph, kept as is. */
 export function howItWorks(body: HTMLElement, summary = 'How this works'): HTMLDetailsElement {
   const d = document.createElement('details')
@@ -96,7 +127,7 @@ export function hint(text: string): HTMLParagraphElement {
 export function watchStatus(p: HTMLElement): void {
   const mark = () => {
     const t = (p.textContent ?? '').trim()
-    p.dataset.state = !t ? '' : /^credited/i.test(t) ? 'ok' : /refund/i.test(t) ? 'refund' : /expired|ended|not credited|not seen|still not|cancel|fail|reject|enter |could not|no near|install|network|not switched/i.test(t) && !/still watching/i.test(t) ? 'warn' : 'wait'
+    p.dataset.state = !t ? '' : /^credited/i.test(t) ? 'ok' : /refund/i.test(t) ? 'refund' : /expired|ended|unavailable|cannot verify|not credited|not seen|still not|cancel|fail|reject|enter |could not|no near|install|network|not switched/i.test(t) && !/still watching/i.test(t) ? 'warn' : 'wait'
   }
   new MutationObserver(mark).observe(p, { childList: true, characterData: true, subtree: true })
   mark()

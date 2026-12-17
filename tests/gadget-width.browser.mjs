@@ -1,5 +1,6 @@
 // CHROMIUM_PATH=/path/to/chromium BASELINE_DIR=/built/revision CAPTURE_DIR=/dir node tests/gadget-width.browser.mjs
 // Both desktop sizes reuse one real 3D city; mobile checks the overhead fallback at 390px.
+// FORCE_OVERHEAD=1 checks layout/geometry in browsers with no GPU, or when GPU resources are constrained.
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { createRequire } from 'node:module'
@@ -31,6 +32,7 @@ const geometry = locator => locator.evaluate(el=>{
 
 async function run(server,desktop,phase) {
   const origin='http://127.0.0.1:'+server.httpServer.address().port
+  const expectWebgl=desktop&&process.env.FORCE_OVERHEAD!=='1'
   const cases=desktop?widths:[[390,844,'dark']]
   const [[width,height,theme]]=cases
   const ctx=await browser.newContext({viewport:{width,height},isMobile:!desktop,hasTouch:!desktop,
@@ -44,16 +46,16 @@ async function run(server,desktop,phase) {
   const page=await ctx.newPage(),errors=[]
   page.on('pageerror',e=>errors.push(e.message))
   page.setDefaultTimeout(desktop?65000:15000)
-  await page.addInitScript(({key,save,desktop,theme})=>{
+  await page.addInitScript(({key,save,expectWebgl,theme})=>{
     localStorage.setItem(key,JSON.stringify(save))
     localStorage.setItem('gd.lite','on')
     localStorage.setItem('gd.ui',theme)
     localStorage.setItem('gd.voices','off')
-    if(!desktop){
+    if(!expectWebgl){
       const getContext=HTMLCanvasElement.prototype.getContext
       HTMLCanvasElement.prototype.getContext=function(type,...args){return type.startsWith('webgl')?null:getContext.call(this,type,...args)}
     }
-  },{key:SAVE_KEY,save:{...createSave(new Date(),{graphics:'low'}),seenIntro:true,ledger:240},desktop,theme})
+  },{key:SAVE_KEY,save:{...createSave(new Date(),{graphics:'low'}),seenIntro:true,ledger:240},expectWebgl,theme})
   const click=loc=>desktop?loc.click():loc.tap()
   const shop=page.locator('#sheet > .bt-shop')
   const gadgets=page.locator('#sheet > .sheet-card').filter({has:page.getByRole('heading',{name:'Gadgets',exact:true})})
@@ -64,11 +66,12 @@ async function run(server,desktop,phase) {
     await click(page.getByRole('button',{name:/18\+.*Full city/}))
     await page.locator('#menu').waitFor({state:'hidden'})
     const webgl=await page.evaluate(()=>!document.body.classList.contains('flat')&&!!document.querySelector('#view')?.getContext('webgl2'))
-    assert.equal(webgl,desktop)
+    assert.equal(webgl,expectWebgl)
     const nav=page.locator('#nav-boutique')
     if(!await nav.isVisible())await click(page.locator('#rail-toggle'))
     await click(nav)
     await shop.waitFor()
+    console.log(phase,webgl?'WebGL 2 Boutique':'Overhead Boutique','opened')
     for(const [width,height,theme] of cases) {
       await page.setViewportSize({width,height})
       await page.evaluate(theme=>{document.documentElement.dataset.ui=theme},theme)
@@ -79,7 +82,10 @@ async function run(server,desktop,phase) {
       const liabilities=await geometry(shop)
       await click(shop.getByRole('button',{name:'Gadgets',exact:true}))
       await gadgets.waitFor()
-      await gadgets.locator('.gadget-portrait[data-gadget=scout] img').evaluate(img=>img.decode())
+      const scout=gadgets.locator('.gadget-portrait[data-gadget=scout] img')
+      await scout.scrollIntoViewIfNeeded()
+      await page.waitForFunction(()=>document.querySelector('.gadget-portrait[data-gadget=scout] img')?.naturalWidth===640)
+      await gadgets.evaluate(el=>{el.scrollTop=0})
       const layout=await geometry(gadgets)
       assert.deepEqual(await gadgets.locator('.gadget-head b').allTextContents(),catalog.map(x=>x.label))
       assert.deepEqual(await gadgets.locator('.gadget-head small').allTextContents(),catalog.map(x=>money(x.price)))
@@ -89,6 +95,7 @@ async function run(server,desktop,phase) {
       assert.ok(layout.pictures.every(([,,w,h])=>Math.abs(w/h-2)<0.02))
       const cols=new Set(layout.items.slice(0,3).map(([x])=>x)).size
       assert.equal(cols,desktop&&phase==='after'?3:1)
+      console.log(phase,width,'Boutique clothes / liabilities / gadgets:',shirt.sheet[2],liabilities.sheet[2],layout.sheet[2],'px;',cols,'columns')
       if(desktop&&phase==='after'){
         assert.equal(layout.sheet[2],shirt.sheet[2])
         assert.equal(layout.sheet[2],liabilities.sheet[2])
@@ -113,8 +120,8 @@ async function run(server,desktop,phase) {
   }finally{await ctx.close()}
 }
 try{
-  const pre=before?[...await run(before,true,'before'),...await run(before,false,'before')]:null
   const result=[...await run(after,true,'after'),...await run(after,false,'after')]
+  const pre=before?[...await run(before,true,'before'),...await run(before,false,'before')]:null
   if(pre){
     const normalize = ({x,sheet,heading,items,pictures,buttons,categories,overflow}) => {
       const top=sheet[1]
@@ -126,7 +133,7 @@ try{
   }
   const report=xs=>xs?.map(({layout,...x})=>x)
   console.log(JSON.stringify({before:report(pre),after:report(result)},null,2))
-  console.log('PASS: 1440/1024 WebGL 2 desktop Boutique parity, three-column catalog, sticky header; unchanged 390px mobile fallback.')
+  console.log('PASS: 1440/1024 desktop Boutique parity, three-column catalog, sticky header; 390px mobile fallback.')
 }finally{
   await browser.close()
   for(const x of [before,after])if(x){x.httpServer.closeAllConnections();await new Promise(resolve=>x.httpServer.close(resolve))}

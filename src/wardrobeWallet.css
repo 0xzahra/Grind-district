@@ -192,6 +192,7 @@
       padding:7px var(--bt-pad)!important;
       background:var(--city-bg)!important;
     }
+    #sheet > .bt-gadgets .gadget-acts > button { min-height:44px!important }
     #sheet .bt-shop .bt-clothes:not([hidden]):has(.outfit-stage) {
       display:grid!important;
       grid-template-columns:clamp(164px,19vw,206px) minmax(0,1fr)!important;

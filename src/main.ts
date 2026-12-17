@@ -1618,7 +1618,7 @@ const apiAgents = createRemoteAgents(scene)
     if (nearChip) chips.push(nearChip)
     if (chips.length) idRow.append(...chips)
     else idRow.append(el('small', `Wallet ID ${save.username ? '@' + save.username : 'guest'}`))
-    idRow.append(el('span', 'USD', 'wal-cur'))
+    idRow.append(el('span', 'PLAY', 'wal-cur'))
     const split = el('p', '', 'cc-split wal-split')
     const paintSplit = () => { const b = balanceSplit(); split.replaceChildren(); for (const [k, v] of [['Earned in the city', b.earned], ['Topped up', b.toppedUp]] as const) { const c = el('span'); c.append(el('small', k), el('b', hideBal ? '$ ••••' : `$${v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`)); split.append(c) } }
     paintSplit()
@@ -1639,7 +1639,11 @@ const apiAgents = createRemoteAgents(scene)
     topBtn.onclick = () => {
       topBtn.disabled = true; topBtn.textContent = 'Opening…'
       // The chunk can 404 if the site was redeployed after this tab loaded: say so and offer a reload instead of failing silently.
-      topupModule().then((m) => { topBtn.remove(); m.renderTopup(topSlot, credited) }).catch(() => {
+      topupModule().then((m) => {
+        if (!topSlot.isConnected) return
+        topBtn.remove(); m.renderTopup(topSlot, credited)
+        topSlot.scrollIntoView({ behavior: 'auto', block: 'start' })
+      }).catch(() => {
         topBtn.remove()
         const fix = el('button', 'Reload to top up', 'topup-go'); fix.type = 'button'; fix.onclick = () => location.reload()
         topSlot.replaceChildren(el('p', 'The game was updated since you opened it. Reload to load the top-up.', 'cc-muted'), fix)
@@ -1655,7 +1659,10 @@ const apiAgents = createRemoteAgents(scene)
     // play money only; authentication, balance and review checks stay there.
     const cash = (mode: 'send' | 'request' | 'receive') => () => void import('./cash.ts').then((c) => c.openCashHub(mode))
     const keys = walletQuickKeys({
-      topup: () => { topBtn.click(); window.setTimeout(() => topSlot.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 300) },
+      topup: () => {
+        if (!topSlot.hasChildNodes()) topBtn.click()
+        else topSlot.scrollIntoView({ behavior: 'auto', block: 'start' })
+      },
       send: cash('send'), request: cash('request'), receive: cash('receive'),
       shop: go(() => ui.open('boutique')),
       trade: go(() => ui.open('trade')),

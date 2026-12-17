@@ -1,5 +1,5 @@
 // Automatic top-up: pick amount → Pay in wallet → server detects & credits. No copy/paste of address or hash.
-import { GRIND_TREASURY_VAULT, BASE_USDC, breakdown, ethToUsdMicro } from './grindConfig.ts'
+import { GRIND_TREASURY_VAULT, BASE_USDC, ethToUsdMicro } from './grindConfig.ts'
 import { applyTopup } from './state.ts'
 import { nearTopupOn, renderNearTopup, NEAR_TOPUP_NET } from './topupNear.ts'
 import { NEAR_ENABLED } from './nearGate.ts'
@@ -7,7 +7,7 @@ import { ethPrice } from './topupPrice.ts'
 import { railOn, renderRailTopup } from './topupRails.ts'
 import { gameWalletAddress, payUsdcFromGameWallet, checkGameWalletUsdc, WalletNotSent, GAS_SPONSOR } from './privyWallet.ts'
 import { track, flushTracking } from './track.ts'
-import { chainCard, coinChip, step, howItWorks, hint, watchStatus } from './topupUi.ts'
+import { chainCard, coinChip, step, howItWorks, hint, watchStatus, paymentNetwork, showTopupQuote } from './topupUi.ts'
 /** Custom top-up range (mirrors api/_topupAuto.ts MIN_USDC / MAX_USDC). Default stays 5 USDC. */
 const MIN_USDC = 1
 const MAX_USDC = 1000
@@ -79,17 +79,18 @@ export function renderTopup(root: HTMLElement, onCredited: () => void, opts: { d
   const usdcOk = () => Number.isFinite(dollars) && dollars >= MIN_USDC && dollars <= MAX_USDC && Math.abs(dollars * 100 - Math.round(dollars * 100)) < 1e-6
   let milliEth = 1
   let price = 0n
+  let priceFailed = false
   let busy = false
   let pollTimer: ReturnType<typeof setInterval> | null = null
   let currentOrder: Order | null = null
 
   const box = el('div', '', 'topup')
   const tabs = el('div', '', 'tp-chains')
-  tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Where do you hold your money?')
-  const tBase = chainCard('base', 'Base', 'USDC or ETH') as HTMLButtonElement
-  const tUsdc = coinChip('USDC', 'Dollar coin', true)
-  const tEth = coinChip('ETH', 'Ether')
-  const tNear = chainCard('near', 'NEAR', 'NEAR coin', NEAR_TOPUP_NET === 'testnet' ? 'test' : '')
+  tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Payment network')
+  const tBase = chainCard('base', 'Base', 'Mainnet · USDC or ETH')
+  const tUsdc = coinChip('USDC', 'Native on Base', true)
+  const tEth = coinChip('ETH', 'Native on Base')
+  const tNear = chainCard('near', 'NEAR', NEAR_TOPUP_NET === 'testnet' ? 'Testnet · NEAR' : 'Mainnet · NEAR', NEAR_TOPUP_NET === 'testnet' ? 'test' : '')
   // During the NEAR hackathon judging (results by 18 Nov) the top-up is NEAR only; USDC and ETH on Base come back
   // on their own on 19 Nov 00:00 UTC. If NEAR top-ups are not switched on, Base stays, so there is always a top-up.
   const baseHidden = nearTopupOn() && Date.now() < Date.parse('2026-11-19T00:00:00Z')
@@ -97,17 +98,18 @@ export function renderTopup(root: HTMLElement, onCredited: () => void, opts: { d
   if (NEAR_ENABLED && nearTopupOn()) tabs.append(tNear)
   // Optional rails: hidden unless switched on at build time (VITE_TOPUP_RAILS) or by a tester flag.
   const tSol = chainCard('solana', 'Solana', 'USDC or SOL')
-  const tAny = chainCard('any', 'Other chains', 'Pay with any coin')
+  const tAny = chainCard('any', 'Other chains', 'Supported assets · NEAR Intents')
   if (railOn('solana')) tabs.append(tSol)
   if (NEAR_ENABLED && railOn('intents')) tabs.append(tAny)
   // One chain only (today's default): no picker to confuse anyone, the steps start at "Pick a coin".
-  const chainStep = step('Where do you hold your money?', 'Pick the network your wallet is on.')
+  const chainStep = step('Payment network', 'Pick the network your wallet is on.')
   chainStep.classList.add('tp-chains-step')
   const oneChain = tabs.children.length < 2
   chainStep.hidden = tabs.hidden = oneChain
   const coinRow = el('div', '', 'tp-coins')
   coinRow.append(tUsdc, tEth)
-  const amtLabel = step('How much?', 'Pick an amount or type your own.')
+  const amountNote = el('p', '', 'tp-amount-note')
+  const amtLabel = step('Amount to pay')
   const presets = el('div', '', 'topup-presets')
   const table = el('dl', '', 'topup-break')
   const pay = el('button', 'Pay with wallet', 'topup-go') as HTMLButtonElement
@@ -120,29 +122,43 @@ export function renderTopup(root: HTMLElement, onCredited: () => void, opts: { d
   custom.setAttribute('aria-label', 'Custom USDC amount')
   custom.placeholder = 'Other amount'
   const customWrap = el('label', '', 'tp-money')
-  customWrap.append(el('span', '$'), custom)
+  customWrap.append(el('span', 'Custom'), custom, el('span', 'USDC'))
   const status = el('p', '', 'topup-status')
   status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite')
   watchStatus(status)
-  // The server credits Base top-ups through the ledger operator; while it is not configured, paying is switched off
-  // and the sheet says so (the server refuses new orders too).
-  let operatorOff = false
-  void fetch('/api/topup-confirm?operator=1').then((r) => r.json()).then((j: { configured?: boolean }) => {
-    if (j.configured !== false) return
-    operatorOff = true
-    paint()
-    status.textContent = 'Top-ups are paused: operator not configured.'
-  }).catch(() => { /* the server still refuses when it is not configured */ })
-  const fine = el('p', 'Pays the Grind District treasury on Base automatically. In-game $ is a game balance, not withdrawable. No address or hash to copy.', 'cc-muted')
-  const baseBox = el('div', '', 'topup-base')
-  baseBox.append(step('Pick a coin'), coinRow, amtLabel, presets, customWrap, table, step('Pay'), pay, payGame, hint('Pay in your wallet. We credit you the moment it lands.'), status, howItWorks(fine))
+  // An HTTP error or unknown reply is not proof that the Base operator can settle a payment.
+  const availability = el('p', '', 'topup-status tp-availability')
+  availability.setAttribute('role', 'status')
+  watchStatus(availability)
+  let operator: 'checking' | 'on' | 'off' = 'checking'
+  const check = async () => {
+    operator = 'checking'; paint()
+    const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 5000)
+    try {
+      const r = await fetch('/api/topup-confirm?operator=1', { cache: 'no-store', signal: ctrl.signal })
+      const info = r.ok ? (await r.json()) as { configured?: boolean } : null
+      operator = info?.configured === true ? 'on' : 'off'
+    } catch { operator = 'off' }
+    finally { clearTimeout(timer); paint() }
+  }
+  const retry = el('button', 'Check again', 'ghost tp-retry'); retry.type = 'button'
+  retry.onclick = () => { if (operator === 'off') void check() }
+  const fine = el('p', 'Only approve payments through this screen. Confirm Base in your wallet. There is no deposit address or transaction hash to copy.', 'cc-muted')
+  const baseBox = el('div', '', 'topup-base tp-base-quote')
+  const availabilityRow = el('div', '', 'tp-availability-row'); availabilityRow.append(availability, retry)
+  const input = el('div', '', 'tp-input')
+  input.append(step('Payment asset'), coinRow, amtLabel, presets, customWrap, amountNote)
+  const receipt = el('div', '', 'tp-receipt')
+  const quoteInfo = hint('')
+  receipt.append(step('Review top-up'), table, quoteInfo, pay, payGame, status, howItWorks(fine))
+  baseBox.append(paymentNetwork('base', 'Base Mainnet', 'Real crypto payment · in-game credit only'), availabilityRow, input, receipt)
   box.append(chainStep, tabs, baseBox)
   root.append(box)
   // NEAR mainnet panel: built only when the NEAR receiver is configured at build time.
   const nearPanel = NEAR_ENABLED && nearTopupOn() ? renderNearTopup(box, () => onCredited(), opts) : null
   nearPanel?.show(false)
-  const solPanel = railOn('solana') ? renderRailTopup(box, 'solana', () => onCredited()) : null
-  const anyPanel = NEAR_ENABLED && railOn('intents') ? renderRailTopup(box, 'intents', () => onCredited()) : null
+  const solPanel = railOn('solana') ? renderRailTopup(box, 'solana', () => onCredited(), opts) : null
+  const anyPanel = NEAR_ENABLED && railOn('intents') ? renderRailTopup(box, 'intents', () => onCredited(), opts) : null
 
   const stopPoll = () => { if (pollTimer) { clearInterval(pollTimer); pollTimer = null } }
 
@@ -153,7 +169,10 @@ export function renderTopup(root: HTMLElement, onCredited: () => void, opts: { d
       const b = el('button', '', '') as HTMLButtonElement
       b.type = 'button'
       b.textContent = asset === 'USDC' ? `$${n}` : `${(n / 1000).toFixed(3).replace(/0+$/, '').replace(/\.$/, '')} ETH`
-      b.className = (asset === 'USDC' ? dollars === n : milliEth === n) ? 'on' : ''
+      const selected = asset === 'USDC' ? dollars === n : milliEth === n
+      b.className = selected ? 'on' : ''
+      b.setAttribute('aria-pressed', String(selected))
+      b.disabled = busy
       b.onclick = () => { if (asset === 'USDC') { dollars = n; custom.value = String(n) } else milliEth = n; paint() }
       presets.append(b)
     }
@@ -176,25 +195,26 @@ export function renderTopup(root: HTMLElement, onCredited: () => void, opts: { d
     paintPresets()
     table.replaceChildren()
     const ex = asset === 'USDC' ? (usdcOk() ? BigInt(Math.round(dollars * 100)) * 10_000n : 0n) : price ? ethToUsdMicro(BigInt(milliEth) * 10n ** 15n, price) : 0n
+    const isUsdc = asset === 'USDC'
+    amountNote.textContent = isUsdc ? `Minimum ${MIN_USDC} USDC · Maximum ${MAX_USDC.toLocaleString('en-US')} USDC` : 'Minimum preset: 0.001 ETH'
+    quoteInfo.textContent = isUsdc
+      ? 'Play credits have no cash value and cannot be withdrawn. Your wallet shows any network fee separately.'
+      : 'Estimated credit uses the current ETH/USD price. Final credit uses the price at confirmation. No withdrawals.'
     if (ex) {
-      const b = breakdown(ex)
-      table.append(
-        el('dt', asset === 'USDC' ? `$${dollars.toFixed(2).replace(/\.00$/, '')}` : `${(milliEth / 1000).toFixed(3)} ETH`),
-        el('dd', usd(ex)),
-        el('dt', '2% fee'),
-        el('dd', usd(b.fee)),
-        el('dt', 'You receive', 'topup-get'),
-        el('dd', usd(b.credit), 'topup-get'),
-      )
+      showTopupQuote(table, isUsdc ? `${dollars.toFixed(2)} USDC` : `${(milliEth / 1000).toFixed(3)} ETH (≈ ${usd(ex)} USD)`, ex, !isUsdc)
     } else if (asset === 'ETH') {
-      table.append(el('dt', 'ETH price'), el('dd', 'Loading…'))
+      table.append(el('dt', 'ETH price'), el('dd', priceFailed ? 'Unavailable' : 'Loading…'))
     } else {
       table.append(el('dt', `Enter ${MIN_USDC} to ${MAX_USDC} USDC`), el('dd', ''))
     }
-    custom.hidden = customWrap.hidden = asset !== 'USDC'
-    payGame.hidden = asset !== 'USDC' || !gameWalletAddress()
-    payGame.disabled = busy || operatorOff || !!opts.demo || !usdcOk()
-    pay.disabled = busy || operatorOff || !!opts.demo || (asset === 'USDC' && !usdcOk())
+    custom.hidden = customWrap.hidden = !isUsdc
+    custom.disabled = tUsdc.disabled = tEth.disabled = busy
+    availability.textContent = opts.demo ? 'Preview only. Payments are off.' : operator === 'checking' ? 'Checking Base top-up availability…' : operator === 'off' ? 'Base top-ups unavailable right now. Do not send funds.' : ''
+    availabilityRow.hidden = !opts.demo && operator === 'on'
+    retry.hidden = !!opts.demo || operator !== 'off'
+    payGame.hidden = !isUsdc || !gameWalletAddress()
+    payGame.disabled = busy || operator !== 'on' || !!opts.demo || !usdcOk()
+    pay.disabled = busy || operator !== 'on' || !!opts.demo || (isUsdc ? !usdcOk() : !price)
     pay.textContent = busy ? 'Working…' : currentOrder?.status === 'waiting' ? `Waiting for ${currentOrder.amountLabel}…` : 'Pay with wallet'
   }
 
@@ -245,6 +265,7 @@ export function renderTopup(root: HTMLElement, onCredited: () => void, opts: { d
   }
 
   const payNow = async (source: 'external' | 'game' = 'external') => {
+    if (busy || operator !== 'on' || opts.demo || (asset !== 'USDC' && (asset !== 'ETH' || !price))) return
     if (asset === 'USDC' && !usdcOk()) { status.textContent = `Enter between ${MIN_USDC} and ${MAX_USDC} USDC (up to 2 decimals).`; return }
     if (source === 'game' && asset !== 'USDC') return
     busy = true
@@ -320,8 +341,8 @@ export function renderTopup(root: HTMLElement, onCredited: () => void, opts: { d
   }
 
   tBase.onclick = () => { if (!busy && asset !== 'USDC' && asset !== 'ETH') { asset = 'USDC'; paint() } }
-  tUsdc.onclick = () => { asset = 'USDC'; paint() }
-  tEth.onclick = () => { asset = 'ETH'; paint() }
+  tUsdc.onclick = () => { if (!busy) { asset = 'USDC'; paint() } }
+  tEth.onclick = () => { if (!busy) { asset = 'ETH'; paint() } }
   tNear.onclick = () => { if (!busy) { asset = 'NEAR'; paint() } }
   tSol.onclick = () => { if (!busy) { asset = 'SOLANA'; paint() } }
   tAny.onclick = () => { if (!busy) { asset = 'ANY'; paint() } }
@@ -329,8 +350,9 @@ export function renderTopup(root: HTMLElement, onCredited: () => void, opts: { d
   payGame.onclick = () => { if (!opts.demo) void payNow('game') }
   custom.oninput = () => { const v = Number(custom.value); dollars = Number.isFinite(v) ? v : 0; paint() }
   if (GAS_SPONSOR) fine.textContent += ' Game wallet gas is covered by Grind District while the monthly allowance lasts.'
-  ethPrice().then((p) => { price = p; paint() }).catch(() => { /* USDC still works */ })
+  ethPrice().then((p) => { price = p; priceFailed = p <= 0n; paint() }).catch(() => { priceFailed = true; paint() })
   paint()
+  if (!opts.demo && !baseHidden) void check()
   // Players who signed in with a NEAR wallet start on the NEAR tab (only when NEAR top-ups are switched on), and
   // everyone does while Base is hidden.
   try { if (nearPanel && (baseHidden || localStorage.getItem('gd.near.account'))) { asset = 'NEAR'; paint() } } catch { /* private mode */ }

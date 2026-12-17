@@ -12,10 +12,11 @@
   width:100%;height:100%!important;overflow:hidden;border:0;border-radius:0!important;box-shadow:none;
 }
 
-
 /* This wrapper has no layout box on phones: existing card spacing and artwork
-   continue to be controlled by the single-column shop body. */
+   continue to be controlled by the single-column shop body. Keep the shared
+   .stack sibling spacing on cards now that they sit inside a shelf. */
 .gadget-shelf { display:contents }
+#sheet .gadget-shelf > .gadget-card { margin-top:8px }
 
 @media (min-width:821px) and (hover:hover) and (pointer:fine) {
   #sheet > .bt-gadgets .gadget-shelf {
@@ -28,5 +29,4 @@
     margin:0;
     grid-template-rows:auto auto 1fr auto;
   }
-  #sheet > .bt-gadgets .gadget-acts button { min-height:44px }
 }

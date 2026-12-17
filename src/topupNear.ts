@@ -2,8 +2,7 @@
 // account: a .testnet account means NEAR testnet (free test NEAR, for testing the game). The player connects a NEAR wallet, sends NEAR to the Grind District account, and the server
 // checks the payment on NEAR before crediting in-game $ (2% fee, same as Base). Nothing is withdrawable.
 import { applyTopup } from './state.ts'
-import { breakdown } from './grindConfig.ts'
-import { step, coinChip, howItWorks, hint, watchStatus } from './topupUi.ts'
+import { step, coinChip, howItWorks, hint, watchStatus, paymentNetwork, showTopupQuote } from './topupUi.ts'
 
 export const NEAR_TOPUP_ACCOUNT: string = (import.meta.env.VITE_NEAR_TOPUP_ACCOUNT as string | undefined)?.trim() ?? ''
 export const nearTopupOn = () => /^[a-z0-9._-]{2,64}$/.test(NEAR_TOPUP_ACCOUNT)
@@ -12,7 +11,6 @@ const ACCOUNT_KEY = 'gd.topup.near'
 const isAccount = (a: string) => /^(([a-z\d]+[-_])*[a-z\d]+\.)*([a-z\d]+[-_])*[a-z\d]+$/.test(a) && a.length >= 2 && a.length <= 64
 const savedAccount = () => { try { const s = localStorage.getItem(ACCOUNT_KEY) ?? ''; return isAccount(s) ? s : '' } catch { return '' } }
 const PRESETS = [1, 5, 10, 25]
-const usd = (micro: bigint) => `$${(Number(micro) / 1e6).toFixed(2)}`
 
 /** Same maths as the server: yocto * price(8 dp) / 1e26 = micro-dollars. */
 export const nearUsdMicro = (near: number, price8: bigint) => (BigInt(Math.round(near * 100)) * 10n ** 22n * price8) / 10n ** 26n
@@ -54,6 +52,7 @@ export function renderNearTopup(root: HTMLElement, onCredited: () => void, opts:
   const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = '') => { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n }
   let near = 5
   let price = 0n
+  let priceFailed = false
   let busy = false
   let timer: ReturnType<typeof setInterval> | null = null
   const box = el('div', '', 'topup-near')
@@ -62,11 +61,12 @@ export function renderNearTopup(root: HTMLElement, onCredited: () => void, opts:
   const pay = el('button', 'Pay with NEAR wallet', 'topup-go') as HTMLButtonElement
   pay.type = 'button'
   const status = el('p', '', 'topup-status')
-  const fine = el('p', `Sends NEAR on NEAR ${NEAR_TOPUP_NET} to ${NEAR_TOPUP_ACCOUNT}, the Grind District account.${NEAR_TOPUP_NET === 'testnet' ? ' Testnet NEAR is free test money with no value: this top-up is for trying the game.' : ''} You pay the tiny NEAR network fee. In-game $ is a game balance, not withdrawable.`, 'cc-muted')
+  const fine = el('p', `Use the NEAR ${NEAR_TOPUP_NET} shown above; the connected wallet previews its network fee. Play credits have no cash value and cannot be withdrawn.`, 'cc-muted')
   watchStatus(status)
   status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite')
   const nearCoin = el('div', '', 'tp-coins'); nearCoin.append(coinChip('NEAR', NEAR_TOPUP_NET === 'testnet' ? 'Test coin' : 'NEAR coin', true))
-  box.append(step('Pick a coin'), nearCoin, step('How much?', 'Pick an amount.'), presets, table, step('Pay'), pay, hint(NEAR_TOPUP_NET === 'testnet' ? 'Test NEAR is free play money with no real value. Approve in your NEAR wallet and we credit you.' : 'Approve in your NEAR wallet. We credit you the moment it lands.'), status, howItWorks(fine))
+  const network = NEAR_TOPUP_NET === 'testnet' ? 'Testnet' : 'Mainnet'
+  box.append(paymentNetwork('near', `NEAR · ${network}`, NEAR_TOPUP_NET === 'testnet' ? 'Free test NEAR · no real funds' : 'Real NEAR payment · in-game credit only'), step('Payment asset'), nearCoin, step('Amount to pay', 'Minimum preset: 1 NEAR'), presets, table, pay, hint('Estimated credit. Play credits have no cash value and cannot be withdrawn.'), status, howItWorks(fine))
   root.append(box)
   const stop = () => { if (timer) { clearInterval(timer); timer = null } }
 
@@ -75,16 +75,16 @@ export function renderNearTopup(root: HTMLElement, onCredited: () => void, opts:
     for (const n of PRESETS) {
       const b = el('button', `${n} NEAR`, near === n ? 'on' : '') as HTMLButtonElement
       b.type = 'button'
-      b.onclick = () => { near = n; paint() }
+      b.disabled = busy
+      b.onclick = () => { if (!busy) { near = n; paint() } }
       presets.append(b)
     }
     table.replaceChildren()
     if (price) {
       const ex = nearUsdMicro(near, price)
-      const b = breakdown(ex)
-      table.append(el('dt', `${near} NEAR`), el('dd', `≈ ${usd(ex)}`), el('dt', '2% fee'), el('dd', usd(b.fee)), el('dt', 'You receive', 'topup-get'), el('dd', `≈ ${usd(b.credit)}`, 'topup-get'))
-    } else table.append(el('dt', 'NEAR price'), el('dd', 'Loading…'))
-    pay.disabled = busy || !!opts.demo
+      showTopupQuote(table, `${near} NEAR`, ex, true)
+    } else table.append(el('dt', 'NEAR price'), el('dd', priceFailed ? 'Top-ups unavailable' : 'Loading…'))
+    pay.disabled = busy || !price || !!opts.demo
     pay.textContent = busy ? 'Working…' : 'Pay with NEAR wallet'
   }
 
@@ -117,6 +117,7 @@ export function renderNearTopup(root: HTMLElement, onCredited: () => void, opts:
   }
 
   const payNow = async () => {
+    if (busy || !price || opts.demo) return
     busy = true
     paint()
     let orderId = ''
@@ -157,7 +158,11 @@ export function renderNearTopup(root: HTMLElement, onCredited: () => void, opts:
   }
 
   pay.onclick = () => { if (!opts.demo && !busy) void payNow() }
-  fetch('/api/topup-confirm?near=-price').then((r) => r.json()).then((j: { price8?: string }) => { if (j.price8) { price = BigInt(j.price8); paint() } }).catch(() => { /* price shows Loading */ })
+  if (!opts.demo) void fetch('/api/topup-confirm?near=-price', { cache: 'no-store' }).then(async (r) => {
+    const j = r.ok ? await r.json() as { price8?: string; receiver?: string } : null
+    if (j?.receiver === NEAR_TOPUP_ACCOUNT && j.price8 && /^\d+$/.test(j.price8)) price = BigInt(j.price8)
+    priceFailed = price <= 0n; paint()
+  }).catch(() => { priceFailed = true; paint() })
   paint()
   const obs = new MutationObserver(() => { if (!root.contains(box)) { stop(); obs.disconnect() } })
   obs.observe(root, { childList: true, subtree: true })
