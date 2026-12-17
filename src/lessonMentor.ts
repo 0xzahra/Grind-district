@@ -12,7 +12,7 @@ type Stage = 'watch' | 'retry' | 'check' | 'end'
 // Keep guidance relevant to the topic even when the course follows the
 // direct quiz route. This mapping selects examples, not completion rules.
 const examples: Record<string, Practical> = {
-  internet: 'agents', webEras: 'agents', building: 'agents', apps: 'agents',
+  webEras: 'agents', building: 'agents', apps: 'agents',
   money: 'p2pSharks', stables: 'p2pSharks', records: 'p2pSharks', swapFees: 'p2pSharks',
   redFlags: 'scams', wallets: 'scams', custody: 'scams', w2Boss: 'scams', explorer: 'scams',
   solCheck: 'scams', quantumKeys: 'scams', challenge: 'scams',
@@ -78,7 +78,13 @@ export function lessonMentor(id: string, stage: Stage, pause: () => void) {
     if (e.key === 'Escape') { e.preventDefault(); done.click() }
   })
   if (stage === 'watch' || stage === 'end') {
-    const lab: Practical = practical(id) ? id : examples[id] ?? 'builderPaths'
+    // The first clip is about a phone and a server, before bots or wallets.
+    const example: Pick<typeof projects[Practical], 'plain' | 'technical' | 'surprise'> = id === 'internet' ? {
+      plain: 'Draw what happens when you tap a timetable link on your phone.',
+      technical: 'Trace the request and reply. What would you show if the server timed out?',
+      surprise: ['A timetable link asks for your password on an unfamiliar site. What now?',
+        'Close it. Open the school portal yourself and check the address before signing in.'],
+    } : projects[practical(id) ? id : examples[id] ?? 'builderPaths']
     const role = node('section', '', 'gd-field')
     role.hidden = true
     const learn = node('button', 'Try a skill', 'gd-coach-key')
@@ -90,7 +96,7 @@ export function lessonMentor(id: string, stage: Stage, pause: () => void) {
     }
     guide.add(learn)
     role.append(node('strong', 'Non-technical'),
-      node('p', projects[lab].plain), node('strong', 'Technical'), node('p', projects[lab].technical), safetyCheck(lab))
+      node('p', example.plain), node('strong', 'Technical'), node('p', example.technical), safetyCheck(example.surprise))
     panel.append(role)
   }
   guide.add(done)

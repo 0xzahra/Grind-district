@@ -27,6 +27,7 @@ export function coachBar(line: string, inline = false) {
   face.append(node('span', 'Zahra'), node('i'))
   face.setAttribute('aria-expanded', 'true')
   const listen = action('Replay Zahra’s voice')
+  listen.classList.add('gd-listen')
   const mute = action('Mute guidance')
   const caption = node('div', line, 'gd-coach-copy')
   caption.setAttribute('role', 'status')

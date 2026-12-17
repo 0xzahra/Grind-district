@@ -58,7 +58,8 @@ export function createZahraGuide(area: ZahraArea, desk?: HTMLElement) {
   const answer = document.createElement('p')
   check.append(prompt, answer)
   const picker = practicePicker(labs[area])
-  el.append(title, tip, picker, check)
+  // Put the chooser and its action together above the extra reading on short screens.
+  el.append(title, picker, tip, check)
   rail.append(coach.bar, el)
   let current: ZahraArea | undefined, actions = 0
   play.onclick = () => {
@@ -90,7 +91,7 @@ export function createZahraGuide(area: ZahraArea, desk?: HTMLElement) {
     if (!rail.isConnected || !(e.target instanceof Element) || rail.contains(e.target) || !e.target.closest('button,summary')) return
     if (++actions !== 2) return
     title.textContent = 'Safety check'
-    tip.after(check)
+    title.after(check)
     if (el.open) check.open = true
     else el.classList.add('gd-has-cue')
     coach.say(coachCues.safety)

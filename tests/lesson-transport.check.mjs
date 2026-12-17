@@ -66,6 +66,22 @@ try {
       assert.deepEqual(issues, [], mode + ' horizontal overflow: ' + JSON.stringify(issues))
     }
     await fits()
+    if (mode !== 'shared') {
+      const contrast = await find('.studio').evaluate(el => {
+        const lightness = rgb => {
+          const [r, g, b] = rgb.match(/\d+/g).map(v => {
+            const c = Number(v) / 255
+            return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+          })
+          return r * .2126 + g * .7152 + b * .0722
+        }
+        const paper = lightness(getComputedStyle(el).backgroundColor)
+        const title = lightness(getComputedStyle(el.querySelector('.st-title')).color)
+        return { isLight:paper > .5, ratio:(Math.max(paper,title)+.05)/(Math.min(paper,title)+.05) }
+      })
+      assert.equal(contrast.isLight, theme === 'light', 'The reader must follow the city theme')
+      assert.ok(contrast.ratio >= 4.5, 'The title must be readable over the current theme')
+    }
     await capture('closed')
     assert.equal(await buttons.count(), 3)
     assert.equal(await buttons.first().innerText(), 'Back')

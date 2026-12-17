@@ -1,50 +1,86 @@
-/* Keep the lesson artboard isolated from the city's light and dark button overrides. */
+/* The movie stays on its dark artboard. The reader around it follows the
+   city theme, isolated from the raised buttons used on the street. */
+.studio, .sheet-card:has(.studio) {
+  --st-page:#0a201e;--st-copy:#f4faf6;--st-soft:#bdd1ce;--st-hair:#2d4c46;
+  --st-panel:#15332f;--st-accent:#8ceec1;--st-cta:#69e7af;--st-on-cta:#082d21;
+  --st-gold:#f2cf92;--st-progress:#62e5ab;
+}
+html[data-ui=light] :is(.studio,.sheet-card:has(.studio)) {
+  --st-page:#fbfbf5;--st-copy:#102e26;--st-soft:#435f56;--st-hair:#cbdcd2;
+  --st-panel:#eaf1eb;--st-accent:#075f43;--st-cta:#086246;--st-on-cta:#f9fffb;
+  --st-gold:#7c531a;--st-progress:#09734f;
+}
 html body #sheet .sheet-card:has(.studio) {
- width:min(100%,490px)!important;max-width:490px!important;max-height:100dvh!important;
- padding:0!important;background:#081720!important;border-radius:24px!important;overflow:hidden!important;
+  width:min(100%,490px)!important;max-width:490px!important;max-height:100dvh!important;
+  padding:0!important;background:var(--st-page)!important;border-radius:24px!important;overflow:hidden!important;
 }
 #sheet .sheet-card:has(.studio)>.sheet-head {display:none!important}
 html body #sheet .sheet-card:has(.studio)>.stack{padding:0!important;margin:0!important;overflow:hidden!important;max-height:none!important}
-.studio{font:500 15px/1.45 'Inter Variable',system-ui,sans-serif;color:#f3faf7;background:#081720;display:flex;flex-direction:column;
- gap:10px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 14px);
- border-radius:22px;padding:14px 15px 18px;box-sizing:border-box;width:100%;touch-action:pan-y;isolation:isolate}
+.studio{
+  font:500 15px/1.45 'Inter Variable',system-ui,sans-serif;color:var(--st-copy);background:var(--st-page);
+  display:flex;flex-direction:column;gap:9px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+  max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 14px);
+  border-radius:22px;padding:10px 14px 8px;box-sizing:border-box;width:100%;touch-action:pan-y;
+  isolation:isolate;scroll-padding-top:58px;
+}
 .studio>*{flex:none}
 .studio :is(.st-nav,.st-controls,.st-social,.st-foot,.st-actions,.st-translation){display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .studio .st-nav{flex-wrap:nowrap;justify-content:space-between}
-.st-title{font-weight:750;font-size:15px;text-align:center;line-height:1.2;text-wrap:balance}
-.st-meter{display:flex;gap:3px}
-.st-meter i{flex:1;background:#2f424b;border-radius:4px;height:4px}
-.st-meter .done{background:#48efa8}
-.st-meter .current{background:linear-gradient(90deg,#58ffad var(--at,10%),#629083 var(--at,10%))}
-.st-story,.st-panel{border:1px solid #ffffff19;border-radius:20px;overflow:hidden;background:#0f2730}
-.st-art,.st-mini{display:block;width:100%;height:clamp(142px,33dvh,324px);object-fit:contain;cursor:pointer;background:#061922}
-.st-mini{height:clamp(95px,19dvh,180px);border-radius:12px;cursor:default}
-.st-copy,.st-panel{padding:16px;display:grid;gap:10px;text-align:left}
-@layer studio-contrast {
-.studio :is(h3,small,p,strong){
- color:#f3faf7!important;margin:0!important;opacity:1!important;letter-spacing:normal!important;
- text-transform:none!important;font:500 clamp(16px,2.05dvh,19px)/1.45 'Inter Variable',sans-serif!important;text-shadow:none!important;overflow-wrap:anywhere}
-.studio :is(h3,strong){font:750 clamp(18px,2.6dvh,24px)/1.22 Outfit,system-ui,sans-serif!important}
-.studio small{font-size:12px!important;font-weight:750!important;color:#73ffc4!important;letter-spacing:.07em!important;text-transform:uppercase!important}
-.studio :is(.st-hint,.st-note,.st-more p){color:#c4e8df!important;font-size:14px!important}
-.studio :is(button,a,summary){
- box-sizing:border-box!important;cursor:pointer;appearance:none!important;display:inline-flex!important;align-items:center;justify-content:center;
- background:linear-gradient(#314951,#1a3039)!important;border:1px solid #ffffff24!important;color:#f5fffb!important;
- box-shadow:inset 0 1px #ffffff22,0 3px #041015,0 4px 10px #0002!important;text-shadow:none!important;
- font:650 13px/1.23 'Inter Variable',system-ui,sans-serif!important;letter-spacing:0!important;padding:9px 12px!important;
- min-width:40px!important;width:auto!important;min-height:41px!important;height:auto!important;border-radius:14px!important;
- white-space:normal!important;text-decoration:none!important;touch-action:manipulation}
-.studio :is(button,a).st-go{
- background:linear-gradient(#80ffbf,#05ec85 55%,#00ce71)!important;box-shadow:inset 0 2px #c5ffe8,0 3px #047946,0 5px 15px #00de7933!important;color:#032017!important;font-weight:800!important}
-.studio button[aria-pressed=true]{color:#80ffbf!important;border-color:#50ffaf77!important}
-.studio button.st-choice{font-size:15px!important;text-align:left!important;justify-content:flex-start!important;min-height:47px!important}
+.st-title{
+  font:720 15px/1.16 'Inter Variable',system-ui,sans-serif;
+  letter-spacing:-.02em;text-align:start;text-wrap:balance;flex:1;min-width:0;overflow-wrap:anywhere;
 }
-.studio button:active{transform:translateY(2px)}
-.studio button:focus-visible,.studio a:focus-visible{outline:3px solid #ffe498;outline-offset:2px}
+.st-meter{display:flex;gap:4px}
+.st-meter i{flex:1;background:var(--st-hair);border-radius:4px;height:3px}
+.st-meter .done{background:var(--st-progress)}
+.st-meter .current{background:linear-gradient(90deg,var(--st-progress) var(--at,10%),var(--st-hair) var(--at,10%))}
+.st-story,.st-panel{overflow:hidden}
+.st-art,.st-mini{
+  display:block;width:100%;height:clamp(142px,33dvh,324px);object-fit:contain;
+  cursor:pointer;background:#061922;border-radius:15px;
+}
+.st-mini{height:clamp(90px,16dvh,158px);border-radius:12px;cursor:default}
+.st-copy,.st-panel{display:grid;gap:9px;text-align:start}
+.st-copy{padding:14px 2px 6px}
+.st-panel{padding:2px}
+.st-panel>.st-mini{margin-bottom:4px}
+@layer studio-contrast {
+ .studio :is(h3,small,p,strong) {
+   color:var(--st-copy)!important;margin:0!important;opacity:1!important;letter-spacing:normal!important;
+   text-transform:none!important;font:485 clamp(16px,2.08dvh,19px)/1.44 'Inter Variable',sans-serif!important;
+   text-shadow:none!important;overflow-wrap:anywhere;
+ }
+ .studio :is(h3,strong){font:730 clamp(18px,2.56dvh,24px)/1.23 'Inter Variable',system-ui,sans-serif!important;letter-spacing:-.024em!important}
+ .studio small{
+   font-size:11.5px!important;font-weight:730!important;color:var(--st-gold)!important;
+   letter-spacing:.075em!important;text-transform:uppercase!important;
+ }
+ .studio :is(.st-hint,.st-note,.st-more p){color:var(--st-soft)!important;font-size:14px!important}
+ .studio :is(button,a,summary) {
+   box-sizing:border-box!important;cursor:pointer;appearance:none!important;display:inline-flex!important;
+   align-items:center;justify-content:center;background:var(--st-panel)!important;
+   border:1px solid var(--st-hair)!important;color:var(--st-copy)!important;
+   box-shadow:none!important;text-shadow:none!important;
+   font:640 13px/1.23 'Inter Variable',system-ui,sans-serif!important;letter-spacing:0!important;padding:9px 12px!important;
+   min-width:44px!important;width:auto!important;min-height:44px!important;height:auto!important;border-radius:11px!important;
+   white-space:normal!important;text-decoration:none!important;touch-action:manipulation;
+ }
+ .studio .st-nav>button {
+   padding:4px 6px!important;border:0!important;background:transparent!important;color:var(--st-accent)!important;
+ }
+ .studio .st-nav>button:first-child:not(:last-child){padding-inline-start:1px!important}
+ .studio .st-nav>button:last-child{color:var(--st-soft)!important}
+ .studio :is(button,a).st-go{background:var(--st-cta)!important;border-color:transparent!important;color:var(--st-on-cta)!important;font-weight:740!important}
+ .studio button[aria-pressed=true]{color:var(--st-accent)!important;border-color:var(--st-progress)!important}
+ .studio button.st-choice{font-size:15px!important;text-align:start!important;justify-content:flex-start!important;min-height:47px!important}
+ .studio button.st-skip{color:var(--st-soft)!important;border-color:transparent!important;background:transparent!important}
+}
+.studio button:active{transform:translateY(1px)}
+.studio :is(button,a,summary):focus-visible{outline:2px solid var(--st-gold);outline-offset:-2px}
 .st-controls>button:not(:first-child),.st-social>button{flex:1 0 auto}
-.st-status,.st-note{font-size:14px;color:#bdd9d9}
+.st-status,.st-note{font-size:14px;color:var(--st-soft)}
 .st-status:empty,.st-reward:empty{display:none}
-.st-reward{color:#81ffc1;font-weight:750;animation:st-reward .32s ease-out}
+.st-reward{color:var(--st-accent);font-weight:700;animation:st-reward .3s ease-out}
 @keyframes st-reward{from{transform:translateY(7px);opacity:.4}}
 .st-foot{justify-content:center}
 .st-more[open]{width:100%;display:grid;gap:12px}
@@ -53,16 +89,14 @@ html body #sheet .sheet-card:has(.studio)>.stack{padding:0!important;margin:0!im
 #screening{margin:0;background:#031016;color:white;display:grid;place-items:center;min-height:100dvh}
 #screening>main{width:min(100vw,475px)}
 #screening .studio{border:1px solid #ffffff1f}
-#screening .st-nav button{color:white}
 @media(max-width:370px),(max-height:710px){
- .studio{padding:9px;gap:8px}.st-copy,.st-panel{padding:12px;gap:8px}
+ .studio{padding:7px 10px;gap:7px}
+ .st-copy,.st-panel{gap:7px}
+ .st-copy{padding:10px 2px 4px}
  .st-art{height:clamp(136px,29dvh,246px)}
+ .studio:has(.gd-lesson-advice) .st-art{height:clamp(126px,24dvh,215px)}
  @layer studio-contrast { .studio :is(button,a,summary){padding:8px!important;font-size:12px!important} }
 }
 @media(prefers-reduced-motion:reduce){.studio *{animation:none!important}}
-
-.studio .st-tools>summary {list-style:none;display:flex;justify-content:center;align-items:center;gap:8px;min-height:44px;color:#ccebe4!important;cursor:pointer}
-.studio .st-tools>summary::after {content:'⌄';font-size:18px}
-.studio .st-tools[open]>summary::after {transform:rotate(180deg)}
+.studio .st-tools>summary {list-style:none;display:flex;justify-content:center;align-items:center;gap:8px;min-height:44px;cursor:pointer}
 .studio .st-tools[open] {padding-bottom:max(8px,env(safe-area-inset-bottom))}
-.studio .st-tools>summary:focus-visible {outline:2px solid #ffe498}

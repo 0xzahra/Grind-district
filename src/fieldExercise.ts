@@ -43,13 +43,12 @@ export function fieldExercise(id: Practical, expanded: boolean) {
     key.onclick = () => { chosen = index as Variant; draw() }
     tabs.append(key)
   })
-  box.append(title, node('p', 'Optional comparison. These examples use your plan without changing it. Adjust the controls above to test your plan.', 'gd-field-note'), intro, node('small', project.action), tabs, outcome)
+  box.append(title, node('p', 'Optional exercise · Your plan stays unchanged', 'gd-field-note'), intro, node('small', project.action), tabs, outcome)
   return { box, refresh(a: Attempt, technical: boolean) { plan = a; tech = technical; draw() } }
 }
 
 /** The short debrief is opt-in, even if it appears unexpectedly. No new exam. */
-export function safetyCheck(id: Practical) {
-  const [question, answer] = projects[id].surprise
+export function safetyCheck([question, answer]: [string, string]) {
   const reveal = node('details', '', 'gd-safety')
   reveal.append(node('summary', 'Safety check'), node('p', question))
   const reason = node('details')

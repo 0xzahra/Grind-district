@@ -1398,6 +1398,14 @@
       "body": "Open About this city in Settings → Support to jump to Campus, Playground, the map or your CV. You’ll also find Zahra’s portfolio and an optional tip button.",
       "go": "panel:about",
       "push": false
+    },
+    {
+      "id": "u1217-study-view",
+      "date": "2026-12-17",
+      "title": "Switch views without starting over",
+      "body": "Campus, Marketing and all nine labs now follow your light or dark theme. Switch between the slider and exact inputs without losing your plan. Tap Zahra for a spoken clue or mute guidance without leaving the lesson.",
+      "go": "panel:learn",
+      "push": false
     }
   ]
 }

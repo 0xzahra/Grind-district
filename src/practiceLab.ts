@@ -109,8 +109,8 @@ export function runLab(id: Practical, standalone = false): Promise<Attempt | nul
   modes.setAttribute('aria-label','Playground mode')
   const plain = node('button', 'Non-technical', 'gd-mode-plain')
   const technical = node('button', 'Technical', 'gd-mode-tech')
-  const plainTip = node('span', 'Use a slider and see the result.', 'gd-mode-note')
-  const techTip = node('span', 'Enter exact values and see the maths.', 'gd-mode-note')
+  const plainTip = node('span', 'Slide to try a value.', 'gd-mode-note')
+  const techTip = node('span', 'Type a value and see the maths.', 'gd-mode-note')
   plainTip.id = 'gd-plain-help'
   techTip.id = 'gd-tech-help'
   plain.setAttribute('aria-describedby', plainTip.id)
@@ -127,6 +127,8 @@ export function runLab(id: Practical, standalone = false): Promise<Attempt | nul
   slider.setAttribute('aria-label',c.units)
   slider.min = '1'; slider.max = '10'; slider.value = '1'
   const amount = node('strong')
+  const inputValue = node('span')
+  amount.append(node('span', c.units), inputValue)
   const label = node('label')
   label.append(amount, slider)
   const opt = node('input')
@@ -134,6 +136,8 @@ export function runLab(id: Practical, standalone = false): Promise<Attempt | nul
   const guard = node('label', '', 'gd-guard')
   guard.append(opt, node('span', c.control))
   const result = node('output')
+  const metric = node('strong')
+  result.append(node('span', c.metric), ' ', metric)
   const numeric = node('input')
   numeric.type = 'number'
   numeric.min = '1'; numeric.max = '10'; numeric.step = '1'
@@ -148,7 +152,7 @@ export function runLab(id: Practical, standalone = false): Promise<Attempt | nul
   const feedback = node('p')
   feedback.setAttribute('role','status')
   feedback.tabIndex = -1
-  const surprise = safetyCheck(id)
+  const surprise = safetyCheck(projects[id].surprise)
   surprise.hidden = true
   const explain = node('details', '', 'gd-explain')
   explain.append(node('summary','Explain this step'), node('p', c.hint), node('p',c.alert))
@@ -161,9 +165,11 @@ export function runLab(id: Practical, standalone = false): Promise<Attempt | nul
     revision++
     const a = state()
     const model = simulate(id, a)
-    amount.textContent = c.units + ' · ' + a.units
+    inputValue.textContent = String(a.units)
+    const fill = (a.units - Number(slider.min)) / (Number(slider.max) - Number(slider.min))
+    slider.style.setProperty('--fraction', (100 * fill) + '%')
     if (numeric.valueAsNumber !== a.units) numeric.value = String(a.units)
-    result.textContent = c.metric + ' · ' + model.value
+    metric.textContent = String(model.value)
     field.refresh(a, tech)
     feedback.textContent = !a.control ? c.alert : model.pass ? 'Your figures fit the brief. Test your plan.' : c.hint
     mentor.removeAttribute('data-result')
@@ -185,7 +191,7 @@ export function runLab(id: Practical, standalone = false): Promise<Attempt | nul
     numeric.setAttribute('aria-invalid','true')
     mentor.dataset.result = 'retry'
     feedback.textContent = coachCues.invalid
-    result.textContent = c.metric + ' · —'
+    metric.textContent = '—'
   }
   numeric.oninput = () => {
     if (!numeric.validity.valid) { revision++; invalid(); return }
