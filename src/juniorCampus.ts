@@ -1,6 +1,6 @@
 import { illustrate } from './studioCanvas.ts'
 import { speakGuide, voiceFor } from './speech.ts'
-import { campusReadAloud, juniorJourney, teenJourney, type CampusStep } from './juniorStories.ts'
+import { campusReadAloud, juniorJourney, teenJourney, juniorMore, teenMore, type CampusStep } from './juniorStories.ts'
 import './juniorCampus.css'
 
 function node<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] {
@@ -21,6 +21,7 @@ export function juniorCampus(teen: boolean, options: { changePath?: () => Promis
   if (document.querySelector('#junior-campus[open]')) return
   const opener = document.activeElement
   const journey = teen ? teenJourney : juniorJourney
+  const more = teen ? teenMore : juniorMore
   const dlg = node('dialog')
   dlg.id = 'junior-campus'
   dlg.dataset.campus = teen ? 'teen' : 'junior'
@@ -113,7 +114,7 @@ export function juniorCampus(teen: boolean, options: { changePath?: () => Promis
     illustrate(ctx, {...scene, heading:step.title, text:step.setup, level:journey.name}, 0, at)
     body.append(canvas)
   }
-  function path() {
+  function path(showMore = false) {
     begin('path',journey.title)
     if (!teen && journey.steps[0]?.visual) art(journey.steps[0].visual,journey.steps[0],0)
     body.append(node('p','yc-setup',journey.setup))
@@ -122,14 +123,28 @@ export function juniorCampus(teen: boolean, options: { changePath?: () => Promis
       ? ['Read the situation and check the example.', 'Choose what you would do. See why it works.']
       : ['Look or listen.', 'Pick an answer. You can try again.']) use.append(node('li','',line))
     body.append(use,node('p','yc-private','Practice only. No timer, account or chat. Progress lasts while this story is open.'))
+    const shelf = node('details','yc-more')
+    shelf.open = showMore
+    shelf.append(node('summary','','More practice'),
+      node('p','yc-private','Optional short activities. They don’t change your story progress.'))
+    const topics = node('div','yc-more-choices')
+    for (const item of more) topics.append(key(item.title,() => step(0,item)))
+    shelf.append(topics)
+    body.append(shelf)
+    if (showMore) {
+      const summary = shelf.querySelector('summary')!
+      summary.focus({preventScroll:true})
+      summary.scrollIntoView({block:'nearest'})
+    }
     const next = journey.steps.findIndex((_,i) => !solved.has(i))
     footer.append(key('Back to title',leave),key(
       next < 0 ? 'See what you learned' : solved.size ? 'Continue story' : journey.start,
       () => { if (next < 0) finished(); else step(next) },'yc-primary'))
   }
-  function step(at: number) {
-    const item = journey.steps[at]!
-    begin('step',item.title,at)
+  function step(at: number, optional?: CampusStep) {
+    const item = optional ?? journey.steps[at]!
+    begin('step',item.title,optional ? undefined : at)
+    if (optional) body.prepend(node('small','yc-extra-label','Extra practice'))
     if (item.visual) art(item.visual,item,at)
     body.append(node('p','yc-setup',item.setup))
     if (item.sample) {
@@ -173,7 +188,7 @@ export function juniorCampus(teen: boolean, options: { changePath?: () => Promis
     const feedback = node('div','yc-feedback')
     feedback.setAttribute('role','status')
     let answered = false
-    const back = key('Back to story',path)
+    const back = key(optional ? 'More practice' : 'Back to story',() => path(!!optional))
     const instruction = () => node('span','yc-next-note','Choose one answer to continue')
     function retry() {
       answered = false
@@ -192,13 +207,13 @@ export function juniorCampus(teen: boolean, options: { changePath?: () => Promis
         if (answered) return
         answered = true
         silence()
-        if (option.fits) { solved.add(at); progress(at) }
+        if (option.fits && !optional) { solved.add(at); progress(at) }
         pick.dataset.result = option.fits ? 'fits' : 'retry'
         choices.querySelectorAll('button').forEach(button => { button.disabled = true })
         feedback.dataset.result = pick.dataset.result
         feedback.append(node('strong','',option.fits ? 'That works!' : 'Not quite yet.'),node('p','',option.why))
-        const advance = key(option.fits ? (at+1 === journey.steps.length ? 'See what you learned' : 'Next step') : 'Try again',
-          () => { if (!option.fits) retry(); else if (at+1 === journey.steps.length) finished(); else step(at+1) },'yc-primary')
+        const advance = key(option.fits ? (optional ? 'Done' : at+1 === journey.steps.length ? 'See what you learned' : 'Next step') : 'Try again',
+          () => { if (!option.fits) retry(); else if (optional) path(true); else if (at+1 === journey.steps.length) finished(); else step(at+1) },'yc-primary')
         footer.replaceChildren(back,advance)
         advance.focus({preventScroll:true})
         feedback.scrollIntoView({block:'nearest'})

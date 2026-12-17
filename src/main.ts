@@ -1537,7 +1537,7 @@ const apiAgents = createRemoteAgents(scene)
     const all = el('button', 'Mark all read', 'cc-link')
     all.type = 'button'
     all.onclick = () => { markRead(); renderNotes() }
-    const list = el('ol', '', 'cc-list')
+    const list = el('ol', '', 'cc-list cc-note-list')
     for (const n of getNotes()) {
       const li = el('li', '', n.read ? 'read' : 'unread')
       const btn = el('button', '', 'cc-row')
@@ -3463,8 +3463,8 @@ const apiAgents = createRemoteAgents(scene)
       // Night bloom (soft halos on lamps and signs) comes in as the sun goes down: with the low sun still in
       // the sky it flooded the whole screen at dusk.
       post.setNight(1 - THREE.MathUtils.smoothstep(sunUp, -0.12, 0.04))
-      // Ease everything with the same curve: env map and exposure fall away after dusk.
-      scene.environmentIntensity = 0.5 * (1 - nightLevel) + 0.07 * nightLevel
+      // Street reflections fall away after dusk; the Trading Room keeps its own work-light level.
+      scene.environmentIntensity = interiors.reflectionOverride ?? (0.5 * (1 - nightLevel) + 0.07 * nightLevel)
       // Night: let the street lamps do the lighting (deeper blue between the warm pools).
       warmAmbient.intensity = 0.3 * (1 - nightLevel) + 0.035 * nightLevel
       renderer.toneMappingExposure = THREE.MathUtils.lerp(0.84, 0.8, nightLevel) // Neutral mapping: normal daylight, not washed out

@@ -32,7 +32,7 @@ export const CERT_COURSES: Record<string, string> = {
   "chainTraits": "Decentralised, secure, transparent",
   "chainTypes": "Types of blockchain",
   "chainHistory": "Bitcoin to today",
-  "trilemma": "The trilemma tightrope",
+  "trilemma": "Blockchain trilemma",
   "layers": "Layers 0, 1, 2 and 3",
   "useCases": "Real-world use cases",
   "w4Boss": "The right tool",

@@ -91,14 +91,14 @@ export const teenJourney: CampusJourney = {
   ],
   steps: [
     {
-      title: 'Check before you sign in',
-      setup: 'The club usually meets in Room B. This forwarded note says the room changed and asks you to sign in.',
-      sample: { kind: 'Practice message · no live link', text: 'Room changed! Open this new link and sign in now to confirm.' },
-      ask: 'How would you check the claim?',
+      title: 'Check the source',
+      setup: 'A forwarded message says your club’s room has changed.',
+      sample: { kind: 'Practice message · no live link', text: 'Room changed! Open this link and sign in.' },
+      ask: 'How can you check safely?',
       hint: 'Look up the meeting through a source you already know.',
       options: [
         { text: 'Sign in through the forwarded link', why: 'A forwarded link can look official without being real. Open the school portal the way you normally do.' },
-        { text: 'Open the school portal yourself and check the notice', why: 'Good call. A bookmark or known school site lets you check without trusting the forwarded link.', fits: true },
+        { text: 'Open the school portal yourself', why: 'Good call. Use a bookmark or known school site to check the notice without trusting the forwarded link.', fits: true },
       ],
     },
     {
@@ -134,6 +134,103 @@ export const teenJourney: CampusJourney = {
     },
   ],
 }
+
+/** Keep useful earlier topics as an optional shelf, not an adult city tour. */
+export const juniorMore: readonly CampusStep[] = [
+  {
+    title: 'How a page reaches you',
+    setup: 'Ada taps the school timetable. Her phone asks a computer called a server for the page. The server sends a reply.',
+    ask: 'What sends the page back?',
+    hint: 'The phone asks. The other computer replies.',
+    options: [
+      {text:'The server',why:'The server holds the page and sends back a copy.',fits:true},
+      {text:'The charger',why:'A charger gives the phone power. It does not send web pages.'},
+    ],
+  },
+  {
+    title: 'Plan your time',
+    setup: 'Ada has 10 minutes. She saves 6 minutes to help tidy the classroom. The rest can be for drawing.',
+    ask: 'How much drawing time can Ada plan?',
+    hint: 'Start at 10 and take away the 6 minutes she is saving.',
+    options: [
+      {text:'6 minutes',why:'Six for drawing plus six for tidying would take twelve minutes.'},
+      {text:'4 minutes',why:'Four for drawing plus six for tidying uses all ten minutes.',fits:true},
+    ],
+  },
+  {
+    title: 'Ask before you share a photo',
+    setup: 'Ada’s friend is in a photo. Her friend says she does not want it shared.',
+    ask: 'What should Ada do with the photo?',
+    hint: 'A filter does not change what her friend asked for.',
+    options: [
+      {text:'Keep it private',why:'Respecting “no” means not posting the photo.',fits:true},
+      {text:'Post it after adding a filter',why:'It is still a photo of her friend. Keep it private.'},
+    ],
+  },
+  {
+    title: 'Try the library map',
+    setup: 'Musa makes a school map, but his friend misses the library. Musa adds a clearer arrow.',
+    ask: 'How can Musa check the new arrow?',
+    hint: 'See what another pupil does with just the map.',
+    options: [
+      {text:'Add more colours and stop',why:'More colours may look nice, but they do not tell Musa if the arrow works.'},
+      {text:'Ask another pupil to follow the map',why:'Trying it with someone new shows whether they can find the library.',fits:true},
+    ],
+  },
+]
+
+export const teenMore: readonly CampusStep[] = [
+  {
+    title: 'Internet basics: follow a request',
+    setup: 'Your school page doesn’t load. Another website works. The school portal shows a posted maintenance notice.',
+    ask: 'What is the best explanation you can support?',
+    hint: 'One site can be unavailable even if your connection works.',
+    options: [
+      {text:'The school service may be down for maintenance',why:'Your connection can reach another website. The posted notice explains why this service may be offline.',fits:true},
+      {text:'The whole internet has stopped working',why:'Another page works, so one site failing doesn’t establish a wider outage.'},
+    ],
+  },
+  {
+    title: 'Blockchain basics: compare shared records',
+    setup: 'Imagine three club members keep copies of the same log. One person edits an old entry without telling anyone else.',
+    ask: 'What helps the group notice the change?',
+    hint: 'One copy is not the whole record.',
+    options: [
+      {text:'Only look at the edited copy',why:'By itself, the edited copy doesn’t show the difference.'},
+      {text:'Compare copies and check what the group agreed to record',why:'Comparing shared records makes a difference visible. Blockchains use explicit rules to agree on ordered records.',fits:true},
+    ],
+  },
+  {
+    title: 'Listening: check what you heard',
+    setup: 'A club member says the meeting is hard to attend. You are about to suggest a different day, but they haven’t said what is hard.',
+    ask: 'What could you say first?',
+    hint: 'Ask a question before assuming the problem.',
+    options: [
+      {text:'“What makes it hard to join?”',why:'Open questions give them space to explain before you decide what might help.',fits:true},
+      {text:'“I’ll move it to Saturday for everyone.”',why:'That assumes the day is the issue. Ask first; it could be location, timing or access.'},
+    ],
+  },
+  {
+    title: 'Speaking: make the next step clear',
+    setup: 'You have ten seconds to tell your club what to do after today’s meeting.',
+    ask: 'Which message makes the next action clearer?',
+    hint: 'Include one action and a deadline.',
+    options: [
+      {text:'“Please sort everything out soon.”',why:'People still don’t know what to do or when.'},
+      {text:'“Read the outline before Thursday and bring one suggestion.”',why:'The action and deadline are clear. One specific ask is easier to remember.',fits:true},
+    ],
+  },
+  {
+    title: 'Ethics: ask before publishing',
+    setup: 'A teammate drew an illustration for a private club plan. You want to use it in a public announcement.',
+    ask: 'What should happen before you publish it?',
+    hint: 'Being able to open the file is not the same as permission to share it.',
+    options: [
+      {text:'Ask for permission and agree how to credit them',why:'They can choose where their work appears. Give the credit you agreed on.',fits:true},
+      {text:'Publish it because you have a copy',why:'Having a copy doesn’t give you permission to publish someone else’s work.'},
+    ],
+  },
+]
 
 export function campusReadAloud(step: CampusStep): string {
   return [step.setup, step.sample?.text, step.ask, ...step.options.map((choice,i) => 'Option ' + (i + 1) + '. ' + choice.text)].filter(Boolean).join(' ')

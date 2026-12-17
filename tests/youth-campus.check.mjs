@@ -14,13 +14,13 @@ const browser = await launch()
 
 const answers = {
   junior: ['The red bag','Tell her teacher about the bag','“Is this your bag?”','Close the message and tell a trusted grown-up'],
-  teen: ['Open the school portal yourself and check the notice','Room B at 3:30 pm, according to the school portal',
+  teen: ['Open the school portal yourself','Room B at 3:30 pm, according to the school portal',
     'Thursday at 3:30 pm, Room B. Source: school portal.','Put the date, time and room in plain text'],
 }
 const names = {junior:'Junior Campus',teen:'Teen Campus'}
 const titles = {junior:'Ada’s first day',teen:'The club meetup update'}
 const nextStep = {junior:'Ask for help',teen:'Compare the evidence'}
-const firstStep = {junior:'Find the bag',teen:'Check before you sign in'}
+const firstStep = {junior:'Find the bag',teen:'Check the source'}
 const wrong = {junior:'The green book',teen:'Sign in through the forwarded link'}
 
 async function play(width,height,theme,route,withSwitches = false){
@@ -92,10 +92,28 @@ async function play(width,height,theme,route,withSwitches = false){
     await noAdult()
     await fit('landing')
     const before=await save()
+    const shelf = campus.locator('.yc-more')
+    assert.equal(await shelf.count(),1,'keep earlier teaching topics optional')
+    assert.equal(await shelf.evaluate(el=>el.open),false,'more practice starts folded')
+    await shelf.locator('summary').tap()
+    const topic=route==='junior'?'How a page reaches you':'Internet basics: follow a request'
+    assert.equal(await shelf.getByRole('button').count(),route==='junior'?4:5)
+    await tap(topic)
+    await campus.getByRole('heading',{name:topic,exact:true}).waitFor()
+    await tap(route==='junior'?'The server':'The school service may be down for maintenance')
+    await progress(0)
+    await tap('Done')
+    assert.ok(await shelf.evaluate(el=>el.open),'return to the optional activity shelf')
+    await noAdult()
+    assert.equal(await save(),before)
     await tap(route==='junior'?'Start Ada’s story':'Open the first scenario')
     await campus.getByRole('heading',{name:firstStep[route],exact:true}).waitFor()
-    assert.ok(await campus.getByRole('group',{name:/Which one is the bag|How would you check the claim/}).isVisible())
+    assert.ok(await campus.getByRole('group',{name:/Which one is the bag|How can you check safely/}).isVisible())
     await fit('first')
+    assert.ok(await campus.locator('.yc-choices').evaluate(el=>{
+      const clip=el.closest('.yc-body').getBoundingClientRect()
+      return [...el.querySelectorAll('button')].every(b=>b.getBoundingClientRect().bottom<=clip.bottom+1)
+    }),'show both first choices without scrolling')
     await tap('Show a hint')
     await campus.locator('#yc-clue').waitFor()
     await tap('Hide hint')
@@ -116,6 +134,13 @@ async function play(width,height,theme,route,withSwitches = false){
     await progress(1)
     await tap('Continue story')
     await campus.getByRole('heading',{name:nextStep[route],exact:true}).waitFor()
+    if(withSwitches){
+      await change().tap()
+      await pick.getByRole('button',{name:'Back',exact:true}).tap()
+      await campus.getByRole('heading',{name:nextStep[route],exact:true}).waitFor()
+      await progress(1)
+      assert.ok(await change().evaluate(el=>el===document.activeElement),'Back in the chooser restores activity focus')
+    }
     for(let i=1;i<4;i++){
       await tap(answers[route][i])
       await progress(i+1)
@@ -134,6 +159,10 @@ async function play(width,height,theme,route,withSwitches = false){
       await campus.getByText(/Story complete/).waitFor()
       await progress(4)
       assert.ok(await change().evaluate(el=>el===document.activeElement))
+      await change().tap()
+      await pick.getByRole('button',{name:/Junior Campus/}).tap()
+      await campus.getByText(/Story complete/).waitFor()
+      await progress(4)
       await change().tap()
       await choose('teen')
       await progress(0)

@@ -1,4 +1,5 @@
 import { SKILL_META, type SkillId } from './logic.ts'
+import { isCoursePassLabel } from './courseTitleHistory.ts'
 import { getSave, isAccountBound, slotKey } from './state.ts'
 import { shareLink, shareOrCopy, profileLink, publishProfile } from './share.ts'
 import { track } from './track.ts'
@@ -27,7 +28,7 @@ export function certData(course: SkillId): CertData {
   const title = SKILL_META[course].title
   let snap = readSnaps()[course]
   if (!snap || !Number.isFinite(snap.at)) {
-    const passed = s.activities.find((a) => a.label === `Passed ${title}`)
+    const passed = s.activities.find((a) => isCoursePassLabel(course, title, a.label))
     snap = { at: passed?.at ?? Date.now() }
     writeSnap(course, snap)
   }

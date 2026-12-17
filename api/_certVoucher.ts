@@ -5,6 +5,7 @@
 // (api/_certExam.ts, checked in _certMint.ts). The exam is open-book, not proctored.
 import { encodeCertId, decodeCertId, certSerial, issuedWat, certField, type CertData } from './_certArt.js'
 import { CERT_COURSES } from './_certCourses.js'
+import { isCoursePassLabel } from '../src/courseTitleHistory.js'
 
 export const VOUCHER_TTL_S = 30 * 60
 const EARLIEST = Date.parse('2025-01-01T00:00:00Z')
@@ -20,7 +21,7 @@ export function canonicalCert(save: Save | null | undefined, username: string, c
   const client = clientId ? decodeCertId(clientId) : null
   if (clientId && (!client || client.c !== course || client.u.toLowerCase() !== username.toLowerCase())) return { ok: false, error: 'certificate does not match your account' }
   // Prefer the pass time in the save's activity log; else the device's first-issue time (must be sane).
-  const logged = (save.activities ?? []).find((a) => a?.label === `Passed ${title}`)
+  const logged = (save.activities ?? []).find((a) => isCoursePassLabel(course, title, a?.label))
   let at = Number(logged?.at)
   if (!Number.isFinite(at) || at < EARLIEST || at > now + 300_000) at = Number(client?.at)
   if (!Number.isFinite(at) || at < EARLIEST || at > now + 300_000) at = now

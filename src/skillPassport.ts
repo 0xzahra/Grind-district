@@ -5,6 +5,7 @@
 // the server) and the player's practice tokens from the Solana desk, which already reads Solana mainnet.
 import { getSave } from './state.ts'
 import { SKILL_META, SKILL_ORDER, type SkillId } from './logic.ts'
+import { isCoursePassLabel } from './courseTitleHistory.ts'
 import { WORLDS, PATH_LESSONS, lockReason } from './worlds.ts'
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = '') => { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n }
@@ -12,8 +13,7 @@ const btn = (text: string, on: () => void, cls = 'cr-btn') => { const b = el('bu
 
 /** When a course was passed, from the save's activity log ("Passed <title>"), or null for older saves. */
 export function passedAt(id: SkillId, activities = getSave().activities): number | null {
-  const label = `Passed ${SKILL_META[id].title}`
-  const hit = activities.find((a) => a.label === label)
+  const hit = activities.find((a) => isCoursePassLabel(id, SKILL_META[id].title, a.label))
   return hit && Number.isFinite(hit.at) ? hit.at : null
 }
 
