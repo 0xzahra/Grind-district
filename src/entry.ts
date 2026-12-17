@@ -67,7 +67,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
       <button type="button" class="en-pill en-pill-cv"><span class="en-pi" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 3h9l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm8 1.5V9h4.5zM8 12h8v1.5H8zm0 3h8v1.5H8z"/></svg></span><b>Sample certificate</b></button>
       <button type="button" class="en-pill en-path" hidden><span class="en-pi" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><b>Change age group</b></button>
     </nav>
-      <p class="en-counts">49 lessons · 6 worlds · 14 languages</p>
+      <p class="en-counts">49 lessons · 6 worlds · 14 languages · 2 beta</p>
       <p class="en-links"><a href="/how-it-works">How it works</a><a href="/stats.html">Stats</a><a class="en-quiz-link" href="/?classquiz">Class quiz</a></p>
     </div></details>
     <button type="button" class="en-pref en-music" aria-label="Play music" title="Play music">

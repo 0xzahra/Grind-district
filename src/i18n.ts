@@ -4,6 +4,7 @@
 // knowing about languages. Player content (names, chat, messages), the CV page and lesson text stay as written.
 // English (US) also turns UK spellings into US ones. Arabic and Hebrew panels read right to left.
 import { HE } from './i18nHe.ts'
+import { regional } from './i18nRegional.ts'
 import { STARTER_STRINGS } from './i18nStarter.ts'
 export type LangId = 'en-US' | 'en-GB' | 'ar' | 'he' | 'zh' | 'es' | 'ha' | 'sw' | 'ja' | 'ko' | 'tr' | 'fr' | 'pt' | 'hi' | 'yo' | 'ig' | 'fuv'
 export const LANGS: Array<{ id: LangId; name: string; speech: string; partial?: boolean }> = [
@@ -220,6 +221,7 @@ const TABLE = new Map<string, Record<string, string>>()
 for (const [en, ...tr] of ROWS) { const m: Record<string, string> = {}; ORDER.forEach((l, i) => { if (tr[i]) m[l] = tr[i]! }); if (HE[en!]) m.he = HE[en!]!; TABLE.set(en!, m) }
 // Hebrew lines with no row in the table above (Zahra's current tour) still show in Hebrew.
 for (const [en, he] of Object.entries(HE)) if (!TABLE.has(en)) TABLE.set(en, { he })
+for (const [en, ig, fuv, sw] of regional) TABLE.set(en, { ig, fuv, sw, ...TABLE.get(en) })
 for (const [en, translated] of Object.entries(STARTER_STRINGS)) TABLE.set(en, { ...TABLE.get(en), ...translated })
 // Extra strings other modules add (birthdays, holidays…) register here.
 export function addStrings(rows: string[][]): void { values = null; for (const [en, ...tr] of rows) { const m: Record<string, string> = TABLE.get(en!) ?? {}; ORDER.forEach((l, i) => { if (tr[i]) m[l] = tr[i]! }); if (HE[en!]) m.he = HE[en!]!; TABLE.set(en!, m) } if (current !== 'en-GB') retranslate() }

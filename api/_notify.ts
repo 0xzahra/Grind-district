@@ -201,9 +201,17 @@ export async function broadcastUpdate(db: SupabaseClient, id: string): Promise<{
   return { sent, devices, emailed }
 }
 
+// Only an approved public business address belongs in promotional mail.
+const postal = () => process.env.MARKETING_POSTAL_ADDRESS?.trim()
+async function promotionalMail(to: string, title: string, text: string, html: string) {
+  const address = postal()
+  if (!address) return false
+  return sendEmail(to, title, text + '\n\n' + address, html + '<p>' + esc(address) + '</p>')
+}
+
 async function sendUpdateMail(db: SupabaseClient, user: string, note: Update) {
   const prefs = await alertPreferences(db, user)
-  if (!prefs?.updates || prefs.off || !/^[\w.-]{1,64}$/.test(note.id)) return false
+  if (!postal() || !prefs?.updates || prefs.off || !/^[\w.-]{1,64}$/.test(note.id)) return false
   const addr = await emailOf(db, user)
   if (!addr) return false
   const off = `${ORIGIN}/api/messages?op=email-off&u=${encodeURIComponent(user)}&t=${emailToken(user)}`
@@ -211,7 +219,7 @@ async function sendUpdateMail(db: SupabaseClient, user: string, note: Update) {
   const lock = await db.storage.from(BUCKET).upload(`release-email/${note.id}/${user}.json`, new Blob(['{}'], { type: 'application/json' }), { upsert: false })
   if (lock.error) return false
   const body = note.body ?? ''
-  return sendEmail(addr, note.title, `${body}\n\n${ORIGIN}\n\nTurn off emails: ${off}`,
+  return promotionalMail(addr, note.title, `${body}\n\n${ORIGIN}\n\nTurn off emails: ${off}`,
     `<h2>${esc(note.title)}</h2><p>${esc(body)}</p><p><a href="${ORIGIN}">Open Grind District</a></p><a href="${esc(off)}">Turn off emails</a>`)
 }
 
@@ -255,7 +263,7 @@ export async function nudgeLapsed(db: SupabaseClient, dry = false, slot: 'am' | 
     if (!r.privy_user_id) continue
     progress.set(r.privy_user_id, { seen: String(r.updated_at ?? ''), passed: Object.values(r.skills ?? {}).filter((x) => x?.passed === true).length })
   }
-  const mail = !!(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD)
+  const mail = !!(postal() && process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD)
   const webpush = (await import('web-push')).default
   const k = vapidKeys()
   webpush.setVapidDetails('mailto:noreply@grinddistrict.app', k.pub, k.priv)
@@ -302,7 +310,7 @@ export async function nudgeLapsed(db: SupabaseClient, dry = false, slot: 'am' | 
 <p style="margin:0 0 20px;font-size:16px;line-height:1.5;color:#3a352c">${esc(msg.body)}</p>
 <a href="${url}" style="display:inline-block;padding:13px 26px;border-radius:999px;background:#1af38f;color:#04160e;font-weight:800;text-decoration:none">${esc(msg.cta)}</a>
 <p style="margin:28px 0 0;font-size:12px;color:#6b655a">You get this because you play Grind District. <a href="${off}" style="color:#6b655a">Turn off these emails</a>.</p></div>`
-          if (await sendEmail(addr, msg.title, text, html).catch(() => false)) { emailed++; reached = true }
+          if (await promotionalMail(addr, msg.title, text, html).catch(() => false)) { emailed++; reached = true }
         }
       }
       if (reached) reminded++

@@ -175,3 +175,16 @@ for (const name of ['pointerup','pointercancel','lostpointercapture']) board.add
 const hashStep = () => (Number.parseInt(location.hash.slice(1), 10) || 1) - 1
 addEventListener('hashchange', () => show(hashStep()))
 show(hashStep())
+
+// Preserve direct links to individual control exercises.
+const guide = document.getElementById('practice')
+if (guide) {
+  const openGuide = () => {
+    if (location.hash === '#practice' || /^#[1-7]$/.test(location.hash)) {
+      guide.open = true
+      guide.scrollIntoView({block:'start'})
+    }
+  }
+  addEventListener('hashchange', openGuide)
+  openGuide()
+}

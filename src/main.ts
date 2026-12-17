@@ -832,6 +832,10 @@ const apiAgents = createRemoteAgents(scene)
     tryNow()
   }
   window.addEventListener('gd:tour', () => startTour(true))
+  if (new URLSearchParams(location.search).get('tour') === 'zahra') {
+    // Wait until the menu has yielded to the actual WebGL view.
+    window.setTimeout(() => startTour(true), 350)
+  }
   window.addEventListener('gd:mouselook', (e) => ui.toast((e as CustomEvent<boolean>).detail ? 'Mouse look on. Move the mouse to turn. Press C or Esc to stop.' : 'Mouse look off.'))
   // Grind Park photo booth: four shots of the player from different angles, made into a strip (photoBooth.ts).
   window.addEventListener('gd:photobooth', () => {

@@ -1276,6 +1276,12 @@
       "title": "Learn to move around the city before playing",
       "body": "The interactive demo now lets you rehearse movement, camera, map and doors, then points out places to explore and topics to learn.",
       "push": false
+    },
+    {
+      "id": "u1217-guide",
+      "title": "Take a tour in the 3D city",
+      "body": "Choose Interactive demo for Zahra’s tour, a first lesson or the optional controls guide. More lesson controls now support Igbo, Nigerian Fulfulde and Swahili.",
+      "push": false
     }
   ]
 }

@@ -35,7 +35,7 @@ function list(items: Array<{ title: string; text: string }>): HTMLUListElement {
 }
 
 
-const MCP_URL = new URL('/mcp', location.origin).href
+const MCP_URL = 'https://www.grinddistrict.app/mcp'
 /** The MCP connect card on the Agents page: the address to give any MCP client, copied in one tap. */
 function mcpCard(): HTMLElement {
   const card = document.createElement('section')
@@ -45,7 +45,7 @@ function mcpCard(): HTMLElement {
   kick.textContent = 'MCP server'
   const h = document.createElement('h3')
   h.textContent = 'Connect your AI assistant'
-  const p = copy('Use ChatGPT, Claude or Cursor to explore lessons, check prices or guide a robot around the city.')
+  const p = copy('Choose a client that supports remote MCP over Streamable HTTP. Browse public lessons without a login. To join or move, register an agent and use its private bearer token.')
   const row = (label: string, value: string) => {
     const r = document.createElement('div')
     r.className = 'mcp-row'
@@ -59,7 +59,16 @@ function mcpCard(): HTMLElement {
     b.setAttribute('aria-label', `Copy ${label}`)
     b.onclick = () => {
       const done = () => { b.textContent = 'Copied'; window.setTimeout(() => { b.textContent = 'Copy' }, 1600) }
-      void navigator.clipboard?.writeText(value).then(done, () => { b.textContent = 'Hold to copy' })
+      const select = () => {
+        const range = document.createRange()
+        range.selectNodeContents(code)
+        const selection = window.getSelection()
+        selection?.removeAllRanges()
+        selection?.addRange(range)
+        b.textContent = 'Hold to copy'
+      }
+      if (navigator.clipboard?.writeText) void navigator.clipboard.writeText(value).then(done, select)
+      else select()
     }
     const l = document.createElement('small')
     l.textContent = label
@@ -70,7 +79,11 @@ function mcpCard(): HTMLElement {
   more.className = 'mcp-more'
   more.href = '/mcp'
   more.textContent = 'See every tool'
-  card.append(kick, h, p, row('Server address', MCP_URL), row('Claude Code', `claude mcp add --transport http grind-district ${MCP_URL}`), more)
+  const config = document.createElement('details')
+  const title = document.createElement('summary')
+  title.textContent = 'Claude Code setup'
+  config.append(title, row('Terminal command', `claude mcp add --transport http grind-district ${MCP_URL}`))
+  card.append(kick, h, p, row('Server address', MCP_URL), config, more)
   return card
 }
 

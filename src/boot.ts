@@ -295,6 +295,11 @@ if (entryUrl.searchParams.has('lesson') && (lessonAccount==='signin'||lessonAcco
   void chooseAge().then(ok=>{if(ok)void import('./login.ts').then(m=>m.openLogin('',lessonAccount))})
 }
 window.dispatchEvent(new Event('gd:ready'))
+// Explicit demo actions still go through the normal path picker and renderer.
+if (entryUrl.searchParams.get('src') === 'demo' && (entryUrl.searchParams.get('tour') === 'zahra' ||
+    (entryUrl.searchParams.get('guided') === '1' && entryUrl.searchParams.get('lesson') === 'internet'))) {
+  void begin()
+}
 
 // After a WebGL failure reload: auto-retry enter once (no dead-end "city could not open").
 try {

@@ -7,7 +7,7 @@ import { LANGS } from '../src/i18n.ts'
 
 const lessons = COURSES.filter(c => PATH_LESSONS.includes(c.id)).length
 if (lessons !== PATH_LESSONS.length) throw Error('Campus path and course data disagree')
-const languages = new Set(LANGS.map(lang => lang.id.split('-')[0])).size
+const languages = new Set(LANGS.filter(lang => !lang.partial).map(lang => lang.id.split('-')[0])).size
 const worlds = WORLDS.length
 const line = `${lessons} lessons · ${worlds} worlds · ${languages} languages`
 for (const file of ['index.html', 'src/entry.ts', 'README.md', 'public/how-it-works.html',

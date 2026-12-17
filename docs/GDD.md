@@ -2,11 +2,13 @@
 
 <h1 align="center">Grind District: Game Design Document</h1>
 
-<p align="center"><b>Version 3.3.0 · 16 December 2026</b><br>
+<p align="center"><b>Version 3.3.1 · 17 December 2026</b><br>
 City · Career · Skills · CV<br>
 <a href="https://www.grinddistrict.app">www.grinddistrict.app</a> · free, in the browser, phone or desktop</p>
 
 **Changelog**
+
+- **3.3.1 — 17 December 2026 · lesson-art.** The demo opens the real city through its existing age picker and tour. The illustrated guide stays optional. Igbo and Nigerian Fulfulde remain opt-in starter translations. More links to Stats. The MCP card presents a single public address with optional client setup.
 
 - **3.3.0 — 16 December 2026 · lesson-art.** Adult guests can finish a lesson before choosing an account. A fresh signup can keep the current guest save. Existing saves take priority. The server checks lesson decisions for certificate links and optional Base minting. Old local results without recorded answers need confirmation. More lets signed-in players revisit their age path on this device. Lesson tools group secondary controls. Open Zahra’s tip in Campus, the existing Trade desks, Builders Hub and Rug Radar for local guidance or a practice-only safety check. These tips never block play or grant credentials. Downloads use one narration timeline and end with the next lesson. Stats separates issued certificates, synced passes and Base mints. Public stats starts with those totals, uses the city theme or the browser preference, offers an explicit theme switch, and keeps detailed session analytics collapsed until opened. Its preview states distinguish no sessions yet, owner access required, and analytics not connected; production credentials are not used to fill an unconfigured preview.
 
