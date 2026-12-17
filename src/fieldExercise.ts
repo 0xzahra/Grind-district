@@ -1,4 +1,6 @@
 import { projects, experiment, type Variant } from './labScenarios.ts'
+import { replay, replayActions } from './labReplay.ts'
+import './labReplay.css'
 import type { Attempt, Practical } from '../api/_practice.ts'
 
 export function node<K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = '') {
@@ -19,6 +21,7 @@ export function fieldExercise(id: Practical, expanded: boolean) {
   const tabs = node('div', '', 'gd-field-picks')
   tabs.setAttribute('role', 'group')
   tabs.setAttribute('aria-label', project.action)
+  const change = node('button', replayActions[id], 'gd-field-replay')
   const line = node('strong')
   const cells = node('div', '', 'gd-field-cells')
   cells.setAttribute('aria-hidden', 'true')
@@ -26,24 +29,29 @@ export function fieldExercise(id: Practical, expanded: boolean) {
   const trace = node('code')
   const outcome = node('section', '', 'gd-field-outcome')
   outcome.setAttribute('aria-live', 'polite')
+  outcome.setAttribute('aria-atomic', 'true')
   outcome.append(line, cells, detail, trace)
   let chosen: Variant = 0, plan: Attempt = { units: 1, control: false }, tech = false
+  let changed = false
   const draw = () => {
-    const x = experiment(id, plan, chosen)
+    const original = experiment(id, plan, chosen)
+    const x = changed ? replay(id, plan, chosen) : original
+    change.textContent = changed ? 'Restore first case' : replayActions[id]
     intro.textContent = tech ? project.technical : project.plain
     line.textContent = x.line
-    detail.textContent = x.explanation
+    detail.textContent = changed ? 'Before: ' + original.line + '. ' + x.explanation : x.explanation
     trace.textContent = x.trace
     trace.hidden = !tech
-    cells.replaceChildren(...(x.cells ?? []).map(text => node('i', text, text === '!' ? 'sensitive' : '')))
+    cells.replaceChildren(...(changed ? [] : original.cells ?? []).map(text => node('i', text, text === '!' ? 'sensitive' : '')))
     for (const [index, key] of [...tabs.children].entries()) key.setAttribute('aria-pressed', String(index === chosen))
   }
+  change.onclick = () => { changed = !changed; draw() }
   project.options.forEach((s, index) => {
     const key = node('button', s)
     key.onclick = () => { chosen = index as Variant; draw() }
     tabs.append(key)
   })
-  box.append(title, node('p', 'Optional exercise · Your plan stays unchanged', 'gd-field-note'), intro, node('small', project.action), tabs, outcome)
+  box.append(title, node('p', 'Optional exercise · Your plan stays unchanged', 'gd-field-note'), intro, node('small', project.action), tabs, change, outcome)
   return { box, refresh(a: Attempt, technical: boolean) { plan = a; tech = technical; draw() } }
 }
 

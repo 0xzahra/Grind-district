@@ -13,8 +13,8 @@ type Brief = {
 export const projects: Record<Practical, Brief> = {
   risk: {
     title: 'Quantum AI · Fill simulator',
-    plain: 'Compare what you expected to lose with a worse fill before placing a play-money order.',
-    technical: 'Compare the exit model with a price gap or a swap fee. The sizing rule does not forecast prices.',
+    plain: 'Try a $50 play-money entry. Compare a simple estimate with a market where fewer buyers are available.',
+    technical: 'Compare a $50 entry with a price gap or a swap. The replay uses bids or the city’s DeFi pool, not a forecast.',
     action: 'Stress the exit', options: ['Spot', 'Gap', 'DeFi swap'],
     surprise: ['A trading bot guarantees the exact exit price. What could go wrong?', 'In a fast move there may be no buyer at your price. Check liquidity and model a worse fill.'],
   },

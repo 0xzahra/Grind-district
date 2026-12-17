@@ -1,0 +1,13 @@
+/* Part of the optional exercise, never a second primary or graded action. */
+.gd-lab .gd-field .gd-field-replay {
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:8px 2px;margin:0 0 3px;background:none;border:0;
+  text-align:start;font-size:14px;color:var(--accent);
+}
+.gd-lab .gd-field .gd-field-replay:after {
+  content:"";flex:none;width:15px;height:15px;background:currentColor;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-linejoin='round' stroke-linecap='round' stroke-width='2'%3E%3Cpath d='M3 8a7.2 7.2 0 1 1 1 6M3 3v5h5'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.gd-lab .gd-field .gd-field-outcome {font-variant-numeric:tabular-nums}
+.gd-lab .gd-field .gd-field-outcome p {font-size:14px;line-height:1.45;margin:6px 0 0}
+.gd-lab .gd-field .gd-field-outcome code {margin-block-start:6px}

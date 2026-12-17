@@ -19,8 +19,9 @@ shared database is implied by a Git push.
 
 ## Release order
 
-1. Verify the target is isolated. The test website is not evidence of an
-   isolated database. Never point test transactions at live player accounts.
+1. Follow the [hosted isolation preflight](preview-preflight.md). The test
+   website is not evidence of an isolated database. Never point test
+   transactions at live player accounts.
    Run `node --experimental-strip-types --import ./scripts/ts-hooks.mjs tests/cash-quote.check.ts`
    and `npm run build`. The in-memory test uses only synthetic players:
    `node docs/transfer-fee/check.mjs`, with `@electric-sql/pglite@0.3.14`

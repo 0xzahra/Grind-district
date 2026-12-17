@@ -1422,6 +1422,14 @@
       "body": "Open Profile from the compact Control centre to find your CV, certificates and activity. Tap Account to jump straight to your account settings.",
       "go": "panel:profile",
       "push": false
+    },
+    {
+      "id": "u1217-playground-replay",
+      "date": "2026-12-17",
+      "title": "Try a second scenario",
+      "body": "In any Playground exercise, change one condition and compare the result. Try a thinner market or a smaller DeFi pool without changing your scored plan or spending anything.",
+      "go": "panel:learn",
+      "push": false
     }
   ]
 }
