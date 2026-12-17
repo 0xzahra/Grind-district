@@ -128,19 +128,18 @@ export function studio(o:Options){
   copy.append(node('p','',beat.text))
   if(replay>=0&&f.checks[replay]!.hint!==beat.text)copy.append(node('p','st-hint',f.checks[replay]!.hint))
   panel.append(scene,copy);root.append(panel)
-  const controls=node('div','st-controls')
   back=()=>{replay=-1;if(i>0)paint(i-1);else if(o.finish)exit(o.back);else paint(0)}
   next=()=>{if(replay>=0){const q=replay;replay=-1;check(q)}else advance()}
   const clip=playback.play(beat.text,meter,t=>illustrate(g,beat,t,i),next)
-  const {transport,toggle,voice}=clip
+  const {toggle}=clip
   pause=clip.pause
   const skip=btn(replay>=0?'Retry':skipped.has(i)||picks[i]!>=0?'Next ↑':'Your move',next,'st-go')
-  controls.append(btn('‹',back),toggle,voice,skip)
-  controls.firstElementChild!.setAttribute('aria-label','Previous clip')
-  if(!o.finish&&i===0)(controls.firstElementChild as HTMLButtonElement).disabled=true
-  root.append(transport.row,controls)
-  const tools=o.junior?root:lessonActions(root,pause)
-  social(tools)
+  const previous=btn('Back',back)
+  previous.title=i===0&&o.finish?'Back to your path':'Previous clip'
+  previous.disabled=!o.finish&&i===0
+  const tools=lessonActions(root,clip,previous,skip)
+  if(!o.junior)social(tools)
+  root.append(status)
   const foot=node('div','st-foot')
   if(o.finish && !o.junior){
    const links=practiceLinks(f.id,()=>exit(o.leave))
@@ -172,7 +171,7 @@ export function studio(o:Options){
  },{passive:true})
  let wheel=0
  root.addEventListener('wheel',e=>{
-  if(Math.abs(e.deltaY)<20||performance.now()-wheel<520||root.scrollHeight>root.clientHeight+4)return
+  if(root.querySelector('details[open]')||Math.abs(e.deltaY)<20||performance.now()-wheel<520||root.scrollHeight>root.clientHeight+4)return
   wheel=performance.now();e.deltaY>0?next():back()
  },{passive:true})
  root.onkeydown=e=>{

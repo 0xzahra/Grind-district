@@ -1352,6 +1352,12 @@
       "title": "Less scrolling in Settings",
       "body": "Your theme and language are at the top. Tap a row for more controls. The menu now keeps your next step and a featured activity together, and Compare and Updates follow your theme.",
       "push": false
+    },
+    {
+      "id": "u1217-lesson-dock",
+      "title": "More room for your lesson",
+      "body": "Back, Play or Pause, and Next stay together. Tap Lesson tools beside the progress bar for sound, playback speed and the five-second skip.",
+      "push": false
     }
   ]
 }

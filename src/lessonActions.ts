@@ -1,15 +1,41 @@
-// One disclosure for optional tools in the Campus and Life Skills players.
-export function lessonActions(root: HTMLElement, pause: () => void) {
+import type { clipPlayback } from './clipPlayback.ts'
+
+type Clip = ReturnType<ReturnType<typeof clipPlayback>['play']>
+
+// One shared dock for Campus, Life Skills, Marketing and shared clips.
+// The caller still owns navigation, eligibility, narration and the quiz route.
+export function lessonActions(root: HTMLElement, clip: Clip, back: HTMLButtonElement, next: HTMLButtonElement) {
+  const { transport, toggle, voice, pause } = clip
+  const dock = document.createElement('div')
+  dock.className = 'st-dock'
+  const controls = document.createElement('div')
+  controls.className = 'st-controls'
+  controls.append(back, toggle, next)
   const tools = document.createElement('details')
-  tools.className = 'st-more st-tools'
+  tools.className = 'st-tools'
   const title = document.createElement('summary')
   title.textContent = 'Lesson tools'
-  tools.append(title)
+  const settings = document.createElement('div')
+  settings.className = 'st-play-settings'
+  settings.append(voice, transport.forward, transport.speed)
+  settings.onkeydown = e => e.stopPropagation()
+  settings.onwheel = e => e.stopPropagation()
+  tools.append(title, settings)
   tools.ontoggle = () => {
     if (!tools.open) return
     pause()
-    title.scrollIntoView({ block: 'nearest' })
+    tools.scrollIntoView({ block: tools.scrollHeight > root.clientHeight ? 'start' : 'nearest' })
   }
-  root.append(tools)
+  // Explicitly resuming the clip closes the tray. A settings change by
+  // itself must never dismiss a question or start a different clip.
+  toggle.addEventListener('click', () => { tools.open = false })
+  voice.addEventListener('click', () => {
+    if (voice.getAttribute('aria-pressed') === 'true') {
+      tools.open = false
+      toggle.focus({ preventScroll: true })
+    }
+  })
+  dock.append(controls, transport.row, tools)
+  root.append(dock)
   return tools
 }
