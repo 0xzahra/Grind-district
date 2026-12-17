@@ -2,9 +2,16 @@
 // Run with NODE_PATH pointing to Playwright and CHROMIUM_PATH set if needed.
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
+import { readFileSync } from 'node:fs'
 import { preview } from 'vite'
 import { entryCopy, entryTranslations } from '../src/entryCopy.ts'
 import { HAUSA_UI } from '../src/i18nHausa.ts'
+const introHeadline='Learn it, try it and prove it.'
+const introBody='Learn Web3 from scratch. Try short exercises, then practise in a sandbox with play money.'
+assert.equal(entryCopy.headline,introHeadline)
+assert.equal(entryCopy.practice,introBody)
+const staticIntro=readFileSync(new URL('../index.html',import.meta.url),'utf8').split('<noscript>').at(-1).split('</noscript>')[0]
+assert.ok(staticIntro.includes('<h1>'+introHeadline+'</h1>')&&staticIntro.includes('<p>'+introBody+'</p>'))
 const { chromium,webkit }=createRequire(import.meta.url)('playwright')
 const engine=process.env.WEBKIT ? webkit : chromium
 const browser=await engine.launch(engine===webkit?{executablePath:webkit.executablePath()}:
@@ -38,7 +45,7 @@ try{
       p.on('pageerror',e=>errors.push(e.message))
       await p.goto(origin,{waitUntil:'domcontentloaded'})
       const intro=p.locator('#entry')
-      const exact=copy=>language.startsWith('en') ? copy
+      const exact=copy=>language.startsWith('en') ? (language==='en-US'?copy.replace(/\bpractise\b/g,'practice'):copy)
         : language==='ha'&&copy!==entryCopy.practice ? HAUSA_UI[copy] : entryTranslations[copy][language]
       const verify=async ()=> {
         for(const [selector,value] of [['.en-head',entryCopy.headline],['.en-product',entryCopy.product],
@@ -52,9 +59,10 @@ try{
       assert.equal(await intro.locator('.en-motto,.en-proof').count(),0)
       assert(!/BUILD, EARN|CV|NFT/i.test(await intro.locator('.en-card').innerText()))
       await p.evaluate(()=>document.fonts.ready)
+      await p.waitForFunction(()=>document.querySelector('#entry .en-logo')?.naturalWidth>0)
       const fit=await intro.evaluate(el=>{
         const card=el.querySelector('.en-card')
-        const copy=['.en-head','.en-product','.en-sub','#play','.en-demo','.en-guest-note','.en-signin']
+        const copy=['.en-logo','.en-head','.en-product','.en-sub','#play','.en-demo','.en-guest-note','.en-signin']
         const fixed=['.en-more summary','.en-theme','.en-music','.en-company']
         const boxes=selectors=>selectors.map(sel=>{
           const e=el.querySelector(sel),r=e.getBoundingClientRect()
@@ -64,13 +72,15 @@ try{
       })
       if(process.env.CAPTURE_DIR)await p.screenshot({path:process.env.CAPTURE_DIR+'/'+engine.name()+'-'+width+'x'+height+'-'+theme+'-'+language+'.png',animations:'disabled'})
       assert.ok(fit.copy.concat(fit.fixed).every(r=>r.left>=-1&&r.right<=width+1 && r.top>=-1 && r.bottom<=height+1),JSON.stringify(fit))
+      const logoGap=fit.copy.find(r=>r.sel==='.en-product').top-fit.copy.find(r=>r.sel==='.en-logo').bottom
+      assert.ok(logoGap>=(height<=420?9:14),`logo should have breathing room before the label: ${logoGap}px`)
       assert.ok(fit.copy.filter(r=>['#play','.en-demo','.en-signin'].includes(r.sel)).every(r=>r.height>=43.9))
       const bulk=fit.copy.find(r=>r.sel==='.en-signin')
       assert.ok(bulk.bottom < fit.fixed.find(r=>r.sel==='.en-company').top+1,JSON.stringify(fit))
       assert.ok(fit.scroll<=1,'all opening copy should fit without scrolling the guest card: '+JSON.stringify(fit))
       assert.equal(await intro.locator('.en-demo').getAttribute('href'),'/demo')
       assert.match(await p.title(),/A free Web3 learning game/)
-      assert.equal(await p.locator('meta[property="og:title"]').getAttribute('content'),'Grind District · Learn it. Try it. Prove it.')
+      assert.equal(await p.locator('meta[property="og:title"]').getAttribute('content'),'Grind District · '+introHeadline)
       assert.match(await p.locator('meta[property="og:image"]').getAttribute('content'),/\/og-city-v6\.jpg$/)
       if(width===320&&theme==='dark'&&language==='en-GB'){
         const b=intro.locator('#play')
@@ -83,7 +93,7 @@ try{
         assert.equal(await p.evaluate(()=>localStorage.getItem('gd-entered-once')),'1')
       }
       assert.deepEqual(errors,[])
-      console.log('PASS',engine.name(),width,height,theme,language,'short opening copy, entry buttons, existing share art and no network')
+      console.log('PASS',engine.name(),width,height,theme,language,'ordered opening copy, '+Math.round(logoGap)+'px logo gap, entry buttons, original share art and no network')
     }finally{await ctx.close()}
   }
 }finally{await browser.close();server.httpServer.closeAllConnections();await new Promise(r=>server.httpServer.close(r))}

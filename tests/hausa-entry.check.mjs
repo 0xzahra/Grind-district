@@ -45,9 +45,9 @@ try {
       const $=q=>p.locator(q)
       await $('#play').waitFor()
       const picker=$('.lang-title select')
-      assert.match(await $('.en-sub').innerText(),/^Take a short lesson/)
+      assert.match(await $('.en-sub').innerText(),/^Learn Web3 from scratch/)
       await picker.selectOption('ha')
-      await p.getByText('Yi ɗan darasi, sai a gwada abin da aka koya da kuɗin wasa.',{exact:true}).waitFor()
+      await p.getByText('Koyi Web3 daga tushe. Yi ’yan atisaye, sannan a gwada a Filin gwaji da kuɗin wasa.',{exact:true}).waitFor()
       assert.equal(await picker.getAttribute('aria-label'),'Harshe')
       assert.match(await $('.en-sub').innerText(),/Ƙ|ƙirƙiri|kuɗin wasa/)
       assert.equal(await $('#play').innerText(),'Shiga birni')
@@ -57,7 +57,7 @@ try {
       // Exercise the real persisted-language entry independently of that focus.
       if (safari) {
         await p.reload({waitUntil:'domcontentloaded'})
-        await p.getByText('Yi ɗan darasi, sai a gwada abin da aka koya da kuɗin wasa.',{exact:true}).waitFor()
+        await p.getByText('Koyi Web3 daga tushe. Yi ’yan atisaye, sannan a gwada a Filin gwaji da kuɗin wasa.',{exact:true}).waitFor()
       }
       const target=await $('#play').boundingBox()
       assert(target && target.y>=0 && target.y+target.height<=height+1)
@@ -112,7 +112,7 @@ try {
       assert.equal(results.voicesFallback,'This authored caption has no translation.')
       assert.equal(results.safe,'An ƙara “Private Name $ demo” a CV.')
       await picker.selectOption('en-GB')
-      await p.getByText(/^Take a short lesson/).waitFor()
+      await p.getByText(/^Learn Web3 from scratch/).waitFor()
       assert.equal(await $('#play').innerText(),'Enter the City')
       assert.deepEqual(errors,[])
       console.log('PASS',safari?'WebKit':'Chromium',width,theme,'live entry, age/path return, reversible language, Nigerian-only local speech policy',results.covered,'Hausa strings')

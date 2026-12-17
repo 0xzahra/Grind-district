@@ -93,7 +93,9 @@ try {
       await $('#cc-quests').waitFor()
       await press($('#cc-needs'))
       await panel.locator('.nd-hero').waitFor()
-      assert.ok((await panel.boundingBox()).width <= 360, 'other compact sheets keep their width')
+      const needsWidth = (await panel.boundingBox()).width
+      if (touch || process.env.GD_CAPTURE_BASELINE) assert.ok(needsWidth <= 360, 'phone and baseline Needs stay compact')
+      else assert.ok(needsWidth >= 760 && needsWidth <= 810, 'Desktop Needs has its own dashboard width')
       await press(panel.locator('#cc-sheet-back'))
       await press($('#cc-quests'))
       await panel.locator('.qs-row').first().waitFor()

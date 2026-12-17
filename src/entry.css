@@ -426,7 +426,7 @@ html body #menu.entry-on #entry .en-account .en-signin {
   max-height: 100%; box-sizing: border-box; overflow-y: auto; scrollbar-width: thin;
   grid-template-columns: minmax(0, 1fr); gap: 0; text-align: start; overscroll-behavior: contain;
 }
-#entry .en-title { display: flex; align-items: center; gap: 15px; margin-bottom: var(--entry-gap); }
+#entry .en-title { display: flex; align-items: center; gap: 15px; margin-bottom: calc(var(--entry-gap) + 6px); }
 #entry .en-logo-wrap { display: block; }
 #entry .en-head {
   /* The shared h1 style reads --t-xl. Scope the size here, leaving menu headings alone. */
@@ -577,7 +577,7 @@ html[data-ui=light] #entry .en-product {color:#075a43}
   /* A wide, short phone has room horizontally. Don't force the translated
      pitch into a narrow column and clip the guest footer. */
   #entry .en-sub {max-width:none;font-size:13px}
-  #entry .en-title {margin-bottom:6px}
+  #entry .en-title {margin-bottom:10px}
 }
 
 /* Mobile WebKit can offset the fixed entry half a viewport after laying out

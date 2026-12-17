@@ -7,8 +7,8 @@ import { LINES, TOUR, WELCOME_LINE } from './mentorLines.ts'
 
 export const HAUSA_UI: Readonly<Record<string, string>> = {
   [entryCopy.product]: 'Wasan koyon Web3 kyauta',
-  [entryCopy.headline]: 'Koyi. Gwada. Nuna ƙwarewa.',
-  [entryCopy.practice]: 'Yi ɗan darasi, sai a gwada abin da aka koya da kuɗin wasa.',
+  [entryCopy.headline]: 'Koyi, gwada, nuna ƙwarewa.',
+  [entryCopy.practice]: 'Koyi Web3 daga tushe. Yi ’yan atisaye, sannan a gwada a Filin gwaji da kuɗin wasa.',
   [entryCopy.progress]: 'CV na wasan ya nuna darussan da aka ci. Takardar shaida mai tabbaci na zaɓi ne.',
   'Enter the City': 'Shiga birni',
   'Learn digital skills in a 3D city.': 'Koyi dabarun fasahar zamani a birnin 3D.',

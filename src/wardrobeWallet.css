@@ -165,16 +165,15 @@
   #wallet-dlg .wx-tabs button[aria-pressed=true] { background:var(--city-green-face)!important; color:#092c18!important; box-shadow:var(--city-green-edge)!important }
 }
 
-/* The desktop utility rail is too narrow for an actual wardrobe. Keep the
-   phone sheet untouched and give the existing Boutique a centered fitting room. */
+/* All Boutique tabs share the centered room on desktop. Phone sheets keep their own sizing. */
 @layer wardrobe-wallet {
   @media (min-width:821px) and (hover:hover) and (pointer:fine) {
-    #sheet:has(> .bt-shop) {
+    #sheet:has(> :is(.bt-shop,.bt-gadgets)) {
       place-items:center!important;
       padding:18px max(18px,env(safe-area-inset-right)) 18px max(18px,env(safe-area-inset-left))!important;
       background:#03110dc2!important;
     }
-    #sheet > .bt-shop {
+    #sheet > :is(.bt-shop,.bt-gadgets) {
       --bt-pad:clamp(15px,2vw,24px);
       align-self:center;
       box-sizing:border-box;
@@ -187,7 +186,8 @@
       overscroll-behavior:contain;
       scrollbar-gutter:stable;
     }
-    #sheet > .bt-shop .sheet-head {
+    #sheet > :is(.bt-shop,.bt-gadgets) .sheet-head {
+      top:0!important;
       margin:0 calc(0px - var(--bt-pad)) 10px!important;
       padding:7px var(--bt-pad)!important;
       background:var(--city-bg)!important;

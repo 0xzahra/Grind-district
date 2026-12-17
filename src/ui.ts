@@ -1362,8 +1362,9 @@ export function mountUi(
       else cams.append(para('Photos and videos are saved to My Gallery (the picture key beside the menu), ready to post.', 'muted'))
       wrap.append(cams)
     }
-    // Drones: one card each, so Equip and Pocket always sit with the drone they belong to.
-    wrap.append(para('Drones', 'kicker'))
+    // Each product keeps its own actions. Split the catalogue into shelves so the
+    // desktop panel can browse side by side while the phone keeps a single column.
+    const drones = document.createElement('div'); drones.className = 'gadget-shelf'
     for (const drone of DRONES) {
       const owned = save.ownedDrones.includes(drone.id)
       const equipped = save.drone === drone.id
@@ -1377,12 +1378,14 @@ export function mountUi(
       else if (!equipped) acts.append(button(`Equip ${drone.label}`, 'primary', () => { const outcome = buyDrone(drone.id); hooks.onStyle(); finish(outcome.message); open('gadgets') }))
       else acts.append(button(`Pocket ${drone.label}`, 'ghost', () => { hooks.onStyle(); finish(pocketDrone().message); open('gadgets') }))
       card.append(gadgetPicture(drone.id, drone.label), head, para(drone.blurb, 'muted'), acts)
-      wrap.append(card)
+      drones.append(card)
     }
-    wrap.append(para('Phones, computers and accessories', 'kicker'))
-    for (const v of VEHICLES.filter((x) => x.kind === 'phone' || x.kind === 'laptop' || x.kind === 'accessory')) wrap.append(...shopItem(v, 'gadgets'))
-    wrap.append(advice())
-    return frame('Gadgets', wrap)
+    const devices = document.createElement('div'); devices.className = 'gadget-shelf'
+    for (const v of VEHICLES.filter((x) => x.kind === 'phone' || x.kind === 'laptop' || x.kind === 'accessory')) devices.append(...shopItem(v, 'gadgets'))
+    wrap.append(para('Drones', 'kicker'), drones, para('Phones, computers and accessories', 'kicker'), devices, advice())
+    const shop = frame('Gadgets', wrap)
+    shop.classList.add('bt-gadgets')
+    return shop
   }
 
   const renderSettings = (): HTMLElement => {
