@@ -1,9 +1,8 @@
-/* Seek across the full clip; keep the three transport buttons in
-   one row beside the collapsible Tools menu, including in RTL. */
+/* The seek bar, sound, speed, and skip share one row at phone widths. */
 .studio .st-dock {
   --tray:clamp(68px,22%,84px);
   display:grid;grid-template-columns:minmax(0,1fr) var(--tray);align-items:start;
-  position:relative;min-width:0;column-gap:6px;margin-top:10px;padding-top:7px;
+  position:relative;min-width:0;column-gap:6px;margin-top:4px;padding-top:3px;
 }
 .studio:lang(fuv) .st-dock{--tray:94px}
 .studio .st-dock:before{top:0}
@@ -11,10 +10,14 @@
   grid-area:2/1;display:grid;grid-template-columns:44px 44px minmax(0,1fr);
   align-items:stretch;gap:6px;z-index:1;
 }
+.studio .st-dock .st-transport {
+  grid-area:1/1/2/-1;display:grid;grid-template-columns:minmax(0,1fr) 44px clamp(60px,21vw,68px) 44px;
+  align-items:center;gap:4px;min-width:0;
+}
 .studio .st-dock .st-timeline {
-  grid-area:1/1/2/-1;min-height:44px;align-self:start;
+  min-width:0;min-height:44px;
   display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;
-  gap:9px;color:var(--st-soft);font:600 11px/1.25 var(--study-sans);
+  gap:5px;color:var(--st-soft);font:600 11px/1.25 var(--study-sans);
   font-variant-numeric:tabular-nums;white-space:nowrap;
 }
 .studio .st-dock .st-tools {
@@ -37,10 +40,14 @@
     linear-gradient(currentColor 0 0) 42% 97%/2px 5px;
   background-repeat:no-repeat;
 }
-.studio .st-play-settings {
-  display:grid; grid-template-columns:minmax(0,1.3fr) minmax(50px,.75fr) minmax(78px,1fr);
-  align-items:stretch; gap:8px; border-top:1px solid var(--st-hair); padding-top:12px;
-}
+.st-glyph {width:17px;height:17px;flex:none}
+.st-audio .st-glyph:not(.st-glyph-mute), .st-audio[aria-pressed=true] .st-glyph-mute,
+.st-audio:disabled .st-glyph-mute {display:none}
+.st-audio[aria-pressed=true] .st-glyph-sound, .st-audio:disabled .st-glyph-captions {display:block}
+.studio .st-social > button {gap:6px}
+.studio .st-dock .st-practice-tools {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.studio .st-practice-tools > details {min-width:0}
+.studio .st-practice-tools > details:only-child,.studio .st-practice-tools > details[open] {grid-column:1/-1}
 .studio .st-dock .st-tools > :not(summary) {margin-top:8px}
 .studio .st-dock .st-tools > summary::-webkit-details-marker {display:none}
 .studio .st-dock .st-controls button:disabled {opacity:.52; cursor:default}
@@ -58,7 +65,7 @@
   .studio .st-dock button, .studio .st-dock summary {
     min-height:44px!important; padding:8px 9px!important; overflow-wrap:anywhere;
   }
-  .studio .st-dock .st-foot > details:not([open]) > summary {width:100%!important}
+  .studio .st-dock :is(.st-foot,.st-practice-tools) > details > summary {width:100%!important}
   .studio .st-dock .st-controls button {
     min-height:44px!important; width:100%!important; font-size:13px!important;
   }
@@ -78,14 +85,20 @@
     border:none!important; padding:0!important; margin:0!important; box-shadow:none!important;
     background:transparent!important; appearance:auto!important; accent-color:var(--st-progress); cursor:pointer;
   }
-  .studio .st-play-settings select {
+  .studio .st-dock .st-transport > button {
+    padding:0!important;border-color:transparent!important;background:transparent!important;
+    color:var(--st-soft)!important;
+  }
+  .studio .st-dock .st-transport > button[aria-pressed=true] {color:var(--st-accent)!important}
+  .studio .st-dock .st-transport > button:disabled {opacity:.55;cursor:default}
+  .studio .st-transport select {
     appearance:auto!important; color-scheme:dark; cursor:pointer; border:1px solid var(--st-hair)!important;
-    padding:0 6px!important; margin:0!important; min-height:44px!important; width:100%!important; min-width:0!important;
+    padding:0 5px!important; margin:0!important; min-height:44px!important; width:100%!important; min-width:0!important;
     border-radius:11px!important; background:var(--st-panel)!important;
     box-shadow:none!important;
-    color:var(--st-accent)!important; font:700 14px system-ui!important;
+    color:var(--st-accent)!important; font:700 13px system-ui!important;
   }
-  html[data-ui=light] .studio .st-play-settings select {color-scheme:light}
+  html[data-ui=light] .studio .st-transport select {color-scheme:light}
   .studio .st-dock :focus-visible {outline:2px solid var(--st-gold);outline-offset:1px}
   .studio .st-dock .st-timeline input:focus-visible {outline-offset:-2px}
 }

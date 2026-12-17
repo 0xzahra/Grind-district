@@ -1,6 +1,7 @@
 import { quizPrompt } from './mentorLines.ts'
 import { quizFeedback } from './quizFeedback.ts'
 import { studyFrame } from './studyFrame.ts'
+import { lessonIcon } from './lessonIcons.ts'
 import { lessonActions } from './lessonActions.ts'
 import { addWorkshop } from './workshopButton.ts'
 import { nextLesson, nextLessonLink } from './lessonSequence.ts'
@@ -56,6 +57,8 @@ export function studio(f:Film,o:Options){
    if(navigator.share)try{await navigator.share({title:f.title,url});return}catch(e){if((e as Error).name==='AbortError')return}
    try{await navigator.clipboard.writeText(url);status.textContent='Clip link copied'}catch{const a=node('input');a.readOnly=true;a.value=url;status.replaceChildren(a);a.select()}
   }),btn('Download',()=>{pause();downloadLesson({...f,draw:(g,t,k)=>illustrate(g,f.beats[k]!,t,k)})}))
+  row.children[0]!.prepend(lessonIcon('share'))
+  row.children[1]!.prepend(lessonIcon('download'))
   parent.append(row,status)
  }
  let pause=()=>{}
@@ -148,16 +151,15 @@ export function studio(f:Film,o:Options){
   const tools=lessonActions(root,clip,previous,skip)
   if(!o.junior)social(tools)
   root.append(status)
+  const pair=node('div','st-practice-tools')
   const foot=node('div','st-foot')
   if(o.finish && !o.junior){
    const links=practiceLinks(f.id,()=>exit(o.leave))
    links.ontoggle=()=>{if(links.open)pause()}
-   foot.append(links)
+   pair.append(links)
   }
   if(!o.junior)addWorkshop(foot,f.id,pause)
   if(o.group)foot.append(btn('Group',()=>exit(()=>o.group!(()=>paint(i)))))
-  if(o.onward&&!o.junior)foot.append(btn('Next lesson',()=>exit(o.onward!)))
-  if(!o.finish&&i===f.beats.length-1)root.append(nextLessonLink(f.id))
   if(o.certificate)foot.append(btn('Certificate',()=>exit(o.certificate!)))
   const details=node('details','st-more');details.append(node('summary','','Notes'),node('p','',f.sources),...(beat.level==='LIFE SKILLS'?[]:[node('p','','Practice only. No financial advice.')]))
   details.ontoggle=()=>{if(details.open)pause()}
@@ -165,7 +167,8 @@ export function studio(f:Film,o:Options){
    const link=node('a','',name);link.href=url;link.rel='noopener noreferrer';link.target='_blank';details.append(link)
   }
   if(o.ask)details.append(o.ask)
-  if(!o.junior)foot.append(details)
+  if(!o.junior)pair.append(details)
+  if(pair.childElementCount)tools.append(pair)
   if(foot.childElementCount)tools.append(foot)
   scene.onclick=()=>toggle.click()
 
@@ -174,7 +177,7 @@ export function studio(f:Film,o:Options){
  root.addEventListener('touchstart',e=>{x=e.touches[0]!.clientX;y=e.touches[0]!.clientY;start=root.scrollTop},{passive:true})
  root.addEventListener('touchend',e=>{
   const t=e.changedTouches[0]!,dy=t.clientY-y
-  if((e.target as Element).closest('.st-timeline')||root.querySelector('details[open]'))return
+  if((e.target as Element).closest('.st-transport')||root.querySelector('details[open]'))return
   if(Math.abs(dy)<55||Math.abs(dy)<Math.abs(t.clientX-x)||Math.abs(start-root.scrollTop)>6)return
   if(dy<0)next();else back()
  },{passive:true})

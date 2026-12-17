@@ -1,9 +1,9 @@
-/* One portrait for local help and the optional Web3 chat. The player keeps the
-   right-hand controls, the mission and the online count in their usual places. */
+/* One portrait for local help and the optional Web3 chat. Beside the joystick
+   in 3D; the map fallback keeps it in the active heading. */
 @layer cityMentor {
   body #ask-zahra.gd-city-face:not([hidden]) {
     pointer-events:auto!important; display:block!important; position:fixed!important;
-    inset:max(11px,env(safe-area-inset-top)) auto auto calc(max(14px,env(safe-area-inset-left)) + 68px)!important;
+    inset:auto var(--gd-help-right) var(--gd-help-bottom) auto!important;
     width:44px!important; height:44px!important; min-width:44px!important; min-height:44px!important;
     flex:none!important; padding:0!important; margin:0!important; border:2px solid #fff4da!important;
     border-radius:50%!important; background:#122e2a!important; overflow:visible!important;

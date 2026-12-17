@@ -60,6 +60,7 @@
   display:block;box-sizing:border-box;width:100%;height:auto;aspect-ratio:1.4;max-height:min(34dvh,344px);
   object-fit:contain;cursor:pointer;background:#071a21;border-radius:9px;border:1px solid var(--st-hair);
 }
+.st-art{max-height:min(37dvh,370px);aspect-ratio:4/3}
 .st-mini{height:clamp(90px,16dvh,158px);cursor:default}
 .st-copy,.st-panel{display:grid;gap:6px;min-width:0;text-align:start}
 .st-copy{padding:14px 0 10px}
@@ -142,7 +143,7 @@ html body .studio .st-quiz-guide .gd-coach-name .gd-coach-copy{-webkit-line-clam
   #screening>main{width:min(94vw,850px)}
   .studio .st-story{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);gap:22px;align-items:center;margin-bottom:14px}
   .st-story .st-copy{padding:0}
-  .st-art{max-height:40dvh;aspect-ratio:4/3}
+  .st-art{max-height:44dvh}
   .studio .st-panel:has(.st-mini){grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);column-gap:20px}
   .studio .st-panel:has(.st-mini)>:not(.st-mini){grid-column:2}
   .studio .st-panel>.st-mini{grid-area:1/1/9/2;height:auto;max-height:42dvh;align-self:center}
@@ -154,7 +155,7 @@ html body .studio .st-quiz-guide .gd-coach-name .gd-coach-copy{-webkit-line-clam
   .st-masthead{margin-bottom:9px}
   .st-copy,.st-panel{gap:6px}
   .st-copy{padding:9px 0}
-  .st-art{max-height:30dvh}
+  .st-art{max-height:33dvh}
   @layer studio-contrast {
     .studio :is(button,a,summary){padding:8px!important;font-size:12px!important}
     .studio .st-nav>button{font-size:12px!important}

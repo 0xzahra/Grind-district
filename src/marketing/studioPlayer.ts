@@ -1,5 +1,6 @@
 import { quizFeedback } from '../quizFeedback.ts'
 import { studyFrame } from '../studyFrame.ts'
+import { lessonIcon } from '../lessonIcons.ts'
 import { lessonActions } from '../lessonActions.ts'
 import { nextLesson, nextLessonLink } from '../lessonSequence.ts'
 import { clipPlayback } from '../clipPlayback.ts'
@@ -52,6 +53,8 @@ export function studio(o:Options){
    if(navigator.share)try{await navigator.share({title:f.beats[i]!.heading,url});return}catch(e){if((e as Error).name==='AbortError')return}
    try{await navigator.clipboard.writeText(url);status.textContent='Clip link copied'}catch{const a=node('input');a.readOnly=true;a.value=url;status.replaceChildren(a);a.select()}
   }),btn('Download',()=>{pause();downloadLesson({...f,draw:(g,t,k)=>illustrate(g,f.beats[k]!,t,k)})}))
+  row.children[0]!.prepend(lessonIcon('share'))
+  row.children[1]!.prepend(lessonIcon('download'))
   parent.append(row,status)
  }
  let pause=()=>{}
@@ -152,7 +155,6 @@ export function studio(o:Options){
   })
   chapters.ontoggle=()=>{if(chapters.open)pause()}
   foot.append(chapters)
-  if(!o.finish&&i===f.beats.length-1)root.append(nextLessonLink(f.id))
   if(o.certificate)foot.append(btn('Certificate',()=>exit(o.certificate!)))
   if(foot.childElementCount)tools.append(foot)
   scene.onclick=()=>toggle.click()
@@ -162,7 +164,7 @@ export function studio(o:Options){
  root.addEventListener('touchstart',e=>{x=e.touches[0]!.clientX;y=e.touches[0]!.clientY;start=root.scrollTop},{passive:true})
  root.addEventListener('touchend',e=>{
   const t=e.changedTouches[0]!,dy=t.clientY-y
-  if((e.target as Element).closest('.st-timeline')||root.querySelector('details[open]'))return
+  if((e.target as Element).closest('.st-transport')||root.querySelector('details[open]'))return
   if(Math.abs(dy)<55||Math.abs(dy)<Math.abs(t.clientX-x)||Math.abs(start-root.scrollTop)>6)return
   if(dy<0)next();else back()
  },{passive:true})

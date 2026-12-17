@@ -60,17 +60,19 @@ export function clipPlayback(root: HTMLElement, status: HTMLElement) {
   }
   const toggle=btn('',()=>{paused=!paused;sync()})
   const voice=btn('',()=>{sound=!sound;put('gd.lessonVoice',sound?'on':'off');if(sound){status.replaceChildren();paused=false;audio.currentTime=0;elapsed=0}sync()})
+  voice.className='st-audio'
+  voice.disabled=!src
+  voice.setAttribute('aria-label',src?'Lesson narration':'Captions only')
+  voice.title=src?'Lesson narration':'Captioned segment. Sound preference applies to recorded clips.'
   function sync(){
    toggle.textContent=paused?'Play':'Pause'
    toggle.title=toggle.textContent
    toggle.dataset.state=paused?'play':'pause'
-   voice.textContent=!src?'Captions':sound?'Sound on':'Listen';voice.disabled=!src
-   voice.setAttribute('aria-pressed',String(sound))
-   if(!src)voice.title='Captioned segment. Sound preference applies to recorded clips.'
+   if(src)voice.setAttribute('aria-pressed',String(sound))
    voiceDone=!src||!sound||audio.ended||(isFinite(audio.duration)&&elapsed>=audio.duration)
    if(paused||voiceDone)audio.pause()
    else {
-    audio.play().catch(()=>{if(current()&&!paused&&sound){sound=false;voiceDone=true;sync();status.textContent='Tap Listen for narration.'}})
+    audio.play().catch(()=>{if(current()&&!paused&&sound){sound=false;voiceDone=true;sync();status.textContent='Tap the sound icon for narration.'}})
    }
    last=performance.now()
    cancelAnimationFrame(raf)

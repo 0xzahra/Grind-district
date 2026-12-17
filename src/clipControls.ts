@@ -1,3 +1,4 @@
+import { lessonIcon } from './lessonIcons.ts'
 import './clipControls.css'
 
 const speeds = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]
@@ -18,8 +19,9 @@ export function clipControls(seek:(seconds:number)=>void, rateChanged:(rate:numb
   slider.setAttribute('aria-label','Seek in clip')
   const forward=document.createElement('button')
   forward.type='button'
-  forward.textContent='+5s'
-  forward.title='Forward 5 seconds'
+  forward.className='st-forward'
+  forward.append(lessonIcon('forward'))
+  forward.title='Skip forward 5 seconds'
   forward.setAttribute('aria-label',forward.title)
   const speed=document.createElement('select')
   speed.title='Playback speed'

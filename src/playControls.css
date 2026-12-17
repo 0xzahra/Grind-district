@@ -1,6 +1,12 @@
 /* Scoped, layered overrides keep the same geometry in both legacy game themes. */
 @layer playControls {
-  :root { --gd-right:env(safe-area-inset-right,0px); --gd-bottom:env(safe-area-inset-bottom,0px) }
+  :root {
+    --gd-right:env(safe-area-inset-right,0px); --gd-bottom:env(safe-area-inset-bottom,0px);
+    --gd-stick-size:116px;
+    --gd-stick-right:calc(16px + var(--gd-right)); --gd-stick-bottom:calc(16px + var(--gd-bottom));
+    --gd-help-right:calc(var(--gd-stick-right) + var(--gd-stick-size) + 10px);
+    --gd-help-bottom:calc(var(--gd-stick-bottom) + (var(--gd-stick-size) - 44px) / 2);
+  }
   body.rail-shut :is(#rail-toggle,#shot,#cam-dock) {
     position:fixed!important; inset:auto!important; width:44px!important; height:44px!important;
     margin:0!important; transform:none!important;
@@ -15,8 +21,8 @@
     max-height:calc(100dvh - 218px - var(--gd-bottom));overflow:auto;pointer-events:auto;
   }
   body.rail-shut:not(.sheet-open,.cc-sheet-on,.drone-mode,.glass-mode,.selfie-mode,.cab-ride,.car-drive) #stick {
-    left:auto!important;right:calc(16px + var(--gd-right))!important;bottom:calc(16px + var(--gd-bottom))!important;
-    width:116px!important;height:116px!important;opacity:var(--hud-opacity)!important
+    left:auto!important;right:var(--gd-stick-right)!important;bottom:var(--gd-stick-bottom)!important;
+    width:var(--gd-stick-size)!important;height:var(--gd-stick-size)!important;opacity:var(--hud-opacity)!important
   }
   body.rail-shut #stick::after {content:none!important}
   body.rail-shut:not(.sheet-open,.cc-sheet-on,.drone-mode,.glass-mode,.selfie-mode) :is(#cam-toggle,#shot,#rail-toggle) {opacity:var(--hud-opacity)!important}

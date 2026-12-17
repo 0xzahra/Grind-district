@@ -1,4 +1,5 @@
 import type { clipPlayback } from './clipPlayback.ts'
+import { lessonIcon } from './lessonIcons.ts'
 
 type Clip = ReturnType<ReturnType<typeof clipPlayback>['play']>
 
@@ -20,12 +21,15 @@ export function lessonActions(root: HTMLElement, clip: Clip, back: HTMLButtonEle
   const title = document.createElement('summary')
   title.textContent = 'Tools'
   title.setAttribute('aria-label', 'Lesson tools')
-  const settings = document.createElement('div')
-  settings.className = 'st-play-settings'
-  settings.append(voice, transport.forward, transport.speed)
-  settings.onkeydown = e => e.stopPropagation()
-  settings.onwheel = e => e.stopPropagation()
-  tools.append(title, settings)
+  const playback = document.createElement('div')
+  playback.className = 'st-transport'
+  playback.setAttribute('role', 'group')
+  playback.setAttribute('aria-label', 'Playback controls')
+  voice.append(lessonIcon('sound'), lessonIcon('mute'), lessonIcon('captions'))
+  playback.append(transport.row, voice, transport.speed, transport.forward)
+  playback.onkeydown = e => e.stopPropagation()
+  playback.onwheel = e => e.stopPropagation()
+  tools.append(title)
   tools.ontoggle = () => {
     if (!tools.open) return
     pause()
@@ -35,12 +39,9 @@ export function lessonActions(root: HTMLElement, clip: Clip, back: HTMLButtonEle
   // itself must never dismiss a question or start a different clip.
   toggle.addEventListener('click', () => { tools.open = false })
   voice.addEventListener('click', () => {
-    if (voice.getAttribute('aria-pressed') === 'true') {
-      tools.open = false
-      toggle.focus({ preventScroll: true })
-    }
+    if (voice.getAttribute('aria-pressed') === 'true') tools.open = false
   })
-  dock.append(transport.row, controls, tools)
+  dock.append(playback, controls, tools)
   root.append(dock)
   return tools
 }
