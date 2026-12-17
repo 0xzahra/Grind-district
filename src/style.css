@@ -3689,45 +3689,60 @@ html body #toast { z-index: 70 !important; pointer-events: none !important; }
 @media (min-width: 50rem) and (any-pointer: fine), (min-width: 64rem) {
   /* The backdrop makes this nav the sheet's fixed containing block. Prevent a previously
      scrolled menu (e.g. Shortcuts at the bottom) from shifting the fixed sheet offscreen. */
-  html body.cc-sheet-on #nav.cc:has(#cc-sheet:not([hidden]) > #cc-sheet-body > :is(.cc-note-list, .cr-tabs, .cr-feed, .dm2-threads, .dm2-head, .fp-add, .cc-keys-sheet)) {
+  html body.cc-sheet-on #nav.cc:has(#cc-sheet:not([hidden]) > #cc-sheet-body > :is(.cc-note-list, .cr-tabs, .cr-feed, .dm2-threads, .dm2-head, .fp-add, .cc-keys-sheet, .qs-list)) {
     overflow: clip !important;
   }
-  html body.cc-sheet-on #nav.cc:has(#cc-sheet:not([hidden]) > #cc-sheet-body > :is(.cc-note-list, .cr-tabs, .cr-feed, .dm2-threads, .dm2-head, .fp-add, .cc-keys-sheet)) > .cc-grid {
+  html body.cc-sheet-on #nav.cc:has(#cc-sheet:not([hidden]) > #cc-sheet-body > :is(.cc-note-list, .cr-tabs, .cr-feed, .dm2-threads, .dm2-head, .fp-add, .cc-keys-sheet, .qs-list)) > .cc-grid {
     display: none !important;
   }
-  html body #nav.cc #cc-sheet:has(#cc-sheet-body > :is(.cc-note-list, .cr-tabs, .cr-feed, .dm2-threads, .dm2-head, .fp-add, .cc-keys-sheet)) {
+  html body #nav.cc #cc-sheet:has(#cc-sheet-body > :is(.cc-note-list, .cr-tabs, .cr-feed, .dm2-threads, .dm2-head, .fp-add, .cc-keys-sheet, .qs-list)) {
     --cc-read-top: clamp(24px, 7dvh, 68px);
     top: var(--cc-read-top) !important;
     width: min(var(--cc-read-width, 42rem), calc(100vw - 48px)) !important;
     max-height: min(46rem, calc(100dvh - var(--cc-read-top) - 24px)) !important;
   }
   #cc-sheet:has(#cc-sheet-body > .cc-note-list) { --cc-read-width: 45rem; }
+  #cc-sheet:has(#cc-sheet-body > .qs-list) { --cc-read-width: 44rem; }
   #cc-sheet:has(#cc-sheet-body > .cr-tabs) { --cc-read-width: 48rem; }
   #cc-sheet:has(#cc-sheet-body > .dm2-head) { --cc-read-width: 44rem; }
   #cc-sheet:has(#cc-sheet-body > .cc-keys-sheet) { --cc-read-width: 38rem; }
-  html body #nav.cc #cc-sheet:not(.dm-chat):has(#cc-sheet-body > :is(.cc-note-list, .cr-tabs, .cr-feed, .dm2-threads, .fp-add, .cc-keys-sheet)) > header {
+  html body #nav.cc #cc-sheet:not(.dm-chat):has(#cc-sheet-body > :is(.cc-note-list, .cr-tabs, .cr-feed, .dm2-threads, .fp-add, .cc-keys-sheet, .qs-list)) > header {
     width: 100% !important;
     max-width: none !important;
     box-sizing: border-box;
     gap: 16px;
     padding: 14px 24px;
   }
-  html body #nav.cc #cc-sheet:has(#cc-sheet-body > :is(.cc-note-list, .cr-tabs, .cr-feed, .dm2-threads, .fp-add, .cc-keys-sheet)) #cc-sheet-title {
+  html body #nav.cc #cc-sheet:has(#cc-sheet-body > :is(.cc-note-list, .cr-tabs, .cr-feed, .dm2-threads, .fp-add, .cc-keys-sheet, .qs-list)) #cc-sheet-title {
     min-width: 0;
     font-size: clamp(1.5rem, 2.2vw, 1.75rem) !important;
   }
-  html body #nav.cc #cc-sheet:not(.dm-chat):has(#cc-sheet-body > :is(.cc-note-list, .cr-tabs, .cr-feed, .dm2-threads, .fp-add, .cc-keys-sheet)) #cc-sheet-body {
+  html body #nav.cc #cc-sheet:not(.dm-chat):has(#cc-sheet-body > :is(.cc-note-list, .cr-tabs, .cr-feed, .dm2-threads, .fp-add, .cc-keys-sheet, .qs-list)) #cc-sheet-body {
     padding: 14px 24px 22px !important;
     overscroll-behavior: contain;
     scrollbar-gutter: stable;
   }
-  html body #nav.cc #cc-sheet:has(#cc-sheet-body > :is(.cc-note-list, .cr-tabs, .cr-feed, .dm2-threads, .fp-add, .cc-keys-sheet)) #cc-sheet-back,
+  html body #nav.cc #cc-sheet:has(#cc-sheet-body > :is(.cc-note-list, .cr-tabs, .cr-feed, .dm2-threads, .fp-add, .cc-keys-sheet, .qs-list)) #cc-sheet-back,
   html body #nav.cc #cc-sheet:has(.cc-note-list) #cc-sheet-body > .cc-link {
     min-height: 44px !important;
     min-width: 72px;
     padding-inline: 16px !important;
     font-size: 0.9375rem !important;
   }
+  #cc-sheet-body > .qs-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  #cc-sheet-body .qs-list > .qs-row { min-width: 0; padding: 12px 14px; }
+  #cc-sheet-body .qs-text { overflow-wrap: anywhere; }
+  #cc-sheet-body .qs-text b { font-size: 1rem; }
+  #cc-sheet-body .qs-text small { font-size: 0.875rem; }
+  html body #nav.cc #cc-sheet #cc-sheet-body .qs-go { min-height: 44px !important; }
+  #cc-sheet:has(.qs-list) :is(.qs-go, #cc-sheet-back):focus-visible {
+    outline: 2px solid #69dfa4;
+    outline-offset: 3px;
+  }
+  html[data-ui='light'] #cc-sheet:has(.qs-list) :is(.qs-go, #cc-sheet-back):focus-visible { outline-color: #0a6b43; }
   #cc-sheet-body > .cc-keys-sheet { width: 100%; padding: 16px 18px; font-size: 1rem; }
   #cc-sheet-body > .cc-keys-sheet dl { gap: 8px 22px; }
   #cc-sheet-body > .cr-tabs { -webkit-mask-image: none; mask-image: none; padding: 4px !important; }

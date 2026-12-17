@@ -581,7 +581,7 @@ function wireGlasses(ipd: number): THREE.Group {
  * Swap a procedural avatar's body for a real animated person once the model loads.
  * The procedural body stays as the instant fallback (and if loading fails). Masks keep the procedural body.
  */
-export function upgradeToHuman(avatar: ShrimpAvatar, model: HumanModel, opts: { look?: Look; extras?: Extras; glasses?: boolean; height?: number; detail?: number; makeup?: unknown } = {}): void {
+export function upgradeToHuman(avatar: ShrimpAvatar, model: HumanModel, opts: { look?: Look; extras?: Extras; glasses?: boolean; height?: number; detail?: number; makeup?: unknown; appearanceReady?: () => void } = {}): void {
   const root = avatar.object
   // The procedural body is the root child with the most descendants (it is the one face() rotates).
   let body: THREE.Object3D | null = null
@@ -690,7 +690,7 @@ export function upgradeToHuman(avatar: ShrimpAvatar, model: HumanModel, opts: { 
       root.userData.body = bodyRef
       bodyRef.visible = !!root.userData.masked
       root.add(person)
-      if (!dressed) dropOld()
+      if (!dressed) { dropOld(); opts.appearanceReady?.() }
       else {
         let shown = false
         const show = () => {
@@ -699,7 +699,10 @@ export function upgradeToHuman(avatar: ShrimpAvatar, model: HumanModel, opts: { 
           dropOld()
           if (root.userData.person === person) person.visible = !root.userData.masked
         }
-        void painted.then(show, show)
+        void painted.then(() => {
+          show()
+          if (root.userData.person === person) opts.appearanceReady?.()
+        }, show)
         window.setTimeout(show, 6000) // never wait forever on a slow phone
       }
       mounted = name
@@ -788,7 +791,11 @@ export function upgradeToHuman(avatar: ShrimpAvatar, model: HumanModel, opts: { 
     if (pending === want) return // already on its way: it will wear root.userData.look, or this look
     if (want !== mounted || !person) { mount(want, next); return }
     const mesh = person.getObjectByName('Person') as THREE.SkinnedMesh | undefined
-    if (mesh) { paint(mesh, mesh.userData.template as Template, next, detail); void dressBeads(person, mesh.userData.template as Template, next.couture) }
+    if (mesh) {
+      const painted = paint(mesh, mesh.userData.template as Template, next, detail)
+      if (opts.appearanceReady) void painted.then(() => { if (root.userData.look === next && root.userData.person === person) opts.appearanceReady?.() })
+      void dressBeads(person, mesh.userData.template as Template, next.couture)
+    }
   }
   mount(figure(model, first), first)
 }

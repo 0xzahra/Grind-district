@@ -231,6 +231,7 @@ export function createAvatar(body: BodyId, tint: number, luxury: boolean, varian
       look: own ? { ...(female ? { hair, ...(mo.skin ? { skin: mo.skin } : {}) } : { hair, skin: mo.skin ?? 0xe8c3a6 }), ...outfit(), top: outfit().figure ? outfit().top : outfit().top ?? tint, makeup: makeup(), sharp: true } : crowdLook(variant!),
       height: female ? 1.68 : 1.78,
       detail: own ? 1 : 0.5,
+      appearanceReady: own ? () => { if (avatar.object.parent) window.dispatchEvent(new Event('gd:player-appearance-ready')) } : undefined,
     })
     if (own) {
       // Face shape: the figure applies it to its head once loaded (humans.ts), and again on every style change.

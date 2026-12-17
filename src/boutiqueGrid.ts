@@ -91,7 +91,14 @@ export function pieceDetails(piece: Piece, source: HTMLButtonElement, buy: () =>
   const cancel = key('Cancel', () => dialog.close())
   cancel.autofocus = true
   const purchase = key('Buy & wear', () => { dialog.close(); buy() })
-  dialog.append(name, price)
+  dialog.append(name)
+  const art = source.querySelector('i')?.cloneNode(true)
+  if (art instanceof HTMLElement) {
+    art.className = 'bt-item-art'
+    art.setAttribute('aria-hidden', 'true')
+    dialog.append(art)
+  }
+  dialog.append(price)
   if (piece.note) dialog.append(Object.assign(document.createElement('small'), { textContent: piece.note }))
   dialog.append(cancel, purchase)
   dialog.onkeydown = event => { if (event.key === 'Escape') event.stopPropagation() }

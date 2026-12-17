@@ -4,7 +4,9 @@ import { controlsSetting, setUiLight } from './playControls.ts'
 import { settingsGroup, settingsRow, rememberSettings } from './settingsPanel.ts'
 import { aboutGame, founderLinks } from './about.ts'
 import { browseWardrobe, wardrobeView, pieceDetails, type Collection } from './boutiqueGrid.ts'
+import { shadePicker } from './boutiqueAppearance.ts'
 import { itemPic } from './itemPics.ts'
+import { gadgetPicture } from './gadgetCatalog.ts'
 import { GLYPH as RANK_GLYPH } from './walletRanks.ts'
 import { personaNodes, note as personaNote } from './persona.ts'
 import { getMorph, setMorph, HAIRS, SKIN_TONES } from './morph.ts'
@@ -961,6 +963,10 @@ export function mountUi(
     return frame('Gym', stack(para('Treadmill, bench, rack and mats. One logged set a day.'), log, walk, result))
   }
 
+  // Redraw only the open Boutique, after the player's texture worker actually finishes.
+  window.addEventListener('gd:player-appearance-ready', () => {
+    sheet.querySelector('.bt-shop .outfit-preview')?.dispatchEvent(new Event('gd:portrait-changed'))
+  })
   const renderBoutique = (): HTMLElement => {
     const save = getSave()
     const wrap = stack(), fit = document.createElement('div'), customise = stack()
@@ -998,6 +1004,7 @@ export function mountUi(
     }
     tabs.append(clothes, button('Gadgets', 'ghost', () => open('gadgets')), assets)
     select(showLiabilities)
+    let redrawOutfit = () => {}
     { // Live outfit preview: your own avatar on a light studio backdrop, after every change. Drag sideways to turn
       // it round. Drawn a frame after the panel paints (so the Boutique opens at once), straight into a canvas.
       if (hooks.portrait) {
@@ -1009,10 +1016,11 @@ export function mountUi(
         let yaw = 0, queued = false, dragX: number | null = null
         const draw = () => { queued = false; if (cv.isConnected) hooks.portrait?.(yaw, cv) }
         const later = () => { if (queued) return; queued = true; requestAnimationFrame(() => window.setTimeout(draw, 0)) }
+        redrawOutfit = later
         later()
-        // A new body or outfit swaps in its real model a moment later; draw again then, so the preview never
-        // shows the placeholder body.
-        window.addEventListener('gd-avatar-ready', () => window.setTimeout(later, 60), { once: true })
+        // Rendering immediately helps with geometric edits; async texture/figure changes send a
+        // player-only event when they are actually visible rather than repainting for NPCs.
+        cv.addEventListener('gd:portrait-changed', later)
         window.setTimeout(later, 900)
         cv.addEventListener('pointerdown', (e) => { dragX = e.clientX; try { cv.setPointerCapture(e.pointerId) } catch { /* */ } stage.classList.add('turning') })
         cv.addEventListener('pointermove', (e) => { if (dragX === null) return; yaw += (e.clientX - dragX) * 0.014; dragX = e.clientX; later() })
@@ -1024,11 +1032,14 @@ export function mountUi(
     bodies.className = 'tabs'
     for (const body of BODIES) {
       const node = button(body.label, save.body === body.id ? 'primary' : 'ghost', () => {
+        const styling = wardrobe.section === 'Style'
         wardrobe = wardrobeView()
+        if (styling) wardrobe.section = 'Style'
         setBody(body.id)
         hooks.onBody()
         open('boutique')
       })
+      node.setAttribute('aria-pressed', String(save.body === body.id))
       bodies.append(node)
     }
     const chosen = para(wardrobe.caption || 'Your look', 'bt-caption')
@@ -1037,23 +1048,16 @@ export function mountUi(
     fit.append(bodies)
     wrap.append(fit)
     customise.append(para(BODIES.find((body) => body.id === save.body)?.blurb ?? '', 'muted'))
-    const tints = document.createElement('div')
-    tints.className = 'tabs'
-    for (const tint of [...TINTS, ...SEASON_TINTS]) {
-      const node = button('', save.tint === tint.hex ? 'primary' : 'ghost', () => {
-        setTint(tint.hex)
-        // Colour wins so the change is visible: on a complete look it recolours the look's top; otherwise a worn top
-        // comes off and the everyday top takes the colour.
-        { const w = worn(); if (w.look) tintLook(w.look); else if (w.top) { const cur = PIECES.find((x) => x.id === w.top); if (cur) wear(cur) } }
-        hooks.onBody()
-        hooks.onStyle()
-        open('boutique')
-      })
-      node.style.setProperty('background', `#${tint.hex.toString(16).padStart(6, '0')}`, 'important'); node.title = tint.label; node.setAttribute('aria-label', `Colour ${tint.label}`)
-      tints.append(node)
-    }
-    tints.classList.add('swatches')
-    customise.append(para('Colour · recolours your top', 'kicker'), tints)
+    const tints = shadePicker('Outfit colour', [...TINTS, ...SEASON_TINTS], save.tint, tint => {
+      setTint(tint.hex)
+      // Colour wins so the change is visible: on a complete look it recolours the look's top; otherwise a worn top
+      // comes off and the everyday top takes the colour.
+      { const w = worn(); if (w.look) tintLook(w.look); else if (w.top) { const cur = PIECES.find((x) => x.id === w.top); if (cur) wear(cur) } }
+      hooks.onBody()
+      hooks.onStyle()
+      open('boutique')
+    })
+    customise.append(tints)
     // Wardrobe. Two clearly separate rails: FREE (the outfits the figures already wear, and the free pieces) and
     // PREMIUM (the Runway collection and jewellery, paid in in-game dollars). Buying wears it; tapping an owned
     // piece wears or removes it.
@@ -1205,25 +1209,30 @@ export function mountUi(
     rail('Accessories', by('acc', true), true)
 
     const mo = getMorph()
+    const updateLook = (change: Parameters<typeof setMorph>[0]) => {
+      setMorph(change)
+      hooks.onStyle()
+      saveLookSoon()
+      redrawOutfit()
+    }
     const slider = (label: string, key: 'h' | 'b' | 'f', min: number, max: number) => {
       const row = document.createElement('label'); row.className = 'morph-row'
-      const t = document.createElement('span'); t.textContent = label
-      const r = document.createElement('input'); r.type = 'range'; r.min = String(min); r.max = String(max); r.step = '0.01'; r.value = String(mo[key])
-      r.oninput = () => { setMorph({ [key]: Number(r.value) }); hooks.onStyle(); saveLookSoon() }
-      row.append(t, r); return row
+      const text = document.createElement('span'); text.textContent = label
+      const r = document.createElement('input'); r.type = 'range'; r.min = String(min); r.max = String(max); r.step = '0.01'; r.value = String(mo[key] ?? 1)
+      r.setAttribute('aria-label', label)
+      const value = document.createElement('output'); value.setAttribute('aria-hidden', 'true')
+      const paint = () => { value.textContent = Math.round(Number(r.value) * 100) + '%'; r.setAttribute('aria-valuetext', value.textContent) }
+      r.oninput = () => { updateLook({ [key]: Number(r.value) }); paint() }
+      paint()
+      row.append(text, r, value); return row
     }
     const looks = document.createElement('details'); looks.className = 'looks-more'
     const lsum = document.createElement('summary'); lsum.textContent = 'Body, face, hair & skin'; looks.append(lsum)
+    const shape = document.createElement('div'); shape.className = 'bt-shape'
+    shape.append(slider('Height', 'h', 0.92, 1.08), slider('Build', 'b', 0.9, 1.15), slider('Face width', 'f', 0.88, 1.12))
+    looks.append(shape, shadePicker('Hair colour', HAIRS, mo.hair, shade => updateLook({ hair:shade.hex })),
+      shadePicker('Skin tone', SKIN_TONES, mo.skin, shade => updateLook({ skin:shade.hex })))
     customise.append(looks)
-    const intoLooks = (...n: Array<Node | string>) => looks.append(...n)
-    intoLooks(para('Body', 'kicker'), slider('Height', 'h', 0.92, 1.08), slider('Build', 'b', 0.9, 1.15))
-    intoLooks(para('Face shape', 'kicker'), slider('Face', 'f', 0.88, 1.12))
-    const hairs = document.createElement('div'); hairs.className = 'tabs'
-    for (const hc of HAIRS) hairs.append(button(hc.label, mo.hair === hc.hex ? 'primary' : 'ghost', () => { setMorph({ hair: hc.hex }); hooks.onStyle(); saveLookSoon(); open('boutique') }))
-    intoLooks(para('Hair', 'kicker'), hairs)
-    const tones = document.createElement('div'); tones.className = 'tabs skin-tones'
-    for (const st of SKIN_TONES) { const b = button('', mo.skin === st.hex ? 'primary' : 'ghost', () => { setMorph({ skin: st.hex }); hooks.onStyle(); saveLookSoon(); open('boutique') }); b.style.setProperty('background', `#${st.hex.toString(16).padStart(6, '0')}`, 'important'); b.title = st.label; b.setAttribute('aria-label', `Skin tone ${st.label}`); tones.append(b) }
-    intoLooks(para('Skin tone', 'kicker'), tones)
     customise.append(para(`Starter chain · ${money(CHAIN_USD)}, a practice buy (the fine gold chain is under Necklaces). A want, not a need. Resells for ${money(RESELL_USD)}.`, 'muted'))
     if (save.luxury) {
       customise.append(button('Resell the chain', 'ghost', () => {
@@ -1304,7 +1313,7 @@ export function mountUi(
         const on = wornGadgets().includes(v.id)
         acts.append(button(on ? `Take off the ${v.label.toLowerCase()}` : `Wear the ${v.label.toLowerCase()}`, on ? 'ghost' : 'primary', () => { setGadgetWorn(v.id, !on); hooks.onStyle(); finish(on ? `${v.label} off.` : `${v.label} on. You can see it on your character.`); open('gadgets') }))
       } else acts.append(button(`${v.label} · owned`, 'primary', () => finish(`The ${v.label.toLowerCase()} is already yours.`)))
-      card.append(itemPic(v.id, v.label), head, para(v.blurb, 'muted'), acts)
+      card.append(gadgetPicture(v.id, v.label), head, para(v.blurb, 'muted'), acts)
       return [card]
     }
     return [itemPic(v.id, v.label), para(`${v.label} · ${v.blurb}`, 'muted'), button(owned ? `${v.label} · owned` : `Buy ${v.label} · ${money(v.price)}`, owned ? 'primary' : 'ghost', () => {
@@ -1367,7 +1376,7 @@ export function mountUi(
       if (!owned) acts.append(button(`Buy ${drone.label} · ${money(drone.price)}`, 'ghost', () => { const outcome = buyDrone(drone.id); hooks.onStyle(); finish(outcome.message); open('gadgets') }))
       else if (!equipped) acts.append(button(`Equip ${drone.label}`, 'primary', () => { const outcome = buyDrone(drone.id); hooks.onStyle(); finish(outcome.message); open('gadgets') }))
       else acts.append(button(`Pocket ${drone.label}`, 'ghost', () => { hooks.onStyle(); finish(pocketDrone().message); open('gadgets') }))
-      card.append(itemPic(drone.id, drone.label), head, para(drone.blurb, 'muted'), acts)
+      card.append(gadgetPicture(drone.id, drone.label), head, para(drone.blurb, 'muted'), acts)
       wrap.append(card)
     }
     wrap.append(para('Phones, computers and accessories', 'kicker'))
@@ -1796,8 +1805,11 @@ export function mountUi(
       }
       case 'wellness':
         return renderSimple('Wellness house', wellnessNodes({ para, button, go: (p) => open(p) }))
-      case 'homes':
-        return renderSimple('Grind Realty', [...homesNodes({ para, button, finish: (m) => finish(m), reopen: () => open('homes') })])
+      case 'homes': {
+        const realty = renderSimple('Grind Realty', homesNodes({ para, button, finish: (m) => finish(m), reopen: () => open('homes') }))
+        realty.classList.add('realty-sheet')
+        return realty
+      }
       case 'market':
         return guidedDesk('market', 'Market hall', marketNodes({ para, button, finish: (m) => finish(m), reopen: () => open('market') }))
       case 'society':

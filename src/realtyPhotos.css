@@ -1,0 +1,15 @@
+/* Keep the original cards and actions; only the catalog uses the photo grid. */
+#sheet .realty-sheet .home-catalog { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+#sheet .realty-sheet .home-card { min-width: 0; grid-template-rows: auto auto auto 1fr auto; }
+#sheet .realty-sheet .home-photo {
+  display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover;
+  border-radius: 11px; background: var(--city-panel, #18322d);
+}
+#sheet .realty-sheet .home-head b { min-width: 0; overflow-wrap: anywhere; font-size: 16px; }
+#sheet .realty-sheet .home-price { flex: none; }
+html[data-ui='light'] body #sheet .realty-sheet .home-price { color: #755413 !important; }
+html body #sheet .realty-sheet .home-acts > button { min-height: 44px !important; }
+@media (min-width: 760px) {
+  html body #sheet .sheet-card.realty-sheet { width: min(738px, calc(100vw - 40px)) !important; max-width: 100% !important; }
+  #sheet .realty-sheet .home-catalog { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
