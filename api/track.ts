@@ -33,6 +33,15 @@ export default async function handler(req: Req, res: Res) {
     ;(res as { setHeader?: (k: string, v: string) => void }).setHeader?.('cache-control', `public, max-age=60, s-maxage=${askZahra ? 300 : 120}`)
     return res.status(200).json({ askZahra })
   }
+  // Explicit read-only route. A POST must not fall through to event ingestion.
+  if (req.query?.op === 'leaderboard') {
+    if (req.method !== 'GET') return res.status(405).json({ error: 'GET only' })
+    const scores = await import('./_publicStandings.js').then(m => m.getStandings()).catch(() => null)
+    if (!scores) return res.status(503).json({ error: 'standings unavailable' })
+    const ttl = Math.max(0, Math.min(60, Math.floor((scores.weekEnd - Date.now()) / 1000)))
+    ;(res as Res & { setHeader?: (k: string, v: string) => void }).setHeader?.('cache-control', 'public, max-age=0, s-maxage=' + ttl + ', must-revalidate')
+    return res.status(200).json(scores)
+  }
   if (req.method === 'GET' && req.query?.op === 'stats') {
     // Public aggregate stats only (no identities). Cached briefly; mint and Privy reads are cached longer.
     const out = await collectPublicStats()

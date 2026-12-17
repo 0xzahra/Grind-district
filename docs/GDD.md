@@ -486,6 +486,8 @@ On preview, concurrent page-exit and visibility flushes share a request. Events 
 
 North star: **weekly players who pass at least one lesson.**
 
+**Guest leaderboard · lesson-art preview.** Players → Leaderboard shows up to three weekly positions and ten all-time positions, with lesson totals only. The all-time learner count is not this week’s active count. The week starts Monday at midnight in Kano. The preview labels scores from the live city’s published board and shows a retry if that feed is unavailable. Profiles require sign-in. Only last week’s eligible winners can claim their own one-time prize in play money.
+
 | Funnel | Retention | Proof | Economy |
 | --- | --- | --- | --- |
 | Title → guest play → first lesson passed → optional sign-up | D1, D7, D30; daily check-in streaks | Certificates issued, CVs shared, NFTs minted | Earned vs topped-up balance, sink usage, top-up conversion |
