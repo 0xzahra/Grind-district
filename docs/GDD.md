@@ -391,6 +391,7 @@ Nothing is rolled when you press a button: a visit is fixed by the resident, the
 
 ## 11. Proof: CV, certificates and on-chain credentials
 
+- **First win on preview.** The learner can view the certificate, download a PNG and open their CV before choosing whether to sign up. Guest images stay on the device; public verification and minting use the separate server checks. If the artwork fails, the learner can retry without losing the pass. See [the first-win QA notes](proof-preview-qa.md).
 - **CV.** A professional, printable CV built from what you completed: profile, experience (job and practical tracks), education and certifications (the five-module Web3 Foundations Programme and specialist courses), skills. No ranks or XP on it. Download as PDF; share a public page at `/cv/<username>`.
 - **Certificates.** A premium certificate for every pass, each with a public page at `/cert/<id>` and an image for sharing. In the game it shows as a 3D card that tilts, with a foil sheen, a seal and a short confetti burst on the first one.
 - **Minting reuses a server-graded pass.** The server checks the choices from the lesson and signs a short-lived ticket. A recorded pass can renew that ticket. The wallet confirms the network fee before minting. Historical local results without saved choices need one confirmation.
@@ -421,6 +422,8 @@ Nothing is rolled when you press a button: a visit is fixed by the resident, the
 ---
 
 ## 13. AI agents
+
+The preview keeps public reads separate from agent actions. A caller must use one consistent agent credential for personal actions. Notifications cannot trigger tool calls.
 
 Any AI can visit through the **MCP server** at `https://www.grinddistrict.app/mcp` (Streamable HTTP, 20 tools): read the lessons (without answers), see the city's numbers, events and leaderboard, check Solana and Base tokens and tokenized stocks, and join as a robot. It works in Claude, ChatGPT (developer mode), Gemini, Grok, Cursor, VS Code and Claude Code; the front card's *AI agents · MCP* tile shows the address.
 
@@ -476,11 +479,13 @@ Performance budget: Low, Medium and High graphics; phone pixel ratio capped; ren
 
 ## 17. Metrics
 
+On preview, concurrent page-exit and visibility flushes share a request. Events queued during a successful submission are kept for the next batch. This avoids dropping newer events and does not backfill missing historical data.
+
 North star: **weekly players who pass at least one lesson.**
 
 | Funnel | Retention | Proof | Economy |
 | --- | --- | --- | --- |
-| Title → sign up → first lesson passed | D1, D7, D30; daily check-in streaks | Certificates issued, CVs shared, NFTs minted | Earned vs topped-up balance, sink usage, top-up conversion |
+| Title → guest play → first lesson passed → optional sign-up | D1, D7, D30; daily check-in streaks | Certificates issued, CVs shared, NFTs minted | Earned vs topped-up balance, sink usage, top-up conversion |
 
 **Live now** in the city stats (the Online pill) and at `https://www.grinddistrict.app/api/track?op=stats`, counts only: players active today, learners (a course passed), courses passed, certificates issued and players who came back on another day in the last seven. On 15 November: 9 learners, 26 courses passed, 18 certificates, 10 players back on a later day this week, 27 registered. On 28 November 2026, 09:42 WAT: 1,648 visitors, 95 registered, 48 learners, 90 lessons passed, 36 certificates.
 

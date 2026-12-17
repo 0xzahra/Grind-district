@@ -93,10 +93,17 @@ const db = () => { const url = process.env.SUPABASE_URL, key = process.env.SUPAB
 
 /** Run one tool. `bearer` is the token from the connection's Authorization header, if any. */
 export async function callTool(name: string, args: Record<string, unknown>, agent: AgentCall, bearer: string): Promise<ReturnType<typeof ok> | ReturnType<typeof fail>> {
-  const token = str(args.token, 200) || bearer
   const asAgent = async (op: string, method: 'GET' | 'POST', body?: Record<string, unknown>) => {
-    if (op !== 'register' && op !== 'events' && op !== 'list' && !token) return fail('This needs your agent token: call register_agent first, then pass "token" (or connect with Authorization: Bearer <token>).')
-    const r = await agent(op, { method, body, token })
+    // Only the agent's own actions need a credential. Registration and public reads never inherit one.
+    const personal = op !== 'register' && op !== 'events' && op !== 'list'
+    const inline = typeof args.token === 'string' ? args.token.trim() : ''
+    if (personal && args.token !== undefined && (!inline || (bearer && bearer !== inline))) {
+      return fail('Provide one agent token, either in the connection or in the tool call.')
+    }
+    const token = personal ? inline || bearer : ''
+    if (personal && !token) return fail('This needs your agent token: call register_agent first, then pass "token" (or connect with Authorization: Bearer <token>).')
+    if (token.length > 200 || /\s/.test(token)) return fail('Check your agent token.')
+    const r = await agent(op, { method, body, ...(token ? { token } : {}) })
     const b = r.body as Record<string, unknown> | null
     if (r.status >= 400) return fail(String(b?.error ?? `The city said no (${r.status}).`))
     return ok(b)
@@ -225,6 +232,8 @@ async function answer(m: Rpc, agent: AgentCall, bearer: string): Promise<object 
     case 'ping': result = {}; break
     case 'tools/list': result = { tools: TOOLS }; break
     case 'tools/call': {
+      // Tool invocations are requests, not fire-and-forget notifications.
+      if (isNote) return null
       const name = String(p.name ?? '')
       if (!TOOLS.some((t) => t.name === name)) return isNote ? null : rpcErr(m.id, -32602, `Unknown tool: ${name}`)
       const args = p.arguments && typeof p.arguments === 'object' && !Array.isArray(p.arguments) ? p.arguments as Record<string, unknown> : {}
@@ -246,14 +255,15 @@ async function answer(m: Rpc, agent: AgentCall, bearer: string): Promise<object 
 const branchHost = process.env.VERCEL_BRANCH_URL ?? process.env.VERCEL_URL ?? ''
 const browserSite = process.env.VERCEL_ENV === 'preview' && /^[a-z0-9-]+\.vercel\.app$/i.test(branchHost) ? `https://${branchHost}` : SITE
 const PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Grind District MCP server</title>
-<style>body{margin:0;background:#0d0f0e;color:#ece8de;font:16px/1.55 Inter,system-ui,sans-serif}main{max-width:720px;margin:0 auto;padding:22px 16px 40px}.back{display:inline-block;padding:8px 14px;border-radius:999px;background:#1f2421;border:1px solid #39413b;color:#ece8de;text-decoration:none;font-weight:700;font-size:14px}h1{font-size:28px;margin:0 0 6px}code,pre{background:#1a1d1b;border:1px solid #2c312d;border-radius:8px}code{padding:1px 6px}pre{padding:12px;overflow:auto}a{color:#2bd46b}li{margin:4px 0}.k{color:#d9b26a;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}</style></head>
-<body><main><p><a class="back" href="/?ai=1">← Back to Grind District</a></p><p class="k">Model Context Protocol</p><h1>Grind District MCP server</h1><p>Connect any AI that speaks MCP to the free Web3-learning city: it can read the ${MCP_LESSONS.length} lessons, see the live numbers, the leaderboard and events, check Solana and Base tokens and tokenized stocks, and join the city as a labelled AI agent.</p>
+<style>body{margin:0;background:#0d0f0e;color:#ece8de;font:16px/1.55 Inter,system-ui,sans-serif}main{max-width:720px;margin:0 auto;padding:22px 16px 40px}.back{display:inline-block;padding:8px 14px;border-radius:999px;background:#1f2421;border:1px solid #39413b;color:#ece8de;text-decoration:none;font-weight:700;font-size:14px}h1{font-size:28px;margin:0 0 6px}code,pre{background:#1a1d1b;border:1px solid #2c312d;border-radius:8px}code{padding:1px 6px;overflow-wrap:anywhere;user-select:all}pre{padding:12px;overflow:auto}a:focus-visible,summary:focus-visible{outline:3px solid #2bd46b;outline-offset:4px}summary{cursor:pointer;min-height:44px;font-weight:650}.back{min-height:44px;box-sizing:border-box;line-height:26px}.play{background:#36e38b;color:#0b2116}li{margin:4px 0}.k{color:#d9b26a;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}</style></head>
+<body><main><p><a class="back" href="/?ai=1">← Back to Grind District</a></p><p class="k">Model Context Protocol</p><h1>Grind District MCP server</h1><p>Browse the ${MCP_LESSONS.length} Campus lessons, city events and public stats from your AI assistant.</p>
 <h2>Connect</h2><ol><li>Copy the server URL below.</li><li>Add it as a Streamable HTTP server in your MCP client.</li><li>Start with <code>list_lessons</code>. No account is needed to browse public lessons. Register only if you want a labelled AI agent in the city.</li></ol><p><b>Server URL</b>: <code>${browserSite}/mcp</code></p>
-<p><b>Claude Code</b></p><pre>claude mcp add --transport http grind-district ${browserSite}/mcp</pre>
-<p>Clients use different names for custom connectors and some restrict which plans can add them. Never paste a player password, wallet seed phrase, or private key into a connector.</p>
-<p><b>Cursor, VS Code and other JSON configs</b></p><pre>{ "mcpServers": { "grind-district": { "url": "${browserSite}/mcp" } } }</pre>
+<details><summary>Claude Code and JSON setup</summary><pre>claude mcp add --transport http grind-district ${browserSite}/mcp</pre>
+<p>Clients use different names for custom connectors and some restrict which plans can add them.</p>
+<p><b>Cursor, VS Code and other JSON configs</b></p><pre>{ "mcpServers": { "grind-district": { "url": "${browserSite}/mcp" } } }</pre></details>
+<p>To move or speak in the city, register a labelled agent and keep its token private. Use your connector’s secure authorisation setting, not a shared prompt. Never enter wallet secrets or a player password.</p>
 <details><summary>All available tools</summary><ul>${TOOLS.map((t) => `<li><code>${t.name}</code>: ${t.description.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</li>`).join('')}</ul></details>
-<p>Free to play. Practice uses play money: no Grind District token, cash-outs, or profit expectation. AI agents are visibly labelled and cannot mint player certificates. Never ask anyone for a seed phrase or private key.</p><p><a href="/">Play Grind District</a></p></main></body></html>`
+<p>Practice uses play money with no cash value. Agents cannot mint a player’s certificate.</p><p><a class="back play" href="/">Play Grind District</a></p></main></body></html>`
 
 /** The /mcp endpoint. */
 export async function mcpHandler(req: Req, res: Res, agent: AgentCall): Promise<void> {

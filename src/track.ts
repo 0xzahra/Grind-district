@@ -71,14 +71,40 @@ export function trackFunnelOnce(name: 'opened_page' | 'guest_play' | 'account_cr
 
 export async function flushTracking(): Promise<void> { return flush() }
 
-async function flush(): Promise<void> {
-  if (!ON) return
-  const buf = read<unknown[]>(BUF, [])
-  if (!buf.length) return
-  try {
-    const r = await fetch('/api/track', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ events: buf }), keepalive: true })
-    if (r.ok) localStorage.setItem(BUF, JSON.stringify(read<unknown[]>(BUF, []).slice(buf.length)))
-  } catch { /* retry next flush */ }
+// A pagehide and a visibility change often arrive together. Send their shared batch once,
+// and never remove a later event just because the capped local queue shifted mid-request.
+let pending: Promise<void> | undefined
+let again = false
+function flush(): Promise<void> {
+  if (!ON) return Promise.resolve()
+  if (pending) { again = true; return pending }
+  pending = drain().finally(() => { pending = undefined })
+  return pending
+}
+
+async function drain(): Promise<void> {
+  do {
+    again = false
+    const buf = read<unknown[]>(BUF, [])
+    if (!Array.isArray(buf) || !buf.length) return
+    try {
+      const r = await fetch('/api/track', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ events: buf }), keepalive: true })
+      if (!r.ok) return
+      // Count identical events separately; a second tab may have already acknowledged this batch.
+      const sent = new Map<string, number>()
+      for (const e of buf) {
+        const k = JSON.stringify(e)
+        sent.set(k, (sent.get(k) ?? 0) + 1)
+      }
+      const left = read<unknown[]>(BUF, []).filter(e => {
+        const k = JSON.stringify(e), n = sent.get(k) ?? 0
+        if (n === 0) return true
+        sent.set(k, n - 1)
+        return false
+      })
+      localStorage.setItem(BUF, JSON.stringify(left))
+    } catch { return /* retry on the next scheduled flush */ }
+  } while (again)
 }
 
 export function startTracking(): void {

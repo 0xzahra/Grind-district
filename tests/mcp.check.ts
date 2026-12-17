@@ -9,9 +9,9 @@ let pass = 0, failed = 0
 const ok = (c: unknown, msg: string) => { if (c) { pass++; console.log(`  ok ${msg}`) } else { failed++; console.error(`  FAIL ${msg}`) } }
 
 type Out = { status: number; body: unknown; headers: Record<string, string> }
-const calls: Array<{ op: string; body?: Record<string, unknown>; token?: string }> = []
+const calls: Array<{ op: string; method: string; body?: Record<string, unknown>; token?: string }> = []
 const agent = async (op: string, o: { method: 'GET' | 'POST'; body?: Record<string, unknown>; token?: string }) => {
-  calls.push({ op, body: o.body, token: o.token })
+  calls.push({ op, method: o.method, body: o.body, token: o.token })
   if (op === 'join' && o.token === 'gda_test') return { status: 200, body: { agent_id: 7, name: 'robot-abc123', balance: 0, x: 0, z: 0, is_agent: true } }
   if (op === 'move' && o.token) return { status: 200, body: { x: o.body?.x, z: o.body?.z } }
   if (op === 'events') return { status: 200, body: { events: [{ id: 'gn-plaza' }] } }
@@ -80,6 +80,30 @@ ok(isErr(await hit('POST', rpc(16, 'tools/call', { name: 'register_agent', argum
 const bad = await hit('POST', rpc(17, 'tools/call', { name: 'earn', arguments: { token: 'nope' } }))
 ok(isErr(bad) && /bad token/.test(text(bad)), 'an error from the city comes back as a tool error')
 ok(/gn-plaza/.test(text(await hit('POST', rpc(18, 'tools/call', { name: 'city_events', arguments: {} })))), 'city_events needs no token')
+
+// Only synthetic identities and a local stub are used. Never register or earn against a real service.
+const auth = { authorization: 'Bearer gda_test' }
+const action = (name: string, args: Record<string, unknown> = {}) => rpc(21, 'tools/call', { name, arguments: args })
+calls.length = 0
+for (const name of ['earn', 'say', 'move_agent', 'attend_event']) {
+  const out = await hit('POST', action(name, { text: 'test', event_id: 'mock', place: 'Campus' }))
+  ok(isErr(out) && calls.length === 0, name + ' requires the agent’s own credential')
+}
+const mismatch = await hit('POST', action('join_city', { token: 'gda_other' }), auth)
+ok(isErr(mismatch) && !/gda_/.test(text(mismatch)) && calls.length === 0, 'mixed account credentials fail without echo or dispatch')
+ok(isErr(await hit('POST', action('join_city', { token: ['gda_other'] }), auth)) && calls.length === 0, 'a malformed identity cannot select the connected agent')
+const note = await hit('POST', { jsonrpc: '2.0', method: 'tools/call', params: { name: 'earn' } }, auth)
+ok(note.status === 202 && calls.length === 0, 'notifications never trigger agent actions')
+await hit('POST', [action('city_events'), action('agents_in_city'), action('register_agent', { email: 'test@example.invalid' })], auth)
+ok(calls.length === 3 && calls.every(c => !c.token), 'no credential forwarded for events, public lists or registration')
+calls.length = 0
+await hit('POST', action('earn', { agent_id: 999, reward: 999, balance: 999 }), auth)
+const earnCall = calls.at(-1)
+ok(earnCall?.op === 'earn' && earnCall.method === 'POST' && earnCall.token === 'gda_test' && !earnCall.body, 'only the city determines agent identity, balance and earnings')
+calls.length = 0
+await hit('POST', [action('join_city', { token: 'gda_test' }), action('earn')])
+ok(calls.length === 1 && calls[0]?.op === 'join', 'a credential in one batch item never authorises a sibling')
+ok(!isErr(await hit('POST', action('join_city', { token: 'gda_test' }), auth)), 'matching connection and tool credentials still work')
 
 // The Solana long-tail tools are listed with their inputs (they read live data, so only their shape is checked here).
 const names = tools.map((t) => t.name)

@@ -1327,6 +1327,13 @@
       "body": "On Campus, tap Zahra to try a practice desk or get help during a lesson. Switch on Technical mode to see how your choices change the numbers.",
       "go": "panel:learn",
       "push": false
+    },
+    {
+      "id": "u1217-first-win-proof",
+      "title": "See your certificate before signing up",
+      "body": "After your first pass, download your certificate or open your CV. If the image fails to load, try again without repeating the lesson.",
+      "go": "panel:profile",
+      "push": false
     }
   ]
 }
