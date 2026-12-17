@@ -4,8 +4,11 @@
 // knowing about languages. Player content (names, chat, messages), the CV page and lesson text stay as written.
 // English (US) also turns UK spellings into US ones. Arabic and Hebrew panels read right to left.
 import { HE } from './i18nHe.ts'
-export type LangId = 'en-US' | 'en-GB' | 'ar' | 'he' | 'zh' | 'es' | 'ha' | 'sw' | 'ja' | 'ko' | 'tr' | 'fr' | 'pt' | 'hi' | 'yo'
-export const LANGS: Array<{ id: LangId; name: string; speech: string }> = [
+import { interfaceRows } from './i18nInterface.ts'
+import { regional } from './i18nRegional.ts'
+import { STARTER_STRINGS } from './i18nStarter.ts'
+export type LangId = 'en-US' | 'en-GB' | 'ar' | 'he' | 'zh' | 'es' | 'ha' | 'sw' | 'ja' | 'ko' | 'tr' | 'fr' | 'pt' | 'hi' | 'yo' | 'ig' | 'fuv'
+export const LANGS: Array<{ id: LangId; name: string; speech: string; partial?: boolean }> = [
   { id: 'en-US', name: 'English (US)', speech: 'en-US' },
   { id: 'en-GB', name: 'English (UK)', speech: 'en-GB' },
   { id: 'ar', name: 'العربية', speech: 'ar' },
@@ -21,11 +24,15 @@ export const LANGS: Array<{ id: LangId; name: string; speech: string }> = [
   { id: 'pt', name: 'Português', speech: 'pt-BR' },
   { id: 'hi', name: 'हिन्दी', speech: 'hi' },
   { id: 'yo', name: 'Yorùbá', speech: 'yo' },
+  { id: 'ig', name: 'Igbo', speech: 'ig-NG', partial: true },
+  { id: 'fuv', name: 'Fulfulde (Nigeria)', speech: 'fuv-NG', partial: true },
 ]
 const ORDER = ['ar', 'zh', 'es', 'ha', 'sw', 'ja', 'ko', 'tr', 'fr', 'pt', 'hi', 'yo'] as const
 // English, then: Arabic, Chinese, Spanish, Hausa, Swahili, Japanese, Korean, Turkish, French, Portuguese, Hindi, Yoruba.
 const ROWS: string[][] = [
   // Title screen and sign-in
+  ["Interactive demo", "عرض تفاعلي", "互动演示", "Demo interactiva", "Gwajin hulɗa", "Onyesho shirikishi", "操作できるデモ", "인터랙티브 데모", "Etkileşimli demo", "Démo interactive", "Demonstração interativa", "इंटरैक्टिव डेमो", "Àfihàn tí o lè dán wò"],
+  ["No wallet needed to start.", "لا تحتاج إلى محفظة للبدء.", "开始无需钱包。", "No necesitas una billetera para empezar.", "Ba sai ka haɗa walat ba kafin ka fara.", "Huhitaji pochi ya kidijitali ili kuanza.", "ウォレットなしで始められます。", "지갑 없이 시작할 수 있어요.", "Başlamak için cüzdan gerekmez.", "Aucun portefeuille n’est nécessaire pour commencer.", "Não precisa de carteira para começar.", "शुरू करने के लिए वॉलेट की ज़रूरत नहीं है।", "O kò nílò àpò crypto láti bẹ̀rẹ̀."],
   ['Learn digital skills in a 3D city.', 'تعلّم مهارات رقمية في مدينة ثلاثية الأبعاد.', '在三维城市里学习数字技能。', 'Aprende habilidades digitales en una ciudad 3D.', 'Koyi fasahar zamani a birnin 3D.', 'Jifunze ujuzi wa kidijitali katika jiji la 3D.', '3Dの街でデジタルスキルを学ぼう。', '3D 도시에서 디지털 기술을 배워 보세요.', '3B şehirde dijital beceriler edin.', 'Apprends le numérique dans une ville en 3D.', 'Aprenda habilidades digitais em uma cidade 3D.', '3D शहर में डिजिटल कौशल सीखें।', 'Kọ́ ọgbọ́n ìmọ̀ ẹ̀rọ nínú ìlú 3D.'],
   ['Try a job, trade with play money and pass lessons to build your CV.', 'جرّب مهنة وتداول بأموال افتراضية وأضف الدروس التي تجتازها إلى سيرتك الذاتية.', '体验职业，用模拟资金交易，把通过的课程写进简历。', 'Prueba un oficio, usa dinero ficticio y suma cursos a tu CV.', 'Gwada aiki, yi ciniki da kuɗin wasa, ka ƙara darussan da ka ci a CV ɗinka.', 'Jaribu kazi, fanya biashara kwa pesa za mchezo na uongeze masomo uliyofaulu kwenye CV yako.', '仕事を体験し、ゲーム内のお金で取引。合格した講座を履歴書に加えよう。', '직업을 체험하고 게임 머니로 거래하며, 통과한 수업을 이력서에 추가하세요.', 'Bir meslek dene, oyun parasıyla işlem yap ve geçtiğin dersleri özgeçmişine ekle.', 'Teste un métier, investis avec de l’argent fictif et enrichis ton CV avec tes cours réussis.', 'Experimente uma profissão, negocie com dinheiro fictício e inclua os cursos concluídos no currículo.', 'काम आज़माएँ, खेल के पैसों से ट्रेड करें और पास किए गए पाठ अपने सीवी में जोड़ें।', 'Dán iṣẹ́ wò, fi owó eré ṣòwò, kí o sì fi àwọn ẹ̀kọ́ tí o yege sí CV rẹ.'],
   ['Enter the City', 'ادخل المدينة', '进入城市', 'Ir a la ciudad', 'Shiga birni', 'Ingia jijini', '街へ入る', '도시 입장', 'Şehre gir', 'Entrer en ville', 'Entrar na cidade', 'शहर में जाएँ', 'Wọ ìlú'],
@@ -55,6 +62,7 @@ const ROWS: string[][] = [
   ['See it first', 'شاهدها أولًا', '先看一看', 'Míralo primero', 'Ka gani tukuna', 'Ione kwanza', 'まずは見てみる', '먼저 보기', 'Önce gör', 'Voir d’abord', 'Veja primeiro', 'पहले देखें', 'Wò ó ná'],
   ['AI agents · MCP', 'وكلاء الذكاء الاصطناعي · MCP', 'AI 智能体 · MCP', 'Agentes de IA · MCP', 'Wakilan AI · MCP', 'Mawakala wa AI · MCP', 'AIエージェント · MCP', 'AI 에이전트 · MCP', 'Yapay zekâ ajanları · MCP', 'Agents IA · MCP', 'Agentes de IA · MCP', 'AI एजेंट · MCP', 'Àwọn aṣojú AI · MCP'],
   ['Plug your AI in', 'اربط ذكاءك الاصطناعي', '接入你的 AI', 'Conecta tu IA', 'Haɗa AI ɗinka', 'Unganisha AI yako', 'あなたのAIをつなぐ', '내 AI 연결하기', 'Yapay zekânı bağla', 'Branche ton IA', 'Conecte sua IA', 'अपना AI जोड़ें', 'So AI rẹ pọ̀'],
+  ['Updates', 'التحديثات', '更新', 'Novedades', 'Sabuntawa', 'Masasisho', '更新情報', '업데이트', 'Yenilikler', 'Nouveautés', 'Novidades', 'अपडेट', 'Àwọn àtúnṣe'],
   ['How it works', 'كيف تعمل', '玩法说明', 'Cómo funciona', 'Yadda yake aiki', 'Jinsi inavyofanya kazi', '仕組み', '이용 방법', 'Nasıl çalışır', 'Comment ça marche', 'Como funciona', 'यह कैसे काम करता है', 'Bí ó ṣe ń ṣiṣẹ́'],
   ['City · career · skills · CV', 'مدينة · مهنة · مهارات · سيرة ذاتية', '城市 · 职业 · 技能 · 简历', 'Ciudad · carrera · habilidades · CV', 'Birni · sana’a · ƙwarewa · CV', 'Jiji · kazi · ujuzi · CV', '街・キャリア・スキル・履歴書', '도시 · 커리어 · 기술 · 이력서', 'Şehir · kariyer · beceriler · CV', 'Ville · carrière · compétences · CV', 'Cidade · carreira · habilidades · CV', 'शहर · करियर · कौशल · सीवी', 'Ìlú · iṣẹ́ · ọgbọ́n · CV'],
   ['Live a Web3 life. Build proof that travels with you.', 'عِش حياة Web3. وابنِ إثباتًا يرافقك أينما ذهبت.', '过一段 Web3 生活，积累随身携带的证明。', 'Vive una vida Web3. Construye pruebas que viajan contigo.', 'Yi rayuwar Web3. Gina shaidar da za ta bi ka ko’ina.', 'Ishi maisha ya Web3. Jenga ushahidi unaoenda nawe.', 'Web3 の暮らしを。どこへでも持っていける証明を。', 'Web3의 삶을 살아 보세요. 어디서나 통하는 증명을 쌓으세요.', 'Web3 hayatı yaşa. Seninle gelen kanıtlar biriktir.', 'Vis une vie Web3. Construis des preuves qui te suivent.', 'Viva uma vida Web3. Construa provas que vão com você.', 'Web3 जीवन जिएँ। ऐसा प्रमाण बनाएँ जो हर जगह साथ चले।', 'Gbé ayé Web3. Kọ́ ẹ̀rí tí yóò máa tẹ̀lé ọ.'],
@@ -209,14 +217,35 @@ const ROWS: string[][] = [
   ["Google, X and email are off in the Privy dashboard.", "Google وX والبريد مغلقة في لوحة Privy.", "Privy 控制台中已关闭 Google、X 和邮箱。", "Google, X y el correo están desactivados en el panel de Privy.", "An kashe Google, X da imel a allon Privy.", "Google, X na barua pepe zimezimwa kwenye dashibodi ya Privy.", "Privy のダッシュボードで Google、X、メールがオフになっています。", "Privy 대시보드에서 Google, X, 이메일이 꺼져 있습니다.", "Privy panosunda Google, X ve e-posta kapalı.", "Google, X et l’e-mail sont désactivés dans le tableau de bord Privy.", "Google, X e o e-mail estão desligados no painel da Privy.", "Privy डैशबोर्ड में Google, X और ईमेल बंद हैं।", "Google, X àti ímeèlì wà ní pípa nínú dashboard Privy."],
   ["Sign-in options are not available on this build. Try again later.", "خيارات تسجيل الدخول غير متاحة في هذه النسخة. حاول لاحقاً.", "此版本暂无登录选项。请稍后再试。", "Las opciones de inicio de sesión no están disponibles en esta versión. Inténtalo más tarde.", "Babu zaɓuɓɓukan shiga a wannan gini. Sake gwadawa daga baya.", "Chaguo za kuingia hazipatikani kwenye toleo hili. Jaribu tena baadaye.", "このビルドではサインインの選択肢がありません。あとでもう一度お試しください。", "이 빌드에서는 로그인 옵션을 쓸 수 없습니다. 나중에 다시 시도하세요.", "Bu derlemede giriş seçenekleri yok. Daha sonra tekrar dene.", "Les options de connexion ne sont pas disponibles sur cette version. Réessaie plus tard.", "As opções de entrada não estão disponíveis nesta versão. Tente de novo mais tarde.", "इस बिल्ड में साइन-इन विकल्प उपलब्ध नहीं हैं। बाद में फिर कोशिश करें।", "Àwọn àṣàyàn wíwọlé kò sí lórí ẹ̀dà yìí. Gbìyànjú lẹ́ẹ̀kan sí i lẹ́yìn náà."],
   ["If Google, X or email fails here, try again.", "إذا تعذر Google أو X أو البريد هنا، حاول مرة أخرى.", "如果此处的 Google、X 或邮箱无法使用，请再试一次。", "Si Google, X o el correo fallan aquí, inténtalo de nuevo.", "Idan Google, X ko imel sun kasa a nan, sake gwadawa.", "Ikiwa Google, X au barua pepe zimeshindwa hapa, jaribu tena.", "ここで Google、X、メールが使えない場合は、もう一度お試しください。", "여기에서 Google, X 또는 이메일이 실패하면 다시 시도하세요.", "Google, X veya e-posta burada çalışmazsa tekrar dene.", "Si Google, X ou l’e-mail échoue ici, réessaie.", "Se Google, X ou o e-mail falhar aqui, tente de novo.", "अगर यहाँ Google, X या ईमेल काम न करे, तो फिर कोशिश करें।", "Tí Google, X tàbí ímeèlì bá kùnà níbí, gbìyànjú lẹ́ẹ̀kan sí i."],
-  ["You pay the network fee yourself, usually a few cents in ETH on Base. Your name, @username, course and issue time become public on-chain. One certificate per course on each chain.", "تدفع رسوم الشبكة بنفسك، عادة بضعة سنتات من ETH على Base. اسمك واسم المستخدم والدورة ووقت الإصدار تصبح علنية على السلسلة. شهادة واحدة لكل دورة على كل سلسلة.", "网络费用需自行支付，在 Base 上通常只需几分钱的 ETH。你的姓名、用户名、课程和颁发时间会公开上链。每条链上每门课程仅一张证书。", "Tú pagas la tarifa de red, normalmente unos céntimos de ETH en Base. Tu nombre, @usuario, curso y fecha de emisión quedan públicos en la cadena. Un certificado por curso en cada cadena.", "Kai kake biyan kuɗin hanyar sadarwa, yawanci sen knti kaɗan na ETH a Base. Sunanka, @sunan mai amfani, kwas da lokacin bayarwa za su zama na jama’a a kan sarka. Takardar shaida ɗaya kowace kwas a kowace sarka.", "Unalipa ada ya mtandao mwenyewe, kwa kawaida senti chache za ETH kwenye Base. Jina lako, @jina, kozi na muda wa kutolewa vinaonekana hadharani kwenye mnyororo. Cheti kimoja kwa kila kozi kwenye kila mnyororo.", "ネットワーク手数料はご自身でお支払いします。Base 上の ETH で通常は数セントです。氏名、@ユーザー名、コース、発行時刻はチェーン上で公開されます。各チェーンでコースごとに証明書は1つです。", "네트워크 수수료는 직접 내며, 보통 Base에서 ETH 몇 센트입니다. 이름, @사용자명, 강좌, 발급 시각은 체인에 공개됩니다. 체인마다 강좌당 수료증은 하나입니다.", "Ağ ücretini sen ödersin, Base’de genellikle birkaç sent ETH. Adın, @kullanıcı adın, kurs ve veriliş zamanı zincirde herkese açık olur. Her zincirde kurs başına bir sertifika.", "Tu paies toi-même les frais de réseau, en général quelques centimes d’ETH sur Base. Ton nom, @identifiant, cours et date d’émission deviennent publics on-chain. Un certificat par cours sur chaque chaîne.", "Você mesmo paga a taxa da rede, em geral alguns centavos de ETH na Base. Seu nome, @usuário, curso e horário de emissão ficam públicos na cadeia. Um certificado por curso em cada cadeia.", "नेटवर्क शुल्क आप स्वयं देते हैं, Base पर आमतौर पर कुछ सेंट ETH। आपका नाम, @यूज़रनेम, कोर्स और जारी समय चेन पर सार्वजनिक हो जाते हैं। हर चेन पर प्रत्येक कोर्स के लिए एक प्रमाणपत्र।", "Ìwọ fúnra rẹ ni o san owó nẹ́tíwọ́ọ̀kì, nígbà gbogbo ìwọ́n díẹ̀ ti ETH lórí Base. Orúkọ rẹ, @orúkọ-aṣamúlo, ẹ̀kọ́ àti àkókò ìtìlẹ́yìn di ti gbogbo ènìyàn lórí ẹ̀wọ̀n. Ìwé-ẹ̀rí kan fún ẹ̀kọ́ kọ̀ọ̀kan lórí ẹ̀wọ̀n kọ̀ọ̀kan."],
+  ["You pay the network fee yourself, usually a few cents in ETH on Base. Your name, @username, course and issue time become public on-chain. One certificate per course on each chain.", "تدفع رسوم الشبكة بنفسك، عادة بضعة سنتات من ETH على Base. اسمك واسم المستخدم والدورة ووقت الإصدار تصبح علنية على السلسلة. شهادة واحدة لكل دورة على كل سلسلة.", "网络费用需自行支付，在 Base 上通常只需几分钱的 ETH。你的姓名、用户名、课程和颁发时间会公开上链。每条链上每门课程仅一张证书。", "Tú pagas la tarifa de red, normalmente unos céntimos de ETH en Base. Tu nombre, @usuario, curso y fecha de emisión quedan públicos en la cadena. Un certificado por curso en cada cadena.", "Kai kake biyan kuɗin hanyar sadarwa, yawanci sen knti kaɗan na ETH a Base. Sunanka, @sunan mai amfani, kwas da lokacin bayarwa za su zama na jama’a a kan sarka. Takardar shaida ɗaya kowace kwas a kowace sarka.", "Unalipa ada ya mtandao mwenyewe, kwa kawaida senti chache za ETH kwenye Base. Jina lako, @username, kozi na muda wa kutolewa vinaonekana hadharani kwenye mnyororo. Cheti kimoja kwa kila kozi kwenye kila mnyororo.", "ネットワーク手数料はご自身でお支払いします。Base 上の ETH で通常は数セントです。氏名、@ユーザー名、コース、発行時刻はチェーン上で公開されます。各チェーンでコースごとに証明書は1つです。", "네트워크 수수료는 직접 내며, 보통 Base에서 ETH 몇 센트입니다. 이름, @사용자명, 강좌, 발급 시각은 체인에 공개됩니다. 체인마다 강좌당 수료증은 하나입니다.", "Ağ ücretini sen ödersin, Base’de genellikle birkaç sent ETH. Adın, @kullanıcı adın, kurs ve veriliş zamanı zincirde herkese açık olur. Her zincirde kurs başına bir sertifika.", "Tu paies toi-même les frais de réseau, en général quelques centimes d’ETH sur Base. Ton nom, @identifiant, cours et date d’émission deviennent publics on-chain. Un certificat par cours sur chaque chaîne.", "Você mesmo paga a taxa da rede, em geral alguns centavos de ETH na Base. Seu nome, @usuário, curso e horário de emissão ficam públicos na cadeia. Um certificado por curso em cada cadeia.", "नेटवर्क शुल्क आप स्वयं देते हैं, Base पर आमतौर पर कुछ सेंट ETH। आपका नाम, @यूज़रनेम, कोर्स और जारी समय चेन पर सार्वजनिक हो जाते हैं। हर चेन पर प्रत्येक कोर्स के लिए एक प्रमाणपत्र।", "Ìwọ fúnra rẹ ni o san owó nẹ́tíwọ́ọ̀kì, nígbà gbogbo ìwọ́n díẹ̀ ti ETH lórí Base. Orúkọ rẹ, @orúkọ-aṣamúlo, ẹ̀kọ́ àti àkókò ìtìlẹ́yìn di ti gbogbo ènìyàn lórí ẹ̀wọ̀n. Ìwé-ẹ̀rí kan fún ẹ̀kọ́ kọ̀ọ̀kan lórí ẹ̀wọ̀n kọ̀ọ̀kan."],
 ]
 const TABLE = new Map<string, Record<string, string>>()
 for (const [en, ...tr] of ROWS) { const m: Record<string, string> = {}; ORDER.forEach((l, i) => { if (tr[i]) m[l] = tr[i]! }); if (HE[en!]) m.he = HE[en!]!; TABLE.set(en!, m) }
 // Hebrew lines with no row in the table above (Zahra's current tour) still show in Hebrew.
 for (const [en, he] of Object.entries(HE)) if (!TABLE.has(en)) TABLE.set(en, { he })
+for (const [en, ig, fuv, sw] of regional) TABLE.set(en, { ig, fuv, sw, ...TABLE.get(en) })
+for (const [en, translated] of Object.entries(STARTER_STRINGS)) TABLE.set(en, { ...TABLE.get(en), ...translated })
+// Extend the same lookup used for UI, speech fallback and reversible language changes.
+// Preserve existing core translations when an older source is also in the regional pack.
+for (const [en, ig, fuv, sw] of interfaceRows) {
+  const row = TABLE.get(en) ?? {}
+  row.ig ??= ig
+  row.fuv ??= fuv
+  if (sw) row.sw ??= sw
+  TABLE.set(en, row)
+}
 // Extra strings other modules add (birthdays, holidays…) register here.
-export function addStrings(rows: string[][]): void { values = null; for (const [en, ...tr] of rows) { const m: Record<string, string> = TABLE.get(en!) ?? {}; ORDER.forEach((l, i) => { if (tr[i]) m[l] = tr[i]! }); if (HE[en!]) m.he = HE[en!]!; TABLE.set(en!, m) } if (current !== 'en-GB') retranslate() }
+export function addStrings(rows: string[][]): void {
+  if (current !== 'en-GB') restoreSource()
+  values = null
+  for (const [en, ...tr] of rows) {
+    const m = TABLE.get(en!) ?? {}
+    ORDER.forEach((l, i) => { if (tr[i]) m[l] = tr[i]! })
+    if (HE[en!]) m.he = HE[en!]!
+    TABLE.set(en!, m)
+  }
+  if (current !== 'en-GB') walk(document.body)
+}
 
 // English (US): the game is written with UK spelling.
 const US: Array<[RegExp, string]> = [
@@ -231,7 +260,7 @@ function guess(): LangId {
   const nav = (typeof navigator !== 'undefined' ? navigator.language : 'en-GB') || 'en-GB'
   if (/^en-US/i.test(nav)) return 'en-US'
   if (/^(he|iw)\b/i.test(nav)) return 'he'
-  const hit = LANGS.find((l) => !l.id.startsWith('en') && nav.toLowerCase().startsWith(l.id))
+  const hit = LANGS.find((l) => !l.partial && !l.id.startsWith('en') && nav.toLowerCase().split('-')[0] === l.id)
   return hit?.id ?? 'en-GB'
 }
 let current: LangId = read() ?? guess()
@@ -244,7 +273,7 @@ export function tableFor(l: string): Record<string, string> { const out: Record<
 /** The English source of a line shown in the current language (undefined when it is not a known translation). */
 export function sourceOf(text: string): string | undefined { const t0 = text.trim(); for (const [en, m] of TABLE) if (m[current] === t0) return en; return undefined }
 /** True when `text` is an English UI string that has a translation in the current language (not shown yet). */
-export const untranslated = (text: string): boolean => !current.startsWith('en') && !!TABLE.get(text.trim())?.[current]
+export const untranslated = (text: string): boolean => !current.startsWith('en') && (TABLE.get(text.trim())?.[current] ?? text.trim()) !== text.trim()
 let values: { lang: string; set: Set<string> } | null = null
 /** True when `text` is one of the current language's translations. */
 export function isTranslation(text: string): boolean {
@@ -255,8 +284,37 @@ export function isTranslation(text: string): boolean {
 export function t(en: string): string {
   if (current === 'en-GB') return en
   if (current === 'en-US') { let s = en; for (const [re, to] of US) s = s.replace(re, to); return s }
-  return TABLE.get(en)?.[current] ?? en
+  return TABLE.get(en)?.[current] ?? dynamicLabel(en)
 }
+// Only interpolate the known UI formats below. Never translate a course name, player
+// name or arbitrary numeric text. The printable CV remains outside the walker.
+function dynamicLabel(en: string): string {
+  if (current !== 'sw' && current !== 'ig' && current !== 'fuv') return en
+  if (en.startsWith('Your CV ')) {
+    const earned = /^Your CV (?:on this device )?now includes “([^“”\n]{1,160})”\.(?: No wallet needed\.)?$/.exec(en)
+    if (earned) {
+      const template = en.replace(/“[^“”]+”/, '“{course}”')
+      return TABLE.get(template)?.[current]?.replace('{course}', () => earned[1]!) ?? en
+    }
+  }
+  if (en.startsWith('Welcome tour · ')) {
+    const step = /^Welcome tour · (\d{1,3}) of (\d{1,3})$/.exec(en)
+    if (step) return t('Welcome tour · {step} of {total}').replace('{step}', step[1]!).replace('{total}', step[2]!)
+  }
+  if (en.startsWith('ZAHRA  ·  CITY TOUR   ')) {
+    const step = /^ZAHRA  ·  CITY TOUR   (\d{1,3}) \/ (\d{1,3})$/.exec(en)
+    if (step) return t('ZAHRA  ·  CITY TOUR   {step} / {total}').replace('{step}', step[1]!).replace('{total}', step[2]!)
+  }
+  if (en.startsWith('✓ Nice · ') || /^\d/.test(en)) {
+    const solved = /^(?:✓ Nice · )?(\d{1,3}) \/ (\d{1,3}) (?:decisions )?solved$/.exec(en)
+    if (solved) {
+      const template = en.replace(/\d+ \/ \d+/, '{solved} / {count}')
+      return TABLE.get(template)?.[current]?.replace('{solved}', solved[1]!).replace('{count}', solved[2]!) ?? en
+    }
+  }
+  return en
+}
+
 function translate(text: string): string {
   const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(text)
   if (!m || !m[2]) return text
@@ -265,11 +323,11 @@ function translate(text: string): string {
 }
 
 // Player content and the printable CV stay as written.
-const SKIP = 'script, style, textarea, input, select, canvas, svg, [data-no-i18n], .cv-paper, .chat-log, .dm-lines, .dm-thread, .nameplate strong, .npc-card b'
+const SKIP = 'script, style, select, canvas, svg, [data-no-i18n], .cv-paper, .chat-log, .dm-lines, .dm-thread, .nameplate strong, .npc-card b'
 const seen = new WeakMap<Node, { en: string; shown: string }>()
 function textNode(n: Text): void {
   const p = n.parentElement
-  if (!p || p.closest(SKIP)) return
+  if (!p || p.tagName === 'TEXTAREA' || p.closest(SKIP)) return
   const rec = seen.get(n)
   if (rec && n.data === rec.shown) return
   const en = n.data
@@ -281,12 +339,18 @@ const ATTRS = ['placeholder', 'aria-label', 'title'] as const
 function element(el: Element): void {
   if (el.closest(SKIP)) return
   for (const a of ATTRS) {
-    const v = el.getAttribute(a); if (!v) continue
+    // Only translate public UI metadata, never field values. Theme, music and
+    // other controls change labels after mount: don't resurrect an old action.
+    const v = el.getAttribute(a)
     const key = `data-i18n-${a}`
-    const en = el.getAttribute(key) ?? v
-    if (!el.hasAttribute(key)) el.setAttribute(key, v)
-    const shown = translate(en)
-    if (shown !== v) el.setAttribute(a, shown)
+    const old = el.getAttribute(key)
+    if (old !== null && translate(old) === v) continue
+    if (old !== null) el.removeAttribute(key)
+    if (!v) continue
+    const shown = translate(v)
+    if (shown === v) continue
+    el.setAttribute(key, v)
+    el.setAttribute(a, shown)
   }
 }
 function walk(root: Node): void {
@@ -301,14 +365,19 @@ function walk(root: Node): void {
     else element(n as Element)
   }
 }
-/** Put every node back to its English source, then translate into the current language. */
-function retranslate(): void {
+/** Restore only if the app has not replaced the source in the meantime. */
+function restoreSource(): void {
   const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
   for (let n = tw.nextNode(); n; n = tw.nextNode()) { const rec = seen.get(n); if (rec && n.nodeValue === rec.shown) { (n as Text).data = rec.en; seen.delete(n) } }
   document.querySelectorAll('[data-i18n-placeholder], [data-i18n-aria-label], [data-i18n-title]').forEach((el) => {
-    for (const a of ATTRS) { const en = el.getAttribute(`data-i18n-${a}`); if (en !== null) el.setAttribute(a, en) }
+    for (const a of ATTRS) {
+      const key = `data-i18n-${a}`
+      const en = el.getAttribute(key)
+      if (en === null) continue
+      el.removeAttribute(key)
+      if (el.getAttribute(a) === translate(en)) el.setAttribute(a, en)
+    }
   })
-  if (current !== 'en-GB') walk(document.body)
 }
 let observer: MutationObserver | null = null
 function applyDoc(): void {
@@ -322,18 +391,20 @@ export function startI18n(): void {
   walk(document.body)
   observer = new MutationObserver((list) => {
     for (const m of list) {
-      if (m.type === 'characterData') textNode(m.target as Text)
+      if (m.type === 'attributes') element(m.target as Element)
+      else if (m.type === 'characterData') textNode(m.target as Text)
       else m.addedNodes.forEach((n) => walk(n))
     }
   })
-  observer.observe(document.body, { childList: true, subtree: true, characterData: true })
+  observer.observe(document.body, { childList: true, subtree: true, characterData: true, attributeFilter: [...ATTRS] })
 }
 export function setLang(id: LangId): void {
   if (!LANGS.some((l) => l.id === id) || id === current) return
+  observer?.disconnect()
+  observer = null
+  restoreSource()
   current = id
   try { localStorage.setItem(KEY, id) } catch { /* this session only */ }
-  applyDoc()
-  retranslate()
   startI18n()
   window.dispatchEvent(new CustomEvent('gd:lang', { detail: id }))
 }
@@ -344,13 +415,15 @@ export function languagePicker(cls = 'lang-pick'): HTMLLabelElement {
   label.dataset.noI18n = ''
   const globe = document.createElement('span'); globe.textContent = '🌐'; globe.setAttribute('aria-hidden', 'true')
   const sel = document.createElement('select')
-  sel.setAttribute('aria-label', 'Language')
-  for (const l of LANGS) { const o = document.createElement('option'); o.value = l.id; o.textContent = l.name; sel.append(o) }
+  for (const l of LANGS) { const o = document.createElement('option'); o.value = l.id; o.textContent = l.partial ? `${l.name} · Beta (some text in English)` : l.name; sel.append(o) }
   sel.value = current
   // A two-letter code beside the globe: the title card shows only the globe and this code (the full list opens
   // on tap), so the pill stays small and clear of the logo.
   const code = document.createElement('span'); code.className = 'lang-code'; code.setAttribute('aria-hidden', 'true')
-  const short = () => { code.textContent = current === 'en-US' ? 'EN' : current === 'en-GB' ? 'UK' : current.slice(0, 2).toUpperCase() }
+  const short = () => {
+    sel.setAttribute('aria-label', t('Language'))
+    code.textContent = current === 'en-US' ? 'EN' : current === 'en-GB' ? 'UK' : current === 'fuv' ? 'FF' : current.split('-')[0]!.toUpperCase()
+  }
   short()
   sel.onchange = () => { setLang(sel.value as LangId); short() }
   window.addEventListener('gd:lang', () => { sel.value = current; short() })

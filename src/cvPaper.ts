@@ -1,9 +1,9 @@
 // One CV, laid out like a real printed document: white page, name and professional title, a short profile,
 // experience, education and certifications, skills. It reads like a CV an employer would get: no game rank,
-// no XP, and the one-minute lessons are not listed one by one (they roll up into the foundation programme).
+// no XP, and foundation lessons roll up into their completed modules.
 // "Download PDF" prints just the page (the browser's Save as PDF). Reads the save; writes nothing.
 import { SKILL_META, SKILL_ORDER, type SkillId } from './logic.ts'
-import { getSave } from './state.ts'
+import { getSave, isAccountBound } from './state.ts'
 import { getCareer, jobLevel } from './career.ts'
 import { JOBS, JOB_LEVELS, TRACKS } from './careerData.ts'
 import { courseById } from './courses.ts'
@@ -28,7 +28,7 @@ export function renderCvPaper(): HTMLElement {
   const page = el('div', 'cv-paper')
   const head = el('div', 'cv-head')
   head.append(el('div', 'cv-name', s.name || 'Player'), el('div', 'cv-role', title))
-  head.append(el('div', 'cv-contact', [s.username ? `@${s.username}` : '', 'grinddistrict.app'].filter(Boolean).join('   ·   ')))
+  head.append(el('div', 'cv-contact', [isAccountBound() && s.username ? `@${s.username}` : '', 'grinddistrict.app'].filter(Boolean).join('   ·   ')))
   page.append(head)
   const section = (name: string) => { const sec = el('div', 'cv-sec'); sec.append(el('div', 'cv-h', name)); page.append(sec); return sec }
   const item = (sec: HTMLElement, name: string, where: string, when: string, lines: string[] = []) => {
@@ -39,25 +39,44 @@ export function renderCvPaper(): HTMLElement {
     sec.append(row)
     return row
   }
-  const areas = tracks.length ? tracks.slice(0, 3).map((t) => t.title.toLowerCase()).join(', ') : 'crypto fundamentals, online safety and wallet security'
-  section('Profile').append(el('div', 'cv-p', done.length || specialist.length
-    ? `${job ? `${job.title} and ` : ''}Web3 learner trained on the Grind District Campus programme. Completed ${done.length} of ${modules.length} foundation modules${specialist.length ? ` and ${specialist.length} specialist course${specialist.length === 1 ? '' : 's'}` : ''}, with practical exercises in ${areas}.`
-    : 'Early-career Web3 learner enrolled in the Grind District Campus programme, building foundations in crypto, online safety and blockchain before specialising.'))
+  const passedLabel = passed.length === 1 ? '1 lesson' : `${passed.length} lessons`
+  section('Profile').append(el('div', 'cv-p', passed.length
+    ? `Grind District Campus learner. Passed ${passedLabel} and completed ${done.length} of ${modules.length} foundation modules.`
+    : 'Enrolled in the Grind District Campus programme.'))
   const exp = section('Experience')
-  if (job) item(exp, `${JOB_LEVELS[jobLevel()]} ${job.title}`, 'Grind District', 'Present', job.duties.map((d) => d.text))
-  for (const t of tracks.slice(0, 4)) item(exp, `${t.title} · practical track`, 'Grind District Campus', '', [t.topics])
+  if (job) item(exp, `${JOB_LEVELS[jobLevel()]} ${job.title}`, 'Grind District · simulated role', 'Present', job.duties.map((d) => d.text))
+  for (const t of tracks.slice(0, 4)) {
+    const completed = t.courses.filter((id) => specialist.includes(id)).map((id) => SKILL_META[id].title)
+    item(exp, `${t.title} · practice track`, 'Grind District Campus', '', ['Passed: ' + completed.join(' · ')])
+  }
   if (!job && !tracks.length) exp.append(el('div', 'cv-p cv-muted', 'Roles appear here once a job is taken in Careers.'))
   const edu = section('Education and certifications')
   edu.dataset.sec = 'edu' // nftAccess.ts adds the on-chain credentials here
   const current = modules.find((w) => !worldDone(w.n))
   item(edu, 'Web3 Foundations Programme', 'Grind District Campus', done.length >= modules.length ? 'Completed' : `${done.length} of ${modules.length} modules`,
     done.length ? done.map((w) => `${w.title}${w.badge ? ` (${w.badge} badge)` : ''}`) : [`In progress: ${current ? current.title : 'foundation modules'}`])
+  // Group required lessons only once their own module is complete. Keep elective
+  // lessons separate: finishing a module does not imply finishing its side paths.
+  const short = passed.filter((id) => !specialist.includes(id) &&
+    !done.some((w) => w.missions.includes(id) || w.boss === id))
+  for (const id of short.slice(0, 2)) {
+    const at = passedAt(id)
+    item(edu, SKILL_META[id].title + ' · certificate', 'Grind District Campus',
+      at ? month(at) : '', [isAccountBound() ? 'Lesson completed' : 'Guest completion · saved on this device']).dataset.course = id
+  }
+  if (short.length > 2) item(edu, 'Other completed lessons', 'Grind District Campus', '',
+    [short.slice(2).map((id) => SKILL_META[id].title).join(' · ')])
   for (const id of specialist) { const at = passedAt(id); item(edu, `${SKILL_META[id].title} · certificate`, 'Grind District Campus', at ? month(at) : '', [SKILL_META[id].cv.replace(/^[^—]+— /, '').replace(/^./, (ch) => ch.toUpperCase())]).dataset.course = id }
-  const sk = section('Skills')
-  const tags = [...new Set([...done.map((w) => MODULE_SKILL[w.n] ?? w.title), ...specialist.map((id) => SKILL_META[id].title), ...tracks.map((t) => t.title)])].slice(0, 14)
-  const list = el('div', 'cv-skills')
-  for (const t of tags.length ? tags : ['Web3 fundamentals (in training)', 'Online safety', 'Wallet security']) list.append(el('span', 'cv-chip', t))
-  sk.append(list)
+  const tags = [...new Set([
+    ...done.map((w) => MODULE_SKILL[w.n] ?? w.title),
+    ...specialist.map((id) => SKILL_META[id].title),
+    ...short.map((id) => SKILL_META[id].cv.includes(' — ') ? SKILL_META[id].cv.split(' — ')[0]! : SKILL_META[id].title),
+  ])].slice(0, 14)
+  if (tags.length) {
+    const list = el('div', 'cv-skills')
+    for (const tag of tags) list.append(el('span', 'cv-chip', tag))
+    section('Skills').append(list)
+  }
   page.append(el('div', 'cv-foot', `Grind District Campus · grinddistrict.app · ${month(Date.now())}. Course records come from the Grind District learning game; trading practice uses simulated balances.`))
   return page
 }

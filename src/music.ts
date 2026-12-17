@@ -17,13 +17,22 @@ export function musicTap(): MediaStream | null {
 }
 export const musicPlaying = () => !!audio && !audio.paused
 export const musicVolume = () => volume
-const level = () => (volume / 100) * 0.6
+// Changing the volume, switching music back on or finishing the delayed mobile
+// start must not undo the mix while a voice is still playing.
+let dialogue = false, scene = false
+export const musicDucked = () => dialogue || scene
+export const scenePlaying = () => scene
+const level = () => (volume / 100) * 0.6 * (musicDucked() ? 0.25 : 1)
 let fade = 0
-function fadeIn(a: HTMLAudioElement): void {
+function fadeTo(a: HTMLAudioElement, target: number, steps: number, ms: number): void {
   window.clearInterval(fade)
-  a.volume = 0
-  const target = level()
-  fade = window.setInterval(() => { a.volume = Math.min(target, a.volume + target / 20); if (a.volume >= target) window.clearInterval(fade) }, 60)
+  const start = a.volume
+  let step = 0
+  // Bound the timer even on devices where hardware controls element volume.
+  fade = window.setInterval(() => {
+    if (++step >= steps) { window.clearInterval(fade); a.volume = target }
+    else a.volume = start + (target - start) * (step / steps)
+  }, ms)
 }
 function el(): HTMLAudioElement {
   if (!audio) {
@@ -37,7 +46,7 @@ function el(): HTMLAudioElement {
   }
   return audio
 }
-const start = () => { const a = el(); if (!a.paused) return; fadeIn(a); void a.play().catch(() => {}) }
+const start = () => { const a = el(); if (!a.paused) return; a.volume = 0; fadeTo(a, level(), 20, 60); void a.play().catch(() => {}) }
 // Phones and slow connections: the 2.8 MB track would download alongside the city and slow its opening, so on
 // the first tap the element is only unlocked (a play/pause inside the tap, nothing buffered) and the music
 // starts once the city is on screen.
@@ -55,8 +64,21 @@ const startSoon = () => {
   window.addEventListener('gd:revealed', () => window.setTimeout(() => { if (musicOn()) start() }, 1500), { once: true })
 }
 export function setMusicVolume(v: number): void { volume = Math.max(0, Math.min(100, v)); write(LEVEL, String(volume)); window.clearInterval(fade); if (audio) audio.volume = level(); void import('./ambient-audio.ts').then((a) => a.syncAmbientToMusic()).catch(() => {}) }
-/** Lower the theme while someone speaks, and bring it back after. */
-export function duckMusic(on: boolean): void { if (!audio || audio.paused) return; window.clearInterval(fade); audio.volume = on ? level() * 0.3 : level() }
+/** Fast dip, gentler release. A cancelled line never raises a lesson or flight's background. */
+export function duckMusic(on: boolean, source: 'dialogue' | 'scene' = 'scene'): void {
+  const before = musicDucked()
+  if (source === 'dialogue') dialogue = on
+  else {
+    scene = on
+    if (on) window.dispatchEvent(new Event('gd:scene-audio'))
+  }
+  if (before === musicDucked()) return
+  window.dispatchEvent(new Event('gd:mix-change'))
+  if (!audio) return
+  if (audio.paused) { window.clearInterval(fade); audio.volume = level(); return }
+  if (on) fadeTo(audio, Math.min(audio.volume, level()), 4, 20)
+  else fadeTo(audio, level(), 16, 25)
+}
 /** Call only from a tap handler. Returns false if the browser refused playback. */
 export async function setMusic(on: boolean): Promise<boolean> {
   write(PREF, on ? 'on' : 'off')

@@ -7,7 +7,7 @@ import { speak, stopSpeaking } from './speech.ts'
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = ''): HTMLElementTagNameMap[K] => { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n }
 const ZAHRA = { gender: 'f', seed: 3, voice: 'zahra' } as const
 
-async function ask(lesson: string, q: string): Promise<{ answer?: string; by?: string; error?: string; signin?: boolean }> {
+export async function ask(lesson: string, q: string): Promise<{ answer?: string; by?: string; error?: string; signin?: boolean }> {
   const { accessToken } = await import('./login.ts')
   const t = await accessToken()
   const near = heldNearProof()
@@ -27,7 +27,7 @@ async function ask(lesson: string, q: string): Promise<{ answer?: string; by?: s
 // Shown only while the server says NEAR AI is answering (api/track.ts op=features): with no AI credit the keys
 // stay hidden (owner, 3 Dec). Asked once per session.
 let ready: Promise<boolean> | null = null
-const isReady = () => (ready ??= fetch('/api/track?op=features', { signal: AbortSignal.timeout(6000) }).then((r) => (r.ok ? r.json() : {})).then((j: { askZahra?: boolean }) => !!j.askZahra).catch(() => false))
+export const isReady = () => (ready ??= fetch('/api/track?op=features', { signal: AbortSignal.timeout(6000) }).then((r) => (r.ok ? r.json() : {})).then((j: { askZahra?: boolean }) => !!j.askZahra).catch(() => false))
 /** Whether Ask Zahra is on (the top-bar key shows only then). */
 export const askZahraOn = (): Promise<boolean> => isReady()
 

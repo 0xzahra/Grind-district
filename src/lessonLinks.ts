@@ -21,6 +21,24 @@ export const lessonRoutes:Record<Exclude<SkillId,'w1Boss'>,Route> & Record<strin
  consistency:['spot','gym'],psychology:['perps','wellness'],procrastination:['spot','career'],listening:['p2p','society'],
  conversation:['p2p','society'],speaking:['spot','conference'],temperament:['p2p','wellness'],ethics:['p2p','society'],
 }
+const practicePanels = ['bounty','climate','robot','society','profile','conference','wellness','tax','gym','trade'] as const
+type PracticePanel = typeof practicePanels[number]
+const practiceViews = ['roles','chains','radar','career'] as const
+type PracticeView = typeof practiceViews[number]
+export function practiceTarget(value: unknown):
+  { kind: 'desk'; desk: Desk } | { kind: 'panel'; panel: PracticePanel } | { kind: 'view'; view: PracticeView } | null {
+  if (typeof value !== 'string') return null
+  if (value.startsWith('desk:')) {
+    const desk = value.slice(5) as Desk
+    return Object.hasOwn(desks, desk) ? { kind: 'desk', desk } : null
+  }
+  if (value.startsWith('panel:')) {
+    const panel = value.slice(6) as PracticePanel
+    return practicePanels.includes(panel) ? { kind: 'panel', panel } : null
+  }
+  return practiceViews.includes(value as PracticeView) ? { kind: 'view', view: value as PracticeView } : null
+}
+
 const labels:Record<Destination,string> = {roles:'Role finder',chains:'Chain Atlas',radar:'Rug Radar',career:'Career',bounty:'Bounty board',climate:'Carbon desk',robot:'AI agents',society:'Etiquette',profile:'My CV',conference:'Conference',wellness:'Wellness',tax:'Tax desk',gym:'Gym'}
 
 export function sideLessonKey(id:string, title:string){

@@ -1,0 +1,199 @@
+/* Player dossier: one matte surface, game-rendered portrait, proof first. */
+html body #sheet .sheet-card.player-profile.profile-folio {
+  --folio-page: #101814;
+  --folio-ink: #f4efe3;
+  --folio-muted: #b2c3b7;
+  --folio-rule: #3c5046;
+  --folio-gold: #e3bd78;
+  --folio-green: #a2e2c2;
+  --folio-action: #225341;
+  --folio-hover: #22372d;
+  --folio-inset: clamp(14px, 4.5vw, 23px);
+  --folio-serif: Georgia, 'Times New Roman', serif;
+  width: min(790px, 100%) !important;
+  max-height: min(90dvh, 860px) !important;
+  padding: 0 var(--folio-inset) max(14px, env(safe-area-inset-bottom)) !important;
+  background: var(--folio-page) !important;
+  color: var(--folio-ink) !important;
+  border: 1px solid var(--folio-rule) !important;
+  box-shadow: 0 18px 65px #070d0a72 !important;
+  scrollbar-width: thin;
+}
+html[data-ui='light'] body #sheet .sheet-card.player-profile.profile-folio {
+  --folio-page: #f3eee2;
+  --folio-ink: #172d24;
+  --folio-muted: #42564c;
+  --folio-rule: #cec6b6;
+  --folio-gold: #815413;
+  --folio-green: #145640;
+  --folio-action: #124533;
+  --folio-hover: #eae5d9;
+}
+html body #sheet .sheet-card.player-profile.profile-folio > .sheet-head {
+  top: 0;
+  min-height: 54px;
+  margin: 0 calc(-1 * var(--folio-inset)) !important;
+  padding: 3px var(--folio-inset) !important;
+  border: 0 !important;
+  background: var(--folio-page) !important;
+  box-shadow: none !important;
+}
+html body #sheet .sheet-card.player-profile.profile-folio #sheet-title {
+  color: var(--folio-ink) !important;
+  font: 400 clamp(26px, 3vw, 34px)/1 var(--folio-serif) !important;
+  letter-spacing: -.04em !important;
+  text-transform: none !important;
+}
+html body #sheet .sheet-card.player-profile.profile-folio > .sheet-head > button.ghost {
+  color: var(--folio-green) !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  min-width: 48px;
+  min-height: 44px !important;
+  padding: 5px 4px !important;
+  border-radius: 7px !important;
+  text-align: center;
+}
+.profile-folio .folio-layout,
+.profile-folio .folio-top,
+.profile-folio .folio-register { display: grid; min-width: 0; gap: 0; align-content: start; }
+.profile-folio .folio-register { border-block-start: 1px solid var(--folio-rule); margin-top: 21px; }
+.profile-folio .folio-nameplate {
+  min-height: 164px;
+  display: grid; align-items: center; justify-items: stretch;
+  grid-template-columns: minmax(0,1fr);
+  gap: 8px; padding: 12px clamp(12px, 4vw, 20px);
+  border: 1px solid #376552;
+  border-radius: 14px;
+  background: linear-gradient(112deg, #10392e, #1a4938);
+  color: #f8eed8;
+  overflow: hidden;
+}
+.profile-folio .folio-nameplate:has(.folio-portrait) { grid-template-columns: minmax(0,1fr) clamp(72px, 25vw, 106px); }
+.profile-folio .folio-nameplate-copy { min-width: 0; }
+html body #sheet .sheet-card.player-profile.profile-folio .folio-nameplate .folio-rank {
+  display: flex; align-items: center; min-width: 0; gap: 6px; margin: 0 0 7px;
+  color: #efd293 !important; font-size: 11px !important; letter-spacing: .105em;
+  font-weight: 750; text-transform: uppercase; line-height: 1.22;
+}
+.profile-folio :is(.folio-rank,.folio-key,.pfold-head) svg {
+  fill: none; stroke: currentColor; stroke-width: 1.55;
+  stroke-linecap: round; stroke-linejoin: round;
+  inline-size: 19px; block-size: 19px; flex: none;
+}
+.profile-folio .folio-rank svg { inline-size: 15px; block-size: 15px; }
+html body #sheet .sheet-card.player-profile.profile-folio .folio-nameplate h3.folio-name {
+  color: #fff2dc !important; opacity: 1;
+  margin: 0 0 5px !important;
+  max-inline-size: 100%; overflow-wrap: anywhere;
+  font: 400 clamp(25px, 8vw, 38px)/1.06 var(--folio-serif) !important;
+  letter-spacing: -.045em !important; text-transform: none !important;
+}
+html body #sheet .sheet-card.player-profile.profile-folio .folio-nameplate .folio-identity {
+  color: #d4e8dd !important; font-size: 12px !important; line-height: 1.4;
+  overflow-wrap: anywhere; margin: 0 !important;
+}
+.profile-folio .folio-portrait {
+  align-self: end; position: relative; isolation: isolate;
+  inline-size: 100%; block-size: 139px;
+  display: grid; justify-items: center; align-items: end;
+  background: radial-gradient(ellipse at 40% 31%, #f6e7b3, #c1a46f 72%, #806235 100%);
+  border: 1px solid #bba371; border-radius: 56% 56% 9px 9px / 36% 36% 9px 9px;
+  box-shadow: 0 0 0 5px #1a4b39, 0 0 0 6px #ddbf8359, 0 0 0 10px #164633, 0 0 0 11px #ddbf8334;
+}
+html body #sheet .profile-folio .folio-portrait img {
+  display: block; inline-size: 100%; block-size: calc(100% - 5px);
+  align-self: end; aspect-ratio: auto; object-fit: contain; object-position: center bottom;
+  filter: drop-shadow(0 4px 4px #3a271988);
+}
+html body #sheet .profile-folio .folio-portrait img[hidden] { display: none; }
+.profile-folio .folio-nameplate .lux-badges { margin-top: 2px; }
+html body #sheet .sheet-card.player-profile.profile-folio .proof-strip {
+  margin: 15px 0 0 !important; gap: 14px; padding: 0 !important;
+  border: 0 !important; border-radius: 0 !important;
+  background: transparent !important; box-shadow: none !important;
+}
+.profile-folio .proof-nums { gap: 0; }
+.profile-folio .proof-stat { min-width: 0; padding-inline: 3px; }
+.profile-folio .proof-stat + .proof-stat { border-inline-start: 1px solid var(--folio-rule); }
+html body #sheet .sheet-card.player-profile.profile-folio .proof-stat strong {
+  color: var(--folio-ink) !important; font: 400 27px/1 var(--folio-serif) !important;
+  font-variant-numeric: lining-nums tabular-nums !important;
+}
+html body #sheet .sheet-card.player-profile.profile-folio .proof-stat span {
+  color: var(--folio-muted) !important; text-align: center;
+  margin-top: 5px; font-size: clamp(10px, 3vw, 13px); font-weight: 540 !important;
+  line-height: 1.22; overflow-wrap: anywhere; text-transform: capitalize;
+}
+.profile-folio .proof-acts { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
+html body #sheet .sheet-card.player-profile.profile-folio button.folio-key,
+html body #sheet .sheet-card.player-profile.profile-folio .cv-actions button,
+html body #sheet .sheet-card.player-profile.profile-folio .cert-list button {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  border-radius: 10px !important; min-height: 44px !important;
+  box-shadow: none !important; margin: 0 !important;
+  min-width: 0; padding: 8px 12px !important;
+}
+html body #sheet .sheet-card.player-profile.profile-folio button.folio-key { justify-content: space-between; text-align: start; }
+html body #sheet .sheet-card.player-profile.profile-folio button.folio-key svg { margin-inline-start: auto; }
+html body #sheet .sheet-card.player-profile.profile-folio :is(button.folio-key,.cv-actions button,.cert-list button).primary {
+  color: #fff4df !important; background: var(--folio-action) !important; border: 1px solid #275a45 !important;
+}
+html body #sheet .sheet-card.player-profile.profile-folio :is(button.folio-key,.cv-actions button,.cert-list button).ghost {
+  color: var(--folio-green) !important; background: transparent !important;
+  border: 1px solid var(--folio-rule) !important;
+}
+html body #sheet .sheet-card.player-profile.profile-folio .proof-acts button.folio-key { width: 100% !important; max-width: none !important; }
+html body #sheet .sheet-card.player-profile.profile-folio button.folio-key.folio-account {
+  color: #bce7d3 !important; border: 0 !important; background: none !important;
+  box-shadow: none !important; text-shadow: none !important;
+  padding: 0 !important; padding-inline-end: 3px !important;
+  width: auto !important; min-width: 44px; text-align: start;
+}
+html:is([data-lang='ar'],[data-lang='he']) .profile-folio .folio-key svg { transform: scaleX(-1); }
+html body #sheet .sheet-card.player-profile.profile-folio details.pfold {
+  margin: 0 !important; border: 0 !important; border-block-end: 1px solid var(--folio-rule) !important;
+  padding: 0 !important; border-radius: 0 !important;
+  box-shadow: none !important; background: transparent !important;
+}
+html body #sheet .sheet-card.player-profile.profile-folio .pfold-head {
+  min-height: 49px; padding: 7px 2px !important; display: flex; justify-content: flex-start;
+  align-items: center; gap: 10px; color: var(--folio-ink); border-radius: 0;
+}
+.profile-folio .pfold-head > svg { color: var(--folio-gold); }
+html body #sheet .sheet-card.player-profile.profile-folio .pfold-title {
+  flex: 1; min-width: 0; font: 660 clamp(13px,3.55vw,15px)/1.22 var(--sys);
+  overflow-wrap: anywhere;
+}
+.profile-folio .folio-private { color: var(--folio-muted); font-size: 10px; white-space: nowrap; }
+html body #sheet .sheet-card.player-profile.profile-folio .pfold-chev {
+  inline-size: 22px; block-size: 22px; color: var(--folio-green) !important;
+  background: transparent !important; box-shadow: none !important; border: 0 !important;
+}
+.profile-folio .pfold-chev::before { inline-size: 7px; block-size: 7px; border-width: 2px; }
+html body #sheet .profile-folio .cv-wrap { scroll-margin-block-start: 57px; }
+html body #sheet .sheet-card.player-profile.profile-folio .pfold-body { min-width: 0; width: 100%; padding: 4px 0 16px; }
+html body #sheet .profile-folio .pfold-body .muted,
+html body #sheet .profile-folio .folio-disclaimer { color: var(--folio-muted) !important; }
+html body #sheet .profile-folio .pfold-body .skill-world-head span { color: var(--folio-muted); }
+html body #sheet .profile-folio .pfold-body .skill-world.done .skill-world-head strong { color: var(--folio-green); }
+html body #sheet .profile-folio .folio-disclaimer { margin: 13px 0 0 !important; font-size: 11.5px !important; }
+html body #sheet .sheet-card.player-profile.profile-folio :is(summary,button,a):focus-visible {
+  outline: 2px solid var(--folio-gold) !important; outline-offset: -2px;
+}
+@media (hover:hover) {
+  .profile-folio .pfold-head:hover { background: var(--folio-hover); }
+}
+@media (min-width:760px) {
+  .profile-folio .folio-layout { grid-template-columns: minmax(235px,.86fr) minmax(0,1.14fr); gap: 0 26px; align-items: start; }
+  .profile-folio .folio-register { margin-top: 0; }
+  .profile-folio .folio-disclaimer { grid-column: 1/-1; }
+  .profile-folio .folio-nameplate { min-height: 177px; }
+  .profile-folio .folio-portrait { block-size: 151px; }
+}
+@media (max-width:345px) {
+  .profile-folio .folio-nameplate { min-height: 146px; }
+  .profile-folio .folio-portrait { block-size: 120px; }
+  .profile-folio .proof-acts { grid-template-columns: minmax(0,1fr); }
+}

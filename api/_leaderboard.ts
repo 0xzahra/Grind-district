@@ -73,6 +73,9 @@ export async function loadSavedPasses(db: SupabaseClient, since: number, now = D
     db.from('player_progress').select('privy_user_id, skills:save->skills').limit(20000),
     db.from('player_progress').select('privy_user_id, activities:save->activities').gte('updated_at', new Date(since).toISOString()).limit(20000),
   ])
+  if (players.error || all.error || recent.error || !players.data || !all.data || !recent.data) {
+    throw new Error('Incomplete saved standings')
+  }
   const names = new Map<string, string>()
   for (const p of (players.data ?? []) as Array<{ privy_user_id?: string; username?: string | null }>) if (p.privy_user_id && p.username) names.set(p.privy_user_id, String(p.username).toLowerCase())
   const timed = new Map<string, Map<string, number>>()
@@ -130,10 +133,25 @@ async function allPasses(db: SupabaseClient, now: number): Promise<Pass[] | null
   if (cache && now - cache.at < CACHE_MS && now >= cache.at) return cache.passes
   const exam = await loadPasses(db)
   if (!exam) return null
-  const saved = await loadSavedPasses(db, weekStart(now) - WEEK_MS, now).catch(() => [] as Pass[])
+  const saved = await loadSavedPasses(db, weekStart(now) - WEEK_MS, now).catch(() => null)
+  if (!saved) return null
   const passes = [...exam, ...saved]
   cache = { at: now, passes }
   return passes
+}
+
+/** Ranked numbers only. No profile, reward or grant queries on this path. */
+export async function publicScores(db: SupabaseClient, now = Date.now()) {
+  const passes = await allPasses(db, now)
+  if (!passes) return null
+  const start = weekStart(now)
+  const all = rank(passes)
+  return {
+    source: 'city' as const, weekStart: start, weekEnd: start + WEEK_MS,
+    total: LB_COURSES.length, learners: all.length,
+    week: rank(passes, start, start + WEEK_MS).slice(0, 3).map(r => r.passed),
+    allTime: all.slice(0, 10).map(r => r.passed),
+  }
 }
 
 /** Test hook: forget the cached passes. */

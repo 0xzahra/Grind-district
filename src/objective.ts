@@ -1,5 +1,5 @@
 // "Next step" for the HUD and the Career sheet: one plain sentence telling a player what to do now.
-import { getSave } from './state.ts'
+import { getSave, slotKey } from './state.ts'
 import { SKILL_META, SKILL_ORDER, COURSE_CASH } from './logic.ts'
 import { careersOpen, nextMission, worldOf } from './worlds.ts'
 import { getCareer } from './career.ts'
@@ -12,10 +12,10 @@ export function nextStep(): Step {
   const passed = SKILL_ORDER.filter((id) => s.skills[id]?.passed)
   // The same first action leads to Campus from the HUD and the Career sheet.
   if (!passed.length) return { text: 'Start your first lesson', sub: 'Campus · How the internet works', go: 'mentor' }
-  const seen = (k: string) => { try { return !!localStorage.getItem(k) } catch { return true } }
+  const seen = (k: string) => { try { return !!localStorage.getItem(slotKey() + '.' + k) } catch { return true } }
   // Only for a new player: someone with several courses on another device (no flag here) is past this.
-  if (passed.length < 2 && !seen('gd.cvSeen')) return { text: 'See your course on your CV', sub: 'Profile · your first certificate is there too', go: 'panel:profile' }
-  if (passed.length < 2 && !seen('gd.certSeen')) return { text: 'Open your certificate', sub: 'Download or share it · minting is optional', go: `cert:${passed[0]}` }
+  if (passed.length < 2 && !seen('cvSeen')) return { text: 'See your course on your CV', sub: 'Profile · your first certificate is there too', go: 'panel:profile' }
+  if (passed.length < 2 && !seen('certSeen')) return { text: 'Open your certificate', sub: 'Download or share it · minting is optional', go: `cert:${passed[0]}` }
   const c = getCareer()
   const job = JOBS.find((j) => j.id === c.job)
   const mission = nextMission()

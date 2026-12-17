@@ -8,7 +8,7 @@ import { mergeStatic } from './batch.ts'
 import { posedHuman } from './humans.ts'
 import { showBubble } from './net.ts'
 import { spendInGame, addReputation } from './state.ts'
-import { speak, stopSpeaking } from './speech.ts'
+import { speakNpc, stopNpcSpeech, stopPassingSpeech } from './speech.ts'
 import { note as personaNote } from './persona.ts'
 import type { Hotspot } from './world.ts'
 import type { Obstacle } from './physics.ts'
@@ -191,7 +191,7 @@ export function buildPitch(scene: THREE.Scene, o: { obstacles: Obstacle[]; at: {
     const card = el('div', '', 'gm-card gm-pitch')
     const head = el('div', '', 'gm-head'), t = el('div')
     t.append(el('p', kick, 'gm-kick'), el('h3', title, 'gm-title'))
-    const close = () => { stopSpeaking(); shade.remove() }
+    const close = () => { stopNpcSpeech('promoter'); shade.remove() }
     head.append(t, key('Close', 'gm-ghost', close)); card.append(head); shade.append(card); document.body.append(shade)
     return { card, close }
   }
@@ -207,7 +207,7 @@ export function buildPitch(scene: THREE.Scene, o: { obstacles: Obstacle[]; at: {
     const lines = pitchLines(coin)
     const say = el('div', '', 'pt-say'); for (const l of lines) say.append(el('p', `"${l}"`))
     card.append(say)
-    if (fresh) speak(lines.join(' '), { gender: 'm', seed: 17 })
+    if (fresh) speakNpc(lines.join(' '), { npc: 'promoter', gender: 'm', seed: 17 })
     card.append(el('p', 'Ask him anything before you decide.', 'gm-sub'))
     const qs = el('div', '', 'pt-qs')
     for (const q of QUESTIONS) {
@@ -215,7 +215,7 @@ export function buildPitch(scene: THREE.Scene, o: { obstacles: Obstacle[]; at: {
       if (asked.includes(q.id)) {
         row.append(el('p', q.ask, 'pt-ask'), el('p', `"${q.answer}"`, 'pt-ans'), el('p', `Red flag: ${q.flag}`, 'pt-flag'))
       } else {
-        row.append(key(q.ask, 'pt-askkey', () => { asked.push(q.id); speak(q.answer, { gender: 'm', seed: 17 }); pitch(false) }))
+        row.append(key(q.ask, 'pt-askkey', () => { asked.push(q.id); speakNpc(q.answer, { npc: 'promoter', gender: 'm', seed: 17 }); pitch(false) }))
       }
       qs.append(row)
     }
@@ -226,6 +226,7 @@ export function buildPitch(scene: THREE.Scene, o: { obstacles: Obstacle[]; at: {
     card.append(keys)
   }
   const buy = () => {
+    stopNpcSpeech('promoter')
     const { card } = shell('The Pitch · presale', `Buy ${coin.name} ($${coin.sym})`)
     card.append(el('p', `"Smart. Get in before the big names do." Practice money only: this comes out of your in-game balance.`, 'gm-sub'))
     const keys = el('div', '', 'gm-keys')
@@ -331,6 +332,7 @@ export function buildPitch(scene: THREE.Scene, o: { obstacles: Obstacle[]; at: {
   const bulbMat = bulbs.material as THREE.MeshStandardMaterial
   const tick = (dt: number, px: number, pz: number, busy: boolean) => {
     const d = Math.hypot(px - o.at.x, pz - o.at.z)
+    if (d > 12) stopPassingSpeech('promoter')
     if (d > 45) { wasFar = true; return }
     t += dt
     if (!offline) {
@@ -348,7 +350,7 @@ export function buildPitch(scene: THREE.Scene, o: { obstacles: Obstacle[]; at: {
       if (d < 12 && d > 3.2 && !busy && shoutCool === 0 && wasFar) {
         const line = SHOUTS[shoutN++ % SHOUTS.length]!
         showBubble(shoutAt, line)
-        if (d < 9) speak(line, { gender: 'm', seed: 17 })
+        if (d < 9) speakNpc(line, { npc: 'promoter', gender: 'm', seed: 17, passing: true })
         if (!toasted) { toasted = true; o.toast(`${PROMOTER} is calling you over to his booth. Hear the pitch, then decide: can you spot the red flags?`) }
         shoutCool = 40; wasFar = false
       }

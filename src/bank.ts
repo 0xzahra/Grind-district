@@ -5,6 +5,7 @@
 import { addReputation, balanceSplit, earnCash, slotKey, spendInGame } from './state.ts'
 import { FUNDS, nav, premium, sharePrice, buy, sell, settle, emptySavings, poolResult, SAVER_SHARE, type FundId, type Holdings, type Savings } from './bankCore.ts'
 import { ensurePrices, livePrice } from './livePrices.ts'
+import { stopNpcSpeech } from './speech.ts'
 
 export type BankTab = 'learn' | 'etf' | 'halal'
 type Store = { etf: Holdings; savings: Savings; learned: boolean }
@@ -66,14 +67,15 @@ export function openBank(o: { tab: BankTab; toast: (m: string) => void }): void 
   document.body.append(root)
   document.body.classList.add('sheet-open')
   current = root
-  const done = () => { window.clearInterval(timer); root.remove(); if (current === root) current = null; document.body.classList.remove('sheet-open') }
+  const hush = () => { stopNpcSpeech('bank-advisor'); for (let i = 0; i < 3; i++) stopNpcSpeech(`bank-teller-${i}`) }
+  const done = () => { hush(); window.clearInterval(timer); root.remove(); if (current === root) current = null; document.body.classList.remove('sheet-open') }
   root.addEventListener('pointerdown', (e) => { if (e.target === root) done() })
   const earned = () => balanceSplit().earned
   const save = () => store(s)
 
   const render = () => {
     tabs.replaceChildren(...(['learn', 'etf', 'halal'] as const).map((t) => {
-      const b = btn(t === 'learn' ? 'How it works' : t === 'etf' ? 'ETF desk' : 'Halal savings', `bk-tab${t === tab ? ' on' : ''}`, () => { tab = t; note = ''; render() })
+      const b = btn(t === 'learn' ? 'How it works' : t === 'etf' ? 'ETF desk' : 'Halal savings', `bk-tab${t === tab ? ' on' : ''}`, () => { if (tab !== t) hush(); tab = t; note = ''; render() })
       return b
     }))
     body.replaceChildren()

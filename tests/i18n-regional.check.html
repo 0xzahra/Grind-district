@@ -1,0 +1,56 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Interface language switch and player text</title>
+<!-- Run on a local Vite dev server at /tests/i18n-regional.check.html. -->
+<p id="status" data-no-i18n>Checking…</p>
+<main>
+  <button title="Play music" aria-label="Play music">Play</button>
+  <input placeholder="Search places" value="Close">
+  <textarea placeholder="Search places">Close</textarea>
+  <p class="cv-paper">Close</p>
+  <p class="chat-log">Close</p>
+  <p data-no-i18n>Close</p>
+  <p class="sample"></p>
+</main>
+<script type="module">
+  import { languagePicker, setLang, startI18n, t } from '../src/i18n.ts'
+  const status = document.querySelector('#status')
+  const before = localStorage.getItem('gd.lang')
+  const main = document.querySelector('main')
+  const button = main.querySelector('button')
+  const sample = main.querySelector('.sample')
+  const check = (ok, why) => { if (!ok) throw new Error(why) }
+  const tick = () => new Promise(resolve => setTimeout(resolve, 0))
+  try {
+    startI18n()
+    main.append(languagePicker())
+    const select = main.querySelector('select')
+    for (const code of ['ig', 'fuv', 'sw', 'ha', 'yo', 'en-GB']) {
+      select.value = code
+      select.dispatchEvent(new Event('change'))
+      sample.textContent = '  Enter the City  '
+      await tick()
+      check(document.documentElement.lang === code && select.ariaLabel === t('Language'), 'picker')
+      check(sample.textContent === '  ' + t('Enter the City') + '  ', 'dynamic text')
+      check(button.title === t('Play music') && button.ariaLabel === button.title, 'music action')
+      button.title = button.ariaLabel = 'Pause music'
+      await tick()
+      check(button.title === t('Pause music') && button.ariaLabel === button.title, 'updated action')
+      for (const input of main.querySelectorAll('input, textarea')) {
+        check(input.value === 'Close' && input.placeholder === t('Search places'), 'field content')
+      }
+      for (const el of main.querySelectorAll('.chat-log, .cv-paper, [data-no-i18n]:not(label)')) {
+        check(el.textContent === 'Close', 'protected text')
+      }
+      // Change the action in the same tick as the next language switch.
+      button.title = button.ariaLabel = 'Play music'
+    }
+    status.textContent = 'PASS'
+  } catch (e) {
+    status.textContent = 'FAIL: ' + e.message
+    throw e
+  } finally {
+    if (before === null) localStorage.removeItem('gd.lang')
+    else localStorage.setItem('gd.lang', before)
+  }
+</script>

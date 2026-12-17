@@ -17,7 +17,7 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { MIN_BOOM, overHead, travelBeforeWall } from './cameraBoom.ts'
 import { resumeMusicOnFirstTap } from './music.ts'
-import { speak } from './speech.ts'
+import { speakNpc, stopNpcSpeech, stopPassingSpeech } from './speech.ts'
 import { setAmbientPlace, setAmbientEnv, ensureAmbientOnGesture } from './ambient-audio.ts'
 import { createWeather } from './weather.ts'
 import { canGraduate, graduatedOn } from './diploma.ts'
@@ -43,6 +43,8 @@ import { createDrone, releaseDrone, spinDrone } from './drones.ts'
 import { tagPlayer } from './player.ts'
 import { assetUrl } from './assets.ts'
 import { startFlat } from './flat.ts'
+import { startCityTour } from './cityTour.ts'
+import './cityTour.css'
 import { createInput } from './input.ts'
 import { money, decodeShare, rankFor, seasonAt, wearsPlate, type DroneId, type Graphics, type SkillId } from './logic.ts'
 import { drawMinimap, bakeSatellite, satelliteUrl } from './minimap.ts'
@@ -244,8 +246,13 @@ export async function startCity(onReveal: () => void, onFail: (error: unknown) =
   // Count the opened invite link for the friend who shared it, and give an invited player their welcome gift.
   void import('./referrals.ts').then((m) => { m.recordInviteOpen(); window.addEventListener('gd:revealed', () => window.setTimeout(() => void m.checkInviteGift((t) => ui.toast(t)), 5000), { once: true }) })
   performance.mark('gd:city-start')
+  const cityRequest = new URLSearchParams(location.search)
+  const guidedCity = cityRequest.get('tour') === 'zahra'
+  const linkedLesson = cityRequest.get('lesson')
+  let guide: ReturnType<typeof startCityTour> | undefined
   const renderer = createRenderer(canvas)
   if (!renderer) {
+    if (guidedCity) throw new Error('WebGL 2 is unavailable for the city tour')
     await startFlat(onReveal)
     return
   }
@@ -289,7 +296,7 @@ export async function startCity(onReveal: () => void, onFail: (error: unknown) =
       'Hey — welcome.',
       'Good to see you.',
       'Welcome to the district.',
-      'Morning.',
+      'Glad you stopped by.',
       'How is the grind?',
     ]
     const line = tips[Math.floor(Date.now() / 8000) % tips.length]!
@@ -299,7 +306,8 @@ export async function startCity(onReveal: () => void, onFail: (error: unknown) =
     const gain = adjustNeeds({ social: 10 }, 'quiet')
     const said = who ? `${who.name}: ${line}` : line
     greetToast(gain ? `${said} · ${gain}` : said)
-    speak(line, who ? { gender: who.gender, seed: who.seed } : { gender: getSave().body === 'zuri' ? 'f' : 'm', seed: 1 })
+    speakNpc(line, who ? { npc: `resident-${who.seed}`, gender: who.gender, seed: who.seed }
+      : { npc: 'greet', gender: getSave().body === 'zuri' ? 'f' : 'm', seed: 1 })
     // You say hello (your mouth moves), then they answer face to face.
     avatar.object.userData.talkUntil = performance.now() + 900
     who?.say(line)
@@ -449,7 +457,7 @@ const apiAgents = createRemoteAgents(scene)
   let firstOpened = false // re-armed when the player walks away from Zahra, so closing the card is never a dead end
   if (needsFirstCourse()) {
     scene.add(firstMarker, groundArrow)
-    if (!firstEntry) window.setTimeout(() => { if (needsFirstCourse()) notify('Meet Zahra at Campus', 'Follow the gold marker north of the plaza. Zahra gives you a 1-minute first lesson that files to your CV.', 'first-task', 'place:Campus') }, 2500)
+    if (!firstEntry) window.setTimeout(() => { if (needsFirstCourse()) notify('Meet Zahra at Campus', `Follow the gold beam north of the fountain, or tap Go on “${translate('Start your first lesson')}” to reach Campus.`, 'first-task', 'place:Campus') }, 2500)
   }
   const calmSky = () => reduceMotion || getSave().reduceMotion
   // The sky (and so the season) stays where the player put it unless they choose Auto in Settings: the day
@@ -831,7 +839,7 @@ const apiAgents = createRemoteAgents(scene)
     }
     tryNow()
   }
-  window.addEventListener('gd:tour', () => startTour(true))
+  window.addEventListener('gd:tour', () => { guide?.stop(); startTour(true) })
   window.addEventListener('gd:mouselook', (e) => ui.toast((e as CustomEvent<boolean>).detail ? 'Mouse look on. Move the mouse to turn. Press C or Esc to stop.' : 'Mouse look off.'))
   // Grind Park photo booth: four shots of the player from different angles, made into a strip (photoBooth.ts).
   window.addEventListener('gd:photobooth', () => {
@@ -898,7 +906,7 @@ const apiAgents = createRemoteAgents(scene)
     }
     // On foot in the city, with Cab or Premium chosen on the map: a car comes and drives you there.
     const by = (() => { try { return localStorage.getItem('gd.travelBy') } catch { return null } })()
-    if ((by === 'cab' || by === 'premium') && !ride?.driving && !interiors.inside && !homes?.inside && !metro?.riding && inCity && Math.hypot(dest.x - pos.x, dest.z - pos.z) > 12) {
+    if (!(guide && spot.id === 'learn') && (by === 'cab' || by === 'premium') && !ride?.driving && !interiors.inside && !homes?.inside && !metro?.riding && inCity && Math.hypot(dest.x - pos.x, dest.z - pos.z) > 12) {
       void callCab(spot, dest, by, then).then((ok) => {
         if (ok) return
         const distance = Math.hypot(dest.x - pos.x, dest.z - pos.z)
@@ -1010,8 +1018,6 @@ const apiAgents = createRemoteAgents(scene)
       else if (spot.action) ui.open(spot.action as Parameters<typeof ui.open>[0])
     })
   }
-  // An invite link from a friend (?lesson=<id>, the lesson's Group mode): open that lesson once the city is up.
-  { const ls = new URLSearchParams(location.search).get('lesson'); if (ls && /^[a-zA-Z0-9]{2,30}$/.test(ls)) window.setTimeout(() => window.dispatchEvent(new CustomEvent('gd:course', { detail: ls })), 3500) }
   // Test hook: ?room=<hotspot id|action> walks you into that room after boot. Only moves the local player.
   const roomParam = new URLSearchParams(location.search).get('room')
   if (roomParam) Object.assign(window, { __roomObstacles: () => ({ obs: interiors.obstacles(), r: PLAYER_R, at: { ...pos } }) }) // read-only, for the walk-path check
@@ -1404,7 +1410,7 @@ const apiAgents = createRemoteAgents(scene)
   // Phones with alerts on pick up the newest notification design (sw.js) on their next visit.
   try { if ('serviceWorker' in navigator) void navigator.serviceWorker.getRegistration('/sw.js').then((r) => r?.update()).catch(() => undefined) } catch { /* unsupported */ }
   installLayers()
-  if (!localStorage.getItem('gd.welcomed') && !localStorage.getItem('gd.privy.username')) notify('Welcome to Grind District', 'Start at Campus: Zahra teaches a five-minute lesson, and it goes on your CV with a certificate you keep. Tap the gold Next step button any time.', 'welcome', 'place:Campus')
+  if (!localStorage.getItem('gd.welcomed') && !localStorage.getItem('gd.privy.username')) notify('Welcome to Grind District', `Tap Go on “${translate('Start your first lesson')}” to meet Zahra at Campus. Pass the checks to add a certificate to your CV.`, 'welcome', 'place:Campus')
   localStorage.setItem('gd.welcomed', '1')
   // Good surprise: one soft dawn greeting per local day (streak-aware, no network).
   try {
@@ -1462,10 +1468,13 @@ const apiAgents = createRemoteAgents(scene)
   // For You (forYou.ts): one idea at a time, picked from what this player does. Sits under the Needs card and is
   // filled each time the menu opens; it hides itself when it has nothing to say.
   startForYou()
+  const picks = document.createElement('section')
+  picks.className = 'cc-card cc-wide'; picks.id = 'cc-picks'
+  picks.setAttribute('aria-label', 'For you')
   const forYouCard = document.createElement('div')
-  forYouCard.className = 'cc-card cc-wide fy-card'; forYouCard.id = 'cc-foryou'; forYouCard.hidden = true
-  forYouCard.setAttribute('role', 'region')
-  document.getElementById('cc-needs')?.after(forYouCard)
+  forYouCard.id = 'cc-foryou'; forYouCard.hidden = true
+  picks.append(forYouCard)
+  document.getElementById('cc-needs')?.after(picks)
   // Menu keys that open a page straight away (not through a link or a panel) teach it too.
   const MENU_DID: Record<string, string> = { 'cc-radar': 'go:radar', 'nav-chains': 'go:chains', 'nav-hub': 'go:roles', 'nav-quiz': 'go:quiz', 'cc-quests': 'go:quests', 'cc-msg': 'go:messages', 'cc-career': 'go:career', 'nav-players': 'go:players' }
   nav.addEventListener('click', (e) => { const id = (e.target as HTMLElement | null)?.closest?.('button')?.id; const k = id ? MENU_DID[id] : undefined; if (k) observeYou(k) }, true)
@@ -1474,6 +1483,7 @@ const apiAgents = createRemoteAgents(scene)
   const closeSheet = () => { ccSheet.hidden = true; ccSheet.classList.remove('dm-chat'); document.body.classList.remove('cc-sheet-on'); sheetBody.replaceChildren() }
   let bakeWhenStill = () => { /* set once the map helpers exist */ }
   const setCC = (open: boolean) => {
+    if (open) stopPassingSpeech()
     document.body.classList.toggle('rail-shut', !open)
     nav.inert = !open // keyboard and screen readers skip the shut menu too
     railToggle.setAttribute('aria-expanded', String(open))
@@ -1699,6 +1709,7 @@ const apiAgents = createRemoteAgents(scene)
     // composedPath, not closest: a sheet button that removes itself on click (Top up) is detached by now and would close everything.
     if (event.composedPath().includes(ccSheet) || !target.isConnected) return
     const hit = target.closest('button, a')
+    if (hit?.id === 'cc-dismiss') { setCC(false); railToggle.focus({ preventScroll: true }); return }
     // Buttons that open a sheet inside the control centre (Career, Feed, ...) must not close it: closing runs
     // closeSheet, so the sheet flashed open then vanished. Only close when the tap left no sheet open.
     if (!hit || hit.closest('#cc-keylist') || ['cc-keys', 'cc-bell', 'cc-status', 'cc-msg', 'cc-career', 'cc-feed', 'cc-needs', 'cc-quests'].includes(hit.id)) return
@@ -1807,7 +1818,7 @@ const apiAgents = createRemoteAgents(scene)
   // tap the open pill to go. A new step opens it again briefly.
   let goalTimer = 0, goalArmed = false
   // Until the first lesson is passed (and its CV and certificate seen) the pill stays open: it is the guide.
-  const coreDone = () => { try { return !needsFirstCourse() && (Object.values(getSave().skills).filter((k) => k?.passed).length >= 2 || (!!localStorage.getItem('gd.cvSeen') && !!localStorage.getItem('gd.certSeen'))) } catch { return true } }
+  const coreDone = () => { try { return !needsFirstCourse() && (Object.values(getSave().skills).filter((k) => k?.passed).length >= 2 || (!!localStorage.getItem(slotKey() + '.cvSeen') && !!localStorage.getItem(slotKey() + '.certSeen'))) } catch { return true } }
   const foldGoal = (ms = 5000) => { window.clearTimeout(goalTimer); goalTimer = window.setTimeout(() => { if (coreDone()) goal.classList.add('folded') }, ms) }
   goal.addEventListener('click', () => {
     if (goal.classList.contains('folded')) { goal.classList.remove('folded'); foldGoal(6000); return }
@@ -1889,7 +1900,7 @@ const apiAgents = createRemoteAgents(scene)
     const s = getSave(), passed = SKILL_ORDER.filter((id) => s.skills[id]?.passed)
     const t = document.getElementById('cc-learn-title'), sub = document.getElementById('cc-learn-sub')
     const nextId = nextMission()
-    if (!passed.length) { learnGo = 'mentor'; if (t) t.textContent = 'Learn at Campus'; if (sub) sub.textContent = 'Your first lesson · about a minute · it goes on your CV' }
+    if (!passed.length) { learnGo = 'mentor'; if (t) t.textContent = 'Learn at Campus'; if (sub) sub.textContent = translate('How the internet works') }
     else if (nextId) { learnGo = `course:${nextId}`; if (t) t.textContent = `Next lesson: ${SKILL_META[nextId].title}`; if (sub) sub.textContent = `${passed.length} passed · each one adds a certificate to your CV` }
     else { learnGo = 'panel:profile'; if (t) t.textContent = 'Every course passed'; if (sub) sub.textContent = 'Your CV and certificates' }
     // Every key shows from the start (Boutique, Trade and Seasons used to wait for the first lesson), and the
@@ -1949,7 +1960,7 @@ const apiAgents = createRemoteAgents(scene)
   // same one never shows twice in a row (the last one is kept on this device). Hidden on the first city entry.
   {
     const FEATURES = [
-      { id: 'trade', title: 'Trading floor', sub: 'Practice trades with in-game dollars, never real money', go: 'place:Trading floor', icon: '<path d="M4 5v14h16M8 15l3.5-4 3 2.5L19 8"/>' },
+      { id: 'trade', title: 'Trading floor', sub: 'Practise with play money only', go: 'place:Trading floor', icon: '<path d="M4 5v14h16M8 15l3.5-4 3 2.5L19 8"/>' },
       { id: 'campus', title: 'Campus lessons', sub: 'One short lesson adds a certificate to your CV', go: 'panel:learn', icon: '<path d="M3 8.5 12 5l9 3.5-9 3.5-9-3.5Zm3 2.2V15c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.3"/>' },
       { id: 'beach', title: 'The beach', sub: 'Take the metro south to the sand and the sea', go: 'place:Beach', icon: '<circle cx="12" cy="8" r="3.2"/><path d="M3 17c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0M3 21c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0"/>' },
       { id: 'wardrobe', title: 'Wardrobe', sub: 'Everyday looks are free: try one on', go: 'panel:boutique', icon: '<path d="M6 7h12l-1 13H7L6 7Zm3 0a3 3 0 0 1 6 0"/>' },
@@ -1967,16 +1978,17 @@ const apiAgents = createRemoteAgents(scene)
       }
     } catch { /* private mode: the trading floor */ }
     const card = document.createElement('button')
-    card.type = 'button'; card.className = 'cc-card cc-wide cc-featured'; card.id = 'cc-featured'
+    card.type = 'button'; card.className = 'cc-featured'; card.id = 'cc-featured'
     card.dataset.feature = pick.id
+    card.dataset.destination = pick.go
     card.setAttribute('aria-label', `Featured: ${pick.title}. ${pick.sub}`)
     const icon = document.createElement('span'); icon.className = 'cc-circle cc-accent'
     icon.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${pick.icon}</svg>`
     const text = document.createElement('span'); text.className = 'cc-learn-text'
-    text.append(Object.assign(document.createElement('em'), { className: 'cc-feat-eyebrow', textContent: 'Featured this visit' }), Object.assign(document.createElement('strong'), { textContent: pick.title }), Object.assign(document.createElement('small'), { textContent: pick.sub }))
+    text.append(el('strong', pick.title), el('small', pick.sub))
     card.append(icon, text)
     card.addEventListener('click', () => { runStep(pick.go) })
-    streakCard.after(card)
+    picks.append(card)
   }
   must('#cc-career').addEventListener('click', openCareer)
   must('#cc-feed').addEventListener('click', openFeed)
@@ -2628,7 +2640,7 @@ const apiAgents = createRemoteAgents(scene)
   window.setInterval(() => { const at = crowd.robotAt(); unitSpot.x = at.x; unitSpot.z = at.z }, 250)
   streetSpots.push({ id: 'kiosk', x: 0, z: 3.15, r: 1.5, title: 'Grind Ring kiosk', body: 'Welcome to Grind. Tea or coffee?', enter: 'Order', use: () => {
     const line = SERVER_LINES[Math.floor(Math.random() * SERVER_LINES.length)]!
-    speak(line, { gender: 'm', seed: 7 }); sayLine('server', line)
+    speakNpc(line, { npc: 'server', gender: 'm', seed: 7 }); sayLine('server', line)
     ui.open('kiosk')
   } })
   // The drink you ordered is set on the counter in front of you (or your stool) for a minute.
@@ -2673,6 +2685,7 @@ const apiAgents = createRemoteAgents(scene)
     const room = interiors.roomFor(doorSpot.id)
     if (!room) return false
     if (roomBusy) return true
+    stopNpcSpeech()
     if (interiors.isBuilt(room)) return stepInto(doorSpot, room)
     roomBusy = true
     const veil = document.createElement('div'); veil.className = 'room-fade'; document.body.append(veil)
@@ -2716,6 +2729,7 @@ const apiAgents = createRemoteAgents(scene)
     return true
   }
   const leaveRoom = () => {
+    stopNpcSpeech()
     if (seating.sitting) seating.stand()
     noteInside(null)
     const out = interiors.exit(streetDoor.x, streetDoor.z)
@@ -3396,7 +3410,10 @@ const apiAgents = createRemoteAgents(scene)
       applyLook()
       ui.refresh()
     }
-    crowdObstacles = crowd.tick(dt, interiors.inside ? undefined : { x: avatar.object.position.x, z: avatar.object.position.z })
+    const streetBusy = !revealed || !!interiors.inside || !!homes?.inside || roomBusy || ui.isOpen() || mentor.isOpen()
+      || document.body.classList.contains('sheet-open') || document.body.classList.contains('cc-sheet-on') || !!document.getElementById('gd-modal')
+    if (streetBusy) stopPassingSpeech()
+    crowdObstacles = crowd.tick(dt, interiors.inside ? undefined : { x: avatar.object.position.x, z: avatar.object.position.z }, streetBusy)
     {
       // Greet: appears beside a resident, leaves 1.5 s after you walk off, and steps aside after 6 s even if
       // you linger in a crowd (comes back the next time you walk up to someone).
@@ -3409,13 +3426,19 @@ const apiAgents = createRemoteAgents(scene)
     }
     agentBot.tick(dt, avatar.object.position)
     if (servedCup && (cupTimer -= dt) <= 0) { scene.remove(servedCup); servedCup = null }
-    if (!interiors.inside && !ui.isOpen()) {
+    if (!streetBusy) {
       const d = Math.hypot(avatar.object.position.x - 0.35, avatar.object.position.z - 0.32)
-      if (d < 3.8 && elapsed - serverSpoke > 60) { serverSpoke = elapsed; const line = SERVER_LINES[Math.floor(elapsed) % SERVER_LINES.length]!; speak(line, { gender: 'm', seed: 7 }); sayLine('server', line); serverMoves?.play('wave') }
+      if (d > 5) stopPassingSpeech('server')
+      if (d < 3.8 && elapsed - serverSpoke > 60) {
+        serverSpoke = elapsed
+        const line = SERVER_LINES[Math.floor(elapsed) % SERVER_LINES.length]!
+        speakNpc(line, { npc: 'server', gender: 'm', seed: 7, passing: true })
+        sayLine('server', line); serverMoves?.play('wave')
+      }
     }
   apiAgents.tick(dt)
     metro?.tick(dt)
-    if (!interiors.inside && !homes?.inside) pitchTick?.(dt, pos.x, pos.z, ui.isOpen() || mentor.isOpen() || !!document.getElementById('gd-modal'))
+    if (!interiors.inside && !homes?.inside) pitchTick?.(dt, pos.x, pos.z, streetBusy)
     // Traffic gives way to the car you drive as it does to people.
     crowdObstacles.push(...traffic.tick(dt, elapsed, pos, ride && ride.driving && ride.kind === 'car' ? crowdObstacles.concat(ride.shape()) : crowdObstacles))
     // Reduced motion holds the sky still at the chosen GN time.
@@ -3813,10 +3836,11 @@ const apiAgents = createRemoteAgents(scene)
       if (!needsFirstCourse()) scene.remove(firstMarker, groundArrow)
       else if (firstMarker.visible && !walkTrip) {
         const near = Math.hypot(pos.x, pos.z + 40.4) < 3.2 || Math.hypot(pos.x - ada.position.x, pos.z - ada.position.z) < 2.4
-        if (near && !firstOpened && !ui.isOpen() && !mentor.dismissed()) { firstOpened = true; mentor.start(nextMission() ?? 'internet') }
+        if (revealed && !guide && near && !firstOpened && !ui.isOpen() && !mentor.dismissed()) { firstOpened = true; mentor.start(nextMission() ?? 'internet') }
         else if (!near && Math.hypot(pos.x, pos.z + 40.4) > 6) firstOpened = false
       }
     }
+    if (guide && !paused) guide.observe(pos.x, pos.z, frame.lookX, frame.lookY, Math.hypot(pos.x, pos.z + 40.4) < 5)
     tickTvs(dt, pos.x, pos.z, camera)
     tickWater(dt, camera)
     if (follower && droneCam) {
@@ -4204,7 +4228,7 @@ const apiAgents = createRemoteAgents(scene)
           if (paceSum / paceN > 22) {
             lock30 = true; try { localStorage.setItem(FPS_KEY, '1') } catch { /* private mode */ }
             // A phone this slow also gets Lite, now and on later visits (unless Full was chosen in Settings).
-            if (noteStruggling()) { setLiteNow(true); applyGraphics(); if (!quietStart()) ui.toast('Light performance on for smoother play. Change it in Settings > Performance.') }
+            if (noteStruggling()) { setLiteNow(true); applyGraphics(); if (!quietStart()) ui.toast('Light performance on for smoother play. Change it in Settings > Graphics > Performance.') }
           }
           paceT = paceSum = paceN = 0
         }
@@ -4240,7 +4264,7 @@ const apiAgents = createRemoteAgents(scene)
             pcStepAt = now
             const g = getSave().graphics
             if (g !== 'low') { setGraphics(g === 'high' ? 'medium' : 'low'); applyGraphics(); if (!quietStart()) ui.toast(`Graphics set to ${g === 'high' ? 'Medium' : 'Low'} to keep the game smooth. Change it in Settings.`) }
-            else if (!liteOn() && noteStruggling()) { setLiteNow(true); applyGraphics(); if (!quietStart()) ui.toast('Light performance on for smoother play. Change it in Settings > Performance.') }
+            else if (!liteOn() && noteStruggling()) { setLiteNow(true); applyGraphics(); if (!quietStart()) ui.toast('Light performance on for smoother play. Change it in Settings > Graphics > Performance.') }
           }
           pcT = pcN = 0
         }
@@ -4286,8 +4310,25 @@ const apiAgents = createRemoteAgents(scene)
           const shared = decodeShare(matched[1])
           history.replaceState(null, '', `${location.pathname}${location.search}`)
           if (shared) ui.open('shared', { shared })
+        } else if (!guidedCity && linkedLesson && /^[a-zA-Z0-9]{2,30}$/.test(linkedLesson)) {
+          // Demo, guide and shared lesson links wait for this one successful 3D reveal.
+          // The usual course route still handles locks, progress and the decision checks.
+          firstOpened = Math.hypot(pos.x, pos.z + 40.4) < 5
+          window.dispatchEvent(new CustomEvent('gd:course', { detail: linkedLesson }))
         }
-        // The guided tour is available on request from Zahra, without interrupting movement.
+        // Only after the first frame of the actual world. Do not pause input or replace its camera.
+        if (guidedCity) guide = startCityTour({
+          touch: touchQuery.matches, x: pos.x, z: pos.z,
+          openMap: () => ui.open('city'),
+          openLesson: () => ui.open('learn', { course: 'internet' }),
+          finish: () => {
+            guide = undefined
+            firstOpened = Math.hypot(pos.x, pos.z + 40.4) < 5
+            const url = new URL(location.href)
+            url.searchParams.delete('tour')
+            history.replaceState(history.state, '', url)
+          },
+        })
         // Birthday and holiday greetings (each once a day), after the city has settled.
         window.setTimeout(() => void Promise.all([import('./calendar.ts'), import('./notify.ts')]).then(([c, n]) => c.celebrateToday((m) => ui.toast(m), (title, body, key) => n.notify(title, body, key))), tourSeen() ? 5000 : 60000)
       }

@@ -1,0 +1,50 @@
+/* Companion to the walkthrough. Its palette, city keys and typography are shared. */
+body { background:radial-gradient(ellipse 84% 370px at 15% 0,var(--wash),transparent),var(--paper) }
+header,main,footer { max-width:900px }
+header { gap:8px; flex-wrap:wrap; border-bottom:1px solid var(--line) }
+header nav { margin-inline-start:auto }
+header .logo img { width:clamp(54px,8vw,76px) }
+#theme-toggle { width:44px; height:44px; padding:0 }
+#theme-toggle svg { width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round }
+[data-ui=light] .sun,:root:not([data-ui=light]) .moon { display:none }
+main { padding-block:clamp(24px,5vw,48px) 36px }
+h1 { font-size:clamp(30px,6.7vw,48px); max-width:22ch; margin-block:6px 12px }
+h2 { margin:0 0 9px; font-size:clamp(20px,3vw,26px); letter-spacing:-.03em }
+h3 { margin:0; font-size:clamp(17px,2.2vw,20px); line-height:1.25; letter-spacing:-.025em }
+p { font-size:clamp(15px,1.6vw,16px); line-height:1.5; margin:5px 0 0; max-width:62ch; overflow-wrap:anywhere }
+.lead { font-size:clamp(16px,2.1vw,18px); max-width:55ch }
+.actions { margin-top:16px }
+.section-title { margin-top:clamp(28px,5vw,45px) }
+.route { display:grid; gap:5px; border-top:1px solid var(--line); padding:16px 0; align-items:baseline }
+.route p { margin:0 }
+.route a { justify-self:start; align-self:center }
+.comparison { margin-top:8px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(10px,2vw,20px) }
+.comparison article { display:grid; align-content:start; grid-template-rows:auto 1fr; padding:16px; border-radius:20px; background:var(--surface); border:1px solid var(--line) }
+.comparison article:first-child { border-color:var(--green) }
+.comparison dl { margin:0 }
+.comparison dt { color:var(--gold); font-size:12px; font-weight:800; letter-spacing:.075em; text-transform:uppercase; margin-top:15px }
+.comparison dd { margin:3px 0 0; color:var(--sub); font-size:15px }
+.note { margin-top:16px; max-width:72ch }
+#list { margin-top:28px }
+.changes { border-top:1px solid var(--line); display:grid; grid-template-columns:clamp(140px,22%,200px) minmax(0,1fr); padding:20px 0 }
+.changes h2 { font-size:14px; line-height:1.45; font-weight:760; letter-spacing:.05em; color:var(--gold); text-transform:uppercase }
+.item+.item { margin-top:20px; padding-top:20px; border-top:1px solid var(--line) }
+.item p { max-width:64ch }
+#count { font-variant-numeric:tabular-nums }
+.err { color:#ffaca0 }
+[data-ui=light] .err { color:#8e2b13 }
+footer .actions { margin-top:0 }
+@media(min-width:690px) {
+  .route { grid-template-columns:1fr 1.55fr auto; gap:22px; padding:22px 0 }
+  .route a { min-width:140px }
+}
+@media(max-width:689px) {
+  .comparison,.changes { grid-template-columns:minmax(0,1fr) }
+  .comparison dl { display:grid; grid-template-columns:minmax(75px,28%) minmax(0,1fr); align-items:baseline; gap:10px; margin-top:12px }
+  .comparison dt,.comparison dd { margin:0 }
+  .route a { margin-top:6px }
+  .changes h2 { margin-bottom:14px }
+  .item+.item { margin-top:14px; padding-top:14px }
+}
+@media(max-width:390px) { header nav a { font-size:13px; padding:9px 10px } }
+@media(prefers-reduced-motion:reduce) { .btn:not(:disabled):active { transform:none } }

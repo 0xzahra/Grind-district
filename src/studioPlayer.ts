@@ -1,9 +1,12 @@
-import { clipControls } from './clipControls.ts'
+import { studyFrame } from './studyFrame.ts'
+import { lessonActions } from './lessonActions.ts'
+import { addWorkshop } from './workshopButton.ts'
+import { nextLesson, nextLessonLink } from './lessonSequence.ts'
+import { clipPlayback } from './clipPlayback.ts'
 import { practiceLinks } from './lessonLinks.ts'
 import './studio.css'
 import { teenLessons, readingFor, type Film } from './studio.ts'
 import { illustrate } from './studioCanvas.ts'
-import { narration, readingTime } from './studioVideo.ts'
 import { downloadLesson } from './lessonDownload.ts'
 
 type Options={
@@ -18,43 +21,30 @@ export function node<K extends keyof HTMLElementTagNameMap>(tag:K,cls='',s=''){
 function btn(s:string,fn:()=>void,cls=''){
  const el=node('button',cls,s);el.type='button';el.onclick=fn;return el
 }
-function get(key:string){try{return localStorage.getItem(key)}catch{return null}}
-function put(key:string,value:string){try{localStorage.setItem(key,value)}catch{/* device storage unavailable */}}
 const shareUrl=(film:Film,i:number)=>location.origin+'/watch.html?lesson='+encodeURIComponent(film.id)+'&clip='+(i+1)
 export function studio(f:Film,o:Options){
  const root=node('section','studio');root.setAttribute('aria-label',f.title);root.tabIndex=-1
  const picks:number[]=f.checks.map(()=>-1),missed=new Set<number>(),skipped=new Set<number>()
- let i=0,replay=-1,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,epoch=0,raf=0,timer=0
- const audio=new Audio()
- let sound=get('gd.lessonVoice')!=='off'&&get('gd.voices')!=='off'
+ let i=0,replay=-1,epoch=0,timer=0
  let next=()=>{},back=()=>{}
  function stop(){
-  ++epoch;cancelAnimationFrame(raf);clearTimeout(timer)
-  audio.onloadedmetadata=audio.onended=audio.onerror=null;audio.pause();audio.removeAttribute('src')
+  ++epoch;clearTimeout(timer);playback.stop()
  }
  function reset(){
   if(root.contains(document.activeElement))root.focus({preventScroll:true})
   stop();root.replaceChildren()
   for(let p:HTMLElement|null=root;p;p=p.parentElement){if(p.scrollTop)p.scrollTop=0;if(p.id==='sheet')break}
  }
- const observe=new MutationObserver(()=>{if(!root.isConnected){stop();observe.disconnect()}})
- function watchRemoval(){
-  observe.disconnect()
-  for(let parent=root.parentElement;parent;parent=parent.parentElement)observe.observe(parent,{childList:true})
- }
  const exit=(fn:()=>void)=>{stop();fn()}
- const top=()=>{
-  const nav=node('div','st-nav')
-  nav.append(btn(o.finish?'‹ Path':'‹ City',()=>exit(o.back)),node('span','st-title',f.title),btn('Exit',()=>exit(o.leave)))
-  nav.lastElementChild!.setAttribute('aria-label','Exit lesson')
-  root.append(nav)
-  const meter=node('div','st-meter')
-  f.beats.forEach((_,j)=>meter.append(node('i',i>j?'done':i===j?'current':'')))
-  root.append(meter)
-  return meter.querySelector<HTMLElement>('.current')!
- }
+ const top=(stage:'watch'|'check'|'end'='watch')=>studyFrame(root,{
+  id:f.id,title:f.title,clip:i,length:f.beats.length,junior:o.junior,
+  stage:stage==='watch'&&replay>=0?'retry':stage,
+  complete:j=>i > j,
+  path:o.finish?()=>exit(o.back):undefined,leave:()=>exit(o.leave),pause:()=>pause(),
+ })
  const status=node('div','st-status');status.setAttribute('role','status')
- function social(){
+ const playback=clipPlayback(root,status)
+ function social(parent:HTMLElement=root){
   if(o.junior)return
   const row=node('div','st-social')
   row.append(btn('Share',async()=>{
@@ -63,21 +53,27 @@ export function studio(f:Film,o:Options){
    if(navigator.share)try{await navigator.share({title:f.title,url});return}catch(e){if((e as Error).name==='AbortError')return}
    try{await navigator.clipboard.writeText(url);status.textContent='Clip link copied'}catch{const a=node('input');a.readOnly=true;a.value=url;status.replaceChildren(a);a.select()}
   }),btn('Download',()=>{pause();downloadLesson({...f,draw:(g,t,k)=>illustrate(g,f.beats[k]!,t,k)})}))
-  root.append(row,status)
+  parent.append(row,status)
  }
  let pause=()=>{}
  function end(){
-  reset();top();pause=()=>{};back=()=>paint(i);next=()=>{}
+  reset();top('end').guide();pause=()=>{};back=()=>paint(i);next=()=>{}
   const missing=picks.findIndex(p=>p===-1)
   const panel=node('div','st-panel')
   panel.append(node('small','',f.id==='challenge'?'Campus Challenge':'Your takeaway'),node('h3','',f.title),node('p','',f.beats.find(b=>b.level.endsWith('Advanced'))?.text??f.beats.at(-1)!.text))
   panel.append(node('strong','',picks.filter(n=>n>=0).length+' / '+picks.length+' decisions solved'))
-  if(missing>=0)panel.append(btn('Try skipped decisions',()=>{skipped.clear();retryOnly=true;check(missing)},'st-go'))
+  if(!o.finish){
+   const link=nextLessonLink(f.id)
+   panel.append(node('small','','Up next · '+nextLesson(f.id).title),link)
+   next=()=>link.click()
+  }
+  if(missing>=0)panel.append(btn('Try skipped decisions',()=>{skipped.clear();retryOnly=true;check(missing)},o.finish?'st-go':''))
   if(o.junior&&missing<0)panel.append(node('strong','','★ Stop complete'))
   if(o.onward)panel.append(btn(o.junior?'Next stop ↑':'Next lesson ↑',o.onward,'st-go'))
   if(o.certificate)panel.append(btn('View certificate',()=>exit(o.certificate!),'st-go'))
-  if(!o.finish&&f.course)panel.append(node('p','st-note','Practice here is private. Complete the lesson in Campus to add it to your CV.'))
-  panel.append(btn(o.finish?'Your path':'Open the city',o.back),btn('Replay lesson',()=>{picks.fill(-1);skipped.clear();retryOnly=false;paint(0)}))
+  if(!o.junior)addWorkshop(panel,f.id,pause)
+  if(o.finish)panel.append(btn('Your path',o.back))
+  panel.append(btn('Replay lesson',()=>{picks.fill(-1);skipped.clear();retryOnly=false;paint(0)}))
   root.append(panel);social()
   if(o.finish&&!o.junior)root.append(practiceLinks(f.id,()=>exit(o.leave)))
   if(o.finish&&(missing<0||f.beats[f.anchors[missing]!]!.level==='INTERLUDE'))o.finish(picks,missed)
@@ -90,7 +86,7 @@ export function studio(f:Film,o:Options){
  let retryOnly=false
  function check(q:number){
 
-  i=f.anchors[q]!;reset();top();o.track?.(i,true)
+  i=f.anchors[q]!;reset();top('check').guide();o.track?.(i,true)
   const quiz=f.checks[q]!,panel=node('div','st-panel')
   const mini=node('canvas','st-mini');mini.width=720;mini.height=540
   illustrate(mini.getContext('2d')!,f.beats[i]!,4,i)
@@ -118,78 +114,45 @@ export function studio(f:Film,o:Options){
   root.append(more)
  }
  function paint(at:number){
-  queueMicrotask(watchRemoval)
   reset();status.replaceChildren()
-  i=at;const beat=f.beats[i]!,my=epoch
+  i=at;const beat=f.beats[i]!
   o.track?.(i,false)
-  const meter=top()
+  const {meter,guide}=top()
   const scene=node('canvas','st-art');scene.width=720;scene.height=540;scene.setAttribute('aria-label',beat.labels.replaceAll('|',', '))
   const g=scene.getContext('2d',{alpha:false})!
   const panel=node('article','st-story'),copy=node('div','st-copy')
-  copy.append(node('small','',(replay>=0?'Replay · your clue':(o.junior?'':teenLessons.includes(f.id)?'13+ · ':'18+ city · ')+beat.level)+'   /   '+(i+1)+' of '+f.beats.length))
+  copy.append(node('small','',(replay>=0?'Replay · your clue':(o.junior?'':teenLessons.includes(f.id)?'13+ · ':'18+ city · ')+beat.level)))
   if(beat.heading!==f.title)copy.append(node('h3','',beat.heading))
-  copy.append(node('p','',beat.text))
+  const caption=node('p','',beat.text);caption.dir='auto';copy.append(caption)
   if(replay>=0&&f.checks[replay]!.hint!==beat.text)copy.append(node('p','st-hint',f.checks[replay]!.hint))
   if(beat.ha&&beat.yo){
    const tip=node('div','st-translation')
    for(const [label,text,code] of [['Hausa',beat.ha,'ha'],['Yorùbá',beat.yo,'yo']] as const)tip.append(btn(label,()=>{const line=node('p','st-hint',text);line.lang=code;tip.querySelector('p')?.remove();tip.append(line)}))
    copy.append(tip)
   }
-  panel.append(scene,copy);root.append(panel)
-  const src=narration(beat.text)
-  let elapsed=0,last=performance.now(),lastDraw=-100,voiceDone=!src||!sound
-  const transport=clipControls(seek,rate=>{speed=rate;audio.playbackRate=rate})
-  let speed=transport.rate
-  const duration=()=>Math.max(readingTime(beat.text),sound&&src&&isFinite(audio.duration)?audio.duration+.35:0)
-  function draw(){
-   const length=duration()
-   illustrate(g,beat,elapsed,i)
-   transport.update(elapsed,length)
-   meter.style.setProperty('--at',Math.min(100,elapsed/length*100)+'%')
-  }
-  function seek(time:number){
-   elapsed=Math.min(time,duration())
-   last=performance.now()
-   if(src&&sound){
-    voiceDone=isFinite(audio.duration)&&elapsed>=audio.duration
-    audio.currentTime=elapsed
-    if(voiceDone)audio.pause()
-    else if(!paused&&audio.paused)sync()
-   }
-   draw()
-  }
-  const controls=node('div','st-controls')
-  back=()=>{replay=-1;if(i>0)paint(i-1);else exit(o.back)}
+  panel.append(scene,copy);root.append(panel);guide()
+  back=()=>{replay=-1;if(i>0)paint(i-1);else if(o.finish)exit(o.back);else paint(0)}
   next=()=>{if(replay>=0){const q=replay;replay=-1;check(q)}else advance()}
-  const toggle=btn('',()=>{paused=!paused;sync()})
-  const voice=btn('',()=>{sound=!sound;put('gd.lessonVoice',sound?'on':'off');if(sound){status.replaceChildren();paused=false;audio.currentTime=0;elapsed=0}sync()})
-  function sync(){
-   toggle.textContent=paused?'Play':'Pause'
-   voice.textContent=!src?'Captions':sound?'Sound on':'Listen';voice.disabled=!src
-   voice.setAttribute('aria-pressed',String(sound))
-   if(!src)voice.title='Captioned segment. Sound preference applies to recorded clips.'
-   voiceDone=!src||!sound||audio.ended||(isFinite(audio.duration)&&elapsed>=audio.duration)
-   if(paused||voiceDone)audio.pause()
-   else {
-    audio.play().catch(()=>{if(epoch===my&&!paused&&sound){sound=false;voiceDone=true;sync();status.textContent='Tap Listen for narration.'}})
-   }
-   last=performance.now()
-   cancelAnimationFrame(raf)
-   if(!paused)raf=requestAnimationFrame(tick)
-  }
-  pause=()=>{paused=true;sync()}
-  const skip=btn(replay>=0?'Retry':i===f.beats.length-1?'Finish ↑':'Next ↑',next,'st-go')
-  controls.append(btn('‹',back),toggle,voice,skip)
-  controls.firstElementChild!.setAttribute('aria-label','Previous clip')
-  root.append(transport.row,controls);social()
+  const clip=playback.play(beat.text,meter,t=>illustrate(g,beat,t,i),next)
+  const {toggle}=clip
+  pause=clip.pause
+  const skip=btn(replay>=0?'Retry':i===f.beats.length-1?'Finish':'Next',next,'st-go')
+  const previous=btn('Back',back)
+  previous.title=i===0&&o.finish?'Back to your path':'Previous clip'
+  previous.disabled=!o.finish&&i===0
+  const tools=lessonActions(root,clip,previous,skip)
+  if(!o.junior)social(tools)
+  root.append(status)
   const foot=node('div','st-foot')
   if(o.finish && !o.junior){
    const links=practiceLinks(f.id,()=>exit(o.leave))
    links.ontoggle=()=>{if(links.open)pause()}
    foot.append(links)
   }
+  if(!o.junior)addWorkshop(foot,f.id,pause)
   if(o.group)foot.append(btn('Group',()=>exit(()=>o.group!(()=>paint(i)))))
   if(o.onward&&!o.junior)foot.append(btn('Next lesson',()=>exit(o.onward!)))
+  if(!o.finish&&i===f.beats.length-1)root.append(nextLessonLink(f.id))
   if(o.certificate)foot.append(btn('Certificate',()=>exit(o.certificate!)))
   const details=node('details','st-more');details.append(node('summary','','Notes'),node('p','',f.sources),...(beat.level==='LIFE SKILLS'?[]:[node('p','','Practice only. No financial advice.')]))
   details.ontoggle=()=>{if(details.open)pause()}
@@ -198,25 +161,9 @@ export function studio(f:Film,o:Options){
   }
   if(o.ask)details.append(o.ask)
   if(!o.junior)foot.append(details)
-  root.append(foot)
+  if(foot.childElementCount)tools.append(foot)
   scene.onclick=()=>toggle.click()
-  function tick(now:number){
-   if(epoch!==my||paused||!root.isConnected)return
-   if(document.hidden){pause();return}
-   const delta=Math.max(0,Math.min(.25,(now-last)/1000))*speed
-   last=now
-   elapsed=src&&sound&&!voiceDone&&audio.readyState>=2?audio.currentTime:elapsed+delta
-   if(now-lastDraw>49){draw();lastDraw=now}
-   if(elapsed>=duration()&&(voiceDone||elapsed>duration()+8)){next();return}
-   raf=requestAnimationFrame(tick)
-  }
-  draw()
-  if(src){
-   audio.defaultPlaybackRate=speed;audio.src=src;audio.playbackRate=speed
-   audio.onloadedmetadata=()=>{if(epoch===my)draw()}
-   audio.onended=()=>{voiceDone=true};audio.onerror=()=>{voiceDone=true;status.textContent='Recording unavailable · captions only'}
-  }
-  if(!root.isConnected)window.setTimeout(()=>{if(epoch===my&&root.isConnected)sync()},0);else sync()
+
  }
  let x=0,y=0,start=0
  root.addEventListener('touchstart',e=>{x=e.touches[0]!.clientX;y=e.touches[0]!.clientY;start=root.scrollTop},{passive:true})
@@ -228,10 +175,11 @@ export function studio(f:Film,o:Options){
  },{passive:true})
  let wheel=0
  root.addEventListener('wheel',e=>{
-  if(Math.abs(e.deltaY)<20||performance.now()-wheel<520||root.scrollHeight>root.clientHeight+4)return
+  if(root.querySelector('details[open]')||Math.abs(e.deltaY)<20||performance.now()-wheel<520||root.scrollHeight>root.clientHeight+4)return
   wheel=performance.now();e.deltaY>0?next():back()
  },{passive:true})
  root.onkeydown=e=>{
+  if(root.querySelector('details[open]'))return
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopPropagation();e.key==='ArrowDown'?next():back()}
  }
  const params=new URLSearchParams(location.search),pos=Number(params.get('clip'))-1

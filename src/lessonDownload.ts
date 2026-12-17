@@ -14,7 +14,6 @@ export function downloadLesson(film: ExportFilm) {
   actions.className = 'st-actions'
   const stop = new AbortController()
   let url = ''
-  let wake: WakeLockSentinel | undefined
   function key(label:string, action:()=>void, primary=false) {
     const b = document.createElement('button')
     b.type = 'button'
@@ -62,8 +61,9 @@ export function downloadLesson(film: ExportFilm) {
     actions.replaceChildren()
     close.textContent='Cancel'
     message.textContent='Starting the full recording…'
+    const lock=navigator.wakeLock?.request('screen').catch(()=>undefined)
     try {
-      wake=await navigator.wakeLock?.request('screen').catch(()=>undefined)
+      // Start Web Audio in this tap, before awaiting permissions on mobile.
       const file=await movie(film,stop.signal,label=>message.textContent=label+' · keep this screen open')
       if(!await exportAccess(stop.signal)){signIn();return}
       if(stop.signal.aborted)return
@@ -79,7 +79,7 @@ export function downloadLesson(film: ExportFilm) {
       message.textContent=e instanceof Error?e.message:'Recording stopped.'
       actions.append(key('Try again',prepare))
     } finally {
-      void wake?.release().catch(()=>{})
+      void lock?.then(held=>held?.release()).catch(()=>{})
       close.textContent='Close'
     }
   }

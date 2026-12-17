@@ -1,11 +1,12 @@
-// Courses home: unit path with progress rings, continue card, streak, XP/level header, certificate gallery.
+import './campusHome.css'
+// Courses home: unit path with progress rings, continue card, streak, rank header, certificate gallery.
 import { lessonStreak, welcomeBack } from './lessonStreak.ts'
 import { COURSES } from './courses.ts'
 import { getSave } from './state.ts'
 import { RANKS, SKILL_META, type SkillId } from './logic.ts'
 import { openCertificate } from './certs.ts'
 import { courseArt } from './courseArt.ts'
-import { PATH_LESSONS, WORLDS, worldOpen, worldDone, lockReason, worldLockText, nextMission, worldOf, badges, scamShield } from './worlds.ts'
+import { PATH_LESSONS, WORLDS, worldOpen, worldDone, lockReason, worldLockText, nextMission, badges, scamShield } from './worlds.ts'
 import { EARNING_MAP, EARNING_WARNING } from './worldCourses.ts'
 
 /** World 5's browsable Earning Map: four groups, each branch expands to its list. */
@@ -49,7 +50,7 @@ export function ring(frac: number, size = 44, label = ''): HTMLElement {
   return w
 }
 
-export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () => void, extra?: HTMLElement): HTMLElement {
+export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () => void, extra?: HTMLElement, onChallenge?: () => void): HTMLElement {
   const s = getSave()
   const root = h('div', 'lx')
   const passed = (id: SkillId) => Boolean(s.skills[id]?.passed)
@@ -68,37 +69,51 @@ export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () =>
   const next = RANKS[rankI + 1]
   const cur = RANKS[rankI]
   const frac = next ? (s.xp - cur.xp) / (next.xp - cur.xp) : 1
-  // Header: level, progress bar to the next rank, streak flame (muted amber, no glow). No XP numbers: reputation only.
-  const head = h('div', 'lx-head')
-  const lvl = h('div', 'lx-lvl'); lvl.append(ring(frac, 56, String(rankI + 1)))
-  const meta = h('div', 'lx-meta')
-  meta.append(h('b', '', `Level ${rankI + 1} · ${cur.label}`), h('small', '', next ? `Reputation ${s.reputation} · next rank ${next.label}` : `Reputation ${s.reputation} · top rank`))
-  const bar = h('div', 'lx-bar'); const fill = h('i'); fill.style.width = `${Math.round(frac * 100)}%`; bar.append(fill); meta.append(bar)
-  const streak = h('div', 'lx-streak'); streak.innerHTML = `<svg width="18" height="22" viewBox="0 0 18 22"><path d="M9 1c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-6 1-9z" fill="#c8894a"/></svg><b>${lessonStreak()}</b><small>day streak</small>`
-  head.append(lvl, meta, streak)
-  root.append(head)
-  // Soft streak: missed days reset it quietly; a returning player gets one gentle line, once that day.
-  const back = welcomeBack()
-  if (back) root.append(h('p', 'lx-welcome', back))
-  // Continue: the next playable mission in World order.
+  // Feature the next playable course once. The topic grid below still lists
+  // every other course, including locked and completed ones.
   const nextId = nextMission()
   const nextCourse = nextId ? COURSES.find((c) => c.id === nextId) : undefined
   if (nextCourse) {
-    const w = worldOf(nextCourse.id)
-    const card = h('button', 'lx-continue')
-    card.append(h('small', '', `Your next certificate · ${w?.title ?? 'Campus'}`), h('b', '', SKILL_META[nextCourse.id].title), h('span', '', `On your CV in ${nextCourse.minutes} · ${nextCourse.questions.length} decisions · +5 reputation`))
+    const card = h('button', 'lx-continue lx-feature')
+    card.type = 'button'
+    const title = SKILL_META[nextCourse.id].title
+    const label = h('span', 'lx-feature-copy')
+    label.append(h('small', '', done ? 'Next certificate' : 'First certificate'),
+      h('b', '', title), h('span', 'lx-time', nextCourse.minutes + ' · ' + nextCourse.questions.length + ' decisions'),
+      h('span', 'lx-start', 'Start lesson'))
+    card.append(label, courseArt(nextCourse.id, 'lx-medallion'))
     card.onclick = () => onCourse(nextCourse.id)
     root.append(card)
   }
-  if (onBoard) {
-    const lb = h('button', 'lx-board'); lb.type = 'button'
-    lb.append(h('span', 'lx-board-ic', '🏆'), h('div', '', '')); lb.lastElementChild!.append(h('b', '', 'Lessons leaderboard'), h('small', '', 'Weekly top 3 win in-game cash'))
-    lb.append(h('span', 'lx-chev'))
-    lb.onclick = onBoard
-    root.append(lb)
+  // Soft streak: missed days reset it quietly; a returning player gets one gentle line, once that day.
+  const back = welcomeBack()
+  if (back) root.append(h('p', 'lx-welcome', back))
+  const head = h('div', 'lx-head')
+  const meta = h('div', 'lx-meta')
+  meta.append(h('b', '', 'Level ' + (rankI + 1) + ' · ' + cur.label),
+    h('small', '', 'Reputation ' + s.reputation + (next ? ' · Next: ' + next.label : ' · Top rank')))
+  const streak = h('div', 'lx-streak')
+  streak.append(h('b', '', String(lessonStreak())), h('small', '', 'day streak'))
+  head.append(ring(frac, 36, String(rankI + 1)), meta, streak)
+  root.append(head)
+  if (onBoard || onChallenge) {
+    const shortcuts = h('div', 'lx-shortcuts')
+    const link = (action: () => void, cls: string, title: string, detail: string) => {
+      const key = h('button', cls)
+      key.type = 'button'
+      key.append(h('b', '', title), h('small', '', detail))
+      key.onclick = action
+      shortcuts.append(key)
+    }
+    if (onChallenge) link(onChallenge, 'st-event', 'Campus Challenge', '4 decisions')
+    if (onBoard) link(onBoard, 'lx-board', 'Leaderboard', 'Weekly & all-time')
+    root.append(shortcuts)
   }
+  const path = h('div', 'lx-path-heading')
+  path.append(h('h3', '', 'Your path'), h('span', '', done + ' / ' + onPath.length + ' passed'))
+  root.append(path)
   const earned = badges()
-  root.append(h('p', 'lx-sub', `Your topics · ${done}/${onPath.length} missions · ${earned.length ? `Badges: ${earned.join(', ')}` : 'no badges yet'}`))
+  if (earned.length) root.append(h('p', 'lx-sub', 'Badges: ' + earned.join(', ')))
   for (const w of WORLDS) {
     const ids = [...w.missions, ...(w.boss ? [w.boss] : [])]
     const got = ids.filter(passed).length
@@ -110,21 +125,24 @@ export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () =>
     const hasNext = [...ids, ...(w.extra?.missions ?? [])].includes(nextId as SkillId)
     unit.open = open && (hasNext || !done)
     const sum = h('summary', 'lx-unit-sum')
-    const uh = h('div', 'lx-unit-h'); uh.append(ring(got / ids.length, 40, done ? '✓' : `${got}/${ids.length}`))
-    const ut = h('div'); ut.append(h('small', '', `${open ? (done ? '✓ done' : 'Topic') : `🔒 ${worldLockText(w.n)}`}${open || !done ? '' : ' · ✓ done'}`), h('b', '', w.title), h('small', 'lx-badge', w.n < 6 ? `${done ? '🏅' : '◇'} Reward: ${w.reward} · ${w.unlocks}` : `${open ? '' : '🔒 '}The open city: ${w.unlocks}`))
+    const uh = h('div', 'lx-unit-h'); uh.append(ring(got / ids.length, 36, done ? '✓' : `${got}/${ids.length}`))
+    const ut = h('div')
+    const detail = !open ? worldLockText(w.n) : w.n < 6 ? w.reward + ' · ' + w.unlocks : w.unlocks
+    ut.append(h('b', '', w.title), h('small', 'lx-badge', detail))
     uh.append(ut, h('span', 'lx-chev')); sum.append(uh); unit.append(sum)
     const grid = h('div', 'lx-grid')
     const addCard = (id: SkillId, boss = false, target = grid) => {
       const c = COURSES.find((x) => x.id === id); if (!c) return
-      const ok = passed(id), lock = lockReason(id), isNext = id === nextId
-      const card = h('button', `lx-card${ok ? ' done' : ''}${isNext ? ' next' : ''}${lock ? ' locked' : ''}${boss ? ' boss' : ''}`)
+      if (id === nextCourse?.id) return
+      const ok = passed(id), lock = lockReason(id)
+      const card = h('button', `lx-card${ok ? ' done' : ''}${lock ? ' locked' : ''}${boss ? ' boss' : ''}`)
       card.type = 'button'
       const body = h('div', 'lx-card-b')
-      const pb = h('div', 'lx-bar'); const pf = h('i'); pf.style.width = `${ok ? 100 : isNext ? 8 : 0}%`; pb.append(pf)
-      // The world's header says why a locked world is shut, so its cards only show 🔒 and what each lesson holds.
-      const level = boss ? `Final check${ok ? ' · ✓ Passed' : ''}` : ok ? '✓ Done' : lock ? '🔒' : isNext ? 'Up next' : ''
+      if (lock) card.disabled = true
+      // A world header explains its lock. For an open world, show any remaining requirement on the card.
+      const level = boss ? `Final check${ok ? ' · ✓ Passed' : ''}` : ok ? '✓ Done' : ''
       if (level) body.append(h('small', 'lx-level', level))
-      body.append(h('b', '', SKILL_META[id].title), h('span', 'lx-count', lock && open ? lock : `${c.questions.length} decisions · ${c.minutes}`), pb)
+      body.append(h('b', '', SKILL_META[id].title), h('span', 'lx-count', lock && open ? lock : c.minutes + ' · ' + c.questions.length + ' decisions'))
       card.append(courseArt(id), body)
       card.onclick = () => { if (!lock) onCourse(id) }
       target.append(card)

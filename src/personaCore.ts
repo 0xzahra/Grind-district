@@ -363,7 +363,7 @@ export function niches(r: PersonaRecord, f: PersonaFacts): Fit[] {
       { n: r.spot.meme, w: 1, why: (n) => `${plural(n, 'memecoin buy')}.` },
       { n: passedIn(f, ['memes']), w: 4, why: coursesWhy },
     ]),
-    fit('nfts', 'NFTs and collectibles', 'Mint your course certificate on NEAR after the exam.', [
+    fit('nfts', 'NFTs and collectibles', 'Open NFT basics, then Tools. Try the creator workshop without a wallet.', [
       { n: passedIn(f, ['nfts']), w: 4, why: coursesWhy },
       { n: tr('nfts') + pl('lounge') + pl('gallery') + a('mint'), w: 1.2, why: (n) => `${plural(n, 'visit')} to the art gallery, NFT tracks and the Members' lounge.` },
     ]),

@@ -1,4 +1,7 @@
+import { runLab } from './practiceLab.ts'
 import { controlsSetting, setUiLight } from './playControls.ts'
+import { settingsGroup, settingsRow, rememberSettings } from './settingsPanel.ts'
+import { aboutCity, founderLinks } from './about.ts'
 import { itemPic } from './itemPics.ts'
 import { GLYPH as RANK_GLYPH } from './walletRanks.ts'
 import { personaNodes, note as personaNote } from './persona.ts'
@@ -11,6 +14,7 @@ import { notificationsOn, setNotifications } from './agent.ts'
 import { type MaskId } from './logic.ts'
 import { openCertificate, shareCv } from './certs.ts'
 import { renderCvPaper, printCv } from './cvPaper.ts'
+import { profileDisclosure, profileKey, profileNameplate } from './profileFolio.ts'
 import { lockReason, nextMission, worldOf, WORLDS, worldDone } from './worlds.ts'
 // Signed-in players: the look saves to the account through the existing profile upsert (debounced).
 let lookTimer = 0
@@ -39,6 +43,7 @@ import { marketNodes, hostNodes } from './town.ts'
 import { homesNodes } from './homesShop.ts'
 import { LIFE, lifeLesson, lifeList } from './lifeLessons.ts'
 import { askZahraKey } from './askZahra.ts'
+import { createZahraGuide, type ZahraArea } from './zahraGuide.ts'
 import { referralNodes } from './referrals.ts'
 import { diplomaNodes } from './diploma.ts'
 import { societyNodes } from './society.ts'
@@ -54,6 +59,7 @@ import { lookShot, newShootBatch, type Frame } from './lookShots.ts'
 import type { Extras, HumanModel, Look } from './humans.ts'
 import { HOUSES, type HouseId } from './houses.ts'
 import { languagePicker } from './i18n.ts'
+import { mountDeviceLaunchers } from './deviceLauncher.ts'
 import { renderCalendar } from './calendar.ts'
 import { prayerNodes } from './prayer.ts'
 import { speak, stopSpeaking } from './speech.ts'
@@ -99,6 +105,7 @@ import {
   markHouseVisit,
   declineTax,
   isAccountBound,
+  slotKey,
   dismissIntro,
   finishGym,
   getSave,
@@ -167,9 +174,6 @@ export type Ui = {
   setPlace: (place: string) => void
   refresh: () => void
 }
-
-// A transparent pixel: holds an image's place (no alt-text flash) until its real picture is taken.
-const BLANK_IMG = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
 
 function button(label: string, className: string, onClick: () => void): HTMLButtonElement {
   const node = document.createElement('button')
@@ -472,6 +476,8 @@ export function mountUi(
     if (was === 'intro') dismissIntro()
   }
 
+  const deviceButton = mountDeviceLaunchers(close)
+
   const frame = (title: string, body: HTMLElement): HTMLElement => {
     const card = document.createElement('div')
     card.className = 'sheet-card'
@@ -492,44 +498,29 @@ export function mountUi(
 
   const advice = () => para('Practice only. Not financial, legal, or investment advice.', 'muted')
 
-  // Profile sections fold away under their titles so the sheet is not overwhelming: only the portrait, name and
-  // username stay open. Each fold remembers whether the player left it open (this device only).
-  const fold = (title: string, open: boolean, ...nodes: Node[]): HTMLElement => {
-    const d = document.createElement('details'); d.className = 'pfold glass'
-    const k = `gd.pfold.${title}`
-    try { const v = localStorage.getItem(k); d.open = v === null ? open : v === '1' } catch { d.open = open }
-    const s = document.createElement('summary'); s.className = 'pfold-head'
-    const t = document.createElement('span'); t.className = 'pfold-title'; t.textContent = title
-    const chev = document.createElement('span'); chev.className = 'pfold-chev'; chev.setAttribute('aria-hidden', 'true')
-    s.append(t, chev)
-    const body = document.createElement('div'); body.className = 'pfold-body'; body.append(...nodes)
-    d.append(s, body)
-    d.addEventListener('toggle', () => { try { localStorage.setItem(k, d.open ? '1' : '0') } catch { /* private mode */ } })
-    return d
-  }
-  /** A section that brings its own heading: the heading becomes the fold's title. */
-  const foldOwn = (sec: HTMLElement, fallback: string): HTMLElement => {
-    const h = sec.querySelector(':scope > h3'); const title = h?.textContent?.trim() || fallback
-    h?.remove(); sec.classList.remove('glass')
-    return fold(title, false, sec)
-  }
   const renderProfile = (cvFirst = false): HTMLElement => {
     const save = getSave()
     if (Object.values(save.skills).some((x) => x?.passed)) journeyStep('cv_seen', { via: 'profile' })
-    const hero = document.createElement('div')
-    hero.className = 'profile-hero'
-    // The full-body portrait is taken a frame after the profile paints, so the panel opens at once.
-    if (hooks.portrait) {
-      const img = document.createElement('img')
-      img.src = BLANK_IMG
-      img.alt = `${save.name}, full body`
-      hero.append(img)
-      requestAnimationFrame(() => window.setTimeout(() => { if (!img.isConnected) return; const s = hooks.portrait?.(); if (s) img.src = s; else img.remove() }, 0))
-      window.setTimeout(() => { if (!img.isConnected) return; const next = hooks.portrait?.(); if (next) img.src = next }, 900)
-    }
-    hero.append(renderBadges())
+    const signedIn = isAccountBound()
+    const title = save.name.trim() && (signedIn || save.name !== 'Player') ? save.name : 'Guest'
+    const hero = profileNameplate({
+      title, rank: rankFor(save.xp).label + ' rank',
+      status: signedIn ? (save.username ? '@' + save.username : 'Signed in') : 'Saved on this device',
+      portrait: hooks.portrait, badges: renderBadges(),
+      current: () => getSave() === save,
+      account: button('Account', 'primary folio-account', () => {
+        if (getSave() !== save) return
+        open('settings')
+        const section = sheet.querySelector<HTMLDetailsElement>('details[data-setting="account"]')
+        if (section) {
+          section.open = true
+          section.querySelector('summary')?.focus({ preventScroll: true })
+          section.scrollIntoView({ block: 'nearest' })
+        }
+      }),
+    })
     const certIds = (Object.keys(save.skills) as SkillId[]).filter((k) => save.skills[k]?.passed)
-    // Proof first: what this player has done, in three numbers, with the two things worth sharing one tap away.
+    // Proof first: what this player has done, in three numbers, with the CV and certificate available without publishing.
     const proof = document.createElement('div')
     proof.className = 'proof-strip'
     {
@@ -541,10 +532,18 @@ export function mountUi(
       const acts = document.createElement('div'); acts.className = 'proof-acts'
       if (certIds.length) {
         const latest = [...certIds].reverse().find(Boolean)!
-        acts.append(button('Share my CV', 'primary', () => void shareCv().then((r) => toast(r === 'copied' ? 'CV link copied.' : r === 'shared' ? 'CV shared.' : 'Could not share just now.'))))
-        acts.append(button('Latest certificate', 'ghost', () => void openCertificate(latest)))
+        acts.append(profileKey(button('View my CV', 'primary', () => {
+          if (getSave() !== save) return
+          cvFold.open = true
+          cvWrap.tabIndex = -1
+          cvWrap.focus({ preventScroll: true })
+          cvWrap.scrollIntoView({ block: 'start' })
+        })))
+        acts.append(profileKey(button('Latest certificate', 'ghost', () => {
+          if (getSave() === save) void openCertificate(latest)
+        })))
       } else {
-        acts.append(button('Earn your first certificate', 'primary', () => open('learn')))
+        acts.append(profileKey(button('Earn your first certificate', 'primary', () => open('learn'))))
       }
       proof.append(acts)
     }
@@ -553,14 +552,30 @@ export function mountUi(
     // The CV, its certificates and the skills behind them are one section: the paper, then the certificate list,
     // then how far each world of Campus has got (filled in below, once the skills are worked out).
     const sub = (t: string) => { const h = document.createElement('p'); h.className = 'kicker pfold-sub'; h.textContent = t; return h }
-    const cvWrap = (() => { const wrap = document.createElement('div'); wrap.className = 'cv-wrap'; const paper = renderCvPaper(); const bar = document.createElement('div'); bar.className = 'cv-actions'; bar.append(button('Download PDF', 'primary', () => printCv(paper))); if (certIds.length) bar.append(button('Share my CV page', 'ghost', () => void shareCv())); wrap.append(paper, bar); if (!certIds.length) wrap.append(para('Pass a course on Campus and it goes on your CV, with a page you can share.', 'muted')); return wrap })()
+    const cvWrap = document.createElement('div')
+    cvWrap.className = 'cv-wrap'
+    const paper = renderCvPaper()
+    const cvBar = document.createElement('div')
+    cvBar.className = 'cv-actions'
+    cvBar.append(button('Download PDF', 'primary', () => { if (getSave() === save) printCv(paper) }))
+    if (certIds.length && signedIn) cvBar.append(button('Share my CV page', 'ghost', () => {
+      if (getSave() === save) void shareCv().then((r) => toast(r === 'copied' ? 'CV link copied.' : r === 'shared' ? 'CV shared.' : 'Could not share just now.'))
+    }))
+    cvWrap.append(paper, cvBar)
+    if (!certIds.length) cvWrap.append(para('Pass a course on Campus and it goes on your CV.', 'muted'))
+    else if (!signedIn) cvWrap.append(para('Saved on this device. Your PDF is yours to keep. Download a copy before signing in.', 'muted'))
     // Long lists fold (owner, 3 Dec): four show, the rest open with one tap.
     const certList = (() => { const list = document.createElement('div'); list.className = 'cert-list'; const FOLD = 4; const extra: HTMLElement[] = []; certIds.forEach((id, i) => { const b = button(`✓ ${SKILL_META[id].title}`, 'ghost cert-chip', () => void openCertificate(id)); b.dataset.course = id; if (i >= FOLD && certIds.length > FOLD + 1) { b.hidden = true; extra.push(b) } list.append(b) }); if (extra.length) { const more = button(`Show all ${certIds.length} certificates`, 'ghost cert-more', () => { const show = extra[0]!.hidden; for (const e of extra) e.hidden = !show; more.textContent = show ? 'Show fewer' : `Show all ${certIds.length} certificates` }); list.append(more) } if (certIds.length) list.append(button('Open courses', 'primary', () => open('learn'))); return list })()
     const skillSlot = document.createElement('div')
-    const cvFold = fold('CV & certificates', cvFirst && certIds.length > 0, cvWrap, ...(certIds.length ? [sub(`Certificates · ${certIds.length}`), certList] : []), sub('Skills by world'), skillSlot)
-    const certFold = cvFold
-    // Certificates minted on NEAR are read back from the chain and marked Verified (CV and list).
-    if (certIds.length) void import('./nftAccess.ts').then((m) => { void m.markVerified(hero); void m.markVerified(cvFold); if (certFold !== cvFold) void m.markVerified(certFold) })
+    const cvFold = profileDisclosure('cv', 'CV & certificates', cvFirst && certIds.length > 0, cvWrap, ...(certIds.length ? [sub(`Certificates · ${certIds.length}`), certList] : []), sub('Skills by world'), skillSlot)
+    if (cvFirst && certIds.length) cvFold.open = true
+    if (signedIn && certIds.length) {
+      // Never query a shared guest handle. NEAR records remain legacy, read-only.
+      void import('./nftAccess.ts').then((m) => {
+        if (getSave() !== save) return
+        void m.markVerified(hero); void m.markVerified(cvFold)
+      })
+    }
     // Invite and share: two tidy boxes. Invite friends (copy the link or post it, then how invites pay and how
     // they are going), and the picture cards to share (the photo card, today's journal card).
     const share = document.createElement('div'); share.className = 'share-sec'
@@ -625,16 +640,24 @@ export function mountUi(
     const rankBox = document.createElement('div'); rankBox.className = 'prof-ranks'
     hooks.ranks?.(rankBox)
     const staffKey = button('Staff at home', 'ghost', () => { void import('./staff.ts').then((m) => m.openStaffDesk()) })
-    const card = frame('Profile', stack(
-      hero, proof, cvFold,
-      fold('Persona & birthday', false, persona, sub('Birthday, calendar and your sign (for fun)'), cal),
-      fold('Activity & rank', false, renderToday(save), sub('Status and unlocks'), lux, sub('Ranks'), rankBox, staffKey),
-      fold('Books', false, renderBooks()),
-      fold('Invite and share', false, share),
-      foldOwn(renderRewardWallet(), 'Rewards wallet (Base)'),
-      advice(),
-    ))
-    card.classList.add('glass-sheet', 'player-profile')
+    const top = document.createElement('div'); top.className = 'folio-top'; top.append(hero, proof)
+    const pouch = renderRewardWallet()
+    pouch.querySelector(':scope > h3')?.remove()
+    pouch.classList.remove('glass')
+    const register = document.createElement('div'); register.className = 'folio-register'
+    register.append(
+      cvFold,
+      profileDisclosure('persona', 'Persona & birthday', false, persona, sub('Birthday, calendar and your sign (for fun)'), cal),
+      profileDisclosure('activity', 'Activity & rank', false, renderToday(save), sub('Status and unlocks'), lux, sub('Ranks'), rankBox, staffKey),
+      profileDisclosure('books', 'Books', false, renderBooks()),
+      profileDisclosure('share', 'Invite and share', false, share),
+      profileDisclosure('wallet', 'Rewards wallet (Base)', false, pouch),
+    )
+    const layout = document.createElement('div'); layout.className = 'folio-layout'
+    const disclaimer = advice(); disclaimer.classList.add('folio-disclaimer')
+    layout.append(top, register, disclaimer)
+    const card = frame('Profile', layout)
+    card.classList.add('glass-sheet', 'player-profile', 'profile-folio')
     return card
   }
 
@@ -768,12 +791,14 @@ export function mountUi(
       leaveLesson()
       body.replaceChildren(studio(filmFor('challenge')!, { back: showList, leave: close, finish: () => toast('Campus Challenge complete') }))
     }
+    const guide = createZahraGuide('campus', body).el
     const showList = () => {
       leaveLesson()
       const life = lifeList({para,button,finish:m=>finish(m)},showExtra)
-      body.replaceChildren(renderLearnHome((id) => showCourse(id), () => { void import('./leaderboard.ts').then((m) => { body.replaceChildren(m.renderLeaderboard(button('← Your path', 'ghost', showList))) }) }, life))
-      const challenge = button('Campus Challenge · 4 decisions', 'ghost st-event', showChallenge)
-      body.querySelector('.lx-head')?.after(challenge)
+      const board = () => void import('./leaderboard.ts').then((m) => {
+        if (guide.isConnected) body.replaceChildren(m.renderLeaderboard(button('← Your path', 'ghost', showList)))
+      })
+      body.replaceChildren(guide, renderLearnHome(showCourse, board, life, showChallenge))
       body.append(advice())
     }
     const showCourse = (id: SkillId) => {
@@ -1233,6 +1258,7 @@ export function mountUi(
       head.append(nm, tag)
       const acts = document.createElement('div'); acts.className = 'gadget-acts'
       if (!owned) acts.append(button(`Buy · ${money(v.price)}`, 'ghost', () => { const outcome = buyVehicle(v.id); hooks.onStyle(); finish(outcome.message); open('gadgets') }))
+      else if (v.kind === 'phone' || v.kind === 'laptop') acts.append(deviceButton(v.kind === 'phone' ? 'phone' : 'desktop'))
       else if (WEARABLE.has(v.id)) {
         const on = wornGadgets().includes(v.id)
         acts.append(button(on ? `Take off the ${v.label.toLowerCase()}` : `Wear the ${v.label.toLowerCase()}`, on ? 'ghost' : 'primary', () => { setGadgetWorn(v.id, !on); hooks.onStyle(); finish(on ? `${v.label} off.` : `${v.label} on. You can see it on your character.`); open('gadgets') }))
@@ -1352,7 +1378,11 @@ export function mountUi(
     // Which login this account uses (owner, 3 Dec): read from the sign-in service, shown only, never changed here.
     const how = para(isAccountBound() ? 'Checking…' : 'Not signed in: progress is kept on this device only.', 'muted signed-with')
     if (isAccountBound()) void import('./login.ts').then((m) => m.signedInWith()).then((list) => { how.textContent = list.length ? list.join('  ·  ') : 'Signed in (details unavailable right now).' }).catch(() => { how.textContent = 'Signed in.' })
-    userLabel.append(para('Signed in with', 'kicker'), how)
+    const identity = stack(nameLabel, userLabel)
+    identity.className = 'pref-identity'
+    const provider = stack(para('Signed in with', 'kicker'), how)
+    provider.className = 'pref-provider'
+    nameError.setAttribute('role', 'status')
     const times = document.createElement('div')
     times.className = 'tabs'
     // GN night, Dusk and GM day stay where you put them. Auto lets the day run through all three.
@@ -1540,65 +1570,75 @@ export function mountUi(
     } else {
       accountRow.append(button('Sign in', 'ghost', () => { close(); void import('./login.ts').then((l) => l.openLogin()) }))
     }
-    const settingsCard = (body: HTMLElement) => { const c = frame('Settings', body); c.classList.add('glass-sheet', 'settings-glass'); return c }
-    return settingsCard(stack(
-      nameLabel,
-      userLabel,
-      nameError,
-      controlsSetting(),
-      para('GN time', 'kicker'),
-      para('Choose your GN time. The city stays open in all three.', 'muted'),
-      times,
-      para('Language', 'kicker'),
-      languagePicker(),
-      para('Theme', 'kicker'),
-      para('Dark or light panels, menu and buttons. The city keeps its own time of day.', 'muted'),
-      theme,
-      para('Graphics', 'kicker'),
-      graphics,
-      para(({
-        low: 'Low: fastest. Plain resolution, 3 street lights, no shadows or effects. Best for mid-range phones.',
-        medium: 'Medium: sharper, 4 street lights, soft effects. Shadows on computers.',
-        high: 'High: sharpest, every street light and glow, full shadows on computers.',
-      } as const)[save.graphics], 'muted'),
-      para('Performance', 'kicker'),
-      liteRow,
-      para(({
-        auto: liteOn()
-          ? 'Auto chose Light for this device: the city draws at 1x with one street light, fewer far-away people and cars, and no wind in the trees, so it stays smooth.'
-          : 'Auto: full detail for this device. If frames run slow it holds a steady pace, then lowers Graphics a step, then switches to Light.',
-        on: 'Light: smoothest on any phone or computer. The city draws at 1x with one street light, fewer far-away people and cars, and no wind in the trees.',
-        off: 'Full: every detail your Graphics setting allows. Sharpness still eases off a little while frames run long, so the city does not freeze.',
-      } as const)[litePref()] + ' Edge smoothing changes after a reload.', 'muted'),
-      para('Driving keys', 'kicker'),
-      driveAlphaRow(),
-      para('How see-through the gas, brake, horn and stick are while you drive, so they cover less of the road.', 'muted'),
-      para('Map', 'kicker'),
-      maps,
-      para('Comfort', 'kicker'),
-      comfort,
-      para('Sound', 'kicker'),
-      soundRow,
-      para('Music starts with your first tap and city sound plays in the streets. Turn either off here.', 'muted'),
-      para('Voice chat', 'kicker'),
-      voiceBox,
-      para('Keyboard', 'kicker'),
-      para('WASD or arrows walk. Shift runs. Drag looks. Scroll zooms. E enters. Q and R turn your body. V switches first and third person in homes and places. M opens the map, H goes home, Enter chats, Esc closes this. On a phone, the camera key at the top right has the same moves.', 'muted'),
-      para('Notifications', 'kicker'),
-      notifyRow, schedule,
-      para('Account', 'kicker'),
-      accountRow,
-      para('Sign-in stays until you sign out or delete the account. Reset only clears game progress.', 'muted'),
-      reset,
-      para('Grind is in-game currency only. Nothing on-chain moves here.', 'muted'),
-      para('Support', 'kicker'),
-      support,
-      ...(NEAR_ENABLED ? [hunt, para('NEAR Hunt is the NEAR hackathon\'s community board. Upvotes and comments need a NEAR mainnet account.', 'muted')] : []),
-      button('About this city', 'ghost', () => open('about')),
-    ))
+    soundRow.classList.add('pref-sound')
+    notifyRow.classList.add('pref-alerts')
+    schedule.classList.add('pref-schedule')
+    accountRow.classList.add('pref-login')
+    const activeLabel = (group: HTMLElement) => group.querySelector('.primary')?.textContent ?? ''
+    const body = stack(
+      settingsRow('Theme', theme, 'quick'),
+      settingsRow('Language', languagePicker(), 'quick'),
+      settingsGroup('account', 'Account', [signedIn ? 'Signed in' : 'Guest'],
+        identity, nameError, provider, accountRow,
+        para('Sign-in stays until you sign out or delete the account. Reset only clears game progress.', 'muted'),
+        reset,
+        para('Grind is in-game currency only. Nothing on-chain moves here.', 'muted'),
+      ),
+      settingsGroup('city', 'GN time', [activeLabel(times), 'Map'],
+        settingsRow('GN time', times, 'four'),
+        para('Choose your GN time. The city stays open in all three.', 'muted'),
+        settingsRow('Map', maps),
+      ),
+      settingsGroup('graphics', 'Graphics', [activeLabel(graphics), 'Performance'],
+        settingsRow('Graphics', graphics, 'three'),
+        para(({
+          low: 'Low: fastest. Plain resolution, 3 street lights, no shadows or effects. Best for mid-range phones.',
+          medium: 'Medium: sharper, 4 street lights, soft effects. Shadows on computers.',
+          high: 'High: sharpest, every street light and glow, full shadows on computers.',
+        } as const)[save.graphics], 'muted'),
+        settingsRow('Performance', liteRow, 'three'),
+        para(({
+          auto: liteOn()
+            ? 'Auto chose Light for this device: the city draws at 1x with one street light, fewer far-away people and cars, and no wind in the trees, so it stays smooth.'
+            : 'Auto: full detail for this device. If frames run slow it holds a steady pace, then lowers Graphics a step, then switches to Light.',
+          on: 'Light: smoothest on any phone or computer. The city draws at 1x with one street light, fewer far-away people and cars, and no wind in the trees.',
+          off: 'Full: every detail your Graphics setting allows. Sharpness still eases off a little while frames run long, so the city does not freeze.',
+        } as const)[litePref()] + ' Edge smoothing changes after a reload.', 'muted'),
+      ),
+      settingsGroup('controls', 'Controls', ['Comfort', 'Driving keys'],
+        controlsSetting(),
+        para('Driving keys', 'kicker'),
+        driveAlphaRow(),
+        para('How see-through the gas, brake, horn and stick are while you drive, so they cover less of the road.', 'muted'),
+        settingsRow('Comfort', comfort),
+        para('Keyboard', 'kicker'),
+        para('WASD or arrows walk. Shift runs. Drag looks. Scroll zooms. E enters. Q and R turn your body. V switches first and third person in homes and places. M opens the map, H goes home, Enter chats, Esc closes this. On a phone, the camera key at the top right has the same moves.', 'muted'),
+      ),
+      settingsGroup('sound', 'Sound', ['Music', 'Tour with Zahra'],
+        soundRow,
+        para('Music starts with your first tap and city sound plays in the streets. Turn either off here.', 'muted'),
+      ),
+      settingsGroup('voice', 'Voice chat', ['Mic test'], voiceBox),
+      settingsGroup('alerts', 'Notifications', [notificationsOn() ? 'On' : 'Off'], notifyRow, schedule),
+      settingsGroup('support', 'Support', ['About', 'Portfolio', 'Tips'],
+        support,
+        ...(NEAR_ENABLED ? [hunt, para('NEAR Hunt is the NEAR hackathon\'s community board. Upvotes and comments need a NEAR mainnet account.', 'muted')] : []),
+        button('About this city', 'ghost', () => open('about')),
+        founderLinks(),
+      ),
+    )
+    body.classList.add('preferences')
+    const card = frame('Settings', body)
+    card.classList.add('glass-sheet', 'settings-glass')
+    return card
   }
 
   const renderSimple = (title: string, nodes: HTMLElement[]): HTMLElement => frame(title, stack(...nodes))
+  const guidedDesk = (area: ZahraArea, title: string, nodes: HTMLElement[]): HTMLElement => {
+    const body = stack(...nodes)
+    body.prepend(createZahraGuide(area, body).el)
+    return frame(title, body)
+  }
 
   const travelPicker = () => {
     const by = (() => { try { return localStorage.getItem('gd.travelBy') ?? 'quick' } catch { return 'quick' } })()
@@ -1714,13 +1754,13 @@ export function mountUi(
       case 'homes':
         return renderSimple('Grind Realty', [...homesNodes({ para, button, finish: (m) => finish(m), reopen: () => open('homes') })])
       case 'market':
-        return renderSimple('Market hall', marketNodes({ para, button, finish: (m) => finish(m), reopen: () => open('market') }))
+        return guidedDesk('market', 'Market hall', marketNodes({ para, button, finish: (m) => finish(m), reopen: () => open('market') }))
       case 'society':
         return renderSimple('Etiquette House', [...masterclassNodes({ para, button, finish: (m) => finish(m) }), ...societyNodes({ para, button, finish: (m) => finish(m) })])
       case 'race':
         return renderSimple('Raceway', raceNodes({ para, button, finish: (m) => finish(m) }))
       case 'cards':
-        return renderSimple("Collectors' Gallery", cardNodes({ para, button, finish: (m) => finish(m), reopen: () => open('cards') }))
+        return guidedDesk('creator', "Collectors' Gallery", cardNodes({ para, button, finish: (m) => finish(m), reopen: () => open('cards') }))
       case 'casino':
         return renderSimple('The Velvet Room', casinoNodes({ para, button, learn: () => open('learn'), trade: () => open('trade') }))
       case 'club':
@@ -1748,7 +1788,7 @@ export function mountUi(
       }
       case 'profile': {
         let cvFirst = false
-        try { cvFirst = !localStorage.getItem('gd.cvSeen'); if (Object.values(getSave().skills).some((k) => k?.passed)) localStorage.setItem('gd.cvSeen', '1') } catch { /* private mode */ }
+        try { cvFirst = !localStorage.getItem(slotKey() + '.cvSeen'); if (Object.values(getSave().skills).some((k) => k?.passed)) localStorage.setItem(slotKey() + '.cvSeen', '1') } catch { /* private mode */ }
         return renderProfile(cvFirst)
       }
       case 'learn':
@@ -1893,6 +1933,9 @@ export function mountUi(
           ...farPlaceRows(button, (p) => hooks.goFar?.(p.area, p.at, p.title)),
         ]
         const card = renderSimple('City map', [
+          ...(document.body.classList.contains('city-guided')
+            ? [button('Go to Campus', 'primary', () => hooks.travel?.('Campus', false))]
+            : []),
           ...travelPicker(),
           tools, nodes[0]!, nodes[1]!, shortcuts, empty,
         ])
@@ -1912,7 +1955,7 @@ export function mountUi(
           stoves: ['Cleaner cookstoves burn less wood and charcoal, so homes breathe cleaner air and fewer trees are cut.', 'Check: are the stoves used every day, or left in a cupboard?'],
           trees: ['Trees planted along the roads take in carbon as they grow and cool the street.', 'Check: will they still be standing in twenty years?'],
         }
-        return renderSimple('Carbon desk', [
+        return guidedDesk('climate', 'Carbon desk', [
           para('Learn how carbon credits work, then make a practice pledge.', 'kicker'),
           para('A carbon credit is a certificate that says one tonne of carbon dioxide was kept out of the air, or taken out of it. Companies buy them to balance pollution they cannot cut yet.'),
           para('A good credit answers three questions: what was cut, who measured it, and would it have happened anyway without the money? A nice logo answers none of them.'),
@@ -1970,7 +2013,7 @@ export function mountUi(
         }
         const stop = bounty.askCity(() => { if (lists.isConnected) paint(); else stop() })
         paint()
-        return renderSimple('Influencer row · bounty board', [
+        return guidedDesk('community', 'Influencer row · bounty board', [
           para(done ? 'You posted today. Come back tomorrow for another; read and cheer the others below.' : 'One post a day, at least twenty characters. It goes on your portfolio, pays practice funds, and players in the city see it.'),
           ...(done ? [] : [area, button('Post', 'primary', () => {
             const outcome = postBounty(area.value)
@@ -1984,7 +2027,7 @@ export function mountUi(
         ])
       }
       case 'conference':
-        return renderSimple('Conference centre', [
+        return guidedDesk('community', 'Conference centre', [
           para('Upcoming Web3 events in the hall. Doors open two hours before each one; join to earn in-game cash and reputation.'),
           ...schedule().slice(0, 4).map((ev) => {
             const joined = getSave().eventsJoined.includes(ev.id)
@@ -2022,7 +2065,7 @@ export function mountUi(
           const n = Number(st.agentsOnline) || 0, reg = Number(st.agentsRegistered) || 0
           online.textContent = n > 0 ? `${n} AI agent${n === 1 ? ' is' : 's are'} in the city right now (${reg} registered). Each one wears a label like mine.` : `No other agents are in the city right now (${reg} registered). Builders can bring one in from the title screen: Agents.`
         }).catch(() => { online.textContent = 'Agents builders bring in wear a label like mine. The Agents page on the title screen shows how.' })
-        return renderSimple('Unit 4', [
+        return guidedDesk('robot', 'Unit 4', [
           para('I am Unit 4, the city’s labelled agent. I greet new arrivals and explain how agents work here.', 'kicker'),
           online,
           para('This is an agent. The label says so. Agents attach to robots, not to people.'),
@@ -2037,21 +2080,16 @@ export function mountUi(
       }
       case 'settings':
         return renderSettings()
-      case 'about':
-        return renderSimple('About', [
-          para('Grind District is a Web3 life sim: one shared city where you learn crypto safely, practise with in-game money, and build a CV you can share.'),
-          para('Learn', 'kicker'),
-          para('Zahra meets you at Campus and places you as a Normie or a Homie. Six topics take you from what the internet is, through scams and wallet safety, blockchain basics, layers and real uses, to the earning map and your career. Every course you pass is filed to your CV with a certificate, and certificates can be minted on Base or NEAR.'),
-          para('Practise', 'kicker'),
-          para('The trading screen has Spot, Perps, Convert, P2P and a DeFi desk for the major coins, tokens and memecoins. Prices are live from the market; trades use in-game money and no real order is ever placed. Take a job in Careers, do its task each day, and rise from Curious to Mentor.'),
-          para('Live', 'kicker'),
-          para('Claim your home and use it: cook, shower, do the laundry, tend the garden, work at the desk, sleep. Dress at the Boutique, train at the gym, sit in the masjid or the church, read the daily board at McGrind, hear a talk at the conference centre, and meet other players. Search any player by username in Messages, add friends, party up, or talk to people standing near you.'),
-          para('Money', 'kicker'),
-          para('Everything in the city is priced in in-game dollars. You earn them by learning, working and checking in each day, and you can add to them with a top-up in USDC or ETH on Base. Your balance always shows how much was earned and how much was topped up.'),
-          para('The city never asks for a seed phrase. Nothing here is financial, legal or investment advice. The city does not run on Solana.', 'muted'),
-          para('Made by Zahra. grinddistrict.app', 'muted'),
-          para('Grind District is made by ZU LABS LTD, a private company limited by shares, RC 10060779.', 'muted'),
-        ])
+      case 'about': {
+        const card = frame('About Grind District', aboutCity({
+          campus: () => open('learn'),
+          lab: () => { void runLab('risk', true) },
+          map: () => open('city'),
+          cv: () => open('profile'),
+        }))
+        card.classList.add('about-city')
+        return card
+      }
       case 'tax':
         return renderSimple('Family request', [
           para(`A cousin asked for ${money(TAX_USD)} practice toward transport. Paying is reputation. Not paying has no penalty.`),
@@ -2115,6 +2153,7 @@ export function mountUi(
 
   open = (panel: PanelId, extra?: OpenExtra) => {
     const previous = current
+    const restoreSettings = panel === 'settings' && previous === panel ? rememberSettings(sheet) : undefined
     if (previous !== panel) {
       const fromShop = previous === 'boutique' && (panel === 'gadgets' || panel === 'dealer' || panel === 'homes')
       showLiabilities = panel === 'boutique' && boutiqueReturn === 'liabilities'
@@ -2151,6 +2190,7 @@ export function mountUi(
       if (closeButton instanceof HTMLElement) closeButton.focus({ preventScroll: true })
     }
     sheet.scrollTop = 0
+    restoreSettings?.(drawn)
   }
 
   const copyText = async (text: string) => {

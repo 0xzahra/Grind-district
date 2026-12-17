@@ -1,3 +1,5 @@
+@import './gameKeys.css';
+
 /* Shared surfaces for the city HUD, directory, career and player sheets. */
 :root {
   --city-bg: #0c151a;
@@ -281,14 +283,16 @@ html body #caption.door-caption {
 html body #caption.door-caption h2 { font-size: 15px !important; margin: 0; color: var(--logo-green) !important; }
 html body #caption.door-caption p { font-size: 12px !important; line-height: 1.3; margin: 4px 0 0; }
 
-/* Theme the icon and its raised face together. Some light UI rules also set WebKit text fill. */
-html[data-ui] body #hud :is(#shot,#rail-toggle,#cam-toggle),
-html[data-ui] body #hud #online-chip {
+/* The camera dock and online pill are moved onto body after entering the city.
+   Theme the icon and its raised face together, including WebKit text fill. */
+html body #hud :is(#shot,#rail-toggle),
+html body #cam-dock :is(#cam-toggle,.cam-btn), html body > button#online-chip.pill {
   background: var(--city-key-face) !important; box-shadow: var(--city-key-edge) !important;
   color: var(--city-ink) !important; border: 1px solid var(--city-stroke) !important;
   -webkit-text-fill-color: currentColor !important;
 }
-html[data-ui] body #hud :is(#shot,#rail-toggle,#cam-toggle) :is(svg,svg *) {
+html body #hud :is(#shot,#rail-toggle) :is(svg,svg *),
+html body #cam-dock :is(#cam-toggle,.cam-btn) :is(svg,svg *) {
   color: var(--city-ink) !important; stroke: currentColor !important; fill: none !important;
   stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; opacity: 1 !important;
 }

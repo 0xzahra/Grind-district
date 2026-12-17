@@ -8,7 +8,7 @@ import * as THREE from 'three'
 import { boxes, sign, type Floor, type HallCtx } from './halls.ts'
 import { hallCrowd, standing, ATTENDEES, STUDENTS, type CrowdSpot } from './hallCrowd.ts'
 import { sayLine, selfTalker } from './gestures.ts'
-import { speak } from './speech.ts'
+import { speakNpc } from './speech.ts'
 import { FUNDS, nav, premium, sharePrice } from './bankCore.ts'
 import { ensurePrices, livePrice } from './livePrices.ts'
 
@@ -38,7 +38,7 @@ export function buildBank(c: HallCtx, h: { open: (tab: BankTab) => void }): Floo
     standing(c.group, { model: 'abaya', look: { top: 0x1f2633, skin: 0xc68a62 } }, 8.7, 0, 2.25, -Math.PI / 2),
   ]
   const talkers = tellers.map((t, i) => selfTalker(t, `bank-teller-${i}`))
-  const greet = (i: number, line: string, tab: BankTab) => () => { speak(line, { gender: i === 1 ? 'm' : 'f', seed: 20 + i }); sayLine(`bank-teller-${i}`, line); talkers[i]!.play('nod'); h.open(tab) }
+  const greet = (i: number, line: string, tab: BankTab) => () => { speakNpc(line, { npc: `bank-teller-${i}`, gender: i === 1 ? 'm' : 'f', seed: 20 + i }); sayLine(`bank-teller-${i}`, line); talkers[i]!.play('nod'); h.open(tab) }
   c.use({ id: 'bank-teller-1', x: 6.5, z: -2.25, r: 1.2, title: 'Teller · how crypto institutions work', body: 'Exchanges, custodians and crypto banks: custody, reserves, proof of reserves and where yield comes from.', enter: 'Ask the teller', run: greet(0, 'Welcome to Grind Bank. Let me show you how crypto institutions keep your coins.', 'learn') })
   c.use({ id: 'bank-teller-2', x: 6.5, z: 0, r: 1.2, title: 'Teller · ETF desk', body: 'Buy and sell shares of two spot crypto ETFs with earned in-game cash.', enter: 'Open the ETF desk', run: greet(1, 'Good to see you. Spot Bitcoin and Ether ETFs, right here.', 'etf') })
   c.use({ id: 'bank-teller-3', x: 6.5, z: 2.25, r: 1.2, title: 'Teller · halal savings', body: 'A profit-sharing account: no interest, profits shared 60:40.', enter: 'Open halal savings', run: greet(2, 'As-salaam alaikum. Our halal account shares profit, never interest.', 'halal') })
@@ -96,7 +96,7 @@ export function buildBank(c: HallCtx, h: { open: (tab: BankTab) => void }): Floo
   const adv = standing(c.group, { model: 'abaya', look: { top: 0x23513f, skin: 0x8d5a3b } }, -5.2, 0, 6.9, Math.PI)
   const advTalk = selfTalker(adv, 'bank-advisor')
   sign(c, 'Halal savings · profit-sharing', 'x', c.d / 2 - 0.05, -5.2, -1)
-  c.use({ id: 'halal-desk', x: -5.2, z: 4.4, r: 1.4, title: 'Halal savings desk', body: 'No interest. Your savings join a screened pool; profits are shared 60:40.', enter: 'Open halal savings', run: () => { const l = 'Welcome. Here your savings share real profit, never interest.'; speak(l, { gender: 'f', seed: 24 }); sayLine('bank-advisor', l); advTalk.play('nod'); h.open('halal') } })
+  c.use({ id: 'halal-desk', x: -5.2, z: 4.4, r: 1.4, title: 'Halal savings desk', body: 'No interest. Your savings join a screened pool; profits are shared 60:40.', enter: 'Open halal savings', run: () => { const l = 'Welcome. Here your savings share real profit, never interest.'; speakNpc(l, { npc: 'bank-advisor', gender: 'f', seed: 24 }); sayLine('bank-advisor', l); advTalk.play('nod'); h.open('halal') } })
   // Waiting benches in the middle of the hall.
   boxes(c, navy, [[-3.2, 0, -1.2, 2.6, 0.45, 0.6], [-3.2, 0, 1.2, 2.6, 0.45, 0.6]])
   for (const [z, yaw] of [[-1.2, 0], [1.2, Math.PI]] as const) for (const x of [-4.0, -2.4]) c.seat(`bank-${x}-${z}`, 'Bench', x, z, yaw, 0.45)
@@ -132,7 +132,7 @@ export function buildClub(c: HallCtx, h: { dine: () => void }): Floor {
   mm.castShadow = false
   const SERVE = ['Welcome, friend. Jollof is fresh tonight.', 'Sit with your people. Food is on its way.', 'Suya and hot tea for the table. Enjoy.']
   let served = 0
-  c.use({ id: 'barakah-serve', x: -1.0, z: bz + 1.0, r: 1.6, title: 'Serving counter', body: 'Jollof, suya, fried rice and plantain, fruit and hot tea. Eat with your friends.', enter: 'Get a plate · $5', run: () => { const l = SERVE[served++ % SERVE.length]!; speak(l, { gender: 'm', seed: 33 }); sayLine('barakah-host', l); hostTalk.play('nod'); h.dine() } })
+  c.use({ id: 'barakah-serve', x: -1.0, z: bz + 1.0, r: 1.6, title: 'Serving counter', body: 'Jollof, suya, fried rice and plantain, fruit and hot tea. Eat with your friends.', enter: 'Get a plate · $5', run: () => { const l = SERVE[served++ % SERVE.length]!; speakNpc(l, { npc: 'barakah-host', gender: 'm', seed: 33 }); sayLine('barakah-host', l); hostTalk.play('nod'); h.dine() } })
   // Dining tables of four with white cloths, plates and shared dishes; friends at most of them.
   const tables: B6[] = [], chairs: B6[] = [], plates: Array<[number, number]> = [], centre: Array<[number, number]> = []
   const diners: CrowdSpot[] = []

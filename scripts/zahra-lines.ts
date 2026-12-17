@@ -2,7 +2,9 @@
 // Tour, greeting, placement, the hand-written first lessons and the World 1 / World 2 lessons she teaches.
 import { COURSES } from '../src/courses.ts'
 import { FIRST_CARDS, PLACEMENT, TOUR, FIXED_LINES, biteCards } from '../src/mentorLines.ts'
-const out = new Set<string>()
+import { areaCues, coachCues } from '../src/coachCues.ts'
+// Both the recording generator and preview-media consume this list.
+const out = new Set<string>([...Object.values(areaCues), ...Object.values(coachCues)])
 for (const t of TOUR) out.add(t.say)
 for (const l of FIXED_LINES) out.add(l)
 for (const p of PLACEMENT) out.add(p.prompt)

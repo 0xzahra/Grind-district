@@ -145,7 +145,10 @@ export async function statsShareArt(st: PublicStats | null): Promise<HTMLCanvasE
   const mw = chainMarks(g, 100, py + 22)
   const h = chainHonest(st)
   g.fillStyle = GOLD; g.font = `800 22px ${SANS}`; g.fillText(h.nearMain ? 'ON-CHAIN · BASE + NEAR' : 'ON-CHAIN · BASE + NEAR TESTNET', 100 + mw + 18, py + 48)
-  const chain: Array<[string, string]> = [[h.nearMain ? 'Certificates minted' : 'Minted on Base', big(h.minted)]]
+  const chain: Array<[string, string]> = [st.baseSource === 'unavailable'
+    ? ['Base supply unavailable', '—']
+    : st.baseSource === 'events' ? ['Base mint events', big(st.mintsBase)]
+      : [h.nearMain ? 'Certificates minted' : 'Minted on Base', big(h.minted)]]
   if (h.testMints) chain.push(['NEAR testnet mints', big(h.testMints)])
   if (h.gameWallets !== null) chain.push(['Game wallets (sign-up)', big(h.gameWallets)])
   else chain.push(['Wallets', big(st.walletConnections)])

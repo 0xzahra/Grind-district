@@ -6,9 +6,11 @@ import { SKILL_META, type SkillId } from './logic.ts'
 import { TRACKS } from './careerData.ts'
 import { getSave } from './state.ts'
 import { SHOW_NPC_LEVELS } from './npcs.ts'
+import { speakNpc, stopNpcSpeech, stopPassingSpeech, voiceFor } from './speech.ts'
+import { t as translated } from './i18n.ts'
 import { nextMission, lockReason } from './worlds.ts'
 
-export type ResidentInfo = { name: string; trait: string; routine: string; doing: string; lines?: string[] }
+export type ResidentInfo = { seed?: number; gender?: 'f' | 'm'; name: string; trait: string; routine: string; doing: string; lines?: string[] }
 
 type Bio = { about: string; tags: string[]; courses: SkillId[] }
 /** What each kind of resident is about. Keys match the persona traits in npcs.ts; anything else gets the default. */
@@ -72,12 +74,14 @@ const key = (label: string, cls: string, on: (e?: Event) => void) => { const b =
 
 /** Open the profile. `shot` is a full-body portrait (data URL) or null; `friend` comes from town.ts. */
 export function openResidentProfile(r: ResidentInfo, o: { shot: string | null; friend: () => Promise<Friendship>; toast: (m: string) => void }): void {
+  stopPassingSpeech()
   document.getElementById('gd-modal')?.remove()
   const bio = bioFor(r.trait), st = standingFor(r.name)
   const shade = el('div', '', 'gm-shade'); shade.id = 'gd-modal'
   shade.setAttribute('role', 'dialog'); shade.setAttribute('aria-modal', 'true'); shade.setAttribute('aria-label', `${r.name}'s profile`)
   const card = el('div', '', 'gm-card rp-card')
-  const close = () => shade.remove()
+  let stopTip = () => {}
+  const close = () => { stopTip(); shade.remove() }
   shade.addEventListener('click', (e) => { if (e.target === shade) close() })
   const head = el('div', '', 'gm-head'), t = el('div')
   const kick = el('p', '', 'gm-kick rp-kick'); kick.append(el('span', 'NPC', 'npc-pill'), el('span', r.trait))
@@ -103,7 +107,24 @@ export function openResidentProfile(r: ResidentInfo, o: { shot: string | null; f
   const m = mentoringFor(r.trait)
   if (m) {
     const box = el('div', '', 'rp-mentor')
-    box.append(el('p', `Career mentor · ${m.track}`, 'gm-kick'), el('p', m.tip, 'rp-mentor-tip'))
+    const heading = el('div', '', 'rp-mentor-next')
+    heading.append(el('p', `Career mentor · ${m.track}`, 'gm-kick'))
+    if (r.seed != null && r.gender && voiceFor(translated(m.tip)) === 'device') {
+      const npc = `resident-tip-${r.seed}`
+      let active = false
+      const reset = () => { active = false; listen.textContent = translated('Listen'); observer.disconnect() }
+      // Opening another profile or lesson can replace the entire modal directly.
+      const observer = new MutationObserver(() => { if (!shade.isConnected) stopTip() })
+      stopTip = () => { if (active) stopNpcSpeech(npc) }
+      const listen = key(translated('Listen'), 'gm-ghost rp-listen', () => {
+        if (active) return stopTip()
+        if (!speakNpc(m.tip, { npc, gender: r.gender!, seed: r.seed!, done: reset })) return
+        active = true; listen.textContent = translated('Stop')
+        observer.observe(document.body, { childList: true })
+      })
+      heading.append(listen)
+    }
+    box.append(heading, el('p', m.tip, 'rp-mentor-tip'))
     if (m.next) {
       const row = el('div', '', 'rp-mentor-next')
       row.append(el('span', `${m.nextNote}: ${SKILL_META[m.next]?.title ?? m.next}`))

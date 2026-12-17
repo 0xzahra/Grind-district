@@ -4,23 +4,48 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light dark">
+<script>
+try {
+  const selected = localStorage.getItem('gd.ui')
+  if (selected === 'light' || selected === 'dark') document.documentElement.dataset.ui = selected
+} catch {}
+</script>
 <title>Grind District stats</title>
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <style>
-:root{--bg:#070a09;--card:#111614;--line:#1f2925;--ink:#eef3ef;--mute:#8d9a94;--green:#2ee68a;--gold:#d8b26a;--red:#ff6b6b}
+html{color-scheme:light dark}
+html[data-ui=light]{color-scheme:light}
+html[data-ui=dark]{color-scheme:dark}
+:root{--bg:light-dark(#f7f7f0,#0c1712);--card:light-dark(#fffdf7,#16251d);--line:light-dark(#d3dfd4,#3a5447);--ink:light-dark(#172e22,#eff6ef);--mute:light-dark(#44584c,#b1c7b8);--green:light-dark(#176446,#65e2a4);--selected:light-dark(#fffdf7,#10241a);--gold:light-dark(#785820,#e7bb71);--red:light-dark(#972d35,#ffb0ae);--track:light-dark(#e2ebe3,#253d31);--hero:light-dark(#edf3e9,#1c3628)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
-main{max-width:860px;margin:0 auto;padding:20px 16px 48px}
-h1{font-size:22px;margin:4px 0 2px}h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:28px 0 10px;font-weight:600}
+main{max-width:860px;margin:0 auto;padding:clamp(20px,5vw,50px) 16px 56px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:clamp(28px,6vw,64px)}
+nav a,.note a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:7px 13px;font-size:14px;font-weight:650;text-decoration:none;background:var(--card);color:var(--green);border:1px solid var(--line);border-radius:999px}
+nav a:hover,.note a:hover,#theme-toggle:hover{border-color:var(--green)}
+.note a{font-size:13px}
+.note a svg{flex:none;width:16px;height:16px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#theme-toggle{min-height:44px;padding:6px 13px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.kicker{margin:0 0 7px;color:var(--green);font-size:12px;font-weight:700;letter-spacing:.13em;text-transform:uppercase}
+header{margin-bottom:22px}header .sub{font-size:15px;max-width:54ch}
+#credentials{grid-template-columns:repeat(3,minmax(0,1fr))}
+#credentials .tile{padding:clamp(10px,2.7vw,22px)}
+#credentials .tile strong{font-size:clamp(17px,4vw,28px);overflow-wrap:anywhere}
+#funnel{margin-top:28px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:15px}
+#funnel summary{min-height:26px;font-weight:650;cursor:pointer}
+#funnel[open] summary{padding-bottom:10px;border-bottom:1px solid var(--line)}
+@media(max-width:440px){#credentials{grid-template-columns:repeat(2,minmax(0,1fr))}}
+h1{font-size:clamp(28px,6vw,52px);line-height:1.08;letter-spacing:-.04em;margin:4px 0 11px}h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:28px 0 10px;font-weight:600}
 .sub{color:var(--mute);margin:0 0 14px;font-size:13px}
-.hero{background:linear-gradient(180deg,#13201a,#0d1411);border:1px solid #234032;border-radius:16px;padding:16px 18px}
+.hero{background:var(--hero);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
 .hero b{color:var(--green)}.hero p{margin:4px 0}
 .pick{display:flex;gap:6px;margin:12px 0 0}
-.pick button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
-.pick button[aria-pressed=true]{background:var(--green);color:#06120c;border-color:var(--green);font-weight:600}
+.pick button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;min-height:44px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
+.pick button[aria-pressed=true]{background:var(--green);color:var(--selected);border-color:var(--green);font-weight:600}
 .step{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
-.step .bar{grid-column:1/-1;height:8px;background:#18201c;border-radius:6px;overflow:hidden}
+.step .bar{grid-column:1/-1;height:8px;background:var(--track);border-radius:6px;overflow:hidden}
 .step .bar i{display:block;height:100%;background:var(--green);border-radius:6px}
 .step.worst .bar i{background:var(--gold)}
 .step small{color:var(--mute);grid-column:1/-1;font-size:12px}
@@ -38,11 +63,19 @@ th{color:var(--mute);font-weight:500}
 </head>
 <body>
 <main>
-<h1>Where do players leave?</h1>
-<p class="sub">Grind District · first sessions and returns · counts only, no names or wallets</p>
-<div class="hero" id="hero"><p>Loading…</p></div>
+<nav aria-label="City stats navigation"><a href="/">← Back to the city</a><button id="theme-toggle" type="button" hidden>Light mode</button></nav>
+<header><p class="kicker">Grind District · City stats</p><h1>Learning in Grind District</h1>
+<p class="sub">All-time city totals. A learner has passed at least one course. Certificates can stay off-chain.</p></header>
+<div class="tiles" id="credentials" aria-live="polite">Loading certificate totals…</div>
+<p class="note" id="source"></p>
+<p class="note"><a href="https://basescan.org/address/0xBEC44b497b5D4696644A5ad581804476CB20808f">View the Base certificate contract <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></p>
+<details id="funnel"><summary>First visits · 7, 14 or 30 days</summary>
+<h2>How far did new players get?</h2>
+<p class="sub">Choose a period. The all-time totals above stay the same.</p>
 <div class="pick" id="pick"><button data-d="7">7 days</button><button data-d="14">14 days</button><button data-d="30">30 days</button></div>
 
+<div class="hero" id="hero" role="status" aria-live="polite" style="margin-top:12px"><p>Choose a range to see first-session activity.</p></div>
+<div id="funnel-results" hidden>
 <h2>First session, step by step</h2>
 <div id="steps"></div>
 <p class="note" id="stepsNote"></p>
@@ -68,27 +101,98 @@ th{color:var(--mute);font-weight:500}
 <h2>Top-ups</h2>
 <div class="tiles" id="tops"></div>
 <p class="note" id="gen"></p>
+</div>
+</details>
 </main>
 <script>
 const $ = (id) => document.getElementById(id)
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 const key = new URLSearchParams(location.search).get('key') || ''
+const theme = $('theme-toggle')
+const root = document.documentElement
+const scheme = matchMedia('(prefers-color-scheme: dark)')
+const usingDark = () => root.dataset.ui ? root.dataset.ui === 'dark' : scheme.matches
+const syncTheme = () => { theme.textContent = usingDark() ? 'Light mode' : 'Dark mode' }
+theme.hidden = false
+syncTheme()
+theme.addEventListener('click', () => {
+  root.dataset.ui = usingDark() ? 'light' : 'dark'
+  try { localStorage.setItem('gd.ui', root.dataset.ui) } catch {}
+  syncTheme()
+})
+scheme.addEventListener('change', syncTheme)
+
 const pctTxt = (v) => (v == null ? '—' : `${v}%`)
 const secsTxt = (s) => (s == null ? '' : s < 90 ? `${s}s` : `${Math.round(s / 60)} min`)
 const tile = (label, value) => `<div class="tile"><span>${esc(label)}</span><strong>${esc(value)}</strong></div>`
+// These public totals are independent of the date-filtered session funnel.
+fetch('/api/track?op=stats').then(r => {
+  if (!r.ok) throw Error()
+  return r.json()
+}).then(st => {
+  const show = n => Number.isSafeInteger(n) && n >= 0 ? n.toLocaleString() : 'Unavailable'
+  const counted = st.baseSource === 'rpc'
+  const fallback = st.baseSource === 'events'
+  $('credentials').innerHTML = tile('Registered players', show(st.registered)) +
+    tile('Courses passed in synced saves', show(st.lessonsPassed)) + tile('Certificates issued', show(st.certificates)) +
+    tile('Visitors · browsers', show(st.visitorsAll)) + tile('Learners', show(st.learners)) +
+    tile(counted ? 'Base mints' : fallback ? 'Base mint events' : 'Base mints', show(counted || fallback ? st.mintsBase : undefined))
+  const live = st.source === 'live-public' ? 'Public live city totals, not test activity. Checked ' + new Date(st.checkedAt).toLocaleString() + '. ' : ''
+  $('source').textContent = live + 'Issued certificates are server records. ' +
+    (counted ? 'Mints come from contract supply.' : fallback ? 'Contract supply unavailable. Showing recorded events, which can miss or repeat mints.' : 'Contract supply unavailable.')
+}).catch(() => {
+  $('credentials').textContent = 'City totals unavailable.'
+  $('source').textContent = 'These totals could not be loaded. Unavailable does not mean zero. Refresh to try again.'
+})
 let days = 14
-try { days = Number(localStorage.getItem('gd.stats.days')) || 14 } catch {}
+try { const saved = Number(localStorage.getItem('gd.stats.days')); if ([7, 14, 30].includes(saved)) days = saved } catch {}
+let loadId = 0
+const noRows = (cols, reason) => `<tr><td colspan="${cols}">${esc(reason)}</td></tr>`
 
 async function load() {
-  document.querySelectorAll('#pick button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.d) === days)))
-  $('hero').innerHTML = '<p>Loading…</p>'
+  const selected = days
+  const id = ++loadId
+  const results = $('funnel-results')
+  document.querySelectorAll('#pick button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.d) === selected)))
+  results.hidden = true
+  $('hero').innerHTML = `<p>Loading the last ${selected} days…</p>`
   let d
   try {
-    const r = await fetch(`/api/track?op=funnel&days=${days}${key ? `&key=${encodeURIComponent(key)}` : ''}`)
+    const r = await fetch(`/api/track?op=funnel&days=${selected}${key ? `&key=${encodeURIComponent(key)}` : ''}`)
+    if (id !== loadId) return
+    if (!r.ok) {
+      const msg = r.status === 401 || r.status === 403
+        ? 'This report is restricted. Open your existing owner stats link to view these counts.'
+        : r.status === 503
+          ? 'First-session data isn’t connected to this test build.'
+          : 'The data source couldn’t load this range. Select a range to try again.'
+      $('hero').innerHTML = `<p class="err">${msg} Unavailable does not mean zero.</p>`
+      return
+    }
     d = await r.json()
-    if (!r.ok) throw new Error(d.error || r.status)
-  } catch (e) {
-    $('hero').innerHTML = `<p class="err">Could not load the numbers (${esc(e.message || e)}).</p>`
+    if (id !== loadId) return
+    if (d?.source === 'live-public') {
+      // The public snapshot has no cohort, payment, source or course rows.
+      const fmt = n => n === '<5' ? n : Number.isSafeInteger(n) && n >= 0 ? n.toLocaleString() : null
+      const time = new Date(d.generatedAt)
+      const stages = [
+        ['First sessions', fmt(d.firstSessions)],
+        ['Entered the city', fmt(d.reached?.enter_city)],
+        ['Started a lesson', fmt(d.reached?.lesson_start)],
+        ['Passed a lesson', fmt(d.reached?.lesson_complete)],
+        ['Reached CV or certificate', fmt(d.reached?.cv_seen)],
+      ]
+      if (d.windowDays !== selected || !Number.isFinite(time.valueOf()) || stages.some(([,value]) => value == null)) throw Error('Incomplete live summary')
+      $('hero').innerHTML = `<p><b>Live city · last ${selected} days</b></p>` +
+        stages.map(([label, value]) => `<div class="step"><span>${label}</span><strong class="num">${esc(value)}</strong></div>`).join('') +
+        '<p class="note">Each browser counts once at its furthest step and all earlier steps. These are estimates of progress, not separate actions. Counts below five are grouped unless zero.</p>' +
+        `<p class="note">Public live report, not test activity. Generated ${esc(time.toLocaleString())}.</p>`
+      return
+    }
+    if (d?.windowDays !== selected || !Array.isArray(d?.steps) || !Array.isArray(d.lessonLeaves) || !Array.isArray(d.cohorts) || !d.retention?.signedUp || !d.proof || !d.topups || !Number.isSafeInteger(d.firstSessions)) throw new Error('Incomplete result')
+  } catch {
+    if (id !== loadId) return
+    $('hero').innerHTML = '<p class="err">The data source couldn’t load this range. Select a range to try again. Unavailable does not mean zero.</p>'
     return
   }
   const total = d.firstSessions
@@ -106,23 +210,32 @@ async function load() {
   $('stepsNote').textContent = `Opened the menu: ${d.menuOpened} of ${total}. Each player counts once, at the furthest step they reached in their first visit.`
   $('leaves').querySelector('tbody').innerHTML = d.lessonLeaves.length
     ? d.lessonLeaves.map((l) => `<tr><td>${esc(l.course)}</td><td>${l.card + 1}</td><td>${l.where === 'check' ? 'quick check' : 'lesson cards'}</td><td>${l.count}</td></tr>`).join('')
-    : '<tr><td colspan="4">None yet.</td></tr>'
+    : noRows(4, 'No unfinished lessons were recorded in this range.')
   const rt = d.retention
   $('ret').innerHTML = tile('Visitors (all time)', rt.visitors) + tile('Back the next day', pctTxt(rt.d1)) + tile('Back after 7 days', pctTxt(rt.d7)) + tile('Back after 30 days', pctTxt(rt.d30))
     + tile(`Signed-up players (${rt.signedUp.players})`, `${pctTxt(rt.signedUp.d7)} after 7 days`)
-  $('coh').querySelector('tbody').innerHTML = d.cohorts.map((c) => `<tr><td>${esc(c.week)}</td><td>${c.size}</td><td>${pctTxt(c.d1)}</td><td>${pctTxt(c.d7)}</td><td>${pctTxt(c.d30)}</td><td>${c.learned}%</td></tr>`).join('')
+  $('coh').querySelector('tbody').innerHTML = d.cohorts.length ? d.cohorts.map((c) => `<tr><td>${esc(c.week)}</td><td>${c.size}</td><td>${pctTxt(c.d1)}</td><td>${pctTxt(c.d7)}</td><td>${pctTxt(c.d30)}</td><td>${c.learned}%</td></tr>`).join('') : noRows(6, 'No first-visit groups yet.')
   const p = d.proof
   const np = d.newPlayers || { byDay: [], bySource: [] }
   const nrow = (r) => `<tr><td>${esc(r.label)}</td><td>${r.visitors}</td><td>${r.signedUp}</td><td>${r.learned}</td></tr>`
-  $('src').querySelector('tbody').innerHTML = np.bySource.length ? np.bySource.map(nrow).join('') : '<tr><td colspan="4">No new players in this window yet.</td></tr>'
-  $('byday').querySelector('tbody').innerHTML = np.byDay.map(nrow).join('')
-  $('proof').innerHTML = tile('Certificates shared', p.certShares) + tile('CVs shared', p.cvShares) + tile('Certificate pages opened', p.certViews) + tile('CV pages opened', p.cvViews) + tile('Certificates minted', p.mints)
+  $('src').querySelector('tbody').innerHTML = np.bySource.length ? np.bySource.map(nrow).join('') : noRows(4, 'No new-player sources were recorded in this range.')
+  $('byday').querySelector('tbody').innerHTML = np.byDay.length ? np.byDay.map(nrow).join('') : noRows(4, 'No daily breakdown was returned for this range.')
+  $('proof').innerHTML = tile('Certificates shared', p.certShares) + tile('CVs shared', p.cvShares) + tile('Certificate pages opened', p.certViews) + tile('CV pages opened', p.cvViews) + tile('Recorded mint events', p.mints)
   const t = d.topups
   $('tops').innerHTML = tile('Payments', t.payments) + tile('Players who topped up', t.payers) + tile('Total (USD)', `$${t.usd.toFixed(2)}`) + tile('Played again on a later day', t.payersBack == null ? '—' : t.payersBack) + tile('Top-up screen opened', t.attempts)
   $('gen').textContent = `Updated ${new Date(d.generatedAt).toLocaleString()}. Shares, page views, mints and top-up screen opens are for the last ${d.windowDays} days; payments are all time.`
+  results.hidden = false
 }
 document.querySelectorAll('#pick button').forEach((b) => b.addEventListener('click', () => { days = Number(b.dataset.d); try { localStorage.setItem('gd.stats.days', String(days)) } catch {} void load() }))
-void load()
+const funnel = $('funnel')
+let requestedFunnel = false
+const loadOnOpen = () => {
+  if (!funnel.open || requestedFunnel) return
+  requestedFunnel = true
+  void load()
+}
+funnel.addEventListener('toggle', loadOnOpen)
+if (key) { funnel.open = true; loadOnOpen() }
 </script>
 </body>
 </html>

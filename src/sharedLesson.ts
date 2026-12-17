@@ -10,6 +10,6 @@ if(film){
   document.title=film.title+' · Grind District'
   container.append(studio(film,{back:home,leave:home}))
 }else{
-  const a=node('a','','Find lessons in Grind District');a.href='/'
+  const a=node('a','','Watch the first lesson');a.href='/watch.html?lesson=internet'
   container.append(node('p','','Lesson unavailable.'),a)
 }

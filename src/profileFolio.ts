@@ -1,0 +1,112 @@
+import './profileFolio.css'
+
+// Authored outline symbols. They are decoration; each control retains a text label.
+const paths = {
+  cv: 'M6 2h8l4 4v16H6z M14 2v5h4 M9 11h6m-6 4h6m-6 4h4',
+  persona: 'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 6 0 0 1 16 0',
+  activity: 'M3 20v-6m5 6V9m5 11V5m5 15V2',
+  books: 'M2 5c4-2 7-2 10 1 3-3 6-3 10-1v15c-4-2-7-2-10 0-3-2-6-2-10 0z M12 6v14',
+  share: 'M12 5H4v15h15v-8 M13 4h7v7 M20 4l-9 9',
+  wallet: 'M4 4h13v4 M4 8h16v12H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2 M20 12h-6a2 2 0 0 0 0 4h6',
+  rank: 'M12 2l10 10-10 10L2 12z M12 8l4 4-4 4-4-4z',
+  arrow: 'M2 12h19 M15 6l6 6-6 6',
+} as const
+type Icon = keyof typeof paths
+type Section = Exclude<Icon, 'rank' | 'arrow'>
+
+function element<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', copy = '') {
+  const el = document.createElement(tag)
+  if (cls) el.className = cls
+  if (copy) el.textContent = copy
+  return el
+}
+
+function icon(key: Icon) {
+  const ns = 'http://www.w3.org/2000/svg'
+  const svg = document.createElementNS(ns, 'svg')
+  svg.setAttribute('viewBox', '0 0 24 24')
+  svg.setAttribute('aria-hidden', 'true')
+  svg.setAttribute('focusable', 'false')
+  const path = document.createElementNS(ns, 'path')
+  path.setAttribute('d', paths[key])
+  svg.append(path)
+  return svg
+}
+
+export function profileKey(key: HTMLButtonElement) {
+  key.classList.add('folio-key')
+  key.append(icon('arrow'))
+  return key
+}
+
+type Nameplate = {
+  title: string
+  status: string
+  rank: string
+  account: HTMLButtonElement
+  badges: HTMLElement
+  portrait?: () => string | null
+  current: () => boolean
+}
+
+export function profileNameplate(data: Nameplate) {
+  const hero = element('div', 'profile-hero folio-nameplate')
+  const copy = element('div', 'folio-nameplate-copy')
+  const rank = element('p', 'folio-rank')
+  rank.append(icon('rank'), element('span', '', data.rank))
+  const name = element('h3', 'folio-name', data.title)
+  name.dataset.noI18n = ''
+  const status = element('p', 'folio-identity', data.status)
+  if (data.status.startsWith('@')) status.dataset.noI18n = ''
+  const account = profileKey(data.account)
+  account.classList.add('folio-account')
+  copy.append(rank, name, status, account)
+  if (data.badges.childElementCount) copy.append(data.badges)
+  hero.append(copy)
+
+  // The portrait is the player's existing local WebGL snapshot, not a new image or remote request.
+  // Keep the name and account key usable when graphics fall back or the capture fails.
+  if (data.portrait) {
+    const frame = element('div', 'folio-portrait')
+    const img = element('img')
+    img.alt = ''
+    img.hidden = true
+    img.decoding = 'async'
+    frame.append(img)
+    hero.append(frame)
+    const capture = () => {
+      if (!hero.isConnected || !data.current()) return
+      const result = data.portrait?.()
+      if (!result) return
+      img.src = result
+      img.hidden = false
+    }
+    requestAnimationFrame(() => window.setTimeout(capture, 0))
+    window.setTimeout(capture, 900)
+  }
+  return hero
+}
+
+export function profileDisclosure(key: Section, label: string, open: boolean, ...nodes: Node[]) {
+  const d = element('details', 'pfold')
+  d.dataset.profileSection = key
+  // Retain the existing UI preference. No identity, lesson answers or reward data are written here.
+  const pref = 'gd.pfold.' + label
+  try {
+    const v = localStorage.getItem(pref)
+    d.open = v === null ? open : v === '1'
+  } catch { d.open = open }
+  const title = element('summary', 'pfold-head')
+  const chev = element('span', 'pfold-chev')
+  chev.setAttribute('aria-hidden', 'true')
+  title.append(icon(key), element('span', 'pfold-title', label))
+  if (key === 'books' || key === 'wallet') title.append(element('small', 'folio-private', 'Private'))
+  title.append(chev)
+  const body = element('div', 'pfold-body')
+  body.append(...nodes)
+  d.append(title, body)
+  d.addEventListener('toggle', () => {
+    try { localStorage.setItem(pref, d.open ? '1' : '0') } catch { /* optional preference */ }
+  })
+  return d
+}

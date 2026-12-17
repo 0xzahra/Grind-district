@@ -57,25 +57,35 @@ export function openPlayers(d: PlayersDeps): void {
   live.onclick = () => { close(); d.stats?.() }
   // Two views: who is online now, and the lessons leaderboard (graduates first, then everyone on the way).
   const tabs = el('div', '', 'pl-tabs')
-  const tOnline = key('Online now', 'pl-tab on', () => showOnline()), tBoard = key('🏆 Leaderboard', 'pl-tab', () => showBoard())
+  const tOnline = key('Online now', 'pl-tab on', () => showOnline()), tBoard = key('Leaderboard', 'pl-tab', () => showBoard())
   tabs.append(tOnline, tBoard)
   const board = el('div', '', 'pl-board'); board.hidden = true
   card.append(head, live, tabs, where, list, foot, board)
   shade.append(card); document.body.append(shade)
   let boardOn = false
-  const showOnline = () => { boardOn = false; tOnline.classList.add('on'); tBoard.classList.remove('on'); board.hidden = true; where.hidden = list.hidden = foot.hidden = false; paint() }
+  const toggleView = (show: boolean) => {
+    boardOn = show
+    tOnline.classList.toggle('on', !show); tBoard.classList.toggle('on', show)
+    tOnline.setAttribute('aria-pressed', String(!show)); tBoard.setAttribute('aria-pressed', String(show))
+    shade.setAttribute('aria-label', show ? 'Lessons leaderboard' : 'Players online')
+    where.hidden = list.hidden = foot.hidden = show
+    board.hidden = !show
+    if (show) { list.replaceChildren(); where.textContent = ''; foot.replaceChildren() }
+    else board.replaceChildren()
+  }
+  const showOnline = () => { toggleView(false); paint() }
   const showBoard = () => {
-    boardOn = true; tBoard.classList.add('on'); tOnline.classList.remove('on'); where.hidden = list.hidden = foot.hidden = true; board.hidden = false
-    count.textContent = 'Lessons · every player'; (t.lastElementChild as HTMLElement).textContent = 'Leaderboard'
+    toggleView(true)
+    count.textContent = 'Campus · Lessons'; (t.lastElementChild as HTMLElement).textContent = 'Leaderboard'
     board.replaceChildren(el('p', 'Loading the board…', 'gm-sub'))
     void import('./leaderboard.ts').then((m) => { if (boardOn) board.replaceChildren(m.renderLeaderboard(el('span'))) })
   }
   const paint = () => {
-    if (boardOn) return
-    ;(t.lastElementChild as HTMLElement).textContent = 'Players online'
     const c = d.counts?.()
     live.hidden = !c
     if (c) live.replaceChildren(el('i'), el('b', c.now.toLocaleString('en-US')), el('span', ` online now${c.today > c.now ? ` · ${c.today.toLocaleString('en-US')} played today` : ''}`), el('em', 'City stats ›'))
+    if (boardOn) return
+    ;(t.lastElementChild as HTMLElement).textContent = 'Players online'
     const me = d.me(), home = d.atHome(), ps = d.players()
     where.textContent = d.online() ? `${roomLabel(d.myRoom(), me.username)}. Real players have a gold ring at their feet; residents do not.` : 'Not connected to the city right now, so other players cannot be seen. Check your connection.'
     list.replaceChildren()
@@ -104,7 +114,7 @@ export function openPlayers(d: PlayersDeps): void {
       ? 'You are at home: invite anyone online. When they arrive, sit together, chat, and tap Dance above (move to stop). Record a skit from My Gallery.'
       : 'Go home (your house on the home row, or a home you own) to invite players over.', 'gm-sub'))
   }
-  paint()
+  showOnline()
   timer = window.setInterval(() => { if (!shade.isConnected) { window.clearInterval(timer); return } paint() }, 3000)
 }
 
