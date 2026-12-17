@@ -2,7 +2,7 @@
 // Zahra keeps her own recording player. Passing chatter never jumps the queue.
 import { duckMusic, scenePlaying } from './music.ts'
 import { ZAHRA_CLIPS } from './zahraVoice.ts'
-import { isEnglish, speechLang, untranslated, isTranslation, sourceOf, t } from './i18n.ts'
+import { isEnglish, lang, speechLang, untranslated, isTranslation, sourceOf, t } from './i18n.ts'
 const PREF = 'gd.voices'
 let fallback: boolean | undefined
 export const voicesOn = (): boolean => {
@@ -93,7 +93,17 @@ function pick(gender: 'f' | 'm', code: string, seed: number, localOnly = false):
 const noDeviceVoice = (): boolean => { if (typeof speechSynthesis === 'undefined' || typeof SpeechSynthesisUtterance === 'undefined') return true; try { if (!all.length) load(); return !all.length && !matchMedia('(pointer: coarse)').matches } catch { return false } }
 
 // Read a published line only with an installed voice in the right language.
-const localVoice = (lang: string) => pick('f', lang.toLowerCase().split(/[-_]/)[0]!, 0, true)
+const langTag = (value: string) => value.toLowerCase().replaceAll('_', '-')
+const primary = (value: string) => langTag(value).split('-')[0]!
+const localVoice = (value: string) => {
+  if (primary(value) !== 'ha') return pick('f', primary(value), 0, true)
+  if (!all.length) load()
+  // A country or generic language tag is not evidence of a Kano accent. Prefer
+  // Nigerian Hausa; an unspecified local Hausa voice is the only fallback.
+  const installed = all.filter(v => v.localService === true)
+  return installed.find(v => langTag(v.lang) === 'ha-ng') ?? installed.find(v => langTag(v.lang) === 'ha')
+}
+const localFor = (text: string, who: SpeechRoute) => lang() === 'ha' && isTranslation(text) ? 'ha-NG' : who.localLang
 
 // Only pass authored character lines here, never player messages or account data.
 export function speakNpc(text: string, who: { npc: string; gender: 'f' | 'm'; seed: number; passing?: boolean; done?: () => void }): boolean {
@@ -142,8 +152,9 @@ function speakClip(text: string, name: string, who: Speaker): void {
   let started = false
   const fail = () => {
     if (my !== playToken || !current) return
-    if (started || noDeviceVoice() || (who.localLang && !localVoice(who.localLang))) return failed(my, who)
-    speakDevice(text, who, who.localLang?.toLowerCase().split(/[-_]/)[0] ?? 'en')
+    const local = localFor(text, who)
+    if (started || noDeviceVoice() || (local && !localVoice(local))) return failed(my, who)
+    speakDevice(text, who, local ? primary(local) : 'en')
   }
   a.onplaying = () => { if (began(my, name)) started = true }
   a.onended = () => ended(my)
@@ -160,12 +171,13 @@ export function speak(text: string, who: Speaker = { gender: 'f' }): void {
   // In another language a UI line is spoken once its translation is on screen; other lines stay English.
   if (!isEnglish() && untranslated(text)) return
   if (ZAHRA_RECORDED && who.voice === 'zahra' && ZAHRA_CLIPS.has(clipKey(text))) return speakClip(text, name, who)
-  if (who.localLang) {
-    if (localVoice(who.localLang)) speakDevice(text, who, who.localLang.toLowerCase().split(/[-_]/)[0]!)
+  const local = localFor(text, who)
+  if (local) {
+    if (localVoice(local)) speakDevice(text, who, primary(local))
     return
   }
   let want2 = !isEnglish() && isTranslation(text) ? speechLang().split('-')[0]!.toLowerCase() : 'en'
-  // No voice for that language on this phone (often Hausa or Yoruba): say the English line instead, in Zahra's
+  // No voice for another translated language on this phone (for example, Yoruba): say the English line instead, in Zahra's
   // recorded voice where there is one, rather than an English voice mangling the other language.
   if (want2 !== 'en' && !hasVoiceFor(want2)) {
     const en = sourceOf(text)
@@ -187,8 +199,9 @@ function speakDevice(text: string, who: Speaker, want2: string): void {
       .replace(/\bWeb3\b/gi, 'Web three').replace(/\bP2P\b/g, 'peer to peer').replace(/\bMcGrind\b/g, 'Mc Grind') : said
     const u = new SpeechSynthesisUtterance(clear.replace(/[·•]/g, ',').replace(/[\u{1F300}-\u{1FAFF}]/gu, ''))
     const seed = who.npc ? (who.seed ?? 0) : 0
-    const v = who.localLang ? localVoice(who.localLang) : pick(who.gender, want2, seed)
-    if (who.localLang && !v) return failed(my, who)
+    const local = localFor(text, who)
+    const v = local ? localVoice(local) : pick(who.gender, want2, seed)
+    if (local && !v) return failed(my, who)
     if (v) u.voice = v
     u.lang = v?.lang ?? (want2 === 'en' && !isEnglish() ? 'en-GB' : speechLang())
     u.pitch = 1
@@ -223,7 +236,8 @@ export function voiceFor(text: string, who: SpeechRoute & { voice?: 'zahra' } = 
   if (!voicesOn() || !text.trim()) return 'none'
   if (!isEnglish() && untranslated(text)) return 'none'
   if (ZAHRA_RECORDED && who.voice === 'zahra' && ZAHRA_CLIPS.has(clipKey(text))) return 'clip'
-  return !noDeviceVoice() && (!who.localLang || localVoice(who.localLang)) ? 'device' : 'none'
+  const local = localFor(text, who)
+  return !noDeviceVoice() && (!local || localVoice(local)) ? 'device' : 'none'
 }
 const fetched = new Set<string>()
 let queue: Promise<unknown> = Promise.resolve()

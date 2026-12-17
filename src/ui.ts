@@ -60,7 +60,7 @@ import { KIT_USD, kitOwned, buyKit, makeup, setMakeup, LIPSTICK, BLUSH as BLUSH_
 import { lookShot, newShootBatch, type Frame } from './lookShots.ts'
 import type { Extras, HumanModel, Look } from './humans.ts'
 import { HOUSES, type HouseId } from './houses.ts'
-import { languagePicker } from './i18n.ts'
+import { languagePicker, t } from './i18n.ts'
 import { mountDeviceLaunchers } from './deviceLauncher.ts'
 import { renderCalendar } from './calendar.ts'
 import { prayerNodes } from './prayer.ts'
@@ -1826,7 +1826,7 @@ export function mountUi(
           if (d?.who === 'zahra') who.classList.toggle('talking', d.on)
         }
         window.addEventListener('gd:voice', onVoice)
-        window.setTimeout(() => { if (who.isConnected) speak(line, ZAHRA) }, 450)
+        window.setTimeout(() => { if (who.isConnected) speak(t(line), ZAHRA) }, 450)
         const welcome = renderSimple('Welcome to Grind District', [who, button("Let's go", 'primary', close)])
         welcome.classList.add('welcome-card')
         return welcome

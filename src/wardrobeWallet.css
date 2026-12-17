@@ -164,3 +164,64 @@
   #wallet-dlg .wx-tabs button { min-width:0!important; padding:5px 2px!important; min-height:44px!important; font-size:13px!important }
   #wallet-dlg .wx-tabs button[aria-pressed=true] { background:var(--city-green-face)!important; color:#092c18!important; box-shadow:var(--city-green-edge)!important }
 }
+
+/* The desktop utility rail is too narrow for an actual wardrobe. Keep the
+   phone sheet untouched and give the existing Boutique a centered fitting room. */
+@layer wardrobe-wallet {
+  @media (min-width:821px) and (hover:hover) and (pointer:fine) {
+    #sheet:has(> .bt-shop) {
+      place-items:center!important;
+      padding:18px max(18px,env(safe-area-inset-right)) 18px max(18px,env(safe-area-inset-left))!important;
+      background:#03110dc2!important;
+    }
+    #sheet > .bt-shop {
+      --bt-pad:clamp(15px,2vw,24px);
+      align-self:center;
+      box-sizing:border-box;
+      width:min(1040px,calc(100vw - 48px))!important;
+      max-width:100%!important;
+      height:auto!important;
+      max-height:min(880px,calc(100dvh - 36px))!important;
+      padding:0 var(--bt-pad) 16px!important;
+      border-radius:22px!important;
+      overscroll-behavior:contain;
+      scrollbar-gutter:stable;
+    }
+    #sheet > .bt-shop .sheet-head {
+      margin:0 calc(0px - var(--bt-pad)) 10px!important;
+      padding:7px var(--bt-pad)!important;
+      background:var(--city-bg)!important;
+    }
+    #sheet .bt-shop .bt-clothes:not([hidden]):has(.outfit-stage) {
+      display:grid!important;
+      grid-template-columns:clamp(164px,19vw,206px) minmax(0,1fr)!important;
+      align-items:start;
+      gap:clamp(12px,2vw,22px)!important;
+    }
+    .bt-shop .bt-fit:has(.outfit-stage) {
+      position:sticky;
+      top:66px;
+      align-self:start;
+      grid-template-columns:minmax(0,1fr);
+      gap:8px 0;
+      padding:10px;
+      border:1px solid var(--city-stroke);
+      border-radius:16px;
+      background:var(--city-panel);
+    }
+    .bt-shop .bt-fit .outfit-stage {
+      grid-area:auto;
+      justify-self:center;
+      width:min(100%,176px,25dvh)!important;
+    }
+    .bt-shop .bt-fit :is(.bt-caption,.outfit-hint) { text-align:center; justify-self:center; overflow-wrap:anywhere }
+    .bt-shop .bt-browser { min-width:0 }
+    .bt-shop .bt-clothes:has(.outfit-stage) > .bt-fit { grid-column:1!important; grid-row:1!important }
+    .bt-shop .bt-clothes:has(.outfit-stage) > .bt-browser { grid-column:2!important; grid-row:1!important; margin-top:0!important }
+    .bt-shop .bt-grid .ward i {
+      max-height:clamp(106px,18dvh,148px)!important;
+    }
+    .bt-shop .bt-grid .ward.photo:not(.jewel) i img { object-fit:contain }
+    .bt-shop .bt-item[open] { width:min(418px,calc(100vw - 40px)); }
+  }
+}

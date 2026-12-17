@@ -3,6 +3,7 @@
 // Zahra's tour) for the chosen language as they appear on screen, so every panel is covered without each one
 // knowing about languages. Player content (names, chat, messages), the CV page and lesson text stay as written.
 // English (US) also turns UK spellings into US ones. Arabic and Hebrew panels read right to left.
+import { HAUSA_UI } from './i18nHausa.ts'
 import { HE } from './i18nHe.ts'
 import { entryTranslations } from './entryCopy.ts'
 import { interfaceRows } from './i18nInterface.ts'
@@ -16,7 +17,7 @@ export const LANGS: Array<{ id: LangId; name: string; speech: string; partial?: 
   { id: 'he', name: 'עברית', speech: 'he' },
   { id: 'zh', name: '中文', speech: 'zh-CN' },
   { id: 'es', name: 'Español', speech: 'es' },
-  { id: 'ha', name: 'Hausa', speech: 'ha' },
+  { id: 'ha', name: 'Hausa', speech: 'ha-NG' },
   { id: 'sw', name: 'Kiswahili', speech: 'sw' },
   { id: 'ja', name: '日本語', speech: 'ja' },
   { id: 'ko', name: '한국어', speech: 'ko' },
@@ -236,6 +237,7 @@ for (const [en, ig, fuv, sw] of interfaceRows) {
   if (sw) row.sw ??= sw
   TABLE.set(en, row)
 }
+for (const [en, ha] of Object.entries(HAUSA_UI)) TABLE.set(en, { ...TABLE.get(en), ha })
 // Extra strings other modules add (birthdays, holidays…) register here.
 export function addStrings(rows: string[][]): void {
   if (current !== 'en-GB') restoreSource()
@@ -291,7 +293,7 @@ export function t(en: string): string {
 // Only interpolate the known UI formats below. Never translate a course name, player
 // name or arbitrary numeric text. The printable CV remains outside the walker.
 function dynamicLabel(en: string): string {
-  if (current !== 'sw' && current !== 'ig' && current !== 'fuv') return en
+  if (current !== 'ha' && current !== 'sw' && current !== 'ig' && current !== 'fuv') return en
   if (en.startsWith('Your CV ')) {
     const earned = /^Your CV (?:on this device )?now includes “([^“”\n]{1,160})”\.(?: No wallet needed\.)?$/.exec(en)
     if (earned) {

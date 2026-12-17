@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { preview } from 'vite'
 import { entryCopy, entryTranslations } from '../src/entryCopy.ts'
+import { HAUSA_UI } from '../src/i18nHausa.ts'
 const { chromium,webkit }=createRequire(import.meta.url)('playwright')
 const engine=process.env.WEBKIT ? webkit : chromium
 const browser=await engine.launch(engine===webkit?{executablePath:webkit.executablePath()}:
@@ -13,6 +14,7 @@ const origin='http://127.0.0.1:'+server.httpServer.address().port
 try{
   for(const [width,height,theme,language] of [[320,568,'dark','en-GB'],[320,480,'light','en-GB'],[390,844,'light','en-US'],
     [640,360,'dark','fr'],[320,568,'light','ha'],[320,568,'dark','ar'],[390,844,'light','fuv'],[1280,820,'dark','en-GB']]){
+    if(process.env.OPENING_LANG && process.env.OPENING_LANG !== language)continue
     const ctx=await browser.newContext({viewport:{width,height},isMobile:width<700,hasTouch:width<700,
       locale:'en-GB',colorScheme:theme,reducedMotion:'reduce',serviceWorkers:'block'})
     try{
@@ -36,21 +38,23 @@ try{
       p.on('pageerror',e=>errors.push(e.message))
       await p.goto(origin,{waitUntil:'domcontentloaded'})
       const intro=p.locator('#entry')
-      const exact=copy=>language.startsWith('en') ? (language==='en-US'?copy.replace('practise','practice'):copy)
-        : entryTranslations[copy][language]
+      const exact=copy=>language.startsWith('en') ? copy
+        : language==='ha'&&copy!==entryCopy.practice ? HAUSA_UI[copy] : entryTranslations[copy][language]
       const verify=async ()=> {
         for(const [selector,value] of [['.en-head',entryCopy.headline],['.en-product',entryCopy.product],
-          ['.en-sub',entryCopy.practice],['.en-proof',entryCopy.progress]]){
+          ['.en-sub',entryCopy.practice]]){
           const node=intro.locator(selector)
           await node.waitFor()
           await p.waitForFunction(([q,expected])=>document.querySelector(q)?.textContent===expected,['#entry '+selector,exact(value)])
         }
       }
       await verify()
+      assert.equal(await intro.locator('.en-motto,.en-proof').count(),0)
+      assert(!/BUILD, EARN|CV|NFT/i.test(await intro.locator('.en-card').innerText()))
       await p.evaluate(()=>document.fonts.ready)
       const fit=await intro.evaluate(el=>{
         const card=el.querySelector('.en-card')
-        const copy=['.en-head','.en-product','.en-sub','.en-proof','#play','.en-demo','.en-guest-note','.en-signin']
+        const copy=['.en-head','.en-product','.en-sub','#play','.en-demo','.en-guest-note','.en-signin']
         const fixed=['.en-more summary','.en-theme','.en-music','.en-company']
         const boxes=selectors=>selectors.map(sel=>{
           const e=el.querySelector(sel),r=e.getBoundingClientRect()
@@ -79,7 +83,7 @@ try{
         assert.equal(await p.evaluate(()=>localStorage.getItem('gd-entered-once')),'1')
       }
       assert.deepEqual(errors,[])
-      console.log('PASS',engine.name(),width,height,theme,language,'hero, proof, entry buttons, existing share art and no network')
+      console.log('PASS',engine.name(),width,height,theme,language,'short opening copy, entry buttons, existing share art and no network')
     }finally{await ctx.close()}
   }
 }finally{await browser.close();server.httpServer.closeAllConnections();await new Promise(r=>server.httpServer.close(r))}

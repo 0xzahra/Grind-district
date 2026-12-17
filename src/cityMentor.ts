@@ -55,6 +55,7 @@ export function cityMentor(flat = false) {
   let room: Place = flat ? 'map' : 'street'
   let tip = 0, playOnArrival = false, inHousePanel = false
   let pending = 0, timer = 0, loading = 0, stopCue: (() => void) | undefined
+  const quietPlace = (place: Place) => place === 'park' || place === 'mosque' || place === 'barakah'
   const quiet = () => {
     try { return !voicesOn() || localStorage.getItem('gd.lessonVoice') === 'off' }
     catch { return true }
@@ -75,11 +76,14 @@ export function cityMentor(flat = false) {
   const paint = () => {
     title.textContent = 'Zahra · ' + t(places[room][0]) + '  ' + (tip + 1) + '/' + lines().length
     caption.textContent = t(lines()[tip]!)
-    const active = playOnArrival || !!stopCue
+    const quietHere = quietPlace(room)
+    speaker.hidden = quietHere
+    const active = !quietHere && (playOnArrival || !!stopCue)
     speaker.setAttribute('aria-pressed', String(active))
     speaker.title = t(active ? 'Stop voice guidance' : flat ? 'Read this tip aloud' : 'Speak on room changes')
     speaker.setAttribute('aria-label', speaker.title)
-    note.textContent = flat ? '' : t(playOnArrival ? 'Voice guide on · tap the speaker to mute' : 'Tap the speaker for tips as you enter rooms.')
+    note.textContent = quietHere ? t('This is a quiet space. You can read the tip here.')
+      : flat ? '' : t(playOnArrival ? 'Voice guide on · tap the speaker to mute' : 'Tap the speaker for tips as you enter rooms.')
   }
   const stop = () => {
     clearTimeout(pending)
@@ -104,10 +108,10 @@ export function cityMentor(flat = false) {
   const read = () => {
     if (blocked() || panel.hidden || !face.getClientRects().length) return
     const text = t(lines()[tip]!)
-    if (quiet() || room === 'mosque' || room === 'barakah') {
+    if (quiet() || quietPlace(room)) {
       playOnArrival = false
       paint()
-      note.textContent = t('Text only while voices are off or in a quiet room.')
+      note.textContent = t(quietPlace(room) ? 'This is a quiet space. You can read the tip here.' : 'Text only while voices are off or in a quiet room.')
     } else if (scenePlaying() || speechBusy()) {
       note.textContent = t('I’ll wait. Tap again after the other voice finishes.')
     } else if (voiceFor(text, { voice: 'zahra' }) === 'none') {
@@ -146,7 +150,7 @@ export function cityMentor(flat = false) {
     collapse()
     room = place
     tip = 0
-    if (!playOnArrival || place === 'mosque' || place === 'barakah') return
+    if (!playOnArrival || quietPlace(place)) return
     // Opt-in for this visit only. Never queue a line behind dialogue or a lesson.
     pending = window.setTimeout(() => {
       if (blocked() || quiet() || scenePlaying() || speechBusy()) return
@@ -201,6 +205,6 @@ export function cityMentor(flat = false) {
   refresh()
   return {
     room: (place: RoomId | 'street') => arrive(place),
-    area: (area: AreaId) => arrive(['duplex', 'mansion', 'penthouse', 'skyhouse'].includes(area) ? 'residence' : 'venue'),
+    area: (area: AreaId) => arrive(area === 'park' ? 'park' : ['duplex', 'mansion', 'penthouse', 'skyhouse'].includes(area) ? 'residence' : 'venue'),
   }
 }

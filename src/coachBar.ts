@@ -1,3 +1,4 @@
+import { lang, t } from './i18n.ts'
 import { coachIcon } from './coachIcons.ts'
 import { node } from './fieldExercise.ts'
 import { speakGuide, voiceFor, isSpeaking, speechBusy } from './speech.ts'
@@ -115,7 +116,7 @@ export function coachBar(line: string, inline = false, localOnly = false, manual
     }
     if (!explicit && (!navigator.userActivation?.hasBeenActive || (isSpeaking() && !active))) return
     if (manual && (!explicit || (speechBusy() && !active))) return
-    const text = read?.text ?? current
+    const text = read?.text ?? (lang() === 'ha' ? t(current) : current)
     const route = { localLang: read?.language ?? (localOnly ? 'en' : undefined) }
     if (voiceFor(text, { voice: 'zahra', ...route }) === 'none') {
       // A caption-only step must not keep reading this guide's previous step.
