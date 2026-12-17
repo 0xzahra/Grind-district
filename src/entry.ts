@@ -259,7 +259,11 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
   refresh()
   window.addEventListener('gd-auth-changed', refresh)
   window.addEventListener('gd:path-changed', refresh)
-  window.addEventListener('pageshow', () => { more.open = false; refresh() })
+  window.addEventListener('pageshow', (event) => {
+    // A player can tap More while the first images are loading. Only a restored page has a stale menu.
+    if (event.persisted) more.open = false
+    refresh()
+  })
   window.addEventListener('storage', (event) => {
     if (!event.key || event.key.startsWith('gd.privy.') || event.key === 'gd.near.account') refresh()
   })
