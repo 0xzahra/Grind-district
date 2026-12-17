@@ -3,6 +3,7 @@
 // Zahra's tour) for the chosen language as they appear on screen, so every panel is covered without each one
 // knowing about languages. Player content (names, chat, messages), the CV page and lesson text stay as written.
 // English (US) also turns UK spellings into US ones. Arabic and Hebrew panels read right to left.
+import { entryTranslations } from './entryCopy.ts'
 import { HE } from './i18nHe.ts'
 import { interfaceRows } from './i18nInterface.ts'
 import { regional } from './i18nRegional.ts'
@@ -235,6 +236,8 @@ for (const [en, ig, fuv, sw] of interfaceRows) {
   TABLE.set(en, row)
 }
 // Extra strings other modules add (birthdays, holidays…) register here.
+for (const [en, translated] of Object.entries(entryTranslations)) TABLE.set(en, { ...TABLE.get(en), ...translated })
+
 export function addStrings(rows: string[][]): void {
   if (current !== 'en-GB') restoreSource()
   values = null

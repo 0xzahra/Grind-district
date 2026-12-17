@@ -8,6 +8,7 @@ City · Career · Skills · CV<br>
 
 **Changelog**
 
+- **17 December 2026 · Tap-first McGrind and quieter streets (release `b16b52f`).** Use the kitchen equipment directly with touch, mouse, or keyboard. Cooking times and shift pay are unchanged. Moving vehicles are quieter, and the old drone ring no longer follows the player.
 - **17 December 2026 · Desktop city panels (release `519280b`).** Daily quests, Needs & mood, and both the Chain Atlas list and detail views use more space on desktop. Phone layouts, quest rewards, and lesson links are unchanged.
 - **17 December 2026 · MCP connection guide and catalog (releases `bca0748`, `5e66876`).** The in-game MCP panel is wider on PC, and the connection guide distinguishes 14 public reads from six registration and robot tools. The read-only JSON catalog mirrors the same 20 tools. Existing robot connections and actions are unchanged.
 - **17 December 2026 · Realty, Trading Room and lesson polish (release `63b69eb`).** Grind Realty uses in-game photos for its four listings. Free viewings and prices are unchanged. The Trading Room is brighter even at night; exterior lighting is unchanged. The Campus display title is **Blockchain trilemma**; lesson IDs, questions and existing certificates retain their original records.
