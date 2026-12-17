@@ -1,0 +1,126 @@
+import { node } from './fieldExercise.ts'
+import { speakGuide, voiceFor, isSpeaking } from './speech.ts'
+import './coachBar.css'
+
+// Only short, authored interface cues reach speech. We neither inspect fields
+// nor use chat, answers or player information to choose words.
+let muted = false
+let active: (() => void) | null = null
+const quiet = () => {
+  try { return localStorage.getItem('gd.voices') === 'off' || localStorage.getItem('gd.lessonVoice') === 'off' }
+  catch { return false }
+}
+const action = (name: string) => {
+  const b = node('button', '', 'gd-coach-key')
+  b.setAttribute('aria-label', name)
+  b.title = name
+  return b
+}
+
+export function coachBar(line: string, inline = false) {
+  const bar = node('div', '', 'gd-coach')
+  bar.setAttribute('role', 'region')
+  bar.setAttribute('aria-label', 'Zahra, your guide')
+  const row = node('div', '', 'gd-coach-row')
+  const face = action('Show or hide Zahra’s advice')
+  face.classList.add('gd-guide-face')
+  face.append(node('span', 'Zahra'), node('i'))
+  face.setAttribute('aria-expanded', 'true')
+  const listen = action('Replay Zahra’s voice')
+  const mute = action('Mute guidance')
+  const caption = node('div', line, 'gd-coach-copy')
+  caption.setAttribute('role', 'status')
+  const note = node('span', '', 'gd-coach-note')
+  let current = line, speaking = false
+  let stopAudio: (() => void) | undefined
+  let disconnect: MutationObserver | undefined
+  let delay = 0
+  const paint = () => {
+    const off = quiet()
+    listen.textContent = speaking ? 'Stop' : 'Listen'
+    listen.setAttribute('aria-label', speaking ? 'Stop Zahra’s voice' : 'Replay Zahra’s voice')
+    listen.title = listen.getAttribute('aria-label')!
+    listen.disabled = off || muted
+    mute.disabled = off
+    mute.textContent = off || muted ? 'Unmute' : 'Mute'
+    mute.title = off ? 'Turn on voices in Settings and lesson sound first' : muted ? 'Unmute guidance' : 'Mute guidance'
+    mute.setAttribute('aria-label', mute.title)
+    mute.setAttribute('aria-pressed', String(off || muted))
+    note.textContent = off ? 'Check Voices in Settings and lesson sound to listen.' : ''
+    bar.classList.toggle('gd-speaking', speaking)
+  }
+  const dismiss = () => {
+    clearTimeout(delay)
+    if (active !== dismiss) return
+    active = null
+    document.removeEventListener('visibilitychange', dismiss)
+    window.removeEventListener('gd:voice', onVoice)
+    disconnect?.disconnect()
+    const stop = stopAudio
+    stopAudio = undefined
+    stop?.()
+    speaking = false
+    paint()
+  }
+  const onVoice = (event: Event) => {
+    const { who, on } = (event as CustomEvent).detail
+    if (who !== 'zahra' || !on) { dismiss(); return }
+    clearTimeout(delay)
+    speaking = true
+    paint()
+  }
+  const play = (explicit = false) => {
+    paint()
+    if (quiet() || muted || !bar.isConnected || document.hidden || bar.closest('[hidden], [inert]') || !bar.getClientRects().length) return
+    if (!explicit && (!navigator.userActivation?.hasBeenActive || caption.hidden || (isSpeaking() && !active))) return
+    if (voiceFor(current, { voice: 'zahra' }) === 'none') { note.textContent = 'Voice unavailable. You can still read the tip.'; return }
+    active?.()
+    active = dismiss
+    // Do not interrupt a lesson, another character or a newly opened desk on exit.
+    stopAudio = speakGuide(current)
+    window.addEventListener('gd:voice', onVoice)
+    document.addEventListener('visibilitychange', dismiss)
+    disconnect = new MutationObserver(() => {
+      if (!bar.isConnected || bar.closest('[hidden], [inert]') || bar.closest('dialog:not([open])')) dismiss()
+    })
+    for (let el: HTMLElement | null = bar; el; el = el.parentElement) {
+      disconnect.observe(el, { childList: true, attributes: true, attributeFilter: ['hidden', 'inert', 'open'] })
+    }
+    delay = window.setTimeout(() => {
+      if (!speaking && active === dismiss) {
+        dismiss()
+        note.textContent = 'Audio unavailable. Tap Listen to retry.'
+      }
+    }, 8000)
+  }
+  face.onclick = () => {
+    caption.hidden = !caption.hidden
+    face.setAttribute('aria-expanded', String(!caption.hidden))
+    if (caption.hidden) dismiss()
+  }
+  mute.onclick = () => {
+    muted = !muted
+    if (muted) active?.()
+    else play(true)
+    document.querySelectorAll('.gd-coach').forEach(el => el.dispatchEvent(new Event('gd:guide-mute')))
+  }
+  listen.onclick = () => speaking ? dismiss() : play(true)
+  if (!inline) row.append(face)
+  row.append(listen, mute)
+  if (inline) bar.append(caption, row, note)
+  else bar.append(row, caption, note)
+  bar.addEventListener('gd:guide-mute', paint)
+  paint()
+  return {
+    bar, dismiss, play, paint,
+    add: (child: HTMLElement) => listen.before(child),
+    say(text: string, force = false) {
+      const same = text === current
+      current = text
+      if (!same) caption.textContent = text
+      if (force || !same) play()
+    },
+    // A newly mounted guide gets one greeting, not a running loop.
+    welcome() { queueMicrotask(() => { if (bar.isConnected) play() }) },
+  }
+}

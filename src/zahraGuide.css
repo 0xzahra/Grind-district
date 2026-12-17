@@ -33,7 +33,6 @@ html[data-ui=light] .zahra-guide{background:#e9f6ef;color:#11332a}
 html[data-ui=light] .zahra-guide.gd-has-cue>summary{color:#784300}
 .zahra-guide details{border-block-start:1px solid color-mix(in srgb,currentColor 22%,transparent)}
 .zahra-guide .gd-lab-picker select{margin-bottom:4px}
-.gd-lesson-advice .gd-lab-body>h2{color:inherit!important;margin:0;font-size:21px!important}
 .studio .st-nav:has(.gd-lesson-guide){position:sticky;top:0;z-index:2;background:#081720;box-shadow:0 -14px 0 #081720;gap:6px}
 .studio .st-nav:has(.gd-lesson-guide) .st-title{min-width:0;overflow-wrap:anywhere;font-size:14px}
 .studio .st-nav:has(.gd-lesson-guide)>button{flex:none}
@@ -42,14 +41,45 @@ html[data-ui=light] .zahra-guide.gd-has-cue>summary{color:#784300}
  .studio .st-nav:has(.gd-lesson-guide){gap:4px}
  .studio .st-nav:has(.gd-lesson-guide) .st-title{font-size:12px}
 }
-/* Keep the guide reachable as a long desk scrolls. Allow the open panel to
-   scroll instead of swallowing the whole viewport on a small phone. */
-#sheet .sheet-card .zahra-guide{position:sticky;top:0;z-index:4;align-self:start}
-#sheet .sheet-card:has(>.sheet-head) .zahra-guide{top:calc(44px + .75rem)}
-#sheet .sheet-card:has(.zahra-guide){scroll-padding-top:120px}
-#gd-modal .zahra-guide,#cc-sheet-body .zahra-guide{position:sticky;top:0;z-index:4}
-.zahra-guide[open]{max-height:min(440px,52dvh);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.gd-guide-rail{position:relative;display:block;flex:none;min-width:0;width:100%;box-sizing:border-box;z-index:3}
+.gd-guide-rail>.zahra-guide{margin:3px 0 6px}
+.gd-guide-rail>.gd-coach,.gd-guide-rail>.zahra-guide{width:100%;box-sizing:border-box}
+.gd-guide-rail .zahra-guide[open]{max-height:min(390px,37dvh);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .zahra-guide[open]>summary{position:sticky;top:0;background:inherit;z-index:1}
-@media(max-height:500px){
- #sheet .sheet-card .zahra-guide,#cc-sheet-body .zahra-guide{position:static}
+html body .gd-guide-rail .gd-coach-row button.gd-coach-labs{
+ background:#5aedae!important;color:#052d21!important;padding:6px 9px!important;border-radius:11px!important
+}
+html body .gd-guide-rail .gd-coach-row button.gd-coach-labs:hover{background:#7af9c5!important}
+#sheet .sheet-card .gd-guide-rail,#gd-modal .gd-guide-rail,#cc-sheet-body .gd-guide-rail{
+ position:sticky;top:0;z-index:4;align-self:start
+}
+#sheet .sheet-card:has(>.sheet-head) .gd-guide-rail{top:calc(44px + .75rem)}
+#sheet .sheet-card:has(.gd-guide-rail){scroll-padding-top:230px}
+html body .studio .st-nav .gd-lesson-guide{padding:3px 7px!important;min-height:44px!important}
+html body .studio .st-nav .gd-lesson-guide .gd-guide-face{gap:5px;font-size:13px;white-space:nowrap}
+html body .studio .st-nav .gd-lesson-guide .gd-guide-face:before{width:24px;height:24px}
+html body .studio .gd-lesson-advice{--coach-paper:#13332e;--coach-ink:#edfff5;--coach-accent:#b3ffdc;--coach-border:#386259}
+.studio .gd-lesson-advice summary{cursor:pointer;line-height:1.28;font-size:14px;font-weight:700;min-height:44px;box-sizing:border-box;padding-block:12px}
+.studio .gd-lesson-advice p{margin:0 0 8px;font-size:14px}
+.studio .gd-lesson-advice .gd-field{border-top:1px solid #457364;margin:7px 0 -6px}
+.studio .gd-lesson-advice .gd-field[hidden]{display:none!important}
+.studio .gd-lesson-advice .gd-field{padding-block:8px 4px}
+.studio .gd-lesson-advice .gd-coach-copy{margin:3px 0 5px}
+.studio .gd-lesson-advice .gd-coach-row{justify-content:space-between;padding:0}
+.studio .gd-lesson-advice .gd-coach-row button.gd-coach-key{flex:1 1 auto}
+html body .studio .gd-lesson-advice{padding:6px 10px}
+html body #sheet .sheet-card .studio .gd-lesson-advice .gd-coach-row button.gd-coach-key{
+  background:#21483f!important;box-shadow:none!important;color:#d7fff0!important;
+  font-size:13px!important;min-height:44px!important;padding:4px 6px!important
+}
+.studio .st-nav:has(+.gd-speaking) .gd-lesson-guide .gd-guide-face:before{outline:2px solid #63edb1}
+@media(max-height:540px){
+ #sheet .sheet-card .gd-guide-rail,#gd-modal .gd-guide-rail,#cc-sheet-body .gd-guide-rail{position:static}
+}
+@media(max-width:415px){
+ html body .gd-guide-rail .gd-coach-row{gap:2px}
+ html body .gd-guide-rail .gd-coach-row button.gd-coach-key{font-size:12px!important;padding-inline:4px!important}
+ html body .gd-guide-rail .gd-coach-row button.gd-guide-face{gap:5px;padding-inline:0!important}
+ html body .gd-guide-rail .gd-coach-row button.gd-guide-face:before{width:24px;height:24px}
+ html body .gd-guide-rail .gd-coach-row button.gd-guide-face i{display:none}
 }

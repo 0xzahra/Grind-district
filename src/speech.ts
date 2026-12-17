@@ -163,3 +163,12 @@ export function prefetchVoice(lines: string[]): void {
     queue = queue.then(() => fetch(`/assets/voice/zahra/${k}.mp3`, { priority: 'low' } as RequestInit).then((r) => r.blob()).catch(() => { fetched.delete(k) }))
   }
 }
+
+/** Stop only this cue when its panel closes. A lesson or character that has
+ * since taken the shared player keeps its own audio. */
+export function speakGuide(text: string): () => void {
+  const before = playToken
+  speak(text, { gender: 'f', voice: 'zahra', seed: 3 })
+  const token = playToken
+  return () => { if (before !== token && token === playToken) stopSpeaking() }
+}

@@ -56,3 +56,63 @@ html[data-ui=light] dialog.gd-lab{color-scheme:light;--paper:#fbfcf8;--line:#a6c
 @media(max-width:360px){
  .zahra-guide .gd-lab-picker select{font-size:14px!important;padding-inline:7px!important}
 }
+
+/* One sandbox, two views of the same plan. */
+html body #nav.cc .cc-grid #cc-playground{
+  order:2!important;grid-column:1 / -1!important;align-self:center;
+  display:flex!important;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;
+  width:100%;min-height:50px!important;min-width:0;margin:2px 0;padding:11px 16px!important;
+  font:720 16px/1.2 'Inter Variable',system-ui,sans-serif!important;letter-spacing:-.2px;
+  background:#104439!important;color:#effff8!important;box-shadow:0 2px 0 #072f25!important;
+  border:1px solid #3b796b!important;border-radius:16px!important;text-shadow:none!important
+}
+html body #nav.cc .cc-grid #cc-playground span{font-size:14px;color:#a2f8cd}
+html body #nav.cc .cc-grid #cc-playground:focus-visible{outline:3px solid #0ba56a;outline-offset:2px}
+dialog.gd-lab{width:min(540px,96vw);max-height:94dvh}
+.gd-lab>.gd-coach{margin:8px 10px 0}
+.gd-lab .gd-lab-body{padding:10px 16px 18px;scroll-padding-block:8px}
+.gd-lab .gd-lab-title small{display:block;font-size:11px;letter-spacing:.06em}
+.gd-lab .gd-lab-title select{
+  display:block;box-sizing:border-box;width:100%;min-height:44px;
+  font:750 clamp(16px,4.5vw,19px)/1.2 'Inter Variable',system-ui,sans-serif;
+  background:var(--layer);border:1px solid var(--line);border-radius:12px;
+  color:inherit;padding:4px 7px;margin:4px 0 8px;text-overflow:ellipsis
+}
+.gd-lab .gd-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 6px;margin:8px 0 12px}
+.gd-lab .gd-modes button{padding:7px 3px;font-size:14px;line-height:1.2;border-radius:12px;color:inherit;background:var(--layer);border-color:var(--line)}
+.gd-lab .gd-modes button[aria-pressed=true]{border-color:#008653;background:#52ecaa;color:#09271d}
+.gd-lab .gd-modes button[aria-pressed=true]:before{content:'✓';display:inline-block;margin-inline-end:.3em}
+.gd-lab .gd-modes button:disabled{cursor:default}
+.gd-mode-note{font-weight:500;font-size:13px;line-height:1.28;padding-inline:3px}
+.gd-lab p.gd-brief{padding-top:10px;border-top:1px solid var(--line);font-weight:600;margin-bottom:6px}
+.gd-lab-form .gd-rule label{justify-content:space-between;font-weight:700}
+.gd-lab-form .gd-rule p{font:500 13px/1.4 ui-monospace,monospace}
+.gd-lab .gd-rule input[type=number]{width:35%;min-height:44px;margin:0;background:var(--layer);border:1px solid var(--line);color:inherit}
+.gd-lab .gd-rule input[type=number][aria-invalid=true],.gd-lab .gd-focus-step{outline:2px solid #ce8425;outline-offset:2px}
+.gd-lab .gd-guard{border-radius:8px;cursor:pointer}
+.gd-lab input[type=range]{height:44px;cursor:pointer}
+.gd-lab .gd-lab-form output{padding:0 10px;min-height:44px;background:var(--layer);border-radius:12px;border:0}
+.gd-lab .gd-lab-body aside{background:none;border:1px solid var(--line);padding:8px 10px 0}
+.gd-lab .gd-lab-body aside p{margin:0 0 8px}
+.gd-lab .gd-lab-body aside[data-result=retry]{background:#ffebcf;border-color:#bc6906;color:#653606}
+.gd-lab .gd-lab-body aside[data-result=pass]{background:#d9ffe8;border-color:#238650;color:#093921}
+.gd-lab .gd-lab-body aside[data-result] summary{color:inherit}
+.gd-lab .gd-explain{border-top:1px solid var(--line)}
+.gd-lab .gd-field-note{margin-top:0}
+@media(max-width:370px),(max-height:680px){
+  .gd-lab .gd-lab-body{padding:8px 12px}
+  .gd-lab .gd-modes button{font-size:13px}
+  .gd-mode-note{font-size:12px}
+  dialog.gd-lab{max-height:98dvh}
+  .gd-lab>.gd-coach{margin:6px 6px 0}
+}
+@media(max-height:400px){
+  .gd-lab>.gd-coach{max-height:34dvh;overflow:auto}
+  .gd-lab footer{padding:6px 10px}
+}
+
+.gd-lab .gd-lab-body aside[data-result=pass] button{margin-block:5px 10px}
+.gd-lab .gd-lab-body aside[data-result=pass] button + button{margin-top:0}
+.gd-lab .gd-guard{padding-inline:7px;background:var(--layer)}
+.gd-lab .gd-guard:has(:checked){background:var(--accent-soft);color:var(--accent)}
+@media(forced-colors:active){.gd-lab .gd-modes button[aria-pressed=true]{outline:2px solid Highlight}}

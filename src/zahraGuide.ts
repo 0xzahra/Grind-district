@@ -1,6 +1,8 @@
+import { coachBar } from './coachBar.ts'
+import { coachCues, areaCues } from './coachCues.ts'
 import './zahraGuide.css'
 import { projects } from './labScenarios.ts'
-import { practicePicker } from './practiceLab.ts'
+import { practicePicker, runLab } from './practiceLab.ts'
 import type { Practical } from '../api/_practice.ts'
 import type { Desk } from './lessonLinks.ts'
 
@@ -37,10 +39,19 @@ const labs: Record<ZahraArea, Practical> = {
 /** Local guidance only. Listen for explicit desk actions, not private text,
  * payment details or global input. The listener belongs to the desk's DOM. */
 export function createZahraGuide(area: ZahraArea, desk?: HTMLElement) {
+  const rail = document.createElement('div')
+  rail.className = 'gd-guide-rail'
+  const line = (where: ZahraArea) => where === 'campus' || where === 'career' ? coachCues.campus : areaCues[where]
+  const coach = coachBar(line(area))
+  const play = document.createElement('button')
+  play.type = 'button'
+  play.className = 'gd-coach-key gd-coach-labs'
+  play.textContent = 'Playground'
+  play.setAttribute('aria-haspopup','dialog')
+  coach.add(play)
   const el = document.createElement('details')
   el.className = 'zahra-guide'
   const title = document.createElement('summary')
-  title.className = 'gd-guide-face'
   const tip = document.createElement('p')
   const check = document.createElement('details')
   const prompt = document.createElement('summary')
@@ -48,7 +59,12 @@ export function createZahraGuide(area: ZahraArea, desk?: HTMLElement) {
   check.append(prompt, answer)
   const picker = practicePicker(labs[area])
   el.append(title, tip, picker, check)
+  rail.append(coach.bar, el)
   let current: ZahraArea | undefined, actions = 0
+  play.onclick = () => {
+    coach.dismiss()
+    void runLab(labs[current ?? area], true).then(coach.paint)
+  }
   const show = (where: ZahraArea) => {
     if (current === where) return
     el.classList.remove('gd-has-cue')
@@ -58,29 +74,34 @@ export function createZahraGuide(area: ZahraArea, desk?: HTMLElement) {
     const select = picker.querySelector('select')!
     select.value = labs[where]
     select.dispatchEvent(new Event('change'))
-    title.textContent = where === 'spot' || where === 'defi' || where === 'perps' ? 'Zahra · Quantum AI' : 'Zahra · Practice labs'
+    title.textContent = where === 'spot' || where === 'defi' || where === 'perps' ? 'Quantum AI · Tips & labs' : 'Tips & all labs'
     tip.textContent = info.text
     check.open = false
     el.append(check)
     const [cue, reason] = info.check ?? projects[labs[where]].surprise
     prompt.textContent = cue
     answer.textContent = reason
+    coach.say(line(where))
   }
   show(area)
-  // One optional, non-blocking check after interacting. No click logging,
-  // no input inspection, no network requests, no timer and no saved state.
-  desk?.addEventListener('click', e => {
-    if (!el.isConnected || !(e.target instanceof Element) || el.contains(e.target) || !e.target.closest('button,summary')) return
+  coach.welcome()
+  // Observe only explicit desk buttons. No input, recording or saved history.
+  const action = (e: Event) => {
+    if (!rail.isConnected || !(e.target instanceof Element) || rail.contains(e.target) || !e.target.closest('button,summary')) return
     if (++actions !== 2) return
-    title.textContent = 'Zahra · Safety check'
+    title.textContent = 'Safety check'
     tip.after(check)
     if (el.open) check.open = true
     else el.classList.add('gd-has-cue')
-  })
+    coach.say(coachCues.safety)
+  }
+  if (desk) desk.addEventListener('click', action)
+  else queueMicrotask(() => rail.parentElement?.querySelector('.xch-body')?.addEventListener('click', action))
   el.addEventListener('toggle', () => {
-    if (!el.open || !el.classList.contains('gd-has-cue')) return
+    if (!el.open) return
+    if (!el.classList.contains('gd-has-cue')) { coach.say(coachCues.select); return }
     el.classList.remove('gd-has-cue')
     check.open = true
   })
-  return { el, show }
+  return { el: rail, show }
 }

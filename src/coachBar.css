@@ -1,0 +1,24 @@
+.gd-coach{--coach-paper:#123933;--coach-ink:#e9fff4;--coach-accent:#9af5c9;--coach-border:#386259;
+  color:var(--coach-ink);background:var(--coach-paper);padding:6px 10px 9px;border:1px solid var(--coach-border);border-radius:16px;flex:none;min-width:0;box-sizing:border-box}
+html[data-ui=light] .gd-coach{--coach-paper:#e2f4ed;--coach-ink:#0b3229;--coach-accent:#07563c;--coach-border:#bdd9ce}
+.gd-coach-row{display:flex;align-items:center;gap:4px;min-width:0;flex-wrap:wrap}
+html body .gd-coach-row button.gd-coach-key{
+  display:inline-flex!important;align-items:center;justify-content:center;font:650 13px/1.2 'Inter Variable',system-ui,sans-serif!important;
+  min-height:44px!important;min-width:44px!important;width:auto!important;max-width:100%;border-radius:11px!important;
+  background:transparent!important;color:var(--coach-accent)!important;border:0!important;box-shadow:none!important;
+  margin:0!important;padding:5px 6px!important;white-space:normal!important;text-shadow:none!important;cursor:pointer;overflow-wrap:anywhere}
+html body .gd-coach-row button.gd-guide-face{margin-inline-end:auto!important;padding-inline-start:0!important;gap:7px;font-size:15px!important}
+html body .gd-coach-row button.gd-guide-face:before{content:'';width:30px;height:30px;box-shadow:0 0 0 2px var(--coach-border);border:0}
+.gd-coach-row .gd-guide-face i{display:inline-block;width:6px;height:6px;transform:rotate(45deg);border:solid currentColor;border-width:0 1.5px 1.5px 0}
+.gd-coach-row .gd-guide-face[aria-expanded=true] i{transform:rotate(225deg)}
+html body .gd-coach-row button.gd-coach-key:hover{background:color-mix(in srgb,currentColor 9%,transparent)!important}
+html body .gd-coach-row button.gd-coach-key:focus-visible{outline:2px solid var(--coach-accent)!important;outline-offset:1px}
+.gd-coach-copy,.gd-coach-note{font:500 14px/1.35 'Inter Variable',system-ui,sans-serif;letter-spacing:0;text-align:start;color:var(--coach-ink);overflow-wrap:anywhere}
+.gd-coach-note:not(:empty){display:block;font-size:12px;margin-top:5px}
+.gd-coach:has(.gd-coach-copy[hidden]){padding-block:2px}
+.gd-speaking .gd-coach-row button.gd-guide-face:before{outline:2px solid var(--coach-accent)}
+@media(prefers-reduced-motion:no-preference){
+ .gd-speaking .gd-coach-row button.gd-guide-face:before{animation:gd-saying 1.5s ease-in-out infinite}
+ @keyframes gd-saying{50%{outline-offset:3px}}
+}
+@media(max-height:540px){.gd-coach-copy,.gd-coach-note{font-size:12px}.gd-coach{padding-block:2px 5px}}

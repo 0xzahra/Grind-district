@@ -1,3 +1,5 @@
+import { coachBar } from './coachBar.ts'
+import { coachCues } from './coachCues.ts'
 import { practicalCourses, simulate, type Practical, type Attempt } from '../api/_practice.ts'
 import { track } from './track.ts'
 import { fieldExercise, node, safetyCheck } from './fieldExercise.ts'
@@ -73,21 +75,53 @@ export const cases: Record<Practical, Case> = {
     done: 'You planned a reviewed sample. A completed course goes on your CV as learning, not employment.',
   },
 }
+function labSelect(first: Practical) {
+  const sel = node('select')
+  sel.setAttribute('aria-label','Choose a playground')
+  for (const key of practicalCourses) {
+    const option = node('option',cases[key].name)
+    option.value = key
+    sel.append(option)
+  }
+  sel.value = first
+  return sel
+}
+
 export function runLab(id: Practical, standalone = false): Promise<Attempt | null> {
   const c = cases[id]
-  const dlg = node('dialog')
-  dlg.className = 'gd-lab'
+  const dlg = node('dialog', '', 'gd-lab')
   dlg.setAttribute('aria-label', c.name)
-  const title = node('h2', c.name)
+  dlg.addEventListener('keydown', event => event.stopPropagation())
+  const headline = node('div', '', 'gd-lab-title')
   const eyebrow = node('small', standalone ? 'PLAYGROUND  /  PRACTICE ONLY' : 'CAMPUS  /  PRACTICAL CHECK')
-  const switchMode = node('input')
-  switchMode.type = 'checkbox'
-  const tech = node('label', 'Technical mode')
-  tech.prepend(switchMode)
-  const rule = node('p', c.maths)
-  rule.hidden = true
+  headline.append(eyebrow)
+  if (standalone) {
+    const select = labSelect(id)
+    select.onchange = () => {
+      dlg.close()
+      void runLab(select.value as Practical, true)
+    }
+    headline.append(select)
+  } else headline.append(node('h2', c.name))
+  const guide = coachBar(coachCues.intro)
+  const modes = node('div', '', 'gd-modes')
+  modes.setAttribute('role','group')
+  modes.setAttribute('aria-label','Playground mode')
+  const plain = node('button', 'Non-technical', 'gd-mode-plain')
+  const technical = node('button', 'Technical', 'gd-mode-tech')
+  const plainTip = node('span', 'Use a slider and see the result.', 'gd-mode-note')
+  const techTip = node('span', 'Enter exact values and see the maths.', 'gd-mode-note')
+  plainTip.id = 'gd-plain-help'
+  techTip.id = 'gd-tech-help'
+  plain.setAttribute('aria-describedby', plainTip.id)
+  technical.setAttribute('aria-describedby', techTip.id)
+  modes.append(plain, technical, plainTip, techTip)
+  let tech = false
+  const rule = node('div', '', 'gd-rule')
   const field = fieldExercise(id, standalone)
-  switchMode.onchange = () => { rule.hidden = !switchMode.checked; update() }
+  field.box.addEventListener('click', e => {
+    if (e.target instanceof Element && e.target.closest('.gd-field-picks button')) guide.say(coachCues.compare)
+  })
   const slider = node('input')
   slider.type = 'range'
   slider.setAttribute('aria-label',c.units)
@@ -97,38 +131,28 @@ export function runLab(id: Practical, standalone = false): Promise<Attempt | nul
   label.append(amount, slider)
   const opt = node('input')
   opt.type = 'checkbox'
-  const guard = node('label', c.control)
-  guard.prepend(opt)
+  const guard = node('label', '', 'gd-guard')
+  guard.append(opt, node('span', c.control))
   const result = node('output')
   const numeric = node('input')
   numeric.type = 'number'
   numeric.min = '1'; numeric.max = '10'; numeric.step = '1'
   numeric.setAttribute('aria-label',c.units)
+  numeric.inputMode = 'numeric'
   numeric.value = '1'
-  rule.append(numeric)
   numeric.required = true
-  numeric.oninput = () => {
-    if (!numeric.validity.valid) return
-    slider.value = numeric.value
-    update()
-  }
+  const numericLabel = node('label', c.units + ' (1–10)')
+  numericLabel.append(numeric)
+  rule.append(numericLabel, node('p', c.maths))
   const mentor = node('aside')
-  const feedback = node('p', c.alert)
+  const feedback = node('p')
   feedback.setAttribute('role','status')
-  const name = node('strong', 'Zahra', 'gd-guide-face')
+  feedback.tabIndex = -1
   const surprise = safetyCheck(id)
   surprise.hidden = true
-  mentor.append(name, feedback, surprise)
-  // Do not block a learner with another question. Show one short risk cue
-  // on a committed change, not dozens of slider or pointer events.
-  let changes = 0
-  const after = 1 + Math.floor(Math.random() * 2)
-  const trigger = () => {
-    if (++changes === after) surprise.hidden = false
-  }
-  for (const control of [opt, slider, numeric]) control.addEventListener('change', trigger)
-  const headline = node('div', '', 'gd-lab-title')
-  headline.append(eyebrow, title)
+  const explain = node('details', '', 'gd-explain')
+  explain.append(node('summary','Explain this step'), node('p', c.hint), node('p',c.alert))
+  mentor.append(feedback, explain, surprise)
   const run = node('button','Test my plan')
   const leave = node('button',standalone ? 'Close' : 'Leave for now')
   const state = (): Attempt => ({units: slider.valueAsNumber, control: opt.checked})
@@ -140,65 +164,119 @@ export function runLab(id: Practical, standalone = false): Promise<Attempt | nul
     amount.textContent = c.units + ' · ' + a.units
     if (numeric.valueAsNumber !== a.units) numeric.value = String(a.units)
     result.textContent = c.metric + ' · ' + model.value
-    field.refresh(a, switchMode.checked)
-    feedback.textContent = !a.control ? c.alert : model.pass ? 'Your figures fit the brief. Test the plan.' : c.hint
+    field.refresh(a, tech)
+    feedback.textContent = !a.control ? c.alert : model.pass ? 'Your figures fit the brief. Test your plan.' : c.hint
+    mentor.removeAttribute('data-result')
+    numeric.removeAttribute('aria-invalid')
+    guard.classList.remove('gd-focus-step')
   }
-  slider.oninput = opt.onchange = update
-  update()
+  const setMode = (exact: boolean, announce = true) => {
+    tech = exact
+    plain.setAttribute('aria-pressed', String(!tech))
+    technical.setAttribute('aria-pressed', String(tech))
+    rule.hidden = !tech
+    label.hidden = tech
+    update()
+    if (announce) guide.say(tech ? coachCues.technical : coachCues.plain, true)
+  }
+  plain.onclick = () => setMode(false)
+  technical.onclick = () => setMode(true)
+  const invalid = () => {
+    numeric.setAttribute('aria-invalid','true')
+    mentor.dataset.result = 'retry'
+    feedback.textContent = coachCues.invalid
+    result.textContent = c.metric + ' · —'
+  }
+  numeric.oninput = () => {
+    if (!numeric.validity.valid) { revision++; invalid(); return }
+    slider.value = numeric.value
+    update()
+  }
+  slider.oninput = update
+  opt.onchange = () => { if (tech && !numeric.validity.valid) invalid(); else update() }
+  setMode(false, false)
+  // Only committed actions trigger a cue. Never read keystrokes or names.
+  let changes = 0
+  const after = 1 + Math.floor(Math.random() * 2)
+  const trigger = () => {
+    if (tech && !numeric.validity.valid) return
+    if (++changes === after) {
+      surprise.hidden = false
+      guide.say(coachCues.safety)
+    } else guide.say(simulate(id,state()).pass ? coachCues.ready : coachCues.adjust)
+  }
+  for (const control of [opt, slider, numeric]) control.addEventListener('change', trigger)
   const actions = node('footer')
   actions.append(run, leave)
-  const brief = node('p', (id === 'risk' ? 'Rule-based practice model. ' : '') + c.brief)
+  const brief = node('p', (id === 'risk' ? 'Rule-based practice model. ' : '') + c.brief, 'gd-brief')
   const form = node('div', '', 'gd-lab-form')
-  form.append(tech, rule, label, guard, result)
+  form.append(rule, label, guard, result)
   const board = node('section', '', 'gd-lab-body')
-  board.append(headline, brief, form, mentor, field.box)
-  dlg.append(board, actions)
+  board.append(headline, modes, brief, form, mentor, field.box)
+  dlg.append(guide.bar, board, actions)
   document.body.append(dlg)
   dlg.showModal()
+  guide.welcome()
   // Only the authored practice context and model output go to the existing mentor service.
   void import('./askZahra.ts').then(async ({ isReady, ask }) => {
     if (!(await isReady()) || !dlg.open || slider.disabled) return
-    const explain = node('button', id === 'risk' ? 'Quantum AI · Explain this risk' : 'Ask Zahra to explain')
-    explain.type = 'button'
-    explain.onclick = async () => {
+    const request = node('button', id === 'risk' ? 'Quantum AI · Explain this risk' : 'Ask Zahra to explain')
+    request.onclick = async () => {
       const at = revision
-      explain.disabled = true
+      request.disabled = true
       const prompt = 'Explain one concept in this fictional exercise in two short sentences. No solution or financial advice. ' +
         c.brief + ' ' + result.textContent
       const r = await ask(id, prompt).catch(() => null)
       if (dlg.open && at === revision && !slider.disabled) {
         feedback.textContent = r?.answer || (r?.signin ? 'Sign in for AI explanations. ' : '') + c.hint
       }
-      explain.disabled = false
+      request.disabled = false
     }
-    mentor.append(explain)
+    explain.append(request)
   }).catch(() => { /* Local guidance stays available. */ })
   track('practice_start',{course:id})
   return new Promise(resolve => {
     let passed: Attempt | null = null
     leave.onclick = () => dlg.close()
-    dlg.onclose = () => { dlg.remove(); resolve(passed) }
+    dlg.onclose = () => { guide.dismiss(); dlg.remove(); resolve(passed) }
     run.onclick = () => {
       if (passed) { dlg.close(); return }
-      if (switchMode.checked && !numeric.reportValidity()) return
+      if (tech && !numeric.validity.valid) {
+        invalid()
+        guide.say(coachCues.invalid, true)
+        numeric.focus()
+        numeric.scrollIntoView({block:'center'})
+        return
+      }
       const a = state()
       if (!simulate(id,a).pass) {
-        feedback.textContent = a.control ? c.hint : c.alert
-        ;(a.control ? slider : opt).focus()
+        mentor.dataset.result = 'retry'
+        feedback.textContent = !a.control ? 'Not yet. Check “' + c.control + '” and test again.' : 'Not yet. ' + c.hint
+        guard.classList.toggle('gd-focus-step', !a.control)
+        guide.say(coachCues.retry, true)
+        const focus = !a.control ? opt : tech ? numeric : slider
+        focus.focus({preventScroll:true})
+        result.scrollIntoView({block:'center'})
         return
       }
       passed = a
-      mentor.querySelector('button')?.remove()
-      numeric.disabled = slider.disabled = opt.disabled = switchMode.disabled = true
+      explain.querySelector('button')?.remove()
+      numeric.disabled = slider.disabled = opt.disabled = plain.disabled = technical.disabled = true
       surprise.hidden = false
-      feedback.textContent = c.done
+      mentor.dataset.result = 'pass'
+      feedback.textContent = 'Plan passed. ' + c.done
+      guide.say(standalone ? coachCues.done : coachCues.passed, true)
       run.textContent = standalone ? 'Done' : 'See my certificate'
       leave.hidden = true
-      mentor.scrollIntoView({ block: 'nearest' })
       if (standalone) {
+        const choose = node('button', 'Choose another lab')
+        choose.onclick = () => {
+          board.scrollTop = 0
+          headline.querySelector('select')?.focus({preventScroll:true})
+        }
+        mentor.append(choose)
         const restart = node('button', 'Start over')
         restart.onclick = () => {
-          // This is an unscored sandbox. A replay creates no course pass.
           dlg.close()
           void runLab(id, true)
         }
@@ -214,22 +292,16 @@ export function runLab(id: Practical, standalone = false): Promise<Attempt | nul
         }
         mentor.append(cv)
       }
+      feedback.focus({preventScroll:true})
+      mentor.scrollIntoView({block:'start'})
     }
   })
 }
+
 export function practicePicker(first: Practical) {
-  const wrap = node('div')
-  wrap.className = 'gd-lab-picker'
-  const sel = node('select')
-  sel.setAttribute('aria-label','Practice desk')
-  for (const key of practicalCourses) {
-    const option = node('option',cases[key].name)
-    option.value = key
-    sel.append(option)
-  }
-  sel.value = first
+  const wrap = node('div', '', 'gd-lab-picker')
+  const sel = labSelect(first)
   const start = node('button','Try a simulation')
-  start.type = 'button'
   start.onclick = () => void runLab(sel.value as Practical,true)
   const desc = node('p')
   const describe = () => { desc.textContent = projects[sel.value as Practical].plain }
@@ -237,4 +309,18 @@ export function practicePicker(first: Practical) {
   describe()
   wrap.append(sel, desc, start)
   return wrap
+}
+
+// Install the same gateway on both the 3D and fallback control centres.
+// No dependence on recommendations, a course unlock or the optional chatbot.
+if (typeof document !== 'undefined') {
+  const slot = document.getElementById('nav-extras')
+  if (slot && !document.getElementById('cc-playground')) {
+    const play = node('button','Playground')
+    play.id = 'cc-playground'
+    play.setAttribute('aria-haspopup','dialog')
+    play.append(node('span', practicalCourses.length + ' practice labs  ›'))
+    play.onclick = () => void runLab('risk',true)
+    slot.before(play)
+  }
 }

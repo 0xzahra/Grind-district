@@ -43,7 +43,7 @@ export function fieldExercise(id: Practical, expanded: boolean) {
     key.onclick = () => { chosen = index as Variant; draw() }
     tabs.append(key)
   })
-  box.append(title, intro, node('small', project.action), tabs, outcome, node('p', 'These examples use your settings but do not change the check.', 'gd-field-note'))
+  box.append(title, node('p', 'Optional comparison. These examples use your plan without changing it. Adjust the controls above to test your plan.', 'gd-field-note'), intro, node('small', project.action), tabs, outcome)
   return { box, refresh(a: Attempt, technical: boolean) { plan = a; tech = technical; draw() } }
 }
 

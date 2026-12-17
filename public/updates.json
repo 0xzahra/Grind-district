@@ -1358,6 +1358,12 @@
       "title": "More room for your lesson",
       "body": "Back, Play or Pause, and Next stay together. Tap Lesson tools beside the progress bar for sound, playback speed and the five-second skip.",
       "push": false
+    },
+    {
+      "id": "u1217-mentor-playground",
+      "title": "Pick a playground and practise with Zahra",
+      "body": "Open Playground under Learn & live. Use the slider in Non-technical or switch to Technical for exact values. Tap Zahra in a lesson for a spoken tip without leaving the screen.",
+      "push": false
     }
   ]
 }
