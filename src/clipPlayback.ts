@@ -15,7 +15,6 @@ function put(key:string,value:string){try{localStorage.setItem(key,value)}catch{
 // Keep one media element across clips. Both players follow the audio clock while speaking.
 export function clipPlayback(root: HTMLElement, status: HTMLElement) {
  const audio = new Audio()
- audio.onplaying = () => duckMusic(true)
  audio.onpause = () => duckMusic(false)
  let paused = matchMedia('(prefers-reduced-motion: reduce)').matches
  let sound=get('gd.lessonVoice')!=='off'&&get('gd.voices')!=='off'
@@ -25,13 +24,19 @@ export function clipPlayback(root: HTMLElement, status: HTMLElement) {
   active++
   observer.disconnect()
   cancelAnimationFrame(raf)
-  audio.onloadedmetadata=audio.onended=audio.onerror=null
+  audio.onloadedmetadata=audio.onended=audio.onerror=audio.onplaying=null
   audio.pause()
   audio.removeAttribute('src')
  }
- function play(text:string, meter:HTMLElement, paint:(time:number)=>void, next:()=>void) {
+ function play(text:string, meter:HTMLElement, paint:(time:number)=>void, next:()=>void, onNarrationPlaying?:()=>void) {
   const id=++active
   const current=()=>id===active
+  let began=false
+  audio.onplaying=()=>{
+   if(!current())return
+   duckMusic(true)
+   if(!began){began=true;onNarrationPlaying?.()}
+  }
   queueMicrotask(()=>{
    if(!current())return
    for(let parent=root.parentElement;parent;parent=parent.parentElement)observer.observe(parent,{childList:true})

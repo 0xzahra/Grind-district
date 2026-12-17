@@ -11,6 +11,10 @@ import './studio.css'
 import { teenLessons, readingFor, type Film } from './studio.ts'
 import { illustrate } from './studioCanvas.ts'
 import { downloadLesson } from './lessonDownload.ts'
+import { internetLessonGuide } from './internetLessonGuide.ts'
+import { prefetchVoice } from './speech.ts'
+import { isEnglish } from './i18n.ts'
+import { drawInternetDecision, drawInternetLesson, internetCue } from './internetLessonArt.ts'
 
 type Options={
  junior?:boolean; back:()=>void; leave:()=>void; onward?:()=>void; certificate?:()=>void
@@ -28,6 +32,7 @@ const shareUrl=(film:Film,i:number)=>location.origin+'/watch.html?lesson='+encod
 export function studio(f:Film,o:Options){
  const root=node('section','studio');root.setAttribute('aria-label',f.title);root.tabIndex=-1
  const picks:number[]=f.checks.map(()=>-1),missed=new Set<number>(),skipped=new Set<number>()
+ const guided=f.id==='internet'&&!o.junior&&isEnglish()?internetLessonGuide:null
  let i=0,replay=-1
  let stopQuiz: (()=>void) | undefined
  let next=()=>{},back=()=>{}
@@ -48,6 +53,10 @@ export function studio(f:Film,o:Options){
  })
  const status=node('div','st-status');status.setAttribute('role','status')
  const playback=clipPlayback(root,status)
+ const drawBeat=(g:CanvasRenderingContext2D,t:number,at:number,motion=true)=>{
+  if(guided)drawInternetLesson(g,at,t,motion)
+  else illustrate(g,f.beats[at]!,t,at)
+ }
  function social(parent:HTMLElement=root){
   if(o.junior)return
   const row=node('div','st-social')
@@ -56,7 +65,7 @@ export function studio(f:Film,o:Options){
    const url=shareUrl(f,i)
    if(navigator.share)try{await navigator.share({title:f.title,url});return}catch(e){if((e as Error).name==='AbortError')return}
    try{await navigator.clipboard.writeText(url);status.textContent='Clip link copied'}catch{const a=node('input');a.readOnly=true;a.value=url;status.replaceChildren(a);a.select()}
-  }),btn('Download',()=>{pause();downloadLesson({...f,draw:(g,t,k)=>illustrate(g,f.beats[k]!,t,k)})}))
+  }),btn('Download',()=>{pause();downloadLesson({...f,draw:drawBeat})}))
   row.children[0]!.prepend(lessonIcon('share'))
   row.children[1]!.prepend(lessonIcon('download'))
   parent.append(row,status)
@@ -94,26 +103,56 @@ export function studio(f:Film,o:Options){
   i=f.anchors[q]!;reset();top()
   const quiz=f.checks[q]!,panel=node('div','st-panel')
   const prompt=quizPrompt(quiz.prompt)
-  const cue=quizFeedback(root,retrying,prompt,quiz.choices)
+  const cue=quizFeedback(root,retrying,prompt,quiz.choices,!guided)
   stopQuiz=cue.stop;o.track?.(i,true)
   const row=node('div','st-quiz-strip')
-  row.append(node('small','',f.id==='challenge'?'Campus Challenge':'Your move'),cue.readKey)
+  row.append(node('small','',guided?'Decision '+(q+1)+' of '+f.checks.length:f.id==='challenge'?'Campus Challenge':'Your move'),cue.readKey)
   const mini=node('canvas','st-mini');mini.width=720;mini.height=540
-  illustrate(mini.getContext('2d')!,f.beats[i]!,4,i)
-  panel.append(mini,row,node('h3','',prompt))
+  if(guided){mini.setAttribute('aria-hidden','true');drawInternetDecision(mini.getContext('2d')!,q+1,f.checks.length)}
+  else illustrate(mini.getContext('2d')!,f.beats[i]!,4,i)
+  panel.append(mini,row)
+  if(guided&&q===0&&!retrying&&!retryOnly)panel.append(node('p','st-guided-lead',guided.lead))
+  panel.append(node('h3','',prompt))
+  const onward=()=>{
+   if(retryOnly){const m=picks.indexOf(-1);if(m>=0)check(m);else end()}else advance()
+  }
+  const reward=guided?node('div','st-reward st-guided-feedback'):null
+  reward?.setAttribute('role','status');reward?.setAttribute('aria-atomic','true')
+  const move=guided?btn('Continue',onward,'st-go st-guide-continue'):null
+  if(move)move.hidden=true
   quiz.choices.forEach((s,k)=>{
    const choice=btn(s,()=>{
     if(choice.disabled||!choice.isConnected)return
-    next=back=()=>{}
     const correct=k===quiz.answer
     if(correct){picks[q]=k;skipped.delete(q)}else missed.add(q)
-    cue.result(choice,correct,picks.filter(n=>n!==-1).length,picks.length,()=>{
+    const count=picks.filter(n=>n!==-1).length
+    if(guided&&reward&&move){
+     cue.silence()
+     panel.querySelector('.st-reconsider')?.classList.remove('st-reconsider')
+     if(!correct){
+      choice.classList.add('st-reconsider')
+      reward.dataset.result='retry'
+      reward.textContent='Not quite. '+guided.nudges[q]+' Choose another answer or replay the clue.'
+      return
+     }
+     choice.classList.add('st-go')
+     panel.querySelectorAll('button').forEach(b=>b.disabled=true)
+     reward.dataset.result='correct'
+     reward.textContent='Correct. '+quiz.hint+' '+count+' of '+picks.length+' solved.'
+     move.hidden=false;move.disabled=false
+     more.querySelectorAll('button').forEach(b=>b.disabled=true)
+     back=()=>{};next=onward;move.focus()
+     return
+    }
+    next=back=()=>{}
+    cue.result(choice,correct,count,picks.length,()=>{
      if(!correct){replay=q;paint(i);return}
-     if(retryOnly){const m=picks.indexOf(-1);if(m>=0)check(m);else end()}else advance()
+     onward()
     })
    },'st-choice')
    panel.append(choice)
   })
+  if(reward&&move)panel.append(reward,move)
   panel.append(btn('Skip practice',()=>{skipped.add(q);if(retryOnly)end();else advance()},'st-skip'))
   root.append(panel);pause=()=>{};next=()=>{};back=()=>{replay=q;paint(i)}
   const more=node('div','st-foot')
@@ -130,9 +169,13 @@ export function studio(f:Film,o:Options){
   const g=scene.getContext('2d',{alpha:false})!
   const panel=node('article','st-story'),copy=node('div','st-copy')
   copy.append(node('small','',(replay>=0?'Replay · your clue':(o.junior?'':teenLessons.includes(f.id)?'13+ · ':'18+ city · ')+beat.level)))
-  if(beat.heading!==f.title)copy.append(node('h3','',beat.heading))
+  const heading=guided?.chapters[i]??beat.heading
+  if(heading!==f.title)copy.append(node('h3','',heading))
   const caption=node('p','',beat.text);caption.dir='auto';copy.append(caption)
-  if(replay>=0&&f.checks[replay]!.hint!==beat.text)copy.append(node('p','st-hint',f.checks[replay]!.hint))
+  if(replay>=0){
+   const hint=guided?.nudges[replay]??f.checks[replay]!.hint
+   if(hint!==beat.text)copy.append(node('p','st-hint',hint))
+  }
   if(beat.ha&&beat.yo){
    const tip=node('div','st-translation')
    for(const [label,text,code] of [['Hausa',beat.ha,'ha'],['Yorùbá',beat.yo,'yo']] as const)tip.append(btn(label,()=>{const line=node('p','st-hint',text);line.lang=code;tip.querySelector('p')?.remove();tip.append(line)}))
@@ -141,7 +184,21 @@ export function studio(f:Film,o:Options){
   panel.append(scene,copy);root.append(panel);guide()
   back=()=>{replay=-1;if(i>0)paint(i-1);else if(o.finish)exit(o.back);else paint(0)}
   next=()=>{if(replay>=0){const q=replay;replay=-1;check(q,true)}else advance()}
-  const clip=playback.play(beat.text,meter,t=>illustrate(g,beat,t,i),next)
+  const following=f.beats[at+1]
+  const connection=(navigator as Navigator & {connection?:{saveData?:boolean;effectiveType?:string}}).connection
+  // The current narration never waits on prefetch. Warm only the next recording after
+  // playback begins, and respect Data Saver and 2G.
+  const warmNext=guided&&following&&replay<0&&!connection?.saveData&&!/2g$/.test(connection?.effectiveType??'')
+   ?()=>prefetchVoice([following.text]):undefined
+  const motion=!guided||!matchMedia('(prefers-reduced-motion: reduce)').matches
+  let shown=''
+  const clip=playback.play(beat.text,meter,t=>{
+   if(guided){
+    const cue=internetCue(at,t)
+    if(cue.title!==shown){shown=cue.title;scene.setAttribute('aria-label',cue.title+'. '+cue.detail)}
+   }
+   drawBeat(g,t,at,motion)
+  },next,warmNext)
   const {toggle}=clip
   pause=clip.pause
   const skip=btn(replay>=0?'Retry':i===f.beats.length-1?'Finish':'Next',next,'st-go')

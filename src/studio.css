@@ -164,3 +164,12 @@ html body .studio .st-quiz-guide .gd-coach-name .gd-coach-copy{-webkit-line-clam
 @media(prefers-reduced-motion:reduce){.studio *{animation:none!important}}
 .studio .st-tools>summary {list-style:none;display:flex;justify-content:center;align-items:center;gap:8px;min-height:44px;cursor:pointer}
 .studio .st-tools[open] {padding-bottom:max(8px,env(safe-area-inset-bottom))}
+
+/* Keep first-lesson feedback with the question rather than forcing a replay. */
+.st-guided-lead,.st-guided-feedback:not(:empty){padding:9px 11px;border:1px solid var(--st-hair);border-radius:10px;background:var(--st-panel)}
+.st-guided-feedback[data-result=retry]{color:var(--st-soft);font-weight:600;animation:none}
+@layer studio-contrast {
+ .studio .st-guided-lead{color:var(--st-soft)!important;font-size:14px!important}
+ .studio button.st-choice.st-reconsider{border-style:dashed!important;border-color:var(--st-gold)!important}
+ .studio .st-panel>button.st-guide-continue[hidden]{display:none!important}
+}

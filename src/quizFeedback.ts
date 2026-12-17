@@ -5,7 +5,7 @@ import { coachCues } from './coachCues.ts'
 import { questionLine } from './mentorLines.ts'
 import { isEnglish, speechLang, t } from './i18n.ts'
 
-export function quizFeedback(root: HTMLElement, retry: boolean, prompt: string, choices: readonly string[]) {
+export function quizFeedback(root: HTMLElement, retry: boolean, prompt: string, choices: readonly string[], autoplay = true) {
   const guide = coachBar(retry ? coachCues.check : coachCues.popQuiz, false, true)
   const bar = guide.bar
   bar.classList.add('st-quiz-guide')
@@ -45,7 +45,7 @@ export function quizFeedback(root: HTMLElement, retry: boolean, prompt: string, 
   }
   root.addEventListener('pointerdown', quiet, {capture:true,signal})
   root.addEventListener('focusin', quiet, {capture:true,signal})
-  if (!retry) guide.play()
+  if (!retry && autoplay) guide.play()
 
   function stop() {
     lifetime.abort()
@@ -90,5 +90,5 @@ export function quizFeedback(root: HTMLElement, retry: boolean, prompt: string, 
     }
     timer = window.setTimeout(settle, correct ? 950 : 1450)
   }
-  return { result, stop, readKey }
+  return { result, stop, readKey, silence: () => guide.dismiss() }
 }
