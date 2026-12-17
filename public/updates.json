@@ -1334,6 +1334,12 @@
       "body": "After your first pass, download your certificate or open your CV. If the image fails to load, try again without repeating the lesson.",
       "go": "panel:profile",
       "push": false
+    },
+    {
+      "id": "u1217-regional-ui",
+      "title": "More controls in Igbo, Fulfulde and Kiswahili",
+      "body": "Choose your language with the globe to see the city controls, Zahra’s welcome tour and lesson tools in that language. Igbo and Fulfulde are in beta, and some text stays in English.",
+      "push": false
     }
   ]
 }

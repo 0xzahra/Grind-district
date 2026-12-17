@@ -165,7 +165,7 @@ flowchart LR
 
 ### Settings
 
-**Language on the `lesson-art` test branch:** Igbo and Nigerian Fulfulde are opt-in starter UI translations, labeled Beta. Untranslated text stays in English. Swahili now covers the age-path dialog as well as the existing opening and settings. Course scripts, certificate text and recorded narration are not covered by this pass. Native-speaker review is still needed before calling either beta locale complete.
+**Language on the `lesson-art` test branch:** Igbo and Nigerian Fulfulde remain opt-in Beta languages. Together with Kiswahili, they cover entry, the age-path chooser, city controls, Zahra’s welcome tour, lesson actions, and guest CV and certificate prompts. The language picker remembers the local choice, and the labels for music and theme follow the current action after a language change. The game keeps names, chat and printable CV text unchanged. Missing translations fall back to English; interface coverage does not mean the lesson scripts, recordings or certificates have been translated. Native-speaker review is still needed. Check the dictionaries with `node --experimental-strip-types tests/i18n-starter.check.mts` and the live controls on a local Vite server at `/tests/i18n-regional.check.html`.
 
 Graphics **Low / Medium / High** · time of day **GM day / Dusk / GN night** or **Auto** (the city opens in GM day and stays there; only Auto lets the day run) · theme **Dark / Light** · voices, music and city sound with volumes · **Voice chat** (Join voice chat, Mute, and a mic test with a live level bar and *Hear myself*) · notifications · replay Zahra's tour · account (sign out, change email, delete account, reset progress).
 
