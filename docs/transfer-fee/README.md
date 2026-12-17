@@ -38,3 +38,18 @@ shared database is implied by a Git push.
    transaction before reverting the matching UI/API. The guarded rollback
    removes only the added lookup and restores the prior function. Stop if
    any function digest differs. Never roll back transfer rows or balances.
+
+## Review on the test deployment
+
+Open `/transfer-fee-preview.html` on the lesson-art test host. It replays three
+recorded receipts (direct send, half-cent rounding, and a request opened
+before the change) from disposable PostgreSQL. There is no database connection,
+account creation, wallet interaction, or live settlement on the page. The
+normal test wallet still uses the existing backend rate until an isolated
+backend becomes available or a rollout is approved. The demo is not linked
+from the regular game.
+
+Regenerate the receipts with `node docs/transfer-fee/make-preview-fixtures.mjs`
+using the same local PGlite dependency as `check.mjs`. Use `--check` to assert
+that the published fixtures exactly match the SQL test instead of updating
+them. Both test scripts use synthetic identities and in-memory storage only.

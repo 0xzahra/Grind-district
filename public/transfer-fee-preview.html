@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Transfer fee preview | Grind District</title>
+  <link rel="stylesheet" href="/transfer-fee-preview.css?v=1">
+  <script type="module" src="/transfer-fee-preview.js?v=1"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/" aria-label="Back to Grind District">
+      <img src="/brand/shrimp-new.png" alt="" width="34" height="34">
+      <span>Grind District</span>
+    </a>
+    <a class="back" href="/">← Back to the game</a>
+  </header>
+  <main class="wrap">
+    <p class="eyebrow"><span class="dot"></span> TEST SITE <span class="dash">/</span> PLAY MONEY</p>
+    <h1>Keep the full transfer</h1>
+    <p id="unavailable">The transfer fee preview is only available on the test site.</p>
+    <noscript><p>Enable JavaScript to compare the saved test receipts.</p></noscript>
+    <section id="preview" hidden aria-labelledby="samples-title">
+      <p class="intro">Preview the proposed removal of the 2% player-to-player fee. The regular test wallet and the live game still use 2%.</p>
+      <h2 id="samples-title">Try a sample</h2>
+      <div class="choices" role="group" aria-labelledby="samples-title">
+        <button type="button" data-example="send" aria-pressed="true">Send $100</button>
+        <button type="button" data-example="rounding" aria-pressed="false">Try $50.25</button>
+        <button type="button" data-example="request" aria-pressed="false">Accept a request</button>
+      </div>
+      <p class="caption" id="caption"></p>
+      <div class="receipts">
+        <article class="receipt standard" data-receipt="existing">
+          <h3>Existing rule <span>2% fee</span></h3>
+          <p class="result" data-value="received"></p>
+          <p class="result-label">Recipient gets</p>
+          <dl>
+            <div><dt>Sender pays</dt><dd data-value="amount"></dd></div>
+            <div><dt>Transfer fee</dt><dd data-value="fee"></dd></div>
+            <div><dt>City treasury adds</dt><dd data-value="treasuryDelta"></dd></div>
+            <div><dt>Sender balance</dt><dd data-value="senderMove"></dd></div>
+            <div><dt>Recipient balance</dt><dd data-value="recipientMove"></dd></div>
+          </dl>
+        </article>
+        <article class="receipt staged" data-receipt="proposed">
+          <h3>Proposed rule <span>0% fee</span></h3>
+          <p class="result" data-value="received"></p>
+          <p class="result-label">Recipient gets</p>
+          <dl>
+            <div><dt>Sender pays</dt><dd data-value="amount"></dd></div>
+            <div><dt>Transfer fee</dt><dd data-value="fee"></dd></div>
+            <div><dt>City treasury adds</dt><dd data-value="treasuryDelta"></dd></div>
+            <div><dt>Sender balance</dt><dd data-value="senderMove"></dd></div>
+            <div><dt>Recipient balance</dt><dd data-value="recipientMove"></dd></div>
+          </dl>
+        </article>
+      </div>
+      <p id="announcement" class="sr" role="status"></p>
+      <footer class="proof">
+        <strong>Recorded test receipts</strong>
+        <p>These results come from running the original and proposed SQL in disposable PostgreSQL with sample accounts. This page replays those results. It does not connect to the game database or move any balance.</p>
+        <p>Only the internal play-money transfer fee changes. Past transfers, wallet gas, top-ups and trading fees are unaffected.</p>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>

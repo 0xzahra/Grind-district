@@ -1,6 +1,7 @@
 import { practical, type Attempt } from '../api/_practice.ts'
 import { runLab } from './practiceLab.ts'
 import { controlsSetting, setUiLight } from './playControls.ts'
+import { settingsGroup, settingsRow, rememberSettings } from './settingsPanel.ts'
 import { itemPic } from './itemPics.ts'
 import { GLYPH as RANK_GLYPH } from './walletRanks.ts'
 import { personaNodes, note as personaNote } from './persona.ts'
@@ -1392,7 +1393,11 @@ export function mountUi(
     // Which login this account uses (owner, 3 Dec): read from the sign-in service, shown only, never changed here.
     const how = para(isAccountBound() ? 'Checking…' : 'Not signed in: progress is kept on this device only.', 'muted signed-with')
     if (isAccountBound()) void import('./login.ts').then((m) => m.signedInWith()).then((list) => { how.textContent = list.length ? list.join('  ·  ') : 'Signed in (details unavailable right now).' }).catch(() => { how.textContent = 'Signed in.' })
-    userLabel.append(para('Signed in with', 'kicker'), how)
+    const identity = stack(nameLabel, userLabel)
+    identity.className = 'pref-identity'
+    const provider = stack(para('Signed in with', 'kicker'), how)
+    provider.className = 'pref-provider'
+    nameError.setAttribute('role', 'status')
     const times = document.createElement('div')
     times.className = 'tabs'
     // GN night, Dusk and GM day stay where you put them. Auto lets the day run through all three.
@@ -1580,62 +1585,66 @@ export function mountUi(
     } else {
       accountRow.append(button('Sign in', 'ghost', () => { close(); void import('./login.ts').then((l) => l.openLogin()) }))
     }
-    const settingsCard = (body: HTMLElement) => { const c = frame('Settings', body); c.classList.add('glass-sheet', 'settings-glass'); return c }
-    return settingsCard(stack(
-      nameLabel,
-      userLabel,
-      nameError,
-      controlsSetting(),
-      para('GN time', 'kicker'),
-      para('Choose your GN time. The city stays open in all three.', 'muted'),
-      times,
-      para('Language', 'kicker'),
-      languagePicker(),
-      para('Theme', 'kicker'),
-      para('Dark or light panels, menu and buttons. The city keeps its own time of day.', 'muted'),
-      theme,
-      para('Graphics', 'kicker'),
-      graphics,
-      para(({
-        low: 'Low: fastest. Plain resolution, 3 street lights, no shadows or effects. Best for mid-range phones.',
-        medium: 'Medium: sharper, 4 street lights, soft effects. Shadows on computers.',
-        high: 'High: sharpest, every street light and glow, full shadows on computers.',
-      } as const)[save.graphics], 'muted'),
-      para('Performance', 'kicker'),
-      liteRow,
-      para(({
-        auto: liteOn()
-          ? 'Auto chose Light for this device: the city draws at 1x with one street light, fewer far-away people and cars, and no wind in the trees, so it stays smooth.'
-          : 'Auto: full detail for this device. If frames run slow it holds a steady pace, then lowers Graphics a step, then switches to Light.',
-        on: 'Light: smoothest on any phone or computer. The city draws at 1x with one street light, fewer far-away people and cars, and no wind in the trees.',
-        off: 'Full: every detail your Graphics setting allows. Sharpness still eases off a little while frames run long, so the city does not freeze.',
-      } as const)[litePref()] + ' Edge smoothing changes after a reload.', 'muted'),
-      para('Driving keys', 'kicker'),
-      driveAlphaRow(),
-      para('How see-through the gas, brake, horn and stick are while you drive, so they cover less of the road.', 'muted'),
-      para('Map', 'kicker'),
-      maps,
-      para('Comfort', 'kicker'),
-      comfort,
-      para('Sound', 'kicker'),
-      soundRow,
-      para('Music starts with your first tap and city sound plays in the streets. Turn either off here.', 'muted'),
-      para('Voice chat', 'kicker'),
-      voiceBox,
-      para('Keyboard', 'kicker'),
-      para('WASD or arrows walk. Shift runs. Drag looks. Scroll zooms. E enters. Q and R turn your body. V switches first and third person in homes and places. M opens the map, H goes home, Enter chats, Esc closes this. On a phone, the camera key at the top right has the same moves.', 'muted'),
-      para('Notifications', 'kicker'),
-      notifyRow, schedule,
-      para('Account', 'kicker'),
-      accountRow,
-      para('Sign-in stays until you sign out or delete the account. Reset only clears game progress.', 'muted'),
-      reset,
-      para('Grind is in-game currency only. Nothing on-chain moves here.', 'muted'),
-      para('Support', 'kicker'),
-      support,
-      ...(NEAR_ENABLED ? [hunt, para('NEAR Hunt is the NEAR hackathon\'s community board. Upvotes and comments need a NEAR mainnet account.', 'muted')] : []),
-      button('About this city', 'ghost', () => open('about')),
-    ))
+    soundRow.classList.add('pref-sound')
+    notifyRow.classList.add('pref-alerts')
+    schedule.classList.add('pref-schedule')
+    accountRow.classList.add('pref-login')
+    const activeLabel = (group: HTMLElement) => group.querySelector('.primary')?.textContent ?? ''
+    const body = stack(
+      settingsRow('Theme', theme, 'quick'),
+      settingsRow('Language', languagePicker(), 'quick'),
+      settingsGroup('account', 'Account', [signedIn ? 'Signed in' : 'Guest'],
+        identity, nameError, provider, accountRow,
+        para('Sign-in stays until you sign out or delete the account. Reset only clears game progress.', 'muted'),
+        reset,
+        para('Grind is in-game currency only. Nothing on-chain moves here.', 'muted'),
+      ),
+      settingsGroup('city', 'GN time', [activeLabel(times), 'Map'],
+        settingsRow('GN time', times, 'four'),
+        para('Choose your GN time. The city stays open in all three.', 'muted'),
+        settingsRow('Map', maps),
+      ),
+      settingsGroup('graphics', 'Graphics', [activeLabel(graphics), 'Performance'],
+        settingsRow('Graphics', graphics, 'three'),
+        para(({
+          low: 'Low: fastest. Plain resolution, 3 street lights, no shadows or effects. Best for mid-range phones.',
+          medium: 'Medium: sharper, 4 street lights, soft effects. Shadows on computers.',
+          high: 'High: sharpest, every street light and glow, full shadows on computers.',
+        } as const)[save.graphics], 'muted'),
+        settingsRow('Performance', liteRow, 'three'),
+        para(({
+          auto: liteOn()
+            ? 'Auto chose Light for this device: the city draws at 1x with one street light, fewer far-away people and cars, and no wind in the trees, so it stays smooth.'
+            : 'Auto: full detail for this device. If frames run slow it holds a steady pace, then lowers Graphics a step, then switches to Light.',
+          on: 'Light: smoothest on any phone or computer. The city draws at 1x with one street light, fewer far-away people and cars, and no wind in the trees.',
+          off: 'Full: every detail your Graphics setting allows. Sharpness still eases off a little while frames run long, so the city does not freeze.',
+        } as const)[litePref()] + ' Edge smoothing changes after a reload.', 'muted'),
+      ),
+      settingsGroup('controls', 'Controls', ['Comfort', 'Driving keys'],
+        controlsSetting(),
+        para('Driving keys', 'kicker'),
+        driveAlphaRow(),
+        para('How see-through the gas, brake, horn and stick are while you drive, so they cover less of the road.', 'muted'),
+        settingsRow('Comfort', comfort),
+        para('Keyboard', 'kicker'),
+        para('WASD or arrows walk. Shift runs. Drag looks. Scroll zooms. E enters. Q and R turn your body. V switches first and third person in homes and places. M opens the map, H goes home, Enter chats, Esc closes this. On a phone, the camera key at the top right has the same moves.', 'muted'),
+      ),
+      settingsGroup('sound', 'Sound', ['Music', 'Tour with Zahra'],
+        soundRow,
+        para('Music starts with your first tap and city sound plays in the streets. Turn either off here.', 'muted'),
+      ),
+      settingsGroup('voice', 'Voice chat', ['Mic test'], voiceBox),
+      settingsGroup('alerts', 'Notifications', [notificationsOn() ? 'On' : 'Off'], notifyRow, schedule),
+      settingsGroup('support', 'Support', ['About this city'],
+        support,
+        ...(NEAR_ENABLED ? [hunt, para('NEAR Hunt is the NEAR hackathon\'s community board. Upvotes and comments need a NEAR mainnet account.', 'muted')] : []),
+        button('About this city', 'ghost', () => open('about')),
+      ),
+    )
+    body.classList.add('preferences')
+    const card = frame('Settings', body)
+    card.classList.add('glass-sheet', 'settings-glass')
+    return card
   }
 
   const renderSimple = (title: string, nodes: HTMLElement[]): HTMLElement => frame(title, stack(...nodes))
@@ -2089,7 +2098,7 @@ export function mountUi(
         return renderSimple('About', [
           para('Grind District is a Web3 life sim: one shared city where you learn crypto safely, practise with in-game money, and build a CV you can share.'),
           para('Learn', 'kicker'),
-          para('Zahra meets you at Campus and places you as a Normie or a Homie. Six topics take you from what the internet is, through scams and wallet safety, blockchain basics, layers and real uses, to the earning map and your career. Every course you pass is filed to your CV with a certificate, and certificates can be minted on Base or NEAR.'),
+          para('Zahra meets you at Campus and places you as a Normie or a Homie. Six topics take you from what the internet is, through scams and wallet safety, blockchain basics, layers and real uses, to the earning map and your career. Every course you pass is filed to your CV with a certificate, and a verified certificate can be minted on Base if you choose.'),
           para('Practise', 'kicker'),
           para('The trading screen has Spot, Perps, Convert, P2P and a DeFi desk for the major coins, tokens and memecoins. Prices are live from the market; trades use in-game money and no real order is ever placed. Take a job in Careers, do its task each day, and rise from Curious to Mentor.'),
           para('Live', 'kicker'),
@@ -2163,6 +2172,7 @@ export function mountUi(
 
   open = (panel: PanelId, extra?: OpenExtra) => {
     const previous = current
+    const restoreSettings = panel === 'settings' && previous === panel ? rememberSettings(sheet) : undefined
     if (previous !== panel) {
       const fromShop = previous === 'boutique' && (panel === 'gadgets' || panel === 'dealer' || panel === 'homes')
       showLiabilities = panel === 'boutique' && boutiqueReturn === 'liabilities'
@@ -2199,6 +2209,7 @@ export function mountUi(
       if (closeButton instanceof HTMLElement) closeButton.focus({ preventScroll: true })
     }
     sheet.scrollTop = 0
+    restoreSettings?.(drawn)
   }
 
   const copyText = async (text: string) => {

@@ -1346,6 +1346,12 @@
       "title": "One address for AI assistants",
       "body": "Open More → AI agents · MCP and copy the server address. Compatible assistants find the tools automatically. Lessons stay in the game.",
       "push": false
+    },
+    {
+      "id": "u1217-compact-city-settings",
+      "title": "Less scrolling in Settings",
+      "body": "Your theme and language are at the top. Tap a row for more controls. The menu now keeps your next step and a featured activity together, and Compare and Updates follow your theme.",
+      "push": false
     }
   ]
 }

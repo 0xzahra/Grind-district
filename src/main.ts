@@ -1467,10 +1467,13 @@ const apiAgents = createRemoteAgents(scene)
   // For You (forYou.ts): one idea at a time, picked from what this player does. Sits under the Needs card and is
   // filled each time the menu opens; it hides itself when it has nothing to say.
   startForYou()
+  const picks = document.createElement('section')
+  picks.className = 'cc-card cc-wide'; picks.id = 'cc-picks'
+  picks.setAttribute('aria-label', 'For you')
   const forYouCard = document.createElement('div')
-  forYouCard.className = 'cc-card cc-wide fy-card'; forYouCard.id = 'cc-foryou'; forYouCard.hidden = true
-  forYouCard.setAttribute('role', 'region')
-  document.getElementById('cc-needs')?.after(forYouCard)
+  forYouCard.id = 'cc-foryou'; forYouCard.hidden = true
+  picks.append(forYouCard)
+  document.getElementById('cc-needs')?.after(picks)
   // Menu keys that open a page straight away (not through a link or a panel) teach it too.
   const MENU_DID: Record<string, string> = { 'cc-radar': 'go:radar', 'nav-chains': 'go:chains', 'nav-hub': 'go:roles', 'nav-quiz': 'go:quiz', 'cc-quests': 'go:quests', 'cc-msg': 'go:messages', 'cc-career': 'go:career', 'nav-players': 'go:players' }
   nav.addEventListener('click', (e) => { const id = (e.target as HTMLElement | null)?.closest?.('button')?.id; const k = id ? MENU_DID[id] : undefined; if (k) observeYou(k) }, true)
@@ -1954,7 +1957,7 @@ const apiAgents = createRemoteAgents(scene)
   // same one never shows twice in a row (the last one is kept on this device). Hidden on the first city entry.
   {
     const FEATURES = [
-      { id: 'trade', title: 'Trading floor', sub: 'Practice trades with in-game dollars, never real money', go: 'place:Trading floor', icon: '<path d="M4 5v14h16M8 15l3.5-4 3 2.5L19 8"/>' },
+      { id: 'trade', title: 'Trading floor', sub: 'Practise with play money only', go: 'place:Trading floor', icon: '<path d="M4 5v14h16M8 15l3.5-4 3 2.5L19 8"/>' },
       { id: 'campus', title: 'Campus lessons', sub: 'One short lesson adds a certificate to your CV', go: 'panel:learn', icon: '<path d="M3 8.5 12 5l9 3.5-9 3.5-9-3.5Zm3 2.2V15c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.3"/>' },
       { id: 'beach', title: 'The beach', sub: 'Take the metro south to the sand and the sea', go: 'place:Beach', icon: '<circle cx="12" cy="8" r="3.2"/><path d="M3 17c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0M3 21c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0"/>' },
       { id: 'wardrobe', title: 'Wardrobe', sub: 'Everyday looks are free: try one on', go: 'panel:boutique', icon: '<path d="M6 7h12l-1 13H7L6 7Zm3 0a3 3 0 0 1 6 0"/>' },
@@ -1972,16 +1975,17 @@ const apiAgents = createRemoteAgents(scene)
       }
     } catch { /* private mode: the trading floor */ }
     const card = document.createElement('button')
-    card.type = 'button'; card.className = 'cc-card cc-wide cc-featured'; card.id = 'cc-featured'
+    card.type = 'button'; card.className = 'cc-featured'; card.id = 'cc-featured'
     card.dataset.feature = pick.id
+    card.dataset.destination = pick.go
     card.setAttribute('aria-label', `Featured: ${pick.title}. ${pick.sub}`)
     const icon = document.createElement('span'); icon.className = 'cc-circle cc-accent'
     icon.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${pick.icon}</svg>`
     const text = document.createElement('span'); text.className = 'cc-learn-text'
-    text.append(Object.assign(document.createElement('em'), { className: 'cc-feat-eyebrow', textContent: 'Featured this visit' }), Object.assign(document.createElement('strong'), { textContent: pick.title }), Object.assign(document.createElement('small'), { textContent: pick.sub }))
+    text.append(el('strong', pick.title), el('small', pick.sub))
     card.append(icon, text)
     card.addEventListener('click', () => { runStep(pick.go) })
-    streakCard.after(card)
+    picks.append(card)
   }
   must('#cc-career').addEventListener('click', openCareer)
   must('#cc-feed').addEventListener('click', openFeed)

@@ -22,7 +22,10 @@ html[data-ui=dark]{color-scheme:dark}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
 main{max-width:860px;margin:0 auto;padding:clamp(20px,5vw,50px) 16px 56px}
 nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:clamp(28px,6vw,64px)}
-nav a,.note a{color:var(--green);text-underline-offset:.2em}
+nav a,.note a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:7px 13px;font-size:14px;font-weight:650;text-decoration:none;background:var(--card);color:var(--green);border:1px solid var(--line);border-radius:999px}
+nav a:hover,.note a:hover,#theme-toggle:hover{border-color:var(--green)}
+.note a{font-size:13px}
+.note a svg{flex:none;width:16px;height:16px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 #theme-toggle{min-height:44px;padding:6px 13px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;font:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--green);outline-offset:3px}
 .kicker{margin:0 0 7px;color:var(--green);font-size:12px;font-weight:700;letter-spacing:.13em;text-transform:uppercase}
@@ -56,7 +59,6 @@ th{color:var(--mute);font-weight:500}
 .wrap{overflow-x:auto}
 .note{color:var(--mute);font-size:12px;margin-top:8px}
 .err{color:var(--red)}
-.note a{color:var(--green);text-underline-offset:.2em}
 </style>
 </head>
 <body>
@@ -66,7 +68,7 @@ th{color:var(--mute);font-weight:500}
 <p class="sub">All-time city totals. A learner has passed at least one course. Certificates can stay off-chain.</p></header>
 <div class="tiles" id="credentials" aria-live="polite">Loading certificate totals…</div>
 <p class="note" id="source"></p>
-<p class="note"><a href="https://basescan.org/address/0xBEC44b497b5D4696644A5ad581804476CB20808f">View the Base certificate contract</a></p>
+<p class="note"><a href="https://basescan.org/address/0xBEC44b497b5D4696644A5ad581804476CB20808f">View the Base certificate contract <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></p>
 <details id="funnel"><summary>First visits · 7, 14 or 30 days</summary>
 <h2>How far did new players get?</h2>
 <p class="sub">Choose a period. The all-time totals above stay the same.</p>

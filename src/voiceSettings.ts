@@ -30,7 +30,7 @@ export function voicePanel(toast: (t: string) => void): HTMLElement {
   }
   const paintLevel = () => {
     if (!test) return
-    if (!box.isConnected) { stopTest(); return } // the panel was closed
+    if (!box.isConnected || box.closest('details:not([open])')) { stopTest(); msg.textContent = ''; return } // the panel or its voice controls were closed
     const v = test.level()
     fill.style.width = `${Math.round(v * 100)}%`; meter.setAttribute('aria-valuenow', String(Math.round(v * 100)))
     raf = requestAnimationFrame(paintLevel)
