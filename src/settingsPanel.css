@@ -210,3 +210,25 @@
     #sheet .settings-glass { max-width:600px!important; align-self:center; border-radius:19px!important }
   }
 }
+
+/* Desktop Settings fits its tiles instead of inheriting the full-height
+   utility rail. Open sections retain the whole row and the sheet scrolls. */
+@layer cityPreferences {
+  @media (min-width:821px) and (hover:hover) and (pointer:fine) {
+    #sheet .sheet-card.settings-glass {
+      align-self:start;
+      width:min(760px,78vw)!important;
+      max-width:100%!important;
+      height:auto!important;
+      max-height:min(860px,calc(100dvh - 140px))!important;
+      overscroll-behavior:contain;
+    }
+    #sheet .settings-glass .sheet-head { inset-block-start:0!important }
+    #sheet .settings-glass .preferences {
+      grid-template-columns:repeat(2,minmax(0,1fr))!important;
+      column-gap:clamp(14px,2.2vw,24px)!important;
+      align-items:start;
+    }
+    #sheet .settings-glass .preferences > details[open] { grid-column:1/-1 }
+  }
+}
