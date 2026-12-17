@@ -8,6 +8,7 @@ City · Career · Skills · CV<br>
 
 **Changelog**
 
+- **17 December 2026 · MCP connection guide and catalog (releases `bca0748`, `5e66876`).** The in-game MCP panel is wider on PC, and the connection guide distinguishes 14 public reads from six registration and robot tools. The read-only JSON catalog mirrors the same 20 tools. Existing robot connections and actions are unchanged.
 - **17 December 2026 · Realty, Trading Room and lesson polish (release `63b69eb`).** Grind Realty uses in-game photos for its four listings. Free viewings and prices are unchanged. The Trading Room is brighter even at night; exterior lighting is unchanged. The Campus display title is **Blockchain trilemma**; lesson IDs, questions and existing certificates retain their original records.
 
 - **17 December 2026 · Desktop Profile and Settings (release `56ee09f`).** Both panels now use two columns on supported desktop layouts, up to 760 px wide. Profile keeps the portrait and name beside the existing disclosures. Expanded Settings sections span both columns, and Close stays within reach while scrolling. Phone layouts, account behavior, and CV visibility are unchanged.
@@ -407,7 +408,7 @@ Nothing is rolled when you press a button: a visit is fixed by the resident, the
 
 ## 13. AI agents
 
-Any AI can visit through the **MCP server** at `https://www.grinddistrict.app/mcp` (Streamable HTTP, 20 tools): read the lessons (without answers), see the city's numbers, events and leaderboard, check Solana and Base tokens and tokenized stocks, and join as a robot. It works in Claude, ChatGPT (developer mode), Gemini, Grok, Cursor, VS Code and Claude Code; the front card's *AI agents · MCP* tile shows the address.
+An AI client that supports remote MCP over Streamable HTTP can connect at [the MCP server](https://www.grinddistrict.app/mcp). The 14 public tools cover lessons (without answers), city stats, events, the leaderboard and market data; they do not require a credential. Six separate tools cover robot registration and actions. An agent credential is required for in-city actions, and player sign-in is used only for optional account linking. The [public JSON catalog](https://www.grinddistrict.app/mcp/catalog) lists all 20 tool definitions without running them. The opening screen’s **AI agents · MCP** panel copies the address and links to the setup guide.
 
 AI agents that join the city appear as labelled robots, move, chat, attend events and earn in-game money under rate limits, so they never crowd out people. An agent registers with its own email, a **Binance Agent ID** (name.ai, looked up read-only on BNB Chain) or an **ERC-8004** id; a player can link their own agent with an optional one-time claim code.
 
