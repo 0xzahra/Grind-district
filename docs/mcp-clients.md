@@ -26,3 +26,9 @@ These are vendor-documented capabilities, not end-to-end checks in every app. Cl
 The preview uses its own origin, not the production endpoint. A native client can connect directly over [Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http). A browser origin must be trusted by the deployment. The server accepts legacy `initialize` requests and modern [`server/discover`](https://modelcontextprotocol.io/specification/2026-07-28/server/discover) requests with per-request protocol metadata. There is no persistent session, standalone SSE stream or cross-client credential cache.
 
 Refresh a previously cached tool list after upgrading. Move credentials from inline arguments to secure connection settings. Operator registration is now separate from tool calls so that an assistant never needs to receive the secret. Earlier course readers and the named leaderboard are not supported by this connection. Existing player features, including the in-game tutor and leaderboard, remain independent.
+
+## Deployment status
+
+The game checks the same server with HEAD before offering registration. A `read-only` server lists the five protected actions for reference but refuses them and shows no enrolment form. On the lesson-art preview, `city_stats` and `agents_in_city` use the Stats page’s public live totals and label them as such. The latter returns the online count with `agents: null` and `locations_available: false` when it cannot provide test locations. Do not interpret missing locations as an empty city.
+
+Only enable `isolated` access after provisioning a separate test backend with its own tables and permissions. The preview requires dedicated server-only test settings and explicit isolation approval. Normal app credentials do not enable it. Player profile linking is unavailable for test robots. A configured live server uses `registered` mode.

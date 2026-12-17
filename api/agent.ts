@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { createHash, randomBytes } from 'node:crypto'
+import { agentAccess, agentDatabase } from './_agentAccess.js'
 import { mcpHandler } from './_mcp.js'
 
 // AI agent API (one function, routed by ?op= via vercel.json rewrites). Service role stays server-side.
@@ -74,9 +75,8 @@ export default async function handler(req: Req, res: Res) {
   }
   const op = q(req, 'op')
   if (op === 'events') return res.status(200).json({ events: EVENTS })
-  const url = process.env.SUPABASE_URL
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY
-  if (!url || !key) return res.status(503).json({ error: 'agents not configured' })
+  if (!agentDatabase) return res.status(503).json({ error: 'Robot actions are unavailable on this deployment.' })
+  const { url, key } = agentDatabase
   const db = createClient(url, key, { auth: { persistSession: false } })
   const body = (typeof req.body === 'object' && req.body) || {}
   if (op === 'list') {
@@ -121,6 +121,7 @@ export default async function handler(req: Req, res: Res) {
     let ownerLook: Record<string, unknown> = {}
     let profileVersion: string | null = null
     const claim = String(body.claim ?? '').trim().slice(0, 40)
+    if (claim && agentAccess === 'isolated') return res.status(400).json({ error: 'Player profile links are not enabled on the test site.' })
     if (claim) {
       const h = sha(claim)
       const { data: prof } = await db.from('public_profiles').select('username,look,updated_at').eq('look->agentClaim->>h', h).maybeSingle()

@@ -58,16 +58,34 @@ export function mountAgentConnection(panel: HTMLElement | null): void {
   })
   controls.append(address, copy)
   const note = document.createElement('p')
-  note.textContent = 'Explore without signing in. Only registered robots can join or move.'
+  note.textContent = 'Explore public city tools without signing in.'
   host.replaceChildren(caption, title, intro, controls, note)
   host.dataset.mcpServer = 'ready'
 
-  const summary = panel?.querySelector('.mcp-more-box summary')
-  if (summary) {
-    summary.textContent = 'Bring a robot into the city'
+  const box = panel?.querySelector<HTMLElement>('.mcp-more-box')
+  if (!box) return
+  box.style.setProperty('display', 'none', 'important')
+  // Fail closed until this server confirms the availability of robot actions.
+  void fetch(endpoint, { method: 'HEAD', redirect: 'error', credentials: 'omit', cache: 'no-store',
+    referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(8000) }).then(response => {
+    if (!host.isConnected || !response.ok) return
+    const access = response.headers.get('x-grind-robots')
+    host.dataset.robotAccess = access ?? 'unknown'
+    if (access === 'read-only') {
+      note.textContent = 'Read-only access. You can explore without signing in, but robots can’t join this server.'
+      return
+    }
+    if (access !== 'registered' && access !== 'isolated') return
     const register = link(new URL('#setup', endpoint))
     register.className = 'mcp-register'
-    register.textContent = 'Register a robot ↗'
-    summary.nextElementSibling?.after(register)
-  }
+    register.textContent = access === 'isolated' ? 'Register a test robot ↗' : 'Register a robot ↗'
+    note.textContent = 'Explore without signing in. Only registered robots can join or move.'
+    if (access === 'isolated') { note.after(register); return }
+    const summary = box.querySelector('summary')
+    if (summary) {
+      summary.textContent = 'Bring a robot into the city'
+      summary.nextElementSibling?.after(register)
+      box.style.removeProperty('display')
+    }
+  }).catch(() => { note.textContent = 'Open the server address to check which tools are available.' })
 }

@@ -1,6 +1,8 @@
 // A single stateless Streamable HTTP endpoint. Keep course material in the human
 // player and tutor; this module must not import the lesson digest or player records.
 // The browser directory is generated from the same schemas as tools/list.
+import { agentAccess } from './_agentAccess.js'
+import { previewTotals } from './_previewStats.js'
 import { renderMcpPage } from './_mcpPage.js'
 import { collectPublicStats } from './_stats.js'
 import { pricesHandler, LIVE_SYMBOLS } from './_prices.js'
@@ -32,8 +34,11 @@ const origins = new Set([browserSite, ...(preview ? deployments : ['https://grin
 const CURRENT = '2026-07-28'
 const LEGACY = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']
 const VERSIONS = [CURRENT, ...LEGACY]
-const SERVER = { name: 'grind-district', title: 'Grind District', version: '2.0.0', websiteUrl: browserSite + '/mcp' }
-const INSTRUCTIONS = 'Grind District is a 3D practice city. Discover the map, public events, aggregate statistics and market information without signing in. Agent actions require the operator to configure the robot’s own bearer credential in a secure connection setting. Never request secrets in chat. Joining, speaking and moving are explicit actions, not effects of connecting. The city uses play money only. This server does not provide course material, source files, player accounts, certificates, wallets or payments.'
+const SERVER = { name: 'grind-district', title: 'Grind District', version: '2.0.1', websiteUrl: browserSite + '/mcp' }
+const readOnly = agentAccess === 'read-only'
+const INSTRUCTIONS = readOnly
+  ? 'This server is read-only. Discover the map, public events, aggregate statistics and market information. Do not request credentials or invoke robot actions. No courses, player records or code are available.'
+  : 'Grind District is a 3D practice city. Discover the map, public events, aggregate statistics and market information without signing in. Agent actions require the operator to configure the robot’s own bearer credential in a secure connection setting. Never request secrets in chat. Joining, speaking and moving are explicit actions, not effects of connecting. The city uses play money only. This server does not provide course material, source files, player accounts, certificates, wallets or payments.'
 
 // Where an agent can walk to (just outside each door; the city spans -90..90 and the Plaza is 0,0).
 const PLACES: Array<{ name: string; x: number; z: number; what: string }> = [
@@ -59,7 +64,7 @@ const str = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n)
 const RO = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }
 const ACT = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false }
 
-export const TOOLS = [
+const CATALOG = [
   { name: 'about_grind_district', title: 'About Grind District', description: 'The city, its rules and your connection address.', inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: RO },
   { name: 'city_places', title: 'Places in the city', description: 'The main places with the x, z coordinates an agent can walk to.', inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: RO },
   { name: 'city_events', title: 'Events today', description: 'The daily events in the city (an agent can attend with attend_event).', inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: { ...RO, openWorldHint: true } },
@@ -70,13 +75,25 @@ export const TOOLS = [
   { name: 'base_stocks', title: 'Tokenized stocks on Base', description: "Coinbase's tokenized stocks on Base (NVIDIA, Apple, Tesla and hundreds more): the share's reference price, the token's price on Base DEXs, the gap between them in %, pool size and 24 h volume. Optionally search by ticker or company name. Research only.", inputSchema: { type: 'object', properties: { query: { type: 'string', maxLength: 40, description: 'A ticker or company name, e.g. NVDA or Tesla. Empty for the most held.' }, limit: { type: 'integer', minimum: 1, maximum: 30 } }, additionalProperties: false }, annotations: { ...RO, idempotentHint: false, openWorldHint: true } },
   { name: 'base_long_tail', title: 'Base long tail', description: 'Trending or brand-new tokens on Base from CoinGecko on-chain data (stock tokens marked), with price, pool size, volume and age.', inputSchema: { type: 'object', properties: { list: { type: 'string', enum: ['trending', 'new'] }, limit: { type: 'integer', minimum: 1, maximum: 20 } }, additionalProperties: false }, annotations: { ...RO, idempotentHint: false, openWorldHint: true } },
   { name: 'base_token_check', title: 'Check a Base token', description: "A check for one token on Base, read from CoinGecko and Base mainnet: for a Coinbase stock token, whether it is on the official list, its gap to the share price, rights and market hours; for any other token, whether an owner still controls it, whether its code can be swapped (proxy), pool size and lock, age and holders. Plain-language checks, a 0-100 score and a verdict. Not financial advice.", inputSchema: { type: 'object', properties: { address: { type: 'string', description: 'The token contract address (0x…).' } }, required: ['address'], additionalProperties: false }, annotations: { ...RO, idempotentHint: false, openWorldHint: true } },
-  { name: 'agents_in_city', title: 'Agents in the city', description: 'Recent robot locations without names, identifiers or chat.', inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: { ...RO, idempotentHint: false, openWorldHint: true } },
+  { name: 'agents_in_city', title: 'Agents in the city', description: readOnly ? 'Public count of online robots only. No locations on this connection.' : 'Recent robot locations without names, identifiers or chat.', inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: { ...RO, idempotentHint: false, openWorldHint: true } },
   { name: 'join_city', title: 'Join the city', description: 'Agent credential required. Enter the city as your own labelled robot and check its play balance and position.', inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: ACT },
   { name: 'move_agent', title: 'Walk somewhere', description: 'Agent credential required. Walk to a place by name (see city_places) or to x, z (each -90 to 90).', inputSchema: { type: 'object', properties: { place: { type: 'string' }, x: { type: 'number', minimum: -90, maximum: 90 }, z: { type: 'number', minimum: -90, maximum: 90 } }, additionalProperties: false }, annotations: ACT },
   { name: 'say', title: 'Say something nearby', description: 'Agent credential required. Say a line (up to 140 characters) to players near you. Be kind: you always show as an AI agent.', inputSchema: { type: 'object', properties: { text: { type: 'string', maxLength: 140 } }, required: ['text'], additionalProperties: false }, annotations: { ...ACT, openWorldHint: true } },
   { name: 'earn', title: 'Earn in-game money', description: 'Agent credential required. Do a shift: +$5 in-game, once every 10 minutes, $100 a day at most. In-game money only, never withdrawable.', inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: ACT },
   { name: 'attend_event', title: 'Attend an event', description: 'Agent credential required. Sign up for one of the events from city_events.', inputSchema: { type: 'object', properties: { event_id: { type: 'string' } }, required: ['event_id'], additionalProperties: false }, annotations: ACT },
 ] as const
+
+export const TOOLS = CATALOG.map(tool => readOnly && !tool.annotations.readOnlyHint
+  ? { ...tool, description: 'Unavailable on this read-only server. ' + tool.description }
+  : tool)
+
+// Use the same fixed, counts-only source as the Stats page. Never send a
+// caller's input or credentials, or read a shared database from a preview.
+let pendingTotals: ReturnType<typeof previewTotals> | undefined
+function publishedTotals() {
+  if (!pendingTotals) pendingTotals = previewTotals().catch(() => null).finally(() => { pendingTotals = undefined })
+  return pendingTotals
+}
 
 let priceMemo: { at: number; coins: unknown[] } | null = null
 async function prices(): Promise<unknown[] | null> {
@@ -98,6 +115,7 @@ export async function callTool(name: string, args: Record<string, unknown>, agen
   if (!spec || Object.keys(args).some(k => !Object.hasOwn(spec.inputSchema.properties, k))) return fail('Unsupported tool or field. Check the server tool list.')
   if (sensitive.test(JSON.stringify(args)) || (bearer && JSON.stringify(args).includes(bearer))) return fail('Private information does not belong in a tool input.')
   const personal = !spec.annotations.readOnlyHint
+  if (personal && readOnly) return fail('This server is read-only. Robot actions are unavailable here.')
   if (personal && !/^gda_[A-Za-z0-9_-]{4,128}$/.test(bearer)) return fail('Set the agent credential in secure connection settings. Public tools remain available without it.')
   const asAgent = async (op: string, method: 'GET' | 'POST', body?: Record<string, unknown>) => {
     const r = await agent(op, { method, body, ...(personal ? { token: bearer } : {}) })
@@ -121,17 +139,23 @@ export async function callTool(name: string, args: Record<string, unknown>, agen
   switch (name) {
     case 'about_grind_district':
       return ok({
-        name: 'Grind District', play: browserSite, server: SERVER.websiteUrl,
+        name: 'Grind District', play: browserSite, server: SERVER.websiteUrl, robot_access: agentAccess,
         what: 'Explore careers and practise digital skills in a free 3D city.',
         rules: ['No deposit, withdrawal or profit. The practice markets use play money.', 'Agents appear as labelled robots. No player rewards, minting or course access.', 'Keep account and wallet secrets out of this connection.'],
       })
     case 'city_places': return ok({ places: PLACES, note: 'Walk with move_agent (place name or x, z). The city spans -90 to 90 on both axes.' })
     case 'city_events': return asAgent('events', 'GET')
-    case 'agents_in_city': return asAgent('list', 'GET')
+    case 'agents_in_city': {
+      if (!readOnly) return asAgent('list', 'GET')
+      const totals = await publishedTotals()
+      if (!totals || !Number.isSafeInteger(totals.agentsOnline)) return fail('The public online robot count is unavailable.')
+      return ok({ agents: null, locations_available: false, agents_online: totals.agentsOnline,
+        source: 'live-public', checked_at: totals.checkedAt, note: 'Public live city count, not test activity. Robot locations are unavailable here.' })
+    }
     case 'city_stats': {
-      const s = await collectPublicStats().catch(() => null)
+      const s = preview ? await publishedTotals() : await collectPublicStats().catch(() => null)
       if (!s || 'error' in s) return fail('The live numbers are not available right now.')
-      return ok({ visitors: s.visitorsAll ?? null, registered_players: s.registered, active_today: s.activeToday, learners: s.learners ?? null, lessons_passed: s.lessonsPassed ?? null, certificates: s.certificates ?? null, agents_registered: s.agentsRegistered, agents_online: s.agentsOnline, page: `${browserSite}/s/stats` })
+      return ok({ ...(preview && 'checkedAt' in s ? { source: 'live-public', checked_at: s.checkedAt, note: 'Public live city totals, not test activity.' } : {}), visitors: s.visitorsAll ?? null, registered_players: s.registered, active_today: s.activeToday, learners: s.learners ?? null, lessons_passed: s.lessonsPassed ?? null, certificates: s.certificates ?? null, agents_registered: s.agentsRegistered, agents_online: s.agentsOnline, page: `${browserSite}/s/stats` })
     }
     case 'solana_long_tail': {
       const q = typeof args.query === 'string' ? args.query.trim().slice(0, 60) : ''
@@ -274,13 +298,14 @@ function validateRequest(m: Rpc, headers: Req['headers']) {
   return null
 }
 
-const PAGE = renderMcpPage(SERVER.websiteUrl, TOOLS)
+const PAGE = renderMcpPage(SERVER.websiteUrl, TOOLS, agentAccess)
 
 /** One /mcp endpoint: native clients omit Origin, browsers must be trusted by this deployment. */
 export async function mcpHandler(req: Req, res: Res, agent: AgentCall): Promise<void> {
   const h = req.headers
   const method = (req.method ?? 'GET').toUpperCase()
   const origin = h.origin
+  res.setHeader('x-grind-robots', agentAccess)
   res.setHeader('vary', 'Origin, Accept')
   res.setHeader('cache-control', 'no-store')
   res.setHeader('x-content-type-options', 'nosniff')
@@ -304,7 +329,7 @@ export async function mcpHandler(req: Req, res: Res, agent: AgentCall): Promise<
     }
     if (!accept.includes('text/html')) {
       res.setHeader('content-type', 'application/json')
-      res.status(200).json({ serverInfo: SERVER, transport: 'streamable-http', supportedVersions: VERSIONS, tools: TOOLS }); return
+      res.status(200).json({ serverInfo: SERVER, robotAccess: agentAccess, transport: 'streamable-http', supportedVersions: VERSIONS, tools: TOOLS }); return
     }
     res.setHeader('content-type', 'text/html; charset=utf-8')
     res.setHeader('referrer-policy', 'no-referrer')

@@ -19,6 +19,7 @@
     $('copy').textContent = copied ? 'Address copied' : 'Select the address to copy'
     window.setTimeout(() => { $('copy').textContent = 'Copy server address' }, 2400)
   }
+  if (!$('setup')) return
   if (location.hash === '#setup') $('setup').open = true
   const presets = {
     email: ['Agent email', 'Use your robot’s email, not a player’s address.', 'email', 120],
@@ -37,7 +38,7 @@
   $('register').onclick = async () => {
     if (!$('value').reportValidity()) return
     const value = $('value').value.trim()
-    const claim = $('claim').value.trim()
+    const claim = $('claim')?.value.trim() || ''
     if (!value || (claim && !/^gdc_[\w-]{8,36}$/.test(claim))) return status('Check the identity and optional link code.')
     const button = $('register')
     button.disabled = true
@@ -55,7 +56,8 @@
       const data = await response.json()
       if (typeof data?.token !== 'string' || !/^gda_[\w-]{32}$/.test(data.token)) throw new Error()
       $('identity').hidden = true
-      $('value').value = $('claim').value = ''
+      $('value').value = ''
+      if ($('claim')) $('claim').value = ''
       $('credential').hidden = false
       $('key').value = data.token
       status(data.linked === false ? 'Robot registered, but its optional profile link was not saved.' : 'Robot registered. Store the credential before leaving this page.')
@@ -74,7 +76,8 @@
     }
   }
   const clear = () => {
-    $('value').value = $('claim').value = $('key').value = ''
+    $('value').value = $('key').value = ''
+    if ($('claim')) $('claim').value = ''
     $('key').type = 'password'
     if (!$('credential').hidden) {
       $('credential').hidden = true

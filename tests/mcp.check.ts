@@ -79,4 +79,11 @@ const origin = new URL((init.serverInfo as {websiteUrl:string}).websiteUrl).orig
 const preflight = await request('OPTIONS', undefined, { origin })
 check(preflight.status === 204 && preflight.headers['access-control-allow-origin'] === origin, 'browser preflight')
 check((await request('OPTIONS', undefined, { origin: 'null' })).status === 403, 'invalid origin refused')
+if (html.headers['x-grind-robots'] === 'read-only') {
+  check(!String(html.data).includes('id="setup"'), 'no registration on a read-only deployment')
+  check(!String(html.data).includes('id="key"'), 'no private credential input')
+  check(TOOLS.filter(t => !t.annotations.readOnlyHint).every(t => t.description.startsWith('Unavailable')), 'protected tools explicitly marked offline')
+  const about = result(await post('tools/call', { name: 'about_grind_district' }))
+  check(JSON.stringify(about).includes('read-only'), 'status reflected in public information')
+}
 console.log('mcp: ' + passed + ' passed, 0 failed')
