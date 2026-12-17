@@ -43,30 +43,71 @@ export function repricePool(units: number, price: number) {
   return { initial, floor, updated, filled: updated.out >= floor }
 }
 
-type Replay = { line: string; explanation: string; trace: string }
+// Quantum is an optional explanation of this device's arithmetic. Both
+// execution paths use the same fictional entry, target and number of units.
+// No prediction, network request, real transaction or change in eligibility.
+type Breakdown = {
+  headline: string
+  rows: [label: string, amount: string][]
+  reason: string
+  comparison: string
+}
+type Replay = { line: string; explanation: string; trace: string; breakdown?: Breakdown }
 
 function exitReplay({ units: n, control }: Attempt, option: Variant): Replay {
   const entry = 50, target = entry - (control ? 2 : 5)
+  const price = target - (option === 1 ? 3 : 0)
+  const { remaining, proceeds, fills } = walkBids(n, price)
+  const sold = n - remaining, onFills = sold * entry - proceeds
+  const { initial, floor, updated, filled } = repricePool(n, target)
   if (option === 2) {
-    const { initial, floor, updated, filled } = repricePool(n, target)
     const loss = entry * n - updated.out
+    const impact = target * n - updated.feeUsd - updated.out
     return {
       line: filled ? money(loss) + ' simulated loss' : 'Swap blocked · no fill',
       explanation: 'A smaller pool offers ' + money(updated.out) + ' instead of ' + money(initial.out) +
         '. The minimum is ' + money(floor) + '. ' + (filled ? budget(loss) : 'All units stay open.'),
-      trace: n + ' × $' + entry + ' entry · $' + target + ' pool price · depth $50k → $20k · fee ' + money(updated.feeUsd) +
+      trace: n + ' × $' + entry + ' entry · $' + target + ' pool price · depth $50k → $20k · quoted fee ' + money(updated.feeUsd) +
         ' · price impact ' + (updated.impact * 100).toFixed(2) + '% · minimum 99% of initial quote · no gas',
+      breakdown: {
+        headline: filled ? 'The whole swap clears' : 'The minimum stops the swap',
+        rows: [
+          ['Original pool quote', money(initial.out)],
+          ['Minimum (99%)', money(floor)],
+          ['Smaller pool quote', money(updated.out)],
+          [filled ? 'Above minimum' : 'Below minimum', money(Math.abs(updated.out - floor))],
+        ],
+        reason: 'The flat estimate is replaced by a ' + money(updated.feeUsd) + ' fee and ' + money(impact) +
+          ' of price impact in the quote. ' + (filled
+            ? 'The 1% limit protects the quoted output, not the $10 loss budget.'
+            : 'Nothing sells. The quoted fee is not charged. This example excludes gas.'),
+        comparison: 'With the same exit target, the spot book fills ' + sold + '/' + n +
+          '. A book can fill in parts. This pool accepts the entire swap or none of it.',
+      },
     }
   }
-  const price = target - (option === 1 ? 3 : 0)
-  const { remaining, proceeds, fills } = walkBids(n, price)
-  const sold = n - remaining, loss = sold * entry - proceeds
+  const expected = sold * (entry - target)
+  const gap = sold * (target - price), depth = sold * price - proceeds
   return {
-    line: sold + '/' + n + ' sold · ' + money(loss) + ' loss on fills',
+    line: sold + '/' + n + ' sold · ' + money(onFills) + ' loss on fills',
     explanation: 'Buyers take up to two units at each price. The average is ' + money(proceeds / sold) +
-      ' per unit. ' + (remaining ? remaining + ' still open. The final loss is unknown.' : budget(loss)),
+      ' per unit. ' + (remaining ? remaining + ' still open. The final loss is unknown.' : budget(onFills)),
     trace: 'Entry $' + entry + ' · exit target $' + target + (option === 1 ? ' · $3 gap' : '') +
       ' · ' + fills.join(' + ') + ' = ' + money(proceeds) + ' · no fee',
+    breakdown: {
+      headline: remaining ? 'Only part of the order sold' : onFills > 10 ? 'Over the $10 limit' : onFills === 10 ? 'Exactly at the $10 limit' : 'Inside the $10 limit',
+      rows: [
+        ['Planned loss on ' + sold + (sold === 1 ? ' unit' : ' units'), money(expected)],
+        ['Gap below target', money(gap)],
+        ['Lower bids', money(depth)],
+        ['Loss on fills', money(onFills)],
+      ],
+      reason: (gap ? 'The first bid is $3 below the exit target.' : 'The first bid matches the exit target.') +
+        (depth ? ' After two units, the next buyers pay less.' : ' The first buyer takes the whole order.') +
+        (remaining ? ' Unsold units are not included in this loss.' : ''),
+      comparison: 'At the original target, the smaller pool ' + (filled ? 'fills the whole swap.' : 'rejects the whole swap.') +
+        ' It compares one quote against a minimum instead of filling each bid separately.',
+    },
   }
 }
 

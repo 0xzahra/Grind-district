@@ -122,4 +122,6 @@ export const regional: [string, string, string, string][] = [
   ['Product', 'Ngwaahịa', 'Ko peewnaa', 'Bidhaa'],
   ['Developer', 'Onye na-ede koodu', 'Binduɗo kod', 'Msanidi programu'],
   ['Shorten the week', 'Belata oge ọrụ izu a', 'Ustu sahaa golle e yontere', 'Punguza muda wa kazi wiki hii'],
+  ['Quantum · What changed?', 'Quantum · Gịnị gbanwere?', 'Quantum · Ko honɗun wayli?', 'Quantum · Nini kilibadilika?'],
+  ['Local rules · Play money · No forecasts', 'Iwu dị n’ekwentị · Ego egwuregwu · Enweghị amụma', 'Sariyaaji e kaɓirgol · Ceede fijaaku · Alaa wiide ko warata', 'Hesabu kwenye kifaa · Pesa za mchezo · Hakuna utabiri'],
 ]

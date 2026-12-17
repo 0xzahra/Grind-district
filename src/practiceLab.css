@@ -155,6 +155,16 @@ dialog.gd-lab::backdrop{background:#02100ec7}
 .gd-lab-meter:before,.gd-lab-meter:after{content:'';display:block;position:absolute}
 .gd-lab-meter:before{width:var(--fill);height:100%;border-radius:4px;background:var(--accent);inset-inline-start:0}
 .gd-lab-meter:after{width:2px;height:11px;inset-inline-start:var(--target);margin-inline-start:-1px;top:-4px;background:var(--gold)}
+.gd-lab .gd-workshop-open{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:transparent;border:0;border-block:1px solid var(--line);border-radius:0;
+  margin:6px 0 10px;padding:9px 0;text-align:start;color:var(--accent);font-size:14px;
+}
+.gd-lab .gd-workshop-open:after{
+  content:'';flex:none;margin-inline-end:5px;width:7px;height:7px;
+  border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);
+}
+.gd-lab .gd-workshop-open:dir(rtl):after{transform:rotate(135deg)}
 .gd-lab .gd-lab-body aside>p{
   font-size:14px;margin:0 0 12px;color:var(--muted);
 }

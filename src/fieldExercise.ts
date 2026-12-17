@@ -31,11 +31,31 @@ export function fieldExercise(id: Practical, expanded: boolean) {
   outcome.setAttribute('aria-live', 'polite')
   outcome.setAttribute('aria-atomic', 'true')
   outcome.append(line, cells, detail, trace)
+  const why = id === 'risk' ? node('details', '', 'gd-quantum') : null
+  const analysis = why && node('div')
+  if (why && analysis) {
+    analysis.setAttribute('aria-live', 'polite')
+    analysis.setAttribute('aria-atomic', 'true')
+    why.append(node('summary', 'Quantum · What changed?'), node('small', 'Local rules · Play money · No forecasts'), analysis)
+  }
   let chosen: Variant = 0, plan: Attempt = { units: 1, control: false }, tech = false
   let changed = false
   const draw = () => {
     const original = experiment(id, plan, chosen)
-    const x = changed ? replay(id, plan, chosen) : original
+    const trial = changed ? replay(id, plan, chosen) : null
+    const x = trial ?? original
+    if (why && analysis) {
+      const report = trial?.breakdown
+      why.hidden = !report
+      if (!report) {
+        why.open = false
+        analysis.replaceChildren()
+      } else {
+        const amounts = node('dl')
+        for (const [key, amount] of report.rows) amounts.append(node('dt', key), node('dd', amount))
+        analysis.replaceChildren(node('strong', report.headline), amounts, node('p', report.reason), node('p', report.comparison))
+      }
+    }
     change.textContent = changed ? 'Restore first case' : replayActions[id]
     intro.textContent = tech ? project.technical : project.plain
     line.textContent = x.line
@@ -52,6 +72,7 @@ export function fieldExercise(id: Practical, expanded: boolean) {
     tabs.append(key)
   })
   box.append(title, node('p', 'Optional exercise · Your plan stays unchanged', 'gd-field-note'), intro, node('small', project.action), tabs, change, outcome)
+  if (why) { why.hidden = true; box.append(why) }
   return { box, refresh(a: Attempt, technical: boolean) { plan = a; tech = technical; draw() } }
 }
 

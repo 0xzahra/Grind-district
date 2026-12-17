@@ -1,5 +1,6 @@
 import { studyFrame } from './studyFrame.ts'
 import { lessonActions } from './lessonActions.ts'
+import { addWorkshop } from './workshopButton.ts'
 import { nextLesson, nextLessonLink } from './lessonSequence.ts'
 import { clipPlayback } from './clipPlayback.ts'
 import { practiceLinks } from './lessonLinks.ts'
@@ -70,6 +71,7 @@ export function studio(f:Film,o:Options){
   if(o.junior&&missing<0)panel.append(node('strong','','★ Stop complete'))
   if(o.onward)panel.append(btn(o.junior?'Next stop ↑':'Next lesson ↑',o.onward,'st-go'))
   if(o.certificate)panel.append(btn('View certificate',()=>exit(o.certificate!),'st-go'))
+  if(!o.junior)addWorkshop(panel,f.id,pause)
   if(o.finish)panel.append(btn('Your path',o.back))
   panel.append(btn('Replay lesson',()=>{picks.fill(-1);skipped.clear();retryOnly=false;paint(0)}))
   root.append(panel);social()
@@ -147,6 +149,7 @@ export function studio(f:Film,o:Options){
    links.ontoggle=()=>{if(links.open)pause()}
    foot.append(links)
   }
+  if(!o.junior)addWorkshop(foot,f.id,pause)
   if(o.group)foot.append(btn('Group',()=>exit(()=>o.group!(()=>paint(i)))))
   if(o.onward&&!o.junior)foot.append(btn('Next lesson',()=>exit(o.onward!)))
   if(!o.finish&&i===f.beats.length-1)root.append(nextLessonLink(f.id))
