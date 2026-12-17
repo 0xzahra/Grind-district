@@ -42,6 +42,9 @@ const DOOR_Z: Partial<Record<RoomId, number>> = { house: -2.2, lounge: -3, confe
 const SIZE: Record<RoomId, { w: number; d: number }> = { house: { w: 20, d: 15 }, gym: { w: 15, d: 11 }, boutique: { w: 12, d: 9 }, mosque: { w: 16, d: 12 }, trading: { w: 18, d: 13 }, campus: { w: 40, d: 30 }, studio: { w: 14, d: 10 }, conference: { w: 40, d: 32 }, lounge: { w: 16, d: 18 }, mcgrind: { w: 20, d: 16 }, market: { w: 36, d: 26 }, bank: { w: 22, d: 16 }, barakah: { w: 20, d: 18 }, wellness: { w: 18, d: 14 } }
 // The two great halls (Campus lecture hall, conference centre): tall, wide and full of people.
 const HALL = new Set<RoomId>(['campus', 'conference', 'market', 'bank', 'barakah', 'wellness'])
+// Charcoal desks and walls need a broad work light, not more post-processing or another light.
+const ROOM_TINT = { lamp: 0xffd29a, sky: 0xfff3e2, bounce: 0x5a4636 }
+const TRADING_LIGHT = { lamp: 0xfff1e2, sky: 0xf2f7ff, bounce: 0xa6adb5, env: 0.3, key: 16, fill: 1.1 }
 /** How many people fill a hall: fewer on Low and in Light performance, a full house on High. */
 const crowdCap = () => { const g = getSave().graphics; return liteOn() || g === 'low' ? 36 : g === 'medium' ? 80 : 160 }
 // Street side: building centre and door hotspot id.
@@ -80,11 +83,13 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
   window.setInterval(() => { if (inside === 'trading' && !document.hidden) repaintWalls?.() }, 30_000)
   const built = new Map<RoomId, { group: THREE.Group; obstacles: Obstacle[]; uses: Use[]; floor?: Floor | null; tick?: ((dt: number) => void) | null }>()
   let housePool: { x0: number; x1: number; z0: number; z1: number } | null = null
-  const lamp = new THREE.PointLight(0xffd29a, 0, 18, 1.6)
+  const lamp = new THREE.PointLight(ROOM_TINT.lamp, 0, 18, 1.6)
+  lamp.name = 'Interior ceiling lamp'
   lamp.position.set(0, -50, 0)
   scene.add(lamp)
   // Indoors always reads clearly: soft room fill independent of the street's time of day.
-  const roomFill = new THREE.HemisphereLight(0xfff3e2, 0x5a4636, 0)
+  const roomFill = new THREE.HemisphereLight(ROOM_TINT.sky, ROOM_TINT.bounce, 0)
+  roomFill.name = 'Interior fill'
   roomFill.position.set(0, -50, 0)
   scene.add(roomFill)
   let inside: RoomId | null = null
@@ -1015,6 +1020,7 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
   const asButton = (u: Use) => { let b = buttons.get(u); if (!b) { b = { ...u, use: u.exit ? undefined : u.run }; buttons.set(u, b) } return b }
   return {
     get inside() { return inside },
+    get reflectionOverride() { return inside === 'trading' ? TRADING_LIGHT.env : undefined },
     /** The water's surface height when (x, z) is in the home's indoor pool, else null. */
     waterY(x: number, z: number): number | null {
       const p = housePool
@@ -1052,11 +1058,16 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
       if (scene.fog instanceof THREE.FogExp2) scene.fog.density = 0
       else if (scene.fog) { savedFog = scene.fog; scene.fog = null }
       savedEnv = scene.environmentIntensity
-      scene.environmentIntensity = Math.min(savedEnv, 0.18)
-      // Softer indoor light: previous values (~25 on campus) washed rooms to stark white.
-      lamp.intensity = id === 'house' ? 5.5 * (0.18 + 0.82 * houseLight) : 7.5 + SIZE[id].w * 0.28
+      const work = id === 'trading' ? TRADING_LIGHT : null
+      scene.environmentIntensity = work?.env ?? Math.min(savedEnv, 0.18)
+      // Keep aisles, desks and the exit readable while leaving monitor art and dark finishes intact.
+      // Reuse the two lights already on the scene; no extra shadows, passes or geometry on mobile.
+      lamp.color.setHex(work?.lamp ?? ROOM_TINT.lamp)
+      roomFill.color.setHex(work?.sky ?? ROOM_TINT.sky)
+      roomFill.groundColor.setHex(work?.bounce ?? ROOM_TINT.bounce)
+      lamp.intensity = work?.key ?? (id === 'house' ? 5.5 * (0.18 + 0.82 * houseLight) : 7.5 + SIZE[id].w * 0.28)
       lamp.distance = Math.max(16, SIZE[id].w * 1.15)
-      roomFill.intensity = id === 'house' ? 0.22 * (0.4 + 0.6 * houseLight) : HALL.has(id) ? 0.42 : 0.28
+      roomFill.intensity = work?.fill ?? (id === 'house' ? 0.22 * (0.4 + 0.6 * houseLight) : HALL.has(id) ? 0.42 : 0.28)
       if (id === 'house' && cvTex) { paintDesktop((cvTex.image as HTMLCanvasElement).getContext('2d')!, 512, 320); cvTex.needsUpdate = true }
       // Home: spawn a few steps in, facing the rooms (camera behind, toward the door), so the view opens on the interior.
       if (id === 'house') return { x: o.x - SIZE[id].w / 2 + 3.2, z: o.z + DOOR_Z.house!, yaw: Math.PI / 2 }
@@ -1067,6 +1078,9 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
       inside = null
       lamp.intensity = 0
       roomFill.intensity = 0
+      lamp.color.setHex(ROOM_TINT.lamp)
+      roomFill.color.setHex(ROOM_TINT.sky)
+      roomFill.groundColor.setHex(ROOM_TINT.bounce)
       if (savedFog) { scene.fog = savedFog; savedFog = null }
       scene.environmentIntensity = savedEnv
       lamp.position.set(0, -50, 0)

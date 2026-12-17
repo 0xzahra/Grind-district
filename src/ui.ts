@@ -30,6 +30,7 @@ import { step as journeyStep } from './journey.ts'
 import { getAddress } from 'viem'
 import { COURSES, cafeBoard } from './courses.ts'
 import { renderLearnHome } from './learnUi.ts'
+import { lessonDisplayTitle } from './lessonDisplayTitle.ts'
 import { filmFor } from './studio.ts'
 import { studio } from './studioPlayer.ts'
 import { courseVisual } from './courseArt.ts'
@@ -841,7 +842,7 @@ export function mountUi(
         return
       }
       const lock = lockReason(id)
-      if (lock) { const w = worldOf(id); body.replaceChildren(stack(button('← Your topics', 'ghost', showList), courseVisual(id), para(SKILL_META[id].title, 'kicker'), para(`🔒 ${lock}.${w ? ` This mission is in ${w.title}.` : ''}`))); return }
+      if (lock) { const w = worldOf(id); body.replaceChildren(stack(button('← Your topics', 'ghost', showList), courseVisual(id), para(lessonDisplayTitle(id), 'kicker'), para(`🔒 ${lock}.${w ? ` This mission is in ${w.title}.` : ''}`))); return }
       const save = getSave()
       const passed = save.skills[id]?.passed
       const film = filmFor(id)
@@ -861,7 +862,7 @@ export function mountUi(
       }
       const player = studio(film, {
         back: showList, leave: close,
-        ask: askZahraKey(id, SKILL_META[id].title),
+        ask: askZahraKey(id, film.title),
         certificate: passed ? () => void openCertificate(id) : undefined,
         onward: passed ? () => { const next = nextMission(); if (next && next !== id) showCourse(next); else showList() } : undefined,
         track: (i, checking) => {
@@ -1751,8 +1752,11 @@ export function mountUi(
       }
       case 'wellness':
         return renderSimple('Wellness house', wellnessNodes({ para, button, go: (p) => open(p) }))
-      case 'homes':
-        return renderSimple('Grind Realty', [...homesNodes({ para, button, finish: (m) => finish(m), reopen: () => open('homes') })])
+      case 'homes': {
+        const realty = renderSimple('Grind Realty', homesNodes({ para, button, finish: (m) => finish(m), reopen: () => open('homes') }))
+        realty.classList.add('realty-sheet')
+        return realty
+      }
       case 'market':
         return guidedDesk('market', 'Market hall', marketNodes({ para, button, finish: (m) => finish(m), reopen: () => open('market') }))
       case 'society':

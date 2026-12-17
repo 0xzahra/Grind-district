@@ -1,10 +1,11 @@
 import { SKILL_META } from './logic.ts'
+import { lessonDisplayTitle } from './lessonDisplayTitle.ts'
 import { WORLD_ORDER } from './worlds.ts'
 import { LIFE } from './lifeLessons.ts'
 
 // The same route powers the web player and the QR in a saved video.
 const lessons = [
-  ...WORLD_ORDER.map(id => ({id, title: SKILL_META[id].title})),
+  ...WORLD_ORDER.map(id => ({id, title: lessonDisplayTitle(id)})),
   ...LIFE.map(({id,title}) => ({id,title})),
   {id:'marketing', title:SKILL_META.marketing.title},
   {id:'challenge', title:'Campus Challenge'},

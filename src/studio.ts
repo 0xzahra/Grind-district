@@ -1,5 +1,6 @@
 import { COURSES, type Question } from './courses.ts'
-import { SKILL_META, type SkillId } from './logic.ts'
+import type { SkillId } from './logic.ts'
+import { lessonDisplayTitle } from './lessonDisplayTitle.ts'
 import { biteCards } from './mentorLines.ts'
 import { notes, type Scene } from './studioNotes.ts'
 import { LIFE } from './lifeLessons.ts'
@@ -55,7 +56,7 @@ export function filmFor(id:string): Film | null {
  if (!course||course.id==='w1Boss'||course.id==='marketing') return null
  const key=course.id
  const [anchors,pillar,scene,labels,example,deeper,ha,yo]=notes[key]
- const title=SKILL_META[key].title
+ const title=lessonDisplayTitle(key)
  const beats=biteCards(course.paragraphs).map((t,i)=> {
    const text=corrections[key]?.[i]??t
    const [mode,names]=direction(text,scene,labels,i)

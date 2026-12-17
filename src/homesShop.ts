@@ -2,6 +2,7 @@
 // Everything is paid with in-game dollars. The 3D homes themselves live in homes.ts (loaded on the first visit).
 // Kept beside the save (per save slot), so the save format is unchanged.
 import { getSave, slotKey, spendInGame } from './state.ts'
+import './realtyPhotos.css'
 
 export type HomeId = 'duplex' | 'mansion' | 'penthouse' | 'skyhouse'
 export const HOMES: Array<{ id: HomeId; title: string; price: number; where: string; pitch: string; icon: string }> = [
@@ -10,6 +11,14 @@ export const HOMES: Array<{ id: HomeId; title: string; price: number; where: str
   { id: 'penthouse', title: 'Crown penthouse', price: 48000, where: 'Top of the marina tower, 27 m up', icon: '🌇', pitch: 'A glass crown over the marina with an infinity pool on the terrace, looking across the whole district.' },
   { id: 'skyhouse', title: 'Sky house', price: 90000, where: 'Top of the Sky Tower, 110 m up', icon: '🏙️', pitch: 'Two glass floors on the tallest tower in town, a lift between them and an infinity pool that hangs over the city.' },
 ]
+
+/** Actual default-model views from the free in-game tours; see scripts/capture-realty-previews.mjs. */
+const HOME_PHOTO_ALT: Record<HomeId, string> = {
+  duplex: 'Garden duplex: the glass front, walled lawn and plunge pool.',
+  mansion: 'Hillside mansion: the glass-fronted house, garden and rooftop terrace.',
+  penthouse: 'Crown penthouse: the glass pavilion and infinity-pool terrace above the marina.',
+  skyhouse: 'Sky house: two glass levels and the pool terrace above the city.',
+}
 
 export type StyleId = 'classic' | 'scandi' | 'cotswold' | 'midcentury' | 'hamptons' | 'mayfair' | 'loft' | 'malibu' | 'deco' | 'knightsbridge'
 export type FloorId = 'oak' | 'walnut' | 'herringbone' | 'marble' | 'terrazzo' | 'tiles' | 'concrete' | 'slate' | 'carpet'
@@ -343,12 +352,20 @@ export function homesNodes(h: H): HTMLElement[] {
   const out: HTMLElement[] = [tabs]
   if (tab === 'homes') {
     out.push(h.para(`Grind Realty. Every home is paid with in-game dollars and stays yours. Book a free viewing first. You have ${usd(Math.floor(bal))}.`, 'muted'))
+    const catalog = el('div', 'home-catalog')
     for (const home of HOMES) {
       const own = s.owned.includes(home.id)
       const card = el('div', 'home-card')
+      const photo = el('img', 'home-photo')
+      photo.alt = HOME_PHOTO_ALT[home.id]
+      photo.width = 640
+      photo.height = 360
+      photo.loading = 'lazy'
+      photo.decoding = 'async'
+      photo.src = `/assets/realty/${home.id}.webp`
       const head = el('div', 'home-head')
-      head.append(el('span', 'home-icon', home.icon), el('b', '', home.title), el('span', 'home-price', own ? 'Yours' : usd(home.price)))
-      card.append(head, el('p', 'home-where', home.where), el('p', 'home-pitch', home.pitch))
+      head.append(el('b', '', home.title), el('span', 'home-price', own ? 'Yours' : usd(home.price)))
+      card.append(photo, head, el('p', 'home-where', home.where), el('p', 'home-pitch', home.pitch))
       const row = el('div', 'home-acts')
       if (own) row.append(h.button('Go home', 'primary', () => go({ op: 'enter', id: home.id })))
       else {
@@ -356,8 +373,9 @@ export function homesNodes(h: H): HTMLElement[] {
         row.append(h.button(`Buy · ${usd(home.price)}`, 'primary', () => { const r = buyHome(home.id); h.finish(r.message); if (r.ok) h.reopen() }))
       }
       card.append(row)
-      out.push(card)
+      catalog.append(card)
     }
+    out.push(catalog)
   } else if (tab === 'styles') {
     out.push(h.para(target ? `A whole look in one tap for your ${HOMES.find((x) => x.id === target)!.title.toLowerCase()}: walls, floors, sofas, rugs, lamps and art change together. Try any look first; buy it once and use it in every home you own.` : 'Buy a home first. You can still try looks on during a free viewing.', 'muted'))
     const cur = target ? styleOf(target).id : 'classic'
