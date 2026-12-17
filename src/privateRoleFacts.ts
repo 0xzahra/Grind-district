@@ -58,7 +58,7 @@ export function suggestRoleRoutes(checked: ReadonlySet<RoleSkill>) {
 
 export async function readPlainCv(file: Pick<File,'name'|'size'|'type'|'arrayBuffer'>): Promise<string> {
   if (!/\.txt$/i.test(file.name) || (file.type && file.type.split(';')[0] !== 'text/plain')) {
-    throw new Error('Choose a plain .txt file. PDF, Word, images and rich text are not supported.')
+    throw new Error('Choose a plain .txt excerpt or a PDF with selectable text. Word and images aren’t supported.')
   }
   if (!file.size || file.size > BYTE_LIMIT) throw new Error('Choose a non-empty text excerpt under 16 KB.')
   const bytes = await file.arrayBuffer()

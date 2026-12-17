@@ -38,10 +38,13 @@ export function openPrivateRoleFinder(options:Options): void {
   let detected = new Map<RoleSkill,string>()
   const checked = new Set<RoleSkill>()
   let revision = 0
+  let reading: AbortController | undefined
+  const stopReading = () => { reading?.abort(); reading = undefined }
   let fields: { excerpt:HTMLTextAreaElement; file:HTMLInputElement } | undefined
   let lesson: SkillId | undefined
   const clearPreview = () => {
     ++revision
+    stopReading()
     if (fields) {
       fields.excerpt.value = ''
       fields.file.value = ''
@@ -71,7 +74,7 @@ export function openPrivateRoleFinder(options:Options): void {
   }
   function preview() {
     clearPreview()
-    begin('1 / 3 · Preview','Start with skills, not a full CV','Paste a few lines about work you’ve done, or read a UTF-8 .txt excerpt from this device. PDF, Word and images aren’t supported.')
+    begin('1 / 3 · Preview','Start with skills, not a full CV','Paste a few lines about your work, or open a text-based PDF (up to 5 MB and 12 pages) or a UTF-8 .txt excerpt. The file stays on this device.')
     const field = el('textarea')
     const label = el('label','Editable excerpt')
     field.id = 'rf-private-excerpt'
@@ -87,13 +90,13 @@ export function openPrivateRoleFinder(options:Options): void {
     field.setAttribute('aria-describedby','rf-private-review')
     const file = el('input')
     file.type = 'file'
-    file.accept = '.txt,text/plain'
+    file.accept = '.txt,.pdf,text/plain,application/pdf'
     file.hidden = true
     fields = {excerpt:field,file}
     const status = el('p','','rf-status')
     status.setAttribute('role','status')
     const tools = el('div','','rf-row')
-    const load = el('button','Read a .txt file','rf-quiet')
+    const load = el('button','Open PDF or .txt','rf-quiet')
     load.onclick = () => file.click()
     const mask = el('button','Mask common contacts','rf-quiet')
     const review = el('label','','rf-check')
@@ -108,10 +111,11 @@ export function openPrivateRoleFinder(options:Options): void {
     function sync() {
       const has = !!field.value.trim()
       mask.disabled = reviewed.disabled = !has
-      action.disabled = !has || !reviewed.checked
+      action.disabled = !!reading || !has || !reviewed.checked
     }
     field.oninput = () => {
       ++revision
+      stopReading()
       reviewed.checked = false
       status.textContent = ''
       sync()
@@ -121,21 +125,29 @@ export function openPrivateRoleFinder(options:Options): void {
       const chosen = file.files?.[0]
       file.value = ''
       if (!chosen) return
-      const seq = ++revision
+      stopReading()
+      const seq = ++revision, active = new AbortController()
+      reading = active
+      reviewed.checked = false
       status.textContent = 'Reading this file on your device…'
+      sync()
       try {
-        const value = await readPlainCv(chosen)
+        const result = /\.pdf$/i.test(chosen.name)
+          ? await (await import('./privateRolePdf.ts')).readPdfCv(chosen, active.signal)
+          : { text:await readPlainCv(chosen), limited:false }
         if (!dlg.open || revision !== seq) return
-        field.value = value
+        field.value = result.text
         reviewed.checked = false
-        status.textContent = 'Text is ready to review. No file was uploaded.'
-        sync()
+        status.textContent = result.limited ? 'Showing the first 8,000 characters. Edit and review this excerpt before continuing.' : 'Text is ready to review. No file was uploaded.'
       } catch (err) {
-        if (dlg.open && revision === seq) status.textContent = (err as Error).message
+        if (dlg.open && revision === seq) status.textContent = err instanceof Error ? err.message : 'Could not read this file. Paste a few skill lines instead.'
+      } finally {
+        if (reading === active) { reading = undefined; sync() }
       }
     }
     mask.onclick = () => {
       ++revision
+      stopReading()
       const before = field.value
       field.value = maskCvContacts(before)
       reviewed.checked = false
@@ -143,7 +155,7 @@ export function openPrivateRoleFinder(options:Options): void {
       sync()
     }
     action.onclick = () => {
-      if (!reviewed.checked || !field.value.trim()) return
+      if (reading || !reviewed.checked || !field.value.trim()) return
       checked.clear()
       detected = detectRoleSkills(field.value)
       clearPreview()

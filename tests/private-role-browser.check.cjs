@@ -6,11 +6,28 @@ async function check(browser,base,width,height,theme) {
   const local=new URL(base), context=await browser.newContext({viewport:{width,height},colorScheme:theme,isMobile:true,
     hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'})
   try {
-    const requests=[], errors=[]
-    await context.route('**/*',route=>{
+    const requests=[], errors=[], staticRequests=[]
+    let holdWorker=false, workerHeld, releaseWorker
+    await context.addInitScript(()=>{
+      const Original=window.Worker
+      window.terminatedPdfWorkers=0
+      window.Worker=class extends Original {
+        terminate() { window.terminatedPdfWorkers++; return super.terminate() }
+      }
+    })
+    await context.route('**/*',async route=>{
       const req=route.request(), u=new URL(req.url())
+      staticRequests.push(u.pathname)
+      assert.doesNotMatch(req.url()+' '+(req.postData()??''), /SYNTHETIC_CV_PDF_ONLY_7F82|fixture(?:%40|@)example\.invalid/i)
       if (u.origin!==local.origin || req.method()!=='GET' || (u.pathname.startsWith('/api/')&&!u.pathname.endsWith('.ts'))) {
         requests.push([req.method(),u.pathname,req.postData()]);return route.abort()
+      }
+      if (holdWorker && /pdf\.worker.*\.mjs$/i.test(u.pathname) && !u.searchParams.has('url') && !u.searchParams.has('import')) {
+        await new Promise(resolve=>{
+          releaseWorker=resolve
+          workerHeld?.()
+        })
+        return route.continue().catch(()=>undefined)
       }
       return route.continue()
     })
@@ -23,6 +40,7 @@ async function check(browser,base,width,height,theme) {
     })
     const p=await context.newPage()
     p.on('pageerror',e=>errors.push(e.message))
+    p.on('console',m=>{if(m.type()==='error'&&/Content Security Policy/i.test(m.text()))errors.push(m.text())})
     p.setDefaultTimeout(12000)
     await p.goto(base+'tests/private-role.check.html?theme='+theme)
     await p.waitForFunction(()=>window.ready)
@@ -65,16 +83,57 @@ async function check(browser,base,width,height,theme) {
     await modal.waitFor()
     await fit('preview')
     const file=modal.locator('input[type=file]')
-    await file.setInputFiles({name:'remote.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4')})
-    await modal.getByText(/plain .txt file/).waitFor()
-    assert.equal(await excerpt.inputValue(),'')
+    assert.match(await file.getAttribute('accept'), /\.txt.*\.pdf/)
+    const pdfFixture=(name)=>path.join(__dirname,'fixtures','private-role-'+name+'.pdf')
     const invented='SQL dashboards and research. Name: Fiction Example. Email: fiction@example.invalid. Phone +234 800 000 0001. <img src="/this-never-loads" onerror="alert(1)">'
     await file.setInputFiles({name:'sample.txt',mimeType:'text/plain',buffer:Buffer.from(invented)})
     await p.waitForFunction(()=>document.querySelector('.gd-role-finder textarea')?.value.includes('fiction@example.invalid'))
     assert.ok(await button('Find skill words').isDisabled())
+    assert.ok(!staticRequests.some(u=>/pdfjs|pdf\.worker|privateRolePdf/i.test(u)), 'PDF reader stays unloaded for .txt')
+    // Delay the real worker fetch; editing the preview must abort that import,
+    // terminate its worker, and prevent late results replacing the typed text.
+    holdWorker=true
+    const queued=new Promise(resolve=>{ workerHeld=resolve })
+    await file.setInputFiles(pdfFixture('text'))
+    let deadline
+    try {
+      await Promise.race([queued,new Promise((_,reject)=>{deadline=setTimeout(()=>reject(Error('PDF worker did not start')),8000)})])
+      await excerpt.fill('This is my manually typed excerpt.')
+      await p.waitForFunction(()=>window.terminatedPdfWorkers>0)
+    } finally {
+      clearTimeout(deadline)
+      holdWorker=false
+      releaseWorker?.()
+    }
+    assert.equal(await excerpt.inputValue(),'This is my manually typed excerpt.')
+    await file.setInputFiles(pdfFixture('text'))
+    await modal.getByText('Text is ready to review. No file was uploaded.').waitFor()
+    assert.match(await excerpt.inputValue(),/SYNTHETIC_CV_PDF_ONLY_7F82/)
+    assert.match(await excerpt.inputValue(),/<img src="\/never-load-pdf-markup"/)
+    assert.equal(await modal.locator('img').count(),0)
+    assert.ok(staticRequests.some(u=>/pdf\.worker.*\.mjs$/i.test(u)), 'uses the actual same-origin PDF.js worker')
+    assert.ok(await button('Find skill words').isDisabled())
     await button('Mask common contacts').tap()
     assert.match(await excerpt.inputValue(),/\[contact removed\]/)
-    assert.equal(await modal.locator('img').count(),0)
+    const original=await excerpt.inputValue()
+    await file.setInputFiles(pdfFixture('scan'))
+    await modal.getByText(/No selectable text was found/).waitFor()
+    assert.equal(await excerpt.inputValue(),original)
+    await file.setInputFiles(pdfFixture('locked'))
+    await modal.getByText(/password-protected/).waitFor()
+    await file.setInputFiles(pdfFixture('too-many-pages'))
+    await modal.getByText(/12 pages or fewer/).waitFor()
+    await file.setInputFiles({name:'oversized.pdf',mimeType:'application/pdf',buffer:Buffer.alloc(5*1024*1024+1)})
+    await modal.getByText(/no larger than 5 MB/).waitFor()
+    await file.setInputFiles({name:'not-a-pdf.pdf',mimeType:'application/pdf',buffer:Buffer.from('This file is not a PDF.')})
+    await modal.getByText(/doesn’t look like a PDF/).waitFor()
+    await file.setInputFiles({name:'malformed.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4\nnot really a document')})
+    await modal.getByText(/Couldn’t read this PDF on your device/).waitFor()
+    assert.equal(await excerpt.inputValue(),original)
+    await file.setInputFiles(pdfFixture('long'))
+    await modal.getByText(/Showing the first 8,000 characters/).waitFor()
+    assert.ok((await excerpt.inputValue()).length>7_900 && (await excerpt.inputValue()).length<=8_000)
+    assert.ok(await button('Find skill words').isDisabled())
     await excerpt.fill('SQL dashboards and research. I edited reports.')
     await modal.getByRole('checkbox',{name:/removed private details/}).tap()
     await button('Find skill words').tap()
@@ -122,13 +181,23 @@ async function check(browser,base,width,height,theme) {
     assert.match(await hub.innerText(),/learning suggestions, not proof of skill/)
     assert.deepEqual(requests,[])
     assert.deepEqual(errors,[])
-    console.log('PASS',browserName,width,height,theme,'hub, file rejection, mask, ephemeral skill choices, focus, lesson link and unchanged CV/storage')
+    console.log('PASS',browserName,width,height,theme,'hub, lazy PDF worker, local selectable text, scan/password/limits, explicit review, mask, no requests/storage, lesson and unchanged CV')
   } finally {await context.close()}
 }
 async function run() {
-  const {createServer}=await import('vite')
-  const server=await createServer({cacheDir:'tests/.out/private-role-'+browserName,server:{host:'127.0.0.1',port:0,hmr:false,ws:false,fs:{allow:[process.cwd(),fs.realpathSync('node_modules')]}}})
-  await server.listen()
+  const {build,createServer,preview}=await import('vite')
+  let server
+  if(process.env.ROLE_BUILT==='1') {
+    const outDir='tests/.out/private-role-built'
+    await build({build:{outDir,emptyOutDir:true,rollupOptions:{input:['tests/private-role.check.html']}}})
+    const deployed=require('../vercel.json').headers.find(entry=>entry.source==='/(.*)').headers
+    const headers=Object.fromEntries(deployed.map(({key,value})=>[key,value]))
+    headers['Content-Security-Policy'] += "; worker-src 'self'"
+    server=await preview({build:{outDir},preview:{host:'127.0.0.1',port:0,open:false,headers}})
+  } else {
+    server=await createServer({cacheDir:'tests/.out/private-role-'+browserName,server:{host:'127.0.0.1',port:0,hmr:false,ws:false,fs:{allow:[process.cwd(),fs.realpathSync('node_modules')]}}})
+    await server.listen()
+  }
   let browser
   try {
     browser=await type.launch({headless:true,executablePath:browserName==='chromium'?process.env.CHROMIUM_BIN:type.executablePath()})
