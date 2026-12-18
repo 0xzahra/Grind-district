@@ -139,6 +139,8 @@ import {
   submitCourse,
   subscribe,
   walkGym,
+  currentJournalPlayer,
+  journalResetStamp,
   type CourseResult,
 } from './state.ts'
 
@@ -363,6 +365,7 @@ export function mountUi(
   },
   hooks: Hooks,
 ): Ui {
+  const cityJournalOwner = currentJournalPlayer()
   let current: PanelId | null = null
   let boutiqueReturn: 'clothes' | 'liabilities' | null = null
   let showLiabilities = false
@@ -635,23 +638,46 @@ export function mountUi(
     // Referral tracking and rewards stay with the link, not with the card makers.
     invite.append(inviteActions, status, referralNodes({ para, button }, (m) => toast(m)))
     const cards = document.createElement('div'); cards.className = 'profile-card-list'
+    const journalOwner = currentJournalPlayer(), journalRevision = journalResetStamp(journalOwner)
+    const ownJournal = () => !!journalOwner && currentJournalPlayer() === journalOwner && getSave() === save && journalResetStamp(journalOwner) === journalRevision
     const dayCard = document.createElement('div')
     const openDayCard = button('Preview my Daybook card', 'primary', () => {
-      if (openDayCard.getAttribute('aria-busy') === 'true') return
+      if (!ownJournal() || openDayCard.getAttribute('aria-busy') === 'true') return
       openDayCard.setAttribute('aria-busy', 'true')
       personaNote('journal')
       void import('./daybookCard.ts').then(({daybookCardNodes}) => {
-        if (getSave() === save && dayCard.isConnected) {
-          const card = daybookCardNodes({button}, () => hooks.portrait?.(0, undefined, true) ?? null, toast, () => getSave() === save)
+        if (ownJournal() && dayCard.isConnected) {
+          const capture = () => ownJournal() && cityJournalOwner === currentJournalPlayer() ? hooks.portrait?.(0, undefined, true) ?? null : null
+          const card = daybookCardNodes({button}, capture, toast, ownJournal)
           dayCard.replaceChildren(card.box)
           card.box.querySelector('button')?.focus({preventScroll:true})
           card.preview()
         }
-      }).catch(() => toast('Could not open the Daybook just now.'))
+      }).catch(() => { if (ownJournal()) toast('Could not open the Daybook just now.') })
         .finally(() => openDayCard.removeAttribute('aria-busy'))
     })
+    if (!journalOwner) openDayCard.disabled = true
     dayCard.append(para('One picture with your avatar and what you did today.', 'muted'), openDayCard)
-    cards.append(dayCard)
+    const journalSlot = document.createElement('div'); journalSlot.className = 'journal-slot'
+    const journalStatus = para('', 'muted'); journalStatus.setAttribute('role', 'status')
+    const openJournal = button('Share journal history', 'ghost', () => {
+      if (!ownJournal()) { journalStatus.textContent = 'Reopen your own profile to share journal history.'; return }
+      if (openJournal.getAttribute('aria-busy') === 'true') return
+      openJournal.setAttribute('aria-busy', 'true')
+      void import('./journal.ts').then(({ journalNodes }) => {
+        if (!journalSlot.isConnected) return
+        if (!ownJournal()) { journalStatus.textContent = 'Reopen your own profile to share journal history.'; return }
+        personaNote('journal')
+        const capture = () => ownJournal() && cityJournalOwner === currentJournalPlayer() ? hooks.portrait?.(0, undefined, true) ?? null : null
+        const journal = journalNodes({ para, button }, toast, capture, ownJournal)
+        journalSlot.replaceChildren(journal.box)
+        journal.preview()
+      }).catch(() => { if (ownJournal()) journalStatus.textContent = 'Could not open the journal just now.' })
+        .finally(() => openJournal.removeAttribute('aria-busy'))
+    })
+    if (!journalOwner) openJournal.disabled = true
+    journalSlot.append(openJournal, journalStatus)
+    cards.append(dayCard, journalSlot)
     // Your Web3 persona with your birthday beside it: traits, best-fit roles and niche read from how you play
     // (persona.ts), then the birthday, the calendar and, just for fun, your star sign's reading.
     let persona: HTMLElement

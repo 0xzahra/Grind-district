@@ -71,6 +71,7 @@ function today(): string {
 // Per-user, versioned save slot: Privy user id when signed in, else a stable guest id.
 const SLOT_VERSION = 'v1'
 let activeSlot: string | null = null
+let hydratedJournalRevision = ''
 export const accountSlot = (uid: string): string => `gd.save.${SLOT_VERSION}.privy-${uid}`
 function userId(): string {
   try {
@@ -86,7 +87,22 @@ function userId(): string {
     return 'guest-session'
   }
 }
-export const currentRecapPlayer = () => activeSlot && activeSlot === slotKey() ? activeSlot : null
+export const currentRecapPlayer = () => activeSlot && activeSlot === slotKey() && journalResetStamp(activeSlot) === hydratedJournalRevision ? activeSlot : null
+export function currentJournalPlayer(): string | null {
+  const slot = currentRecapPlayer()
+  if (!slot || journalResetStamp(slot) !== hydratedJournalRevision) return null
+  try {
+    const uid = localStorage.getItem('gd.privy.userId')
+    const handle = cleanUsername(localStorage.getItem('gd.privy.username'))
+    const name = cleanUsername(save.username)
+    if (uid ? !(save.signedUp && handle && name === handle)
+            : (handle || localStorage.getItem('gd.near.account') || !(name === 'guest' || (!save.signedUp && !name)))) return null
+    return slot
+  } catch { return null }
+}
+export const journalResetStamp = (slot: string | null): string => {
+  try { return slot ? localStorage.getItem('gd.day.v1.' + slot + '.reset') ?? '' : '' } catch { return '' }
+}
 export function slotKey(): string {
   return `gd.save.${SLOT_VERSION}.${userId()}`
 }
@@ -111,7 +127,7 @@ export function balanceSplit(): { total: number; earned: number; toppedUp: numbe
 function persist(): void {
   settleBuckets()
   // Another tab can replace the login markers. Its account must not receive this tab's in-memory save.
-  if (activeSlot !== slotKey()) return
+  if (!activeSlot || activeSlot !== slotKey() || journalResetStamp(activeSlot) !== hydratedJournalRevision) return
   try {
     const json = JSON.stringify(save)
     localStorage.setItem(activeSlot, json)
@@ -332,16 +348,20 @@ export function loadSave(prefer: Graphics): Save {
     // Prefer this user's slot. Legacy SAVE_KEY is only used when unsigned (guest) so one player's
     // Continue never opens another player's books.
     let loaded: Save | null = null
-    const keys = [slotKey()]
-    try { if (!localStorage.getItem('gd.privy.userId')) keys.push(SAVE_KEY) } catch { keys.push(SAVE_KEY) }
+    const requestedSlot = slotKey()
+    hydratedJournalRevision = journalResetStamp(requestedSlot)
+    const keys = [requestedSlot]
+    // Migrate an unsigned legacy record only on first adoption, never from another known guest slot.
+    if (!localStorage.getItem('gd.privy.userId') && !Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i)).some(
+      key => key?.startsWith(`gd.save.${SLOT_VERSION}.`) && key !== requestedSlot,
+    )) keys.push(SAVE_KEY)
     for (const key of keys) {
       const raw = localStorage.getItem(key)
       if (!raw) continue
       try {
-        const data = JSON.parse(raw) as unknown
-        if (key === SAVE_KEY && data && typeof data === 'object' && 'signedUp' in data &&
-            data.signedUp === true && 'username' in data && data.username && data.username !== 'guest') continue
-        loaded = hydrate(data)
+        const data = hydrate(JSON.parse(raw) as unknown)
+        if (key === SAVE_KEY && (data.signedUp || (data.username && data.username !== 'guest'))) continue
+        loaded = data
         break
       } catch (error) {
         console.warn(`[grind] Ignoring a corrupt save in ${key}.`, error)
@@ -429,9 +449,11 @@ export function setName(name: string): { ok: true } | { ok: false; error: string
  *  Never silently adopt another player's local/legacy SAVE_KEY into a new login. */
 export function adoptAccount(privyUserId: string, handle: string, serverSave?: unknown, firstClaim = false): 'migrated' | 'kept' | 'server' | 'fresh' {
   const before = slotKey()
+  const currentGuestSource = currentRecapPlayer() === before
   const prevUser = (() => { try { return localStorage.getItem('gd.privy.userId') } catch { return null } })()
   localStorage.setItem('gd.privy.userId', privyUserId)
   const after = slotKey()
+  const revision = journalResetStamp(after)
   let outcome: 'migrated' | 'kept' | 'server' | 'fresh' = 'fresh'
   const existing = localStorage.getItem(after)
   if (serverSave) {
@@ -443,7 +465,7 @@ export function adoptAccount(privyUserId: string, handle: string, serverSave?: u
   if (outcome === 'fresh') {
     // Only carry the in-memory guest save if it is truly unbound guest progress on this device
     // (no username yet, and we were not already on a different Privy/NEAR account).
-    const guestCarry = firstClaim && !save.username && !save.signedUp && !prevUser && before !== after
+    const guestCarry = currentGuestSource && firstClaim && !save.username && !save.signedUp && !prevUser && before !== after
     if (guestCarry && (save.xp > 0 || save.ledger > 0 || save.activities.length > 0)) {
       outcome = 'migrated'
     } else {
@@ -452,6 +474,7 @@ export function adoptAccount(privyUserId: string, handle: string, serverSave?: u
     }
   }
   activeSlot = after
+  hydratedJournalRevision = revision
   save.username = handle
   if (!save.name) save.name = handle
   save.signedUp = true
@@ -923,6 +946,12 @@ export function sellChain(): { message: string; ok: boolean } {
 }
 
 export function resetProgress(): void {
+  if (!activeSlot || activeSlot !== slotKey() || journalResetStamp(activeSlot) !== hydratedJournalRevision) return
+  const journalOwner = currentJournalPlayer()
+  if (journalOwner) {
+    try { localStorage.setItem('gd.day.v1.' + journalOwner + '.reset', crypto.randomUUID()) } catch { /* storage unavailable */ }
+  }
+  hydratedJournalRevision = journalResetStamp(activeSlot)
   clearRecap()
   const graphics = save.graphics
   const volume = save.volume

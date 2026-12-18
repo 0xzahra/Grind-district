@@ -2,7 +2,7 @@
 // first thing to last (a day, not morning or evening, which differ from place to place), drawn as a 1080 x 1350
 // card to share, with the invite code. Like the photo card it is drawn on the device and shows nothing private: no balance, no amounts,
 // no wallet (money entries and anything about a balance or a top-up are left out). Loaded only when opened.
-import { getSave } from './state.ts'
+import { getSave, subscribe } from './state.ts'
 import { isWalletActivity, rankFor } from './logic.ts'
 import { drawQr, inviteLink } from './photoCard.ts'
 
@@ -200,40 +200,83 @@ async function avatarShot(avatar: () => string | null): Promise<string | null> {
   return null
 }
 
-/** The Profile block: make today's journal card, then share it, post it on X or save it. */
-export function journalNodes(h: H, say: (m: string) => void, avatar: () => string | null = () => null): HTMLElement {
+const JOURNAL_GUARD = 'gd-journal-privacy-guard'
+type JournalGuard = HTMLElement & { check?: () => void }
+function journalGuard(): JournalGuard {
+  if (!customElements.get(JOURNAL_GUARD)) {
+    customElements.define(JOURNAL_GUARD, class extends HTMLElement {
+      check?: () => void
+      private current = () => this.check?.()
+      private events = ['gd-auth-changed', 'storage', 'focus', 'pageshow']
+      private stop?: () => void
+      connectedCallback() {
+        for (const event of this.events) window.addEventListener(event, this.current)
+        this.stop = subscribe(this.current)
+        this.current()
+      }
+      disconnectedCallback() {
+        for (const event of this.events) window.removeEventListener(event, this.current)
+        this.stop?.(); this.stop = undefined
+      }
+    })
+  }
+  return document.createElement(JOURNAL_GUARD) as JournalGuard
+}
+
+/** The established journal exporter, available as a secondary Profile action. */
+export function journalNodes(h: H, say: (m: string) => void, avatar: () => string | null, isSameSave: () => boolean) {
   const box = document.createElement('div'); box.className = 'pcard journal'
-  const make = h.button('Make today’s journal card', 'primary', () => {
-    make.remove()
-    const wait = h.para('Writing up your day…', 'muted'); box.append(wait)
-    void avatarShot(avatar).then((face) => drawJournal(Date.now(), face)).then((canvas) => {
-      wait.remove()
+  const intro = h.para('Your day in the district as a card: lessons, trades, visits and events.', 'muted')
+  const wait = h.para('', 'muted'); wait.setAttribute('role', 'status')
+  const guard = journalGuard(); guard.hidden = true
+  let invalid = false
+  const open = () => !invalid && box.isConnected && isSameSave()
+  guard.check = () => {
+    if (invalid || isSameSave()) return
+    invalid = true
+    wait.textContent = 'Reopen your own profile to share journal history.'
+    box.replaceChildren(wait)
+  }
+  const preview = () => {
+    if (!open()) return
+    wait.textContent = 'Writing up your day…'
+    void (async () => {
+      const face = await avatarShot(() => open() ? avatar() : null)
+      if (!open()) return
+      const canvas = await drawJournal(Date.now(), face)
+      if (!open()) return
       const s = getSave()
       const lines = journalLines(s.activities as Act[])
       const link = inviteLink(s.username)
       const post = journalPost(lines, link)
       const img = document.createElement('img'); img.className = 'pcard-img'; img.alt = 'Your day in Grind District'; img.src = canvas.toDataURL('image/png')
+      const canExport = () => open() && img.isConnected
       const file = (): Promise<File | null> => new Promise((done) => canvas.toBlob((b) => done(b ? new File([b], 'grind-district-my-day.png', { type: 'image/png' }) : null), 'image/png'))
       const share = h.button('Share', 'primary', () => {
+        if (!canExport()) return
         void file().then(async (f) => {
+          if (!canExport()) return
           const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean }
           try {
             if (f && nav.canShare?.({ files: [f] })) { await nav.share({ files: [f], title: 'My day in Grind District', text: post }); return }
             if (nav.share) { await nav.share({ title: 'My day in Grind District', text: post }); return }
-            await navigator.clipboard.writeText(post); say('Post text copied. Save the picture to add it.')
+            await navigator.clipboard.writeText(post); if (canExport()) say('Post text copied. Save the picture to add it.')
           } catch { /* the player closed the share sheet */ }
         })
       })
+      const download = () => { const a = document.createElement('a'); a.href = img.src; a.download = 'grind-district-my-day.png'; a.click() }
       const toX = h.button('Post on 𝕏', 'ghost', () => {
-        const a = document.createElement('a'); a.href = img.src; a.download = 'grind-district-my-day.png'; a.click()
+        if (!canExport()) return
+        download()
         window.open(`https://x.com/intent/post?text=${encodeURIComponent(post)}`, '_blank', 'noopener')
         say('Picture saved: add it to your post.')
       })
-      const save = h.button('Save picture', 'ghost', () => { const a = document.createElement('a'); a.href = img.src; a.download = 'grind-district-my-day.png'; a.click(); say('Journal card saved.') })
+      const save = h.button('Save picture', 'ghost', () => { if (!canExport()) return; download(); say('Journal card saved.') })
       const row = document.createElement('div'); row.className = 'pcard-row'; row.append(share, toX, save)
+      wait.remove()
       box.append(img, row, h.para('Made from today’s activity log, by your phone’s clock. No balance, amounts or wallet are shown. The code is your invite link.', 'muted'))
-    }).catch(() => { wait.textContent = 'Could not draw the card just now. Try again in a moment.' })
-  })
-  box.append(h.para('Your day in the district as a card: lessons, trades, visits and events.', 'muted'), make)
-  return box
+    })().catch(() => { if (open()) wait.textContent = 'Could not draw the card just now. Try again in a moment.' })
+  }
+  box.append(guard, intro, wait)
+  return { box, preview }
 }

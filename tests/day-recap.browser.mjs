@@ -25,7 +25,12 @@ try {
   const ctx=await browser.newContext({viewport:{width,height:844},deviceScaleFactor:.5,isMobile:width<600,hasTouch:width<600,serviceWorkers:'block',reducedMotion:'reduce',acceptDownloads:true,permissions:['clipboard-read','clipboard-write']})
   await ctx.route('**/*',route=>{const u=new URL(route.request().url());if(u.pathname==='/api/referrals'&&u.searchParams.get('op')==='card')cardUploads++;if(/^(x|twitter|linkedin)\.com$/.test(u.hostname))externalSends++;if(process.env.RECAP_NO_OPTIONAL_MODELS==='1'&&u.pathname.startsWith('/models/'))return route.abort();return u.protocol==='data:'||u.protocol==='blob:'||(u.origin===origin&&!u.pathname.startsWith('/api/')&&route.request().method()==='GET')?route.continue():route.abort()})
   await ctx.routeWebSocket('**/*',ws=>ws.close())
-  await ctx.addInitScript(save=>{localStorage.setItem('gd.guestId','recap-layout');localStorage.setItem('gd.save.v1.guest-recap-layout',JSON.stringify({...save,seenIntro:true}));window.requestAnimationFrame=cb=>window.setTimeout(()=>cb(performance.now()),document.getElementById('menu')?.hidden?320:40);window.cancelAnimationFrame=id=>clearTimeout(id);localStorage.setItem('gd.lang','en-GB');localStorage.setItem('gd.lite','on');localStorage.setItem('gd.tour.v1','1');localStorage.setItem('gd.introSeen','1');localStorage.setItem('gd.voices','off');localStorage.setItem('gd.music','off')},({...createSave(new Date(),{graphics:'low'}),body:width===390?'zuri':'player'}))
+  await ctx.addInitScript(save=>{localStorage.setItem('gd.guestId','recap-layout');localStorage.setItem('gd.save.v1.guest-recap-layout',JSON.stringify({...save,seenIntro:true}));window.requestAnimationFrame=cb=>window.setTimeout(()=>cb(performance.now()),document.getElementById('menu')?.hidden?320:40);window.cancelAnimationFrame=id=>clearTimeout(id);localStorage.setItem('gd.lang','en-GB');localStorage.setItem('gd.lite','on');localStorage.setItem('gd.tour.v1','1');localStorage.setItem('gd.introSeen','1');localStorage.setItem('gd.voices','off');localStorage.setItem('gd.music','off')},({...createSave(new Date(),{graphics:'low'}),body:width===390?'zuri':'player',...(width===390?{name:'Locally named guest',username:'guest',signedUp:true}:{}),activities:[
+    {at:Date.now()-1,kind:'social',label:'Visited the Chain Atlas',id:'own-visit',detail:'No detail on card.'},
+    {at:Date.now()-1,kind:'skill',label:'Joined workshop: Grand Tour',id:'own-event',detail:'No detail on card.'},
+    {at:Date.now()-1,kind:'money',label:'Top-up credited $53.43',id:'ignore-topup',detail:'Ignore transaction data.'},
+    {at:Date.now()-86400000,kind:'social',label:'Old visit yesterday',id:'ignore-old',detail:'Ignore prior date.'},
+  ]}))
   await ctx.addInitScript(()=>{
     const proto=CanvasRenderingContext2D.prototype,fill=proto.fillText,draw=proto.drawImage
     window._daybookPaint={words:[],avatar:[]}
@@ -165,13 +170,102 @@ try {
     await assertPublicQr(png)
     if(process.env.CAPTURE_DIR)await png.saveAs(join(process.env.CAPTURE_DIR,'daybook-card-loaded-'+width+'.png'))
   }
+  const openJournal=cards.getByRole('button',{name:'Share journal history'})
+  assert.match(await openJournal.getAttribute('class'),/ghost/)
+  assert.equal(await cards.getByRole('button',{name:/Photo card/}).count(),0)
+  await page.evaluate(()=>{window._daybookPaint={words:[],avatar:[]}})
+  await hit(openJournal)
+  const legacy=cards.locator('.journal-slot .journal')
+  const legacyImg=legacy.getByRole('img',{name:'Your day in Grind District'})
+  await legacyImg.waitFor();await legacyImg.evaluate(i=>i.decode())
+  const historic=await page.evaluate(()=>window._daybookPaint.words.map(r=>r.text).join(' '))
+  assert.match(historic,/Visited the Chain Atlas/)
+  assert.match(historic,/Joined workshop: Grand Tour/)
+  assert.doesNotMatch(historic,/Top-up credited|53.43|No detail on card|Old visit yesterday/)
+  const legacyDownload=page.waitForEvent('download')
+  await hit(legacy.getByRole('button',{name:'Save picture'}))
+  assert.equal((await legacyDownload).suggestedFilename(),'grind-district-my-day.png')
+  assert(await legacy.getByRole('button',{name:'Share',exact:true}).isVisible())
+  const staleJournalSave=await legacy.getByRole('button',{name:'Save picture'}).elementHandle()
+  const staleJournalX=await legacy.getByRole('button',{name:'Post on 𝕏'}).elementHandle()
   assert.equal(await page.evaluate(()=>window.capturedInvite),oldPopups,'no new external popup')
   assert.equal(cardUploads,0);assert.equal(externalSends,0)
-  await page.evaluate(()=>{localStorage.setItem('gd.guestId','another-person');window.dispatchEvent(new StorageEvent('storage',{key:'gd.guestId'}))})
+  let leakedDownload=false
+  const listener=()=>{leakedDownload=true}
+  page.on('download',listener)
+  async function reopenCards() {
+    await $('#sheet').getByRole('button',{name:'Close',exact:true}).first().click()
+    await menu('#nav-profile')
+    if(!(await cards.evaluate(n=>n.open)))await hit(cards.locator(':scope > summary'))
+  }
+  // Simulate a change of identity during the legacy Journal's asynchronous logo draw.
+  await reopenCards()
+  await hit(cards.getByRole('button',{name:'Preview my Daybook card'}))
+  await merged.getByRole('img').waitFor()
+  const priorAccount = await merged.getByRole('button',{name:'Save picture'}).elementHandle()
+  await page.evaluate(()=>{
+    const original=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src')
+    window._journalOriginalImageSrc=original
+    window._journalImageDelayed=false
+    Object.defineProperty(HTMLImageElement.prototype,'src',{...original,set(value){
+      if(value==='/brand/logo-new.png'){
+        window._journalImageDelayed=true
+        return setTimeout(()=>original.set.call(this,value),850)
+      }
+      return original.set.call(this,value)
+    }})
+  })
+  await hit(openJournal)
+  await page.waitForFunction(()=>window._journalImageDelayed)
+  await page.evaluate(()=>{
+    const other={...JSON.parse(localStorage.getItem('gd.save.v1.guest-recap-layout')),name:'OTHER OWNER',activities:[{at:Date.now(),kind:'social',label:'OTHER ACCOUNT VISIT',id:'other-visit',detail:''}]}
+    localStorage.setItem('gd.save.v1.guest-another-person',JSON.stringify(other))
+    localStorage.setItem('gd.guestId','another-person')
+    window.dispatchEvent(new StorageEvent('storage',{key:'gd.guestId'}))
+  })
+  await legacy.getByRole('status').getByText('Reopen your own profile to share journal history.').waitFor()
   await merged.getByRole('status').getByText('Reopen your own profile to make a Daybook picture.').waitFor()
+  await page.waitForTimeout(950)
+  assert.equal(await legacy.getByRole('img').count(),0)
+  assert.equal(await legacy.getByRole('button',{name:'Save picture'}).count(),0)
   assert.equal(await merged.locator('img').count(),0,'a card from the first account must disappear immediately')
-  assert.equal(await merged.getByRole('button',{name:'Save picture'}).count(),0)
-  console.log('PASS',width,accessible?'built-in fallback':'WebGL2',process.env.PROFILE_ONLY==='1'?'Profile':'Settings, Passport and Profile','separate invite, merged local image, real data, optional counts, QR caption, account switch',layout)
+  await priorAccount.evaluate(node=>node.click())
+  await page.evaluate(()=>{
+    Object.defineProperty(HTMLImageElement.prototype,'src',window._journalOriginalImageSrc)
+    localStorage.setItem('gd.guestId','recap-layout')
+    window.dispatchEvent(new StorageEvent('storage',{key:'gd.guestId'}))
+  })
+
+  // Still in the old tab, restore its original owner, then reset that same owner in another tab.
+  await reopenCards()
+  await hit(cards.getByRole('button',{name:'Preview my Daybook card'}))
+  await merged.getByRole('img').waitFor()
+  const prior = await merged.getByRole('button',{name:'Save picture'}).elementHandle()
+  await hit(openJournal)
+  await legacyImg.waitFor()
+  const lastJournalSave=await legacy.getByRole('button',{name:'Save picture'}).elementHandle()
+  const lastJournalX=await legacy.getByRole('button',{name:'Post on 𝕏'}).elementHandle()
+  await page.evaluate(()=>{
+    const key='gd.day.v1.gd.save.v1.guest-recap-layout'
+    localStorage.setItem(key+'.reset','other-tab-reset')
+    localStorage.removeItem(key)
+    window.dispatchEvent(new StorageEvent('storage',{key:key+'.reset',newValue:'other-tab-reset'}))
+  })
+  await merged.getByRole('status').getByText('Reopen your own profile to make a Daybook picture.').waitFor()
+  await legacy.getByRole('status').getByText('Reopen your own profile to share journal history.').waitFor()
+  assert.equal(await merged.locator('img').count(),0)
+  assert.equal(await legacy.locator('img').count(),0)
+  for(const detached of [prior,lastJournalSave,lastJournalX,staleJournalSave,staleJournalX])await detached.evaluate(node=>node.click())
+  assert.equal(await page.evaluate(()=>window.capturedInvite),oldPopups,'old views cannot publish an intent')
+  await reopenCards()
+  assert(await cards.getByRole('button',{name:'Preview my Daybook card'}).isDisabled(),'reopening stale Profile cannot preview Daybook')
+  assert(await openJournal.isDisabled(),'reopening stale Profile cannot preview Journal history')
+  assert.equal(await cards.locator('img').count(),0)
+  await page.waitForTimeout(200)
+  assert.equal(leakedDownload,false)
+  page.off('download',listener)
+  assert.equal(cardUploads,0);assert.equal(externalSends,0)
+  console.log('PASS',width,accessible?'built-in fallback':'WebGL2',process.env.PROFILE_ONLY==='1'?'Profile':'Settings, Passport and Profile','separate invite, merged local image, real data, optional counts, QR caption, journal history, account switch',layout)
   await ctx.close()
  }
 }finally{await browser.close();await server.close()}
