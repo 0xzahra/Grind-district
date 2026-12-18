@@ -5,9 +5,10 @@ import { ensureWallet } from './_wallet.js'
 import { issueDmSession, nearUserId, verifyNearAuth, type NearAuth, type NearSession } from './_nearAuth.js'
 
 type Req = { method?: string; headers: Record<string, string | undefined>; body?: { username?: string; ref?: string; near?: NearAuth } }
-type Res = { status(n: number): { json(b: unknown): void } }
+type Res = { setHeader(name: string, value: string): void; status(n: number): { json(b: unknown): void } }
 
 export default async function handler(req: Req, res: Res) {
+  res.setHeader('Cache-Control', 'private, no-store')
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' })
   const url = process.env.SUPABASE_URL
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -40,10 +41,13 @@ export default async function handler(req: Req, res: Res) {
   // One username per Privy account, bound server-side. An account that already has one always gets it back
   // (whatever was typed); an empty body is the "who am I" check after sign-in.
   const existing = await db.from('players').select('username').eq('privy_user_id', userId).maybeSingle()
+  if (existing.error) return res.status(503).json({ error: 'Could not load your account. Try again. Your saved progress was not changed.' })
   if (existing.data) {
-    await ensureWallet(db, userId)
     const prog = await db.from('player_progress').select('save,updated_at').eq('privy_user_id', userId).maybeSingle()
-    return res.status(200).json({ username: existing.data.username, userId, save: prog.error ? null : prog.data?.save ?? null, ...(nearSession ? { nearSession } : {}), ...(dmSession ? { dmSession } : {}) })
+    // No row is a successful empty read. A failed read must not send a browser through fresh onboarding.
+    if (prog.error) return res.status(503).json({ error: 'Could not load your saved progress. Try again. Your saved progress was not changed.' })
+    await ensureWallet(db, userId)
+    return res.status(200).json({ username: existing.data.username, userId, save: prog.data?.save ?? null, ...(nearSession ? { nearSession } : {}), ...(dmSession ? { dmSession } : {}) })
   }
   if (!req.body?.username) return res.status(200).json({ username: null, userId, ...(nearSession ? { nearSession } : {}), ...(dmSession ? { dmSession } : {}) })
   const c = cleanUsername(req.body?.username)
