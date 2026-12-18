@@ -68,10 +68,12 @@ export function quizFeedback(root: HTMLElement, retry: boolean, prompt: string, 
     guide.dismiss()
   }
 
-  function announce(text: string) {
+  function announce(text: string, status = '') {
     generation++
     guide.dismiss()
-    guide.say(text, true)
+    // Keep one visible result beside the answer. Guided lessons already set
+    // a live region there; other lessons use the guide's pre-existing region.
+    guide.say(text, true, { status })
   }
   function resume(next: () => void, minimum: number) {
     const deadline = performance.now() + 5500
@@ -97,17 +99,20 @@ export function quizFeedback(root: HTMLElement, retry: boolean, prompt: string, 
     choice.classList.add(correct ? 'st-go' : 'st-missed')
     const line = correct ? coachCues.correct : coachCues.rewatch
     // Keep the result beside the tapped option even if the portrait has
-    // scrolled off a small phone. The guide already has a live transcript.
+    // scrolled off a small phone. Announce the same text via an existing
+    // live region, so assistive tech can hear this newly inserted result.
     const reward = document.createElement('div')
     reward.className = 'st-reward'
-    reward.textContent = correct ? line : 'Not quite. Watch again, then retry.'
-    if (correct) {
+    const result = correct ? line : 'Not quite. Watch again, then retry.'
+    const progress = correct ? solved + ' / ' + total + ' decisions solved' : ''
+    reward.textContent = result
+    if (progress) {
       const count = document.createElement('span')
-      count.textContent = solved + ' / ' + total + ' decisions solved'
+      count.textContent = progress
       reward.append(count)
     }
     choice.after(reward)
-    announce(line)
+    announce(line, progress ? result + ' ' + progress : result)
     reward.scrollIntoView({ block: 'nearest', behavior: 'instant' })
     // Show the outcome even with sound off. Allow a real recording to finish,
     // but never strand the learner if playback stalls or the OS loses an event.

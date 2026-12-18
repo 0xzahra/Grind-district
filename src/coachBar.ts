@@ -204,10 +204,13 @@ export function coachBar(line: string, inline = false, localOnly = false, manual
       if (reading) dismiss()
       else play(true, {text, language})
     },
-    say(text: string, force = false) {
+    say(text: string, force = false, answer?: { status: string }) {
       const same = text === current
       current = text
-      if (!same) caption.textContent = transcript.textContent = text
+      if (answer) {
+        caption.textContent = ''
+        transcript.textContent = answer.status
+      } else if (!same || !caption.textContent) caption.textContent = transcript.textContent = text
       if (manual) { if (!same) dismiss() }
       else if (force || !same) play()
     },

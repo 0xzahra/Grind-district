@@ -171,6 +171,16 @@ try {
       }
       await wrong.tap()
       assert.match(await $('.st-reward').innerText(),/Not quite/)
+      const guideAnnouncement=$('.st-quiz-guide .gd-coach-announcement')
+      assert.equal(await $('.st-quiz-guide .gd-coach-copy').textContent(),'','no duplicate caption above the answer')
+      if (mode==='internet') {
+        assert.equal(await $('.st-reward').getAttribute('role'),'status','the inline live region announces once')
+        assert.equal(await guideAnnouncement.textContent(),'','no duplicate screen reader status')
+      } else {
+        assert.equal(await $('.st-reward').getAttribute('role'),null,'the visible feedback does not also announce')
+        assert.equal(await guideAnnouncement.getAttribute('role'),'status')
+        assert.equal(await guideAnnouncement.textContent(),await $('.st-reward').textContent(),'the already-mounted live region announces the inline result')
+      }
       if (mode!=='internet') assert.equal(await $('.st-choice:enabled').count(),0)
       if (mode!=='junior') await p.waitForFunction(path=>window.heard.includes(path),mode==='internet'?'/assets/voice/zahra/bc73b7f8.mp3':info.no)
       const bounds=await $('.st-reward').evaluate(el=>[Math.round(el.getBoundingClientRect().bottom),innerHeight])
@@ -198,6 +208,10 @@ try {
       }
       await $('.st-choice').nth(info.target).tap()
       assert.match(await $('.st-reward').innerText(),/Correct\. Let’s move on\./)
+      if (mode==='internet') {
+        assert.equal(await $('.st-reward').getAttribute('aria-atomic'),'true')
+        assert.equal(await guideAnnouncement.textContent(),'')
+      } else assert.match(await guideAnnouncement.textContent(),/Correct.*decisions solved/)
       await p.waitForTimeout(300)
       await shot('correct')
       if (mode!=='junior') {

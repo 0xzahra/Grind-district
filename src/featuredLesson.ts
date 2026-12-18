@@ -5,6 +5,8 @@ import { SKILL_META } from './logic.ts'
 import { nextMission } from './worlds.ts'
 import './featuredLesson.css'
 
+const INVITED = 'gd.featuredLesson.invited'
+
 export function mountFeaturedLesson(online: HTMLButtonElement) {
   const group = document.createElement('div')
   group.id = 'city-status-row'
@@ -24,7 +26,7 @@ export function mountFeaturedLesson(online: HTMLButtonElement) {
   group.append(lesson,online)
   document.body.append(group)
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
-  let fold = 0, repeat = 0
+  let fold = 0, inviteTimer = 0
   function paint(expanded = false) {
     const id = nextMission()
     lesson.hidden = !id
@@ -41,20 +43,23 @@ export function mountFeaturedLesson(online: HTMLButtonElement) {
   function invite() {
     if (reduced.matches || document.hidden || !lesson.getClientRects().length ||
         document.body.matches('.online-open,.mentor-on') || group.contains(document.activeElement)) return
+    // Once per tab session, including reloads. Private mode still shows it
+    // at most once per page because the reveal listener is one-shot.
+    try {
+      if (sessionStorage.getItem(INVITED)) return
+      sessionStorage.setItem(INVITED, '1')
+    } catch { /* transient storage unavailable */ }
     paint(true)
     fold = window.setTimeout(() => paint(), 5500)
   }
   function cancel() {
-    window.clearTimeout(fold); window.clearTimeout(repeat)
+    window.clearTimeout(fold); window.clearTimeout(inviteTimer)
     paint()
   }
   paint()
-  // At most two gentle invitations, only in the unobstructed city; no looping pulse.
+  // The single invitation shares the same button; it never opens a panel.
   window.addEventListener('gd:revealed', () => {
-    repeat = window.setTimeout(() => {
-      invite()
-      repeat = window.setTimeout(invite, 120000)
-    }, 7500)
+    inviteTimer = window.setTimeout(invite, 7500)
   }, {once: true})
   window.addEventListener('gd:lang', () => paint())
   reduced.addEventListener('change', cancel)
