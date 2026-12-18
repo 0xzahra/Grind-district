@@ -13,3 +13,32 @@ html body #sheet .realty-sheet .home-acts > button { min-height: 44px !important
   html body #sheet .sheet-card.realty-sheet { width: min(738px, calc(100vw - 40px)) !important; max-width: 100% !important; }
   #sheet .realty-sheet .home-catalog { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Realty's categories are navigation, not oversized purchase buttons. All labels stay in view. */
+html body #sheet .realty-sheet .homes-tabs {
+  display: grid; grid-template-columns: 1fr 1fr 1fr 1.23fr 1fr; gap: 4px;
+  justify-content: stretch; overflow: visible; padding: 0 0 2px; min-width: 0;
+}
+html body #sheet .realty-sheet .homes-tabs.has-outside {
+  grid-template-columns: 1fr 1fr 1fr 1.25fr 1fr 1.1fr;
+}
+html body #sheet .realty-sheet .homes-tabs > .realty-tab {
+  display: grid; place-items: center; width: 100%; min-width: 0; min-height: 44px; margin: 0;
+  padding: 4px 2px; border-radius: 9px !important; border: 1px solid rgba(255, 255, 255, .19);
+  background: rgba(255, 255, 255, .07); color: #f4f2eb;
+  font-size: 12px; font-weight: 650 !important; line-height: 1.2; text-align: center;
+  white-space: normal; overflow-wrap: anywhere; cursor: pointer; touch-action: manipulation;
+}
+html[data-ui='light'] body #sheet .realty-sheet .homes-tabs > .realty-tab {
+  background: #f3f0e7; color: #28271f; border-color: #c9c2b0;
+}
+html body #sheet .realty-sheet .homes-tabs > .realty-tab[aria-pressed='true'] {
+  background: #c8f4d6; color: #0e3924; border-color: #43885d;
+}
+html body #sheet .realty-sheet .homes-tabs > .realty-tab:focus-visible {
+  outline: 2px solid #43885d; outline-offset: 1px;
+}
+#sheet .realty-sheet .realty-outside-note { font-size: 12px; line-height: 1.4; }
+@media (max-width: 353px) {
+  html body #sheet .realty-sheet .homes-tabs.has-outside { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

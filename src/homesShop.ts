@@ -5,6 +5,8 @@ import { getSave, slotKey, spendInGame } from './state.ts'
 import './realtyPhotos.css'
 
 export type HomeId = 'duplex' | 'mansion' | 'penthouse' | 'skyhouse'
+type OutsideHome = 'duplex' | 'mansion'
+const supportsOutside = (id: HomeId | null): id is OutsideHome => id === 'duplex' || id === 'mansion'
 export const HOMES: Array<{ id: HomeId; title: string; price: number; where: string; pitch: string; icon: string }> = [
   { id: 'duplex', title: 'Garden duplex', price: 9500, where: 'Green edge of town', icon: '🏡', pitch: 'Two floors joined by a glass lift and a floating stair, a walled garden and a plunge pool.' },
   { id: 'mansion', title: 'Hillside mansion', price: 32000, where: 'Hillside, south-east of the city', icon: '🏛️', pitch: 'Three levels joined by an escalator and a glass lift, a double-height hall, a cinema, a roof terrace with an infinity pool and a helipad.' },
@@ -347,11 +349,31 @@ export function homesNodes(h: H): HTMLElement[] {
   const s = readHomes()
   const bal = getSave().ledger
   const target: HomeId | null = homeInView && s.owned.includes(homeInView) ? homeInView : s.owned[s.owned.length - 1] ?? null
-  const tabs = el('div', 'tabs homes-tabs')
-  for (const [id, label] of [['homes', 'Homes'], ['styles', 'Styles'], ['floors', 'Floors'], ['furniture', 'Furniture'], ['luxe', 'Luxury'], ['outside', 'Outside']] as const) tabs.append(h.button(label, tab === id ? 'primary' : 'ghost', () => { tab = id; h.reopen() }))
+  // An exterior applies to a specific owned home, not to a different house while the player is inside one.
+  const outer = homeInView
+    ? supportsOutside(homeInView) && s.owned.includes(homeInView) ? homeInView : null
+    : [...s.owned].reverse().find(supportsOutside) ?? null
+  if (!outer && tab === 'outside') tab = 'homes'
+  const tabs = el('div', `homes-tabs${outer ? ' has-outside' : ''}`)
+  tabs.setAttribute('role', 'group')
+  tabs.setAttribute('aria-label', 'Realty categories')
+  for (const [id, label] of [['homes', 'Homes'], ['styles', 'Styles'], ['floors', 'Floors'], ['furniture', 'Furniture'], ['luxe', 'Luxury'], ['outside', 'Outside']] as const) {
+    if (id === 'outside' && !outer) continue
+    const control = h.button(label, 'realty-tab', () => {
+      const wasFocused = document.activeElement === control
+      tab = id
+      h.reopen()
+      if (wasFocused) document.querySelector<HTMLButtonElement>('#sheet .realty-tab[aria-pressed="true"]')?.focus({ preventScroll: true })
+    })
+    control.setAttribute('aria-pressed', String(tab === id))
+    tabs.append(control)
+  }
   const out: HTMLElement[] = [tabs]
   if (tab === 'homes') {
     out.push(h.para(`Grind Realty. Every home is paid with in-game dollars and stays yours. Book a free viewing first. You have ${usd(Math.floor(bal))}.`, 'muted'))
+    if (!outer) out.push(h.para(homeInView && !supportsOutside(homeInView)
+      ? 'This home has a fixed exterior. The Outside kit is for an owned Garden duplex or Hillside mansion.'
+      : 'The Outside kit is available once you own the Garden duplex or Hillside mansion.', 'muted realty-outside-note'))
     const catalog = el('div', 'home-catalog')
     for (const home of HOMES) {
       const own = s.owned.includes(home.id)
@@ -444,11 +466,9 @@ export function homesNodes(h: H): HTMLElement[] {
     }
     out.push(grid)
   } else if (tab === 'outside') {
-    const outer = target === 'duplex' || target === 'mansion' ? target : (s.owned.includes('duplex') ? 'duplex' : s.owned.includes('mansion') ? 'mansion' : null)
-    if (!outer) out.push(h.para('The outside kit is for the garden duplex and the hillside mansion: their walls, roof and a full glass wall. The penthouse and the sky house are glass already.', 'muted'))
-    else {
+    if (outer) {
       const o = outsideOf(outer)
-      out.push(h.para(`The outside of your ${HOMES.find((x) => x.id === outer)!.title.toLowerCase()}. Buy a finish or roof once and use it on both houses; the colour is free. Step into the garden to see it.`, 'muted'))
+      out.push(h.para(`Your ${titleOf(outer).toLowerCase()}. Use purchased wall finishes in either house. Wall colour is free; step into the garden to see it.`, 'muted'))
       const section = (title: string) => out.push(el('p', 'kit-head', title))
       section('Wall finish')
       const fin = el('div', 'kit-row')
