@@ -4,24 +4,26 @@
 
 [Grind District](https://www.grinddistrict.app/) is a free Web3 learning game. Start from scratch, answer short exercises, and practise in a sandbox with play money. Completed lessons go on your in-game CV. No wallet needed to start.
 
-[Live app](https://www.grinddistrict.app/) · [1-minute demo](https://www.grinddistrict.app/demo) · [MCP endpoint](https://www.grinddistrict.app/mcp) (POST)
+[Live app](https://www.grinddistrict.app/) · [Interactive replay](https://www.grinddistrict.app/demo) · [MCP endpoint](https://www.grinddistrict.app/mcp) (POST)
 
-## What the city looks like
+## 3D city screenshots
 
-![A guest exploring the live 3D city](docs/screenshots/dec-18/city.webp)
+![Archive capture of a guest exploring the live 3D city](docs/screenshots/dec-18/city.webp)
 
 | Harbour, live | First Campus lesson, test site |
 | --- | --- |
 | ![The 3D harbour after taking the Ships and cruises shortcut](docs/screenshots/dec-18/harbour.webp) | ![Inside the guest's first Campus lesson on the test site](docs/screenshots/dec-18/campus.webp) |
 
-Captured in guest sessions on 18 December 2026. The harbour shortcut takes you to the launch on foot; it does not buy a ticket or board a boat.
+Captured in guest sessions on 18 December 2026. The plaza and harbour images are archival HUD references and show the removed **Go** card. To start a lesson in the current live game, enter the city and tap **Lessons** beside **Online**, or follow the gold beam to Campus. The harbour shortcut goes to the launch without buying a ticket or boarding a boat.
+
+The [interactive replay](https://www.grinddistrict.app/demo) lets you tap through screenshots taken in the 3D game. It does not save progress. **Try the 3D tour** opens the real browser city and requires WebGL 2.
 
 ## What you can try
 
-- **[Live city](https://www.grinddistrict.app/):** Work a shift by tapping the kitchen stations at McGrind, open Help beside the movement controls, or reach the harbour through Boutique → Liabilities → Ships and cruises. On desktop, Boutique and Messages use the wider layouts.
-- **[Test site](https://grind-district-git-lesson-art-zahra-projects.vercel.app/):** Take the first Campus lesson as a guest. Zahra reads the question and choices; the clip pauses for your answer. Finish the lesson to see a certificate on your local in-game CV. The English quiz audio covers 243 questions across 61 lessons.
-- **Also on test:** Try the candlestick chart and liquidity pool, wallet and NFT workspaces, token creation, transaction review, speaking rehearsals and private personal-brand exercises. Settings and Career → Passport show time played on this browser. Preview or download a “How my day went” card; sharing is your choice.
-- **Not shipped as full game features:** Full offline lesson listening and full-game VR/AR are [future roadmap items](docs/GDD.md#18-roadmap). An individual narrated lesson download is not an offline audio library. The seated VR city tour is a limited preview pilot.
+- **[Live city](https://www.grinddistrict.app/):** Open **Lessons** beside **Online** for the next unlocked Campus lesson. Tap stations to work a McGrind shift, or visit the harbour from Boutique → Liabilities → Ships and cruises.
+- **Live progress tools:** Find **Screen time** in Settings or Career → Skill Passport. It counts active play on this browser, not time away from the tab. Open Profile → **My cards** to preview or save the white Daybook picture or share Journal history. Nothing posts automatically.
+- **[Test site](https://grind-district-git-lesson-art-zahra-projects.vercel.app/):** Try the new Chart Lab, simulated order book and liquidity pool, or the newer wallet and NFT practice flows. The Free Will change that keeps an explicit walk home going while panels are open is on test. English quiz question narration is also on test; it is not an offline library or a full edit of the original videos.
+- **Not cleared for live:** Hosted signed-in agent coordination and cross-browser progress sync have not been verified. Full offline lesson listening and full-game VR/AR are [future roadmap items](docs/GDD.md#18-roadmap); a limited seated tour does not make the full game playable in VR. Paid-offer testing is deferred.
 
 ### Consumer Apps — CoinGecko × Superteam Long Tail
 

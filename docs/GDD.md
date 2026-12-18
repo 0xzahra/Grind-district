@@ -10,10 +10,12 @@ City · Career · Skills · CV<br>
 
 | Where | Player-visible behaviour |
 | --- | --- |
-| [Live](https://www.grinddistrict.app/) | Work at McGrind by tapping the kitchen stations. Help is beside the movement controls. Messages and Boutique use wider layouts on desktop. In Boutique → Liabilities → Ships and cruises, the harbour shortcut takes the player to the launch on foot without charging or boarding them. |
-| [Test site](https://grind-district-git-lesson-art-zahra-projects.vercel.app/) | A featured lesson invitation expands once per tab without starting a lesson. A guest can complete the first lesson and see a certificate on their local CV; this is not an on-chain mint. Zahra reads 243 English questions and their choices across 61 lessons. The clip pauses, gives one feedback message, then resumes. Voice here means question narration, not a new edit of the original videos. |
-| Test-site practice and progress | Synthetic chart candles and liquidity pools, separate wallet and NFT exercises, token design and transaction review; five private post-drafting exercises and guided speaking practice. Screen time is browser-local. The optional day card records real activity and previews before sharing; it does not automatically post. |
-| Not cleared for live | Hosted signed-in agent coordination, cross-browser account/progress sync, transfers and physical-phone performance. The production MCP guide is not evidence that the new robot actions shipped. The first-win two-minute target still needs a real-device test. |
+| [Live](https://www.grinddistrict.app/) | Open **Lessons** beside **Online** for the next unlocked Campus lesson. The label may expand once per tab without starting a lesson. McGrind supports tap-first shifts, Help sits beside the movement controls, and the Boutique harbour shortcut goes to the launch without a charge or automatic boarding. |
+| Live progress tools | Settings and Career → Skill Passport show **Today**, **This week** and **All time** for active play on this browser. Screen time pauses when the tab is hidden or the player is idle. Profile → My cards offers a preview or PNG download of the white Daybook, with a separate Journal-history share option. Nothing posts automatically. |
+| [Test site](https://grind-district-git-lesson-art-zahra-projects.vercel.app/) | Preview-only improvements include Chart Lab’s simulated price and market cap, synthetic order-book and pool exercises, and the Free Will change for an explicit walk home while panels are open. English quiz question narration pauses a clip for the answer, gives feedback and resumes. It is not an offline library or a full edit of the original videos. |
+| Not cleared for live | The signed-in MCP path passed an isolated rehearsal, but is not cleared on hosted preview. The public MCP catalog is not evidence of a new hosted robot release. Cross-browser progress sync and the two-minute first-win target on a physical phone still need verification. |
+
+The [interactive replay](https://www.grinddistrict.app/demo) steps through screenshots captured in the 3D game. It does not create an account or save progress. **Try the 3D tour** opens the playable WebGL city. Older screenshots may show the removed **Go** card; point players to the live **Lessons** button or the Campus beam instead.
 
 **Changelog**
 
