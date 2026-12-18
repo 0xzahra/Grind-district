@@ -1,0 +1,45 @@
+/* Native City > Balance only. Other wallets, holdings and routes keep their existing styles. */
+html body #nav.cc #cc-sheet-body .wal-hero.city-balance-compact {
+  margin: 0 0 9px !important; padding: 10px 12px !important; border-radius: 20px !important;
+}
+#cc-sheet-body .city-balance-compact .wal-greet { gap: 7px; margin-bottom: 4px; min-width: 0; }
+#cc-sheet-body .city-balance-compact .wal-avatar { width: 31px; height: 31px; font-size: 12px; }
+#cc-sheet-body .city-balance-compact .wal-big { margin: 2px 0 4px !important; font-size: clamp(30px, 9vw, 40px) !important; }
+#cc-sheet-body .city-balance-compact .wal-id { gap: 4px 7px; margin-bottom: 7px; min-width: 0; }
+#cc-sheet-body .city-balance-compact .city-balance-primary {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3.14fr); gap: 5px; min-width: 0;
+}
+#cc-sheet-body .city-balance-compact .wal-round {
+  grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin: 0;
+}
+html body #nav.cc #cc-sheet-body .wal-hero.city-balance-compact .wal-round .wal-act:first-child .wal-act-c {
+  color: #f3dc9f !important; border-color: rgba(255,255,255,.16) !important;
+  background: rgba(255,255,255,.08) !important; box-shadow: none !important;
+}
+#cc-sheet-body .city-balance-compact .wal-act {
+  align-content: center; min-width: 0; min-height: 48px !important; gap: 2px;
+  border: 1px solid rgba(234, 218, 180, .19) !important; border-radius: 10px;
+  background: rgba(255,255,255,.045) !important;
+}
+#cc-sheet-body .city-balance-compact .wal-act-c { height: 25px; width: 25px; }
+#cc-sheet-body .city-balance-compact .wal-act-c svg { height: 14px; width: 14px; }
+#cc-sheet-body .city-balance-compact .wal-act small { font-size: 11px; line-height: 1.2; text-align: center; }
+#cc-sheet-body .city-balance-compact .wal-pay {
+  margin: 0 0 7px; padding: 6px 0 0; gap: 4px; min-width: 0;
+  border: none; border-top: 1px solid rgba(234,218,180,.2);
+  border-radius: 0; background: transparent; color: #f2ece0;
+}
+#cc-sheet-body .city-balance-compact .wal-pay-head { align-items: center; flex-wrap: wrap; gap: 2px 8px; }
+#cc-sheet-body .city-balance-compact .wal-pay-head b { font-size: 12px; }
+html body #nav.cc #cc-sheet-body .city-balance-compact .wal-pay-head b { color: #f2ece0 !important; }
+html body #nav.cc #cc-sheet-body .city-balance-compact .wal-pay-head small { opacity: 1; color: #b4c4bc !important; font-size: 11px; }
+#cc-sheet-body .city-balance-compact .wal-pay-row { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px; }
+#cc-sheet-body .city-balance-compact .wal-pay-btn { min-width: 0; min-height: 48px; padding: 3px; font-size: 12px; }
+/* Generic light-theme key rules target buttons; preserve readable ink on this dark card. */
+#cc-sheet-body .city-balance-compact .city-balance-pay-label { color: #e9c983; text-shadow: none; }
+#cc-sheet-body .city-balance-compact .wal-pay-btn:first-child .city-balance-pay-label { color: #17130c; }
+#cc-sheet-body .city-balance-compact .wal-split { margin-top: 3px !important; }
+html body #nav.cc #cc-sheet-body .city-balance-compact .wal-split-note { margin: 4px 0 0 !important; }
+#cc-sheet-body .city-balance-compact :is(.wal-act,.wal-pay-btn):focus-visible {
+  outline: 2px solid #ffe2a1 !important; outline-offset: 2px;
+}

@@ -94,6 +94,7 @@ import { createEstate } from './estate.ts'
 import { createBeach } from './beach.ts'
 import './style.css'
 import './glass.css'
+import './cityBalanceCompact.css'
 import { createCamRays } from './camRays.ts'
 import { sweepScene } from './batch.ts'
 import { createPortrait } from './portrait.ts'
@@ -1581,8 +1582,8 @@ const apiAgents = createRemoteAgents(scene)
     const save = getSave()
     // The big balance sits in a sticky head so it stays in view while the top-up form grows below it,
     // and it re-reads the ledger every second while the sheet is open (credits land asynchronously).
-    // Wallet: a banking-app layout (mint header with the balance and four round actions, a dark Recent card).
-    const hero = el('div', '', 'wal-hero')
+    // Keep the existing city shortcuts together on small screens. This only changes their layout.
+    const hero = el('div', '', 'wal-hero city-balance-compact')
     const hr = new Date().getHours()
     const greet = el('div', '', 'wal-greet')
     const ini = (save.name || save.username || 'G').trim().split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()
@@ -1614,6 +1615,7 @@ const apiAgents = createRemoteAgents(scene)
     const paintSplit = () => { const b = balanceSplit(); split.replaceChildren(); for (const [k, v] of [['Earned in the city', b.earned], ['Topped up', b.toppedUp]] as const) { const c = el('span'); c.append(el('small', k), el('b', `$${v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`)); split.append(c) } }
     paintSplit()
     const roundActs = el('div', '', 'wal-round')
+    roundActs.setAttribute('role', 'group'); roundActs.setAttribute('aria-label', 'Shop, Trade and Watch shortcuts')
     // Which money goes first, in one line (state.ts settleBuckets): earned, then topped up.
     const splitNote = el('p', 'Spending uses earned money first. In-game dollars cannot be withdrawn.', 'wal-split-note')
     hero.append(greet, label, big, idRow, roundActs, split, splitNote)
@@ -1655,13 +1657,13 @@ const apiAgents = createRemoteAgents(scene)
     }
     const round = (icon: string, text: string, fn: () => void) => {
       const b = el('button', '', 'wal-act'); b.type = 'button'
-      const c = el('span', '', 'wal-act-c'); c.innerHTML = ICON[icon]!
+      const c = el('span', '', 'wal-act-c'); c.setAttribute('aria-hidden', 'true'); c.innerHTML = ICON[icon]!
       b.append(c, el('small', text)); b.onclick = fn; return b
     }
+    const topupKey = round('top', 'Top up', () => { topBtn.click(); window.setTimeout(() => topSlot.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 300) })
     roundActs.append(
-      round('top', 'Top up', () => { topBtn.click(); window.setTimeout(() => topSlot.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 300) }),
-      round('trade', 'Trade', go(() => ui.open('trade'))),
       round('shop', 'Shop', go(() => ui.open('boutique'))),
+      round('trade', 'Trade', go(() => ui.open('trade'))),
       round('more', 'Watch', () => watch.scrollIntoView({ behavior: 'smooth', block: 'start' })),
     )
     const TX_ICO: Record<string, string> = {
@@ -1703,13 +1705,19 @@ const apiAgents = createRemoteAgents(scene)
     const pay = el('div', '', 'wal-pay')
     const payHead = el('div', '', 'wal-pay-head'); payHead.append(el('b', 'Players'), el('small', 'Send and receive cash by @username'))
     const payRow = el('div', '', 'wal-pay-row')
+    payRow.setAttribute('role', 'group'); payRow.setAttribute('aria-label', 'Players')
     for (const [m, label] of [['send', 'Send'], ['request', 'Request'], ['receive', 'Receive']] as const) {
-      const b = el('button', label, 'wal-pay-btn'); b.type = 'button'
+      const b = el('button', '', 'wal-pay-btn'); b.type = 'button'
+      b.append(el('span', label, 'city-balance-pay-label'))
       b.onclick = () => void import('./cash.ts').then((c) => c.openCashHub(m))
       payRow.append(b)
     }
-    pay.append(payHead, payRow)
-    sheetBody.append(pay, topSlot, recent, assets, watch)
+    const primaryActs = el('div', '', 'city-balance-primary')
+    primaryActs.setAttribute('role', 'group'); primaryActs.setAttribute('aria-label', 'Balance shortcuts')
+    primaryActs.append(topupKey, payRow)
+    pay.append(payHead, primaryActs, roundActs)
+    hero.insertBefore(pay, split)
+    sheetBody.append(topSlot, recent, assets, watch)
   })
   must('#cc-sheet-back').addEventListener('click', closeSheet)
   railToggle.addEventListener('click', () => { const opening = document.body.classList.contains('rail-shut'); if (opening) journeyStep('menu_open'); setCC(opening) })
