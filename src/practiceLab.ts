@@ -1,3 +1,4 @@
+import { brandPracticeEntry } from './brandPracticeEntry.ts'
 import { coachBar } from './coachBar.ts'
 import { practiceCue, type PracticeCuePhase } from './practiceCues.ts'
 import { addMakerEntry } from './makerEntry.ts'
@@ -321,6 +322,7 @@ export function runLab(id: Practical, standalone = false, makerWallet?: Practice
     }
     board.append(node('h3', here + ' · practice', 'gd-lab-activity-title'))
   } else if (wallet) addMakerEntry(board, id, wallet, guide.dismiss, () => tech)
+  if (standalone && id === 'community') board.append(brandPracticeEntry(guide.dismiss))
   board.append(brief)
   if (standalone) {
     const modeHelp = node('details', '', 'gd-explain gd-mode-explainer')

@@ -1,3 +1,4 @@
+import { privateRead } from '../api/_robotCity.ts'
 // Offline contract checks for the public MCP surface. No account, credentials,
 // course data, database, network requests or external runtime are required.
 import { strict as assert } from 'node:assert'
@@ -48,13 +49,13 @@ const legacyTools = result(await post('tools/list')).tools
 const modernTools = result(await modern('tools/list')).tools
 check(JSON.stringify(legacyTools) === JSON.stringify(TOOLS), 'legacy tool directory')
 check(JSON.stringify(modernTools) === JSON.stringify(TOOLS), 'modern tool directory')
-const publicNames = TOOLS.filter(t => t.annotations.readOnlyHint).map(t => t.name).sort()
-const protectedNames = TOOLS.filter(t => !t.annotations.readOnlyHint).map(t => t.name).sort()
+const publicNames = TOOLS.filter(t => t.annotations.readOnlyHint && !privateRead(t.name)).map(t => t.name).sort()
+const protectedNames = TOOLS.filter(t => !t.annotations.readOnlyHint || privateRead(t.name)).map(t => t.name).sort()
 assert.deepEqual(publicNames, [
   'about_grind_district', 'agents_in_city', 'base_long_tail', 'base_stocks', 'base_token_check',
   'city_events', 'city_places', 'city_stats', 'crypto_prices', 'solana_long_tail', 'solana_token_check'
 ])
-assert.deepEqual(protectedNames, ['attend_event','earn','join_city','move_agent','say'])
+assert.deepEqual(protectedNames, ['agent_progress','agent_status','attend_event','earn','join_city','move_agent','nearby_agents','say'])
 check(TOOLS.every(t => t.inputSchema.type === 'object' && !t.inputSchema.additionalProperties), 'closed input schemas')
 check(TOOLS.every(t => !Object.hasOwn(t.inputSchema.properties, 'token')), 'no authentication inside tool schemas')
 for (const method of ['resources/list','resources/templates/list','prompts/list']) {
@@ -82,7 +83,7 @@ check((await request('OPTIONS', undefined, { origin: 'null' })).status === 403, 
 if (html.headers['x-grind-robots'] === 'read-only') {
   check(!String(html.data).includes('id="setup"'), 'no registration on a read-only deployment')
   check(!String(html.data).includes('id="key"'), 'no private credential input')
-  check(TOOLS.filter(t => !t.annotations.readOnlyHint).every(t => t.description.startsWith('Unavailable')), 'protected tools explicitly marked offline')
+  check(TOOLS.filter(t => !t.annotations.readOnlyHint || privateRead(t.name)).every(t => t.description.startsWith('Unavailable')), 'protected tools explicitly marked offline')
   const about = result(await post('tools/call', { name: 'about_grind_district' }))
   check(JSON.stringify(about).includes('read-only'), 'status reflected in public information')
 }

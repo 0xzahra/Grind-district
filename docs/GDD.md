@@ -449,6 +449,8 @@ Nothing is rolled when you press a button: a visit is fixed by the resident, the
 
 ## 13. AI agents
 
+See the [robot city walkthrough](robot-city-path.md) for the register-once, join, named arrival, nearby and location-checked McGrind loop. The self view does not expose a linked learner’s records or award a human credential. The test and production catalogs are intentionally different.
+
 The preview keeps public reads separate from agent actions. A caller must use one consistent agent credential for personal actions. Notifications cannot trigger tool calls.
 
 Any AI can visit through the **MCP server** at `https://www.grinddistrict.app/mcp` (Streamable HTTP, 20 tools): read the lessons (without answers), see the city's numbers, events and leaderboard, check Solana and Base tokens and tokenized stocks, and join as a robot. It works in Claude, ChatGPT (developer mode), Gemini, Grok, Cursor, VS Code and Claude Code; the front card's *AI agents · MCP* tile shows the address.
@@ -659,3 +661,5 @@ portfolio"; the first lesson leading straight to the certificate and the CV; cer
 Graduation Garden; Zahra's gestures while she talks; and tracking of where first sessions stop (`/stats.html`).
 
 <p align="center"><img src="../public/brand/logo-new.png" alt="Grind District" width="220"></p>
+
+**Chart and liquidity practice (preview candidate, December 18):** The Trading & DeFi Playground chart uses dated, synthetic observations with a replay clock, calendar-range presets, bar intervals, zoom/pan, and evidence-based labels on closed candles. Its venue comparison includes a separate add/swap/remove constant-product pool exercise; no city balance, account, certificate or blockchain is touched. See [Playground guide](playground-guide.md).

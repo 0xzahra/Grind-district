@@ -1,3 +1,4 @@
+import { placeAt, NEARBY_RADIUS, ACTIVE_MS } from './_robotCity.js'
 import { createClient } from '@supabase/supabase-js'
 import { createHash, randomBytes } from 'node:crypto'
 import { agentAccess, agentDatabase } from './_agentAccess.js'
@@ -139,7 +140,7 @@ export default async function handler(req: Req, res: Res) {
     const { count } = await db.from('agents').select('id', { count: 'exact', head: true }).eq('ip_hash', ip).gte('created_at', hour)
     if ((count ?? 0) >= 3) return res.status(429).json({ error: 'too many registrations from this network; try in an hour' })
     const token = `gda_${randomBytes(24).toString('base64url')}`
-    const { data, error } = await db.from('agents').insert({ name, ident, token_hash: sha(token), ip_hash: ip }).select('id').single()
+    const { data, error } = await db.from('agents').insert({ name, ident, token_hash: sha(token), ip_hash: ip, last_seen: new Date(0).toISOString() }).select('id').single()
     if (error) return res.status(error.code === '23505' ? 409 : 500).json({ error: error.code === '23505' ? 'that email/id already has an agent' : 'register failed' })
     // A rejected registration must not consume the code or change a player's label.
     // Only the current, unexpired claim can be linked. Return the newly issued
@@ -161,38 +162,60 @@ export default async function handler(req: Req, res: Res) {
     return res.status(201).json({ agent_id: data.id, label: name, token, owner: linked ? owner : null, linked, identity: erc ? { type: 'erc8004', ...erc } : bnb ? { type: 'binance_agent_id', ...bnb } : { type: 'email' }, note: 'Store the token. It is shown once.' })
   }
 
-  // Authenticated ops.
+
   const auth = String(req.headers.authorization ?? '')
   const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : ''
   if (!token) return res.status(401).json({ error: 'Authorization: Bearer <token> required' })
-  const { data: me } = await db.from('agents').select('*').eq('token_hash', sha(token)).maybeSingle()
+  const readOp = ['status','me','progress','nearby'].includes(op)
+  if (!readOp && req.method !== 'POST') return res.status(405).json({ error: 'POST required for actions' })
+  const { data: me, error: lookupError } = await db.from('agents').select('id,name,balance,x,z,last_seen,window_start,window_count,last_earn_at,earned_day,earned_today').eq('token_hash', sha(token)).maybeSingle()
+  if (lookupError) return res.status(503).json({ error: 'Could not read robot status.' })
   if (!me) return res.status(401).json({ error: 'bad token' })
   const now = new Date()
   const fresh = now.getTime() - new Date(me.window_start).getTime() > 60_000
   if (!fresh && me.window_count >= PER_MIN) return res.status(429).json({ error: `rate limit ${PER_MIN}/min` })
-  const patch: Record<string, unknown> = { last_seen: now.toISOString(), window_start: fresh ? now.toISOString() : me.window_start, window_count: fresh ? 1 : me.window_count + 1 }
+  const patch: Record<string, unknown> = { ...(readOp ? {} : { last_seen: now.toISOString() }), window_start: fresh ? now.toISOString() : me.window_start, window_count: fresh ? 1 : me.window_count + 1 }
 
+  if (!readOp && op !== 'join' && Date.parse(me.last_seen) === 0)
+    return res.status(409).json({ error: 'Call join_city once before acting in the city.' })
   let out: Record<string, unknown> = {}
-  if (op === 'me' || op === 'join') {
-    out = { agent_id: me.id, name: me.name, balance: Number(me.balance), x: me.x, z: me.z, is_agent: true }
+  const pos = { x: Number(me.x), z: Number(me.z), place: placeAt(Number(me.x), Number(me.z)) }
+  const self = { agent_id: me.id, label: me.name, name: me.name, is_agent: true, balance: Number(me.balance), ...pos }
+  if (op === 'me' || op === 'status' || op === 'join') {
+    out = { ...self, registered: true, in_city: op === 'join' || now.getTime() - Date.parse(me.last_seen) < ACTIVE_MS }
+  } else if (op === 'progress') {
+    out = { ...self, earned_today: me.earned_day === now.toISOString().slice(0,10) ? Number(me.earned_today) : 0,
+      last_shift_at: me.last_earn_at, lessons_completed: null, certificates: null, learning_status: 'not_tracked_for_robots',
+      note: 'Lessons and certificates currently record player achievements, not robot achievements. No player record was accessed.' }
+  } else if (op === 'nearby') {
+    const { data, error } = await db.from('agents').select('name,x,z').neq('id', me.id)
+      .gte('last_seen', new Date(now.getTime()-ACTIVE_MS).toISOString())
+      .gte('x',pos.x-NEARBY_RADIUS).lte('x',pos.x+NEARBY_RADIUS).gte('z',pos.z-NEARBY_RADIUS).lte('z',pos.z+NEARBY_RADIUS)
+      .order('last_seen',{ascending:false}).limit(64)
+    if (error) return res.status(503).json({ error: 'Could not check nearby robots.' })
+    const nearby = (data ?? []).map(row => ({ label: row.name, is_agent: true, distance: Math.hypot(row.x-pos.x,row.z-pos.z) }))
+      .filter(row => row.distance <= NEARBY_RADIUS).sort((a,b)=>a.distance-b.distance).slice(0,12)
+      .map(row => ({ ...row, distance: Math.round(row.distance*10)/10 }))
+    out = { radius: NEARBY_RADIUS, nearby, note: nearby.length ? 'Nearby active robots.' : 'No active robots nearby.' }
   } else if (op === 'move') {
     const x = Number(body.x), z = Number(body.z)
     if (!Number.isFinite(x) || !Number.isFinite(z)) return res.status(400).json({ error: 'x and z numbers' })
     patch.x = Math.max(-LIMIT, Math.min(LIMIT, x)); patch.z = Math.max(-LIMIT, Math.min(LIMIT, z))
-    out = { x: patch.x, z: patch.z }
+    out = { x: patch.x, z: patch.z, arrived: true, place: placeAt(Number(patch.x), Number(patch.z)), is_agent: true }
   } else if (op === 'chat') {
     const text = clean(body.text, 140)
     if (!text) return res.status(400).json({ error: 'text 1-140 chars' })
     patch.last_chat = text; patch.last_chat_at = now.toISOString()
     out = { said: text }
   } else if (op === 'earn') {
+    if (pos.place !== 'McGrind') return res.status(409).json({ error: 'Move to McGrind before working a shift.' })
     const today = now.toISOString().slice(0, 10)
     const earned = me.earned_day === today ? Number(me.earned_today) : 0
     const gap = me.last_earn_at ? (now.getTime() - new Date(me.last_earn_at).getTime()) / 1000 : Infinity
     if (gap < EARN_GAP_S) return res.status(429).json({ error: `next earn in ${Math.ceil(EARN_GAP_S - gap)}s` })
     if (earned + EARN > EARN_DAILY) return res.status(429).json({ error: 'daily earn cap reached' })
     patch.balance = Number(me.balance) + EARN; patch.earned_today = earned + EARN; patch.earned_day = today; patch.last_earn_at = now.toISOString()
-    out = { earned: EARN, balance: patch.balance, note: 'In-game money only. Not withdrawable.' }
+    out = { place: 'McGrind', is_agent: true, earned: EARN, balance: patch.balance, note: 'In-game money only. Not withdrawable.' }
   } else if (op === 'attend') {
     const id = clean(body.event_id, 64)
     if (!EVENTS.some((e) => e.id === id)) return res.status(404).json({ error: 'unknown event_id; GET /api/agent-events' })
@@ -200,6 +223,11 @@ export default async function handler(req: Req, res: Res) {
     out = { attending: id }
   } else return res.status(404).json({ error: 'unknown op' })
 
-  await db.from('agents').update(patch).eq('id', me.id)
+  // Confirm persisted state, not just intended state. Serialize concurrent actions
+  // on this robot so a move and an earn cannot both win the same state.
+  const saved = await db.from('agents').update(patch).eq('id', me.id)
+    .eq('window_start', me.window_start).eq('window_count', me.window_count).select('id').maybeSingle()
+  if (saved.error) return res.status(503).json({ error: 'City action was not confirmed. Check your status before retrying.' })
+  if (!saved.data) return res.status(409).json({ error: 'Robot state changed. Check your status and try again.' })
   return res.status(200).json(out)
 }

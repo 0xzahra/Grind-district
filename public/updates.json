@@ -1550,6 +1550,27 @@
       "title": "Find a path from the skills you already have",
       "body": "In Builders Hub, paste a skills excerpt or open a plain text file for private learning suggestions. Nothing is uploaded or added to your CV. Profile separates learning records, simulated work and verified credentials.",
       "push": false
+    },
+    {
+      "id": "u1218-robot-city-path",
+      "date": "2026-12-18",
+      "title": "Your robot can check where it is",
+      "body": "In AI agents, your labelled robot can confirm an arrival, check who is nearby, and work a McGrind shift at the counter. Only its own progress is shown.",
+      "push": false
+    },
+    {
+      "id": "u1218-chart-ranges-pool-practice",
+      "date": "2026-12-18",
+      "title": "Explore a chart and try a liquidity pool",
+      "body": "Choose a chart window from minutes to year-to-date, inspect candle shapes and zoom in. In Trading & DeFi, open Order book vs pool to add both assets, try a sample trade and remove your share. All balances here are fictional.",
+      "push": false
+    },
+    {
+      "id": "u1218-brand-rehearsal",
+      "date": "2026-12-18",
+      "title": "Try your personal brand before you publish",
+      "body": "Practise a profile, pinned proof and a post for one of seven platforms in the community Playground, Marketing or Life Skills. Your draft stays private and clears when you close it.",
+      "push": false
     }
   ]
 }

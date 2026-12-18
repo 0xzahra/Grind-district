@@ -1,3 +1,4 @@
+import { brandPracticeEntry } from './brandPracticeEntry.ts'
 // Extra lessons: the life-skills track on Campus (Zahra's outline, 1 Dec): growth and career, discipline, consistency,
 // psychology, procrastination, listening, conversation, public speaking, introverts and extroverts (2 Dec), and high class
 // and ethics. Free, with
@@ -276,6 +277,6 @@ export function lifeList(h: H, open: (x: Extra) => void): HTMLElement {
     tile.addEventListener('click', () => open(x))
     grid.append(tile)
   }
-  box.append(grid)
+  box.append(grid, brandPracticeEntry(stopSpeaking))
   return box
 }

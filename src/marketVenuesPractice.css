@@ -21,3 +21,9 @@ html[data-ui="light"] .gd-market-venues header small{color:#245843}
 html[data-ui="light"] .gd-market-venues button{background:#e4eee2}
 html[data-ui="light"] .gd-market-venues button[aria-pressed="true"]{background:#bde7ce}
 @media(max-width:510px){.gd-venues-quotes{grid-template-columns:1fr}.gd-market-venues header,.gd-venues-body{padding:11px 12px}}
+
+.gd-market-venues [hidden]{display:none!important}
+.gd-market-venues .gd-pool-position{display:grid;gap:10px}
+.gd-market-venues .gd-pool-position dl{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:6px 10px;margin:0}
+.gd-market-venues .gd-pool-position dd{margin:0;text-align:end;font-variant-numeric:tabular-nums}
+.gd-market-venues .gd-pool-position details p{margin:.7em 0}

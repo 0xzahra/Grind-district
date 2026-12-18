@@ -1,3 +1,4 @@
+import { brandPracticeEntry } from '../brandPracticeEntry.ts'
 import { quizFeedback } from '../quizFeedback.ts'
 import { studyFrame } from '../studyFrame.ts'
 import { lessonIcon } from '../lessonIcons.ts'
@@ -155,6 +156,7 @@ export function studio(o:Options){
   })
   chapters.ontoggle=()=>{if(chapters.open)pause()}
   foot.append(chapters)
+  if(!o.junior)foot.append(brandPracticeEntry(()=>pause()))
   if(o.certificate)foot.append(btn('Certificate',()=>exit(o.certificate!)))
   if(foot.childElementCount)tools.append(foot)
   scene.onclick=()=>toggle.click()

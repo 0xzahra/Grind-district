@@ -117,3 +117,14 @@ dialog.gd-chart-lab::backdrop{background:#041410d9}
   .gd-chart-lab :is(.cl-replay,.cl-pattern){gap:6px}
   .gd-chart-lab .cl-source{font-size:11px}
 }
+
+.gd-chart-lab .cl-view-settings,.gd-chart-lab .cl-view-tools,.gd-chart-lab .cl-view-settings label{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.gd-chart-lab .cl-view-settings{justify-content:space-between}
+.gd-chart-lab .cl-view-settings label span{font-weight:700;font-size:12px}
+.gd-chart-lab .cl-frames{grid-template-columns:repeat(8,minmax(0,1fr))}
+.gd-chart-lab .cl-window,.gd-chart-lab .cl-shape{color:var(--cl-dim);font-size:12px;line-height:1.4}
+.gd-chart-lab .cl-shape{padding:7px 10px;border-inline-start:3px solid var(--cl-gold)}
+.gd-chart-lab .cl-shape strong{color:var(--cl-ink)}
+.gd-chart-lab .cl-shape span{display:block}
+.gd-chart-lab .cl-pattern-mark{font-size:8px;fill:var(--cl-gold)}
+@media(max-width:420px){.gd-chart-lab .cl-frames{grid-template-columns:repeat(4,minmax(0,1fr))}}

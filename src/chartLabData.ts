@@ -1,8 +1,9 @@
 // A reproducible classroom tape, not quotes or history. A record is one
 // fictional execution at a known UTC second with a sample base-asset amount.
 export const chartFrames = [5, 15, 30, 60, 240, 1440] as const
-export type ChartFrame = typeof chartFrames[number]
-export const frameLabel = (minutes: ChartFrame) => ({5:'5m', 15:'15m', 30:'30m', 60:'1h', 240:'4h', 1440:'1d'})[minutes]
+export const allChartFrames = [1, ...chartFrames, 10080] as const
+export type ChartFrame = typeof allChartFrames[number]
+export const frameLabel = (minutes: ChartFrame) => ({1:'1m', 5:'5m', 15:'15m', 30:'30m', 60:'1h', 240:'4h', 1440:'1d', 10080:'1w'})[minutes]
 
 export const chartPairs = [
   { symbol:'BTC/USD', base:'BTC', quote:'USD', price:42000, bias:.046, path:'high-first' },
@@ -17,11 +18,11 @@ export type ChartCandle = {
 }
 
 const hour = 3600, day = 24 * hour, window5 = 5 * 60
-const first = Date.UTC(2026, 0, 4) / 1000
+const first = Date.UTC(2026, 11, 6) / 1000
 export const replayStart = first + 7 * day - window5
 export const replayEnd = replayStart + window5
 
-type ChartTape = { trades: ChartTrade[]; replay: ChartTrade[] }
+type ChartTape = { trades: ChartTrade[]; replay: ChartTrade[]; archive: ChartTrade[] }
 
 /** Six explicit time slots, not an inferred OHLC path. An omitted time slot is
  * simply no simulated trade. The closed-form background keeps the tape small;
@@ -59,7 +60,23 @@ export function classroomTape(pair: ChartPair): ChartTape {
     : [0, -.007, -.002, .006, .004, .005]
   const replay = times.map((delta, i) => ({ t: replayStart + delta, price: cents(last + pair.price * moves[i]),
     milliUnits: [1000, 1900, 660, 2400, 1810, 900][i] }))
-  return { trades:[...previous, ...replay], replay }
+  // Older fictional observations are intentionally sparser than the recent
+  // week. Keep exact trade timestamps (never invent minute candles or fills).
+  const since = Date.UTC(2026, 0, 1) / 1000
+  const archive: ChartTrade[] = []
+  const slots = (first - since) / (4 * hour)
+  for (let j = 0; j < slots; j++) {
+    const at = since + j * 4 * hour
+    const mid = (k: number) => pair.price * (1 + (1 - k/slots) *
+      (.075 * Math.sin(k/91 + index) + .065 * Math.sin(k/231) - pair.bias * 2))
+    const o = mid(j), c = mid(j+1)
+    const heights = [o, Math.max(o,c) * (1.002+wobble(j,2)*.006),
+      Math.min(o,c) * (.998-wobble(j,3)*.006), c]
+    const px = j%2 ? [heights[0], heights[2], heights[1], heights[3]] : heights
+    for (let k=0; k<4; k++) archive.push({ t:at + k*hour + 7, price:cents(px[k]),
+      milliUnits:300 + Math.round(wobble(j,k+11)*3700) })
+  }
+  return { trades:[...previous, ...replay], replay, archive }
 }
 
 /** First/max/min/last observed price in each bucket. An empty interval is not
@@ -70,7 +87,9 @@ export function chartCandles(trades: readonly ChartTrade[], frame: ChartFrame, t
   const rows: ChartCandle[] = []
   for (const { t, price, milliUnits } of trades) {
     if (t > through) break
-    const start = Math.floor(t / duration) * duration
+    // Weekly candles begin Monday 00:00 UTC, not epoch Thursday.
+    const anchor = frame === 10080 ? 4 * day : 0
+    const start = Math.floor((t - anchor) / duration) * duration + anchor
     const tail = rows[rows.length - 1]
     if (!tail || tail.start !== start) {
       rows.push({ start, end:start+duration, open:price, high:price, low:price, close:price,

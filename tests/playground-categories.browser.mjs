@@ -95,6 +95,17 @@ try{
         await btn(launch).tap()
         const activity=page.getByRole('dialog',{name,exact:true})
         await activity.waitFor()
+        if (launch==='Open Chart Lab') {
+          await activity.getByRole('combobox',{name:'Chart date range'}).selectOption('YTD')
+          assert.match(await activity.locator('.cl-window').innerText(),/50 candles · 1w each/)
+        }
+        if (launch==='Order book vs pool') {
+          await activity.getByRole('button',{name:'Liquidity pool',exact:true}).tap()
+          await activity.getByRole('button',{name:'20 DIST + $200.00',exact:true}).tap()
+          await activity.getByRole('button',{name:'Trader buys DIST',exact:true}).tap()
+          await activity.getByRole('button',{name:'Remove my liquidity',exact:true}).tap()
+          assert.match(await activity.locator('.gd-pool-position [role=status]').innerText(),/Both assets returned/)
+        }
         await activity.getByRole('button',{name:close,exact:true}).click()
         await activity.waitFor({state:'detached'})
         assert.ok(await btn(launch).evaluate(el=>document.activeElement===el))

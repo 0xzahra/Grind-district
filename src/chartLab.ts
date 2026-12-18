@@ -1,9 +1,10 @@
 // The optional Chart Lab runs on an explicitly fictional tape. This module
 // has no exchange, wallet, reward, account or networking dependencies.
 import {
-  candlePatterns, chartCandles, chartFrames, chartPairs, classroomTape, exampleCandles,
+  candlePatterns, chartCandles, allChartFrames, chartPairs, classroomTape, exampleCandles,
   frameLabel, replayEnd, replayStart, type ChartCandle, type ChartFrame,
 } from './chartLabData.ts'
+import { describeCandle, patternAt, periodStart, rangePresets, sliceView, zoomCounts, type Period } from './chartViewport.ts'
 import './chartLab.css'
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = '') => {
@@ -47,7 +48,7 @@ const svgText = (x: number,y: number,text: string,anchor = 'middle') => {
 
 /** One picture, one metric scale. Buttons outside the plot let keyboard and
  * screen-reader users inspect every drawn candle. No change is made to prices. */
-function plot(rows: ChartCandle[], selected: ChartCandle | null, frame: ChartFrame, samplePattern = false) {
+function plot(rows: ChartCandle[], selected: ChartCandle | null, frame: ChartFrame, samplePattern = false, markers: ReadonlyMap<number, string> = new Map()) {
   const svg = graphic('svg',{ viewBox:'0 0 360 188',role:'img', 'aria-label':samplePattern
     ? 'Fictional candle pattern diagram. The price table gives the same information.'
     : 'Fictional candlestick chart and sample volume. Use previous and next candles to read exact values.' })
@@ -74,6 +75,12 @@ function plot(rows: ChartCandle[], selected: ChartCandle | null, frame: ChartFra
     const direction = bar.close > bar.open ? 'up' : bar.close < bar.open ? 'down' : 'even'
     const active = selected?.start === bar.start
     const g = graphic('g',{ class:'cl-'+direction + (bar.complete ? '' : ' cl-forming'), 'data-candle':i })
+    if (markers.has(bar.start)) {
+      const marker=svgText(x,11,'◆')
+      marker.setAttribute('class','cl-pattern-mark')
+      const tip=graphic('title'); tip.textContent=markers.get(bar.start)!
+      marker.append(tip); g.append(marker)
+    }
     if (active) g.append(graphic('rect',{ x:x-distance/2+.4,y:6,width:distance-.8,height:166,rx:4,class:'cl-picked' }))
     if (!samplePattern) {
       const v = 18*bar.milliVolume/maxVolume
@@ -84,7 +91,7 @@ function plot(rows: ChartCandle[], selected: ChartCandle | null, frame: ChartFra
     if (!samplePattern) g.append(graphic('rect',{x:left+i*distance,y:5,width:distance,height:167,class:'cl-hit'}))
     svg.append(g)
     if (samplePattern || i === 0 || i === Math.floor((count-1)/2) || i === count-1) {
-      const label = samplePattern ? String(i+1) : frame >= 240 ? (frame===1440 ? day(bar.start) : clock(bar.start)) : clock(bar.start)
+      const label = samplePattern ? String(i+1) : frame >= 240 ? (frame>=1440 ? day(bar.start) : clock(bar.start)) : clock(bar.start)
       svg.append(svgText(x,184,label))
     }
   }
@@ -138,7 +145,17 @@ export function openChartLab(onClose?: () => void): void {
   chartPairs.forEach(p=>market.add(new Option(p.symbol)))
   let pair = chartPairs[0] as typeof chartPairs[number]
   let tape = classroomTape(pair)
+  let observations = [...tape.archive,...tape.trades]
   let frame: ChartFrame = 5
+  let period: Period | '' = '', visibleCount: number = 13, offset = 0
+  let clockCache = -1
+  const aggregates = new Map<ChartFrame,ChartCandle[]>()
+  function aggregate(unit: ChartFrame,t: number) {
+    if (clockCache!==t) { clockCache=t; aggregates.clear() }
+    let rows=aggregates.get(unit)
+    if (!rows) { rows=chartCandles(observations,unit,t); aggregates.set(unit,rows) }
+    return rows
+  }
   let selected: number | null = null
   let position = 0, playing = false, timer = 0
   const through = () => position === 0 ? replayStart : position > tape.replay.length ? replayEnd : tape.replay[position-1].t
@@ -149,13 +166,44 @@ export function openChartLab(onClose?: () => void): void {
   const frames = el('div','','cl-frames')
   frames.setAttribute('role','group')
   frames.setAttribute('aria-label','Candle timeframe')
-  const frameKeys = chartFrames.map(f=>{
-    const b = key(frameLabel(f),()=>{ frame = f; selected = null; draw() })
-    b.title = f < 60 ? f+' minutes per candle' : f === 1440 ? 'One UTC day per candle' : f/60+' hours per candle'
+  const frameKeys = allChartFrames.map(f=>{
+    const b = key(frameLabel(f),()=>{ frame=f; period=''; range.value=''; offset=0; selected=null; draw() })
+    b.title = f === 10080 ? 'One week per candle, starting Monday UTC' : f < 60 ? f+' minutes per candle' : f === 1440 ? 'One UTC day per candle' : f/60+' hours per candle'
     frames.append(b)
     return b
   })
 
+  const settings=el('div','','cl-view-settings'), rangeBox=el('label'),range=el('select')
+  range.setAttribute('aria-label','Chart date range')
+  range.add(new Option('Latest candles',''))
+  for (const [name] of rangePresets) range.add(new Option(name,name))
+  rangeBox.append(el('span','Date range'),range)
+  range.onchange=()=>{
+    period=range.value as Period|''
+    if (period) frame=rangePresets.find(p=>p[0]===period)![1]
+    offset=0;selected=null
+    const available=aggregate(frame,through()).filter(b=>!period||b.end>periodStart(period,through())).length
+    visibleCount=period ? Math.max(1,available) : 13
+    draw()
+  }
+  const viewTools=el('div','','cl-view-tools')
+  const wider=ico(key('−',()=>setZoom(false),'cl-square'),'Zoom out: more candles')
+  const nearer=ico(key('+',()=>setZoom(true),'cl-square'),'Zoom in: larger candles')
+  const earlier=ico(key('←',()=>pan(1),'cl-square'),'Pan to earlier candles')
+  const later=ico(key('→',()=>pan(-1),'cl-square'),'Pan to later candles')
+  viewTools.append(wider,nearer,earlier,later)
+  settings.append(rangeBox,viewTools)
+  const viewportReadout=el('p','','cl-window'),patternReadout=el('p','','cl-shape')
+  const setZoom=(inward:boolean)=>{
+    const sizes=inward ? [...zoomCounts].reverse() : [...zoomCounts]
+    const n=sizes.find(k=>inward ? k<Math.min(visibleCount,availableRows.length) : k>visibleCount)
+    if(n===undefined)return
+    // A preset fits the full period. Zooming out from the full preset shows
+    // adjacent history instead of silently continuing to show the same bars.
+    if (!inward && n>=availableRows.length) { period=''; range.value='' }
+    visibleCount=n;selected=null;draw()
+  }
+  const pan=(direction:number)=>{offset+=direction*Math.max(1,Math.floor(visibleCount*.7)); selected=null; draw()}
   const figure = el('div','','cl-chart')
   const values = el('div','','cl-values')
   const inspect = el('div','','cl-inspect')
@@ -180,11 +228,12 @@ export function openChartLab(onClose?: () => void): void {
   const context = el('div','','cl-context')
   const topdown = disclosure('Compare 1d and 4h context',el('p','Start with the longer view, then narrow your question. A rising short candle and a falling daily candle can both be true.'),context)
   const explain = disclosure('What a candle does and doesn’t tell you',
+    el('p','The replay ends in December 2026 on a fictional tape. The latest seven days have six trades per five minutes; older history has four per four hours. Empty intervals stay empty. Periods use the replay date, not today.'),
     el('p','Open is the first observed price in the interval. Close is the last. The wick marks high and low. An unfinished candle can still change.'),
     el('p','OHLC alone does not tell you whether high or low came first. Here, each revealed trade is a separate timestamped observation in a sample tape. Between observations nothing is assumed.'),
     el('p','Volume here is the sum of sample trade quantities in the pair’s base asset, not the number of trades and not exchange volume.'))
-  replayPanel.append(el('p','Synthetic prices and volume · UTC · No trades placed','cl-source'),markets,frames,
-    controls,replayHead,figure,inspect,values,trades,topdown,explain)
+  replayPanel.append(el('p','Synthetic prices and volume · UTC · No trades placed','cl-source'),markets,settings,frames,
+    controls,replayHead,figure,viewportReadout,inspect,patternReadout,values,trades,topdown,explain)
 
   function reset() {
     pause()
@@ -195,6 +244,7 @@ export function openChartLab(onClose?: () => void): void {
   market.onchange=()=>{
     pair=chartPairs[market.selectedIndex] ?? chartPairs[0]
     tape=classroomTape(pair)
+    observations=[...tape.archive,...tape.trades]; aggregates.clear(); offset=0
     reset()
   }
   function step() {
@@ -223,7 +273,7 @@ export function openChartLab(onClose?: () => void): void {
     auto.textContent='Play'
     auto.setAttribute('aria-label','Play replay')
   }
-  let visible: ChartCandle[] = []
+  let visible: ChartCandle[] = [], availableRows: ChartCandle[] = []
   function browse(n: number) {
     const i = selected === null ? visible.length-1 : visible.findIndex(r=>r.start===selected)
     const pick=visible[i+n]
@@ -236,25 +286,43 @@ export function openChartLab(onClose?: () => void): void {
   }
   function draw() {
     const t=through()
-    const rows=chartCandles(tape.trades,frame,t)
-    visible=rows.slice(-13)
+    const rows=aggregate(frame,t)
+    const cutoff=period ? periodStart(period,t) : -Infinity
+    availableRows=rows.filter(row=>row.end>cutoff)
+    const projection=sliceView(availableRows,visibleCount,offset)
+    visible=projection.rows; offset=projection.offset
+    wider.disabled=visibleCount>=zoomCounts.at(-1)! || visible.length>=rows.length
+    nearer.disabled=visible.length<=zoomCounts[0]
+    earlier.disabled=offset+visible.length>=availableRows.length
+    later.disabled=offset===0
     const focus=(selected === null ? null : visible.find(c=>c.start===selected)) ?? visible[visible.length-1]
     const i=visible.indexOf(focus)
-    frameKeys.forEach((b,j)=>b.setAttribute('aria-pressed',String(chartFrames[j]===frame)))
+    frameKeys.forEach((b,j)=>b.setAttribute('aria-pressed',String(allChartFrames[j]===frame)))
     quote.textContent=pair.quote+' per '+pair.base
-    const graph=plot(visible,focus,frame)
+    const markers=new Map<number,string>()
+    let lastMark=-1000
+    for (const [j,bar] of visible.entries()) {
+      const mark=patternAt(rows,rows.indexOf(bar))
+      if (mark && j-lastMark>=Math.max(4,visible.length/4)) { markers.set(bar.start,mark.label);lastMark=j }
+    }
+    const graph=plot(visible,focus,frame,false,markers)
+    viewportReadout.textContent=visible.length+' candles · '+frameLabel(frame)+' each · '+tapeTime(visible[0].start)+' to '+tapeTime(Math.min(t,visible.at(-1)!.end))+' UTC'
+    const shape=describeCandle(focus), signal=patternAt(rows,rows.indexOf(focus))
+    patternReadout.replaceChildren(el('strong',(focus.complete?'':'Forming · ')+shape.label),document.createTextNode(' · '+shape.why))
+    if (signal) patternReadout.append(el('span','Pattern: '+signal.label+'. '+signal.why))
+    if (!focus.complete) patternReadout.append(el('span','Pattern labels wait for the candle to close.'))
     graph.addEventListener('click',e=>{
       const target=e.target instanceof Element ? e.target.closest('[data-candle]') : null
       const pick=target ? visible[Number(target.getAttribute('data-candle'))] : null
       if (pick) { selected=pick.start; draw() }
     })
     const legend=el('div','','cl-legend')
-    legend.append(el('span','Hollow ↑ Up close'),el('span','Solid ↓ Down close'),el('span','Sample volume'))
+    legend.append(el('span','Hollow ↑ Up close'),el('span','Solid ↓ Down close'),el('span','Sample volume'),el('span','◆ Pattern · tap to inspect'))
     figure.replaceChildren(graph,legend)
     prev.disabled=i<=0
     next.disabled=i>=visible.length-1
     const during = focus.complete ? 'Closed' : 'Forming'
-    candleLabel.replaceChildren(el('strong',(frame===1440?day(focus.start):tapeTime(focus.start))+' UTC'),
+    candleLabel.replaceChildren(el('strong',(frame>=1440?day(focus.start):tapeTime(focus.start))+' UTC'),
       el('small',during+' · '+describe(focus)))
     const value=cards([['Open',px(focus.open)],['High',px(focus.high)],['Low',px(focus.low)],['Close',px(focus.close)]])
     const volume=el('p',vol(focus.milliVolume)+' '+pair.base+' sample volume · '+focus.samples+' observed '+(focus.samples===1?'trade':'trades'))
@@ -276,8 +344,8 @@ export function openChartLab(onClose?: () => void): void {
     advance.textContent=n<tape.replay.length?'Reveal next trade':position>=lastStep?'Replay complete':'Close interval'
     advance.disabled=position>=lastStep
     restart.disabled=position===0
-    const daily=chartCandles(tape.trades,1440,t).at(-1)!
-    const four=chartCandles(tape.trades,240,t).at(-1)!
+    const daily=aggregate(1440,t).at(-1)!
+    const four=aggregate(240,t).at(-1)!
     context.replaceChildren(cards([
       ['1d · '+(daily.complete?'closed':'forming'),describe(daily)+' ('+px(daily.open)+' → '+px(daily.close)+')'],
       ['4h · '+(four.complete?'closed':'forming'),describe(four)+' ('+px(four.open)+' → '+px(four.close)+')'],

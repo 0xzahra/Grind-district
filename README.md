@@ -4,7 +4,7 @@
 
 [Grind District](https://www.grinddistrict.app/) is a free 3D city where you can learn digital skills, try a job, trade with play money and pass lessons to build your CV.
 
-[Live app](https://www.grinddistrict.app/) · [1-minute demo](https://www.grinddistrict.app/demo) · [MCP endpoint](https://www.grinddistrict.app/mcp) (POST)
+[Live app](https://www.grinddistrict.app/) · [1-minute demo](https://www.grinddistrict.app/demo) · [MCP endpoint](https://www.grinddistrict.app/mcp) (POST) · [Robot city walkthrough](docs/robot-city-path.md)
 
 ### Consumer Apps — CoinGecko × Superteam Long Tail
 
