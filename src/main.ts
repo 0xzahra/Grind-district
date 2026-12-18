@@ -40,7 +40,9 @@ import { startPrayerReminders } from './prayer.ts'
 import { FAITH_PLACES } from './world.ts'
 import { startMoments, initCareer, renderCareer, renderFeed, onCareer, feedRankUp, getCareer, setStepSource } from './career.ts'
 import { JOBS } from './careerData.ts'
-import { getNotes, markRead, setNoteFollow, mountNotifications, notify, onNotesChange, unreadCount } from './notify.ts'
+import { currentNotificationOwner, getNotes, isCurrentNotification, markRead, setNoteFollow, mountNotifications, notify, onNotesChange, prepareReleaseNotes, publishReleaseNotes, unreadCount, type ReleaseNote } from './notify.ts'
+import type { NotificationAction } from './notificationActions.ts'
+import { createNotificationInbox } from './notificationInbox.ts'
 import { createDrone, releaseDrone, spinDrone } from './drones.ts'
 import { tagPlayer } from './player.ts'
 import { assetUrl } from './assets.ts'
@@ -723,10 +725,11 @@ const apiAgents = createRemoteAgents(scene)
     // Portraits show the player standing: while seated (or riding), the shot is taken from the plain animation
     // pose, and the seat pose comes back on the next frame. `hi` is the sharper shot for photo cards.
     return (yaw?: number, into?: HTMLCanvasElement, hi?: boolean) => {
+      if (hi) return (big ??= createPortrait(renderer!, () => avatar.object, { w: 720, h: 1200, fullBody: true }))(yaw, into)
       const person = avatar.object.userData.person as THREE.Object3D | undefined
       const posed = !!seating.sitting, py = person?.position.y ?? 0, rx = person?.rotation.x ?? 0
       if (posed) { avatar.object.userData.acc = 0.2; avatar.step(0, false, 0); if (person) { person.position.y = 0; person.rotation.x = 0 } }
-      try { return hi ? (big ??= createPortrait(renderer!, () => avatar.object, { w: 720, h: 1200 }))(yaw, into) : shot(yaw, into) } finally { if (posed && person) { person.position.y = py; person.rotation.x = rx } }
+      try { return shot(yaw, into) } finally { if (posed && person) { person.position.y = py; person.rotation.x = rx } }
     }
   })()
   applyDriveAlpha()
@@ -1412,12 +1415,12 @@ const apiAgents = createRemoteAgents(scene)
   // on top, with a link where there is one); the newest is also sent once as a phone alert by the server to players
   // who turned phone alerts on (api/_notify.ts, broadcastUpdate). Adding an entry to that file is all it takes.
   window.setTimeout(() => {
-    type Update = { id: string; title: string; body: string; go?: string; push?: boolean }
-    void fetch('/updates.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((d: { updates?: Update[] } | null) => {
+    void fetch('/updates.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((d: { updates?: ReleaseNote[] } | null) => {
       const list = (d?.updates ?? []).filter((u) => u && typeof u.id === 'string' && typeof u.title === 'string')
       if (!list.length) return
       // Extras wait: a new player hears about them only after passing a first lesson (the core loop comes first).
-      const send = () => { for (const u of list) notify(u.title, u.body ?? '', u.id, u.go) }
+      prepareReleaseNotes(list)
+      const send = () => publishReleaseNotes(list)
       if (!needsFirstCourse()) send()
       else { const wait = window.setInterval(() => { if (!needsFirstCourse()) { window.clearInterval(wait); window.setTimeout(send, 20_000) } }, 5000) }
       // The newest note as a phone alert: the server sends it once, to everyone with alerts on (at most one a day).
@@ -1445,7 +1448,8 @@ const apiAgents = createRemoteAgents(scene)
       const line = streak >= 2
         ? `Sunrise over the Plaza · ${streak}-day streak. Keep showing up.`
         : 'Sunrise over the Plaza. The district is waking up with you.'
-      window.setTimeout(() => notify('Good morning', line, 'dawn', 'place:The Grind Ring'), 900)
+      const owner=currentNotificationOwner()
+      window.setTimeout(() => notify('Good morning', line, 'dawn', 'place:The Grind Ring', owner), 900)
     }
   } catch { /* private mode */ }
   onActivity((kind, label, detail) => {
@@ -1453,7 +1457,10 @@ const apiAgents = createRemoteAgents(scene)
     else if (kind === 'skill' && label.startsWith('Passed')) {
       notify('Course complete', `${label}. ${detail}`, undefined, 'panel:profile')
       // The last Campus course: graduation is ready.
-      if (canGraduate() && !graduatedOn()) window.setTimeout(() => notify('You finished Campus 🎓', 'Every course in all six worlds passed. Your graduation is ready: cap and gown are waiting in the Great Hall.', 'grad-ready', 'panel:diploma'), 1500)
+      if (canGraduate() && !graduatedOn()) {
+        const owner=currentNotificationOwner()
+        window.setTimeout(() => notify('You finished Campus 🎓', 'Every course in all six worlds passed. Your graduation is ready: cap and gown are waiting in the Great Hall.', 'grad-ready', 'panel:diploma',owner), 1500)
+      }
     }
     else if (label === 'Sign-up bonus') notify('Sign-up bonus', detail, undefined, 'balance')
   })
@@ -1504,7 +1511,7 @@ const apiAgents = createRemoteAgents(scene)
   nav.addEventListener('click', (e) => { const id = (e.target as HTMLElement | null)?.closest?.('button')?.id; const k = id ? MENU_DID[id] : undefined; if (k) observeYou(k) }, true)
   window.addEventListener('gd:gallery', () => observeYou('go:gallery'))
   nav.inert = true
-  const closeSheet = () => { ccSheet.hidden = true; ccSheet.classList.remove('dm-chat', 'dm-inbox'); document.body.classList.remove('cc-sheet-on'); sheetBody.replaceChildren() }
+  const closeSheet = () => { ccSheet.hidden = true; ccSheet.classList.remove('dm-chat', 'dm-inbox', 'cc-notifications'); document.body.classList.remove('cc-sheet-on'); sheetBody.replaceChildren() }
   let bakeWhenStill = () => { /* set once the map helpers exist */ }
   const setCC = (open: boolean) => {
     if (open) stopPassingSpeech()
@@ -1521,7 +1528,8 @@ const apiAgents = createRemoteAgents(scene)
   // Deep links from notifications/messages: travel to a place, open a panel, chat or balance.
   const follow = (go?: string) => {
     if (!go) return false
-    observeYou(`go:${go}`)
+    // Opening a private thread must not copy the recipient’s handle into the device-wide recommendation history.
+    observeYou(go.startsWith('dm:')?'go:messages':`go:${go}`)
     setCC(false)
     if (go === 'chat' || go === 'messages') { setCC(true); void openInbox(); return true }
     if (go.startsWith('dm:')) { setCC(true); void openThread(go.slice(3)); return true }
@@ -1536,6 +1544,26 @@ const apiAgents = createRemoteAgents(scene)
         return true
       }
     }
+    if (go === 'profile:cards' || go === 'profile:daybook') {
+      ui.open('profile')
+      const primary=go==='profile:cards'?'cards':'daybook', secondary=primary==='cards'?'daybook':'cards'
+      const find=(key: string)=>document.querySelector<HTMLDetailsElement>(`#sheet details[data-profile-section="${key}"]`)
+      // Profile and the separate Daybook changes share only this section hook.
+      const details=find(primary) ?? find(secondary)
+      if(details){
+        details.open=true
+        requestAnimationFrame(()=>{
+          const summary=details.querySelector('summary')
+          if(!details.isConnected||!summary)return
+          summary.focus({preventScroll:true})
+          summary.scrollIntoView({block:'start',inline:'nearest',behavior:'auto'})
+        })
+      } else {
+        const heading=document.querySelector<HTMLElement>('#sheet-title')
+        if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})}
+      }
+      return true
+    }
     if (go === 'course:marketing') { ui.open('learn', { course: 'marketing' }); return true }
     if (go.startsWith('panel:')) { ui.open(go.slice(6) as Parameters<typeof ui.open>[0]); return true }
     if (go === 'gallery' || go === 'players') { window.dispatchEvent(new Event(`gd:${go}`)); return true }
@@ -1548,32 +1576,40 @@ const apiAgents = createRemoteAgents(scene)
     if (go === 'streak') { setCC(true); window.dispatchEvent(new Event('gd:streak-claim')); return true }
     return false
   }
-  setNoteFollow(follow)
+  const followNotification = ({go}: NotificationAction) => {
+    if (go === 'tool:chart-lab') {
+      setCC(false)
+      void import('./chartLab.ts').then(({openChartLab})=>openChartLab(()=>railToggle.focus({preventScroll:true})))
+        .catch(()=>{ openNotes(); ui.toast('Could not open Chart Lab. Try again in a moment.') })
+      return
+    }
+    if(go==='note:streak'){
+      setCC(true)
+      const claim=document.querySelector<HTMLButtonElement>('#cc-streak:not([hidden]) .cc-claim')
+      if(claim){claim.scrollIntoView({block:'nearest'});claim.focus({preventScroll:true})}
+      else openBalance()
+      return
+    }
+    follow(go)
+  }
+  setNoteFollow(action=>{ followNotification(action); return true })
   window.addEventListener('gd:follow', (e) => { follow(String((e as CustomEvent).detail ?? '')) })
-  const openSheet = (title: string, fill: () => void, view?: 'inbox') => {
+  const openSheet = (title: string, fill: () => void, view?: 'inbox' | 'notes') => {
     sheetTitle.textContent = title
     ccSheet.classList.toggle('dm-inbox', view === 'inbox')
+    ccSheet.classList.toggle('cc-notifications', view === 'notes')
+    ccSheet.setAttribute('aria-live', view==='notes'?'off':'polite')
     ccSheet.hidden = false; ccSheet.classList.remove('dm-chat'); document.body.classList.add('cc-sheet-on')
     fill()
   }
-  const renderNotes = () => {
-    sheetBody.replaceChildren()
-    const all = el('button', 'Mark all read', 'cc-link')
-    all.type = 'button'
-    all.onclick = () => { markRead(); renderNotes() }
-    const list = el('ol', '', 'cc-list cc-note-list')
-    for (const n of getNotes()) {
-      const li = el('li', '', n.read ? 'read' : 'unread')
-      const btn = el('button', '', 'cc-row')
-      btn.type = 'button'
-      btn.append(el('strong', n.title), el('time', when(n.at)), el('p', n.body))
-      if (n.go) btn.append(el('span', n.go === 'chat' ? 'Open chat ›' : n.go.startsWith('dm:') ? 'Open thread ›' : n.go === 'balance' ? 'Open balance ›' : n.go.startsWith('place:') ? `Go to ${n.go.slice(6)} ›` : 'Open ›', 'cc-go'))
-      btn.onclick = () => { markRead(n.id); if (!follow(n.go)) renderNotes() }
-      li.append(btn)
-      list.append(li)
-    }
-    if (!getNotes().length) list.append(el('li', 'Nothing yet.', 'empty'))
-    sheetBody.append(all, list)
+  const noteInbox = createNotificationInbox({notes:getNotes,mark:markRead,follow:followNotification,isCurrent:isCurrentNotification})
+  const renderNotes = () => noteInbox.render(sheetBody)
+  const enterNotes = () => {
+    noteInbox.reset()
+    openSheet('Notifications',renderNotes,'notes')
+    sheetBody.scrollTop=0
+    sheetTitle.tabIndex=-1
+    sheetTitle.focus({preventScroll:true})
   }
   /** The rank ladder (Profile). The next rank can be bought with in-game balance once more than $5 has been topped
    *  up, exactly as it was on the Balance sheet; ranks are still earned free by learning. */
@@ -1718,7 +1754,12 @@ const apiAgents = createRemoteAgents(scene)
     sheetBody.append(topSlot, recent, assets, monitor)
     sheetBody.scrollTop = 0
   })
-  must('#cc-sheet-back').addEventListener('click', closeSheet)
+  must('#cc-sheet-back').addEventListener('click', () => {
+    if (ccSheet.classList.contains('cc-notifications') && noteInbox.back(sheetBody)) return
+    const wasNotes=ccSheet.classList.contains('cc-notifications')
+    closeSheet()
+    if(wasNotes)document.getElementById('cc-bell')?.focus({preventScroll:true})
+  })
   railToggle.addEventListener('click', () => { const opening = document.body.classList.contains('rail-shut'); if (opening) journeyStep('menu_open'); setCC(opening) })
   nav.addEventListener('click', (event) => {
     const target = event.target as HTMLElement
@@ -1790,7 +1831,7 @@ const apiAgents = createRemoteAgents(scene)
     body: () => sheetBody,
     isOpen: (title) => !ccSheet.hidden && sheetTitle.textContent === title,
   })
-  must('#cc-bell').addEventListener('click', () => openSheet('Notifications', renderNotes))
+  must('#cc-bell').addEventListener('click', enterNotes)
   const openCareer = (tab?: unknown) => openSheet('Career', () => renderCareer(sheetBody, (to) => { follow(to) }, () => { void publishProfile() }, typeof tab === 'string' ? tab : 'courses'))
   const openFeed = () => openSheet('City Feed', () => renderFeed(sheetBody, (to) => { follow(to) }))
   window.addEventListener('gd:career', (e) => { setCC(true); openCareer((e as CustomEvent).detail) })
@@ -1974,15 +2015,19 @@ const apiAgents = createRemoteAgents(scene)
   must('#cc-status').addEventListener('click', openBalance)
   // Fetch the top-up chunk now (while this build's assets are live) and re-sync credited top-ups for a known wallet.
   void topupModule().then((m) => m.autoSyncTopups(paintStatus)).catch(() => {})
-  onNotesChange(() => { if (!ccSheet.hidden && sheetTitle.textContent === 'Notifications') renderNotes() })
+  onNotesChange(() => { if (!ccSheet.hidden && ccSheet.classList.contains('cc-notifications')) renderNotes() })
   // Camera zoom/turn: external #cam-dock buttons + pinch/scroll (input.ts).
   const dot = railToggle.querySelector('.cc-dot') as HTMLElement
   const bellBadge = must<HTMLElement>('#cc-bell-badge')
   // Unread things are hard to miss: a red count on the menu key (notifications and messages together), and a
   // banner that slides in when notifications arrive (once per visit for what was already waiting). Tap it to open.
   const menuCount = document.createElement('span'); menuCount.className = 'cc-count'; menuCount.hidden = true; railToggle.append(menuCount)
-  let banner: HTMLElement | null = null, bannerTimer = 0, seenUnread = -1
-  const openNotes = () => { setCC(true); openSheet('Notifications', renderNotes) }
+  let banner: HTMLElement | null = null, bannerNote: string | undefined, bannerTimer = 0, seenUnread = -1
+  onNotesChange(()=>{
+    if(!bannerNote||getNotes().some(n=>n.id===bannerNote))return
+    bannerNote=undefined;banner?.remove();banner=null;seenUnread=-1;window.clearTimeout(bannerTimer)
+  })
+  const openNotes = () => { setCC(true); enterNotes() }
   // Calm: the banner waits until nothing else is on screen (a panel, a menu sheet, Zahra's card), then shows
   // for five seconds. It never lands on top of something the player is reading.
   let bannerWait = 0
@@ -1999,7 +2044,7 @@ const apiAgents = createRemoteAgents(scene)
     const go = el('span', 'Open', 'nb-go')
     b.append(bell, text, go)
     b.onclick = () => { b.remove(); banner = null; openNotes() }
-    document.body.append(b); banner = b
+    document.body.append(b); banner = b; bannerNote=first?.id
     requestAnimationFrame(() => b.classList.add('in'))
     bannerTimer = window.setTimeout(() => { b.classList.remove('in'); window.setTimeout(() => { b.remove(); if (banner === b) banner = null }, 400) }, 5000)
   }

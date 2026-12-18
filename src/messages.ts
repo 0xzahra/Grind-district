@@ -24,7 +24,7 @@ async function nearToken(): Promise<string | null> {
   const proof = (await import('./state.ts')).heldNearProof()
   return proof ? nearSession(proof).catch(() => null) : null
 }
-import { notify } from './notify.ts'
+import { authenticatedNotificationOwner, notify } from './notify.ts'
 import { note as personaNote } from './persona.ts'
 import './messages.css'
 
@@ -595,21 +595,23 @@ function setUnread(n: number) {
 let polling = false
 async function poll(): Promise<void> {
   if (polling || document.hidden || !canMessage()) return
+  const owner=authenticatedNotificationOwner()
+  if(!owner)return
   polling = true
   try {
     const r = await api<{ threads: Thread[] }>('inbox')
-    if (!r.ok) return
+    if (!r.ok || owner!==authenticatedNotificationOwner()) return
     let seen: Record<string, number> = {}
-    try { seen = JSON.parse(localStorage.getItem(SEEN) ?? '{}') } catch { seen = {} }
+    try { seen = JSON.parse(localStorage.getItem(owner+'.'+SEEN) ?? '{}') } catch { seen = {} }
     let total = 0
     for (const t of r.data.threads) {
       total += t.unread
       if (t.unread && !t.mine && (seen[t.with] ?? 0) < t.lastId && current !== t.with) {
-        notify(`Message from @${t.with}`, t.last.slice(0, 120), undefined, `dm:${t.with}`)
+        notify(`Message from @${t.with}`, t.last.slice(0, 120), undefined, `dm:${t.with}`,owner)
       }
       seen[t.with] = Math.max(seen[t.with] ?? 0, t.lastId)
     }
-    localStorage.setItem(SEEN, JSON.stringify(seen))
+    localStorage.setItem(owner+'.'+SEEN, JSON.stringify(seen))
     setUnread(total)
     // Thread open: pull new lines in place.
     if (current && ctx?.isOpen(`@${current}`) && r.data.threads.some((t) => t.with === current && t.unread && t.lastId > shownId)) void openThread(current)
@@ -738,7 +740,7 @@ export async function openFriends(): Promise<void> {
     party.append(faces)
     const sp = s.party.spot
     if (sp && sp.by !== s.me && Date.now() - sp.at < 15 * 60_000) party.append(act(`Jump to @${sp.by}`, async () => { window.dispatchEvent(new CustomEvent('gd-teleport', { detail: { ...sp, who: sp.by } })) }, 'fp-btn primary wide'))
-    const share = act('📍 Share my location with the party', async () => { const pos = (window as unknown as { gdPos?: () => { x: number; z: number } }).gdPos?.(); if (pos) { await api('party_spot', { post: pos }); notify('Location shared', 'Your party can jump next to you for the next 15 minutes.') } }, 'fp-btn primary wide')
+    const share = act('📍 Share my location with the party', async () => { const owner=authenticatedNotificationOwner(); const pos = (window as unknown as { gdPos?: () => { x: number; z: number } }).gdPos?.(); if (pos) { await api('party_spot', { post: pos }); notify('Location shared', 'Your party can jump next to you for the next 15 minutes.',undefined,undefined,owner) } }, 'fp-btn primary wide')
     party.append(share, el('small', 'For 15 minutes your party sees a "Jump to you" button.', 'fp-hint'), act('Leave party', () => api('party_leave', { post: {} }), 'fp-btn ghost wide'))
   } else party.append(el('small', 'To start one, tap Invite next to a friend below.', 'fp-hint'))
   body.append(party)
@@ -760,15 +762,17 @@ export async function openFriends(): Promise<void> {
 }
 async function pollSocial(): Promise<void> {
   if (document.hidden || !canMessage()) return
-  const r = await api<Social>('social'); if (!r.ok || !Array.isArray(r.data.incoming) || !Array.isArray(r.data.invites)) return
+  const owner=authenticatedNotificationOwner()
+  if(!owner)return
+  const r = await api<Social>('social'); if (owner!==authenticatedNotificationOwner() || !r.ok || !Array.isArray(r.data.incoming) || !Array.isArray(r.data.invites)) return
   social = r.data
-  let seen: string[] = []; try { seen = JSON.parse(localStorage.getItem(SOC_SEEN) ?? '[]') } catch { seen = [] }
+  let seen: string[] = []; try { seen = JSON.parse(localStorage.getItem(owner+'.'+SOC_SEEN) ?? '[]') } catch { seen = [] }
   const fresh = (k: string) => { if (seen.includes(k)) return false; seen.push(k); return true }
-  for (const u of r.data.incoming) if (fresh(`f:${u}`)) notify('Friend request', `@${u} wants to be friends.`, undefined, 'invite:friends')
-  for (const i of r.data.invites) if (fresh(`p:${i.id}`)) notify('Party invite', `@${i.leader} invited you to a party.`, undefined, 'invite:party')
+  for (const u of r.data.incoming) if (fresh(`f:${u}`)) notify('Friend request', `@${u} wants to be friends.`, undefined, 'invite:friends',owner)
+  for (const i of r.data.invites) if (fresh(`p:${i.id}`)) notify('Party invite', `@${i.leader} invited you to a party.`, undefined, 'invite:party',owner)
   const sp = r.data.party?.spot
-  if (sp && sp.by !== r.data.me && fresh(`s:${sp.at}`)) notify('Join me', `@${sp.by} shared a spot with the party.`, undefined, 'invite:party')
-  localStorage.setItem(SOC_SEEN, JSON.stringify(seen.slice(-200)))
+  if (sp && sp.by !== r.data.me && fresh(`s:${sp.at}`)) notify('Join me', `@${sp.by} shared a spot with the party.`, undefined, 'invite:party',owner)
+  localStorage.setItem(owner+'.'+SOC_SEEN, JSON.stringify(seen.slice(-200)))
 }
 window.setTimeout(() => void pollSocial(), 6000)
 window.setInterval(() => void pollSocial(), 30000)

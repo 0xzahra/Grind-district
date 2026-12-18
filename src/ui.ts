@@ -55,7 +55,6 @@ import { societyNodes } from './society.ts'
 import { masterclassNodes } from './masterclass.ts'
 import { raceNodes } from './race.ts'
 import { cardNodes, checkCards } from './cards.ts'
-import { photoCardNodes } from './photoCard.ts'
 import { districtMapNodes, farPlaceRows } from './regionMap.ts'
 import { CAFE_NAME, SHOW_GRANT_CAFE, QUEST_CAFE } from './cafeFlag.ts'
 import { clubNodes } from './stockClub.ts'
@@ -636,42 +635,23 @@ export function mountUi(
     // Referral tracking and rewards stay with the link, not with the card makers.
     invite.append(inviteActions, status, referralNodes({ para, button }, (m) => toast(m)))
     const cards = document.createElement('div'); cards.className = 'profile-card-list'
-    const cardItem = (title: string, description: string, action: HTMLElement) => {
-      const card = document.createElement('section'); card.className = 'share-item'
-      const name = document.createElement('h4'); name.textContent = title
-      const note = document.createElement('small'); note.textContent = description
-      card.append(name, note, action)
-      return card
-    }
-    const recap = document.createElement('div'); recap.className = 'journal-slot'
-    const makeRecap = button('Make today’s recap', 'ghost', () => {
-      if (makeRecap.getAttribute('aria-busy') === 'true') return
-      makeRecap.setAttribute('aria-busy', 'true')
+    const dayCard = document.createElement('div')
+    const openDayCard = button('Preview my Daybook card', 'primary', () => {
+      if (openDayCard.getAttribute('aria-busy') === 'true') return
+      openDayCard.setAttribute('aria-busy', 'true')
       personaNote('journal')
-      // Load the private daybook's PNG renderer only when asked.
-      void import('./dayRecapView.ts').then(({makeRecapView}) => {
-        if (getSave() === save && recap.isConnected) recap.replaceChildren(makeRecapView({para,button}, t=>toast(t)))
-      }).catch(() => toast('Could not open the recap just now.'))
-        .finally(() => makeRecap.removeAttribute('aria-busy'))
+      void import('./daybookCard.ts').then(({daybookCardNodes}) => {
+        if (getSave() === save && dayCard.isConnected) {
+          const card = daybookCardNodes({button}, () => hooks.portrait?.(0, undefined, true) ?? null, toast, () => getSave() === save)
+          dayCard.replaceChildren(card.box)
+          card.box.querySelector('button')?.focus({preventScroll:true})
+          card.preview()
+        }
+      }).catch(() => toast('Could not open the Daybook just now.'))
+        .finally(() => openDayCard.removeAttribute('aria-busy'))
     })
-    recap.append(makeRecap)
-    cards.append(
-      cardItem('Photo card', 'Your avatar, rank and invite code in one picture.', photoCardNodes({ para, button }, () => hooks.portrait?.(0, undefined, true) ?? null, (m) => toast(m))),
-      cardItem('How my day went', 'Preview today’s activity before you choose what to share.', recap),
-    )
-    const classic = document.createElement('details')
-    const classicLabel = document.createElement('summary')
-    classicLabel.textContent = 'Classic journal card'
-    const oldCard = document.createElement('div')
-    const renderClassic = button('Preview classic journal', 'ghost', () => {
-      void import('./journal.ts').then(j => {
-        if (getSave() !== save || !oldCard.isConnected) return
-        const nodes = j.journalNodes({ para, button }, t => toast(t), () => hooks.portrait?.(0, undefined, true) ?? null)
-        oldCard.replaceChildren(nodes)
-        nodes.querySelector<HTMLButtonElement>('button')?.click()
-      }).catch(() => toast('Could not open the journal just now.'))
-    })
-    oldCard.append(renderClassic); classic.append(classicLabel, para('This card includes your profile and invite link.', 'muted'), oldCard); cards.append(classic)
+    dayCard.append(para('One picture with your avatar and what you did today.', 'muted'), openDayCard)
+    cards.append(dayCard)
     // Your Web3 persona with your birthday beside it: traits, best-fit roles and niche read from how you play
     // (persona.ts), then the birthday, the calendar and, just for fun, your star sign's reading.
     let persona: HTMLElement
@@ -687,12 +667,28 @@ export function mountUi(
     const pouch = renderRewardWallet()
     pouch.querySelector(':scope > h3')?.remove()
     pouch.classList.remove('glass')
+    const daybookHost = document.createElement('div')
+    const daybook = profileDisclosure('daybook', 'Daybook', false, daybookHost)
+    let daybookLoading = false
+    const showDaybook = () => {
+      if (!daybook.open || daybookLoading || getSave() !== save) return
+      daybookLoading = true
+      void import('./daybookView.ts').then(({ daybookHistoryNodes }) => {
+        if (daybookHost.isConnected && getSave() === save) daybookHost.replaceChildren(daybookHistoryNodes(() => getSave() === save))
+      }).catch(() => {
+        daybookLoading = false
+        daybookHost.replaceChildren(para('Could not open Daybook. Close it and try again.', 'muted'))
+      })
+    }
+    daybook.addEventListener('toggle', showDaybook)
+    if (daybook.open) queueMicrotask(showDaybook)
     const register = document.createElement('div'); register.className = 'folio-register'
     register.append(
       cvFold,
       profileDisclosure('persona', 'Persona & birthday', false, persona, sub('Birthday, calendar and your sign (for fun)'), cal),
       profileDisclosure('activity', 'Activity & rank', false, renderToday(save), sub('Status and unlocks'), lux, sub('Ranks'), rankBox, staffKey),
       profileDisclosure('books', 'Books', false, renderBooks()),
+      daybook,
       profileDisclosure('cards', 'My cards', false, cards),
       profileDisclosure('share', 'Invite friends', false, invite),
       profileDisclosure('wallet', 'Rewards wallet (Base)', false, pouch),

@@ -1,14 +1,14 @@
 import { SKILL_META, type SkillId } from './logic.ts'
 // On-device only. No usernames, typed text, wallet details, signed requests or event timelines.
-// Elapsed time is stored by local calendar day. Older days are folded into the all-time total.
+// Elapsed time is stored by local calendar day. Older days remain in the all-time total.
 export const practiceNames = { risk:'Trading', daos:'Governance', nfts:'NFTs', agents:'Agents', airdrops:'Nodes & airdrops', p2pSharks:'P2P', community:'Community', scams:'Security', builderPaths:'Builder paths', defi:'DeFi', wallet:'Wallets', contracts:'Smart contracts', token:'Token creation' } as const
 type Practice = keyof typeof practiceNames
 export type RecapEvent = 'lesson'|'purchase'|'interaction'|'metAgent'|Practice
 type Day = { lessons?:SkillId[]; ms:number; counts:Partial<Record<RecapEvent,number>> }
 type Book = { all:number; through:number; days:Record<string,Day> }
 const fresh = ():Book=>({all:0,through:0,days:{}})
-const dayOf = (t:number)=>{const d=new Date(t); return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
-const day = (b:Book,t:number)=>b.days[dayOf(t)]??=( {ms:0,counts:{}} )
+export const localDayKey = (t:number)=>{const d=new Date(t); return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+const day = (b:Book,t:number)=>b.days[localDayKey(t)]??=( {ms:0,counts:{}} )
 const IDLE=120_000, HEART=10_000
 export const blankBook = fresh
 export function addSpan(b:Book,from:number,to:number) {
@@ -23,13 +23,14 @@ export function addSpan(b:Book,from:number,to:number) {
     day(b,from).ms+=length; b.all+=length; from=end
   }
 }
+export const RECAP_HISTORY_DAYS=365
 function prune(b:Book,now:number){
-  const floor=new Date(now);floor.setDate(floor.getDate()-7)
-  for(const k of Object.keys(b.days))if(k<dayOf(floor.getTime()))delete b.days[k]
+  const floor=new Date(now);floor.setDate(floor.getDate()-(RECAP_HISTORY_DAYS-1))
+  for(const k of Object.keys(b.days))if(k<localDayKey(floor.getTime()))delete b.days[k]
 }
 export function totals(b:Book, now=Date.now()){
   const mon=new Date(now); mon.setDate(mon.getDate()-(mon.getDay()+6)%7)
-  const current=dayOf(now),start=dayOf(mon.getTime()),today=b.days[current]
+  const current=localDayKey(now),start=localDayKey(mon.getTime()),today=b.days[current]
   return {today:today?.ms??0,week:Object.entries(b.days).reduce((n,[k,d])=>n+(k>=start&&k<=current?d.ms:0),0),all:b.all,lessons:[...(today?.lessons??[])],counts:{...today?.counts}}
 }
 const validCount = (v:unknown):v is number=>typeof v==='number'&&Number.isFinite(v)&&v>=0
@@ -106,6 +107,16 @@ export function noteRecap(kind:RecapEvent, expected=recapScope()){
 }
 export function clearRecap(){const k=recapScope();if(k){try{localStorage.removeItem(k)}catch{/* no-op */}}epoch=recent=Date.now()}
 export function snapshot(){flush();const k=recapScope();return totals(k?read(k):fresh())}
+export type DayRecapRecord = { day:string; ms:number; lessons:SkillId[]; counts:Day['counts'] }
+/** Private summaries only, copied from the current browser/account slot; never read another slot. */
+export function recapHistory(now=Date.now()):DayRecapRecord[]{
+  flush(now);const k=recapScope()
+  if(!k)return []
+  const b=read(k),current=localDayKey(now)
+  prune(b,now)
+  return Object.entries(b.days).flatMap(([day,d])=>day<=current&&d.ms+Object.values(d.counts).reduce((n,value)=>n+value,0)>0
+    ? [{day,ms:d.ms,lessons:[...new Set(d.lessons??[])],counts:{...d.counts}}] : [])
+}
 export function timeLabel(ms:number){
   const min=Math.floor(ms/60_000);if(!min)return ms>0?'<1 min':'0 min'
   return min<60?min+' min':Math.floor(min/60)+' h'+(min%60?' '+min%60+' min':'')

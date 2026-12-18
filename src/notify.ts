@@ -1,78 +1,141 @@
-// In-game notifications: bell + unread badge + glass inbox. localStorage only (Supabase sync not added: kept cheap).
+// In-game notifications only. Never sync private previews to the backend or
+// assume which account owned old device-wide records.
 import { notificationsOn } from './agent.ts'
+import { currentRecapPlayer, isAccountBound, subscribe } from './state.ts'
+import { notificationAction, type NotificationAction } from './notificationActions.ts'
+import { legacyNotesKey,mergePublicReleaseNotes,privateNotesKey,publicNotesKey,readNotificationShelf,
+  visibleNotificationNotes,writeNotificationShelf,type Note,type ReleaseNote } from './notificationShelf.ts'
 
-// `go` deep-links: 'place:<hotspot title>', 'panel:<panel id>', or 'chat'.
-export type Note = { id: string; title: string; body: string; at: number; read: boolean; go?: string }
-const KEY = 'gd.notes.v1'
-let notes: Note[] = []
-try { notes = JSON.parse(localStorage.getItem(KEY) ?? '[]') as Note[] } catch { notes = [] }
+export type { Note, ReleaseNote } from './notificationShelf.ts'
 let render: () => void = () => {}
-let followHook: (go?: string) => boolean = () => false
-/** Deep-link handler (set by main): place/panel/chat/dm/balance. */
-export function setNoteFollow(fn: (go?: string) => boolean): void { followHook = fn }
-const save = () => { localStorage.setItem(KEY, JSON.stringify(notes.slice(0, 50))); render(); for (const fn of changeListeners) fn() }
+let followHook: (action: NotificationAction) => boolean = () => false
+const changeListeners = new Set<() => void>()
+const changed=()=>{render();for(const fn of changeListeners)fn()}
+export function setNoteFollow(fn: (action: NotificationAction) => boolean): void { followHook = fn }
 
-const recent = new Map<string, number>()
-export function notify(title: string, body = '', onceKey?: string, go?: string): void {
-  if (!notificationsOn()) return
-  // One per event: identical title+body within 60 s is dropped (no spam from repeated taps).
-  const sig = title + '|' + body
-  const now = Date.now()
-  if (now - (recent.get(sig) ?? 0) < 60_000) return
-  recent.set(sig, now)
-  if (onceKey) {
-    if (localStorage.getItem('gd.note.once.' + onceKey)) return
-    localStorage.setItem('gd.note.once.' + onceKey, '1')
+export function currentNotificationOwner(): string | null {
+  try {
+    const slot=currentRecapPlayer()
+    // In another tab the identifying markers can change before the save binds.
+    if(!slot || (localStorage.getItem('gd.privy.userId')&&!isAccountBound()))return null
+    return slot
+  }catch{return null}
+}
+export function authenticatedNotificationOwner():string|null {
+  try {return isAccountBound()?currentNotificationOwner():null}catch{return null}
+}
+export const getNotes=():readonly Note[]=>{
+  try {return visibleNotificationNotes(localStorage,currentNotificationOwner())}catch{return []}
+}
+export const unreadCount=():number=>{
+  try {return notificationsOn()?getNotes().filter(x=>!x.read).length:0}catch{return 0}
+}
+export const isCurrentNotification=(note:Note)=>getNotes().some(n=>n.id===note.id&&n.title===note.title&&n.body===note.body)
+export function markRead(id?: string): void {
+  const owner=currentNotificationOwner()
+  for(const key of [publicNotesKey,...(owner?[privateNotesKey(owner)]:[])]){
+    const ns=readNotificationShelf(localStorage,key)
+    let changed=false
+    for(const n of ns) if((!id||n.id===id)&&!n.read){n.read=true;changed=true}
+    if(changed)writeNotificationShelf(localStorage,key,ns)
   }
-  notes.unshift({ id: Math.random().toString(36).slice(2), title, body, at: Date.now(), read: false, go })
-  save()
+  changed()
+}
+
+const makeId=()=>crypto.randomUUID?.()??Math.random().toString(36).slice(2)
+const recent=new Map<string,number>()
+export function notify(title:string,body='',onceKey?:string,go?:string,owner=currentNotificationOwner()):void {
+  if(!owner||owner!==currentNotificationOwner())return
+  try {if(!notificationsOn())return}catch{return}
+  const now=Date.now(), sig=owner+'|'+title+'|'+body
+  if(now-(recent.get(sig)??0)<60_000)return
+  recent.set(sig,now)
+  if(recent.size>200)recent.delete(recent.keys().next().value!)
+  if(onceKey) {
+    const slotKey=owner+'.note.once.'+onceKey
+    try {if(localStorage.getItem(slotKey))return;localStorage.setItem(slotKey,'1')}catch{/* optional */}
+  }
+  const key=privateNotesKey(owner)
+  const notes=readNotificationShelf(localStorage,key)
+  writeNotificationShelf(localStorage,key,[{id:makeId(),title,body,at:now,read:false,go},...notes])
+  changed()
+}
+
+/** Load the game's public release file first so safe old cards keep their read
+ * status. Do not publish new announcements until normal first-lesson gating. */
+export function prepareReleaseNotes(releases:readonly ReleaseNote[]){
+  const existing=readNotificationShelf(localStorage,publicNotesKey)
+  const kept=mergePublicReleaseNotes(existing,readNotificationShelf(localStorage,legacyNotesKey),releases)
+  if(JSON.stringify(existing)!==JSON.stringify(kept)){
+    writeNotificationShelf(localStorage,publicNotesKey,kept);changed()
+  }
+}
+export function publishReleaseNotes(releases:readonly ReleaseNote[]){
+  try {if(!notificationsOn())return}catch{return}
+  let current=readNotificationShelf(localStorage,publicNotesKey)
+  for(const r of releases){
+    const once='gd.note.once.'+r.id
+    try {
+      if(localStorage.getItem(once)||current.some(n=>n.release===r.id))continue
+      localStorage.setItem(once,'1')
+    }catch{/* This browser can't store dedup. */}
+    current=[{id:makeId(),title:r.title,body:r.body??'',at:Date.now(),read:false,go:r.go,release:r.id},...current]
+  }
+  writeNotificationShelf(localStorage,publicNotesKey,current)
+  changed()
 }
 
 export function mountNotifications(): void {
+  // The game uses the Control Centre bell; keep the fallback badge/keyboard
+  // path subject to the exact same local scope and action rules.
   const bell = document.createElement('button')
-  bell.id = 'bell'
-  bell.type = 'button'
-  bell.setAttribute('aria-label', 'Notifications')
-  bell.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16Zm4 4h4"/></svg><span class="badge" hidden></span>'
-  const panel = document.createElement('section')
-  panel.id = 'inbox'
-  panel.hidden = true
-  panel.setAttribute('aria-label', 'Notifications')
-  document.body.append(bell, panel)
-  const badge = bell.querySelector('.badge') as HTMLElement
-  render = () => {
-    const unread = notificationsOn() ? notes.filter((n) => !n.read).length : 0
-    badge.hidden = unread === 0
-    badge.textContent = unread > 9 ? '9+' : String(unread)
-    if (panel.hidden) return
-    const head = document.createElement('header')
-    const h = document.createElement('h2'); h.textContent = 'Notifications'
-    const all = document.createElement('button'); all.type = 'button'; all.textContent = 'Mark all read'
-    all.onclick = () => { notes.forEach((n) => { n.read = true }); save() }
-    head.append(h, all)
-    const list = document.createElement('ol')
-    for (const n of notes) {
-      const li = document.createElement('li')
-      li.className = n.read ? 'read' : 'unread'
-      const t = document.createElement('strong'); t.textContent = n.title
-      const time = document.createElement('time'); time.textContent = new Date(n.at).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
-      const b = document.createElement('p'); b.textContent = n.body
-      li.append(t, time, b)
-      li.onclick = () => { n.read = true; save(); if (n.go && followHook(n.go)) panel.hidden = true }
-      li.style.cursor = 'pointer'
-      list.append(li)
+  bell.id='bell'; bell.type='button'; bell.setAttribute('aria-label','Notifications')
+  bell.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16Zm4 4h4"/></svg><span class="badge" hidden></span>'
+  const panel=document.createElement('section')
+  panel.id='inbox';panel.hidden=true;panel.setAttribute('aria-label','Notifications')
+  document.body.append(bell,panel)
+  const badge=bell.querySelector<HTMLElement>('.badge')!
+  render=()=>{
+    const unread=unreadCount()
+    badge.hidden=unread===0;badge.textContent=unread>9?'9+':String(unread)
+    if(panel.hidden)return
+    const head=document.createElement('header')
+    const title=document.createElement('h2');title.textContent='Notifications'
+    const all=document.createElement('button');all.type='button';all.textContent='Mark all read';all.onclick=()=>markRead()
+    head.append(title,all)
+    const list=document.createElement('ol')
+    for(const n of getNotes()){
+      const row=document.createElement('li');row.className=n.read?'read':'unread'
+      const key=document.createElement('button');key.type='button'
+      const label=document.createElement('strong');label.textContent=n.title
+      const body=document.createElement('span');body.textContent=n.body
+      const action=notificationAction(n)
+      key.append(label,body)
+      if(action){const go=document.createElement('span');go.textContent=action.label;key.append(go)}
+      key.onclick=()=>{
+        if(!isCurrentNotification(n)){render();return}
+        markRead(n.id)
+        if(action&&followHook(action))panel.hidden=true
+      }
+      row.append(key);list.append(row)
     }
-    if (!notes.length) { const e = document.createElement('p'); e.textContent = 'Nothing yet.'; list.append(e) }
-    panel.replaceChildren(head, list)
+    if(!list.childElementCount){const e=document.createElement('li');e.textContent='Nothing yet.';list.append(e)}
+    panel.replaceChildren(head,list)
   }
-  bell.onclick = () => { panel.hidden = !panel.hidden; render() }
+  let visibleOwner=currentNotificationOwner()
+  const updateOwner=()=>{
+    const next=currentNotificationOwner()
+    if(next===visibleOwner)return
+    visibleOwner=next;changed()
+  }
+  subscribe(updateOwner)
+  window.addEventListener('storage',e=>{
+    if(e.key===null||['gd.privy.userId','gd.privy.username','gd.guestId'].includes(e.key))updateOwner()
+  })
+  window.addEventListener('gd:account-appearance',updateOwner)
+  window.addEventListener('gd-auth-changed',updateOwner)
+  bell.onclick=()=>{panel.hidden=!panel.hidden;render()}
   render()
 }
 
-export const getNotes = (): readonly Note[] => notes
-export const unreadCount = (): number => (notificationsOn() ? notes.filter((n) => !n.read).length : 0)
-export function markRead(id?: string): void { for (const n of notes) if (!id || n.id === id) n.read = true; save() }
-const changeListeners = new Set<() => void>()
-export function onNotesChange(fn: () => void): void { changeListeners.add(fn) }
-const _save = save
-void _save
+export function onNotesChange(fn:()=>void):void{changeListeners.add(fn)}

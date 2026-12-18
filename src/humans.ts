@@ -716,6 +716,30 @@ export function upgradeToHuman(avatar: ShrimpAvatar, model: HumanModel, opts: { 
       if (idle) idle.time = Math.random() * idle.getClip().duration
       if (talk) talk.time = Math.random() * talk.getClip().duration
       idle?.setEffectiveWeight(1)
+      person.userData.withStandingPortrait = (render:()=>void) => {
+        if (!idle) { render(); return }
+        // Render one standing frame without advancing the city mixer or baking over a seated/driving pose.
+        const pos=person.position.clone(), quat=person.quaternion.clone()
+        const poses=mesh.skeleton.bones.map(bone=>({
+          bone, pos:bone.position.clone(), quat:bone.quaternion.clone(), scale:bone.scale.clone(),
+        }))
+        const weights=all.map(action=>action?.getEffectiveWeight()??0)
+        const showingMouth=mouth?.visible
+        try {
+          person.position.set(0,0,0)
+          person.rotation.x=0;person.rotation.z=0
+          all.forEach((action,index)=>action?.setEffectiveWeight(index===0?1:0))
+          mixer.update(0)
+          if(mouth)mouth.visible=false
+          render()
+        } finally {
+          all.forEach((action,index)=>action?.setEffectiveWeight(weights[index]??0))
+          person.position.copy(pos);person.quaternion.copy(quat)
+          for(const p of poses){p.bone.position.copy(p.pos);p.bone.quaternion.copy(p.quat);p.bone.scale.copy(p.scale)}
+          if(mouth)mouth.visible=!!showingMouth
+          person.updateMatrixWorld(true)
+        }
+      }
       const w = [1, 0, 0, 0, 0]
       let danceT = 0, rig: Limbs | null = null
       const pace = { walk: t.speed.Walk || 1.1, jog: t.speed.Jog || 2.8, run: t.speed.Run || 5.6 }

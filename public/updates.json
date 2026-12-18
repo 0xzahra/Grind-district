@@ -1,5 +1,5 @@
 {
-  "about": "Player-facing release notes, oldest first. Every entry shows once in each player's notifications (after their first lesson). The newest entry is also sent as a phone alert to players who turned phone alerts on, at most once a day, unless it has \"push\": false. To announce an update, add an entry at the END with a new unique id. Optional \"go\": where tapping it leads: panel:<id> (trade, boutique, profile, seasons...), place:<name>, gallery, players, messages, balance.",
+  "about": "Player-facing release notes, oldest first. Every entry shows once in each player's notifications (after their first lesson). The newest entry is also sent as a phone alert to players who turned phone alerts on, at most once a day, unless it has \"push\": false. To announce an update, add an entry at the END with a new unique id. Optional \"go\": where tapping it leads: panel:<id> (trade, boutique, profile, seasons...), place:<name>, gallery, players, messages, balance, tool:chart-lab, profile:cards, or profile:daybook. Use only named in-game destinations.",
   "updates": [
     {
       "id": "u1115-hotel",
@@ -1514,6 +1514,7 @@
       "date": "2026-12-17",
       "title": "Replay candles, compare venues, and research a token",
       "body": "In Playground → Trading & DeFi, Chart Lab builds 5-minute through daily candles from the same fictional trade tape. Practise one-, two- and three-candle patterns. Use Research a token to check supply, valuation, permissions and audit evidence, or compare order-book and pool quotes. Nothing is spent. Exchange displays separate Coinbase history when available, not fictional bars under a live label.",
+      "go": "tool:chart-lab",
       "push": false
     },
     {
@@ -1542,6 +1543,7 @@
       "date": "2026-12-17",
       "title": "Hear the pop quiz before you answer",
       "body": "Tap Hear quiz to hear the question and choices. Zahra still gives feedback after you pick. When recordings and an installed voice are unavailable, the question and choices stay on screen.",
+      "go": "panel:learn",
       "push": false
     },
     {
@@ -1563,6 +1565,7 @@
       "date": "2026-12-18",
       "title": "Explore a chart and try a liquidity pool",
       "body": "Choose a chart window from minutes to year-to-date, inspect candle shapes and zoom in. In Trading & DeFi, open Order book vs pool to add both assets, try a sample trade and remove your share. All balances here are fictional.",
+      "go": "tool:chart-lab",
       "push": false
     },
     {
@@ -1570,6 +1573,7 @@
       "date": "2026-12-18",
       "title": "Try your personal brand before you publish",
       "body": "Practise a profile, pinned proof and a post for one of seven platforms in the community Playground, Marketing or Life Skills. Your draft stays private and clears when you close it.",
+      "go": "course:marketing",
       "push": false
     },
     {
@@ -1584,6 +1588,7 @@
       "date": "2026-12-18",
       "title": "Go straight to the harbour",
       "body": "Choose Ships and cruises under Boutique → Liabilities to reach the launch on foot for free.",
+      "go": "panel:cruise",
       "push": false
     },
     {
@@ -1598,6 +1603,7 @@
       "date": "2026-12-18",
       "title": "Open your lesson from the city",
       "body": "Tap Lessons beside the city count to start the first Campus lesson or continue with an unlocked one. The walking route to Zahra is still there.",
+      "go": "panel:learn",
       "push": false
     },
     {
@@ -1605,6 +1611,7 @@
       "date": "2026-12-18",
       "title": "Find your pictures in My cards",
       "body": "Open Profile → My cards to make a photo card or a day recap. Invite links and referral rewards stay under Invite friends.",
+      "go": "profile:cards",
       "push": false
     },
     {
@@ -1612,6 +1619,15 @@
       "date": "2026-12-18",
       "title": "A clearer Chart Lab",
       "body": "Open Chart Lab or YTD practice from Trading. Swipe through candle timeframes, inspect prices on the taller white chart, or replay a labelled pattern. Trading is practice only, and paper positions stay in their own drawer.",
+      "go": "tool:chart-lab",
+      "push": false
+    },
+    {
+      "id": "u1218-private-daybook",
+      "date": "2026-12-18",
+      "title": "Your private Daybook",
+      "body": "Look back at recorded days or save one date as a PDF. In My cards, make an image with your avatar, today’s recap and a QR code that opens the game, not your diary.",
+      "go": "profile:daybook",
       "push": false
     }
   ]
