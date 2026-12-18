@@ -435,7 +435,29 @@ AI agents that join the city appear as labelled robots, move, chat, attend event
 - **UI.** Raised 3D keys, iPhone-style type (Inter; the logo keeps its own lettering), dark and light themes, big touch targets, panels that never cover the controls.
 - **Audio.** The theme "Market Velocity" from the title screen into the city. City sound you can hear. Voices: Zahra's recorded lines, residents and the server speak in voices that fit them. Music dips while someone speaks. A ka-ching plays when money comes in.
 - **Speed.** The city's code, walking animations and ground textures are fetched while the title card is up, and resident models load after the first frame. Opening the district on a throttled phone profile went from 11.5 s to 5.5 s.
-- **Brand.** Green GRIND DISTRICT wordmark with the shrimp (everyone starts as a Shrimp). The site icon uses the same logo.
+
+### Brand kit
+
+**Positioning.** Grind District is a free 3D browser city for learning and practising Web3 with play money. Skills lead to proof: a lesson, a practice decision, then an earned certificate or CV entry. Use the line **Learn it, try it and prove it.** Keep **BUILD. EARN. OWN.** as a short campaign line, not an income promise.
+
+**Logo and mark.** The current primary identity is the green shrimp and **GRIND DISTRICT** wordmark. Use the existing [WebP](../public/brand/logo-new.webp) for web artwork and the [transparent PNG](../public/brand/logo-new.png) as the raster source for layouts. Use the [shrimp mark](../public/brand/shrimp-new.png) on small surfaces where the full wordmark is not readable. Use the artwork as supplied: no stretching, redrawing, recolouring, extra outlines, or clipping. For new layouts, reserve about a quarter of the full mark’s height as clear space on every side. Move to a clean, contrasting background if the mark fights the image. Check the mark at its final size; request an approved print proof rather than treating an app hex value as an ink match.
+
+| Shipped colour reference | Hex | Where to use it |
+| --- | --- | --- |
+| Logo green / dark-theme accent | `#06ED79` | The logo and dark-surface emphasis; not light-background body text. |
+| Night | `#070A09` | Deep brand backdrop and browser theme colour. |
+| Dark city panel and ink | `#0C151A` / `#F4F8FA` | Dark-theme surfaces and reading text. |
+| Light city panel and ink | `#F5F7F5` / `#102526` | Light-theme surfaces and reading text. |
+| Light-theme accent | `#056248` | Emphasis against light surfaces. |
+| City gold | `#F4D294` | Secondary dark-theme accent; reserve for proof and special detail in new artwork. |
+
+These are references from the shipped [city UI](../src/cityUI.css) and [base styles](../src/style.css), not a request to retheme the app. Validate text contrast after placing it on photographs or tinted backgrounds.
+
+**Type.** Use Outfit 700–800 for new headlines and key labels, and Inter Variable or the system sans for body copy and dense controls. The existing [certificate design](../src/certStage.css) uses Cormorant Garamond for editorial and credential details; keep it out of small controls. Calibri and Georgia are practical Word fallbacks when the brand fonts are unavailable. The logo is artwork, not a font to reproduce.
+
+**Images and merch.** Lead game materials with an actual 3D city scene or a clear practice moment, not a flat replacement for the city. Crop for the final format and keep important text readable on phones. Use the founder-approved green-and-white merch portrait as a reference for campaign and merchandise work; the personal image and full Word kit stay with the owner, outside this repository. Do not alter the founder’s appearance or put partner marks on merch. For any external brand or data credit, follow that provider’s published rules and do not imply sponsorship.
+
+**Voice.** Speak plainly about what the player can do now; label anything still on the test site or on the roadmap. Call practice balances **play money** and simulated actions **practice**. Say what a certificate verifies without calling it accredited. Lead with an action and its result, rather than hype, earnings claims, or crypto jargon.
 
 ---
 
