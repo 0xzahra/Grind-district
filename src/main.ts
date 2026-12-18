@@ -48,7 +48,7 @@ import { assetUrl } from './assets.ts'
 import { startFlat } from './flat.ts'
 import { startCityTour } from './cityTour.ts'
 import './cityTour.css'
-import { createInput } from './input.ts'
+import { cityInputBlocked, createInput } from './input.ts'
 import { money, decodeShare, rankFor, seasonAt, wearsPlate, type DroneId, type Graphics, type SkillId } from './logic.ts'
 import { drawMinimap, bakeSatellite, satelliteUrl } from './minimap.ts'
 import { GUIDE } from './guide.ts'
@@ -950,12 +950,14 @@ const apiAgents = createRemoteAgents(scene)
       ui.close()
       setCCRef?.(false)
       const goal = { x: spot.x, z: spot.z }
+      const quietHome = spot.id === 'yours' && then && ownsFreeWill() ? { slot: slotKey(), save: getSave() } : undefined
       resolveCollision(goal, { x: 0, z: 0 }, world.obstacles, PLAYER_R + 0.1)
       const route = (avoidCrowd: boolean) => {
         const obstacles = avoidCrowd ? [...world.obstacles, ...crowdObstacles] : world.obstacles
         const points = planRoute(pos, goal, obstacles, CITY_LIMIT, PLAYER_R + 0.4, false)
         if (!points?.length) return false
-        walkTrip = { points: points.slice(1), arrive: then, reroute: () => route(true) }
+        walkTrip = { points: points.slice(1), quietHome, reroute: () => route(true),
+          arrive: quietHome ? () => enterRoom(spot, quietHome) : then }
         if (walkTrip.points.length === 0) walkTrip.points.push(goal)
         advanceWalk()
         return true
@@ -1268,7 +1270,7 @@ const apiAgents = createRemoteAgents(scene)
     viewKey.title = label; viewKey.setAttribute('aria-label', label)
   }
   window.addEventListener('keydown', (e) => {
-    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.key.toLowerCase() !== 'v' || (e.target as HTMLElement | null)?.closest?.('input, textarea, select, [contenteditable]')) return
+    if (cityInputBlocked(e.target) || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.key.toLowerCase() !== 'v' || (e.target as HTMLElement | null)?.closest?.('input, textarea, select, [contenteditable]')) return
     if (inPlace()) setFirstPerson(!firstPerson)
   })
   // The other cameras, from Gadgets: the phone (a selfie or a photo of the view) and the computer (record a clip).
@@ -1311,7 +1313,7 @@ const apiAgents = createRemoteAgents(scene)
 
 
   performance.mark('gd:pre-input')
-  const input = createInput(canvas, stick, nub)
+  const input = createInput(canvas, stick, nub, cityInputBlocked)
   // Hidden stubs kept for any legacy callers.
   must('#cam-in').addEventListener('click', () => input.nudgeZoom(-260))
   must('#cam-out').addEventListener('click', () => input.nudgeZoom(260))
@@ -1383,7 +1385,7 @@ const apiAgents = createRemoteAgents(scene)
     if (await m.askZahraOn()) companion.enableAsk(() => m.openAskZahra())
   }).catch(() => {})
   window.addEventListener('keydown', (e) => {
-    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement | null)?.closest?.('input, textarea, select, [contenteditable]')) return
+    if (cityInputBlocked(e.target) || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
     const k = e.key.toLowerCase()
     if (k === 'q') turnBy(Math.PI / 4); else if (k === 'r') turnBy(-Math.PI / 4)
   })
@@ -2402,7 +2404,7 @@ const apiAgents = createRemoteAgents(scene)
   }
   void showNpcCard
   window.addEventListener('keydown', (event) => {
-    if (event.key !== 'Enter' || ui.isOpen()) return
+    if (event.key !== 'Enter' || cityInputBlocked(event.target)) return
     if (event.target instanceof HTMLInputElement || event.target instanceof HTMLButtonElement || event.target instanceof HTMLTextAreaElement) return
     event.preventDefault()
     setCC(true)
@@ -2463,7 +2465,10 @@ const apiAgents = createRemoteAgents(scene)
   const vel = { x: 0, z: 0 }
   let target: THREE.Vector3 | null = null
   type Waypoint = { x: number; z: number }
-  let walkTrip: { points: Waypoint[]; arrive: (() => void) | undefined; reroute: () => boolean } | null = null
+  type QuietHomeOwner = { slot: string; save: ReturnType<typeof getSave> }
+  let walkTrip: { points: Waypoint[]; arrive: (() => void) | undefined; reroute: () => boolean; quietHome?: QuietHomeOwner } | null = null
+  const validHomeOwner = (owner: QuietHomeOwner) => owner.save === getSave() && owner.slot === slotKey() && ownsFreeWill()
+  const cancelWalk = () => { walkTrip = null; target = null; vel.x = vel.z = 0 }
   let retries = 0
   function advanceWalk() {
     const next = walkTrip?.points.shift()
@@ -2471,7 +2476,7 @@ const apiAgents = createRemoteAgents(scene)
     prevDist = Infinity
     target = next ? new THREE.Vector3(next.x, 0, next.z) : null
   }
-  // Go home (button, Home or H key): teleport the player straight inside their house. No on-screen marker.
+  // Go home uses the existing travel choices; only a confirmed free walk can continue behind a panel.
   const goHome = () => {
     if (interiors.inside === 'house') { ui.toast('You are home.'); return }
     const spot = world.hotspots.find((h) => h.house === 'yours' && interiors.roomFor(h.id))
@@ -2491,15 +2496,18 @@ const apiAgents = createRemoteAgents(scene)
   must('#cc-needs').addEventListener('click', () => openSheet('Needs & mood', () => renderNeeds(sheetBody, goHome, [freeWillCard()])))
   onNeeds(() => { if (!document.body.classList.contains('rail-shut')) paintNeedsCard(must('#cc-needs')); if (!ccSheet.hidden && sheetBody.querySelector('.nd-hero')) renderNeeds(sheetBody, goHome, [freeWillCard()]) })
   window.addEventListener('keydown', (event) => {
-    if (event.key === 'Home' && !ui.isOpen()) {
+    const worldInput = !cityInputBlocked(event.target)
+    if (event.key === 'Home' && worldInput) {
       event.preventDefault()
       goHome()
     }
     const typing = event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement
     if (typing || event.repeat || event.ctrlKey || event.metaKey) return
-    if ((event.key === 'h' || event.key === 'H') && !ui.isOpen()) goHome()
+    if ((event.key === 'h' || event.key === 'H') && worldInput) goHome()
     // M opens the map on its own: shut the menu first so the map does not open on top of it.
-    if (event.key === 'm' || event.key === 'M') { if (!document.body.classList.contains('rail-shut')) setCC(false); must<HTMLButtonElement>('#nav-city').click() }
+    const unfocusedMenu = ccSheet.hidden && event.target === document.body && !document.body.classList.contains('rail-shut')
+      && !document.querySelector('dialog[open], #gd-modal, #login-dlg, #cert-dlg')
+    if ((event.key === 'm' || event.key === 'M') && (worldInput || unfocusedMenu)) { if (!document.body.classList.contains('rail-shut')) setCC(false); must<HTMLButtonElement>('#nav-city').click() }
   })
   let busyFor = 0
   let busyTotal = 0
@@ -2659,19 +2667,24 @@ const apiAgents = createRemoteAgents(scene)
       await Promise.all(jobs)
     } catch { /* drawn on first sight instead */ }
   }
-  const enterRoom = (doorSpot: Hotspot) => {
+  const enterRoom = (doorSpot: Hotspot, quietHome?: QuietHomeOwner) => {
     const room = interiors.roomFor(doorSpot.id)
-    if (!room) return false
+    if (!room || (quietHome && (room !== 'house' || !validHomeOwner(quietHome) || document.hidden))) return false
     if (roomBusy) return true
-    stopNpcSpeech()
-    if (interiors.isBuilt(room)) return stepInto(doorSpot, room)
+    const behindPanel = quietHome && cityInputBlocked()
+    if (!behindPanel) stopNpcSpeech()
+    if (interiors.isBuilt(room)) return stepInto(doorSpot, room, quietHome)
     roomBusy = true
-    const veil = document.createElement('div'); veil.className = 'room-fade'; document.body.append(veil)
-    requestAnimationFrame(() => veil.classList.add('on'))
-    const done = () => { veil.classList.remove('on'); window.setTimeout(() => veil.remove(), 320); roomBusy = false }
-    window.setTimeout(() => {
+    // A normal walk-in retains its fade; a background Home arrival never puts a veil over a lesson.
+    const veil = behindPanel ? null : document.createElement('div')
+    if (veil) { veil.className = 'room-fade'; document.body.append(veil); requestAnimationFrame(() => veil.classList.add('on')) }
+    const done = () => { if (veil) { veil.classList.remove('on'); window.setTimeout(() => veil.remove(), 320) } roomBusy = false }
+    const enter = () => {
+      if (quietHome && (!validHomeOwner(quietHome) || !!interiors.inside || !!homes?.inside || ride?.driving || metro?.riding
+        || Math.hypot(pos.x - doorSpot.x, pos.z - doorSpot.z) > 2.6)) { done(); return }
+      if (quietHome && document.hidden) { document.addEventListener('visibilitychange', enter, { once: true }); return }
       const t0 = performance.now()
-      try { stepInto(doorSpot, room) } catch (e) { console.warn('[grind] room', e); done(); return }
+      try { stepInto(doorSpot, room, quietHome) } catch (e) { console.warn('[grind] room', e); done(); return }
       const t1 = performance.now()
       // Only the room and the player need shaders made for indoors (no street fog in here). Compiling the whole
       // scene re-made every city material's indoor version too: three seconds and more of black on a phone.
@@ -2679,16 +2692,17 @@ const apiAgents = createRemoteAgents(scene)
         if (import.meta.env.DEV) ((window as unknown as { __roomTimes?: unknown[] }).__roomTimes ??= []).push({ room, build: Math.round(t1 - t0), compile: Math.round(performance.now() - t1) })
         done()
       })
-    }, 240)
+    }
+    window.setTimeout(enter, veil ? 240 : 0)
     return true
   }
   // Which room or area the player is in, on this device only (the save keeps the city spot and the home): the next
   // visit opens there again. Cleared on the way out.
   const noteInside = (v: { k: 'room' | 'home'; id: string } | null) => { try { if (v) localStorage.setItem('gd.lastIn', JSON.stringify({ ...v, at: Date.now() })); else localStorage.removeItem('gd.lastIn') } catch { /* private mode */ } }
-  const stepInto = (doorSpot: Hotspot, room: NonNullable<ReturnType<typeof interiors.roomFor>>) => {
+  const stepInto = (doorSpot: Hotspot, room: NonNullable<ReturnType<typeof interiors.roomFor>>, quietHome?: QuietHomeOwner) => {
     // Get up first: a seat in one place must never carry over (a player left sitting on the floor by a door).
     if (seating.sitting) seating.stand()
-    notePlace(room)
+    if (!quietHome) notePlace(room)
     noteInside({ k: 'room', id: doorSpot.id })
     streetDoor = { x: doorSpot.x, z: doorSpot.z }
     const at = interiors.enter(room)
@@ -2705,6 +2719,97 @@ const apiAgents = createRemoteAgents(scene)
     smoothCam.set(pos.x + Math.sin(camYaw) * 3, 2.6, pos.z + Math.cos(camYaw) * 3)
     reanchorView()
     exitCooldown = 1
+    if (quietHome) {
+      camera.position.copy(smoothCam)
+      camera.lookAt(pos.x, 1.25, pos.z)
+      startHomeRest(quietHome)
+      redrawSoon()
+    }
+    return true
+  }
+  // Walk to a real starter-house chair, then use its normal sit pose. No needs actions,
+  // progress callbacks, automatic purchases, lessons, or offline earnings run during this routine.
+  const startHomeRest = (owner: QuietHomeOwner) => {
+    if (!validHomeOwner(owner) || interiors.inside !== 'house' || visiting) return
+    const seat = interiors.uses().find((u) => u.id === 'house-seat-arm0' && u.enter === 'Sit')
+    if (!seat) return
+    const solids = interiors.obstacles()
+    const length = Math.hypot(seat.x - pos.x, seat.z - pos.z)
+    if (length < 0.9 || length > 10) return
+    // Stop beside the chair, not inside the collider. If the straight approach is blocked, stay by the door.
+    const fraction = (length - 0.95) / length
+    const dx = (seat.x - pos.x) * fraction, dz = (seat.z - pos.z) * fraction
+    const steps = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.18))
+    for (let i = 1; i <= steps; i++) {
+      const x = pos.x + dx * i / steps, z = pos.z + dz * i / steps
+      const probe = { x, z }
+      resolveCollision(probe, { x: 0, z: 0 }, solids, PLAYER_R + 0.04, true)
+      if (Math.hypot(x - probe.x, z - probe.z) > 0.004 || interiors.waterY(x, z) !== null) return
+    }
+    const approach = { x: pos.x + dx, z: pos.z + dz }
+    walkTrip = { points: [approach], quietHome: owner, reroute: () => false,
+      arrive: () => { if (interiors.inside === 'house' && !visiting && validHomeOwner(owner) && !crowd.occupied(seat.x, seat.z)) seat.use?.() } }
+    retries = 0
+    advanceWalk()
+  }
+  const walkDirection = (dt: number): Waypoint => {
+    if (!target) return { x: 0, z: 0 }
+    const dx = target.x - pos.x, dz = target.z - pos.z, dist = Math.hypot(dx, dz)
+    if (dist < 0.35) {
+      advanceWalk()
+      if (!target && walkTrip) {
+        const finish = walkTrip.arrive
+        walkTrip = null
+        finish?.()
+      }
+    } else if (stuck > 0.7) {
+      if (!walkTrip || retries++ >= 3 || !walkTrip.reroute()) {
+        if (walkTrip && !walkTrip.quietHome) ui.toast('The path is blocked. Move the stick or choose a different route.')
+        walkTrip = null; target = null
+      }
+    } else {
+      if (dist > prevDist - 0.004) stuck += dt
+      else stuck = 0
+      prevDist = dist
+      return { x: dx / dist, z: dz / dist }
+    }
+    return { x: 0, z: 0 }
+  }
+  // Panels normally freeze the city. Here only the chosen Home route takes footsteps; do not
+  // call the full world update, which can tick needs, quests, presence or controls.
+  const backgroundHomeStep = (dt: number) => {
+    const owner = walkTrip?.quietHome
+    if (!owner || !target) return false
+    if (!validHomeOwner(owner)) { cancelWalk(); return false }
+    if (document.hidden || roomBusy || busyFor > 0 || ride?.driving || metro?.riding || homes?.inside || selfie || droneCam
+      || (interiors.inside && interiors.inside !== 'house') || document.querySelector('#gd-modal, #login-dlg, #cert-dlg, .gdesk, dialog[open]:not(.gd-lab)')) return false
+    const x0 = pos.x, z0 = pos.z
+    const { x, z } = walkDirection(dt)
+    const moving = Math.hypot(x, z) > 0.01
+    if (moving) {
+      vel.x = x * TAP_WALK; vel.z = z * TAP_WALK
+      const solids = interiors.inside ? interiors.obstacles() : [...world.obstacles, ...crowdObstacles]
+      steerAround(pos, vel, solids)
+      pos.x += vel.x * dt; pos.z += vel.z * dt
+      resolveCollision(pos, vel, solids, PLAYER_R, !!interiors.inside)
+      const room = interiors.bounds()
+      if (room) {
+        pos.x = THREE.MathUtils.clamp(pos.x, room.x - room.hw, room.x + room.hw)
+        pos.z = THREE.MathUtils.clamp(pos.z, room.z - room.hd, room.z + room.hd)
+      }
+      camera.position.x += pos.x - x0; camera.position.z += pos.z - z0
+      smoothCam.x += pos.x - x0; smoothCam.z += pos.z - z0
+      lookSmooth.x += pos.x - x0; lookSmooth.z += pos.z - z0
+    } else vel.x = vel.z = 0
+    avatar.object.position.set(pos.x, interiors.inside ? interiors.floorY(pos.x, pos.z) : streetHeight(pos.x, pos.z), pos.z)
+    const distance = moving ? Math.hypot(pos.x - x0, pos.z - z0) : 0
+    if (distance > 0.002) {
+      faceYaw = Math.atan2(pos.x - x0, pos.z - z0)
+      avatar.face(Math.sin(faceYaw), Math.cos(faceYaw), dt, true)
+    }
+    avatar.object.userData.walkOnly = moving
+    avatar.step(dt, distance > 0.002, distance / Math.max(dt, 0.001))
+    seating.apply(avatar.object, dt)
     return true
   }
   const leaveRoom = () => {
@@ -3466,7 +3571,7 @@ const apiAgents = createRemoteAgents(scene)
     const frame = input.read()
     // In drone mode the stick flies the drone and you stand where you launched it.
     if (droneCam && !ui.isOpen()) flyDrone(dt, frame.x, frame.y)
-    const paused = ui.isOpen() || mentor.isOpen() || !!selfie || !!droneCam
+    const paused = cityInputBlocked() || !!selfie || !!droneCam
     if (frame.lookX !== 0 || frame.lookY !== 0) lookIdle = 0
     else lookIdle += dt
     camYaw -= frame.lookX * 0.0052
@@ -3646,6 +3751,7 @@ const apiAgents = createRemoteAgents(scene)
     }
     let wishX = 0
     let wishZ = 0
+    if (walkTrip?.quietHome && !validHomeOwner(walkTrip.quietHome)) cancelWalk()
     if (paused || directed || !target) walkTrip = null
     if (paused) {
       target = null
@@ -3654,29 +3760,9 @@ const apiAgents = createRemoteAgents(scene)
       wishZ = forwardZ * frame.y + rightZ * frame.x
       target = null
     } else if (target) {
-      const dx = target.x - pos.x
-      const dz = target.z - pos.z
-      const dist = Math.hypot(dx, dz)
-      if (dist < 0.35) {
-        advanceWalk()
-        if (!target && walkTrip) {
-          const finish = walkTrip.arrive
-          walkTrip = null
-          finish?.()
-        }
-      } else if (stuck > 0.7) {
-        if (!walkTrip || retries++ >= 3 || !walkTrip.reroute()) {
-          if (walkTrip) ui.toast('The path is blocked. Move the stick or choose a different route.')
-          walkTrip = null
-          target = null
-        }
-      } else {
-        wishX = dx / dist
-        wishZ = dz / dist
-        if (dist > prevDist - 0.004) stuck += dt
-        else stuck = 0
-        prevDist = dist
-      }
+      const direction = walkDirection(dt)
+      wishX = direction.x
+      wishZ = direction.z
     }
 
     const wishLen = Math.hypot(wishX, wishZ)
@@ -4161,7 +4247,7 @@ const apiAgents = createRemoteAgents(scene)
   // The blurred backdrop keeps showing the last frame, so nothing behind the menu can shake or zoom,
   // and phones stop paying for a full 3D frame plus the blur on every tick. Dragging a zoom/look
   // slider (cc-peek) draws live again so the change is visible.
-  let holdRedraw = 0
+  let holdRedraw = 0, lastHomePanelDraw = 0
   redrawSoon = () => { holdRedraw = Math.max(holdRedraw, 3) }
   window.addEventListener('resize', () => { holdRedraw = 2 })
   let finalWarm: 'todo' | 'running' | 'done' = 'todo'
@@ -4213,17 +4299,30 @@ const apiAgents = createRemoteAgents(scene)
     const dt = Math.min(0.05, frameTime)
     last = now
     if (document.hidden && revealed) return
-    if (revealed && menuHold()) {
-      if (holdRedraw <= 0) return
-      holdRedraw -= 1
-      try { post.render(); checkBlank() } catch { /* keep the last frame */ }
-      return
-    }
-    // A panel (Trade, Boutique, Profile...) covers most of the screen: the city keeps its last frame and the
-    // phone's whole budget goes to the panel, so taps and scrolling answer at once. Prices keep moving.
-    if (revealed && document.body.classList.contains('sheet-open')) {
-      tickMarket(dt, Date.now())
-      if (holdRedraw > 0) { holdRedraw -= 1; try { post.render(); checkBlank() } catch { /* keep the last frame */ } }
+    const menuOpen = menuHold()
+    const sheetOpen = document.body.classList.contains('sheet-open')
+    const quietMentor = mentor.isOpen() && !!walkTrip?.quietHome
+    const practiceOpen = !!document.querySelector('dialog.gd-lab[open]')
+    if (revealed && (menuOpen || sheetOpen || quietMentor || practiceOpen)) {
+      input.clear()
+      if (sheetOpen && !menuOpen) tickMarket(dt, Date.now())
+      try {
+        let advanced = false
+        // Give a busy frame at most 150 ms of footsteps without enlarging any collision step.
+        let left = Math.min(0.15, frameTime)
+        while (left > 0.001) {
+          const step = Math.min(0.05, left)
+          if (!backgroundHomeStep(step)) break
+          advanced = true
+          left -= step
+        }
+        // At most 20 redraws a second while the panel has priority.
+        if (holdRedraw > 0 || (advanced && now - lastHomePanelDraw >= 50)) {
+          if (holdRedraw > 0) holdRedraw--
+          lastHomePanelDraw = now
+          post.render(); checkBlank()
+        }
+      } catch { cancelWalk() /* keep the UI usable even if a home route fails */ }
       return
     }
     // Computers on Auto: the same watch as phones. Judged over 5 s of the city actually drawing (not behind a panel,
