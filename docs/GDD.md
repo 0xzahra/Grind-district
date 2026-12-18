@@ -6,6 +6,15 @@
 City · Career · Skills · CV<br>
 <a href="https://www.grinddistrict.app">www.grinddistrict.app</a> · free, in the browser, phone or desktop</p>
 
+## Current release status · 18 December 2026
+
+| Where | Player-visible behaviour |
+| --- | --- |
+| [Live](https://www.grinddistrict.app/) | Work at McGrind by tapping the kitchen stations. Help is beside the movement controls. Messages and Boutique use wider layouts on desktop. In Boutique → Liabilities → Ships and cruises, the harbour shortcut takes the player to the launch on foot without charging or boarding them. |
+| [Test site](https://grind-district-git-lesson-art-zahra-projects.vercel.app/) | A featured lesson invitation expands once per tab without starting a lesson. A guest can complete the first lesson and see a certificate on their local CV; this is not an on-chain mint. Zahra reads 243 English questions and their choices across 61 lessons. The clip pauses, gives one feedback message, then resumes. Voice here means question narration, not a new edit of the original videos. |
+| Test-site practice and progress | Synthetic chart candles and liquidity pools, separate wallet and NFT exercises, token design and transaction review; five private post-drafting exercises and guided speaking practice. Screen time is browser-local. The optional day card records real activity and previews before sharing; it does not automatically post. |
+| Not cleared for live | Hosted signed-in agent coordination, cross-browser account/progress sync, transfers and physical-phone performance. The production MCP guide is not evidence that the new robot actions shipped. The first-win two-minute target still needs a real-device test. |
+
 **Changelog**
 
 - **17 December 2026 · Help beside Move (release `612b6c7`).** Zahra’s portrait opens local movement, camera and room tips on phone and desktop. It works for guests without an AI service.
@@ -477,6 +486,14 @@ North star: **weekly players who pass at least one lesson.**
 ---
 
 ## 18. Roadmap
+
+### Future roadmap (not in the current release queue)
+
+- **Full offline lesson listening.** A future learner should be able to save lessons deliberately, see which narration is available and listen through a session without a connection. Downloading a single narrated lesson does not fulfil this. Before promoting it, test disconnected playback, interruption and storage recovery on real phones.
+- **Full-game VR/AR.** Hands-free or immersive play across the city, lessons and activities is future research, not a promised release. The seated VR city tour is a limited test-site pilot. It is not a playable full-game headset mode or an AR release. Keep standard 3D browser play the default; validate device comfort and accessible controls before expanding.
+- **Current validation:** Free, opt-in first-session tests only: can a new player reach one lesson, one earned certificate and a visible CV result? Paid-offer testing is deferred. No new revenue or conversion result is claimed.
+
+The dated phases below record earlier design plans, not current release promises.
 
 | Phase | When | What |
 | --- | --- | --- |
