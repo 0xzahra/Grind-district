@@ -14,12 +14,16 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value))
 }
 
-function isTyping(target: EventTarget | null): boolean {
-  return target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement
+export function cityInputBlocked(target?: EventTarget | null): boolean {
+  const cls = document.body.classList
+  return document.hidden || (target instanceof Element && !!target.closest('input, textarea, select, [contenteditable]'))
+    || cls.contains('sheet-open') || cls.contains('cc-sheet-on') || (!cls.contains('rail-shut') && !cls.contains('cc-peek'))
+    || !!document.querySelector('#menu:not([hidden]), #gd-modal, #login-dlg, #cert-dlg, .mentor:not([hidden]), .gdesk, dialog[open]')
 }
 
-export function createInput(canvas: HTMLCanvasElement, stick: HTMLElement, nub: HTMLElement): {
+export function createInput(canvas: HTMLCanvasElement, stick: HTMLElement, nub: HTMLElement, blockCity?: typeof cityInputBlocked): {
   read: () => FrameInput
+  clear: () => void
   requestInteract: () => void
   nudgeZoom: (amount: number) => void
   nudgeLook: (dx: number) => void
@@ -210,7 +214,10 @@ export function createInput(canvas: HTMLCanvasElement, stick: HTMLElement, nub: 
   )
 
   window.addEventListener('keydown', (event) => {
-    if (isTyping(event.target)) return
+    if (blockCity ? blockCity(event.target) : event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) {
+      if (blockCity) down.delete(event.code)
+      return
+    }
     if (event.code.startsWith('Arrow')) event.preventDefault()
     if (event.code === 'KeyE' && !event.repeat) interactQueued = true
     if (event.code === 'KeyC' && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey && canLock()) { setLock(!locked); return }
@@ -222,22 +229,24 @@ export function createInput(canvas: HTMLCanvasElement, stick: HTMLElement, nub: 
   })
 
   const releaseAll = () => {
-    setLock(false)
+    if (!blockCity || locked || document.pointerLockElement === canvas) setLock(false)
     down.clear()
+    if (!blockCity || joyX || joyY) placeNub(0, 0)
     joyX = 0
     joyY = 0
-    placeNub(0, 0)
     lookId = null
     stickId = null
     touches.clear()
     lookX = 0
     lookY = 0
     zoom = 0
+    if (blockCity) { pendingTap = null; interactQueued = false }
   }
   window.addEventListener('blur', releaseAll)
   document.addEventListener('visibilitychange', () => { if (document.hidden) releaseAll() })
 
   return {
+    clear: releaseAll,
     nudgeZoom(amount: number) {
       zoom += amount
     },
@@ -248,7 +257,8 @@ export function createInput(canvas: HTMLCanvasElement, stick: HTMLElement, nub: 
       interactQueued = true
     },
     read() {
-      if (locked && (document.body.classList.contains('sheet-open') || !(document.getElementById('menu')?.hidden ?? true) || document.getElementById('login-dlg') || document.querySelector('.mentor:not([hidden]), .gdesk, #cert-dlg'))) setLock(false)
+      if (blockCity?.()) releaseAll()
+      else if (locked && (document.body.classList.contains('sheet-open') || !(document.getElementById('menu')?.hidden ?? true) || document.getElementById('login-dlg') || document.querySelector('.mentor:not([hidden]), .gdesk, #cert-dlg'))) setLock(false)
       let keyX = 0
       let keyY = 0
       if (down.has('KeyW') || down.has('ArrowUp')) keyY += 1
