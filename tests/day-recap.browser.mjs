@@ -64,6 +64,8 @@ try {
   } else await menu('#nav-profile')
   const invitations=$('#sheet details[data-profile-section="share"]')
   const cards=$('#sheet details[data-profile-section="cards"]')
+  const sections=await $('#sheet .folio-register > details[data-profile-section]').evaluateAll(nodes=>nodes.map(n=>n.dataset.profileSection))
+  assert.deepEqual(sections.slice(0,2),['cards','cv'],'My cards appears above CV & certificates')
   await hit(invitations.locator(':scope > summary'))
   assert.equal(await cards.evaluate(node=>node.open),false)
   assert.equal(await invitations.locator('button.pc-photo,.share-item,.journal-slot').count(),0)

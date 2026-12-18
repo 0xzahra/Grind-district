@@ -684,12 +684,12 @@ export function mountUi(
     if (daybook.open) queueMicrotask(showDaybook)
     const register = document.createElement('div'); register.className = 'folio-register'
     register.append(
+      profileDisclosure('cards', 'My cards', false, cards),
       cvFold,
       profileDisclosure('persona', 'Persona & birthday', false, persona, sub('Birthday, calendar and your sign (for fun)'), cal),
       profileDisclosure('activity', 'Activity & rank', false, renderToday(save), sub('Status and unlocks'), lux, sub('Ranks'), rankBox, staffKey),
       profileDisclosure('books', 'Books', false, renderBooks()),
       daybook,
-      profileDisclosure('cards', 'My cards', false, cards),
       profileDisclosure('share', 'Invite friends', false, invite),
       profileDisclosure('wallet', 'Rewards wallet (Base)', false, pouch),
     )
