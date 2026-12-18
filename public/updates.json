@@ -1448,6 +1448,13 @@
       "body": "Open a resident’s career tip and tap Listen or Stop. Passing voices yield to conversations and lessons, and city sound and music dip so the speaker is easier to hear. Available voices vary by device.",
       "push": false
     },
-    {"id":"u1218-desktop-inbox","date":"2026-12-18","title":"More room for Messages on desktop","body":"The Messages panel and conversations have more room on desktop. The phone layout is unchanged.","go":"messages","push":false}
+    {"id":"u1218-desktop-inbox","date":"2026-12-18","title":"More room for Messages on desktop","body":"The Messages panel and conversations have more room on desktop. The phone layout is unchanged.","go":"messages","push":false},
+    {
+      "id": "u1218-profile-my-cards",
+      "date": "2026-12-18",
+      "title": "Find your pictures in My cards",
+      "body": "Open Profile → My cards for your photo and daily journal pictures. Invite links and referral rewards stay under Invite friends.",
+      "push": false
+    }
   ]
 }

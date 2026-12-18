@@ -2,7 +2,7 @@
 // cards (the size feeds and stories show best), plus the 1200 x 630 link-preview version of a flyer. All of them
 // carry the game logo, a clear call to play and a QR code to the site. Drawn on demand, nothing kept.
 import qrcode from 'qrcode-generator'
-import { loadPicture, SITE } from './sharePicture.ts'
+import { loadPicture, SITE, type StatsShareTheme } from './sharePicture.ts'
 import type { Flyer } from './posters.ts'
 import { chainHonest, type PublicStats } from './statsPanel.ts'
 
@@ -49,9 +49,9 @@ function frame(g: CanvasRenderingContext2D, w: number, h: number, inset: number)
 }
 
 /** The call to play: a glass band with the words, the address and a QR code. */
-function ctaBand(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, head: string, sub: string, link: string): void {
+function ctaBand(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, head: string, sub: string, link: string, solid = false): void {
   g.save()
-  g.fillStyle = 'rgba(8, 20, 14, 0.78)'; rr(g, x, y, w, h, 30); g.fill()
+  g.fillStyle = solid ? '#102d22' : 'rgba(8, 20, 14, 0.78)'; rr(g, x, y, w, h, 30); g.fill()
   g.strokeStyle = 'rgba(233, 207, 142, 0.45)'; g.lineWidth = 2; g.stroke()
   const qs = h - 48
   qr(g, link, x + w - qs - 24, y + 24, qs)
@@ -68,7 +68,11 @@ function ctaBand(g: CanvasRenderingContext2D, x: number, y: number, w: number, h
 }
 
 /** A number for a card: 1,587 or 12.4k. */
-const big = (v: number | undefined) => { const x = Math.max(0, Math.round(Number(v) || 0)); return x >= 10000 ? `${(x / 1000).toFixed(x >= 100000 ? 0 : 1)}k` : x.toLocaleString('en-US') }
+const big = (v: number | undefined) => {
+  if (typeof v !== 'number' || !Number.isFinite(v) || v < 0) return '—'
+  const x = Math.round(v)
+  return x >= 10000 ? `${(x / 1000).toFixed(x >= 100000 ? 0 : 1)}k` : x.toLocaleString('en-US')
+}
 
 /** Base's mark (a blue disc with a bar) and NEAR's (an N in a dark tile), small, for the on-chain panel. */
 function chainMarks(g: CanvasRenderingContext2D, x: number, y: number): number {
@@ -82,16 +86,23 @@ function chainMarks(g: CanvasRenderingContext2D, x: number, y: number): number {
 
 /** The city stats as a premium card: the totals so far (players, courses, certificates), the city and learning
  *  numbers, everything on-chain (Base and NEAR together), and a call to play with a QR code. No "online now". */
-export async function statsShareArt(st: PublicStats | null): Promise<HTMLCanvasElement> {
+export async function statsShareArt(st: PublicStats | null, theme: StatsShareTheme = 'dark'): Promise<HTMLCanvasElement> {
   const { logo, city } = await ready()
   const W = 1080, H = 1350
   const [c, g] = canvasOf(W, H)
+  const light = theme === 'light'
   cover(g, city, W, H)
   const shade = g.createLinearGradient(0, 0, 0, H)
   shade.addColorStop(0, 'rgba(4, 12, 8, 0.42)'); shade.addColorStop(0.3, 'rgba(4, 12, 8, 0.8)'); shade.addColorStop(0.5, 'rgba(4, 11, 7, 0.96)'); shade.addColorStop(1, 'rgba(3, 8, 5, 1)')
   g.fillStyle = shade; g.fillRect(0, 0, W, H)
   const glow = g.createRadialGradient(W * 0.8, 560, 10, W * 0.8, 560, 620); glow.addColorStop(0, 'rgba(59, 250, 164, 0.13)'); glow.addColorStop(1, 'rgba(59, 250, 164, 0)')
   g.fillStyle = glow; g.fillRect(0, 0, W, H)
+  if (light) {
+    g.fillStyle = '#f6f9f5'; g.fillRect(0, 472, W, H - 472)
+    g.fillStyle = '#83b89f'; g.fillRect(0, 472, W, 4)
+  }
+  const bodyInk = light ? '#102d22' : INK
+  const bodyMuted = light ? '#3e554b' : 'rgba(247, 243, 234, 0.78)'
   frame(g, W, H, 26)
   logoAt(g, logo, 70, 62, 210)
   // Date pill.
@@ -108,8 +119,8 @@ export async function statsShareArt(st: PublicStats | null): Promise<HTMLCanvasE
   g.fillStyle = 'rgba(247, 243, 234, 0.78)'; g.font = `500 28px ${SANS}`
   g.fillText('A free 3D city where people learn Web3 together.', 70, 446, W - 140)
   if (!st) {
-    g.fillStyle = INK; g.font = `700 40px ${SANS}`; g.fillText('Learn · Work · Trade · Get certified', 70, 560, W - 140)
-    ctaBand(g, 70, 1030, W - 140, 260, 'Learn Web3. Earn your CV.', 'Free in your browser · phone or computer', `${SITE}/?src=stats-card`)
+    g.fillStyle = bodyInk; g.font = `700 40px ${SANS}`; g.fillText('Learn · Work · Trade · Get certified', 70, 560, W - 140)
+    ctaBand(g, 70, 1030, W - 140, 260, 'Learn Web3. Earn your CV.', 'Free in your browser · phone or computer', `${SITE}/?src=stats-card`, light)
     return c
   }
   // The totals so far: three big figures.
@@ -118,11 +129,11 @@ export async function statsShareArt(st: PublicStats | null): Promise<HTMLCanvasE
   hero.forEach(([label, value], i) => {
     const x = 70 + i * (tw + gap), y = 486
     const face = g.createLinearGradient(0, y, 0, y + 196); face.addColorStop(0, 'rgba(255, 255, 255, 0.1)'); face.addColorStop(1, 'rgba(255, 255, 255, 0.03)')
-    g.fillStyle = face; rr(g, x, y, tw, 196, 26); g.fill()
-    g.strokeStyle = i === 0 ? 'rgba(59, 250, 164, 0.6)' : 'rgba(233, 207, 142, 0.5)'; g.lineWidth = 2; g.stroke()
+    g.fillStyle = light ? '#ffffff' : face; rr(g, x, y, tw, 196, 26); g.fill()
+    g.strokeStyle = light ? '#9db9aa' : i === 0 ? 'rgba(59, 250, 164, 0.6)' : 'rgba(233, 207, 142, 0.5)'; g.lineWidth = light ? 3 : 2; g.stroke()
     const num = g.createLinearGradient(0, y + 40, 0, y + 130); num.addColorStop(0, i === 0 ? '#8affc9' : '#f6dc96'); num.addColorStop(1, i === 0 ? '#2fd67d' : '#c99a45')
-    g.fillStyle = num; g.font = `900 ${value.length > 5 ? 70 : 86}px ${SANS}`; g.fillText(value, x + 28, y + 118, tw - 56)
-    g.fillStyle = 'rgba(247, 243, 234, 0.8)'; g.font = `800 20px ${SANS}`; g.fillText(label.toUpperCase(), x + 28, y + 160, tw - 56)
+    g.fillStyle = light ? (i === 0 ? '#005835' : '#443618') : num; g.font = `900 ${value.length > 5 ? 70 : 86}px ${SANS}`; g.fillText(value, x + 28, y + 112, tw - 56)
+    g.fillStyle = bodyMuted; g.font = `800 25px ${SANS}`; g.fillText(label, x + 28, y + 161, tw - 56)
   })
   // The city and learning, in a row of four.
   const row: Array<[string, string]> = []
@@ -131,20 +142,20 @@ export async function statsShareArt(st: PublicStats | null): Promise<HTMLCanvasE
   row.push(['Sign-ins', big(st.signIns)])
   if (typeof st.returning7d === 'number') row.push(['Came back in 7 days', big(st.returning7d)])
   const rw = (W - 140) / row.length
-  g.strokeStyle = 'rgba(233, 207, 142, 0.28)'; g.lineWidth = 2
+  g.strokeStyle = light ? '#9db9aa' : 'rgba(233, 207, 142, 0.28)'; g.lineWidth = 2
   row.forEach(([label, value], i) => {
     const x = 70 + i * rw
     if (i) { g.beginPath(); g.moveTo(x, 716); g.lineTo(x, 808); g.stroke() }
-    g.fillStyle = INK; g.font = `800 50px ${SANS}`; g.fillText(value, x + (i ? 24 : 4), 772, rw - 30)
-    g.fillStyle = 'rgba(247, 243, 234, 0.66)'; g.font = `600 20px ${SANS}`; g.fillText(label, x + (i ? 24 : 4), 804, rw - 30)
+    g.fillStyle = bodyInk; g.font = `800 52px ${SANS}`; g.fillText(value, x + (i ? 24 : 4), 772, rw - 30)
+    g.fillStyle = bodyMuted; g.font = `650 22px ${SANS}`; g.fillText(label, x + (i ? 24 : 4), 806, rw - 30)
   })
   // On-chain: Base and NEAR together.
   const py = 840, ph = 166
-  g.fillStyle = 'rgba(10, 26, 18, 0.88)'; rr(g, 70, py, W - 140, ph, 26); g.fill()
-  g.strokeStyle = 'rgba(233, 207, 142, 0.55)'; g.lineWidth = 2; g.stroke()
+  g.fillStyle = light ? '#e7f1eb' : 'rgba(10, 26, 18, 0.88)'; rr(g, 70, py, W - 140, ph, 26); g.fill()
+  g.strokeStyle = light ? '#9db9aa' : 'rgba(233, 207, 142, 0.55)'; g.lineWidth = 2; g.stroke()
   const mw = chainMarks(g, 100, py + 22)
   const h = chainHonest(st)
-  g.fillStyle = GOLD; g.font = `800 22px ${SANS}`; g.fillText(h.nearMain ? 'ON-CHAIN · BASE + NEAR' : 'ON-CHAIN · BASE + NEAR TESTNET', 100 + mw + 18, py + 48)
+  g.fillStyle = light ? '#005835' : GOLD; g.font = `800 22px ${SANS}`; g.fillText(h.nearMain ? 'ON-CHAIN · BASE + NEAR' : 'ON-CHAIN · BASE + NEAR TESTNET', 100 + mw + 18, py + 48)
   const chain: Array<[string, string]> = [st.baseSource === 'unavailable'
     ? ['Base supply unavailable', '—']
     : st.baseSource === 'events' ? ['Base mint events', big(st.mintsBase)]
@@ -157,10 +168,10 @@ export async function statsShareArt(st: PublicStats | null): Promise<HTMLCanvasE
   const cw = (W - 200) / chain.length
   chain.forEach(([label, value], i) => {
     const x = 100 + i * cw
-    g.fillStyle = INK; g.font = `800 46px ${SANS}`; g.fillText(value, x, py + 114, cw - 20)
-    g.fillStyle = 'rgba(247, 243, 234, 0.66)'; g.font = `600 19px ${SANS}`; g.fillText(label, x, py + 146, cw - 20)
+    g.fillStyle = bodyInk; g.font = `800 48px ${SANS}`; g.fillText(value, x, py + 114, cw - 20)
+    g.fillStyle = bodyMuted; g.font = `650 22px ${SANS}`; g.fillText(label, x, py + 146, cw - 20)
   })
-  ctaBand(g, 70, 1036, W - 140, 254, 'Learn Web3. Earn your CV.', 'Free in your browser · phone or computer', `${SITE}/?src=stats-card`)
+  ctaBand(g, 70, 1036, W - 140, 254, 'Learn Web3. Earn your CV.', 'Free in your browser · phone or computer', `${SITE}/?src=stats-card`, light)
   return c
 }
 

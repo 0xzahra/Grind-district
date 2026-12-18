@@ -11,8 +11,8 @@ const browser = await chromium.launch({
 })
 const server = await preview({ configFile: false, build: { outDir: process.env.BUILD_DIR || 'dist' }, preview: { host: '127.0.0.1', port: 0, open: false } })
 const origin = 'http://127.0.0.1:' + server.httpServer.address().port
-const sectionLabels = ['CV & certificates','Persona & birthday','Activity & rank','Books','Invite and share','Rewards wallet (Base)']
-const sectionKeys = ['cv','persona','activity','books','share','wallet']
+const sectionLabels = ['CV & certificates','Persona & birthday','Activity & rank','Books','My cards','Invite friends','Rewards wallet (Base)']
+const sectionKeys = ['cv','persona','activity','books','cards','share','wallet']
 
 async function mobileAudit(theme, mobile, withChecks) {
   const dims = mobile ? [[390,844],[320,568]] : [[1280,820]]
@@ -117,7 +117,7 @@ async function mobileAudit(theme, mobile, withChecks) {
       await hit($('#nav-profile'))
       await hit(card.getByRole('button',{name:'Earn your first certificate',exact:true}))
       await $('.lx').waitFor()
-      console.log('PASS guest identity, all six sections, local PDF, private sections, Account route and first-lesson action')
+      console.log('PASS guest identity, all seven sections, local PDF, private sections, Account route and first-lesson action')
     }
     assert.deepEqual(issues,[])
     console.log('PASS',theme,mobile?'mobile':'desktop','WebGL2, no page errors, no allowed external/API requests',blocked.size)

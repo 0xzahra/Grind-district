@@ -5,7 +5,19 @@
 // preview card. Links always point at the live site and say where they were posted (?src=x and so on).
 export const SITE = 'https://www.grinddistrict.app'
 
+export type StatsShareTheme = 'light' | 'dark'
+
+/** The stats sheet is light unless the player actually selected dark panels. */
+export function statsShareTheme(): StatsShareTheme {
+  const current = document.documentElement.dataset.ui
+  if (current === 'light' || current === 'dark') return current
+  try { return localStorage.getItem('gd.ui') === 'dark' ? 'dark' : 'light' } catch { return 'light' }
+}
+
 export type ShareJob = {
+  /** Opts the city stats sheet into its themed layout. Poster sharing is unchanged. */
+  statsTheme?: StatsShareTheme
+  returnFocus?: HTMLElement
   /** The finished picture. */
   canvas: HTMLCanvasElement
   /** File name without extension, e.g. "grind-district-city-stats". */
@@ -24,11 +36,10 @@ export type ShareJob = {
 const tagged = (url: string, via: string) => { const u = new URL(url); u.searchParams.set('src', via); u.searchParams.delete('utm_source'); return u.toString() }
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n }
 
-let open: HTMLElement | null = null
+let dismissOpen: (() => void) | null = null
 
 /** Show the share sheet for a picture. Every button acts in the tap itself (phones only share files from a tap). */
 export async function sharePicture(job: ShareJob): Promise<void> {
-  open?.remove()
   const jpeg = await new Promise<Blob | null>((res) => job.canvas.toBlob(res, 'image/jpeg', 0.92))
   if (!jpeg) { job.toast('Could not make the picture on this device.'); return }
   const file = new File([jpeg], `${job.name}.jpg`, { type: 'image/jpeg' })
@@ -37,7 +48,13 @@ export async function sharePicture(job: ShareJob): Promise<void> {
   const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean }
   const canFiles = !!nav.canShare?.({ files: [file] })
 
+  dismissOpen?.()
+  const returnTo = job.returnFocus ?? document.activeElement
   const back = el('div', 'shr')
+  if (job.statsTheme) {
+    back.classList.add('shr-stats')
+    back.dataset.shareTheme = job.statsTheme
+  }
   back.setAttribute('role', 'dialog'); back.setAttribute('aria-modal', 'true'); back.setAttribute('aria-label', job.heading)
   const card = el('div', 'shr-card')
   const head = el('div', 'shr-head')
@@ -49,11 +66,23 @@ export async function sharePicture(job: ShareJob): Promise<void> {
   pic.src = objUrl; pic.alt = job.heading
   const keys = el('div', 'shr-keys')
   const key = (label: string, cls: string, run: () => void) => { const b = el('button', `shr-key ${cls}`, label); b.type = 'button'; b.onclick = run; keys.append(b); return b }
-  const close = () => { URL.revokeObjectURL(objUrl); back.remove(); if (open === back) open = null; document.removeEventListener('keydown', onKey) }
-  const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close() }
+  const close = () => {
+    URL.revokeObjectURL(objUrl); back.remove(); document.removeEventListener('keydown', onKey, true)
+    if (dismissOpen === close) dismissOpen = null
+    if (returnTo instanceof HTMLElement && returnTo.isConnected) returnTo.focus({ preventScroll: true })
+  }
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return }
+    if (!job.statsTheme || e.key !== 'Tab') return
+    const buttons = [...card.querySelectorAll('button')]
+    const first = buttons[0], last = buttons.at(-1)
+    if (first && last && (!card.contains(document.activeElement) || document.activeElement === (e.shiftKey ? first : last))) {
+      e.preventDefault(); (e.shiftKey ? last : first).focus()
+    }
+  }
   x.onclick = close
   back.addEventListener('pointerdown', (e) => { if (e.target === back) close() })
-  document.addEventListener('keydown', onKey)
+  document.addEventListener('keydown', onKey, true)
 
   if (canFiles) {
     key('Share picture', 'gold', () => {
@@ -75,13 +104,16 @@ export async function sharePicture(job: ShareJob): Promise<void> {
     const link = tagged(job.url, 'link')
     navigator.clipboard?.writeText(link).then(() => { l.textContent = 'Link copied' }, () => job.toast(link))
   })
-  const note = el('p', 'shr-note', canFiles ? 'The picture goes with your post, with the link to play.' : 'Your post shows this picture as its preview, with the link to play.')
+  const note = el('p', 'shr-note', canFiles ? 'The picture goes with your post, with the link to play.'
+    : job.statsTheme ? 'To attach this exact picture, copy it and paste it into your post.' : 'Your post shows this picture as its preview, with the link to play.')
   // The caption that goes with it, so you see exactly what is posted.
   const words = el('p', 'shr-cap', job.caption ?? job.text)
-  card.append(head, pic, words, keys, note)
+  if (job.statsTheme) card.append(head, pic, keys, words, note)
+  else card.append(head, pic, words, keys, note)
   back.append(card)
   document.body.append(back)
-  open = back
+  dismissOpen = close
+  if (job.statsTheme) x.focus({ preventScroll: true })
 }
 
 /** Load a picture from the site for drawing (null when it cannot load). */

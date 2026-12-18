@@ -20,7 +20,7 @@ import { lockReason, nextMission, worldOf, WORLDS, worldDone } from './worlds.ts
 // Signed-in players: the look saves to the account through the existing profile upsert (debounced).
 let lookTimer = 0
 const saveLookSoon = () => { clearTimeout(lookTimer); lookTimer = window.setTimeout(() => void publishProfile(), 1500) }
-import { shareLink, profileLink, publishProfile } from './share.ts'
+import { shareLink, publishProfile } from './share.ts'
 import * as bounty from './bountyBoard.ts'
 import { publicDoc, type BookRow } from './logic.ts'
 import { guessLowEnd, liteOn, litePref, setLiteNow, setLitePref } from './deviceTier.ts'
@@ -52,7 +52,7 @@ import { societyNodes } from './society.ts'
 import { masterclassNodes } from './masterclass.ts'
 import { raceNodes } from './race.ts'
 import { cardNodes, checkCards } from './cards.ts'
-import { photoCardNodes, shareCardToX } from './photoCard.ts'
+import { photoCardNodes } from './photoCard.ts'
 import { districtMapNodes, farPlaceRows } from './regionMap.ts'
 import { CAFE_NAME, SHOW_GRANT_CAFE, QUEST_CAFE } from './cafeFlag.ts'
 import { clubNodes } from './stockClub.ts'
@@ -578,42 +578,49 @@ export function mountUi(
         void m.markVerified(hero); void m.markVerified(cvFold)
       })
     }
-    // Invite and share: two tidy boxes. Invite friends (copy the link or post it, then how invites pay and how
-    // they are going), and the picture cards to share (the photo card, today's journal card).
-    const share = document.createElement('div'); share.className = 'share-sec'
-    const link = (src: 'profile' | 'invite') => src === 'profile' ? profileLink(save.username) : shareLink('/', 'invite', save.username)
+    const invite = document.createElement('section'); invite.className = 'share-box profile-invitation'
+    const inviteLink = () => shareLink('/', 'invite', save.username)
     const status = para('', 'muted')
-    const shareBox = (title: string) => { const b = document.createElement('section'); b.className = 'share-box'; const h = document.createElement('strong'); h.className = 'share-h'; h.textContent = title; b.append(h); return b }
-    const shareItem = (title: string, sub: string, node: HTMLElement) => { const d = document.createElement('div'); d.className = 'share-item'; const t = document.createElement('b'); t.textContent = title; const s2 = document.createElement('small'); s2.textContent = sub; d.append(t, s2, node); return d }
-    const invite = shareBox('Invite friends')
-    const acts = document.createElement('div'); acts.className = 'share-acts'
-    acts.append(
-      button('Copy invite link', 'primary', () => void publishProfile().then(() => copyText(link('invite'))).then(() => { status.textContent = 'Invite link copied.' })),
-      // X shows the photo card (avatar, rank, reputation, invite code) under the link, never the balance.
-      button('Share on 𝕏', 'ghost', () => (personaNote('share'), shareCardToX(() => hooks.portrait?.(0, undefined, true) ?? null, (t) => toast(t)))),
+    status.setAttribute('role', 'status')
+    const inviteActions = document.createElement('div'); inviteActions.className = 'share-acts'
+    inviteActions.append(
+      button('Copy invite link', 'primary', () => void publishProfile().then(() => copyText(inviteLink())).then(() => { status.textContent = 'Invite link copied.' })),
+      button('Invite on 𝕏', 'ghost', () => {
+        personaNote('share')
+        const intent = new URL('https://x.com/intent/post')
+        intent.searchParams.set('text', 'Come join me in Grind District, a free 3D city to learn Web3.')
+        intent.searchParams.set('url', inviteLink())
+        window.open(intent.toString(), '_blank', 'noopener')
+      }),
     )
-    // Referrals: how invites pay, link opens, friends who joined and how far they got, rewards to collect.
-    invite.append(acts, status, referralNodes({ para, button }, (m) => toast(m)))
-    const cards = shareBox('Cards to share')
+    // Referral tracking and rewards stay with the link, not with the card makers.
+    invite.append(inviteActions, status, referralNodes({ para, button }, (m) => toast(m)))
+    const cards = document.createElement('div'); cards.className = 'profile-card-list'
+    const cardItem = (title: string, description: string, action: HTMLElement) => {
+      const card = document.createElement('section'); card.className = 'share-item'
+      const name = document.createElement('h4'); name.textContent = title
+      const note = document.createElement('small'); note.textContent = description
+      card.append(name, note, action)
+      return card
+    }
+    const journalSlot = document.createElement('div'); journalSlot.className = 'journal-slot'
+    const makeJournal = button('Make today’s journal card', 'ghost', () => {
+      if (makeJournal.getAttribute('aria-busy') === 'true') return
+      makeJournal.setAttribute('aria-busy', 'true')
+      personaNote('journal')
+      void import('./journal.ts').then(journal => {
+        if (getSave() !== save || !journalSlot.isConnected) return
+        const nodes = journal.journalNodes({ para, button }, t => toast(t), () => hooks.portrait?.(0, undefined, true) ?? null)
+        journalSlot.replaceChildren(nodes)
+        nodes.querySelector<HTMLButtonElement>('button')?.click()
+      }).catch(() => toast('Could not open the journal just now.'))
+        .finally(() => makeJournal.removeAttribute('aria-busy'))
+    })
+    journalSlot.append(makeJournal)
     cards.append(
-      shareItem('Photo card', 'Your avatar, rank and invite code as a picture, ready to post.', photoCardNodes({ para, button }, () => hooks.portrait?.(0, undefined, true) ?? null, (m) => toast(m))),
-      // Today's journal: "A day in my Web3 life" as a card (journal.ts, loaded only when asked for).
-      shareItem('Today’s journal card', 'A day in my Web3 life: today’s lessons, trades, visits and events.', (() => {
-        const slot = document.createElement('div'); slot.className = 'journal-slot'
-        const go = button('Make today’s journal card', 'ghost', () => {
-          go.remove()
-          personaNote('journal')
-          void import('./journal.ts').then((j) => {
-            const nodes = j.journalNodes({ para, button }, (t) => toast(t), () => hooks.portrait?.(0, undefined, true) ?? null)
-            slot.replaceChildren(nodes)
-            nodes.querySelector<HTMLButtonElement>('button')?.click()
-          }).catch(() => toast('Could not open the journal just now.'))
-        })
-        slot.append(go)
-        return slot
-      })()),
+      cardItem('Photo card', 'Your avatar, rank and invite code in one picture.', photoCardNodes({ para, button }, () => hooks.portrait?.(0, undefined, true) ?? null, (m) => toast(m))),
+      cardItem('Today’s journal card', 'Preview today’s lessons, trades, visits and events. Includes your invite code.', journalSlot),
     )
-    share.append(invite, cards)
     // Skills: the worlds of Campus and how far this player is through each (replaces the personality reading).
     const skills = document.createElement('div')
     skills.className = 'skill-worlds'
@@ -652,7 +659,8 @@ export function mountUi(
       profileDisclosure('persona', 'Persona & birthday', false, persona, sub('Birthday, calendar and your sign (for fun)'), cal),
       profileDisclosure('activity', 'Activity & rank', false, renderToday(save), sub('Status and unlocks'), lux, sub('Ranks'), rankBox, staffKey),
       profileDisclosure('books', 'Books', false, renderBooks()),
-      profileDisclosure('share', 'Invite and share', false, share),
+      profileDisclosure('cards', 'My cards', false, cards),
+      profileDisclosure('share', 'Invite friends', false, invite),
       profileDisclosure('wallet', 'Rewards wallet (Base)', false, pouch),
     )
     const layout = document.createElement('div'); layout.className = 'folio-layout'
