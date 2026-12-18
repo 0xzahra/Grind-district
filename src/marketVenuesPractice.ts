@@ -1,6 +1,7 @@
 import { node } from './fieldExercise.ts'
 import { bookQuote, orderSizes, poolQuote, referencePrice } from './marketVenues.ts'
 import { liquidityPractice } from './liquidityPractice.ts'
+import { makeMarketMakerPractice, makeOrderBookPractice } from './orderBookPracticeView.ts'
 import './marketVenuesPractice.css'
 
 const usd = (n: number) => new Intl.NumberFormat('en-US', {
@@ -13,7 +14,7 @@ export function openMarketVenuesPractice(onClose?: () => void) {
   dialog.addEventListener('keydown', event => event.stopPropagation())
   const header = node('header')
   const heading = node('div')
-  heading.append(node('small', 'Trading practice · paper only'), node('h2', 'Order book vs pool'))
+  heading.append(node('small', 'Practice only · Play money'), node('h2', 'Order book vs pool'))
   const close = node('button', 'Close')
   close.type = 'button'
   close.onclick = () => dialog.close()
@@ -60,18 +61,18 @@ export function openMarketVenuesPractice(onClose?: () => void) {
     selector, quotes, result,
     node('p', 'No order is placed and nothing is spent. In a real market, depth, fees, network costs and price movement vary. One venue type isn’t always cheaper.'),
   )
-  const pages=node('div','','gd-venues-quantity'), screen=node('div')
+  const pages=node('div','','gd-venues-quantity gd-venues-pages'), screen=node('div')
   pages.setAttribute('role','group');pages.setAttribute('aria-label','Market venue exercise')
   const pool=liquidityPractice()
   const quotesView=node('section')
   quotesView.append(...Array.from(body.childNodes))
-  const views=[['Compare fills',quotesView],['Liquidity pool',pool]] as const
+  const views=[['Order book',makeOrderBookPractice()],['Market maker',makeMarketMakerPractice()],['Compare fills',quotesView],['Liquidity pool',pool]] as const
   const keys=views.map(([name,view])=>{
     const b=node('button', name); b.type='button'
     b.onclick=()=>{ views.forEach(([,v],i)=>{v.hidden=v!==view;keys[i].setAttribute('aria-pressed',String(v===view))}) }
     return b
   })
-  pages.append(...keys); screen.append(quotesView,pool);body.append(pages,screen);keys[0].click()
+  pages.append(...keys); screen.append(...views.map(([,view])=>view));body.append(pages,screen);keys[0].click()
   dialog.append(header, body)
   dialog.addEventListener('close', () => { dialog.remove(); onClose?.() }, { once: true })
   document.body.append(dialog)

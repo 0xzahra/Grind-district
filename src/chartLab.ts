@@ -6,6 +6,7 @@ import {
 } from './chartLabData.ts'
 import { describeCandle, patternAt, periodStart, rangePresets, sliceView, zoomCounts, type Period } from './chartViewport.ts'
 import { chartContext } from './chartContext.ts'
+import { cycleCandles, cycleFrame, cyclePhases, cycleReadout, type CyclePhase } from './marketCycleData.ts'
 import './chartLab.css'
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = '') => {
@@ -51,25 +52,43 @@ const svgText = (x: number,y: number,text: string,anchor = 'middle') => {
  * screen-reader users inspect every drawn candle. No change is made to prices. */
 type PlotOptions = {
   width?: number; samplePattern?: boolean; volume?: boolean; markers?: ReadonlyMap<number,string>; rangeStart?: number;
+  cycle?: CyclePhase;
 }
 function plot(rows: ChartCandle[], selected: ChartCandle | null, frame: ChartFrame, opts: PlotOptions = {}) {
-  const w=opts.width ?? 360, h=opts.samplePattern ? 286 : w<330 ? 306 : w<430 ? 326 : 350
+  const w=opts.width ?? 360, h=opts.cycle!==undefined ? 210 : opts.samplePattern ? 256 : w<330 ? 306 : w<430 ? 326 : 350
   const sample=!!opts.samplePattern, volume=!!opts.volume&&!sample, markers=opts.markers ?? new Map<number,string>()
-  const svg=graphic('svg',{viewBox:'0 0 '+w+' '+h,role:'img','aria-label':sample
+  const svg=graphic('svg',{viewBox:'0 0 '+w+' '+h,role:'img','aria-label':opts.cycle!==undefined ? 'Illustrative weekly candles in the cycle replay. Phase price range and direction are below.' : sample
     ? 'Fictional candle pattern diagram. The price table gives the same information.'
     : 'Fictional candlestick chart. Tap a candle, or use previous and next to read exact prices.'})
   if(!rows.length)return svg
-  const left=8,right=w-51,highY=44,lowY=h-(volume?63:27),axisY=h-7
-  const count=rows.length,distance=(right-left)/count
+  const count=rows.length, latest=rows.at(-1)!
   const max=Math.max(...rows.map(c=>c.high)),min=Math.min(...rows.map(c=>c.low))
   const pad=Math.max((max-min)*.075,.01),upper=max+pad,lower=min-pad
+  const marks=Array.from({length:5},(_,i)=>px(upper-(upper-lower)*i/4,true))
+  const label=px(latest.close,true)
+  const gutter=Math.max(48,Math.max(label.length,...marks.map(v=>v.length))*7.2+14)
+  const left=8,right=w-gutter,highY=opts.cycle!==undefined?24:44,lowY=h-(volume?63:27),axisY=h-7
+  const distance=(right-left)/count
   const y=(v:number)=>lowY-((v-lower)/(upper-lower))*(lowY-highY)
   const centre=(i:number)=>left+(i+.5)*distance
   const maxVolume=Math.max(...rows.map(c=>c.milliVolume),1)
-  for(let i=0;i<=4;i++){
-    const fraction=i/4,line=Math.round(highY+(lowY-highY)*fraction),level=upper-(upper-lower)*fraction
-    svg.append(seg(left,line,right,line,'cl-grid'),svgText(right+5,line+4,px(level,true),'start'))
+  if(opts.cycle!==undefined){
+    for(let phase=0;phase<=opts.cycle;phase++){
+      const slab=graphic('rect',{x:left+phase*6*distance,y:12,width:6*distance,height:lowY-4,rx:3,class:'cl-cycle-band', 'data-phase':phase})
+      svg.append(slab)
+    }
   }
+  const guide=!sample&&opts.cycle===undefined
+  const latestY=y(latest.close)
+  for(let i=0;i<=4;i++){
+    const line=Math.round(highY+(lowY-highY)*i/4)
+    svg.append(seg(left,line,right,line,'cl-grid'))
+    if(!guide||Math.abs(line-latestY)>=15){
+      const tick=svgText(w-5,line+4,marks[i]!, 'end')
+      tick.setAttribute('class','cl-price-tick');svg.append(tick)
+    }
+  }
+  if(guide)svg.append(seg(left,latestY,right,latestY,'cl-last-line'))
   if(volume)svg.append(seg(left,h-55,right,h-55,'cl-grid'))
   const callouts: { bar: ChartCandle; x: number; centre: number; width: number; text: string }[]=[]
   const sorted=rows.map((bar,i)=>({bar,i})).filter(({bar})=>markers.has(bar.start))
@@ -115,6 +134,12 @@ function plot(rows: ChartCandle[], selected: ChartCandle | null, frame: ChartFra
       svgText(c.centre,23,c.text))
     svg.append(group)
   }
+  if(guide){
+    const tag=graphic('g',{class:'cl-axis-current','data-price-label':label})
+    tag.append(graphic('rect',{x:right+3,y:latestY-9,width:gutter-6,height:18,rx:4}),
+      svgText(w-6,latestY+4,label,'end'))
+    svg.append(tag)
+  }
   return svg
 }
 
@@ -150,22 +175,27 @@ export function openChartLab(onClose?: () => void, initial?: { period: Period })
   const tabs = el('div','','cl-tabs')
   tabs.setAttribute('role','group')
   tabs.setAttribute('aria-label','Chart Lab activity')
-  type Tab = 'replay' | 'quiz' | 'tagged'
-  const replayTab=key('Candle replay',()=>setTab('replay'))
-  const patternTab=key('Pattern practice',()=>setTab('quiz'))
-  const taggedTab=key('Tagged replay',()=>setTab('tagged'))
-  tabs.append(replayTab,patternTab,taggedTab)
+  type Tab = 'replay' | 'quiz' | 'tagged' | 'cycle'
+  const replayTab=ico(key('Replay',()=>setTab('replay')),'Candle replay')
+  const patternTab=ico(key('Patterns',()=>setTab('quiz')),'Pattern practice')
+  const taggedTab=ico(key('Tagged',()=>setTab('tagged')),'Tagged replay')
+  const cycleTab=ico(key('Bull & bear',()=>setTab('cycle')),'Bull & bear cheat sheet')
+  tabs.append(replayTab,patternTab,taggedTab,cycleTab)
   const body = el('div','','cl-scroll')
   const replayPanel = el('section','','cl-replay')
   const patternPanel = el('section','','cl-pattern')
   const taggedPanel=el('section','','cl-tagged')
-  body.append(replayPanel,patternPanel,taggedPanel)
+  const cyclePanel=el('section','','cl-cycle')
+  body.append(replayPanel,patternPanel,taggedPanel,cyclePanel)
   dialog.append(head,tabs,body)
   document.body.append(dialog)
 
   const market = el('select')
   market.setAttribute('aria-label','Asset pair')
-  chartPairs.forEach(p=>market.add(new Option(p.symbol)))
+  const usdGroup=el('optgroup');usdGroup.label='USD and USDC'
+  const usdtGroup=el('optgroup');usdtGroup.label='USDT'
+  for(const p of chartPairs)(p.quote==='USDT'?usdtGroup:usdGroup).append(new Option(p.symbol))
+  market.append(usdGroup,usdtGroup)
   let pair = chartPairs[0] as typeof chartPairs[number]
   let tape = classroomTape(pair)
   let observations = [...tape.archive,...tape.trades]
@@ -184,8 +214,7 @@ export function openChartLab(onClose?: () => void, initial?: { period: Period })
   const through = () => position === 0 ? replayStart : position > tape.replay.length ? replayEnd : tape.replay[position-1].t
   const lastStep = tape.replay.length + 1
   const markets = el('label','','cl-market')
-  const quote = el('small','')
-  markets.append(el('span','Asset pair'),market,quote)
+  markets.append(el('span','Pair'),market)
   const frames = el('div','','cl-frames')
   frames.setAttribute('role','group')
   frames.setAttribute('aria-label','Candle timeframes and YTD range')
@@ -311,10 +340,11 @@ export function openChartLab(onClose?: () => void, initial?: { period: Period })
   const pickerPair=el('div','','cl-picker-pair')
   pickerPair.append(markets,rangeBox)
   const tryTag=key('See a tagged example',()=>setTab('tagged'),'cl-example-link')
+  const notes=disclosure('Why this candle?',patternReadout)
   const navigation=el('div','','cl-navigation')
   navigation.append(settings)
-  replayPanel.append(el('p','Synthetic prices and volume · UTC · No trades placed','cl-source'),pickerPair,frames,
-    inspect,values,figure,viewportReadout,navigation,controls,replayHead,patternReadout,tryTag,extraInterval,trades,topdown,explain,secondary.shell)
+  replayPanel.append(el('p','Synthetic prices · No trades placed','cl-source'),pickerPair,frames,
+    inspect,values,figure,viewportReadout,navigation,controls,replayHead,notes,tryTag,extraInterval,trades,topdown,explain,secondary.shell)
 
   function reset() {
     pause()
@@ -323,7 +353,7 @@ export function openChartLab(onClose?: () => void, initial?: { period: Period })
     draw()
   }
   market.onchange=()=>{
-    pair=chartPairs[market.selectedIndex] ?? chartPairs[0]
+    pair=chartPairs.find(p=>p.symbol===market.value) ?? chartPairs[0]
     tape=classroomTape(pair)
     observations=[...tape.archive,...tape.trades]; aggregates.clear(); offset=0
     reset()
@@ -383,7 +413,6 @@ export function openChartLab(onClose?: () => void, initial?: { period: Period })
     frameKeys.forEach((b,j)=>b.setAttribute('aria-pressed',String(period!=='YTD'&&primaryChartFrames[j]===frame)))
     ytd.setAttribute('aria-pressed',String(period==='YTD'))
     extraFrame.setAttribute('aria-pressed',String(frame===30))
-    quote.textContent=pair.quote+' per '+pair.base
     const markers=new Map<number,string>()
     let lastMark=-1000
     for (const [j,bar] of visible.entries()) {
@@ -407,8 +436,8 @@ export function openChartLab(onClose?: () => void, initial?: { period: Period })
     graph.addEventListener('click',e=>{if(performance.now()>=suppressTapUntil)pickAt(e)})
     graph.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&e.buttons===0)pickAt(e)})
     const legend=el('div','','cl-legend')
-    legend.append(el('span','↑ Up close'),el('span','↓ Down close'),el('span','Tap or point to inspect'))
-    if(showVolume)legend.append(el('span','Sample volume'))
+    legend.append(el('span','↑ Up'),el('span','↓ Down'),el('span','Tap a candle'))
+    if(showVolume)legend.append(el('span',vol(focus.milliVolume)+' '+pair.base+' volume'))
     figure.replaceChildren(graph,legend)
     prev.disabled=i<=0
     next.disabled=i>=visible.length-1
@@ -416,8 +445,8 @@ export function openChartLab(onClose?: () => void, initial?: { period: Period })
     candleLabel.replaceChildren(el('strong',(frame>=1440?day(focus.start):tapeTime(focus.start))+' UTC'),
       el('small',during+' · '+describe(focus)+' · '+shape.label))
     const value=cards([['Open',px(focus.open)],['High',px(focus.high)],['Low',px(focus.low)],['Close',px(focus.close)]])
-    const volume=el('p',vol(focus.milliVolume)+' '+pair.base+' sample volume · '+focus.samples+' observed '+(focus.samples===1?'trade':'trades'))
-    values.replaceChildren(value,volume)
+    value.setAttribute('aria-label',pair.symbol+' synthetic prices in '+pair.quote)
+    values.replaceChildren(value)
     const n=Math.min(position,tape.replay.length)
     if (!n) {
       replayCopy.textContent='Ready. The first trade opens the 23:55 UTC candle.'
@@ -447,7 +476,7 @@ export function openChartLab(onClose?: () => void, initial?: { period: Period })
   function pattern() {
     const p=candlePatterns[caseIndex]!, rows=exampleCandles(p)
     patternPanel.replaceChildren(el('p','Illustrated examples · '+(caseIndex+1)+' of '+candlePatterns.length,'cl-label'),
-      el('h3',p.question),el('p','Read the shape, not a signal. These examples use fictional prices.'))
+      el('h3',p.question),el('p','Fictional prices. Read the shape, not a forecast.'))
     const board=el('div','','cl-chart')
     board.append(plot(rows,null,5,{samplePattern:true}))
     patternPanel.append(board)
@@ -524,17 +553,46 @@ export function openChartLab(onClose?: () => void, initial?: { period: Period })
     tagNext.textContent=tagNext.disabled?'Example complete':tagStep===2?'Close example candle':'Reveal next candle'
   }
 
+  const cycleChart=el('div','','cl-chart cl-cycle-chart')
+  const titleCycle=el('h3','Bull & bear cheat sheet')
+  const phaseRow=el('div','','cl-cycle-phases')
+  phaseRow.setAttribute('role','group');phaseRow.setAttribute('aria-label','Market cycle phase')
+  const phaseText=el('div','','cl-cycle-phase-card');phaseText.setAttribute('aria-live','polite')
+  const status=el('p','','cl-cycle-feedback');status.setAttribute('role','status')
+  let phase:CyclePhase=0
+  const phaseKeys=cyclePhases.map((p,i)=>key(p.label,()=>{phase=i as CyclePhase;status.textContent='';paintCycle()}))
+  phaseRow.append(...phaseKeys)
+  const nextPhase=key('Next phase',()=>{
+    phase=((phase+1)%cyclePhases.length) as CyclePhase;status.textContent='';paintCycle()
+  },'cl-primary')
+  const question=el('div','','cl-cycle-check')
+  question.append(el('p','Does one bounce prove a new bull market?'),
+    key('Yes',()=>{status.textContent='Not enough evidence. The rebound has not cleared the prior peak.'}),
+    key('No',()=>{status.textContent='Right. A rebound can fade. It does not establish a wider uptrend.'}),status)
+  cyclePanel.append(titleCycle,el('p','One fictional replay. Markets can skip or repeat phases. Sentiment is a clue, not a forecast.','cl-source'),
+    phaseRow,cycleChart,phaseText,nextPhase,question)
+  function paintCycle(){
+    const marketPhase=cyclePhases[phase], range=cycleReadout(phase)
+    phaseKeys.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===phase)))
+    nextPhase.textContent=phase===cyclePhases.length-1?'Restart cycle replay':'Next phase'
+    cycleChart.replaceChildren(plot(cycleCandles(phase),null,cycleFrame,{width:widthFor(cycleChart),cycle:phase}))
+    phaseText.replaceChildren(el('strong',marketPhase.heading),el('p',marketPhase.detail),
+      el('small',marketPhase.lens+' · '+range.first+' to '+range.last+' (range '+range.low+'–'+range.high+')'))
+    question.hidden=phase!==3
+  }
+
   let active:Tab='replay'
   function setTab(tab: Tab) {
     active=tab
     if(tab!=='replay')pause()
-    replayPanel.hidden=tab!=='replay';patternPanel.hidden=tab!=='quiz';taggedPanel.hidden=tab!=='tagged'
-    replayTab.setAttribute('aria-pressed',String(tab==='replay'));patternTab.setAttribute('aria-pressed',String(tab==='quiz'));taggedTab.setAttribute('aria-pressed',String(tab==='tagged'))
+    replayPanel.hidden=tab!=='replay';patternPanel.hidden=tab!=='quiz';taggedPanel.hidden=tab!=='tagged';cyclePanel.hidden=tab!=='cycle'
+    replayTab.setAttribute('aria-pressed',String(tab==='replay'));patternTab.setAttribute('aria-pressed',String(tab==='quiz'));taggedTab.setAttribute('aria-pressed',String(tab==='tagged'));cycleTab.setAttribute('aria-pressed',String(tab==='cycle'))
     if(tab==='tagged')paintTagged()
+    else if(tab==='cycle')paintCycle()
     else if(tab==='replay'){figureWidth=widthFor(figure);draw()}
     body.scrollTop=0
   }
-  let figureWidth=0,taggedWidth=0,resizeFrame=0
+  let figureWidth=0,taggedWidth=0,cycleWidth=0,resizeFrame=0
   const vv=new ResizeObserver(()=>{
     if(resizeFrame)return
     resizeFrame=requestAnimationFrame(()=>{
@@ -542,9 +600,10 @@ export function openChartLab(onClose?: () => void, initial?: { period: Period })
       if(!dialog.open)return
       if(active==='replay'&&figureWidth!==widthFor(figure)){figureWidth=widthFor(figure);draw()}
       if(active==='tagged'&&taggedWidth!==widthFor(taggedChart)){taggedWidth=widthFor(taggedChart);paintTagged()}
+      if(active==='cycle'&&cycleWidth!==widthFor(cycleChart)){cycleWidth=widthFor(cycleChart);paintCycle()}
     })
   })
-  vv.observe(figure);vv.observe(taggedChart)
+  vv.observe(figure);vv.observe(taggedChart);vv.observe(cycleChart)
   pattern()
   if(initial){range.value=initial.period;applyRange()}
   setTab('replay')

@@ -11,6 +11,11 @@ export const chartPairs = [
   { symbol:'BTC/USD', base:'BTC', quote:'USD', price:42000, bias:.046, path:'high-first' },
   { symbol:'ETH/USD', base:'ETH', quote:'USD', price:2350, bias:-.032, path:'low-first' },
   { symbol:'SOL/USDC', base:'SOL', quote:'USDC', price:118, bias:.008, path:'high-first' },
+  { symbol:'BTC/USDT', base:'BTC', quote:'USDT', price:42380, bias:-.019, path:'low-first' },
+  { symbol:'ETH/USDT', base:'ETH', quote:'USDT', price:2370, bias:.037, path:'high-first' },
+  { symbol:'SOL/USDT', base:'SOL', quote:'USDT', price:121, bias:-.045, path:'low-first' },
+  { symbol:'BNB/USDT', base:'BNB', quote:'USDT', price:590, bias:.062, path:'high-first' },
+  { symbol:'LINK/USDC', base:'LINK', quote:'USDC', price:15.6, bias:-.027, path:'low-first' },
 ] as const
 export type ChartPair = typeof chartPairs[number]
 export type ChartTrade = { t: number; price: number; milliUnits: number }
@@ -39,7 +44,7 @@ type ChartTape = { trades: ChartTrade[]; replay: ChartTrade[]; archive: ChartTra
 /** Six explicit time slots, not an inferred OHLC path. An omitted time slot is
  * simply no simulated trade. The closed-form background keeps the tape small;
  * only the chosen pair is loaded and all views read the exact same records. */
-export function classroomTape(pair: ChartPair): ChartTape {
+export function classroomTape(pair: ChartPair, includeArchive = true): ChartTape {
   const cents = (p: number) => Math.round(p * 100) / 100
   const index = chartPairs.indexOf(pair)
   const times = [14, 57, 115, 172, 231, 287] as const
@@ -77,7 +82,7 @@ export function classroomTape(pair: ChartPair): ChartTape {
   const since = Date.UTC(2026, 0, 1) / 1000
   const archive: ChartTrade[] = []
   const slots = (first - since) / (4 * hour)
-  for (let j = 0; j < slots; j++) {
+  for (let j = 0; includeArchive && j < slots; j++) {
     const at = since + j * 4 * hour
     const mid = (k: number) => pair.price * (1 + (1 - k/slots) *
       (.075 * Math.sin(k/91 + index) + .065 * Math.sin(k/231) - pair.bias * 2))

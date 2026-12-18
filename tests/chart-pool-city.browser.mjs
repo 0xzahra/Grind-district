@@ -91,6 +91,19 @@ try {
     assert.equal(await ytd.getAttribute('aria-pressed'),'true')
     console.log('PASS Android-style one-finger horizontal swipe exposed and selected YTD',width)
   }
+  if(process.env.CHECK_MARKET_CYCLE==='1'){
+    await button('Bull & bear cheat sheet').tap()
+    const guide=chart.locator('.cl-cycle')
+    assert.equal(await guide.locator('[data-candle]').count(),6)
+    await guide.getByRole('button',{name:'Next phase',exact:true}).tap()
+    assert.match(await guide.locator('.cl-cycle-phase-card').innerText(),/Expansion · bullish/)
+    assert.equal(await guide.locator('[data-candle]').count(),12)
+    await button('Candle replay').tap()
+    await chart.getByRole('combobox',{name:'Asset pair'}).selectOption('SOL/USDT')
+    assert.equal(await chart.getByRole('combobox',{name:'Chart date range'}).inputValue(),'YTD')
+    assert.equal(await chart.locator('.cl-replay [data-candle]').count(),50)
+    console.log('PASS Bull & bear guide and preserved YTD on a new pair',width)
+  }
   if(process.env.SWIPE_ONLY!=='1'){
     await page.getByRole('combobox',{name:'Chart date range'}).selectOption('3mo')
     const full=await page.locator('.cl-replay [data-candle]').count()

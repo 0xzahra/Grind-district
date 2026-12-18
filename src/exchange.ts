@@ -1138,7 +1138,18 @@ export function renderExchange(desk: 'unit' | 'meme', hooks: { finish: (message:
     }
     return b
   }
-  labTools.append(h('small', '', 'Practice charts · synthetic data'), makeLabKey('Chart Lab'), makeLabKey('YTD practice', true))
+  const orderBookKey=h('button','gm-key gm-ghost','Order book practice')
+  orderBookKey.type='button';orderBookKey.setAttribute('aria-haspopup','dialog')
+  orderBookKey.onclick=async()=>{
+    if(orderBookKey.hasAttribute('aria-busy'))return
+    orderBookKey.setAttribute('aria-busy','true')
+    try{
+      const {openMarketVenuesPractice}=await import('./marketVenuesPractice.ts')
+      if(orderBookKey.isConnected)openMarketVenuesPractice(()=>{if(orderBookKey.isConnected)orderBookKey.focus({preventScroll:true})})
+    }catch{hooks.finish('Order book practice could not open. Try again in a moment.')}
+    finally{orderBookKey.removeAttribute('aria-busy')}
+  }
+  labTools.append(h('small', '', 'Practice markets · synthetic data'), makeLabKey('Chart Lab'), makeLabKey('YTD practice', true),orderBookKey)
   const notice = h('div', 'xch-paper-notice')
   notice.append(h('span', '', 'Practice only · Play money'))
   root.append(notice, groupRow, marketsRow, chainsRow, labTools, guide.el, related, body)

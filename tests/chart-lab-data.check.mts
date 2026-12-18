@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {cycleCandles,cycleReadout,cycleTrades} from '../src/marketCycleData.ts'
 import {
   candlePatterns, chartCandles, chartFrames, chartPairs, classroomTape, exampleCandles,
   frameLabel, monthFrame, replayEnd, replayStart,
@@ -6,7 +7,11 @@ import {
 
 assert.deepEqual(chartFrames.map(frameLabel), ['5m','15m','30m','1h','4h','1d'])
 for (const pair of chartPairs) {
-  const { trades,replay }=classroomTape(pair)
+  const { trades,replay,archive }=classroomTape(pair)
+  assert.deepEqual(classroomTape(pair,false),{trades,replay,archive:[]})
+  const weekly=chartCandles([...archive,...trades],10080,replayEnd).filter(r=>r.end>Date.UTC(2026,0,1)/1000)
+  assert.equal(weekly.length,50,pair.symbol+' has YTD weekly observations')
+  assert.ok(weekly.every(c=>c.high>=c.open&&c.high>=c.close&&c.low<=c.open&&c.low<=c.close))
   assert.equal(trades.length, 12_096)
   assert.deepEqual(trades, classroomTape(pair).trades)
   assert.ok(trades.every((trade,i)=>trade.price>0 && Number.isInteger(trade.milliUnits) &&
@@ -72,4 +77,14 @@ const pattern = candlePatterns.map(exampleCandles)
 assert.equal(pattern[0][0].open,pattern[0][0].close)
 assert.equal(pattern[2][0].low,pattern[2][1].low)
 assert.equal(pattern[5].length,3)
+assert.equal(new Set(chartPairs.map(p=>p.symbol)).size,8)
+assert.equal(cycleTrades.length,96)
+for(const phase of [0,1,2,3] as const){
+  const rows=cycleCandles(phase)
+  assert.equal(rows.length,(phase+1)*6)
+  assert.ok(rows.every(b=>b.complete&&b.samples===4))
+}
+const expansions=cycleReadout(1),contraction=cycleReadout(2),recovery=cycleReadout(3)
+assert.ok(expansions.first<expansions.last&&contraction.first>contraction.last&&recovery.first<recovery.last)
+assert.ok(recovery.high<expansions.high,'illustrates why a bounce is not proof of a new bull market')
 console.log('Chart Lab: six exact UTC aggregations, pooled volume, arbitrary replay order, and sample patterns verified')

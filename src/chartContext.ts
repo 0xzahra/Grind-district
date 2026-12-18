@@ -19,11 +19,11 @@ export function chartContext(current:()=>number) {
   }
   body.replaceChildren(heading,nav)
   if(mode==='activity'){
-    body.append(n('p','Same fictional replay clock across all three pairs. Cells show the change from first to last observed trade in each window. They do not forecast the next one.'))
+    body.append(n('p','All practice pairs share the replay clock. Change compares the first and last observed trade in each window.'))
     const table=n('table');table.setAttribute('aria-label','Synthetic price heat map')
     const h=n('tr');for(const label of ['Pair','1h','4h','24h','24h volume']){const th=n('th',label);th.scope='col';h.append(th)}const thead=n('thead');thead.append(h);const rows=n('tbody');table.append(thead,rows)
     for(const pair of chartPairs){
-      let obs=tapes.get(pair.symbol);if(!obs){obs=classroomTape(pair).trades;tapes.set(pair.symbol,obs)}
+      let obs=tapes.get(pair.symbol);if(!obs){obs=classroomTape(pair,false).trades;tapes.set(pair.symbol,obs)}
       const r=n('tr'),th=n('th',pair.symbol);th.scope='row';r.append(th)
       let volume:number|null=null
       for(const hours of [1,4,24]){const point=sampledChange(obs,current(),hours)

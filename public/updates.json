@@ -1629,6 +1629,14 @@
       "body": "Look back at recorded days or save one date as a PDF. In My cards, make an image with your avatar, today’s recap and a QR code that opens the game, not your diary.",
       "go": "profile:daybook",
       "push": false
+    },
+    {
+      "id": "u1218-market-cycle-guide",
+      "date": "2026-12-18",
+      "title": "Bull & bear: a replay you can step through",
+      "body": "Open Bull & bear in Chart Lab to see how a rise, a fall and a possible recovery look on a practice chart. There are five more practice pairs, not live prices.",
+      "go": "tool:chart-lab",
+      "push": false
     }
   ]
 }

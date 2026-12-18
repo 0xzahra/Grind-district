@@ -36,7 +36,7 @@ dialog.gd-chart-lab::backdrop{background:#041410d9}
   font-size:clamp(10px,3vw,12px);font-weight:730;white-space:nowrap
 }
 .gd-chart-lab .cl-tabs {
-  flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-inline:13px;border-bottom:1px solid var(--cl-rule)
+  flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-inline:13px;border-bottom:1px solid var(--cl-rule)
 }
 .gd-chart-lab :is(button,select,summary) {
   min-height:44px;min-width:0;max-width:100%;cursor:pointer;white-space:normal;box-sizing:border-box;touch-action:manipulation
@@ -73,6 +73,7 @@ dialog.gd-chart-lab::backdrop{background:#041410d9}
   background:#fff;color:#233f34;color-scheme:light;
 }
 .gd-chart-lab .cl-chart svg {display:block;width:100%;height:auto;min-height:270px;touch-action:pan-y}
+.gd-chart-lab .cl-pattern .cl-chart svg,.gd-chart-lab .cl-cycle-chart svg{min-height:0}
 .gd-chart-lab .cl-chart svg text {font:600 11.5px/1 var(--cl-site-font);fill:#495e55;font-variant-numeric:tabular-nums}
 .gd-chart-lab .cl-grid{stroke:#e1ebe5;stroke-width:1}
 .gd-chart-lab .cl-up{color:#138550}
@@ -182,3 +183,27 @@ dialog.gd-chart-lab::backdrop{background:#041410d9}
 .gd-chart-lab .cl-navigation{display:grid;gap:3px}
 .gd-chart-lab .cl-navigation .cl-view-tools{justify-content:space-between}
 .gd-chart-lab .cl-navigation .cl-view-tools > button:last-child{min-width:64px}
+
+
+/* Keep the optional cycle guide as one small, readable diagram at phone width. */
+.gd-chart-lab .cl-cycle {display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.gd-chart-lab .cl-cycle-phases,.gd-chart-lab .cl-cycle-check{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px
+}
+.gd-chart-lab .cl-cycle-phases button{
+  padding:4px 2px;font-size:clamp(10px,3vw,13px);white-space:nowrap;min-height:44px
+}
+.gd-chart-lab .cl-cycle-phases button[aria-pressed=true]{color:var(--cl-green);border-color:var(--cl-green)}
+.gd-chart-lab .cl-cycle-band[data-phase="0"]{fill:#e8ecea}
+.gd-chart-lab .cl-cycle-band[data-phase="1"]{fill:#dbf3e3}
+.gd-chart-lab .cl-cycle-band[data-phase="2"]{fill:#f5e0df}
+.gd-chart-lab .cl-cycle-band[data-phase="3"]{fill:#e0f0e7}
+.gd-chart-lab .cl-cycle-phase-card{display:grid;gap:3px;border-left:2px solid var(--cl-green);padding-left:8px}
+.gd-chart-lab .cl-cycle-phase-card p{font-size:13px}
+.gd-chart-lab .cl-cycle-phase-card small{font-size:12px;color:var(--cl-dim)}
+.gd-chart-lab .cl-cycle-check{grid-template-columns:repeat(2,minmax(0,1fr))}
+.gd-chart-lab .cl-cycle-check p{grid-column:1/-1;font-size:13px}
+.gd-chart-lab .cl-cycle-feedback:empty{display:none}
+.gd-chart-lab .cl-last-line{stroke:#327559;stroke-width:1;stroke-dasharray:5 3;opacity:.65}
+.gd-chart-lab .cl-axis-current rect{fill:#265b44}
+.gd-chart-lab .cl-chart .cl-axis-current text{fill:#fff}
