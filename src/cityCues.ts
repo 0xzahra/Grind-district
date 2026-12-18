@@ -2,7 +2,7 @@ import type { RoomId } from './interiors.ts'
 
 export type Place = RoomId | 'street' | 'map' | 'door' | 'residence' | 'venue' | 'park'
 export const places: Record<Place, [string, string]> = {
-  street: ['In the city', 'Not sure where to start? Tap Go for your first lesson, or choose Learn in the menu. You can start as a guest.'],
+  street: ['In the city', 'Not sure where to start? Choose Learn in the city menu, or visit Zahra at Campus. You can start as a guest.'],
   park: ['In the park', 'Take a moment to relax. Follow the path slowly, or sit and rest.'],
   map: ['City map', 'Choose Learn for a lesson, or tap Home to look around your house. The interactive demo shows the route.'],
   door: ['Houses', 'At your own house, Desk opens your profile. Try Closet to change your look.'],

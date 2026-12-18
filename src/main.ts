@@ -459,7 +459,7 @@ const apiAgents = createRemoteAgents(scene)
   let firstOpened = false // re-armed when the player walks away from Zahra, so closing the card is never a dead end
   if (needsFirstCourse()) {
     scene.add(firstMarker, groundArrow)
-    if (!firstEntry) window.setTimeout(() => { if (needsFirstCourse()) notify('Meet Zahra at Campus', `Follow the gold beam north of the fountain, or tap Go on “${translate('Start your first lesson')}” to reach Campus.`, 'first-task', 'place:Campus') }, 2500)
+    if (!firstEntry) window.setTimeout(() => { if (needsFirstCourse()) notify('Meet Zahra at Campus', 'Follow the gold beam north of the fountain, or tap this notification to go to Campus.', 'first-task', 'place:Campus') }, 2500)
   }
   const calmSky = () => reduceMotion || getSave().reduceMotion
   // The sky (and so the season) stays where the player put it unless they choose Auto in Settings: the day
@@ -1245,17 +1245,11 @@ const apiAgents = createRemoteAgents(scene)
     if (on) ui.toast('First person: walk as usual and drag to look round. V or the eye key steps back out.')
   }
   let viewKeyAt = ''
-  // The home chips, the eye key and the colour row sit top left, under the guide pill when it is showing.
-  let hudPush = -1
+  // Keep the home colour row below the home chips.
   const placeHud = () => {
-    const goal = document.getElementById('goal'), hud = document.getElementById('home-hud'), sw = document.getElementById('home-swatch')
+    const hud = document.getElementById('home-hud'), sw = document.getElementById('home-swatch')
     const lead = hud && !hud.hidden ? hud : null
     if (!lead) return
-    const g = goal && goal.getClientRects().length && getComputedStyle(goal).visibility !== 'hidden' ? goal.getBoundingClientRect() : null
-    const r = lead.getBoundingClientRect()
-    const natural = r.top - Math.max(0, hudPush)
-    const push = g && g.left < r.left + 360 && g.bottom > natural - 4 ? Math.ceil(g.bottom + 8 - natural) : 0
-    if (push !== hudPush) { hudPush = push; document.body.style.setProperty('--hud-push', `${push}px`) }
     if (sw && !sw.hidden) { const b = lead.getBoundingClientRect().bottom; sw.style.top = `${Math.round(b + 8)}px` }
   }
   const EYE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>'
@@ -1421,7 +1415,7 @@ const apiAgents = createRemoteAgents(scene)
   // Phones with alerts on pick up the newest notification design (sw.js) on their next visit.
   try { if ('serviceWorker' in navigator) void navigator.serviceWorker.getRegistration('/sw.js').then((r) => r?.update()).catch(() => undefined) } catch { /* unsupported */ }
   installLayers()
-  if (!localStorage.getItem('gd.welcomed') && !localStorage.getItem('gd.privy.username')) notify('Welcome to Grind District', `Tap Go on “${translate('Start your first lesson')}” to meet Zahra at Campus. Pass the checks to add a certificate to your CV.`, 'welcome', 'place:Campus')
+  if (!localStorage.getItem('gd.welcomed') && !localStorage.getItem('gd.privy.username')) notify('Welcome to Grind District', 'Choose Learn in the city menu or tap this notification to meet Zahra at Campus. Pass the checks to add a certificate to your CV.', 'welcome', 'place:Campus')
   localStorage.setItem('gd.welcomed', '1')
   // Good surprise: one soft dawn greeting per local day (streak-aware, no network).
   try {
@@ -1802,17 +1796,6 @@ const apiAgents = createRemoteAgents(scene)
     window.setTimeout(() => ui.open('learn', { course }), 0)
   })
   careerOpeners.career = openCareer; careerOpeners.feed = openFeed
-  // Next step: one always-visible line on the HUD so a new player knows what to do now.
-  const goal = document.createElement('button')
-  goal.type = 'button'; goal.id = 'goal'; goal.className = 'goal-pill'
-  const goalText = document.createElement('b'); const goalSub = document.createElement('small')
-  const goalKick = document.createElement('span'); goalKick.className = 'goal-kick'; goalKick.textContent = 'Next step'
-  const goalGoKey = document.createElement('span'); goalGoKey.className = 'goal-go'; goalGoKey.textContent = 'Go'; goalGoKey.setAttribute('aria-hidden', 'true')
-  const goalArrow = document.createElement('i'); goalArrow.className = 'goal-arrow'; goalArrow.setAttribute('aria-hidden', 'true')
-  let goalDeg = 999
-  goal.append(goalKick, goalText, goalSub, goalGoKey, goalArrow)
-  document.body.append(goal)
-  let goalGo = ''
   const runStep = (go: string) => {
     if (go === 'mentor') {
       mentor.undismiss()
@@ -1826,34 +1809,6 @@ const apiAgents = createRemoteAgents(scene)
     if (go.startsWith('cert:')) { void import('./certs.ts').then((m) => m.openCertificate(go.slice(5) as SkillId)); return }
     follow(go)
   }
-  // Compact Next step: shows for a few seconds, then folds to a small diamond. Tap the diamond to open it,
-  // tap the open pill to go. A new step opens it again briefly.
-  let goalTimer = 0, goalArmed = false
-  // Until the first lesson is passed (and its CV and certificate seen) the pill stays open: it is the guide.
-  const coreDone = () => { try { return !needsFirstCourse() && (Object.values(getSave().skills).filter((k) => k?.passed).length >= 2 || (!!localStorage.getItem(slotKey() + '.cvSeen') && !!localStorage.getItem(slotKey() + '.certSeen'))) } catch { return true } }
-  const foldGoal = (ms = 5000) => { window.clearTimeout(goalTimer); goalTimer = window.setTimeout(() => { if (coreDone()) goal.classList.add('folded') }, ms) }
-  goal.addEventListener('click', () => {
-    if (goal.classList.contains('folded')) { goal.classList.remove('folded'); foldGoal(6000); return }
-    runStep(goalGo); foldGoal(2500)
-  })
-  const paintGoal = () => {
-    const st = nextStep()
-    goalGo = st.go
-    const first = st.go === 'mentor'
-    const distance = first && !interiors.inside && !homes?.inside ? Math.round(Math.hypot(pos.x, pos.z + 40.4)) : 0
-    const kick = first ? translate('Campus') + (distance > 4 ? ` · ${distance} m` : '') : 'Next step'
-    const text = translate(st.text)
-    const sub = first ? translate('How the internet works') : st.sub
-    goal.classList.toggle('to-campus', distance > 4)
-    goal.classList.toggle('first-lesson', first)
-    if (goalKick.textContent !== kick) goalKick.textContent = kick
-    if (goalText.textContent !== text) { goal.classList.remove('folded'); goalArmed = false; goalText.textContent = text }
-    // Fold timer starts only once the pill is actually on screen (not behind the welcome sheet).
-    if (!goalArmed && goal.getClientRects().length > 0 && !document.body.classList.contains('sheet-open') && getComputedStyle(goal).visibility !== 'hidden') { goalArmed = true; foldGoal(6000) }
-    if (goalSub.textContent !== sub) goalSub.textContent = sub
-    goal.setAttribute('aria-label', `${kick}. ${text}. ${sub}`)
-  }
-  window.setInterval(() => { try { paintGoal() } catch { /* city still booting: rooms are set up further down */ } }, 1000)
   // Free Will upgrade: residents live their own day; your character keeps earning while you are away.
   crowd.setFreeWill(ownsFreeWill())
   window.addEventListener('gd:freewill', () => crowd.setFreeWill(ownsFreeWill()))
@@ -1903,9 +1858,7 @@ const apiAgents = createRemoteAgents(scene)
   }
   setStepSource(() => { const st = nextStep(); return { ...st, run: () => runStep(st.go) } })
   runStepRef = runStep
-  // Learn leads the menu: the next lesson (or the first one, with Zahra), with the CV and certificates behind it.
-  // Until the first lesson is passed, the Boutique, Trade and Seasons keys wait, so a new player sees the
-  // learning path first. They come back on their own with the first pass; nothing is taken away.
+  // Keep the existing learning route reachable from the city menu without an always-visible HUD.
   const learnKey = document.getElementById('cc-learn')
   let learnGo = 'mentor'
   const paintLearn = () => {
@@ -1915,14 +1868,13 @@ const apiAgents = createRemoteAgents(scene)
     if (!passed.length) { learnGo = 'mentor'; if (t) t.textContent = 'Learn at Campus'; if (sub) sub.textContent = translate('How the internet works') }
     else if (nextId) { learnGo = `course:${nextId}`; if (t) t.textContent = `Next lesson: ${lessonDisplayTitle(nextId)}`; if (sub) sub.textContent = `${passed.length} passed · each one adds a certificate to your CV` }
     else { learnGo = 'panel:profile'; if (t) t.textContent = 'Every course passed'; if (sub) sub.textContent = 'Your CV and certificates' }
-    // Every key shows from the start (Boutique, Trade and Seasons used to wait for the first lesson), and the
-    // Learn card is gone from the menu: the Next step pill and Campus lead to lessons.
+    // Other city controls remain available before the first lesson.
     for (const id of ['nav-boutique']) { const b = document.getElementById(id); if (b) b.hidden = false }
-    if (learnKey) learnKey.hidden = true
+    if (learnKey) { learnKey.hidden = false; if (t) learnKey.setAttribute('aria-label', t.textContent ?? 'Learn') }
     const grid = document.querySelector('#nav .cc-grid')
     if (grid) grid.classList.toggle('few', [...grid.querySelectorAll<HTMLElement>('.cc-item')].filter((b) => !b.hidden).length <= 4)
   }
-  learnKey?.addEventListener('click', () => runStep(learnGo))
+  learnKey?.addEventListener('click', () => { setCC(false); runStep(learnGo) })
   paintLearn()
   // Daily check-in: many players never found it. When today's reward is ready, a card sits under the next lesson
   // with a Claim key that claims it right there, and the bell carries a reminder. The reward maths is luxury.ts's.
@@ -2151,9 +2103,10 @@ const apiAgents = createRemoteAgents(scene)
       share.disabled = true; share.textContent = 'Making the picture…'
       void Promise.all([import('./shareArt.ts'), import('./sharePicture.ts')]).then(async ([A, S]) => {
         if (!lastStats) await loadOnlineStats()
-        const canvas = await A.statsShareArt(lastStats)
+        const statsTheme = S.statsShareTheme()
+        const canvas = await A.statsShareArt(lastStats, statsTheme)
         const cap = statsCaption(lastStats)
-        await S.sharePicture({ canvas, name: 'grind-district-city-stats', heading: 'Share the city stats', text: cap.short, caption: cap.full, url: `${S.SITE}/s/stats`, toast: (m) => ui.toast(m) })
+        await S.sharePicture({ canvas, statsTheme, returnFocus: share, name: 'grind-district-city-stats', heading: 'Share the city stats', text: cap.short, caption: cap.full, url: `${S.SITE}/s/stats`, toast: (m) => ui.toast(m) })
       }).catch(() => ui.toast('Sharing is not available just now.')).finally(() => { share.disabled = false; share.textContent = 'Share stats' })
     }
     const actions = mk('div', 'sc-actions')
@@ -2194,7 +2147,7 @@ const apiAgents = createRemoteAgents(scene)
   document.addEventListener('pointerdown', (event) => {
     if (onlineCard.hidden) return
     const t = event.target as Node | null
-    if (!t || onlineCard.contains(t) || onlineChip.contains(t)) return
+    if (!t || onlineCard.contains(t) || onlineChip.contains(t) || (t instanceof Element && t.closest('.shr-stats'))) return
     closeOnlineCard()
   })
   window.addEventListener('keydown', (event) => {
@@ -3841,14 +3794,6 @@ const apiAgents = createRemoteAgents(scene)
         if (groundArrow.visible) { groundArrow.position.x = (dx / d) * 4.5; groundArrow.position.z = -40.4 + (dz / d) * 4.5; groundArrow.rotation.y = Math.atan2(dx, dz) }
       }
       gem.rotation.y = performance.now() / 1400
-      // The Next step pill carries an arrow that turns toward Campus, so the way is clear even with the
-      // marker behind the camera.
-      if (goal.classList.contains('to-campus')) {
-        const dx = -pos.x, dz = -40.4 - pos.z
-        const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw)
-        const deg = Math.round(Math.atan2(dx * -fz + dz * fx, dx * fx + dz * fz) * 180 / Math.PI / 3) * 3
-        if (deg !== goalDeg) { goalDeg = deg; goalArrow.style.transform = `rotate(${deg}deg)` }
-      }
       if (!needsFirstCourse()) scene.remove(firstMarker, groundArrow)
       else if (firstMarker.visible && !walkTrip) {
         const near = Math.hypot(pos.x, pos.z + 40.4) < 3.2 || Math.hypot(pos.x - ada.position.x, pos.z - ada.position.z) < 2.4

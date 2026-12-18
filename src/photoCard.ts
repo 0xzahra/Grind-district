@@ -198,8 +198,7 @@ export function photoCardNodes(h: H, portrait: () => string | null, say: (m: str
       const img = document.createElement('img'); img.className = 'pcard-img'; img.alt = 'Your Grind District photo card'; img.src = canvas.toDataURL('image/png')
       const file = (): Promise<File | null> => new Promise((done) => canvas.toBlob((b) => done(b ? new File([b], 'grind-district-card.png', { type: 'image/png' }) : null), 'image/png'))
       const link = shareLink('/', 'invite', getSave().username)
-      // The landscape version becomes the /cv link preview on X (signed-in players).
-      void uploadShareCard(shot).catch(() => null)
+      // Preview stays local. Only the explicit X action uploads a link preview.
       const share = h.button('Share', 'primary', () => {
         void file().then(async (f) => {
           const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean }
@@ -211,9 +210,9 @@ export function photoCardNodes(h: H, portrait: () => string | null, say: (m: str
         })
       })
       const save = h.button('Save picture', 'ghost', () => { const a = document.createElement('a'); a.href = img.src; a.download = 'grind-district-card.png'; a.click(); say('Photo card saved.') })
-      const toX = h.button('Post on 𝕏', 'ghost', () => shareCardToX(() => shot, say))
+      const toX = h.button('Share on 𝕏', 'ghost', () => shareCardToX(() => shot, say))
       const row = document.createElement('div'); row.className = 'pcard-row'; row.append(share, toX, save)
-      box.append(img, row, h.para('The code on the card is your invite link: scan it with a phone camera to open the game. Your 𝕏 link preview shows this card. No balance or wallet is shown.', 'muted'))
+      box.append(img, row, h.para('The code on the card is your invite link: scan it with a phone camera to open the game. Sharing on 𝕏 makes this card your link preview. No balance or wallet is shown.', 'muted'))
     })
   })
   box.append(make)
