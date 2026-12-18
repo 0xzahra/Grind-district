@@ -13,14 +13,25 @@ export const coachCues = {
   done: 'Your plan passed. You can try another lab or close this practice run.',
   passed: 'Your plan passed. Continue to your certificate.',
   watch: 'Watch for what changes. You can pause the clip, or play it again.',
-  popQuiz: 'Take this short pop quiz to check what you just watched.',
-  correct: 'Correct!',
+  popQuiz: 'So now answer this question.',
+  correct: 'Correct. Let’s move on.',
   rewatch: 'Not quite. Let’s watch that clip again.',
   check: 'Make a prediction before you choose. Replay the clue if you need it.',
   replay: 'Try the example again. You can retry without starting over.',
   end: 'Look for any decisions you skipped before you move on.',
   invalid: 'Enter a whole number from one to ten.',
 } as const
+
+// Career receives only the selected view; never a name, private note, or form value.
+export const careerCues: Readonly<Record<string, string>> = {
+  courses: 'Open a lesson marked Start. A pass adds it to your CV.',
+  paths: 'Choose a role to see which skills to practise.',
+  jobs: 'Pick a job to see your next work step.',
+  overview: 'Compare your learning and work here. Pin the certificates you want to show.',
+  weekly: 'Check this week’s goals. Pick one that fits your next session.',
+  passport: 'These stamps are for courses you passed. Open a stamp’s certificate to see the proof.',
+  history: 'Your history records activity. Your passport shows which courses you passed.',
+}
 
 export const areaCues = {
   community: 'Before you publish, check the source and get permission to name people.',

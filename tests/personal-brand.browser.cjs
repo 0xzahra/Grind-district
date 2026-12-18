@@ -11,15 +11,17 @@ const delay=ms=>new Promise(r=>setTimeout(r,ms))
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader','--mute-audio']})
  for(const [entry,width,height] of [['marketing',390,844],['playground',1280,800]]){
  const ctx=await browser.newContext({viewport:{width,height},serviceWorkers:'block',reducedMotion:'reduce'})
- const writes=[];await ctx.route('**/*',r=>{const req=r.request(),u=new URL(req.url())
- if(req.method()!=='GET')writes.push(u.pathname)
+ let draftSent=false;await ctx.route('**/*',r=>{const req=r.request(),u=new URL(req.url())
+ if(/campus_rota|practice[ +%20]+rota/i.test(u.href+' '+(req.postData()||'')))draftSent=true
  if(u.origin!==origin||(u.pathname.startsWith('/api/')&&!u.pathname.endsWith('.ts'))||req.method()!=='GET')return r.abort();return r.continue()})
  await ctx.addInitScript(()=>{localStorage.setItem('gd.lang','en-GB');localStorage.setItem('gd.voices','off');localStorage.setItem('gd.music','off');localStorage.setItem('gd.tour.v1','1');localStorage.setItem('gd.introSeen','1');localStorage.setItem('gd.lite','on')})
+ // Exercise the real city menu with its documented accessibility renderer for deterministic headless CI.
+ if(entry==='playground')await ctx.addInitScript(()=>{const old=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,...args){return t.startsWith('webgl')?null:old.call(this,t,...args)}})
  const p=await ctx.newPage();p.setDefaultTimeout(20000)
  await p.goto(origin+(entry==='marketing'?'/marketing.html?clip=5':'/'),{waitUntil:'domcontentloaded'})
  if(entry==='marketing'){await p.getByLabel('Lesson tools').click()}else{
   await p.locator('#play').click();await p.getByRole('button',{name:/18\+.*Full city/}).click()
-  const play=p.locator('#cc-playground');if(!await play.isVisible())await p.locator('#rail-toggle').click()
+  const play=p.locator('#cc-playground');await play.waitFor({state:'visible',timeout:45000})
   await play.click();await p.getByLabel('Choose a playground').selectOption('community')
  }
  const enter=p.getByRole('button',{name:/Practise your profile|Practice your profile/});try{await enter.click()}catch(e){console.error(entry,await p.locator('body').innerText(),await p.locator('.gd-brand-entry').count());throw e}
@@ -36,8 +38,8 @@ const delay=ms=>new Promise(r=>setTimeout(r,ms))
  await d.getByLabel('Draft the post in your own words').fill('Here is a practice rota.\n\nWhich shift is unclear?')
  await d.getByLabel('Choose the result you would measure').selectOption('Relevant enquiries or sales');await b('Review my draft').click()
  assert(await d.getByText(/Ready to test/).isVisible());assert.ok(await d.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
- const leaked=await p.evaluate(()=>[...Object.keys(localStorage),...Object.values(localStorage)].some(s=>s.includes('practice rota')||s.includes('campus_rota')));assert.equal(leaked,false)
- await b('Close').click();await d.waitFor({state:'detached'});assert(await enter.evaluate(e=>e===document.activeElement))
+ const leaked=await p.evaluate(()=>[...Object.keys(localStorage),...Object.values(localStorage)].some(s=>s.includes('practice rota')||s.includes('campus_rota')));assert.equal(leaked,false);assert.equal(draftSent,false)
+ await b('Close').click();await d.waitFor({state:'detached'});await p.waitForFunction(()=>document.activeElement?.classList.contains('gd-brand-entry'),undefined,{timeout:2500}).catch(async e=>{console.error('Focus:',entry,await p.evaluate(()=>document.activeElement?.outerHTML.slice(0,400)));throw e})
  await enter.click();await b(/I help campus clubs/).click();await b('Draft my profile').click();assert.equal(await d.getByLabel('Who do you help?').inputValue(),'')
  console.log('PASS',entry,width,height,'7 platforms, feedback, no stored draft, close/return focus, no overflow')
  await ctx.close()

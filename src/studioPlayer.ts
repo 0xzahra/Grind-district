@@ -1,3 +1,4 @@
+import { coachCues } from './coachCues.ts'
 import { quizPrompt } from './mentorLines.ts'
 import { quizFeedback } from './quizFeedback.ts'
 import { studyFrame } from './studyFrame.ts'
@@ -103,7 +104,7 @@ export function studio(f:Film,o:Options){
   i=f.anchors[q]!;reset();top()
   const quiz=f.checks[q]!,panel=node('div','st-panel')
   const prompt=quizPrompt(quiz.prompt)
-  const cue=quizFeedback(root,retrying,prompt,quiz.choices,!guided)
+  const cue=quizFeedback(root,retrying,prompt,quiz.choices)
   stopQuiz=cue.stop;o.track?.(i,true)
   const row=node('div','st-quiz-strip')
   row.append(node('small','',guided?'Decision '+(q+1)+' of '+f.checks.length:f.id==='challenge'?'Campus Challenge':'Your move'),cue.readKey)
@@ -127,21 +128,25 @@ export function studio(f:Film,o:Options){
     if(correct){picks[q]=k;skipped.delete(q)}else missed.add(q)
     const count=picks.filter(n=>n!==-1).length
     if(guided&&reward&&move){
-     cue.silence()
      panel.querySelector('.st-reconsider')?.classList.remove('st-reconsider')
      if(!correct){
       choice.classList.add('st-reconsider')
       reward.dataset.result='retry'
-      reward.textContent='Not quite. '+guided.nudges[q]+' Choose another answer or replay the clue.'
+      const nudge=guided.nudges[q]!
+      reward.textContent='Not quite. '+nudge+' Choose another answer or replay the clue.'
+      choice.after(reward);reward.scrollIntoView({block:'nearest',behavior:'instant'})
+      cue.announce(nudge)
       return
      }
      choice.classList.add('st-go')
      panel.querySelectorAll('button').forEach(b=>b.disabled=true)
      reward.dataset.result='correct'
-     reward.textContent='Correct. '+quiz.hint+' '+count+' of '+picks.length+' solved.'
-     move.hidden=false;move.disabled=false
+     reward.textContent=coachCues.correct+' '+quiz.hint+' '+count+' of '+picks.length+' solved.'
+     move.before(reward);move.hidden=false;move.disabled=false
      more.querySelectorAll('button').forEach(b=>b.disabled=true)
      back=()=>{};next=onward;move.focus()
+     cue.announce(coachCues.correct)
+     cue.resume(onward, 1100)
      return
     }
     next=back=()=>{}

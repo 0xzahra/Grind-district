@@ -507,7 +507,11 @@ export function mountUi(
 
   const renderProfile = (cvFirst = false): HTMLElement => {
     const save = getSave()
-    if (Object.values(save.skills).some((x) => x?.passed)) journeyStep('cv_seen', { via: 'profile' })
+    const markOpenedCv = () => {
+      if (getSave() !== save || !cvWrap.isConnected || !cvFold.open || !certIds.length) return
+      try { localStorage.setItem(slotKey() + '.cvSeen', '1') } catch { /* private mode */ }
+      journeyStep('cv_seen', { via: 'profile' })
+    }
     const signedIn = isAccountBound()
     const title = save.name.trim() && (signedIn || save.name !== 'Player') ? save.name : 'Guest'
     const hero = profileNameplate({
@@ -545,6 +549,7 @@ export function mountUi(
           cvWrap.tabIndex = -1
           cvWrap.focus({ preventScroll: true })
           cvWrap.scrollIntoView({ block: 'start' })
+          markOpenedCv()
         })))
         acts.append(profileKey(button('Latest certificate', 'ghost', () => {
           if (getSave() === save) void openCertificate(latest)
@@ -591,6 +596,9 @@ export function mountUi(
     const cvFold = profileDisclosure('cv', 'CV & certificates', cvFirst && certIds.length > 0, cvWrap,
       ...(certIds.length ? [button('Open courses', 'ghost', () => open('learn'))] : []))
     if (cvFirst && certIds.length) cvFold.open = true
+    // A person explicitly opening the fold counts. Rendering a profile behind
+    // the certificate does not, nor does declining signup or opening a wallet.
+    cvFold.querySelector('summary')?.addEventListener('click', () => requestAnimationFrame(markOpenedCv))
     let notesMounted = false
     const openNotes = () => {
       if (!cvFold.open || notesMounted || getSave()!==save) return
@@ -1848,7 +1856,7 @@ export function mountUi(
       }
       case 'profile': {
         let cvFirst = false
-        try { cvFirst = !localStorage.getItem(slotKey() + '.cvSeen'); if (Object.values(getSave().skills).some((k) => k?.passed)) localStorage.setItem(slotKey() + '.cvSeen', '1') } catch { /* private mode */ }
+        try { cvFirst = !localStorage.getItem(slotKey() + '.cvSeen') } catch { /* private mode */ }
         return renderProfile(cvFirst)
       }
       case 'learn':

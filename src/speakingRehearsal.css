@@ -12,6 +12,9 @@ dialog.gd-rehearsal::backdrop{background:rgb(0 14 10 / .72)}
 .gd-rehearsal :is(.sr-head,.sr-foot,.sr-crumb,.sr-modes){display:flex;align-items:center;gap:8px}
 .gd-rehearsal :is(.sr-head,.sr-foot){flex:none;padding:5px var(--sr-pad);justify-content:space-between}
 .gd-rehearsal .sr-head{border-bottom:1px solid var(--study-rule)}
+.gd-rehearsal .sr-coach{display:flex;align-items:center;gap:8px;flex:none;padding:6px var(--sr-pad);border-top:1px solid var(--study-rule);color:var(--study-ink);font-size:13px;line-height:1.35}
+.gd-rehearsal .sr-coach img{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none}
+@media(max-height:400px){.gd-rehearsal .sr-coach{max-height:20dvh;overflow:auto}}
 .gd-rehearsal .sr-head strong{display:block;font:680 15px/1.2 var(--study-sans)}
 .gd-rehearsal .sr-head small,.gd-rehearsal .sr-eyebrow,.gd-rehearsal .sr-cover>small{
   display:block;font:700 11px/1.25 var(--study-sans);text-transform:uppercase;letter-spacing:.07em;color:var(--study-gold)

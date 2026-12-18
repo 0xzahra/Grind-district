@@ -3,9 +3,10 @@
 import { directions, places } from '../src/cityCues.ts'
 import { COURSES } from '../src/courses.ts'
 import { FIRST_CARDS, PLACEMENT, TOUR, FIXED_LINES, biteCards } from '../src/mentorLines.ts'
-import { areaCues, coachCues } from '../src/coachCues.ts'
+import { internetLessonGuide } from '../src/internetLessonGuide.ts'
+import { areaCues, coachCues, careerCues } from '../src/coachCues.ts'
 // Both the recording generator and preview-media consume this list.
-const out = new Set<string>([...Object.values(areaCues), ...Object.values(coachCues)])
+const out = new Set<string>([...Object.values(areaCues), ...Object.values(coachCues), ...Object.values(careerCues), ...internetLessonGuide.nudges])
 for (const [place, [, line]] of Object.entries(places)) if (place !== 'mosque' && place !== 'barakah') out.add(line)
 for (const line of Object.values(directions)) out.add(line)
 for (const t of TOUR) out.add(t.say)

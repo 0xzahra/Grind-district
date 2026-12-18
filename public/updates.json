@@ -1571,6 +1571,14 @@
       "title": "Try your personal brand before you publish",
       "body": "Practise a profile, pinned proof and a post for one of seven platforms in the community Playground, Marketing or Life Skills. Your draft stays private and clears when you close it.",
       "push": false
-    }
+    },
+    {
+      "id": "u1218-spoken-decisions",
+      "date": "2026-12-18",
+      "title": "Listen to a decision, then try it",
+      "body": "With lesson sound on, a clip pauses and Zahra reads the question and its choices. Tap to answer before she finishes, or use Hear quiz to listen again. Your Career guide now explains the tab you are on.",
+      "push": false
+    },
+    {"id":"u1218-harbour","date":"2026-12-18","title":"Go straight to the harbour","body":"Choose Ships and cruises under Boutique → Liabilities to reach the launch on foot for free.","push":false}
   ]
 }

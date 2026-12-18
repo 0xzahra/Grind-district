@@ -13,7 +13,7 @@ export const gestures = {
 export type Gesture = keyof typeof gestures
 type Moment = { gesture: Gesture; line: string }
 type Reply = Moment & { choice: string; lesson: string }
-type Turn = Moment & { prompt: string; options: [Reply, Reply] }
+type Turn = Moment & { prompt: string; guide: string; options: [Reply, Reply] }
 type Scene = {
   id: string; tab: string; place: string; speaker: string; model: HumanModel
   tip: string
@@ -32,7 +32,7 @@ export const scenes: Scene[] = [
         {
           choice: 'Put your phone away and wait a moment.',
           gesture: 'offer', line: 'The audit won’t be ready until Friday. People keep asking me for news.',
-          prompt: 'What do you say next?',
+          prompt: 'What do you say next?', guide: 'What happens on Friday? Check what Amara actually said before promising anything.',
           options: [
             {
               choice: '“I’ll tell everyone it launches on Friday.”', gesture: 'ask',
@@ -49,7 +49,7 @@ export const scenes: Scene[] = [
         {
           choice: 'Lean forward. “I can help you fix the code.”',
           gesture: 'ask', line: 'It’s not the code. Can I finish?',
-          prompt: 'How do you give Amara the floor?',
+          prompt: 'How do you give Amara the floor?', guide: 'She asked to finish. You can change your approach on this turn.',
           options: [
             {
               choice: 'Sit back. “Sorry, go on.” Then wait.', gesture: 'offer',
@@ -76,7 +76,7 @@ export const scenes: Scene[] = [
         {
           choice: '“You look bored. I’ll let you go.”',
           gesture: 'offer', line: 'Oh, I was watching for my sister. She’s new here too.',
-          prompt: 'How do you respond?',
+          prompt: 'How do you respond?', guide: 'Hana told you who she was looking for. You no longer need to guess.',
           options: [
             {
               choice: '“Sorry I guessed. Want company while you wait?”', gesture: 'nod',
@@ -93,7 +93,7 @@ export const scenes: Scene[] = [
         {
           choice: 'Step aside. “Do you have time to chat, or are you heading off?”',
           gesture: 'wave', line: 'My sister just got here. I promised to show her around.',
-          prompt: 'How do you end the conversation?',
+          prompt: 'How do you end the conversation?', guide: 'She already has plans. What reply leaves the choice in her hands?',
           options: [
             {
               choice: '“One minute. I need to show you my portfolio.”', gesture: 'turn',
@@ -120,7 +120,7 @@ export const scenes: Scene[] = [
         {
           choice: 'Pause for a breath. “My phone broke the week of my exams.”',
           gesture: 'nod', line: 'What did you do?',
-          prompt: 'How will you land one clear idea?',
+          prompt: 'How will you land one clear idea?', guide: 'David asked what happened next. A detail from your story is enough.',
           options: [
             {
               choice: 'Slow down. “I’d set a little aside each week. It covered the repair.”', gesture: 'offer',
@@ -137,7 +137,7 @@ export const scenes: Scene[] = [
         {
           choice: 'Keep talking quickly while searching your notes.',
           gesture: 'pause', line: 'Sorry, I missed that last part. Could you say it again?',
-          prompt: 'How do you help David catch up?',
+          prompt: 'How do you help David catch up?', guide: 'He missed the point, not necessarily the sound. Try one clear thought.',
           options: [
             {
               choice: 'Repeat the same list, a little louder.', gesture: 'ask',

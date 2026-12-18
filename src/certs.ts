@@ -235,6 +235,8 @@ export async function openCertificate(course: SkillId, opts: { first?: boolean; 
     cv.tabIndex = -1
     cv.focus({ preventScroll: true })
     cv.scrollIntoView({ block: 'center' })
+    try { localStorage.setItem(slotKey() + '.cvSeen', '1') } catch { /* private mode */ }
+    journeyStep('cv_seen', { via: 'certificate' })
   }
   // Right after a first pass: say plainly what just happened (the CV underneath already lists the course).
   const lead = document.createElement('div')
@@ -271,7 +273,7 @@ export async function openCertificate(course: SkillId, opts: { first?: boolean; 
   dlg.append(...(opts.first ? [lead] : []), wrap, meta, ...(guest ? [actions, keep] : [mint, share, nets, actions]))
   document.body.append(dlg)
   try { localStorage.setItem(slotKey() + '.certSeen', '1') } catch { /* private mode */ }
-  journeyStep('cv_seen', { via: 'certificate' })
+  // Rendering the certificate does not mean the learner opened their CV.
   dlg.tabIndex = -1
   dlg.focus({ preventScroll: true })
   if (opts.first) certConfetti(wrap)

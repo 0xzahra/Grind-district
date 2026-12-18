@@ -10,7 +10,7 @@ export const voicesOn = (): boolean => {
   try { return localStorage.getItem(PREF) !== 'off' } catch { return true }
 }
 // A caller opting in to localLang never falls back to a remote device voice.
-type SpeechRoute = { localLang?: string; unavailable?: () => void }
+type SpeechRoute = { localLang?: string; unavailable?: () => void; completed?: () => void }
 type Speaker = SpeechRoute & { gender: 'f' | 'm'; seed?: number; voice?: 'zahra'; npc?: string; passing?: boolean; done?: () => void }
 let current: Speaker | null = null // Includes a still-loading guide or a device voice waiting to start.
 let npcTimer = 0, nextGreeting = 0
@@ -30,13 +30,14 @@ function began(my: number, name: string): boolean {
   if (!nowName) { nowName = name; duckMusic(true, 'dialogue'); talking(name, true) }
   return true
 }
-function ended(my: number): void {
+function ended(my: number, natural = false): void {
   if (my !== playToken || !current) return
   const speaker = current, name = nowName
   current = null; nowName = null
   if (npcTimer) { window.clearTimeout(npcTimer); npcTimer = 0 }
   if (name) { duckMusic(false, 'dialogue'); talking(name, false) }
   speaker.done?.()
+  if (natural) speaker.completed?.()
 }
 const audioEl = (): HTMLAudioElement => (player ??= Object.assign(new Audio(), { preload: 'auto' }))
 /** A twentieth of a second of silence, made on the spot (no file to fetch), to unlock the player on a tap. */
@@ -157,8 +158,8 @@ function speakClip(text: string, name: string, who: Speaker): void {
     speakDevice(text, who, local ? primary(local) : 'en')
   }
   a.onplaying = () => { if (began(my, name)) started = true }
-  a.onended = () => ended(my)
-  a.onpause = () => { if (started && a.paused) ended(my) }
+  a.onended = () => ended(my, true)
+  a.onpause = () => { if (started && a.paused) ended(my, a.ended) }
   a.onerror = fail
   a.muted = false
   a.src = `/assets/voice/zahra/${clipKey(text)}.mp3`
@@ -213,7 +214,7 @@ function speakDevice(text: string, who: Speaker, want2: string): void {
       if (my === playToken) stopSpeaking()
     }, Math.max(10000, 4000 + text.length * 130))
     u.onstart = () => { began(my, name) }
-    u.onend = () => ended(my)
+    u.onend = () => ended(my, true)
     u.onerror = () => failed(my, who)
     speechSynthesis.speak(u)
   } catch { failed(my, who) }

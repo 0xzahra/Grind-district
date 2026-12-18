@@ -56,7 +56,14 @@ export function openSpeakingRehearsal(owner: HTMLDialogElement, opener: HTMLElem
   head.append(title, close)
   const view = node('section', '', 'sr-view')
   const foot = node('footer', '', 'sr-foot')
-  room.append(head, view, foot)
+  const mentor = node('aside', '', 'sr-coach')
+  mentor.setAttribute('aria-label','Zahra’s guidance')
+  const portrait = node('img')
+  portrait.alt = ''; portrait.src='/notify/zahra-icon.png'
+  const guidance = node('span')
+  guidance.setAttribute('aria-live','polite')
+  mentor.append(portrait, guidance)
+  room.append(head, view, mentor, foot)
 
   let scene: Rehearsal | null = null, turn = 0, mode: Mode = 'quiet', result = false
   let hintOpen = false, starterChoice: number | null = null
@@ -144,6 +151,7 @@ export function openSpeakingRehearsal(owner: HTMLDialogElement, opener: HTMLElem
     foot.replaceChildren()
     let target: HTMLElement
     if (!scene) {
+      guidance.textContent = 'Zahra: Choose an interview or audio room. You can pass any turn.'
       const hero = node('div', '', 'sr-cover')
       const tagline = node('small', 'Private rehearsal')
       const words = heading('Practise one thing you want to say.')
@@ -162,6 +170,7 @@ export function openSpeakingRehearsal(owner: HTMLDialogElement, opener: HTMLElem
       foot.append(node('small', 'No mic, no calls, no timer, no grades.'))
       target = words
     } else if (result) {
+      guidance.textContent = 'Zahra: Pick one line you would want to use in a real conversation.'
       const reflection = heading('Keep one useful line.')
       view.append(node('small', scene.title, 'sr-eyebrow'), reflection, node('p', scene.takeaway),
         node('p', 'The rehearsal didn’t listen to or read your answers. No draft was kept.', 'sr-muted'))
@@ -170,6 +179,7 @@ export function openSpeakingRehearsal(owner: HTMLDialogElement, opener: HTMLElem
       target = reflection
     } else {
       const line = scene.turns[turn]!
+      guidance.textContent = 'Zahra: '+line.nudge
       const crumb = node('div', '', 'sr-crumb')
       const back = btn('Scenes', () => { scene = null; render() }, 'sr-key sr-back')
       back.prepend(icon('back'))
@@ -186,7 +196,7 @@ export function openSpeakingRehearsal(owner: HTMLDialogElement, opener: HTMLElem
       card.append(face, caption, audio.key)
       const pause = node('details', '', 'sr-pause')
       pause.open = hintOpen
-      const hint = node('p', 'Take your time. ' + line.nudge)
+      const hint = node('p', 'Take your time. Try a starter below, or use your own words.')
       const starters = node('div', '', 'sr-starters')
       const starter = node('p', starterChoice === null ? '' : 'Try saying: “' + line.starters[starterChoice] + '”', 'sr-starter')
       starter.setAttribute('role', 'status')

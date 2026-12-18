@@ -6,6 +6,8 @@ import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { preview } from 'vite'
 import { filmFor } from '../src/studio.ts'
+import { clipKey } from '../src/speech.ts'
+import { quizPrompt, questionLine } from '../src/mentorLines.ts'
 const { chromium } = createRequire(import.meta.url)('playwright')
 const film = filmFor('internet')
 assert.deepEqual(film.anchors, [1, 2, 3, 6], 'the original assessment anchors stay fixed')
@@ -79,13 +81,17 @@ try {
     const firstPrompt = await studio.locator('.st-panel h3').innerText()
     assert.match(firstPrompt, /open a website/i)
     assert.match(await studio.locator('.st-guided-lead').innerText(), /follow the request yourself/)
-    const countBefore = await p.evaluate(() => window.__playedLessonClips.length)
+    // This is the public shared-player route and the in-city Campus route, not a mock player.
+    await p.waitForFunction(() => window.__playedLessonClips.includes('/assets/voice/zahra/30f18613.mp3'))
+    await studio.getByRole('button',{name:'Stop reading the quiz'}).waitFor()
+    const questionAudio = await p.evaluate(() => window.__lastLessonTrack.getAttribute('src'))
+    assert.equal(questionAudio, '/assets/voice/zahra/'+clipKey(questionLine({ prompt:quizPrompt(film.checks[0].prompt), choices:film.checks[0].choices }))+'.mp3', 'reads the actual question and numbered choices after the intro')
     const cont = studio.getByRole('button', { name: 'Continue', exact: true })
     assert(await cont.isHidden(), 'cannot advance a wrong answer as a pass')
     await choices.nth(0).tap()
     assert.match(await feedback.innerText(), /Not quite.*Choose another answer/)
     assert(!await studio.locator('.st-copy').count(), 'a miss does not restart the movie')
-    assert.equal(await p.evaluate(() => window.__playedLessonClips.length), countBefore, 'no new narration on an incorrect click')
+    await p.waitForFunction(() => window.__playedLessonClips.includes('/assets/voice/zahra/bc73b7f8.mp3'))
     assert.equal(await feedback.getAttribute('role'), 'status')
     assert(!/A server that holds the page/i.test(await feedback.textContent()), 'hint does not disclose the choice')
     const overflow = await studio.evaluate(el => el.scrollWidth > el.clientWidth + 1)
@@ -100,9 +106,8 @@ try {
     await choices.nth(film.checks[0].answer).tap()
     await cont.waitFor()
     assert.match(await feedback.innerText(), /Correct.*1 of 4 solved/)
-    await p.waitForTimeout(1000)
-    assert.match(await feedback.innerText(), /1 of 4 solved/, 'correct feedback waits for the learner')
-    await cont.tap()
+    await p.waitForFunction(() => window.__playedLessonClips.includes('/assets/voice/zahra/bf4cedd6.mp3'))
+    await studio.locator('.st-art').waitFor() // no further tap needed; reduced-motion pause still applies
     assert.equal(await studio.locator('.st-copy p').first().innerText(), film.beats[2].text)
     const visual = studio.locator('.st-art')
     assert.match(await visual.getAttribute('aria-label'), /^Your phone makes a request/)

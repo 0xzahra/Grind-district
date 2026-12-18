@@ -79,7 +79,7 @@ export function openBrandDesk(opener: HTMLButtonElement) {
       nav.append(button('Back',()=>nextStep(0)),button('Try it on a platform',()=>{
         const missing=[audience,result,proof].findIndex(s=>!s.trim())
         if(missing!==-1){body.querySelectorAll('input')[missing]?.focus();say(['Name one group first.','Name a result they can recognise.','Use one piece of work you can show with permission.'][missing]!);return}
-        if(handle.trim()&&!cleanUsername(handle.trim().replace(/^@/,'')).ok){say('Adjust the practice handle, or leave it blank.');body.querySelectorAll('input')[3]?.focus();return}
+        if(handle.trim()&&!cleanUsername(handle.trim().replace(/^@/,'')).ok){body.querySelectorAll('input')[3]?.focus();say('Adjust the practice handle, or leave it blank.');return}
         nextStep(2)
       }))
       say('Try a nickname and sample work. Don’t enter a real client’s private details.')
@@ -99,7 +99,7 @@ export function openBrandDesk(opener: HTMLButtonElement) {
       body.append(compare)
       picker('Choose the result you would measure',['Choose a measure','Follower count','Relevant enquiries or sales'],metric||'Choose a measure',v=>metric=v)
       nav.append(button('Edit profile',()=>nextStep(1)),button('Review my draft',()=>{
-        if(!copy.trim()){say('Write your own short draft. Show the work before asking for a sale.');body.querySelector('textarea')?.focus();return}
+        if(!copy.trim()){body.querySelector('textarea')?.focus();say('Write your own short draft. Show the work before asking for a sale.');return}
         if(!/\n\s*\n/.test(copy)){say('Try separating the example and invitation with a blank line.');return}
         if(!/[.!?]/.test(copy)){say('Read it aloud and add punctuation so each thought is easy to follow.');return}
         if(metric!=='Relevant enquiries or sales'){say('Which result tells you that the right people want the work?');return}

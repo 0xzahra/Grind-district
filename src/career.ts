@@ -202,7 +202,7 @@ export function renderCareer(root: HTMLElement, go: (to: string) => void, onPins
     for (const [id, label] of current.views) sub.append(select(id, label, id === tab))
     root.append(sub)
   }
-  root.append(createZahraGuide('career', body).el)
+  root.append(createZahraGuide('career', body, tab).el)
   root.append(body)
   // The next-step card guides learning; Weekly, History and Jobs open straight on their own content.
   if (tab === 'courses' || tab === 'paths' || tab === 'overview') { const n = nextStepCard(); if (n) body.append(n) }

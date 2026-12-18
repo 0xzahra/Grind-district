@@ -1,6 +1,6 @@
 import { coachIcon } from './coachIcons.ts'
 import { coachBar } from './coachBar.ts'
-import { coachCues, areaCues } from './coachCues.ts'
+import { coachCues, areaCues, careerCues } from './coachCues.ts'
 import './zahraGuide.css'
 import { projects } from './labScenarios.ts'
 import { practicePicker, runLab } from './practiceLab.ts'
@@ -39,10 +39,10 @@ const labs: Record<ZahraArea, Practical> = {
 
 /** Local guidance only. Listen for explicit desk actions, not private text,
  * payment details or global input. The listener belongs to the desk's DOM. */
-export function createZahraGuide(area: ZahraArea, desk?: HTMLElement) {
+export function createZahraGuide(area: ZahraArea, desk?: HTMLElement, careerView = 'overview') {
   const rail = document.createElement('div')
   rail.className = 'gd-guide-rail'
-  const line = (where: ZahraArea) => where === 'campus' || where === 'career' ? coachCues.campus : areaCues[where]
+  const line = (where: ZahraArea) => where === 'career' ? careerCues[careerView] ?? careerCues.overview! : where === 'campus' ? coachCues.campus : areaCues[where]
   const coach = coachBar(line(area))
   const play = document.createElement('button')
   play.type = 'button'
@@ -90,7 +90,7 @@ export function createZahraGuide(area: ZahraArea, desk?: HTMLElement) {
   // Observe only explicit desk buttons. No input, recording or saved history.
   const action = (e: Event) => {
     if (!rail.isConnected || !(e.target instanceof Element) || rail.contains(e.target) || !e.target.closest('button,summary')) return
-    if (++actions !== 2) return
+    if (current === 'career' || ++actions !== 2) return
     title.textContent = 'Safety check'
     title.after(check)
     if (el.open) check.open = true

@@ -17,8 +17,9 @@ try {
   for (const [mode,width,height,theme] of [
     ['internet',320,568,'light'], ['marketing',390,844,'dark'],
     ['junior',320,568,'dark'], ['late',390,844,'light'],
-    ['local',320,568,'dark'], ['offline',320,568,'light'],
+    ['local',320,568,'dark'], ['offline',320,568,'light'], ['career',390,844,'light'],
   ]) {
+    if (process.env.QUIZ_CASE && !process.env.QUIZ_CASE.split(',').includes(mode)) continue
     const ctx = await browser.newContext({ viewport:{width,height}, hasTouch:true, isMobile:true,
       colorScheme:theme, reducedMotion:mode==='internet'?'no-preference':'reduce', serviceWorkers:'block' })
     await ctx.route('**/*', route => {
@@ -66,6 +67,32 @@ try {
     const shot = name => process.env.CAPTURE_DIR && p.screenshot({path:join(process.env.CAPTURE_DIR, mode+'-'+name+'.png')})
     await p.goto(origin + '/tests/mentor.check.html?theme='+theme)
     await p.waitForFunction(()=>window.ready)
+    if (mode==='career') {
+      const lines=await p.evaluate(async()=>{
+        localStorage.setItem('gd.voices','off')
+        const {renderCareer}=await import('/src/career.ts')
+        const {careerCues}=await import('/src/coachCues.ts')
+        const root=document.querySelector('#root')
+        renderCareer(root,()=>{},()=>{})
+        return careerCues
+      })
+      const caption=$('#root .gd-coach-copy').first()
+      assert.equal(await caption.textContent(),lines.overview)
+      for (const [bar,label,view] of [['tabs','Lessons','courses'],['tabs','Work','paths'],['switch','Jobs','jobs'],['tabs','Progress','overview'],['switch','Weekly','weekly'],['tabs','Passport','passport'],['switch','History','history']]) {
+        await $('.cr-'+bar).getByRole('button',{name:label,exact:true}).tap()
+        assert.equal(await caption.textContent(),lines[view])
+      }
+      await $('.cr-body').evaluate(body=>{
+        const field=document.createElement('input'), trigger=document.createElement('button')
+        body.append(field,trigger)
+        field.value='do not speak this';field.dispatchEvent(new Event('input',{bubbles:true}))
+        trigger.click();trigger.click()
+      })
+      assert.equal(await caption.textContent(),lines.history,'no tapping or private form data rewrites a Career cue')
+      assert.deepEqual(errors,[])
+      console.log('PASS Career real tab navigation and private input')
+      await ctx.close();continue
+    }
     await p.getByRole('button',{name:'Open lesson'}).tap()
     const info=await p.evaluate(async mode => {
       const { filmFor } = await import('/src/studio.ts')
@@ -103,11 +130,10 @@ try {
     } else await tapNext()
     await one.waitFor()
     const prompt=await $('.st-panel h3').innerText()
-    assert.match(await $('.st-quiz-guide').innerText(),/short pop quiz/)
+    assert.match(await $('.st-quiz-guide').innerText(),/So now answer this question/)
     assert.ok(await $('.studio').evaluate(root=>[root,...root.querySelectorAll('.st-quiz-guide,.st-panel,.gd-coach-copy')].every(el=>el.scrollWidth<=el.clientWidth+1)))
     const hear=p.getByRole('button',{name:'Read question and choices'})
     if (mode==='local' || mode==='offline') {
-      await hear.tap()
       if (mode==='local') {
         await p.waitForFunction(()=>window.installedSpeech.length === 1)
         assert.deepEqual(await p.evaluate(()=>window.installedSpeech), [{text:info.text,local:true}],
@@ -129,8 +155,7 @@ try {
     } else {
       if (mode!=='junior') {
         await $('.st-quiz-guide.gd-speaking').waitFor()
-        assert.ok(info.question && !(await read()).includes(info.question),'question reads are never automatic')
-        await hear.tap()
+        assert.ok(info.question,'recorded question available')
         await p.waitForFunction(path=>window.heard.includes(path),info.question)
         await p.getByRole('button',{name:'Stop reading the quiz'}).waitFor()
       } else {
@@ -146,10 +171,15 @@ try {
       }
       await wrong.tap()
       assert.match(await $('.st-reward').innerText(),/Not quite/)
-      assert.equal(await $('.st-choice:enabled').count(),0)
-      if (mode!=='junior') await p.waitForFunction(path=>window.heard.includes(path),info.no)
-      assert.ok(await $('.st-reward').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight+1))
+      if (mode!=='internet') assert.equal(await $('.st-choice:enabled').count(),0)
+      if (mode!=='junior') await p.waitForFunction(path=>window.heard.includes(path),mode==='internet'?'/assets/voice/zahra/bc73b7f8.mp3':info.no)
+      const bounds=await $('.st-reward').evaluate(el=>[Math.round(el.getBoundingClientRect().bottom),innerHeight])
+      assert.ok(bounds[0]<=bounds[1]+1,mode+': feedback bottom / viewport '+bounds.join(' / '))
       await shot('retry')
+      if (mode==='internet') {
+        assert(await one.isEnabled(),'first lesson gives an immediate retry')
+        await p.getByRole('button',{name:'Replay clue'}).tap()
+      }
       await $('.st-copy small').waitFor()
       assert.match(await $('.st-copy small').innerText(),/Replay/i)
       assert.equal(await $('.st-counter').innerText(),counter)
@@ -161,20 +191,19 @@ try {
       }
       await one.waitFor()
       assert.equal(await $('.st-panel h3').innerText(),prompt)
-      assert.equal(await $('.st-quiz-guide.gd-speaking').count(),0,'no second interruption on retry')
       if (mode!=='junior') {
-        await hear.tap()
         await p.waitForFunction(path=>window.heard.filter(x=>x===path).length===2,info.question)
         // No other MP3 (including a feedback line) replaces the read after a miss.
         assert.equal((await read()).at(-1),info.question)
       }
       await $('.st-choice').nth(info.target).tap()
-      assert.match(await $('.st-reward').innerText(),/Correct!/)
+      assert.match(await $('.st-reward').innerText(),/Correct\. Let’s move on\./)
       await p.waitForTimeout(300)
       await shot('correct')
       if (mode!=='junior') {
         await p.waitForFunction(path=>window.heard.includes(path),info.yes)
-        assert.deepEqual((await read()).filter(x=>[info.intro,info.no,info.yes].includes(x)), [info.intro,info.no,info.yes])
+        const miss=mode==='internet'?'/assets/voice/zahra/bc73b7f8.mp3':info.no
+        assert.deepEqual((await read()).filter(x=>[info.intro,miss,info.yes].includes(x)), [info.intro,miss,info.yes])
       }
       if(mode==='marketing') {
         await $('.st-exit').tap()

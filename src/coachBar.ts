@@ -107,7 +107,7 @@ export function coachBar(line: string, inline = false, localOnly = false, manual
     speaking = true
     paint()
   }
-  const play = (explicit = false, read?: { text: string; language: string }) => {
+  const play = (explicit = false, read?: { text: string; language: string }, after?: () => void) => {
     paint()
     if (!bar.isConnected || document.hidden || bar.closest('[hidden], [inert]') || !bar.getClientRects().length) return
     if (quiet() || muted) {
@@ -122,6 +122,7 @@ export function coachBar(line: string, inline = false, localOnly = false, manual
       // A caption-only step must not keep reading this guide's previous step.
       dismiss()
       note.textContent = read ? 'Audio unavailable. You can still read the question and choices.' : 'Voice unavailable. You can still read the tip.'
+      if (after) queueMicrotask(after)
       return
     }
     active?.()
@@ -132,12 +133,14 @@ export function coachBar(line: string, inline = false, localOnly = false, manual
     // Do not interrupt a lesson, another character or a newly opened desk on exit.
     stopAudio = speakGuide(text, {
       ...route,
+      completed: after ? () => queueMicrotask(after) : undefined,
       // A rejected recording may report immediately, before observation has
       // started. Defer cleanup; a cancelled older clip cannot close a new one.
       unavailable: () => queueMicrotask(() => {
         if (active !== dismiss || !pending) return
         dismiss()
         note.textContent = read ? 'Audio unavailable. You can still read the question and choices.' : 'Voice unavailable. You can still read the tip.'
+        after?.()
       }),
     })
     window.addEventListener('gd:voice', onVoice)

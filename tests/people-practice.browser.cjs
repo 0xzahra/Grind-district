@@ -78,10 +78,15 @@ async function inspect(browser, origin, width, height, theme, id, tab) {
       if (await key(name).getAttribute('aria-pressed') !== 'true') await press(key(name))
       assert.equal(await find('.pp-result').count(), 0)
       for (const a of [0, 1]) {
+        const firstChoice=await find('.pp-choice').nth(a).innerText()
         await press(find('.pp-choice').nth(a))
+        assert.equal(await find('.pp-last-reply').innerText(),'You chose: '+firstChoice)
+        assert.notEqual(await find('.gd-coach-copy').first().textContent(),'Make a prediction before you choose. Replay the clue if you need it.')
         const quote = await find('.pp-quote').innerText()
         for (const b of [0, 1]) {
+          const secondChoice=await find('.pp-choice').nth(b).innerText()
           await press(find('.pp-choice').nth(b))
+          assert.equal(await find('.pp-last-reply').innerText(),'You chose: '+secondChoice)
           assert.ok((await find('.pp-cue').innerText()).length > 5)
           lessons.add(await find('.pp-result').innerText())
           await check()
@@ -155,10 +160,10 @@ async function run() {
   let browser
   try {
     browser = await type.launch({ headless: true, executablePath: engine === 'chromium' ? process.env.CHROMIUM_BIN : type.executablePath(),
-      args: webgl ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--enable-webgl'] : [] })
+      args: engine!=='chromium'?[]:['--disable-dev-shm-usage',...(webgl ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--enable-webgl'] : ['--disable-webgl'])] })
     const origin = new URL(server.resolvedUrls.local[0]).origin
     for (const [w,h,id,tab] of [[320,620,'listening','Listening'],[390,844,'conversation','Conversation'],[1280,800,'speaking','Speaking']]) {
-      for (const theme of ['light','dark']) await inspect(browser, origin, w, h, theme, id, tab)
+      for (const theme of ['light','dark']) if (!process.env.PEOPLE_CASE || process.env.PEOPLE_CASE===w+'/'+theme) await inspect(browser, origin, w, h, theme, id, tab)
     }
   } finally {
     await browser?.close()

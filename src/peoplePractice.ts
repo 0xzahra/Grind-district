@@ -1,5 +1,4 @@
 import { coachBar } from './coachBar.ts'
-import { coachCues } from './coachCues.ts'
 import { node } from './fieldExercise.ts'
 import { lifeArt } from './lifeArt.ts'
 import { gestures, scenes, type Beat } from './peopleScenes.ts'
@@ -25,7 +24,7 @@ export function openPeoplePractice(lesson: string) {
 
   let scene = scenes.find(item => item.id === lesson) ?? scenes[0]
   let beat: Beat = scene.start
-  const guide = coachBar(scene.tip)
+  const guide = coachBar(scene.tip, false, true)
   const tabs = node('div', '', 'pp-switch')
   tabs.setAttribute('role', 'group')
   tabs.setAttribute('aria-label', 'Choose a scene')
@@ -38,6 +37,7 @@ export function openPeoplePractice(lesson: string) {
   replay.setAttribute('aria-label', 'Replay gesture')
   replay.hidden = canvas.hidden = true
   let actor: ReturnType<typeof mountActor>
+  const lastReply = node('p', '', 'pp-last-reply')
   const script = node('div', '', 'pp-script')
   const who = node('small'), quote = node('p', '', 'pp-quote'), cue = node('p', '', 'pp-cue')
   script.tabIndex = -1
@@ -58,7 +58,7 @@ export function openPeoplePractice(lesson: string) {
     rehearse.focus({ preventScroll:true })
     openSpeakingRehearsal(dlg, rehearse)
   }
-  page.append(rehearse, stage, round, actions)
+  page.append(rehearse, lastReply, stage, round, actions)
   dlg.append(header, tabs, page, guide.bar)
 
   const switches = scenes.map(item => {
@@ -79,6 +79,8 @@ export function openPeoplePractice(lesson: string) {
       portrait.dataset.scene = scene.id
       portrait.replaceChildren(lifeArt(scene.id, 'pp-art'), canvas)
     }
+    lastReply.hidden = !('choice' in beat)
+    lastReply.textContent = 'choice' in beat ? 'You chose: ' + beat.choice : ''
     actor?.show(scene.model, beat.gesture)
     who.textContent = scene.speaker + ' · ' + scene.place
     quote.textContent = '“' + beat.line + '”'
@@ -114,7 +116,7 @@ export function openPeoplePractice(lesson: string) {
     page.scrollTop = 0
     if (dlg.open) {
       script.focus({ preventScroll: true })
-      guide.say('lesson' in beat ? coachCues.compare : beat === scene.start ? scene.tip : coachCues.check)
+      guide.say('lesson' in beat ? 'Try another reply to see how '+scene.speaker+' responds.' : 'guide' in beat ? beat.guide : scene.tip)
     }
   }
   dlg.onclose = () => {

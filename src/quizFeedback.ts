@@ -5,14 +5,14 @@ import { coachCues } from './coachCues.ts'
 import { questionLine } from './mentorLines.ts'
 import { isEnglish, speechLang, t } from './i18n.ts'
 
-export function quizFeedback(root: HTMLElement, retry: boolean, prompt: string, choices: readonly string[], autoplay = true) {
+export function quizFeedback(root: HTMLElement, retry: boolean, prompt: string, choices: readonly string[]) {
   const guide = coachBar(retry ? coachCues.check : coachCues.popQuiz, false, true)
   const bar = guide.bar
   bar.classList.add('st-quiz-guide')
   root.append(bar)
   const lifetime = new AbortController()
   const { signal } = lifetime
-  let timer = 0
+  let timer = 0, generation = 0
   const readKey = document.createElement('button')
   readKey.type = 'button'
   readKey.className = 'st-quiz-read'
@@ -25,14 +25,16 @@ export function quizFeedback(root: HTMLElement, retry: boolean, prompt: string, 
   paintRead()
   const activity = new MutationObserver(paintRead)
   activity.observe(bar, { attributes: true, attributeFilter: ['class'] })
-  readKey.onclick = () => {
-    if (readKey.disabled) return
+  const read = () => {
+    if (readKey.disabled || signal.aborted || !bar.isConnected) return
     const visible = { prompt: t(prompt), choices: choices.map(t) }
     const translated = visible.prompt !== prompt || visible.choices.some((text, i) => text !== choices[i])
     guide.read(questionLine(visible), !isEnglish() && translated ? speechLang() : 'en')
   }
+  readKey.onclick = () => { generation++; read() }
   root.addEventListener('keydown', event => {
-    if (event.key !== 'Escape' || !bar.classList.contains('gd-reading')) return
+    if (event.key !== 'Escape' || !bar.matches('.gd-buffering, .gd-speaking')) return
+    generation++
     event.preventDefault()
     event.stopPropagation()
     guide.dismiss()
@@ -41,17 +43,52 @@ export function quizFeedback(root: HTMLElement, retry: boolean, prompt: string, 
   // A pointer press or keyboard focus is earlier than click. Silence even a
   // still-loading introduction as soon as the player starts to answer.
   function quiet(event: Event) {
-    if (event.target instanceof Node && !bar.contains(event.target) && !readKey.contains(event.target)) guide.dismiss()
+    if (event.target instanceof Node && !bar.contains(event.target) && !readKey.contains(event.target)) { generation++; guide.dismiss() }
   }
   root.addEventListener('pointerdown', quiet, {capture:true,signal})
   root.addEventListener('focusin', quiet, {capture:true,signal})
-  if (!retry && autoplay) guide.play()
+  // A question stops the clip clock in both players. Run exactly one welcome
+  // then its authored question and choices, without waiting for an extra tap.
+  // A retry omits the welcome. A hidden or replaced quiz never starts a line.
+  const initial = generation
+  queueMicrotask(() => {
+    if (initial !== generation || signal.aborted || !bar.isConnected) return
+    const next = () => {
+      if (initial === generation && !signal.aborted && !document.hidden && !readKey.disabled) read()
+    }
+    if (!retry) guide.play(false, undefined, next)
+    else if (navigator.userActivation?.hasBeenActive) next()
+  })
 
   function stop() {
+    generation++
     lifetime.abort()
     clearTimeout(timer)
     activity.disconnect()
     guide.dismiss()
+  }
+
+  function announce(text: string) {
+    generation++
+    guide.dismiss()
+    guide.say(text, true)
+  }
+  function resume(next: () => void, minimum: number) {
+    const deadline = performance.now() + 5500
+    function settle() {
+      if (signal.aborted || !bar.isConnected) return
+      if (document.hidden) {
+        document.addEventListener('visibilitychange', settle, { once: true, signal })
+        return
+      }
+      if (performance.now() < deadline && bar.matches('.gd-buffering, .gd-speaking')) {
+        timer = window.setTimeout(settle, 80)
+        return
+      }
+      stop()
+      next()
+    }
+    timer = window.setTimeout(settle, minimum)
   }
 
   function result(choice: HTMLButtonElement, correct: boolean, solved: number, total: number, next: () => void) {
@@ -70,25 +107,11 @@ export function quizFeedback(root: HTMLElement, retry: boolean, prompt: string, 
       reward.append(count)
     }
     choice.after(reward)
+    announce(line)
     reward.scrollIntoView({ block: 'nearest', behavior: 'instant' })
-    guide.say(line)
     // Show the outcome even with sound off. Allow a real recording to finish,
     // but never strand the learner if playback stalls or the OS loses an event.
-    const deadline = performance.now() + 4000
-    function settle() {
-      if (signal.aborted || !bar.isConnected) return
-      if (document.hidden) {
-        document.addEventListener('visibilitychange', settle, { once: true, signal })
-        return
-      }
-      if (performance.now() < deadline && bar.matches('.gd-buffering, .gd-speaking')) {
-        timer = window.setTimeout(settle, 80)
-        return
-      }
-      stop()
-      next()
-    }
-    timer = window.setTimeout(settle, correct ? 950 : 1450)
+    resume(next, correct ? 950 : 1450)
   }
-  return { result, stop, readKey, silence: () => guide.dismiss() }
+  return { result, stop, readKey, announce, resume }
 }

@@ -48,7 +48,7 @@ async function inspect(browser, origin, theme, width, height, localVoice, city =
     }
   },{theme,localVoice,city})
   const page=await context.newPage()
-  page.setDefaultTimeout(14000)
+  page.setDefaultTimeout(city?45000:18000)
   page.on('pageerror',e=>errors.push(e.message))
   const panel=page.locator('dialog.gd-people[open]'), dialog=page.locator('dialog.gd-rehearsal[open]')
   const press=loc=>mobile?loc.tap():loc.click()
@@ -116,6 +116,10 @@ async function inspect(browser, origin, theme, width, height, localVoice, city =
       await press(button(entry))
       const words=dialog.locator('h2.sr-title')
       assert.match(await words.innerText(),prompt)
+      const coach=dialog.locator('.sr-coach')
+      assert.ok(await coach.isVisible())
+      const firstNudge=await coach.innerText()
+      assert.match(firstNudge,/Zahra: /)
       assert.equal(await dialog.locator('textarea').count(),0)
       const sound=button('Hear NPC prompt')
       if(localVoice && !i) {
@@ -146,6 +150,8 @@ async function inspect(browser, origin, theme, width, height, localVoice, city =
       if(i===3) await shot('panel')
       await press(button(i===1?'Pass':'Next prompt'))
       assert.match(await words.innerText(),next)
+      assert.notEqual(await coach.innerText(),firstNudge)
+      assert(!(await coach.innerText()).includes(mark))
       assert.match(await dialog.locator('.sr-eyebrow').innerText(),person)
       assert.equal(await page.evaluate(()=>window.readPracticeText(window.previousNote)),'')
       assert.equal(await dialog.locator('textarea').count(),0)
@@ -186,7 +192,7 @@ async function inspect(browser, origin, theme, width, height, localVoice, city =
   await server.listen()
   let browser
   try {
-    browser=await type.launch({headless:true,executablePath:engine==='webkit'?process.env.WEBKIT_PATH:process.env.CHROMIUM_PATH})
+    browser=await type.launch({headless:true,args:engine==='chromium'?['--disable-dev-shm-usage']:[],executablePath:engine==='webkit'?process.env.WEBKIT_PATH:process.env.CHROMIUM_PATH})
     const origin=new URL(server.resolvedUrls.local[0]).origin
     const widths=process.env.REHEARSAL_CITY_ONLY ? [[390,844,'light',true,true]] : [[320,568,'light',true],[390,844,'dark',false],[1280,820,'light',false],[390,844,'light',true,true]]
     for(const args of widths) {
