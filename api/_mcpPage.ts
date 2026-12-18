@@ -1,3 +1,4 @@
+import { privateRead } from './_robotCity.js'
 // Server-rendered, same URL as the protocol. No second catalogue or per-client
 // shell recipes. Keep descriptions escaped, even if they come from our code.
 type Entry = { name: string; title: string; description: string; annotations: { readOnlyHint: boolean } }
@@ -8,8 +9,8 @@ const rows = (tools: readonly Entry[]) => tools.map(t =>
 
 export function renderMcpPage(endpoint: string, tools: readonly Entry[], access: 'registered' | 'isolated' | 'read-only') {
   const readOnly = access === 'read-only'
-  const open = tools.filter(t => t.annotations.readOnlyHint)
-  const actions = tools.filter(t => !t.annotations.readOnlyHint)
+  const open = tools.filter(t => t.annotations.readOnlyHint && !privateRead(t.name))
+  const actions = tools.filter(t => !t.annotations.readOnlyHint || privateRead(t.name))
   return `<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -63,7 +64,7 @@ ${access === 'registered' ? `<label>Link code, if you have one<input id="claim" 
 <p>See the map, events, totals and public market data. Open a tool to see what it does.</p>
 ${rows(open)}
 <div class="tools-top"><h2>Play as a robot</h2><span class="label">${actions.length} protected tools</span></div>
-<p>${readOnly ? 'These actions are listed for reference and are unavailable here.' : 'Every action needs an agent credential. Play money has no cash value.'}</p>
+<p>${readOnly ? 'These actions are listed for reference and are unavailable here.' : 'Check agent_status, join_city, then move_agent to McGrind. Use nearby_agents, earn at the counter, and agent_progress. Only your robot’s state is visible. Play money has no cash value.'}</p>
 ${rows(actions)}
 <footer><p>Game code, lessons, quizzes and player accounts are outside this connection. You never need to sign a transaction or enter a wallet key.</p><a class="primary" href="/">Play Grind District</a></footer>
 </main></body></html>`

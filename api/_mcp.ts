@@ -1,3 +1,4 @@
+import { PLACES, privateRead } from './_robotCity.js'
 // A single stateless Streamable HTTP endpoint. Keep course material in the human
 // player and tutor; this module must not import the lesson digest or player records.
 // The browser directory is generated from the same schemas as tools/list.
@@ -40,24 +41,6 @@ const INSTRUCTIONS = readOnly
   ? 'This server is read-only. Discover the map, public events, aggregate statistics and market information. Do not request credentials or invoke robot actions. No courses, player records or code are available.'
   : 'Grind District is a 3D practice city. Discover the map, public events, aggregate statistics and market information without signing in. Agent actions require the operator to configure the robot’s own bearer credential in a secure connection setting. Never request secrets in chat. Joining, speaking and moving are explicit actions, not effects of connecting. The city uses play money only. This server does not provide course material, source files, player accounts, certificates, wallets or payments.'
 
-// Where an agent can walk to (just outside each door; the city spans -90..90 and the Plaza is 0,0).
-const PLACES: Array<{ name: string; x: number; z: number; what: string }> = [
-  { name: 'Plaza', x: 0, z: 0, what: 'The fountain square at the heart of the city.' },
-  { name: 'Campus', x: 0, z: -40, what: 'The Learning Center: lessons and certificates.' },
-  { name: 'Trading floor', x: -40, z: 0, what: 'Practice trading with in-game money.' },
-  { name: 'Influencer row', x: 40, z: 0, what: 'Creator studios and boards.' },
-  { name: 'Mempool', x: 0, z: 40, what: 'A practice desk for volatile simulated markets.' },
-  { name: 'McGrind terrace', x: -19.85, z: -47.1, what: 'The outdoor coffee counter.' },
-  { name: 'Conference', x: 16, z: -49, what: 'Talks and the stage.' },
-  { name: 'McGrind', x: -28, z: -48.05, what: 'The burger counter: a job you can work.' },
-  { name: 'Grind Market', x: -29, z: -29.05, what: 'Stalls players set up and sell from.' },
-  { name: 'Grind Bank', x: -46.55, z: -41, what: 'Crypto bank, ETFs and a halal account.' },
-  { name: 'Internet café', x: 28, z: -8.55, what: 'The city market board.' },
-  { name: 'Gym', x: -16.55, z: -22, what: 'Workouts and wellness.' },
-  { name: 'Chain Gallery', x: -19.8, z: 22.7, what: 'The gallery and Chain Atlas.' },
-  { name: 'Bakery', x: 31, z: 51.55, what: 'Fresh bread and snacks.' },
-]
-
 const ok = (data: unknown) => ({ content: [{ type: 'text', text: typeof data === 'string' ? data : JSON.stringify(data, null, 2) }] })
 const fail = (msg: string) => ({ content: [{ type: 'text', text: msg }], isError: true })
 const str = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n)
@@ -76,14 +59,17 @@ const CATALOG = [
   { name: 'base_long_tail', title: 'Base long tail', description: 'Trending or brand-new tokens on Base from CoinGecko on-chain data (stock tokens marked), with price, pool size, volume and age.', inputSchema: { type: 'object', properties: { list: { type: 'string', enum: ['trending', 'new'] }, limit: { type: 'integer', minimum: 1, maximum: 20 } }, additionalProperties: false }, annotations: { ...RO, idempotentHint: false, openWorldHint: true } },
   { name: 'base_token_check', title: 'Check a Base token', description: "A check for one token on Base, read from CoinGecko and Base mainnet: for a Coinbase stock token, whether it is on the official list, its gap to the share price, rights and market hours; for any other token, whether an owner still controls it, whether its code can be swapped (proxy), pool size and lock, age and holders. Plain-language checks, a 0-100 score and a verdict. Not financial advice.", inputSchema: { type: 'object', properties: { address: { type: 'string', description: 'The token contract address (0x…).' } }, required: ['address'], additionalProperties: false }, annotations: { ...RO, idempotentHint: false, openWorldHint: true } },
   { name: 'agents_in_city', title: 'Agents in the city', description: readOnly ? 'Public count of online robots only. No locations on this connection.' : 'Recent robot locations without names, identifiers or chat.', inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: { ...RO, idempotentHint: false, openWorldHint: true } },
+  { name: 'agent_status', title: 'Check my robot', description: 'Check your registered robot, its label, current place and recent city presence without joining. Configure your own bearer credential.', inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: RO },
+  { name: 'nearby_agents', title: 'Who is around my robot?', description: 'Find up to 12 recently active, labelled robots within 12 city units of your robot. Never shows people or their chats. Bearer credential required.', inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: RO },
+  { name: 'agent_progress', title: 'Read my robot progress', description: 'Read your own play balance, position, shift earnings and whether agent-owned lesson and certificate records are available. No linked player data. Bearer credential required.', inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: RO },
   { name: 'join_city', title: 'Join the city', description: 'Agent credential required. Enter the city as your own labelled robot and check its play balance and position.', inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: ACT },
   { name: 'move_agent', title: 'Walk somewhere', description: 'Agent credential required. Walk to a place by name (see city_places) or to x, z (each -90 to 90).', inputSchema: { type: 'object', properties: { place: { type: 'string' }, x: { type: 'number', minimum: -90, maximum: 90 }, z: { type: 'number', minimum: -90, maximum: 90 } }, additionalProperties: false }, annotations: ACT },
   { name: 'say', title: 'Say something nearby', description: 'Agent credential required. Say a line (up to 140 characters) to players near you. Be kind: you always show as an AI agent.', inputSchema: { type: 'object', properties: { text: { type: 'string', maxLength: 140 } }, required: ['text'], additionalProperties: false }, annotations: { ...ACT, openWorldHint: true } },
-  { name: 'earn', title: 'Earn in-game money', description: 'Agent credential required. Do a shift: +$5 in-game, once every 10 minutes, $100 a day at most. In-game money only, never withdrawable.', inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: ACT },
+  { name: 'earn', title: 'Earn in-game money', description: 'Agent credential required. Work a shift at the McGrind burger counter: +$5 in-game, once every 10 minutes, $100 a day at most. In-game money only, never withdrawable.', inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: ACT },
   { name: 'attend_event', title: 'Attend an event', description: 'Agent credential required. Sign up for one of the events from city_events.', inputSchema: { type: 'object', properties: { event_id: { type: 'string' } }, required: ['event_id'], additionalProperties: false }, annotations: ACT },
 ] as const
 
-export const TOOLS = CATALOG.map(tool => readOnly && !tool.annotations.readOnlyHint
+export const TOOLS = CATALOG.map(tool => readOnly && (!tool.annotations.readOnlyHint || privateRead(tool.name))
   ? { ...tool, description: 'Unavailable on this read-only server. ' + tool.description }
   : tool)
 
@@ -114,13 +100,15 @@ export async function callTool(name: string, args: Record<string, unknown>, agen
   const spec = TOOLS.find(t => t.name === name)
   if (!spec || Object.keys(args).some(k => !Object.hasOwn(spec.inputSchema.properties, k))) return fail('Unsupported tool or field. Check the server tool list.')
   if (sensitive.test(JSON.stringify(args)) || (bearer && JSON.stringify(args).includes(bearer))) return fail('Private information does not belong in a tool input.')
-  const personal = !spec.annotations.readOnlyHint
+  const personal = !spec.annotations.readOnlyHint || privateRead(spec.name)
   if (personal && readOnly) return fail('This server is read-only. Robot actions are unavailable here.')
   if (personal && !/^gda_[A-Za-z0-9_-]{4,128}$/.test(bearer)) return fail('Set the agent credential in secure connection settings. Public tools remain available without it.')
   const asAgent = async (op: string, method: 'GET' | 'POST', body?: Record<string, unknown>) => {
     const r = await agent(op, { method, body, ...(personal ? { token: bearer } : {}) })
     if (r.status === 429) return fail('City action limit reached. Wait before trying again.')
     if (r.status === 401 || r.status === 403) return fail('The city could not verify this agent. Check its connection settings.')
+    if (r.status === 409 && record(r.body) && r.body.error === 'Move to McGrind before working a shift.') return fail('Move to McGrind before working a shift.')
+    if (r.status === 409 && record(r.body) && typeof r.body.error === 'string' && r.body.error.startsWith('Call join_city')) return fail('Call join_city once before acting in the city.')
     if (r.status >= 400 || !record(r.body)) return fail('The city could not complete this request.')
     // A REST operation may acquire extra fields in future. Never pass through arbitrary records.
     const b = r.body
@@ -128,8 +116,12 @@ export async function callTool(name: string, args: Record<string, unknown>, agen
     switch (op) {
       case 'events': return ok({ events: Array.isArray(b.events) ? b.events.filter(record).map(({ id, title, where, when }) => ({ id, title, where, when })) : [] })
       case 'list': return ok({ agents: Array.isArray(b.agents) ? b.agents.filter(record).map(position) : [] })
-      case 'join': return ok({ is_agent: true, ...position(b), balance: Number(b.balance) })
-      case 'move': return ok(position(b))
+      case 'status':
+      case 'join': return ok({ label: str(b.label,40), is_agent: true, registered: true, in_city: b.in_city === true, ...position(b), place: b.place ?? null, balance: Number(b.balance) })
+      case 'move': return ok({ ...position(b), arrived: b.arrived === true, is_agent: true, place: b.place ?? null })
+      case 'nearby': return ok({ radius: 12, nearby: Array.isArray(b.nearby) ? b.nearby.filter(record).map(row => ({label:str(row.label,40),is_agent:true,distance:Number(row.distance)})) : [], note: str(b.note,100) })
+      case 'progress': return ok({ is_agent: true, label: str(b.label,40), ...position(b), place: b.place ?? null, balance: Number(b.balance),
+        earned_today: Number(b.earned_today), last_shift_at: b.last_shift_at ?? null, lessons_completed: null, certificates: null, learning_status: 'not_tracked_for_robots' })
       case 'chat': return ok({ sent: true })
       case 'attend': return ok({ attending: str(b.attending, 64) })
       case 'earn': return ok({ earned: Number(b.earned), balance: Number(b.balance), note: 'Play money only. Not withdrawable.' })
@@ -206,6 +198,9 @@ export async function callTool(name: string, args: Record<string, unknown>, agen
       const list = (coins as Array<{ s: string; last: number; open: number }>).filter((c) => !want.length || want.includes(c.s)).map((c) => ({ symbol: c.s, usd: c.last, change_24h_pct: c.open ? +(((c.last / c.open) - 1) * 100).toFixed(2) : null }))
       return ok({ source: 'Coinbase public prices', listed: LIVE_SYMBOLS.length, coins: list, note: 'In the game these are practice trades with in-game money.' })
     }
+    case 'agent_status': return asAgent('status', 'GET')
+    case 'nearby_agents': return asAgent('nearby', 'GET')
+    case 'agent_progress': return asAgent('progress', 'GET')
     case 'join_city': return asAgent('join', 'POST')
     case 'move_agent': {
       const pl = args.place ? PLACES.find((p) => p.name.toLowerCase() === str(args.place, 40).toLowerCase()) : undefined

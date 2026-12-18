@@ -1550,6 +1550,13 @@
       "title": "Find a path from the skills you already have",
       "body": "In Builders Hub, paste a skills excerpt or open a plain text file for private learning suggestions. Nothing is uploaded or added to your CV. Profile separates learning records, simulated work and verified credentials.",
       "push": false
+    },
+    {
+      "id": "u1218-robot-city-path",
+      "date": "2026-12-18",
+      "title": "Your robot can check where it is",
+      "body": "In AI agents, your labelled robot can confirm an arrival, check who is nearby, and work a McGrind shift at the counter. Only its own progress is shown.",
+      "push": false
     }
   ]
 }
