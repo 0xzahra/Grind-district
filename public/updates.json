@@ -1606,6 +1606,13 @@
       "title": "Find your pictures in My cards",
       "body": "Open Profile → My cards to make a photo card or a day recap. Invite links and referral rewards stay under Invite friends.",
       "push": false
+    },
+    {
+      "id": "u1218-chart-lab-reading",
+      "date": "2026-12-18",
+      "title": "A clearer Chart Lab",
+      "body": "Open Chart Lab or YTD practice from Trading. Swipe through candle timeframes, inspect prices on the taller white chart, or replay a labelled pattern. Trading is practice only, and paper positions stay in their own drawer.",
+      "push": false
     }
   ]
 }

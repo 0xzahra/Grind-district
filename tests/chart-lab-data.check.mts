@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {
   candlePatterns, chartCandles, chartFrames, chartPairs, classroomTape, exampleCandles,
-  frameLabel, replayEnd, replayStart,
+  frameLabel, monthFrame, replayEnd, replayStart,
 } from '../src/chartLabData.ts'
 
 assert.deepEqual(chartFrames.map(frameLabel), ['5m','15m','30m','1h','4h','1d'])
@@ -53,6 +53,21 @@ const edge=[
 ]
 const beyond=chartCandles(edge,5,600)
 assert.deepEqual(beyond.map(b=>[b.start,b.open,b.close,b.complete]),[[0,100,90,true],[600,102,102,false]])
+// 1M means a UTC calendar month, not a 30-day approximation. Missing months
+// stay empty and elapsed time alone cannot create an observed price.
+const utc=(y:number,m:number,d:number)=>Date.UTC(y,m-1,d)/1000
+const monthTape=[
+  {t:utc(2024,1,31),price:10,milliUnits:2},
+  {t:utc(2024,2,1),price:13,milliUnits:5},
+  {t:utc(2024,2,29),price:11,milliUnits:9},
+  {t:utc(2024,4,1),price:14,milliUnits:4}
+]
+const months=chartCandles(monthTape,monthFrame,utc(2024,4,20))
+assert.deepEqual(months.map(m=>[m.start,m.end,m.open,m.close,m.milliVolume,m.complete]),[
+  [utc(2024,1,1),utc(2024,2,1),10,10,2,true],
+  [utc(2024,2,1),utc(2024,3,1),13,11,14,true],
+  [utc(2024,4,1),utc(2024,5,1),14,14,4,false],
+])
 const pattern = candlePatterns.map(exampleCandles)
 assert.equal(pattern[0][0].open,pattern[0][0].close)
 assert.equal(pattern[2][0].low,pattern[2][1].low)

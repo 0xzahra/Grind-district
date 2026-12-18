@@ -189,6 +189,14 @@ const icon = (a: Asset): HTMLElement => {
 export function renderExchange(desk: 'unit' | 'meme', hooks: { finish: (message: string, rankedUp?: RankId) => void }, initial:Desk='spot'): { el: HTMLElement; paint: () => void } {
   startTape()
   const root = h('div', 'xch')
+  const drawerState = { spot: false, perps: false }
+  const positionsDrawer = (kind: keyof typeof drawerState, contents: HTMLElement) => {
+    const drawer = h('details', 'xch-paper-drawer')
+    drawer.open = drawerState[kind]
+    drawer.ontoggle = () => { drawerState[kind] = drawer.open }
+    drawer.append(h('summary', '', 'Paper positions'), contents)
+    return drawer
+  }
   let tab: Desk = initial
   wantFast()
   let live: Array<() => void> = []
@@ -361,7 +369,7 @@ export function renderExchange(desk: 'unit' | 'meme', hooks: { finish: (message:
   }
 
   // ------------------------------- PORTFOLIO -------------------------------
-  // Every position at a glance when Trade opens: what you hold, what you paid, what it is worth now and the
+  // Open the 'Paper positions' drawer to see what you hold, what you paid, what it is worth now and the
   // open profit or loss, plus open perps. Tap a row to focus that asset. Numbers repaint with the prices.
   const portfolio = () => {
     const card = h('section', 'xch-port')
@@ -476,7 +484,7 @@ export function renderExchange(desk: 'unit' | 'meme', hooks: { finish: (message:
       const T = (v: number) => (v >= 1e12 ? `$${(v / 1e12).toFixed(2)}T` : `$${(v / 1e9).toFixed(0)}B`)
       pulse.lastElementChild!.textContent = `TOTAL ${T(g.total)} · BTC.D ${g.btcD.toFixed(1)}%${g.fng ? ` · ${g.fng.label} ${g.fng.value}` : ''}`
     })
-    pane.append(portfolio(), pulse, search, more.box, strip, quote(a, a.name, a.sym))
+    pane.append(positionsDrawer('spot', portfolio()), pulse, search, more.box, strip, quote(a, a.name, a.sym))
     requestAnimationFrame(filter)
     if (spotQuery.trim().length >= 2) more.set(spotQuery)
     if (locked(a)) pane.append(note(`${a.sym} opens at ${rankLabel(a)}. Keep climbing the ladder to trade it.`))
@@ -661,7 +669,7 @@ export function renderExchange(desk: 'unit' | 'meme', hooks: { finish: (message:
         r.mark.textContent = coinPrice(markPrice(p.coin))
       }
     })
-    pane.append(book, note('Practice perpetuals. Margin comes from earned in-game cash only, never from a top-up. A position is liquidated when its loss reaches its margin. Open positions are kept on this device.'), courses(['risk', 'moneyPaths']))
+    pane.append(positionsDrawer('perps', book), note('Practice perpetuals. Margin comes from earned in-game cash only, never from a top-up. A position is liquidated when its loss reaches its margin. Open positions are kept on this device.'), courses(['risk', 'moneyPaths']))
     return pane
   }
 
@@ -1112,7 +1120,28 @@ export function renderExchange(desk: 'unit' | 'meme', hooks: { finish: (message:
     tab = i ? CHAINS[picked(chainsRow)]! : MARKETS[picked(marketsRow)]!
     p2pOrder = null; result.textContent = ''; show()
   }, 'groups')
-  root.append(groupRow, marketsRow, chainsRow, guide.el, related, body)
+  const labTools = h('div', 'xch-lab-tools')
+  const makeLabKey = (label: string, ytd = false) => {
+    const b = h('button', 'gm-key gm-ghost', label)
+    b.type = 'button'; b.setAttribute('aria-haspopup','dialog')
+    b.onclick = async () => {
+      if (labTools.getAttribute('aria-busy') === 'true') return
+      labTools.setAttribute('aria-busy','true')
+      try {
+        const { openChartLab } = await import('./chartLab.ts')
+        if (b.isConnected) {
+          b.focus({preventScroll:true})
+          openChartLab(undefined, ytd ? {period:'YTD'} : undefined)
+        }
+      } catch { hooks.finish('Chart Lab could not open. Try again in a moment.') }
+      finally { labTools.removeAttribute('aria-busy') }
+    }
+    return b
+  }
+  labTools.append(h('small', '', 'Practice charts · synthetic data'), makeLabKey('Chart Lab'), makeLabKey('YTD practice', true))
+  const notice = h('div', 'xch-paper-notice')
+  notice.append(h('span', '', 'Practice only · Play money'))
+  root.append(notice, groupRow, marketsRow, chainsRow, labTools, guide.el, related, body)
   // New prices (or a chart's hourly closes) landed: repaint what is on screen.
   let seen = false
   const born = performance.now()

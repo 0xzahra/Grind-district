@@ -21,13 +21,17 @@ try{for(const [width,height,theme] of [[320,660,'dark'],[1280,800,'light']].filt
  await p.goto(origin,{waitUntil:'domcontentloaded'});await p.locator('#play').click();await p.getByRole('button',{name:/18\+.*Full city/}).click();await p.locator('#cc-playground').click()
  const lab=p.locator('.gd-lab[open]'),picker=lab.getByRole('combobox',{name:'Choose a playground'}),ws=p.locator('.pws[open]').last(),btn=name=>ws.getByRole('button',{name,exact:true}),line=ws.locator('.pws-status')
  assert.deepEqual(await picker.locator('option').evaluateAll(x=>x.map(n=>n.value)),['risk','wallet','marketplace','nfts','token','daos','contracts','agents','airdrops','community','scams'])
- const open=async(key)=>{await picker.selectOption(key);await ws.waitFor();assert(await ws.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'no horizontal scroll')}
+ const text='Practice only · Play money'
+ assert.equal(await lab.locator('.gd-lab-head .gd-practice-badge').innerText(),text)
+ const open=async(key)=>{await picker.selectOption(key);await ws.waitFor();assert(await ws.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'no horizontal scroll');assert.equal(await ws.locator('header .gd-practice-badge').innerText(),text)}
  const close=async()=>{const x=btn('Close');if(width>=700){await x.focus();await x.press('Enter')}else await x.click();await p.waitForFunction(()=>!document.querySelector('.pws'));assert(await picker.evaluate(e=>e===document.activeElement))}
  await open('wallet');await btn('Claim sample incoming payment').click();await btn('Claim sample incoming payment').click();assert.match(await line.innerText(),/already settled/)
- await btn('Connect practice app').click();await btn('Set spend cap').click();await btn('Disconnect app').click();assert.match(await line.innerText(),/does not revoke/)
- await btn('Send demo credits').click();assert.match(await line.innerText(),/Campus bookstore/)
+ await btn('Connected apps').click();await btn('Connect practice app').click();await btn('Set spend cap').click();await btn('Disconnect app').click();assert.match(await line.innerText(),/does not revoke/)
+ await btn('Send').click();await ws.getByRole('combobox',{name:/sample recipient/}).selectOption('Campus bookstore')
+ await ws.getByRole('spinbutton',{name:'Amount in demo credits'}).fill('3')
+ await btn('Review transfer').click();await btn('Confirm demo send').click();assert.match(await line.innerText(),/Campus bookstore/)
  await btn('Cold wallet').click();await btn('Swap sample kit').click();await btn('Accept kit').click();assert.match(await line.innerText(),/Do not use/)
- await btn('Swap sample kit').click();await btn('Accept kit').click();await btn('Confirm matching request on device').click();await btn('Return practice approval to computer').click();assert.match(await line.innerText(),/Reviewed on the device/);await close()
+ await btn('Swap sample kit').click();await btn('Accept kit').click();for(let i=0;i<4;i++)await btn('Match').click();await btn('Confirm demo approval on device').click();await btn('Return practice approval to computer').click();assert.match(await line.innerText(),/Reviewed on the device/);await close()
  await open('marketplace');await btn('Inspect · $8.00').click();await btn('Confirm practice purchase').click();assert.match(await line.innerText(),/Indigo square added/)
  await ws.getByRole('button',{name:'List for sale'}).first().click();assert.match(await line.innerText(),/No buyer yet/);await close()
  await open('marketplace');await btn('Owned · view').click();assert.match(await ws.innerText(),/\$8\.25/);await btn('View my inventory').click();await btn('Cancel Sample street pass listing').click();await close()

@@ -1,9 +1,11 @@
 import { node } from './fieldExercise.ts'
 import { coachBar } from './coachBar.ts'
+import { practiceBadge } from './practiceBadge.ts'
 import { mountTokenTemplate } from './tokenTemplatePractice.ts'
 import { mountMakerStudio } from './makerStudio.ts'
-import { practiceMoney, type PracticeWallet } from './practiceWallet.ts'
-import { walletStep,startWallet,encodeSet,inspectSet,toyContract,toyRustData,sampleMarket,workspaceLabels,type Workspace,type WalletAction } from './playgroundWorkspaceData.ts'
+import { makePracticeWallet, practiceMoney, type PracticeWallet } from './practiceWallet.ts'
+import { encodeSet,inspectSet,toyContract,toyRustData,sampleMarket,workspaceLabels,type Workspace } from './playgroundWorkspaceData.ts'
+import { mountWalletPractice, type TrainingSide } from './walletPracticeUi.ts'
 import './playgroundWorkspaces.css'
 
 const btn=(s:string,fn:()=>void)=>{const b=node('button',s);b.type='button';b.onclick=fn;return b}
@@ -18,12 +20,19 @@ const titles:Record<Workspace,string>={wallet:'Inspect every request on the devi
 
 const marketSessions=new WeakMap<PracticeWallet,{owned:Set<string>;listings:Map<string,number>}>()
 
-export function openPracticeWorkspace(kind:Workspace,wallet:PracticeWallet,tech:boolean,back:()=>void) {
+export function openColdWalletTraining(back:()=>void) {
+  // Gadgets offers free training, not a catalog item or a receipt in player data.
+  openPracticeWorkspace('wallet',makePracticeWallet(0),false,back,{walletStart:'cold',logPractice:false})
+}
+export function openPracticeWorkspace(kind:Workspace,wallet:PracticeWallet,tech:boolean,back:()=>void,
+  options: {walletStart?:TrainingSide;logPractice?:boolean} = {}) {
   const d=node('dialog','','pws');d.setAttribute('aria-label',workspaceLabels[kind]);d.addEventListener('keydown',e=>e.stopPropagation())
-  const h=node('header'),heading=node('h2',workspaceLabels[kind]);h.append(heading,btn('Close',()=>d.close()))
+  d.dataset.workspace=kind
+  const h=node('header'),heading=node('div','','pws-header-heading')
+  heading.append(node('h2',workspaceLabels[kind]),practiceBadge());h.append(heading,btn('Close',()=>d.close()))
   const content=node('section','','pws-content'),guide=coachBar(titles[kind],false,true,true)
   const status=node('p','','pws-status');status.setAttribute('role','status')
-  const announce=(s:string)=>{status.textContent=s;guide.say('Read the result of that practice action before deciding what to do next.')}
+  const announce=(s:string,cue='Read the result of that practice action before deciding what to do next.')=>{status.textContent=s;guide.say(cue)}
   let cleanup:undefined|(()=>void)
   const clear=()=>{cleanup?.();cleanup=undefined;content.replaceChildren();status.textContent=''}
   d.dataset.mode=tech?'technical':'guided'
@@ -31,29 +40,9 @@ export function openPracticeWorkspace(kind:Workspace,wallet:PracticeWallet,tech:
   d.onclose=()=>{cleanup?.();guide.dismiss();d.remove();back()}
 
   if(kind==='wallet'){
-    let hot=startWallet(),offlineStep=0,tampered=false
-    const hotPage=()=>{
-      clear();content.append(row(strongly('Hot wallet'),btn('Cold wallet',coldPage)),help('This is a fresh practice wallet, separate from city balances. No recovery words or wallet connection are required.'))
-      const facts=node('div')
-      const sync=()=>facts.replaceChildren(defs([['Sample address','demo:campus-wallet'],['Demo credits',String(hot.available)],['Campus app',hot.connected?'Connected':'Not connected'],['Campus spending allowance',String(hot.allowance)]]))
-      const a=number('Amount in demo credits','3'),to=select('Sample recipient',['Campus bookstore','Art studio'])
-      const act=(op:WalletAction)=>{const before=hot;const [after,msg]=walletStep(hot,op,Number(a.i.value));hot=after;sync();announce(op==='send'&&before!==after?msg+' Recipient: '+to.s.value+'.':msg);if(before!==after&&op==='send')recap('wallet')}
-      content.append(facts,btn('Claim sample incoming payment',()=>act('receive')),to.l,a.l,row(btn('Send demo credits',()=>act('send')),btn('Connect practice app',()=>act('connect')),btn('Set spend cap',()=>act('approve')),btn('Revoke cap',()=>act('revoke')),btn('Disconnect app',()=>act('disconnect'))));sync()
-    }
-    const coldPage=()=>{
-      clear();content.append(row(btn('Hot wallet',hotPage),strongly('Cold wallet')),help('A hardware wallet resembles a USB stick. In this exercise the computer prepares a request; the disconnected device displays it for review. The exercise produces no signature or broadcast.'))
-      const display=node('div','','pws-device');display.setAttribute('aria-label','Hardware wallet practice display')
-      const out=node('div','','pws-device-face');display.append(node('span','USB','pws-plug'),out);content.append(display)
-      const steps=['Inspect device','Review request offline','Return approval','Finished']
-      out.append(strongly(steps[offlineStep]),node('small',offlineStep===0?(tampered?'Includes pre-written recovery words':'Factory setup: choose a new PIN on the device'):offlineStep===1?'Send 3 DEMO · Campus bookstore':offlineStep===2?'Simulated approval only':'Offline review complete'))
-      if(offlineStep===0){
-        content.append(btn('Swap sample kit',()=>{tampered=!tampered;coldPage()}),row(btn('Accept kit',()=>{if(tampered){announce('Stop. Pre-written recovery words are a warning sign. Do not use them.');return}offlineStep=1;coldPage()}),btn('Reject kit',()=>{announce(tampered?'Correct. Stop using this kit and check with the official manufacturer.':'Packaging alone is no guarantee. Verify the manufacturer’s official setup and authenticity checks.')})),help('A device can be modified before delivery. Use the maker’s official setup and never enter recovery words from a card in the box.'))
-      }else if(offlineStep===1){
-        content.append(help('Computer request: send 3 DEMO to Campus bookstore. Read the amount and recipient on the device itself.'),btn('Confirm matching request on device',()=>{offlineStep=2;coldPage()}),btn('Reject request',()=>{offlineStep=0;coldPage();announce('Request cancelled. No approval was created.')}))
-      }else if(offlineStep===2)content.append(btn('Return practice approval to computer',()=>{offlineStep=3;coldPage();announce('Reviewed on the device. A real online wallet would still need to broadcast the signed transaction.');recap('wallet')}))
-      else content.append(btn('Try another kit',()=>{offlineStep=0;tampered=true;coldPage()}))
-    }
-    hotPage()
+    mountWalletPractice(content,options.walletStart??'hot',announce,()=>{
+      if(options.logPractice!==false) recap('wallet')
+    })
   }else if(kind==='contracts'){
     const eth=()=>{
       clear();const code=node('pre','contract Demo {\n  uint256 public counter;\n  function set(uint256 n) external {\n    counter = n;\n  }\n}');const a=number('Value to put in the counter','7')

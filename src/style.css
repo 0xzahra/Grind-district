@@ -7171,3 +7171,33 @@ body.cab-ride #greet, body.cab-ride #caption, body.cab-ride #hint { display: non
 html body.cab-ride #auto-drive { width: min(88vw,360px); max-width: 90vw; justify-content: space-between; border-radius: 18px; }
 html body.cab-ride #auto-drive span { white-space: normal; line-height: 1.35; }
 html body.cab-ride #auto-drive .auto-stop { flex: none; white-space: nowrap; min-height: 38px; }
+
+/* A separate practice launcher; never mixes the exchange quotes and sample tape. */
+.xch .xch-lab-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 8px;align-items:center}
+.xch .xch-lab-tools>small{grid-column:1/-1;color:inherit;opacity:.82;font-size:.75rem}
+html body #sheet .xch .xch-lab-tools>button{width:100%;min-width:0;min-height:44px!important;margin:0;padding-inline:6px;white-space:normal}
+@media(min-width:680px){
+  .xch .xch-lab-tools{grid-template-columns:minmax(0,1fr) repeat(2,minmax(7rem,auto))}
+  .xch .xch-lab-tools>small{grid-column:auto}
+}
+
+
+/* The Exchange's simulated balance never replaces the chart data source labels. */
+.sheet-card .xch .xch-paper-notice{
+  position:sticky;top:0;z-index:2;display:flex;justify-content:center;padding:2px;
+  pointer-events:none
+}
+.sheet-card .xch .xch-paper-notice span{
+  padding:4px 8px;border-radius:999px;background:#eaf4eb;color:#20513a;
+  border:1px solid #81b398;font-size:12px;font-weight:730;white-space:nowrap;
+  box-shadow:0 1px 4px #0b211529
+}
+.sheet-card .xch .xch-paper-drawer{
+  min-width:0;margin:0;padding:0 9px;border:1px solid currentColor;border-color:#7fad94;
+  border-radius:10px
+}
+.sheet-card .xch .xch-paper-drawer>summary{
+  display:list-item;box-sizing:border-box;min-height:44px;padding:12px 2px;
+  white-space:nowrap;color:inherit;font-size:13px;font-weight:670;cursor:pointer
+}
+.sheet-card .xch .xch-paper-drawer[open]{padding-bottom:9px}

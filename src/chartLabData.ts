@@ -1,9 +1,11 @@
 // A reproducible classroom tape, not quotes or history. A record is one
 // fictional execution at a known UTC second with a sample base-asset amount.
 export const chartFrames = [5, 15, 30, 60, 240, 1440] as const
-export const allChartFrames = [1, ...chartFrames, 10080] as const
+export const monthFrame = 43200 // Identifier only; calendar months vary in length.
+export const allChartFrames = [1, ...chartFrames, 10080, monthFrame] as const
+export const primaryChartFrames = [1, 5, 15, 60, 240, 1440, 10080, monthFrame] as const
 export type ChartFrame = typeof allChartFrames[number]
-export const frameLabel = (minutes: ChartFrame) => ({1:'1m', 5:'5m', 15:'15m', 30:'30m', 60:'1h', 240:'4h', 1440:'1d', 10080:'1w'})[minutes]
+export const frameLabel = (minutes: ChartFrame) => ({1:'1m', 5:'5m', 15:'15m', 30:'30m', 60:'1h', 240:'4h', 1440:'1d', 10080:'1w', 43200:'1M'})[minutes]
 
 export const chartPairs = [
   { symbol:'BTC/USD', base:'BTC', quote:'USD', price:42000, bias:.046, path:'high-first' },
@@ -21,6 +23,16 @@ const hour = 3600, day = 24 * hour, window5 = 5 * 60
 const first = Date.UTC(2026, 11, 6) / 1000
 export const replayStart = first + 7 * day - window5
 export const replayEnd = replayStart + window5
+
+// A separate, explicitly fictional example. Its three bars do not extend
+// the regular replay history or any exchange series.
+export const taggedStart = Date.UTC(2026, 11, 13, 12) / 1000
+export const taggedTrades: ChartTrade[] = [
+  [0,100],[120,102],[240,101],
+  [300,101],[420,102],[540,98],
+  [600,97],[720,96],[840,104],
+].map(([t, price], index) => ({t:taggedStart+t!,price:price!,milliUnits:500+250*index}))
+export const taggedSteps = [300,600,840,900] as const
 
 type ChartTape = { trades: ChartTrade[]; replay: ChartTrade[]; archive: ChartTrade[] }
 
@@ -89,11 +101,14 @@ export function chartCandles(trades: readonly ChartTrade[], frame: ChartFrame, t
     if (t > through) break
     // Weekly candles begin Monday 00:00 UTC, not epoch Thursday.
     const anchor = frame === 10080 ? 4 * day : 0
-    const start = Math.floor((t - anchor) / duration) * duration + anchor
+    const month = frame === monthFrame ? new Date(t * 1000) : null
+    const start = month ? Date.UTC(month.getUTCFullYear(), month.getUTCMonth(), 1) / 1000
+      : Math.floor((t - anchor) / duration) * duration + anchor
+    const end = month ? Date.UTC(month.getUTCFullYear(),month.getUTCMonth()+1,1) / 1000 : start+duration
     const tail = rows[rows.length - 1]
     if (!tail || tail.start !== start) {
-      rows.push({ start, end:start+duration, open:price, high:price, low:price, close:price,
-        samples:1, milliVolume:milliUnits, complete:through >= start + duration })
+      rows.push({ start, end, open:price, high:price, low:price, close:price,
+        samples:1, milliVolume:milliUnits, complete:through >= end })
     } else {
       tail.high = Math.max(tail.high,price)
       tail.low = Math.min(tail.low,price)

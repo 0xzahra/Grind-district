@@ -1,5 +1,6 @@
 import { brandPracticeEntry } from './brandPracticeEntry.ts'
 import { coachBar } from './coachBar.ts'
+import { practiceBadge } from './practiceBadge.ts'
 import { practiceCue, type PracticeCuePhase } from './practiceCues.ts'
 import { addMakerEntry } from './makerEntry.ts'
 import { workspaceLabels, isWorkspace } from './playgroundWorkspaceData.ts'
@@ -156,7 +157,7 @@ export function runLab(id: Practical, standalone = false, makerWallet?: Practice
   dlg.addEventListener('keydown', event => event.stopPropagation())
   const header = node('div', '', 'gd-lab-head')
   const eyebrow = node('small', standalone ? 'Playground' : 'Campus')
-  const position = node('span', standalone ? 'Independent practice' : 'Practical check')
+  const position = standalone ? practiceBadge() : node('span', 'Practical check')
   const leave = node('button', '', 'gd-lab-close')
   leave.title = standalone ? 'Close' : 'Leave for now'
   leave.setAttribute('aria-label', leave.title)

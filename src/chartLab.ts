@@ -1,8 +1,8 @@
 // The optional Chart Lab runs on an explicitly fictional tape. This module
 // has no exchange, wallet, reward, account or networking dependencies.
 import {
-  candlePatterns, chartCandles, allChartFrames, chartPairs, classroomTape, exampleCandles,
-  frameLabel, replayEnd, replayStart, type ChartCandle, type ChartFrame,
+  candlePatterns, chartCandles, primaryChartFrames, monthFrame, chartPairs, classroomTape, exampleCandles,
+  frameLabel, replayEnd, replayStart, taggedStart, taggedTrades, taggedSteps, type ChartCandle, type ChartFrame,
 } from './chartLabData.ts'
 import { describeCandle, patternAt, periodStart, rangePresets, sliceView, zoomCounts, type Period } from './chartViewport.ts'
 import { chartContext } from './chartContext.ts'
@@ -49,52 +49,71 @@ const svgText = (x: number,y: number,text: string,anchor = 'middle') => {
 
 /** One picture, one metric scale. Buttons outside the plot let keyboard and
  * screen-reader users inspect every drawn candle. No change is made to prices. */
-function plot(rows: ChartCandle[], selected: ChartCandle | null, frame: ChartFrame, samplePattern = false, markers: ReadonlyMap<number, string> = new Map()) {
-  const svg = graphic('svg',{ viewBox:'0 0 360 188',role:'img', 'aria-label':samplePattern
+type PlotOptions = {
+  width?: number; samplePattern?: boolean; volume?: boolean; markers?: ReadonlyMap<number,string>; rangeStart?: number;
+}
+function plot(rows: ChartCandle[], selected: ChartCandle | null, frame: ChartFrame, opts: PlotOptions = {}) {
+  const w=opts.width ?? 360, h=opts.samplePattern ? 286 : w<330 ? 306 : w<430 ? 326 : 350
+  const sample=!!opts.samplePattern, volume=!!opts.volume&&!sample, markers=opts.markers ?? new Map<number,string>()
+  const svg=graphic('svg',{viewBox:'0 0 '+w+' '+h,role:'img','aria-label':sample
     ? 'Fictional candle pattern diagram. The price table gives the same information.'
-    : 'Fictional candlestick chart and sample volume. Use previous and next candles to read exact values.' })
-  if (!rows.length) return svg
-  const left = 12, right = samplePattern ? 315 : 304, highY = 15, lowY = samplePattern ? 152 : 143
-  const count = rows.length, distance = (right-left) / count
-  const max = Math.max(...rows.map(c=>c.high)), min = Math.min(...rows.map(c=>c.low))
-  const pad = Math.max((max-min)*.075, .01)
-  const upper = max+pad, lower = min-pad
-  const y = (n: number) => lowY - ((n-lower)/(upper-lower))*(lowY-highY)
-  const centre = (i: number) => left + ((i+.5)*distance)
-  const maxVolume = Math.max(...rows.map(c=>c.milliVolume),1)
-  for (let i=0;i<=4;i++) {
-    const fraction = i/4, line = Math.round(highY+(lowY-highY)*fraction)
-    const level = upper-(upper-lower)*fraction
+    : 'Fictional candlestick chart. Tap a candle, or use previous and next to read exact prices.'})
+  if(!rows.length)return svg
+  const left=8,right=w-51,highY=44,lowY=h-(volume?63:27),axisY=h-7
+  const count=rows.length,distance=(right-left)/count
+  const max=Math.max(...rows.map(c=>c.high)),min=Math.min(...rows.map(c=>c.low))
+  const pad=Math.max((max-min)*.075,.01),upper=max+pad,lower=min-pad
+  const y=(v:number)=>lowY-((v-lower)/(upper-lower))*(lowY-highY)
+  const centre=(i:number)=>left+(i+.5)*distance
+  const maxVolume=Math.max(...rows.map(c=>c.milliVolume),1)
+  for(let i=0;i<=4;i++){
+    const fraction=i/4,line=Math.round(highY+(lowY-highY)*fraction),level=upper-(upper-lower)*fraction
     svg.append(seg(left,line,right,line,'cl-grid'),svgText(right+5,line+4,px(level,true),'start'))
   }
-  if (!samplePattern) svg.append(seg(left,149,right,149,'cl-grid'))
-  for (let i=0;i<count;i++) {
-    const bar = rows[i]
-    const x = centre(i), width = Math.min(distance*.61, samplePattern ? 32 : 20)
-    const middle = Math.min(y(bar.open),y(bar.close))
-    const height = Math.max(1.9,Math.abs(y(bar.open)-y(bar.close)))
-    const direction = bar.close > bar.open ? 'up' : bar.close < bar.open ? 'down' : 'even'
-    const active = selected?.start === bar.start
-    const g = graphic('g',{ class:'cl-'+direction + (bar.complete ? '' : ' cl-forming'), 'data-candle':i })
-    if (markers.has(bar.start)) {
-      const marker=svgText(x,11,'◆')
-      marker.setAttribute('class','cl-pattern-mark')
-      const tip=graphic('title'); tip.textContent=markers.get(bar.start)!
-      marker.append(tip); g.append(marker)
+  if(volume)svg.append(seg(left,h-55,right,h-55,'cl-grid'))
+  const callouts: { bar: ChartCandle; x: number; centre: number; width: number; text: string }[]=[]
+  const sorted=rows.map((bar,i)=>({bar,i})).filter(({bar})=>markers.has(bar.start))
+    .sort((a,b)=>Number(b.bar.start===selected?.start)-Number(a.bar.start===selected?.start))
+  for(const {bar,i} of sorted){
+    const text=markers.get(bar.start)!,width=text.length*6.1+18,x=centre(i)
+    const mid=Math.min(right-width/2,Math.max(left+width/2,x))
+    if(callouts.some(c=>Math.abs(mid-c.centre)<(width+c.width)/2+7))continue
+    callouts.push({bar,x,centre:mid,width,text})
+    if(callouts.length>=2)break
+  }
+  for(let i=0;i<count;i++){
+    const bar=rows[i]!,x=centre(i),width=Math.max(.72,Math.min(distance*.67,26))
+    const middle=Math.min(y(bar.open),y(bar.close)),height=Math.max(1.8,Math.abs(y(bar.open)-y(bar.close)))
+    const direction=bar.close>bar.open?'up':bar.close<bar.open?'down':'even'
+    const active=selected?.start===bar.start
+    const g=graphic('g',{class:'cl-'+direction+(bar.complete?'':' cl-forming'),'data-candle':i})
+    if(active){
+      g.setAttribute('data-selected','true')
+      g.append(graphic('rect',{ x:x-distance/2,y:39,width:distance,height:h-63,rx:3,class:'cl-picked'}),seg(x,43,x,h-24,'cl-cross'))
     }
-    if (active) g.append(graphic('rect',{ x:x-distance/2+.4,y:6,width:distance-.8,height:166,rx:4,class:'cl-picked' }))
-    if (!samplePattern) {
-      const v = 18*bar.milliVolume/maxVolume
-      g.append(graphic('rect',{x:x-width/2,y:171-v,width,height:v,rx:1,class:'cl-volume'}))
+    if(volume){
+      const v=28*bar.milliVolume/maxVolume
+      g.append(graphic('rect',{x:x-width/2,y:h-27-v,width,height:v,rx:1,class:'cl-volume'}))
     }
     g.append(seg(x,y(bar.high),x,y(bar.low),'cl-wick'),
-      graphic('rect',{x:x-width/2,y:middle-(height<2 ? .9 : 0),width,height,rx:.5,class:'cl-body'}))
-    if (!samplePattern) g.append(graphic('rect',{x:left+i*distance,y:5,width:distance,height:167,class:'cl-hit'}))
+      graphic('rect',{x:x-width/2,y:middle-(height<1.9?.9:0),width,height,rx:.5,class:'cl-body'}))
+    if(!sample)g.append(graphic('rect',{x:left+i*distance,y:36,width:distance,height:h-59,class:'cl-hit'}))
     svg.append(g)
-    if (samplePattern || i === 0 || i === Math.floor((count-1)/2) || i === count-1) {
-      const label = samplePattern ? String(i+1) : frame >= 240 ? (frame>=1440 ? day(bar.start) : clock(bar.start)) : clock(bar.start)
-      svg.append(svgText(x,184,label))
+    if(sample||i===0||i===Math.floor((count-1)/2)||i===count-1){
+      const stamp=Math.max(bar.start,opts.rangeStart??bar.start)
+      const label=sample?String(i+1):frame===monthFrame?UTC(stamp).slice(2,7):frame>=1440?day(stamp):clock(stamp)
+      const anchor=sample?'middle':i===0?'start':i===count-1?'end':'middle'
+      svg.append(svgText(i===0&&!sample?left:i===count-1&&!sample?right:x,axisY,label,anchor))
     }
+  }
+  for(const c of callouts){
+    const group=graphic('g',{'data-pattern-callout':c.text,class:'cl-callout cl-pattern-mark'})
+    const wick=Math.max(52,y(c.bar.high)-5)
+    group.append(seg(c.centre,32,c.x,wick,'cl-callout-line'),
+      graphic('circle',{cx:c.x,cy:wick,r:2.6,class:'cl-callout-pin'}),
+      graphic('rect',{x:c.centre-c.width/2,y:7,width:c.width,height:24,rx:6,class:'cl-callout-box'}),
+      svgText(c.centre,23,c.text))
+    svg.append(group)
   }
   return svg
 }
@@ -116,7 +135,7 @@ function disclosure(title: string, ...nodes: Node[]) {
 }
 
 /** Optional modal, separate from assessment and existing exchange. */
-export function openChartLab(onClose?: () => void): void {
+export function openChartLab(onClose?: () => void, initial?: { period: Period }): void {
   const returnTo = document.activeElement instanceof HTMLElement ? document.activeElement : null
   const dialog = el('dialog','','gd-chart-lab')
   dialog.lang = 'en'
@@ -127,17 +146,20 @@ export function openChartLab(onClose?: () => void): void {
   const title = el('div')
   title.append(el('small','TRADING & DEFI','cl-label'),el('h2','Chart Lab'))
   const close = ico(key('×',()=>dialog.close(),'cl-close'),'Close Chart Lab')
-  head.append(title,close)
+  head.append(title,el('span','Practice only · Play money','cl-practice'),close)
   const tabs = el('div','','cl-tabs')
   tabs.setAttribute('role','group')
   tabs.setAttribute('aria-label','Chart Lab activity')
-  const replayTab = key('Candle replay',()=>setTab(false))
-  const patternTab = key('Pattern practice',()=>setTab(true))
-  tabs.append(replayTab,patternTab)
+  type Tab = 'replay' | 'quiz' | 'tagged'
+  const replayTab=key('Candle replay',()=>setTab('replay'))
+  const patternTab=key('Pattern practice',()=>setTab('quiz'))
+  const taggedTab=key('Tagged replay',()=>setTab('tagged'))
+  tabs.append(replayTab,patternTab,taggedTab)
   const body = el('div','','cl-scroll')
   const replayPanel = el('section','','cl-replay')
   const patternPanel = el('section','','cl-pattern')
-  body.append(replayPanel,patternPanel)
+  const taggedPanel=el('section','','cl-tagged')
+  body.append(replayPanel,patternPanel,taggedPanel)
   dialog.append(head,tabs,body)
   document.body.append(dialog)
 
@@ -166,34 +188,51 @@ export function openChartLab(onClose?: () => void): void {
   markets.append(el('span','Asset pair'),market,quote)
   const frames = el('div','','cl-frames')
   frames.setAttribute('role','group')
-  frames.setAttribute('aria-label','Candle timeframe')
-  const frameKeys = allChartFrames.map(f=>{
-    const b = key(frameLabel(f),()=>{ frame=f; period=''; range.value=''; offset=0; selected=null; draw() })
-    b.title = f === 10080 ? 'One week per candle, starting Monday UTC' : f < 60 ? f+' minutes per candle' : f === 1440 ? 'One UTC day per candle' : f/60+' hours per candle'
+  frames.setAttribute('aria-label','Candle timeframes and YTD range')
+  const selectFrame=(nextFrame: ChartFrame)=>{
+    frame=nextFrame;period='';range.value='';offset=0;selected=null;visibleCount=13;draw()
+  }
+  const frameKeys = primaryChartFrames.map(f=>{
+    const name=f===1440?'1D':f===10080?'1W':frameLabel(f)
+    const b = key(name,()=>selectFrame(f))
+    b.title = f === monthFrame ? 'One calendar month per candle (UTC)' : f === 10080 ? 'One week per candle, starting Monday UTC'
+      : f < 60 ? f+' minutes per candle' : f === 1440 ? 'One UTC day per candle' : f/60+' hours per candle'
     frames.append(b)
     return b
   })
+  const ytd=key('YTD',()=>{
+    range.value='YTD';applyRange()
+  })
+  ytd.title='Date range: from January 1 of the replay year, using weekly candles'
+  frames.append(ytd)
 
-  const settings=el('div','','cl-view-settings'), rangeBox=el('label'),range=el('select')
+  const settings=el('div','','cl-view-settings'),rangeBox=el('label'),range=el('select')
   range.setAttribute('aria-label','Chart date range')
-  range.add(new Option('Latest candles',''))
+  range.add(new Option('Latest',''))
   for (const [name] of rangePresets) range.add(new Option(name,name))
   rangeBox.append(el('span','Date range'),range)
-  range.onchange=()=>{
+  const applyRange=()=>{
     period=range.value as Period|''
     if (period) frame=rangePresets.find(p=>p[0]===period)![1]
     offset=0;selected=null
-    const available=aggregate(frame,through()).filter(b=>!period||b.end>periodStart(period,through())).length
+    const cutoff=period?periodStart(period,through()):-Infinity
+    const available=aggregate(frame,through()).filter(b=>b.end>cutoff).length
     visibleCount=period ? Math.max(1,available) : 13
     draw()
   }
+  range.onchange=applyRange
   const viewTools=el('div','','cl-view-tools')
   const wider=ico(key('−',()=>setZoom(false),'cl-square'),'Zoom out: more candles')
   const nearer=ico(key('+',()=>setZoom(true),'cl-square'),'Zoom in: larger candles')
   const earlier=ico(key('←',()=>pan(1),'cl-square'),'Pan to earlier candles')
   const later=ico(key('→',()=>pan(-1),'cl-square'),'Pan to later candles')
-  viewTools.append(wider,nearer,earlier,later)
-  settings.append(rangeBox,viewTools)
+  let showVolume=false
+  const volumeToggle=key('Volume',()=>{showVolume=!showVolume;draw()})
+  volumeToggle.setAttribute('aria-label','Show volume bars')
+  viewTools.append(wider,nearer,earlier,later,volumeToggle)
+  const extraInterval=disclosure('More chart controls',key('30m',()=>selectFrame(30)))
+  const extraFrame=extraInterval.querySelector('button')!
+  settings.append(viewTools)
   const viewportReadout=el('p','','cl-window'),patternReadout=el('p','','cl-shape')
   const setZoom=(inward:boolean)=>{
     const sizes=inward ? [...zoomCounts].reverse() : [...zoomCounts]
@@ -206,6 +245,41 @@ export function openChartLab(onClose?: () => void): void {
   }
   const pan=(direction:number)=>{offset+=direction*Math.max(1,Math.floor(visibleCount*.7)); selected=null; draw()}
   const figure = el('div','','cl-chart')
+  // A stationary tap still inspects a candle. Horizontal drags pan; a two-finger
+  // pinch changes visible density. Vertical one-finger motion remains page scroll.
+  const fingers = new Map<number,{x:number;y:number}>()
+  let chartDrag: {x:number;y:number} | null=null, pinchBaseline=0, pinchRatio=1, suppressTapUntil=0
+  const spread=()=>{
+    const [a,b]=[...fingers.values()]
+    return a&&b?Math.hypot(a.x-b.x,a.y-b.y):0
+  }
+  figure.addEventListener('pointerdown',e=>{
+    if (e.pointerType==='mouse'&&e.button!==0)return
+    const point={x:e.clientX,y:e.clientY}
+    fingers.set(e.pointerId,point)
+    if(fingers.size===1){chartDrag=point;pinchBaseline=0;pinchRatio=1}
+    else if(fingers.size===2){pinchBaseline=spread();chartDrag=null}
+  })
+  figure.addEventListener('pointermove',e=>{
+    if(!fingers.has(e.pointerId))return
+    fingers.set(e.pointerId,{x:e.clientX,y:e.clientY})
+    if(pinchBaseline>0&&fingers.size===2)pinchRatio=spread()/pinchBaseline
+  })
+  figure.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){fingers.delete(e.pointerId);chartDrag=null}})
+  figure.addEventListener('pointercancel',e=>{fingers.delete(e.pointerId);chartDrag=null;pinchBaseline=0;pinchRatio=1})
+  figure.addEventListener('pointerup',e=>{
+    if(!fingers.has(e.pointerId))return
+    fingers.delete(e.pointerId)
+    if(pinchBaseline){
+      if (pinchRatio>=1.22 || pinchRatio<=.82) { suppressTapUntil=performance.now()+400;setZoom(pinchRatio>1) }
+      pinchBaseline=0;pinchRatio=1;chartDrag=null
+    } else if(chartDrag){
+      const dx=e.clientX-chartDrag.x, dy=e.clientY-chartDrag.y
+      chartDrag=null
+      if(Math.abs(dx)>28&&Math.abs(dx)>Math.abs(dy)*1.4){suppressTapUntil=performance.now()+400;pan(dx>0?1:-1)}
+    }
+  })
+  const widthFor=(chart: HTMLElement)=>Math.max(270,Math.min(740,chart.clientWidth||360))
   const values = el('div','','cl-values')
   const inspect = el('div','','cl-inspect')
   const prev = ico(key('‹',()=>browse(-1),'cl-square'),'Inspect previous candle')
@@ -234,8 +308,13 @@ export function openChartLab(onClose?: () => void): void {
     el('p','OHLC alone does not tell you whether high or low came first. Here, each revealed trade is a separate timestamped observation in a sample tape. Between observations nothing is assumed.'),
     el('p','Volume here is the sum of sample trade quantities in the pair’s base asset, not the number of trades and not exchange volume.'))
   const secondary=chartContext(through)
-  replayPanel.append(el('p','Synthetic prices and volume · UTC · No trades placed','cl-source'),markets,settings,frames,
-    controls,replayHead,figure,viewportReadout,inspect,patternReadout,values,trades,topdown,explain,secondary.shell)
+  const pickerPair=el('div','','cl-picker-pair')
+  pickerPair.append(markets,rangeBox)
+  const tryTag=key('See a tagged example',()=>setTab('tagged'),'cl-example-link')
+  const navigation=el('div','','cl-navigation')
+  navigation.append(settings)
+  replayPanel.append(el('p','Synthetic prices and volume · UTC · No trades placed','cl-source'),pickerPair,frames,
+    inspect,values,figure,viewportReadout,navigation,controls,replayHead,patternReadout,tryTag,extraInterval,trades,topdown,explain,secondary.shell)
 
   function reset() {
     pause()
@@ -289,6 +368,7 @@ export function openChartLab(onClose?: () => void): void {
   function draw() {
     const t=through()
     secondary.refresh()
+    volumeToggle.setAttribute('aria-pressed',String(showVolume))
     const rows=aggregate(frame,t)
     const cutoff=period ? periodStart(period,t) : -Infinity
     availableRows=rows.filter(row=>row.end>cutoff)
@@ -300,7 +380,9 @@ export function openChartLab(onClose?: () => void): void {
     later.disabled=offset===0
     const focus=(selected === null ? null : visible.find(c=>c.start===selected)) ?? visible[visible.length-1]
     const i=visible.indexOf(focus)
-    frameKeys.forEach((b,j)=>b.setAttribute('aria-pressed',String(allChartFrames[j]===frame)))
+    frameKeys.forEach((b,j)=>b.setAttribute('aria-pressed',String(period!=='YTD'&&primaryChartFrames[j]===frame)))
+    ytd.setAttribute('aria-pressed',String(period==='YTD'))
+    extraFrame.setAttribute('aria-pressed',String(frame===30))
     quote.textContent=pair.quote+' per '+pair.base
     const markers=new Map<number,string>()
     let lastMark=-1000
@@ -308,25 +390,31 @@ export function openChartLab(onClose?: () => void): void {
       const mark=patternAt(rows,rows.indexOf(bar))
       if (mark && j-lastMark>=Math.max(4,visible.length/4)) { markers.set(bar.start,mark.label);lastMark=j }
     }
-    const graph=plot(visible,focus,frame,false,markers)
-    viewportReadout.textContent=visible.length+' candles · '+frameLabel(frame)+' each · '+tapeTime(visible[0].start)+' to '+tapeTime(Math.min(t,visible.at(-1)!.end))+' UTC'
+    const pickedPattern=patternAt(rows,rows.indexOf(focus))
+    if(pickedPattern)markers.set(focus.start,pickedPattern.label)
+    const graph=plot(visible,focus,frame,{width:widthFor(figure),volume:showVolume,markers,rangeStart:cutoff})
+    tryTag.hidden=!!pickedPattern
+    viewportReadout.textContent=(period==='YTD'?'YTD from 1 Jan '+new Date(t*1000).getUTCFullYear()+' · ':'')+visible.length+' candles · '+frameLabel(frame)+' each · '+tapeTime(Math.max(cutoff,visible[0].start))+' to '+tapeTime(Math.min(t,visible.at(-1)!.end))+' UTC'
     const shape=describeCandle(focus), signal=patternAt(rows,rows.indexOf(focus))
     patternReadout.replaceChildren(el('strong',(focus.complete?'':'Forming · ')+shape.label),document.createTextNode(' · '+shape.why))
     if (signal) patternReadout.append(el('span','Pattern: '+signal.label+'. '+signal.why))
     if (!focus.complete) patternReadout.append(el('span','Pattern labels wait for the candle to close.'))
-    graph.addEventListener('click',e=>{
-      const target=e.target instanceof Element ? e.target.closest('[data-candle]') : null
-      const pick=target ? visible[Number(target.getAttribute('data-candle'))] : null
-      if (pick) { selected=pick.start; draw() }
-    })
+    const pickAt=(e: Event)=>{
+      const target=e.target instanceof Element?e.target.closest('[data-candle]'):null
+      const pick=target?visible[Number(target.getAttribute('data-candle'))]:null
+      if(pick&&selected!==pick.start){selected=pick.start;draw()}
+    }
+    graph.addEventListener('click',e=>{if(performance.now()>=suppressTapUntil)pickAt(e)})
+    graph.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&e.buttons===0)pickAt(e)})
     const legend=el('div','','cl-legend')
-    legend.append(el('span','Hollow ↑ Up close'),el('span','Solid ↓ Down close'),el('span','Sample volume'),el('span','◆ Pattern · tap to inspect'))
+    legend.append(el('span','↑ Up close'),el('span','↓ Down close'),el('span','Tap or point to inspect'))
+    if(showVolume)legend.append(el('span','Sample volume'))
     figure.replaceChildren(graph,legend)
     prev.disabled=i<=0
     next.disabled=i>=visible.length-1
     const during = focus.complete ? 'Closed' : 'Forming'
     candleLabel.replaceChildren(el('strong',(frame>=1440?day(focus.start):tapeTime(focus.start))+' UTC'),
-      el('small',during+' · '+describe(focus)))
+      el('small',during+' · '+describe(focus)+' · '+shape.label))
     const value=cards([['Open',px(focus.open)],['High',px(focus.high)],['Low',px(focus.low)],['Close',px(focus.close)]])
     const volume=el('p',vol(focus.milliVolume)+' '+pair.base+' sample volume · '+focus.samples+' observed '+(focus.samples===1?'trade':'trades'))
     values.replaceChildren(value,volume)
@@ -361,7 +449,7 @@ export function openChartLab(onClose?: () => void): void {
     patternPanel.replaceChildren(el('p','Illustrated examples · '+(caseIndex+1)+' of '+candlePatterns.length,'cl-label'),
       el('h3',p.question),el('p','Read the shape, not a signal. These examples use fictional prices.'))
     const board=el('div','','cl-chart')
-    board.append(plot(rows,null,5,true))
+    board.append(plot(rows,null,5,{samplePattern:true}))
     patternPanel.append(board)
     const table=el('table','','cl-pattern-values'), caption=el('caption','Example candles · prices'), header=el('tr')
     for (const name of ['Bar','Open','High','Low','Close']) header.append(el('th',name))
@@ -405,23 +493,70 @@ export function openChartLab(onClose?: () => void): void {
     patternPanel.append(choices,feedback,nav)
   }
 
-  function setTab(showPatterns: boolean) {
-    if (showPatterns) pause()
-    patternPanel.hidden=!showPatterns
-    replayPanel.hidden=showPatterns
-    replayTab.setAttribute('aria-pressed',String(!showPatterns))
-    patternTab.setAttribute('aria-pressed',String(showPatterns))
+  const taggedChart=el('div','','cl-chart')
+  const taggedStatus=el('p','','cl-shape');taggedStatus.setAttribute('role','status')
+  const taggedValues=el('div','','cl-values')
+  const tagControls=el('div','','cl-tag-controls')
+  let tagStep=taggedSteps.length-1, tagSelected:number|null=null
+  const tagRestart=key('Replay example',()=>{tagStep=0;tagSelected=null;paintTagged()})
+  const tagNext=key('Next step',()=>{if(tagStep<taggedSteps.length-1){tagStep++;tagSelected=null;paintTagged()}})
+  tagControls.append(tagRestart,tagNext)
+  taggedPanel.append(el('p','Tagged example · independent synthetic tape','cl-source'),taggedChart,taggedValues,taggedStatus,tagControls)
+
+  function paintTagged(){
+    const elapsed=taggedSteps[tagStep]!,through=taggedStart+elapsed
+    const observed=taggedTrades.filter(x=>elapsed%300===0?x.t<through:x.t<=through)
+    const rows=chartCandles(observed,5,through)
+    const last=rows.at(-1)!, focus=rows.find(x=>x.start===tagSelected)??last
+    const shape=describeCandle(focus),mark=patternAt(rows,rows.length-1)
+    const graph=plot(rows,focus,5,{width:widthFor(taggedChart),markers:mark ? new Map([[last.start,mark.label]]) : undefined})
+    graph.addEventListener('click',e=>{
+      const hit=e.target instanceof Element?e.target.closest('[data-candle]'):null
+      const row=hit?rows[Number(hit.getAttribute('data-candle'))]:null
+      if(row){tagSelected=row.start;paintTagged()}
+    })
+    taggedChart.replaceChildren(graph)
+    taggedValues.replaceChildren(cards([['Open',px(focus.open)],['High',px(focus.high)],['Low',px(focus.low)],['Close',px(focus.close)]], 'cl-oh'))
+    taggedStatus.replaceChildren(el('strong',(focus.complete?'Closed':'Forming')+' · '+shape.label),document.createTextNode(' · '+shape.why))
+    if(mark)taggedStatus.append(el('span',mark.label+' · '+mark.why))
+    else taggedStatus.append(el('span',tagStep===2?'The last candle is forming. Close it before confirming a pattern.':'Reveal the next candle to compare its body with the previous one.'))
+    tagNext.disabled=tagStep>=taggedSteps.length-1
+    tagNext.textContent=tagNext.disabled?'Example complete':tagStep===2?'Close example candle':'Reveal next candle'
+  }
+
+  let active:Tab='replay'
+  function setTab(tab: Tab) {
+    active=tab
+    if(tab!=='replay')pause()
+    replayPanel.hidden=tab!=='replay';patternPanel.hidden=tab!=='quiz';taggedPanel.hidden=tab!=='tagged'
+    replayTab.setAttribute('aria-pressed',String(tab==='replay'));patternTab.setAttribute('aria-pressed',String(tab==='quiz'));taggedTab.setAttribute('aria-pressed',String(tab==='tagged'))
+    if(tab==='tagged')paintTagged()
+    else if(tab==='replay'){figureWidth=widthFor(figure);draw()}
     body.scrollTop=0
   }
-  draw()
+  let figureWidth=0,taggedWidth=0,resizeFrame=0
+  const vv=new ResizeObserver(()=>{
+    if(resizeFrame)return
+    resizeFrame=requestAnimationFrame(()=>{
+      resizeFrame=0
+      if(!dialog.open)return
+      if(active==='replay'&&figureWidth!==widthFor(figure)){figureWidth=widthFor(figure);draw()}
+      if(active==='tagged'&&taggedWidth!==widthFor(taggedChart)){taggedWidth=widthFor(taggedChart);paintTagged()}
+    })
+  })
+  vv.observe(figure);vv.observe(taggedChart)
   pattern()
-  setTab(false)
+  if(initial){range.value=initial.period;applyRange()}
+  setTab('replay')
   dialog.onclose=()=>{
+    vv.disconnect()
+    cancelAnimationFrame(resizeFrame)
     pause()
     dialog.remove()
-    if (returnTo?.isConnected && !returnTo.closest('dialog:not([open])')) returnTo.focus({preventScroll:true})
+    if(returnTo?.isConnected&&!returnTo.closest('dialog:not([open])'))returnTo.focus({preventScroll:true})
     onClose?.()
   }
   dialog.showModal()
   close.focus({preventScroll:true})
+  if(initial?.period==='YTD') frames.scrollLeft=frames.scrollWidth
 }

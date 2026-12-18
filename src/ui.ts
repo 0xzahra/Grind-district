@@ -1390,6 +1390,21 @@ export function mountUi(
       else cams.append(para('Photos and videos are saved to My Gallery (the picture key beside the menu), ready to post.', 'muted'))
       wrap.append(cams)
     }
+    const practice = document.createElement('section'); practice.className = 'gadget-card'
+    const practiceActions = document.createElement('div'); practiceActions.className = 'gadget-acts'
+    const launch = button('Try cold wallet', 'ghost', async () => {
+      if (launch.disabled) return
+      launch.disabled = true
+      try {
+        const { openColdWalletTraining } = await import('./playgroundWorkspaces.ts')
+        if (launch.isConnected) openColdWalletTraining(() => { if (launch.isConnected) launch.focus() })
+      } catch { finish('Training did not open. Try again.') }
+      finally { launch.disabled = false }
+    })
+    practiceActions.append(launch)
+    practice.append(para('Grind Key · training device', 'kicker'),
+      para('Inspect a sample kit and review a request offline. Free practice, not a gadget purchase or wallet connection.', 'muted'), practiceActions)
+    wrap.append(practice)
     // Each product keeps its own actions. Split the catalogue into shelves so the
     // desktop panel can browse side by side while the phone keeps a single column.
     const drones = document.createElement('div'); drones.className = 'gadget-shelf'
