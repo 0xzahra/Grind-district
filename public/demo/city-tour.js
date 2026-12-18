@@ -21,7 +21,7 @@ function startReplay(root) {
       'Pick your age group in the game. This replay follows the full city. Younger players start in Junior or Teen Campus.',
       'The age picker offers Junior Campus, Teen Campus and the full city.'],
     ['walk', [258,712,116,116], 'Walk', 'Find Campus',
-      'Follow the gold beam or tap Go on the first-lesson prompt. Drag the stick to walk and swipe elsewhere to turn.',
+      'Follow the gold beam to Campus or tap Lessons beside the online count. Drag the stick to walk and swipe elsewhere to turn.',
       'A player faces Grind Ring and the gold Campus beam in the 3D plaza.'],
     ['lesson', [21,686,348,44], 'Zahra', 'Learn it',
       'Start with “What the internet is.” Watch a short clip and put the idea to work in a decision.',

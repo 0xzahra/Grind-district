@@ -1,5 +1,5 @@
 /* Keep both keys in normal flex flow instead of guessing how wide a translated
-   count will be. The goal below still routes walkers to the mentor. */
+   count will be. */
 #city-status-row {
   position:fixed; z-index:6; inset-block-start:max(14px,env(safe-area-inset-top));
   right:max(14px,env(safe-area-inset-right)); display:flex; align-items:center;
@@ -21,6 +21,5 @@ html[data-ui='light'] #city-status-row #featured-lesson { color:#0d3d27; backgro
 html.title-on #city-status-row, body:not(.rail-shut) #city-status-row,
 body:is(.sheet-open,.cc-sheet-on,.selfie-mode,.drone-mode,.glass-mode,.riding,.cab-ride,.mentor-on) #city-status-row,
 body:has(#city-guide:not([hidden])) #city-status-row #featured-lesson,
-body:has(#goal.seeking-first-proof) #city-status-row #featured-lesson,
 body.online-open #city-status-row #featured-lesson { display:none!important; }
 @media (max-width:340px) { #city-status-row {gap:4px;} #city-status-row #featured-lesson {padding-inline:8px;} }

@@ -172,7 +172,7 @@ export const HE: Record<string, string> = {
   'Welcome tour · 2 of 3': 'סיור פתיחה · 2 מתוך 3',
   'Welcome tour · 3 of 3': 'סיור פתיחה · 3 מתוך 3',
   'Welcome to Grind District! I’m Zahra. Here you learn Web3 by doing it: pass a one-minute lesson and it goes on your CV with a certificate. No real money involved.': 'ברוכים הבאים ל־Grind District! אני זהרה. כאן לומדים Web3 תוך כדי עשייה: עוברים שיעור של דקה, והוא נכנס לקורות החיים שלכם עם תעודה. רק כסף לתרגול.',
-  'Walk with the joystick, or W A S D on a computer. Drag to look around. The gold Next step button always shows what to do next.': 'הולכים עם הג׳ויסטיק, או עם W A S D במחשב. גוררים כדי להסתכל מסביב. הכפתור הזהוב „הצעד הבא“ תמיד מראה מה לעשות עכשיו.',
+  'Walk with the joystick, or W A S D on a computer. Drag to look around.': 'הולכים עם הג׳ויסטיק, או עם W A S D במחשב. גוררים כדי להסתכל מסביב.',
   'Your first lesson is with me at Campus, just north of here. One rule in this city: never share your seed phrase. Ready?': 'השיעור הראשון שלכם הוא איתי בקמפוס, ממש צפונית לכאן. כלל אחד בעיר הזאת: לעולם אל תשתפו את מילות השחזור (seed phrase) שלכם. מוכנים?',
   'Hi, I’m Zahra! This is Campus, where you learn Web3 one short lesson at a time. Each one takes a minute, and passing it puts it on your CV with a certificate. Shall we do your first one now?': 'היי, אני זהרה! זה הקמפוס, כאן לומדים Web3 שיעור קצר אחד בכל פעם. כל שיעור לוקח דקה, ומי שעובר אותו מקבל אותו בקורות החיים עם תעודה. נעשה עכשיו את השיעור הראשון שלכם?',
   'Hi again! You’ve done every lesson I teach out here. Campus has the rest, and Learn has your next move. Want the tour again?': 'היי שוב! סיימתם את כל השיעורים שאני מלמדת כאן בחוץ. בקמפוס מחכה כל השאר, וב״ללמוד״ מחכה הצעד הבא שלכם. רוצים את הסיור שוב?',

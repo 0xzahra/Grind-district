@@ -182,6 +182,24 @@ html body #sheet .profile-folio .folio-disclaimer { margin: 13px 0 0 !important;
 html body #sheet .sheet-card.player-profile.profile-folio :is(summary,button,a):focus-visible {
   outline: 2px solid var(--folio-gold) !important; outline-offset: -2px;
 }
+/* Cards and invites are separate disclosures; keep the card actions usable on narrow phones. */
+.profile-folio .profile-card-list { display: grid; gap: 12px; min-width: 0; }
+.profile-folio .profile-card-list .share-item { min-width: 0; }
+.profile-folio .profile-card-list .share-item > h4 { margin: 0; color: var(--folio-ink); font: 660 15px/1.3 var(--sys); }
+.profile-folio .profile-card-list .share-item > small { color: var(--folio-muted); opacity: 1; }
+.profile-folio .profile-card-list :is(.pcard-row, .journal-slot, .pcard) { min-width: 0; }
+.profile-folio .profile-card-list .pcard-row,
+.profile-folio .profile-invitation .share-acts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html body #sheet .profile-folio :is(.profile-card-list, .profile-invitation) button {
+  min-width: 0; min-height: 44px !important; white-space: normal; text-wrap: balance;
+}
+.profile-folio .profile-card-list > details { margin: 0; }
+.profile-folio .profile-card-list > details > summary { display: flex; align-items: center; min-height: 44px; }
+.profile-folio .profile-invitation [role='status']:empty { margin: 0 !important; }
+@media (max-width: 345px) {
+  .profile-folio .profile-invitation { padding: 10px; }
+  .profile-folio .profile-card-list .pcard-row { gap: 6px; }
+}
 @media (hover:hover) {
   .profile-folio .pfold-head:hover { background: var(--folio-hover); }
 }

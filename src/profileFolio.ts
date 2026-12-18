@@ -6,6 +6,7 @@ const paths = {
   persona: 'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 6 0 0 1 16 0',
   activity: 'M3 20v-6m5 6V9m5 11V5m5 15V2',
   books: 'M2 5c4-2 7-2 10 1 3-3 6-3 10-1v15c-4-2-7-2-10 0-3-2-6-2-10 0z M12 6v14',
+  cards: 'M3 5h18v14H3z M3 16l5-5 4 4 3-3 6 6 M15.5 8h1',
   share: 'M12 5H4v15h15v-8 M13 4h7v7 M20 4l-9 9',
   wallet: 'M4 4h13v4 M4 8h16v12H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2 M20 12h-6a2 2 0 0 0 0 4h6',
   rank: 'M12 2l10 10-10 10L2 12z M12 8l4 4-4 4-4-4z',
@@ -91,7 +92,7 @@ export function profileDisclosure(key: Section, label: string, open: boolean, ..
   const d = element('details', 'pfold')
   d.dataset.profileSection = key
   // Retain the existing UI preference. No identity, lesson answers or reward data are written here.
-  const pref = 'gd.pfold.' + label
+  const pref = 'gd.pfold.' + (key === 'share' ? 'Invite and share' : label)
   try {
     const v = localStorage.getItem(pref)
     d.open = v === null ? open : v === '1'

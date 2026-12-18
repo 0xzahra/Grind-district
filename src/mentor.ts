@@ -66,7 +66,7 @@ export function createMentorCard(hooks: MentorHooks) {
   let faceUrl: string | null | undefined
   const close = () => { open = false; root.hidden = true; root.replaceChildren(); document.body.classList.remove('mentor-on') }
   // X means "not now": once the player closes Zahra, she does not pop up again by herself this visit (no tour
-  // straight after, no card each time they pass Campus). Tapping her, or the Next step, still brings her.
+  // straight after, no card each time they pass Campus). Tapping her still brings her.
   let dismissed = false
   const dismiss = () => { dismissed = true; close() }
   const shell = (step: string, total: number, at: number) => {
@@ -97,7 +97,7 @@ export function createMentorCard(hooks: MentorHooks) {
     root.hidden = false
     document.body.classList.add('mentor-on')
     let lit: Element | null = null
-    const light = (sel?: string) => { lit?.classList.remove('tour-spot'); lit = sel ? document.querySelector(sel) : null; lit?.classList.add('tour-spot'); if (sel === '#goal') lit?.classList.remove('folded') }
+    const light = (sel?: string) => { lit?.classList.remove('tour-spot'); lit = sel ? document.querySelector(sel) : null; lit?.classList.add('tour-spot') }
     // Seen only once the player finishes or skips it (a tour cut short by a reload shows again next time).
     // The tour moves on by itself (owner, 3 Dec: the card stayed up too long): each step stays for its reading time,
     // the last one closes itself, and walking off (keys or joystick) after the first step ends it too.
@@ -164,6 +164,6 @@ export function createMentorCard(hooks: MentorHooks) {
     root.replaceChildren(head, h('p', 'mentor-say', due ? (fresh ? LINES.helloNew : LINES.hello) : LINES.helloDone), nav)
     ;(nav.lastElementChild as HTMLButtonElement | null)?.focus({ preventScroll: true })
   }
-  // Asking for her (Learn, the Next step) clears "not now": the lesson opens when the player reaches Campus.
+  // Asking for her at Campus clears "not now": the lesson opens when the player reaches Campus.
   return { start, tour, hello, close, isOpen: () => open, dismissed: () => dismissed, undismiss: () => { dismissed = false } }
 }

@@ -20,7 +20,7 @@ Captured in guest sessions on 18 December 2026. The harbour shortcut takes you t
 
 - **[Live city](https://www.grinddistrict.app/):** Work a shift by tapping the kitchen stations at McGrind, open Help beside the movement controls, or reach the harbour through Boutique → Liabilities → Ships and cruises. On desktop, Boutique and Messages use the wider layouts.
 - **[Test site](https://grind-district-git-lesson-art-zahra-projects.vercel.app/):** Take the first Campus lesson as a guest. Zahra reads the question and choices; the clip pauses for your answer. Finish the lesson to see a certificate on your local in-game CV. The English quiz audio covers 243 questions across 61 lessons.
-- **Also on test:** Try the candlestick chart and liquidity pool, wallet and NFT workspaces, token creation, transaction review, speaking rehearsals and private personal-brand exercises. Settings and Career → Passport show time played on this browser. Preview or download a “How my day went” card; sharing is your choice.
+- **Also on test:** Try the candlestick chart and liquidity pool, wallet and NFT workspaces, token creation, transaction review, speaking rehearsals and private personal-brand exercises. Settings and Career → Passport show time played on this browser. Open Profile → My cards to preview or download a “How my day went” card; sharing is your choice.
 - **Not shipped as full game features:** Full offline lesson listening and full-game VR/AR are [future roadmap items](docs/GDD.md#18-roadmap). An individual narrated lesson download is not an offline audio library. The seated VR city tour is a limited preview pilot.
 
 ### Consumer Apps — CoinGecko × Superteam Long Tail

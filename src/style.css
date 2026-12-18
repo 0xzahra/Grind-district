@@ -4201,6 +4201,55 @@ html[data-ui='light'] #gd-modal .mg-tab:not(.on), html[data-ui='light'] #gd-moda
 .shr-key.fc { background: #3b2a6b; border-color: rgba(160, 130, 255, 0.45); }
 .shr-note { margin: 0; font-size: 12.5px; line-height: 1.4; opacity: 0.7; text-align: center; }
 .shr-cap { margin: 0; max-height: 9.5em; overflow: auto; white-space: pre-line; font-size: 13px; line-height: 1.45; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); }
+/* The stats sheet defaults to light without overriding the game's other panels. */
+.shr-stats {
+  --ss-face: #15251e; --ss-ink: #f5f8f6; --ss-muted: #becdc4; --ss-line: #6c8075;
+  --ss-panel: #1e342a; --ss-main: #daeddf; --ss-main-ink: #103a25; --ss-focus: #85e4ab;
+  --ss-x: #10221a; --ss-fc: #2e254a; --ss-image: #0b1812;
+  box-sizing: border-box;
+  padding: max(8px, env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-right, 0px))
+    max(8px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
+}
+.shr-stats[data-share-theme='light'] {
+  --ss-face: #fdfefc; --ss-ink: #142a1f; --ss-muted: #45594f; --ss-line: #899d91;
+  --ss-panel: #edf3ee; --ss-main: #105b39; --ss-main-ink: #ffffff; --ss-focus: #006a3e;
+  --ss-x: #ffffff; --ss-fc: #ede7f8; --ss-image: #eaf2ec;
+  background: rgba(17, 31, 24, 0.46);
+}
+.shr-stats .shr-card {
+  box-sizing: border-box; width: min(440px, 100%); min-width: 0; max-height: 100%; min-height: 0;
+  display: block; overflow-x: hidden; overscroll-behavior: contain;
+  padding: 0 clamp(10px, 4vw, 18px) 16px; border-color: var(--ss-line); border-radius: 20px;
+  background: var(--ss-face); color: var(--ss-ink);
+}
+.shr-stats .shr-head {
+  position: sticky; top: 0; z-index: 1; margin-bottom: 6px; min-height: 58px;
+  background: var(--ss-face); border-bottom: 1px solid var(--ss-line);
+}
+.shr-stats .shr-head strong { font-size: clamp(17px, 4.6vw, 20px); line-height: 1.2; }
+.shr-stats .shr-x {
+  display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0;
+  border-color: var(--ss-line); background: var(--ss-panel); color: var(--ss-ink);
+}
+.shr-stats .shr-pic {
+  width: 100%; max-height: none; height: auto; aspect-ratio: 4 / 5; margin: 10px 0 12px;
+  box-sizing: border-box; border: 1px solid var(--ss-line); background: var(--ss-image); box-shadow: none;
+}
+.shr-stats .shr-keys { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.shr-stats .shr-key {
+  min-width: 0; min-height: 44px; padding: 8px 6px; border-radius: 11px;
+  border-color: var(--ss-line); background: var(--ss-panel); color: var(--ss-ink);
+  font-size: clamp(12px, 3.6vw, 14px); overflow-wrap: anywhere;
+}
+.shr-stats .shr-key.gold { background: var(--ss-main); border-color: var(--ss-main); color: var(--ss-main-ink); box-shadow: none; }
+.shr-stats .shr-key.x { background: var(--ss-x); }
+.shr-stats .shr-key.fc { background: var(--ss-fc); }
+.shr-stats button:focus-visible { outline: 2px solid var(--ss-focus); outline-offset: 2px; }
+.shr-stats .shr-cap {
+  margin: 12px 0 0; max-height: none; overflow: visible; overflow-wrap: anywhere;
+  border-color: var(--ss-line); background: var(--ss-panel); color: var(--ss-ink);
+}
+.shr-stats .shr-note { margin: 9px 1px 0; opacity: 1; color: var(--ss-muted); }
 #online-card .stat-players { margin-top: 10px; width: 100%; padding: 9px 12px; border-radius: 12px; border: 1px solid #04803f; background: var(--key-gold); box-shadow: var(--key-gold-sh); color: #032612; font: 700 13px/1.2 var(--sys); cursor: pointer; }
 html body .dance-fab { position: fixed; z-index: 60; right: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 200px); min-height: 40px; height: 40px; padding: 0 16px !important; width: auto !important; border-radius: 999px !important; border: 1px solid rgba(0, 0, 0, 0.7) !important; background: var(--key-dark) !important; box-shadow: var(--key-dark-sh) !important; color: #f0d59a !important; font: 700 14px/1 var(--sys); cursor: pointer; }
 html body .dance-fab[aria-pressed='true'] { background: #ff3dd6 !important; color: #fff !important; border-color: #b0168f !important; }

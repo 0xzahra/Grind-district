@@ -1599,6 +1599,13 @@
       "title": "Open your lesson from the city",
       "body": "Tap Lessons beside the city count to start the first Campus lesson or continue with an unlocked one. The walking route to Zahra is still there.",
       "push": false
+    },
+    {
+      "id": "u1218-profile-my-cards",
+      "date": "2026-12-18",
+      "title": "Find your pictures in My cards",
+      "body": "Open Profile → My cards to make a photo card or a day recap. Invite links and referral rewards stay under Invite friends.",
+      "push": false
     }
   ]
 }
