@@ -90,6 +90,13 @@ export function renderPassport(body: HTMLElement, go: (to: string) => void): voi
   const count = el('div', '', 'sp-count'); count.append(el('b', String(got)), el('small', `/${PATH_LESSONS.length}`))
   head.append(who, count)
   body.append(head, el('p', 'Every course you pass is stamped here, read from your save on this device. No wallet, no chain, nothing to sign.', 'cc-muted'))
+  const timeSlot = el('div')
+  body.append(timeSlot)
+  void import('./screenTimeView.ts').then(({ screenTimeBox }) => {
+    if (timeSlot.isConnected) timeSlot.replaceChildren(screenTimeBox())
+  }).catch(() => {
+    if (timeSlot.isConnected) timeSlot.textContent = 'Screen time unavailable. Reopen Passport to try again.'
+  })
   const groups = passportGroups(passed)
   if (!groups.length) body.append(el('p', 'No stamps yet. Pass a course on Campus to earn your first.', 'cc-muted'), btn('Walk to Campus to study in person', () => go('place:Campus')))
   for (const g of groups) {

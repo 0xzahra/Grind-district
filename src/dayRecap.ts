@@ -122,6 +122,13 @@ export function clearRecap(){
   epoch=recent=Date.now()
 }
 export function snapshot(){flush();const k=recapScope();return totals(k?read(k):fresh())}
+/** The standalone display reads committed totals without flushing, sharing, or updating the recorder. */
+export function readScreenTime(now = Date.now()): { today: number; week: number; all: number } | null {
+  const scope = recapScope()
+  if (!scope) return null
+  const { today, week, all } = totals(read(scope), now)
+  return { today, week, all }
+}
 export function timeLabel(ms:number){
   const min=Math.floor(ms/60_000);if(!min)return ms>0?'<1 min':'0 min'
   return min<60?min+' min':Math.floor(min/60)+' h'+(min%60?' '+min%60+' min':'')

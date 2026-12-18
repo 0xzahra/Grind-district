@@ -1,3 +1,4 @@
+import { screenTimeBox } from './screenTimeView.ts'
 import { runLab } from './practiceLab.ts'
 import './boutiqueDesktop.css'
 import { controlsSetting, setUiLight } from './playControls.ts'
@@ -1613,6 +1614,7 @@ export function mountUi(
     const body = stack(
       settingsRow('Theme', theme, 'quick'),
       settingsRow('Language', languagePicker(), 'quick'),
+      screenTimeBox(),
       settingsGroup('account', 'Account', [signedIn ? 'Signed in' : 'Guest'],
         identity, nameError, provider, accountRow,
         para('Sign-in stays until you sign out or delete the account. Reset only clears game progress.', 'muted'),
