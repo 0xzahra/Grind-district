@@ -117,6 +117,13 @@ export function recapHistory(now=Date.now()):DayRecapRecord[]{
   return Object.entries(b.days).flatMap(([day,d])=>day<=current&&d.ms+Object.values(d.counts).reduce((n,value)=>n+value,0)>0
     ? [{day,ms:d.ms,lessons:[...new Set(d.lessons??[])],counts:{...d.counts}}] : [])
 }
+/** The standalone display reads committed totals without flushing, sharing, or updating the recorder. */
+export function readScreenTime(now = Date.now()): { today: number; week: number; all: number } | null {
+  const scope = recapScope()
+  if (!scope) return null
+  const { today, week, all } = totals(read(scope), now)
+  return { today, week, all }
+}
 export function timeLabel(ms:number){
   const min=Math.floor(ms/60_000);if(!min)return ms>0?'<1 min':'0 min'
   return min<60?min+' min':Math.floor(min/60)+' h'+(min%60?' '+min%60+' min':'')

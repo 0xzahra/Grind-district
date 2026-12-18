@@ -1,6 +1,6 @@
 // Deterministic local browser clock/storage fixture, no network or user data.
 import assert from 'node:assert/strict'
-import {blankBook,addSpan,totals,timeLabel,beginRecap,snapshot,noteRecap,noteLesson,recapScope,recapRows,clearRecap} from '../src/dayRecap.ts'
+import {blankBook,addSpan,totals,timeLabel,beginRecap,snapshot,noteRecap,noteLesson,recapScope,recapRows,clearRecap,readScreenTime} from '../src/dayRecap.ts'
 const b=blankBook()
 const midnight=new Date(2026,11,21,0,0).getTime()
 addSpan(b,midnight-5e3,midnight+5e3)
@@ -28,9 +28,13 @@ assert.deepEqual(recapRows(snapshot()),['1 lesson completed','✓ What the inter
 assert.equal(recapRows(snapshot(),true).length,6)
 for(const practice of ['contracts','token','wallet','nfts','defi'])emit('gd:recap-practice',practice)
 emit('gd:recap-practice','untrusted handle');emit('gd:recap-practice',{message:'private text'});assert.equal(snapshot().counts.contracts,1);assert.equal(snapshot().counts.token,1);assert.equal(snapshot().counts.wallet,2);assert(!JSON.stringify(snapshot()).match(/untrusted|private text/))
+const screenBefore = [...storage]
+assert.deepEqual(readScreenTime(),{today:140000,week:140000,all:140000})
+assert.deepEqual([...storage],screenBefore,'read-only display never flushes the recorder')
 const stale=recapScope();owner='second';emit('gd-auth-changed')
+assert.deepEqual(readScreenTime(),{today:0,week:0,all:0},'new own scope cannot see previous time')
 noteRecap('purchase',stale);assert.equal(snapshot().all,0);assert.deepEqual(snapshot().counts,{})
 advance(10);assert.equal(snapshot().all,10000);clearRecap();assert.equal(snapshot().all,0)
-owner=null;assert.deepEqual(snapshot().counts,{})
+owner=null;assert.deepEqual(snapshot().counts,{});assert.equal(readScreenTime(),null,'no bound owner cannot read time')
 owner='first';assert.equal(snapshot().all,140000)
 console.log('PASS recap: midnight, Monday, overlapping tabs, sleep, idle, focus, reset, owner switching and private-by-default counts')

@@ -1,30 +1,7 @@
 import { recapScope, snapshot, timeLabel, recapRows } from './dayRecap.ts'
 import './dayRecap.css'
 const create=<K extends keyof HTMLElementTagNameMap>(tag:K, text='')=>{const x=document.createElement(tag);x.textContent=text;return x}
-class TimePanel extends HTMLElement {
-  private clock=0
-  connectedCallback(){
-    this.setAttribute('aria-label','Your screen time')
-    const metrics=create('div');this.replaceChildren(metrics)
-    const paint=()=>{const s=snapshot()
-      const head=create('strong','Screen time'), list=create('dl')
-      for(const [label,value] of [['Today',s.today],['This week',s.week],['All time',s.all]] as const){const cell=create('div');cell.append(create('dt',label),create('dd',timeLabel(value)));list.append(cell)}
-      metrics.replaceChildren(head,list,create('small','Active play on this browser since tracking began. Pauses when you leave or go idle. Weeks start Monday.'))
-    }
-    paint(); this.clock=window.setInterval(paint,15_000)
-    if(this.hasAttribute('recap')){
-      const action=create('button','Make today’s recap');action.type='button';action.className='cr-btn'
-      const feedback=create('small');feedback.setAttribute('role','status')
-      action.onclick=()=>{
-        const block=makeRecapView({para:(t,cl)=>{const p=create('p',t);p.className=cl??'';return p},button:(t,cl,fn)=>{const b=create('button',t);b.type='button';b.className=cl;b.onclick=fn;return b}},msg=>{feedback.textContent=msg})
-        action.replaceWith(block);this.append(feedback)
-      };this.append(action)
-    }
-  }
-  disconnectedCallback(){clearInterval(this.clock)}
-}
-if(!customElements.get('gd-own-time'))customElements.define('gd-own-time',TimePanel)
-export const screenTimeBox=(recap=false)=>{const box=document.createElement('gd-own-time');if(recap)box.setAttribute('recap','');return box}
+export { screenTimeBox } from './screenTimeView.ts'
 
 const caption='How my day went in Grind District.'
 const url='https://www.grinddistrict.app/'
