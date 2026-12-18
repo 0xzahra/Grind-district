@@ -91,6 +91,24 @@ try {
     assert.equal(await ytd.getAttribute('aria-pressed'),'true')
     console.log('PASS Android-style one-finger horizontal swipe exposed and selected YTD',width)
   }
+  if(process.env.CHECK_CHART_METRICS==='1'){
+    const zoom=chart.getByRole('group',{name:'Chart zoom'})
+    const z=zoom.getByRole('button',{name:'Zoom in: larger candles',exact:true})
+    await z.tap()
+    assert.ok(await chart.locator('.cl-replay [data-candle]').count()<50)
+    await chart.getByRole('button',{name:'Market cap',exact:true}).tap()
+    await chart.getByRole('combobox',{name:'Asset pair'}).selectOption('BTC/USDT')
+    await chart.getByRole('combobox',{name:'Display currency'}).selectOption('usd')
+    assert.equal(await chart.getByRole('combobox',{name:'Chart date range'}).inputValue(),'YTD')
+    assert.match(await chart.locator('.cl-reading-unit').innerText(),/USD · fictional cap · UTC/)
+    assert.match(await chart.locator('.cl-measure-source').innerText(),/12,000,000 BTC.*0.998 USD/)
+    await chart.getByRole('button',{name:'Tagged replay',exact:true}).tap()
+    await chart.getByRole('combobox',{name:'Tagged pattern example'}).selectOption('3')
+    assert.equal(await chart.locator('[data-pattern-guide]').getAttribute('data-pattern-guide'),'Ascending triangle')
+    await chart.getByRole('button',{name:'Candle replay',exact:true}).tap()
+    assert.equal(await chart.getByRole('combobox',{name:'Chart date range'}).inputValue(),'YTD')
+    console.log('PASS visible Zoom, USD and fictional market cap, live formation markup and retained YTD',width)
+  }
   if(process.env.CHECK_MARKET_CYCLE==='1'){
     await button('Bull & bear cheat sheet').tap()
     const guide=chart.locator('.cl-cycle')

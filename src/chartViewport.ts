@@ -1,6 +1,7 @@
 // Date ranges choose a window; intervals choose a candle; zoom only changes
 // how many aggregated candles are visible. All boundaries use the tape's UTC.
 import type { ChartCandle, ChartFrame } from './chartLabData.ts'
+import { chartFormationAt, type FormationMark } from './chartFormations.ts'
 
 export const rangePresets = [
   ['15m',1], ['1h',5], ['4h',15], ['1d',60], ['4d',240],
@@ -30,15 +31,25 @@ export function sliceView(rows: ChartCandle[], count: number, fromLatest: number
   return { rows:rows.slice(Math.max(0,end-count),end), offset:rows.length-end }
 }
 
-type Mark = { label: string; why: string }
-// Closed candles only. An unfinished wick can still move; a shape isn't a signal.
-export function describeCandle(bar: ChartCandle): Mark {
+type Mark = {label:string;why:string;formation?:FormationMark}
+export function describeCandle(bar:ChartCandle,prior:readonly ChartCandle[]=[]):Mark{
   const spread=bar.high-bar.low, body=Math.abs(bar.close-bar.open)
-  if (!spread) return { label:'Flat candle',why:'All observed trades were at the same price.' }
-  if (body/spread<=.1) return { label:'Doji',why:'The body is at most one tenth of the high-to-low range.' }
-  const top=bar.high-Math.max(bar.open,bar.close), bottom=Math.min(bar.open,bar.close)-bar.low
-  if (bottom>=2*body&&top<=body*.5) return {label:'Long lower wick',why:'The lower wick is at least twice the body.'}
-  if (top>=2*body&&bottom<=body*.5) return {label:'Long upper wick',why:'The upper wick is at least twice the body.'}
+  if (!spread)return {label:'Flat candle',why:'All observed trades were at the same price.'}
+  const top=bar.high-Math.max(bar.open,bar.close),bottom=Math.min(bar.open,bar.close)-bar.low
+  if(body/spread<=.1){
+    if(bottom/spread>=.74&&top/spread<=.17)return {label:'Dragonfly doji',why:'Open and close nearly meet near the top, above a long lower wick.'}
+    if(top/spread>=.74&&bottom/spread<=.17)return {label:'Gravestone doji',why:'Open and close nearly meet near the bottom, below a long upper wick.'}
+    return {label:'Doji',why:'Open and close nearly meet. In this lab the body is at most a tenth of the range.'}
+  }
+  const [a,b,c]=prior.slice(-3).map(x=>x.complete?x.close:NaN)
+  const rose=a!==undefined&&b!==undefined&&c!==undefined&&a<b&&b<c
+  const fell=a!==undefined&&b!==undefined&&c!==undefined&&a>b&&b>c
+  if(bottom>=2*body&&top<=body*.5)return {
+    label:bar.complete&&fell?'Hammer':bar.complete&&rose?'Hanging man':'Long lower wick',
+    why:'The lower wick is at least twice the body. The same shape can follow a fall or a rise, so read the context first.'}
+  if(top>=2*body&&bottom<=body*.5)return {
+    label:bar.complete&&fell?'Inverted hammer':bar.complete&&rose?'Shooting star':'Long upper wick',
+    why:'The upper wick is at least twice the body. The same shape can follow a fall or a rise, so read the context first.'}
   if (body/spread>=.7) return {label:'Long body',why:'The body covers at least 70% of this candle’s range.'}
   return { label:'Mixed body and wicks',why:'The range extends beyond the distance from open to close.' }
 }
@@ -46,6 +57,8 @@ export function describeCandle(bar: ChartCandle): Mark {
 export function patternAt(rows: ChartCandle[], i: number): Mark | null {
   const cur=rows[i], prev=rows[i-1]
   if (!cur?.complete) return null
+  const formation=chartFormationAt(rows,i)
+  if(formation)return {label:formation.label,why:formation.why,formation}
   const past=rows.slice(Math.max(0,i-12),i)
   if (past.length>=6&&prev) {
     const ceiling=Math.max(...past.map(b=>b.high)),floor=Math.min(...past.map(b=>b.low))

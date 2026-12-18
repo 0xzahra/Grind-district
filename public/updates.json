@@ -1637,6 +1637,14 @@
       "body": "Open Bull & bear in Chart Lab to see how a rise, a fall and a possible recovery look on a practice chart. There are five more practice pairs, not live prices.",
       "go": "tool:chart-lab",
       "push": false
+    },
+    {
+      "id": "u1218-chart-price-market-cap",
+      "date": "2026-12-18",
+      "title": "Chart Lab: zoom, USD and market-cap practice",
+      "body": "Use the zoom buttons above the taller chart, switch between unit price and demo market cap, or step through a tagged pattern. The prices, supplies and conversion rates are fictional.",
+      "go": "tool:chart-lab",
+      "push": false
     }
   ]
 }

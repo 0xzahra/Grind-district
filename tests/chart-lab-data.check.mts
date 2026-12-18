@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict'
+import {measureFor,measureValue} from '../src/chartMeasures.ts'
+import {chartFormationAt,chartPracticeExamples,practiceExampleBars} from '../src/chartFormations.ts'
+import {describeCandle,patternAt} from '../src/chartViewport.ts'
 import {cycleCandles,cycleReadout,cycleTrades} from '../src/marketCycleData.ts'
 import {
   candlePatterns, chartCandles, chartFrames, chartPairs, classroomTape, exampleCandles,
@@ -87,4 +90,35 @@ for(const phase of [0,1,2,3] as const){
 const expansions=cycleReadout(1),contraction=cycleReadout(2),recovery=cycleReadout(3)
 assert.ok(expansions.first<expansions.last&&contraction.first>contraction.last&&recovery.first<recovery.last)
 assert.ok(recovery.high<expansions.high,'illustrates why a bounce is not proof of a new bull market')
+const usdt=chartPairs.find(p=>p.symbol==='BTC/USDT')!
+const usdc=chartPairs.find(p=>p.symbol==='SOL/USDC')!
+assert.equal(measureFor(usdt,'price','quote').rate,1)
+assert.equal(measureFor(usdt,'price','usd').scalar,.998)
+assert.equal(measureFor(usdc,'price','usd').scalar,1.002)
+assert.equal(measureFor(usdt,'cap','usd').scalar,12_000_000*.998)
+assert.equal(measureValue(42000,measureFor(usdt,'price','usd')),'41,916.00')
+assert.equal(measureFor(usdt,'cap','quote').supply,measureFor(chartPairs[0],'cap','quote').supply)
+for(const e of chartPracticeExamples){
+  const last=e.steps.length-1
+  const forming=practiceExampleBars(e,last-1)
+  assert.equal(forming.at(-1)?.complete,false)
+  assert.equal(patternAt(forming,forming.length-1),null)
+  const confirmed=practiceExampleBars(e,last)
+  assert.equal(patternAt(confirmed,confirmed.length-1)?.label,e.label)
+  if(e.formation){
+    const mark=chartFormationAt(confirmed,confirmed.length-1)
+    assert.equal(mark?.label,e.formation)
+    const fake=[...confirmed.slice(0,-1),{...confirmed.at(-1)!,close:confirmed.at(-2)!.close}]
+    assert.notEqual(chartFormationAt(fake,fake.length-1)?.label,e.formation)
+  }
+}
+const bare=(open:number,high:number,low:number,close:number,complete=true)=>
+  ({open,high,low,close,complete,start:0,end:300,milliVolume:123,samples:4})
+assert.equal(describeCandle(bare(100,101,88,100)).label,'Dragonfly doji')
+assert.equal(describeCandle(bare(100,112,99,100)).label,'Gravestone doji')
+const descending=[bare(111,115,110,113),bare(109,111,106,109),bare(106,108,101,104)]
+const wick=bare(101,104.2,90,104)
+assert.equal(describeCandle(wick,descending).label,'Hammer')
+assert.equal(describeCandle(wick,[...descending].reverse()).label,'Hanging man')
+assert.equal(describeCandle({...wick,complete:false},descending).label,'Long lower wick')
 console.log('Chart Lab: six exact UTC aggregations, pooled volume, arbitrary replay order, and sample patterns verified')
