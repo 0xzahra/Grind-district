@@ -5,6 +5,7 @@ import { SHOW_AIRPORT } from './metroRoute.ts'
 import { CAFE_NAME, QUEST_CAFE } from './cafeFlag.ts'
 import { t as translate } from './i18n.ts'
 import { nextMission } from './worlds.ts'
+import { mountFeaturedLesson } from './featuredLesson.ts'
 import { step as journeyStep } from './journey.ts'
 import { createDriveUi, nearestRoad, planRoute } from './drive.ts'
 import { talkGestures, sayLine } from './gestures.ts'
@@ -1849,6 +1850,7 @@ const apiAgents = createRemoteAgents(scene)
   const paintGoal = () => {
     const st = nextStep()
     goalGo = st.go
+    goal.classList.toggle('seeking-first-proof', st.go === 'panel:profile' || st.go.startsWith('cert:'))
     const first = st.go === 'mentor'
     const distance = first && !interiors.inside && !homes?.inside ? Math.round(Math.hypot(pos.x, pos.z + 40.4)) : 0
     const kick = first ? translate('Campus') + (distance > 4 ? ` · ${distance} m` : '') : 'Next step'
@@ -2211,7 +2213,8 @@ const apiAgents = createRemoteAgents(scene)
     if (event.key === 'Escape' && !onlineCard.hidden) { event.preventDefault(); closeOnlineCard() }
   })
   // The Online pill on the top bar (back by the owner's call, 3 Dec): a glowing green dot and one number.
-  document.body.append(onlineChip)
+  const refreshFeaturedLesson = mountFeaturedLesson(onlineChip)
+  onActivity((kind) => { if (kind === 'skill') refreshFeaturedLesson() })
   paintChip()
   // Today's count loads a little after the city opens, then every ten minutes.
   window.setTimeout(() => { void loadOnlineStats(); window.setInterval(() => { if (!document.hidden) void loadOnlineStats() }, 600_000) }, 6000)

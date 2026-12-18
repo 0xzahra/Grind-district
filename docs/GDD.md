@@ -663,3 +663,14 @@ Graduation Garden; Zahra's gestures while she talks; and tracking of where first
 <p align="center"><img src="../public/brand/logo-new.png" alt="Grind District" width="220"></p>
 
 **Chart and liquidity practice (preview candidate, December 18):** The Trading & DeFi Playground chart uses dated, synthetic observations with a replay clock, calendar-range presets, bar intervals, zoom/pan, and evidence-based labels on closed candles. Its venue comparison includes a separate add/swap/remove constant-product pool exercise; no city balance, account, certificate or blockchain is touched. See [Playground guide](playground-guide.md).
+
+The standalone Playground directory separates buying NFTs from creating a collection and separates token design from governance. Wallet and contract practice use only local fixtures. Spot, perps and P2P sit under Trading & DeFi; career planning stays with its lesson and Builder Hub. Optional exercises do not change certificate requirements.
+
+### Featured lesson and first-win measurement (preview)
+The 3D city pairs the existing online-count button with a single Lessons shortcut. A first-time full-city guest opens the internet lesson; returning players get their next unlocked Campus mission. The walking objective still leads to Zahra. A completed first lesson still leads to the earned certificate and CV before any other lesson prompt. No paid offer, notification broadcast or new analytics is enabled. See [the founder worksheet](founder-first-win.md) for the separate adult validation pilot and measurement gates.
+
+
+### Private daybook and screen time
+After entering the city, players can find active time for today, this week (Monday–Sunday), and all time in Settings or Career → Passport. The counters start on this browser; they are not historical account-wide analytics. Foreground interaction and visible, progressing lesson playback count. Backgrounding, sleep and two minutes of inactivity pause the clock. Guest and signed-in saves have separate totals.
+
+Career → Passport or Profile → Invite and share can generate “How my day went in Grind District,” an on-demand 1080×1350 picture. Only measured play, registered lessons and completed practice appear. Optional purchase and interaction counts never include amounts, account names, contacts or message content. Preview it before using the system share sheet or saving the picture for another app; nothing is posted automatically. Clearing this browser or resetting that save clears its record.

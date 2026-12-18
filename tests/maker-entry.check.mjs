@@ -37,14 +37,14 @@ try {
       const course=lab.getByRole('combobox',{name:'Choose a playground'})
       await course.selectOption('nfts')
       assert.equal(await balance(),'Practice wallet $17.25')
-      await lab.getByRole('button',{name:'Enter marketplace'}).tap()
+      await lab.getByRole('button',{name:'Open creator launchpad'}).tap()
       const marketplace=q('dialog.gd-marketplace[open]')
       await marketplace.waitFor()
       assert.ok(await marketplace.evaluate(n=>n.scrollWidth<=n.clientWidth+1))
       await p.keyboard.press('Escape')
       await marketplace.waitFor({state:'hidden'})
-      assert.ok(await lab.getByRole('button',{name:'Enter marketplace'}).evaluate(el=>document.activeElement===el))
-      await lab.getByRole('button',{name:'Enter marketplace'}).tap()
+      assert.ok(await lab.getByRole('button',{name:'Open creator launchpad'}).evaluate(el=>document.activeElement===el))
+      await lab.getByRole('button',{name:'Open creator launchpad'}).tap()
       const mpButton = name => marketplace.getByRole('button',{name,exact:true})
       for (const label of ['Sign up for practice','Fill a sample profile','Create practice profile']) await mpButton(label).tap()
       await marketplace.getByLabel('Collection name').fill('Kano in colour')
@@ -58,7 +58,7 @@ try {
       await lab.locator('.gd-maker-entry summary').tap()
       await lab.getByRole('button',{name:'Use a sample $20 budget'}).tap()
       assert.equal(await balance(),'Practice wallet $20.00')
-      for(const [key,label,start,end] of [['agents','Open agent studio','$20.00','$18.00'],['daos','Open token studio','$18.00','$15.00']]){
+      for(const [key,label,start,end] of [['agents','Open agent studio','$20.00','$18.00']]){
         await course.selectOption(key)
         assert.equal(await balance(),'Practice wallet '+start)
         const launch=lab.getByRole('button',{name:label})
@@ -80,6 +80,16 @@ try {
         await maker.waitFor({state:'hidden'})
         assert.equal(await balance(),'Practice wallet '+end)
       }
+      // Supply/allocation is now under token creation, not the DAO exercise.
+      await course.selectOption('token')
+      const studio=q('dialog.pws[open]'),studioButton=name=>studio.getByRole('button',{name,exact:true})
+      await studioButton('Practise supply and allocation').tap()
+      await studioButton('Use example').tap()
+      for(const action of ['Review token','Mint token · $3.00','Finish practice']) await studioButton(action).tap()
+      assert.match(await studio.innerText(),/Practice budget: \$15\.00/)
+      await studioButton('Close').click();await studio.waitFor({state:'detached'})
+      await course.selectOption('daos')
+      assert.equal(await lab.getByRole('button',{name:'Open token studio'}).count(),0)
       assert.equal(await p.evaluate(key=>JSON.parse(localStorage.getItem(key)).ledger,SAVE_KEY),17.25)
       // Existing city telemetry is intercepted; actual studio mutations must not emit any write.
       assert.deepEqual(seenWrites.filter(w=>!w.endsWith(' /api/track')),[])

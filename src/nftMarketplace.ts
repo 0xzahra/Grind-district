@@ -1,3 +1,4 @@
+import { noteRecap } from './dayRecap.ts'
 import { coachBar } from './coachBar.ts'
 import { areaCues } from './coachCues.ts'
 import { node } from './fieldExercise.ts'
@@ -65,14 +66,14 @@ export function openNftMarketplace(funds: MarketplaceFunds, onMint?: (receipt: M
   const dlg = node('dialog', '', 'gd-marketplace')
   dlg.lang = 'en'
   dlg.dir = 'ltr'
-  dlg.setAttribute('aria-label', 'Grind District Marketplace · Simulation')
+  dlg.setAttribute('aria-label', 'Creator launchpad · Simulation')
   dlg.onkeydown = event => event.stopPropagation()
   const header = node('div', '', 'mp-head')
   const wordmark = node('div')
   const balance = node('small')
-  wordmark.append(node('b', 'District Marketplace'), balance)
+  wordmark.append(node('b', 'District Creator Launchpad'), balance)
   const exit = key('×', () => dlg.close(), 'mp-close')
-  exit.setAttribute('aria-label', 'Close marketplace')
+  exit.setAttribute('aria-label', 'Close creator launchpad')
   header.append(wordmark, exit)
   const body = node('section', '', 'mp-body')
   const footer = node('footer')
@@ -345,6 +346,7 @@ export function openNftMarketplace(funds: MarketplaceFunds, onMint?: (receipt: M
           if (result !== 'ok') { error('This request was already handled. Check the lab wallet. No second mint was made.'); return }
           receipt = { receiptId, gas, balance: readBalance() }
           paint('Receipt')
+          noteRecap('nfts')
           onMint?.({ ...receipt })
         })
         function quote() {

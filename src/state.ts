@@ -1,3 +1,4 @@
+import { clearRecap, noteRecap, noteLesson } from './dayRecap.ts'
 import { validPractice, type Attempt } from '../api/_practice.ts'
 import { BOARD_NAME } from './cafeFlag.ts'
 import { attribution, track, trackFunnelOnce } from './track.ts'
@@ -85,6 +86,7 @@ function userId(): string {
     return 'guest-session'
   }
 }
+export const currentRecapPlayer = () => activeSlot && activeSlot === slotKey() ? activeSlot : null
 export function slotKey(): string {
   return `gd.save.${SLOT_VERSION}.${userId()}`
 }
@@ -302,6 +304,8 @@ export function addReputation(n: number, label: string, detail: string): void {
   emit()
 }
 function log(kind: Activity['kind'], label: string, detail: string): void {
+  if (kind === 'money' && /^Bought /.test(label)) noteRecap('purchase')
+  if (kind === 'trade') noteRecap(/^(Unstaked|Staked) /.test(label) ? 'defi' : 'risk')
   for (const fn of activityHooks) { try { fn(kind, label, detail) } catch { /* a listener never breaks the log */ } }
   save.activities.unshift({ id: makeId(), at: Date.now(), kind, label, detail })
   // Keep the newest 40, but never drop a paid unlock that ownership is read from (Free Will was lost after 40 more
@@ -626,6 +630,7 @@ export function submitCourse(id: SkillId, picks: number[], pay?: number, practic
   const first = !Object.values(save.skills).some((skill) => skill?.passed)
   save.skills[id] = { passed: true, tries }
   save.reputation += COURSE_REP
+  noteLesson(id)
   track('course_complete', { course: id, tries, first, cv: true })
   if (first) trackFunnelOnce('first_lesson', { course: id })
   if (first) trackFunnelOnce('first_course_complete', { course: id })
@@ -830,6 +835,7 @@ export function hearTalk(): { message: string; rankedUp?: RankId; already: boole
 export function readRobot(): { message: string; rankedUp?: RankId; already: boolean } {
   if (save.robotRead) return { already: true, message: 'Unit 4 stays labeled. That was the whole lesson.' }
   save.robotRead = true
+  noteRecap('metAgent')
   const bonus = markDaily(save, today(), 'visit')
   const rankedUp = gainXp(8 + bonus)
   log('skill', 'Read Unit 4’s label', 'Agents attach to robots and say so.')
@@ -917,6 +923,7 @@ export function sellChain(): { message: string; ok: boolean } {
 }
 
 export function resetProgress(): void {
+  clearRecap()
   const graphics = save.graphics
   const volume = save.volume
   const timeOfDay = save.timeOfDay

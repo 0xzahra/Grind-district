@@ -28,7 +28,7 @@ const cues = {
     safety: 'The seller showed you a token ID. What else would you ask to see?',
     compare: 'Compare showing the print with making copies. Does the same licence cover both?',
     retry: 'Check that the licence is in the plan, then revisit the edition count and budget.',
-    done: 'You budgeted for permission, not just prints. The Creator Marketplace is next if you want a dry run.',
+    done: 'You budgeted for permission, not just prints. The creator launchpad is next if you want a dry run.',
     passed: 'You planned a collection with the artist’s permission. Check your certificate next.',
   },
   daos: {

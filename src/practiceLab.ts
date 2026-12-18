@@ -2,6 +2,7 @@ import { brandPracticeEntry } from './brandPracticeEntry.ts'
 import { coachBar } from './coachBar.ts'
 import { practiceCue, type PracticeCuePhase } from './practiceCues.ts'
 import { addMakerEntry } from './makerEntry.ts'
+import { workspaceLabels, isWorkspace } from './playgroundWorkspaceData.ts'
 import { addTradingPracticeEntries } from './tradingPracticeEntry.ts'
 import { getSave } from './state.ts'
 import { makePracticeWallet, type PracticeWallet } from './practiceWallet.ts'
@@ -25,14 +26,14 @@ export const cases: Record<Practical, Case> = {
     done: 'You sized an order against a loss limit. Compare the fill price in Spot with a swap quote in DeFi.',
   },
   nfts: {
-    name: 'NFT & Creator Launchpad', brief: 'Prepare at least 4 prints for a digital exhibition. Each costs 3 credits. A licence for the artwork costs 5. Stay within 20 credits.',
+    name: 'Creator launchpad', brief: 'Prepare at least 4 prints for a digital exhibition. Each costs 3 credits. A licence for the artwork costs 5. Stay within 20 credits.',
     units: 'Editions', control: 'Obtain the artwork licence', metric: 'Cost in credits',
     maths: 'Budget = 3 × supply + licence. A token ID identifies an edition. Reproduction rights depend on the licence.',
     alert: 'A listing can copy another artist’s image. Verify permission with the artist.', hint: 'Reserve the licence cost before choosing the edition size.',
     done: 'Your mock release has a rights budget and a supply limit. No asset was minted.',
   },
   daos: {
-    name: 'Tokenomics & DAO governance', brief: 'A proposal has 18 of 30 votes needed for quorum. Invite independent groups of 3. New groups must have at most half the final votes. Publish the allocation.',
+    name: 'DAO governance', brief: 'A proposal has 18 of 30 votes needed for quorum. Invite independent groups of 3. New groups must have at most half the final votes. Publish the allocation.',
     units: 'Groups', control: 'Publish the voting allocation', metric: 'Votes present',
     maths: 'Participation = 18 + 3 × groups. Check 3 × groups / participation ≤ 0.5. Quorum alone cannot approve a proposal.',
     alert: 'Several accounts can have one controller. Check delegation concentration.', hint: 'Compare the additional votes with the original 18.',
@@ -132,6 +133,20 @@ function labSelect(first: Practical) {
   return sel
 }
 
+// The academic course IDs and gated assessment paths remain unchanged.
+// Career planning is available from its course and Builder Hub; peer trading
+// sits inside Trading & DeFi rather than appearing twice in the directory.
+function workspaceSelect(first: Practical) {
+  const sel = node('select')
+  sel.setAttribute('aria-label','Choose a playground')
+  for (const key of ['risk','wallet','marketplace','nfts','token','daos','contracts','agents','airdrops','community','scams', ...(first==='builderPaths'||first==='p2pSharks'?[first]:[])]) {
+    const text=isWorkspace(key)?workspaceLabels[key]:cases[key as Practical].name
+    sel.add(new Option(text, key))
+  }
+  sel.value=first
+  return sel
+}
+
 export function runLab(id: Practical, standalone = false, makerWallet?: PracticeWallet): Promise<Attempt | null> {
   const wallet = standalone ? makerWallet ?? makePracticeWallet(getSave().ledger) : undefined
   const c = cases[id]
@@ -141,13 +156,7 @@ export function runLab(id: Practical, standalone = false, makerWallet?: Practice
   dlg.addEventListener('keydown', event => event.stopPropagation())
   const header = node('div', '', 'gd-lab-head')
   const eyebrow = node('small', standalone ? 'Playground' : 'Campus')
-  const number = (n: number) => String(n).padStart(2, '0')
-  const position = node('span', standalone ? 'Lab' : 'Practical check')
-  if (standalone) {
-    const index = node('bdi', number(practicalCourses.indexOf(id) + 1) + ' / ' + number(practicalCourses.length))
-    index.dir = 'ltr'
-    position.append(' ', index)
-  }
+  const position = node('span', standalone ? 'Independent practice' : 'Practical check')
   const leave = node('button', '', 'gd-lab-close')
   leave.title = standalone ? 'Close' : 'Leave for now'
   leave.setAttribute('aria-label', leave.title)
@@ -160,10 +169,21 @@ export function runLab(id: Practical, standalone = false, makerWallet?: Practice
   const headline = node('div', '', 'gd-lab-title')
   headline.append(node('h2', c.name))
   if (standalone) {
-    const select = labSelect(id)
-    select.onchange = () => {
+    const select = workspaceSelect(id)
+    select.onchange = async () => {
+      const key=select.value
+      if(isWorkspace(key)&&wallet) {
+        select.value=id
+        select.disabled=true
+        try {
+          const {openPracticeWorkspace}=await import('./playgroundWorkspaces.ts')
+          if(dlg.open) { guide.dismiss(); openPracticeWorkspace(key,wallet,tech,()=>select.focus({preventScroll:true})) }
+        } catch { guide.say('This workspace could not load. Please try again.') }
+        finally { select.disabled=false }
+        return
+      }
       dlg.close()
-      void runLab(select.value as Practical, true, wallet)
+      void runLab(key as Practical, true, wallet)
     }
     headline.append(select)
   }
@@ -308,7 +328,18 @@ export function runLab(id: Practical, standalone = false, makerWallet?: Practice
     categories.append(node('h3', 'Practice categories'), choices)
     choices.append(plan)
     board.append(categories)
-    if (id === 'risk') addTradingPracticeEntries(choices, guide.dismiss)
+    if (id === 'risk') {
+      addTradingPracticeEntries(choices, guide.dismiss)
+      const desks=node('details','','gd-explain gd-trading-desks')
+      desks.append(node('summary','Spot, perps and P2P'),node('p','Spot and leveraged perps use city play money. These are simulations, never real orders.'))
+      for (const [key,label] of [['spot','Open spot desk'],['perps','Open leveraged perps desk'],['p2pSharks','Compare P2P stablecoin quotes']]) {
+        const b=node('button',label); b.type='button'
+        b.onclick=()=>{dlg.close(); if(key==='p2pSharks') void runLab('p2pSharks',true,wallet)
+          else window.dispatchEvent(new CustomEvent('gd:follow',{detail:'desk:'+key}))}
+        desks.append(b)
+      }
+      board.append(desks)
+    }
     else if (wallet) {
       addMakerEntry(board, id, wallet, guide.dismiss, () => tech)
       const studio = board.querySelector<HTMLButtonElement>('.gd-maker-launch')
@@ -424,7 +455,7 @@ if (typeof document !== 'undefined') {
     const play = node('button','Playground')
     play.id = 'cc-playground'
     play.setAttribute('aria-haspopup','dialog')
-    play.append(node('span', practicalCourses.length + ' practice labs  ›'))
+    play.append(node('span', 'Open practice desks  ›'))
     play.onclick = () => void runLab('risk',true)
     slot.before(play)
   }

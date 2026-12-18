@@ -5,6 +5,7 @@ import {
   frameLabel, replayEnd, replayStart, type ChartCandle, type ChartFrame,
 } from './chartLabData.ts'
 import { describeCandle, patternAt, periodStart, rangePresets, sliceView, zoomCounts, type Period } from './chartViewport.ts'
+import { chartContext } from './chartContext.ts'
 import './chartLab.css'
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = '') => {
@@ -232,8 +233,9 @@ export function openChartLab(onClose?: () => void): void {
     el('p','Open is the first observed price in the interval. Close is the last. The wick marks high and low. An unfinished candle can still change.'),
     el('p','OHLC alone does not tell you whether high or low came first. Here, each revealed trade is a separate timestamped observation in a sample tape. Between observations nothing is assumed.'),
     el('p','Volume here is the sum of sample trade quantities in the pair’s base asset, not the number of trades and not exchange volume.'))
+  const secondary=chartContext(through)
   replayPanel.append(el('p','Synthetic prices and volume · UTC · No trades placed','cl-source'),markets,settings,frames,
-    controls,replayHead,figure,viewportReadout,inspect,patternReadout,values,trades,topdown,explain)
+    controls,replayHead,figure,viewportReadout,inspect,patternReadout,values,trades,topdown,explain,secondary.shell)
 
   function reset() {
     pause()
@@ -286,6 +288,7 @@ export function openChartLab(onClose?: () => void): void {
   }
   function draw() {
     const t=through()
+    secondary.refresh()
     const rows=aggregate(frame,t)
     const cutoff=period ? periodStart(period,t) : -Infinity
     availableRows=rows.filter(row=>row.end>cutoff)

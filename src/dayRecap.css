@@ -1,0 +1,7 @@
+gd-own-time{display:block;border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:15px;padding:12px 15px;margin:10px 0}
+gd-own-time dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:9px 0;gap:8px}
+gd-own-time dt,gd-own-time small{font-size:.79rem;line-height:1.4}
+gd-own-time dd{font-weight:700;font-size:1.08rem;margin:.15em 0;overflow-wrap:anywhere}
+.gd-recap label{display:flex;gap:.6rem;align-items:center;min-height:44px;font-size:.86rem}
+.gd-recap input[type=checkbox]{width:18px;height:18px;flex-shrink:0}
+.gd-recap .pcard-img{display:block;width:100%;max-width:24rem;height:auto;margin:8px auto}

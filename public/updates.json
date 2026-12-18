@@ -1579,6 +1579,26 @@
       "body": "With lesson sound on, a clip pauses and Zahra reads the question and its choices. Tap to answer before she finishes, or use Hear quiz to listen again. Your Career guide now explains the tab you are on.",
       "push": false
     },
-    {"id":"u1218-harbour","date":"2026-12-18","title":"Go straight to the harbour","body":"Choose Ships and cruises under Boutique → Liabilities to reach the launch on foot for free.","push":false}
+    {
+      "id": "u1218-harbour",
+      "date": "2026-12-18",
+      "title": "Go straight to the harbour",
+      "body": "Choose Ships and cruises under Boutique → Liabilities to reach the launch on foot for free.",
+      "push": false
+    },
+    {
+      "id": "u1218-paper-desks",
+      "date": "2026-12-18",
+      "title": "Choose a hands-on practice desk",
+      "body": "Try a hot or cold wallet, buy and list a sample NFT, set up a collection, or inspect a transaction with no wallet connection. Find spot, perps and P2P under Trading & DeFi. Career planning remains in its own lesson and Builder Hub.",
+      "push": false
+    },
+    {
+      "id": "u1218-featured-campus-key",
+      "date": "2026-12-18",
+      "title": "Open your lesson from the city",
+      "body": "Tap Lessons beside the city count to start the first Campus lesson or continue with an unlocked one. The walking route to Zahra is still there.",
+      "push": false
+    }
   ]
 }

@@ -1,3 +1,4 @@
+import { screenTimeBox } from './dayRecapView.ts'
 import { practical, type Attempt } from '../api/_practice.ts'
 import { runLab } from './practiceLab.ts'
 import { controlsSetting, setUiLight } from './playControls.ts'
@@ -636,22 +637,32 @@ export function mountUi(
     const cards = shareBox('Cards to share')
     cards.append(
       shareItem('Photo card', 'Your avatar, rank and invite code as a picture, ready to post.', photoCardNodes({ para, button }, () => hooks.portrait?.(0, undefined, true) ?? null, (m) => toast(m))),
-      // Today's journal: "A day in my Web3 life" as a card (journal.ts, loaded only when asked for).
-      shareItem('Today’s journal card', 'A day in my Web3 life: today’s lessons, trades, visits and events.', (() => {
+      // The private daybook and its PNG renderer are loaded only when requested.
+      shareItem('How my day went in Grind District', 'Preview your day as a picture. You decide what to share.', (() => {
         const slot = document.createElement('div'); slot.className = 'journal-slot'
-        const go = button('Make today’s journal card', 'ghost', () => {
-          go.remove()
+        const go = button('Make today’s recap', 'ghost', () => {
           personaNote('journal')
-          void import('./journal.ts').then((j) => {
-            const nodes = j.journalNodes({ para, button }, (t) => toast(t), () => hooks.portrait?.(0, undefined, true) ?? null)
-            slot.replaceChildren(nodes)
-            nodes.querySelector<HTMLButtonElement>('button')?.click()
-          }).catch(() => toast('Could not open the journal just now.'))
+          void import('./dayRecapView.ts').then(({makeRecapView}) => {
+            if (getSave() === save && slot.isConnected) slot.replaceChildren(makeRecapView({para,button}, t=>toast(t)))
+          }).catch(() => toast('Could not open the recap just now.'))
         })
         slot.append(go)
         return slot
       })()),
     )
+    const classic = document.createElement('details')
+    const classicLabel = document.createElement('summary')
+    classicLabel.textContent = 'Classic journal card (includes your profile and invite link)'
+    const oldCard = document.createElement('div')
+    const renderClassic = button('Preview classic journal', 'ghost', () => {
+      void import('./journal.ts').then(j => {
+        if (getSave() !== save || !oldCard.isConnected) return
+        const nodes = j.journalNodes({ para, button }, t => toast(t), () => hooks.portrait?.(0, undefined, true) ?? null)
+        oldCard.replaceChildren(nodes)
+        nodes.querySelector<HTMLButtonElement>('button')?.click()
+      }).catch(() => toast('Could not open the journal just now.'))
+    })
+    oldCard.append(renderClassic); classic.append(classicLabel, oldCard); cards.append(classic)
     share.append(invite, cards)
     // Your Web3 persona with your birthday beside it: traits, best-fit roles and niche read from how you play
     // (persona.ts), then the birthday, the calendar and, just for fun, your star sign's reading.
@@ -1639,6 +1650,7 @@ export function mountUi(
     const body = stack(
       settingsRow('Theme', theme, 'quick'),
       settingsRow('Language', languagePicker(), 'quick'),
+      screenTimeBox(),
       settingsGroup('account', 'Account', [signedIn ? 'Signed in' : 'Guest'],
         identity, nameError, provider, accountRow,
         para('Sign-in stays until you sign out or delete the account. Reset only clears game progress.', 'muted'),

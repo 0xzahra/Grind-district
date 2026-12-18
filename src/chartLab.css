@@ -128,3 +128,12 @@ dialog.gd-chart-lab::backdrop{background:#041410d9}
 .gd-chart-lab .cl-shape span{display:block}
 .gd-chart-lab .cl-pattern-mark{font-size:8px;fill:var(--cl-gold)}
 @media(max-width:420px){.gd-chart-lab .cl-frames{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.gd-chart-lab .cl-secondary-body{display:grid;gap:10px;padding:4px 0 10px;min-width:0}
+.gd-chart-lab .cl-secondary-body :is(h4,p,dl,dd){margin:0}
+.gd-chart-lab .cl-context-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.gd-chart-lab .cl-context-tabs button{min-height:44px;white-space:normal}
+.gd-chart-lab .cl-secondary table{font-size:clamp(10px,2.6vw,14px);width:100%;border-spacing:2px;overflow-wrap:anywhere}
+.gd-chart-lab .cl-secondary :is(th,td){padding:5px 2px;text-align:start;font-variant-numeric:tabular-nums}
+.gd-chart-lab .cl-secondary .cl-gain{background:rgba(61,171,121,.19)}
+.gd-chart-lab .cl-secondary .cl-loss{background:rgba(212,115,106,.2)}
+.gd-chart-lab .cl-context-facts dt{font-weight:750;margin-top:7px}

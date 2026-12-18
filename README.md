@@ -185,4 +185,6 @@ From the live build, 26 to 28 November 2026: phone views at 390 × 844, city vie
 
 </details>
 
+**Private daybook:** In Settings or Career → Passport, see active play today, this week and all time on this browser. In Passport or Profile → Invite and share, make a [private daily recap](docs/GDD.md#private-daybook-and-screen-time) as a shareable picture.
+
 Licence: [MIT](LICENSE) for all code, including the NEAR contracts. Third-party art keeps its own licences; the name, logo, music and voices are not covered.

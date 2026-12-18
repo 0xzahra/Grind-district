@@ -57,6 +57,16 @@ try {
       }
       assert.match(await details('.cl-source').innerText(),/Synthetic/)
       await check('entry')
+      const contextPanel=details('.cl-secondary')
+      await press(contextPanel.locator('summary'))
+      assert.equal(await contextPanel.getByRole('table',{name:'Synthetic price heat map'}).locator('tbody tr').count(),3)
+      await hit('Liquidation heat map')
+      const bands=contextPanel.getByRole('table',{name:'Sample liquidation price bands'})
+      const baseline=await bands.innerText();await hit('2% maintenance');assert.notEqual(await bands.innerText(),baseline)
+      await hit('Sentiment & macro');await hit('Buy-side depth has fallen')
+      assert.match(await contextPanel.getByRole('status').innerText(),/Correct/)
+      assert.ok(await contextPanel.evaluate(e=>e.scrollWidth<=e.clientWidth+2))
+      await press(contextPanel.locator('summary'))
       await hit('Reveal next trade')
       const tape=classroomTape(chartPairs[0])
       assert.deepEqual(await details('.cl-oh dd').allInnerTexts(),Array(4).fill(money(tape.replay[0].price)))
@@ -129,7 +139,7 @@ try {
       await dialog.waitFor({state:'detached'})
       assert.equal(await page.evaluate(()=>document.activeElement.textContent),'Chart Lab fixture')
       assert.deepEqual(seen,[])
-      console.log('PASS',browserKind.name(),width,theme,'six frames, two intrabar orders, paused replay, six pattern drills, focus and no network')
+      console.log('PASS',browserKind.name(),width,theme,'candle range/zoom, market & liquidation heat maps, macro claim check, two intrabar orders, pattern drills and no network')
     } finally { await context.close() }
   }
 } finally { await browser.close();await server.close() }

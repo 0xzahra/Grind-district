@@ -1,9 +1,17 @@
 # GDD addendum · Campus mentor and Playground (test branch)
 
 ## Entering practice
-- Open the control centre → Learn & live → Playground. A guest can choose any of the nine simulations without opening a lesson or creating an account.
+- Open the control centre → Learn & live → Playground. A guest can choose a practice desk without opening a lesson or creating an account.
 - Learn, Campus, Trade and supported activity desks also have a visible Playground button by Zahra. These begin with a relevant simulation. The selector at the top of a standalone lab changes labs without changing a course.
 - The course check stays bound to its own exercise. Standalone runs cannot unlock a certificate, award currency or mark a course as passed. An existing pass is not invalidated.
+
+## Practice directory
+Trading & DeFi contains Chart Lab, token research, venue and liquidity exercises, and a **Spot, perps and P2P** menu. Spot and leveraged perps open the existing city play-money desks; previewing the desk is not an order. P2P quotes are a separate cost-and-settlement exercise. Career planning belongs to Builder Hub and its lesson; the generic Playground directory no longer duplicates it. Existing Campus course checks retain their IDs and grading.
+
+- **Wallets · hot and cold:** inspect an incoming payment, send demo credits, connect a sample app, approve a cap, disconnect and revoke independently. For the hardware device exercise, inspect the sample kit, verify the amount and destination on the offline display, and return a simulated approval. Never enter recovery words.
+- **NFT marketplace** lets players inspect three supplied pieces, buy with a session-only budget and set or cancel an asking price in their inventory. Listing is not a sale. **Creator launchpad** is a separate workshop for artwork, collection settings, royalties and a mock mint.
+- **Token creation & tokenomics** covers allocations and a fee preview before a simulated mint. **DAO governance** covers voters, quorum and delegation separately. The launchpad template lets you set supply and per-issue caps and community allocation, inspect corresponding Solidity or Rust rules, and test successful and rejected issues. These are rule excerpts and local simulations, not deployments.
+- **Contracts & transaction builder:** inspect a sample Solidity function, change the value, encode one unsigned integer and check EVM destination + calldata. Switch to Solana to compare a Rust parser and one tagged, little-endian instruction. Technical mode shows the code. No RPC, signing, balance write or contract deployment takes place. The EVM exercise follows the [Solidity ABI specification](https://docs.soliditylang.org/en/latest/abi-spec.html); the Solana fixture uses program-defined bytes as described in the [Solana instruction guide](https://solana.com/developers/docs/core/instructions).
 
 ## Interacting
 - Every new run starts in Non-technical. Drag the slider and see the result. Switch to Technical to enter a whole number and inspect the formula. Both views use the same plan, safeguard and grading model.
@@ -22,6 +30,8 @@ Run the project build, tests/practice.check.ts, tests/lab-scenarios.check.ts and
 ### Trading & DeFi: chart and pool exercises
 
 Open Playground → Trading & DeFi → Open Chart Lab. The date range chooses how much of the fictional tape to show; the interval chooses the UTC time in each candle. YTD begins on 1 January of the tape year. One calendar month and four weeks are separate choices. Zoom changes the number of bars on screen; the arrows pan without changing prices. Tap a candle for its open, high, low, close, volume and shape. Diamond markers flag some observed patterns; the inspection row explains the evidence. Forming bars never get a confirmed pattern. No external quotes, trading advice or live chart service are used.
+
+Under the Chart Lab's **Market context** disclosure, compare pair changes and executed volume at the replay clock, change maintenance margin on six synthetic positions to see liquidation bands move, and separate a mock sentiment survey or macro calendar from observed buy-side depth. These are practice instruments, not live indices or real trader positions.
 
 For liquidity provision, choose Trading & DeFi → Order book vs pool → Liquidity pool. Contribute both assets, run a fictional buy or sell, compare your pool position against simply holding, then remove it. The 0.3% sample swap fees stay in the reserves; they are not credited a second time. Deposits and withdrawals are session-only, with no account, chain, grade or city balance writes.
 
