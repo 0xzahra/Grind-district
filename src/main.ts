@@ -785,6 +785,13 @@ const apiAgents = createRemoteAgents(scene)
       const h = streetSpots.find((x) => x.id === id) ?? world.hotspots.find((x) => x.id === id)
       if (!h) { ui.toast('That place is still opening. Try again in a moment.'); return }
       if (h.house === 'yours') { goHome(); return }
+      // The Boutique's explicit harbour shortcut is free and only moves a player on foot.
+      // The map keeps its usual ride/walking choices; never buy a fare or board a boat here.
+      if (h.id === 'cruise' && !homeBusy && !rideBusy && !ride?.driving && !metro?.riding) {
+        if (homes?.inside) leaveHome()
+        quickTravel(h)
+        return
+      }
       travelTo(h)
     },
     goFar: travelFar,
@@ -969,7 +976,8 @@ const apiAgents = createRemoteAgents(scene)
   const quickTravel = (spot: Hotspot, then?: () => void) => {
     if (interiors.inside) leaveRoom()
     const len = Math.hypot(spot.x, spot.z) || 1
-    const step = Math.min(2.4, len)
+    // The launch radius is 2.4 m; stop well inside it so Cast off is immediately available.
+    const step = Math.min(spot.id === 'cruise' ? 0.8 : 2.4, len)
     ui.close()
     // The menu holds the city still while it is open: close it too, so the city keeps drawing during the trip.
     setCCRef?.(false)
