@@ -2,6 +2,7 @@
 import { recapRows, recapScope, snapshot, timeLabel } from './dayRecap.ts'
 import { drawQr } from './photoCard.ts'
 import { subscribe } from './state.ts'
+import '@fontsource/cormorant-garamond/latin-600.css'
 import './daybookCard.css'
 
 export const DAYBOOK_PLAY_URL = 'https://www.grinddistrict.app/'
@@ -9,8 +10,10 @@ const CAPTION = 'How my day went in Grind District.'
 const FILENAME = 'my-grind-district-day.png'
 const TITLE = 'How my day went'
 const W = 1080, H = 1350
-const F = '"Inter Variable", Inter, system-ui, sans-serif'
-const C = { ink:'#112d24', soft:'#354f44', jade:'#195b46', gold:'#e6c783', mint:'#d1e8d6' }
+const IMAGE_TITLE = 'How my day went in Web3'
+const DISPLAY_SERIF = '"Cormorant Garamond", Georgia, serif'
+const BODY_SERIF = 'Georgia, "Times New Roman", serif'
+const INK = '#17251d', SOFT = '#394a40'
 const create = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '') => {
   const el = document.createElement(tag); el.textContent = text; return el
 }
@@ -38,81 +41,91 @@ export function visibleAvatarBounds(image: HTMLImageElement): [number,number,num
     return [x,y,Math.min(w,right+pad+1)-x,Math.min(h,bottom+pad+1)-y]
   } catch { return null }
 }
-function box(g:CanvasRenderingContext2D,x:number,y:number,w:number,h:number,r:number,color:string|CanvasGradient) {
-  g.fillStyle=color;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()
+/** Wrap at word boundaries, with a character fallback for unusually long terms. No Canvas maxWidth compression. */
+function wrap(g:CanvasRenderingContext2D,text:string,max:number) {
+  const lines:string[]=[]
+  let line=''
+  for (const word of text.split(/\s+/u)) {
+    if (!word) continue
+    const next=line ? line+' '+word : word
+    if (g.measureText(next).width<=max){line=next;continue}
+    if (line) lines.push(line)
+    line=''
+    for (const char of word) {
+      if(line&&g.measureText(line+char).width>max){lines.push(line);line=''}
+      line+=char
+    }
+  }
+  if(line)lines.push(line)
+  return lines
 }
-function spaced(g:CanvasRenderingContext2D,text:string,x:number,y:number,space=3) {
-  for(const ch of text) {g.fillText(ch,x,y);x+=g.measureText(ch).width+space}
-}
-function ellipsis(g:CanvasRenderingContext2D,text:string,max:number) {
-  const glyphs=[...text]
-  if(g.measureText(text).width<=max)return text
-  while(glyphs.length&&g.measureText(glyphs.join('')+'…').width>max)glyphs.pop()
-  return glyphs.join('')+'…'
-}
+
 export async function drawDaybookCard(data: ReturnType<typeof snapshot>, privateCounts: boolean, portrait: string | null, now = new Date()) {
   const canvas=create('canvas');canvas.width=W;canvas.height=H
-  const g=canvas.getContext('2d'); if(!g)throw Error('Canvas unavailable')
-  const logoTask=load('/brand/logo-new.webp')
-  const [logo,body]=await Promise.all([logoTask, portrait ? load(portrait) : Promise.resolve(null), document.fonts?.load('700 50px "Inter Variable"').catch(()=>undefined)])
-  const avatar=body ? visibleAvatarBounds(body) : null
+  const g=canvas.getContext('2d');if(!g)throw Error('Canvas unavailable')
+  const [logo,body]=await Promise.all([
+    load('/brand/logo-new.webp'),
+    portrait?load(portrait):Promise.resolve(null),
+    document.fonts?.load('600 103px "Cormorant Garamond"').catch(()=>undefined),
+  ])
+  const avatar=body?visibleAvatarBounds(body):null
   const rows=recapRows(data,privateCounts)
-  const f=(p:number,weight:number,color:string)=>{g.font=weight+' '+p+'px '+F;g.fillStyle=color}
-  const bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#0b2119');bg.addColorStop(1,'#173d2d')
-  g.fillStyle=bg;g.fillRect(0,0,W,H)
-  g.strokeStyle='#bfa76c';g.lineWidth=2
-  g.beginPath();g.roundRect(27,27,1026,1296,38);g.stroke()
-  if(logo) {
-    const ratio=logo.naturalWidth/logo.naturalHeight,w=Math.min(260,114*ratio)
-    g.drawImage(logo,69,53,w,w/ratio)
-  }
-  else {f(29,800,'#fff');g.fillText('Grind District',69,111)}
-  g.textAlign='right';f(25,750,C.gold);g.fillText('PLAYER DAYBOOK',1010,106)
-  f(27,500,C.mint);g.fillText(now.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}),1010,148);g.textAlign='left'
-  const paper=g.createLinearGradient(57,204,1030,1101);paper.addColorStop(0,'#faf8ed');paper.addColorStop(1,'#f0f3e4')
-  box(g,56,193,968,910,31,paper)
+  const f=(p:number,weight:number,color:string,family=BODY_SERIF)=>{g.font=weight+' '+p+'px '+family;g.fillStyle=color}
+  g.fillStyle='#fff';g.fillRect(0,0,W,H)
+  const left=88
 
-  // Portrait studio is a separate column. The whole silhouette is contained and floor-aligned, never cover-cropped.
-  const panel=g.createLinearGradient(665,260,949,1050);panel.addColorStop(0,'#e5efe4');panel.addColorStop(1,'#c5dec9')
-  box(g,644,224,350,848,22,panel)
-  g.save()
-  g.beginPath();g.roundRect(644,224,350,848,22);g.clip()
-  g.strokeStyle='rgba(15,73,50,.12)';g.lineWidth=1.5
-  for(const radius of [142,180,218]) {g.beginPath();g.arc(819,608,radius,0,Math.PI*2);g.stroke()}
-  const shadow=g.createRadialGradient(0,0,4,0,0,142);shadow.addColorStop(0,'rgba(19,49,35,.28)');shadow.addColorStop(1,'rgba(19,49,35,0)')
-  g.save();g.translate(819,1012);g.scale(1,.105);g.fillStyle=shadow;g.fillRect(-145,-145,290,290);g.restore()
+  f(40,400,SOFT)
+  g.fillText(now.toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'}),left,112)
+  f(103,600,INK,DISPLAY_SERIF)
+  const titleBreak=IMAGE_TITLE.indexOf(' in Web3')
+  for (const [i,line] of [IMAGE_TITLE.slice(0,titleBreak),IMAGE_TITLE.slice(titleBreak+1)].entries())g.fillText(line,left-4,232+i*94)
+
+  // One white surface: a transparent, contained standing avatar, without a tile or tint.
+  let textRight=982
   if(avatar&&body){
-    const [x,y,w,h]=avatar,scale=Math.min(302/w,685/h),dw=w*scale,dh=h*scale
-    g.drawImage(body,x,y,w,h,819-dw/2,1003-dh,dw,dh)
-  } else {
-    f(25,650,C.jade);g.textAlign='center';g.fillText('Avatar unavailable',819,649,290);g.textAlign='left'
-  }
-  g.restore()
-  f(23,760,C.jade);spaced(g,'MY AVATAR',675,278,2.5)
-
-  f(25,760,C.jade);spaced(g,'MY DAY IN THE CITY',96,278,2.5)
-  f(77,800,C.ink);g.fillText('How my',91,377);g.fillText('day went',91,457)
-  f(31,650,C.soft);g.fillText('in Grind District',96,509)
-  box(g,95,552,510,126,18,'#123b2b')
-  f(22,750,'#d7ebd8');spaced(g,'ACTIVE PLAY',122,591,2.3)
-  f(46,760,'#fff');g.fillText(timeLabel(data.today),121,646,455)
-  f(23,760,C.jade);spaced(g,'RECORDED TODAY',96,746,2.5)
-  if(rows.length){
-    const max=rows.length>7?6:7
-    rows.slice(0,max).forEach((row,index)=>{
-      const y=797+index*39
-      box(g,98,y-12,7,7,3.5,C.jade)
-      f(29,650,C.ink);g.fillText(ellipsis(g,row.replace(/^✓ /,''),478),121,y)
-    })
-    if(rows.length>max){f(24,600,C.soft);g.fillText(`+${rows.length-max} more activity lines`,96,1036)}
-  }else{
-    f(31,650,C.soft);g.fillText('No activity logged yet.',96,800)
+    const [x,y,w,h]=avatar,scale=Math.min(258/w,690/h),dw=w*scale,dh=h*scale
+    const avatarLeft=864-dw/2
+    textRight=avatarLeft-43
+    g.drawImage(body,x,y,w,h,avatarLeft,1089-dh,dw,dh)
   }
 
-  drawQr(g,DAYBOOK_PLAY_URL,831,1128,181)
-  f(24,760,C.gold);spaced(g,'SCAN TO PLAY',72,1190,2.8)
-  f(38,730,'#fff');g.fillText('grinddistrict.app',70,1245)
-  f(23,530,C.mint);g.fillText('Opens the public game, not your Daybook.',72,1287,727)
+  f(46,600,INK,DISPLAY_SERIF)
+  g.fillText(data.today>0?'Active play: '+timeLabel(data.today):'Active play: not recorded',left,441)
+  f(40,400,INK)
+  const rowY=526,lineGap=49,rowGap=10
+  const textX=left+24,max=textRight-textX
+  const lines=rows.map(row=>wrap(g,row.replace(/^✓ /,''),max))
+  const cost=(i:number)=>lines[i]!.length*lineGap+rowGap
+  const capacity=1100-rowY
+  let visible=lines.map((_,i)=>i)
+  if(visible.reduce((n,i)=>n+cost(i),0)>capacity) {
+    // Keep the lesson total and all counts the player explicitly opted into; fill with
+    // earlier entries in their original deterministic order. The footer count is omitted detail lines, not events.
+    const publicSize=privateCounts?recapRows(data,false).length:rows.length
+    const pinned=visible.filter(i=>(i===0&&!!data.counts.lesson)||i>=publicSize)
+    const chosen=new Set(pinned)
+    const budget=capacity-(lineGap+rowGap)
+    let used=pinned.reduce((n,i)=>n+cost(i),0)
+    for(const i of visible)if(!chosen.has(i)&&used+cost(i)<=budget){chosen.add(i);used+=cost(i)}
+    visible=visible.filter(i=>chosen.has(i))
+  }
+  if(!rows.length)g.fillText('No activity recorded yet.',left,rowY)
+  let y=rowY
+  for(const i of visible){
+    g.fillStyle=SOFT;g.beginPath();g.arc(left+6,y-11,2.6,0,Math.PI*2);g.fill()
+    g.fillStyle=INK
+    for(const ln of lines[i]!){g.fillText(ln,textX,y);y+=lineGap}
+    y+=rowGap
+  }
+  const omitted=rows.length-visible.length
+  if(omitted){f(37,400,SOFT);g.fillText('+'+omitted+' more '+(omitted===1?'detail':'details'),left,y)}
+
+  if(logo){
+    const ratio=logo.naturalWidth/logo.naturalHeight,w=Math.min(175,98*ratio)
+    g.drawImage(logo,left,1199,w,w/ratio)
+  }else{f(29,600,INK,DISPLAY_SERIF);g.fillText('Grind District',left,1262)}
+  drawQr(g,DAYBOOK_PLAY_URL,842,1156,150)
+  f(30,600,INK,DISPLAY_SERIF);g.textAlign='center';g.fillText('Scan to play',917,1322)
   return { canvas, avatar:!!avatar, rows }
 }
 
