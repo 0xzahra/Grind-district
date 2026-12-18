@@ -1447,6 +1447,7 @@
       "title": "Hear residents more clearly",
       "body": "Open a resident’s career tip and tap Listen or Stop. Passing voices yield to conversations and lessons, and city sound and music dip so the speaker is easier to hear. Available voices vary by device.",
       "push": false
-    }
+    },
+    {"id":"u1218-desktop-inbox-move","date":"2026-12-18","title":"More room for Messages and Move on desktop","body":"The Messages panel is wider on desktop, and the walking control is larger. Help stays beside Move. Phone controls are unchanged.","go":"messages","push":false}
   ]
 }

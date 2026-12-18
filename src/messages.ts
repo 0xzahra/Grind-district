@@ -99,7 +99,7 @@ export function playerPic(u: string, name: string, size: number, online = false)
 }
 /** The chat look (no panel title bar: the chat has its own) is only for an open conversation. */
 function chatMode(on: boolean): void { document.getElementById('cc-sheet')?.classList.toggle('dm-chat', on) }
-type Ctx = { openSheet: (title: string, fill: () => void) => void; body: () => HTMLElement; isOpen: (title: string) => boolean }
+type Ctx = { openSheet: (title: string, fill: () => void, view?: 'inbox') => void; body: () => HTMLElement; isOpen: (title: string) => boolean }
 
 const MAX = 500
 const SEEN = 'gd.dm.seen.v1'
@@ -208,7 +208,7 @@ function friendsTile() {
 export async function openInbox(): Promise<void> {
   if (!ctx) return
   current = ''
-  ctx.openSheet('Messages', () => {})
+  ctx.openSheet('Messages', () => {}, 'inbox')
   chatMode(false)
   const body = ctx.body()
   body.replaceChildren(el('p', 'Loading…', 'cc-muted'))
