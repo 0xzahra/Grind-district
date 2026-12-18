@@ -30,7 +30,7 @@ function startReplay(root) {
       'Tap Map in the top row. You can search for a place by name or pick a pin to plan your trip.',
       'The player menu shows Map between Alerts and Home.'],
     ['map', [171,452,58,45], 'Campus', 'Head to Campus',
-      'Campus is just north of the fountain. Tap its pin to travel there, or use Go on your first lesson prompt.',
+      'Campus is just north of the fountain. Tap its pin for travel options. In the game you can also tap Lessons beside Online for the next unlocked lesson.',
       'City map with Campus at the top of the central plaza.'],
     ['campus', [278,732,96,41], 'Next', 'Try your first lesson',
       'Tap Next to move through the clips and answer the checks. Some courses also ask you to pass a practice task.',
