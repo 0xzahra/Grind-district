@@ -6,6 +6,15 @@
 City · Career · Skills · CV<br>
 <a href="https://www.grinddistrict.app">www.grinddistrict.app</a> · free, in the browser, phone or desktop</p>
 
+## Current release status · 18 December 2026
+
+| Where | Player-visible behaviour |
+| --- | --- |
+| [Live](https://www.grinddistrict.app/) | Work at McGrind by tapping the kitchen stations. Help is beside the movement controls. Messages and Boutique use wider layouts on desktop. In Boutique → Liabilities → Ships and cruises, the harbour shortcut takes the player to the launch on foot without charging or boarding them. |
+| [Test site](https://grind-district-git-lesson-art-zahra-projects.vercel.app/) | A featured lesson invitation expands once per tab without starting a lesson. A guest can complete the first lesson and see a certificate on their local CV; this is not an on-chain mint. Zahra reads 243 English questions and their choices across 61 lessons. The clip pauses, gives one feedback message, then resumes. Voice here means question narration, not a new edit of the original videos. |
+| Test-site practice and progress | Synthetic chart candles and liquidity pools, separate wallet and NFT exercises, token design and transaction review; five private post-drafting exercises and guided speaking practice. Screen time is browser-local. The optional day card records real activity and previews before sharing; it does not automatically post. |
+| Not cleared for live | Hosted signed-in agent coordination, cross-browser account/progress sync, transfers and physical-phone performance. The production MCP guide is not evidence that the new robot actions shipped. The first-win two-minute target still needs a real-device test. |
+
 **Changelog**
 
 - **Trading practice · 17 December 2026 · lesson-art review.** Trading & DeFi adds optional Chart Lab, Research a token, and Order book vs pool entry points. Chart Lab uses timestamped fictional trades and 5m, 15m, 30m, 1h, 4h and 1d views; high and low can arrive in either order. The research worksheet differentiates market cap, a clearly specified max-supply FDV, mint/freeze controls, and audit scope. Venue quotes illustrate price impact and fees on a fictional pair without placing orders. In the existing Exchange, unavailable Coinbase history is not replaced by fictional ticks; the selected interval and latest quote stay distinct. Nothing here awards progress or charges the city wallet.
@@ -523,6 +532,14 @@ North star: **weekly players who pass at least one lesson.**
 
 ## 18. Roadmap
 
+### Future roadmap (not in the current release queue)
+
+- **Full offline lesson listening.** A future learner should be able to save lessons deliberately, see which narration is available and listen through a session without a connection. Downloading a single narrated lesson does not fulfil this. Before promoting it, test disconnected playback, interruption and storage recovery on real phones.
+- **Full-game VR/AR.** Hands-free or immersive play across the city, lessons and activities is future research, not a promised release. The seated VR city tour is a limited test-site pilot. It is not a playable full-game headset mode or an AR release. Keep standard 3D browser play the default; validate device comfort and accessible controls before expanding.
+- **Current validation:** Free, opt-in first-session tests only: can a new player reach one lesson, one earned certificate and a visible CV result? Paid-offer testing is deferred. No new revenue or conversion result is claimed.
+
+The dated phases below record earlier design plans, not current release promises.
+
 | Phase | When | What |
 | --- | --- | --- |
 | **Now** | Nov to 12 Dec 2026 | Live city, six worlds, careers, practice trading, homes, boutique, messages, Zahra's tour and voice, 14 languages, needs and mood, wallet and ledger, street shops and hospital, a town economy with player businesses, friendships, the Etiquette House, Raceway and District Cards, push and email alerts for messages, certificate NFTs (NEAR legacy certificates still show as Verified on NEAR). Since 28 Nov: the first-visit Learning Center card, instant lesson feedback with a free retry and a soft streak, the Chain Gallery, and a mint screen for Base, Arbitrum, OP Mainnet, Robinhood Chain, Polygon, BNB Chain, NEAR testnet and a Solana devnet certificate record. Since 15 Nov: a short exam graded on the server before any certificate mint, live learning numbers, a Learn-first menu, a NEAR top-up for in-game purchases (off until configured), the city opening in daytime and faster; luxury homes, the metro, Grind Park with its rides, zoo and golf, the airport with three cabins, the party jet and yacht, a trip to orbit, the four seasons and climate previews, the hotel and the mall. | Since 5 to 12 Dec: Base-only certificate minting, the Holders Room and nearby chat removed, the seasons system and Grind Pass removed, the new opening screen and 3D certificate, the airport hidden, McGrind merged with the Grind Café and its new menu and kitchen, and voice chat (see the 3.1 changelog).
@@ -667,7 +684,7 @@ Graduation Garden; Zahra's gestures while she talks; and tracking of where first
 The standalone Playground directory separates buying NFTs from creating a collection and separates token design from governance. Wallet and contract practice use only local fixtures. Spot, perps and P2P sit under Trading & DeFi; career planning stays with its lesson and Builder Hub. Optional exercises do not change certificate requirements.
 
 ### Featured lesson and first-win measurement (preview)
-The 3D city pairs the existing online-count button with a single Lessons shortcut. A first-time full-city guest opens the internet lesson; returning players get their next unlocked Campus mission. The walking objective still leads to Zahra. A completed first lesson still leads to the earned certificate and CV before any other lesson prompt. No paid offer, notification broadcast or new analytics is enabled. See [the founder worksheet](founder-first-win.md) for the separate adult validation pilot and measurement gates.
+The 3D city pairs the existing online-count button with a single Lessons shortcut. A first-time full-city guest opens the internet lesson; returning players get their next unlocked Campus mission. The walking objective still leads to Zahra. A completed first lesson still leads to the earned certificate and CV before any other lesson prompt. No paid offer, notification broadcast or new analytics is enabled. The [founder worksheet](founder-first-win.md) records earlier hypotheses; paid validation is deferred. Use free, opt-in usability and retention tests for now.
 
 
 ### Private daybook and screen time

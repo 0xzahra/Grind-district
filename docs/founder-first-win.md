@@ -1,6 +1,18 @@
-# Founder worksheet: from the first lesson to ten paying customers
+# Founder worksheet: test the first lesson with no spend
 
-Decision for this week: **test a distribution channel and a small paid service before building a paid feature.** The city, lessons, local certificate and CV stay free. A top-up is a separate purchase of in-game balance, not the offer. No token, withdrawal, earnings promise or investment. No one has been contacted or charged by this plan.
+**Current plan · 18 December 2026.** Use voluntary, free playtests. There is no paid offer to validate now, no payment collection, no paid acquisition and no budget commitment. The game, practice, certificate and local CV remain free. The older priced-service concept below is archived, not an instruction to run it.
+
+### What to learn first
+
+With a campus group admin’s permission, invite a few adult beginners to try the same guest lesson. Ask for three things: the first moment they got stuck, whether they reached an earned certificate on their CV without help, and whether they chose another challenge. Time the whole trip starting from the link, including reading and loading. Two minutes is a target to test, not an achieved result. Record anonymous counts only. Check voluntary returns if participants agreed to follow-up; unknown is not zero.
+
+### First lesson baseline
+The seven bundled English recordings in the preview baseline total **54.1 seconds** (local MP3 metadata). The player's normal caption/voice timing yields at least **61.2 seconds** of play before adding load, transitions and four decisions. That leaves less than a minute for everything else under the two-minute goal. This is an asset measurement, not evidence that a person finishes on time.
+
+Local QA on 18 Dec: a desktop Chromium software-WebGL run reached the real 3D guest city and opened the first Campus lesson using the shortcut. A separate Chromium integration exercised the unmodified lesson, grading and CV modules with a fresh guest at 390px: seven clips, four correct decisions, earned local certificate, then an explicitly opened CV listing that lesson. No wallet, mint, networked account or payment. The CV milestone was zero before the CV action and one afterward. This automated fast-forward is **not** the two-minute unassisted phone test. A heavily loaded software-rendering machine did not yield a reliable full-city timing; keep physical iPhone/Android tests open. Run the local integration with `node --import ./scripts/ts-hooks.mjs tests/featured-lesson.browser.mjs` and the layout suite with `node tests/featured-lesson-controls.check.mjs` (Playwright and Chromium required).
+
+<details>
+<summary>Archived paid-service and distribution hypotheses (deferred; do not run)</summary>
 
 ## An offer you can deliver without a checkout project
 
@@ -50,7 +62,5 @@ ArewaOS, Grok or a founder can run `node scripts/founder-review.mjs < weekly-cou
 
 Each row uses `week` (ISO `YYYY-Www`), `channel` (campus-whatsapp, founder-x, founder-telegram, campus-qr or other-consented), `starters, firstWins, priceConversations, bookings, paid, delivered, d1Observed, d1Returned, d7Observed, d7Returned` (unique people *within that cohort*, counted once at each stage), and `medianUnassistedSeconds` (positive integer or null). Never add rows across overlapping channels and call the sum distinct people. A booking or game top-up is not a paid clinic. Count only cleared payments and completed delivery; each stage is a subset of the stage before it. Unobservable returners are unknown. Run `node tests/founder-review.check.mjs` for synthetic regression checks; its rows are not project analytics.
 
-### First lesson baseline
-The seven bundled English recordings in the preview baseline total **54.1 seconds** (local MP3 metadata). The player's normal caption/voice timing yields at least **61.2 seconds** of play before adding load, transitions and four decisions. That leaves less than a minute for everything else under the two-minute goal. This is an asset measurement, not evidence that a person finishes on time.
 
-Local QA on 18 Dec: a desktop Chromium software-WebGL run reached the real 3D guest city and opened the first Campus lesson using the shortcut. A separate Chromium integration exercised the unmodified lesson, grading and CV modules with a fresh guest at 390px: seven clips, four correct decisions, earned local certificate, then an explicitly opened CV listing that lesson. No wallet, mint, networked account or payment. The CV milestone was zero before the CV action and one afterward. This automated fast-forward is **not** the two-minute unassisted phone test. A heavily loaded software-rendering machine did not yield a reliable full-city timing; keep physical iPhone/Android tests open. Run the local integration with `node --import ./scripts/ts-hooks.mjs tests/featured-lesson.browser.mjs` and the layout suite with `node tests/featured-lesson-controls.check.mjs` (Playwright and Chromium required).
+</details>
