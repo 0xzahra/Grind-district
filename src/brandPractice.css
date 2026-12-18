@@ -21,3 +21,8 @@
 .gd-brand-desk .gd-brand-guide{margin:14px 0;color:#e0efdf}
 .gd-brand-card{border-inline-start:4px solid var(--brand-accent);padding:12px;background:#23362c;display:grid;gap:6px;border-radius:8px;overflow-wrap:anywhere}
 .gd-brand-link{font-size:13px;color:var(--brand-accent);overflow-wrap:anywhere}
+
+.gd-brand-sample{padding:9px 12px;border:1px solid #557264;border-radius:10px}
+.gd-brand-sample summary{cursor:pointer;min-height:32px;align-content:center}
+.gd-brand-sample small{display:block;margin-top:10px}
+.gd-brand-desk .gd-brand-sample p+p{margin-top:8px}

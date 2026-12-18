@@ -1,5 +1,6 @@
 import { coachBar } from './coachBar.ts'
 import { cleanUsername } from '../api/_username.ts'
+import { POST_FORMATS, postFormatIssue, type PostFormat } from './brandPostFormats.ts'
 import './brandPractice.css'
 
 const channels = {
@@ -27,7 +28,7 @@ export function openBrandDesk(opener: HTMLButtonElement) {
   const guide=mentor.bar;guide.classList.add('gd-brand-guide')
   body.tabIndex=-1
   d.append(head,title,privacy,body,guide,nav)
-  let step=0,channel:Channel='X',visual='Forest',choice='',metric='',audience='',result='',proof='',handle='',copy='',baseline=''
+  let step=0,channel:Channel='X',postFormat:PostFormat='Mistake',visual='Forest',choice='',metric='',audience='',result='',proof='',handle='',copy='',baseline=''
   const accents:Record<string,string>={Forest:'#54dfa4',Amber:'#efc16c',Sky:'#92c7fc'}
   let retired=false
   const dispose=()=>{if(retired)return;retired=true;mentor.dismiss();d.remove();if(opener.isConnected)opener.focus({preventScroll:true})}
@@ -40,7 +41,8 @@ export function openBrandDesk(opener: HTMLButtonElement) {
   const say=(s:string)=>{mentor.say(s)}
   function field(label:string,value:string,example:string,multi:boolean,fn:(v:string)=>void,max:number) {
     const wrap=node('label',label),input=multi?node('textarea'):node('input')
-    input.value=value;input.placeholder=example;input.maxLength=max;input.autocomplete='off';input.spellcheck=true
+    input.value=value;input.placeholder=example;input.maxLength=max;input.autocomplete='off';input.spellcheck=!multi
+    if(multi){input.translate=false;input.setAttribute('autocorrect','off')}
     const notes:Record<string,string>={
       'Who do you help?':'Name one group instead of trying to help everyone.',
       'What do you help them do?':'Choose an outcome a reader could check.',
@@ -50,6 +52,7 @@ export function openBrandDesk(opener: HTMLButtonElement) {
     }
     input.onfocus=()=>say(notes[label]||'Try a draft in your own words.')
     input.oninput=()=>fn(input.value);wrap.append(input);body.append(wrap)
+    return input
   }
   function picker<T extends string>(label:string,values:T[],current:T,onPick:(s:T)=>void) {
     const wrap=node('label',label),select=node('select');for(const s of values)select.add(new Option(s,s));select.value=current
@@ -91,17 +94,40 @@ export function openBrandDesk(opener: HTMLButtonElement) {
       const channelHint=node('p')
       picker('Practise for',Object.keys(channels) as Channel[],channel,s=>{channel=s;channelHint.textContent=channels[s]})
       channelHint.textContent=channels[channel];body.append(channelHint)
-      field('Draft the post in your own words',copy,'A problem your reader recognises.\n\nOne example, then a small invitation.',true,v=>copy=v,800)
+      const formatHint=node('p',POST_FORMATS[postFormat].prompt);formatHint.id='gd-brand-format-hint';formatHint.setAttribute('aria-live','polite')
+      picker('Post format',Object.keys(POST_FORMATS) as PostFormat[],postFormat,s=>{
+        postFormat=s;formatHint.textContent=POST_FORMATS[s].prompt;editor.placeholder=POST_FORMATS[s].shape
+      })
+      const sample=node('details');sample.className='gd-brand-sample'
+      sample.append(node('summary','See a first draft and an edit'),
+        node('small','GENERIC FIRST DRAFT'),
+        node('p','Introducing an innovative solution that streamlines team coordination and empowers volunteers to maximise impact.'),
+        node('small','EDITED VERSION'),
+        node('p','Our club rota had every shift in one long group message. Two people turned up at the same time.'),
+        node('p','I split the rota by day and put the sign-up link under each one. Try it for your next event.'),
+        node('p','If you start with AI, check the details and rewrite the post with a real example you are allowed to share. This practice checks formatting, not how the post was written.'))
+      body.append(formatHint,sample)
+      const editor=field('Draft the post in your own words',copy,POST_FORMATS[postFormat].shape,true,v=>{copy=v;editor.removeAttribute('aria-invalid')},800)
+      editor.setAttribute('aria-describedby',formatHint.id)
       const compare=node('details')
       compare.append(node('summary','Try a second draft'))
-      const first=node('p',baseline || 'Keep a first version here while you try a different opening. Both clear on close.');first.style.whiteSpace='pre-wrap'
+      const first=node('p',baseline || 'Keep a first version here while you try a different opening. Both clear on close.');first.style.whiteSpace='pre-wrap';first.translate=false
       compare.append(first,button('Keep current draft for comparison',()=>{if(!copy.trim()){say('Write a first draft before comparing.');return};baseline=copy;first.textContent=baseline;say('Change one thing in the editor. Which version makes the next step clearer?')}))
       body.append(compare)
       picker('Choose the result you would measure',['Choose a measure','Follower count','Relevant enquiries or sales'],metric||'Choose a measure',v=>metric=v)
       nav.append(button('Edit profile',()=>nextStep(1)),button('Review my draft',()=>{
-        if(!copy.trim()){body.querySelector('textarea')?.focus();say('Write your own short draft. Show the work before asking for a sale.');return}
-        if(!/\n\s*\n/.test(copy)){say('Try separating the example and invitation with a blank line.');return}
-        if(!/[.!?]/.test(copy)){say('Read it aloud and add punctuation so each thought is easy to follow.');return}
+        const issue=postFormatIssue(copy)
+        editor.setAttribute('aria-invalid',String(!!issue))
+        if(issue){
+          editor.focus()
+          say({
+            empty:'Write your own short draft. Show the work before asking for a sale.',
+            paragraphs:'Separate two short paragraphs with a blank line. A link by itself is not a paragraph.',
+            spacing:'Remove extra spaces at the edges. Leave one blank line between paragraphs.',
+            punctuation:'Finish each paragraph with punctuation, so the next one reads as a new thought.',
+          }[issue])
+          return
+        }
         if(metric!=='Relevant enquiries or sales'){say('Which result tells you that the right people want the work?');return}
         say('Ready to test. Ask one reader who this is for and what they would do next. Revise the unclear part. This draft has not been published.')
       }))
