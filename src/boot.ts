@@ -14,7 +14,8 @@ import '@fontsource/outfit/latin-800.css'
 import { chooseAge } from './playControls.ts'
 import { mountMenu, hasAccountSession } from './menu.ts'
 import { mountEntry } from './entry.ts'
-import { loadSave } from './state.ts'
+import { loadSave, currentRecapPlayer } from './state.ts'
+import { beginRecap } from './dayRecap.ts'
 import { watchStarterReceipt } from './starterReceipt.ts'
 import { startTracking } from './track.ts'
 import { startJourney, step } from './journey.ts'
@@ -76,6 +77,7 @@ let retriedLaunch = false
 let stopPreview: () => void = () => {}
 
 function revealCity() {
+  beginRecap(currentRecapPlayer)
   step('enter_city')
   menu.hidden = true
   document.documentElement.classList.remove('title-on')

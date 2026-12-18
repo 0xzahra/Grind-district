@@ -52,7 +52,7 @@ import { societyNodes } from './society.ts'
 import { masterclassNodes } from './masterclass.ts'
 import { raceNodes } from './race.ts'
 import { cardNodes, checkCards } from './cards.ts'
-import { photoCardNodes } from './photoCard.ts'
+import { recapScope, recapStamp } from './dayRecap.ts'
 import { districtMapNodes, farPlaceRows } from './regionMap.ts'
 import { CAFE_NAME, SHOW_GRANT_CAFE, QUEST_CAFE } from './cafeFlag.ts'
 import { clubNodes } from './stockClub.ts'
@@ -137,6 +137,7 @@ import {
   submitCourse,
   subscribe,
   walkGym,
+  currentRecapPlayer,
   type CourseResult,
 } from './state.ts'
 
@@ -163,6 +164,7 @@ type Hooks = {
   /** Go to a place beyond the centre (Grind Park, the airport), optionally to a spot inside it. */
   goFar?: (area: 'park' | 'airport', at?: [number, number], title?: string) => void
   portrait?: (yaw?: number, into?: HTMLCanvasElement, hi?: boolean) => string | null
+  recapPortrait?: () => string | null
   /** The rank ladder (moved from the Balance sheet to the Profile). */
   ranks?: (into: HTMLElement) => void
   /** "Things to buy": the city's showcase row (moved from the Balance sheet to the shop). */
@@ -360,6 +362,7 @@ export function mountUi(
   },
   hooks: Hooks,
 ): Ui {
+  const cityRecapOwner = currentRecapPlayer()
   let current: PanelId | null = null
   let boutiqueReturn: 'clothes' | 'liabilities' | null = null
   let showLiabilities = false
@@ -596,31 +599,47 @@ export function mountUi(
     // Referral tracking and rewards stay with the link, not with the card makers.
     invite.append(inviteActions, status, referralNodes({ para, button }, (m) => toast(m)))
     const cards = document.createElement('div'); cards.className = 'profile-card-list'
-    const cardItem = (title: string, description: string, action: HTMLElement) => {
-      const card = document.createElement('section'); card.className = 'share-item'
-      const name = document.createElement('h4'); name.textContent = title
-      const note = document.createElement('small'); note.textContent = description
-      card.append(name, note, action)
-      return card
-    }
-    const journalSlot = document.createElement('div'); journalSlot.className = 'journal-slot'
-    const makeJournal = button('Make today’s journal card', 'ghost', () => {
-      if (makeJournal.getAttribute('aria-busy') === 'true') return
-      makeJournal.setAttribute('aria-busy', 'true')
-      personaNote('journal')
-      void import('./journal.ts').then(journal => {
-        if (getSave() !== save || !journalSlot.isConnected) return
-        const nodes = journal.journalNodes({ para, button }, t => toast(t), () => hooks.portrait?.(0, undefined, true) ?? null)
-        journalSlot.replaceChildren(nodes)
-        nodes.querySelector<HTMLButtonElement>('button')?.click()
-      }).catch(() => toast('Could not open the journal just now.'))
-        .finally(() => makeJournal.removeAttribute('aria-busy'))
+    const dayCard = document.createElement('div')
+    const cardOwner = recapScope(), cardRevision = recapStamp(cardOwner)
+    const own = () => !!cardOwner && recapScope() === cardOwner && getSave() === save && recapStamp(cardOwner) === cardRevision
+    const cardStatus = para('', 'muted'); cardStatus.setAttribute('role', 'status')
+    const openDayCard = button('Preview my Daybook card', 'primary', () => {
+      if (!own()) { cardStatus.textContent = 'Reopen your own profile to make a Daybook picture.'; return }
+      if (openDayCard.getAttribute('aria-busy') === 'true') return
+      openDayCard.setAttribute('aria-busy', 'true')
+      void import('./daybookCard.ts').then(({ daybookCardNodes }) => {
+        if (!dayCard.isConnected) return
+        if (!own()) { cardStatus.textContent = 'Reopen your own profile to make a Daybook picture.'; return }
+        const capture = () => own() && cityRecapOwner === currentRecapPlayer() ? hooks.recapPortrait?.() ?? null : null
+        const card = daybookCardNodes({ button }, capture, toast, own)
+        dayCard.replaceChildren(card.box)
+        card.box.querySelector('button')?.focus({ preventScroll: true })
+        card.preview()
+      }).catch(() => { if (own()) cardStatus.textContent = 'Could not open the Daybook just now.' })
+        .finally(() => openDayCard.removeAttribute('aria-busy'))
     })
-    journalSlot.append(makeJournal)
-    cards.append(
-      cardItem('Photo card', 'Your avatar, rank and invite code in one picture.', photoCardNodes({ para, button }, () => hooks.portrait?.(0, undefined, true) ?? null, (m) => toast(m))),
-      cardItem('Today’s journal card', 'Preview today’s lessons, trades, visits and events. Includes your invite code.', journalSlot),
-    )
+    if (!cardOwner) { openDayCard.disabled = true; cardStatus.textContent = 'Open your own profile to make a Daybook picture.' }
+    dayCard.append(para('One picture with your avatar and what you did today.', 'muted'), openDayCard, cardStatus)
+    const journalSlot = document.createElement('div'); journalSlot.className = 'journal-slot'
+    const journalStatus = para('', 'muted'); journalStatus.setAttribute('role', 'status')
+    const openJournal = button('Share journal history', 'ghost', () => {
+      if (!own()) { journalStatus.textContent = 'Reopen your own profile to share journal history.'; return }
+      if (openJournal.getAttribute('aria-busy') === 'true') return
+      openJournal.setAttribute('aria-busy', 'true')
+      void import('./journal.ts').then(({ journalNodes }) => {
+        if (!journalSlot.isConnected) return
+        if (!own()) { journalStatus.textContent = 'Reopen your own profile to share journal history.'; return }
+        personaNote('journal')
+        const capture = () => own() && cityRecapOwner === currentRecapPlayer() ? hooks.portrait?.(0, undefined, true) ?? null : null
+        const journal = journalNodes({ para, button }, toast, capture, own)
+        journalSlot.replaceChildren(journal.box)
+        journal.preview()
+      }).catch(() => { if (own()) journalStatus.textContent = 'Could not open the journal just now.' })
+        .finally(() => openJournal.removeAttribute('aria-busy'))
+    })
+    if (!cardOwner) openJournal.disabled = true
+    journalSlot.append(openJournal, journalStatus)
+    cards.append(dayCard, journalSlot)
     // Skills: the worlds of Campus and how far this player is through each (replaces the personality reading).
     const skills = document.createElement('div')
     skills.className = 'skill-worlds'

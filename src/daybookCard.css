@@ -1,0 +1,18 @@
+.daybook-card.share-item{min-width:0;gap:.6rem;overflow:hidden}
+.daybook-card-heading{display:flex;min-width:0;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.4rem .7rem}
+.daybook-card-heading h4{margin:0;font-size:1.06rem;line-height:1.2}
+.daybook-card-badge{display:inline-block;border:1px solid #477b65;background:#daeddf;color:#153f31;padding:4px 8px;border-radius:999px;font-size:.69rem;font-weight:750;white-space:nowrap}
+.daybook-card > p{margin:0;line-height:1.45;overflow-wrap:anywhere}
+.daybook-card-hint,.daybook-card-status{font-size:.79rem}
+.daybook-card-status:empty,.daybook-card-hint:empty,.daybook-card [hidden]{display:none}
+.daybook-card-preview{min-width:0}
+.daybook-card-preview:empty{display:none}
+.daybook-card-preview img{display:block;width:100%;max-width:27rem;height:auto;margin:3px auto 9px;border-radius:12px}
+.daybook-card-actions{display:flex;flex-wrap:wrap;align-items:flex-start;gap:7px}
+.daybook-card button{min-height:44px;max-width:100%}
+.daybook-card > button{justify-self:start}
+.daybook-card button[aria-busy=true]{pointer-events:none}
+.daybook-card label{display:flex;align-items:center;gap:.55rem;min-height:44px;font-size:.8rem;line-height:1.35}
+.daybook-card label input{width:18px;height:18px;flex:0 0 auto;accent-color:#17865d}
+html body #sheet .daybook-card a.daybook-card-game{display:inline-flex;align-items:center;justify-self:start;box-sizing:border-box;min-height:44px;max-width:100%;color:inherit!important;text-decoration:underline;text-underline-offset:3px;background:none!important;border:0!important;box-shadow:none!important;padding:3px 2px!important;margin:0!important;font-size:.8rem;font-weight:700}
+html body #sheet .daybook-card a.daybook-card-game[hidden]{display:none}

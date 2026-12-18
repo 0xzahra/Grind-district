@@ -1,3 +1,4 @@
+import { clearRecap, noteLesson, noteRecap, recapStamp } from './dayRecap.ts'
 import { BOARD_NAME } from './cafeFlag.ts'
 import { attribution, track, trackFunnelOnce } from './track.ts'
 import { ensurePrices, livePrice } from './livePrices.ts'
@@ -68,6 +69,11 @@ function today(): string {
 
 // Per-user, versioned save slot: Privy user id when signed in, else a stable guest id.
 const SLOT_VERSION = 'v1'
+let recapLoadedFor: string | null = null
+let saveLoadedFor: string | null = null
+let hydratedResetRevision = ''
+const revisionFor = (slot: string | null) => recapStamp(slot ? 'gd.day.v1.' + slot : null)
+const freshSaveScope = () => !saveLoadedFor || (saveLoadedFor === slotKey() && hydratedResetRevision === revisionFor(saveLoadedFor))
 function userId(): string {
   try {
     const privy = localStorage.getItem('gd.privy.userId')
@@ -85,6 +91,21 @@ function userId(): string {
 export function slotKey(): string {
   return `gd.save.${SLOT_VERSION}.${userId()}`
 }
+function recapIdentityMatches(): boolean {
+  try {
+    const uid = localStorage.getItem('gd.privy.userId')
+    const handle = cleanUsername(localStorage.getItem('gd.privy.username'))
+    const name = cleanUsername(save.username)
+    if (uid) return !!(save.signedUp && handle && name === handle)
+    // A cached account handle, or an old signed-in save, is never guest data.
+    // Older locally named avatars can have signedUp=true but the literal guest handle. This is
+    // trusted only after loadSave bound the same versioned slot (legacy migration rejects it).
+    return !handle && !localStorage.getItem('gd.near.account') && (name === 'guest' || (!save.signedUp && !name))
+  } catch { return false }
+}
+/** The recap alone is gated on the slot that actually provided the current save. No save-sync changes. */
+export const currentRecapPlayer = () =>
+  recapLoadedFor && freshSaveScope() && recapIdentityMatches() ? recapLoadedFor : null
 let autosave = 0
 function startAutosave(): void {
   if (autosave) return
@@ -104,10 +125,13 @@ export function balanceSplit(): { total: number; earned: number; toppedUp: numbe
 }
 
 function persist(): void {
+  // Another tab's sign-in can change this browser's markers without loading its save here.
+  // Don't copy this tab's avatar or progress into that account before an explicit load/adoption.
+  if (!freshSaveScope()) return
   settleBuckets()
   try {
     const json = JSON.stringify(save)
-    localStorage.setItem(slotKey(), json)
+    localStorage.setItem(saveLoadedFor ?? slotKey(), json)
     localStorage.setItem(SAVE_KEY, json)
     void syncProgress(json)
   } catch {
@@ -298,6 +322,8 @@ export function addReputation(n: number, label: string, detail: string): void {
   emit()
 }
 function log(kind: Activity['kind'], label: string, detail: string): void {
+  if (kind === 'money' && /^Bought /.test(label)) noteRecap('purchase')
+  if (kind === 'trade') noteRecap(/^(Unstaked|Staked) /.test(label) ? 'defi' : 'risk')
   for (const fn of activityHooks) { try { fn(kind, label, detail) } catch { /* a listener never breaks the log */ } }
   save.activities.unshift({ id: makeId(), at: Date.now(), kind, label, detail })
   // Keep the newest 40, but never drop a paid unlock that ownership is read from (Free Will was lost after 40 more
@@ -324,21 +350,34 @@ export function loadSave(prefer: Graphics): Save {
     // Prefer this user's slot. Legacy SAVE_KEY is only used when unsigned (guest) so one player's
     // Continue never opens another player's books.
     let loaded: Save | null = null
-    const keys = [slotKey()]
-    try { if (!localStorage.getItem('gd.privy.userId')) keys.push(SAVE_KEY) } catch { keys.push(SAVE_KEY) }
+    let loadedFrom: string | null = null
+    const requestedSlot = slotKey()
+    saveLoadedFor = requestedSlot
+    hydratedResetRevision = revisionFor(requestedSlot)
+    const account = !!localStorage.getItem('gd.privy.userId')
+    const keys = [requestedSlot]
+    // A legacy unsigned save is usable only as a first migration, not as another guest's fallback.
+    if (!account && !Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i)).some(
+      key => key?.startsWith(`gd.save.${SLOT_VERSION}.`) && key !== requestedSlot,
+    )) keys.push(SAVE_KEY)
     for (const key of keys) {
       const raw = localStorage.getItem(key)
       if (!raw) continue
       try {
-        loaded = hydrate(JSON.parse(raw) as unknown)
+        const candidate = hydrate(JSON.parse(raw) as unknown)
+        if (key === SAVE_KEY && (candidate.signedUp || (candidate.username && candidate.username !== 'guest'))) continue
+        loaded = candidate
+        loadedFrom = key
         break
       } catch (error) {
         console.warn(`[grind] Ignoring a corrupt save in ${key}.`, error)
       }
     }
     save = loaded ?? createSave(new Date(), { graphics: prefer })
+    recapLoadedFor = recapIdentityMatches() && (!account || loadedFrom === requestedSlot) ? requestedSlot : null
   } catch {
     save = createSave(new Date(), { graphics: prefer })
+    recapLoadedFor = null
   }
   startAutosave()
   applyDay(save, lagosDay(new Date()))
@@ -415,9 +454,11 @@ export function setName(name: string): { ok: true } | { ok: false; error: string
  *  Never silently adopt another player's local/legacy SAVE_KEY into a new login. */
 export function adoptAccount(privyUserId: string, handle: string, serverSave?: unknown): 'migrated' | 'kept' | 'server' | 'fresh' {
   const before = slotKey()
+  const currentGuestSource = saveLoadedFor === before && freshSaveScope()
   const prevUser = (() => { try { return localStorage.getItem('gd.privy.userId') } catch { return null } })()
   localStorage.setItem('gd.privy.userId', privyUserId)
   const after = slotKey()
+  const revision = revisionFor(after)
   let outcome: 'migrated' | 'kept' | 'server' | 'fresh' = 'fresh'
   const existing = localStorage.getItem(after)
   if (serverSave) {
@@ -429,7 +470,7 @@ export function adoptAccount(privyUserId: string, handle: string, serverSave?: u
   if (outcome === 'fresh') {
     // Only carry the in-memory guest save if it is truly unbound guest progress on this device
     // (no username yet, and we were not already on a different Privy/NEAR account).
-    const guestCarry = !save.username && !save.signedUp && (!prevUser || prevUser === privyUserId) && before !== after
+    const guestCarry = currentGuestSource && !save.username && !save.signedUp && (!prevUser || prevUser === privyUserId) && before !== after
     if (guestCarry && (save.xp > 0 || save.ledger > 0 || save.activities.length > 0)) {
       outcome = 'migrated'
     } else {
@@ -437,9 +478,13 @@ export function adoptAccount(privyUserId: string, handle: string, serverSave?: u
       outcome = 'fresh'
     }
   }
+  saveLoadedFor = after
+  hydratedResetRevision = revision
+  const foreignLocalSave = outcome === 'kept' && cleanUsername(save.username) !== cleanUsername(handle)
   save.username = handle
   if (!save.name) save.name = handle
   save.signedUp = true
+  recapLoadedFor = !foreignLocalSave && recapIdentityMatches() ? after : null
   save.seenIntro = true // returning accounts never see the new-player card again
   // Clean up earlier duplicate one-time grants recorded in this save's activity (old per-login bug).
   for (const label of ['Sign-up bonus', ...RANKS.map((r) => `${r.label} starting balance`)]) {
@@ -607,6 +652,7 @@ export function submitCourse(id: SkillId, picks: number[], pay?: number): Course
   const first = !Object.values(save.skills).some((skill) => skill?.passed)
   save.skills[id] = { passed: true, tries }
   save.reputation += COURSE_REP
+  noteLesson(id)
   track('course_complete', { course: id, tries, first, cv: true })
   if (first) trackFunnelOnce('first_lesson', { course: id })
   if (first) trackFunnelOnce('first_course_complete', { course: id })
@@ -811,6 +857,7 @@ export function hearTalk(): { message: string; rankedUp?: RankId; already: boole
 export function readRobot(): { message: string; rankedUp?: RankId; already: boolean } {
   if (save.robotRead) return { already: true, message: 'Unit 4 stays labeled. That was the whole lesson.' }
   save.robotRead = true
+  noteRecap('metAgent')
   const bonus = markDaily(save, today(), 'visit')
   const rankedUp = gainXp(8 + bonus)
   log('skill', 'Read Unit 4’s label', 'Agents attach to robots and say so.')
@@ -898,6 +945,10 @@ export function sellChain(): { message: string; ok: boolean } {
 }
 
 export function resetProgress(): void {
+  // An open tab with a pre-reset save must reload instead of writing it back into the reset slot.
+  if (!freshSaveScope()) return
+  clearRecap()
+  hydratedResetRevision = revisionFor(saveLoadedFor)
   const graphics = save.graphics
   const volume = save.volume
   const timeOfDay = save.timeOfDay

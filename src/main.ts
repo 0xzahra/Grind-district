@@ -724,6 +724,8 @@ const apiAgents = createRemoteAgents(scene)
       try { return hi ? (big ??= createPortrait(renderer!, () => avatar.object, { w: 720, h: 1200 }))(yaw, into) : shot(yaw, into) } finally { if (posed && person) { person.position.y = py; person.rotation.x = rx } }
     }
   })()
+  // Full-body card camera, independent of the normal city/booth/Profile portrait paths.
+  let recapPortraitShot: ReturnType<typeof createPortrait> | undefined
   applyDriveAlpha()
   function travelFar(area: 'park' | 'airport', at?: [number, number], title?: string) {
     if (homeBusy || metro?.riding || ride?.driving) { ui.toast('Finish your ride or trip first.'); return }
@@ -782,6 +784,7 @@ const apiAgents = createRemoteAgents(scene)
       return { url: satelliteUrl(), limit: MAP_LIMIT, pins, more, me: indoors() ? undefined : { x: pos.x, z: pos.z } }
     } catch { return { url: '', limit: MAP_LIMIT, pins: [] } } },
     portrait: (yaw?: number, into?: HTMLCanvasElement, hi?: boolean) => portraitShot(yaw, into, hi),
+    recapPortrait: () => (recapPortraitShot ??= createPortrait(renderer!, () => avatar.object, { w: 720, h: 1200, fullBody: true }))(),
     goSpot: (id) => {
       const h = streetSpots.find((x) => x.id === id) ?? world.hotspots.find((x) => x.id === id)
       if (!h) { ui.toast('That place is still opening. Try again in a moment.'); return }

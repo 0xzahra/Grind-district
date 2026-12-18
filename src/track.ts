@@ -1,3 +1,4 @@
+import { noteRecap, practiceNames } from './dayRecap.ts'
 // Activity log: buffers events locally, flushes to /api/track when VITE_TRACKING=1.
 // No personal data beyond a random visitor id (gd.guestId).
 export type EventName =
@@ -48,6 +49,7 @@ export function captureAttribution(): void {
 }
 
 export function track(name: EventName, props: Record<string, unknown> = {}): void {
+  if (name === 'practice_complete' && typeof props.course === 'string' && Object.hasOwn(practiceNames, props.course)) noteRecap(props.course as keyof typeof practiceNames)
   // For You (forYou.ts) learns from lessons, shares and certificates too (on this device only).
   try { window.dispatchEvent(new CustomEvent('gd:did', { detail: name })) } catch { /* */ }
   try {

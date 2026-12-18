@@ -1,3 +1,5 @@
+import { noteRecap, recapScope, recapStamp } from './dayRecap.ts'
+import { getSave } from './state.ts'
 // Direct messages (GDD §9 "full messaging"): a Messages tab in the Control Centre, threads per player,
 // notifications merged into the Control Centre inbox. Server: /api/messages (Privy-verified, service role only).
 import { badgeIfHuman } from './humanCheck.ts'
@@ -422,11 +424,13 @@ export async function openThread(withUser: string): Promise<void> {
   const deliver = async (media?: Attachment) => {
     const text = ta.value.trim()
     if (!text && !media) return
+    const recapOwner = recapScope(), recapSave = getSave(), recapRevision = recapStamp(recapOwner)
     personaNote('message')
     send.disabled = true; status.textContent = media ? (media.type.startsWith('image') ? 'Sending photo…' : 'Sending voice note…') : ''
     const s = await api<{ line: Line }>('send', { post: { to: u, text, ...(media ? { media } : {}) } })
     send.disabled = false
     if (!s.ok) { status.textContent = s.data.error ?? 'Could not send'; return }
+    if (getSave() === recapSave && recapStamp(recapOwner) === recapRevision) noteRecap('interaction', recapOwner)
     status.textContent = ''
     log.querySelector('.dm-empty')?.remove()
     add(s.data.line); ta.value = ''; grow(); sync()
@@ -443,6 +447,7 @@ export async function openThread(withUser: string): Promise<void> {
   const deliverFile = async (f: File) => {
     const text = ta.value.trim()
     const what = f.type.startsWith('video') || /\.(mp4|webm|mov)$/i.test(f.name) ? 'video' : 'document'
+    const recapOwner = recapScope(), recapSave = getSave(), recapRevision = recapStamp(recapOwner)
     personaNote('message')
     send.disabled = true; status.textContent = `Uploading ${what}…`
     const slot = await api<{ path: string; url: string }>('upload', { post: { name: f.name, size: f.size } })
@@ -462,6 +467,7 @@ export async function openThread(withUser: string): Promise<void> {
     const s = await api<{ line: Line }>('send', { post: { to: u, text, upload: { path: slot.data.path, name: f.name } } })
     send.disabled = false
     if (!s.ok) { status.textContent = s.data.error ?? 'Could not send'; return }
+    if (getSave() === recapSave && recapStamp(recapOwner) === recapRevision) noteRecap('interaction', recapOwner)
     status.textContent = ''
     log.querySelector('.dm-empty')?.remove()
     add(s.data.line); ta.value = ''; grow(); sync()
