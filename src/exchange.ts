@@ -1,6 +1,7 @@
 import { LIFE } from './lifeLessons.ts'
 import { sideLessonKey, lessonRoutes, type Desk } from './lessonLinks.ts'
 import { createZahraGuide } from './zahraGuide.ts'
+import { tradingPracticeEntry } from './tradingPracticeEntry.ts'
 // The trading screen: Spot, Perps and Convert on one clean card. One asset in focus at a time with a big price,
 // a simple line chart and a single order ticket; the market list sits underneath. Practice prices only.
 import { COINS, COIN_CATEGORIES, RANKS, SKILL_META, TOKEN_IDS, cents, coinPrice, formatQty, money, rankFor, seasonAt, seasonLabel, type Holding, type RankId, type SkillId } from './logic.ts'
@@ -1080,7 +1081,8 @@ export function renderExchange(desk: 'unit' | 'meme', hooks: { finish: (message:
     tab = i ? CHAINS[picked(chainsRow)]! : MARKETS[picked(marketsRow)]!
     p2pOrder = null; result.textContent = ''; show()
   }, 'groups')
-  root.append(groupRow, marketsRow, chainsRow, guide.el, related, body)
+  const practice = tradingPracticeEntry({ surface:'exchange', available:()=>root.isConnected, onError:hooks.finish })
+  root.append(groupRow, marketsRow, chainsRow, practice, guide.el, related, body)
   // New prices (or a chart's hourly closes) landed: repaint what is on screen.
   let seen = false
   const born = performance.now()

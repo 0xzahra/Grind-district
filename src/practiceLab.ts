@@ -1,6 +1,7 @@
 import { coachBar } from './coachBar.ts'
 import { coachCues } from './coachCues.ts'
 import { addWorkshop } from './workshopButton.ts'
+import { tradingPracticeEntry } from './tradingPracticeEntry.ts'
 import { practicalCourses, simulate, type Practical, type Attempt } from '../api/_practice.ts'
 import { track } from './track.ts'
 import { fieldExercise, node, safetyCheck } from './fieldExercise.ts'
@@ -275,7 +276,9 @@ export function runLab(id: Practical, standalone = false): Promise<Attempt | nul
   const form = node('div', '', 'gd-lab-form')
   form.append(rule, label, guard, result)
   const board = node('section', '', 'gd-lab-body')
-  board.append(headline, brief, modes, form)
+  board.append(headline)
+  if (standalone && id === 'risk') board.append(tradingPracticeEntry({ surface:'playground', available:()=>dlg.open, pause:guide.dismiss }))
+  board.append(brief, modes, form)
   // Committing a number on blur may reveal a safety check. Insert that
   // below the launcher so a tap cannot move its target before the click.
   addWorkshop(board, id, guide.dismiss, () => tech)
