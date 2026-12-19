@@ -1,48 +1,55 @@
-/* Silent peeping Zahra on the middle-right edge, plus her tap-to-open mentor card. */
+/* Zahra Mentor as a silent, draggable round bubble, plus her tap-to-open mentor card. */
 .gd-peep {
   position: fixed !important;
   inset: auto !important;
-  right: 0 !important;
-  top: calc(50% - 78px) !important;
+  left: 0 !important;
+  top: 0 !important;
+  right: auto !important;
+  bottom: auto !important;
   margin: 0 !important;
-  width: 100px !important;
-  height: 124px !important;
+  width: 64px !important;
+  height: 64px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
   padding: 0 !important;
-  border: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
+  border: 2px solid #f3dcae !important;
+  border-radius: 50% !important;
+  background: #123a31 !important;
+  box-shadow: 0 6px 18px #0009, 0 0 0 3px #0d2620cc !important;
   overflow: hidden !important;
-  cursor: pointer;
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
   z-index: 2147483000;
   transform: none !important;
-  transition: width .22s ease;
+  transition: box-shadow .18s ease;
   pointer-events: auto;
 }
 .gd-peep[hidden] { display: none !important; }
 .gd-peep:popover-open { display: block; }
-/* The portrait is 286x560. Her head and scarf span roughly x 0.24 to 0.75 and
-   her shoulders reach the right edge, so the picture is pinned to the screen
-   edge and the button is wide enough to show from x 0.17 leftwards. */
+.gd-peep.gd-peep-dragging { cursor: grabbing; box-shadow: 0 10px 26px #000b, 0 0 0 3px #f3dcae66 !important; }
+/* Zahra's portrait is 286x560. Drawn at 120% of the circle and nudged so her
+   full face and headscarf sit centred inside the round bubble. */
 .gd-peep .gd-peep-pic {
-  transition: transform .22s ease;
   position: absolute;
-  top: 0;
-  left: auto;
-  right: 0;
-  width: 120px;
+  top: -4%;
+  left: -13%;
+  right: auto;
+  width: 120%;
   height: auto;
   max-width: none;
-  filter: drop-shadow(-2px 2px 6px #0008);
+  filter: none;
   pointer-events: none;
+  -webkit-user-drag: none;
   user-select: none;
 }
 @media (hover: hover) {
-  .gd-peep:hover { width: 112px !important; }
+  .gd-peep:hover { box-shadow: 0 8px 22px #000a, 0 0 0 3px #f3dcae55 !important; }
 }
-.gd-peep:focus-visible { outline: 2px solid #f6d6a0; outline-offset: -3px; }
+.gd-peep:focus-visible { outline: 2px solid #f6d6a0; outline-offset: 3px; }
 @media (max-width: 480px) {
-  .gd-peep { top: calc(50% - 62px) !important; width: 80px !important; height: 98px !important; }
-  .gd-peep .gd-peep-pic { width: 96px; }
+  .gd-peep { width: 56px !important; height: 56px !important; }
 }
 
 .gd-peep-card {

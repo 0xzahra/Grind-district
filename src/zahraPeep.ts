@@ -3,7 +3,6 @@
 // screen with no text at all. Tapping her opens a mentor card that holds her
 // current tip, and tapping her inside the card gets a playful reply.
 
-import { speakGuide, voiceFor } from './speech.ts'
 import './zahraPeep.css'
 
 type Peep = {
@@ -78,6 +77,106 @@ function place() {
   if (peep.root.parentElement !== host) host.append(peep.root)
   if (!peep.panel.open && peep.panel.parentElement !== host) host.append(peep.panel)
   raise(peep.root)
+  positionBubble()
+}
+
+
+// Dragging: the round bubble can be moved anywhere on screen with mouse or touch.
+// Moving more than 6px counts as a drag (no card opens); a shorter press is a tap.
+const POS_KEY = 'gd.zahra.pos'
+const EDGE = 8
+const DRAG_PX = 6
+type Pos = { x: number; y: number }
+let savedPos: Pos | null | undefined
+function readPos(): Pos | null {
+  if (savedPos !== undefined) return savedPos
+  savedPos = null
+  try {
+    const raw = localStorage.getItem(POS_KEY)
+    const p = raw ? JSON.parse(raw) : null
+    if (p && Number.isFinite(p.x) && Number.isFinite(p.y)) savedPos = { x: p.x, y: p.y }
+  } catch { /* storage blocked */ }
+  return savedPos
+}
+function clampPos(x: number, y: number, size: number): Pos {
+  const maxX = Math.max(EDGE, innerWidth - size - EDGE)
+  const maxY = Math.max(EDGE, innerHeight - size - EDGE)
+  return { x: Math.min(maxX, Math.max(EDGE, x)), y: Math.min(maxY, Math.max(EDGE, y)) }
+}
+function putPos(root: HTMLElement, p: Pos) {
+  root.style.setProperty('left', `${Math.round(p.x)}px`, 'important')
+  root.style.setProperty('top', `${Math.round(p.y)}px`, 'important')
+}
+/** Place the bubble at the saved spot, or middle-right by default, always inside the screen. */
+function positionBubble() {
+  if (!peep) return
+  const root = peep.root
+  const size = root.offsetWidth || (innerWidth <= 480 ? 56 : 64)
+  const saved = readPos()
+  const want = saved ?? { x: innerWidth - size - 12, y: (innerHeight - size) / 2 }
+  putPos(root, clampPos(want.x, want.y, size))
+}
+function enableDrag(root: HTMLElement, wasDrag: () => void) {
+  let drag: { id: number; sx: number; sy: number; ox: number; oy: number; moved: boolean } | null = null
+  root.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return
+    root.dispatchEvent(new Event('gd-peep-press'))
+    const r = root.getBoundingClientRect()
+    drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: r.left, oy: r.top, moved: false }
+    try { root.setPointerCapture(e.pointerId) } catch { /* ignore */ }
+  })
+  root.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return
+    const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy
+    if (!drag.moved && Math.hypot(dx, dy) <= DRAG_PX) return
+    drag.moved = true
+    root.classList.add('gd-peep-dragging')
+    putPos(root, clampPos(drag.ox + dx, drag.oy + dy, root.offsetWidth))
+    e.preventDefault()
+  })
+  const end = (e: PointerEvent) => {
+    if (!drag || e.pointerId !== drag.id) return
+    const moved = drag.moved && e.type === 'pointerup'
+    drag = null
+    root.classList.remove('gd-peep-dragging')
+    try { if (root.hasPointerCapture(e.pointerId)) root.releasePointerCapture(e.pointerId) } catch { /* ignore */ }
+    if (!moved) { if (e.type === 'pointercancel') return; return }
+    wasDrag()
+    const r = root.getBoundingClientRect()
+    const size = root.offsetWidth
+    savedPos = clampPos(r.left, r.top, size)
+    putPos(root, savedPos)
+    try { localStorage.setItem(POS_KEY, JSON.stringify({ x: Math.round(savedPos.x), y: Math.round(savedPos.y) })) } catch { /* ignore */ }
+  }
+  root.addEventListener('pointerup', end)
+  root.addEventListener('pointercancel', end)
+  root.addEventListener('dragstart', e => e.preventDefault())
+}
+if (typeof window !== 'undefined') {
+  const reclamp = () => positionBubble()
+  window.addEventListener('resize', reclamp)
+  window.addEventListener('orientationchange', reclamp)
+}
+
+
+// Voice: the phone or browser's own clear female English voice at normal pace (rate 1).
+// Deliberately not the recorded clips in /assets/voice/zahra, which Zahra does not want here.
+const FEMALE = /\b(female|woman|samantha|karen|moira|tessa|fiona|victoria|zira|hazel|susan|serena|allison|ava|joanna|salli|kimberly|libby|sonia|aria|jenny|natasha|google us english)\b/i
+const MALE = /\b(male|man|daniel|alex|fred|oliver|arthur|george|david|mark|guy|ryan|thomas|rishi|aaron)\b/i
+const QUALITY = /natural|neural|premium|enhanced|online|google|siri|wavenet/i
+function pickVoice(): SpeechSynthesisVoice | undefined {
+  let voices: SpeechSynthesisVoice[] = []
+  try { voices = speechSynthesis.getVoices() } catch { return undefined }
+  const en = voices.filter(v => v.lang.toLowerCase().startsWith('en'))
+  if (!en.length) return undefined
+  const rank = (v: SpeechSynthesisVoice) => (FEMALE.test(v.name) ? 0 : MALE.test(v.name) ? 8 : 3) + (QUALITY.test(v.name) ? 0 : 2) + (v.localService ? 0 : 1)
+  return [...en].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name))[0]
+}
+const synthOk = () => typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined'
+let speechToken = 0
+function cancelSpeech() {
+  speechToken++
+  try { if (synthOk()) speechSynthesis.cancel() } catch { /* ignore */ }
 }
 
 function build(): Peep {
@@ -86,6 +185,7 @@ function build(): Peep {
   root.setAttribute('aria-label', 'Open Zahra Mentor')
   root.setAttribute('aria-haspopup', 'dialog')
   root.setAttribute('popover', 'manual')
+  root.setAttribute('title', '')
   const pic = el('img', 'gd-peep-pic')
   pic.src = '/notify/zahra.png'
   pic.alt = ''
@@ -133,8 +233,8 @@ function build(): Peep {
 
   // Voice: only ever started from a tap inside the open card, never while she peeps.
   let muted = false
-  let stopAudio: (() => void) | null = null
   let active = false
+  let mine = 0
   const paintVoice = () => {
     const off = quiet() || muted
     replay.innerHTML = speakerIcon(false) + '<span>' + (active ? 'Stop' : 'Replay') + '</span>'
@@ -149,29 +249,43 @@ function build(): Peep {
     panel.classList.toggle('gd-peep-talking', active)
   }
   const stopVoice = () => {
-    const stop = stopAudio
-    stopAudio = null
+    if (active && mine === speechToken) cancelSpeech()
     active = false
-    stop?.()
     paintVoice()
-  }
-  const onVoice = (event: Event) => {
-    const { who, on } = (event as CustomEvent).detail ?? {}
-    if (!active) return
-    if (who !== 'zahra' || !on) { stopAudio = null; active = false; window.removeEventListener('gd:voice', onVoice); paintVoice() }
   }
   const sayAloud = (text: string) => {
     note.dataset.keep = ''
     if (!panel.open || !text.trim()) return
     if (quiet() || muted) { stopVoice(); return }
     stopVoice()
-    if (voiceFor(text, { voice: 'zahra' }) === 'none') {
+    if (!synthOk()) {
       note.textContent = 'Voice unavailable on this device. You can still read the tip.'
       note.dataset.keep = '1'
+      paintVoice()
+      return
     }
-    active = true
-    stopAudio = speakGuide(text)
-    window.addEventListener('gd:voice', onVoice)
+    cancelSpeech()
+    const my = ++speechToken
+    mine = my
+    try {
+      const said = text.replace(/\b([a-z0-9-]+)\.(cash|com|app|org|io|xyz|near)\b/gi, '$1 dot $2')
+        .replace(/\b(CV|NFT|DAO|URL|USD|USDC|API|AI|ETF|DM)(s?)\b/g, (_, term: string, plural: string) => term.split('').join(' ') + plural)
+        .replace(/\bWeb3\b/gi, 'Web three').replace(/\bP2P\b/g, 'peer to peer')
+      const u = new SpeechSynthesisUtterance(said)
+      const v = pickVoice()
+      if (v) u.voice = v
+      u.lang = v?.lang ?? 'en-US'
+      u.pitch = 1
+      u.rate = 1
+      const done = () => { if (my !== speechToken) return; active = false; paintVoice() }
+      u.onstart = () => { if (my === speechToken) { active = true; paintVoice() } }
+      u.onend = done
+      u.onerror = done
+      active = true
+      speechSynthesis.speak(u)
+    } catch {
+      active = false
+    }
     paintVoice()
   }
   p.stopVoice = stopVoice
@@ -214,7 +328,14 @@ function build(): Peep {
     paintVoice()
     sayAloud(bubble.textContent ?? '')
   }
-  root.onclick = e => { e.stopPropagation(); openPanel() }
+  let dragged = false
+  enableDrag(root, () => { dragged = true })
+  root.addEventListener('gd-peep-press', () => { dragged = false })
+  root.onclick = e => {
+    e.stopPropagation()
+    if (dragged) { dragged = false; return }
+    openPanel()
+  }
   close.onclick = e => { e.stopPropagation(); closePanel() }
   avatar.onclick = e => {
     e.stopPropagation()
