@@ -572,6 +572,16 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
     }
   }
 
+  async function openDesk(mode: 'spot' | 'perps', from: HTMLButtonElement) {
+    mentor.setSpace(mode)
+    say('enter', mode)
+    armIdle()
+    try {
+      const { openSpotPerpsLab } = await import('./spotPerpsLab.ts')
+      if (dlg.open) openSpotPerpsLab(mode, () => from.focus({ preventScroll: true }))
+    } catch { guide.say((mode === 'spot' ? 'Spot' : 'Perps') + ' desk could not open. Try again in a moment.', true) }
+  }
+
   function tradingTab(k: 'spot' | 'perps' | 'defi', body: HTMLElement) {
     const out = result()
     if (k === 'spot') {
@@ -586,7 +596,10 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
       const sell = button('Sell 1 BTC at 100', 'gd-pg-action')
       sell.onclick = () => { if (coins > 0) { coins--; cash += 100; out.textContent = 'Sold 1 play BTC.' } else out.textContent = 'You have no play BTC to sell yet.'; paint(); say('action', 'spot'); armIdle() }
       row.append(buy, sell)
-      body.append(bal, row, out)
+      body.append(bal, row)
+      const desk = button('Open Spot desk', 'gd-pg-action gd-pg-primary')
+      desk.onclick = () => openDesk('spot', desk)
+      body.append(desk, out)
     } else if (k === 'perps') {
       body.append(node('p', 'Perps follow the price without owning the coin.', 'gd-pg-lead'))
       const row = node('div', '', 'gd-pg-actions')
@@ -600,7 +613,10 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
         }
         row.append(b)
       }
-      body.append(row, out)
+      body.append(row)
+      const desk = button('Open Perps desk', 'gd-pg-action gd-pg-primary')
+      desk.onclick = () => openDesk('perps', desk)
+      body.append(desk, out)
     } else {
       body.append(node('p', 'DeFi apps let you swap, add to pools, stake or lend.', 'gd-pg-lead'))
       let pooled = false
