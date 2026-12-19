@@ -45,5 +45,16 @@ export function addWorkshop(parent: HTMLElement, id: string, pause: () => void, 
       }catch{wallet.textContent='Retry Wallets'}finally{wallet.disabled=false}
     }
     parent.append(wallet)
+    const nft = document.createElement('button')
+    nft.type='button'; nft.textContent='NFT Marketplace'; nft.className='gd-wallet-launch gd-nft-market-launch'
+    nft.setAttribute('aria-haspopup','dialog')
+    nft.onclick=async()=>{
+      nft.disabled=true
+      try{
+        const { openNftMarketplacePractice }=await import('./nftMarketplaceEntry.ts')
+        if(nft.isConnected){pause();openNftMarketplacePractice(()=>nft.focus({preventScroll:true}))}
+      }catch{nft.textContent='Retry NFT Marketplace'}finally{nft.disabled=false}
+    }
+    parent.append(nft)
   }
 }

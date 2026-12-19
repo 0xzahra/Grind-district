@@ -1,0 +1,214 @@
+/* Practice-only NFT Marketplace workspace, gallery-style layout. */
+.pws .nmp { --nm-surface:var(--ws-bg); --nm-raise:var(--ws-card); --nm-blue:#2081e2; display:grid; gap:12px; margin:0; min-width:0; font-variant-numeric:tabular-nums }
+.nmp * { box-sizing:border-box; min-width:0 }
+.nmp svg { width:16px; height:16px; flex:none }
+.nmp-sr { position:absolute!important; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap }
+
+/* Header */
+.nmp-bar { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; padding:8px; border:1px solid var(--ws-line); border-radius:16px; background:var(--nm-raise) }
+.nmp-search { display:flex!important; align-items:center; gap:8px; padding:0 12px; min-height:44px; border:1px solid var(--ws-line); border-radius:12px; background:var(--nm-surface); color:var(--ws-dim) }
+.pws .nmp-search input { flex:1; width:auto; min-height:42px; padding:0; border:0; background:transparent; outline:none }
+.nmp-bar-right { display:flex; align-items:center; gap:6px; justify-content:space-between }
+.nmp-nav { display:flex; gap:2px; min-width:0 }
+.pws .nmp-nav button { margin:0; min-height:40px; padding:6px 10px; border:0; border-radius:10px; background:transparent; font-size:.82rem; font-weight:650; white-space:nowrap }
+.pws .nmp-nav button[aria-pressed=true] { background:var(--nm-surface); color:var(--nm-blue); box-shadow:inset 0 0 0 1px var(--ws-line) }
+.pws .nmp-wallet-pill { display:inline-flex; align-items:center; gap:7px; margin:0; min-height:40px; padding:3px 10px 3px 4px; border-radius:999px; font-size:.78rem }
+.nmp-wallet-av { width:30px; height:30px; border-radius:50%; flex:none; background-image:radial-gradient(circle at 30% 30%,#ffffff70,transparent 60%) }
+.nmp-wallet-text { display:grid; line-height:1.1; text-align:start }
+.nmp-wallet-text strong { font-size:.78rem }
+.nmp-wallet-text small { font-size:.66rem; color:var(--ws-dim) }
+.nmp-meta { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 8px; margin-top:-6px; padding:0 4px }
+.nmp-meta-acts { display:flex; gap:4px }
+.nmp-pill { display:inline-flex; align-items:center; gap:5px; padding:2px 8px; border:1px solid var(--ws-line); border-radius:999px; font-size:.7rem; font-weight:700; color:var(--ws-dim) }
+.nmp-pill.warn { color:#ffd98a; border-color:#8b7236 }
+html[data-ui=light] .nmp-pill.warn { color:#7a5200; border-color:#c29c42 }
+.pws .nmp-link { display:inline-flex; align-items:center; gap:4px; margin:0; min-height:36px; padding:4px 8px; border:0; background:transparent; color:var(--nm-blue); font-size:.78rem; font-weight:700 }
+
+/* Collection hero */
+.nmp-hero { position:relative; display:grid; gap:8px; padding-bottom:4px }
+.nmp-banner { height:110px; border-radius:16px; overflow:hidden; border:1px solid var(--ws-line) }
+.nmp-banner svg,.nmp-hero-avatar svg,.nmp-thumb svg,.nmp-art-swatch svg,.nmp-inv-thumb svg,.nmp-gate-art svg { display:block; width:100%; height:100% }
+.nmp-hero-avatar { width:76px; height:76px; margin:-46px 0 0 14px; border-radius:18px; overflow:hidden; border:4px solid var(--ws-bg); background:var(--ws-card); position:relative }
+.nmp-hero-info { display:grid; gap:2px; padding:0 4px }
+.nmp-hero-title { display:flex; align-items:center; gap:6px; margin:0; font:800 1.25rem/1.2 system-ui }
+.nmp-verified { width:18px!important; height:18px!important }
+.nmp-hero-by { margin:0; font-size:.82rem; color:var(--nm-blue); font-weight:650 }
+.nmp-stats { display:flex!important; gap:0; margin:4px 0 0!important; padding:8px 4px!important; border:1px solid var(--ws-line); border-radius:14px; overflow-x:auto; scrollbar-width:none; grid-template-columns:none!important }
+.nmp-stats > div { flex:1 0 auto; display:grid; gap:1px; padding:0 12px; border-inline-end:1px solid var(--ws-line); text-align:center }
+.nmp-stats > div:last-child { border-inline-end:0 }
+.nmp-stats dd { margin:0; font-weight:800; font-size:.92rem; white-space:nowrap }
+.nmp-stats dt { font-size:.68rem; color:var(--ws-dim); white-space:nowrap }
+
+.nmp-filters { display:grid; gap:8px }
+.nmp-chips { display:flex; gap:6px; overflow-x:auto; padding-bottom:2px; scrollbar-width:none }
+.pws .nmp-chips button { flex:none; min-height:38px; padding:5px 12px; font-size:.78rem; border-radius:10px; white-space:nowrap }
+.pws .nmp-chips button[aria-pressed=true] { border-color:var(--nm-blue); background:color-mix(in srgb,var(--nm-blue) 16%,transparent); color:var(--ws-fg); font-weight:750 }
+
+/* Grid and cards */
+.nmp-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
+.pws .nmp-card { position:relative; display:grid; grid-template-rows:auto 1fr auto; gap:0; margin:0; padding:0; overflow:hidden; border:1px solid var(--ws-line); border-radius:14px; background:var(--nm-raise); text-align:start; color:var(--ws-fg); transition:transform .15s, box-shadow .15s }
+.pws .nmp-card:hover { transform:translateY(-2px); box-shadow:0 8px 20px #0004 }
+.nmp-thumb { position:relative; display:block; aspect-ratio:1/1; overflow:hidden; background:#111 }
+.nmp-thumb-badge { position:absolute; left:6px; bottom:6px; padding:2px 6px; border-radius:6px; background:#091411cc; color:#edf8f0; font:700 .66rem/1.2 ui-monospace,monospace }
+.nmp-thumb-owner { position:absolute; right:6px; top:6px; padding:2px 7px; border-radius:6px; background:var(--ws-accent); color:var(--ws-bg); font:750 .66rem/1.2 system-ui }
+.nmp-card-body { display:grid; gap:3px; padding:8px 9px 6px; align-content:start }
+.nmp-card-col { display:flex; align-items:center; gap:4px; font-size:.7rem; color:var(--ws-dim); font-weight:650 }
+.nmp-card-col .nmp-verified { width:13px!important; height:13px!important }
+.nmp-card-body strong { font-size:.86rem; line-height:1.25; overflow-wrap:anywhere }
+.nmp-card-price { display:flex; justify-content:space-between; gap:4px; margin-top:3px }
+.nmp-price-main { display:grid; gap:0 }
+.nmp-price-main small { font-size:.64rem; color:var(--ws-dim) }
+.nmp-price-main b { font-size:.88rem }
+.nmp-eth { font-size:.68rem; color:var(--ws-dim) }
+.nmp-price-sub { margin-top:2px }
+.nmp-card-buy { display:block; padding:9px; text-align:center; background:var(--nm-blue); color:#fff; font:750 .8rem/1.2 system-ui }
+.nmp-card-buy.is-owned { background:transparent; color:var(--ws-accent); border-top:1px solid var(--ws-line) }
+
+/* Detail */
+.nmp-detail { display:grid; gap:12px }
+.nmp-art-card { overflow:hidden; border:1px solid var(--ws-line); border-radius:16px; background:var(--nm-raise) }
+.nmp-art-head { display:flex; align-items:center; justify-content:space-between; padding:6px 8px 6px 12px; border-bottom:1px solid var(--ws-line) }
+.nmp-chain { font-size:.74rem; font-weight:700; color:var(--ws-dim) }
+.pws .nmp-heart { display:grid; place-items:center; width:40px; min-height:40px; margin:0; padding:0; border:0; background:transparent; color:var(--ws-dim) }
+.nmp-thumb.tall { aspect-ratio:1/1; border-radius:0 }
+.nmp-detail-main { display:grid; gap:8px; align-content:start }
+.nmp-detail-col { display:flex; align-items:center; gap:5px; margin:0; color:var(--nm-blue); font-weight:700; font-size:.88rem }
+.nmp-detail-title { margin:0; font:800 1.45rem/1.15 system-ui }
+.nmp-owner { display:flex; gap:5px; margin:0; font-size:.82rem }
+.nmp-owner span { color:var(--ws-dim) }
+.nmp-owner b { color:var(--nm-blue) }
+.nmp-price-card { display:grid; gap:8px; padding:12px; border:1px solid var(--ws-line); border-radius:16px; background:var(--nm-raise) }
+.nmp-price-card > small { color:var(--ws-dim); font-size:.74rem }
+.nmp-price-big { display:flex; align-items:baseline; gap:8px }
+.nmp-price-big strong { font:800 1.6rem/1 system-ui }
+.nmp-price-big span { color:var(--ws-dim); font-size:.86rem }
+.nmp-actions { display:flex; flex-wrap:wrap; gap:7px; align-items:center }
+.pws .nmp-actions button { flex:1 1 120px; font-size:.85rem }
+.pws .nmp-primary { border-color:var(--nm-blue)!important; background:var(--nm-blue)!important; color:#fff!important; font-weight:750 }
+.pws .nmp-small { min-height:36px; padding:4px 9px; font-size:.76rem }
+
+.nmp-detail-below { display:grid; gap:12px }
+.nmp-panel { display:grid; gap:9px; padding:12px; border:1px solid var(--ws-line); border-radius:16px; background:var(--nm-surface) }
+.nmp-panel h4 { margin:0; font:750 .95rem/1.2 system-ui }
+.nmp-traits { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px }
+.nmp-trait { display:grid; gap:2px; padding:8px; border:1px solid color-mix(in srgb,var(--nm-blue) 45%,var(--ws-line)); border-radius:10px; background:color-mix(in srgb,var(--nm-blue) 9%,transparent); text-align:center }
+.nmp-trait small { font-size:.62rem; text-transform:uppercase; letter-spacing:.07em; color:var(--nm-blue); font-weight:750 }
+.nmp-trait b { font-size:.84rem; overflow-wrap:anywhere }
+.nmp-trait span { font-size:.66rem; color:var(--ws-dim) }
+.pws .nmp-meta-list { font-size:.82rem; border-radius:12px }
+.nmp-chart { border-radius:12px; background:var(--nm-raise); padding:6px }
+.nmp-chart svg { display:block; width:100%; height:auto }
+.nmp-history { display:grid; gap:6px; margin:0; padding:0; list-style:none }
+.nmp-history li { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 8px; padding:7px 9px; border-bottom:1px solid var(--ws-line); font-size:.8rem }
+.nmp-history small { color:var(--ws-dim); font-size:.74rem }
+.nmp-table-scroll { overflow-x:auto }
+.nmp-offers { width:100%; border-collapse:collapse; font-size:.78rem }
+.nmp-offers th { text-align:start; padding:6px; color:var(--ws-dim); font-weight:650; border-bottom:1px solid var(--ws-line); white-space:nowrap }
+.nmp-offers td { padding:7px 6px; border-bottom:1px solid var(--ws-line); white-space:nowrap }
+
+.nmp-section { display:grid; gap:9px; padding:12px; border:1px solid var(--ws-line); border-radius:16px; background:var(--nm-surface) }
+.nmp-section h3 { margin:0; font:750 1rem/1.2 system-ui }
+.nmp-offer-card { display:grid; gap:7px; padding:10px; border:1px solid var(--ws-line); border-radius:12px; background:var(--nm-raise); font-size:.83rem }
+
+/* Studio */
+.nmp-studio { display:grid; gap:12px }
+.nmp-studio-form { display:grid; gap:10px; padding:12px; border:1px solid var(--ws-line); border-radius:16px }
+.nmp-studio-form h3 { margin:0; font:800 1.1rem/1.2 system-ui }
+.nmp-form { display:grid; gap:9px }
+.nmp-form-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:8px }
+.nmp-label { font-weight:650; font-size:.82rem }
+.nmp-art-pick { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px }
+.pws .nmp-art-option { display:grid; gap:4px; justify-items:center; margin:0; padding:4px; min-height:44px; border-radius:10px; font-size:.62rem; line-height:1.15; text-align:center }
+.pws .nmp-art-option[aria-checked=true] { border-color:var(--nm-blue); box-shadow:inset 0 0 0 1px var(--nm-blue) }
+.nmp-art-swatch { display:block; width:100%; aspect-ratio:1/1; border-radius:7px; overflow:hidden }
+.nmp-studio-preview-col { display:none }
+.nmp-studio-preview { border-radius:12px 12px 0 0 }
+
+/* Profile */
+.nmp-profile-hero { position:relative; display:grid; gap:6px }
+.nmp-profile-banner { height:96px }
+.nmp-profile-badge { width:76px; height:76px; margin:-44px 0 0 14px; border-radius:50%; display:grid; place-items:center; font:800 1.6rem/1 system-ui; color:#fff; border:4px solid var(--ws-bg); position:relative }
+.nmp-profile-info { display:grid; gap:2px; padding:0 4px }
+.nmp-profile-info h3 { margin:0; font:800 1.15rem/1.2 system-ui }
+.nmp-profile-info p { font-size:.82rem; color:var(--ws-dim) }
+.nmp-profile-info small { font-size:.72rem; color:var(--ws-dim) }
+.nmp-ptabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border-bottom:1px solid var(--ws-line) }
+.pws .nmp-ptabs button { margin:0; border:0; border-bottom:2px solid transparent; border-radius:0; background:transparent; font-weight:650 }
+.pws .nmp-ptabs button[aria-pressed=true] { border-bottom-color:var(--nm-blue); color:var(--nm-blue); font-weight:750 }
+.nmp-inv-row { grid-template-columns:64px minmax(0,1fr); align-items:start }
+.nmp-inv-thumb { width:64px; height:64px; border-radius:10px; overflow:hidden }
+.nmp-inv-body { display:grid; gap:7px }
+
+.nmp-avatars { display:flex; flex-wrap:wrap; gap:7px }
+.pws .nmp-avatar-btn { display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:6px 10px; font-size:.8rem; border-radius:10px }
+.pws .nmp-avatar-btn[aria-pressed=true] { border-color:var(--nm-blue); box-shadow:inset 0 0 0 1px var(--nm-blue); font-weight:750 }
+.nmp-avatar-dot { width:18px; height:18px; border-radius:50%; border:2px solid #ffffff66; flex:none }
+
+.nmp-gate { display:grid; gap:10px; justify-items:start; padding:16px; border:1px solid var(--ws-line); border-radius:18px; background:var(--nm-raise) }
+.nmp-gate h3 { margin:0; font:800 1.15rem/1.25 system-ui }
+.nmp-gate-art { width:72px; height:72px; border-radius:18px; overflow:hidden }
+
+@media (min-width: 760px) {
+  dialog.pws[data-workspace='marketplace'] { width:min(1080px,calc(100vw - 32px)) }
+  .nmp-bar { grid-template-columns:minmax(0,1fr) auto; align-items:center }
+  .nmp-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px }
+  .nmp-banner { height:170px }
+  .nmp-hero-avatar { width:96px; height:96px; margin-top:-56px }
+  .nmp-detail { grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:start }
+  .nmp-traits { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  .nmp-detail-below { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start }
+  .nmp-studio { grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr); align-items:start }
+  .nmp-studio-preview-col { display:block; position:sticky; top:8px }
+}
+@media (min-width: 1000px) { .nmp-grid { grid-template-columns:repeat(4,minmax(0,1fr)) } }
+
+.pws .nmp h3, .pws .nmp h4 { text-transform:none!important; letter-spacing:0!important; opacity:1!important; margin:0!important }
+.pws .nmp h3 { font:800 1.2rem/1.2 system-ui!important }
+.pws .nmp h4 { font:750 .95rem/1.2 system-ui!important }
+.nmp-nav { gap:6px }
+.pws .nmp-nav button { padding:6px 9px }
+@media (max-width:759px){
+  .nmp-banner { height:84px }
+  .nmp-hero-avatar { width:60px; height:60px; margin-top:-34px; border-radius:14px }
+  .nmp { gap:9px }
+  .nmp-bar { padding:6px; gap:6px }
+}
+.nmp-nav { gap:4px }
+.pws .nmp-nav button + button { border-inline-start:1px solid var(--ws-line); border-radius:0 10px 10px 0 }
+
+/* Compact chrome so the item grid is visible without scrolling past the banner. */
+.nmp-meta { margin-top:-8px }
+.pws .nmp-meta .nmp-link { min-height:32px }
+@media (min-width:760px){ .nmp-banner { height:112px } .nmp-hero-avatar { width:80px; height:80px; margin-top:-46px } }
+@media (max-width:759px){
+  .nmp-banner { height:64px }
+  .nmp-hero-avatar { width:52px; height:52px; margin-top:-28px }
+  .nmp-thumb.tall { max-height:300px }
+  .nmp-hero { gap:6px }
+}
+
+/* Fit the collection grid above the coach bar on first view. */
+dialog.pws[data-workspace='marketplace'][open] { max-height:min(96dvh,940px) }
+.nmp { gap:8px }
+.nmp-meta { min-height:0; margin-top:-4px }
+.pws .nmp-meta .nmp-link { min-height:28px; padding:2px 6px }
+.nmp-hero { gap:4px }
+.nmp-hero-info { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px }
+.nmp-stats { margin-top:2px!important; padding:6px 4px!important }
+@media (max-width:759px){
+  .nmp-bar { grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:6px }
+  .nmp-bar-right { display:contents }
+  .nmp-search { grid-column:1; grid-row:1 }
+  .nmp-wallet-pill { grid-column:2; grid-row:1 }
+  .nmp-nav { grid-column:1 / -1; grid-row:2; justify-content:flex-start }
+  .nmp-banner { height:52px }
+  .nmp-hero-avatar { width:46px; height:46px; margin-top:-24px; border-width:3px }
+}
+@media (min-width:760px){
+  .nmp-banner { height:76px }
+  .nmp-hero-avatar { width:64px; height:64px; margin-top:-36px }
+}
+@media (max-width:759px){
+  .nmp-detail .nmp-thumb.tall { aspect-ratio:auto; height:200px; max-height:200px }
+  .nmp-detail .nmp-back { min-height:32px }
+}
