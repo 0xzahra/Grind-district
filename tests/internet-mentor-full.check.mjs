@@ -49,7 +49,8 @@ try {
    const cont=p.locator('.st-guide-continue')
    await cont.waitFor()
    await p.waitForFunction(({key,count})=>window.__tracks.filter(s=>s.endsWith(key)).length>count,{key:success,count:successes})
-   assert.match(await p.locator('.st-guided-feedback').innerText(),/Correct.*solved/)
+   assert.match(await p.locator('.st-guided-feedback').innerText(),/Correct/)
+   assert.equal(await p.locator('.st-internet-question-number').innerText(),(q+1)+' of '+f.checks.length+' solved')
    await cont.click()
   }
   await p.goto(origin+'/watch.html?lesson=internet'+(process.env.QA_PREVIEW_DEFAULT==='1'?'':'&mentorClipPilot=1'))

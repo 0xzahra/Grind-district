@@ -5,11 +5,22 @@ import { coachCues } from './coachCues.ts'
 import { questionLine } from './mentorLines.ts'
 import { isEnglish, speechLang, t } from './i18n.ts'
 
-export function quizFeedback(root: HTMLElement, retry: boolean, prompt: string, choices: readonly string[]) {
+type CompactQuizVoice = { host:HTMLElement; question:HTMLElement }
+export function quizFeedback(root: HTMLElement, retry: boolean, prompt: string, choices: readonly string[], compact?:CompactQuizVoice) {
   const guide = coachBar(retry ? coachCues.check : coachCues.popQuiz, false, true)
   const bar = guide.bar
   bar.classList.add('st-quiz-guide')
-  root.append(bar)
+  ;(compact?.host ?? root).append(bar)
+  let audioNote:HTMLElement|undefined
+  if (compact) {
+    // The existing guide still drives the real audio. Its extra visual controls
+    // and duplicate status are replaced by the one visible Hear quiz button.
+    bar.setAttribute('aria-hidden','true')
+    const row=bar.querySelector<HTMLElement>('.gd-coach-row')
+    if(row)row.hidden=true
+    audioNote=bar.querySelector<HTMLElement>('.gd-coach-note') ?? undefined
+    if(audioNote)audioNote.hidden=true
+  }
   const lifetime = new AbortController()
   const { signal } = lifetime
   let timer = 0, generation = 0
@@ -31,7 +42,7 @@ export function quizFeedback(root: HTMLElement, retry: boolean, prompt: string, 
     const translated = visible.prompt !== prompt || visible.choices.some((text, i) => text !== choices[i])
     guide.read(questionLine(visible), !isEnglish() && translated ? speechLang() : 'en')
   }
-  readKey.onclick = () => { generation++; read() }
+  readKey.onclick = () => { if(audioNote)audioNote.hidden=false; generation++; read() }
   root.addEventListener('keydown', event => {
     if (event.key !== 'Escape' || !bar.matches('.gd-buffering, .gd-speaking')) return
     generation++
@@ -43,6 +54,7 @@ export function quizFeedback(root: HTMLElement, retry: boolean, prompt: string, 
   // A pointer press or keyboard focus is earlier than click. Silence even a
   // still-loading introduction as soon as the player starts to answer.
   function quiet(event: Event) {
+    if(event.type==='focusin'&&event.target===compact?.question)return
     if (event.target instanceof Node && !bar.contains(event.target) && !readKey.contains(event.target)) { generation++; guide.dismiss() }
   }
   root.addEventListener('pointerdown', quiet, {capture:true,signal})
@@ -118,5 +130,5 @@ export function quizFeedback(root: HTMLElement, retry: boolean, prompt: string, 
     // but never strand the learner if playback stalls or the OS loses an event.
     resume(next, correct ? 950 : 1450)
   }
-  return { result, stop, readKey, announce, resume }
+  return { result, stop, readKey, announce, resume, audioNote }
 }

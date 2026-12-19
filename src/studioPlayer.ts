@@ -11,6 +11,7 @@ import { nextLesson, nextLessonLink } from './lessonSequence.ts'
 import { clipPlayback } from './clipPlayback.ts'
 import { practiceLinks } from './lessonLinks.ts'
 import './studio.css'
+import './internetQuiz.css'
 import './mentorVideoPilot.css'
 import { teenLessons, readingFor, type Film } from './studio.ts'
 import { illustrate } from './studioCanvas.ts'
@@ -116,18 +117,30 @@ export function studio(f:Film,o:Options){
  let retryOnly=false
  function check(q:number,retrying=false){
   i=f.anchors[q]!;reset();top()
-  const quiz=f.checks[q]!,panel=node('div','st-panel')
+  const quiz=f.checks[q]!,panel=node('div',guided?'st-panel st-internet-quiz':'st-panel')
   const prompt=quizPrompt(quiz.prompt)
-  const cue=quizFeedback(root,retrying,prompt,quiz.choices)
+  const question=node('h3',guided?'st-internet-question':'',prompt)
+  const engine=guided?node('div','st-internet-voice-engine'):undefined
+  const cue=quizFeedback(root,retrying,prompt,quiz.choices,engine?{host:engine,question}:undefined)
   stopQuiz=cue.stop;o.track?.(i,true)
-  const row=node('div','st-quiz-strip')
-  row.append(node('small','',guided?'Decision '+(q+1)+' of '+f.checks.length:f.id==='challenge'?'Campus Challenge':'Your move'),cue.readKey)
-  const mini=node('canvas','st-mini');mini.width=720;mini.height=540
-  if(guided){mini.setAttribute('aria-hidden','true');drawInternetDecision(mini.getContext('2d')!,q+1,f.checks.length)}
-  else illustrate(mini.getContext('2d')!,f.beats[i]!,4,i)
-  panel.append(mini,row)
-  if(guided&&q===0&&!retrying&&!retryOnly)panel.append(node('p','st-guided-lead',guided.lead))
-  panel.append(node('h3','',prompt))
+  const answers=guided?node('div','st-internet-answers'):panel
+  const tools=guided?node('div','st-internet-quiz-tools'):undefined
+  const progress=guided?node('small','st-internet-question-number','Question '+(q+1)+' of '+f.checks.length):undefined
+  if(guided&&engine&&progress){
+   question.tabIndex=-1
+   answers.setAttribute('role','group');answers.setAttribute('aria-label','Answer choices')
+   panel.append(question,progress,answers,engine)
+   // Read and scroll the quiz without accidentally replaying the clip as a
+   // side effect of an upward scroll. Native Tab / Enter still work.
+   panel.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp')e.stopPropagation()})
+   panel.addEventListener('touchend',e=>e.stopPropagation(),{passive:true})
+  }else{
+   const row=node('div','st-quiz-strip')
+   row.append(node('small','',f.id==='challenge'?'Campus Challenge':'Your move'),cue.readKey)
+   const mini=node('canvas','st-mini');mini.width=720;mini.height=540
+   illustrate(mini.getContext('2d')!,f.beats[i]!,4,i)
+   panel.append(mini,row,question)
+  }
   const onward=()=>{
    if(retryOnly){const m=picks.indexOf(-1);if(m>=0)check(m);else end()}else advance()
   }
@@ -147,16 +160,18 @@ export function studio(f:Film,o:Options){
       choice.classList.add('st-reconsider')
       reward.dataset.result='retry'
       const nudge=guided.nudges[q]!
-      reward.textContent='Not quite. '+nudge+' Choose another answer or replay the clue.'
-      choice.after(reward);reward.scrollIntoView({block:'nearest',behavior:'instant'})
+      reward.textContent='Not quite. '+nudge+' Try another answer.'
+      reward.scrollIntoView({block:'nearest',behavior:'instant'})
       cue.announce(nudge)
       return
      }
      choice.classList.add('st-go')
      panel.querySelectorAll('button').forEach(b=>b.disabled=true)
      reward.dataset.result='correct'
-     reward.textContent=coachCues.correct+' '+quiz.hint+' '+count+' of '+picks.length+' solved.'
-     move.before(reward);move.hidden=false;move.disabled=false
+     reward.textContent=coachCues.correct+' '+quiz.hint
+     if(progress)progress.textContent=count+' of '+picks.length+' solved'
+     move.hidden=false;move.disabled=false
+     if(tools)tools.hidden=true
      more.querySelectorAll('button').forEach(b=>b.disabled=true)
      back=()=>{};next=onward;move.focus()
      cue.announce(coachCues.correct)
@@ -169,22 +184,43 @@ export function studio(f:Film,o:Options){
      onward()
     })
    },'st-choice')
-   panel.append(choice)
+   answers.append(choice)
   })
   if(reward&&move)panel.append(reward,move)
-  panel.append(btn('Skip practice',()=>{skipped.add(q);if(retryOnly)end();else advance()},'st-skip'))
+  const skip=btn('Skip practice',()=>{skipped.add(q);if(retryOnly)end();else advance()},'st-skip')
   root.append(panel);pause=()=>{};next=()=>{};back=()=>{replay=q;paint(i)}
   const more=node('div','st-foot')
   more.append(btn('Replay clue',back))
   if(!retryOnly)more.append(btn('Watch only',()=>{picks.forEach((p,j)=>{if(p<0)skipped.add(j)});advance()}))
-  root.append(more)
+  if(tools){
+   const help=node('details','st-internet-quiz-help')
+   help.append(node('summary','','Clue & options'))
+   const space=node('div','st-internet-help-body')
+   if(guided&&q===0&&!retrying&&!retryOnly)space.append(node('p','st-note',guided.lead))
+   space.append(more);more.append(skip)
+   help.append(space)
+   help.ontoggle=()=>{
+    if(!help.open||space.querySelector('canvas'))return
+    const diagram=node('canvas','st-internet-quiz-diagram')
+    diagram.width=720;diagram.height=540
+    diagram.setAttribute('aria-hidden','true')
+    const ctx=diagram.getContext('2d')
+    if(ctx){drawInternetDecision(ctx,q+1,f.checks.length);space.prepend(diagram)}
+   }
+   tools.append(cue.readKey,help)
+   if(cue.audioNote)tools.append(cue.audioNote)
+   panel.append(tools)
+   question.focus({preventScroll:true})
+  }else{
+   panel.append(skip);root.append(more)
+  }
  }
  function paint(at:number){
   reset();status.replaceChildren()
   i=at;const beat=f.beats[i]!
   o.track?.(i,false)
   const {meter,guide}=top()
-  const mentorSegment=showMentorFilm&&replay<0?(guided?internetMentorClip(i):plannedMoneyMentor?moneyMentorClip(i):undefined):undefined
+  const mentorSegment=showMentorFilm?(guided?internetMentorClip(i):replay<0&&plannedMoneyMentor?moneyMentorClip(i):undefined):undefined
   if(mentorSegment){
    const wrap=node('div','st-mentor-video-pilot')
    const video=node('video','st-mentor-video')
@@ -194,11 +230,12 @@ export function studio(f:Film,o:Options){
    video.setAttribute('aria-label',mentorSegment.label)
    video.src=mentorSegment.file
    const old=btn('Use original lesson',()=>{showMentorFilm=false;coveredAppliedInFilm=false;paint(at)})
-   const proceed=btn('Next',()=>next(),'st-go')
+   const proceed=btn(replay<0?'Next':'Retry',()=>next(),'st-go')
    const previous=btn('Back',()=>back())
    previous.disabled=at===0&&!o.finish
    action.append(previous,proceed)
    wrap.append(video,action,old)
+   if(replay>=0&&guided)wrap.append(node('p','st-hint',guided.nudges[replay]??f.checks[replay]!.hint))
    if(!o.junior){
     const saveClip=btn('Download',openDownload)
     saveClip.prepend(lessonIcon('download'))
@@ -211,12 +248,13 @@ export function studio(f:Film,o:Options){
    const endSegment=(watched:boolean)=>{
     if(completed||!video.isConnected)return
     completed=true;video.pause()
+    if(replay>=0){const q=replay;replay=-1;check(q,true);return}
     if(mentorSegment.part==='key'&&watched)coveredAppliedInFilm=true
     i=mentorSegment.quizAt
     advance()
    }
    next=()=>endSegment(false)
-   back=()=>{if(at>0)paint(mentorSegment.previous);else if(o.finish)exit(o.back)}
+   back=()=>{replay=-1;if(at>0)paint(mentorSegment.previous);else if(o.finish)exit(o.back)}
    pause=()=>video.pause()
    try{video.muted=localStorage.getItem('gd.lessonVoice')==='off'||localStorage.getItem('gd.voices')==='off'}catch{/* storage can be blocked */}
    const checkRange=()=>{
