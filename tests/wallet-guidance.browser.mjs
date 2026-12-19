@@ -58,7 +58,7 @@ try{
   await tap(control)
   const lab=page.locator('.gd-lab[open]')
   await lab.getByRole('combobox',{name:'Choose a playground'}).selectOption('wallet')
-  const ws=page.getByRole('dialog',{name:'Wallets · hot and cold'})
+  const ws=page.getByRole('dialog',{name:/^Wallets/})
   await ws.waitFor()
   const button=name=>ws.getByRole('button',{name,exact:true})
   const prepare=async()=>tap(button('Review on training device'))

@@ -3,7 +3,8 @@ import { coachBar } from './coachBar.ts'
 import { practiceBadge } from './practiceBadge.ts'
 import { practiceCue, type PracticeCuePhase } from './practiceCues.ts'
 import { addMakerEntry } from './makerEntry.ts'
-import { workspaceLabels, isWorkspace } from './playgroundWorkspaceData.ts'
+import { isWorkspace, type PlaygroundCategoryId } from './playgroundWorkspaceData.ts'
+import { PLAYGROUND_CATEGORIES, PLAYGROUND_LABELS, mountTradingHub } from './playgroundCategories.ts'
 import { addTradingPracticeEntries } from './tradingPracticeEntry.ts'
 import { getSave } from './state.ts'
 import { makePracticeWallet, type PracticeWallet } from './practiceWallet.ts'
@@ -137,14 +138,22 @@ function labSelect(first: Practical) {
 // The academic course IDs and gated assessment paths remain unchanged.
 // Career planning is available from its course and Builder Hub; peer trading
 // sits inside Trading & DeFi rather than appearing twice in the directory.
+function playgroundHeading(id: Practical, standalone: boolean): string {
+  if (!standalone) return cases[id].name
+  if (id in PLAYGROUND_LABELS) return PLAYGROUND_LABELS[id as PlaygroundCategoryId]
+  return cases[id].name
+}
+
 function workspaceSelect(first: Practical) {
   const sel = node('select')
   sel.setAttribute('aria-label','Choose a playground')
-  for (const key of ['risk','wallet','marketplace','nfts','token','daos','contracts','agents','airdrops','community','scams', ...(first==='builderPaths'||first==='p2pSharks'?[first]:[])]) {
-    const text=isWorkspace(key)?workspaceLabels[key]:cases[key as Practical].name
-    sel.add(new Option(text, key))
+  for (const cat of PLAYGROUND_CATEGORIES) {
+    sel.add(new Option(cat.label, cat.id))
   }
-  sel.value=first
+  if (!PLAYGROUND_CATEGORIES.some(c => c.id === first)) {
+    sel.add(new Option(cases[first].name, first))
+  }
+  sel.value = first
   return sel
 }
 
@@ -167,26 +176,45 @@ export function runLab(id: Practical, standalone = false, makerWallet?: Practice
   // Keep optional Life Skills out of certificate checks and the nine scored labs.
   if (standalone) addWorkshop(header, 'people', guide.dismiss)
   header.append(leave)
+  const headingText = playgroundHeading(id, standalone)
   const headline = node('div', '', 'gd-lab-title')
-  headline.append(node('h2', c.name))
+  headline.append(node('h2', headingText))
+  let directory: HTMLElement | null = null
   if (standalone) {
     const select = workspaceSelect(id)
-    select.onchange = async () => {
-      const key=select.value
-      if(isWorkspace(key)&&wallet) {
-        select.value=id
-        select.disabled=true
+    const switchCategory = async (key: string, returnFocus?: HTMLElement) => {
+      if (isWorkspace(key) && wallet) {
+        select.value = id
+        select.disabled = true
         try {
-          const {openPracticeWorkspace}=await import('./playgroundWorkspaces.ts')
-          if(dlg.open) { guide.dismiss(); openPracticeWorkspace(key,wallet,tech,()=>select.focus({preventScroll:true})) }
+          const { openPracticeWorkspace } = await import('./playgroundWorkspaces.ts')
+          if (dlg.open) {
+            guide.dismiss()
+            openPracticeWorkspace(key, wallet, tech, () => (returnFocus ?? select).focus({ preventScroll: true }))
+          }
         } catch { guide.say('This workspace could not load. Please try again.') }
-        finally { select.disabled=false }
+        finally { select.disabled = false }
         return
       }
+      if (key === id) return
       dlg.close()
       void runLab(key as Practical, true, wallet)
     }
+    select.onchange = () => { void switchCategory(select.value, select) }
     headline.append(select)
+
+    directory = node('nav', '', 'gd-pg-directory')
+    directory.setAttribute('aria-label', 'Playground categories')
+    for (const cat of PLAYGROUND_CATEGORIES) {
+      const chip = node('button', cat.short, 'gd-pg-chip')
+      chip.type = 'button'
+      chip.dataset.category = cat.id
+      chip.title = cat.label
+      chip.setAttribute('aria-label', cat.label)
+      if (cat.id === id) chip.setAttribute('aria-current', 'page')
+      chip.onclick = () => { void switchCategory(cat.id, chip) }
+      directory.append(chip)
+    }
   }
   const modes = node('div', '', 'gd-modes')
   modes.setAttribute('role','group')
@@ -304,6 +332,7 @@ export function runLab(id: Practical, standalone = false, makerWallet?: Practice
   form.append(rule, label, guard, result)
   const board = node('section', '', 'gd-lab-body')
   board.append(headline)
+  if (directory) board.append(directory)
   const categorised = standalone && (id === 'risk' || id === 'agents')
   if (standalone) {
     // Players choose a mode before they see inputs or optional workspaces.
@@ -331,15 +360,13 @@ export function runLab(id: Practical, standalone = false, makerWallet?: Practice
     board.append(categories)
     if (id === 'risk') {
       addTradingPracticeEntries(choices, guide.dismiss)
-      const desks=node('details','','gd-explain gd-trading-desks')
-      desks.append(node('summary','Spot, perps and P2P'),node('p','Spot and leveraged perps use city play money. These are simulations, never real orders.'))
-      for (const [key,label] of [['spot','Open spot desk'],['perps','Open leveraged perps desk'],['p2pSharks','Compare P2P stablecoin quotes']]) {
-        const b=node('button',label); b.type='button'
-        b.onclick=()=>{dlg.close(); if(key==='p2pSharks') void runLab('p2pSharks',true,wallet)
-          else window.dispatchEvent(new CustomEvent('gd:follow',{detail:'desk:'+key}))}
-        desks.append(b)
-      }
-      board.append(desks)
+      mountTradingHub(board, {
+        pause: guide.dismiss,
+        openDesk: desk => {
+          dlg.close()
+          window.dispatchEvent(new CustomEvent('gd:follow', { detail: 'desk:' + desk }))
+        },
+      })
     }
     else if (wallet) {
       addMakerEntry(board, id, wallet, guide.dismiss, () => tech)

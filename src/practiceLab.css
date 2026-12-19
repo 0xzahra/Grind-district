@@ -262,3 +262,115 @@ html[data-ui=light] .gd-lab-picker select{color-scheme:light}
 @media(max-width:350px) {
   .gd-lab-standalone .gd-lab-mode-strip button{min-height:46px}
 }
+
+/* Clean 13-category Playground directory (compact, zero horizontal overflow on 390px) */
+.gd-lab .gd-pg-directory {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 4px 0 8px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--layer);
+}
+.gd-lab .gd-pg-chip {
+  width: auto;
+  min-height: 32px;
+  padding: 4px 9px;
+  font-size: 12px;
+  line-height: 1.2;
+  font-weight: 640;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  flex: 0 1 auto;
+}
+.gd-lab .gd-pg-chip[aria-current="page"] {
+  background: var(--cta);
+  color: var(--cta-ink);
+  border-color: transparent;
+  font-weight: 740;
+}
+
+/* Trading Hub internal tabs: Spot | Perps | Chart Lab | DeFi */
+.gd-lab .gd-trading-hub {
+  margin: 6px 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--layer);
+  padding: 8px;
+}
+.gd-lab .gd-trading-tabs,
+.gd-lab .gd-defi-subtabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.gd-lab .gd-defi-subtabs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.gd-lab .gd-trading-tabs button,
+.gd-lab .gd-defi-subtabs button {
+  min-height: 36px;
+  padding: 5px 6px;
+  font-size: 12.5px;
+  line-height: 1.15;
+  border-radius: 9px;
+  background: var(--paper);
+  color: var(--muted);
+}
+.gd-lab .gd-trading-tabs button[aria-selected="true"],
+.gd-lab .gd-defi-subtabs button[aria-selected="true"] {
+  background: var(--cta);
+  color: var(--cta-ink);
+  border-color: transparent;
+  font-weight: 740;
+}
+.gd-lab .gd-trading-view h4 {
+  margin: 2px 0 4px;
+  font-size: 14.5px;
+  font-weight: 720;
+  color: var(--ink);
+}
+.gd-lab .gd-trading-view p {
+  margin: 0 0 8px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.gd-lab .gd-trading-note {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.gd-lab .gd-trading-metric {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 7px 9px;
+  font-weight: 640;
+  font-size: 12.5px;
+}
+.gd-lab .gd-trading-actions,
+.gd-lab .gd-trading-lev {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+.gd-lab .gd-trading-actions button,
+.gd-lab .gd-trading-lev button {
+  width: auto;
+  min-height: 38px;
+  padding: 6px 11px;
+  font-size: 13px;
+}
+.gd-lab .gd-trading-primary,
+.gd-lab .gd-trading-lev button[aria-pressed="true"],
+.gd-lab .gd-trading-actions button[aria-pressed="true"] {
+  background: var(--cta);
+  color: var(--cta-ink);
+  border-color: transparent;
+}

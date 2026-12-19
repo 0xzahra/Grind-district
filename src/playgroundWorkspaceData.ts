@@ -30,9 +30,36 @@ export const sampleMarket=[
   {id:'courtyard-2',name:'After the rain',group:'Courtyard studies',maker:'Demo plaza studio',price:12,serial:'2 / 10',art:'courtyard',licence:'Display only; copyright stays with the artist.'},
 ] as const
 
-export const workspaceLabels={wallet:'Wallets · hot and cold',marketplace:'NFT marketplace',token:'Token creation & tokenomics',contracts:'Contracts & transaction builder'} as const
-export type Workspace=keyof typeof workspaceLabels
-export const isWorkspace=(key:string):key is Workspace=>Object.prototype.hasOwnProperty.call(workspaceLabels,key)
+export const workspaceLabels = {
+  wallet: 'Wallets',
+  marketplace: 'NFT Marketplace',
+  token: 'Token Launchpad',
+  vibeCoding: 'Vibe Coding',
+  brand: 'Profile & Social Media / Personal Brand',
+  p2p: 'P2P',
+  arbitrage: 'Arbitrage',
+  contracts: 'Smart Contracts',
+} as const
+export type Workspace = keyof typeof workspaceLabels
+export const isWorkspace = (key: string): key is Workspace => Object.prototype.hasOwnProperty.call(workspaceLabels, key)
+
+// Exact 13 clean Playground categories (InfoFi is intentionally hidden from Playground).
+export const PLAYGROUND_CATEGORY_IDS = [
+  'risk',
+  'wallet',
+  'marketplace',
+  'token',
+  'agents',
+  'vibeCoding',
+  'daos',
+  'brand',
+  'scams',
+  'airdrops',
+  'p2p',
+  'arbitrage',
+  'contracts',
+] as const
+export type PlaygroundCategoryId = typeof PLAYGROUND_CATEGORY_IDS[number]
 
 // Whole-unit, immutable-cap classroom template. No addresses, network or SDK.
 export type TrialTemplate={cap:number;perCall:number;communityPercent:number}

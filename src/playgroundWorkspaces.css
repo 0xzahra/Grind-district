@@ -19,3 +19,11 @@ dialog.pws > header{align-self:stretch;width:100%;max-width:none;box-sizing:bord
 dialog.pws .pws-header-heading{min-width:0;flex:1}
 dialog.pws > header h2{color:var(--ws-fg)!important}
 dialog.pws .gd-practice-badge{white-space:nowrap}
+
+.pws-learn-box{margin-top:12px;padding:10px 12px;border:1px solid var(--ws-line);border-radius:12px;background:var(--ws-card)}
+.pws-learn-box h3{margin:0 0 6px;font-size:.96rem;color:var(--ws-fg)}
+.pws-ext-list{margin:8px 0 0;padding-left:18px;display:grid;gap:6px;font-size:.88rem;line-height:1.4;color:var(--ws-dim)}
+.pws-ext-list a{color:var(--ws-accent);font-weight:650;text-decoration:underline}
+.pws-check-row{display:flex!important;align-items:center;gap:8px;font-weight:550!important;font-size:.9rem}
+.pws-check-row input[type=checkbox]{min-height:20px;width:20px;height:20px;padding:0;flex:none}
+.pws-row button[aria-pressed="true"]{background:var(--ws-accent);color:#0c2218;border-color:transparent;font-weight:720}

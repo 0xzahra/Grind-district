@@ -20,7 +20,7 @@ try{for(const [width,height,theme] of [[320,660,'dark'],[1280,800,'light']].filt
  const p=await cx.newPage();p.setDefaultTimeout(30000);p.on('pageerror',e=>errs.push(e.message))
  await p.goto(origin,{waitUntil:'domcontentloaded'});await p.locator('#play').click();await p.getByRole('button',{name:/18\+.*Full city/}).click();await p.locator('#cc-playground').click()
  const lab=p.locator('.gd-lab[open]'),picker=lab.getByRole('combobox',{name:'Choose a playground'}),ws=p.locator('.pws[open]').last(),btn=name=>ws.getByRole('button',{name,exact:true}),line=ws.locator('.pws-status')
- assert.deepEqual(await picker.locator('option').evaluateAll(x=>x.map(n=>n.value)),['risk','wallet','marketplace','nfts','token','daos','contracts','agents','airdrops','community','scams'])
+ assert.deepEqual(await picker.locator('option').evaluateAll(x=>x.map(n=>n.value)),['risk','wallet','marketplace','token','agents','vibeCoding','daos','brand','scams','airdrops','p2p','arbitrage','contracts'])
  const text='Practice only · Play money'
  assert.equal(await lab.locator('.gd-lab-head .gd-practice-badge').innerText(),text)
  const open=async(key)=>{await picker.selectOption(key);await ws.waitFor();assert(await ws.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'no horizontal scroll');assert.equal(await ws.locator('header .gd-practice-badge').innerText(),text)}
@@ -44,9 +44,9 @@ try{for(const [width,height,theme] of [[320,660,'dark'],[1280,800,'light']].filt
  await btn('Try issuing demo units').click();assert.match(await ws.innerText(),/28 units to the community/)
  await ws.getByLabel('Units to issue').fill('41');await btn('Try issuing demo units').click();assert.match(await ws.innerText(),/Request declined/)
  await btn('Back to token creation').click();await btn('Explore the contract coding path').click();assert.equal(await p.locator('.pws[open]').count(),2);await btn('Close').click();await p.waitForFunction(()=>document.querySelectorAll('.pws[open]').length===1);await close()
- await lab.getByText('Spot, perps and P2P',{exact:true}).click(); await lab.getByRole('button',{name:'Compare P2P stablecoin quotes'}).click();assert.match(await lab.locator('h2').innerText(),/stablecoin/)
+ await lab.getByRole('tab',{name:'DeFi',exact:true}).click();assert.match(await lab.locator('.gd-trading-hub').innerText(),/Liquidity pools/);await open('p2p');await btn('Verify settled funds in your own bank app').click();await btn('Release play-money escrow').click();assert.match(await line.innerText(),/escrow/);await close();await open('arbitrage');await btn('Run net-spread check').click();assert.match(await line.innerText(),/spread|costs/);await close()
  assert.equal(await p.evaluate(k=>JSON.parse(localStorage.getItem(k)).ledger,SAVE_KEY),16.25);assert.deepEqual(writes.filter(k=>k!=='/api/track'),[]);assert.deepEqual(errs,[])
- assert.deepEqual(await p.evaluate(()=>window.deskPractices),['wallet','wallet','nfts','contracts','contracts','token'])
+ assert.deepEqual(await p.evaluate(()=>window.deskPractices),['wallet','wallet','nfts','contracts','contracts','token','p2p','arbitrage'])
  console.log('PASS',width,theme,'real guest UI: directory → paper hot/cold wallet, marketplace/inventory, token → nested contracts, ABI/Rust, P2P; city ledger unchanged.')
  await cx.close()
 }}finally{await browser.close();server.httpServer.closeAllConnections();await new Promise(r=>server.httpServer.close(r))}
