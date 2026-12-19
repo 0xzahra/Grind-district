@@ -44,7 +44,8 @@ export function browseWardrobe(
     const groups = collections.filter(group => group.premium === premium)
     const choices = document.createElement('select')
     choices.setAttribute('aria-label', 'Clothing category')
-    const all = groups.flatMap(group => group.list)
+    const order = (pieces: Piece[]) => premium ? [...pieces].sort((a, b) => a.usd - b.usd) : pieces
+    const all = order(groups.flatMap(group => group.list))
     choices.add(new Option(`All items (${all.length})`, ''))
     for (const group of groups) choices.add(new Option(`${group.title} (${group.list.length})`, group.title))
     choices.value = view.filter
@@ -59,13 +60,16 @@ export function browseWardrobe(
     count.setAttribute('aria-label', 'Wardrobe page')
     controls.append(choices, prev, count, next)
     function draw() {
-      const list = groups.find(group => group.title === view.filter)?.list ?? all
+      const selected = groups.find(group => group.title === view.filter)
+      const list = selected ? order(selected.list) : all
       const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE))
       view.page = Math.max(0, Math.min(pages - 1, view.page))
       const first = view.page * PAGE_SIZE
       prev.disabled = view.page === 0
       next.disabled = view.page === pages - 1
       count.value = `${view.page + 1} / ${pages}`
+      prev.hidden = count.hidden = next.hidden = pages === 1
+      controls.classList.toggle('bt-single-page', pages === 1)
       // Keep the original studio render, but request only the visible page.
       startPhotos()
       grid.replaceChildren(...list.slice(first, first + PAGE_SIZE).map(piece => tile(piece, premium)))
@@ -81,16 +85,16 @@ export function browseWardrobe(
 }
 
 /** No purchase on opening an item or dismissing its details. */
-export function pieceDetails(piece: Piece, source: HTMLButtonElement, buy: () => void) {
+export function pieceDetails(piece: Piece, source: HTMLButtonElement, buy: () => void, action?: { label: string; price: number }) {
   const dialog = document.createElement('dialog')
   dialog.className = 'bt-item'
   dialog.setAttribute('aria-label', piece.label)
   const name = document.createElement('strong'), price = document.createElement('p')
   name.textContent = piece.label
-  price.textContent = `${money(piece.usd)} · Play money`
+  price.textContent = `${money(action?.price ?? piece.usd)} · Play money`
   const cancel = key('Cancel', () => dialog.close())
   cancel.autofocus = true
-  const purchase = key('Buy & wear', () => { dialog.close(); buy() })
+  const purchase = key(action?.label ?? 'Buy & wear', () => { dialog.close(); buy() })
   dialog.append(name)
   const art = source.querySelector('i')?.cloneNode(true)
   if (art instanceof HTMLElement) {

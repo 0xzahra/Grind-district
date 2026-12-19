@@ -93,6 +93,8 @@
   }
   .bt-tabs button[aria-pressed=true] { color:var(--city-accent)!important; border-color:var(--city-accent)!important }
   .bt-pager { display:grid; grid-template-columns:minmax(0,1fr) 44px auto 44px; align-items:center; gap:8px }
+  .bt-pager.bt-single-page { grid-template-columns:minmax(0,1fr) }
+  .bt-pager [hidden] { display:none!important }
   .bt-pager select {
     font-family:inherit; font-size:13px!important; font-weight:650;
     width:100%!important; min-width:0; min-height:44px; border:1px solid var(--city-stroke)!important; border-radius:12px!important;
@@ -103,7 +105,7 @@
   .bt-pager output { font-size:13px; font-weight:700; font-variant-numeric:tabular-nums; color:var(--city-muted) }
   .bt-grid {
     display:grid!important; grid-template-columns:repeat(5,minmax(0,1fr))!important;
-    align-items:stretch; gap:clamp(4px,1.4vw,8px)!important; margin:2px 0 0!important;
+    align-items:stretch; gap:clamp(4px,1.2vw,7px)!important; margin:2px 0 0!important;
   }
   .bt-grid button.ward {
     display:grid!important; grid-template-columns:minmax(0,1fr)!important; grid-template-rows:auto!important;
@@ -128,6 +130,10 @@
   .bt-grid .ward.on { border-color:var(--city-accent)!important; box-shadow:0 0 0 1px var(--city-accent)!important }
   .bt-grid .ward.on small { color:#092c18!important; background:#62eda6!important }
   .bt-grid .ward.on:not(.lux) small { position:absolute; inset:auto 0 0; font-size:11px!important }
+  @media (max-width:560px) {
+    .bt-shop .bt-grid .ward i { aspect-ratio:4/5!important }
+    .bt-shop .bt-grid .ward small { font-size:10px!important; padding:2px 0!important }
+  }
   .bt-extras > summary { font-weight:700; padding:12px 4px; cursor:pointer }
   .bt-customise .tabs button { min-width:0!important; padding:8px!important; min-height:44px!important }
   .bt-customise .swatches button,.bt-customise .skin-tones button { min-width:44px!important }

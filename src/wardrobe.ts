@@ -4,12 +4,13 @@
 // (top / bottom / shoes) plus a few tiny procedural accessories, so they cost no extra draw-heavy meshes.
 export type Slot = 'look' | 'top' | 'bottom' | 'shoes' | 'acc'
 /** Jewellery kinds: one of each is worn at a time. */
-export type Jewel = 'earrings' | 'necklace' | 'ring' | 'watch'
+export type Jewel = 'earrings' | 'necklace' | 'ring' | 'watch' | 'cap' | 'shades'
 export type Piece = {
   id: string; slot: Slot; label: string; usd: number; hex: number; for?: 'lady' | 'gent'; model?: 'dress' | 'suit' | 'casual'
   /** A complete look: the figure that wears it, and the colours it is cut in (none = the figure's own clothes). */
   figure?: string; palette?: { top?: number; bottom?: number; shoes?: number }
   kind?: Jewel
+  hoodie?: 'everyday' | 'official'
   note?: string
   /** Former Grind Pass exclusive (tier number kept on the item). Now sold in the boutique. */
   pass?: number
@@ -21,10 +22,10 @@ export const PIECES: Piece[] = [
   // ---- Free looks: the outfits the city's own figures already wear, exactly as they come ----
   { id: 'free-shirt', slot: 'look', label: 'Blue shirt & jeans', usd: 0, hex: 0x9db6d6, for: 'gent', figure: 'man1' },
   { id: 'free-denim', slot: 'look', label: 'Denim jacket & jeans', usd: 0, hex: 0x4a6a92, for: 'gent', figure: 'man2' },
-  { id: 'free-bomber', slot: 'look', label: 'Bomber & hoodie', usd: 0, hex: 0x2b2f2c, for: 'gent', figure: 'man3' },
+  { id: 'free-bomber', slot: 'look', label: 'Layered bomber', usd: 0, hex: 0x2b2f2c, for: 'gent', figure: 'man3' },
   { id: 'free-office', slot: 'look', label: 'Charcoal office suit', usd: 0, hex: 0x33363b, for: 'gent', figure: 'man4' },
   { id: 'free-kurta', slot: 'look', label: 'White kurta & kufi', usd: 0, hex: 0xe9e2d4, for: 'gent', figure: 'kurta' },
-  { id: 'free-hoodie', slot: 'look', label: 'Midnight hoodie & jeans', usd: 0, hex: 0x292f42, for: 'lady', figure: 'woman3', palette: { top: 0x292f42, bottom: 0x495772 } },
+  { id: 'free-hoodie', slot: 'look', label: 'Midnight casual set', usd: 0, hex: 0x292f42, for: 'lady', figure: 'woman3', palette: { top: 0x292f42, bottom: 0x495772 } },
   { id: 'free-blouse', slot: 'look', label: 'Pink shirt & jeans', usd: 0, hex: 0xd98aa0, for: 'lady', figure: 'woman3' },
   { id: 'free-dress', slot: 'look', label: 'Knit dress & boots', usd: 0, hex: 0x5a3a2c, for: 'lady', figure: 'woman4' },
   { id: 'free-trouser-suit', slot: 'look', label: 'Trouser suit', usd: 0, hex: 0x1f2227, for: 'lady', figure: 'woman1' },
@@ -53,6 +54,8 @@ export const PIECES: Piece[] = [
   { id: 'run-navy', slot: 'look', label: 'Navy tailored suit', usd: 480, hex: 0x1d2a44, for: 'gent', figure: 'look_navy' },
   { id: 'run-thobe-white', slot: 'look', label: 'Royal white thobe', usd: 460, hex: 0xf2efe8, for: 'gent', figure: 'look_thobe' },
   { id: 'run-thobe-sand', slot: 'look', label: 'Sand royal thobe', usd: 460, hex: 0xc4a574, for: 'gent', figure: 'look_thobe', palette: { top: 0xc4a574 } },
+  { id: 'hoodie-everyday', slot: 'top', label: 'Everyday hoodie', usd: 0, hex: 0x383b40, model: 'casual', hoodie: 'everyday' },
+  { id: 'hoodie-grind', slot: 'top', label: 'Official Grind District hoodie', usd: 0, hex: 0xf4f3eb, model: 'casual', hoodie: 'official' },
   { id: 'tee-ivory', slot: 'top', label: 'Ivory tee', usd: 0, hex: 0xf1ece2 },
   { id: 'oxford-sky', slot: 'top', label: 'Sky oxford shirt', usd: 0, hex: 0x8fb8e8 },
   { id: 'knit-olive', slot: 'top', label: 'Olive knit', usd: 0, hex: 0x5d6b3a },
@@ -75,9 +78,21 @@ export const PIECES: Piece[] = [
   { id: 'loafers-brown', slot: 'shoes', label: 'Brown loafers', usd: 0, hex: 0x5a3622 },
   { id: 'heels-black', slot: 'shoes', label: 'Black heels', usd: 0, hex: 0x111111, for: 'lady' },
   { id: 'oxfords-oxblood', slot: 'shoes', label: 'Oxblood oxfords', usd: 0, hex: 0x5a1a1f, for: 'gent' },
+  { id: 'sneakers-black', slot: 'shoes', label: 'Onyx sneakers', usd: 0, hex: 0x25282e },
+  { id: 'sneakers-sage', slot: 'shoes', label: 'Sage trainers', usd: 0, hex: 0x637d62 },
+  { id: 'sneakers-rust', slot: 'shoes', label: 'Rust trainers', usd: 0, hex: 0xa25941 },
+  { id: 'sneakers-navy', slot: 'shoes', label: 'Navy sneakers', usd: 0, hex: 0x293b61 },
+  { id: 'sneakers-cream', slot: 'shoes', label: 'Cream trainers', usd: 0, hex: 0xe6d9b9 },
+  { id: 'sneakers-lilac', slot: 'shoes', label: 'Lilac trainers', usd: 0, hex: 0x9785a9 },
+  { id: 'cap-olive', slot: 'acc', label: 'Olive cap', usd: 0, hex: 0x62633d, kind: 'cap' },
+  { id: 'cap-cream', slot: 'acc', label: 'Cream cap', usd: 0, hex: 0xe5d8bb, kind: 'cap' },
+  { id: 'shades-onyx', slot: 'acc', label: 'Onyx shades', usd: 0, hex: 0x22252a, kind: 'shades' },
+  { id: 'shades-amber', slot: 'acc', label: 'Amber shades', usd: 0, hex: 0x8e6128, kind: 'shades' },
+  { id: 'watch-field', slot: 'acc', label: 'Onyx field watch', usd: 0, hex: 0x30343c, kind: 'watch' },
+  { id: 'neck-chain-steel', slot: 'acc', label: 'Steel chain', usd: 0, hex: 0xc9ccd1, kind: 'necklace' },
   { id: 'watch-steel', slot: 'acc', label: 'Steel watch', usd: 160, hex: 0xc9ccd1, kind: 'watch' },
-  { id: 'shades', slot: 'acc', label: 'Tortoise shades', usd: 0, hex: 0x3a2418 },
-  { id: 'cap', slot: 'acc', label: 'Wool cap', usd: 0, hex: 0x2b2f36 },
+  { id: 'shades', slot: 'acc', label: 'Tortoise shades', usd: 0, hex: 0x3a2418, kind: 'shades' },
+  { id: 'cap', slot: 'acc', label: 'Wool cap', usd: 0, hex: 0x2b2f36, kind: 'cap' },
   { id: 'pearls', slot: 'acc', label: 'Pearl necklace', usd: 220, hex: 0xf4efe6, for: 'lady', kind: 'necklace' },
   // ---- Premium jewellery: measured to each figure's own ears, neck, wrist and finger ----
   { id: 'ear-studs', slot: 'acc', label: 'Pearl studs', usd: 140, hex: 0xf4efe6, for: 'lady', kind: 'earrings' },

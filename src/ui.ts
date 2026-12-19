@@ -284,7 +284,7 @@ function shotFor(pc: Piece, lady: boolean): { key: string; model: HumanModel; lo
   if (pc.slot === 'look') return pc.figure ? { key, model: pc.figure as HumanModel, look: pc.couture ? { ...pc.palette, couture: pc.couture } : pc.palette, frame: 'full' } : null
   if (pc.slot === 'top') {
     const model: HumanModel = lady ? (/^abaya/.test(pc.id) ? 'abaya' : pc.model === 'casual' ? 'woman3' : 'woman4') : /kaftan|agbada/.test(pc.id) ? 'kurta' : pc.model === 'suit' ? 'man4' : 'man1'
-    return { key, model, look: { top: pc.hex, ...(pc.model === 'suit' ? { bottom: pc.hex } : {}) }, frame: 'full' }
+    return { key, model, look: { top: pc.hex, ...(pc.model === 'suit' ? { bottom: pc.hex } : {}) }, frame: 'full', extras: pc.hoodie ? { hood: true, officialHood: pc.hoodie === 'official' } : undefined }
   }
   if (pc.slot === 'bottom') return { key, model: lady ? 'woman3' : 'man1', look: { bottom: pc.hex }, frame: 'legs' }
   if (pc.slot === 'shoes') return { key, model: lady ? 'woman3' : 'man1', look: { shoes: pc.hex }, frame: 'feet' }
@@ -310,6 +310,7 @@ function garment(slot: string, label: string, c: string): string {
   if (slot === 'ring') return svg(`<circle cx="20" cy="25" r="9" fill="none" stroke="${c}" stroke-width="3.2"/><path d="M20 6l5 5-5 6-5-6z" fill="${c}" ${st}/>`)
   if (slot === 'watch') return svg(`<rect x="15" y="3" width="10" height="34" rx="3" fill="rgba(255,255,255,.18)"/><circle cx="20" cy="20" r="9" fill="${c}" ${st}/><path d="M20 15v5l4 2" stroke="rgba(0,0,0,.55)" stroke-width="1.6" fill="none" stroke-linecap="round"/>`)
   if (slot === 'top') {
+    if (/hoodie/.test(L)) return svg(`<path d="M15 12 13 7l4-4h6l4 4-2 5 10 6-3 13h-5v6H13v-6H8L5 18z" fill="${c}" ${st}/><path d="M17 11v9m6-9v9M15 29h10l2 5H13z" fill="none" stroke="#616761"/><path d="M17 23h6" stroke="${/district/.test(L) ? '#056248' : c}" stroke-width="2"/>`)
     if (/dress|gown|kaftan|boubou/.test(L)) return svg(`<path d="M15 4h10l2 8-3 3 8 21H8l8-21-3-3z" fill="${c}" ${st}/>`)
     if (/suit|blazer|jacket|coat/.test(L)) return svg(`<path d="M13 5l7 6 7-6 8 5-3 9-4-2v19H12V17l-4 2-3-9z" fill="${c}" ${st}/><path d="M20 11v25M20 11l-4 10M20 11l4 10" stroke="rgba(0,0,0,.4)" fill="none"/>`)
     return svg(`<path d="M14 5c2 3 10 3 12 0l9 5-3 8-4-2v20H12V16l-4 2-3-8z" fill="${c}" ${st}/>`)
@@ -1114,7 +1115,23 @@ export function mountUi(
     const lady = save.body === 'zuri'
     const mineOf = (pc: Piece) => !pc.for || pc.for === (lady ? 'lady' : 'gent')
     const isOn = (pc: Piece) => pc.slot === 'acc' ? worn().acc.includes(pc.id) : worn()[pc.slot] === pc.id
+    const starterChain: Piece = { id: 'boutique-starter-chain', slot: 'acc', label: 'Starter chain', usd: CHAIN_USD, hex: 0xd9b26a, kind: 'necklace', note: `Practice purchase. Resells for ${money(RESELL_USD)}.` }
     const card = (pc: Piece, premium: boolean) => {
+      if (pc === starterChain) {
+        const node = button('', `ghost ward lux${save.luxury ? ' on' : ''}`, () => pieceDetails(pc, node, () => {
+          const r = save.luxury ? sellChain() : buyChain()
+          hooks.onStyle()
+          finish(r.message)
+          open('boutique')
+        }, save.luxury ? { label: 'Resell chain', price: RESELL_USD } : undefined))
+        node.dataset.piece = pc.id
+        node.dataset.price = String(pc.usd)
+        node.setAttribute('aria-label', `Starter chain · ${save.luxury ? 'Resell' : money(pc.usd) + ' in play money'}`)
+        node.setAttribute('aria-haspopup', 'dialog')
+        const art = document.createElement('i'); art.innerHTML = garment('necklace', pc.label, '#d9b26a')
+        node.append(art, Object.assign(document.createElement('small'), { textContent: save.luxury ? 'Resell' : money(pc.usd).replace(/\.00$/, '') }))
+        return node
+      }
       const on = isOn(pc), mine = owns(pc.id)
       const equip = () => {
         if (!owns(pc.id)) { const r = buyWant(pc.label, pc.usd); if (!r.ok) { finish(r.message); return } own(pc.id) }
@@ -1130,6 +1147,7 @@ export function mountUi(
         else pieceDetails(pc, node, equip)
       })
       node.dataset.piece = pc.id
+      node.dataset.price = String(pc.usd)
       node.setAttribute('aria-label', [pc.label, on ? 'Wearing' : mine ? (pc.usd ? 'Owned' : 'Free') : `${money(pc.usd)} in play money`].join(' · '))
       if (mine) node.setAttribute('aria-pressed', String(on))
       else node.setAttribute('aria-haspopup', 'dialog')
@@ -1137,8 +1155,9 @@ export function mountUi(
       const pr = document.createElement('small'); pr.textContent = on ? 'Wearing' : mine ? (pc.usd ? 'Owned' : '') : money(pc.usd).replace(/\.00$/, '')
       // Clothes are shown on the real figure that wears them (a studio photograph), not as an icon.
       // Jewellery is shown as the piece itself: a studio render of the watch, ring, necklace or earrings.
-      const shot = pc.kind ? null : shotFor(pc, lady)
-      if (pc.kind) {
+      const jewelArt = pc.kind && pc.kind !== 'cap' && pc.kind !== 'shades'
+      const shot = jewelArt ? null : shotFor(pc, lady)
+      if (jewelArt) {
         node.classList.add('photo', 'jewel')
         const photo = itemPic(`jw:${pc.id}`)
         // The shared showroom has no jewellery fallback of its own; retain the original
@@ -1167,7 +1186,7 @@ export function mountUi(
     rail('Tops & dresses', by('top', false), false)
     rail('Trousers', by('bottom', false), false)
     rail('Shoes', by('shoes', false), false)
-    rail('Accessories', by('acc', false), false)
+    rail('Accessories', all.filter(x => x.slot === 'acc' && !x.usd), false)
     const lux = document.createElement('details'); lux.className = 'bt-extras'
     lux.append(Object.assign(document.createElement('summary'), { textContent: 'Featured bundles & makeup' }))
     // Featured today: two bundles (a runway look and a piece of jewellery) at 20% off, until midnight.
@@ -1245,18 +1264,13 @@ export function mountUi(
       }
       lux.append(mk)
     }
-    rail('Grind Pass exclusives', passPieces, true)
-    rail('Couture · hand-beaded', all.filter((x) => !!x.couture), true)
-    rail('Runway looks', by('look', true).filter((x) => !x.couture), true)
-    rail('Tailoring & dresses', by('top', true), true)
-    rail('Trousers', by('bottom', true), true)
-    rail('Shoes', by('shoes', true), true)
-    const jewel = (kind: string) => all.filter((x) => x.kind === kind)
-    rail('Earrings', jewel('earrings'), true)
-    rail('Necklaces', jewel('necklace'), true)
-    rail('Rings', jewel('ring'), true)
-    rail('Watches', jewel('watch'), true)
-    rail('Accessories', by('acc', true), true)
+    const premium = [...all, ...passPieces].filter(x => x.usd > 0)
+    const premiumRail = (title: string, slot: Slot) => rail(title, premium.filter(x => x.slot === slot), true)
+    premiumRail('Everyday looks', 'look')
+    premiumRail('Tops & dresses', 'top')
+    premiumRail('Trousers', 'bottom')
+    premiumRail('Shoes', 'shoes')
+    rail('Accessories', [starterChain, ...premium.filter(x => x.slot === 'acc')], true)
 
     const mo = getMorph()
     const updateLook = (change: Parameters<typeof setMorph>[0]) => {
@@ -1283,22 +1297,6 @@ export function mountUi(
     looks.append(shape, shadePicker('Hair colour', HAIRS, mo.hair, shade => updateLook({ hair:shade.hex })),
       shadePicker('Skin tone', SKIN_TONES, mo.skin, shade => updateLook({ skin:shade.hex })))
     customise.append(looks)
-    customise.append(para(`Starter chain · ${money(CHAIN_USD)}, a practice buy (the fine gold chain is under Necklaces). A want, not a need. Resells for ${money(RESELL_USD)}.`, 'muted'))
-    if (save.luxury) {
-      customise.append(button('Resell the chain', 'ghost', () => {
-        const result = sellChain()
-        hooks.onStyle()
-        finish(result.message)
-        open('boutique')
-      }))
-    } else {
-      customise.append(button('Buy the chain', 'primary', () => {
-        const result = buyChain()
-        hooks.onStyle()
-        finish(result.message)
-        open('boutique')
-      }))
-    }
     if (NFT_COLLECTIONS_ENABLED) {
     customise.append(para('Masks', 'kicker'))
     customise.append(para('The collection names from the city list, worn as masks. Each mesh is a Grind District cut. It is not the licensed artwork.', 'muted'))
