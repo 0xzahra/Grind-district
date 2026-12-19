@@ -15,17 +15,18 @@ class OwnScreenTime extends HTMLElement {
     this.stop?.()
     this.setAttribute('role', 'group')
     this.setAttribute('aria-label', 'Your screen time')
-    const owner = recapScope(), metrics = element('dl'), note = element('small', about)
+    let owner = recapScope(), metrics = element('dl'), note = element('small', about)
     const values = periods.map(([label]) => {
       const cell = element('div'), value = element('dd')
       cell.append(element('dt', label), value); metrics.append(cell); return value
     })
-    let unavailable = false
     const paint = () => {
+      // A card built before the game finished opening had no player yet. Pick the player up once it is known,
+      // instead of staying "unavailable" for the rest of this card's life.
+      if (!owner) owner = recapScope()
       // An old surface can't display another player's figures after a sign-in, guest change, or stale-tab reset.
-      const totals = !unavailable && owner && recapScope() === owner ? readScreenTime() : null
+      const totals = owner && recapScope() === owner ? readScreenTime() : null
       if (!totals) {
-        unavailable = true
         metrics.hidden = true
         for (const value of values) value.textContent = ''
         note.textContent = 'Screen time is unavailable for this session. Reopen this screen after your game is ready.'

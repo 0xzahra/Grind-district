@@ -5,4 +5,6 @@ gd-own-time {
 gd-own-time>dl { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:9px 0; }
 gd-own-time>dl[hidden] { display:none; }
 gd-own-time dt,gd-own-time small { font-size:.79rem; line-height:1.4; }
+gd-own-time>strong { display:block; margin:0 0 6px; }
+gd-own-time>small { display:block; margin-top:6px; overflow-wrap:anywhere; }
 gd-own-time dd { font-size:1.05rem; font-weight:700; margin:.15em 0; overflow-wrap:anywhere; }

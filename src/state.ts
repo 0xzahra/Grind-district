@@ -96,7 +96,10 @@ function recapIdentityMatches(): boolean {
     const uid = localStorage.getItem('gd.privy.userId')
     const handle = cleanUsername(localStorage.getItem('gd.privy.username'))
     const name = cleanUsername(save.username)
-    if (uid) return !!(save.signedUp && handle && name === handle)
+    // Signed in to this account's own slot (gd.save.v1.privy-<uid>), which never holds another player's save.
+    // Before a Game ID is claimed, or before this device has the account's signed-up save, the slot is still
+    // this account's, so its own screen time is shown instead of "unavailable".
+    if (uid) return !handle || !save.signedUp || !name || name === handle
     // A cached account handle, or an old signed-in save, is never guest data.
     // Older locally named avatars can have signedUp=true but the literal guest handle. This is
     // trusted only after loadSave bound the same versioned slot (legacy migration rejects it).
@@ -374,7 +377,7 @@ export function loadSave(prefer: Graphics): Save {
       }
     }
     save = loaded ?? createSave(new Date(), { graphics: prefer })
-    recapLoadedFor = recapIdentityMatches() && (!account || loadedFrom === requestedSlot) ? requestedSlot : null
+    recapLoadedFor = recapIdentityMatches() && (!account || !loadedFrom || loadedFrom === requestedSlot) ? requestedSlot : null
   } catch {
     save = createSave(new Date(), { graphics: prefer })
     recapLoadedFor = null
