@@ -239,17 +239,34 @@
     <script>
       (function () {
         var help = document.getElementById('launch-help')
+        var retryKey = 'gd_retry'
         function offerRetry() { help.hidden = false }
         function failed(e) {
           if (e.target && e.target.tagName === 'SCRIPT' && e.target.type === 'module') offerRetry()
         }
         var timer = setTimeout(offerRetry, 20000)
         window.addEventListener('error', failed, true)
-        help.querySelector('button').onclick = function () { location.reload() }
+        help.querySelector('button').onclick = function () {
+          // A cached document can point at files from the preceding release.
+          // Fetch a fresh document without touching the player’s saved session.
+          try {
+            var next = new URL(location.href)
+            next.searchParams.set(retryKey, Date.now().toString(36))
+            location.replace(next.href)
+          } catch (_) { location.reload() }
+        }
         window.addEventListener('gd:ready', function () {
           clearTimeout(timer)
           window.removeEventListener('error', failed, true)
           help.remove()
+          // Keep the player’s original query and hash; remove only our retry marker.
+          try {
+            var current = new URL(location.href)
+            if (current.searchParams.has(retryKey)) {
+              current.searchParams.delete(retryKey)
+              history.replaceState(history.state, '', current.href)
+            }
+          } catch (_) { /* The welcome is already ready. */ }
         }, { once: true })
       })()
     </script>
