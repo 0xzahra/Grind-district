@@ -151,6 +151,7 @@ export function runLab(id: Practical, standalone = false): Promise<Attempt | nul
   header.append(leave)
   const headline = node('div', '', 'gd-lab-title')
   headline.append(node('h2', c.name))
+  let chartLabKey: HTMLButtonElement | null = null
   if (standalone) {
     const select = labSelect(id)
     select.onchange = () => {
@@ -158,6 +159,20 @@ export function runLab(id: Practical, standalone = false): Promise<Attempt | nul
       void runLab(select.value as Practical, true)
     }
     headline.append(select)
+    // Chart Lab entry from the Playground (live Chart Lab release only; no category changes).
+    chartLabKey = node('button', 'Chart Lab', 'gd-chart-lab-key')
+    chartLabKey.type = 'button'
+    chartLabKey.setAttribute('aria-haspopup', 'dialog')
+    chartLabKey.onclick = async () => {
+      const key = chartLabKey!
+      if (key.disabled) return
+      key.disabled = true
+      try {
+        const { openChartLab } = await import('./chartLab.ts')
+        if (dlg.open) openChartLab(() => key.focus({ preventScroll: true }))
+      } catch { guide.say('Chart Lab could not open. Try again in a moment.') }
+      finally { key.disabled = false }
+    }
   }
   const modes = node('div', '', 'gd-modes')
   modes.setAttribute('role','group')
@@ -275,7 +290,7 @@ export function runLab(id: Practical, standalone = false): Promise<Attempt | nul
   const form = node('div', '', 'gd-lab-form')
   form.append(rule, label, guard, result)
   const board = node('section', '', 'gd-lab-body')
-  board.append(headline, brief, modes, form)
+  board.append(headline, ...(chartLabKey ? [chartLabKey] : []), brief, modes, form)
   // Committing a number on blur may reveal a safety check. Insert that
   // below the launcher so a tap cannot move its target before the click.
   addWorkshop(board, id, guide.dismiss, () => tech)

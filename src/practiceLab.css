@@ -250,3 +250,8 @@ html[data-ui=light] .gd-lab-picker select{color-scheme:light}
   .gd-lab .gd-lab-head:has(.gd-people-link)>small:before{display:none}
   .gd-lab .gd-lab-head .gd-people-link{font-size:12px;padding-inline:6px}
 }
+
+/* Chart Lab entry inside the Playground title row. Compact on phones. */
+.gd-lab .gd-lab-body .gd-chart-lab-key{flex:0 0 auto;min-height:36px;padding:6px 12px;border:1px solid #0ba56a;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;width:auto;max-width:max-content;margin:2px 0 8px;background:#0b3b2c;color:#d9ffe9;font:600 13px/1.2 inherit;cursor:pointer}
+.gd-lab .gd-lab-body .gd-chart-lab-key:focus-visible{outline:3px solid #0ba56a;outline-offset:2px}
+@media (max-width:520px){.gd-lab .gd-lab-body .gd-chart-lab-key{min-height:32px;padding:5px 10px;font-size:12px}}
