@@ -1,6 +1,6 @@
 // Standalone Playground home: a clear launcher of practice spaces with short,
 // tap-through practice cards. The old slider lab stays in practiceLab.ts for Campus.
-import { coachBar } from './coachBar.ts'
+import { openZahraPeep, setZahraPeepLine } from './zahraPeep.ts'
 import { practiceBadge } from './practiceBadge.ts'
 import { createMentor, type MentorKind } from './zahraMentor.ts'
 import { SKILL_META, type SkillId } from './logic.ts'
@@ -110,17 +110,23 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
   dlg.addEventListener('keydown', e => e.stopPropagation())
 
   const mentor = createMentor()
-  const guide = coachBar('')
-  const hint = button('Hint', 'gd-pg-hint')
-  hint.setAttribute('aria-label', 'Ask Zahra for a hint')
-  guide.add(hint)
+  // Zahra Mentor stays a silent peeping avatar on the middle-right edge.
+  // Her lines are kept for the tap-to-open mentor card and never shown on screen by themselves.
+  let mentorLine = ''
+  const releasePeep = openZahraPeep({ hint: () => { mentorLine = mentor.line('hint'); return mentorLine } })
 
   let idleTimer = 0
   let closed = false
   let lessonFrom: SkillId | undefined = start.lesson
   const say = (kind: MentorKind, space?: string) => {
     if (closed) return
-    guide.say(mentor.line(kind, space), true)
+    mentorLine = mentor.line(kind, space)
+    setZahraPeepLine(mentorLine)
+  }
+  const mentorSay = (text: string) => {
+    if (closed) return
+    mentorLine = text
+    setZahraPeepLine(text)
   }
   const armIdle = () => {
     clearTimeout(idleTimer)
@@ -128,7 +134,6 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
       if (!closed && dlg.open && !document.hidden) { say('idle'); armIdle() }
     }, 12000)
   }
-  hint.onclick = () => { say('hint'); armIdle() }
 
   // Header
   const header = node('div', '', 'gd-lab-head gd-pg-head')
@@ -141,7 +146,7 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
   header.append(title, leave)
 
   const board = node('section', '', 'gd-lab-body gd-pg-body')
-  dlg.append(header, board, guide.bar)
+  dlg.append(header, board)
   document.body.append(dlg)
 
   // Friendly explainer
@@ -284,7 +289,7 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
         openNftMarketplacePractice(() => { document.querySelector('.gd-pg-float')?.remove(); from?.focus({ preventScroll: true }) })
         floatLesson('nft', 'dialog.nft-marketplace-training[open]')
       }
-    } catch { guide.say('NFT Marketplace could not open. Try again in a moment.', true) }
+    } catch { mentorSay('NFT Marketplace could not open. Try again in a moment.') }
   }
 
   async function openChart(from?: HTMLButtonElement) {
@@ -297,7 +302,7 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
         openChartLab(() => { document.querySelector('.gd-pg-float')?.remove(); from?.focus({ preventScroll: true }) })
         floatLesson('chart', 'dialog.gd-chart-lab[open]')
       }
-    } catch { guide.say('Chart Lab could not open. Try again in a moment.', true) }
+    } catch { mentorSay('Chart Lab could not open. Try again in a moment.') }
   }
   async function openWallets(from?: HTMLButtonElement) {
     mentor.setSpace('wallets')
@@ -309,7 +314,7 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
         openWalletTraining('hot', () => { document.querySelector('.gd-pg-float')?.remove(); from?.focus({ preventScroll: true }) })
         floatLesson('wallets', 'dialog.wallet-training[open]')
       }
-    } catch { guide.say('Wallets could not open. Try again in a moment.', true) }
+    } catch { mentorSay('Wallets could not open. Try again in a moment.') }
   }
 
   // Real-time hooks into Chart Lab and Wallets while they are open above the Playground.
@@ -352,7 +357,7 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
       else if (/cold|device|hot|match/i.test(label)) line = 'Only approve on a cold device if its screen matches your phone.'
       else if (/Activity/i.test(label)) line = 'Activity lists your past practice transfers.'
     }
-    if (line && line !== guide.bar.querySelector('.gd-coach-copy')?.textContent) guide.say(line, true)
+    if (line && line !== mentorLine) mentorSay(line)
     else say('action', space)
   }
   document.addEventListener('click', onDocClick, true)
@@ -579,7 +584,7 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
     try {
       const { openSpotPerpsLab } = await import('./spotPerpsLab.ts')
       if (dlg.open) openSpotPerpsLab(mode, () => from.focus({ preventScroll: true }))
-    } catch { guide.say((mode === 'spot' ? 'Spot' : 'Perps') + ' desk could not open. Try again in a moment.', true) }
+    } catch { mentorSay((mode === 'spot' ? 'Spot' : 'Perps') + ' desk could not open. Try again in a moment.') }
   }
 
   function tradingTab(k: 'spot' | 'perps' | 'defi', body: HTMLElement) {
@@ -648,7 +653,7 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
       closed = true
       clearTimeout(idleTimer)
       document.removeEventListener('click', onDocClick, true)
-      guide.dismiss()
+      releasePeep()
       dlg.remove()
       resolve(null)
     }
