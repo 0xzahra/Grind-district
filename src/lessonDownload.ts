@@ -1,4 +1,4 @@
-import { exportAccess, movie, readingTime, type ExportFilm } from './studioVideo.ts'
+import { exportAccess, movie, narration, readingTime, type ExportFilm } from './studioVideo.ts'
 import { approvedMentorFile, completeMentorFile, mentorAvailability, mentorChecksReady, type InternetDownload } from './internetDownloadAssets.ts'
 import { mentorLessonArchive, mentorLessonAvailable, type ValidatedMentorDownload } from './mentorLessonDownloads.ts'
 
@@ -90,6 +90,12 @@ export function downloadLesson(film: ExportFilm, mentor?:InternetDownload, addit
           actions.append(key('Prepare mentor clip MP4',()=>void save('pilot'),true))
           return
         }
+      }
+      // Never offer a recorder we know is missing the corrected OTC narration.
+      if(film.id==='p2pSharks'&&film.beats.some(b=>!narration(b.text))){
+        say(additional?'The offline mentor ZIP is unavailable right now. You can still read the updated lesson here.':'These updated notes are available to read, but this version has no recorded storyboard download.')
+        if(additional)actions.append(key('Retry',prepare))
+        return
       }
       const seconds=Math.round(film.beats.reduce((sum,b)=>sum+readingTime(b.text),0))
       say((additional?'The complete offline mentor edition is not available. ':mentor?'The mentor video is not available. ':'')+'This download is the narrated storyboard, not the mentor video or an interactive quiz. Keep this tab open for about '+Math.floor(seconds/60)+' min '+seconds%60+' sec.')
