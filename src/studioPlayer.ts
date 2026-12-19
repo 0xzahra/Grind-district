@@ -10,6 +10,7 @@ import { quizPrompt } from './mentorLines.ts'
 import { quizFeedback } from './quizFeedback.ts'
 import { lessonOpenings } from './lessonOpenings.ts'
 import { lessonOpening } from './lessonOpeningView.ts'
+import { hasWalletDecisions, walletDecisionPractice } from './walletDecisionPractice.ts'
 import { studyFrame } from './studyFrame.ts'
 import { lessonIcon } from './lessonIcons.ts'
 import { lessonActions } from './lessonActions.ts'
@@ -122,6 +123,7 @@ export function studio(f:Film,o:Options){
   parent.append(row,status)
  }
  let pause=()=>{}
+ const walletExercise=!o.junior&&hasWalletDecisions(f.id)?walletDecisionPractice(()=>pause(),isEnglish()):null
  function end(){
   reset();clearMentorSource();chainMentorPlayback=false
   top('end').guide();pause=()=>{};back=()=>paint(i);next=()=>{}
@@ -444,6 +446,7 @@ export function studio(f:Film,o:Options){
    removeOpening=()=>{intro.remove();scene.hidden=false}
   }else panel.append(scene,copy)
   root.append(panel);guide()
+  if(walletExercise){walletExercise.open=false;root.append(walletExercise)}
   back=()=>{replay=-1;if(i>0)paint(i-1);else if(o.finish)exit(o.back);else paint(0)}
   next=()=>{if(replay>=0){const q=replay;replay=-1;check(q,true)}else advance()}
   const following=f.beats[at+1]

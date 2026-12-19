@@ -6,14 +6,15 @@ import { readFileSync } from 'node:fs'
 import { preview } from 'vite'
 import { entryCopy, entryTranslations } from '../src/entryCopy.ts'
 import { HAUSA_UI } from '../src/i18nHausa.ts'
-const introEyebrow='A free browser game'
-const introHeadline='Your first Web3 class is in a video game.'
-const introBody='Start with a Campus lesson. Practise with play money in the Playground. See what you’ve learned on your in-game CV.'
-assert.equal(entryCopy.product,introEyebrow)
+const introHeadline='Take your first Web3 class for free inside a game'
+const introBody='Take short lessons, practise with play money, and build your in-game CV.'
+const introBodyUS='Take short lessons, practice with play money, and build your in-game CV.'
+assert.ok(!('product' in entryCopy))
 assert.equal(entryCopy.headline,introHeadline)
 assert.equal(entryCopy.practice,introBody)
 const staticIntro=readFileSync(new URL('../index.html',import.meta.url),'utf8').split('<noscript>').at(-1).split('</noscript>')[0]
-assert.ok(staticIntro.includes('<h1>'+introHeadline+'</h1>')&&staticIntro.includes('<p>'+introEyebrow+'.</p>')&&staticIntro.includes('<p>'+introBody+'</p>'))
+assert.ok(staticIntro.includes('<h1>'+introHeadline+'</h1>')&&staticIntro.includes('<p>'+introBody+'</p>'))
+assert.doesNotMatch(staticIntro, /A free browser game/i)
 const { chromium,webkit }=createRequire(import.meta.url)('playwright')
 const engine=process.env.WEBKIT ? webkit : chromium
 const browser=await engine.launch(engine===webkit?{executablePath:webkit.executablePath()}:
@@ -47,24 +48,27 @@ try{
       p.on('pageerror',e=>errors.push(e.message))
       await p.goto(origin,{waitUntil:'domcontentloaded'})
       const intro=p.locator('#entry')
-      const exact=copy=>language.startsWith('en') ? (language==='en-US'?copy.replace(/\bPractise\b/g,'Practice').replace(/\bpractise\b/g,'practice'):copy)
+      const exact=copy=>language.startsWith('en') ? (language==='en-US'&&copy===entryCopy.practice?introBodyUS:copy)
         : language==='ha' ? HAUSA_UI[copy] : entryTranslations[copy][language]
       const verify=async ()=> {
-        for(const [selector,value] of [['.en-head',entryCopy.headline],['.en-product',entryCopy.product],
-          ['.en-sub',entryCopy.practice]]){
+        for(const [selector,value] of [['.en-head',entryCopy.headline],['.en-sub',entryCopy.practice]]){
           const node=intro.locator(selector)
           await node.waitFor()
           await p.waitForFunction(([q,expected])=>document.querySelector(q)?.textContent===expected,['#entry '+selector,exact(value)])
         }
       }
       await verify()
-      assert.equal(await intro.locator('.en-motto,.en-proof').count(),0)
+      assert.equal(await intro.locator('.en-motto,.en-proof,.en-product').count(),0)
+      assert.equal(await intro.locator('.en-title + .en-head').count(),1)
+      assert.equal(await intro.locator('.en-campus-hero').getAttribute('href'),'/og-city-v9.jpg')
+      assert.equal(await intro.locator('.en-campus-hero img').getAttribute('src'),'/og-city-v9.jpg')
+      await p.waitForFunction(()=>document.querySelector('#entry .en-campus-hero img')?.naturalWidth===1200)
       assert(!/BUILD, EARN|NFT/i.test(await intro.locator('.en-card').innerText()))
       await p.evaluate(()=>document.fonts.ready)
       await p.waitForFunction(()=>document.querySelector('#entry .en-logo')?.naturalWidth>0)
       const fit=await intro.evaluate(el=>{
         const card=el.querySelector('.en-card')
-        const copy=['.en-logo','.en-head','.en-product','.en-sub','#play','.en-demo','.en-guest-note','.en-signin']
+        const copy=['.en-logo','.en-head','.en-sub','#play','.en-demo','.en-guest-note','.en-signin']
         const fixed=['.en-more summary','.en-theme','.en-music','.en-company']
         const boxes=selectors=>selectors.map(sel=>{
           const e=el.querySelector(sel),r=e.getBoundingClientRect()
@@ -74,8 +78,8 @@ try{
       })
       if(process.env.CAPTURE_DIR)await p.screenshot({path:process.env.CAPTURE_DIR+'/'+engine.name()+'-'+width+'x'+height+'-'+theme+'-'+language+'.png',animations:'disabled'})
       assert.ok(fit.copy.concat(fit.fixed).every(r=>r.left>=-1&&r.right<=width+1 && r.top>=-1 && r.bottom<=height+1),JSON.stringify(fit))
-      const logoGap=fit.copy.find(r=>r.sel==='.en-product').top-fit.copy.find(r=>r.sel==='.en-logo').bottom
-      assert.ok(logoGap>=(height<=420?9:14),`logo should have breathing room before the label: ${logoGap}px`)
+      const logoGap=fit.copy.find(r=>r.sel==='.en-head').top-fit.copy.find(r=>r.sel==='.en-logo').bottom
+      assert.ok(logoGap>=(height<=420?9:14),`logo should have breathing room before the headline: ${logoGap}px`)
       assert.ok(fit.copy.filter(r=>['#play','.en-demo','.en-signin'].includes(r.sel)).every(r=>r.height>=43.9))
       const bulk=fit.copy.find(r=>r.sel==='.en-signin')
       assert.ok(bulk.bottom < fit.fixed.find(r=>r.sel==='.en-company').top+1,JSON.stringify(fit))

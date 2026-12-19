@@ -554,16 +554,11 @@ html[data-ui=light] #entry :focus-visible { outline-color: #006744 !important; }
 
 
 /* Keep the short learning hook and guest actions above the bottom controls. */
-#entry .en-product {
-  margin:0 0 4px;color:#b1ffdc;font:680 clamp(11px,.97vw,13px)/1.25 'Outfit','Inter Variable',system-ui,sans-serif;
-  letter-spacing:.075em;text-transform:uppercase;text-wrap:balance;
-}
 #entry .en-head {
   --t-xl:clamp(27px,7.2vw,33px);
   max-width:none;margin-bottom:7px;
 }
 #entry .en-sub { max-width:46ch }
-html[data-ui=light] #entry .en-product {color:#075a43}
 @media(max-width:390px) {
   #entry .en-head {--t-xl:clamp(25px,7.6vw,30px)}
   #entry .en-sub {font-size:14px}

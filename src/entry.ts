@@ -48,7 +48,6 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
       <div class="en-title">
         <span class="en-logo-wrap"><img class="en-logo" src="/brand/logo-new.webp" width="733" height="453" alt="Grind District" /><sup class="en-tm" aria-label="trademark" hidden>™</sup></span>
       </div>
-      <p class="en-product">${entryCopy.product}</p>
       <h1 class="en-head">${entryCopy.headline}</h1>
       <p class="en-sub">${entryCopy.practice}</p>
       ${SHOW_OLD_ONE_LINER ? '<p class="en-line">Live in a city, learn Web3 by doing, and walk out with a CV and a certificate to show for it.</p>' : ''}

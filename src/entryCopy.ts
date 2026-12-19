@@ -1,21 +1,11 @@
 // Title-screen copy and its translations. The city keeps its current locale
 // picker and the two opt-in language packs keep their existing beta status.
 export const entryCopy = {
-  product: 'A free browser game',
-  headline: 'Your first Web3 class is in a video game.',
-  practice: 'Start with a Campus lesson. Practise with play money in the Playground. See what you’ve learned on your in-game CV.',
+  headline: 'Take your first Web3 class for free inside a game',
+  practice: 'Take short lessons, practise with play money, and build your in-game CV.',
   progress: 'Your in-game CV records lessons you pass. Verified certificates are optional.',
 } as const
 export const entryTranslations = {
-  [entryCopy.product]: {
-    ar:'لعبة مجانية لتعلّم Web3', he:'משחק חינמי ללימוד Web3',
-    zh:'免费的 Web3 学习游戏', es:'Un juego gratuito para aprender Web3',
-    ha:'Wasan koyon Web3 kyauta', sw:'Mchezo wa bure wa kujifunza Web3',
-    ja:'無料の Web3 学習ゲーム', ko:'무료 Web3 학습 게임',
-    tr:'Ücretsiz Web3 öğrenme oyunu', fr:'Un jeu gratuit pour apprendre le Web3',
-    pt:'Um jogo grátis para aprender Web3', hi:'Web3 सीखने का मुफ़्त खेल',
-    yo:'Eré ọ̀fẹ́ láti kọ́ Web3', ig:'Egwuregwu n’efu iji mụta Web3', fuv:'Fijirde mehere ngam janngude Web3',
-  },
   [entryCopy.headline]: {
     ar:'تعلّم وجرّب وأثبت ما تعلّمته.', he:'לומדים, מתנסים ומראים מה יודעים.',
     zh:'学一学、试一试，证明你学会了。', es:'Aprende, ponlo en práctica y demuéstralo.',

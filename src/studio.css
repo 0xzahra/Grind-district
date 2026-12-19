@@ -173,3 +173,12 @@ html body .studio .st-quiz-guide .gd-coach-name .gd-coach-copy{-webkit-line-clam
  .studio button.st-choice.st-reconsider{border-style:dashed!important;border-color:var(--st-gold)!important}
  .studio .st-panel>button.st-guide-continue[hidden]{display:none!important}
 }
+
+/* A single optional Campus field exercise. Forms and account controls are never used. */
+.st-wallet-decisions { margin: 4px 0 9px; }
+.st-wallet-decisions > summary { list-style: none; gap: 8px; }
+.st-wallet-decisions > summary::after { content: '+'; }
+.st-wallet-decisions[open] > summary::after { content: '−'; }
+.st-wallet-decisions > .st-panel { padding: 12px 0; }
+.st-wallet-choices { display: grid; gap: 6px; }
+.st-wallet-decisions .st-note:empty { display: none; }

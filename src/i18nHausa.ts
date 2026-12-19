@@ -42,7 +42,6 @@ export const HAUSA_UI: Readonly<Record<string, string>> = {
   'Free practice. No wallet connection.': 'Atisaye kyauta. Ba a haɗa walat.',
   'Try cold wallet': 'Gwada walat na’ura',
   'Phones, computers and accessories': 'Wayoyi, kwamfutoci da kayan haɗi',
-  [entryCopy.product]: 'Wasan koyon Web3 kyauta',
   [entryCopy.headline]: 'Koyi, gwada, nuna ƙwarewa.',
   [entryCopy.practice]: 'Koyi Web3 tun daga tushe. Yi ɗan atisaye, sannan ka gwada abin da ka koya a Filin gwaji da kuɗin wasa.',
   [entryCopy.progress]: 'CV na cikin wasan yana nuna darussan da aka kammala. Ana iya samun takardar shaida da za a iya tantancewa, idan ana so.',
