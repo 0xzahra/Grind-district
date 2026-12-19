@@ -5,6 +5,7 @@ const paths = {
   cv: 'M6 2h8l4 4v16H6z M14 2v5h4 M9 11h6m-6 4h6m-6 4h4',
   persona: 'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 6 0 0 1 16 0',
   activity: 'M3 20v-6m5 6V9m5 11V5m5 15V2',
+  daybook: 'M5 3h14v18H5z M3 7h4m-4 5h4m-4 5h4m3-9h6m-6 4h6m-6 4h4',
   books: 'M2 5c4-2 7-2 10 1 3-3 6-3 10-1v15c-4-2-7-2-10 0-3-2-6-2-10 0z M12 6v14',
   cards: 'M3 5h18v14H3z M3 16l5-5 4 4 3-3 6 6 M15.5 8h1',
   share: 'M12 5H4v15h15v-8 M13 4h7v7 M20 4l-9 9',
@@ -92,7 +93,7 @@ export function profileDisclosure(key: Section, label: string, open: boolean, ..
   const d = element('details', 'pfold')
   d.dataset.profileSection = key
   // Retain the existing UI preference. No identity, lesson answers or reward data are written here.
-  const pref = 'gd.pfold.' + (key === 'share' ? 'Invite and share' : label)
+  const pref = 'gd.pfold.' + (key === 'share' ? 'Invite and share' : key === 'cards' ? 'My cards' : label)
   try {
     const v = localStorage.getItem(pref)
     d.open = v === null ? open : v === '1'
@@ -101,7 +102,7 @@ export function profileDisclosure(key: Section, label: string, open: boolean, ..
   const chev = element('span', 'pfold-chev')
   chev.setAttribute('aria-hidden', 'true')
   title.append(icon(key), element('span', 'pfold-title', label))
-  if (key === 'books' || key === 'wallet') title.append(element('small', 'folio-private', 'Private'))
+  if (key === 'books' || key === 'wallet' || key === 'daybook') title.append(element('small', 'folio-private', 'Private'))
   title.append(chev)
   const body = element('div', 'pfold-body')
   body.append(...nodes)

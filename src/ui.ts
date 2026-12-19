@@ -606,47 +606,27 @@ export function mountUi(
     // Referral tracking and rewards stay with the link, not with the card makers.
     invite.append(inviteActions, status, referralNodes({ para, button }, (m) => toast(m)))
     const cards = document.createElement('div'); cards.className = 'profile-card-list'
-    const dayCard = document.createElement('div')
     const cardOwner = recapScope(), cardRevision = recapStamp(cardOwner)
     const own = () => !!cardOwner && recapScope() === cardOwner && getSave() === save && recapStamp(cardOwner) === cardRevision
     const cardStatus = para('', 'muted'); cardStatus.setAttribute('role', 'status')
-    const openDayCard = button('Preview my Daybook card', 'primary', () => {
-      if (!own()) { cardStatus.textContent = 'Reopen your own profile to make a Daybook picture.'; return }
+    const openDayCard = button('Preview my card', 'primary', () => {
+      if (!own()) { cardStatus.textContent = 'Reopen your own profile to preview your card.'; return }
       if (openDayCard.getAttribute('aria-busy') === 'true') return
       openDayCard.setAttribute('aria-busy', 'true')
-      void import('./daybookCard.ts').then(({ daybookCardNodes }) => {
-        if (!dayCard.isConnected) return
-        if (!own()) { cardStatus.textContent = 'Reopen your own profile to make a Daybook picture.'; return }
+      void import('./daybookCard.ts').then(({daybookCardNodes}) => {
+        if (!cards.isConnected || !own()) return
+        personaNote('journal')
         const capture = () => own() && cityRecapOwner === currentRecapPlayer() ? hooks.recapPortrait?.() ?? null : null
         const card = daybookCardNodes({ button }, capture, toast, own)
-        dayCard.replaceChildren(card.box)
-        card.box.querySelector('button')?.focus({ preventScroll: true })
+        const hadFocus = document.activeElement === openDayCard
+        cards.replaceChildren(card.box)
+        if (hadFocus) card.box.querySelector('button')?.focus({ preventScroll: true })
         card.preview()
-      }).catch(() => { if (own()) cardStatus.textContent = 'Could not open the Daybook just now.' })
+      }).catch(() => { if (own()) cardStatus.textContent = 'Could not open your card. Try again.' })
         .finally(() => openDayCard.removeAttribute('aria-busy'))
     })
-    if (!cardOwner) { openDayCard.disabled = true; cardStatus.textContent = 'Open your own profile to make a Daybook picture.' }
-    dayCard.append(para('One picture with your avatar and what you did today.', 'muted'), openDayCard, cardStatus)
-    const journalSlot = document.createElement('div'); journalSlot.className = 'journal-slot'
-    const journalStatus = para('', 'muted'); journalStatus.setAttribute('role', 'status')
-    const openJournal = button('Share journal history', 'ghost', () => {
-      if (!own()) { journalStatus.textContent = 'Reopen your own profile to share journal history.'; return }
-      if (openJournal.getAttribute('aria-busy') === 'true') return
-      openJournal.setAttribute('aria-busy', 'true')
-      void import('./journal.ts').then(({ journalNodes }) => {
-        if (!journalSlot.isConnected) return
-        if (!own()) { journalStatus.textContent = 'Reopen your own profile to share journal history.'; return }
-        personaNote('journal')
-        const capture = () => own() && cityRecapOwner === currentRecapPlayer() ? hooks.portrait?.(0, undefined, true) ?? null : null
-        const journal = journalNodes({ para, button }, toast, capture, own)
-        journalSlot.replaceChildren(journal.box)
-        journal.preview()
-      }).catch(() => { if (own()) journalStatus.textContent = 'Could not open the journal just now.' })
-        .finally(() => openJournal.removeAttribute('aria-busy'))
-    })
-    if (!cardOwner) openJournal.disabled = true
-    journalSlot.append(openJournal, journalStatus)
-    cards.append(dayCard, journalSlot)
+    if (!cardOwner) { openDayCard.disabled = true; cardStatus.textContent = 'Open your own profile to preview your card.' }
+    cards.append(para('Your avatar and today’s activity in one picture. Private unless you share.', 'muted'), openDayCard, cardStatus)
     // Skills: the worlds of Campus and how far this player is through each (replaces the personality reading).
     const skills = document.createElement('div')
     skills.className = 'skill-worlds'
@@ -675,17 +655,32 @@ export function mountUi(
     const rankBox = document.createElement('div'); rankBox.className = 'prof-ranks'
     hooks.ranks?.(rankBox)
     const staffKey = button('Staff at home', 'ghost', () => { void import('./staff.ts').then((m) => m.openStaffDesk()) })
-    const top = document.createElement('div'); top.className = 'folio-top'; top.append(hero, proof)
+    const top = document.createElement('div'); top.className = 'folio-top'; top.append(hero, proof, profileDisclosure('cards', 'My card', false, cards))
     const pouch = renderRewardWallet()
     pouch.querySelector(':scope > h3')?.remove()
     pouch.classList.remove('glass')
+    const daybookHost = document.createElement('div')
+    const daybook = profileDisclosure('daybook', 'Diary', false, daybookHost)
+    let daybookLoading = false
+    const showDaybook = () => {
+      if (!daybook.open || daybookLoading || !own()) return
+      daybookLoading = true
+      void import('./daybookView.ts').then(({ daybookHistoryNodes }) => {
+        if (daybookHost.isConnected && own()) daybookHost.replaceChildren(daybookHistoryNodes(own))
+      }).catch(() => {
+        daybookLoading = false
+        daybookHost.replaceChildren(para('Could not open the diary. Close it and try again.', 'muted'))
+      })
+    }
+    daybook.addEventListener('toggle', showDaybook)
+    if (daybook.open) queueMicrotask(showDaybook)
     const register = document.createElement('div'); register.className = 'folio-register'
     register.append(
-      profileDisclosure('cards', 'My cards', false, cards),
       cvFold,
       profileDisclosure('persona', 'Persona & birthday', false, persona, sub('Birthday, calendar and your sign (for fun)'), cal),
       profileDisclosure('activity', 'Activity & rank', false, renderToday(save), sub('Status and unlocks'), lux, sub('Ranks'), rankBox, staffKey),
       profileDisclosure('books', 'Books', false, renderBooks()),
+      daybook,
       profileDisclosure('share', 'Invite friends', false, invite),
       profileDisclosure('wallet', 'Rewards wallet (Base)', false, pouch),
     )

@@ -11,8 +11,8 @@ const browser = await chromium.launch({
 })
 const server = await preview({ configFile: false, build: { outDir: process.env.BUILD_DIR || 'dist' }, preview: { host: '127.0.0.1', port: 0, open: false } })
 const origin = 'http://127.0.0.1:' + server.httpServer.address().port
-const sectionLabels = ['CV & certificates','Persona & birthday','Activity & rank','Books','My cards','Invite friends','Rewards wallet (Base)']
-const sectionKeys = ['cv','persona','activity','books','cards','share','wallet']
+const sectionLabels = ['My card','CV & certificates','Persona & birthday','Activity & rank','Books','Diary','Invite friends','Rewards wallet (Base)']
+const sectionKeys = ['cards','cv','persona','activity','books','daybook','share','wallet']
 
 async function mobileAudit(theme, mobile, withChecks) {
   const dims = mobile ? [[390,844],[320,568]] : [[1280,820]]
@@ -81,7 +81,7 @@ async function mobileAudit(theme, mobile, withChecks) {
       assert.match(await card.locator('.folio-rank').innerText(),/shrimp rank/i)
       assert.deepEqual(await card.locator('.pfold-title').allTextContents(),sectionLabels)
       assert.deepEqual(await card.locator('details[data-profile-section]').evaluateAll(els=>els.map(e=>e.dataset.profileSection)),sectionKeys)
-      assert.equal(await card.locator('.folio-private').count(),2)
+      assert.equal(await card.locator('.folio-private').count(),3)
       for(const key of sectionKeys) {
         const d=card.locator('details[data-profile-section="'+key+'"]')
         const summary=d.locator(':scope > summary')
@@ -101,6 +101,7 @@ async function mobileAudit(theme, mobile, withChecks) {
           assert.equal(await d.locator('input').inputValue(),'')
         }
         if (key==='books') await d.getByText(/Balance sheet/i).first().waitFor()
+        if (key==='daybook') await d.getByRole('region',{name:'Your private diary'}).waitFor()
         if (key==='share') await d.getByRole('button',{name:'Copy invite link',exact:true}).waitFor()
         await hit(summary)
         assert.equal(await d.evaluate(el=>el.open),false)

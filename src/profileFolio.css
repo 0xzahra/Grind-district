@@ -231,3 +231,9 @@ html body #sheet .profile-folio :is(.profile-card-list, .profile-invitation) but
     grid-template-columns: minmax(0, 1fr) clamp(76px, 9vw, 106px);
   }
 }
+
+/* One local preview under My card; it shrinks with the profile on narrow phones. */
+html body #sheet .profile-folio .profile-card-list { gap: 6px; }
+html body #sheet .profile-folio .profile-card-list > .muted { margin: 0; font-size: .82rem; line-height: 1.35; }
+.profile-folio .profile-card-list > button { justify-self: start; }
+.profile-folio .profile-card-list > [role=status]:empty { display: none !important; }

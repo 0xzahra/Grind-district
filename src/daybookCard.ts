@@ -1,7 +1,9 @@
 // A local-only memento. Neither the picture nor the recap is uploaded, even if the player is signed in.
-import { recapRows, recapScope, recapStamp, snapshot, timeLabel } from './dayRecap.ts'
+import { recapScope, recapStamp, snapshot, timeLabel } from './dayRecap.ts'
+import { cardRows } from './dayCardSummary.ts'
+import type { Activity } from './logic.ts'
 import { drawQr } from './photoCard.ts'
-import { subscribe } from './state.ts'
+import { getSave, subscribe } from './state.ts'
 import '@fontsource/cormorant-garamond/latin-600.css'
 import './daybookCard.css'
 
@@ -60,7 +62,7 @@ function wrap(g:CanvasRenderingContext2D,text:string,max:number) {
   return lines
 }
 
-export async function drawDaybookCard(data: ReturnType<typeof snapshot>, privateCounts: boolean, portrait: string | null, now = new Date()) {
+export async function drawDaybookCard(data: ReturnType<typeof snapshot>, privateCounts: boolean, portrait: string | null, now = new Date(), activities: readonly Activity[] = []) {
   const canvas=create('canvas');canvas.width=W;canvas.height=H
   const g=canvas.getContext('2d');if(!g)throw Error('Canvas unavailable')
   const [logo,body]=await Promise.all([
@@ -69,7 +71,7 @@ export async function drawDaybookCard(data: ReturnType<typeof snapshot>, private
     document.fonts?.load('600 103px "Cormorant Garamond"').catch(()=>undefined),
   ])
   const avatar=body?visibleAvatarBounds(body):null
-  const rows=recapRows(data,privateCounts)
+  const rows=cardRows(data,activities,privateCounts,+now)
   const f=(p:number,weight:number,color:string,family=BODY_SERIF)=>{g.font=weight+' '+p+'px '+family;g.fillStyle=color}
   g.fillStyle='#fff';g.fillRect(0,0,W,H)
   const left=88
@@ -101,8 +103,8 @@ export async function drawDaybookCard(data: ReturnType<typeof snapshot>, private
   if(visible.reduce((n,i)=>n+cost(i),0)>capacity) {
     // Keep the lesson total and all counts the player explicitly opted into; fill with
     // earlier entries in their original deterministic order. The footer count is omitted detail lines, not events.
-    const publicSize=privateCounts?recapRows(data,false).length:rows.length
-    const pinned=visible.filter(i=>(i===0&&!!data.counts.lesson)||i>=publicSize)
+    const publicSize=privateCounts?cardRows(data,activities,false,+now).length:rows.length
+    const pinned=visible.filter(i=>(i===0&&/lessons? completed$/.test(rows[0]!))||i>=publicSize)
     const chosen=new Set(pinned)
     const budget=capacity-(lineGap+rowGap)
     let used=pinned.reduce((n,i)=>n+cost(i),0)
@@ -171,13 +173,13 @@ export function daybookCardNodes(h:Ui, capture:()=>string|null, say:(message:str
     try{portrait=capture()}catch{portrait=null}
     void paint().finally(()=>make.removeAttribute('aria-busy'))
   }
-  const make=h.button('Preview my Daybook card','primary',show)
+  const make=h.button('Preview my card','primary',show)
   const paint=async()=>{
     const pass=++version
     tile.replaceChildren(); if(!same())return
     const sum=snapshot()
     try{
-      const {canvas,avatar,rows}=await drawDaybookCard(sum,toggle.checked,portrait)
+      const {canvas,avatar,rows}=await drawDaybookCard(sum,toggle.checked,portrait,new Date(),getSave().activities)
       if(!same()||pass!==version||!box.isConnected)return
       const img=create('img');img.src=canvas.toDataURL('image/png')
       img.alt=CAPTION+' '+timeLabel(sum.today)+' active. '+(rows.length ? rows.join('. ')+'. ' : 'No activity logged yet. ')+(avatar?'Your full-body avatar. ':'Avatar unavailable. ')+'The QR opens the public game.'
@@ -187,7 +189,7 @@ export function daybookCardNodes(h:Ui, capture:()=>string|null, say:(message:str
       const controls=create('div');controls.className='daybook-card-actions'
       const save=h.button('Save picture','ghost',()=>{
         if(!canExport())return
-        const link=create('a');link.href=img.src;link.download=FILENAME;link.click();say('Daybook picture saved.')
+        const link=create('a');link.href=img.src;link.download=FILENAME;link.click();say('Picture saved.')
       })
       const copy=h.button('Copy caption','ghost',()=>{
         if(!canExport())return
@@ -219,9 +221,9 @@ export function daybookCardNodes(h:Ui, capture:()=>string|null, say:(message:str
   guard.check=()=>{if(!same()){
     invalid=true;version++;portrait=null;tile.replaceChildren();toggle.checked=false;toggle.disabled=true
     options.hidden=true;footer.hidden=true;game.hidden=true;avatarHint.textContent='';make.hidden=true
-    status.textContent='Reopen your own profile to make a Daybook picture.'
+    status.textContent='Reopen your own profile to preview your card.'
   }}
-  if(!same()){make.hidden=true;status.textContent='Open your own profile to make a Daybook picture.'}
+  if(!same()){make.hidden=true;status.textContent='Open your own profile to preview your card.'}
   box.append(guard,top,intro,make,options,tile,avatarHint,footer,game,status)
   return { box, preview:show }
 }

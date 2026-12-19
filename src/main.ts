@@ -41,6 +41,7 @@ import { startPrayerReminders } from './prayer.ts'
 import { FAITH_PLACES } from './world.ts'
 import { startMoments, initCareer, renderCareer, renderFeed, onCareer, feedRankUp, getCareer, setStepSource } from './career.ts'
 import { JOBS } from './careerData.ts'
+import { cityUpdateAction, cityUpdateIndex, type CityUpdate } from './cityUpdateActions.ts'
 import { getNotes, markRead, setNoteFollow, mountNotifications, notify, onNotesChange, unreadCount } from './notify.ts'
 import { createDrone, releaseDrone, spinDrone } from './drones.ts'
 import { tagPlayer } from './player.ts'
@@ -94,6 +95,7 @@ import { createEstate } from './estate.ts'
 import { createBeach } from './beach.ts'
 import './style.css'
 import './glass.css'
+import { walletQuickKeys } from './walletQuick.ts'
 import './cityBalanceCompact.css'
 import { createCamRays } from './camRays.ts'
 import { sweepScene } from './batch.ts'
@@ -1396,16 +1398,18 @@ const apiAgents = createRemoteAgents(scene)
     .observe(document.body, { attributes: true, attributeFilter: ['class'] })
 
   mountNotifications()
+  let findCityUpdate = cityUpdateIndex([])
   // What's new: public/updates.json, one list of release notes. Each entry lands once in the notifications (newest
   // on top, with a link where there is one); the newest is also sent once as a phone alert by the server to players
   // who turned phone alerts on (api/_notify.ts, broadcastUpdate). Adding an entry to that file is all it takes.
   window.setTimeout(() => {
-    type Update = { id: string; title: string; body: string; go?: string; push?: boolean }
-    void fetch('/updates.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((d: { updates?: Update[] } | null) => {
-      const list = (d?.updates ?? []).filter((u) => u && typeof u.id === 'string' && typeof u.title === 'string')
+    void fetch('/updates.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((d: { updates?: CityUpdate[] } | null) => {
+      const list = (Array.isArray(d?.updates) ? d.updates : []).filter((u) => u && typeof u.id === 'string' && typeof u.title === 'string' && (u.body === undefined || typeof u.body === 'string'))
       if (!list.length) return
       // Extras wait: a new player hears about them only after passing a first lesson (the core loop comes first).
-      const send = () => { for (const u of list) notify(u.title, u.body ?? '', u.id, u.go) }
+      findCityUpdate = cityUpdateIndex(list)
+      if (!ccSheet.hidden && sheetTitle.textContent === 'Notifications' && !sheetBody.dataset.cityUpdateDetail) renderNotes()
+      const send = () => { for (const u of list) notify(u.title, u.body ?? '', u.id, cityUpdateAction(u)?.go) }
       if (!needsFirstCourse()) send()
       else { const wait = window.setInterval(() => { if (!needsFirstCourse()) { window.clearInterval(wait); window.setTimeout(send, 20_000) } }, 5000) }
       // The newest note as a phone alert: the server sends it once, to everyone with alerts on (at most one a day).
@@ -1492,7 +1496,7 @@ const apiAgents = createRemoteAgents(scene)
   nav.addEventListener('click', (e) => { const id = (e.target as HTMLElement | null)?.closest?.('button')?.id; const k = id ? MENU_DID[id] : undefined; if (k) observeYou(k) }, true)
   window.addEventListener('gd:gallery', () => observeYou('go:gallery'))
   nav.inert = true
-  const closeSheet = () => { ccSheet.hidden = true; ccSheet.classList.remove('dm-chat', 'dm-inbox'); document.body.classList.remove('cc-sheet-on'); sheetBody.replaceChildren() }
+  const closeSheet = () => { ccSheet.hidden = true; ccSheet.classList.remove('dm-chat', 'dm-inbox'); document.body.classList.remove('cc-sheet-on'); delete sheetBody.dataset.cityUpdateDetail; sheetBody.replaceChildren() }
   let bakeWhenStill = () => { /* set once the map helpers exist */ }
   const setCC = (open: boolean) => {
     if (open) stopPassingSpeech()
@@ -1525,6 +1529,16 @@ const apiAgents = createRemoteAgents(scene)
       }
     }
     if (go === 'course:marketing') { ui.open('learn', { course: 'marketing' }); return true }
+    if (go === 'profile:cards') {
+      ui.open('profile')
+      window.requestAnimationFrame(() => {
+        const cards = document.querySelector<HTMLDetailsElement>('#sheet details[data-profile-section=cards]')
+        if (!cards) return
+        cards.open = true; cards.scrollIntoView({ block: 'nearest' })
+        cards.querySelector('summary')?.focus({ preventScroll: true })
+      })
+      return true
+    }
     if (go.startsWith('panel:')) { ui.open(go.slice(6) as Parameters<typeof ui.open>[0]); return true }
     if (go === 'gallery' || go === 'players') { window.dispatchEvent(new Event(`gd:${go}`)); return true }
     if (go === 'reload') { location.reload(); return true }
@@ -1539,12 +1553,14 @@ const apiAgents = createRemoteAgents(scene)
   setNoteFollow(follow)
   window.addEventListener('gd:follow', (e) => { follow(String((e as CustomEvent).detail ?? '')) })
   const openSheet = (title: string, fill: () => void, view?: 'inbox') => {
+    delete sheetBody.dataset.cityUpdateDetail
     sheetTitle.textContent = title
     ccSheet.classList.toggle('dm-inbox', view === 'inbox')
     ccSheet.hidden = false; ccSheet.classList.remove('dm-chat'); document.body.classList.add('cc-sheet-on')
     fill()
   }
-  const renderNotes = () => {
+  const renderNotes = (restoreId?: string) => {
+    delete sheetBody.dataset.cityUpdateDetail
     sheetBody.replaceChildren()
     const all = el('button', 'Mark all read', 'cc-link')
     all.type = 'button'
@@ -1553,15 +1569,30 @@ const apiAgents = createRemoteAgents(scene)
     for (const n of getNotes()) {
       const li = el('li', '', n.read ? 'read' : 'unread')
       const btn = el('button', '', 'cc-row')
-      btn.type = 'button'
+      btn.type = 'button'; btn.dataset.noteId = n.id
+      const cityUpdate = findCityUpdate(n)
       btn.append(el('strong', n.title), el('time', when(n.at)), el('p', n.body))
-      if (n.go) btn.append(el('span', n.go === 'chat' ? 'Open chat ›' : n.go.startsWith('dm:') ? 'Open thread ›' : n.go === 'balance' ? 'Open balance ›' : n.go.startsWith('place:') ? `Go to ${n.go.slice(6)} ›` : 'Open ›', 'cc-go'))
-      btn.onclick = () => { markRead(n.id); if (!follow(n.go)) renderNotes() }
+      if (cityUpdate) btn.append(el('span', (cityUpdate.action?.label ?? 'Read update') + ' ›', 'cc-go'))
+      else if (n.go) btn.append(el('span', n.go === 'chat' ? 'Open chat ›' : n.go.startsWith('dm:') ? 'Open thread ›' : n.go === 'balance' ? 'Open balance ›' : n.go.startsWith('place:') ? `Go to ${n.go.slice(6)} ›` : 'Open ›', 'cc-go'))
+      btn.onclick = () => {
+        if (!cityUpdate) { markRead(n.id); if (!follow(n.go)) renderNotes(n.id); return }
+        markRead(n.id)
+        if (cityUpdate.action && follow(cityUpdate.action.go)) return
+        sheetBody.dataset.cityUpdateDetail = n.id
+        const article = el('article', '', 'cc-update-detail')
+        const heading = el('h3', cityUpdate.update.title)
+        heading.tabIndex = -1
+        article.append(heading, el('time', when(n.at)), el('p', cityUpdate.update.body ?? ''))
+        sheetBody.replaceChildren(article); sheetBody.scrollTop = 0
+        heading.focus({ preventScroll: true })
+      }
       li.append(btn)
       list.append(li)
     }
     if (!getNotes().length) list.append(el('li', 'Nothing yet.', 'empty'))
     sheetBody.append(all, list)
+    if (restoreId) [...list.querySelectorAll<HTMLButtonElement>('button[data-note-id]')]
+      .find(b => b.dataset.noteId === restoreId)?.focus({ preventScroll: true })
   }
   /** The rank ladder (Profile). The next rank can be bought with in-game balance once more than $5 has been topped
    *  up, exactly as it was on the Balance sheet; ranks are still earned free by learning. */
@@ -1582,28 +1613,27 @@ const apiAgents = createRemoteAgents(scene)
   }
   const openBalance = () => openSheet('Balance', () => {
     const save = getSave()
-    // The big balance sits in a sticky head so it stays in view while the top-up form grows below it,
-    // and it re-reads the ledger every second while the sheet is open (credits land asynchronously).
-    // Keep the existing city shortcuts together on small screens. This only changes their layout.
+    // Keep the account, quick actions and player transfers together on short phones.
     const hero = el('div', '', 'wal-hero city-balance-compact')
-    const hr = new Date().getHours()
     const greet = el('div', '', 'wal-greet')
     const ini = (save.name || save.username || 'G').trim().split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()
-    const who = el('div'); who.append(el('b', `Hi, ${(save.name || save.username || 'there').split(' ')[0]}`), el('small', hr < 12 ? 'Good morning 👋' : hr < 17 ? 'Good afternoon 👋' : 'Good evening 👋'))
-    greet.append(el('span', ini, 'wal-avatar'), who)
+    const hasHandle = !!save.username && save.username !== 'guest'
+    const who = el('div')
+    who.append(el('b', hasHandle ? (save.name || '@' + save.username) : 'Guest wallet'), el('small', 'Available · play money'))
     let hideBal = false; try { hideBal = localStorage.getItem('gd.wallet.hide') === '1' } catch { /* private mode */ }
-    const eye = el('button', '', 'wal-eye'); eye.type = 'button'; eye.setAttribute('aria-label', 'Show or hide balance')
-    const label = el('p', '', 'wal-label'); label.append(el('span', 'Available balance'), eye)
+    const eye = el('button', '', 'wal-eye'); eye.type = 'button'
+    greet.append(el('span', ini, 'wal-avatar'), who, eye)
     const big = el('p', '', 'cc-big wal-big')
     const paintBig = () => {
       const v = getSave().ledger
       big.dataset.v = v.toFixed(2)
+      eye.setAttribute('aria-label', hideBal ? 'Show balance' : 'Hide balance')
       eye.innerHTML = hideBal ? '<svg viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A9.8 9.8 0 0 1 12 5c5 0 9 4.5 10 7-.4 1-1.3 2.4-2.6 3.7M6.6 6.6C4.5 8 3 10 2 12c1 2.5 5 7 10 7 1.6 0 3-.4 4.3-1"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M2 12c1-2.5 5-7 10-7s9 4.5 10 7c-1 2.5-5 7-10 7S3 14.5 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>'
       if (hideBal) { big.replaceChildren('$ ••••••'); return }
       const [w, c] = v.toFixed(2).split('.')
       big.replaceChildren(`$${Number(w).toLocaleString('en-US')}`, el('small', `.${c}`))
     }
-    eye.onclick = () => { hideBal = !hideBal; try { localStorage.setItem('gd.wallet.hide', hideBal ? '1' : '0') } catch { /* private mode */ } paintBig() }
+    eye.onclick = () => { hideBal = !hideBal; try { localStorage.setItem('gd.wallet.hide', hideBal ? '1' : '0') } catch { /* private mode */ } paintBig(); paintSplit() }
     paintBig()
     const idRow = el('div', '', 'wal-id')
     const chips = gameWalletChip()
@@ -1611,17 +1641,13 @@ const apiAgents = createRemoteAgents(scene)
     const nearChip = nearWalletChip()
     if (nearChip) chips.push(nearChip)
     if (chips.length) idRow.append(...chips)
-    else idRow.append(el('small', `Wallet ID ${save.username ? '@' + save.username : 'guest'}`))
-    idRow.append(el('span', 'USD', 'wal-cur'))
+    else idRow.append(el('small', `Wallet ID ${hasHandle ? '@' + save.username : 'guest'}`))
+    idRow.append(el('span', 'PLAY', 'wal-cur'))
     const split = el('p', '', 'cc-split wal-split')
-    const paintSplit = () => { const b = balanceSplit(); split.replaceChildren(); for (const [k, v] of [['Earned in the city', b.earned], ['Topped up', b.toppedUp]] as const) { const c = el('span'); c.append(el('small', k), el('b', `$${v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`)); split.append(c) } }
+    const paintSplit = () => { const b = balanceSplit(); split.replaceChildren(); for (const [k, v] of [['Earned in the city', b.earned], ['Topped up', b.toppedUp]] as const) { const c = el('span'); c.append(el('small', k), el('b', hideBal ? '$ ••••' : `$${v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`)); split.append(c) } }
     paintSplit()
-    const roundActs = el('div', '', 'wal-round')
-    roundActs.setAttribute('role', 'group'); roundActs.setAttribute('aria-label', 'Shop, Trade and Watch shortcuts')
     // Which money goes first, in one line (state.ts settleBuckets): earned, then topped up.
-    const splitNote = el('p', 'Spending uses earned money first. In-game dollars cannot be withdrawn.', 'wal-split-note')
-    hero.append(greet, label, big, idRow, roundActs, split, splitNote)
-    sheetBody.replaceChildren(hero)
+    const splitNote = el('p', 'Earned money is spent first. No withdrawals.', 'wal-split-note')
     const tick = window.setInterval(() => {
       if (ccSheet.hidden || sheetTitle.textContent !== 'Balance' || !big.isConnected) { clearInterval(tick); return }
       if (big.dataset.v !== getSave().ledger.toFixed(2)) { paintBig(); paintSplit(); paintSpend(); paintAssets(); paintRecent() }
@@ -1649,25 +1675,19 @@ const apiAgents = createRemoteAgents(scene)
     // Assets, NFTs and Watchlist tabs (walletHoldings.ts).
     const paintAssets = () => renderHoldings(assets, { profile: go(() => ui.open('profile')) })
     paintSpend(); paintAssets()
-    // Four round actions on the mint header. Top up presses the existing Top up button (its handler and the
-    // top-up flow are unchanged); it opens the form just under the header.
-    const ICON: Record<string, string> = {
-      top: '<svg viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>',
-      trade: '<svg viewBox="0 0 24 24"><path d="M4 16.5 9.5 11l3.5 3.5L20 7.5M15 7.5h5v5"/></svg>',
-      shop: '<svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7L6 8Zm3 0a3 3 0 0 1 6 0"/></svg>',
-      more: '<svg viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="6" height="6" rx="1.6"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.6"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.6"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.6"/></svg>',
-    }
-    const round = (icon: string, text: string, fn: () => void) => {
-      const b = el('button', '', 'wal-act'); b.type = 'button'
-      const c = el('span', '', 'wal-act-c'); c.setAttribute('aria-hidden', 'true'); c.innerHTML = ICON[icon]!
-      b.append(c, el('small', text)); b.onclick = fn; return b
-    }
-    const topupKey = round('top', 'Top up', () => { topBtn.click(); window.setTimeout(() => topSlot.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 300) })
-    roundActs.append(
-      round('shop', 'Shop', go(() => ui.open('boutique'))),
-      round('trade', 'Trade', go(() => ui.open('trade'))),
-      round('more', 'Watch', () => watch.scrollIntoView({ behavior: 'smooth', block: 'start' })),
-    )
+    // The transfer buttons go straight to the existing cash hub. Opening is
+    // play money only; authentication, balance and review checks stay there.
+    const cash = (mode: 'send' | 'request' | 'receive') => () => void import('./cash.ts').then((c) => c.openCashHub(mode))
+    const keys = walletQuickKeys({
+      topup: () => {
+        topBtn.click(); window.setTimeout(() => topSlot.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 300)
+      },
+      send: cash('send'), request: cash('request'), receive: cash('receive'),
+      shop: go(() => ui.open('boutique')),
+      trade: go(() => ui.open('trade')),
+    })
+    hero.append(greet, big, idRow, keys, split, splitNote)
+    sheetBody.replaceChildren(hero)
     const TX_ICO: Record<string, string> = {
       in: '<svg viewBox="0 0 24 24"><path d="M17 7 7 17m0 0h7.5M7 17V9.5"/></svg>',
       out: '<svg viewBox="0 0 24 24"><path d="M7 17 17 7m0 0H9.5M17 7v7.5"/></svg>',
@@ -1700,28 +1720,24 @@ const apiAgents = createRemoteAgents(scene)
       if (!moves.length) recent.append(el('p', 'No balance moves yet. Pass a course or check in to earn your first dollars.', 'cc-muted'))
     }
     paintRecent()
-    // Watch a wallet: public addresses only, read from the chain (watchWallet.ts). Never a seed phrase or key.
-    const watch = el('div', '', 'watch-card')
-    void import('./watchWallet.ts').then((m) => m.renderWatch(watch)).catch(() => { watch.textContent = '' })
-    // Players: send, request and receive in-game cash by @username (src/cash.ts). Never on-chain.
-    const pay = el('div', '', 'wal-pay')
-    const payHead = el('div', '', 'wal-pay-head'); payHead.append(el('b', 'Players'), el('small', 'Send and receive cash by @username'))
-    const payRow = el('div', '', 'wal-pay-row')
-    payRow.setAttribute('role', 'group'); payRow.setAttribute('aria-label', 'Players')
-    for (const [m, label] of [['send', 'Send'], ['request', 'Request'], ['receive', 'Receive']] as const) {
-      const b = el('button', '', 'wal-pay-btn'); b.type = 'button'
-      b.append(el('span', label, 'city-balance-pay-label'))
-      b.onclick = () => void import('./cash.ts').then((c) => c.openCashHub(m))
-      payRow.append(b)
-    }
-    const primaryActs = el('div', '', 'city-balance-primary')
-    primaryActs.setAttribute('role', 'group'); primaryActs.setAttribute('aria-label', 'Balance shortcuts')
-    primaryActs.append(topupKey, payRow)
-    pay.append(payHead, primaryActs, roundActs)
-    hero.insertBefore(pay, split)
-    sheetBody.append(topSlot, recent, assets, watch)
+    // Keep saved public addresses available, but not as a primary wallet
+    // action or an automatic third-party lookup when Balance opens.
+    const monitor = el('details', '', 'wal-watch-secondary')
+    const watched = el('div', '', 'watch-card')
+    monitor.append(el('summary', 'Monitor a public address'), watched)
+    monitor.addEventListener('toggle', () => {
+      if (monitor.open && !watched.hasChildNodes() && watched.dataset.loading !== '1') {
+        watched.dataset.loading = '1'
+        void import('./watchWallet.ts').then((m) => { if (monitor.open && monitor.isConnected) m.renderWatch(watched) }).catch(() => { watched.textContent = 'Address monitor unavailable.' }).finally(() => { delete watched.dataset.loading })
+      }
+    })
+    sheetBody.append(topSlot, recent, assets, monitor)
+    sheetBody.scrollTop = 0
   })
-  must('#cc-sheet-back').addEventListener('click', closeSheet)
+  must('#cc-sheet-back').addEventListener('click', () => {
+    if (sheetTitle.textContent === 'Notifications' && sheetBody.dataset.cityUpdateDetail) renderNotes(sheetBody.dataset.cityUpdateDetail)
+    else closeSheet()
+  })
   railToggle.addEventListener('click', () => { const opening = document.body.classList.contains('rail-shut'); if (opening) journeyStep('menu_open'); setCC(opening) })
   nav.addEventListener('click', (event) => {
     const target = event.target as HTMLElement
@@ -1974,7 +1990,7 @@ const apiAgents = createRemoteAgents(scene)
   must('#cc-status').addEventListener('click', openBalance)
   // Fetch the top-up chunk now (while this build's assets are live) and re-sync credited top-ups for a known wallet.
   void topupModule().then((m) => m.autoSyncTopups(paintStatus)).catch(() => {})
-  onNotesChange(() => { if (!ccSheet.hidden && sheetTitle.textContent === 'Notifications') renderNotes() })
+  onNotesChange(() => { if (!ccSheet.hidden && sheetTitle.textContent === 'Notifications' && !sheetBody.dataset.cityUpdateDetail) renderNotes() })
   // Camera zoom/turn: external #cam-dock buttons + pinch/scroll (input.ts).
   const dot = railToggle.querySelector('.cc-dot') as HTMLElement
   const bellBadge = must<HTMLElement>('#cc-bell-badge')

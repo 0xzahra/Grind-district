@@ -203,3 +203,11 @@
   #cc-picks .fy-context summary { color:var(--city-accent)!important }
   @media(max-width:355px) { #nav .cc-grid #cc-picks { padding-inline:9px!important } }
 }
+
+/* Public City Update details share the existing Notifications sheet. */
+@layer cityPreferences {
+  #cc-sheet-body .cc-update-detail { padding: 9px; overflow-wrap: anywhere; }
+  #cc-sheet-body .cc-update-detail h3 { margin: 0 0 6px; font-size: clamp(16px,5vw,22px); color: var(--city-ink); }
+  #cc-sheet-body .cc-update-detail time { color: var(--city-muted); font-size: 12px; }
+  #cc-sheet-body .cc-update-detail p { color: var(--city-ink); line-height: 1.45; margin: 8px 0 0; white-space: pre-line; }
+}
