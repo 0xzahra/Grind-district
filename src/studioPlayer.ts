@@ -1,3 +1,5 @@
+import { moneyMentorDownload } from './moneyMentorDownload.ts'
+import { validatedMentorDownload } from './mentorLessonDownloads.ts'
 import { coachCues } from './coachCues.ts'
 import { quizPrompt } from './mentorLines.ts'
 import { quizFeedback } from './quizFeedback.ts'
@@ -15,6 +17,7 @@ import { illustrate } from './studioCanvas.ts'
 import { downloadLesson } from './lessonDownload.ts'
 import { internetLessonGuide } from './internetLessonGuide.ts'
 import { internetMentorClip } from './internetMentorClips.ts'
+import { moneyMentorClip } from './moneyMentorClips.ts'
 import { prefetchVoice } from './speech.ts'
 import { isEnglish } from './i18n.ts'
 import { drawInternetDecision, drawInternetLesson, internetCue } from './internetLessonArt.ts'
@@ -36,6 +39,7 @@ export function studio(f:Film,o:Options){
  const root=node('section','studio');root.setAttribute('aria-label',f.title);root.tabIndex=-1
  const picks:number[]=f.checks.map(()=>-1),missed=new Set<number>(),skipped=new Set<number>()
  const guided=f.id==='internet'&&!o.junior&&isEnglish()?internetLessonGuide:null
+ const plannedMoneyMentor=f.id==='money'&&!o.junior&&isEnglish()&&__PREVIEW__
  let i=0,replay=-1
  let stopQuiz: (()=>void) | undefined
  let stopVideo: (()=>void) | undefined
@@ -65,7 +69,8 @@ export function studio(f:Film,o:Options){
   if(guided)drawInternetLesson(g,at,t,motion)
   else illustrate(g,f.beats[at]!,t,at)
  }
- const openDownload=()=>{pause();downloadLesson({...f,draw:drawBeat},guided?{checks:f.checks}:undefined)}
+ const planMoneyDownload=plannedMoneyMentor?(validatedMentorDownload(moneyMentorDownload,f)??undefined):undefined
+ const openDownload=()=>{pause();downloadLesson({...f,draw:drawBeat},guided?{checks:f.checks}:undefined,planMoneyDownload)}
  function social(parent:HTMLElement=root){
   if(o.junior)return
   const row=node('div','st-social')
@@ -179,7 +184,7 @@ export function studio(f:Film,o:Options){
   i=at;const beat=f.beats[i]!
   o.track?.(i,false)
   const {meter,guide}=top()
-  const mentorSegment=guided&&showMentorFilm&&replay<0?internetMentorClip(i):undefined
+  const mentorSegment=showMentorFilm&&replay<0?(guided?internetMentorClip(i):plannedMoneyMentor?moneyMentorClip(i):undefined):undefined
   if(mentorSegment){
    const wrap=node('div','st-mentor-video-pilot')
    const video=node('video','st-mentor-video')

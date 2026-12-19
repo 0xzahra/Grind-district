@@ -1,7 +1,8 @@
 import { exportAccess, movie, readingTime, type ExportFilm } from './studioVideo.ts'
 import { approvedMentorFile, completeMentorFile, mentorAvailability, mentorChecksReady, type InternetDownload } from './internetDownloadAssets.ts'
+import { mentorLessonArchive, mentorLessonAvailable, type ValidatedMentorDownload } from './mentorLessonDownloads.ts'
 
-export function downloadLesson(film: ExportFilm, mentor?:InternetDownload) {
+export function downloadLesson(film: ExportFilm, mentor?:InternetDownload, additional?:ValidatedMentorDownload) {
   document.querySelector<HTMLDialogElement>('dialog[data-lesson-download][open]')?.close()
   const restoreFocus=document.activeElement
   const dialog = document.createElement('dialog')
@@ -56,7 +57,7 @@ export function downloadLesson(film: ExportFilm, mentor?:InternetDownload) {
     }
     actions.replaceChildren(key('Sign up',()=>login('signup'),true),key('Sign in',()=>login('signin')))
   }
-  type Kind='zip'|'pilot'|'story'
+  type Kind='zip'|'verified-zip'|'pilot'|'story'
   const prepare = async () => {
     if(!active())return
     actions.replaceChildren()
@@ -64,6 +65,17 @@ export function downloadLesson(film: ExportFilm, mentor?:InternetDownload) {
     try {
       if(!await exportAccess(stop.signal)){signIn();return}
       if(!active())return
+      if(additional&&additional.lesson.id===film.id){
+        say('Checking the mentor videos, captions, and practice checks…')
+        const ready=await mentorLessonAvailable(additional,stop.signal)
+        if(!active())return
+        if(ready){
+          const videos=additional.manifest.clips.length, checks=additional.lesson.checks.length
+          say('Save '+videos+' captioned mentor videos, diagrams, and '+checks+' offline practice checks. Extract the ZIP and open Start Here. Progress and certificates still work only in the game.')
+          actions.append(key('Prepare offline lesson ZIP',()=>void save('verified-zip'),true))
+          return
+        }
+      }
       if(mentor){
         say('Checking which mentor videos are available…')
         const edition=await mentorAvailability(stop.signal)
@@ -80,7 +92,7 @@ export function downloadLesson(film: ExportFilm, mentor?:InternetDownload) {
         }
       }
       const seconds=Math.round(film.beats.reduce((sum,b)=>sum+readingTime(b.text),0))
-      say((mentor?'The mentor video is not available. ':'')+'This download is the narrated storyboard, not the mentor video or an interactive quiz. Keep this tab open for about '+Math.floor(seconds/60)+' min '+seconds%60+' sec.')
+      say((additional?'The complete offline mentor edition is not available. ':mentor?'The mentor video is not available. ':'')+'This download is the narrated storyboard, not the mentor video or an interactive quiz. Keep this tab open for about '+Math.floor(seconds/60)+' min '+seconds%60+' sec.')
       actions.append(key('Record storyboard video',()=>void save('story'),true))
     } catch {
       if(!active())return
@@ -96,7 +108,9 @@ export function downloadLesson(film: ExportFilm, mentor?:InternetDownload) {
     try {
       // Start the generic storyboard’s Web Audio within the tap. The mentor MP4
       // and ZIP use the original encodes; never screen-record or transcode them.
-      let file=kind==='zip'&&mentor?await completeMentorFile(mentor,stop.signal,say)
+      const isZip=kind==='zip'||kind==='verified-zip'
+      let file=kind==='verified-zip'&&additional?await mentorLessonArchive(additional,stop.signal,say)
+        :kind==='zip'&&mentor?await completeMentorFile(mentor,stop.signal,say)
         :kind==='pilot'?await approvedMentorFile(stop.signal)
         :await movie(film,stop.signal,label=>say(label+' · keep this screen open'))
       if(kind==='story')file=new File([file],'Grind-District-'+film.id+'-storyboard.'+file.name.split('.').pop(),{type:file.type})
@@ -107,7 +121,7 @@ export function downloadLesson(film: ExportFilm, mentor?:InternetDownload) {
       a.download=file.name
       a.href=url=URL.createObjectURL(file)
       a.className='st-go'
-      a.textContent=kind==='zip'?'Save lesson ZIP':kind==='pilot'?'Save mentor clip MP4':'Save '+file.name.split('.').pop()!.toUpperCase()
+      a.textContent=isZip?'Save lesson ZIP':kind==='pilot'?'Save mentor clip MP4':'Save '+file.name.split('.').pop()!.toUpperCase()
       a.addEventListener('click',()=>{saving=true})
       actions.append(a)
       if(typeof navigator.share==='function'&&navigator.canShare?.({files:[file]}))actions.append(key('Save or share',()=>{
@@ -117,7 +131,7 @@ export function downloadLesson(film: ExportFilm, mentor?:InternetDownload) {
         })
       }))
       const size=(file.size/1e6).toFixed(1)+' MB'
-      say(kind==='zip'?'Offline lesson ready · '+size+'. Extract the ZIP and open START-HERE.html.'
+      say(isZip?'Offline lesson ready · '+size+'. Extract the ZIP and open START-HERE.html.'
         :kind==='pilot'?'Mentor clip ready · '+size+'. This is one video, not the full lesson.'
         :'Storyboard video ready · '+size+'. On iPhone, you can save it to Files.')
       a.focus({preventScroll:true})
