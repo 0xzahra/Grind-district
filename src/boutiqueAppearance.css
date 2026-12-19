@@ -1,0 +1,126 @@
+/* Names are visible below the actual swatch, so colour is never the only language. */
+@layer wardrobe-wallet {
+  .bt-customise .bt-shade-picker {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    position:relative;
+    box-sizing:border-box;
+    min-inline-size:0;
+    margin:0;
+    padding:8px 9px 9px;
+    border:1px solid var(--city-stroke);
+    border-radius:14px;
+    background:var(--city-panel);
+  }
+  .bt-customise .bt-shade-picker legend {
+    padding:0 4px;
+    color:var(--city-ink);
+    font-size:13px;
+    font-weight:750;
+  }
+  .bt-shade-current {
+    display:block;
+    font-size:12px;
+    font-weight:650;
+    color:var(--city-muted);
+    justify-self:end;
+    margin:0 0 5px;
+  }
+  .bt-customise .bt-shade-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(68px,1fr));
+    gap:5px;
+  }
+  .bt-customise .bt-shade-grid .bt-shade {
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr);
+    place-items:center;
+    gap:2px!important;
+    min-width:0!important;
+    min-height:54px!important;
+    margin:0!important;
+    padding:3px 2px!important;
+    border-radius:9px!important;
+    border:1px solid var(--city-stroke)!important;
+    background:var(--city-bg)!important;
+    color:var(--city-ink)!important;
+    box-shadow:none!important;
+    text-shadow:none!important;
+    font-size:11px!important;
+    text-align:center!important;
+    overflow-wrap:anywhere;
+    white-space:normal!important;
+  }
+  .bt-shade-chip {
+    display:block;
+    width:23px;
+    height:23px;
+    border-radius:50%;
+    border:1px solid #ffffff72;
+    background:var(--bt-swatch);
+    box-shadow:0 0 0 1px #15252055;
+  }
+  .bt-customise .bt-shade-grid .bt-shade[aria-pressed=true] {
+    border-color:var(--city-accent)!important;
+    box-shadow:inset 0 0 0 1px var(--city-accent)!important;
+  }
+  .bt-customise .looks-more { margin-block:0; padding-inline:4px }
+  .bt-customise .looks-more > summary {
+    display:list-item;
+    min-height:44px;
+    padding:10px 0;
+    color:var(--city-ink);
+    font-weight:720;
+  }
+  .bt-customise .bt-shape {
+    display:grid;
+    gap:4px;
+    padding:6px 9px;
+    margin-bottom:9px;
+    border:1px solid var(--city-stroke);
+    border-radius:14px;
+    background:var(--city-panel);
+  }
+  .bt-customise .bt-shape .morph-row {
+    display:grid;
+    grid-template-columns:minmax(54px,1fr) minmax(68px,2fr) 40px;
+    align-items:center;
+    gap:6px;
+    min-height:44px;
+    padding:0;
+    margin:0;
+  }
+  .bt-shape .morph-row > span { min-width:0; overflow-wrap:anywhere }
+  .bt-shape .morph-row input { width:100%!important; min-width:0!important; accent-color:var(--city-accent); }
+  .bt-shape .morph-row output { color:var(--city-muted); font-size:11px; font-variant-numeric:tabular-nums; text-align:end }
+  .bt-customise .looks-more .bt-shade-picker { margin-bottom:9px }
+  .bt-item .bt-item-art {
+    display:grid;
+    grid-column:1/-1;
+    place-items:center;
+    border-radius:12px;
+    overflow:hidden;
+    height:clamp(72px,18dvh,135px);
+    background:var(--city-panel);
+    border:1px solid var(--city-stroke);
+  }
+  .bt-item .bt-item-art > :is(img,svg,.shop-pic) {
+    width:100%!important; height:100%!important; object-fit:contain!important; margin:0!important;
+  }
+  .bt-item .bt-item-art :is(.shop-pic img,.shop-pic svg) { width:100%!important; height:100%!important; object-fit:contain!important }
+}
+
+@layer wardrobe-wallet {
+  .bt-customise .bt-swim { display:grid; gap:8px; padding:10px; border:1px solid var(--city-stroke); border-radius:14px; }
+  .bt-customise .bt-swim-layout { display:grid; grid-template-columns:64px minmax(0,1fr); gap:10px; align-items:center; }
+  .bt-customise .bt-swim-sample { display:grid; place-items:center; min-height:86px; background:var(--city-panel); border:1px solid var(--city-stroke); border-radius:10px; }
+  .bt-customise .bt-swim-sample svg { display:block; width:55px; height:76px; }
+  .bt-customise .bt-swim-cuts { display:grid; gap:5px; }
+  .bt-customise .bt-swim-cuts button { min-height:44px; min-width:0!important; width:100%!important; white-space:normal!important; padding:6px 9px; }
+  .bt-customise .bt-swim .swatches button { min-width:36px; min-height:44px; }
+  @media (max-width:560px) {
+    .bt-customise .bt-shade-grid { grid-template-columns: repeat(auto-fit,minmax(44px,1fr)); gap:4px; }
+    .bt-customise .bt-shade-grid .bt-shade { min-height:44px!important; padding:3px!important; }
+    .bt-customise .bt-shade-name { display:none; }
+  }
+}

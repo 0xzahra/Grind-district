@@ -201,20 +201,21 @@ export function createAvatar(body: BodyId, tint: number, luxury: boolean, varian
       return { top: t?.hex, bottom: piece(v.bottom)?.hex ?? (!female && t?.model === 'suit' ? t.hex : undefined), shoes: piece(v.shoes)?.hex, sleeves: female && /^abaya/.test(id), robe: female && /^abaya/.test(id), kaftan: !female && /kaftan|agbada/.test(id), gown: female && /ankara/.test(id) }
     }
     const extras = (lux: boolean): Extras => {
-      const a = worn().acc, has = (id: string) => a.includes(id)
+      const wearing = worn(), a = wearing.acc
       // Every worn piece by its kind (boutique and Grind Pass alike), so nothing worn is left off the figure.
       const of = (kind: string) => a.map((id) => piece(id)).find((p) => p?.kind === kind)?.id ?? ''
       const metalOf = (id: string): Metal | undefined => /platinum/.test(id) ? 'platinum' : /onyx/.test(id) ? 'onyx' : /rose/.test(id) ? 'rose' : /steel/.test(id) ? 'steel' : /gold|band|signet|chain|hoops/.test(id) ? 'gold' : undefined
       const w = of('watch'), n = of('necklace'), e = of('earrings'), r = of('ring')
+      const cap = piece(of('cap')), shades = piece(of('shades')), hoodie = wearing.look ? undefined : piece(wearing.top)?.hoodie
       const g = wornGadgets()
       return {
-        hood: female && worn().look === 'free-hoodie',
-        shades: has('shades'), cap: has('cap'),
+        hood: !!hoodie || (female && wearing.look === 'free-hoodie'), officialHood: hoodie === 'official',
+        shades: !!shades, shadesColor: shades?.hex, cap: !!cap, capColor: cap?.hex,
         watch: w ? metalOf(w) ?? 'steel' : g.includes('watch') ? 'onyx' : undefined,
         necklace: /pendant/.test(n) ? 'pendant' : /pearl/.test(n) ? 'pearls' : n || lux ? 'chain' : undefined,
         earrings: /drops/.test(e) ? 'drops' : /hoops/.test(e) ? 'hoops' : e ? 'studs' : undefined,
         ring: /solitaire|emerald/.test(r) ? 'solitaire' : /signet|onyx/.test(r) ? 'signet' : r ? 'band' : undefined,
-        metal: /rose|onyx|platinum/.test(n + r) ? metalOf(n + r) : undefined,
+        metal: /rose|onyx|platinum|steel/.test(n + r) ? metalOf(n + r) : undefined,
         stone: /emerald/.test(n + e + r) ? 'emerald' : undefined,
         lens: g.includes('camglasses'), visor: g.includes('vrset'), buds: g.includes('earbuds'),
       }
@@ -231,6 +232,7 @@ export function createAvatar(body: BodyId, tint: number, luxury: boolean, varian
       look: own ? { ...(female ? { hair, ...(mo.skin ? { skin: mo.skin } : {}) } : { hair, skin: mo.skin ?? 0xe8c3a6 }), ...outfit(), top: outfit().figure ? outfit().top : outfit().top ?? tint, makeup: makeup(), sharp: true } : crowdLook(variant!),
       height: female ? 1.68 : 1.78,
       detail: own ? 1 : 0.5,
+      appearanceReady: own ? () => { if (avatar.object.parent) window.dispatchEvent(new Event('gd:player-appearance-ready')) } : undefined,
     })
     if (own) {
       // Face shape: the figure applies it to its head once loaded (humans.ts), and again on every style change.

@@ -40,7 +40,8 @@ export type Look = {
 export type { Makeup } from './skinPaint.ts'
 export type Metal = 'gold' | 'rose' | 'steel' | 'onyx' | 'platinum'
 export type Extras = {
-  hood?: boolean
+  hood?: boolean; officialHood?: boolean
+  shadesColor?: number; capColor?: number
   chain?: boolean; shades?: boolean; cap?: boolean; pearls?: boolean
   /** `true` is the steel watch (older saves). */
   watch?: boolean | Metal
@@ -450,9 +451,35 @@ function measure(t: Template): Fit | null {
 
 /** Build the jewellery for `e` on a person (rest pose) and hang each piece on the bone that carries it. */
 const hoodFabric = new THREE.MeshStandardMaterial({ color: 0x292f42, roughness: 0.95 })
-const hoodRoll = new THREE.TorusGeometry(0.114, 0.042, 8, 24)
+const hoodRoll = new THREE.TorusGeometry(0.104, 0.028, 8, 24)
 const hoodBack = new THREE.SphereGeometry(0.13, 16, 10)
-const hoodCord = new THREE.CylinderGeometry(0.0035, 0.0035, 0.15, 6)
+const hoodCord = new THREE.CylinderGeometry(0.003, 0.003, 0.115, 6)
+
+const officialHoodFabric = new THREE.MeshStandardMaterial({ color: 0xf4f3eb, roughness: 0.94 })
+let hoodBrand: THREE.MeshBasicMaterial | null = null
+const hoodBrandPlane = new THREE.PlaneGeometry(0.119, 0.074)
+function hoodBrandMark() {
+  if (hoodBrand) return hoodBrand
+  if (typeof document === 'undefined') return null
+  const art = document.createElement('canvas'); art.width = 192; art.height = 119
+  const ctx = art.getContext('2d')
+  if (!ctx) return null
+  ctx.fillStyle = '#056248'; ctx.font = '900 28px system-ui'; ctx.textAlign = 'center'
+  ctx.fillText('GRIND', 96, 51); ctx.fillText('DISTRICT', 96, 80)
+  const texture = new THREE.CanvasTexture(art); texture.colorSpace = THREE.SRGBColorSpace
+  hoodBrand = new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })
+  const logo = new Image()
+  logo.onload = () => {
+    ctx.clearRect(0, 0, art.width, art.height)
+    ctx.drawImage(logo, 0, 0, art.width, art.height)
+    ctx.globalCompositeOperation = 'source-in'
+    ctx.fillStyle = '#056248'; ctx.fillRect(0, 0, art.width, art.height)
+    ctx.globalCompositeOperation = 'source-over'
+    texture.needsUpdate = true
+  }
+  logo.src = '/brand/logo-new.webp'
+  return hoodBrand
+}
 
 function jewels(person: THREE.Object3D, t: Template, e: Extras): THREE.Object3D[] {
   const fit = measure(t)
@@ -475,17 +502,20 @@ function jewels(person: THREE.Object3D, t: Template, e: Extras): THREE.Object3D[
   const STONE = e.stone === 'emerald' ? EMERALD : GEM
   if (e.hood && fit.nape && fit.chest && !covered) {
     const hood = new THREE.Group()
-    const roll = new THREE.Mesh(hoodRoll, hoodFabric)
+    const fabric = e.officialHood ? officialHoodFabric : hoodFabric
+    const roll = new THREE.Mesh(hoodRoll, fabric)
     roll.rotation.x = Math.PI / 2 + 0.18
     roll.position.z = 0.042
     roll.scale.y = 0.85
-    const back = new THREE.Mesh(hoodBack, hoodFabric)
-    back.scale.set(1.12, 1.1, 0.53)
-    back.position.set(0, -0.085, -0.052)
+    const back = new THREE.Mesh(hoodBack, fabric)
+    back.scale.set(1.02, 0.84, 0.42)
+    back.position.set(0, -0.069, -0.049)
     hood.add(roll, back)
     hang('Bip01_Spine2', hood, fit.nape)
+    const brand = e.officialHood ? hoodBrandMark() : null
+    if (brand) hang('Bip01_Spine2', new THREE.Mesh(hoodBrandPlane, brand), fit.chest.clone().add(new THREE.Vector3(0.047, -0.109, 0.019)))
     for (const side of [-1, 1]) {
-      const cord = new THREE.Mesh(hoodCord, PEARL)
+      const cord = new THREE.Mesh(hoodCord, e.officialHood ? FRAME : PEARL)
       cord.rotation.z = side * 0.08
       hang('Bip01_Spine2', cord, fit.chest.clone().add(new THREE.Vector3(side * 0.04, -0.045, 0.016)))
     }
@@ -581,7 +611,7 @@ function wireGlasses(ipd: number): THREE.Group {
  * Swap a procedural avatar's body for a real animated person once the model loads.
  * The procedural body stays as the instant fallback (and if loading fails). Masks keep the procedural body.
  */
-export function upgradeToHuman(avatar: ShrimpAvatar, model: HumanModel, opts: { look?: Look; extras?: Extras; glasses?: boolean; height?: number; detail?: number; makeup?: unknown } = {}): void {
+export function upgradeToHuman(avatar: ShrimpAvatar, model: HumanModel, opts: { look?: Look; extras?: Extras; glasses?: boolean; height?: number; detail?: number; makeup?: unknown; appearanceReady?: () => void } = {}): void {
   const root = avatar.object
   // The procedural body is the root child with the most descendants (it is the one face() rotates).
   let body: THREE.Object3D | null = null
@@ -660,8 +690,9 @@ export function upgradeToHuman(avatar: ShrimpAvatar, model: HumanModel, opts: { 
       {
         // Shades and a cap ride the head; jewellery is measured to this figure (see `jewels`) and rebuilt whenever
         // what is worn changes.
-        const shades = (() => { const g = new THREE.Group(); for (const x of [-1, 1]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.03, 0.006), SHADE); l.position.x = x * eye[3] / 2; g.add(l) } const bar = new THREE.Mesh(new THREE.BoxGeometry(eye[3], 0.005, 0.005), SHADE); bar.position.y = 0.008; g.add(bar); return g })()
-        const cap = (() => { const g = new THREE.Group(); const c = new THREE.Mesh(new THREE.SphereGeometry(0.108, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), CAP); c.scale.set(0.92, 0.82, 1.12); const v = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.008, 0.075), CAP); v.position.set(0, 0.004, 0.14); g.add(c, v); return g })()
+        const shadeMaterial = SHADE.clone(), capMaterial = CAP.clone()
+        const shades = (() => { const g = new THREE.Group(); for (const x of [-1, 1]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.03, 0.006), shadeMaterial); l.position.x = x * eye[3] / 2; g.add(l) } const bar = new THREE.Mesh(new THREE.BoxGeometry(eye[3], 0.005, 0.005), shadeMaterial); bar.position.y = 0.008; g.add(bar); return g })()
+        const cap = (() => { const g = new THREE.Group(); const c = new THREE.Mesh(new THREE.SphereGeometry(0.108, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), capMaterial); c.scale.set(0.92, 0.82, 1.12); const v = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.008, 0.075), capMaterial); v.position.set(0, 0.004, 0.14); g.add(c, v); return g })()
         // Camera glasses: thick dark frames with the small lens and its light in the corner. The visor: one band.
         const lens = (() => { const g = new THREE.Group(); for (const x of [-1, 1]) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.024, 0.0042, 6, 16), FRAME); r.scale.set(1.2, 0.85, 1); r.position.x = x * eye[3] / 2; g.add(r) } const bar = new THREE.Mesh(new THREE.BoxGeometry(Math.max(0.008, eye[3] - 0.056), 0.005, 0.005), FRAME); bar.position.y = 0.006; const cam = new THREE.Mesh(new THREE.SphereGeometry(0.0045, 8, 6), DIAL); cam.position.set(eye[3] / 2 + 0.026, 0.012, 0.002); g.add(bar, cam); return g })()
         const visor = (() => { const g = new THREE.Group(); const v = new THREE.Mesh(new THREE.BoxGeometry(eye[3] + 0.09, 0.062, 0.05), BUD); const f = new THREE.Mesh(new THREE.BoxGeometry(eye[3] + 0.08, 0.05, 0.004), DIAL); f.position.z = 0.026; g.add(v, f); return g })()
@@ -672,16 +703,20 @@ export function upgradeToHuman(avatar: ShrimpAvatar, model: HumanModel, opts: { 
         const setExtras = (e: Extras = {}) => {
           lens.visible = !!e.lens && !e.visor; visor.visible = !!e.visor
           shades.visible = !!e.shades && !e.lens && !e.visor; cap.visible = !!e.cap
-          if (specs) specs.visible = !e.lens && !e.visor
+          shadeMaterial.color.copy(SHADE.color); capMaterial.color.copy(CAP.color)
+          if (e.shadesColor !== undefined) shadeMaterial.color.setHex(e.shadesColor)
+          if (e.capColor !== undefined) capMaterial.color.setHex(e.capColor)
+          if (specs) specs.visible = !e.shades && !e.lens && !e.visor
           for (const o of worn) o.removeFromParent()
           worn = jewels(person, t, e)
         }
         setExtras((root.userData.extras as Extras | undefined) ?? opts.extras)
+        person.userData.disposeBoutique = () => { shadeMaterial.dispose(); capMaterial.dispose() }
         root.userData.setExtras = setExtras
       }
       const mouth = fitMouth(person, t)
       root.userData.mouth = mouth
-      const dropOld = () => { if (old && old.parent) { old.removeFromParent(); const om = old.getObjectByName('Person') as THREE.SkinnedMesh | undefined; if (om) paint(om, om.userData.template as Template, undefined, detail) } }
+      const dropOld = () => { if (old && old.parent) { old.removeFromParent(); old.userData.disposeBoutique?.(); const om = old.getObjectByName('Person') as THREE.SkinnedMesh | undefined; if (om) paint(om, om.userData.template as Template, undefined, detail) } }
       mesh.userData.template = t
       person.rotation.y = heading
       person.userData.isPerson = true
@@ -690,7 +725,7 @@ export function upgradeToHuman(avatar: ShrimpAvatar, model: HumanModel, opts: { 
       root.userData.body = bodyRef
       bodyRef.visible = !!root.userData.masked
       root.add(person)
-      if (!dressed) dropOld()
+      if (!dressed) { dropOld(); opts.appearanceReady?.() }
       else {
         let shown = false
         const show = () => {
@@ -699,7 +734,10 @@ export function upgradeToHuman(avatar: ShrimpAvatar, model: HumanModel, opts: { 
           dropOld()
           if (root.userData.person === person) person.visible = !root.userData.masked
         }
-        void painted.then(show, show)
+        void painted.then(() => {
+          show()
+          if (root.userData.person === person) opts.appearanceReady?.()
+        }, show)
         window.setTimeout(show, 6000) // never wait forever on a slow phone
       }
       mounted = name
@@ -812,7 +850,11 @@ export function upgradeToHuman(avatar: ShrimpAvatar, model: HumanModel, opts: { 
     if (pending === want) return // already on its way: it will wear root.userData.look, or this look
     if (want !== mounted || !person) { mount(want, next); return }
     const mesh = person.getObjectByName('Person') as THREE.SkinnedMesh | undefined
-    if (mesh) { paint(mesh, mesh.userData.template as Template, next, detail); void dressBeads(person, mesh.userData.template as Template, next.couture) }
+    if (mesh) {
+      const painted = paint(mesh, mesh.userData.template as Template, next, detail)
+      if (opts.appearanceReady) void painted.then(() => { if (root.userData.look === next && root.userData.person === person) opts.appearanceReady?.() })
+      void dressBeads(person, mesh.userData.template as Template, next.couture)
+    }
   }
   mount(figure(model, first), first)
 }

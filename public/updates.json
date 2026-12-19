@@ -1463,6 +1463,14 @@
       "body": "Gadgets takes less room on phones. The welcome and wallet practice wording is clearer in Hausa.",
       "go": "panel:gadgets",
       "push": false
+    },
+    {
+      "id": "u1219-boutique-catalog",
+      "date": "2026-12-19",
+      "title": "More ways to dress in the Boutique",
+      "body": "Browse six more shoe options, new accessories and two hoodie styles. Premium is sorted from lowest to highest price.",
+      "go": "panel:boutique",
+      "push": false
     }
   ]
 }
