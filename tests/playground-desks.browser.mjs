@@ -25,7 +25,7 @@ try{for(const [width,height,theme] of [[320,660,'dark'],[1280,800,'light']].filt
  assert.equal(await lab.locator('.gd-lab-head .gd-practice-badge').innerText(),text)
  const open=async(key)=>{await picker.selectOption(key);await ws.waitFor();assert(await ws.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'no horizontal scroll');assert.equal(await ws.locator('header .gd-practice-badge').innerText(),text)}
  const close=async()=>{const x=btn('Close');if(width>=700){await x.focus();await x.press('Enter')}else await x.click();await p.waitForFunction(()=>!document.querySelector('.pws'));assert(await picker.evaluate(e=>e===document.activeElement))}
- await open('wallet');await btn('Claim sample incoming payment').click();await btn('Claim sample incoming payment').click();assert.match(await line.innerText(),/already settled/)
+ await open('wallet');await btn('Receive').click();await btn('Claim sample incoming payment').click();await btn('Claim sample incoming payment').click();assert.match(await line.innerText(),/already settled/)
  await btn('Connected apps').click();await btn('Connect practice app').click();await btn('Set spend cap').click();await btn('Disconnect app').click();assert.match(await line.innerText(),/does not revoke/)
  await btn('Send').click();await ws.getByRole('combobox',{name:/sample recipient/}).selectOption('Campus bookstore')
  await ws.getByRole('spinbutton',{name:'Amount in demo credits'}).fill('3')

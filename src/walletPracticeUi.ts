@@ -7,13 +7,36 @@ import './walletPracticeUi.css'
 
 export const PRACTICE_RECEIVE_ADDRESS = 'gd-demo:campus-wallet:01'
 export type TrainingSide = 'hot' | 'cold'
-type Tab = 'Receive' | 'Send' | 'Connected apps' | 'Activity'
-type Transfer = { label: string; value: string }
+type Tab = 'Tokens' | 'Receive' | 'Send' | 'Apps' | 'Activity'
+type Transfer = { kind: 'in' | 'out' | 'approve' | 'revoke' | 'connect' | 'disconnect'; label: string; sub: string; value: string; status: string; when: string }
+const SVG_NS = 'http://www.w3.org/2000/svg'
 const node = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', className = '') => {
   const el = document.createElement(tag)
   el.textContent = text
   el.className = className
   return el
+}
+function svg(paths: string, viewBox = '0 0 24 24', filled = false) {
+  const s = document.createElementNS(SVG_NS, 'svg')
+  s.setAttribute('viewBox', viewBox)
+  s.setAttribute('aria-hidden', 'true')
+  s.setAttribute('focusable', 'false')
+  for (const child of [...new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg">' + paths + '</svg>', 'image/svg+xml').documentElement.childNodes]) s.append(document.importNode(child, true))
+  if (!filled) { s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor'); s.setAttribute('stroke-width', '2'); s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round') }
+  return s
+}
+const icons = {
+  send: () => svg('<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>'),
+  receive: () => svg('<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>'),
+  apps: () => svg('<rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/>'),
+  activity: () => svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+  copy: () => svg('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>'),
+  check: () => svg('<path d="m5 12 5 5L20 7"/>'),
+  swap: () => svg('<path d="M7 4v14"/><path d="m3 8 4-4 4 4"/><path d="M17 20V6"/><path d="m21 16-4 4-4-4"/>'),
+  back: () => svg('<path d="M15 18 9 12l6-6"/>'),
+  chevron: () => svg('<path d="m6 9 6 6 6-6"/>'),
+  warn: () => svg('<path d="M12 3 2 21h20L12 3Z"/><path d="M12 10v5"/><path d="M12 18h.01"/>'),
+  shield: () => svg('<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/>'),
 }
 const action = (text: string, run: () => void, next = false) => {
   const b = node('button', text)
@@ -34,6 +57,55 @@ const pair = (...items: HTMLElement[]) => {
   return group
 }
 const contacts = ['Campus bookstore', 'Art studio'] as const
+const LOOKALIKE = 'Campus bookst0re (look-alike)'
+
+// Display-only demo identifiers. Intentionally not real chain addresses.
+const demoHex: Record<string, string> = { Campus: '0x7A3f9C2b81D4e6F0a5B7c9D1e3F5a7B9c1D29E42', Studio: '0x4B2c8E19a7D3f5B1c9E2d4A6f8B0c2D4e6F8a15C' }
+const short = (a: string) => a.slice(0, 6) + '...' + a.slice(-4)
+const assetMeta: Record<string, { name: string; price: number; change: number; color: string; glyph: string }> = {
+  DEMO: { name: 'Demo Ether', price: 2410.25, change: 3.05, color: '#627eea', glyph: 'Ξ' },
+  LAB: { name: 'Lab USD Coin', price: 1, change: 0.01, color: '#2775ca', glyph: '$' },
+}
+const networkMeta: Record<string, { label: string; color: string }> = {
+  'Demo Base': { label: 'Base', color: '#0052ff' },
+  'Demo Harbor': { label: 'Harbor', color: '#8b5cf6' },
+}
+const usd = (n: number) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+const clock = () => new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+
+function identicon(seed: string) {
+  let h = 2166136261
+  for (const ch of seed) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0 }
+  const hue = h % 360
+  const colors = ['hsl(' + hue + ' 70% 55%)', 'hsl(' + ((hue + 60) % 360) + ' 75% 60%)', 'hsl(' + ((hue + 200) % 360) + ' 65% 45%)']
+  let cells = ''
+  for (let y = 0; y < 5; y++) for (let x = 0; x < 3; x++) {
+    const bit = (h >>> ((y * 3 + x) % 30)) & 1
+    if (!bit) continue
+    const c = colors[(h >>> (x + y)) % 3]
+    cells += '<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="' + c + '"/>'
+    if (x < 2) cells += '<rect x="' + (4 - x) + '" y="' + y + '" width="1" height="1" fill="' + c + '"/>'
+  }
+  const s = svg('<rect width="5" height="5" fill="hsl(' + hue + ' 40% 90%)"/>' + cells, '0 0 5 5', true)
+  s.classList.add('hw-identicon')
+  return s
+}
+function tokenIcon(asset: string) {
+  const meta = assetMeta[asset] ?? assetMeta.DEMO!
+  const s = node('span', meta.glyph, 'hw-token-icon')
+  s.style.background = meta.color
+  s.setAttribute('aria-hidden', 'true')
+  return s
+}
+function diffText(value: string, other: string) {
+  const span = node('span', '', 'wpk-diff')
+  const chars = [...value]
+  chars.forEach((ch, i) => {
+    const c = node('span', ch, ch === other[i] ? '' : 'wpk-diff-bad')
+    span.append(c)
+  })
+  return span
+}
 
 export function mountWalletPractice(
   host: HTMLElement,
@@ -41,13 +113,15 @@ export function mountWalletPractice(
   tell: (result: string, authoredCue?: string) => void,
   complete: () => void,
 ) {
-  let side = initial, tab: Tab = 'Receive', wallet = startWallet()
-  let copied = false, recipient = '', amount = '', cap = '3', review = false
+  let side = initial, tab: Tab = 'Tokens', wallet = startWallet()
+  let copied = false, headerCopied = false, recipient = '', amount = '', cap = '3', review = false
   let stage: 'kit' | 'phone' | 'device' | 'return' | 'done' = 'kit'
   let tampered = false, comparison = startCompare(), fieldIndex = 0
   let history: Transfer[] = []
   const pockets = new Map<string,{ wallet: ReturnType<typeof startWallet>; history: Transfer[] }>()
   let account = 'Campus', network = 'Demo Base', asset = 'DEMO'
+  let speed: 'Slow' | 'Normal' | 'Fast' = 'Normal'
+  let toast = ''
   const pocketKey = () => [account,network,asset].join('|')
   const receiveId = () => account === 'Campus' && network === 'Demo Base' ? PRACTICE_RECEIVE_ADDRESS :
     'gd-demo:' + account.toLowerCase() + '-wallet:' + (network === 'Demo Base' ? '01' : '02')
@@ -68,11 +142,12 @@ export function mountWalletPractice(
     const saved=pockets.get(pocketKey())
     wallet=saved?.wallet ?? {...startWallet(),available:asset === 'LAB' ? 8 : 20}
     history=saved?.history ?? []
-    copied=false;review=false;recipient='';amount='';cap='3'
+    copied=false;review=false;recipient='';amount='';cap='3';headerCopied=false
     render();tell('Switched practice pocket. No real account or network is used.')
   }
   let draft={...phoneRequest}
   let fakeApp=false
+  const kitChecks = new Set<string>()
   const wrap = node('section', '', 'wpk')
   const pickSide = node('div', '', 'wpk-switch')
   const rail = node('p', '', 'wpk-next')
@@ -103,171 +178,373 @@ export function mountWalletPractice(
     review = false
     tab = value
     render()
-    focusAfter('[aria-pressed=true]')
+    focusAfter('.hw-view h3, .hw-seg [aria-pressed=true]')
+  }
+  const log = (entry: Omit<Transfer, 'when'>) => history.unshift({ ...entry, when: clock() })
+
+  async function copyText(text: string) {
+    try { if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(text); return true } } catch { /* fall through */ }
+    return false
+  }
+
+  function hotTop() {
+    const bar = node('div', '', 'hw-top')
+    const acct = node('div', '', 'hw-account')
+    acct.append(identicon(account))
+    const names = node('div', '', 'hw-account-text')
+    const addr = node('button', '', 'hw-addr')
+    addr.type = 'button'
+    addr.setAttribute('aria-label', 'Copy demo address for ' + account)
+    addr.append(node('span', short(demoHex[account]!), 'hw-mono'), headerCopied ? icons.check() : icons.copy())
+    addr.onclick = () => { void copyText(demoHex[account]!).then(ok => { headerCopied = true; toast = ok ? 'Copied' : 'Selected'; render(); setTimeout(() => { headerCopied = false; toast = ''; if (side==='hot') render() }, 1600) }) }
+    names.append(node('strong', account === 'Campus' ? 'Account 1' : 'Account 2'), addr)
+    acct.append(names)
+    const net = node('label', '', 'hw-net')
+    const dot = node('span', '', 'hw-net-dot'); dot.style.background = networkMeta[network]!.color
+    const sel = picker(['Demo Base','Demo Harbor'], network, v => changePocket('network', v))
+    sel.setAttribute('aria-label', 'Network switcher')
+    net.append(dot, sel, icons.chevron())
+    bar.append(acct, net)
+    if (toast) { const t = node('span', toast, 'hw-toast'); t.setAttribute('role','status'); bar.append(t) }
+    return bar
+  }
+
+  function hero() {
+    const meta = assetMeta[asset]!
+    const box = node('section', '', 'hw-hero')
+    const total = wallet.available * meta.price
+    const delta = total * meta.change / 100
+    const amountEl = node('strong', String(wallet.available), 'wpk-amount')
+    const unit = node('span', asset, 'hw-unit')
+    const big = node('div', '', 'hw-total'); big.append(amountEl, unit)
+    const sub = node('div', '', 'hw-total-sub')
+    sub.append(node('span', '≈ ' + usd(total) + ' play money', 'hw-usd'))
+    const pill = node('span', '+' + usd(delta) + ' (+' + meta.change.toFixed(2) + '%) today', 'hw-delta')
+    sub.append(pill)
+    box.append(big, sub)
+    const acts = node('div', '', 'hw-actions')
+    const defs: [Tab, string, () => SVGElement, boolean][] = [
+      ['Send', 'Send', icons.send, tab === 'Tokens' && wallet.received],
+      ['Receive', 'Receive', icons.receive, false],
+      ['Apps', 'Apps', icons.apps, false],
+      ['Activity', 'Activity', icons.activity, false],
+    ]
+    for (const [target, text, icon, next] of defs) {
+      const b = action('', () => setTab(target), next)
+      b.className = 'hw-action'
+      b.setAttribute('aria-label', text)
+      const circle = node('span', '', 'hw-action-icon'); circle.append(icon())
+      b.append(circle, node('span', text, 'hw-action-label'))
+      if (tab === target) b.classList.add('is-active')
+      acts.append(b)
+    }
+    box.append(acts)
+    const pocketsBox = node('details', '', 'wpk-pockets')
+    pocketsBox.append(node('summary', account + ', ' + network + ', ' + asset), pair(
+      label('Practice account', picker(['Campus','Studio'], account, v => changePocket('account', v))),
+      label('Practice network', picker(['Demo Base','Demo Harbor'], network, v => changePocket('network', v))),
+      label('Practice asset', picker(['DEMO','LAB'], asset, v => changePocket('asset', v)))))
+    box.append(pocketsBox)
+    return box
+  }
+
+  function segTabs() {
+    const seg = node('div', '', 'hw-seg')
+    seg.setAttribute('role', 'group')
+    seg.setAttribute('aria-label', 'Practice wallet pages')
+    for (const [key, text] of [['Tokens','Tokens'],['Activity','Activity'],['Apps','Connected apps']] as const) {
+      const b = action(text, () => setTab(key))
+            b.setAttribute('aria-pressed', String(tab === key || ((tab === 'Send' || tab === 'Receive') && key === 'Tokens')))
+      seg.append(b)
+    }
+    return seg
+  }
+
+  function viewHead(title: string, backTo: Tab = 'Tokens') {
+    const h = node('div', '', 'hw-view-head')
+    const b = action('', () => setTab(backTo)); b.className = 'hw-back'; b.setAttribute('aria-label', 'Back to tokens'); b.append(icons.back())
+    h.append(b, node('h3', title))
+    return h
+  }
+
+  function tokensView(page: HTMLElement) {
+    cue(wallet.received ? 'Tap a token or Send to practise a transfer.' : 'Start here: open Receive, copy the fake receive address, then try a sample payment.')
+    const list = node('div', '', 'hw-tokens')
+    const meta = assetMeta[asset]!
+    const row = action('', () => setTab('Send'), !wallet.received ? false : false)
+    row.className = 'hw-token'
+    row.setAttribute('aria-label', meta.name + ' ' + wallet.available + ' ' + asset + ', send')
+    const text = node('span', '', 'hw-token-text')
+    text.append(node('strong', meta.name), node('small', usd(meta.price) + '  +' + meta.change.toFixed(2) + '%'))
+    const right = node('span', '', 'hw-token-right')
+    right.append(node('strong', wallet.available + ' ' + asset), node('small', usd(wallet.available * meta.price)))
+    row.append(tokenIcon(asset), text, right)
+    list.append(row)
+    const other = asset === 'DEMO' ? 'LAB' : 'DEMO'
+    const om = assetMeta[other]!
+    const saved = pockets.get([account, network, other].join('|'))
+    const ob = saved?.wallet.available ?? (other === 'LAB' ? 8 : 20)
+    const row2 = action('', () => changePocket('asset', other))
+    row2.className = 'hw-token'
+    row2.setAttribute('aria-label', 'Switch to ' + om.name)
+    const t2 = node('span', '', 'hw-token-text'); t2.append(node('strong', om.name), node('small', usd(om.price) + '  +' + om.change.toFixed(2) + '%'))
+    const r2 = node('span', '', 'hw-token-right'); r2.append(node('strong', ob + ' ' + other), node('small', usd(ob * om.price)))
+    row2.append(tokenIcon(other), t2, r2)
+    list.append(row2)
+    const note = node('p', 'Hot wallet stays online for daily spending. Keep larger vaults offline in Cold wallet.', 'wpk-fine wpk-exposure')
+    page.append(list, note)
+  }
+
+  function receiveView(page: HTMLElement) {
+    page.append(viewHead('Receive'))
+    const code = qrcode(0, 'M')
+    code.addData(receiveId()); code.make()
+    const qrCard = node('div', '', 'hw-qr')
+    const image = node('img')
+    image.alt = 'Training QR for the fake receive address'
+    image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(code.createSvgTag({ cellSize: 5, margin: 8 }))
+    image.width = image.height = 168
+    qrCard.append(image)
+    const badge = node('p', 'Only send ' + networkMeta[network]!.label + ' practice assets to this address', 'hw-net-badge')
+    const address = node('input')
+    address.readOnly = true
+    address.setAttribute('aria-label', 'Fake training receive address')
+    address.value = receiveId()
+    address.dir = 'ltr'
+    address.spellcheck = false
+    address.className = 'hw-address'
+    const fake = node('p', 'Practice address only. Not an account or a blockchain address. Never send real money here.', 'wpk-fine')
+    const copy = action(copied ? 'Practice address copied' : 'Copy practice address', () => {
+      void (async () => {
+        const success = await copyText(receiveId())
+        if (!address.isConnected) return
+        copied = true
+        if (!success) { address.focus(); address.select() }
+        copy.textContent = success ? 'Practice address copied' : 'Practice address selected'
+        update(false, copy)
+        update(!wallet.received, claim)
+        cue(wallet.received ? 'Next: tap Send to practise a transfer.' : 'Next: claim the sample incoming payment and check your balance.')
+        tell(success ? 'Copied the fake address. It cannot receive real funds.' : 'Fake address selected. Use your device’s Copy action, or continue to the sample payment.',
+          'You have a demo address. The sample payment below stays inside this exercise.')
+      })()
+    }, !copied && !wallet.received)
+    copy.classList.add('hw-primary')
+    copy.prepend(icons.copy())
+    const claim = action('Claim sample incoming payment', () => {
+      const result = apply('receive')
+      if (result.changed) {
+        log({ kind: 'in', label: 'Received', sub: 'From Campus faucet', value: '+5 ' + asset, status: 'Confirmed' })
+        render()
+        focusAfter('[data-next=true]')
+      }
+      tell(result.note, result.changed ? 'The balance now includes five demo credits. Tap Send to try the next step.' : 'One sample payment can settle only once.')
+    }, copied && !wallet.received)
+    cue(wallet.received ? 'Next: tap Send to practise a transfer.' : copied ? 'Next: claim the sample incoming payment and check your balance.' : 'Start here: copy the fake receive address, then try a sample payment.')
+    page.append(qrCard, badge, address, fake, copy, claim)
+  }
+
+  function sendView(page: HTMLElement) {
+    const meta = assetMeta[asset]!
+    if (review) {
+      page.append(viewHead('Review and confirm', 'Send'))
+      cue('Compare the sample recipient and the amount before you confirm.')
+      const route = node('div', '', 'hw-route')
+      const from = node('div', '', 'hw-route-side'); from.append(identicon(account), node('small', 'From'), node('strong', account === 'Campus' ? 'Account 1' : 'Account 2'), node('span', short(demoHex[account]!), 'hw-mono'))
+      const arrow = node('span', '', 'hw-route-arrow'); arrow.append(icons.send())
+      const to = node('div', '', 'hw-route-side'); to.append(identicon(recipient), node('small', 'To'), node('strong', recipient), node('span', 'sample contact', 'hw-mono'))
+      route.append(from, arrow, to)
+      const bigAmt = node('div', '', 'hw-review-amount')
+      bigAmt.append(tokenIcon(asset), node('strong', amount + ' ' + asset), node('small', '≈ ' + usd(Number(amount) * meta.price)))
+      const info = node('dl', '', 'hw-review')
+      for (const [term, value] of [['To', recipient], ['Asset', asset], ['Amount', amount + ' ' + asset], ['Network', network], ['Simulated fee', fee() + ' ' + asset], ['Total', (Number(amount) + fee()) + ' ' + asset]]) info.append(node('dt', term!), node('dd', value!))
+      const confirm = action('Confirm demo send', () => {
+        if (!review || !page.isConnected) return
+        const sent = Number(amount)
+        const result = apply('send', sent + fee())
+        if (result.changed) {
+          log({ kind: 'out', label: 'Sent to ' + recipient, sub: network + ', fee ' + fee() + ' ' + asset, value: '−' + (Number(amount) + fee()) + ' ' + asset, status: 'Simulated' })
+          amount = ''
+          review = false
+          tab = 'Activity'
+          render()
+          focusAfter('.hw-seg [aria-pressed=true]')
+          complete()
+        }
+        tell(result.changed ? sent + ' ' + asset + ' sent to ' + recipient + '; simulated fee ' + fee() + ' ' + asset + '.' : result.note, 'Check Activity for the sample receipt. Nothing was sent outside the exercise.')
+      }, true)
+      confirm.classList.add('hw-primary')
+      const edit = action('Edit transfer', () => { review = false; render() })
+      page.append(route, bigAmt, info, pair(edit, confirm), node('p', 'Simulated send. No signature, key or network request is created.', 'wpk-fine'))
+      focusAfter('[data-next=true]')
+      return
+    }
+    page.append(viewHead('Send'))
+    const assetPill = node('div', '', 'hw-asset-pill')
+    const assetSel = picker(['DEMO', 'LAB'], asset, v => changePocket('asset', v))
+    assetSel.setAttribute('aria-label', 'Asset to send')
+    const pillLabel = node('label', '', 'hw-asset-pick'); pillLabel.append(tokenIcon(asset), assetSel, icons.chevron())
+    assetPill.append(pillLabel, node('span', 'Balance ' + wallet.available + ' ' + asset, 'hw-asset-bal'))
+
+    const who = node('select')
+    who.append(new Option('Choose a sample recipient', ''))
+    for (const name of contacts) who.append(new Option(name, name))
+    who.append(new Option(LOOKALIKE, LOOKALIKE))
+    who.value = recipient
+    who.className = 'hw-to'
+    const whoLabel = label('To: sample recipient', who)
+    const quick = node('div', '', 'hw-quick')
+    quick.setAttribute('role', 'group'); quick.setAttribute('aria-label', 'Address book quick picks')
+    for (const name of [...contacts, LOOKALIKE]) {
+      const q = action('', () => { recipient = name; who.value = name; highlight() })
+      q.className = 'hw-quick-pick' + (name === LOOKALIKE ? ' is-warn' : '')
+      q.append(identicon(name), node('span', name === LOOKALIKE ? 'bookst0re?' : name))
+      q.setAttribute('aria-pressed', String(recipient === name))
+      quick.append(q)
+    }
+    const warn = node('p', '', 'hw-warn')
+    warn.append(icons.warn(), node('span', 'This contact looks like Campus bookstore but is spelled differently. Look-alike addresses are a common scam. Check every character.'))
+
+    const value = node('input')
+    value.type = 'number'; value.min = '1'; value.max = String(limit()); value.step = '1'
+    value.inputMode = 'numeric'; value.value = amount; value.placeholder = '0'
+    value.className = 'hw-amount-input'
+    const max = action('Max', () => { amount = String(limit()); value.value = amount; highlight() })
+    max.className = 'hw-max'
+    const amountBox = node('div', '', 'hw-amount-box'); amountBox.append(value, node('span', asset, 'hw-amount-unit'), max)
+    amountBox.append(node('span', 'Amount in demo credits', 'hw-amount-caption'))
+    const amountLabel = label('', amountBox)
+    amountLabel.classList.add('hw-amount-label')
+    value.setAttribute('aria-label', 'Amount in demo credits')
+    const conv = node('p', '', 'hw-conv')
+
+    const feeCard = node('div', '', 'hw-fee')
+    const feeHead = node('div', '', 'hw-fee-head'); feeHead.append(node('span', 'Estimated network fee'), node('strong', fee() + ' ' + asset))
+    const speeds = node('div', '', 'hw-speeds'); speeds.setAttribute('role', 'group'); speeds.setAttribute('aria-label', 'Fee speed')
+    for (const s of ['Slow', 'Normal', 'Fast'] as const) {
+      const b = action(s, () => { speed = s; render() }); b.setAttribute('aria-pressed', String(speed === s)); speeds.append(b)
+    }
+    const feeFoot = node('div', '', 'hw-fee-foot')
+    feeCard.append(feeHead, speeds, feeFoot)
+
+    const reviewButton = action('Review transfer', () => {
+      if (!recipient) { who.focus(); tell('Choose a sample recipient first.'); return }
+      if (recipient === LOOKALIKE) { who.focus(); tell('That contact is a look-alike. Pick Campus bookstore instead.'); return }
+      if (!digits(amount, limit())) { value.focus(); tell('Enter a whole amount from 1 to ' + limit() + ' demo credits.'); return }
+      review = true; render()
+    })
+    reviewButton.classList.add('hw-primary')
+    const highlight = () => {
+      const ready = digits(amount, limit())
+      const lookalike = recipient === LOOKALIKE
+      warn.hidden = !lookalike
+      update(!recipient || lookalike, whoLabel)
+      update(!!recipient && !lookalike && !ready, amountBox)
+      update(!!recipient && !lookalike && ready, reviewButton)
+      const n = Number(amount)
+      conv.textContent = amount && Number.isFinite(n) ? '≈ ' + usd(n * meta.price) : '≈ $0.00'
+      feeFoot.replaceChildren(node('span', 'Total with fee'), node('strong', ((ready ? Number(amount) : 0) + fee()) + ' ' + asset))
+      for (const q of quick.querySelectorAll('button')) q.setAttribute('aria-pressed', String(q.textContent === recipient || (recipient === LOOKALIKE && q.classList.contains('is-warn'))))
+      cue(!recipient ? 'Choose a sample recipient. Never paste a real address in practice.'
+        : lookalike ? 'That contact is a look-alike. Pick Campus bookstore instead.'
+          : !ready ? 'Enter a whole amount from 1 to ' + limit() + ' demo credits.'
+            : 'Tap Review transfer. The balance does not change until you confirm.')
+    }
+    who.onchange = () => { recipient = who.value; highlight() }
+    value.oninput = () => { amount = value.value; highlight() }
+    highlight()
+    page.append(assetPill, whoLabel, quick, warn, amountLabel, conv, feeCard, reviewButton)
+  }
+
+  function appsView(page: HTMLElement) {
+    const app = node('div', '', 'hw-app')
+    const icon = node('span', 'C', 'hw-app-icon'); icon.setAttribute('aria-hidden', 'true')
+    const meta = node('div', '', 'hw-app-meta')
+    meta.append(node('strong', 'Campus app'), node('small', 'campus.demo-apps.example', 'hw-mono'))
+    const state = node('span', wallet.connected ? 'Connected' : 'Not connected', 'hw-status ' + (wallet.connected ? 'is-ok' : ''))
+    app.append(icon, meta, state)
+    const perms = node('div', '', 'hw-perms')
+    const p1 = node('span', 'View balances', 'hw-perm'); perms.append(p1)
+    const p2 = node('span', wallet.allowance ? 'Spend cap: ' + wallet.allowance + ' ' + asset : 'Spend cap: 0 ' + asset, 'hw-perm' + (wallet.allowance ? ' is-cap' : '')); perms.append(p2)
+    page.append(node('h3', 'Apps and approvals', 'hw-section-title'), app, perms,
+      node('p', 'Requested permission: spend up to the cap you choose. Connecting does not grant permission.', 'wpk-fine'))
+    const explain = node('p', '', 'hw-explain')
+    explain.append(icons.shield(), node('span', 'Disconnect site only hides the app from this list. A spend cap it was given stays active until you revoke the approval.'))
+    if (!wallet.connected) {
+      cue(wallet.allowance ? 'The cap stayed in place after disconnecting. Revoke it to finish.' : 'Connect the sample app. A connection alone cannot move credits.')
+      const connect = action('Connect practice app', () => {
+        const result = apply('connect'); if (result.changed) log({ kind: 'connect', label: 'Connected', sub: 'Campus app', value: '', status: 'Simulated' })
+        render(); focusAfter('[data-next=true]'); tell(result.note)
+      }, wallet.allowance === 0)
+      const revoke = action('Revoke approval', () => {
+        const result = apply('revoke'); log({ kind: 'revoke', label: 'Revoked approval', sub: 'Campus app', value: '', status: 'Simulated' }); render(); tell(result.note)
+      }, true)
+      revoke.classList.add('hw-danger')
+      page.append(pair(connect, ...(wallet.allowance ? [revoke] : [])), ...(wallet.allowance ? [explain] : []))
+    } else {
+      const value = node('input')
+      value.type = 'number'; value.min = '1'; value.max = '100'; value.step = '1'
+      value.inputMode = 'numeric'; value.value = cap
+      value.oninput = () => { cap = value.value }
+      cue(wallet.allowance ? 'Try Disconnect app. Check whether the spending cap changes.' : 'Set a spend cap for the sample app. That is permission, not a payment.')
+      const set = action('Set spend cap', () => { const result = apply('approve', Number(cap)); if (wallet.allowance) log({ kind: 'approve', label: 'Approved spend cap', sub: 'Campus app', value: wallet.allowance + ' ' + asset, status: 'Simulated' }); render(); focusAfter('[data-next=true]'); tell(result.note) }, !wallet.allowance)
+      const disc = action('Disconnect app', () => { const result = apply('disconnect'); log({ kind: 'disconnect', label: 'Disconnected site', sub: 'Campus app', value: '', status: 'Simulated' }); render(); focusAfter('[data-next=true]'); tell(result.note) }, !!wallet.allowance)
+      const rev = action('Revoke approval', () => { const result = apply('revoke'); log({ kind: 'revoke', label: 'Revoked approval', sub: 'Campus app', value: '', status: 'Simulated' }); render(); tell(result.note) })
+      rev.classList.add('hw-danger')
+      const split = node('div', '', 'hw-split'); split.append(disc, rev)
+      page.append(label('Spend cap in demo credits', value, !wallet.allowance), set, split, explain)
+    }
+  }
+
+  function activityView(page: HTMLElement) {
+    cue(history.length ? 'Check the receipt and the new balance. All figures are play money.' : 'Make a demo transfer to see its receipt here.')
+    page.append(node('h3', 'Activity', 'hw-section-title'))
+    if (!history.length) { page.append(node('p', 'No sample transfers yet.', 'wpk-fine')); return }
+    const feed = node('ul', '', 'hw-feed')
+    for (const item of history) {
+      const li = node('li', '', 'hw-feed-row')
+      const ic = node('span', '', 'hw-feed-icon is-' + item.kind)
+      ic.append(item.kind === 'in' ? icons.receive() : item.kind === 'out' ? icons.send() : item.kind === 'approve' || item.kind === 'revoke' ? icons.shield() : icons.apps())
+      const t = node('div', '', 'hw-feed-text')
+      t.append(node('strong', item.label), node('small', item.sub + ', ' + item.when))
+      const r = node('div', '', 'hw-feed-right')
+      if (item.value) r.append(node('strong', item.value, item.kind === 'in' ? 'is-in' : ''))
+      r.append(node('span', item.status, 'hw-status ' + (item.status === 'Confirmed' ? 'is-ok' : '')))
+      li.append(ic, t, r)
+      feed.append(li)
+    }
+    page.append(feed)
   }
 
   function hot() {
-    const balance = node('section', '', 'wpk-balance')
-    balance.append(node('small', 'PRACTICE WALLET · DEMO'), node('strong', String(wallet.available), 'wpk-amount'), node('span', asset+' available · play money'), node('span', 'Hot wallet stays online for daily spending — keep larger vaults offline in Cold wallet.', 'wpk-fine wpk-exposure'))
-    const switchers=node('details','','wpk-pockets')
-    switchers.append(node('summary',account+' · '+network+' · '+asset),pair(
-      label('Practice account',picker(['Campus','Studio'],account,v=>changePocket('account',v))),
-      label('Practice network',picker(['Demo Base','Demo Harbor'],network,v=>changePocket('network',v))),
-      label('Practice asset',picker(['DEMO','LAB'],asset,v=>changePocket('asset',v)))))
-    balance.append(switchers)
-    const tabs = node('div', '', 'wpk-tabs')
-    tabs.setAttribute('role', 'group')
-    tabs.setAttribute('aria-label', 'Practice wallet pages')
-    for (const name of ['Receive', 'Send', 'Connected apps', 'Activity'] as const) {
-      const choice = action(name, () => setTab(name), name === 'Send' && tab === 'Receive' && wallet.received)
-      choice.setAttribute('aria-pressed', String(tab === name))
-      tabs.append(choice)
-    }
-    contents.append(balance, tabs)
-    const page = node('section', '', 'wpk-card')
-    contents.append(page)
-    if (tab === 'Receive') {
-      page.append(node('h3', 'Receive demo credits'))
-      const address = node('input')
-      address.readOnly = true
-      address.setAttribute('aria-label', 'Fake training receive address')
-      address.value = receiveId()
-      address.dir = 'ltr'
-      address.spellcheck = false
-      const fake = node('p', 'Practice address only. Not an account or a blockchain address. Never send real money here.', 'wpk-fine')
-      const copy = action('Copy practice address', () => {
-        void (async () => {
-          let success = false
-          try {
-            if (navigator.clipboard?.writeText) {
-              await navigator.clipboard.writeText(receiveId())
-              success = true
-            }
-          } catch { /* Selecting the same fake text works without clipboard permission. */ }
-          if (!address.isConnected) return
-          copied = true
-          if (!success) { address.focus(); address.select() }
-          copy.textContent = success ? 'Practice address copied' : 'Practice address selected'
-          update(false, copy)
-          update(!wallet.received, claim)
-          cue(wallet.received ? 'Next: tap Send to practise a transfer.' : 'Next: claim the sample incoming payment and check your balance.')
-          tell(success ? 'Copied the fake address. It cannot receive real funds.' : 'Fake address selected. Use your device’s Copy action, or continue to the sample payment.',
-            'You have a demo address. The sample payment below stays inside this exercise.')
-        })()
-      }, !copied && !wallet.received)
-      const claim = action('Claim sample incoming payment', () => {
-        const result = apply('receive')
-        if (result.changed) {
-          history.unshift({ label: 'Sample payment from Campus', value: '+5' })
-          render()
-          focusAfter('[data-next=true]')
-        }
-        tell(result.note, result.changed ? 'The balance now includes five demo credits. Tap Send to try the next step.' : 'One sample payment can settle only once.')
-      }, copied && !wallet.received)
-      cue(wallet.received ? 'Next: tap Send to practise a transfer.' : copied ? 'Next: claim the sample incoming payment and check your balance.' : 'Start here: copy the fake receive address, then try a sample payment.')
-      const reveal = node('details', '', 'wpk-qr')
-      reveal.append(node('summary', 'Show demo QR'))
-      reveal.ontoggle = () => {
-        if (!reveal.open || reveal.querySelector('img')) return
-        const code = qrcode(0, 'M')
-        code.addData(receiveId()); code.make()
-        const image = node('img')
-        image.alt = 'Training QR for the fake receive address'
-        image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(code.createSvgTag({ cellSize: 5, margin: 16 }))
-        image.width = image.height = 152
-        reveal.append(image, node('small', 'This QR contains the fake address shown above. It cannot receive real money.'))
-      }
-      page.append(address, fake, pair(copy, claim), reveal)
-    } else if (tab === 'Send') {
-      page.append(node('h3', review ? 'Review demo transfer' : 'Send demo credits'))
-      if (review) {
-        cue('Compare the sample recipient and the amount before you confirm.')
-        const info = node('dl')
-        for (const [term, value] of [['To', recipient], ['Asset',asset], ['Amount', amount + ' '+asset], ['Network',network], ['Simulated fee', fee()+' '+asset], ['Total', (Number(amount)+fee())+' '+asset]]) info.append(node('dt', term!), node('dd', value!))
-        page.append(info, pair(action('Edit transfer', () => { review = false; render() }), action('Confirm demo send', () => {
-          if (!review || !page.isConnected) return
-          const sent = Number(amount)
-          const result = apply('send', sent + fee())
-          if (result.changed) {
-            history.unshift({ label: 'Sent to ' + recipient, value: '−' + (Number(amount)+fee()) })
-            amount = ''
-            review = false
-            tab = 'Activity'
-            render()
-            focusAfter('[aria-pressed=true]')
-            complete()
-          }
-          tell(result.changed ? sent + ' ' + asset + ' sent to ' + recipient + '; simulated fee ' + fee() + ' ' + asset + '.' : result.note, 'Check Activity for the sample receipt. Nothing was sent outside the exercise.')
-        }, true)))
-        focusAfter('[data-next=true]')
-      } else {
-        const who = node('select')
-        who.append(new Option('Choose a sample recipient', ''))
-        for (const name of contacts) who.append(new Option(name, name))
-        who.value = recipient
-        const value = node('input')
-        value.type = 'number'; value.min = '1'; value.max = String(limit()); value.step = '1'
-        value.inputMode = 'numeric'; value.value = amount; value.placeholder = 'For example, 3'
-        const whoLabel = label('To · sample recipient', who)
-        const amountLabel = label('Amount in demo credits', value)
-        const reviewButton = action('Review transfer', () => {
-          if (!recipient) { who.focus(); tell('Choose a sample recipient first.'); return }
-          if (!digits(amount, limit())) { value.focus(); tell('Enter a whole amount from 1 to ' + limit() + ' demo credits.'); return }
-          review = true; render()
-        })
-        const highlight = () => {
-          const ready = digits(amount, limit())
-          update(!recipient, whoLabel)
-          update(!!recipient && !ready, amountLabel)
-          update(!!recipient && ready, reviewButton)
-          cue(!recipient ? 'Choose a sample recipient. Never paste a real address in practice.'
-            : !ready ? 'Enter a whole amount from 1 to ' + limit() + ' demo credits.'
-              : 'Tap Review transfer. The balance does not change until you confirm.')
-        }
-        who.onchange = () => { recipient = who.value; highlight() }
-        value.oninput = () => { amount = value.value; highlight() }
-        highlight()
-        page.append(whoLabel,label('Asset to send',picker(['DEMO','LAB'],asset,v=>changePocket('asset',v))),amountLabel,
-          node('p','Simulated fee: '+fee()+' '+asset+' on '+network+'.','wpk-fine'),reviewButton)
-      }
-    } else if (tab === 'Connected apps') {
-      page.append(node('h3', 'Practice app permissions'), node('p', 'Campus app: ' + (wallet.connected ? 'Connected' : 'Not connected'), 'wpk-fine'),
-        node('p', 'Requested permission: spend up to the cap you choose. Connecting does not grant permission.' ,'wpk-fine'),node('p', 'Spend cap: ' + wallet.allowance + ' '+asset))
-      if (!wallet.connected) {
-        cue(wallet.allowance ? 'The cap stayed in place after disconnecting. Revoke it to finish.' : 'Connect the sample app. A connection alone cannot move credits.')
-        page.append(pair(action('Connect practice app', () => {
-          const result = apply('connect'); render(); focusAfter('[data-next=true]'); tell(result.note)
-        }, wallet.allowance === 0), ...(wallet.allowance ? [action('Revoke cap', () => {
-          const result = apply('revoke'); render(); tell(result.note)
-        }, true)] : [])))
-      } else {
-        const value = node('input')
-        value.type = 'number'; value.min = '1'; value.max = '100'; value.step = '1'
-        value.inputMode = 'numeric'; value.value = cap
-        value.oninput = () => { cap = value.value }
-        cue(wallet.allowance ? 'Try Disconnect app. Check whether the spending cap changes.' : 'Set a spend cap for the sample app. That is permission, not a payment.')
-        page.append(label('Spend cap in demo credits', value, !wallet.allowance), pair(
-          action('Set spend cap', () => { const result = apply('approve', Number(cap)); render(); focusAfter('[data-next=true]'); tell(result.note) }, !wallet.allowance),
-          action('Disconnect app', () => { const result = apply('disconnect'); render(); focusAfter('[data-next=true]'); tell(result.note) }, !!wallet.allowance),
-          ...(wallet.allowance ? [action('Revoke cap', () => { const result = apply('revoke'); render(); tell(result.note) })] : [])))
-      }
-    } else {
-      cue(history.length ? 'Check the receipt and the new balance. All figures are play money.' : 'Make a demo transfer to see its receipt here.')
-      page.append(node('h3', 'Activity'))
-      if (!history.length) page.append(node('p', 'No sample transfers yet.', 'wpk-fine'))
-      for (const item of history) page.append(pair(node('span', item.label), node('strong', item.value + ' '+asset)))
-    }
+    const app = node('div', '', 'hw-app-shell')
+    app.append(hotTop(), hero(), segTabs())
+    const page = node('section', '', 'wpk-card hw-view')
+    app.append(page)
+    if (tab === 'Tokens') tokensView(page)
+    else if (tab === 'Receive') receiveView(page)
+    else if (tab === 'Send') sendView(page)
+    else if (tab === 'Apps') appsView(page)
+    else activityView(page)
+    contents.append(app)
   }
 
   function cold() {
     const field = demoFields[fieldIndex]!
+    const companion = node('section', '', 'wpk-card cw-phone')
+    companion.append(node('span', 'Companion app on phone', 'cw-phone-tag'))
     const caseWrap = node('div', '', 'wpk-hardware')
     caseWrap.setAttribute('aria-label', 'Grind Key 01 training device')
+    const top = node('div', '', 'cw-top')
     const hardwareBrand = node('span', 'GRIND KEY · 01', 'wpk-mark')
+    const led = node('span', '', 'cw-led'); led.setAttribute('aria-hidden', 'true')
+    top.append(hardwareBrand, node('span', 'USB', 'cw-link'), led)
+    const bezel = node('div', '', 'cw-bezel')
     const screen = node('div', '', 'wpk-screen')
     screen.setAttribute('aria-label', 'Training device screen')
+    bezel.append(screen)
     const dock = node('div', '', 'wpk-dock')
     const controls = node('div', '', 'wpk-physical')
+    const steps = node('div', '', 'cw-steps'); steps.setAttribute('aria-hidden', 'true')
     function begin(scenario: DemoScenario) {
       comparison = startCompare(scenario)
       fieldIndex = 0
@@ -287,18 +564,42 @@ export function mountWalletPractice(
       reset()
       tell('Request rejected. No approval was created.', 'Good. A request that does not match the device should be rejected.')
     }
-    caseWrap.append(hardwareBrand, screen, controls, dock)
-    contents.append(caseWrap)
-    const page = node('section', '', 'wpk-card')
-    contents.append(page)
+    caseWrap.append(top, bezel, controls, steps, dock)
+    contents.append(caseWrap, companion)
+    const page = companion
+    const paintSteps = (n: number) => { for (let i = 0; i < 4; i++) steps.append(node('i', '', i < n ? 'is-on' : '')) }
     if (stage === 'kit') {
       cue('First inspect the kit. Switch samples to see a tampering warning.')
-      screen.append(node('small', 'SETUP · TRAINING'), node('strong', tampered ? 'Unexpected insert' : 'Factory setup'))
-      controls.append(node('span', '−'), node('span', '+'))
-      page.append(node('h3', 'Inspect the kit'), node('p', tampered
+      screen.append(node('small', 'SETUP TRAINING'), node('strong', tampered ? 'Unexpected insert' : 'Factory setup'), node('span', tampered ? 'Unexpected card found' : 'Set a new PIN'))
+      controls.append(node('span', '◀'), node('span', '▶'))
+      paintSteps(0)
+      page.append(node('h3', 'Inspect the kit'))
+      const kit = node('div', '', 'cw-kit' + (tampered ? ' is-bad' : ''))
+      const box = node('div', '', 'cw-kit-box'); box.setAttribute('aria-hidden', 'true')
+      box.append(node('span', tampered ? 'SEAL BROKEN' : 'SEALED', 'cw-holo'))
+      kit.append(box, node('p', tampered
         ? 'This sample kit includes a card with pre-written recovery words. Stop: this is a warning sign.'
-        : 'This sample asks you to choose a new PIN on the device. Sealed packaging alone is not proof of safety.', 'wpk-fine'),
-        pair(action('Swap sample kit', () => { tampered = !tampered; render(); focusAfter('[data-next=true]') }),
+        : 'This sample asks you to choose a new PIN on the device. Sealed packaging alone is not proof of safety.', 'wpk-fine'))
+      page.append(kit)
+      const checks: [string, string, boolean][] = [
+        ['seal', 'Hologram seal intact', !tampered],
+        ['domain', 'Companion app from official domain', true],
+        ['genuine', 'Device genuine check passes', true],
+        ['card', 'No pre-filled recovery card inside', !tampered],
+      ]
+      const list = node('ul', '', 'cw-checks')
+      for (const [id, text, ok] of checks) {
+        const li = node('li')
+        const b = action('', () => { kitChecks.has(id) ? kitChecks.delete(id) : kitChecks.add(id); render() })
+        b.className = 'cw-check' + (kitChecks.has(id) ? (ok ? ' is-pass' : ' is-fail') : '')
+        b.setAttribute('aria-pressed', String(kitChecks.has(id)))
+        b.append(node('span', kitChecks.has(id) ? (ok ? '✓' : '✕') : '', 'cw-check-box'), node('span', text))
+        if (kitChecks.has(id)) b.append(node('small', ok ? 'Pass' : 'Fail'))
+        li.append(b); list.append(li)
+      }
+      page.append(list)
+      page.append(
+        pair(action('Swap sample kit', () => { tampered = !tampered; kitChecks.clear(); render(); focusAfter('[data-next=true]') }),
           action('Accept kit', () => {
             if (tampered) { tell('Stop. Pre-written recovery words are a warning sign. Do not use them.'); return }
             draft={...phoneRequest}; fakeApp=false; stage='phone'; render();focusAfter('[data-next=true]')
@@ -307,13 +608,19 @@ export function mountWalletPractice(
             : 'You can stop any time. Verify the source and setup instructions with the official manufacturer.'), tampered)))
     } else if (stage === 'phone') {
       cue('Prepare the request on your phone; the pocket device checks it separately.')
-      screen.append(node('small','OFFLINE'),node('strong','Waiting for request'))
-      controls.append(node('span','−'),node('span','+'))
+      screen.append(node('small','OFFLINE'),node('strong','Waiting for request'),node('span','Bluetooth idle'))
+      controls.append(node('span','◀'),node('span','▶'))
+      paintSteps(0)
+      const summary = node('div', '', 'cw-draft')
       page.append(node('h3','Prepare on phone'),
-        label('Demo destination',picker(['gd-demo:shop:01','gd-demo:shop:02'],draft.recipient,v=>{draft.recipient=v})),
-        label('Demo transfer amount',picker(['3 DEMO','8 DEMO'],draft.amount,v=>{draft.amount=v})),
-        node('p','Demo Base · simulated fee 0.10 DEMO','wpk-fine'),
-        ...(fakeApp?[]:[action('Review on training device',()=>{if(!fakeApp)begin('matching')},true)]))
+        label('Demo destination',picker(['gd-demo:shop:01','gd-demo:shop:02'],draft.recipient,v=>{draft.recipient=v; paintDraft()})),
+        label('Demo transfer amount',picker(['3 DEMO','8 DEMO'],draft.amount,v=>{draft.amount=v; paintDraft()})),
+        summary)
+      function paintDraft() {
+        summary.replaceChildren(node('strong', 'Send ' + draft.amount + ' to ' + draft.recipient), node('small', 'Demo Base, simulated fee 0.10 DEMO'))
+      }
+      paintDraft()
+      if(!fakeApp) page.append(action('Review on training device',()=>{if(!fakeApp)begin('matching')},true))
       const safety=node('details','','wpk-samples')
       safety.append(node('summary','Check a sample app'),action('Inspect a look-alike app',()=>{
         fakeApp=true;render();tell('Stop. The look-alike app asks for recovery words. Do not enter any.')
@@ -330,18 +637,26 @@ export function mountWalletPractice(
             ? {stateLabel:'READY TO APPROVE',nextHint:'All four fields match. Confirm only on the demo device.'}
             : {stateLabel:'OFFLINE REVIEW',nextHint:'Compare the same field on the phone and the device, then choose Match or Mismatch.'}
       cue(nextHint)
-      screen.append(node('small', stateLabel), node('small', (fieldIndex + 1) + '/4 · ' + fieldLabels[field]), node('strong', deviceValue(comparison.scenario, field,draft)))
+      const shown = deviceValue(comparison.scenario, field, draft)
+      const differs = shown !== draft[field]
+      const flagged = differs && (comparison.gate === 'reject' || comparison.gate === 'retry')
+      screen.append(node('small', stateLabel), node('small', (fieldIndex + 1) + '/4  ' + fieldLabels[field]))
+      const val = node('strong')
+      if (flagged) val.append(diffText(shown, draft[field])); else val.textContent = shown
+      screen.append(val)
+      if (flagged) screen.classList.add('is-alert')
       const step = (delta: number) => {
         if (stage !== 'device' || comparison.gate !== 'compare') return
         fieldIndex = (fieldIndex + delta + demoFields.length) % demoFields.length
         render()
         focusAfter(delta > 0 ? '.wpk-next-field' : '.wpk-prev-field')
       }
-      const prev = action('‹', () => step(-1)), next = action('›', () => step(1))
+      const prev = action('◀', () => step(-1)), next = action('▶', () => step(1))
       prev.setAttribute('aria-label','Previous check');next.setAttribute('aria-label','Next check')
       prev.className='wpk-prev-field';next.className='wpk-next-field'
       prev.disabled = next.disabled = comparison.gate !== 'compare'
       controls.append(prev, next)
+      paintSteps(comparison.checked.length + (comparison.gate === 'ready' || comparison.gate === 'reject' ? 0 : 0))
       const confirm = action('Confirm demo approval on device', () => {
         if (!confirm.isConnected || stage !== 'device' || !canApproveDemo(comparison,draft)) return
         stage = 'return'
@@ -350,16 +665,21 @@ export function mountWalletPractice(
       }, comparison.gate === 'ready')
       confirm.classList.add('wpk-approve')
       confirm.disabled = !canApproveDemo(comparison,draft)
-      caseWrap.insertBefore(confirm,dock)
+      caseWrap.insertBefore(confirm,steps)
       const details = node('dl', '', 'wpk-request')
       for (const key of demoFields) {
         const term = node('dt', fieldLabels[key])
-        const value = node('dd', draft[key])
-        if(key===field) { term.className='wpk-active-field'; value.className='wpk-active-field' }
+        const value = node('dd')
+        if (flagged && key === field) value.append(diffText(draft[key], shown)); else value.textContent = draft[key]
+        if(key===field) { term.className='wpk-active-field'; value.classList.add('wpk-active-field') }
         if(comparison.checked.includes(key)) term.append(node('small',' ✓','wpk-matched'))
         details.append(term, value)
       }
       page.append(node('h3', 'Phone request'), details)
+      if (flagged) {
+        const note = node('p', 'The highlighted characters differ between the phone and the device screen. Signing stays blocked.', 'cw-alert')
+        page.append(note)
+      }
       if (comparison.gate === 'retry') {
         page.append(action('Retry comparison', () => begin(comparison.scenario), true))
       } else if (comparison.gate === 'reject') {
@@ -405,8 +725,9 @@ export function mountWalletPractice(
       }
     } else if (stage === 'return') {
       cue('The offline review is complete. Return the mock approval to the phone.')
-      screen.append(node('small', 'OFFLINE'), node('strong', 'Mock approval ready'))
-      controls.append(node('span', '−'), node('span', '+'))
+      screen.append(node('small', 'OFFLINE'), node('strong', 'Mock approval ready'), node('span', 'Hold both to return'))
+      controls.append(node('span', '◀'), node('span', '▶'))
+      paintSteps(4)
       const finish=action('Return practice approval to computer', () => {
         if (!finish.isConnected || stage !== 'return' || !canApproveDemo(comparison,draft)) return
         stage = 'done'
@@ -421,9 +742,10 @@ export function mountWalletPractice(
     } else {
       cue('You checked the kit, compared the request and returned a mock approval.')
       screen.append(node('small', 'TRAINING COMPLETE'), node('strong', 'Offline review done'))
-      controls.append(node('span', '−'), node('span', '+'))
+      controls.append(node('span', '◀'), node('span', '▶'))
+      paintSteps(4)
       page.append(node('h3', 'Offline review complete'), node('p', 'No keys, signatures or transactions were created or shared.'),
-        action('Try another kit', () => { tampered = true; reset() }, true))
+        action('Try another kit', () => { tampered = true; kitChecks.clear(); reset() }, true))
     }
   }
 
@@ -442,6 +764,8 @@ export function mountWalletPractice(
     }
     if (side === 'hot') hot()
     else cold()
+    wrap.dataset.side = side
+    wrap.dataset.stage = stage
   }
   pickSide.setAttribute('role', 'group')
   pickSide.setAttribute('aria-label', 'Training wallet type')

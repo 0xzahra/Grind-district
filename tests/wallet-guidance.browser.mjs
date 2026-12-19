@@ -77,6 +77,7 @@ try{
 
   assert(await ws.evaluate(e=>e.scrollWidth<=e.clientWidth+1))
   assert.match(await cue.innerText(),/copy the fake receive address/i)
+  await tap(ws.getByRole('button',{name:'Receive',exact:true}))
   assert.equal(await button('Copy practice address').getAttribute('data-next'),'true')
   if(process.env.SCREENSHOTS_DIR) await page.screenshot({path:join(process.env.SCREENSHOTS_DIR,`wallet-hot-${width}.png`)})
   await tap(button('Copy practice address'))
@@ -89,8 +90,8 @@ try{
     await button('Practice address copied').waitFor()
     assert.equal(await page.evaluate(()=>window.copiedPracticeAddress),'gd-demo:campus-wallet:01')
   }
-  await tap(ws.getByText('Show demo QR',{exact:true}))
   const qr=ws.getByRole('img',{name:'Training QR for the fake receive address'})
+  await qr.waitFor({state:'visible'})
   assert.match(await qr.getAttribute('src'),/^data:image\/svg\+xml/)
   assert(await badge.isVisible())
   assert.equal(await button('Claim sample incoming payment').getAttribute('data-next'),'true')
@@ -132,7 +133,7 @@ try{
   await tap(button('Connected apps'))
   await tap(button('Connect practice app'));await tap(button('Set spend cap'));await tap(button('Disconnect app'))
   assert.match(await note.innerText(),/does not revoke/)
-  await tap(button('Revoke cap'))
+  await tap(button('Revoke approval'))
   assert.match(await ws.innerText(),/Spend cap: 0/)
   await tap(button('Cold wallet'))
   await tap(button('Swap sample kit'));await tap(button('Accept kit'))
@@ -155,7 +156,7 @@ try{
   }
   assert.match(await device.innerText(),/GRIND KEY · 01/)
   assert.match(await screen.innerText(),/Demo Base/)
-  assert(await device.evaluate(e=>e.getBoundingClientRect().width<=268))
+  assert(await device.evaluate(e=>e.getBoundingClientRect().width<=320))
   assert(await ws.evaluate(e=>[...e.querySelectorAll('.wpk-switch button,.wpk-physical button,.wpk-card button')].every(n=>n.getBoundingClientRect().height>=44)))
   if(process.env.SCREENSHOTS_DIR) await page.screenshot({path:join(process.env.SCREENSHOTS_DIR,`wallet-cold-${width}.png`)})
   for(let i=0;i<4;i++){await tap(button('Next check'));await zero()} // browsing is not approval

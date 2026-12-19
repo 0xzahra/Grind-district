@@ -1,66 +1,245 @@
-/* Practice-only visual language: balance, send and receive, then a pocket device. */
+/* Practice wallet: app-grade hot wallet shell plus a pocket hardware signer. */
 .pws .wpk { display:grid; gap:10px; margin:0; min-width:0 }
-.wpk-switch,.wpk-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px }
-.pws .wpk-tabs button,.pws .wpk-switch button { margin:0; font-size:.84rem; min-width:0 }
-.pws .wpk button[aria-pressed=true] { border-color:var(--ws-accent); background:var(--ws-accent); color:var(--ws-bg); font-weight:750 }
-.pws .wpk-next { margin:0; padding:9px 11px; border-inline-start:4px solid var(--ws-accent); border-radius:6px; color:var(--ws-fg); background:var(--ws-card); font-size:.88rem; font-weight:650 }
-.wpk-body { display:grid; gap:8px; min-width:0 }
-.pws .wpk-balance { margin:0; padding:13px 14px; display:grid; gap:4px; border:1px solid var(--ws-line); border-radius:16px; background:linear-gradient(145deg,var(--ws-card),var(--ws-bg)); font-size:.84rem }
-.pws .wpk-balance small { font-size:.69rem; letter-spacing:.08em; font-weight:750 }
-.pws .wpk-amount { font:800 2rem/1 system-ui; color:var(--ws-accent); font-variant-numeric:tabular-nums }
-.pws .wpk-card { margin:0; padding:11px; display:grid; gap:8px; min-width:0; border:1px solid var(--ws-line); border-radius:13px }
-.pws .wpk-card h3 { margin:0; font:750 1rem/1.2 system-ui }
-.pws .wpk-card :is(label,input,select,button) { margin:0; min-width:0 }
-.pws .wpk-card input[readonly] { width:100%; background:var(--ws-card); font:650 .82rem/1.35 ui-monospace,monospace }
-.pws .wpk-card select,.pws .wpk-card input { width:100% }
-.pws .wpk-fine { font-size:.82rem; line-height:1.44; color:var(--ws-dim) }
-.pws .wpk-foot { display:block; margin-block:2px }
-.wpk-actions { display:flex; flex-wrap:wrap; gap:7px; align-items:center; justify-content:space-between }
+.wpk * { box-sizing:border-box }
+.wpk-switch { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; padding:4px; border-radius:999px; background:var(--ws-card); border:1px solid var(--ws-line) }
+.pws .wpk-switch button { margin:0; min-width:0; border:0; border-radius:999px; background:transparent; font-size:.86rem; font-weight:650 }
+.pws .wpk-switch button[aria-pressed=true] { background:var(--ws-accent); color:var(--ws-bg); font-weight:750; box-shadow:0 1px 3px #0003 }
+.pws .wpk-next { margin:0; padding:8px 11px; border-inline-start:3px solid var(--ws-accent); border-radius:8px; color:var(--ws-fg); background:color-mix(in srgb,var(--ws-card) 70%,transparent); font-size:.84rem; font-weight:600 }
+.wpk-body { display:grid; gap:10px; min-width:0 }
+.pws .wpk-fine { font-size:.8rem; line-height:1.44; color:var(--ws-dim) }
+.pws .wpk-foot { display:block; margin-block:2px; text-align:center }
+.wpk-actions { display:flex; flex-wrap:wrap; gap:7px; align-items:center }
 .pws .wpk-actions button { flex:1 1 110px; text-wrap:balance; font-size:.85rem }
-.pws .wpk :is(button,label)[data-next=true] { outline:2px solid var(--ws-accent); outline-offset:-1px; font-weight:750 }
-.pws .wpk label[data-next=true] { padding:5px; border-radius:10px }
-.pws .wpk button[data-next=true]:not([aria-pressed=true]) { background:var(--ws-accent); color:var(--ws-bg) }
+.pws .wpk :is(button,label)[data-next=true] { outline:2px solid var(--ws-accent); outline-offset:1px }
+.pws .wpk label[data-next=true] { padding:5px; border-radius:12px }
 .pws .wpk :is(button,input,select):focus-visible { outline:3px solid var(--ws-accent); outline-offset:2px }
+.hw-mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-variant-numeric:tabular-nums }
 
-.wpk-hardware { position:relative; isolation:isolate; display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:auto auto; gap:7px 9px; width:min(100%,268px); box-sizing:border-box; margin:8px auto; padding:10px 12px 12px; border:1px solid #676c70; border-radius:17px 26px 26px 17px; color:#f2f5f3; background:linear-gradient(145deg,#4b5154,#1b2325 47%,#10181a 90%); box-shadow:0 4px 0 #141a1c,0 8px 14px #0008,inset 0 1px 2px #b8bbbe60 }
-.wpk-hardware .wpk-mark { grid-column:1/-1; font:750 .62rem/1 system-ui; letter-spacing:.13em; color:#e5ebec }
-.wpk-hardware .wpk-mark:after { display:inline-block; width:6px; height:6px; margin-inline-start:8px; border-radius:50%; background:#83ffc3; box-shadow:0 0 6px #83ffc3; content:"" }
-.wpk-hardware .wpk-screen { display:grid; min-height:60px; align-content:center; gap:3px; padding:7px 9px; border:2px solid #070f12; border-radius:8px; background:#102c25; color:#9effcf; box-shadow:inset 0 2px 7px #000b; font:650 .79rem/1.22 ui-monospace,monospace }
-.pws .wpk-screen small { font:700 .58rem/1.15 ui-monospace,monospace; letter-spacing:.04em; color:#c8eddb }
-.wpk-screen span { font-size:.66rem; color:#e3f8ef }
-.wpk-physical { display:flex; gap:4px; align-items:center }
-.pws .wpk-physical :is(button,span) { display:grid; place-items:center; margin:0; padding:0; width:44px; height:44px; border:1px solid #8b9598; border-radius:50%; color:#f7f8f7; background:linear-gradient(#5b6568,#253135); box-shadow:0 2px 2px #000a; font:800 1.15rem/1 system-ui }
-.wpk-physical span { opacity:.65 }
-.wpk-dock { grid-column:1/-1; justify-self:center; width:25px; height:5px; margin-bottom:-15px; border:1px solid #818a8d; border-radius:6px; background:#050809; box-shadow:inset 0 0 0 1px #131c1b }
-@media(min-width:470px){.wpk-tabs { grid-template-columns:repeat(4,minmax(0,1fr)) }}
+/* Hot wallet shell */
+.hw-app-shell { --hw-surface:#182622; --hw-raise:#213530; --hw-line:#2f4a40; display:grid; gap:0; width:min(100%,440px); margin:0 auto; border:1px solid var(--hw-line); border-radius:24px; overflow:hidden; background:var(--hw-surface); color:#eef6f1; box-shadow:0 10px 30px #0005 }
+html[data-ui=light] .hw-app-shell { --hw-surface:#ffffff; --hw-raise:#f3f6f4; --hw-line:#e1e8e3; color:#101c16; box-shadow:0 10px 30px #0b2a1c1a }
+.hw-app-shell svg { width:18px; height:18px; flex:none }
+.hw-top { position:relative; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:12px 14px 6px }
+.hw-account { display:flex; align-items:center; gap:9px; min-width:0 }
+.hw-identicon { width:34px!important; height:34px!important; border-radius:50%; flex:none; overflow:hidden; shape-rendering:crispEdges }
+.hw-account-text { display:grid; gap:1px; min-width:0 }
+.hw-account-text strong { font:700 .92rem/1.2 system-ui }
+.pws .hw-addr { display:inline-flex; align-items:center; gap:5px; margin:0; padding:0; min-height:24px; border:0; background:transparent; color:inherit; opacity:.72; font-size:.76rem }
+.hw-addr svg { width:13px!important; height:13px!important }
+.hw-net { position:relative; display:inline-flex; align-items:center; gap:6px; padding:0 8px 0 10px; min-height:36px; border:1px solid var(--hw-line); border-radius:999px; background:var(--hw-raise) }
+.hw-net-dot { width:9px; height:9px; border-radius:50%; flex:none; box-shadow:0 0 0 2px #ffffff30 }
+.pws .hw-net select { appearance:none; min-height:34px; margin:0; padding:0 16px 0 0; border:0; background:transparent; color:inherit; font:650 .8rem/1 system-ui }
+.hw-net svg { position:absolute; right:8px; width:13px!important; height:13px!important; pointer-events:none; opacity:.7 }
+.hw-toast { position:absolute; left:50%; top:6px; transform:translateX(-50%); padding:4px 10px; border-radius:999px; background:var(--ws-accent); color:var(--ws-bg); font:700 .74rem/1.2 system-ui }
 
-dialog.pws[data-workspace='wallet'] > header { align-self:stretch; width:100%; max-width:none; box-sizing:border-box; display:flex; justify-content:space-between; gap:8px }
-dialog.pws[data-workspace='wallet'] .pws-header-heading { min-width:0; flex:1 }
-dialog.pws[data-workspace='wallet'] > header h2 { color:var(--ws-fg)!important }
-dialog.pws[data-workspace='wallet'] .gd-practice-badge { white-space:nowrap }
-.pws .wpk-qr summary,.pws .wpk-samples summary { box-sizing:border-box; padding:9px 5px; min-height:44px; cursor:pointer; color:var(--ws-accent); font-weight:700 }
-.wpk-qr img { display:block; width:min(152px,100%); height:auto; margin:6px auto; padding:0; background:white; border:1px solid #657d71; border-radius:6px }
-.pws .wpk-request dd { overflow-wrap:anywhere }
+.hw-hero { display:grid; justify-items:center; gap:6px; padding:14px 14px 12px; text-align:center }
+.hw-total { display:flex; align-items:baseline; gap:7px; font-variant-numeric:tabular-nums }
+.pws .wpk-amount { font:800 2.6rem/1 system-ui; letter-spacing:-.02em; color:inherit; font-variant-numeric:tabular-nums }
+.hw-unit { font:700 1.05rem/1 system-ui; opacity:.65 }
+.hw-total-sub { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px; font-size:.82rem; font-variant-numeric:tabular-nums }
+.hw-usd { opacity:.7 }
+.hw-delta { padding:2px 8px; border-radius:999px; background:#1fbf7526; color:#3ddc97; font-weight:700; font-size:.76rem }
+html[data-ui=light] .hw-delta { color:#0b7a4b; background:#1fbf7518 }
+.hw-actions { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; width:100%; margin-top:10px }
+.pws .hw-action { display:grid; justify-items:center; gap:5px; margin:0; padding:2px; min-height:44px; border:0; background:transparent; color:inherit }
+.hw-action-icon { display:grid; place-items:center; width:48px; height:48px; border-radius:50%; background:var(--ws-accent); color:var(--ws-bg); box-shadow:0 2px 6px #0003 }
+.hw-action-icon svg { width:22px; height:22px }
+.hw-action.is-active .hw-action-icon { outline:2px solid var(--ws-accent); outline-offset:2px }
+.hw-action-label { font:650 .76rem/1 system-ui; opacity:.85 }
+.pws .hw-hero .wpk-pockets { width:100%; margin-top:6px; text-align:start; font-size:.78rem }
+.pws .wpk-pockets summary { min-height:36px; display:flex; align-items:center; gap:5px; cursor:pointer; opacity:.75; font-size:.76rem }
+.pws .wpk-pockets summary::after { content:'⌄'; margin-inline-start:auto }
+.pws .wpk-pockets .wpk-actions { align-items:end }
+.pws .wpk-pockets label { flex:1 1 92px; min-width:0; font-size:.76rem; color:inherit }
+.pws .wpk-pockets select { width:100%; min-width:0; background:var(--hw-raise); color:inherit; border-color:var(--hw-line) }
+
+.hw-seg { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border-bottom:1px solid var(--hw-line); padding:0 8px }
+.pws .hw-seg button { margin:0; min-height:44px; border:0; border-bottom:2px solid transparent; border-radius:0; background:transparent; color:inherit; opacity:.6; font:650 .86rem/1 system-ui }
+.pws .hw-seg button[aria-pressed=true] { opacity:1; border-bottom-color:var(--ws-accent); font-weight:750 }
+
+.pws .wpk-card.hw-view { margin:0; padding:10px 12px 14px; display:grid; gap:9px; min-width:0; border:0; border-radius:0; background:transparent; color:inherit }
+.hw-view h3 { margin:0; font:750 1rem/1.2 system-ui }
+.hw-section-title { padding:4px 2px 0 }
+.hw-view-head { display:flex; align-items:center; gap:6px }
+.pws .hw-back { display:grid; place-items:center; width:44px; min-height:44px; margin:0 0 0 -8px; padding:0; border:0; background:transparent; color:inherit }
+.hw-view :is(label,input,select) { color:inherit }
+.pws .hw-view :is(input,select) { background:var(--hw-raise); border-color:var(--hw-line); color:inherit; border-radius:12px }
+.pws .hw-view button:not(.hw-back):not(.hw-token):not(.hw-quick-pick):not(.hw-speeds button):not(.hw-max) { border-color:var(--hw-line); background:var(--hw-raise); color:inherit; border-radius:12px; font-weight:650 }
+.pws .hw-view button.hw-primary { display:inline-flex; align-items:center; justify-content:center; gap:7px; border-color:var(--ws-accent)!important; background:var(--ws-accent)!important; color:var(--ws-bg)!important; font-weight:750 }
+
+/* Token rows */
+.hw-tokens { display:grid; gap:2px }
+.pws .hw-token { display:grid; grid-template-columns:40px minmax(0,1fr) auto; align-items:center; gap:11px; width:100%; margin:0; padding:9px 6px; min-height:58px; border:0; border-radius:14px; background:transparent; color:inherit; text-align:start }
+.pws .hw-token:hover { background:var(--hw-raise) }
+.hw-token-icon { display:grid; place-items:center; width:40px; height:40px; border-radius:50%; color:#fff; font:800 1.05rem/1 system-ui; flex:none }
+.hw-token-text,.hw-token-right { display:grid; gap:2px; min-width:0 }
+.hw-token-text strong,.hw-token-right strong { font:700 .92rem/1.2 system-ui; font-variant-numeric:tabular-nums }
+.hw-token-text small { font-size:.75rem; opacity:.65; font-variant-numeric:tabular-nums }
+.hw-token-text small::first-line { }
+.hw-token-right { text-align:end }
+.hw-token-right small { font-size:.75rem; opacity:.65; font-variant-numeric:tabular-nums }
+.pws .hw-exposure { font-size:.76rem; line-height:1.35; padding:4px 6px 0 }
+
+/* Receive */
+.hw-qr { justify-self:center; padding:10px; border-radius:18px; background:#fff; border:1px solid #d9e1dc; box-shadow:0 4px 14px #0002 }
+.hw-qr img { display:block; width:min(168px,60vw); height:auto; image-rendering:pixelated }
+.hw-net-badge { justify-self:center; margin:0; padding:4px 10px; border-radius:999px; background:var(--hw-raise); border:1px solid var(--hw-line); font-size:.75rem; font-weight:650; text-align:center }
+.pws .hw-view input.hw-address { width:100%; text-align:center; font:650 .84rem/1.35 ui-monospace,monospace }
+.pws .hw-view > .hw-primary, .pws .hw-view > button { width:100% }
+
+/* Send */
+.hw-asset-pill { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 10px 6px 6px; border:1px solid var(--hw-line); border-radius:999px; background:var(--hw-raise) }
+.hw-asset-pick { position:relative; display:inline-flex!important; align-items:center; gap:7px }
+.hw-asset-pick .hw-token-icon { width:30px; height:30px; font-size:.85rem }
+.pws .hw-asset-pick select { appearance:none; min-height:34px; padding:0 18px 0 2px; border:0!important; background:transparent!important; font-weight:700 }
+.hw-asset-pick svg { position:absolute; right:2px; width:13px!important; height:13px!important; pointer-events:none; opacity:.7 }
+.hw-asset-bal { font-size:.78rem; opacity:.75; font-variant-numeric:tabular-nums }
+.hw-quick { display:flex; flex-wrap:wrap; gap:6px }
+.pws .hw-quick-pick { display:inline-flex; align-items:center; gap:6px; margin:0; padding:4px 10px 4px 5px; min-height:40px; border:1px solid var(--hw-line); border-radius:999px; background:var(--hw-raise); color:inherit; font-size:.78rem; font-weight:650 }
+.hw-quick-pick .hw-identicon { width:24px!important; height:24px!important }
+.pws .hw-quick-pick[aria-pressed=true] { border-color:var(--ws-accent); box-shadow:inset 0 0 0 1px var(--ws-accent) }
+.pws .hw-quick-pick.is-warn { border-style:dashed; border-color:#e0a23a }
+.hw-warn { display:flex; gap:7px; align-items:flex-start; margin:0; padding:8px 10px; border-radius:12px; background:#e0a23a1f; border:1px solid #e0a23a80; color:#ffd28a; font-size:.78rem; line-height:1.4 }
+html[data-ui=light] .hw-warn { color:#7a4d00 }
+.hw-warn[hidden] { display:none }
+.hw-warn svg { width:16px!important; height:16px!important; margin-top:1px; color:#e0a23a }
+.hw-amount-box { display:flex; align-items:center; gap:6px; padding:4px 6px 4px 12px; border:1px solid var(--hw-line); border-radius:14px; background:var(--hw-raise) }
+.pws .hw-amount-box input.hw-amount-input { flex:1; width:auto; min-width:0; border:0!important; background:transparent!important; padding:4px 0; font:800 1.8rem/1.1 system-ui; font-variant-numeric:tabular-nums }
+.hw-amount-unit { font-weight:700; opacity:.65 }
+.pws .hw-max { margin:0; min-height:36px; padding:4px 11px; border:1px solid var(--ws-accent); border-radius:999px; background:transparent; color:var(--ws-accent); font:750 .78rem/1 system-ui }
+.hw-conv { margin:-4px 0 0 4px; font-size:.78rem; opacity:.7; font-variant-numeric:tabular-nums }
+.hw-fee { display:grid; gap:7px; padding:10px; border:1px solid var(--hw-line); border-radius:14px; background:var(--hw-raise); font-size:.82rem }
+.hw-fee-head,.hw-fee-foot { display:flex; justify-content:space-between; gap:8px; font-variant-numeric:tabular-nums }
+.hw-fee-foot { padding-top:6px; border-top:1px dashed var(--hw-line) }
+.hw-speeds { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; padding:3px; border-radius:999px; background:var(--hw-surface); border:1px solid var(--hw-line) }
+.pws .hw-speeds button { margin:0; min-height:36px; padding:4px; border:0; border-radius:999px; background:transparent; color:inherit; font-size:.76rem; font-weight:650 }
+.pws .hw-speeds button[aria-pressed=true] { background:var(--ws-accent); color:var(--ws-bg); font-weight:750 }
+
+/* Review */
+.hw-route { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:6px; padding:10px; border:1px solid var(--hw-line); border-radius:16px; background:var(--hw-raise) }
+.hw-route-side { display:grid; justify-items:center; gap:2px; text-align:center; min-width:0 }
+.hw-route-side small { font-size:.68rem; text-transform:uppercase; letter-spacing:.06em; opacity:.6 }
+.hw-route-side strong { font-size:.84rem; overflow-wrap:anywhere }
+.hw-route-side .hw-mono { font-size:.72rem; opacity:.7 }
+.hw-route-arrow { display:grid; place-items:center; width:30px; height:30px; border-radius:50%; background:var(--hw-surface); border:1px solid var(--hw-line) }
+.hw-route-arrow svg { transform:rotate(90deg); width:15px!important; height:15px!important }
+.hw-review-amount { display:flex; align-items:center; justify-content:center; gap:8px; padding:4px 0; font-variant-numeric:tabular-nums }
+.hw-review-amount strong { font:800 1.5rem/1 system-ui }
+.hw-review-amount small { opacity:.65 }
+.pws .hw-view dl.hw-review { grid-template-columns:minmax(82px,.8fr) 1.2fr; padding:10px 12px; border-color:var(--hw-line); background:var(--hw-raise); border-radius:14px; font-size:.84rem }
+.pws .hw-review dt { color:inherit; opacity:.65 }
+.pws .hw-review dd { font-variant-numeric:tabular-nums }
+
+/* Apps */
+.hw-app { display:grid; grid-template-columns:42px minmax(0,1fr) auto; align-items:center; gap:10px; padding:10px; border:1px solid var(--hw-line); border-radius:14px; background:var(--hw-raise) }
+.hw-app-icon { display:grid; place-items:center; width:42px; height:42px; border-radius:12px; background:linear-gradient(145deg,#ff8a5b,#d94f7a); color:#fff; font:800 1.1rem/1 system-ui }
+.hw-app-meta { display:grid; gap:2px; min-width:0 }
+.hw-app-meta small { font-size:.74rem; opacity:.65; overflow-wrap:anywhere }
+.hw-status { padding:2px 8px; border-radius:999px; border:1px solid var(--hw-line); font:700 .68rem/1.4 system-ui; white-space:nowrap; opacity:.85 }
+.hw-status.is-ok { border-color:#3ddc9780; color:#3ddc97; background:#1fbf7518 }
+html[data-ui=light] .hw-status.is-ok { color:#0b7a4b }
+.hw-perms { display:flex; flex-wrap:wrap; gap:6px }
+.hw-perm { padding:3px 9px; border-radius:8px; background:var(--hw-raise); border:1px solid var(--hw-line); font-size:.74rem; font-weight:650 }
+.hw-perm.is-cap { border-color:#e0a23a80; color:#ffd28a }
+html[data-ui=light] .hw-perm.is-cap { color:#7a4d00 }
+.hw-split { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px }
+.pws .hw-view .hw-split button { width:100%; font-size:.82rem }
+.pws .hw-view button.hw-danger { border-color:#e0607a!important; color:#ff9aae!important; background:transparent!important }
+html[data-ui=light] .pws .hw-view button.hw-danger { color:#b3233f!important }
+.hw-explain { display:flex; gap:7px; align-items:flex-start; margin:0; font-size:.77rem; line-height:1.4; opacity:.8 }
+.hw-explain svg { width:16px!important; height:16px!important; margin-top:1px }
+
+/* Activity */
+.hw-feed { display:grid; gap:2px; margin:0; padding:0; list-style:none }
+.hw-feed-row { display:grid; grid-template-columns:40px minmax(0,1fr) auto; align-items:center; gap:10px; padding:9px 4px; border-bottom:1px solid var(--hw-line) }
+.hw-feed-row:last-child { border-bottom:0 }
+.hw-feed-icon { display:grid; place-items:center; width:40px; height:40px; border-radius:50%; background:var(--hw-raise); border:1px solid var(--hw-line) }
+.hw-feed-icon.is-in { color:#3ddc97 }
+.hw-feed-text { display:grid; gap:2px; min-width:0 }
+.hw-feed-text strong { font-size:.88rem; overflow-wrap:anywhere }
+.hw-feed-text small { font-size:.73rem; opacity:.65 }
+.hw-feed-right { display:grid; justify-items:end; gap:3px; font-variant-numeric:tabular-nums; font-size:.86rem }
+.hw-feed-right .is-in { color:#3ddc97 }
+html[data-ui=light] .hw-feed-right .is-in, html[data-ui=light] .hw-feed-icon.is-in { color:#0b7a4b }
+
+/* Cold wallet: companion card plus pocket signer */
+.cw-phone { position:relative; display:grid; gap:8px; margin:0; padding:22px 12px 12px; border:1px solid var(--ws-line); border-radius:22px; background:var(--ws-card); min-width:0 }
+.cw-phone::before { content:""; position:absolute; top:8px; left:50%; width:54px; height:5px; transform:translateX(-50%); border-radius:999px; background:var(--ws-line) }
+.cw-phone-tag { position:absolute; top:auto; }
+.cw-phone h3 { margin:0; font:750 1rem/1.2 system-ui }
+.cw-phone-tag { position:static; justify-self:start; padding:2px 8px; border-radius:999px; border:1px solid var(--ws-line); font:700 .66rem/1.4 system-ui; letter-spacing:.04em; text-transform:uppercase; color:var(--ws-dim) }
+.cw-phone :is(label,select,button) { margin:0; min-width:0 }
+.cw-phone select { width:100% }
+.cw-draft { display:grid; gap:2px; padding:9px 11px; border-radius:12px; border:1px dashed var(--ws-line); font-size:.86rem }
+.cw-draft small { color:var(--ws-dim); font-size:.75rem }
+.cw-kit { display:grid; grid-template-columns:64px minmax(0,1fr); gap:10px; align-items:center }
+.cw-kit-box { position:relative; height:64px; border-radius:10px; background:linear-gradient(160deg,#3b4448,#1a2225); border:1px solid #6d787b; box-shadow:inset 0 1px 1px #ffffff40 }
+.cw-holo { position:absolute; left:6px; right:6px; bottom:6px; padding:2px 0; text-align:center; border-radius:4px; font:800 .5rem/1.3 system-ui; letter-spacing:.05em; color:#10251c; background:linear-gradient(100deg,#b8f5d0,#f7d7ff,#bfe3ff,#b8f5d0) }
+.cw-kit.is-bad .cw-holo { color:#fff; background:repeating-linear-gradient(45deg,#8e2a36 0 5px,#b94452 5px 10px) }
+.cw-checks { display:grid; gap:5px; margin:0; padding:0; list-style:none }
+.pws .cw-check { display:grid; grid-template-columns:22px minmax(0,1fr) auto; align-items:center; gap:8px; width:100%; margin:0; padding:6px 9px; min-height:44px; text-align:start; font-size:.82rem; border-radius:10px }
+.cw-check-box { display:grid; place-items:center; width:22px; height:22px; border-radius:6px; border:1.5px solid var(--ws-line); font-weight:800 }
+.cw-check.is-pass { border-color:#3ddc9780 }
+.cw-check.is-pass .cw-check-box { background:#1fbf7530; color:#3ddc97; border-color:#3ddc97 }
+.cw-check.is-fail { border-color:#e0607a }
+.cw-check.is-fail .cw-check-box { background:#e0607a30; color:#ff7a92; border-color:#e0607a }
+.cw-check small { font-weight:750 }
+.cw-alert { margin:0; padding:7px 10px; border-radius:10px; border:1px solid #e0607a; background:#e0607a1a; font-size:.8rem; line-height:1.4 }
+.wpk-diff-bad { background:#ff4d6a; color:#fff; border-radius:2px; padding:0 1px }
+.wpk-screen .wpk-diff-bad { background:#ff5a5a; color:#000 }
+
+.wpk-hardware { position:relative; isolation:isolate; display:grid; grid-template-columns:minmax(0,1fr); justify-items:stretch; gap:8px; width:min(100%,300px); box-sizing:border-box; margin:4px auto 8px; padding:10px 12px 12px; border:1px solid #7c8488; border-radius:26px; color:#f2f5f3; background:linear-gradient(160deg,#5a6165 0%,#2a3236 18%,#171e21 55%,#0d1315 100%); box-shadow:0 5px 0 #0a0e10,0 12px 22px #0009,inset 0 1px 1px #dfe4e680,inset 0 -2px 3px #000a }
+.cw-top { display:flex; align-items:center; gap:7px; padding:0 4px }
+.wpk-hardware .wpk-mark { flex:1; font:750 .62rem/1 system-ui; letter-spacing:.14em; color:#e5ebec }
+.cw-link { font:700 .52rem/1 ui-monospace,monospace; letter-spacing:.08em; color:#aeb8bb; padding:2px 5px; border:1px solid #6b757a; border-radius:4px }
+.cw-led { width:7px; height:7px; border-radius:50%; background:#5dffb0; box-shadow:0 0 7px #5dffb0 }
+.cw-bezel { padding:7px; border-radius:12px; background:linear-gradient(#0a0d0f,#1a2124); border:1px solid #05080a; box-shadow:inset 0 2px 4px #000,0 1px 0 #ffffff20 }
+.wpk-hardware .wpk-screen { display:grid; min-height:84px; align-content:center; justify-items:start; gap:4px; padding:9px 10px; border-radius:5px; background:#0b0f0d; color:#f4f7f2; box-shadow:inset 0 0 0 1px #2a3330; font:650 .84rem/1.25 ui-monospace,monospace; background-image:radial-gradient(#ffffff08 1px,transparent 1px); background-size:3px 3px }
+.wpk-hardware .wpk-screen.is-alert { box-shadow:inset 0 0 0 2px #ff5a5a }
+.pws .wpk-screen small { font:700 .6rem/1.15 ui-monospace,monospace; letter-spacing:.06em; color:#b9c4bf }
+.wpk-screen span { font-size:.68rem; color:#d6dedb }
+.pws .wpk-screen strong { overflow-wrap:anywhere; font-size:.95rem; letter-spacing:.01em }
+.wpk-physical { display:flex; justify-content:center; gap:14px; align-items:center }
+.pws .wpk-physical :is(button,span) { display:grid; place-items:center; margin:0; padding:0; width:52px; height:44px; border:1px solid #8b9598; border-radius:12px; color:#f7f8f7; background:linear-gradient(#6a7478,#2b363a); box-shadow:0 3px 0 #0b1012,inset 0 1px 0 #ffffff40; font:800 .9rem/1 system-ui }
+.wpk-physical span { opacity:.55 }
+.cw-steps { display:flex; justify-content:center; gap:6px }
+.cw-steps i { width:6px; height:6px; border-radius:50%; background:#4a5559 }
+.cw-steps i.is-on { background:#5dffb0; box-shadow:0 0 5px #5dffb0 }
+.wpk-dock { justify-self:center; width:26px; height:5px; margin-bottom:-14px; border:1px solid #818a8d; border-radius:3px; background:#050809 }
+
+.pws .wpk-samples summary { box-sizing:border-box; padding:9px 5px; min-height:44px; cursor:pointer; color:var(--ws-accent); font-weight:700 }
+.pws .wpk-request { border-radius:14px; font-size:.86rem }
+.pws .wpk-request dd { overflow-wrap:anywhere; font-family:ui-monospace,monospace }
 .pws .wpk-active-field { color:var(--ws-accent); font-weight:750 }
 .pws .wpk-verdict { display:grid; grid-template-columns:1fr 1fr; gap:6px }
-.pws .wpk-verdict [aria-invalid=true] { border-color:#b32335 }
-.pws .wpk-physical button:disabled { opacity:.65; cursor:not-allowed }
-.pws .wpk-screen strong { overflow-wrap:anywhere }
-.pws .wpk-hardware .wpk-approve { grid-column:1/-1; min-height:44px; width:100%; background:#c6fddd; color:#10251c; border-color:#73ce9b; margin-top:3px; font:750 .79rem/1.25 system-ui }
-.pws .wpk-hardware .wpk-approve:disabled { background:#243031; color:#c0ccca; border-color:#627478; cursor:not-allowed }
+.pws .wpk-physical button:disabled { opacity:.55; cursor:not-allowed }
+.pws .wpk-hardware .wpk-approve { min-height:44px; width:100%; background:#e9efe9; color:#0d1315; border-color:#c9d3cc; font:750 .79rem/1.25 system-ui; border-radius:12px }
+.pws .wpk-hardware .wpk-approve:disabled { background:#243031; color:#9aa8a6; border-color:#4a585b; cursor:not-allowed }
 
-.pws .wpk-pockets summary {min-height:44px;display:flex;align-items:center;gap:5px;cursor:pointer;color:var(--ws-accent)}
-.pws .wpk-pockets summary::after {content:'⌄';margin-inline-start:auto}
-.pws .wpk-pockets .wpk-actions{align-items:end}
-.pws .wpk-pockets label{flex:1 1 92px;min-width:0;font-size:.78rem}
-.pws .wpk-pockets select{width:100%;min-width:0}
-
-.pws .wpk-exposure{font-size:.76rem;line-height:1.35}
 @media(max-width:469px){
   .pws .wpk{gap:7px}
-  .pws .wpk-next{padding:7px 10px;font-size:.82rem}
-  .wpk-hardware{margin:4px auto;padding:8px 10px 10px;gap:6px 8px}
-  .pws .wpk-card{padding:9px;gap:6px}
-  .pws .wpk-balance{padding:10px 12px;gap:3px}
-  .pws .wpk-amount{font-size:1.75rem}
+  .pws .wpk-next{padding:7px 10px;font-size:.8rem}
+  .pws .wpk-amount{font-size:2.3rem}
+  .hw-action-icon{width:46px;height:46px}
+}
+@media(min-width:900px){
+  dialog.pws[data-workspace='wallet']{width:min(760px,calc(100vw - 32px))}
+  .wpk-body:has(.cw-phone){grid-template-columns:minmax(0,1fr) 300px;align-items:start}
+  .wpk-body:has(.cw-phone) .wpk-hardware{margin-top:0}
+}
+
+/* Beat the city-wide uppercase h3 rule so wallet headings read like an app. */
+.pws .wpk h3 { text-transform:none!important; letter-spacing:0!important; opacity:1!important; font:750 1.02rem/1.25 system-ui!important; margin:0!important }
+.pws .hw-seg button { white-space:nowrap }
+.hw-amount-box { flex-wrap:wrap }
+.hw-amount-caption { flex:1 0 100%; font-size:.74rem; font-weight:650; opacity:.7; padding-top:3px }
+.pws .hw-amount-label { display:block }
+/* Cold wallet on phones: device and companion share one compact column. */
+@media(max-width:899px){
+  .wpk-hardware { width:min(100%,320px); padding:8px 10px 10px; gap:6px }
+  .wpk-hardware .wpk-screen { min-height:62px; padding:7px 10px }
+  .cw-phone { padding:16px 10px 10px; gap:7px }
+}
+@media(min-width:900px){
+  .wpk-body:has(.cw-phone) { grid-template-columns:300px minmax(0,1fr) }
 }
