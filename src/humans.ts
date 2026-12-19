@@ -451,23 +451,33 @@ function measure(t: Template): Fit | null {
 
 /** Build the jewellery for `e` on a person (rest pose) and hang each piece on the bone that carries it. */
 const hoodFabric = new THREE.MeshStandardMaterial({ color: 0x292f42, roughness: 0.95 })
-const hoodRoll = new THREE.TorusGeometry(0.114, 0.042, 8, 24)
+const hoodRoll = new THREE.TorusGeometry(0.104, 0.028, 8, 24)
 const hoodBack = new THREE.SphereGeometry(0.13, 16, 10)
-const hoodCord = new THREE.CylinderGeometry(0.0035, 0.0035, 0.15, 6)
+const hoodCord = new THREE.CylinderGeometry(0.003, 0.003, 0.115, 6)
 
 const officialHoodFabric = new THREE.MeshStandardMaterial({ color: 0xf4f3eb, roughness: 0.94 })
 let hoodBrand: THREE.MeshBasicMaterial | null = null
-const hoodBrandPlane = new THREE.PlaneGeometry(0.162, 0.055)
+const hoodBrandPlane = new THREE.PlaneGeometry(0.119, 0.074)
 function hoodBrandMark() {
   if (hoodBrand) return hoodBrand
   if (typeof document === 'undefined') return null
-  const art = document.createElement('canvas'); art.width = 192; art.height = 64
+  const art = document.createElement('canvas'); art.width = 192; art.height = 119
   const ctx = art.getContext('2d')
   if (!ctx) return null
   ctx.fillStyle = '#056248'; ctx.font = '900 28px system-ui'; ctx.textAlign = 'center'
-  ctx.fillText('GRIND', 96, 28); ctx.fillText('DISTRICT', 96, 56)
+  ctx.fillText('GRIND', 96, 51); ctx.fillText('DISTRICT', 96, 80)
   const texture = new THREE.CanvasTexture(art); texture.colorSpace = THREE.SRGBColorSpace
   hoodBrand = new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })
+  const logo = new Image()
+  logo.onload = () => {
+    ctx.clearRect(0, 0, art.width, art.height)
+    ctx.drawImage(logo, 0, 0, art.width, art.height)
+    ctx.globalCompositeOperation = 'source-in'
+    ctx.fillStyle = '#056248'; ctx.fillRect(0, 0, art.width, art.height)
+    ctx.globalCompositeOperation = 'source-over'
+    texture.needsUpdate = true
+  }
+  logo.src = '/brand/logo-new.webp'
   return hoodBrand
 }
 
@@ -498,12 +508,12 @@ function jewels(person: THREE.Object3D, t: Template, e: Extras): THREE.Object3D[
     roll.position.z = 0.042
     roll.scale.y = 0.85
     const back = new THREE.Mesh(hoodBack, fabric)
-    back.scale.set(1.12, 1.1, 0.53)
-    back.position.set(0, -0.085, -0.052)
+    back.scale.set(1.02, 0.84, 0.42)
+    back.position.set(0, -0.069, -0.049)
     hood.add(roll, back)
     hang('Bip01_Spine2', hood, fit.nape)
     const brand = e.officialHood ? hoodBrandMark() : null
-    if (brand) hang('Bip01_Spine2', new THREE.Mesh(hoodBrandPlane, brand), fit.chest.clone().add(new THREE.Vector3(0.073, -0.12, 0.027)))
+    if (brand) hang('Bip01_Spine2', new THREE.Mesh(hoodBrandPlane, brand), fit.chest.clone().add(new THREE.Vector3(0.047, -0.109, 0.019)))
     for (const side of [-1, 1]) {
       const cord = new THREE.Mesh(hoodCord, e.officialHood ? FRAME : PEARL)
       cord.rotation.z = side * 0.08

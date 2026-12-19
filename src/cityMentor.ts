@@ -44,11 +44,11 @@ export function cityMentor(flat = false) {
   bar.append(speaker, next, ask, close)
   panel.append(title, caption, bar, note)
   face.classList.add('gd-city-face')
-  face.title = t('Zahra · How to play')
+  face.title = t('Zahra · Mentor')
   face.setAttribute('aria-label', face.title)
   face.setAttribute('aria-controls', panel.id)
   face.setAttribute('aria-expanded', 'false')
-  face.querySelector('.azh-tag')!.textContent = t('Help')
+  face.querySelector('.azh-tag')!.textContent = t('Mentor')
   if (flat) anchor.append(face)
   face.after(panel)
 
@@ -83,7 +83,7 @@ export function cityMentor(flat = false) {
     speaker.title = t(active ? 'Stop voice guidance' : flat ? 'Read this tip aloud' : 'Speak on room changes')
     speaker.setAttribute('aria-label', speaker.title)
     note.textContent = quietHere ? t('This is a quiet space. You can read the tip here.')
-      : flat ? '' : t(playOnArrival ? 'Voice guide on · tap the speaker to mute' : 'Tap the speaker for tips as you enter rooms.')
+      : !flat && playOnArrival ? t('Voice guide on · tap the speaker to mute') : ''
   }
   const stop = () => {
     clearTimeout(pending)

@@ -535,16 +535,16 @@ export function mountUi(
       }),
     })
     const certIds = (Object.keys(save.skills) as SkillId[]).filter((id) => Object.hasOwn(SKILL_META, id) && save.skills[id]?.passed)
-    // Proof first: what this player has done, in three numbers, with the CV and certificate available without publishing.
+    // What this player has done, with their cards followed by CV and certificate shortcuts.
     const proof = document.createElement('div')
     proof.className = 'proof-strip'
+    const acts = document.createElement('div'); acts.className = 'proof-acts'
     {
       const worldsDone = WORLDS.filter((w) => worldDone(w.n)).length
       const stat = (n: number, label: string) => { const d = document.createElement('div'); d.className = 'proof-stat'; const b = document.createElement('strong'); b.textContent = String(n); const t = document.createElement('span'); t.textContent = label; d.append(b, t); return d }
       const nums = document.createElement('div'); nums.className = 'proof-nums'
       nums.append(stat(Number(save.reputation) || 0, 'reputation'), stat(certIds.length, certIds.length === 1 ? 'lesson passed' : 'lessons passed'), stat(worldsDone, worldsDone === 1 ? 'topic finished' : 'topics finished'))
       proof.append(nums)
-      const acts = document.createElement('div'); acts.className = 'proof-acts'
       if (certIds.length) {
         const latest = [...certIds].reverse().find(Boolean)!
         acts.append(profileKey(button('View my CV', 'primary', () => {
@@ -561,7 +561,6 @@ export function mountUi(
       } else {
         acts.append(profileKey(button('Earn your first certificate', 'primary', () => open('learn'))))
       }
-      proof.append(acts)
     }
     // The core loop's payoff comes first: the CV and its certificates, right under the name card. The CV opens by
     // itself the first time a player comes to see their first course on it.
@@ -690,7 +689,8 @@ export function mountUi(
     const rankBox = document.createElement('div'); rankBox.className = 'prof-ranks'
     hooks.ranks?.(rankBox)
     const staffKey = button('Staff at home', 'ghost', () => { void import('./staff.ts').then((m) => m.openStaffDesk()) })
-    const top = document.createElement('div'); top.className = 'folio-top'; top.append(hero, proof)
+    const top = document.createElement('div'); top.className = 'folio-top'
+    top.append(hero, proof, profileDisclosure('cards', 'My cards', false, cards), acts)
     const pouch = renderRewardWallet()
     pouch.querySelector(':scope > h3')?.remove()
     pouch.classList.remove('glass')
@@ -711,7 +711,6 @@ export function mountUi(
     if (daybook.open) queueMicrotask(showDaybook)
     const register = document.createElement('div'); register.className = 'folio-register'
     register.append(
-      profileDisclosure('cards', 'My cards', false, cards),
       cvFold,
       profileDisclosure('persona', 'Persona & birthday', false, persona, sub('Birthday, calendar and your sign (for fun)'), cal),
       profileDisclosure('activity', 'Activity & rank', false, renderToday(save), sub('Status and unlocks'), lux, sub('Ranks'), rankBox, staffKey),
@@ -1325,18 +1324,50 @@ export function mountUi(
     {
       let sw: { kind?: string; color?: number; color2?: number } = {}
       try { sw = JSON.parse(localStorage.getItem('gd.swimwear') ?? '{}') as typeof sw } catch { /* default */ }
-      const kind = sw.kind === 'set' ? 'set' : 'suit'
-      const color = typeof sw.color === 'number' ? sw.color : 0x1f6fb2
-      const keep = (next: typeof sw) => { try { localStorage.setItem('gd.swimwear', JSON.stringify(next)) } catch { /* this visit only */ } toast('Swimwear saved. You change into it in any pool.'); open('boutique') }
-      const cuts = document.createElement('div'); cuts.className = 'tabs'
-      for (const [id, label] of [['suit', 'Full swimsuit'], ['set', 'Swim top and leggings']] as const) cuts.append(button(label, kind === id ? 'primary' : 'ghost', () => keep({ ...sw, kind: id, color })))
+      if (sw === null || typeof sw !== 'object' || Array.isArray(sw)) sw = {}
+      const section = document.createElement('section'); section.className = 'bt-swim'
+      const layout = document.createElement('div'); layout.className = 'bt-swim-layout'
+      const sample = document.createElement('div'); sample.className = 'bt-swim-sample'
+      const cuts = document.createElement('div'); cuts.className = 'bt-swim-cuts'
       const shades = document.createElement('div'); shades.className = 'tabs swatches'
-      for (const [hex, name] of [[0x1f6fb2, 'Ocean'], [0xe0654f, 'Coral'], [0x16181c, 'Black'], [0x169b62, 'Emerald'], [0xf2c230, 'Sunshine'], [0xd9468f, 'Rose']] as const) {
-        const b = button('', color === hex ? 'primary' : 'ghost', () => keep({ ...sw, kind, color: hex }))
-        b.style.setProperty('background', `#${hex.toString(16).padStart(6, '0')}`, 'important'); b.title = name; b.setAttribute('aria-label', `Swimwear colour ${name}`)
-        shades.append(b)
+      const cutChoices: Array<[string, HTMLButtonElement]> = []
+      const shadeChoices: Array<[number, HTMLButtonElement]> = []
+      const colorHex = (n: number) => '#' + (n & 0xffffff).toString(16).padStart(6, '0')
+      const draw = () => {
+        const set = sw.kind === 'set'
+        const color = typeof sw.color === 'number' ? sw.color : 0x1f6fb2
+        const second = typeof sw.color2 === 'number' ? sw.color2 : 0x1c2230
+        sample.innerHTML = `<svg viewBox="0 0 64 88" role="img" aria-label="${set ? 'Swim top and leggings preview' : 'Full swimsuit preview'}" stroke="#102522" stroke-width="1.5" stroke-linejoin="round">${set
+          ? `<path fill="${colorHex(color)}" d="M20 8 11 12 6 26l12 5 3-8v18h22V23l3 8 12-5-5-14-9-4q-12 14-24 0Z"/><path fill="${colorHex(second)}" d="M21 47h22l5 34H36l-4-20-4 20H16z"/>`
+          : `<path fill="${colorHex(color)}" d="m18 9 9 2q1 10 5 10t5-10l9-2v14q-8 11-3 21l8 13-12 18H25L13 57l8-13q5-10-3-21Z"/>`}</svg>`
+        for (const [id, b] of cutChoices) {
+          const on = (set ? 'set' : 'suit') === id
+          b.classList.toggle('primary', on); b.classList.toggle('ghost', !on); b.setAttribute('aria-pressed', String(on))
+        }
+        for (const [hex, b] of shadeChoices) {
+          const on = color === hex
+          b.classList.toggle('primary', on); b.classList.toggle('ghost', !on); b.setAttribute('aria-pressed', String(on))
+        }
       }
-      customise.append(para('Swimwear · free', 'kicker'), cuts, shades, para('You change into it as soon as you get into a pool (at home, in the luxury homes and on the hotel roof) and back into your clothes when you climb out.', 'muted'))
+      const keep = (next: typeof sw) => {
+        sw = next
+        try { localStorage.setItem('gd.swimwear', JSON.stringify(sw)) } catch { /* this visit only */ }
+        draw()
+        toast('Swimwear saved. You change into it in any pool.')
+      }
+      for (const [id, label] of [['suit', 'Full swimsuit'], ['set', 'Swim top and leggings']] as const) {
+        const b = button(label, 'ghost', () => keep({ ...sw, kind: id }))
+        cutChoices.push([id, b]); cuts.append(b)
+      }
+      for (const [hex, name] of [[0x1f6fb2, 'Ocean'], [0xe0654f, 'Coral'], [0x16181c, 'Black'], [0x169b62, 'Emerald'], [0xf2c230, 'Sunshine'], [0xd9468f, 'Rose']] as const) {
+        const b = button('', 'ghost', () => keep({ ...sw, color: hex }))
+        b.style.setProperty('background', colorHex(hex), 'important'); b.title = name; b.setAttribute('aria-label', `Swimwear colour ${name}`)
+        shadeChoices.push([hex, b]); shades.append(b)
+      }
+      draw()
+      layout.append(sample, cuts)
+      section.append(para('Swimwear · free', 'kicker'), layout, shades, para('Worn automatically in pools.', 'muted'))
+      customise.append(section)
     }
     wrap.append(browseWardrobe(wardrobe, collections, card, newShootBatch, customise, lux))
     const shop = frame('Boutique', stack(tabs, wrap, liabilities))
@@ -1406,11 +1437,13 @@ export function mountUi(
       if (save.drone !== 'none') row('Drone camera', 'Fly it over the city for aerial photos and video.', [['Fly the drone', 'primary', 'gd:dronecam']])
       if (kinds.has('phone')) row('Phone camera', 'A selfie with the street behind you, or a photo of the view.', [['Selfie', 'primary', 'gd:selfie'], ['Photo', 'ghost', 'gd:photo']])
       if (kinds.has('laptop')) row('Computer', 'Record your screen: a clip of everything you do, with the city sound.', [['Record a clip', 'primary', 'gd:skit']])
-      if (cams.childElementCount === 1) cams.append(para('Buy a phone, a computer, the camera glasses or a drone below, and their cameras show up here.', 'muted'))
+      const pocketed = DRONES.filter((d) => save.ownedDrones.includes(d.id) && save.drone !== d.id)
+      if (pocketed.length) cams.append(para(`In your pocket: ${pocketed.map((d) => d.label).join(', ')}. Equip one below.`, 'muted'))
+      if (cams.childElementCount === 1) cams.append(para('No cameras owned yet. Browse gadgets below.', 'muted'))
       else cams.append(para('Photos and videos are saved to My Gallery (the picture key beside the menu), ready to post.', 'muted'))
       wrap.append(cams)
     }
-    const practice = document.createElement('section'); practice.className = 'gadget-card'
+    const practice = document.createElement('section'); practice.className = 'gadget-card gadget-training'
     const practiceActions = document.createElement('div'); practiceActions.className = 'gadget-acts'
     const launch = button('Try cold wallet', 'ghost', async () => {
       if (launch.disabled) return
@@ -1422,8 +1455,11 @@ export function mountUi(
       finally { launch.disabled = false }
     })
     practiceActions.append(launch)
-    practice.append(para('Grind Key · training device', 'kicker'),
-      para('Inspect a sample kit and review a request offline. Free practice, not a gadget purchase or wallet connection.', 'muted'), practiceActions)
+    const sample = document.createElement('div'); sample.className = 'gadget-training-sample'
+    sample.innerHTML = '<svg viewBox="0 0 96 60" role="img" aria-label="Sample Grind Key training device"><rect x="3" y="8" width="82" height="44" rx="13" fill="#112e27" stroke="#4c8f74" stroke-width="2"/><path d="M85 24h7v12h-7" fill="#929f94"/><rect x="12" y="19" width="40" height="22" rx="5" fill="#cdf4d9"/><path d="m24 30 5 5 10-10" fill="none" stroke="#056248" stroke-width="3"/><circle cx="62" cy="30" r="4" fill="#b8c4b4"/><circle cx="74" cy="30" r="4" fill="#b8c4b4"/></svg>'
+    const intro = stack(para('Grind Key · demo device', 'kicker'), para('Free practice. No wallet connection.', 'muted'))
+    sample.append(intro)
+    practice.append(sample, practiceActions)
     wrap.append(practice)
     // Each product keeps its own actions. Split the catalogue into shelves so the
     // desktop panel can browse side by side while the phone keeps a single column.

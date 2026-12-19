@@ -28,6 +28,8 @@ export function shadePicker(title: string, shades: readonly Shade[], current: nu
     chip.style.setProperty('--bt-swatch', '#' + shade.hex.toString(16).padStart(6, '0'))
     chip.setAttribute('aria-hidden', 'true')
     const name = document.createElement('span')
+    name.className = 'bt-shade-name'
+    key.title = shade.label
     name.textContent = shade.label
     key.append(chip, name)
     key.onclick = () => { use(shade); paint(shade.hex) }

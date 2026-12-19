@@ -16,7 +16,7 @@
   body #ask-zahra.gd-city-face .azh-tag {
     position:absolute!important; bottom:-5px!important; left:50%!important;
     transform:translateX(-50%)!important; padding:2px 6px!important;
-    background:#102b25!important; color:#ecfff2!important; -webkit-text-fill-color:currentColor!important;
+    white-space:nowrap!important; background:#102b25!important; color:#ecfff2!important; -webkit-text-fill-color:currentColor!important;
     box-shadow:0 0 0 1px #c2eedc!important; font:700 10px/1.1 'Inter Variable',system-ui,sans-serif!important;
   }
   body #ask-zahra.gd-city-speaking {
@@ -35,12 +35,12 @@
     display:grid!important; position:fixed!important; box-sizing:border-box; z-index:31;
     grid-template-columns:1fr; gap:4px; overflow:auto; overscroll-behavior:contain;
     inset:calc(max(14px,env(safe-area-inset-top)) + 130px) auto auto max(14px,env(safe-area-inset-left));
-    width:min(277px,calc(100vw - 28px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+    width:min(255px,calc(100vw - 28px - env(safe-area-inset-left) - env(safe-area-inset-right)));
     max-height:max(128px,calc(100dvh - 352px - env(safe-area-inset-bottom)));
-    padding:12px 13px 10px!important; border:1px solid var(--city-stroke);
+    padding:9px 11px 8px!important; border:1px solid var(--city-stroke);
     border-radius:19px; background:var(--city-bg); color:var(--city-ink);
     box-shadow:0 9px 32px #0004,inset 0 1px #ffffff1f; pointer-events:auto;
-    text-align:start; font:500 14px/1.4 'Inter Variable',system-ui,sans-serif;
+    text-align:start; font:500 13px/1.38 'Inter Variable',system-ui,sans-serif;
   }
   body #city-mentor strong, body #city-mentor p, body #city-mentor small {
     display:block!important; margin:0!important; padding:0!important; border:0!important;
