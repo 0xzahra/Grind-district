@@ -20,6 +20,18 @@ const milestones = [
   ['2026-12-06', 'A new look for Life Skills', 'All ten lessons got their own illustrations. The Career button in the menu became Learn.'], // ac42dab2, 85dae134
 ]
 
+// Public archive entries only. These do not create game notifications, email or phone alerts.
+const releaseNotes = [
+  ["2026-12-19","Multichain Wallet and Token Studio","Practise with six demo networks in Playground Wallet, or try an approval that needs more than one signer in Multisig. In Token Studio, build a mock supply and allocation, read a short coding example or rehearse a launch. All in-game simulation; nothing is sent or deployed to a real chain."],
+  ["2026-12-19","More practice in Trading & DeFi","Chart Lab can load market candles where available, replay bars and show volume, patterns and indicators. Spot and Perps have separate practice desks. In DeFi, try adding or removing liquidity, staking, lending and borrowing with play money."],
+  ["2026-12-19","A clearer path between lessons and practice","Selected Campus lessons link to the matching Playground activity and back. Explore the reorganized practice desks, including Hot and Cold Wallet and the NFT Marketplace."],
+  ["2026-12-19","One activity card and a private Diary","Open Profile → My card for one picture with your avatar and the day’s activity. In Diary, choose a recorded day and download that day’s PDF. The Balance panel has more room and tighter controls. Screen time is visible again in Settings for signed-in players."],
+  ["2026-12-19","Tidier city controls and Gadgets","The four-way Camera shortcut follows the joystick’s upper-left curve between Gallery and Mentor. Gallery and Menu stay in place. Gadget pictures no longer repeat the item name. Control center shows only device layouts you own. Drag the round Zahra Mentor button to move it, or tap for tips."],
+  ["2026-12-19","New Campus openings and wallet decisions","The 49 Campus lessons now have a new first visual for eligible English learners. Try mock decisions in Wallet safety & seed phrases and Custody. The Blockchain trilemma lesson now uses its correct name."],
+  ["2026-12-19","Four captioned Zahra lessons","Watch Red flags everywhere, P2P and OTC sharks, Spotting scams & rug pulls, and Three ways in: Money, Skills, Time. Sign in to download these four for offline study. The scam inbox has a mentor opening clip."],
+  ["2026-12-19","A Campus photo and a clearer welcome","The opening now shows the Campus group photo and the headline “Take your first Web3 class for free inside a game,” with a shorter line about lessons, play money and your in-game CV. The full Campus photo is a little bigger and the welcome text takes up less room on phone and PC. Shared links still show the overhead city."],
+]
+
 const $ = id => document.getElementById(id)
 const element = (type, text, cls) => {
   const node = document.createElement(type)
@@ -63,6 +75,7 @@ function groupNotes(updates) {
     previousMonth = Number(date.slice(5, 7))
     add(date, entry)
   }
+  for (const [date, title, body] of releaseNotes) add(date, { title, body })
   for (const entries of groups.values()) entries.reverse()
   return groups
 }
