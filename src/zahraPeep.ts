@@ -3,6 +3,7 @@
 // screen with no text at all. Tapping her opens a mentor card that holds her
 // current tip, and tapping her inside the card gets a playful reply.
 
+import { speakGuide, voiceFor } from './speech.ts'
 import './zahraPeep.css'
 
 type Peep = {
@@ -11,6 +12,8 @@ type Peep = {
   panel: HTMLDialogElement
   line: HTMLElement
   quipIndex: number
+  stopVoice: () => void
+  paintVoice: () => void
 }
 
 const quips = [
@@ -26,6 +29,19 @@ let owners = 0
 let current = ''
 let hintHandler: (() => string) | null = null
 let watcher: MutationObserver | null = null
+
+// Same preference the old Zahra guide bar used: the Settings voices switch and lesson sound.
+const quiet = () => {
+  try { return localStorage.getItem('gd.voices') === 'off' || localStorage.getItem('gd.lessonVoice') === 'off' }
+  catch { return false }
+}
+
+const speakerIcon = (off: boolean) =>
+  '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor"/>'
+  + (off
+    ? '<path d="M16 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>'
+    : '<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>')
+  + '</svg>'
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') => {
   const node = document.createElement(tag)
@@ -102,15 +118,80 @@ function build(): Peep {
   avatar.append(full)
   stage.append(bubble, avatar, el('span', 'gd-peep-name', 'Zahra'))
   const foot = el('div', 'gd-peep-foot')
+  const replay = el('button', 'gd-peep-voice gd-peep-replay')
+  replay.type = 'button'
+  const mute = el('button', 'gd-peep-voice gd-peep-mute')
+  mute.type = 'button'
   const hint = el('button', 'gd-peep-hint', 'Hint')
   hint.type = 'button'
-  foot.append(hint)
-  panel.append(head, stage, foot)
+  foot.append(replay, hint, mute)
+  const note = el('p', 'gd-peep-note')
+  note.setAttribute('role', 'status')
+  panel.append(head, stage, foot, note)
 
-  const p: Peep = { root, shade, panel, line: bubble, quipIndex: 0 }
+  const p: Peep = { root, shade, panel, line: bubble, quipIndex: 0, stopVoice: () => {}, paintVoice: () => {} }
+
+  // Voice: only ever started from a tap inside the open card, never while she peeps.
+  let muted = false
+  let stopAudio: (() => void) | null = null
+  let active = false
+  const paintVoice = () => {
+    const off = quiet() || muted
+    replay.innerHTML = speakerIcon(false) + '<span>' + (active ? 'Stop' : 'Replay') + '</span>'
+    replay.setAttribute('aria-label', active ? 'Stop Zahra’s voice' : 'Replay Zahra’s voice')
+    replay.disabled = off
+    mute.innerHTML = speakerIcon(off) + '<span>' + (off ? 'Unmute' : 'Mute') + '</span>'
+    mute.setAttribute('aria-label', quiet() ? 'Voices are off in Settings' : muted ? 'Unmute Zahra’s voice' : 'Mute Zahra’s voice')
+    mute.setAttribute('aria-pressed', String(off))
+    mute.disabled = quiet()
+    if (quiet()) note.textContent = 'Voices are off in Settings.'
+    else if (note.dataset.keep !== '1') note.textContent = ''
+    panel.classList.toggle('gd-peep-talking', active)
+  }
+  const stopVoice = () => {
+    const stop = stopAudio
+    stopAudio = null
+    active = false
+    stop?.()
+    paintVoice()
+  }
+  const onVoice = (event: Event) => {
+    const { who, on } = (event as CustomEvent).detail ?? {}
+    if (!active) return
+    if (who !== 'zahra' || !on) { stopAudio = null; active = false; window.removeEventListener('gd:voice', onVoice); paintVoice() }
+  }
+  const sayAloud = (text: string) => {
+    note.dataset.keep = ''
+    if (!panel.open || !text.trim()) return
+    if (quiet() || muted) { stopVoice(); return }
+    stopVoice()
+    if (voiceFor(text, { voice: 'zahra' }) === 'none') {
+      note.textContent = 'Voice unavailable on this device. You can still read the tip.'
+      note.dataset.keep = '1'
+    }
+    active = true
+    stopAudio = speakGuide(text)
+    window.addEventListener('gd:voice', onVoice)
+    paintVoice()
+  }
+  p.stopVoice = stopVoice
+  p.paintVoice = paintVoice
+  replay.onclick = e => {
+    e.stopPropagation()
+    if (active) stopVoice()
+    else sayAloud(bubble.textContent ?? '')
+  }
+  mute.onclick = e => {
+    e.stopPropagation()
+    muted = !muted
+    if (muted) stopVoice()
+    else { paintVoice(); sayAloud(bubble.textContent ?? '') }
+  }
 
   const closePanel = () => {
     if (!panel.open) return
+    stopVoice()
+    note.dataset.keep = ''
     panel.open = false
     hideShade()
     root.hidden = false
@@ -118,7 +199,8 @@ function build(): Peep {
     root.focus({ preventScroll: true })
   }
   const openPanel = () => {
-    bubble.textContent = current
+    bubble.textContent = current || 'Tap Hint and I will point you to something fun.'
+    if (!current) current = bubble.textContent
     bubble.classList.remove('gd-peep-quip')
     root.hidden = true
     const host = topHost()
@@ -128,6 +210,9 @@ function build(): Peep {
     raise(shade)
     raise(panel)
     close.focus({ preventScroll: true })
+    // Called straight from the tap so phones allow the sound.
+    paintVoice()
+    sayAloud(bubble.textContent ?? '')
   }
   root.onclick = e => { e.stopPropagation(); openPanel() }
   close.onclick = e => { e.stopPropagation(); closePanel() }
@@ -141,11 +226,14 @@ function build(): Peep {
     avatar.classList.remove('gd-peep-bounce')
     void avatar.offsetWidth
     avatar.classList.add('gd-peep-bounce')
+    sayAloud(bubble.textContent ?? '')
   }
   hint.onclick = e => {
     e.stopPropagation()
     if (hintHandler) current = hintHandler() || current
     bubble.textContent = current
+    bubble.classList.remove('gd-peep-quip')
+    sayAloud(current)
   }
   panel.addEventListener('keydown', e => {
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closePanel() }
@@ -171,6 +259,7 @@ export function openZahraPeep(opts: { hint?: () => string } = {}) {
     released = true
     owners = Math.max(0, owners - 1)
     if (owners > 0 || !peep) return
+    peep.stopVoice()
     peep.panel.open = false
     peep.root.remove()
     peep.panel.remove()
