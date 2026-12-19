@@ -1,6 +1,7 @@
 // World missions written from Zahra's six-world outline (with Alejandro's review corrections).
 // Short cards, then interactive checks: "sort" and "match" chips, and a "slider" for the trilemma tightrope.
 import type { Course } from './courses.ts'
+import { LAYERS_PARAGRAPHS, LAYERS_QUESTIONS } from './layersLesson.ts'
 
 const q = (prompt: string, choices: string[], answer: number, hint: string, kind?: 'sort' | 'match' | 'slider') => ({ prompt, choices, answer, hint, ...(kind ? { kind } : {}) })
 
@@ -140,17 +141,7 @@ export const WORLD_COURSES: Course[] = [
     q('The trilemma says:', ['Every chain maxes all three', 'Designs trade one property off against the other two', 'Only security matters', 'Speed is free'], 1, 'It is a trade-off between the three.'),
   ] },
   // ---- World 4: Layers and Uses ----
-  { id: 'layers', minutes: '2 min', paragraphs: [
-    'Think of a city map. Layer 1 is the city itself: a base blockchain with its own security, like Bitcoin, Ethereum, Cardano, NEAR or TON.',
-    'Layer 2 is an express lane on top of a Layer 1 for cheaper, faster transactions, like Optimism, Arbitrum or Polygon zkEVM. Layer 0 is the road network between cities: base interoperability, like Cosmos.',
-    'Layer 3 is application-focused: chains built for one app or use, such as a game.',
-    'Sources: ethereum.org, "Layer 2"; Cosmos documentation.',
-  ], questions: [
-    q('Stack it: Cosmos, which connects many chains, is…', ['Layer 0', 'Layer 1', 'Layer 2', 'Layer 3'], 0, 'Base interoperability is Layer 0.', 'match'),
-    q('Stack it: NEAR is a…', ['Layer 0', 'Layer 1', 'Layer 2', 'Layer 3'], 1, 'NEAR is a base chain: Layer 1.', 'match'),
-    q('Stack it: Arbitrum, which settles on Ethereum, is…', ['Layer 0', 'Layer 1', 'Layer 2', 'Layer 3'], 2, 'Rollups on Ethereum are Layer 2.', 'match'),
-    q('Stack it: a chain made for one game, built on a Layer 2, is…', ['Layer 0', 'Layer 1', 'Layer 2', 'Layer 3'], 3, 'Application-focused chains are Layer 3.', 'match'),
-  ] },
+  { id: 'layers', minutes: '3 min', paragraphs: LAYERS_PARAGRAPHS, questions: LAYERS_QUESTIONS },
   { id: 'apps', minutes: '2 min', paragraphs: [
     'Run a tiny town. Smart contracts are the town rules that run by themselves. dApps are the shops built on them.',
     'DeFi is the town bank without a banker. DEXs are the market stalls for swapping tokens. Stablecoins are the cash that holds a steady price.',

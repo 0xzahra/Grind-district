@@ -1,24 +1,14 @@
-/* English preview. Other locales keep the existing translated guest note. */
-#entry .en-quick { display: none; }
-html:lang(en) #entry .en-guest-note { display: none; }
-html:lang(en) #entry .en-guest .en-quick {
-  display: grid;
-  justify-items: start;
-  align-content: center;
-  gap: 2px;
-  min-width: 0;
-  min-height: 44px;
-  padding: 4px 2px;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
+/* English and Hausa preview. Other locales keep the existing translated guest note. */
+#entry .en-quick { display:none }
+html:is(:lang(en), :lang(ha)) #entry .en-options .en-quick[aria-controls]:not([hidden]) {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:2px 8px;
+  width:100%; min-height:44px; padding:4px 8px;
+  border:0; border-radius:6px; background:none; box-shadow:none;
+  color:inherit; font:inherit; text-align:start; cursor:pointer;
 }
-#entry .en-guest .en-quick strong { font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
-#entry .en-guest .en-quick small { color: inherit; font-size: 11px; }
-#entry .en-guest .en-quick:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+#entry .en-options .en-quick strong { font-size:13px; text-decoration:underline; text-underline-offset:3px }
+#entry .en-options .en-quick small { color:inherit; font-size:11px }
+#entry .en-options .en-quick:focus-visible { outline:2px solid currentColor; outline-offset:2px }
 
 body .en-first-win {
   box-sizing: border-box;
@@ -33,7 +23,7 @@ body .en-first-win {
   background: #102622;
   color: #f1fbf6;
   text-align: start;
-  font: 500 15px/1.45 'Inter Variable', system-ui, sans-serif;
+  font: 500 14px/1.4 'Inter Variable', system-ui, sans-serif;
 }
 body dialog.en-first-win[open] { display: block; }
 html[data-ui=light] body .en-first-win { background: #f6fbf7; color: #15372c; }
@@ -42,7 +32,7 @@ html[data-ui=light] body .en-first-win { background: #f6fbf7; color: #15372c; }
 .en-first-win .en-first-win-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .en-first-win .en-first-win-kicker { color: #aaf0cb; font-weight: 750; font-size: 12px; }
 html[data-ui=light] .en-first-win .en-first-win-kicker { color: #056248; }
-.en-first-win h2 { color: inherit; font-size: 23px; font-weight: 720; line-height: 1.18; margin: 6px 0 10px; }
+html body #entry .en-first-win h2 { color: inherit !important; -webkit-text-fill-color: currentColor !important; text-shadow: none !important; font-size: 21px; font-weight: 720; line-height: 1.18; margin: 6px 0 10px; }
 .en-first-win p { color: inherit; margin: 0 0 10px; }
 .en-first-win p:last-child { margin-bottom: 0; }
 .en-first-win [data-fineprint] { margin-block: 10px 0; font-size: 12px; }

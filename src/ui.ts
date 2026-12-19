@@ -1418,7 +1418,8 @@ export function mountUi(
   }
   const renderGadgets = (): HTMLElement => {
     const save = getSave()
-    const wrap = stack(para('Shop with in-game cash. Photos and videos from your devices go to My Gallery.', 'muted'))
+    const wrap = stack(para('In-game cash only. Captures go to My Gallery.', 'muted gadget-intro'))
+    wrap.classList.add('gadget-catalog')
     // Your cameras: everything you own that can take a photo or a video, one tap each. All of it goes to My Gallery.
     {
       const own = (save.ownedVehicles ?? []) as string[]
@@ -1433,14 +1434,13 @@ export function mountUi(
         for (const [label, cls, ev] of keys) k.append(button(label, cls, fire(ev)))
         r.append(t, k); cams.append(r)
       }
-      if (own.includes('camglasses')) row('Grind Lens glasses', 'What you see, hands free: photos and video.', [['Put them on', 'primary', 'gd:glasscam']])
-      if (save.drone !== 'none') row('Drone camera', 'Fly it over the city for aerial photos and video.', [['Fly the drone', 'primary', 'gd:dronecam']])
-      if (kinds.has('phone')) row('Phone camera', 'A selfie with the street behind you, or a photo of the view.', [['Selfie', 'primary', 'gd:selfie'], ['Photo', 'ghost', 'gd:photo']])
-      if (kinds.has('laptop')) row('Computer', 'Record your screen: a clip of everything you do, with the city sound.', [['Record a clip', 'primary', 'gd:skit']])
+      if (own.includes('camglasses')) row('Grind Lens glasses', 'Hands-free photos and video.', [['Put them on', 'primary', 'gd:glasscam']])
+      if (save.drone !== 'none') row('Drone camera', 'Aerial photos and video.', [['Fly the drone', 'primary', 'gd:dronecam']])
+      if (kinds.has('phone')) row('Phone camera', 'Selfies and city photos.', [['Selfie', 'primary', 'gd:selfie'], ['Photo', 'ghost', 'gd:photo']])
+      if (kinds.has('laptop')) row('Computer', 'Screen recording with city sound.', [['Record a clip', 'primary', 'gd:skit']])
       const pocketed = DRONES.filter((d) => save.ownedDrones.includes(d.id) && save.drone !== d.id)
       if (pocketed.length) cams.append(para(`In your pocket: ${pocketed.map((d) => d.label).join(', ')}. Equip one below.`, 'muted'))
       if (cams.childElementCount === 1) cams.append(para('No cameras owned yet. Browse gadgets below.', 'muted'))
-      else cams.append(para('Photos and videos are saved to My Gallery (the picture key beside the menu), ready to post.', 'muted'))
       wrap.append(cams)
     }
     const practice = document.createElement('section'); practice.className = 'gadget-card gadget-training'
@@ -1461,8 +1461,7 @@ export function mountUi(
     sample.append(intro)
     practice.append(sample, practiceActions)
     wrap.append(practice)
-    // Each product keeps its own actions. Split the catalogue into shelves so the
-    // desktop panel can browse side by side while the phone keeps a single column.
+    // Each shelf keeps its existing items and actions; only its layout changes.
     const drones = document.createElement('div'); drones.className = 'gadget-shelf'
     for (const drone of DRONES) {
       const owned = save.ownedDrones.includes(drone.id)
@@ -1481,7 +1480,7 @@ export function mountUi(
     }
     const devices = document.createElement('div'); devices.className = 'gadget-shelf'
     for (const v of VEHICLES.filter((x) => x.kind === 'phone' || x.kind === 'laptop' || x.kind === 'accessory')) devices.append(...shopItem(v, 'gadgets'))
-    wrap.append(para('Drones', 'kicker'), drones, para('Phones, computers and accessories', 'kicker'), devices, advice())
+    wrap.append(para('Drones', 'kicker gadget-section'), drones, para('Phones, computers and accessories', 'kicker gadget-section'), devices, advice())
     const shop = frame('Gadgets', wrap)
     shop.classList.add('bt-gadgets')
     return shop

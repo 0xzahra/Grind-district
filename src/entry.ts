@@ -56,7 +56,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
         <button type="button" class="en-play" id="play">Enter the City</button>
         <a class="en-demo" href="/demo">Interactive demo</a>
       </div>
-      <p class="en-account en-guest"><span class="en-guest-note">No wallet needed to start.</span> <button type="button" class="en-quick" aria-haspopup="dialog" aria-controls="en-first-win" lang="en"><strong>Try a wallet check</strong><small>No sign-up or wallet</small></button> <button type="button" class="en-signin">Sign in</button></p>
+      <p class="en-account en-guest"><span class="en-guest-note">No wallet needed to start.</span> <button type="button" class="en-signin">Sign in</button></p>
 
       <p class="en-account en-session" data-no-i18n hidden></p>
       <p id="menu-note" role="status"></p>
@@ -68,6 +68,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
       <button type="button" class="en-pill en-pill-ai"><span class="en-pi" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 4v3M14 4v3M10 17v3M14 17v3M4 10h3M4 14h3M17 10h3M17 14h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span><b>AI agents &amp; MCP</b></button>
       <button type="button" class="en-pill en-path" hidden><span class="en-pi" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><b>Change age group</b></button>
     </nav>
+      <button type="button" class="en-quick" aria-haspopup="dialog" aria-controls="en-first-win"><strong>Try a wallet check</strong><small>No sign-up or wallet</small></button>
       <details class="en-info"><summary>Game info</summary>
       <p class="en-counts">49 lessons · 6 worlds · 14 languages · 2 beta</p>
       <button type="button" class="en-pill en-pill-cv"><span class="en-pi" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 3h9l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm8 1.5V9h4.5zM8 12h8v1.5H8zm0 3h8v1.5H8z"/></svg></span><b>Sample certificate</b></button>
@@ -225,7 +226,8 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
 
   const play = root.querySelector<HTMLButtonElement>('#play')!
   const guest = root.querySelector<HTMLElement>('.en-guest')!
-  const closePractice = mountEntryPractice(root.querySelector<HTMLButtonElement>('.en-quick')!, play)
+  const practiceKey = root.querySelector<HTMLButtonElement>('.en-quick')!
+  const closePractice = mountEntryPractice(practiceKey, play)
   const session = root.querySelector<HTMLElement>('.en-session')!
   const more = root.querySelector<HTMLDetailsElement>('.en-more')!
   const theme = root.querySelector<HTMLButtonElement>('.en-theme')!
@@ -257,6 +259,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
     pathButton.hidden = signedIn || !hasGuestPath()
     guest.hidden = signedIn
     if (signedIn) closePractice()
+    practiceKey.hidden = signedIn
     session.hidden = !signedIn
     const handle = signedIn && localStorage.getItem('gd.privy.username')
     session.textContent = signedIn ? (handle ? `Signed in as @${handle}` : 'Signed in on this device') : ''
@@ -287,13 +290,13 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
   })
   root.querySelector('.en-quiz-link')?.addEventListener('click', (e) => { e.preventDefault(); void import('./teach.ts').then((m) => m.openJoin()) })
   root.addEventListener('click', (event) => {
-    if (!(event.target as Element).closest('summary')) more.open = false
+    if (!(event.target as Element).closest('summary, .en-quick, .en-first-win')) more.open = false
   })
   root.addEventListener('focusout', (event) => {
     if (event.relatedTarget instanceof Node && !more.contains(event.relatedTarget)) more.open = false
   })
   window.addEventListener('keydown', (event) => {
-    if (menu.hidden || event.key !== 'Escape' || event.defaultPrevented) return
+    if (menu.hidden || event.key !== 'Escape' || event.defaultPrevented || root.querySelector('.en-first-win[open]')) return
     if (more.open || !zoom.hidden || (simZoom && !simZoom.hidden)) {
       closeZoom()
       more.open = false

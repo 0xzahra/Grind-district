@@ -589,3 +589,17 @@ html[data-ui=light] #entry .en-product {color:#075a43}
 #entry .en-info { border-block-start: 1px solid currentColor; border-color: #51817055; margin-block: 4px; }
 #entry .en-info > summary { cursor: pointer; min-height: 44px; padding: 12px 8px; box-sizing: border-box; font-size: .9rem; font-weight: 700; }
 #entry .en-info > summary:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+
+
+/* Keep Sign in secondary without reducing its touch target. Keep the More
+   disclosure and the guest dialog readable against both theme surfaces. */
+html body #menu.entry-on #entry .en-account.en-guest .en-signin {
+  min-height:44px!important; padding:4px 3px!important; font-size:.8rem!important;
+  background:none!important; border:0!important; box-shadow:none!important;
+  text-shadow:none!important; text-decoration:underline!important; text-underline-offset:3px;
+}
+html body #menu.entry-on #entry .en-info > summary {
+  color:#d9f5e6!important; -webkit-text-fill-color:currentColor!important;
+  text-shadow:none!important;
+}
+html[data-ui=light] body #menu.entry-on #entry .en-info > summary { color:#15372c!important }

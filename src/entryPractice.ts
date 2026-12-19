@@ -5,7 +5,6 @@ export function mountEntryPractice(trigger: HTMLButtonElement, enter: HTMLButton
   const panel = document.createElement('dialog')
   panel.className = 'en-first-win'
   panel.id = 'en-first-win'
-  panel.lang = 'en'
   panel.setAttribute('aria-labelledby', 'en-first-win-title')
   panel.innerHTML = `
     <div class="en-first-win-head">
@@ -24,7 +23,7 @@ export function mountEntryPractice(trigger: HTMLButtonElement, enter: HTMLButton
     <p class="en-first-win-feedback" role="status" aria-atomic="true"></p>
     <p data-fineprint>Nothing is sent. No account or wallet needed.</p>
     <button type="button" data-city hidden>Enter the City</button>`
-  trigger.closest('#entry')!.append(panel)
+  trigger.closest('.en-more')!.append(panel)
 
   const heading = panel.querySelector<HTMLElement>('h2')!
   const question = panel.querySelector<HTMLElement>('[data-question]')!
