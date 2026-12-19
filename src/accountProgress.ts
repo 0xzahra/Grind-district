@@ -1,7 +1,7 @@
 // Only a verified username response can attach the private save writer. The revision is opaque.
 import { accountSlot, adoptAccount, getSave, holdNearProof, isAccountBound, onActivity, slotKey } from './state.ts'
 import type { Save } from './logic.ts'
-import { applyExtras, collectExtras, markOwner } from './extras.ts'
+import { applyExtras, collectExtras } from './extras.ts'
 
 export type ClaimSave = { created?: boolean; username?: string | null; userId?: string; save?: unknown; saveRevision?: string | null }
 type Auth = { token?: string | null; near?: unknown; refresh?: () => Promise<string | null> }
@@ -32,7 +32,10 @@ const readMeta = (slot: string): Meta | undefined => {
 function writeMeta(s: Binding | undefined) {
   if (s) put(s.slot + '.cloud', { revision: s.revision, ready: s.ready, dirty: s.dirty })
 }
-const isCurrent = (s: Binding): boolean => s === binding && s.slot === slotKey() && isAccountBound()
+function isCurrent(s: Binding): boolean {
+  try { return s === binding && s.slot === slotKey() && isAccountBound() && localStorage.getItem('gd.extras.owner') === s.uid }
+  catch { return false } // Storage can be disabled mid-session; never enqueue a snapshot with unknown ownership.
+}
 export function isProgressReady(): boolean {
   return !!binding && isCurrent(binding) && binding.ready
 }
@@ -66,20 +69,29 @@ export function recoveryCopy(): unknown {
   return isAccountBound() ? get(slotKey() + '.recovery') : null
 }
 
-function holdRecovery(message: string): null {
+export function suspendProgressSync(): void {
   // The rejected read cannot leave an old writer armed for a later pagehide.
   if (queued !== undefined) window.clearTimeout(queued)
   queued = undefined
   binding = undefined
   offlineSlot = undefined
+}
+
+function holdRecovery(message: string): null {
+  suspendProgressSync()
   notice(message)
   return null
 }
 
 export function bindProgress(j: ClaimSave, auth: Auth, firstClaim = false) {
+  try { return loadVerifiedProgress(j, auth, firstClaim) }
+  catch { return holdRecovery('This browser could not open your account storage. Check browser storage settings and sign in again. No cloud changes were made.') }
+}
+
+function loadVerifiedProgress(j: ClaimSave, auth: Auth, firstClaim = false) {
   if (!j.userId || !j.username || !validRevision(j.saveRevision) ||
       (j.saveRevision !== null ? !isSave(j.save) : j.save != null) ||
-      (!auth.token && !auth.near)) return null
+      (!auth.token && !auth.near)) return holdRecovery('Could not verify your saved progress. Sign in again. Your save was not changed.')
 
   const slot = accountSlot(j.userId), local = get(slot), meta = readMeta(slot)
   const cloud = isSave(j.save) ? j.save : null
@@ -90,7 +102,9 @@ export function bindProgress(j: ClaimSave, auth: Auth, firstClaim = false) {
   // interrupted setup resumes only with its own matching local slot and null base.
   firstClaim = firstClaim && j.created === true && !cloud
   if (!cloud && !(firstClaim && !local && !meta) && !(ownLocal && meta?.revision === null)) {
-    return holdRecovery('Your Game ID exists, but its saved progress is not available here. Open the original browser and sync there, then sign in here again. No new avatar was created.')
+    return holdRecovery(ownLocal
+      ? 'Your Game ID exists and this browser has an earlier copy, but no verified cloud save was returned. Keep this browser’s data. No new avatar was created.'
+      : 'Your Game ID exists, but its saved progress is not available here. Keep the original browser’s data and retry when the account save is available. No new avatar was created.')
   }
   if (cloud && cloud.username && cloud.username !== j.username) {
     return holdRecovery('This save does not match your Game ID. Sign in again. No changes were made.')
@@ -119,6 +133,7 @@ export function bindProgress(j: ClaimSave, auth: Auth, firstClaim = false) {
   applyExtras(keepLocal ? undefined : j.save, j.userId, firstClaim && !priorUser)
   if (!(next.slot === slotKey() && isAccountBound())) return null
   binding = next
+  if (!isCurrent(next)) return holdRecovery('Could not verify ownership of this browser’s save. Sign in again. No cloud changes were made.')
   if (cloud && !keepLocal) next.baseline = fingerprint(snapshot())
   offlineSlot = undefined
   try { localStorage.removeItem(next.slot + '.offline') } catch { /* private */ }
@@ -170,8 +185,9 @@ export async function syncAccountProgress(force = false, keepalive = false): Pro
     return ok && isCurrent(s) && s.dirty ? syncAccountProgress(false, keepalive) : ok
   }
   if (!s.dirty && !force) return true
-  markOwner(s.uid)
-  const save = snapshot(), changes = s.changes, sent = fingerprint(save)
+  let save: ReturnType<typeof snapshot>
+  try { save = snapshot() } catch { return false } // Never upload incomplete data when browser storage cannot be read.
+  const changes = s.changes, sent = fingerprint(save)
   if (s.baseline === sent && !s.dirty) return true
   const body = JSON.stringify({ save, expectedRevision: s.revision, ...(s.auth.near ? { near: s.auth.near } : {}) })
   if (keepalive && new TextEncoder().encode(body).length > 64_000) return false
@@ -228,6 +244,7 @@ function install() {
   installed = true
   onActivity(() => queueProgress())
   window.addEventListener('gd:avatar-edited', () => queueProgress())
+  window.addEventListener('gd:homes-changed', () => queueProgress())
   window.addEventListener('gd:body-edited', () => queueProgress(true))
   window.addEventListener('online', () => void syncAccountProgress())
   window.addEventListener('pagehide', () => void syncAccountProgress(false, true))

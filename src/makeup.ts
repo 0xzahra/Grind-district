@@ -18,7 +18,7 @@ const write = (s: Store) => { try { localStorage.setItem(KEY, JSON.stringify(s))
 export const kitOwned = () => read().owned
 /** The makeup to paint on your figure (nothing until the kit is bought). */
 export function makeup(): Makeup | undefined { const s = read(); return s.owned ? s.m : undefined }
-export function setMakeup(p: Partial<Makeup>): void { const s = read(); s.m = { ...s.m, ...p }; write(s) }
+export function setMakeup(p: Partial<Makeup>): void { const s = read(); s.m = { ...s.m, ...p }; write(s); window.dispatchEvent(new Event('gd:avatar-edited')) }
 export function buyKit(): { ok: boolean; message: string } {
   if (kitOwned()) return { ok: true, message: 'The kit is yours.' }
   const r = buyWant('Makeup kit', KIT_USD)

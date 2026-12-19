@@ -17,14 +17,18 @@ const MAKEUP = 'gd.makeup.v1'
 const WARDROBE = 'gd.wardrobe.v1'
 const OWNER = 'gd.extras.owner'
 type Obj = Record<string, unknown>
-export type Extras = { v: 1; at: number; needs?: Obj; pass?: Obj; career?: Obj; makeup?: Obj; wardrobe?: Obj; morph?: Obj; homes?: Obj; ref?: Obj }
+export type Extras = { v: 1; at: number; needs?: Obj; pass?: Obj; career?: Obj; makeup?: Obj; wardrobe?: Obj; morph?: Obj; homes?: Obj; ref?: Obj; lookTint?: string | null; wornGadgets?: string[] }
 
 const get = (k: string): Obj | undefined => { try { const v = JSON.parse(localStorage.getItem(k) ?? 'null') as unknown; return v && typeof v === 'object' && !Array.isArray(v) ? (v as Obj) : undefined } catch { return undefined } }
-const put = (k: string, v: Obj) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch { /* private mode */ } }
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0)
 const strs = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [])
 const union = (a: unknown, b: unknown) => [...new Set([...strs(a), ...strs(b)])]
 const obj = (v: unknown): Obj | undefined => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Obj) : undefined)
+
+// Only explicitly identified nonfinancial wardrobe preferences may leave this browser.
+const wearIds = new Set(['camglasses', 'watch', 'earbuds', 'vrset'])
+const safeLook = (v: unknown) => typeof v === 'string' && /^[a-z0-9-]{1,64}$/.test(v) ? v : null
+const wearList = (v: unknown) => Array.from(new Set(strs(v).filter(id => wearIds.has(id))))
 
 /** The stores to send with the save. The city feed is left out (it is large and rebuilds itself). */
 export function collectExtras(): Extras {
@@ -38,6 +42,9 @@ export function collectExtras(): Extras {
   if (hasLocalMorph()) out.morph = getMorph()
   const homes = get(`${slot}.homes`); if (homes) out.homes = homes
   const ref = get(`${slot}.ref`); if (ref) out.ref = ref
+  out.lookTint = safeLook(localStorage.getItem('gd.lookTint'))
+  const rawWear = localStorage.getItem('gd.wear.gadgets')
+  try { out.wornGadgets = wearList(JSON.parse(rawWear ?? '[]')) } catch { /* malformed optional preference */ }
   return out
 }
 
@@ -45,12 +52,11 @@ export function collectExtras(): Extras {
 export function applyExtras(serverSave: unknown, userId: string, fromGuest = false): boolean {
   const x = obj(obj(serverSave)?.extras)
   const slot = slotKey()
-  let owner: string | null = null
-  try { owner = localStorage.getItem(OWNER) } catch { /* private mode */ }
+  const owner = localStorage.getItem(OWNER) // A denied read is not an unowned or guest store.
   // Another account's wardrobe and kit are on this device: start from this account's own, not a mix.
   const foreign = owner !== userId && !(owner === null && fromGuest)
   let changed = false
-  const set = (k: string, v: Obj) => { const was = localStorage.getItem(k); const now = JSON.stringify(v); if (was !== now) { put(k, v); changed = true } }
+  const set = (k: string, v: Obj) => { const was = localStorage.getItem(k); const now = JSON.stringify(v); if (was !== now) { localStorage.setItem(k, now); changed = true } }
 
   if (x) {
     const sNeeds = obj(x.needs), lNeeds = get(`${slot}.needs`)
@@ -79,7 +85,14 @@ export function applyExtras(serverSave: unknown, userId: string, fromGuest = fal
       const sl = obj(sHomes.luxe) ?? {}, ll = obj(lHomes?.luxe) ?? {}
       const luxe: Obj = {}
       for (const k of new Set([...Object.keys(sl), ...Object.keys(ll)])) luxe[k] = union(ll[k], sl[k])
+      const sf = obj(sHomes.furn) ?? {}, lf = obj(lHomes?.furn) ?? {}
+      const furn: Obj = {}
+      for (const k of new Set([...Object.keys(sf), ...Object.keys(lf)])) furn[k] = union(lf[k], sf[k])
       set(`${slot}.homes`, {
+        floors: union(lHomes?.floors, sHomes.floors), finishes: union(lHomes?.finishes, sHomes.finishes),
+        roofs: union(lHomes?.roofs, sHomes.roofs), furn,
+        floor: { ...obj(lHomes?.floor), ...obj(sHomes.floor) }, lamp: { ...obj(lHomes?.lamp), ...obj(sHomes.lamp) },
+        tint: { ...obj(lHomes?.tint), ...obj(sHomes.tint) }, out: { ...obj(lHomes?.out), ...obj(sHomes.out) },
         owned: union(lHomes?.owned, sHomes.owned), styles: union(lHomes?.styles, sHomes.styles),
         style: { ...(obj(sHomes.style) ?? {}), ...(obj(lHomes?.style) ?? {}) }, luxe,
         layout: { ...(obj(sHomes.layout) ?? {}), ...(obj(lHomes?.layout) ?? {}) },
@@ -110,14 +123,14 @@ export function applyExtras(serverSave: unknown, userId: string, fromGuest = fal
     set(WARDROBE, { owned: union(lWard?.owned, sWard?.owned), worn: { ...worn, acc: strs(worn.acc) } })
   }
 
-  try { localStorage.setItem(OWNER, userId) } catch { /* private mode */ }
+  if (foreign || (x && 'lookTint' in x)) {
+    const tint = safeLook(x?.lookTint)
+    if (tint) localStorage.setItem('gd.lookTint', tint)
+    else localStorage.removeItem('gd.lookTint')
+  }
+  if (foreign || (x && 'wornGadgets' in x)) localStorage.setItem('gd.wear.gadgets', JSON.stringify(wearList(x?.wornGadgets)))
+  localStorage.setItem(OWNER, userId)
   // Modules that keep these stores in memory read them again.
   if (changed) window.dispatchEvent(new Event('gd:extras-applied'))
   return changed
-}
-
-/** Remember which account the device-wide stores belong to (called with each upload). */
-export function markOwner(userId: string | null): void {
-  if (!userId) return
-  try { if (!localStorage.getItem(OWNER)) localStorage.setItem(OWNER, userId) } catch { /* private mode */ }
 }

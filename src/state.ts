@@ -441,6 +441,7 @@ export function setName(name: string): { ok: true } | { ok: false; error: string
   save.name = display
   persist()
   emit()
+  window.dispatchEvent(new Event('gd:avatar-edited'))
   return { ok: true }
 }
 
@@ -531,6 +532,7 @@ export function setMask(mask: MaskId): void {
   save.mask = mask
   persist()
   emit()
+  window.dispatchEvent(new Event('gd:avatar-edited'))
 }
 
 export function buyDrone(id: DroneId): { ok: boolean; message: string } {
@@ -577,6 +579,7 @@ export function setTint(tint: number): void {
   save.tint = tint
   persist()
   emit()
+  window.dispatchEvent(new Event('gd:avatar-edited'))
 }
 
 export function setTime(time: Save['timeOfDay']): void {

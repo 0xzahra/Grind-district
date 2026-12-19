@@ -1,4 +1,4 @@
-import { bindProgress, finishAvatar, hasCachedProgress, isProgressReady, observeOfflineProgress, progressNotice, recoveryCopy, syncAccountProgress, type ClaimSave } from './accountProgress.ts'
+import { bindProgress, finishAvatar, hasCachedProgress, isProgressReady, observeOfflineProgress, progressNotice, recoveryCopy, suspendProgressSync, syncAccountProgress, type ClaimSave } from './accountProgress.ts'
 import { track, flushTracking } from './track.ts'
 // Privy sign-in (Google, X, email) when the Privy app has them on, plus Continue with NEAR (NEP-413 signed login).
 // Lazy-loaded. Without VITE_PRIVY_APP_ID the Privy methods are hidden. The NEAR button is off while NEAR_ENABLED is false. Guest play is gated off.
@@ -29,6 +29,7 @@ async function client() {
 type Social = 'google' | 'twitter'
 const SOCIAL_LABEL: Record<Social, string> = { google: 'Google', twitter: 'X' }
 const OAUTH_KEY = 'gd.oauth.provider'
+const OAUTH_MODE = 'gd.oauth.mode'
 /** Privy: create an embedded Ethereum wallet on login for users who have none. */
 const WALLET_ON_LOGIN = { embedded: { ethereum: { createOnLogin: 'users-without-wallets' as const } } }
 const NEAR_RECIPIENT = 'grinddistrict.vercel.app'
@@ -120,13 +121,19 @@ export async function resumeOAuth(): Promise<void> {
   if (!APP_ID || !code || !state) return
   history.replaceState(null, '', location.pathname)
   let provider: Social = 'google'
-  try { if (sessionStorage.getItem(OAUTH_KEY) === 'twitter') provider = 'twitter'; sessionStorage.removeItem(OAUTH_KEY) } catch { /* private mode */ }
+  let mode: LoginMode = 'signin'
+  try {
+    if (sessionStorage.getItem(OAUTH_KEY) === 'twitter') provider = 'twitter'
+    mode = sessionStorage.getItem(OAUTH_MODE) === 'signup' ? 'signup' : 'signin'
+    sessionStorage.removeItem(OAUTH_KEY)
+    sessionStorage.removeItem(OAUTH_MODE)
+  } catch { mode = 'signin' } // Never infer sign-up from a draft if the redirect intent is unreadable.
   try {
     const privy = await client()
     await privy.auth.oauth.loginWithCode(code, state, provider, undefined, undefined, WALLET_ON_LOGIN)
-    openLogin()
+    openLogin('', mode)
   } catch (e) {
-    openLogin(`${SOCIAL_LABEL[provider]} sign-in did not complete: ${(e as Error).message || 'unknown error'}. Try again or use another option.`)
+    openLogin(`${SOCIAL_LABEL[provider]} sign-in did not complete: ${(e as Error).message || 'unknown error'}. Try again or use another option.`, mode)
   }
 }
 
@@ -205,7 +212,7 @@ export function openLogin(notice = '', mode: LoginMode = 'signin'): void {
     if (closed) return
     closed = true
     try { mo.disconnect() } catch { /* already gone */ }
-    try { sessionStorage.removeItem(OAUTH_KEY) } catch { /* private mode */ }
+    try { sessionStorage.removeItem(OAUTH_KEY); sessionStorage.removeItem(OAUTH_MODE) } catch { /* private mode */ }
     // Cancel in-flight NEAR wallet UI if the connector exposes disconnect.
     try { void nearConnector?.disconnect?.() } catch { /* ignore */ }
     nearConnector = null
@@ -245,7 +252,7 @@ export function openLogin(notice = '', mode: LoginMode = 'signin'): void {
   const msg = el('p', notice, 'muted')
 
   const bind = async (token: string | null, j: ClaimSave, nearProof?: unknown, opts?: { firstClaim?: boolean }) => {
-    if (closed || !j.userId || !j.username) return false
+    if (closed || !dlg.isConnected || !j.userId || !j.username) return false
     const result = bindProgress(j, { token, near: nearProof, refresh: accessToken }, !!opts?.firstClaim)
     if (!result) {
       body.replaceChildren(el('p', progressNotice() || 'Could not safely load your account save. Close this card and try signing in again.', 'muted'))
@@ -372,23 +379,42 @@ export function openLogin(notice = '', mode: LoginMode = 'signin'): void {
     void userId
   }
 
+  // A new provider identity is not proof the returning player's account is new.
+  // Sign-in never consumes a stale sign-up draft or opens the avatar creator.
+  const identityNotFound = (leave?: () => Promise<unknown>) => {
+    const again = el('button', 'Choose another sign-in', 'glass-btn primary')
+    again.type = 'button'
+    again.onclick = async () => {
+      if (closed) return
+      again.disabled = true
+      try { await leave?.() } catch {
+        again.disabled = false
+        again.textContent = 'Could not switch sign-in. Try again.'
+        return
+      }
+      if (!closed) { dismiss(); openLogin('', 'signin') }
+    }
+    body.replaceChildren(el('p', 'No existing Game ID is linked to this sign-in. Choose the same email, social account or wallet you used before. Your previous save has not been changed.', 'muted'), again)
+  }
+
   const afterLogin = async (privy: Awaited<ReturnType<typeof client>>) => {
     if (closed) return
     const token = await privy.getAccessToken()
     if (closed) return
     if (!token) { msg.textContent = 'Sign in failed'; return }
-    // Google / X / email players get a Privy embedded EVM wallet (Base) if they have none (in the background).
-    void ensureEmbeddedWallet(privy as unknown as Parameters<typeof ensureEmbeddedWallet>[0])
+    suspendProgressSync() // A different credential may have been selected. Keep prior local data, disarm its pending writer.
     body.replaceChildren(el('p', 'Signing you in…', 'muted'))
     const r = await fetch('/api/claim-username', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` }, body: '{}' }).catch(() => null)
     const j = r ? (await r.json().catch(() => ({}))) as ClaimSave & { error?: string } : {}
+    if (closed || !dlg.isConnected) return
     if (!r || !r.ok) { body.replaceChildren(el('p', (j as { error?: string }).error ?? 'Could not reach the server. Try again.', 'muted')); return }
     if (!j.username) {
       if (j.username !== null || !j.userId) {
         body.replaceChildren(el('p', 'Could not verify this Game ID. Close this card and sign in again. Your save was not changed.', 'muted'))
         return
       }
-      localStorage.removeItem(CLAIMED_KEY)
+      if (mode !== 'signup') { identityNotFound(() => privy.auth.logout()); return }
+      void ensureEmbeddedWallet(privy as unknown as Parameters<typeof ensureEmbeddedWallet>[0])
       const draft = readDraft()
       if (draft && USERNAME.test(draft)) {
         body.replaceChildren(el('p', `Claiming @${draft}…`, 'muted'))
@@ -399,13 +425,15 @@ export function openLogin(notice = '', mode: LoginMode = 'signin'): void {
       void pickUsername({ token }, j.userId!)
       return
     }
-    await bind(token, j)
+    if (await bind(token, j)) void ensureEmbeddedWallet(privy as unknown as Parameters<typeof ensureEmbeddedWallet>[0])
   }
 
   const afterNearLogin = async (proof: Record<string, unknown>) => {
+    suspendProgressSync()
     body.replaceChildren(el('p', 'Signing you in with NEAR…', 'muted'))
     const r = await fetch('/api/claim-username', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ near: proof }) }).catch(() => null)
     const j = r ? (await r.json().catch(() => ({}))) as ClaimSave & { error?: string; nearSession?: { token?: string }; dmSession?: { token?: string; exp?: number } } : {}
+    if (closed || !dlg.isConnected) return
     if (!r || !r.ok || !j.nearSession?.token) { warmNearChallenge(); body.replaceChildren(el('p', (j as { error?: string }).error ?? 'Could not reach the server. Try again.', 'muted'), nearButton()); return }
     // The signed message is single-use: everything after this uses the game session it was swapped for.
     const auth = { session: j.nearSession.token }
@@ -416,7 +444,7 @@ export function openLogin(notice = '', mode: LoginMode = 'signin'): void {
         body.replaceChildren(el('p', 'Could not verify this Game ID. Close this card and sign in again. Your save was not changed.', 'muted'))
         return
       }
-      localStorage.removeItem(CLAIMED_KEY)
+      if (mode !== 'signup') { identityNotFound(() => nearConnector?.disconnect?.() ?? Promise.resolve()); return }
       const draft = readDraft()
       if (draft && USERNAME.test(draft)) {
         body.replaceChildren(el('p', `Claiming @${draft}…`, 'muted'))
@@ -442,7 +470,7 @@ export function openLogin(notice = '', mode: LoginMode = 'signin'): void {
         if (closed) return
         const { url } = await privy.auth.oauth.generateURL(provider, location.origin + location.pathname)
         if (closed) return
-        try { sessionStorage.setItem(OAUTH_KEY, provider) } catch { /* private mode */ }
+        try { sessionStorage.setItem(OAUTH_KEY, provider); sessionStorage.setItem(OAUTH_MODE, mode) } catch { /* private mode */ }
         location.assign(url)
       } catch (e) {
         if (closed) return
