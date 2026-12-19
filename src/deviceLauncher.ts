@@ -281,8 +281,8 @@ function showDevice(layout: Device, beforeLaunch?: () => void) {
 }
 
 export function mountDeviceLaunchers(closeShop: () => void) {
-  const heading = document.querySelector('#nav .cc-heading')
-  if (heading && !document.querySelector('.gd-device-row')) {
+  const essentials = document.querySelector('#nav .cc-quad')
+  if (essentials && !document.querySelector('.gd-device-row')) {
     const row = node('div', 'gd-device-row')
     row.onclick = event => event.stopPropagation()
     row.onkeydown = event => { if (event.key !== 'Escape') event.stopPropagation() }
@@ -310,7 +310,7 @@ export function mountDeviceLaunchers(closeShop: () => void) {
         ;(same ?? row.querySelector('button') ?? document.getElementById('rail-toggle'))?.focus()
       }
     }
-    paint(); heading.after(row)
+    paint(); essentials.after(row)
     subscribe(paint)
     window.addEventListener('gd:lang', paint)
   }

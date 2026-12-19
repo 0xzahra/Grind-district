@@ -3,7 +3,7 @@
 const actions = {
   'tool:chart-lab': 'Open Chart Lab',
   'profile:cards': 'Open My cards',
-  'profile:daybook': 'Open Daybook',
+  'profile:daybook': 'Open diary',
   'panel:about': 'Open About the city',
   'panel:boutique': 'Open Boutique',
   'panel:bounty': 'Open Bounty board',

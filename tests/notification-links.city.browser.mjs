@@ -42,7 +42,7 @@ try {
       {id:'outside',title:'A local-only note',body:'The supplied destination is not an in-game action.',go:'https://example.invalid/',at,read:false},
       {id:'private-owned',title:'Current guest-only note',body:'Do not show under a different login.',at,read:false},
     ]
-    if(daybook)personal.splice(0,0,{id:'new-daybook',title:'Your private Daybook',body:'Open your own saved activity.',go:'profile:daybook',at,read:false})
+    if(daybook)personal.splice(0,0,{id:'new-daybook',title:'Your private diary',body:'Open your own saved activity.',go:'profile:daybook',at,read:false})
     localStorage.setItem('gd.notes.v1',JSON.stringify(legacy))
     localStorage.setItem('gd.save.v1.guest-note-route-check.notifications.v2',JSON.stringify(personal))
     for(const n of [chart,cards,generic])localStorage.setItem('gd.note.once.'+n.release,'1')
@@ -68,7 +68,7 @@ try {
   const cardsButton=sheet.getByRole('button',{name:'Find your pictures in My cards Open My cards',exact:true})
   const generic=sheet.getByRole('button',{name:'A tidier city stats card Read update',exact:true})
   const outside=sheet.getByRole('button',{name:'A local-only note Read notification',exact:true})
-  const book=sheet.getByRole('button',{name:'Your private Daybook Open Daybook',exact:true})
+  const book=sheet.getByRole('button',{name:'Your private diary Open diary',exact:true})
   const initial=page.url()
   const header=await sheet.locator('#cc-sheet-title').evaluate(e=>({visible:e.scrollWidth<=e.clientWidth,text:e.textContent,focus:document.activeElement===e}))
   assert.deepEqual(header,{visible:true,text:'Notifications',focus:true})

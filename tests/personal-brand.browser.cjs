@@ -9,7 +9,7 @@ const delay=ms=>new Promise(r=>setTimeout(r,ms))
  try{
  for(let i=0;i<30;i++){if(await new Promise(r=>{http.get(origin+'/marketing.html',s=>{s.resume();r(s.statusCode===200)}).on('error',()=>r(false))}))break;await delay(200)}
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader','--mute-audio']})
- for(const [entry,width,height] of [['marketing',390,844],['playground',1280,800]]){
+ for(const [entry,width,height] of [['marketing',390,844],['playground',320,740],['playground',390,844],['playground',1280,800]]){
  const ctx=await browser.newContext({viewport:{width,height},serviceWorkers:'block',reducedMotion:'reduce'})
  let draftSent=false;await ctx.route('**/*',r=>{const req=r.request(),u=new URL(req.url())
  if(/campus_rota|practice[ +%20]+rota/i.test(u.href+' '+(req.postData()||'')))draftSent=true
@@ -42,6 +42,24 @@ const delay=ms=>new Promise(r=>setTimeout(r,ms))
   await format.selectOption(kind);assert.match(await d.locator('#gd-brand-format-hint').innerText(),hint)
   assert.equal(await draft.inputValue(),'Here is a practice rota.')
  }
+ // Exact before/current text, including whitespace and literal HTML; no rewriting.
+ const preview=d.locator('.gd-brand-panes figure').last().locator('p')
+ const first=d.locator('.gd-brand-panes figure').first()
+ const original='  First  line.\n\n\nTry <em>this</em>. '
+ await draft.fill(original)
+ assert.equal(await preview.textContent(),original);assert.equal(await preview.locator('em').count(),0)
+ assert.equal(await preview.evaluate(el=>getComputedStyle(el).whiteSpace),'pre-wrap')
+ await b('Keep first draft').click()
+ assert.equal(await first.locator('p').textContent(),original)
+ assert(await d.getByText('Both versions match.').isVisible())
+ await draft.fill('Here is a practice rota.');await channel.selectOption('X')
+ assert.equal(await first.locator('p').textContent(),original)
+ assert.equal(await preview.textContent(),'Here is a practice rota.')
+ assert(await d.getByText('Current draft changed.').isVisible())
+ await b('Edit profile').click();await b('Try it on a platform').click()
+ assert.equal(await first.locator('p').textContent(),original);assert.equal(await draft.inputValue(),'Here is a practice rota.')
+ await b('Clear comparison').click();assert.equal(await first.isVisible(),false)
+ assert.equal(await draft.inputValue(),'Here is a practice rota.')
  await d.getByText('See a first draft and an edit').click()
  assert(await d.getByText('EDITED VERSION',{exact:true}).isVisible())
  assert(await d.getByText(/not how the post was written/).isVisible())
@@ -58,7 +76,7 @@ const delay=ms=>new Promise(r=>setTimeout(r,ms))
  const leaked=await p.evaluate(()=>[...Object.keys(localStorage),...Object.values(localStorage)].some(s=>s.includes('practice rota')||s.includes('campus_rota')));assert.equal(leaked,false);assert.equal(draftSent,false)
  await b('Close').click();await d.waitFor({state:'detached'});await p.waitForFunction(()=>document.activeElement?.classList.contains('gd-brand-entry'),undefined,{timeout:2500}).catch(async e=>{console.error('Focus:',entry,await p.evaluate(()=>document.activeElement?.outerHTML.slice(0,400)));throw e})
  await enter.click();await b(/I help campus clubs/).click();await b('Draft my profile').click();assert.equal(await d.getByLabel('Who do you help?').inputValue(),'')
- console.log('PASS',entry,width,height,'7 platforms, five formats, formatting feedback, no stored draft, close/return focus, no overflow')
+ console.log('PASS',entry,width,height,'7 platforms, five formats, exact Before/Current, private reset, feedback, focus, no overflow')
  await ctx.close()
  }
  }finally{if(browser)await browser.close();server?.kill()}

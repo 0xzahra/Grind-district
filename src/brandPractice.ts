@@ -1,6 +1,7 @@
 import { coachBar } from './coachBar.ts'
 import { cleanUsername } from '../api/_username.ts'
 import { POST_FORMATS, postFormatIssue, type PostFormat } from './brandPostFormats.ts'
+import { draftReview } from './brandDraftReview.ts'
 import './brandPractice.css'
 
 const channels = {
@@ -107,13 +108,10 @@ export function openBrandDesk(opener: HTMLButtonElement) {
         node('p','I split the rota by day and put the sign-up link under each one. Try it for your next event.'),
         node('p','If you start with AI, check the details and rewrite the post with a real example you are allowed to share. This practice checks formatting, not how the post was written.'))
       body.append(formatHint,sample)
-      const editor=field('Draft the post in your own words',copy,POST_FORMATS[postFormat].shape,true,v=>{copy=v;editor.removeAttribute('aria-invalid')},800)
+      const review=draftReview(copy,baseline,v=>{baseline=v})
+      const editor=field('Draft the post in your own words',copy,POST_FORMATS[postFormat].shape,true,v=>{copy=v;review.update(v);editor.removeAttribute('aria-invalid')},800)
       editor.setAttribute('aria-describedby',formatHint.id)
-      const compare=node('details')
-      compare.append(node('summary','Try a second draft'))
-      const first=node('p',baseline || 'Keep a first version here while you try a different opening. Both clear on close.');first.style.whiteSpace='pre-wrap';first.translate=false
-      compare.append(first,button('Keep current draft for comparison',()=>{if(!copy.trim()){say('Write a first draft before comparing.');return};baseline=copy;first.textContent=baseline;say('Change one thing in the editor. Which version makes the next step clearer?')}))
-      body.append(compare)
+      body.append(review.element)
       picker('Choose the result you would measure',['Choose a measure','Follower count','Relevant enquiries or sales'],metric||'Choose a measure',v=>metric=v)
       nav.append(button('Edit profile',()=>nextStep(1)),button('Review my draft',()=>{
         const issue=postFormatIssue(copy)

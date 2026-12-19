@@ -43,7 +43,7 @@ const mo = await import(process.cwd() + '/src/morph.ts')
 const logic = await import(process.cwd() + '/src/logic.ts')
 
 st.loadSave('low')
-const first = bindProgress({ ...alpha, saveRevision: null }, { token: 'local-fixture-a' }, true)
+const first = bindProgress({ ...alpha, created: true, saveRevision: null }, { token: 'local-fixture-a' }, true)
 assert.equal(first?.needsAvatar, true)
 assert.equal(isProgressReady(), false)
 assert.equal(await syncAccountProgress(true), false)
@@ -132,5 +132,56 @@ assert.equal(st.getSave().body, 'player')
 assert.equal(mo.getMorph().hair, null)
 checked++
 
+// A verified existing username on a fresh browser is not evidence of new account creation.
+device = new Map()
+st.loadSave('low')
+const guestBefore = JSON.stringify([...device])
+const writesBefore = puts
+assert.equal(bindProgress({ ...alpha, saveRevision: null }, {token:'local-fixture-a'}, true), null)
+assert.equal(JSON.stringify([...device]), guestBefore)
+assert.equal(await syncAccountProgress(true), false)
+assert.equal(puts,writesBefore)
+assert.match(progressNotice(), /original browser/)
+checked++
+
+// Interrupted first setup can resume on its original browser, not a sibling's.
+assert.equal(bindProgress({ ...alpha, created:true, saveRevision:null }, {token:'local-fixture-a'}, true)?.needsAvatar,true)
+assert.equal(bindProgress({ ...alpha, saveRevision:null }, {token:'local-fixture-a'})?.needsAvatar,true)
+assert.equal(hasCachedProgress(alpha.userId),false,'unfinished setup is not a completed offline save')
+device.set(slot+'.cloud', JSON.stringify({revision:'previous',ready:true,dirty:true}))
+const accountBefore = device.get(slot)
+assert.equal(bindProgress({ ...alpha, saveRevision:null }, {token:'local-fixture-a'}),null)
+assert.equal(device.get(slot),accountBefore)
+assert.equal(hasCachedProgress(alpha.userId),true)
+device.set('gd.privy.username',beta.username)
+assert.equal(hasCachedProgress(alpha.userId),false,'mismatched cached handle')
+device.set('gd.privy.userId',beta.userId)
+assert.equal(hasCachedProgress(alpha.userId),false,'another identity owns the active browser')
+assert.equal(bindProgress({ ...beta, saveRevision:'new',save:saved },{token:'local-fixture-b'}),null)
+assert.equal(puts,writesBefore)
+checked++
+// Exercise the same preflight as Continue. A rejected credential/another identity
+// may not use the last player's cached avatar. Only loss of service can use an own ready cache.
+const {prepareAccountProgress} = await import(process.cwd() + '/src/login.ts')
+device.set('gd.privy.userId',alpha.userId)
+device.set('gd.privy.username',alpha.username)
+const token = async () => 'synthetic-owner-token'
+const getResponse = (status:number,body:object) => {
+  globalThis.fetch = async (input,init) => {
+    assert.equal(input, '/api/claim-username')
+    assert.equal(new Headers(init?.headers).get('authorization'),'Bearer synthetic-owner-token')
+    return Response.json(body,{status})
+  }
+}
+getResponse(200,{...beta,save:b,saveRevision:'fixture-b'})
+assert.equal(await prepareAccountProgress(token),'verify')
+getResponse(403,{error:'sign in again'})
+assert.equal(await prepareAccountProgress(token),'verify')
+getResponse(200,{...alpha,save:null,saveRevision:null})
+assert.equal(await prepareAccountProgress(token),'verify')
+getResponse(503,{error:'unavailable'})
+assert.equal(await prepareAccountProgress(token),'local')
+assert.equal(await syncAccountProgress(true),false)
+checked++
 console.log('PASS', checked, 'account avatar and progress, fresh browser, no default upload, local recovery, conflict, tab ownership')
 process.exit(0)

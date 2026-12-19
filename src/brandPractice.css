@@ -26,3 +26,12 @@
 .gd-brand-sample summary{cursor:pointer;min-height:32px;align-content:center}
 .gd-brand-sample small{display:block;margin-top:10px}
 .gd-brand-desk .gd-brand-sample p+p{margin-top:8px}
+
+.gd-brand-review { min-width:0; display:flex; flex-wrap:wrap; align-items:center; gap:8px }
+.gd-brand-review h4,.gd-brand-review > p,.gd-brand-panes { width:100%; margin:0 }
+.gd-brand-panes { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap:8px; min-width:0 }
+.gd-brand-panes figure { min-width:0; margin:0; padding:10px 12px; background:#0d1913; border:1px solid #557264; border-radius:10px }
+.gd-brand-panes figcaption { font-size:12px; font-weight:700; color:var(--brand-accent); margin-bottom:4px }
+.gd-brand-panes figure p { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.45 }
+.gd-brand-revision-status { color:#d1ddd5; font-size:13px }
+.gd-brand-review [hidden] { display:none!important }

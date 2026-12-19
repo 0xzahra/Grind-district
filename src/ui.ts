@@ -641,8 +641,10 @@ export function mountUi(
     const journalOwner = currentJournalPlayer(), journalRevision = journalResetStamp(journalOwner)
     const ownJournal = () => !!journalOwner && currentJournalPlayer() === journalOwner && getSave() === save && journalResetStamp(journalOwner) === journalRevision
     const dayCard = document.createElement('div')
-    const openDayCard = button('Preview my Daybook card', 'primary', () => {
-      if (!ownJournal() || openDayCard.getAttribute('aria-busy') === 'true') return
+    const openDayCard = button('Avatar card', 'ghost', () => {
+      if (!ownJournal()) return
+      selectCard('avatar')
+      if (dayCard.childElementCount || openDayCard.getAttribute('aria-busy') === 'true') return
       openDayCard.setAttribute('aria-busy', 'true')
       personaNote('journal')
       void import('./daybookCard.ts').then(({daybookCardNodes}) => {
@@ -650,19 +652,19 @@ export function mountUi(
           const capture = () => ownJournal() && cityJournalOwner === currentJournalPlayer() ? hooks.portrait?.(0, undefined, true) ?? null : null
           const card = daybookCardNodes({button}, capture, toast, ownJournal)
           dayCard.replaceChildren(card.box)
-          card.box.querySelector('button')?.focus({preventScroll:true})
           card.preview()
         }
-      }).catch(() => { if (ownJournal()) toast('Could not open the Daybook just now.') })
+      }).catch(() => { if (ownJournal()) toast('Could not preview the avatar card. Try again.') })
         .finally(() => openDayCard.removeAttribute('aria-busy'))
     })
     if (!journalOwner) openDayCard.disabled = true
-    dayCard.append(para('One picture with your avatar and what you did today.', 'muted'), openDayCard)
+    dayCard.hidden = true; dayCard.id = 'profile-avatar-card-preview'
     const journalSlot = document.createElement('div'); journalSlot.className = 'journal-slot'
     const journalStatus = para('', 'muted'); journalStatus.setAttribute('role', 'status')
-    const openJournal = button('Share journal history', 'ghost', () => {
+    const openJournal = button('Activity card', 'ghost', () => {
       if (!ownJournal()) { journalStatus.textContent = 'Reopen your own profile to share journal history.'; return }
-      if (openJournal.getAttribute('aria-busy') === 'true') return
+      selectCard('activity')
+      if (journalSlot.querySelector('.journal') || openJournal.getAttribute('aria-busy') === 'true') return
       openJournal.setAttribute('aria-busy', 'true')
       void import('./journal.ts').then(({ journalNodes }) => {
         if (!journalSlot.isConnected) return
@@ -676,8 +678,19 @@ export function mountUi(
         .finally(() => openJournal.removeAttribute('aria-busy'))
     })
     if (!journalOwner) openJournal.disabled = true
-    journalSlot.append(openJournal, journalStatus)
-    cards.append(dayCard, journalSlot)
+    journalSlot.id = 'profile-activity-card-preview'; journalSlot.hidden = true
+    const cardPicker = document.createElement('div'); cardPicker.className = 'profile-card-picker'
+    cardPicker.setAttribute('role', 'group'); cardPicker.setAttribute('aria-label', 'Choose a card to preview')
+    for (const [trigger, panel] of [[openDayCard, dayCard], [openJournal, journalSlot]] as const) {
+      trigger.setAttribute('aria-pressed', 'false'); trigger.setAttribute('aria-controls', panel.id)
+    }
+    function selectCard(mode: 'avatar' | 'activity') {
+      const avatar = mode === 'avatar'
+      dayCard.hidden = !avatar; journalSlot.hidden = avatar
+      openDayCard.setAttribute('aria-pressed', String(avatar)); openJournal.setAttribute('aria-pressed', String(!avatar))
+    }
+    cardPicker.append(openDayCard, openJournal)
+    cards.append(para('Preview a card from today. Only you can see it unless you share.', 'muted'), cardPicker, dayCard, journalSlot, journalStatus)
     // Your Web3 persona with your birthday beside it: traits, best-fit roles and niche read from how you play
     // (persona.ts), then the birthday, the calendar and, just for fun, your star sign's reading.
     let persona: HTMLElement
@@ -695,7 +708,7 @@ export function mountUi(
     pouch.querySelector(':scope > h3')?.remove()
     pouch.classList.remove('glass')
     const daybookHost = document.createElement('div')
-    const daybook = profileDisclosure('daybook', 'Daybook', false, daybookHost)
+    const daybook = profileDisclosure('daybook', 'Diary', false, daybookHost)
     let daybookLoading = false
     const showDaybook = () => {
       if (!daybook.open || daybookLoading || getSave() !== save) return
@@ -704,7 +717,7 @@ export function mountUi(
         if (daybookHost.isConnected && getSave() === save) daybookHost.replaceChildren(daybookHistoryNodes(() => getSave() === save))
       }).catch(() => {
         daybookLoading = false
-        daybookHost.replaceChildren(para('Could not open Daybook. Close it and try again.', 'muted'))
+        daybookHost.replaceChildren(para('Could not open the diary. Close it and try again.', 'muted'))
       })
     }
     daybook.addEventListener('toggle', showDaybook)

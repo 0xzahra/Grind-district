@@ -1,7 +1,8 @@
 import { placeAt, NEARBY_RADIUS, ACTIVE_MS } from './_robotCity.js'
 import { createClient } from '@supabase/supabase-js'
-import { createHash, randomBytes } from 'node:crypto'
+import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { agentAccess, agentDatabase } from './_agentAccess.js'
+import { previewLabel, verifiedOwner, verifyPreviewOwner } from './_previewRobotIdentity.js'
 import { mcpHandler } from './_mcp.js'
 
 // AI agent API (one function, routed by ?op= via vercel.json rewrites). Service role stays server-side.
@@ -13,6 +14,19 @@ const PER_MIN = 30 // actions per agent per minute
 const EARN = 5 // in-game $ per earn call
 const EARN_GAP_S = 600 // one earn per 10 minutes
 const EARN_DAILY = 100
+// Private reads must not extend presence or modify a database row. Bound the
+// per-instance minute budget without keeping identity data past its window.
+const readBudget = new Map<string,{start:number,count:number}>()
+function allowRead(id: string, now: number) {
+  const current=readBudget.get(id)
+  if (current && now-current.start<60_000) {
+    if (current.count >= PER_MIN) return false
+    current.count++; return true
+  }
+  for (const [key,window] of readBudget) if (now-window.start>=60_000) readBudget.delete(key)
+  if (readBudget.size>=2048) return false
+  readBudget.set(id,{start:now,count:1}); return true
+}
 const LIMIT = 90 // city half-size
 const EVENTS = [
   { id: 'gn-plaza', title: 'GN at the Grind Ring', where: 'Plaza', when: 'Daily 08:00 UTC' },
@@ -62,7 +76,7 @@ async function agentIdAddress(name: string): Promise<string | false | null> {
 }
 const q = (r: Req, k: string) => { const v = r.query?.[k]; return Array.isArray(v) ? v[0] : v ?? '' }
 
-export default async function handler(req: Req, res: Res) {
+export const makeAgentHandler = (verifyOwner: typeof verifyPreviewOwner) => async function handler(req: Req, res: Res) {
   res.setHeader('cache-control', 'no-store')
   // The MCP server (/mcp): AIs use the city through tools, which call the operations below with the same rules.
   if (q(req, 'op') === 'mcp') {
@@ -82,10 +96,31 @@ export default async function handler(req: Req, res: Res) {
   const body = (typeof req.body === 'object' && req.body) || {}
   if (op === 'list') {
     const since = new Date(Date.now() - 5 * 60_000).toISOString()
-    const { data } = await db.from('agents').select('id,name,x,z').gte('last_seen', since).order('last_seen', { ascending: false }).limit(24)
-    return res.status(200).json({ agents: data ?? [] })
+    const { data, error } = await db.from('agents').select('id,name,x,z').gte('last_seen', since).order('last_seen', { ascending: false }).limit(24)
+    if (error) return res.status(503).json({ error: 'Robot positions unavailable.' })
+    return res.status(200).json({ agents: (data ?? []).map(row => agentAccess === 'isolated' ? { ...row, name: previewLabel(row.id) } : row) })
   }
 
+  if (agentAccess === 'isolated' && op === 'identify') return res.status(403).json({ error: 'Public identity lookups are off on test.' })
+  if (agentAccess === 'isolated' && op === 'register') {
+    if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' })
+    if (Object.keys(body).length) return res.status(400).json({ error: 'Use your signed-in test session, not an identity or claim code.' })
+    const header = req.headers.authorization
+    const proof = typeof header === 'string' && header.startsWith('Bearer ') ? header.slice(7) : ''
+    if (!proof || proof.length > 8192 || proof.startsWith('gda_')) return res.status(401).json({ error: 'Sign in with the test account first.' })
+    const ident = await verifyOwner(proof)
+    if (!verifiedOwner(ident)) return res.status(401).json({ error: 'The test account session could not be verified.' })
+    const forwarded = req.headers['x-forwarded-for']
+    const ip = sha(String(Array.isArray(forwarded) ? forwarded[0] : forwarded ?? '').split(',')[0] + '|grind-preview-robots')
+    const limit = await db.from('agents').select('id', { count: 'exact', head: true }).eq('ip_hash',ip).gte('created_at',new Date(Date.now()-3_600_000).toISOString())
+    if (limit.error || limit.count == null) return res.status(503).json({error:'Registration unavailable.'})
+    if (limit.count >= 3) return res.status(429).json({error:'Registration limit reached.'})
+    const id = randomUUID(), name = previewLabel(id), token = 'gda_' + randomBytes(24).toString('base64url')
+    const { data, error } = await db.from('agents').insert({ id, name, ident, ip_hash:ip, token_hash: sha(token), last_seen: new Date(0).toISOString() }).select('id').single()
+    if (error?.code === '23505') return res.status(409).json({ error: 'This account already has a test robot. Use the previously saved credential.' })
+    if (error || data?.id !== id) return res.status(503).json({ error: 'Registration was not confirmed.' })
+    return res.status(201).json({ label: name, token, identity: { type: 'verified_test_account' }, note: 'Shown once. Store only in your own secure connection settings.' })
+  }
   if (op === 'identify') {
     if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' })
     const email = normEmail(body.email)
@@ -168,19 +203,22 @@ export default async function handler(req: Req, res: Res) {
   if (!token) return res.status(401).json({ error: 'Authorization: Bearer <token> required' })
   const readOp = ['status','me','progress','nearby'].includes(op)
   if (!readOp && req.method !== 'POST') return res.status(405).json({ error: 'POST required for actions' })
-  const { data: me, error: lookupError } = await db.from('agents').select('id,name,balance,x,z,last_seen,window_start,window_count,last_earn_at,earned_day,earned_today').eq('token_hash', sha(token)).maybeSingle()
+  const { data: me, error: lookupError } = await db.from('agents').select('id,name,ident,balance,x,z,last_seen,window_start,window_count,last_earn_at,earned_day,earned_today').eq('token_hash', sha(token)).maybeSingle()
   if (lookupError) return res.status(503).json({ error: 'Could not read robot status.' })
-  if (!me) return res.status(401).json({ error: 'bad token' })
+  if (!me || (agentAccess === 'isolated' && !verifiedOwner(me.ident))) return res.status(401).json({ error: 'bad token' })
   const now = new Date()
+  if (readOp && !allowRead(me.id,now.getTime())) return res.status(429).json({error:'Read limit reached, try again in a minute.'})
   const fresh = now.getTime() - new Date(me.window_start).getTime() > 60_000
-  if (!fresh && me.window_count >= PER_MIN) return res.status(429).json({ error: `rate limit ${PER_MIN}/min` })
+  if (!readOp && !fresh && me.window_count >= PER_MIN) return res.status(429).json({ error: `rate limit ${PER_MIN}/min` })
   const patch: Record<string, unknown> = { ...(readOp ? {} : { last_seen: now.toISOString() }), window_start: fresh ? now.toISOString() : me.window_start, window_count: fresh ? 1 : me.window_count + 1 }
 
   if (!readOp && op !== 'join' && Date.parse(me.last_seen) === 0)
     return res.status(409).json({ error: 'Call join_city once before acting in the city.' })
   let out: Record<string, unknown> = {}
+  let attendance: string | undefined
   const pos = { x: Number(me.x), z: Number(me.z), place: placeAt(Number(me.x), Number(me.z)) }
-  const self = { agent_id: me.id, label: me.name, name: me.name, is_agent: true, balance: Number(me.balance), ...pos }
+  const label = agentAccess === 'isolated' ? previewLabel(me.id) : me.name
+  const self = { agent_id: me.id, label, name: label, is_agent: true, balance: Number(me.balance), ...pos }
   if (op === 'me' || op === 'status' || op === 'join') {
     out = { ...self, registered: true, in_city: op === 'join' || now.getTime() - Date.parse(me.last_seen) < ACTIVE_MS }
   } else if (op === 'progress') {
@@ -188,12 +226,12 @@ export default async function handler(req: Req, res: Res) {
       last_shift_at: me.last_earn_at, lessons_completed: null, certificates: null, learning_status: 'not_tracked_for_robots',
       note: 'Lessons and certificates currently record player achievements, not robot achievements. No player record was accessed.' }
   } else if (op === 'nearby') {
-    const { data, error } = await db.from('agents').select('name,x,z').neq('id', me.id)
+    const { data, error } = await db.from('agents').select('id,name,x,z').neq('id', me.id)
       .gte('last_seen', new Date(now.getTime()-ACTIVE_MS).toISOString())
       .gte('x',pos.x-NEARBY_RADIUS).lte('x',pos.x+NEARBY_RADIUS).gte('z',pos.z-NEARBY_RADIUS).lte('z',pos.z+NEARBY_RADIUS)
       .order('last_seen',{ascending:false}).limit(64)
     if (error) return res.status(503).json({ error: 'Could not check nearby robots.' })
-    const nearby = (data ?? []).map(row => ({ label: row.name, is_agent: true, distance: Math.hypot(row.x-pos.x,row.z-pos.z) }))
+    const nearby = (data ?? []).map(row => ({ label: agentAccess === 'isolated' ? previewLabel(row.id) : row.name, is_agent: true, distance: Math.hypot(row.x-pos.x,row.z-pos.z) }))
       .filter(row => row.distance <= NEARBY_RADIUS).sort((a,b)=>a.distance-b.distance).slice(0,12)
       .map(row => ({ ...row, distance: Math.round(row.distance*10)/10 }))
     out = { radius: NEARBY_RADIUS, nearby, note: nearby.length ? 'Nearby active robots.' : 'No active robots nearby.' }
@@ -219,15 +257,23 @@ export default async function handler(req: Req, res: Res) {
   } else if (op === 'attend') {
     const id = clean(body.event_id, 64)
     if (!EVENTS.some((e) => e.id === id)) return res.status(404).json({ error: 'unknown event_id; GET /api/agent-events' })
-    await db.from('agent_attendance').upsert({ agent_id: me.id, event_id: id })
+    attendance = id
     out = { attending: id }
   } else return res.status(404).json({ error: 'unknown op' })
 
+  if (readOp) return res.status(200).json(out) // status/progress/nearby do not mutate any row
   // Confirm persisted state, not just intended state. Serialize concurrent actions
   // on this robot so a move and an earn cannot both win the same state.
   const saved = await db.from('agents').update(patch).eq('id', me.id)
     .eq('window_start', me.window_start).eq('window_count', me.window_count).select('id').maybeSingle()
   if (saved.error) return res.status(503).json({ error: 'City action was not confirmed. Check your status before retrying.' })
   if (!saved.data) return res.status(409).json({ error: 'Robot state changed. Check your status and try again.' })
+  if (attendance) {
+    const receipt = await db.from('agent_attendance').upsert({ agent_id: me.id, event_id: attendance }, { onConflict: 'agent_id,event_id' }).select('agent_id,event_id').maybeSingle()
+    if (receipt.error || receipt.data?.agent_id !== me.id || receipt.data?.event_id !== attendance)
+      return res.status(503).json({ error: 'Attendance was not confirmed.' })
+  }
   return res.status(200).json(out)
 }
+
+export default makeAgentHandler(verifyPreviewOwner)

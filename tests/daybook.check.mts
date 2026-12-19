@@ -37,6 +37,8 @@ const result=pdftext(pdf)
 if(!result.error) {
   assert.equal(result.status,0,result.stderr)
   assert.match(result.stdout,/18 December 2026/)
+  assert.match(result.stdout,/PRIVATE DIARY/)
+  assert.doesNotMatch(result.stdout,/DAYBOOK/i)
   assert.doesNotMatch(result.stdout,/17 December|987\.65|1234|John Doe|walletaddress|private-id|purchase|interaction/i)
   assert.match(pdftext(makeDaybookPdf(current!,true)).stdout,/13 agent interactions/)
   assert.match(pdftext(long).stdout,/continued/i)

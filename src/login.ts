@@ -154,8 +154,18 @@ async function enterAs(needsAvatar: boolean, afterReady?: () => void): Promise<v
       return
     }
     creator.mountAvatarCreator(body, () => {
-      body.replaceChildren(el('p', 'Saving your look to your account…', 'muted'))
-      void withTimeout(finishAvatar(), 3_000).catch(() => false).then(finish)
+      const owner = localStorage.getItem('gd.privy.userId')
+      const saveLook = async () => {
+        if (!body.isConnected || !owner || localStorage.getItem('gd.privy.userId') !== owner) return
+        body.replaceChildren(el('p', 'Saving your look to your account…', 'muted'))
+        const saved = await withTimeout(finishAvatar(), 8_000).catch(() => false)
+        if (!body.isConnected || localStorage.getItem('gd.privy.userId') !== owner) return
+        if (saved) { finish(); return }
+        const retry = el('button', 'Retry account save', 'glass-btn primary')
+        retry.type = 'button'; retry.onclick = () => { void saveLook() }
+        body.replaceChildren(el('p', 'Your avatar is on this browser. It hasn’t been confirmed on your account yet.', 'muted'), retry)
+      }
+      void saveLook()
     }, inCity ? 'Save avatar and return to the city' : 'Continue into the district')
     return
   }
@@ -238,7 +248,7 @@ export function openLogin(notice = '', mode: LoginMode = 'signin'): void {
     if (closed || !j.userId || !j.username) return false
     const result = bindProgress(j, { token, near: nearProof, refresh: accessToken }, !!opts?.firstClaim)
     if (!result) {
-      body.replaceChildren(el('p', 'Could not safely load your account save. Close this card and try signing in again.', 'muted'))
+      body.replaceChildren(el('p', progressNotice() || 'Could not safely load your account save. Close this card and try signing in again.', 'muted'))
       return false
     }
     const how = result.outcome
@@ -315,7 +325,7 @@ export function openLogin(notice = '', mode: LoginMode = 'signin'): void {
     if (auth.near) bodyJson.near = auth.near
     const r = await fetch('/api/claim-username', { method: 'POST', headers, body: JSON.stringify(bodyJson) })
     const j = (await r.json().catch(() => ({}))) as ClaimSave & { error?: string; invitedBy?: string | null }
-    if (j.username && (await bind(auth.token ?? null, j, auth.near, { firstClaim: true }))) {
+    if (r.ok && j.username && (await bind(auth.token ?? null, j, auth.near, { firstClaim: j.created === true }))) {
       try { sessionStorage.removeItem(DRAFT_KEY) } catch { /* */ }
       if (j.invitedBy) { body.append(el('p', `@${j.username} joined via @${j.invitedBy}'s invite link.`)); localStorage.removeItem('gd.invitedBy') }
       return true
@@ -374,6 +384,10 @@ export function openLogin(notice = '', mode: LoginMode = 'signin'): void {
     const j = r ? (await r.json().catch(() => ({}))) as ClaimSave & { error?: string } : {}
     if (!r || !r.ok) { body.replaceChildren(el('p', (j as { error?: string }).error ?? 'Could not reach the server. Try again.', 'muted')); return }
     if (!j.username) {
+      if (j.username !== null || !j.userId) {
+        body.replaceChildren(el('p', 'Could not verify this Game ID. Close this card and sign in again. Your save was not changed.', 'muted'))
+        return
+      }
       localStorage.removeItem(CLAIMED_KEY)
       const draft = readDraft()
       if (draft && USERNAME.test(draft)) {
@@ -398,6 +412,10 @@ export function openLogin(notice = '', mode: LoginMode = 'signin'): void {
     // Messages token from this fresh login (same record src/messages.ts keeps per NEAR account).
     if (j.dmSession?.token && j.dmSession.exp && j.userId) { try { localStorage.setItem('gd.dm.near.v1', JSON.stringify({ uid: j.userId, token: j.dmSession.token, exp: j.dmSession.exp })) } catch { /* session only */ } }
     if (!j.username) {
+      if (j.username !== null || !j.userId) {
+        body.replaceChildren(el('p', 'Could not verify this Game ID. Close this card and sign in again. Your save was not changed.', 'muted'))
+        return
+      }
       localStorage.removeItem(CLAIMED_KEY)
       const draft = readDraft()
       if (draft && USERNAME.test(draft)) {
@@ -726,7 +744,7 @@ export async function accessToken(): Promise<string | null> {
 }
 
 // Continue on an already-signed-in browser resolves the account save before either renderer starts.
-export async function prepareAccountProgress(): Promise<'ready' | 'local' | 'verify' | 'avatar'> {
+export async function prepareAccountProgress(getToken: () => Promise<string | null> = accessToken): Promise<'ready' | 'local' | 'verify' | 'avatar'> {
   if (isProgressReady()) return 'ready'
   const uid = localStorage.getItem('gd.privy.userId')
   if (!uid) return localStorage.getItem(CLAIMED_KEY) ? 'verify' : 'ready'
@@ -736,17 +754,18 @@ export async function prepareAccountProgress(): Promise<'ready' | 'local' | 'ver
     return 'local' as const
   }
   try {
-    const token = await withTimeout(accessToken(), 3500)
+    const token = await withTimeout(getToken(), 3500)
     if (!token) return fallback()
     const r = await fetch('/api/claim-username', {
       method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
       body: '{}', signal: AbortSignal.timeout(4000),
     })
-    if (!r.ok || localStorage.getItem('gd.privy.userId') !== uid) return fallback()
-    const j = await r.json() as ClaimSave
-    if (j.userId !== uid) return fallback()
+    if (localStorage.getItem('gd.privy.userId') !== uid) return 'verify'
+    if (!r.ok) return r.status >= 500 ? fallback() : 'verify'
+    const j = await r.json().catch(() => null) as ClaimSave | null
+    if (!j || j.userId !== uid || localStorage.getItem('gd.privy.userId') !== uid) return 'verify'
     const result = bindProgress(j, { token, refresh: accessToken })
-    return !result ? fallback() : result.needsAvatar ? 'avatar' : 'ready'
+    return !result ? 'verify' : result.needsAvatar ? 'avatar' : 'ready'
   } catch { return fallback() }
 }
 

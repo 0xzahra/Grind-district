@@ -19,15 +19,15 @@ if(!customElements.get('gd-daybook-guard'))customElements.define('gd-daybook-gua
 
 /** Mounted from the player's profile. Neither history nor the export can switch to another player in place. */
 export function daybookHistoryNodes(isSameSave:()=>boolean){
-  const root=el('section','gd-daybook');root.setAttribute('aria-label','Your private Daybook')
+  const root=el('section','gd-daybook');root.setAttribute('aria-label','Your private diary')
   const guard=document.createElement('gd-daybook-guard') as DaybookGuard
   const scope=recapScope(), own=()=>!!scope&&scope===recapScope()&&isSameSave()
-  const lock=()=>{root.replaceChildren(el('p','gd-db-empty','Reopen your own profile to see your Daybook.'))}
+  const lock=()=>{root.replaceChildren(el('p','gd-db-empty','Reopen your own profile to see your diary.'))}
   if(!own()){lock();return root}
   guard.check=()=>{if(!own())lock()}
-  const intro=el('p','gd-db-intro','A private diary of activity the game recorded. This browser keeps up to 365 days of daily summaries and shows any available recent game history.')
+  const intro=el('p','gd-db-intro','Only you can see this diary. This browser keeps up to 365 days of summaries.')
   const nav=el('div','gd-db-nav')
-  const date=el('select');date.setAttribute('aria-label','Choose a Daybook date')
+  const date=el('select');date.setAttribute('aria-label','Choose a diary date')
   const older=button('← Older','gd-db-arrow');older.setAttribute('aria-label','Older dated page')
   const newer=button('Newer →','gd-db-arrow');newer.setAttribute('aria-label','Newer dated page')
   nav.append(older,date,newer)
@@ -57,7 +57,7 @@ export function daybookHistoryNodes(isSameSave:()=>boolean){
     newer.onclick=()=>choose(pages[index-1]?.day)
     const titles=el('div','gd-db-head')
     const dated=el('h4');const dateLabel=el('time','',daybookLabel(selected));dateLabel.dateTime=selected;dated.append(dateLabel)
-    titles.append(el('div','gd-db-kicker','GRIND DISTRICT  /  DAYBOOK'),dated)
+    titles.append(el('div','gd-db-kicker','GRIND DISTRICT  /  DIARY'),dated)
     const time=el('div','gd-db-time')
     time.append(el('span','','Active play'),el('strong','',current.activeMs?timeLabel(current.activeMs):'Not recorded'))
     const sections=privateDaybookSections(current,true)
@@ -80,7 +80,7 @@ export function daybookHistoryNodes(isSameSave:()=>boolean){
       const selectedPage=makeDaybook(recapHistory(),getSave().activities).find(p=>p.day===selected)
       if(!selectedPage||(!selectedPage.activeMs&&!privateDaybookSections(selectedPage,include.checked).length))return
       const url=URL.createObjectURL(new Blob([makeDaybookPdf(selectedPage,include.checked)],{type:'application/pdf'}))
-      const a=el('a');a.href=url;a.download='grind-district-daybook-'+selectedPage.day+'.pdf'
+      const a=el('a');a.href=url;a.download='grind-district-diary-'+selectedPage.day+'.pdf'
       document.body.append(a);a.click();a.remove()
       window.setTimeout(()=>URL.revokeObjectURL(url),60_000)
       status.textContent='PDF prepared for '+daybookLabel(selectedPage.day)+'.'

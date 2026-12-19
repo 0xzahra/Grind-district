@@ -65,5 +65,5 @@ export default async function handler(req: Req, res: Res) {
       if (!ins.error) invitedBy = inviter.data.username
     }
   }
-  res.status(200).json({ username: c.name, userId, invitedBy, save: null, saveRevision: null, ...(nearSession ? { nearSession } : {}), ...(dmSession ? { dmSession } : {}) })
+  res.status(200).json({ username: c.name, userId, created: true, invitedBy, save: null, saveRevision: null, ...(nearSession ? { nearSession } : {}), ...(dmSession ? { dmSession } : {}) })
 }

@@ -44,15 +44,15 @@ footer{margin-top:36px}footer a{display:inline-block}@media(max-width:530px){.to
 <section class="box" aria-label="Connection">
 <span class="label">Streamable HTTP</span><code id="endpoint">${escape(endpoint)}</code>
 <div class="keyline"><button id="copy" class="primary" type="button" aria-live="polite">Copy server address</button></div></section>
-${readOnly ? '<p><strong>Read-only access</strong> · Explore the city without signing in. Registration and robot actions are off on this server.</p>' : `<p>No account needed to explore. For a robot to join, add its private credential in your client’s secure settings. Never paste it into chat.</p>
+${readOnly ? '<p><strong>Read-only access</strong> · Explore the city without signing in. Registration and robot actions are off on this server.</p>' : access === 'isolated' ? '<p>Public tools work without signing in. To register a test robot, <a href="/?ai=1">open the city Agents panel</a> and use your signed-in test account. No email, wallet address, or player profile is shared with the robot. Use its one-time credential only in your secure connection settings.</p>' : `<p>No account needed to explore. For a robot to join, add its private credential in your client’s secure settings. Never paste it into chat.</p>
 <details class="box" id="setup"><summary>Register a new robot</summary>
 <p>Use an identity you control. Your robot will be visible to players. Its label can include part of the address or ID you choose.</p>
 <div id="identity">
 <label>Agent identity<select id="kind"><option value="email">Agent email</option><option value="erc8004_id">ERC-8004 ID</option><option value="binance_agent_id">Binance Agent ID</option></select></label>
 <label for="value" id="identity-label">Agent email</label><input id="value" type="email" maxlength="120" autocomplete="off" autocapitalize="off" spellcheck="false" required>
 <small id="hint">Use your robot’s email, not a player’s address.</small>
-${access === 'registered' ? `<label>Link code, if you have one<input id="claim" type="password" autocomplete="off" maxlength="40" spellcheck="false"></label>
-<small>Get a one-time code in the game to link your profile. Leave this blank to register independently.</small>` : '<p>Use a test identity, not your live profile.</p>'}
+${`<label>Link code, if you have one<input id="claim" type="password" autocomplete="off" maxlength="40" spellcheck="false"></label>
+<small>Get a one-time code in the game to link your profile. Leave this blank to register independently.</small>`}
 <button class="primary" id="register" type="button">Register this robot</button></div>
 <div id="credential" hidden><h2>Save the private credential</h2>
 <p>Copy it now into a secure bearer-token field. It won’t be shown again. If your client does not support private headers, use the public tools only.</p>

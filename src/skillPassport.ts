@@ -92,7 +92,7 @@ export function renderPassport(body: HTMLElement, go: (to: string) => void): voi
   body.append(head, el('p', 'Every course you pass is stamped here, read from your save on this device. No wallet, no chain, nothing to sign.', 'cc-muted'))
   const time = el('div')
   body.append(time)
-  void import('./dayRecapView.ts').then(({screenTimeBox})=>{if(time.isConnected)time.append(screenTimeBox(),btn('Open Daybook card',()=>go('profile:cards')))})
+  void import('./dayRecapView.ts').then(({screenTimeBox})=>{if(time.isConnected)time.append(screenTimeBox(),btn('Open my cards',()=>go('profile:cards')))})
   const groups = passportGroups(passed)
   if (!groups.length) body.append(el('p', 'No stamps yet. Pass a course on Campus to earn your first.', 'cc-muted'), btn('Walk to Campus to study in person', () => go('place:Campus')))
   for (const g of groups) {

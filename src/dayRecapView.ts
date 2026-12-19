@@ -11,7 +11,7 @@ export function drawRecap(summary:ReturnType<typeof snapshot>, details:boolean, 
   const f=(px:number,weight:number)=>{g.font=weight+' '+px+'px system-ui, sans-serif'}
   const bg=g.createLinearGradient(0,0,1080,1350);bg.addColorStop(0,'#f4f8ed');bg.addColorStop(1,'#dff2e5');g.fillStyle=bg;g.fillRect(0,0,1080,1350)
   g.fillStyle='#07573e';g.fillRect(0,0,1080,20)
-  g.fillStyle='#0b4937';f(30,750);g.fillText('GRIND DISTRICT    /    DAYBOOK',76,115)
+  g.fillStyle='#0b4937';f(30,750);g.fillText('GRIND DISTRICT    /    DIARY',76,115)
   f(29,550);g.fillText(now.toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'}),76,173)
   g.fillStyle='#0c241a';f(77,760);g.fillText('How my day went',72,310);g.fillText('in Grind District.',72,405)
   g.fillStyle='#0b4e39';g.beginPath();g.roundRect(72,463,936,184,24);g.fill()

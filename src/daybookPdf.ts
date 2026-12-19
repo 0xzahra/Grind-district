@@ -67,7 +67,7 @@ export function makeDaybookPdf(page:DaybookPage,includeCounts=false):Uint8Array<
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
     '<< /Type /Font /Subtype /Type1 /BaseFont /Times-Bold /Encoding /WinAnsiEncoding >>',
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>',
-    '<< /Title (Grind District Daybook) /Subject (Selected day activity summary) >>',
+    '<< /Title (Grind District Diary) /Subject (Selected day activity summary) >>',
   ]
   const refs:number[]=[]
   for(const [index,lines] of pages.entries()){
@@ -76,7 +76,7 @@ export function makeDaybookPdf(page:DaybookPage,includeCounts=false):Uint8Array<
     const stream = '0.99 0.98 0.95 rg 0 0 595 842 re f\n'
       + green+' rg 0 828 595 14 re f\n'
       + gold+' RG 0.65 w 55 691 m 540 691 l S 55 71 m 540 71 l S\n'
-      + text({label:'GRIND DISTRICT  /  PRIVATE DAYBOOK',y:780,font:3,size:11,ink:green})
+      + text({label:'GRIND DISTRICT  /  PRIVATE DIARY',y:780,font:3,size:11,ink:green})
       + text({label:label,y:737,font:2,size:28,ink})
       + text({label:index?'SELECTED DAY  /  CONTINUED':'SELECTED DAY  /  ACTIVITY SUMMARY',y:713,font:1,size:10,ink:soft})
       + lines.map(line=>text(line)).join('')

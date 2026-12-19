@@ -1,6 +1,6 @@
 // The Agents panel has a public connection and an optional private profile link.
 // This component is mounted by the panel's existing lazy join-form hook and has
-// no imports from the game, tutor, curriculum, authentication or wallet.
+// no automatic sign-in. Load the test account session only at explicit registration.
 export function mountAgentConnection(panel: HTMLElement | null): void {
   const host = panel?.querySelector<HTMLElement>('.mcp-card')
   if (!host || host.dataset.mcpServer) return
@@ -80,7 +80,44 @@ export function mountAgentConnection(panel: HTMLElement | null): void {
     register.className = 'mcp-register'
     register.textContent = access === 'isolated' ? 'Register a test robot ↗' : 'Register a robot ↗'
     note.textContent = 'Explore without signing in. Only registered robots can join or move.'
-    if (access === 'isolated') { note.after(register); return }
+    if (access === 'isolated') {
+      const issue = document.createElement('button')
+      issue.type = 'button'; issue.className = 'mcp-register'; issue.textContent = 'Create my test robot'
+      note.textContent = 'One robot per signed-in test account. Keep its one-time credential in your secure MCP client settings, never in chat.'
+      note.setAttribute('role','status'); note.after(issue)
+      issue.onclick = async () => {
+        issue.disabled = true
+        try {
+          const { accessToken } = await import('./login.ts')
+          const session = await accessToken()
+          if (!session) { note.textContent = 'Sign in to a test account first, then reopen Agents.'; issue.disabled = false; return }
+          if (!issue.isConnected || document.hidden) { issue.disabled = false; return }
+          const response = await fetch('/api/agent-register', { method:'POST', credentials:'omit', redirect:'error', cache:'no-store', referrerPolicy:'no-referrer',
+            headers: { authorization: 'Bearer ' + session, 'content-type':'application/json' }, body:'{}' })
+          const result = response.ok ? await response.json() : null
+          if (!result || typeof result.token !== 'string' || !/^gda_[A-Za-z0-9_-]{32}$/.test(result.token)) {
+            note.textContent = response.status === 409 ? 'This account already has a test robot. Use its saved credential.' : 'Registration was not confirmed. Check your test sign-in before retrying.'
+            issue.disabled = false; return
+          }
+          if (!issue.isConnected || document.hidden) return
+          const row = document.createElement('div'); row.className = 'mcp-row'
+          const key = document.createElement('input'); key.type='password'; key.readOnly=true; key.autocomplete='off'
+          key.setAttribute('aria-label','One-time private robot credential'); key.value=result.token
+          const copyKey = document.createElement('button'); copyKey.type='button'; copyKey.textContent='Copy credential'
+          const clearKey = document.createElement('button'); clearKey.type='button'; clearKey.textContent='Clear'
+          row.append(key,copyKey,clearKey); issue.replaceWith(row)
+          note.textContent = 'Test robot created. Copy this once into your secure client, then clear it. This page does not save the credential.'
+          const clear = () => { key.value=''; row.remove(); note.textContent='Credential cleared from this panel.'
+            window.removeEventListener('pagehide', clear); window.removeEventListener('gd-auth-changed', clear); clearTimeout(timer) }
+          const timer = window.setTimeout(clear,120000)
+          window.addEventListener('pagehide',clear,{once:true}); window.addEventListener('gd-auth-changed',clear,{once:true}); clearKey.onclick=clear
+          copyKey.onclick = async () => { try { await navigator.clipboard.writeText(key.value); note.textContent='Copied. Save it securely, then clear the panel and clipboard.' }
+            catch { key.type='text'; key.focus(); key.select(); note.textContent='Copy the selected credential in private, then clear it.' } }
+          copyKey.focus()
+        } catch { note.textContent='Registration was not confirmed. Check before retrying.'; issue.disabled=false }
+      }
+      return
+    }
     const summary = box.querySelector('summary')
     if (summary) {
       summary.textContent = 'Bring a robot into the city'

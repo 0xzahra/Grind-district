@@ -1653,6 +1653,29 @@
       "body": "The Control Center shows Phone and Desktop only when you own the matching gadget. Signed-in players no longer see Change age group under More.",
       "go": "panel:gadgets",
       "push": false
+    },
+    {
+      "id": "u1219-diary-balance-layout",
+      "date": "2026-12-19",
+      "title": "Diary and a tidier mobile menu",
+      "body": "Find your private Diary and card options in Profile. Balance uses more of your screen without taking up as much room inside.",
+      "go": "profile:daybook",
+      "push": false
+    },
+    {
+      "id": "u1219-brand-draft-formatting",
+      "date": "2026-12-19",
+      "title": "Compare two versions of your draft",
+      "body": "Personal Brand lets you compare your current draft with an earlier version without losing the formatting. Your draft stays in this session and is never posted.",
+      "go": "course:marketing",
+      "push": false
+    },
+    {
+      "id": "u1219-account-restore-guard",
+      "date": "2026-12-19",
+      "title": "A safer return on another browser",
+      "body": "If your saved game cannot be confirmed, Grind District asks you to retry instead of starting you over.",
+      "push": false
     }
   ]
 }

@@ -171,7 +171,7 @@ export function daybookCardNodes(h:Ui, capture:()=>string|null, say:(message:str
     try{portrait=capture()}catch{portrait=null}
     void paint().finally(()=>make.removeAttribute('aria-busy'))
   }
-  const make=h.button('Preview my Daybook card','primary',show)
+  const make=h.button('Preview avatar card','primary',show)
   const paint=async()=>{
     const pass=++version
     tile.replaceChildren(); if(!same())return
@@ -186,7 +186,7 @@ export function daybookCardNodes(h:Ui, capture:()=>string|null, say:(message:str
       const controls=create('div');controls.className='daybook-card-actions'
       const save=h.button('Save picture','ghost',()=>{
         if(!same()||pass!==version)return
-        const link=create('a');link.href=img.src;link.download=FILENAME;link.click();say('Daybook picture saved.')
+        const link=create('a');link.href=img.src;link.download=FILENAME;link.click();say('Avatar card saved.')
       })
       const copy=h.button('Copy caption','ghost',()=>{
         if(!same()||pass!==version)return
@@ -218,9 +218,9 @@ export function daybookCardNodes(h:Ui, capture:()=>string|null, say:(message:str
   guard.check=()=>{if(!same()){
     invalid=true;version++;portrait=null;tile.replaceChildren();toggle.checked=false;toggle.disabled=true
     options.hidden=true;footer.hidden=true;game.hidden=true;avatarHint.textContent='';make.hidden=true
-    status.textContent='Reopen your own profile to make a Daybook picture.'
+    status.textContent='Reopen your own profile to make an avatar card.'
   }}
-  if(!same()){make.hidden=true;status.textContent='Open your own profile to make a Daybook picture.'}
+  if(!same()){make.hidden=true;status.textContent='Open your own profile to make an avatar card.'}
   box.append(guard,top,intro,make,options,tile,avatarHint,footer,game,status)
   return { box, preview:show }
 }

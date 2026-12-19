@@ -3,7 +3,7 @@ import { accountSlot, adoptAccount, getSave, holdNearProof, isAccountBound, onAc
 import type { Save } from './logic.ts'
 import { applyExtras, collectExtras, markOwner } from './extras.ts'
 
-export type ClaimSave = { username?: string | null; userId?: string; save?: unknown; saveRevision?: string | null }
+export type ClaimSave = { created?: boolean; username?: string | null; userId?: string; save?: unknown; saveRevision?: string | null }
 type Auth = { token?: string | null; near?: unknown; refresh?: () => Promise<string | null> }
 type Meta = { revision: string | null; ready: boolean; dirty: boolean }
 type Binding = Meta & { uid: string; slot: string; auth: Auth; conflict?: boolean; sending?: Promise<boolean>; changes: number; baseline?: string }
@@ -38,7 +38,9 @@ export function isProgressReady(): boolean {
 }
 export function hasCachedProgress(uid: string): boolean {
   const prior = get(accountSlot(uid))
-  return isSave(prior) && prior.signedUp === true
+  return localStorage.getItem('gd.privy.userId') === uid && isSave(prior) && prior.signedUp === true &&
+    !!prior.username && prior.username === localStorage.getItem('gd.privy.username') &&
+    readMeta(accountSlot(uid))?.ready === true
 }
 export function progressNotice(): string { return report }
 function notice(text: string): void {
@@ -64,6 +66,16 @@ export function recoveryCopy(): unknown {
   return isAccountBound() ? get(slotKey() + '.recovery') : null
 }
 
+function holdRecovery(message: string): null {
+  // The rejected read cannot leave an old writer armed for a later pagehide.
+  if (queued !== undefined) window.clearTimeout(queued)
+  queued = undefined
+  binding = undefined
+  offlineSlot = undefined
+  notice(message)
+  return null
+}
+
 export function bindProgress(j: ClaimSave, auth: Auth, firstClaim = false) {
   if (!j.userId || !j.username || !validRevision(j.saveRevision) ||
       (j.saveRevision !== null ? !isSave(j.save) : j.save != null) ||
@@ -71,9 +83,21 @@ export function bindProgress(j: ClaimSave, auth: Auth, firstClaim = false) {
 
   const slot = accountSlot(j.userId), local = get(slot), meta = readMeta(slot)
   const cloud = isSave(j.save) ? j.save : null
+  const ownLocal = isSave(local) && local.signedUp === true && local.username === j.username
+  // An existing username with a missing cloud row is not a new account. Never
+  // invent an avatar on a second browser, or reinsert a previously versioned row.
+  // A new account can start only on an explicit server-confirmed creation; an
+  // interrupted setup resumes only with its own matching local slot and null base.
+  firstClaim = firstClaim && j.created === true && !cloud
+  if (!cloud && !(firstClaim && !local && !meta) && !(ownLocal && meta?.revision === null)) {
+    return holdRecovery('Your Game ID exists, but its saved progress is not available here. Open the original browser and sync there, then sign in here again. No new avatar was created.')
+  }
+  if (cloud && cloud.username && cloud.username !== j.username) {
+    return holdRecovery('This save does not match your Game ID. Sign in again. No changes were made.')
+  }
   // Equal revision means no other device has changed the shared copy since this browser read it.
   const sameBase = meta?.revision === j.saveRevision
-  const keepLocal = isSave(local) && local.signedUp && sameBase && !!meta?.dirty
+  const keepLocal = ownLocal && sameBase && !!meta?.dirty
   const next: Binding = { uid: j.userId, slot, auth, revision: j.saveRevision, ready: !!cloud || (sameBase && !!meta?.ready), dirty: keepLocal, changes: 0 }
   report = ''
   if (cloud && isSave(local) && local.signedUp && !keepLocal) {

@@ -53,9 +53,9 @@ try{
     await hit(p.locator('#nav-profile'))
     const fold=p.locator('details[data-profile-section=daybook]')
     await hit(fold.locator('summary'))
-    const book=fold.getByRole('region',{name:'Your private Daybook'})
+    const book=fold.getByRole('region',{name:'Your private diary'})
     await book.getByRole('heading',{name:/today|December|January|February|March|April|May|June|July|August|September|October|November/i}).first().waitFor()
-    const select=book.getByRole('combobox',{name:'Choose a Daybook date'})
+    const select=book.getByRole('combobox',{name:'Choose a diary date'})
     assert.equal(await select.inputValue(),today)
     assert((await book.textContent()).includes(SKILL_META.internet.title))
     assert(!/Private example person|Hidden Test Name|99 practices/.test(await book.textContent()))
@@ -67,7 +67,7 @@ try{
       const promise=p.waitForEvent('download')
       await hit(book.getByRole('button',{name:'Download PDF'}))
       const d=await promise
-      assert.equal(d.suggestedFilename(),'grind-district-daybook-'+day+'.pdf')
+      assert.equal(d.suggestedFilename(),'grind-district-diary-'+day+'.pdf')
       const pdf=spawnSync('pdftotext',[await d.path(),'-'],{encoding:'utf8'})
       assert.equal(pdf.status,0,pdf.stderr);return pdf.stdout
     }
@@ -96,8 +96,8 @@ try{
       window.dispatchEvent(new Event('gd-auth-changed'))
     })
     assert.equal(await book.getByRole('button',{name:'Download PDF'}).count(),0)
-    assert.equal(await book.textContent(),'Reopen your own profile to see your Daybook.')
+    assert.equal(await book.textContent(),'Reopen your own profile to see your diary.')
     await ctx.close()
-    console.log('PASS',width,'WebGL2 Profile → Daybook, private dated PDFs, copy privacy and immediate account guard')
+    console.log('PASS',width,'WebGL2 Profile → Diary, private dated PDFs, copy privacy and immediate account guard')
   }
 }finally{await browser.close();await server.close()}

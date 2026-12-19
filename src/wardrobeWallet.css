@@ -277,3 +277,34 @@
     #wallet-dlg .wx-row > div { min-width:0; overflow-wrap:anywhere }
   }
 }
+
+/* Mobile City Balance: room across the phone, less height inside the sheet. */
+@layer wardrobe-wallet {
+  @media (max-width: 560px) {
+    #cc-sheet:has(> #cc-sheet-body > .wal-hero) {
+      width:calc(100vw - max(12px,env(safe-area-inset-left) + env(safe-area-inset-right)))!important;
+      top:max(8px,env(safe-area-inset-top))!important;
+      max-height:calc(100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)))!important;
+    }
+    #cc-sheet:has(.wal-hero) > header { padding:4px 8px!important; gap:8px }
+    #cc-sheet-body:has(> .wal-hero) { padding:8px!important }
+    #cc-sheet-body > .wal-hero { padding:8px 9px 9px!important; margin:0 0 8px!important }
+    #cc-sheet-body .wal-hero .wal-big { font-size:clamp(29px,8vw,36px)!important; margin:0!important }
+    #cc-sheet-body .wal-hero .wal-id { margin:2px 0 6px!important }
+    #cc-sheet-body .wal-hero .wal-round { margin:0 0 5px!important }
+    #cc-sheet-body .wal-hero .wal-round .wal-act { gap:1px!important; min-height:44px!important }
+    #cc-sheet-body .wal-hero .wal-act-c { width:27px!important; height:27px!important; border-radius:9px!important }
+    #cc-sheet-body .wal-hero .wal-act-c svg { width:16px!important; height:16px!important }
+    #cc-sheet-body .wal-hero .wal-shortcuts { gap:5px; margin:0 0 6px }
+    #cc-sheet-body .wal-hero .wal-shortcuts .wal-door { padding:3px!important; gap:5px }
+    #cc-sheet-body .wal-hero .wal-split { padding:5px 0 0!important }
+    #cc-sheet-body .wal-hero .wal-split-note { margin:4px 0 0!important }
+    #cc-sheet-body .wal-recent { padding:7px!important }
+    #cc-sheet-body .wal-recent-head { min-height:44px; margin:0!important }
+    #cc-sheet-body .wal-recent-head .wal-see { min-height:44px!important }
+    #cc-sheet-body .wal-recent .wal-tx {
+      grid-template-columns:27px minmax(0,1fr) auto; padding:6px; gap:6px; margin:0 0 4px;
+    }
+    #cc-sheet-body .wal-recent .wal-tx-ico { width:27px; height:27px }
+  }
+}
