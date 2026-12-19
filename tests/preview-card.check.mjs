@@ -8,7 +8,7 @@ const host = process.env.VERCEL_ENV === 'production'
   ? 'www.grinddistrict.app'
   : process.env.VERCEL_BRANCH_URL ?? process.env.VERCEL_URL
 assert.ok(host && (host === 'www.grinddistrict.app' || /^[a-z0-9-]+\.vercel\.app$/i.test(host)), 'Choose a build host')
-const card = '/og-city-v6.jpg'
+const card = '/og-city-v7.jpg'
 const pages = ['index', 'demo', 'how-it-works', 'certificates', 'shipped', 'vs-courses']
 for (const page of pages) {
   const html = readFileSync('dist/' + page + '.html', 'utf8').split('</head>')[0]
@@ -28,15 +28,15 @@ for (const page of pages) {
   assert.equal(field('twitter:card'), 'summary_large_image')
   assert.equal(field('twitter:title'), field('og:title'))
   assert.equal(field('twitter:description'), field('og:description'))
-  assert.match(field('og:image:alt'), /3D plaza/)
+  assert.match(field('og:image:alt'), /Zahra and two.*3D plaza/)
   assert.equal(field('twitter:image:alt'), field('og:image:alt'))
   assert.equal(field('og:image:type'), 'image/jpeg')
   assert.equal(field('og:image:width'), '1200')
   assert.equal(field('og:image:height'), '630')
   assert.ok(html.includes('rel="canonical" href="' + url + '"'))
   if (page === 'index') {
-    assert.match(field('og:title'), /Web3/)
-    assert.match(field('og:description'), /play money.*free.*No wallet/i)
+    assert.equal(field('og:title'), 'Grind District · Learn it, try it and prove it.')
+    assert.match(field('og:description'), /play money.*free without a wallet/i)
   }
 }
 const bytes = readFileSync('dist' + card)
