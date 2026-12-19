@@ -481,9 +481,12 @@ export function studio(f:Film,o:Options){
   const pair=node('div','st-practice-tools')
   const foot=node('div','st-foot')
   if(o.finish && !o.junior){
+   const practice=playgroundPracticeButton(f.id,pause)
+   practice.classList.add('st-playground-link')
+   root.append(practice)
    const links=practiceLinks(f.id,()=>exit(o.leave),false)
    links.ontoggle=()=>{if(links.open)pause()}
-   pair.append(playgroundPracticeButton(f.id,pause),links)
+   pair.append(links)
   }
   if(!o.junior)addWorkshop(foot,f.id,pause)
   if(o.group)foot.append(btn('Group',()=>exit(()=>o.group!(()=>paint(i)))))
