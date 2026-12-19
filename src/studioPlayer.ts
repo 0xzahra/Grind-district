@@ -1,6 +1,12 @@
+import { lessonOpening } from './lessonOpeningView.ts'
+import { lessonOpenings } from './lessonOpenings.ts'
 import { studio as legacyStudio } from './studioLegacy.ts'
 import { moneyMentorDownload } from './moneyMentorDownload.ts'
 import { webErasMentorDownload } from './webErasMentorDownload.ts'
+import { p2pMentorDownload } from './p2pMentorDownload.ts'
+import { redFlagsMentorDownload } from './redFlagsMentorDownload.ts'
+import { scamsMentorDownload } from './scamsMentorDownload.ts'
+import { earnWaysMentorDownload } from './earnWaysMentorDownload.ts'
 import { validatedMentorDownload } from './mentorLessonDownloads.ts'
 import { coachCues } from './coachCues.ts'
 import { quizPrompt } from './mentorLines.ts'
@@ -23,13 +29,17 @@ import { internetLessonGuide } from './internetLessonGuide.ts'
 import { internetMentorClip } from './internetMentorClips.ts'
 import { moneyMentorClip } from './moneyMentorClips.ts'
 import { webErasMentorClip } from './webErasMentorClips.ts'
+import { p2pMentorClip } from './p2pMentorClips.ts'
+import { redFlagsMentorClip } from './redFlagsMentorClips.ts'
+import { scamsMentorClip, scamsInboxIntro } from './scamsMentorClips.ts'
+import { earnWaysMentorClip } from './earnWaysMentorClips.ts'
 import { prefetchVoice, speechBusy, stopSpeaking } from './speech.ts'
 import { duckMusic } from './music.ts'
 import { isEnglish } from './i18n.ts'
 import { drawInternetDecision, drawInternetLesson, internetCue } from './internetLessonArt.ts'
 
 type Options={
- junior?:boolean; back:()=>void; leave:()=>void; onward?:()=>void; certificate?:()=>void
+ junior?:boolean; skipOpening?:boolean; back:()=>void; leave:()=>void; onward?:()=>void; certificate?:()=>void
  finish?:(picks:number[],missed:Set<number>)=>void
  group?:(back:()=>void)=>void; ask?:HTMLElement
  track?:(idx:number,question:boolean)=>void
@@ -41,15 +51,20 @@ function btn(s:string,fn:()=>void,cls=''){
  const el=node('button',cls,s);el.type='button';el.onclick=fn;return el
 }
 const shareUrl=(film:Film,i:number)=>location.origin+'/watch.html?lesson='+encodeURIComponent(film.id)+'&clip='+(i+1)
-const releasedMentorLessons = new Set(['internet','money','webEras'])
+const releasedMentorLessons = new Set(['internet','money','webEras','redFlags','p2pSharks','scams','w2Boss','earnWays'])
 export function studio(f:Film,o:Options){
- // These three captioned English courses are approved for production.
+ // Released mentor lessons retain the original reader for junior and non-English players.
  if(o.junior||!isEnglish()||!releasedMentorLessons.has(f.id))return legacyStudio(f,o)
  const root=node('section','studio gd-release-mentor');root.setAttribute('aria-label',f.title);root.tabIndex=-1
  const picks:number[]=f.checks.map(()=>-1),missed=new Set<number>(),skipped=new Set<number>()
  const guided=f.id==='internet'&&!o.junior&&isEnglish()?internetLessonGuide:null
  const plannedMoneyMentor=f.id==='money'
  const plannedWebErasMentor=f.id==='webEras'
+ const plannedRedFlagsMentor=f.id==='redFlags'
+ const plannedP2PMentor=f.id==='p2pSharks'
+ const plannedScamsMentor=f.id==='scams'
+ const plannedInboxIntro=f.id==='w2Boss'
+ const plannedEarnWays=f.id==='earnWays'
  let i=0,replay=-1
  let stopQuiz: (()=>void) | undefined
  let stopVideo: (()=>void) | undefined
@@ -59,9 +74,14 @@ export function studio(f:Film,o:Options){
  mentorVideo.controls=true;mentorVideo.playsInline=true;mentorVideo.preload='metadata'
  try{mentorVideo.muted=localStorage.getItem('gd.lessonVoice')==='off'||localStorage.getItem('gd.voices')==='off'}catch{/* storage can be blocked */}
  // One explicit fallback applies for the rest of a session; the original lessons never disappear.
- const mentorMode = new URLSearchParams(location.search).get('mentorClipPilot')
+ const params=new URLSearchParams(location.search)
+ const mentorMode=params.get('mentorClipPilot')
+ const opening=!o.junior&&!o.skipOpening&&isEnglish()&&params.get('mentorClipPilot')!=='0'
+  &&!params.has('clip')&&params.get('lessonOpening')!=='0'?lessonOpenings[f.id as keyof typeof lessonOpenings]:undefined
+ let shownOpening=false
+ let removeOpening=()=>{}
  let showMentorFilm = mentorMode!=='0'
- let coveredAppliedInFilm=false, chainMentorPlayback=false
+ let coveredAppliedInFilm=false, coveredScamsApproval=false, chainMentorPlayback=false
  const clearMentorSource=()=>{
   if(!mentorVideo.hasAttribute('src'))return
   mentorVideo.removeAttribute('src')
@@ -69,6 +89,7 @@ export function studio(f:Film,o:Options){
  }
  let next=()=>{},back=()=>{}
  function stop(){
+  removeOpening();removeOpening=()=>{}
   stopQuiz?.();stopQuiz=undefined;stopVideo?.();stopVideo=undefined;playback.stop()
  }
  function reset(){
@@ -89,9 +110,10 @@ export function studio(f:Film,o:Options){
   if(guided)drawInternetLesson(g,at,t,motion)
   else illustrate(g,f.beats[at]!,t,at)
  }
- const offlineManifest=plannedMoneyMentor?moneyMentorDownload:plannedWebErasMentor?webErasMentorDownload:undefined
+ const newMentorEdition=plannedRedFlagsMentor?redFlagsMentorDownload:plannedP2PMentor?p2pMentorDownload:plannedScamsMentor?scamsMentorDownload:plannedEarnWays?earnWaysMentorDownload:undefined
+ const offlineManifest=plannedMoneyMentor?moneyMentorDownload:plannedWebErasMentor?webErasMentorDownload:newMentorEdition
  const mentorDownload=offlineManifest?(validatedMentorDownload(offlineManifest,f)??undefined):undefined
- const openDownload=()=>{pause();downloadLesson({...f,draw:drawBeat},guided?{checks:f.checks}:undefined,mentorDownload)}
+ const openDownload=()=>{pause();downloadLesson({...f,draw:drawBeat},guided?{checks:f.checks}:undefined,(plannedRedFlagsMentor||plannedScamsMentor)&&!showMentorFilm?undefined:mentorDownload)}
  function social(parent:HTMLElement=root){
   if(o.junior)return
   const row=node('div','st-social')
@@ -124,7 +146,7 @@ export function studio(f:Film,o:Options){
   if(o.certificate)panel.append(btn('View certificate',()=>exit(o.certificate!),'st-go'))
   if(!o.junior)addWorkshop(panel,f.id,pause)
   if(o.finish)panel.append(btn('Your path',o.back))
-  panel.append(btn('Replay lesson',()=>{picks.fill(-1);skipped.clear();retryOnly=false;paint(0)}))
+  panel.append(btn('Replay lesson',()=>{picks.fill(-1);skipped.clear();retryOnly=false;coveredScamsApproval=false;paint(0)}))
   root.append(panel);social()
   if(o.finish&&!o.junior)root.append(practiceLinks(f.id,()=>exit(o.leave)))
   if(o.finish&&(missing<0||f.beats[f.anchors[missing]!]!.level==='INTERLUDE'))o.finish(picks,missed)
@@ -133,6 +155,7 @@ export function studio(f:Film,o:Options){
   const q=f.anchors.findIndex((a,j)=>a===i&&picks[j]===-1&&!skipped.has(j))
   if(q>=0){check(q);return}
   if(i===3&&guided&&showMentorFilm&&coveredAppliedInFilm){paint(6);return}
+  if(i===2&&plannedScamsMentor&&showMentorFilm&&coveredScamsApproval){paint(4);return}
   if(i+1<f.beats.length)paint(i+1);else end()
  }
  let retryOnly=false
@@ -248,8 +271,10 @@ export function studio(f:Film,o:Options){
   i=at;const beat=f.beats[i]!
   o.track?.(i,false)
   const {meter,guide}=top()
-  const mentorSegment=showMentorFilm?(guided?internetMentorClip(i):plannedMoneyMentor?moneyMentorClip(i):plannedWebErasMentor?webErasMentorClip(i):undefined):undefined
+  const mentorSegment=showMentorFilm?(guided?internetMentorClip(i):plannedMoneyMentor?moneyMentorClip(i):plannedWebErasMentor?webErasMentorClip(i):plannedRedFlagsMentor?redFlagsMentorClip(i):plannedP2PMentor?p2pMentorClip(i):plannedScamsMentor?scamsMentorClip(i):plannedInboxIntro?scamsInboxIntro(i):plannedEarnWays?earnWaysMentorClip(i):undefined):undefined
   if(mentorSegment){
+   const intro = opening&&at===0&&replay<0&&!shownOpening ? lessonOpening(opening) : undefined
+   if(intro)shownOpening=true
    const wrap=node('div','st-mentor-video-pilot')
    const stage=node('div','st-mentor-video-stage')
    const video=mentorVideo
@@ -274,7 +299,7 @@ export function studio(f:Film,o:Options){
     attemptPlayback(false)
    }
    const old=btn('Use original lesson',()=>{
-    chainMentorPlayback=false;showMentorFilm=false;coveredAppliedInFilm=false;paint(at)
+    chainMentorPlayback=false;showMentorFilm=false;coveredAppliedInFilm=false;coveredScamsApproval=false;paint(at)
    })
    const proceed=btn(replay<0?'Next':'Retry',()=>next())
    const previous=btn('Back',()=>back())
@@ -284,12 +309,13 @@ export function studio(f:Film,o:Options){
    const showPlay=(shown:boolean)=>{play.hidden=!shown;proceed.classList.toggle('st-go',!shown)}
    action.append(previous,play,proceed)
    stage.append(video)
+   if(intro){stage.append(intro);removeOpening=()=>intro.remove()}
    const playPractice=playgroundPracticeButton(f.id)
    playPractice.classList.add('st-playground-link')
    wrap.append(stage,clipStatus,action,old,playPractice)
    if(replay>=0)wrap.append(node('p','st-hint',guided?.nudges[replay]??f.checks[replay]!.hint))
    if(!o.junior){
-    const saveClip=btn('Download',openDownload)
+    const saveClip=btn(mentorSegment.part==='inbox-intro'?'Download original lesson':'Download',openDownload)
     saveClip.prepend(lessonIcon('download'))
     wrap.append(saveClip)
    }
@@ -300,6 +326,7 @@ export function studio(f:Film,o:Options){
    const active=()=>!completed&&video.isConnected&&video.parentElement===stage&&visible()
    function attemptPlayback(automatic:boolean){
     if(!active()||document.hidden)return
+    removeOpening()
     const request=++requests
     void video.play().catch(error=>{
      if(!active()||request!==requests||error?.name==='AbortError')return
@@ -317,6 +344,7 @@ export function studio(f:Film,o:Options){
     completed=true;video.pause()
     if(replay>=0){const q=replay;replay=-1;check(q,true);return}
     if(mentorSegment.part==='key'&&watched)coveredAppliedInFilm=true
+    if(mentorSegment.part==='scams-approval'&&watched)coveredScamsApproval=true
     i=mentorSegment.quizAt
     advance()
    }
@@ -336,7 +364,7 @@ export function studio(f:Film,o:Options){
     if(mentorSegment.end!==undefined&&video.currentTime>=end){endSegment(true);return}
     if(Number.isFinite(end)&&end>mentorSegment.start)meter.style.setProperty('--at',Math.min(100,100*(video.currentTime-mentorSegment.start)/(end-mentorSegment.start))+'%')
    }
-   video.onplay=()=>{if(active())engaged=true}
+   video.onplay=()=>{if(active()){removeOpening();engaged=true}}
    video.onplaying=()=>{
     if(!active())return
     if(document.hidden){pause();return}
@@ -364,7 +392,7 @@ export function studio(f:Film,o:Options){
    video.onloadedmetadata=position
    video.ontimeupdate=video.onseeked=checkRange
    video.onended=()=>endSegment(true)
-   video.onerror=()=>{if(active()){chainMentorPlayback=false;showPlay(true);clipStatus.textContent='Video unavailable. Use the original lesson to continue.'}}
+   video.onerror=()=>{if(active()){removeOpening();chainMentorPlayback=false;showPlay(true);clipStatus.textContent='Video unavailable. Use the original lesson to continue.'}}
    const detached=new MutationObserver(()=>{
     if(!root.isConnected){stopVideo?.();clearMentorSource()}
     else if(!visible())pause()
@@ -405,6 +433,7 @@ export function studio(f:Film,o:Options){
   const heading=guided?.chapters[i]??beat.heading
   if(heading!==f.title)copy.append(node('h3','',heading))
   const caption=node('p','',beat.text);caption.dir='auto';copy.append(caption)
+  if(plannedP2PMentor&&(i===4||i===5))copy.append(node('small','st-note','Updated text · no recording for this card yet.'))
   if(replay>=0){
    const hint=guided?.nudges[replay]??f.checks[replay]!.hint
    if(hint!==beat.text)copy.append(node('p','st-hint',hint))
@@ -481,7 +510,7 @@ export function studio(f:Film,o:Options){
   if(root.querySelector('details[open]'))return
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopPropagation();e.key==='ArrowDown'?next():back()}
  }
- const params=new URLSearchParams(location.search),pos=Number(params.get('clip'))-1
+ const pos=Number(params.get('clip'))-1
  paint(params.get('lesson')===f.id&&Number.isInteger(pos)&&pos>=0&&pos<f.beats.length?pos:0)
  return root
 }

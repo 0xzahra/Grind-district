@@ -65,10 +65,11 @@ export const WORLD_COURSES: Course[] = [
   { id: 'p2pSharks', minutes: '3 min', paragraphs: [
     'Fiat is the everyday money a government issues: naira, cedis, shillings, dollars, euros. It lives in your bank account or mobile money wallet, not on a blockchain.',
     'P2P (peer to peer) is mostly how people turn crypto into fiat and back. You sell USDT to another person on an exchange\'s P2P page, they pay naira into your bank account, and the exchange holds your coins in escrow until you confirm the money arrived. Some P2P desks also swap one coin for another, but cash in and cash out is the main use.',
-    'OTC (over the counter) is different: one large trade, usually many thousands of dollars, agreed privately with a dealer or an exchange\'s OTC desk at a single price, so it does not move the public market. P2P is many small trades between ordinary people; OTC is one big trade with a professional.',
+    'An over-the-counter (OTC) trade is negotiated directly or through a dealer, outside a public order book. Prices elsewhere can still move.',
+    'In this example, P2P connects a buyer and seller, while an OTC deal is arranged with a dealer. Trade size alone does not define either.',
     'Sharks try to pull you off the platform: "pay me directly, it is faster". Off-platform you lose the escrow, the dispute process and the record.',
     'Common tricks: fake payment screenshots, reversed bank transfers, and third-party payments from accounts that are not the trader\'s own name.',
-    'Sources: major exchanges\' P2P safety guides (escrow, disputes, third-party payment rules).',
+    'Sources: BIS Data Portal OTC market glossary; exchange P2P safety guides on escrow, disputes and third-party payments.',
   ], questions: [
     q('Roleplay: a buyer says "release the coins, I sent the money, here is the screenshot". You…', ['Release now, a screenshot is proof', 'Check your own bank app for the money first', 'Ask for a second screenshot'], 1, 'Only your own account balance is proof. Screenshots can be faked.'),
     q('Roleplay: a seller asks you to leave the platform and pay them directly for a better rate. The cost is…', ['Nothing, it is just faster', 'You lose escrow and any way to dispute', 'A small fee'], 1, 'Off-platform means no escrow and no dispute.'),

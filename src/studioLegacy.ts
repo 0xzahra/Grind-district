@@ -1,3 +1,6 @@
+import { lessonOpening } from './lessonOpeningView.ts'
+import { lessonOpenings } from './lessonOpenings.ts'
+import { isEnglish } from './i18n.ts'
 import { studyFrame } from './studyFrame.ts'
 import { lessonActions } from './lessonActions.ts'
 import { addWorkshop } from './workshopButton.ts'
@@ -8,9 +11,11 @@ import './studio.css'
 import { teenLessons, readingFor, type Film } from './studio.ts'
 import { illustrate } from './studioCanvas.ts'
 import { downloadLesson } from './lessonDownload.ts'
+import { hasWalletDecisions, walletDecisionPractice } from './walletDecisionPractice.ts'
+import './walletDecisionPractice.css'
 
 type Options={
- junior?:boolean; back:()=>void; leave:()=>void; onward?:()=>void; certificate?:()=>void
+ junior?:boolean; skipOpening?:boolean; back:()=>void; leave:()=>void; onward?:()=>void; certificate?:()=>void
  finish?:(picks:number[],missed:Set<number>)=>void
  group?:(back:()=>void)=>void; ask?:HTMLElement
  track?:(idx:number,question:boolean)=>void
@@ -25,9 +30,15 @@ const shareUrl=(film:Film,i:number)=>location.origin+'/watch.html?lesson='+encod
 export function studio(f:Film,o:Options){
  const root=node('section','studio');root.setAttribute('aria-label',f.title);root.tabIndex=-1
  const picks:number[]=f.checks.map(()=>-1),missed=new Set<number>(),skipped=new Set<number>()
+ const params=new URLSearchParams(location.search)
+ const opening=!o.junior&&!o.skipOpening&&isEnglish()&&params.get('mentorClipPilot')!=='0'
+  &&!params.has('clip')&&params.get('lessonOpening')!=='0'?lessonOpenings[f.id as keyof typeof lessonOpenings]:undefined
+ let shownOpening=false
+ let removeOpening=()=>{}
  let i=0,replay=-1,epoch=0,timer=0
  let next=()=>{},back=()=>{}
  function stop(){
+  removeOpening();removeOpening=()=>{}
   ++epoch;clearTimeout(timer);playback.stop()
  }
  function reset(){
@@ -56,6 +67,7 @@ export function studio(f:Film,o:Options){
   parent.append(row,status)
  }
  let pause=()=>{}
+ const walletExercise=!o.junior&&hasWalletDecisions(f.id)?walletDecisionPractice(()=>pause(),isEnglish()):null
  function end(){
   reset();top('end').guide();pause=()=>{};back=()=>paint(i);next=()=>{}
   const missing=picks.findIndex(p=>p===-1)
@@ -118,6 +130,8 @@ export function studio(f:Film,o:Options){
   i=at;const beat=f.beats[i]!
   o.track?.(i,false)
   const {meter,guide}=top()
+  const intro = opening&&at===0&&replay<0&&!shownOpening ? lessonOpening(opening) : undefined
+  if(intro)shownOpening=true
   const scene=node('canvas','st-art');scene.width=720;scene.height=540;scene.setAttribute('aria-label',beat.labels.replaceAll('|',', '))
   const g=scene.getContext('2d',{alpha:false})!
   const panel=node('article','st-story'),copy=node('div','st-copy')
@@ -130,12 +144,19 @@ export function studio(f:Film,o:Options){
    for(const [label,text,code] of [['Hausa',beat.ha,'ha'],['Yorùbá',beat.yo,'yo']] as const)tip.append(btn(label,()=>{const line=node('p','st-hint',text);line.lang=code;tip.querySelector('p')?.remove();tip.append(line)}))
    copy.append(tip)
   }
-  panel.append(scene,copy);root.append(panel);guide()
+  if(intro){
+   const slot=node('div','st-opening-slot')
+   scene.hidden=true
+   slot.append(intro,scene);panel.append(slot,copy)
+   removeOpening=()=>{slot.replaceWith(scene);scene.hidden=false}
+  }else panel.append(scene,copy)
+  root.append(panel);guide()
   back=()=>{replay=-1;if(i>0)paint(i-1);else if(o.finish)exit(o.back);else paint(0)}
   next=()=>{if(replay>=0){const q=replay;replay=-1;check(q)}else advance()}
-  const clip=playback.play(beat.text,meter,t=>illustrate(g,beat,t,i),next)
+  const clip=playback.play(beat.text,meter,t=>illustrate(g,beat,t,i),next,intro?{milliseconds:1600,finish:removeOpening}:undefined)
   const {toggle}=clip
   pause=clip.pause
+  if(walletExercise){walletExercise.open=false;root.append(walletExercise)}
   const skip=btn(replay>=0?'Retry':i===f.beats.length-1?'Finish':'Next',next,'st-go')
   const previous=btn('Back',back)
   previous.title=i===0&&o.finish?'Back to your path':'Previous clip'
@@ -163,6 +184,7 @@ export function studio(f:Film,o:Options){
   if(!o.junior)foot.append(details)
   if(foot.childElementCount)tools.append(foot)
   scene.onclick=()=>toggle.click()
+  if(intro)intro.onclick=()=>toggle.click()
 
  }
  let x=0,y=0,start=0
@@ -182,7 +204,7 @@ export function studio(f:Film,o:Options){
   if(root.querySelector('details[open]'))return
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopPropagation();e.key==='ArrowDown'?next():back()}
  }
- const params=new URLSearchParams(location.search),pos=Number(params.get('clip'))-1
+ const pos=Number(params.get('clip'))-1
  paint(params.get('lesson')===f.id&&Number.isInteger(pos)&&pos>=0&&pos<f.beats.length?pos:0)
  return root
 }

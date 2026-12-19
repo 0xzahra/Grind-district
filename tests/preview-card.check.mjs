@@ -8,7 +8,7 @@ const host = process.env.VERCEL_ENV === 'production'
   ? 'www.grinddistrict.app'
   : process.env.VERCEL_BRANCH_URL ?? process.env.VERCEL_URL
 assert.ok(host && (host === 'www.grinddistrict.app' || /^[a-z0-9-]+\.vercel\.app$/i.test(host)), 'Choose a build host')
-const card = '/og-city-v6.jpg'
+const card = '/og-city-explore-v1.jpg'
 const pages = ['index', 'demo', 'how-it-works', 'certificates', 'shipped', 'vs-courses']
 for (const page of pages) {
   const html = readFileSync('dist/' + page + '.html', 'utf8').split('</head>')[0]
@@ -28,7 +28,7 @@ for (const page of pages) {
   assert.equal(field('twitter:card'), 'summary_large_image')
   assert.equal(field('twitter:title'), field('og:title'))
   assert.equal(field('twitter:description'), field('og:description'))
-  assert.match(field('og:image:alt'), /3D plaza/)
+  assert.equal(field('og:image:alt'), 'Grind District logo above the 3D plaza. Explore the city. Learn Web3 by doing. Free to play. No wallet needed.')
   assert.equal(field('twitter:image:alt'), field('og:image:alt'))
   assert.equal(field('og:image:type'), 'image/jpeg')
   assert.equal(field('og:image:width'), '1200')

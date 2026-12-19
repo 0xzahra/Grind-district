@@ -560,16 +560,11 @@ html body #menu #menu-page #menu-page-body .mcp-row > button.mcp-copy { min-heig
 #menu #menu-page .mcp-copy-status:empty { display: none; }
 
 /* Keep the short learning hook and guest actions above the bottom controls. */
-#entry .en-product {
-  margin:0 0 4px;color:#b1ffdc;font:680 clamp(11px,.97vw,13px)/1.25 'Outfit','Inter Variable',system-ui,sans-serif;
-  letter-spacing:.075em;text-transform:uppercase;text-wrap:balance;
-}
 #entry .en-head {
   --t-xl:clamp(27px,7.2vw,33px);
   max-width:none;margin-bottom:7px;
 }
 #entry .en-sub { max-width:46ch }
-html[data-ui=light] #entry .en-product {color:#075a43}
 @media(max-width:390px) {
   #entry .en-head {--t-xl:clamp(25px,7.6vw,30px)}
   #entry .en-sub {font-size:14px}
@@ -605,3 +600,107 @@ html body #menu.entry-on #entry .en-info > summary {
   text-shadow:none!important;
 }
 html[data-ui=light] body #menu.entry-on #entry .en-info > summary { color:#15372c!important }
+
+/* The group's full photo is the welcome hero, not a small card over the old poster.
+   Keep the older poster available to the separate account/menu panels. */
+#menu.entry-on:has(> #menu-panel[hidden]) > #menu-poster {
+  background: #10251f;
+}
+#entry .en-shade {
+  background: radial-gradient(ellipse at 78% 34%, #244238, #0c211a 76%);
+}
+html[data-ui=light] #entry .en-shade {
+  background: radial-gradient(ellipse at 78% 33%, #e5f0e8, #f5fbf8 74%);
+}
+#entry .en-hero {
+  position: relative;
+  inline-size: min(100%, 1260px);
+  margin-inline: auto;
+  display: grid;
+  grid-template: 'copy photo' auto / minmax(0, .75fr) minmax(0, 1.25fr);
+  align-items: center;
+  gap: clamp(18px, 4vw, 62px);
+  max-block-size: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 5px;
+  box-sizing: border-box;
+}
+#entry .en-hero .en-card {
+  grid-area: copy;
+  inline-size: 100%;
+  max-block-size: none;
+  overflow: visible;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  backdrop-filter: none;
+}
+html[data-ui=light] #entry .en-hero .en-card { background: none; }
+#entry .en-campus-hero {
+  grid-area: photo;
+  display: block;
+  min-inline-size: 0;
+  border-radius: clamp(8px, 1.3vw, 16px);
+  color: inherit;
+  line-height: 0;
+  text-decoration: none;
+  background: #203c35;
+  box-shadow: 0 0 0 1px #aac5b181, 0 10px 30px #0b211a44;
+}
+#entry .en-campus-hero img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1200 / 630;
+  object-fit: contain;
+  border-radius: inherit;
+}
+#entry .en-campus-hero[hidden] { display: none; }
+#entry .en-hero:has(> .en-campus-hero[hidden]) {
+  inline-size: min(100%, 540px);
+  grid-template: 'copy' auto / minmax(0, 1fr);
+}
+#entry .en-campus-hero:focus-visible { outline: 3px solid #b8fbd4; outline-offset: 3px; }
+@media (max-width: 720px) {
+  #entry {
+    align-items: center;
+    padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
+  }
+  #entry .en-hero {
+    inline-size: min(100%, 520px);
+    grid-template: 'photo' auto 'copy' auto / minmax(0, 1fr);
+    gap: clamp(12px, 2.7dvh, 23px);
+  }
+}
+@media (min-width: 600px) and (max-width: 720px) and (orientation: landscape) and (max-height: 480px) {
+  #entry .en-hero {
+    grid-template: 'copy photo' auto / minmax(0, 2.65fr) minmax(0, 1fr);
+    inline-size: 100%;
+    gap: 12px;
+  }
+  #entry .en-hero .en-logo { height: 30px; }
+  #entry .en-hero .en-head { --t-xl: 24px; line-height: 1.17; }
+  #entry .en-hero .en-sub { line-height: 1.32; }
+  #entry .en-hero .en-actions { margin-block: 6px 2px; }
+  #entry .en-hero .en-guest { gap: 0 6px; }
+}
+/* Short narrow phones still keep the localized controls above the credit. */
+@media (max-width: 374px) and (max-height: 600px) {
+  #entry .en-hero { gap: 10px; }
+  #entry .en-hero .en-title { margin-block-end: 15px; }
+  #entry .en-hero .en-logo { height: 33px; }
+  #entry .en-hero .en-sub { line-height: 1.38; }
+  #entry .en-hero .en-actions { margin-block: 8px 3px; }
+}
+@media (max-width: 599px) and (max-height: 510px) {
+  #entry .en-hero { gap: 9px; padding-block: 2px; }
+  #entry .en-campus-hero { inline-size: min(100%, 195px); justify-self: center; }
+  #entry .en-hero .en-title { margin-block-end: 15px; }
+  #entry .en-hero .en-logo { height: 28px; }
+  #entry .en-hero .en-head { margin-block-end: 4px; }
+  #entry .en-hero .en-sub { line-height: 1.32; }
+  #entry .en-hero .en-actions { margin-block: 6px 2px; }
+}

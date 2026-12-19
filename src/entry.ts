@@ -43,11 +43,11 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
   root.setAttribute('aria-label', 'Welcome to Grind District')
   root.innerHTML = `
     <div class="en-shade" aria-hidden="true"></div>
+    <div class="en-hero">
     <div class="en-card">
       <div class="en-title">
         <span class="en-logo-wrap"><img class="en-logo" src="/brand/logo-new.webp" width="733" height="453" alt="Grind District" /><sup class="en-tm" aria-label="trademark" hidden>™</sup></span>
       </div>
-      <p class="en-product">${entryCopy.product}</p>
       <h1 class="en-head">${entryCopy.headline}</h1>
       <p class="en-sub">${entryCopy.practice}</p>
       ${SHOW_OLD_ONE_LINER ? '<p class="en-line">Live in a city, learn Web3 by doing, and walk out with a CV and a certificate to show for it.</p>' : ''}
@@ -60,6 +60,12 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
       <p class="en-account en-session" data-no-i18n hidden></p>
       <p id="menu-note" role="status"></p>
       ${SHOW_BUILDER_LINE ? '<p class="en-foot">Builders: AI agents, MCP and onchain tools are inside.</p>' : ''}
+    </div>
+    <a class="en-campus-hero" href="/og-city-v9.jpg" target="_blank" rel="noopener"
+       aria-label="Open full-size Campus group photo in a new tab">
+      <img src="/og-city-v9.jpg" width="1200" height="630" fetchpriority="high" decoding="async"
+           alt="Zahra and the Grind District cast outside Campus, framed by the Graduation Garden flags." />
+    </a>
     </div>
     <p class="en-company" data-no-i18n>${SHOW_TWO_LINE_CREDIT ? '<span class="en-copy">© 2026 ZU LABS LTD</span>A game by ZU LABS LTD, RC 10060779' : '© 2026 ZU LABS LTD, RC 10060779'}</p>
     <div class="en-stack">
@@ -112,6 +118,15 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
     root.querySelector('.en-options')?.append(release)
   }
   menu.appendChild(root)
+
+  // A failed photo should never take space from reaching the city.
+  const campus = root.querySelector<HTMLAnchorElement>('.en-campus-hero')
+  const photo = campus?.querySelector('img')
+  if (campus && photo) {
+    const hidePhoto = () => { campus.hidden = true }
+    photo.addEventListener('error', hidePhoto, { once: true })
+    if (photo.complete && !photo.naturalWidth) hidePhoto()
+  }
   if (USE_CSS_SAMPLE_CERT) root.querySelector('.en-sample-slot')?.append(buildSampleCert())
 
   const paintedSample = async (): Promise<HTMLCanvasElement> => {
