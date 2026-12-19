@@ -4,7 +4,27 @@
 
 [Grind District](https://www.grinddistrict.app/) is a free Web3 learning game. Start from scratch, answer short exercises, and practise in a sandbox with play money. Completed lessons go on your in-game CV. No wallet needed to start.
 
-[Live app](https://www.grinddistrict.app/) · [1-minute demo](https://www.grinddistrict.app/demo) · [MCP endpoint](https://www.grinddistrict.app/mcp) (POST)
+[Play free](https://www.grinddistrict.app/) · [Interactive demo](https://www.grinddistrict.app/demo) · [How to play](https://www.grinddistrict.app/how-it-works) · [MCP endpoint](https://www.grinddistrict.app/mcp) (POST)
+
+![Zahra and the Grind District cast in front of Campus and the Graduation Garden flags](public/og-city-v9.jpg)
+
+The welcome image is the same Campus cast photo shown in the game. [See the current mobile welcome](public/demo/replay-enter.webp) and [the controls in the 3D plaza](public/demo/replay-walk.webp).
+
+## What you can try
+
+| Start here | What you do in the game |
+| --- | --- |
+| **Campus** | Start with *What the internet is* and answer a few decisions. The six worlds contain 49 lessons. The new visual openings are for eligible English lessons; selected lessons also have full captioned Zahra clips. |
+| **Playground → Chart Lab** | Read candles and volume, step through bar replay, and try a paper position. Market data is a reference; practice orders never go to an exchange. |
+| **Playground → Wallets and NFT Marketplace** | Rehearse a send or an app approval, check details on the simulated cold device, try a multisig approval, or browse an item and make a mock offer. No real wallet, signing or funds. |
+| **Playground → Token Studio** | Divide a pretend token supply, review annotated code examples and try a simulated launch. It does not deploy a contract or create a real token. |
+| **Profile → CV and certificates** | See what you completed. You can start as a guest; sign in to keep progress with your account. A certificate is not an accredited qualification. |
+
+![Live Token Studio: practice supply, allocations and vesting, with the Play money label](public/screens/dec19/token-studio-builder.webp)
+
+*Token Studio builder captured as a live guest on 19 December 2026. The numbers and token name are fictional.*
+
+The [interactive demo](https://www.grinddistrict.app/demo) is a tap-through replay of genuine game screens. Its **Try the 3D tour** button opens the playable city and needs WebGL 2.
 
 ### Consumer Apps — CoinGecko × Superteam Long Tail
 
@@ -14,9 +34,9 @@ Check real Solana tokens for rug pull risks at the safety desk and practise with
 | --- | --- | --- |
 | Solana safety desk | [Trade → Chains → Solana](src/solDesk.ts) | Check mint and freeze authority alongside [CoinGecko pool data](api/_cgSolana.ts). |
 | Campus | [Check a Solana token](src/courses.ts) | Pass a lesson to earn a shareable CV and a certificate. |
-| Base certificate | [`0xBEC44b497b5D4696644A5ad581804476CB20808f`](https://basescan.org/address/0xBEC44b497b5D4696644A5ad581804476CB20808f) | Deployed on Base mainnet, 0 mints as of 13 December 2026. |
+| Base certificate | [`0xBEC44b497b5D4696644A5ad581804476CB20808f`](https://basescan.org/address/0xBEC44b497b5D4696644A5ad581804476CB20808f) | Base mainnet contract. The 13 December 2026 submission recorded 0 mints at that time. |
 
-**Known limitations.** Trades use practice money only. A risk score cannot guarantee safety. Optional minting requires a separate [server-graded exam](api/_certExam.ts) and a network fee. The 3D view requires WebGL. If it fails, [open the demo](https://www.grinddistrict.app/demo).
+**Known limitations.** Trades use practice money only. A risk score cannot guarantee safety. Optional minting requires a separate [server-graded exam](api/_certExam.ts) and a network fee. The playable 3D view requires WebGL 2. If it fails, [open the screen replay](https://www.grinddistrict.app/demo).
 
 ## Run locally
 
@@ -28,7 +48,7 @@ npm run build
 npm run dev
 ```
 
-49 lessons · 6 worlds · 14 languages
+49 lessons · 6 worlds · 14 UI languages plus Igbo and Nigerian Fulfulde in beta. This is not a count of translated lessons or fully narrated courses.
 
 **History** · [November entries, changelogs and retired networks](docs/archive/README.md)
 
@@ -100,7 +120,7 @@ With `COINGECKO_PRO_API_KEY` the server calls `pro-api.coingecko.com`; with `COI
 </details>
 
 <details>
-<summary>Campus, practice features and earlier screenshots</summary>
+<summary>Earlier Campus, city and practice screens (archive)</summary>
 
 | Campus | Your CV | Your certificate |
 | --- | --- | --- |
@@ -127,7 +147,7 @@ With `COINGECKO_PRO_API_KEY` the server calls `pro-api.coingecko.com`; with `COI
 - **Reading chains is a skill too.** The Solana desk teaches players to read a token's mint account and its pools before they buy, from the same public data a professional uses.
 - **Honest limits.** Certificates are practice credentials, not accredited qualifications, and they have no money value.
 
-## Screenshots
+## November screenshot archive
 
 From the live build, 26 to 28 November 2026: phone views at 390 × 844, city views on a computer at High graphics.
 

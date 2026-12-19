@@ -2,11 +2,14 @@
 
 <h1 align="center">Grind District: Game Design Document</h1>
 
-<p align="center"><b>Version 3.2.1 · 16 December 2026</b><br>
+<p align="center"><b>Live build notes · 19 December 2026</b><br>
 City · Career · Skills · CV<br>
 <a href="https://www.grinddistrict.app">www.grinddistrict.app</a> · free, in the browser, phone or desktop</p>
 
 **Changelog**
+
+- **19 December 2026 · Welcome and guidance (live reference `6e7d561`).** The opening uses the full Campus cast photo with a compact headline and controls on phone and desktop. Links still unfurl with the overhead city artwork. More → Updates is a public archive, not a new phone alert. The interactive replay illustrates the steps without creating a session; the guided tour opens the actual 3D city.
+- **19 December 2026 · Campus and Playground.** The 49 Campus lessons have new visual openings for eligible English readers; full captioned mentor scenes and offline packages cover selected lessons only. Wallet safety and Custody have additional simulated decisions. The Playground separates Chart Lab, Wallets, NFT Marketplace and Token Studio. A live market reference, an example contract, a mock approval or a practice launch never moves player funds.
 
 - **17 December 2026 · Help beside Move (release `612b6c7`).** Zahra’s portrait opens local movement, camera and room tips on phone and desktop. It works for guests without an AI service.
 - **17 December 2026 · Simpler intro and wider desktop Boutique (release `227f41e`).** The title screen explains lessons, exercises and the play-money sandbox. Clothes, Gadgets and Liabilities use more desktop space; items, prices and phone layouts are unchanged.
@@ -44,7 +47,7 @@ City · Career · Skills · CV<br>
 6. [Characters](#6-characters)
 7. [Learning: Campus and the six worlds](#7-learning-campus-and-the-six-worlds)
 8. [Careers and progression](#8-careers-and-progression)
-9. [Practice trading](#9-practice-trading)
+9. [Practice trading and the Playground](#9-practice-trading-and-the-playground)
 10. [In-game economy](#10-in-game-economy)
 11. [Proof: CV, certificates and on-chain credentials](#11-proof-cv-certificates-and-on-chain-credentials)
 12. [Social](#12-social)
@@ -70,7 +73,7 @@ City · Career · Skills · CV<br>
 | **High concept** | A free Web3 learning game. Players take short lessons, answer exercises, and practise what they learned in a sandbox with play money. Completed lessons go on an in-game CV. The 3D city is where this happens. |
 | **Genre** | Life simulation and learning game (social, light RPG progression) |
 | **Platform** | Web browser on phones and desktops. No install. |
-| **Audience** | People new to crypto ("Normies") and people already in it ("Homies") who want proof of skill. Ages 16+, mobile-first, with emerging markets in mind. |
+| **Audience** | People new to crypto ("Normies") and people already in it ("Homies") who want proof of skill. Junior Campus (under 13), Teen Campus (13–17) and the full city (18+); mobile-first, with emerging markets in mind. |
 | **Business model** | Free to play. Optional premium cosmetics and paid ranks, bought with in-game balance; paid ranks need a real top-up first (USDC or ETH on Base). No pay-to-win: lessons, certificates and the CV are always free. |
 | **Status** | Live at grinddistrict.app. Certificates are minted on Base mainnet only, after a server-graded exam. Certificates minted on NEAR earlier are shown read-only (legacy). |
 
@@ -78,9 +81,9 @@ City · Career · Skills · CV<br>
 
 **What makes it different**
 
-- **Learning leaves proof.** Every pass is filed to a professional CV and gets a certificate with a public page. A certificate can be minted as a soulbound NFT on Base, and the game reads it back to unlock things.
+- **Learning leaves proof.** Completed lessons go on the in-game CV. A guest’s first proof stays on that device; a registered player can share eligible certificates. Optional Base minting has a separate assessment.
 - **A place, not a quiz app.** Lessons happen in a living city with real-looking people, homes, a trading floor, a Chain Atlas where every big chain's blocks arrive live, a Builders Hub, a gym and a conference centre.
-- **Safe by design.** Practice money only, no seed phrases ever, testnet contracts, simulated prices. Scam awareness is taught before trading.
+- **Safe by design.** Practice actions use play money; some views use live price or public-chain data as a reference. The Playground never asks for a recovery phrase or requires signing a real transaction. Scam awareness is taught before trading.
 - **Built for phones.** Low, Medium and High graphics, a joystick and big 3D buttons, light and dark themes.
 
 <p align="center"><img src="screenshots/city.jpg" alt="The plaza and the Grind Ring stand" width="820"></p>
@@ -122,11 +125,15 @@ flowchart LR
 
 ### First ten minutes
 
-0. **Opening screen.** The city poster, logo and BUILD. EARN. OWN. introduce the game. Choose **Enter the City**, try the **1-minute demo** or sign in. Returning players see **Continue** and the account label. Open **More** for AI agents, a sample certificate, course counts, the guide and the class quiz.
+0. **Opening screen.** The full Campus group photo introduces the city. Choose **Enter the City**, **Interactive demo** or **Sign in**. Returning players see **Continue** and the account label. **More** contains AI agents & MCP, Updates, Stats and Class quiz.
 1. **Choose an age group.** Under 13 opens Junior Campus and ages 13–17 open Teen Campus. Adults can enter the full city as guests. Choosing a path needs no birth date.
-2. **Find Campus.** In the full city, players with no passed lessons see **Start your first lesson** and **How the internet works**. The arrow and distance guide the walk outdoors. Tap **Go** to take the existing shortcut to Campus. Zahra’s welcome tour remains available in Settings.
-3. **First lesson.** The first Campus lesson is *What the internet is*. Move through its illustrated clips, then try the decision. The existing lesson player handles playback, practice and retries.
-4. **After a pass.** The next steps point to the CV and certificate. Onchain minting is optional and has a separate assessment.
+2. **Find Campus.** Tap **Lessons** beside **Online** to open the next unlocked lesson. Follow the gold beam to walk there, or open **Menu → Map** and select Campus for travel options. The [guide](https://www.grinddistrict.app/how-it-works) links to a playable 3D tour.
+3. **First lesson.** In *What the internet is*, watch Zahra’s captioned clips or read the explanations, then answer the decisions. The lesson stays playable without signing in.
+4. **After a pass.** Open your Profile to find the CV and certificate. Sign in to keep your progress with your account. On-chain minting is optional and has a separate assessment.
+
+<p align="center"><img src="../public/demo/replay-enter.webp" alt="Mobile welcome with the Campus cast photo, new headline and Enter the City" width="220"> <img src="../public/demo/replay-path.webp" alt="Mobile age-path chooser over the current Campus welcome" width="220"></p>
+
+*Welcome and path captures: exact production release in a mobile-sized browser. The [screen replay](https://www.grinddistrict.app/demo) does not record age choices or change a save.*
 
 *Earlier title and onboarding screens, retained for comparison.*
 
@@ -237,7 +244,7 @@ The map can send you to every listed place, including Grind Park, the mall, the 
 
 **Life skills** (their own key in the menu, and the last section of Campus): ten free extra lessons with Zahra's voice and a "your turn" answer: growth and career, discipline, consistency, psychology of the mind, beating procrastination, listening, conversation, public speaking, *Introvert, Extrovert, Ambivert* (where your energy comes from and how to plan a crypto grind around it), and high class and ethics. Reputation, not a certificate.
 
-**Learn your way.** Every lesson can be read, heard in Zahra's voice, watched as a film (each card waits for her voice, so the words match what you hear), or done as a group: an invite link opens the same lesson for a friend, and the lesson shows who is online to ask.
+**Learn your way.** Start with the written explanations and decisions. Where available, use recorded narration, captions or a group invite. Eligible English lessons have a short visual opener; this is not the same as a full animated mentor edition. Selected English lessons have captioned Zahra clips. A signed-in player may download an offline package where the lesson, captions and media are available. Offline study does not record progress or award certificates.
 
 | World | Theme | Missions | Reward |
 | --- | --- | --- | --- |
@@ -315,7 +322,22 @@ Needs give players a reason to come back each day. Nothing in them is random.
 
 ---
 
-## 9. Practice trading
+## 9. Practice trading and the Playground
+
+Open **Menu → Playground** to rehearse a task away from the city wallet and the Trading floor. The **Practice only · Play money** badge marks the simulated tools.
+
+| Space | What is live |
+| --- | --- |
+| **Chart Lab** | Read market candles and volume, use bar replay and optional indicators, and keep paper positions. Market data can be delayed or unavailable. |
+| **Wallets** | Try hot-wallet sends and app approvals, compare transaction details on a simulated cold device, or try an approval threshold in Multisig. Nothing is signed or sent. |
+| **NFT Marketplace** | Browse sample items and collections, inspect details, and try a mock buy, list or offer. It is separate from Token Studio. |
+| **Token Studio** | Set supply, allocation and vesting in Builder, read example code in Code, and try the play-money model in Launchpad. These are learning aids, not a code audit, real launch or deployed token. |
+
+<p align="center"><img src="../public/screens/dec19/token-studio-builder.webp" alt="Live signed-out Token Studio builder with simulated supply, allocation, vesting and play-money badge" width="720"></p>
+
+*Live capture, 19 December 2026. The name, supply and risk score in the builder are an example, not a launch or review of a real token.*
+
+The Trading floor remains a separate in-city interface. No Playground action uses real money, places a live order or changes an on-chain balance.
 
 One exchange-style screen in two groups, **Markets** and **Chains**, linked to the courses behind each desk. Prices are the live market (Coinbase) where there is a feed; you trade with in-game money only, and the DeFi desk and Perps use earned cash only, never top-ups.
 
@@ -383,14 +405,16 @@ Nothing is rolled when you press a button: a visit is fixed by the resident, the
 
 - **CV.** A professional, printable CV built from what you completed: profile, experience (job and practical tracks), education and certifications (the five-module Web3 Foundations Programme and specialist courses), skills. No ranks or XP on it. Download as PDF; share a public page at `/cv/<username>`.
 - **Certificates.** A premium certificate for every pass, each with a public page at `/cert/<id>` and an image for sharing. In the game it shows as a 3D card that tilts, with a foil sheen, a seal and a short confetti burst on the first one.
-- **Minting starts with a short exam graded on the server**: the course's own checks, shuffled and timed by the server, three in four to pass. A pass returns a signed 30-minute ticket and a mint voucher is refused without it, so editing a save cannot produce a certificate. The exam is open-book, not proctored. The mint screen then lists every live chain.
+- **Minting starts with a short exam graded on the server**: the course's own checks, shuffled and timed by the server, three in four to pass. A pass returns a signed 30-minute ticket and a mint voucher is refused without it, so editing a save cannot produce a certificate. The exam is open-book, not proctored. Optional minting uses Base mainnet only.
 - **Certificate NFTs (Base only).** A passed course can be minted as a **soulbound ERC-721 NFT** on Base mainnet (`0xBEC44b497b5D4696644A5ad581804476CB20808f`), one per username and course; the player pays gas. There is no chain picker. Certificates minted on NEAR earlier stay visible read-only, labelled legacy. The earlier contracts on Arbitrum, OP Mainnet, Robinhood Chain, Polygon and BNB Chain are retired, and the Solana devnet record is no longer written. Routing notes: [`docs/archive/multichain-router.md`](archive/multichain-router.md).
 - **NFTs that do something.** The game reads each certificate back from the chain (never from local data) and then:
   - marks the course **Verified** on that chain, with the token or explorer link, on the CV, the certificate list and the profile nameplate;
   - adds an **On-chain credentials** entry to the CV.
 - **Skill Passport.** Career > Passport: a gold stamp for every passed course, grouped by World, each with its certificate. Read from the save on the device, so no wallet, no chain and nothing to sign. Its Solana page shows the live SOL price (Data by CoinGecko API), the Check a Solana token stamp and the player's practice tokens on the Solana desk. The old NEAR testnet passport contract is retired.
 
-<p align="center"><img src="screenshots/mint-picker.webp" alt="Mint screen listing Base, Arbitrum, OP, Robinhood, Polygon, BNB, NEAR and Solana" width="280"> <img src="screenshots/mint-solana.webp" alt="Certificate recorded on Solana devnet" width="280"> <img src="screenshots/certificate.jpg" alt="Certificate" width="280"></p>
+*Historical reference: the old multichain picker and Solana devnet record below do not represent current mint options.*
+
+<p align="center"><img src="screenshots/mint-picker.webp" alt="Retired mint screen listing the old multichain routes" width="280"> <img src="screenshots/mint-solana.webp" alt="Certificate recorded on Solana devnet" width="280"> <img src="screenshots/certificate.jpg" alt="Certificate" width="280"></p>
 
 <p align="center"><img src="screenshots/cv.jpg" alt="CV" width="200"> <img src="screenshots/profile-verified.jpg" alt="Verified on NEAR" width="200"></p>
 
@@ -426,7 +450,7 @@ AI agents that join the city appear as labelled robots, move, chat, attend event
 - **UI.** Raised 3D keys, iPhone-style type (Inter; the logo keeps its own lettering), dark and light themes, big touch targets, panels that never cover the controls.
 - **Audio.** The theme "Market Velocity" from the title screen into the city. City sound you can hear. Voices: Zahra's recorded lines, residents and the server speak in voices that fit them. Music dips while someone speaks. A ka-ching plays when money comes in.
 - **Speed.** The city's code, walking animations and ground textures are fetched while the title card is up, and resident models load after the first frame. Opening the district on a throttled phone profile went from 11.5 s to 5.5 s.
-- **Brand.** Green GRIND DISTRICT wordmark with the shrimp (everyone starts as a Shrimp). The site icon uses the same logo.
+- **Brand.** The green GRIND DISTRICT wordmark with the shrimp also appears on the site icon. The welcome uses the uncut Campus group photo; shared links use the separate overhead city card. The replay documents real screens and preserves the separate 3D entry point.
 
 ---
 
