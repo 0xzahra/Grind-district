@@ -1,14 +1,15 @@
-// The optional Chart Lab runs on an explicitly fictional tape. This module
-// has no exchange, wallet, reward, account or networking dependencies.
+// Grind District Chart Lab — Realistic OHLCV candlestick chart, full step-by-step
+// Bar Replay, candlestick & chart pattern labels, optional indicators, and paper positions.
+// Practice only · Play money.
+import { chartPairs, type ChartPair } from './chartLabData.ts'
 import {
-  candlePatterns, chartCandles, primaryChartFrames, monthFrame, chartPairs, classroomTape, exampleCandles,
-  frameLabel, replayEnd, replayStart, type ChartCandle, type ChartFrame,
-} from './chartLabData.ts'
-import { describeCandle, patternAt, periodStart, rangePresets, sliceView, zoomCounts, type Period } from './chartViewport.ts'
-import { chartContext } from './chartContext.ts'
-import { chartPracticeExamples, practiceExampleBars, type FormationMark } from './chartFormations.ts'
-import { measureFor, measureValue, type ChartDenomination, type ChartMeasure, type PracticeScale } from './chartMeasures.ts'
-import { cycleCandles, cycleFrame, cyclePhases, cycleReadout, type CyclePhase } from './marketCycleData.ts'
+  LAB_TIMEFRAMES, fetchMarketCandles, formingCandle, realisticFallbackSeries,
+  type LabTimeframe, type MarketSeries, type OHLCV, type ReplayStage,
+} from './chartLabMarket.ts'
+import { calcBollinger, calcEMA, calcMACD, calcRSI, calcSMA } from './chartIndicators.ts'
+import { detectAllPatterns, type DetectedPattern } from './chartPatterns.ts'
+import { cyclePhases } from './marketCycleData.ts'
+import type { Period } from './chartViewport.ts'
 import './chartLab.css'
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = '') => {
@@ -17,659 +18,1074 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = '') 
   if (text) n.textContent = text
   return n
 }
-const key = (text: string, act: () => void, cls = '') => {
-  const b = el('button',text,cls)
+const btn = (text: string, onClick: () => void, cls = '') => {
+  const b = el('button', text, cls)
   b.type = 'button'
-  b.onclick = act
+  b.onclick = onClick
   return b
 }
-const ico = (b: HTMLButtonElement, title: string) => {
-  b.setAttribute('aria-label',title)
-  b.title = title
-  return b
-}
-const UTC = (t: number) => new Date(t*1000).toISOString()
-const day = (t: number) => UTC(t).slice(5,10)
-const clock = (t: number, second = false) => UTC(t).slice(11,second ? 19 : 16)
-const tapeTime = (t: number) => day(t) + ' ' + clock(t)
-const px = (x: number, abbreviated = false): string => x.toLocaleString('en-US', {
-  minimumFractionDigits:abbreviated ? 0 : 2, maximumFractionDigits:abbreviated ? 1 : 2,
-})
-const vol = (milli: number) => (milli/1000).toLocaleString('en-US',{maximumFractionDigits:3})
 
-const svgNS = 'http://www.w3.org/2000/svg'
-function graphic<K extends keyof SVGElementTagNameMap>(tag: K, config: Record<string, string|number> = {}) {
-  const n = document.createElementNS(svgNS,tag)
-  for (const [k,v] of Object.entries(config)) n.setAttribute(k,String(v))
+const SVG_NS = 'http://www.w3.org/2000/svg'
+function svgEl<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number> = {}) {
+  const n = document.createElementNS(SVG_NS, tag)
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v))
   return n
 }
-const seg = (x1: number,y1: number,x2: number,y2: number,cls: string) => graphic('line',{x1,y1,x2,y2,class:cls})
-const svgText = (x: number,y: number,text: string,anchor = 'middle') => {
-  const n = graphic('text',{x,y,'text-anchor':anchor})
+function svgText(x: number, y: number, text: string, attrs: Record<string, string | number> = {}) {
+  const n = svgEl('text', { x, y, ...attrs })
   n.textContent = text
   return n
 }
 
-/** One picture, one metric scale. Buttons outside the plot let keyboard and
- * screen-reader users inspect every drawn candle. No change is made to prices. */
-type PlotOptions = {
-  width?: number; samplePattern?: boolean; volume?: boolean; markers?: ReadonlyMap<number,string>; rangeStart?: number;
-  cycle?: CyclePhase; scale?:PracticeScale; formation?:FormationMark; compact?:boolean;
-}
-function plot(rows: ChartCandle[], selected: ChartCandle | null, frame: ChartFrame, opts: PlotOptions = {}) {
-  const w=opts.width ?? 360, h=opts.cycle!==undefined ? 210 : opts.samplePattern ? 256 : opts.compact ? 294 : w<430 ? 402 : 440
-  const sample=!!opts.samplePattern, volume=!!opts.volume&&!sample, markers=opts.markers ?? new Map<number,string>()
-  const svg=graphic('svg',{viewBox:'0 0 '+w+' '+h,role:'img','aria-label':opts.cycle!==undefined ? 'Illustrative weekly candles in the cycle replay. Phase price range and direction are below.' : sample
-    ? 'Fictional candle pattern diagram. The price table gives the same information.'
-    : 'Fictional candlestick chart'+(opts.scale?' in '+opts.scale.currency:'')+'. Tap a candle, or use previous and next to read exact values.'})
-  if(!rows.length)return svg
-  const count=rows.length, latest=rows.at(-1)!
-  const max=Math.max(...rows.map(c=>c.high)),min=Math.min(...rows.map(c=>c.low))
-  const pad=Math.max((max-min)*.075,.01),upper=max+pad,lower=min-pad
-  const marks=Array.from({length:5},(_,i)=>measureValue(upper-(upper-lower)*i/4,opts.scale,true))
-  const label=measureValue(latest.close,opts.scale,true)
-  const gutter=Math.max(48,Math.max(label.length,...marks.map(v=>v.length))*7.2+14)
-  const left=8,right=w-gutter,highY=opts.cycle!==undefined?24:44,lowY=h-(volume?63:27),axisY=h-7
-  const distance=(right-left)/count
-  const y=(v:number)=>lowY-((v-lower)/(upper-lower))*(lowY-highY)
-  const centre=(i:number)=>left+(i+.5)*distance
-  const maxVolume=Math.max(...rows.map(c=>c.milliVolume),1)
-  if(opts.cycle!==undefined){
-    for(let phase=0;phase<=opts.cycle;phase++){
-      const slab=graphic('rect',{x:left+phase*6*distance,y:12,width:6*distance,height:lowY-4,rx:3,class:'cl-cycle-band', 'data-phase':phase})
-      svg.append(slab)
-    }
-  }
-  const guide=!sample&&opts.cycle===undefined
-  const latestY=y(latest.close)
-  for(let i=0;i<=4;i++){
-    const line=Math.round(highY+(lowY-highY)*i/4)
-    svg.append(seg(left,line,right,line,'cl-grid'))
-    if(!guide||Math.abs(line-latestY)>=15){
-      const tick=svgText(w-5,line+4,marks[i]!, 'end')
-      tick.setAttribute('class','cl-price-tick');svg.append(tick)
-    }
-  }
-  if(guide)svg.append(seg(left,latestY,right,latestY,'cl-last-line'))
-  if(opts.scale){
-    const unit=svgText(w-5,20,opts.scale.measure==='cap'?opts.scale.currency+' cap':opts.scale.currency,'end')
-    unit.setAttribute('class','cl-axis-unit');svg.append(unit)
-  }
-  if(opts.formation){
-    const f=opts.formation, from=rows.findIndex(b=>b.start>=f.from)
-    if(from>=0){
-      const g=graphic('g',{'data-pattern-guide':f.label,class:'cl-formation-guide'})
-      g.append(seg(centre(from),y(f.level),right,y(f.level),'cl-formation-line'))
-      if(f.rise){
-        const [first,initial,second,next]=f.rise,i1=rows.findIndex(b=>b.start===first),i2=rows.findIndex(b=>b.start===second)
-        if(i1>=0&&i2>i1)g.append(seg(centre(i1),y(initial),centre(i2),y(next),'cl-formation-line'))
-      }
-      svg.append(g)
-    }
-  }
-  if(volume)svg.append(seg(left,h-55,right,h-55,'cl-grid'))
-  const callouts: { bar: ChartCandle; x: number; centre: number; width: number; text: string }[]=[]
-  const sorted=rows.map((bar,i)=>({bar,i})).filter(({bar})=>markers.has(bar.start))
-    .sort((a,b)=>Number(b.bar.start===selected?.start)-Number(a.bar.start===selected?.start))
-  for(const {bar,i} of sorted){
-    const text=markers.get(bar.start)!,width=text.length*6.1+18,x=centre(i)
-    const mid=Math.min(right-width/2,Math.max(left+width/2,x))
-    if(callouts.some(c=>Math.abs(mid-c.centre)<(width+c.width)/2+7))continue
-    callouts.push({bar,x,centre:mid,width,text})
-    if(callouts.length>=2)break
-  }
-  for(let i=0;i<count;i++){
-    const bar=rows[i]!,x=centre(i),width=Math.max(.72,Math.min(distance*.67,26))
-    const middle=Math.min(y(bar.open),y(bar.close)),height=Math.max(1.8,Math.abs(y(bar.open)-y(bar.close)))
-    const direction=bar.close>bar.open?'up':bar.close<bar.open?'down':'even'
-    const active=selected?.start===bar.start
-    const g=graphic('g',{class:'cl-'+direction+(bar.complete?'':' cl-forming'),'data-candle':i})
-    if(active){
-      g.setAttribute('data-selected','true')
-      g.append(graphic('rect',{ x:x-distance/2,y:39,width:distance,height:h-63,rx:3,class:'cl-picked'}),seg(x,43,x,h-24,'cl-cross'))
-    }
-    if(volume){
-      const v=28*bar.milliVolume/maxVolume
-      g.append(graphic('rect',{x:x-width/2,y:h-27-v,width,height:v,rx:1,class:'cl-volume'}))
-    }
-    g.append(seg(x,y(bar.high),x,y(bar.low),'cl-wick'),
-      graphic('rect',{x:x-width/2,y:middle-(height<1.9?.9:0),width,height,rx:.5,class:'cl-body'}))
-    if(!sample)g.append(graphic('rect',{x:left+i*distance,y:36,width:distance,height:h-59,class:'cl-hit'}))
-    svg.append(g)
-    if(sample||i===0||i===Math.floor((count-1)/2)||i===count-1){
-      const stamp=Math.max(bar.start,opts.rangeStart??bar.start)
-      const label=sample?String(i+1):frame===monthFrame?UTC(stamp).slice(2,7):frame>=1440?day(stamp):clock(stamp)
-      const anchor=sample?'middle':i===0?'start':i===count-1?'end':'middle'
-      svg.append(svgText(i===0&&!sample?left:i===count-1&&!sample?right:x,axisY,label,anchor))
-    }
-  }
-  for(const c of callouts){
-    const group=graphic('g',{'data-pattern-callout':c.text,class:'cl-callout cl-pattern-mark'})
-    const wick=Math.max(52,y(c.bar.high)-5)
-    group.append(seg(c.centre,32,c.x,wick,'cl-callout-line'),
-      graphic('circle',{cx:c.x,cy:wick,r:2.6,class:'cl-callout-pin'}),
-      graphic('rect',{x:c.centre-c.width/2,y:7,width:c.width,height:24,rx:6,class:'cl-callout-box'}),
-      svgText(c.centre,23,c.text))
-    svg.append(group)
-  }
-  if(guide){
-    const tag=graphic('g',{class:'cl-axis-current','data-price-label':label})
-    tag.append(graphic('rect',{x:right+3,y:latestY-9,width:gutter-6,height:18,rx:4}),
-      svgText(w-6,latestY+4,label,'end'))
-    svg.append(tag)
-  }
-  return svg
+function fmtPrice(v: number, compact = false): string {
+  const abs = Math.abs(v)
+  const maxD = abs >= 1000 ? (compact ? 1 : 2) : abs >= 10 ? 2 : 4
+  const minD = abs >= 1000 ? (compact ? 0 : 2) : 2
+  return v.toLocaleString('en-US', { minimumFractionDigits: minD, maximumFractionDigits: maxD })
 }
 
-function cards(items: [string,string][], cls = 'cl-oh') {
-  const dl = el('dl','',cls)
-  for (const [name,value] of items) {
-    const group = el('div')
-    group.append(el('dt',name),el('dd',value))
-    dl.append(group)
-  }
-  return dl
+function fmtVol(v: number): string {
+  if (v >= 1_000_000) return (v / 1_000_000).toFixed(2) + 'M'
+  if (v >= 1_000) return (v / 1_000).toFixed(1) + 'K'
+  return v.toFixed(v >= 10 ? 1 : 2)
 }
 
-function disclosure(title: string, ...nodes: Node[]) {
-  const details = el('details')
-  details.append(el('summary',title),...nodes)
-  return details
+function fmtTime(sec: number, tf: LabTimeframe): string {
+  const d = new Date(sec * 1000).toISOString()
+  if (tf === '1m' || tf === '5m' || tf === '15m' || tf === '1h' || tf === '4h') {
+    return d.slice(5, 10) + ' ' + d.slice(11, 16)
+  }
+  return d.slice(0, 10)
 }
+
+function fmtAxisTime(sec: number, tf: LabTimeframe): string {
+  const d = new Date(sec * 1000).toISOString()
+  if (tf === '1m' || tf === '5m' || tf === '15m') return d.slice(11, 16)
+  if (tf === '1h' || tf === '4h') return d.slice(5, 10) + ' ' + d.slice(11, 13) + 'h'
+  if (tf === '1M') return d.slice(0, 7)
+  return d.slice(5, 10)
+}
+
+type PaperPosition = {
+  id: number
+  symbol: string
+  side: 'long' | 'short'
+  entry: number
+  sizeUsd: number
+  qty: number
+}
+
+const ZOOM_STEPS = [16, 26, 40, 60, 90, 130, 180] as const
+const REPLAY_SPEEDS = [1, 2, 4, 8] as const
+
+const QUIZ_ITEMS = [
+  {
+    q: 'A candle has a tiny body near the top and a lower wick more than twice its body after a drop. What is it?',
+    options: ['Hammer', 'Shooting Star', 'Bearish Marubozu', 'Evening Star'],
+    answer: 'Hammer',
+    why: 'A Hammer forms after a decline when buyers absorb the selloff and push price back toward the open.',
+  },
+  {
+    q: 'Price makes flat highs at resistance while each pullback prints a higher low. Which chart pattern is forming?',
+    options: ['Ascending Triangle', 'Descending Triangle', 'Double Top', 'Rising Wedge'],
+    answer: 'Ascending Triangle',
+    why: 'Flat resistance plus rising lows shows buyers stepping in higher each dip.',
+  },
+  {
+    q: 'Open and close are almost identical, leaving almost no real body. What does a Doji signal?',
+    options: ['Indecision between buyers and sellers', 'Guaranteed uptrend', 'Zero trading volume', 'A completed Head & Shoulders'],
+    answer: 'Indecision between buyers and sellers',
+    why: 'A Doji shows a tug-of-war where neither buyers nor sellers held control by the close.',
+  },
+  {
+    q: 'Three strong consecutive green candles each closing higher than the last form which pattern?',
+    options: ['Three White Soldiers', 'Three Black Crows', 'Morning Star', 'Dark Cloud Cover'],
+    answer: 'Three White Soldiers',
+    why: 'Three White Soldiers reflect sustained buyer momentum across three straight sessions.',
+  },
+] as const
 
 /** Optional modal, separate from assessment and existing exchange. */
 export function openChartLab(onClose?: () => void, initial?: { period: Period }): void {
   const returnTo = document.activeElement instanceof HTMLElement ? document.activeElement : null
-  const dialog = el('dialog','','gd-chart-lab')
+  const dialog = el('dialog', '', 'gd-chart-lab')
   dialog.lang = 'en'
   dialog.dir = 'ltr'
-  dialog.setAttribute('aria-label','Chart Lab')
-  dialog.addEventListener('keydown',e=>e.stopPropagation())
-  const head = el('div','','cl-head')
-  const title = el('div')
-  title.append(el('small','TRADING & DEFI','cl-label'),el('h2','Chart Lab'))
-  const close = ico(key('×',()=>dialog.close(),'cl-close'),'Close Chart Lab')
-  head.append(title,el('span','Practice only · Play money','cl-practice'),close)
-  const tabs = el('div','','cl-tabs')
-  tabs.setAttribute('role','group')
-  tabs.setAttribute('aria-label','Chart Lab activity')
-  type Tab = 'replay' | 'quiz' | 'tagged' | 'cycle'
-  const replayTab=ico(key('Replay',()=>setTab('replay')),'Candle replay')
-  const patternTab=ico(key('Patterns',()=>setTab('quiz')),'Pattern practice')
-  const taggedTab=ico(key('Tagged',()=>setTab('tagged')),'Tagged replay')
-  const cycleTab=ico(key('Bull & bear',()=>setTab('cycle')),'Bull & bear cheat sheet')
-  tabs.append(replayTab,patternTab,taggedTab,cycleTab)
-  const body = el('div','','cl-scroll')
-  const replayPanel = el('section','','cl-replay')
-  const patternPanel = el('section','','cl-pattern')
-  const taggedPanel=el('section','','cl-tagged')
-  const cyclePanel=el('section','','cl-cycle')
-  body.append(replayPanel,patternPanel,taggedPanel,cyclePanel)
-  dialog.append(head,tabs,body)
+  dialog.setAttribute('aria-label', 'Chart Lab')
+  dialog.addEventListener('keydown', e => e.stopPropagation())
+
+  // --- State ---
+  let pair: ChartPair = chartPairs[0]
+  let tf: LabTimeframe = initial?.period === 'YTD' ? 'YTD' : '1h'
+  let series: MarketSeries = realisticFallbackSeries(pair, tf)
+  let fetchSeq = 0
+
+  // Viewport: visibleCount candles, panOffset bars from right edge (0 = latest)
+  let visibleCount = 48
+  let panOffset = 0
+  let hoveredIdx: number | null = null // index inside activeCandles
+  let pinnedIdx: number | null = null  // tapped candle index on mobile
+
+  // Toggles (price action remains the main focus)
+  let showVolume = true
+  let showPatterns = true
+  let showMA = false
+  let showBB = false
+  let showRSI = false
+  let showMACD = false
+  let activePatternNote: DetectedPattern | null = null
+
+  // Full Bar Replay state (replays from bar 0 -> final bar, step-by-step open->high/low->close)
+  let replayActive = false
+  let replayPlaying = false
+  let replayBarIdx = 0
+  let replaySubStep: 0 | 1 | 2 | 3 = 0
+  let replayStage: ReplayStage = 'open'
+  let replaySpeedIdx = 1 // default 2x
+  let replayTimer = 0
+
+  // Paper positions state (play money only)
+  let playBalance = 10000
+  let nextPosId = 1
+  let positions: PaperPosition[] = []
+  let closedCount = 0
+  let realizedPnl = 0
+  let drawerOpen = false
+
+  // View mode: 'chart' or 'study'
+  let viewMode: 'chart' | 'study' = 'chart'
+  let quizIdx = 0
+  let quizPicked = ''
+
+  // --- Slim Header ---
+  const head = el('div', '', 'cl-head')
+  const headLeft = el('div', '', 'cl-head-left')
+  headLeft.append(el('h2', 'Chart Lab'), el('span', 'Practice only · Play money', 'cl-practice'))
+  const headRight = el('div', '', 'cl-head-right')
+  const studyModeBtn = btn('Study', () => setMode(viewMode === 'chart' ? 'study' : 'chart'), 'cl-mode-btn')
+  const closeBtn = btn('×', () => dialog.close(), 'cl-close')
+  closeBtn.setAttribute('aria-label', 'Close Chart Lab')
+  headRight.append(studyModeBtn, closeBtn)
+  head.append(headLeft, headRight)
+
+  // --- Compact Market Bar ---
+  const marketBar = el('div', '', 'cl-market-bar')
+  const pairWrap = el('div', '', 'cl-pair-wrap')
+  const pairSelect = el('select', '', 'cl-pair-select')
+  pairSelect.setAttribute('aria-label', 'Asset pair')
+  for (const p of chartPairs) pairSelect.add(new Option(p.symbol, p.symbol))
+  const priceBox = el('div', '', 'cl-price-box')
+  const livePriceEl = el('span', '', 'cl-live-price')
+  const liveChgEl = el('span', '', 'cl-live-chg')
+  priceBox.append(livePriceEl, liveChgEl)
+  pairWrap.append(pairSelect, priceBox)
+  const feedTag = el('span', '', 'cl-feed-tag')
+  const marketRight = el('div', '', 'cl-market-right')
+  marketRight.append(feedTag)
+  marketBar.append(pairWrap, marketRight)
+
+  // --- Horizontal-Scroll Timeframe Strip ---
+  const tfBar = el('div', '', 'cl-tf-bar')
+  tfBar.setAttribute('role', 'group')
+  tfBar.setAttribute('aria-label', 'Chart timeframes')
+  const tfButtons = new Map<LabTimeframe, HTMLButtonElement>()
+  LAB_TIMEFRAMES.forEach((frame, idx) => {
+    if (idx > 0) tfBar.append(el('span', '·', 'cl-tf-sep'))
+    const b = btn(frame, () => selectTimeframe(frame), 'cl-tf-btn')
+    tfButtons.set(frame, b)
+    tfBar.append(b)
+  })
+
+  // --- Compact Tools Row (Bar Replay, Volume, Patterns, Indicators, Zoom) ---
+  const toolsBar = el('div', '', 'cl-tools-bar')
+  const replayTrigger = btn('Bar Replay', () => toggleReplayMode(), 'cl-pill cl-replay-trigger')
+  const volBtn = btn('Vol', () => { showVolume = !showVolume; render() }, 'cl-pill')
+  const patBtn = btn('Patterns', () => { showPatterns = !showPatterns; if (!showPatterns) activePatternNote = null; render() }, 'cl-pill')
+  const maBtn = btn('MA', () => { showMA = !showMA; render() }, 'cl-pill')
+  const bbBtn = btn('BB', () => { showBB = !showBB; render() }, 'cl-pill')
+  const rsiBtn = btn('RSI', () => { showRSI = !showRSI; render() }, 'cl-pill')
+  const macdBtn = btn('MACD', () => { showMACD = !showMACD; render() }, 'cl-pill')
+
+  const zoomGroup = el('div', '', 'cl-zoom-group')
+  const zoomOutBtn = btn('−', () => adjustZoom(false), 'cl-zoom-btn')
+  zoomOutBtn.setAttribute('aria-label', 'Zoom out')
+  const zoomInBtn = btn('+', () => adjustZoom(true), 'cl-zoom-btn')
+  zoomInBtn.setAttribute('aria-label', 'Zoom in')
+  zoomGroup.append(zoomOutBtn, zoomInBtn)
+  marketRight.append(zoomGroup)
+  toolsBar.append(replayTrigger, volBtn, patBtn, maBtn, bbBtn, rsiBtn, macdBtn)
+
+  // --- Bar Replay Control Bar ---
+  const replayBar = el('div', '', 'cl-replay-bar')
+  replayBar.hidden = true
+  const rbPlayBtn = btn('Play', () => (replayPlaying ? pauseReplay() : playReplay()), 'cl-rb-btn primary')
+  const rbStepBtn = btn('Step', () => { pauseReplay(); advanceReplayTick() }, 'cl-rb-btn')
+  const rbNextBarBtn = btn('+1 Bar', () => { pauseReplay(); advanceReplayBar() }, 'cl-rb-btn')
+  const rbSpeedBtn = btn('2x', () => {
+    replaySpeedIdx = (replaySpeedIdx + 1) % REPLAY_SPEEDS.length
+    rbSpeedBtn.textContent = REPLAY_SPEEDS[replaySpeedIdx] + 'x'
+    if (replayPlaying) { pauseReplay(); playReplay() }
+  }, 'cl-rb-btn')
+  const rbRestartBtn = btn('↺', () => restartReplay(), 'cl-rb-btn')
+  rbRestartBtn.setAttribute('aria-label', 'Restart replay from first candle')
+  const rbExitBtn = btn('Exit', () => exitReplay(), 'cl-rb-btn')
+  const rbStatus = el('span', '', 'cl-rb-status')
+  rbStatus.setAttribute('role', 'status')
+  replayBar.append(rbPlayBtn, rbStepBtn, rbNextBarBtn, rbSpeedBtn, rbRestartBtn, rbExitBtn, rbStatus)
+
+  // --- Main White Chart Stage ---
+  const mainWrap = el('div', '', 'cl-main')
+  const chartStage = el('div', '', 'cl-chart-stage')
+  const ohlcHud = el('div', '', 'cl-ohlc-hud')
+  const patPop = el('div', '', 'cl-pat-pop')
+  patPop.hidden = true
+  const svgMount = el('div', '', 'cl-svg-mount')
+  svgMount.style.width = '100%'
+  svgMount.style.height = '100%'
+  chartStage.append(ohlcHud, svgMount, patPop)
+  mainWrap.append(chartStage)
+
+  // --- Collapsible Paper-Positions Drawer ---
+  const drawer = el('div', '', 'cl-drawer')
+  const drawerBar = btn('', () => { drawerOpen = !drawerOpen; renderDrawer() }, 'cl-drawer-bar')
+  const drawerTitle = el('span', 'Paper Positions (0)')
+  const drawerMeta = el('span', '', 'cl-drawer-bar-meta')
+  drawerBar.append(drawerTitle, drawerMeta)
+  const drawerBody = el('div', '', 'cl-drawer-body')
+  drawerBody.hidden = true
+
+  const paperActions = el('div', '', 'cl-paper-actions')
+  const sizeSelect = el('select', '', 'cl-size-select')
+  sizeSelect.setAttribute('aria-label', 'Paper trade size')
+  for (const amt of [250, 500, 1000, 2500]) sizeSelect.add(new Option('$' + amt, String(amt)))
+  sizeSelect.value = '500'
+  const buyBtn = btn('Buy Long', () => openPaperPosition('long'), 'cl-buy-btn')
+  const sellBtn = btn('Sell Short', () => openPaperPosition('short'), 'cl-sell-btn')
+  const pnlSummary = el('span', '', 'cl-pos-empty')
+  paperActions.append(sizeSelect, buyBtn, sellBtn, pnlSummary)
+  const posList = el('div', '', 'cl-pos-list')
+  drawerBody.append(paperActions, posList)
+  drawer.append(drawerBar, drawerBody)
+
+  // --- Secondary Study View (Pattern Quiz + Bull & Bear Cheat Sheet) ---
+  const studyPanel = el('div', '', 'cl-study')
+  studyPanel.hidden = true
+
+  dialog.append(head, marketBar, tfBar, toolsBar, replayBar, mainWrap, drawer, studyPanel)
   document.body.append(dialog)
 
-  const market = el('select')
-  market.setAttribute('aria-label','Asset pair')
-  const usdGroup=el('optgroup');usdGroup.label='USD and USDC'
-  const usdtGroup=el('optgroup');usdtGroup.label='USDT'
-  for(const p of chartPairs)(p.quote==='USDT'?usdtGroup:usdGroup).append(new Option(p.symbol))
-  market.append(usdGroup,usdtGroup)
-  let pair = chartPairs[0] as typeof chartPairs[number]
-  let tape = classroomTape(pair)
-  let observations = [...tape.archive,...tape.trades]
-  let measure: ChartMeasure='price', denomination:ChartDenomination='quote'
-  let frame: ChartFrame = 5
-  let period: Period | '' = '', visibleCount: number = 13, offset = 0
-  let clockCache = -1
-  const aggregates = new Map<ChartFrame,ChartCandle[]>()
-  function aggregate(unit: ChartFrame,t: number) {
-    if (clockCache!==t) { clockCache=t; aggregates.clear() }
-    let rows=aggregates.get(unit)
-    if (!rows) { rows=chartCandles(observations,unit,t); aggregates.set(unit,rows) }
-    return rows
-  }
-  let selected: number | null = null
-  let position = 0, playing = false, timer = 0
-  const through = () => position === 0 ? replayStart : position > tape.replay.length ? replayEnd : tape.replay[position-1].t
-  const lastStep = tape.replay.length + 1
-  const markets = el('label','','cl-market')
-  markets.append(el('span','Pair'),market)
-  const frames = el('div','','cl-frames')
-  frames.setAttribute('role','group')
-  frames.setAttribute('aria-label','Candle timeframes and YTD range')
-  const selectFrame=(nextFrame: ChartFrame)=>{
-    frame=nextFrame;period='';range.value='';offset=0;selected=null;visibleCount=13;draw()
-  }
-  const frameKeys = primaryChartFrames.map(f=>{
-    const name=f===1440?'1D':f===10080?'1W':frameLabel(f)
-    const b = key(name,()=>selectFrame(f))
-    b.title = f === monthFrame ? 'One calendar month per candle (UTC)' : f === 10080 ? 'One week per candle, starting Monday UTC'
-      : f < 60 ? f+' minutes per candle' : f === 1440 ? 'One UTC day per candle' : f/60+' hours per candle'
-    frames.append(b)
-    return b
-  })
-  const ytd=key('YTD',()=>{
-    range.value='YTD';applyRange()
-  })
-  ytd.title='Date range: from January 1 of the replay year, using weekly candles'
-  frames.append(ytd)
-
-  const settings=el('div','','cl-view-settings'),rangeBox=el('label'),range=el('select')
-  range.setAttribute('aria-label','Chart date range')
-  range.add(new Option('Latest',''))
-  for (const [name] of rangePresets) range.add(new Option(name,name))
-  rangeBox.append(el('span','Date range'),range)
-  const applyRange=()=>{
-    period=range.value as Period|''
-    if (period) frame=rangePresets.find(p=>p[0]===period)![1]
-    offset=0;selected=null
-    const cutoff=period?periodStart(period,through()):-Infinity
-    const available=aggregate(frame,through()).filter(b=>b.end>cutoff).length
-    visibleCount=period ? Math.max(1,available) : 13
-    draw()
-  }
-  range.onchange=applyRange
-  const viewTools=el('div','','cl-view-tools')
-  const wider=ico(key('−',()=>setZoom(false),'cl-square'),'Zoom out: more candles')
-  const nearer=ico(key('+',()=>setZoom(true),'cl-square'),'Zoom in: larger candles')
-  const earlier=ico(key('←',()=>pan(1),'cl-square'),'Pan to earlier candles')
-  const later=ico(key('→',()=>pan(-1),'cl-square'),'Pan to later candles')
-  let showVolume=false
-  const volumeToggle=key('Volume',()=>{showVolume=!showVolume;draw()})
-  volumeToggle.setAttribute('aria-label','Show volume bars')
-  viewTools.append(earlier,later,volumeToggle)
-  const metricBar=el('div','','cl-metric-bar')
-  metricBar.setAttribute('role','group');metricBar.setAttribute('aria-label','Chart measure')
-  const priceKey=key('Price',()=>{measure='price';draw()})
-  const capKey=key('Market cap',()=>{measure='cap';draw()})
-  const currency=el('select');currency.setAttribute('aria-label','Display currency')
-  currency.add(new Option('Pair quote','quote'));currency.add(new Option('USD','usd'))
-  currency.onchange=()=>{denomination=currency.value==='usd'?'usd':'quote';draw()}
-  metricBar.append(priceKey,capKey,currency)
-  const chartTop=el('div','','cl-plot-toolbar'), liveMeasure=el('div','','cl-live-measure')
-  const number=el('strong','','cl-reading-value'), unit=el('small','','cl-reading-unit')
-  const source=el('p','','cl-measure-source')
-  liveMeasure.append(number,unit)
-  const zoomBar=el('div','','cl-zoom')
-  zoomBar.setAttribute('role','group');zoomBar.setAttribute('aria-label','Chart zoom')
-  zoomBar.append(el('span','Zoom'),wider,nearer)
-  chartTop.append(liveMeasure,zoomBar)
-  const extraInterval=disclosure('More chart controls',key('30m',()=>selectFrame(30)))
-  const extraFrame=extraInterval.querySelector('button')!
-  settings.append(viewTools)
-  const viewportReadout=el('p','','cl-window'),patternReadout=el('p','','cl-shape')
-  const setZoom=(inward:boolean)=>{
-    const sizes=inward ? [...zoomCounts].reverse() : [...zoomCounts]
-    const n=sizes.find(k=>inward ? k<Math.min(visibleCount,availableRows.length) : k>visibleCount)
-    if(n===undefined)return
-    // Zoom is independent of the calendar range. Never leave YTD just because someone zoomed.
-    visibleCount=inward?n:Math.min(n,availableRows.length);selected=null;draw()
-  }
-  const pan=(direction:number)=>{offset+=direction*Math.max(1,Math.floor(visibleCount*.7)); selected=null; draw()}
-  const figure = el('div','','cl-chart')
-  // A stationary tap still inspects a candle. Horizontal drags pan; a two-finger
-  // pinch changes visible density. Vertical one-finger motion remains page scroll.
-  const fingers = new Map<number,{x:number;y:number}>()
-  let chartDrag: {x:number;y:number} | null=null, pinchBaseline=0, pinchRatio=1, suppressTapUntil=0
-  const spread=()=>{
-    const [a,b]=[...fingers.values()]
-    return a&&b?Math.hypot(a.x-b.x,a.y-b.y):0
-  }
-  figure.addEventListener('pointerdown',e=>{
-    if (e.pointerType==='mouse'&&e.button!==0)return
-    const point={x:e.clientX,y:e.clientY}
-    fingers.set(e.pointerId,point)
-    if(fingers.size===1){chartDrag=point;pinchBaseline=0;pinchRatio=1}
-    else if(fingers.size===2){pinchBaseline=spread();chartDrag=null}
-  })
-  figure.addEventListener('pointermove',e=>{
-    if(!fingers.has(e.pointerId))return
-    fingers.set(e.pointerId,{x:e.clientX,y:e.clientY})
-    if(pinchBaseline>0&&fingers.size===2)pinchRatio=spread()/pinchBaseline
-  })
-  figure.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){fingers.delete(e.pointerId);chartDrag=null}})
-  figure.addEventListener('pointercancel',e=>{fingers.delete(e.pointerId);chartDrag=null;pinchBaseline=0;pinchRatio=1})
-  figure.addEventListener('pointerup',e=>{
-    if(!fingers.has(e.pointerId))return
-    fingers.delete(e.pointerId)
-    if(pinchBaseline){
-      if (pinchRatio>=1.22 || pinchRatio<=.82) { suppressTapUntil=performance.now()+400;setZoom(pinchRatio>1) }
-      pinchBaseline=0;pinchRatio=1;chartDrag=null
-    } else if(chartDrag){
-      const dx=e.clientX-chartDrag.x, dy=e.clientY-chartDrag.y
-      chartDrag=null
-      if(Math.abs(dx)>28&&Math.abs(dx)>Math.abs(dy)*1.4){suppressTapUntil=performance.now()+400;pan(dx>0?1:-1)}
-    }
-  })
-  const widthFor=(chart: HTMLElement)=>Math.max(270,Math.min(740,chart.clientWidth||360))
-  const values = el('div','','cl-values')
-  const inspect = el('div','','cl-inspect')
-  const prev = ico(key('‹',()=>browse(-1),'cl-square'),'Inspect previous candle')
-  const next = ico(key('›',()=>browse(1),'cl-square'),'Inspect next candle')
-  const candleLabel = el('p','','cl-candle-label')
-  candleLabel.setAttribute('role','status')
-  inspect.append(prev,candleLabel,next)
-  const replayHead = el('div','','cl-replay-head')
-  const replayCopy = el('p')
-  replayCopy.setAttribute('role','status')
-  replayCopy.setAttribute('aria-atomic','true')
-  replayHead.append(replayCopy)
-  const controls = el('div','','cl-replay-controls')
-  const restart = ico(key('↺',reset,'cl-square'),'Restart replay')
-  const advance = key('Reveal next trade',()=>{ pause(); step() },'cl-primary')
-  const auto = key('Play',()=>playing ? pause() : play())
-  auto.setAttribute('aria-label','Play replay')
-  controls.append(restart,advance,auto)
-  const ordered = el('ol','','cl-tape')
-  const trades = disclosure('Trade timestamps',ordered)
-  const context = el('div','','cl-context')
-  const topdown = disclosure('Compare 1d and 4h context',el('p','Start with the longer view, then narrow your question. A rising short candle and a falling daily candle can both be true.'),context)
-  const explain = disclosure('What a candle does and doesn’t tell you',
-    el('p','The replay ends in December 2026 on a fictional tape. The latest seven days have six trades per five minutes; older history has four per four hours. Empty intervals stay empty. Periods use the replay date, not today.'),
-    el('p','Open is the first observed price in the interval. Close is the last. The wick marks high and low. An unfinished candle can still change.'),
-    el('p','OHLC alone does not tell you whether high or low came first. Here, each revealed trade is a separate timestamped observation in a sample tape. Between observations nothing is assumed.'),
-    el('p','Volume here is the sum of sample trade quantities in the pair’s base asset, not the number of trades and not exchange volume.'))
-  const secondary=chartContext(through)
-  const pickerPair=el('div','','cl-picker-pair')
-  pickerPair.append(markets,rangeBox)
-  const tryTag=key('See a tagged example',()=>setTab('tagged'),'cl-example-link')
-  const notes=disclosure('Why this candle?',patternReadout)
-  const navigation=el('div','','cl-navigation')
-  navigation.append(settings)
-  replayPanel.append(el('p','Synthetic prices · No trades placed','cl-source'),pickerPair,frames,
-    metricBar,chartTop,source,figure,inspect,values,viewportReadout,navigation,controls,replayHead,notes,tryTag,extraInterval,trades,topdown,explain,secondary.shell)
-
-  function reset() {
-    pause()
-    position=0
-    selected=null
-    draw()
-  }
-  market.onchange=()=>{
-    pair=chartPairs.find(p=>p.symbol===market.value) ?? chartPairs[0]
-    tape=classroomTape(pair)
-    observations=[...tape.archive,...tape.trades]; aggregates.clear(); offset=0
-    reset()
-  }
-  function step() {
-    if (position < lastStep) {
-      position++
-      selected=null
-      draw()
-    }
-    if (position >= lastStep) pause()
-  }
-  function play() {
-    if (position >= lastStep) reset()
-    playing=true
-    auto.textContent='Pause'
-    auto.setAttribute('aria-label','Pause replay')
-    const tick=()=>{
-      if (!playing || !dialog.open) return
-      step()
-      if (playing) timer=window.setTimeout(tick,950)
-    }
-    tick()
-  }
-  function pause() {
-    window.clearTimeout(timer)
-    playing=false
-    auto.textContent='Play'
-    auto.setAttribute('aria-label','Play replay')
-  }
-  let visible: ChartCandle[] = [], availableRows: ChartCandle[] = []
-  function browse(n: number) {
-    const i = selected === null ? visible.length-1 : visible.findIndex(r=>r.start===selected)
-    const pick=visible[i+n]
-    if (!pick) return
-    selected = pick.start
-    draw()
-  }
-  function describe(shape: ChartCandle) {
-    return shape.close > shape.open ? 'Up close' : shape.close < shape.open ? 'Down close' : 'Even close'
-  }
-  function draw() {
-    const t=through()
-    secondary.refresh()
-    volumeToggle.setAttribute('aria-pressed',String(showVolume))
-    const rows=aggregate(frame,t)
-    const cutoff=period ? periodStart(period,t) : -Infinity
-    availableRows=rows.filter(row=>row.end>cutoff)
-    const projection=sliceView(availableRows,visibleCount,offset)
-    visible=projection.rows; offset=projection.offset
-    wider.disabled=visibleCount>=zoomCounts.at(-1)! || visible.length>=availableRows.length
-    nearer.disabled=visible.length<=zoomCounts[0]
-    earlier.disabled=offset+visible.length>=availableRows.length
-    later.disabled=offset===0
-    const focus=(selected === null ? null : visible.find(c=>c.start===selected)) ?? visible[visible.length-1]
-    const i=visible.indexOf(focus)
-    frameKeys.forEach((b,j)=>b.setAttribute('aria-pressed',String(period!=='YTD'&&primaryChartFrames[j]===frame)))
-    ytd.setAttribute('aria-pressed',String(period==='YTD'))
-    extraFrame.setAttribute('aria-pressed',String(frame===30))
-    const markers=new Map<number,string>()
-    let lastMark=-1000
-    for (const [j,bar] of visible.entries()) {
-      const mark=patternAt(rows,rows.indexOf(bar))
-      if (mark && j-lastMark>=Math.max(4,visible.length/4)) { markers.set(bar.start,mark.label);lastMark=j }
-    }
-    const focusIndex=rows.indexOf(focus), pickedPattern=patternAt(rows,focusIndex)
-    const shape=describeCandle(focus,rows.slice(Math.max(0,focusIndex-3),focusIndex))
-    if(pickedPattern)markers.set(focus.start,pickedPattern.label)
-    else if(focus.complete&&['Dragonfly doji','Gravestone doji','Doji','Hammer','Hanging man','Inverted hammer','Shooting star'].includes(shape.label))
-      markers.set(focus.start,shape.label)
-    const scale=measureFor(pair,measure,denomination)
-    priceKey.setAttribute('aria-pressed',String(measure==='price'));capKey.setAttribute('aria-pressed',String(measure==='cap'))
-    number.textContent=measureValue(focus.close,scale,measure==='cap')
-    number.title=measureValue(focus.close,scale)+' '+scale.currency
-    unit.textContent=scale.unitLabel+' · UTC'
-    source.textContent=(measure==='cap'?'Fixed fictional supply: '+scale.supply.toLocaleString('en-US')+' '+pair.base+' × unit price. ':'')+
-      (scale.converted?scale.currencyNote:'')
-    source.hidden=!source.textContent
-    const graph=plot(visible,focus,frame,{width:widthFor(figure),volume:showVolume,markers,rangeStart:cutoff,scale,formation:pickedPattern?.formation})
-    tryTag.hidden=!!pickedPattern
-    viewportReadout.textContent=(period==='YTD'?'YTD from 1 Jan '+new Date(t*1000).getUTCFullYear()+' · ':'')+visible.length+' candles · '+frameLabel(frame)+' each · '+tapeTime(Math.max(cutoff,visible[0].start))+' to '+tapeTime(Math.min(t,visible.at(-1)!.end))+' UTC'
-    const signal=pickedPattern
-    patternReadout.replaceChildren(el('strong',(focus.complete?'':'Forming · ')+shape.label),document.createTextNode(' · '+shape.why))
-    if (signal) patternReadout.append(el('span','Pattern: '+signal.label+'. '+signal.why))
-    if (!focus.complete) patternReadout.append(el('span','Pattern labels wait for the candle to close.'))
-    const pickAt=(e: Event)=>{
-      const target=e.target instanceof Element?e.target.closest('[data-candle]'):null
-      const pick=target?visible[Number(target.getAttribute('data-candle'))]:null
-      if(pick&&selected!==pick.start){selected=pick.start;draw()}
-    }
-    graph.addEventListener('click',e=>{if(performance.now()>=suppressTapUntil)pickAt(e)})
-    graph.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&e.buttons===0)pickAt(e)})
-    const legend=el('div','','cl-legend')
-    legend.append(el('span','↑ Up'),el('span','↓ Down'),el('span','Tap a candle'))
-    if(showVolume)legend.append(el('span',vol(focus.milliVolume)+' '+pair.base+' volume'))
-    figure.replaceChildren(graph,legend)
-    prev.disabled=i<=0
-    next.disabled=i>=visible.length-1
-    const during = focus.complete ? 'Closed' : 'Forming'
-    candleLabel.replaceChildren(el('strong',(frame>=1440?day(focus.start):tapeTime(focus.start))+' UTC'),
-      el('small',during+' · '+describe(focus)+' · '+shape.label))
-    const value=cards([['Open',focus.open],['High',focus.high],['Low',focus.low],['Close',focus.close]].map(([name,v])=>
-      [String(name),measureValue(Number(v),scale,measure==='cap')]))
-    value.setAttribute('aria-label',pair.symbol+' '+scale.unitLabel)
-    ;[...value.querySelectorAll('dd')].forEach((cell,j)=>cell.title=measureValue([focus.open,focus.high,focus.low,focus.close][j]!,scale)+' '+scale.currency)
-    values.replaceChildren(value)
-    const n=Math.min(position,tape.replay.length)
-    if (!n) {
-      replayCopy.textContent='Ready. The first trade opens the 23:55 UTC candle.'
-    } else if (position >= lastStep) {
-      const high = Math.max(...tape.replay.map(trade=>trade.price)), low = Math.min(...tape.replay.map(trade=>trade.price))
-      const hiAt = tape.replay.find(trade=>trade.price===high)!.t, loAt=tape.replay.find(trade=>trade.price===low)!.t
-      replayCopy.textContent='Closed at 00:00 UTC. In this tape the '+(hiAt<loAt?'high':'low')+' came first. OHLC alone would not show that.'
-    } else {
-      const trade=tape.replay[n-1], prior=tape.replay.slice(0,n-1)
-      const kind=!prior.length ? 'Open' : trade.price>Math.max(...prior.map(k=>k.price)) ? 'New high' : trade.price<Math.min(...prior.map(k=>k.price)) ? 'New low' : 'Trade'
-      replayCopy.textContent=kind+' · '+clock(trade.t,true)+' UTC · '+px(trade.price)+' '+pair.quote+' · '+n+'/'+tape.replay.length
-    }
-    ordered.replaceChildren(...tape.replay.slice(0,n).map(trade=>el('li',clock(trade.t,true)+' UTC · '+px(trade.price)+' '+pair.quote+' · '+vol(trade.milliUnits)+' '+pair.base)))
-    if (!n) ordered.append(el('li','Reveal the first trade to see its time and size.'))
-    advance.textContent=n<tape.replay.length?'Reveal next trade':position>=lastStep?'Replay complete':'Close interval'
-    advance.disabled=position>=lastStep
-    restart.disabled=position===0
-    const daily=aggregate(1440,t).at(-1)!
-    const four=aggregate(240,t).at(-1)!
-    context.replaceChildren(cards([
-      ['1d · '+(daily.complete?'closed':'forming'),describe(daily)+' ('+px(daily.open)+' → '+px(daily.close)+')'],
-      ['4h · '+(four.complete?'closed':'forming'),describe(four)+' ('+px(four.open)+' → '+px(four.close)+')'],
-    ],'cl-compare'),el('p','Same pair and replay clock. The daily candle starts at 00:00 UTC. The four-hour candle starts at '+clock(four.start)+' UTC.'))
+  // --- Helpers to compute active candle series ---
+  function activeCandles(): OHLCV[] {
+    const full = series.candles
+    if (!full.length) return []
+    if (!replayActive) return full
+    const clampedBar = Math.max(0, Math.min(replayBarIdx, full.length - 1))
+    const done = full.slice(0, clampedBar)
+    const { candle, stage } = formingCandle(full[clampedBar]!, replaySubStep)
+    replayStage = stage
+    return [...done, candle]
   }
 
-  let caseIndex=0, choice:number|null=null
-  function pattern() {
-    const p=candlePatterns[caseIndex]!, rows=exampleCandles(p)
-    patternPanel.replaceChildren(el('p','Illustrated examples · '+(caseIndex+1)+' of '+candlePatterns.length,'cl-label'),
-      el('h3',p.question),el('p','Fictional prices. Read the shape, not a forecast.'))
-    const board=el('div','','cl-chart')
-    board.append(plot(rows,null,5,{samplePattern:true}))
-    patternPanel.append(board)
-    const table=el('table','','cl-pattern-values'), caption=el('caption','Example candles · prices'), header=el('tr')
-    for (const name of ['Bar','Open','High','Low','Close']) header.append(el('th',name))
-    table.append(caption,header)
-    rows.forEach((r,i)=>{
-      const line=el('tr')
-      for (const text of [i+1,r.open,r.high,r.low,r.close].map(String)) line.append(el('td',text))
-      table.append(line)
+  function currentPrice(): number {
+    const rows = activeCandles()
+    return rows.at(-1)?.close ?? 0
+  }
+
+  // --- Data Loading ---
+  function loadPairAndTf() {
+    const seq = ++fetchSeq
+    series = realisticFallbackSeries(pair, tf)
+    panOffset = 0
+    hoveredIdx = null
+    pinnedIdx = null
+    activePatternNote = null
+    if (replayActive) {
+      pauseReplay()
+      replayBarIdx = 0
+      replaySubStep = 0
+    }
+    render()
+    void fetchMarketCandles(pair, tf).then(live => {
+      if (seq !== fetchSeq || !dialog.open) return
+      series = live
+      if (replayActive && replayBarIdx >= series.candles.length) {
+        replayBarIdx = Math.max(0, series.candles.length - 1)
+      }
+      render()
     })
-    patternPanel.append(disclosure('Read exact prices',table))
-    const choices=el('div','','cl-choices')
-    choices.setAttribute('role','group')
-    choices.setAttribute('aria-label','Choose the description')
-    const feedback=el('div','','cl-feedback')
-    feedback.setAttribute('role','status')
-    feedback.setAttribute('aria-atomic','true')
-    const buttons=p.choices.map((name,i)=>key(name,()=>{ choice=i; reveal() }))
-    function reveal() {
-      buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(choice===i)))
-      feedback.replaceChildren()
-      if (choice===null) return
-      if (choice!==p.right) {
-        feedback.append(el('strong','Try again'),el('p',p.hint))
+  }
+
+  function selectTimeframe(next: LabTimeframe) {
+    tf = next
+    loadPairAndTf()
+  }
+
+  pairSelect.onchange = () => {
+    pair = chartPairs.find(p => p.symbol === pairSelect.value) ?? chartPairs[0]
+    loadPairAndTf()
+  }
+
+  // --- Full TradingView-Style Bar Replay ---
+  function toggleReplayMode() {
+    if (replayActive) {
+      exitReplay()
+      return
+    }
+    replayActive = true
+    replayBarIdx = 0
+    replaySubStep = 0
+    panOffset = 0
+    hoveredIdx = null
+    pinnedIdx = null
+    activePatternNote = null
+    render()
+    playReplay()
+  }
+
+  function exitReplay() {
+    pauseReplay()
+    replayActive = false
+    panOffset = 0
+    render()
+  }
+
+  function restartReplay() {
+    pauseReplay()
+    replayBarIdx = 0
+    replaySubStep = 0
+    panOffset = 0
+    hoveredIdx = null
+    pinnedIdx = null
+    render()
+  }
+
+  function pauseReplay() {
+    replayPlaying = false
+    if (replayTimer) {
+      window.clearInterval(replayTimer)
+      replayTimer = 0
+    }
+    rbPlayBtn.textContent = 'Play'
+  }
+
+  function advanceReplayTick(): boolean {
+    const total = series.candles.length
+    if (!total) return false
+    if (replaySubStep < 3) {
+      replaySubStep = (replaySubStep + 1) as 0 | 1 | 2 | 3
+    } else if (replayBarIdx < total - 1) {
+      replayBarIdx++
+      replaySubStep = 0
+    } else {
+      pauseReplay()
+      render()
+      return false
+    }
+    panOffset = 0
+    render()
+    return true
+  }
+
+  function advanceReplayBar() {
+    const total = series.candles.length
+    if (!total) return
+    if (replaySubStep < 3) {
+      replaySubStep = 3
+    } else if (replayBarIdx < total - 1) {
+      replayBarIdx++
+      replaySubStep = 3
+    }
+    panOffset = 0
+    render()
+  }
+
+  function playReplay() {
+    const total = series.candles.length
+    if (!total) return
+    if (replayBarIdx >= total - 1 && replaySubStep >= 3) {
+      replayBarIdx = 0
+      replaySubStep = 0
+    }
+    replayPlaying = true
+    rbPlayBtn.textContent = 'Pause'
+    const speed = REPLAY_SPEEDS[replaySpeedIdx] ?? 2
+    const intervalMs = Math.max(45, Math.round(320 / speed))
+    if (replayTimer) window.clearInterval(replayTimer)
+    replayTimer = window.setInterval(() => {
+      if (!replayPlaying || !dialog.open) {
+        pauseReplay()
         return
       }
-      feedback.append(el('strong','Correct · '+p.title),el('p',p.why))
-    }
-    choices.append(...buttons)
-    reveal()
-    const move=(n: number)=>{
-      caseIndex=(caseIndex+n+candlePatterns.length)%candlePatterns.length
-      choice=null
-      pattern()
-      const h=patternPanel.querySelector('h3')!
-      h.tabIndex=-1
-      h.focus({preventScroll:true})
-      body.scrollTop=0
-    }
-    const nav=el('div','','cl-pattern-nav')
-    nav.append(key('Previous example',()=>move(-1)),key(caseIndex === candlePatterns.length-1?'Back to first example':'Next example',()=>move(1),'cl-primary'))
-    patternPanel.append(choices,feedback,nav)
+      if (!advanceReplayTick()) pauseReplay()
+    }, intervalMs)
   }
 
-  const taggedChart=el('div','','cl-chart')
-  const taggedStatus=el('p','','cl-shape');taggedStatus.setAttribute('role','status')
-  const taggedValues=el('div','','cl-values')
-  const tagControls=el('div','','cl-tag-controls')
-  const tagChoose=el('select');tagChoose.setAttribute('aria-label','Tagged pattern example')
-  chartPracticeExamples.forEach((example,i)=>tagChoose.add(new Option(example.label,String(i))))
-  let tagExample=chartPracticeExamples[0]!,tagStep=tagExample.steps.length-1,tagSelected:number|null=null
-  tagChoose.onchange=()=>{
-    tagExample=chartPracticeExamples[Number(tagChoose.value)]??chartPracticeExamples[0]!
-    tagStep=tagExample.steps.length-1;tagSelected=null;paintTagged()
+  // --- Zoom & Pan ---
+  function adjustZoom(zoomIn: boolean) {
+    const total = activeCandles().length
+    if (zoomIn) {
+      const next = [...ZOOM_STEPS].reverse().find(n => n < visibleCount)
+      if (next !== undefined) visibleCount = next
+    } else {
+      const next = ZOOM_STEPS.find(n => n > visibleCount)
+      if (next !== undefined) visibleCount = Math.min(next, Math.max(16, total))
+    }
+    render()
   }
-  const tagRestart=key('Replay example',()=>{tagStep=0;tagSelected=null;paintTagged()})
-  const tagNext=key('Next step',()=>{if(tagStep<tagExample.steps.length-1){tagStep++;tagSelected=null;paintTagged()}})
-  const tagField=el('label','','cl-tag-select');tagField.append(el('span','Example'),tagChoose)
-  tagControls.append(tagRestart,tagNext)
-  taggedPanel.append(el('p','Tagged examples · Fictional prices','cl-source'),tagField,taggedChart,taggedValues,taggedStatus,tagControls)
 
-  function paintTagged(){
-    const rows=practiceExampleBars(tagExample,tagStep)
-    const last=rows.at(-1)!,focus=rows.find(x=>x.start===tagSelected)??last
-    const focusIndex=rows.indexOf(focus)
-    const shape=describeCandle(focus,rows.slice(Math.max(0,focusIndex-3),focusIndex))
-    const guess=patternAt(rows,rows.length-1)
-    const mark=guess?.label===tagExample.label?guess:null
-    const graph=plot(rows,focus,5,{width:widthFor(taggedChart),markers:mark?new Map([[last.start,mark.label]]):undefined,formation:mark?.formation,compact:true})
-    graph.addEventListener('click',e=>{
-      const hit=e.target instanceof Element?e.target.closest('[data-candle]'):null
-      const row=hit?rows[Number(hit.getAttribute('data-candle'))]:null
-      if(row){tagSelected=row.start;paintTagged()}
+  function panByBars(deltaBars: number) {
+    const total = activeCandles().length
+    const maxOffset = Math.max(0, total - Math.min(visibleCount, total))
+    panOffset = Math.max(0, Math.min(maxOffset, panOffset + deltaBars))
+    render()
+  }
+
+  // --- Paper Positions ---
+  function openPaperPosition(side: 'long' | 'short') {
+    const price = currentPrice()
+    const sizeUsd = Number(sizeSelect.value) || 500
+    if (price <= 0 || sizeUsd > playBalance) return
+    playBalance -= sizeUsd
+    positions.push({
+      id: nextPosId++,
+      symbol: pair.symbol,
+      side,
+      entry: price,
+      sizeUsd,
+      qty: sizeUsd / price,
     })
-    taggedChart.replaceChildren(graph)
-    taggedValues.replaceChildren(cards([['Open',px(focus.open)],['High',px(focus.high)],['Low',px(focus.low)],['Close',px(focus.close)]], 'cl-oh'))
-    taggedStatus.replaceChildren(el('strong',(focus.complete?'Closed':'Forming')+' · '+shape.label),document.createTextNode(' · '+shape.why))
-    if(mark)taggedStatus.append(el('span',mark.label+' · '+mark.why))
-    else taggedStatus.append(el('span',!last.complete?'The last candle is still forming. Wait for the close before applying a pattern label.':'Reveal another candle. Compare its shape and the earlier swings.'))
-    tagNext.disabled=tagStep>=tagExample.steps.length-1
-    tagNext.textContent=tagNext.disabled?'Example complete':!last.complete?'Close example candle':'Reveal next candle'
+    renderDrawer()
   }
 
-  const cycleChart=el('div','','cl-chart cl-cycle-chart')
-  const titleCycle=el('h3','Bull & bear cheat sheet')
-  const phaseRow=el('div','','cl-cycle-phases')
-  phaseRow.setAttribute('role','group');phaseRow.setAttribute('aria-label','Market cycle phase')
-  const phaseText=el('div','','cl-cycle-phase-card');phaseText.setAttribute('aria-live','polite')
-  const status=el('p','','cl-cycle-feedback');status.setAttribute('role','status')
-  let phase:CyclePhase=0
-  const phaseKeys=cyclePhases.map((p,i)=>key(p.label,()=>{phase=i as CyclePhase;status.textContent='';paintCycle()}))
-  phaseRow.append(...phaseKeys)
-  const nextPhase=key('Next phase',()=>{
-    phase=((phase+1)%cyclePhases.length) as CyclePhase;status.textContent='';paintCycle()
-  },'cl-primary')
-  const question=el('div','','cl-cycle-check')
-  question.append(el('p','Does one bounce prove a new bull market?'),
-    key('Yes',()=>{status.textContent='Not enough evidence. The rebound has not cleared the prior peak.'}),
-    key('No',()=>{status.textContent='Right. A rebound can fade. It does not establish a wider uptrend.'}),status)
-  cyclePanel.append(titleCycle,el('p','One fictional replay. Markets can skip or repeat phases. Sentiment is a clue, not a forecast.','cl-source'),
-    phaseRow,cycleChart,phaseText,nextPhase,question)
-  function paintCycle(){
-    const marketPhase=cyclePhases[phase], range=cycleReadout(phase)
-    phaseKeys.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===phase)))
-    nextPhase.textContent=phase===cyclePhases.length-1?'Restart cycle replay':'Next phase'
-    cycleChart.replaceChildren(plot(cycleCandles(phase),null,cycleFrame,{width:widthFor(cycleChart),cycle:phase}))
-    phaseText.replaceChildren(el('strong',marketPhase.heading),el('p',marketPhase.detail),
-      el('small',marketPhase.lens+' · '+range.first+' to '+range.last+' (range '+range.low+'–'+range.high+')'))
-    question.hidden=phase!==3
+  function closePaperPosition(id: number) {
+    const idx = positions.findIndex(p => p.id === id)
+    if (idx < 0) return
+    const pos = positions[idx]!
+    const price = currentPrice()
+    const pnl = pos.side === 'long'
+      ? (price - pos.entry) * pos.qty
+      : (pos.entry - price) * pos.qty
+    playBalance += pos.sizeUsd + pnl
+    realizedPnl += pnl
+    closedCount++
+    positions.splice(idx, 1)
+    renderDrawer()
   }
 
-  let active:Tab='replay'
-  function setTab(tab: Tab) {
-    active=tab
-    if(tab!=='replay')pause()
-    replayPanel.hidden=tab!=='replay';patternPanel.hidden=tab!=='quiz';taggedPanel.hidden=tab!=='tagged';cyclePanel.hidden=tab!=='cycle'
-    replayTab.setAttribute('aria-pressed',String(tab==='replay'));patternTab.setAttribute('aria-pressed',String(tab==='quiz'));taggedTab.setAttribute('aria-pressed',String(tab==='tagged'));cycleTab.setAttribute('aria-pressed',String(tab==='cycle'))
-    if(tab==='tagged')paintTagged()
-    else if(tab==='cycle')paintCycle()
-    else if(tab==='replay'){figureWidth=widthFor(figure);draw()}
-    body.scrollTop=0
+  function renderDrawer() {
+    const price = currentPrice()
+    let openPnl = 0
+    for (const p of positions) {
+      if (p.symbol === pair.symbol && price > 0) {
+        openPnl += p.side === 'long' ? (price - p.entry) * p.qty : (p.entry - price) * p.qty
+      }
+    }
+    drawerTitle.textContent = `Paper Positions (${positions.length})`
+    const pnlText = openPnl === 0 ? '' : ` · ${openPnl >= 0 ? '+' : ''}$${openPnl.toFixed(2)}`
+    drawerMeta.textContent = `$${playBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}${pnlText} ${drawerOpen ? '▼' : '▲'}`
+    drawerBar.setAttribute('aria-expanded', String(drawerOpen))
+    drawerBody.hidden = !drawerOpen
+    if (!drawerOpen) return
+
+    pnlSummary.textContent = closedCount > 0
+      ? `Closed: ${closedCount} (${realizedPnl >= 0 ? '+' : ''}$${realizedPnl.toFixed(2)})`
+      : 'Play money · zero real orders'
+
+    posList.replaceChildren()
+    if (!positions.length) {
+      posList.append(el('p', 'No open paper positions yet. Tap Buy Long or Sell Short to practice.', 'cl-pos-empty'))
+      return
+    }
+    for (const p of positions) {
+      const mark = p.symbol === pair.symbol && price > 0 ? price : p.entry
+      const pnl = p.side === 'long' ? (mark - p.entry) * p.qty : (p.entry - mark) * p.qty
+      const pct = (pnl / p.sizeUsd) * 100
+      const row = el('div', '', 'cl-pos-row')
+      const left = el('span', `${p.side.toUpperCase()} ${p.symbol} · $${p.sizeUsd} @ ${fmtPrice(p.entry)}`)
+      const right = el('span', `${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)} (${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%)`)
+      right.style.color = pnl >= 0 ? '#16a34a' : '#dc2626'
+      right.style.fontWeight = '700'
+      const closePos = btn('Close', () => closePaperPosition(p.id), 'cl-pos-close')
+      row.append(left, right, closePos)
+      posList.append(row)
+    }
   }
-  let figureWidth=0,taggedWidth=0,cycleWidth=0,resizeFrame=0
-  const vv=new ResizeObserver(()=>{
-    if(resizeFrame)return
-    resizeFrame=requestAnimationFrame(()=>{
-      resizeFrame=0
-      if(!dialog.open)return
-      if(active==='replay'&&figureWidth!==widthFor(figure)){figureWidth=widthFor(figure);draw()}
-      if(active==='tagged'&&taggedWidth!==widthFor(taggedChart)){taggedWidth=widthFor(taggedChart);paintTagged()}
-      if(active==='cycle'&&cycleWidth!==widthFor(cycleChart)){cycleWidth=widthFor(cycleChart);paintCycle()}
+
+  // --- Secondary Study Panel ---
+  function renderStudy() {
+    studyPanel.replaceChildren()
+    const q = QUIZ_ITEMS[quizIdx % QUIZ_ITEMS.length]!
+    const qCard = el('div', '', 'cl-study-card')
+    qCard.append(el('h3', `Quick Pattern Check (${(quizIdx % QUIZ_ITEMS.length) + 1}/${QUIZ_ITEMS.length})`), el('p', q.q))
+    const choices = el('div', '', 'cl-quiz-choices')
+    for (const opt of q.options) {
+      const cls = !quizPicked ? 'cl-quiz-btn' : opt === q.answer ? 'cl-quiz-btn ok' : opt === quizPicked ? 'cl-quiz-btn no' : 'cl-quiz-btn'
+      choices.append(btn(opt, () => { quizPicked = opt; renderStudy() }, cls))
+    }
+    qCard.append(choices)
+    if (quizPicked) {
+      const fb = el('p', (quizPicked === q.answer ? 'Correct — ' : 'Not quite — ') + q.why)
+      fb.style.marginTop = '8px'
+      fb.style.fontWeight = '600'
+      qCard.append(fb, btn('Next question →', () => { quizIdx++; quizPicked = ''; renderStudy() }, 'cl-pill'))
+    }
+    studyPanel.append(qCard)
+
+    const cycleCard = el('div', '', 'cl-study-card')
+    cycleCard.append(el('h3', 'Market Cycle Cheat Sheet (Bull & Bear)'))
+    for (const phase of cyclePhases) {
+      cycleCard.append(el('p', `${phase.heading} — ${phase.detail}`))
+    }
+    studyPanel.append(cycleCard)
+  }
+
+  function setMode(mode: 'chart' | 'study') {
+    viewMode = mode
+    studyModeBtn.setAttribute('aria-pressed', String(mode === 'study'))
+    studyModeBtn.textContent = mode === 'study' ? '← Chart' : 'Study'
+    const isChart = mode === 'chart'
+    marketBar.hidden = !isChart
+    tfBar.hidden = !isChart
+    toolsBar.hidden = !isChart
+    replayBar.hidden = !isChart || !replayActive
+    mainWrap.hidden = !isChart
+    drawer.hidden = !isChart
+    studyPanel.hidden = isChart
+    if (!isChart) {
+      pauseReplay()
+      renderStudy()
+    } else {
+      render()
+    }
+  }
+
+  // --- Pointer / Touch Interaction (Hover, Tap, Drag-to-Pan, Pinch-to-Zoom, Wheel Zoom) ---
+  let lastSliceStart = 0
+  let lastSliceLen = 1
+  let lastPlotLeft = 6
+  let lastPlotRight = 300
+
+  const pointers = new Map<number, { x: number; y: number }>()
+  let dragStart: { x: number; y: number; startPan: number; moved: boolean } | null = null
+  let pinchStartDist = 0
+  let pinchStartCount = visibleCount
+
+  function indexFromClientX(clientX: number): number | null {
+    const rect = chartStage.getBoundingClientRect()
+    const x = clientX - rect.left
+    if (x < lastPlotLeft || x > lastPlotRight || lastSliceLen <= 0) return null
+    const rel = (x - lastPlotLeft) / Math.max(1, lastPlotRight - lastPlotLeft)
+    const local = Math.max(0, Math.min(lastSliceLen - 1, Math.floor(rel * lastSliceLen)))
+    return lastSliceStart + local
+  }
+
+  chartStage.addEventListener('pointerdown', e => {
+    if ((e.target as HTMLElement)?.closest('.cl-pat-badge, .cl-pat-pop')) return
+    if (e.pointerType === 'mouse' && e.button !== 0) return
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    if (pointers.size === 1) {
+      dragStart = { x: e.clientX, y: e.clientY, startPan: panOffset, moved: false }
+      pinchStartDist = 0
+    } else if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()]
+      pinchStartDist = Math.hypot(a!.x - b!.x, a!.y - b!.y)
+      pinchStartCount = visibleCount
+      dragStart = null
+    }
+  })
+
+  chartStage.addEventListener('pointermove', e => {
+    if (pointers.has(e.pointerId)) {
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      if (pointers.size === 2 && pinchStartDist > 0) {
+        const [a, b] = [...pointers.values()]
+        const dist = Math.hypot(a!.x - b!.x, a!.y - b!.y)
+        const ratio = dist / pinchStartDist
+        const total = activeCandles().length
+        const nextCount = Math.round(pinchStartCount / Math.max(0.4, Math.min(2.5, ratio)))
+        visibleCount = Math.max(16, Math.min(Math.max(16, total), nextCount))
+        render()
+        return
+      }
+      if (dragStart && pointers.size === 1) {
+        const dx = e.clientX - dragStart.x
+        const dy = e.clientY - dragStart.y
+        if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.1) {
+          dragStart.moved = true
+          const pxPerBar = Math.max(4, (lastPlotRight - lastPlotLeft) / Math.max(1, lastSliceLen))
+          const barDelta = Math.round(dx / pxPerBar)
+          const total = activeCandles().length
+          const maxOffset = Math.max(0, total - Math.min(visibleCount, total))
+          panOffset = Math.max(0, Math.min(maxOffset, dragStart.startPan + barDelta))
+          render()
+          return
+        }
+      }
+    } else if (e.pointerType === 'mouse') {
+      const idx = indexFromClientX(e.clientX)
+      if (idx !== hoveredIdx) {
+        hoveredIdx = idx
+        render()
+      }
+    }
+  })
+
+  chartStage.addEventListener('pointerup', e => {
+    if (!pointers.has(e.pointerId)) return
+    pointers.delete(e.pointerId)
+    if (dragStart && !dragStart.moved) {
+      const idx = indexFromClientX(e.clientX)
+      if (idx !== null) {
+        pinnedIdx = idx
+        hoveredIdx = idx
+        render()
+      }
+    }
+    if (pointers.size < 2) pinchStartDist = 0
+    if (pointers.size === 0) dragStart = null
+  })
+
+  chartStage.addEventListener('pointerleave', e => {
+    if (e.pointerType === 'mouse') {
+      pointers.delete(e.pointerId)
+      dragStart = null
+      if (hoveredIdx !== null) {
+        hoveredIdx = null
+        render()
+      }
+    }
+  })
+
+  chartStage.addEventListener('pointercancel', e => {
+    pointers.delete(e.pointerId)
+    dragStart = null
+    pinchStartDist = 0
+  })
+
+  chartStage.addEventListener('wheel', e => {
+    e.preventDefault()
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+      panByBars(e.deltaX > 0 ? -3 : 3)
+    } else {
+      adjustZoom(e.deltaY < 0)
+    }
+  }, { passive: false })
+
+  // --- Main Render ---
+  function renderOhlcHud(bar: OHLCV | undefined) {
+    if (!bar) {
+      ohlcHud.replaceChildren()
+      return
+    }
+    const diff = bar.close - bar.open
+    const bodyAbs = Math.abs(diff)
+    const bodyPct = bar.open > 0 ? (bodyAbs / bar.open) * 100 : 0
+    const dir = diff > 0 ? 'Bullish' : diff < 0 ? 'Bearish' : 'Neutral'
+    const dirCls = diff > 0 ? 'up' : diff < 0 ? 'down' : 'flat'
+    ohlcHud.innerHTML =
+      `<span><strong>${fmtTime(bar.time, tf)}</strong></span>` +
+      `<span>O <strong>${fmtPrice(bar.open)}</strong></span>` +
+      `<span>H <strong>${fmtPrice(bar.high)}</strong></span>` +
+      `<span>L <strong>${fmtPrice(bar.low)}</strong></span>` +
+      `<span>C <strong class="${dirCls}">${fmtPrice(bar.close)}</strong></span>` +
+      `<span>Vol <strong>${fmtVol(bar.volume)}</strong></span>` +
+      `<span class="${dirCls}">${dir}</span>` +
+      `<span>Body <strong>${fmtPrice(bodyAbs)} (${bodyPct.toFixed(2)}%)</strong></span>`
+  }
+
+  function renderPatternPopover() {
+    if (!activePatternNote) {
+      patPop.hidden = true
+      return
+    }
+    patPop.hidden = false
+    patPop.replaceChildren()
+    const h = el('div', '', 'cl-pat-pop-head')
+    const badge = activePatternNote.bias === 'bullish' ? 'Bullish' : activePatternNote.bias === 'bearish' ? 'Bearish' : 'Neutral'
+    h.append(
+      el('strong', `${activePatternNote.name} (${badge} · ${activePatternNote.kind === 'chart' ? 'Chart pattern' : 'Candlestick'})`),
+      btn('×', () => { activePatternNote = null; renderPatternPopover() }, 'cl-pat-pop-close'),
+    )
+    patPop.append(h, el('div', activePatternNote.why))
+  }
+
+  function render() {
+    // Update button states
+    for (const [frame, b] of tfButtons) b.setAttribute('aria-pressed', String(frame === tf))
+    replayTrigger.setAttribute('aria-pressed', String(replayActive))
+    volBtn.setAttribute('aria-pressed', String(showVolume))
+    patBtn.setAttribute('aria-pressed', String(showPatterns))
+    maBtn.setAttribute('aria-pressed', String(showMA))
+    bbBtn.setAttribute('aria-pressed', String(showBB))
+    rsiBtn.setAttribute('aria-pressed', String(showRSI))
+    macdBtn.setAttribute('aria-pressed', String(showMACD))
+    replayBar.hidden = viewMode !== 'chart' || !replayActive
+
+    const all = activeCandles()
+    if (!all.length) return
+
+    // Update top market bar
+    const latest = all.at(-1)!
+    const firstBar = all[0]!
+    const chgPct = firstBar.open > 0 ? ((latest.close - firstBar.open) / firstBar.open) * 100 : 0
+    livePriceEl.textContent = fmtPrice(latest.close)
+    liveChgEl.textContent = `${chgPct >= 0 ? '+' : ''}${chgPct.toFixed(2)}%`
+    liveChgEl.className = 'cl-live-chg ' + (chgPct >= 0 ? 'up' : 'down')
+    feedTag.textContent = series.venue
+
+    if (replayActive) {
+      rbStatus.textContent = `Bar ${replayBarIdx + 1}/${series.candles.length} · ${replayStage}`
+    }
+
+    // Determine visible slice
+    const count = Math.min(visibleCount, all.length)
+    const maxOffset = Math.max(0, all.length - count)
+    panOffset = Math.max(0, Math.min(maxOffset, panOffset))
+    const end = all.length - panOffset
+    const start = Math.max(0, end - count)
+    const slice = all.slice(start, end)
+    lastSliceStart = start
+    lastSliceLen = slice.length
+
+    zoomInBtn.disabled = visibleCount <= ZOOM_STEPS[0]
+    zoomOutBtn.disabled = visibleCount >= Math.max(ZOOM_STEPS[0], all.length)
+
+    // Inspected candle HUD
+    const inspectIdx = hoveredIdx !== null && hoveredIdx >= start && hoveredIdx < end
+      ? hoveredIdx
+      : pinnedIdx !== null && pinnedIdx >= start && pinnedIdx < end
+        ? pinnedIdx
+        : end - 1
+    renderOhlcHud(all[inspectIdx])
+
+    // Dimensions for crisp SVG rendering
+    const W = Math.max(300, Math.floor(chartStage.clientWidth || 390))
+    const H = Math.max(280, Math.floor(chartStage.clientHeight || 460))
+    const rightAxisW = 66
+    const leftPad = 6
+    const topPad = 42
+    const timeAxisH = 22
+    const rsiH = showRSI ? 64 : 0
+    const macdH = showMACD ? 68 : 0
+    const subGap = (showRSI ? 6 : 0) + (showMACD ? 6 : 0)
+    const mainBottom = H - timeAxisH - rsiH - macdH - subGap
+    const mainHeight = Math.max(140, mainBottom - topPad)
+    const volHeight = showVolume ? Math.min(54, Math.floor(mainHeight * 0.2)) : 0
+    const priceBottom = mainBottom - (showVolume ? volHeight + 6 : 4)
+    const priceHeight = Math.max(110, priceBottom - topPad)
+
+    const plotLeft = leftPad
+    const plotRight = W - rightAxisW
+    const plotW = Math.max(80, plotRight - plotLeft)
+    lastPlotLeft = plotLeft
+    lastPlotRight = plotRight
+
+    // Indicators computed on the full active series so moving averages/RSI/MACD stay accurate at left edge
+    const allCloses = all.map(c => c.close)
+    const sma20 = showMA ? calcSMA(allCloses, 20) : []
+    const ema9 = showMA ? calcEMA(allCloses, 9) : []
+    const bb = showBB ? calcBollinger(allCloses, 20, 2) : []
+    const rsi = showRSI ? calcRSI(allCloses, 14) : []
+    const macd = showMACD ? calcMACD(allCloses, 12, 26, 9) : []
+
+    // Price range across visible slice (+ Bollinger Bands if active)
+    let lo = Infinity, hi = -Infinity, maxVol = 0
+    for (let k = 0; k < slice.length; k++) {
+      const c = slice[k]!
+      if (c.low < lo) lo = c.low
+      if (c.high > hi) hi = c.high
+      if (c.volume > maxVol) maxVol = c.volume
+      if (showBB) {
+        const b = bb[start + k]
+        if (b) {
+          if (b.lower < lo) lo = b.lower
+          if (b.upper > hi) hi = b.upper
+        }
+      }
+    }
+    if (!Number.isFinite(lo) || !Number.isFinite(hi)) return
+    const pad = Math.max((hi - lo) * 0.08, hi * 0.002)
+    lo -= pad
+    hi += pad
+    const yPrice = (p: number) => topPad + ((hi - p) / Math.max(1e-9, hi - lo)) * priceHeight
+    const stepX = plotW / Math.max(1, slice.length)
+    const xAt = (localIdx: number) => plotLeft + (localIdx + 0.5) * stepX
+    const candleW = Math.max(2, Math.min(18, stepX * 0.68))
+
+    const svg = svgEl('svg', {
+      viewBox: `0 0 ${W} ${H}`,
+      role: 'img',
+      'aria-label': `${pair.symbol} ${tf} candlestick chart`,
+    })
+    svg.append(svgEl('rect', { x: 0, y: 0, width: W, height: H, fill: '#ffffff' }))
+
+    // Horizontal price grid + right axis ticks
+    const gridRows = 5
+    for (let g = 0; g <= gridRows; g++) {
+      const ratio = g / gridRows
+      const p = hi - ratio * (hi - lo)
+      const y = topPad + ratio * priceHeight
+      svg.append(svgEl('line', { x1: plotLeft, y1: y, x2: plotRight, y2: y, class: 'cl-grid' }))
+      svg.append(svgText(plotRight + 6, y + 3, fmtPrice(p, true), { class: 'cl-axis-text', 'text-anchor': 'start' }))
+    }
+    svg.append(svgEl('line', { x1: plotRight, y1: 0, x2: plotRight, y2: H - timeAxisH, class: 'cl-axis-line' }))
+    svg.append(svgEl('line', { x1: plotLeft, y1: mainBottom, x2: W, y2: mainBottom, class: 'cl-axis-line' }))
+
+    // Vertical time grid + bottom labels
+    const timeTicks = W < 440 ? 4 : 6
+    for (let t = 0; t < timeTicks; t++) {
+      const localIdx = Math.min(slice.length - 1, Math.round((t / Math.max(1, timeTicks - 1)) * (slice.length - 1)))
+      const x = xAt(localIdx)
+      const isFirst = t === 0
+      const isLast = t === timeTicks - 1
+      const labelX = isFirst ? plotLeft + 2 : isLast ? plotRight - 2 : x
+      const anchor = isFirst ? 'start' : isLast ? 'end' : 'middle'
+      svg.append(svgEl('line', { x1: x, y1: topPad, x2: x, y2: mainBottom, class: 'cl-grid' }))
+      svg.append(svgText(labelX, H - 6, fmtAxisTime(slice[localIdx]!.time, tf), { class: 'cl-axis-text', 'text-anchor': anchor }))
+    }
+
+    // Bollinger Bands overlay (behind candles)
+    if (showBB) {
+      const upperPts: string[] = []
+      const lowerPts: string[] = []
+      const midPts: string[] = []
+      for (let k = 0; k < slice.length; k++) {
+        const b = bb[start + k]
+        if (!b) continue
+        const x = xAt(k).toFixed(1)
+        upperPts.push(`${x},${yPrice(b.upper).toFixed(1)}`)
+        lowerPts.push(`${x},${yPrice(b.lower).toFixed(1)}`)
+        midPts.push(`${x},${yPrice(b.middle).toFixed(1)}`)
+      }
+      if (upperPts.length >= 2) {
+        const poly = [...upperPts, ...lowerPts.reverse()].join(' ')
+        svg.append(svgEl('polygon', { points: poly, class: 'cl-ind-bb-band' }))
+        svg.append(svgEl('polyline', { points: upperPts.join(' '), class: 'cl-ind-bb-line' }))
+        svg.append(svgEl('polyline', { points: lowerPts.reverse().join(' '), class: 'cl-ind-bb-line' }))
+        svg.append(svgEl('polyline', { points: midPts.join(' '), class: 'cl-ind-bb-line' }))
+      }
+    }
+
+    // Volume histogram bars
+    if (showVolume && maxVol > 0) {
+      const volBase = mainBottom - 1
+      for (let k = 0; k < slice.length; k++) {
+        const c = slice[k]!
+        const vh = Math.max(1.5, (c.volume / maxVol) * volHeight)
+        const up = c.close >= c.open
+        svg.append(svgEl('rect', {
+          x: xAt(k) - candleW / 2,
+          y: volBase - vh,
+          width: candleW,
+          height: vh,
+          class: up ? 'cl-vol-up' : 'cl-vol-down',
+        }))
+      }
+    }
+
+    // Candlesticks
+    for (let k = 0; k < slice.length; k++) {
+      const c = slice[k]!
+      const x = xAt(k)
+      const up = c.close >= c.open
+      const yH = yPrice(c.high)
+      const yL = yPrice(c.low)
+      const yO = yPrice(c.open)
+      const yC = yPrice(c.close)
+      const bodyTop = Math.min(yO, yC)
+      const bodyH = Math.max(1.5, Math.abs(yC - yO))
+      svg.append(svgEl('line', { x1: x, y1: yH, x2: x, y2: yL, class: up ? 'cl-wick-up' : 'cl-wick-down' }))
+      svg.append(svgEl('rect', {
+        x: x - candleW / 2,
+        y: bodyTop,
+        width: candleW,
+        height: bodyH,
+        rx: 0.7,
+        class: up ? 'cl-body-up' : 'cl-body-down',
+      }))
+    }
+
+    // Moving Averages overlay (SMA 20 + EMA 9)
+    if (showMA) {
+      const drawLine = (vals: (number | null)[], cls: string) => {
+        const pts: string[] = []
+        for (let k = 0; k < slice.length; k++) {
+          const v = vals[start + k]
+          if (v != null) pts.push(`${xAt(k).toFixed(1)},${yPrice(v).toFixed(1)}`)
+        }
+        if (pts.length >= 2) svg.append(svgEl('polyline', { points: pts.join(' '), class: cls }))
+      }
+      drawLine(sma20, 'cl-ind-sma')
+      drawLine(ema9, 'cl-ind-ema')
+    }
+
+    // On-chart Candlestick & Chart Pattern Labels (with collision avoidance)
+    if (showPatterns) {
+      const allDetected = detectAllPatterns(all)
+      const inView = allDetected.filter(p => p.index >= start && p.index < end)
+
+      // Draw structural trendlines/necklines for visible chart patterns
+      for (const p of inView) {
+        if (p.kind === 'chart' && p.lines) {
+          for (const ln of p.lines) {
+            const lx1 = xAt(Math.max(0, ln.x1 - start))
+            const lx2 = xAt(Math.min(slice.length - 1, ln.x2 - start))
+            svg.append(svgEl('line', {
+              x1: lx1, y1: yPrice(ln.y1), x2: lx2, y2: yPrice(ln.y2),
+              class: 'cl-pat-line',
+            }))
+          }
+        }
+      }
+
+      // Prioritize chart patterns + distinct candlestick patterns, avoiding label overlap
+      const sorted = [...inView].sort((a, b) => {
+        if (a.kind !== b.kind) return a.kind === 'chart' ? -1 : 1
+        return b.index - a.index
+      })
+      const placedBoxes: { x1: number; y1: number; x2: number; y2: number }[] = []
+      const maxBadges = W < 440 ? 6 : 10
+
+      for (const p of sorted) {
+        if (placedBoxes.length >= maxBadges) break
+        const localIdx = p.index - start
+        const bar = slice[localIdx]!
+        const cx = xAt(localIdx)
+        const textW = p.shortLabel.length * 5.6 + 10
+        const boxH = 16
+        const clampedX = Math.max(plotLeft + 2, Math.min(plotRight - textW - 2, cx - textW / 2))
+        const preferAbove = p.bias === 'bearish' || p.bias === 'neutral'
+        let by = preferAbove ? yPrice(bar.high) - boxH - 6 : yPrice(bar.low) + 6
+        if (by < topPad + 2) by = yPrice(bar.low) + 6
+        if (by + boxH > priceBottom - 2) by = yPrice(bar.high) - boxH - 6
+        by = Math.max(topPad + 2, Math.min(priceBottom - boxH - 2, by))
+
+        const box = { x1: clampedX - 3, y1: by - 2, x2: clampedX + textW + 3, y2: by + boxH + 2 }
+        const overlaps = placedBoxes.some(b => !(box.x2 < b.x1 || box.x1 > b.x2 || box.y2 < b.y1 || box.y1 > b.y2))
+        if (overlaps) continue
+        placedBoxes.push(box)
+
+        const g = svgEl('g', { class: `cl-pat-badge ${p.bias}`, 'data-pattern': p.name })
+        g.append(
+          svgEl('rect', { x: clampedX, y: by, width: textW, height: boxH, rx: 4 }),
+          svgText(clampedX + textW / 2, by + 11.5, p.shortLabel, { 'text-anchor': 'middle' }),
+        )
+        g.addEventListener('click', ev => {
+          ev.stopPropagation()
+          activePatternNote = p
+          renderPatternPopover()
+        })
+        svg.append(g)
+      }
+    }
+
+    // Crosshair for hovered/tapped candle
+    if (inspectIdx >= start && inspectIdx < end && (hoveredIdx !== null || pinnedIdx !== null)) {
+      const local = inspectIdx - start
+      const cx = xAt(local)
+      const cy = yPrice(slice[local]!.close)
+      svg.append(svgEl('line', { x1: cx, y1: topPad, x2: cx, y2: mainBottom, class: 'cl-crosshair' }))
+      svg.append(svgEl('line', { x1: plotLeft, y1: cy, x2: plotRight, y2: cy, class: 'cl-crosshair' }))
+    }
+
+    // Latest price dashed line & right-axis pill
+    const lastBar = slice.at(-1)!
+    const lastY = Math.max(topPad + 8, Math.min(priceBottom - 8, yPrice(lastBar.close)))
+    const lastUp = lastBar.close >= lastBar.open
+    svg.append(svgEl('line', { x1: plotLeft, y1: lastY, x2: plotRight, y2: lastY, class: 'cl-last-line' }))
+    const pill = svgEl('g', { class: `cl-last-pill ${lastUp ? 'up' : 'down'}` })
+    pill.append(
+      svgEl('rect', { x: plotRight + 2, y: lastY - 9, width: rightAxisW - 4, height: 18, rx: 4 }),
+      svgText(plotRight + rightAxisW / 2, lastY + 3.5, fmtPrice(lastBar.close, true), { 'text-anchor': 'middle' }),
+    )
+    svg.append(pill)
+
+    // --- Optional RSI Sub-Pane ---
+    let subTop = mainBottom + 6
+    if (showRSI) {
+      const rsiBottom = subTop + rsiH
+      const yRsi = (v: number) => subTop + ((100 - v) / 100) * rsiH
+      svg.append(svgEl('rect', { x: plotLeft, y: subTop, width: plotW, height: rsiH, fill: '#fafafa' }))
+      svg.append(svgEl('line', { x1: plotLeft, y1: yRsi(70), x2: plotRight, y2: yRsi(70), class: 'cl-axis-line', 'stroke-dasharray': '3 3' }))
+      svg.append(svgEl('line', { x1: plotLeft, y1: yRsi(30), x2: plotRight, y2: yRsi(30), class: 'cl-axis-line', 'stroke-dasharray': '3 3' }))
+      svg.append(svgText(plotLeft + 4, subTop + 10, 'RSI (14)', { class: 'cl-axis-text', 'text-anchor': 'start' }))
+      svg.append(svgText(plotRight + 6, yRsi(70) + 3, '70', { class: 'cl-axis-text', 'text-anchor': 'start' }))
+      svg.append(svgText(plotRight + 6, yRsi(30) + 3, '30', { class: 'cl-axis-text', 'text-anchor': 'start' }))
+      const pts: string[] = []
+      for (let k = 0; k < slice.length; k++) {
+        const v = rsi[start + k]
+        if (v != null) pts.push(`${xAt(k).toFixed(1)},${yRsi(v).toFixed(1)}`)
+      }
+      if (pts.length >= 2) svg.append(svgEl('polyline', { points: pts.join(' '), class: 'cl-ind-rsi' }))
+      svg.append(svgEl('line', { x1: plotLeft, y1: rsiBottom, x2: W, y2: rsiBottom, class: 'cl-axis-line' }))
+      subTop = rsiBottom + 6
+    }
+
+    // --- Optional MACD Sub-Pane ---
+    if (showMACD) {
+      const macdBottom = subTop + macdH
+      let maxAbs = 1e-6
+      for (let k = 0; k < slice.length; k++) {
+        const m = macd[start + k]
+        if (!m) continue
+        maxAbs = Math.max(maxAbs, Math.abs(m.macd), Math.abs(m.signal ?? 0), Math.abs(m.hist ?? 0))
+      }
+      const midY = subTop + macdH / 2
+      const yMacd = (v: number) => midY - (v / (maxAbs * 1.15)) * (macdH / 2 - 4)
+      svg.append(svgEl('rect', { x: plotLeft, y: subTop, width: plotW, height: macdH, fill: '#fafafa' }))
+      svg.append(svgEl('line', { x1: plotLeft, y1: midY, x2: plotRight, y2: midY, class: 'cl-axis-line' }))
+      svg.append(svgText(plotLeft + 4, subTop + 10, 'MACD (12,26,9)', { class: 'cl-axis-text', 'text-anchor': 'start' }))
+      const mPts: string[] = []
+      const sPts: string[] = []
+      for (let k = 0; k < slice.length; k++) {
+        const m = macd[start + k]
+        if (!m) continue
+        const x = xAt(k)
+        if (m.hist != null) {
+          const hy = yMacd(m.hist)
+          svg.append(svgEl('rect', {
+            x: x - candleW / 2,
+            y: Math.min(midY, hy),
+            width: candleW,
+            height: Math.max(1, Math.abs(hy - midY)),
+            class: m.hist >= 0 ? 'cl-vol-up' : 'cl-vol-down',
+          }))
+        }
+        mPts.push(`${x.toFixed(1)},${yMacd(m.macd).toFixed(1)}`)
+        if (m.signal != null) sPts.push(`${x.toFixed(1)},${yMacd(m.signal).toFixed(1)}`)
+      }
+      if (mPts.length >= 2) svg.append(svgEl('polyline', { points: mPts.join(' '), class: 'cl-ind-macd' }))
+      if (sPts.length >= 2) svg.append(svgEl('polyline', { points: sPts.join(' '), class: 'cl-ind-sig' }))
+      svg.append(svgEl('line', { x1: plotLeft, y1: macdBottom, x2: W, y2: macdBottom, class: 'cl-axis-line' }))
+    }
+
+    svgMount.replaceChildren(svg)
+    renderPatternPopover()
+    renderDrawer()
+  }
+
+  // --- Resize observer ---
+  let rafId = 0
+  const ro = new ResizeObserver(() => {
+    if (rafId) return
+    rafId = requestAnimationFrame(() => {
+      rafId = 0
+      if (dialog.open && viewMode === 'chart') render()
     })
   })
-  vv.observe(figure);vv.observe(taggedChart);vv.observe(cycleChart)
-  pattern()
-  if(initial){range.value=initial.period;applyRange()}
-  setTab('replay')
-  dialog.onclose=()=>{
-    vv.disconnect()
-    cancelAnimationFrame(resizeFrame)
-    pause()
+  ro.observe(chartStage)
+
+  dialog.onclose = () => {
+    ro.disconnect()
+    cancelAnimationFrame(rafId)
+    pauseReplay()
     dialog.remove()
-    if(returnTo?.isConnected&&!returnTo.closest('dialog:not([open])'))returnTo.focus({preventScroll:true})
+    if (returnTo?.isConnected && !returnTo.closest('dialog:not([open])')) returnTo.focus({ preventScroll: true })
     onClose?.()
   }
+
+  setMode('chart')
   dialog.showModal()
-  close.focus({preventScroll:true})
-  if(initial?.period==='YTD') frames.scrollLeft=frames.scrollWidth
+  closeBtn.focus({ preventScroll: true })
+  loadPairAndTf()
 }
