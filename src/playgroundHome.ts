@@ -57,7 +57,7 @@ const spaces: Space[] = [
   { id: 'trading', name: 'Trading', line: 'Compare Spot, Perps and DeFi with play money.', icon: 'trading' },
   { id: 'wallets', name: 'Wallets', line: 'Practice sending, receiving and app approvals safely.', icon: 'wallet' },
   { id: 'nft', name: 'NFT Marketplace', line: 'Browse items, then try a buy, list or offer.', icon: 'nft' },
-  { id: 'launchpad', name: 'Token Launchpad', line: 'Sketch a token with a name, supply and lock-up.', icon: 'launch' },
+  { id: 'launchpad', name: 'Token Studio', line: 'Token creation and tokenomics: build, read the code and test a launch.', icon: 'launch' },
   { id: 'agents', name: 'AI Agents', line: 'Give an agent a task and set what it may do.', icon: 'agents' },
   { id: 'vibe', name: 'Vibe Coding', line: 'Describe an app idea and review the AI draft.', icon: 'vibe' },
   { id: 'dao', name: 'DAO', line: 'Vote on a practice proposal and see the tally.', icon: 'dao' },
@@ -72,7 +72,7 @@ const spaces: Space[] = [
 // Matching Campus lesson for each practice space.
 const lessons: Record<string, SkillId> = {
   chart: 'spot', trading: 'spot', spot: 'spot', perps: 'risk', defi: 'defi',
-  wallets: 'wallets', nft: 'nfts', launchpad: 'nfts', agents: 'agents', vibe: 'building',
+  wallets: 'wallets', nft: 'nfts', launchpad: 'scams', agents: 'agents', vibe: 'building',
   dao: 'daos', brand: 'content', bounty: 'scams', airdrop: 'airdrops', p2p: 'p2pSharks',
   arbitrage: 'stables', contracts: 'chainBlocks',
 }
@@ -444,26 +444,16 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
         return
       }
       case 'launchpad': {
-        lead('Sketch a practice token.')
-        const name = node('input')
-        name.placeholder = 'Token name'
-        name.maxLength = 20
-        name.setAttribute('aria-label', 'Token name')
-        const supply = node('select')
-        supply.setAttribute('aria-label', 'Supply')
-        for (const v of ['1,000,000', '100,000,000', '1,000,000,000']) supply.add(new Option(v + ' supply', v))
-        const lock = node('select')
-        lock.setAttribute('aria-label', 'Team lock-up')
-        for (const v of ['No lock-up', '6 month lock-up', '1 year lock-up']) lock.add(new Option(v, v))
-        const go = button('Preview token', 'gd-pg-action gd-pg-primary')
-        go.onclick = () => {
-          const n = name.value.trim() || 'My Token'
-          out.textContent = n + ' with ' + supply.value + ' tokens and ' + lock.value.toLowerCase() + '. Nothing was deployed.'
-          say(lock.value === 'No lock-up' ? 'miss' : 'win', 'launchpad')
-          if (lock.value === 'No lock-up') out.textContent += ' Without a lock-up, the team could sell early.'
-          armIdle()
+        lead('Create a practice token, set its tokenomics and test a launch with play money.')
+        const row = node('div', '', 'gd-pg-actions')
+        const open = (tab: 'builder' | 'code' | 'launch') => {
+          const desk = button(tab === 'builder' ? 'Open Token Studio' : tab === 'code' ? 'Short coding path' : 'Practice launchpad', 'gd-pg-action' + (tab === 'builder' ? ' gd-pg-primary' : ''))
+          desk.dataset.tokenTab = tab
+          desk.onclick = () => openTokenStudio(desk, tab)
+          row.append(desk)
         }
-        card.append(name, supply, lock, go, out)
+        open('builder'); open('code'); open('launch')
+        card.append(row)
         return
       }
       case 'agents': {
@@ -648,6 +638,15 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
       const { openDefiLab } = await import('./defiLab.ts')
       if (dlg.open) openDefiLab('liquidity', () => from.focus({ preventScroll: true }))
     } catch { mentorSay('DeFi desk could not open. Try again in a moment.') }
+  }
+
+  async function openTokenStudio(from: HTMLButtonElement, tab: 'builder' | 'code' | 'launch') {
+    mentor.setSpace('launchpad')
+    armIdle()
+    try {
+      const { openTokenLab } = await import('./tokenLab.ts')
+      if (dlg.open) openTokenLab(tab, () => from.focus({ preventScroll: true }))
+    } catch { mentorSay('Token Studio could not open. Try again in a moment.') }
   }
 
   dlg.showModal()
