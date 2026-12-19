@@ -40,11 +40,11 @@ export function cityMentor(flat = false) {
   keys.append(next, ask, close)
   panel.append(title, caption, keys)
   face.classList.add('gd-city-face')
-  face.title = t('Zahra · How to play')
+  face.title = t('Zahra · Mentor')
   face.setAttribute('aria-label', face.title)
   face.setAttribute('aria-controls', panel.id)
   face.setAttribute('aria-expanded', 'false')
-  face.querySelector('.azh-tag')!.textContent = t('Help')
+  face.querySelector('.azh-tag')!.textContent = t('Mentor')
   if (flat) anchor.append(face)
   face.after(panel)
 
