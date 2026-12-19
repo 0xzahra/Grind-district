@@ -81,7 +81,7 @@ try{
       assert.equal(await intro.locator('.en-demo').getAttribute('href'),'/demo')
       assert.match(await p.title(),/A free Web3 learning game/)
       assert.equal(await p.locator('meta[property="og:title"]').getAttribute('content'),'Grind District · '+introHeadline)
-      assert.match(await p.locator('meta[property="og:image"]').getAttribute('content'),/\/og-city-v8\.jpg$/)
+      assert.match(await p.locator('meta[property="og:image"]').getAttribute('content'),/\/og-city-v9\.jpg$/)
       if(width===320&&theme==='dark'&&language==='en-GB'){
         const b=intro.locator('#play')
         await b.tap()

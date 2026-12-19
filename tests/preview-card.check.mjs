@@ -8,7 +8,7 @@ const host = process.env.VERCEL_ENV === 'production'
   ? 'www.grinddistrict.app'
   : process.env.VERCEL_BRANCH_URL ?? process.env.VERCEL_URL
 assert.ok(host && (host === 'www.grinddistrict.app' || /^[a-z0-9-]+\.vercel\.app$/i.test(host)), 'Choose a build host')
-const card = '/og-city-v8.jpg'
+const card = '/og-city-v9.jpg'
 const pages = ['index', 'demo', 'how-it-works', 'certificates', 'shipped', 'vs-courses']
 for (const page of pages) {
   const html = readFileSync('dist/' + page + '.html', 'utf8').split('</head>')[0]
