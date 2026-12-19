@@ -21,7 +21,13 @@ try{
       await $('#entry .en-more > summary').tap()
       assert.equal(await $('#entry .en-more').getByText('Game info',{exact:true}).count(),0)
       assert.equal(await $('#entry .en-more').getByText('Change age group',{exact:true}).count(),0)
-      assert(await $('#entry .en-pill-cv').isVisible());assert(await $('#entry .en-quick').isVisible())
+      const more=$('#entry .en-more')
+      for(const name of ['Try a wallet check','Sample certificate']) {
+        assert.equal(await more.getByText(name,{exact:true}).count(),0)
+      }
+      for (const name of ['AI agents & MCP','Updates','Stats','Class quiz']) {
+        assert(await more.getByText(name,{exact:true}).isVisible(),name)
+      }
       await $('#entry .en-more > summary').tap();await $('#play').tap()
       const adult=p.getByRole('button',{name:/18\+.*Full city/});if(await adult.isVisible())await adult.tap()
       await $('#menu').waitFor({state:'hidden'})

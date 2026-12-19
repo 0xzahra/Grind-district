@@ -47,6 +47,28 @@
   }
   body.rail-shut #stick::after {content:none!important}
   body.rail-shut:not(.sheet-open,.cc-sheet-on,.drone-mode,.glass-mode,.selfie-mode) :is(#cam-toggle,#shot,#rail-toggle) {opacity:var(--hud-opacity)!important}
+
+  /* A level walking toolbar above the joystick. Camera aligns over Mentor;
+     Menu aligns with the joystick rim. Safe insets apply once, on both axes. */
+  body.rail-shut:not(.flat,.sheet-open,.cc-sheet-on,.drone-mode,.glass-mode,.selfie-mode,.cab-ride,.car-drive,.riding,.on-metro) {
+    --walk-key:var(--gd-cam-size,44px);
+    --walk-row:calc(var(--gd-stick-bottom) + var(--gd-stick-size) + 12px);
+    --walk-first:calc(var(--gd-help-right) - (var(--walk-key) - 44px) / 2);
+    --walk-last:var(--gd-stick-right);
+  }
+  body.rail-shut:not(.flat,.sheet-open,.cc-sheet-on,.drone-mode,.glass-mode,.selfie-mode,.cab-ride,.car-drive,.riding,.on-metro) :is(#cam-dock,#cam-toggle,#shot,#rail-toggle) {
+    width:var(--walk-key)!important;height:var(--walk-key)!important;
+    min-width:var(--walk-key)!important;box-sizing:border-box!important;
+  }
+  body.rail-shut:not(.flat,.sheet-open,.cc-sheet-on,.drone-mode,.glass-mode,.selfie-mode,.cab-ride,.car-drive,.riding,.on-metro) :is(#cam-dock,#shot,#rail-toggle) {bottom:var(--walk-row)!important}
+  body.rail-shut:not(.flat,.sheet-open,.cc-sheet-on,.drone-mode,.glass-mode,.selfie-mode,.cab-ride,.car-drive,.riding,.on-metro) #cam-dock {right:var(--walk-first)!important}
+  body.rail-shut:not(.flat,.sheet-open,.cc-sheet-on,.drone-mode,.glass-mode,.selfie-mode,.cab-ride,.car-drive,.riding,.on-metro) #shot {right:calc((var(--walk-last) + var(--walk-first)) / 2)!important}
+  body.rail-shut:not(.flat,.sheet-open,.cc-sheet-on,.drone-mode,.glass-mode,.selfie-mode,.cab-ride,.car-drive,.riding,.on-metro) #rail-toggle {right:var(--walk-last)!important}
+  body.rail-shut:not(.flat,.sheet-open,.cc-sheet-on,.drone-mode,.glass-mode,.selfie-mode,.cab-ride,.car-drive,.riding,.on-metro) #cam-panel:not([hidden]) {
+    inset:auto calc(var(--walk-last) - var(--walk-first)) calc(var(--walk-key) + 8px) auto!important;
+    width:min(265px,calc(100vw - 32px - var(--gd-right)))!important;
+    max-height:max(72px,calc(100dvh - var(--walk-row) - var(--walk-key) - 30px));
+  }
   body.rail-shut #online-chip {right:calc(var(--gd-right) + 14px)!important}
   #sheet .an-open {
     color:#f6fff9!important;-webkit-text-fill-color:#f6fff9!important;text-shadow:none!important;

@@ -7,6 +7,7 @@ import { getSave, onActivity, addReputation, earnCash, slotKey } from './state.t
 import { SKILL_META, SKILL_ORDER, COURSE_CASH, type SkillId } from './logic.ts'
 import { WORLDS, worldDone, worldOpen, worldOf, nextMission, lockReason, worldLockText, careersOpen, tradingOpen, PATH_LESSONS } from './worlds.ts'
 import { COURSES } from './courses.ts'
+import { isCoursePassLabel } from './courseTitleHistory.ts'
 import { TRACKS, JOBS, JOB_LEVELS, JOB_XP_PER_LEVEL, WEEKLY_POOL, SEASON, RANKS_LADDER, RANK_STEPS, DISCLAIMER, type TaskKind } from './careerData.ts'
 import { schedule } from './events.ts'
 import { courseArt, careerArt } from './courseArt.ts'
@@ -46,7 +47,7 @@ export function weekly(wk = weekKey()) {
 function rollWeek(): void { const wk = weekKey(); if (c.week !== wk) { c.week = wk; c.weekCounts = {} } }
 
 function kindOf(kind: string, label: string): { k: TaskKind; course?: SkillId } | null {
-  if (kind === 'skill' && label.startsWith('Passed ')) { const t = label.slice(7); const id = SKILL_ORDER.find((s) => SKILL_META[s].title === t); return { k: 'course', course: id } }
+  if (kind === 'skill' && label.startsWith('Passed ')) { const id = SKILL_ORDER.find((s) => isCoursePassLabel(s, SKILL_META[s].title, label)); return { k: 'course', course: id } }
   if (kind === 'trade') return { k: 'trade' }
   if (label.startsWith('Joined ') || label.startsWith('Sat through the campus talk')) return { k: 'conference' }
   if (label === 'Posted a bounty') return { k: 'bounty' }
