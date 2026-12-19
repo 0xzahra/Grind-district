@@ -271,11 +271,14 @@ export function studio(f:Film,o:Options){
    const old=btn('Use original lesson',()=>{
     chainMentorPlayback=false;showMentorFilm=false;coveredAppliedInFilm=false;paint(at)
    })
-   const proceed=btn(replay<0?'Next':'Retry',()=>next(),'st-go')
+   const proceed=btn(replay<0?'Next':'Retry',()=>next())
    const previous=btn('Back',()=>back())
    previous.disabled=at===0&&!o.finish
-   action.append(previous,proceed)
-   stage.append(video,play)
+   // Keep Play outside the native video surface. Browsers may give media
+   // controls their own layer and intercept an otherwise visible overlay.
+   const showPlay=(shown:boolean)=>{play.hidden=!shown;proceed.classList.toggle('st-go',!shown)}
+   action.append(previous,play,proceed)
+   stage.append(video)
    wrap.append(stage,clipStatus,action,old)
    if(replay>=0)wrap.append(node('p','st-hint',guided?.nudges[replay]??f.checks[replay]!.hint))
    if(!o.junior){
@@ -294,7 +297,7 @@ export function studio(f:Film,o:Options){
     void video.play().catch(error=>{
      if(!active()||request!==requests||error?.name==='AbortError')return
      chainMentorPlayback=false
-     play.hidden=false
+     showPlay(true)
      if(error?.name==='NotAllowedError'){
       clipStatus.textContent=automatic?'Autoplay is blocked. Choose Play clip to continue.':'Playback is blocked. Try the video’s Play control.'
      }else{
@@ -317,7 +320,7 @@ export function studio(f:Film,o:Options){
     video.pause()
     duckMusic(false)
     play.textContent=played?'Resume clip':'Play clip'
-    play.hidden=false
+    showPlay(true)
    }
    const checkRange=()=>{
     if(!active()||!initialized)return
@@ -333,7 +336,7 @@ export function studio(f:Film,o:Options){
     played=true;chainMentorPlayback=true
     if(!video.muted&&speechBusy())stopSpeaking()
     duckMusic(!video.muted)
-    play.hidden=true;clipStatus.textContent=''
+    showPlay(false);clipStatus.textContent=''
    }
    video.onvolumechange=()=>{
     if(!active()||video.paused||!played)return
@@ -354,7 +357,7 @@ export function studio(f:Film,o:Options){
    video.onloadedmetadata=position
    video.ontimeupdate=video.onseeked=checkRange
    video.onended=()=>endSegment(true)
-   video.onerror=()=>{if(active()){chainMentorPlayback=false;play.hidden=false;clipStatus.textContent='Video unavailable. Use the original lesson to continue.'}}
+   video.onerror=()=>{if(active()){chainMentorPlayback=false;showPlay(true);clipStatus.textContent='Video unavailable. Use the original lesson to continue.'}}
    const detached=new MutationObserver(()=>{
     if(!root.isConnected){stopVideo?.();clearMentorSource()}
     else if(!visible())pause()

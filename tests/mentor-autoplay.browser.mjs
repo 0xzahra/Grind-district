@@ -15,6 +15,7 @@ const correctVoice='/assets/voice/zahra/'+clipKey(coachCues.correct)+'.mp3'
 const asset=(lesson,part)=>'/demo/campus-'+lesson+'-'+part+'.mp4'
 const web=(part)=>asset('web-eras',part)
 const internet=(part)=>asset('mentor',part)
+const campusOnly=process.env.CAMPUS_ONLY==='1'
 
 try{
  for(const width of (process.env.QA_WIDTHS?.split(',').map(Number)??[320,390,1280])){
@@ -82,6 +83,7 @@ try{
   }
 
   try{
+   if(!campusOnly){
    // A single initial Play, then actual Web Eras video-to-video playback.
    await opened('webEras')
    await stopped(web('read'))
@@ -177,10 +179,14 @@ try{
    await page.waitForFunction(()=>window.detachedMentor.paused&&!window.detachedMentor.hasAttribute('src'))
    await page.waitForTimeout(380)
    assert(await page.evaluate(()=>!document.querySelector('.studio')&&window.detachedMentor.paused),'closing the lesson never revives the next clip')
-   if(width!==320&&process.env.CAMPUS_QA==='1'){
+   assert.deepEqual(errors,[])
+   console.log('PASS',width,JSON.stringify(shape),'native autoplay, complete real cue first, unmuted policy fallback, pause, Back, shared-anchor Retry and close')
+   }
+   if(width!==320&&(campusOnly||process.env.CAMPUS_QA==='1')){
     await page.addInitScript(()=>{
      localStorage.setItem('gd.tour.v1','1')
-     window.requestAnimationFrame=callback=>window.setTimeout(()=>callback(performance.now()),60)
+     localStorage.setItem('grind-district-ambient','off')
+     window.requestAnimationFrame=callback=>window.setTimeout(()=>callback(performance.now()),document.querySelector('#sheet .studio')?450:60)
      window.cancelAnimationFrame=id=>window.clearTimeout(id)
     })
     await page.goto(origin+'/?lesson=internet&src=demo&guided=1',{waitUntil:'domcontentloaded'})
@@ -200,10 +206,9 @@ try{
     await activate(campus.getByRole('button',{name:'Exit lesson'}))
     await campus.waitFor({state:'detached'})
     assert(await page.evaluate(()=>window.campusMentor.paused&&!window.campusMentor.hasAttribute('src')),'real Campus exit releases the mentor')
+    assert.deepEqual(errors,[])
     console.log('PASS',width,'actual 3D game Campus and Exit')
    }
-   assert.deepEqual(errors,[])
-   console.log('PASS',width,JSON.stringify(shape),'native autoplay, complete real cue first, unmuted policy fallback, pause, Back, shared-anchor Retry and close')
   }finally{await context.close()}
  }
 }finally{await browser.close();await server.close()}
