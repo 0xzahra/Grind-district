@@ -4,6 +4,7 @@ import { redFlagsMentorDownload } from './redFlagsMentorDownload.ts'
 import { p2pMentorDownload } from './p2pMentorDownload.ts'
 import { scamsMentorDownload } from './scamsMentorDownload.ts'
 import { earnWaysMentorDownload } from './earnWaysMentorDownload.ts'
+import { walletMentorDownload } from './walletMentorDownload.ts'
 import { validatedMentorDownload } from './mentorLessonDownloads.ts'
 import { coachCues } from './coachCues.ts'
 import { quizPrompt } from './mentorLines.ts'
@@ -32,6 +33,7 @@ import { redFlagsMentorClip } from './redFlagsMentorClips.ts'
 import { p2pMentorClip } from './p2pMentorClips.ts'
 import { scamsMentorClip, scamsInboxIntro } from './scamsMentorClips.ts'
 import { earnWaysMentorClip } from './earnWaysMentorClips.ts'
+import { walletMentorClip } from './walletMentorClips.ts'
 import { prefetchVoice, speechBusy, stopSpeaking } from './speech.ts'
 import { duckMusic } from './music.ts'
 import { isEnglish } from './i18n.ts'
@@ -61,6 +63,7 @@ export function studio(f:Film,o:Options){
  const plannedScamsMentor=f.id==='scams'&&!o.junior&&isEnglish()&&__PREVIEW__
  const plannedEarnWays=f.id==='earnWays'&&!o.junior&&isEnglish()&&__PREVIEW__
  const plannedInboxIntro=f.id==='w2Boss'&&!o.junior&&isEnglish()&&__PREVIEW__
+ const plannedWalletMentor=f.id==='wallets'&&!o.junior&&isEnglish()&&__PREVIEW__
  let i=0,replay=-1
  let stopQuiz: (()=>void) | undefined
  let stopVideo: (()=>void) | undefined
@@ -72,7 +75,7 @@ export function studio(f:Film,o:Options){
  // One explicit fallback applies for the rest of a session; the original lessons never disappear.
  const params=new URLSearchParams(location.search)
  const mentorMode=params.get('mentorClipPilot')
- const opening=__PREVIEW__&&!o.junior&&!o.skipOpening&&isEnglish()&&mentorMode!=='0'&&!params.has('clip')
+ const opening=!plannedWalletMentor&&__PREVIEW__&&!o.junior&&!o.skipOpening&&isEnglish()&&mentorMode!=='0'&&!params.has('clip')
   &&params.get('lessonOpening')!=='0'?lessonOpenings[f.id as keyof typeof lessonOpenings]:undefined
  let shownOpening=false
  let removeOpening=()=>{}
@@ -106,7 +109,7 @@ export function studio(f:Film,o:Options){
   if(guided)drawInternetLesson(g,at,t,motion)
   else illustrate(g,f.beats[at]!,t,at)
  }
- const offlineManifest=plannedMoneyMentor?moneyMentorDownload:plannedWebErasMentor?webErasMentorDownload:plannedRedFlagsMentor?redFlagsMentorDownload:plannedP2PMentor?p2pMentorDownload:plannedScamsMentor?scamsMentorDownload:plannedEarnWays?earnWaysMentorDownload:undefined
+ const offlineManifest=plannedMoneyMentor?moneyMentorDownload:plannedWebErasMentor?webErasMentorDownload:plannedRedFlagsMentor?redFlagsMentorDownload:plannedP2PMentor?p2pMentorDownload:plannedScamsMentor?scamsMentorDownload:plannedEarnWays?earnWaysMentorDownload:plannedWalletMentor?walletMentorDownload:undefined
  const mentorDownload=offlineManifest?(validatedMentorDownload(offlineManifest,f)??undefined):undefined
  const openDownload=()=>{pause();downloadLesson({...f,draw:drawBeat},guided?{checks:f.checks}:undefined,(plannedRedFlagsMentor||plannedScamsMentor)&&!showMentorFilm?undefined:mentorDownload)}
  function social(parent:HTMLElement=root){
@@ -269,7 +272,7 @@ export function studio(f:Film,o:Options){
   const {meter,guide}=top()
   const intro = opening&&at===0&&replay<0&&!shownOpening ? lessonOpening(opening) : undefined
   if(intro)shownOpening=true
-  const mentorSegment=showMentorFilm?(guided?internetMentorClip(i):plannedMoneyMentor?moneyMentorClip(i):plannedWebErasMentor?webErasMentorClip(i):plannedRedFlagsMentor?redFlagsMentorClip(i):plannedP2PMentor?p2pMentorClip(i):plannedScamsMentor?scamsMentorClip(i):plannedEarnWays?earnWaysMentorClip(i):plannedInboxIntro?scamsInboxIntro(i):undefined):undefined
+  const mentorSegment=showMentorFilm?(guided?internetMentorClip(i):plannedMoneyMentor?moneyMentorClip(i):plannedWebErasMentor?webErasMentorClip(i):plannedRedFlagsMentor?redFlagsMentorClip(i):plannedP2PMentor?p2pMentorClip(i):plannedScamsMentor?scamsMentorClip(i):plannedEarnWays?earnWaysMentorClip(i):plannedInboxIntro?scamsInboxIntro(i):plannedWalletMentor?walletMentorClip(i):undefined):undefined
   if(mentorSegment){
    const wrap=node('div','st-mentor-video-pilot')
    const stage=node('div','st-mentor-video-stage')
@@ -319,6 +322,7 @@ export function studio(f:Film,o:Options){
     wrap.append(saveClip)
    }
    root.append(wrap)
+   if(walletExercise){walletExercise.open=false;root.append(walletExercise)}
    guide()
    let completed=false,engaged=false,played=false,initialized=false,requests=0
    const visible=()=>!root.closest('[hidden],[inert],dialog:not([open])')
