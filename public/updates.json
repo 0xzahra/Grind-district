@@ -1471,6 +1471,14 @@
       "body": "Browse six more shoe options, new accessories and two hoodie styles. Premium is sorted from lowest to highest price.",
       "go": "panel:boutique",
       "push": false
+    },
+    {
+      "id": "u1219-practice-wallets-devices",
+      "date": "2026-12-19",
+      "title": "Practice with a hot or cold wallet",
+      "body": "Use pretend accounts to rehearse a send or compare your phone with a fictional pocket wallet. Control Center only shows the city devices you own.",
+      "go": "panel:gadgets",
+      "push": false
     }
   ]
 }

@@ -1,0 +1,10 @@
+.pws-header-heading { min-width:0; display:grid; justify-items:start; gap:5px }
+:is(.gd-lab-standalone .gd-lab-head, .pws-header-heading) .gd-practice-badge,
+.gd-lab-standalone .gd-lab-head:has(.gd-people-link)>span.gd-practice-badge {
+  display:inline-block;width:fit-content;max-width:100%;box-sizing:border-box;
+  border:1px solid #307c63;border-radius:6px;padding:3px 6px;
+  background:#0f352b;color:#dafff1;font:700 11px/1.2 system-ui,sans-serif;
+}
+html[data-ui=light] :is(.gd-lab-standalone .gd-lab-head, .pws-header-heading) .gd-practice-badge {
+  border-color:#83ab97;background:#e7f6eb;color:#124936;
+}

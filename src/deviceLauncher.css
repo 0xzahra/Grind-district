@@ -1,18 +1,20 @@
-/* Keep the existing full menu available. Its new keys are views, not shop items. */
+/* Device ownership only gates these shortcuts, not the regular Control Center. */
 @layer cityPreferences {
   #nav.cc .cc-grid .gd-device-row {
-    grid-column: 1/-1; order: -1; display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
-    gap: 2px; border-radius: 15px; padding: 3px; margin-block: 2px;
-    background: var(--city-panel); border: 1px solid var(--city-stroke);
+    grid-column: 1/-1; display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 6px; margin: 0;
   }
+  #nav.cc .cc-grid .gd-device-row[hidden] { display: none !important }
+  #nav.cc .cc-grid .gd-device-row button:only-child { grid-column: 1/-1 }
   #nav.cc .cc-grid .gd-device-row button {
     display: flex!important; gap: 7px; min-width: 0!important; min-height: 44px!important;
     align-items: center; justify-content: center; font: 650 14px/1.2 var(--cc-type)!important;
-    padding: 5px!important; border: 0!important; background: transparent!important;
+    padding: 4px 8px!important; border: 1px solid var(--city-stroke)!important; background: var(--city-panel)!important;
     color: var(--city-ink)!important; border-radius: 12px!important; box-shadow: none!important;
     overflow-wrap: anywhere;
   }
   #nav.cc .cc-grid .gd-device-row button:is(:hover,:focus-visible,:active) { background: var(--city-key)!important }
+  #nav.cc .cc-grid .gd-device-row button:focus-visible { outline: 2px solid var(--city-accent); outline-offset: -3px }
   #nav.cc .cc-grid .gd-device-row svg {
     width: 22px!important; height: 22px!important; flex: none;
     stroke: var(--city-accent)!important; fill: none!important; stroke-width: 1.7;
@@ -173,3 +175,5 @@ html:is([data-lang=ar],[data-lang=he]) :is(.gd-device,.gd-device-row) { directio
     .gd-device-bar button:hover { background: var(--line) }
   }
 }
+
+.gd-device .gd-device-switch[hidden] { display: none !important }

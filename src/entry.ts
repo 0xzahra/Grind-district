@@ -3,7 +3,7 @@ import './entry.css'
 import { mountEntryPractice } from './entryPractice.ts'
 import { entryCopy } from './entryCopy.ts'
 import { musicPlaying, setMusic } from './music.ts'
-import { chooseAge, hasGuestPath, setUiLight } from './playControls.ts'
+import { setUiLight } from './playControls.ts'
 import { buildSampleCert, stage, confetti } from './certStage.ts'
 
 const USE_LETTER_TITLE = false
@@ -66,7 +66,6 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
     <div class="en-stack">
     <details class="en-more"><summary>More</summary><div class="en-options"><nav class="en-pills" aria-label="More options">
       <button type="button" class="en-pill en-pill-ai"><span class="en-pi" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 4v3M14 4v3M10 17v3M14 17v3M4 10h3M4 14h3M17 10h3M17 14h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span><b>AI agents &amp; MCP</b></button>
-      <button type="button" class="en-pill en-path" hidden><span class="en-pi" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><b>Change age group</b></button>
     </nav>
       <button type="button" class="en-quick" aria-haspopup="dialog" aria-controls="en-first-win"><strong>Try a wallet check</strong><small>No sign-up or wallet</small></button>
       <details class="en-info"><summary>Game info</summary>
@@ -251,12 +250,9 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
     }
   }
   window.addEventListener('gd:music-change', syncPrefs)
-  const pathButton = root.querySelector<HTMLButtonElement>('.en-path')!
-  pathButton.onclick = () => { void chooseAge(true) }
   const refresh = () => {
     syncPrefs()
     const signedIn = opts.signedIn()
-    pathButton.hidden = !signedIn && !hasGuestPath()
     guest.hidden = signedIn
     if (signedIn) closePractice()
     practiceKey.hidden = signedIn

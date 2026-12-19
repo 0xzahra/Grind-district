@@ -1,8 +1,16 @@
 // Two views of the existing city controls. No separate app state, purchases, or device permissions.
 import { lang, t, type LangId } from './i18n.ts'
+import { VEHICLES } from './logic.ts'
+import { getSave, subscribe } from './state.ts'
 import './deviceLauncher.css'
 
 type Device = 'phone' | 'desktop'
+const layouts = ['phone', 'desktop'] as const
+const ownedLayouts = (): Device[] => {
+  const owned = getSave().ownedVehicles
+  return layouts.filter(layout => VEHICLES.some(item =>
+    item.kind === (layout === 'phone' ? 'phone' : 'laptop') && owned.includes(item.id)))
+}
 type Copy = [phone: string, desktop: string, search: string, empty: string, wallet: string, needs: string, playground: string, gallery: string]
 const en: Copy = ['Phone', 'Desktop', 'Search apps', 'No apps found', 'Wallet', 'Needs', 'Playground', 'Gallery']
 const words: Record<LangId, Copy> = {
@@ -72,12 +80,15 @@ function source(id: string) {
 }
 
 function showDevice(layout: Device, beforeLaunch?: () => void) {
-  if (document.querySelector('.gd-device[open]')) return
+  if (!ownedLayouts().includes(layout) || document.querySelector('.gd-device[open]')) return
   const [phone, desktop, search, none, wallet, needs, playground, gallery] = words[lang()]
   const names: Record<string, string> = { 'cc-status': wallet, 'cc-needs': needs, 'cc-playground': playground, shot: gallery }
   const dialog = node('dialog', 'gd-device')
   const header = node('div', 'gd-device-bar')
-  const swap = key('gd-device-switch', () => display(layout === 'phone' ? 'desktop' : 'phone'))
+  const swap = key('gd-device-switch', () => {
+    const next = layout === 'phone' ? 'desktop' : 'phone'
+    if (ownedLayouts().includes(next)) display(next)
+  })
   const close = key('gd-device-close', () => dialog.close())
   close.setAttribute('aria-label', t('Close')); close.append(icon('close'))
   const title = node('strong')
@@ -173,27 +184,48 @@ function showDevice(layout: Device, beforeLaunch?: () => void) {
   display(layout); filter()
   document.body.append(dialog); dialog.showModal()
   const timer = window.setInterval(paintTime, 15_000)
-  dialog.onclose = () => { badges.disconnect(); window.clearInterval(timer); dialog.remove() }
+  function syncOwnership() {
+    const owned = ownedLayouts()
+    if (!owned.includes(layout)) { dialog.close(); return }
+    swap.hidden = owned.length < 2
+  }
+  const stopWatching = subscribe(syncOwnership)
+  syncOwnership()
+  dialog.onclose = () => { stopWatching(); badges.disconnect(); window.clearInterval(timer); dialog.remove() }
 }
 
 export function mountDeviceLaunchers(closeShop: () => void) {
-  const heading = document.querySelector('#nav .cc-heading')
-  if (heading && !document.querySelector('.gd-device-row')) {
+  const essentials = document.querySelector('#nav .cc-quad')
+  if (essentials && !document.querySelector('.gd-device-row')) {
     const row = node('div', 'gd-device-row')
     row.onclick = event => event.stopPropagation()
     row.onkeydown = event => { if (event.key !== 'Escape') event.stopPropagation() }
+    let rendered = ''
     function paint() {
-      const [phone, desktop] = words[lang()]
+      const owned = ownedLayouts()
+      const locale = lang()
+      const keyForRow = [locale, ...owned].join(':')
+      if (keyForRow === rendered) return
+      rendered = keyForRow
+      const active = row.contains(document.activeElement)
+      const activeLayout = (document.activeElement as HTMLElement | null)?.dataset.launch
+      const [phone, desktop] = words[locale]
+      row.hidden = !owned.length
       row.replaceChildren()
-      for (const type of ['phone', 'desktop'] as const) {
+      for (const type of owned) {
         const button = key('', () => showDevice(type))
         button.dataset.launch = type
         button.setAttribute('aria-haspopup', 'dialog')
         button.append(icon(type), type === 'phone' ? phone : desktop)
         row.append(button)
       }
+      if (active) {
+        const same = [...row.querySelectorAll('button')].find(b => b.dataset.launch === activeLayout)
+        ;(same ?? row.querySelector('button') ?? document.getElementById('rail-toggle'))?.focus()
+      }
     }
-    paint(); heading.after(row)
+    paint(); essentials.after(row)
+    subscribe(paint)
     window.addEventListener('gd:lang', paint)
   }
   // The shop stays open on cancel. On launch, give the destination its normal

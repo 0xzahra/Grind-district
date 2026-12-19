@@ -46,8 +46,11 @@ async function run(theme, mobile, devices, fallback = false) {
         const b = e.target.closest?.('#nav button[id],#shot')
         if (b) window.triggers.push(b.id)
       },true)
-    },{theme,key:SAVE_KEY,fixture:devices?{...createSave(),ownedVehicles:['phone','laptop']}:null,fallback})
+    },{theme,key:SAVE_KEY,fixture:devices?{...createSave(),ownedVehicles:devices===true?['phone','laptop']:devices}:null,fallback})
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'})
+    await press('#entry .en-more > summary')
+    assert.equal(await $('#entry .en-path').count(),0)
+    await press('#entry .en-more > summary')
     await press('#play')
     await page.getByRole('button',{name:/18\+.*Full city/}).click()
     await $('#menu').waitFor({state:'hidden',timeout:60000})
@@ -56,7 +59,27 @@ async function run(theme, mobile, devices, fallback = false) {
       assert.ok(await page.evaluate(()=>{const gl=document.querySelector('#view')?.getContext('webgl2');return gl&&!gl.isContextLost()}))
       await press('#rail-toggle')
     }
-    await $('.gd-device-row').waitFor()
+    const row = $('.gd-device-row')
+    await row.waitFor({state:'attached'})
+    if (!devices || Array.isArray(devices)) {
+      const expected=devices?.[0]==='phonepro'?['phone']:devices?.[0]==='ultrabook'?['desktop']:[]
+      assert.deepEqual(await row.locator('button').evaluateAll(x=>x.map(b=>b.dataset.launch)),expected)
+      assert.equal(await row.isVisible(),!!expected.length)
+      if(expected.length) {
+        assert(await row.evaluate(el=>el.previousElementSibling?.classList.contains('cc-quad')))
+        for(const [width,height] of sizes.slice(0,2)) {
+          await page.setViewportSize({width,height})
+          await press('#nav [data-launch='+expected[0]+']')
+          const d=$('dialog.gd-device[open]')
+          await d.waitFor();assert.equal(await d.getAttribute('data-device'),expected[0])
+          assert.equal(await d.locator('.gd-device-switch').isVisible(),false)
+          await press('.gd-device-close')
+        }
+      }
+      assert(await $('#cc-msg').isVisible() || fallback)
+      console.log('PASS owned layouts',expected.join('+')||'none',fallback?'map':'3D');return
+    }
+    await row.waitFor()
     await page.evaluate(()=>document.fonts.ready)
     if (!fallback) await page.waitForFunction(()=>Number(getComputedStyle(document.getElementById("nav")).opacity)>0.99,null,{polling:100})
     await shot('menu-'+sizes[0][0]+(fallback?'-map':''))
@@ -164,6 +187,8 @@ async function run(theme, mobile, devices, fallback = false) {
 try {
   await run('dark',true,false,true)
   await run('dark',true,false)
+  await run('dark',true,['phonepro'])
+  await run('light',true,['ultrabook'])
   await run('light',true,true)
   await run('dark',false,true)
   await run('light',false,false)

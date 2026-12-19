@@ -33,4 +33,17 @@ export function addWorkshop(parent: HTMLElement, id: string, pause: () => void, 
     }
   }
   parent.append(launch)
+  if (id === 'people' && parent.classList.contains('gd-lab-head')) {
+    const wallet = document.createElement('button')
+    wallet.type='button'; wallet.textContent='Wallets'; wallet.className='gd-wallet-launch'
+    wallet.setAttribute('aria-haspopup','dialog')
+    wallet.onclick=async()=>{
+      wallet.disabled=true
+      try{
+        const { openWalletTraining }=await import('./walletTrainingEntry.ts')
+        if(wallet.isConnected){pause();openWalletTraining('hot',()=>wallet.focus({preventScroll:true}))}
+      }catch{wallet.textContent='Retry Wallets'}finally{wallet.disabled=false}
+    }
+    parent.append(wallet)
+  }
 }

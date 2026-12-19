@@ -1399,6 +1399,24 @@ export function mountUi(
       else cams.append(para('Photos and videos are saved to My Gallery (the picture key beside the menu), ready to post.', 'muted'))
       wrap.append(cams)
     }
+    const practice = document.createElement('section'); practice.className = 'gadget-card gadget-training'
+    const practiceActions = document.createElement('div'); practiceActions.className = 'gadget-acts'
+    const launch = button('Try cold wallet', 'ghost', async () => {
+      if (launch.disabled) return
+      launch.disabled = true
+      try {
+        const { openWalletTraining } = await import('./walletTrainingEntry.ts')
+        if (launch.isConnected) openWalletTraining('cold',() => { if (launch.isConnected) launch.focus() })
+      } catch { finish('Training did not open. Try again.') }
+      finally { launch.disabled = false }
+    })
+    practiceActions.append(launch)
+    const sample = document.createElement('div'); sample.className = 'gadget-training-sample'
+    sample.innerHTML = '<svg viewBox="0 0 96 60" role="img" aria-label="Sample Grind Key training device"><rect x="3" y="8" width="82" height="44" rx="13" fill="#112e27" stroke="#4c8f74" stroke-width="2"/><path d="M85 24h7v12h-7" fill="#929f94"/><rect x="12" y="19" width="40" height="22" rx="5" fill="#cdf4d9"/><path d="m24 30 5 5 10-10" fill="none" stroke="#056248" stroke-width="3"/><circle cx="62" cy="30" r="4" fill="#b8c4b4"/><circle cx="74" cy="30" r="4" fill="#b8c4b4"/></svg>'
+    const intro = stack(para('Grind Key · demo device', 'kicker'), para('Free practice. No wallet connection.', 'muted'))
+    sample.append(intro)
+    practice.append(sample, practiceActions)
+    wrap.append(practice)
     // Drones: one card each, so Equip and Pocket always sit with the drone they belong to.
     wrap.append(para('Drones', 'kicker'))
     for (const drone of DRONES) {
