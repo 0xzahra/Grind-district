@@ -603,3 +603,59 @@ html body #menu.entry-on #entry .en-info > summary {
   text-shadow:none!important;
 }
 html[data-ui=light] body #menu.entry-on #entry .en-info > summary { color:#15372c!important }
+
+/* An optional class photograph sits in the open city area, not in the title or button flow. */
+#menu.entry-on #entry .en-campus-preview {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: clamp(90px, 21dvh, 205px);
+  inset-inline-end: max(clamp(20px, 6vw, 88px), env(safe-area-inset-right));
+  width: min(35vw, 470px);
+  overflow: hidden;
+  border: 1px solid #d3eddfab;
+  border-radius: 15px;
+  background: #102b24;
+  color: #f4fff9;
+  text-decoration: none;
+  box-shadow: 0 12px 30px #03151066;
+  pointer-events: auto;
+}
+#entry .en-campus-frame[hidden], #entry .en-campus-preview.is-compact .en-campus-frame { display: none; }
+#entry .en-campus-frame {
+  display: block;
+  aspect-ratio: 1200 / 630;
+  overflow: hidden;
+  background: #24413b;
+}
+#entry .en-campus-frame img { display: block; width: 100%; height: auto; opacity: 0; }
+#entry .en-campus-preview.photo-ready img { opacity: 1; }
+#entry .en-campus-caption {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-inline: 11px;
+  font: 650 14px/1.25 'Outfit', 'Inter Variable', system-ui, sans-serif;
+}
+#entry .en-campus-caption svg { width: 17px; height: 17px; fill: none; stroke: #8cf1b7; stroke-width: 1.6; }
+#entry .en-campus-preview:focus-visible { outline: 3px solid #bef8d8; outline-offset: 3px; }
+#entry .en-campus-preview:hover { border-color: #aef6ce; }
+/* The absolute placement leaves the photo independently tappable without moving Play. */
+@media (max-width: 720px) {
+  #menu.entry-on #entry .en-campus-preview {
+    width: min(65vw, 278px);
+    inset-block-start: max(72px, calc(env(safe-area-inset-top) + 60px));
+    inset-inline-end: max(16px, env(safe-area-inset-right));
+    border-radius: 12px;
+  }
+}
+@media (max-width: 720px) and (max-height: 660px) {
+  #menu.entry-on #entry .en-campus-preview { width: min(57vw, 214px); }
+}
+@media (max-height: 480px) {
+  #menu.entry-on #entry .en-campus-preview {
+    width: min(27vw, 175px);
+    inset-block-start: max(68px, calc(env(safe-area-inset-top) + 57px));
+  }
+  #entry .en-campus-caption { font-size: 13px; }
+}
