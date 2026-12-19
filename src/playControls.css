@@ -26,15 +26,17 @@
       --gd-nub-size:60px;
     }
   }
-  /* Three fixed columns, not three fixed-position buttons. Keep a slot when a mode hides
-     one shortcut; the other keys keep their slots through modes, resizing and drawer opens. */
+  /* Gallery and Menu keep their top row. The four-way camera key has its own stable
+     anchor, in the pocket above Mentor and just outside the joystick's upper-left. */
   #city-quick-dock {
     --gd-quick-key:44px;
     --gd-quick-bottom:calc(var(--gd-stick-bottom) + var(--gd-dock-clearance) + 12px);
+    --gd-camera-center-right:calc(var(--gd-stick-right) + var(--gd-dock-clearance) * 1.01 + var(--gd-quick-key) * .18 + 5px);
+    --gd-camera-center-bottom:calc(var(--gd-stick-bottom) + var(--gd-dock-clearance) * .83 + var(--gd-quick-key) * .1 + 3px);
     position:fixed;
     inset:auto var(--gd-stick-right) var(--gd-quick-bottom) auto;
     display:grid;
-    grid-template-columns:repeat(3,var(--gd-quick-key));
+    grid-template-columns:repeat(2,var(--gd-quick-key));
     gap:clamp(6px,2.5vw,10px);
     align-items:center;
     direction:ltr;
@@ -50,17 +52,27 @@
     margin:0!important;
     transform:none!important;
   }
-  #city-quick-dock > #cam-dock {grid-area:1/1;position:static!important}
-  #city-quick-dock > #shot {grid-area:1/2}
-  #city-quick-dock > #rail-toggle {grid-area:1/3}
-  #city-quick-dock :is(#cam-dock,#cam-toggle,#shot,#rail-toggle) {
+  #city-quick-dock > #cam-dock {
+    grid-area:1/1;
+    position:static!important;
+    inline-size:0!important;
+    block-size:0!important;
+  }
+  #city-quick-dock > #shot {grid-area:1/1}
+  #city-quick-dock > #rail-toggle {grid-area:1/2}
+  #city-quick-dock :is(#cam-toggle,#shot,#rail-toggle) {
     box-sizing:border-box!important;
     inline-size:var(--gd-quick-key)!important;
     block-size:var(--gd-quick-key)!important;
     min-inline-size:var(--gd-quick-key)!important;
     min-block-size:var(--gd-quick-key)!important;
   }
-  #city-quick-dock #cam-toggle {flex:none!important;transform:none!important}
+  #city-quick-dock #cam-toggle {
+    position:fixed!important;
+    inset:auto calc(var(--gd-camera-center-right) - var(--gd-quick-key) / 2) calc(var(--gd-camera-center-bottom) - var(--gd-quick-key) / 2) auto!important;
+    flex:none!important;
+    transform:none!important;
+  }
   #city-quick-dock #cam-panel:not([hidden]) {
     position:absolute!important;
     inset:auto 0 calc(100% + 8px) auto!important;
