@@ -250,3 +250,8 @@ html[data-ui=light] .gd-lab-picker select{color-scheme:light}
   .gd-lab .gd-lab-head:has(.gd-people-link)>small:before{display:none}
   .gd-lab .gd-lab-head .gd-people-link{font-size:12px;padding-inline:6px}
 }
+
+/* Privacy Lab entry inside the Playground (AnomaPay hackathon branch). */
+.gd-lab .gd-privacy-link{display:flex;flex-direction:column;gap:2px;margin:8px 0 4px;padding:9px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--gold,#f6c476) 55%,transparent);text-decoration:none;color:var(--ink);background:color-mix(in srgb,var(--gold,#f6c476) 8%,transparent)}
+.gd-lab .gd-privacy-link strong{font-size:14px;color:var(--gold,#f6c476)}
+.gd-lab .gd-privacy-link span{font-size:12px;opacity:.85;line-height:1.35}

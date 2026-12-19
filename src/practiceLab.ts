@@ -275,7 +275,17 @@ export function runLab(id: Practical, standalone = false): Promise<Attempt | nul
   const form = node('div', '', 'gd-lab-form')
   form.append(rule, label, guard, result)
   const board = node('section', '', 'gd-lab-body')
-  board.append(headline, brief, modes, form)
+  board.append(headline)
+  // Privacy Lab (AnomaPay hackathon branch only): a separate page, not one of the scored practice labs.
+  if (standalone) {
+    const privacy = node('a', '', 'gd-privacy-link')
+    privacy.id = 'gd-privacy-lab'
+    privacy.href = new URL('privacy-lab.html?from=playground', document.baseURI).href
+    privacy.addEventListener('click', () => { try { sessionStorage.setItem('gd.privacyLabReturn', '1') } catch { /* private mode */ } })
+    privacy.append(node('strong', 'Privacy Lab'), node('span', 'See what a public BNB Chain receipt reveals, compare it with AnomaPay'))
+    board.append(privacy)
+  }
+  board.append(brief, modes, form)
   // Committing a number on blur may reveal a safety check. Insert that
   // below the launcher so a tap cannot move its target before the click.
   addWorkshop(board, id, guide.dismiss, () => tech)

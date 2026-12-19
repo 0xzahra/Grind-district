@@ -87,3 +87,9 @@ footer p{margin:2px 0}
   main{padding-inline:12px}
   .card{border-radius:16px}
 }
+
+.pill.back{text-decoration:none;color:var(--cream);border-color:rgba(246,196,118,.5);font-weight:600}
+.back-bottom{display:inline-flex;align-items:center;text-decoration:none;margin-bottom:10px}
+@media (max-width:640px){ .pill.back{display:inline-flex;align-items:center;min-height:36px} }
+
+@media (max-width:640px){ .brand{font-size:15px} .brand span{max-width:16ch} }

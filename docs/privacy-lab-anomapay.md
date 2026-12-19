@@ -26,3 +26,13 @@ Branch: `feat/anomapay-privacy-lab`. Not merged and not deployed. Page: `/privac
 - A public playable URL: Vercel's ignore step skips every branch except `main`, so this branch has no preview unless Dot decides otherwise.
 
 Receipt data was read from the public BNB Chain RPC and is stored in `src/privacyLab/receipts.json`.
+
+## In-game entry and return (added after the first push)
+
+- Playground (control centre → Playground) shows a **Privacy Lab** link above the practice lab. It opens `privacy-lab.html?from=playground`.
+- The Privacy Lab has **← Back to City** at the top and bottom. If the visitor came from the Playground, the game reopens the 3D city directly (using the game's existing `gd.autoEnter` path). A direct visit to the shortcut returns to the welcome screen.
+- `/privacy-lab.html` still works as a direct shortcut.
+
+## Static preview build
+
+The preview is built with `npx vite build --base ./` so it can be served from a subpath, root-absolute asset paths are rewritten for the subpath, and a small script answers the game's read-only `/api` calls from snapshots of the public live responses (GitHub Pages has no server functions).
