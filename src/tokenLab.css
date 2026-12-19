@@ -354,7 +354,7 @@ html[data-ui=light] .tk-toggle.on .tk-switch { color: #ffffff; }
 .gd-token-lab .tk-line.keyed:hover { background: color-mix(in srgb, var(--tk-accent) 8%, transparent) !important; }
 .gd-token-lab .tk-line.on { background: color-mix(in srgb, var(--tk-accent) 16%, transparent) !important; box-shadow: inset 2px 0 0 var(--tk-accent) !important; }
 .tk-ln { font: 500 10.5px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--tk-dim); text-align: right; user-select: none; }
-.tk-line code { font: 500 11.5px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre; color: var(--tk-text); }
+.tk-line code { display: block; min-width: 0; font: 500 11.5px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; padding-left: 2ch; text-indent: -2ch; color: var(--tk-text); }
 .tk-line.keyed code { text-decoration: underline dotted color-mix(in srgb, var(--tk-accent) 60%, transparent); text-underline-offset: 3px; }
 
 .tk-btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -451,6 +451,7 @@ html[data-ui=light] .tk-toggle.on .tk-switch { color: #ffffff; }
 .tk-foot-badge { margin-left: auto; }
 
 @media (max-width: 480px) {
+  .tk-line code { font-size: 10.5px; }
   .gd-token-lab .tk-head { padding: 6px 8px !important; gap: 6px; }
   .tk-title { display: none; }
   .gd-token-lab .tk-tab { padding: 4px 8px; font-size: 11.5px; }
