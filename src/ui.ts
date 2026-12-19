@@ -891,6 +891,7 @@ export function mountUi(
       if (lock) { const w = worldOf(id); body.replaceChildren(stack(button('← Your topics', 'ghost', showList), courseVisual(id), para(SKILL_META[id].title, 'kicker'), para(`🔒 ${lock}.${w ? ` This mission is in ${w.title}.` : ''}`))); return }
       const save = getSave()
       const passed = save.skills[id]?.passed
+      const resuming = lessonsTried.has(id)
       const film = filmFor(id)
       if (!film) { showList(); return }
       if (!passed) {
@@ -902,12 +903,12 @@ export function mountUi(
         } catch { /* private mode: still log the start */ }
         track('course_start', { course: id, first: fresh })
         if (fresh) trackFunnelOnce('first_course_start', { course: id })
-        journeyStep(lessonsTried.has(id) ? 'lesson_resume' : 'lesson_start', { course: id })
+        journeyStep(resuming ? 'lesson_resume' : 'lesson_start', { course: id })
         lessonsTried.add(id)
         lessonNow = { id, card: 0, where: 'lesson' }
       }
       const player = studio(film, {
-        back: showList, leave: close,
+        back: showList, leave: close, skipOpening: !!passed || resuming,
         ask: askZahraKey(id, SKILL_META[id].title),
         certificate: passed ? () => void openCertificate(id) : undefined,
         onward: passed ? () => { const next = nextMission(); if (next && next !== id) showCourse(next); else showList() } : undefined,

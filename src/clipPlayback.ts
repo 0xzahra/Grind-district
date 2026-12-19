@@ -9,6 +9,8 @@ function btn(text:string, action:()=>void) {
   b.onclick=action
   return b
 }
+type VisualLead = { milliseconds:number; finish:()=>void }
+
 function get(key:string){try{return localStorage.getItem(key)}catch{return null}}
 function put(key:string,value:string){try{localStorage.setItem(key,value)}catch{/* device storage unavailable */}}
 
@@ -19,19 +21,26 @@ export function clipPlayback(root: HTMLElement, status: HTMLElement) {
  let paused = matchMedia('(prefers-reduced-motion: reduce)').matches
  let sound=get('gd.lessonVoice')!=='off'&&get('gd.voices')!=='off'
  let raf=0, active=0
+ let stopLead=()=>{}
  const observer = new MutationObserver(()=>{ if(!root.isConnected) stop() })
  function stop() {
   active++
   observer.disconnect()
+  stopLead();stopLead=()=>{}
   cancelAnimationFrame(raf)
   audio.onloadedmetadata=audio.onended=audio.onerror=audio.onplaying=null
   audio.pause()
   audio.removeAttribute('src')
  }
- function play(text:string, meter:HTMLElement, paint:(time:number)=>void, next:()=>void, onNarrationPlaying?:()=>void) {
+ function play(text:string, meter:HTMLElement, paint:(time:number)=>void, next:()=>void, onNarrationPlaying?:()=>void, visualLead?:VisualLead) {
   const id=++active
   const current=()=>id===active
-  let began=false
+  let began=false,pendingLead=!!visualLead,leadTimer=0
+  const finishLead=()=>{
+   if(!pendingLead)return
+   pendingLead=false;clearTimeout(leadTimer);visualLead?.finish()
+  }
+  stopLead=finishLead
   audio.onplaying=()=>{
    if(!current())return
    duckMusic(true)
@@ -53,6 +62,8 @@ export function clipPlayback(root: HTMLElement, status: HTMLElement) {
    meter.style.setProperty('--at',Math.min(100,elapsed/length*100)+'%')
   }
   function seek(time:number){
+   const wasLead=pendingLead
+   finishLead()
    elapsed=Math.min(time,duration())
    last=performance.now()
    if(src&&sound){
@@ -62,9 +73,13 @@ export function clipPlayback(root: HTMLElement, status: HTMLElement) {
     else if(!paused&&audio.paused)sync()
    }
    draw()
+   if(wasLead)sync()
   }
-  const toggle=btn('',()=>{paused=!paused;sync()})
-  const voice=btn('',()=>{sound=!sound;put('gd.lessonVoice',sound?'on':'off');if(sound){status.replaceChildren();paused=false;audio.currentTime=0;elapsed=0}sync()})
+  const toggle=btn('',()=>{
+   if(pendingLead){finishLead();paused=false}else paused=!paused
+   sync()
+  })
+  const voice=btn('',()=>{finishLead();sound=!sound;put('gd.lessonVoice',sound?'on':'off');if(sound){status.replaceChildren();paused=false;audio.currentTime=0;elapsed=0}sync()})
   voice.className='st-audio'
   voice.disabled=!src
   voice.setAttribute('aria-label',src?'Lesson narration':'Captions only')
@@ -83,7 +98,7 @@ export function clipPlayback(root: HTMLElement, status: HTMLElement) {
    cancelAnimationFrame(raf)
    if(!paused)raf=requestAnimationFrame(tick)
   }
-  const pause=()=>{paused=true;sync()}
+  const pause=()=>{finishLead();paused=true;sync()}
   function tick(now:number){
    if(!current()||paused||!root.isConnected)return
    if(document.hidden){pause();return}
@@ -100,7 +115,20 @@ export function clipPlayback(root: HTMLElement, status: HTMLElement) {
    audio.onloadedmetadata=()=>{if(current())draw()}
    audio.onended=()=>{voiceDone=true};audio.onerror=()=>{voiceDone=true;status.textContent='Recording unavailable · captions only'}
   }
-  if(!root.isConnected)window.setTimeout(()=>{if(current()&&root.isConnected)sync()},0);else sync()
+  if(pendingLead){
+   toggle.textContent=toggle.title='Play'
+   toggle.dataset.state='play'
+   if(src)voice.setAttribute('aria-pressed',String(sound))
+   // Reduced motion: leave the still up until the existing Play is used.
+   if(!paused){
+    leadTimer=window.setTimeout(()=>{
+     if(!current()||!root.isConnected)return
+     finishLead()
+     if(document.hidden)paused=true
+     sync()
+    },visualLead!.milliseconds)
+   }
+  }else if(!root.isConnected)window.setTimeout(()=>{if(current()&&root.isConnected)sync()},0);else sync()
   return {transport,toggle,voice,pause}
  }
  return {stop,play}
