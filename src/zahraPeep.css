@@ -151,3 +151,6 @@
   background: #02100e66 !important; z-index: 2147483000; pointer-events: auto;
 }
 .gd-peep-shade:not(:popover-open) { display: none !important; }
+
+/* Tucked away while the Playground Wallet dialog is open on any screen. */
+.gd-peep.gd-peep-tucked, .gd-peep.gd-peep-tucked:popover-open { display: none !important; }

@@ -76,6 +76,9 @@ function place() {
   const host = peep.panel.open ? peep.panel : topHost()
   if (peep.root.parentElement !== host) host.append(peep.root)
   if (!peep.panel.open && peep.panel.parentElement !== host) host.append(peep.panel)
+  // The Playground Wallet dialog fills a phone screen, so tuck the bubble away
+  // while it is open and bring it back when the wallet closes.
+  peep.root.classList.toggle('gd-peep-tucked', !!document.querySelector('dialog.wallet-training[open]'))
   raise(peep.root)
   positionBubble()
 }

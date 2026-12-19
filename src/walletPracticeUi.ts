@@ -3,10 +3,11 @@
 import qrcode from 'qrcode-generator'
 import { answerComparison, canApproveDemo, demoFields, deviceValue, fieldLabels, phoneRequest, startCompare, type DemoScenario } from './coldWalletPracticeModel.ts'
 import { startWallet, walletStep, type WalletAction } from './hotWalletTrainingModel.ts'
+import { SAFE_OWNERS, approve as safeApprove, execute as safeExecute, hackAttempt, ownerCount, owners as safeOwners, propose as safePropose, ready as safeReady, reject as safeReject, setMode as safeSetMode, startSafe, threshold as safeThreshold, type SafeState } from './multisigPracticeModel.ts'
 import './walletPracticeUi.css'
 
 export const PRACTICE_RECEIVE_ADDRESS = 'gd-demo:campus-wallet:01'
-export type TrainingSide = 'hot' | 'cold'
+export type TrainingSide = 'hot' | 'cold' | 'multi'
 type Tab = 'Tokens' | 'Receive' | 'Send' | 'Apps' | 'Activity'
 type Transfer = { kind: 'in' | 'out' | 'approve' | 'revoke' | 'connect' | 'disconnect'; label: string; sub: string; value: string; status: string; when: string }
 const SVG_NS = 'http://www.w3.org/2000/svg'
@@ -66,10 +67,43 @@ const assetMeta: Record<string, { name: string; price: number; change: number; c
   DEMO: { name: 'Demo Ether', price: 2410.25, change: 3.05, color: '#627eea', glyph: 'Ξ' },
   LAB: { name: 'Lab USD Coin', price: 1, change: 0.01, color: '#2775ca', glyph: '$' },
 }
-const networkMeta: Record<string, { label: string; color: string }> = {
-  'Demo Base': { label: 'Base', color: '#0052ff' },
-  'Demo Harbor': { label: 'Harbor', color: '#8b5cf6' },
+type ChainMeta = { label: string; color: string; fee: number; kind: 'evm' | 'sol'; start: number; asset: string }
+// Legacy option values 'Demo Base' and 'Demo Harbor' stay as internal ids for older checks.
+// They now show as the Base and Solana practice networks.
+const networkMeta: Record<string, ChainMeta> = {
+  'Demo Base': { label: 'Base', color: '#0052ff', fee: 0, kind: 'evm', start: 20, asset: 'ETH' },
+  Ethereum: { label: 'Ethereum', color: '#627eea', fee: 3, kind: 'evm', start: 12, asset: 'ETH' },
+  'Demo Harbor': { label: 'Solana', color: '#9945ff', fee: 1, kind: 'sol', start: 20, asset: 'SOL' },
+  Arbitrum: { label: 'Arbitrum', color: '#28a0f0', fee: 0, kind: 'evm', start: 16, asset: 'ETH' },
+  Polygon: { label: 'Polygon', color: '#8247e5', fee: 0, kind: 'evm', start: 14, asset: 'POL' },
+  'BNB Chain': { label: 'BNB Chain', color: '#f0b90b', fee: 1, kind: 'evm', start: 18, asset: 'BNB' },
 }
+const NETWORKS = Object.keys(networkMeta)
+const chainName = (n: string) => networkMeta[n]?.label ?? n
+const B58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz'
+function fakeHash(seed: string, len: number) {
+  let out = ''
+  let h = 2166136261
+  for (let i = 0; out.length < len; i++) {
+    for (const ch of seed + ':' + i) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0 }
+    out += h.toString(16).padStart(8, '0')
+  }
+  return out.slice(0, len)
+}
+function fakeBase58(seed: string, len: number) {
+  let out = ''
+  let h = 2166136261
+  for (let i = 0; out.length < len; i++) {
+    for (const ch of seed + ':' + i) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0 }
+    let v = h
+    for (let k = 0; k < 5 && out.length < len; k++) { out += B58[v % 58]; v = Math.floor(v / 58) }
+  }
+  return out
+}
+const evmPractice = (seed: string) => '0x' + fakeHash(seed, 40)
+const solPractice = (seed: string) => fakeBase58(seed, 44)
+const chainAddress = (n: string, who: string) => networkMeta[n]!.kind === 'sol' ? solPractice(who + '@' + chainName(n)) : evmPractice(who + '@' + chainName(n))
+const usd0 = (n: number) => '$' + Math.round(n).toLocaleString('en-US')
 const usd = (n: number) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const clock = () => new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
 
@@ -113,7 +147,7 @@ export function mountWalletPractice(
   tell: (result: string, authoredCue?: string) => void,
   complete: () => void,
 ) {
-  let side = initial, tab: Tab = 'Tokens', wallet = startWallet()
+  let side: TrainingSide | 'multi' = initial, tab: Tab = 'Tokens', wallet = startWallet()
   let copied = false, headerCopied = false, recipient = '', amount = '', cap = '3', review = false
   let stage: 'kit' | 'phone' | 'device' | 'return' | 'done' = 'kit'
   let tampered = false, comparison = startCompare(), fieldIndex = 0
@@ -124,8 +158,49 @@ export function mountWalletPractice(
   let toast = ''
   const pocketKey = () => [account,network,asset].join('|')
   const receiveId = () => account === 'Campus' && network === 'Demo Base' ? PRACTICE_RECEIVE_ADDRESS :
-    'gd-demo:' + account.toLowerCase() + '-wallet:' + (network === 'Demo Base' ? '01' : '02')
-  const fee = () => network === 'Demo Base' ? 0 : 1
+    network === 'Demo Base' ? 'gd-demo:' + account.toLowerCase() + '-wallet:01' :
+      network === 'Demo Harbor' && account !== 'Campus' ? 'gd-demo:' + account.toLowerCase() + '-wallet:02' : chainAddress(network, account)
+  const fee = () => networkMeta[network]!.fee
+  const startFor = (a: string) => a === 'LAB' ? 8 : networkMeta[network]!.start
+  const pocketBalance = (net: string) => {
+    if (net === network && asset === 'DEMO') return wallet.available
+    return pockets.get([account, net, 'DEMO'].join('|'))?.wallet.available ?? networkMeta[net]!.start
+  }
+  const safes = new Map<string, SafeState>()
+  const safe = () => { let s = safes.get(network); if (!s) { s = startSafe(); safes.set(network, s) } return s }
+  const saveSafe = (s: SafeState) => safes.set(network, s)
+  let safeTo = 'Campus bookstore', safeAmount = '1500', safeAsset = 'USDC', safeNote = '', safeMsg = ''
+  const netPicker = (aria: string) => {
+    const select = node('select')
+    for (const v of NETWORKS) select.add(new Option(chainName(v) + ' (Practice)', v))
+    select.value = network
+    select.onchange = () => changePocket('network', select.value)
+    select.setAttribute('aria-label', aria)
+    return select
+  }
+  function chainStrip(scope: 'hot' | 'multi') {
+    const box = node('div', '', 'mc-strip')
+    box.setAttribute('role', 'group')
+    box.setAttribute('aria-label', 'Multichain portfolio')
+    const head = node('div', '', 'mc-strip-head')
+    const total = NETWORKS.reduce((sum, n) => sum + (scope === 'hot' ? pocketBalance(n) * assetMeta.DEMO!.price : (safes.get(n)?.treasury ?? 25000)), 0)
+    head.append(node('strong', 'Multichain portfolio'), node('span', 'All chains ' + usd0(total) + ' play money'))
+    const chips = node('div', '', 'mc-chips')
+    for (const n of NETWORKS) {
+      const m = networkMeta[n]!
+      const b = action('', () => { if (n !== network) changePocket('network', n) })
+      b.className = 'mc-chip'
+      b.setAttribute('aria-pressed', String(n === network))
+      b.setAttribute('aria-label', 'Switch to ' + m.label + ' practice network')
+      b.style.setProperty('--chain', m.color)
+      const dot = node('span', '', 'hw-net-dot'); dot.style.background = m.color
+      const val = scope === 'hot' ? pocketBalance(n) + ' DEMO' : usd0(safes.get(n)?.treasury ?? 25000)
+      b.append(dot, node('span', m.label, 'mc-chip-name'), node('small', val))
+      chips.append(b)
+    }
+    box.append(head, chips)
+    return box
+  }
   const limit = () => Math.max(0, wallet.available - fee())
   const picker = (values: string[], value: string, change: (v:string) => void) => {
     const select = node('select')
@@ -140,10 +215,11 @@ export function mountWalletPractice(
     if(kind==='network') network=v
     if(kind==='asset') asset=v
     const saved=pockets.get(pocketKey())
-    wallet=saved?.wallet ?? {...startWallet(),available:asset === 'LAB' ? 8 : 20}
+    wallet=saved?.wallet ?? {...startWallet(),available:startFor(asset)}
     history=saved?.history ?? []
     copied=false;review=false;recipient='';amount='';cap='3';headerCopied=false
-    render();tell('Switched practice pocket. No real account or network is used.')
+    safeMsg = ''
+    render();tell(kind === 'network' ? 'Switched to ' + chainName(network) + ' practice network. Balances, address and fee are for this chain only.' : 'Switched practice pocket. No real account or network is used.')
   }
   let draft={...phoneRequest}
   let fakeApp=false
@@ -195,15 +271,16 @@ export function mountWalletPractice(
     const addr = node('button', '', 'hw-addr')
     addr.type = 'button'
     addr.setAttribute('aria-label', 'Copy demo address for ' + account)
-    addr.append(node('span', short(demoHex[account]!), 'hw-mono'), headerCopied ? icons.check() : icons.copy())
-    addr.onclick = () => { void copyText(demoHex[account]!).then(ok => { headerCopied = true; toast = ok ? 'Copied' : 'Selected'; render(); setTimeout(() => { headerCopied = false; toast = ''; if (side==='hot') render() }, 1600) }) }
+    const headAddr = network === 'Demo Harbor' ? chainAddress(network, account) : demoHex[account]!
+    addr.append(node('span', short(headAddr), 'hw-mono'), headerCopied ? icons.check() : icons.copy())
+    addr.onclick = () => { void copyText(headAddr).then(ok => { headerCopied = true; toast = ok ? 'Copied' : 'Selected'; render(); setTimeout(() => { headerCopied = false; toast = ''; if (side==='hot') render() }, 1600) }) }
     names.append(node('strong', account === 'Campus' ? 'Account 1' : 'Account 2'), addr)
     acct.append(names)
     const net = node('label', '', 'hw-net')
     const dot = node('span', '', 'hw-net-dot'); dot.style.background = networkMeta[network]!.color
-    const sel = picker(['Demo Base','Demo Harbor'], network, v => changePocket('network', v))
-    sel.setAttribute('aria-label', 'Network switcher')
+    const sel = netPicker('Network switcher')
     net.append(dot, sel, icons.chevron())
+    net.style.borderColor = networkMeta[network]!.color
     bar.append(acct, net)
     if (toast) { const t = node('span', toast, 'hw-toast'); t.setAttribute('role','status'); bar.append(t) }
     return bar
@@ -240,9 +317,9 @@ export function mountWalletPractice(
     }
     box.append(acts)
     const pocketsBox = node('details', '', 'wpk-pockets')
-    pocketsBox.append(node('summary', account + ', ' + network + ', ' + asset), pair(
+    pocketsBox.append(node('summary', account + ', ' + chainName(network) + ' (Practice), ' + asset), pair(
       label('Practice account', picker(['Campus','Studio'], account, v => changePocket('account', v))),
-      label('Practice network', picker(['Demo Base','Demo Harbor'], network, v => changePocket('network', v))),
+      label('Practice network', netPicker('Practice network')),
       label('Practice asset', picker(['DEMO','LAB'], asset, v => changePocket('asset', v)))))
     box.append(pocketsBox)
     return box
@@ -356,13 +433,13 @@ export function mountWalletPractice(
       const bigAmt = node('div', '', 'hw-review-amount')
       bigAmt.append(tokenIcon(asset), node('strong', amount + ' ' + asset), node('small', '≈ ' + usd(Number(amount) * meta.price)))
       const info = node('dl', '', 'hw-review')
-      for (const [term, value] of [['To', recipient], ['Asset', asset], ['Amount', amount + ' ' + asset], ['Network', network], ['Simulated fee', fee() + ' ' + asset], ['Total', (Number(amount) + fee()) + ' ' + asset]]) info.append(node('dt', term!), node('dd', value!))
+      for (const [term, value] of [['To', recipient], ['Asset', asset], ['Amount', amount + ' ' + asset], ['Network', chainName(network) + ' (Practice)'], ['Simulated fee', fee() + ' ' + asset], ['Total', (Number(amount) + fee()) + ' ' + asset]]) info.append(node('dt', term!), node('dd', value!))
       const confirm = action('Confirm demo send', () => {
         if (!review || !page.isConnected) return
         const sent = Number(amount)
         const result = apply('send', sent + fee())
         if (result.changed) {
-          log({ kind: 'out', label: 'Sent to ' + recipient, sub: network + ', fee ' + fee() + ' ' + asset, value: '−' + (Number(amount) + fee()) + ' ' + asset, status: 'Simulated' })
+          log({ kind: 'out', label: 'Sent to ' + recipient, sub: chainName(network) + ', fee ' + fee() + ' ' + asset, value: '−' + (Number(amount) + fee()) + ' ' + asset, status: 'Simulated' })
           amount = ''
           review = false
           tab = 'Activity'
@@ -517,7 +594,8 @@ export function mountWalletPractice(
 
   function hot() {
     const app = node('div', '', 'hw-app-shell')
-    app.append(hotTop(), hero(), segTabs())
+    app.append(hotTop(), chainStrip('hot'), hero(), segTabs())
+    app.style.setProperty('--chain', networkMeta[network]!.color)
     const page = node('section', '', 'wpk-card hw-view')
     app.append(page)
     if (tab === 'Tokens') tokensView(page)
@@ -749,11 +827,153 @@ export function mountWalletPractice(
     }
   }
 
+  function multi() {
+    const s = safe()
+    const meta = networkMeta[network]!
+    const need = safeThreshold(s)
+    const shell = node('div', '', 'hw-app-shell ms-shell')
+    shell.style.setProperty('--chain', meta.color)
+    const bar = node('div', '', 'hw-top')
+    const acct = node('div', '', 'hw-account')
+    const badge = node('span', '', 'ms-safe-icon'); badge.append(icons.shield()); badge.style.background = meta.color
+    const names = node('div', '', 'hw-account-text')
+    names.append(node('strong', 'Practice Safe'), node('span', short(chainAddress(network, 'safe')), 'hw-mono ms-safe-addr'))
+    acct.append(badge, names)
+    const net = node('label', '', 'hw-net')
+    net.style.borderColor = meta.color
+    const dot = node('span', '', 'hw-net-dot'); dot.style.background = meta.color
+    net.append(dot, netPicker('Safe network switcher'), icons.chevron())
+    bar.append(acct, net)
+    shell.append(bar, chainStrip('multi'))
+
+    const heroBox = node('section', '', 'ms-hero')
+    heroBox.append(node('small', 'Safe treasury on ' + meta.label + ' (Practice)'), node('strong', usd0(s.treasury) + ' play USDC', 'ms-treasury'))
+    const addrLine = node('p', '', 'ms-addr')
+    addrLine.append(node('span', 'Safe address '), node('span', chainAddress(network, 'safe'), 'hw-mono'))
+    heroBox.append(addrLine, node('p', 'Practice address only. No real funds.', 'wpk-fine'))
+    shell.append(heroBox)
+
+    const sig = node('section', '', 'ms-card')
+    const sigHead = node('div', '', 'ms-card-head')
+    sigHead.append(node('h3', 'Signers'), node('span', need + ' of ' + ownerCount(s) + ' must approve', 'ms-pill'))
+    const modes = node('div', '', 'ms-modes')
+    modes.setAttribute('role', 'group'); modes.setAttribute('aria-label', 'Approval threshold')
+    for (const [mode, text] of [['2of3', '2 of 3'], ['3of5', '3 of 5']] as const) {
+      const b = action(text, () => { saveSafe(safeSetMode(safe(), mode)); safeMsg = 'Threshold set to ' + text + ' signers.'; render() })
+      b.setAttribute('aria-pressed', String(s.mode === mode))
+      modes.append(b)
+    }
+    sigHead.append(modes)
+    const list = node('ul', '', 'ms-owners')
+    for (const o of safeOwners(s)) list.append(node('li', o))
+    sig.append(sigHead, list)
+    shell.append(sig)
+
+    const msg = node('p', safeMsg, 'ms-msg')
+    msg.setAttribute('role', 'status')
+    if (!safeMsg) msg.hidden = true
+
+    const form = node('section', '', 'ms-card')
+    form.append(node('h3', 'Propose a play transfer'))
+    const to = node('select')
+    for (const c of ['Campus bookstore', 'Art studio', 'Savings vault']) to.add(new Option(c, c))
+    to.value = safeTo; to.onchange = () => { safeTo = to.value }
+    to.setAttribute('aria-label', 'Safe recipient')
+    const amt = node('input')
+    amt.type = 'number'; amt.min = '1'; amt.step = '1'; amt.inputMode = 'numeric'; amt.value = safeAmount
+    amt.oninput = () => { safeAmount = amt.value }
+    amt.setAttribute('aria-label', 'Safe amount')
+    const assetSel = node('select')
+    for (const a of ['USDC', meta.asset]) assetSel.add(new Option(a, a))
+    if (![...assetSel.options].some(o => o.value === safeAsset)) safeAsset = 'USDC'
+    assetSel.value = safeAsset; assetSel.onchange = () => { safeAsset = assetSel.value }
+    assetSel.setAttribute('aria-label', 'Safe asset')
+    const noteIn = node('input')
+    noteIn.type = 'text'; noteIn.maxLength = 60; noteIn.placeholder = 'Short note (optional)'; noteIn.value = safeNote
+    noteIn.oninput = () => { safeNote = noteIn.value }
+    noteIn.setAttribute('aria-label', 'Safe note')
+    const grid = node('div', '', 'ms-form')
+    grid.append(label('Recipient', to), label('Amount', amt), label('Asset', assetSel), label('Note', noteIn))
+    const proposeBtn = action('Propose transfer', () => {
+      const [next, text] = safePropose(safe(), safeTo, Number(safeAmount), safeAsset, safeNote)
+      saveSafe(next); safeMsg = text; render()
+    })
+    proposeBtn.className = 'ms-primary'
+    form.append(grid, proposeBtn, node('p', 'Proposing signs with your key, Owner 1. Nothing moves until ' + need + ' owners approve and someone executes.', 'wpk-fine'))
+    shell.append(form, msg)
+
+    const act = (fn: (st: SafeState, id: number) => [SafeState, string], id: number) => { const [next, text] = fn(safe(), id); saveSafe(next); safeMsg = text; render() }
+
+    const queue = node('section', '', 'ms-card')
+    const pending = s.proposals.filter(p => p.status === 'pending')
+    queue.append(node('h3', 'Pending Queue (' + pending.length + ')'))
+    if (!pending.length) queue.append(node('p', 'No pending proposals. Propose a transfer or try the 1-key hack test.', 'wpk-fine'))
+    for (const p of pending) {
+      const card = node('article', '', 'ms-proposal' + (p.malicious ? ' is-bad' : ''))
+      card.dataset.proposal = String(p.id)
+      const top = node('div', '', 'ms-prop-top')
+      top.append(node('strong', (p.malicious ? 'Suspicious: ' : '') + 'Send ' + p.amount.toLocaleString('en-US') + ' play ' + p.asset + ' to ' + p.to))
+      const count = p.approvals.length
+      const isReady = safeReady(s, p)
+      top.append(node('span', count + '/' + need + (isReady ? ' Ready to execute' : p.malicious ? ' Blocked' : ''), 'ms-pill' + (isReady ? ' is-ok' : p.malicious ? ' is-bad' : '')))
+      card.append(top)
+      if (p.note) card.append(node('small', 'Note: ' + p.note, 'ms-note'))
+      card.append(node('p', (p.malicious ? 'Signed by stolen key of ' : 'Approved by ') + p.approvals.map(i => SAFE_OWNERS[i]).join(', '), 'ms-signed'))
+      if (p.malicious) card.append(node('p', 'Blocked (' + count + '/' + need + ' signatures, threshold not met). A stolen single key cannot move the treasury.', 'ms-blocked'))
+      const row = node('div', '', 'ms-row')
+      if (!p.malicious) {
+        for (let i = 1; i < ownerCount(s); i++) {
+          if (p.approvals.includes(i)) continue
+          const b = action('Approve as ' + SAFE_OWNERS[i]!.replace(/ \(Owner \d\)/, ''), () => { const [next, text] = safeApprove(safe(), p.id, i); saveSafe(next); safeMsg = text; render() })
+          b.setAttribute('aria-label', 'Approve proposal ' + p.id + ' as ' + SAFE_OWNERS[i])
+          row.append(b)
+        }
+      }
+      const rej = action('Reject', () => act(safeReject, p.id))
+      rej.classList.add('hw-danger')
+      rej.setAttribute('aria-label', 'Reject proposal ' + p.id)
+      row.append(rej)
+      const ex = action('Execute', () => act(safeExecute, p.id))
+      ex.className = 'ms-primary'
+      ex.disabled = !isReady
+      ex.setAttribute('aria-label', 'Execute proposal ' + p.id)
+      row.append(ex)
+      card.append(row)
+      queue.append(card)
+    }
+    shell.append(queue)
+
+    const hack = node('section', '', 'ms-card ms-hack')
+    hack.append(node('h3', '1-key compromise test'), node('p', 'See what happens if one owner key is stolen. With a multisig, one key is never enough.', 'wpk-fine'))
+    hack.append(action('Test 1-key hack', () => { const [next, text] = hackAttempt(safe()); saveSafe(next); safeMsg = text; render() }))
+    shell.append(hack)
+
+    const hist = node('section', '', 'ms-card')
+    const done = s.proposals.filter(p => p.status !== 'pending')
+    hist.append(node('h3', 'Executed History'))
+    if (!done.length) hist.append(node('p', 'Nothing executed or rejected yet.', 'wpk-fine'))
+    else {
+      const ul = node('ul', '', 'ms-history')
+      for (const p of done) {
+        const li = node('li', '')
+        li.append(node('span', (p.status === 'executed' ? 'Executed' : 'Rejected') + ': ' + p.amount.toLocaleString('en-US') + ' play ' + p.asset + ' to ' + p.to + (p.malicious ? ' (1-key hack)' : '')), node('small', p.approvals.length + '/' + need + ' signatures, ' + p.when))
+        li.className = p.status === 'executed' ? 'is-ok' : 'is-off'
+        ul.append(li)
+      }
+      hist.append(ul)
+    }
+    hist.append(action('Reset Safe on ' + meta.label, () => { saveSafe(startSafe()); safeMsg = 'Safe on ' + meta.label + ' reset to ' + usd0(25000) + ' play USDC.'; render() }))
+    shell.append(hist)
+    contents.append(shell)
+    cue('Multisig Safe on ' + meta.label + ': ' + need + ' of ' + ownerCount(s) + ' owners must approve before funds move.')
+  }
+
   function render() {
+
     pickSide.replaceChildren()
     contents.replaceChildren()
-    for (const name of ['hot', 'cold'] as const) {
-      const choice = action(name === 'hot' ? 'Hot wallet' : 'Cold wallet', () => {
+    for (const name of ['hot', 'cold', 'multi'] as const) {
+      const choice = action(name === 'hot' ? 'Hot wallet' : name === 'cold' ? 'Cold wallet' : 'Multisig', () => {
         if (side === name) return
         if(side==='cold'){ stage='kit'; comparison=startCompare(); fieldIndex=0 }
         side = name; render()
@@ -763,6 +983,7 @@ export function mountWalletPractice(
       pickSide.append(choice)
     }
     if (side === 'hot') hot()
+    else if (side === 'multi') multi()
     else cold()
     wrap.dataset.side = side
     wrap.dataset.stage = stage

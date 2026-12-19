@@ -243,3 +243,59 @@ html[data-ui=light] .hw-feed-right .is-in, html[data-ui=light] .hw-feed-icon.is-
 @media(min-width:900px){
   .wpk-body:has(.cw-phone) { grid-template-columns:300px minmax(0,1fr) }
 }
+/* Multichain strip and Multisig Safe practice */
+.wpk-switch { grid-template-columns:repeat(3,minmax(0,1fr)) }
+.mc-strip { display:grid; gap:6px; padding:4px 12px 8px; min-width:0 }
+.mc-strip-head { display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:.74rem }
+.mc-strip-head strong { font-weight:750 }
+.mc-strip-head span { opacity:.75; text-align:end }
+.mc-chips { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px }
+.pws .mc-chip { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; column-gap:5px; row-gap:0; margin:0; min-height:40px; padding:4px 7px; border:1px solid var(--hw-line); border-radius:10px; background:var(--hw-raise); color:inherit; text-align:start }
+.mc-chip .hw-net-dot { grid-row:span 2 }
+.mc-chip-name { font-size:.74rem; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.mc-chip small { font-size:.68rem; opacity:.75; white-space:nowrap }
+.pws .mc-chip[aria-pressed=true] { border-color:var(--chain); box-shadow:inset 0 0 0 1px var(--chain) }
+.hw-app-shell { border-top:3px solid var(--chain, transparent) }
+.ms-shell { gap:10px; padding-bottom:12px }
+.ms-shell > .ms-card, .ms-shell > .ms-hero, .ms-shell > .ms-msg { margin-inline:12px }
+.ms-safe-icon { display:grid; place-items:center; width:34px; height:34px; border-radius:50%; color:#fff; flex:none }
+.ms-hero { display:grid; gap:3px; padding:12px; border-radius:16px; background:var(--hw-raise); border:1px solid var(--hw-line) }
+.ms-hero small { opacity:.75; font-size:.76rem }
+.ms-treasury { font-size:1.6rem; line-height:1.15 }
+.ms-addr { margin:0; font-size:.72rem; overflow-wrap:anywhere }
+.ms-addr span:first-child { opacity:.7 }
+.ms-card { display:grid; gap:8px; padding:10px 12px; border-radius:16px; background:var(--hw-raise); border:1px solid var(--hw-line); min-width:0 }
+.ms-card h3 { margin:0; font-size:.92rem }
+.ms-card-head { display:flex; flex-wrap:wrap; align-items:center; gap:6px }
+.ms-card-head h3 { margin-inline-end:auto }
+.ms-pill { padding:2px 8px; border-radius:999px; border:1px solid var(--hw-line); font-size:.7rem; font-weight:700; white-space:nowrap }
+.ms-pill.is-ok { background:#1f8f5533; border-color:#2fae6b; }
+.ms-pill.is-bad { background:#c0392b33; border-color:#e05a4a }
+.ms-modes { display:inline-flex; gap:3px; padding:3px; border-radius:999px; border:1px solid var(--hw-line) }
+.pws .ms-modes button { margin:0; min-height:34px; padding:2px 10px; border:0; border-radius:999px; background:transparent; font-size:.76rem; font-weight:700 }
+.pws .ms-modes button[aria-pressed=true] { background:var(--ws-accent); color:var(--ws-bg) }
+.ms-owners { display:flex; flex-wrap:wrap; gap:5px; margin:0; padding:0; list-style:none }
+.ms-owners li { padding:3px 9px; border-radius:999px; background:var(--hw-surface); border:1px solid var(--hw-line); font-size:.74rem }
+.ms-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px }
+.ms-form label { font-size:.78rem; min-width:0 }
+.ms-form label:last-child { grid-column:1 / -1 }
+.pws .ms-primary { background:var(--ws-accent); color:var(--ws-bg); border-color:transparent; font-weight:750 }
+.pws .ms-primary:disabled { opacity:.45; cursor:not-allowed }
+.ms-msg { margin:0; padding:8px 10px; border-radius:10px; border-inline-start:3px solid var(--ws-accent); background:var(--hw-raise); font-size:.82rem; font-weight:650 }
+.ms-proposal { display:grid; gap:6px; padding:9px 10px; border-radius:12px; background:var(--hw-surface); border:1px solid var(--hw-line); min-width:0 }
+.ms-proposal.is-bad { border-color:#e05a4a }
+.ms-prop-top { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px }
+.ms-prop-top strong { font-size:.84rem; min-width:0; overflow-wrap:anywhere }
+.ms-note, .ms-signed { margin:0; font-size:.74rem; opacity:.8 }
+.ms-blocked { margin:0; font-size:.8rem; font-weight:700; color:#ff8a7a }
+html[data-ui=light] .ms-blocked { color:#b3261e }
+.ms-row { display:flex; flex-wrap:wrap; gap:6px }
+.pws .ms-row button { margin:0; flex:1 1 auto; min-height:40px; padding:4px 10px; font-size:.78rem }
+.ms-history { display:grid; gap:5px; margin:0; padding:0; list-style:none }
+.ms-history li { display:grid; gap:1px; padding:6px 9px; border-radius:10px; background:var(--hw-surface); font-size:.8rem }
+.ms-history li small { opacity:.7; font-size:.7rem }
+.ms-history li.is-off { opacity:.7 }
+.hw-app-shell > * { min-width:0; max-width:100% }
+.hw-net { min-width:0; max-width:58% }
+.pws .hw-net select { min-width:0; max-width:100%; text-overflow:ellipsis }
+.mc-chips { grid-template-columns:repeat(3,minmax(0,1fr)) }
