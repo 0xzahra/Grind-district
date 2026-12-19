@@ -11,7 +11,7 @@ import { lessonActions } from './releasedLessonActions.ts'
 import { addWorkshop } from './workshopButton.ts'
 import { nextLesson, nextLessonLink } from './lessonSequence.ts'
 import { clipPlayback } from './releasedClipPlayback.ts'
-import { practiceLinks } from './lessonLinks.ts'
+import { practiceLinks, playgroundPracticeButton } from './lessonLinks.ts'
 import './studio.css'
 import './releasedMentorStudio.css'
 import './internetQuiz.css'
@@ -284,7 +284,9 @@ export function studio(f:Film,o:Options){
    const showPlay=(shown:boolean)=>{play.hidden=!shown;proceed.classList.toggle('st-go',!shown)}
    action.append(previous,play,proceed)
    stage.append(video)
-   wrap.append(stage,clipStatus,action,old)
+   const playPractice=playgroundPracticeButton(f.id)
+   playPractice.classList.add('st-playground-link')
+   wrap.append(stage,clipStatus,action,old,playPractice)
    if(replay>=0)wrap.append(node('p','st-hint',guided?.nudges[replay]??f.checks[replay]!.hint))
    if(!o.junior){
     const saveClip=btn('Download',openDownload)

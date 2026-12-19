@@ -84,3 +84,5 @@ dialog > .gd-pg-inline button{min-height:32px;font-size:12.5px}
 dialog.wallet-training > .gd-pg-inline{justify-content:flex-end;border-bottom-color:var(--line,#3b796b44);color:inherit}
 dialog.wallet-training > .gd-pg-inline button{background:transparent;color:inherit;border-color:currentColor}
 dialog.wallet-training > .gd-pg-inline .gd-pg-lesson span{opacity:.75;color:inherit}
+
+.studio .st-playground-link{display:inline-flex;align-items:center;justify-content:center;margin:8px auto 0;min-height:40px;padding:7px 16px;border-radius:999px;font-weight:650}

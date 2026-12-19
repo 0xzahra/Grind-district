@@ -53,6 +53,23 @@ export function sideLessonKey(id:string, title:string){
  return button
 }
 
+
+/** Opens the Playground practice space that matches a Campus lesson. */
+export function playgroundPracticeButton(id:string) {
+ const play=document.createElement('button')
+ play.type='button'
+ play.className='practice-playground'
+ play.textContent='Practice in Playground'
+ play.setAttribute('aria-haspopup','dialog')
+ play.onclick=()=>{
+  void Promise.all([import('./playgroundHome.ts'),import('./practiceLab.ts')]).then(([home,lab])=>{
+   const target=home.spaceForCourse(id)
+   void lab.runLab('risk',true,{space:target.space,tab:target.tab,lesson:id as import('./logic.ts').SkillId})
+  })
+ }
+ return play
+}
+
 export function practiceLinks(id:string, leave:()=>void) {
  const [desk,place]=lessonRoutes[id]!
  const row=document.createElement('details')
@@ -70,18 +87,7 @@ export function practiceLinks(id:string, leave:()=>void) {
   }
   row.append(button)
  }
- const play=document.createElement('button')
- play.type='button'
- play.className='practice-playground'
- play.textContent='Practice in Playground'
- play.setAttribute('aria-haspopup','dialog')
- play.onclick=()=>{
-  void Promise.all([import('./playgroundHome.ts'),import('./practiceLab.ts')]).then(([home,lab])=>{
-   const target=home.spaceForCourse(id)
-   void lab.runLab('risk',true,{space:target.space,tab:target.tab,lesson:id as import('./logic.ts').SkillId})
-  })
- }
- row.append(play)
+ row.append(playgroundPracticeButton(id))
  add('Trade · '+desks[desk],'desk:'+desk)
  add('Builders Hub','roles')
  if(place!=='roles')add(labels[place],['chains','radar','career'].includes(place)?place:'panel:'+place)
