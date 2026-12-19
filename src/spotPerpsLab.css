@@ -1,0 +1,780 @@
+/* Grind District Spot & Perps Practice Lab — Binance/Bybit-inspired practice exchange.
+   Practice only · Play money. Mobile-first, zero horizontal overflow. */
+
+.gd-sp-lab {
+  position: fixed;
+  inset: 0;
+  width: min(1140px, 100vw);
+  max-width: 100vw;
+  height: min(860px, 100dvh);
+  max-height: 100dvh;
+  margin: auto;
+  padding: 0;
+  border: 1px solid #1e2d26;
+  border-radius: 14px;
+  background: #0b1116;
+  color: #e6edf3;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+}
+.gd-sp-lab:not([open]) { display: none; }
+.gd-sp-lab::backdrop {
+  background: rgba(4, 10, 8, 0.76);
+  backdrop-filter: blur(4px);
+}
+.gd-sp-lab *, .gd-sp-lab *::before, .gd-sp-lab *::after {
+  box-sizing: border-box;
+}
+
+@media (max-width: 720px) {
+  .gd-sp-lab {
+    width: 100vw;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+}
+
+/* --- Top Header --- */
+.sp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #101820;
+  border-bottom: 1px solid #1f2b36;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+.sp-head-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.sp-mode-tabs {
+  display: inline-flex;
+  background: #0b1116;
+  border: 1px solid #243240;
+  border-radius: 8px;
+  padding: 2px;
+  gap: 2px;
+}
+.sp-mode-tab {
+  border: 0;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.12s, color 0.12s;
+}
+.sp-mode-tab:hover { color: #f8fafc; }
+.sp-mode-tab[aria-selected="true"] {
+  background: #1c2c24;
+  color: #86efac;
+  box-shadow: inset 0 0 0 1px rgba(74, 222, 128, 0.35);
+}
+.sp-chart-jump {
+  border: 1px solid #263544;
+  background: #131e28;
+  color: #cbd5e1;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sp-chart-jump:hover { background: #1a2835; color: #fff; }
+
+.sp-practice-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #86efac;
+  background: rgba(34, 197, 94, 0.14);
+  border: 1px solid rgba(74, 222, 128, 0.35);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.sp-head-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.sp-bal-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: #131d27;
+  border: 1px solid #233240;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #e2e8f0;
+  white-space: nowrap;
+}
+.sp-bal-pill small { color: #8b9bb0; font-weight: 500; font-size: 10px; }
+.sp-reset-btn {
+  border: 1px solid #263544;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 7px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.sp-reset-btn:hover { color: #f8fafc; border-color: #475569; }
+.sp-close-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  border: 1px solid #263544;
+  background: #15202b;
+  color: #cbd5e1;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.sp-close-btn:hover { background: #1e2d3b; color: #fff; }
+
+/* --- Ticker Strip --- */
+.sp-ticker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 12px;
+  background: #0e151c;
+  border-bottom: 1px solid #1c2630;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+.sp-ticker-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.sp-pair-select {
+  background: #15202b;
+  color: #f8fafc;
+  border: 1px solid #293847;
+  border-radius: 7px;
+  padding: 5px 8px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sp-price-block {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+.sp-last-price {
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #f8fafc;
+}
+.sp-last-price.up { color: #22c55e; }
+.sp-last-price.dn { color: #f43f5e; }
+.sp-chg {
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.sp-chg.up { color: #22c55e; }
+.sp-chg.dn { color: #f43f5e; }
+
+.sp-meta-stats {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11px;
+  color: #8b9bb0;
+  flex-wrap: wrap;
+}
+.sp-meta-stats b {
+  color: #e2e8f0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.sp-sim-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.sp-sim-lbl {
+  font-size: 10.5px;
+  color: #8b9bb0;
+  margin-right: 2px;
+}
+.sp-nudge-btn {
+  border: 1px solid #253443;
+  background: #131e28;
+  color: #cbd5e1;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 3px 6px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.sp-nudge-btn:hover { background: #1c2b3a; color: #fff; }
+.sp-nudge-btn.up:hover { border-color: #22c55e; color: #86efac; }
+.sp-nudge-btn.dn:hover { border-color: #f43f5e; color: #fda4af; }
+
+/* --- Scrollable Main Body --- */
+.sp-scroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* --- Main Exchange Grid: Order Book + Order Ticket --- */
+.sp-grid {
+  display: grid;
+  grid-template-columns: minmax(250px, 0.95fr) minmax(300px, 1.15fr);
+  gap: 10px;
+  padding: 10px 12px;
+  flex-shrink: 0;
+}
+@media (max-width: 720px) {
+  .sp-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 8px;
+  }
+}
+
+.sp-card {
+  background: #101820;
+  border: 1px solid #1d2935;
+  border-radius: 10px;
+  padding: 10px;
+  min-width: 0;
+}
+
+/* --- Order Book --- */
+.sp-book-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.sp-book-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+.sp-book-hint {
+  font-size: 10.5px;
+  color: #64748b;
+}
+.sp-book-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  font-size: 10.5px;
+  color: #64748b;
+  padding: 0 4px 4px;
+  border-bottom: 1px solid #1a242e;
+}
+.sp-book-cols span:nth-child(2),
+.sp-book-cols span:nth-child(3) { text-align: right; }
+
+.sp-book-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 3px 0;
+}
+.sp-book-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  align-items: center;
+  padding: 3px 4px;
+  border: 0;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 4px;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+}
+.sp-book-row:hover { background: rgba(255, 255, 255, 0.05); }
+.sp-book-row span { position: relative; z-index: 1; }
+.sp-book-row span:nth-child(2),
+.sp-book-row span:nth-child(3) { text-align: right; color: #cbd5e1; }
+.sp-book-row.ask span:first-child { color: #fb7185; font-weight: 600; }
+.sp-book-row.bid span:first-child { color: #4ade80; font-weight: 600; }
+.sp-book-depth {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.sp-book-row.ask .sp-book-depth { background: rgba(244, 63, 94, 0.14); }
+.sp-book-row.bid .sp-book-depth { background: rgba(34, 197, 94, 0.14); }
+
+.sp-book-spread {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 6px;
+  margin: 3px 0;
+  border-radius: 6px;
+  background: #0b1116;
+  border: 1px solid #1c2630;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.sp-book-spread small {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: #8b9bb0;
+}
+
+/* --- Order Ticket --- */
+.sp-ticket {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sp-side-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.sp-side-btn {
+  border: 1px solid #243240;
+  background: #141e28;
+  color: #94a3b8;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.12s;
+}
+.sp-side-btn.buy[aria-pressed="true"] {
+  background: #16a34a;
+  border-color: #22c55e;
+  color: #fff;
+}
+.sp-side-btn.sell[aria-pressed="true"] {
+  background: #e11d48;
+  border-color: #f43f5e;
+  color: #fff;
+}
+
+.sp-type-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sp-type-pills {
+  display: inline-flex;
+  gap: 4px;
+}
+.sp-type-btn {
+  border: 1px solid #243240;
+  background: #0e151c;
+  color: #94a3b8;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.sp-type-btn[aria-pressed="true"] {
+  background: #1f2e3d;
+  border-color: #475569;
+  color: #f8fafc;
+}
+.sp-avail {
+  font-size: 11px;
+  color: #8b9bb0;
+  font-variant-numeric: tabular-nums;
+}
+.sp-avail b { color: #e2e8f0; }
+
+/* --- Perps Leverage Block --- */
+.sp-lev-box {
+  background: #0c131a;
+  border: 1px solid #1f2d3b;
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sp-lev-box.warn { border-color: rgba(245, 158, 11, 0.55); }
+.sp-lev-box.danger { border-color: rgba(244, 63, 94, 0.65); background: rgba(244, 63, 94, 0.06); }
+.sp-lev-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11.5px;
+}
+.sp-lev-tag {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #94a3b8;
+}
+.sp-lev-val {
+  font-size: 13px;
+  font-weight: 800;
+  color: #86efac;
+  font-variant-numeric: tabular-nums;
+}
+.sp-lev-box.warn .sp-lev-val { color: #fbbf24; }
+.sp-lev-box.danger .sp-lev-val { color: #fb7185; }
+.sp-lev-slider {
+  width: 100%;
+  accent-color: #22c55e;
+  cursor: pointer;
+  margin: 0;
+}
+.sp-lev-box.warn .sp-lev-slider { accent-color: #f59e0b; }
+.sp-lev-box.danger .sp-lev-slider { accent-color: #f43f5e; }
+.sp-lev-presets {
+  display: flex;
+  gap: 4px;
+}
+.sp-lev-preset {
+  flex: 1;
+  border: 1px solid #243240;
+  background: #131d27;
+  color: #94a3b8;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 0;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.sp-lev-preset[aria-pressed="true"] {
+  background: #1e2d3b;
+  border-color: #64748b;
+  color: #fff;
+}
+
+/* --- Inputs --- */
+.sp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.sp-field label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #8b9bb0;
+}
+.sp-input-wrap {
+  display: flex;
+  align-items: center;
+  background: #0b1116;
+  border: 1px solid #253443;
+  border-radius: 7px;
+  padding: 0 9px;
+  height: 36px;
+}
+.sp-input-wrap:focus-within { border-color: #4ade80; }
+.sp-input-wrap input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: #f8fafc;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+.sp-input-wrap input:disabled { color: #64748b; cursor: not-allowed; }
+.sp-unit {
+  font-size: 11px;
+  font-weight: 600;
+  color: #8b9bb0;
+  margin-left: 6px;
+  white-space: nowrap;
+}
+
+.sp-pct-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+.sp-pct-btn {
+  border: 1px solid #243240;
+  background: #121c25;
+  color: #94a3b8;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.sp-pct-btn:hover { background: #1c2a37; color: #f8fafc; }
+
+/* --- Summary & Risk Box --- */
+.sp-summary {
+  background: #0c131a;
+  border: 1px solid #1c2733;
+  border-radius: 8px;
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11.5px;
+}
+.sp-sum-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.sp-sum-row span { color: #8b9bb0; }
+.sp-sum-row b { color: #e2e8f0; font-variant-numeric: tabular-nums; }
+.sp-sum-row.liq b { color: #fbbf24; }
+.sp-sum-row.liq-high b { color: #fb7185; }
+
+.sp-risk-pill {
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 4px 7px;
+  border-radius: 6px;
+  margin-top: 2px;
+}
+.sp-risk-pill.warn {
+  background: rgba(245, 158, 11, 0.14);
+  color: #fcd34d;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+.sp-risk-pill.danger {
+  background: rgba(244, 63, 94, 0.16);
+  color: #fda4af;
+  border: 1px solid rgba(244, 63, 94, 0.45);
+}
+
+.sp-submit-btn {
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  width: 100%;
+  transition: opacity 0.12s;
+}
+.sp-submit-btn.buy { background: #16a34a; }
+.sp-submit-btn.sell { background: #e11d48; }
+.sp-submit-btn:hover { opacity: 0.92; }
+
+.sp-feedback {
+  font-size: 11.5px;
+  font-weight: 600;
+  min-height: 16px;
+  color: #86efac;
+}
+.sp-feedback.err { color: #fda4af; }
+
+/* --- Bottom Panel (Positions / Orders / Holdings / History) --- */
+.sp-bottom {
+  padding: 0 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+@media (max-width: 720px) {
+  .sp-bottom { padding: 0 8px 10px; }
+}
+.sp-btabs {
+  display: flex;
+  gap: 6px;
+  border-bottom: 1px solid #1d2935;
+  padding-bottom: 6px;
+  flex-wrap: wrap;
+}
+.sp-btab {
+  border: 0;
+  background: transparent;
+  color: #8b9bb0;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.sp-btab[aria-selected="true"] {
+  background: #17232f;
+  color: #f8fafc;
+}
+
+.sp-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sp-empty {
+  font-size: 12px;
+  color: #64748b;
+  padding: 12px 8px;
+  text-align: center;
+  background: #0d141b;
+  border: 1px dashed #1f2b37;
+  border-radius: 8px;
+}
+.sp-item {
+  background: #101820;
+  border: 1px solid #1e2b38;
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sp-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sp-item-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.sp-tag {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.sp-tag.buy { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
+.sp-tag.sell { background: rgba(244, 63, 94, 0.16); color: #fb7185; }
+.sp-tag.muted { background: #1a2632; color: #94a3b8; }
+
+.sp-item-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  gap: 6px;
+  font-size: 11px;
+}
+.sp-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.sp-metric span { color: #64748b; font-size: 10px; }
+.sp-metric b { color: #e2e8f0; font-variant-numeric: tabular-nums; }
+.sp-metric b.up { color: #4ade80; }
+.sp-metric b.dn { color: #fb7185; }
+.sp-metric b.liq { color: #fbbf24; }
+
+.sp-act-btn {
+  border: 1px solid #334155;
+  background: #182532;
+  color: #f8fafc;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.sp-act-btn:hover { background: #233446; }
+.sp-act-btn.danger { border-color: rgba(244, 63, 94, 0.45); color: #fda4af; }
+.sp-act-btn.danger:hover { background: rgba(244, 63, 94, 0.18); }
+
+/* --- Decision-Point Zahra Mentor Bar (only appears at key decision points) --- */
+.sp-mentor {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  background: #0f2119;
+  border-top: 1px solid #1e4230;
+  color: #dcfce7;
+  font-size: 12px;
+  line-height: 1.35;
+  flex-shrink: 0;
+}
+.sp-mentor[hidden] { display: none; }
+.sp-mentor-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.sp-mentor-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #16a34a;
+  color: #052e16;
+  font-size: 11px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.sp-mentor-close {
+  border: 0;
+  background: transparent;
+  color: #86efac;
+  font-size: 15px;
+  cursor: pointer;
+  padding: 2px 6px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 480px) {
+  .sp-head { padding: 6px 8px; gap: 6px; }
+  .sp-ticker { padding: 6px 8px; gap: 6px; }
+  .sp-mode-tab { padding: 4px 8px; font-size: 11.5px; }
+  .sp-practice-badge { font-size: 10px; padding: 2px 7px; }
+  .sp-bal-pill { font-size: 11px; padding: 3px 6px; }
+  .sp-last-price { font-size: 14.5px; }
+  .sp-card { padding: 8px; }
+  .sp-book-row { font-size: 11px; padding: 2.5px 3px; }
+}

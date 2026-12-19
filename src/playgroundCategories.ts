@@ -75,7 +75,11 @@ export function mountTradingHub(
   )
   const spotDiff = node('p', 'Difference vs Perps: Spot uses 1× capital (you hold the coin). Perps use margin and leverage on a price contract.', 'gd-trading-note')
   const spotActions = node('div', '', 'gd-trading-actions')
-  const openSpotBtn = mkBtn('Open Spot desk', () => opts.openDesk('spot'), 'gd-trading-primary')
+  const openSpotBtn = mkBtn('Open Spot desk', async () => {
+    opts.pause()
+    const { openSpotPerpsLab } = await import('./spotPerpsLab.ts')
+    openSpotPerpsLab('spot', () => openSpotBtn.focus({ preventScroll: true }))
+  }, 'gd-trading-primary')
   const venuesBtn = mkBtn('Order book vs pool', async () => {
     opts.pause()
     const { openMarketVenuesPractice } = await import('./marketVenuesPractice.ts')
@@ -116,7 +120,12 @@ export function mountTradingHub(
   levRow.append(node('span', 'Practice leverage:'), ...levButtons)
   updateLev()
   const perpsActions = node('div', '', 'gd-trading-actions')
-  perpsActions.append(mkBtn('Open Perps desk', () => opts.openDesk('perps'), 'gd-trading-primary'))
+  const openPerpsBtn = mkBtn('Open Perps desk', async () => {
+    opts.pause()
+    const { openSpotPerpsLab } = await import('./spotPerpsLab.ts')
+    openSpotPerpsLab('perps', () => openPerpsBtn.focus({ preventScroll: true }))
+  }, 'gd-trading-primary')
+  perpsActions.append(openPerpsBtn)
   perpsView.append(levRow, levOut, perpsActions)
 
   // --- 3. CHART LAB VIEW ---

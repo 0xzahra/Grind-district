@@ -2,6 +2,14 @@ import { node } from './fieldExercise.ts'
 import './tradingPracticeEntry.css'
 
 const entries: { label: string; open: (back: () => void) => Promise<() => void> }[] = [
+  { label: 'Spot Trading', open: async back => {
+    const { openSpotPerpsLab } = await import('./spotPerpsLab.ts')
+    return () => openSpotPerpsLab('spot', back)
+  } },
+  { label: 'Perps Trading', open: async back => {
+    const { openSpotPerpsLab } = await import('./spotPerpsLab.ts')
+    return () => openSpotPerpsLab('perps', back)
+  } },
   { label: 'Open Chart Lab', open: async back => {
     const { openChartLab } = await import('./chartLab.ts')
     return () => openChartLab(back)
@@ -16,7 +24,7 @@ const entries: { label: string; open: (back: () => void) => Promise<() => void> 
   } },
 ]
 
-/** The hub owns the category grid. Keep the three activities and their
+/** The hub owns the category grid. Keep the trading activities and their
  * close/focus behavior here so they also work inside the existing lab. */
 export function addTradingPracticeEntries(choices: HTMLElement, pause: () => void) {
   for (const entry of entries) {
