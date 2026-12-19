@@ -2,6 +2,7 @@ import { moneyMentorDownload } from './moneyMentorDownload.ts'
 import { webErasMentorDownload } from './webErasMentorDownload.ts'
 import { redFlagsMentorDownload } from './redFlagsMentorDownload.ts'
 import { p2pMentorDownload } from './p2pMentorDownload.ts'
+import { scamsMentorDownload } from './scamsMentorDownload.ts'
 import { validatedMentorDownload } from './mentorLessonDownloads.ts'
 import { coachCues } from './coachCues.ts'
 import { quizPrompt } from './mentorLines.ts'
@@ -25,6 +26,7 @@ import { moneyMentorClip } from './moneyMentorClips.ts'
 import { webErasMentorClip } from './webErasMentorClips.ts'
 import { redFlagsMentorClip } from './redFlagsMentorClips.ts'
 import { p2pMentorClip } from './p2pMentorClips.ts'
+import { scamsMentorClip, scamsInboxIntro } from './scamsMentorClips.ts'
 import { prefetchVoice, speechBusy, stopSpeaking } from './speech.ts'
 import { duckMusic } from './music.ts'
 import { isEnglish } from './i18n.ts'
@@ -51,6 +53,8 @@ export function studio(f:Film,o:Options){
  const plannedWebErasMentor=f.id==='webEras'&&!o.junior&&isEnglish()&&__PREVIEW__
  const plannedRedFlagsMentor=f.id==='redFlags'&&!o.junior&&isEnglish()&&__PREVIEW__
  const plannedP2PMentor=f.id==='p2pSharks'&&!o.junior&&isEnglish()&&__PREVIEW__
+ const plannedScamsMentor=f.id==='scams'&&!o.junior&&isEnglish()&&__PREVIEW__
+ const plannedInboxIntro=f.id==='w2Boss'&&!o.junior&&isEnglish()&&__PREVIEW__
  let i=0,replay=-1
  let stopQuiz: (()=>void) | undefined
  let stopVideo: (()=>void) | undefined
@@ -62,7 +66,7 @@ export function studio(f:Film,o:Options){
  // One explicit fallback applies for the rest of a session; the original lessons never disappear.
  const mentorMode = new URLSearchParams(location.search).get('mentorClipPilot')
  let showMentorFilm = mentorMode==='1'||(__PREVIEW__&&mentorMode!=='0')
- let coveredAppliedInFilm=false, chainMentorPlayback=false
+ let coveredAppliedInFilm=false, coveredScamsApproval=false, chainMentorPlayback=false
  const clearMentorSource=()=>{
   if(!mentorVideo.hasAttribute('src'))return
   mentorVideo.removeAttribute('src')
@@ -90,9 +94,9 @@ export function studio(f:Film,o:Options){
   if(guided)drawInternetLesson(g,at,t,motion)
   else illustrate(g,f.beats[at]!,t,at)
  }
- const offlineManifest=plannedMoneyMentor?moneyMentorDownload:plannedWebErasMentor?webErasMentorDownload:plannedRedFlagsMentor?redFlagsMentorDownload:plannedP2PMentor?p2pMentorDownload:undefined
+ const offlineManifest=plannedMoneyMentor?moneyMentorDownload:plannedWebErasMentor?webErasMentorDownload:plannedRedFlagsMentor?redFlagsMentorDownload:plannedP2PMentor?p2pMentorDownload:plannedScamsMentor?scamsMentorDownload:undefined
  const mentorDownload=offlineManifest?(validatedMentorDownload(offlineManifest,f)??undefined):undefined
- const openDownload=()=>{pause();downloadLesson({...f,draw:drawBeat},guided?{checks:f.checks}:undefined,plannedRedFlagsMentor&&!showMentorFilm?undefined:mentorDownload)}
+ const openDownload=()=>{pause();downloadLesson({...f,draw:drawBeat},guided?{checks:f.checks}:undefined,(plannedRedFlagsMentor||plannedScamsMentor)&&!showMentorFilm?undefined:mentorDownload)}
  function social(parent:HTMLElement=root){
   if(o.junior)return
   const row=node('div','st-social')
@@ -125,7 +129,7 @@ export function studio(f:Film,o:Options){
   if(o.certificate)panel.append(btn('View certificate',()=>exit(o.certificate!),'st-go'))
   if(!o.junior)addWorkshop(panel,f.id,pause)
   if(o.finish)panel.append(btn('Your path',o.back))
-  panel.append(btn('Replay lesson',()=>{picks.fill(-1);skipped.clear();retryOnly=false;paint(0)}))
+  panel.append(btn('Replay lesson',()=>{picks.fill(-1);skipped.clear();retryOnly=false;coveredScamsApproval=false;paint(0)}))
   root.append(panel);social()
   if(o.finish&&!o.junior)root.append(practiceLinks(f.id,()=>exit(o.leave)))
   if(o.finish&&(missing<0||f.beats[f.anchors[missing]!]!.level==='INTERLUDE'))o.finish(picks,missed)
@@ -134,6 +138,7 @@ export function studio(f:Film,o:Options){
   const q=f.anchors.findIndex((a,j)=>a===i&&picks[j]===-1&&!skipped.has(j))
   if(q>=0){check(q);return}
   if(i===3&&guided&&showMentorFilm&&coveredAppliedInFilm){paint(6);return}
+  if(i===2&&plannedScamsMentor&&showMentorFilm&&coveredScamsApproval){paint(4);return}
   if(i+1<f.beats.length)paint(i+1);else end()
  }
  let retryOnly=false
@@ -249,7 +254,7 @@ export function studio(f:Film,o:Options){
   i=at;const beat=f.beats[i]!
   o.track?.(i,false)
   const {meter,guide}=top()
-  const mentorSegment=showMentorFilm?(guided?internetMentorClip(i):plannedMoneyMentor?moneyMentorClip(i):plannedWebErasMentor?webErasMentorClip(i):plannedRedFlagsMentor?redFlagsMentorClip(i):plannedP2PMentor?p2pMentorClip(i):undefined):undefined
+  const mentorSegment=showMentorFilm?(guided?internetMentorClip(i):plannedMoneyMentor?moneyMentorClip(i):plannedWebErasMentor?webErasMentorClip(i):plannedRedFlagsMentor?redFlagsMentorClip(i):plannedP2PMentor?p2pMentorClip(i):plannedScamsMentor?scamsMentorClip(i):plannedInboxIntro?scamsInboxIntro(i):undefined):undefined
   if(mentorSegment){
    const wrap=node('div','st-mentor-video-pilot')
    const stage=node('div','st-mentor-video-stage')
@@ -275,7 +280,7 @@ export function studio(f:Film,o:Options){
     attemptPlayback(false)
    }
    const old=btn('Use original lesson',()=>{
-    chainMentorPlayback=false;showMentorFilm=false;coveredAppliedInFilm=false;paint(at)
+    chainMentorPlayback=false;showMentorFilm=false;coveredAppliedInFilm=false;coveredScamsApproval=false;paint(at)
    })
    const proceed=btn(replay<0?'Next':'Retry',()=>next())
    const previous=btn('Back',()=>back())
@@ -288,7 +293,7 @@ export function studio(f:Film,o:Options){
    wrap.append(stage,clipStatus,action,old)
    if(replay>=0)wrap.append(node('p','st-hint',guided?.nudges[replay]??f.checks[replay]!.hint))
    if(!o.junior){
-    const saveClip=btn('Download',openDownload)
+    const saveClip=btn(mentorSegment.part==='inbox-intro'?'Download original lesson':'Download',openDownload)
     saveClip.prepend(lessonIcon('download'))
     wrap.append(saveClip)
    }
@@ -316,6 +321,7 @@ export function studio(f:Film,o:Options){
     completed=true;video.pause()
     if(replay>=0){const q=replay;replay=-1;check(q,true);return}
     if(mentorSegment.part==='key'&&watched)coveredAppliedInFilm=true
+    if(mentorSegment.part==='scams-approval'&&watched)coveredScamsApproval=true
     i=mentorSegment.quizAt
     advance()
    }
