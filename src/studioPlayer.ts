@@ -180,7 +180,7 @@ export function studio(f:Film,o:Options){
    const clipStatus=node('p','','');clipStatus.setAttribute('role','status')
    video.controls=true;video.playsInline=true;video.preload='metadata'
    video.setAttribute('aria-label','Zahra demonstrates how a web page loads')
-   video.src='/demo/campus-mentor-pilot.mp4?cut=2'
+   video.src='/demo/campus-mentor-pilot.mp4?cut=3'
    const old=btn('Use original clip',()=>{showVideoPilot=false;paint(at)})
    const proceed=btn('Next',()=>next(),'st-go')
    const previous=btn('Back',()=>back())
