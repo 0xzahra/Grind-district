@@ -62,7 +62,7 @@ try {
   await menu('#nav-settings');await $('#sheet gd-own-time').waitFor();assert(await $('#sheet gd-own-time').getByText('This week',{exact:true}).isVisible());assert.equal(await $('#sheet gd-own-time dd').count(),3)
   await $('#sheet').getByRole('button',{name:'Close',exact:true}).first().click()
   await menu('#cc-career');await $('#cc-sheet-body').getByRole('button',{name:'Passport',exact:true}).click();await $('#cc-sheet-body gd-own-time').waitFor()
-  await hit($('#cc-sheet-body').getByRole('button',{name:'Open my cards'}))
+  await hit($('#cc-sheet-body').getByRole('button',{name:'Open my card'}))
   const shortcut=$('#sheet details[data-profile-section="cards"]');await shortcut.waitFor()
   assert(await shortcut.evaluate(n=>n.open),'Passport opens the same profile disclosure')
   await hit(shortcut.locator(':scope > summary'))
@@ -94,7 +94,10 @@ try {
     localStorage.setItem('gd.day.v1.gd.save.v1.guest-recap-layout',JSON.stringify({all:720000,through:t,days:{[date]:{ms:720000,counts:{lesson:1,risk:2,purchase:3,interaction:4,metAgent:1}}}}))
     localStorage.setItem('gd.day.v1.gd.save.v1.guest-another-person',JSON.stringify({all:9000000,through:t,days:{[date]:{ms:9000000,counts:{purchase:87}}}}))
   })
-  await hit(cards.getByRole('button',{name:'Avatar card'}))
+  assert.equal(await cards.getByRole('button').count(),1,'one entry action for the combined card')
+  assert.match(await cards.locator(':scope > summary').innerText(),/My card\b/)
+  assert.equal(await cards.getByRole('img').count(),0,'nothing is prepared until the player previews')
+  await hit(cards.getByRole('button',{name:'Preview my card'}))
   const merged=cards.locator('.daybook-card')
   const img=merged.getByRole('img',{name:/How my day went in Grind District/})
   await img.waitFor();await img.evaluate(i=>i.decode())
@@ -104,6 +107,8 @@ try {
   assert.match(alt,/12 min active/)
   assert.match(alt,/1 lesson completed/)
   assert.match(alt,/Trading practice ×2/)
+  assert.match(alt,/1 city visit.*1 workshop joined/)
+  assert.doesNotMatch(alt,/Chain Atlas|Grand Tour|53.43|No detail on card|Old visit yesterday/)
   assert.doesNotMatch(alt,/purchase|interaction|87/)
   assert.match(alt,accessible?/Avatar unavailable/:/Your full-body avatar/)
   const art=async img=>img.evaluate(i=>{
@@ -169,104 +174,83 @@ try {
     await assertPublicQr(png)
     if(process.env.CAPTURE_DIR)await png.saveAs(join(process.env.CAPTURE_DIR,'daybook-card-loaded-'+width+'.png'))
   }
-  const openJournal=cards.getByRole('button',{name:'Activity card'})
-  assert.match(await openJournal.getAttribute('class'),/ghost/)
-  assert.equal(await cards.getByRole('button',{name:/Photo card/}).count(),0)
-  await page.evaluate(()=>{window._daybookPaint={words:[],avatar:[]}})
-  await hit(openJournal)
-  assert(await merged.isHidden(),'only one private preview appears at a time')
-  assert.equal(await openJournal.getAttribute('aria-pressed'),'true')
-  const legacy=cards.locator('.journal-slot .journal')
-  const legacyImg=legacy.getByRole('img',{name:'Your day in Grind District'})
-  await legacyImg.waitFor();await legacyImg.evaluate(i=>i.decode())
-  const historic=await page.evaluate(()=>window._daybookPaint.words.map(r=>r.text).join(' '))
-  assert.match(historic,/Visited the Chain Atlas/)
-  assert.match(historic,/Joined workshop: Grand Tour/)
-  assert.doesNotMatch(historic,/Top-up credited|53.43|No detail on card|Old visit yesterday/)
-  const legacyDownload=page.waitForEvent('download')
-  await hit(legacy.getByRole('button',{name:'Save picture'}))
-  assert.equal((await legacyDownload).suggestedFilename(),'grind-district-my-day.png')
-  assert(await legacy.getByRole('button',{name:'Share',exact:true}).isVisible())
-  const staleJournalSave=await legacy.getByRole('button',{name:'Save picture'}).elementHandle()
-  const staleJournalX=await legacy.getByRole('button',{name:'Post on 𝕏'}).elementHandle()
+  assert.equal(await cards.getByRole('button',{name:/^(Avatar card|Activity card|Share journal history)$/}).count(),0)
+  assert.equal(await cards.locator('.daybook-card').count(),1)
   assert.equal(await page.evaluate(()=>window.capturedInvite),oldPopups,'no new external popup')
   assert.equal(cardUploads,0);assert.equal(externalSends,0)
+  const diary=$('#sheet details[data-profile-section=daybook]')
+  assert.match(await diary.locator(':scope > summary').innerText(),/Diary\s*Private/)
+  await hit(diary.locator(':scope > summary'))
+  await diary.getByRole('region',{name:'Your private diary'}).waitFor()
+  assert(await diary.getByRole('button',{name:'Download PDF'}).isVisible())
+  assert.equal(await diary.locator('img').count(),0,'Diary is not another image card')
+  await hit(diary.locator(':scope > summary'))
+
   let leakedDownload=false
   const listener=()=>{leakedDownload=true}
   page.on('download',listener)
+  const stale=await merged.getByRole('button',{name:'Save picture'}).elementHandle()
   async function reopenCards() {
     await $('#sheet').getByRole('button',{name:'Close',exact:true}).first().click()
     await menu('#nav-profile')
     if(!(await cards.evaluate(n=>n.open)))await hit(cards.locator(':scope > summary'))
   }
-  // Simulate a change of identity during the legacy Journal's asynchronous logo draw.
+  // An obsolete detached button may not download even for the original account.
   await reopenCards()
-  await hit(cards.getByRole('button',{name:'Avatar card'}))
+  await stale.evaluate(node=>node.click())
+  await hit(cards.getByRole('button',{name:'Preview my card'}))
   await merged.getByRole('img').waitFor()
-  const priorAccount = await merged.getByRole('button',{name:'Save picture'}).elementHandle()
+  const prior=await merged.getByRole('button',{name:'Save picture'}).elementHandle()
+  // Switch owners during asynchronous generation. No original or foreign image can materialize.
   await page.evaluate(()=>{
     const original=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src')
-    window._journalOriginalImageSrc=original
-    window._journalImageDelayed=false
+    window._cardOriginalImageSrc=original
+    window._cardImageDelayed=false
     Object.defineProperty(HTMLImageElement.prototype,'src',{...original,set(value){
-      if(value==='/brand/logo-new.png'){
-        window._journalImageDelayed=true
-        return setTimeout(()=>original.set.call(this,value),850)
+      if(value==='/brand/logo-new.webp'){
+        window._cardImageDelayed=true
+        return setTimeout(()=>original.set.call(this,value),700)
       }
       return original.set.call(this,value)
     }})
   })
-  await hit(openJournal)
-  await page.waitForFunction(()=>window._journalImageDelayed)
+  await hit(merged.getByRole('button',{name:'Refresh preview'}))
+  await page.waitForFunction(()=>window._cardImageDelayed)
   await page.evaluate(()=>{
-    const other={...JSON.parse(localStorage.getItem('gd.save.v1.guest-recap-layout')),name:'OTHER OWNER',activities:[{at:Date.now(),kind:'social',label:'OTHER ACCOUNT VISIT',id:'other-visit',detail:''}]}
+    const other={...JSON.parse(localStorage.getItem('gd.save.v1.guest-recap-layout')),name:'OTHER OWNER'}
     localStorage.setItem('gd.save.v1.guest-another-person',JSON.stringify(other))
     localStorage.setItem('gd.guestId','another-person')
     window.dispatchEvent(new StorageEvent('storage',{key:'gd.guestId'}))
   })
-  await legacy.getByRole('status').getByText('Reopen your own profile to share journal history.').waitFor()
-  await merged.locator('[role=status]').getByText('Reopen your own profile to make an avatar card.').waitFor({state:'attached'})
-  await page.waitForTimeout(950)
-  assert.equal(await legacy.getByRole('img').count(),0)
-  assert.equal(await legacy.getByRole('button',{name:'Save picture'}).count(),0)
-  assert.equal(await merged.locator('img').count(),0,'a card from the first account must disappear immediately')
-  await priorAccount.evaluate(node=>node.click())
+  await merged.locator('[role=status]').getByText('Reopen your own profile to preview your card.').waitFor({state:'attached'})
+  await page.waitForTimeout(800)
+  assert.equal(await merged.getByRole('img').count(),0)
+  assert.equal(await merged.getByRole('button',{name:'Save picture'}).count(),0)
+  await prior.evaluate(node=>node.click())
   await page.evaluate(()=>{
-    Object.defineProperty(HTMLImageElement.prototype,'src',window._journalOriginalImageSrc)
+    Object.defineProperty(HTMLImageElement.prototype,'src',window._cardOriginalImageSrc)
     localStorage.setItem('gd.guestId','recap-layout')
     window.dispatchEvent(new StorageEvent('storage',{key:'gd.guestId'}))
   })
-
-  // Still in the old tab, restore its original owner, then reset that same owner in another tab.
   await reopenCards()
-  await hit(cards.getByRole('button',{name:'Avatar card'}))
+  await hit(cards.getByRole('button',{name:'Preview my card'}))
   await merged.getByRole('img').waitFor()
-  const prior = await merged.getByRole('button',{name:'Save picture'}).elementHandle()
-  await hit(openJournal)
-  await legacyImg.waitFor()
-  const lastJournalSave=await legacy.getByRole('button',{name:'Save picture'}).elementHandle()
-  const lastJournalX=await legacy.getByRole('button',{name:'Post on 𝕏'}).elementHandle()
+  const oldOwner=await merged.getByRole('button',{name:'Save picture'}).elementHandle()
   await page.evaluate(()=>{
     const key='gd.day.v1.gd.save.v1.guest-recap-layout'
     localStorage.setItem(key+'.reset','other-tab-reset')
     localStorage.removeItem(key)
     window.dispatchEvent(new StorageEvent('storage',{key:key+'.reset',newValue:'other-tab-reset'}))
   })
-  await merged.locator('[role=status]').getByText('Reopen your own profile to make an avatar card.').waitFor({state:'attached'})
-  await legacy.getByRole('status').getByText('Reopen your own profile to share journal history.').waitFor()
-  assert.equal(await merged.locator('img').count(),0)
-  assert.equal(await legacy.locator('img').count(),0)
-  for(const detached of [prior,lastJournalSave,lastJournalX,staleJournalSave,staleJournalX])await detached.evaluate(node=>node.click())
-  assert.equal(await page.evaluate(()=>window.capturedInvite),oldPopups,'old views cannot publish an intent')
-  await reopenCards()
-  assert(await cards.getByRole('button',{name:'Avatar card'}).isDisabled(),'reopening stale Profile cannot preview Daybook')
-  assert(await openJournal.isDisabled(),'reopening stale Profile cannot preview Journal history')
-  assert.equal(await cards.locator('img').count(),0)
+  await merged.locator('[role=status]').getByText('Reopen your own profile to preview your card.').waitFor({state:'attached'})
+  await oldOwner.evaluate(node=>node.click())
+  assert.equal(await merged.getByRole('img').count(),0)
+  assert.equal(await page.evaluate(()=>window.capturedInvite),oldPopups,'detached views cannot publish')
   await page.waitForTimeout(200)
   assert.equal(leakedDownload,false)
   page.off('download',listener)
   assert.equal(cardUploads,0);assert.equal(externalSends,0)
-  console.log('PASS',width,accessible?'built-in fallback':'WebGL2',process.env.PROFILE_ONLY==='1'?'Profile':'Settings, Passport and Profile','separate invite, merged local image, real data, optional counts, QR caption, journal history, account switch',layout)
+  console.log('PASS',width,accessible?'accessibility mode':'WebGL2','one private white PNG, real activity, optional counts, public QR caption, separate Diary, stale owner/reset blocked',layout)
   await ctx.close()
  }
 }finally{await browser.close();await server.close()}

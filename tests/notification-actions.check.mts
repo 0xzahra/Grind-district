@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs'
 import {notificationAction} from '../src/notificationActions.ts'
 
 assert.deepEqual(notificationAction({title:'A clearer Chart Lab'}),{go:'tool:chart-lab',label:'Open Chart Lab'})
-assert.deepEqual(notificationAction({title:'Find your pictures in My cards'}),{go:'profile:cards',label:'Open My cards'})
+assert.deepEqual(notificationAction({title:'Find your pictures in My cards'}),{go:'profile:cards',label:'Open My card'})
 assert.deepEqual(notificationAction({title:'Later copy',release:'u1218-chart-lab-reading'}),{go:'tool:chart-lab',label:'Open Chart Lab'})
 assert.equal(notificationAction({title:'My private history',go:'profile:daybook'})?.label,'Open diary')
 assert.equal(notificationAction({title:'A tidier city stats card'}),null)

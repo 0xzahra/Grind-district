@@ -234,10 +234,9 @@ html body #sheet .profile-folio :is(.profile-card-list, .profile-invitation) but
   }
 }
 
-/* One private card chooser. Both formats stay within thumb reach. */
+
+/* One local preview under My card; it shrinks with the profile on narrow phones. */
 html body #sheet .profile-folio .profile-card-list { gap: 6px; }
 html body #sheet .profile-folio .profile-card-list > .muted { margin: 0; font-size: .82rem; line-height: 1.35; }
-.profile-folio .profile-card-list > :is([hidden], [role=status]:empty) { display: none !important; }
-.profile-folio .profile-card-picker { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px; padding:3px; border:1px solid var(--folio-rule); border-radius:12px; }
-html body #sheet .profile-folio .profile-card-picker > button { margin:0 !important; padding:5px 8px !important; border:0 !important; border-radius:9px !important; background:transparent !important; color:var(--folio-ink) !important; box-shadow:none !important; font-size:.85rem; }
-html body #sheet .profile-folio .profile-card-picker > button[aria-pressed=true] { background:var(--folio-green) !important; color:var(--folio-page) !important; }
+.profile-folio .profile-card-list > button { justify-self: start; }
+.profile-folio .profile-card-list > [role=status]:empty { display: none !important; }

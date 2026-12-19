@@ -93,7 +93,7 @@ export function profileDisclosure(key: Section, label: string, open: boolean, ..
   const d = element('details', 'pfold')
   d.dataset.profileSection = key
   // Retain the existing UI preference. No identity, lesson answers or reward data are written here.
-  const pref = 'gd.pfold.' + (key === 'share' ? 'Invite and share' : label)
+  const pref = 'gd.pfold.' + (key === 'share' ? 'Invite and share' : key === 'cards' ? 'My cards' : label)
   try {
     const v = localStorage.getItem(pref)
     d.open = v === null ? open : v === '1'

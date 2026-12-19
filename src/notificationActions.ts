@@ -2,7 +2,7 @@
  * This allowlist is intentionally narrower than app navigation or URLs. */
 const actions = {
   'tool:chart-lab': 'Open Chart Lab',
-  'profile:cards': 'Open My cards',
+  'profile:cards': 'Open My card',
   'profile:daybook': 'Open diary',
   'panel:about': 'Open About the city',
   'panel:boutique': 'Open Boutique',

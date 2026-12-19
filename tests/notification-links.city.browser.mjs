@@ -65,7 +65,7 @@ try {
   }
   await notificationInbox()
   const chartButton=sheet.getByRole('button',{name:'A clearer Chart Lab Open Chart Lab',exact:true})
-  const cardsButton=sheet.getByRole('button',{name:'Find your pictures in My cards Open My cards',exact:true})
+  const cardsButton=sheet.getByRole('button',{name:'Find your pictures in My cards Open My card',exact:true})
   const generic=sheet.getByRole('button',{name:'A tidier city stats card Read update',exact:true})
   const outside=sheet.getByRole('button',{name:'A local-only note Read notification',exact:true})
   const book=sheet.getByRole('button',{name:'Your private diary Open diary',exact:true})
@@ -96,7 +96,7 @@ try {
   await cards.waitFor()
   await page.waitForFunction(()=>document.activeElement===document.querySelector('#sheet details[data-profile-section="cards"]>summary'))
   assert.equal(await cards.evaluate(e=>e.open),true)
-  assert.match(await cards.locator(':scope > summary').innerText(),/My cards/)
+  assert.match(await cards.locator(':scope > summary').innerText(),/My card\b/)
   await page.locator('#sheet .sheet-head').getByRole('button',{name:'Close',exact:true}).dispatchEvent('click')
   await notificationInbox()
   assert.equal(await cardsButton.locator('.cc-note-state').innerText(),'Read')

@@ -1,7 +1,9 @@
 // A local-only memento. Neither the picture nor the recap is uploaded, even if the player is signed in.
-import { recapRows, recapScope, snapshot, timeLabel } from './dayRecap.ts'
+import { recapScope, snapshot, timeLabel } from './dayRecap.ts'
+import { cardRows } from './dayCardSummary.ts'
+import type { Activity } from './logic.ts'
 import { drawQr } from './photoCard.ts'
-import { subscribe } from './state.ts'
+import { getSave, subscribe } from './state.ts'
 import '@fontsource/cormorant-garamond/latin-600.css'
 import './daybookCard.css'
 
@@ -60,7 +62,7 @@ function wrap(g:CanvasRenderingContext2D,text:string,max:number) {
   return lines
 }
 
-export async function drawDaybookCard(data: ReturnType<typeof snapshot>, privateCounts: boolean, portrait: string | null, now = new Date()) {
+export async function drawDaybookCard(data: ReturnType<typeof snapshot>, privateCounts: boolean, portrait: string | null, now = new Date(), activities: readonly Activity[] = []) {
   const canvas=create('canvas');canvas.width=W;canvas.height=H
   const g=canvas.getContext('2d');if(!g)throw Error('Canvas unavailable')
   const [logo,body]=await Promise.all([
@@ -69,7 +71,7 @@ export async function drawDaybookCard(data: ReturnType<typeof snapshot>, private
     document.fonts?.load('600 103px "Cormorant Garamond"').catch(()=>undefined),
   ])
   const avatar=body?visibleAvatarBounds(body):null
-  const rows=recapRows(data,privateCounts)
+  const rows=cardRows(data,activities,privateCounts,+now)
   const f=(p:number,weight:number,color:string,family=BODY_SERIF)=>{g.font=weight+' '+p+'px '+family;g.fillStyle=color}
   g.fillStyle='#fff';g.fillRect(0,0,W,H)
   const left=88
@@ -101,8 +103,8 @@ export async function drawDaybookCard(data: ReturnType<typeof snapshot>, private
   if(visible.reduce((n,i)=>n+cost(i),0)>capacity) {
     // Keep the lesson total and all counts the player explicitly opted into; fill with
     // earlier entries in their original deterministic order. The footer count is omitted detail lines, not events.
-    const publicSize=privateCounts?recapRows(data,false).length:rows.length
-    const pinned=visible.filter(i=>(i===0&&!!data.counts.lesson)||i>=publicSize)
+    const publicSize=privateCounts?cardRows(data,activities,false,+now).length:rows.length
+    const pinned=visible.filter(i=>(i===0&&/lessons? completed$/.test(rows[0]!))||i>=publicSize)
     const chosen=new Set(pinned)
     const budget=capacity-(lineGap+rowGap)
     let used=pinned.reduce((n,i)=>n+cost(i),0)
@@ -167,32 +169,33 @@ export function daybookCardNodes(h:Ui, capture:()=>string|null, say:(message:str
   footer.textContent='The QR opens the public game, not your recap. Nothing is uploaded or posted automatically.'
   footer.hidden=true
   let portrait:string|null=null
-  const show=()=>{if(!same()||make.getAttribute('aria-busy')==='true')return;status.textContent='Taking your picture…';make.setAttribute('aria-busy','true')
+  const show=()=>{if(!same()||!box.isConnected||make.getAttribute('aria-busy')==='true')return;status.textContent='Taking your picture…';make.setAttribute('aria-busy','true')
     try{portrait=capture()}catch{portrait=null}
     void paint().finally(()=>make.removeAttribute('aria-busy'))
   }
-  const make=h.button('Preview avatar card','primary',show)
+  const make=h.button('Preview my card','primary',show)
   const paint=async()=>{
     const pass=++version
     tile.replaceChildren(); if(!same())return
     const sum=snapshot()
     try{
-      const {canvas,avatar,rows}=await drawDaybookCard(sum,toggle.checked,portrait)
+      const {canvas,avatar,rows}=await drawDaybookCard(sum,toggle.checked,portrait,new Date(),getSave().activities)
       if(!same()||pass!==version||!box.isConnected)return
       const img=create('img');img.src=canvas.toDataURL('image/png')
       img.alt=CAPTION+' '+timeLabel(sum.today)+' active. '+(rows.length ? rows.join('. ')+'. ' : 'No activity logged yet. ')+(avatar?'Your full-body avatar. ':'Avatar unavailable. ')+'The QR opens the public game.'
       tile.append(img)
+      const canExport=()=>same()&&pass===version&&box.isConnected&&img.isConnected
       avatarHint.textContent=avatar?'':'Avatar not ready. Return to the city, then try the preview again.'
       const controls=create('div');controls.className='daybook-card-actions'
       const save=h.button('Save picture','ghost',()=>{
-        if(!same()||pass!==version)return
-        const link=create('a');link.href=img.src;link.download=FILENAME;link.click();say('Avatar card saved.')
+        if(!canExport())return
+        const link=create('a');link.href=img.src;link.download=FILENAME;link.click();say('Picture saved.')
       })
       const copy=h.button('Copy caption','ghost',()=>{
-        if(!same()||pass!==version)return
+        if(!canExport())return
         const caption=CAPTION+' '+DAYBOOK_PLAY_URL
         if(!navigator.clipboard){say(caption);return}
-        void navigator.clipboard.writeText(caption).then(()=>say('Caption copied.'),()=>say(caption))
+        void navigator.clipboard.writeText(caption).then(()=>{if(canExport())say('Caption copied.')},()=>{if(canExport())say(caption)})
       })
       controls.append(save,copy);tile.append(controls)
       // Prepare the file before tapping Share so mobile browsers keep the user's activation. No upload path.
@@ -201,9 +204,9 @@ export function daybookCardNodes(h:Ui, capture:()=>string|null, say:(message:str
         const file=new File([blob],FILENAME,{type:'image/png'})
         try {
           if(navigator.canShare?.({files:[file]}))controls.prepend(h.button('Share picture','primary',()=>{
-            if(!same()||pass!==version)return
+            if(!canExport())return
             void navigator.share({files:[file],title:CAPTION}).catch((e:unknown)=>{
-              if(!(e instanceof Error&&e.name==='AbortError'))say('Use Save picture to post it yourself.')
+              if(canExport()&&!(e instanceof Error&&e.name==='AbortError'))say('Use Save picture to post it yourself.')
             })
           }))
         }catch{ /* Save remains available if the operating system does not share files. */ }
@@ -218,9 +221,9 @@ export function daybookCardNodes(h:Ui, capture:()=>string|null, say:(message:str
   guard.check=()=>{if(!same()){
     invalid=true;version++;portrait=null;tile.replaceChildren();toggle.checked=false;toggle.disabled=true
     options.hidden=true;footer.hidden=true;game.hidden=true;avatarHint.textContent='';make.hidden=true
-    status.textContent='Reopen your own profile to make an avatar card.'
+    status.textContent='Reopen your own profile to preview your card.'
   }}
-  if(!same()){make.hidden=true;status.textContent='Open your own profile to make an avatar card.'}
+  if(!same()){make.hidden=true;status.textContent='Open your own profile to preview your card.'}
   box.append(guard,top,intro,make,options,tile,avatarHint,footer,game,status)
   return { box, preview:show }
 }
