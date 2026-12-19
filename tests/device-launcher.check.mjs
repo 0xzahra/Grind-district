@@ -54,7 +54,7 @@ async function run(theme, mobile, devices, fallback = false) {
       await page.evaluate(() => sessionStorage.setItem('gd.guest.path','city'))
       await page.evaluate(() => dispatchEvent(new Event('gd:path-changed')))
       await press('#entry .en-more summary')
-      assert.equal(await $('#entry .en-path').isVisible(), true)
+      assert.equal(await $('#entry .en-path').count(), 0)
       await page.evaluate(() => {
         localStorage.setItem('gd.privy.username','fixture-user')
         dispatchEvent(new Event('gd-auth-changed'))

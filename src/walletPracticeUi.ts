@@ -2,7 +2,7 @@
 // No provider, network, wallet keys, signing library, persistent data or city ledger.
 import qrcode from 'qrcode-generator'
 import { answerComparison, canApproveDemo, demoFields, deviceValue, fieldLabels, phoneRequest, startCompare, type DemoScenario } from './coldWalletPracticeModel.ts'
-import { startWallet, walletStep, type WalletAction } from './playgroundWorkspaceData.ts'
+import { startWallet, walletStep, type WalletAction } from './hotWalletTrainingModel.ts'
 import './walletPracticeUi.css'
 
 export const PRACTICE_RECEIVE_ADDRESS = 'gd-demo:campus-wallet:01'
@@ -43,9 +43,36 @@ export function mountWalletPractice(
 ) {
   let side = initial, tab: Tab = 'Receive', wallet = startWallet()
   let copied = false, recipient = '', amount = '', cap = '3', review = false
-  let stage: 'kit' | 'device' | 'return' | 'done' = 'kit'
+  let stage: 'kit' | 'phone' | 'device' | 'return' | 'done' = 'kit'
   let tampered = false, comparison = startCompare(), fieldIndex = 0
-  const history: Transfer[] = []
+  let history: Transfer[] = []
+  const pockets = new Map<string,{ wallet: ReturnType<typeof startWallet>; history: Transfer[] }>()
+  let account = 'Campus', network = 'Demo Base', asset = 'DEMO'
+  const pocketKey = () => [account,network,asset].join('|')
+  const receiveId = () => account === 'Campus' && network === 'Demo Base' ? PRACTICE_RECEIVE_ADDRESS :
+    'gd-demo:' + account.toLowerCase() + '-wallet:' + (network === 'Demo Base' ? '01' : '02')
+  const fee = () => network === 'Demo Base' ? 0 : 1
+  const limit = () => Math.max(0, wallet.available - fee())
+  const picker = (values: string[], value: string, change: (v:string) => void) => {
+    const select = node('select')
+    for (const v of values) select.add(new Option(v,v))
+    select.value = value
+    select.onchange = () => change(select.value)
+    return select
+  }
+  const changePocket = (kind:'account'|'network'|'asset', v:string) => {
+    pockets.set(pocketKey(),{ wallet, history })
+    if(kind==='account') account=v
+    if(kind==='network') network=v
+    if(kind==='asset') asset=v
+    const saved=pockets.get(pocketKey())
+    wallet=saved?.wallet ?? {...startWallet(),available:asset === 'LAB' ? 8 : 20}
+    history=saved?.history ?? []
+    copied=false;review=false;recipient='';amount='';cap='3'
+    render();tell('Switched practice pocket. No real account or network is used.')
+  }
+  let draft={...phoneRequest}
+  let fakeApp=false
   const wrap = node('section', '', 'wpk')
   const pickSide = node('div', '', 'wpk-switch')
   const rail = node('p', '', 'wpk-next')
@@ -81,7 +108,13 @@ export function mountWalletPractice(
 
   function hot() {
     const balance = node('section', '', 'wpk-balance')
-    balance.append(node('small', 'PRACTICE WALLET · DEMO'), node('strong', String(wallet.available), 'wpk-amount'), node('span', 'Demo credits available'))
+    balance.append(node('small', 'PRACTICE WALLET · DEMO'), node('strong', String(wallet.available), 'wpk-amount'), node('span', asset+' available · play money'))
+    const switchers=node('details','','wpk-pockets')
+    switchers.append(node('summary',account+' · '+network+' · '+asset),pair(
+      label('Practice account',picker(['Campus','Studio'],account,v=>changePocket('account',v))),
+      label('Practice network',picker(['Demo Base','Demo Harbor'],network,v=>changePocket('network',v))),
+      label('Practice asset',picker(['DEMO','LAB'],asset,v=>changePocket('asset',v)))))
+    balance.append(switchers)
     const tabs = node('div', '', 'wpk-tabs')
     tabs.setAttribute('role', 'group')
     tabs.setAttribute('aria-label', 'Practice wallet pages')
@@ -98,7 +131,7 @@ export function mountWalletPractice(
       const address = node('input')
       address.readOnly = true
       address.setAttribute('aria-label', 'Fake training receive address')
-      address.value = PRACTICE_RECEIVE_ADDRESS
+      address.value = receiveId()
       address.dir = 'ltr'
       address.spellcheck = false
       const fake = node('p', 'Practice address only. Not an account or a blockchain address. Never send real money here.', 'wpk-fine')
@@ -107,7 +140,7 @@ export function mountWalletPractice(
           let success = false
           try {
             if (navigator.clipboard?.writeText) {
-              await navigator.clipboard.writeText(PRACTICE_RECEIVE_ADDRESS)
+              await navigator.clipboard.writeText(receiveId())
               success = true
             }
           } catch { /* Selecting the same fake text works without clipboard permission. */ }
@@ -137,7 +170,7 @@ export function mountWalletPractice(
       reveal.ontoggle = () => {
         if (!reveal.open || reveal.querySelector('img')) return
         const code = qrcode(0, 'M')
-        code.addData(PRACTICE_RECEIVE_ADDRESS); code.make()
+        code.addData(receiveId()); code.make()
         const image = node('img')
         image.alt = 'Training QR for the fake receive address'
         image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(code.createSvgTag({ cellSize: 5, margin: 16 }))
@@ -150,11 +183,13 @@ export function mountWalletPractice(
       if (review) {
         cue('Compare the sample recipient and the amount before you confirm.')
         const info = node('dl')
-        for (const [term, value] of [['To', recipient], ['Amount', amount + ' DEMO'], ['Network', 'Training only']]) info.append(node('dt', term!), node('dd', value!))
+        for (const [term, value] of [['To', recipient], ['Asset',asset], ['Amount', amount + ' '+asset], ['Network',network], ['Simulated fee', fee()+' '+asset], ['Total', (Number(amount)+fee())+' '+asset]]) info.append(node('dt', term!), node('dd', value!))
         page.append(info, pair(action('Edit transfer', () => { review = false; render() }), action('Confirm demo send', () => {
-          const result = apply('send', Number(amount))
+          if (!review || !page.isConnected) return
+          const sent = Number(amount)
+          const result = apply('send', sent + fee())
           if (result.changed) {
-            history.unshift({ label: 'Sent to ' + recipient, value: '−' + Number(amount) })
+            history.unshift({ label: 'Sent to ' + recipient, value: '−' + (Number(amount)+fee()) })
             amount = ''
             review = false
             tab = 'Activity'
@@ -162,7 +197,7 @@ export function mountWalletPractice(
             focusAfter('[aria-pressed=true]')
             complete()
           }
-          tell(result.changed ? result.note + ' Recipient: ' + recipient + '.' : result.note, 'Check Activity for the sample receipt. Nothing was sent outside the exercise.')
+          tell(result.changed ? sent + ' ' + asset + ' sent to ' + recipient + '; simulated fee ' + fee() + ' ' + asset + '.' : result.note, 'Check Activity for the sample receipt. Nothing was sent outside the exercise.')
         }, true)))
         focusAfter('[data-next=true]')
       } else {
@@ -171,32 +206,33 @@ export function mountWalletPractice(
         for (const name of contacts) who.append(new Option(name, name))
         who.value = recipient
         const value = node('input')
-        value.type = 'number'; value.min = '1'; value.max = String(wallet.available); value.step = '1'
+        value.type = 'number'; value.min = '1'; value.max = String(limit()); value.step = '1'
         value.inputMode = 'numeric'; value.value = amount; value.placeholder = 'For example, 3'
         const whoLabel = label('To · sample recipient', who)
         const amountLabel = label('Amount in demo credits', value)
         const reviewButton = action('Review transfer', () => {
           if (!recipient) { who.focus(); tell('Choose a sample recipient first.'); return }
-          if (!digits(amount, wallet.available)) { value.focus(); tell('Enter a whole amount from 1 to ' + wallet.available + ' demo credits.'); return }
+          if (!digits(amount, limit())) { value.focus(); tell('Enter a whole amount from 1 to ' + limit() + ' demo credits.'); return }
           review = true; render()
         })
         const highlight = () => {
-          const ready = digits(amount, wallet.available)
+          const ready = digits(amount, limit())
           update(!recipient, whoLabel)
           update(!!recipient && !ready, amountLabel)
           update(!!recipient && ready, reviewButton)
           cue(!recipient ? 'Choose a sample recipient. Never paste a real address in practice.'
-            : !ready ? 'Enter a whole amount from 1 to ' + wallet.available + ' demo credits.'
+            : !ready ? 'Enter a whole amount from 1 to ' + limit() + ' demo credits.'
               : 'Tap Review transfer. The balance does not change until you confirm.')
         }
         who.onchange = () => { recipient = who.value; highlight() }
         value.oninput = () => { amount = value.value; highlight() }
         highlight()
-        page.append(whoLabel, amountLabel, reviewButton)
+        page.append(whoLabel,label('Asset to send',picker(['DEMO','LAB'],asset,v=>changePocket('asset',v))),amountLabel,
+          node('p','Simulated fee: '+fee()+' '+asset+' on '+network+'.','wpk-fine'),reviewButton)
       }
     } else if (tab === 'Connected apps') {
       page.append(node('h3', 'Practice app permissions'), node('p', 'Campus app: ' + (wallet.connected ? 'Connected' : 'Not connected'), 'wpk-fine'),
-        node('p', 'Spend cap: ' + wallet.allowance + ' demo credits'))
+        node('p', 'Requested permission: spend up to the cap you choose. Connecting does not grant permission.' ,'wpk-fine'),node('p', 'Spend cap: ' + wallet.allowance + ' '+asset))
       if (!wallet.connected) {
         cue(wallet.allowance ? 'The cap stayed in place after disconnecting. Revoke it to finish.' : 'Connect the sample app. A connection alone cannot move credits.')
         page.append(pair(action('Connect practice app', () => {
@@ -219,7 +255,7 @@ export function mountWalletPractice(
       cue(history.length ? 'Check the receipt and the new balance. All figures are play money.' : 'Make a demo transfer to see its receipt here.')
       page.append(node('h3', 'Activity'))
       if (!history.length) page.append(node('p', 'No sample transfers yet.', 'wpk-fine'))
-      for (const item of history) page.append(pair(node('span', item.label), node('strong', item.value + ' DEMO')))
+      for (const item of history) page.append(pair(node('span', item.label), node('strong', item.value + ' '+asset)))
     }
   }
 
@@ -240,6 +276,7 @@ export function mountWalletPractice(
       focusAfter('.wpk-verdict button:first-child')
     }
     function reset() {
+      draft = {...phoneRequest}; fakeApp=false
       comparison = startCompare()
       fieldIndex = 0
       stage = 'kit'
@@ -264,10 +301,26 @@ export function mountWalletPractice(
         pair(action('Swap sample kit', () => { tampered = !tampered; render(); focusAfter('[data-next=true]') }),
           action('Accept kit', () => {
             if (tampered) { tell('Stop. Pre-written recovery words are a warning sign. Do not use them.'); return }
-            begin('matching')
+            draft={...phoneRequest}; fakeApp=false; stage='phone'; render();focusAfter('[data-next=true]')
           }, !tampered),
           action('Reject kit', () => tell(tampered ? 'Correct. Do not use these words or the device. Verify with the official seller or manufacturer.'
             : 'You can stop any time. Verify the source and setup instructions with the official manufacturer.'), tampered)))
+    } else if (stage === 'phone') {
+      cue('Prepare the request on your phone; the pocket device checks it separately.')
+      screen.append(node('small','OFFLINE'),node('strong','Waiting for request'))
+      controls.append(node('span','−'),node('span','+'))
+      page.append(node('h3','Prepare on phone'),
+        label('Demo destination',picker(['gd-demo:shop:01','gd-demo:shop:02'],draft.recipient,v=>{draft.recipient=v})),
+        label('Demo transfer amount',picker(['3 DEMO','8 DEMO'],draft.amount,v=>{draft.amount=v})),
+        node('p','Demo Base · simulated fee 0.10 DEMO','wpk-fine'),
+        ...(fakeApp?[]:[action('Review on training device',()=>{if(!fakeApp)begin('matching')},true)]))
+      const safety=node('details','','wpk-samples')
+      safety.append(node('summary','Check a sample app'),action('Inspect a look-alike app',()=>{
+        fakeApp=true;render();tell('Stop. The look-alike app asks for recovery words. Do not enter any.')
+      }))
+      if(fakeApp)page.append(node('p','Look-alike app: recovery details requested. Device review is blocked.'),
+        action('Discard fake app',()=>{fakeApp=false;render();tell('Fake app discarded; only the offline exercise remains.')},true))
+      else page.append(safety)
     } else if (stage === 'device') {
       const { stateLabel, nextHint } = comparison.gate === 'retry'
         ? {stateLabel:'RETRY NEEDED',nextHint:'Try again from the first field. Approval is locked.'}
@@ -277,7 +330,7 @@ export function mountWalletPractice(
             ? {stateLabel:'READY TO APPROVE',nextHint:'All four fields match. Confirm only on the demo device.'}
             : {stateLabel:'OFFLINE REVIEW',nextHint:'Compare the same field on the phone and the device, then choose Match or Mismatch.'}
       cue(nextHint)
-      screen.append(node('small', stateLabel), node('small', (fieldIndex + 1) + '/4 · ' + fieldLabels[field]), node('strong', deviceValue(comparison.scenario, field)))
+      screen.append(node('small', stateLabel), node('small', (fieldIndex + 1) + '/4 · ' + fieldLabels[field]), node('strong', deviceValue(comparison.scenario, field,draft)))
       const step = (delta: number) => {
         if (stage !== 'device' || comparison.gate !== 'compare') return
         fieldIndex = (fieldIndex + delta + demoFields.length) % demoFields.length
@@ -290,18 +343,18 @@ export function mountWalletPractice(
       prev.disabled = next.disabled = comparison.gate !== 'compare'
       controls.append(prev, next)
       const confirm = action('Confirm demo approval on device', () => {
-        if (!confirm.isConnected || stage !== 'device' || !canApproveDemo(comparison)) return
+        if (!confirm.isConnected || stage !== 'device' || !canApproveDemo(comparison,draft)) return
         stage = 'return'
         render()
         focusAfter('[data-next=true]')
       }, comparison.gate === 'ready')
       confirm.classList.add('wpk-approve')
-      confirm.disabled = !canApproveDemo(comparison)
+      confirm.disabled = !canApproveDemo(comparison,draft)
       caseWrap.insertBefore(confirm,dock)
       const details = node('dl', '', 'wpk-request')
       for (const key of demoFields) {
         const term = node('dt', fieldLabels[key])
-        const value = node('dd', phoneRequest[key])
+        const value = node('dd', draft[key])
         if(key===field) { term.className='wpk-active-field'; value.className='wpk-active-field' }
         if(comparison.checked.includes(key)) term.append(node('small',' ✓','wpk-matched'))
         details.append(term, value)
@@ -316,7 +369,7 @@ export function mountWalletPractice(
         verdict.setAttribute('role','group');verdict.setAttribute('aria-label','Compare ' + fieldLabels[field].toLowerCase())
         const judge = (button: HTMLButtonElement, saysMatch: boolean) => {
           if (!button.isConnected || stage !== 'device' || comparison.gate !== 'compare') return
-          const nextState=answerComparison(comparison,field,saysMatch)
+          const nextState=answerComparison(comparison,field,saysMatch,draft)
           if(nextState===comparison) return
           comparison=nextState
           if(comparison.gate==='compare'){
@@ -355,7 +408,7 @@ export function mountWalletPractice(
       screen.append(node('small', 'OFFLINE'), node('strong', 'Mock approval ready'))
       controls.append(node('span', '−'), node('span', '+'))
       const finish=action('Return practice approval to computer', () => {
-        if (!finish.isConnected || stage !== 'return' || !canApproveDemo(comparison)) return
+        if (!finish.isConnected || stage !== 'return' || !canApproveDemo(comparison,draft)) return
         stage = 'done'
         comparison = startCompare()
         fieldIndex = 0
