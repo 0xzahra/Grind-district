@@ -48,8 +48,25 @@ async function run(theme, mobile, devices, fallback = false) {
         const b = e.target.closest?.('#nav button[id],#shot')
         if (b) window.triggers.push(b.id)
       },true)
-    },{theme,key:SAVE_KEY,fixture:devices?{...createSave(),ownedVehicles:['phone','laptop']}:null,fallback})
+    },{theme,key:SAVE_KEY,fixture:{...createSave(),ownedVehicles:devices===true?['phone','laptop']:devices==='phone'?['phonepro']:devices==='desktop'?['minipc']:[]},fallback})
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'})
+    if (devices==='phone') {
+      await page.evaluate(() => sessionStorage.setItem('gd.guest.path','city'))
+      await page.evaluate(() => dispatchEvent(new Event('gd:path-changed')))
+      await press('#entry .en-more summary')
+      assert.equal(await $('#entry .en-path').isVisible(), true)
+      await page.evaluate(() => {
+        localStorage.setItem('gd.privy.username','fixture-user')
+        dispatchEvent(new Event('gd-auth-changed'))
+      })
+      assert.equal(await $('#entry .en-path').isVisible(), false)
+      await page.evaluate(() => {
+        localStorage.removeItem('gd.privy.username')
+        sessionStorage.removeItem('gd.guest.path')
+        dispatchEvent(new Event('gd-auth-changed'))
+      })
+      await press('#entry .en-more summary')
+    }
     await press('#play')
     await page.getByRole('button',{name:/18\+.*Full city/}).click()
     await $('#menu').waitFor({state:'hidden',timeout:60000})
@@ -58,7 +75,24 @@ async function run(theme, mobile, devices, fallback = false) {
       assert.ok(await page.evaluate(()=>{const gl=document.querySelector('#view')?.getContext('webgl2');return gl&&!gl.isContextLost()}))
       await press('#rail-toggle')
     }
-    await $('.gd-device-row').waitFor()
+    const row = $('.gd-device-row')
+    await row.waitFor({state:'attached'})
+    if (devices!==true) {
+      assert.equal(await row.isVisible(),Boolean(devices))
+      assert.deepEqual(await row.locator('button').evaluateAll(ns=>ns.map(n=>n.dataset.launch)),devices?[devices]:[])
+      assert.equal(await $('#nav-boutique').isVisible(),true)
+      if (devices) {
+        await press('#nav [data-launch='+devices+']')
+        const single = $('dialog.gd-device[open]')
+        await single.waitFor()
+        assert.equal(await single.getAttribute('data-device'),devices)
+        assert.equal(await single.locator('.gd-device-switch').isVisible(),false)
+        await press('.gd-device-close')
+      }
+      assert.deepEqual(errors,[])
+      console.log('PASS',theme,mobile?'touch':'keyboard',devices||'no gadgets',fallback?'map':'3D')
+      return
+    }
     await page.evaluate(()=>document.fonts.ready)
     if (!fallback) await page.waitForFunction(()=>Number(getComputedStyle(document.getElementById("nav")).opacity)>0.99,null,{polling:100})
     await shot('menu-'+sizes[0][0]+(fallback?'-map':''))
@@ -191,8 +225,10 @@ async function run(theme, mobile, devices, fallback = false) {
   } finally { await c.close() }
 }
 try {
-  await run('dark',true,false,true)
+  await run('dark',true,true,true)
   await run('dark',true,false)
+  await run('dark',true,'phone')
+  await run('light',true,'desktop')
   await run('light',true,true)
   await run('dark',false,true)
   await run('light',false,false)

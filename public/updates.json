@@ -1645,6 +1645,14 @@
       "body": "Use the zoom buttons above the taller chart, switch between unit price and demo market cap, or step through a tagged pattern. The prices, supplies and conversion rates are fictional.",
       "go": "tool:chart-lab",
       "push": false
+    },
+    {
+      "id": "u1219-acquired-device-layouts",
+      "date": "2026-12-19",
+      "title": "Open the devices you own",
+      "body": "The Control Center shows Phone and Desktop only when you own the matching gadget. Signed-in players no longer see Change age group under More.",
+      "go": "panel:gadgets",
+      "push": false
     }
   ]
 }

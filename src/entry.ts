@@ -250,7 +250,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
   const refresh = () => {
     syncPrefs()
     const signedIn = opts.signedIn()
-    pathButton.hidden = !signedIn && !hasGuestPath()
+    pathButton.hidden = signedIn || !hasGuestPath()
     guest.hidden = signedIn
     session.hidden = !signedIn
     const handle = signedIn && localStorage.getItem('gd.privy.username')
