@@ -93,7 +93,7 @@ export const SKILL_META: Record<SkillId, { title: string; cv: string }> = {
   chainTraits: { title: 'Decentralised, secure, transparent', cv: 'Key traits — decentralisation, security, transparency' },
   chainTypes: { title: 'Types of blockchain', cv: 'Chain types — public, private, consortium, hybrid' },
   chainHistory: { title: 'Bitcoin to today', cv: 'Evolution — Bitcoin, Ethereum and smart contracts, today' },
-  trilemma: { title: 'The trilemma tightrope', cv: 'Chain Builder badge — explains the security, scalability, decentralisation trade-off' },
+  trilemma: { title: 'Blockchain trilemma', cv: 'Chain Builder badge — explains the security, scalability, decentralisation trade-off' },
   layers: { title: 'Layers 0, 1, 2 and 3', cv: 'Layers — interoperability, base chains, rollups, app chains' },
   useCases: { title: 'Real-world use cases', cv: 'Use cases — matches problems to blockchain fits and misfits' },
   w4Boss: { title: 'The right tool', cv: "Builder's Eye badge — picks the right Web3 tool for real problems" },

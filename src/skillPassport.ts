@@ -1,3 +1,4 @@
+import { isCoursePassLabel } from './courseTitleHistory.ts'
 // Skill Passport (Career > Passport): every course the player has passed, shown as a gold stamp grouped by World,
 // each with its certificate one tap away. Read only from this device's save (skills and the activity log), so the
 // save format is unchanged. No wallet, no chain, nothing to sign: the old NEAR testnet passport is gone.
@@ -12,8 +13,7 @@ const btn = (text: string, on: () => void, cls = 'cr-btn') => { const b = el('bu
 
 /** When a course was passed, from the save's activity log ("Passed <title>"), or null for older saves. */
 export function passedAt(id: SkillId, activities = getSave().activities): number | null {
-  const label = `Passed ${SKILL_META[id].title}`
-  const hit = activities.find((a) => a.label === label)
+  const hit = activities.find((a) => isCoursePassLabel(id, SKILL_META[id].title, a.label))
   return hit && Number.isFinite(hit.at) ? hit.at : null
 }
 

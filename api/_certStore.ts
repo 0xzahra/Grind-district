@@ -4,6 +4,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { canonicalCert } from './_certVoucher.js'
 import { decodeCertId, certSerial, certField, watDate, type CertData } from './_certArt.js'
 import { CERT_COURSES, CERT_RANKS } from './_certCourses.js'
+import { courseTitles, isCoursePassLabel } from '../src/courseTitleHistory.js'
 import { mintedOnNear, mintedOnBase } from './_certChain.js'
 
 let injected: SupabaseClient | null = null
@@ -93,7 +94,7 @@ export async function findCert(db: SupabaseClient, key: string): Promise<CertRow
 async function adoptLegacy(db: SupabaseClient, id: string, d: CertData): Promise<CertRow | null> {
   const u = d.u.toLowerCase()
   const title = CERT_COURSES[d.c]
-  if (!u || !title || d.t !== title) return null
+  if (!u || !title || !courseTitles(d.c, title).includes(d.t)) return null
   const fresh = { ...d, u }
   // 1) Minted: the NFT on-chain points at exactly this link.
   const minted = await Promise.all([mintedOnNear(u, d.c).catch(() => null), mintedOnBase(u, d.c).catch(() => null)])
@@ -127,7 +128,7 @@ async function adoptLegacy(db: SupabaseClient, id: string, d: CertData): Promise
     if (!save?.skills?.[d.c]?.passed) return null
     if ((await hasExamPass(db, player.data.privy_user_id, d.c)) !== true) return null
     if (d.n !== (certField(save.name, 40) || u)) return null
-    const logged = Number((save.activities ?? []).find((a) => a?.label === `Passed ${title}`)?.at)
+    const logged = Number((save.activities ?? []).find((a) => isCoursePassLabel(d.c, title, a?.label))?.at)
     if (Number.isFinite(logged) && logged >= EARLIEST) {
       if (d.at ? d.at !== Math.floor(logged) : d.d !== watDate(logged)) return null
     } else if (!(d.at ? d.at >= EARLIEST && d.at <= Date.now() : d.d)) return null

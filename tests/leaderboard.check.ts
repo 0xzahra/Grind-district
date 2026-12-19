@@ -172,6 +172,20 @@ resetBoardCache()
 const rejected = await claimBoard(db, '', wed)
 expect('an empty caller cannot claim a weekly prize', !rejected.ok && rejected.status === 403 && (tables.player_grants as Row[]).length === 1)
 
+// The old and new titles describe one course; keep its earliest dated skill completion in weekly standings.
+const { loadSavedPasses } = await import('../api/_leaderboard.ts')
+tables.players.push({ privy_user_id: 'historic', username: 'historic' })
+tables.player_progress.push({
+  privy_user_id: 'historic', updated_at: 'NOW', skills: { trilemma: { passed: true } },
+  activities: [
+    { kind: 'money', label: 'Passed The trilemma tightrope', at: mon + 500 },
+    { kind: 'skill', label: 'Passed The trilemma tightrope', at: mon + 1000 },
+    { kind: 'skill', label: 'Passed Blockchain trilemma', at: mon + 1200 },
+  ],
+})
+const historic = (await loadSavedPasses(db, mon, wed)).filter((r) => r.uid === 'historic')
+expect('renamed trilemma counts once at the old recorded time', historic.length === 1 && historic[0]?.course === 'trilemma' && historic[0].at === mon + 1000)
+
 if (fails) { console.error(`${fails} leaderboard check(s) failed`); process.exit(1) }
 console.log('ok - leaderboard: public score projection, no identity leaks, offline states, private weekly claim once')
 process.exit(0)

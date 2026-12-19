@@ -243,7 +243,7 @@ The map can send you to every listed place, including Grind Park, the mall, the 
 | --- | --- | --- | --- |
 | 1 | The Internet | What the internet is, what money is, the web eras | +$50, opens World 2 |
 | 2 | The Scam That Taught Me | Red flags, P2P sharks, scams; the scam inbox | Scam Shield badge, unlocks wallet missions |
-| 3 | Blockchain Basics | Blocks, traits, chain types, history; the trilemma tightrope | Chain Builder badge |
+| 3 | Blockchain Basics | Blocks, traits, chain types, history; the blockchain trilemma | Chain Builder badge |
 | 4 | Layers and Uses | Layer 1 and 2, apps, real uses; the right tool | Builder's Eye badge |
 | 5 | The Earning Map | Ways to earn, Web2 skills, time, money and builder paths | Pathfinder badge, unlocks Careers |
 | 6 | Your Career | Spot trading, risk, meme coins | The open city: jobs, careers and the trading floor |

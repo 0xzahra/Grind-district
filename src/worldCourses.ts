@@ -1,5 +1,5 @@
 // World missions written from Zahra's six-world outline (with Alejandro's review corrections).
-// Short cards, then interactive checks: "sort" and "match" chips, and a "slider" for the trilemma tightrope.
+// Short cards, then interactive checks: "sort" and "match" chips, and a "slider" for the blockchain trilemma.
 import type { Course } from './courses.ts'
 
 const q = (prompt: string, choices: string[], answer: number, hint: string, kind?: 'sort' | 'match' | 'slider') => ({ prompt, choices, answer, hint, ...(kind ? { kind } : {}) })
@@ -130,7 +130,7 @@ export const WORLD_COURSES: Course[] = [
     q('Third-generation chains focus on:', ['Scalability, usability and interoperability', 'Printing more coins', 'Removing all fees forever'], 0, 'Making chains faster, easier and connected.'),
   ] },
   { id: 'trilemma', minutes: '2 min', paragraphs: [
-    'The trilemma tightrope. A blockchain wants three things: security, scalability (lots of cheap, fast transactions) and decentralisation.',
+    'The blockchain trilemma is a trade-off between security, scalability and decentralisation. Bigger blocks can fit more transactions, but take more resources to check.',
     'Designs tend to trade one of these off against the other two. Push hard on one and you usually give something up elsewhere.',
     'Layer 2 networks and new designs try to ease the trade-off, but no chain gets all three for free. Pass to earn the Chain Builder badge.',
     'Sources: the blockchain trilemma as described by Vitalik Buterin and ethereum.org, "Scaling".',

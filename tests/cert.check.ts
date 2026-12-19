@@ -189,6 +189,27 @@ ok(invalid(await call({ kind: 'cert', id: ghost })), 'old-style link for an unkn
 const old2 = Buffer.from(JSON.stringify({ v: 2, n: 'Bola Ade', u: 'bola', c: 'risk', t: 'Risk sizing', at: at - 86_400_000 + 5 })).toString('base64url')
 ok(invalid(await call({ kind: 'cert', id: old2 })), 'a second, different old link for the same course is invalid')
 
+// A display rename preserves the date and valid legacy link, not arbitrary old titles or unverified work.
+const historicTitle = 'The trilemma tightrope'
+const historicUser = 'khadija'
+const historicUid = 'did:privy:khadija'
+const historicAt = at - 100_000
+const historicSave = { name: 'Khadija Lawal', skills: { trilemma: { passed: true } }, activities: [{ at: historicAt, label: 'Passed ' + historicTitle }] }
+const historicDoc = { n: historicSave.name, u: historicUser, c: 'trilemma', t: historicTitle, at: historicAt }
+tables.player_progress.push({ privy_user_id: historicUid, save: historicSave })
+tables.players.push({ privy_user_id: historicUid, username: historicUser })
+const didRename = canonicalCert(historicSave, historicUser, 'trilemma', '', at)
+ok(didRename.ok && didRename.data.t === 'Blockchain trilemma' && didRename.data.at === historicAt, 'a new trilemma certificate uses the new title and original recorded pass time')
+const historicId = encodeCertId(historicDoc)
+ok(invalid(await call({ kind: 'cert', id: historicId })), 'an older trilemma link still needs a verified exam pass')
+await recordExamPass(memDb, historicUid, historicUser, 'trilemma', 3, 3)
+const movedTime = encodeCertId({ ...historicDoc, at: historicAt + 1 })
+const unknownTitle = encodeCertId({ ...historicDoc, t: historicTitle + '!' })
+const wrongCourse = encodeCertId({ ...historicDoc, c: 'risk' })
+ok(invalid(await call({ kind: 'cert', id: movedTime })) && invalid(await call({ kind: 'cert', id: unknownTitle })) && invalid(await call({ kind: 'cert', id: wrongCourse })), 'historical alias does not validate a changed time, invented title or different course')
+const historicRow = await findCert(memDb, historicId)
+ok(historicRow?.cert_id === historicId && historicRow?.course_title === historicTitle && historicRow?.source === 'legacy-save', 'a valid historic trilemma link preserves its credential ID and title')
+
 // Voucher route: refuses honestly when no signer/contract is configured
 const { certVoucher } = await import('../api/_certMint.ts')
 const fakeDb = memDb

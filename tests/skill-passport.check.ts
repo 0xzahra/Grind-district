@@ -14,6 +14,9 @@ if (!g.some((x) => x.ids.includes('solCheck'))) fail('the Solana check must stam
 const all = g.flatMap((x) => x.ids)
 if (new Set(all).size !== all.length) fail('a course must stamp once')
 if (m.passedAt(first, [{ id: 'a', at: 42, label: 'Passed x', detail: '', kind: 'skill' }]) !== null) fail('only the matching course counts')
+const oldTrilemma = [{ id: 'legacy', at: 43, label: 'Passed The trilemma tightrope', detail: '', kind: 'skill' as const }]
+if (m.passedAt('trilemma', oldTrilemma) !== 43) fail('the renamed trilemma stamp keeps its older completion date')
+if (m.passedAt(first, oldTrilemma) !== null) fail('the old trilemma label does not match another course')
 const src = readFileSync(new URL('../src/skillPassport.ts', import.meta.url), 'utf8').split('\n').filter((l) => !l.trim().startsWith('//')).join('\n')
 if (/near|testnet|devnet/i.test(src)) fail('the passport must not reach NEAR or any test network')
 console.log('skill-passport ok')

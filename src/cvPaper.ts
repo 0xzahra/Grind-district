@@ -1,3 +1,4 @@
+import { isCoursePassLabel } from './courseTitleHistory.ts'
 // One CV, laid out like a real printed document: white page, name and professional title, a short profile,
 // experience, education and certifications, skills. It reads like a CV an employer would get: no game rank,
 // no XP, and foundation lessons roll up into their completed modules.
@@ -21,7 +22,7 @@ export function renderCvPaper(): HTMLElement {
   const specialist = passed.filter((id) => parseInt(courseById(id)?.minutes ?? '0', 10) >= 5)
   const modules = WORLDS.filter((w) => w.n < 6) // the five foundation worlds (World 6 is the career world)
   const done = modules.filter((w) => worldDone(w.n))
-  const passedAt = (id: SkillId) => s.activities.find((a) => a.kind === 'skill' && a.label === `Passed ${SKILL_META[id].title}`)?.at
+  const passedAt = (id: SkillId) => s.activities.find((a) => a.kind === 'skill' && isCoursePassLabel(id, SKILL_META[id].title, a.label))?.at
   const job = JOBS.find((j) => j.id === c.job)
   const tracks = TRACKS.filter((t) => t.courses.some((id) => specialist.includes(id)))
   const title = job ? `${JOB_LEVELS[jobLevel()]} ${job.title}` : done.length >= modules.length ? 'Web3 Generalist' : done.length || specialist.length ? 'Web3 Associate' : 'Web3 Trainee'

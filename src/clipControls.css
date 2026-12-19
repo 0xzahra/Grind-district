@@ -18,8 +18,10 @@
   font-variant-numeric:tabular-nums;white-space:nowrap;
 }
 .studio .st-dock .st-tools {
-  grid-area:2/1/3/-1;min-width:0;width:100%;margin:0;padding:0;
+  grid-area:2/2;min-width:0;width:100%;margin:0;padding:0;
 }
+.studio .st-dock .st-tools[open] {grid-column:1/-1}
+.studio .st-dock .st-tools[open]>summary {position:relative;z-index:2}
 /* The actual translated button text is still the accessible name. */
 .st-controls .st-icon:before,.st-controls .st-go:after,.st-tools>summary:before{
   content:'';display:block;width:16px;height:16px;background:currentColor;flex:none;
