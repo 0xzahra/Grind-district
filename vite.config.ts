@@ -18,7 +18,7 @@ const previewLinks = (html: string) => {
     : html
 }
 export default defineConfig({
-  build: { copyPublicDir: !preview, rollupOptions: { input: ['index.html','watch.html','marketing.html'] } },
+  build: { copyPublicDir: !preview, rollupOptions: { input: ['index.html','watch.html','marketing.html','privacy-lab.html'] } },
   define: { __BUILD__: JSON.stringify(BUILD), __PREVIEW__: JSON.stringify(preview) },
   plugins: [
     preview && {

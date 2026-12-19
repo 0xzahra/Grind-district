@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en" data-ui="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex">
+<title>Grind District · Privacy Lab</title>
+<meta name="description" content="See what a public BNB Chain transaction receipt reveals, then compare it with a real AnomaPay Protocol Adapter transaction and try the official Anoma App SDK in your browser.">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="stylesheet" href="/src/privacyLab/privacyLab.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><span class="brand-mark">GD</span><span>Grind District <em>Privacy Lab</em></span></a>
+  <span class="pill">Preview branch · not live</span>
+</header>
+
+<main>
+  <section class="hero">
+    <p class="eyebrow">AnomaPay × BNB Privacy Hackathon</p>
+    <h1>What does a public payment tell everyone?</h1>
+    <p class="lead">Tap through a real BNB Chain receipt to see what anyone can read. Then compare it with a real AnomaPay transaction, and try the official Anoma App SDK yourself.</p>
+    <nav class="steps" aria-label="Lab sections">
+      <a href="#public">1 · Public receipt</a>
+      <a href="#anoma">2 · AnomaPay receipt</a>
+      <a href="#sdk">3 · Try the SDK</a>
+      <a href="#quiz">4 · Quick check</a>
+    </nav>
+  </section>
+
+  <section id="public" class="card">
+    <p class="eyebrow">Step 1</p>
+    <h2>A normal USDT transfer on BNB Chain</h2>
+    <p>This is a real transaction: 10 USDT sent from one wallet to another. Nothing here is hidden. Tap any highlighted part to learn what it reveals.</p>
+    <div class="facts" id="public-facts"></div>
+    <h3 class="sub">Call data <span class="muted">(what the sender asked the contract to do)</span></h3>
+    <div class="hex" id="public-input"></div>
+    <h3 class="sub">Receipt log <span class="muted">(what the contract recorded)</span></h3>
+    <div class="hex" id="public-log"></div>
+    <div class="explain" id="public-explain" aria-live="polite">
+      <strong>Tap a highlighted field above.</strong>
+      <p>Each part of a public receipt tells a story about who paid whom, how much, and when.</p>
+    </div>
+    <div class="reveal-row">
+      <button class="btn" id="reveal-all" type="button">Show everything this receipt reveals</button>
+    </div>
+    <ul class="reveals" id="public-reveals" hidden></ul>
+    <p class="source">Source: BNB Smart Chain transaction <a id="public-link" target="_blank" rel="noopener">on BscScan</a>, read with a public RPC on 19 Dec 2026.</p>
+  </section>
+
+  <section id="anoma" class="card">
+    <p class="eyebrow">Step 2</p>
+    <h2>A real AnomaPay transaction on BNB Chain</h2>
+    <p>This transaction was sent to the Anoma Protocol Adapter on BNB Chain, the contract AnomaPay uses to settle shielded operations. Compare it with the public transfer.</p>
+    <div class="compare">
+      <div>
+        <h3>Public USDT transfer</h3>
+        <ul id="cmp-public"></ul>
+      </div>
+      <div>
+        <h3>AnomaPay Protocol Adapter</h3>
+        <ul id="cmp-anoma"></ul>
+      </div>
+    </div>
+    <h3 class="sub">What the AnomaPay receipt recorded</h3>
+    <div class="tags" id="anoma-tags"></div>
+    <details class="raw">
+      <summary>Show the raw AnomaPay call data and logs</summary>
+      <div class="hex small" id="anoma-raw"></div>
+    </details>
+    <div class="honest">
+      <h3>What this shows, honestly</h3>
+      <ul>
+        <li><strong>Shown:</strong> the AnomaPay receipt has no readable sender wallet, receiver wallet or amount for the shielded value. Instead it records commitments and a nullifier, which carry hashes and encrypted data.</li>
+        <li><strong>Still public:</strong> that an AnomaPay transaction happened, when it happened, the address that submitted it, the gas paid, and how many commitments and nullifiers it carried.</li>
+        <li><strong>Not shown here:</strong> this lab did not make a shielded transfer, and it does not prove anonymity. Deposits into and withdrawals from the shielded pool touch public wallets, and timing or amounts at those edges can still link people.</li>
+        <li><strong>Not verified:</strong> which kind of AnomaPay operation this transaction was (deposit, private send or withdrawal). The Anoma Explorer lists it with three commitments and one nullifier.</li>
+      </ul>
+    </div>
+    <p class="source">Source: BNB Smart Chain transaction <a id="anoma-link" target="_blank" rel="noopener">on BscScan</a>, listed by the <a id="anoma-explorer" target="_blank" rel="noopener">Anoma Explorer</a>. Adapter address from Anoma's published contract list.</p>
+  </section>
+
+  <section id="sdk" class="card">
+    <p class="eyebrow">Step 3</p>
+    <h2>Try the official Anoma App SDK</h2>
+    <p>To receive a private payment, an AnomaPay user shares a <strong>Pay Address</strong>. It packs four public keys into one string, and senders use it to encrypt the payment for that person. Press the button to create a practice Pay Address with the official <code>@anomaorg/anoma-app-sdk</code>, right in your browser.</p>
+    <div class="actions">
+      <button class="btn primary" id="make-keys" type="button">Create a practice Pay Address</button>
+      <button class="btn" id="check-address" type="button" disabled>Check it with the SDK</button>
+      <button class="btn" id="tamper-address" type="button" disabled>Change one character</button>
+    </div>
+    <div id="sdk-status" class="status" role="status">The SDK loads only when you press the button.</div>
+    <div id="sdk-out" class="sdk-out" hidden>
+      <div class="kv"><span>Pay Address</span><code id="pay-address"></code></div>
+      <div class="keys" id="pay-keys"></div>
+    </div>
+    <div class="honest">
+      <h3>Safety notes</h3>
+      <ul>
+        <li>The practice keys are random, exist only in this page's memory, and disappear when you reload. Never send funds to a practice address.</li>
+        <li>This page never asks for a wallet, private key or seed phrase, and never signs or sends a transaction.</li>
+        <li>A real shielded payment also needs the AnomaPay backend to build a zero-knowledge proof and a funded wallet to deposit. That part is not done here.</li>
+      </ul>
+    </div>
+    <p class="source">SDK: <a href="https://docs.anoma.net/sdk-overview" target="_blank" rel="noopener">Anoma App SDK docs</a> · App: <a href="https://anomapay.app/" target="_blank" rel="noopener">anomapay.app</a></p>
+  </section>
+
+  <section id="quiz" class="card">
+    <p class="eyebrow">Step 4</p>
+    <h2>Quick check</h2>
+    <div id="quiz-box"></div>
+  </section>
+</main>
+
+<footer>
+  <p>A lab by ZU LABS LTD, RC 10060779</p>
+  <p class="muted">Built for learning. Free, no wallet needed, no token.</p>
+</footer>
+<script type="module" src="/src/privacyLab/privacyLab.ts"></script>
+</body>
+</html>
