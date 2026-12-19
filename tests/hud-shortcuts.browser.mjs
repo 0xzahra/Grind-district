@@ -29,16 +29,19 @@ function aligned(boxes,{hit=true,hiddenCamera=false,anchor=true}={}){
     if(hit)assert(b.hit,'unobstructed button '+JSON.stringify(b))
   }
   if(!hiddenCamera){
-    const leftGap=gallery.x-camera.x-camera.w
-    const rightGap=menu.x-gallery.x-gallery.w
-    assert(Math.abs(median(camera)-median(gallery))<=1,'Camera shares the Gallery/Menu centerline '+JSON.stringify(boxes))
-    assert(leftGap>=5&&Math.abs(leftGap-rightGap)<=1,'Camera, Gallery and Menu use the same gap '+JSON.stringify(boxes))
+    const centerX=b=>b.x+b.w/2
+    const distance=(a,b)=>Math.hypot(centerX(a)-centerX(b),median(a)-median(b))
+    assert(centerX(camera)<centerX(gallery),'Camera stays on the left of Gallery')
+    assert(median(camera)>median(gallery)+28&&median(camera)<median(gallery)+55,'Camera steps down from Gallery onto the curve '+JSON.stringify(boxes))
+    assert(distance(camera,gallery)>=(camera.w+gallery.w)/2+4,'Camera and Gallery have separate touch targets')
     if(anchor&&stick.w>0&&stick.h>0){
-      assert(camera.y+camera.h+6<=stick.y,'Camera is safely above the joystick')
+      assert(centerX(camera)<centerX(stick)&&median(camera)<median(stick),'Camera is on the joystick’s upper-left curve')
+      assert(distance(camera,stick)>=(camera.w+stick.w)/2+4,'Camera leaves room to drag the joystick')
       assert(Math.abs(menu.x+menu.w-stick.x-stick.w)<=1,'Menu right edge is still aligned with the stick')
     }
     if(anchor&&mentor.w>0){
-      assert(camera.y+camera.h+6<=mentor.y,'Camera is safely above Mentor')
+      assert(centerX(camera)>centerX(mentor)&&median(camera)<median(mentor),'Camera is between Gallery and Mentor')
+      assert(distance(camera,mentor)>=(camera.w+mentor.w)/2+4,'Camera and Mentor have separate touch targets')
     }
   }
   return shown.map(({x,y,w,h})=>[x,y,w,h])
@@ -71,8 +74,8 @@ try {
     assert(await p.evaluate(()=>!document.body.classList.contains('flat')&&!!document.querySelector('#view')?.getContext('webgl2')))
     if(baseline){
       const [cam,shot]=await modeBoxes(p)
-      assert(median(cam)>median(shot)+12,'baseline puts Camera well below Gallery')
-      console.log('REPRO baseline Camera is offset below Gallery')
+      assert(Math.abs(median(cam)-median(shot))<=1,'baseline puts Camera on the straight top row')
+      console.log('REPRO baseline Camera is in a straight row with Gallery')
       continue
     }
     const before=aligned(await modeBoxes(p))
@@ -132,7 +135,7 @@ try {
     aligned(await modeBoxes(p))
     await p.evaluate(()=>document.documentElement.style.zoom='')
     assert.deepEqual(errors,[])
-    console.log('PASS',touch?'phone portrait/landscape':'PC / compact PC / hybrid','real WebGL, three aligned shortcuts above Mentor and joystick; mode changes, resize and 125% zoom')
+    console.log('PASS',touch?'phone portrait/landscape':'PC / compact PC / hybrid','real WebGL, Camera follows the joystick curve; Gallery/Menu remain still; mode changes, resize and 125% zoom')
   } finally {await ctx.close()}
  }
 } finally {await browser.close();await server.close()}

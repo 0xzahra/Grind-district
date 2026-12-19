@@ -8,11 +8,12 @@
     --gd-help-right:calc(var(--gd-stick-right) + var(--gd-stick-size) + 10px);
     --gd-help-bottom:calc(var(--gd-stick-bottom) + (var(--gd-stick-size) - 44px) / 2);
   }
-  /* Keep Camera, Gallery and Menu in one row above the joystick. Explicit
-     slots keep Gallery and Menu fixed when mode changes hide Camera. */
+  /* Gallery and Menu stay on the top row. Camera sits on the outer curve
+     between Gallery and Mentor, clear of the joystick in both input modes. */
   #city-quick-dock {
     --gd-quick-key:44px;
     --gd-quick-bottom:calc(var(--gd-stick-bottom) + var(--gd-dock-clearance) + 12px);
+    --gd-camera-center-right:calc(var(--gd-stick-right) + var(--gd-dock-clearance) * .65 + 57px + (var(--gd-quick-key) - 44px) * 1.5);
     position:fixed;
     inset:auto var(--gd-stick-right) var(--gd-quick-bottom) auto;
     display:grid;
@@ -48,8 +49,8 @@
     min-block-size:var(--gd-quick-key)!important;
   }
   #city-quick-dock #cam-toggle {
-    position:relative!important;
-    inset:auto!important;
+    position:fixed!important;
+    inset:auto calc(var(--gd-camera-center-right) - var(--gd-quick-key) / 2) calc(var(--gd-quick-bottom) - 40px) auto!important;
     flex:none!important;
     transform:none!important;
   }
