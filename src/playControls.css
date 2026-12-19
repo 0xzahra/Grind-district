@@ -2,23 +2,55 @@
 @layer playControls {
   :root {
     --gd-right:env(safe-area-inset-right,0px); --gd-bottom:env(safe-area-inset-bottom,0px);
-    --gd-stick-size:116px;
+    --gd-dock-clearance:116px;
+    --gd-stick-size:var(--gd-dock-clearance);
     --gd-stick-right:calc(16px + var(--gd-right)); --gd-stick-bottom:calc(16px + var(--gd-bottom));
     --gd-help-right:calc(var(--gd-stick-right) + var(--gd-stick-size) + 10px);
     --gd-help-bottom:calc(var(--gd-stick-bottom) + (var(--gd-stick-size) - 44px) / 2);
   }
-  body.rail-shut :is(#rail-toggle,#shot,#cam-dock) {
-    position:fixed!important; inset:auto!important; width:44px!important; height:44px!important;
-    margin:0!important; transform:none!important;
+  /* Three fixed columns, not three fixed-position buttons. Keep a slot when a mode hides
+     one shortcut; the other keys keep their slots through modes, resizing and drawer opens. */
+  #city-quick-dock {
+    --gd-quick-key:44px;
+    --gd-quick-bottom:calc(var(--gd-stick-bottom) + var(--gd-dock-clearance) + 12px);
+    position:fixed;
+    inset:auto var(--gd-stick-right) var(--gd-quick-bottom) auto;
+    display:grid;
+    grid-template-columns:repeat(3,var(--gd-quick-key));
+    gap:clamp(6px,2.5vw,10px);
+    align-items:center;
+    direction:ltr;
+    pointer-events:none;
   }
-  body.rail-shut #rail-toggle { right:calc(var(--gd-right) + 14px)!important; bottom:calc(var(--gd-bottom) + 144px)!important }
-  body.rail-shut #shot { right:calc(var(--gd-right) + 72px)!important; bottom:calc(var(--gd-bottom) + 148px)!important }
-  body.rail-shut #cam-dock { right:calc(var(--gd-right) + 126px)!important; bottom:calc(var(--gd-bottom) + 119px)!important }
-  body.rail-shut #cam-toggle { width:44px!important;height:44px!important;flex:none!important }
-  body.rail-shut #cam-panel:not([hidden]) {
-    position:absolute!important; inset:auto -110px 85px auto!important; display:grid!important;
-    grid-template-columns:repeat(4,1fr)!important;width:min(265px,90vw)!important;
-    max-height:calc(100dvh - 218px - var(--gd-bottom));overflow:auto;pointer-events:auto;
+  @media (min-width:980px) and (min-height:450px) and (hover:hover) and (pointer:fine) {
+    #city-quick-dock {--gd-quick-key:48px}
+  }
+  body:not(.rail-shut) #city-quick-dock {display:none}
+  #city-quick-dock > :is(#cam-dock,#shot,#rail-toggle) {
+    position:relative!important;
+    inset:auto!important;
+    margin:0!important;
+    transform:none!important;
+  }
+  #city-quick-dock > #cam-dock {grid-area:1/1;position:static!important}
+  #city-quick-dock > #shot {grid-area:1/2}
+  #city-quick-dock > #rail-toggle {grid-area:1/3}
+  #city-quick-dock :is(#cam-dock,#cam-toggle,#shot,#rail-toggle) {
+    box-sizing:border-box!important;
+    inline-size:var(--gd-quick-key)!important;
+    block-size:var(--gd-quick-key)!important;
+    min-inline-size:var(--gd-quick-key)!important;
+    min-block-size:var(--gd-quick-key)!important;
+  }
+  #city-quick-dock #cam-toggle {flex:none!important;transform:none!important}
+  #city-quick-dock #cam-panel:not([hidden]) {
+    position:absolute!important;
+    inset:auto 0 calc(100% + 8px) auto!important;
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    width:min(265px, calc(100dvw - 32px - var(--gd-right) - env(safe-area-inset-left,0px)))!important;
+    max-height:max(36px, calc(100dvh - var(--gd-quick-bottom) - var(--gd-quick-key) - 24px - env(safe-area-inset-top,0px)));
+    overflow:auto;
+    pointer-events:auto;
   }
   body.rail-shut:not(.sheet-open,.cc-sheet-on,.drone-mode,.glass-mode,.selfie-mode,.cab-ride,.car-drive) #stick {
     left:auto!important;right:var(--gd-stick-right)!important;bottom:var(--gd-stick-bottom)!important;
@@ -26,28 +58,6 @@
   }
   body.rail-shut #stick::after {content:none!important}
   body.rail-shut:not(.sheet-open,.cc-sheet-on,.drone-mode,.glass-mode,.selfie-mode) :is(#cam-toggle,#shot,#rail-toggle) {opacity:var(--hud-opacity)!important}
-
-  /* A level walking toolbar above the joystick. Camera aligns over Mentor;
-     Menu aligns with the joystick rim. Safe insets apply once, on both axes. */
-  body.rail-shut:not(.flat,.sheet-open,.cc-sheet-on,.drone-mode,.glass-mode,.selfie-mode,.cab-ride,.car-drive,.riding,.on-metro) {
-    --walk-key:var(--gd-cam-size,44px);
-    --walk-row:calc(var(--gd-stick-bottom) + var(--gd-stick-size) + 12px);
-    --walk-first:calc(var(--gd-help-right) - (var(--walk-key) - 44px) / 2);
-    --walk-last:var(--gd-stick-right);
-  }
-  body.rail-shut:not(.flat,.sheet-open,.cc-sheet-on,.drone-mode,.glass-mode,.selfie-mode,.cab-ride,.car-drive,.riding,.on-metro) :is(#cam-dock,#cam-toggle,#shot,#rail-toggle) {
-    width:var(--walk-key)!important;height:var(--walk-key)!important;
-    min-width:var(--walk-key)!important;box-sizing:border-box!important;
-  }
-  body.rail-shut:not(.flat,.sheet-open,.cc-sheet-on,.drone-mode,.glass-mode,.selfie-mode,.cab-ride,.car-drive,.riding,.on-metro) :is(#cam-dock,#shot,#rail-toggle) {bottom:var(--walk-row)!important}
-  body.rail-shut:not(.flat,.sheet-open,.cc-sheet-on,.drone-mode,.glass-mode,.selfie-mode,.cab-ride,.car-drive,.riding,.on-metro) #cam-dock {right:var(--walk-first)!important}
-  body.rail-shut:not(.flat,.sheet-open,.cc-sheet-on,.drone-mode,.glass-mode,.selfie-mode,.cab-ride,.car-drive,.riding,.on-metro) #shot {right:calc((var(--walk-last) + var(--walk-first)) / 2)!important}
-  body.rail-shut:not(.flat,.sheet-open,.cc-sheet-on,.drone-mode,.glass-mode,.selfie-mode,.cab-ride,.car-drive,.riding,.on-metro) #rail-toggle {right:var(--walk-last)!important}
-  body.rail-shut:not(.flat,.sheet-open,.cc-sheet-on,.drone-mode,.glass-mode,.selfie-mode,.cab-ride,.car-drive,.riding,.on-metro) #cam-panel:not([hidden]) {
-    inset:auto calc(var(--walk-last) - var(--walk-first)) calc(var(--walk-key) + 8px) auto!important;
-    width:min(265px,calc(100vw - 32px - var(--gd-right)))!important;
-    max-height:max(72px,calc(100dvh - var(--walk-row) - var(--walk-key) - 30px));
-  }
   body.rail-shut #online-chip {right:calc(var(--gd-right) + 14px)!important}
   #sheet .an-open {
     color:#f6fff9!important;-webkit-text-fill-color:#f6fff9!important;text-shadow:none!important;

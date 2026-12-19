@@ -1320,36 +1320,17 @@ const apiAgents = createRemoteAgents(scene)
   must('#cam-in').addEventListener('click', () => input.nudgeZoom(-260))
   must('#cam-out').addEventListener('click', () => input.nudgeZoom(260))
   must('#cam-turn').addEventListener('click', () => input.nudgeLook(-150))
-  // Compact camera group: sits on body directly under #rail-toggle (☰). Icons only.
+  // All three shortcuts share a CSS row; opening the camera drawer never repositions its button.
   const camDock = document.getElementById('cam-dock')
   const camToggle = document.querySelector<HTMLButtonElement>('#cam-toggle')
   const camPanel = document.querySelector<HTMLElement>('#cam-panel')
-  if (camDock) {
-    document.body.appendChild(camDock)
-    camDock.hidden = false
-  }
-  const placeCamDock = () => {
-    if (!camDock) return
-    const menuBtn = document.getElementById('rail-toggle')
-    if (!menuBtn) return
-    const r = menuBtn.getBoundingClientRect()
-    if (r.width < 4) { camDock.style.top = ''; camDock.style.right = ''; return } // not laid out yet: the stylesheet default applies
-    camDock.style.top = `${Math.round(r.bottom + 8)}px`
-    camDock.style.right = `${Math.round(window.innerWidth - r.right)}px`
-    camDock.style.left = 'auto'
-  }
-  placeCamDock()
-  window.addEventListener('resize', placeCamDock)
-  // The menu button has no size while the title screen covers the HUD, so the first measure put the dock
-  // off-screen for good. Re-place it whenever the button gets its real box.
-  { const menuBtn = document.getElementById('rail-toggle'); if (menuBtn && 'ResizeObserver' in window) new ResizeObserver(placeCamDock).observe(menuBtn) }
+  if (camDock) camDock.hidden = false
   camToggle?.addEventListener('click', (e) => {
     e.stopPropagation()
     if (!camPanel || !camToggle) return
     const open = camPanel.hidden
     camPanel.hidden = !open
     camToggle.setAttribute('aria-expanded', open ? 'true' : 'false')
-    placeCamDock()
   })
   document.addEventListener('pointerdown', (e) => {
     if (!camPanel || camPanel.hidden || !camDock) return
