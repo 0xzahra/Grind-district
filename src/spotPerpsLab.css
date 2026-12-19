@@ -778,3 +778,42 @@
   .sp-card { padding: 8px; }
   .sp-book-row { font-size: 11px; padding: 2.5px 3px; }
 }
+
+/* --- Hardening against global game button/header styles --- */
+.gd-sp-lab .sp-head {
+  position: static !important;
+  inset: auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-bottom: 1px solid #1f2b36 !important;
+  background: #101820 !important;
+  box-shadow: none !important;
+}
+.gd-sp-lab .sp-book-cols {
+  display: grid !important;
+  grid-template-columns: 1.15fr 0.9fr 0.95fr !important;
+  gap: 8px !important;
+  padding: 0 6px 5px !important;
+}
+.gd-sp-lab .sp-book-row {
+  display: grid !important;
+  grid-template-columns: 1.15fr 0.9fr 0.95fr !important;
+  gap: 8px !important;
+  align-items: center !important;
+  padding: 3.5px 6px !important;
+  min-height: 22px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.gd-sp-lab .sp-book-row span:nth-child(2) {
+  text-align: right !important;
+  color: #cbd5e1 !important;
+}
+.gd-sp-lab .sp-book-row span:nth-child(3) {
+  text-align: right !important;
+  color: #94a3b8 !important;
+}
