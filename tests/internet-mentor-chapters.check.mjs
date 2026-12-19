@@ -40,13 +40,14 @@ try{
   })
   const video=page.locator('video.st-mentor-video')
   const link=n=>origin+(city?'/?lesson=internet&guided=1&src=demo':'/watch.html?lesson=internet')+'&clip='+n
-  const verify=async n=>{
+  const verify=async(n,playing=false)=>{
    await video.waitFor()
-   await page.waitForFunction(({name,start,n})=>{
+   await page.waitForFunction(({name,start,n,playing})=>{
     const v=document.querySelector('video.st-mentor-video')
     const counter=document.querySelector('.st-counter')?.innerText??''
-    return v?.readyState>=1&&v.currentSrc.includes('/demo/campus-mentor-'+name+'.mp4')&&Math.abs(v.currentTime-start)<.25&&counter.includes('0'+n+' / 07')
-   },{name:files[n-1],start:starts[n-1],n})
+    return v?.readyState>=1&&v.currentSrc.includes('/demo/campus-mentor-'+name+'.mp4')&&counter.includes('0'+n+' / 07')&&
+      (playing?!v.paused&&v.currentTime>=start+.08:v.paused&&Math.abs(v.currentTime-start)<.25)
+   },{name:files[n-1],start:starts[n-1],n,playing})
    const meta=await video.evaluate(v=>[v.videoWidth,v.videoHeight,v.getBoundingClientRect().width])
    assert.deepEqual(meta.slice(0,2),[1080,1920])
    assert(meta[2]>0&&meta[2]<=width)
@@ -67,14 +68,14 @@ try{
   await action('Back').click();await verify(5)
   // The request slice ends at the narration break, before troubleshooting begins.
   await video.evaluate(async v=>{v.currentTime=11.47;await v.play()})
-  await verify(6)
-  await action('Next').click();await verify(7)
+  await verify(6,true)
+  await action('Next').click();await verify(7,true)
   await action('Next').click()
   await page.locator('.st-panel h3').waitFor()
   assert.equal(await page.locator('.st-panel h3').innerText(),quizPrompt(film.checks[3].prompt))
   await page.getByText('Clue & options',{exact:true}).click()
   await page.getByRole('button',{name:'Replay clue',exact:true}).click()
-  await verify(7)
+  await verify(7,true)
   await action('Retry').click()
   assert.equal(await page.locator('.st-panel h3').innerText(),quizPrompt(film.checks[3].prompt))
   if(!city){

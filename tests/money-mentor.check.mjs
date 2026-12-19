@@ -35,13 +35,17 @@ try{
   })
   await p.goto(origin+'/watch.html?lesson=money')
   const video=p.locator('.st-mentor-video')
-  const verifyVideo=async(key,start=0)=>{
+  const verifyVideo=async(key,start=0,playing=false)=>{
    await video.waitFor()
-   await p.waitForFunction(()=>document.querySelector('video.st-mentor-video')?.readyState>=1)
+   await p.waitForFunction(({key,start,playing})=>{
+    const v=document.querySelector('video.st-mentor-video')
+    return v?.readyState>=1&&v.currentSrc.includes('/demo/campus-money-'+key+'.mp4')&&
+      (playing?!v.paused&&v.currentTime>=start+.08:v.paused&&Math.abs(v.currentTime-start)<.25)
+   },{key,start,playing})
    const meta=await video.evaluate(v=>({file:new URL(v.src).pathname,w:v.videoWidth,h:v.videoHeight,t:v.currentTime,seconds:v.duration,width:v.getBoundingClientRect().width}))
    assert.equal(meta.file,'/demo/campus-money-'+key+'.mp4')
    assert.deepEqual([meta.w,meta.h],[1080,1920])
-   assert(Math.abs(meta.t-start)<.25,JSON.stringify(meta));assert(meta.width<=width)
+   assert(meta.width<=width)
    return meta.seconds
   }
   const endVideo=()=>video.evaluate(async v=>{v.currentTime=v.duration-.24;await v.play()})
@@ -60,11 +64,11 @@ try{
   assert(Math.abs(await verifyVideo('exchange')-5.5)<.04)
   await endVideo()
   await quiz(1)
-  assert(Math.abs(await verifyVideo('price-and-savings')-6.625)<.04)
+  assert(Math.abs(await verifyVideo('price-and-savings',0,true)-6.625)<.04)
   await endVideo()
   await quiz(0)
   await quiz(2)
-  assert(Math.abs(await verifyVideo('budget')-54.25)<.05)
+  assert(Math.abs(await verifyVideo('budget',0,true)-54.25)<.05)
   await endVideo()
   await quiz(3)
   await p.getByText('4 / 4 decisions solved',{exact:true}).last().waitFor()

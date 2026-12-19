@@ -34,13 +34,14 @@ try{
   })
   await p.goto(origin+'/watch.html?lesson=webEras')
   const video=p.locator('.st-mentor-video')
-  const verify=async(key,index,start=0)=>{
+  const verify=async(key,index,start=0,playing=false)=>{
    await video.waitFor()
-   await p.waitForFunction(({label,i,offset})=>{
+   await p.waitForFunction(({label,i,offset,playing})=>{
     const v=document.querySelector('video.st-mentor-video')
     const counter=document.querySelector('.st-counter')?.textContent||''
-    return v?.readyState>=1&&v.currentSrc.includes('/demo/campus-web-eras-'+label+'.mp4')&&Math.abs(v.currentTime-offset)<.25&&counter.includes('0'+i+' / 05')
-   },{label:key,i:index,offset:start})
+    return v?.readyState>=1&&v.currentSrc.includes('/demo/campus-web-eras-'+label+'.mp4')&&counter.includes('0'+i+' / 05')&&
+      (playing?!v.paused&&v.currentTime>=offset+.08:v.paused&&Math.abs(v.currentTime-offset)<.25)
+   },{label:key,i:index,offset:start,playing})
    const meta=await video.evaluate(v=>({ w:v.videoWidth,h:v.videoHeight,seconds:v.duration,width:v.getBoundingClientRect().width}))
    assert.deepEqual([meta.w,meta.h],[1080,1920])
    assert(meta.width>0&&meta.width<=width)
@@ -60,15 +61,15 @@ try{
   }
   assert(Math.abs(await verify('read',1)-8.375)<.04)
   await watchEnd()
-  assert(Math.abs(await verify('participate',2)-9.125)<.04)
+  assert(Math.abs(await verify('participate',2,0,true)-9.125)<.04)
   await watchEnd()
   await quiz(1)
-  assert(Math.abs(await verify('own',3)-30.875)<.04)
+  assert(Math.abs(await verify('own',3,0,true)-30.875)<.04)
   await video.evaluate(async(v,t)=>{v.currentTime=t-.23;await v.play()},webErasVoteQuizAt)
   await quiz(0);await quiz(2)
-  await verify('own',4,webErasVoteQuizAt)
+  await verify('own',4,webErasVoteQuizAt,true)
   await next()
-  await verify('own',5,webErasPortabilityAt)
+  await verify('own',5,webErasPortabilityAt,true)
   await next()
   await p.locator('.st-panel strong',{hasText:'3 / 3 decisions solved'}).waitFor()
   assert.deepEqual(seen,[1,0,2])

@@ -21,7 +21,8 @@ import { internetLessonGuide } from './internetLessonGuide.ts'
 import { internetMentorClip } from './internetMentorClips.ts'
 import { moneyMentorClip } from './moneyMentorClips.ts'
 import { webErasMentorClip } from './webErasMentorClips.ts'
-import { prefetchVoice } from './speech.ts'
+import { prefetchVoice, speechBusy, stopSpeaking } from './speech.ts'
+import { duckMusic } from './music.ts'
 import { isEnglish } from './i18n.ts'
 import { drawInternetDecision, drawInternetLesson, internetCue } from './internetLessonArt.ts'
 
@@ -47,10 +48,20 @@ export function studio(f:Film,o:Options){
  let i=0,replay=-1
  let stopQuiz: (()=>void) | undefined
  let stopVideo: (()=>void) | undefined
+ // Reuse the actual media element across chapters and quiz breaks. Some
+ // browsers grant unmuted playback to an element, not to the entire page.
+ const mentorVideo=node('video','st-mentor-video')
+ mentorVideo.controls=true;mentorVideo.playsInline=true;mentorVideo.preload='metadata'
+ try{mentorVideo.muted=localStorage.getItem('gd.lessonVoice')==='off'||localStorage.getItem('gd.voices')==='off'}catch{/* storage can be blocked */}
  // One explicit fallback applies for the rest of a session; the original lessons never disappear.
  const mentorMode = new URLSearchParams(location.search).get('mentorClipPilot')
  let showMentorFilm = mentorMode==='1'||(__PREVIEW__&&mentorMode!=='0')
  let coveredAppliedInFilm=false, chainMentorPlayback=false
+ const clearMentorSource=()=>{
+  if(!mentorVideo.hasAttribute('src'))return
+  mentorVideo.removeAttribute('src')
+  mentorVideo.load()
+ }
  let next=()=>{},back=()=>{}
  function stop(){
   stopQuiz?.();stopQuiz=undefined;stopVideo?.();stopVideo=undefined;playback.stop()
@@ -60,7 +71,7 @@ export function studio(f:Film,o:Options){
   stop();root.replaceChildren()
   for(let p:HTMLElement|null=root;p;p=p.parentElement){if(p.scrollTop)p.scrollTop=0;if(p.id==='sheet')break}
  }
- const exit=(fn:()=>void)=>{stop();fn()}
+ const exit=(fn:()=>void)=>{stop();clearMentorSource();fn()}
  const top=(stage:'watch'|'end'='watch')=>studyFrame(root,{
   id:f.id,title:f.title,clip:i,length:f.beats.length,junior:o.junior,
   stage:stage==='watch'&&replay>=0?'retry':stage,
@@ -91,7 +102,8 @@ export function studio(f:Film,o:Options){
  }
  let pause=()=>{}
  function end(){
-  reset();top('end').guide();pause=()=>{};back=()=>paint(i);next=()=>{}
+  reset();clearMentorSource();chainMentorPlayback=false
+  top('end').guide();pause=()=>{};back=()=>paint(i);next=()=>{}
   const missing=picks.findIndex(p=>p===-1)
   const panel=node('div','st-panel')
   panel.append(node('small','',f.id==='challenge'?'Campus Challenge':'Your takeaway'),node('h3','',f.title),node('p','',f.beats.find(b=>b.level.endsWith('Advanced'))?.text??f.beats.at(-1)!.text))
@@ -150,7 +162,13 @@ export function studio(f:Film,o:Options){
   }
   const reward=guided?node('div','st-reward st-guided-feedback'):null
   reward?.setAttribute('role','status');reward?.setAttribute('aria-atomic','true')
-  const move=guided?btn('Continue',onward,'st-go st-guide-continue'):null
+  // Continue confirms the handoff without cutting off Zahra's spoken result.
+  // The same queued transition runs even if the learner doesn't press it.
+  const move=guided?btn('Continue',()=>{
+   if(!move)return
+   move.textContent='Continuing…'
+   move.setAttribute('aria-disabled','true')
+  },'st-go st-guide-continue'):null
   if(move)move.hidden=true
   quiz.choices.forEach((s,k)=>{
    const choice=btn(s,()=>{
@@ -177,9 +195,10 @@ export function studio(f:Film,o:Options){
      move.hidden=false;move.disabled=false
      if(tools)tools.hidden=true
      more.querySelectorAll('button').forEach(b=>b.disabled=true)
-     back=()=>{};next=onward;move.focus()
+     back=()=>{};next=()=>move.click()
      cue.announce(coachCues.correct)
      cue.resume(onward, 1100)
+     move.focus()
      return
     }
     next=back=()=>{}
@@ -224,33 +243,67 @@ export function studio(f:Film,o:Options){
   i=at;const beat=f.beats[i]!
   o.track?.(i,false)
   const {meter,guide}=top()
-  const mentorSegment=showMentorFilm?(guided?internetMentorClip(i):replay<0?(plannedMoneyMentor?moneyMentorClip(i):plannedWebErasMentor?webErasMentorClip(i):undefined):undefined):undefined
+  const mentorSegment=showMentorFilm?(guided?internetMentorClip(i):plannedMoneyMentor?moneyMentorClip(i):plannedWebErasMentor?webErasMentorClip(i):undefined):undefined
   if(mentorSegment){
    const wrap=node('div','st-mentor-video-pilot')
-   const video=node('video','st-mentor-video')
+   const stage=node('div','st-mentor-video-stage')
+   const video=mentorVideo
    const action=node('div','st-mentor-video-actions')
-   const clipStatus=node('p','','');clipStatus.setAttribute('role','status')
-   video.controls=true;video.playsInline=true;video.preload='metadata'
+   const clipStatus=node('p','st-mentor-video-status');clipStatus.setAttribute('role','status')
    video.setAttribute('aria-label',mentorSegment.label)
-   video.src=mentorSegment.file
-   const old=btn('Use original lesson',()=>{showMentorFilm=false;coveredAppliedInFilm=false;paint(at)})
+   const play=node('button','st-mentor-video-play st-go','Play clip')
+   play.type='button'
+   let touchPlayedAt=-Infinity
+   // The mobile city, unlike the standalone lesson, can deliver a real touch
+   // release over the video without dispatching a compatibility click.
+   // Use that trusted release while browser media activation is still live.
+   play.onpointerup=event=>{
+    if(event.pointerType!=='touch'||!event.isPrimary)return
+    const box=play.getBoundingClientRect()
+    if(event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom)return
+    touchPlayedAt=performance.now()
+    attemptPlayback(false)
+   }
+   play.onclick=event=>{
+    if(event.detail>0&&performance.now()-touchPlayedAt<650)return
+    attemptPlayback(false)
+   }
+   const old=btn('Use original lesson',()=>{
+    chainMentorPlayback=false;showMentorFilm=false;coveredAppliedInFilm=false;paint(at)
+   })
    const proceed=btn(replay<0?'Next':'Retry',()=>next(),'st-go')
    const previous=btn('Back',()=>back())
    previous.disabled=at===0&&!o.finish
    action.append(previous,proceed)
-   wrap.append(video,action,old)
-   if(replay>=0&&guided)wrap.append(node('p','st-hint',guided.nudges[replay]??f.checks[replay]!.hint))
+   stage.append(video,play)
+   wrap.append(stage,clipStatus,action,old)
+   if(replay>=0)wrap.append(node('p','st-hint',guided?.nudges[replay]??f.checks[replay]!.hint))
    if(!o.junior){
     const saveClip=btn('Download',openDownload)
     saveClip.prepend(lessonIcon('download'))
     wrap.append(saveClip)
    }
-   wrap.append(clipStatus)
    root.append(wrap)
    guide()
-   let completed=false
+   let completed=false,engaged=false,played=false,initialized=false,requests=0
+   const visible=()=>!root.closest('[hidden],[inert],dialog:not([open])')
+   const active=()=>!completed&&video.isConnected&&video.parentElement===stage&&visible()
+   function attemptPlayback(automatic:boolean){
+    if(!active()||document.hidden)return
+    const request=++requests
+    void video.play().catch(error=>{
+     if(!active()||request!==requests||error?.name==='AbortError')return
+     chainMentorPlayback=false
+     play.hidden=false
+     if(error?.name==='NotAllowedError'){
+      clipStatus.textContent=automatic?'Autoplay is blocked. Choose Play clip to continue.':'Playback is blocked. Try the video’s Play control.'
+     }else{
+      clipStatus.textContent='Video unavailable. Try Play again or use the original lesson.'
+     }
+    })
+   }
    const endSegment=(watched:boolean)=>{
-    if(completed||!video.isConnected)return
+    if(!active())return
     completed=true;video.pause()
     if(replay>=0){const q=replay;replay=-1;check(q,true);return}
     if(mentorSegment.part==='key'&&watched)coveredAppliedInFilm=true
@@ -258,41 +311,83 @@ export function studio(f:Film,o:Options){
     advance()
    }
    next=()=>endSegment(false)
-   back=()=>{replay=-1;if(at>0)paint(mentorSegment.previous);else if(o.finish)exit(o.back)}
-   pause=()=>video.pause()
-   try{video.muted=localStorage.getItem('gd.lessonVoice')==='off'||localStorage.getItem('gd.voices')==='off'}catch{/* storage can be blocked */}
+   back=()=>{chainMentorPlayback=false;replay=-1;if(at>0)paint(mentorSegment.previous);else if(o.finish)exit(o.back)}
+   pause=()=>{
+    chainMentorPlayback=false;requests++
+    video.pause()
+    duckMusic(false)
+    play.textContent=played?'Resume clip':'Play clip'
+    play.hidden=false
+   }
    const checkRange=()=>{
-    if(!video.isConnected||completed)return
+    if(!active()||!initialized)return
     const end=mentorSegment.end??video.duration
     if(video.currentTime+0.075<mentorSegment.start){video.currentTime=mentorSegment.start;return}
     if(mentorSegment.end!==undefined&&video.currentTime>=end){endSegment(true);return}
     if(Number.isFinite(end)&&end>mentorSegment.start)meter.style.setProperty('--at',Math.min(100,100*(video.currentTime-mentorSegment.start)/(end-mentorSegment.start))+'%')
    }
-   video.onplay=()=>{chainMentorPlayback=true}
-   video.onloadedmetadata=()=>{
-    if(mentorSegment.start>0)video.currentTime=mentorSegment.start
-    checkRange()
-    if(!video.isConnected||document.hidden||!chainMentorPlayback||matchMedia('(prefers-reduced-motion: reduce)').matches)return
-    const connection=(navigator as Navigator & {connection?:{saveData?:boolean;effectiveType?:string}}).connection
-    if(connection?.saveData||/2g$/.test(connection?.effectiveType??''))return
-    void video.play().catch(()=>{if(video.isConnected)clipStatus.textContent='Tap Play to continue.'})
+   video.onplay=()=>{if(active())engaged=true}
+   video.onplaying=()=>{
+    if(!active())return
+    if(document.hidden){pause();return}
+    played=true;chainMentorPlayback=true
+    if(!video.muted&&speechBusy())stopSpeaking()
+    duckMusic(!video.muted)
+    play.hidden=true;clipStatus.textContent=''
    }
+   video.onvolumechange=()=>{
+    if(!active()||video.paused||!played)return
+    if(!video.muted&&speechBusy())stopSpeaking()
+    duckMusic(!video.muted)
+   }
+   video.onpause=()=>{
+    // A natural ending also fires pause. It must not break the chain.
+    if(!active()||!engaged||video.ended||!video.paused)return
+    pause()
+   }
+   const position=()=>{
+    if(!active()||initialized)return
+    initialized=true
+    if(Math.abs(video.currentTime-mentorSegment.start)>.01)video.currentTime=mentorSegment.start
+    checkRange()
+   }
+   video.onloadedmetadata=position
    video.ontimeupdate=video.onseeked=checkRange
    video.onended=()=>endSegment(true)
-   video.onerror=()=>{if(video.isConnected)clipStatus.textContent='Video unavailable. Use the original lesson to continue.'}
-   const detached=new MutationObserver(()=>{if(!root.isConnected)stopVideo?.()})
-   for(let parent=root.parentElement;parent;parent=parent.parentElement)detached.observe(parent,{childList:true})
-   queueMicrotask(()=>{for(let parent=root.parentElement;parent;parent=parent.parentElement)if(video.isConnected)detached.observe(parent,{childList:true})})
-   const hold=()=>{if(document.hidden)video.pause()}
+   video.onerror=()=>{if(active()){chainMentorPlayback=false;play.hidden=false;clipStatus.textContent='Video unavailable. Use the original lesson to continue.'}}
+   const detached=new MutationObserver(()=>{
+    if(!root.isConnected){stopVideo?.();clearMentorSource()}
+    else if(!visible())pause()
+   })
+   const observeShell=()=>{
+    for(let parent:HTMLElement|null=root;parent;parent=parent.parentElement)if(video.isConnected)
+     detached.observe(parent,{childList:true,attributes:true,attributeFilter:['hidden','inert','open']})
+   }
+   observeShell();queueMicrotask(observeShell)
+   const hold=()=>{if(document.hidden)pause()}
    document.addEventListener('visibilitychange',hold)
    stopVideo=()=>{
+    requests++
     detached.disconnect()
     document.removeEventListener('visibilitychange',hold)
-    video.onended=video.onerror=video.ontimeupdate=video.onloadedmetadata=video.onseeked=video.onplay=null
-    video.pause();video.removeAttribute('src');video.load()
+    video.onended=video.onerror=video.ontimeupdate=video.onloadedmetadata=video.onseeked=video.onplay=video.onplaying=video.onpause=video.onvolumechange=null
+    video.pause()
+    duckMusic(false)
    }
+   const sameSource=video.getAttribute('src')===mentorSegment.file
+   if(!sameSource)video.src=mentorSegment.file
+   // Ask to play on insertion, not several seconds later when metadata
+   // happens to arrive. A previous deliberate Play is still required.
+   queueMicrotask(()=>{
+    if(!active())return
+    if(sameSource&&video.readyState>=1)position()
+    if(!chainMentorPlayback||document.hidden)return
+    const connection=(navigator as Navigator & {connection?:{saveData?:boolean;effectiveType?:string}}).connection
+    if(!connection?.saveData&&!/2g$/.test(connection?.effectiveType??''))attemptPlayback(true)
+   })
    return
   }
+  clearMentorSource()
   const scene=node('canvas','st-art');scene.width=720;scene.height=540;scene.setAttribute('aria-label',beat.labels.replaceAll('|',', '))
   const g=scene.getContext('2d',{alpha:false})!
   const panel=node('article','st-story'),copy=node('div','st-copy')

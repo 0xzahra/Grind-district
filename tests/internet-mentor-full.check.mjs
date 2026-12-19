@@ -28,12 +28,16 @@ try {
    localStorage.setItem('gd.music','off')
   })
   const video=p.locator('video.st-mentor-video')
-  const verify=async(key,at=0)=>{
+  const verify=async(key,at=0,playing=false)=>{
    await video.waitFor()
-   await p.waitForFunction(()=>document.querySelector('video.st-mentor-video')?.readyState>=1)
+   await p.waitForFunction(({key,at,playing})=>{
+    const v=document.querySelector('video.st-mentor-video')
+    return v?.readyState>=1&&v.currentSrc.includes('/demo/campus-mentor-'+key+'.mp4')&&
+      (playing?!v.paused&&v.currentTime>=at+.08:v.paused&&Math.abs(v.currentTime-at)<.25)
+   },{key,at,playing})
    const d=await video.evaluate(v=>({name:new URL(v.src).pathname, w:v.videoWidth, h:v.videoHeight, current:v.currentTime, duration:v.duration,bounds:v.getBoundingClientRect().width}))
    assert(d.name.endsWith('campus-mentor-'+key+'.mp4'),JSON.stringify(d))
-   assert.deepEqual([d.w,d.h],[1080,1920]);assert(Math.abs(d.current-at)<.3,JSON.stringify(d));assert(d.bounds<=width)
+   assert.deepEqual([d.w,d.h],[1080,1920]);assert(d.bounds<=width)
    return d.duration
   }
   const seen=new Set()
@@ -61,10 +65,10 @@ try {
   // Seek and really play through last central frames. Only real play-to-end marks applied lessons as covered.
   await video.evaluate(async v=>{v.currentTime=v.duration-.23;await v.play()})
   await quiz(1)
-  await verify('recap')
+  await verify('recap',0,true)
   await video.evaluate(async(v,t)=>{v.currentTime=t-.28;await v.play()},INTERNET_MENTOR_QUIZ_BREAK)
   await quiz(2)
-  const length=await verify('recap',INTERNET_MENTOR_QUIZ_BREAK)
+  const length=await verify('recap',INTERNET_MENTOR_QUIZ_BREAK,true)
   assert(length>19)
   await p.getByRole('button',{name:'Next',exact:true}).click()
   await quiz(3)

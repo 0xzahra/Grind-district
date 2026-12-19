@@ -54,6 +54,9 @@ export function quizFeedback(root: HTMLElement, retry: boolean, prompt: string, 
   // A pointer press or keyboard focus is earlier than click. Silence even a
   // still-loading introduction as soon as the player starts to answer.
   function quiet(event: Event) {
+    // Finishing a scored response is different from the welcome: pressing or
+    // focusing navigation during the handoff must not cut off the result.
+    if(timer)return
     if(event.type==='focusin'&&event.target===compact?.question)return
     if (event.target instanceof Node && !bar.contains(event.target) && !readKey.contains(event.target)) { generation++; guide.dismiss() }
   }
