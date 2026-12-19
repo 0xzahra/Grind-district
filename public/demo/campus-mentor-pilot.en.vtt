@@ -1,0 +1,77 @@
+WEBVTT
+
+1
+00:00:00.340 --> 00:00:02.630
+When I open the exam timetable,
+
+2
+00:00:02.630 --> 00:00:04.360
+my browser sends a request.
+
+3
+00:00:04.710 --> 00:00:07.015
+The page data comes back in packets.
+
+4
+00:00:07.245 --> 00:00:09.415
+My device puts the data together,
+
+5
+00:00:09.415 --> 00:00:11.380
+and the browser displays the page.
+
+6
+00:00:12.070 --> 00:00:14.140
+Now the timetable won’t load,
+
+7
+00:00:14.140 --> 00:00:15.935
+but the library website does.
+
+8
+00:00:16.275 --> 00:00:17.155
+That doesn’t tell me
+
+9
+00:00:17.155 --> 00:00:18.440
+exactly what broke.
+
+10
+00:00:19.140 --> 00:00:21.610
+I try the timetable on my laptop
+
+11
+00:00:21.610 --> 00:00:22.945
+using another connection.
+
+12
+00:00:23.375 --> 00:00:25.005
+If it fails on both,
+
+13
+00:00:25.005 --> 00:00:26.325
+the timetable service
+
+14
+00:00:26.325 --> 00:00:27.295
+may be the problem.
+
+15
+00:00:27.895 --> 00:00:28.995
+This copy says,
+
+16
+00:00:28.995 --> 00:00:30.120
+“saved yesterday.”
+
+17
+00:00:30.400 --> 00:00:32.040
+I can read it offline,
+
+18
+00:00:32.040 --> 00:00:33.360
+but I’ll verify the date
+
+19
+00:00:33.360 --> 00:00:34.580
+before relying on it.

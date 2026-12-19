@@ -9,7 +9,9 @@ export const voicesOn = (): boolean => {
   if (fallback !== undefined) return fallback
   try { return localStorage.getItem(PREF) !== 'off' } catch { return true }
 }
-type Speaker = { gender: 'f' | 'm'; seed?: number; voice?: 'zahra'; npc?: string; passing?: boolean; done?: () => void }
+// A caller opting in to localLang never falls back to a remote device voice.
+type SpeechRoute = { localLang?: string; unavailable?: () => void; completed?: () => void }
+type Speaker = SpeechRoute & { gender: 'f' | 'm'; seed?: number; voice?: 'zahra'; npc?: string; passing?: boolean; done?: () => void }
 let current: Speaker | null = null // Includes a still-loading guide or a device voice waiting to start.
 let npcTimer = 0, nextGreeting = 0
 // Zahra's recorded voice (scripts/gen-zahra-voice.py, a neural voice): the same warm voice on every phone. The owner
@@ -28,13 +30,14 @@ function began(my: number, name: string): boolean {
   if (!nowName) { nowName = name; duckMusic(true, 'dialogue'); talking(name, true) }
   return true
 }
-function ended(my: number): void {
+function ended(my: number, natural = false): void {
   if (my !== playToken || !current) return
   const speaker = current, name = nowName
   current = null; nowName = null
   if (npcTimer) { window.clearTimeout(npcTimer); npcTimer = 0 }
   if (name) { duckMusic(false, 'dialogue'); talking(name, false) }
   speaker.done?.()
+  if (natural) speaker.completed?.()
 }
 const audioEl = (): HTMLAudioElement => (player ??= Object.assign(new Audio(), { preload: 'auto' }))
 /** A twentieth of a second of silence, made on the spot (no file to fetch), to unlock the player on a tap. */
@@ -73,9 +76,9 @@ const matches = (v: SpeechSynthesisVoice, code: string) => {
   return lang === code || (code === 'zh' && lang === 'cmn')
 }
 export const hasVoiceFor = (code: string): boolean => { if (!all.length) load(); return all.some(v => matches(v, code)) }
-function pick(gender: 'f' | 'm', code: string, seed: number): SpeechSynthesisVoice | undefined {
+function pick(gender: 'f' | 'm', code: string, seed: number, localOnly = false): SpeechSynthesisVoice | undefined {
   if (!all.length) load()
-  const own = all.filter(v => matches(v, code))
+  const own = all.filter(v => (!localOnly || v.localService === true) && matches(v, code))
   if (!own.length) return undefined
   const want = gender === 'f' ? FEMALE : MALE, avoid = gender === 'f' ? MALE : FEMALE
   const rank = (v: SpeechSynthesisVoice) => (want.test(v.name) ? 0 : avoid.test(v.name) ? 8 : 3)
@@ -89,6 +92,11 @@ function pick(gender: 'f' | 'm', code: string, seed: number): SpeechSynthesisVoi
 /** A computer with no spoken voices at all (Linux Chrome has none): the device voice would stay silent, and asking it to
  *  speak would also cut off the recorded line that is playing. Phones are left alone (their list can load late). */
 const noDeviceVoice = (): boolean => { if (typeof speechSynthesis === 'undefined' || typeof SpeechSynthesisUtterance === 'undefined') return true; try { if (!all.length) load(); return !all.length && !matchMedia('(pointer: coarse)').matches } catch { return false } }
+
+// The three released adult mentor quizzes opt into an installed matching voice.
+const primary = (value: string) => value.toLowerCase().split(/[-_]/)[0]!
+const localVoice = (value: string) => pick('f', primary(value), 0, true)
+const localFor = (_text: string, who: SpeechRoute) => who.localLang
 
 // Only pass authored character lines here, never player messages or account data.
 export function speakNpc(text: string, who: { npc: string; gender: 'f' | 'm'; seed: number; passing?: boolean; done?: () => void }): boolean {
@@ -122,6 +130,12 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
   document.addEventListener('visibilitychange', () => { if (document.hidden) stopNpcSpeech() })
 }
 
+function failed(my: number, who: Speaker): void {
+  if (my !== playToken || current !== who) return
+  ended(my)
+  who.unavailable?.()
+}
+
 /** Play one of Zahra's recorded lines (English, or a native recording of a translated line). If the clip cannot
  *  play (blocked, offline), the phone's own voice says the line instead, so Listen and Watch are never silent. */
 function speakClip(text: string, name: string, who: Speaker): void {
@@ -131,12 +145,13 @@ function speakClip(text: string, name: string, who: Speaker): void {
   let started = false
   const fail = () => {
     if (my !== playToken || !current) return
-    if (started || noDeviceVoice()) return ended(my)
-    speakDevice(text, who, 'en')
+    const local = localFor(text, who)
+    if (started || noDeviceVoice() || (local && !localVoice(local))) return failed(my, who)
+    speakDevice(text, who, local ? primary(local) : 'en')
   }
   a.onplaying = () => { if (began(my, name)) started = true }
-  a.onended = () => ended(my)
-  a.onpause = () => { if (started && a.paused) ended(my) }
+  a.onended = () => ended(my, true)
+  a.onpause = () => { if (started && a.paused) ended(my, a.ended) }
   a.onerror = fail
   a.muted = false
   a.src = `/assets/voice/zahra/${clipKey(text)}.mp3`
@@ -149,6 +164,11 @@ export function speak(text: string, who: Speaker = { gender: 'f' }): void {
   // In another language a UI line is spoken once its translation is on screen; other lines stay English.
   if (!isEnglish() && untranslated(text)) return
   if (ZAHRA_RECORDED && who.voice === 'zahra' && ZAHRA_CLIPS.has(clipKey(text))) return speakClip(text, name, who)
+  const local = localFor(text, who)
+  if (local) {
+    if (localVoice(local)) speakDevice(text, who, primary(local))
+    return
+  }
   let want2 = !isEnglish() && isTranslation(text) ? speechLang().split('-')[0]!.toLowerCase() : 'en'
   // No voice for that language on this phone (often Hausa or Yoruba): say the English line instead, in Zahra's
   // recorded voice where there is one, rather than an English voice mangling the other language.
@@ -172,7 +192,9 @@ function speakDevice(text: string, who: Speaker, want2: string): void {
       .replace(/\bWeb3\b/gi, 'Web three').replace(/\bP2P\b/g, 'peer to peer').replace(/\bMcGrind\b/g, 'Mc Grind') : said
     const u = new SpeechSynthesisUtterance(clear.replace(/[·•]/g, ',').replace(/[\u{1F300}-\u{1FAFF}]/gu, ''))
     const seed = who.npc ? (who.seed ?? 0) : 0
-    const v = pick(who.gender, want2, seed)
+    const local = localFor(text, who)
+    const v = local ? localVoice(local) : pick(who.gender, want2, seed)
+    if (local && !v) return failed(my, who)
     if (v) u.voice = v
     u.lang = v?.lang ?? (want2 === 'en' && !isEnglish() ? 'en-GB' : speechLang())
     u.pitch = 1
@@ -184,9 +206,10 @@ function speakDevice(text: string, who: Speaker, want2: string): void {
       if (my === playToken) stopSpeaking()
     }, Math.max(10000, 4000 + text.length * 130))
     u.onstart = () => { began(my, name) }
-    u.onend = u.onerror = () => ended(my)
+    u.onend = () => ended(my, true)
+    u.onerror = () => failed(my, who)
     speechSynthesis.speak(u)
-  } catch { ended(my) }
+  } catch { failed(my, who) }
 }
 /** Stop whoever is talking (recorded or phone voice) and tell the face to close at once. */
 export function stopSpeaking(): void {
@@ -195,6 +218,8 @@ export function stopSpeaking(): void {
   try { if (player && !player.paused) player.pause() } catch { /* */ }
   ended(playToken)
 }
+/** The shared player is reserved, including while the next line is still loading. */
+export const speechBusy = (): boolean => current !== null
 /** Someone is speaking right now. */
 export const isSpeaking = (): boolean => nowName !== null
 
@@ -205,6 +230,10 @@ export function voiceFor(text: string, who: { voice?: 'zahra' } = {}): 'clip' | 
   if (!isEnglish() && untranslated(text)) return 'none'
   if (ZAHRA_RECORDED && who.voice === 'zahra' && ZAHRA_CLIPS.has(clipKey(text))) return 'clip'
   return !noDeviceVoice() ? 'device' : 'none'
+}
+export function voiceForLesson(text: string, who: SpeechRoute & { voice?: 'zahra' } = {}): 'clip' | 'device' | 'none' {
+  const kind = voiceFor(text, who)
+  return kind === 'device' && who.localLang && !localVoice(who.localLang) ? 'none' : kind
 }
 const fetched = new Set<string>()
 let queue: Promise<unknown> = Promise.resolve()
@@ -228,6 +257,26 @@ export function speakGuide(text: string): () => void {
   const token = playToken
   return () => {
     if (before === token || token !== playToken) return
+    // A paused player may still download a pending cue. Release only our own
+    // unstarted recording, never a lesson or another character's audio.
+    const pending = player && !nowName && player.networkState === player.NETWORK_LOADING
+      && player.getAttribute('src')?.startsWith('/assets/voice/zahra/') ? player : null
+    stopSpeaking()
+    if (pending && playToken === token + 1) {
+      pending.removeAttribute('src')
+      pending.load()
+    }
+  }
+}
+
+export function speakLessonGuide(text: string, route: SpeechRoute = {}): () => void {
+  // An MP3 failure switches playback tokens but keeps the same Speaker object.
+  // Follow only this cue across that handoff, never the next lesson or NPC.
+  const cue: Speaker = { gender: 'f', voice: 'zahra', seed: 3, ...route }
+  speak(text, cue)
+  return () => {
+    if (current !== cue) return
+    const token = playToken
     // A paused player may still download a pending cue. Release only our own
     // unstarted recording, never a lesson or another character's audio.
     const pending = player && !nowName && player.networkState === player.NETWORK_LOADING

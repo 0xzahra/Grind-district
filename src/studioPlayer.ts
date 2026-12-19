@@ -1,13 +1,32 @@
+import { studio as legacyStudio } from './studioLegacy.ts'
+import { moneyMentorDownload } from './moneyMentorDownload.ts'
+import { webErasMentorDownload } from './webErasMentorDownload.ts'
+import { validatedMentorDownload } from './mentorLessonDownloads.ts'
+import { coachCues } from './coachCues.ts'
+import { quizPrompt } from './mentorLines.ts'
+import { quizFeedback } from './quizFeedback.ts'
 import { studyFrame } from './studyFrame.ts'
-import { lessonActions } from './lessonActions.ts'
+import { lessonIcon } from './lessonIcons.ts'
+import { lessonActions } from './releasedLessonActions.ts'
 import { addWorkshop } from './workshopButton.ts'
 import { nextLesson, nextLessonLink } from './lessonSequence.ts'
-import { clipPlayback } from './clipPlayback.ts'
+import { clipPlayback } from './releasedClipPlayback.ts'
 import { practiceLinks } from './lessonLinks.ts'
 import './studio.css'
+import './releasedMentorStudio.css'
+import './internetQuiz.css'
+import './mentorVideoPilot.css'
 import { teenLessons, readingFor, type Film } from './studio.ts'
 import { illustrate } from './studioCanvas.ts'
-import { downloadLesson } from './lessonDownload.ts'
+import { downloadLesson } from './mentorLessonDownloadDialog.ts'
+import { internetLessonGuide } from './internetLessonGuide.ts'
+import { internetMentorClip } from './internetMentorClips.ts'
+import { moneyMentorClip } from './moneyMentorClips.ts'
+import { webErasMentorClip } from './webErasMentorClips.ts'
+import { prefetchVoice, speechBusy, stopSpeaking } from './speech.ts'
+import { duckMusic } from './music.ts'
+import { isEnglish } from './i18n.ts'
+import { drawInternetDecision, drawInternetLesson, internetCue } from './internetLessonArt.ts'
 
 type Options={
  junior?:boolean; back:()=>void; leave:()=>void; onward?:()=>void; certificate?:()=>void
@@ -22,21 +41,43 @@ function btn(s:string,fn:()=>void,cls=''){
  const el=node('button',cls,s);el.type='button';el.onclick=fn;return el
 }
 const shareUrl=(film:Film,i:number)=>location.origin+'/watch.html?lesson='+encodeURIComponent(film.id)+'&clip='+(i+1)
+const releasedMentorLessons = new Set(['internet','money','webEras'])
 export function studio(f:Film,o:Options){
- const root=node('section','studio');root.setAttribute('aria-label',f.title);root.tabIndex=-1
+ // These three captioned English courses are approved for production.
+ if(o.junior||!isEnglish()||!releasedMentorLessons.has(f.id))return legacyStudio(f,o)
+ const root=node('section','studio gd-release-mentor');root.setAttribute('aria-label',f.title);root.tabIndex=-1
  const picks:number[]=f.checks.map(()=>-1),missed=new Set<number>(),skipped=new Set<number>()
- let i=0,replay=-1,epoch=0,timer=0
+ const guided=f.id==='internet'&&!o.junior&&isEnglish()?internetLessonGuide:null
+ const plannedMoneyMentor=f.id==='money'
+ const plannedWebErasMentor=f.id==='webEras'
+ let i=0,replay=-1
+ let stopQuiz: (()=>void) | undefined
+ let stopVideo: (()=>void) | undefined
+ // Reuse the actual media element across chapters and quiz breaks. Some
+ // browsers grant unmuted playback to an element, not to the entire page.
+ const mentorVideo=node('video','st-mentor-video')
+ mentorVideo.controls=true;mentorVideo.playsInline=true;mentorVideo.preload='metadata'
+ try{mentorVideo.muted=localStorage.getItem('gd.lessonVoice')==='off'||localStorage.getItem('gd.voices')==='off'}catch{/* storage can be blocked */}
+ // One explicit fallback applies for the rest of a session; the original lessons never disappear.
+ const mentorMode = new URLSearchParams(location.search).get('mentorClipPilot')
+ let showMentorFilm = mentorMode!=='0'
+ let coveredAppliedInFilm=false, chainMentorPlayback=false
+ const clearMentorSource=()=>{
+  if(!mentorVideo.hasAttribute('src'))return
+  mentorVideo.removeAttribute('src')
+  mentorVideo.load()
+ }
  let next=()=>{},back=()=>{}
  function stop(){
-  ++epoch;clearTimeout(timer);playback.stop()
+  stopQuiz?.();stopQuiz=undefined;stopVideo?.();stopVideo=undefined;playback.stop()
  }
  function reset(){
   if(root.contains(document.activeElement))root.focus({preventScroll:true})
   stop();root.replaceChildren()
   for(let p:HTMLElement|null=root;p;p=p.parentElement){if(p.scrollTop)p.scrollTop=0;if(p.id==='sheet')break}
  }
- const exit=(fn:()=>void)=>{stop();fn()}
- const top=(stage:'watch'|'check'|'end'='watch')=>studyFrame(root,{
+ const exit=(fn:()=>void)=>{stop();clearMentorSource();fn()}
+ const top=(stage:'watch'|'end'='watch')=>studyFrame(root,{
   id:f.id,title:f.title,clip:i,length:f.beats.length,junior:o.junior,
   stage:stage==='watch'&&replay>=0?'retry':stage,
   complete:j=>i > j,
@@ -44,6 +85,13 @@ export function studio(f:Film,o:Options){
  })
  const status=node('div','st-status');status.setAttribute('role','status')
  const playback=clipPlayback(root,status)
+ const drawBeat=(g:CanvasRenderingContext2D,t:number,at:number,motion=true)=>{
+  if(guided)drawInternetLesson(g,at,t,motion)
+  else illustrate(g,f.beats[at]!,t,at)
+ }
+ const offlineManifest=plannedMoneyMentor?moneyMentorDownload:plannedWebErasMentor?webErasMentorDownload:undefined
+ const mentorDownload=offlineManifest?(validatedMentorDownload(offlineManifest,f)??undefined):undefined
+ const openDownload=()=>{pause();downloadLesson({...f,draw:drawBeat},guided?{checks:f.checks}:undefined,mentorDownload)}
  function social(parent:HTMLElement=root){
   if(o.junior)return
   const row=node('div','st-social')
@@ -52,12 +100,15 @@ export function studio(f:Film,o:Options){
    const url=shareUrl(f,i)
    if(navigator.share)try{await navigator.share({title:f.title,url});return}catch(e){if((e as Error).name==='AbortError')return}
    try{await navigator.clipboard.writeText(url);status.textContent='Clip link copied'}catch{const a=node('input');a.readOnly=true;a.value=url;status.replaceChildren(a);a.select()}
-  }),btn('Download',()=>{pause();downloadLesson({...f,draw:(g,t,k)=>illustrate(g,f.beats[k]!,t,k)})}))
+  }),btn('Download',openDownload))
+  row.children[0]!.prepend(lessonIcon('share'))
+  row.children[1]!.prepend(lessonIcon('download'))
   parent.append(row,status)
  }
  let pause=()=>{}
  function end(){
-  reset();top('end').guide();pause=()=>{};back=()=>paint(i);next=()=>{}
+  reset();clearMentorSource();chainMentorPlayback=false
+  top('end').guide();pause=()=>{};back=()=>paint(i);next=()=>{}
   const missing=picks.findIndex(p=>p===-1)
   const panel=node('div','st-panel')
   panel.append(node('small','',f.id==='challenge'?'Campus Challenge':'Your takeaway'),node('h3','',f.title),node('p','',f.beats.find(b=>b.level.endsWith('Advanced'))?.text??f.beats.at(-1)!.text))
@@ -81,50 +132,281 @@ export function studio(f:Film,o:Options){
  function advance(){
   const q=f.anchors.findIndex((a,j)=>a===i&&picks[j]===-1&&!skipped.has(j))
   if(q>=0){check(q);return}
+  if(i===3&&guided&&showMentorFilm&&coveredAppliedInFilm){paint(6);return}
   if(i+1<f.beats.length)paint(i+1);else end()
  }
  let retryOnly=false
- function check(q:number){
-
-  i=f.anchors[q]!;reset();top('check').guide();o.track?.(i,true)
-  const quiz=f.checks[q]!,panel=node('div','st-panel')
-  const mini=node('canvas','st-mini');mini.width=720;mini.height=540
-  illustrate(mini.getContext('2d')!,f.beats[i]!,4,i)
-  panel.append(mini,node('small','',f.id==='challenge'?'Campus Challenge':'Your move'),node('h3','',quiz.prompt.replace(/^\d+\. |^(?:Slide it|Slide the timeline|Match it|Sort it|Connect it|Stack it|Roleplay|Flag it): /,'')))
-  const reward=node('div','st-reward');reward.setAttribute('role','status')
+ function check(q:number,retrying=false){
+  i=f.anchors[q]!;reset();top()
+  const quiz=f.checks[q]!,panel=node('div',guided?'st-panel st-internet-quiz':'st-panel')
+  const prompt=quizPrompt(quiz.prompt)
+  const question=node('h3',guided?'st-internet-question':'',prompt)
+  const engine=guided?node('div','st-internet-voice-engine'):undefined
+  const cue=quizFeedback(root,retrying,prompt,quiz.choices,engine?{host:engine,question}:undefined)
+  stopQuiz=cue.stop;o.track?.(i,true)
+  const answers=guided?node('div','st-internet-answers'):panel
+  const tools=guided?node('div','st-internet-quiz-tools'):undefined
+  const progress=guided?node('small','st-internet-question-number','Question '+(q+1)+' of '+f.checks.length):undefined
+  if(guided&&engine&&progress){
+   question.tabIndex=-1
+   answers.setAttribute('role','group');answers.setAttribute('aria-label','Answer choices')
+   panel.append(question,progress,answers,engine)
+   // Read and scroll the quiz without accidentally replaying the clip as a
+   // side effect of an upward scroll. Native Tab / Enter still work.
+   panel.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp')e.stopPropagation()})
+   panel.addEventListener('touchend',e=>e.stopPropagation(),{passive:true})
+  }else{
+   const row=node('div','st-quiz-strip')
+   row.append(node('small','',f.id==='challenge'?'Campus Challenge':'Your move'),cue.readKey)
+   const mini=node('canvas','st-mini');mini.width=720;mini.height=540
+   illustrate(mini.getContext('2d')!,f.beats[i]!,4,i)
+   panel.append(mini,row,question)
+  }
+  const onward=()=>{
+   if(retryOnly){const m=picks.indexOf(-1);if(m>=0)check(m);else end()}else advance()
+  }
+  const reward=guided?node('div','st-reward st-guided-feedback'):null
+  reward?.setAttribute('role','status');reward?.setAttribute('aria-atomic','true')
+  // Continue confirms the handoff without cutting off Zahra's spoken result.
+  // The same queued transition runs even if the learner doesn't press it.
+  const move=guided?btn('Continue',()=>{
+   if(!move)return
+   move.textContent='Continuing…'
+   move.setAttribute('aria-disabled','true')
+  },'st-go st-guide-continue'):null
+  if(move)move.hidden=true
   quiz.choices.forEach((s,k)=>{
    const choice=btn(s,()=>{
-    if(k!==quiz.answer){missed.add(q);replay=q;paint(i);return}
-    picks[q]=k;skipped.delete(q);choice.classList.add('st-go')
-    panel.querySelectorAll('button').forEach(b=>b.disabled=true)
-    reward.textContent='✓ Nice · '+picks.filter(n=>n!==-1).length+' / '+picks.length+' solved'
-    const stamp=epoch
-    timer=window.setTimeout(()=>{
-     if(epoch!==stamp||!root.isConnected)return
-     if(retryOnly){const m=picks.indexOf(-1);if(m>=0)check(m);else end()}else advance()
-    },850)
+    if(choice.disabled||!choice.isConnected)return
+    const correct=k===quiz.answer
+    if(correct){picks[q]=k;skipped.delete(q)}else missed.add(q)
+    const count=picks.filter(n=>n!==-1).length
+    if(guided&&reward&&move){
+     panel.querySelector('.st-reconsider')?.classList.remove('st-reconsider')
+     if(!correct){
+      choice.classList.add('st-reconsider')
+      reward.dataset.result='retry'
+      const nudge=guided.nudges[q]!
+      reward.textContent='Not quite. '+nudge+' Try another answer.'
+      reward.scrollIntoView({block:'nearest',behavior:'instant'})
+      cue.announce(nudge)
+      return
+     }
+     choice.classList.add('st-go')
+     panel.querySelectorAll('button').forEach(b=>b.disabled=true)
+     reward.dataset.result='correct'
+     reward.textContent=coachCues.correct+' '+quiz.hint
+     if(progress)progress.textContent=count+' of '+picks.length+' solved'
+     move.hidden=false;move.disabled=false
+     if(tools)tools.hidden=true
+     more.querySelectorAll('button').forEach(b=>b.disabled=true)
+     back=()=>{};next=()=>move.click()
+     cue.announce(coachCues.correct)
+     cue.resume(onward, 1100)
+     move.focus()
+     return
+    }
+    next=back=()=>{}
+    cue.result(choice,correct,count,picks.length,()=>{
+     if(!correct){replay=q;paint(i);return}
+     onward()
+    })
    },'st-choice')
-   panel.append(choice)
+   answers.append(choice)
   })
-  panel.append(reward,btn('Skip practice',()=>{skipped.add(q);if(retryOnly)end();else advance()},'st-skip'))
+  if(reward&&move)panel.append(reward,move)
+  const skip=btn('Skip practice',()=>{skipped.add(q);if(retryOnly)end();else advance()},'st-skip')
   root.append(panel);pause=()=>{};next=()=>{};back=()=>{replay=q;paint(i)}
   const more=node('div','st-foot')
   more.append(btn('Replay clue',back))
   if(!retryOnly)more.append(btn('Watch only',()=>{picks.forEach((p,j)=>{if(p<0)skipped.add(j)});advance()}))
-  root.append(more)
+  if(tools){
+   const help=node('details','st-internet-quiz-help')
+   help.append(node('summary','','Clue & options'))
+   const space=node('div','st-internet-help-body')
+   if(guided&&q===0&&!retrying&&!retryOnly)space.append(node('p','st-note',guided.lead))
+   space.append(more);more.append(skip)
+   help.append(space)
+   help.ontoggle=()=>{
+    if(!help.open||space.querySelector('canvas'))return
+    const diagram=node('canvas','st-internet-quiz-diagram')
+    diagram.width=720;diagram.height=540
+    diagram.setAttribute('aria-hidden','true')
+    const ctx=diagram.getContext('2d')
+    if(ctx){drawInternetDecision(ctx,q+1,f.checks.length);space.prepend(diagram)}
+   }
+   tools.append(cue.readKey,help)
+   if(cue.audioNote)tools.append(cue.audioNote)
+   panel.append(tools)
+   question.focus({preventScroll:true})
+  }else{
+   panel.append(skip);root.append(more)
+  }
  }
  function paint(at:number){
   reset();status.replaceChildren()
   i=at;const beat=f.beats[i]!
   o.track?.(i,false)
   const {meter,guide}=top()
+  const mentorSegment=showMentorFilm?(guided?internetMentorClip(i):plannedMoneyMentor?moneyMentorClip(i):plannedWebErasMentor?webErasMentorClip(i):undefined):undefined
+  if(mentorSegment){
+   const wrap=node('div','st-mentor-video-pilot')
+   const stage=node('div','st-mentor-video-stage')
+   const video=mentorVideo
+   const action=node('div','st-mentor-video-actions')
+   const clipStatus=node('p','st-mentor-video-status');clipStatus.setAttribute('role','status')
+   video.setAttribute('aria-label',mentorSegment.label)
+   const play=node('button','st-mentor-video-play st-go','Play clip')
+   play.type='button'
+   let touchPlayedAt=-Infinity
+   // The mobile city, unlike the standalone lesson, can deliver a real touch
+   // release over the video without dispatching a compatibility click.
+   // Use that trusted release while browser media activation is still live.
+   play.onpointerup=event=>{
+    if(event.pointerType!=='touch'||!event.isPrimary)return
+    const box=play.getBoundingClientRect()
+    if(event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom)return
+    touchPlayedAt=performance.now()
+    attemptPlayback(false)
+   }
+   play.onclick=event=>{
+    if(event.detail>0&&performance.now()-touchPlayedAt<650)return
+    attemptPlayback(false)
+   }
+   const old=btn('Use original lesson',()=>{
+    chainMentorPlayback=false;showMentorFilm=false;coveredAppliedInFilm=false;paint(at)
+   })
+   const proceed=btn(replay<0?'Next':'Retry',()=>next())
+   const previous=btn('Back',()=>back())
+   previous.disabled=at===0&&!o.finish
+   // Keep Play outside the native video surface. Browsers may give media
+   // controls their own layer and intercept an otherwise visible overlay.
+   const showPlay=(shown:boolean)=>{play.hidden=!shown;proceed.classList.toggle('st-go',!shown)}
+   action.append(previous,play,proceed)
+   stage.append(video)
+   wrap.append(stage,clipStatus,action,old)
+   if(replay>=0)wrap.append(node('p','st-hint',guided?.nudges[replay]??f.checks[replay]!.hint))
+   if(!o.junior){
+    const saveClip=btn('Download',openDownload)
+    saveClip.prepend(lessonIcon('download'))
+    wrap.append(saveClip)
+   }
+   root.append(wrap)
+   guide()
+   let completed=false,engaged=false,played=false,initialized=false,requests=0
+   const visible=()=>!root.closest('[hidden],[inert],dialog:not([open])')
+   const active=()=>!completed&&video.isConnected&&video.parentElement===stage&&visible()
+   function attemptPlayback(automatic:boolean){
+    if(!active()||document.hidden)return
+    const request=++requests
+    void video.play().catch(error=>{
+     if(!active()||request!==requests||error?.name==='AbortError')return
+     chainMentorPlayback=false
+     showPlay(true)
+     if(error?.name==='NotAllowedError'){
+      clipStatus.textContent=automatic?'Autoplay is blocked. Choose Play clip to continue.':'Playback is blocked. Try the video’s Play control.'
+     }else{
+      clipStatus.textContent='Video unavailable. Try Play again or use the original lesson.'
+     }
+    })
+   }
+   const endSegment=(watched:boolean)=>{
+    if(!active())return
+    completed=true;video.pause()
+    if(replay>=0){const q=replay;replay=-1;check(q,true);return}
+    if(mentorSegment.part==='key'&&watched)coveredAppliedInFilm=true
+    i=mentorSegment.quizAt
+    advance()
+   }
+   next=()=>endSegment(false)
+   back=()=>{chainMentorPlayback=false;replay=-1;if(at>0)paint(mentorSegment.previous);else if(o.finish)exit(o.back)}
+   pause=()=>{
+    chainMentorPlayback=false;requests++
+    video.pause()
+    duckMusic(false)
+    play.textContent=played?'Resume clip':'Play clip'
+    showPlay(true)
+   }
+   const checkRange=()=>{
+    if(!active()||!initialized)return
+    const end=mentorSegment.end??video.duration
+    if(video.currentTime+0.075<mentorSegment.start){video.currentTime=mentorSegment.start;return}
+    if(mentorSegment.end!==undefined&&video.currentTime>=end){endSegment(true);return}
+    if(Number.isFinite(end)&&end>mentorSegment.start)meter.style.setProperty('--at',Math.min(100,100*(video.currentTime-mentorSegment.start)/(end-mentorSegment.start))+'%')
+   }
+   video.onplay=()=>{if(active())engaged=true}
+   video.onplaying=()=>{
+    if(!active())return
+    if(document.hidden){pause();return}
+    played=true;chainMentorPlayback=true
+    if(!video.muted&&speechBusy())stopSpeaking()
+    duckMusic(!video.muted)
+    showPlay(false);clipStatus.textContent=''
+   }
+   video.onvolumechange=()=>{
+    if(!active()||video.paused||!played)return
+    if(!video.muted&&speechBusy())stopSpeaking()
+    duckMusic(!video.muted)
+   }
+   video.onpause=()=>{
+    // A natural ending also fires pause. It must not break the chain.
+    if(!active()||!engaged||video.ended||!video.paused)return
+    pause()
+   }
+   const position=()=>{
+    if(!active()||initialized)return
+    initialized=true
+    if(Math.abs(video.currentTime-mentorSegment.start)>.01)video.currentTime=mentorSegment.start
+    checkRange()
+   }
+   video.onloadedmetadata=position
+   video.ontimeupdate=video.onseeked=checkRange
+   video.onended=()=>endSegment(true)
+   video.onerror=()=>{if(active()){chainMentorPlayback=false;showPlay(true);clipStatus.textContent='Video unavailable. Use the original lesson to continue.'}}
+   const detached=new MutationObserver(()=>{
+    if(!root.isConnected){stopVideo?.();clearMentorSource()}
+    else if(!visible())pause()
+   })
+   const observeShell=()=>{
+    for(let parent:HTMLElement|null=root;parent;parent=parent.parentElement)if(video.isConnected)
+     detached.observe(parent,{childList:true,attributes:true,attributeFilter:['hidden','inert','open']})
+   }
+   observeShell();queueMicrotask(observeShell)
+   const hold=()=>{if(document.hidden)pause()}
+   document.addEventListener('visibilitychange',hold)
+   stopVideo=()=>{
+    requests++
+    detached.disconnect()
+    document.removeEventListener('visibilitychange',hold)
+    video.onended=video.onerror=video.ontimeupdate=video.onloadedmetadata=video.onseeked=video.onplay=video.onplaying=video.onpause=video.onvolumechange=null
+    video.pause()
+    duckMusic(false)
+   }
+   const sameSource=video.getAttribute('src')===mentorSegment.file
+   if(!sameSource)video.src=mentorSegment.file
+   // Ask to play on insertion, not several seconds later when metadata
+   // happens to arrive. A previous deliberate Play is still required.
+   queueMicrotask(()=>{
+    if(!active())return
+    if(sameSource&&video.readyState>=1)position()
+    if(!chainMentorPlayback||document.hidden)return
+    const connection=(navigator as Navigator & {connection?:{saveData?:boolean;effectiveType?:string}}).connection
+    if(!connection?.saveData&&!/2g$/.test(connection?.effectiveType??''))attemptPlayback(true)
+   })
+   return
+  }
+  clearMentorSource()
   const scene=node('canvas','st-art');scene.width=720;scene.height=540;scene.setAttribute('aria-label',beat.labels.replaceAll('|',', '))
   const g=scene.getContext('2d',{alpha:false})!
   const panel=node('article','st-story'),copy=node('div','st-copy')
   copy.append(node('small','',(replay>=0?'Replay · your clue':(o.junior?'':teenLessons.includes(f.id)?'13+ · ':'18+ city · ')+beat.level)))
-  if(beat.heading!==f.title)copy.append(node('h3','',beat.heading))
+  const heading=guided?.chapters[i]??beat.heading
+  if(heading!==f.title)copy.append(node('h3','',heading))
   const caption=node('p','',beat.text);caption.dir='auto';copy.append(caption)
-  if(replay>=0&&f.checks[replay]!.hint!==beat.text)copy.append(node('p','st-hint',f.checks[replay]!.hint))
+  if(replay>=0){
+   const hint=guided?.nudges[replay]??f.checks[replay]!.hint
+   if(hint!==beat.text)copy.append(node('p','st-hint',hint))
+  }
   if(beat.ha&&beat.yo){
    const tip=node('div','st-translation')
    for(const [label,text,code] of [['Hausa',beat.ha,'ha'],['Yorùbá',beat.yo,'yo']] as const)tip.append(btn(label,()=>{const line=node('p','st-hint',text);line.lang=code;tip.querySelector('p')?.remove();tip.append(line)}))
@@ -132,8 +414,22 @@ export function studio(f:Film,o:Options){
   }
   panel.append(scene,copy);root.append(panel);guide()
   back=()=>{replay=-1;if(i>0)paint(i-1);else if(o.finish)exit(o.back);else paint(0)}
-  next=()=>{if(replay>=0){const q=replay;replay=-1;check(q)}else advance()}
-  const clip=playback.play(beat.text,meter,t=>illustrate(g,beat,t,i),next)
+  next=()=>{if(replay>=0){const q=replay;replay=-1;check(q,true)}else advance()}
+  const following=f.beats[at+1]
+  const connection=(navigator as Navigator & {connection?:{saveData?:boolean;effectiveType?:string}}).connection
+  // The current narration never waits on prefetch. Warm only the next recording after
+  // playback begins, and respect Data Saver and 2G.
+  const warmNext=guided&&following&&replay<0&&!connection?.saveData&&!/2g$/.test(connection?.effectiveType??'')
+   ?()=>prefetchVoice([following.text]):undefined
+  const motion=!guided||!matchMedia('(prefers-reduced-motion: reduce)').matches
+  let shown=''
+  const clip=playback.play(beat.text,meter,t=>{
+   if(guided){
+    const cue=internetCue(at,t)
+    if(cue.title!==shown){shown=cue.title;scene.setAttribute('aria-label',cue.title+'. '+cue.detail)}
+   }
+   drawBeat(g,t,at,motion)
+  },next,warmNext)
   const {toggle}=clip
   pause=clip.pause
   const skip=btn(replay>=0?'Retry':i===f.beats.length-1?'Finish':'Next',next,'st-go')
@@ -143,16 +439,15 @@ export function studio(f:Film,o:Options){
   const tools=lessonActions(root,clip,previous,skip)
   if(!o.junior)social(tools)
   root.append(status)
+  const pair=node('div','st-practice-tools')
   const foot=node('div','st-foot')
   if(o.finish && !o.junior){
    const links=practiceLinks(f.id,()=>exit(o.leave))
    links.ontoggle=()=>{if(links.open)pause()}
-   foot.append(links)
+   pair.append(links)
   }
   if(!o.junior)addWorkshop(foot,f.id,pause)
   if(o.group)foot.append(btn('Group',()=>exit(()=>o.group!(()=>paint(i)))))
-  if(o.onward&&!o.junior)foot.append(btn('Next lesson',()=>exit(o.onward!)))
-  if(!o.finish&&i===f.beats.length-1)root.append(nextLessonLink(f.id))
   if(o.certificate)foot.append(btn('Certificate',()=>exit(o.certificate!)))
   const details=node('details','st-more');details.append(node('summary','','Notes'),node('p','',f.sources),...(beat.level==='LIFE SKILLS'?[]:[node('p','','Practice only. No financial advice.')]))
   details.ontoggle=()=>{if(details.open)pause()}
@@ -160,7 +455,8 @@ export function studio(f:Film,o:Options){
    const link=node('a','',name);link.href=url;link.rel='noopener noreferrer';link.target='_blank';details.append(link)
   }
   if(o.ask)details.append(o.ask)
-  if(!o.junior)foot.append(details)
+  if(!o.junior)pair.append(details)
+  if(pair.childElementCount)tools.append(pair)
   if(foot.childElementCount)tools.append(foot)
   scene.onclick=()=>toggle.click()
 
@@ -169,7 +465,7 @@ export function studio(f:Film,o:Options){
  root.addEventListener('touchstart',e=>{x=e.touches[0]!.clientX;y=e.touches[0]!.clientY;start=root.scrollTop},{passive:true})
  root.addEventListener('touchend',e=>{
   const t=e.changedTouches[0]!,dy=t.clientY-y
-  if((e.target as Element).closest('.st-timeline')||root.querySelector('details[open]'))return
+  if((e.target as Element).closest('.st-transport,.st-mentor-video-pilot')||root.querySelector('details[open]'))return
   if(Math.abs(dy)<55||Math.abs(dy)<Math.abs(t.clientX-x)||Math.abs(start-root.scrollTop)>6)return
   if(dy<0)next();else back()
  },{passive:true})
@@ -179,6 +475,7 @@ export function studio(f:Film,o:Options){
   wheel=performance.now();e.deltaY>0?next():back()
  },{passive:true})
  root.onkeydown=e=>{
+  if((e.target as Element).closest('.st-mentor-video-pilot'))return
   if(root.querySelector('details[open]'))return
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopPropagation();e.key==='ArrowDown'?next():back()}
  }
