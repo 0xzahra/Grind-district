@@ -12,24 +12,39 @@ const median=(item)=>(item.y+item.h/2)
 const modeBoxes=(p,modes=[])=>p.evaluate(modes=>{
   const added=modes.filter(mode=>!document.body.classList.contains(mode)); document.body.classList.add(...added)
   try {
-    return ['#cam-toggle','#shot','#rail-toggle','#stick','#cam-panel'].map(selector=>{
+    return ['#cam-toggle','#shot','#rail-toggle','#stick','#cam-panel','#ask-zahra'].map(selector=>{
       const el=document.querySelector(selector)
       const r=el.getBoundingClientRect()
       return {x:r.x,y:r.y,w:r.width,h:r.height,hit:!!r.width&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}
     })
   } finally {document.body.classList.remove(...added)}
 },modes)
-function aligned(boxes,{hit=true,hiddenCamera=false}={}){
-  const [camera,gallery,menu]=boxes
-  const row=hiddenCamera?[gallery,menu]:[camera,gallery,menu]
-  const y=row.map(median)
-  assert(Math.max(...y)-Math.min(...y)<=1,'one row '+JSON.stringify(boxes))
-  for(const [i,b] of row.entries()) {
+function aligned(boxes,{hit=true,hiddenCamera=false,anchor=true}={}){
+  const [camera,gallery,menu,stick,,mentor]=boxes
+  const shown=hiddenCamera?[gallery,menu]:[camera,gallery,menu]
+  assert(Math.abs(median(gallery)-median(menu))<=1,'Gallery and Menu keep their original row '+JSON.stringify(boxes))
+  assert(menu.x>=gallery.x+gallery.w+5,'Gallery and Menu keep readable spacing')
+  for(const b of shown){
     assert(b.w>=43&&b.h>=43,'44px hit area '+JSON.stringify(b))
     if(hit)assert(b.hit,'unobstructed button '+JSON.stringify(b))
-    if(i>0)assert(b.x>=row[i-1].x+row[i-1].w+5,'readable spacing')
   }
-  return row.map(({x,y,w,h})=>[x,y,w,h])
+  if(!hiddenCamera&&anchor){
+    const centerX=b=>b.x+b.w/2
+    assert(median(camera)>gallery.y+gallery.h+12,'four-way button center is below Gallery/Menu')
+    if(stick.w>0&&stick.h>0){
+      const dx=centerX(camera)-centerX(stick),dy=median(camera)-median(stick)
+      assert(dx/stick.w>=-.72&&dx/stick.w<=-.50,'four-way button is just outside the left edge of the stick '+JSON.stringify({dx,dy,boxes}))
+      assert(dy/stick.h>=-.48&&dy/stick.h<=-.29,'four-way button is at the upper-left of the stick')
+      assert(Math.hypot(dx,dy)>=stick.w/2+camera.w/2+2,'circular targets do not overlap')
+      assert(Math.abs(menu.x+menu.w-stick.x-stick.w)<=1,'Menu right edge is still aligned with the stick')
+    }
+    if(mentor.w>0){
+      assert(centerX(camera)>=centerX(mentor)-1,'four-way button stays just right of Mentor')
+      assert(median(camera)+camera.h/2<=mentor.y+1,'four-way button remains above Mentor')
+      assert(Math.hypot(centerX(camera)-centerX(mentor),median(camera)-median(mentor))>=camera.w/2+mentor.w/2,'Mentor and camera stay separate')
+    }
+  }
+  return shown.map(({x,y,w,h})=>[x,y,w,h])
 }
 try {
  for(const touch of [false,true]){
@@ -54,12 +69,13 @@ try {
     const adult=$('#age-route-city')
     if(await adult.isVisible())await adult.click()
     await $('#menu').waitFor({state:'hidden'})
+    console.log('entered 3D',touch?'phone':'PC')
     await $('#cam-toggle').waitFor({state:'visible'})
     assert(await p.evaluate(()=>!document.body.classList.contains('flat')&&!!document.querySelector('#view')?.getContext('webgl2')))
     if(baseline){
-      const [cam,shot]=await modeBoxes(p,['car-drive'])
-      assert(median(cam)-median(shot)>20,'baseline visibly staggers the four-way icon in driving layout')
-      console.log('REPRO baseline four-way lower than Gallery in driving layout',median(cam)-median(shot))
+      const [cam,shot]=await modeBoxes(p)
+      assert(Math.abs(median(cam)-median(shot))<=1,'baseline puts four-way in the top row')
+      console.log('REPRO baseline four-way has the same centerline as Gallery')
       continue
     }
     const before=aligned(await modeBoxes(p))
@@ -67,7 +83,7 @@ try {
     // Represent the real body classes here without starting a paid in-game ride.
     for(const mode of ['car-drive','riding','on-metro','touch','in-room']){
       const active=await modeBoxes(p,[mode])
-      assert.deepEqual(aligned(active,{hit:false}),before,mode+' cannot trigger old independent offsets')
+      assert.deepEqual(aligned(active,{hit:false,anchor:false}),before,mode+' cannot trigger old independent offsets')
     }
     for(const mode of ['flat','cab-ride','sheet-open','mentor-on','online-open']){
       const active=await modeBoxes(p,[mode])
@@ -77,8 +93,15 @@ try {
     const open=await modeBoxes(p)
     assert.deepEqual(aligned(open),before,'opening camera leaves its row unchanged')
     const panel=open[4]
-    assert(panel.x>=0&&panel.x+panel.w<=size.width+1&&panel.y>=0&&panel.y+panel.h<open[0].y,'drawer fits above the dock')
-    await $('#cam-zoom-in').click()
+    assert(panel.x>=0&&panel.x+panel.w<=size.width+1&&panel.y>=0&&panel.y+panel.h<open[1].y,'drawer fits above the dock')
+    const zoom=$('#cam-zoom-in')
+    await zoom.waitFor({state:'visible',timeout:6000})
+    const hit=await zoom.evaluate(el=>{
+      const r=el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,at=document.elementFromPoint(x,y)
+      return {x,y,hit:el.contains(at),target:at?.id}
+    })
+    assert(hit.hit,'camera drawer Zoom has a real click target: '+JSON.stringify(hit))
+    if(touch)await p.touchscreen.tap(hit.x,hit.y);else await p.mouse.click(hit.x,hit.y)
     await $('#cam-toggle').click();await $('#cam-panel').waitFor({state:'hidden'})
     assert.deepEqual(aligned(await modeBoxes(p)),before)
     await $('#shot').click()
@@ -95,17 +118,24 @@ try {
       assert(next.every(([x,y,w,h])=>x>=0&&y>=0&&x+w<=width+1&&y+h<=height+1),'fits viewport after rotation or resizing')
     }
     if(!touch){
-      const cdp=await ctx.newCDPSession(p)
+      const cdp=await ctx.newCDPSession(p), beforeHybrid=aligned(await modeBoxes(p))
       await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1})
-      aligned(await modeBoxes(p))
+      await p.waitForFunction(()=>window.matchMedia('(pointer:coarse)').matches)
+      const hybrid=aligned(await modeBoxes(p))
+      assert.deepEqual(aligned(await modeBoxes(p)),hybrid,'settled hybrid controls do not jump')
       await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:false})
-      aligned(await modeBoxes(p))
+      // In headless Chromium dropping emulation can report pointer:none rather than fine;
+      // it still must keep the controls stable and never overlap visible neighbors.
+      const returned=aligned(await modeBoxes(p))
+      assert.deepEqual(aligned(await modeBoxes(p)),returned,'settled controls remain stable after leaving touch')
+      if(await p.evaluate(()=>window.matchMedia('(pointer:fine)').matches))
+        assert.deepEqual(returned,beforeHybrid,'returning to fine pointer restores the same desktop positions')
     }
     await p.evaluate(()=>document.documentElement.style.zoom='1.25')
     aligned(await modeBoxes(p))
     await p.evaluate(()=>document.documentElement.style.zoom='')
     assert.deepEqual(errors,[])
-    console.log('PASS',touch?'phone portrait/landscape':'PC / compact PC / hybrid','real WebGL, camera + gallery + menu actions; stable row under app modes, resize and 125% zoom')
+    console.log('PASS',touch?'phone portrait/landscape':'PC / compact PC / hybrid','real WebGL, independent camera anchor above Mentor, stationary Gallery/Menu; mode changes, resize and 125% zoom')
   } finally {await ctx.close()}
  }
 } finally {await browser.close();await server.close()}
