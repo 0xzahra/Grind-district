@@ -635,8 +635,19 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
       const lend = button('Lend 30 play', 'gd-pg-action')
       lend.onclick = () => { out.textContent = 'Lent 30 play. Borrowers pay interest, but check the risk.'; say('action', 'defi'); armIdle() }
       row.append(add, rem, stake, lend)
-      body.append(row, out)
+      body.append(row)
+      const desk = button('Open DeFi desk', 'gd-pg-action gd-pg-primary')
+      desk.onclick = () => openDefiDesk(desk)
+      body.append(desk, out)
     }
+  }
+
+  async function openDefiDesk(from: HTMLButtonElement) {
+    armIdle()
+    try {
+      const { openDefiLab } = await import('./defiLab.ts')
+      if (dlg.open) openDefiLab('liquidity', () => from.focus({ preventScroll: true }))
+    } catch { mentorSay('DeFi desk could not open. Try again in a moment.') }
   }
 
   dlg.showModal()
