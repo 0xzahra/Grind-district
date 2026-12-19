@@ -31,7 +31,7 @@ try{for(const [width,height,theme] of [[320,660,'dark'],[1280,800,'light']].filt
  await ws.getByRole('spinbutton',{name:'Amount in demo credits'}).fill('3')
  await btn('Review transfer').click();await btn('Confirm demo send').click();assert.match(await line.innerText(),/Campus bookstore/)
  await btn('Cold wallet').click();await btn('Swap sample kit').click();await btn('Accept kit').click();assert.match(await line.innerText(),/Do not use/)
- await btn('Swap sample kit').click();await btn('Accept kit').click();for(let i=0;i<4;i++)await btn('Match').click();await btn('Confirm demo approval on device').click();await btn('Return practice approval to computer').click();assert.match(await line.innerText(),/Reviewed on the device/);await close()
+ await btn('Swap sample kit').click();await btn('Accept kit').click();await btn('Review on training device').click();for(let i=0;i<4;i++)await btn('Match').click();await btn('Confirm demo approval on device').click();await btn('Return practice approval to computer').click();assert.match(await line.innerText(),/Reviewed on the device/);await close()
  await open('marketplace');await btn('Inspect · $8.00').click();await btn('Confirm practice purchase').click();assert.match(await line.innerText(),/Indigo square added/)
  await ws.getByRole('button',{name:'List for sale'}).first().click();assert.match(await line.innerText(),/No buyer yet/);await close()
  await open('marketplace');await btn('Owned · view').click();assert.match(await ws.innerText(),/\$8\.25/);await btn('View my inventory').click();await btn('Cancel Sample street pass listing').click();await close()

@@ -1,0 +1,73 @@
+/* Practice-only NFT Marketplace workspace. Zero real-money or wallet signing. */
+.pws .nmp { display:grid; gap:10px; margin:0; min-width:0 }
+.nmp * { box-sizing:border-box; min-width:0 }
+.nmp-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 10px; padding:9px 11px; border:1px solid var(--ws-line); border-radius:12px; background:var(--ws-card); font-size:.82rem }
+.nmp-bar-meta { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px }
+.nmp-pill { display:inline-flex; align-items:center; gap:5px; padding:3px 8px; border:1px solid var(--ws-line); border-radius:999px; font-size:.74rem; font-weight:700; color:var(--ws-accent); background:var(--ws-bg) }
+.nmp-pill.warn { color:#ffd98a; border-color:#8b7236 }
+html[data-ui=light] .nmp-pill.warn { color:#7a5200; border-color:#c29c42 }
+.nmp-bar-actions { display:flex; flex-wrap:wrap; gap:6px; align-items:center }
+.pws .nmp-bar-actions button { min-height:44px; padding:6px 10px; font-size:.8rem }
+
+.nmp-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px }
+.pws .nmp-tabs button { margin:0; font-size:.84rem; min-width:0; padding:7px 6px }
+.pws .nmp-tabs button[aria-pressed=true] { border-color:var(--ws-accent); background:var(--ws-accent); color:var(--ws-bg); font-weight:750 }
+
+.nmp-filters { display:grid; gap:8px }
+.nmp-filters input[type=search] { width:100% }
+.nmp-chips { display:flex; flex-wrap:wrap; gap:6px }
+.pws .nmp-chips button { min-height:44px; padding:6px 11px; font-size:.8rem; border-radius:999px }
+.pws .nmp-chips button[aria-pressed=true] { border-color:var(--ws-accent); background:var(--ws-accent); color:var(--ws-bg); font-weight:750 }
+
+.nmp-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:9px }
+@media (min-width: 520px) {
+  .nmp-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+.nmp-card { display:grid; gap:8px; padding:10px; border:1px solid var(--ws-line); border-radius:14px; background:var(--ws-card) }
+.nmp-thumb { position:relative; aspect-ratio:16/10; border-radius:10px; overflow:hidden; display:grid; place-items:center; color:#fff; border:1px solid #ffffff1a }
+.nmp-thumb.tall { aspect-ratio:16/9; max-height:180px }
+.nmp-thumb img { width:100%; height:100%; object-fit:cover; display:block }
+.nmp-thumb-badge { position:absolute; left:8px; bottom:8px; padding:2px 7px; border-radius:6px; background:#091411cc; color:#edf8f0; font:700 .72rem/1.2 ui-monospace,monospace }
+.nmp-thumb-owner { position:absolute; right:8px; top:8px; padding:2px 7px; border-radius:6px; background:var(--ws-accent); color:var(--ws-bg); font:750 .7rem/1.2 system-ui }
+.nmp-card-head { display:grid; gap:2px }
+.nmp-card-head strong { font-size:.96rem; line-height:1.25 }
+.nmp-card-sub { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px; font-size:.78rem; color:var(--ws-dim) }
+.pws .nmp-card button { width:100%; font-size:.85rem }
+
+/* Geometric SVG-free fallback art patterns */
+.nmp-art-indigo { background:radial-gradient(circle at 75% 25%,#91a7ff 0 18%,transparent 19%),repeating-linear-gradient(55deg,#2a3a7a 0 9px,#5269ad 9px 15px) }
+.nmp-art-tram { background:radial-gradient(circle at 28% 30%,#ffcf8c 0 16%,transparent 17%),repeating-linear-gradient(-28deg,#673924 0 12px,#b56d3b 12px 18px) }
+.nmp-art-courtyard { background:radial-gradient(circle at 70% 70%,#a2f4c5 0 20%,transparent 21%),repeating-linear-gradient(30deg,#1d4c3d 0 12px,#5f8674 12px 18px) }
+.nmp-art-sunset { background:radial-gradient(circle at 50% 35%,#ffe094 0 22%,transparent 23%),linear-gradient(160deg,#8c3b2b 0%,#d47a42 58%,#2b213a 100%) }
+.nmp-art-emerald { background:radial-gradient(circle at 50% 45%,#a2f4c5 0 15%,transparent 16%),repeating-linear-gradient(90deg,#113b30 0 14px,#226854 14px 20px) }
+
+.nmp-section { display:grid; gap:9px; padding:11px; border:1px solid var(--ws-line); border-radius:14px; background:var(--ws-bg) }
+.nmp-section h3 { margin:0; font:750 1rem/1.2 system-ui }
+.nmp-traits { display:flex; flex-wrap:wrap; gap:6px }
+.nmp-trait { padding:5px 9px; border:1px solid var(--ws-line); border-radius:9px; background:var(--ws-card); font-size:.78rem; display:grid; gap:1px }
+.nmp-trait small { font-size:.66rem; text-transform:uppercase; letter-spacing:.06em; color:var(--ws-dim) }
+.nmp-trait b { font-size:.82rem; color:var(--ws-fg) }
+
+.nmp-history { display:grid; gap:6px; margin:0; padding:0; list-style:none }
+.nmp-history li { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 8px; padding:7px 9px; border:1px solid var(--ws-line); border-radius:9px; background:var(--ws-card); font-size:.8rem }
+.nmp-history small { color:var(--ws-dim); font-size:.74rem }
+
+.nmp-form { display:grid; gap:9px }
+.nmp-form-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:8px }
+.nmp-actions { display:flex; flex-wrap:wrap; gap:7px; align-items:center }
+.pws .nmp-actions button { flex:1 1 120px; font-size:.85rem }
+.pws .nmp-primary { border-color:var(--ws-accent); background:var(--ws-accent); color:var(--ws-bg); font-weight:750 }
+
+.nmp-avatars { display:flex; flex-wrap:wrap; gap:7px }
+.pws .nmp-avatar-btn { display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:6px 10px; font-size:.8rem; border-radius:10px }
+.pws .nmp-avatar-btn[aria-pressed=true] { border-color:var(--ws-accent); background:var(--ws-accent); color:var(--ws-bg); font-weight:750 }
+.nmp-avatar-dot { width:18px; height:18px; border-radius:50%; border:2px solid #ffffff66; flex:none }
+
+.nmp-profile-card { display:flex; align-items:center; gap:10px; padding:10px; border:1px solid var(--ws-line); border-radius:12px; background:var(--ws-card) }
+.nmp-profile-badge { width:44px; height:44px; border-radius:50%; display:grid; place-items:center; font:800 1rem/1 system-ui; color:#fff; flex:none; border:2px solid var(--ws-accent) }
+.nmp-profile-info { display:grid; gap:2px }
+.nmp-profile-info small { font-size:.76rem; color:var(--ws-dim) }
+
+.nmp-offer-card { display:grid; gap:7px; padding:9px 10px; border:1px solid var(--ws-line); border-radius:11px; background:var(--ws-card); font-size:.83rem }
+.nmp-gate { display:grid; gap:10px; padding:14px; border:1px solid var(--ws-line); border-radius:14px; background:var(--ws-card); text-align:start }
+.nmp-gate h3 { margin:0; font:750 1.05rem/1.25 system-ui }

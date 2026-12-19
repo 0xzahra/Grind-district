@@ -14,3 +14,8 @@ dialog.pws[open]{display:flex;flex-direction:column;overflow:hidden}
 .pws>.gd-coach{flex:none}
 
 .pws-content section[hidden]{display:none!important}.pws-content section>label{margin-block:10px}.pws-content section>button{margin:5px 4px 2px 0}.pws-content section>details{margin-block:8px}
+
+dialog.pws > header{align-self:stretch;width:100%;max-width:none;box-sizing:border-box;display:flex;justify-content:space-between;gap:8px}
+dialog.pws .pws-header-heading{min-width:0;flex:1}
+dialog.pws > header h2{color:var(--ws-fg)!important}
+dialog.pws .gd-practice-badge{white-space:nowrap}

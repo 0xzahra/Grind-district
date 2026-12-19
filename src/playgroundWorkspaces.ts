@@ -4,7 +4,8 @@ import { practiceBadge } from './practiceBadge.ts'
 import { mountTokenTemplate } from './tokenTemplatePractice.ts'
 import { mountMakerStudio } from './makerStudio.ts'
 import { makePracticeWallet, practiceMoney, type PracticeWallet } from './practiceWallet.ts'
-import { encodeSet,inspectSet,toyContract,toyRustData,sampleMarket,workspaceLabels,type Workspace } from './playgroundWorkspaceData.ts'
+import { encodeSet,inspectSet,toyContract,toyRustData,workspaceLabels,type Workspace } from './playgroundWorkspaceData.ts'
+import { mountNftMarketplacePractice } from './nftMarketplacePractice.ts'
 import { mountWalletPractice, type TrainingSide } from './walletPracticeUi.ts'
 import './playgroundWorkspaces.css'
 
@@ -12,13 +13,10 @@ const btn=(s:string,fn:()=>void)=>{const b=node('button',s);b.type='button';b.on
 const recap=(type:string)=>window.dispatchEvent(new CustomEvent('gd:recap-practice',{detail:type}))
 const help=(s:string)=>node('p',s,'pws-help')
 const strongly=(s:string)=>node('strong',s)
-const defs=(items:[string,string][])=>{const dl=node('dl'); for(const [key,value] of items)dl.append(node('dt',key),node('dd',value));return dl}
 const select=(label:string,values:string[])=>{const l=node('label',label);const s=node('select');s.setAttribute('aria-label',label);for(const v of values)s.add(new Option(v));l.append(s);return {l,s}}
 const number=(label:string,initial:string)=>{const l=node('label',label),i=node('input');i.type='number';i.min='1';i.max='100';i.step='1';i.value=initial;l.append(i);return {l,i}}
 const row=(...children:HTMLElement[])=>{const d=node('div','','pws-row');d.append(...children);return d}
 const titles:Record<Workspace,string>={wallet:'Inspect every request on the device before confirming.',marketplace:'Open a listing. Check price, rights and collection before buying.',token:'Choose who the token is for, how many units exist and how the supply is split.',contracts:'Compare destination and data. A valid-looking address is not proof that it is the intended recipient.'}
-
-const marketSessions=new WeakMap<PracticeWallet,{owned:Set<string>;listings:Map<string,number>}>()
 
 export function openColdWalletTraining(back:()=>void) {
   // Gadgets offers free training, not a catalog item or a receipt in player data.
@@ -59,36 +57,7 @@ export function openPracticeWorkspace(kind:Workspace,wallet:PracticeWallet,tech:
     }
     eth()
   }else if(kind==='marketplace'){
-    const session=marketSessions.get(wallet)??{owned:new Set<string>(),listings:new Map<string,number>()}
-    marketSessions.set(wallet,session)
-    const {owned,listings}=session
-    const market=()=>{
-      clear();content.append(strongly('District print market'),help('Browse existing pieces or set an asking price for one you own. No real purchases or city balance changes. This session starts with a sample street pass in your inventory.'))
-      for(const piece of sampleMarket){
-        const tile=node('section','','pws-listing');tile.append(node('span',piece.serial,'pws-art '+piece.art),node('strong',piece.name),node('small',piece.group),btn(owned.has(piece.id)?'Owned · view':'Inspect · '+practiceMoney(piece.price),()=>detail(piece)))
-        content.append(tile)
-      }
-      content.append(btn('My inventory & listings',inventory))
-    }
-    const detail=(piece:typeof sampleMarket[number])=>{
-      clear();content.append(btn('Back to market',market),strongly(piece.name),defs([['Collection',piece.group],['Artist',piece.maker],['Rights',piece.licence],['Cost',practiceMoney(piece.price)+' demo'],['Practice budget',practiceMoney(wallet.balance())]]))
-      const buy=btn('Confirm practice purchase',()=>{
-        const outcome=wallet.spend(piece.price,'market:'+piece.id)
-        if(outcome!=='ok'){announce(outcome==='duplicate'?'Already bought in this practice session.':'Not enough practice funds. Use the sample budget or return to the market.');return}
-        owned.add(piece.id);inventory();announce(piece.name+' added to inventory.');recap('nfts')
-      })
-      if(!owned.has(piece.id))content.append(buy,btn('Use sample $20 budget',()=>{wallet.useSampleBudget();detail(piece)}))
-      else content.append(btn('View my inventory',inventory))
-    }
-    const inventory=()=>{
-      clear();content.append(btn('Back to market',market),strongly('My inventory'),help('Listing is not a sale: asking prices do not add funds to your budget. Listings here disappear when you end this Playground session.'))
-      for(const [id,name] of [['street-pass','Sample street pass'],...sampleMarket.filter(p=>owned.has(p.id)).map(p=>[p.id,p.name])]){
-        const value=listings.get(id),p=number('Ask for '+name+' (demo credits)',String(value??6))
-        content.append(strongly(name),p.l,btn(value?'Update asking price':'List for sale',()=>{const n=Number(p.i.value);if(!Number.isSafeInteger(n)||n<1||n>100){announce('Choose a price from 1 to 100 demo credits.');return}listings.set(id,n);inventory();announce(name+' listed for '+practiceMoney(n)+'. No buyer yet.')}))
-        if(value)content.append(btn('Cancel '+name+' listing',()=>{listings.delete(id);inventory();announce('Listing cancelled. The item is still yours.')}))
-      }
-    }
-    market()
+    mountNftMarketplacePractice(content,wallet,announce,()=>recap('nfts'))
   }else{
     const intro=()=>{
       clear();content.append(node('p','Practice budget: '+practiceMoney(wallet.balance())),btn('Use sample $20 budget',()=>{wallet.useSampleBudget();intro()}),strongly('Decide the supply before creating a token'),help('Who needs the token, how many units exist, and who gets them? A guided template can handle some launches. A custom launchpad still requires coding, testing and an independent review. No token or launchpad is deployed here.'),btn('Practise supply and allocation',()=>{

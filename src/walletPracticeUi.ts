@@ -108,7 +108,7 @@ export function mountWalletPractice(
 
   function hot() {
     const balance = node('section', '', 'wpk-balance')
-    balance.append(node('small', 'PRACTICE WALLET · DEMO'), node('strong', String(wallet.available), 'wpk-amount'), node('span', asset+' available · play money'))
+    balance.append(node('small', 'PRACTICE WALLET · DEMO'), node('strong', String(wallet.available), 'wpk-amount'), node('span', asset+' available · play money'), node('span', 'Hot wallet stays online for daily spending — keep larger vaults offline in Cold wallet.', 'wpk-fine wpk-exposure'))
     const switchers=node('details','','wpk-pockets')
     switchers.append(node('summary',account+' · '+network+' · '+asset),pair(
       label('Practice account',picker(['Campus','Studio'],account,v=>changePocket('account',v))),

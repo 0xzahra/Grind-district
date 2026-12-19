@@ -54,3 +54,13 @@ dialog.pws[data-workspace='wallet'] .gd-practice-badge { white-space:nowrap }
 .pws .wpk-pockets .wpk-actions{align-items:end}
 .pws .wpk-pockets label{flex:1 1 92px;min-width:0;font-size:.78rem}
 .pws .wpk-pockets select{width:100%;min-width:0}
+
+.pws .wpk-exposure{font-size:.76rem;line-height:1.35}
+@media(max-width:469px){
+  .pws .wpk{gap:7px}
+  .pws .wpk-next{padding:7px 10px;font-size:.82rem}
+  .wpk-hardware{margin:4px auto;padding:8px 10px 10px;gap:6px 8px}
+  .pws .wpk-card{padding:9px;gap:6px}
+  .pws .wpk-balance{padding:10px 12px;gap:3px}
+  .pws .wpk-amount{font-size:1.75rem}
+}
