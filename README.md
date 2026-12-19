@@ -4,7 +4,26 @@
 
 [Grind District](https://www.grinddistrict.app/) is a free Web3 learning game. Start from scratch, answer short exercises, and practise in a sandbox with play money. Completed lessons go on your in-game CV. No wallet needed to start.
 
-[Live app](https://www.grinddistrict.app/) · [1-minute demo](https://www.grinddistrict.app/demo) · [MCP endpoint](https://www.grinddistrict.app/mcp) (POST)
+[Live app](https://www.grinddistrict.app/) · [Interactive replay](https://www.grinddistrict.app/demo) · [MCP endpoint](https://www.grinddistrict.app/mcp) (POST)
+
+## 3D city screenshots
+
+![Archive capture of a guest exploring the live 3D city](docs/screenshots/dec-18/city.webp)
+
+| Harbour, live | First Campus lesson, test site |
+| --- | --- |
+| ![The 3D harbour after taking the Ships and cruises shortcut](docs/screenshots/dec-18/harbour.webp) | ![Inside the guest's first Campus lesson on the test site](docs/screenshots/dec-18/campus.webp) |
+
+Captured in guest sessions on 18 December 2026. The plaza and harbour images are archival HUD references and show the removed **Go** card. To start a lesson in the current live game, enter the city and tap **Lessons** beside **Online**, or follow the gold beam to Campus. The harbour shortcut goes to the launch without buying a ticket or boarding a boat.
+
+The [interactive replay](https://www.grinddistrict.app/demo) lets you tap through screenshots taken in the 3D game. It does not save progress. **Try the 3D tour** opens the real browser city and requires WebGL 2.
+
+## What you can try
+
+- **[Live city](https://www.grinddistrict.app/):** Open **Lessons** beside **Online** for the next unlocked Campus lesson. Tap stations to work a McGrind shift, or visit the harbour from Boutique → Liabilities → Ships and cruises.
+- **Live progress tools:** Find **Screen time** in Settings or Career → Skill Passport. It counts active play on this browser, not time away from the tab. Open Profile → **My cards** to preview or save the white Daybook picture or share Journal history. Nothing posts automatically.
+- **[Test site](https://grind-district-git-lesson-art-zahra-projects.vercel.app/):** Try the new Chart Lab, simulated order book and liquidity pool, or the newer wallet and NFT practice flows. The Free Will change that keeps an explicit walk home going while panels are open is on test. English quiz question narration is also on test; it is not an offline library or a full edit of the original videos.
+- **Not cleared for live:** Hosted signed-in agent coordination and cross-browser progress sync have not been verified. Full offline lesson listening and full-game VR/AR are [future roadmap items](docs/GDD.md#18-roadmap); a limited seated tour does not make the full game playable in VR. Paid-offer testing is deferred.
 
 ### Consumer Apps — CoinGecko × Superteam Long Tail
 
@@ -28,13 +47,9 @@ npm run build
 npm run dev
 ```
 
-49 lessons · 6 worlds · 14 languages
+Six Campus worlds. Interface languages and complete lesson narration are separate; check the selected lesson for available audio.
 
 **History** · [November entries, changelogs and retired networks](docs/archive/README.md)
-
-| The desk | A token's safety check | The swap receipt |
-| --- | --- | --- |
-| ![Trade > Solana: trending and new Solana tokens with a risk badge](docs/screenshots/solana-desk.jpg) | ![The safety check: score, verdict, and each check marked Solana mainnet or CoinGecko](docs/screenshots/solana-check.jpg) | ![The practice ticket with the receipt: pool fee, price impact, network fee](docs/screenshots/solana-receipt.jpg) |
 
 ### What a player does (about 2 minutes)
 
@@ -100,19 +115,7 @@ With `COINGECKO_PRO_API_KEY` the server calls `pro-api.coingecko.com`; with `COI
 </details>
 
 <details>
-<summary>Campus, practice features and earlier screenshots</summary>
-
-| Campus | Your CV | Your certificate |
-| --- | --- | --- |
-| ![Campus: worlds, missions and progress](docs/screenshots/campus.jpg) | ![A CV built from the courses the player passed](docs/screenshots/cv.jpg) | ![Certificate of completion](docs/screenshots/certificate.jpg) |
-
-| Title | First visit | A lesson |
-| --- | --- | --- |
-| ![Title screen: Walk out with a CV, Resume and Portfolio](docs/screenshots/title-mobile.webp) | ![Before and after the first-visit Learning Center card](docs/screenshots/onboarding-before-after.webp) | ![Before and after instant lesson feedback](docs/screenshots/lesson-before-after.webp) |
-
-| A right answer | Chain Gallery | Mint screen |
-| --- | --- | --- |
-| ![Zahra reacts to a right answer](docs/screenshots/lesson-right.webp) | ![The Chain Gallery beside the airport](docs/screenshots/chain-gallery.webp) | ![The earlier mint picker (before minting moved to Base only)](docs/screenshots/mint-picker.webp) |
+<summary>More places, practice and activities</summary>
 
 - **A life in the city:** a home to cook, sleep and shower in, and needs that fall while you play, shown as Maslow's hierarchy (body, safety, belonging, esteem, full potential, meaning). Shops, a hospital and jobs. Reputation is the only score.
 - **Places to be:** the Chain Atlas, where every big blockchain's blocks arrive live; the Builders Hub, with a quiz that matches your Web2 skills to a Web3 role; a Wellness house with a salon, a counselling room and a clinic; McGrind, now one building with the former Grind Café (hidden, not deleted): a glass show window with a coffee hatch, a menu of coffee, tea and chin chin, smoothies, boba, cold drinks, hamburgers, loaded fries, shawarma, meat pie and a $5 meal deal, and a kitchen shift where every menu item can be cooked on five stations, for wages and tips; Grind Mall with a supermarket and a cinema showing an original short film; a zoo with twelve kinds of animal.
@@ -126,62 +129,6 @@ With `COINGECKO_PRO_API_KEY` the server calls `pro-api.coingecko.com`; with `COI
 - **Controls:** the camera key at the top right holds first or third person, zoom, look round, turn your body and Face me; the menu's Shortcuts key lists the keyboard keys.
 - **Reading chains is a skill too.** The Solana desk teaches players to read a token's mint account and its pools before they buy, from the same public data a professional uses.
 - **Honest limits.** Certificates are practice credentials, not accredited qualifications, and they have no money value.
-
-## Screenshots
-
-From the live build, 26 to 28 November 2026: phone views at 390 × 844, city views on a computer at High graphics.
-
-| Title | First visit | Lessons |
-| --- | --- | --- |
-| ![Title screen](docs/screenshots/title-mobile.webp) | ![First-visit Learning Center card](docs/screenshots/onboarding-before-after.webp) | ![Instant lesson feedback](docs/screenshots/lesson-before-after.webp) |
-
-| Chain Gallery | Mint picker | Recorded on Solana |
-| --- | --- | --- |
-| ![Chain Gallery](docs/screenshots/chain-gallery.webp) | ![Multichain mint picker](docs/screenshots/mint-picker.webp) | ![Solana certificate record](docs/screenshots/mint-solana.webp) |
-
-| Zahra's tour | The menu | Campus |
-| --- | --- | --- |
-| ![Zahra's welcome tour](docs/screenshots/zahra-tour.jpg) | ![The menu: quick keys, the wallet and needs cards and the keys](docs/screenshots/menu.jpg) | ![Campus: worlds, missions and progress](docs/screenshots/campus.jpg) |
-
-| Your CV | Web3 persona | Today |
-| --- | --- | --- |
-| ![CV, certificates and skills in one section](docs/screenshots/cv.jpg) | ![The persona: who you play like and each trait explained](docs/screenshots/persona.jpg) | ![Rank, reputation, streak and the daily quests](docs/screenshots/today.jpg) |
-
-| Trade | Share a trade | P2P |
-| --- | --- | --- |
-| ![Spot with the portfolio, live price and chart](docs/screenshots/trade.jpg) | ![A shareable P&L card](docs/screenshots/share-card.jpg) | ![Verified merchants with limits and release times](docs/screenshots/p2p.jpg) |
-
-| Merchant chat | Balance | Needs |
-| --- | --- | --- |
-| ![Chat with a P2P merchant inside the order](docs/screenshots/p2p-chat.jpg) | ![Balance with recent trades and watched wallets](docs/screenshots/wallet.jpg) | ![Maslow's hierarchy of needs, filled from play](docs/screenshots/needs.jpg) |
-
-| Drone camera | Camera glasses | Gadgets |
-| --- | --- | --- |
-| ![Flying the drone over the city](docs/screenshots/drone.jpg) | ![The city through the Grind Lens glasses](docs/screenshots/glasses.jpg) | ![Your cameras: glasses, drone, phone and computer](docs/screenshots/gadgets.jpg) |
-
-| McGrind shift | Boutique | District Cards |
-| --- | --- | --- |
-| ![Cooking and serving the line at McGrind](docs/screenshots/mcgrind.jpg) | ![Boutique: free clothes and the runway collection](docs/screenshots/boutique.jpg) | ![Collectible cards with the foil Founders set](docs/screenshots/cards.jpg) |
-
-**The city**
-
-![Grind District from above: the plaza, the ring road, the towers and the sea](docs/screenshots/city.jpg)
-
-| Chain Atlas | Wellness house | The former Grind Café |
-| --- | --- | --- |
-| ![The Chain Atlas on the plaza, where every big chain's blocks arrive live](docs/screenshots/chain-atlas.jpg) | ![The salon with its mirror, stylists and clients](docs/screenshots/wellness.jpg) | ![The former Grind Café, a glass pavilion, now merged into McGrind and hidden](docs/screenshots/cafe.jpg) |
-
-| Grind Mall | The cinema | Metro ticket hall |
-| --- | --- | --- |
-| ![Grind Fresh: stocked shelves and trolleys](docs/screenshots/mall.jpg) | ![Night Market on the big screen](docs/screenshots/cinema.jpg) | ![A ticket hall at the foot of the stairs to the platform](docs/screenshots/metro.jpg) |
-
-| Grind Zoo | Big cats and rhinos | Trading floor |
-| --- | --- | --- |
-| ![Elephants, hippos and a crocodile at the water hole](docs/screenshots/zoo.jpg) | ![Rhinos, tigers and gorillas](docs/screenshots/zoo-cats.jpg) | ![The trading floor: chart wall and desks](docs/screenshots/trading-floor.jpg) |
-
-| Home | Plaza | Dealership |
-| --- | --- | --- |
-| ![A home you live in](docs/screenshots/home.jpg) | ![The plaza](docs/screenshots/plaza.jpg) | ![The dealership's cars](docs/screenshots/cars.jpg) |
 
 </details>
 
