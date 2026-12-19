@@ -209,7 +209,7 @@ export function openSpotPerpsLab(initialMode: ExchangeMode = 'spot', onClose?: (
   dlg.setAttribute('aria-label', 'Spot and Perps Practice Lab')
 
   // --- Header ---
-  const head = el('header', '', 'sp-head')
+  const head = el('div', '', 'sp-head')
   const headLeft = el('div', '', 'sp-head-left')
 
   const modeTabs = el('div', '', 'sp-mode-tabs')
