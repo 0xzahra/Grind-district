@@ -1345,7 +1345,7 @@ export function mountUi(
         const on = wornGadgets().includes(v.id)
         acts.append(button(on ? `Take off the ${v.label.toLowerCase()}` : `Wear the ${v.label.toLowerCase()}`, on ? 'ghost' : 'primary', () => { setGadgetWorn(v.id, !on); hooks.onStyle(); finish(on ? `${v.label} off.` : `${v.label} on. You can see it on your character.`); open('gadgets') }))
       } else acts.append(button(`${v.label} · owned`, 'primary', () => finish(`The ${v.label.toLowerCase()} is already yours.`)))
-      card.append(itemPic(v.id, v.label), head, para(v.blurb, 'muted'), acts)
+      card.append(itemPic(v.id, v.label, { nameplate: false }), head, para(v.blurb, 'muted'), acts)
       return [card]
     }
     return [itemPic(v.id, v.label), para(`${v.label} · ${v.blurb}`, 'muted'), button(owned ? `${v.label} · owned` : `Buy ${v.label} · ${money(v.price)}`, owned ? 'primary' : 'ghost', () => {
@@ -1426,7 +1426,7 @@ export function mountUi(
       if (!owned) acts.append(button(`Buy ${drone.label} · ${money(drone.price)}`, 'ghost', () => { const outcome = buyDrone(drone.id); hooks.onStyle(); finish(outcome.message); open('gadgets') }))
       else if (!equipped) acts.append(button(`Equip ${drone.label}`, 'primary', () => { const outcome = buyDrone(drone.id); hooks.onStyle(); finish(outcome.message); open('gadgets') }))
       else acts.append(button(`Pocket ${drone.label}`, 'ghost', () => { hooks.onStyle(); finish(pocketDrone().message); open('gadgets') }))
-      card.append(itemPic(drone.id, drone.label), head, para(drone.blurb, 'muted'), acts)
+      card.append(itemPic(drone.id, drone.label, { nameplate: false }), head, para(drone.blurb, 'muted'), acts)
       wrap.append(card)
     }
     wrap.append(para('Phones, computers and accessories', 'kicker'))
