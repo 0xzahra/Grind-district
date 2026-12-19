@@ -1,5 +1,6 @@
 import { moneyMentorDownload } from './moneyMentorDownload.ts'
 import { webErasMentorDownload } from './webErasMentorDownload.ts'
+import { redFlagsMentorDownload } from './redFlagsMentorDownload.ts'
 import { validatedMentorDownload } from './mentorLessonDownloads.ts'
 import { coachCues } from './coachCues.ts'
 import { quizPrompt } from './mentorLines.ts'
@@ -21,6 +22,7 @@ import { internetLessonGuide } from './internetLessonGuide.ts'
 import { internetMentorClip } from './internetMentorClips.ts'
 import { moneyMentorClip } from './moneyMentorClips.ts'
 import { webErasMentorClip } from './webErasMentorClips.ts'
+import { redFlagsMentorClip } from './redFlagsMentorClips.ts'
 import { prefetchVoice, speechBusy, stopSpeaking } from './speech.ts'
 import { duckMusic } from './music.ts'
 import { isEnglish } from './i18n.ts'
@@ -45,6 +47,7 @@ export function studio(f:Film,o:Options){
  const guided=f.id==='internet'&&!o.junior&&isEnglish()?internetLessonGuide:null
  const plannedMoneyMentor=f.id==='money'&&!o.junior&&isEnglish()&&__PREVIEW__
  const plannedWebErasMentor=f.id==='webEras'&&!o.junior&&isEnglish()&&__PREVIEW__
+ const plannedRedFlagsMentor=f.id==='redFlags'&&!o.junior&&isEnglish()&&__PREVIEW__
  let i=0,replay=-1
  let stopQuiz: (()=>void) | undefined
  let stopVideo: (()=>void) | undefined
@@ -84,9 +87,9 @@ export function studio(f:Film,o:Options){
   if(guided)drawInternetLesson(g,at,t,motion)
   else illustrate(g,f.beats[at]!,t,at)
  }
- const offlineManifest=plannedMoneyMentor?moneyMentorDownload:plannedWebErasMentor?webErasMentorDownload:undefined
+ const offlineManifest=plannedMoneyMentor?moneyMentorDownload:plannedWebErasMentor?webErasMentorDownload:plannedRedFlagsMentor?redFlagsMentorDownload:undefined
  const mentorDownload=offlineManifest?(validatedMentorDownload(offlineManifest,f)??undefined):undefined
- const openDownload=()=>{pause();downloadLesson({...f,draw:drawBeat},guided?{checks:f.checks}:undefined,mentorDownload)}
+ const openDownload=()=>{pause();downloadLesson({...f,draw:drawBeat},guided?{checks:f.checks}:undefined,plannedRedFlagsMentor&&!showMentorFilm?undefined:mentorDownload)}
  function social(parent:HTMLElement=root){
   if(o.junior)return
   const row=node('div','st-social')
@@ -243,7 +246,7 @@ export function studio(f:Film,o:Options){
   i=at;const beat=f.beats[i]!
   o.track?.(i,false)
   const {meter,guide}=top()
-  const mentorSegment=showMentorFilm?(guided?internetMentorClip(i):plannedMoneyMentor?moneyMentorClip(i):plannedWebErasMentor?webErasMentorClip(i):undefined):undefined
+  const mentorSegment=showMentorFilm?(guided?internetMentorClip(i):plannedMoneyMentor?moneyMentorClip(i):plannedWebErasMentor?webErasMentorClip(i):plannedRedFlagsMentor?redFlagsMentorClip(i):undefined):undefined
   if(mentorSegment){
    const wrap=node('div','st-mentor-video-pilot')
    const stage=node('div','st-mentor-video-stage')
