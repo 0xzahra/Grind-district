@@ -14,6 +14,7 @@ import { teenLessons, readingFor, type Film } from './studio.ts'
 import { illustrate } from './studioCanvas.ts'
 import { downloadLesson } from './lessonDownload.ts'
 import { internetLessonGuide } from './internetLessonGuide.ts'
+import { internetMentorClip } from './internetMentorClips.ts'
 import { prefetchVoice } from './speech.ts'
 import { isEnglish } from './i18n.ts'
 import { drawInternetDecision, drawInternetLesson, internetCue } from './internetLessonArt.ts'
@@ -38,7 +39,10 @@ export function studio(f:Film,o:Options){
  let i=0,replay=-1
  let stopQuiz: (()=>void) | undefined
  let stopVideo: (()=>void) | undefined
- let showVideoPilot = new URLSearchParams(location.search).get('mentorClipPilot')==='1'
+ // One explicit fallback applies for the rest of a session; the original lessons never disappear.
+ const mentorMode = new URLSearchParams(location.search).get('mentorClipPilot')
+ let showMentorFilm = mentorMode==='1'||(__PREVIEW__&&mentorMode!=='0')
+ let coveredAppliedInFilm=false, chainMentorPlayback=false
  let next=()=>{},back=()=>{}
  function stop(){
   stopQuiz?.();stopQuiz=undefined;stopVideo?.();stopVideo=undefined;playback.stop()
@@ -61,6 +65,7 @@ export function studio(f:Film,o:Options){
   if(guided)drawInternetLesson(g,at,t,motion)
   else illustrate(g,f.beats[at]!,t,at)
  }
+ const openDownload=()=>{pause();downloadLesson({...f,draw:drawBeat},guided?{checks:f.checks}:undefined)}
  function social(parent:HTMLElement=root){
   if(o.junior)return
   const row=node('div','st-social')
@@ -69,7 +74,7 @@ export function studio(f:Film,o:Options){
    const url=shareUrl(f,i)
    if(navigator.share)try{await navigator.share({title:f.title,url});return}catch(e){if((e as Error).name==='AbortError')return}
    try{await navigator.clipboard.writeText(url);status.textContent='Clip link copied'}catch{const a=node('input');a.readOnly=true;a.value=url;status.replaceChildren(a);a.select()}
-  }),btn('Download',()=>{pause();downloadLesson({...f,draw:drawBeat})}))
+  }),btn('Download',openDownload))
   row.children[0]!.prepend(lessonIcon('share'))
   row.children[1]!.prepend(lessonIcon('download'))
   parent.append(row,status)
@@ -100,6 +105,7 @@ export function studio(f:Film,o:Options){
  function advance(){
   const q=f.anchors.findIndex((a,j)=>a===i&&picks[j]===-1&&!skipped.has(j))
   if(q>=0){check(q);return}
+  if(i===3&&guided&&showMentorFilm&&coveredAppliedInFilm){paint(6);return}
   if(i+1<f.beats.length)paint(i+1);else end()
  }
  let retryOnly=false
@@ -173,28 +179,60 @@ export function studio(f:Film,o:Options){
   i=at;const beat=f.beats[i]!
   o.track?.(i,false)
   const {meter,guide}=top()
-  if(guided && showVideoPilot && i===2 && replay<0){
+  const mentorSegment=guided&&showMentorFilm&&replay<0?internetMentorClip(i):undefined
+  if(mentorSegment){
    const wrap=node('div','st-mentor-video-pilot')
    const video=node('video','st-mentor-video')
    const action=node('div','st-mentor-video-actions')
    const clipStatus=node('p','','');clipStatus.setAttribute('role','status')
    video.controls=true;video.playsInline=true;video.preload='metadata'
-   video.setAttribute('aria-label','Zahra demonstrates how a web page loads')
-   video.src='/demo/campus-mentor-pilot.mp4?cut=3'
-   const old=btn('Use original clip',()=>{showVideoPilot=false;paint(at)})
+   video.setAttribute('aria-label',mentorSegment.label)
+   video.src=mentorSegment.file
+   const old=btn('Use original lesson',()=>{showMentorFilm=false;coveredAppliedInFilm=false;paint(at)})
    const proceed=btn('Next',()=>next(),'st-go')
    const previous=btn('Back',()=>back())
+   previous.disabled=at===0&&!o.finish
    action.append(previous,proceed)
-   wrap.append(video,action,old,clipStatus)
+   wrap.append(video,action,old)
+   if(!o.junior){
+    const saveClip=btn('Download',openDownload)
+    saveClip.prepend(lessonIcon('download'))
+    wrap.append(saveClip)
+   }
+   wrap.append(clipStatus)
    root.append(wrap)
    guide()
-   next=()=>advance()
-   back=()=>paint(at-1)
+   let completed=false
+   const endSegment=(watched:boolean)=>{
+    if(completed||!video.isConnected)return
+    completed=true;video.pause()
+    if(mentorSegment.part==='key'&&watched)coveredAppliedInFilm=true
+    i=mentorSegment.quizAt
+    advance()
+   }
+   next=()=>endSegment(false)
+   back=()=>{if(at>0)paint(mentorSegment.previous);else if(o.finish)exit(o.back)}
    pause=()=>video.pause()
    try{video.muted=localStorage.getItem('gd.lessonVoice')==='off'||localStorage.getItem('gd.voices')==='off'}catch{/* storage can be blocked */}
-   video.ontimeupdate=()=>{if(video.duration>0)meter.style.setProperty('--at',Math.min(100,100*video.currentTime/video.duration)+'%')}
-   video.onended=()=>{if(video.isConnected)next()}
-   video.onerror=()=>{if(video.isConnected)clipStatus.textContent='Video unavailable. Use the original clip to continue.'}
+   const checkRange=()=>{
+    if(!video.isConnected||completed)return
+    const end=mentorSegment.end??video.duration
+    if(video.currentTime+0.075<mentorSegment.start){video.currentTime=mentorSegment.start;return}
+    if(mentorSegment.end!==undefined&&video.currentTime>=end){endSegment(true);return}
+    if(Number.isFinite(end)&&end>mentorSegment.start)meter.style.setProperty('--at',Math.min(100,100*(video.currentTime-mentorSegment.start)/(end-mentorSegment.start))+'%')
+   }
+   video.onplay=()=>{chainMentorPlayback=true}
+   video.onloadedmetadata=()=>{
+    if(mentorSegment.start>0)video.currentTime=mentorSegment.start
+    checkRange()
+    if(!video.isConnected||document.hidden||!chainMentorPlayback||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+    const connection=(navigator as Navigator & {connection?:{saveData?:boolean;effectiveType?:string}}).connection
+    if(connection?.saveData||/2g$/.test(connection?.effectiveType??''))return
+    void video.play().catch(()=>{if(video.isConnected)clipStatus.textContent='Tap Play to continue.'})
+   }
+   video.ontimeupdate=video.onseeked=checkRange
+   video.onended=()=>endSegment(true)
+   video.onerror=()=>{if(video.isConnected)clipStatus.textContent='Video unavailable. Use the original lesson to continue.'}
    const detached=new MutationObserver(()=>{if(!root.isConnected)stopVideo?.()})
    for(let parent=root.parentElement;parent;parent=parent.parentElement)detached.observe(parent,{childList:true})
    queueMicrotask(()=>{for(let parent=root.parentElement;parent;parent=parent.parentElement)if(video.isConnected)detached.observe(parent,{childList:true})})
@@ -203,7 +241,7 @@ export function studio(f:Film,o:Options){
    stopVideo=()=>{
     detached.disconnect()
     document.removeEventListener('visibilitychange',hold)
-    video.onended=video.onerror=video.ontimeupdate=null
+    video.onended=video.onerror=video.ontimeupdate=video.onloadedmetadata=video.onseeked=video.onplay=null
     video.pause();video.removeAttribute('src');video.load()
    }
    return
