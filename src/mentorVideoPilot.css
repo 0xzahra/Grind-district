@@ -3,3 +3,6 @@
 .st-mentor-video-actions{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin:.5rem auto}
 .st-mentor-video-pilot button{min-height:44px}
 .st-mentor-video-pilot>p:empty{display:none}
+@media(max-width:600px) and (orientation:portrait){
+  .st-mentor-video{width:100%;height:auto;max-height:none}
+}
