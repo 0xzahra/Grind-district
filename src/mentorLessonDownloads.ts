@@ -21,6 +21,8 @@ export type MentorDownloadManifest={
 }
 export type ValidatedMentorDownload={readonly manifest:MentorDownloadManifest; readonly lesson:Lesson}
 const slug=/^[a-z][a-z0-9-]{1,48}$/
+// Course IDs are authored keys (some are camelCase, e.g. webEras), never filenames.
+const courseId=/^[a-z][A-Za-z0-9-]{1,48}$/
 const goodText=(s:string)=>typeof s==='string'&&s.trim().length>0
 function metaReady(m:MediaFile,ext:'mp4'|'vtt',max:number){
  return typeof m.src==='string'&&/^\/demo\/[a-z0-9-]+\.(mp4|en\.vtt)(\?cut=[0-9]+)?$/.test(m.src)&&
@@ -28,7 +30,7 @@ function metaReady(m:MediaFile,ext:'mp4'|'vtt',max:number){
   /^[0-9a-f]{64}$/.test(m.sha256)
 }
 export function validatedMentorDownload(manifest:MentorDownloadManifest, lesson:Lesson):ValidatedMentorDownload|null {
- if(!slug.test(lesson.id)||lesson.id==='internet'||manifest.lessonId!==lesson.id||!/^[0-9a-f]{64}$/.test(manifest.syllabusSha256)||!goodText(lesson.title)||lesson.beats.some(b=>!goodText(b.text))||
+ if(!courseId.test(lesson.id)||lesson.id==='internet'||manifest.lessonId!==lesson.id||!/^[0-9a-f]{64}$/.test(manifest.syllabusSha256)||!goodText(lesson.title)||lesson.beats.some(b=>!goodText(b.text))||
    !manifest.clips.length||manifest.clips.length>10||!manifest.sections.length||manifest.sections.length>20||
    !lesson.checks.length||lesson.anchors.length!==lesson.checks.length||
    lesson.checks.some(q=>!goodText(q.prompt)||!goodText(q.hint)||q.choices.length<2||q.choices.some(c=>!goodText(c))||
