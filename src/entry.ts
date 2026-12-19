@@ -1,5 +1,6 @@
 // Shared city opening for guests, returning players and the backdrop of deep links.
 import './entry.css'
+import { mountEntryPractice } from './entryPractice.ts'
 import { entryCopy } from './entryCopy.ts'
 import { musicPlaying, setMusic } from './music.ts'
 import { chooseAge, hasGuestPath, setUiLight } from './playControls.ts'
@@ -55,7 +56,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
         <button type="button" class="en-play" id="play">Enter the City</button>
         <a class="en-demo" href="/demo">Interactive demo</a>
       </div>
-      <p class="en-account en-guest"><span class="en-guest-note">No wallet needed to start.</span> <button type="button" class="en-signin">Sign in</button></p>
+      <p class="en-account en-guest"><span class="en-guest-note">No wallet needed to start.</span> <button type="button" class="en-quick" aria-haspopup="dialog" aria-controls="en-first-win" lang="en"><strong>Try a wallet check</strong><small>No sign-up or wallet</small></button> <button type="button" class="en-signin">Sign in</button></p>
 
       <p class="en-account en-session" data-no-i18n hidden></p>
       <p id="menu-note" role="status"></p>
@@ -222,6 +223,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
 
   const play = root.querySelector<HTMLButtonElement>('#play')!
   const guest = root.querySelector<HTMLElement>('.en-guest')!
+  const closePractice = mountEntryPractice(root.querySelector<HTMLButtonElement>('.en-quick')!, play)
   const session = root.querySelector<HTMLElement>('.en-session')!
   const more = root.querySelector<HTMLDetailsElement>('.en-more')!
   const theme = root.querySelector<HTMLButtonElement>('.en-theme')!
@@ -252,6 +254,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
     const signedIn = opts.signedIn()
     pathButton.hidden = !signedIn && !hasGuestPath()
     guest.hidden = signedIn
+    if (signedIn) closePractice()
     session.hidden = !signedIn
     const handle = signedIn && localStorage.getItem('gd.privy.username')
     session.textContent = signedIn ? (handle ? `Signed in as @${handle}` : 'Signed in on this device') : ''
