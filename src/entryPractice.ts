@@ -5,7 +5,6 @@ export function mountEntryPractice(trigger: HTMLButtonElement, enter: HTMLButton
   const panel = document.createElement('dialog')
   panel.className = 'en-first-win'
   panel.id = 'en-first-win'
-  panel.lang = 'en'
   panel.setAttribute('aria-labelledby', 'en-first-win-title')
   panel.innerHTML = `
     <div class="en-first-win-head">

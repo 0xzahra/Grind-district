@@ -36,6 +36,16 @@
     padding:4px 0 3px; min-height:52px;
     border-bottom:1px solid var(--cc-line); background:var(--city-bg);
   }
+  #nav .cc-heading-brand { display:flex; align-items:center; gap:8px; min-width:0 }
+  #nav .cc-heading-brand img { display:block; width:42px; height:auto; flex:none }
+  @media(max-width:520px) {
+    #nav.cc :is(.cc-grid,.cc-grid.few) { gap:4px!important }
+    #nav .cc-heading { min-height:46px; gap:5px; padding:0 }
+    #nav .cc-heading h2 { font-size:clamp(18px, 5.8vw, 24px)!important }
+    #nav .cc-heading-brand img { width:32px }
+    #nav .cc-grid :is(.cc-btn,.cc-item) { min-height:48px!important; padding-block:3px!important }
+    #nav .cc-grid #cc-needs { gap:7px!important; padding-block:2px 5px!important }
+  }
   #nav .cc-heading h2, #sheet .settings-glass #sheet-title {
     color:var(--city-ink)!important; font:400 26px/1.15 var(--cc-display)!important;
     margin:0!important; text-transform:none!important; letter-spacing:-.035em!important; overflow-wrap:anywhere;

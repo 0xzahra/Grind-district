@@ -4,6 +4,7 @@
 // knowing about languages. Player content (names, chat, messages), the CV page and lesson text stay as written.
 // English (US) also turns UK spellings into US ones. Arabic and Hebrew panels read right to left.
 import { entryTranslations } from './entryCopy.ts'
+import { HAUSA_UI } from './i18nHausa.ts'
 import { HE } from './i18nHe.ts'
 import { interfaceRows } from './i18nInterface.ts'
 import { regional } from './i18nRegional.ts'
@@ -237,6 +238,7 @@ for (const [en, ig, fuv, sw] of interfaceRows) {
 }
 // Extra strings other modules add (birthdays, holidays…) register here.
 for (const [en, translated] of Object.entries(entryTranslations)) TABLE.set(en, { ...TABLE.get(en), ...translated })
+for (const [en, ha] of Object.entries(HAUSA_UI)) TABLE.set(en, { ...TABLE.get(en), ha })
 
 export function addStrings(rows: string[][]): void {
   if (current !== 'en-GB') restoreSource()

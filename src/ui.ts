@@ -1,3 +1,4 @@
+import './gadgetCatalog.css'
 import { screenTimeBox } from './screenTimeView.ts'
 import { runLab } from './practiceLab.ts'
 import './boutiqueDesktop.css'

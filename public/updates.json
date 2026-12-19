@@ -1455,6 +1455,14 @@
       "title": "Find your pictures in My cards",
       "body": "Open Profile → My cards for your photo and daily journal pictures. Invite links and referral rewards stay under Invite friends.",
       "push": false
+    },
+    {
+      "id": "u1219-gadgets-and-hausa",
+      "date": "2026-12-19",
+      "title": "Smaller Gadgets cards and clearer Hausa",
+      "body": "Gadgets takes less room on phones. The welcome and wallet practice wording is clearer in Hausa.",
+      "go": "panel:gadgets",
+      "push": false
     }
   ]
 }
