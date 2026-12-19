@@ -17,7 +17,7 @@ import { lessonActions } from './lessonActions.ts'
 import { addWorkshop } from './workshopButton.ts'
 import { nextLesson, nextLessonLink } from './lessonSequence.ts'
 import { clipPlayback } from './clipPlayback.ts'
-import { practiceLinks } from './lessonLinks.ts'
+import { practiceLinks, playgroundPracticeButton } from './lessonLinks.ts'
 import './studio.css'
 import './internetQuiz.css'
 import './mentorVideoPilot.css'
@@ -308,6 +308,11 @@ export function studio(f:Film,o:Options){
    if(intro){stage.append(intro);removeOpening=()=>intro.remove()}
    wrap.append(stage,clipStatus,action,old)
    if(replay>=0)wrap.append(node('p','st-hint',guided?.nudges[replay]??f.checks[replay]!.hint))
+   if(o.finish&&!o.junior){
+    const practice=playgroundPracticeButton(f.id,()=>pause())
+    practice.classList.add('st-playground-link')
+    wrap.append(practice)
+   }
    if(!o.junior){
     const saveClip=btn(mentorSegment.part==='inbox-intro'?'Download original lesson':'Download',openDownload)
     saveClip.prepend(lessonIcon('download'))
@@ -476,9 +481,9 @@ export function studio(f:Film,o:Options){
   const pair=node('div','st-practice-tools')
   const foot=node('div','st-foot')
   if(o.finish && !o.junior){
-   const links=practiceLinks(f.id,()=>exit(o.leave))
+   const links=practiceLinks(f.id,()=>exit(o.leave),false)
    links.ontoggle=()=>{if(links.open)pause()}
-   pair.append(links)
+   pair.append(playgroundPracticeButton(f.id,pause),links)
   }
   if(!o.junior)addWorkshop(foot,f.id,pause)
   if(o.group)foot.append(btn('Group',()=>exit(()=>o.group!(()=>paint(i)))))

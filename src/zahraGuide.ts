@@ -4,6 +4,7 @@ import { coachCues, areaCues, careerCues } from './coachCues.ts'
 import './zahraGuide.css'
 import { projects } from './labScenarios.ts'
 import { practicePicker, runLab } from './practiceLab.ts'
+import { spaceForLab } from './playgroundHome.ts'
 import type { Practical } from '../api/_practice.ts'
 import type { Desk } from './lessonLinks.ts'
 
@@ -65,7 +66,8 @@ export function createZahraGuide(area: ZahraArea, desk?: HTMLElement, careerView
   let current: ZahraArea | undefined, actions = 0
   play.onclick = () => {
     coach.dismiss()
-    void runLab(labs[current ?? area], true).then(coach.paint)
+    const id = labs[current ?? area]
+    void runLab(id, true, area === 'campus' ? {} : area === 'career' ? undefined : { space: spaceForLab(id) }).then(coach.paint)
   }
   const show = (where: ZahraArea) => {
     if (current === where) return

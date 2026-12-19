@@ -1,4 +1,5 @@
 import { brandPracticeEntry } from './brandPracticeEntry.ts'
+import { runPlaygroundHome, spaceForLab, type PlaygroundStart } from './playgroundHome.ts'
 import { coachBar } from './coachBar.ts'
 import { practiceBadge } from './practiceBadge.ts'
 import { practiceCue, type PracticeCuePhase } from './practiceCues.ts'
@@ -157,7 +158,24 @@ function workspaceSelect(first: Practical) {
   return sel
 }
 
-export function runLab(id: Practical, standalone = false, makerWallet?: PracticeWallet): Promise<Attempt | null> {
+export function runLab(id: Practical, standalone = false, start?: PlaygroundStart): Promise<Attempt | null> {
+  if (!standalone || (id === 'builderPaths' && !start)) return runLegacyLab(id, standalone)
+  return runPlaygroundHome(start ?? (id === 'risk' ? {} : { space: spaceForLab(id) }), async (space, from) => {
+    const resume = () => { if (from.isConnected) from.focus({ preventScroll: true }) }
+    const workspaces = { brand: 'brand', vibe: 'vibeCoding', p2p: 'p2p', arbitrage: 'arbitrage', contracts: 'contracts' } as const
+    const key = workspaces[space as keyof typeof workspaces]
+    if (key) {
+      const { openPracticeWorkspace } = await import('./playgroundWorkspaces.ts')
+      if (from.isConnected && from.closest('dialog')?.open)
+        openPracticeWorkspace(key, makePracticeWallet(getSave().ledger), false, resume)
+      return
+    }
+    const more = { trading: 'risk', dao: 'daos', agents: 'agents', airdrop: 'airdrops', bounty: 'scams', 'creator-workshop': 'nfts' } as const
+    await runLegacyLab(more[space as keyof typeof more] ?? 'risk', true)
+    resume()
+  })
+}
+function runLegacyLab(id: Practical, standalone = false, makerWallet?: PracticeWallet): Promise<Attempt | null> {
   const wallet = standalone ? makerWallet ?? makePracticeWallet(getSave().ledger) : undefined
   const c = cases[id]
   const dlg = node('dialog', '', 'gd-lab')
@@ -198,7 +216,7 @@ export function runLab(id: Practical, standalone = false, makerWallet?: Practice
       }
       if (key === id) return
       dlg.close()
-      void runLab(key as Practical, true, wallet)
+      void runLegacyLab(key as Practical, true, wallet)
     }
     select.onchange = () => { void switchCategory(select.value, select) }
     headline.append(select)
@@ -442,7 +460,7 @@ export function runLab(id: Practical, standalone = false, makerWallet?: Practice
         const restart = node('button', 'Start over')
         restart.onclick = () => {
           dlg.close()
-          void runLab(id, true, wallet)
+          void runLegacyLab(id, true, wallet)
         }
         actions.append(restart)
       }
@@ -466,7 +484,7 @@ export function practicePicker(first: Practical) {
   const wrap = node('div', '', 'gd-lab-picker')
   const sel = labSelect(first)
   const start = node('button','Try a simulation')
-  start.onclick = () => void runLab(sel.value as Practical,true)
+  start.onclick = () => void runLab(sel.value as Practical,true,{space:spaceForLab(sel.value)})
   const desc = node('p')
   const describe = () => { desc.textContent = projects[sel.value as Practical].plain }
   sel.onchange = describe

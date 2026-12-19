@@ -44,7 +44,10 @@ try{
       await page.locator('#play').tap()
       await page.getByRole('button',{name:/18\+.*Full city/}).click()
       await page.locator('#cc-playground').tap()
-      const lab=page.locator('dialog.gd-lab[open]')
+      const home=page.getByRole('dialog',{name:'Playground',exact:true})
+      await home.locator('.gd-pg-tile[data-space=trading]').tap()
+      await home.getByRole('button',{name:'More trading exercises',exact:true}).tap()
+      const lab=page.locator('dialog.gd-lab.gd-lab-standalone[open]')
       const btn=name=>lab.getByRole('button',{name,exact:true})
       const section=name=>lab.getByRole('group',{name,exact:true})
       const shot=async slug=>process.env.CAPTURE_DIR&&page.screenshot({path:process.env.CAPTURE_DIR+'/'+width+'-'+theme+'-'+slug+'.png',animations:'disabled'})
@@ -96,8 +99,9 @@ try{
         const activity=page.getByRole('dialog',{name,exact:true})
         await activity.waitFor()
         if (launch==='Open Chart Lab') {
-          await activity.getByRole('combobox',{name:'Chart date range'}).selectOption('YTD')
-          assert.match(await activity.locator('.cl-window').innerText(),/50 candles · 1w each/)
+          const ytd=activity.getByRole('button',{name:'YTD',exact:true})
+          await ytd.tap()
+          assert.equal(await ytd.getAttribute('aria-pressed'),'true')
         }
         if (launch==='Order book vs pool') {
           await activity.getByRole('button',{name:'Liquidity pool',exact:true}).tap()

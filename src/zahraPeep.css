@@ -1,0 +1,156 @@
+/* Zahra Mentor as a silent, draggable round bubble, plus her tap-to-open mentor card. */
+.gd-peep {
+  position: fixed !important;
+  inset: auto !important;
+  left: 0 !important;
+  top: 0 !important;
+  right: auto !important;
+  bottom: auto !important;
+  margin: 0 !important;
+  width: 64px !important;
+  height: 64px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 2px solid #f3dcae !important;
+  border-radius: 50% !important;
+  background: #123a31 !important;
+  box-shadow: 0 6px 18px #0009, 0 0 0 3px #0d2620cc !important;
+  overflow: hidden !important;
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  z-index: 2147483000;
+  transform: none !important;
+  transition: box-shadow .18s ease;
+  pointer-events: auto;
+}
+.gd-peep[hidden] { display: none !important; }
+.gd-peep:popover-open { display: block; }
+.gd-peep.gd-peep-dragging { cursor: grabbing; box-shadow: 0 10px 26px #000b, 0 0 0 3px #f3dcae66 !important; }
+/* Zahra's portrait is 286x560. Drawn at 120% of the circle and nudged so her
+   full face and headscarf sit centred inside the round bubble. */
+.gd-peep .gd-peep-pic {
+  position: absolute;
+  top: -4%;
+  left: -13%;
+  right: auto;
+  width: 120%;
+  height: auto;
+  max-width: none;
+  filter: none;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+@media (hover: hover) {
+  .gd-peep:hover { box-shadow: 0 8px 22px #000a, 0 0 0 3px #f3dcae55 !important; }
+}
+.gd-peep:focus-visible { outline: 2px solid #f6d6a0; outline-offset: 3px; }
+@media (max-width: 480px) {
+  .gd-peep { width: 56px !important; height: 56px !important; }
+}
+
+.gd-peep-card {
+  position: fixed !important;
+  inset: auto !important;
+  margin: 0 !important;
+  box-sizing: border-box;
+  right: 64px !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  margin-block: auto !important;
+  height: fit-content !important;
+  transform: none;
+  width: min(340px, calc(100vw - 88px)) !important;
+  max-width: calc(100vw - 24px) !important;
+  max-height: calc(100dvh - 24px) !important;
+  padding: 0 !important;
+  border: 1px solid #3b796b !important;
+  border-radius: 20px !important;
+  background: #0d2620 !important;
+  color: #effff8 !important;
+  box-shadow: 0 24px 70px #000a !important;
+  overflow: auto;
+  z-index: 2147483001;
+  font: 500 14.5px/1.45 'Inter Variable', system-ui, sans-serif;
+}
+.gd-peep-card:not([open]) { display: none !important; }
+.gd-peep-card[open] { display: flex; flex-direction: column; }
+.gd-peep-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 10px 8px 16px; border-bottom: 1px solid #ffffff1f;
+}
+.gd-peep-title { font-weight: 720; font-size: 15px; }
+.gd-peep-card button.gd-peep-close {
+  width: 40px; height: 40px; min-width: 40px; padding: 0; border-radius: 50%;
+  border: 1px solid #3b796b; background: #123a31; color: #effff8;
+  font-size: 24px; line-height: 1; cursor: pointer;
+}
+.gd-peep-stage {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 16px 16px 8px;
+  background: radial-gradient(circle at 50% 70%, #1d4a3d 0, #0d2620 70%);
+}
+.gd-peep-bubble {
+  position: relative; margin: 0; max-width: 100%;
+  padding: 9px 13px; border-radius: 14px;
+  background: #f7e27a; color: #1d2a12; font-weight: 620; text-align: center;
+  overflow-wrap: anywhere;
+}
+.gd-peep-bubble:after {
+  content: ''; position: absolute; left: 50%; bottom: -7px; width: 14px; height: 14px;
+  background: #f7e27a; transform: translateX(-50%) rotate(45deg);
+}
+.gd-peep-bubble.gd-peep-quip { animation: gd-peep-pop .28s ease; }
+.gd-peep-card button.gd-peep-avatar {
+  margin-top: 10px; padding: 0; border: 0; background: transparent; cursor: pointer;
+  width: 132px; height: 176px; overflow: hidden; border-radius: 16px;
+}
+.gd-peep-avatar img { width: 100%; height: auto; display: block; pointer-events: none; }
+.gd-peep-avatar.gd-peep-bounce { animation: gd-peep-bounce .45s ease; }
+.gd-peep-avatar:focus-visible { outline: 2px solid #f6d6a0; outline-offset: 2px; }
+.gd-peep-name { font-weight: 700; font-size: 14px; color: #cdeede; }
+.gd-peep-foot { display: flex; justify-content: center; align-items: center; gap: 8px; padding: 8px 16px 14px; }
+.gd-peep-card button.gd-peep-voice {
+  display: inline-flex; align-items: center; gap: 5px; min-height: 40px; padding: 6px 12px;
+  border-radius: 999px; cursor: pointer; border: 1px solid #3b796b; background: #123a31;
+  color: #effff8; font: inherit; font-weight: 650; font-size: 13.5px; white-space: nowrap;
+}
+.gd-peep-card button.gd-peep-voice:disabled { opacity: .55; cursor: default; }
+.gd-peep-card button.gd-peep-voice:focus-visible { outline: 2px solid #f6d6a0; outline-offset: 2px; }
+.gd-peep-card.gd-peep-talking button.gd-peep-replay { border-color: #a2f8cd; background: #1d4a3d; }
+.gd-peep-note { margin: -6px 16px 12px; min-height: 0; text-align: center; font-size: 12.5px; color: #cdeede; }
+@media (max-width: 380px) {
+  .gd-peep-card button.gd-peep-voice { padding: 6px 9px; font-size: 13px; }
+}
+.gd-peep-note:empty { display: none; }
+.gd-peep-card button.gd-peep-hint {
+  min-height: 40px; padding: 6px 22px; border-radius: 999px; cursor: pointer;
+  border: 1px solid #a2f8cd; background: #b9f5d3; color: #0b2a20; font: inherit; font-weight: 700;
+}
+@keyframes gd-peep-pop { from { transform: scale(.9); opacity: .4 } to { transform: scale(1); opacity: 1 } }
+@keyframes gd-peep-bounce { 0%,100% { transform: translateY(0) } 40% { transform: translateY(-8px) rotate(-3deg) } 70% { transform: translateY(2px) } }
+@media (prefers-reduced-motion: reduce) {
+  .gd-peep, .gd-peep .gd-peep-pic, .gd-peep-bubble.gd-peep-quip, .gd-peep-avatar.gd-peep-bounce { transition: none; animation: none; }
+}
+@media (max-width: 600px) {
+  .gd-peep-card {
+    right: 0 !important;
+    left: 0 !important;
+    margin-inline: auto !important;
+    width: min(320px, calc(100vw - 32px)) !important;
+  }
+  .gd-peep-card button.gd-peep-avatar { width: 112px; height: 150px; }
+}
+
+.gd-peep-shade {
+  position: fixed !important; inset: 0 !important; margin: 0 !important;
+  width: auto !important; height: auto !important; border: 0 !important;
+  background: #02100e66 !important; z-index: 2147483000; pointer-events: auto;
+}
+.gd-peep-shade:not(:popover-open) { display: none !important; }
+
+/* Tucked away while the Playground Wallet dialog is open on any screen. */
+.gd-peep.gd-peep-tucked, .gd-peep.gd-peep-tucked:popover-open { display: none !important; }
