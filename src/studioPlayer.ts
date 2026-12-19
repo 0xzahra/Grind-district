@@ -9,6 +9,7 @@ import { nextLesson, nextLessonLink } from './lessonSequence.ts'
 import { clipPlayback } from './clipPlayback.ts'
 import { practiceLinks } from './lessonLinks.ts'
 import './studio.css'
+import './mentorVideoPilot.css'
 import { teenLessons, readingFor, type Film } from './studio.ts'
 import { illustrate } from './studioCanvas.ts'
 import { downloadLesson } from './lessonDownload.ts'
@@ -36,9 +37,11 @@ export function studio(f:Film,o:Options){
  const guided=f.id==='internet'&&!o.junior&&isEnglish()?internetLessonGuide:null
  let i=0,replay=-1
  let stopQuiz: (()=>void) | undefined
+ let stopVideo: (()=>void) | undefined
+ let showVideoPilot = new URLSearchParams(location.search).get('mentorClipPilot')==='1'
  let next=()=>{},back=()=>{}
  function stop(){
-  stopQuiz?.();stopQuiz=undefined;playback.stop()
+  stopQuiz?.();stopQuiz=undefined;stopVideo?.();stopVideo=undefined;playback.stop()
  }
  function reset(){
   if(root.contains(document.activeElement))root.focus({preventScroll:true})
@@ -170,6 +173,41 @@ export function studio(f:Film,o:Options){
   i=at;const beat=f.beats[i]!
   o.track?.(i,false)
   const {meter,guide}=top()
+  if(guided && showVideoPilot && i===2 && replay<0){
+   const wrap=node('div','st-mentor-video-pilot')
+   const video=node('video','st-mentor-video')
+   const action=node('div','st-mentor-video-actions')
+   const clipStatus=node('p','','');clipStatus.setAttribute('role','status')
+   video.controls=true;video.playsInline=true;video.preload='metadata'
+   video.setAttribute('aria-label','Zahra demonstrates how a web page loads')
+   video.src='/demo/campus-mentor-pilot.mp4'
+   const old=btn('Use original clip',()=>{showVideoPilot=false;paint(at)})
+   const proceed=btn('Next',()=>next(),'st-go')
+   const previous=btn('Back',()=>back())
+   action.append(previous,proceed)
+   wrap.append(video,action,old,clipStatus)
+   root.append(wrap)
+   guide()
+   next=()=>advance()
+   back=()=>paint(at-1)
+   pause=()=>video.pause()
+   try{video.muted=localStorage.getItem('gd.lessonVoice')==='off'||localStorage.getItem('gd.voices')==='off'}catch{/* storage can be blocked */}
+   video.ontimeupdate=()=>{if(video.duration>0)meter.style.setProperty('--at',Math.min(100,100*video.currentTime/video.duration)+'%')}
+   video.onended=()=>{if(video.isConnected)next()}
+   video.onerror=()=>{if(video.isConnected)clipStatus.textContent='Video unavailable. Use the original clip to continue.'}
+   const detached=new MutationObserver(()=>{if(!root.isConnected)stopVideo?.()})
+   for(let parent=root.parentElement;parent;parent=parent.parentElement)detached.observe(parent,{childList:true})
+   queueMicrotask(()=>{for(let parent=root.parentElement;parent;parent=parent.parentElement)if(video.isConnected)detached.observe(parent,{childList:true})})
+   const hold=()=>{if(document.hidden)video.pause()}
+   document.addEventListener('visibilitychange',hold)
+   stopVideo=()=>{
+    detached.disconnect()
+    document.removeEventListener('visibilitychange',hold)
+    video.onended=video.onerror=video.ontimeupdate=null
+    video.pause();video.removeAttribute('src');video.load()
+   }
+   return
+  }
   const scene=node('canvas','st-art');scene.width=720;scene.height=540;scene.setAttribute('aria-label',beat.labels.replaceAll('|',', '))
   const g=scene.getContext('2d',{alpha:false})!
   const panel=node('article','st-story'),copy=node('div','st-copy')
@@ -239,7 +277,7 @@ export function studio(f:Film,o:Options){
  root.addEventListener('touchstart',e=>{x=e.touches[0]!.clientX;y=e.touches[0]!.clientY;start=root.scrollTop},{passive:true})
  root.addEventListener('touchend',e=>{
   const t=e.changedTouches[0]!,dy=t.clientY-y
-  if((e.target as Element).closest('.st-transport')||root.querySelector('details[open]'))return
+  if((e.target as Element).closest('.st-transport,.st-mentor-video-pilot')||root.querySelector('details[open]'))return
   if(Math.abs(dy)<55||Math.abs(dy)<Math.abs(t.clientX-x)||Math.abs(start-root.scrollTop)>6)return
   if(dy<0)next();else back()
  },{passive:true})
@@ -249,6 +287,7 @@ export function studio(f:Film,o:Options){
   wheel=performance.now();e.deltaY>0?next():back()
  },{passive:true})
  root.onkeydown=e=>{
+  if((e.target as Element).closest('.st-mentor-video-pilot'))return
   if(root.querySelector('details[open]'))return
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopPropagation();e.key==='ArrowDown'?next():back()}
  }

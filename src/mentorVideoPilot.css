@@ -1,0 +1,5 @@
+.st-mentor-video-pilot{margin:.65rem auto .85rem;width:min(100%,24rem);text-align:center}
+.st-mentor-video{display:block;width:auto;max-width:100%;height:min(62dvh,40rem);aspect-ratio:9/16;margin:auto;border-radius:1rem;background:#102923}
+.st-mentor-video-actions{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin:.5rem auto}
+.st-mentor-video-pilot button{min-height:44px}
+.st-mentor-video-pilot>p:empty{display:none}
