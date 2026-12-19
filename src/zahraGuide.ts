@@ -3,6 +3,7 @@ import { coachCues, areaCues } from './coachCues.ts'
 import './zahraGuide.css'
 import { projects } from './labScenarios.ts'
 import { practicePicker, runLab } from './practiceLab.ts'
+import { spaceForLab } from './playgroundHome.ts'
 import type { Practical } from '../api/_practice.ts'
 import type { Desk } from './lessonLinks.ts'
 
@@ -64,7 +65,8 @@ export function createZahraGuide(area: ZahraArea, desk?: HTMLElement) {
   let current: ZahraArea | undefined, actions = 0
   play.onclick = () => {
     coach.dismiss()
-    void runLab(labs[current ?? area], true).then(coach.paint)
+    const lab = labs[current ?? area]
+    void runLab(lab, true, area === 'campus' ? {} : { space: spaceForLab(lab) }).then(coach.paint)
   }
   const show = (where: ZahraArea) => {
     if (current === where) return

@@ -5,6 +5,7 @@ import { practicalCourses, simulate, type Practical, type Attempt } from '../api
 import { track } from './track.ts'
 import { fieldExercise, node, safetyCheck } from './fieldExercise.ts'
 import { projects } from './labScenarios.ts'
+import { runPlaygroundHome, spaceForLab, type PlaygroundStart } from './playgroundHome.ts'
 import './practiceLab.css'
 
 type Case = {
@@ -127,7 +128,9 @@ function labSelect(first: Practical) {
   return sel
 }
 
-export function runLab(id: Practical, standalone = false): Promise<Attempt | null> {
+export function runLab(id: Practical, standalone = false, start?: PlaygroundStart): Promise<Attempt | null> {
+  // Standalone Playground opens the new practice-space home. The slider lab below stays for Campus checks.
+  if (standalone) return runPlaygroundHome(start ?? (id === 'risk' ? {} : { space: spaceForLab(id) }))
   const c = cases[id]
   const dlg = node('dialog', '', 'gd-lab')
   dlg.setAttribute('aria-label', c.name)
@@ -384,7 +387,7 @@ export function practicePicker(first: Practical) {
   const wrap = node('div', '', 'gd-lab-picker')
   const sel = labSelect(first)
   const start = node('button','Try a simulation')
-  start.onclick = () => void runLab(sel.value as Practical,true)
+  start.onclick = () => void runLab(sel.value as Practical, true, { space: spaceForLab(sel.value as Practical) })
   const desc = node('p')
   const describe = () => { desc.textContent = projects[sel.value as Practical].plain }
   sel.onchange = describe

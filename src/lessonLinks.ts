@@ -70,6 +70,18 @@ export function practiceLinks(id:string, leave:()=>void) {
   }
   row.append(button)
  }
+ const play=document.createElement('button')
+ play.type='button'
+ play.className='practice-playground'
+ play.textContent='Practice in Playground'
+ play.setAttribute('aria-haspopup','dialog')
+ play.onclick=()=>{
+  void Promise.all([import('./playgroundHome.ts'),import('./practiceLab.ts')]).then(([home,lab])=>{
+   const target=home.spaceForCourse(id)
+   void lab.runLab('risk',true,{space:target.space,tab:target.tab,lesson:id as import('./logic.ts').SkillId})
+  })
+ }
+ row.append(play)
  add('Trade · '+desks[desk],'desk:'+desk)
  add('Builders Hub','roles')
  if(place!=='roles')add(labels[place],['chains','radar','career'].includes(place)?place:'panel:'+place)
