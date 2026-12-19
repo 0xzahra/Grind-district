@@ -6,12 +6,14 @@ import { readFileSync } from 'node:fs'
 import { preview } from 'vite'
 import { entryCopy, entryTranslations } from '../src/entryCopy.ts'
 import { HAUSA_UI } from '../src/i18nHausa.ts'
-const introHeadline='Learn it, try it and prove it.'
-const introBody='Learn Web3 from scratch. Try short exercises, then practise in a sandbox with play money.'
+const introEyebrow='A free browser game'
+const introHeadline='Your first Web3 class is in a video game.'
+const introBody='Start with a Campus lesson. Practise with play money in the Playground. See what you’ve learned on your in-game CV.'
+assert.equal(entryCopy.product,introEyebrow)
 assert.equal(entryCopy.headline,introHeadline)
 assert.equal(entryCopy.practice,introBody)
 const staticIntro=readFileSync(new URL('../index.html',import.meta.url),'utf8').split('<noscript>').at(-1).split('</noscript>')[0]
-assert.ok(staticIntro.includes('<h1>'+introHeadline+'</h1>')&&staticIntro.includes('<p>'+introBody+'</p>'))
+assert.ok(staticIntro.includes('<h1>'+introHeadline+'</h1>')&&staticIntro.includes('<p>'+introEyebrow+'.</p>')&&staticIntro.includes('<p>'+introBody+'</p>'))
 const { chromium,webkit }=createRequire(import.meta.url)('playwright')
 const engine=process.env.WEBKIT ? webkit : chromium
 const browser=await engine.launch(engine===webkit?{executablePath:webkit.executablePath()}:
@@ -20,7 +22,7 @@ const server=await preview({configFile:false,build:{outDir:'dist'},preview:{host
 const origin='http://127.0.0.1:'+server.httpServer.address().port
 try{
   for(const [width,height,theme,language] of [[320,568,'dark','en-GB'],[320,480,'light','en-GB'],[390,844,'light','en-US'],
-    [640,360,'dark','fr'],[320,568,'light','ha'],[320,568,'dark','ar'],[390,844,'light','fuv'],[1280,820,'dark','en-GB']]){
+    [640,360,'dark','fr'],[320,568,'light','ha'],[320,568,'dark','ar'],[390,844,'light','fuv'],[1280,820,'dark','en-GB'],[1440,900,'light','en-GB']]){
     if(process.env.OPENING_LANG && process.env.OPENING_LANG !== language)continue
     const ctx=await browser.newContext({viewport:{width,height},isMobile:width<700,hasTouch:width<700,
       locale:'en-GB',colorScheme:theme,reducedMotion:'reduce',serviceWorkers:'block'})
@@ -45,8 +47,8 @@ try{
       p.on('pageerror',e=>errors.push(e.message))
       await p.goto(origin,{waitUntil:'domcontentloaded'})
       const intro=p.locator('#entry')
-      const exact=copy=>language.startsWith('en') ? (language==='en-US'?copy.replace(/\bpractise\b/g,'practice'):copy)
-        : language==='ha'&&copy!==entryCopy.practice ? HAUSA_UI[copy] : entryTranslations[copy][language]
+      const exact=copy=>language.startsWith('en') ? (language==='en-US'?copy.replace(/\bPractise\b/g,'Practice').replace(/\bpractise\b/g,'practice'):copy)
+        : language==='ha' ? HAUSA_UI[copy] : entryTranslations[copy][language]
       const verify=async ()=> {
         for(const [selector,value] of [['.en-head',entryCopy.headline],['.en-product',entryCopy.product],
           ['.en-sub',entryCopy.practice]]){
@@ -57,7 +59,7 @@ try{
       }
       await verify()
       assert.equal(await intro.locator('.en-motto,.en-proof').count(),0)
-      assert(!/BUILD, EARN|CV|NFT/i.test(await intro.locator('.en-card').innerText()))
+      assert(!/BUILD, EARN|NFT/i.test(await intro.locator('.en-card').innerText()))
       await p.evaluate(()=>document.fonts.ready)
       await p.waitForFunction(()=>document.querySelector('#entry .en-logo')?.naturalWidth>0)
       const fit=await intro.evaluate(el=>{
@@ -80,8 +82,8 @@ try{
       assert.ok(fit.scroll<=1,'all opening copy should fit without scrolling the guest card: '+JSON.stringify(fit))
       assert.equal(await intro.locator('.en-demo').getAttribute('href'),'/demo')
       assert.match(await p.title(),/A free Web3 learning game/)
-      assert.equal(await p.locator('meta[property="og:title"]').getAttribute('content'),'Grind District · '+introHeadline)
-      assert.match(await p.locator('meta[property="og:image"]').getAttribute('content'),/\/og-city-v6\.jpg$/)
+      assert.equal(await p.locator('meta[property="og:title"]').getAttribute('content'),'Grind District · Learn it, try it and prove it.')
+      assert.match(await p.locator('meta[property="og:image"]').getAttribute('content'),/\/og-city-explore-v1\.jpg$/)
       if(width===320&&theme==='dark'&&language==='en-GB'){
         const b=intro.locator('#play')
         await b.tap()

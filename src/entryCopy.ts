@@ -1,9 +1,9 @@
 // Title-screen copy and its translations. The city keeps its current locale
 // picker and the two opt-in language packs keep their existing beta status.
 export const entryCopy = {
-  product: 'A free Web3 learning game',
-  headline: 'Learn it, try it and prove it.',
-  practice: 'Learn Web3 from scratch. Try short exercises, then practise in a sandbox with play money.',
+  product: 'A free browser game',
+  headline: 'Your first Web3 class is in a video game.',
+  practice: 'Start with a Campus lesson. Practise with play money in the Playground. See what you’ve learned on your in-game CV.',
   progress: 'Your in-game CV records lessons you pass. Verified certificates are optional.',
 } as const
 export const entryTranslations = {

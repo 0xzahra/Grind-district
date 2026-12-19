@@ -43,6 +43,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
   root.setAttribute('aria-label', 'Welcome to Grind District')
   root.innerHTML = `
     <div class="en-shade" aria-hidden="true"></div>
+    <div class="en-hero">
     <div class="en-card">
       <div class="en-title">
         <span class="en-logo-wrap"><img class="en-logo" src="/brand/logo-new.webp" width="733" height="453" alt="Grind District" /><sup class="en-tm" aria-label="trademark" hidden>™</sup></span>
@@ -61,14 +62,12 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
       <p id="menu-note" role="status"></p>
       ${SHOW_BUILDER_LINE ? '<p class="en-foot">Builders: AI agents, MCP and onchain tools are inside.</p>' : ''}
     </div>
-    <a class="en-campus-preview" href="/og-city-v9.jpg" target="_blank" rel="noopener"
+    <a class="en-campus-hero" href="/og-city-v9.jpg" target="_blank" rel="noopener"
        aria-label="Open full-size Campus group photo in a new tab">
-      <span class="en-campus-frame" hidden></span>
-      <span class="en-campus-caption">
-        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 8h4l1.5-2h5L16 8h4v11H4z"/><circle cx="12" cy="13" r="3"/></svg>
-        Campus group photo
-      </span>
+      <img src="/og-city-v9.jpg" width="1200" height="630" fetchpriority="high" decoding="async"
+           alt="Zahra and the Grind District cast outside Campus, framed by the Graduation Garden flags." />
     </a>
+    </div>
     <p class="en-company" data-no-i18n>${SHOW_TWO_LINE_CREDIT ? '<span class="en-copy">© 2026 ZU LABS LTD</span>A game by ZU LABS LTD, RC 10060779' : '© 2026 ZU LABS LTD, RC 10060779'}</p>
     <div class="en-stack">
     <details class="en-more"><summary>More</summary><div class="en-options"><nav class="en-pills" aria-label="More options">
@@ -121,52 +120,13 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
   }
   menu.appendChild(root)
 
-  // Reserve the original title/action layout. This secondary photo appears only
-  // after the opening poster is ready, and never loads while a small screen or
-  // a data-saving connection is showing just the accessible full-photo link.
-  const campus = root.querySelector<HTMLAnchorElement>('.en-campus-preview')
-  const campusFrame = campus?.querySelector<HTMLElement>('.en-campus-frame')
-  const hero = root.querySelector<HTMLElement>('.en-card')
-  if (campus && campusFrame && hero) {
-    let started = false
-    let ready = document.readyState === 'complete'
-    let delay = 0
-    const network = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection
-    const compact = () => {
-      const photo = campus.getBoundingClientRect(), card = hero.getBoundingClientRect()
-      const overlapWidth = Math.min(photo.right, card.right) - Math.max(photo.left, card.left)
-      const photoBottom = photo.top + photo.width * 630 / 1200 + 45
-      return photo.width < 120 || (overlapWidth > 0 && photoBottom + 10 > card.top)
-    }
-    const reveal = () => {
-      const isCompact = compact()
-      campus.classList.toggle('is-compact', isCompact)
-      window.clearTimeout(delay)
-      if (!ready || isCompact || started || menu.hidden || !menu.classList.contains('entry-on') || network?.saveData || /^([a-z]+-)?2g$/.test(network?.effectiveType ?? '')) return
-      delay = window.setTimeout(() => {
-        if (started || compact() || menu.hidden || !menu.classList.contains('entry-on')) return
-        started = true
-        const image = document.createElement('img')
-        image.width = 1200
-        image.height = 630
-        image.alt = 'Zahra and the Grind District cast outside Campus, framed by the Graduation Garden flags.'
-        image.decoding = 'async'
-        image.loading = 'lazy'
-        image.fetchPriority = 'low'
-        image.src = '/og-city-v9.jpg'
-        // The native lazy loader needs the frame visible when the request starts.
-        // Keep empty art hidden with opacity so it does not flash if the URL fails.
-        campusFrame.hidden = false
-        image.addEventListener('load', () => { campus.classList.add('photo-ready') }, { once: true })
-        image.addEventListener('error', () => { campusFrame.hidden = true }, { once: true })
-        campusFrame.append(image)
-      }, 550)
-    }
-    const layout = new ResizeObserver(reveal)
-    layout.observe(hero)
-    layout.observe(root)
-    if (!ready) window.addEventListener('load', () => { ready = true; reveal() }, { once: true })
-    window.requestAnimationFrame(reveal)
+  // A failed photo should never take space from reaching the city.
+  const campus = root.querySelector<HTMLAnchorElement>('.en-campus-hero')
+  const photo = campus?.querySelector('img')
+  if (campus && photo) {
+    const hidePhoto = () => { campus.hidden = true }
+    photo.addEventListener('error', hidePhoto, { once: true })
+    if (photo.complete && !photo.naturalWidth) hidePhoto()
   }
   if (USE_CSS_SAMPLE_CERT) root.querySelector('.en-sample-slot')?.append(buildSampleCert())
 
