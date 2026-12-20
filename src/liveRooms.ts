@@ -18,7 +18,7 @@ function portrait(p: Person, size = 'md') {
   svg.setAttribute('viewBox', '0 0 80 80'); svg.setAttribute('aria-hidden', 'true')
   svg.innerHTML = `<circle cx="40" cy="40" r="39" fill="hsl(${p.hue} 38% 30%)"/>`
     + `<g class="lr-figure"><path d="M14 80c2-16 12-24 26-24s24 8 26 24z" fill="hsl(${p.hue} 45% 52%)"/>`
-    + `<g class="lr-head"><rect x="35" y="50" width="10" height="10" rx="4" fill="${p.skin}"/>`
+    + `<g class="lr-skull"><rect x="35" y="50" width="10" height="10" rx="4" fill="${p.skin}"/>`
     + `<ellipse cx="40" cy="38" rx="15" ry="17" fill="${p.skin}"/>`
     + `<path d="M25 36c0-12 7-18 15-18s15 6 15 18c-2-6-6-9-15-9s-13 3-15 9z" fill="${p.hair}"/>`
     + `<circle cx="34.5" cy="38" r="1.8" fill="#1b1b1b"/><circle cx="45.5" cy="38" r="1.8" fill="#1b1b1b"/>`
@@ -37,7 +37,7 @@ function shell(title: string, sub: string) {
   const dlg = el('dialog', '', 'lr-room')
   dlg.setAttribute('aria-label', title)
   dlg.addEventListener('keydown', (e) => e.stopPropagation())
-  const head = el('header', '', 'lr-head')
+  const head = el('header', '', 'lr-top')
   const t = el('div'); t.append(el('small', sub, 'lr-sub'), el('h2', title), practiceBadge())
   const close = el('button', 'Leave', 'lr-btn'); close.type = 'button'; close.onclick = () => dlg.close()
   head.append(t, close)
