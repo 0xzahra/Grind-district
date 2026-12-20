@@ -7,7 +7,7 @@ export const WORLDS: World[] = [
   { n: 3, title: 'Blockchain', badge: 'Chain Builder', reward: 'Chain Builder badge', unlocks: 'Opens Blockchain Layers and Uses', missions: ['chainBlocks', 'chainTraits', 'chainTypes', 'chainHistory'], boss: 'trilemma' },
   { n: 4, title: 'Blockchain Layers and Uses', badge: "Builder's Eye", reward: "Builder's Eye badge", unlocks: 'Applies to Careers in Web3', missions: ['layers', 'apps', 'useCases'], boss: 'w4Boss', extra: { title: 'Deep dives', missions: ['defi', 'liquidity', 'swapFees', 'stockTokens', 'stables', 'nfts', 'daos', 'carbon'] } },
   { n: 5, title: 'Careers in Web3', badge: 'Pathfinder', reward: 'Pathfinder badge', unlocks: 'Unlocks jobs and career paths', missions: ['earnWays', 'web2Skill', 'timePaths', 'moneyPaths', 'builderPaths'], boss: 'w5Boss', extra: { title: 'Deep dives', missions: ['community', 'content', 'airdrops', 'staking', 'building', 'agents', 'marketCaps', 'flowRead', 'topDown', 'cycleRisk', 'quantumKeys', 'aiReview', 'aiEvidence', 'aiAgentReview'] } },
-  { n: 6, title: 'Your Career', badge: '', reward: 'The open city', unlocks: 'Jobs, careers and the Trading floor', missions: ['spot', 'risk', 'memes'], extra: { title: 'Trading foundations', missions: ['tradeFoundations', 'tradeCandles', 'tradeLabRisk'] } },
+  { n: 6, title: 'Your Career', badge: '', reward: 'The open city', unlocks: 'Jobs, careers and the Trading floor', missions: ['spot', 'risk', 'memes'], extra: { title: 'Trading foundations and analysis', missions: ['tradeFoundations', 'tradeCandles', 'tradeLabRisk', 'tradeAdvancedPatterns', 'tradeSmcStructure', 'tradeSmcZones'] } },
   { n: 7, title: 'Wallet Basics', badge: '', reward: '', unlocks: 'Wallet practice', missions: ['wallets', 'custody', 'explorer', 'solCheck', 'records'] },
 ]
 
@@ -36,6 +36,7 @@ export const campusTopics: CampusTopic[] = [
   ] },
   { n: 6, title: 'Trading', summary: 'Read markets and practise with play money', groups: [
     { title: 'Start with the market, candles and risk', missions: ['tradeFoundations', 'tradeCandles', 'tradeLabRisk'], note: 'optional' },
+    { title: 'Advanced patterns and market structure', missions: ['tradeAdvancedPatterns', 'tradeSmcStructure', 'tradeSmcZones'], note: 'optional' },
     { title: 'Market analysis', missions: marketLessons, note: 'optional' },
     { ...group(6, 'Trading practice'), note: 'trading' },
   ] },

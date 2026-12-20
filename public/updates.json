@@ -2,6 +2,12 @@
   "about": "Player-facing release notes, oldest first. Every entry shows once in each player's notifications (after their first lesson). The newest entry is also sent as a phone alert to players who turned phone alerts on, at most once a day, unless it has \"push\": false. To announce an update, add an entry at the END with a new unique id. Optional \"go\": where tapping it leads: panel:<id> (trade, boutique, profile, seasons...), place:<name>, gallery, players, messages, balance.",
   "updates": [
     {
+      "id": "u1220-campus-structure-patterns",
+      "title": "New Campus lessons on chart patterns and market structure",
+      "body": "Find advanced patterns, liquidity sweeps and fair value gaps in Campus Trading. Compare both outcomes before drawing conclusions about a setup.",
+      "push": false
+    },
+    {
       "id": "u1115-hotel",
       "title": "New: the Grind Grand hotel and Grind Mall",
       "body": "A suite for the night and a rooftop infinity pool on the west street; the Grind Fresh supermarket, a food court and a cinema on the east street."
