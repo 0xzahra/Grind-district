@@ -7,3 +7,5 @@
 @media(min-width:720px){.vcamp-options{grid-template-columns:1fr 1fr}}
 
 .vcamp-frame{display:grid;gap:.45rem}.vcamp-frame[data-layout=Phone]{max-width:390px}.vcamp-frame[data-layout=Desktop]{grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr))}.vcamp-frame p{grid-column:1/-1}
+
+.vcamp-tool{display:grid;gap:.55rem;padding:.65rem;border:1px solid #9ab3a4;border-radius:.6rem;background:#eef4ea;min-width:0}.vcamp-build-log{font-family:ui-monospace,monospace;font-size:.9rem;overflow-wrap:anywhere}.vcamp-story textarea{margin:0}
