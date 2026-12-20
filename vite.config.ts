@@ -10,6 +10,7 @@ const BUILD = (process.env.VERCEL_GIT_COMMIT_SHA ?? '').slice(0, 12) || `local-$
 // A preview only needs current narration. Production keeps the full archive so
 // old clients can still fetch retired lines. Never mutate public/ or re-encode speech.
 const preview = process.env.VERCEL_ENV === 'preview'
+const studioTitle = preview && process.env.VERCEL_GIT_COMMIT_REF === 'studio-redesign'
 const clips = new Set<string>()
 const previewLinks = (html: string) => {
   const host = process.env.VERCEL_BRANCH_URL ?? process.env.VERCEL_URL ?? ''
@@ -19,7 +20,7 @@ const previewLinks = (html: string) => {
 }
 export default defineConfig({
   build: { copyPublicDir: !preview, rollupOptions: { input: ['index.html','watch.html','marketing.html'] } },
-  define: { __BUILD__: JSON.stringify(BUILD), __PREVIEW__: JSON.stringify(preview) },
+  define: { __BUILD__: JSON.stringify(BUILD), __PREVIEW__: JSON.stringify(preview), __STUDIO_TITLE__: JSON.stringify(studioTitle) },
   plugins: [
     preview && {
       name: 'preview-media',

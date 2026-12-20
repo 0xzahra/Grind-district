@@ -6,6 +6,9 @@
 # When in doubt (no previous deployment, or its commit is not in the clone) it builds.
 # Only main is deployed. Other branches (bot work branches, merged feature branches) would each store another full
 # copy of the server functions and fill the free plan's Function Storage for a preview nobody opens.
+if [ "${VERCEL_ENV:-}" = "preview" ] && [ "${VERCEL_GIT_COMMIT_REF:-}" = "studio-redesign" ]; then
+  exit 1 # Explicitly requested studio review branch.
+fi
 if [ "${VERCEL_GIT_COMMIT_REF:-}" != "main" ]; then
   echo "Branch ${VERCEL_GIT_COMMIT_REF:-unknown} is not main: no deployment needed."
   exit 0

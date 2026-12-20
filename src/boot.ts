@@ -191,14 +191,18 @@ const typeface = Promise.race([
   Promise.all(['500', '600', '800'].map((w) => document.fonts.load(`${w} 24px "Inter Variable"`))).catch(() => undefined),
   new Promise((done) => window.setTimeout(done, 1500)),
 ])
+let loadingTitlePreview = false
 const bootTitlePreview = () => {
+  if (loadingTitlePreview) return
+  loadingTitlePreview = true
   void Promise.all([import('./preview.ts'), typeface]).then(([m]) => {
-    const c = document.querySelector<HTMLCanvasElement>('#menu-preview')
-    if (!c || opening) return
+    const menuEl = document.getElementById('menu')
+    if (!menuEl || opening || document.hidden) return
+    const c = menuEl.querySelector<HTMLCanvasElement>('#menu-preview')
     try { stopPreview() } catch { /* first run */ }
     // Recreate canvas if a prior dispose removed it.
     let canvas = c
-    if (!canvas.isConnected) {
+    if (!canvas || !canvas.isConnected) {
       canvas = document.createElement('canvas')
       canvas.id = 'menu-preview'
       canvas.setAttribute('aria-hidden', 'true')
@@ -206,14 +210,14 @@ const bootTitlePreview = () => {
     }
     canvas.hidden = false
     document.getElementById('menu')?.classList.remove('preview-live')
-    stopPreview = m.startPreview(canvas)
+    stopPreview = m.startPreview(canvas, __STUDIO_TITLE__)
     // preview.ts hides the canvas + sets menu-fallback when WebGL fails; keep that sky.
     if (!canvas.hidden) document.getElementById('menu')?.classList.remove('menu-fallback')
     else { document.getElementById('menu')?.classList.add('menu-fallback'); settlePreview() }
   }).catch(() => {
     document.getElementById('menu')?.classList.add('menu-fallback')
     settlePreview()
-  })
+  }).finally(() => { loadingTitlePreview = false })
 }
 
 // Title Three preview for everyone (signed in or not). Canvas is pointer-events:none so Sign up / Sign in stay tappable.
@@ -223,7 +227,7 @@ const schedulePreview = () => {
   // The weakest phones (2 GB of memory or less, or data saver on) keep the still sky behind the title card: the
   // 3D preview would make Sign in and Continue slow to answer, and the city itself matters more.
   const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } }
-  if ((nav.deviceMemory ?? 8) <= 2 || nav.connection?.saveData) { document.getElementById('menu')?.classList.add('menu-fallback'); settlePreview(); return }
+  if ((nav.deviceMemory ?? 8) <= 2 || nav.connection?.saveData || (__STUDIO_TITLE__ && matchMedia('(prefers-reduced-motion: reduce)').matches)) { document.getElementById('menu')?.classList.add('menu-fallback'); settlePreview(); return }
   const titleCoarse = matchMedia('(pointer: coarse)').matches || innerWidth < 820
   if (titleCoarse) {
     const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback
@@ -235,7 +239,7 @@ const schedulePreview = () => {
 }
 // The title is a still now: a sharp, retina-resolution picture of the whole district (#menu-poster), rendered from
 // the real city. The moving 3D fly-over lagged on phones, so it is off; the city still loads quietly behind the card.
-const TITLE_3D = false
+const TITLE_3D = __STUDIO_TITLE__
 if (TITLE_3D) schedulePreview()
 else settlePreview() // the empty canvas stays transparent under the poster
 // Phones: signing up with 𝕏 (or Google, or a wallet) opens another window over this tab. Let go of the 3D preview
@@ -289,7 +293,7 @@ void previewSettled.then(() => {
 window.addEventListener('gd-auth-changed', () => {
   // Never restart the title WebGL preview while entering the city — that race was burning the
   // only GL context on phones so Continue after avatar failed with "could not open on this device".
-  if (opening) return
+  if (opening || !TITLE_3D || document.getElementById('menu')?.classList.contains('preview-live')) return
   document.getElementById('menu')?.classList.remove('menu-fallback')
   schedulePreview()
 })

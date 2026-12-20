@@ -1,0 +1,150 @@
+/* Step 1. Stage a title screen over the city, not inside a full-screen card. */
+#menu.entry-on:has(#entry.en-studio) > #menu-poster {
+  background: #365044 url('/brand/title-p-hd.webp') center / cover no-repeat;
+}
+@media (min-width: 721px) {
+  #menu.entry-on:has(#entry.en-studio) > #menu-poster {
+    background-image: url('/brand/title-l-1920.webp');
+  }
+}
+
+html body #menu.entry-on #entry.en-studio {
+  --studio-green: #00e676;
+  --studio-glass: rgba(10, 44, 33, .78);
+  --studio-gold: #d4b475;
+  --studio-ivory: #f8f4e8;
+  display: grid;
+  place-items: stretch;
+  padding: 0;
+  color: var(--studio-ivory);
+}
+html body #menu.entry-on #entry.en-studio .en-shade {
+  background: linear-gradient(180deg, rgba(7,22,18,.62), rgba(7,22,18,.30) 24%, transparent 43%, transparent 64%, rgba(7,22,18,.70));
+}
+#menu #entry.en-studio .en-hero,
+#menu #entry.en-studio .en-hero .en-card {
+  display: block;
+  position: relative;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  padding: 0;
+  overflow: visible;
+  animation: none;
+}
+#menu #entry.en-studio .en-campus-hero,
+#menu #entry.en-studio .en-sub { display: none !important; }
+
+#menu #entry.en-studio .en-title {
+  position: absolute;
+  inset: clamp(67px, 11dvh, 108px) 0 auto;
+  display: flex;
+  justify-content: center;
+  margin: 0;
+}
+#menu #entry.en-studio .en-logo {
+  width: auto;
+  height: clamp(76px, 14dvh, 122px);
+  max-width: 64vw;
+  margin: 0;
+  filter: drop-shadow(0 2px 7px #051d16);
+  opacity: 1;
+  transform: none;
+  animation: none;
+  cursor: default;
+}
+html body #menu.entry-on #entry.en-studio .en-head {
+  position: absolute;
+  top: calc(clamp(67px, 11dvh, 108px) + clamp(76px, 14dvh, 122px));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(330px, 86vw);
+  max-width: none;
+  margin: 0;
+  padding: 8px 0 0;
+  text-align: center;
+  font: 600 clamp(21px, 4vw, 31px)/1.12 Georgia, serif;
+  color: var(--studio-ivory) !important;
+  -webkit-text-fill-color: currentColor !important;
+  text-shadow: 0 2px 8px #071812, 0 1px 2px #071812;
+}
+#menu #entry.en-studio .en-head::before {
+  content: '';
+  display: block;
+  width: 82%;
+  height: 1px;
+  margin: 0 auto 10px;
+  background: linear-gradient(90deg, transparent, var(--studio-gold) 18% 82%, transparent);
+}
+#menu #entry.en-studio .en-actions {
+  position: absolute;
+  inset: auto 0 max(60px, calc(10.5dvh + env(safe-area-inset-bottom)));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  width: min(350px, 83vw);
+  margin: 0 auto;
+}
+html body #menu.entry-on #entry.en-studio .en-actions :is(#play.en-play, #try-lesson.en-try) {
+  --face: linear-gradient(180deg, #215743, #0a2c21);
+  --edge: #06271b;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100% !important;
+  min-height: clamp(52px, 8dvh, 66px) !important;
+  padding: 11px 18px !important;
+  border: 2px solid var(--studio-gold) !important;
+  border-radius: 15px !important;
+  box-shadow: inset 0 0 0 2px #e6c98c63, inset 0 4px 8px #ffffff30, 0 5px 0 var(--edge), 0 7px 0 #b79861, 0 9px 16px #01170f80 !important;
+  background: var(--face) !important;
+  color: var(--studio-ivory) !important;
+  -webkit-text-fill-color: currentColor !important;
+  font: 700 clamp(20px, 4vw, 26px)/1.08 Georgia, serif !important;
+  text-align: center;
+  text-wrap: balance;
+  text-shadow: none !important;
+}
+html body #menu.entry-on #entry.en-studio .en-actions #try-lesson.en-try {
+  --face: linear-gradient(180deg, #fffaf0, #e9dcc0);
+  --edge: #aa8955;
+  color: #302619 !important;
+}
+#menu #entry.en-studio .en-actions #try-lesson::before { display: none; }
+html body #menu.entry-on #entry.en-studio .en-actions :is(#play, #try-lesson):active {
+  transform: translateY(4px);
+}
+#menu #entry.en-studio :is(#play, #try-lesson):focus-visible {
+  outline: 3px solid var(--studio-green);
+  outline-offset: 4px;
+}
+#menu #entry.en-studio .en-company {
+  bottom: max(15px, calc(3dvh + env(safe-area-inset-bottom)));
+  color: white !important;
+  font: 700 11px/1.15 system-ui, sans-serif;
+  letter-spacing: .26em;
+}
+#menu #entry.en-studio #menu-note {
+  position: absolute;
+  inset: auto 10px max(40px, 6dvh);
+  text-align: center;
+  text-shadow: 0 1px 4px #041a13;
+}
+#menu #entry.en-studio .en-options .en-demo {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  margin-top: 8px;
+}
+#menu #entry.en-studio .en-options .en-account:not([hidden]) {
+  min-height: 0;
+  padding: 4px;
+  text-align: center;
+}
+@media (max-height: 510px) {
+  #menu #entry.en-studio .en-title { top: 12px; }
+  #menu #entry.en-studio .en-logo { height: clamp(40px, 15dvh, 62px); max-width: 38vw; }
+  html body #menu.entry-on #entry.en-studio .en-head { top: calc(12px + clamp(40px, 15dvh, 62px)); font-size: 18px; }
+  #menu #entry.en-studio .en-actions { bottom: max(38px, calc(5dvh + env(safe-area-inset-bottom))); }
+  #menu #entry.en-studio #menu-note { bottom: 25px; }
+}

@@ -1,5 +1,6 @@
 // Shared city opening for guests, returning players and the backdrop of deep links.
 import './entry.css'
+import './studioTitle.css'
 import { entryCopy } from './entryCopy.ts'
 import { musicPlaying, setMusic } from './music.ts'
 import { setUiLight } from './playControls.ts'
@@ -40,6 +41,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
   if (!menu) return
   const root = document.createElement('section')
   root.id = 'entry'
+  if (__STUDIO_TITLE__) root.classList.add('en-studio')
   root.setAttribute('aria-label', 'Welcome to Grind District')
   root.innerHTML = `
     <div class="en-shade" aria-hidden="true"></div>
@@ -48,13 +50,13 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
       <div class="en-title">
         <span class="en-logo-wrap"><img class="en-logo" src="/brand/logo-new.webp" width="733" height="453" alt="Grind District" /><sup class="en-tm" aria-label="trademark" hidden>™</sup></span>
       </div>
-      <h1 class="en-head">${entryCopy.headline}</h1>
+      <h1 class="en-head">${__STUDIO_TITLE__ ? 'Learn by playing.' : entryCopy.headline}</h1>
       <p class="en-sub">${entryCopy.practice}</p>
       ${SHOW_OLD_ONE_LINER ? '<p class="en-line">Live in a city, learn Web3 by doing, and walk out with a CV and a certificate to show for it.</p>' : ''}
       <div class="en-actions">
         <button type="button" class="en-play" id="play">Enter the City</button>
         <a class="en-demo" href="/demo">Interactive demo</a>
-        <button type="button" class="en-try" id="try-lesson">Try the first lesson</button>
+        <button type="button" class="en-try" id="try-lesson">${__STUDIO_TITLE__ ? 'Try First Lesson' : 'Try the first lesson'}</button>
       </div>
       <p class="en-account en-guest"><span class="en-guest-note">No wallet needed to start.</span> <button type="button" class="en-signin">Sign in</button></p>
 
@@ -117,6 +119,25 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
     release.dir = 'ltr'
     release.textContent = 'Preview · ' + __BUILD__.slice(0, 7)
     root.querySelector('.en-options')?.append(release)
+  }
+  if (__STUDIO_TITLE__) {
+    const options = root.querySelector('.en-options')
+    for (const selector of ['.en-demo', '.en-guest', '.en-session']) {
+      const item = root.querySelector(selector)
+      if (item && options) options.append(item)
+    }
+    const company = root.querySelector('.en-company')
+    if (company) {
+      const credit = document.createElement('span')
+      credit.textContent = 'ZU LABS LTD'
+      // Keep the full original credit in code.
+      const original = document.createElement('span')
+      original.hidden = true
+      original.append(...company.childNodes)
+      company.append(credit, original)
+    }
+    const campus = root.querySelector<HTMLAnchorElement>('.en-campus-hero')
+    if (campus) campus.hidden = true
   }
   menu.appendChild(root)
 
@@ -305,7 +326,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
   })
   root.querySelector('.en-quiz-link')?.addEventListener('click', (e) => { e.preventDefault(); void import('./teach.ts').then((m) => m.openJoin()) })
   root.addEventListener('click', (event) => {
-    if (!(event.target as Element).closest('summary')) more.open = false
+    if (!(event.target as Element).closest(__STUDIO_TITLE__ ? '.en-more' : 'summary')) more.open = false
   })
   root.addEventListener('focusout', (event) => {
     if (event.relatedTarget instanceof Node && !more.contains(event.relatedTarget)) more.open = false

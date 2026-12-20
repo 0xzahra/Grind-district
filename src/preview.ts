@@ -18,7 +18,7 @@ import { applyEnvironment, keepFoliageOutOfAO } from './quality.ts'
 // wheel, the coaster, the zoo and the golf course), high above the skyline, down over the bay and low along the
 // beach, past the harbour and the marina and back. Desktop: soft shadows, AO, bloom. Phones: lighter, lower
 // resolution. Disposed when the player enters.
-export function startPreview(canvas: HTMLCanvasElement): () => void {
+export function startPreview(canvas: HTMLCanvasElement, studioTitle = false): () => void {
   // Decorative background only — never steal Sign up / Sign in taps.
   canvas.style.pointerEvents = 'none'
   const coarse = matchMedia('(pointer: coarse)').matches || innerWidth < 820
@@ -35,7 +35,7 @@ export function startPreview(canvas: HTMLCanvasElement): () => void {
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); canvas.style.opacity = '0'; document.getElementById('menu')?.classList.add('menu-fallback') })
   canvas.addEventListener('webglcontextrestored', () => { canvas.style.opacity = ''; document.getElementById('menu')?.classList.remove('menu-fallback') })
   // Phones drew the title preview at 0.8x, which looked soft next to the crisp title card.
-  renderer.setPixelRatio(coarse ? Math.min(1.15, devicePixelRatio) : Math.min(1.5, devicePixelRatio))
+  renderer.setPixelRatio(studioTitle ? Math.min(coarse ? 1 : 1.2, devicePixelRatio) : coarse ? Math.min(1.15, devicePixelRatio) : Math.min(1.5, devicePixelRatio))
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.toneMappingExposure = 0.78
   renderer.outputColorSpace = THREE.SRGBColorSpace
@@ -62,7 +62,7 @@ export function startPreview(canvas: HTMLCanvasElement): () => void {
   const ambient = createAmbient(scene, world.obstacles, coarse)
   const sky = createPhysicalSky(scene)
   // The Grind Metro runs round the city (and out to the park and the airport) in the preview too.
-  const metro = createMetro(scene, { onArrive: () => {} })
+  const metro = studioTitle ? null : createMetro(scene, { onArrive: () => {} })
   // Clean cinematic shot: no name plates, label cards or floating markers (the game keeps them).
   const hideLabels = () => scene.traverse((o) => {
     if ((o as THREE.Sprite).isSprite && o.scale.x < 50) o.visible = false
@@ -70,10 +70,14 @@ export function startPreview(canvas: HTMLCanvasElement): () => void {
   })
   hideLabels()
   let relabel = 0
-  const PHASE = 0.69 // golden hour
+  const PHASE = studioTitle ? 0.724 : 0.69 // golden hour
   world.setDaylight(PHASE)
   sky.setPhase(PHASE)
   world.sun.castShadow = !coarse
+  if (studioTitle) {
+    world.sun.color.setHex(0xffcf91)
+    world.sun.intensity *= 1.12
+  }
   // Phones: same light as desktop. Firm shadow bias (no acne darkening), and a little more fill so
   // backlit figures never read as silhouettes on small, dim screens.
   world.sun.shadow.bias = -0.0004
@@ -83,17 +87,20 @@ export function startPreview(canvas: HTMLCanvasElement): () => void {
     scene.environmentIntensity = 0.55
     scene.add(new THREE.HemisphereLight(0xdfe6ee, 0x6b5a48, 0.45), new THREE.AmbientLight(0xfff4e6, 0.35))
   }
-  world.sun.shadow.mapSize.set(coarse ? 1024 : 2048, coarse ? 1024 : 2048)
+  world.sun.shadow.mapSize.setScalar(coarse || studioTitle ? 1024 : 2048)
   const cam = world.sun.shadow.camera
   cam.left = cam.bottom = -40
   cam.right = cam.top = 40
   cam.far = 120
   cam.updateProjectionMatrix()
-  if (scene.fog instanceof THREE.FogExp2) scene.fog.density = 0.0034 // lighter haze: the drone sees across the district
+  if (scene.fog instanceof THREE.FogExp2) {
+    scene.fog.density = studioTitle ? 0.0028 : 0.0034
+    if (studioTitle) scene.fog.color.lerp(new THREE.Color(0xf1c796), 0.45)
+  }
 
-  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: coarse ? THREE.UnsignedByteType : THREE.HalfFloatType, samples: coarse ? 0 : 4 }))
-  composer.addPass(new RenderPass(scene, camera))
-  if (!coarse) {
+  const composer = studioTitle ? null : new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: coarse ? THREE.UnsignedByteType : THREE.HalfFloatType, samples: coarse ? 0 : 4 }))
+  composer?.addPass(new RenderPass(scene, camera))
+  if (!coarse && composer) {
     try {
       const ao = new GTAOPass(scene, camera, 1, 1)
       ao.blendIntensity = 0.8
@@ -102,14 +109,14 @@ export function startPreview(canvas: HTMLCanvasElement): () => void {
     } catch { /* AO optional */ }
   }
   // Bloom barely on: Zahra MacBook showed blown-out white panels behind buildings.
-  if (!coarse) composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.018, 0.55, 0.985))
-  composer.addPass(new OutputPass())
+  if (!coarse) composer?.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.018, 0.55, 0.985))
+  composer?.addPass(new OutputPass())
 
   const resize = () => {
     const w = canvas.clientWidth || 1
     const h = canvas.clientHeight || 1
     renderer.setSize(w, h, false)
-    composer.setSize(w, h)
+    composer?.setSize(w, h)
     camera.aspect = w / h
     camera.fov = camera.aspect < 0.8 ? 58 : 46 // phone portrait: pull back so more of the district fits
     camera.updateProjectionMatrix()
@@ -142,7 +149,7 @@ export function startPreview(canvas: HTMLCanvasElement): () => void {
   let disposed = false
   window.setTimeout(() => {
     // Computers only: on a phone the extra park can use up the GPU's memory and the preview drops out.
-    if (disposed || coarse || cost > 26) return
+    if (disposed || studioTitle || coarse || cost > 26) return
     void import('./homes.ts').then(({ createHomes }) => {
       if (disposed) return
       const h = createHomes(scene, { toast: () => {}, openPanel: () => {}, leave: () => {}, train: () => {}, fade: () => {} })
@@ -158,7 +165,7 @@ export function startPreview(canvas: HTMLCanvasElement): () => void {
   // The preview must never make the title card slow to answer. It measures what a frame costs the main thread
   // and lowers its own frame rate on slow phones (30, 20, 15 or 10 fps), pauses for a moment whenever the
   // player touches or types (so Sign in and Continue answer at once), and stops while a sign-in dialog covers it.
-  let frameGap = coarse ? 33 : 16
+  let frameGap = coarse || studioTitle ? 33 : 16
   let cost = 0
   let hush = 0
   const press = () => { hush = performance.now() + 700 }
@@ -168,6 +175,14 @@ export function startPreview(canvas: HTMLCanvasElement): () => void {
   // shader to finish (seconds on a slow phone, with the title card frozen). Until then the card shows its sky.
   let ready = false
   let told = false
+  // A shallow golden-hour orbit of Campus, framed from the actual boulevard.
+  const frameStudio = (seconds: number) => {
+    const angle = 0.28 * Math.cos(seconds * 0.085) + 0.2
+    camera.position.set(Math.sin(angle) * 50, 19, -46 + Math.cos(angle) * 47)
+    look.set(0, 5, -41)
+    camera.lookAt(look)
+  }
+  if (studioTitle) frameStudio(0)
   void Promise.race([renderer.compileAsync(scene, camera).catch(() => undefined), new Promise((r) => window.setTimeout(r, 6000))]).then(() => { ready = true })
   const loop = (now: number) => {
     raf = requestAnimationFrame(loop)
@@ -178,19 +193,22 @@ export function startPreview(canvas: HTMLCanvasElement): () => void {
     last = now
     t += dt
     // The drone: along the flight path, with a little hover drift and a bank into the turns.
-    const u = along(t)
-    camPath.getPoint(u, camera.position)
-    lookPath.getPoint(u, look)
-    camera.position.y += Math.sin(t * 0.9) * 0.25
-    camera.position.x += Math.sin(t * 0.53) * 0.3
-    camera.lookAt(look)
-    camPath.getPoint((u + 0.004) % 1, ahead).sub(camera.position)
-    const turn = prevAhead.lengthSq() ? Math.atan2(prevAhead.x * ahead.z - prevAhead.z * ahead.x, prevAhead.x * ahead.x + prevAhead.z * ahead.z) : 0
-    prevAhead.copy(ahead)
-    roll += (THREE.MathUtils.clamp(-turn * 6, -0.12, 0.12) - roll) * Math.min(1, dt * 1.5)
-    camera.rotateZ(roll)
+    if (studioTitle) frameStudio(t)
+    else {
+      const u = along(t)
+      camPath.getPoint(u, camera.position)
+      lookPath.getPoint(u, look)
+      camera.position.y += Math.sin(t * 0.9) * 0.25
+      camera.position.x += Math.sin(t * 0.53) * 0.3
+      camera.lookAt(look)
+      camPath.getPoint((u + 0.004) % 1, ahead).sub(camera.position)
+      const turn = prevAhead.lengthSq() ? Math.atan2(prevAhead.x * ahead.z - prevAhead.z * ahead.x, prevAhead.x * ahead.x + prevAhead.z * ahead.z) : 0
+      prevAhead.copy(ahead)
+      roll += (THREE.MathUtils.clamp(-turn * 6, -0.12, 0.12) - roll) * Math.min(1, dt * 1.5)
+      camera.rotateZ(roll)
+    }
     park?.tick(dt, camera.position.x, camera.position.z)
-    metro.tick(dt)
+    metro?.tick(dt)
     focus.set(look.x, 0, look.z)
     world.tick(t, focus)
     const people = crowd.tick(dt)
@@ -199,11 +217,12 @@ export function startPreview(canvas: HTMLCanvasElement): () => void {
     ambient.tick(t, focus, 0.1)
     relabel += dt
     if (relabel > 2) { relabel = 0; hideLabels() }
-    composer.render(dt)
+    if (composer) composer.render(dt)
+    else renderer.render(scene, camera)
     // boot.ts holds back the city warm-up until the title has drawn once (slow phone lines).
     if (!told) { told = true; window.dispatchEvent(new Event('gd-preview-ready')) }
     cost = cost ? cost * 0.85 + (performance.now() - began) * 0.15 : performance.now() - began
-    frameGap = coarse ? (cost > 30 ? 100 : cost > 18 ? 66 : cost > 10 ? 50 : 33) : (cost > 20 ? 33 : 16)
+    frameGap = coarse ? (cost > 30 ? 100 : cost > 18 ? 66 : cost > 10 ? 50 : 33) : (studioTitle || cost > 20 ? 33 : 16)
   }
   raf = requestAnimationFrame(loop)
   if (import.meta.env.DEV) Object.assign(window, { __previewT: (v: number) => { t = v } })
@@ -213,7 +232,7 @@ export function startPreview(canvas: HTMLCanvasElement): () => void {
     removeEventListener('pointerdown', press, { capture: true })
     removeEventListener('keydown', press, { capture: true })
     removeEventListener('resize', resize)
-    try { composer.dispose() } catch { /* */ }
+    try { composer?.dispose() } catch { /* */ }
     try { renderer.dispose() } catch { /* */ }
     // Never forceContextLoss — poisons the next WebGL context on Mac Safari/Chrome.
     try { canvas.remove() } catch { /* */ }
