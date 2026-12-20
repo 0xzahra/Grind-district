@@ -59,7 +59,7 @@ const blocks: Block[] = [
   { x: -16, z: -54, w: 8, d: 7, label: SHOW_GRANT_CAFE ? 'Café' : 'McGrind' }, // index 2: citySpots() reads blocks by index
   { x: 12, z: -36, w: 3.2, d: 2.2, label: 'Lessons desk' },
   { x: -48, z: 0, w: 12, d: 16, label: 'Trading floor' },
-  { x: 48, z: 0, w: 12, d: 16, label: 'Influencer row' },
+  { x: 48, z: 0, w: 12, d: 16, label: 'Meme Gallery' },
   { x: 0, z: 48, w: 16, d: 11, label: 'Mempool' },
   { x: -22, z: -22, w: 8, d: 8, label: 'Gym' },
   { ...GALLERY_FOOT, label: 'Chain Gallery' },
@@ -87,7 +87,7 @@ function citySpots(): Spot[] {
     { id: 'conference', ...conference, r: 2.3, title: 'Conference centre', body: 'Web3 events: AMAs, talks, demo days. Join for in-game cash.', action: 'conference', enter: 'Go inside' },
     { id: 'campus-cafe', ...cafe, r: 2.3, title: CAFE_NAME, body: 'Coffee, tea and today\'s market board in plain words.', action: 'cafe', enter: 'Read the room' },
     { id: 'trade', ...floor, r: 2.6, title: 'Trading floor', body: 'Buy and sell coins and tokens with in-game cash and practise sizing your trades.', action: 'trade', enter: 'Open the book' },
-    { id: 'bounty', ...row, r: 2.6, title: 'Influencer row', body: 'Post a bounty to earn in-game cash and add it to your portfolio.', action: 'bounty', enter: 'Post a bounty' },
+    { id: 'bounty', ...row, r: 2.6, title: 'Meme Gallery', body: 'The stories behind internet memes and the tokens they inspired.', enter: 'Explore the memes' },
     { id: 'trench', ...trench, r: 2.6, title: 'Mempool', body: 'Trade the volatile MEME coin. Big swings, high risk.', action: 'trench', enter: 'Open the meme book' },
     { id: 'gym', ...gym, r: 2.4, title: 'Gym', body: 'Do a quick timing workout. One set a day keeps your streak going.', action: 'gym', enter: 'Train' },
     { id: 'chains', ...church, r: 2.4, title: 'Chain Gallery', body: 'Every big blockchain in one place, with the Chain Atlas inside and its blocks arriving live.', enter: 'Open the atlas', run: () => void import('./chains.ts').then((m) => m.openChainAtlas()) },
@@ -111,7 +111,7 @@ function citySpots(): Spot[] {
     { id: 'north-arch', x: 0, z: -13.4, r: 2.5, title: 'Campus road', body: 'Road north to the learning hall, where courses build your CV.' },
     { id: 'south-arch', x: 0, z: 13.4, r: 2.5, title: 'Mempool road', body: 'Road south to Mempool, the fast-moving meme desk.' },
     { id: 'west-arch', x: -13.4, z: 0, r: 2.5, title: 'Trading road', body: 'Road west to the trading floor.' },
-    { id: 'east-arch', x: 13.4, z: 0, r: 2.5, title: 'Row road', body: 'Road east to Influencer Row, where you can post bounties.' },
+    { id: 'east-arch', x: 13.4, z: 0, r: 2.5, title: 'Row road', body: 'Road east to the Meme Gallery.' },
   ]
 }
 
@@ -294,7 +294,7 @@ export async function startFlat(onReady: () => void): Promise<void> {
     paintStatus()
   }
   on('#cc-career', () => openCareer())
-  on('#cc-memes', () => {
+  const openMemes = (templates = false) => {
     if (!ccSheet || !sheetTitle || !sheetBody) return
     document.body.classList.remove('rail-shut')
     sheetTitle.textContent = 'Memes'
@@ -305,11 +305,12 @@ export async function startFlat(onReady: () => void): Promise<void> {
     document.body.classList.add('cc-sheet-on')
     sheetTitle.focus({preventScroll:true})
     void import('./memeHistory.ts').then(({memeCollection}) => {
-      if (!ccSheet.hidden && sheetTitle.textContent === 'Memes') sheetBody.replaceChildren(memeCollection(() => { closeCareer(); travelFlat('Influencer row', true) }))
+      if (!ccSheet.hidden && sheetTitle.textContent === 'Memes') sheetBody.replaceChildren(memeCollection(() => { closeCareer(); travelFlat('Meme Gallery', false) }, templates))
     }).catch(() => {
       if (!ccSheet.hidden && sheetTitle.textContent === 'Memes') sheetBody.textContent = 'Could not open meme history. Go back and try again.'
     })
-  })
+  }
+  on('#cc-memes', () => openMemes())
   function closeCareer(): void {
     if (!ccSheet || !sheetBody) return
     ccSheet.hidden = true
@@ -320,7 +321,9 @@ export async function startFlat(onReady: () => void): Promise<void> {
   window.addEventListener('gd:career', (e) => openCareer((e as CustomEvent).detail))
   // Practice links in lessons use the same safe, authored destinations when WebGL is unavailable.
   window.addEventListener('gd:follow', (e) => {
-    const destination = practiceTarget((e as CustomEvent).detail)
+    const target = (e as CustomEvent).detail
+    if (target === 'tool:post-meme' || target === 'panel:bounty') { closeCareer(); openMemes(true); return }
+    const destination = practiceTarget(target)
     if (!destination) return
     closeCareer()
     if (destination.kind === 'desk') { ui.open('trade', { desk: destination.desk }); return }

@@ -1,3 +1,5 @@
+import { missingSectionLessons, sectionCredential, sectionCredentials } from './campusSections.ts'
+import { openSectionCertificate, earlierCertificates } from './sectionCertificate.ts'
 import { memeTemplates } from './memeTemplates.ts'
 import { screenTimeBox } from './dayRecapView.ts'
 import { practical, type Attempt } from '../api/_practice.ts'
@@ -19,7 +21,7 @@ import { NFT_COLLECTIONS_ENABLED } from './nft.ts'
 import { NEAR_ENABLED } from './nearGate.ts'
 import { notificationsOn, setNotifications } from './agent.ts'
 import { type MaskId } from './logic.ts'
-import { openCertificate, shareCv } from './certs.ts'
+import { shareCv } from './certs.ts'
 import { renderCvPaper, printCv } from './cvPaper.ts'
 import { profileDisclosure, profileKey, profileNameplate } from './profileFolio.ts'
 import { lockReason, nextMission, worldOf, WORLDS, worldDone } from './worlds.ts'
@@ -549,7 +551,7 @@ export function mountUi(
       nums.append(stat(Number(save.reputation) || 0, 'reputation'), stat(certIds.length, certIds.length === 1 ? 'lesson passed' : 'lessons passed'), stat(worldsDone, worldsDone === 1 ? 'topic finished' : 'topics finished'))
       proof.append(nums)
       if (certIds.length) {
-        const latest = [...certIds].reverse().find(Boolean)!
+        const latest = [...sectionCredentials].reverse().find(c => !missingSectionLessons(c.id,save.skills)?.length)
         acts.append(profileKey(button('View my CV', 'primary', () => {
           if (getSave() !== save) return
           cvFold.open = true
@@ -558,8 +560,10 @@ export function mountUi(
           cvWrap.scrollIntoView({ block: 'start' })
           markOpenedCv()
         })))
-        acts.append(profileKey(button('Latest certificate', 'ghost', () => {
-          if (getSave() === save) void openCertificate(latest)
+        if (latest) acts.append(profileKey(button('Section certificates', 'ghost', () => {
+          if (getSave() !== save) return
+          cvFold.open = true
+          cvWrap.querySelector('.cv-topic-group')?.scrollIntoView({block:'start'})
         })))
       } else {
         acts.append(profileKey(button('Earn your first certificate', 'primary', () => open('learn'))))
@@ -571,7 +575,7 @@ export function mountUi(
     const sub = (t: string) => { const h = document.createElement('p'); h.className = 'kicker pfold-sub'; h.textContent = t; return h }
     const cvWrap = document.createElement('div')
     cvWrap.className = 'cv-wrap'
-    const paper = renderCvPaper((id) => { if (getSave() === save) void openCertificate(id) })
+    const paper = renderCvPaper(undefined, (id) => { if (getSave() === save) void openSectionCertificate(id) })
     const cvBar = document.createElement('div')
     cvBar.className = 'cv-actions'
     cvBar.append(button('Download PDF', 'primary', () => { if (getSave() === save) printCv(paper) }))
@@ -583,7 +587,7 @@ export function mountUi(
     const proofLabel = document.createElement('strong')
     proofLabel.textContent = 'What this CV proves'
     const proofText = document.createElement('span')
-    proofText.textContent = 'Completed topics summarize your Campus work. Open Lesson evidence for individual certificates. Only certificates with a verification link can be checked independently.'
+    proofText.textContent = 'Individual lessons go on your CV. Complete every required lesson and final check in a section to earn its certificate.'
     proofNote.append(proofLabel, proofText)
     const roleHelp = button('Open private role finder', 'ghost', () => {
       if (getSave() !== save || roleHelp.getAttribute('aria-busy') === 'true') return
@@ -597,6 +601,7 @@ export function mountUi(
     cvBar.append(roleHelp)
     const privateNotes = document.createElement('div')
     cvWrap.append(proofNote,cvBar,paper,para('The role finder doesn’t save your excerpt. Only a separate note you approve stays on this device.','muted cv-role-note'),privateNotes)
+    if (signedIn) cvWrap.append(earlierCertificates())
     if (!certIds.length) cvWrap.append(para('Pass a course on Campus and it goes on your CV.', 'muted'))
     else if (!signedIn) cvWrap.append(para('Saved on this device. You can keep the PDF without signing up. If you create an account, eligible records can get a shareable verification link.', 'muted'))
     const cvFold = profileDisclosure('cv', 'CV & certificates', cvFirst && certIds.length > 0, cvWrap,
@@ -757,17 +762,16 @@ export function mountUi(
     const qh = el('div', 'td-qhead'); qh.append(el('b', '', 'Daily quests'), el('span', 'td-count', `${done} of ${tasks.length}`))
     const qbar = el('div', 'td-bar wide'); const qf = el('i'); qf.style.width = `${tasks.length ? Math.round(done / tasks.length * 100) : 0}%`; qbar.append(qf)
     wrap.append(qh, qbar)
-    const GO: Record<string, string> = { 'Pass a course': 'Campus', 'Gym set': 'Gym', [QUEST_CAFE]: CAFE_NAME, 'Post a bounty': 'Influencer row', 'Visit the Chain Atlas': 'Chain Gallery', 'Carbon desk': 'Carbon desk' }
-    const ICON: Record<string, string> = { 'Pass a course': '🎓', 'Gym set': '🏋️', [QUEST_CAFE]: '☕', 'Post a bounty': '📣', 'Visit the Chain Atlas': '⛓️', 'Carbon desk': '🌱' }
+    const GO: Record<string, string> = { 'Pass a course': 'Campus', 'Gym set': 'Gym', [QUEST_CAFE]: CAFE_NAME, 'Visit the Chain Atlas': 'Chain Gallery', 'Carbon desk': 'Carbon desk' }
+    const ICON: Record<string, string> = { 'Pass a course': '🎓', 'Gym set': '🏋️', [QUEST_CAFE]: '☕', 'Post a meme': '🖼️', 'Visit the Chain Atlas': '⛓️', 'Carbon desk': '🌱' }
     const list = el('div', 'td-quests')
     for (const task of tasks) {
       const q = el('div', `td-quest${task.done ? ' done' : ''}`)
-      const txt = el('div', 'td-qtext'); txt.append(el('b', '', task.label), el('small', '', task.done ? 'Done today' : task.label === 'Post a bounty' ? 'Share a meme or write a bounty here' : GO[task.label] ? `At ${GO[task.label]}` : 'Anywhere in the city'))
+      const txt = el('div', 'td-qtext'); txt.append(el('b', '', task.label), el('small', '', task.done ? 'Done today' : task.label === 'Post a meme' ? 'Know your memes and share one with friends' : GO[task.label] ? `At ${GO[task.label]}` : 'Anywhere in the city'))
       q.append(el('span', 'td-qico', ICON[task.label] ?? '⭐'), txt)
       if (task.done) q.append(el('span', 'td-tick', '✓'))
-      else if (task.label === 'Post a bounty') { const write = button('Write', 'ghost td-go', () => open('bounty')); write.setAttribute('aria-label', 'Write a bounty'); q.append(write) }
+      else if (task.label === 'Post a meme') q.append(button('Go', 'primary td-go', () => { close(); window.dispatchEvent(new CustomEvent('gd:follow', { detail: 'tool:post-meme' })) }))
       else if (GO[task.label]) q.append(button('Go', 'primary td-go', () => { close(); hooks.travel?.(GO[task.label]!, true) }))
-      if (task.label === 'Post a bounty') q.append(memeTemplates())
       list.append(q)
     }
     wrap.append(list)
@@ -899,10 +903,9 @@ export function mountUi(
           if (!passed) track('course_start', { course: id })
           body.replaceChildren(studio({
             start, back: showList, leave: close,
-            certificate: passed ? () => void openCertificate(id) : undefined,
+            certificate: undefined,
             finish: (answers, missed) => {
               if (answers.length !== course.questions.length || answers.some(i => i < 0)) return
-              const first = !Object.values(getSave().skills).some(x => x?.passed)
               if (!getSave().skills[id]?.passed) {
                 const pay = Math.round(COURSE_CASH * 100 * (answers.length - missed.size) / answers.length) / 100
                 const result = submitCourse(id, answers, pay)
@@ -911,9 +914,8 @@ export function mountUi(
                 journeyStep('lesson_complete', { course: id })
                 finish('Added to your CV · Can position and share work clearly', result.rankedUp)
               }
-              const verify = import('./certMint.ts').then(m => m.verifyCourse(course, answers)).catch(() => false)
+              void import('./certMint.ts').then(m => m.verifyCourse(course, answers)).catch(() => false)
               showList()
-              void openCertificate(id, { first, verify })
             },
           }))
           body.closest('.sheet-card')?.scrollTo(0, 0)
@@ -924,6 +926,9 @@ export function mountUi(
       if (lock) { const w = worldOf(id); body.replaceChildren(stack(button('← Your topics', 'ghost', showList), courseVisual(id), para(SKILL_META[id].title, 'kicker'), para(`🔒 ${lock}.${w ? ` This mission is in ${w.title}.` : ''}`))); return }
       const save = getSave()
       const passed = save.skills[id]?.passed
+      const sectionId = 'section-' + worldOf(id)?.n
+      const section = sectionCredential(sectionId)
+      const qualifies = () => !!section && !missingSectionLessons(sectionId, save.skills)?.length
       const resuming = lessonsTried.has(id)
       const film = filmFor(id)
       if (!film) { showList(); return }
@@ -943,7 +948,7 @@ export function mountUi(
       const player = studio(film, {
         back: showList, leave: close, skipOpening: !!passed || resuming,
         ask: askZahraKey(id, SKILL_META[id].title),
-        certificate: passed ? () => void openCertificate(id) : undefined,
+        certificate: passed && qualifies() ? () => void openSectionCertificate(sectionId) : undefined,
         onward: passed ? () => { const next = nextMission(); if (next && next !== id) showCourse(next); else showList() } : undefined,
         track: (i, checking) => {
           if (lessonNow?.id !== id) return
@@ -965,7 +970,12 @@ export function mountUi(
           if (picks.length !== course.questions.length || picks.some(n => n < 0)) return
           if (passed) {
             // A replay cannot issue another reward or overwrite a recorded server pass.
-            void openCertificate(id)
+            const verify = import('./certMint.ts').then(m => practical(id) ? m.certExam(id) : m.verifyCourse(course,picks)).catch(() => false)
+            void verify.then(ok => {
+              if (getSave() !== save) return
+              if (qualifies()) void openSectionCertificate(sectionId)
+              else toast(ok ? 'Lesson verified on your CV.' : 'Lesson is already on your CV.')
+            })
             return
           }
           const complete = (practice?: Attempt) => {
@@ -981,7 +991,7 @@ export function mountUi(
             const verify = import('./certMint.ts').then(m => m.verifyCourse(course, picks, practice)).catch(() => false)
             if (firstPass) open('profile')
             else showList()
-            void openCertificate(id, { first: firstPass, verify })
+            if (qualifies()) void openSectionCertificate(sectionId, verify)
           }
           if (!practical(id)) return complete()
           // Leave the lesson usable after closing the lab. Retrying never repeats the quiz.

@@ -35,3 +35,8 @@
 .mh-switcher button[aria-pressed=true]{color:#08251a;background:#06ed79;border-color:#06ed79}
 .mh-optional{margin:.4rem 0 .6rem;display:flex;align-items:center;flex-wrap:wrap;gap:.35rem .65rem}
 .mh-optional p{margin:0;font-size:.8rem}
+
+.mh-chain-list { list-style:none; margin:0; padding:0; display:grid; gap:.56rem; }
+.mh-chain-list li { display:grid; gap:.25rem; padding:.55rem .65rem; border-radius:.6rem; background:var(--mh-paper,#edf2ea); }
+.mh-chain-list code { font-size:.77rem; overflow-wrap:anywhere; user-select:all; }
+.mh-chain-list a { justify-self:start; font-weight:650; }

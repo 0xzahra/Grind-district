@@ -54,7 +54,7 @@ export const FOOTPRINTS: Footprint[] = [
   { x: -52, z: -28, w: 10, d: 8, label: 'Supper Club' },
   { x: 12, z: -36, w: 3.2, d: 2.2, label: 'Lessons desk' },
   { x: -48, z: 0, w: 12, d: 16, label: 'Trading floor' },
-  { x: 48, z: 0, w: 12, d: 16, label: 'Influencer row' },
+  { x: 48, z: 0, w: 12, d: 16, label: 'Meme Gallery' },
   { x: 0, z: 48, w: 16, d: 11, label: 'Mempool' },
   { x: -22, z: -22, w: 8, d: 8, label: 'Gym' },
   { ...GALLERY_FOOT, label: 'Chain Gallery' }, // Chain Atlas inside (galleryPlan.ts)

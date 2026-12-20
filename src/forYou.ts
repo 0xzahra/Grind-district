@@ -125,7 +125,7 @@ const SIGNALS: Array<[RegExp, Partial<Record<Goal, number>>]> = [
   [/^go:(roles|chains)$|^panel:diploma$|^place:Chain Gallery$|^panel:bounty$/, { builder: 1 }],
   [/^place:(McGrind|Grind Market)$|^panel:(market|kiosk|dealer)$/, { earner: 1 }],
   [/^go:(players|messages|chat)$|^panel:(club|society|conference)$|^place:(Barakah Club|Grind Café|McGrind coffee bar)$/, { social: 1 }],
-  [/^go:gallery$|^panel:(gadgets|boutique|salon|cards)$|^place:Influencer row$|^cert_shared$|^cv_shared$|^share_click$/, { creator: 1 }],
+  [/^go:gallery$|^panel:(gadgets|boutique|salon|cards)$|^place:Meme Gallery$|^cert_shared$|^cv_shared$|^share_click$/, { creator: 1 }],
   [/^panel:city$|^place:/, { explorer: 0.5 }],
 ]
 export function goals(f: Facts = facts()): Record<Goal, number> {
@@ -198,8 +198,8 @@ const IDEAS: Def[] = [
     title: () => 'Earn cash with a McGrind shift', why: (f) => `You have $${Math.max(0, Math.floor(f.ledger))} to play with. A shift at McGrind pays in-game cash for cooking and serving.`, go: () => 'place:McGrind', key: 'Go to McGrind' },
   { id: 'stall', icon: '🧺', goals: { earner: 1, creator: 0.4 }, when: (f) => f.gigs >= 2 && !ever('panel:market') && !ever('place:Grind Market'),
     title: () => 'Run your own market stall', why: (f) => `${plural(f.gigs, 'gig')} done: you know how to earn. A stall at Grind Market lets you set your own prices.`, go: () => 'place:Grind Market', key: 'Go to the market' },
-  { id: 'bounty', icon: '🎯', goals: { builder: 0.8, earner: 0.8 }, when: (f) => (f.passed.size >= 2 || f.gigs >= 1) && !ever('panel:bounty'),
-    title: () => 'Take a bounty, or post one', why: () => 'Bounties are how Web3 teams hire for small jobs. Try both sides here, with in-game dollars.', go: () => 'panel:bounty', key: 'Open bounties' },
+  { id: 'bounty', icon: '🎯', goals: { builder: 0.8, earner: 0.8 }, when: (f) => (f.passed.size >= 2 || f.gigs >= 1) && !ever('tool:post-meme'),
+    title: () => 'Send a meme to the group chat', why: () => 'Pick a ready-made Grind District meme. No editor or city trip needed.', go: () => 'tool:post-meme', key: 'Post a meme' },
   { id: 'players', icon: '👋', goals: { social: 1 }, when: (f) => f.online > 1, moment: (f) => Math.min(1, (f.online - 1) * 0.3),
     title: (f) => `${plural(f.online - 1, 'other player')} ${f.online - 1 === 1 ? 'is' : 'are'} in the city now`, why: () => 'Say hi, visit a home, or ask someone to quiz you. People who learn together come back more.', go: () => 'players', key: 'See who is here' },
   { id: 'gallery', icon: '🖼️', goals: { creator: 1 }, when: () => !ever('go:gallery'),

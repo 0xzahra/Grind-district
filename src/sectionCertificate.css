@@ -1,0 +1,5 @@
+.gd-section-cert { color:#103326; background:#f8f4e8; border:1px solid #b9c8b8; border-radius:1.1rem; width:min(92vw,680px); max-height:88dvh; padding:clamp(.8rem,3vw,1.75rem); }
+.gd-section-cert::backdrop { background:#051c15bd; }
+.gd-section-cert img { display:block; width:100%; height:auto; border-radius:.4rem; }
+.gd-section-cert>div { display:flex; flex-wrap:wrap; align-items:center; gap:1rem; margin-bottom:1rem; }
+.gd-section-cert a { color:#0b533b; font-weight:700; }

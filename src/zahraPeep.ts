@@ -201,7 +201,8 @@ function build(): Peep {
   root.setAttribute('popover', 'manual')
   root.setAttribute('title', '')
   const pic = el('img', 'gd-peep-pic')
-  pic.src = '/notify/zahra.png'
+  pic.src = '/notify/zahra-icon.png'
+  pic.onerror = () => { if (!pic.src.endsWith('/notify/zahra.png')) pic.src = '/notify/zahra.png' }
   pic.alt = ''
   pic.draggable = false
   root.append(pic)

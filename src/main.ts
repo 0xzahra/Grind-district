@@ -335,6 +335,7 @@ const apiAgents = createRemoteAgents(scene)
   performance.mark('gd:crowd-agents')
   const physSky = createPhysicalSky(scene)
   for (const h of world.hotspots) {
+    if (h.id.startsWith('meme-exhibit') || h.id === 'meme-gallery') h.use = () => { setCC(true); openMemes(false, h.id.replace(/^meme-exhibit-/, '')) }
     if (h.id === 'booth-learn') h.use = () => ui.open('learn')
     // Where the church and the masjid stood (removed 3 Dec): the Chain Atlas and the Builders Hub.
     if (h.id === 'chains') h.use = () => void import('./chains.ts').then((m) => m.openChainAtlas())
@@ -843,7 +844,7 @@ const apiAgents = createRemoteAgents(scene)
       camDistGoal = THREE.MathUtils.clamp(camDistGoal, 3.6, 6); camPitch = 0.26
     },
     toCampus: () => travelHook('Campus', false),
-    showProof: (course, first) => { setCCRef?.(false); ui.open('profile'); void import('./certs.ts').then((m) => m.openCertificate(course, { first })) },
+    showProof: () => { setCCRef?.(false); ui.open('profile') },
     face3d: (() => { const shot = createPortrait(renderer!, () => ada, { w: 256, h: 256, head: true, headY: 1.5 }); return () => shot() })(),
   })
   // Zahra's welcome tour: once per device, after the first-run intro card closes; Settings can replay it.
@@ -905,7 +906,7 @@ const apiAgents = createRemoteAgents(scene)
   // Map rows, pins and feed links name places loosely ("Plaza", "The Grind Ring"); the 3D spot is "Grind Ring".
   function findSpot(title: string): Hotspot | undefined {
     const bare = (t: string) => t.replace(/^the\s+/i, '').trim().toLowerCase()
-    const alias: Record<string, string> = { 'chain atlas': 'chain gallery', plaza: 'grind ring', 'campus café': CAFE_NAME.toLowerCase(), 'campus cafe': CAFE_NAME.toLowerCase(), 'grind café': CAFE_NAME.toLowerCase(), 'grind cafe': CAFE_NAME.toLowerCase() }
+    const alias: Record<string, string> = { 'chain atlas': 'chain gallery', plaza: 'grind ring', 'influencer row': 'meme gallery', 'campus café': CAFE_NAME.toLowerCase(), 'campus cafe': CAFE_NAME.toLowerCase(), 'grind café': CAFE_NAME.toLowerCase(), 'grind cafe': CAFE_NAME.toLowerCase() }
     const want = alias[bare(title)] ?? bare(title)
     return world.hotspots.find((h) => bare(h.title) === want) ?? world.hotspots.find((h) => want.startsWith(bare(h.title)) || bare(h.title).startsWith(want))
   }
@@ -1420,7 +1421,7 @@ const apiAgents = createRemoteAgents(scene)
   // Phones with alerts on pick up the newest notification design (sw.js) on their next visit.
   try { if ('serviceWorker' in navigator) void navigator.serviceWorker.getRegistration('/sw.js').then((r) => r?.update()).catch(() => undefined) } catch { /* unsupported */ }
   installLayers()
-  if (!localStorage.getItem('gd.welcomed') && !localStorage.getItem('gd.privy.username')) notify('Welcome to Grind District', 'Tap this notification to meet Zahra at Campus, or use Lessons at the top of the screen. Pass the checks to add a certificate to your CV.', 'welcome', 'place:Campus')
+  if (!localStorage.getItem('gd.welcomed') && !localStorage.getItem('gd.privy.username')) notify('Welcome to Grind District', 'Tap this notification to meet Zahra at Campus, or use Lessons at the top of the screen. Pass lessons to build your CV; finish a section for its certificate.', 'welcome', 'place:Campus')
   localStorage.setItem('gd.welcomed', '1')
   // Good surprise: one soft dawn greeting per local day (streak-aware, no network).
   try {
@@ -1547,6 +1548,7 @@ const apiAgents = createRemoteAgents(scene)
       }
       return true
     }
+    if (go === 'tool:post-meme' || go === 'panel:bounty') { setCC(true); openMemes(true); return true }
     if (go === 'course:marketing') { ui.open('learn', { course: 'marketing' }); return true }
     if (go.startsWith('panel:')) { ui.open(go.slice(6) as Parameters<typeof ui.open>[0]); return true }
     if (go === 'gallery' || go === 'players') { window.dispatchEvent(new Event(`gd:${go}`)); return true }
@@ -1586,20 +1588,20 @@ const apiAgents = createRemoteAgents(scene)
     ccSheet.hidden = false; ccSheet.classList.remove('dm-chat'); document.body.classList.add('cc-sheet-on')
     fill()
   }
-  const openMemes = () => {
+  const openMemes = (templates = false, story?: string) => {
     openSheet('Memes', () => {
       sheetBody.replaceChildren(el('p', 'Opening meme history…'))
       sheetBody.scrollTop = 0
       sheetTitle.tabIndex = -1
       sheetTitle.focus({preventScroll:true})
       void import('./memeHistory.ts').then(({memeCollection}) => {
-        if (!ccSheet.hidden && sheetTitle.textContent === 'Memes') sheetBody.replaceChildren(memeCollection(() => follow('place:Influencer row')))
+        if (!ccSheet.hidden && sheetTitle.textContent === 'Memes') sheetBody.replaceChildren(memeCollection(() => { setCC(false); travelHook('Meme Gallery', false) }, templates, story))
       }).catch(() => {
         if (!ccSheet.hidden && sheetTitle.textContent === 'Memes') sheetBody.replaceChildren(el('p', 'Could not open meme history. Go back and try again.'))
       })
     })
   }
-  must('#cc-memes').addEventListener('click', openMemes)
+  must('#cc-memes').addEventListener('click', () => openMemes())
   const noteInbox = createNotificationInbox({notes:getNotes,mark:markRead,follow:followNotification,isCurrent:isCurrentNotification})
   const renderNotes = () => noteInbox.render(sheetBody)
   const enterNotes = () => {
@@ -1786,7 +1788,7 @@ const apiAgents = createRemoteAgents(scene)
   }))
   // Quests: today's quests as a page in the menu, each with where it happens and a Go key; the streak on top.
   // The number on the key is how many are left today.
-  const QUEST_AT: Record<string, [string, string]> = { 'Pass a course': ['Campus', '\u{1F393}'], 'Gym set': ['Gym', '\u{1F3CB}\uFE0F'], [QUEST_CAFE]: [CAFE_NAME, '\u2615'], 'Post a bounty': ['Influencer row', '\u{1F4E3}'], 'Visit the Chain Atlas': ['Chain Gallery', '\u26D3\uFE0F'], 'Carbon desk': ['Carbon desk', '\u{1F331}'] }
+  const QUEST_AT: Record<string, [string, string]> = { 'Pass a course': ['Campus', '\u{1F393}'], 'Gym set': ['Gym', '\u{1F3CB}\uFE0F'], [QUEST_CAFE]: [CAFE_NAME, '\u2615'], 'Post a meme': ['', '\u{1F4E3}'], 'Visit the Chain Atlas': ['Chain Gallery', '\u26D3\uFE0F'], 'Carbon desk': ['Carbon desk', '\u{1F331}'] }
   const questsLeft = must<HTMLElement>('#cc-quests-left')
   const paintQuestKey = () => { try { const left = todayTasks(getSave()).filter((t) => !t.done).length; questsLeft.hidden = left === 0; questsLeft.textContent = String(left) } catch { /* save still loading */ } }
   const renderQuests = () => {
@@ -1799,9 +1801,10 @@ const apiAgents = createRemoteAgents(scene)
     for (const t of tasks) {
       const [place, icon] = QUEST_AT[t.label] ?? ['', '\u2B50']
       const row = el('div', '', `qs-row${t.done ? ' done' : ''}`)
-      const txt = el('div', '', 'qs-text'); txt.append(el('b', t.label), el('small', t.done ? 'Done today' : place ? `At ${place}` : 'Anywhere in the city'))
+      const txt = el('div', '', 'qs-text'); txt.append(el('b', t.label), el('small', t.done ? 'Done today' : t.label === 'Post a meme' ? 'Know your memes and share one with friends' : place ? `At ${place}` : 'Anywhere in the city'))
       row.append(el('span', icon, 'qs-ico'), txt)
       if (t.done) row.append(el('span', '\u2713', 'qs-tick'))
+      else if (t.label === 'Post a meme') { const go = el('button', 'Go', 'qs-go'); go.type = 'button'; go.onclick = () => openMemes(true); row.append(go) }
       else if (place) { const go = el('button', 'Go', 'qs-go'); go.type = 'button'; go.onclick = () => { setCC(false); travelHook(place, true) }; row.append(go) }
       list.append(row)
     }
@@ -1856,7 +1859,7 @@ const apiAgents = createRemoteAgents(scene)
     }
     if (go.startsWith('career:')) { window.dispatchEvent(new CustomEvent('gd:career', { detail: go.slice(7) })); return }
     if (go.startsWith('course:')) { window.dispatchEvent(new CustomEvent('gd:course', { detail: go.slice(7) })); return }
-    if (go.startsWith('cert:')) { void import('./certs.ts').then((m) => m.openCertificate(go.slice(5) as SkillId)); return }
+    if (go.startsWith('cert:')) { ui.open('profile'); return }
     follow(go)
   }
   // Free Will upgrade: residents live their own day; your character keeps earning while you are away.
@@ -1918,7 +1921,7 @@ const apiAgents = createRemoteAgents(scene)
     const t = document.getElementById('cc-learn-title'), sub = document.getElementById('cc-learn-sub')
     const nextId = nextMission()
     if (!passed.length) { learnGo = 'mentor'; if (t) t.textContent = 'Learn at Campus'; if (sub) sub.textContent = translate('How the internet works') }
-    else if (nextId) { learnGo = `course:${nextId}`; if (t) t.textContent = `Next lesson: ${SKILL_META[nextId].title}`; if (sub) sub.textContent = `${passed.length} passed · each one adds a certificate to your CV` }
+    else if (nextId) { learnGo = `course:${nextId}`; if (t) t.textContent = `Next lesson: ${SKILL_META[nextId].title}`; if (sub) sub.textContent = `${passed.length} passed · finish a section for its certificate` }
     else { learnGo = 'panel:profile'; if (t) t.textContent = 'Every course passed'; if (sub) sub.textContent = 'Your CV and certificates' }
     // Every key shows from the start (Boutique, Trade and Seasons used to wait for the first lesson), and the
     // Learn card is gone from the menu: the Lessons shortcut and Campus lead to lessons.
@@ -3241,8 +3244,8 @@ const apiAgents = createRemoteAgents(scene)
         cameraReady = false
       } }) })
       void import('./venues.ts').then((v) => { staged((into) => { streetSpots.push(...v.cityVenues(into, (id) => void enterHome(id, true))) }) })
-      // The Pitch: a promoter's coin booth beside the Conference Centre (scam awareness, practice money only).
-      void import('./pitch.ts').then((p) => { staged((into) => { const b = p.buildPitch(into, { obstacles: world.obstacles, at: { x: 21.8, z: -48.8 }, toast: (t) => ui.toast(t), openCourse: (c) => window.dispatchEvent(new CustomEvent('gd:course', { detail: c })) }); streetSpots.push(b.spot); pitchTick = b.tick }) })
+      // The Pitch: a promoter's coin booth beside Meme Gallery (scam awareness, practice money only).
+      void import('./pitch.ts').then((p) => { staged((into) => { const b = p.buildPitch(into, { obstacles: world.obstacles, at: { x: 48, z: -12.3 }, toast: (t) => ui.toast(t), openCourse: (c) => window.dispatchEvent(new CustomEvent('gd:course', { detail: c })) }); streetSpots.push(b.spot); pitchTick = b.tick }) })
       // Each city station's stop at the city's edge, by its sign and ticket machine: buy the ticket here and the
       // stairs take you up onto the train (the platforms stand past the edge, where nobody can walk).
       for (const st of m.STATIONS) if (st.id !== 'park' && st.id !== 'airport') streetSpots.push({ id: `metro-${st.id}`, x: st.street[0] + 0.6, z: st.street[1], r: 3.4, title: `${st.title} station · Grind Metro`, body: 'Buy a $2 ticket at the machine and the stairs take you up onto the train. Trains go round the city and out to Grind Park every few minutes.', enter: 'Buy a ticket & board · $2', use: () => boardMetro(st.id) })

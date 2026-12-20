@@ -26,6 +26,6 @@ export function nextStep(): Step {
   const duty = job.duties.find((d) => !done.includes(d.id))
   if (duty) return { text: `Today: ${duty.text}`, sub: `${job.title} · ${duty.place} · pays in-game $`, go: `place:${duty.place}` }
   const course = mission
-  if (course) return { text: `Next lesson: ${SKILL_META[course].title}`, sub: `Adds a certificate to your CV · +$${COURSE_CASH}`, go: `course:${course}` }
+  if (course) return { text: `Next lesson: ${SKILL_META[course].title}`, sub: `Adds to your CV · +$${COURSE_CASH}`, go: `course:${course}` }
   return { text: 'Climb the weekly challenges', sub: 'Each weekly challenge pays +$50 in-game', go: 'career:weekly' }
 }

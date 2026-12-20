@@ -1,5 +1,5 @@
 // Skill Passport (Career > Passport): every course the player has passed, shown as a gold stamp grouped by World,
-// each with its certificate one tap away. Read only from this device's save (skills and the activity log), so the
+// each with its lesson one tap away. Read only from this device's save (skills and the activity log), so the
 // save format is unchanged. No wallet, no chain, nothing to sign: the old NEAR testnet passport is gone.
 // The Solana page carries the live SOL price from CoinGecko (the existing /api/track?op=cg-coin route, key kept on
 // the server) and the player's practice tokens from the Solana desk, which already reads Solana mainnet.
@@ -39,7 +39,7 @@ function stamp(id: SkillId): HTMLElement {
   const at = passedAt(id)
   const words = el('div', '', 'sp-stamp-words')
   words.append(el('strong', SKILL_META[id].title), el('small', at ? `✓ ${day(at)}` : '✓'))
-  card.append(el('span', '✦', 'sp-seal'), words, btn('Certificate', () => { void import('./certs.ts').then((m) => m.openCertificate(id)) }, 'cr-chip'))
+  card.append(el('span', '✦', 'sp-seal'), words, btn('Review lesson', () => window.dispatchEvent(new CustomEvent('gd:course', { detail: id })), 'cr-chip'))
   return card
 }
 

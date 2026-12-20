@@ -1,3 +1,4 @@
+import { sectionCredential, missingSectionLessons } from '../src/campusSections.js'
 // Certificate mint vouchers (Base EIP-712). Underscore = not a Vercel function.
 // The server signs only for the signed-in player's own username, a course their synced save shows
 // passed, and canonical fields it rebuilds itself (title from the course list, name from the save).
@@ -15,17 +16,20 @@ type Save = { name?: unknown; xp?: unknown; skills?: Record<string, { passed?: b
 /** Rebuilds the certificate from server-side facts. Returns an error string when it must not be issued or signed.
  *  `clientId` (optional) is only a hint for the first-issue time when the save has no pass time logged. */
 export function canonicalCert(save: Save | null | undefined, username: string, course: string, clientId = '', now = Date.now()): { ok: true; id: string; data: CertData } | { ok: false; error: string } {
-  const title = CERT_COURSES[course]
+  const section = sectionCredential(course)
+  const title = section?.title ?? CERT_COURSES[course]
   if (!title) return { ok: false, error: 'unknown course' }
-  if (!save?.skills?.[course]?.passed) return { ok: false, error: 'course not passed in your synced progress' }
+  if (section && missingSectionLessons(course, save?.skills)?.length) return {ok:false,error:'finish every required lesson and the final check first'}
+  if (!section && !save?.skills?.[course]?.passed) return { ok: false, error: 'course not passed in your synced progress' }
   const client = clientId ? decodeCertId(clientId) : null
   if (clientId && (!client || client.c !== course || client.u.toLowerCase() !== username.toLowerCase())) return { ok: false, error: 'certificate does not match your account' }
   // Prefer the pass time in the save's activity log; else the device's first-issue time (must be sane).
-  const logged = (save.activities ?? []).find((a) => isCoursePassLabel(course, title, a?.label))
-  let at = Number(logged?.at)
+  const logged = (save?.activities ?? []).find((a) => isCoursePassLabel(course, title, a?.label))
+  const sectionTimes = section?.required.map(id => Number((save?.activities ?? []).find(a => isCoursePassLabel(id, CERT_COURSES[id]!, a?.label))?.at)).filter(Number.isFinite) ?? []
+  let at = sectionTimes.length ? Math.max(...sectionTimes) : Number(logged?.at)
   if (!Number.isFinite(at) || at < EARLIEST || at > now + 300_000) at = Number(client?.at)
   if (!Number.isFinite(at) || at < EARLIEST || at > now + 300_000) at = now
-  const data: CertData = { n: certField(save.name, 40) || username, u: username.toLowerCase(), c: course, t: title, at: Math.floor(at) }
+  const data: CertData = { n: certField(save?.name, 40) || username, u: username.toLowerCase(), c: course, t: title, at: Math.floor(at) }
   const id = encodeCertId(data)
   return { ok: true, id, data: decodeCertId(id)! }
 }

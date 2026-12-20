@@ -802,6 +802,16 @@ export function readCafe(): { message: string; rankedUp?: RankId; already: boole
   return { already: false, rankedUp, message: 'Board read. News is not a signal to trade. Daily quest done.' }
 }
 
+export function recordMemeShare(): boolean {
+  const day = today()
+  if (save.dailies.day === day && save.dailies.bounty) return false
+  markDaily(save, day, 'bounty')
+  log('social', 'Prepared a meme to share', 'Meme Gallery templates')
+  persist()
+  emit()
+  return true
+}
+
 export function postBounty(text: string): { message: string; rankedUp?: RankId; already: boolean } {
   const body = text.replace(/\s+/g, ' ').trim()
   if (body.length < 20) return { already: false, message: 'Give it at least 20 characters. A bounty is a sentence, not a ticker.' }
@@ -823,7 +833,7 @@ export function pledge(projectName: string): { message: string; rankedUp?: RankI
   const day = today()
   if (save.dailies.climate) return { already: true, message: 'One pledge a day. Come back tomorrow.' }
   if (save.ledger < CLIMATE_USD) {
-    return { already: false, message: `A practice pledge costs ${money(CLIMATE_USD)} of in-game cash. Pass a Campus mission or post a bounty to earn some.` }
+    return { already: false, message: `A practice pledge costs ${money(CLIMATE_USD)} of in-game cash. Pass a Campus mission to earn some.` }
   }
   const bonus = markDaily(save, day, 'climate')
   save.ledger = cents(save.ledger - CLIMATE_USD)

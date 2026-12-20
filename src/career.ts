@@ -50,7 +50,7 @@ function kindOf(kind: string, label: string): { k: TaskKind; course?: SkillId } 
   if (kind === 'skill' && label.startsWith('Passed ')) { const id = SKILL_ORDER.find((s) => isCoursePassLabel(s, SKILL_META[s].title, label)); return { k: 'course', course: id } }
   if (kind === 'trade') return { k: 'trade' }
   if (label.startsWith('Joined ') || label.startsWith('Sat through the campus talk')) return { k: 'conference' }
-  if (label === 'Posted a bounty') return { k: 'bounty' }
+  if (label === 'Posted a bounty' || label === 'Prepared a meme to share') return { k: 'bounty' }
   if (BOARD_LABELS.includes(label)) return { k: 'cafe' }
   if (label.startsWith('Gym ')) return { k: 'gym' }
   if (label.startsWith('Pledged to')) return { k: 'pledge' }
@@ -212,7 +212,7 @@ export function renderCareer(root: HTMLElement, go: (to: string) => void, onPins
   if (['courses', 'paths', 'overview'].includes(tab)) body.append(selling())
   if (tab === 'courses') {
     const passed = PATH_LESSONS.filter((id) => s.skills[id]?.passed).length
-    body.append(el('h3', 'Courses on Campus'), bar('Courses passed', passed, PATH_LESSONS.length), el('p', 'Each pass adds a certificate to your CV.', 'cc-muted'),
+    body.append(el('h3', 'Courses on Campus'), bar('Courses passed', passed, PATH_LESSONS.length), el('p', 'Each pass adds to your CV. Finish a section to earn its certificate.', 'cc-muted'),
       btn('Visit Campus', () => go('place:Campus')))
     const firstOpen = nextMission()
     // Each World folds into a dropdown: its name, reward and progress on one line, the lessons inside. The World

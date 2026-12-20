@@ -452,7 +452,14 @@ function measure(t: Template): Fit | null {
 /** Build the jewellery for `e` on a person (rest pose) and hang each piece on the bone that carries it. */
 const hoodFabric = new THREE.MeshStandardMaterial({ color: 0x292f42, roughness: 0.95 })
 const hoodRoll = new THREE.TorusGeometry(0.104, 0.028, 8, 24)
-const hoodBack = new THREE.SphereGeometry(0.13, 16, 10)
+const hoodBack = new THREE.SphereGeometry(0.13, 22, 14)
+const hoodPos = hoodBack.attributes.position!
+for (let i = 0; i < hoodPos.count; i++) {
+  const y = hoodPos.getY(i), x = hoodPos.getX(i), z = hoodPos.getZ(i)
+  const lower = Math.max(0, -y / .13)
+  hoodPos.setXYZ(i, x * (1.15 - .36 * lower), y * (1.04 + .3 * lower), z * (0.85 + .10 * Math.cos(20*x)) - .025 * lower)
+}
+hoodBack.computeVertexNormals()
 const hoodCord = new THREE.CylinderGeometry(0.003, 0.003, 0.115, 6)
 
 const officialHoodFabric = new THREE.MeshStandardMaterial({ color: 0xf4f3eb, roughness: 0.94 })
@@ -506,10 +513,10 @@ function jewels(person: THREE.Object3D, t: Template, e: Extras): THREE.Object3D[
     const roll = new THREE.Mesh(hoodRoll, fabric)
     roll.rotation.x = Math.PI / 2 + 0.18
     roll.position.z = 0.042
-    roll.scale.y = 0.85
+    roll.scale.set(1.1, 0.78, 0.74)
     const back = new THREE.Mesh(hoodBack, fabric)
-    back.scale.set(1.02, 0.84, 0.42)
-    back.position.set(0, -0.069, -0.049)
+    back.scale.set(1.1, 0.93, 0.46)
+    back.position.set(0, -0.089, -0.036)
     hood.add(roll, back)
     hang('Bip01_Spine2', hood, fit.nape)
     const brand = e.officialHood ? hoodBrandMark() : null

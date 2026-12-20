@@ -691,3 +691,6 @@ The 3D city pairs the existing online-count button with a single Lessons shortcu
 After entering the city, players can find active time for today, this week (Monday–Sunday), and all time in Settings or Career → Passport. The counters start on this browser; they are not historical account-wide analytics. Foreground interaction and visible, progressing lesson playback count. Backgrounding, sleep and two minutes of inactivity pause the clock. Guest and signed-in saves have separate totals.
 
 Career → Passport or Profile → My cards can generate “How my day went in Grind District,” an on-demand 1080×1350 picture. Only measured play, registered lessons and completed practice appear. Optional purchase and interaction counts never include amounts, account names, contacts or message content. Preview it before using the system share sheet or saving the picture for another app; nothing is posted automatically. Clearing this browser or resetting that save clears its record.
+
+### Meme Gallery
+The former Influencer Row civic site is a walk-in, glass-fronted exhibit with city residents and OG meme-coin displays. The Project Booth (The Pitch) is next to it, not a prerequisite. Daily quests use **Post a meme** and open ready-made templates from anywhere; visiting the gallery is optional. Meme history distinguishes the internet original from the assets inspired by it.

@@ -1,3 +1,4 @@
+import { buildMemeGallery } from './memeGalleryWorld.ts'
 import { ESTATE_ZONES } from './estate.ts'
 import { HOUSES, type HouseId } from './houses.ts'
 import type { Graphics, PanelId, Season, TimeOfDay } from './logic.ts'
@@ -78,14 +79,14 @@ export function districtName(x: number, z: number): string {
   if (x > 30 && z > 14 && z < 54) return 'The houses'
   if (Math.hypot(x, z + 48) < 24) return 'Campus'
   if (Math.hypot(x + 48, z) < 22) return 'Trading floor'
-  if (Math.hypot(x - 48, z) < 22) return 'Influencer row'
+  if (Math.hypot(x - 48, z) < 22) return 'Meme Gallery'
   if (Math.hypot(x, z - 48) < 22) return 'Mempool'
   if (x > MASJID.x0 && x < MASJID.x1 && z > MASJID.z0 && z < MASJID.z1) return FAITH_PLACES ? 'The Masjid' : SHOW_BUILDERS_HUB_BUILDING ? 'Builders Hub' : 'The streets'
   if (!SHOW_OLD_ATLAS && inGallery(x, z)) return 'Chain Gallery'
   if (Math.hypot(x + 40, z - 40) < 14) return 'The basin'
   if (z < -16 && Math.abs(x) < 8) return 'Campus'
   if (x < -16 && Math.abs(z) < 8) return 'Trading floor'
-  if (x > 16 && Math.abs(z) < 8) return 'Influencer row'
+  if (x > 16 && Math.abs(z) < 8) return 'Meme Gallery'
   if (z > 16 && Math.abs(x) < 8) return 'Mempool'
   if (Math.hypot(x, z) < 16) return 'The Plaza'
   return 'The streets'
@@ -369,7 +370,7 @@ export function createWorld(options: {
   spot('north-arch', 0, -13.4, 2.5, 'Campus road', 'Road north to the learning hall, where courses build your CV.')
   spot('south-arch', 0, 13.4, 2.5, 'Mempool road', 'Road south to Mempool, the fast-moving meme desk.')
   spot('west-arch', -13.4, 0, 2.5, 'Trading road', 'Road west to the trading floor.')
-  spot('east-arch', 13.4, 0, 2.5, 'Row road', 'Road east to Influencer Row, where you can post bounties.')
+  spot('east-arch', 13.4, 0, 2.5, 'Row road', 'Road east to the Meme Gallery.')
 
   // Buildings come from the architecture kit (architecture.ts): tiled facades, podium shopfronts, parapets with
   // edge lighting and small fascia signs, merged per material across the city. Footprints and doors are unchanged.
@@ -466,8 +467,9 @@ export function createWorld(options: {
 
   const floor = addBuilding({ x: -48, z: 0, w: 12, d: 16, h: 6, door: 'px', title: 'Trade', subtitle: 'spot book', seed: 11, style: 'glass', mint: true, floors: 3 })
   spot('trade', floor.x, floor.z, 2.6, 'Trading floor', 'Buy and sell coins and tokens with in-game cash and practise sizing your trades.', 'trade', 'Open the book')
-  const row = addBuilding({ x: 48, z: 0, w: 12, d: 16, h: 6, door: 'nx', title: 'Bounty', subtitle: 'post', seed: 13, style: 'civic', mint: true, floors: 3 })
-  spot('bounty', row.x, row.z, 2.6, 'Influencer row', 'Post a bounty to earn in-game cash and add it to your portfolio.', 'bounty', 'Post a bounty')
+  const memeExhibits = buildMemeGallery(scene, obstacles)
+  spot('meme-gallery', 42.7, 0, 1.6, 'Meme Gallery', 'Walk in to see where internet memes and the tokens they inspired came from.', undefined, 'Browse meme history')
+  for (const item of memeExhibits) spot('meme-exhibit-' + item.id, item.x, item.z, 1.2, item.ticker + ' exhibit', item.caption, undefined, 'Read the story')
   const trench = addBuilding({ x: 0, z: 48, w: 16, d: 11, h: 4.8, door: 'nz', title: 'Mempool', subtitle: 'meme desk', seed: 18, style: 'brick', mint: true, floors: 2 })
   spot('trench', trench.x, trench.z, 2.6, 'Mempool', 'Trade the volatile MEME coin. Big swings, high risk.', 'trench', 'Open the meme book')
 
@@ -1091,7 +1093,7 @@ export function createWorld(options: {
   addGlow(-40, 1.2, 40, 0xbfe6ff, 6)
   addGlow(hall.x, 2.2, hall.z, 0xffe2b8, 8)
   addGlow(floor.x, 2.2, floor.z, 0x9fd4ff, 8)
-  addGlow(row.x, 2.2, row.z, 0xffb089, 8)
+  addGlow(48, 2.2, 0, 0xffb089, 8)
   addGlow(trench.x, 2.2, trench.z, 0xff8fbf, 7)
 
   const moon = new THREE.Mesh(new THREE.SphereGeometry(2.2, 20, 14), new THREE.MeshBasicMaterial({ color: 0xd7efe4, toneMapped: false }))

@@ -4,7 +4,8 @@ import { lessonStreak, welcomeBack } from './lessonStreak.ts'
 import { COURSES } from './courses.ts'
 import { getSave } from './state.ts'
 import { RANKS, SKILL_META, type SkillId } from './logic.ts'
-import { openCertificate } from './certs.ts'
+import { openSectionCertificate } from './sectionCertificate.ts'
+import { sectionCredentials, missingSectionLessons } from './campusSections.ts'
 import { courseArt } from './courseArt.ts'
 import { PATH_LESSONS, WORLDS, worldOpen, worldDone, lockReason, worldLockText, nextMission, badges, scamShield } from './worlds.ts'
 import { EARNING_MAP, EARNING_WARNING } from './worldCourses.ts'
@@ -59,7 +60,7 @@ export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () =>
     const key = h('button', 'lx-continue marketing-link')
     key.type = 'button'
     key.append(h('small', '', 'Life skills · Open anytime'), h('b', '', 'Marketing & Selling'),
-      h('span', '', passed('marketing') ? '✓ On your CV · Review clips' : '14 clips · 5 min · Earn a certificate'))
+      h('span', '', passed('marketing') ? '✓ On your CV · Review clips' : '14 clips · 5 min · Adds to your CV'))
     key.onclick = () => onCourse('marketing')
     return key
   }
@@ -78,7 +79,7 @@ export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () =>
     card.type = 'button'
     const title = SKILL_META[nextCourse.id].title
     const label = h('span', 'lx-feature-copy')
-    label.append(h('small', '', done ? 'Next certificate' : 'First certificate'),
+    label.append(h('small', '', done ? 'Next lesson' : 'First lesson'),
       h('b', '', title), h('span', 'lx-time', nextCourse.minutes + ' · ' + nextCourse.questions.length + ' decisions'),
       h('span', 'lx-start', 'Start lesson'))
     card.append(label, courseArt(nextCourse.id, 'lx-medallion'))
@@ -166,11 +167,11 @@ export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () =>
   // Certificates gallery
   root.append(h('p', 'lx-sub', 'Certificates'))
   const gal = h('div', 'lx-certs')
-  const got = COURSES.filter((c) => passed(c.id))
-  if (!got.length) gal.append(h('p', 'muted', 'Your first certificate lands here, and on your CV, the moment you pass a lesson.'))
+  const got = sectionCredentials.filter((c) => missingSectionLessons(c.id, s.skills)?.length === 0)
+  if (!got.length) gal.append(h('p', 'muted', 'Complete every required lesson and the final check, if there is one, to earn a section certificate. Each passed lesson still adds to your CV.'))
   for (const c of got) {
-    const card = h('button', 'lx-cert'); card.append(h('small', '', 'Certificate'), h('b', '', SKILL_META[c.id].title))
-    card.onclick = () => void openCertificate(c.id)
+    const card = h('button', 'lx-cert'); card.type = 'button'; card.append(h('small', '', 'Section certificate'), h('b', '', c.title))
+    card.onclick = () => void openSectionCertificate(c.id)
     gal.append(card)
   }
   root.append(gal)

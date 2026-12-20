@@ -64,6 +64,8 @@ export const CITIZENS: CitizenSpec[] = [
   { rank: 'Crab', body: 'player', tint: 0x1a4cff, luxury: false, mask: 'ape', drone: 'halo', speed: 0, points: [{ x: -12, z: 6 }] },
   { rank: 'Whale', body: 'zuri', tint: 0xf0d7b0, luxury: true, mask: 'azuki', drone: 'halo', speed: 0, points: [{ x: 6, z: -12 }] },
   { rank: 'Shrimp', body: 'player', tint: 0xff6f61, luxury: false, mask: 'none', drone: 'scout', speed: 0, points: [{ x: -4, z: 12 }] },
+  { rank: 'Fish', body: 'zuri', tint: 0x3f6b5a, luxury: false, mask: 'none', drone: 'none', speed: 0.48, pause: true, stay: true, points: [{x:46,z:-3},{x:47.6,z:-5.5},{x:45.1,z:-4.3}] },
+  { rank: 'Crab', body: 'player', tint: 0xdca16d, luxury: false, mask: 'none', drone: 'none', speed: 0.52, pause: true, stay: true, points: [{x:46,z:3},{x:47.5,z:5.4},{x:45.2,z:5.1}] },
   // Chain Gallery (galleryPlan.ts): a guide by the doorway and visitors strolling the lobby and the ring. They stay inside.
   { rank: 'Fish', body: 'zuri', tint: 0x3f6b5a, luxury: false, mask: 'none', drone: 'none', speed: 0.5, pause: true, stay: true, points: [gp(-3, -10.5), gp(2, -11.1), gp(4, -9.1), gp(-4, -8.5)] },
   { rank: 'Crab', body: 'zuri', tint: 0xf0d7b0, luxury: false, mask: 'none', drone: 'none', speed: 0.55, pause: true, stay: true, points: [gp(6, -11.2), gp(7.5, -8.3), gp(-6.5, -9.7), gp(-7, -11.7)] },

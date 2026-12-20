@@ -6,7 +6,8 @@ import { getSave, isAccountBound } from './state.ts'
 import { getCareer, jobLevel } from './career.ts'
 import { JOBS, JOB_LEVELS, TRACKS } from './careerData.ts'
 import { courseById } from './courses.ts'
-import { WORLDS, worldDone, type World } from './worlds.ts'
+import { WORLDS, type World } from './worlds.ts'
+import { missingSectionLessons } from './campusSections.ts'
 import './cvProof.css'
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e }
@@ -18,10 +19,10 @@ const progressFor = (world: World, passed: Set<SkillId>) => {
   const required = [...world.missions, ...(world.boss ? [world.boss] : [])]
   const requiredPassed = required.filter((id) => passed.has(id))
   const optionalPassed = (world.extra?.missions ?? []).filter((id) => passed.has(id))
-  return { world, complete: worldDone(world.n), requiredCount: required.length, requiredPassed, optionalPassed, evidence: [...requiredPassed, ...optionalPassed] }
+  return { world, complete: requiredPassed.length === required.length, requiredCount: required.length, requiredPassed, optionalPassed, evidence: [...requiredPassed, ...optionalPassed] }
 }
 
-export function renderCvPaper(openCertificate?: (id: SkillId) => void): HTMLElement {
+export function renderCvPaper(openCertificate?: (id: SkillId) => void, openSection?: (id: string) => void): HTMLElement {
   const s = getSave(), c = getCareer(), bound = isAccountBound()
   const passed = SKILL_ORDER.filter((id) => s.skills[id]?.passed)
   const passedSet = new Set(passed)
@@ -70,6 +71,10 @@ export function renderCvPaper(openCertificate?: (id: SkillId) => void): HTMLElem
     for (const { world } of topicDone) {
       const row = el('li')
       row.append(el('strong', '', world.title))
+      const id = 'section-' + world.n
+      if (openSection && !missingSectionLessons(id,s.skills)?.length) {
+        const crt = el('button','cv-evidence-open','Section certificate'); crt.type='button'; crt.onclick=()=>openSection(id); row.append(crt)
+      }
       if (world.badge) row.append(el('span', 'cv-topic-note', world.badge + ' badge'))
       list.append(row)
     }

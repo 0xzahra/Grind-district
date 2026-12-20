@@ -14,7 +14,7 @@ export const GUIDE: GuideStop[] = [
   { title: 'Grind Bank', where: 'West', text: 'How crypto institutions keep your coins, spot crypto ETFs to practise with, and halal savings.' },
   { title: 'Supper Club', where: 'West', text: 'Dinner with friends at tables for four.' },
   { title: 'Trading floor', where: 'West', text: 'Practice book for coins and tokens. Size the clip. A red close can still count if the plan was sized.' },
-  { title: 'Influencer row', where: 'East', text: 'Post a bounty. Practice pay and a portfolio line. One post a day.' },
+  { title: 'Meme Gallery', where: 'East', text: 'Explore meme history and share a ready-made city meme.' },
   { title: 'Mempool', where: 'South', text: 'Practice MEME book. Attention can leave. Rank does not follow it.' },
   { title: 'Boutique', where: 'Menu, or the Atelier in Grind Mall', text: 'Bodies, outfits, jewellery and makeup. Everyday clothes are free.' },
   { title: 'Gadgets', where: 'Southwest of the plaza', text: 'Phones, laptops, accessories and drones. The nearby auto dealership sells cars and jets.' },

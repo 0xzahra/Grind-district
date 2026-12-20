@@ -1,12 +1,13 @@
+import { recordMemeShare } from './state.ts'
 import './memeTemplates.css'
 import { cityMemes, makeCityMeme, type CityMeme } from './memeTemplateCollection.ts'
 
 const GAME = 'https://www.grinddistrict.app/'
 const ORIGINAL: CityMeme[] = [
-  { id: 'one-lesson', category: 'Campus', title: 'One lesson', joke: 'You said “one lesson.” Anyway, meet my graduating class.', caption: 'One quick Campus lesson, I said. Now I’m in the class photo.' },
-  { id: 'paper-hands', category: 'Chart Lab', title: 'Emotional support candle', joke: '“I don’t get attached to a trade.” Me, replaying the same candle for emotional closure.', caption: 'Bar Replay is cheaper than texting the trade back.' },
-  { id: 'touch-grass', category: 'City Life', title: 'Touch grass', joke: '“Close the chart. Go touch grass.” Me: closes Chart Lab, takes one lap around the plaza.', caption: 'Technically, I did go outside.' },
-  { id: 'urgent-dm', category: 'Wallet Safety', title: 'The urgent DM', joke: '“Quick, verify your wallet.” Me, after one Campus lesson: Quick, verify this block button.', caption: 'First Campus lesson paid for itself. It was free, but still.' },
+  { id: 'one-lesson', category: 'Campus', title: 'One lesson', frames: [['class','“Just checking the link.” Me 20 minutes later: when’s the alumni meetup?']], format: 'POV', joke: 'Just checking the link. When’s the alumni meetup?', caption: 'Opened a browser tab. Somehow joined the alumni group chat.' },
+  { id: 'paper-hands', category: 'Chart Lab', title: 'Emotional support candle', frames: [['zahra','Zahra: a doji means indecision.'],['chart','Me: finally, a candle that represents me.']], format: 'TOO REAL', joke: 'A doji means indecision. Finally, a candle that represents me.', caption: 'The chart read me back.' },
+  { id: 'touch-grass', category: 'City Life', title: 'Touch grass', frames: [['walk','Friend: Go outside.'],['plaza','Me: opens a second browser tab to touch grass.']], format: 'TECHNICALLY CORRECT', joke: 'Goes outside in another browser tab.', caption: 'Look, the grass was right there.' },
+  { id: 'urgent-dm', category: 'Wallet Safety', title: 'The urgent DM', frames: [['wallet','“Wallet support”: can you share those 12 words?'],['zahra','Me: no. You can have that one, though.']], format: 'INBOX THEATRE', joke: 'Can you share those 12 words? No. You can have that one, though.', caption: 'The fastest ticket I’ve ever closed.' },
 ]
 export const GD_MEMES: readonly CityMeme[] = [...ORIGINAL, ...cityMemes]
 
@@ -47,7 +48,7 @@ export function memeTemplates(standalone = false): HTMLElement {
   toggle.append(summary, content)
   if (standalone) { host.classList.add('gd-meme-standalone'); host.append(content) }
   else host.append(toggle)
-  content.append(el('p', 'gd-meme-note', 'Pick a ready-made card and share it with its caption. No editor needed.'), filters, gallery)
+  content.append(el('p', 'gd-meme-note', 'Pick one you’d actually send to the group chat. Share it or download it to finish today’s quest.'), filters, gallery)
   let built = false
   const fill = () => {
     if ((!standalone && !toggle.open) || built) return
@@ -73,6 +74,7 @@ export function memeTemplates(standalone = false): HTMLElement {
       share.hidden = !(typeof navigator.canShare === 'function' && typeof navigator.share === 'function')
       const copy = el('button', 'gd-meme-link', 'Copy caption')
       copy.type = 'button'
+      const finishQuest = () => recordMemeShare() ? ' · Daily quest done' : ''
       const loadImage = async () => {
         if (meme.frames) return new File([await makeCityMeme(meme)], 'grind-district-' + meme.id + '.jpg', { type: 'image/jpeg' })
         const response = await fetch(pic(meme.id))
@@ -114,7 +116,7 @@ export function memeTemplates(standalone = false): HTMLElement {
         try {
           if (!navigator.canShare(data)) { status.textContent = 'Use Download and Copy caption to post the meme from this browser.'; return }
           await navigator.share(data)
-          status.textContent = 'Share sheet opened for ' + meme.title + '.'
+          status.textContent = 'Shared ' + meme.title + '.' + finishQuest()
         } catch (error) {
           if (!(error instanceof DOMException && error.name === 'AbortError'))
             status.textContent = 'Use Download and Copy caption if your share app doesn’t accept pictures.'
@@ -135,11 +137,12 @@ export function memeTemplates(standalone = false): HTMLElement {
             const f = await prepare(), url = URL.createObjectURL(f)
             const a = el('a'); a.href = url; a.download = f.name; document.body.append(a); a.click(); a.remove()
             window.setTimeout(() => URL.revokeObjectURL(url), 60_000)
-            status.textContent = 'Download started.'
+            status.textContent = 'Download started.' + finishQuest()
           } catch { status.textContent = 'Could not make the image. Try again.' }
           finally { save.disabled = false }
         }
       }
+      else save.addEventListener('click', () => { status.textContent = 'Download started.' + finishQuest() })
       actions.append(share, save, copy)
       item.append(img, el('span', 'gd-meme-category', meme.category), el('strong', '', meme.title), el('p', '', meme.caption), actions, status, manualCopy)
       gallery.append(item); cards.push({ tag: meme.category, node: item })

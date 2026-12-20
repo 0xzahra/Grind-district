@@ -5,16 +5,8 @@
 import { getSave } from './state.ts'
 import { SKILL_ORDER, type SkillId } from './logic.ts'
 
-export type World = { n: number; title: string; badge: string; reward: string; unlocks: string; missions: SkillId[]; boss?: SkillId; extra?: { title: string; missions: SkillId[]; needsShield?: boolean } }
-
-export const WORLDS: World[] = [
-  { n: 1, title: 'The Internet', badge: '', reward: '+$50 in-game balance', unlocks: 'Opens Scams on Campus', missions: ['internet', 'money', 'webEras'] },
-  { n: 2, title: 'The Scam That Taught Me', badge: 'Scam Shield', reward: 'Scam Shield badge', unlocks: 'Unlocks Wallet missions', missions: ['redFlags', 'p2pSharks', 'scams'], boss: 'w2Boss', extra: { title: 'Wallet missions', missions: ['wallets', 'custody', 'explorer', 'solCheck', 'records'], needsShield: true } },
-  { n: 3, title: 'Blockchain Basics', badge: 'Chain Builder', reward: 'Chain Builder badge', unlocks: 'Opens Layers and Uses', missions: ['chainBlocks', 'chainTraits', 'chainTypes', 'chainHistory'], boss: 'trilemma' },
-  { n: 4, title: 'Layers and Uses', badge: "Builder's Eye", reward: "Builder's Eye badge", unlocks: 'Opens The Earning Map', missions: ['layers', 'apps', 'useCases'], boss: 'w4Boss', extra: { title: 'Deep dives', missions: ['defi', 'liquidity', 'swapFees', 'stockTokens', 'stables', 'nfts', 'daos', 'carbon'] } },
-  { n: 5, title: 'The Earning Map', badge: 'Pathfinder', reward: 'Pathfinder badge', unlocks: 'Unlocks Careers', missions: ['earnWays', 'web2Skill', 'timePaths', 'moneyPaths', 'builderPaths'], boss: 'w5Boss', extra: { title: 'Deep dives', missions: ['community', 'content', 'airdrops', 'staking', 'building', 'agents', 'marketCaps', 'flowRead', 'topDown', 'cycleRisk', 'quantumKeys'] } },
-  { n: 6, title: 'Your Career', badge: '', reward: 'The open city', unlocks: 'Jobs, careers and the Trading floor', missions: ['spot', 'risk', 'memes'] },
-]
+import { WORLDS, type World } from './campusSections.ts'
+export { WORLDS, type World } from './campusSections.ts'
 
 /** The lessons on the Campus path: every course except the old World 1 sorting check, which is off the path. One
  *  count everywhere a player sees "N of M lessons" (Campus, Career, the leaderboard and the needs card). */

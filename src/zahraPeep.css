@@ -33,11 +33,13 @@
    full face and headscarf sit centred inside the round bubble. */
 .gd-peep .gd-peep-pic {
   position: absolute;
-  top: -4%;
-  left: -13%;
+  top: 0;
+  left: 0;
   right: auto;
-  width: 120%;
-  height: auto;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
   max-width: none;
   filter: none;
   pointer-events: none;

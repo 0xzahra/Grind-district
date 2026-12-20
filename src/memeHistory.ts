@@ -1,3 +1,4 @@
+import { memeNetworks } from './memeNetworks.ts'
 import { memeHistoryCaption, memeHistoryFor, memeHistories } from './memeHistoryData.ts'
 import './memeHistory.css'
 import { memeTemplates } from './memeTemplates.ts'
@@ -21,6 +22,21 @@ export function memeHistoryPanel(id: string): HTMLElement | undefined {
   body.append(el('h3', 'mh-heading', story.hook),
     section('The internet meme', story.cultureDate, story.culture))
   if (story.token) body.append(section('The on-chain asset', `${story.tokenDate} · ${story.network}`, story.token))
+  const networks = memeNetworks[story.id]
+  if (networks?.length) {
+    const details = el('details', 'mh-reading'), rows = el('ul', 'mh-chain-list')
+    details.append(el('summary', '', 'Verified networks & addresses'), rows)
+    for (const network of networks) {
+      const row = el('li'), a = el('a', '', network.address ? 'View on explorer ↗' : 'About native DOGE ↗')
+      a.href = network.explorer; a.target = '_blank'; a.rel = 'noopener noreferrer'
+      row.append(el('strong', '', network.chain + ' · ' + network.kind))
+      if (network.address) row.append(el('code', '', network.address))
+      else row.append(el('span', '', 'No token contract on its own blockchain.'))
+      row.append(a); rows.append(row)
+    }
+    details.append(el('p', 'mh-para', 'For reference only. Tick­ers can be copied; this list excludes lookalikes and unverified wrappers.'))
+    body.append(details)
+  }
   if (story.collectible) body.append(section('The physical collectible', 'Separate from the coin', story.collectible))
   const practical = el('p', 'mh-takeaway'); practical.append(el('strong', '', 'What to remember: '), document.createTextNode(story.practical))
   body.append(practical)
@@ -103,7 +119,7 @@ export function memeHistoryLibrary(): HTMLElement {
 
 
 /** Two ways into the city's meme collection. Visiting the hub is always optional. */
-export function memeCollection(openHub: () => void): HTMLElement {
+export function memeCollection(openGallery: () => void, startWithTemplates = false, story?: string): HTMLElement {
   const root = el('section', 'mh-collection')
   const switcher = el('div', 'mh-switcher'); switcher.setAttribute('role', 'group'); switcher.setAttribute('aria-label', 'Meme collections')
   const history = el('button', '', 'Meme history'), templates = el('button', '', 'Templates')
@@ -115,12 +131,16 @@ export function memeCollection(openHub: () => void): HTMLElement {
     history.setAttribute('aria-pressed', String(!showTemplates)); templates.setAttribute('aria-pressed', String(showTemplates))
     if (showTemplates && !built) {
       const optional = el('aside', 'mh-optional')
-      const hub = el('button', '', 'Visit Influencer Row'); hub.type = 'button'; hub.onclick = openHub
-      optional.append(el('p', '', 'No visit needed to share a meme. Want to post on the in-game bounty board instead?'), hub)
+      const hub = el('button', '', 'Visit Meme Gallery'); hub.type = 'button'; hub.onclick = openGallery
+      optional.append(el('p', '', 'See the exhibits in the city, or pick a meme to share right here.'), hub)
       cards.append(optional, memeTemplates(true)); built = true
     }
   }
   templates.onclick = () => choose(true); history.onclick = () => choose(false)
-  switcher.append(history, templates); root.append(switcher, originals, cards); choose(false)
+  switcher.append(history, templates); root.append(switcher, originals, cards); choose(startWithTemplates)
+  if (story && /^[a-z0-9-]+$/.test(story)) requestAnimationFrame(() => {
+    const selected = originals.querySelector<HTMLDetailsElement>(`[data-meme-history="${story}"]`)
+    if (selected) { selected.open = true; selected.scrollIntoView({block: 'nearest'}) }
+  })
   return root
 }
