@@ -1,14 +1,14 @@
 // POST /api/profile?op=cert-voucher (auth already checked by profile.ts). Underscore = not a function.
 // Body: { chain?: 'base', course, certId, to: 0x… }. Certificates are minted on Base mainnet only; any other chain
-// is refused. Signs only when: minting is configured, the course is passed in the player's synced save, the player
-// holds a pass ticket from the server-graded certificate exam (api/_certExam.ts), the wallet is linked to their
-// Privy account and this (username, course) is not already minted.
+// is refused. Signs only when: minting is configured, the course is passed in the player's synced save, the wallet
+// is linked to their Privy account and this (username, course) is not already minted.
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { baseVoucher, signBaseVoucher } from './_certVoucher.js'
 import { baseContract, baseChainId, mintedOnBase } from './_certChain.js'
 import { easLive, easAttestationRequest } from './_certEas.js'
 import { issueCert, rowData } from './_certStore.js'
-import { checkTicket } from './_certExam.js'
+// The separate certificate exam gate is hidden (20 Dec 2026): finishing the course's lessons is enough to mint.
+// api/_certExam.ts and api/_certExamBank.ts stay in the repo so the exam can be brought back later.
 
 type Res = { status(n: number): { json(b: unknown): void } }
 type Body = Record<string, unknown> & { chain?: unknown; course?: unknown; certId?: unknown; to?: unknown; ticket?: unknown }
@@ -32,7 +32,7 @@ export async function certVoucher(body: Body, res: Res, db: SupabaseClient, user
   if (!mine.includes(to.toLowerCase())) return res.status(403).json({ error: 'that wallet is not linked to your account' })
   const already = await mintedOnBase(c.data.u, course).catch(() => null)
   if (already) return res.status(200).json({ already, certId: c.id })
-  if (!checkTicket(username, course, body.ticket).ok) return res.status(403).json({ error: 'pass the short certificate exam first', exam: true })
+  // Exam pass ticket (body.ticket) no longer required: the synced save shows the course passed (checked by issueCert).
   const v = baseVoucher(to as `0x${string}`, c.id, c.data)
   const signature = await signBaseVoucher(key as `0x${string}`, baseChainId(), contract, v)
   // Optional EAS attestation alongside the NFT (off unless CERT_EAS=1 and the schema uid is set); same gate as the mint.

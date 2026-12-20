@@ -146,15 +146,11 @@ export async function openCertificate(course: SkillId, opts: { first?: boolean; 
       share.textContent = 'Share certificate'
       prepareImageShare()
     } else if ('exam' in r && r.exam) {
-      // The share link needs a pass on the short exam graded on the server (taken once per course).
+      // Hidden (20 Dec 2026): the share link no longer asks for the separate certificate exam; offer a plain retry.
       link = ''
-      share.textContent = 'Confirm earlier lesson for a link'
+      share.textContent = 'Retry share link'
       share.title = r.error
-      share.onclick = async () => {
-        const passed = await import('./certMint.ts').then((m) => m.certExam(course)).catch(() => false)
-        share.onclick = onShare
-        if (passed) void fetchServer()
-      }
+      share.onclick = () => void fetchServer()
     } else {
       link = ''
       share.textContent = 'Retry share link'

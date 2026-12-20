@@ -128,9 +128,9 @@ ok(invalid(madeUpHtml) && String(madeUpHtml.body).includes('Invalid certificate'
 ok(invalid(await call({ kind: 'cert', id: 'GD-ZZ00-ZZ00' })), 'unissued serial is invalid')
 ok(invalid(await call({ kind: 'cert', id: madeUp2 })), 'real player + real course but a made-up name is invalid')
 ok(invalid(await call({ kind: 'certpng', id: madeUp })) && invalid(await call({ kind: 'certmeta', id: madeUp })), 'made-up image + metadata are invalid')
-// A save that says passed is not enough: a new record needs a server-graded exam pass.
+// A save that says passed is enough: the separate certificate exam gate is hidden (20 Dec 2026).
 const noPass = await issueCert(memDb, 'did:privy:amina', 'amina', 'spot', '', true)
-ok(!noPass.ok && noPass.status === 403 && noPass.exam === true && tables.certificates.length === 0, 'save says passed but no exam pass: 403, nothing issued')
+ok(noPass.ok && tables.certificates.length === 1, 'save says passed, no separate exam pass needed: issued from the finished lessons')
 ok(await recordExamPass(memDb, 'did:privy:amina', 'amina', 'spot', 4, 4), 'exam pass recorded')
 ok((await hasExamPass(memDb, 'did:privy:amina', 'spot')) === true && (await hasExamPass(memDb, 'did:privy:amina', 'risk')) === false, 'pass lookup is per player and course')
 await recordExamPass(memDb, 'did:privy:amina', 'amina', 'spot', 3, 4)

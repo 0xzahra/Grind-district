@@ -204,7 +204,9 @@ export function renderMint(root: HTMLElement, course: SkillId, certId: string): 
   }
 
   const mint = async (addr: string) => {
-    if (!(await examFirst(() => void mint(addr)))) return
+    // Hidden (20 Dec 2026): no separate certificate exam before minting once the lessons are finished.
+    // examFirst and the exam card (certExam.ts) stay in the code so the step can be brought back later.
+    void examFirst
     set('Preparing your certificate…')
     try {
       const j = await voucher({ chain: 'base', course, certId, to: addr })

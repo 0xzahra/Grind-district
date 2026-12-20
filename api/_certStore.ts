@@ -54,18 +54,16 @@ export async function issueCert(db: SupabaseClient, userId: string, username: st
   const save = prog.data?.save as Save | undefined
   const c = canonicalCert(save as never, u, course, hintId)
   if (!c.ok) return { ok: false, status: 403, error: c.error }
-  // A new record also needs a pass on the server-graded exam (recorded by op=cert-grade).
+  // A new section record needs the authenticated player's graded lesson results (recorded by op=cert-grade).
   if (section) {
     const checks = await db.from('cert_passes').select('course_id').eq('privy_user_id', userId).in('course_id', section.required)
     if (checks.error) return {ok:false,status:503,error:'could not check verified lesson results'}
     const passed = new Set((checks.data ?? []).map(r => r.course_id))
     const missing = section.required.filter(id => !passed.has(id))
     if (missing.length) return {ok:false,status:403,error:'confirm your earlier lesson results before issuing this section certificate',missing}
-  } else {
-    const passed = await hasExamPass(db, userId, course)
-    if (passed === null) return { ok: false, status: 503, error: 'certificates unavailable' }
-    if (!passed) return { ok: false, status: 403, error: 'pass the short certificate exam first', exam: true }
   }
+  // Hidden (20 Dec 2026): an earlier course certificate no longer needs a separate server-graded exam pass once the
+  // synced save shows the course passed (checked by canonicalCert above). hasExamPass stays for bringing it back.
   const tries = Number(save?.skills?.[course]?.tries)
   const ins = await db.from('certificates').upsert(toRow(c.id, c.data, 'issued', userId, Number.isFinite(tries) ? tries : null), { onConflict: 'cert_id', ignoreDuplicates: true })
   // (A parallel first ask may have issued it a moment ago: read back whatever is recorded for this course.)
