@@ -164,8 +164,13 @@ function bar(n: (typeof NEEDS)[number], v: number, big: boolean): HTMLElement {
   return row
 }
 /** The control-centre card: mood and four slim bars. */
-export function paintNeedsCard(card: HTMLElement): void {
+export function paintNeedsCard(card: HTMLElement, compact = false): void {
   const m = mood(), v = needs()
+  if (compact) {
+    card.dataset.mood = m.id
+    card.replaceChildren(el('strong', 'Needs'), el('small', m.label))
+    return
+  }
   const head = el('span', '', 'nd-head')
   head.append(el('strong', m.label), el('small', m.id === 'inspired' ? 'Needs · +3 reputation' : 'Needs · View tips ›'))
   const bars = el('span', '', 'nd-bars')

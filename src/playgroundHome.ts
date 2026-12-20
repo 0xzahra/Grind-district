@@ -1,4 +1,3 @@
-import { web3MetasPanel } from './web3Metas.ts'
 // Standalone Playground home: a clear launcher of practice spaces with short,
 // tap-through practice cards. The old slider lab stays in practiceLab.ts for Campus.
 import { openZahraPeep, setZahraPeepLine } from './zahraPeep.ts'
@@ -272,23 +271,7 @@ export function runPlaygroundHome(start: PlaygroundStart = {}, openExtra?: (spac
       b.onclick = () => s.id === 'wallets' ? openWallets(b) : s.id === 'nft' ? openNft(b) : showSpace(s.id)
       grid.append(b)
     }
-    board.append(head, featured, lessonButton('chart'), node('h3', 'All practice spaces', 'gd-pg-sub'), grid)
-    const metas = button('Web3 Metas', 'gd-pg-action')
-    metas.onclick = () => {
-      const close = button('‹ Back to Playground', 'gd-pg-action')
-      close.onclick = () => {
-        showHome()
-        board.querySelector<HTMLButtonElement>('[data-meta-entry]')?.focus()
-      }
-      const { root, heading } = web3MetasPanel()
-      board.replaceChildren(close, root)
-      board.scrollTop = 0
-      heading.focus({ preventScroll: true })
-      armIdle()
-    }
-    metas.dataset.metaEntry = ''
-    grid.previousElementSibling?.before(metas)
-    board.append(explainer())
+    board.append(head, explainer(), featured, lessonButton('chart'), node('h3', 'All practice spaces', 'gd-pg-sub'), grid)
     board.scrollTop = 0
     say('enter', 'home')
     armIdle()

@@ -83,3 +83,22 @@
     }
   }
 }
+
+@layer cityMentor {
+  /* Same radius as Mentor, rotated down around the joystick centre. */
+  body #city-metas {
+    --metas-radius:calc(var(--gd-stick-size) / 2 + 32px);
+    display:grid!important; place-content:center; justify-items:center; gap:0;
+    position:fixed!important; box-sizing:border-box!important; z-index:30;
+    inset:auto calc(var(--gd-stick-right) + var(--gd-stick-size) / 2 + .84 * var(--metas-radius) - 22px) calc(var(--gd-stick-bottom) + var(--gd-stick-size) / 2 - .54 * var(--metas-radius) - 22px) auto!important;
+    inline-size:44px!important; block-size:44px!important; min-inline-size:44px!important; min-block-size:44px!important;
+    margin:0!important; padding:0!important; border-radius:50%!important;
+    background:var(--city-key-face)!important; color:var(--city-ink)!important;
+    -webkit-text-fill-color:currentColor!important; border:1px solid var(--city-stroke)!important;
+    box-shadow:var(--city-key-edge)!important; pointer-events:auto!important; cursor:pointer;
+    font:750 10px/1.1 'Inter Variable',system-ui,sans-serif!important;
+  }
+  body #city-metas[hidden] {display:none!important}
+  body #city-metas svg {width:17px!important;height:17px!important;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+  body #city-metas:focus-visible {outline:2px solid var(--city-accent)!important;outline-offset:2px}
+}

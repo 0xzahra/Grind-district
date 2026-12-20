@@ -87,7 +87,8 @@ export function web3MetasPanel() {
   root.setAttribute('aria-label', 'Web3 meta timeline')
   const head = el('h3', 'How Web3 trends evolve')
   head.tabIndex = -1
-  root.append(head, el('p', 'Web1, Web2 and Web3 describe broad changes in how people use the web. Blockchains also change as their tools and uses change. A meta is shorter: a story or activity that attracts attention for a while. These examples overlapped. A resemblance is a clue, not a forecast.'))
+  root.append(el('p', 'Grind District · Web3 history', 'meta-kicker'), head,
+    el('p', 'A Web3 meta is a trend people rally around for a while. See what drove each one, what outlasted the hype, and which clues are worth checking next time.'))
   const basis = el('a', 'Read: how the web evolved')
   basis.href = 'https://ethereum.org/web3/'; basis.target = '_blank'; basis.rel = 'noopener noreferrer'
   const timeline = el('div', '', 'meta-timeline')
@@ -107,15 +108,57 @@ export function web3MetasPanel() {
     card.append(title, item, reads); timeline.append(card)
   }
   const exercise = el('section', '', 'meta-exercise')
-  const answer = el('p', 'Pick a clue to compare it with the others.')
+  const answer = el('div', 'Choose two clues, then check your answer.', 'meta-feedback')
   answer.setAttribute('role', 'status')
   const choices = el('div', '', 'meta-choices')
-  for (const x of signals) {
-    const choice = el('button', x.label); choice.type = 'button'
-    choice.onclick = () => { answer.textContent = (x.useful ? 'Useful clue. ' : 'Weak on its own. ') + x.why }
+  const selected = new Set<number>()
+  const check = el('button', 'Check my clues', 'meta-check')
+  check.type = 'button'
+  check.disabled = true
+  const options = signals.map((x, index) => {
+    const choice = el('button', x.label)
+    choice.type = 'button'
+    choice.setAttribute('aria-pressed', 'false')
+    choice.onclick = () => {
+      if (selected.has(index)) selected.delete(index)
+      else if (selected.size < 2) selected.add(index)
+      check.disabled = selected.size !== 2
+      options.forEach((button, i) => {
+        button.setAttribute('aria-pressed', String(selected.has(i)))
+        button.disabled = selected.size === 2 && !selected.has(i)
+      })
+      answer.textContent = selected.size === 2 ? 'Two clues selected. Ready to check.' : selected.size + ' of 2 clues selected.'
+    }
     choices.append(choice)
+    return choice
+  })
+  check.onclick = () => {
+    if (selected.size !== 2) return
+    const picked = [...selected].map(i => signals[i]!)
+    answer.replaceChildren(el('strong', picked.every(x => x.useful) ? 'Two useful clues' : 'Take another look'))
+    for (const x of picked) answer.append(el('span', (x.useful ? 'Useful: ' : 'Weak on its own: ') + x.why))
   }
-  exercise.append(el('h4', 'Test your pattern recognition'), el('p', 'If a new trend appears in a bull or bear market, which clues would you check before deciding it could last?'), choices, answer, el('p', 'Make two explanations for the same evidence, write what would change your mind, and compare one bull period with one bear period. No single calendar tells you what comes next.'))
+  exercise.append(el('h4', 'Spot a trend that could last'), el('p', 'A new trend takes off. Which two clues suggest it could outlast the hype?'),
+    choices, check, answer, el('p', 'Try it with two real examples: one from a rising market and one from a falling market. A pattern gives you something to check, not a forecast.', 'meta-takeaway'))
   root.append(basis, timeline, exercise)
   return { root, heading: head }
+}
+
+export function openWeb3Metas(previous = document.activeElement) {
+  if (document.querySelector('.meta-exhibit[open]')) return
+  const dialog = el('dialog', '', 'meta-exhibit')
+  dialog.setAttribute('aria-label', 'Web3 Metas')
+  const close = el('button', 'Close', 'meta-close')
+  close.type = 'button'
+  close.onclick = () => dialog.close()
+  dialog.addEventListener('keydown', event => event.stopPropagation())
+  dialog.onclose = () => {
+    dialog.remove()
+    if (previous instanceof HTMLElement && previous.isConnected) previous.focus({preventScroll:true})
+  }
+  const {root, heading} = web3MetasPanel()
+  dialog.append(close, root)
+  document.body.append(dialog)
+  dialog.showModal()
+  heading.focus({preventScroll:true})
 }
