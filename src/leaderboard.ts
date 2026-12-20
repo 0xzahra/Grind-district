@@ -18,8 +18,8 @@ window.addEventListener('storage', e => {
 })
 const money = (n: number): string => `$${Math.round(n).toLocaleString('en-US')}`
 
-type Entry = { rank: number; name: string; user?: string; passed: number; verified?: number; me?: boolean }
-type Win = { rank: number; name: string; user?: string; gained: number; me?: boolean }
+type Entry = { rank: number; name: string; user?: string; passed: number; verified?: number; streak?: number; me?: boolean }
+type Win = { rank: number; name: string; user?: string; gained: number; streak?: number; me?: boolean }
 type Board = {
   total: number; players?: number; weekStart: number; weekEnd: number; rewards: number[]; firstPayout: number
   finished: Entry[]; climbing: Entry[]; me: { rank: number; passed: number; finished: boolean } | null
@@ -100,12 +100,15 @@ const tappable = (n: HTMLElement, user: string | undefined, name: string) => {
   n.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openPlayer(user) } }
 }
 
+const streakText = (n: number) => h('small', 'lb-checkin', `${n}-day check-in streak`)
+
 function row(e: Entry, total: number): HTMLElement {
   const li = h('li', `lb-row${e.me ? ' me' : ''}`)
   const bar = h('div', 'lx-bar'); const fill = h('i'); fill.style.width = `${Math.round((e.passed / total) * 100)}%`; bar.append(fill)
   const mid = h('div', 'lb-mid'); const nm = h('b', '', e.me ? `${tag(e)} (you)` : tag(e))
   if (e.verified) { const v = h('span', 'lb-ok', '✓'); v.title = `${e.verified} lesson${e.verified === 1 ? '' : 's'} checked by an exam graded on the server`; nm.append(' ', v) }
   mid.append(nm)
+  if (e.streak) mid.append(streakText(e.streak))
   mid.append(bar)
   li.append(h('span', 'lb-pos', `#${e.rank}`), mid, h('span', 'lb-n', `${e.passed}/${total}`))
   if (e.user) li.append(h('span', 'lb-chev'))
@@ -121,6 +124,7 @@ function podium(list: Win[], rewards: number[], empty: string): HTMLElement {
     const w = list[i]
     const step = h('div', `lb-step s${i + 1}${w ? '' : ' none'}${w?.me ? ' me' : ''}`)
     step.append(h('span', 'lb-medal', MEDAL[i]!), h('b', '', w ? tag(w) : '—'), h('small', '', w ? `${w.gained} lesson${w.gained === 1 ? '' : 's'} this week${w.me ? ' · you' : ''}` : 'open'), h('em', '', money(rewards[i]!)))
+    if (w?.streak) step.insertBefore(streakText(w.streak), step.lastChild)
     if (w) tappable(step, w.user, tag(w))
     box.append(step)
   }
@@ -167,7 +171,7 @@ export function renderLeaderboard(back: HTMLElement): HTMLElement {
     const fin = h('ol', 'lb-list'); if (!b.finished.length) fin.append(h('li', 'muted lb-empty', 'Nobody has passed every lesson yet. The first graduate leads this list.')); for (const e of b.finished) fin.append(row(e, total)); body.append(fin)
     body.append(h('p', 'lb-sub', `On the way · ranked by lessons passed${b.players ? ` · ${b.players.toLocaleString('en-US')} learners` : ''}`))
     const way = h('ol', 'lb-list'); if (!b.climbing.length) way.append(h('li', 'muted lb-empty', 'No one yet.')); for (const e of b.climbing) way.append(row(e, total)); body.append(way)
-    body.append(h('p', 'muted lb-fine', 'Tap a player to open their profile: message them, see their CV, or invite them home. Every signed-in player with a passed lesson is on the board, new players as soon as their progress saves. ✓ marks lessons also passed in the certificate exam, graded on the server.'))
+    body.append(h('p', 'muted lb-fine', 'Tap a player to open their profile: message them, see their CV, or invite them home. A check-in streak counts consecutive daily check-ins, not total days played. Every signed-in player with a passed lesson is on the board, new players as soon as their progress saves. ✓ marks lessons also passed in the certificate exam, graded on the server.'))
   }
   root.addEventListener('reload-board', load)
   void load()

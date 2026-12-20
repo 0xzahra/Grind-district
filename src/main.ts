@@ -1919,7 +1919,7 @@ const apiAgents = createRemoteAgents(scene)
     const t = document.getElementById('cc-learn-title'), sub = document.getElementById('cc-learn-sub')
     const nextId = nextMission()
     if (!passed.length) { learnGo = 'mentor'; if (t) t.textContent = 'Learn at Campus'; if (sub) sub.textContent = translate('How the internet works') }
-    else if (nextId) { learnGo = `course:${nextId}`; if (t) t.textContent = `Next lesson: ${lessonDisplayTitle(nextId)}`; if (sub) sub.textContent = `${passed.length} passed · each one adds a certificate to your CV` }
+    else if (nextId) { learnGo = `course:${nextId}`; if (t) t.textContent = `Next lesson: ${lessonDisplayTitle(nextId)}`; if (sub) sub.textContent = `${passed.length} passed · finish a section to earn its certificate` }
     else { learnGo = 'panel:profile'; if (t) t.textContent = 'Every course passed'; if (sub) sub.textContent = 'Your CV and certificates' }
     // Other city controls remain available before the first lesson.
     for (const id of ['nav-boutique']) { const b = document.getElementById(id); if (b) b.hidden = false }
@@ -1995,6 +1995,7 @@ const apiAgents = createRemoteAgents(scene)
     } catch { /* private mode: the trading floor */ }
     const card = document.createElement('button')
     card.type = 'button'; card.className = 'cc-quick-choice'; card.id = 'cc-featured'
+    card.hidden = true // Keep the route and rotation, but show only For You and Needs in the menu.
     card.dataset.feature = pick.id
     card.dataset.destination = pick.go
     card.setAttribute('aria-label', `Featured: ${pick.title}. ${pick.sub}`)
@@ -2154,8 +2155,16 @@ const apiAgents = createRemoteAgents(scene)
       detail.tabIndex = 0
       const counts = mk('dl', 'sc-detail-counts')
       for (const row of formatStatsRows(st, onlineNow)) {
-        if (row.kind === 'row') counts.append(mk('dt', '', row.label), mk('dd', '', row.value))
-        if (row.kind === 'note' && st) detail.append(mk('p', 'sc-detail-note', row.label))
+        if (row.kind === 'row') {
+          const pair = mk('div', 'sc-count-row')
+          pair.append(mk('dt', '', row.label), mk('dd', '', row.value))
+          counts.append(pair)
+        }
+        if (row.kind === 'note') {
+          const notes = mk('details', 'sc-detail-notes')
+          notes.append(mk('summary', '', 'How these numbers are counted'), mk('p', 'sc-detail-note', row.label))
+          detail.append(notes)
+        }
       }
       detail.prepend(counts)
       nodes.push(detail)

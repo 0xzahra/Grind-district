@@ -1,7 +1,22 @@
-/* City stats drill-down is a native part of the overlay, not a new browser tab. */
-html body #online-card button.sc-dashboard { padding: 0 5px; box-shadow: none; border: 0; background: none; border-radius: 4px; cursor: pointer; }
-#online-card .sc-detail { width: 100%; max-height: min(390px, 48dvh); overflow: auto; overscroll-behavior: contain; padding: 0 6px; }
-#online-card .sc-detail-counts { display: grid; grid-template-columns: minmax(0, 1fr) auto; margin: 0; }
-#online-card .sc-detail-counts > * { margin: 0; padding: 8px 4px; border-bottom: 1px solid currentColor; font-size: .82rem; }
-#online-card .sc-detail-counts dd { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
-#online-card .sc-detail-note { font-size: .75rem; line-height: 1.45; margin: 12px 0 6px; }
+/* Dashboard rows stay together. The explanatory copy must never sit beside the numbers. */
+html body #online-card .sc-detail {
+  box-sizing:border-box; display:block; width:100%; min-width:0; max-height:min(430px,58dvh);
+  overflow:auto; overscroll-behavior:contain; padding:0 4px;
+}
+html body #online-card .sc-detail-counts {display:block;width:100%;min-width:0;margin:0;}
+html body #online-card .sc-detail-counts .sc-count-row {
+  display:grid; grid-template-columns:minmax(0,1fr) fit-content(46%); gap:10px; align-items:baseline;
+  padding:9px 4px;border-bottom:1px solid var(--city-stroke,#89998b61);font-size:.82rem;line-height:1.35;
+}
+html body #online-card .sc-count-row :is(dt,dd) {margin:0;min-width:0;overflow-wrap:anywhere}
+html body #online-card .sc-count-row dd {font-weight:750;text-align:end;font-variant-numeric:tabular-nums}
+html body #online-card .sc-detail-notes {display:block;width:100%;margin:7px 0 0;min-width:0}
+html body #online-card .sc-detail-notes summary {cursor:pointer;padding:12px 4px;font-size:.82rem;font-weight:700}
+html body #online-card .sc-detail-note {display:block;font-size:.75rem;line-height:1.48;margin:0;padding:0 4px;}
+/* Keep the status pill and all three real counts. Align the values, not just the card edges. */
+html body #online-card .sc-hero .sc-tile {
+  box-sizing:border-box; min-width:0;align-content:start;grid-template-rows:auto 1fr auto;padding:9px 4px;
+}
+html body #online-card .sc-hero .sc-tile b {font-size:clamp(18px,6vw,25px)}
+html body #online-card .sc-hero .sc-tile span {text-wrap:balance;letter-spacing:.035em;overflow-wrap:anywhere;}
+html body #online-card .sc-hero .sc-tile small {text-wrap:balance;}

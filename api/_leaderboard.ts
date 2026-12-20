@@ -104,8 +104,8 @@ export async function loadSavedPasses(db: SupabaseClient, since: number, now = D
 }
 
 /** `user` is the public username (the one on /cv pages), so a row can open that player's profile. */
-export type Entry = { rank: number; name: string; user: string; passed: number; verified?: number; me?: boolean }
-export type Win = { rank: number; name: string; user: string; gained: number; me?: boolean }
+export type Entry = { rank: number; name: string; user: string; passed: number; streak?: number; verified?: number; me?: boolean }
+export type Win = { rank: number; name: string; user: string; gained: number; streak?: number; me?: boolean }
 export type Board = {
   total: number
   players: number
@@ -158,6 +158,17 @@ export async function publicScores(db: SupabaseClient, now = Date.now()) {
 /** Test hook: forget the cached passes. */
 export function resetBoardCache(): void { cache = null }
 
+/** Share only a current daily check-in count, never the player's dates or history. */
+export function currentCheckInStreak(lux: unknown, now: number): number | undefined {
+  if (!lux || typeof lux !== 'object') return
+  const { last, streak } = lux as { last?: unknown; streak?: unknown }
+  if (typeof last !== 'string' || typeof streak !== 'number' || !Number.isInteger(streak) || streak < 1 || streak > 10_000) return
+  // Keep yesterday's streak alive until the player gets their chance to check in today.
+  const today = new Date(now + WAT).toISOString().slice(0, 10)
+  const yesterday = new Date(now + WAT - DAY).toISOString().slice(0, 10)
+  return last === today || last === yesterday ? streak : undefined
+}
+
 /** Build the board for a caller. Display names are the in-game public names only: no email, wallet or real name. */
 export async function buildBoard(db: SupabaseClient, callerId: string, now = Date.now()): Promise<Board | null> {
   const passes = await allPasses(db, now)
@@ -171,15 +182,20 @@ export async function buildBoard(db: SupabaseClient, callerId: string, now = Dat
   const climbRows = all.filter((r) => r.passed < total).slice(0, 25)
   for (const r of [...finishedRows, ...climbRows, ...wk.slice(0, 3), ...last]) shown.add(r.username)
   const names = new Map<string, string>()
+  const streaks = new Map<string, number>()
   if (shown.size) {
-    const pp = await db.from('public_profiles').select('username,name').in('username', [...shown])
-    for (const r of (pp.data ?? []) as Array<{ username: string; name: string | null }>) names.set(r.username, String(r.name ?? '').trim().slice(0, 24))
+    const pp = await db.from('public_profiles').select('username,name,lux:look->lux').in('username', [...shown])
+    for (const r of (pp.data ?? []) as Array<{ username: string; name: string | null; lux?: unknown }>) {
+      names.set(r.username, String(r.name ?? '').trim().slice(0, 24))
+      const count = currentCheckInStreak(r.lux, now)
+      if (count !== undefined) streaks.set(r.username, count)
+    }
   }
   const nm = (r: Row) => names.get(r.username) || r.username
   const fin = all.filter((x) => x.passed >= total), way = all.filter((x) => x.passed < total)
   const place = (r: Row) => (r.passed >= total ? fin : way).indexOf(r) + 1
-  const entry = (r: Row): Entry => ({ rank: place(r), name: nm(r), user: r.username, passed: r.passed, verified: r.verified, ...(r.uid === callerId ? { me: true } : {}) })
-  const wrow = (r: Row, i: number): Win => ({ rank: i + 1, name: nm(r), user: r.username, gained: r.passed, ...(r.uid === callerId ? { me: true } : {}) })
+  const entry = (r: Row): Entry => ({ rank: place(r), name: nm(r), user: r.username, passed: r.passed, verified: r.verified, streak: streaks.get(r.username), ...(r.uid === callerId ? { me: true } : {}) })
+  const wrow = (r: Row, i: number): Win => ({ rank: i + 1, name: nm(r), user: r.username, gained: r.passed, streak: streaks.get(r.username), ...(r.uid === callerId ? { me: true } : {}) })
   const mine = all.find((r) => r.uid === callerId) ?? null
   const wi = wk.findIndex((r) => r.uid === callerId)
   const weekMe = callerId ? { rank: wi + 1, gained: wi >= 0 ? wk[wi]!.passed : 0 } : null

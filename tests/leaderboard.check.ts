@@ -33,7 +33,7 @@ const tables: Record<string, Row[]> = {
     { privy_user_id: 'a', updated_at: 'OLD', skills: { [LB_COURSES[0]!]: { passed: true } }, activities: [] },
     { privy_user_id: 'g', updated_at: 'NOW', skills: { [LB_COURSES[0]!]: { passed: true } }, activities: [] },
   ],
-  public_profiles: [{ username: 'ann', name: 'Ann Star' }, { username: 'bob', name: 'Bob' }, { username: 'zed', name: 'Zed' }],
+  public_profiles: [{ username: 'ann', name: 'Ann Star', lux: { last: '2026-12-08', streak: 5 } }, { username: 'bob', name: 'Bob', lux: { last: '2026-12-07', streak: 9 } }, { username: 'zed', name: 'Zed' }],
 }
 const db = { from: (t: string) => {
   const f: Array<[string, unknown]> = []; let inList: [string, unknown[]] | null = null; let lo = 0, hi = 1e9; let upsertRow: Row | null = null
@@ -71,6 +71,8 @@ expect('better scores break a tie', all.findIndex((r) => r.username === 'bob') <
 const board = (await buildBoard(db, 'b', wed))!
 expect('board builds', !!board)
 expect('last week top 3 are ann, bob, cy', board.lastWeek.map((r) => r.name).join() === 'Ann Star,Bob,cy')
+expect('check-in streak shows just the active count beside a player', board.climbing.find(r => r.user === 'ann')?.streak === 5)
+expect('expired streaks and private check-in dates stay out of the board', board.climbing.find(r => r.user === 'bob')?.streak === undefined && !JSON.stringify(board).includes('2026-12-08'))
 expect('names fall back to the game ID, never anything else', board.lastWeek[2]!.name === 'cy')
 expect('no ids, emails or wallets in the answer', !/privy|did:|@|0x/.test(JSON.stringify(board)))
 expect('finished list has zed only', board.finished.length === 1 && board.finished[0]!.name === 'Zed')
