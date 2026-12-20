@@ -43,7 +43,7 @@ const toRow = (id: string, d: CertData, source: string, userId: string | null, t
 /** The certificate for this player and course: the existing record, or a new one issued from the synced save. */
 export async function issueCert(db: SupabaseClient, userId: string, username: string, course: string, hintId = '', legacyIssue = false): Promise<{ ok: true; row: CertRow } | { ok: false; status: number; error: string; exam?: boolean; missing?: string[] }> {
   const u = username.toLowerCase()
-  const have = await db.from('certificates').select(COLS).eq('username', u).eq('course_id', course).eq('source', 'issued').maybeSingle()
+  const have = await db.from('certificates').select(COLS + ', privy_user_id').eq('username', u).eq('course_id', course).eq('source', 'issued').maybeSingle()
   if (have.error) return { ok: false, status: 503, error: 'certificates unavailable' }
   if (have.data) return have.data.privy_user_id === userId ? { ok: true, row: have.data as CertRow } : { ok:false, status:403, error:'certificate belongs to another account' }
   const section = sectionCredential(course)

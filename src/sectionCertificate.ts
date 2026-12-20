@@ -68,9 +68,9 @@ export function earlierCertificates(): HTMLElement {
     box.dataset.loaded='1';list.replaceChildren(node('li','Loading…'))
     void request('cert-owned',{}).then(result=>{
       if (!box.isConnected||getSave()!==owner||slotKey()!==slot) return
-      const rows=(result?.certificates??[]).filter(r=>!sectionCredential(r.course_id)&&/^GD-[0-9A-Z]{4}-[0-9A-Z]{4}$/.test(r.serial))
+      const rows=(result?.certificates??[]).filter(r=>(sectionCredential(r.course_id)?.retired ?? true)&&/^GD-[0-9A-Z]{4}-[0-9A-Z]{4}$/.test(r.serial))
       list.replaceChildren(...rows.map(r=>{const item=node('li'),a=node('a',r.course_title);a.href='/cert/'+r.serial;a.target='_blank';a.rel='noopener noreferrer';item.append(a);return item}))
-      if(!rows.length)list.append(node('li',result?.error ?? 'No earlier lesson certificates found.'))
+      if(!rows.length)list.append(node('li',result?.error ?? 'No earlier certificates found.'))
     }).catch(()=>{delete box.dataset.loaded;list.replaceChildren(node('li','Unavailable. Reopen this list to try again.'))})
   })
   return box

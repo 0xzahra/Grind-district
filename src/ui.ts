@@ -1,4 +1,4 @@
-import { missingSectionLessons, sectionCredential, sectionCredentials } from './campusSections.ts'
+import { missingSectionLessons, sectionCredentials } from './campusSections.ts'
 import { openSectionCertificate, earlierCertificates } from './sectionCertificate.ts'
 import { memeTemplates } from './memeTemplates.ts'
 import { screenTimeBox } from './dayRecapView.ts'
@@ -24,7 +24,7 @@ import { type MaskId } from './logic.ts'
 import { shareCv } from './certs.ts'
 import { renderCvPaper, printCv } from './cvPaper.ts'
 import { profileDisclosure, profileKey, profileNameplate } from './profileFolio.ts'
-import { lockReason, nextMission, worldOf, WORLDS, worldDone } from './worlds.ts'
+import { lockReason, nextMission, worldOf } from './worlds.ts'
 // Signed-in players: the look saves to the account through the existing profile upsert (debounced).
 let lookTimer = 0
 const saveLookSoon = () => { clearTimeout(lookTimer); lookTimer = window.setTimeout(() => void publishProfile(), 1500) }
@@ -545,7 +545,7 @@ export function mountUi(
     proof.className = 'proof-strip'
     const acts = document.createElement('div'); acts.className = 'proof-acts'
     {
-      const worldsDone = WORLDS.filter((w) => worldDone(w.n)).length
+      const worldsDone = sectionCredentials.filter(c => !missingSectionLessons(c.id, save.skills)?.length).length
       const stat = (n: number, label: string) => { const d = document.createElement('div'); d.className = 'proof-stat'; const b = document.createElement('strong'); b.textContent = String(n); const t = document.createElement('span'); t.textContent = label; d.append(b, t); return d }
       const nums = document.createElement('div'); nums.className = 'proof-nums'
       nums.append(stat(Number(save.reputation) || 0, 'reputation'), stat(certIds.length, certIds.length === 1 ? 'lesson passed' : 'lessons passed'), stat(worldsDone, worldsDone === 1 ? 'topic finished' : 'topics finished'))
@@ -926,8 +926,9 @@ export function mountUi(
       if (lock) { const w = worldOf(id); body.replaceChildren(stack(button('← Your topics', 'ghost', showList), courseVisual(id), para(SKILL_META[id].title, 'kicker'), para(`🔒 ${lock}.${w ? ` This mission is in ${w.title}.` : ''}`))); return }
       const save = getSave()
       const passed = save.skills[id]?.passed
-      const sectionId = 'section-' + worldOf(id)?.n
-      const section = sectionCredential(sectionId)
+      const world = worldOf(id)?.n
+      const section = sectionCredentials.find(c => c.world === (world === 6 ? 5 : world))
+      const sectionId = section?.id ?? ''
       const qualifies = () => !!section && !missingSectionLessons(sectionId, save.skills)?.length
       const resuming = lessonsTried.has(id)
       const film = filmFor(id)

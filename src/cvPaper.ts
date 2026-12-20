@@ -1,22 +1,20 @@
-// The CV is a read-only Campus record. Course-level certificates remain individual; programme and
-// topic completion are a summary of the existing Campus rules, not new credentials.
+// The CV groups the existing lesson evidence under the same topics as Campus.
 import { SKILL_META, SKILL_ORDER, type SkillId } from './logic.ts'
 import { isCoursePassLabel } from './courseTitleHistory.ts'
 import { getSave, isAccountBound } from './state.ts'
 import { getCareer, jobLevel } from './career.ts'
 import { JOBS, JOB_LEVELS, TRACKS } from './careerData.ts'
 import { courseById } from './courses.ts'
-import { WORLDS, type World } from './worlds.ts'
-import { missingSectionLessons } from './campusSections.ts'
+import { campusDisplaySections, sectionCredentials } from './campusSections.ts'
 import './cvProof.css'
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e }
 const month = (ts: number) => new Date(ts).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'Africa/Lagos' })
 const count = (n: number, label: string) => `${n} ${label}${n === 1 ? '' : 's'}`
-const MODULE_SKILL: Record<number, string> = { 1: 'Internet and Web3 fundamentals', 2: 'Scam and fraud awareness', 3: 'Blockchain fundamentals', 4: 'Blockchain layers and use cases', 5: 'Web3 career planning', 6: 'Practice-market literacy and risk sizing' }
+const MODULE_SKILL: Record<number, string> = { 1: 'Internet and Web3 fundamentals', 2: 'Scam and fraud awareness', 3: 'Blockchain fundamentals', 4: 'Blockchain layers and use cases', 5: 'Web3 career planning and practice-market literacy' }
 
-const progressFor = (world: World, passed: Set<SkillId>) => {
-  const required = [...world.missions, ...(world.boss ? [world.boss] : [])]
+const progressFor = (world: (typeof campusDisplaySections)[number], passed: Set<SkillId>) => {
+  const required = [...world.missions, ...(world.boss ? [world.boss] : []), ...(world.followOn?.missions ?? [])]
   const requiredPassed = required.filter((id) => passed.has(id))
   const optionalPassed = (world.extra?.missions ?? []).filter((id) => passed.has(id))
   return { world, complete: requiredPassed.length === required.length, requiredCount: required.length, requiredPassed, optionalPassed, evidence: [...requiredPassed, ...optionalPassed] }
@@ -26,8 +24,8 @@ export function renderCvPaper(openCertificate?: (id: SkillId) => void, openSecti
   const s = getSave(), c = getCareer(), bound = isAccountBound()
   const passed = SKILL_ORDER.filter((id) => s.skills[id]?.passed)
   const passedSet = new Set(passed)
-  const topics = WORLDS.map((w) => progressFor(w, passedSet))
-  const foundations = topics.filter(({ world }) => world.n < 6)
+  const topics = campusDisplaySections.map((w) => progressFor(w, passedSet))
+  const foundations = topics
   const foundationsDone = foundations.filter(({ complete }) => complete)
   const topicDone = topics.filter(({ complete }) => complete)
   const topicsInProgress = topics.filter(({ complete, evidence }) => !complete && evidence.length)
@@ -71,8 +69,8 @@ export function renderCvPaper(openCertificate?: (id: SkillId) => void, openSecti
     for (const { world } of topicDone) {
       const row = el('li')
       row.append(el('strong', '', world.title))
-      const id = 'section-' + world.n
-      if (openSection && !missingSectionLessons(id,s.skills)?.length) {
+      const id = sectionCredentials.find(c => c.world === world.n)?.id
+      if (id && openSection) {
         const crt = el('button','cv-evidence-open','Section certificate'); crt.type='button'; crt.onclick=()=>openSection(id); row.append(crt)
       }
       if (world.badge) row.append(el('span', 'cv-topic-note', world.badge + ' badge'))
@@ -118,7 +116,7 @@ export function renderCvPaper(openCertificate?: (id: SkillId) => void, openSecti
     const toggle = el('summary', '', 'Lesson evidence')
     toggle.append(el('span', 'cv-evidence-count', count(passed.length, 'lesson')))
     evidence.append(toggle, el('p', 'cv-p cv-evidence-help', openCertificate
-      ? 'Select a lesson to open its own certificate. Leave this section open to include lesson details in your PDF.'
+      ? 'Select a lesson for its pass record or completed section certificate. Leave this section open to include lesson details in your PDF.'
       : 'Individual lesson passes, grouped by Campus topic.'))
     const groups = topics.map(({ world, evidence: ids }) => ({ name: world.title, ids }))
     const grouped = new Set(groups.flatMap(({ ids }) => ids))
@@ -135,7 +133,7 @@ export function renderCvPaper(openCertificate?: (id: SkillId) => void, openSecti
         if (openCertificate) {
           const open = el('button', 'cv-evidence-open', label)
           open.type = 'button'
-          open.setAttribute('aria-label', `Open certificate: ${label}`)
+          open.setAttribute('aria-label', `Open proof: ${label}`)
           open.addEventListener('click', () => openCertificate(id))
           top.append(open)
         } else top.append(el('strong', '', label))

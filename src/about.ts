@@ -1,5 +1,6 @@
 import { practicalCourses } from '../api/_practice.ts'
-import { PATH_LESSONS, WORLDS } from './worlds.ts'
+import { PATH_LESSONS } from './worlds.ts'
+import { campusDisplaySections } from './campusSections.ts'
 import './about.css'
 
 // This is the founder's public receiving address, not a top-up destination.
@@ -108,7 +109,7 @@ export function aboutGame(actions: Destinations) {
     button.append(icon(id), text, icon('arrow'))
     links.append(button)
   }
-  route('campus', 'Campus', PATH_LESSONS.length + ' short lessons across ' + WORLDS.length + ' worlds with Zahra')
+  route('campus', 'Campus', PATH_LESSONS.length + ' short lessons across ' + campusDisplaySections.length + ' topics with Zahra')
   route('lab', 'Playground', 'Practise safely in ' + practicalCourses.length + ' labs, from wallets to AI')
   route('cv', 'Profile', 'See your passed lessons and certificates on your game CV')
   route('map', 'City map', 'Explore the 3D city and find places to practise')
