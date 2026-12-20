@@ -6,7 +6,7 @@ import { lessonActions } from './lessonActions.ts'
 import { addWorkshop } from './workshopButton.ts'
 import { nextLesson, nextLessonLink } from './lessonSequence.ts'
 import { clipPlayback } from './clipPlayback.ts'
-import { practiceLinks } from './lessonLinks.ts'
+import { practiceLinks, playgroundPracticeButton } from './lessonLinks.ts'
 import './studio.css'
 import { teenLessons, readingFor, type Film } from './studio.ts'
 import { illustrate } from './studioCanvas.ts'
@@ -163,6 +163,11 @@ export function studio(f:Film,o:Options){
   previous.disabled=!o.finish&&i===0
   const tools=lessonActions(root,clip,previous,skip)
   if(!o.junior)social(tools)
+  if(o.finish && !o.junior){
+   const playPractice=playgroundPracticeButton(f.id)
+   playPractice.classList.add('st-playground-link')
+   root.append(playPractice)
+  }
   root.append(status)
   const foot=node('div','st-foot')
   if(o.finish && !o.junior){
