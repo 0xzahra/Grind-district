@@ -3,6 +3,7 @@
 // ask a question or share what you learned. Interview: an interviewer asks, listens while you answer, reacts to
 // what you actually said and follows up on it, then gives honest notes. Practice only; nothing is recorded or saved.
 import { practiceBadge } from './practiceBadge.ts'
+import { castPortrait } from './livePortraits.ts'
 import './liveRooms.css'
 
 type Person = { name: string; role: string; hue: number; skin: string; hair: string }
@@ -10,22 +11,18 @@ type State = 'listening' | 'speaking' | 'nodding' | 'thinking' | 'happy' | 'curi
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = ''): HTMLElementTagNameMap[K] => { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n }
 
-/** A simple illustrated portrait that nods, talks and reacts. Drawn in SVG so phones stay light. */
+/** A portrait of the actual 3D game character (drawn by the city's renderer), in a round frame that nods and reacts. */
 function portrait(p: Person, size = 'md') {
   const wrap = el('div', '', `lr-person lr-${size}`)
   wrap.dataset.state = 'listening'
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
-  svg.setAttribute('viewBox', '0 0 80 80'); svg.setAttribute('aria-hidden', 'true')
-  svg.innerHTML = `<circle cx="40" cy="40" r="39" fill="hsl(${p.hue} 38% 30%)"/>`
-    + `<g class="lr-figure"><path d="M14 80c2-16 12-24 26-24s24 8 26 24z" fill="hsl(${p.hue} 45% 52%)"/>`
-    + `<g class="lr-skull"><rect x="35" y="50" width="10" height="10" rx="4" fill="${p.skin}"/>`
-    + `<ellipse cx="40" cy="38" rx="15" ry="17" fill="${p.skin}"/>`
-    + `<path d="M25 36c0-12 7-18 15-18s15 6 15 18c-2-6-6-9-15-9s-13 3-15 9z" fill="${p.hair}"/>`
-    + `<circle cx="34.5" cy="38" r="1.8" fill="#1b1b1b"/><circle cx="45.5" cy="38" r="1.8" fill="#1b1b1b"/>`
-    + `<path class="lr-mouth" d="M35 46q5 3 10 0" stroke="#6b3a2a" stroke-width="1.8" fill="none" stroke-linecap="round"/></g></g>`
-    + `<g class="lr-waves"><rect x="62" y="14" width="3" height="8" rx="1.5"/><rect x="67" y="10" width="3" height="12" rx="1.5"/><rect x="72" y="15" width="3" height="7" rx="1.5"/></g>`
+  wrap.style.setProperty('--lr-hue', String(p.hue))
+  const pic = el('div', '', 'lr-pic')
+  const img = el('img', '', 'lr-char'); img.alt = ''; img.decoding = 'async'; img.hidden = true
+  pic.append(img)
+  void castPortrait(p.name).then((url) => { if (!url) return; img.src = url; img.hidden = false; pic.classList.add('ready') })
+  const waves = el('span', '', 'lr-waves'); waves.setAttribute('aria-hidden', 'true'); waves.append(el('i'), el('i'), el('i'))
   const ring = el('span', '', 'lr-ring')
-  const face = el('div', '', 'lr-face'); face.append(svg, ring)
+  const face = el('div', '', 'lr-face'); face.append(pic, waves, ring)
   const name = el('b', p.name), role = el('small', p.role), mood = el('small', 'Listening', 'lr-mood')
   wrap.append(face, name, role, mood)
   const labels: Record<State, string> = { listening: 'Listening', speaking: 'Speaking', nodding: 'Nodding', thinking: 'Thinking', happy: 'Impressed', curious: 'Curious' }

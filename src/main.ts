@@ -62,6 +62,7 @@ import type { Ride, RideOpts } from './ride.ts'
 import type { Homes, AreaId } from './homes.ts'
 import type { Metro, StationId } from './metro.ts'
 import { cleanLook, lookOf, setHomeInView, type HomeId, type HomeLook, type StyleId } from './homesShop.ts'
+import { setLivePortraitMaker } from './livePortraits.ts'
 import { dmUnread, mountMessages, openInbox, openThread, openProfile, playerPic, setPortraitMaker, setPresence } from './messages.ts'
 import { createTraffic } from './traffic.ts'
 import { applyEnvironment, createPost, createProbe } from './quality.ts'
@@ -2433,6 +2434,36 @@ const apiAgents = createRemoteAgents(scene)
         }))
         line = p
         shots.set(key, p)
+      }
+      return p
+    })
+  }
+  // Live Space and mock interview portraits: the cast's actual 3D game figures, head and shoulders, drawn once each
+  // with this same renderer (no extra WebGL context) and kept for the visit.
+  {
+    const shots = new Map<string, Promise<string | null>>()
+    let line: Promise<unknown> = Promise.resolve()
+    setLivePortraitMaker((c) => {
+      const key = JSON.stringify(c)
+      let p = shots.get(key)
+      if (!p) {
+        p = line.then(() => new Promise<string | null>((done) => {
+          let g: THREE.Group | null = null
+          let finished = false
+          const finish = (url: string | null) => { if (finished) return; finished = true; if (g) { g.removeFromParent(); releaseHuman(g) } done(url) }
+          const timer = window.setTimeout(() => finish(null), 15000)
+          g = posedHuman(c.m, { pose: 'stand', look: c.l, height: c.h, detail: 0.5, onReady: () => {
+            window.clearTimeout(timer)
+            if (finished || !g!.getObjectByName('Person')) { finish(null); return }
+            g!.position.set(0, -500, 0); scene.add(g!)
+            let url: string | null = null
+            try { url = createPortrait(renderer, () => g!, { w: 256, h: 256, head: true, headY: c.h * 0.9 })() } catch { url = null }
+            finish(url)
+          } })
+        }))
+        line = p
+        shots.set(key, p)
+        void p.then((url) => { if (!url) shots.delete(key) })
       }
       return p
     })

@@ -17,24 +17,29 @@ dialog.lr-room > header.lr-top { position: static !important; inset: auto !impor
 .lr-md .lr-face { width: 64px; height: 64px; }
 .lr-sm .lr-face { width: 48px; height: 48px; }
 .lr-sm b { font-size: 11.5px; }
-.lr-face svg { width: 100%; height: 100%; display: block; border-radius: 50%; }
+.lr-pic { width: 100%; height: 100%; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 50% 35%, hsl(var(--lr-hue, 150) 30% 38%), hsl(var(--lr-hue, 150) 34% 20%)); }
+.lr-char { width: 100%; height: 100%; display: block; object-fit: cover; object-position: 50% 8%; transform-origin: 50% 85%; transition: transform 0.3s; }
+.lr-char[hidden] { display: none; }
+.lr-waves { position: absolute; right: -2px; top: 2px; display: flex; align-items: flex-end; gap: 2px; height: 14px; opacity: 0; pointer-events: none; }
+.lr-waves i { display: block; width: 3px; border-radius: 2px; background: #2ee68a; transform-origin: 50% 100%; }
+.lr-waves i:nth-child(1) { height: 8px; } .lr-waves i:nth-child(2) { height: 13px; } .lr-waves i:nth-child(3) { height: 7px; }
 .lr-ring { position: absolute; inset: -4px; border-radius: 50%; border: 2px solid transparent; transition: border-color 0.25s; }
 .lr-person[data-state='speaking'] .lr-ring { border-color: #2ee68a; box-shadow: 0 0 14px rgba(46, 230, 138, 0.55); }
-.lr-waves { fill: #2ee68a; opacity: 0; }
-.lr-person[data-state='speaking'] .lr-waves { opacity: 1; animation: lr-wave 0.7s ease-in-out infinite alternate; }
-.lr-person[data-state='speaking'] .lr-mouth { animation: lr-talk 0.32s ease-in-out infinite alternate; transform-origin: 40px 46px; }
-.lr-skull, .lr-figure { transform-box: fill-box; transform-origin: 50% 90%; }
-.lr-person[data-state='nodding'] .lr-skull { animation: lr-nod 0.9s ease-in-out infinite; }
-.lr-person[data-state='listening'] .lr-skull { animation: lr-breathe 3.2s ease-in-out infinite; }
-.lr-person[data-state='thinking'] .lr-skull { transform: rotate(-7deg); transition: transform 0.3s; }
-.lr-person[data-state='curious'] .lr-skull { transform: rotate(6deg) translateY(-1px); transition: transform 0.3s; }
-.lr-person[data-state='happy'] .lr-mouth { d: path('M34 45q6 6 12 0'); }
+.lr-person[data-state='speaking'] .lr-waves { opacity: 1; }
+.lr-person[data-state='speaking'] .lr-waves i { animation: lr-wave 0.7s ease-in-out infinite alternate; }
+.lr-person[data-state='speaking'] .lr-waves i:nth-child(2) { animation-delay: 0.2s; }
+.lr-person[data-state='speaking'] .lr-pic { box-shadow: inset 0 0 0 2px rgba(46, 230, 138, 0.7); }
+.lr-person[data-state='nodding'] .lr-char { animation: lr-nod 0.9s ease-in-out infinite; }
+.lr-person[data-state='listening'] .lr-char { animation: lr-breathe 3.2s ease-in-out infinite; }
+.lr-person[data-state='thinking'] .lr-char { transform: rotate(-7deg); transition: transform 0.3s; }
+.lr-person[data-state='curious'] .lr-char { transform: rotate(6deg) translateY(-1px); transition: transform 0.3s; }
+.lr-person[data-state='happy'] .lr-char { transform: translateY(-1.5px) scale(1.03); }
 .lr-mood { color: #9fe8c2; opacity: 0.9 !important; }
 @keyframes lr-nod { 0%, 100% { transform: rotate(0); } 35% { transform: rotate(5deg) translateY(1.5px); } 70% { transform: rotate(-2deg); } }
 @keyframes lr-breathe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-0.8px); } }
 @keyframes lr-talk { from { transform: scaleY(0.6); } to { transform: scaleY(1.5); } }
 @keyframes lr-wave { from { transform: scaleY(0.6); } to { transform: scaleY(1.1); } }
-@media (prefers-reduced-motion: reduce) { .lr-person .lr-skull, .lr-person .lr-mouth, .lr-waves { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .lr-person .lr-char, .lr-waves i { animation: none !important; } }
 .lr-caption { padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.06); min-height: 58px; line-height: 1.45; }
 .lr-caption b, .lr-line b, .lr-comment b, .lr-you b { display: block; font-size: 11.5px; color: #e7c98a; margin-bottom: 2px; }
 .lr-comments { display: grid; gap: 4px; max-height: 130px; overflow-y: auto; }
