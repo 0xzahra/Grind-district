@@ -1536,9 +1536,11 @@ const apiAgents = createRemoteAgents(scene)
   }
   setNoteFollow(follow)
   window.addEventListener('gd:follow', (e) => { follow(String((e as CustomEvent).detail ?? '')) })
-  const openSheet = (title: string, fill: () => void, view?: 'inbox') => {
+  const openSheet = (title: string, fill: () => void, view?: 'inbox' | 'quests' | 'career') => {
     delete sheetBody.dataset.cityUpdateDetail
     sheetTitle.textContent = title
+    if (view) ccSheet.dataset.view = view
+    else delete ccSheet.dataset.view
     ccSheet.classList.toggle('dm-inbox', view === 'inbox')
     ccSheet.hidden = false; ccSheet.classList.remove('dm-chat'); document.body.classList.add('cc-sheet-on')
     fill()
@@ -1787,7 +1789,7 @@ const apiAgents = createRemoteAgents(scene)
     }
     sheetBody.replaceChildren(head, bar, list, el('p', 'New quests every day. They come back at midnight.', 'cc-ctl-note'))
   }
-  must('#cc-quests').addEventListener('click', () => openSheet('Daily quests', renderQuests))
+  must('#cc-quests').addEventListener('click', () => openSheet('Daily quests', renderQuests, 'quests'))
   // The Rug Radar: three new tokens a day, results tomorrow (the reason to come back). Its key glows with a 1
   // when results or today's tokens are waiting; a once-a-day note says which.
   const openRadar = () => { setCC(false); void import('./rugRadar.ts').then((m) => m.openRugRadar((t) => ui.toast(t))) }
@@ -1810,7 +1812,7 @@ const apiAgents = createRemoteAgents(scene)
     isOpen: (title) => !ccSheet.hidden && sheetTitle.textContent === title,
   })
   must('#cc-bell').addEventListener('click', () => openSheet('Notifications', renderNotes))
-  const openCareer = (tab?: unknown) => openSheet('Career', () => renderCareer(sheetBody, (to) => { follow(to) }, () => { void publishProfile() }, typeof tab === 'string' ? tab : 'courses'))
+  const openCareer = (tab?: unknown) => openSheet('Career', () => renderCareer(sheetBody, (to) => { follow(to) }, () => { void publishProfile() }, typeof tab === 'string' ? tab : 'courses'), 'career')
   const openFeed = () => openSheet('City Feed', () => renderFeed(sheetBody, (to) => { follow(to) }))
   window.addEventListener('gd:career', (e) => { setCC(true); openCareer((e as CustomEvent).detail) })
   // Career > Lessons: close the control centre first (same order as every other menu item), then open that exact

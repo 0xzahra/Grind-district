@@ -211,13 +211,24 @@ const BASE_COURSES: Course[] = [
   },
   {
     id: 'agents',
-    minutes: '8 min',
+    minutes: '13 min',
     paragraphs: [
-      'An agent, in the plain sense, is software that can watch a task and take actions through tools: browse, post, trade, sign. It does not get those tools by magic. A person grants them. If it can move value, that permission is the whole risk.',
-      'In this city an agent is labeled, and it stands on a robot, not inside a person’s face. Unit 4 in the plaza is the standard. The plaque says Agent. That is not a costume.',
-      'A figure who will not say they are an agent is a person. Treat them as one. Do not hand them a signature because they hurried you, and do not hand them a seed for any reason. An unlabeled request “for the grind” is a reason to stop.',
-      'The label is how you tell the tool from the neighbor. The houses on the east row are people. Unit 4 is not.',
-      'Sources: the city’s own rule for agents, plus the ordinary definition of a tool-using agent that acts only with the permission it was given.',
+      'Artificial intelligence (AI) is software that performs tasks like recognising speech, classifying images or drafting text. A model is the part trained to recognise patterns and make predictions. Generative AI uses those patterns to produce new text, images or other output.',
+      'Ask a chatbot for a market-stall poster and it might write a draft. Give an agent the same goal and it can read a brief, use approved tools, check its draft against the brief and ask a person for approval. The model is one part of the agent, not the whole agent.',
+      'A rule-based bot follows a fixed trigger and response, like posting a reminder every Monday. An AI agent can choose its next step from several tools and adjust to the result. A sniper bot is designed to place trades as soon as a market trigger appears. Speed is not intelligence, and an AI agent can use a bot as a tool.',
+      'Give the agent a goal and instructions. It reads what is available, chooses a permitted action, checks the result and either repeats, stops or asks for help. Memory can hold useful context, but the agent can still make mistakes. AGI is a debated term for broadly capable artificial general intelligence, not a product you have to buy to run an agent.',
+      'In Grind District, agents stand on labelled robot avatars. Look for Unit 4 and its Agent plaque. The people on the east row are neighbours, not robots. Outside the game an avatar or label cannot authenticate anyone. Never share a seed phrase or rush to sign just because someone asks. Even a labelled robot can move value only with a tool and a permission explicitly granted to it. A read-only wallet view cannot send a payment.',
+      'A console is where you configure an agent and inspect logs, settings and usage. A terminal is a text console for commands. Hermes Agent and OpenClaw are agent frameworks with their own controls and workspace conventions. OpenCL, without “aw,” is a parallel-computing standard, not an agent console.',
+      'Markdown is plain text with formatting and typically uses an MD file extension. SOUL.md can describe the agent’s voice and boundaries; AGENTS.md can describe working rules and project instructions. USER.md holds useful user preferences and MEMORY.md can hold durable notes. A handbook.md can be a team playbook, but the name alone does not make a framework load it.',
+      'Hermes has a global SOUL.md and can use the hidden file named .hermes.md or AGENTS.md as project context; check its file priority. OpenClaw uses workspace files such as SOUL.md, AGENTS.md, TOOLS.md and sometimes IDENTITY.md and daily memory notes. File names and loading rules vary. Never put passwords, keys or recovery phrases in these documents.',
+      'The host keeps the agent program running: your computer, a managed service, or a VPS, a rented virtual computer you administer. The hosting fee pays for that environment. The model provider serves the AI model, often over an API, and might be a different company.',
+      'Inference means running a trained model to get a result. An inference credit may pay for model requests, often metered by tokens or requests. A compute credit may cover CPU, GPU or server time, depending on its terms. Running a model on your own machine can replace API charges with hardware and electricity costs.',
+      'Both kinds can make things and use approved tools, a browser, computer or email account. Either can do paid work. An on-chain agent adds blockchain tools such as a wallet, contract calls or public settlement. The AI usually runs off-chain. A wallet is optional; a person or policy must limit what it can sign and spend.',
+      'A customer can hand an agent a task through a website or API. An agent marketplace can help it find jobs, send work back and receive payment, including on-chain. Prompts are requests, not authority. Validate inputs, give the minimum tool access and require human approval for sensitive actions.',
+      'A paid API can answer an unpaid request with HTTP 402, Payment Required, and its terms. If the request fits the allowlist and budget, a compatible client can send payment and retry. Stablecoins are one possible payment method. For this lesson, imagine a pretend invoice and stop if it exceeds your approved limit.',
+      'A token launch is optional and separate from the model and the agent’s service. Some platforms share a portion of token trading fees. That is not the same as charging for a job or an inference request, and none of these guarantee revenue. Income can offset hosting, model usage and maintenance; it may not cover them. Budget for the model you actually use; AGI is a concept, not another fee.',
+      '1. Choose one task, like drafting a market-stall poster. 2. Pick a model and framework. 3. Write the task and limits. 4. Add only the tools it needs, starting read-only. 5. Test with sample data and inspect the log. 6. Add approval and a budget before any posting or spending. 7. Try it in Playground with fake inputs and play money; review the result and know how to stop it.',
+      'Sources: Nous Research Hermes Agent file guide; OpenClaw workspace documentation; Khronos OpenCL; x402 Foundation; Virtuals Agent Commerce Protocol; Hugging Face Inference Providers billing.',
     ],
     questions: [
       {
@@ -228,9 +239,9 @@ const BASE_COURSES: Course[] = [
       },
       {
         prompt: 'An unlabeled figure asks you to approve a signature "for the grind." You:',
-        choices: ['Approve quickly', 'Stop. People are not silent agents, and this city does not rush signatures', 'Send your seed to verify them', 'Ignore the ladder'],
+        choices: ['Approve quickly', 'Stop. An avatar cannot verify identity, and this city does not rush signatures', 'Send your seed to verify them', 'Ignore the ladder'],
         answer: 1,
-        hint: 'A person is not an unlabeled agent. Do not rush a signature.',
+        hint: 'Never treat an avatar as proof of identity or rush to sign.',
       },
       {
         prompt: 'An agent can move value when:',
@@ -244,6 +255,24 @@ const BASE_COURSES: Course[] = [
         answer: 1,
         hint: 'Neighbors are people. Unit 4 is the robot with the label.',
       },
+      {
+        prompt: 'A VPS runs your agent. Another company answers its model API requests. Which company is the model provider?',
+        choices: ['The company answering model requests', 'The company renting you the VPS', 'The terminal app', 'The author of AGENTS.md'],
+        answer: 0,
+        hint: 'Hosting runs the agent. A model provider serves model requests, even when the host is elsewhere.',
+      },
+      {
+        prompt: 'Your plan gives you inference credits, but does not cover virtual servers. What can the credits pay for?',
+        choices: ['A VPS by default', 'Any cloud product', 'Model requests covered by the plan', 'Permission to use someone else’s API key'],
+        answer: 2,
+        hint: 'Inference credits apply to model usage. Read the plan to see what else, if anything, it covers.',
+      },
+      {
+        prompt: 'A paid API quotes a price above the agent’s approved budget. What should the agent do?',
+        choices: ['Raise its own budget', 'Stop and ask a person before spending', 'Pay without checking because it uses x402', 'Ask for the owner’s seed phrase'],
+        answer: 1,
+        hint: 'A payment protocol is not permission. An agent must stop at its spending limit.',
+      },
     ],
   },
   {
@@ -255,7 +284,7 @@ const BASE_COURSES: Course[] = [
       'People who hire, grant, or collaborate still ask what you finished. A small shipped thing beats a large story that never left the group chat. “Passed risk sizing. Posted a bounty. Practice ledger only.” is a line. “I am early” is not.',
       'Leave the seed phrase out of every line. Leave guaranteed yield out too. The work can be practice and still be real work, as long as the page says it is practice.',
       'The houses count. Knocking on a neighbor’s door, claiming your room, sitting through the campus talk: those are visits and notes. The courses are the spine. Finish one before you narrate ten.',
-      'Sources: the city’s profile, which files the CV, resume, and portfolio from actions rather than from a purchased certificate.',
+      'Sources: Zahra’s VibeCamp notes, official provider pricing and Vercel preview documentation, plus the city’s profile. A completed test and an honest demo belong in a portfolio; a local simulation is not a published app.',
     ],
     questions: [
       {
@@ -366,7 +395,9 @@ const BASE_COURSES: Course[] = [
       'Fiat-backed designs say an issuer holds reserves, often cash and short government debt, and issues tokens against them. You are trusting the issuer, the reserves, and the attestation. You are not trusting a law of arithmetic.',
       'Crypto-collateralized designs lock other assets, often more than the tokens issued, and liquidate if that collateral falls. The peg can still gap when the market moves faster than the liquidation.',
       'Pegs with little or no reserve have broken in public. TerraUSD in May 2022 is the plain example: the design could not redeem at a dollar when the rush came. A logo that says stable is not a redemption window. This city does not sell one.',
-      'Sources: Federal Reserve notes on stablecoins; the May 2022 break of the TerraUSD peg, as a caution about an under-reserved design.',
+      'People use stablecoins for remittances, for holding a balance linked to a currency, and to pay suppliers or settle invoices. Some software can use them to pay for an API request. That convenience does not make them insured savings.',
+      'Check the provider and the network, fees and redemption terms. A dollar-linked token can lose its peg, and the dollar value can still move against the naira.',
+      'Sources: Federal Reserve notes on stablecoins; ethereum.org on stablecoin payments and remittances; the x402 Foundation specification.',
     ],
     questions: [
       {

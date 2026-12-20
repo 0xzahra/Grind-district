@@ -62,7 +62,7 @@ ok(weird.length > 1000, 'renderer does not throw on empty data')
 const save = { name: 'Amina Bello', skills: { spot: { passed: true } }, activities: [{ at, label: 'Passed Spot trading' }] }
 const c1 = canonicalCert(save, 'amina', 'spot', encodeCertId({ ...d, at: at + 999_000, t: 'Harvard MBA' }), at + 10_000_000)
 ok(c1.ok && c1.id === id, 'server rebuilds title + pass time from the save')
-ok(!canonicalCert({ ...save, skills: {} }, 'amina', 'spot', id).ok, 'refuses a course not passed')
+ok(!canonicalCert({ ...save, skills: {} }, 'amina', 'spot', id).ok, 'does not issue new individual lesson certificates')
 ok(!canonicalCert(save, 'bob', 'spot', id).ok, 'refuses someone else’s certificate')
 ok(!canonicalCert(save, 'amina', 'nope', id).ok, 'refuses unknown course')
 const c2 = canonicalCert({ ...save, activities: [] }, 'amina', 'spot', id, at + 1000)
@@ -90,11 +90,12 @@ ok(b58encode(b58decode('3yMApqCuCjXDWPrbjfR5mjCPTHqFG8Pux1TxQrEM35jj')) === '3yM
 type Row = Record<string, unknown>
 const tables: Record<string, Row[]> = { certificates: [], players: [{ privy_user_id: 'did:privy:amina', username: 'amina' }], player_progress: [{ privy_user_id: 'did:privy:amina', save }] }
 function q(t: string) {
-  const f: Array<[string, unknown]> = []; let lim = Infinity
-  const rows = () => (tables[t] ??= []).filter((r) => f.every(([k, v]) => r[k] === v)).slice(0, lim)
+  const f: Array<[string, unknown]> = []; const includes: Array<[string,unknown[]]> = []; let lim = Infinity
+  const rows = () => (tables[t] ??= []).filter((r) => f.every(([k, v]) => r[k] === v) && includes.every(([k,v])=>v.includes(r[k]))).slice(0, lim)
   const b = {
     select: () => b, order: () => b,
     eq: (k: string, v: unknown) => { f.push([k, v]); return b },
+    in: (k:string,v:unknown[])=>{includes.push([k,v]);return b},
     limit: (n: number) => { lim = n; return b },
     maybeSingle: async () => { const r = rows(); return r.length > 1 ? { data: null, error: { message: 'many' } } : { data: r[0] ?? null, error: null } },
     then: (ok: (v: unknown) => void) => ok({ data: rows(), error: null }),
@@ -128,18 +129,18 @@ ok(invalid(await call({ kind: 'cert', id: 'GD-ZZ00-ZZ00' })), 'unissued serial i
 ok(invalid(await call({ kind: 'cert', id: madeUp2 })), 'real player + real course but a made-up name is invalid')
 ok(invalid(await call({ kind: 'certpng', id: madeUp })) && invalid(await call({ kind: 'certmeta', id: madeUp })), 'made-up image + metadata are invalid')
 // A save that says passed is not enough: a new record needs a server-graded exam pass.
-const noPass = await issueCert(memDb, 'did:privy:amina', 'amina', 'spot', '')
+const noPass = await issueCert(memDb, 'did:privy:amina', 'amina', 'spot', '', true)
 ok(!noPass.ok && noPass.status === 403 && noPass.exam === true && tables.certificates.length === 0, 'save says passed but no exam pass: 403, nothing issued')
 ok(await recordExamPass(memDb, 'did:privy:amina', 'amina', 'spot', 4, 4), 'exam pass recorded')
 ok((await hasExamPass(memDb, 'did:privy:amina', 'spot')) === true && (await hasExamPass(memDb, 'did:privy:amina', 'risk')) === false, 'pass lookup is per player and course')
 await recordExamPass(memDb, 'did:privy:amina', 'amina', 'spot', 3, 4)
 ok((tables.cert_passes ?? []).filter((r) => r.privy_user_id === 'did:privy:amina' && r.course_id === 'spot').length === 1 && tables.cert_passes[0].score === 4, 'first pass is kept')
 // Issue from the synced save (no rank anywhere)
-const iss = await issueCert(memDb, 'did:privy:amina', 'amina', 'spot', '')
+const iss = await issueCert(memDb, 'did:privy:amina', 'amina', 'spot', '', true)
 ok(iss.ok && iss.row.cert_id === id && iss.row.serial === certSerial(back) && tables.certificates.length === 1, 'server issues one record from the synced save')
 const again = await issueCert(memDb, 'did:privy:amina', 'amina', 'spot', encodeCertId({ ...d, n: 'Someone Else' }))
 ok(again.ok && again.row.cert_id === id && tables.certificates.length === 1, 'asking again returns the same record')
-ok(!(await issueCert(memDb, 'did:privy:amina', 'amina', 'risk', '')).ok, 'refuses a course not passed')
+ok(!(await issueCert(memDb, 'did:privy:amina', 'amina', 'risk', '')).ok, 'does not issue new individual lesson certificates')
 ok(!Object.keys(tables.certificates[0]).some((k) => /rank/i.test(k)), 'record has no rank')
 // Real certificate resolves by id and by printed serial
 const html = await call({ kind: 'cert', id })
@@ -227,12 +228,32 @@ await certVoucher({ chain: 'base', course: 'spot', certId: id, to: '0x0000000000
 ok(r.o.code === 403 && /not linked/.test(String(r.o.body.error)), 'refuses a wallet not linked to the account')
 r = resOf()
 await certVoucher({ chain: 'base', course: 'risk', certId: encodeCertId({ ...d, c: 'risk', t: 'Risk sizing' }), to: '0x000000000000000000000000000000000000000A' }, r.res, fakeDb as never, 'did:privy:amina', 'amina', async () => ['0x000000000000000000000000000000000000000A'])
-ok(r.o.code === 403 && /not passed/.test(String(r.o.body.error)), 'refuses a course not passed')
+ok(r.o.code === 404 && /completed Campus sections/.test(String(r.o.body.error)), 'does not issue new individual lesson certificates')
 delete process.env.VITE_CERT_NFT_BASE; delete process.env.CERT_SIGNER_PRIVATE_KEY
 delete process.env.VITE_CERT_NFT_NEAR; delete process.env.CERT_NEAR_SIGNER_KEY
 r = resOf()
 await certVoucher({ chain: 'near', course: 'spot', certId: id, receiver: 'amina.testnet' }, r.res, fakeDb as never, 'near:amina.testnet', 'amina', async () => [])
 ok(r.o.code === 400 && /Base only/.test(String(r.o.body.error)), 'NEAR minting is gone: refused, Base only')
+
+// A section needs all of its required lessons and the authenticated player's graded results.
+const ada = 'did:privy:ada'
+tables.players.push({privy_user_id:ada,username:'ada'})
+const sectionSave = {name:'Ada',activities:[],skills:{internet:{passed:true},money:{passed:true},webEras:{passed:false}}}
+tables.player_progress.push({privy_user_id:ada,save:sectionSave})
+const incomplete = await issueCert(memDb,ada,'ada','section-1')
+ok(!incomplete.ok && incomplete.status===403,'an incomplete Campus section does not issue')
+sectionSave.skills.webEras.passed = true
+for (const course of ['internet','money']) await recordExamPass(memDb,ada,'ada',course,4,4)
+await recordExamPass(memDb,'did:privy:other','other','webEras',4,4)
+const stillMissing = await issueCert(memDb,ada,'ada','section-1')
+ok(!stillMissing.ok && stillMissing.missing?.join(',')==='webEras','another player’s quiz result cannot satisfy a section')
+await recordExamPass(memDb,ada,'ada','webEras',4,4)
+const section = await issueCert(memDb,ada,'ada','section-1')
+const repeatSection = await issueCert(memDb,ada,'ada','section-1')
+ok(section.ok && repeatSection.ok && section.row.cert_id===repeatSection.row.cert_id && section.row.course_title==='The Internet','completed section issues once')
+if (section.ok) ok((await call({kind:'cert',id:section.row.serial})).code===200,'issued section serial verifies on the public page')
+ok(!(await issueCert(memDb,'did:privy:other','ada','section-1')).ok,'another account cannot fetch an owned section credential')
+ok((await issueCert(memDb,'did:privy:amina','amina','spot')).ok,'earlier issued lesson still retrievable')
 
 // Certificate exam (api/_certExam.ts): graded on the server, a pass ticket for the voucher
 {
@@ -292,6 +313,25 @@ ok(r.o.code === 400 && /Base only/.test(String(r.o.body.error)), 'NEAR minting i
   ok(Attribution.toDataSuffix({ codes: [BUILDER_CODE] }) === `0x${BUILDER_SUFFIX}`, 'builder code suffix matches the ERC-8021 encoding')
   ok(withBuilderCode('0xabcd').endsWith(BUILDER_SUFFIX) && withBuilderCode('0xabcd').startsWith('0xabcd'), 'mint calldata keeps its arguments and ends with the builder code')
 }
+
+
+const { campusDisplaySections, campusTopics, campusTopicLessons, sectionCredential, sectionCredentials, missingSectionLessons } = await import('../src/campusSections.ts')
+const careerSection = sectionCredential('section-career-web3')!
+ok(campusDisplaySections.map(w => w.title).join('|') === 'The Internet|Blockchain|Blockchain Layers and Uses|Careers in Web3|The Scam That Taught Me', 'Campus displays five topics, with scams last')
+ok(sectionCredentials.filter(s => s.world === 5 || s.world === 6).length === 1 && sectionCredential('section-5')?.retired && sectionCredential('section-6')?.retired, 'Careers in Web3 replaces two older section awards without removing their definitions')
+const careerSkills = Object.fromEntries(careerSection.required.map(id => [id, { passed: true }]))
+ok(canonicalCert({ name: 'Amina', skills: careerSkills }, 'amina', careerSection.id).ok, 'combined certificate accepts the completed section')
+ok(missingSectionLessons(careerSection.id, { ...careerSkills, memes: undefined })?.includes('memes') && !canonicalCert({name:'Amina', skills:{...careerSkills,memes:undefined}}, 'amina',careerSection.id).ok, 'combined certificate requires the former Career lessons too')
+
+const topics = new Map(campusTopics.map(topic => [topic.title, campusTopicLessons(topic)]))
+const originalLessons = campusDisplaySections.flatMap(w => [...w.missions, ...(w.boss ? [w.boss] : []), ...(w.extra?.missions ?? []), ...(w.followOn?.missions ?? [])])
+const shownLessons = [...topics.values()].flat()
+ok([...topics.keys()].join('|') === 'The Internet|Blockchain|Careers in Web3|Trading|The Scam That Taught Me', 'Campus topic layout merges Blockchain and gives Trading its own topic')
+ok(new Set(shownLessons).size === shownLessons.length && [...shownLessons].sort().join() === [...originalLessons].sort().join(), 'topic reorganization preserves every course exactly once')
+ok(['layers','apps','stables','nfts','daos','carbon'].every(id => topics.get('Blockchain')?.some(x => x === id)) && ['spot','risk','memes','marketCaps','flowRead','topDown','cycleRisk'].every(id => topics.get('Trading')?.some(x => x === id)), 'applications and the marked trading lessons stay with their subjects')
+
+const { isCoursePassLabel } = await import('../src/courseTitleHistory.ts')
+ok(isCoursePassLabel('apps','Blockchain Applications','Passed Run a tiny town: Web3 apps') && isCoursePassLabel('agents','AI Agents','Passed Agents'), 'renamed lessons recognize prior passes under original titles')
 
 console.log(`cert: ${pass} passed, ${fail} failed`)
 if (fail) process.exit(1)

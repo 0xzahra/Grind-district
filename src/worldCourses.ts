@@ -1,3 +1,4 @@
+import { LAYERS_PARAGRAPHS, LAYERS_QUESTIONS } from './layersLesson.ts'
 // World missions written from Zahra's six-world outline (with Alejandro's review corrections).
 // Short cards, then interactive checks: "sort" and "match" chips, and a "slider" for the blockchain trilemma.
 import type { Course } from './courses.ts'
@@ -141,31 +142,28 @@ export const WORLD_COURSES: Course[] = [
     q('The trilemma says:', ['Every chain maxes all three', 'Designs trade one property off against the other two', 'Only security matters', 'Speed is free'], 1, 'It is a trade-off between the three.'),
   ] },
   // ---- World 4: Layers and Uses ----
-  { id: 'layers', minutes: '2 min', paragraphs: [
-    'Think of a city map. Layer 1 is the city itself: a base blockchain with its own security, like Bitcoin, Ethereum, Cardano, NEAR or TON.',
-    'Layer 2 is an express lane on top of a Layer 1 for cheaper, faster transactions, like Optimism, Arbitrum or Polygon zkEVM. Layer 0 is the road network between cities: base interoperability, like Cosmos.',
-    'Layer 3 is application-focused: chains built for one app or use, such as a game.',
-    'Sources: ethereum.org, "Layer 2"; Cosmos documentation.',
-  ], questions: [
-    q('Stack it: Cosmos, which connects many chains, is…', ['Layer 0', 'Layer 1', 'Layer 2', 'Layer 3'], 0, 'Base interoperability is Layer 0.', 'match'),
-    q('Stack it: NEAR is a…', ['Layer 0', 'Layer 1', 'Layer 2', 'Layer 3'], 1, 'NEAR is a base chain: Layer 1.', 'match'),
-    q('Stack it: Arbitrum, which settles on Ethereum, is…', ['Layer 0', 'Layer 1', 'Layer 2', 'Layer 3'], 2, 'Rollups on Ethereum are Layer 2.', 'match'),
-    q('Stack it: a chain made for one game, built on a Layer 2, is…', ['Layer 0', 'Layer 1', 'Layer 2', 'Layer 3'], 3, 'Application-focused chains are Layer 3.', 'match'),
-  ] },
-  { id: 'apps', minutes: '2 min', paragraphs: [
-    'Run a tiny town. Smart contracts are the town rules that run by themselves. dApps are the shops built on them.',
-    'DeFi is the town bank without a banker. DEXs are the market stalls for swapping tokens. Stablecoins are the cash that holds a steady price.',
-    'NFTs are deeds to one unique thing. DAOs are the town council voting with tokens. Decentralised identity is your ID card that you, not a platform, control.',
+  { id: 'layers', minutes: '3 min', paragraphs: LAYERS_PARAGRAPHS, questions: LAYERS_QUESTIONS },
+  { id: 'apps', minutes: '4 min', paragraphs: [
+    'A decentralized app, or dApp, uses a blockchain for part of what it does. Think of a tiny town: the website is the shopfront and a smart contract is one of the rules the shop follows.',
+    'Not every part of a dApp is decentralized. Its website, data feeds, or upgrade controls may still depend on a company or a small group.',
+    'DeFi uses smart contracts for financial services such as lending or swapping. A decentralized exchange, or DEX, is a DeFi app that lets people swap tokens.',
+    'Stablecoins are tokens designed to follow a reference price, usually a currency. People can use them to pay, send money or hold a dollar-linked balance; the peg is not guaranteed.',
+    'An NFT is a distinct token that can represent something like a ticket. It does not automatically grant copyright or ownership of the thing it depicts.',
+    'A DAO is a group that uses shared rules to make decisions. Members may vote on proposals and spending, but who has a vote depends on that DAO’s rules.',
+    'Decentralized identity lets you hold and present proofs, such as a credential. You still need to know who issued the proof and how it can be verified.',
+    'An application is the tool. A use case is the problem it helps solve. An NFT ticket is an application; checking a ticket at a venue is the use case. For carbon claims, a shared record can show who reported a credit retirement, not prove a tonne was removed.',
     'Sources: ethereum.org pages on smart contracts, DeFi, NFTs, DAOs and decentralised identity.',
   ], questions: [
     q('Match it: the town council votes on how to spend the treasury', ['DAO', 'DEX', 'NFT'], 0, 'Group voting with tokens is a DAO.', 'match'),
     q('Match it: you swap one token for another at a stall with no company in the middle', ['Stablecoin', 'DEX', 'Decentralised identity'], 1, 'That is a decentralised exchange.', 'match'),
     q('Match it: an ID you control, not a platform', ['Decentralised identity', 'Smart contract', 'Stablecoin'], 0, 'Self-controlled identity.', 'match'),
+    q('A website gets updated by one team, but a smart contract handles token swaps. What is decentralized here?', ['Every part of the website', 'The swap logic can run on-chain even if the website is centrally hosted', 'Nothing can be decentralized if there is a website'], 1, 'Different parts of the same app can have different operators.'),
+    q('Which option is a use case rather than the application itself?', ['An NFT contract', 'A DEX interface', 'Checking a ticket at a venue'], 2, 'A use case is the real-world problem or job, not its tool.'),
   ] },
   { id: 'useCases', minutes: '2 min', paragraphs: [
-    'Use cases are where blockchain applies. Utility is the value it brings there. Applications are the real things built, like crypto, DAOs, DeFi and NFTs.',
-    'It is used or piloted in financial services, insurance, healthcare records, supply chains and logistics, IoT, education certificates, e-voting, government records, media rights and sports and esports.',
-    'It fits when many parties need one shared record nobody can quietly change. It is a poor fit when one trusted party already keeps the record well.',
+    'A use case starts with a problem: several parties need to verify the same record. For example, a university issues a credential and an employer checks who issued it, without putting a private transcript on a public chain.',
+    'Other examples include tracing a coffee shipment, tracking the retirement of a carbon credit, or settling a cross-border invoice. A shared record can show what was submitted; it cannot guarantee that the off-chain claim was true.',
+    'Blockchain fits best when separate parties benefit from a shared record they can independently verify. If one trusted shopkeeper already manages a private stock list, an ordinary database is often the better choice.',
     'Sources: World Economic Forum and IBM blockchain case studies.',
   ], questions: [
     q('Match it: tracing where a coffee bag came from', ['Supply chain', 'E-voting', 'Not a blockchain problem'], 0, 'Many parties, one shared trail.', 'match'),

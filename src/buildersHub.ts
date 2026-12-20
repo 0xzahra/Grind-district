@@ -1,3 +1,4 @@
+import './buildersFolio.css'
 import { createZahraGuide } from './zahraGuide.ts'
 // The Builders Hub: who's who in Web3 (OGs, builders, bug hunters, shitposters...), the slang everyone uses (with a
 // quick quiz), and the Web2-to-Web3 match: six questions about what you do and like today, then your best-fit Web3
@@ -224,9 +225,24 @@ function matchPane(): HTMLElement {
     box.replaceChildren(el('p', `Question ${i + 1} of ${QUIZ.length}`, 'gm-kick'), bar, el('h4', q.q, 'od-title'), picks, ...(q.multi ? [go] : []), back)
   }
   const paintIntro = () => {
-    const go = el('button', 'Start · 6 quick questions', 'gm-key gm-go'); go.type = 'button'; go.onclick = () => { answers = []; paintQ(0) }
-    const nodes: HTMLElement[] = [el('h4', 'Turn your Web2 skills into a Web3 role', 'od-title'), el('p', 'Tell us what you do and like today. We match you to the Web3 roles that fit, show what carries over, what to learn, and the lessons and career track to start with.', 'an-says'), go]
-    if (answers.length === QUIZ.length) { const again = el('button', 'See my last result', 'gm-key gm-ghost'); again.type = 'button'; again.onclick = paintResult; nodes.push(again) }
+    const intro = el('div','','bh-intro')
+    intro.append(el('h4','Find a Web3 role','od-title'),
+      el('p','Take the quiz for suggestions, or compare roles in the directory. Coding is optional.','an-says'))
+    const choices = el('div','','bh-pathways')
+    const tile = (tag:string,title:string,sub:string) => {
+      const card = el('button','','bh-pathway')
+      card.type = 'button'
+      card.append(el('small',tag),el('strong',title),el('span',sub))
+      choices.append(card)
+      return card
+    }
+    const go = tile('Start here · 6 questions','Take the role quiz','Get suggestions based on what you enjoy and already do.')
+    go.onclick = () => { answers = []; paintQ(0) }
+    const notes = el('p','The quiz saves your last answers on this device.','an-says bh-fine')
+    const nodes: HTMLElement[] = [intro,choices,notes]
+    if (answers.length === QUIZ.length) {
+      const again = el('button', 'See my last quiz result', 'gm-key gm-ghost'); again.type = 'button'; again.onclick = paintResult; nodes.push(again)
+    }
     box.replaceChildren(...nodes)
   }
   const paintResult = () => {

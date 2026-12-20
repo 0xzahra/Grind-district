@@ -363,7 +363,7 @@ export function drawCertificate(g: Ctx, d: CertData, id: string, a: CertAssets, 
 
   g.fillStyle = C.muted
   g.font = `italic 400 31px ${F.serif}`
-  g.fillText('has passed the Grind District course', cx, 646)
+  g.fillText(d.c.startsWith('section-') ? 'has completed the Grind District section' : 'has passed the Grind District course', cx, 646)
 
   const title = (d.t || 'Course').toUpperCase()
   const tpx = fit(g, title, (px) => `600 ${px}px ${F.sans}`, 56, 30, 1160)

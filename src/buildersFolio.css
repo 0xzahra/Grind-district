@@ -1,0 +1,67 @@
+@import './studyTheme.css';
+
+#gd-modal .bh-card .bh-tabs{gap:3px;border-bottom:1px solid var(--study-rule);margin-bottom:4px}
+#gd-modal .bh-card .bh-tab{
+  box-sizing:border-box;min-height:44px;min-width:0;padding:6px 4px;line-height:1.2;overflow-wrap:anywhere;
+  border:0;border-radius:0;background:transparent;color:var(--study-muted);box-shadow:none;font-size:13px;
+}
+#gd-modal .bh-card .bh-tab[aria-pressed=true]{color:var(--study-green);box-shadow:inset 0 -2px currentColor}
+#gd-modal .bh-card .gd-coach:not(.gd-coach-open):has(.gd-listen:disabled) .gd-coach-note{display:none}
+#gd-modal .bh-card .bh-intro{padding:9px 0 1px}
+#gd-modal .bh-card .bh-intro small,#gd-modal .bh-card .bh-pathway small{
+  display:block;color:var(--study-gold);font:720 11px/1.25 var(--study-sans);letter-spacing:.09em;text-transform:uppercase;
+}
+html body #gd-modal .bh-card .bh-intro h4{
+  margin:4px 0 3px;color:var(--study-ink);font:normal clamp(23px,6.4vw,31px)/1.13 var(--study-display)!important;
+  letter-spacing:-.02em;
+}
+#gd-modal .bh-card :is(.bh-intro .an-says,.bh-fine){color:var(--study-muted);margin:1px 0}
+#gd-modal .bh-card .bh-fine{font-size:12px}
+#gd-modal .bh-card .bh-pathways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#gd-modal .bh-card .bh-pathway{
+  display:block;min-width:0;min-height:44px;padding:10px 11px;border:1px solid var(--study-rule);border-radius:11px;
+  background:var(--study-tint);color:var(--study-ink);text-align:start;text-transform:none;text-shadow:none;
+  font:525 13px/1.32 var(--study-sans);box-shadow:inset 0 1px #fff2;cursor:pointer;overflow-wrap:anywhere;
+}
+#gd-modal .bh-card .bh-pathway strong{display:block;color:var(--study-ink);font-size:15px;margin:3px 0 2px}
+#gd-modal .bh-card .bh-pathway span{color:var(--study-muted)}
+#gd-modal .bh-card .bh-pathway:active{box-shadow:inset 0 2px 4px #0002}
+#gd-modal .bh-card :is(.bh-pathway,.bh-tab):focus-visible{outline:2px solid var(--study-gold);outline-offset:-1px}
+#gd-modal .bh-card .linked-lessons summary{box-sizing:border-box;min-height:44px}
+#gd-modal .bh-card .bh-start{
+  margin:0;min-width:0;padding:9px 10px 0;border:1px solid var(--study-rule);border-radius:12px;
+  background:var(--study-tint);color:var(--study-ink);
+}
+#gd-modal .bh-card .bh-start h4{
+  margin:0 0 3px;color:var(--study-ink);font:710 15px/1.25 var(--study-sans)!important;
+  text-transform:none;letter-spacing:0;
+}
+#gd-modal .bh-card .bh-start p{margin:0;font:480 13px/1.38 var(--study-sans);color:var(--study-muted)}
+#gd-modal .bh-card .bh-start-choices,#gd-modal .bh-card .bh-start-actions{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:6px 0;
+}
+#gd-modal .bh-card .bh-start button{
+  box-sizing:border-box;min-width:0;min-height:44px;padding:6px 7px;border:1px solid var(--study-rule);border-radius:8px;
+  background:var(--study-page);color:var(--study-ink);font:660 13px/1.24 var(--study-sans);
+  cursor:pointer;white-space:normal;overflow-wrap:anywhere;text-shadow:none;text-transform:none;
+}
+#gd-modal .bh-card .bh-start button[aria-pressed=true]{
+  border-color:var(--study-green);background:var(--study-lift);color:var(--study-green);box-shadow:inset 0 -2px currentColor;
+}
+#gd-modal .bh-card .bh-start .bh-start-go{border-color:var(--study-action);background:var(--study-action);color:var(--study-on-action)}
+#gd-modal .bh-card .bh-start-actions button:only-child{grid-column:1 / -1}
+#gd-modal .bh-card .bh-start-route{padding-top:3px}
+#gd-modal .bh-card .bh-start-route[hidden]{display:none!important}
+#gd-modal .bh-card .bh-start-cv{border-top:1px solid var(--study-rule);margin-top:5px}
+#gd-modal .bh-card .bh-start-cv summary{box-sizing:border-box;min-height:44px;padding:10px 0;color:var(--study-green);font:630 13px/1.3 var(--study-sans);cursor:pointer}
+#gd-modal .bh-card .bh-start-cv p{margin:0 0 10px}
+#gd-modal .bh-card .bh-start :is(button,summary):focus-visible{outline:2px solid var(--study-gold);outline-offset:1px}
+@media(max-width:350px){
+  #gd-modal .bh-card .bh-pathway{padding-inline:8px}
+  #gd-modal .bh-card .bh-tab{font-size:12px}
+}
+
+#gd-modal .bh-card .bh-learning-path > summary {
+  min-height:44px; padding:10px 0; box-sizing:border-box; cursor:pointer;
+  color:var(--study-green); font:650 14px/1.5 var(--study-sans);
+}

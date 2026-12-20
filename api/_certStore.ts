@@ -1,3 +1,4 @@
+import { sectionCredential } from '../src/campusSections.js'
 // Server certificate records (Supabase `certificates`, service role only; clients cannot read or write it).
 // A certificate page renders only from a record here. Underscore = not a Vercel function.
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
@@ -40,19 +41,31 @@ const toRow = (id: string, d: CertData, source: string, userId: string | null, t
 })
 
 /** The certificate for this player and course: the existing record, or a new one issued from the synced save. */
-export async function issueCert(db: SupabaseClient, userId: string, username: string, course: string, hintId = ''): Promise<{ ok: true; row: CertRow } | { ok: false; status: number; error: string; exam?: boolean }> {
+export async function issueCert(db: SupabaseClient, userId: string, username: string, course: string, hintId = '', legacyIssue = false): Promise<{ ok: true; row: CertRow } | { ok: false; status: number; error: string; exam?: boolean; missing?: string[] }> {
   const u = username.toLowerCase()
-  const have = await db.from('certificates').select(COLS).eq('username', u).eq('course_id', course).eq('source', 'issued').maybeSingle()
+  const have = await db.from('certificates').select(COLS + ', privy_user_id').eq('username', u).eq('course_id', course).eq('source', 'issued').maybeSingle()
   if (have.error) return { ok: false, status: 503, error: 'certificates unavailable' }
-  if (have.data) return { ok: true, row: have.data as CertRow }
+  if (have.data) return have.data.privy_user_id === userId ? { ok: true, row: have.data as CertRow } : { ok:false, status:403, error:'certificate belongs to another account' }
+  const section = sectionCredential(course)
+  if (section?.retired) return {ok:false,status:404,error:'this certificate has been replaced by Careers in Web3'}
+  if (!section && !legacyIssue) return {ok:false,status:404,error:'new certificates are issued for completed Campus sections'}
   const prog = await db.from('player_progress').select('save').eq('privy_user_id', userId).maybeSingle()
+  if (prog.error) return {ok:false,status:503,error:'progress unavailable'}
   const save = prog.data?.save as Save | undefined
   const c = canonicalCert(save as never, u, course, hintId)
   if (!c.ok) return { ok: false, status: 403, error: c.error }
   // A new record also needs a pass on the server-graded exam (recorded by op=cert-grade).
-  const passed = await hasExamPass(db, userId, course)
-  if (passed === null) return { ok: false, status: 503, error: 'certificates unavailable' }
-  if (!passed) return { ok: false, status: 403, error: 'pass the short certificate exam first', exam: true }
+  if (section) {
+    const checks = await db.from('cert_passes').select('course_id').eq('privy_user_id', userId).in('course_id', section.required)
+    if (checks.error) return {ok:false,status:503,error:'could not check verified lesson results'}
+    const passed = new Set((checks.data ?? []).map(r => r.course_id))
+    const missing = section.required.filter(id => !passed.has(id))
+    if (missing.length) return {ok:false,status:403,error:'confirm your earlier lesson results before issuing this section certificate',missing}
+  } else {
+    const passed = await hasExamPass(db, userId, course)
+    if (passed === null) return { ok: false, status: 503, error: 'certificates unavailable' }
+    if (!passed) return { ok: false, status: 403, error: 'pass the short certificate exam first', exam: true }
+  }
   const tries = Number(save?.skills?.[course]?.tries)
   const ins = await db.from('certificates').upsert(toRow(c.id, c.data, 'issued', userId, Number.isFinite(tries) ? tries : null), { onConflict: 'cert_id', ignoreDuplicates: true })
   // (A parallel first ask may have issued it a moment ago: read back whatever is recorded for this course.)

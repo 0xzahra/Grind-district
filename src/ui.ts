@@ -1,3 +1,5 @@
+import { sectionCredentials, missingSectionLessons } from './campusSections.ts'
+import { openSectionCertificate, earlierCertificates } from './sectionCertificate.ts'
 import './gadgetCatalog.css'
 import { screenTimeBox } from './screenTimeView.ts'
 import { runLab } from './practiceLab.ts'
@@ -566,7 +568,7 @@ export function mountUi(
     const sub = (t: string) => { const h = document.createElement('p'); h.className = 'kicker pfold-sub'; h.textContent = t; return h }
     const cvWrap = document.createElement('div')
     cvWrap.className = 'cv-wrap'
-    const paper = renderCvPaper()
+    const paper = renderCvPaper(id => { if (getSave() === save) void openCertificate(id) }, id => { if (getSave() === save) void openSectionCertificate(id) })
     const cvBar = document.createElement('div')
     cvBar.className = 'cv-actions'
     cvBar.append(button('Download PDF', 'primary', () => { if (getSave() === save) printCv(paper) }))
@@ -574,6 +576,7 @@ export function mountUi(
       if (getSave() === save) void shareCv().then((r) => toast(r === 'copied' ? 'CV link copied.' : r === 'shared' ? 'CV shared.' : 'Could not share just now.'))
     }))
     cvWrap.append(paper, cvBar)
+    if (signedIn) cvWrap.append(earlierCertificates())
     if (!certIds.length) cvWrap.append(para('Pass a course on Campus and it goes on your CV.', 'muted'))
     else if (!signedIn) cvWrap.append(para('Saved on this device. Your PDF is yours to keep. Download a copy before signing in.', 'muted'))
     // Long lists fold (owner, 3 Dec): four show, the rest open with one tap.
@@ -851,7 +854,7 @@ export function mountUi(
           if (!passed) track('course_start', { course: id })
           body.replaceChildren(studio({
             start, back: showList, leave: close,
-            certificate: passed ? () => void openCertificate(id) : undefined,
+            certificate: passed && section && qualifies() ? () => void openSectionCertificate(section.id) : undefined,
             finish: (answers, missed) => {
               if (answers.length !== course.questions.length || answers.some(i => i < 0)) return
               const first = !Object.values(getSave().skills).some(x => x?.passed)
@@ -876,6 +879,8 @@ export function mountUi(
       if (lock) { const w = worldOf(id); body.replaceChildren(stack(button('← Your topics', 'ghost', showList), courseVisual(id), para(lessonDisplayTitle(id), 'kicker'), para(`🔒 ${lock}.${w ? ` This mission is in ${w.title}.` : ''}`))); return }
       const save = getSave()
       const passed = save.skills[id]?.passed
+      const section = sectionCredentials.find(item => item.required.includes(id))
+      const qualifies = () => !!section && getSave() === save && missingSectionLessons(section.id, save.skills)?.length === 0
       const resuming = lessonsTried.has(id)
       const film = filmFor(id)
       if (!film) { showList(); return }
@@ -895,7 +900,7 @@ export function mountUi(
       const player = studio(film, {
         back: showList, leave: close, skipOpening: !!passed || resuming,
         ask: askZahraKey(id, film.title),
-        certificate: passed ? () => void openCertificate(id) : undefined,
+        certificate: passed && section && qualifies() ? () => void openSectionCertificate(section.id) : undefined,
         onward: passed ? () => { const next = nextMission(); if (next && next !== id) showCourse(next); else showList() } : undefined,
         track: (i, checking) => {
           if (lessonNow?.id !== id) return
@@ -917,7 +922,8 @@ export function mountUi(
           if (picks.length !== course.questions.length || picks.some(n => n < 0)) return
           if (passed) {
             const verify = import('./certMint.ts').then(m => m.verifyCourse(course, picks)).catch(() => false)
-            void openCertificate(id, { verify })
+            if (section && qualifies()) void openSectionCertificate(section.id, verify)
+            else void verify.then(ok => { if (getSave() === save) toast(ok ? 'Lesson verified on your CV.' : 'Lesson is already on your CV.') })
             return
           }
           const firstPass = !Object.values(getSave().skills).some(x => x?.passed)
@@ -931,7 +937,7 @@ export function mountUi(
           const verify = import('./certMint.ts').then(m => m.verifyCourse(course, picks)).catch(() => false)
           if (firstPass) open('profile')
           else showList()
-          void openCertificate(id, { first: firstPass, verify })
+          if (section && qualifies()) void openSectionCertificate(section.id, verify)
         }
       })
       body.replaceChildren(player)

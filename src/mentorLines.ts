@@ -40,7 +40,7 @@ export function biteCards(paragraphs: string[]): string[] {
     if (/^Sources?:/i.test(p.trim())) continue
     // A dot inside a word (revoke.cash, x.com, 0.5) is not the end of a sentence: hide it while splitting.
     const DOT = '\u0007'
-    const kept = p.replace(/(\w)\.(?=\w)/g, `$1${DOT}`)
+    const kept = p.replace(/(\w)\.(?=\w)/g, `$1${DOT}`).replace(/\.hermes(?=\u0007md\b)/g, `${DOT}hermes`)
     const sentences = (kept.match(/[^.!?]+[.!?]+["”’)]*\s*|[^.!?]+$/g)?.map((s) => s.trim()).filter(Boolean) ?? [kept]).map((s) => s.split(DOT).join('.'))
     let cur = ''
     let n = 0

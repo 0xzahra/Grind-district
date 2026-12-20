@@ -5,13 +5,13 @@ import { BOARD_LABELS } from './cafeFlag.ts'
 import { partySize } from './messages.ts'
 import { getSave, onActivity, addReputation, earnCash, slotKey } from './state.ts'
 import { SKILL_META, SKILL_ORDER, COURSE_CASH, type SkillId } from './logic.ts'
-import { WORLDS, worldDone, worldOpen, worldOf, nextMission, lockReason, worldLockText, careersOpen, tradingOpen, PATH_LESSONS } from './worlds.ts'
+import { WORLDS, worldOpen, worldOf, nextMission, lockReason, worldLockText, careersOpen, tradingOpen, PATH_LESSONS } from './worlds.ts'
 import { COURSES } from './courses.ts'
 import { isCoursePassLabel } from './courseTitleHistory.ts'
 import { TRACKS, JOBS, JOB_LEVELS, JOB_XP_PER_LEVEL, WEEKLY_POOL, SEASON, RANKS_LADDER, RANK_STEPS, DISCLAIMER, type TaskKind } from './careerData.ts'
 import { schedule } from './events.ts'
 import { courseArt, careerArt } from './courseArt.ts'
-import { renderPassport } from './skillPassport.ts'
+import { campusTopics, campusGroupLessons, campusTopicLessons } from './campusSections.ts'
 
 type FeedPost = { at: number; text: string; go?: string }
 type Career = {
@@ -50,7 +50,7 @@ function kindOf(kind: string, label: string): { k: TaskKind; course?: SkillId } 
   if (kind === 'skill' && label.startsWith('Passed ')) { const id = SKILL_ORDER.find((s) => isCoursePassLabel(s, SKILL_META[s].title, label)); return { k: 'course', course: id } }
   if (kind === 'trade') return { k: 'trade' }
   if (label.startsWith('Joined ') || label.startsWith('Sat through the campus talk')) return { k: 'conference' }
-  if (label === 'Posted a bounty') return { k: 'bounty' }
+  if (label === 'Posted a bounty' || label === 'Prepared a meme to share') return { k: 'bounty' }
   if (BOARD_LABELS.includes(label)) return { k: 'cafe' }
   if (label.startsWith('Gym ')) return { k: 'gym' }
   if (label.startsWith('Pledged to')) return { k: 'pledge' }
@@ -172,23 +172,25 @@ function lessonRow(id: SkillId, passed: boolean, next: boolean): HTMLElement {
   row.append(courseArt(id, 'cr-lesson-art'))
   const lock = lockReason(id)
   const shut = !!lock && !worldOpen(worldOf(id)?.n ?? 0) // the World's header says why
-  info.append(el('strong', SKILL_META[id].title), el('small', passed ? 'Passed · on your CV' : lock ? (shut ? lessonSize(id) : `🔒 ${lock}`) : `${next ? 'Up next' : 'Not started'} · +$${COURSE_CASH} on pass`))
+  const title = el('strong', SKILL_META[id].title)
+  if (passed) { const check = el('span', '✓', 'cr-pass'); check.setAttribute('aria-hidden', 'true'); title.prepend(check) }
+  info.append(title, el('small', passed ? 'Passed · on your CV' : lock ? (shut ? lessonSize(id) : `🔒 ${lock}`) : `${next ? 'Up next' : 'Not started'} · +$${COURSE_CASH} on pass`))
   const b = btn(passed ? 'Review' : lock ? '🔒' : 'Start', () => { if (!lock) window.dispatchEvent(new CustomEvent('gd:course', { detail: id })) }, passed || lock ? 'cr-btn' : 'cr-btn primary')
   if (lock) b.setAttribute('aria-disabled', 'true')
   row.append(info, b)
   return row
 }
 export function renderCareer(root: HTMLElement, go: (to: string) => void, onPins: () => void, tab = 'overview'): void {
+  if (tab === 'passport') tab = 'courses' // Old shortcuts now open Lessons.
   rollWeek()
   const s = getSave()
   const tabs = el('div', '', 'cr-tabs')
   const body = el('div', '', 'cr-body')
   // Keep related destinations in one section. Direct links still open the exact view.
   const groups = [
-    { name: 'Lessons', views: [['courses', 'Lessons']] },
+    { name: 'Lessons', views: [['courses', 'Courses'], ['history', 'History']] },
     { name: 'Work', views: [['paths', 'Careers'], ['jobs', 'Jobs']] },
     { name: 'Progress', views: [['overview', 'Overview'], ['weekly', 'Weekly']] },
-    { name: 'Passport', views: [['passport', 'Stamps'], ['history', 'History']] },
   ] as const
   const select = (id: string, label: string, active: boolean) => {
     const b = btn(label, () => renderCareer(root, go, onPins, id), 'cr-tab' + (active ? ' on' : ''))
@@ -209,30 +211,35 @@ export function renderCareer(root: HTMLElement, go: (to: string) => void, onPins
   if (tab === 'courses' || tab === 'paths' || tab === 'overview') { const n = nextStepCard(); if (n) body.append(n) }
   const selling = (label = 'Marketing & Selling · 14 clips', clip = 0) =>
     btn(label, () => window.dispatchEvent(new CustomEvent('gd:marketing', { detail: clip })), 'cr-btn marketing-link')
-  if (['courses', 'paths', 'overview'].includes(tab)) body.append(selling())
+  if (['paths', 'overview'].includes(tab)) body.append(selling())
   if (tab === 'courses') {
     const passed = PATH_LESSONS.filter((id) => s.skills[id]?.passed).length
-    body.append(el('h3', 'Courses on Campus'), bar('Courses passed', passed, PATH_LESSONS.length), el('p', 'Each pass adds a certificate to your CV.', 'cc-muted'),
+    body.append(el('h3', 'Courses on Campus'), bar('Courses passed', passed, PATH_LESSONS.length), el('p', 'Each pass adds to your CV. Finish a section to earn its certificate.', 'cc-muted'),
       btn('Visit Campus', () => go('place:Campus')))
     const firstOpen = nextMission()
     // Each World folds into a dropdown: its name, reward and progress on one line, the lessons inside. The World
     // with your next lesson opens by itself; tap any World to open or close it.
-    for (const w of WORLDS) {
-      const ids = [...w.missions, ...(w.boss ? [w.boss] : []), ...(w.extra?.missions ?? [])]
-      const got = ids.filter((id) => s.skills[id]?.passed).length, done = worldDone(w.n) && w.n < 6
+    for (const w of campusTopics) {
+      const required = campusTopicLessons(w, true)
+      const got = required.filter(id => s.skills[id]?.passed).length, done = got === required.length
+      const ids = campusTopicLessons(w)
       const box = el('details', '', `cr-world${done ? ' done' : ''}`) as HTMLDetailsElement
       box.open = ids.includes(firstOpen as SkillId) || (!firstOpen && w.n === 1)
       const sum = el('summary', '', 'cr-world-sum')
-      const words = el('span', '', 'cr-world-words'); words.append(el('small', `${worldOpen(w.n) ? (done ? '✓ done' : 'Topic') : `🔒 ${worldLockText(w.n)}`}`), el('b', w.title), el('span', w.reward, 'cr-world-reward'))
-      sum.append(words, el('span', `${got}/${ids.length}`, `cr-world-count${got === ids.length ? ' full' : ''}`), el('i', '', 'cr-world-chev'))
+      const words = el('span', '', 'cr-world-words'); words.append(el('small', `${(w.n === 6 || worldOpen(w.n)) ? (done ? '✓ done' : 'Topic') : `🔒 ${worldLockText(w.n)}`}`), el('b', w.title), el('span', w.summary, 'cr-world-reward'))
+      sum.append(words, el('span', `${got}/${required.length}`, `cr-world-count${done ? ' full' : ''}`), el('i', '', 'cr-world-chev'))
       box.append(sum)
-      for (const id of ids) box.append(lessonRow(id, !!s.skills[id]?.passed, id === firstOpen))
+      for (const g of w.groups) {
+        if (g.title) box.append(el('h4', g.title + (g.note === 'optional' ? ' · optional' : ''), 'cr-world-group'))
+        if (g.note === 'trading' && !worldOpen(6)) box.append(el('p', worldLockText(6), 'cc-muted'))
+        for (const id of campusGroupLessons(g)) box.append(lessonRow(id, !!s.skills[id]?.passed, id === firstOpen))
+      }
+      if (w.careerMap) box.append(selling())
       body.append(box)
     }
     return
   }
   if (tab === 'history') { renderFeed(body, go); return }
-  if (tab === 'passport') { renderPassport(body, go); return }
   if (tab === 'overview') {
     const passed = SKILL_ORDER.filter((id) => s.skills[id]?.passed)
     if (upgradeCard) body.append(upgradeCard())
@@ -301,15 +308,20 @@ export function renderCareer(root: HTMLElement, go: (to: string) => void, onPins
 }
 
 export function renderFeed(root: HTMLElement, go: (to: string) => void): void {
-  const list = el('ol', '', 'cc-list cr-feed')
+  const list = el('ol', '', 'cr-feed')
   for (const p of c.feed) {
-    const li = el('li'); const b = el('button', '', 'cc-row'); b.type = 'button'
-    b.append(el('p', p.text), el('time', new Date(p.at).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })))
-    if (p.go) { b.append(el('span', p.go.startsWith('place:') ? `Go to ${p.go.slice(6)} ›` : 'Open ›', 'cc-go')); b.onclick = () => go(p.go!) }
-    li.append(b); list.append(li)
+    const li = el('li')
+    const stamp = new Date(p.at)
+    const time = el('time', stamp.toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))
+    if (Number.isFinite(stamp.valueOf())) time.dateTime = stamp.toISOString()
+    li.append(time, el('p', p.text.replace(/^Live now: /i, 'Event: ')))
+    if (p.go && !/^Live now: /i.test(p.text)) {
+      li.append(btn(p.go.startsWith('place:') ? `Go to ${p.go.slice(6)} ›` : 'Open ›', () => go(p.go!), 'cr-feed-action'))
+    }
+    list.append(li)
   }
   if (!c.feed.length) list.append(el('li', 'Quiet so far. Pass a course, rank up or join an event.', 'empty'))
-  root.replaceChildren(el('p', 'Real city events. No likes, no counts.', 'cc-muted'), list)
+  root.replaceChildren(el('p', 'Recent lessons, milestones and city events.', 'cc-muted'), list)
 }
 
 /** Equipped plate frame id ('' when none), for the profile nameplate. */

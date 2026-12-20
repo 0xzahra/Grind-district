@@ -237,3 +237,16 @@ html body #sheet .profile-folio .profile-card-list { gap: 6px; }
 html body #sheet .profile-folio .profile-card-list > .muted { margin: 0; font-size: .82rem; line-height: 1.35; }
 .profile-folio .profile-card-list > button { justify-self: start; }
 .profile-folio .profile-card-list > [role=status]:empty { display: none !important; }
+
+/* Branded portrait stage: keep cream text on forest, place the real outfit against the logo green. */
+.profile-folio .folio-nameplate{border-color:#06ed79;background:linear-gradient(110deg,#082a21,#0a4130)}
+.profile-folio .folio-nameplate:has(.folio-portrait){grid-template-columns:minmax(0,1fr) clamp(100px,33%,148px)}
+.profile-folio .folio-portrait{
+  block-size:clamp(144px,46vw,190px);border-radius:12px;
+  background:radial-gradient(ellipse at 50% 39%,#d3ffe7 0%,#43f798 55%,#06ed79 88%);
+}
+.profile-folio .folio-portrait:has(img[hidden]){background:none}
+html body #sheet .profile-folio .folio-portrait img{
+  padding:2px;box-sizing:border-box;min-width:0;min-height:0;
+  filter:brightness(1.08) drop-shadow(0 3px 5px #0b302d65);
+}

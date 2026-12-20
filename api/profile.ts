@@ -121,10 +121,15 @@ export default async function handler(req: Req, res: Res) {
     }
     return res.status(200).json({ ok: true })
   }
+  if (req.query?.op === 'cert-owned') {
+    const result = await db.from('certificates').select('course_id,serial,course_title').eq('privy_user_id',userId).order('issued_ms',{ascending:false}).limit(100)
+    if (result.error) return res.status(503).json({error:'certificates unavailable'})
+    return res.status(200).json({certificates:result.data ?? []})
+  }
   if (req.query?.op === 'cert-issue') {
     // The player's certificate for a passed course: the server record (issued from the synced save on first ask).
-    const r = await issueCert(db, userId, p.data.username, String(req.body?.course ?? ''), String(req.body?.certId ?? ''))
-    if (!r.ok) return res.status(r.status).json({ error: r.error, ...(r.exam ? { exam: true } : {}) })
+    const r = await issueCert(db, userId, p.data.username, String(req.body?.course ?? ''), String(req.body?.certId ?? ''), false)
+    if (!r.ok) return res.status(r.status).json({ error: r.error, ...(r.exam ? { exam: true } : {}), ...(r.missing ? { missing: r.missing } : {}) })
     return res.status(200).json({ certId: r.row.cert_id, serial: r.row.serial, name: r.row.player_name, at: r.row.issued_ms })
   }
   if (req.query?.op === 'lb') {

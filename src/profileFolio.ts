@@ -77,7 +77,7 @@ export function profileNameplate(data: Nameplate) {
     frame.append(img)
     hero.append(frame)
     const capture = () => {
-      if (!hero.isConnected || !data.current()) return
+      if (!hero.isConnected || !data.current() || !img.hidden) return
       const result = data.portrait?.()
       if (!result) return
       img.src = result
