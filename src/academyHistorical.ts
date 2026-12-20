@@ -35,19 +35,19 @@ export function campusFxEvidence(){
     const x=(i:number)=>32+(i+.5)*240/data.weeks.length
     const y=(n:number)=>157-(n-bottom)*120/(top-bottom)
     const svg=graphic('svg',{viewBox:'0 0 338 198',role:'img','aria-label':'EUR/USD weekly ECB reference observations. Exact values appear in the table. Shading after the answer marks later observations.'})
-    if(revealed)svg.append(graphic('rect',{x:32+before*240/data.weeks.length,y:25,width:240*(data.weeks.length-before)/data.weeks.length,height:137,fill:'#e5f2e9'}))
+    if(revealed)svg.append(graphic('rect',{x:32+before*240/data.weeks.length,y:25,width:240*(data.weeks.length-before)/data.weeks.length,height:137,fill:'#152e23'}))
     ;[bottom,rule,top].forEach((n,i)=>{
       const yy=y(n)
-      svg.append(graphic('line',{x1:32,x2:272,y1:yy,y2:yy,stroke:i===1?'#8b561a':'#c3d2c9','stroke-dasharray':i===1?'4 3':'0'}))
-      const t=graphic('text',{x:277,y:yy+4,'font-size':13,fill:i===1?'#75400c':'#173c30'})
+      svg.append(graphic('line',{x1:32,x2:272,y1:yy,y2:yy,stroke:i===1?'#f3bf65':'#294137','stroke-dasharray':i===1?'4 3':'0'}))
+      const t=graphic('text',{x:277,y:yy+4,'font-size':13,fill:i===1?'#f3bf65':'#b3cdc1'})
       t.textContent=dollars(n);svg.append(t)
     })
     weeks.forEach(({firstMaxMinLast_1e4:[first,high,low,last]},i)=>{
-      const px=x(i),colour=last>=first?'#127852':'#aa353c'
+      const px=x(i),colour=last>=first?'#38e29e':'#ff6178'
       svg.append(graphic('line',{x1:px,x2:px,y1:y(high),y2:y(low),stroke:colour,'stroke-width':1.8}),
         graphic('rect',{x:px-4,y:Math.min(y(first),y(last)),width:8,height:Math.max(2,Math.abs(y(first)-y(last))),fill:colour,rx:1}))
       if([0,4,8,12,15].includes(i)){
-        const t=graphic('text',{x:px,y:177,fill:'#173c30','font-size':10,'text-anchor':'middle'});t.textContent=data.weeks[i].weekOf.slice(5);svg.append(t)
+        const t=graphic('text',{x:px,y:177,fill:'#b3cdc1','font-size':10,'text-anchor':'middle'});t.textContent=data.weeks[i].weekOf.slice(5);svg.append(t)
       }
     })
     const cap=text('figcaption',revealed?'Shaded area: later ECB observations revealed after your answer.':'Later observations are hidden until you answer.')

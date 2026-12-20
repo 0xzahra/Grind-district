@@ -1,3 +1,5 @@
+import { mountTacticalDeck } from './menu.ts'
+import { tacticalBeacons } from './tacticalBeacons.ts'
 import './cityStatsDashboard.css'
 import { cityMentor } from './cityMentor.ts'
 import { scamInboxReady } from './scamInboxPractice.ts'
@@ -89,7 +91,7 @@ import { PLAZA_BENCH_LEN, STREET_BENCH_LEN, benchSlots, pickBenchSlot, createSea
 import { tickTvs } from './tv.ts'
 import { tickWater } from './water.ts'
 import { createPhysicalSky } from './sky.ts'
-import { startNeeds, tickNeeds, adjust as adjustNeeds, paintNeedsCard, renderNeeds, onNeeds } from './needs.ts'
+import { startNeeds, tickNeeds, adjust as adjustNeeds, paintNeedsCard, renderNeeds, onNeeds, needs, NEEDS } from './needs.ts'
 import { startCashAlert } from './sfx.ts'
 import { startReputation } from './rep.ts'
 import { renderHoldings } from './walletHoldings.ts'
@@ -1457,8 +1459,13 @@ const apiAgents = createRemoteAgents(scene)
   const ccSheet = must<HTMLElement>('#cc-sheet')
   const sheetTitle = must<HTMLElement>('#cc-sheet-title')
   const sheetBody = must<HTMLElement>('#cc-sheet-body')
+  let deckPlayer: HTMLElement | undefined
+  let deck: ReturnType<typeof mountTacticalDeck> = null
   const paintStatus = () => {
     must('#cc-balance').textContent = `$${getSave().ledger.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+    if (deck) deck.telemetry.textContent = (must('#cc-balance').textContent ?? '') + ' SHRIMP'
+    if (deckPlayer) deckPlayer.textContent = getSave().name + ' / ' + rankFor(getSave().xp).label
+
     {
       const jobId = getCareer().job
       const jobTitle = jobId ? (JOBS.find((j) => j.id === jobId)?.title ?? '') : ''
@@ -1770,7 +1777,7 @@ const apiAgents = createRemoteAgents(scene)
     if (hit?.id === 'cc-dismiss') { setCC(false); railToggle.focus({ preventScroll: true }); return }
     // Buttons that open a sheet inside the control centre (Career, Feed, ...) must not close it: closing runs
     // closeSheet, so the sheet flashed open then vanished. Only close when the tap left no sheet open.
-    if (!hit || hit.closest('#cc-keylist') || ['cc-keys', 'cc-bell', 'cc-status', 'cc-msg', 'cc-career', 'cc-feed', 'cc-needs', 'cc-for-you-key', 'cc-quests', 'cc-memes'].includes(hit.id)) return
+    if (!hit || hit.closest('.deck-tabs, #cc-keylist') || ['cc-keys', 'cc-bell', 'cc-status', 'cc-msg', 'cc-career', 'cc-feed', 'cc-needs', 'cc-for-you-key', 'cc-quests', 'cc-memes'].includes(hit.id)) return
     window.setTimeout(() => { if (ccSheet.hidden) setCC(false) }, 0)
   })
   window.addEventListener('keydown', (event) => {
@@ -1943,6 +1950,38 @@ const apiAgents = createRemoteAgents(scene)
   const claimKey = document.createElement('button'); claimKey.type = 'button'; claimKey.className = 'cc-claim'; claimKey.textContent = 'Claim'
   streakCard.append(streakIcon, streakText, claimKey)
   learnKey?.after(streakCard)
+  const hud = must<HTMLElement>('#hud')
+  deckPlayer = document.createElement('strong')
+  deckPlayer.className = 'deck-player-label'
+  const playerPlate = document.createElement('span')
+  playerPlate.className = 'deck-player-plate'
+  playerPlate.append(deckPlayer)
+  const hudNeeds = document.createElement('span')
+  hudNeeds.className = 'deck-needs'
+  hudNeeds.setAttribute('role','img')
+  for(let i=0;i<6;i++)hudNeeds.append(document.createElement('i'))
+  playerPlate.append(hudNeeds)
+  must('#hud-balance-cluster').prepend(playerPlate)
+  const updateNeedsDeck = () => {
+    const state = needs()
+    for(const ring of [hudNeeds,deck?.ring]) {
+      if(!ring)continue
+      ring.setAttribute('aria-label',NEEDS.map(n=>n.label+': '+Math.round(state[n.id])+'%').join(', '))
+      NEEDS.forEach(({id},i)=>{
+        const e = ring.children[i]
+        if(e instanceof HTMLElement) e.dataset.zone = state[id]<32?'low':state[id]<62?'mid':'ready'
+      })
+    }
+  }
+  deck = mountTacticalDeck(nav, {
+    trade: () => { setCC(false); travelHook('Trading floor',true) },
+    credentials: () => { setCC(false); ui.open('profile', { tab:'cv' }) },
+  })
+  document.body.classList.add('tactical-city')
+  updateNeedsDeck(); paintStatus()
+  onNeeds(updateNeedsDeck)
+  const paintBeacons = tacticalBeacons(hud, world.hotspots)
+
   const streakReward = (st: ReturnType<typeof loginState>) => {
     // Same rule as claimDaily: the streak goes on from yesterday, or starts again at day 1.
     const y = new Date(); y.setDate(y.getDate() - 1)
@@ -4459,6 +4498,7 @@ const apiAgents = createRemoteAgents(scene)
       const tr = DEV_PERF ? performance.now() : 0
       post.frame(dt, elapsed)
       post.render()
+      paintBeacons(camera,pos.x,pos.z,!indoors() && !ui.isOpen() && nav.inert)
       checkBlank()
       if (DEV_PERF) { const te = performance.now(); perfStat.n++; perfStat.upd += tr - tu; perfStat.ren += te - tr; perfStat.dt += dt }
       afterRender?.()

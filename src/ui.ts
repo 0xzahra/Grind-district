@@ -832,7 +832,7 @@ export function mountUi(
 
   const renderLearn = (): HTMLElement => {
     const body = document.createElement('div')
-    body.className = 'stack'
+    body.className = 'stack deck-briefing'
     const showExtra = (x: (typeof LIFE)[number]) => {
         leaveLesson()
         const film = filmFor(x.id)!
@@ -1859,7 +1859,7 @@ export function mountUi(
     }
   }
 
-  const render = (panel: PanelId): HTMLElement => {
+  const render = (panel: PanelId, extra?: OpenExtra): HTMLElement => {
     switch (panel) {
       case 'hospital':
       case 'grocer':
@@ -1933,7 +1933,7 @@ export function mountUi(
       case 'profile': {
         let cvFirst = false
         try { cvFirst = !localStorage.getItem(slotKey() + '.cvSeen'); if (Object.values(getSave().skills).some((k) => k?.passed)) localStorage.setItem(slotKey() + '.cvSeen', '1') } catch { /* private mode */ }
-        return renderProfile(cvFirst)
+        return renderProfile(cvFirst || extra?.tab === 'cv')
       }
       case 'learn':
         return renderLearn()
@@ -2324,7 +2324,7 @@ export function mountUi(
     document.body.classList.add('sheet-open')
     // Never a dead, empty panel: if a panel fails to draw, a calm card says so and Close still works.
     let drawn: HTMLElement
-    try { drawn = render(panel) } catch (error) {
+    try { drawn = render(panel, extra) } catch (error) {
       console.error('[grind] Panel failed to draw.', panel, error)
       drawn = frame('One moment', stack(para('This part hit a snag. Your progress is safe. Close it and try again, or refresh the page if it keeps happening.'), button('Close', 'primary', () => close())))
     }

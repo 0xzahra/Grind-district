@@ -1,5 +1,5 @@
 /* Logo green: most frequent opaque green in public/brand/logo-new.webp (6, 237, 121). */
-@layer grindos, game-keys, cityPreferences;
+@layer tactical, grindos, game-keys, cityPreferences;
 
 @font-face { font-family:"Space Grotesk"; src:url("./fonts/space-grotesk-500.woff2") format("woff2"); font-weight:500; font-display:swap }
 @font-face { font-family:"Space Grotesk"; src:url("./fonts/space-grotesk-700.woff2") format("woff2"); font-weight:700; font-display:swap }

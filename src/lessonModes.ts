@@ -214,7 +214,7 @@ export function groupPanel(o: {
           const last = p === names.length - 1
           screenAfter(last)
         })
-        const letter = el('span', 'lx-letter', 'ABCDEF'[k] ?? ''); letter.setAttribute('aria-hidden', 'true'); b.prepend(letter)
+        const letter = el('span', 'lx-letter', '[' + ('ABCDEF'[k] ?? '?') + ']'); letter.setAttribute('aria-hidden', 'true'); b.prepend(letter)
         keys.append(b)
       })
       screen(para(`${names[p]} · question ${q + 1} of ${qs.length}`, 'lx-quiz-kick'), para(Qn.prompt, 'ex-prompt'), keys)
