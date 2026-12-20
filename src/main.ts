@@ -54,6 +54,7 @@ import { startCityTour } from './cityTour.ts'
 import './cityTour.css'
 import { cityInputBlocked, createInput } from './input.ts'
 import { arrivalOverlay, showStudioFirstStep, STUDIO_ARRIVAL_MS } from './studioArrival.ts'
+import { mountStudioHud } from './studioHud.ts'
 import { money, decodeShare, rankFor, seasonAt, wearsPlate, type DroneId, type Graphics, type SkillId } from './logic.ts'
 import { drawMinimap, bakeSatellite, satelliteUrl } from './minimap.ts'
 import { GUIDE } from './guide.ts'
@@ -2016,6 +2017,25 @@ const apiAgents = createRemoteAgents(scene)
   const menuCount = document.createElement('span'); menuCount.className = 'cc-count'; menuCount.hidden = true; railToggle.append(menuCount)
   let banner: HTMLElement | null = null, bannerTimer = 0, seenUnread = -1
   const openNotes = () => { setCC(true); enterNotes() }
+  if (__STUDIO_TITLE__) {
+    const hud = mountStudioHud(stick, {
+      campus: () => ui.open('learn'),
+      playground: () => { void import('./practiceLab.ts').then(m => m.runLab('risk', true)) },
+      profile: () => ui.open('profile'),
+      map: () => ui.open('city'),
+      alerts: openNotes,
+      balance: () => { setCC(true); openBalance() },
+    })
+    const readout = () => {
+      const save = getSave()
+      hud.readout(`$${save.ledger.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, rankFor(save.xp).label)
+    }
+    readout()
+    subscribe(readout)
+    const alertCount = () => hud.badge(quietStart() ? 0 : unreadCount())
+    alertCount()
+    onNotesChange(alertCount)
+  }
   // Calm: the banner waits until nothing else is on screen (a panel, a menu sheet, Zahra's card), then shows
   // for five seconds. It never lands on top of something the player is reading.
   let bannerWait = 0
