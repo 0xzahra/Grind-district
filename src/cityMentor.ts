@@ -8,6 +8,7 @@ const paths = {
   next: 'M5 12h14m-6-6 6 6-6 6',
   ask: 'M4 4h16v12H9l-5 4zM10 9a2 2 0 1 1 3 1.7q-1 .4-1 1M12 14h.01',
   close: 'M6 6l12 12M18 6 6 18',
+  metas: 'M3 17l5-5 4 3 8-8m-5 0h5v5',
 }
 function key(name: keyof typeof paths, label: string) {
   const b = document.createElement('button')
@@ -34,7 +35,7 @@ export function cityMentor(flat = false) {
   caption.setAttribute('role', 'status')
   const keys = document.createElement('div')
   const next = key('next', 'Another tip')
-  const ask = key('ask', 'Ask Zahra about Web3')
+  const ask = key('ask', 'Ask Zahra about the city or lessons')
   const close = key('close', 'Close guide')
   ask.hidden = true
   keys.append(next, ask, close)
@@ -47,6 +48,16 @@ export function cityMentor(flat = false) {
   face.querySelector('.azh-tag')!.textContent = t('Mentor')
   if (flat) anchor.append(face)
   face.after(panel)
+  const metas = flat ? null : key('metas', 'Web3 Metas')
+  if (metas) {
+    metas.id = 'city-metas'
+    metas.hidden = true
+    metas.setAttribute('aria-haspopup', 'dialog')
+    const label = document.createElement('span')
+    label.textContent = t('Metas')
+    metas.append(label)
+    face.after(metas)
+  }
 
   let room: Place = flat ? 'map' : 'street'
   let tip = 0
@@ -86,6 +97,22 @@ export function cityMentor(flat = false) {
     const away = blocked()
     if (away && !panel.hidden) collapse()
     if (face.hidden !== away) face.hidden = away
+    // While its own modal is open, keep a focus-return point in the DOM.
+    const hideMetas = away && !document.querySelector('.meta-exhibit[open]')
+    if (metas && metas.hidden !== hideMetas) metas.hidden = hideMetas
+  }
+  if (metas) metas.onclick = async (e) => {
+    e.stopPropagation()
+    if (blocked() || metas.disabled) return
+    metas.disabled = true
+    try {
+      const { openWeb3Metas } = await import('./web3Metas.ts')
+      if (!blocked()) { collapse(); openWeb3Metas(metas) }
+    } catch {
+      const label = metas.querySelector('span')!
+      label.textContent = t('Retry')
+      metas.setAttribute('aria-label', t('Could not open Web3 Metas. Try again.'))
+    } finally { metas.disabled = false }
   }
   face.onclick = e => {
     e.stopPropagation()
@@ -94,6 +121,10 @@ export function cityMentor(flat = false) {
     paint()
     panel.hidden = false
     face.setAttribute('aria-expanded', 'true')
+  }
+  if (!flat) {
+    ask.hidden = false
+    ask.onclick = () => { collapse(); void import('./askZahra.ts').then(m => m.openAskZahra()) }
   }
   close.onclick = dismiss
   next.onclick = () => { tip = (tip + 1) % lines().length; paint() }

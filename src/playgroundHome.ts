@@ -1,4 +1,3 @@
-import { web3MetasPanel } from './web3Metas.ts'
 import { mountVibeCoding } from './vibeCodingLab.ts'
 // Standalone Playground home: a clear launcher of practice spaces with short,
 // tap-through practice cards. The old slider lab stays in practiceLab.ts for Campus.
@@ -7,6 +6,7 @@ import { practiceBadge } from './practiceBadge.ts'
 import { createMentor, type MentorKind } from './zahraMentor.ts'
 import { SKILL_META, type SkillId } from './logic.ts'
 
+import { playgroundSpaces as spaces } from './playgroundCatalogue.ts'
 import './playgroundHome.css'
 
 type Attempt = { units: number; control: boolean }
@@ -53,23 +53,6 @@ const svg = (key: string) => {
   s.append(p)
   return s
 }
-
-type Space = { id: string; name: string; line: string; icon: string }
-const spaces: Space[] = [
-  { id: 'trading', name: 'Trading', line: 'Compare Spot, Perps and DeFi with play money.', icon: 'trading' },
-  { id: 'wallets', name: 'Wallets', line: 'Practice sending, receiving and app approvals safely.', icon: 'wallet' },
-  { id: 'nft', name: 'NFT Marketplace', line: 'Browse items, then try a buy, list or offer.', icon: 'nft' },
-  { id: 'launchpad', name: 'Token Studio', line: 'Token creation and tokenomics: build, read the code and test a launch.', icon: 'launch' },
-  { id: 'agents', name: 'AI Agents', line: 'Give an agent a task and set what it may do.', icon: 'agents' },
-  { id: 'vibe', name: 'Vibe Coding', line: 'Fix a sample app, save credits and rehearse publishing.', icon: 'vibe' },
-  { id: 'dao', name: 'DAO', line: 'Vote on a practice proposal and see the tally.', icon: 'dao' },
-  { id: 'brand', name: 'Personal Brand', line: 'Shape a short profile bio people understand.', icon: 'brand' },
-  { id: 'bounty', name: 'Bug Bounty', line: 'Report a practice bug safely and privately.', icon: 'bounty' },
-  { id: 'airdrop', name: 'Airdrop Farming', line: 'Spot a fake claim page before you connect.', icon: 'airdrop' },
-  { id: 'p2p', name: 'P2P', line: 'Check payment before releasing escrow.', icon: 'p2p' },
-  { id: 'arbitrage', name: 'Arbitrage', line: 'Compare two prices and subtract the fees.', icon: 'arb' },
-  { id: 'contracts', name: 'Smart Contracts', line: 'See what a contract does before approving.', icon: 'contract' },
-]
 
 // Matching Campus lesson for each practice space.
 const lessons: Record<string, SkillId> = {
@@ -259,23 +242,7 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
       b.onclick = () => s.id === 'wallets' ? openWallets(b) : s.id === 'nft' ? openNft(b) : showSpace(s.id)
       grid.append(b)
     }
-    board.append(head, featured, lessonButton('chart'), node('h3', 'All practice spaces', 'gd-pg-sub'), grid)
-    const metas = button('Web3 Metas', 'gd-pg-action')
-    metas.onclick = () => {
-      const close = button('‹ Back to Playground', 'gd-pg-action')
-      close.onclick = () => {
-        showHome()
-        board.querySelector<HTMLButtonElement>('[data-meta-entry]')?.focus()
-      }
-      const { root, heading } = web3MetasPanel()
-      board.replaceChildren(close, root)
-      board.scrollTop = 0
-      heading.focus({ preventScroll: true })
-      armIdle()
-    }
-    metas.dataset.metaEntry = ''
-    grid.previousElementSibling?.before(metas)
-    board.append(explainer())
+    board.append(head, explainer(), featured, lessonButton('chart'), node('h3', 'All practice spaces', 'gd-pg-sub'), grid)
     board.scrollTop = 0
     say('enter', 'home')
     armIdle()

@@ -300,10 +300,10 @@ function menuIdeas(featured?: string): Idea[] {
   return list
 }
 
-export function paintForYou(card: HTMLElement): void {
+export function paintForYou(card: HTMLElement, featuredDestination?: string): void {
   try {
     const featured = card.parentElement?.querySelector<HTMLElement>('#cc-featured')
-    const list = menuIdeas(document.body.classList.contains('first-entry') ? undefined : featured?.dataset.destination)
+    const list = menuIdeas(document.body.classList.contains('first-entry') ? undefined : featuredDestination ?? featured?.dataset.destination)
     if (!list.length) { card.hidden = true; return }
     card.hidden = false
     const p = portrait()

@@ -277,3 +277,21 @@
   #nav.cc #cc-sheet .cr-feed li:not(:has(button)) p { grid-column:1/-1 }
   #nav.cc #cc-sheet .cr-feed button.cr-feed-action { min-height:42px }
 }
+
+@layer cityPreferences {
+  #nav.cc .cc-grid #cc-quick-choices {
+    grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;
+    margin:0;padding:0;min-width:0
+  }
+  #nav.cc .cc-grid #cc-quick-choices .cc-quick-choice {
+    display:grid!important;align-content:center;justify-content:center;gap:1px;box-sizing:border-box;
+    width:100%;min-width:0;min-height:44px!important;margin:0!important;padding:4px 5px!important;
+    background:var(--city-panel)!important;border:1px solid var(--city-stroke)!important;border-radius:10px!important;
+    color:var(--city-ink,#15372a)!important;text-align:center;font:700 12px/1.18 var(--cc-type,system-ui)!important;
+    overflow-wrap:anywhere
+  }
+  #nav.cc .cc-grid #cc-quick-choices .cc-quick-choice :is(strong,small) {font:inherit;color:inherit}
+  #nav.cc .cc-grid #cc-quick-choices .cc-quick-choice small {font-size:11px;color:var(--city-muted)}
+  #nav.cc #cc-sheet .cc-ideas-sheet{display:grid;gap:8px}
+  #nav.cc #cc-sheet .cc-ideas-sheet .fy-go{min-height:44px}
+}

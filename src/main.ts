@@ -1464,16 +1464,25 @@ const apiAgents = createRemoteAgents(scene)
       must('#cc-rank').textContent = jobTitle ? `${jobTitle} · tap for history` : 'History and wallets'
     }
   }
-  // For You (forYou.ts): one idea at a time, picked from what this player does. Sits under the Needs card and is
-  // filled each time the menu opens; it hides itself when it has nothing to say.
+  // These are shortcuts; full Needs and personalised suggestions live behind their buttons.
   startForYou()
   const picks = document.createElement('section')
-  picks.className = 'cc-card cc-wide'; picks.id = 'cc-picks'
-  picks.setAttribute('aria-label', 'For you')
-  const forYouCard = document.createElement('div')
-  forYouCard.id = 'cc-foryou'; forYouCard.hidden = true
-  picks.append(forYouCard)
-  document.getElementById('cc-needs')?.after(picks)
+  picks.id = 'cc-quick-choices'
+  picks.setAttribute('aria-label', 'Quick city actions')
+  const needsKey = must<HTMLButtonElement>('#cc-needs')
+  needsKey.before(picks)
+  needsKey.className = 'cc-quick-choice'
+  picks.append(needsKey)
+  const forYouKey = document.createElement('button'); forYouKey.textContent = 'For You'; forYouKey.className = 'cc-quick-choice'
+  forYouKey.type = 'button'
+  forYouKey.id = 'cc-for-you-key'
+  forYouKey.onclick = () => openSheet('For You', () => {
+    const card = el('div', '', 'cc-ideas-sheet')
+    sheetBody.replaceChildren(card)
+    paintForYou(card, picks.querySelector<HTMLElement>('#cc-featured')?.dataset.destination)
+    if (card.hidden) sheetBody.replaceChildren(el('p', 'No suggestions right now. Try a lesson or visit a place and check back.'))
+  })
+  picks.append(forYouKey)
   // Menu keys that open a page straight away (not through a link or a panel) teach it too.
   const MENU_DID: Record<string, string> = { 'cc-radar': 'go:radar', 'nav-chains': 'go:chains', 'nav-hub': 'go:roles', 'nav-quiz': 'go:quiz', 'cc-quests': 'go:quests', 'cc-msg': 'go:messages', 'cc-career': 'go:career', 'nav-players': 'go:players' }
   nav.addEventListener('click', (e) => { const id = (e.target as HTMLElement | null)?.closest?.('button')?.id; const k = id ? MENU_DID[id] : undefined; if (k) observeYou(k) }, true)
@@ -1487,7 +1496,7 @@ const apiAgents = createRemoteAgents(scene)
     nav.inert = !open // keyboard and screen readers skip the shut menu too
     railToggle.setAttribute('aria-expanded', String(open))
     // One layer at a time: opening the menu shuts any open panel, so the two never stack.
-    if (open) { if (ui.isOpen()) ui.close(); paintStatus(); paintNeedsCard(must('#cc-needs')); paintForYou(forYouCard); window.setTimeout(() => bakeWhenStill(), 350) }
+    if (open) { if (ui.isOpen()) ui.close(); paintStatus(); paintNeedsCard(needsKey, true); window.setTimeout(() => bakeWhenStill(), 350) }
     else closeSheet()
   }
   setCCRef = setCC
@@ -1749,7 +1758,7 @@ const apiAgents = createRemoteAgents(scene)
     if (hit?.id === 'cc-dismiss') { setCC(false); railToggle.focus({ preventScroll: true }); return }
     // Buttons that open a sheet inside the control centre (Career, Feed, ...) must not close it: closing runs
     // closeSheet, so the sheet flashed open then vanished. Only close when the tap left no sheet open.
-    if (!hit || hit.closest('#cc-keylist') || ['cc-memes', 'cc-keys', 'cc-bell', 'cc-status', 'cc-msg', 'cc-career', 'cc-feed', 'cc-needs', 'cc-quests'].includes(hit.id)) return
+    if (!hit || hit.closest('#cc-keylist') || ['cc-keys', 'cc-bell', 'cc-status', 'cc-msg', 'cc-career', 'cc-feed', 'cc-needs', 'cc-for-you-key', 'cc-quests', 'cc-memes'].includes(hit.id)) return
     window.setTimeout(() => { if (ccSheet.hidden) setCC(false) }, 0)
   })
   window.addEventListener('keydown', (event) => {
@@ -1974,15 +1983,11 @@ const apiAgents = createRemoteAgents(scene)
       }
     } catch { /* private mode: the trading floor */ }
     const card = document.createElement('button')
-    card.type = 'button'; card.className = 'cc-featured'; card.id = 'cc-featured'
+    card.type = 'button'; card.className = 'cc-quick-choice'; card.id = 'cc-featured'
     card.dataset.feature = pick.id
     card.dataset.destination = pick.go
     card.setAttribute('aria-label', `Featured: ${pick.title}. ${pick.sub}`)
-    const icon = document.createElement('span'); icon.className = 'cc-circle cc-accent'
-    icon.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${pick.icon}</svg>`
-    const text = document.createElement('span'); text.className = 'cc-learn-text'
-    text.append(el('strong', pick.title), el('small', pick.sub))
-    card.append(icon, text)
+    card.append(el('strong', pick.title))
     card.addEventListener('click', () => { runStep(pick.go) })
     picks.append(card)
   }
@@ -2542,7 +2547,7 @@ const apiAgents = createRemoteAgents(scene)
     else if (interiors.inside) leaveRoom()
   })
   must('#cc-needs').addEventListener('click', () => openSheet('Needs & mood', () => renderNeeds(sheetBody, goHome, [freeWillCard()])))
-  onNeeds(() => { if (!document.body.classList.contains('rail-shut')) paintNeedsCard(must('#cc-needs')); if (!ccSheet.hidden && sheetBody.querySelector('.nd-hero')) renderNeeds(sheetBody, goHome, [freeWillCard()]) })
+  onNeeds(() => { if (!document.body.classList.contains('rail-shut')) paintNeedsCard(needsKey, true); if (!ccSheet.hidden && sheetBody.querySelector('.nd-hero')) renderNeeds(sheetBody, goHome, [freeWillCard()]) })
   window.addEventListener('keydown', (event) => {
     const worldInput = !cityInputBlocked(event.target)
     if (event.key === 'Home' && worldInput) {
