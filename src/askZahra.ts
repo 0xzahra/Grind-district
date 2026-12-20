@@ -3,12 +3,15 @@
 // who do not know what to ask. Answers can be read aloud in Zahra's voice. Never financial advice.
 import { heldNearProof } from './state.ts'
 import { speak, stopSpeaking } from './speech.ts'
-import { cityGuideAnswer, cityStarterQuestions } from './cityKnowledge.ts'
+import { cityGuideAnswer, cityStarterQuestions, type GuideGo } from './cityKnowledge.ts'
+import { getSave } from './state.ts'
+import { SKILL_META, type SkillId } from './logic.ts'
+import { nextMission } from './worlds.ts'
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = ''): HTMLElementTagNameMap[K] => { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n }
 const ZAHRA = { gender: 'f', seed: 3, voice: 'zahra' } as const
 
-export async function ask(lesson: string, q: string): Promise<{ answer?: string; by?: string; error?: string; signin?: boolean }> {
+export async function ask(lesson: string, q: string): Promise<{ answer?: string; by?: string; error?: string; signin?: boolean; go?: GuideGo; follow?: string[] }> {
   const cityAnswer = cityGuideAnswer(q)
   if (cityAnswer) return cityAnswer
   try {
@@ -30,6 +33,30 @@ export async function ask(lesson: string, q: string): Promise<{ answer?: string;
     const j = await r.json().catch(() => ({})) as { answer?: string; by?: string; error?: string }
     return r.ok ? j : { error: j.error ?? 'Zahra is busy right now. Try again in a moment.' }
   } catch { return { error: 'Zahra took too long. Check your connection and try again.' } }
+}
+
+
+/** A warm hello that notices how far this player has come (read from their own save on this device). */
+function mentorHello(): string {
+  let passed = 0
+  try { passed = Object.values(getSave().skills).filter((x) => x?.passed).length } catch { /* no save yet */ }
+  if (!passed) return 'Hi, I’m Zahra. I’m happy you’re here. If you’re just starting, ask me where to begin, or tap a topic below and I’ll walk you through it.'
+  const next = (() => { try { const n = nextMission(); return n ? SKILL_META[n]?.title : undefined } catch { return undefined } })()
+  const lessons = passed === 1 ? '1 lesson' : `${passed} lessons`
+  return `Hi again, lovely to see you. You’ve passed ${lessons} so far${next ? `, and ${next} looks like a good next step` : ''}. What would you like to know today?`
+}
+
+/** Take the player to the place an answer talks about. */
+function goTo(go: GuideGo, close: () => void): void {
+  close()
+  if (go.kind === 'playground') {
+    void import('./practiceLab.ts').then((m) => m.runLab('risk', true, { space: go.space, ...(go.tab ? { tab: go.tab } : {}) }))
+  } else if (go.kind === 'lesson') {
+    window.dispatchEvent(new CustomEvent('gd:course', { detail: go.id as SkillId }))
+  } else {
+    const panel = go.kind === 'campus' ? 'learn' : go.kind === 'profile' ? 'profile' : 'conference'
+    window.dispatchEvent(new CustomEvent('gd:follow', { detail: `panel:${panel}` }))
+  }
 }
 
 // Shown only while the server says NEAR AI is answering (api/track.ts op=features): with no AI credit the keys
@@ -59,7 +86,7 @@ function openAsk(lessonId: string, title: string): void {
   const close = () => { stopSpeaking(); shade.remove() }
   shade.onclick = (e) => { if (e.target === shade) close() }
   const head = el('div', '', 'gm-head'), t = el('div')
-  t.append(el('p', `Ask Zahra · ${title}`, 'gm-kick'), el('h3', 'What would you like to know?', 'gm-title'))
+  t.append(el('p', lessonId ? `Ask Zahra, ${title}` : 'Zahra Mentor', 'gm-kick'), el('h3', 'What would you like to know?', 'gm-title'))
   const x = el('button', 'Close', 'gm-key gm-ghost'); x.type = 'button'; x.onclick = close
   head.append(t, x)
   const log = el('div', '', 'az-log')
@@ -78,7 +105,7 @@ function openAsk(lessonId: string, title: string): void {
   window.setTimeout(() => input.focus(), 60)
 
   let busy = false
-  const bubble = (text: string, who: 'me' | 'her', by?: string) => {
+  const bubble = (text: string, who: 'me' | 'her', by?: string, extra?: { go?: GuideGo; follow?: string[] }) => {
     const b = el('div', '', `az-msg ${who}`)
     b.append(el('p', text))
     if (who === 'her') {
@@ -86,6 +113,21 @@ function openAsk(lessonId: string, title: string): void {
       if (by) row.append(el('small', by))
       const play = el('button', '▶ Listen', 'az-play'); play.type = 'button'; play.onclick = () => speak(text, ZAHRA)
       row.append(play); b.append(row)
+      if (extra?.go || extra?.follow?.length) {
+        const acts = el('div', '', 'az-acts')
+        if (extra.go) {
+          const target = extra.go
+          const jump = el('button', target.label, 'az-jump'); jump.type = 'button'
+          jump.onclick = () => goTo(target, close)
+          acts.append(jump)
+        }
+        for (const f of extra.follow ?? []) {
+          const c = el('button', f, 'az-chip az-follow'); c.type = 'button'
+          c.onclick = () => { input.value = f; void send() }
+          acts.append(c)
+        }
+        b.append(acts)
+      }
     }
     log.append(b); b.scrollIntoView({ behavior: 'smooth', block: 'end' })
     return b
@@ -103,12 +145,13 @@ function openAsk(lessonId: string, title: string): void {
     const r = await ask(lessonId, q)
     wait.remove()
     if (r.signin) {
-      const b = bubble('I couldn’t find that in the guest city guide or lessons. Try the name you see on screen, or sign in for more help.', 'her')
+      const b = bubble('I’m not sure about that one yet. Try the name you see on screen, like Wallets or Token Studio, or tap a topic below. You can also sign in for more help.', 'her')
       const s = el('button', 'Sign in', 'gm-key gm-go'); s.type = 'button'; s.onclick = () => { close(); void import('./login.ts').then((l) => l.openLogin()) }
       b.append(s)
-    } else if (r.answer) bubble(r.answer, 'her', r.by)
+    } else if (r.answer) bubble(r.answer, 'her', r.by?.replace(/^Grind District guide · /, 'Zahra, city guide, ').replace(/^Zahra · from the lesson /, 'Zahra, from the lesson '), { go: r.go, follow: r.follow })
     else bubble(r.error ?? 'Zahra is busy right now. Try again in a moment.', 'her')
     busy = false; go.disabled = false; input.focus()
   }
   form.onsubmit = (e) => { e.preventDefault(); void send() }
+  if (!lessonId) bubble(mentorHello(), 'her')
 }

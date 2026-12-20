@@ -7121,3 +7121,22 @@ html body.cab-ride #auto-drive .auto-stop { flex: none; white-space: nowrap; min
   }
   #cc-sheet-body:has(> .nd-hero) > .mz-pyr > .nd-sec { grid-column: 1 / -1; }
 }
+
+/* Zahra Mentor answers: one-tap jump to the place she mentions, and follow-up questions. */
+.az-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.az-jump { padding: 7px 12px; min-height: 36px; border-radius: 999px; border: 0; background: #17a862; color: #fff; font: 700 13px/1.2 Inter, system-ui, sans-serif; cursor: pointer; }
+.az-chip.az-follow { font-size: 12.5px; background: transparent; }
+
+/* Resident chat inside a city resident's profile. */
+.rp-chat { margin: 12px 0 6px; padding: 12px; border-radius: 16px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(201, 162, 94, 0.35); display: grid; gap: 10px; }
+.rp-chat-log { display: grid; gap: 6px; max-height: 240px; overflow-y: auto; }
+.rp-chat-msg { margin: 0; padding: 8px 11px; border-radius: 14px; font-size: 14px; line-height: 1.45; max-width: 90%; }
+.rp-chat-msg small { display: block; font-size: 11px; font-weight: 700; opacity: 0.7; margin-bottom: 2px; }
+.rp-chat-msg.them { justify-self: start; background: rgba(201, 162, 94, 0.14); border-bottom-left-radius: 4px; }
+.rp-chat-msg.you { justify-self: end; background: #1f8f5f; color: #fff; border-bottom-right-radius: 4px; }
+.rp-chat-msg.typing { font-style: italic; opacity: 0.7; }
+.rp-chat-replies { display: flex; flex-wrap: wrap; gap: 6px; }
+.rp-chat-reply, .rp-chat-go { min-height: 38px; padding: 7px 12px; border-radius: 999px; font: 600 13px/1.2 Inter, system-ui, sans-serif; cursor: pointer; }
+.rp-chat-reply { border: 1px solid rgba(201, 162, 94, 0.55); background: transparent; color: inherit; }
+.rp-chat-go { border: 0; background: #17a862; color: #fff; font-weight: 700; }
+html[data-ui='light'] #gd-modal .rp-chat { background: rgba(0, 0, 0, 0.025); }

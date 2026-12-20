@@ -2,6 +2,9 @@
 // mode only: workshop decisions cannot grant course credit or update a save.
 export function addWorkshop(parent: HTMLElement, id: string, pause: () => void, technical = () => false) {
   const people = id === 'people' || id === 'listening' || id === 'conversation' || id === 'speaking'
+  // Hidden, not deleted (owner, 20 Dec): the city residents, Zahra Mentor, Spaces and the mock interview now carry
+  // the human interaction practice, so the separate Human interactions entry is not shown to players.
+  const HIDE_HUMAN_INTERACTIONS = true
   if (!people && id !== 'nfts' && id !== 'agents') return
   const launch = document.createElement('button')
   launch.type = 'button'
@@ -41,7 +44,7 @@ export function addWorkshop(parent: HTMLElement, id: string, pause: () => void, 
       launch.removeAttribute('aria-busy')
     }
   }
-  parent.append(launch)
+  if (!(people && HIDE_HUMAN_INTERACTIONS)) parent.append(launch)
   if (id === 'people' && parent.classList.contains('gd-lab-head')) {
     const wallet = document.createElement('button')
     wallet.type='button'; wallet.textContent='Wallets'; wallet.className='gd-wallet-launch'
