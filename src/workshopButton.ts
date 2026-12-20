@@ -19,16 +19,25 @@ export function addWorkshop(
     launch.setAttribute('aria-busy', 'true')
     launch.textContent = id === 'people' ? 'Opening…' : 'Opening workshop…'
     try {
-      const open = people
-        ? (await import('./peoplePractice.ts')).openPeoplePractice.bind(null, id)
-        : id === 'nfts'
-          ? (await import('./nftWorkshop.ts')).openNftWorkshop
-          : (await import('./aiWorkshop.ts')).openAiWorkshop
-      launch.textContent = label
-      // The player may have moved on or closed the tools during a slow load.
-      if (!launch.isConnected || !launch.getClientRects().length || launch.closest('dialog:not([open]), details:not([open]), [inert]')) return
-      launch.focus({ preventScroll: true })
-      open(technical(), options?.aiActivity)
+      const ready = () => {
+        launch.textContent = label
+        if (!launch.isConnected || !launch.getClientRects().length || launch.closest('dialog:not([open]), details:not([open]), [inert]')) return false
+        launch.focus({ preventScroll: true })
+        return true
+      }
+      if (id === 'nfts') {
+        const { openNftMarketplacePractice } = await import('./nftMarketplaceEntry.ts')
+        if (!ready()) return
+        openNftMarketplacePractice(() => { if (launch.isConnected) launch.focus({preventScroll:true}) }, 'create', technical())
+      } else if (people) {
+        const { openPeoplePractice } = await import('./peoplePractice.ts')
+        if (!ready()) return
+        openPeoplePractice(id)
+      } else {
+        const { openAiWorkshop } = await import('./aiWorkshop.ts')
+        if (!ready()) return
+        openAiWorkshop(technical(), options?.aiActivity)
+      }
     } catch {
       launch.textContent = 'Retry · ' + label
     } finally {

@@ -163,3 +163,17 @@
 }
 .gd-peep-recording p { margin: 3px 0 0; }
 .gd-peep-recording[hidden], .gd-peep-card button.gd-peep-voice[hidden] { display: none !important; }
+
+/* Keep guidance readable without covering most of the Playground. */
+.gd-peep-card .gd-peep-head{padding:4px 8px 4px 12px}
+.gd-peep-card .gd-peep-close{height:44px;width:44px;min-width:44px}
+.gd-peep-card .gd-peep-stage{display:grid;grid-template-columns:54px minmax(0,1fr);gap:8px;padding:10px}
+.gd-peep-card button.gd-peep-avatar{margin:0;width:54px;height:54px;border-radius:50%}
+.gd-peep-card .gd-peep-avatar img{height:100%;object-fit:cover;object-position:50% 14%}
+.gd-peep-card .gd-peep-bubble{padding:8px;border-radius:10px;color:#1d2a12!important;text-align:start;font-size:.82rem}
+.gd-peep-card .gd-peep-bubble::after{display:none}
+.gd-peep-card .gd-peep-foot{gap:4px;padding:2px 8px 6px}
+.gd-peep-card .gd-peep-foot button{min-height:44px;padding:5px 9px;font-size:13px}
+.gd-peep-card .gd-peep-recording{margin:0 10px 7px;padding:0 8px}
+.gd-peep-card .gd-peep-recording summary{min-height:44px;padding-block:12px;box-sizing:border-box;cursor:pointer}
+.gd-peep-card .gd-peep-recording p{margin:0 0 8px}

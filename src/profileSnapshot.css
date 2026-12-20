@@ -196,3 +196,13 @@ html body #sheet .profile-folio .cal-bday :is(select,button){margin:0!important;
 html body #sheet .profile-folio .cal-count{margin:6px 0;font-size:.84rem}
 .profile-folio .cal-sign{margin-top:6px}
 .profile-folio .cal-sign .cal-zodiac{margin:0;border:0}
+
+html body #sheet .profile-folio .cal-milestone-sources{gap:4px;margin-block:5px 1px}
+html body #sheet .profile-folio .cal-milestone-source-label{color:var(--snapshot-muted);font-size:.7rem;letter-spacing:.04em}
+html body #sheet .profile-folio .cal-milestone-sources > a{
+  display:flex;justify-content:space-between;gap:8px;align-items:center;min-block-size:44px;
+  padding:6px 10px;border:1px solid var(--snapshot-rule);border-radius:8px;background:var(--snapshot-fill);
+  color:var(--snapshot-accent);font-size:.79rem;font-weight:650;line-height:1.25;text-decoration:none;
+}
+html body #sheet .profile-folio .cal-milestone-sources > a:hover{text-decoration:underline}
+html body #sheet .profile-folio .cal-milestone-sources > a:focus-visible{outline:2px solid var(--snapshot-accent);outline-offset:1px}

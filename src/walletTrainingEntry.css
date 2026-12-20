@@ -9,3 +9,6 @@ dialog.wallet-training[open]{display:flex;flex-direction:column;overflow:hidden}
 .wallet-training .pws-status:not(:empty){flex:none;max-height:15dvh;overflow:auto}
 .gd-lab-head .gd-wallet-launch{min-height:44px;min-width:48px}
 .gadget-training-sample svg{width:100%;height:auto;max-width:84px}
+.nmp-guided{margin:12px 0;padding:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;border:1px solid var(--ws-line);border-radius:12px}
+.nmp-guided p{flex:1 1 200px}
+.nmp-guided button{color:var(--ws-accent);font-weight:700}

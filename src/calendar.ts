@@ -244,10 +244,12 @@ function milestoneDetails(milestone: Milestone, options: CalendarOptions): HTMLD
     section.append(heading, text); body.append(section)
   }
   const sources = document.createElement('div'); sources.className = 'cal-milestone-sources'
+  const sourceLabel = document.createElement('strong'); sourceLabel.className = 'cal-milestone-source-label'; sourceLabel.textContent = 'Sources'; sources.append(sourceLabel)
   for (const [label, href] of milestone.sources) {
     const link = document.createElement('a')
     link.href = href; link.textContent = label; link.target = '_blank'; link.rel = 'noopener noreferrer'
-    sources.append(link)
+    const icon = document.createElement('span'); icon.textContent = '↗'; icon.setAttribute('aria-hidden', 'true')
+    link.append(icon); sources.append(link)
   }
   body.append(sources)
   const card = options.celebration?.(milestone.kind)

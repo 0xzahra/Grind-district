@@ -231,11 +231,11 @@ function build(): Peep {
   full.alt = ''
   full.draggable = false
   avatar.append(full)
-  stage.append(bubble, avatar, el('span', 'gd-peep-name', 'Zahra'))
-  const recording = el('div', 'gd-peep-recording')
+  stage.append(avatar, bubble)
+  const recording = el('details', 'gd-peep-recording')
   recording.hidden = true
   recording.lang = 'en'
-  recording.append(el('strong', '', 'Recorded tip'))
+  recording.append(el('summary', '', 'Read the recorded tip'))
   const transcript = el('p')
   transcript.id = 'gd-peep-recorded-transcript'
   recording.append(transcript)
@@ -250,7 +250,7 @@ function build(): Peep {
   foot.append(replay, hint, mute)
   const note = el('p', 'gd-peep-note')
   note.setAttribute('role', 'status')
-  panel.append(head, stage, recording, foot, note)
+  panel.append(head, stage, foot, recording, note)
 
   const p: Peep = { root, shade, panel, line: bubble, quipIndex: 0, stopVoice: () => {}, paintVoice: () => {} }
 

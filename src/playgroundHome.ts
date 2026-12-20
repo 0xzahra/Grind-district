@@ -288,8 +288,6 @@ export function runPlaygroundHome(start: PlaygroundStart = {}, openExtra?: (spac
     }
     metas.dataset.metaEntry = ''
     grid.previousElementSibling?.before(metas)
-    const creator = extraPractice('NFT Creator Workshop', 'creator-workshop')
-    if (creator) board.append(creator)
     board.append(explainer())
     board.scrollTop = 0
     say('enter', 'home')
