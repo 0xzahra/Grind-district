@@ -1676,6 +1676,14 @@
       "title": "A safer return on another browser",
       "body": "If your saved game cannot be confirmed, Grind District asks you to retry instead of starting you over.",
       "push": false
+    },
+    {
+      "id": "u1220-year-wrapped",
+      "date": "2026-12-20",
+      "title": "Your 2026 Wrapped on test",
+      "body": "Find your private 2026 yearbook in Profile. Explore the activity saved on this device and save a picture or a short motion recap.",
+      "go": "panel:profile",
+      "push": false
     }
   ]
 }
