@@ -532,6 +532,15 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
           a.rel = 'noopener noreferrer'
           links.append(a, ' ')
         }
+        const labRow = node('div', '', 'gd-pg-actions')
+        const openLab = (tab: 'explorer' | 'builder') => {
+          const b = button(tab === 'explorer' ? 'Smart Contracts Explorer' : 'Transaction Builder', 'gd-pg-action' + (tab === 'explorer' ? ' gd-pg-primary' : ''))
+          b.dataset.scTab = tab
+          b.onclick = () => openContractsLab(b, tab)
+          labRow.append(b)
+        }
+        openLab('explorer'); openLab('builder')
+        card.append(labRow)
         card.append(steps, choices(out, [
           { label: 'Review a practice transaction', reply: 'Swap 10 play USDC for play ETH. Network fee about 0.2 play. Approve only if this matches.' },
         ], 'contracts'), out, links)
@@ -620,6 +629,15 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
       const { openTokenLab } = await import('./tokenLab.ts')
       if (dlg.open) openTokenLab(tab, () => from.focus({ preventScroll: true }))
     } catch { mentorSay('Token Studio could not open. Try again in a moment.') }
+  }
+
+  async function openContractsLab(from: HTMLButtonElement, tab: 'explorer' | 'builder') {
+    mentor.setSpace('contracts')
+    armIdle()
+    try {
+      const { openSmartContractsLab } = await import('./smartContractsLab.ts')
+      if (dlg.open) openSmartContractsLab(tab, () => from.focus({ preventScroll: true }))
+    } catch { mentorSay('Smart Contracts lab could not open. Try again in a moment.') }
   }
 
   dlg.showModal()
