@@ -1,4 +1,4 @@
-import { VIBE_CHAPTERS } from './vibeCodingData.ts'
+import { VIBE_CHAPTERS, VIBE_READING } from './vibeCodingData.ts'
 import { COURSES, type Question } from './courses.ts'
 import { SKILL_META, type SkillId } from './logic.ts'
 import { biteCards } from './mentorLines.ts'
@@ -144,6 +144,7 @@ const links = [
  ['DYOR', 'https://dyor.io/', 'memes'],
  ['FTC · Crypto scams', 'https://consumer.ftc.gov/articles/what-know-about-cryptocurrency-and-scams', 'scams redFlags w2Boss custody p2pSharks challenge airdrops'],
  ['Solana · Token authorities', 'https://solana.com/docs/tokens/basics/set-authority', 'solCheck memes'],
+ ...VIBE_READING.map(([label,url]): [string,string,string] => [label,url,'building']),
  ['OpenAI · Token pricing', 'https://developers.openai.com/api/docs/pricing', 'building'],
  ['Anthropic · Claude pricing', 'https://platform.claude.com/docs/en/about-claude/pricing', 'building'],
  ['Google · Gemini API pricing', 'https://ai.google.dev/gemini-api/docs/pricing', 'building'],

@@ -53,8 +53,25 @@ export const VIBE_CHAPTERS = [
     "te": "A normal web app needs no chain. If a chain adds a real feature, start with a read-only example or a separate practice wallet and test funds. An RPC URL is how a project talks to the network; an explorer lets you check what that network recorded. Solana Devnet is for app development; Solana Testnet primarily exercises the network and validators. Base Sepolia and NEAR Testnet are different practice networks, not interchangeable settings. Verify wallet, RPC and explorer all show the same network. Network badges and wallet connections do not prove a transaction happened. Keep any real release or payment behind a separate approval.",
     "prompt": "Add only a read-only example on the chosen practice network. Show the active network badge and how to verify it. Do not connect mainnet, request secrets, or sign a transaction.",
     "exercise": "Identify the mismatch if the app says Base Sepolia and the explorer shows Solana Devnet."
+  },
+  {
+    "title": "Before you paste into an AI tool",
+    "te": "Training, retention, history, memory and ad personalisation are different questions. Turning off training does not instantly delete a chat. A temporary chat can still be kept for safety, and a connected tool may receive its own copy. Check the official guidance for your exact account, region and product: a personal chat, a coding studio or API, and an organisation plan may have different rules. Feedback can also be treated separately. Share the smallest redacted example. Use fake data for practice. If you already shared a secret, revoke or rotate it; deleting the chat is not enough.",
+    "prompt": "I will use a made-up example and share the minimum information. Give me a redaction checklist for a log, screenshot and project ZIP. Check for private links, personal details and credentials. Never ask to see the original values.",
+    "exercise": "Choose what to send from a log that contains a customer email, a key and an error: share the exact error with placeholders, not the original file."
+  },
+  {
+    "title": "Separate facts from predictions",
+    "te": "A pattern can be a useful way to tell a story without being a law of history. For example, some Web3 trends shifted from token launches and NFTs to attention rewards and AI-assisted hackathon builds. These trends overlapped; a tidy four-step cycle is one interpretation, not evidence of what must happen next. 'Verified human work may become more valuable' is a prediction. To test it, name what you would measure and what would change your mind. A time-stamped result from an actual test is stronger than a confident claim.",
+    "prompt": "Separate this draft into verified observations, interpretations and predictions. Ask for a dated primary source for each observation, mark what is unverified, and give one test that could prove each prediction wrong.",
+    "exercise": "Label these three: 'Our workshop had 15 completed submissions on Tuesday' (check the count); 'AI probably sped up those builds' (interpretation); 'Next year, tested human work will earn a premium' (prediction)."
   }
 ]
+export const VIBE_READING = [
+  ['ChatGPT data controls', 'https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt'],
+  ['Claude model improvement settings', 'https://privacy.claude.com/en/articles/12109829-how-do-i-change-my-model-improvement-privacy-settings'],
+  ['Gemini Apps Privacy Hub', 'https://support.google.com/gemini/answer/13594961?hl=en'],
+] as const
 export const VIBE_STAGES = [
   [
     "Write the brief",

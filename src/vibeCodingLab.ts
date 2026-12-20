@@ -1,4 +1,4 @@
-import { VIBE_CHAPTERS, VIBE_NETWORKS, VIBE_STAGES } from './vibeCodingData.ts'
+import { VIBE_CHAPTERS, VIBE_READING, VIBE_NETWORKS, VIBE_STAGES } from './vibeCodingData.ts'
 import './vibeCoding.css'
 
 const el = <T extends keyof HTMLElementTagNameMap>(tag:T, text = '', style = '') => {
@@ -43,6 +43,14 @@ export function mountVibeCoding(
       })()
     })
     topic.append(el('summary',chapter.title),template,copy,el('p','Try it: '+chapter.exercise))
+    if(chapter.title==='Before you paste into an AI tool'){
+      const reading=el('ul')
+      for(const [label,url] of VIBE_READING){
+        const link=el('a',label); link.href=url; link.target='_blank'; link.rel='noopener noreferrer'
+        const row=el('li'); row.append(link); reading.append(row)
+      }
+      topic.append(reading)
+    }
     prompts.append(topic)
   }
   function sample(){
