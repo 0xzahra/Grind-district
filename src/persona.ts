@@ -9,6 +9,8 @@ import { getBirthday, zodiac } from './calendar.ts'
 import { getCareer } from './career.ts'
 import { normalizeRecord, readPersona, personaPost, type Persona, type PersonaRecord, type Trait, type Fit } from './personaCore.ts'
 import { inviteLink } from './photoCard.ts'
+import { addStrings } from './i18n.ts'
+import './profileSnapshot.css'
 
 const key = () => `gd.persona.v1:${slotKey()}`
 let cache: { key: string; rec: PersonaRecord } | null = null
@@ -201,23 +203,31 @@ const MEANS: Record<string, string> = {
   money: 'What you do with cash: save it, spend it or put it to work.',
   values: 'What you choose to make time for when nobody asks you to.',
 }
-const HUE: Record<string, string> = { hands: '#e8a33a', style: '#3e9be8', risk: '#e8603a', rhythm: '#9b7be8', habit: '#2bb5a8', learning: '#4f8be8', social: '#3ec46b', money: '#d9b26a', values: '#7bc96b' }
+const confidenceRank = { low: 1, medium: 2, high: 3 }
+const confidenceLabel = { low: 'Low confidence', medium: 'Medium confidence', high: 'High confidence' }
+const isRead = (trait: Trait) => trait.value !== 'Not read yet'
 function traitRow(t: Trait): HTMLElement {
-  const unread = t.value === 'Not read yet'
-  const d = el('details', '', `ps-trait${unread ? ' unread' : ''}`)
-  d.style.setProperty('--hue', HUE[t.id] ?? '#9aa3ad')
-  const s = el('summary')
-  const text = el('span', '', 'ps-text')
-  text.append(el('small', t.label, 'ps-label'), el('strong', unread ? 'Not read yet' : t.value, 'ps-val'), el('small', MEANS[t.id] ?? '', 'ps-means'))
-  if (unread && t.unlock) text.append(el('small', `To read it: ${t.unlock}`, 'ps-todo'))
-  s.append(el('span', t.icon, 'ps-ico'), text)
-  if (!unread) s.append(el('span', t.confidence, `ps-conf ${t.confidence}`)) // an unread row already says "Not read yet"
-  d.append(s)
-  const ul = el('ul', '', 'ps-why')
-  for (const w of t.why) ul.append(el('li', w))
-  if (t.unlock && !unread) ul.append(el('li', t.unlock, 'ps-unlock')) // unread rows already say it above
-  d.append(ul)
+  const read = isRead(t)
+  const d = el('details', '', 'ps-snapshot-trait')
+  const summary = el('summary', '', 'profile-snapshot-summary')
+  const icon = el('span', t.icon, 'ps-snapshot-icon'); icon.setAttribute('aria-hidden', 'true')
+  const text = el('span', '', 'ps-snapshot-text')
+  text.append(el('small', t.label, 'ps-snapshot-label'), el('strong', t.value, 'ps-snapshot-value'))
+  if (read) text.append(el('small', confidenceLabel[t.confidence], `ps-snapshot-confidence ${t.confidence}`))
+  summary.append(icon, text)
+  const evidence = el('div', '', 'ps-snapshot-evidence')
+  evidence.append(el('p', MEANS[t.id] ?? ''))
+  const why = el('ul')
+  for (const reason of t.why) why.append(el('li', reason))
+  if (why.childElementCount) evidence.append(why)
+  if (t.unlock) evidence.append(el('p', t.unlock, 'ps-snapshot-unlock'))
+  d.append(summary, evidence)
   return d
+}
+function traitList(traits: Trait[]): HTMLElement {
+  const list = el('div', '', 'ps-snapshot-list')
+  for (const trait of traits) list.append(traitRow(trait))
+  return list
 }
 function fitRow(f: Fit, open = () => {}): HTMLElement {
   const d = el('details', '', 'ps-fit')
@@ -239,15 +249,24 @@ export function personaNodes(h: H, say: (m: string) => void): HTMLElement {
   const p = myPersona()
   box.append(el('h3', 'Your Web3 persona'))
   const passed = Object.values(getSave().skills).filter((s) => s?.passed).length
-  const read = p.traits.filter((t) => t.value !== 'Not read yet').length
-  // The reading at a glance: who you play like, and how much of you the game has read so far.
-  const hero = el('div', '', 'ps-hero')
-  const meter = el('div', '', 'ps-meter'); const mf = el('i'); mf.style.width = `${p.traits.length ? Math.round(read / p.traits.length * 100) : 0}%`; meter.append(mf)
-  hero.append(el('small', 'You play like', 'ps-kick'), el('p', p.title, 'ps-title'), el('p', p.line, 'ps-line'), meter, el('small', `${read} of ${p.traits.length} traits read · from ${p.evidence > 0 ? `${Math.max(0, p.evidence - passed * 3)} activities and ${passed} courses` : 'your play so far'}`, 'ps-meter-note'))
-  box.append(hero, el('p', 'Your traits · tap one to see why', 'kicker'))
-  const traits = el('div', '', 'ps-list')
-  for (const t of p.traits) traits.append(traitRow(t))
-  box.append(traits)
+  const reads = p.traits.filter(isRead).sort((a, b) => confidenceRank[b.confidence] - confidenceRank[a.confidence])
+  const featured = reads.slice(0, 3)
+  const more = p.traits.filter((trait) => !featured.includes(trait))
+  const hero = el('div', '', 'ps-hero ps-snapshot-hero')
+  const meter = el('div', '', 'ps-meter'); const mf = el('i')
+  meter.setAttribute('aria-hidden', 'true') // equivalent readable count below
+  mf.style.width = `${p.traits.length ? Math.round(reads.length / p.traits.length * 100) : 0}%`; meter.append(mf)
+  if (reads.length && p.title !== 'A story still being written') hero.append(el('small', 'You play like', 'ps-kick'), el('p', p.title, 'ps-title'))
+  else hero.append(el('p', 'Your play so far', 'ps-title'))
+  if (!reads.length) hero.append(el('p', p.line, 'ps-line'))
+  hero.append(meter, el('small', `${reads.length} of ${p.traits.length} traits read · from ${p.evidence > 0 ? `${Math.max(0, p.evidence - passed * 3)} activities and ${passed} courses` : 'your play so far'}`, 'ps-meter-note'))
+  box.append(hero)
+  if (featured.length) box.append(el('p', 'Your traits · tap one to see why', 'kicker'), traitList(featured))
+  if (more.length) {
+    const details = el('details', '', 'profile-snapshot-more ps-snapshot-more')
+    details.append(el('summary', featured.length ? 'More traits' : 'Your traits', 'profile-snapshot-summary'), traitList(more))
+    box.append(details)
+  }
   box.append(el('p', 'Roles that fit you', 'kicker'))
   if (p.roles.length) { const l = el('div', '', 'ps-list'); for (const f of p.roles) l.append(fitRow(f)); box.append(l); box.append(h.para('Matched from the courses you pass, the career tracks you explore and what you do in the city. Tap a role to see why, and what would make it stronger.', 'muted ps-small')) }
   else box.append(h.para('Not enough to go on yet. Pass a few courses and explore a career track, and the game will match you to Web3 roles.', 'muted'))
@@ -280,3 +299,12 @@ export function personaBrief(): string[] {
   if (gap) out.push(`To sharpen your reading: ${gap.unlock}`)
   return out
 }
+
+addStrings([
+  ['Your play so far', 'لعبك حتى الآن', '你目前的游戏表现', 'Tu actividad hasta ahora', 'Yadda ka yi wasa zuwa yanzu', 'Uchezaji wako hadi sasa', 'これまでのプレイ', '지금까지의 플레이', 'Şu ana kadarki oyunun', 'Votre parcours jusqu’ici', 'Seu jogo até agora', 'अब तक का आपका खेल', 'Bí o ṣe ṣeré títí di ìsinsìnyí'],
+  ['Your traits', 'سماتك', '你的特征', 'Tus rasgos', 'Halayenka', 'Sifa zako', 'あなたの特徴', '내 특성', 'Özelliklerin', 'Vos traits', 'Seus traços', 'आपकी विशेषताएँ', 'Àwọn àbùdá rẹ'],
+  ['More traits', 'سمات أخرى', '更多特征', 'Más rasgos', 'Ƙarin halaye', 'Sifa zaidi', 'ほかの特徴', '특성 더 보기', 'Diğer özellikler', 'Autres traits', 'Mais traços', 'और विशेषताएँ', 'Àwọn àbùdá míì'],
+  ['Low confidence', 'ثقة منخفضة', '可信度低', 'Confianza baja', 'Ƙarancin tabbaci', 'Uhakika mdogo', '確信度：低', '신뢰도 낮음', 'Düşük güven', 'Confiance faible', 'Confiança baixa', 'कम भरोसा', 'Ìdánilójú kékeré'],
+  ['Medium confidence', 'ثقة متوسطة', '可信度中等', 'Confianza media', 'Tabbaci matsakaici', 'Uhakika wa wastani', '確信度：中', '신뢰도 보통', 'Orta güven', 'Confiance moyenne', 'Confiança média', 'मध्यम भरोसा', 'Ìdánilójú déédéé'],
+  ['High confidence', 'ثقة عالية', '可信度高', 'Confianza alta', 'Babban tabbaci', 'Uhakika mkubwa', '確信度：高', '신뢰도 높음', 'Yüksek güven', 'Confiance élevée', 'Confiança alta', 'ज़्यादा भरोसा', 'Ìdánilójú gíga'],
+])

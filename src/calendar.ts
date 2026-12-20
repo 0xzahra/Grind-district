@@ -5,7 +5,8 @@
 // - Zodiac sign from the birthday with a short daily reading, for fun.
 // - Days the city marks: world days and crypto history (religious days stay off, the owner's call on 3 Dec).
 import { earnCash, getSave, slotKey } from './state.ts'
-import { addStrings, t } from './i18n.ts'
+import { addStrings, lang, t } from './i18n.ts'
+import './profileSnapshot.css'
 
 type MD = { m: number; d: number }
 const BDAY = () => `${slotKey()}.birthday`
@@ -173,7 +174,35 @@ export function celebrateToday(toast: (m: string) => void, note?: (title: string
 
 // ---------- Profile card ----------
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
-const fmt = (d: Date) => d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })
+const dateLabel = (d: Date, options: Intl.DateTimeFormatOptions) => d.toLocaleDateString(lang(), { calendar: 'gregory', ...options })
+const dayNumber = (n: number) => String(n).padStart(2, '0')
+const WORLD_NOTE: Record<string, string> = {
+  "New Year's Day": 'The first day of the calendar year.',
+  "International Women's Day": 'Recognises women’s achievements and calls for equality.',
+  'Earth Day': 'A day to learn about and care for the environment.',
+  'International Youth Day': 'Recognises young people’s role in their communities.',
+}
+type CalendarEntry = ReturnType<typeof upcoming>[number]
+function calendarEntry({ date, h }: CalendarEntry): HTMLLIElement {
+  const li = document.createElement('li')
+  const time = document.createElement('time')
+  time.dateTime = `${date.getFullYear()}-${dayNumber(date.getMonth() + 1)}-${dayNumber(date.getDate())}`
+  time.textContent = dateLabel(date, { day: 'numeric', month: 'short' })
+  time.title = dateLabel(date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+  const content = document.createElement('div')
+  const title = document.createElement('strong')
+  title.textContent = h.name
+  const note = document.createElement('small')
+  note.textContent = WORLD_NOTE[h.name] ?? h.greet
+  content.append(title, note)
+  li.append(time, content)
+  return li
+}
+function calendarList(items: CalendarEntry[]): HTMLUListElement {
+  const list = document.createElement('ul'); list.className = 'cal-snapshot-list'
+  for (const item of items) list.append(calendarEntry(item))
+  return list
+}
 export function renderCalendar(): HTMLElement {
   const box = document.createElement('div'); box.className = 'cal-card'
   const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n }
@@ -202,12 +231,18 @@ export function renderCalendar(): HTMLElement {
       zc.append(el('span', 'cal-sym', z.sym), (() => { const w = el('div'); w.append(el('strong', '', z.name), el('small', '', z.trait), el('p', 'cal-read', `${t("Today's reading")}: ${readingFor(idx)}`), el('small', 'cal-fun', 'For fun only.')); return w })())
       box.append(zc)
     }
-    // The next days the city marks (world days and crypto history).
-    box.append(el('p', 'cal-label', `📅 ${t('Coming up')}`))
-    const list = el('ul', 'cal-list')
-    for (const { date, h } of upcoming(366).slice(0, 4)) { const li = el('li'); li.append(el('span', 'cal-e', h.emoji), el('b', '', h.name), el('time', '', fmt(date))); list.append(li) }
-    if (!list.childElementCount) list.append(el('li', '', 'No holidays in the next months.'))
-    box.append(list)
+    // Prioritise Web3 milestones in the snapshot without removing the other dates.
+    const upcomingDates = upcoming(366).filter((event, index, all) => all.findIndex((other) => other.h.name === event.h.name) === index)
+    const milestones = upcomingDates.filter(({ h }) => h.kind === 'web3').slice(0, 2)
+    const remaining = upcomingDates.filter((event) => !milestones.includes(event))
+    const snapshot = el('section', 'cal-snapshot')
+    snapshot.append(el('p', 'cal-snapshot-kicker', 'Coming up'), el('h4', 'cal-snapshot-title', 'Web3 milestones'), calendarList(milestones))
+    if (remaining.length) {
+      const disclosure = el('details', 'profile-snapshot-more cal-snapshot-more')
+      disclosure.append(el('summary', 'profile-snapshot-summary', 'Other dates'), calendarList(remaining))
+      snapshot.append(disclosure)
+    }
+    box.append(snapshot)
   }
   paint()
   return box
@@ -221,5 +256,7 @@ addStrings([
   ['Happy birthday', 'عيد ميلاد سعيد', '生日快乐', 'Feliz cumpleaños', 'Barka da ranar haihuwa', 'Heri ya siku ya kuzaliwa', '誕生日おめでとう', '생일 축하해요', 'İyi ki doğdun', 'Joyeux anniversaire', 'Feliz aniversário', 'जन्मदिन मुबारक', 'Ẹ kú ọjọ́ ìbí'],
   ["Today's reading", 'قراءة اليوم', '今日运势', 'Lectura de hoy', 'Karatun yau', 'Utabiri wa leo', '今日の運勢', '오늘의 운세', 'Bugünün yorumu', 'Lecture du jour', 'Leitura de hoje', 'आज का राशिफल', 'Àsọtẹ́lẹ̀ òní'],
   ['Coming up', 'قريبًا', '即将到来', 'Próximamente', 'Masu zuwa', 'Zinazokuja', '近日', '다가오는 날', 'Yaklaşanlar', 'À venir', 'Em breve', 'आने वाले', 'Ń bọ̀'],
+  ['Web3 milestones', 'محطات في تاريخ ويب 3', 'Web3 里程碑', 'Hitos de Web3', 'Muhimman ranakun Web3', 'Matukio muhimu ya Web3', 'Web3 の節目', '웹3의 주요 이정표', 'Web3 dönüm noktaları', 'Dates clés du Web3', 'Marcos do Web3', 'Web3 की अहम तारीखें', 'Àwọn ọjọ́ pàtàkì nínú Web3'],
+  ['Other dates', 'تواريخ أخرى', '其他日期', 'Otras fechas', 'Sauran ranaku', 'Tarehe nyingine', 'ほかの日付', '다른 날짜', 'Diğer tarihler', 'Autres dates', 'Outras datas', 'अन्य तारीखें', 'Àwọn ọjọ́ míì'],
   ['Update', 'تحديث', '更新', 'Actualizar', 'Sabunta', 'Sasisha', '更新', '업데이트', 'Güncelle', 'Mettre à jour', 'Atualizar', 'अपडेट करें', 'Ṣe àtúnṣe'],
 ])

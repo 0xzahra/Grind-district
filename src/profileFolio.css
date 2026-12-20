@@ -58,7 +58,6 @@ html body #sheet .sheet-card.player-profile.profile-folio > .sheet-head > button
 .profile-folio .folio-layout,
 .profile-folio .folio-top,
 .profile-folio .folio-register { display: grid; min-width: 0; gap: 0; align-content: start; }
-.profile-folio .folio-register { border-block-start: 1px solid var(--folio-rule); margin-top: 21px; }
 .profile-folio .folio-nameplate {
   min-height: 164px;
   display: grid; align-items: center; justify-items: stretch;
@@ -98,14 +97,12 @@ html body #sheet .sheet-card.player-profile.profile-folio .folio-nameplate .foli
   align-self: end; position: relative; isolation: isolate;
   inline-size: 100%; block-size: 139px;
   display: grid; justify-items: center; align-items: end;
-  background: radial-gradient(ellipse at 48% 48%, #82b99a, #28614b 76%);
-  border: 1px solid #b4e5c557; border-radius: 44% 44% 12px 12px / 30% 30% 12px 12px;
-  box-shadow: inset 0 -10px 18px #0d352d65;
+  background: transparent;
 }
 html body #sheet .profile-folio .folio-portrait img {
-  display: block; inline-size: 100%; block-size: calc(100% - 5px);
+  display: block; inline-size: 100%; block-size: 100%;
   align-self: end; aspect-ratio: auto; object-fit: contain; object-position: center bottom;
-  filter: drop-shadow(0 4px 4px #3a271988);
+  filter: brightness(1.22) drop-shadow(0 4px 6px #071e1744);
 }
 html body #sheet .profile-folio .folio-portrait img[hidden] { display: none; }
 .profile-folio .folio-nameplate .lux-badges { margin-top: 2px; }
@@ -174,6 +171,8 @@ html body #sheet .sheet-card.player-profile.profile-folio .pfold-chev {
 .profile-folio .pfold-chev::before { inline-size: 7px; block-size: 7px; border-width: 2px; }
 html body #sheet .profile-folio .cv-wrap { scroll-margin-block-start: 57px; }
 html body #sheet .sheet-card.player-profile.profile-folio .pfold-body { min-width: 0; width: 100%; padding: 4px 0 16px; }
+/* A closed My card row takes no space beneath its divider. */
+.profile-folio details[data-profile-section='cards']:not([open]) > .pfold-body { display: none !important; }
 html body #sheet .profile-folio .pfold-body .muted,
 html body #sheet .profile-folio .folio-disclaimer { color: var(--folio-muted) !important; }
 html body #sheet .profile-folio .pfold-body .skill-world-head span { color: var(--folio-muted); }
@@ -205,7 +204,7 @@ html body #sheet .profile-folio :is(.profile-card-list, .profile-invitation) but
 }
 @media (min-width:760px) {
   .profile-folio .folio-layout { grid-template-columns: minmax(235px,.86fr) minmax(0,1.14fr); gap: 0 26px; align-items: start; }
-  .profile-folio .folio-register { margin-top: 0; }
+  .profile-folio .folio-register { border-block-start: 1px solid var(--folio-rule); }
   .profile-folio .folio-disclaimer { grid-column: 1/-1; }
   .profile-folio .folio-nameplate { min-height: 177px; }
   .profile-folio .folio-portrait { block-size: 151px; }
