@@ -832,7 +832,7 @@ export function mountUi(
 
   const renderLearn = (): HTMLElement => {
     const body = document.createElement('div')
-    body.className = 'stack'
+    body.className = 'stack deck-briefing'
     const showExtra = (x: (typeof LIFE)[number]) => {
         leaveLesson()
         const film = filmFor(x.id)!
@@ -891,6 +891,7 @@ export function mountUi(
                 const result = submitCourse(id, answers, pay)
                 if (!result.ok) { toast('Replay any unfinished decisions.'); return }
                 recordLessonDay()
+                window.dispatchEvent(new Event('gd:ui-reward'))
                 journeyStep('lesson_complete', { course: id })
                 finish('Added to your CV · Can position and share work clearly', result.rankedUp)
               }
@@ -959,6 +960,7 @@ export function mountUi(
           const pay = picks.reduce((v, _, k) => v + (missed.has(k) ? 0 : k === picks.length - 1 ? cents - share * k : share), 0) / 100
           const outcome: CourseResult = submitCourse(id, picks, pay)
           if (!outcome.ok) { toast(outcome.already ? 'Already on your CV.' : 'Return to the lesson and try again.'); return }
+          window.dispatchEvent(new Event('gd:ui-reward'))
           journeyStep('lesson_complete', { course: id }); lessonNow = null
           const days = recordLessonDay()
           finish('Filed to your CV.' + (pay ? ' +' + money(pay) + ' practice bonus.' : '') + (days > 1 ? ' ' + days + '-day streak.' : ''), outcome.rankedUp)
@@ -1857,7 +1859,7 @@ export function mountUi(
     }
   }
 
-  const render = (panel: PanelId): HTMLElement => {
+  const render = (panel: PanelId, extra?: OpenExtra): HTMLElement => {
     switch (panel) {
       case 'hospital':
       case 'grocer':
@@ -1931,7 +1933,7 @@ export function mountUi(
       case 'profile': {
         let cvFirst = false
         try { cvFirst = !localStorage.getItem(slotKey() + '.cvSeen'); if (Object.values(getSave().skills).some((k) => k?.passed)) localStorage.setItem(slotKey() + '.cvSeen', '1') } catch { /* private mode */ }
-        return renderProfile(cvFirst)
+        return renderProfile(cvFirst || extra?.tab === 'cv')
       }
       case 'learn':
         return renderLearn()
@@ -2322,7 +2324,7 @@ export function mountUi(
     document.body.classList.add('sheet-open')
     // Never a dead, empty panel: if a panel fails to draw, a calm card says so and Close still works.
     let drawn: HTMLElement
-    try { drawn = render(panel) } catch (error) {
+    try { drawn = render(panel, extra) } catch (error) {
       console.error('[grind] Panel failed to draw.', panel, error)
       drawn = frame('One moment', stack(para('This part hit a snag. Your progress is safe. Close it and try again, or refresh the page if it keeps happening.'), button('Close', 'primary', () => close())))
     }

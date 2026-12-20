@@ -1,0 +1,23 @@
+/* Logo green: most frequent opaque green in public/brand/logo-new.webp (6, 237, 121). */
+@layer tactical, grindos, game-keys, cityPreferences;
+
+@font-face { font-family:"Space Grotesk"; src:url("./fonts/space-grotesk-500.woff2") format("woff2"); font-weight:500; font-display:swap }
+@font-face { font-family:"Space Grotesk"; src:url("./fonts/space-grotesk-700.woff2") format("woff2"); font-weight:700; font-display:swap }
+@font-face { font-family:"JetBrains Mono"; src:url("./fonts/jetbrains-mono-400.woff2") format("woff2"); font-weight:400; font-display:swap }
+@font-face { font-family:"JetBrains Mono"; src:url("./fonts/jetbrains-mono-600.woff2") format("woff2"); font-weight:600; font-display:swap }
+
+:root {
+  --gd-bg-void:#070a09;
+  --gd-surface-glass:rgba(12,17,15,.86);
+  --gd-surface-elevated:rgba(20,28,24,.92);
+  --gd-green-primary:#06ed79;
+  --gd-green-dim:rgba(6,237,121,.14);
+  --gd-border-subtle:rgba(255,255,255,.08);
+  --gd-border-active:rgba(6,237,121,.55);
+  --gd-text-primary:#f3f6f4;
+  --gd-text-muted:#8a9991;
+  --gd-amber-warn:#ffb300;
+  --gd-red-danger:#ff3d57;
+  --font-ui:"Space Grotesk",system-ui,sans-serif;
+  --font-mono:"JetBrains Mono",monospace;
+}

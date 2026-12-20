@@ -1,5 +1,11 @@
 # Grind District: notes for AI coding assistants
 
+## Mandatory UI/UX & Game Feel Rules
+
+Before editing frontend UI, read `docs/DESIGN_SYSTEM.md`; use the tokens in
+`src/styles/tokens.css` and the shared audio in `src/audio/uiSfx.ts`.
+GrindOS work stays on `feat/grindos-ui` until the owner explicitly approves production.
+
 Read this before changing anything. The owner builds the game by describing changes ("vibecoding") and does not
 read code, so the steps below must happen without being asked.
 
@@ -10,8 +16,8 @@ Supabase for data. Live at https://www.grinddistrict.app.
 
 ## Shipping
 
-- Work on `main`. Before pushing, run `npx tsc --noEmit -p .`, `npm run check` and `npx vite build`; all must pass.
-- Push with `git pull --rebase origin main && git push origin HEAD:main`. Vercel deploys every push to main.
+- GrindOS changes are preview only: work on and push only to `feat/grindos-ui`. Open a draft pull request targeting `main` for review. Do not push or merge to `main` without explicit owner approval after preview review.
+- Before any preview push run `npx tsc --noEmit && npm run build`. The production branch is deployed by Vercel; never use it as a test environment.
 - Players move to the new version by themselves (`src/freshness.ts`): open games are offered a refresh, and
   the title screen reloads into it. Nothing else to do.
 

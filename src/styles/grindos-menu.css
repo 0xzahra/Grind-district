@@ -1,0 +1,50 @@
+@layer grindos {
+  #nav.cc .cc-grid > :is(#cc-career,#cc-playground) {
+    box-sizing:border-box;
+    display:flex!important;
+    flex-direction:row!important;
+    align-items:center!important;
+    justify-content:flex-start!important;
+    grid-column:span 2!important;
+    order:2!important;
+    gap:8px!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:54px!important;
+    height:auto!important;
+    padding:6px 9px!important;
+    margin:0!important;
+    border:1px solid #365747!important;
+    border-radius:2px!important;
+    background:color-mix(in srgb, var(--gd-surface-elevated) 92%, var(--gd-green-primary) 8%)!important;
+    color:var(--gd-text-primary)!important;
+    box-shadow:none!important;
+    text-align:start!important;
+  }
+  #nav.cc .cc-grid > #cc-playground { border-inline-start:2px solid var(--gd-green-primary)!important }
+  #nav.cc .cc-grid > #cc-playground::before { background:var(--gd-green-primary); flex:none }
+  #nav.cc .cc-grid > #cc-career .cc-circle { width:18px!important; height:18px!important; flex:none }
+  #nav.cc .cc-grid > #cc-career .cc-circle svg { width:18px!important; height:18px!important }
+  #nav.cc .cc-grid > :is(#cc-career,#cc-playground) .cc-label {
+    min-width:0; display:block; margin:0!important; padding:0!important;
+    color:var(--gd-text-primary)!important;
+    font:700 14px/1.2 var(--font-ui)!important;
+    overflow-wrap:normal!important; text-align:start!important;
+  }
+  #nav.cc .cc-grid .grindos-key-copy {
+    display:grid; min-width:0; gap:2px; margin:0!important;
+    text-align:start!important;
+  }
+  #nav.cc .cc-grid .grindos-key-count {
+    margin:0!important;
+    color:#b4d4c5!important;
+    font:500 11px/1.2 var(--font-ui)!important;
+    overflow-wrap:normal!important; text-align:start!important;
+  }
+  #nav.cc .cc-grid > :is(#cc-career,#cc-playground):focus-visible {
+    outline:2px solid var(--gd-green-primary)!important; outline-offset:2px!important;
+  }
+  @media (hover:hover) {
+    #nav.cc .cc-grid > :is(#cc-career,#cc-playground):hover { background:#203d30!important; filter:none!important }
+  }
+}
