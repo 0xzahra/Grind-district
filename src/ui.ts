@@ -710,14 +710,15 @@ export function mountUi(
     const qh = el('div', 'td-qhead'); qh.append(el('b', '', 'Daily quests'), el('span', 'td-count', `${done} of ${tasks.length}`))
     const qbar = el('div', 'td-bar wide'); const qf = el('i'); qf.style.width = `${tasks.length ? Math.round(done / tasks.length * 100) : 0}%`; qbar.append(qf)
     wrap.append(qh, qbar)
-    const GO: Record<string, string> = { 'Pass a course': 'Campus', 'Gym set': 'Gym', [QUEST_CAFE]: CAFE_NAME, 'Post a bounty': 'Influencer row', 'Visit the Chain Atlas': 'Chain Gallery', 'Carbon desk': 'Carbon desk' }
-    const ICON: Record<string, string> = { 'Pass a course': '🎓', 'Gym set': '🏋️', [QUEST_CAFE]: '☕', 'Post a bounty': '📣', 'Visit the Chain Atlas': '⛓️', 'Carbon desk': '🌱' }
+    const GO: Record<string, string> = { 'Pass a course': 'Campus', 'Gym set': 'Gym', [QUEST_CAFE]: CAFE_NAME, 'Visit the Chain Atlas': 'Chain Gallery', 'Carbon desk': 'Carbon desk' }
+    const ICON: Record<string, string> = { 'Pass a course': '🎓', 'Gym set': '🏋️', [QUEST_CAFE]: '☕', 'Post a meme': '📣', 'Visit the Chain Atlas': '⛓️', 'Carbon desk': '🌱' }
     const list = el('div', 'td-quests')
     for (const task of tasks) {
       const q = el('div', `td-quest${task.done ? ' done' : ''}`)
       const txt = el('div', 'td-qtext'); txt.append(el('b', '', task.label), el('small', '', task.done ? 'Done today' : GO[task.label] ? `At ${GO[task.label]}` : 'Anywhere in the city'))
       q.append(el('span', 'td-qico', ICON[task.label] ?? '⭐'), txt)
       if (task.done) q.append(el('span', 'td-tick', '✓'))
+      else if (task.label === 'Post a meme') q.append(button('Go', 'primary td-go', () => { close(); window.dispatchEvent(new CustomEvent('gd:follow', { detail: 'tool:post-meme' })) }))
       else if (GO[task.label]) q.append(button('Go', 'primary td-go', () => { close(); hooks.travel?.(GO[task.label]!, true) }))
       list.append(q)
     }

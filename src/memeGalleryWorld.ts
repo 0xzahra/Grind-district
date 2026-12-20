@@ -1,0 +1,61 @@
+import * as THREE from 'three'
+import type { Obstacle } from './physics.ts'
+
+const exhibits = [
+  ['doge', 'DOGE', 'Kabosu’s reaction photo', 0xd6ad60],
+  ['shib', 'SHIB', 'A different dog token', 0xf29272],
+  ['pepe', 'PEPE', 'From comic to reaction', 0x91ca82],
+  ['wif', 'WIF', 'The dog in a knitted hat', 0xf4b3d3],
+  ['bonk', 'BONK', 'From remix to airdrop', 0xffc878],
+] as const
+
+/** Open west entrance; full-length display glazing and short exhibit plinths. */
+export function buildMemeGallery(scene: THREE.Scene, obstacles: Obstacle[]) {
+  const hall = new THREE.Group(); hall.name = 'Meme Gallery'; scene.add(hall)
+  const frame = new THREE.MeshStandardMaterial({color:0x183e34, roughness:.62})
+  const floor = new THREE.MeshStandardMaterial({color:0xe5d8b6, roughness:.85})
+  const glass = new THREE.MeshBasicMaterial({color:0x8cddc9, opacity:.16, transparent:true, depthWrite:false})
+  const lighting = new THREE.MeshBasicMaterial({color:0xc5ffe1})
+  function box(x:number,y:number,z:number,w:number,h:number,d:number,m:THREE.Material) {
+    const o = new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m); o.position.set(x,y,z); hall.add(o); return o
+  }
+  const wall = (x:number,z:number,w:number,d:number) => {
+    box(x,2.2,z,w,4.4,d,glass)
+    box(x,.17,z,w,.34,d,frame); box(x,4.15,z,w,.14,d,frame)
+    obstacles.push({kind:'box',x,z,hx:w/2,hz:d/2})
+  }
+  box(48,.07,0,12,.14,16,floor)
+  box(48,4.49,0,12.15,.23,16.2,frame)
+  box(48,4.36,0,9,.05,.17,lighting)
+  wall(48,-8,12,.14); wall(48,8,12,.14); wall(54,0,.14,16)
+  wall(42,-4.95,.14,6.1); wall(42,4.95,.14,6.1)
+  for (const x of [42,54]) for (const z of [-8,-1.9,1.9,8]) box(x,2.22,z,.23,4.44,.23,frame)
+  const placard = (title:string, line:string, x:number,y:number,z:number,w:number,h:number) => {
+    const c=document.createElement('canvas'); c.width=768; c.height=256
+    const g=c.getContext('2d')!
+    g.fillStyle='#092c23'; g.fillRect(0,0,768,256)
+    g.fillStyle='#06ed79'; g.font='bold 72px system-ui'; g.textAlign='center'; g.fillText(title,384,114,705)
+    g.fillStyle='#f7f1e2'; g.font='500 36px system-ui'; g.fillText(line,384,190,705)
+    const map=new THREE.CanvasTexture(c); map.colorSpace=THREE.SRGBColorSpace
+    const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map,side:THREE.DoubleSide})); o.rotation.y=-Math.PI/2; o.position.set(x,y,z); hall.add(o)
+  }
+  placard('MEME GALLERY','INTERNET CULTURE  /  ON-CHAIN HISTORY',41.85,3.5,0,4.2,1.4)
+  const loader=new THREE.TextureLoader()
+  for (const [z, art] of [[-4.65,'one-lesson'],[0,'urgent-dm'],[4.65,'touch-grass']] as const) {
+    const texture = loader.load('/memes/'+art+'.jpg'); texture.colorSpace = THREE.SRGBColorSpace
+    const panel = new THREE.Mesh(new THREE.PlaneGeometry(1.32,1.65),new THREE.MeshBasicMaterial({map:texture}))
+    panel.rotation.y=-Math.PI/2; panel.position.set(53.79,2.87,z); hall.add(panel)
+    box(53.87,2.87,z,.12,1.79,1.46,frame)
+  }
+  return exhibits.map(([id,ticker,caption,color],i) => {
+    const z=(i-2)*2.75, x=51.45
+    const base=new THREE.MeshStandardMaterial({color,roughness:.68})
+    box(x,.52,z,1.65,.85,1.7,frame); box(x,.95,z,1.76,.12,1.82,base)
+    const tex=loader.load('/coins/'+id+'.png'); tex.colorSpace=THREE.SRGBColorSpace
+    const badge=new THREE.Mesh(new THREE.CircleGeometry(.57,32),new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide}))
+    badge.rotation.y=-Math.PI/2; badge.position.set(x-.08,1.72,z); hall.add(badge)
+    placard(ticker,caption,x-.95,1.02,z,1.68,.56)
+    obstacles.push({kind:'box',x,z,hx:.88,hz:.91})
+    return {id,x:x-1.75,z,ticker,caption}
+  })
+}

@@ -1014,6 +1014,7 @@ const apiAgents = createRemoteAgents(scene)
     // Every name a place goes by: the street's doors first, then the places that load after the city opens
     // (the mall, the hotel, the metro stops), then the places beyond the centre (Grind Park, the airport).
     const MOSQUE = /^(grand )?(masjid|mosque)$/
+    if (want === 'influencer row') title = 'Meme Gallery'
     let spot = MOSQUE.test(want) ? world.hotspots.find((h) => h.id === 'prayer') : findSpot(title)
     if (!spot) {
       const named = (h: Hotspot) => bare(h.title).replace(/^grind metro · /, 'metro · ')
@@ -1502,6 +1503,7 @@ const apiAgents = createRemoteAgents(scene)
     if (go === 'balance') { setCC(true); openBalance(); return true }
     if (go.startsWith('invite:')) { setCC(true); void openFriends(); return true }
     if (go === 'feed' || go === 'career') { setCC(true); careerOpeners[go](); return true }
+    if (go === 'tool:post-meme') { setCC(true); openMemes(true); return true }
     if (go.startsWith('place:')) { travelHook(go.slice(6), true); return true }
     if (go.startsWith('desk:')) {
       const desk = go.slice(5)
@@ -1541,6 +1543,21 @@ const apiAgents = createRemoteAgents(scene)
     ccSheet.hidden = false; ccSheet.classList.remove('dm-chat'); document.body.classList.add('cc-sheet-on')
     fill()
   }
+  const openMemes = (templates = false, story?: string) => {
+    openSheet('Memes', () => {
+      sheetBody.replaceChildren(el('p', 'Opening meme history…'))
+      sheetBody.scrollTop = 0
+      sheetTitle.tabIndex = -1
+      sheetTitle.focus({preventScroll:true})
+      void import('./memeHistory.ts').then(({memeCollection}) => {
+        if (!ccSheet.hidden && sheetTitle.textContent === 'Memes') sheetBody.replaceChildren(memeCollection(() => { setCC(false); travelHook('Meme Gallery', false) }, templates, story))
+      }).catch(() => {
+        if (!ccSheet.hidden && sheetTitle.textContent === 'Memes') sheetBody.replaceChildren(el('p', 'Could not open meme history. Go back and try again.'))
+      })
+    })
+  }
+  must('#cc-memes').addEventListener('click', () => openMemes())
+  for (const h of world.hotspots) if (h.id.startsWith('meme-exhibit-') || h.id === 'meme-gallery') h.use = () => { setCC(true); openMemes(false, h.id.replace(/^meme-exhibit-/, '')) }
   const renderNotes = (restoreId?: string) => {
     delete sheetBody.dataset.cityUpdateDetail
     sheetBody.replaceChildren()
@@ -1730,7 +1747,7 @@ const apiAgents = createRemoteAgents(scene)
     if (hit?.id === 'cc-dismiss') { setCC(false); railToggle.focus({ preventScroll: true }); return }
     // Buttons that open a sheet inside the control centre (Career, Feed, ...) must not close it: closing runs
     // closeSheet, so the sheet flashed open then vanished. Only close when the tap left no sheet open.
-    if (!hit || hit.closest('#cc-keylist') || ['cc-keys', 'cc-bell', 'cc-status', 'cc-msg', 'cc-career', 'cc-feed', 'cc-needs', 'cc-quests'].includes(hit.id)) return
+    if (!hit || hit.closest('#cc-keylist') || ['cc-memes', 'cc-keys', 'cc-bell', 'cc-status', 'cc-msg', 'cc-career', 'cc-feed', 'cc-needs', 'cc-quests'].includes(hit.id)) return
     window.setTimeout(() => { if (ccSheet.hidden) setCC(false) }, 0)
   })
   window.addEventListener('keydown', (event) => {
@@ -1748,7 +1765,7 @@ const apiAgents = createRemoteAgents(scene)
   }))
   // Quests: today's quests as a page in the menu, each with where it happens and a Go key; the streak on top.
   // The number on the key is how many are left today.
-  const QUEST_AT: Record<string, [string, string]> = { 'Pass a course': ['Campus', '\u{1F393}'], 'Gym set': ['Gym', '\u{1F3CB}\uFE0F'], [QUEST_CAFE]: [CAFE_NAME, '\u2615'], 'Post a bounty': ['Influencer row', '\u{1F4E3}'], 'Visit the Chain Atlas': ['Chain Gallery', '\u26D3\uFE0F'], 'Carbon desk': ['Carbon desk', '\u{1F331}'] }
+  const QUEST_AT: Record<string, [string, string]> = { 'Pass a course': ['Campus', '\u{1F393}'], 'Gym set': ['Gym', '\u{1F3CB}\uFE0F'], [QUEST_CAFE]: [CAFE_NAME, '\u2615'], 'Post a meme': ['', '\u{1F4E3}'], 'Visit the Chain Atlas': ['Chain Gallery', '\u26D3\uFE0F'], 'Carbon desk': ['Carbon desk', '\u{1F331}'] }
   const questsLeft = must<HTMLElement>('#cc-quests-left')
   const paintQuestKey = () => { try { const left = todayTasks(getSave()).filter((t) => !t.done).length; questsLeft.hidden = left === 0; questsLeft.textContent = String(left) } catch { /* save still loading */ } }
   const renderQuests = () => {
@@ -1764,6 +1781,7 @@ const apiAgents = createRemoteAgents(scene)
       const txt = el('div', '', 'qs-text'); txt.append(el('b', t.label), el('small', t.done ? 'Done today' : place ? `At ${place}` : 'Anywhere in the city'))
       row.append(el('span', icon, 'qs-ico'), txt)
       if (t.done) row.append(el('span', '\u2713', 'qs-tick'))
+      else if (t.label === 'Post a meme') { const go = el('button', 'Go', 'qs-go'); go.type = 'button'; go.onclick = () => openMemes(true); row.append(go) }
       else if (place) { const go = el('button', 'Go', 'qs-go'); go.type = 'button'; go.onclick = () => { setCC(false); travelHook(place, true) }; row.append(go) }
       list.append(row)
     }
