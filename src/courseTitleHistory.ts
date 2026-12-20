@@ -4,6 +4,7 @@ const earlier: Record<string, string> = {
   trilemma: 'The trilemma tightrope',
   apps: 'Run a tiny town: Web3 apps',
   agents: 'Agents',
+  building: 'Building',
 }
 
 export function courseTitles(course: string, current: string): string[] {

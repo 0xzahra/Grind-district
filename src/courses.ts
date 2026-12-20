@@ -1,3 +1,4 @@
+import { VIBE_CHAPTERS } from './vibeCodingData.ts'
 import { marketing } from './marketing/course.ts'
 import { MORE_COURSES } from './coursesMore.ts'
 import { WORLD_COURSES } from './worldCourses.ts'
@@ -276,13 +277,14 @@ const BASE_COURSES: Course[] = [
   },
   {
     id: 'building',
-    minutes: '8 min',
+    minutes: '14 min',
     paragraphs: [
+      ...VIBE_CHAPTERS.map(chapter => chapter.te),
       'A portfolio here is a list of things you did: a course you passed, a bounty you wrote, a pledge you made, a set you logged. The city writes those lines from the actions. You can copy them. They are not a degree, and they are not a balance.',
       'People who hire, grant, or collaborate still ask what you finished. A small shipped thing beats a large story that never left the group chat. “Passed risk sizing. Posted a bounty. Practice ledger only.” is a line. “I am early” is not.',
       'Leave the seed phrase out of every line. Leave guaranteed yield out too. The work can be practice and still be real work, as long as the page says it is practice.',
       'The houses count. Knocking on a neighbor’s door, claiming your room, sitting through the campus talk: those are visits and notes. The courses are the spine. Finish one before you narrate ten.',
-      'Sources: the city’s profile, which files the CV, resume, and portfolio from actions rather than from a purchased certificate.',
+      'Sources: Zahra’s VibeCamp notes, official provider pricing and Vercel preview documentation, plus the city’s profile. A completed test and an honest demo belong in a portfolio; a local simulation is not a published app.',
     ],
     questions: [
       {

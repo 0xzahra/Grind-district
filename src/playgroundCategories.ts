@@ -1,3 +1,4 @@
+import { mountVibeCoding } from './vibeCodingLab.ts'
 import { node } from './fieldExercise.ts'
 import { borrowRoom, healthFactor, MARKET, VAULTS } from './defiCore.ts'
 import type { PlaygroundCategoryId } from './playgroundWorkspaceData.ts'
@@ -371,58 +372,7 @@ export function mountPlaygroundExtraWorkspace(
   recap: (type: string) => void,
 ) {
   if (kind === 'vibeCoding') {
-    const goalSelect = document.createElement('select')
-    goalSelect.setAttribute('aria-label', 'Starter app goal')
-    for (const g of [
-      'Simple invoice tracker (local fake data)',
-      'Event RSVP page (mobile-first)',
-      'Study flashcard helper (no sign-in)',
-    ]) goalSelect.add(new Option(g))
-    const goalLabel = node('label', '1. Pick one small app goal')
-    goalLabel.append(goalSelect)
-
-    const checks: [string, boolean][] = [
-      ['Build one tiny screen at a time instead of everything at once', true],
-      ['Test with fake sample data before connecting real accounts', true],
-      ['Never paste private keys, seed phrases, or API secrets into prompts', true],
-      ['Check mobile layout (390px) before sharing publicly', false],
-    ]
-    const inputs = checks.map(([text, def]) => {
-      const l = node('label', '', 'pws-check-row')
-      const i = document.createElement('input')
-      i.type = 'checkbox'
-      i.checked = def
-      l.append(i, node('span', text))
-      return { l, i }
-    })
-
-    const preview = node('p', '', 'pws-help')
-    const checkBtn = mkBtn('Review vibe-coding prompt plan', () => {
-      const checkedCount = inputs.filter(x => x.i.checked).length
-      if (checkedCount < 4) {
-        announce('Check all 4 safety & scope rules — especially mobile check and keeping secrets out of prompts.', 'Small, tested prompts prevent messy apps.')
-        return
-      }
-      preview.textContent = 'Ready prompt brief for “' + goalSelect.value + '”: single screen, fake data first, zero secrets, mobile verified.'
-      announce('Prompt plan looks clean and safe to prototype in a tool like Cursor.', 'Review every generated screen on your phone before sharing.')
-      recap('vibeCoding')
-    })
-
-    const links = document.createElement('ul')
-    links.className = 'pws-ext-list'
-    links.append(
-      mkExtLink('Cursor CLI & AI coding docs', 'https://cursor.com/cli', 'Prompt-driven prototyping workflows.'),
-    )
-
-    content.append(
-      node('strong', 'Build prototypes with plain English — separate from AI Agents'),
-      node('p', 'Vibe coding means describing what you want in simple language and iterating in tiny steps. AI Agents run autonomous workflows; Vibe Coding is you directing an AI builder to create an app.', 'pws-help'),
-      goalLabel,
-      ...inputs.map(x => x.l),
-      checkBtn,
-      preview,
-      links,
-    )
+    mountVibeCoding(content, announce, () => recap('vibeCoding'))
     return
   }
 

@@ -60,7 +60,7 @@ export const SKILL_META: Record<SkillId, { title: string; cv: string }> = {
   airdrops: { title: 'Airdrops', cv: 'Airdrops — treats points as a score, never a promise, and never shares a seed' },
   memes: { title: 'Memecoins', cv: 'Memecoins — sizes for attention that can leave' },
   agents: { title: 'AI Agents', cv: 'AI agents — tools, model providers, hosting, permissions and spending limits' },
-  building: { title: 'Building', cv: 'Building — proof of work over a purchased certificate' },
+  building: { title: 'Vibe Coding', cv: 'Vibe Coding — small prompts, safe settings, verified previews and proof of work' },
   carbon: { title: 'Carbon claims', cv: 'Carbon claims — reads the method before the logo' },
   custody: { title: 'Custody', cv: 'Custody — a recovery phrase is the keys, and an approval is a spending limit' },
   stables: { title: 'Stablecoins', cv: 'Stablecoins — a peg is a claim about reserves and redemption, not a law' },

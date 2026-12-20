@@ -59,7 +59,7 @@ const spaces: Space[] = [
   { id: 'nft', name: 'NFT Marketplace', line: 'Browse items, then try a buy, list or offer.', icon: 'nft' },
   { id: 'launchpad', name: 'Token Studio', line: 'Token creation and tokenomics: build, read the code and test a launch.', icon: 'launch' },
   { id: 'agents', name: 'AI Agents', line: 'Give an agent a task and set what it may do.', icon: 'agents' },
-  { id: 'vibe', name: 'Vibe Coding', line: 'Describe an app idea and review the AI draft.', icon: 'vibe' },
+  { id: 'vibe', name: 'Vibe Coding', line: 'Fix a sample app and rehearse publishing without spending credits.', icon: 'vibe' },
   { id: 'dao', name: 'DAO', line: 'Vote on a practice proposal and see the tally.', icon: 'dao' },
   { id: 'brand', name: 'Personal Brand', line: 'Shape a short profile bio people understand.', icon: 'brand' },
   { id: 'bounty', name: 'Bug Bounty', line: 'Report a practice bug safely and privately.', icon: 'bounty' },

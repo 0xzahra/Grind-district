@@ -1,0 +1,9 @@
+.pws .vcamp{display:grid;gap:.8rem;min-width:0;background:#eaf1e9;color:#0b2c21;padding:clamp(.8rem,2vw,1.25rem);border:1px solid #61826f;border-radius:1rem;width:100%;box-sizing:border-box}
+.vcamp h3,.vcamp h4,.vcamp p{margin:0}.vcamp h3{font-size:1.3rem}.vcamp h4{font-size:1.08rem}.vcamp-muted{color:#365548}
+.vcamp label,.vcamp-story,.vcamp-options,.vcamp-preview{display:grid;gap:.5rem;min-width:0}.vcamp-preview,.vcamp-story,.vcamp details{background:#f9fbf4;color:#0b2c21;border:1px solid #9ab3a4;border-radius:.75rem;padding:.65rem .8rem}
+.vcamp select,.vcamp textarea,.vcamp button{width:100%;max-width:100%;white-space:normal;min-height:44px;background:#fafff7;color:#12392b;border:1px solid #638370;border-radius:.55rem;padding:.55rem .65rem;box-sizing:border-box;text-align:start}
+.vcamp button:hover{background:#d8f7e3}.vcamp button:focus-visible,.vcamp select:focus-visible,.vcamp summary:focus-visible,.vcamp textarea:focus-visible{outline:3px solid #17734c;outline-offset:2px}.vcamp progress{width:100%;accent-color:#16734a}
+.vcamp-budget{font-weight:700}.vcamp-feedback:empty{display:none}.vcamp-feedback{padding:.55rem;border-left:3px solid #18744b}.vcamp-prompts details{margin:.45rem 0}.vcamp summary{cursor:pointer;min-height:30px}.vcamp textarea{resize:vertical;margin:.4rem 0}.vcamp-log{margin-block:.4rem;padding-inline-start:1.25rem}
+@media(min-width:720px){.vcamp-options{grid-template-columns:1fr 1fr}}
+
+.vcamp-frame{display:grid;gap:.45rem}.vcamp-frame[data-layout=Phone]{max-width:390px}.vcamp-frame[data-layout=Desktop]{grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr))}.vcamp-frame p{grid-column:1/-1}

@@ -29,8 +29,8 @@ export const campusTopics: CampusTopic[] = [
     { title: 'Explore the applications', missions: applicationLessons, note: 'optional' },
   ] },
   { n: 5, title: world(5).title, summary: world(5).reward + ' · ' + world(5).unlocks, careerMap: true, groups: [
-    group(5), { title: 'Deep dives', missions: world(5).extra!.missions.filter(id => id !== 'agents' && !marketLessons.includes(id)), note: 'optional' },
-    { title: 'AI and automation', missions: ['agents'], note: 'optional' },
+    group(5), { title: 'Deep dives', missions: world(5).extra!.missions.filter(id => id !== 'agents' && id !== 'building' && !marketLessons.includes(id)), note: 'optional' },
+    { title: 'AI and automation', missions: ['building', 'agents'], note: 'optional' },
   ] },
   { n: 6, title: 'Trading', summary: 'Read markets and practise with play money', groups: [
     { title: 'Market analysis', missions: marketLessons, note: 'optional' },

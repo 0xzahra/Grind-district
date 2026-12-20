@@ -1,3 +1,4 @@
+import { VIBE_CHAPTERS } from './vibeCodingData.ts'
 import { COURSES, type Question } from './courses.ts'
 import { SKILL_META, type SkillId } from './logic.ts'
 import { biteCards } from './mentorLines.ts'
@@ -72,7 +73,10 @@ export function filmFor(id:string): Film | null {
  'Build your first practice agent'
  ] : []
  const agentCards = key === 'agents' ? course.paragraphs.map(p => biteCards([p])) : []
- const beatInputs = key === 'agents'
+ const vibeBeats = key === 'building' ? VIBE_CHAPTERS.flatMap(chapter => biteCards([chapter.te]).map(text => ({text, heading:chapter.title}))) : []
+ const beatInputs = key === 'building'
+   ? [...vibeBeats, ...biteCards(course.paragraphs.slice(VIBE_CHAPTERS.length)).map(text => ({text, heading:'Show what you built'}))]
+   : key === 'agents'
    ? agentCards.flatMap((cards, chapter) => cards.map(text => ({text, heading:agentChapters[chapter] ?? title})))
    : biteCards(course.paragraphs).map(text => ({text, heading:title}))
  const beats=beatInputs.map(({text:t,heading},i)=> {
@@ -81,7 +85,7 @@ export function filmFor(id:string): Film | null {
    return intro(heading,mode,names,text,pillar+' · Basics')
  })
  beats.push({...intro('Try it on campus',scene,labels,example,pillar+' · Applied'),ha,yo},intro('Look closer',scene,labels,deeper,pillar+' · Advanced'))
- const checks=course.questions.slice(), points=anchors.slice()
+ const checks=course.questions.slice(), points=anchors.map(i=>i+vibeBeats.length)
  if(key==='agents') {
    const lastCard=(chapter:number)=>agentCards.slice(0,chapter+1).reduce((n,cards)=>n+cards.length,0)-1
    const city=lastCard(4)
@@ -140,7 +144,12 @@ const links = [
  ['DYOR', 'https://dyor.io/', 'memes'],
  ['FTC · Crypto scams', 'https://consumer.ftc.gov/articles/what-know-about-cryptocurrency-and-scams', 'scams redFlags w2Boss custody p2pSharks challenge airdrops'],
  ['Solana · Token authorities', 'https://solana.com/docs/tokens/basics/set-authority', 'solCheck memes'],
- ['Course library', 'https://drive.google.com/drive/folders/11HjvqDXTRiACo57I3rW3PwCZTFZ5OKcI', 'building builderPaths web2Skill topDown risk spot earnWays community internet content'],
+ ['OpenAI · Token pricing', 'https://developers.openai.com/api/docs/pricing', 'building'],
+ ['Anthropic · Claude pricing', 'https://platform.claude.com/docs/en/about-claude/pricing', 'building'],
+ ['Google · Gemini API pricing', 'https://ai.google.dev/gemini-api/docs/pricing', 'building'],
+ ['Vercel · Development, preview and production', 'https://vercel.com/docs/deployments/environments', 'building'],
+ ['Solana · Practice networks', 'https://solana.com/developers/docs/references/clusters', 'building'],
+
  ['BabyPips · Position sizing', 'https://www.babypips.com/learn/forex/position-sizing', 'risk cycleRisk'],
  ['Investor.gov · Bonds', 'https://www.investor.gov/introduction-investing/investing-basics/investment-products/bonds-or-fixed-income-products/bonds', 'moneyPaths'],
  ['BabyPips · Candlesticks', 'https://www.babypips.com/learn/forex/what-is-a-japanese-candlestick', 'topDown spot'],
