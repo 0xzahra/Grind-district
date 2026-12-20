@@ -1,0 +1,33 @@
+.weekly-email-settings {
+  margin-block-start: .65rem;
+  border-block-start: 1px solid currentColor;
+  min-inline-size: 0;
+}
+.weekly-email-settings > summary {
+  padding-block: .6rem;
+  min-block-size: 44px;
+  cursor: pointer;
+  font-weight: 700;
+}
+.weekly-email-body, .weekly-email-body > div {
+  display: grid;
+  gap: .55rem;
+  min-inline-size: 0;
+}
+.weekly-email-body > p { margin: 0; font-size: .83rem; line-height: 1.45; }
+.weekly-email-check {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  min-block-size: 44px;
+  font-size: .82rem;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.weekly-email-check > input {
+  flex: none;
+  inline-size: 18px;
+  block-size: 18px;
+  accent-color: #10a768;
+}
+.weekly-email-body button { justify-self: start; min-height: 44px; white-space: normal; }

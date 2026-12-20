@@ -4,6 +4,7 @@ import { practical, type Attempt } from '../api/_practice.ts'
 import { runLab } from './practiceLab.ts'
 import { controlsSetting, setUiLight } from './playControls.ts'
 import { settingsGroup, settingsRow, rememberSettings } from './settingsPanel.ts'
+import { weeklyEmailSettings } from './weeklyEmailSettings.ts'
 import { aboutGame, founderLinks } from './about.ts'
 import { browseWardrobe, wardrobeView, pieceDetails, type Collection } from './boutiqueGrid.ts'
 import { shadePicker } from './boutiqueAppearance.ts'
@@ -1807,7 +1808,7 @@ export function mountUi(
         para('Music starts with your first tap and city sound plays in the streets. Turn either off here.', 'muted'),
       ),
       settingsGroup('voice', 'Voice chat', ['Mic test'], voiceBox),
-      settingsGroup('alerts', 'Notifications', [notificationsOn() ? 'On' : 'Off'], notifyRow, schedule),
+      settingsGroup('alerts', 'Notifications', [notificationsOn() ? 'On' : 'Off'], notifyRow, schedule, weeklyEmailSettings(signedIn)),
       settingsGroup('support', 'Support', ['About', 'Portfolio', 'Tips'],
         support,
         ...(NEAR_ENABLED ? [hunt, para('NEAR Hunt is the NEAR hackathon\'s community board. Upvotes and comments need a NEAR mainnet account.', 'muted')] : []),

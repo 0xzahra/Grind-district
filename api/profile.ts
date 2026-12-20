@@ -12,6 +12,7 @@ import { issueCert, recordExamPass } from './_certStore.js'
 import { bustStatsCache, insertAnalyticsEvent } from './_stats.js'
 import { publicFields } from './_publicFields.js'
 import { buildBoard, claimBoard } from './_leaderboard.js'
+import { weeklyEmailRoute } from './_weeklyEmail.js'
 
 // POST with a Privy Bearer token or a NEP-413 NEAR proof: upsert the caller's public share-card / progress.
 // The username comes from the server's players row, never from the client.
@@ -19,6 +20,7 @@ type Req = { method?: string; query?: Record<string, string | string[] | undefin
 type Res = { setHeader(name: string, value: string): void; status(n: number): { json(b: unknown): void } }
 
 export default async function handler(req: Req, res: Res) {
+  if (req.query?.op === 'weekly-email' || req.query?.op === 'weekly-email-off') return weeklyEmailRoute(req, res)
   if (req.query?.op === 'reward-wallet') return rewardWallet(req, res)
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' })
   // NEAR sign-in: a one-time challenge to sign, then the signed login is swapped for a game session token.
