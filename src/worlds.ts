@@ -22,7 +22,7 @@ export function worldDone(n: number): boolean {
 /** Core topics follow the displayed path; Scam Safety is available early. A World where an old save already passed a course stays open, so nothing earned is hidden. */
 export function worldOpen(n: number): boolean {
   // World 1 and World 5 (Careers in Web3, the way into Careers and jobs) are open to everyone from the start.
-  if (n <= 1 || n === 5) return true
+  if (n <= 1 || n === 5 || n === 7) return true
   if (n === 6) return [1, 2, 3, 4, 5].every(worldDone)
   const w = WORLDS[n - 1]!
   return worldDone(n === 3 ? 1 : n - 1) || [...w.missions, ...(w.boss ? [w.boss] : []), ...(w.extra?.missions ?? [])].some(passed)
@@ -51,7 +51,7 @@ export function lockReason(id: SkillId): string {
   return ''
 }
 /** Play order: every World's missions, then its final check, then its extra missions. */
-export const WORLD_ORDER: SkillId[] = campusPath.flatMap((w) => [...w.missions, ...(w.boss ? [w.boss] : []), ...(w.extra?.missions ?? [])])
+export const WORLD_ORDER: SkillId[] = [...campusPath, WORLDS[6]!].flatMap((w) => [...w.missions, ...(w.boss ? [w.boss] : []), ...(w.extra?.missions ?? [])])
 /** Next mission on the main path (extras are optional and never block the next World). */
 export function nextMission(): SkillId | undefined {
   const main = campusPath.flatMap((w) => [...w.missions, ...(w.boss ? [w.boss] : [])])

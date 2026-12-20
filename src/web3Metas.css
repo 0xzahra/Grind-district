@@ -39,3 +39,7 @@
 .meta-exhibit .meta-check:disabled{opacity:.58;cursor:default}
 .meta-exhibit .meta-feedback{display:grid;gap:5px;border-inline-start:3px solid #318063;background:#f7faf2;padding:7px 9px}
 .meta-exhibit .meta-takeaway{font-size:.85rem;color:#415f51}
+
+.meta-exhibit .meta-topbar{position:sticky;top:-16px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fbf8ef;margin:-16px -16px 12px;padding:8px 14px;border-bottom:1px solid #b7c6b6}
+.meta-exhibit .meta-close{position:static;float:none}
+.meta-exhibit .meta-desk h3{padding-inline-end:0}

@@ -1,0 +1,46 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.949
+Settlement is where the result is accepted under
+
+00:00:02.949 --> 00:00:05.467
+the system’s rules, such as by checking a
+
+00:00:05.467 --> 00:00:07.863
+proof or allowing time for a challenge.
+
+00:00:08.083 --> 00:00:10.849
+A monolithic design keeps all four jobs on
+
+00:00:10.849 --> 00:00:14.207
+one network, like Solana’s base chain; keeping apps
+
+00:00:14.207 --> 00:00:17.697
+together can help them work with each other directly.
+
+00:00:17.917 --> 00:00:21.191
+A modular design splits the jobs across layers;
+
+00:00:21.191 --> 00:00:24.534
+a rollup may process transactions for lower fees
+
+00:00:24.534 --> 00:00:27.947
+but rely on other layers for data and settlement.
+
+00:00:28.167 --> 00:00:31.423
+Base and Arbitrum One are Ethereum rollups: a
+
+00:00:31.423 --> 00:00:35.619
+sequencer orders their L2 transactions, while they publish
+
+00:00:35.619 --> 00:00:38.947
+batch data and submit commitments to Ethereum.
+
+00:00:39.167 --> 00:00:42.386
+Celestia can order and publish rollup data without
+
+00:00:42.386 --> 00:00:45.862
+running the rollup’s smart contracts; the rollup still
+
+00:00:45.862 --> 00:00:49.016
+needs its own rules for execution and settlement.

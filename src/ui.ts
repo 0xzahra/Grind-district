@@ -688,6 +688,29 @@ export function mountUi(
       profileDisclosure('wallet', 'Rewards wallet (Base)', false, pouch),
     )
     const layout = document.createElement('div'); layout.className = 'folio-layout'
+    if (cardOwner) {
+      const wrappedKey = profileKey(button('2026 Wrapped', 'ghost', () => {
+        const isCurrent = () => wrappedKey.isConnected && own()
+        if (!isCurrent()) return
+        if (wrappedKey.getAttribute('aria-busy') === 'true') return
+        wrappedKey.setAttribute('aria-busy', 'true')
+        void Promise.all([import('./wrapped2026.ts'), import('./wrapped2026Data.ts')])
+          .then(([{ openWrapped2026 }, { readWrapped2026 }]) => {
+            if (!isCurrent()) return
+            const data = readWrapped2026()
+            const canCapture = !!hooks.recapPortrait && cityRecapOwner === currentRecapPlayer()
+            openWrapped2026(data, {
+              isCurrent,
+              captureAvatar: canCapture ? () => isCurrent() && cityRecapOwner === currentRecapPlayer()
+                ? hooks.recapPortrait?.() ?? null : null : undefined,
+            })
+          })
+          .catch(() => { if (isCurrent()) toast('Could not open Wrapped. Try again.') })
+          .finally(() => wrappedKey.removeAttribute('aria-busy'))
+      }))
+      wrappedKey.setAttribute('aria-haspopup', 'dialog')
+      top.append(wrappedKey)
+    }
     const disclaimer = advice(); disclaimer.classList.add('folio-disclaimer')
     layout.append(top, register, disclaimer)
     const card = frame('Profile', layout)

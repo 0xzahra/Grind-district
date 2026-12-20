@@ -79,13 +79,17 @@ export function filmFor(id:string): Film | null {
    ? [...vibeBeats, ...biteCards(course.paragraphs.slice(VIBE_CHAPTERS.length)).map(text => ({text, heading:'Show what you built'}))]
    : key === 'agents'
    ? agentCards.flatMap((cards, chapter) => cards.map(text => ({text, heading:agentChapters[chapter] ?? title})))
-   : biteCards(course.paragraphs).map(text => ({text, heading:title}))
+   : biteCards(key === 'wallets' ? course.paragraphs.slice(0,4) : course.paragraphs).map(text => ({text, heading:title}))
  const beats=beatInputs.map(({text:t,heading},i)=> {
    const text=key==='agents' ? t : corrections[key]?.[i]??t
    const [mode,names]=direction(text,scene,labels,i)
    return intro(heading,mode,names,text,pillar+' · Basics')
  })
  beats.push({...intro('Try it on campus',scene,labels,example,pillar+' · Applied'),ha,yo},intro('Look closer',scene,labels,deeper,pillar+' · Advanced'))
+ // Keep the existing illustrated wallet film and its spoken checks aligned. Add wallet types as separate reading beats.
+ if (key==='wallets') beats.push(...biteCards(course.paragraphs.slice(4)).map(text => intro('Wallet types',scene,labels,text,pillar+' · Basics')))
+ // Show the rollup receipt before asking what inclusion means, then introduce the layer labels.
+ if(key==='layers'){ const receipt=beats.splice(9,1)[0]!; beats.splice(8,0,receipt) }
  const checks=course.questions.slice(), points=anchors.map(i=>i+vibeBeats.length)
  if(key==='agents') {
    const lastCard=(chapter:number)=>agentCards.slice(0,chapter+1).reduce((n,cards)=>n+cards.length,0)-1

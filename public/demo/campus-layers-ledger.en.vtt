@@ -1,0 +1,28 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.226
+Think of the school’s payment ledger: someone records
+
+00:00:03.226 --> 00:00:06.208
+payments, people agree on their order, others can
+
+00:00:06.208 --> 00:00:08.947
+check the records, and disputes get resolved.
+
+00:00:09.167 --> 00:00:13.572
+Execution runs transactions and smart contracts, while consensus
+
+00:00:13.572 --> 00:00:16.393
+lets the network agree on which blocks to
+
+00:00:16.393 --> 00:00:18.114
+accept and in what order.
+
+00:00:18.334 --> 00:00:21.532
+Data availability (DA) means people can get the
+
+00:00:21.532 --> 00:00:24.731
+transaction data they need to verify the result
+
+00:00:24.731 --> 00:00:28.610
+when it is published, not that it will be stored forever.

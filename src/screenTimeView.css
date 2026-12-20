@@ -8,3 +8,7 @@ gd-own-time dt,gd-own-time small { font-size:.79rem; line-height:1.4; }
 gd-own-time>strong { display:block; margin:0 0 6px; }
 gd-own-time>small { display:block; margin-top:6px; overflow-wrap:anywhere; }
 gd-own-time dd { font-size:1.05rem; font-weight:700; margin:.15em 0; overflow-wrap:anywhere; }
+
+.settings-glass gd-own-time {margin:4px 0 8px;padding:10px 12px}
+.settings-glass gd-own-time>dl {margin:6px 0;gap:6px}
+.settings-glass gd-own-time small {display:block;font-size:11px}

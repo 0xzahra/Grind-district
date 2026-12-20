@@ -125,7 +125,12 @@ export function snapshot(){flush();const k=recapScope();return totals(k?read(k):
 export type DayRecapRecord = { day:string; ms:number; lessons:SkillId[]; counts:Day['counts'] }
 /** Private summaries only, copied from the current browser/account slot; never read another slot. */
 export function recapHistory(now=Date.now()):DayRecapRecord[]{
-  flush(now);const k=recapScope()
+  flush(now)
+  return readRecapHistory(now)
+}
+/** Wrap and other read-only views use committed days, never force a timer write. */
+export function readRecapHistory(now=Date.now()):DayRecapRecord[]{
+  const k=recapScope()
   if(!k)return []
   const b=read(k),current=localDayKey(now)
   prune(b,now)

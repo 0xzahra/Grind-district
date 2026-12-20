@@ -24,7 +24,7 @@ export const web3Metas: readonly Era[] = [
     sources: [['Ethereum · ERC-721 standard', 'https://eips.ethereum.org/EIPS/eip-721'], ['ENS · Introduction', 'https://docs.ens.domains/learn/protocol/']],
   },
   {
-    title: 'The bear-market reset', era: '2022 onward · Trust and work',
+    title: 'The bear-market reset', era: '2022–2023 · Trust and work',
     happened: 'The FTX collapse made custody and transparency visible questions during the 2022 downturn. Grants, bounties and jobs offered a different route from speculating, but none of them guaranteed income or access.',
     next: 'There was no single replacement for the market that had just fallen. Communities continued building tools while some newcomers pursued lower-effort campaigns and rewards.',
     signal: 'Compare completed work, independently verifiable records and funding terms. Falling prices alone do not prove builders left.',
@@ -45,21 +45,21 @@ export const web3Metas: readonly Era[] = [
     sources: [['Notcoin · Project site and campaign timeline', 'https://notco.in/']],
   },
   {
-    title: 'Attention rewards and patronage', era: 'Mid-2020s · Social',
-    happened: 'InfoFi campaigns used things like leaderboards to reward attention and contributions. Kaito documented a leaderboard nomination process. Separately, communities on X sometimes use the nickname “BEG3FI” for people hoping a public tip or gesture to a prominent account will be reciprocated. That label is commentary, not a measured market.',
+    title: 'Attention rewards and patronage', era: 'Late 2024 onward · Social',
+    happened: 'From late 2024, InfoFi campaigns brought the idea of rewarding attention and contributions into the spotlight. Kaito documented a leaderboard nomination process. Separately, communities on X sometimes use the nickname “BEG3FI” for people hoping a public tip or gesture to a prominent account will be reciprocated. That label is commentary, not a measured market.',
     next: 'A creator can move from chasing visibility to building something useful or taking paid work. Social reach measures visibility, not entitlement to rewards.',
     signal: 'Read scoring and payout rules. Ask who funds the rewards, whether activity survives the incentive and whether results can be verified. Do not send someone money expecting a return.',
     sources: [['Kaito · Yapper Launchpad explained', 'https://faq.launchpad.kaito.ai/']],
   },
   {
-    title: 'On-chain agents and paid tools', era: '2024 onward · Automation',
-    happened: 'AI agent projects explored wallets, tokens, and services for people or other agents. Coinbase announced x402 in May 2025 for payment requests over HTTP. A token, wallet address or busy social account by itself does not establish reliable services or revenues.',
+    title: 'On-chain agents and paid tools', era: '2025 onward · Paid services',
+    happened: 'Projects had already experimented with agent tokens and wallets. In 2025 the focus widened to paid services for people and other agents. Coinbase announced x402 in May 2025 for payment requests over HTTP. A token, wallet address or busy social account by itself does not establish reliable services or revenues.',
     next: 'A practical question became whether agents could deliver useful work repeatedly: paying for a tool, delivering a service and covering the cost. That is distinct from trading the associated token.',
     signal: 'Look for completed jobs, repeat independent customers and verifiable payment records. Check whether reported costs and revenue have the same time period.',
     sources: [['Coinbase · Introducing x402', 'https://www.coinbase.com/developer-platform/discover/launches/x402'], ['Virtuals Protocol · Agent services', 'https://whitepaper.virtuals.io/']],
   },
   {
-    title: 'AI-assisted building and hackathons', era: '2025 onward · Building',
+    title: 'AI-assisted building and hackathons', era: '2026 · AI-assisted hackathons',
     happened: 'Coding tools lowered some barriers to prototyping. In 2026 Colosseum announced an agent hackathon on Solana and later published results for a competition open across ecosystems. Hackathons existed before coding agents; the newer story is who can build and how they work.',
     next: 'A useful next question is what happens after demo day. Working links, maintained projects and people returning to use them matter more than submission volume alone.',
     signal: 'Track whether entries are testable and still maintained a month later. Faster building and a prize pool do not guarantee good products or paid work.',
@@ -159,7 +159,9 @@ export function openWeb3Metas(previous = document.activeElement) {
     })
   }
   const {root, heading} = web3MetasPanel()
-  dialog.append(close, root)
+  const bar = el('header', '', 'meta-topbar')
+  bar.append(el('strong', 'Web3 Metas'), close)
+  dialog.append(bar, root)
   document.body.append(dialog)
   dialog.showModal()
   heading.focus({preventScroll:true})

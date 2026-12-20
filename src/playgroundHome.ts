@@ -1,4 +1,5 @@
 import { mountVibeCoding } from './vibeCodingLab.ts'
+import { mountScamInbox } from './scamInboxPractice.ts'
 // Standalone Playground home: a clear launcher of practice spaces with short,
 // tap-through practice cards. The old slider lab stays in practiceLab.ts for Campus.
 import { openZahraPeep, setZahraPeepLine } from './zahraPeep.ts'
@@ -57,7 +58,7 @@ const svg = (key: string) => {
 // Matching Campus lesson for each practice space.
 const lessons: Record<string, SkillId> = {
   chart: 'spot', trading: 'spot', spot: 'spot', perps: 'risk', defi: 'defi',
-  wallets: 'wallets', nft: 'nfts', launchpad: 'scams', agents: 'agents', vibe: 'building',
+  scamInbox: 'w2Boss', wallets: 'wallets', nft: 'nfts', launchpad: 'scams', agents: 'agents', vibe: 'building',
   dao: 'daos', brand: 'content', bounty: 'scams', airdrop: 'airdrops', p2p: 'p2pSharks',
   arbitrage: 'stables', contracts: 'chainBlocks',
 }
@@ -68,7 +69,7 @@ export type PlaygroundStart = { space?: string; lesson?: SkillId; tab?: 'spot' |
 export type PlaygroundTarget = { space: string; tab?: 'spot' | 'perps' | 'defi' }
 const labSpaces: Record<string, string> = {
   risk: 'trading', nfts: 'nft', daos: 'dao', agents: 'agents', airdrops: 'airdrop',
-  p2pSharks: 'p2p', community: 'brand', scams: 'bounty', builderPaths: 'brand',
+  p2pSharks: 'p2p', community: 'brand', scams: 'scamInbox', w2Boss: 'scamInbox', redFlags: 'scamInbox', builderPaths: 'brand',
 }
 export const spaceForLab = (id: string) => labSpaces[id] ?? 'trading'
 
@@ -82,7 +83,7 @@ const courseSpaces: Record<string, PlaygroundTarget> = {
   nfts: { space: 'nft' }, stockTokens: { space: 'launchpad' },
   agents: { space: 'agents' }, building: { space: 'vibe' }, daos: { space: 'dao' },
   content: { space: 'brand' }, marketing: { space: 'brand' }, community: { space: 'brand' },
-  scams: { space: 'bounty' }, redFlags: { space: 'bounty' }, solCheck: { space: 'bounty' },
+  scams: { space: 'scamInbox' }, w2Boss: { space: 'scamInbox' }, redFlags: { space: 'scamInbox' }, solCheck: { space: 'bounty' },
   airdrops: { space: 'airdrop' }, memes: { space: 'airdrop' },
   p2pSharks: { space: 'p2p' }, stables: { space: 'arbitrage' },
   chainBlocks: { space: 'contracts' }, chainTraits: { space: 'contracts' }, chainTypes: { space: 'contracts' },
@@ -491,6 +492,7 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
         card.append(brandRow)
         return
       }
+      case 'scamInbox': { mountScamInbox(card); return }
       case 'bounty': {
         lead('You found a bug that exposes user emails. Where do you report it?')
         card.append(choices(out, [

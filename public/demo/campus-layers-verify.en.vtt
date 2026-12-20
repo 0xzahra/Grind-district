@@ -1,0 +1,31 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.018
+A friend sees “included” on Base. The rollup
+
+00:00:03.018 --> 00:00:06.173
+has recorded the transfer, but that alone does
+
+00:00:06.173 --> 00:00:08.780
+not show final settlement on Ethereum.
+
+00:00:09.000 --> 00:00:11.997
+L1 means a base chain, L2 builds on
+
+00:00:11.997 --> 00:00:15.592
+one, and an app-specific chain built on an
+
+00:00:15.592 --> 00:00:19.702
+L2 is often called L3; “L0” describes connecting
+
+00:00:19.702 --> 00:00:22.613
+infrastructure in some ecosystems.
+
+00:00:22.833 --> 00:00:25.929
+Compare where data is published, who can verify
+
+00:00:25.929 --> 00:00:28.827
+the state, and what happens if the sequencer
+
+00:00:28.827 --> 00:00:31.659
+stops. A bridge adds a separate dependency.

@@ -1,7 +1,8 @@
 import './cityStatsDashboard.css'
 import { cityMentor } from './cityMentor.ts'
+import { scamInboxReady } from './scamInboxPractice.ts'
 import { buildCityGallery, type CityGallery } from './cityGallery.ts'
-import { startForYou, paintForYou, observe as observeYou } from './forYou.ts'
+import { startForYou, forYouPreview, paintForYou, observe as observeYou } from './forYou.ts'
 import { FAR } from './regionMap.ts'
 import { SHOW_AIRPORT } from './metroRoute.ts'
 import { CAFE_NAME, QUEST_CAFE } from './cafeFlag.ts'
@@ -1473,7 +1474,9 @@ const apiAgents = createRemoteAgents(scene)
   needsKey.before(picks)
   needsKey.className = 'cc-quick-choice'
   picks.append(needsKey)
-  const forYouKey = document.createElement('button'); forYouKey.textContent = 'For You'; forYouKey.className = 'cc-quick-choice'
+  const forYouKey = document.createElement('button'); forYouKey.className = 'cc-quick-choice'
+  const previewKey = document.createElement('small')
+  forYouKey.append(document.createTextNode('For You'), previewKey)
   forYouKey.type = 'button'
   forYouKey.id = 'cc-for-you-key'
   forYouKey.onclick = () => openSheet('For You', () => {
@@ -1483,8 +1486,16 @@ const apiAgents = createRemoteAgents(scene)
     if (card.hidden) sheetBody.replaceChildren(el('p', 'No suggestions right now. Try a lesson or visit a place and check back.'))
   })
   picks.append(forYouKey)
+  const scamKey = document.createElement('button')
+  scamKey.type = 'button'; scamKey.id = 'cc-scam-resume'; scamKey.className = 'cc-quick-choice'; scamKey.hidden = true
+  scamKey.textContent = 'Resume Scam Inbox'
+  scamKey.onclick = () => {
+    setCC(false)
+    void import('./practiceLab.ts').then(m => m.runLab('scams', true, { space: 'scamInbox' }))
+  }
+  picks.after(scamKey)
   // Menu keys that open a page straight away (not through a link or a panel) teach it too.
-  const MENU_DID: Record<string, string> = { 'cc-radar': 'go:radar', 'nav-chains': 'go:chains', 'nav-hub': 'go:roles', 'nav-quiz': 'go:quiz', 'cc-quests': 'go:quests', 'cc-msg': 'go:messages', 'cc-career': 'go:career', 'nav-players': 'go:players' }
+  const MENU_DID: Record<string, string> = { 'cc-radar': 'go:radar', 'nav-chains': 'go:chains', 'nav-hub': 'go:roles', 'nav-quiz': 'go:quiz', 'cc-quests': 'go:quests', 'cc-msg': 'go:messages', 'cc-career': 'go:learn', 'nav-players': 'go:players' }
   nav.addEventListener('click', (e) => { const id = (e.target as HTMLElement | null)?.closest?.('button')?.id; const k = id ? MENU_DID[id] : undefined; if (k) observeYou(k) }, true)
   window.addEventListener('gd:gallery', () => observeYou('go:gallery'))
   nav.inert = true
@@ -1496,7 +1507,7 @@ const apiAgents = createRemoteAgents(scene)
     nav.inert = !open // keyboard and screen readers skip the shut menu too
     railToggle.setAttribute('aria-expanded', String(open))
     // One layer at a time: opening the menu shuts any open panel, so the two never stack.
-    if (open) { if (ui.isOpen()) ui.close(); paintStatus(); paintNeedsCard(needsKey, true); window.setTimeout(() => bakeWhenStill(), 350) }
+    if (open) { if (ui.isOpen()) ui.close(); paintStatus(); paintNeedsCard(needsKey, true); scamKey.hidden = !scamInboxReady(); previewKey.textContent = forYouPreview(picks.querySelector<HTMLElement>('#cc-featured')?.dataset.destination) ?? 'Find something to do'; window.setTimeout(() => bakeWhenStill(), 350) }
     else closeSheet()
   }
   setCCRef = setCC
@@ -1966,7 +1977,6 @@ const apiAgents = createRemoteAgents(scene)
   {
     const FEATURES = [
       { id: 'trade', title: 'Trading floor', sub: 'Practise with play money only', go: 'place:Trading floor', icon: '<path d="M4 5v14h16M8 15l3.5-4 3 2.5L19 8"/>' },
-      { id: 'campus', title: 'Campus lessons', sub: 'One short lesson adds a certificate to your CV', go: 'panel:learn', icon: '<path d="M3 8.5 12 5l9 3.5-9 3.5-9-3.5Zm3 2.2V15c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.3"/>' },
       { id: 'beach', title: 'The beach', sub: 'Take the metro south to the sand and the sea', go: 'place:Beach', icon: '<circle cx="12" cy="8" r="3.2"/><path d="M3 17c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0M3 21c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0"/>' },
       { id: 'wardrobe', title: 'Wardrobe', sub: 'Everyday looks are free: try one on', go: 'panel:boutique', icon: '<path d="M6 7h12l-1 13H7L6 7Zm3 0a3 3 0 0 1 6 0"/>' },
       { id: 'mcgrind', title: 'McGrind job', sub: 'Work a shift at the counter for in-game pay', go: 'place:McGrind', icon: '<path d="M5 10h14l-1.5 9h-11L5 10Zm2-4h10l1 4H6l1-4Z"/>' },
@@ -1991,7 +2001,7 @@ const apiAgents = createRemoteAgents(scene)
     card.addEventListener('click', () => { runStep(pick.go) })
     picks.append(card)
   }
-  must('#cc-career').addEventListener('click', openCareer)
+  must('#cc-career').addEventListener('click', () => { setCC(false); ui.open('learn') })
   must('#cc-feed').addEventListener('click', openFeed)
   onCareer(() => { paintStatus(); if (!ccSheet.hidden && sheetTitle.textContent === 'City Feed') renderFeed(sheetBody, (to) => { follow(to) }) })
   must('#cc-status').addEventListener('click', openBalance)
