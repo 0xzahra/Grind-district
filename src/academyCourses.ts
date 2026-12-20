@@ -1,8 +1,10 @@
 import type { Course, Question } from './courses.ts'
+import { STRUCTURE_COURSES } from './academyStructureCourses.ts'
 
 const q = (prompt: string, choices: string[], answer: number, hint: string): Question => ({ prompt, choices, answer, hint })
 
 export const ACADEMY_COURSES: Course[] = [
+  ...STRUCTURE_COURSES,
   { id: 'tradeFoundations', minutes: '8 min', paragraphs: [
     'A market brings buyers and sellers together. Investing typically means holding for long-term value or income; trading focuses on a price move over a defined horizon; speculation takes uncertain risk based on an expected outcome. The same asset can be used in any of those ways.',
     'A stock is a share of a company. A bond is a debt claim; interest-rate moves can move its price before maturity. An ETF packages exposures into shares. An index measures a basket rather than being the basket itself. Forex quotes one currency against another. Commodity exposure may be physical or through a derivative; a digital token is not necessarily a claim on an underlying asset.',

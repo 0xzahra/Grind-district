@@ -275,3 +275,8 @@ export function speakGuide(text: string, route: SpeechRoute = {}): () => void {
     }
   }
 }
+
+// Compatibility for the released live mentor lesson reader (main): lesson-art's speakGuide already
+// takes the lesson route, and its voiceFor already checks for an installed local voice.
+export const speakLessonGuide = speakGuide
+export const voiceForLesson = voiceFor

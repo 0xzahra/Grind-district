@@ -16,7 +16,7 @@ export const lessonRoutes:Record<Exclude<SkillId,'w1Boss'>,Route> & Record<strin
  builderPaths:['sol','roles'],w5Boss:['spot','career'],community:['p2p','bounty'],content:['spot','bounty'],
  airdrops:['sol','radar'],staking:['stake','chains'],building:['base','roles'],agents:['spot','robot'],
  marketCaps:['spot','radar'],flowRead:['perps','radar'],topDown:['spot','chains'],cycleRisk:['perps','wellness'],
- tradeFoundations:['spot','chains'],tradeCandles:['spot','radar'],tradeLabRisk:['spot','wellness'],
+ tradeFoundations:['spot','chains'],tradeCandles:['spot','radar'], tradeAdvancedPatterns:['spot','radar'], tradeSmcStructure:['spot','radar'], tradeSmcZones:['spot','radar'],tradeLabRisk:['spot','wellness'],
  aiReview:['spot','career'],aiEvidence:['spot','career'],aiAgentReview:['spot','robot'],
  quantumKeys:['base','chains'],spot:['spot','chains'],risk:['perps','wellness'],memes:['sol','radar'],
  marketing:['spot','bounty'],challenge:['sol','radar'],growth:['spot','career'],discipline:['perps','gym'],
@@ -67,7 +67,7 @@ export function playgroundPracticeButton(id:string, pause:()=>void=()=>{}) {
   pause()
   void Promise.all([import('./playgroundHome.ts'),import('./practiceLab.ts')]).then(([home,lab])=>{
    const target=home.spaceForCourse(id)
-   void lab.runLab('risk',true,{space:target.space,tab:target.tab,lesson:id as import('./logic.ts').SkillId})
+   void lab.runLab('risk',true,{space:target.space,tab:target.tab,chartMode:target.chartMode,drillPillar:target.drillPillar,aiMode:target.aiMode,lesson:id as import('./logic.ts').SkillId})
   })
  }
  return play

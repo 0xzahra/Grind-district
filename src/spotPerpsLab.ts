@@ -2,6 +2,7 @@
 // Realistic Binance/Bybit-inspired practice exchange (no brand logos or names).
 // Practice only · Play money. Zero real orders, zero prediction markets.
 import { liveChange, livePrice } from './livePrices.ts'
+import { bindTradingTheme } from './tradingTheme.ts'
 import './spotPerpsLab.css'
 
 export type ExchangeMode = 'spot' | 'perps'
@@ -242,7 +243,8 @@ export function openSpotPerpsLab(initialMode: ExchangeMode = 'spot', onClose?: (
   const closeBtn = el('button', '×', 'sp-close-btn')
   closeBtn.type = 'button'
   closeBtn.setAttribute('aria-label', 'Close trading lab')
-  headRight.append(balPill, resetBtn, closeBtn)
+  const themeCtrl = bindTradingTheme(dlg)
+  headRight.append(themeCtrl.toggle, balPill, resetBtn, closeBtn)
   head.append(headLeft, headRight)
 
   // --- Ticker Strip ---
@@ -1249,6 +1251,7 @@ export function openSpotPerpsLab(initialMode: ExchangeMode = 'spot', onClose?: (
 
   dlg.onclose = () => {
     window.clearInterval(tickTimer)
+    themeCtrl.dispose()
     dlg.remove()
     onClose?.()
   }

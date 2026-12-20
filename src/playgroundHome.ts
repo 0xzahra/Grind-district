@@ -63,12 +63,28 @@ const lessons: Record<string, SkillId> = {
 }
 const lessonTitle = (id: SkillId) => SKILL_META[id]?.title ?? id
 
-export type PlaygroundStart = { space?: string; lesson?: SkillId; tab?: 'spot' | 'perps' | 'defi' }
+export type PlaygroundStart = {
+  space?: string
+  lesson?: SkillId
+  tab?: 'spot' | 'perps' | 'defi'
+  chartMode?: 'chart' | 'drills' | 'cheatsheet'
+  drillPillar?: import('./tradingDrillsData.ts').DrillPillar
+  aiMode?: import('./aiEvalData.ts').EvalMode | 'all'
+}
 
-export type PlaygroundTarget = { space: string; tab?: 'spot' | 'perps' | 'defi' }
+export type PlaygroundTarget = {
+  space: string
+  tab?: 'spot' | 'perps' | 'defi'
+  chartMode?: 'chart' | 'drills' | 'cheatsheet'
+  drillPillar?: import('./tradingDrillsData.ts').DrillPillar
+  aiMode?: import('./aiEvalData.ts').EvalMode | 'all'
+}
 const labSpaces: Record<string, string> = {
   risk: 'trading', nfts: 'nft', daos: 'dao', agents: 'agents', airdrops: 'airdrop',
   p2pSharks: 'p2p', community: 'brand', scams: 'bounty', builderPaths: 'brand',
+  tradeFoundations: 'trading', tradeCandles: 'chart', tradeLabRisk: 'chart',
+  tradeAdvancedPatterns: 'chart', tradeSmcStructure: 'chart', tradeSmcZones: 'chart',
+  aiReview: 'agents', aiEvidence: 'agents', aiAgentReview: 'agents',
 }
 export const spaceForLab = (id: string) => labSpaces[id] ?? 'trading'
 
@@ -86,6 +102,21 @@ const courseSpaces: Record<string, PlaygroundTarget> = {
   airdrops: { space: 'airdrop' }, memes: { space: 'airdrop' },
   p2pSharks: { space: 'p2p' }, stables: { space: 'arbitrage' },
   chainBlocks: { space: 'contracts' }, chainTraits: { space: 'contracts' }, chainTypes: { space: 'contracts' },
+  // Live main: Campus trading and AI lessons open the matching practice drills.
+  tradeFoundations: { space: 'trading', tab: 'spot' },
+  tradeCandles: { space: 'chart', chartMode: 'drills', drillPillar: 'Candlesticks' },
+  tradeLabRisk: { space: 'chart', chartMode: 'drills', drillPillar: 'Risk & No-Trade' },
+  tradeAdvancedPatterns: { space: 'chart', chartMode: 'drills', drillPillar: 'Chart Patterns' },
+  tradeSmcStructure: { space: 'chart', chartMode: 'drills', drillPillar: 'SMC' },
+  tradeSmcZones: { space: 'chart', chartMode: 'drills', drillPillar: 'SMC' },
+  aiReview: { space: 'agents', aiMode: 'ranking' },
+  aiEvidence: { space: 'agents', aiMode: 'hallucination' },
+  aiAgentReview: { space: 'agents', aiMode: 'trajectory' },
+  internet: { space: 'wallets' }, money: { space: 'wallets' }, webEras: { space: 'wallets' },
+  chainHistory: { space: 'contracts' }, trilemma: { space: 'contracts' }, layers: { space: 'contracts' }, useCases: { space: 'contracts' }, w4Boss: { space: 'contracts' },
+  carbon: { space: 'dao' },
+  earnWays: { space: 'brand' }, web2Skill: { space: 'brand' }, timePaths: { space: 'brand' },
+  w5Boss: { space: 'brand' }, growth: { space: 'brand' }, challenge: { space: 'scamInbox' },
 }
 export const spaceForCourse = (id: string): PlaygroundTarget => courseSpaces[id] ?? { space: 'home' }
 
@@ -296,14 +327,14 @@ export function runPlaygroundHome(start: PlaygroundStart = {}, openExtra?: (spac
     } catch { mentorSay('NFT Marketplace could not open. Try again in a moment.') }
   }
 
-  async function openChart(from?: HTMLButtonElement) {
+  async function openChart(from?: HTMLButtonElement, mode?: 'chart' | 'drills' | 'cheatsheet', pillar?: import('./tradingDrillsData.ts').DrillPillar) {
     mentor.setSpace('chart')
     say('enter', 'chart')
     armIdle()
     try {
       const { openChartLab } = await import('./chartLab.ts')
       if (dlg.open) {
-        openChartLab(() => { document.querySelector('.gd-pg-float')?.remove(); from?.focus({ preventScroll: true }) })
+        openChartLab(() => { document.querySelector('.gd-pg-float')?.remove(); from?.focus({ preventScroll: true }) }, mode && mode !== 'chart' ? { mode, pillar } : undefined)
         floatLesson('chart', 'dialog.gd-chart-lab[open]')
       }
     } catch { mentorSay('Chart Lab could not open. Try again in a moment.') }
@@ -425,7 +456,14 @@ export function runPlaygroundHome(start: PlaygroundStart = {}, openExtra?: (spac
           b.onclick = () => { show(k); say('action', k); armIdle() }
           tabs.append(b)
         }
-        card.append(tabs, body)
+        // Live main: Pattern Drills and Visual Pattern Cheat Sheet.
+        const drillsBar = node('div', '', 'gd-pg-actions')
+        const openDrills = button('Pattern Drills (Hidden Candles)', 'gd-pg-action')
+        openDrills.onclick = () => openChart(openDrills, 'drills')
+        const openCheat = button('Visual Pattern Cheat Sheet', 'gd-pg-action')
+        openCheat.onclick = () => openChart(openCheat, 'cheatsheet')
+        drillsBar.append(openDrills, openCheat)
+        card.append(tabs, body, drillsBar)
         show('spot')
         return
       }
@@ -470,13 +508,47 @@ export function runPlaygroundHome(start: PlaygroundStart = {}, openExtra?: (spac
         return
       }
       case 'agents': {
-        lead('The agent drafted a reply to a buyer. What should happen next?')
-        card.append(node('p', 'Draft: "Sure, I will send the refund now."', 'gd-pg-quote'))
-        card.append(choices(out, [
-          { label: 'Ask me before sending', ok: true, reply: 'Good. A person approves before anything is sent.' },
-          { label: 'Let it send on its own', ok: false, reply: 'Risky. It could send the wrong thing with no check.' },
-          { label: 'Give it my wallet key', ok: false, reply: 'Never share a wallet key with an agent.' },
-        ], 'agents'), out)
+        // Live main: AI Evaluation Lab drills, beside the lesson-art agent approval exercise.
+        const tabs = node('div', '', 'gd-pg-tabs')
+        tabs.setAttribute('role', 'tablist')
+        const body = node('div', '', 'gd-pg-tabbody')
+        const names = [['eval', 'AI Evaluation Lab'], ['approval', 'Agent Approval']] as const
+        const showAgentTab = (k: typeof names[number][0]) => {
+          tabs.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.k === k)))
+          body.replaceChildren()
+          if (k === 'eval') {
+            body.append(node('p', 'Practice judgment-based AI training tasks: response ranking, hallucination checks, factuality math, summarization QA, safety labeling and agent trajectory review.', 'gd-pg-lead'))
+            void import('./aiEvalLab.ts').then(({ mountAiEvalLab }) => {
+              if (!body.isConnected || tabs.querySelector('[data-k="eval"]')?.getAttribute('aria-selected') !== 'true') return
+              mountAiEvalLab(body, {
+                onScore: (summary, passed) => {
+                  out.textContent = summary
+                  out.dataset.tone = passed ? 'win' : 'miss'
+                  say(passed ? 'win' : 'action', 'agents')
+                  armIdle()
+                },
+              }, start.aiMode ?? 'all')
+              body.append(out)
+            }).catch(() => { body.append(node('p', 'The AI Evaluation Lab could not open. Try again in a moment.', 'gd-pg-lead')) })
+          } else {
+            body.append(node('p', 'The agent drafted a reply to a buyer. What should happen next?', 'gd-pg-lead'))
+            body.append(node('p', 'Draft: "Sure, I will send the refund now."', 'gd-pg-quote'))
+            body.append(choices(out, [
+              { label: 'Ask me before sending', ok: true, reply: 'Good. A person approves before anything is sent.' },
+              { label: 'Let it send on its own', ok: false, reply: 'Risky. It could send the wrong thing with no check.' },
+              { label: 'Give it my wallet key', ok: false, reply: 'Never share a wallet key with an agent.' },
+            ], 'agents'), out)
+          }
+        }
+        for (const [k, n] of names) {
+          const b = button(n, 'gd-pg-tab')
+          b.dataset.k = k
+          b.setAttribute('role', 'tab')
+          b.onclick = () => { showAgentTab(k); armIdle() }
+          tabs.append(b)
+        }
+        card.append(tabs, body)
+        showAgentTab(start.aiMode ? 'eval' : 'approval')
         return
       }
       case 'vibe': {
@@ -519,6 +591,14 @@ export function runPlaygroundHome(start: PlaygroundStart = {}, openExtra?: (spac
           { label: '"Community manager, I help Web3 teams onboard users"', ok: true, reply: 'Clear. It says what you do and who you help.' },
           { label: '"..."', ok: false, reply: 'An empty bio gives people nothing to remember.' },
         ], 'brand'), out)
+        // Live main: Personal Brand and InfoFi lab.
+        const pbBar = node('div', '', 'gd-pg-actions')
+        for (const [label, tab] of [['Open Profile Lab', 'profile'], ['Open Post Formats Lab', 'posts']] as const) {
+          const b = button(label, 'gd-pg-action')
+          b.onclick = () => void openBrandLab(b, tab)
+          pbBar.append(b)
+        }
+        card.append(pbBar)
         return
       }
       case 'scamInbox': { mountScamInbox(card); return }
@@ -576,6 +656,14 @@ export function runPlaygroundHome(start: PlaygroundStart = {}, openExtra?: (spac
         card.append(steps, choices(out, [
           { label: 'Review a practice transaction', reply: 'Swap 10 play USDC for play ETH. Network fee about 0.2 play. Approve only if this matches.' },
         ], 'contracts'), out, links)
+        // Live main: Smart Contracts and Transaction Builder lab.
+        const scBar = node('div', '', 'gd-pg-actions')
+        for (const [label, tab] of [['Open Contract Explorer', 'explorer'], ['Open Transaction Builder', 'builder']] as const) {
+          const b = button(label, 'gd-pg-action')
+          b.onclick = () => void openContractsLab(b, tab)
+          scBar.append(b)
+        }
+        card.append(scBar)
         return
       }
     }
@@ -663,8 +751,26 @@ export function runPlaygroundHome(start: PlaygroundStart = {}, openExtra?: (spac
     } catch { mentorSay('Token Studio could not open. Try again in a moment.') }
   }
 
+  async function openContractsLab(from: HTMLButtonElement, tab: 'explorer' | 'builder') {
+    mentor.setSpace('contracts')
+    armIdle()
+    try {
+      const { openSmartContractsLab } = await import('./smartContractsLab.ts')
+      if (dlg.open) openSmartContractsLab(tab, () => from.focus({ preventScroll: true }))
+    } catch { mentorSay('Smart Contracts lab could not open. Try again in a moment.') }
+  }
+
+  async function openBrandLab(from: HTMLButtonElement, tab: 'profile' | 'posts') {
+    mentor.setSpace('brand')
+    armIdle()
+    try {
+      const { openPersonalBrandLab } = await import('./personalBrandLab.ts')
+      if (dlg.open) openPersonalBrandLab(tab, () => from.focus({ preventScroll: true }))
+    } catch { mentorSay('Personal Brand lab could not open. Try again in a moment.') }
+  }
+
   dlg.showModal()
-  if (start.space === 'chart') { showHome(); void openChart() }
+  if (start.space === 'chart') { showHome(); void openChart(undefined, start.chartMode, start.drillPillar) }
   else if (start.space === 'wallets') { showHome(); void openWallets() }
   else if (start.space === 'nft') { showHome(); void openNft() }
   else if (start.space && spaces.some(x => x.id === start.space)) {

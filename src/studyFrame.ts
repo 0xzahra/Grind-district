@@ -6,7 +6,7 @@ type Frame = {
   title: string
   clip: number
   length: number
-  stage: 'watch' | 'retry' | 'end'
+  stage: 'watch' | 'retry' | 'check' | 'end'
   complete: (index: number) => boolean
   path?: () => void
   leave: () => void

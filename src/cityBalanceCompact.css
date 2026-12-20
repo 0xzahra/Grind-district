@@ -1,0 +1,76 @@
+/* Native City > Balance only. Same compact rhythm for the two account states. */
+html body #nav.cc #cc-sheet-body > .city-balance-compact {
+  margin: 0 0 9px !important; padding: 10px 12px !important; border-radius: 20px !important;
+}
+#cc-sheet-body .city-balance-compact .wal-greet { gap: 7px; margin-bottom: 3px; min-width: 0; }
+#cc-sheet-body .city-balance-compact .wal-greet > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+#cc-sheet-body .city-balance-compact .wal-avatar { width: 32px; height: 32px; font-size: 12px; flex: none; }
+#cc-sheet-body .city-balance-compact .wal-eye { width: 44px; min-width: 44px; height: 44px; min-height: 44px; flex: none; padding: 0; }
+#cc-sheet-body .city-balance-compact .wal-big {
+  margin: 0 0 2px !important; font-size: clamp(29px, 8vw, 40px) !important;
+  font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+#cc-sheet-body .city-balance-compact .wal-id { gap: 4px 7px; margin-bottom: 8px; min-width: 0; overflow-wrap: anywhere; }
+#cc-sheet-body .city-balance-compact .wal-id .gw-chip { flex-wrap: wrap; max-width: 100%; }
+#cc-sheet-body .city-balance-compact .wal-round,
+#cc-sheet-body .city-balance-compact .wal-shortcuts {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px; margin: 0 0 6px !important;
+}
+#cc-sheet-body .city-balance-compact .wal-shortcuts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html body #nav.cc #cc-sheet-body .city-balance-compact :is(.wal-act,.wal-door) {
+  display: flex; align-items: center; justify-content: center; min-height: 44px !important; min-width: 0;
+  border: 1px solid #ffffff22 !important; border-radius: 10px; gap: 3px; padding: 3px !important;
+  background: #ffffff0c !important; color: #fff8e8 !important; box-shadow: none !important; text-shadow: none;
+}
+html body #nav.cc #cc-sheet-body .city-balance-compact .wal-act { flex-direction: column; }
+html body #nav.cc #cc-sheet-body .city-balance-compact .wal-door[data-wallet-action=shop] {
+  background: var(--city-green-face) !important; color: #092c18 !important;
+}
+html body #nav.cc #cc-sheet-body .city-balance-compact :is(.wal-act,.wal-door) small {
+  font-size: 11px !important; letter-spacing: 0; overflow-wrap: anywhere; line-height: 1.2;
+  text-align: center; color: inherit !important; -webkit-text-fill-color: currentColor !important;
+}
+#cc-sheet-body .city-balance-compact .wal-act-c { width: 26px; height: 26px; }
+#cc-sheet-body .city-balance-compact :is(.wal-door-icon,.wal-act-c) svg {
+  width: 16px; height: 16px; fill: none; stroke: currentColor;
+  stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round;
+}
+#cc-sheet-body .city-balance-compact .wal-split { margin-top: 4px !important; }
+#cc-sheet-body .city-balance-compact .wal-split span { min-width: 0; }
+#cc-sheet-body .city-balance-compact .wal-split b { overflow-wrap: anywhere; }
+html body #nav.cc #cc-sheet-body .city-balance-compact .wal-split-note { margin: 4px 0 0 !important; }
+#cc-sheet-body .city-balance-compact :is(.wal-act,.wal-door,.wal-eye):focus-visible {
+  outline: 2px solid #ffe2a1 !important; outline-offset: -2px;
+}
+#cc-sheet-body .wal-watch-secondary > summary { min-height: 44px; padding: 10px 5px; cursor: pointer; }
+@media (max-width: 560px) {
+  html body #nav.cc #cc-sheet:has(> #cc-sheet-body > .city-balance-compact) {
+    --wallet-y: max(8px,env(safe-area-inset-top)); top: var(--wallet-y) !important;
+    width: calc(100vw - max(12px,env(safe-area-inset-left) + env(safe-area-inset-right))) !important;
+    max-height: calc(100dvh - var(--wallet-y) - max(8px,env(safe-area-inset-bottom))) !important;
+  }
+  #cc-sheet:has(.city-balance-compact) > header { padding: 4px 8px !important; gap: 8px; }
+  #cc-sheet-body:has(>.city-balance-compact) { padding: 8px !important; }
+  #cc-sheet-body:has(>.city-balance-compact) .wal-recent { padding: 7px !important; }
+  #cc-sheet-body:has(>.city-balance-compact) .wal-recent .wal-tx {
+    grid-template-columns: 27px minmax(0,1fr) auto; padding: 6px; gap: 6px; margin-bottom: 4px;
+  }
+  #cc-sheet-body:has(>.city-balance-compact) .wal-recent .wal-tx-ico { width: 27px; height: 27px; }
+  #cc-sheet-body:has(>.city-balance-compact) .wal-recent-head :is(.wal-see) { min-height: 44px; }
+}
+
+html body #nav.cc #cc-sheet-body .wal-hero.city-balance-compact::before { content:none }
+html body #nav.cc #cc-sheet-body .city-balance-compact .wal-split-note {
+  margin:6px auto 12px!important; max-width:34ch;
+}
+#cc-sheet-body .city-balance-compact .wal-wallet-details {
+  color:#e2f4ea; border-top:1px solid #ffffff2a;
+}
+#cc-sheet-body .city-balance-compact .wal-wallet-details summary {
+  cursor:pointer; min-height:44px; padding:12px 3px;
+  font-size:12px; font-weight:650; color:#e2f4ea;
+}
+#cc-sheet-body .city-balance-compact .wal-wallet-details .wal-id {justify-content:start; margin:0 3px 7px!important}
+html body #nav.cc #cc-sheet-body .wal-recent .wal-tx div b {white-space:normal;overflow-wrap:anywhere;line-height:1.24}
+html body #nav.cc #cc-sheet-body .wal-recent .wal-tx-amt {font-size:clamp(11px,3.6vw,14px);text-align:end}

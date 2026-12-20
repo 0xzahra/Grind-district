@@ -54,6 +54,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
       <div class="en-actions">
         <button type="button" class="en-play" id="play">Enter the City</button>
         <a class="en-demo" href="/demo">Interactive demo</a>
+        <button type="button" class="en-try" id="try-lesson">Try the first lesson</button>
       </div>
       <p class="en-account en-guest"><span class="en-guest-note">No wallet needed to start.</span> <button type="button" class="en-signin">Sign in</button></p>
 
@@ -282,9 +283,23 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
     else assembleTimer = window.setTimeout(assemble, 1500)
   } else revealLogo()
   logo?.addEventListener('click', revealLogo)
+  // "Try the first lesson": enter as a guest the same way as Enter the City, then the city opens the starter lesson.
+  const TRY_FIRST = 'gd.tryFirstLesson'
+  const tryFirst = root.querySelector<HTMLButtonElement>('#try-lesson')
+  const rememberFirst = (on: boolean) => { try { if (on) sessionStorage.setItem(TRY_FIRST, '1'); else sessionStorage.removeItem(TRY_FIRST) } catch { /* private mode */ } }
+  tryFirst?.addEventListener('click', () => {
+    if (play.disabled) return
+    window.clearTimeout(assembleTimer)
+    closeZoom()
+    markEntered()
+    rememberFirst(true)
+    void import('./track.ts').then((m) => m.track('step', { step: 'try_first_lesson', from: 'title' })).catch(() => undefined)
+    opts.enter()
+  })
   play.addEventListener('click', () => {
     window.clearTimeout(assembleTimer)
     closeZoom()
+    rememberFirst(false)
     markEntered()
     opts.enter()
   })

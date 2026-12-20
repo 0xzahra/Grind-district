@@ -817,3 +817,233 @@
   text-align: right !important;
   color: #94a3b8 !important;
 }
+
+/* --- Clean Light Theme for Spot & Perps Practice Lab --- */
+.gd-sp-lab[data-trading-theme="light"] {
+  background: #f5f8f6;
+  color: #0f172a;
+  border-color: #cbd9d0;
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.22);
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-head {
+  background: #ffffff !important;
+  border-bottom-color: #d6e2da !important;
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-mode-tabs {
+  background: #edf3ef;
+  border-color: #ccd9d0;
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-mode-tab {
+  color: #475569;
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-mode-tab:hover {
+  color: #0f172a;
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-mode-tab[aria-selected="true"] {
+  background: #ffffff;
+  color: #15803d;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12), inset 0 0 0 1px rgba(22, 163, 74, 0.35);
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-chart-jump,
+.gd-sp-lab[data-trading-theme="light"] .sp-reset-btn,
+.gd-sp-lab[data-trading-theme="light"] .sp-close-btn {
+  background: #f3f7f4;
+  border-color: #cbd9d0;
+  color: #1e293b;
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-chart-jump:hover,
+.gd-sp-lab[data-trading-theme="light"] .sp-reset-btn:hover,
+.gd-sp-lab[data-trading-theme="light"] .sp-close-btn:hover {
+  background: #e6efe9;
+  color: #0f172a;
+  border-color: #94a3b8;
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-practice-badge {
+  background: #dcfce7;
+  border-color: #86efac;
+  color: #166534;
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-bal-pill {
+  background: #f3f7f4;
+  border-color: #cbd9d0;
+  color: #0f172a;
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-bal-pill small {
+  color: #475569;
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-ticker {
+  background: #ffffff;
+  border-bottom-color: #d6e2da;
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-pair-select {
+  background: #f3f7f4;
+  border-color: #cbd9d0;
+  color: #0f172a;
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-last-price.up,
+.gd-sp-lab[data-trading-theme="light"] .sp-chg.up {
+  color: #15803d;
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-last-price.dn,
+.gd-sp-lab[data-trading-theme="light"] .sp-chg.dn {
+  color: #dc2626;
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-meta-stats,
+.gd-sp-lab[data-trading-theme="light"] .sp-sim-lbl,
+.gd-sp-lab[data-trading-theme="light"] .sp-book-hint,
+.gd-sp-lab[data-trading-theme="light"] .sp-book-cols,
+.gd-sp-lab[data-trading-theme="light"] .sp-avail,
+.gd-sp-lab[data-trading-theme="light"] .sp-field label,
+.gd-sp-lab[data-trading-theme="light"] .sp-unit,
+.gd-sp-lab[data-trading-theme="light"] .sp-sum-row span,
+.gd-sp-lab[data-trading-theme="light"] .sp-lev-tag {
+  color: #475569;
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-meta-stats b,
+.gd-sp-lab[data-trading-theme="light"] .sp-avail b,
+.gd-sp-lab[data-trading-theme="light"] .sp-sum-row b,
+.gd-sp-lab[data-trading-theme="light"] .sp-book-title {
+  color: #0f172a;
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-nudge-btn,
+.gd-sp-lab[data-trading-theme="light"] .sp-pct-btn,
+.gd-sp-lab[data-trading-theme="light"] .sp-lev-preset,
+.gd-sp-lab[data-trading-theme="light"] .sp-type-btn {
+  background: #f3f7f4;
+  border-color: #cbd9d0;
+  color: #334155;
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-nudge-btn:hover,
+.gd-sp-lab[data-trading-theme="light"] .sp-pct-btn:hover,
+.gd-sp-lab[data-trading-theme="light"] .sp-lev-preset:hover {
+  background: #e6efe9;
+  color: #0f172a;
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-nudge-btn.up:hover {
+  border-color: #16a34a;
+  color: #15803d;
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-nudge-btn.dn:hover {
+  border-color: #dc2626;
+  color: #dc2626;
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-card {
+  background: #ffffff;
+  border-color: #d6e2da;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-book-row {
+  color: #0f172a;
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-book-row:hover {
+  background: rgba(15, 23, 42, 0.04);
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-book-row.ask span:nth-of-type(1) {
+  color: #dc2626 !important;
+  font-weight: 700 !important;
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-book-row.bid span:nth-of-type(1) {
+  color: #15803d !important;
+  font-weight: 700 !important;
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-book-row span:nth-of-type(2) {
+  color: #334155 !important;
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-book-row span:nth-of-type(3) {
+  color: #0f172a !important;
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-book-row.ask .sp-book-depth {
+  background: rgba(220, 38, 38, 0.11);
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-book-row.bid .sp-book-depth {
+  background: rgba(22, 163, 74, 0.13);
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-book-spread {
+  background: #f1f6f3;
+  border-color: #d6e2da;
+  color: #0f172a;
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-book-spread small {
+  color: #475569;
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-side-btn {
+  background: #f3f7f4;
+  border-color: #cbd9d0;
+  color: #334155;
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-side-btn.buy[aria-pressed="true"] {
+  background: #16a34a;
+  border-color: #16a34a;
+  color: #ffffff;
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-side-btn.sell[aria-pressed="true"] {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-type-btn[aria-pressed="true"],
+.gd-sp-lab[data-trading-theme="light"] .sp-lev-preset[aria-pressed="true"] {
+  background: #0f172a;
+  border-color: #0f172a;
+  color: #ffffff;
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-lev-box,
+.gd-sp-lab[data-trading-theme="light"] .sp-summary,
+.gd-sp-lab[data-trading-theme="light"] .sp-input-wrap {
+  background: #f5f8f6;
+  border-color: #cbd9d0;
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-lev-val {
+  color: #15803d;
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-lev-box.warn .sp-lev-val {
+  color: #b45309;
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-lev-box.danger .sp-lev-val {
+  color: #dc2626;
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-input-wrap input {
+  color: #0f172a;
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-input-wrap input:disabled {
+  color: #64748b;
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-sum-row.liq b {
+  color: #b45309;
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-sum-row.liq-high b {
+  color: #dc2626;
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-risk-pill.warn {
+  background: #fef3c7;
+  color: #92400e;
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-risk-pill.danger {
+  background: #fee2e2;
+  color: #991b1b;
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-feedback {
+  color: #166534;
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-feedback.err {
+  color: #b91c1c;
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-btab {
+  color: #475569;
+  border-color: transparent;
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-btab[aria-selected="true"] {
+  background: #ffffff;
+  color: #0f172a;
+  border-color: #cbd9d0;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-empty,
+.gd-sp-lab[data-trading-theme="light"] .sp-item {
+  background: #ffffff;
+  border-color: #d6e2da;
+  color: #334155;
+}
+.gd-sp-lab[data-trading-theme="light"] .sp-item b {
+  color: #0f172a;
+}

@@ -3,3 +3,5 @@
 .gd-section-cert img { display:block; width:100%; height:auto; border-radius:.4rem; }
 .gd-section-cert>div { display:flex; flex-wrap:wrap; align-items:center; gap:1rem; margin-bottom:1rem; }
 .gd-section-cert a { color:#0b533b; font-weight:700; }
+.gd-section-cert>.cert-mint{display:block;margin:1rem 0}
+.gd-section-cert .cert-mint a{color:inherit}

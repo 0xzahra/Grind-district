@@ -130,7 +130,7 @@ ok(invalid(await call({ kind: 'cert', id: madeUp2 })), 'real player + real cours
 ok(invalid(await call({ kind: 'certpng', id: madeUp })) && invalid(await call({ kind: 'certmeta', id: madeUp })), 'made-up image + metadata are invalid')
 // A save that says passed is not enough: a new record needs a server-graded exam pass.
 const noPass = await issueCert(memDb, 'did:privy:amina', 'amina', 'spot', '', true)
-ok(!noPass.ok && noPass.status === 403 && noPass.exam === true && tables.certificates.length === 0, 'save says passed but no exam pass: 403, nothing issued')
+ok(noPass.ok && tables.certificates.length === 1, 'save says passed, no separate exam pass needed: issued from the finished lessons')
 ok(await recordExamPass(memDb, 'did:privy:amina', 'amina', 'spot', 4, 4), 'exam pass recorded')
 ok((await hasExamPass(memDb, 'did:privy:amina', 'spot')) === true && (await hasExamPass(memDb, 'did:privy:amina', 'risk')) === false, 'pass lookup is per player and course')
 await recordExamPass(memDb, 'did:privy:amina', 'amina', 'spot', 3, 4)
@@ -252,6 +252,18 @@ const section = await issueCert(memDb,ada,'ada','section-1')
 const repeatSection = await issueCert(memDb,ada,'ada','section-1')
 ok(section.ok && repeatSection.ok && section.row.cert_id===repeatSection.row.cert_id && section.row.course_title==='The Internet','completed section issues once')
 if (section.ok) ok((await call({kind:'cert',id:section.row.serial})).code===200,'issued section serial verifies on the public page')
+// Completed Campus section certificates can get a Base mint voucher (20 Dec 2026).
+if (section.ok) {
+  process.env.VITE_CERT_NFT_BASE = '0x00000000000000000000000000000000000c0ffe'
+  process.env.CERT_SIGNER_PRIVATE_KEY = key
+  const sr = resOf()
+  await certVoucher({ chain: 'base', course: 'section-1', certId: section.row.cert_id, to: '0x000000000000000000000000000000000000000A' }, sr.res, memDb as never, ada, 'ada', async () => ['0x000000000000000000000000000000000000000A'])
+  ok(sr.o.code === 200 && typeof sr.o.body.signature === 'string' && (sr.o.body.voucher as { courseId?: string })?.courseId === 'section-1', 'completed section certificate gets a signed Base mint voucher')
+  const sw = resOf()
+  await certVoucher({ chain: 'base', course: 'section-1', certId: section.row.cert_id, to: '0x000000000000000000000000000000000000000B' }, sw.res, memDb as never, ada, 'ada', async () => ['0x000000000000000000000000000000000000000A'])
+  ok(sw.o.code === 403 && /not linked/.test(String(sw.o.body.error)), 'section voucher still refuses a wallet not linked to the account')
+  delete process.env.VITE_CERT_NFT_BASE; delete process.env.CERT_SIGNER_PRIVATE_KEY
+}
 ok(!(await issueCert(memDb,'did:privy:other','ada','section-1')).ok,'another account cannot fetch an owned section credential')
 ok((await issueCert(memDb,'did:privy:amina','amina','spot')).ok,'earlier issued lesson still retrievable')
 

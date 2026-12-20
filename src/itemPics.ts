@@ -139,8 +139,8 @@ const PICS: Record<string, string> = {
   longjet: S('<path d="M10 50l170-6c10 0 14 4 14 6s-4 6-14 6L10 54z" fill="#f2f2f2"/><path d="M80 50l-28-34h14l40 34zM80 54l-28 34h14l40-34zM14 50l-8-20h8l14 20z" fill="#3d5a80"/>'),
   skydrone: S('<ellipse cx="100" cy="60" rx="34" ry="16" fill="#e6e6e6"/><rect x="86" y="48" width="28" height="10" rx="4" fill="#9cc"/><g fill="#2b3a33"><ellipse cx="45" cy="30" rx="22" ry="4"/><ellipse cx="155" cy="30" rx="22" ry="4"/></g><g stroke="#9fb3a8" stroke-width="4"><line x1="45" y1="30" x2="80" y2="55"/><line x1="155" y1="30" x2="120" y2="55"/></g>'),
 }
-/** A shop picture for `id`. With `label`, a small name tag sits on the picture like a showroom plaque. */
-export function itemPic(id: string, label?: string): HTMLElement {
+/** Keep the accessible name when a catalogue already prints it next to the picture. */
+export function itemPic(id: string, label?: string, options: { nameplate?: boolean } = {}): HTMLElement {
   const d = document.createElement('div'); d.className = 'shop-pic'; d.setAttribute('role', 'img'); d.setAttribute('aria-label', label ?? id)
   const put = (url: string) => {
     const img = document.createElement('img'); img.src = url; img.alt = ''; img.decoding = 'async'
@@ -154,6 +154,6 @@ export function itemPic(id: string, label?: string): HTMLElement {
     d.innerHTML = PICS[id] ?? S('')
     if (shoot && !shots.has(id)) photoLater(id, (url) => { if (url) put(url) })
   }
-  if (label) { const tag = document.createElement('span'); tag.className = 'shop-tag'; tag.textContent = label; d.append(tag) }
+  if (label && options.nameplate !== false) { const tag = document.createElement('span'); tag.className = 'shop-tag'; tag.textContent = label; d.append(tag) }
   return d
 }

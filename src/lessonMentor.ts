@@ -9,7 +9,7 @@ import { node, safetyCheck } from './fieldExercise.ts'
 import './practiceLab.css'
 import './zahraGuide.css'
 
-type Stage = 'watch' | 'retry' | 'end'
+type Stage = 'watch' | 'retry' | 'check' | 'end'
 // Keep guidance relevant to the topic even when the course follows the
 // direct quiz route. This mapping selects examples, not completion rules.
 const examples: Record<string, Practical> = {

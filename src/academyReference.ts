@@ -1,5 +1,6 @@
 import './academyReference.css'
 import type { SkillId } from './logic.ts'
+import { structureCharts } from './academyStructureCharts.ts'
 
 import { addedPatterns, type Entry, type PriceBar } from './academyPatterns.ts'
 import { harmonicEntries, mirror } from './academyHarmonics.ts'
@@ -72,8 +73,8 @@ const e: Entry[] = [
     reveal:'If the later bars recover, it may be a fresh setup under your rules. It does not retroactively make this retest pass.',
   },
 ]
-const allPatterns = [...e.filter(x=>x.family!=='Harmonics'), ...addedPatterns, harmonicEntries[0], ...e.filter(x=>x.family==='Harmonics'), ...harmonicEntries.slice(1)]
-const familyGroups = ['Single candle', 'Two candles', 'Three candles', 'Multi-candle', 'Classical chart', 'Advanced chart', 'Harmonics', 'Technical analysis']
+const allPatterns = [...e.filter(x=>x.family!=='Harmonics'), ...addedPatterns, ...structureCharts, harmonicEntries[0], ...e.filter(x=>x.family==='Harmonics'), ...harmonicEntries.slice(1)]
+const familyGroups = ['Single candle', 'Two candles', 'Three candles', 'Multi-candle', 'Classical chart', 'Advanced chart', 'Harmonics', 'Technical analysis', 'Smart Money Concepts']
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text='') => { const n=document.createElement(tag); n.textContent=text; return n }
 const svg = (tag: string, attrs: Record<string, string | number>) => {
   const n=document.createElementNS('http://www.w3.org/2000/svg',tag)
@@ -165,10 +166,10 @@ export function campusTradingReference(onCourse:(id:SkillId)=>void, onChartLab?:
         const axis=entry.ideal[0]+entry.ideal[1]
         const flip=(o:number)=>mirror(axis,o)
         const bars:PriceBar[]=entry.bars.map(([o,h,l,c])=>[flip(o),flip(l),flip(h),flip(c)])
-        const marks:Entry['marks']=entry.marks?.map(([i,v,label])=>[i,flip(v),label])
+        const marks:Entry['marks']=entry.marks?.map(([i,v,label],j)=>[i,flip(v),entry.mirrorLabels?.[j]??label])
         const reflected={...entry,bars,marks,ideal:entry.ideal.map(flip)}
         const comparison=el('div');comparison.className='academy-figures'
-        comparison.append(graph(reflected,true),graph(reflected,false,[],'Bearish mirror · same ratios'))
+        comparison.append(graph(reflected,true),graph(reflected,false,[],(entry.mirrorLabels?'Bearish mirror · same price rules':'Bearish mirror · same ratios')))
         panel.insertBefore(comparison,tags)
       }
     }})

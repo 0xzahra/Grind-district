@@ -49,6 +49,10 @@ export async function openSectionCertificate(id:string, verify?:Promise<boolean>
         const publicLink=node('a','View or share verified certificate');publicLink.href=url;publicLink.target='_blank';publicLink.rel='noopener noreferrer'
         const download=node('a','Download PNG');download.href=img.src;download.download='grind-district-'+id+'.png'
         content.append(img,publicLink,download)
+        // Mint as NFT on Base (optional), the same panel the earlier lesson certificates use.
+        const mint=node('div'); mint.className='cert-mint'
+        content.append(mint)
+        void import('./certMint.ts').then(m=>m.renderMint(mint,id,result?.certId||result!.serial!)).catch(()=>{mint.remove()})
       } else {
         status.textContent=result?.error ?? 'Could not reach the certificate service. Your progress is saved.'
         const missing=section.required.filter(lesson=>result?.missing?.includes(lesson))

@@ -9,6 +9,7 @@ import { SHOW_NPC_LEVELS } from './npcs.ts'
 import { speakNpc, stopNpcSpeech, stopPassingSpeech, voiceFor } from './speech.ts'
 import { t as translated } from './i18n.ts'
 import { nextMission, lockReason } from './worlds.ts'
+import { residentChat, followGo } from './residentChat.ts'
 
 export type ResidentInfo = { seed?: number; gender?: 'f' | 'm'; name: string; trait: string; routine: string; doing: string; lines?: string[] }
 
@@ -133,6 +134,12 @@ export function openResidentProfile(r: ResidentInfo, o: { shot: string | null; f
     } else box.append(el('p', m.nextNote, 'gm-sub'))
     card.append(box)
   }
+  // A real little conversation: they greet you, listen, and reply to what you pick.
+  card.append(residentChat(r, {
+    close,
+    go: followGo,
+    speak: r.seed != null && r.gender ? (text) => { speakNpc(text, { npc: `resident-chat-${r.seed}`, gender: r.gender!, seed: r.seed! }) } : undefined,
+  }))
   card.append(el('h4', 'About', 'rp-h'), el('p', bio.about, 'rp-about'))
   const tags = el('div', '', 'rp-tags'); for (const tg of bio.tags) tags.append(el('span', tg, 'rp-tag'))
   card.append(tags)

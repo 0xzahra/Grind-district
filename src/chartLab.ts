@@ -9,7 +9,9 @@ import {
 import { calcBollinger, calcEMA, calcMACD, calcRSI, calcSMA } from './chartIndicators.ts'
 import { detectAllPatterns, type DetectedPattern } from './chartPatterns.ts'
 import { cyclePhases } from './marketCycleData.ts'
+import { mountTradingStudyLab, type StudyTab } from './tradingStudyLab.ts'
 import type { Period } from './chartViewport.ts'
+import { bindTradingTheme } from './tradingTheme.ts'
 import './chartLab.css'
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = '') => {
@@ -106,7 +108,7 @@ const QUIZ_ITEMS = [
 ] as const
 
 /** Optional modal, separate from assessment and existing exchange. */
-export function openChartLab(onClose?: () => void, initial?: { period: Period }): void {
+export function openChartLab(onClose?: () => void, initial?: { period?: Period; mode?: 'chart' | 'drills' | 'cheatsheet'; pillar?: import('./tradingDrillsData.ts').DrillPillar }): void {
   const returnTo = document.activeElement instanceof HTMLElement ? document.activeElement : null
   const dialog = el('dialog', '', 'gd-chart-lab')
   dialog.lang = 'en'
@@ -156,6 +158,9 @@ export function openChartLab(onClose?: () => void, initial?: { period: Period })
   let viewMode: 'chart' | 'study' = 'chart'
   let quizIdx = 0
   let quizPicked = ''
+  // Live main: hidden-candle Pattern Drills and Visual Pattern Cheat Sheet, beside the existing Study quiz.
+  let studyTab: 'quiz' | StudyTab = 'quiz'
+  let studyPillar: import('./tradingDrillsData.ts').DrillPillar | undefined
 
   // --- Slim Header ---
   const head = el('div', '', 'cl-head')
@@ -165,7 +170,11 @@ export function openChartLab(onClose?: () => void, initial?: { period: Period })
   const studyModeBtn = btn('Study', () => setMode(viewMode === 'chart' ? 'study' : 'chart'), 'cl-mode-btn')
   const closeBtn = btn('×', () => dialog.close(), 'cl-close')
   closeBtn.setAttribute('aria-label', 'Close Chart Lab')
-  headRight.append(studyModeBtn, closeBtn)
+  const drillsModeBtn = btn('Drills', () => { studyTab = 'drills'; setMode(viewMode === 'study' && drillsModeBtn.getAttribute('aria-pressed') === 'true' ? 'chart' : 'study') }, 'cl-mode-btn')
+  const cheatModeBtn = btn('Cheat Sheet', () => { studyTab = 'cheatsheet'; setMode(viewMode === 'study' && cheatModeBtn.getAttribute('aria-pressed') === 'true' ? 'chart' : 'study') }, 'cl-mode-btn')
+  studyModeBtn.onclick = () => { studyTab = 'quiz'; setMode(viewMode === 'chart' ? 'study' : 'chart') }
+  const themeCtrl = bindTradingTheme(dialog)
+  headRight.append(themeCtrl.toggle, studyModeBtn, drillsModeBtn, cheatModeBtn, closeBtn)
   head.append(headLeft, headRight)
 
   // --- Compact Market Bar ---
@@ -514,6 +523,10 @@ export function openChartLab(onClose?: () => void, initial?: { period: Period })
   // --- Secondary Study Panel ---
   function renderStudy() {
     studyPanel.replaceChildren()
+    if (studyTab !== 'quiz') {
+      mountTradingStudyLab(studyPanel, studyTab, studyPillar)
+      return
+    }
     const q = QUIZ_ITEMS[quizIdx % QUIZ_ITEMS.length]!
     const qCard = el('div', '', 'cl-study-card')
     qCard.append(el('h3', `Quick Pattern Check (${(quizIdx % QUIZ_ITEMS.length) + 1}/${QUIZ_ITEMS.length})`), el('p', q.q))
@@ -541,8 +554,12 @@ export function openChartLab(onClose?: () => void, initial?: { period: Period })
 
   function setMode(mode: 'chart' | 'study') {
     viewMode = mode
-    studyModeBtn.setAttribute('aria-pressed', String(mode === 'study'))
-    studyModeBtn.textContent = mode === 'study' ? '← Chart' : 'Study'
+    studyModeBtn.setAttribute('aria-pressed', String(mode === 'study' && studyTab === 'quiz'))
+    studyModeBtn.textContent = mode === 'study' && studyTab === 'quiz' ? '← Chart' : 'Study'
+    drillsModeBtn.setAttribute('aria-pressed', String(mode === 'study' && studyTab === 'drills'))
+    drillsModeBtn.textContent = mode === 'study' && studyTab === 'drills' ? '← Chart' : 'Drills'
+    cheatModeBtn.setAttribute('aria-pressed', String(mode === 'study' && studyTab === 'cheatsheet'))
+    cheatModeBtn.textContent = mode === 'study' && studyTab === 'cheatsheet' ? '← Chart' : 'Cheat Sheet'
     const isChart = mode === 'chart'
     marketBar.hidden = !isChart
     tfBar.hidden = !isChart
@@ -817,7 +834,7 @@ export function openChartLab(onClose?: () => void, initial?: { period: Period })
       role: 'img',
       'aria-label': `${pair.symbol} ${tf} candlestick chart`,
     })
-    svg.append(svgEl('rect', { x: 0, y: 0, width: W, height: H, fill: '#ffffff' }))
+    svg.append(svgEl('rect', { x: 0, y: 0, width: W, height: H, fill: '#ffffff', class: 'cl-chart-bg' }))
 
     // Horizontal price grid + right axis ticks
     const gridRows = 5
@@ -1079,12 +1096,14 @@ export function openChartLab(onClose?: () => void, initial?: { period: Period })
     ro.disconnect()
     cancelAnimationFrame(rafId)
     pauseReplay()
+    themeCtrl.dispose()
     dialog.remove()
     if (returnTo?.isConnected && !returnTo.closest('dialog:not([open])')) returnTo.focus({ preventScroll: true })
     onClose?.()
   }
 
-  setMode('chart')
+  if (initial?.mode === 'drills' || initial?.mode === 'cheatsheet') { studyTab = initial.mode; studyPillar = initial.pillar; setMode('study') }
+  else setMode('chart')
   dialog.showModal()
   closeBtn.focus({ preventScroll: true })
   loadPairAndTf()

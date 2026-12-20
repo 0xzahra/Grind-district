@@ -186,3 +186,10 @@
   #city-quick-dock #shot {--arc-x:.1736;--arc-y:.9848}
   #city-quick-dock #cam-toggle {--arc-x:.6820;--arc-y:.7314}
 }
+
+@layer playControls {
+  /* Desktop dock uses 48px buttons; keep the same 6px minimum gap. */
+  @media (min-width:980px) and (min-height:450px) and (hover:hover) and (pointer:fine) {
+    body:not(.flat) {--gd-arc-radius:calc(var(--gd-stick-size) / 2 + 38px)}
+  }
+}

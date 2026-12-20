@@ -469,6 +469,7 @@ export function createWorld(options: {
   spot('trade', floor.x, floor.z, 2.6, 'Trading floor', 'Buy and sell coins and tokens with in-game cash and practise sizing your trades.', 'trade', 'Open the book')
   const memeExhibits = buildMemeGallery(scene, obstacles)
   spot('meme-gallery', 42.7, 0, 1.6, 'Meme Gallery', 'Walk in to see where internet memes and the tokens they inspired came from.', undefined, 'Browse meme history')
+  spot('bounty', 45.7, 4.5, 1.5, 'Bounty board', 'Post a practice update or read the work board.', 'bounty', 'Open bounties')
   for (const item of memeExhibits) spot('meme-exhibit-' + item.id, item.x, item.z, 1.2, item.ticker + ' exhibit', item.caption, undefined, 'Read the story')
   const trench = addBuilding({ x: 0, z: 48, w: 16, d: 11, h: 4.8, door: 'nz', title: 'Mempool', subtitle: 'meme desk', seed: 18, style: 'brick', mint: true, floors: 2 })
   spot('trench', trench.x, trench.z, 2.6, 'Mempool', 'Trade the volatile MEME coin. Big swings, high risk.', 'trench', 'Open the meme book')

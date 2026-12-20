@@ -3,7 +3,7 @@ import { createClient } from '@supabase/supabase-js'
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { agentAccess, agentDatabase } from './_agentAccess.js'
 import { previewLabel, verifiedOwner, verifyPreviewOwner } from './_previewRobotIdentity.js'
-import { mcpHandler } from './_mcp.js'
+import { mcpCatalogHandler, mcpHandler } from './_mcp.js'
 
 // AI agent API (one function, routed by ?op= via vercel.json rewrites). Service role stays server-side.
 // Auth: `Authorization: Bearer <token>` returned once by register. Only a SHA-256 of the token is stored.
@@ -79,6 +79,8 @@ const q = (r: Req, k: string) => { const v = r.query?.[k]; return Array.isArray(
 export const makeAgentHandler = (verifyOwner: typeof verifyPreviewOwner) => async function handler(req: Req, res: Res) {
   res.setHeader('cache-control', 'no-store')
   // The MCP server (/mcp): AIs use the city through tools, which call the operations below with the same rules.
+  // The public catalog is static metadata, before any agent or database handling.
+  if (q(req, 'op') === 'mcp-catalog') return mcpCatalogHandler(req.method, res)
   if (q(req, 'op') === 'mcp') {
     const fwd = req.headers['x-forwarded-for']
     return mcpHandler(req, res, async (op, o) => {

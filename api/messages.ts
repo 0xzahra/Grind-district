@@ -42,6 +42,8 @@ async function me(req: Req, db: SupabaseClient): Promise<string | null> {
 
 export default async function handler(req: Req, res: Res) {
   res.setHeader('cache-control', 'no-store')
+  // Weekly email unsubscribe (/api/weekly-email/unsubscribe rewrites here). Handles its own responses.
+  if (String(req.query?.op ?? '') === 'weekly-unsubscribe') { const { default: weeklyUnsubscribe } = await import('./_weeklyEmail.js'); return weeklyUnsubscribe(req, res as never) }
   const url = process.env.SUPABASE_URL
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY
   if (!url || !key) return res.status(503).json({ error: 'not configured' })

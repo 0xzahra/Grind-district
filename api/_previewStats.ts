@@ -37,3 +37,26 @@ export async function previewTotals(): Promise<PublicStats | null> {
   out.checkedAt = new Date().toISOString()
   return out
 }
+
+// No event rows, campaign labels, source breakdowns, payment details or
+// demographic slices. Suppress tiny non-zero groups, not a genuine zero.
+const displayCount = (n: number) => n > 0 && n < 5 ? '<5' : n
+export async function previewJourney(days: number) {
+  if (process.env.VERCEL_ENV !== 'preview' || ![7, 14, 30].includes(days)) return null
+  const live = await aggregate('funnel&days=' + days)
+  if (live?.windowDays !== days || !count(live.firstSessions) || !Array.isArray(live.steps)) return null
+  if (typeof live.generatedAt !== 'string' || !Number.isFinite(Date.parse(live.generatedAt))) return null
+  const milestones = ['enter_city', 'lesson_start', 'lesson_complete', 'cv_seen'] as const
+  const reached: Record<string, number | string> = {}
+  let previous = live.firstSessions
+  for (const id of milestones) {
+    const row = live.steps.find((item: { id?: unknown } | null) => item?.id === id)
+    if (!count(row?.reached) || row.reached > previous) return null
+    reached[id] = displayCount(row.reached)
+    previous = row.reached
+  }
+  return {
+    source: 'live-public', generatedAt: new Date(live.generatedAt).toISOString(),
+    windowDays: days, firstSessions: displayCount(live.firstSessions), reached,
+  }
+}

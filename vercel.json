@@ -10,7 +10,7 @@
         }
       ],
       "destination": "https://www.grinddistrict.app/",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/:path((?!api/).*)",
@@ -21,20 +21,70 @@
         }
       ],
       "destination": "https://www.grinddistrict.app/:path",
-      "permanent": false
+      "permanent": true
     }
   ],
   "rewrites": [
-    { "source": "/assets/audio/theme.mp3", "destination": "/assets/audio/market-velocity.mp3" },
-    { "source": "/mcp", "destination": "/api/agent?op=mcp" },
-    { "source": "/api/mcp", "destination": "/api/agent?op=mcp" },
-    { "source": "/demo", "destination": "/demo.html" },
-    { "source": "/how-it-works", "destination": "/how-it-works.html" },
-    { "source": "/guide", "destination": "/how-it-works.html" },
-    { "source": "/start", "destination": "/how-it-works.html" },
-    { "source": "/certificates", "destination": "/certificates.html" },
-    { "source": "/vs-courses", "destination": "/vs-courses.html" },
-    { "source": "/compare", "destination": "/vs-courses.html" },
+    {
+      "source": "/assets/audio/theme.mp3",
+      "destination": "/assets/audio/market-velocity.mp3"
+    },
+    {
+      "source": "/mcp/catalog",
+      "destination": "/api/agent?op=mcp-catalog"
+    },
+    {
+      "source": "/mcp",
+      "destination": "/api/agent?op=mcp"
+    },
+    {
+      "source": "/api/mcp",
+      "destination": "/api/agent?op=mcp"
+    },
+    {
+      "source": "/demo",
+      "destination": "/demo.html"
+    },
+    {
+      "source": "/how-it-works",
+      "destination": "/how-it-works.html"
+    },
+    {
+      "source": "/guide",
+      "destination": "/how-it-works.html"
+    },
+    {
+      "source": "/start",
+      "destination": "/how-it-works.html"
+    },
+    {
+      "source": "/certificates",
+      "destination": "/certificates.html"
+    },
+    {
+      "source": "/vs-courses",
+      "destination": "/vs-courses.html"
+    },
+    {
+      "source": "/compare",
+      "destination": "/vs-courses.html"
+    },
+    {
+      "source": "/solana-rug-pull-checker",
+      "destination": "/solana-rug-pull-checker.html"
+    },
+    {
+      "source": "/wallet-simulator",
+      "destination": "/wallet-simulator.html"
+    },
+    {
+      "source": "/crypto-trading-simulator",
+      "destination": "/crypto-trading-simulator.html"
+    },
+    {
+      "source": "/api/weekly-email/unsubscribe",
+      "destination": "/api/messages?op=weekly-unsubscribe"
+    },
     {
       "source": "/api/stocks",
       "destination": "/api/track?op=stocks"
@@ -134,10 +184,22 @@
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'; object-src 'none'; base-uri 'self'" },
-        { "key": "X-Frame-Options", "value": "DENY" },
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors 'none'; object-src 'none'; base-uri 'self'"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
       ]
     },
     {

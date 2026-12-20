@@ -31,3 +31,19 @@ for (const near of [0, 0.5, 1]) {
 assert(vehiclePassing(true) < vehiclePassing(false))
 assert(vehiclePassing(false) <= 0.12, 'passing motors are a hint instead of a second foreground loop')
 console.log('Vehicle mix: idle, speed, throttle, cab/driver, mute, volume, passing traffic and day/night caps passed')
+
+// Settings pause animation frames. These notifications cannot depend on another engine tick.
+const ambient = await import('../src/ambient-audio.ts')
+const received: Array<{ volume: number; wanted: boolean }> = []
+const stop = ambient.onAmbientLevelChange(() => {
+  const { volume, wanted } = ambient.ambientState()
+  received.push({ volume, wanted })
+})
+ambient.setAmbientVolume(27)
+const disable = ambient.setAmbientEnabled(false)
+assert.deepEqual(received, [{ volume: 27, wanted: true }, { volume: 27, wanted: false }], 'slider and mute update listeners synchronously')
+await disable
+stop()
+ambient.setAmbientVolume(42)
+assert.equal(received.length, 2, 'disposed engines stop listening')
+console.log('City sound mute and volume notify immediately, including while the game is paused')

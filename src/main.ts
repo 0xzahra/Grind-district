@@ -256,6 +256,9 @@ export async function startCity(onReveal: () => void, onFail: (error: unknown) =
   const cityRequest = new URLSearchParams(location.search)
   const guidedCity = cityRequest.get('tour') === 'zahra'
   const linkedLesson = cityRequest.get('lesson')
+  // Title screen "Try the first lesson": open the starter lesson (or the player's next one) once the city shows.
+  let tryFirstLesson = false
+  try { tryFirstLesson = sessionStorage.getItem('gd.tryFirstLesson') === '1' } catch { /* private mode */ }
   let guide: ReturnType<typeof startCityTour> | undefined
   const renderer = createRenderer(canvas)
   if (!renderer) {
@@ -4492,6 +4495,10 @@ const apiAgents = createRemoteAgents(scene)
           const shared = decodeShare(matched[1])
           history.replaceState(null, '', `${location.pathname}${location.search}`)
           if (shared) ui.open('shared', { shared })
+        } else if (!guidedCity && tryFirstLesson && !linkedLesson) {
+          try { sessionStorage.removeItem('gd.tryFirstLesson') } catch { /* private mode */ }
+          firstOpened = Math.hypot(pos.x, pos.z + 40.4) < 5
+          window.dispatchEvent(new CustomEvent('gd:course', { detail: nextMission() ?? 'internet' }))
         } else if (!guidedCity && linkedLesson && /^[a-zA-Z0-9]{2,30}$/.test(linkedLesson)) {
           // Demo, guide and shared lesson links wait for this one successful 3D reveal.
           // The usual course route still handles locks, progress and the decision checks.

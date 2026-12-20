@@ -143,7 +143,8 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = ''):
 }
 const linkTo = (href: string, text: string) => { const a = el('a', text); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a }
 
-export function renderMint(root: HTMLElement, course: SkillId, certId: string): void {
+/** course is a lesson id, or a Campus section id (section-*) for a completed section certificate. */
+export function renderMint(root: HTMLElement, course: SkillId | string, certId: string): void {
   root.replaceChildren()
   const ch = BASE
   if (!ch) return
@@ -247,36 +248,39 @@ export function renderMint(root: HTMLElement, course: SkillId, certId: string): 
 
   // Reuse the graded lesson. Older local-only records still need server verification.
   const examFirst = async (again: () => void): Promise<boolean> => {
-    if (heldTicket(course)) return true
+    if (heldTicket(course as SkillId)) return true
     set('Checking your completed lesson…')
     const pass = await examPost('cert-renew', { course }).catch(() => null)
     if (!current()) return false
     if (pass?.ok && typeof pass.j.ticket === 'string') {
-      rememberPass(course, pass.j.ticket)
+      rememberPass(course as SkillId, pass.j.ticket)
       return true
     }
     if (!pass?.ok) { set('Could not verify your lesson. Try again.', btn('Retry', again)); return false }
-    const retry = pendingLesson(course)
+    const retry = pendingLesson(course as SkillId)
     if (retry) {
       if (await retry().catch(() => false)) return true
       set('Could not sync the decisions you made. Retry when connected.', btn('Retry sync', again))
       return false
     }
     // Only old local completions without either a server pass or the original choices.
-    const ticket = await takeExam(course, examPost)
+    const ticket = await takeExam(course as SkillId, examPost)
     if (!ticket) { set('This device has an earlier local result. Confirm the lesson decisions once for a server record.', btn('Confirm lesson', again)); return false }
     return true
   }
 
   const mint = async (addr: string) => {
     const sameWallet = () => current() && initialWallet === addr
-    if (!sameWallet() || !(await examFirst(() => void mint(addr))) || !sameWallet()) return
+    // Hidden (20 Dec 2026): no separate certificate exam before minting once the lessons are finished.
+    // examFirst and the exam card (certExam.ts) stay in the code so the step can be brought back later.
+    void examFirst
+    if (!sameWallet()) return
     set('Preparing your certificate…')
     try {
       const j = await voucher({ chain: 'base', course, certId, to: addr })
       if (!sameWallet()) return
       if (j.already) { const a = j.already as { tokenId: string; explorer: string }; const m: Minted = { chain: 'base', tokenId: a.tokenId, explorer: a.explorer }; return showMinted(m) }
-      if (typeof j.certId === 'string') adoptCertId(course, j.certId)
+      if (typeof j.certId === 'string') adoptCertId(course as SkillId, j.certId)
       const v = j.voucher as Record<string, string>
       const call = encodeFunctionData({ abi: ABI, functionName: 'mint', args: [{ to: v.to as `0x${string}`, courseId: v.courseId, courseTitle: v.courseTitle, playerName: v.playerName, username: v.username, rank: v.rank, issuedAt: BigInt(v.issuedAt), issuedWat: v.issuedWat, serial: v.serial, certId: v.certId, deadline: BigInt(v.deadline) }, j.signature as `0x${string}`] })
       const data = withBuilderCode(call) // Base Builder Code on the end

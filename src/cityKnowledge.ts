@@ -1,6 +1,14 @@
 import { playgroundSpaces } from './playgroundCatalogue.ts'
 import { places } from './cityCues.ts'
 
+/** Where a guide answer can take the player with one tap. */
+export type GuideGo =
+  | { kind: 'playground'; space: string; tab?: 'spot' | 'perps' | 'defi'; label: string }
+  | { kind: 'campus'; label: string }
+  | { kind: 'lesson'; id: string; label: string }
+  | { kind: 'profile'; label: string }
+  | { kind: 'conference'; label: string }
+
 type GuideEntry = { name: string; aliases?: string[]; answer: string }
 const cityEntries: GuideEntry[] = [
   { name: 'Start playing', aliases: ['start', 'get started', 'first lesson', 'need a wallet'], answer: 'You don’t need a wallet to enter the city. Tap Lessons for your first Campus lesson, or use Menu → Playground to try an activity with play money.' },

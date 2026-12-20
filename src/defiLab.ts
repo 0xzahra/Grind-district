@@ -3,6 +3,7 @@
 // Practice only · Play money. No mentor pop-ups, no tutorial walls.
 
 import { livePrice } from './livePrices.ts'
+import { bindTradingTheme } from './tradingTheme.ts'
 import './defiLab.css'
 
 export type DefiTab = 'liquidity' | 'staking' | 'lending'
@@ -155,7 +156,8 @@ export function openDefiLab(initialTab: DefiTab = 'liquidity', onClose?: () => v
   resetBtn.title = 'Reset play balance to $10,000'
   const closeBtn = btn('×', 'df-close-btn')
   closeBtn.setAttribute('aria-label', 'Close DeFi lab')
-  headRight.append(balPill, resetBtn, closeBtn)
+  const themeCtrl = bindTradingTheme(dlg)
+  headRight.append(themeCtrl.toggle, balPill, resetBtn, closeBtn)
   head.append(headLeft, headRight)
 
   const scroll = el('div', '', 'df-scroll')
@@ -702,7 +704,8 @@ export function openDefiLab(initialTab: DefiTab = 'liquidity', onClose?: () => v
 
   resetBtn.onclick = () => { resetAll(); setFeedback('Play balance reset to ' + usd(INITIAL_USD) + '.'); render() }
   closeBtn.onclick = () => dlg.close()
-  dlg.onclose = () => { dlg.remove(); onClose?.() }
+  dlg.onclose = () => {
+    themeCtrl.dispose(); dlg.remove(); onClose?.() }
 
   render()
   document.body.append(dlg)

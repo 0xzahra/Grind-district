@@ -295,6 +295,30 @@ function validateRequest(m: Rpc, headers: Req['headers']) {
 
 const PAGE = renderMcpPage(SERVER.websiteUrl, TOOLS, agentAccess)
 
+/** The explicit /mcp/catalog URL exposes only static, public descriptors (from live main). */
+export function mcpCatalogHandler(method: string | undefined, res: Res): void {
+  const allowed = 'GET, HEAD, OPTIONS'
+  res.setHeader('allow', allowed)
+  res.setHeader('cache-control', 'no-store')
+  res.setHeader('x-content-type-options', 'nosniff')
+  res.setHeader('access-control-allow-origin', '*')
+  res.setHeader('access-control-allow-methods', allowed)
+  const verb = method?.toUpperCase()
+  const end = (code: number) => { const out = res.status(code); if (out.end) out.end(); else out.json(null) }
+  if (verb === 'OPTIONS') { end(204); return }
+  res.setHeader('content-type', 'application/json; charset=utf-8')
+  if (verb === 'HEAD') { end(200); return }
+  if (verb !== 'GET') { res.status(405).json({ error: 'Use GET to read this catalog.' }); return }
+  res.status(200).json({
+    catalogVersion: 1,
+    serverInfo: SERVER,
+    endpoint: browserSite + '/mcp',
+    transport: 'streamable-http',
+    supportedVersions: VERSIONS,
+    tools: TOOLS,
+  })
+}
+
 /** One /mcp endpoint: native clients omit Origin, browsers must be trusted by this deployment. */
 export async function mcpHandler(req: Req, res: Res, agent: AgentCall): Promise<void> {
   const h = req.headers

@@ -3,7 +3,7 @@ export type Mark = readonly [bar: number, price: number, label: string]
 export type Entry = {
   title: string, family: string, ideal: number[], bars: PriceBar[], level?: number,
   context: string, verify: string, incorrect: string, prompt: string, options: [string, string], answer: 0 | 1, reveal: string,
-  bias?: string, mirror?: boolean, marks?: Mark[], idealBars?: PriceBar[], future?: PriceBar[], alternate?: PriceBar[], practice?: string, volume?: string,
+  bias?: string, mirror?: boolean, mirrorLabels?: readonly string[], marks?: Mark[], idealBars?: PriceBar[], future?: PriceBar[], alternate?: PriceBar[], practice?: string, volume?: string,
 }
 const bars = (first: number, closes: number[]): PriceBar[] => closes.map((c,i) => {
   const o = i ? closes[i-1] + (i % 3 - 1) : first

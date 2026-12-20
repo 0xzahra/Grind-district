@@ -8,7 +8,8 @@ import { baseVoucher, signBaseVoucher } from './_certVoucher.js'
 import { baseContract, baseChainId, mintedOnBase } from './_certChain.js'
 import { easLive, easAttestationRequest } from './_certEas.js'
 import { issueCert, rowData } from './_certStore.js'
-import { checkTicket } from './_certExam.js'
+// The separate certificate exam gate is hidden (20 Dec 2026): finishing the course's lessons is enough to mint.
+// api/_certExam.ts and api/_certExamBank.ts stay in the repo so the exam can be brought back later.
 
 type Res = { status(n: number): { json(b: unknown): void } }
 type Body = Record<string, unknown> & { chain?: unknown; course?: unknown; certId?: unknown; to?: unknown; ticket?: unknown }
@@ -16,7 +17,8 @@ type Body = Record<string, unknown> & { chain?: unknown; course?: unknown; certI
 export async function certVoucher(body: Body, res: Res, db: SupabaseClient, userId: string, username: string, linkedEvm: () => Promise<string[]>) {
   const chain = body.chain == null || body.chain === '' || body.chain === 'base' ? 'base' : null
   const course = String(body.course ?? '')
-  if (course.startsWith('section-')) return res.status(400).json({error:'section credentials are verified off-chain'})
+  // Completed Campus section certificates (section-*) can be minted on Base too (20 Dec 2026). issueCert below still
+  // requires every required lesson of the section to be finished, and retired sections are refused.
   if (!chain) return res.status(400).json({ error: 'certificates are minted on Base only' })
   // The server certificate record (issued now if this is the first time) is what gets minted.
   const rec = await issueCert(db, userId, username, course, String(body.certId ?? ''), false)
@@ -32,7 +34,7 @@ export async function certVoucher(body: Body, res: Res, db: SupabaseClient, user
   if (!mine.includes(to.toLowerCase())) return res.status(403).json({ error: 'that wallet is not linked to your account' })
   const already = await mintedOnBase(c.data.u, course).catch(() => null)
   if (already) return res.status(200).json({ already, certId: c.id })
-  if (!checkTicket(username, course, body.ticket).ok) return res.status(403).json({ error: 'pass the short certificate exam first', exam: true })
+  // Exam pass ticket (body.ticket) no longer required: the synced save shows the course passed (checked by issueCert).
   const v = baseVoucher(to as `0x${string}`, c.id, c.data)
   const signature = await signBaseVoucher(key as `0x${string}`, baseChainId(), contract, v)
   // Optional EAS attestation alongside the NFT (off unless CERT_EAS=1 and the schema uid is set); same gate as the mint.

@@ -1,0 +1,148 @@
+/* Boutique only: paged catalogue and fitting room. */
+@layer wardrobe-wallet {
+  #sheet .bt-shop {
+    padding:0 12px max(16px,env(safe-area-inset-bottom))!important;
+    max-height:calc(100dvh - max(12px,env(safe-area-inset-top)))!important;
+    scroll-padding-top:64px;
+  }
+  #sheet .bt-shop .sheet-head { top:0!important; margin:0 -12px 10px!important; padding:6px 14px!important; min-height:0!important }
+  .bt-shop .sheet-head button { min-height:44px!important }
+  .bt-shop > .stack,.bt-clothes,.bt-browser,.bt-shelf { display:grid; grid-template-columns:minmax(0,1fr); gap:10px!important }
+  .bt-shop .boutique-tabs button,.bt-fit .tabs button,.bt-tabs button,.bt-pager button,.bt-item button {
+    min-height:44px!important; min-width:0!important; width:100%!important; font-size:13px!important;
+    margin:0!important; padding:5px 3px!important; border-radius:13px!important; text-align:center!important;
+  }
+  .bt-fit { display:grid; grid-template-columns:minmax(0,1fr); gap:5px 12px; align-items:center; padding:0 3px }
+  .bt-fit:has(.outfit-stage) { grid-template-columns:clamp(61px,18vw,82px) minmax(0,1fr) }
+  .bt-fit .outfit-stage { grid-area:1/1/4/2; margin:0!important; width:100%!important }
+  .bt-fit .outfit-preview { width:100%!important; height:auto!important; aspect-ratio:176/293!important; border-radius:13px!important; box-shadow:0 2px 5px #0213092e!important }
+  .bt-fit .bt-caption { margin:0!important; color:var(--city-ink)!important; font-size:15px!important; line-height:1.2; font-weight:750 }
+  .bt-fit .outfit-hint { margin:0!important; padding:0!important; color:var(--city-muted)!important; background:none; font-size:12px }
+  .bt-fit .tabs,.bt-tabs { display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px!important; margin:0!important }
+  .bt-tabs { grid-template-columns:repeat(3,minmax(0,1fr)); border-bottom:1px solid var(--city-stroke) }
+  .bt-tabs button {
+    color:var(--city-muted)!important; background:none!important; border:0!important;
+    border-bottom:3px solid transparent!important; border-radius:0!important; box-shadow:none!important; text-shadow:none!important;
+  }
+  .bt-tabs button[aria-pressed=true] { color:var(--city-accent)!important; border-color:var(--city-accent)!important }
+  .bt-pager { display:grid; grid-template-columns:minmax(0,1fr) 44px auto 44px; align-items:center; gap:8px }
+  .bt-pager.bt-single-page { grid-template-columns:minmax(0,1fr) }
+  .bt-pager [hidden] { display:none!important }
+  .bt-pager select {
+    font-family:inherit; font-size:13px!important; font-weight:650;
+    width:100%!important; min-width:0; min-height:44px; border:1px solid var(--city-stroke)!important; border-radius:12px!important;
+    padding:0 8px!important; background:var(--city-panel)!important; color:var(--city-ink)!important; text-overflow:ellipsis;
+  }
+  .bt-pager button { font-size:23px!important; line-height:1!important }
+  .bt-pager button:disabled { opacity:.46!important; cursor:default }
+  .bt-pager output { font-size:13px; font-weight:700; font-variant-numeric:tabular-nums; color:var(--city-muted) }
+  .bt-grid {
+    display:grid!important; grid-template-columns:repeat(5,minmax(0,1fr))!important;
+    align-items:stretch; gap:clamp(4px,1.2vw,7px)!important; margin:2px 0 0!important;
+  }
+  .bt-grid button.ward {
+    display:grid!important; grid-template-columns:minmax(0,1fr)!important; grid-template-rows:auto!important;
+    position:relative; padding:0!important; margin:0!important; min-height:44px!important; min-width:0!important;
+    width:100%!important; gap:0!important; border-radius:11px!important; overflow:hidden;
+    background:var(--city-key-face)!important; border:1px solid var(--city-stroke)!important;
+    box-shadow:0 2px 0 var(--gd-lip),0 3px 5px #00170e12!important;
+  }
+  .bt-grid .ward i {
+    display:grid; grid-row:1!important; place-items:center; width:100%!important; height:auto!important;
+    aspect-ratio:3/4!important; margin:0!important; border:none!important; border-radius:0!important; overflow:hidden;
+  }
+  .bt-grid .jewel .shop-pic { margin:0!important; border-radius:0!important }
+  .bt-grid .jewel .shop-pic:not(:has(img)) { display:grid; place-items:center; aspect-ratio:3/4; width:100%; background:#32413e!important }
+  .bt-grid .jewel .shop-pic:not(:has(img)) svg { width:70%!important; height:auto!important; opacity:1!important }
+  .bt-grid .ward:not(.photo) svg { width:65%; height:auto }
+  .bt-grid .ward small {
+    display:block!important; color:#fbe3ab!important; padding:3px 0!important; margin:0!important; text-align:center!important;
+    font-size:clamp(11px,3vw,13px)!important; line-height:1.2!important; letter-spacing:0!important;
+    background:#162820!important; text-shadow:none!important; opacity:1!important; font-variant-numeric:tabular-nums;
+  }
+  .bt-grid .ward.on { border-color:var(--city-accent)!important; box-shadow:0 0 0 1px var(--city-accent)!important }
+  .bt-grid .ward.on small { color:#092c18!important; background:#62eda6!important }
+  .bt-grid .ward.on:not(.lux) small { position:absolute; inset:auto 0 0; font-size:11px!important }
+  @media (max-width:560px) {
+    .bt-shop .bt-grid .ward i { aspect-ratio:4/5!important }
+    .bt-shop .bt-grid .ward small { font-size:10px!important; padding:2px 0!important }
+  }
+  .bt-extras > summary { font-weight:700; padding:12px 4px; cursor:pointer }
+  .bt-customise .tabs button { min-width:0!important; padding:8px!important; min-height:44px!important }
+  .bt-customise .swatches button,.bt-customise .skin-tones button { min-width:44px!important }
+  .bt-item[open] {
+    display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:auto; padding:20px;
+    width:min(340px,calc(100vw - 32px)); background:var(--city-bg); color:var(--city-ink);
+    border-radius:20px; border:1px solid var(--city-stroke); box-shadow:var(--city-elevation);
+  }
+  .bt-item::backdrop { background:#031710a8 }
+  .bt-item :is(strong,p,small) { grid-column:1/-1; margin:0!important; color:var(--city-ink)!important }
+  .bt-item strong { font-size:18px }
+  .bt-item button:last-child { background:var(--city-green-face)!important; box-shadow:var(--city-green-edge)!important; color:#092c18!important }
+  .bt-shop :is(button,select,summary):focus-visible { outline:2px solid var(--city-accent)!important; outline-offset:2px!important }
+  :is(.bt-grid,.bt-pager) button:enabled:active {
+    translate:0 var(--gd-key-travel)!important; transform:none!important; box-shadow:var(--gd-sink)!important;
+  }
+  @media (prefers-reduced-motion:reduce) {
+    .bt-grid .ward.photo i:not(:has(img)) { animation:none!important }
+  }
+}
+@layer wardrobe-wallet {
+  @media (min-width:821px) and (hover:hover) and (pointer:fine) {
+    #sheet:has(> .bt-shop) {
+      place-items:center!important;
+      padding:18px max(18px,env(safe-area-inset-right)) 18px max(18px,env(safe-area-inset-left))!important;
+      background:#03110dc2!important;
+    }
+    #sheet > .bt-shop {
+      --bt-pad:clamp(15px,2vw,24px);
+      align-self:center;
+      box-sizing:border-box;
+      width:min(1040px,calc(100vw - 48px))!important;
+      max-width:100%!important;
+      height:auto!important;
+      max-height:min(880px,calc(100dvh - 36px))!important;
+      padding:0 var(--bt-pad) 16px!important;
+      border-radius:22px!important;
+      overscroll-behavior:contain;
+      scrollbar-gutter:stable;
+    }
+    #sheet > .bt-shop .sheet-head {
+      top:0!important;
+      margin:0 calc(0px - var(--bt-pad)) 10px!important;
+      padding:7px var(--bt-pad)!important;
+      background:var(--city-bg)!important;
+    }
+    #sheet .bt-shop .bt-clothes:not([hidden]):has(.outfit-stage) {
+      display:grid!important;
+      grid-template-columns:clamp(164px,19vw,206px) minmax(0,1fr)!important;
+      align-items:start;
+      gap:clamp(12px,2vw,22px)!important;
+    }
+    .bt-shop .bt-fit:has(.outfit-stage) {
+      position:sticky;
+      top:66px;
+      align-self:start;
+      grid-template-columns:minmax(0,1fr);
+      gap:8px 0;
+      padding:10px;
+      border:1px solid var(--city-stroke);
+      border-radius:16px;
+      background:var(--city-panel);
+    }
+    .bt-shop .bt-fit .outfit-stage {
+      grid-area:auto;
+      justify-self:center;
+      width:min(100%,176px,25dvh)!important;
+    }
+    .bt-shop .bt-fit :is(.bt-caption,.outfit-hint) { text-align:center; justify-self:center; overflow-wrap:anywhere }
+    .bt-shop .bt-browser { min-width:0 }
+    .bt-shop .bt-clothes:has(.outfit-stage) > .bt-fit { grid-column:1!important; grid-row:1!important }
+    .bt-shop .bt-clothes:has(.outfit-stage) > .bt-browser { grid-column:2!important; grid-row:1!important; margin-top:0!important }
+    .bt-shop .bt-grid .ward i {
+      max-height:clamp(106px,18dvh,148px)!important;
+    }
+    .bt-shop .bt-grid .ward.photo:not(.jewel) i img { object-fit:contain }
+    .bt-shop .bt-item[open] { width:min(418px,calc(100vw - 40px)); }
+  }
+}

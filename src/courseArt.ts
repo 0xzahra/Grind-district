@@ -532,7 +532,7 @@ export function renderArt(a: ArtCard, cls: string): HTMLElement {
 }
 
 export function courseArt(id: SkillId, cls = 'lx-art'): HTMLElement {
-  const related: Partial<Record<SkillId, SkillId>> = { tradeFoundations: 'spot', tradeCandles: 'topDown', tradeLabRisk: 'risk', aiReview: 'building', aiEvidence: 'records', aiAgentReview: 'agents' }
+  const related: Partial<Record<SkillId, SkillId>> = { tradeFoundations: 'spot', tradeCandles: 'topDown', tradeAdvancedPatterns: 'topDown', tradeSmcStructure: 'topDown', tradeSmcZones: 'topDown', tradeLabRisk: 'risk', aiReview: 'building', aiEvidence: 'records', aiAgentReview: 'agents' }
   return renderArt(ART[id] ?? ART[related[id] ?? 'spot'] ?? ART.spot!, cls)
 }
 

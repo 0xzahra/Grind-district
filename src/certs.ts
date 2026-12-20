@@ -153,12 +153,8 @@ export async function openCertificate(course: SkillId, opts: { first?: boolean; 
       const retry = (await import('./certMint.ts')).pendingLesson(course)
       share.textContent = retry ? 'Retry syncing decisions' : 'Confirm earlier lesson for a link'
       share.title = r.error
-      share.onclick = async () => {
-        if (retry) return void fetchServer()
-        const passed = await import('./certMint.ts').then((m) => m.certExam(course)).catch(() => false)
-        share.onclick = onShare
-        if (passed) void fetchServer()
-      }
+      // Hidden (20 Dec 2026): the share link no longer asks for the separate certificate exam.
+      share.onclick = () => void fetchServer()
     } else {
       link = ''
       share.textContent = 'Retry share link'
