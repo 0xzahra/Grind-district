@@ -1,6 +1,7 @@
 import { VIBE_CHAPTERS } from './vibeCodingData.ts'
 import { marketing } from './marketing/course.ts'
 import { MORE_COURSES } from './coursesMore.ts'
+import { ACADEMY_COURSES } from './academyCourses.ts'
 import { WORLD_COURSES } from './worldCourses.ts'
 import { SKILL_ORDER, type Season, type SkillId } from './logic.ts'
 
@@ -29,7 +30,7 @@ const BASE_COURSES: Course[] = [
       'The bid is the highest price a buyer will pay. The ask, or offer, is the lowest price a seller will accept. The spread is ask minus bid. Crossing it is a cost before any fee. A tight spread usually means a deeper book. A wide spread means it costs more to get in or out, which is common when few people are quoting.',
       'The spot price is the price for that immediate trade. It moves as orders fill. A market order takes the quotes that are already there, so a large order in a thin book can fill at worse prices as it walks up the offers. That gap between the price you saw and the price you got is slippage. A limit order waits for your price or better, and it can also wait forever.',
       'Reading the trade screen: the chart is made of candles, each one a slice of time with its open, high, low and close. Green closed higher than it opened, red lower. Cash is what you can spend, Held is what you own, and Open P&L is your profit or loss if you sold right now at the market price, before fees.',
-      'Futures and perpetuals ("perps") are contracts on the price, not the coin. A future has an expiry date. A perp never expires; a small funding payment between buyers and sellers every few hours keeps its price near spot. Both use leverage: at 10x, a 10% move against you wipes out your margin. That is liquidation.',
+      'Futures and perpetuals ("perps") are contracts on the price, not the coin. A future has an expiry date. A perp never expires; a small funding payment between buyers and sellers every few hours keeps its price near spot. Contracts can use leverage. With simple 10× linear exposure, a 10% adverse move equals the starting margin before costs. In practice a venue can liquidate earlier under its maintenance margin, fee and price rules.',
       'On a DEX you set two more things. Slippage tolerance is the worst price move you will accept before the swap cancels itself. A priority fee is a tip to the network, paid on top of the normal fee, so your transaction is picked up sooner when the chain is busy. A bigger tip buys speed, not a better price.',
       'Market makers are traders and firms that quote a bid and an ask all day, earning the spread for keeping the book easy to trade. Arbitrage is buying where a coin is cheaper and selling where it is dearer at the same moment. Arbitrage traders are why the same coin costs almost the same on every exchange.',
       'On this street the book is practice coins and tokens. Owning the clip is not the same thing as being right about the next mark. Size it before you care about the story.',
@@ -760,7 +761,7 @@ const BEAR: Array<[string, string]> = [
   ['Homes stay open when prices fall.', 'Real life goes on in a down market. Pay your bills first, then save.'],
 ]
 
-export const COURSES: Course[] = [...BASE_COURSES, ...MORE_COURSES, ...WORLD_COURSES, marketing]
+export const COURSES: Course[] = [...BASE_COURSES, ...MORE_COURSES, ...WORLD_COURSES, ...ACADEMY_COURSES, marketing]
 
 export function courseById(id: SkillId): Course | undefined {
   return COURSES.find((course) => course.id === id)

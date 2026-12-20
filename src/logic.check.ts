@@ -1,3 +1,4 @@
+import { ACADEMY_COURSES } from './academyCourses.ts'
 import { beats, marketing, topics } from './marketing/course.ts'
 import { COURSES, everySkillHasCourse, grade, courseById } from './courses.ts'
 import {
@@ -36,7 +37,7 @@ check(everySkillHasCourse(), 'every skill needs one course')
 const spot = courseById('spot')
 check(!!spot, 'spot course exists')
 const regular = COURSES.filter(c => c.id !== 'marketing')
-check(regular.length === 50 && regular.every(c => c.paragraphs.length >= 4 && c.questions.length >= 3 && c.questions.length <= (/Boss$/.test(c.id) ? 8 : c.id === 'agents' ? 7 : 5)), 'core mission counts and bounded quiz sizes are preserved')
+check(regular.length - ACADEMY_COURSES.length === 50 && ACADEMY_COURSES.length === 6 && regular.every(c => c.paragraphs.length >= 4 && c.questions.length >= 3 && c.questions.length <= (/Boss$/.test(c.id) ? 8 : c.id === 'agents' ? 7 : 5)), 'core mission counts and bounded quiz sizes are preserved')
 check(topics.length === 7 && beats.length === 14 && marketing.questions.length === beats.length &&
   beats.every((b, i) => b.level === (i % 2 ? 'Intermediate' : 'Beginner') && b.labels.split('|').length === 3), 'marketing has two illustrated levels and one decision per clip')
 const responses = marketing.questions.map(q => q.answer)

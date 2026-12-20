@@ -47,12 +47,19 @@ export const SKILL_ORDER = [
   'marketCaps', 'flowRead', 'topDown', 'cycleRisk',
   // Added 3 Dec (World 5 deep dive): what quantum computers mean for wallets, after Cloudflare's post-quantum warnings.
   'quantumKeys',
+  'tradeFoundations', 'tradeCandles', 'tradeLabRisk', 'aiReview', 'aiEvidence', 'aiAgentReview',
   'marketing', // Optional life skill, outside the numbered Campus path.
 ] as const
 
 export type SkillId = (typeof SKILL_ORDER)[number]
 
 export const SKILL_META: Record<SkillId, { title: string; cv: string }> = {
+  tradeFoundations: { title: 'How markets and orders work', cv: 'Interprets order types, spreads and instrument risks' },
+  tradeCandles: { title: 'Read candles in context', cv: 'Reads OHLC and distinguishes confirmation from a failed move' },
+  tradeLabRisk: { title: 'Risk before a simulated trade', cv: 'Calculates planned risk, trading costs and basic expectancy' },
+  aiReview: { title: 'AI judgment: ranking and rating', cv: 'Uses a rubric to rank, rate and label consistently' },
+  aiEvidence: { title: 'AI judgment: evidence and summaries', cv: 'Checks claims against sources and writes faithful summaries' },
+  aiAgentReview: { title: 'AI judgment: review an agent', cv: 'Reviews tool results, permissions, and evidence across turns' },
   marketing: { title: 'Marketing & Selling', cv: 'Can position and share work clearly' },
   spot: { title: 'Spot trading', cv: 'Spot trading — owns the asset and reads the spread' },
   risk: { title: 'Risk sizing', cv: 'Risk sizing — decides the clip before the story gets loud' },
