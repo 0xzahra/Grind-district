@@ -73,15 +73,45 @@ export function mountStudioHud(stick: HTMLElement, routes: Routes) {
       t: Math.max(12, topEdge + 100), b: Math.max(topEdge + 100, dockEdge - h - 20),
     }
   }
+  // The original buttons keep their handlers and visibility. Only their anchors change.
+  const shortcuts = ['#cam-toggle', '#shot', '#ask-zahra', '#city-metas']
+    .map(selector => document.querySelector<HTMLElement>(selector))
+  const layoutShortcuts = (x: number, y: number, w: number, h: number, blockers: DOMRect[]) => {
+    // A 52px cell leaves room for the 44px buttons and the Mentor's caption.
+    const cell = 52, gap = 8, edge = 12
+    const topEdge = top.getBoundingClientRect().bottom + 8
+    const bottomEdge = dock.getBoundingClientRect().top - 6
+    const rowX = clamp(x + w / 2 - 2 * cell, edge, innerWidth - edge - 4 * cell)
+    const sideY = clamp(y + h / 2 - cell, topEdge, bottomEdge - 2 * cell)
+    const row = (top: number) => ({ left: rowX, top, columns: 4, rows: 1 })
+    const side = (left: number) => ({ left, top: sideY, columns: 2, rows: 2 })
+    const sideOrder = x + w / 2 > innerWidth / 2
+      ? [side(x - 2 * cell - gap), side(x + w + gap)]
+      : [side(x + w + gap), side(x - 2 * cell - gap)]
+    const choices = [row(y - cell - gap), ...sideOrder, row(y + h + 20)]
+    const fits = ({ left, top, columns, rows }: typeof choices[number]) =>
+      left >= edge && left + columns * cell <= innerWidth - edge &&
+      top >= topEdge && top + rows * cell <= bottomEdge
+    const layout = choices.find(c => fits(c) && blockers.every(b =>
+      c.left + c.columns * cell + 4 <= b.left || c.left - 4 >= b.right ||
+      c.top + c.rows * cell + 4 <= b.top || c.top - 4 >= b.bottom
+    )) ?? choices.find(fits)
+    document.body.classList.toggle('studio-shortcuts-attached', !!layout)
+    if (!layout) return
+    for (const [index, button] of shortcuts.entries()) {
+      button?.style.setProperty('--studio-shortcut-x', `${layout.left + index % layout.columns * cell + 4}px`)
+      button?.style.setProperty('--studio-shortcut-y', `${layout.top + Math.floor(index / layout.columns) * cell + 2}px`)
+    }
+  }
   const apply = () => {
     if (!point || !stick.offsetWidth || !dock.offsetHeight) return
     const { l, r, t, b, w, h } = bounds()
     const x = l + clamp(point.x, 0, 1) * (r - l)
     let y = t + clamp(point.y, 0, 1) * (b - t)
-    // Moving the stick must not cover the nearby buttons, even if the player drags straight onto them.
-    const buttons = [...document.querySelectorAll('#ask-zahra,#city-metas,#cam-toggle,#shot,#act,.studio-first-step')]
+    const blockers = [...document.querySelectorAll('#online-chip,#act,.studio-first-step')]
       .map(node => node.getBoundingClientRect())
-      .filter(box => box.width && box.height && x < box.right + 7 && x + w > box.left - 7)
+      .filter(box => box.width && box.height)
+    const buttons = blockers.filter(box => x < box.right + 7 && x + w > box.left - 7)
       .sort((a, b) => b.top - a.top)
     for (const box of buttons) {
       if (y < box.bottom + 7 && y + h + 20 > box.top) y = Math.max(t, box.top - h - 20)
@@ -89,6 +119,7 @@ export function mountStudioHud(stick: HTMLElement, routes: Routes) {
     stick.style.setProperty('--studio-stick-x', `${x}px`)
     stick.style.setProperty('--studio-stick-y', `${y}px`)
     stick.classList.add('studio-stick-custom')
+    layoutShortcuts(x, y, w, h, blockers)
   }
   let drag: { id: number; x: number; y: number; left: number; top: number; moved: boolean } | null = null
   let swallowClick = false
@@ -130,6 +161,7 @@ export function mountStudioHud(stick: HTMLElement, routes: Routes) {
     if (swallowClick) return
     point = null
     stick.classList.remove('studio-stick-custom')
+    document.body.classList.remove('studio-shortcuts-attached')
     try { localStorage.removeItem(POSITION) } catch { /* only in this view */ }
   })
   window.addEventListener('resize', apply, { passive: true })
