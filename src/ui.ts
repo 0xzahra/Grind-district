@@ -23,7 +23,7 @@ import { type MaskId } from './logic.ts'
 import { openCertificate, shareCv } from './certs.ts'
 import { renderCvPaper, printCv } from './cvPaper.ts'
 import { profileDisclosure, profileKey, profileNameplate } from './profileFolio.ts'
-import { lockReason, nextMission, worldOf, WORLDS, worldDone } from './worlds.ts'
+import { campusLockReason, nextMission, worldOf, WORLDS, worldDone } from './worlds.ts'
 // Signed-in players: the look saves to the account through the existing profile upsert (debounced).
 let lookTimer = 0
 const saveLookSoon = () => { clearTimeout(lookTimer); lookTimer = window.setTimeout(() => void publishProfile(), 1500) }
@@ -862,7 +862,7 @@ export function mountUi(
         close()
         openChartLab(() => open('learn'))
       }).catch(() => toast('Chart Lab could not open. Please try again.'))
-      body.replaceChildren(guide, renderLearnHome(showCourse, board, life, showChallenge, chartLab))
+      body.replaceChildren(guide, renderLearnHome(showCourse, board, life, showChallenge, chartLab, showList))
       body.append(advice())
     }
     const showCourse = (id: SkillId) => {
@@ -904,7 +904,7 @@ export function mountUi(
         }).catch(() => { loading.textContent = 'Could not load the clips. Check your connection and reopen the track.' })
         return
       }
-      const lock = lockReason(id)
+      const lock = campusLockReason(id)
       if (lock) { const w = worldOf(id); body.replaceChildren(stack(button('← Your topics', 'ghost', showList), courseVisual(id), para(lessonDisplayTitle(id), 'kicker'), para(`🔒 ${lock}.${w ? ` This mission is in ${w.title}.` : ''}`))); return }
       const save = getSave()
       const passed = save.skills[id]?.passed

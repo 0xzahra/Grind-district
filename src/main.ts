@@ -1,3 +1,4 @@
+import { startStudioLesson } from './studioWelcome.ts'
 import './cityStatsDashboard.css'
 import { cityMentor } from './cityMentor.ts'
 import { scamInboxReady } from './scamInboxPractice.ts'
@@ -4549,7 +4550,10 @@ const apiAgents = createRemoteAgents(scene)
         } else if (!guidedCity && tryFirstLesson && !linkedLesson) {
           try { sessionStorage.removeItem('gd.tryFirstLesson') } catch { /* private mode */ }
           firstOpened = Math.hypot(pos.x, pos.z + 40.4) < 5
-          window.dispatchEvent(new CustomEvent('gd:course', { detail: __STUDIO_TITLE__ ? 'internet' : nextMission() ?? 'internet' }))
+          startStudioLesson({
+            lesson: (id) => window.dispatchEvent(new CustomEvent('gd:course', { detail: id })),
+            browse: () => ui.open('learn'),
+          })
         } else if (!guidedCity && linkedLesson && /^[a-zA-Z0-9]{2,30}$/.test(linkedLesson)) {
           // Demo, guide and shared lesson links wait for this one successful 3D reveal.
           // The usual course route still handles locks, progress and the decision checks.

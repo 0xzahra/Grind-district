@@ -1,3 +1,4 @@
+import { startStudioLesson } from './studioWelcome.ts'
 import { GADGETS } from './lanes.ts'
 import { assetUrl } from './assets.ts'
 import { GALLERY_FOOT, SHOW_BUILDERS_HUB_BUILDING } from './galleryPlan.ts'
@@ -696,7 +697,11 @@ export async function startFlat(onReady: () => void): Promise<void> {
             // Title screen "Try the first lesson" on devices without WebGL.
             let tried = false
             try { tried = sessionStorage.getItem('gd.tryFirstLesson') === '1'; sessionStorage.removeItem('gd.tryFirstLesson') } catch { /* private mode */ }
-            if (tried) window.dispatchEvent(new CustomEvent('gd:course', { detail: 'internet' }))
+            if (tried) {
+              const lesson = (id: import('./logic.ts').SkillId) => window.dispatchEvent(new CustomEvent('gd:course', { detail: id }))
+              if (__STUDIO_TITLE__) startStudioLesson({ lesson, browse: () => ui.open('learn') })
+              else lesson('internet')
+            }
           }
         }
       }

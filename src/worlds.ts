@@ -3,6 +3,8 @@
 // to SKILL_ORDER. Rewards and unlocks are derived from passed courses (nothing new is stored in the save).
 // Everyone starts at World 1: the Homie/Normie placement is only a label now.
 import { getSave } from './state.ts'
+import { studioLearningPath } from './studioLearningPath.ts'
+import { lessonDisplayTitle } from './lessonDisplayTitle.ts'
 import { SKILL_ORDER, type SkillId } from './logic.ts'
 
 import { WORLDS, campusPath, type World } from './campusSections.ts'
@@ -53,9 +55,29 @@ export function lockReason(id: SkillId): string {
 }
 /** Play order: every World's missions, then its final check, then its extra missions. */
 export const WORLD_ORDER: SkillId[] = [...campusPath, WORLDS[6]!].flatMap((w) => [...w.missions, ...(w.boss ? [w.boss] : []), ...(w.extra?.missions ?? [])])
+// These routes affect Campus lesson access, never trading desks, cash, badges or certificate rules.
+const guidedMain = campusPath.flatMap(w => [...w.missions, ...(w.boss ? [w.boss] : [])])
+export function campusLockReason(id: SkillId): string {
+  const path = studioLearningPath()
+  if (path === 'browse' || passed(id)) return ''
+  if (path === 'guided') {
+    const world = worldOf(id)
+    if (world) {
+      const index = guidedMain.indexOf(id)
+      const earlier = index >= 0 ? guidedMain.slice(0, index)
+        : world.n === 7 ? [...WORLDS[0]!.missions, ...world.missions.slice(0, world.missions.indexOf(id))]
+        : guidedMain.slice(0, guidedMain.lastIndexOf(world.boss ?? world.missions.at(-1)!) + 1)
+      const first = earlier.find(previous => !passed(previous))
+      if (first) return 'Finish ' + lessonDisplayTitle(first) + ' first'
+      return ''
+    }
+  }
+  return lockReason(id)
+}
+
 /** Next mission on the main path (extras are optional and never block the next World). */
 export function nextMission(): SkillId | undefined {
   const main = campusPath.flatMap((w) => [...w.missions, ...(w.boss ? [w.boss] : [])])
-  return main.find((id) => !passed(id) && !lockReason(id)) ?? WORLD_ORDER.find((id) => !passed(id) && !lockReason(id))
+  return main.find((id) => !passed(id) && !campusLockReason(id)) ?? WORLD_ORDER.find((id) => !passed(id) && !campusLockReason(id))
 }
 export function badges(): string[] { return WORLDS.filter((w) => w.n < 6 && worldDone(w.n)).map((w) => w.badge || w.reward) }

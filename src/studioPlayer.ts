@@ -90,7 +90,7 @@ export function studio(f:Film,o:Options){
  // Reuse the actual media element across chapters and quiz breaks. Some
  // browsers grant unmuted playback to an element, not to the entire page.
  const mentorVideo=node('video','st-mentor-video')
- mentorVideo.controls=true;mentorVideo.playsInline=true;mentorVideo.preload='metadata'
+ mentorVideo.controls=true;mentorVideo.playsInline=true;mentorVideo.preload=studioStarter?'auto':'metadata'
  try{mentorVideo.muted=localStorage.getItem('gd.lessonVoice')==='off'||localStorage.getItem('gd.voices')==='off'}catch{/* storage can be blocked */}
  // One explicit fallback applies for the rest of a session; the original lessons never disappear.
  const params=new URLSearchParams(location.search)
@@ -317,7 +317,7 @@ export function studio(f:Film,o:Options){
   const {meter,guide}=top()
   const mentorSegment=showMentorFilm?(guided?internetMentorClip(i):plannedMoneyMentor?moneyMentorClip(i):plannedWebErasMentor?webErasMentorClip(i):plannedRedFlagsMentor?redFlagsMentorClip(i):plannedP2PMentor?p2pMentorClip(i):plannedScamsMentor?scamsMentorClip(i):plannedInboxIntro?scamsInboxIntro(i):plannedEarnWays?earnWaysMentorClip(i):plannedLayersMentor?layersMentorClip(i):plannedWalletMentor?walletMentorClip(i):plannedWeb2SkillMentor?web2SkillMentorClip(i):undefined):undefined
   if(mentorSegment){
-   const intro = opening&&at===0&&replay<0&&!shownOpening ? lessonOpening(opening) : undefined
+   const intro = !studioStarter&&opening&&at===0&&replay<0&&!shownOpening ? lessonOpening(opening) : undefined
    if(intro)shownOpening=true
    const wrap=node('div','st-mentor-video-pilot')
    const stage=node('div','st-mentor-video-stage')

@@ -1,3 +1,4 @@
+import { chooseStudioLearningPath, studioLearningPath } from './studioLearningPath.ts'
 import { loginState } from './luxury.ts'
 import { lessonDisplayTitle } from './lessonDisplayTitle.ts'
 import './campusHome.css'
@@ -10,7 +11,7 @@ import { SKILL_META, type SkillId } from './logic.ts'
 import { openSectionCertificate } from './sectionCertificate.ts'
 import { campusTopics, campusTopicLessons, sectionCredentials, missingSectionLessons } from './campusSections.ts'
 import { courseArt } from './courseArt.ts'
-import { PATH_LESSONS, worldOpen, lockReason, worldLockText, nextMission, badges, scamShield } from './worlds.ts'
+import { PATH_LESSONS, worldOpen, campusLockReason, worldLockText, nextMission, badges, scamShield } from './worlds.ts'
 import { EARNING_MAP, EARNING_WARNING } from './worldCourses.ts'
 
 /** World 5's browsable Earning Map: four groups, each branch expands to its list. */
@@ -32,7 +33,7 @@ function earningMap(onCourse: (id: SkillId) => void, link: HTMLElement): HTMLEle
     }
     const [id, task] = routes[g.group]!
     grp.append(h('p', '', task))
-    if (!lockReason(id)) {
+    if (!campusLockReason(id)) {
       const start = h('button','ghost', SKILL_META[id].title + ' →')
       start.onclick = () => onCourse(id)
       grp.append(start)
@@ -54,7 +55,7 @@ export function ring(frac: number, size = 44, label = ''): HTMLElement {
   return w
 }
 
-export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () => void, extra?: HTMLElement, onChallenge?: () => void, onChartLab?: () => void): HTMLElement {
+export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () => void, extra?: HTMLElement, onChallenge?: () => void, onChartLab?: () => void, refresh?: () => void): HTMLElement {
   const s = getSave()
   const root = h('div', 'lx')
   const passed = (id: SkillId) => Boolean(s.skills[id]?.passed)
@@ -71,7 +72,20 @@ export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () =>
   const done = onPath.filter(passed).length
   // Feature the next playable course once. The topic grid below still lists
   // every other course, including locked and completed ones.
-  const nextId = nextMission()
+  const mode = studioLearningPath()
+  const nextId = mode === 'browse' ? undefined : nextMission()
+  if (mode === 'browse') {
+    const refresher = h('button', 'lx-continue', 'Refresh the basics · What a blockchain is')
+    refresher.type = 'button'
+    refresher.onclick = () => onCourse('chainBlocks')
+    root.append(h('p', 'lx-sub', 'Browse Campus · Pick any lesson. Checks still count toward your CV.'), refresher)
+  }
+  if (mode && refresh) {
+    const switchPath = h('button', 'ghost', mode === 'browse' ? 'Switch to guided path' : 'Browse all lessons')
+    switchPath.type = 'button'
+    switchPath.onclick = () => { chooseStudioLearningPath(mode === 'browse' ? 'guided' : 'browse'); refresh() }
+    root.append(switchPath)
+  }
   const nextCourse = nextId ? COURSES.find((c) => c.id === nextId) : undefined
   if (nextCourse) {
     const card = h('button', 'lx-continue lx-feature')
@@ -131,7 +145,7 @@ export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () =>
   for (const w of campusTopics) {
     const ids = campusTopicLessons(w, true)
     const got = ids.filter(passed).length
-    const open = w.n === 6 || worldOpen(w.n)
+    const open = mode ? ids.some(id => !campusLockReason(id)) : w.n === 6 || worldOpen(w.n)
     // Each world folds under its header so Campus is not one long scroll: a finished world closes with a tick,
     // the world you are on opens, locked ones stay shut. Tap a header to open or close it.
     const done = ids.every(passed)
@@ -141,13 +155,13 @@ export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () =>
     const sum = h('summary', 'lx-unit-sum')
     const uh = h('div', 'lx-unit-h'); uh.append(ring(got / ids.length, 36, done ? '✓' : `${got}/${ids.length}`))
     const ut = h('div')
-    const detail = !open ? worldLockText(w.n) : w.summary
+    const detail = !open ? (mode === 'guided' ? campusLockReason(ids[0]!) : worldLockText(w.n)) : w.summary
     ut.append(h('b', '', w.title), h('small', 'lx-badge', detail))
     uh.append(ut, h('span', 'lx-chev')); sum.append(uh); unit.append(sum)
     const addCard = (id: SkillId, boss: boolean, target: HTMLElement) => {
       const c = COURSES.find((x) => x.id === id); if (!c) return
       if (id === nextCourse?.id) return
-      const ok = passed(id), lock = lockReason(id)
+      const ok = passed(id), lock = campusLockReason(id)
       const card = h('button', `lx-card${ok ? ' done' : ''}${lock ? ' locked' : ''}${boss ? ' boss' : ''}`)
       card.type = 'button'
       const body = h('div', 'lx-card-b')
@@ -163,8 +177,8 @@ export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () =>
     if (w.n === 6) unit.append(campusTradingReference(onCourse, onChartLab))
     for (const g of w.groups) {
       if (g.title) unit.append(h('h4', 'lx-sub lx-group-title', g.title + (g.note === 'optional' ? ' · optional' : '')))
-      if (g.note === 'trading' && !worldOpen(6)) unit.append(h('p', 'lx-group-note', worldLockText(6)))
-      if (g.note === 'shield' && !scamShield()) unit.append(h('p', 'lx-group-note', 'Earn the Scam Shield badge to unlock'))
+      if (g.note === 'trading' && mode !== 'browse' && !worldOpen(6)) unit.append(h('p', 'lx-group-note', worldLockText(6)))
+      if (g.note === 'shield' && mode !== 'browse' && !scamShield()) unit.append(h('p', 'lx-group-note', 'Earn the Scam Shield badge to unlock'))
       const grid = h('div', 'lx-grid')
       g.missions.forEach(id => addCard(id, false, grid))
       if (g.boss) addCard(g.boss, true, grid)

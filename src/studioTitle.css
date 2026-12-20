@@ -321,3 +321,6 @@ html body #menu.entry-on #entry.en-studio .en-actions #try-lesson[aria-busy='tru
   html body #menu.entry-on #entry.en-studio .en-actions #try-lesson[aria-busy='true']::before { animation: none; }
 }
 body.studio-hud-mounted #nav #cc-learn[hidden] { display: none!important; }
+
+/* Studio starts through Campus; retain the old city button for non-Studio builds. */
+html body #menu.entry-on #entry.en-studio #play[hidden] { display: none !important; }

@@ -123,7 +123,8 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
   }
   if (__STUDIO_TITLE__) {
     const options = root.querySelector('.en-options')
-    for (const selector of ['#play', '.en-demo', '.en-guest', '.en-session']) {
+    root.querySelector<HTMLButtonElement>('#play')!.hidden = true
+    for (const selector of ['.en-demo', '.en-guest', '.en-session']) {
       const item = root.querySelector(selector)
       if (item && options) options.append(item)
     }
