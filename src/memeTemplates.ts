@@ -1,12 +1,14 @@
 import './memeTemplates.css'
+import { cityMemes, makeCityMeme, type CityMeme } from './memeTemplateCollection.ts'
 
 const GAME = 'https://www.grinddistrict.app/'
-export const GD_MEMES = [
-  { id: 'one-lesson', title: 'One lesson', joke: 'You said “one lesson.” Anyway, meet my graduating class.', caption: 'One quick Campus lesson, I said. Now I’m in the class photo.' },
-  { id: 'paper-hands', title: 'Emotional support candle', joke: '“I don’t get attached to a trade.” Me, replaying the same candle for emotional closure.', caption: 'Bar Replay is cheaper than texting the trade back.' },
-  { id: 'touch-grass', title: 'Touch grass', joke: '“Close the chart. Go touch grass.” Me: closes Chart Lab, takes one lap around the plaza.', caption: 'Technically, I did go outside.' },
-  { id: 'urgent-dm', title: 'The urgent DM', joke: '“Quick, verify your wallet.” Me, after one Campus lesson: Quick, verify this block button.', caption: 'First Campus lesson paid for itself. It was free, but still.' },
-] as const
+const ORIGINAL: CityMeme[] = [
+  { id: 'one-lesson', category: 'Campus', title: 'One lesson', joke: 'You said “one lesson.” Anyway, meet my graduating class.', caption: 'One quick Campus lesson, I said. Now I’m in the class photo.' },
+  { id: 'paper-hands', category: 'Chart Lab', title: 'Emotional support candle', joke: '“I don’t get attached to a trade.” Me, replaying the same candle for emotional closure.', caption: 'Bar Replay is cheaper than texting the trade back.' },
+  { id: 'touch-grass', category: 'City Life', title: 'Touch grass', joke: '“Close the chart. Go touch grass.” Me: closes Chart Lab, takes one lap around the plaza.', caption: 'Technically, I did go outside.' },
+  { id: 'urgent-dm', category: 'Wallet Safety', title: 'The urgent DM', joke: '“Quick, verify your wallet.” Me, after one Campus lesson: Quick, verify this block button.', caption: 'First Campus lesson paid for itself. It was free, but still.' },
+]
+export const GD_MEMES: readonly CityMeme[] = [...ORIGINAL, ...cityMemes]
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') {
   const node = document.createElement(tag)
@@ -22,24 +24,39 @@ const saveLink = (id: string) => {
   a.download = 'grind-district-' + id + '.jpg'
   return a
 }
-export function memeTemplates(): HTMLElement {
+export function memeTemplates(standalone = false): HTMLElement {
   const host = el('section', 'gd-meme-kit')
   const toggle = el('details')
   const summary = el('summary', '', 'Share a Grind District meme')
   const content = el('div', 'gd-meme-body')
   const gallery = el('div', 'gd-meme-grid')
+  const filter = el('select', 'gd-meme-filter'); filter.setAttribute('aria-label', 'Filter templates by topic')
+  for (const name of ['All topics', 'Campus', 'Chart Lab', 'Wallet Safety', 'City Life']) {
+    const option = el('option', '', name); option.value = name === 'All topics' ? '' : name; filter.append(option)
+  }
+  const count = el('span', 'gd-meme-count'); count.setAttribute('role', 'status')
+  const filters = el('div', 'gd-meme-tools'); filters.append(filter, count)
+  const cards: { tag: string; node: HTMLElement }[] = []
+  const applyFilter = () => {
+    const category = filter.value
+    let shown = 0
+    cards.forEach(({ tag, node }) => { node.hidden = !!category && category !== tag; if (!node.hidden) shown++ })
+    count.textContent = shown + ' templates'
+  }
+  filter.onchange = applyFilter
   toggle.append(summary, content)
-  host.append(toggle)
-  content.append(el('p', 'gd-meme-note', 'Pick a ready-made card and share it with its caption. No editor needed.'), gallery)
+  if (standalone) { host.classList.add('gd-meme-standalone'); host.append(content) }
+  else host.append(toggle)
+  content.append(el('p', 'gd-meme-note', 'Pick a ready-made card and share it with its caption. No editor needed.'), filters, gallery)
   let built = false
   const fill = () => {
-    if (!toggle.open || built) return
+    if ((!standalone && !toggle.open) || built) return
     built = true
     for (const meme of GD_MEMES) {
       const item = el('article', 'gd-meme-tile')
       const img = el('img')
       img.alt = meme.joke
-      img.src = pic(meme.id)
+      if (!meme.frames) img.src = pic(meme.id)
       img.width = 1080
       img.height = 1350
       img.loading = 'lazy'
@@ -57,15 +74,42 @@ export function memeTemplates(): HTMLElement {
       const copy = el('button', 'gd-meme-link', 'Copy caption')
       copy.type = 'button'
       const loadImage = async () => {
+        if (meme.frames) return new File([await makeCityMeme(meme)], 'grind-district-' + meme.id + '.jpg', { type: 'image/jpeg' })
         const response = await fetch(pic(meme.id))
         if (!response.ok || response.headers.get('content-type')?.split(';')[0] !== 'image/jpeg') throw new Error('Image unavailable')
         return new File([await response.blob()], 'grind-district-' + meme.id + '.jpg', { type: 'image/jpeg' })
       }
-      let file: File | undefined
-      if (!share.hidden) loadImage().then(f => { file = f }).catch(() => {})
+      let file: File | undefined, request: Promise<File> | undefined
+      const prepare = () => {
+        if (file) return Promise.resolve(file)
+        return request ??= loadImage().then(f => { file = f; return f }).catch(error => { request = undefined; throw error })
+      }
+      const preview = async () => {
+        try {
+          const picture = await prepare()
+          if (!meme.frames) return
+          const url = URL.createObjectURL(picture)
+          img.addEventListener('load', () => URL.revokeObjectURL(url), { once: true })
+          img.addEventListener('error', () => URL.revokeObjectURL(url), { once: true })
+          img.src = url
+        } catch { status.textContent = 'Image could not load. Try Download to retry.' }
+      }
+      if (meme.frames || !share.hidden) {
+        if (typeof IntersectionObserver === 'function') {
+          const observer = new IntersectionObserver(results => {
+            if (results.some(r => r.isIntersecting)) { observer.disconnect(); void preview() }
+          }, { rootMargin: '200px' })
+          observer.observe(item)
+        } else void preview()
+      }
       share.onclick = async () => {
         manualCopy.hidden = true
-        if (!file) { status.textContent = 'Picture is still loading. Try again, or use Download and Copy caption.'; return }
+        if (!file) {
+          status.textContent = 'Preparing picture…'
+          try { await prepare(); status.textContent = 'Ready. Tap Share meme again.' }
+          catch { status.textContent = 'Use Download to retry or copy the caption.' }
+          return
+        }
         const data = { title: meme.title + ' · Grind District', text: shareCaption(meme.caption), files: [file] }
         try {
           if (!navigator.canShare(data)) { status.textContent = 'Use Download and Copy caption to post the meme from this browser.'; return }
@@ -82,11 +126,27 @@ export function memeTemplates(): HTMLElement {
         try { await navigator.clipboard.writeText(text); status.textContent = 'Caption copied for ' + meme.title + '.' }
         catch { manualCopy.value = text; manualCopy.hidden = false; manualCopy.focus(); manualCopy.select(); status.textContent = 'Caption ready to copy below.' }
       }
-      actions.append(share, saveLink(meme.id), copy)
-      item.append(img, el('strong', '', meme.title), el('p', '', meme.caption), actions, status, manualCopy)
-      gallery.append(item)
+      const save = meme.frames ? el('button', 'gd-meme-link', 'Download') : saveLink(meme.id)
+      if (save instanceof HTMLButtonElement) {
+        save.type = 'button'
+        save.onclick = async () => {
+          save.disabled = true
+          try {
+            const f = await prepare(), url = URL.createObjectURL(f)
+            const a = el('a'); a.href = url; a.download = f.name; document.body.append(a); a.click(); a.remove()
+            window.setTimeout(() => URL.revokeObjectURL(url), 60_000)
+            status.textContent = 'Download started.'
+          } catch { status.textContent = 'Could not make the image. Try again.' }
+          finally { save.disabled = false }
+        }
+      }
+      actions.append(share, save, copy)
+      item.append(img, el('span', 'gd-meme-category', meme.category), el('strong', '', meme.title), el('p', '', meme.caption), actions, status, manualCopy)
+      gallery.append(item); cards.push({ tag: meme.category, node: item })
     }
+    applyFilter()
   }
-  toggle.addEventListener('toggle', fill)
+  if (standalone) fill()
+  else toggle.addEventListener('toggle', fill)
   return host
 }

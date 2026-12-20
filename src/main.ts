@@ -1592,8 +1592,8 @@ const apiAgents = createRemoteAgents(scene)
       sheetBody.scrollTop = 0
       sheetTitle.tabIndex = -1
       sheetTitle.focus({preventScroll:true})
-      void import('./memeHistory.ts').then(({memeHistoryLibrary}) => {
-        if (!ccSheet.hidden && sheetTitle.textContent === 'Memes') sheetBody.replaceChildren(memeHistoryLibrary())
+      void import('./memeHistory.ts').then(({memeCollection}) => {
+        if (!ccSheet.hidden && sheetTitle.textContent === 'Memes') sheetBody.replaceChildren(memeCollection(() => follow('place:Influencer row')))
       }).catch(() => {
         if (!ccSheet.hidden && sheetTitle.textContent === 'Memes') sheetBody.replaceChildren(el('p', 'Could not open meme history. Go back and try again.'))
       })

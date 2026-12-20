@@ -1,4 +1,4 @@
-/** Original text and fixed research sources for the game's five listed meme assets. */
+/** Original text and fixed research sources for the game's meme library. */
 type HistorySource = { readonly label: string; readonly url: string }
 export type MemeHistory = {
   readonly id: string
@@ -8,9 +8,9 @@ export type MemeHistory = {
   readonly hook: string
   readonly cultureDate: string
   readonly culture: string
-  readonly tokenDate: string
-  readonly network: string
-  readonly token: string
+  readonly tokenDate?: string
+  readonly network?: string
+  readonly token?: string
   readonly collectible?: string
   readonly practical: string
   readonly sources: readonly HistorySource[]
@@ -73,14 +73,36 @@ const STORIES: readonly MemeHistory[] = [
   },
 ]
 
-export const memeHistories: readonly MemeHistory[] = STORIES
-export const memeHistoryFor = (id: string): MemeHistory | undefined => STORIES.find((story) => story.id === id)
+const EXTRA_TOKENS: readonly MemeHistory[] = [
+  {"id":"popcat","symbol":"POPCAT","name":"Popcat","hook":"The click came before the coin","color":"#abdcf7","cultureDate":"2020 · Video remix","culture":"People turned images of a cat named Oatmeal into an open-mouth and closed-mouth reaction. A clicker game later let players pop the cat as many times as they wanted.","tokenDate":"2023 · Token launch","network":"Solana · SPL token","token":"POPCAT is a later Solana token based on the meme’s name and look. The original clicker and token are different projects.","practical":"A game score is not a token balance.","sources":[{"label":"Know Your Meme · Popcat","url":"https://knowyourmeme.com/memes/pop-cat/"},{"label":"Kraken · Asset statement","url":"https://assets-cms.kraken.com/files/51n36hrp/facade/cd95498a13cc9e1982f4f7437b8912157641cf20.pdf#page=1"}]},
+  {"id":"pengu","symbol":"PENGU","name":"Pudgy Penguins","hook":"Penguins across three formats","color":"#fadc94","cultureDate":"2021 · NFT characters","culture":"Pudgy Penguins started as a collection of illustrated penguin characters. GIFs and reaction posts helped the characters travel beyond the original collection.","tokenDate":"2024 · Token launch","network":"Solana · SPL token","token":"PENGU is a separate token from the original Pudgy Penguins NFTs. Owning a token does not give you an original NFT.","practical":"Check whether you are looking at a toy, an NFT, or a fungible token.","sources":[{"label":"Know Your Meme · Pudgy Penguins","url":"https://knowyourmeme.com/memes/subcultures/pudgy-penguins-pengu"},{"label":"Pudgy Penguins · PENGU overview","url":"https://huddle.pudgypenguins.com/pengu"}],"collectible":"Pudgy Toys are physical merchandise featuring the characters. The toy is not the token or an original NFT."},
+  {"id":"mog","symbol":"MOG","name":"Mog Coin","hook":"From slang to a token name","color":"#adedd4","cultureDate":"2010s · Internet slang","culture":"Online communities used mogging for outdoing or overshadowing someone, often by comparing appearance. The word later spread outside those communities.","tokenDate":"2023 · Token launch","network":"Ethereum · ERC-20 token","token":"Mog Coin launched as an Ethereum token and uses the slang as part of its identity. The token did not invent the word.","practical":"A slang term spreading online says nothing about how a token works.","sources":[{"label":"Know Your Meme · Mog Coin","url":"https://knowyourmeme.com/memes/mogging"},{"label":"Mog Coin · Project white paper","url":"https://mogcoin.xyz/wp-content/uploads/2025/08/Mog-Coin-Whitepaper.pdf#page=1"}]},
+  {"id":"bome","symbol":"BOME","name":"Book of Meme","hook":"A project built around archiving memes","color":"#d6bafa","cultureDate":"Internet culture · Memes as an archive","culture":"Meme art gets reposted and remixed until its credits or earliest version can become hard to trace. The project draws on that wider culture rather than one original meme photograph.","tokenDate":"2024 · Token launch","network":"Solana · SPL token","token":"Book of Meme is a Solana token tied to Darkfarms’ meme-preservation project. The token and the archive concept are separate from the rights to individual works.","practical":"Buying a token does not buy copyright in an image.","sources":[{"label":"Know Your Meme · Book of Meme","url":"https://knowyourmeme.com/memes/subcultures/meme-coins"},{"label":"Book of Meme · Project site","url":"https://bookofmeme.net/"}]},
+]
+
+const CLASSICS: readonly MemeHistory[] = [
+  {"id":"this-is-fine","symbol":"Classic","name":"This Is Fine","hook":"An internet original","color":"#abdcf7","cultureDate":"2013 · Webcomic","culture":"K. C. Green drew a dog calmly sitting in a room on fire for his comic Gunshow. The first panels became a reaction for acting as if an obviously bad situation is under control.","practical":"The mismatch between the image and the reaction is the joke.","sources":[{"label":"Know Your Meme · This Is Fine","url":"https://knowyourmeme.com/memes/this-is-fine"}]},
+  {"id":"two-buttons","symbol":"Classic","name":"Two Buttons","hook":"An internet original","color":"#fadc94","cultureDate":"2014 · Webcomic","culture":"Jake Clark drew a sweating character stuck choosing between two buttons. Later edits relabelled the buttons to turn everyday contradictions into miniature dilemmas.","practical":"It works best when both choices are genuinely tempting.","sources":[{"label":"Know Your Meme · Two Buttons","url":"https://knowyourmeme.com/memes/daily-struggle-two-buttons"}]},
+  {"id":"distracted-boyfriend","symbol":"Classic","name":"Distracted Boyfriend","hook":"An internet original","color":"#adedd4","cultureDate":"2015 · Stock photo","culture":"Antonio Guillem photographed a man looking back at a passerby while his partner notices. Meme versions turn each person into a label for an old priority, a new distraction, and the person caught between them.","practical":"Object labels can change a photo’s whole story.","sources":[{"label":"Know Your Meme · Distracted Boyfriend","url":"https://knowyourmeme.com/memes/distracted-boyfriend"}]},
+  {"id":"drakeposting","symbol":"Classic","name":"Drakeposting","hook":"An internet original","color":"#d6bafa","cultureDate":"2015 · Music video","culture":"Two gestures from Drake’s Hotline Bling video became a reaction pair: one waves an option away, and the other approves its replacement.","practical":"The layout can be remade with different characters and original images.","sources":[{"label":"Know Your Meme · Drakeposting","url":"https://knowyourmeme.com/memes/drakeposting"}]},
+  {"id":"nyan-cat","symbol":"Classic","name":"Nyan Cat","hook":"An internet original","color":"#abdcf7","cultureDate":"2011 · Animation remix","culture":"Chris Torres drew a pixel cat with a pastry body and a rainbow trail. It became widely known through a video that looped the animation with a Japanese Vocaloid song cover.","practical":"A single internet classic can have separate image and music credits.","sources":[{"label":"Know Your Meme · Nyan Cat","url":"https://knowyourmeme.com/sensitive/memes/nyan-cat"}]},
+  {"id":"bongo-cat","symbol":"Classic","name":"Bongo Cat","hook":"An internet original","color":"#fadc94","cultureDate":"2018 · Animation remix","culture":"A small animated cat tapping its paws was remixed with bongos and then other instruments. New versions kept the tapping cat but changed the music or instrument.","practical":"Changing the sound can turn the same animation into a different joke.","sources":[{"label":"Know Your Meme · Bongo Cat","url":"https://knowyourmeme.com/memes/bongo-cat"}]},
+  {"id":"pigeon","symbol":"Classic","name":"Is This a Pigeon?","hook":"An internet original","color":"#adedd4","cultureDate":"1990s · Anime scene","culture":"A character in The Brave Fighter of Sun Fighbird mistakes a butterfly for a pigeon. A still from the scene later became a template for confidently labelling something incorrectly.","practical":"The humour comes from the confident wrong answer.","sources":[{"label":"Know Your Meme · Is This a Pigeon?","url":"https://knowyourmeme.com/memes/is-this-a-pigeon/"}]},
+  {"id":"surprised-pikachu","symbol":"Classic","name":"Surprised Pikachu","hook":"An internet original","color":"#d6bafa","cultureDate":"2018 · Reaction image","culture":"A still of Pikachu with its mouth open spread as a reaction to a consequence that should have been obvious.","practical":"The reaction is funnier when the setup practically gives away the outcome.","sources":[{"label":"Know Your Meme · Surprised Pikachu","url":"https://knowyourmeme.com/memes/surprised-pikachu"}]},
+  {"id":"yelling-cat","symbol":"Classic","name":"Woman Yelling at a Cat","hook":"An internet original","color":"#abdcf7","cultureDate":"2019 · Two-image remix","culture":"An image of Taylor Armstrong from The Real Housewives of Beverly Hills was paired with an unrelated photo of Smudge the cat at a dinner table. The two sides became an argument-and-reaction format.","practical":"These pictures came from two unrelated moments.","sources":[{"label":"Know Your Meme · Woman Yelling at a Cat","url":"https://knowyourmeme.com/sensitive/memes/woman-yelling-at-a-cat"}]},
+  {"id":"disaster-girl","symbol":"Classic","name":"Disaster Girl","hook":"An internet original","color":"#fadc94","cultureDate":"2005 · Photo","culture":"Dave Roth photographed his daughter Zoë looking toward the camera while firefighters carried out a training fire behind her. Later edits put her expression in front of unrelated disasters.","practical":"The photo’s real context differs from the story implied by the meme.","sources":[{"label":"Know Your Meme · Disaster Girl","url":"https://knowyourmeme.com/memes/disaster-girl"}]},
+  {"id":"side-eye-chloe","symbol":"Classic","name":"Side Eyeing Chloe","hook":"An internet original","color":"#adedd4","cultureDate":"2013 · Video reaction","culture":"Chloe’s puzzled expression in a family video about a surprise Disneyland trip became a reaction image for scepticism and awkward moments.","practical":"A short reaction can take on a completely different meaning outside its video.","sources":[{"label":"Know Your Meme · Side Eyeing Chloe","url":"https://knowyourmeme.com/memes/side-eyeing-chloe"}]},
+  {"id":"epic-handshake","symbol":"Classic","name":"Epic Handshake","hook":"An internet original","color":"#d6bafa","cultureDate":"1987 · Film scene","culture":"A greeting between Dutch and Dillon in the film Predator became a format for labelling two unlikely groups and the one thing they agree on.","practical":"The centre label is the unexpected thing they have in common.","sources":[{"label":"Know Your Meme · Epic Handshake","url":"https://knowyourmeme.com/sensitive/memes/epic-handshake"}]},
+]
+
+export const memeHistories: readonly MemeHistory[] = [...STORIES, ...EXTRA_TOKENS, ...CLASSICS]
+export const memeHistoryFor = (id: string): MemeHistory | undefined => memeHistories.find((story) => story.id === id)
 
 export function memeHistoryCaption(story: MemeHistory): string {
   return [
-    `${story.name} (${story.symbol}) · Meme history`,
+    `${story.name}${story.token ? ` (${story.symbol})` : ''} · Meme history`,
     `Internet culture — ${story.culture}`,
-    `On-chain asset — ${story.token}`,
+    ...(story.token ? [`On-chain asset — ${story.token}`] : []),
     ...(story.collectible ? [`Physical collectible — ${story.collectible}`] : []),
     `What to remember — ${story.practical}`,
     'Education only. In-game trading uses play money.',

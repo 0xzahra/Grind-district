@@ -36,15 +36,15 @@ export async function memeHistoryArt(story: MemeHistory): Promise<HTMLCanvasElem
   if (logo) g.drawImage(logo, X, 43, 117, 117 * logo.height / logo.width)
   else write(g, 'GRIND DISTRICT', X, 94, 232, 25, 850, '#89eeb9')
   g.textAlign = 'right'; write(g, 'MEME HISTORY', W - X, 83, 268, 26, 800, '#a9d4bf'); g.textAlign = 'left'
-  write(g, story.symbol, X, 248, BODY_W, 131, 900, story.color)
+  write(g, story.token ? story.symbol : 'CLASSIC', X, 248, BODY_W, 131, 900, story.color)
   write(g, story.name, X, 318, BODY_W, 52, 840, '#fffaf0')
   write(g, story.hook, X, 370, BODY_W, 33, 600, '#d8eae0')
   g.fillStyle = story.color; g.fillRect(0, 402, W, 4)
 
   const blocks: [string, string, string][] = [
     ['01  THE INTERNET MEME', story.cultureDate, story.culture],
-    ['02  THE ON-CHAIN ASSET', `${story.tokenDate}  /  ${story.network}`, story.token],
   ]
+  if (story.token) blocks.push(['02  THE ON-CHAIN ASSET', `${story.tokenDate}  /  ${story.network}`, story.token])
   if (story.collectible) blocks.push(['03  THE PHYSICAL COLLECTIBLE', 'Separate from the coin', story.collectible])
   let y = 472
   for (const [tag, context, descriptive] of blocks) {
@@ -54,7 +54,7 @@ export async function memeHistoryArt(story: MemeHistory): Promise<HTMLCanvasElem
     rule(g, y - 32, '#cad8cd')
   }
 
-  const tip = Math.max(y, story.collectible ? 1045 : 981)
+  const tip = Math.max(y, story.collectible ? 1045 : story.token ? 981 : 811)
   write(g, 'WHAT TO REMEMBER', X, tip, BODY_W, 23, 850, '#236347')
   paragraph(g, story.practical, X, tip + 37, BODY_W, 26, 32, '#152f25')
 

@@ -1700,6 +1700,7 @@
       "body": "Open Menu → Memes for DOGE, SHIB, PEPE, WIF and BONK. Compare the original internet meme with the coin story and share an illustrated card.",
       "go": "tool:memes",
       "push": false
-    }
-  ]
+    },
+  {"id":"u1220-meme-collection","title":"More memes to read and share","body":"Search the bigger meme library from Menu → Memes, or switch to Templates to preview and share 24 city memes. Templates are also under Post a bounty.","go":"tool:memes","push":false}
+]
 }

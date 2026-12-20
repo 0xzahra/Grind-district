@@ -15,3 +15,9 @@
 .gd-meme-kit [hidden]{display:none!important}
 .gd-meme-kit .gd-meme-manual{width:100%;margin-top:.5rem}
 .td-quest>.gd-meme-kit{grid-column:1/-1;box-sizing:border-box}
+.gd-meme-kit .gd-meme-tools{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .75rem;margin-bottom:.75rem}
+.gd-meme-kit .gd-meme-filter{box-sizing:border-box;min-height:44px;max-width:100%;border:1px solid #83a28b;border-radius:10px;background:#fffdf4;color:#14362a;padding:.4rem .65rem;font:inherit}
+.gd-meme-kit .gd-meme-count{font-size:.82rem}
+.gd-meme-tile .gd-meme-category{font-size:.69rem;line-height:1.25;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
+.gd-meme-kit.gd-meme-standalone{border:0;overflow:visible}
+.gd-meme-standalone .gd-meme-body{padding:0}

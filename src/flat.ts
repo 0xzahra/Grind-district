@@ -304,8 +304,8 @@ export async function startFlat(onReady: () => void): Promise<void> {
     ccSheet.hidden = false
     document.body.classList.add('cc-sheet-on')
     sheetTitle.focus({preventScroll:true})
-    void import('./memeHistory.ts').then(({memeHistoryLibrary}) => {
-      if (!ccSheet.hidden && sheetTitle.textContent === 'Memes') sheetBody.replaceChildren(memeHistoryLibrary())
+    void import('./memeHistory.ts').then(({memeCollection}) => {
+      if (!ccSheet.hidden && sheetTitle.textContent === 'Memes') sheetBody.replaceChildren(memeCollection(() => { closeCareer(); travelFlat('Influencer row', true) }))
     }).catch(() => {
       if (!ccSheet.hidden && sheetTitle.textContent === 'Memes') sheetBody.textContent = 'Could not open meme history. Go back and try again.'
     })

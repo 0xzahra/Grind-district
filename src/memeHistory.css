@@ -25,3 +25,13 @@
 .mh-library .mh-intro{margin:0 0 4px;color:var(--city-ink,#173328);font-size:.9rem;line-height:1.4}
 .mh-library .mh-panel{margin:0;border-radius:11px}
 .mh-library .mh-kym{color:#145a3b;text-decoration:underline;text-underline-offset:3px;justify-self:start}
+.mh-library .mh-filter{box-sizing:border-box;width:100%;min-height:44px;border:1px solid #83a28b;border-radius:10px;background:#fffdf4;color:#14362a;padding:.5rem .7rem;font:inherit;}
+.mh-library .mh-results{margin:.25rem 0 .55rem;font-size:.78rem;opacity:.85}
+.mh-library .mh-group-heading{margin:.85rem 0 .4rem;font-size:.93rem;letter-spacing:.055em;text-transform:uppercase}
+.mh-library [hidden]{display:none!important}
+.mh-collection [hidden]{display:none!important}
+.mh-switcher{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;margin-bottom:.65rem}
+.mh-switcher button,.mh-optional button{min-height:44px;border:1px solid #8ba192;padding:.4rem .6rem;border-radius:.6rem;font:inherit;font-weight:750;color:#15382a;background:#fffdf3;cursor:pointer}
+.mh-switcher button[aria-pressed=true]{color:#08251a;background:#06ed79;border-color:#06ed79}
+.mh-optional{margin:.4rem 0 .6rem;display:flex;align-items:center;flex-wrap:wrap;gap:.35rem .65rem}
+.mh-optional p{margin:0;font-size:.8rem}

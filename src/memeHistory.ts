@@ -1,5 +1,6 @@
 import { memeHistoryCaption, memeHistoryFor, memeHistories } from './memeHistoryData.ts'
 import './memeHistory.css'
+import { memeTemplates } from './memeTemplates.ts'
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') => {
   const node = document.createElement(tag); if (cls) node.className = cls; if (text) node.textContent = text; return node
@@ -18,8 +19,8 @@ export function memeHistoryPanel(id: string): HTMLElement | undefined {
     item.append(el('h4', '', label), el('p', 'mh-era-detail', detail), el('p', 'mh-para', text)); return item
   }
   body.append(el('h3', 'mh-heading', story.hook),
-    section('The internet meme', story.cultureDate, story.culture),
-    section('The on-chain asset', `${story.tokenDate} · ${story.network}`, story.token))
+    section('The internet meme', story.cultureDate, story.culture))
+  if (story.token) body.append(section('The on-chain asset', `${story.tokenDate} · ${story.network}`, story.token))
   if (story.collectible) body.append(section('The physical collectible', 'Separate from the coin', story.collectible))
   const practical = el('p', 'mh-takeaway'); practical.append(el('strong', '', 'What to remember: '), document.createTextNode(story.practical))
   body.append(practical)
@@ -45,8 +46,8 @@ export function memeHistoryPanel(id: string): HTMLElement | undefined {
         a.hidden = true; document.body.append(a); a.click(); a.remove(); window.setTimeout(() => URL.revokeObjectURL(href), 60_000)
         say('Download started.')
       } else {
-        await tools.sharePicture({ canvas, name: `grind-district-meme-history-${story.id}`, heading: `${story.symbol} meme history`,
-          text: `${story.name}: ${story.hook.toLowerCase()}. Internet culture and its on-chain history, with Grind District.`,
+        await tools.sharePicture({ canvas, name: `grind-district-meme-history-${story.id}`, heading: `${story.name} · Meme history`,
+          text: `${story.name}: ${story.hook.toLowerCase()}. ${story.token ? 'Internet culture and its on-chain history' : 'The story behind an internet classic'}, with Grind District.`,
           caption: memeHistoryCaption(story), url: tools.SITE, statsTheme: tools.statsShareTheme(), returnFocus: share, toast: say })
         if (status.textContent === 'Preparing the history card…') say('')
       }
@@ -62,6 +63,14 @@ export function memeHistoryPanel(id: string): HTMLElement | undefined {
 export function memeHistoryLibrary(): HTMLElement {
   const node = el('section', 'mh-library')
   node.append(el('p', 'mh-intro', 'The joke came first. Explore the internet originals, how the coins followed, and the collectibles they inspired.'))
+  const field = el('input', 'mh-filter'); field.type = 'search'; field.placeholder = 'Search memes or coins'; field.setAttribute('aria-label', 'Search memes or coins')
+  const count = el('p', 'mh-results'); count.setAttribute('role', 'status')
+  node.append(field, count)
+  const groups = [el('section', 'mh-group'), el('section', 'mh-group')]
+  groups[0]!.append(el('h3', 'mh-group-heading', 'Meme coins'))
+  groups[1]!.append(el('h3', 'mh-group-heading', 'Internet classics'))
+  node.append(...groups)
+  const filters: { panel: HTMLElement; terms: string; group: number }[] = []
   for (const story of memeHistories) {
     const panel = memeHistoryPanel(story.id)
     if (!panel) continue
@@ -73,7 +82,45 @@ export function memeHistoryLibrary(): HTMLElement {
       link.href = source.url; link.target = '_blank'; link.rel = 'noopener noreferrer'
       panel.querySelector('.mh-era')?.append(link)
     }
-    node.append(panel)
+    const group = story.token ? 0 : 1
+    groups[group]!.append(panel)
+    filters.push({ panel, group, terms: [story.name, story.symbol, story.hook, story.culture].join(' ').toLowerCase() })
   }
+  const refresh = () => {
+    const q = field.value.trim().toLowerCase()
+    const counts = [0, 0]
+    for (const item of filters) {
+      item.panel.hidden = !!q && !item.terms.includes(q)
+      if (!item.panel.hidden) counts[item.group] = (counts[item.group] || 0) + 1
+    }
+    groups.forEach((group, i) => { group.hidden = !counts[i] })
+    const found = counts.reduce((a, b) => a + b, 0)
+    count.textContent = found ? `${found} ${found === 1 ? 'story' : 'stories'}` : 'No matches. Try a name or ticker.'
+  }
+  field.addEventListener('input', refresh); refresh()
   return node
+}
+
+
+/** Two ways into the city's meme collection. Visiting the hub is always optional. */
+export function memeCollection(openHub: () => void): HTMLElement {
+  const root = el('section', 'mh-collection')
+  const switcher = el('div', 'mh-switcher'); switcher.setAttribute('role', 'group'); switcher.setAttribute('aria-label', 'Meme collections')
+  const history = el('button', '', 'Meme history'), templates = el('button', '', 'Templates')
+  history.type = templates.type = 'button'
+  const originals = memeHistoryLibrary(), cards = el('section')
+  let built = false
+  const choose = (showTemplates: boolean) => {
+    originals.hidden = showTemplates; cards.hidden = !showTemplates
+    history.setAttribute('aria-pressed', String(!showTemplates)); templates.setAttribute('aria-pressed', String(showTemplates))
+    if (showTemplates && !built) {
+      const optional = el('aside', 'mh-optional')
+      const hub = el('button', '', 'Visit Influencer Row'); hub.type = 'button'; hub.onclick = openHub
+      optional.append(el('p', '', 'No visit needed to share a meme. Want to post on the in-game bounty board instead?'), hub)
+      cards.append(optional, memeTemplates(true)); built = true
+    }
+  }
+  templates.onclick = () => choose(true); history.onclick = () => choose(false)
+  switcher.append(history, templates); root.append(switcher, originals, cards); choose(false)
+  return root
 }
