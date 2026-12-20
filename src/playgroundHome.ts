@@ -1,3 +1,4 @@
+import { mountVibeCoding } from './vibeCodingLab.ts'
 // Standalone Playground home: a clear launcher of practice spaces with short,
 // tap-through practice cards. The old slider lab stays in practiceLab.ts for Campus.
 import { openZahraPeep, setZahraPeepLine } from './zahraPeep.ts'
@@ -59,7 +60,7 @@ const spaces: Space[] = [
   { id: 'nft', name: 'NFT Marketplace', line: 'Browse items, then try a buy, list or offer.', icon: 'nft' },
   { id: 'launchpad', name: 'Token Studio', line: 'Token creation and tokenomics: build, read the code and test a launch.', icon: 'launch' },
   { id: 'agents', name: 'AI Agents', line: 'Give an agent a task and set what it may do.', icon: 'agents' },
-  { id: 'vibe', name: 'Vibe Coding', line: 'Describe an app idea and review the AI draft.', icon: 'vibe' },
+  { id: 'vibe', name: 'Vibe Coding', line: 'Fix a sample app, save credits and rehearse publishing.', icon: 'vibe' },
   { id: 'dao', name: 'DAO', line: 'Vote on a practice proposal and see the tally.', icon: 'dao' },
   { id: 'brand', name: 'Personal Brand', line: 'Shape a short profile bio people understand.', icon: 'brand' },
   { id: 'bounty', name: 'Bug Bounty', line: 'Report a practice bug safely and privately.', icon: 'bounty' },
@@ -466,22 +467,10 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
         ], 'agents'), out)
         return
       }
-      case 'vibe': {
-        lead('Describe a small app and see a draft plan.')
-        const idea = node('input')
-        idea.placeholder = 'e.g. a tip jar page'
-        idea.maxLength = 60
-        idea.setAttribute('aria-label', 'App idea')
-        const go = button('Draft it', 'gd-pg-action gd-pg-primary')
-        go.onclick = () => {
-          const t = idea.value.trim() || 'a tip jar page'
-          out.textContent = 'Draft for ' + t + ': one page, one button, a thank-you message. Now test it before sharing.'
-          say('action', 'vibe')
-          armIdle()
-        }
-        card.append(idea, go, out)
+      case 'vibe':
+        mountVibeCoding(card, (msg) => { out.textContent=msg; armIdle() }, () => window.dispatchEvent(new CustomEvent('gd:recap-practice',{detail:'vibeCoding'})))
+        card.append(out)
         return
-      }
       case 'dao': {
         lead('Proposal: spend 500 play on a community event.')
         let yes = 42, no = 30

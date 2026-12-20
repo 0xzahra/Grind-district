@@ -3,9 +3,10 @@
 const oldTrilemma = 'The trilemma tightrope'
 
 export function courseTitles(course: string, current: string): string[] {
+  if (course === 'building' && current !== 'Building') return [current, 'Building']
   return course === 'trilemma' ? [current, oldTrilemma] : [current]
 }
 
 export function isCoursePassLabel(course: string, current: string, label: unknown): boolean {
-  return label === `Passed ${current}` || (course === 'trilemma' && label === `Passed ${oldTrilemma}`)
+  return courseTitles(course,current).some(title => label === `Passed ${title}`)
 }

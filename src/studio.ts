@@ -1,3 +1,4 @@
+import { VIBE_CHAPTERS, VIBE_READING } from './vibeCodingData.ts'
 import { COURSES, type Question } from './courses.ts'
 import type { SkillId } from './logic.ts'
 import { lessonDisplayTitle } from './lessonDisplayTitle.ts'
@@ -57,13 +58,15 @@ export function filmFor(id:string): Film | null {
  const key=course.id
  const [anchors,pillar,scene,labels,example,deeper,ha,yo]=notes[key]
  const title=lessonDisplayTitle(key)
- const beats=biteCards(course.paragraphs).map((t,i)=> {
+ const vibeBeats = key === 'building' ? VIBE_CHAPTERS.flatMap(chapter => biteCards([chapter.te]).map(text => ({text, heading:chapter.title}))) : []
+ const inputs = key === 'building' ? [...vibeBeats,...biteCards(course.paragraphs.slice(VIBE_CHAPTERS.length)).map(text=>({text,heading:'Show what you built'}))] : biteCards(course.paragraphs).map(text=>({text,heading:title}))
+ const beats=inputs.map(({text:t,heading},i)=> {
    const text=corrections[key]?.[i]??t
    const [mode,names]=direction(text,scene,labels,i)
-   return intro(title,mode,names,text,pillar+' · Basics')
+   return intro(heading,mode,names,text,pillar+' · Basics')
  })
  beats.push({...intro('Try it on campus',scene,labels,example,pillar+' · Applied'),ha,yo},intro('Look closer',scene,labels,deeper,pillar+' · Advanced'))
- const checks=course.questions.slice(), points=anchors.slice()
+ const checks=course.questions.slice(), points=anchors.map(i=>i+vibeBeats.length)
  const side=sides[key]
  if (side) {
    points.push(beats.length)
@@ -88,6 +91,11 @@ function direction(text:string,base:Scene,names:string,i:number):[Scene,string] 
 
 // Reading and market examples open only when the learner selects a link.
 const links = [
+ ...VIBE_READING.map(([label,url]): [string,string,string] => [label,url,'building']),
+ ['OpenAI · Token pricing', 'https://developers.openai.com/api/docs/pricing', 'building'],
+ ['Anthropic · Claude pricing', 'https://platform.claude.com/docs/en/about-claude/pricing', 'building'],
+ ['Google · Gemini API pricing', 'https://ai.google.dev/gemini-api/docs/pricing', 'building'],
+ ['Vercel · Preview and production', 'https://vercel.com/docs/deployments/environments', 'building'],
  ['Ethereum · Transactions', 'https://ethereum.org/en/developers/docs/transactions/', 'explorer wallets custody chainBlocks chainHistory records layers challenge defi swapFees'],
  ['Binance Academy · Spot markets', 'https://www.binance.com/en/academy/articles/what-is-a-spot-market-and-how-to-do-spot-trading', 'spot liquidity swapFees'],
  ['Coinbase · Stablecoins', 'https://www.coinbase.com/learn/crypto-basics/what-is-a-stablecoin', 'stables earnWays p2pSharks'],
@@ -106,7 +114,6 @@ const links = [
  ['DYOR', 'https://dyor.io/', 'memes'],
  ['FTC · Crypto scams', 'https://consumer.ftc.gov/articles/what-know-about-cryptocurrency-and-scams', 'scams redFlags w2Boss custody p2pSharks challenge airdrops'],
  ['Solana · Token authorities', 'https://solana.com/docs/tokens/basics/set-authority', 'solCheck memes'],
- ['Course library', 'https://drive.google.com/drive/folders/11HjvqDXTRiACo57I3rW3PwCZTFZ5OKcI', 'building builderPaths web2Skill topDown risk spot earnWays community internet content'],
  ['BabyPips · Position sizing', 'https://www.babypips.com/learn/forex/position-sizing', 'risk cycleRisk'],
  ['Investor.gov · Bonds', 'https://www.investor.gov/introduction-investing/investing-basics/investment-products/bonds-or-fixed-income-products/bonds', 'moneyPaths'],
  ['BabyPips · Candlesticks', 'https://www.babypips.com/learn/forex/what-is-a-japanese-candlestick', 'topDown spot'],
