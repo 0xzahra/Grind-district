@@ -53,6 +53,7 @@ import { startFlat } from './flat.ts'
 import { startCityTour } from './cityTour.ts'
 import './cityTour.css'
 import { cityInputBlocked, createInput } from './input.ts'
+import { arrivalOverlay, showStudioFirstStep, STUDIO_ARRIVAL_MS } from './studioArrival.ts'
 import { money, decodeShare, rankFor, seasonAt, wearsPlate, type DroneId, type Graphics, type SkillId } from './logic.ts'
 import { drawMinimap, bakeSatellite, satelliteUrl } from './minimap.ts'
 import { GUIDE } from './guide.ts'
@@ -462,6 +463,9 @@ const apiAgents = createRemoteAgents(scene)
   // The menu badge, the notifications banner, the daily-streak card and the featured tile wait until the
   // first lesson is passed or the next visit, so nothing competes with that one step.
   const firstEntry = (() => { try { if (!needsFirstCourse() || localStorage.getItem('gd.firstEntry')) return false; localStorage.setItem('gd.firstEntry', '1'); return true } catch { return false } })()
+  const studioArrival = __STUDIO_TITLE__ && firstEntry && !getSave().seenIntro && !guidedCity
+    && !tryFirstLesson && !linkedLesson && !location.hash && !cityRequest.has('at')
+  const useStudioMotion = studioArrival && !reduceMotion && !getSave().reduceMotion
   const quietStart = () => firstEntry && needsFirstCourse()
   if (firstEntry) {
     document.body.classList.add('first-entry')
@@ -2544,9 +2548,24 @@ const apiAgents = createRemoteAgents(scene)
   let camDist = 5.6
   let camDistGoal = camDist
   let sprinting = false
-  let introT = 0
+  let introT = __STUDIO_TITLE__ ? 1 : 0
   let introStart = 0
   const introPos = new THREE.Vector3()
+  const studioLook = new THREE.Vector3()
+  const studioStartPos = new THREE.Vector3(5.6, 7.2, 30)
+  const studioTarget = new THREE.Vector3(0, 5, -42.5)
+  const filmGold = new THREE.Color(0xffb46d)
+  const sunBeforeFilm = new THREE.Color()
+  let studioIntroT = useStudioMotion ? 0 : 1
+  let studioStart: number | null = null
+  let studioSkip = false
+  let studioOverlay: ReturnType<typeof arrivalOverlay> | null = null
+  const studioFirstStep = () => {
+    if (studioArrival && needsFirstCourse()) showStudioFirstStep(() => {
+      firstOpened = true
+      window.dispatchEvent(new CustomEvent('gd:course', { detail: nextMission() ?? 'internet' }))
+    })
+  }
   const shoulder = new THREE.Vector3()
   let lookIdle = 0
   const springDelta = new THREE.Vector3()
@@ -4229,7 +4248,14 @@ const apiAgents = createRemoteAgents(scene)
       smoothCam.copy(camera.position)
       introT = 1
     }
-    camera.lookAt(lookTarget)
+    if (studioIntroT < 1) {
+      // Glide north along the existing street. Ease to the normal, collision-tested camera
+      // without moving the player; blend the Campus sightline back into gameplay.
+      const ease = 1 - (1 - studioIntroT) ** 2
+      camera.position.lerpVectors(studioStartPos, safe, ease)
+      const aimBlend = THREE.MathUtils.smoothstep(studioIntroT, 0.16, 0.88)
+      camera.lookAt(studioLook.lerpVectors(studioTarget, lookTarget, aimBlend))
+    } else camera.lookAt(lookTarget)
     // Flights: see to the horizon, and keep the sky box round the camera at 150 m up.
     // A rocket: much further still, and in space a black sky with no haze.
     const space = homes?.space ?? 0
@@ -4438,6 +4464,11 @@ const apiAgents = createRemoteAgents(scene)
     // of day's lights), which changes some shaders. Those are compiled here, behind the loading screen, before
     // the first frame is drawn, instead of freezing that frame.
     if (!revealed && finalWarm === 'running') return
+    if (studioStart !== null && studioIntroT < 1) {
+      studioIntroT = studioSkip || matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? 1 : Math.min(1, (now - studioStart) / STUDIO_ARRIVAL_MS)
+      studioOverlay?.update(studioIntroT)
+    }
     elapsed += dt
     if (revealed) tickNeeds(dt)
     try {
@@ -4454,8 +4485,19 @@ const apiAgents = createRemoteAgents(scene)
       }
       const tr = DEV_PERF ? performance.now() : 0
       post.frame(dt, elapsed)
-      post.render()
+      if (studioIntroT < 1) {
+        // A warm film grade on the key light only. Leave the saved city clock and weather alone.
+        sunBeforeFilm.copy(world.sun.color)
+        world.sun.color.lerp(filmGold, 0.42 * (1 - THREE.MathUtils.smoothstep(studioIntroT, 0.62, 1)))
+        try { post.render() } finally { world.sun.color.copy(sunBeforeFilm) }
+      } else post.render()
       checkBlank()
+      if (studioOverlay && studioIntroT === 1) {
+        studioOverlay.finish()
+        studioOverlay = null
+        input.clear()
+        studioFirstStep()
+      }
       if (DEV_PERF) { const te = performance.now(); perfStat.n++; perfStat.upd += tr - tu; perfStat.ren += te - tr; perfStat.dt += dt }
       afterRender?.()
       if (snapNext) { snapNext = false; takeShot() }
@@ -4468,6 +4510,10 @@ const apiAgents = createRemoteAgents(scene)
         onReveal()
         boot.classList.add('hidden')
         boot.setAttribute('aria-hidden', 'true')
+        if (useStudioMotion) {
+          studioOverlay = arrivalOverlay(() => { studioSkip = true })
+          studioStart = performance.now()
+        } else studioFirstStep()
         const matched = location.hash.match(/^#profile=([A-Za-z0-9_-]+)/)
         if (matched?.[1]) {
           const shared = decodeShare(matched[1])

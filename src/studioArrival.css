@@ -1,0 +1,62 @@
+/* Top-layer controls for the first view of the real city. */
+html body dialog.studio-arrival {
+  position: fixed; inset: 0; margin: 0; padding: 0; border: 0;
+  width: 100%; max-width: none; height: 100dvh; max-height: none;
+  background: transparent; overflow: hidden; color: #f8f4e8;
+}
+html body dialog.studio-arrival::backdrop {
+  background: linear-gradient(0deg, #0a281c50, transparent 33%, transparent 83%, #0a281c24);
+}
+html body.studio-flying :is(#hud, #stick, #shot, #rail-toggle, #city-status-row, #online-chip, #goal, .mentor-launch) {
+  visibility: hidden !important;
+}
+html body :is(.studio-skip, .studio-welcome, .studio-first-step) {
+  color: #f8f4e8;
+  background: linear-gradient(165deg, #2c5b46e8, #0a2c21ee 60%, #061e17f5);
+  border: 1px solid #d4b475;
+  box-shadow: inset 0 1px 1px #fff5, inset 0 0 0 2px #e9c78329, 0 3px #18392b, 0 8px 20px #03191170;
+  backdrop-filter: blur(8px);
+}
+html body .studio-skip {
+  position: absolute; top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right));
+  border-radius: 999px; min-width: 72px; min-height: 44px; padding: 0 14px;
+  font: 650 14px/1 system-ui, sans-serif; cursor: pointer;
+}
+html body .studio-welcome {
+  position: absolute; left: 50%; bottom: max(42px, calc(10dvh + env(safe-area-inset-bottom)));
+  transform: translateX(-50%);
+  width: min(440px, calc(100% - 32px)); border-radius: 999px;
+  padding: 15px 16px; text-align: center; box-sizing: border-box;
+}
+.studio-welcome p {
+  margin: 0; color: #f8f4e8; font: 650 clamp(17px, 4.5vw, 23px)/1.2 system-ui, sans-serif;
+}
+.studio-welcome progress {
+  appearance: none; display: block; width: min(146px, 60%); height: 4px; margin: 10px auto 0;
+  border: 0; border-radius: 99px; overflow: hidden; background: #001c13; color: #00e676;
+  box-shadow: 0 0 9px #00e67655;
+}
+.studio-welcome progress::-webkit-progress-bar { background: #001c13; }
+.studio-welcome progress::-webkit-progress-value { background: #00e676; border-radius: 99px; }
+.studio-welcome progress::-moz-progress-bar { background: #00e676; border-radius: 99px; }
+html body .studio-first-step {
+  position: fixed; z-index: 29; left: 50%; transform: translateX(-50%);
+  top: calc(max(15px, env(safe-area-inset-top)) + 59px);
+  width: max-content; max-width: calc(100vw - 32px); border-radius: 13px;
+  display: flex; align-items: center;
+}
+html body .studio-first-step button {
+  background: transparent; border: 0; box-shadow: none; color: #f8f4e8;
+  padding: 0 12px; min-height: 44px; min-width: 44px; border-radius: 11px;
+  font: 650 14px/1.1 system-ui, sans-serif; cursor: pointer;
+}
+html body .studio-first-step .studio-dismiss {
+  border-inline-start: 1px solid #e6c88850; font-size: 20px;
+}
+html body :is(.studio-skip, .studio-first-step button):focus-visible {
+  outline: 2px solid #00e676; outline-offset: 3px;
+}
+body:not(.rail-shut) .studio-first-step,
+body:is(.sheet-open,.cc-sheet-on,.mentor-on,.online-open) .studio-first-step,
+body:has(dialog[open], #gd-modal) .studio-first-step { display: none; }
+body:has(.studio-first-step) #featured-lesson { visibility: hidden; }
