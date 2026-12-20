@@ -5473,6 +5473,13 @@ html[data-ui='light'] .cr-world-chev { background: rgba(40, 32, 20, 0.07); color
 html[data-ui='light'] .cr-world-count { background: rgba(201, 157, 71, 0.18); color: #7a5a1c; }
 html[data-ui='light'] .cr-world-count.full { background: rgba(22, 153, 74, 0.14); color: #137a3d; }
 html[data-ui='light'] body #cc-sheet-body .cr-world-words small, html[data-ui='light'] body #cc-sheet-body .cr-world-reward { color: #6b655a !important; }
+/* Career > Lessons: give desktop readers a broad single list. The World rows
+   identify this tab without coupling layout to translated labels or game state. */
+@media (min-width: 60rem) and (any-pointer: fine), (min-width: 64rem) {
+  html body #nav.cc #cc-sheet:has(#cc-sheet-body > .cr-body > .cr-world) {
+    width: min(66rem, 83vw, calc(100vw - 48px)) !important;
+  }
+}
 /* Career > Progress: the bar labels were too faint to read in the light look. */
 html[data-ui='light'] body #cc-sheet-body .cr-bar :is(span, small, label) { color: #4a4337 !important; opacity: 1 !important; }
 /* Leaderboard: tap a player to open their profile; a share key; your own week said plainly. */
