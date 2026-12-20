@@ -8,7 +8,7 @@ import {
 } from './chartLabMarket.ts'
 import { calcBollinger, calcEMA, calcMACD, calcRSI, calcSMA } from './chartIndicators.ts'
 import { detectAllPatterns, type DetectedPattern } from './chartPatterns.ts'
-import { cyclePhases } from './marketCycleData.ts'
+import { mountTradingStudyLab, type StudyTab } from './tradingStudyLab.ts'
 import type { Period } from './chartViewport.ts'
 import './chartLab.css'
 
@@ -78,35 +78,7 @@ type PaperPosition = {
 const ZOOM_STEPS = [16, 26, 40, 60, 90, 130, 180] as const
 const REPLAY_SPEEDS = [1, 2, 4, 8] as const
 
-const QUIZ_ITEMS = [
-  {
-    q: 'A candle has a tiny body near the top and a lower wick more than twice its body after a drop. What is it?',
-    options: ['Hammer', 'Shooting Star', 'Bearish Marubozu', 'Evening Star'],
-    answer: 'Hammer',
-    why: 'A Hammer forms after a decline when buyers absorb the selloff and push price back toward the open.',
-  },
-  {
-    q: 'Price makes flat highs at resistance while each pullback prints a higher low. Which chart pattern is forming?',
-    options: ['Ascending Triangle', 'Descending Triangle', 'Double Top', 'Rising Wedge'],
-    answer: 'Ascending Triangle',
-    why: 'Flat resistance plus rising lows shows buyers stepping in higher each dip.',
-  },
-  {
-    q: 'Open and close are almost identical, leaving almost no real body. What does a Doji signal?',
-    options: ['Indecision between buyers and sellers', 'Guaranteed uptrend', 'Zero trading volume', 'A completed Head & Shoulders'],
-    answer: 'Indecision between buyers and sellers',
-    why: 'A Doji shows a tug-of-war where neither buyers nor sellers held control by the close.',
-  },
-  {
-    q: 'Three strong consecutive green candles each closing higher than the last form which pattern?',
-    options: ['Three White Soldiers', 'Three Black Crows', 'Morning Star', 'Dark Cloud Cover'],
-    answer: 'Three White Soldiers',
-    why: 'Three White Soldiers reflect sustained buyer momentum across three straight sessions.',
-  },
-] as const
-
-/** Optional modal, separate from assessment and existing exchange. */
-export function openChartLab(onClose?: () => void, initial?: { period: Period }): void {
+export function openChartLab(onClose?: () => void, initial?: { period?: Period; mode?: 'chart' | 'drills' | 'cheatsheet' }): void {
   const returnTo = document.activeElement instanceof HTMLElement ? document.activeElement : null
   const dialog = el('dialog', '', 'gd-chart-lab')
   dialog.lang = 'en'
@@ -154,18 +126,19 @@ export function openChartLab(onClose?: () => void, initial?: { period: Period })
 
   // View mode: 'chart' or 'study'
   let viewMode: 'chart' | 'study' = 'chart'
-  let quizIdx = 0
-  let quizPicked = ''
+  let activeStudyTab: StudyTab = 'drills'
+  let studyController: { setTab: (t: StudyTab) => void } | null = null
 
   // --- Slim Header ---
   const head = el('div', '', 'cl-head')
   const headLeft = el('div', '', 'cl-head-left')
   headLeft.append(el('h2', 'Chart Lab'), el('span', 'Practice only · Play money', 'cl-practice'))
   const headRight = el('div', '', 'cl-head-right')
-  const studyModeBtn = btn('Study', () => setMode(viewMode === 'chart' ? 'study' : 'chart'), 'cl-mode-btn')
+  const drillsModeBtn = btn('Drills', () => setMode(viewMode === 'study' && activeStudyTab === 'drills' ? 'chart' : 'study', 'drills'), 'cl-mode-btn')
+  const cheatModeBtn = btn('Cheat Sheet', () => setMode(viewMode === 'study' && activeStudyTab === 'cheatsheet' ? 'chart' : 'study', 'cheatsheet'), 'cl-mode-btn')
   const closeBtn = btn('×', () => dialog.close(), 'cl-close')
   closeBtn.setAttribute('aria-label', 'Close Chart Lab')
-  headRight.append(studyModeBtn, closeBtn)
+  headRight.append(drillsModeBtn, cheatModeBtn, closeBtn)
   head.append(headLeft, headRight)
 
   // --- Compact Market Bar ---
@@ -511,38 +484,23 @@ export function openChartLab(onClose?: () => void, initial?: { period: Period })
     }
   }
 
-  // --- Secondary Study Panel ---
+  // --- Secondary Study Panel (Hidden-Future-Candle Pattern Drills & Visual Cheat Sheet) ---
   function renderStudy() {
-    studyPanel.replaceChildren()
-    const q = QUIZ_ITEMS[quizIdx % QUIZ_ITEMS.length]!
-    const qCard = el('div', '', 'cl-study-card')
-    qCard.append(el('h3', `Quick Pattern Check (${(quizIdx % QUIZ_ITEMS.length) + 1}/${QUIZ_ITEMS.length})`), el('p', q.q))
-    const choices = el('div', '', 'cl-quiz-choices')
-    for (const opt of q.options) {
-      const cls = !quizPicked ? 'cl-quiz-btn' : opt === q.answer ? 'cl-quiz-btn ok' : opt === quizPicked ? 'cl-quiz-btn no' : 'cl-quiz-btn'
-      choices.append(btn(opt, () => { quizPicked = opt; renderStudy() }, cls))
+    if (!studyController) {
+      studyPanel.replaceChildren()
+      studyController = mountTradingStudyLab(studyPanel, activeStudyTab)
+    } else {
+      studyController.setTab(activeStudyTab)
     }
-    qCard.append(choices)
-    if (quizPicked) {
-      const fb = el('p', (quizPicked === q.answer ? 'Correct — ' : 'Not quite — ') + q.why)
-      fb.style.marginTop = '8px'
-      fb.style.fontWeight = '600'
-      qCard.append(fb, btn('Next question →', () => { quizIdx++; quizPicked = ''; renderStudy() }, 'cl-pill'))
-    }
-    studyPanel.append(qCard)
-
-    const cycleCard = el('div', '', 'cl-study-card')
-    cycleCard.append(el('h3', 'Market Cycle Cheat Sheet (Bull & Bear)'))
-    for (const phase of cyclePhases) {
-      cycleCard.append(el('p', `${phase.heading} — ${phase.detail}`))
-    }
-    studyPanel.append(cycleCard)
   }
 
-  function setMode(mode: 'chart' | 'study') {
+  function setMode(mode: 'chart' | 'study', tab?: StudyTab) {
     viewMode = mode
-    studyModeBtn.setAttribute('aria-pressed', String(mode === 'study'))
-    studyModeBtn.textContent = mode === 'study' ? '← Chart' : 'Study'
+    if (tab) activeStudyTab = tab
+    drillsModeBtn.setAttribute('aria-pressed', String(mode === 'study' && activeStudyTab === 'drills'))
+    cheatModeBtn.setAttribute('aria-pressed', String(mode === 'study' && activeStudyTab === 'cheatsheet'))
+    drillsModeBtn.textContent = mode === 'study' && activeStudyTab === 'drills' ? '← Chart' : 'Drills'
+    cheatModeBtn.textContent = mode === 'study' && activeStudyTab === 'cheatsheet' ? '← Chart' : 'Cheat Sheet'
     const isChart = mode === 'chart'
     marketBar.hidden = !isChart
     tfBar.hidden = !isChart
@@ -1084,7 +1042,8 @@ export function openChartLab(onClose?: () => void, initial?: { period: Period })
     onClose?.()
   }
 
-  setMode('chart')
+  if (initial?.mode === 'drills' || initial?.mode === 'cheatsheet') setMode('study', initial.mode)
+  else setMode('chart')
   dialog.showModal()
   closeBtn.focus({ preventScroll: true })
   loadPairAndTf()

@@ -4,7 +4,7 @@ export const playgroundSpaces: Space[] = [
   { id: 'wallets', name: 'Wallets', line: 'Practice sending, receiving and app approvals safely.', icon: 'wallet' },
   { id: 'nft', name: 'NFT Marketplace', line: 'Browse items, then try a buy, list or offer.', icon: 'nft' },
   { id: 'launchpad', name: 'Token Studio', line: 'Token creation and tokenomics: build, read the code and test a launch.', icon: 'launch' },
-  { id: 'agents', name: 'AI Agents', line: 'Give an agent a task and set what it may do.', icon: 'agents' },
+  { id: 'agents', name: 'AI Agents', line: 'Practice LLM ranking, hallucination checks, rubrics and agent review.', icon: 'agents' },
   { id: 'vibe', name: 'Vibe Coding', line: 'Fix a sample app and rehearse publishing without spending credits.', icon: 'vibe' },
   { id: 'dao', name: 'DAO', line: 'Vote on a practice proposal and see the tally.', icon: 'dao' },
   { id: 'brand', name: 'Personal Brand', line: 'Shape a short profile bio people understand.', icon: 'brand' },

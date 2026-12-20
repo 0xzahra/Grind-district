@@ -1,0 +1,336 @@
+/* Trading Playground: Hidden-Future-Candle Pattern Drills & Visual Cheat Sheet */
+.tsl-root {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  color: #0f172a;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+.tsl-root * { box-sizing: border-box; }
+
+.tsl-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tsl-tabs {
+  display: inline-flex;
+  gap: 6px;
+  background: #e2e8f0;
+  padding: 4px;
+  border-radius: 10px;
+}
+.tsl-tab {
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 34px;
+}
+.tsl-tab[aria-selected="true"] {
+  background: #0d1f16;
+  color: #ffffff;
+}
+.tsl-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #334155;
+}
+.tsl-badge {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #166534;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.tsl-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tsl-pill {
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 32px;
+}
+.tsl-pill[aria-pressed="true"] {
+  background: #16a34a;
+  border-color: #16a34a;
+  color: #ffffff;
+}
+
+.tsl-card {
+  background: #ffffff;
+  border: 1px solid #dbe4de;
+  border-radius: 14px;
+  padding: 14px;
+  display: grid;
+  gap: 12px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+.tsl-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.tsl-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.015em;
+}
+.tsl-context {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.48;
+  color: #334155;
+}
+
+.tsl-chart-wrap {
+  background: #fcfdfd;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 8px;
+  overflow: hidden;
+}
+.tsl-chart-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.tsl-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 720px) {
+  .tsl-grid-2 { grid-template-columns: minmax(0, 1fr); }
+}
+
+.tsl-q {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #0f172a;
+}
+.tsl-opts {
+  display: grid;
+  gap: 6px;
+}
+.tsl-opt {
+  text-align: left;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 13px;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.tsl-opt[aria-pressed="true"] {
+  border-color: #2563eb;
+  background: #eff6ff;
+  font-weight: 700;
+}
+.tsl-opt.ok { border-color: #16a34a; background: #dcfce7; color: #14532d; }
+.tsl-opt.bad { border-color: #dc2626; background: #fee2e2; color: #7f1d1d; }
+
+.tsl-action-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.tsl-act-btn {
+  padding: 10px 8px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.tsl-act-btn[aria-pressed="true"] {
+  border-color: #0d1f16;
+  background: #0d1f16;
+  color: #ffffff;
+}
+.tsl-act-btn.ok { border-color: #16a34a; background: #16a34a; color: #ffffff; }
+.tsl-act-btn.bad { border-color: #dc2626; background: #dc2626; color: #ffffff; }
+
+.tsl-calc {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: grid;
+  gap: 8px;
+}
+.tsl-calc-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 600px) {
+  .tsl-calc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.tsl-field {
+  display: grid;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #475569;
+}
+.tsl-field input {
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 600;
+}
+.tsl-calc-out {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #0f172a;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tsl-submit-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.tsl-btn {
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 40px;
+}
+.tsl-btn.primary {
+  background: #16a34a;
+  border-color: #16a34a;
+  color: #ffffff;
+}
+.tsl-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.tsl-result {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.46;
+}
+.tsl-result-bars {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 560px) {
+  .tsl-result-bars { grid-template-columns: minmax(0, 1fr); }
+}
+.tsl-metric {
+  background: #ffffff;
+  border: 1px solid #dcfce7;
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 12px;
+}
+.tsl-metric strong { display: block; font-size: 14px; color: #166534; }
+
+/* Cheat Sheet */
+.tsl-search {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 13.5px;
+}
+.tsl-cheat-list {
+  display: grid;
+  gap: 10px;
+}
+.tsl-cheat-item {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 14px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid #dbe4de;
+  align-items: start;
+}
+@media (max-width: 680px) {
+  .tsl-cheat-item { grid-template-columns: minmax(0, 1fr); }
+}
+.tsl-schem {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 6px;
+}
+.tsl-schem svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.tsl-cheat-body {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  line-height: 1.44;
+  color: #334155;
+}
+.tsl-cheat-body h4 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: #0f172a;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.tsl-credit {
+  font-size: 12px;
+  color: #64748b;
+  text-align: right;
+  margin-top: 4px;
+}

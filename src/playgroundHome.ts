@@ -1,4 +1,5 @@
 import { mountVibeCoding } from './vibeCodingLab.ts'
+import { mountAiEvalLab } from './aiEvalLab.ts'
 import { mountScamInbox } from './scamInboxPractice.ts'
 // Standalone Playground home: a clear launcher of practice spaces with short,
 // tap-through practice cards. The old slider lab stays in practiceLab.ts for Campus.
@@ -278,14 +279,14 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
     } catch { mentorSay('NFT Marketplace could not open. Try again in a moment.') }
   }
 
-  async function openChart(from?: HTMLButtonElement) {
+  async function openChart(from?: HTMLButtonElement, mode?: 'chart' | 'drills' | 'cheatsheet') {
     mentor.setSpace('chart')
     say('enter', 'chart')
     armIdle()
     try {
       const { openChartLab } = await import('./chartLab.ts')
       if (dlg.open) {
-        openChartLab(() => { document.querySelector('.gd-pg-float')?.remove(); from?.focus({ preventScroll: true }) })
+        openChartLab(() => { document.querySelector('.gd-pg-float')?.remove(); from?.focus({ preventScroll: true }) }, mode ? { mode } : undefined)
         floatLesson('chart', 'dialog.gd-chart-lab[open]')
       }
     } catch { mentorSay('Chart Lab could not open. Try again in a moment.') }
@@ -398,7 +399,13 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
           b.onclick = () => { show(k); say('action', k); armIdle() }
           tabs.append(b)
         }
-        card.append(tabs, body)
+        const drillsBar = node('div', '', 'gd-pg-actions')
+        const openDrills = button('Pattern Drills (Hidden Candles)', 'gd-pg-action')
+        openDrills.onclick = () => openChart(openDrills, 'drills')
+        const openCheat = button('Visual Pattern Cheat Sheet', 'gd-pg-action')
+        openCheat.onclick = () => openChart(openCheat, 'cheatsheet')
+        drillsBar.append(openDrills, openCheat)
+        card.append(tabs, body, drillsBar)
         show('spot')
         return
       }
@@ -443,13 +450,43 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
         return
       }
       case 'agents': {
-        lead('The agent drafted a reply to a buyer. What should happen next?')
-        card.append(node('p', 'Draft: "Sure, I will send the refund now."', 'gd-pg-quote'))
-        card.append(choices(out, [
-          { label: 'Ask me before sending', ok: true, reply: 'Good. A person approves before anything is sent.' },
-          { label: 'Let it send on its own', ok: false, reply: 'Risky. It could send the wrong thing with no check.' },
-          { label: 'Give it my wallet key', ok: false, reply: 'Never share a wallet key with an agent.' },
-        ], 'agents'), out)
+        const tabs = node('div', '', 'gd-pg-tabs')
+        tabs.setAttribute('role', 'tablist')
+        const body = node('div', '', 'gd-pg-tabbody')
+        const names = [['eval', 'AI Evaluation Lab'], ['approval', 'Agent Approval']] as const
+        const showAgentTab = (k: typeof names[number][0]) => {
+          tabs.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.k === k)))
+          body.replaceChildren()
+          if (k === 'eval') {
+            body.append(node('p', 'Practice judgment-based AI training tasks: response ranking, hallucination checks, factuality math, summarization QA, safety labeling and agent trajectory review.', 'gd-pg-lead'))
+            mountAiEvalLab(body, {
+              onScore: (summary, passed) => {
+                out.textContent = summary
+                out.dataset.tone = passed ? 'win' : 'miss'
+                say(passed ? 'win' : 'action', 'agents')
+                armIdle()
+              },
+            })
+            body.append(out)
+          } else {
+            body.append(node('p', 'The agent drafted a reply to a buyer. What should happen next?', 'gd-pg-lead'))
+            body.append(node('p', 'Draft: "Sure, I will send the refund now."', 'gd-pg-quote'))
+            body.append(choices(out, [
+              { label: 'Ask me before sending', ok: true, reply: 'Good. A person approves before anything is sent.' },
+              { label: 'Let it send on its own', ok: false, reply: 'Risky. It could send the wrong thing with no check.' },
+              { label: 'Give it my wallet key', ok: false, reply: 'Never share a wallet key with an agent.' },
+            ], 'agents'), out)
+          }
+        }
+        for (const [k, n] of names) {
+          const b = button(n, 'gd-pg-tab')
+          b.dataset.k = k
+          b.setAttribute('role', 'tab')
+          b.onclick = () => { showAgentTab(k); armIdle() }
+          tabs.append(b)
+        }
+        card.append(tabs, body)
+        showAgentTab('eval')
         return
       }
       case 'vibe':

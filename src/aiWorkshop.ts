@@ -1,7 +1,8 @@
 import { coachBar } from './coachBar.ts'
 import { areaCues, coachCues } from './coachCues.ts'
 import { node } from './fieldExercise.ts'
-import { newDesk, reviewCases, reviewDraft, runNotice, signals, type Result, type Signal } from './aiPractice.ts'
+import { newDesk, reviewDraft, runNotice, signals, type Result, type Signal } from './aiPractice.ts'
+import { mountAiEvalLab } from './aiEvalLab.ts'
 import './aiWorkshop.css'
 
 function key(label: string, action: () => void, css = '') {
@@ -39,8 +40,7 @@ export function openAiWorkshop(technical = false): void {
     el.scrollIntoView({ block: 'nearest' })
   }
 
-  let building = false, index = 0
-  const picks = new Map<number, number>()
+  let building = false
   const switcher = node('div', '', 'ai-switch')
   switcher.setAttribute('role', 'group')
   switcher.setAttribute('aria-label', 'Choose an activity')
@@ -61,64 +61,24 @@ export function openAiWorkshop(technical = false): void {
   dlg.append(header, switcher, body, guide.bar)
 
   function review() {
-    if (index >= reviewCases.length) {
-      const revisit = reviewCases.filter((c,i) => picks.get(i) !== c.preferred).map(c => c.skill)
-      content.append(node('h2', 'Your review notes'),
-        node('p', 'You compared replies, scored one against a rubric and checked evidence and tool use.'),
-        node('p', revisit.length ? 'Revisit: ' + revisit.join(' · ') : 'All eight first choices matched the brief.', 'ai-paper'),
-        node('p', 'For a portfolio, use a fictional example. Show the brief, your correction and the evidence behind it. Never post a client’s private test.'),
-        key('Build a helper', () => showTab(true), 'ai-primary'),
-        key('Practise again', () => { index = 0; picks.clear(); render(); guideTo(content) }))
-      return
-    }
-    const c = reviewCases[index]!
-    content.append(node('h2', c.skill), node('p', c.source, 'ai-paper'))
-    if (technical) content.append(node('code', c.inspect))
-    content.append(node('p', c.ask, 'ai-ask'))
-    const picked = picks.get(index)
-    if (picked === undefined) {
-      const choices = node('div', '', 'ai-choices')
-      c.choices.forEach((answer, i) => choices.append(key(answer, () => {
-        picks.set(index, i)
-        reviewResponse()
-      })))
-      content.append(choices)
-    } else {
-      const result = node('section', '', 'ai-debrief')
-      const match = c.preferred === picked
-      result.append(node('small', match ? 'Matches the brief' : 'Review this choice'),
-        node('p', 'You chose: ' + c.choices[picked]), node('strong', c.rationale[picked]))
-      if (!match) result.append(node('p', 'Better fit: ' + c.choices[c.preferred]))
-      result.append(node('p', c.example))
-      if (technical) result.append(node('p', c.reflection, 'ai-muted'))
-      const alternatives = c.choices.flatMap((option,i) => i === picked ? [] : [option + ' ' + c.rationale[i]])
-      content.append(result, fold('Compare the other choices', alternatives), key(index + 1 === reviewCases.length ? 'See review notes' : 'Next case', () => {
-        index++
-        render()
-        guideTo(content)
-      }, 'ai-primary'))
-    }
-    if (index > 0) content.append(key('Previous case', () => { index--; render(); guideTo(content) }, 'ai-back'))
-    function reviewResponse() {
-      render()
-      guideTo(content.querySelector<HTMLElement>('.ai-debrief')!)
-      guide.say(coachCues.adjust)
-    }
+    content.append(
+      node('h2', 'AI Evaluation Lab'),
+      node('p', 'Practice qualifier-grade LLM evaluation across response ranking, hallucination checks, factuality math, summarization QA, safety labeling and agent trajectory review.'),
+    )
+    mountAiEvalLab(content, {
+      onScore: (_summary, passed) => guide.say(passed ? coachCues.check : coachCues.adjust),
+    })
   }
 
-  let desk = newDesk(), signal: Signal = 'event'
-  let last = ''
+  let desk = newDesk(), signal: Signal = 'event', last = ''
   const log: string[] = []
-  const push = (what: string) => {
-    log.unshift(what + ' · ' + desk.remaining + ' left')
-    if (log.length > 6) log.pop()
-  }
-  const commit = (result: Result, ref: string) => {
+  const push = (entry: string) => { log.unshift(entry); if (log.length > 20) log.length = 20 }
+  function commit(result: Result, subject: string) {
     desk = result.desk
     last = result.reason
-    push(ref + ' → ' + result.outcome)
+    push(result.outcome + ' | ' + subject + ' | ' + result.reason)
     render()
-    guideTo(content.querySelector<HTMLElement>('.ai-result')!)
+    guideTo(content)
     guide.say(result.outcome === 'queued' ? areaCues.robot : coachCues.adjust)
   }
 
@@ -189,7 +149,7 @@ export function openAiWorkshop(technical = false): void {
   function render() {
     compare.setAttribute('aria-pressed', String(!building))
     build.setAttribute('aria-pressed', String(building))
-    focus.textContent = building ? 'Local simulation' : index === reviewCases.length ? 'Review complete' : 'Case ' + (index + 1) + ' / ' + reviewCases.length
+    focus.textContent = building ? 'Local simulation' : '10-mark rubric lab'
     mode.textContent = technical ? 'Hide technical notes' : 'Show technical notes'
     mode.setAttribute('aria-expanded', String(technical))
     content.replaceChildren()
