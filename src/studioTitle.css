@@ -270,3 +270,54 @@ html[data-ui] body #menu.entry-on #entry.en-studio .en-music svg path:not([strok
 html[data-ui] body #menu.entry-on #entry.en-studio .en-music[data-playing=true] svg {
   color: var(--studio-green) !important;
 }
+
+/* The main CTA is the starter lesson; city/account entry stays available under More. */
+html body #menu.entry-on #entry.en-studio .en-options {
+  max-height: calc(100dvh - 100px);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+html body #menu.entry-on #entry.en-studio .en-options :is(#play.en-play,.en-demo) {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px!important;
+  margin-block: 8px 0;
+  padding: 6px 12px!important;
+  border-radius: 16px!important;
+  font: 700 14px/1.2 system-ui, sans-serif!important;
+  text-align: center;
+  text-shadow: none!important;
+}
+html body #menu.entry-on #entry.en-studio .en-options #play.en-play {
+  color: #f8f4e8!important;
+  -webkit-text-fill-color: currentColor!important;
+  border: 1px solid #d4b475!important;
+  background: linear-gradient(180deg,#34725a,#0a2c21)!important;
+  box-shadow: inset 0 1px #f8f4e874, 0 2px #061e16!important;
+}
+html[data-ui='light'] body #menu.entry-on #entry.en-studio .en-options :is(.en-demo,.en-account,.en-guest-note,.en-signin) {
+  color: #123a2e!important;
+  -webkit-text-fill-color: currentColor!important;
+  text-shadow: none!important;
+}
+html[data-ui='light'] body #menu.entry-on #entry.en-studio .en-options .en-signin {
+  text-decoration-color: #126247!important;
+}
+html body #menu.entry-on #entry.en-studio .en-actions #try-lesson[aria-busy='true']::before {
+  display: block;
+  content: '';
+  flex: 0 0 12px;
+  width: 12px;
+  height: 12px;
+  margin-inline-end: 8px;
+  border: 2px solid #f8f4e868;
+  border-top-color: #f8f4e8;
+  border-radius: 50%;
+  animation: studio-cta-spin .8s linear infinite;
+}
+@keyframes studio-cta-spin { to { rotate: 360deg; } }
+@media (prefers-reduced-motion: reduce) {
+  html body #menu.entry-on #entry.en-studio .en-actions #try-lesson[aria-busy='true']::before { animation: none; }
+}
+body.studio-hud-mounted #nav #cc-learn[hidden] { display: none!important; }

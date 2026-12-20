@@ -1922,7 +1922,7 @@ const apiAgents = createRemoteAgents(scene)
     else { learnGo = 'panel:profile'; if (t) t.textContent = 'Every course passed'; if (sub) sub.textContent = 'Your CV and certificates' }
     // Other city controls remain available before the first lesson.
     for (const id of ['nav-boutique']) { const b = document.getElementById(id); if (b) b.hidden = false }
-    if (learnKey) { learnKey.hidden = false; if (t) learnKey.setAttribute('aria-label', t.textContent ?? 'Learn') }
+    if (learnKey) { learnKey.hidden = __STUDIO_TITLE__; if (t) learnKey.setAttribute('aria-label', t.textContent ?? 'Learn') }
     const grid = document.querySelector('#nav .cc-grid')
     if (grid) grid.classList.toggle('few', [...grid.querySelectorAll<HTMLElement>('.cc-item')].filter((b) => !b.hidden).length <= 4)
   }
@@ -4373,7 +4373,7 @@ const apiAgents = createRemoteAgents(scene)
   // first frame (a 3-8 s freeze with nothing moving). Now it gets up to 12 s (a desktop is done in well under 1 s)
   // and the Play button shows how far it has got. A failure or timeout still opens the city.
   {
-    const playBtn = document.querySelector<HTMLButtonElement>('#play')
+    const playBtn = __STUDIO_TITLE__ ? null : document.querySelector<HTMLButtonElement>('#play')
     const kinds = new Set<string>()
     scene.traverseVisible((o) => { const m = (o as THREE.Mesh).material; if ((o as THREE.Mesh).isMesh && m) for (const x of Array.isArray(m) ? m : [m]) kinds.add(`${x.type}:${(x as THREE.MeshStandardMaterial).map ? 1 : 0}:${(o as THREE.SkinnedMesh).isSkinnedMesh ? 1 : 0}:${(o as THREE.InstancedMesh).isInstancedMesh ? 1 : 0}`) })
     const start = renderer.info.programs?.length ?? 0
@@ -4504,7 +4504,7 @@ const apiAgents = createRemoteAgents(scene)
       if (!revealed) performance.mark('gd:first-update')
       if (!revealed && finalWarm === 'todo') {
         finalWarm = 'running'
-        const playBtn = document.querySelector<HTMLButtonElement>('#play')
+        const playBtn = __STUDIO_TITLE__ ? null : document.querySelector<HTMLButtonElement>('#play')
         if (playBtn) playBtn.textContent = 'Preparing graphics 99%'
         void withTimeout(renderer.compileAsync(scene, camera).then(() => undefined), 8000, () => undefined, 'Final shader warm-up')
           .then(() => { finalWarm = 'done'; performance.mark('gd:shaders-final'); if (playBtn) playBtn.textContent = 'Opening the district' })

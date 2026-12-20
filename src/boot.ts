@@ -94,9 +94,27 @@ async function begin() {
   if (!await chooseAge() || opening) return
   opening = true
   performance.mark('gd:enter')
+  const first = document.querySelector<HTMLButtonElement>('#try-lesson')
+  let tryingLesson = false
+  try { tryingLesson = __STUDIO_TITLE__ && sessionStorage.getItem('gd.tryFirstLesson') === '1' } catch { /* private mode */ }
+  const launch = tryingLesson && first ? first : play
+  const launchLabel = launch.textContent
   play.disabled = true
-  play.textContent = 'Opening the district'
-  menuNote.textContent = ''
+  if (__STUDIO_TITLE__ && first) first.disabled = true
+  launch.textContent = tryingLesson ? 'Opening your lesson…' : 'Opening the district'
+  if (__STUDIO_TITLE__) launch.setAttribute('aria-busy', 'true')
+  menuNote.textContent = __STUDIO_TITLE__ && !tryingLesson ? 'Opening the district…' : ''
+  const restoreLaunch = (label: string) => {
+    play.disabled = false
+    if (first) first.disabled = false
+    launch.removeAttribute('aria-busy')
+    launch.textContent = label
+    if (launch !== play) play.textContent = hasAccountSession() ? 'Continue' : 'Enter the City'
+  }
+  const retryLaunch = (label: string) => {
+    restoreLaunch(label)
+    launch.addEventListener('click', (event) => { event.stopImmediatePropagation(); location.reload() }, { capture: true, once: true })
+  }
   // The title renderer is about to release its context. Reveal its already-loaded
   // still before disposing the canvas so the handoff never flashes an empty sky.
   if (__STUDIO_TITLE__) {
@@ -140,9 +158,7 @@ async function begin() {
       // A guided 3D request must not silently hand off to the accessibility map.
       menu.hidden = false
       menu.classList.remove('studio-loading')
-      play.disabled = false
-      play.textContent = 'Retry 3D'
-      play.addEventListener('click', (e) => { e.stopImmediatePropagation(); location.reload() }, { capture: true, once: true })
+      retryLaunch('Retry 3D')
       menuNote.textContent = 'The 3D city could not open. Check your connection and WebGL 2 support.'
       const alternative = document.querySelector<HTMLAnchorElement>('#entry .en-demo')
       if (alternative) {
@@ -169,13 +185,11 @@ async function begin() {
     }
     opening = false
     menu.classList.remove('studio-loading')
-    play.disabled = false
-    play.textContent = hasAccountSession() ? 'Continue' : 'Enter the City'
+    restoreLaunch(launchLabel ?? 'Try again')
     menu.hidden = false
     document.getElementById('menu')?.classList.add('menu-fallback')
     menuNote.textContent = 'The city could not load. Check your connection and try again.'
-    play.textContent = 'Try again'
-    play.addEventListener('click', (event) => { event.stopImmediatePropagation(); location.reload() }, { capture: true, once: true })
+    retryLaunch('Try again')
   }
 
   watchdog = window.setTimeout(() => { void flatFallback(new Error('timeout')) }, 45000)
