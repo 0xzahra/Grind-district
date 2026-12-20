@@ -45,7 +45,8 @@ export function lockReason(id: SkillId): string {
   if (passed(id)) return ''
   const w = worldOf(id)
   if (!w) return ''
-  if (!worldOpen(w.n)) return worldLockText(w.n)
+  const openReference = w.n === 6 && w.extra?.missions.includes(id)
+  if (!openReference && !worldOpen(w.n)) return worldLockText(w.n)
   if (w.extra?.needsShield && w.extra.missions.includes(id) && !scamShield()) return 'Earn the Scam Shield badge to unlock'
   if (w.boss === id && !w.missions.every(passed)) return 'Unlocks once this topic\'s missions are on your CV'
   return ''

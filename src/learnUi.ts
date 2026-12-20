@@ -1,4 +1,5 @@
 import './campusHome.css'
+import { campusTradingReference } from './academyReference.ts'
 // Courses home: unit path with progress rings, continue card, streak, rank header, certificate gallery.
 import { lessonStreak, welcomeBack } from './lessonStreak.ts'
 import { COURSES } from './courses.ts'
@@ -51,7 +52,7 @@ export function ring(frac: number, size = 44, label = ''): HTMLElement {
   return w
 }
 
-export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () => void, extra?: HTMLElement, onChallenge?: () => void): HTMLElement {
+export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () => void, extra?: HTMLElement, onChallenge?: () => void, onChartLab?: () => void): HTMLElement {
   const s = getSave()
   const root = h('div', 'lx')
   const passed = (id: SkillId) => Boolean(s.skills[id]?.passed)
@@ -147,6 +148,7 @@ export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () =>
       card.onclick = () => { if (!lock) onCourse(id) }
       target.append(card)
     }
+    if (w.n === 6) unit.append(campusTradingReference(onCourse, onChartLab))
     for (const g of w.groups) {
       if (g.title) unit.append(h('h4', 'lx-sub lx-group-title', g.title + (g.note === 'optional' ? ' · optional' : '')))
       if (g.note === 'trading' && !worldOpen(6)) unit.append(h('p', 'lx-group-note', worldLockText(6)))

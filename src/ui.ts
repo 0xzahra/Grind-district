@@ -882,7 +882,12 @@ export function mountUi(
       const board = () => void import('./leaderboard.ts').then((m) => {
         if (guide.isConnected) body.replaceChildren(m.renderLeaderboard(button('← Your path', 'ghost', showList)))
       })
-      body.replaceChildren(guide, renderLearnHome(showCourse, board, life, showChallenge))
+      const chartLab = () => void import('./chartLab.ts').then(({ openChartLab }) => {
+        if (!guide.isConnected) return
+        close()
+        openChartLab(() => open('learn'))
+      }).catch(() => toast('Chart Lab could not open. Please try again.'))
+      body.replaceChildren(guide, renderLearnHome(showCourse, board, life, showChallenge, chartLab))
       body.append(advice())
     }
     const showCourse = (id: SkillId) => {

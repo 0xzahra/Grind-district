@@ -15,6 +15,12 @@ export type LessonOpening = {
 type OpeningLessonId = Exclude<SkillId, 'w1Boss' | 'marketing'>
 
 export const lessonOpenings = {
+  tradeFoundations: { scene: 'exchange', subject: 'The best ask covers one unit', change: 'The order asks for ten', decision: 'Can one quote fill the whole order?' },
+  tradeCandles: { scene: 'measure', subject: 'Price touches 102', change: 'The candle closes at 99', decision: 'What does a wick above 100 actually prove?', status: 'Synthetic bars' },
+  tradeLabRisk: { scene: 'measure', subject: 'A play-money order is ready', change: 'Costs use some of the loss budget', decision: 'How many units fit after costs?' },
+  aiReview: { scene: 'notice', subject: 'Two answers to the same request', change: 'The smoother answer breaks a rule', decision: 'What should your rubric reward?' },
+  aiEvidence: { scene: 'verify', subject: 'A summary says 60% passed', change: 'The source names a smaller group', decision: 'Passed out of which group?' },
+  aiAgentReview: { scene: 'device', subject: 'An agent says it sent the timetable', change: 'The lookup timed out', decision: 'Which step failed and what was allowed?' },
   // World 1
   internet: { scene: 'device', subject: "Campus timetable won’t load", change: "Library page still opens", decision: "One site works and the timetable doesn’t. Is the whole internet down?", status: "Same phone, same Wi-Fi" },
   money: { scene: 'measure', subject: "Design invoice marked paid", change: "Some of the cash pays costs", decision: "After you pay the costs, how much of the money is left?" },

@@ -16,6 +16,8 @@ export const lessonRoutes:Record<Exclude<SkillId,'w1Boss'>,Route> & Record<strin
  builderPaths:['sol','roles'],w5Boss:['spot','career'],community:['p2p','bounty'],content:['spot','bounty'],
  airdrops:['sol','radar'],staking:['stake','chains'],building:['base','roles'],agents:['spot','robot'],
  marketCaps:['spot','radar'],flowRead:['perps','radar'],topDown:['spot','chains'],cycleRisk:['perps','wellness'],
+ tradeFoundations:['spot','chains'],tradeCandles:['spot','radar'],tradeLabRisk:['spot','wellness'],
+ aiReview:['spot','career'],aiEvidence:['spot','career'],aiAgentReview:['spot','robot'],
  quantumKeys:['base','chains'],spot:['spot','chains'],risk:['perps','wellness'],memes:['sol','radar'],
  marketing:['spot','bounty'],challenge:['sol','radar'],growth:['spot','career'],discipline:['perps','gym'],
  consistency:['spot','gym'],psychology:['perps','wellness'],procrastination:['spot','career'],listening:['p2p','society'],

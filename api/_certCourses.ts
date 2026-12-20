@@ -51,6 +51,12 @@ export const CERT_COURSES: Record<string, string> = {
   "topDown": "Analyse a coin top-down",
   "cycleRisk": "Bull or bear: risk and your head",
   "quantumKeys": "Quantum, AI and your keys",
+  "tradeFoundations": "How markets and orders work",
+  "tradeCandles": "Read candles in context",
+  "tradeLabRisk": "Risk before a simulated trade",
+  "aiReview": "AI judgment: ranking and rating",
+  "aiEvidence": "AI judgment: evidence and summaries",
+  "aiAgentReview": "AI judgment: review an agent",
   "marketing": "Marketing & Selling"
 }
 export const CERT_RANKS: string[] = ["Shrimp","Crab","Fish","Dolphin","Shark","Whale"]
@@ -106,5 +112,11 @@ export const CERT_CV: Record<string, string> = {
   "topDown": "Full analysis — fundamental, technical, top-down timeframes, sentiment, contract security and macro, written as a plan",
   "cycleRisk": "Risk and psychology — sizes positions from the stop, runs a bull and bear checklist, and resists FOMO, revenge trading and fake PnL",
   "quantumKeys": "Post-quantum awareness — knows what quantum computers and new attacks threaten in RSA and wallet keys, avoids address reuse, and ignores quantum-panic scams",
+  "tradeFoundations": "Interprets order types, spreads and instrument risks",
+  "tradeCandles": "Reads OHLC and distinguishes confirmation from a failed move",
+  "tradeLabRisk": "Calculates planned risk, trading costs and basic expectancy",
+  "aiReview": "Uses a rubric to rank, rate and label consistently",
+  "aiEvidence": "Checks claims against sources and writes faithful summaries",
+  "aiAgentReview": "Reviews tool results, permissions, and evidence across turns",
   "marketing": "Can position and share work clearly"
 }

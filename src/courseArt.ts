@@ -113,7 +113,7 @@ export function trophy(d: Defs, emblem: string): string {
 }
 
 export type ArtCard = { bg: [string, string]; glow: string; pat: 'dots' | 'grid' | 'hex' | 'lines'; draw: (d: Defs) => string }
-const ART: Record<SkillId, ArtCard> = {
+const ART: Partial<Record<SkillId, ArtCard>> = {
   spot: {
     bg: ['#0b1f33', '#123d4f'], glow: '#2fd38a', pat: 'grid', draw: (d) => {
       const candles = [[24, 50, 42, 54, 1], [33, 44, 36, 47, 0], [42, 46, 40, 50, 1], [51, 38, 33, 41, 1], [60, 40, 37, 44, 0], [69, 31, 26, 35, 1], [78, 33, 29, 37, 0], [87, 24, 19, 28, 1], [96, 18, 13, 22, 1]] as const
@@ -532,7 +532,8 @@ export function renderArt(a: ArtCard, cls: string): HTMLElement {
 }
 
 export function courseArt(id: SkillId, cls = 'lx-art'): HTMLElement {
-  return renderArt(ART[id] ?? ART.spot, cls)
+  const related: Partial<Record<SkillId, SkillId>> = { tradeFoundations: 'spot', tradeCandles: 'topDown', tradeLabRisk: 'risk', aiReview: 'building', aiEvidence: 'records', aiAgentReview: 'agents' }
+  return renderArt(ART[id] ?? ART[related[id] ?? 'spot'] ?? ART.spot!, cls)
 }
 
 /** Grants and hackathons: the gold trophy with a star (it used to be World 1's final picture). */

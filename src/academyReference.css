@@ -1,0 +1,15 @@
+.academy-reference{margin:0 0 14px;padding:12px 15px;border:1px solid #758a7d78;border-radius:16px;line-height:1.45}
+.academy-reference summary{cursor:pointer;font-weight:800;padding:5px 0}
+.academy-reference label{display:grid;gap:5px;margin-top:12px;font-weight:700}
+.academy-reference input,.academy-reference button{font:inherit;min-height:44px;border:1px solid #527263;border-radius:9px;padding:7px 10px;background:#f4faf6;color:#12392c}
+.academy-reference button{cursor:pointer;text-align:left}
+.academy-reference button:focus-visible,.academy-reference input:focus-visible,.academy-reference summary:focus-visible{outline:3px solid #c4933b;outline-offset:2px}
+.academy-reference p{margin:7px 0}
+.academy-pattern{padding:8px 0;border-top:1px solid #758a7d78}
+.academy-pattern fieldset{min-inline-size:0;margin:9px 0 0;border:1px solid #758a7d78;border-radius:9px}
+.academy-pattern fieldset button{display:block;width:100%;margin:5px 0}
+.academy-figures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:9px 0}
+.academy-figures figure{margin:0;background:#fff;color:#173c30;border:1px solid #c4d2c9;border-radius:12px;overflow:hidden}
+.academy-figures svg{width:100%;height:auto;display:block}
+.academy-figures figcaption{padding:0 9px 9px;font-weight:700;font-size:13px}
+@media(max-width:750px){.academy-figures{grid-template-columns:1fr}}
