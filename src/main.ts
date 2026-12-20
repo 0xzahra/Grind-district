@@ -1,3 +1,4 @@
+import './cityStatsDashboard.css'
 import { cityMentor } from './cityMentor.ts'
 import { buildCityGallery, type CityGallery } from './cityGallery.ts'
 import { startForYou, paintForYou, observe as observeYou } from './forYou.ts'
@@ -102,7 +103,7 @@ import { sweepScene } from './batch.ts'
 import { createPortrait } from './portrait.ts'
 import { watchUpdates } from './update.ts'
 import { installLayers } from './layers.ts'
-import { isPublicStats, statsCard, statsCaption, type PublicStats } from './statsPanel.ts'
+import { formatStatsRows, isPublicStats, statsCard, statsCaption, type PublicStats } from './statsPanel.ts'
 import { startPersona, note as personaNote, notePlace, notePanel } from './persona.ts'
 import { initStaff } from './staff.ts'
 import { createPassCard } from './passCard.ts'
@@ -2066,21 +2067,27 @@ const apiAgents = createRemoteAgents(scene)
   const onlineCard = document.createElement('div'); onlineCard.id = 'online-card'; onlineCard.hidden = true
   onlineCard.setAttribute('role', 'dialog'); onlineCard.setAttribute('aria-label', 'City stats')
   let onlineCardTimer = 0
+  let statsDashboard = false
   let lastStats: PublicStats | null = null
   const closeOnlineCard = () => {
+    const restoreFocus = onlineCard.contains(document.activeElement)
     onlineCard.hidden = true
+    statsDashboard = false
+    if (restoreFocus) onlineChip.focus({ preventScroll: true })
     document.body.classList.remove('online-open')
     window.clearInterval(onlineCardTimer)
     onlineCardTimer = 0
   }
-  // A card, not a long list: three headline figures, then short sections of tiles, the small print folded away.
+  // Keep the opened City stats card to three useful numbers.
   const paintOnlineCard = (st: PublicStats | null) => {
     const mk = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text = '') => { const e = document.createElement(tag); e.className = cls; if (text) e.textContent = text; return e }
     const card = statsCard(st, onlineNow)
+    const summary = [card.sections[0]?.tiles.find(t => t.label === 'Active today'), card.sections.find(sec => sec.title === 'Learning')?.tiles[0] ?? card.hero[1], card.hero[2]].filter((t): t is NonNullable<typeof t> => !!t)
     const head = mk('div', 'sc-head')
-    const words = mk('div', 'sc-words'); words.append(mk('p', 'stat-title', 'City stats'), mk('span', 'sc-sub', 'Totals since launch'))
-    head.append(words, mk('span', 'sc-live', `${card.online} online`))
-    const tile = (t: { label: string; value: string; sub?: string }, big = false) => { const d = mk('div', big ? 'sc-tile sc-big' : 'sc-tile'); d.append(mk('b', '', t.value), mk('span', '', t.label)); if (t.sub) d.append(mk('small', '', t.sub)); return d }
+    const words = mk('div', 'sc-words'); words.append(mk('p', 'stat-title', statsDashboard ? 'Stats dashboard' : 'City stats'))
+    onlineCard.setAttribute('aria-label', statsDashboard ? 'Stats dashboard' : 'City stats')
+    head.append(words)
+    const tile = (t: { label: string; value: string; sub?: string }) => { const d = mk('div', 'sc-tile sc-big'); d.append(mk('b', '', t.value), mk('span', '', t.label)); if (t.sub) d.append(mk('small', '', t.sub)); return d }
     const dismiss = mk('button', 'sc-dismiss', '×')
     dismiss.setAttribute('aria-label', 'Close city stats')
     dismiss.onclick = closeOnlineCard
@@ -2095,17 +2102,41 @@ const apiAgents = createRemoteAgents(scene)
       }
       nodes.push(message)
     }
-    if (card.hero.length) { const hero = mk('div', 'sc-hero'); hero.append(...card.hero.map((t) => tile(t, true))); nodes.push(hero) }
-    for (const sec of card.sections) {
-      const box = mk('section', sec.kind === 'chain' ? 'sc-sec sc-chain' : 'sc-sec'); const grid = mk('div', 'sc-grid')
-      grid.append(...sec.tiles.map((t) => tile(t)))
-      const h = mk('h4', '', sec.title)
-      // Base's blue disc and NEAR's N, beside the on-chain heading.
-      if (sec.kind === 'chain') { const marks = mk('span', 'sc-marks'); marks.innerHTML = '<svg viewBox="0 0 40 20" aria-hidden="true"><circle cx="9" cy="10" r="9" fill="#0052ff"/><rect x="3" y="8.5" width="9" height="3" fill="#fff"/><rect x="21" y="1" width="18" height="18" rx="4.5" fill="#f7f3ea"/><path d="M25.5 15V5l9 10V5" fill="none" stroke="#0b100d" stroke-width="2.2" stroke-linejoin="round"/></svg>'; h.prepend(marks) }
-      box.append(h, grid)
-      nodes.push(box)
+    if (!statsDashboard && summary.length) { const hero = mk('div', 'sc-hero'); hero.append(...summary.map(tile)); nodes.push(hero) }
+    if (statsDashboard) {
+      const previousScroll = onlineCard.querySelector('.sc-detail')?.scrollTop ?? 0
+      const back = mk('button', 'sc-dashboard', '‹ Back to City stats'); back.type = 'button'
+      back.onclick = () => {
+        statsDashboard = false
+        paintOnlineCard(lastStats)
+        onlineCard.querySelector<HTMLButtonElement>('.sc-dashboard')?.focus({ preventScroll: true })
+      }
+      nodes.push(back)
+      const detail = mk('div', 'sc-detail')
+      detail.setAttribute('role', 'region')
+      detail.setAttribute('aria-label', 'City counts')
+      detail.tabIndex = 0
+      const counts = mk('dl', 'sc-detail-counts')
+      for (const row of formatStatsRows(st, onlineNow)) {
+        if (row.kind === 'row') counts.append(mk('dt', '', row.label), mk('dd', '', row.value))
+        if (row.kind === 'note' && st) detail.append(mk('p', 'sc-detail-note', row.label))
+      }
+      detail.prepend(counts)
+      nodes.push(detail)
+      const focused = onlineCard.contains(document.activeElement)
+      const focusClass = focused ? (document.activeElement as HTMLElement).className : ''
+      onlineCard.replaceChildren(...nodes)
+      detail.scrollTop = previousScroll
+      if (focused) (focusClass === 'sc-dismiss' ? dismiss : focusClass === 'sc-dashboard' ? back : detail).focus({ preventScroll: true })
+      return
     }
-    if (card.note) { const d = mk('details', 'sc-note'); d.append(mk('summary', '', 'About these numbers'), mk('p', 'stat-note', card.note)); nodes.push(d) }
+    const dashboard = mk('button', 'sc-dashboard', 'Stats dashboard'); dashboard.type = 'button'
+    dashboard.onclick = () => {
+      statsDashboard = true
+      paintOnlineCard(lastStats)
+      onlineCard.querySelector<HTMLButtonElement>('.sc-dashboard')?.focus({ preventScroll: true })
+    }
+    nodes.push(dashboard)
     const who = mk('button', 'stat-players', 'Players online') as HTMLButtonElement; who.type = 'button'
     who.onclick = () => { closeOnlineCard(); window.dispatchEvent(new Event('gd:players')) }
     // Share the numbers as a picture card (logo, live figures, a call to play and a QR code).

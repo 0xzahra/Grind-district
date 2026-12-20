@@ -1,0 +1,7 @@
+/* City stats drill-down is a native part of the overlay, not a new browser tab. */
+html body #online-card button.sc-dashboard { padding: 0 5px; box-shadow: none; border: 0; background: none; border-radius: 4px; cursor: pointer; }
+#online-card .sc-detail { width: 100%; max-height: min(390px, 48dvh); overflow: auto; overscroll-behavior: contain; padding: 0 6px; }
+#online-card .sc-detail-counts { display: grid; grid-template-columns: minmax(0, 1fr) auto; margin: 0; }
+#online-card .sc-detail-counts > * { margin: 0; padding: 8px 4px; border-bottom: 1px solid currentColor; font-size: .82rem; }
+#online-card .sc-detail-counts dd { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+#online-card .sc-detail-note { font-size: .75rem; line-height: 1.45; margin: 12px 0 6px; }
