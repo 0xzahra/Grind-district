@@ -51,6 +51,7 @@
     text-shadow: none!important;
     pointer-events: auto;
   }
+  #city-quick-dock #rail-toggle svg path { stroke: #f6e2b5!important; opacity: 1!important; }
   #studio-hud-top button { border-radius: 22px; min-width: 44px; }
   #studio-hud-top .studio-hud-wallet {
     display: flex; align-items: center; text-align: left; gap: 6px;
