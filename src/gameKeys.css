@@ -46,6 +46,13 @@
     --gd-lip:var(--gd-cta-lip); --gd-rim:#fff5;
     background-image:linear-gradient(180deg,#fff2,transparent 52%,#0524131c)!important;
   }
+  #nav.cc .cc-grid #cc-playground:enabled {
+    background:var(--gd-sheen) #163d30!important;color:#f3f8f1!important;
+    border:1px solid #3b6b57!important;
+  }
+  @media(hover:hover) {
+    #nav.cc .cc-grid #cc-playground:enabled:hover {background-color:#215442!important}
+  }
   #nav #cc-playground,#sheet .gd-guide-rail + .lx .lx-feature {
     --gd-lip:#05291e; --gd-rim:#8ad4ac52;
   }

@@ -1,10 +1,11 @@
+import { loginState } from './luxury.ts'
 import './campusHome.css'
 import { campusTradingReference } from './academyReference.ts'
 // Courses home: unit path with progress rings, continue card, streak, rank header, certificate gallery.
-import { lessonStreak, welcomeBack } from './lessonStreak.ts'
+import { welcomeBack } from './lessonStreak.ts'
 import { COURSES } from './courses.ts'
 import { getSave } from './state.ts'
-import { RANKS, SKILL_META, type SkillId } from './logic.ts'
+import { SKILL_META, type SkillId } from './logic.ts'
 import { openSectionCertificate } from './sectionCertificate.ts'
 import { campusTopics, campusTopicLessons, sectionCredentials, missingSectionLessons } from './campusSections.ts'
 import { courseArt } from './courseArt.ts'
@@ -67,10 +68,6 @@ export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () =>
   }
   const onPath = PATH_LESSONS
   const done = onPath.filter(passed).length
-  const rankI = RANKS.reduce((a, r, i) => (s.xp >= r.xp ? i : a), 0)
-  const next = RANKS[rankI + 1]
-  const cur = RANKS[rankI]
-  const frac = next ? (s.xp - cur.xp) / (next.xp - cur.xp) : 1
   // Feature the next playable course once. The topic grid below still lists
   // every other course, including locked and completed ones.
   const nextId = nextMission()
@@ -90,27 +87,41 @@ export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () =>
   // Soft streak: missed days reset it quietly; a returning player gets one gentle line, once that day.
   const back = welcomeBack()
   if (back) root.append(h('p', 'lx-welcome', back))
-  const head = h('div', 'lx-head')
-  const meta = h('div', 'lx-meta')
-  meta.append(h('b', '', 'Level ' + (rankI + 1) + ' · ' + cur.label),
-    h('small', '', 'Reputation ' + s.reputation + (next ? ' · Next: ' + next.label : ' · Top rank')))
-  const streak = h('div', 'lx-streak')
-  streak.append(h('b', '', String(lessonStreak())), h('small', '', 'day streak'))
-  head.append(ring(frac, 36, String(rankI + 1)), meta, streak)
-  root.append(head)
-  if (onBoard || onChallenge) {
-    const shortcuts = h('div', 'lx-shortcuts')
-    const link = (action: () => void, cls: string, title: string, detail: string) => {
-      const key = h('button', cls)
-      key.type = 'button'
-      key.append(h('b', '', title), h('small', '', detail))
-      key.onclick = action
-      shortcuts.append(key)
-    }
-    if (onChallenge) link(onChallenge, 'st-event', 'Campus Challenge', '4 decisions')
-    if (onBoard) link(onBoard, 'lx-board', 'Leaderboard', 'Weekly & all-time')
-    root.append(shortcuts)
+  // Rank and reputation are already on Profile. Keep only the Campus actions here.
+  const shortcuts = h('div', 'lx-shortcuts')
+  const link = (action: () => void, cls: string, title: string, detail: string, icon: string) => {
+    const key = h('button', 'lx-action ' + cls)
+    key.type = 'button'
+    const mark = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+    mark.setAttribute('viewBox', '0 0 24 24')
+    mark.setAttribute('aria-hidden', 'true')
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+    line.setAttribute('d', icon)
+    mark.append(line)
+    key.append(mark, h('b', '', title), h('small', '', detail))
+    key.onclick = action
+    shortcuts.append(key)
+    return key
   }
+  if (onChallenge) link(onChallenge, 'st-event', 'Campus Challenge', '4 decisions', 'm12 3 2.2 5.3L20 9l-4.2 3.8 1.2 5.7-5-3-5 3 1.2-5.7L4 9l5.8-.7L12 3Z')
+  if (onBoard) link(onBoard, 'lx-board', 'Leaderboard', 'Weekly & all-time', 'M3 20V11h6v9m0 0V4h6v16m0 0v-7h6v7M3 20h18')
+  const checkIn = loginState()
+  const now = new Date(), yesterday = new Date(now)
+  yesterday.setDate(now.getDate() - 1)
+  const dayKey = (d: Date) => d.toLocaleDateString('en-CA')
+  const current = checkIn.last === dayKey(now) || checkIn.last === dayKey(yesterday) ? checkIn.streak : 0
+  const streakInfo = h('div', 'lx-streak-info')
+  streakInfo.id = 'campus-streak-info'
+  streakInfo.hidden = true
+  streakInfo.append(h('b', '', 'Daily check-in streak'), h('p', '', current === 1 ? 'You have checked in 1 day in a row.' : `You have checked in ${current} days in a row.`),
+    h('p', '', 'Claim your daily check-in when you play to keep the streak going. Your current count can show on the in-game leaderboard.'))
+  const streakKey = link(() => {
+    streakInfo.hidden = !streakInfo.hidden
+    streakKey.setAttribute('aria-expanded', String(!streakInfo.hidden))
+  }, 'lx-streak-action', 'Streak', `${current} ${current === 1 ? 'day' : 'days'}`, 'M12 3c1 5 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 2-2 2-5 1-9Z')
+  streakKey.setAttribute('aria-controls', streakInfo.id)
+  streakKey.setAttribute('aria-expanded', 'false')
+  root.append(shortcuts, streakInfo)
   const path = h('div', 'lx-path-heading')
   path.append(h('h3', '', 'Your path'), h('span', '', done + ' / ' + onPath.length + ' passed'))
   root.append(path)

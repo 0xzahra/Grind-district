@@ -2020,6 +2020,7 @@ const apiAgents = createRemoteAgents(scene)
     } catch { /* private mode: the trading floor */ }
     const card = document.createElement('button')
     card.type = 'button'; card.className = 'cc-quick-choice'; card.id = 'cc-featured'
+    card.hidden = true // Keep the route and rotation, but show only For You and Needs in the menu.
     card.dataset.feature = pick.id
     card.dataset.destination = pick.go
     card.setAttribute('aria-label', `Featured: ${pick.title}. ${pick.sub}`)
@@ -2182,8 +2183,16 @@ const apiAgents = createRemoteAgents(scene)
       detail.tabIndex = 0
       const counts = mk('dl', 'sc-detail-counts')
       for (const row of formatStatsRows(st, onlineNow)) {
-        if (row.kind === 'row') counts.append(mk('dt', '', row.label), mk('dd', '', row.value))
-        if (row.kind === 'note' && st) detail.append(mk('p', 'sc-detail-note', row.label))
+        if (row.kind === 'row') {
+          const pair = mk('div', 'sc-count-row')
+          pair.append(mk('dt', '', row.label), mk('dd', '', row.value))
+          counts.append(pair)
+        }
+        if (row.kind === 'note') {
+          const notes = mk('details', 'sc-detail-notes')
+          notes.append(mk('summary', '', 'How these numbers are counted'), mk('p', 'sc-detail-note', row.label))
+          detail.append(notes)
+        }
       }
       detail.prepend(counts)
       nodes.push(detail)

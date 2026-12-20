@@ -1714,6 +1714,6 @@
       "body": "Open Zahra Mentor and tap the question button. Ask where to find a practice space, how certificates work or what a lesson means. The built-in answers work without signing in.",
       "push": false
     },
-    {"id":"u1220-corner-controls","title":"More breathing room around the joystick","body":"Menu, Gallery, Camera, Mentor and Metas sweep around the joystick without crowding the bottom of your screen.","push":false}
-  ]
-}
+    {"id":"u1220-corner-controls","title":"More breathing room around the joystick","body":"Menu, Gallery, Camera, Mentor and Metas sweep around the joystick without crowding the bottom of your screen.","push":false},
+  {"id": "u1220-menu-campus-city-stats", "title": "Clearer menus, Campus and city stats", "body": "Learn and Playground fit neatly in the menu. Campus has dedicated Challenge, Leaderboard and Streak buttons, and the stats dashboard is easier to read on phones.", "push": false}
+]

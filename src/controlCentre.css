@@ -228,13 +228,6 @@
   #nav.cc .cc-grid :is(#cc-career,#cc-playground) {
     grid-column:span 2!important; flex-direction:row!important; min-height:46px!important; gap:7px!important;
   }
-  #nav.cc .cc-grid #cc-playground:not(:disabled) {
-    background:var(--gd-logo-green)!important; color:#082a21!important; border:1px solid #059d57!important;
-  }
-  #nav.cc .cc-grid #cc-playground :is(.cc-label,svg) { color:#082a21!important }
-  @media (hover:hover) {
-    #nav.cc .cc-grid #cc-playground:not(:disabled):hover { filter:brightness(1.08)!important }
-  }
   @media (min-width:740px) {
     #nav.cc .cc-grid #cc-picks:has(> #cc-foryou:not([hidden])):has(> #cc-featured) { grid-template-columns:minmax(0,1fr) minmax(0,1fr) }
     #nav.cc #cc-picks #cc-featured:not(:first-child) { border-top:none!important; padding-inline-start:9px!important }
@@ -272,7 +265,7 @@
 
 @layer cityPreferences {
   #nav.cc .cc-grid #cc-quick-choices {
-    grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;
+    grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;
     margin:0;padding:0;min-width:0
   }
   #nav.cc .cc-grid #cc-quick-choices .cc-quick-choice {
@@ -303,4 +296,25 @@
     background:var(--city-panel); color:var(--city-ink); border:1px solid var(--city-stroke);
   }
   #nav.cc #cc-scam-resume[hidden] {display:none!important}
+}
+
+@layer cityPreferences {
+  #nav.cc .cc-grid #cc-quick-choices .cc-quick-choice[hidden] {display:none!important}
+  #nav.cc .cc-grid :is(#cc-career,#cc-playground) {
+    box-sizing:border-box; min-width:0; width:100%; min-height:48px!important; padding:4px 7px!important;
+    align-items:center; justify-content:center; text-align:start; gap:6px!important;
+  }
+  #nav.cc .cc-grid #cc-playground .cc-practice-copy {
+    display:grid;gap:1px;min-width:0;line-height:1.18;
+  }
+  #nav.cc .cc-grid #cc-playground .cc-practice-copy :is(.cc-label,small) {
+    display:block;text-align:start;white-space:nowrap;overflow-wrap:normal;
+  }
+  #nav.cc .cc-grid #cc-playground .cc-practice-copy small {
+    font:560 10px/1.15 var(--cc-type,system-ui);color:#b9e2cf;
+  }
+  #nav.cc .cc-grid #cc-playground .cc-circle {color:#b9e2cf}
+  @media(min-width:740px) {
+    #nav.cc .cc-grid :is(#cc-career,#cc-playground) {min-height:50px!important}
+  }
 }
