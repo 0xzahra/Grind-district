@@ -2127,7 +2127,9 @@ const apiAgents = createRemoteAgents(scene)
       nodes.push(message)
     }
     if (card.hero.length) { const hero = mk('div', 'sc-hero'); hero.append(...card.hero.map(tile)); nodes.push(hero) }
-    if (card.note) { const d = mk('details', 'sc-note'); d.append(mk('summary', '', 'About these numbers'), mk('p', 'stat-note', card.note)); nodes.push(d) }
+    const dashboard = mk('a', 'sc-dashboard', 'Stats dashboard')
+    dashboard.href = '/stats.html'; dashboard.target = '_blank'; dashboard.rel = 'noopener'
+    nodes.push(dashboard)
     const who = mk('button', 'stat-players', 'Players online') as HTMLButtonElement; who.type = 'button'
     who.onclick = () => { closeOnlineCard(); window.dispatchEvent(new Event('gd:players')) }
     // Share the numbers as a picture card (logo, live figures, a call to play and a QR code).

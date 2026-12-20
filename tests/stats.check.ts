@@ -1,6 +1,6 @@
 // Online pill stats: public counts only, honest empty history, and the API event allowlist.
-import { previewTotals, previewJourney } from '../api/_previewStats.ts'
-import { statsCard, statsCaption, formatStatsRows, isPublicStats, type PublicStats } from '../src/statsPanel.ts'
+import { previewTotals } from '../api/_previewStats.ts'
+import { statsCard, statsCaption, statsShareDate, statsShareMetrics, formatStatsRows, isPublicStats, type PublicStats } from '../src/statsPanel.ts'
 import { STATS_EVENT_NAMES, lagosDayStart, publicEventProps } from '../api/_stats.ts'
 
 const sample: PublicStats = {
@@ -64,12 +64,32 @@ const compact = statsCard({ ...sample, learners: 17, lessonsPassed: 31, certific
 check(JSON.stringify(compact.hero.map(t => [t.label, t.value])) === JSON.stringify([
   ['Active today', '58'], ['Learners', '17'], ['Certificates issued', '9'],
 ]), 'City stats shows only daily activity, distinct learners and issued certificates')
+check(compact.hero[0].sub === undefined && compact.note === null, 'Lagos-time sublabel and explanation are left to the dashboard')
 check(!Object.hasOwn(compact, 'sections') && !Object.hasOwn(compact, 'online'), 'wallet, chain and online detail do not leak into compact card')
 check(statsCard({ ...sample, learners: 0, certificates: 0 }).hero.slice(1).every(t => t.value === '0'), 'measured zero remains zero')
 check(statsCard({ ...sample, learners: -1, lessonsPassed: 31 }).hero[1].label === 'Courses passed', 'fall back to courses only when learner count is unavailable')
 check(statsCard({ ...sample, lessonsPassed: 31, certificates: -1 }).hero[1].value === '31', 'fallback is the measured course count')
 check(statsCard({ ...sample, certificates: -1 }).hero[2].value === '—', 'an invalid issued-certificate count is not zero')
 check(statsCard(null).hero.length === 0 && statsCard(null).note === null, 'loading and retry do not imply zero or duplicate the failure message')
+
+const sharedSample = { ...sample, registered: 1, signIns: 937, visitorsAll: 999, learners: 4, lessonsPassed: 0, certificates: 5, returning7d: 40 }
+const picture = statsShareMetrics(sharedSample)
+check(JSON.stringify(picture.hero.map(t => [t.label, t.value])) === JSON.stringify([
+  ['Players', '1'], ['Courses passed', '0'], ['Certificates issued', '5'],
+]), 'share picture has three truthful all-time highlights, including a measured zero')
+check(picture.context.map(t => t.label).join(',') === 'Visitors,Learners', 'only visitors and learners are optional supporting counts')
+const sharedCaption = statsCaption(sharedSample)
+for (const output of [sharedCaption.short, sharedCaption.full]) {
+  check(/1 registered player\b.*0 courses passed.*5 certificates issued/is.test(output), 'captions include the same three highlights')
+  check(!/sign-ins|return|7 days|mint|\bBase\b|\bNEAR\b|AI agent|wallet|937/i.test(output), 'edited-out numbers and language stay out of the captions')
+}
+check(!/999 visitors|4 learners/.test(sharedCaption.short) && /999 visitors · 4 learners/.test(sharedCaption.full), 'only the long caption adds optional totals')
+const missing = { ...sample, learners: -1, visitorsAll: NaN, certificates: undefined, lessonsPassed: -1 }
+check(statsShareMetrics(missing).hero.slice(1).every((t) => t.value === '—' && t.count === null) && statsShareMetrics(missing).context.length === 0, 'missing or malformed values do not appear as zero')
+check(/some totals were unavailable/i.test(statsCaption(missing).full) && !/0 (certificates|courses)/.test(statsCaption(missing).full), 'partial captions state the limitation without fake counters')
+check(/city totals are unavailable/i.test(statsCaption(null).full), 'no-data caption is not presented as measured stats')
+check(statsShareDate('2026-12-19T23:12:00Z') === '20 DEC 2026', 'snapshot label uses the source checked date in Lagos')
+check(statsShareDate('bad timestamp', new Date('2026-12-20T13:00:00Z')) === '20 DEC 2026', 'malformed timestamps fall back to the current date')
 
 const fallback = formatStatsRows(null, 1)
 check(fallback.some((r) => r.kind === 'row' && r.label === 'Online now' && r.value === '1'), 'online now still shows when the API fails')
@@ -95,36 +115,25 @@ const originalFetch = globalThis.fetch
 try {
   let calls = 0
   let status = 200
-  let range = 14
   let supply = '0x' + '0'.repeat(64)
   globalThis.fetch = async (url, options) => {
     calls++
     if (url === 'https://mainnet.base.org') return Response.json({ result: supply })
     check(options?.credentials === 'omit' && !options?.headers && options.redirect === 'error', 'no caller credentials or redirects')
-    if (url === 'https://www.grinddistrict.app/api/track?op=stats') return Response.json({ ...sample, certificates: 5, extra: 'private', learners: -3 })
-    check(url === 'https://www.grinddistrict.app/api/track?op=funnel&days=14', 'only fixed aggregate endpoint')
-    return Response.json({
-      windowDays: range, generatedAt: '2026-12-01T02:00:00Z', firstSessions: 12, topups: { payments: 17 },
-      steps: ['enter_city', 'lesson_start', 'lesson_complete', 'cv_seen'].map((id, i) => ({ id, label: 'private', reached: [10, 5, 2, 0][i] })),
-    }, { status })
+    check(url === 'https://www.grinddistrict.app/api/track?op=stats', 'only the fixed public-totals endpoint')
+    return Response.json({ ...sample, certificates: 5, extra: 'private', learners: -3 }, { status })
   }
   process.env.VERCEL_ENV = 'production'
-  check(await previewJourney(14) === null && await previewTotals() === null && calls === 0, 'production never uses preview relay')
+  check(await previewTotals() === null && calls === 0, 'production never uses preview relay')
   process.env.VERCEL_ENV = 'preview'
-  check(await previewJourney(21) === null && calls === 0, 'no arbitrary range requests')
-  const snapshot = await previewJourney(14)
-  check(snapshot?.windowDays === 14 && snapshot.firstSessions === 12 && snapshot.reached.lesson_complete === '<5' && snapshot.reached.cv_seen === 0, 'aggregate, suppressed small counts and real zero')
-  check(!/private|topups/.test(JSON.stringify(snapshot)), 'private fields cannot escape')
   const totals = await previewTotals()
   check(totals?.certificates === 5 && totals.learners === undefined && totals.source === 'live-public' && totals.baseSource === 'rpc' && totals.mintsBase === 0 && !('extra' in totals), 'only valid public counters and independently checked supply')
   supply = '0x'
   const noChain = await previewTotals()
-  check(noChain?.baseSource === 'unavailable' && !statsCaption(noChain).short.includes('0 certificates minted'), 'an unavailable chain is not zero')
+  check(noChain?.baseSource === 'unavailable' && !/minted|chain/.test(statsCaption(noChain).short), 'no chain numbers are shared')
   check(statsCard(noChain).hero[1].value === '—', 'a missing course total is not zero')
-  range = 7
-  check(await previewJourney(14) === null, 'reject a mismatched upstream range')
   status = 401
-  check(await previewJourney(14) === null, 'a restricted report stays unavailable')
+  check(await previewTotals() === null, 'a restricted totals response stays unavailable')
 } finally {
   globalThis.fetch = originalFetch
   if (previousEnv === undefined) delete process.env.VERCEL_ENV

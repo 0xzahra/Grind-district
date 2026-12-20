@@ -1,5 +1,6 @@
 import { ImageResponse } from '@vercel/og'
 import qrcode from 'qrcode-generator'
+import { statsShareDate, statsShareMetrics, type StatsShareSource } from '../src/statsPanel.ts'
 
 // GET /api/og?u=<username>: the 1200x630 link preview for /cv/<username> on X and other apps.
 // First choice: the player's own invite photo card (avatar, name, rank, reputation, invite code), drawn in the game
@@ -59,40 +60,48 @@ function notePicture(q: URLSearchParams): Response {
   return new ImageResponse(tree as never, { width: 1024, height: 512, headers: { 'cache-control': 'public, max-age=86400, s-maxage=604800, immutable' } })
 }
 
-/** The live city stats as a 1200 x 630 link preview for /s/stats: the city photo, the logo, the headline figures
- *  and a call to play. Counts only (the same public numbers as the Online card); refreshed every hour. */
+/** The landscape link preview keeps the same public figures as the downloadable portrait. */
 async function statsPicture(): Promise<Response> {
-  type S = { visitorsAll?: number; learners?: number; lessonsPassed?: number; certificates?: number; registered?: number; mintsBase?: number; baseSource?: 'events' | 'rpc' | 'unavailable' }
   const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 6000)
-  const st = await fetch(`${ORIGIN}/api/track?op=stats`, { signal: ctl.signal }).then((r) => (r.ok ? (r.json() as Promise<S>) : null)).catch(() => null)
-  clearTimeout(t)
-  const k = (v: number | undefined) => { const x = Math.max(0, Math.round(Number(v) || 0)); return x >= 10000 ? `${(x / 1000).toFixed(x >= 100000 ? 0 : 1)}k` : x.toLocaleString('en-US') }
-  const tiles: Array<[string, string]> = st ? ([
-    ['Players', st.registered], ['Courses passed', st.lessonsPassed], ['Certificates', st.certificates],
-    ['Visitors', st.visitorsAll], ['Learners', st.learners], [st.baseSource === 'events' ? 'Mint events' : 'Base mints', st.baseSource === 'rpc' || st.baseSource === 'events' ? st.mintsBase : undefined],
-  ] as Array<[string, number | undefined]>).filter(([, v]) => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0).slice(0, 6).map(([l, v]) => [l, k(v)]) : []
-  const facts: Array<[string, string]> = [['To play', 'Free'], ['Live city', '24/7'], ['Web3 CV', 'Yours']]
-  const show = tiles.length >= 3 ? tiles : [...tiles, ...facts].slice(0, 3)
-  const tile = ([label, value]: [string, string], i: number) => h('div', { width: 172, height: 128, flexDirection: 'column', justifyContent: 'center', padding: '0 20px', borderRadius: 22, background: 'rgba(255,255,255,0.09)', border: `2px solid ${i === 0 ? 'rgba(59,250,164,0.55)' : 'rgba(233,207,142,0.42)'}` },
-    h('div', { fontSize: value.length > 5 ? 38 : 46, fontWeight: 800, color: i === 0 ? '#3bfaa4' : GOLD }, value),
-    h('div', { fontSize: 17, color: 'rgba(247,243,234,0.78)', marginTop: 4, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1 }, label))
+  let st: StatsShareSource | null = null
+  try {
+    const response = await fetch(`${ORIGIN}/api/track?op=stats`, { signal: ctl.signal })
+    if (response.ok) {
+      const body: unknown = await response.json()
+      if (body && typeof body === 'object' && !Array.isArray(body)) st = body as StatsShareSource
+    }
+  } catch { /* Keep a useful city preview without inventing counts. */ } finally { clearTimeout(t) }
+  const { hero, context } = statsShareMetrics(st)
+  const measured = hero.some((item) => item.count !== null) || context.length > 0
+  const tile = ({ label, value, count }: typeof hero[number], i: number) => h('div', { width: 170, height: context.length ? 151 : 192, flexDirection: 'column', justifyContent: 'center', padding: '0 15px', borderRadius: 22, background: i === 0 ? '#143d2c' : '#142820', border: `2px solid ${i === 0 ? '#468769' : '#486354'}` },
+    h('div', { fontSize: value.length > 6 ? 33 : 44, fontWeight: 800, color: i === 0 ? '#92edc1' : '#f7f3ea' }, value),
+    h('div', { fontSize: 15, color: '#e1ece6', marginTop: 8, fontWeight: 700 }, label),
+    ...(count === null ? [h('div', { fontSize: 13, color: '#aebfb6', marginTop: 5 }, 'Not available')] : []))
   const tree = h('div', { width: 1200, height: 630, position: 'relative', background: '#07130d', fontFamily: 'sans-serif', overflow: 'hidden' },
     { type: 'img', props: { src: `${ORIGIN}/brand/title-l.jpg`, width: 1200, height: 630, style: { position: 'absolute', left: 0, top: 0, objectFit: 'cover' } } },
-    h('div', { position: 'absolute', left: 0, top: 0, width: 1200, height: 630, background: 'linear-gradient(90deg, rgba(4,12,8,0.94) 0%, rgba(4,12,8,0.82) 55%, rgba(4,12,8,0.7) 100%)' }),
+    h('div', { position: 'absolute', left: 0, top: 0, width: 1200, height: 630, background: 'linear-gradient(90deg, rgba(4,16,12,0.80) 0%, rgba(4,16,12,0.65) 52%, rgba(4,16,12,0.97) 100%)' }),
     h('div', { position: 'absolute', left: 18, top: 18, width: 1164, height: 594, borderRadius: 30, border: '3px solid rgba(233,207,142,0.75)' }),
-    h('div', { position: 'absolute', left: 64, top: 56, width: 480, height: 520, flexDirection: 'column' },
-      { type: 'img', props: { src: `${ORIGIN}/brand/logo-new.png`, width: 210, height: 130 } },
-      h('div', { marginTop: 30, fontSize: 58, fontWeight: 800, color: '#f7f3ea', lineHeight: 1.08 }, 'A whole city learning Web3.'),
-      h('div', { marginTop: 16, fontSize: 25, color: '#c3cec7' }, 'Live city stats · free to play in your browser'),
-      h('div', { marginTop: 'auto' },
-        h('div', { padding: '16px 32px', borderRadius: 999, background: 'linear-gradient(180deg, #3bfaa4 0%, #12d77c 100%)', color: '#04160e', fontSize: 27, fontWeight: 800 }, 'Play free at grinddistrict.app'))),
-    h('div', { position: 'absolute', left: 590, top: 70, width: 560, flexWrap: 'wrap', gap: 14 },
-      h('div', { width: 560, alignItems: 'center', marginBottom: 6 },
-        h('div', { width: 14, height: 14, borderRadius: 7, background: '#3bfaa4', marginRight: 10 }),
-        h('div', { fontSize: 22, fontWeight: 800, color: '#f7f3ea', letterSpacing: 2 }, 'LIVE CITY STATS')),
-      ...show.map(tile)))
-  // Live numbers keep for an hour; the fallback (the numbers did not load in time) only for a minute.
-  return new ImageResponse(tree as never, { width: 1200, height: 630, headers: { 'cache-control': tiles.length >= 3 ? 'public, max-age=600, s-maxage=3600' : 'public, max-age=60, s-maxage=60' } })
+    h('div', { position: 'absolute', left: 62, top: 53, width: 470, height: 525, flexDirection: 'column' },
+      { type: 'img', props: { src: `${ORIGIN}/brand/logo-new.png`, width: 180, height: 111 } },
+      h('div', { fontSize: 64, fontWeight: 800, color: '#f7f3ea', marginTop: 28 }, 'Grind District'),
+      h('div', { fontSize: 64, fontWeight: 800, color: GOLD }, 'in numbers.'),
+      h('div', { marginTop: 13, fontSize: 23, color: '#e0ebe4' }, 'A free 3D city for learning Web3.'),
+      h('div', { marginTop: 'auto', alignItems: 'center', padding: '14px 16px 14px 24px', borderRadius: 25, background: '#103a2b', border: '1px solid #507965', justifyContent: 'space-between' },
+        h('div', { flexDirection: 'column' },
+          h('div', { fontSize: 20, fontWeight: 800, color: '#92edc1' }, 'PLAY FREE'),
+          h('div', { fontSize: 27, fontWeight: 800, color: '#f7f3ea', marginTop: 4 }, 'grinddistrict.app')),
+        qrImg(`${ORIGIN}/?src=stats-card`, 96))),
+    h('div', { position: 'absolute', left: 579, top: 115, width: 559, flexDirection: 'column' },
+      h('div', { fontSize: 19, fontWeight: 800, color: GOLD, letterSpacing: 1 }, `CITY STATS  ·  ${statsShareDate(st?.checkedAt)}`),
+      h('div', { marginTop: 52, color: '#b6ddc7', fontSize: 18, fontWeight: 800, letterSpacing: 1 }, 'ALL-TIME TOTALS'),
+      ...(measured ? [
+        h('div', { marginTop: 16, gap: 12 }, ...hero.map(tile)),
+        ...(context.length ? [h('div', { marginTop: 16, padding: '15px 18px', gap: 30, borderRadius: 16, background: '#142820', border: '1px solid #486354' },
+          ...context.map(({ label, value }) => h('div', { color: '#e1ece6', fontSize: 21, fontWeight: 700 }, `${value} ${label.toLowerCase()}`)))] : []),
+      ] : [h('div', { marginTop: 16, height: 192, padding: '0 22px', justifyContent: 'center', flexDirection: 'column', borderRadius: 22, background: '#142820', border: '2px solid #486354' },
+        h('div', { fontSize: 29, fontWeight: 800, color: '#f7f3ea' }, 'City totals are unavailable'),
+        h('div', { marginTop: 8, fontSize: 19, color: '#c3d3c9' }, 'You can still explore and play.'))])))
+  return new ImageResponse(tree as never, { width: 1200, height: 630, headers: { 'cache-control': measured ? 'public, max-age=600, s-maxage=3600' : 'public, max-age=60, s-maxage=60' } })
 }
 
 export async function GET(req: Request): Promise<Response> {

@@ -1,4 +1,4 @@
-import { previewJourney, previewTotals } from './_previewStats.js'
+import { previewTotals } from './_previewStats.js'
 import { createClient } from '@supabase/supabase-js'
 import { stocksHandler } from './_stocks.js'
 import { newsHandler } from './_news.js'
@@ -10,7 +10,7 @@ import { collectFunnel, funnelAllowed } from './_funnel.js'
 
 // Accepts batched client events and inserts them with the service role. 202 no-op until env vars exist.
 const NAMES = new Set<string>(STATS_EVENT_NAMES)
-type Req = { method?: string; query?: Record<string, string | string[] | undefined>; body?: { events?: Array<Record<string, unknown>> } }
+type Req = { method?: string; query?: Record<string, string | string[] | undefined>; headers?: Record<string, string | string[] | undefined>; body?: { events?: Array<Record<string, unknown>> } }
 type Res = { status(n: number): { json(b: unknown): void } }
 
 export default async function handler(req: Req, res: Res) {
@@ -57,21 +57,14 @@ export default async function handler(req: Req, res: Res) {
     ;(res as unknown as { setHeader?: (k: string, v: string) => void }).setHeader?.('cache-control', 'public, max-age=30, s-maxage=60, stale-while-revalidate=180')
     return res.status(200).json(out)
   }
-  if (req.method === 'GET' && req.query?.op === 'funnel') {
-    // Drop-off and retention summary for /stats.html. Counts only (see _funnel.ts).
-    const q = req.query
-    if (!funnelAllowed(typeof q.key === 'string' ? q.key : undefined)) return res.status(401).json({ error: 'key needed' })
-    const out = await collectFunnel(Number(q.days) || 14).catch(() => ({ error: 'could not read events', status: 500 }))
-    if ('error' in out && out.status === 503 && process.env.VERCEL_ENV === 'preview'
-      && !process.env.STATS_KEY && q.key === undefined && typeof q.days === 'string' && /^(7|14|30)$/.test(q.days)) {
-      const snapshot = await previewJourney(Number(q.days)).catch(() => null)
-      if (snapshot) {
-        ;(res as Res & { setHeader?: (k: string, v: string) => void }).setHeader?.('cache-control', 'private, max-age=60')
-        return res.status(200).json(snapshot)
-      }
-    }
+  if (req.query?.op === 'funnel') {
+    ;(res as Res & { setHeader?: (k: string, v: string) => void }).setHeader?.('cache-control', 'private, no-store')
+    if (req.method !== 'GET') return res.status(405).json({ error: 'GET only' })
+    const authorization = req.headers?.authorization
+    const key = typeof authorization === 'string' && authorization.startsWith('Bearer ') ? authorization.slice(7) : undefined
+    if (!funnelAllowed(key)) return res.status(401).json({ error: 'Owner access required' })
+    const out = await collectFunnel(Number(req.query.days) || 14).catch(() => ({ error: 'could not read events', status: 500 }))
     if ('error' in out) return res.status(out.status).json({ error: out.error })
-    ;(res as unknown as { setHeader?: (k: string, v: string) => void }).setHeader?.('cache-control', 'private, max-age=60')
     return res.status(200).json(out)
   }
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' })

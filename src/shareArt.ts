@@ -4,7 +4,7 @@
 import qrcode from 'qrcode-generator'
 import { loadPicture, SITE, type StatsShareTheme } from './sharePicture.ts'
 import type { Flyer } from './posters.ts'
-import { chainHonest, type PublicStats } from './statsPanel.ts'
+import { statsShareDate, statsShareMetrics, type PublicStats } from './statsPanel.ts'
 
 const SANS = '"Inter Variable", Inter, system-ui, sans-serif'
 const DISPLAY = SANS
@@ -19,14 +19,6 @@ async function ready(): Promise<{ logo: HTMLImageElement | null; city: HTMLImage
 
 const canvasOf = (w: number, h: number) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')!] as const }
 const rr = (g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) => { g.beginPath(); if (typeof g.roundRect === "function") g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h) }
-
-/** Fill the canvas with a photo (cover), or the game's deep green if it did not load. */
-function cover(g: CanvasRenderingContext2D, img: HTMLImageElement | null, w: number, h: number): void {
-  g.fillStyle = '#07130d'; g.fillRect(0, 0, w, h)
-  if (!img) return
-  const k = Math.max(w / img.width, h / img.height)
-  g.drawImage(img, (w - img.width * k) / 2, (h - img.height * k) / 2, img.width * k, img.height * k)
-}
 
 /** A QR code for `link` on a white rounded tile. */
 function qr(g: CanvasRenderingContext2D, link: string, x: number, y: number, size: number): void {
@@ -67,111 +59,118 @@ function ctaBand(g: CanvasRenderingContext2D, x: number, y: number, w: number, h
   g.restore()
 }
 
-/** A number for a card: 1,587 or 12.4k. */
-const big = (v: number | undefined) => {
-  if (typeof v !== 'number' || !Number.isFinite(v) || v < 0) return '—'
-  const x = Math.round(v)
-  return x >= 10000 ? `${(x / 1000).toFixed(x >= 100000 ? 0 : 1)}k` : x.toLocaleString('en-US')
+/** Compact, high-contrast CTA with a four-module quiet zone for camera scanning. */
+function statsCta(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, light: boolean): void {
+  const link = `${SITE}/?src=stats-card`
+  const q = qrcode(0, 'M'); q.addData(link); q.make()
+  const n = q.getModuleCount(), qSize = 150, step = Math.floor(qSize / (n + 8))
+  const qx = x + w - 32 - qSize, qy = y + Math.floor((h - qSize) / 2), pad = Math.floor((qSize - n * step) / 2)
+  const deck = g.createLinearGradient(x, y, x + w, y + h)
+  deck.addColorStop(0, '#103a2b'); deck.addColorStop(1, '#0a231b')
+  g.fillStyle = deck; rr(g, x, y, w, h, 28); g.fill()
+  g.strokeStyle = light ? '#103a2b' : '#31644f'; g.lineWidth = 2; g.stroke()
+  g.fillStyle = '#ffffff'; rr(g, qx, qy, qSize, qSize, 13); g.fill()
+  g.fillStyle = '#0b100d'
+  for (let row = 0; row < n; row++) for (let col = 0; col < n; col++) {
+    if (q.isDark(row, col)) g.fillRect(qx + pad + col * step, qy + pad + row * step, step, step)
+  }
+  const tx = x + 42, max = qx - tx - 20
+  g.fillStyle = MINT; g.font = `800 23px ${SANS}`; g.fillText('PLAY FREE', tx, y + 50, max)
+  g.fillStyle = INK; g.font = `800 41px ${SANS}`; g.fillText('Enter the city', tx, y + 104, max)
+  g.fillStyle = '#b8d3c4'; g.font = `600 26px ${SANS}`; g.fillText('grinddistrict.app', tx, y + 146, max)
 }
 
-/** Base's mark (a blue disc with a bar) and NEAR's (an N in a dark tile), small, for the on-chain panel. */
-function chainMarks(g: CanvasRenderingContext2D, x: number, y: number): number {
-  g.fillStyle = '#0052ff'; g.beginPath(); g.arc(x + 18, y + 18, 18, 0, Math.PI * 2); g.fill()
-  g.fillStyle = '#ffffff'; g.fillRect(x + 6, y + 15, 17, 6)
-  g.fillStyle = '#f7f3ea'; rr(g, x + 44, y, 36, 36, 9); g.fill()
-  g.strokeStyle = '#0b100d'; g.lineWidth = 4; g.lineJoin = 'round'
-  g.beginPath(); g.moveTo(x + 53, y + 27); g.lineTo(x + 53, y + 9); g.lineTo(x + 71, y + 27); g.lineTo(x + 71, y + 9); g.stroke()
-  return 80
-}
-
-/** The city stats as a premium card: the totals so far (players, courses, certificates), the city and learning
- *  numbers, everything on-chain (Base and NEAR together), and a call to play with a QR code. No "online now". */
+/** The public stats portrait. Use the real city as the masthead and let three public figures lead. */
 export async function statsShareArt(st: PublicStats | null, theme: StatsShareTheme = 'dark'): Promise<HTMLCanvasElement> {
   const { logo, city } = await ready()
-  const W = 1080, H = 1350
+  const W = 1080, H = 1350, bodyY = 592, x = 70, width = W - x * 2
   const [c, g] = canvasOf(W, H)
   const light = theme === 'light'
-  cover(g, city, W, H)
-  const shade = g.createLinearGradient(0, 0, 0, H)
-  shade.addColorStop(0, 'rgba(4, 12, 8, 0.42)'); shade.addColorStop(0.3, 'rgba(4, 12, 8, 0.8)'); shade.addColorStop(0.5, 'rgba(4, 11, 7, 0.96)'); shade.addColorStop(1, 'rgba(3, 8, 5, 1)')
-  g.fillStyle = shade; g.fillRect(0, 0, W, H)
-  const glow = g.createRadialGradient(W * 0.8, 560, 10, W * 0.8, 560, 620); glow.addColorStop(0, 'rgba(59, 250, 164, 0.13)'); glow.addColorStop(1, 'rgba(59, 250, 164, 0)')
-  g.fillStyle = glow; g.fillRect(0, 0, W, H)
-  if (light) {
-    g.fillStyle = '#f6f9f5'; g.fillRect(0, 472, W, H - 472)
-    g.fillStyle = '#83b89f'; g.fillRect(0, 472, W, 4)
+  const ink = light ? '#122d24' : '#f7f3ea', muted = light ? '#52675d' : '#b5c8bd', accent = light ? '#136045' : '#90ecc0'
+  const line = light ? '#c7d6cc' : '#345346'
+  const body = g.createLinearGradient(0, bodyY, W, H)
+  body.addColorStop(0, light ? '#f7f9f4' : '#0c2119'); body.addColorStop(1, light ? '#edf4ee' : '#081610')
+  g.fillStyle = body; g.fillRect(0, 0, W, H)
+
+  // Keep the waterfront, elevated tram and campus in the frame. A directional scrim protects type without hiding the city.
+  g.save(); g.beginPath(); g.rect(0, 0, W, bodyY); g.clip()
+  g.fillStyle = '#14352c'; g.fillRect(0, 0, W, bodyY)
+  if (city) {
+    const k = Math.max(W / city.width, bodyY / city.height)
+    g.drawImage(city, (W - city.width * k) / 2, -145, city.width * k, city.height * k)
   }
-  const bodyInk = light ? '#102d22' : INK
-  const bodyMuted = light ? '#3e554b' : 'rgba(247, 243, 234, 0.78)'
+  const mast = g.createLinearGradient(0, 0, 0, bodyY)
+  mast.addColorStop(0, 'rgba(3,17,15,0.46)'); mast.addColorStop(0.43, 'rgba(3,17,15,0.07)'); mast.addColorStop(0.65, 'rgba(3,17,15,0.48)'); mast.addColorStop(1, 'rgba(3,17,15,0.94)')
+  g.fillStyle = mast; g.fillRect(0, 0, W, bodyY)
+  const wash = g.createLinearGradient(0, 0, W, 0)
+  wash.addColorStop(0, 'rgba(2,17,14,0.46)'); wash.addColorStop(1, 'rgba(2,17,14,0)')
+  g.fillStyle = wash; g.fillRect(0, 0, W, bodyY)
+  g.restore()
+  g.fillStyle = light ? '#a9c5b5' : '#417157'; g.fillRect(0, bodyY, W, 2)
   frame(g, W, H, 26)
-  logoAt(g, logo, 70, 62, 210)
-  // Date pill.
-  const pill = `CITY STATS · ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).toUpperCase()}`
+  logoAt(g, logo, x, 65, 210)
+
+  const pill = `CITY STATS  ·  ${statsShareDate(st?.checkedAt)}`
   g.font = `800 22px ${SANS}`
-  const pw = g.measureText(pill).width + 72
-  g.fillStyle = 'rgba(8, 20, 14, 0.85)'; rr(g, W - 70 - pw, 80, pw, 54, 27); g.fill(); g.strokeStyle = 'rgba(233, 207, 142, 0.6)'; g.lineWidth = 2; g.stroke()
-  g.fillStyle = GOLD; g.beginPath(); g.arc(W - 70 - pw + 30, 107, 8, 0, Math.PI * 2); g.fill()
-  g.fillStyle = INK; g.fillText(pill, W - 70 - pw + 48, 115)
-  // Headline.
-  g.fillStyle = INK; g.font = `900 78px ${SANS}`; g.fillText('Grind District', 70, 312)
-  const gold = g.createLinearGradient(70, 330, 520, 400); gold.addColorStop(0, '#f6dc96'); gold.addColorStop(1, '#c99a45')
-  g.fillStyle = gold; g.fillText('in numbers.', 70, 396)
-  g.fillStyle = 'rgba(247, 243, 234, 0.78)'; g.font = `500 28px ${SANS}`
-  g.fillText('A free 3D city where people learn Web3 together.', 70, 446, W - 140)
-  if (!st) {
-    g.fillStyle = bodyInk; g.font = `700 40px ${SANS}`; g.fillText('Learn · Work · Trade · Get certified', 70, 560, W - 140)
-    ctaBand(g, 70, 1030, W - 140, 260, 'Learn Web3. Earn your CV.', 'Free in your browser · phone or computer', `${SITE}/?src=stats-card`, light)
-    return c
+  const pw = g.measureText(pill).width + 62, px = W - x - pw
+  g.fillStyle = 'rgba(5, 26, 20, 0.84)'; rr(g, px, 72, pw, 52, 26); g.fill()
+  g.strokeStyle = 'rgba(227, 207, 151, 0.7)'; g.lineWidth = 1.5; g.stroke()
+  g.fillStyle = GOLD; g.beginPath(); g.arc(px + 23, 98, 5, 0, Math.PI * 2); g.fill()
+  g.fillStyle = INK; g.fillText(pill, px + 39, 106)
+
+  g.fillStyle = INK; g.font = `900 88px ${SANS}`; g.fillText('Grind District', x, 427, width)
+  g.fillStyle = GOLD; g.fillText('in numbers.', x, 516, width)
+  g.fillStyle = '#e1ede6'; g.font = `550 27px ${SANS}`
+  g.fillText('A free 3D city where people learn Web3 together.', x, 555, width)
+
+  const { hero, context } = statsShareMetrics(st)
+  const measured = hero.some((m) => m.count !== null) || context.length > 0
+  g.fillStyle = accent; g.font = `800 25px ${SANS}`; g.fillText('ALL-TIME TOTALS', x, 663)
+  g.strokeStyle = line; g.lineWidth = 2; g.beginPath(); g.moveTo(x, 682); g.lineTo(x + width, 682); g.stroke()
+  if (!measured) {
+    g.fillStyle = light ? '#fff' : '#152d23'; rr(g, x, 719, width, 308, 28); g.fill()
+    g.strokeStyle = line; g.lineWidth = 2; g.stroke()
+    g.fillStyle = ink; g.font = `800 45px ${SANS}`; g.fillText('City totals are unavailable', x + 46, 844, width - 92)
+    g.fillStyle = muted; g.font = `550 29px ${SANS}`; g.fillText('You can still explore and play in your browser.', x + 46, 909, width - 92)
+  } else {
+    const gap = 18, tw = (width - gap * 2) / 3, top = 715, missing = hero.some((m) => m.count === null)
+    const th = context.length ? 225 : 297
+    hero.forEach(({ label, value, count }, i) => {
+      const tx = x + i * (tw + gap), middle = tx + tw / 2
+      g.save(); g.textAlign = 'center'
+      g.fillStyle = light ? (i === 0 ? '#e2f3e9' : '#fff') : (i === 0 ? '#13382a' : '#152b22'); rr(g, tx, top, tw, th, 27); g.fill()
+      g.strokeStyle = i === 0 ? (light ? '#9abdaa' : '#438164') : line; g.lineWidth = 2; g.stroke()
+      g.fillStyle = i === 0 ? accent : ink; g.font = `900 ${value.length > 6 ? 69 : 81}px ${SANS}`
+      g.fillText(value, middle, top + th / 2 + 10, tw - 44)
+      g.fillStyle = count === null ? muted : ink; g.font = `750 25px ${SANS}`
+      g.fillText(label, middle, top + th / 2 + 59, tw - 40)
+      if (count === null && !context.length) {
+        g.fillStyle = muted; g.font = `550 19px ${SANS}`; g.fillText('Not available', middle, top + th / 2 + 90, tw - 40)
+      }
+      g.restore()
+    })
+    if (context.length) {
+      // One or two optional figures read as a single row, not as another dashboard.
+      const height = 85, y = 972, rw = width / context.length
+      g.fillStyle = light ? '#e8f0e9' : '#10281e'; rr(g, x, y, width, height, 20); g.fill()
+      context.forEach(({ label, value }, i) => {
+        const mid = x + (i + 0.5) * rw
+        g.save(); g.textAlign = 'center'; g.fillStyle = muted; g.font = `650 26px ${SANS}`
+        const lw = g.measureText(label).width
+        g.font = `850 36px ${SANS}`
+        const vw = g.measureText(value).width, left = mid - (lw + vw + 24) / 2
+        g.textAlign = 'left'; g.fillStyle = ink; g.fillText(value, left, y + 55)
+        g.fillStyle = muted; g.font = `650 26px ${SANS}`; g.fillText(label, left + vw + 24, y + 53); g.restore()
+      })
+      if (context.length === 2) {
+        g.strokeStyle = line; g.lineWidth = 2; g.beginPath(); g.moveTo(x + rw, y + 21); g.lineTo(x + rw, y + height - 21); g.stroke()
+      }
+      if (missing) {
+        g.fillStyle = muted; g.font = `550 20px ${SANS}`; g.fillText('—  Not available in this snapshot', x, 1083)
+      }
+    }
   }
-  // The totals so far: three big figures.
-  const hero: Array<[string, string]> = [['Players', big(st.registered)], ['Courses passed', big(st.lessonsPassed)], ['Certificates', big(st.certificates)]]
-  const gap = 20, tw = (W - 140 - gap * 2) / 3
-  hero.forEach(([label, value], i) => {
-    const x = 70 + i * (tw + gap), y = 486
-    const face = g.createLinearGradient(0, y, 0, y + 196); face.addColorStop(0, 'rgba(255, 255, 255, 0.1)'); face.addColorStop(1, 'rgba(255, 255, 255, 0.03)')
-    g.fillStyle = light ? '#ffffff' : face; rr(g, x, y, tw, 196, 26); g.fill()
-    g.strokeStyle = light ? '#9db9aa' : i === 0 ? 'rgba(59, 250, 164, 0.6)' : 'rgba(233, 207, 142, 0.5)'; g.lineWidth = light ? 3 : 2; g.stroke()
-    const num = g.createLinearGradient(0, y + 40, 0, y + 130); num.addColorStop(0, i === 0 ? '#8affc9' : '#f6dc96'); num.addColorStop(1, i === 0 ? '#2fd67d' : '#c99a45')
-    g.fillStyle = light ? (i === 0 ? '#005835' : '#443618') : num; g.font = `900 ${value.length > 5 ? 70 : 86}px ${SANS}`; g.fillText(value, x + 28, y + 112, tw - 56)
-    g.fillStyle = bodyMuted; g.font = `800 25px ${SANS}`; g.fillText(label, x + 28, y + 161, tw - 56)
-  })
-  // The city and learning, in a row of four.
-  const row: Array<[string, string]> = []
-  if (typeof st.visitorsAll === 'number') row.push(['Visitors', big(st.visitorsAll)])
-  if (typeof st.learners === 'number') row.push(['Learners', big(st.learners)])
-  row.push(['Sign-ins', big(st.signIns)])
-  if (typeof st.returning7d === 'number') row.push(['Came back in 7 days', big(st.returning7d)])
-  const rw = (W - 140) / row.length
-  g.strokeStyle = light ? '#9db9aa' : 'rgba(233, 207, 142, 0.28)'; g.lineWidth = 2
-  row.forEach(([label, value], i) => {
-    const x = 70 + i * rw
-    if (i) { g.beginPath(); g.moveTo(x, 716); g.lineTo(x, 808); g.stroke() }
-    g.fillStyle = bodyInk; g.font = `800 52px ${SANS}`; g.fillText(value, x + (i ? 24 : 4), 772, rw - 30)
-    g.fillStyle = bodyMuted; g.font = `650 22px ${SANS}`; g.fillText(label, x + (i ? 24 : 4), 806, rw - 30)
-  })
-  // On-chain: Base and NEAR together.
-  const py = 840, ph = 166
-  g.fillStyle = light ? '#e7f1eb' : 'rgba(10, 26, 18, 0.88)'; rr(g, 70, py, W - 140, ph, 26); g.fill()
-  g.strokeStyle = light ? '#9db9aa' : 'rgba(233, 207, 142, 0.55)'; g.lineWidth = 2; g.stroke()
-  const mw = chainMarks(g, 100, py + 22)
-  const h = chainHonest(st)
-  g.fillStyle = light ? '#005835' : GOLD; g.font = `800 22px ${SANS}`; g.fillText(h.nearMain ? 'ON-CHAIN · BASE + NEAR' : 'ON-CHAIN · BASE + NEAR TESTNET', 100 + mw + 18, py + 48)
-  const chain: Array<[string, string]> = [st.baseSource === 'unavailable'
-    ? ['Base supply unavailable', '—']
-    : st.baseSource === 'events' ? ['Base mint events', big(st.mintsBase)]
-      : [h.nearMain ? 'Certificates minted' : 'Minted on Base', big(h.minted)]]
-  if (h.testMints) chain.push(['NEAR testnet mints', big(h.testMints)])
-  if (h.gameWallets !== null) chain.push(['Game wallets (sign-up)', big(h.gameWallets)])
-  else chain.push(['Wallets', big(st.walletConnections)])
-  if (typeof st.nearAccounts === 'number' && chain.length < 3) chain.push(['NEAR accounts', big(st.nearAccounts)])
-  chain.push(['AI agents', big(st.agentsRegistered)])
-  const cw = (W - 200) / chain.length
-  chain.forEach(([label, value], i) => {
-    const x = 100 + i * cw
-    g.fillStyle = bodyInk; g.font = `800 48px ${SANS}`; g.fillText(value, x, py + 114, cw - 20)
-    g.fillStyle = bodyMuted; g.font = `650 22px ${SANS}`; g.fillText(label, x, py + 146, cw - 20)
-  })
-  ctaBand(g, 70, 1036, W - 140, 254, 'Learn Web3. Earn your CV.', 'Free in your browser · phone or computer', `${SITE}/?src=stats-card`, light)
+  statsCta(g, x, 1107, width, 177, light)
   return c
 }
 

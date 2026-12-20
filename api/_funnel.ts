@@ -1,11 +1,12 @@
 // Where do new players leave, and who comes back? Counts only: no names, emails, wallets or ids leave this file.
-// GET /api/track?op=funnel (public page: /stats.html). Built from the events table:
+// GET /api/track?op=funnel (owner report, reached from /stats.html). Built from the events table:
 //  - first-session journey: `step` and `session_length` events from journey.ts (first session of a browser only),
 //  - retention: every visit event (first_visit, opened_page, session_start) by the random visitor id,
 //  - learning: first course started / passed,
 //  - proof: certificates and CVs shared, and their public pages opened,
 //  - top-ups: credited payments (counts and totals) and whether those players came back on a later day.
-// If STATS_KEY is set on the server, the page must pass ?key=<STATS_KEY>; otherwise it is open like the city stats.
+// A server STATS_KEY and matching bearer token are both required.
+import { timingSafeEqual } from 'node:crypto'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 
 const DAY = 86_400_000
@@ -305,8 +306,11 @@ export async function buildFunnel(db: SupabaseClient, days: number, now: number)
   return value
 }
 
-/** The optional STATS_KEY gate. */
+// No configuration means no access, including on preview.
 export function funnelAllowed(given: string | undefined): boolean {
   const want = (process.env.STATS_KEY ?? '').trim()
-  return !want || given === want
+  if (!given || !want) return false
+  const expected = Buffer.from(want)
+  const actual = Buffer.from(given)
+  return actual.length === expected.length && timingSafeEqual(actual, expected)
 }

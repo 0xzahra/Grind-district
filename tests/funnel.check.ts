@@ -90,3 +90,39 @@ check(sourceOf('session_start', { ref: 'https://www.grinddistrict.app/' }) === n
 check(sourceOf('first_visit', { landing: '/' }) === null, 'no source')
 check(Array.isArray(out.newPlayers.byDay) && out.newPlayers.byDay.length >= 14 && Array.isArray(out.newPlayers.bySource), 'new players by day and source')
 console.log('funnel ok')
+
+// The public stats dashboard may not request or relay first-visit data.
+const { default: track } = await import('../api/track.ts')
+const { funnelAllowed } = await import('../api/_funnel.ts')
+const previous = ['STATS_KEY', 'SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'VERCEL_ENV'].map(k => [k, process.env[k]] as const)
+const fetchBefore = globalThis.fetch
+let outbound = 0
+globalThis.fetch = async () => { outbound++; throw new Error('Do not contact network from this fixture') }
+try {
+  for (const [k] of previous) delete process.env[k]
+  const hit = async (headers: Record<string, string> = {}, query: Record<string, string> = { op: 'funnel', days: '14' }, method = 'GET') => {
+    let status = 0
+    let cache = ''
+    const res = { setHeader: (k: string, v: string) => { if (k === 'cache-control') cache = v },
+      status: (n: number) => { status = n; return { json: () => {} } } }
+    await track({ method, query, headers }, res)
+    check(cache === 'private, no-store', 'Private analytics must never be stored')
+    return status
+  }
+  process.env.VERCEL_ENV = 'preview'
+  check(!funnelAllowed(undefined) && !funnelAllowed('sample-owner-key'), 'no configured key denies all')
+  check(await hit() === 401, 'preview does not expose or relay reports anonymously')
+  process.env.VERCEL_ENV = 'production'
+  check(await hit() === 401, 'production-shaped environment is fail closed before reading events')
+  process.env.STATS_KEY = 'sample-owner-key'
+  check(!funnelAllowed('sample-owner-kez') && !funnelAllowed('') && funnelAllowed('sample-owner-key'), 'only configured owner token passes')
+  check(await hit({}, { op: 'funnel', days: '14', ...{ key: 'sample-owner-key' } }) === 401, 'query tokens are not accepted at endpoint')
+  check(await hit({ authorization: 'Bearer wrong' }) === 401, 'wrong token denied')
+  check(await hit({ authorization: 'Bearer sample-owner-key' }) === 503, 'owner auth reaches data source gate only')
+  check(await hit({}, undefined, 'POST') === 405, 'report route does not ingest events')
+  check(outbound === 0, 'non-authenticated previews never read upstream')
+} finally {
+  for (const [k, value] of previous) { if (value === undefined) delete process.env[k]; else process.env[k] = value }
+  globalThis.fetch = fetchBefore
+}
+console.log('funnel privacy ok')

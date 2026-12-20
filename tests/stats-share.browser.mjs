@@ -1,5 +1,6 @@
 // Local production bundle, true WebGL2 guest entry. No external request, post, account, or database.
 import assert from 'node:assert/strict'
+import { writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { preview } from 'vite'
@@ -12,7 +13,7 @@ const scopes = process.env.TEST_WIDTH ? [Number(process.env.TEST_WIDTH)] : [320,
 const fixture = {source:'live-public',registered:2345,signups:2345,signIns:4250,activeToday:17,
   agentsRegistered:3,agentsOnline:1,mintsBase:0,baseSource:'unavailable',mintsNear:12,mintsNearNetwork:'testnet',
   walletConnections:2000,walletsFrom:'privy',cloudSaves:442,cloudSavesToday:12,logouts:3,deletions:0,
-  visitorsAll:14523,learners:123,lessonsPassed:456,gameWallets:1996,returning7d:42}
+  visitorsAll:14523,learners:123,lessonsPassed:456,certificates:9,gameWallets:1996,returning7d:42}
 try {
   for (const width of scopes) {
     const ctx = await browser.newContext({viewport:{width,height:width===320?568:844},isMobile:true,hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'})
@@ -27,7 +28,7 @@ try {
     page.setDefaultTimeout(90000)
     page.on('pageerror',e=>console.error('Page error',e.message))
     const save = {...createSave(new Date(),{graphics:'low'}),seenIntro:true,posX:0,posZ:25}
-    await page.addInitScript(save => {
+    await page.addInitScript(({save, capturePng}) => {
       for(const [k,v] of Object.entries({'gd.tour.v1':'1','gd.introSeen':'1','gd.lite':'on','gd.voices':'off','gd.music':'off','gd.lang':'en-GB'})) localStorage.setItem(k,v)
       localStorage.setItem('gd.guestId','stats-share-check')
       localStorage.setItem('gd.save.v1.guest-stats-share-check',JSON.stringify(save))
@@ -44,12 +45,13 @@ try {
             const c=new OffscreenCanvas(img.width,img.height), pen=c.getContext('2d')
             pen.drawImage(img,0,0)
             window.pictureProof={w:img.width,h:img.height,mime:b.type,pixel:[...pen.getImageData(35,768,1,1).data]}
+            if(capturePng) window.pictureProof.png=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=reject;reader.readAsDataURL(b)})
           },
           writeText:async s=>{window.captionProof=s}
         }}
       })
       window.open=(url)=>{window.targetProof=url;return null}
-    },save)
+    },{save,capturePng:!!process.env.SCREENSHOTS_DIR})
     console.log('Opening 3D city',width)
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'})
     await page.locator('#play').click()
@@ -105,14 +107,16 @@ try {
       await page.keyboard.press('Tab')
       assert.equal(await page.evaluate(()=>document.activeElement.getAttribute('aria-label')),'Close')
       await tap(sheet.getByRole('button',{name:'Copy picture'}))
-      await page.waitForFunction(()=>!!window.pictureProof)
+      await page.waitForFunction(capturePng=>!!window.pictureProof&&(!capturePng||!!window.pictureProof.png),!!process.env.SCREENSHOTS_DIR)
       const bytes=await page.evaluate(()=>{const x=window.pictureProof;window.pictureProof=null;return x})
       assert.deepEqual([bytes.w,bytes.h,bytes.mime],[1080,1350,'image/png'])
       assert(mode==='dark'?bytes.pixel[0]<50:bytes.pixel[0]>200,JSON.stringify(bytes.pixel))
+      if(bytes.png) await writeFile(join(process.env.SCREENSHOTS_DIR,`export-stats-${width}-${label}.png`),Buffer.from(bytes.png,'base64'))
       await tap(sheet.getByRole('button',{name:'Copy caption'}))
       await page.waitForFunction(()=>window.captionProof?.includes('src=caption'))
       assert.match(await page.evaluate(()=>window.captionProof),/2,345 registered players/)
-      const cap=await page.evaluate(()=>window.captionProof);assert.match(cap,/456 courses passed · — certificates/);assert.match(cap,/Base supply unavailable/)
+      const cap=await page.evaluate(()=>window.captionProof);assert.match(cap,/456 courses passed · 9 certificates issued/);assert.match(cap,/14.5K visitors · 123 learners/)
+      assert.doesNotMatch(cap,/Base|NEAR|minted|wallet|sign-ins|AI agent|7 days/i)
       await tap(sheet.getByRole('button',{name:'Share picture',exact:true}))
       await page.waitForFunction(()=>window.shareProof?.name)
       const shareProof=await page.evaluate(()=>window.shareProof)

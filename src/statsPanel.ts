@@ -100,61 +100,68 @@ export function formatStatsRows(st: PublicStats | null, onlineNow: number): Stat
 export type StatTile = { label: string; value: string; sub?: string }
 export type StatCard = { hero: StatTile[]; note: string | null }
 
-const kfmt = (v: number | undefined) => { if (v == null) return '—'; const x = Math.max(0, Math.round(Number(v) || 0)); return x >= 10000 ? `${(x / 1000).toFixed(x >= 100000 ? 0 : 1)}k` : x.toLocaleString('en-US') }
-
-/** The on-chain numbers said plainly: real-network mints apart from NEAR testnet practice mints, and the wallets the
- *  game makes at sign-up apart from wallets players connected themselves. Shared by the card, picture and caption. */
-export function chainHonest(st: PublicStats): { minted: number; testMints: number; nearMain: boolean; gameWallets: number | null; ownWallets: number | null } {
-  const nearMain = st.mintsNearNetwork === 'mainnet'
-  return {
-    minted: st.mintsBase + (nearMain ? st.mintsNear : 0),
-    testMints: nearMain ? 0 : st.mintsNear,
-    nearMain,
-    gameWallets: typeof st.gameWallets === 'number' ? st.gameWallets : null,
-    ownWallets: typeof st.ownWallets === 'number' ? st.ownWallets : null,
-  }
+const counted = (v: number | undefined): v is number => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0
+const kfmt = (v: number | undefined) => {
+  if (!counted(v)) return '—'
+  if (v < 10000) return v.toLocaleString('en-US')
+  return new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: v < 100000 ? 1 : 0 }).format(v)
 }
 
-/** The at-a-glance City stats card; the Players view owns live presence. */
+/** The at-a-glance City stats card; the Players view owns live presence and the dashboard explains the numbers. */
 export function statsCard(st: PublicStats | null): StatCard {
   if (!st) return { hero: [], note: null }
-  const counted = (v: number | undefined): v is number => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0
-  const show = (v: number | undefined) => kfmt(counted(v) ? v : undefined)
   return {
     hero: [
-      { label: 'Active today', value: show(st.activeToday), sub: 'Lagos time' },
+      { label: 'Active today', value: kfmt(st.activeToday) },
       counted(st.learners)
-        ? { label: 'Learners', value: show(st.learners), sub: 'passed a course' }
-        : { label: 'Courses passed', value: show(st.lessonsPassed), sub: 'all time' },
-      { label: 'Certificates issued', value: show(st.certificates), sub: 'all time' },
+        ? { label: 'Learners', value: kfmt(st.learners), sub: 'passed a course' }
+        : { label: 'Courses passed', value: kfmt(st.lessonsPassed), sub: 'all time' },
+      { label: 'Certificates issued', value: kfmt(st.certificates), sub: 'all time' },
     ],
-    note: 'Active today counts browsers since midnight in Lagos. Learning totals are based on synced saves. Issued certificates can stay off-chain.',
+    note: null,
   }
 }
 
-/** The words that go with a shared stats picture: the totals so far, with the on-chain numbers of Base and NEAR
- *  together. `short` fits a post on X or Farcaster (the link is added after it); `full` is for the phone's share
- *  sheet and Copy caption. Counts only, never who. */
-export function statsCaption(st: PublicStats | null): { short: string; full: string } {
-  if (!st) {
-    const t = 'Grind District: a free 3D city where you learn Web3, try simulated jobs and earn a CV with certificates.'
-    return { short: `${t} Play free 👇`, full: `${t}\n\nPlay in your browser, no download:` }
+type ShareStat = StatTile & { count: number | null }
+export type StatsShareSource = Partial<Pick<PublicStats, 'registered' | 'lessonsPassed' | 'certificates' | 'visitorsAll' | 'learners' | 'checkedAt'>>
+
+const shareDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Africa/Lagos' })
+export function statsShareDate(checkedAt: unknown, now = new Date()): string {
+  const sampled = typeof checkedAt === 'string' ? new Date(checkedAt) : now
+  return shareDate.format(Number.isNaN(sampled.getTime()) ? now : sampled).toUpperCase()
+}
+
+/** One public projection for the portrait and its caption. Missing data is not counted as zero. */
+export function statsShareMetrics(st: StatsShareSource | null): { hero: ShareStat[]; context: ShareStat[] } {
+  const stat = (label: string, count?: number): ShareStat => ({ label, value: kfmt(count), count: counted(count) ? count : null })
+  return {
+    hero: [stat('Players', st?.registered), stat('Courses passed', st?.lessonsPassed), stat('Certificates issued', st?.certificates)],
+    context: [stat('Visitors', st?.visitorsAll), stat('Learners', st?.learners)].filter((entry) => entry.count !== null),
   }
-  const k = kfmt, h = chainHonest(st)
-  const players = `👥 ${k(st.registered)} registered players${typeof st.visitorsAll === 'number' ? ` · ${k(st.visitorsAll)} visitors` : ''}`
-  const learn = `🎓 ${k(st.lessonsPassed)} courses passed · ${k(st.certificates)} certificates`
-  const mint = st.baseSource === 'unavailable' ? 'Base supply unavailable' : st.baseSource === 'events'
-    ? `${k(st.mintsBase)} recorded Base mint events` : `${k(h.minted)} certificates minted on ${h.nearMain ? 'Base + NEAR' : 'Base'}`
-  const chain = `⛓️ ${mint}${h.testMints ? ` (+${k(h.testMints)} on NEAR testnet)` : ''}${h.ownWallets ? ` · ${k(h.ownWallets)} players connected their own wallet` : ''}`
-  const short = ['Grind District in numbers 📊', players, learn, chain, 'Learn Web3 free in a 3D city 👇'].join('\n')
-  const full = [
-    'Grind District in numbers 📊', '',
-    players,
-    `${learn}${typeof st.learners === 'number' ? ` · ${k(st.learners)} learners` : ''}`,
-    `${chain}${typeof st.nearAccounts === 'number' ? ` · ${k(st.nearAccounts)} NEAR accounts` : ''}`,
-    `🤖 ${k(st.agentsRegistered)} AI agents in the city`, '',
-    'A free 3D city where you learn Web3, try simulated jobs and earn a CV with certificates you can mint on-chain.', '',
-    'Play in your browser, no download:',
-  ].join('\n')
-  return { short, full }
+}
+
+/** Short copy leaves room for the link; the native share caption adds measured context if available. */
+export function statsCaption(st: PublicStats | null): { short: string; full: string } {
+  const { hero, context } = statsShareMetrics(st)
+  const say = ({ label, value, count }: ShareStat) => {
+    const one = count === 1
+    if (label === 'Players') return `${value} registered ${one ? 'player' : 'players'}`
+    if (label === 'Courses passed') return `${value} ${one ? 'course' : 'courses'} passed`
+    if (label === 'Certificates issued') return `${value} ${one ? 'certificate' : 'certificates'} issued`
+    if (label === 'Visitors') return `${value} ${one ? 'visitor' : 'visitors'}`
+    return `${value} ${one ? 'learner' : 'learners'}`
+  }
+  const core = hero.filter((entry) => entry.count !== null).map(say)
+  const more = context.map(say)
+  if (!core.length && !more.length) {
+    const t = 'Grind District is a free 3D city for learning Web3, practising with play money and building a CV.'
+    return { short: `${t} Play free ↓`, full: `${t}\n\nCity totals are unavailable right now. Play in your browser:` }
+  }
+  const heading = 'Grind District in numbers'
+  return {
+    short: [heading, ...(core.length ? core : more), 'Play free in your browser ↓'].join('\n'),
+    full: [heading, '', ...(core.length ? [core.join(' · ')] : []), ...(more.length ? [more.join(' · ')] : []),
+      ...(core.length < hero.length ? ['Some totals were unavailable for this snapshot.'] : []),
+      '', 'Learn Web3 with play money and build a CV. Play free in your browser:'].join('\n'),
+  }
 }
