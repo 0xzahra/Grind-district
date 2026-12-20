@@ -30,6 +30,10 @@ check(!isPublicStats({ registered: 22, activeToday: 58, agentsOnline: 0 }), 'old
 check(!isPublicStats({ ...sample, registered: '22' }), 'string counts are rejected')
 check(!isPublicStats(null), 'null is rejected')
 
+const caption = statsCaption({ ...sample, registered: 118, visitorsAll: 2683, learners: 56, lessonsPassed: 115, certificates: 48 })
+check(caption.full.includes('118 registered players') && caption.full.includes('2,683 visitors') && caption.full.includes('56 learners'), 'full share copy uses measured reach')
+check(caption.short.includes('115 courses passed') && caption.short.includes('48 certificates issued'), 'short share copy uses measured learning')
+check(!/[·📊🎓👥⛓🤖👇]/u.test(caption.full) && !/wallet|minted|agents/i.test(caption.full), 'share copy uses plain text, not the dashboard inventory')
 const rows = formatStatsRows(sample, 4)
 const labels = rows.filter((r) => r.kind === 'row').map((r) => r.label)
 const by = Object.fromEntries(rows.filter((r) => r.kind === 'row').map((r) => [r.label, r.value]))

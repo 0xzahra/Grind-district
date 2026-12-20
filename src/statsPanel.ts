@@ -144,29 +144,29 @@ export function statsCard(st: PublicStats | null, onlineNow: number): StatCard {
   return { online: k(onlineNow), hero, sections, note: [...notes, h.nearMain ? 'Certificates minted counts Base and NEAR together.' : 'Certificates minted counts Base only; NEAR testnet practice mints are shown apart.', 'Minting is optional and the player pays the network fee, so you can keep your certificate off-chain.', 'AI agents: registered, with how many are online now.'].join(' ') }
 }
 
-/** The words that go with a shared stats picture: the totals so far, with the on-chain numbers of Base and NEAR
- *  together. `short` fits a post on X or Farcaster (the link is added after it); `full` is for the phone's share
- *  sheet and Copy caption. Counts only, never who. */
+/** Share copy uses the public learning and reach counts only. */
 export function statsCaption(st: PublicStats | null): { short: string; full: string } {
-  if (!st) {
-    const t = 'Grind District: a free 3D city where you learn Web3, try simulated jobs and earn a CV with certificates.'
-    return { short: `${t} Play free 👇`, full: `${t}\n\nPlay in your browser, no download:` }
+  const count = (value: number | undefined, one: string, many: string): string | null =>
+    typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
+      ? `${value.toLocaleString('en-US')} ${value === 1 ? one : many}` : null
+  const known = (items: (string | null)[]) => items.filter((value): value is string => value !== null)
+  const headline = known([
+    count(st?.registered, 'registered player', 'registered players'),
+    count(st?.lessonsPassed, 'course passed', 'courses passed'),
+    count(st?.certificates, 'certificate issued', 'certificates issued'),
+  ])
+  const audience = known([
+    count(st?.visitorsAll, 'visitor', 'visitors'),
+    count(st?.learners, 'learner', 'learners'),
+  ])
+  const intro = 'Learn Web3 in a free 3D city. Practise with play money and build a CV you can share.'
+  if (!headline.length && !audience.length) {
+    return { short: intro, full: `${intro}\n\nCity totals are unavailable right now.` }
   }
-  const k = kfmt, h = chainHonest(st)
-  const players = `👥 ${k(st.registered)} registered players${typeof st.visitorsAll === 'number' ? ` · ${k(st.visitorsAll)} visitors` : ''}`
-  const learn = `🎓 ${k(st.lessonsPassed)} courses passed · ${k(st.certificates)} certificates`
-  const mint = st.baseSource === 'unavailable' ? 'Base supply unavailable' : st.baseSource === 'events'
-    ? `${k(st.mintsBase)} recorded Base mint events` : `${k(h.minted)} certificates minted on ${h.nearMain ? 'Base + NEAR' : 'Base'}`
-  const chain = `⛓️ ${mint}${h.testMints ? ` (+${k(h.testMints)} on NEAR testnet)` : ''}${h.ownWallets ? ` · ${k(h.ownWallets)} players connected their own wallet` : ''}`
-  const short = ['Grind District in numbers 📊', players, learn, chain, 'Learn Web3 free in a 3D city 👇'].join('\n')
-  const full = [
-    'Grind District in numbers 📊', '',
-    players,
-    `${learn}${typeof st.learners === 'number' ? ` · ${k(st.learners)} learners` : ''}`,
-    `${chain}${typeof st.nearAccounts === 'number' ? ` · ${k(st.nearAccounts)} NEAR accounts` : ''}`,
-    `🤖 ${k(st.agentsRegistered)} AI agents in the city`, '',
-    'A free 3D city where you learn Web3, try simulated jobs and earn a CV with certificates you can mint on-chain.', '',
-    'Play in your browser, no download:',
-  ].join('\n')
-  return { short, full }
+  const label = 'Grind District, in numbers'
+  return {
+    short: [label, ...(headline.length ? headline : audience), 'Try it in your browser.'].join('\n'),
+    full: [label, '', ...headline, ...audience,
+      ...(headline.length < 3 ? ['Some totals were unavailable for this snapshot.'] : []), '', intro].join('\n'),
+  }
 }
