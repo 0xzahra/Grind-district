@@ -255,6 +255,19 @@ if (section.ok) ok((await call({kind:'cert',id:section.row.serial})).code===200,
 ok(!(await issueCert(memDb,'did:privy:other','ada','section-1')).ok,'another account cannot fetch an owned section credential')
 ok((await issueCert(memDb,'did:privy:amina','amina','spot')).ok,'earlier issued lesson still retrievable')
 
+// Completed Campus section certificates can get a Base mint voucher (20 Dec 2026).
+if (section.ok) {
+  process.env.VITE_CERT_NFT_BASE = '0x00000000000000000000000000000000000c0ffe'
+  process.env.CERT_SIGNER_PRIVATE_KEY = key
+  const sr = resOf()
+  await certVoucher({ chain: 'base', course: 'section-1', certId: section.row.cert_id, to: '0x000000000000000000000000000000000000000A' }, sr.res, memDb as never, ada, 'ada', async () => ['0x000000000000000000000000000000000000000A'])
+  ok(sr.o.code === 200 && typeof sr.o.body.signature === 'string' && (sr.o.body.voucher as { courseId?: string })?.courseId === 'section-1', 'completed section certificate gets a signed Base mint voucher')
+  const sw = resOf()
+  await certVoucher({ chain: 'base', course: 'section-1', certId: section.row.cert_id, to: '0x000000000000000000000000000000000000000B' }, sw.res, memDb as never, ada, 'ada', async () => ['0x000000000000000000000000000000000000000A'])
+  ok(sw.o.code === 403 && /not linked/.test(String(sw.o.body.error)), 'section voucher still refuses a wallet not linked to the account')
+  delete process.env.VITE_CERT_NFT_BASE; delete process.env.CERT_SIGNER_PRIVATE_KEY
+}
+
 // Certificate exam (api/_certExam.ts): graded on the server, a pass ticket for the voucher
 {
   const { EXAM_BANK } = await import('../api/_certExamBank.ts')

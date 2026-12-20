@@ -16,7 +16,8 @@ type Body = Record<string, unknown> & { chain?: unknown; course?: unknown; certI
 export async function certVoucher(body: Body, res: Res, db: SupabaseClient, userId: string, username: string, linkedEvm: () => Promise<string[]>) {
   const chain = body.chain == null || body.chain === '' || body.chain === 'base' ? 'base' : null
   const course = String(body.course ?? '')
-  if (course.startsWith('section-')) return res.status(400).json({error:'section credentials are verified off-chain'})
+  // Completed Campus section certificates (section-*) can be minted on Base too (20 Dec 2026). issueCert below still
+  // requires every required lesson of the section to be finished, and retired sections are refused.
   if (!chain) return res.status(400).json({ error: 'certificates are minted on Base only' })
   // The server certificate record (issued now if this is the first time) is what gets minted.
   const rec = await issueCert(db, userId, username, course, String(body.certId ?? ''), false)

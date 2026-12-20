@@ -82,7 +82,7 @@ export async function serverCert(course: SkillId, hintId: string): Promise<{ cer
 }
 /** The short server-graded exam for this course (a pass is recorded on the server). true = passed. */
 export async function certExam(course: SkillId): Promise<boolean> {
-  return !!(await takeExam(course, examPost))
+  return !!(await takeExam(course as SkillId, examPost))
 }
 
 /** The server-graded certificate exam's two calls (api/_certExam.ts), signed in like every other profile call. */
@@ -112,7 +112,8 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = ''):
 }
 const linkTo = (href: string, text: string) => { const a = el('a', text); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a }
 
-export function renderMint(root: HTMLElement, course: SkillId, certId: string): void {
+/** course is a lesson id, or a Campus section id (section-*) for a completed section certificate. */
+export function renderMint(root: HTMLElement, course: SkillId | string, certId: string): void {
   root.replaceChildren()
   const ch = BASE
   if (!ch) return
@@ -190,15 +191,15 @@ export function renderMint(root: HTMLElement, course: SkillId, certId: string): 
 
   // Reuse the graded lesson. Older local-only records still need server verification.
   const examFirst = async (again: () => void): Promise<boolean> => {
-    if (heldTicket(course)) return true
+    if (heldTicket(course as SkillId)) return true
     set('Checking your completed lesson…')
     const pass = await examPost('cert-renew', { course }).catch(() => null)
     if (pass?.ok && typeof pass.j.ticket === 'string') {
-      rememberPass(course, pass.j.ticket)
+      rememberPass(course as SkillId, pass.j.ticket)
       return true
     }
     if (!pass?.ok) { set('Could not verify your lesson. Try again.', btn('Retry', again)); return false }
-    const ticket = await takeExam(course, examPost)
+    const ticket = await takeExam(course as SkillId, examPost)
     if (!ticket) { set('Minting needs a pass on the short certificate exam (graded on the server, not on this device). Take it when you are ready.', btn('Take the exam', again)); return false }
     return true
   }
@@ -211,7 +212,7 @@ export function renderMint(root: HTMLElement, course: SkillId, certId: string): 
     try {
       const j = await voucher({ chain: 'base', course, certId, to: addr })
       if (j.already) { const a = j.already as { tokenId: string; explorer: string }; const m: Minted = { chain: 'base', tokenId: a.tokenId, explorer: a.explorer }; remember(course, m); return showMinted(m) }
-      if (typeof j.certId === 'string') adoptCertId(course, j.certId)
+      if (typeof j.certId === 'string') adoptCertId(course as SkillId, j.certId)
       const v = j.voucher as Record<string, string>
       const call = encodeFunctionData({ abi: ABI, functionName: 'mint', args: [{ to: v.to as `0x${string}`, courseId: v.courseId, courseTitle: v.courseTitle, playerName: v.playerName, username: v.username, rank: v.rank, issuedAt: BigInt(v.issuedAt), issuedWat: v.issuedWat, serial: v.serial, certId: v.certId, deadline: BigInt(v.deadline) }, j.signature as `0x${string}`] })
       const data = withBuilderCode(call) // Base Builder Code on the end
