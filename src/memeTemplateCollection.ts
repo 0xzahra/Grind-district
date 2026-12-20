@@ -23,26 +23,26 @@ function meme(id: string, category: MemeCategory, title: string, format: string,
 }
 
 export const cityMemes = [
-  meme('browser-tab', 'Campus', 'Just one tab', 'THEN / NOW', [['campus', 'Me: it’s just one browser tab.'], ['class', 'Also me: save me a seat in class.']], 'Enrolled by accident. Stayed on purpose.'),
-  meme('mobile-syllabus', 'Campus', 'The syllabus in my pocket', 'TWO BUTTONS', [['zahra', 'Open the notes app'], ['lesson', 'Walk to class on my phone']], 'My phone used to just show me deadlines.'),
-  meme('lesson-receipt', 'Campus', 'Keep the receipt', 'THE GROUP CHAT', [['class', 'Group chat: what did you learn?'], ['cv', 'Me: got receipts.']], 'My in-game CV has entered the chat.'),
-  meme('wifi-friend', 'Campus', 'The Wi-Fi friend', 'BEFORE / AFTER', [['campus', 'Before: why is my internet slow?'], ['zahra', 'After: where exactly is the request getting stuck?']], 'One lesson and I’m investigating the router.'),
-  meme('study-break', 'Campus', 'Study break', 'EXPECTATION / REALITY', [['city', 'I came here to take a study break.'], ['class', 'The study break had a quiz.']], 'At least this one lets me walk around.'),
-  meme('chart-plot-twist', 'Chart Lab', 'Plot twist', 'BAR BY BAR', [['chart', 'Me: give it one more candle.'], ['desk', 'Historian: it had been 37 candles.']], 'The humble +1 Bar button.'),
-  meme('pattern-detector', 'Chart Lab', 'Pattern detective', 'CASE NOTES', [['desk', 'One green candle: nice.'], ['chart', 'Three candles: I have a theory.']], 'Pattern detected. Certainty not detected.'),
-  meme('paper-panic', 'Chart Lab', 'The paper panic', 'EXPECTATION / REALITY', [['desk', 'It’s play money. I’m relaxed.'], ['chart', 'Why am I holding my breath?']], 'The pretend position. The very real feelings.'),
-  meme('chart-pause', 'Chart Lab', 'Let me think', 'A VERY FAIR TRADE', [['chart', 'Chart Lab gives me a pause button.'], ['walk', 'I give the next candle another minute.']], 'The first market that lets me say “wait, go back.”'),
-  meme('candle-name', 'Chart Lab', 'First-name basis', 'THEN / NOW', [['desk', 'Yesterday: tall green thing.'], ['chart', 'Today: I know what its wick is called.']], 'Look at us, on first-name terms with a chart.'),
-  meme('fake-support', 'Wallet Safety', 'Help desk who?', 'THE GROUP CHAT', [['wallet', '“Support”: this will only take a second.'], ['zahra', 'True. It took me one second to block you.']], 'Helpful tip: support doesn’t need the thing that unlocks your wallet.'),
-  meme('button-decisions', 'Wallet Safety', 'The only button', 'TWO BUTTONS', [['wallet', 'Approve the thing I didn’t read'], ['zahra', 'Reject. Read. Try again.']], 'A calm decline looks good on me.'),
-  meme('wrong-network', 'Wallet Safety', 'Wrong room', 'EXPECTATION / REALITY', [['walk', 'I picked the right address.'], ['wallet', 'The network: you didn’t pick me.']], 'Same-looking address. Different destination.'),
-  meme('wallet-diary', 'Wallet Safety', 'Dear diary', 'AFTER-ACTION REPORT', [['zahra', 'Today I did not sign an urgent popup.'], ['campus', 'Nothing happened. That was the win.']], 'A quiet day is an underrated wallet outcome.'),
-  meme('practice-first', 'Wallet Safety', 'Practice first', 'HOT TAKE', [['zahra', 'I’d rather learn the hard lesson with play money.']], 'The sandbox can have my mistakes.'),
-  meme('scenic-route', 'City Life', 'The scenic route', 'THEN / NOW', [['campus', 'Plan: go straight to Campus.'], ['plaza', 'Reality: I live at the plaza now.']], 'My shortest route has several detours.'),
-  meme('coffee-budget', 'City Life', 'Coffee math', 'A VERY FAIR TRADE', [['plaza', 'McGrind: one coffee?'], ['walk', 'Me: put it on the company card. The company is just me.']], 'I keep a separate budget for pretending.'),
-  meme('city-tour-guide', 'City Life', 'The newest tour guide', 'THE GROUP CHAT', [['class', 'Friend: where do I click?'], ['city', 'Me: follow me, I know a shortcut.']], 'I found the shortcut ten minutes ago.'),
-  meme('creator-brain', 'City Life', 'Creator brain', 'CASE NOTES', [['walk', 'Everyone else: taking a walk.'], ['creator', 'Me: that’s a post, that’s a post, that’s a post.']], 'Opened the city. Left with three drafts.'),
-  meme('browser-friend', 'City Life', 'No download', 'HOT TAKE', [['city', 'When the whole city shows up in the browser tab.']], 'The browser tab has a neighbourhood now.'),
+  meme("browser-tab", 'Campus', "One tab", 'THEN / NOW', [["campus", "Me opening one tab to check the link:"], ["class", "Also me: ‘Wait, are we taking a class photo?’"]], "The browser tab had a syllabus."),
+  meme("mobile-syllabus", 'Campus', "My phone has office hours", 'TWO BUTTONS', [["zahra", "Phone at 11:59: watching someone clean a rug."], ["lesson", "Phone at midnight: first day of Campus."]], "Same screen. Wildly different evening."),
+  meme("lesson-receipt", 'Campus', "Receipts", 'THE GROUP CHAT', [["class", "Group chat: ‘Did you actually finish it?’"], ["cv", "Me dropping the certificate with no context:"]], "Not typing a paragraph when I have a receipt."),
+  meme("wifi-friend", 'Campus', "It’s the Wi-Fi, right?", 'BEFORE / AFTER', [["campus", "Before the Internet lesson: ‘Restart the router.’"], ["zahra", "After: ‘Hold on. What loaded and what didn’t?’"]], "I have become my family’s unpaid help desk."),
+  meme("study-break", 'Campus', "Extremely productive procrastination", 'EXPECTATION / REALITY', [["city", "Me: ‘I can’t study right now.’"], ["class", "Me opening a game and voluntarily taking a quiz:"]], "The syllabus outsmarted me."),
+  meme("chart-plot-twist", 'Chart Lab', "Just one more bar", 'BAR BY BAR', [["chart", "Me: ‘One more candle, then bed.’"], ["desk", "The sun: ‘Should I come back later?’"]], "Bar Replay needs a bedtime alarm."),
+  meme("pattern-detector", 'Chart Lab', "The investigation", 'CASE NOTES', [["desk", "Me spotting two peaks: ‘Could be anything.’"], ["chart", "Me spotting a third: ‘Get me a whiteboard.’"]], "I’m one candle away from starting a podcast."),
+  meme("paper-panic", 'Chart Lab', "It’s only play money", 'EXPECTATION / REALITY', [["desk", "Me, calm: ‘It’s literally pretend money.’"], ["chart", "Me watching it dip by $2 and sitting up straight:"]], "The position was fake. The posture was real."),
+  meme("chart-pause", 'Chart Lab', "The most honest trade", 'A VERY FAIR TRADE', [["chart", "Chart Lab: ‘Want to see the next candle?’"], ["walk", "Me: ‘No. I’m enjoying being right.’"]], "Paused at the only point my theory still worked."),
+  meme("candle-name", 'Chart Lab', "On a first-name basis", 'THEN / NOW', [["desk", "Yesterday: ‘That long line thingy.’"], ["chart", "Today: ‘That’s a wick. Keep up.’"]], "One lesson and I’m unbearable."),
+  meme("fake-support", 'Wallet Safety', "Plot twist: it’s not support", 'THE GROUP CHAT', [["wallet", "‘Support’: ‘We need you to act right now.’"], ["zahra", "Me blocking them before they finish typing:"]], "Turns out I am fast when it matters."),
+  meme("button-decisions", 'Wallet Safety', "My favourite wallet button", 'TWO BUTTONS', [["wallet", "Popup: ‘Sign this to see what you’re signing.’"], ["zahra", "Me: ‘You first.’"]], "Reject is a complete sentence."),
+  meme("wrong-network", 'Wallet Safety', "Right address. Wrong chain.", 'EXPECTATION / REALITY', [["walk", "Me: ‘I’m here. Look outside.’"], ["wallet", "The network: ‘You’re in the other city.’"]], "An address can be right and still not be the destination."),
+  meme("wallet-diary", 'Wallet Safety', "The quietest win", 'AFTER-ACTION REPORT', [["zahra", "Them: ‘What happened after you didn’t sign?’"], ["campus", "Me: ‘Nothing. Beautiful, isn’t it?’"]], "My favourite notification is the one I never get."),
+  meme("practice-first", 'Wallet Safety', "Tuition fees", 'HOT TAKE', [["zahra", "If I’m going to learn the hard way, let it be with fake money."]], "An expensive mistake does not teach in HD."),
+  meme("scenic-route", 'City Life', "I know a shortcut", 'THEN / NOW', [["campus", "Me: ‘I’ll go straight to Campus.’"], ["plaza", "Me, three detours later: ‘This is basically on the way.’"]], "I’m not lost. I’m giving myself a tour."),
+  meme("coffee-budget", 'City Life', "Coffee math", 'A VERY FAIR TRADE', [["plaza", "McGrind: ‘Do you want a receipt?’"], ["walk", "Me: ‘No, I’m hiding it from myself.’"]], "Even my pretend budget has one recurring problem."),
+  meme("city-tour-guide", 'City Life', "Local expert", 'THE GROUP CHAT', [["class", "Friend: ‘How long have you played?’"], ["city", "Me: ‘Ten minutes. Do you want the tour or not?’"]], "Ask me anything about the street I’m currently on."),
+  meme("creator-brain", 'City Life', "Creator brain", 'CASE NOTES', [["walk", "Friend: ‘Can we just take a normal walk?’"], ["creator", "Me: ‘You’re going to hate the footage I just got.’"]], "Three drafts and technically zero steps."),
+  meme("browser-friend", 'City Life', "Nothing to install", 'HOT TAKE', [["city", "My laptop when I said ‘one more tab’ and opened an entire city:"]], "It trusted me. That was its first mistake."),
 ] as const
 
 const load = (src: string) => new Promise<HTMLImageElement>((resolve, reject) => {
@@ -69,27 +69,40 @@ export async function makeCityMeme(meme: CityMeme, size = 1080): Promise<Blob> {
   const c = document.createElement('canvas'); c.width = size; c.height = size * 1.25
   const g = c.getContext('2d'); if (!g) throw new Error('Image maker unavailable')
   g.scale(size / 1080, size / 1080)
-  const accent = colors[meme.category], bg = g.createLinearGradient(0, 0, 1080, 1350)
-  bg.addColorStop(0, '#08291f'); bg.addColorStop(1, '#05221c'); g.fillStyle = bg; g.fillRect(0, 0, 1080, 1350)
-  g.drawImage(logo, 55, 48, 126, 126 * logo.naturalHeight / logo.naturalWidth)
-  g.fillStyle = accent; g.font = '800 27px ' + FONT; g.textAlign = 'right'; g.fillText(meme.category.toUpperCase(), 1025, 90); g.textAlign = 'left'
-  g.font = '800 26px ' + FONT; g.fillText(meme.format || '', 55, 149)
-  g.fillStyle = '#fff9e9'; g.font = '900 77px ' + FONT; g.fillText(meme.title, 55, 224, 970)
-  const count = meme.frames.length, gap = 22, boxH = (933 - (count - 1) * gap) / count
+  const light = meme.category === 'Campus' || meme.category === 'Wallet Safety'
+  const paper = light ? '#f5f2e6' : '#08271e'
+  const ink = light ? '#102e22' : '#fff9e9'
+  const accent = light ? '#137950' : colors[meme.category]
+  g.fillStyle = paper; g.fillRect(0, 0, 1080, 1350)
+  const count = meme.frames.length, gap = 24, y0 = 156
+  const frameHeight = (1060 - (count - 1) * gap) / count
+  g.fillStyle = accent; g.font = '800 27px ' + FONT
+  g.fillText(meme.category.toUpperCase(), 58, 63)
+  g.fillStyle = ink; g.font = '900 65px ' + FONT; g.fillText(meme.title, 57, 127, 966)
   meme.frames.forEach(([, line], i) => {
-    const y = 249 + i * (boxH + gap), im = pics[i]!
-    g.save(); g.beginPath(); g.roundRect(55, y, 970, boxH, 22); g.clip(); cover(g, im, 55, y, 970, boxH)
-    const shade = g.createLinearGradient(0, y + boxH * .25, 0, y + boxH)
-    shade.addColorStop(0, '#03140e00'); shade.addColorStop(.49, '#03140e72'); shade.addColorStop(1, '#03140ef9')
-    g.fillStyle = shade; g.fillRect(55, y, 970, boxH)
-    const px = count === 1 ? 76 : 54; g.font = '880 ' + px + 'px ' + FONT; g.fillStyle = '#fff9e9'
-    const lines = wrap(g, line, 875), spacing = px * 1.1
-    lines.forEach((txt, j) => g.fillText(txt, 95, y + boxH - 39 - (lines.length - j - 1) * spacing, 875))
-    if (count > 1) { g.fillStyle = accent; g.fillRect(55, y, 8, boxH) }
+    const y = y0 + i * (frameHeight + gap), im = pics[i]!
+    const panel = light ? '#ffffff' : '#143b2e'
+    g.save(); g.beginPath(); g.roundRect(56, y, 968, frameHeight, 23); g.clip()
+    const maxLines = count === 1 ? 4 : 3
+    let px = count === 1 ? 76 : 60
+    g.font = '880 ' + px + 'px ' + FONT
+    let lines = wrap(g, line, 870)
+    while (lines.length > maxLines && px > 36) {
+      px -= 2; g.font = '880 ' + px + 'px ' + FONT; lines = wrap(g, line, 870)
+    }
+    const spacing = Math.ceil(px * 1.12)
+    const captionH = lines.length * spacing + 56
+    const imageH = frameHeight - captionH
+    cover(g, im, 56, y, 968, imageH)
+    g.fillStyle = panel; g.fillRect(56, y + imageH, 968, captionH)
+    g.fillStyle = accent; g.fillRect(56, y + imageH, 7, captionH)
+    g.fillStyle = ink
+    lines.forEach((txt, j) => g.fillText(txt, 97, y + imageH + 20 + px + j * spacing, 870))
     g.restore()
   })
-  g.fillStyle = accent; g.fillRect(55, 1230, 970, 2)
-  g.font = '800 31px ' + FONT; g.fillText('grinddistrict.app', 55, 1292)
-  g.textAlign = 'right'; g.fillStyle = '#eaeee4'; g.font = '700 22px ' + FONT; g.fillText('MADE IN THE CITY', 1025, 1290)
+  g.fillStyle = accent; g.fillRect(57, 1250, 966, 2)
+  g.font = '800 28px ' + FONT; g.fillText('grinddistrict.app', 57, 1308)
+  const logoW = 90, logoH = logoW * logo.naturalHeight / logo.naturalWidth
+  g.drawImage(logo, 1023 - logoW, 1297 - logoH / 2, logoW, logoH)
   return new Promise((resolve, reject) => c.toBlob(blob => blob ? resolve(blob) : reject(new Error('Image unavailable')), 'image/jpeg', .92))
 }

@@ -1,5 +1,5 @@
 // Data is curated, not discovered by ticker. Excludes lookalikes and undocumented wrappers.
-type Deployment = { chain: string; kind: 'Mint' | 'Bridged mint' | 'Contract' | 'Bridged contract' | 'Native coin'; address?: string; explorer: string }
+type Deployment = { chain: string; kind: 'Mint' | 'Bridged mint' | 'Contract' | 'Bridged contract' | 'Native coin' | 'Asset ID'; address?: string; explorer: string }
 const sol = (address:string, bridged=false):Deployment => ({chain:'Solana',kind:bridged?'Bridged mint':'Mint',address,explorer:'https://solscan.io/token/'+address})
 const evm = (chain:string, host:string, address:string, bridged=false):Deployment => ({chain,kind:bridged?'Bridged contract':'Contract',address,explorer:'https://'+host+'/token/'+address})
 export const memeNetworks: Readonly<Record<string, readonly Deployment[]>> = {
@@ -23,4 +23,21 @@ export const memeNetworks: Readonly<Record<string, readonly Deployment[]>> = {
     sol('26VfKb7jjtdEdvfovoBijScoZmJbWWasFZkgfUD5w7cy',true),
     evm('BNB Smart Chain','bscscan.com','0x1d0a4821fdef156b0d051d08a166de5df2788cf7',true)],
   bome: [sol('ukHH6c7mMyiWCf1b9pnWe25TSpkDDt3H5pQZgZ74J82')],
+  floki: [evm('Ethereum','etherscan.io','0xcf0c122c6b73ff809c693db761e7baebe62b6a2e'),
+    evm('BNB Smart Chain','bscscan.com','0xfb5b838b6cfeedc2873ab27866079ac55363d37e')],
+  turbo: [evm('Ethereum','etherscan.io','0xa35923162c49cf95e6bf26623385eb431ad920d3'),
+    {chain:'TurboChain',kind:'Native coin',explorer:'https://turbotoken.io/'},
+    evm('Robinhood Chain','robinhoodchain.blockscout.com','0x134A73B9B3DC68B716298e0934E8c449B7B3967F',true)],
+  brett: [evm('Base','basescan.org','0x532f27101965dd16442e59d40670faf5ebb142e4')],
+  mew: [sol('MEW1gQWJ3nEXg2qgERiKu7FAFj79PHvQVREQUzScPP5')],
+  giga: [sol('63LfDmNb3MQ8mw9MtZ2To9bEA2M71kZUUGq5tiJxcqj9')],
+  fwog: [sol('A8C3xuqscfmyLrte3VmTqrAq8kgMASius9AFNANwpump')],
+  degen: [evm('Base','basescan.org','0x4ed4E862860beD51a9570b96d89aF5E1B0Efefed'),
+    evm('Ethereum','etherscan.io','0xfee293840d23b0b2de8c55e1cf7a9f01c157767c',true),
+    evm('Arbitrum','arbiscan.io','0x9f07f8a82cb1af1466252e505b7b7ddee103bc91',true),
+    {chain:'Degen Chain',kind:'Native coin',explorer:'https://explorer.degen.tips/'}],
+  snek: [{chain:'Cardano',kind:'Asset ID',address:'279c909f348e533da5808898f87f9a14bb2c3dfbbacccd631d927a3f534e454b',
+    explorer:'https://cardanoscan.io/token/279c909f348e533da5808898f87f9a14bb2c3dfbbacccd631d927a3f.534e454b'}],
+  memeland: [evm('Ethereum','etherscan.io','0xb131f4A55907B10d1F0A50d8ab8FA09EC342cd74')],
+  neiro: [evm('Ethereum','etherscan.io','0x812Ba41e071C7b7fA4EBcFB62dF5F45f6fA853Ee')],
 }

@@ -51,6 +51,21 @@ try {
   assert(geometry.scroll<=geometry.width+1,JSON.stringify(geometry))
   if(process.env.CAPTURE_DIR){await tile.scrollIntoViewIfNeeded();await p.screenshot({path:process.env.CAPTURE_DIR+'/post-a-meme-'+viewport.width+'.png'})}
   await hit(sheet.getByRole('button',{name:'Meme history'}))
+  assert.equal(await sheet.locator('.mh-library .mh-panel').count(),19)
+  assert.equal(await sheet.getByText('Internet classics',{exact:true}).count(),0)
+  const logoCheck = await sheet.locator('.mh-logo').evaluateAll(async logos => {
+    await Promise.all(logos.map(img => { img.loading = 'eager'; return img.decode() }))
+    return logos.length
+  })
+  assert.equal(logoCheck,19)
+  const search = sheet.getByRole('searchbox',{name:'Search by coin, ticker or chain'})
+  await search.fill('cardano snek')
+  assert.equal(await sheet.locator('.mh-panel:visible').count(),1)
+  const snek = sheet.locator('[data-meme-history="snek"]')
+  await hit(snek.locator('summary').first())
+  await hit(snek.getByText('Verified networks & addresses',{exact:true}))
+  assert.match(await snek.locator('.mh-chain-list').innerText(), /Cardano.*Asset ID/s)
+  await search.fill('')
   const doge=sheet.locator('[data-meme-history="doge"]')
   await hit(doge.locator('summary').first())
   assert.match(await doge.textContent(),/Native coin/)

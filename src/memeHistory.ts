@@ -27,11 +27,11 @@ export function memeHistoryPanel(id: string): HTMLElement | undefined {
     const details = el('details', 'mh-reading'), rows = el('ul', 'mh-chain-list')
     details.append(el('summary', '', 'Verified networks & addresses'), rows)
     for (const network of networks) {
-      const row = el('li'), a = el('a', '', network.address ? 'View on explorer ↗' : 'About native DOGE ↗')
+      const row = el('li'), a = el('a', '', network.address ? 'View on explorer ↗' : 'About this native coin ↗')
       a.href = network.explorer; a.target = '_blank'; a.rel = 'noopener noreferrer'
       row.append(el('strong', '', network.chain + ' · ' + network.kind))
       if (network.address) row.append(el('code', '', network.address))
-      else row.append(el('span', '', 'No token contract on its own blockchain.'))
+      else row.append(el('span', '', 'This coin is native to the network, so it has no token contract there.'))
       row.append(a); rows.append(row)
     }
     details.append(el('p', 'mh-para', 'For reference only. Tick­ers can be copied; this list excludes lookalikes and unverified wrappers.'))
@@ -78,21 +78,21 @@ export function memeHistoryPanel(id: string): HTMLElement | undefined {
 /** Direct library entry from Control Centre; uses the same educational cards as Spot. */
 export function memeHistoryLibrary(): HTMLElement {
   const node = el('section', 'mh-library')
-  node.append(el('p', 'mh-intro', 'The joke came first. Explore the internet originals, how the coins followed, and the collectibles they inspired.'))
-  const field = el('input', 'mh-filter'); field.type = 'search'; field.placeholder = 'Search memes or coins'; field.setAttribute('aria-label', 'Search memes or coins')
+  node.append(el('p', 'mh-intro', 'Meet the memes behind the coins. Read their origin stories and see which networks they use.'))
+  const field = el('input', 'mh-filter'); field.type = 'search'; field.placeholder = 'Search by coin, ticker or chain'; field.setAttribute('aria-label', 'Search by coin, ticker or chain')
   const count = el('p', 'mh-results'); count.setAttribute('role', 'status')
   node.append(field, count)
-  const groups = [el('section', 'mh-group'), el('section', 'mh-group')]
-  groups[0]!.append(el('h3', 'mh-group-heading', 'Meme coins'))
-  groups[1]!.append(el('h3', 'mh-group-heading', 'Internet classics'))
-  node.append(...groups)
-  const filters: { panel: HTMLElement; terms: string; group: number }[] = []
+  const group = el('section', 'mh-group')
+  group.append(el('h3', 'mh-group-heading', 'Meme coins'))
+  node.append(group)
+  const filters: { panel: HTMLElement; terms: string }[] = []
   for (const story of memeHistories) {
+    if (!story.token) continue
     const panel = memeHistoryPanel(story.id)
     if (!panel) continue
     const title = panel.querySelector('.mh-trigger span')
-    if (title) title.textContent = story.name
-    if (story.token && title) {
+    if (title) {
+      title.textContent = story.name
       const logo = el('img', 'mh-logo')
       logo.src = `/coins/${story.id}.png`
       logo.alt = ''
@@ -107,20 +107,19 @@ export function memeHistoryLibrary(): HTMLElement {
       link.href = source.url; link.target = '_blank'; link.rel = 'noopener noreferrer'
       panel.querySelector('.mh-era')?.append(link)
     }
-    const group = story.token ? 0 : 1
-    groups[group]!.append(panel)
-    filters.push({ panel, group, terms: [story.name, story.symbol, story.hook, story.culture].join(' ').toLowerCase() })
+    group.append(panel)
+    const chains = memeNetworks[story.id]?.map(item => item.chain) ?? []
+    filters.push({ panel, terms: [story.name, story.symbol, story.hook, story.culture, story.network, ...chains].join(' ').toLowerCase() })
   }
   const refresh = () => {
-    const q = field.value.trim().toLowerCase()
-    const counts = [0, 0]
+    const terms = field.value.trim().toLowerCase().split(/\s+/).filter(Boolean)
+    let found = 0
     for (const item of filters) {
-      item.panel.hidden = !!q && !item.terms.includes(q)
-      if (!item.panel.hidden) counts[item.group] = (counts[item.group] || 0) + 1
+      item.panel.hidden = !terms.every(term => item.terms.includes(term))
+      if (!item.panel.hidden) found++
     }
-    groups.forEach((group, i) => { group.hidden = !counts[i] })
-    const found = counts.reduce((a, b) => a + b, 0)
-    count.textContent = found ? `${found} ${found === 1 ? 'story' : 'stories'}` : 'No matches. Try a name or ticker.'
+    group.hidden = !found
+    count.textContent = found ? `${found} ${found === 1 ? 'story' : 'stories'}` : 'No matches. Try a name, ticker or chain.'
   }
   field.addEventListener('input', refresh); refresh()
   return node

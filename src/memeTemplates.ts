@@ -4,10 +4,10 @@ import { cityMemes, makeCityMeme, type CityMeme } from './memeTemplateCollection
 
 const GAME = 'https://www.grinddistrict.app/'
 const ORIGINAL: CityMeme[] = [
-  { id: 'one-lesson', category: 'Campus', title: 'One lesson', frames: [['class','“Just checking the link.” Me 20 minutes later: when’s the alumni meetup?']], format: 'POV', joke: 'Just checking the link. When’s the alumni meetup?', caption: 'Opened a browser tab. Somehow joined the alumni group chat.' },
-  { id: 'paper-hands', category: 'Chart Lab', title: 'Emotional support candle', frames: [['zahra','Zahra: a doji means indecision.'],['chart','Me: finally, a candle that represents me.']], format: 'TOO REAL', joke: 'A doji means indecision. Finally, a candle that represents me.', caption: 'The chart read me back.' },
-  { id: 'touch-grass', category: 'City Life', title: 'Touch grass', frames: [['walk','Friend: Go outside.'],['plaza','Me: opens a second browser tab to touch grass.']], format: 'TECHNICALLY CORRECT', joke: 'Goes outside in another browser tab.', caption: 'Look, the grass was right there.' },
-  { id: 'urgent-dm', category: 'Wallet Safety', title: 'The urgent DM', frames: [['wallet','“Wallet support”: can you share those 12 words?'],['zahra','Me: no. You can have that one, though.']], format: 'INBOX THEATRE', joke: 'Can you share those 12 words? No. You can have that one, though.', caption: 'The fastest ticket I’ve ever closed.' },
+  {"id":"one-lesson","category":"Campus","title":"One lesson, allegedly","format":"POV","frames":[["campus","Them: ‘Are you free in ten?’"],["class","Me: ‘I can’t. I’m in class.’"]],"joke":"Them: ‘Are you free in ten?’ / Me: ‘I can’t. I’m in class.’","caption":"Nobody told my group chat it was a browser game."},
+  {"id":"paper-hands","category":"Chart Lab","title":"Emotional support candle","format":"CHART LAB","frames":[["zahra","Zahra: ‘The doji is undecided.’"],["chart","Me: ‘Finally, representation.’"]],"joke":"Zahra: ‘The doji is undecided.’ / Me: ‘Finally, representation.’","caption":"I didn’t expect the candlestick to describe me."},
+  {"id":"touch-grass","category":"City Life","title":"Touch grass","format":"EXPECTATION / REALITY","frames":[["walk","My friend: ‘Please go outside.’"],["plaza","Me taking that extremely literally in another tab:"]],"joke":"My friend: ‘Please go outside.’ / Me taking that extremely literally in another tab:","caption":"Technically outside. Still on Wi-Fi."},
+  {"id":"urgent-dm","category":"Wallet Safety","title":"Keep the change","format":"WALLET SAFETY","frames":[["wallet","‘Support’: ‘Can you send your 12 words?’"],["zahra","Me: ‘No.’ Keep the other eleven."]],"joke":"‘Support’: ‘Can you send your 12 words?’ / Me: ‘No.’ Keep the other eleven.","caption":"Shortest support ticket of my life."},
 ]
 export const GD_MEMES: readonly CityMeme[] = [...ORIGINAL, ...cityMemes]
 
@@ -48,7 +48,7 @@ export function memeTemplates(standalone = false): HTMLElement {
   toggle.append(summary, content)
   if (standalone) { host.classList.add('gd-meme-standalone'); host.append(content) }
   else host.append(toggle)
-  content.append(el('p', 'gd-meme-note', 'Pick one you’d actually send to the group chat. Share it or download it to finish today’s quest.'), filters, gallery)
+  content.append(el('p', 'gd-meme-note', 'Pick a meme for the group chat. Sharing or downloading one counts toward today’s quest.'), filters, gallery)
   let built = false
   const fill = () => {
     if ((!standalone && !toggle.open) || built) return
