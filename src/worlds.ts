@@ -21,7 +21,7 @@ export function worldDone(n: number): boolean {
 }
 /** Core topics follow the displayed path; Scam Safety is available early. A World where an old save already passed a course stays open, so nothing earned is hidden. */
 export function worldOpen(n: number): boolean {
-  // World 1 and World 5 (Career and Web3, the way into Careers and jobs) are open to everyone from the start.
+  // World 1 and World 5 (Careers in Web3, the way into Careers and jobs) are open to everyone from the start.
   if (n <= 1 || n === 5) return true
   if (n === 6) return [1, 2, 3, 4, 5].every(worldDone)
   const w = WORLDS[n - 1]!

@@ -47,7 +47,7 @@ export async function issueCert(db: SupabaseClient, userId: string, username: st
   if (have.error) return { ok: false, status: 503, error: 'certificates unavailable' }
   if (have.data) return have.data.privy_user_id === userId ? { ok: true, row: have.data as CertRow } : { ok:false, status:403, error:'certificate belongs to another account' }
   const section = sectionCredential(course)
-  if (section?.retired) return {ok:false,status:404,error:'this certificate has been replaced by Career and Web3'}
+  if (section?.retired) return {ok:false,status:404,error:'this certificate has been replaced by Careers in Web3'}
   if (!section && !legacyIssue) return {ok:false,status:404,error:'new certificates are issued for completed Campus sections'}
   const prog = await db.from('player_progress').select('save').eq('privy_user_id', userId).maybeSingle()
   if (prog.error) return {ok:false,status:503,error:'progress unavailable'}
