@@ -11,6 +11,7 @@ import { LEVERAGE, MAX_PERPS, closePerp, liqPrice, markPrice, openPerp, perpCash
 import { TIMEFRAMES, barsAt, hourly, liveAt, liveChange, livePrice, wantFast } from './livePrices.ts'
 import { barsFromSeries, candleChart, venueCandles, type CandleView } from './candleChart.ts'
 import { renderDefi } from './defi.ts'
+import { memeHistoryPanel } from './memeHistory.ts'
 import { sharePnl, type PnlInfo } from './pnlCard.ts'
 import { moreCoins, openCoinPerp, trackCoinPerps } from './anyCoin.ts'
 import { renderSolDesk } from './solDesk.ts'
@@ -485,6 +486,8 @@ export function renderExchange(desk: 'unit' | 'meme', hooks: { finish: (message:
       pulse.lastElementChild!.textContent = `TOTAL ${T(g.total)} · BTC.D ${g.btcD.toFixed(1)}%${g.fng ? ` · ${g.fng.label} ${g.fng.value}` : ''}`
     })
     pane.append(positionsDrawer('spot', portfolio()), pulse, search, more.box, strip, quote(a, a.name, a.sym))
+    const history = memeHistoryPanel(a.id)
+    if (history) pane.append(history)
     requestAnimationFrame(filter)
     if (spotQuery.trim().length >= 2) more.set(spotQuery)
     if (locked(a)) pane.append(note(`${a.sym} opens at ${rankLabel(a)}. Keep climbing the ladder to trade it.`))
