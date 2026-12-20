@@ -8,7 +8,7 @@ export function addWorkshop(parent: HTMLElement, id: string, pause: () => void, 
   launch.className = id === 'people' ? 'gd-people-link' : 'gd-workshop-open'
   launch.setAttribute('aria-haspopup', 'dialog')
   launch.lang = 'en'
-  const label = people ? 'Human interactions' : id === 'nfts' ? 'NFT creator workshop' : 'AI studio · Review & build'
+  const label = (people ? 'Human interactions' : id === 'nfts' ? 'NFT creator workshop' : 'AI studio · Review & build')
   launch.textContent = label
   launch.onclick = async () => {
     if (launch.hasAttribute('aria-busy')) return
@@ -16,16 +16,25 @@ export function addWorkshop(parent: HTMLElement, id: string, pause: () => void, 
     launch.setAttribute('aria-busy', 'true')
     launch.textContent = id === 'people' ? 'Opening…' : 'Opening workshop…'
     try {
-      const open = people
-        ? (await import('./peoplePractice.ts')).openPeoplePractice.bind(null, id)
-        : id === 'nfts'
-          ? (await import('./nftWorkshop.ts')).openNftWorkshop
-          : (await import('./aiWorkshop.ts')).openAiWorkshop
-      launch.textContent = label
-      // The player may have moved on or closed the tools during a slow load.
-      if (!launch.isConnected || !launch.getClientRects().length || launch.closest('dialog:not([open]), details:not([open]), [inert]')) return
-      launch.focus({ preventScroll: true })
-      open(technical())
+      const ready = () => {
+        launch.textContent = label
+        if (!launch.isConnected || !launch.getClientRects().length || launch.closest('dialog:not([open]), details:not([open]), [inert]')) return false
+        launch.focus({ preventScroll: true })
+        return true
+      }
+      if (id === 'nfts') {
+        const { openNftMarketplacePractice } = await import('./nftMarketplaceEntry.ts')
+        if (!ready()) return
+        openNftMarketplacePractice(() => { if (launch.isConnected) launch.focus({preventScroll:true}) }, 'create', technical())
+      } else if (people) {
+        const { openPeoplePractice } = await import('./peoplePractice.ts')
+        if (!ready()) return
+        openPeoplePractice(id)
+      } else {
+        const { openAiWorkshop } = await import('./aiWorkshop.ts')
+        if (!ready()) return
+        openAiWorkshop(technical())
+      }
     } catch {
       launch.textContent = 'Retry · ' + label
     } finally {

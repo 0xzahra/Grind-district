@@ -23,7 +23,7 @@ function note(label: string, copy: string) {
 
 // A local rehearsal, separate from the assessed exhibition budget. It never
 // accesses the wallet, game balance, lesson answers, storage or an upload API.
-export function openNftWorkshop(technical = false) {
+export function openNftWorkshop(technical = false, fromMarketplace = false) {
   if (document.querySelector('dialog.gd-nft[open]')) return
   const dlg = el('dialog', '', 'gd-nft')
   const cues = [areaCues.creator, coachCues.compare, areaCues.radar, areaCues.market, coachCues.compare]
@@ -39,7 +39,7 @@ export function openNftWorkshop(technical = false) {
     if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true })
   }
   const header = el('div', '', 'nft-head')
-  const close = button('Close', () => dlg.close())
+  const close = button(fromMarketplace ? 'Back to Marketplace' : 'Close', () => dlg.close())
   header.append(el('span', 'Creator workshop'), close)
   const main = el('div', '', 'nft-body')
   const footer = el('footer')

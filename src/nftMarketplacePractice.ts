@@ -215,9 +215,10 @@ export function mountNftMarketplacePractice(
   wallet: PracticeWallet,
   announce: (status: string, cue?: string) => void,
   onPracticeDone: () => void,
+  studio?: { start: 'market' | 'create'; openWorkshop: (button: HTMLButtonElement) => void },
 ) {
   const session = getSession(wallet)
-  let view: 'market' | 'create' | 'profile' | 'detail' = 'market'
+  let view: 'market' | 'create' | 'profile' | 'detail' = studio?.start ?? 'market'
   let selectedItemId: string | null = null
   let searchQuery = ''
   let activeCollection = 'All'
@@ -631,6 +632,13 @@ export function mountNftMarketplacePractice(
     const formCol = node('div', '', 'nmp-studio-form')
     formCol.append(node('h3', 'Create NFT collection'),
       node('p', 'Set up a practice NFT collection with artwork, creator royalties, and edition supply. Token Launchpad stays separate. Everything stays local with play money.', 'pws-help'))
+    if (studio) {
+      const workshop = btn('Creator Workshop', () => studio.openWorkshop(workshop))
+      workshop.setAttribute('aria-haspopup', 'dialog')
+      const guided = node('aside', '', 'nmp-guided')
+      guided.append(node('p', 'New to selling NFTs? Practise pricing, rights and fees before you make a collection.', 'pws-help'), workshop)
+      formCol.append(guided)
+    }
     const form = node('div', '', 'nmp-form')
     const nameIn = node('input')
     nameIn.placeholder = 'For example, Courtyard Prints'

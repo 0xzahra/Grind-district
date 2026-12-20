@@ -3,8 +3,8 @@ import { makePracticeWallet } from './practiceWallet.ts'
 import { practiceBadge } from './practiceBadge.ts'
 import './walletTrainingEntry.css'
 
-/** The Playground opens the offline NFT Marketplace practice, not the city NFT workshop. */
-export function openNftMarketplacePractice(back:()=>void=()=>{}) {
+/** One offline marketplace for buyer practice, collection creation and guided creator practice. */
+export function openNftMarketplacePractice(back:()=>void=()=>{}, start: 'market' | 'create' = 'market', technical = false) {
   const dlg=document.createElement('dialog')
   dlg.className='pws wallet-training nft-marketplace-training';dlg.dataset.workspace='marketplace'
   dlg.setAttribute('aria-label','NFT Marketplace')
@@ -19,6 +19,21 @@ export function openNftMarketplacePractice(back:()=>void=()=>{}) {
   dlg.onclose=()=>{dlg.remove();back()}
   mountNftMarketplacePractice(content,makePracticeWallet(20),(result)=>{status.textContent='Zahra: '+result},()=>{
     window.dispatchEvent(new CustomEvent('gd:recap-practice',{detail:'nfts'}))
-  })
+  }, { start, openWorkshop: async (button) => {
+    if (button.disabled) return
+    button.disabled = true
+    try {
+      const { openNftWorkshop } = await import('./nftWorkshop.ts')
+      if (dlg.open && button.isConnected) {
+        button.disabled = false
+        button.focus({preventScroll:true})
+        openNftWorkshop(technical,true)
+      }
+    } catch {
+      status.textContent = 'The Creator Workshop did not open. Try again.'
+    } finally {
+      button.disabled = false
+    }
+  } })
   dlg.showModal();close.focus({preventScroll:true})
 }
