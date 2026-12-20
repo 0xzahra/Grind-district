@@ -625,6 +625,9 @@
   color: #0f172a;
   border-bottom: 1px solid #d7e2db;
 }
+.gd-chart-lab[data-trading-theme="light"] .cl-head h2 {
+  color: #0f172a !important;
+}
 .gd-chart-lab[data-trading-theme="light"] .cl-practice {
   color: #166534;
   background: #dcfce7;
