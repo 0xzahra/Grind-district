@@ -1,5 +1,5 @@
 /* Profile: small, expandable records for what you did and what's next. */
-.profile-folio :is(.persona,.cal-snapshot) {
+.profile-folio :is(.persona,.cal-snapshot,.profile-web3-card-group) {
   --snapshot-fill: color-mix(in srgb, var(--folio-page, #101814), var(--folio-green, #a2e2c2) 5%);
   --snapshot-ink: var(--folio-ink, #f4efe3);
   --snapshot-muted: var(--folio-muted, #b2c3b7);
@@ -140,6 +140,44 @@ html body #sheet .profile-folio .ps-snapshot-hero .ps-meter > i { background: va
   font-weight: 750;
   font-variant-numeric: tabular-nums;
 }
-.profile-folio .cal-snapshot-list strong { display: block; color: var(--snapshot-ink); font-size: .8rem; line-height: 1.3; }
-.profile-folio .cal-snapshot-list small { display: block; color: var(--snapshot-muted); font-size: .72rem; line-height: 1.35; }
+.profile-folio .cal-snapshot-list > li > div > strong { display: block; color: var(--snapshot-ink); font-size: .8rem; line-height: 1.3; }
+.profile-folio .cal-snapshot-list > li > div > small { display: block; color: var(--snapshot-muted); font-size: .72rem; line-height: 1.35; }
 .profile-folio .cal-snapshot-more > .cal-snapshot-list { margin: 0 5px 5px; }
+
+/* A history card and local celebration stay behind the date's explicit disclosure. */
+.profile-folio .cal-milestone-details { margin-block-start: 3px; }
+.profile-folio .cal-milestone-details > .profile-snapshot-summary {
+  padding-inline: 0 5px;
+  color: var(--snapshot-accent);
+}
+.profile-folio .cal-milestone-body { display: grid; gap: 7px; padding-block-end: 6px; }
+.profile-folio .cal-milestone-body > p {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  color: var(--snapshot-muted);
+  font-size: .76rem;
+  line-height: 1.38;
+}
+.profile-folio .cal-milestone-body > p > strong { color: var(--snapshot-ink); }
+.profile-folio .cal-milestone-sources { display: grid; }
+.profile-folio .cal-milestone-sources > a {
+  display: flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding-inline: 3px;
+  color: var(--snapshot-accent);
+  font-size: .75rem;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .2em;
+}
+.profile-folio .profile-birthday-card:not([hidden]) { margin-block: 8px; }
+
+.profile-folio .profile-web3-card-group:not([hidden]) {
+  margin-block: 8px;
+  border: 1px solid var(--folio-rule);
+  border-radius: 8px;
+}
+.profile-folio .profile-web3-card-group > .profile-snapshot-summary { color: var(--folio-green); }
+.profile-folio .profile-web3-card-group > div { display: grid; gap: 7px; padding: 0 6px 6px; }
+.profile-folio .profile-web3-card-group:not([open]) > div { display: none; }

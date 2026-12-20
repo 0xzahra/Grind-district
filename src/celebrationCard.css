@@ -1,0 +1,18 @@
+/* Profile keepsakes sit beside, not inside, the original Daybook card. */
+.gd-celebration-card { min-width: 0; display: grid; gap: 8px; justify-items: start; padding: 12px 0; }
+.gd-celebration-card h4 { margin: 0; font-size: 1rem; color: inherit; }
+.gd-celebration-card .gd-celebration-intro { margin: 0; color: var(--folio-muted, currentColor); font-size: .82rem; line-height: 1.35; }
+.gd-celebration-card .gd-celebration-status { margin: 0; color: var(--folio-muted, currentColor); font-size: .86rem; }
+.gd-celebration-card .gd-celebration-status:empty,
+.gd-celebration-card [hidden] { display: none !important; }
+.gd-celebration-card .gd-celebration-preview { display: grid; gap: 9px; width: 100%; min-width: 0; }
+.gd-celebration-card .gd-celebration-preview img { display: block; width: min(100%, 430px); height: auto; border-radius: 14px; }
+.gd-celebration-card .gd-celebration-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.gd-celebration-card button { min-height: 44px; max-width: 100%; white-space: normal; }
+.gd-celebration-card a { color: var(--folio-green, inherit); justify-self: start; text-underline-offset: .16em; }
+.gd-celebration-birthday-lead {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(74px, 112px);
+  width: 100%; align-items: center; gap: 8px;
+}
+.gd-celebration-birthday-lead h4 { margin-bottom: 5px; }
+.gd-celebration-cake { display: block; width: 100%; height: auto; }

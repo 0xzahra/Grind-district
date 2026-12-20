@@ -17,6 +17,7 @@ const run = async ({ w, h, mobile = false, theme, recorded }) => {
     viewport: { width: w, height: h }, isMobile: mobile, hasTouch: mobile, colorScheme: theme,
     timezoneId: 'Africa/Lagos', locale: 'en-GB', reducedMotion: 'reduce', serviceWorkers: 'block',
   })
+  const birthdayToday = recorded && mobile
   const page = await context.newPage(), issues = []
   try {
     await context.route('**/*', route => {
@@ -28,7 +29,7 @@ const run = async ({ w, h, mobile = false, theme, recorded }) => {
     await page.clock.setFixedTime(new Date('2026-12-20T12:00:00+01:00'))
     page.setDefaultTimeout(45000)
     page.on('pageerror', err => issues.push(err.message))
-    await page.addInitScript(({ theme, recorded, slot }) => {
+    await page.addInitScript(({ theme, recorded, slot, birthdayToday }) => {
       localStorage.setItem('gd.ui', theme)
       localStorage.setItem('gd.lang', 'en-GB')
       localStorage.setItem('gd.guestId', 'profile-snapshot')
@@ -40,9 +41,9 @@ const run = async ({ w, h, mobile = false, theme, recorded }) => {
           spot: { buys: 18, sells: 15, sellsAtProfit: 11, sellsAtLoss: 4, dips: 6, recovered: 5, big: 16, alt: 2,
             sizes: [.2, .2, .3, .15], holds: [40, 90, 200, 240, 333, 400, 450] },
         }))
-        localStorage.setItem(slot + '.birthday', '11-09')
+        localStorage.setItem(slot + '.birthday', birthdayToday ? '12-20' : '02-29')
       }
-    }, { theme, recorded, slot })
+    }, { theme, recorded, slot, birthdayToday })
     const hit = e => mobile ? e.tap() : e.click()
     await page.goto(origin + '/', { waitUntil: 'domcontentloaded' })
     await hit(page.locator('#play'))
@@ -55,6 +56,43 @@ const run = async ({ w, h, mobile = false, theme, recorded }) => {
     await hit(page.locator('#rail-toggle'))
     await hit(page.locator('#nav-profile'))
     const pane = page.locator('.profile-folio')
+    const myCard = pane.locator('details[data-profile-section="cards"]')
+    await hit(myCard.locator(':scope > summary'))
+    const original = myCard.getByRole('button', { name: 'Preview my card', exact: true })
+    await original.waitFor()
+    const birthday = myCard.locator('.profile-birthday-card')
+    assert.equal(await birthday.isVisible(), birthdayToday, 'birthday preview is offered only on the chosen local date')
+    if (birthdayToday) {
+      const cake = birthday.locator('.gd-celebration-cake')
+      await cake.waitFor()
+      assert.equal(await cake.getAttribute('aria-hidden'), 'true')
+      if (process.env.CAPTURE_DIR) {
+        await cake.scrollIntoViewIfNeeded()
+        await page.screenshot({ path: join(process.env.CAPTURE_DIR, 'birthday-cake-before-preview.png') })
+      }
+      assert.equal(await birthday.locator('.gd-celebration-preview img').count(), 0, 'the visible cake is not an automatically generated avatar picture')
+      await hit(birthday.getByRole('button', { name: 'Preview picture', exact: true }))
+      const picture = birthday.locator('img')
+      await picture.waitFor()
+      assert.doesNotMatch(await picture.getAttribute('alt'), /12-20|December 20|Guest/)
+      await page.waitForFunction(() => {
+        const img = document.querySelector('.profile-birthday-card img')
+        return img?.complete && img.naturalWidth === 1080 && img.naturalHeight === 1350
+      })
+      assert.ok((await picture.getAttribute('src')).startsWith('blob:'))
+      await original.waitFor()
+    }
+    const web3Cards = myCard.locator('.profile-web3-card-group')
+    assert.equal(await web3Cards.evaluate(e => e.open), false)
+    assert.equal(await web3Cards.locator('.gd-celebration-card').count(), 0, 'milestone previews are lazy')
+    await hit(web3Cards.locator(':scope > summary'))
+    const previewKeys = web3Cards.getByRole('button', { name: 'Preview picture', exact: true })
+    await previewKeys.first().waitFor()
+    assert.equal(await previewKeys.count(), 2)
+    assert.deepEqual(await web3Cards.locator('.gd-celebration-card h4').allTextContents(), ['Bitcoin Genesis Day', 'Ethereum’s birthday'])
+    assert.equal(await web3Cards.locator('img').count(), 0, 'opening the list does not take or export avatar photos')
+    await hit(web3Cards.locator(':scope > summary'))
+    await hit(myCard.locator(':scope > summary'))
     const disclosure = pane.locator('details[data-profile-section="persona"]')
     await hit(disclosure.locator(':scope > summary'))
     const persona = disclosure.locator('.persona')
@@ -90,8 +128,25 @@ const run = async ({ w, h, mobile = false, theme, recorded }) => {
     assert.deepEqual(await snapshot.locator(':scope > ul time').evaluateAll(rows => rows.map(row => row.dateTime)), ['2027-01-03', '2027-05-22'])
     assert.match(await snapshot.innerText(), /first block.*2009/)
     assert.match(await snapshot.innerText(), /10,000 BTC bought two pizzas/)
+    const genesis = snapshot.locator('.cal-milestone-details').filter({ hasText: 'Why Bitcoin started' })
+    assert.equal(await genesis.evaluate(e => e.open), false)
+    if (recorded) {
+      await hit(genesis.locator(':scope > summary'))
+      assert.match(await genesis.innerText(), /Satoshi Nakamoto.*could not be spent twice/)
+      assert.match(await genesis.innerText(), /3 January gave Bitcoin’s shared record a starting point/)
+      assert.match(await genesis.innerText(), /not proof of what motivated Bitcoin’s creation/)
+      const links = genesis.locator('a')
+      assert.deepEqual(await links.evaluateAll(els => els.map(el => el.href)), [
+        'https://bitcoin.org/bitcoin.pdf',
+        'https://satoshi.nakamotoinstitute.org/emails/cryptography/1/',
+        'https://github.com/bitcoin/bitcoin/blob/master/src/kernel/chainparams.cpp',
+      ])
+      await genesis.getByRole('button', { name: 'Preview picture', exact: true }).waitFor()
+      assert.equal(await genesis.locator('.gd-celebration-preview img').count(), 0)
+      await hit(genesis.locator(':scope > summary'))
+    }
     assert.equal(await snapshot.getByText('Earth Day', { exact: true }).isVisible(), false)
-    const other = snapshot.locator('details')
+    const other = snapshot.locator(':scope > .cal-snapshot-more')
     assert.equal(await other.evaluate(e => e.open), false)
     const rows = await other.locator('time').evaluateAll(list => list.map(e => e.dateTime))
     assert.equal(rows.length, 6)
@@ -103,10 +158,19 @@ const run = async ({ w, h, mobile = false, theme, recorded }) => {
     }
     await snapshot.getByText('Earth Day', { exact: true }).waitFor()
     assert.match(await other.innerText(), /environment/)
+    if (recorded) {
+      const frontier = other.locator('.cal-milestone-details')
+      await hit(frontier.locator(':scope > summary'))
+      assert.match(await frontier.innerText(), /30 July marked the launch of Frontier/)
+      await frontier.getByRole('button', { name: 'Preview picture', exact: true }).waitFor()
+    }
     await hit(other.locator(':scope > summary'))
     if (recorded) {
-      assert.equal(await cal.getByRole('combobox', { name: 'Birth month' }).inputValue(), '11')
-      assert.equal(await cal.getByRole('combobox', { name: 'Birth day' }).inputValue(), '9')
+      assert.equal(await cal.getByRole('combobox', { name: 'Birth month' }).inputValue(), birthdayToday ? '12' : '2')
+      assert.equal(await cal.getByRole('combobox', { name: 'Birth day' }).inputValue(), birthdayToday ? '20' : '29')
+      assert.equal(await cal.locator('.cal-count').innerText(), birthdayToday ? 'Today is your birthday! 🎉' : '436 days to your birthday')
+      assert.equal(await cal.locator(':scope > .gd-celebration-card').count(), birthdayToday ? 1 : 0)
+      assert.equal(await cal.locator(':scope > .gd-celebration-card .gd-celebration-cake').count(), birthdayToday ? 1 : 0)
       await cal.getByText('For fun only.', { exact: true }).waitFor()
     }
     await cal.getByRole('combobox', { name: 'Birth month' }).selectOption('2')
@@ -114,6 +178,12 @@ const run = async ({ w, h, mobile = false, theme, recorded }) => {
     await hit(cal.getByRole('button', { name: recorded ? 'Update' : 'Save birthday', exact: true }))
     assert.equal(await page.evaluate(slot => localStorage.getItem(slot + '.birthday'), slot), '02-12')
     assert.equal(await cal.locator('select').count(), 2, 'no year is collected')
+    assert.equal(await birthday.locator('img').count(), 0, 'editing the day revokes its old preview')
+    assert.equal(await cal.locator(':scope > .gd-celebration-card').count(), 0)
+    await hit(myCard.locator(':scope > summary'))
+    assert.equal(await birthday.isVisible(), false, 'the old birthday entry disappears without reloading')
+    await original.waitFor()
+    await hit(myCard.locator(':scope > summary'))
     for (const width of [w, ...(mobile ? [] : [1440])]) {
       await page.setViewportSize({ width, height: h })
       const fit = await pane.evaluate(root => {
