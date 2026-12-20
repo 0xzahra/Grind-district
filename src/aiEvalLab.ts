@@ -29,11 +29,11 @@ export type AiEvalLabCallbacks = {
   onScore?: (summary: string, passed: boolean) => void
 }
 
-export function mountAiEvalLab(host: HTMLElement, callbacks?: AiEvalLabCallbacks): void {
+export function mountAiEvalLab(host: HTMLElement, callbacks?: AiEvalLabCallbacks, initialMode: EvalMode | 'all' = 'all'): void {
   const root = el('div', '', 'gd-aie')
   host.append(root)
 
-  let modeFilter: EvalMode | 'all' = 'all'
+  let modeFilter: EvalMode | 'all' = initialMode
   let diffFilter: EvalDifficulty | 'All' = 'All'
   let drillIndex = 0
   let pickedPrimary = -1

@@ -4,6 +4,7 @@
 
 import { livePrice } from './livePrices.ts'
 import './defiLab.css'
+import { bindTradingTheme } from './tradingTheme.ts'
 
 export type DefiTab = 'liquidity' | 'staking' | 'lending'
 
@@ -150,12 +151,13 @@ export function openDefiLab(initialTab: DefiTab = 'liquidity', onClose?: () => v
   headLeft.append(tabs, el('span', 'Practice only · Play money', 'df-practice-badge'))
 
   const headRight = el('div', '', 'df-head-right')
+  const themeCtrl = bindTradingTheme(dlg)
   const balPill = el('div', '', 'df-bal-pill')
   const resetBtn = btn('Reset', 'df-reset-btn')
   resetBtn.title = 'Reset play balance to $10,000'
   const closeBtn = btn('×', 'df-close-btn')
   closeBtn.setAttribute('aria-label', 'Close DeFi lab')
-  headRight.append(balPill, resetBtn, closeBtn)
+  headRight.append(themeCtrl.toggle, balPill, resetBtn, closeBtn)
   head.append(headLeft, headRight)
 
   const scroll = el('div', '', 'df-scroll')
@@ -702,7 +704,8 @@ export function openDefiLab(initialTab: DefiTab = 'liquidity', onClose?: () => v
 
   resetBtn.onclick = () => { resetAll(); setFeedback('Play balance reset to ' + usd(INITIAL_USD) + '.'); render() }
   closeBtn.onclick = () => dlg.close()
-  dlg.onclose = () => { dlg.remove(); onClose?.() }
+  dlg.onclose = () => {
+    themeCtrl.dispose(); dlg.remove(); onClose?.() }
 
   render()
   document.body.append(dlg)

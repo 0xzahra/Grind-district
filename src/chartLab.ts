@@ -11,6 +11,7 @@ import { detectAllPatterns, type DetectedPattern } from './chartPatterns.ts'
 import { mountTradingStudyLab, type StudyTab } from './tradingStudyLab.ts'
 import type { Period } from './chartViewport.ts'
 import './chartLab.css'
+import { bindTradingTheme } from './tradingTheme.ts'
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = '') => {
   const n = document.createElement(tag)
@@ -134,11 +135,12 @@ export function openChartLab(onClose?: () => void, initial?: { period?: Period; 
   const headLeft = el('div', '', 'cl-head-left')
   headLeft.append(el('h2', 'Chart Lab'), el('span', 'Practice only · Play money', 'cl-practice'))
   const headRight = el('div', '', 'cl-head-right')
+  const themeCtrl = bindTradingTheme(dialog)
   const drillsModeBtn = btn('Drills', () => setMode(viewMode === 'study' && activeStudyTab === 'drills' ? 'chart' : 'study', 'drills'), 'cl-mode-btn')
   const cheatModeBtn = btn('Cheat Sheet', () => setMode(viewMode === 'study' && activeStudyTab === 'cheatsheet' ? 'chart' : 'study', 'cheatsheet'), 'cl-mode-btn')
   const closeBtn = btn('×', () => dialog.close(), 'cl-close')
   closeBtn.setAttribute('aria-label', 'Close Chart Lab')
-  headRight.append(drillsModeBtn, cheatModeBtn, closeBtn)
+  headRight.append(themeCtrl.toggle, drillsModeBtn, cheatModeBtn, closeBtn)
   head.append(headLeft, headRight)
 
   // --- Compact Market Bar ---
@@ -775,7 +777,7 @@ export function openChartLab(onClose?: () => void, initial?: { period?: Period; 
       role: 'img',
       'aria-label': `${pair.symbol} ${tf} candlestick chart`,
     })
-    svg.append(svgEl('rect', { x: 0, y: 0, width: W, height: H, fill: '#ffffff' }))
+    svg.append(svgEl('rect', { x: 0, y: 0, width: W, height: H, fill: '#ffffff', class: 'cl-chart-bg' }))
 
     // Horizontal price grid + right axis ticks
     const gridRows = 5
@@ -1034,6 +1036,7 @@ export function openChartLab(onClose?: () => void, initial?: { period?: Period; 
   ro.observe(chartStage)
 
   dialog.onclose = () => {
+    themeCtrl.dispose()
     ro.disconnect()
     cancelAnimationFrame(rafId)
     pauseReplay()

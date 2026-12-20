@@ -494,6 +494,11 @@ export function studio(f:Film,o:Options){
   previous.disabled=!o.finish&&i===0
   const tools=lessonActions(root,clip,previous,skip)
   if(!o.junior)social(tools)
+  if(o.finish && !o.junior){
+   const playPractice=playgroundPracticeButton(f.id)
+   playPractice.classList.add('st-playground-link')
+   root.append(playPractice)
+  }
   root.append(status)
   const pair=node('div','st-practice-tools')
   const foot=node('div','st-foot')

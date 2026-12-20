@@ -3,6 +3,7 @@
 // Practice only · Play money. Zero real orders, zero prediction markets.
 import { liveChange, livePrice } from './livePrices.ts'
 import './spotPerpsLab.css'
+import { bindTradingTheme } from './tradingTheme.ts'
 
 export type ExchangeMode = 'spot' | 'perps'
 
@@ -235,6 +236,8 @@ export function openSpotPerpsLab(initialMode: ExchangeMode = 'spot', onClose?: (
   headLeft.append(modeTabs, chartJumpBtn, badge)
 
   const headRight = el('div', '', 'sp-head-right')
+  const themeCtrl = bindTradingTheme(dlg)
+  dlg.addEventListener('close', () => themeCtrl.dispose(), { once: true })
   const balPill = el('div', '', 'sp-bal-pill')
   const resetBtn = el('button', 'Reset', 'sp-reset-btn')
   resetBtn.type = 'button'
@@ -242,7 +245,7 @@ export function openSpotPerpsLab(initialMode: ExchangeMode = 'spot', onClose?: (
   const closeBtn = el('button', '×', 'sp-close-btn')
   closeBtn.type = 'button'
   closeBtn.setAttribute('aria-label', 'Close trading lab')
-  headRight.append(balPill, resetBtn, closeBtn)
+  headRight.append(themeCtrl.toggle, balPill, resetBtn, closeBtn)
   head.append(headLeft, headRight)
 
   // --- Ticker Strip ---

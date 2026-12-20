@@ -427,3 +427,109 @@
 .gd-defi-lab .df-chip, .gd-defi-lab .df-chip span { color: #cbd5e1; }
 .gd-defi-lab .df-chip.on, .gd-defi-lab .df-chip.on span { color: #86efac; }
 .gd-defi-lab .df-btn-row > .df-primary { flex: 1 1 0; }
+
+/* --- Clean Light Theme for DeFi Practice Lab --- */
+.gd-defi-lab[data-trading-theme="light"] {
+  background: #f5f8f6;
+  color: #0f172a;
+  border-color: #cbd9d0;
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.22);
+}
+.gd-defi-lab[data-trading-theme="light"] .df-head {
+  background: #ffffff !important;
+  border-bottom-color: #d6e2da !important;
+}
+.gd-defi-lab[data-trading-theme="light"] .df-title,
+.gd-defi-lab[data-trading-theme="light"] .df-card-title,
+.gd-defi-lab[data-trading-theme="light"] .df-price-row b,
+.gd-defi-lab[data-trading-theme="light"] .df-stat b,
+.gd-defi-lab[data-trading-theme="light"] .df-compare td {
+  color: #0f172a;
+}
+.gd-defi-lab[data-trading-theme="light"] .df-tabs {
+  background: #edf3ef;
+  border-color: #ccd9d0;
+}
+.gd-defi-lab[data-trading-theme="light"] .df-tab {
+  color: #475569;
+}
+.gd-defi-lab[data-trading-theme="light"] .df-tab:hover {
+  color: #0f172a;
+}
+.gd-defi-lab[data-trading-theme="light"] .df-tab[aria-selected="true"] {
+  background: #ffffff;
+  color: #15803d;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12), inset 0 0 0 1px rgba(22, 163, 74, 0.35);
+}
+.gd-defi-lab[data-trading-theme="light"] .df-practice-badge {
+  background: #dcfce7;
+  border-color: #86efac;
+  color: #166534;
+}
+.gd-defi-lab[data-trading-theme="light"] .df-bal-pill,
+.gd-defi-lab[data-trading-theme="light"] .df-reset-btn,
+.gd-defi-lab[data-trading-theme="light"] .df-close-btn,
+.gd-defi-lab[data-trading-theme="light"] .df-chip,
+.gd-defi-lab[data-trading-theme="light"] .df-pct-btn,
+.gd-defi-lab[data-trading-theme="light"] .df-mini,
+.gd-defi-lab[data-trading-theme="light"] .df-secondary {
+  background: #f3f7f4;
+  border-color: #cbd9d0;
+  color: #1e293b;
+}
+.gd-defi-lab[data-trading-theme="light"] .df-chip.on,
+.gd-defi-lab[data-trading-theme="light"] .df-mini.on {
+  background: #dcfce7;
+  border-color: #16a34a;
+  color: #166534;
+}
+.gd-defi-lab[data-trading-theme="light"] .df-chip.on small {
+  color: #166534;
+}
+.gd-defi-lab[data-trading-theme="light"] .df-card {
+  background: #ffffff;
+  border-color: #d6e2da;
+}
+.gd-defi-lab[data-trading-theme="light"] .df-input-wrap,
+.gd-defi-lab[data-trading-theme="light"] .df-stat,
+.gd-defi-lab[data-trading-theme="light"] .df-il-box {
+  background: #f5f8f6;
+  border-color: #cbd9d0;
+}
+.gd-defi-lab[data-trading-theme="light"] .df-input-wrap input {
+  color: #0f172a;
+}
+.gd-defi-lab[data-trading-theme="light"] .df-bal-pill small,
+.gd-defi-lab[data-trading-theme="light"] .df-field label,
+.gd-defi-lab[data-trading-theme="light"] .df-sublabel,
+.gd-defi-lab[data-trading-theme="light"] .df-unit,
+.gd-defi-lab[data-trading-theme="light"] .df-hint,
+.gd-defi-lab[data-trading-theme="light"] .df-stat span,
+.gd-defi-lab[data-trading-theme="light"] .df-scale,
+.gd-defi-lab[data-trading-theme="light"] .df-compare th,
+.gd-defi-lab[data-trading-theme="light"] .df-compare td:first-child,
+.gd-defi-lab[data-trading-theme="light"] .df-il-main {
+  color: #475569;
+}
+.gd-defi-lab[data-trading-theme="light"] .df-tag {
+  background: #edf3ef;
+  color: #334155;
+}
+.gd-defi-lab[data-trading-theme="light"] .df-tag.on,
+.gd-defi-lab[data-trading-theme="light"] .df-tag.up,
+.gd-defi-lab[data-trading-theme="light"] .df-stat b.up,
+.gd-defi-lab[data-trading-theme="light"] .df-stat b.hi,
+.gd-defi-lab[data-trading-theme="light"] .df-compare tr.fees td:last-child {
+  color: #15803d;
+}
+.gd-defi-lab[data-trading-theme="light"] .df-tag.dn,
+.gd-defi-lab[data-trading-theme="light"] .df-stat b.dn,
+.gd-defi-lab[data-trading-theme="light"] .df-compare tr.il td:last-child,
+.gd-defi-lab[data-trading-theme="light"] .df-mini.dn {
+  color: #dc2626;
+}
+.gd-defi-lab[data-trading-theme="light"] .df-primary {
+  background: #16a34a;
+  border-color: #16a34a;
+  color: #ffffff;
+}

@@ -65,29 +65,64 @@ const lessons: Record<string, SkillId> = {
 }
 const lessonTitle = (id: SkillId) => SKILL_META[id]?.title ?? id
 
-export type PlaygroundStart = { space?: string; lesson?: SkillId; tab?: 'spot' | 'perps' | 'defi' }
+export type PlaygroundStart = {
+  space?: string
+  lesson?: SkillId
+  tab?: 'spot' | 'perps' | 'defi'
+  chartMode?: 'chart' | 'drills' | 'cheatsheet'
+  aiMode?: import('./aiEvalData.ts').EvalMode | 'all'
+}
 
-export type PlaygroundTarget = { space: string; tab?: 'spot' | 'perps' | 'defi' }
+export type PlaygroundTarget = {
+  space: string
+  tab?: 'spot' | 'perps' | 'defi'
+  chartMode?: 'chart' | 'drills' | 'cheatsheet'
+  aiMode?: import('./aiEvalData.ts').EvalMode | 'all'
+}
 const labSpaces: Record<string, string> = {
   risk: 'trading', nfts: 'nft', daos: 'dao', agents: 'agents', airdrops: 'airdrop',
   p2pSharks: 'p2p', community: 'brand', scams: 'scamInbox', w2Boss: 'scamInbox', redFlags: 'scamInbox', builderPaths: 'brand',
+  tradeFoundations: 'trading', tradeCandles: 'chart', tradeLabRisk: 'chart',
+  aiReview: 'agents', aiEvidence: 'agents', aiAgentReview: 'agents',
 }
 export const spaceForLab = (id: string) => labSpaces[id] ?? 'trading'
 
-// Every Campus lesson points at the practice space closest to it.
+// Every Campus lesson points at the practice space and sub-tab closest to it.
 const courseSpaces: Record<string, PlaygroundTarget> = {
-  spot: { space: 'trading', tab: 'spot' }, flowRead: { space: 'chart' }, topDown: { space: 'chart' }, marketCaps: { space: 'chart' },
-  risk: { space: 'trading', tab: 'perps' }, cycleRisk: { space: 'trading', tab: 'perps' }, moneyPaths: { space: 'trading', tab: 'perps' },
+  // Campus Trading & Market Analysis lessons
+  tradeFoundations: { space: 'trading', tab: 'spot' },
+  tradeCandles: { space: 'chart', chartMode: 'drills' },
+  tradeLabRisk: { space: 'chart', chartMode: 'drills' },
+  spot: { space: 'trading', tab: 'spot' },
+  flowRead: { space: 'chart', chartMode: 'chart' },
+  topDown: { space: 'chart', chartMode: 'cheatsheet' },
+  marketCaps: { space: 'chart', chartMode: 'chart' },
+  risk: { space: 'trading', tab: 'perps' },
+  cycleRisk: { space: 'trading', tab: 'perps' },
+  moneyPaths: { space: 'trading', tab: 'perps' },
+  // Campus AI Judgment & Evaluation lessons
+  aiReview: { space: 'agents', aiMode: 'ranking' },
+  aiEvidence: { space: 'agents', aiMode: 'hallucination' },
+  aiAgentReview: { space: 'agents', aiMode: 'trajectory' },
+  agents: { space: 'agents', aiMode: 'all' },
+  // DeFi & Tokens
   defi: { space: 'trading', tab: 'defi' }, liquidity: { space: 'trading', tab: 'defi' }, staking: { space: 'trading', tab: 'defi' },
   apps: { space: 'trading', tab: 'defi' }, swapFees: { space: 'trading', tab: 'defi' },
-  wallets: { space: 'wallets' }, custody: { space: 'wallets' }, quantumKeys: { space: 'wallets' }, records: { space: 'wallets' }, explorer: { space: 'wallets' },
   nfts: { space: 'nft' }, stockTokens: { space: 'launchpad' },
-  agents: { space: 'agents' }, building: { space: 'vibe' }, daos: { space: 'dao' },
-  content: { space: 'brand' }, marketing: { space: 'brand' }, community: { space: 'brand' },
+  // Wallets, Basics & Security
+  internet: { space: 'wallets' }, money: { space: 'wallets' }, webEras: { space: 'wallets' },
+  wallets: { space: 'wallets' }, custody: { space: 'wallets' }, quantumKeys: { space: 'wallets' }, records: { space: 'wallets' }, explorer: { space: 'wallets' },
   scams: { space: 'scamInbox' }, w2Boss: { space: 'scamInbox' }, redFlags: { space: 'scamInbox' }, solCheck: { space: 'bounty' },
   airdrops: { space: 'airdrop' }, memes: { space: 'airdrop' },
   p2pSharks: { space: 'p2p' }, stables: { space: 'arbitrage' },
+  // Blockchain & Smart Contracts
   chainBlocks: { space: 'contracts' }, chainTraits: { space: 'contracts' }, chainTypes: { space: 'contracts' },
+  chainHistory: { space: 'contracts' }, trilemma: { space: 'contracts' }, layers: { space: 'contracts' }, useCases: { space: 'contracts' }, w4Boss: { space: 'contracts' },
+  // Building, DAOs, Brand & Career
+  building: { space: 'vibe' }, daos: { space: 'dao' }, carbon: { space: 'dao' },
+  content: { space: 'brand' }, marketing: { space: 'brand' }, community: { space: 'brand' },
+  earnWays: { space: 'brand' }, web2Skill: { space: 'brand' }, timePaths: { space: 'brand' },
+  builderPaths: { space: 'vibe' }, w5Boss: { space: 'brand' }, growth: { space: 'brand' }, challenge: { space: 'scamInbox' },
 }
 export const spaceForCourse = (id: string): PlaygroundTarget => courseSpaces[id] ?? { space: 'home' }
 
@@ -466,7 +501,7 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
                 say(passed ? 'win' : 'action', 'agents')
                 armIdle()
               },
-            })
+            }, start.aiMode ?? 'all')
             body.append(out)
           } else {
             body.append(node('p', 'The agent drafted a reply to a buyer. What should happen next?', 'gd-pg-lead'))
@@ -699,7 +734,7 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
   }
 
   dlg.showModal()
-  if (start.space === 'chart') { showHome(); void openChart() }
+  if (start.space === 'chart') { showHome(); void openChart(undefined, start.chartMode ?? 'chart') }
   else if (start.space === 'wallets') { showHome(); void openWallets() }
   else if (start.space === 'nft') { showHome(); void openNft() }
   else if (start.space && spaces.some(x => x.id === start.space)) {

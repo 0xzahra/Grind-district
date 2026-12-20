@@ -1,0 +1,62 @@
+/* Shared Light / Dark theme segmented switch for Grind District trading labs */
+.gd-theme-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  gap: 2px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #e8efeb;
+  flex-shrink: 0;
+}
+
+.gd-theme-btn {
+  border: 0;
+  background: transparent;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 5px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  min-height: 24px;
+  white-space: nowrap;
+  transition: background 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.gd-theme-btn:hover {
+  color: #0f172a;
+}
+
+.gd-theme-btn[aria-pressed="true"] {
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14);
+}
+
+[data-trading-theme="dark"] .gd-theme-switch {
+  border-color: #293847;
+  background: #0b1116;
+}
+
+[data-trading-theme="dark"] .gd-theme-btn {
+  color: #94a3b8;
+}
+
+[data-trading-theme="dark"] .gd-theme-btn:hover {
+  color: #f8fafc;
+}
+
+[data-trading-theme="dark"] .gd-theme-btn[aria-pressed="true"] {
+  background: #1c2c24;
+  color: #86efac;
+  box-shadow: inset 0 0 0 1px rgba(74, 222, 128, 0.35);
+}
+
+@media (max-width: 520px) {
+  .gd-theme-btn {
+    padding: 4px 7px;
+    font-size: 10.5px;
+  }
+}

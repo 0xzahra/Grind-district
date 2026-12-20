@@ -618,3 +618,83 @@
     font-size: 11px;
   }
 }
+
+/* --- Light Header Polish & Full Dark Theme for Chart Lab --- */
+.gd-chart-lab[data-trading-theme="light"] .cl-head {
+  background: #ffffff;
+  color: #0f172a;
+  border-bottom: 1px solid #d7e2db;
+}
+.gd-chart-lab[data-trading-theme="light"] .cl-practice {
+  color: #166534;
+  background: #dcfce7;
+  border-color: #86efac;
+}
+.gd-chart-lab[data-trading-theme="light"] .cl-mode-btn {
+  border-color: #cbd5e1;
+  background: #f3f7f4;
+  color: #334155;
+}
+.gd-chart-lab[data-trading-theme="light"] .cl-mode-btn:hover {
+  background: #e6efe9;
+  color: #0f172a;
+}
+.gd-chart-lab[data-trading-theme="light"] .cl-mode-btn[aria-pressed="true"] {
+  background: #16a34a;
+  border-color: #16a34a;
+  color: #ffffff;
+}
+.gd-chart-lab[data-trading-theme="light"] .cl-close {
+  border-color: #cbd5e1;
+  background: #f3f7f4;
+  color: #0f172a;
+}
+
+.gd-chart-lab[data-trading-theme="dark"] {
+  background: #0b1116;
+  color: #e6edf3;
+  border-color: #1f2b36;
+}
+.gd-chart-lab[data-trading-theme="dark"] .cl-market-bar,
+.gd-chart-lab[data-trading-theme="dark"] .cl-toolbar,
+.gd-chart-lab[data-trading-theme="dark"] .cl-study-wrap,
+.gd-chart-lab[data-trading-theme="dark"] .cl-drawer {
+  background: #101820;
+  border-color: #1f2b36;
+  color: #e6edf3;
+}
+.gd-chart-lab[data-trading-theme="dark"] .cl-pair-select,
+.gd-chart-lab[data-trading-theme="dark"] .cl-tf-btn,
+.gd-chart-lab[data-trading-theme="dark"] .cl-chip,
+.gd-chart-lab[data-trading-theme="dark"] .cl-tool-btn {
+  background: #131e28;
+  border-color: #263544;
+  color: #cbd5e1;
+}
+.gd-chart-lab[data-trading-theme="dark"] .cl-tf-btn[aria-pressed="true"],
+.gd-chart-lab[data-trading-theme="dark"] .cl-chip[aria-pressed="true"] {
+  background: #1c2c24;
+  border-color: rgba(74, 222, 128, 0.55);
+  color: #86efac;
+}
+.gd-chart-lab[data-trading-theme="dark"] .cl-chart-frame,
+.gd-chart-lab[data-trading-theme="dark"] .cl-chart-wrap {
+  background: #0d141a;
+  border-color: #1f2b36;
+}
+.gd-chart-lab[data-trading-theme="dark"] .cl-chart-bg {
+  fill: #0d141a;
+}
+.gd-chart-lab[data-trading-theme="dark"] .cl-grid {
+  stroke: rgba(148, 163, 184, 0.14);
+}
+.gd-chart-lab[data-trading-theme="dark"] .cl-axis-line {
+  stroke: #243240;
+}
+.gd-chart-lab[data-trading-theme="dark"] .cl-axis-text {
+  fill: #94a3b8;
+}
+.gd-chart-lab[data-trading-theme="dark"] .cl-price-last,
+.gd-chart-lab[data-trading-theme="dark"] .cl-ohlc {
+  color: #e2e8f0;
+}

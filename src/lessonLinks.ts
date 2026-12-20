@@ -66,7 +66,7 @@ export function playgroundPracticeButton(id:string) {
  play.onclick=()=>{
   void Promise.all([import('./playgroundHome.ts'),import('./practiceLab.ts')]).then(([home,lab])=>{
    const target=home.spaceForCourse(id)
-   void lab.runLab('risk',true,{space:target.space,tab:target.tab,lesson:id as import('./logic.ts').SkillId})
+   void lab.runLab('risk',true,{space:target.space,tab:target.tab,chartMode:target.chartMode,aiMode:target.aiMode,lesson:id as import('./logic.ts').SkillId})
   })
  }
  return play

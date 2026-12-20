@@ -72,7 +72,7 @@ function renderDrillChart(drill: TradingDrill, revealed: boolean): SVGSVGElement
   const slotW = chartW / totalSlots
 
   const svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'tsl-chart-svg', role: 'img', 'aria-label': drill.title }) as SVGSVGElement
-  svg.append(svgEl('rect', { x: 0, y: 0, width: W, height: H, fill: '#ffffff', rx: 8 }))
+  svg.append(svgEl('rect', { x: 0, y: 0, width: W, height: H, fill: '#ffffff', rx: 8, class: 'tsl-svg-bg' }))
 
   // Subtle horizontal gridlines + price axis
   for (let i = 0; i <= 4; i++) {

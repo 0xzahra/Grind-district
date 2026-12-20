@@ -334,3 +334,49 @@
   text-align: right;
   margin-top: 4px;
 }
+
+/* --- Dark Theme Support when toggled inside Chart Lab --- */
+[data-trading-theme="dark"] .tsl-root {
+  color: #e6edf3;
+}
+[data-trading-theme="dark"] .tsl-tabs {
+  background: #0b1116;
+  border: 1px solid #243240;
+}
+[data-trading-theme="dark"] .tsl-tab {
+  color: #94a3b8;
+}
+[data-trading-theme="dark"] .tsl-tab[aria-selected="true"] {
+  background: #1c2c24;
+  color: #86efac;
+}
+[data-trading-theme="dark"] .tsl-stats {
+  color: #cbd5e1;
+}
+[data-trading-theme="dark"] .tsl-pill {
+  background: #131e28;
+  border-color: #263544;
+  color: #cbd5e1;
+}
+[data-trading-theme="dark"] .tsl-card,
+[data-trading-theme="dark"] .tsl-cheat-card,
+[data-trading-theme="dark"] .tsl-calc {
+  background: #101820;
+  border-color: #1f2b36;
+  color: #e6edf3;
+}
+[data-trading-theme="dark"] .tsl-svg-bg {
+  fill: #0d141a;
+}
+[data-trading-theme="dark"] .tsl-choice,
+[data-trading-theme="dark"] .tsl-action-btn,
+[data-trading-theme="dark"] .tsl-input,
+[data-trading-theme="dark"] .tsl-search {
+  background: #131e28;
+  border-color: #263544;
+  color: #e6edf3;
+}
+[data-trading-theme="dark"] .tsl-muted,
+[data-trading-theme="dark"] .tsl-card p {
+  color: #94a3b8;
+}
