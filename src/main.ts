@@ -462,7 +462,14 @@ const apiAgents = createRemoteAgents(scene)
   // First city entry (once per device, before any lesson is passed): one next step only, the Learning Center.
   // The menu badge, the notifications banner, the daily-streak card and the featured tile wait until the
   // first lesson is passed or the next visit, so nothing competes with that one step.
-  const firstEntry = (() => { try { if (!needsFirstCourse() || localStorage.getItem('gd.firstEntry')) return false; localStorage.setItem('gd.firstEntry', '1'); return true } catch { return false } })()
+  const firstEntry = (() => {
+    if (__STUDIO_TITLE__ && (tryFirstLesson || linkedLesson || guidedCity)) return false
+    try {
+      if (!needsFirstCourse() || localStorage.getItem('gd.firstEntry')) return false
+      localStorage.setItem('gd.firstEntry', '1')
+      return true
+    } catch { return false }
+  })()
   const studioArrival = __STUDIO_TITLE__ && firstEntry && !getSave().seenIntro && !guidedCity
     && !tryFirstLesson && !linkedLesson && !location.hash && !cityRequest.has('at')
   const useStudioMotion = studioArrival && !reduceMotion && !getSave().reduceMotion
@@ -4522,7 +4529,7 @@ const apiAgents = createRemoteAgents(scene)
         } else if (!guidedCity && tryFirstLesson && !linkedLesson) {
           try { sessionStorage.removeItem('gd.tryFirstLesson') } catch { /* private mode */ }
           firstOpened = Math.hypot(pos.x, pos.z + 40.4) < 5
-          window.dispatchEvent(new CustomEvent('gd:course', { detail: nextMission() ?? 'internet' }))
+          window.dispatchEvent(new CustomEvent('gd:course', { detail: __STUDIO_TITLE__ ? 'internet' : nextMission() ?? 'internet' }))
         } else if (!guidedCity && linkedLesson && /^[a-zA-Z0-9]{2,30}$/.test(linkedLesson)) {
           // Demo, guide and shared lesson links wait for this one successful 3D reveal.
           // The usual course route still handles locks, progress and the decision checks.

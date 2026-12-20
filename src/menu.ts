@@ -240,7 +240,14 @@ export function mountMenu(enter: () => void): void {
     })
     el.addEventListener('click', () => run())
   }
-  bindTap('.en-signin', () => { void import('./playControls.ts').then(async m=>{if(await m.chooseAge())openAuth('signin')}) })
+  const chooseAndOpenAuth = (mode: 'signin' | 'signup') => {
+    void import('./playControls.ts').then(async m => { if (await m.chooseAge()) openAuth(mode) })
+  }
+  bindTap('.en-signin', () => chooseAndOpenAuth('signin'))
+  if (__STUDIO_TITLE__) window.addEventListener('gd:title-account', (event) => {
+    const mode = (event as CustomEvent<unknown>).detail
+    if (mode === 'signin' || mode === 'signup') chooseAndOpenAuth(mode)
+  })
 
   must('#account-existing').addEventListener('click', () => { void import('./login.ts').then((m) => m.openLogin('', 'signin')) })
   must('#account-new').addEventListener('click', () => { void import('./login.ts').then((m) => m.openLogin('', 'signup')) })

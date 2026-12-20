@@ -317,12 +317,42 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
     void import('./track.ts').then((m) => m.track('step', { step: 'try_first_lesson', from: 'title' })).catch(() => undefined)
     opts.enter()
   })
-  play.addEventListener('click', () => {
+  const enterCity = () => {
     window.clearTimeout(assembleTimer)
     closeZoom()
     rememberFirst(false)
     markEntered()
     opts.enter()
+  }
+  const admission = __STUDIO_TITLE__ ? document.createElement('dialog') : null
+  if (admission) {
+    admission.className = 'en-admission'
+    admission.setAttribute('aria-labelledby', 'en-admission-title')
+    admission.setAttribute('aria-describedby', 'en-admission-note')
+    admission.innerHTML = `
+      <h2 id="en-admission-title">Enter the City</h2>
+      <p id="en-admission-note">Keep your progress with an account, or explore as a guest.</p>
+      <form method="dialog">
+        <button value="signup" class="en-admission-primary">Sign up</button>
+        <button value="signin">Sign in</button>
+        <button value="guest">Continue as guest</button>
+        <button value="back" class="en-admission-back" autofocus>Back</button>
+      </form>`
+    root.append(admission)
+    admission.addEventListener('close', () => {
+      const action = admission.returnValue
+      if (action === 'guest') enterCity()
+      else if (action === 'signup' || action === 'signin') {
+        rememberFirst(false)
+        window.dispatchEvent(new CustomEvent('gd:title-account', { detail: action }))
+      }
+    })
+  }
+  play.addEventListener('click', () => {
+    if (!admission || opts.signedIn()) { enterCity(); return }
+    if (admission.open) return
+    admission.returnValue = ''
+    admission.showModal()
   })
   root.querySelector('.en-quiz-link')?.addEventListener('click', (e) => { e.preventDefault(); void import('./teach.ts').then((m) => m.openJoin()) })
   root.addEventListener('click', (event) => {
