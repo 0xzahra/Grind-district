@@ -1707,6 +1707,12 @@
       "title": "A clearer menu and lesson list",
       "body": "Needs now share one card, and Playground sits next to Learn. Find gold checks and History under Lessons, with one certificate for Careers in Web3.",
       "push": false
+    },
+    {
+      "id": "u1220-ask-zahra-city-guide",
+      "title": "Ask Zahra about the city",
+      "body": "Open Zahra Mentor and tap the question button. Ask where to find a practice space, how certificates work or what a lesson means. The built-in answers work without signing in.",
+      "push": false
     }
   ]
 }

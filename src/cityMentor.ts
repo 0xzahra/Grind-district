@@ -39,7 +39,7 @@ export function cityMentor(flat = false) {
   const bar = document.createElement('div')
   const speaker = icon('voice', flat ? 'Read this tip aloud' : 'Speak on room changes')
   const next = icon('next', 'Another tip')
-  const ask = icon('ask', 'Ask Zahra about Web3')
+  const ask = icon('ask', 'Ask Zahra about the city or lessons')
   const close = icon('close', 'Close guide')
   ask.hidden = true
   bar.append(speaker, next, ask, close)
@@ -212,8 +212,8 @@ export function cityMentor(flat = false) {
     if (playOnArrival) read()
   }
   if (!flat) {
-    // Keep the existing optional question service separate from local guidance.
-    void import('./askZahra.ts').then(m => m.askZahraOn()).then(on => { ask.hidden = !on }).catch(() => {})
+    // The built-in city guide works for guests, even when the optional lesson tutor is offline.
+    ask.hidden = false
     ask.onclick = () => { collapse(); void import('./askZahra.ts').then(m => m.openAskZahra()) }
   }
   // Watch only overlay visibility, not chat, controls, text or form changes.

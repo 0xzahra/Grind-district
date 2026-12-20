@@ -3,14 +3,22 @@
 // who do not know what to ask. Answers can be read aloud in Zahra's voice. Never financial advice.
 import { heldNearProof } from './state.ts'
 import { speak, stopSpeaking } from './speech.ts'
+import { cityGuideAnswer, cityStarterQuestions } from './cityKnowledge.ts'
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = ''): HTMLElementTagNameMap[K] => { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n }
 const ZAHRA = { gender: 'f', seed: 3, voice: 'zahra' } as const
 
 export async function ask(lesson: string, q: string): Promise<{ answer?: string; by?: string; error?: string; signin?: boolean }> {
-  const { accessToken } = await import('./login.ts')
-  const t = await accessToken()
+  const cityAnswer = cityGuideAnswer(q)
+  if (cityAnswer) return cityAnswer
+  try {
+    const { guestLessonAnswer } = await import('./mentorGuestLessons.ts')
+    const result = guestLessonAnswer(q, lesson)
+    if (result.by.startsWith('Zahra · from the lesson ') && result.answer.trim()) return result
+  } catch { /* a refreshed build will be able to load the lesson reader again */ }
   const near = heldNearProof()
+  let t: string | null = null
+  try { t = await (await import('./login.ts')).accessToken() } catch { /* no active login service */ }
   if (!t && !near) return { signin: true }
   try {
     const r = await fetch('/api/profile?op=ask-zahra', {
@@ -41,7 +49,7 @@ export function askZahraKey(lessonId: string, title: string): HTMLButtonElement 
 }
 
 /** Ask Zahra from anywhere in the city (the key on the top bar): any Web3 question, no lesson needed. */
-export function openAskZahra(lessonId = '', title = 'Anything in Web3'): void { openAsk(lessonId, title) }
+export function openAskZahra(lessonId = '', title = 'City and lessons'): void { openAsk(lessonId, title) }
 
 function openAsk(lessonId: string, title: string): void {
   document.getElementById('gd-modal')?.remove()
@@ -56,7 +64,7 @@ function openAsk(lessonId: string, title: string): void {
   head.append(t, x)
   const log = el('div', '', 'az-log')
   const chips = el('div', '', 'az-chips')
-  for (const s of lessonId ? ['Explain this more simply', 'Give me a real example', 'Why does this matter for my career?', 'What should I check before I try it?'] : ['What is a seed phrase?', 'How do I spot a rug pull?', 'What are tokenized stocks?', 'What is impermanent loss?']) {
+  for (const s of lessonId ? ['Explain this more simply', 'Give me a real example', 'Why does this matter for my career?', 'What should I check before I try it?'] : cityStarterQuestions) {
     const c = el('button', s, 'az-chip'); c.type = 'button'; c.onclick = () => { input.value = s; void send() }; chips.append(c)
   }
   const form = el('form', '', 'az-form')
@@ -64,8 +72,7 @@ function openAsk(lessonId: string, title: string): void {
   input.type = 'text'; input.maxLength = 400; input.placeholder = 'Type your question…'; input.setAttribute('aria-label', 'Your question for Zahra'); input.enterKeyHint = 'send'
   const go = el('button', 'Ask', 'gm-key gm-go az-go'); go.type = 'submit'
   form.append(input, go)
-  const fine = el('p', 'Zahra answers from the Grind District lessons. Zahra explains; she never gives financial advice, and she will never ask for a seed phrase or key.', 'gm-sub az-fine')
-  void isReady().then((on) => { if (on) fine.textContent = 'Answers come from a private AI on NEAR AI: your question runs inside a sealed enclave. Zahra explains; she never gives financial advice, and she will never ask for a seed phrase or key.' })
+  const fine = el('p', 'The city guide and lesson explanations work without signing in. Sign in for optional follow-up help. Never enter a wallet secret, password or recovery phrase.', 'gm-sub az-fine')
   card.append(head, log, chips, form, fine)
   shade.append(card); document.body.append(shade)
   window.setTimeout(() => input.focus(), 60)
@@ -87,12 +94,16 @@ function openAsk(lessonId: string, title: string): void {
     const q = input.value.trim()
     if (!q || busy) return
     busy = true; go.disabled = true; input.value = ''
+    if (/\b(my|here is)\b.{0,35}\b(seed phrase|private key|recovery phrase|password)\b/i.test(q)) {
+      bubble('Please don’t share secrets here. If this is a general safety question, ask it without any personal details.', 'her')
+      busy = false; go.disabled = false; input.focus(); return
+    }
     bubble(q, 'me')
     const wait = bubble('Thinking…', 'her'); wait.classList.add('wait')
     const r = await ask(lessonId, q)
     wait.remove()
     if (r.signin) {
-      const b = bubble('Sign in to ask me your own questions. The lesson itself is free to read without signing in.', 'her')
+      const b = bubble('I couldn’t find that in the guest city guide or lessons. Try the name you see on screen, or sign in for more help.', 'her')
       const s = el('button', 'Sign in', 'gm-key gm-go'); s.type = 'button'; s.onclick = () => { close(); void import('./login.ts').then((l) => l.openLogin()) }
       b.append(s)
     } else if (r.answer) bubble(r.answer, 'her', r.by)
