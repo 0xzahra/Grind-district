@@ -1487,6 +1487,7 @@
       "push": false
     },
     {"id":"u1220-corner-controls","title":"More breathing room around the joystick","body":"Menu, Gallery, Camera, Mentor and Metas sweep around the joystick without crowding the bottom of your screen.","push":false},
-    {"id":"u1220-human-interaction","title":"Friendlier residents and a smarter Zahra Mentor","body":"Tap a city resident to chat. They greet you, react to your progress and point you to lessons and Playground labs. Zahra Mentor now knows every Playground lab and can open it for you. The Conference centre adds a live Space and a mock interview with characters who listen and respond.","push":false}
+    {"id":"u1220-human-interaction","title":"Friendlier residents and a smarter Zahra Mentor","body":"Tap a city resident to chat. They greet you, react to your progress and point you to lessons and Playground labs. Zahra Mentor now knows every Playground lab and can open it for you. The Conference centre adds a live Space and a mock interview with characters who listen and respond.","push":false},
+    {"id":"u1220-menu-compact-learn","title":"Compact Learn and Playground cards","body":"Find Learn and Playground side by side in the Menu. The practice lab count sits below Playground.","push":false}
   ]
 }

@@ -401,10 +401,13 @@ export function practicePicker(first: Practical) {
 if (typeof document !== 'undefined') {
   const slot = document.getElementById('nav-extras')
   if (slot && !document.getElementById('cc-playground')) {
-    const play = node('button','Playground')
+    const play = node('button')
+    play.type = 'button'
     play.id = 'cc-playground'
     play.setAttribute('aria-haspopup','dialog')
-    play.append(node('span', practicalCourses.length + ' practice labs  ›'))
+    const copy = node('span', '', 'grindos-key-copy')
+    copy.append(node('span', 'Playground', 'cc-label'), node('small', practicalCourses.length + ' practice labs', 'grindos-key-count'))
+    play.append(copy)
     play.onclick = () => void runLab('risk',true)
     slot.before(play)
   }
