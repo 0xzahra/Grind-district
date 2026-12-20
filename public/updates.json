@@ -1496,6 +1496,7 @@
     {"id":"u1220-human-interaction","title":"Friendlier residents and a smarter Zahra Mentor","body":"Tap a city resident to chat. They greet you, react to your progress and point you to lessons and Playground labs. Zahra Mentor now knows every Playground lab and can open it for you. The Conference centre adds a live Space and a mock interview with characters who listen and respond.","push":false},
   {"id": "u1220-menu-campus-city-stats", "title": "Clearer menus, Campus and city stats", "body": "Learn and Playground fit neatly in the menu. Campus has dedicated Challenge, Leaderboard and Streak buttons, and the stats dashboard is easier to read on phones.", "push": false},
   {"id":"u1220-menu-you","title":"A clearer Menu and wallet","body":"For You and Needs have compact raised buttons. Settings now sits beside Profile under You, and the Playground and Stats dashboard labels are easier to read. Balance groups play money, recent activity and wallet details separately.","push":false},
-  {"id":"u1220-compact-notifications","title":"A more compact Notifications panel","body":"Open Alerts from the Menu. Tap a notification to read it or go directly to the relevant part of the city.","push":false}
-  ]
+  {"id":"u1220-compact-notifications","title":"A more compact Notifications panel","body":"Open Alerts from the Menu. Tap a notification to read it or go directly to the relevant part of the city.","push":false},
+  {"id":"u1220-daily-chart-challenge","title":"New: Daily Chart Challenge in Chart Lab","body":"Open Chart Lab and tap Daily to try today's chart. Everyone gets the same chart each day: choose Long, Short or Wait, see what happened next, and build your Daily Streak.","push":false}
+]
 }
