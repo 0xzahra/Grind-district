@@ -3,6 +3,9 @@
 // screen with no text at all. Tapping her opens a mentor card that holds her
 // current tip, and tapping her inside the card gets a playful reply.
 
+import { areaCues, coachCues } from './coachCues.ts'
+import { isEnglish } from './i18n.ts'
+import { ZAHRA_CLIPS } from './zahraVoice.ts'
 import './zahraPeep.css'
 
 type Peep = {
@@ -26,6 +29,7 @@ const quips = [
 let peep: Peep | null = null
 let owners = 0
 let current = ''
+let recordingSpace: string | undefined
 let hintHandler: (() => string) | null = null
 let watcher: MutationObserver | null = null
 
@@ -159,27 +163,34 @@ if (typeof window !== 'undefined') {
   const reclamp = () => positionBubble()
   window.addEventListener('resize', reclamp)
   window.addEventListener('orientationchange', reclamp)
+  window.addEventListener('pagehide', () => peep?.stopVoice())
+  window.addEventListener('gd:lang', () => peep?.stopVoice())
+  window.addEventListener('storage', e => {
+    if (!e.key || e.key === 'gd.voices' || e.key === 'gd.lessonVoice') peep?.stopVoice()
+  })
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) peep?.stopVoice()
+  })
 }
 
 
-// Voice: the phone or browser's own clear female English voice at normal pace (rate 1).
-// Deliberately not the recorded clips in /assets/voice/zahra, which Zahra does not want here.
-const FEMALE = /\b(female|woman|samantha|karen|moira|tessa|fiona|victoria|zira|hazel|susan|serena|allison|ava|joanna|salli|kimberly|libby|sonia|aria|jenny|natasha|google us english)\b/i
-const MALE = /\b(male|man|daniel|alex|fred|oliver|arthur|george|david|mark|guy|ryan|thomas|rishi|aaron)\b/i
-const QUALITY = /natural|neural|premium|enhanced|online|google|siri|wavenet/i
-function pickVoice(): SpeechSynthesisVoice | undefined {
-  let voices: SpeechSynthesisVoice[] = []
-  try { voices = speechSynthesis.getVoices() } catch { return undefined }
-  const en = voices.filter(v => v.lang.toLowerCase().startsWith('en'))
-  if (!en.length) return undefined
-  const rank = (v: SpeechSynthesisVoice) => (FEMALE.test(v.name) ? 0 : MALE.test(v.name) ? 8 : 3) + (QUALITY.test(v.name) ? 0 : 2) + (v.localService ? 0 : 1)
-  return [...en].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name))[0]
-}
-const synthOk = () => typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined'
-let speechToken = 0
-function cancelSpeech() {
-  speechToken++
-  try { if (synthOk()) speechSynthesis.cancel() } catch { /* ignore */ }
+// Existing Campus clips only. The matching transcript is a separate tip, so
+// context-specific live text never gets read with mismatched audio.
+const recordings = new Map<string, readonly [key: string, text: string]>([
+  ['home', ['beb70d20', coachCues.select]],
+  ['chart', ['3902c697', 'Reading the trade screen: the chart is made of candles, each one a slice of time with its open, high, low and close. Green closed higher than it opened, red lower.']],
+  ['wallets', ['d3741e1c', 'Check the address before you send: copy-paste malware and look-alike addresses exist.']],
+  ['spot', ['19ac4e85', areaCues.spot]],
+  ['perps', ['7dbe82db', areaCues.perps]],
+  ['defi', ['5d7bf3dd', areaCues.defi]],
+  ['p2p', ['495ff6bf', areaCues.p2p]],
+  ['agents', ['0d35a967', areaCues.robot]],
+  ['dao', ['362d8e82', areaCues.governance]],
+  ['nft', ['bbe68b6c', areaCues.creator]],
+])
+function currentRecording() {
+  const entry = recordingSpace && isEnglish() ? recordings.get(recordingSpace) : undefined
+  return entry && ZAHRA_CLIPS.has(entry[0]) ? entry : undefined
 }
 
 function build(): Peep {
@@ -220,9 +231,17 @@ function build(): Peep {
   full.draggable = false
   avatar.append(full)
   stage.append(bubble, avatar, el('span', 'gd-peep-name', 'Zahra'))
+  const recording = el('div', 'gd-peep-recording')
+  recording.hidden = true
+  recording.lang = 'en'
+  recording.append(el('strong', '', 'Recorded tip'))
+  const transcript = el('p')
+  transcript.id = 'gd-peep-recorded-transcript'
+  recording.append(transcript)
   const foot = el('div', 'gd-peep-foot')
   const replay = el('button', 'gd-peep-voice gd-peep-replay')
   replay.type = 'button'
+  replay.setAttribute('aria-describedby', transcript.id)
   const mute = el('button', 'gd-peep-voice gd-peep-mute')
   mute.type = 'button'
   const hint = el('button', 'gd-peep-hint', 'Hint')
@@ -230,79 +249,78 @@ function build(): Peep {
   foot.append(replay, hint, mute)
   const note = el('p', 'gd-peep-note')
   note.setAttribute('role', 'status')
-  panel.append(head, stage, foot, note)
+  panel.append(head, stage, recording, foot, note)
 
   const p: Peep = { root, shade, panel, line: bubble, quipIndex: 0, stopVoice: () => {}, paintVoice: () => {} }
 
-  // Voice: only ever started from a tap inside the open card, never while she peeps.
   let muted = false
-  let active = false
-  let mine = 0
+  let audio: HTMLAudioElement | null = null
+  let activeKey: string | undefined
   const paintVoice = () => {
+    const tip = currentRecording()
     const off = quiet() || muted
-    replay.innerHTML = speakerIcon(false) + '<span>' + (active ? 'Stop' : 'Replay') + '</span>'
-    replay.setAttribute('aria-label', active ? 'Stop Zahra’s voice' : 'Replay Zahra’s voice')
-    replay.disabled = off
+    recording.hidden = replay.hidden = mute.hidden = !tip
+    transcript.textContent = tip?.[1] ?? ''
+    replay.innerHTML = speakerIcon(false) + '<span>' + (audio ? 'Stop' : 'Listen') + '</span>'
+    replay.setAttribute('aria-label', audio ? 'Stop recorded tip' : 'Listen to recorded tip')
+    replay.disabled = off || !tip
     mute.innerHTML = speakerIcon(off) + '<span>' + (off ? 'Unmute' : 'Mute') + '</span>'
     mute.setAttribute('aria-label', quiet() ? 'Voices are off in Settings' : muted ? 'Unmute Zahra’s voice' : 'Mute Zahra’s voice')
     mute.setAttribute('aria-pressed', String(off))
     mute.disabled = quiet()
-    if (quiet()) note.textContent = 'Voices are off in Settings.'
-    else if (note.dataset.keep !== '1') note.textContent = ''
-    panel.classList.toggle('gd-peep-talking', active)
+    if (tip && quiet()) note.textContent = 'Voices are off in Settings.'
+    else if (!tip || note.dataset.keep !== '1') note.textContent = ''
+    panel.classList.toggle('gd-peep-talking', !!audio)
   }
   const stopVoice = () => {
-    if (active && mine === speechToken) cancelSpeech()
-    active = false
+    const previous = audio
+    audio = null
+    activeKey = undefined
+    if (previous) {
+      previous.onended = previous.onerror = null
+      previous.pause()
+      previous.removeAttribute('src')
+    }
+    note.dataset.keep = ''
     paintVoice()
   }
-  const sayAloud = (text: string) => {
-    note.dataset.keep = ''
-    if (!panel.open || !text.trim()) return
-    if (quiet() || muted) { stopVoice(); return }
+  const updateVoice = () => {
+    if (audio && (quiet() || currentRecording()?.[0] !== activeKey)) stopVoice()
+    else paintVoice()
+  }
+  const playRecording = () => {
+    const tip = currentRecording()
+    if (!panel.open || !tip || quiet() || muted) return
     stopVoice()
-    if (!synthOk()) {
-      note.textContent = 'Voice unavailable on this device. You can still read the tip.'
+    const media = new Audio()
+    audio = media
+    activeKey = tip[0]
+    const fail = () => {
+      if (audio !== media) return
+      stopVoice()
+      note.textContent = 'The recording couldn’t play. You can still read the tip.'
       note.dataset.keep = '1'
-      paintVoice()
-      return
     }
-    cancelSpeech()
-    const my = ++speechToken
-    mine = my
+    media.onended = () => { if (audio === media) stopVoice() }
+    media.onerror = fail
     try {
-      const said = text.replace(/\b([a-z0-9-]+)\.(cash|com|app|org|io|xyz|near)\b/gi, '$1 dot $2')
-        .replace(/\b(CV|NFT|DAO|URL|USD|USDC|API|AI|ETF|DM)(s?)\b/g, (_, term: string, plural: string) => term.split('').join(' ') + plural)
-        .replace(/\bWeb3\b/gi, 'Web three').replace(/\bP2P\b/g, 'peer to peer')
-      const u = new SpeechSynthesisUtterance(said)
-      const v = pickVoice()
-      if (v) u.voice = v
-      u.lang = v?.lang ?? 'en-US'
-      u.pitch = 1
-      u.rate = 1
-      const done = () => { if (my !== speechToken) return; active = false; paintVoice() }
-      u.onstart = () => { if (my === speechToken) { active = true; paintVoice() } }
-      u.onend = done
-      u.onerror = done
-      active = true
-      speechSynthesis.speak(u)
-    } catch {
-      active = false
-    }
+      media.src = `/assets/voice/zahra/${tip[0]}.mp3`
+      void media.play().catch(fail)
+    } catch { fail() }
     paintVoice()
   }
   p.stopVoice = stopVoice
-  p.paintVoice = paintVoice
+  p.paintVoice = updateVoice
   replay.onclick = e => {
     e.stopPropagation()
-    if (active) stopVoice()
-    else sayAloud(bubble.textContent ?? '')
+    if (audio) stopVoice()
+    else playRecording()
   }
   mute.onclick = e => {
     e.stopPropagation()
     muted = !muted
     if (muted) stopVoice()
-    else { paintVoice(); sayAloud(bubble.textContent ?? '') }
+    else paintVoice()
   }
 
   const closePanel = () => {
@@ -327,9 +345,8 @@ function build(): Peep {
     raise(shade)
     raise(panel)
     close.focus({ preventScroll: true })
-    // Called straight from the tap so phones allow the sound.
+    // Opening the card is silent; Listen starts the matching recording.
     paintVoice()
-    sayAloud(bubble.textContent ?? '')
   }
   let dragged = false
   enableDrag(root, () => { dragged = true })
@@ -350,14 +367,14 @@ function build(): Peep {
     avatar.classList.remove('gd-peep-bounce')
     void avatar.offsetWidth
     avatar.classList.add('gd-peep-bounce')
-    sayAloud(bubble.textContent ?? '')
+    stopVoice()
   }
   hint.onclick = e => {
     e.stopPropagation()
     if (hintHandler) current = hintHandler() || current
     bubble.textContent = current
     bubble.classList.remove('gd-peep-quip')
-    sayAloud(current)
+    stopVoice()
   }
   panel.addEventListener('keydown', e => {
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closePanel() }
@@ -392,14 +409,17 @@ export function openZahraPeep(opts: { hint?: () => string } = {}) {
     watcher?.disconnect()
     watcher = null
     hintHandler = null
+    recordingSpace = undefined
   }
 }
 
 /** Store the latest contextual mentor line. It is only shown inside the card. */
-export function setZahraPeepLine(text: string) {
+export function setZahraPeepLine(text: string, space?: string) {
   if (!text) return
   current = text
+  recordingSpace = space
   if (peep?.panel.open && !peep.line.classList.contains('gd-peep-quip-hold')) {
     peep.line.textContent = text
   }
+  peep?.paintVoice()
 }
