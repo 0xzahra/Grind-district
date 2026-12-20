@@ -79,11 +79,12 @@ check(JSON.stringify(picture.hero.map(t => [t.label, t.value])) === JSON.stringi
 ]), 'share picture has three truthful all-time highlights, including a measured zero')
 check(picture.context.map(t => t.label).join(',') === 'Visitors,Learners', 'only visitors and learners are optional supporting counts')
 const sharedCaption = statsCaption(sharedSample)
+check(!/[·📊🎓👥⛓🤖👇]/u.test(sharedCaption.full), 'share caption is plain text')
 for (const output of [sharedCaption.short, sharedCaption.full]) {
   check(/1 registered player\b.*0 courses passed.*5 certificates issued/is.test(output), 'captions include the same three highlights')
   check(!/sign-ins|return|7 days|mint|\bBase\b|\bNEAR\b|AI agent|wallet|937/i.test(output), 'edited-out numbers and language stay out of the captions')
 }
-check(!/999 visitors|4 learners/.test(sharedCaption.short) && /999 visitors · 4 learners/.test(sharedCaption.full), 'only the long caption adds optional totals')
+check(!/999 visitors|4 learners/.test(sharedCaption.short) && /999 visitors\n4 learners/.test(sharedCaption.full), 'only the long caption adds optional totals')
 const missing = { ...sample, learners: -1, visitorsAll: NaN, certificates: undefined, lessonsPassed: -1 }
 check(statsShareMetrics(missing).hero.slice(1).every((t) => t.value === '—' && t.count === null) && statsShareMetrics(missing).context.length === 0, 'missing or malformed values do not appear as zero')
 check(/some totals were unavailable/i.test(statsCaption(missing).full) && !/0 (certificates|courses)/.test(statsCaption(missing).full), 'partial captions state the limitation without fake counters')

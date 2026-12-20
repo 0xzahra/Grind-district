@@ -142,26 +142,27 @@ export function statsShareMetrics(st: StatsShareSource | null): { hero: ShareSta
 
 /** Short copy leaves room for the link; the native share caption adds measured context if available. */
 export function statsCaption(st: PublicStats | null): { short: string; full: string } {
-  const { hero, context } = statsShareMetrics(st)
-  const say = ({ label, value, count }: ShareStat) => {
-    const one = count === 1
-    if (label === 'Players') return `${value} registered ${one ? 'player' : 'players'}`
-    if (label === 'Courses passed') return `${value} ${one ? 'course' : 'courses'} passed`
-    if (label === 'Certificates issued') return `${value} ${one ? 'certificate' : 'certificates'} issued`
-    if (label === 'Visitors') return `${value} ${one ? 'visitor' : 'visitors'}`
-    return `${value} ${one ? 'learner' : 'learners'}`
+  const count = (value: number | undefined, one: string, many: string): string | null =>
+    typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
+      ? `${value.toLocaleString('en-US')} ${value === 1 ? one : many}` : null
+  const known = (items: (string | null)[]) => items.filter((value): value is string => value !== null)
+  const headline = known([
+    count(st?.registered, 'registered player', 'registered players'),
+    count(st?.lessonsPassed, 'course passed', 'courses passed'),
+    count(st?.certificates, 'certificate issued', 'certificates issued'),
+  ])
+  const audience = known([
+    count(st?.visitorsAll, 'visitor', 'visitors'),
+    count(st?.learners, 'learner', 'learners'),
+  ])
+  const intro = 'Learn Web3 in a free 3D city. Practise with play money and build a CV you can share.'
+  if (!headline.length && !audience.length) {
+    return { short: intro, full: `${intro}\n\nCity totals are unavailable right now.` }
   }
-  const core = hero.filter((entry) => entry.count !== null).map(say)
-  const more = context.map(say)
-  if (!core.length && !more.length) {
-    const t = 'Grind District is a free 3D city for learning Web3, practising with play money and building a CV.'
-    return { short: `${t} Play free ↓`, full: `${t}\n\nCity totals are unavailable right now. Play in your browser:` }
-  }
-  const heading = 'Grind District in numbers'
+  const label = 'Grind District, in numbers'
   return {
-    short: [heading, ...(core.length ? core : more), 'Play free in your browser ↓'].join('\n'),
-    full: [heading, '', ...(core.length ? [core.join(' · ')] : []), ...(more.length ? [more.join(' · ')] : []),
-      ...(core.length < hero.length ? ['Some totals were unavailable for this snapshot.'] : []),
-      '', 'Learn Web3 with play money and build a CV. Play free in your browser:'].join('\n'),
+    short: [label, ...(headline.length ? headline : audience), 'Try it in your browser.'].join('\n'),
+    full: [label, '', ...headline, ...audience,
+      ...(headline.length < 3 ? ['Some totals were unavailable for this snapshot.'] : []), '', intro].join('\n'),
   }
 }
