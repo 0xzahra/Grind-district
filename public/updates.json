@@ -1684,6 +1684,14 @@
       "body": "Find your private 2026 yearbook in Profile. Explore the activity saved on this device and save a picture or a short motion recap.",
       "go": "panel:profile",
       "push": false
+    },
+    {
+      "id": "u1220-city-meme-cards",
+      "date": "2026-12-20",
+      "title": "A city meme you can share",
+      "body": "Under Profile → Activity & rank → Post a bounty, pick a ready-made Grind District meme. Share it from your phone, or download the picture and copy its caption. Sharing is optional and does not post a bounty.",
+      "go": "panel:profile",
+      "push": false
     }
   ]
 }

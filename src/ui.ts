@@ -1,3 +1,4 @@
+import { memeTemplates } from './memeTemplates.ts'
 import { screenTimeBox } from './dayRecapView.ts'
 import { practical, type Attempt } from '../api/_practice.ts'
 import { runLab } from './practiceLab.ts'
@@ -782,10 +783,12 @@ export function mountUi(
     const list = el('div', 'td-quests')
     for (const task of tasks) {
       const q = el('div', `td-quest${task.done ? ' done' : ''}`)
-      const txt = el('div', 'td-qtext'); txt.append(el('b', '', task.label), el('small', '', task.done ? 'Done today' : GO[task.label] ? `At ${GO[task.label]}` : 'Anywhere in the city'))
+      const txt = el('div', 'td-qtext'); txt.append(el('b', '', task.label), el('small', '', task.done ? 'Done today' : task.label === 'Post a bounty' ? 'Share a meme or write a bounty here' : GO[task.label] ? `At ${GO[task.label]}` : 'Anywhere in the city'))
       q.append(el('span', 'td-qico', ICON[task.label] ?? '⭐'), txt)
       if (task.done) q.append(el('span', 'td-tick', '✓'))
+      else if (task.label === 'Post a bounty') { const write = button('Write', 'ghost td-go', () => open('bounty')); write.setAttribute('aria-label', 'Write a bounty'); q.append(write) }
       else if (GO[task.label]) q.append(button('Go', 'primary td-go', () => { close(); hooks.travel?.(GO[task.label]!, true) }))
+      if (task.label === 'Post a bounty') q.append(memeTemplates())
       list.append(q)
     }
     wrap.append(list)
@@ -2214,6 +2217,7 @@ export function mountUi(
             finish(outcome.message, outcome.rankedUp)
           })]),
           result,
+          memeTemplates(),
           lists,
           advice(),
         ])
