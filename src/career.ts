@@ -11,7 +11,7 @@ import { isCoursePassLabel } from './courseTitleHistory.ts'
 import { TRACKS, JOBS, JOB_LEVELS, JOB_XP_PER_LEVEL, WEEKLY_POOL, SEASON, RANKS_LADDER, RANK_STEPS, DISCLAIMER, type TaskKind } from './careerData.ts'
 import { schedule } from './events.ts'
 import { courseArt, careerArt } from './courseArt.ts'
-import { campusDisplaySections } from './campusSections.ts'
+import { campusTopics, campusGroupLessons, campusTopicLessons } from './campusSections.ts'
 
 type FeedPost = { at: number; text: string; go?: string }
 type Career = {
@@ -219,21 +219,22 @@ export function renderCareer(root: HTMLElement, go: (to: string) => void, onPins
     const firstOpen = nextMission()
     // Each World folds into a dropdown: its name, reward and progress on one line, the lessons inside. The World
     // with your next lesson opens by itself; tap any World to open or close it.
-    for (const w of campusDisplaySections) {
-      const required = [...w.missions, ...(w.boss ? [w.boss] : []), ...(w.followOn?.missions ?? [])]
+    for (const w of campusTopics) {
+      const required = campusTopicLessons(w, true)
       const got = required.filter(id => s.skills[id]?.passed).length, done = got === required.length
-      const ids = [...w.missions, ...(w.boss ? [w.boss] : []), ...(w.extra?.missions ?? []), ...(w.followOn?.missions ?? [])]
+      const ids = campusTopicLessons(w)
       const box = el('details', '', `cr-world${done ? ' done' : ''}`) as HTMLDetailsElement
       box.open = ids.includes(firstOpen as SkillId) || (!firstOpen && w.n === 1)
       const sum = el('summary', '', 'cr-world-sum')
-      const words = el('span', '', 'cr-world-words'); words.append(el('small', `${worldOpen(w.n) ? (done ? '✓ done' : 'Topic') : `🔒 ${worldLockText(w.n)}`}`), el('b', w.title), el('span', w.reward, 'cr-world-reward'))
+      const words = el('span', '', 'cr-world-words'); words.append(el('small', `${(w.n === 6 || worldOpen(w.n)) ? (done ? '✓ done' : 'Topic') : `🔒 ${worldLockText(w.n)}`}`), el('b', w.title), el('span', w.summary, 'cr-world-reward'))
       sum.append(words, el('span', `${got}/${required.length}`, `cr-world-count${done ? ' full' : ''}`), el('i', '', 'cr-world-chev'))
       box.append(sum)
-      for (const id of ids) {
-        if (id === w.followOn?.missions[0]) box.append(el('p', worldOpen(w.followOn.n) ? 'Trading and meme lessons' : worldLockText(w.followOn.n), 'cc-muted'))
-        box.append(lessonRow(id, !!s.skills[id]?.passed, id === firstOpen))
+      for (const g of w.groups) {
+        if (g.title) box.append(el('h4', g.title + (g.note === 'optional' ? ' · optional' : ''), 'cr-world-group'))
+        if (g.note === 'trading' && !worldOpen(6)) box.append(el('p', worldLockText(6), 'cc-muted'))
+        for (const id of campusGroupLessons(g)) box.append(lessonRow(id, !!s.skills[id]?.passed, id === firstOpen))
       }
-      if (w.followOn) box.append(selling())
+      if (w.careerMap) box.append(selling())
       body.append(box)
     }
     return

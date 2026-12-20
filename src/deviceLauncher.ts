@@ -101,10 +101,10 @@ function showDevice(layout: Device, beforeLaunch?: () => void) {
   const sensor = node('span', 'gd-device-sensor')
   sensor.setAttribute('aria-hidden', 'true')
   const toggleControls = key('gd-device-controls', () => showControls(controls.hidden === true))
-  toggleControls.setAttribute('aria-label', t('Control centre'))
+  toggleControls.setAttribute('aria-label', t('Menu'))
   toggleControls.setAttribute('aria-expanded', 'false')
   toggleControls.setAttribute('aria-controls', 'gd-quick-controls')
-  toggleControls.title = t('Control centre')
+  toggleControls.title = t('Menu')
   toggleControls.append(icon('controls'))
   const swap = key('gd-device-switch', () => {
     const next = layout === 'phone' ? 'desktop' : 'phone'
@@ -140,8 +140,8 @@ function showDevice(layout: Device, beforeLaunch?: () => void) {
   empty.setAttribute('role', 'status')
   const controls = node('section', 'gd-device-quick')
   controls.id = 'gd-quick-controls'; controls.hidden = true
-  const controlsHeading = node('h2', '', t('Control centre'))
-  controls.setAttribute('aria-label', t('Control centre'))
+  const controlsHeading = node('h2', '', t('Menu'))
+  controls.setAttribute('aria-label', t('Menu'))
   const tiles = node('div', 'gd-device-tiles')
   const volume = node('label', 'gd-device-volume')
   const volumeText = node('span', '', t('Music volume'))

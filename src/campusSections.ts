@@ -15,6 +15,35 @@ export const campusPath = [1, 3, 4, 5, 2, 6].map(n => WORLDS[n - 1]!)
 export const campusDisplaySections: Array<World & { followOn?: World }> = campusPath
   .filter(w => w.n !== 6).map(w => w.n === 5 ? { ...w, followOn: WORLDS[5]! } : w)
 
+/** Display groups can move without changing the course IDs, unlocks, or credential rules. */
+export type CampusLessonGroup = { title?: string; missions: SkillId[]; boss?: SkillId; note?: 'optional' | 'shield' | 'trading' }
+export type CampusTopic = { n: number; title: string; summary: string; groups: CampusLessonGroup[]; careerMap?: boolean }
+const world = (n: number) => WORLDS[n - 1]!
+const group = (n: number, title?: string): CampusLessonGroup => ({ title, missions: world(n).missions, boss: world(n).boss })
+const marketLessons: SkillId[] = ['marketCaps', 'flowRead', 'topDown', 'cycleRisk']
+const applicationLessons: SkillId[] = ['defi', 'stables', 'nfts', 'daos', 'liquidity', 'swapFees', 'stockTokens', 'carbon']
+export const campusTopics: CampusTopic[] = [
+  { n: 1, title: world(1).title, summary: world(1).reward + ' · ' + world(1).unlocks, groups: [group(1)] },
+  { n: 3, title: 'Blockchain', summary: 'From the basics to layers and real-world uses', groups: [
+    group(3, 'Blockchain fundamentals'), group(4, 'Layers and uses'),
+    { title: 'Explore the applications', missions: applicationLessons, note: 'optional' },
+  ] },
+  { n: 5, title: world(5).title, summary: world(5).reward + ' · ' + world(5).unlocks, careerMap: true, groups: [
+    group(5), { title: 'Deep dives', missions: world(5).extra!.missions.filter(id => id !== 'agents' && !marketLessons.includes(id)), note: 'optional' },
+    { title: 'AI and automation', missions: ['agents'], note: 'optional' },
+  ] },
+  { n: 6, title: 'Trading', summary: 'Read markets and practise with play money', groups: [
+    { title: 'Market analysis', missions: marketLessons, note: 'optional' },
+    { ...group(6, 'Trading practice'), note: 'trading' },
+  ] },
+  { n: 2, title: world(2).title, summary: world(2).reward + ' · ' + world(2).unlocks, groups: [
+    group(2), { title: world(2).extra!.title, missions: world(2).extra!.missions, note: 'shield' },
+  ] },
+]
+export const campusGroupLessons = (g: CampusLessonGroup): SkillId[] => [...g.missions, ...(g.boss ? [g.boss] : [])]
+export const campusTopicLessons = (topic: CampusTopic, requiredOnly = false): SkillId[] =>
+  topic.groups.filter(g => !requiredOnly || g.note === undefined || g.note === 'trading').flatMap(campusGroupLessons)
+
 const required = (w: World) => [...w.missions, ...(w.boss ? [w.boss] : [])]
 const retiredSections = [
   { id: 'section-5', world: 5, title: 'The Earning Map', required: required(WORLDS[4]!), retired: true },

@@ -32,7 +32,6 @@
     width:min(100%,628px)!important;max-width:628px!important;max-height:calc(94dvh - env(safe-area-inset-top))!important;
     padding:0 var(--path-pad) max(16px,env(safe-area-inset-bottom))!important;
     border:1px solid var(--study-rule)!important;background:var(--study-page)!important;color:var(--study-ink)!important;
-    scroll-padding-top:214px;
   }
   #sheet .sheet-card:has(.gd-guide-rail + .lx) .sheet-head {
     top:0!important;z-index:5!important;margin:0!important;min-height:56px!important;padding:0!important;
@@ -44,7 +43,6 @@
   }
   #sheet .gd-guide-rail + .lx .lx-path-heading h3{font-size:23px!important;opacity:1!important}
   #sheet .sheet-card:has(.gd-guide-rail + .lx)>.stack{gap:14px!important}
-  #sheet .sheet-card:has(.gd-guide-rail + .lx) .gd-guide-rail{top:56px;box-shadow:0 -5px var(--study-page)}
   #sheet .sheet-card:has(.gd-guide-rail + .lx) .sheet-head button,#sheet .gd-guide-rail + .lx .lx-shortcuts button {
     display:flex!important;flex-direction:column;justify-content:center;align-items:center;
     background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;
@@ -116,3 +114,10 @@
 }
 
 #sheet .lx-card.done .lx-level.lx-pass { color:#f2d684; opacity:1; }
+
+.lx .lx-group-note { margin: 2px 0 8px; font-size: .85rem; }
+.cr-world .cr-world-group { margin: 12px 0 4px; font-size: .85rem; }
+
+/* The guide is part of the Campus list; only the title stays pinned. */
+#sheet .sheet-card:has(.gd-guide-rail + .lx) { scroll-padding-top: 66px; }
+#sheet .sheet-card:has(.gd-guide-rail + .lx) .gd-guide-rail { position: relative; top: auto; box-shadow: none; }

@@ -315,13 +315,23 @@ ok((await issueCert(memDb,'did:privy:amina','amina','spot')).ok,'earlier issued 
 }
 
 
-const { campusDisplaySections, sectionCredential, sectionCredentials, missingSectionLessons } = await import('../src/campusSections.ts')
+const { campusDisplaySections, campusTopics, campusTopicLessons, sectionCredential, sectionCredentials, missingSectionLessons } = await import('../src/campusSections.ts')
 const careerSection = sectionCredential('section-career-web3')!
 ok(campusDisplaySections.map(w => w.title).join('|') === 'The Internet|Blockchain|Blockchain Layers and Uses|Careers in Web3|The Scam That Taught Me', 'Campus displays five topics, with scams last')
 ok(sectionCredentials.filter(s => s.world === 5 || s.world === 6).length === 1 && sectionCredential('section-5')?.retired && sectionCredential('section-6')?.retired, 'Careers in Web3 replaces two older section awards without removing their definitions')
 const careerSkills = Object.fromEntries(careerSection.required.map(id => [id, { passed: true }]))
 ok(canonicalCert({ name: 'Amina', skills: careerSkills }, 'amina', careerSection.id).ok, 'combined certificate accepts the completed section')
 ok(missingSectionLessons(careerSection.id, { ...careerSkills, memes: undefined })?.includes('memes') && !canonicalCert({name:'Amina', skills:{...careerSkills,memes:undefined}}, 'amina',careerSection.id).ok, 'combined certificate requires the former Career lessons too')
+
+const topics = new Map(campusTopics.map(topic => [topic.title, campusTopicLessons(topic)]))
+const originalLessons = campusDisplaySections.flatMap(w => [...w.missions, ...(w.boss ? [w.boss] : []), ...(w.extra?.missions ?? []), ...(w.followOn?.missions ?? [])])
+const shownLessons = [...topics.values()].flat()
+ok([...topics.keys()].join('|') === 'The Internet|Blockchain|Careers in Web3|Trading|The Scam That Taught Me', 'Campus topic layout merges Blockchain and gives Trading its own topic')
+ok(new Set(shownLessons).size === shownLessons.length && [...shownLessons].sort().join() === [...originalLessons].sort().join(), 'topic reorganization preserves every course exactly once')
+ok(['layers','apps','stables','nfts','daos','carbon'].every(id => topics.get('Blockchain')?.some(x => x === id)) && ['spot','risk','memes','marketCaps','flowRead','topDown','cycleRisk'].every(id => topics.get('Trading')?.some(x => x === id)), 'applications and the marked trading lessons stay with their subjects')
+
+const { isCoursePassLabel } = await import('../src/courseTitleHistory.ts')
+ok(isCoursePassLabel('apps','Blockchain Applications','Passed Run a tiny town: Web3 apps') && isCoursePassLabel('agents','AI Agents','Passed Agents'), 'renamed lessons recognize prior passes under original titles')
 
 console.log(`cert: ${pass} passed, ${fail} failed`)
 if (fail) process.exit(1)

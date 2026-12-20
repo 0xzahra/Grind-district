@@ -102,7 +102,8 @@ import { sweepScene } from './batch.ts'
 import { createPortrait } from './portrait.ts'
 import { watchUpdates } from './update.ts'
 import { installLayers } from './layers.ts'
-import { isPublicStats, statsCard, statsCaption, type PublicStats } from './statsPanel.ts'
+import { formatStatsRows, isPublicStats, statsCard, statsCaption, type PublicStats } from './statsPanel.ts'
+import './cityStatsDashboard.css'
 import { startPersona, note as personaNote, notePlace, notePanel } from './persona.ts'
 import { initStaff } from './staff.ts'
 import { createPassCard } from './passCard.ts'
@@ -2116,9 +2117,13 @@ const apiAgents = createRemoteAgents(scene)
   const onlineCard = document.createElement('div'); onlineCard.id = 'online-card'; onlineCard.hidden = true
   onlineCard.setAttribute('role', 'dialog'); onlineCard.setAttribute('aria-label', 'City stats')
   let onlineCardTimer = 0
+  let statsDashboard = false
   let lastStats: PublicStats | null = null
   const closeOnlineCard = () => {
+    const restoreFocus = onlineCard.contains(document.activeElement)
     onlineCard.hidden = true
+    statsDashboard = false
+    if (restoreFocus) onlineChip.focus({ preventScroll: true })
     document.body.classList.remove('online-open')
     window.clearInterval(onlineCardTimer)
     onlineCardTimer = 0
@@ -2128,7 +2133,8 @@ const apiAgents = createRemoteAgents(scene)
     const mk = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text = '') => { const e = document.createElement(tag); e.className = cls; if (text) e.textContent = text; return e }
     const card = statsCard(st)
     const head = mk('div', 'sc-head')
-    const words = mk('div', 'sc-words'); words.append(mk('p', 'stat-title', 'City stats'))
+    const words = mk('div', 'sc-words'); words.append(mk('p', 'stat-title', statsDashboard ? 'Stats dashboard' : 'City stats'))
+    onlineCard.setAttribute('aria-label', statsDashboard ? 'Stats dashboard' : 'City stats')
     head.append(words)
     const tile = (t: { label: string; value: string; sub?: string }) => { const d = mk('div', 'sc-tile sc-big'); d.append(mk('b', '', t.value), mk('span', '', t.label)); if (t.sub) d.append(mk('small', '', t.sub)); return d }
     const dismiss = mk('button', 'sc-dismiss', '×')
@@ -2145,9 +2151,40 @@ const apiAgents = createRemoteAgents(scene)
       }
       nodes.push(message)
     }
-    if (card.hero.length) { const hero = mk('div', 'sc-hero'); hero.append(...card.hero.map(tile)); nodes.push(hero) }
-    const dashboard = mk('a', 'sc-dashboard', 'Stats dashboard')
-    dashboard.href = '/stats.html'; dashboard.target = '_blank'; dashboard.rel = 'noopener'
+    if (!statsDashboard && card.hero.length) { const hero = mk('div', 'sc-hero'); hero.append(...card.hero.map(tile)); nodes.push(hero) }
+    if (statsDashboard) {
+      const previousScroll = onlineCard.querySelector('.sc-detail')?.scrollTop ?? 0
+      const back = mk('button', 'sc-dashboard', '‹ Back to City stats'); back.type = 'button'
+      back.onclick = () => {
+        statsDashboard = false
+        paintOnlineCard(lastStats)
+        onlineCard.querySelector<HTMLButtonElement>('.sc-dashboard')?.focus({ preventScroll: true })
+      }
+      nodes.push(back)
+      const detail = mk('div', 'sc-detail')
+      detail.setAttribute('role', 'region')
+      detail.setAttribute('aria-label', 'City counts')
+      detail.tabIndex = 0
+      const counts = mk('dl', 'sc-detail-counts')
+      for (const row of formatStatsRows(st, onlineNow)) {
+        if (row.kind === 'row') counts.append(mk('dt', '', row.label), mk('dd', '', row.value))
+        if (row.kind === 'note' && st) detail.append(mk('p', 'sc-detail-note', row.label))
+      }
+      detail.prepend(counts)
+      nodes.push(detail)
+      const focused = onlineCard.contains(document.activeElement)
+      const focusClass = focused ? (document.activeElement as HTMLElement).className : ''
+      onlineCard.replaceChildren(...nodes)
+      detail.scrollTop = previousScroll
+      if (focused) (focusClass === 'sc-dismiss' ? dismiss : focusClass === 'sc-dashboard' ? back : detail).focus({ preventScroll: true })
+      return
+    }
+    const dashboard = mk('button', 'sc-dashboard', 'Stats dashboard'); dashboard.type = 'button'
+    dashboard.onclick = () => {
+      statsDashboard = true
+      paintOnlineCard(lastStats)
+      onlineCard.querySelector<HTMLButtonElement>('.sc-dashboard')?.focus({ preventScroll: true })
+    }
     nodes.push(dashboard)
     const who = mk('button', 'stat-players', 'Players online') as HTMLButtonElement; who.type = 'button'
     who.onclick = () => { closeOnlineCard(); window.dispatchEvent(new Event('gd:players')) }

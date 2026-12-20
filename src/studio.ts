@@ -38,9 +38,7 @@ const resources: Partial<Record<SkillId,string>> = {
 const corrections: Partial<Record<SkillId,Record<number,string>>> = {
  stockTokens:{0:'Some tokenised securities convey ownership. Others only track a price. In this worked example, you hold a tracker with no shareholder vote.',1:'The example issuer holds shares through a custodian and promises economic exposure. Actual terms vary by product and jurisdiction.',3:'In this example dividends are reinvested through a changing share-to-token ratio. Other products can pay cash or exclude dividends.',4:'An issuer may limit eligibility, require identity checks, restrict transfers or pause redemptions.',6:'Find the issuer’s own list and check the network and contract. A share identifier alone cannot identify a token.',8:'Share and token trading hours may differ. Compare timestamps and the share-to-token ratio before comparing prices.',9:'Weekend token prices can differ from the last share price. The next market opening can change that gap.',10:'A premium or discount can reflect stale quotes, trading fees or limited redemption. There is no guaranteed arbitrage.',12:'A $5,000 order in a $150,000 pool may move the price materially. Simulate the exact trade because available liquidity depends on pool design.'},
  quantumKeys:{2:'Imagine seeing a post claiming a breakthrough in computing.',3:'A famous name and an urgent deadline make the post travel quickly.',4:'First separate the prediction from a published demonstration.',5:'Check whether independent researchers reproduced it and which key sizes they tested.',6:'Warnings about future risk do not prove a present break. A real demonstration needs a clear method, parameters and evidence.'},
- apps:{4:'NFTs can identify unique tokens. Legal rights depend on their terms. A DAO lets members propose and vote on decisions.'},
  w4Boss:{3:'A unique ticket can be represented by an NFT. A DAO can organise votes. The organiser still decides which tickets it honours.'},
- agents:{4:'Do not infer identity from an avatar. A label describes a role in the game. It cannot authenticate a stranger outside it.'},
  flowRead:{12:'Heatmap levels depend on assumptions about entry prices and leverage. Positions can close or add margin before price reaches a coloured zone.'},
  earnWays:{3:'Choose one way to start. Use the Earning Map on your path to find a first task.'},
 }
@@ -56,13 +54,39 @@ export function filmFor(id:string): Film | null {
  const key=course.id
  const [anchors,pillar,scene,labels,example,deeper,ha,yo]=notes[key]
  const title=SKILL_META[key].title
- const beats=biteCards(course.paragraphs).map((t,i)=> {
-   const text=corrections[key]?.[i]??t
+ const agentChapters = key === 'agents' ? [
+ 'Start with AI',
+ 'From AI to agents',
+ 'Agent, bot or sniper bot?',
+ 'How the loop works',
+ 'Recognise a city agent',
+ 'Consoles and frameworks',
+ 'What Markdown files do',
+ 'Hermes and OpenClaw files',
+ 'Hosting, VPS and model providers',
+ 'Compute versus inference credits',
+ 'Web2 and on-chain agents',
+ 'Jobs, prompts and payments',
+ 'x402, pronounced ex four-oh-two',
+ 'Tokens, revenue and costs',
+ 'Build your first practice agent'
+ ] : []
+ const agentCards = key === 'agents' ? course.paragraphs.map(p => biteCards([p])) : []
+ const beatInputs = key === 'agents'
+   ? agentCards.flatMap((cards, chapter) => cards.map(text => ({text, heading:agentChapters[chapter] ?? title})))
+   : biteCards(course.paragraphs).map(text => ({text, heading:title}))
+ const beats=beatInputs.map(({text:t,heading},i)=> {
+   const text=key==='agents' ? t : corrections[key]?.[i]??t
    const [mode,names]=direction(text,scene,labels,i)
-   return intro(title,mode,names,text,pillar+' · Basics')
+   return intro(heading,mode,names,text,pillar+' · Basics')
  })
  beats.push({...intro('Try it on campus',scene,labels,example,pillar+' · Applied'),ha,yo},intro('Look closer',scene,labels,deeper,pillar+' · Advanced'))
  const checks=course.questions.slice(), points=anchors.slice()
+ if(key==='agents') {
+   const lastCard=(chapter:number)=>agentCards.slice(0,chapter+1).reduce((n,cards)=>n+cards.length,0)-1
+   const city=lastCard(4)
+   points.splice(0,points.length,lastCard(3)+1,city-1,city,city-2,lastCard(8),lastCard(9),lastCard(12))
+ }
  const side=sides[key]
  if (side) {
    points.push(beats.length)
@@ -96,6 +120,17 @@ const links = [
  ['Coinalyze', 'https://coinalyze.net/', 'flowRead'],
  ['CoinGlass', 'https://www.coinglass.com/', 'flowRead'],
  ['OpenAI · Comparing and rating answers', 'https://developers.openai.com/api/docs/guides/evaluation-best-practices', 'agents'],
+ ['Ethereum.org · Decentralized apps', 'https://ethereum.org/en/developers/docs/dapps/', 'apps useCases'],
+ ['Ethereum.org · Stablecoins', 'https://ethereum.org/en/stablecoins/', 'apps stables'],
+ ['AGENTS.md · How to guide coding agents', 'https://agents.md/', 'agents'],
+ ['Nous Research · Hermes agent files', 'https://github.com/NousResearch/hermes-agent/blob/main/website/docs/user-guide/which-file-does-what.md', 'agents'],
+ ['OpenClaw · Workspace files', 'https://docs.openclaw.ai/concepts/agent-workspace', 'agents'],
+ ['Khronos · OpenCL compute standard', 'https://www.khronos.org/opencl/', 'agents'],
+ ['Virtuals · Agent Token mechanics', 'https://os.virtuals.io/agent-identity/token/overview', 'agents'],
+
+ ['Hugging Face · Inference and compute credits', 'https://huggingface.co/docs/inference-providers/main/pricing', 'agents'],
+ ['IBM · What is AGI?', 'https://www.ibm.com/think/topics/artificial-general-intelligence', 'agents'],
+ ['x402 Foundation · Payment protocol', 'https://github.com/x402-foundation/x402', 'agents stables'],
  ['OpenAI · Tools, approvals and safety', 'https://developers.openai.com/api/docs/guides/agent-builder-safety', 'agents'],
  ['CoinGecko · Movers', 'https://www.coingecko.com/en/crypto-gainers-losers', 'marketCaps memes'],
  ['CoinMarketCap · Movers', 'https://coinmarketcap.com/gainers-losers/', 'marketCaps'],
