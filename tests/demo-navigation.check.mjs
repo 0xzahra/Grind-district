@@ -21,9 +21,9 @@ assert.match(replay, /'enter', \[14,589,147,44\]/, 'welcome hotspot aligns with 
 assert.match(replay, /'walk', \[330,656,44,44\]/, 'three-line Menu hotspot agrees with the current joystick dock')
 assert.match(replay, /'campus', \[199,751,170,44\], 'Play clip'/, 'mentor screenshot uses its own playback target')
 assert.match(guide, /class="hero-photo" src="\/og-city-v9\.jpg"/)
-assert.match(guide, /src="\/screens\/dec19\/token-studio-builder\.webp"/)
-const tokenStudio = readFileSync('public/screens/dec19/token-studio-builder.webp')
-assert.equal(tokenStudio.toString('ascii', 8, 12), 'WEBP')
+assert.match(guide, /src="\/screens\/dec20\/playground-phone\.webp"/)
+const playgroundHub = readFileSync('public/screens/dec20/playground-phone.webp')
+assert.equal(playgroundHub.toString('ascii', 8, 12), 'WEBP')
 
 assert.doesNotMatch(demo, /<form|<input|<iframe/)
 assert.doesNotMatch(replay, /fetch\(|postMessage|setItem|<form/)

@@ -14,19 +14,49 @@ The welcome image is the same Campus cast photo shown in the game. [See the curr
 
 | Start here | What you do in the game |
 | --- | --- |
+| **3D city** | Walk the plaza and streets, visit Campus, McGrind, the Trading floor, the Chain Atlas, the Builders Hub and more. |
 | **Campus** | Start with *What the internet is* and answer a few decisions. The six worlds contain 49 lessons. The new visual openings are for eligible English lessons; selected lessons also have full captioned Zahra clips. |
-| **Playground → Chart Lab** | Read candles and volume, step through bar replay, and try a paper position. Market data is a reference; practice orders never go to an exchange. |
-| **Playground → Wallets and NFT Marketplace** | Rehearse a send or an app approval, check details on the simulated cold device, try a multisig approval, or browse an item and make a mock offer. No real wallet, signing or funds. |
-| **Playground → Token Studio** | Divide a pretend token supply, review annotated code examples and try a simulated launch. It does not deploy a contract or create a real token. |
-| **Profile → CV and certificates** | See what you completed. You can start as a guest; sign in to keep progress with your account. A certificate is not an accredited qualification. |
+| **Zahra Mentor** | A round Zahra Mentor bubble sits beside the joystick and can be dragged anywhere on screen. Tap it to hear a short tip, and many lessons link straight to a matching Playground lab. |
+| **Playground** | Open **Menu, then Playground**. Every lab carries the `Practice only · Play money` badge. Nothing is signed, sent or traded for real. |
+| **Playground, Chart Lab** | Read candles and volume, tap a candle to see what it is called, spot chart patterns, step through bar replay, and keep paper positions. Market data is a reference; practice orders never go to an exchange. |
+| **Playground, Wallets** | Hot wallet sends and app approvals, the GRIND KEY cold wallet where you inspect the kit on a simulated device, and a Safe-style Multisig tab where 2 of 3 owners must approve. Six practice chains: Base, Ethereum, Solana, Arbitrum, Polygon and BNB Chain. No real wallet, signing or funds. |
+| **Playground, NFT Marketplace** | An OpenSea-style marketplace with Explore, Studio / Create and Profile. Browse sample items, try a mock buy, list or offer, or make a practice collection. |
+| **Playground, Trading** | Spot (buy or sell the coin itself), Perps (long or short with practice leverage, an order book and a liquidation price) and the DeFi Practice Lab (liquidity pools and impermanent loss, staking with flexible or locked plans, and lending with a Health Factor). |
+| **Playground, Token Studio** | Token creation and tokenomics. Divide a pretend token supply in Builder, review annotated code examples in Code and try a simulated launch in Launchpad. It does not deploy a contract or create a real token. |
+| **Playground, Smart Contracts** | The Smart Contracts Explorer explains Solidity (EVM) and Rust (Solana, Anchor) examples line by line, and the Transaction Builder lets you build a practice transaction, read its calldata and hex, check the recipient and simulate it before signing a practice transaction. |
+| **Profile, CV and certificates** | See what you completed. You can start as a guest; sign in to keep progress with your account. A certificate is not an accredited qualification. |
 
-![Live Token Studio: practice supply, allocations and vesting, with the Play money label](public/screens/dec19/token-studio-builder.webp)
+### Live screens, 20 December 2026
 
-*Token Studio builder captured as a live guest on 19 December 2026. The numbers and token name are fictional.*
+All captures below are from the live game at [grinddistrict.app](https://www.grinddistrict.app/) as a guest. Names, balances and prices are practice examples.
+
+| The 3D city on desktop | Zahra Mentor in the city | A Campus lesson |
+| --- | --- | --- |
+| ![The 3D plaza with Grind Ring, the Lessons button and the round Zahra Mentor bubble](public/screens/dec20/city-desktop.webp) | ![Zahra the guest city guide talking in the plaza, with the round Mentor bubble beside the joystick](public/screens/dec20/city-mentor-phone.webp) | ![What the internet is, the first Campus lesson, with an illustrated clip](public/screens/dec20/lesson-phone.webp) |
+
+| Playground hub | Chart Lab | Hot wallet, six practice chains |
+| --- | --- | --- |
+| ![Playground on desktop: Chart Lab, Wallets, Trading and all practice spaces, with the Practice only, Play money badge](public/screens/dec20/playground-desktop.webp) | ![Chart Lab with pattern labels, volume and paper positions](public/screens/dec20/chart-lab-phone.webp) | ![The hot wallet with Base, Ethereum, Solana, Arbitrum, Polygon and BNB Chain practice balances](public/screens/dec20/wallet-hot-phone.webp) |
+
+| Cold wallet, GRIND KEY | Safe-style Multisig | NFT Marketplace |
+| --- | --- | --- |
+| ![The GRIND KEY 01 cold wallet and its companion app inspection](public/screens/dec20/wallet-cold-phone.webp) | ![The Multisig tab with a Practice Safe on Base where 2 of 3 owners must approve](public/screens/dec20/wallet-multisig-phone.webp) | ![The OpenSea-style NFT Marketplace with the District print market collection](public/screens/dec20/nft-marketplace-phone.webp) |
+
+| Spot desk | Perps desk | DeFi, liquidity pools |
+| --- | --- | --- |
+| ![The Spot desk with the order book and a buy or sell ticket in play USDT](public/screens/dec20/spot-desk-phone.webp) | ![The Perps desk with isolated margin, practice leverage and Long or Short BTC](public/screens/dec20/perps-desk-phone.webp) | ![The DeFi Practice Lab Liquidity tab with an LP pool and a price-move simulator](public/screens/dec20/defi-liquidity-phone.webp) |
+
+| DeFi, staking | DeFi, lending Health Factor | Token Studio |
+| --- | --- | --- |
+| ![The DeFi Practice Lab Staking tab with rewards and a fast-forward control](public/screens/dec20/defi-staking-phone.webp) | ![The DeFi Practice Lab Lending tab with collateral, borrowed amount and Health Factor](public/screens/dec20/defi-lending-phone.webp) | ![Token Studio builder with practice supply, allocation splits and team vesting](public/screens/dec20/token-studio-phone.webp) |
+
+| Smart Contracts Explorer, Solidity | Smart Contracts Explorer, Rust | Transaction Builder |
+| --- | --- | --- |
+| ![The Smart Contracts Explorer explaining a Solidity transfer line](public/screens/dec20/contracts-explorer-phone.webp) | ![The Smart Contracts Explorer showing the Rust version of the same example](public/screens/dec20/contracts-explorer-rust-phone.webp) | ![The Transaction Builder with six practice networks, a recipient check, an ABI function and live calldata](public/screens/dec20/contracts-builder-phone.webp) |
 
 The [interactive demo](https://www.grinddistrict.app/demo) is a tap-through replay of genuine game screens. Its **Try the 3D tour** button opens the playable city and needs WebGL 2.
 
-### Consumer Apps — CoinGecko × Superteam Long Tail
+### Consumer Apps, CoinGecko × Superteam Long Tail
 
 Check real Solana tokens for rug pull risks at the safety desk and practise with play money.
 
@@ -204,5 +234,7 @@ From the live build, 26 to 28 November 2026: phone views at 390 × 844, city vie
 | ![A home you live in](docs/screenshots/home.jpg) | ![The plaza](docs/screenshots/plaza.jpg) | ![The dealership's cars](docs/screenshots/cars.jpg) |
 
 </details>
+
+Made by ZU LABS LTD, RC 10060779. Play at [grinddistrict.app](https://www.grinddistrict.app/).
 
 Licence: [MIT](LICENSE) for all code, including the NEAR contracts. Third-party art keeps its own licences; the name, logo, music and voices are not covered.
