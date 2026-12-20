@@ -340,6 +340,13 @@ export function createArchitecture(o: {
     stone: facadeMat('stone', 11), brick: facadeMat('brick', 23), glass: facadeMat('glass', 5),
     render: facadeMat('render', 31), arch: facadeMat('arch', 19), charcoal: facadeMat('charcoal', 53),
   }
+  // Preview-only Campus glazing reuses the existing texture and night cycle.
+  const campusGlass = __STUDIO_TITLE__ ? F.glass.clone() : null
+  if (campusGlass) {
+    campusGlass.color.setHex(0x90c6a9)
+    campusGlass.envMapIntensity = 1.05
+    nightMats.push({ m: campusGlass, day: 0.10, night: 0.72 })
+  }
   const pod = paintPodium(7)
   const podPbr = tex(pod.pbr, false)
   const podium = new THREE.MeshStandardMaterial({ map: tex(pod.albedo, true), emissiveMap: tex(pod.glow, true), emissive: 0xffffff, emissiveIntensity: 0.12, roughnessMap: podPbr, roughness: 1, metalnessMap: podPbr, metalness: 1, envMapIntensity: 1.0 })
@@ -544,12 +551,33 @@ export function createArchitecture(o: {
     const small = w < 9 && d < 9
     const podH = small ? 3.8 : 4.4
     const floors = spec.floors ?? (style === 'glass' ? (small ? 1 : 3) : small ? 1 : 2)
-    const facade = spec.facade ? F[spec.facade] : style === 'glass' ? F.glass : style === 'brick' ? F.brick : style === 'arch' ? F.arch : F.stone
+    const studioCampus = campusGlass && spec.title === 'Campus' && spec.door === 'pz'
+    const facade = studioCampus ? campusGlass : spec.facade ? F[spec.facade] : style === 'glass' ? F.glass : style === 'brick' ? F.brick : style === 'arch' ? F.arch : F.stone
     const bodyH = floors * FLOOR
     podiumShell(w, d, podH, x, z)
     stoneBox(w + 0.36, 0.3, d + 0.36, x, podH - 0.05, z) // cornice over the shopfronts
     const bay = style === 'glass' ? 1.6 : 2.2
     shell(facade, w, d, podH + 0.25, bodyH, x, z, bay, FLOOR)
+    if (studioCampus) {
+      // Stepped limestone ribs around the glazed bays, with a champagne inlay
+      // above the existing accessible entrance. The footprint is unchanged.
+      const front = z + d / 2 + 0.035
+      const middle = podH + 0.25 + bodyH / 2
+      for (const offset of [-6.15, -2.75, 2.75, 6.15]) {
+        stoneBox(0.44, bodyH + 0.22, 0.22, x + offset, middle, front)
+        push(ledWarm, new THREE.BoxGeometry(0.032, bodyH - 0.35, 0.025).translate(x + offset, middle, front + 0.13))
+      }
+      const arch = new THREE.RingGeometry(2.2, 2.47, 40, 1, 0, Math.PI)
+        .translate(x, podH + 1.42, front + 0.15)
+      push(o.stone, arch)
+      push(ledWarm, new THREE.RingGeometry(2.29, 2.325, 40, 1, 0, Math.PI)
+        .translate(x, podH + 1.42, front + 0.166))
+      for (const side of [-1, 1]) {
+        stoneBox(0.27, 1.15, 0.22, x + side * 2.335, podH + 0.845, front)
+        push(ledWarm, new THREE.BoxGeometry(0.035, 1.15, 0.025)
+          .translate(x + side * 2.3075, podH + 0.845, front + 0.154))
+      }
+    }
     if (style !== 'glass') corners(w, d, podH + 0.25, bodyH, x, z, style === 'brick' ? o.stone : o.stone, 0.36)
     let top = podH + 0.25 + bodyH
     if (style === 'glass') {

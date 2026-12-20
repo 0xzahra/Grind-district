@@ -1,3 +1,4 @@
+import './studioCharacterGallery.css'
 import { sectionCredentials, missingSectionLessons } from './campusSections.ts'
 import { openSectionCertificate, earlierCertificates } from './sectionCertificate.ts'
 import './gadgetCatalog.css'
@@ -1010,7 +1011,7 @@ export function mountUi(
     const save = getSave()
     const wrap = stack(), fit = document.createElement('div'), customise = stack()
     wrap.classList.add('bt-clothes')
-    fit.className = 'bt-fit'
+    fit.className = __STUDIO_TITLE__ ? 'bt-fit studio-character-gallery' : 'bt-fit'
     customise.classList.add('bt-customise')
     const tabs = document.createElement('div')
     tabs.className = 'boutique-tabs'
@@ -1055,6 +1056,19 @@ export function mountUi(
         let yaw = 0, queued = false, dragX: number | null = null
         const draw = () => { queued = false; if (cv.isConnected) hooks.portrait?.(yaw, cv) }
         const later = () => { if (queued) return; queued = true; requestAnimationFrame(() => window.setTimeout(draw, 0)) }
+        if (__STUDIO_TITLE__) {
+          const dial = document.createElement('div')
+          dial.className = 'studio-character-turn'
+          dial.setAttribute('role', 'group')
+          dial.setAttribute('aria-label', 'Rotate avatar preview')
+          for (const [label, mark, turn] of [['Turn left', '↶', -Math.PI / 6], ['Face front', '○', 0], ['Turn right', '↷', Math.PI / 6]] as const) {
+            const key = button(mark, 'ghost', () => { yaw = turn ? yaw + turn : 0; later() })
+            key.setAttribute('aria-label', label)
+            key.title = label
+            dial.append(key)
+          }
+          fit.append(dial)
+        }
         redrawOutfit = later
         later()
         // Rendering immediately helps with geometric edits; async texture/figure changes send a

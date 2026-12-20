@@ -1,0 +1,97 @@
+/* Studio-only dressing room around the real rotating 3D avatar. */
+html body #sheet .studio-character-gallery {
+  min-width: 0;
+  border: 1px solid #d4b475;
+  border-radius: 22px;
+  padding: clamp(10px, 3vw, 19px);
+  background: linear-gradient(145deg,#315e4b,#0a2c21 63%,#072119);
+  box-shadow: inset 0 1px 0 #f8f4e86e, 0 4px #071e16, 0 12px 25px #0a2c2138;
+  color: #f8f4e8;
+}
+html body #sheet .studio-character-gallery .bt-caption {
+  color: #f8f4e8;
+  font-weight: 760;
+  text-align: center;
+}
+html body #sheet .studio-character-gallery .outfit-stage {
+  width: min(100%, 260px);
+  padding: 5px;
+  border-radius: 90px 90px 16px 16px;
+  border: 1px solid #e5c58c;
+  background: linear-gradient(143deg,#fff0cb,#ad884d 62%,#e9c98e);
+  box-sizing: border-box;
+}
+html body #sheet .studio-character-gallery canvas.outfit-preview {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 5;
+  border-radius: 86px 86px 12px 12px;
+  background:
+    radial-gradient(ellipse 38% 5% at 50% 92%,#6148286b,transparent 100%),
+    radial-gradient(ellipse at 39% 31%,#f8f4e8 0%,#ead6ac 70%,#a88249 100%);
+}
+html body #sheet .studio-character-gallery .outfit-hint { color: #f8f4e8; }
+.studio-character-turn {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 5px;
+  width: min(100%, 310px);
+  margin: 8px auto;
+}
+html body #sheet .studio-character-gallery .studio-character-turn button {
+  min-height: 44px;
+  min-width: 0;
+  padding: 4px;
+  white-space: normal;
+  background: linear-gradient(#386e58,#0a2c21)!important;
+  color: #f8f4e8!important;
+  -webkit-text-fill-color: #f8f4e8!important;
+  border: 1px solid #d4b475!important;
+}
+.studio-character-turn button:focus-visible { outline: 2px solid #00e676; outline-offset: 2px; }
+@layer wardrobe-wallet {
+  html body #sheet .bt-fit.studio-character-gallery:has(.outfit-stage) {
+    display: grid;
+    grid-template-columns: clamp(89px, 25vw, 112px) minmax(0,1fr);
+    grid-template-areas: "portrait look" "portrait hint" "portrait turn" "portrait bodies";
+    gap: 6px 10px;
+    align-content: center;
+  }
+  html body #sheet .studio-character-gallery .bt-caption {
+    grid-area: look;
+    color: #f8f4e8!important;
+    text-align: start;
+  }
+  html body #sheet .studio-character-gallery .outfit-stage { grid-area: portrait; }
+  html body #sheet .studio-character-gallery canvas.outfit-preview { border-radius: 86px 86px 12px 12px!important; }
+  html body #sheet .studio-character-gallery .outfit-hint {
+    grid-area: hint;
+    color: #e4d2a9!important;
+    width: auto;
+  }
+  html body #sheet .studio-character-gallery .studio-character-turn { grid-area: turn; margin: 0; }
+  html body #sheet .studio-character-gallery .studio-character-turn button {
+    font-size: 18px!important;
+    line-height: 1;
+    font-weight: 750;
+    color: #f8f4e8!important;
+    -webkit-text-fill-color: #f8f4e8!important;
+    border: 1px solid #d4b475!important;
+    background: linear-gradient(#386e58,#0a2c21)!important;
+  }
+  html body #sheet .studio-character-gallery .tabs {
+    grid-area: bodies;
+    overflow-wrap: anywhere;
+  }
+  html body #sheet .studio-character-gallery .tabs button {
+    white-space: normal!important;
+    font-size: clamp(11px,3.1vw,13px)!important;
+  }
+  @media (min-width: 900px) and (orientation:landscape) {
+    html body #sheet .bt-fit.studio-character-gallery:has(.outfit-stage) {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "look" "portrait" "hint" "turn" "bodies";
+    }
+    html body #sheet .studio-character-gallery .bt-caption { text-align: center; }
+  }
+}

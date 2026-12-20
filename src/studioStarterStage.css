@@ -1,0 +1,71 @@
+/* The first three lessons share the Campus material palette, not new video or quiz logic. */
+.gd-studio-starter {
+  --gd-scene-emerald: #0a2c21;
+  --gd-scene-ivory: #f8f4e8;
+  --gd-scene-gold: #d4b475;
+  --gd-scene-accent: #00e676;
+}
+.gd-studio-starter .st-mentor-video-stage,
+.gd-studio-starter .st-art {
+  border: 1px solid var(--gd-scene-gold);
+  border-radius: 20px;
+  background:
+    linear-gradient(110deg,#e9c78628,transparent 42%),
+    radial-gradient(ellipse at 30% 0%,#35594a,var(--gd-scene-emerald) 70%,#041b13);
+  box-shadow: inset 0 1px #f8f4e85e, 0 3px #a27e48, 0 10px 24px #0a2c2133;
+}
+.gd-studio-starter .st-mentor-video-stage { overflow: hidden; }
+.gd-studio-starter .st-mentor-video-actions .st-go {
+  color: var(--gd-scene-ivory)!important;
+  -webkit-text-fill-color: var(--gd-scene-ivory)!important;
+  background: linear-gradient(160deg,#326b55,var(--gd-scene-emerald) 65%)!important;
+  border: 1px solid var(--gd-scene-gold)!important;
+  box-shadow: inset 0 1px #f8f4e859, 0 3px #173328!important;
+}
+.gd-studio-starter .st-mentor-video-actions .st-go:focus-visible {
+  outline: 2px solid var(--gd-scene-accent);
+  outline-offset: 2px;
+}
+/* Reading preference here doesn't recolor the city's exploration HUD. */
+.studio.gd-studio-starter[data-study-theme="light"],
+.sheet-card:has(.studio.gd-studio-starter[data-study-theme="light"]) {
+  --study-page: #f8f4e8;
+  --study-ink: #172d24;
+  --study-muted: #485b51;
+  --study-rule: #cfc1a6;
+  --study-tint: #ede9da;
+  --study-lift: #e4e9db;
+  --study-green: #135a41;
+  --study-gold: #77511a;
+  --study-action: #135a41;
+  --study-on-action: #f8f4e8;
+  --study-track: #a4ad9d;
+}
+.studio.gd-studio-starter[data-study-theme="dark"],
+.sheet-card:has(.studio.gd-studio-starter[data-study-theme="dark"]) {
+  --study-page: #101814;
+  --study-ink: #f4efe3;
+  --study-muted: #bec8be;
+  --study-rule: #36473e;
+  --study-tint: #1a2922;
+  --study-lift: #25392f;
+  --study-green: #a9d3bb;
+  --study-gold: #e3bd78;
+  --study-action: #afd4bc;
+  --study-on-action: #0b2b20;
+  --study-track: #495d52;
+}
+.gd-studio-starter .studio-scene-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  grid-column: 3;
+  justify-self: end;
+}
+.gd-studio-starter .st-nav .studio-scene-theme {
+  min-height: 44px;
+  padding-inline: 8px;
+  color: var(--st-copy);
+  font-size: 11px;
+  font-weight: 720;
+}

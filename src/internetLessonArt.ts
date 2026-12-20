@@ -34,7 +34,7 @@ export function internetCue(index: number, position: number): Cue {
 }
 const c={ink:'#09201f',paper:'#153834',linen:'#f8f3e4',mint:'#83efbf',teal:'#1d4942',muted:'#c3d9ce',gold:'#f0ca87',line:'#4d7367'} as const
 type Pen=ReturnType<typeof artboard>
-function artboard(g:CanvasRenderingContext2D){
+function artboard(g:CanvasRenderingContext2D,studio=false){
  const panel=(x:number,y:number,w:number,h:number,r:number,fill:string,stroke?:string)=>{
   g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=fill;g.fill()
   if(stroke){g.strokeStyle=stroke;g.lineWidth=2;g.stroke()}
@@ -52,8 +52,14 @@ function artboard(g:CanvasRenderingContext2D){
  const start=(kicker:string)=>{
   g.save()
   const bg=g.createLinearGradient(28,18,690,560)
-  bg.addColorStop(0,'#153f39');bg.addColorStop(1,'#081c1d')
+  if(studio){bg.addColorStop(0,'#516f51');bg.addColorStop(.48,'#174634');bg.addColorStop(1,'#0a2c21')}
+  else {bg.addColorStop(0,'#153f39');bg.addColorStop(1,'#081c1d')}
   g.fillStyle=bg;g.fillRect(0,0,720,540)
+  if(studio){
+   g.strokeStyle='#d4b47542';g.lineWidth=1
+   for(let x=24;x<720;x+=112){g.beginPath();g.moveTo(x,400);g.lineTo(x,176);g.arc(x+55,176,55,Math.PI,2*Math.PI);g.lineTo(x+110,400);g.stroke()}
+   g.strokeStyle='#d4b47580';g.strokeRect(12,12,696,516)
+  }
   g.strokeStyle='#d3e8d818';g.lineWidth=1
   for(let x=36;x<720;x+=36)for(let y=88;y<375;y+=36)g.strokeRect(x,y,2,2)
   panel(40,32,640,56,16,c.ink,c.line)
@@ -152,8 +158,8 @@ function budget(p:Pen,focus:Focus){
   text(tag,x+18,y+69,26,active?c.mint:c.linen,257)
  }
 }
-export function drawInternetLesson(g:CanvasRenderingContext2D,index:number,position:number,motion=true):void{
- const cue=internetCue(index,position),p=artboard(g)
+export function drawInternetLesson(g:CanvasRenderingContext2D,index:number,position:number,motion=true,studio=false):void{
+ const cue=internetCue(index,position),p=artboard(g,studio)
  p.start('CLIP 0'+(index+1))
  const elapsed=Number.isFinite(position)?Math.max(0,position-cue.at):0
  const progress=motion?Math.min(1,elapsed/(cue.focus==='reply'?1.52:1.24)):.62
@@ -167,8 +173,8 @@ export function drawInternetLesson(g:CanvasRenderingContext2D,index:number,posit
 
 
 /** A neutral transition card, not a frozen hint from the question's answer clip. */
-export function drawInternetDecision(g:CanvasRenderingContext2D,number:number,total:number):void{
- const p=artboard(g)
+export function drawInternetDecision(g:CanvasRenderingContext2D,number:number,total:number,studio=false):void{
+ const p=artboard(g,studio)
  p.start('PRACTICE')
  p.panel(99,138,522,218,27,c.ink,c.line)
  p.dot(185,247,45,c.teal)

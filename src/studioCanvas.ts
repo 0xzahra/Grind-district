@@ -7,11 +7,11 @@ const palette = [
  ['#11241f','#226557','#9cf687','#ffda87'],
 ] as const
 const ease = (x:number)=>1-Math.pow(1-Math.min(1,Math.max(0,x)),3)
-export function illustrate(g:G,beat:Beat,seconds:number,index:number) {
+export function illustrate(g:G,beat:Beat,seconds:number,index:number,studio=false) {
  const {scene,labels}=beat
  const [a,b,c]=labels.split('|') as [string,string,string]
  const seed=Array.from(beat.text.slice(0,40)).reduce((v,x)=>v+x.charCodeAt(0),index)
- const [ink,sky,mint,gold]=palette[seed%palette.length]!
+ const [ink,sky,mint,gold]=studio ? ['#0a2c21','#4c785e','#00e676','#f0cd8b'] : palette[seed%palette.length]!
  const white='#fff9ec',dark='#101b2b'
  const p=seconds%6/6, wave=Math.sin(p*Math.PI*2), turn=Math.floor(p*3)
  const box=(x:number,y:number,w:number,h:number,r:number,col:string)=>{g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=col;g.fill()}
@@ -39,6 +39,15 @@ export function illustrate(g:G,beat:Beat,seconds:number,index:number) {
  g.save()
  const grad=g.createRadialGradient(365+wave*38,202,6,360,255,430);grad.addColorStop(0,sky);grad.addColorStop(1,ink)
  g.fillStyle=grad;g.fillRect(0,0,720,540)
+ if(studio){
+  for(let i=0;i<6;i++){
+   const x=10+i*118
+   g.beginPath();g.moveTo(x,396);g.lineTo(x,184);g.arc(x+54,184,54,Math.PI,2*Math.PI);g.lineTo(x+108,396)
+   g.strokeStyle='#d4b47568';g.lineWidth=2;g.stroke()
+   line(x,184,x,388,'#f8f4e833',3)
+  }
+  line(18,14,702,14,'#d4b475ad',2)
+ }
  for(let i=0;i<19;i++){
   const x=i*43-34+wave*6,y=318-(i*71+seed)%91
   box(x,y,42,392-y,2,'#04102433')
