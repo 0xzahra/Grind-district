@@ -181,3 +181,18 @@ html body #sheet .profile-folio .ps-snapshot-hero .ps-meter > i { background: va
 .profile-folio .profile-web3-card-group > .profile-snapshot-summary { color: var(--folio-green); }
 .profile-folio .profile-web3-card-group > div { display: grid; gap: 7px; padding: 0 6px 6px; }
 .profile-folio .profile-web3-card-group:not([open]) > div { display: none; }
+
+/* Compact reading lines, with full explanations inside each disclosure. */
+.profile-folio .cal-card{--snapshot-rule:var(--folio-rule,#a6b7ac);--snapshot-ink:var(--folio-ink,#15372a);--snapshot-muted:var(--folio-muted,#475c51);--snapshot-fill:var(--folio-page,#f4efe4);--snapshot-accent:var(--folio-green,#0e503b)}
+html body #sheet .profile-folio .persona .ps-list{display:grid;gap:4px;margin:0}
+html body #sheet .profile-folio .persona .ps-fit{padding:0;margin:0;border-radius:8px;box-shadow:none}
+html body #sheet .profile-folio .persona .ps-fit summary{gap:3px 8px;min-height:44px;padding:5px 8px;align-content:center;line-height:1.2;color:var(--snapshot-ink)}
+html body #sheet .profile-folio .persona .ps-fit .ps-bar{height:3px}
+html body #sheet .profile-folio .persona .ps-conf{font-size:.72rem}
+html body #sheet .profile-folio .persona .kicker{margin:6px 0 1px;font-size:.78rem!important}
+html body #sheet .profile-folio .persona .ps-small{margin:4px 0;font-size:.82rem;line-height:1.35}
+html body #sheet .profile-folio .cal-bday{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,.7fr) minmax(0,1fr);gap:5px}
+html body #sheet .profile-folio .cal-bday :is(select,button){margin:0!important;min-width:0!important;min-height:44px;padding-inline:6px!important;font-size:clamp(.73rem,3.25vw,.95rem)}
+html body #sheet .profile-folio .cal-count{margin:6px 0;font-size:.84rem}
+.profile-folio .cal-sign{margin-top:6px}
+.profile-folio .cal-sign .cal-zodiac{margin:0;border:0}

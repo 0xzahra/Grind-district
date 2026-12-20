@@ -203,3 +203,18 @@
   #cc-picks .fy-context summary { color:var(--city-accent)!important }
   @media(max-width:355px) { #nav .cc-grid #cc-picks { padding-inline:9px!important } }
 }
+
+@media(max-width:560px){
+  #nav.cc .cc-grid #cc-needs{padding:4px 6px!important;gap:4px!important}
+  #nav.cc .cc-grid #cc-needs .nd-head{gap:6px;min-height:0}
+  #nav.cc .cc-grid #cc-needs .nd-head small{font-size:.69rem!important}
+  #nav.cc .cc-grid #cc-needs .nd-bars{gap:5px 10px!important}
+  #nav.cc .cc-grid #cc-needs .nd-row{gap:1px 4px!important}
+  #nav.cc .cc-grid #cc-needs .nd-track{height:3px!important}
+  #nav.cc .cc-grid #cc-picks .fy-head{min-height:32px;gap:4px}
+  #nav.cc .cc-grid #cc-picks .fy-go,#nav.cc .cc-grid #cc-featured{min-height:44px!important;padding-block:3px!important}
+  #nav.cc .cc-grid #cc-picks .fy-title{font-size:1rem!important;line-height:1.2!important}
+  #nav.cc .cc-grid #cc-playground{padding-block:4px!important;min-height:46px!important}
+  #nav.cc .cc-grid :is(.cc-item,.cc-btn){min-height:44px!important}
+  #nav.cc .cc-grid .cc-cat{margin-block:5px 0!important}
+}

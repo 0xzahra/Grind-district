@@ -1,0 +1,8 @@
+/* Legible, equal-sized desk launchers. YTD lives in Chart Lab's timeframe picker. */
+html body #sheet .xch .xch-lab-tools>button.gm-key{
+  border:1px solid #1b644a!important;border-radius:10px!important;
+  background:#164a37!important;color:#f5fff8!important;-webkit-text-fill-color:#f5fff8!important;
+  box-shadow:none!important;text-shadow:none!important;font-weight:740;line-height:1.2;min-height:44px!important;
+}
+html body #sheet .xch .xch-lab-tools>button.gm-key:focus-visible{outline:3px solid #169c64!important;outline-offset:2px}
+html body #sheet .xch .xch-lab-tools>button.gm-key:hover{background:#1a6145!important}

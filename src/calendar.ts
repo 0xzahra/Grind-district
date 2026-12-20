@@ -161,10 +161,10 @@ export function celebrateToday(toast: (m: string) => void, note?: (title: string
   const once = (k: string) => { const key = `${slotKey()}.cal.${k}`; if (read(key) === today()) return false; write(key, today()); return true }
   if (matchesBirthday(b, now) && once('bday')) {
     confetti(['🎂', '🎉', '🎈'])
-    toast(`${t('Happy birthday')}, ${name}! 🎂 Your birthday cake is in Profile → My card.`)
+    toast(`${t('Happy birthday')}, ${name}! 🎂 Your cake is in Profile → Birthday & calendar.`)
     const giftKey = `${slotKey()}.cal.gift`
     if (read(giftKey) !== String(now.getFullYear())) { write(giftKey, String(now.getFullYear())); earnCash(25, 'Birthday gift', 'A gift from the city on your birthday (once a year).') }
-    note?.('Happy birthday! 🎂', `Have a great day, ${name}. Your $25 in-game birthday gift is in your balance. Open Profile → My card for your cake and card.`, `bday:${now.getFullYear()}`)
+    note?.('Happy birthday! 🎂', `Have a great day, ${name}. Your $25 in-game birthday gift is in your balance. Open Profile → Birthday & calendar for your cake and card.`, `bday:${now.getFullYear()}`)
   } else if (b) {
     const tmr = new Date(now); tmr.setDate(now.getDate() + 1)
     if (matchesBirthday(b, tmr) && once('bday-eve')) {
@@ -194,6 +194,11 @@ const WORLD_NOTE: Record<string, string> = {
   'International Youth Day': 'Recognises young people’s role in their communities.',
 }
 export type ProfileCelebration = 'birthday' | 'bitcoin-genesis' | 'ethereum-genesis'
+export function isCelebrationToday(kind: ProfileCelebration, now = new Date()): boolean {
+  if (kind === 'birthday') return isBirthdayToday(now)
+  const [month, day] = kind === 'bitcoin-genesis' ? [1, 3] : [7, 30]
+  return now.getMonth() + 1 === month && now.getDate() === day
+}
 type CalendarOptions = {
   celebration?: (kind: ProfileCelebration) => HTMLElement | null
   birthdayChanged?: () => void
@@ -302,7 +307,9 @@ export function renderCalendar(options: CalendarOptions = {}): HTMLElement {
       }
       const zc = el('div', 'cal-zodiac')
       zc.append(el('span', 'cal-sym', z.sym), (() => { const w = el('div'); w.append(el('strong', '', z.name), el('small', '', z.trait), el('p', 'cal-read', `${t("Today's reading")}: ${readingFor(idx)}`), el('small', 'cal-fun', 'For fun only.')); return w })())
-      box.append(zc)
+      const sign = el('details', 'cal-sign profile-snapshot-more')
+      sign.append(el('summary', 'profile-snapshot-summary', 'Your sign · for fun'), zc)
+      box.append(sign)
     }
     // Prioritise Web3 milestones in the snapshot without removing the other dates.
     const upcomingDates = upcoming(366).filter((event, index, all) => all.findIndex((other) => other.h.name === event.h.name) === index)

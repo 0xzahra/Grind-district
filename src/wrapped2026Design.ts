@@ -1,21 +1,32 @@
 export const WRAPPED_LOGO='/brand/logo-new.webp'
 export const WRAPPED_CITY='/slides/city.jpg'
+export const WRAPPED_ART = {
+ city: WRAPPED_CITY,
+ campus: '/demo/current-lesson.webp',
+ practice: '/demo/current-practice.webp',
+ plaza: '/demo/plaza.webp',
+} as const
+export const WRAPPED_FONT = 'Outfit'
 export const WRAPPED_URL='https://www.grinddistrict.app/'
 export const WRAPPED_DOMAIN='grinddistrict.app'
 export type WrappedFact = Readonly<{label:string;value:string;detail?:string}>
 export type WrappedMoment = Readonly<{when:string;title:string;detail?:string}>
 export type WrappedBook = Readonly<{cutoff:string;coverage:string;facts:readonly WrappedFact[];moments:readonly WrappedMoment[]}>
-export type WrappedScene = Readonly<{key:string;eyebrow:string;title:string;detail:string;facts:readonly WrappedFact[];moments:readonly WrappedMoment[];theme:'cover'|'mint'|'paper'|'night';showYear?:boolean;showCity?:boolean;showAvatar?:boolean}>
+export type WrappedScene = Readonly<{
+ key:string; label:string; title:string; accent:string; detail:string; facts:readonly WrappedFact[]; moments:readonly WrappedMoment[];
+ theme:'forest'|'paper'; art?:keyof typeof WRAPPED_ART; hero?:boolean; showAvatar?:boolean
+}>
+export const wrappedHeadline = (scene: WrappedScene) => scene.title + ' ' + scene.accent
 export function wrappedScenes(book:WrappedBook):WrappedScene[] {
  const s:WrappedScene[]=[
-  {key:'arrival',eyebrow:'GRIND DISTRICT · THE YEARBOOK',title:'Your year in the city',detail:'A look back at the 2026 activity saved in your game.',facts:[],moments:[],theme:'cover',showYear:true,showCity:true,showAvatar:true},
+  {key:'arrival',label:'The yearbook',title:'Your year in',accent:'Grind District.',detail:'The lessons, practice and moments you made your own.',facts:[],moments:[],theme:'forest',art:'city',hero:true,showAvatar:true},
  ]
  const main=book.facts.slice(0,3),next=book.facts.slice(3,6)
- if(main.length)s.push({key:'evidence',eyebrow:'THE RECORD',title:'What you did',detail:'The activity your save actually recorded.',facts:main,moments:[],theme:'mint'})
- if(next.length)s.push({key:'rhythm',eyebrow:'THE RECORD · CONTINUED',title:'More of your year',detail:'One city, different ways to spend your time.',facts:next,moments:[],theme:'night'})
- if(book.moments.length)s.push({key:'memories',eyebrow:'NOTES FROM THE CITY',title:'Moments on record',detail:'A selection from your dated activity.',facts:[],moments:book.moments.slice(0,3),theme:'paper'})
- if(book.moments.length>3)s.push({key:'more-memories',eyebrow:'NOTES FROM THE CITY · CONTINUED',title:'More moments on record',detail:'A selection from your dated activity.',facts:[],moments:book.moments.slice(3,6),theme:'paper'})
- s.push({key:'summary',eyebrow:'GRIND DISTRICT · 2026 WRAPPED',title:'Your year, kept',detail:book.cutoff,facts:main,moments:[],theme:'night',showCity:true,showAvatar:true})
+ if(main.length)s.push({key:'evidence',label:'City record',title:'Look how far',accent:'you came.',detail:'Your year, measured in the things you did.',facts:main,moments:[],theme:'paper',art:'campus'})
+ if(next.length)s.push({key:'rhythm',label:'City record, continued',title:'You made the city',accent:'your own.',detail:'A few more ways you spent your time.',facts:next,moments:[],theme:'forest',art:'practice'})
+ if(book.moments.length)s.push({key:'memories',label:'City notebook',title:'The moments',accent:'that stuck.',detail:'A few entries from your dated activity.',facts:[],moments:book.moments.slice(0,3),theme:'paper'})
+ if(book.moments.length>3)s.push({key:'more-memories',label:'City notebook, continued',title:'A few more',accent:'memories.',detail:'More entries from your dated activity.',facts:[],moments:book.moments.slice(3,6),theme:next.length?'forest':'paper'})
+ s.push({key:'summary',label:'2026 Wrapped',title:'One year.',accent:'Your city.',detail:book.cutoff,facts:main,moments:[],theme:'forest',art:'plaza',showAvatar:true})
  return s
 }
 export function wrappedPortraitSource(src?:string):string|undefined {
@@ -28,8 +39,6 @@ export function wrappedPortraitSource(src?:string):string|undefined {
  return undefined
 }
 export const wrappedColors = {
- cover:{base:'#0a201b',shade:'#214633',ink:'#fff4d9',dim:'#cbd9c8',accent:'#47f59e',edge:'#b9ba71'},
- mint:{base:'#112d24',shade:'#1c5637',ink:'#f3fff3',dim:'#d1f0da',accent:'#7bf5ad',edge:'#64c783'},
- paper:{base:'#f0ebd9',shade:'#e7d6aa',ink:'#193027',dim:'#374f43',accent:'#0b6847',edge:'#806c44'},
- night:{base:'#0e2025',shade:'#143f41',ink:'#f5f4df',dim:'#d3e4d9',accent:'#8ce6c8',edge:'#688a79'},
+ forest:{base:'#082a21',ink:'#f5f7e9',dim:'#d0e0d7',accent:'#06ed79',edge:'#86a99a'},
+ paper:{base:'#f1f2e6',ink:'#082a21',dim:'#325247',accent:'#096943',edge:'#65917e'},
 } as const

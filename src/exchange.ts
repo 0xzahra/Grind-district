@@ -1,3 +1,4 @@
+import './tradeActionKeys.css'
 import { LIFE } from './lifeLessons.ts'
 import { sideLessonKey, lessonRoutes, type Desk } from './lessonLinks.ts'
 import { createZahraGuide } from './zahraGuide.ts'
@@ -1124,7 +1125,7 @@ export function renderExchange(desk: 'unit' | 'meme', hooks: { finish: (message:
     p2pOrder = null; result.textContent = ''; show()
   }, 'groups')
   const labTools = h('div', 'xch-lab-tools')
-  const makeLabKey = (label: string, ytd = false) => {
+  const makeLabKey = (label: string) => {
     const b = h('button', 'gm-key gm-ghost', label)
     b.type = 'button'; b.setAttribute('aria-haspopup','dialog')
     b.onclick = async () => {
@@ -1134,7 +1135,7 @@ export function renderExchange(desk: 'unit' | 'meme', hooks: { finish: (message:
         const { openChartLab } = await import('./chartLab.ts')
         if (b.isConnected) {
           b.focus({preventScroll:true})
-          openChartLab(undefined, ytd ? {period:'YTD'} : undefined)
+          openChartLab()
         }
       } catch { hooks.finish('Chart Lab could not open. Try again in a moment.') }
       finally { labTools.removeAttribute('aria-busy') }
@@ -1152,7 +1153,7 @@ export function renderExchange(desk: 'unit' | 'meme', hooks: { finish: (message:
     }catch{hooks.finish('Order book practice could not open. Try again in a moment.')}
     finally{orderBookKey.removeAttribute('aria-busy')}
   }
-  labTools.append(h('small', '', 'Practice markets · synthetic data'), makeLabKey('Chart Lab'), makeLabKey('YTD practice', true),orderBookKey)
+  labTools.append(h('small', '', 'Practice markets · synthetic data'), makeLabKey('Chart Lab'), orderBookKey)
   const notice = h('div', 'xch-paper-notice')
   notice.append(h('span', '', 'Practice only · Play money'))
   root.append(notice, groupRow, marketsRow, chainsRow, labTools, guide.el, related, body)

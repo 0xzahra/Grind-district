@@ -4,6 +4,7 @@ import './profileFolio.css'
 const paths = {
   cv: 'M6 2h8l4 4v16H6z M14 2v5h4 M9 11h6m-6 4h6m-6 4h4',
   persona: 'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 6 0 0 1 16 0',
+  birthday: 'M4 7h16v14H4z M4 11h16 M8 3v6m8-6v6 M9 16h6 M12 14v4',
   activity: 'M3 20v-6m5 6V9m5 11V5m5 15V2',
   daybook: 'M5 3h14v18H5z M3 7h4m-4 5h4m-4 5h4m3-9h6m-6 4h6m-6 4h4',
   books: 'M2 5c4-2 7-2 10 1 3-3 6-3 10-1v15c-4-2-7-2-10 0-3-2-6-2-10 0z M12 6v14',

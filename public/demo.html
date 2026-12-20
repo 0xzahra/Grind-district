@@ -24,8 +24,8 @@
 <meta name="twitter:image:alt" content="Grind District logo above the 3D plaza. Explore the city. Learn Web3 by doing. Free to play. No wallet needed." />
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="stylesheet" href="/brand/action.css">
-<link rel="stylesheet" href="/demo/city-tour.css?replay=3">
-<script src="/demo/city-tour.js?replay=3" defer></script>
+<link rel="stylesheet" href="/demo/city-tour.css?replay=4">
+<script src="/demo/city-tour.js?replay=4" defer></script>
 </head>
 <body>
 <header>
@@ -42,6 +42,26 @@
       <div class="desktop-chrome" aria-hidden="true"><span>Grind District</span><span>Desktop replay</span></div>
       <div class="phone" id="phone">
         <img src="/demo/replay-enter.webp" alt="Aerial view of Campus and the Enter the City button." width="585" height="1266" fetchpriority="high" id="screen" draggable="false">
+        <div class="mentor-preview" id="mentor-preview" hidden>
+          <div class="mentor-preview-copy" aria-hidden="true"><strong>Meet Zahra.</strong><span>Your Campus mentor</span></div>
+          <video id="mentor-film" controls playsinline preload="none" poster="/demo/mentor-preview.webp" aria-label="Zahra teaches what the internet is, a ten-second Campus preview">
+            <track kind="captions" srclang="en" label="English" src="/demo/campus-mentor-intro.en.vtt">
+          </video>
+          <a id="mentor-fallback" href="/demo/campus-mentor-intro.mp4" hidden>Open the mentor video</a>
+        </div>
+        <section class="demo-chart" id="chart-preview" aria-label="Chart Lab practice preview" hidden>
+          <div class="demo-chart-head"><strong>Chart Lab</strong><span>Practice only</span></div>
+          <p class="demo-chart-meta">BTC / USD <span>15m · Simulated data</span></p>
+          <div class="demo-chart-plot"><svg id="demo-candles" viewBox="0 0 404 224" preserveAspectRatio="none" role="img" aria-label="Simulated price candlesticks with pattern markers"></svg></div>
+          <p class="demo-chart-readout" id="demo-candle-name">Tap a candle to inspect it.</p>
+          <div class="demo-chart-actions">
+            <button type="button" id="demo-replay-start">Start Bar Replay</button>
+            <button type="button" id="demo-replay-play" hidden>Play</button>
+            <button type="button" id="demo-replay-step" hidden>+1 bar</button>
+            <button type="button" id="demo-replay-full" hidden>Full chart</button>
+          </div>
+          <div class="demo-chart-status" id="demo-replay-status" aria-live="polite"></div>
+        </section>
         <span hidden id="stamp">Example only</span>
         <button hidden id="spot" type="button"><span></span></button>
         <p hidden id="missing">This screen didn’t load. Tap Next to continue or Back to retry.</p>

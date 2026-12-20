@@ -294,6 +294,22 @@ export async function startFlat(onReady: () => void): Promise<void> {
     paintStatus()
   }
   on('#cc-career', () => openCareer())
+  on('#cc-memes', () => {
+    if (!ccSheet || !sheetTitle || !sheetBody) return
+    document.body.classList.remove('rail-shut')
+    sheetTitle.textContent = 'Memes'
+    sheetTitle.tabIndex = -1
+    sheetBody.textContent = 'Opening meme history…'
+    sheetBody.scrollTop = 0
+    ccSheet.hidden = false
+    document.body.classList.add('cc-sheet-on')
+    sheetTitle.focus({preventScroll:true})
+    void import('./memeHistory.ts').then(({memeHistoryLibrary}) => {
+      if (!ccSheet.hidden && sheetTitle.textContent === 'Memes') sheetBody.replaceChildren(memeHistoryLibrary())
+    }).catch(() => {
+      if (!ccSheet.hidden && sheetTitle.textContent === 'Memes') sheetBody.textContent = 'Could not open meme history. Go back and try again.'
+    })
+  })
   function closeCareer(): void {
     if (!ccSheet || !sheetBody) return
     ccSheet.hidden = true

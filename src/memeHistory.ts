@@ -1,4 +1,4 @@
-import { memeHistoryCaption, memeHistoryFor } from './memeHistoryData.ts'
+import { memeHistoryCaption, memeHistoryFor, memeHistories } from './memeHistoryData.ts'
 import './memeHistory.css'
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') => {
@@ -56,4 +56,24 @@ export function memeHistoryPanel(id: string): HTMLElement | undefined {
   share.onclick = () => { void run(share, false) }; save.onclick = () => { void run(save, true) }
   actions.append(share, save); body.append(actions, status); panel.append(title, body)
   return panel
+}
+
+/** Direct library entry from Control Centre; uses the same educational cards as Spot. */
+export function memeHistoryLibrary(): HTMLElement {
+  const node = el('section', 'mh-library')
+  node.append(el('p', 'mh-intro', 'The joke came first. Explore the internet originals, how the coins followed, and the collectibles they inspired.'))
+  for (const story of memeHistories) {
+    const panel = memeHistoryPanel(story.id)
+    if (!panel) continue
+    const title = panel.querySelector('.mh-trigger span')
+    if (title) title.textContent = story.name
+    const source = story.sources.find(({ url }) => new URL(url).hostname === 'knowyourmeme.com')
+    if (source) {
+      const link = el('a', 'mh-kym', 'Read the original meme story ↗')
+      link.href = source.url; link.target = '_blank'; link.rel = 'noopener noreferrer'
+      panel.querySelector('.mh-era')?.append(link)
+    }
+    node.append(panel)
+  }
+  return node
 }

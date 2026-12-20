@@ -202,3 +202,35 @@ footer { padding-top:14px; border-top:1px solid var(--line) }
 @media(min-width:820px) and (max-width:980px) {
   [data-layout=desktop] .copy :is(.btn,nav a) { padding-inline:11px }
 }
+
+/* Actual Campus footage, never cropped and never autoplayed with sound. */
+.phone[data-view=mentor]{background:#082a21}
+.mentor-preview{position:absolute;inset:0;display:grid;place-items:center;isolation:isolate}
+.mentor-preview video{width:100%;height:100%;min-width:0;min-height:0;object-fit:contain}
+.mentor-preview-copy{display:none}
+#mentor-fallback{position:absolute;inset:auto 6% 12%;background:#0a2b21;color:#fff;padding:.6rem;border-radius:6px;text-align:center;text-decoration:underline}
+@media(min-width:820px){
+ .replay[data-layout=desktop] .mentor-preview{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:0 4%;background:#082a21}
+ .mentor-preview-copy{display:grid;align-content:center;gap:.6rem;max-width:11ch;color:#f5f7ec;font-size:clamp(1.2rem,3vw,2.8rem);line-height:1}
+ .mentor-preview-copy span{font-size:.47em;color:#9cebbd;line-height:1.23}
+}
+
+/* One short hands-on Chart Lab step; the full game is a separate link. */
+.demo-chart{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;overflow:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;background:#f5f7f2;color:#102720;padding:clamp(7px,2.5%,20px);gap:4px;font-size:clamp(10px,1.6vw,14px)}
+.demo-chart-head,.demo-chart-meta{display:flex;justify-content:space-between;align-items:baseline;gap:5px;margin:0}
+.demo-chart-head strong{font-size:clamp(1rem,2.3vw,1.55rem);line-height:1}
+.demo-chart-head span,.demo-chart-meta span{color:#375b4b;font-size:.85em;text-align:right}
+.demo-chart-meta{font-weight:730}
+.demo-chart-plot{width:100%;min-height:82px;max-height:60%;aspect-ratio:404/224;border:1px solid #c3d3ca;background:#fff;overflow:hidden;border-radius:8px}
+.demo-chart-plot svg{display:block;width:100%;height:100%}
+.demo-chart-plot [data-candle]{cursor:crosshair}
+.demo-chart-readout,.demo-chart-status{margin:0;min-height:1.2em;line-height:1.22;color:#375b4b}
+.demo-chart-actions{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.demo-chart-actions button{flex:1 0 auto;min-height:44px;padding:.23rem .35rem;border:1px solid #759e8d;background:#edf4ed;color:#102720;border-radius:8px;font-size:1em;font-weight:770;white-space:nowrap}
+.demo-chart-actions button:first-child,.demo-chart-actions #demo-replay-step{background:#06ed79;border-color:#087445}
+.demo-chart-actions button:disabled{background:#e2e9e2}
+@media(max-width:819px){
+  .demo-chart{gap:9px}
+  .demo-chart-plot{aspect-ratio:auto;height:47%;min-height:85px}
+  .demo-chart-actions button{white-space:normal}
+}

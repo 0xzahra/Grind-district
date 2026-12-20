@@ -66,7 +66,7 @@ import type { Extras, HumanModel, Look } from './humans.ts'
 import { HOUSES, type HouseId } from './houses.ts'
 import { languagePicker, t } from './i18n.ts'
 import { mountDeviceLaunchers } from './deviceLauncher.ts'
-import { isBirthdayToday, renderCalendar, type ProfileCelebration } from './calendar.ts'
+import { isCelebrationToday, renderCalendar, type ProfileCelebration } from './calendar.ts'
 import { celebrationCardNodes } from './celebrationCard.ts'
 import { prayerNodes } from './prayer.ts'
 import { speak, stopSpeaking } from './speech.ts'
@@ -662,46 +662,23 @@ export function mountUi(
     })
     if (!cardOwner) { openDayCard.disabled = true; cardStatus.textContent = 'Open your own profile to preview your card.' }
     cards.append(para('Your avatar and today’s activity in one picture. Private unless you share.', 'muted'), openDayCard, cardStatus)
-    // Celebration cards are a sibling of Daybook, so replacing the Daybook preview never replaces them.
-    const birthdayCards = document.createElement('div'); birthdayCards.className = 'profile-birthday-card'
     const makeCelebration = (kind: ProfileCelebration): HTMLElement | null => {
-      const allowed = () => own() && (kind !== 'birthday' || isBirthdayToday())
+      const allowed = () => own() && isCelebrationToday(kind)
       if (!allowed()) return null
       const capture = () => allowed() && cityJournalOwner === currentJournalPlayer() ? hooks.portrait?.(0, undefined, true) ?? null : null
       return celebrationCardNodes({ button }, capture, toast, allowed, kind).box
     }
-    const refreshBirthdayCard = () => {
-      const card = makeCelebration('birthday')
-      birthdayCards.replaceChildren(...(card ? [card] : []))
-      birthdayCards.hidden = !card
-    }
-    refreshBirthdayCard()
-    const web3Cards = document.createElement('details'); web3Cards.className = 'profile-web3-card-group'
-    web3Cards.hidden = !cardOwner
-    const web3CardsSummary = document.createElement('summary')
-    web3CardsSummary.className = 'profile-snapshot-summary'; web3CardsSummary.textContent = 'Web3 milestone cards'
-    const web3CardsBody = document.createElement('div')
-    web3Cards.append(web3CardsSummary, web3CardsBody)
-    web3Cards.addEventListener('toggle', () => {
-      if (!web3Cards.open || !own() || web3CardsBody.childElementCount) return
-      for (const kind of ['bitcoin-genesis', 'ethereum-genesis'] as const) {
-        const card = makeCelebration(kind)
-        if (card) web3CardsBody.append(card)
-      }
-    })
-    // Your Web3 persona with your birthday beside it: traits, best-fit roles and niche read from how you play
-    // (persona.ts), then the birthday, the calendar and, just for fun, your star sign's reading.
     let persona: HTMLElement
     try { persona = personaNodes({ para, button }, (m) => toast(m)) } catch { persona = document.createElement('div') }
     persona.querySelector(':scope > h3')?.remove(); persona.classList.remove('glass')
-    const cal = renderCalendar({ celebration: makeCelebration, birthdayChanged: refreshBirthdayCard }); cal.classList.remove('glass'); cal.querySelector(':scope > h3')?.remove()
+    const cal = renderCalendar({ celebration: makeCelebration }); cal.classList.remove('glass'); cal.querySelector(':scope > h3')?.remove()
     // Today and your status in one place: balance, streak and quests, the unlocks, the rank ladder and your staff.
     const lux = renderLuxury(); lux.querySelector(':scope > h3')?.remove(); lux.classList.remove('glass')
     const rankBox = document.createElement('div'); rankBox.className = 'prof-ranks'
     hooks.ranks?.(rankBox)
     const staffKey = button('Staff at home', 'ghost', () => { void import('./staff.ts').then((m) => m.openStaffDesk()) })
     const top = document.createElement('div'); top.className = 'folio-top'
-    top.append(hero, proof, profileDisclosure('cards', 'My card', false, cards, birthdayCards, web3Cards), acts)
+    top.append(hero, proof, profileDisclosure('cards', 'My card', false, cards), acts)
     const pouch = renderRewardWallet()
     pouch.querySelector(':scope > h3')?.remove()
     pouch.classList.remove('glass')
@@ -723,7 +700,8 @@ export function mountUi(
     const register = document.createElement('div'); register.className = 'folio-register'
     register.append(
       cvFold,
-      profileDisclosure('persona', 'Persona & birthday', false, persona, sub('Birthday, calendar and your sign (for fun)'), cal),
+      profileDisclosure('persona', 'Persona', false, persona),
+      profileDisclosure('birthday', 'Birthday & calendar', false, cal),
       profileDisclosure('activity', 'Activity & rank', false, renderToday(save), sub('Status and unlocks'), lux, sub('Ranks'), rankBox, staffKey),
       profileDisclosure('books', 'Books', false, renderBooks()),
       daybook,

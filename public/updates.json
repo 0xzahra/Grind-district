@@ -1697,8 +1697,8 @@
       "id": "u1220-meme-history",
       "date": "2026-12-20",
       "title": "The meme came before the coin",
-      "body": "In Trade → Spot, choose DOGE, SHIB, PEPE, WIF or BONK and open Meme history below the chart. Read the internet origin separately from the token story, then share both on an illustrated card.",
-      "go": "panel:trade",
+      "body": "Open Menu → Memes for DOGE, SHIB, PEPE, WIF and BONK. Compare the original internet meme with the coin story and share an illustrated card.",
+      "go": "tool:memes",
       "push": false
     }
   ]

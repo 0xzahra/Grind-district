@@ -26,11 +26,11 @@ function startReplay(root) {
     ['lesson', [21,686,348,44], 'Zahra', 'Learn it',
       'Start with “What the internet is.” Watch a short clip and put the idea to work in a decision.',
       'The first Campus lesson shows an illustration, captions and a compact playback dock.'],
-    ['mentor', null, '', 'Ask Zahra for a clue',
-      'Tap Zahra’s portrait for help without leaving the lesson. Open Try a skill to compare an everyday example and a technical one.',
-      'Zahra’s lesson guide is open and shows examples for the first internet lesson.'],
+    ['mentor', null, '', 'Watch Zahra teach',
+      'Play a 10-second preview from Campus. Zahra explains what the internet is and what a server does.',
+      'Zahra’s Campus lesson preview.'],
     ['practice', null, '', 'Try it in the Playground',
-      'In Trading & DeFi, open Chart Lab and reveal trades one at a time. The prices are simulated so you can see how a candle forms.',
+      'Spot the hammer and bullish engulfing, then start Bar Replay to reveal the same candles one at a time. This short preview uses simulated prices.',
       'Chart Lab shows a simulated price chart as a candlestick forms.'],
     ['creator', null, '', 'Try making something',
       'In the NFT Creator Launchpad, make a collection and preview an item before a simulated mint. Fees use play money, not a real wallet.',
@@ -49,6 +49,8 @@ function startReplay(root) {
 
   const find = id => root.querySelector('#' + id)
   const phone = find('phone'), screen = find('screen'), spot = find('spot')
+  const preview = find('mentor-preview'), film = find('mentor-film'), fallback = find('mentor-fallback')
+  const lab = mountPreviewChart(find, () => pause())
   const back = find('back'), next = find('next'), auto = find('auto')
   const last = steps.length - 1
   const bars = steps.map(() => find('progress').appendChild(document.createElement('span')))
@@ -73,7 +75,7 @@ function startReplay(root) {
   }
   function schedule() {
     clearTimeout(timer)
-    if (playing && index < last && screen.complete && screen.naturalWidth) {
+    if (playing && index < last && (['mentor','practice'].includes(steps[index][0]) || (screen.complete && screen.naturalWidth))) {
       timer = setTimeout(() => show(index + 1), 7200)
     }
   }
@@ -94,7 +96,15 @@ function startReplay(root) {
     const done = n === last
     if (done) pause()
     const hadFocus = document.activeElement === spot || document.activeElement === auto
-    if (screen.getAttribute('src') !== source(n)) {
+    const mentor = file === 'mentor', chart = file === 'practice'
+    preview.hidden = !mentor
+    lab.show(chart)
+    screen.hidden = mentor || chart
+    if (mentor && !film.hasAttribute('src')) {
+      film.src = film.canPlayType('video/mp4; codecs="avc1.42E01E, mp4a.40.2"') ? '/demo/campus-mentor-intro.mp4' : '/demo/mentor-preview.webm'
+    }
+    if (!mentor && !film.paused) film.pause()
+    if (!mentor && !chart && screen.getAttribute('src') !== source(n)) {
       spot.hidden = true
       find('missing').hidden = true
       screen.src = source(n)
@@ -139,7 +149,9 @@ function startReplay(root) {
     find('missing').hidden = true
     schedule()
   }
-  screen.onerror = () => { pause(); spot.hidden = true; find('missing').hidden = false }
+  screen.onerror = () => { if (['mentor','practice'].includes(steps[index][0])) return; pause(); spot.hidden = true; find('missing').hidden = false }
+  film.addEventListener('play', pause)
+  film.addEventListener('error', () => { fallback.hidden = false })
   for (const chapter of chapters) chapter.addEventListener('click', event => {
     if (event.defaultPrevented || event.button !== 0 || event.altKey || event.shiftKey || event.metaKey || event.ctrlKey) return
     event.preventDefault()
@@ -159,14 +171,14 @@ function startReplay(root) {
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause() })
   addEventListener('hashchange', fromHash)
   addEventListener('keydown', event => {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented) return
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented || event.target.closest?.('video,#chart-preview')) return
     if (event.key === 'ArrowRight') move(1)
     else if (event.key === 'ArrowLeft') move(-1)
-    else if (event.key === ' ' && !event.target.closest('a,button,summary,input,textarea,select')) move(1)
+    else if (event.key === ' ' && !event.target.closest('a,button,video,summary,input,textarea,select')) move(1)
     else return
     event.preventDefault()
   })
-  phone.addEventListener('touchstart', event => {origin = event.touches.length === 1 ? event.touches[0] : null}, {passive:true})
+  phone.addEventListener('touchstart', event => {if (event.target.closest('video,#chart-preview')) return; origin = event.touches.length === 1 ? event.touches[0] : null}, {passive:true})
   phone.addEventListener('touchcancel', () => {origin = null})
   phone.addEventListener('touchend', event => {
     if (!origin) return
@@ -181,4 +193,72 @@ function startReplay(root) {
   wide.addEventListener('change', () => show(index, false))
   fromHash()
   if (screen.complete && !screen.naturalWidth) screen.onerror()
+}
+
+function mountPreviewChart(find, pauseTour) {
+  // A short fixed lesson, not an exchange quote: [open, high, low, close].
+  const candles = [
+    [113,116,109,111],[111,113,106,108],[108,110,104,105],[105,107,100,103],
+    [103,106,96,105],[105,108,102,107],[107,110,104,105],[104,112,103,111],
+    [111,115,109,114],[114,116,110,112],[112,119,111,118],[118,121,115,120],
+    [120,121,116,117],[117,123,116,122],[122,126,120,125],
+  ]
+  const patterns = new Map([[4,'Hammer'],[7,'Bullish engulfing']])
+  const root = find('chart-preview'), svg = find('demo-candles'), label = find('demo-candle-name'), status = find('demo-replay-status')
+  const start = find('demo-replay-start'), play = find('demo-replay-play'), step = find('demo-replay-step'), full = find('demo-replay-full')
+  let n=candles.length, replay=false, ticker=0
+  const x=i=>22+i*23,y=price=>188-(price-95)*4.8
+  const add=(tag,attrs,text='')=>{
+    const e=document.createElementNS('http://www.w3.org/2000/svg',tag)
+    for(const [name,value] of Object.entries(attrs))e.setAttribute(name,String(value))
+    if(text)e.textContent=text
+    svg.append(e);return e
+  }
+  function inspect(i) {
+    pauseTour()
+    const [o,h,l,c]=candles[i]
+    label.textContent=(patterns.get(i)??(c>=o?'Bullish candle':'Bearish candle'))+' · Open '+o+' · Close '+c+' · Range '+l+'–'+h
+  }
+  function draw() {
+    svg.replaceChildren()
+    for(const tick of [100,105,110,115,120,125]){
+      add('line',{x1:8,x2:365,y1:y(tick),y2:y(tick),stroke:'#d7e2db'})
+      add('text',{x:372,y:y(tick)+3,fill:'#486457','font-size':10},String(tick))
+    }
+    for(let i=0;i<n;i++){
+      const [o,h,l,c]=candles[i],mark=patterns.get(i),color=c>=o?'#0b8759':'#b83843'
+      add('line',{x1:x(i),x2:x(i),y1:y(h),y2:y(l),stroke:color,'stroke-width':2})
+      add('rect',{x:x(i)-4.7,y:Math.min(y(o),y(c)),width:9.4,height:Math.max(2,Math.abs(y(o)-y(c))),fill:color,rx:1.5})
+      if(mark){
+        add('circle',{cx:x(i),cy:y(h)-7,r:3.6,fill:'#907126'})
+        const tx=x(i)+(i===4?-21:7),ty=i===4?203:76
+        add('path',{d:'M'+x(i)+' '+(y(h)-11)+' L'+x(i)+' '+(ty+(i===4?-12:6)),stroke:'#907126','stroke-width':1,fill:'none'})
+        add('text',{x:tx,y:ty,fill:'#57401f','font-size':12,'font-weight':750},mark)
+      }
+      const hit=add('rect',{x:x(i)-11,y:12,width:22,height:192,fill:'transparent','data-candle':i})
+      hit.addEventListener('pointerdown',()=>inspect(i))
+    }
+    status.textContent=replay ? n+' of '+candles.length+' bars'+(n===candles.length?' · Replay complete':'') : ''
+    start.hidden=replay;play.hidden=step.hidden=full.hidden=!replay
+    play.disabled=step.disabled=n===candles.length
+    root.dataset.visibleBars=String(n)
+  }
+  function stop(){
+    clearInterval(ticker);ticker=0;play.textContent='Play'
+  }
+  function reset(){
+    stop();n=candles.length;replay=false;label.textContent='Tap any candle to inspect it.';draw()
+  }
+  function advance(){
+    if(n>=candles.length)return
+    n++;draw()
+    if(patterns.has(n-1))inspect(n-1)
+    if(n===candles.length)stop()
+  }
+  start.onclick=()=>{pauseTour();n=4;replay=true;label.textContent='Play or step to reveal the next candle.';draw();play.focus({preventScroll:true})}
+  play.onclick=()=>{pauseTour();if(ticker)return stop();play.textContent='Pause';advance();if(n<candles.length)ticker=setInterval(advance,820)}
+  step.onclick=()=>{pauseTour();stop();advance()}
+  full.onclick=()=>{reset();start.focus({preventScroll:true})}
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
+  return {show(on){if(root.hidden===!on)return;root.hidden=!on;reset()}}
 }

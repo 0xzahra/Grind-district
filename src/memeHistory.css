@@ -1,22 +1,27 @@
 /* Exchange stays readable in either game theme. Its existing Spot palette is overridden only inside this card. */
-.xch .mh-panel{color:#193328;background:#f9f7ef;border:1px solid #bfd3c6;border-radius:16px;margin:11px 0;min-width:0;font-size:.91rem;line-height:1.5;box-shadow:none}
-.xch .mh-trigger,.xch .mh-reading summary{min-height:44px;cursor:pointer;font-weight:800;color:#154b33;display:list-item;box-sizing:border-box;align-content:center}
-.xch .mh-trigger{padding:5px 16px}
-.xch .mh-symbol{float:right;font-size:.77rem;color:#4c6b5b;letter-spacing:.06em;padding-block:2px}
-.xch .mh-body{display:grid;gap:13px;padding:13px 16px 16px;border-top:1px solid #d7e0d6}
-.xch .mh-heading,.xch .mh-era h4,.xch .mh-para,.xch .mh-era-detail,.xch .mh-takeaway,.xch .mh-status{margin:0}
-.xch .mh-heading{font-size:1.15rem;color:#173b2b;line-height:1.25}
-.xch .mh-era{display:grid;gap:3px;min-width:0;padding-inline-start:11px;border-inline-start:2px solid #a3c6b0}
-.xch .mh-era h4{font-size:.94rem;color:#154b33}
-.xch .mh-era-detail{font-size:.78rem;color:#4d6958;font-weight:700}
-.xch .mh-takeaway{padding:10px 12px;border-radius:10px;background:#e5eee4}
-.xch .mh-reading summary{padding-inline:2px}
-.xch .mh-sources{display:grid;gap:7px;margin:0;padding-inline-start:23px;overflow-wrap:anywhere}
-.xch .mh-sources a{display:inline-block;color:#1c5c42;text-decoration:underline;padding:3px 0;background:transparent;border:0;border-radius:0;box-shadow:none}
-.xch .mh-actions{display:flex;gap:8px;flex-wrap:wrap}
-.xch .mh-actions button{appearance:none;min-height:44px;padding:7px 12px;background:#1f563d;color:#fff;border:1px solid #1f563d;border-radius:10px;cursor:pointer;font:inherit;font-weight:800;box-shadow:none}
-.xch .mh-actions .mh-save{color:#1b4c33;background:transparent}
-.xch .mh-actions button:disabled{opacity:.65;cursor:wait}
-.xch .mh-trigger:focus-visible,.xch .mh-reading summary:focus-visible,.xch .mh-actions button:focus-visible,.xch .mh-sources a:focus-visible{outline:3px solid #08724b;outline-offset:2px}
-.xch .mh-status{color:#425d4e;font-size:.83rem}
-.xch .mh-status:empty{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%)}
+:is(.xch,.mh-library) .mh-panel{color:#193328;background:#f9f7ef;border:1px solid #bfd3c6;border-radius:16px;margin:11px 0;min-width:0;font-size:.91rem;line-height:1.5;box-shadow:none}
+:is(.xch,.mh-library) .mh-trigger,:is(.xch,.mh-library) .mh-reading summary{min-height:44px;cursor:pointer;font-weight:800;color:#154b33;display:list-item;box-sizing:border-box;align-content:center}
+:is(.xch,.mh-library) .mh-trigger{padding:5px 16px}
+:is(.xch,.mh-library) .mh-symbol{float:right;font-size:.77rem;color:#4c6b5b;letter-spacing:.06em;padding-block:2px}
+:is(.xch,.mh-library) .mh-body{display:grid;gap:13px;padding:13px 16px 16px;border-top:1px solid #d7e0d6}
+:is(.xch,.mh-library) .mh-heading,:is(.xch,.mh-library) .mh-era h4,:is(.xch,.mh-library) .mh-para,:is(.xch,.mh-library) .mh-era-detail,:is(.xch,.mh-library) .mh-takeaway,:is(.xch,.mh-library) .mh-status{margin:0}
+:is(.xch,.mh-library) .mh-heading{font-size:1.15rem;color:#173b2b;line-height:1.25}
+:is(.xch,.mh-library) .mh-era{display:grid;gap:3px;min-width:0;padding-inline-start:11px;border-inline-start:2px solid #a3c6b0}
+:is(.xch,.mh-library) .mh-era h4{font-size:.94rem;color:#154b33}
+:is(.xch,.mh-library) .mh-era-detail{font-size:.78rem;color:#4d6958;font-weight:700}
+:is(.xch,.mh-library) .mh-takeaway{padding:10px 12px;border-radius:10px;background:#e5eee4}
+:is(.xch,.mh-library) .mh-reading summary{padding-inline:2px}
+:is(.xch,.mh-library) .mh-sources{display:grid;gap:7px;margin:0;padding-inline-start:23px;overflow-wrap:anywhere}
+:is(.xch,.mh-library) .mh-sources a{display:inline-block;color:#1c5c42;text-decoration:underline;padding:3px 0;background:transparent;border:0;border-radius:0;box-shadow:none}
+:is(.xch,.mh-library) .mh-actions{display:flex;gap:8px;flex-wrap:wrap}
+:is(.xch,.mh-library) .mh-actions button{appearance:none;min-height:44px;padding:7px 12px;background:#1f563d;color:#fff;border:1px solid #1f563d;border-radius:10px;cursor:pointer;font:inherit;font-weight:800;box-shadow:none}
+:is(.xch,.mh-library) .mh-actions .mh-save{color:#1b4c33;background:transparent}
+:is(.xch,.mh-library) .mh-actions button:disabled{opacity:.65;cursor:wait}
+:is(.xch,.mh-library) .mh-trigger:focus-visible,:is(.xch,.mh-library) .mh-reading summary:focus-visible,:is(.xch,.mh-library) .mh-actions button:focus-visible,:is(.xch,.mh-library) .mh-sources a:focus-visible{outline:3px solid #08724b;outline-offset:2px}
+:is(.xch,.mh-library) .mh-status{color:#425d4e;font-size:.83rem}
+:is(.xch,.mh-library) .mh-status:empty{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%)}
+
+.mh-library{display:grid;gap:8px;min-width:0;padding:10px 2px}
+.mh-library .mh-intro{margin:0 0 4px;color:var(--city-ink,#173328);font-size:.9rem;line-height:1.4}
+.mh-library .mh-panel{margin:0;border-radius:11px}
+.mh-library .mh-kym{color:#145a3b;text-decoration:underline;text-underline-offset:3px;justify-self:start}

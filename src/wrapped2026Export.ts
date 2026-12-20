@@ -1,6 +1,6 @@
-import { WRAPPED_CITY, WRAPPED_DOMAIN, WRAPPED_LOGO, wrappedColors, type WrappedBook, type WrappedScene } from './wrapped2026Design.ts'
+import { WRAPPED_ART, WRAPPED_DOMAIN, WRAPPED_FONT, WRAPPED_LOGO, wrappedColors, type WrappedBook, type WrappedScene } from './wrapped2026Design.ts'
 
-type Art={logo?:HTMLImageElement; city?:HTMLImageElement; avatar?:HTMLImageElement}
+type Art={logo?:HTMLImageElement; photos:Partial<Record<keyof typeof WRAPPED_ART,HTMLImageElement>>; avatar?:HTMLImageElement}
 type Params={book:WrappedBook; scenes:readonly WrappedScene[];avatarSrc?:string;reduced:boolean}
 const loadImage=(src?:string)=>new Promise<HTMLImageElement|undefined>(done=>{
  if(!src)return done(undefined)
@@ -11,9 +11,13 @@ const loadImage=(src?:string)=>new Promise<HTMLImageElement|undefined>(done=>{
  image.onerror=()=>finish()
  image.src=src
 })
-async function art(avatarSrc?:string):Promise<Art>{
- const [logo,city,avatar]=await Promise.all([loadImage(WRAPPED_LOGO),loadImage(WRAPPED_CITY),loadImage(avatarSrc)])
- return {logo,city,avatar}
+async function art(scenes:readonly WrappedScene[],avatarSrc?:string):Promise<Art>{
+ const keys=[...new Set(scenes.flatMap(scene=>scene.art?[scene.art]:[]))]
+ const [logo,avatar,pictures]=await Promise.all([
+  loadImage(WRAPPED_LOGO),loadImage(avatarSrc),Promise.all(keys.map(async key=>[key,await loadImage(WRAPPED_ART[key])] as const)),
+  document.fonts.load('760 120px "'+WRAPPED_FONT+'"').catch(()=>[]),
+ ])
+ return {logo,avatar,photos:Object.fromEntries(pictures)}
 }
 function fit(g:CanvasRenderingContext2D,im:HTMLImageElement,x:number,y:number,w:number,h:number) {
  const scale=Math.max(w/im.naturalWidth,h/im.naturalHeight),sw=w/scale,sh=h/scale
@@ -30,91 +34,84 @@ function wrapped(g:CanvasRenderingContext2D,text:string,x:number,y:number,max:nu
  lines.slice(0,limit).forEach((s,i)=>g.fillText(i===limit-1&&lines.length>limit?s+'…':s,x,y+i*line,max))
 }
 function slow(t:number){return 1-Math.pow(1-Math.min(1,Math.max(0,t)),3)}
-function backdrop(g:CanvasRenderingContext2D,scene:WrappedScene,a:Art,W:number,H:number,phase:number){
- const p=wrappedColors[scene.theme]
- const fill=g.createLinearGradient(0,0,W,H)
- fill.addColorStop(0,p.base);fill.addColorStop(.65,p.shade);fill.addColorStop(1,p.base)
- g.fillStyle=fill;g.fillRect(0,0,W,H)
- if(scene.showCity&&a.city){
-  g.save();g.globalAlpha=.36
-  g.beginPath();g.rect(0,H*.53,W,H*.47);g.clip()
-  const drift=phase*35
-  fit(g,a.city,-14-drift,H*.53-12,W+64,H*.47+22);g.restore()
-  const fade=g.createLinearGradient(0,H*.52,0,H);fade.addColorStop(0,p.base);fade.addColorStop(.68,p.base+'38');fade.addColorStop(1,p.base);g.fillStyle=fade;g.fillRect(0,H*.5,W,H*.5)
- }
- g.save();g.globalAlpha=.16;g.strokeStyle=p.edge;g.lineWidth=2
- const originX=W*.86+Math.sin(phase*.8)*38,originY=H*.26
- for(let i=0;i<13;i++){g.beginPath();g.ellipse(originX,originY,139+i*38,57+i*25,-.54+phase*.08,0,Math.PI*2);g.stroke()}
- g.restore()
- g.save();g.globalAlpha=.15;g.strokeStyle=p.edge;g.lineWidth=2
- for(let i=0;i<18;i++){const x=18+(i*153)%W;const y=78+i*H/19;g.beginPath();g.moveTo(x-7,y);g.lineTo(x+7,y);g.moveTo(x,y-7);g.lineTo(x,y+7);g.stroke()}
- g.restore()
-}
+const face=(weight:number,size:number)=>weight+' '+size+'px "'+WRAPPED_FONT+'",system-ui,sans-serif'
 function brand(g:CanvasRenderingContext2D,s:WrappedScene,a:Art,W:number,H:number,n:number,total:number){
- const p=wrappedColors[s.theme]
+ const p=wrappedColors[s.theme],margin=74
  g.fillStyle=p.ink
  if(a.logo){
-  // A dark neutral plaque maintains contrast for the unchanged green game logo.
-  g.fillStyle='#0d241e';rounded(g,65,64,192,127,15);g.fill()
-  const width=158,height=158*a.logo.naturalHeight/a.logo.naturalWidth
-  g.drawImage(a.logo,82,65+(127-height)/2,width,height)
+  const width=172,height=width*a.logo.naturalHeight/a.logo.naturalWidth
+  if(s.theme==='paper')g.filter='brightness(.47) saturate(.86)'
+  g.drawImage(a.logo,margin,61,width,height)
+  g.filter='none'
  }else{
-  g.font='800 27px system-ui,sans-serif';g.fillText('GRIND',65,105);g.fillText('DISTRICT',65,139)
+  g.font=face(780,32);g.fillText('GRIND DISTRICT',margin,115)
  }
- g.textAlign='right';g.fillStyle=p.dim;g.font='700 23px system-ui,sans-serif'
- g.fillText('2026 YEARBOOK',W-67,102)
- g.font='400 21px system-ui,sans-serif';g.fillText(String(n).padStart(2,'0')+' / '+String(total).padStart(2,'0'),W-67,139);g.textAlign='left'
- g.globalAlpha=.65;g.fillStyle=p.edge;g.fillRect(67,H-145,W-134,1);g.globalAlpha=1
- g.fillStyle=p.ink;g.font='700 34px system-ui,sans-serif';g.fillText(WRAPPED_DOMAIN,67,H-85)
+ let x=W-margin
+ for(let i=total;i>=1;i--){
+  const active=i===n,width=active?38:9
+  x-=width;g.fillStyle=active?p.accent:p.edge
+  rounded(g,x,95,width,9,4);g.fill();x-=10
+ }
+ g.fillStyle=p.dim;g.font=face(640,24);g.fillText(s.hero?'City yearbook 2026':s.label,margin,H-68)
+ g.textAlign='right';g.fillStyle=p.ink;g.font=face(760,33);g.fillText(WRAPPED_DOMAIN,W-margin,H-68);g.textAlign='left'
 }
 function paint(g:CanvasRenderingContext2D,scene:WrappedScene,a:Art,H:number,index:number,count:number,progress:number,still=false) {
- const W=1080,p=wrappedColors[scene.theme],sceneIn=still?1:slow(progress*6)
- backdrop(g,scene,a,W,H,still?0:progress)
- brand(g,scene,a,W,H,index,count)
- g.save();g.strokeStyle=p.edge;g.globalAlpha=.45;g.lineWidth=2
- rounded(g,26,26,W-52,H-52,36);g.stroke();g.restore()
- const margin=70
- g.save();g.translate(0,(1-sceneIn)*26);g.globalAlpha=still?1:.35+.65*sceneIn
- g.fillStyle=p.accent;g.font='700 26px system-ui,sans-serif';g.fillText(scene.eyebrow,margin,257)
- let cursor=318
- if(scene.showYear){
-  g.fillStyle=p.accent;g.font='900 290px system-ui,sans-serif';g.textBaseline='top';g.fillText('2026',margin,278,W-margin*2)
-  g.textBaseline='alphabetic';cursor=584
+ const W=1080,p=wrappedColors[scene.theme],m=74,span=W-m*2,story=H===1920
+ const reveal=still?1:slow(progress*8)
+ g.fillStyle=p.base;g.fillRect(0,0,W,H)
+ let titleSize=scene.hero?110:102
+ g.font=face(760,titleSize)
+ while(titleSize>68&&Math.max(g.measureText(scene.title).width,g.measureText(scene.accent).width)>span){
+  titleSize-=2;g.font=face(760,titleSize)
  }
- g.fillStyle=p.ink;g.font=(scene.showYear?'italic 77px Georgia,serif':'700 82px Georgia,serif');wrapped(g,scene.title,margin,cursor,W-margin*2,91,2)
- const titleHeight=scene.title.length>21?176:91
- let y=cursor+titleHeight
- g.fillStyle=p.dim;g.font='400 30px system-ui,sans-serif';wrapped(g,scene.detail,margin,y,W-margin*2,41,2)
- g.restore();y+=105
+ let y=scene.hero?326:282
+ g.save();g.translate(0,(1-reveal)*14);g.globalAlpha=.36+.64*reveal
+ g.fillStyle=p.ink;g.fillText(scene.title,m,y)
+ y+=titleSize
+ g.fillStyle=p.accent;g.fillText(scene.accent,m,y)
+ y+=74
+ g.fillStyle=p.dim;g.font=face(450,37);wrapped(g,scene.detail,m,y,span,44,2)
+ g.restore()
+ let bottom=y+105
  if(scene.facts.length){
-  const row=H===1350?132:Math.min(220,(H-y-210)/Math.max(1,scene.facts.length))
+  const c=(span-50)/scene.facts.length
   scene.facts.forEach((f,i)=>{
-   const enter=still?1:slow((progress-i*.09)*5),top=y+i*row+(1-enter)*26
-   g.save();g.globalAlpha=still?1:.4+.6*enter
-   g.strokeStyle=p.edge;g.lineWidth=1;g.globalAlpha*=.63;g.beginPath();g.moveTo(margin,top);g.lineTo(W-margin,top);g.stroke();g.globalAlpha=still?1:.4+.6*enter
-   g.fillStyle=p.accent;g.font='800 58px system-ui,sans-serif';g.fillText(f.value,margin,top+69,215)
-   g.fillStyle=p.ink;g.font='700 36px system-ui,sans-serif';wrapped(g,f.label,margin+251,top+58,W-margin*2-251,35,1)
-   if(f.detail){g.fillStyle=p.dim;g.font='400 25px system-ui,sans-serif';wrapped(g,f.detail,margin+251,top+96,W-margin*2-251,29,1)}
+   const show=still?1:slow((progress-i*.045)*7),x=m+i*(c+25)
+   g.save();g.globalAlpha=.4+.6*show;g.translate(0,(1-show)*12)
+   g.fillStyle=p.accent;g.font=face(780,68);g.fillText(f.value,x,bottom+5,c)
+   g.fillStyle=p.ink;g.font=face(690,32);wrapped(g,f.label,x,bottom+49,c,35,2)
+   if(f.detail){g.fillStyle=p.dim;g.font=face(450,24);wrapped(g,f.detail,x,bottom+129,c,27,2)}
+   g.restore()
+  })
+  bottom+=188
+ }
+ if(scene.moments.length){
+  const row=story?222:188
+  scene.moments.forEach((v,i)=>{
+   const show=still?1:slow((progress-i*.055)*7),top=bottom+i*row
+   g.save();g.globalAlpha=.4+.6*show;g.translate(0,(1-show)*12)
+   g.fillStyle=p.accent;g.font=face(740,29);g.fillText(v.when,m,top)
+   g.fillStyle=p.ink;g.font=face(690,43);wrapped(g,v.title,m,top+58,span,44,1)
+   if(v.detail){g.fillStyle=p.dim;g.font=face(450,31);wrapped(g,v.detail,m,top+109,span,36,2)}
    g.restore()
   })
  }
- if(scene.moments.length){
-  const row=Math.min(240,(H-y-215)/scene.moments.length)
-  scene.moments.forEach((m,i)=>{
-   const enter=still?1:slow((progress-i*.1)*5),top=y+i*row+(1-enter)*25
-   g.save();g.globalAlpha=.4+.6*enter;g.strokeStyle=p.edge;g.lineWidth=1;g.beginPath();g.moveTo(margin,top);g.lineTo(W-margin,top);g.stroke()
-   g.fillStyle=p.accent;g.font='700 27px system-ui,sans-serif';g.fillText(m.when,margin,top+45,W-margin*2)
-   g.fillStyle=p.ink;g.font='700 44px Georgia,serif';wrapped(g,m.title,margin,top+104,W-margin*2,47,1)
-   if(m.detail){g.fillStyle=p.dim;g.font='400 28px system-ui,sans-serif';wrapped(g,m.detail,margin,top+150,W-margin*2,32,2)}g.restore()
-  })
+ const photo=scene.art?a.photos[scene.art]:undefined
+ const avatar=scene.showAvatar?a.avatar:undefined
+ if(photo||avatar){
+  const x=scene.hero?0:m,w=scene.hero?W:span
+  const top=bottom+(story&&!scene.hero?72:15),h=H-top-128
+  g.save();g.globalAlpha=.45+.55*reveal
+  g.fillStyle='#0c362a';rounded(g,x,top,w,h,scene.hero?0:29);g.fill();g.clip()
+  if(photo)fit(g,photo,x,top,w,h)
+  if(avatar){
+   const ah=Math.min(h*.88,story?550:360),aw=Math.min(ah*avatar.naturalWidth/avatar.naturalHeight,w*.42)
+   const height=aw*avatar.naturalHeight/avatar.naturalWidth
+   g.drawImage(avatar,x+w-aw-35,top+h-height,aw,height)
+  }
+  g.restore()
  }
- if(a.avatar&&scene.showAvatar){
-  const width=scene.showYear?442:H===1350?180:252, height=scene.showYear?490:H===1350?225:286
-  const x=scene.showYear?W-width-77:W-width-68, top=H-height-165+(1-sceneIn)*26
-  // avatar is optional and appears only if the citizen deliberately includes it.
-  g.save();g.strokeStyle=p.edge;g.lineWidth=2;rounded(g,x,top,width,height,33);g.stroke();g.clip()
-  g.globalAlpha=.92;fit(g,a.avatar,x,top,width,height);g.restore()
- }
+ brand(g,scene,a,W,H,index,count)
 }
 const videoSeconds=(scenes:number)=>Math.max(13,Math.ceil(scenes*3.55))
 export function wrappedVideoType():string|undefined{
@@ -124,9 +121,9 @@ export function wrappedVideoType():string|undefined{
 export async function wrappedPng(input:Params,signal:AbortSignal):Promise<File>{
  const c=document.createElement('canvas');c.width=1080;c.height=1350
  const g=c.getContext('2d');if(!g)throw Error('This device could not draw the picture.')
- const a=await art(input.avatarSrc);signal.throwIfAborted()
  const scene=input.scenes.at(-1)
  if(!scene)throw Error('No yearbook scenes.')
+ const a=await art([scene],input.avatarSrc);signal.throwIfAborted()
  paint(g,{...scene,detail:input.book.coverage},a,c.height,input.scenes.length,input.scenes.length,1,true)
  const img=await new Promise<Blob|null>(done=>c.toBlob(done,'image/png'))
  signal.throwIfAborted()
@@ -138,7 +135,7 @@ export async function wrappedVideo(input:Params,signal:AbortSignal,onProgress:(v
  if(!type)throw Error('This browser cannot record the recap. You can still save the picture.')
  if(!input.scenes.length)throw Error('No yearbook scenes.')
  if(document.hidden)throw Error('Keep this tab open to make your video.')
- const images=await art(input.avatarSrc);signal.throwIfAborted()
+ const images=await art(input.scenes,input.avatarSrc);signal.throwIfAborted()
  const canvas=document.createElement('canvas')
  canvas.width=matchMedia('(pointer:coarse)').matches?720:1080
  canvas.height=canvas.width*16/9

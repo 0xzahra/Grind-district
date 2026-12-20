@@ -2,6 +2,7 @@
  * This allowlist is intentionally narrower than app navigation or URLs. */
 const actions = {
   'tool:chart-lab': 'Open Chart Lab',
+  'tool:memes': 'Open Memes',
   'profile:cards': 'Open My card',
   'profile:daybook': 'Open diary',
   'panel:about': 'Open About the city',
@@ -60,6 +61,7 @@ const actions = {
 } as const
 
 const releaseActions: Readonly<Record<string, keyof typeof actions>> = {
+  'u1220-meme-history': 'tool:memes',
   'u1218-chart-lab-reading': 'tool:chart-lab',
   'u1218-chart-ranges-pool-practice': 'tool:chart-lab',
   'u1217-chart-research-practice': 'tool:chart-lab',
@@ -92,6 +94,7 @@ export function notificationAction(note: { title: string; go?: string; release?:
   // If a note supplies an invalid action, do not try to interpret it as a URL
   // or probe another destination. The detail card is always available.
   let go = note.go ?? releaseActions[note.release ?? oldReleaseIds.get(note.title) ?? '']
+  if (note.release === 'u1220-meme-history' || (note.title === 'The meme came before the coin' && go === 'panel:trade')) go = 'tool:memes'
   if (go === 'streak') go = 'note:streak'
   if (go === 'place:Metro · Raceway') go = 'place:Raceway'
   if (typeof go !== 'string') return null

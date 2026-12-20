@@ -95,7 +95,7 @@ export function createZahraGuide(area: ZahraArea, desk?: HTMLElement, careerView
     if (current === 'career' || ++actions !== 2) return
     title.textContent = 'Safety check'
     title.after(check)
-    if (el.open) check.open = true
+    if (el.open) check.open = false
     else el.classList.add('gd-has-cue')
     coach.say(coachCues.safety)
   }
@@ -105,7 +105,7 @@ export function createZahraGuide(area: ZahraArea, desk?: HTMLElement, careerView
     if (!el.open) return
     if (!el.classList.contains('gd-has-cue')) { coach.say(coachCues.select); return }
     el.classList.remove('gd-has-cue')
-    check.open = true
+    check.open = false
   })
   return { el: rail, show }
 }

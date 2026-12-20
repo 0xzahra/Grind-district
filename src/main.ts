@@ -1560,6 +1560,7 @@ const apiAgents = createRemoteAgents(scene)
     return false
   }
   const followNotification = ({go}: NotificationAction) => {
+    if (go === 'tool:memes') { setCC(true); openMemes(); return }
     if (go === 'tool:chart-lab') {
       setCC(false)
       void import('./chartLab.ts').then(({openChartLab})=>openChartLab(()=>railToggle.focus({preventScroll:true})))
@@ -1585,6 +1586,20 @@ const apiAgents = createRemoteAgents(scene)
     ccSheet.hidden = false; ccSheet.classList.remove('dm-chat'); document.body.classList.add('cc-sheet-on')
     fill()
   }
+  const openMemes = () => {
+    openSheet('Memes', () => {
+      sheetBody.replaceChildren(el('p', 'Opening meme history…'))
+      sheetBody.scrollTop = 0
+      sheetTitle.tabIndex = -1
+      sheetTitle.focus({preventScroll:true})
+      void import('./memeHistory.ts').then(({memeHistoryLibrary}) => {
+        if (!ccSheet.hidden && sheetTitle.textContent === 'Memes') sheetBody.replaceChildren(memeHistoryLibrary())
+      }).catch(() => {
+        if (!ccSheet.hidden && sheetTitle.textContent === 'Memes') sheetBody.replaceChildren(el('p', 'Could not open meme history. Go back and try again.'))
+      })
+    })
+  }
+  must('#cc-memes').addEventListener('click', openMemes)
   const noteInbox = createNotificationInbox({notes:getNotes,mark:markRead,follow:followNotification,isCurrent:isCurrentNotification})
   const renderNotes = () => noteInbox.render(sheetBody)
   const enterNotes = () => {
@@ -1753,7 +1768,7 @@ const apiAgents = createRemoteAgents(scene)
     if (hit?.id === 'cc-dismiss') { setCC(false); railToggle.focus({ preventScroll: true }); return }
     // Buttons that open a sheet inside the control centre (Career, Feed, ...) must not close it: closing runs
     // closeSheet, so the sheet flashed open then vanished. Only close when the tap left no sheet open.
-    if (!hit || hit.closest('#cc-keylist') || ['cc-keys', 'cc-bell', 'cc-status', 'cc-msg', 'cc-career', 'cc-feed', 'cc-needs', 'cc-quests'].includes(hit.id)) return
+    if (!hit || hit.closest('#cc-keylist') || ['cc-keys', 'cc-bell', 'cc-status', 'cc-msg', 'cc-career', 'cc-feed', 'cc-needs', 'cc-quests', 'cc-memes'].includes(hit.id)) return
     window.setTimeout(() => { if (ccSheet.hidden) setCC(false) }, 0)
   })
   window.addEventListener('keydown', (event) => {
@@ -1963,7 +1978,7 @@ const apiAgents = createRemoteAgents(scene)
   {
     const FEATURES = [
       { id: 'trade', title: 'Trading floor', sub: 'Practise with play money only', go: 'place:Trading floor', icon: '<path d="M4 5v14h16M8 15l3.5-4 3 2.5L19 8"/>' },
-      { id: 'campus', title: 'Campus lessons', sub: 'One short lesson adds a certificate to your CV', go: 'panel:learn', icon: '<path d="M3 8.5 12 5l9 3.5-9 3.5-9-3.5Zm3 2.2V15c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.3"/>' },
+      { id: 'campus', title: 'Campus lessons', sub: 'Short lessons and quizzes for your in-game CV', go: 'panel:learn', icon: '<path d="M3 8.5 12 5l9 3.5-9 3.5-9-3.5Zm3 2.2V15c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.3"/>' },
       { id: 'beach', title: 'The beach', sub: 'Take the metro south to the sand and the sea', go: 'place:Beach', icon: '<circle cx="12" cy="8" r="3.2"/><path d="M3 17c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0M3 21c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0"/>' },
       { id: 'wardrobe', title: 'Wardrobe', sub: 'Everyday looks are free: try one on', go: 'panel:boutique', icon: '<path d="M6 7h12l-1 13H7L6 7Zm3 0a3 3 0 0 1 6 0"/>' },
       { id: 'mcgrind', title: 'McGrind job', sub: 'Work a shift at the counter for in-game pay', go: 'place:McGrind', icon: '<path d="M5 10h14l-1.5 9h-11L5 10Zm2-4h10l1 4H6l1-4Z"/>' },

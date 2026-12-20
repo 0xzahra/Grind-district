@@ -268,7 +268,7 @@ export function personaNodes(h: H, say: (m: string) => void): HTMLElement {
     box.append(details)
   }
   box.append(el('p', 'Roles that fit you', 'kicker'))
-  if (p.roles.length) { const l = el('div', '', 'ps-list'); for (const f of p.roles) l.append(fitRow(f)); box.append(l); box.append(h.para('Matched from the courses you pass, the career tracks you explore and what you do in the city. Tap a role to see why, and what would make it stronger.', 'muted ps-small')) }
+  if (p.roles.length) { const l = el('div', '', 'ps-list'); for (const f of p.roles) l.append(fitRow(f)); box.append(l); box.append(h.para('Based on lessons, career tracks and city activity. Tap a role to see why.', 'muted ps-small')) }
   else box.append(h.para('Not enough to go on yet. Pass a few courses and explore a career track, and the game will match you to Web3 roles.', 'muted'))
   if (p.niches.length) {
     box.append(el('p', 'Your corner of Web3', 'kicker'))

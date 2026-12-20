@@ -73,6 +73,7 @@ const STORIES: readonly MemeHistory[] = [
   },
 ]
 
+export const memeHistories: readonly MemeHistory[] = STORIES
 export const memeHistoryFor = (id: string): MemeHistory | undefined => STORIES.find((story) => story.id === id)
 
 export function memeHistoryCaption(story: MemeHistory): string {

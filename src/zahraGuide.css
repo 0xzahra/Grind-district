@@ -81,3 +81,9 @@
 @media(max-width:370px){
   .gd-guide-rail>.gd-coach,.gd-guide-rail>.zahra-guide{padding-inline:6px}
 }
+
+@layer studio-contrast {
+  .xch .gd-guide-rail .zahra-guide p{font-size:.8rem!important;line-height:1.35!important;margin-bottom:5px!important}
+  .xch .zahra-guide summary{padding-block:4px;font-size:.82rem!important}
+  .xch .gd-guide-rail .zahra-guide[open]{max-height:min(300px,35dvh)}
+}

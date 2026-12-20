@@ -1,7 +1,7 @@
 import './wrapped2026.css'
 import { recapScope } from './dayRecap.ts'
 import type { Wrapped2026Data } from './wrapped2026Data.ts'
-import { WRAPPED_LOGO, WRAPPED_CITY, WRAPPED_DOMAIN, WRAPPED_URL, wrappedPortraitSource, wrappedScenes, type WrappedBook } from './wrapped2026Design.ts'
+import { WRAPPED_LOGO, WRAPPED_ART, WRAPPED_DOMAIN, WRAPPED_URL, wrappedHeadline, wrappedPortraitSource, wrappedScenes, type WrappedBook } from './wrapped2026Design.ts'
 
 export type Wrapped2026Options=Readonly<{
  /** Use the existing game-rendered PNG/WebP, never a social or wallet avatar URL. */
@@ -55,13 +55,12 @@ export function openWrapped2026(data:Wrapped2026Data,opts:Wrapped2026Options={})
  const titleId='gd-w26-title', stageId='gd-w26-stage'
  root.setAttribute('aria-labelledby',titleId)
  const shell=make('div','gd-w26-shell')
- const head=make('header','gd-w26-head')
- const logo=make('img','gd-w26-logo');logo.src=WRAPPED_LOGO;logo.alt='Grind District'
+ const head=make('div','gd-w26-head')
  const brand=make('div','gd-w26-edition')
- brand.append(make('small','','GRIND DISTRICT'),make('h2','','2026 Wrapped'));brand.querySelector('h2')!.id=titleId
- const close=action('Close',()=>finish(),'gd-w26-close')
+ brand.append(make('h2','','2026 Wrapped'));brand.querySelector('h2')!.id=titleId
+ const close=action('×',()=>finish(),'gd-w26-close')
  close.setAttribute('aria-label','Close 2026 Wrapped')
- head.append(logo,brand,close)
+ head.append(brand,close)
  const layout=make('div','gd-w26-layout')
  const main=make('div','gd-w26-main')
  const stage=make('section','gd-w26-stage');stage.id=stageId
@@ -72,16 +71,15 @@ export function openWrapped2026(data:Wrapped2026Data,opts:Wrapped2026Options={})
  chapter.setAttribute('role','group')
  const dots=scenes.map((scene,i)=>{
   const dot=action(String(i+1).padStart(2,'0'),()=>go(i),'gd-w26-dot')
-  dot.setAttribute('aria-label',(i+1)+': '+scene.title);dot.setAttribute('aria-controls',stageId);chapter.append(dot);return dot
+  dot.setAttribute('aria-label',(i+1)+': '+wrappedHeadline(scene));dot.setAttribute('aria-controls',stageId);chapter.append(dot);return dot
  })
  const transport=make('nav','gd-w26-transport');transport.setAttribute('aria-label','Wrapped playback')
  transport.append(prev,chapter,next)
  main.append(stage,transport)
  const aside=make('aside','gd-w26-aside')
  const count=make('p','gd-w26-week',coverage)
- const length=make('p','gd-w26-export-label','TAKE IT WITH YOU')
  const sub=make('h3','','Save your Wrapped')
- const info=make('p','gd-w26-meta',empty?'There’s not enough dated activity in this save to create a personal recap yet.':'Save a summary picture or the animated film. You can explore the chapters here; the downloaded film plays straight through.')
+ const info=make('p','gd-w26-meta',empty?'There’s not enough dated activity in this save to create a personal recap yet.':'Save a summary picture or a film that plays through every chapter.')
  const buttons=make('div','gd-w26-downloads')
  const png=action('Make summary picture',()=>void generate('picture'),'gd-w26-export-main')
  const movie=action('Make motion video',()=>void generate('video'))
@@ -114,7 +112,7 @@ export function openWrapped2026(data:Wrapped2026Data,opts:Wrapped2026Options={})
  }
  const factsNote=make('details','gd-w26-note');const label=make('summary','','What’s included?')
  factsNote.append(label,make('p','','This edition uses the dated 2026 activity available in this save. It may miss activity on other devices, deleted or undated history. An omitted category doesn’t mean zero. Exports show the displayed recap, without your username, email or wallet address. Nothing is posted automatically.'))
- aside.append(count,length,sub,info,buttons,progress,status,output,prefs,factsNote)
+ aside.append(sub,count,info,buttons,progress,status,output,prefs,factsNote)
  layout.append(main,aside)
  const announce=make('p','gd-w26-sr');announce.setAttribute('aria-live','polite')
  shell.append(head,layout,announce)
@@ -145,13 +143,21 @@ export function openWrapped2026(data:Wrapped2026Data,opts:Wrapped2026Options={})
   const s=scenes[index]!
   root.dataset.motion=reduced?'off':'on'
   stage.dataset.theme=s.theme
+  stage.dataset.scene=s.key
+  if(s.hero)stage.dataset.hero='true';else delete stage.dataset.hero
   const inner=make('div','gd-w26-inner'+(!reduced&&useAnimation?' gd-w26-enter':''))
   const body=make('div','gd-w26-content')
   const strap=make('div','gd-w26-strap')
-  strap.append(make('p','gd-w26-eyebrow',s.eyebrow),make('span','gd-w26-page',String(index+1).padStart(2,'0')+' / '+String(scenes.length).padStart(2,'0')))
-  body.append(strap)
-  if(s.showYear)body.append(make('div','gd-w26-year','2026'))
-  body.append(make('h3','gd-w26-heading',s.title),make('p','gd-w26-dek',empty&&index===0?'No dated 2026 activity was found in this save yet.':s.detail))
+  const logo=make('img','gd-w26-logo');logo.src=WRAPPED_LOGO;logo.alt='Grind District';logo.draggable=false
+  const indicators=make('span','gd-w26-indicators')
+  indicators.setAttribute('aria-label', 'Chapter '+(index+1)+' of '+scenes.length)
+  for(let i=0;i<scenes.length;i++){
+   const dot=make('i');if(i===index)dot.dataset.current='true';indicators.append(dot)
+  }
+  strap.append(logo,indicators)
+  const title=make('h3','gd-w26-heading')
+  title.append(document.createTextNode(s.title+' '),make('span','gd-w26-accent',s.accent))
+  body.append(title,make('p','gd-w26-dek',empty&&index===0?'No dated 2026 activity was found in this save yet.':s.detail))
   if(s.facts.length){
    const stats=make('dl','gd-w26-stats')
    for(const fact of s.facts){
@@ -171,24 +177,26 @@ export function openWrapped2026(data:Wrapped2026Data,opts:Wrapped2026Options={})
    }
    body.append(notes)
   }
-  if(s.showCity){
-   const city=make('img','gd-w26-city');city.src=WRAPPED_CITY;city.alt='';city.draggable=false;inner.append(city)
+  const picture=make('div','gd-w26-picture')
+  if(s.art){
+   const city=make('img','gd-w26-city');city.src=WRAPPED_ART[s.art];city.alt='';city.draggable=false;picture.append(city)
   }
   if(s.showAvatar&&withAvatar&&savedAvatar){
-   const avatar=make('img','gd-w26-avatar');avatar.src=savedAvatar;avatar.alt='Your in-game avatar';inner.append(avatar)
-   inner.classList.add('gd-w26-with-avatar')
+   const avatar=make('img','gd-w26-avatar');avatar.src=savedAvatar;avatar.alt='Your in-game avatar';picture.append(avatar)
   }
-  const foot=make('footer','gd-w26-foot')
-  const seal=make('span','','CITY ARCHIVES · 2026')
+  const foot=make('div','gd-w26-foot')
+  const seal=make('span','',s.hero?'City yearbook 2026':s.label)
   const link=make('a','',WRAPPED_DOMAIN);link.href=WRAPPED_URL;link.target='_blank';link.rel='noopener noreferrer'
   foot.append(seal,link)
-  inner.append(body,foot);stage.replaceChildren(inner)
+  inner.append(strap,body)
+  if(picture.childElementCount)inner.append(picture)
+  inner.append(foot);stage.replaceChildren(inner)
   prev.disabled=index===0
   next.disabled=index===scenes.length-1
   next.textContent=next.disabled?'End of recap':'Next →'
   for(const [i,dot] of dots.entries()){if(index===i)dot.setAttribute('aria-current','step');else dot.removeAttribute('aria-current')}
   motion.textContent=reduced?'Motion: off':'Motion: on';motion.setAttribute('aria-pressed',String(!reduced))
-  if(useAnimation)announce.textContent='Chapter '+(index+1)+' of '+scenes.length+': '+s.title
+  if(useAnimation)announce.textContent='Chapter '+(index+1)+' of '+scenes.length+': '+wrappedHeadline(s)
  }
  async function generate(kind:'picture'|'video'){
   if(empty||active||closed)return

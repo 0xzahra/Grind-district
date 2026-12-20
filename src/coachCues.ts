@@ -7,7 +7,7 @@ export const coachCues = {
   technical: 'Technical mode. Enter an exact number and check the formula behind your result.',
   adjust: 'Look at your new result. Does it fit the brief?',
   ready: 'That fits the brief. Tap Test my plan to check it.',
-  safety: 'A safety check just appeared. What would you do?',
+  safety: 'Try this safety check.',
   compare: 'Try another option and compare the two outcomes.',
   retry: 'Check the limit and the safeguard, then try again.',
   done: 'Your plan passed. You can try another lab or close this practice run.',

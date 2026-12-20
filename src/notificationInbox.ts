@@ -60,7 +60,7 @@ export function createNotificationInbox(ports: {
     const count=list.filter(n=>!n.read).length
     const status=el('p',count?count+' unread':'You’re all caught up','cc-note-count')
     status.setAttribute('role','status');top.append(status)
-    if(list.length){
+    if(count){
       const all=button('Mark all read','cc-link cc-note-all')
       all.dataset.noteKey='@mark-all'
       all.setAttribute('aria-disabled',String(!count))
@@ -75,16 +75,17 @@ export function createNotificationInbox(ports: {
       key.dataset.noteKey=n.id
       const title=el('strong',n.title)
       const date=when(n.at)
-      const status=el('span',n.read?'Read':'Unread','cc-note-state')
+      const status=el('span','Unread','cc-note-state')
+      status.hidden=n.read
       const body=el('span',n.body,'cc-note-body')
       const goCopy=(action?.label ?? (n.release||n.title.startsWith('New:')?'Read update':'Read notification'))
-      const go=el('span',goCopy,'cc-go')
-      const arrow=el('span','›','cc-note-arrow'); arrow.setAttribute('aria-hidden','true'); go.append(arrow)
+      const go=el('span',goCopy,'cc-note-sr')
+      const arrow=el('span','›','cc-note-arrow'); arrow.setAttribute('aria-hidden','true')
       const info=el('span','','cc-note-meta');info.append(date,status)
       title.id='cc-note-title-'+i; go.id='cc-note-action-'+i;info.id='cc-note-meta-'+i;body.id='cc-note-copy-'+i
       key.setAttribute('aria-labelledby',title.id+' '+go.id)
       key.setAttribute('aria-describedby',info.id+' '+body.id)
-      key.append(title,info,body,go)
+      key.append(title,info,body,arrow,go)
       key.onclick=()=>{
         if(!ports.isCurrent(n)){reset();render(target);return}
         if(action) {

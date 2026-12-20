@@ -54,3 +54,18 @@ html[data-ui=light] #cc-sheet.cc-notifications :is(button,#cc-sheet-title):focus
   }
   html body #nav.cc #cc-sheet.cc-notifications{transform:translateX(-50%)}
 }
+
+/* The whole row is the action; the caret is a cue, not another control. */
+#cc-sheet.cc-notifications .cc-note-list{gap:4px;margin-block:6px;padding:0}
+html body #nav.cc #cc-sheet.cc-notifications .cc-note-list .cc-row{
+  grid-template-columns:minmax(0,1fr) 16px;row-gap:3px;
+  margin:0!important;padding:9px 10px!important;border-radius:9px!important;
+  background:var(--city-key,var(--city-bg))!important;color:var(--city-ink)!important;
+  box-shadow:none!important;text-shadow:none!important;
+}
+#cc-sheet.cc-notifications .cc-row>:is(strong,.cc-note-meta,.cc-note-body){grid-column:1;margin-inline-end:0}
+#cc-sheet.cc-notifications .cc-note-arrow{grid-column:2;grid-row:1/4;align-self:center;justify-self:end;color:var(--city-accent);font-size:1.25rem}
+#cc-sheet.cc-notifications .cc-note-sr{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)}
+#cc-sheet.cc-notifications .cc-note-state[hidden]{display:none}
+#cc-sheet.cc-notifications .cc-note-body{-webkit-line-clamp:2;font-size:.79rem}
+#cc-sheet.cc-notifications .cc-note-meta time{font-size:.72rem}
