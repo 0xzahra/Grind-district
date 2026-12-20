@@ -110,6 +110,7 @@ import { formatStatsRows, isPublicStats, statsCard, statsCaption, type PublicSta
 import { startPersona, note as personaNote, notePlace, notePanel } from './persona.ts'
 import { initStaff } from './staff.ts'
 import { createPassCard } from './passCard.ts'
+import { mountFirstLessonCard } from './firstLessonCard.ts'
 watchUpdates()
 
 // Faster to get around (owner request, 8 Nov): walk 2.7 -> 3.0, run 5.5 -> 7.2 m/s. Both stay inside the
@@ -267,6 +268,7 @@ export async function startCity(onReveal: () => void, onFail: (error: unknown) =
   if (!renderer) {
     if (guidedCity) throw new Error('WebGL 2 is unavailable for the city tour')
     await startFlat(onReveal)
+    mountFirstLessonCard()
     return
   }
   renderer.outputColorSpace = THREE.SRGBColorSpace
@@ -2229,6 +2231,7 @@ const apiAgents = createRemoteAgents(scene)
   })
   // The Online pill on the top bar (back by the owner's call, 3 Dec): a glowing green dot and one number.
   const refreshFeaturedLesson = mountFeaturedLesson(onlineChip)
+  mountFirstLessonCard()
   onActivity((kind) => { if (kind === 'skill') refreshFeaturedLesson() })
   paintChip()
   // Today's count loads a little after the city opens, then every ten minutes.
