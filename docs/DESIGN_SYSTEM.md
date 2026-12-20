@@ -22,8 +22,3 @@ in small, reversible passes, preview first. Previously hidden features stay hidd
   not use colour as the only status cue. Check 390×844 and 1280×800 before review.
 - **Pass 1:** Tokens, guardrails, audio and the compact Learn & Live cards. Pass 2
   (onboarding, city HUD, world markers, drawer) needs explicit approval of the preview.
-
-## Tactical Deck
-
-Group existing city actions into Live, Learn, Trade and ID & Gear.
-Use existing route handlers and keyboard focus, preserve touch targets, and keep nonessential city controls out of the viewport. Chart colours in Campus illustrate values, not forecasts.

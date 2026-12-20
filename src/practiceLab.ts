@@ -409,8 +409,6 @@ if (typeof document !== 'undefined') {
     copy.append(node('span', 'Playground', 'cc-label'), node('small', practicalCourses.length + ' practice labs', 'grindos-key-count'))
     play.append(copy)
     play.onclick = () => void runLab('risk',true)
-    const deck = document.getElementById('deck-panel-2')
-    if (deck) { play.classList.add('deck-command'); deck.querySelector('.deck-sector')?.after(play) }
-    else slot.before(play)
+    slot.before(play)
   }
 }

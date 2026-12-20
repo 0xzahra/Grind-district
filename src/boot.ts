@@ -1,7 +1,6 @@
 // Opening-card entry: keep Three / city code out of the first paint. The playable city
 // chunk (`main.ts`) loads only after Sign in / Continue → Enter.
 import './styles/tokens.css'
-import './styles/tactical-deck.css'
 import './styles/grindos-menu.css'
 import './style.css'
 // Panel theme (Settings > Theme): applied before anything paints, so there is no flash of the other theme.
