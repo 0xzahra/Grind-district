@@ -55,7 +55,15 @@ function startReplay(root) {
   const chapters = Array.from(root.querySelectorAll('[data-demo-step]'))
   root.querySelector('.replay-chapters').hidden = false
   root.querySelector('.controls').hidden = false
-  const source = n => '/demo/replay-' + steps[n][0] + '.webp'
+  const wide = matchMedia('(min-width: 820px)')
+  // Coordinates of the corresponding controls in the native 1366 × 768 captures.
+  const desktopBoxes = {
+    enter: [87, 489, 147, 44], path: [497, 449, 372, 77],
+    walk: [1138, 9, 151, 54], lesson: [525, 583, 800, 44],
+  }
+  const source = n => '/demo/replay-' + (wide.matches ? 'wide-' : '') + steps[n][0] + '.webp'
+  const activeBox = n => wide.matches ? desktopBoxes[steps[n][0]] : steps[n][1]
+
   let index = 0, timer, playing = false, origin
   function pause() {
     playing = false
@@ -78,7 +86,11 @@ function startReplay(root) {
   function show(n, sync = true) {
     if (n < 0 || n > last) return
     index = n
-    const [file, box, label, heading, body, alt] = steps[n]
+    const [file, , mobileLabel, heading, body, alt] = steps[n]
+    const box = activeBox(n)
+    const [sceneWidth, sceneHeight] = wide.matches ? [1366, 768] : [390, 844]
+    const label = wide.matches && file === 'walk' ? 'Start your first lesson' : mobileLabel
+    root.dataset.layout = wide.matches ? 'desktop' : 'phone'
     const done = n === last
     if (done) pause()
     const hadFocus = document.activeElement === spot || document.activeElement === auto
@@ -87,11 +99,12 @@ function startReplay(root) {
       find('missing').hidden = true
       screen.src = source(n)
     }
-    screen.alt = alt
+    screen.alt = wide.matches ? 'Desktop game screen: ' + (file === 'enter' ? 'The Campus group photo and Enter the City button.' : alt) : alt
     phone.dataset.view = file
     find('count').textContent = (n + 1) + ' of ' + steps.length
     find('heading').textContent = heading
-    find('body').textContent = body
+    find('body').textContent = wide.matches && file === 'walk'
+      ? 'Follow the gold beam to Campus or select the lesson button. Use WASD or the arrow keys to walk and drag to look around.' : body
     find('stamp').hidden = file !== 'proof' && file !== 'cv'
     for (const chapter of chapters) {
       if (chapter.dataset.demoStep === chapterAt[file]) chapter.setAttribute('aria-current','step')
@@ -103,11 +116,12 @@ function startReplay(root) {
     auto.hidden = done
     if (box) {
       const [x,y,w,h] = box
-      spot.style.left = (x / 390 * 100) + '%'
-      spot.style.top = (y / 844 * 100) + '%'
-      spot.style.width = (w / 390 * 100) + '%'
-      spot.style.height = (h / 844 * 100) + '%'
-      spot.dataset.side = x + w / 2 > 290 ? 'right' : 'mid'
+      spot.style.left = (x / sceneWidth * 100) + '%'
+      spot.style.top = (y / sceneHeight * 100) + '%'
+      spot.style.width = (w / sceneWidth * 100) + '%'
+      spot.style.height = (h / sceneHeight * 100) + '%'
+      spot.dataset.vertical = wide.matches && y < 65 ? 'below' : 'above'
+      spot.dataset.side = x + w / 2 > sceneWidth * .74 ? 'right' : 'mid'
       spot.firstElementChild.textContent = label
       spot.setAttribute('aria-label',label + ': next demo step')
     }
@@ -121,7 +135,7 @@ function startReplay(root) {
   }
   function move(delta) { pause(); show(index + delta) }
   screen.onload = () => {
-    spot.hidden = !steps[index][1]
+    spot.hidden = !activeBox(index)
     find('missing').hidden = true
     schedule()
   }
@@ -164,6 +178,7 @@ function startReplay(root) {
       move(dx < 0 ? 1 : -1)
     }
   }, {passive:false})
+  wide.addEventListener('change', () => show(index, false))
   fromHash()
   if (screen.complete && !screen.naturalWidth) screen.onerror()
 }

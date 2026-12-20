@@ -8,10 +8,10 @@
   --city-ink: #f4f8fa;
   --city-muted: #a7bbc2;
   --city-stroke: #bedde420;
-  --city-accent: #06ed79;
+  --city-accent: var(--gd-action-green);
   /* The logo green sits at the centre of the lit face. A darker lip gives the key depth. */
-  --city-green-face: linear-gradient(180deg, #86ffbf 0%, #28fa90 22%, var(--logo-green) 49%, #00c969);
-  --logo-green: #06ed79;
+  --city-green-face: var(--gd-action-face);
+  --logo-green: var(--gd-action-green);
   --key-gold: var(--city-green-face);
   --key-gold-sh: var(--city-green-edge);
   --city-green-edge: inset 0 1px 0 #edfff6c9, inset 0 -2px 3px #008d4745, 0 3px 0 #047544, 0 5px 9px #020d0b59, 0 0 12px #06ed791a;
