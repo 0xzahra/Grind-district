@@ -6,8 +6,8 @@
 .academy-reference button:focus-visible,.academy-reference input:focus-visible,.academy-reference summary:focus-visible{outline:3px solid #c4933b;outline-offset:2px}
 .academy-reference p{margin:7px 0}
 .academy-pattern{padding:8px 0;border-top:1px solid #758a7d78}
-.academy-pattern fieldset{min-inline-size:0;margin:9px 0 0;border:1px solid #758a7d78;border-radius:9px}
-.academy-pattern fieldset button{display:block;width:100%;margin:5px 0}
+.academy-pattern fieldset,.academy-evidence fieldset{min-inline-size:0;margin:9px 0 0;border:1px solid #758a7d78;border-radius:9px}
+.academy-pattern fieldset button,.academy-evidence fieldset button{display:block;width:100%;margin:5px 0}
 .academy-figures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:9px 0}
 .academy-figures figure{margin:0;background:#fff;color:#173c30;border:1px solid #c4d2c9;border-radius:12px;overflow:hidden}
 .academy-figures svg{width:100%;height:auto;display:block}
@@ -31,3 +31,9 @@
  .academy-finder,.academy-cheat{grid-template-columns:repeat(2,minmax(0,1fr))}
  .academy-finder label:first-child{grid-column:1/-1}
 }
+.academy-evidence{padding:9px;border:1px solid #758a7d78;border-radius:12px;margin-block:10px}
+.academy-evidence a{text-decoration:underline}
+.academy-evidence-chart{margin:9px 0;background:white;color:#173c30;border:1px solid #c4d2c9;border-radius:12px;overflow:hidden;max-width:680px}
+.academy-evidence-chart svg{display:block;width:100%;height:auto}
+.academy-evidence-chart figcaption{padding:0 10px 9px;font-size:13px;font-weight:700}
+.academy-fx-values{font-variant-numeric:tabular-nums;font-size:.86em}

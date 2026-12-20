@@ -52,6 +52,25 @@ try {
    await hit(cheats.filter({hasText:'Inside bar'}))
    assert.equal(await ref.getByLabel('Pattern family').inputValue(),'')
    assert.equal(await ref.locator('.academy-pattern[open]').filter({has:p.getByText('Inside bar',{exact:true})}).count(),1)
+   const fx=ref.locator('.academy-evidence')
+   await hit(fx.locator(':scope > summary'))
+   await fx.locator('svg').waitFor()
+   await hit(fx.getByText('Read values by week',{exact:true}))
+   assert.equal(await fx.locator('.academy-fx-values p:visible').count(),9)
+   assert.equal(await fx.getByText(/1.0904/).filter({visible:true}).count(),0)
+   await hit(fx.getByRole('button',{name:/^No\. The last/}))
+   assert.equal(await fx.locator('.academy-fx-values p:visible').count(),16)
+   assert.match(await fx.getByRole('status').innerText(),/1.0885/)
+   assert.match(await fx.locator('figcaption').innerText(),/later ECB observations/)
+   await ref.getByRole('searchbox',{name:'Find a pattern'}).fill('Gartley')
+   const gartley=ref.locator('.academy-pattern:visible').filter({has:p.getByText('Gartley',{exact:true})})
+   await hit(gartley.locator(':scope > summary'))
+   await gartley.locator('svg').first().waitFor()
+   assert.equal(await gartley.locator('svg').count(),4)
+   assert.match(await gartley.innerText(),/Bearish mirror/)
+   await hit(gartley.getByRole('button',{name:'104.28',exact:true}))
+   assert.match(await gartley.getByRole('status').innerText(),/That fits/)
+
 
    assert(await trading.getByRole('button',{name:/Risk before a simulated trade/}).isEnabled())
    const careers=campus.locator('details.lx-unit').filter({has:p.getByText('Careers in Web3',{exact:true})})
@@ -62,7 +81,7 @@ try {
    await p.getByText(/A claim is supported|AI judgment: evidence and summaries/).first().waitFor()
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1))
    assert.deepEqual(errors,[])
-   console.log('PASS',width,'Campus lesson entry, chart search, annotated bars, recognition feedback, AI lesson and no horizontal overflow')
+   console.log('PASS',width,'Campus chart search, synthetic and historical reveals, harmonic mirror, AI lesson, and no horizontal overflow')
   } finally { await cx.close() }
  }
 } finally { await browser.close();await server.close() }

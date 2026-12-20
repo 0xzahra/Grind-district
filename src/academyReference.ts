@@ -2,6 +2,8 @@ import './academyReference.css'
 import type { SkillId } from './logic.ts'
 
 import { addedPatterns, type Entry, type PriceBar } from './academyPatterns.ts'
+import { harmonicEntries, mirror } from './academyHarmonics.ts'
+import { campusFxEvidence } from './academyHistorical.ts'
 
 const e: Entry[] = [
   {
@@ -53,7 +55,7 @@ const e: Entry[] = [
     prompt:'You require a close over 104. The last bar traded at 106 but closed at 103. What now?',options:['No confirmation under this rule','A confirmed breakout because of the high'],answer:0,
     reveal:'A move back down through the rising lows would invalidate the original compression. Skipping an ambiguous setup is a valid answer.',
   },{
-    title:'Fibonacci: AB=CD starter',family:'Harmonics starter',ideal:[100,115,106,121],
+    title:'Fibonacci: AB=CD starter',family:'Harmonics',ideal:[100,115,106,121],
     bars:[[100,109,99,108],[108,115,107,114],[114,114,106,107],[107,117,106,116],[116,121,113,120]],
     context:'A to B moves from 100 to 115. B to C retraces nine of those 15 points (60%). Project the same 15 points from C at 106 to 121. The mirrored version projects downward.',
     verify:'Use the same pivot definition throughout. Compare retracement and extension conventions with the method you study. A potential completion zone is where a reaction might be checked, not a trade.',
@@ -70,8 +72,8 @@ const e: Entry[] = [
     reveal:'If the later bars recover, it may be a fresh setup under your rules. It does not retroactively make this retest pass.',
   },
 ]
-const allPatterns = [...e, ...addedPatterns]
-const familyGroups = ['Single candle', 'Two candles', 'Three candles', 'Multi-candle', 'Classical chart', 'Advanced chart', 'Harmonics starter', 'Technical analysis']
+const allPatterns = [...e.filter(x=>x.family!=='Harmonics'), ...addedPatterns, harmonicEntries[0], ...e.filter(x=>x.family==='Harmonics'), ...harmonicEntries.slice(1)]
+const familyGroups = ['Single candle', 'Two candles', 'Three candles', 'Multi-candle', 'Classical chart', 'Advanced chart', 'Harmonics', 'Technical analysis']
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text='') => { const n=document.createElement(tag); n.textContent=text; return n }
 const svg = (tag: string, attrs: Record<string, string | number>) => {
   const n=document.createElementNS('http://www.w3.org/2000/svg',tag)
@@ -130,6 +132,7 @@ export function campusTradingReference(onCourse:(id:SkillId)=>void, onChartLab?:
   const start=el('button','Start the candle lesson');start.type='button';start.onclick=()=>onCourse('tradeCandles');actions.append(start)
   if(onChartLab){const chart=el('button','Practise in Chart Lab');chart.type='button';chart.onclick=onChartLab;actions.append(chart)}
   root.append(actions)
+  root.append(campusFxEvidence())
   const finder=el('div');finder.className='academy-finder'
   const label=el('label','Find a pattern')
   const search=el('input');search.type='search';search.placeholder='Try hammer, rectangle or retest';label.append(search)
@@ -158,6 +161,16 @@ export function campusTradingReference(onCourse:(id:SkillId)=>void, onChartLab?:
     panel.append(heading,tags,el('p',entry.context))
     panel.addEventListener('toggle',()=>{if(panel.open&&!panel.querySelector(':scope > .academy-figures')) {
       const grid=el('div');grid.className='academy-figures';grid.append(graph(entry,true),graph(entry,false));panel.insertBefore(grid,tags)
+      if(entry.mirror){
+        const axis=entry.ideal[0]+entry.ideal[1]
+        const flip=(o:number)=>mirror(axis,o)
+        const bars:PriceBar[]=entry.bars.map(([o,h,l,c])=>[flip(o),flip(l),flip(h),flip(c)])
+        const marks:Entry['marks']=entry.marks?.map(([i,v,label])=>[i,flip(v),label])
+        const reflected={...entry,bars,marks,ideal:entry.ideal.map(flip)}
+        const comparison=el('div');comparison.className='academy-figures'
+        comparison.append(graph(reflected,true),graph(reflected,false,[],'Bearish mirror · same ratios'))
+        panel.insertBefore(comparison,tags)
+      }
     }})
     panel.append(el('p','Confirmation & invalidation: '+entry.verify),el('p','Common error: '+entry.incorrect))
     if(entry.volume)panel.append(el('p','Volume context: '+entry.volume))

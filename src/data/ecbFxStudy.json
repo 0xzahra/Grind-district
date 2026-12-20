@@ -1,0 +1,168 @@
+{
+  "source": "European Central Bank",
+  "series": "EUR/USD reference rates (USD per EUR)",
+  "method": "First, highest, lowest and last published daily observations within each Monday\u2013Friday week; no intraday price range or volume.",
+  "sourcePage": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+  "weeks": [
+    {
+      "weekOf": "2024-09-02",
+      "count": 5,
+      "firstMaxMinLast_1e4": [
+        11061,
+        11103,
+        11035,
+        11103
+      ]
+    },
+    {
+      "weekOf": "2024-09-09",
+      "count": 5,
+      "firstMaxMinLast_1e4": [
+        11043,
+        11081,
+        11016,
+        11081
+      ]
+    },
+    {
+      "weekOf": "2024-09-16",
+      "count": 5,
+      "firstMaxMinLast_1e4": [
+        11126,
+        11166,
+        11124,
+        11166
+      ]
+    },
+    {
+      "weekOf": "2024-09-23",
+      "count": 5,
+      "firstMaxMinLast_1e4": [
+        11119,
+        11194,
+        11119,
+        11158
+      ]
+    },
+    {
+      "weekOf": "2024-09-30",
+      "count": 5,
+      "firstMaxMinLast_1e4": [
+        11196,
+        11196,
+        11029,
+        11029
+      ]
+    },
+    {
+      "weekOf": "2024-10-07",
+      "count": 5,
+      "firstMaxMinLast_1e4": [
+        10982,
+        10982,
+        10932,
+        10938
+      ]
+    },
+    {
+      "weekOf": "2024-10-14",
+      "count": 5,
+      "firstMaxMinLast_1e4": [
+        10915,
+        10915,
+        10847,
+        10847
+      ]
+    },
+    {
+      "weekOf": "2024-10-21",
+      "count": 5,
+      "firstMaxMinLast_1e4": [
+        10853,
+        10853,
+        10767,
+        10825
+      ]
+    },
+    {
+      "weekOf": "2024-10-28",
+      "count": 5,
+      "firstMaxMinLast_1e4": [
+        10818,
+        10885,
+        10774,
+        10885
+      ]
+    },
+    {
+      "weekOf": "2024-11-04",
+      "count": 5,
+      "firstMaxMinLast_1e4": [
+        10904,
+        10904,
+        10695,
+        10772
+      ]
+    },
+    {
+      "weekOf": "2024-11-11",
+      "count": 5,
+      "firstMaxMinLast_1e4": [
+        10651,
+        10651,
+        10533,
+        10583
+      ]
+    },
+    {
+      "weekOf": "2024-11-18",
+      "count": 5,
+      "firstMaxMinLast_1e4": [
+        10552,
+        10578,
+        10412,
+        10412
+      ]
+    },
+    {
+      "weekOf": "2024-11-25",
+      "count": 5,
+      "firstMaxMinLast_1e4": [
+        10495,
+        10562,
+        10495,
+        10562
+      ]
+    },
+    {
+      "weekOf": "2024-12-02",
+      "count": 5,
+      "firstMaxMinLast_1e4": [
+        10507,
+        10581,
+        10492,
+        10581
+      ]
+    },
+    {
+      "weekOf": "2024-12-09",
+      "count": 5,
+      "firstMaxMinLast_1e4": [
+        10568,
+        10568,
+        10491,
+        10518
+      ]
+    },
+    {
+      "weekOf": "2024-12-16",
+      "count": 5,
+      "firstMaxMinLast_1e4": [
+        10498,
+        10498,
+        10390,
+        10390
+      ]
+    }
+  ]
+}
