@@ -82,6 +82,10 @@
       "destination": "/crypto-trading-simulator.html"
     },
     {
+      "source": "/api/weekly-email/unsubscribe",
+      "destination": "/api/messages?op=weekly-unsubscribe"
+    },
+    {
       "source": "/api/stocks",
       "destination": "/api/track?op=stocks"
     },

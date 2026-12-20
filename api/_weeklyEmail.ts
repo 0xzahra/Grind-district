@@ -1,4 +1,6 @@
-// Weekly Grind District email: one-click unsubscribe. Route: /api/weekly-email/unsubscribe
+// Weekly Grind District email: one-click unsubscribe. Public route: /api/weekly-email/unsubscribe
+// (vercel.json rewrites it to /api/messages?op=weekly-unsubscribe; served from api/messages.ts so the project stays
+// within the Hobby plan limit of 12 Serverless Functions). Underscore = not a Vercel function.
 // GET  ?e=<email>&s=<sig>  a reader clicks the link in the email: records the opt-out and shows a confirmation page.
 // POST ?e=<email>&s=<sig>  RFC 8058 one-click (List-Unsubscribe-Post: List-Unsubscribe=One-Click) from the mail app.
 // The signature is an HMAC of the lowercased email, keyed by a secret derived on the server from the service role
