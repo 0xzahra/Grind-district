@@ -1487,6 +1487,7 @@
       "push": false
     },
     {"id":"u1220-corner-controls","title":"More breathing room around the joystick","body":"Menu, Gallery, Camera, Mentor and Metas sweep around the joystick without crowding the bottom of your screen.","push":false},
-    {"id":"u1220-human-interaction","title":"Friendlier residents and a smarter Zahra Mentor","body":"Tap a city resident to chat. They greet you, react to your progress and point you to lessons and Playground labs. Zahra Mentor now knows every Playground lab and can open it for you. The Conference centre adds a live Space and a mock interview with characters who listen and respond.","push":false}
+    {"id":"u1220-human-interaction","title":"Friendlier residents and a smarter Zahra Mentor","body":"Tap a city resident to chat. They greet you, react to your progress and point you to lessons and Playground labs. Zahra Mentor now knows every Playground lab and can open it for you. The Conference centre adds a live Space and a mock interview with characters who listen and respond.","push":false},
+    {"id":"u1220-campus-structure-patterns","title":"New Campus lessons on chart patterns and market structure","body":"Find advanced patterns, liquidity sweeps and fair value gaps in Campus Trading. Compare both outcomes before drawing conclusions about a setup.","push":false}
   ]
 }
