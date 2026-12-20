@@ -594,3 +594,27 @@
 }
 .cl-quiz-btn.ok { background: #dcfce7; border-color: #16a34a; color: #166534; }
 .cl-quiz-btn.no { background: #fee2e2; border-color: #dc2626; color: #991b1b; }
+
+@media (max-width: 520px) {
+  .cl-head {
+    flex-wrap: wrap;
+    row-gap: 6px;
+    padding: 6px 8px;
+  }
+  .cl-head-left {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .cl-practice {
+    font-size: 10px;
+    padding: 2px 6px;
+  }
+  .cl-head-right {
+    margin-left: auto;
+    gap: 4px;
+  }
+  .cl-mode-btn {
+    padding: 4px 7px;
+    font-size: 11px;
+  }
+}
