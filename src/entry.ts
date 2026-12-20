@@ -54,9 +54,10 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
       <p class="en-sub">${entryCopy.practice}</p>
       ${SHOW_OLD_ONE_LINER ? '<p class="en-line">Live in a city, learn Web3 by doing, and walk out with a CV and a certificate to show for it.</p>' : ''}
       <div class="en-actions">
+        ${__STUDIO_TITLE__ ? '<button type="button" class="en-try" id="try-lesson">Try your first lesson</button>' : ''}
         <button type="button" class="en-play" id="play">Enter the City</button>
         <a class="en-demo" href="/demo">Interactive demo</a>
-        <button type="button" class="en-try" id="try-lesson">${__STUDIO_TITLE__ ? 'Try First Lesson' : 'Try the first lesson'}</button>
+        ${__STUDIO_TITLE__ ? '' : '<button type="button" class="en-try" id="try-lesson">Try the first lesson</button>'}
       </div>
       <p class="en-account en-guest"><span class="en-guest-note">No wallet needed to start.</span> <button type="button" class="en-signin">Sign in</button></p>
 

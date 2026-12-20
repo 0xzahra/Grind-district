@@ -73,52 +73,58 @@ export function mountStudioHud(stick: HTMLElement, routes: Routes) {
       t: Math.max(12, topEdge + 100), b: Math.max(topEdge + 100, dockEdge - h - 20),
     }
   }
-  // The original buttons keep their handlers and visibility. Only their anchors change.
-  const shortcuts = ['#cam-toggle', '#shot', '#ask-zahra', '#city-metas']
+  // Keep the five existing controls and fit one arc, not five independent offsets.
+  const shortcuts = ['#rail-toggle', '#shot', '#cam-toggle', '#ask-zahra', '#city-metas']
     .map(selector => document.querySelector<HTMLElement>(selector))
   const layoutShortcuts = (x: number, y: number, w: number, h: number, blockers: DOMRect[]) => {
-    // A 52px cell leaves room for the 44px buttons and the Mentor's caption.
-    const cell = 52, gap = 8, edge = 12
+    const cx = x + w / 2, cy = y + h / 2
+    const left = 7, right = innerWidth - 7
     const topEdge = top.getBoundingClientRect().bottom + 8
     const bottomEdge = dock.getBoundingClientRect().top - 6
-    const rowX = clamp(x + w / 2 - 2 * cell, edge, innerWidth - edge - 4 * cell)
-    const sideY = clamp(y + h / 2 - cell, topEdge, bottomEdge - 2 * cell)
-    const row = (top: number) => ({ left: rowX, top, columns: 4, rows: 1 })
-    const side = (left: number) => ({ left, top: sideY, columns: 2, rows: 2 })
-    const sideOrder = x + w / 2 > innerWidth / 2
-      ? [side(x - 2 * cell - gap), side(x + w + gap)]
-      : [side(x + w + gap), side(x - 2 * cell - gap)]
-    const choices = [row(y - cell - gap), ...sideOrder, row(y + h + 20)]
-    const fits = ({ left, top, columns, rows }: typeof choices[number]) =>
-      left >= edge && left + columns * cell <= innerWidth - edge &&
-      top >= topEdge && top + rows * cell <= bottomEdge
-    const layout = choices.find(c => fits(c) && blockers.every(b =>
-      c.left + c.columns * cell + 4 <= b.left || c.left - 4 >= b.right ||
-      c.top + c.rows * cell + 4 <= b.top || c.top - 4 >= b.bottom
-    )) ?? choices.find(fits)
+    const preferredSide = cx >= innerWidth / 2 ? 1 : -1
+    const placements = []
+    for (const side of [preferredSide, -preferredSide]) {
+      for (const rotate of [0, -8, 8, -16, 16, -24, 24, -32, 32, -44, 44, -56, 56, -72, 72, -90, 90, -115, 115, 180]) {
+        const radius = Math.max(w, h) / 2 + 35
+        const slots = shortcuts.map((_, i) => {
+          const angle = (296 - i * 33 + rotate) * Math.PI / 180
+          return { x: cx + side * Math.cos(angle) * radius, y: cy + Math.sin(angle) * radius }
+        })
+        if (slots.some(({ x, y }, i) =>
+          x - 24 < left || x + 24 > right || y - 24 < topEdge || y + (i === 3 ? 32 : 24) > bottomEdge)) continue
+        const collision = slots.some(({ x, y }, i) => blockers.some(b =>
+          x + 26 > b.left && x - 26 < b.right && y + (i === 3 ? 34 : 26) > b.top && y - 26 < b.bottom))
+        placements.push({ slots, collision, cost: Math.abs(rotate) + (side === preferredSide ? 0 : 12) })
+      }
+    }
+    const layout = placements.sort((a, b) => Number(a.collision) - Number(b.collision) || a.cost - b.cost)[0]
     document.body.classList.toggle('studio-shortcuts-attached', !!layout)
     if (!layout) return
     for (const [index, button] of shortcuts.entries()) {
-      button?.style.setProperty('--studio-shortcut-x', `${layout.left + index % layout.columns * cell + 4}px`)
-      button?.style.setProperty('--studio-shortcut-y', `${layout.top + Math.floor(index / layout.columns) * cell + 2}px`)
+      const { x, y } = layout.slots[index]
+      button?.style.setProperty('--studio-shortcut-x', `${Math.round(x - 22)}px`)
+      button?.style.setProperty('--studio-shortcut-y', `${Math.round(y - 22)}px`)
     }
   }
   const apply = () => {
-    if (!point || !stick.offsetWidth || !dock.offsetHeight) return
+    if (!stick.offsetWidth || !dock.offsetHeight) return
     const { l, r, t, b, w, h } = bounds()
-    const x = l + clamp(point.x, 0, 1) * (r - l)
-    let y = t + clamp(point.y, 0, 1) * (b - t)
-    const blockers = [...document.querySelectorAll('#online-chip,#act,.studio-first-step')]
+    const original = stick.getBoundingClientRect()
+    const x = point ? l + clamp(point.x, 0, 1) * (r - l) : original.left
+    let y = point ? t + clamp(point.y, 0, 1) * (b - t) : original.top
+    const blockers = [...document.querySelectorAll('#online-chip,#act,.studio-first-step,#dock')]
       .map(node => node.getBoundingClientRect())
       .filter(box => box.width && box.height)
-    const buttons = blockers.filter(box => x < box.right + 7 && x + w > box.left - 7)
-      .sort((a, b) => b.top - a.top)
-    for (const box of buttons) {
-      if (y < box.bottom + 7 && y + h + 20 > box.top) y = Math.max(t, box.top - h - 20)
+    if (point) {
+      const near = blockers.filter(box => x < box.right + 7 && x + w > box.left - 7)
+        .sort((a, b) => b.top - a.top)
+      for (const box of near) {
+        if (y < box.bottom + 7 && y + h + 20 > box.top) y = Math.max(t, box.top - h - 20)
+      }
+      stick.style.setProperty('--studio-stick-x', `${x}px`)
+      stick.style.setProperty('--studio-stick-y', `${y}px`)
+      stick.classList.add('studio-stick-custom')
     }
-    stick.style.setProperty('--studio-stick-x', `${x}px`)
-    stick.style.setProperty('--studio-stick-y', `${y}px`)
-    stick.classList.add('studio-stick-custom')
     layoutShortcuts(x, y, w, h, blockers)
   }
   let drag: { id: number; x: number; y: number; left: number; top: number; moved: boolean } | null = null
@@ -161,7 +167,7 @@ export function mountStudioHud(stick: HTMLElement, routes: Routes) {
     if (swallowClick) return
     point = null
     stick.classList.remove('studio-stick-custom')
-    document.body.classList.remove('studio-shortcuts-attached')
+    apply()
     try { localStorage.removeItem(POSITION) } catch { /* only in this view */ }
   })
   window.addEventListener('resize', apply, { passive: true })

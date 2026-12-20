@@ -1,10 +1,15 @@
 /* Step 1. Stage a title screen over the city, not inside a full-screen card. */
 #menu.entry-on:has(#entry.en-studio) > #menu-poster {
-  background: #365044 url('/brand/title-p-hd.webp') center / cover no-repeat;
+  background: #365044 url('/brand/title-p-hd.webp') center / cover no-repeat !important;
 }
+#menu.entry-on.studio-loading > #menu-poster {
+  opacity: 1 !important;
+  transition: none !important;
+}
+#menu.entry-on.studio-loading > #menu-preview { visibility: hidden; }
 @media (min-width: 721px) {
   #menu.entry-on:has(#entry.en-studio) > #menu-poster {
-    background-image: url('/brand/title-l-1920.webp');
+    background-image: url('/brand/title-l-1920.webp') !important;
   }
 }
 
@@ -53,6 +58,7 @@ html body #menu.entry-on #entry.en-studio .en-shade {
   animation: none;
   cursor: default;
 }
+html[data-ui] body #menu.entry-on #entry.en-studio .en-head,
 html body #menu.entry-on #entry.en-studio .en-head {
   position: absolute;
   top: calc(clamp(67px, 11dvh, 108px) + clamp(76px, 14dvh, 122px));
@@ -63,10 +69,11 @@ html body #menu.entry-on #entry.en-studio .en-head {
   margin: 0;
   padding: 8px 0 0;
   text-align: center;
-  font: 600 clamp(21px, 4vw, 31px)/1.12 Georgia, serif;
+  font: 700 clamp(21px, 4vw, 31px)/1.12 Georgia, serif !important;
   color: var(--studio-ivory) !important;
   -webkit-text-fill-color: currentColor !important;
-  text-shadow: 0 2px 8px #071812, 0 1px 2px #071812;
+  text-shadow: 0 2px 8px #071812, 0 1px 3px #071812 !important;
+  background: radial-gradient(ellipse, #071c16dc 0%, #071c1677 52%, transparent 74%);
 }
 #menu #entry.en-studio .en-head::before {
   content: '';
@@ -86,7 +93,7 @@ html body #menu.entry-on #entry.en-studio .en-head {
   margin: 0 auto;
 }
 html body #menu.entry-on #entry.en-studio .en-actions :is(#play.en-play, #try-lesson.en-try) {
-  --face: linear-gradient(180deg, #215743, #0a2c21);
+  --face: linear-gradient(180deg, #338065, #104c39 65%, #0a3326);
   --edge: #06271b;
   display: flex;
   justify-content: center;
@@ -105,7 +112,7 @@ html body #menu.entry-on #entry.en-studio .en-actions :is(#play.en-play, #try-le
   text-wrap: balance;
   text-shadow: none !important;
 }
-html body #menu.entry-on #entry.en-studio .en-actions #try-lesson.en-try {
+html body #menu.entry-on #entry.en-studio .en-actions #play.en-play {
   --face: linear-gradient(180deg, #fffaf0, #e9dcc0);
   --edge: #aa8955;
   color: #302619 !important;
@@ -144,7 +151,8 @@ html body #menu.entry-on #entry.en-studio .en-actions :is(#play, #try-lesson):ac
 @media (max-height: 510px) {
   #menu #entry.en-studio .en-title { top: 12px; }
   #menu #entry.en-studio .en-logo { height: clamp(40px, 15dvh, 62px); max-width: 38vw; }
-  html body #menu.entry-on #entry.en-studio .en-head { top: calc(12px + clamp(40px, 15dvh, 62px)); font-size: 18px; }
+  html[data-ui] body #menu.entry-on #entry.en-studio .en-head,
+html body #menu.entry-on #entry.en-studio .en-head { top: calc(12px + clamp(40px, 15dvh, 62px)); font-size: 18px; }
   #menu #entry.en-studio .en-actions { bottom: max(38px, calc(5dvh + env(safe-area-inset-bottom))); }
   #menu #entry.en-studio #menu-note { bottom: 25px; }
 }
@@ -174,7 +182,8 @@ html body #menu.entry-on #entry.en-studio .lang-pick.lang-title {
   inset: max(14px, env(safe-area-inset-top)) auto auto max(16px, env(safe-area-inset-left));
   z-index: 5;
 }
-html body #menu.entry-on #entry.en-studio :is(.lang-code, .en-pref svg) {
+html[data-ui] body #menu.entry-on #entry.en-studio :is(.lang-code, .en-pref svg, .en-more summary),
+html body #menu.entry-on #entry.en-studio :is(.lang-code, .en-pref svg, .en-more summary) {
   color: var(--studio-ivory) !important;
   -webkit-text-fill-color: currentColor !important;
 }
@@ -228,17 +237,36 @@ html body #menu.entry-on #entry.en-studio .lang-title > span:first-child {
 html body #menu.entry-on #entry.en-studio .en-admission h2 { margin: 0; font: 700 30px/1.1 Georgia, serif !important; }
 html body #menu.entry-on #entry.en-studio .en-admission p { margin: 10px 0 18px; color: #efe5cf; font: 500 14px/1.45 system-ui, sans-serif; }
 html body #menu.entry-on #entry.en-studio .en-admission form { display: grid; gap: 9px; }
-html body #menu.entry-on #entry.en-studio .en-admission button {
+html[data-ui] body #menu.entry-on #entry.en-studio dialog.en-admission button,
+html body #menu.entry-on #entry.en-studio dialog.en-admission button {
   min-height: 44px;
   padding: 8px 12px;
   border: 1px solid #d4b475 !important;
   border-radius: 10px !important;
   background: linear-gradient(#285441, #133b2e) !important;
-  color: #fff5e0 !important; -webkit-text-fill-color: currentColor !important;
+  color: #fff5e0 !important; -webkit-text-fill-color: #fff5e0 !important;
+  text-shadow: none !important;
   box-shadow: inset 0 1px 2px #fff2c52e, 0 2px #071d15 !important;
   font: 700 15px/1.2 system-ui, sans-serif;
 }
-html body #menu.entry-on #entry.en-studio .en-admission .en-admission-primary { color: #322719 !important; background: linear-gradient(#fff8e7, #e9d7af) !important; }
-html body #menu.entry-on #entry.en-studio .en-admission .en-admission-back { background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
+html[data-ui] body #menu.entry-on #entry.en-studio dialog.en-admission button.en-admission-primary,
+html body #menu.entry-on #entry.en-studio dialog.en-admission button.en-admission-primary { color: #322719 !important; -webkit-text-fill-color: #322719 !important; background: linear-gradient(#fff8e7, #e9d7af) !important; }
+html[data-ui] body #menu.entry-on #entry.en-studio dialog.en-admission button.en-admission-back,
+html body #menu.entry-on #entry.en-studio dialog.en-admission button.en-admission-back { background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
 html body #menu.entry-on #entry.en-studio .en-admission button:active { transform: translateY(2px); }
 html body #menu.entry-on #entry.en-studio .en-admission button:focus-visible { outline: 2px solid #00e676; outline-offset: 2px; }
+
+/* Keep every label readable in both themes, including icon paths with their own paints. */
+html[data-ui] body #menu.entry-on #entry.en-studio .en-pref svg {
+  color: #fff3d4 !important;
+}
+html[data-ui] body #menu.entry-on #entry.en-studio .en-music svg path[stroke],
+html[data-ui] body #menu.entry-on #entry.en-studio .en-theme svg :is(path,circle) {
+  stroke: currentColor !important;
+}
+html[data-ui] body #menu.entry-on #entry.en-studio .en-music svg path:not([stroke]) {
+  fill: currentColor !important;
+}
+html[data-ui] body #menu.entry-on #entry.en-studio .en-music[data-playing=true] svg {
+  color: var(--studio-green) !important;
+}

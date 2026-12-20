@@ -80,6 +80,7 @@ function revealCity() {
   beginRecap(currentRecapPlayer)
   step('enter_city')
   menu.hidden = true
+  menu.classList.remove('studio-loading')
   document.documentElement.classList.remove('title-on')
   const boot = document.querySelector('#boot')
   if (boot) {
@@ -96,6 +97,12 @@ async function begin() {
   play.disabled = true
   play.textContent = 'Opening the district'
   menuNote.textContent = ''
+  // The title renderer is about to release its context. Reveal its already-loaded
+  // still before disposing the canvas so the handoff never flashes an empty sky.
+  if (__STUDIO_TITLE__) {
+    menu.classList.add('studio-loading')
+    menu.classList.remove('preview-live')
+  }
   try { stopPreview() } catch { /* */ }
   stopPreview = () => {}
   // Two frames so Mac Safari frees the title-preview GL context before the city canvas asks for one.
@@ -132,6 +139,7 @@ async function begin() {
     if (new URLSearchParams(location.search).get('tour') === 'zahra') {
       // A guided 3D request must not silently hand off to the accessibility map.
       menu.hidden = false
+      menu.classList.remove('studio-loading')
       play.disabled = false
       play.textContent = 'Retry 3D'
       play.addEventListener('click', (e) => { e.stopImmediatePropagation(); location.reload() }, { capture: true, once: true })
@@ -160,6 +168,7 @@ async function begin() {
       } catch { /* No session storage. Leave retry in the player's hands. */ }
     }
     opening = false
+    menu.classList.remove('studio-loading')
     play.disabled = false
     play.textContent = hasAccountSession() ? 'Continue' : 'Enter the City'
     menu.hidden = false

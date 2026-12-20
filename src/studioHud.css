@@ -91,11 +91,19 @@
   #studio-stick-handle {
     display: grid; place-items: center;
     position: absolute; left: 50%; bottom: -13px; translate: -50% 0;
-    width: 46px; height: 34px; padding: 0!important; touch-action: none; cursor: grab;
-    background: #0a2c21!important; border: 1px solid var(--studio-hud-gold)!important;
-    border-radius: 17px!important; box-shadow: 0 2px 5px #001c13a0!important;
+    width: 46px; height: 26px; min-height: 0!important; padding: 0!important; touch-action: none; cursor: grab;
+    background: transparent!important; border: 0!important;
+    border-radius: 13px!important; box-shadow: none!important;
   }
-  #studio-stick-handle svg { width: 16px!important; height: 16px!important; }
+  #studio-stick-handle svg { display: none; }
+  #studio-stick-handle::after {
+    content: ''; width: 22px; height: 3px; border-radius: 2px;
+    background: #f1d9a4; box-shadow: 0 1px 2px #041c16;
+    pointer-events: none;
+  }
+  &.studio-shortcuts-attached :is(#city-quick-dock :is(#rail-toggle,#shot,#cam-toggle), #ask-zahra.gd-city-face,#city-metas) {
+    border-radius: 50%!important;
+  }
  }
 }
 
@@ -110,10 +118,10 @@
   html body.studio-hud-mounted.touch.rail-shut:not(.studio-flying,.sheet-open,.cc-sheet-on,.selfie-mode,.drone-mode,.glass-mode,.riding,.cab-ride,.car-drive,.on-metro,.mentor-on):not(:has(#menu:not([hidden]),dialog[open],.gdesk,#login-dlg)) #stick.studio-stick-custom {
     position: fixed!important; inset: var(--studio-stick-y) auto auto var(--studio-stick-x)!important;
   }
-  html body.studio-hud-mounted.touch.rail-shut.studio-shortcuts-attached:not(.studio-flying,.sheet-open,.cc-sheet-on,.selfie-mode,.drone-mode,.glass-mode,.riding,.cab-ride,.car-drive,.on-metro,.mentor-on):not(:has(#menu:not([hidden]),dialog[open],.gdesk,#login-dlg)) #city-quick-dock :is(#shot,#cam-toggle) {
+  html body.studio-hud-mounted.touch.rail-shut.studio-shortcuts-attached:not(.studio-flying,.sheet-open,.cc-sheet-on,.selfie-mode,.drone-mode,.glass-mode,.riding,.cab-ride,.car-drive,.on-metro,.mentor-on):not(:has(#menu:not([hidden]),dialog[open],.gdesk,#login-dlg)) #city-quick-dock :is(#shot,#cam-toggle,#rail-toggle) {
     inset: var(--studio-shortcut-y) auto auto var(--studio-shortcut-x)!important;
   }
-  html body.studio-hud-mounted.touch.rail-shut:has(#studio-hud-top button):not(.studio-flying,.sheet-open,.cc-sheet-on,.selfie-mode,.drone-mode,.glass-mode,.riding,.cab-ride,.car-drive,.on-metro,.mentor-on):not(:has(#menu:not([hidden]),dialog[open],.gdesk,#login-dlg)) #city-quick-dock > #rail-toggle {
+  html body.studio-hud-mounted.touch.rail-shut:has(#studio-hud-top button):not(.studio-shortcuts-attached):not(.studio-flying,.sheet-open,.cc-sheet-on,.selfie-mode,.drone-mode,.glass-mode,.riding,.cab-ride,.car-drive,.on-metro,.mentor-on):not(:has(#menu:not([hidden]),dialog[open],.gdesk,#login-dlg)) #city-quick-dock > #rail-toggle {
     inset: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) auto auto!important;
     opacity: 1!important;
   }

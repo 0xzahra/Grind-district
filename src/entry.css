@@ -502,7 +502,7 @@ html[data-ui=light] #entry .en-shade {
   background: linear-gradient(90deg, #f6fcf9 0%, #f5fbf8ed max(355px,32%), transparent max(610px,61%));
 }
 html[data-ui=light] #entry .en-logo { filter: brightness(.6) saturate(1.3); }
-html[data-ui=light] body #menu.entry-on #entry :is(.en-head, .en-sub, .en-account, .en-guest span, #menu-note, .en-demo, .en-signin, .en-pref svg, .en-more summary, .lang-code) {
+html[data-ui=light] body #menu.entry-on #entry:not(.en-studio) :is(.en-head, .en-sub, .en-account, .en-guest span, #menu-note, .en-demo, .en-signin, .en-pref svg, .en-more summary, .lang-code) {
   color: var(--en-ink) !important; -webkit-text-fill-color: currentColor !important; text-shadow: none !important;
 }
 html[data-ui=light] body #menu.entry-on #entry :is(.en-pref, .en-more summary, .lang-pick.lang-title, .en-demo, .en-guest .en-signin, .en-links a) {

@@ -2841,7 +2841,7 @@ html[data-ui='light'] body :is(#sheet, #nav.cc, .mentor, #menu-panel) :is(small,
 html[data-ui='light'] body :is(#sheet, #nav.cc, .mentor) :is(.kicker, .xch-group, h3.lx-unit-t, .rail-head) { color: #8a6a2c !important; }
 html[data-ui='light'] body #npc-card .npc-doing { color: #8a6a2c !important; }
 /* Keys: light raised keys with dark labels (gold, green and red keys keep their own colours). */
-html[data-ui='light'] body :is(#sheet, #nav.cc, .mentor, #menu, .login-dlg) button:not(.primary):not(.xch-go):not([aria-selected='true']):not([aria-pressed='true']):not(.live):not(#menu-create):not(#play):not(#account-existing):not(.en-signin,.en-pill,.lx-stage *,.life-clip *),
+html[data-ui='light'] body :is(#sheet, #nav.cc, .mentor, #menu, .login-dlg) button:not(.primary):not(.xch-go):not([aria-selected='true']):not([aria-pressed='true']):not(.live):not(#menu-create):not(#play):not(#account-existing):not(.en-signin,.en-pill,.lx-stage *,.life-clip *,.en-studio :is(.en-admission,.en-actions) *),
 html[data-ui='light'] body #menu-profile,
 html[data-ui='light'] body #nav.cc :is(.cc-btn, .cc-item .cc-circle:not(.cc-accent)) {
   color: #2a261f !important; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) !important;
