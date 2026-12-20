@@ -22,6 +22,23 @@ const waiting: Array<() => void> = []
 /** main.ts draws the cast portraits with the game's own renderer. */
 export function setLivePortraitMaker(fn: (c: CastFigure) => Promise<string | null>): void { maker = fn; for (const w of waiting.splice(0)) w() }
 
+/** The portrait shots come out dark on phones, especially deeper skin tones, so lift the midtones once (same
+ *  figures, just readable in a small circle). Alpha is untouched, so the round backdrop still shows around them. */
+async function lift(url: string): Promise<string> {
+  try {
+    const img = new Image(); img.src = url; await img.decode()
+    const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight
+    const ctx = c.getContext('2d'); if (!ctx) return url
+    ctx.drawImage(img, 0, 0)
+    const data = ctx.getImageData(0, 0, c.width, c.height), d = data.data
+    const lut = new Uint8ClampedArray(256)
+    for (let v = 0; v < 256; v++) lut[v] = Math.min(255, Math.round(255 * ((v / 255) ** (1 / 1.7)) * 1.12))
+    for (let i = 0; i < d.length; i += 4) { d[i] = lut[d[i]!]!; d[i + 1] = lut[d[i + 1]!]!; d[i + 2] = lut[d[i + 2]!]! }
+    ctx.putImageData(data, 0, 0)
+    return c.toDataURL('image/png')
+  } catch { return url }
+}
+
 const cache = new Map<string, Promise<string | null>>()
 export function castPortrait(name: string): Promise<string | null> {
   const fig = CAST[name]
@@ -29,7 +46,7 @@ export function castPortrait(name: string): Promise<string | null> {
   let p = cache.get(name)
   if (!p) {
     p = new Promise<string | null>((ok) => {
-      const go = () => { maker!(fig).then(ok, () => ok(null)) }
+      const go = () => { maker!(fig).then((url) => (url ? lift(url).then(ok) : ok(null)), () => ok(null)) }
       if (maker) go(); else waiting.push(go)
     })
     cache.set(name, p)
