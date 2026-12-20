@@ -2,7 +2,7 @@
 export const VIBE_CHAPTERS = [
   {
     "title": "Start with a job, not a prompt",
-    "te": "Vibe coding means describing a task in plain English and checking the software AI helps you produce. You own the brief, the tests and the decision to publish. Start with one user and one finish line: a classmate can find the next workshop and save it. First build the visible page with made-up workshop data. Leave accounts, payments and chains out until that works.",
+    "te": "Vibe coding means describing a task in plain English and checking the software AI helps you produce. You own the brief, the tests and the decision to publish. Start with one user and one finish line: a classmate can find the next workshop and save it. First build the visible page with made-up workshop data. Leave accounts, payments and chains out until that works. For a game, name the action players repeat and what changes each time. Watch a new player try it before claiming it is fun.",
     "prompt": "Build one workshop-list page for students. Show three made-up workshops and a working Save button. Keep data in the browser. Do not add sign-in, a database, or a wallet. Tell me how to prove Save still works after a refresh.",
     "exercise": "Write one sentence defining the learner, the task and what passing looks like."
   },
@@ -40,19 +40,19 @@ export const VIBE_CHAPTERS = [
     "title": "Fix one failure before adding more",
     "te": "Save a working commit or a clean ZIP before changing something big. A ZIP may not include ignored settings, hosted data, accounts, secrets or Git history; test a restore before relying on it. Capture the first meaningful error and its steps, redact secrets, ask for a diagnosis, then approve the smallest patch. Test the exact failure and a neighbouring action that already worked. After repeated misses, stop the edit loop, return to a checkpoint and check your assumptions.",
     "prompt": "Diagnose first. Here are the exact redacted error, affected page and steps. Name the cause, one small change and two tests. Do not rewrite working code. Wait for approval before editing.",
-    "exercise": "A ZIP imports but cannot start. Check its declared scripts and settings names before asking for a rewrite."
+    "exercise": "A ZIP imports but cannot start. Check package.json for the run and build scripts, compare settings names to .env.example, and read the first error. Write down which file you would check first."
   },
   {
     "title": "From preview to publishing",
-    "te": "A studio preview, a hosted preview and a production site can use different settings, databases, URLs and sign-in redirects. Start with a preview using test data. Check a cold load, phone and desktop widths, errors, refresh and empty states. If a hosted setting changes, start a new build when the host requires it, and test the actual preview link. Before production, agree who approves the release and how to roll back. An optional showcase can use a working link and a short explanation of what passed; do not report mock learner counts as real.",
+    "te": "A studio preview, a hosted preview and a production site can use different settings, databases, URLs and sign-in redirects. Start with a preview using test data. Check a cold load, phone and desktop widths, errors, refresh and empty states. If a hosted setting changes, start a new build when the host requires it, and test the actual preview link. A working preview is not a working live app. Test again from the published link before sharing it. Before production, agree who approves the release and how to roll back. Keep release notes: what changed, the checks you ran, which link you tested, and the last working version you can restore. If you have only tested a preview, label your proof as preview, not live.",
     "prompt": "Review the preview checklist without publishing. Point out missing test settings by name only, describe how to rerun the build, and give me the three checks I must repeat on the hosted link.",
-    "exercise": "A local preview works but the host says a setting is missing. Locate its name, set it in preview only, rebuild and verify there."
+    "exercise": "In Playground, fix the missing sample setting, rerun the preview build and verify Save on phone and desktop. Copy the release notes and mark what is still a rehearsal."
   },
   {
     "title": "Test networks are optional",
     "te": "A normal web app needs no chain. If a chain adds a real feature, start with a read-only example or a separate practice wallet and test funds. An RPC URL is how a project talks to the network; an explorer lets you check what that network recorded. Solana Devnet is for app development; Solana Testnet primarily exercises the network and validators. Base Sepolia and NEAR Testnet are different practice networks, not interchangeable settings. Verify wallet, RPC and explorer all show the same network. Network badges and wallet connections do not prove a transaction happened. Keep any real release or payment behind a separate approval.",
     "prompt": "Add only a read-only example on the chosen practice network. Show the active network badge and how to verify it. Do not connect mainnet, request secrets, or sign a transaction.",
-    "exercise": "Identify the mismatch if the app says Base Sepolia and the explorer shows Solana Devnet."
+    "exercise": "Select a practice network in Playground. Make the sample wallet, RPC and explorer agree before you rehearse a release. A regular website can skip this check entirely."
   },
   {
     "title": "Before you paste into an AI tool",
@@ -125,7 +125,7 @@ export const VIBE_STAGES = [
   ],
   [
     "Verify the preview",
-    "Your first patch is ready. A green build alone does not test the experience.",
+    "The sample preview now builds. A green build alone does not tell you whether Save works.",
     "Test Save → Refresh on phone and desktop, plus a neighbouring action.",
     "Skip checking refresh because the build says success.",
     2,
@@ -135,7 +135,7 @@ export const VIBE_STAGES = [
   ],
   [
     "Rehearse the release",
-    "The preview passed. If you picked a network, its wallet, RPC and explorer must agree.",
+    "Your phone and desktop checks passed. Record what you tested. If you chose a network, compare its three sample labels first.",
     "Record the proof and rollback point. Rehearse publication here without sending or signing anything.",
     "Switch the exercise to mainnet or call the preview a verified production launch.",
     1,
