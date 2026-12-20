@@ -112,7 +112,7 @@
 .gd-peep-avatar.gd-peep-bounce { animation: gd-peep-bounce .45s ease; }
 .gd-peep-avatar:focus-visible { outline: 2px solid #f6d6a0; outline-offset: 2px; }
 .gd-peep-name { font-weight: 700; font-size: 14px; color: #cdeede; }
-.gd-peep-foot { display: flex; justify-content: center; align-items: center; gap: 8px; padding: 8px 16px 14px; }
+.gd-peep-foot { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; padding: 8px 16px 14px; }
 .gd-peep-card button.gd-peep-voice {
   display: inline-flex; align-items: center; gap: 5px; min-height: 40px; padding: 6px 12px;
   border-radius: 999px; cursor: pointer; border: 1px solid #3b796b; background: #123a31;
@@ -154,3 +154,10 @@
 
 /* Tucked away while the Playground Wallet dialog is open on any screen. */
 .gd-peep.gd-peep-tucked, .gd-peep.gd-peep-tucked:popover-open { display: none !important; }
+
+.gd-peep-recording {
+  margin: 4px 16px 0; padding: 9px 12px; border: 1px solid #3b796b;
+  border-radius: 12px; color: #cdeede; font-size: 13px; overflow-wrap: anywhere;
+}
+.gd-peep-recording p { margin: 3px 0 0; }
+.gd-peep-recording[hidden], .gd-peep-card button.gd-peep-voice[hidden] { display: none !important; }

@@ -121,7 +121,7 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
   const say = (kind: MentorKind, space?: string) => {
     if (closed) return
     mentorLine = mentor.line(kind, space)
-    setZahraPeepLine(mentorLine)
+    setZahraPeepLine(mentorLine, space ?? mentor.space)
   }
   const mentorSay = (text: string) => {
     if (closed) return
