@@ -19,6 +19,7 @@ import { GUIDE } from './guide.ts'
 import { installLayers } from './layers.ts'
 import { cityMentor } from './cityMentor.ts'
 import { practiceTarget } from './lessonLinks.ts'
+import { mountFirstLessonCard } from './firstLessonCard.ts'
 
 const WALK = 2.7
 const RUN = 5.5
@@ -719,4 +720,5 @@ export async function startFlat(onReady: () => void): Promise<void> {
     }
   }
   requestAnimationFrame(frame)
+  mountFirstLessonCard()
 }
