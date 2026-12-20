@@ -47,9 +47,13 @@
     background-image:linear-gradient(180deg,#fff2,transparent 52%,#0524131c)!important;
   }
   #nav.cc .cc-grid #cc-playground:enabled {
-    background:var(--gd-sheen) #163d30!important;color:#f3f8f1!important;
+    background:linear-gradient(#ffffff12,transparent 62%) #123c30!important;color:#f4fff9!important;
     border:1px solid #3b6b57!important;
   }
+  #nav.cc .cc-grid #cc-playground :is(.cc-label,.cc-practice-copy small,.cc-circle) {
+    color:#f4fff9!important; -webkit-text-fill-color:currentColor!important;
+  }
+  #nav.cc .cc-grid #cc-playground .cc-circle :is(svg,path) {stroke:#f4fff9!important}
   @media(hover:hover) {
     #nav.cc .cc-grid #cc-playground:enabled:hover {background-color:#215442!important}
   }

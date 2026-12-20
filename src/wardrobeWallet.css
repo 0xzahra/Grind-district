@@ -308,3 +308,24 @@
     #cc-sheet-body .wal-recent .wal-tx-ico { width:27px; height:27px }
   }
 }
+
+@layer wardrobe-wallet {
+  #cc-sheet-body .wal-hero::before {content:none!important}
+  #cc-sheet-body .wal-hero .wal-big {margin:3px 0 7px!important}
+  #cc-sheet-body .wal-hero .wal-split {padding-block:7px 0!important}
+  #cc-sheet-body .wal-hero .wal-split-note {
+    margin:6px 2px 12px!important; max-width:34ch; margin-inline:auto!important;
+  }
+  #cc-sheet-body .wal-wallet-details {
+    color:#e2f4ea; border-top:1px solid #ffffff2a;
+  }
+  #cc-sheet-body .wal-wallet-details summary {
+    cursor:pointer; min-height:44px; padding:12px 3px;
+    font-size:12px; font-weight:650; color:#e2f4ea;
+  }
+  #cc-sheet-body .wal-wallet-details .wal-id {justify-content:start; margin:0 3px 7px!important}
+  #cc-sheet-body .wal-recent .wal-tx div b {
+    white-space:normal; overflow-wrap:anywhere; line-height:1.24;
+  }
+  #cc-sheet-body .wal-recent .wal-tx-amt {font-size:clamp(11px,3.6vw,14px); text-align:end}
+}

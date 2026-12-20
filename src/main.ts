@@ -39,8 +39,7 @@ import { MAP_LIMIT } from './minimap.ts'
 import { publishProfile, setCharacterSource } from './share.ts'
 import { startPrayerReminders } from './prayer.ts'
 import { FAITH_PLACES } from './world.ts'
-import { startMoments, initCareer, renderCareer, renderFeed, onCareer, feedRankUp, getCareer, setStepSource } from './career.ts'
-import { JOBS } from './careerData.ts'
+import { startMoments, initCareer, renderCareer, renderFeed, onCareer, feedRankUp, setStepSource } from './career.ts'
 import { currentNotificationOwner, getNotes, isCurrentNotification, markRead, setNoteFollow, mountNotifications, notify, onNotesChange, prepareReleaseNotes, publishReleaseNotes, unreadCount, type ReleaseNote } from './notify.ts'
 import type { NotificationAction } from './notificationActions.ts'
 import { createNotificationInbox } from './notificationInbox.ts'
@@ -1474,12 +1473,7 @@ const apiAgents = createRemoteAgents(scene)
   const sheetBody = must<HTMLElement>('#cc-sheet-body')
   const paintStatus = () => {
     must('#cc-balance').textContent = `$${getSave().ledger.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-    {
-      const jobId = getCareer().job
-      const jobTitle = jobId ? (JOBS.find((j) => j.id === jobId)?.title ?? '') : ''
-      // The rank lives on the Profile now; the wallet card says what you do and where the history is.
-      must('#cc-rank').textContent = jobTitle ? `${jobTitle} · tap for history` : 'History and wallets'
-    }
+    must('#cc-rank').textContent = 'Play money and history'
   }
   // These are shortcuts; full Needs and personalised suggestions live behind their buttons.
   startForYou()
@@ -1657,7 +1651,7 @@ const apiAgents = createRemoteAgents(scene)
     const greet = el('div', '', 'wal-greet')
     const ini = (save.name || save.username || 'G').trim().split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()
     const who = el('div')
-    who.append(el('b', save.name || save.username || 'Guest wallet'), el('small', 'Available · play money'))
+    who.append(el('b', save.name || save.username || 'Guest wallet'), el('small', 'Available play money'))
     let hideBal = false; try { hideBal = localStorage.getItem('gd.wallet.hide') === '1' } catch { /* private mode */ }
     const eye = el('button', '', 'wal-eye'); eye.type = 'button'
     greet.append(el('span', ini, 'wal-avatar'), who, eye)
@@ -1680,12 +1674,13 @@ const apiAgents = createRemoteAgents(scene)
     if (nearChip) chips.push(nearChip)
     if (chips.length) idRow.append(...chips)
     else idRow.append(el('small', `Wallet ID ${save.username ? '@' + save.username : 'guest'}`))
-    idRow.append(el('span', 'PLAY', 'wal-cur'))
+    const details = el('details', '', 'wal-wallet-details')
+    details.append(el('summary', 'Wallet details'), idRow)
     const split = el('p', '', 'cc-split wal-split')
     const paintSplit = () => { const b = balanceSplit(); split.replaceChildren(); for (const [k, v] of [['Earned in the city', b.earned], ['Topped up', b.toppedUp]] as const) { const c = el('span'); c.append(el('small', k), el('b', hideBal ? '$ ••••' : `$${v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`)); split.append(c) } }
     paintSplit()
     // Which money goes first, in one line (state.ts settleBuckets): earned, then topped up.
-    const splitNote = el('p', 'Earned money is spent first. No withdrawals.', 'wal-split-note')
+    const splitNote = el('p', 'Earned balance is spent first. Play money cannot be withdrawn.', 'wal-split-note')
     const tick = window.setInterval(() => {
       if (ccSheet.hidden || sheetTitle.textContent !== 'Balance' || !big.isConnected) { clearInterval(tick); return }
       if (big.dataset.v !== getSave().ledger.toFixed(2)) { paintBig(); paintSplit(); paintSpend(); paintAssets(); paintRecent() }
@@ -1729,7 +1724,7 @@ const apiAgents = createRemoteAgents(scene)
       shop: go(() => ui.open('boutique')),
       trade: go(() => ui.open('trade')),
     })
-    hero.append(greet, big, idRow, keys, split, splitNote)
+    hero.append(greet, big, split, splitNote, keys, details)
     sheetBody.replaceChildren(hero)
     const TX_ICO: Record<string, string> = {
       in: '<svg viewBox="0 0 24 24"><path d="M17 7 7 17m0 0h7.5M7 17V9.5"/></svg>',
@@ -1744,7 +1739,7 @@ const apiAgents = createRemoteAgents(scene)
     let showAll = false
     const paintRecent = () => {
       const moves = getSave().activities.filter((a) => a.kind === 'money' || a.kind === 'trade' || a.kind === 'gig' || a.kind === 'tax' || /\$/.test(a.detail + a.label))
-      const head = el('div', '', 'wal-recent-head'); head.append(el('b', 'Recent'))
+      const head = el('div', '', 'wal-recent-head'); head.append(el('b', 'Recent activity'))
       if (moves.length > 4) { const all = el('button', showAll ? 'Show less' : 'See all', 'wal-see'); all.type = 'button'; all.onclick = () => { showAll = !showAll; paintRecent() }; head.append(all) }
       recent.replaceChildren(head)
       for (const a of showAll ? moves : moves.slice(0, 4)) {
