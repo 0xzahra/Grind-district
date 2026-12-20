@@ -1701,6 +1701,12 @@
       "go": "tool:memes",
       "push": false
     },
-  {"id":"u1220-meme-collection","title":"More memes to read and share","body":"Search the bigger meme library from Menu → Memes, or switch to Templates to preview and share 24 city memes. Templates are also under Post a bounty.","go":"tool:memes","push":false}
-]
+  {"id":"u1220-meme-collection","title":"More memes to read and share","body":"Search the bigger meme library from Menu → Memes, or switch to Templates to preview and share 24 city memes. Templates are also under Post a bounty.","go":"tool:memes","push":false},
+    {
+      "id": "u1220-compact-campus",
+      "title": "A clearer menu and lesson list",
+      "body": "Needs now share one card, and Playground sits next to Learn. Find gold checks and History under Lessons, with one certificate for Career and Web3.",
+      "push": false
+    }
+  ]
 }

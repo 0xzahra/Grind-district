@@ -114,3 +114,5 @@
     #sheet .sheet-card:has(.gd-guide-rail + .lx){scroll-padding-top:60px}
   }
 }
+
+#sheet .lx-card.done .lx-level.lx-pass { color:#f2d684; opacity:1; }

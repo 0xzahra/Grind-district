@@ -5,7 +5,7 @@
 import { getSave } from './state.ts'
 import { SKILL_ORDER, type SkillId } from './logic.ts'
 
-import { WORLDS, type World } from './campusSections.ts'
+import { WORLDS, campusPath, type World } from './campusSections.ts'
 export { WORLDS, type World } from './campusSections.ts'
 
 /** The lessons on the Campus path: every course except the old World 1 sorting check, which is off the path. One
@@ -19,13 +19,13 @@ export function worldDone(n: number): boolean {
   if (!w) return false
   return w.boss ? passed(w.boss) : w.missions.every(passed)
 }
-/** Worlds open in order. A World where an old save already passed a course stays open, so nothing earned is hidden. */
+/** Core topics follow the displayed path; Scam Safety is available early. A World where an old save already passed a course stays open, so nothing earned is hidden. */
 export function worldOpen(n: number): boolean {
-  // World 1 and World 5 (The Earning Map, the way into Careers and jobs) are open to everyone from the start.
+  // World 1 and World 5 (Career and Web3, the way into Careers and jobs) are open to everyone from the start.
   if (n <= 1 || n === 5) return true
   if (n === 6) return [1, 2, 3, 4, 5].every(worldDone)
   const w = WORLDS[n - 1]!
-  return worldDone(n - 1) || [...w.missions, ...(w.extra?.missions ?? [])].some(passed)
+  return worldDone(n === 3 ? 1 : n - 1) || [...w.missions, ...(w.boss ? [w.boss] : []), ...(w.extra?.missions ?? [])].some(passed)
 }
 export const scamShield = () => worldDone(2)
 /** Careers (jobs and career paths) open with the Pathfinder badge; a job taken before this update is kept. */
@@ -35,8 +35,8 @@ export const tradingOpen = () => worldOpen(6)
 export function worldOf(id: SkillId): World | undefined { return WORLDS.find((w) => w.missions.includes(id) || w.boss === id || w.extra?.missions.includes(id)) }
 /** Plain-words reason a topic is shut: names the topic to finish first, never a number. */
 export function worldLockText(n: number): string {
-  if (n === 6) return 'Finish the five Campus topics to open Your Career'
-  const prev = WORLDS.find((x) => x.n === n - 1)
+  if (n === 6) return 'Finish the core Campus sections, including scams, to unlock trading practice'
+  const prev = WORLDS.find((x) => x.n === (n === 3 ? 1 : n - 1))
   return prev ? `Finish ${prev.title} to open` : 'Finish the topic before it to open'
 }
 
@@ -51,10 +51,10 @@ export function lockReason(id: SkillId): string {
   return ''
 }
 /** Play order: every World's missions, then its final check, then its extra missions. */
-export const WORLD_ORDER: SkillId[] = WORLDS.flatMap((w) => [...w.missions, ...(w.boss ? [w.boss] : []), ...(w.extra?.missions ?? [])])
+export const WORLD_ORDER: SkillId[] = campusPath.flatMap((w) => [...w.missions, ...(w.boss ? [w.boss] : []), ...(w.extra?.missions ?? [])])
 /** Next mission on the main path (extras are optional and never block the next World). */
 export function nextMission(): SkillId | undefined {
-  const main = WORLDS.flatMap((w) => [...w.missions, ...(w.boss ? [w.boss] : [])])
+  const main = campusPath.flatMap((w) => [...w.missions, ...(w.boss ? [w.boss] : [])])
   return main.find((id) => !passed(id) && !lockReason(id)) ?? WORLD_ORDER.find((id) => !passed(id) && !lockReason(id))
 }
 export function badges(): string[] { return WORLDS.filter((w) => w.n < 6 && worldDone(w.n)).map((w) => w.badge || w.reward) }

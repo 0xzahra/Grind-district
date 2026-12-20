@@ -56,7 +56,7 @@ try {
       await page.evaluate(() => document.fonts.ready)
       assert.equal(await panel.locator('#cc-sheet-title').textContent(), 'Daily quests')
       assert.deepEqual(await panel.locator('.qs-text b').allTextContents(),
-        ['Pass a course', 'Read the McGrind board', 'Post a bounty', 'Visit the Chain Atlas'])
+        ['Pass a course', 'Read the McGrind board', 'Post a meme', 'Visit the Chain Atlas'])
       assert.match(await panel.locator('.qs-head').textContent(), /1 of 4 done today.*3-day streak/)
       assert.equal(await panel.locator('.qs-bar i').evaluate(el => el.style.width), '25%')
       assert.match(await panel.locator('.qs-row.done').textContent(), /Pass a course.*Done today/)

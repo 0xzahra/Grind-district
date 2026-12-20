@@ -336,8 +336,8 @@ function matchPane(): HTMLElement {
   }
   const paintIntro = () => {
     const intro = el('div','','bh-intro')
-    intro.append(el('small','Career compass'),el('h4','Find your next step','od-title'),
-      el('p','You don’t need to code to start in research, design, teaching or community work.','an-says'))
+    intro.append(el('h4','Find a Web3 role','od-title'),
+      el('p','Take the quiz for suggestions, or compare roles in the directory. Coding is optional.','an-says'))
     const choices = el('div','','bh-pathways')
     const tile = (tag:string,title:string,sub:string) => {
       const card = el('button','','bh-pathway')
@@ -346,9 +346,9 @@ function matchPane(): HTMLElement {
       choices.append(card)
       return card
     }
-    const go = tile('6 questions','Take the role quiz','Explore routes from your interests and current skills.')
+    const go = tile('Start here · 6 questions','Take the role quiz','Get suggestions based on what you enjoy and already do.')
     go.onclick = () => { answers = []; paintQ(0) }
-    const privateKey = tile('Device only','Try the private role finder','Check your skills yourself, or start with a short text excerpt.')
+    const privateKey = tile('Optional · Device only','Compare your skills','Check a few skills or paste a short excerpt from your CV.')
     privateKey.onclick = () => {
       if (privateKey.getAttribute('aria-busy') === 'true') return
       privateKey.setAttribute('aria-busy','true')
@@ -356,7 +356,9 @@ function matchPane(): HTMLElement {
         .finally(() => privateKey.removeAttribute('aria-busy'))
     }
     const notes = el('p','The role quiz saves its last answers on this device. The private finder never adds anything to your profile or CV.','an-says bh-fine')
-    const nodes: HTMLElement[] = [intro,start,choices,notes]
+    const learning = el('details', '', 'bh-learning-path')
+    learning.append(el('summary','Need a lesson first?'), start)
+    const nodes: HTMLElement[] = [intro,choices,learning,notes]
     if (answers.length === QUIZ.length) {
       const again = el('button', 'See my last quiz result', 'gm-key gm-ghost'); again.type = 'button'; again.onclick = paintResult; nodes.push(again)
     }

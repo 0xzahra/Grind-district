@@ -496,13 +496,18 @@ export function practicePicker(first: Practical) {
 // Install the same gateway on both the 3D and fallback control centres.
 // No dependence on recommendations, a course unlock or the optional chatbot.
 if (typeof document !== 'undefined') {
-  const slot = document.getElementById('nav-extras')
+  const slot = document.getElementById('cc-career')
   if (slot && !document.getElementById('cc-playground')) {
-    const play = node('button','Playground')
+    const play = node('button','')
+    play.type = 'button'
+    play.className = 'cc-item'
+    const icon = node('span'); icon.className = 'cc-circle'
+    icon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 6 6-3 8 3 6-3v15l-6 3-8-3-6 3zM8 3v15m8-12v15"/></svg>'
+    const label = node('span', 'Playground'); label.className = 'cc-label'
+    play.append(icon, label)
     play.id = 'cc-playground'
     play.setAttribute('aria-haspopup','dialog')
-    play.append(node('span', 'Open practice desks  ›'))
     play.onclick = () => void runLab('risk',true)
-    slot.before(play)
+    slot.after(play)
   }
 }

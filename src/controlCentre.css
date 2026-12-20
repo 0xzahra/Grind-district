@@ -141,20 +141,6 @@
   #nav .cc-grid #cc-needs .nd-track i { background:var(--city-accent)!important; filter:none!important }
   #nav .cc-grid #cc-needs .nd-row.mid .nd-track i { background:#b08b43!important }
   #nav .cc-grid #cc-needs .nd-row.low .nd-track i { background:#c47762!important }
-  #nav .cc-grid #cc-playground {
-    min-height:48px!important; margin:0!important; padding:9px 12px!important; gap:9px!important;
-    border:1px solid #3b6655!important; border-radius:9px!important; text-shadow:none!important;
-    box-shadow:none!important; text-align:start; color:#f7f4eb!important;
-    font:400 20px/1.15 var(--cc-display)!important; background:linear-gradient(102deg,#153b2d,#194d3c)!important;
-  }
-  #nav .cc-grid #cc-playground::before {
-    content:''; width:18px; height:18px; flex:none; background:#e3bd78;
-    mask:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linejoin='round'%3E%3Cpath d='m2 6 6-3 8 3 6-3v15l-6 3-8-3-6 3zM8 3v15m8-12v15'/%3E%3C/svg%3E");
-  }
-  #nav .cc-grid #cc-playground span {
-    min-width:0; margin-inline-start:auto; text-align:end; color:#bce3ce!important;
-    font:630 12px/1.2 var(--cc-type)!important; overflow-wrap:anywhere;
-  }
   #nav .cc-grid :is(button,summary):focus-visible {
     outline:2px solid var(--city-accent)!important; outline-offset:2px!important;
   }
@@ -165,7 +151,6 @@
     #nav .cc-grid :is(.cc-item,.cc-btn,#cc-status,#cc-needs,#cc-picks button):hover {
       background:var(--city-key)!important; filter:none!important;
     }
-    #nav .cc-grid #cc-playground:hover { background:#205b47!important }
   }
   [dir=rtl] #nav #cc-status .cc-wal-go { transform:scaleX(-1) }
   @media(max-width:355px) {
@@ -214,7 +199,73 @@
   #nav.cc .cc-grid #cc-picks .fy-head{min-height:32px;gap:4px}
   #nav.cc .cc-grid #cc-picks .fy-go,#nav.cc .cc-grid #cc-featured{min-height:44px!important;padding-block:3px!important}
   #nav.cc .cc-grid #cc-picks .fy-title{font-size:1rem!important;line-height:1.2!important}
-  #nav.cc .cc-grid #cc-playground{padding-block:4px!important;min-height:46px!important}
   #nav.cc .cc-grid :is(.cc-item,.cc-btn){min-height:44px!important}
   #nav.cc .cc-grid .cc-cat{margin-block:5px 0!important}
+}
+
+/* Control center: compact utility cards, then Learn and Playground side by side. */
+@layer cityPreferences {
+  #nav.cc .cc-grid { --gd-logo-green:#06ed79 }
+  #nav.cc .cc-grid .cc-quad { padding:0!important }
+  #nav.cc .cc-grid :is(#cc-status,#cc-needs) { min-height:70px!important; align-self:stretch }
+  #nav.cc .cc-grid #cc-needs {
+    display:grid; gap:5px!important; padding:8px 10px!important;
+    border:1px solid var(--city-stroke)!important; background:var(--city-panel)!important;
+  }
+  #nav.cc .cc-grid #cc-needs .nd-head { padding:0; align-items:center }
+  #nav.cc .cc-grid #cc-needs .nd-bars { gap:5px 12px!important }
+  #nav.cc .cc-grid #cc-picks {
+    display:grid!important; gap:0 10px; align-items:center; padding:0 8px!important;
+    border:1px solid var(--city-stroke)!important; border-radius:10px!important;
+  }
+  #nav.cc .cc-grid #cc-picks:not(:has(> :not([hidden]))) { display:none!important }
+  #nav.cc #cc-picks .fy-head { min-height:32px; gap:4px; padding:0 }
+  #nav.cc #cc-picks :is(.fy-go,#cc-featured) { min-height:44px!important; padding-block:3px!important; margin:0!important }
+  #nav.cc #cc-picks .fy-title { font:650 14px/1.2 var(--cc-type)!important }
+  #nav.cc #cc-picks .fy-why { font-size:11px }
+  #nav.cc #cc-picks .fy-ico { width:24px; height:24px; font-size:14px }
+  #nav.cc #cc-picks .fy-action { background:var(--gd-logo-green)!important; color:#082a21!important }
+  #nav.cc .cc-grid :is(#cc-career,#cc-playground) {
+    grid-column:span 2!important; flex-direction:row!important; min-height:46px!important; gap:7px!important;
+  }
+  #nav.cc .cc-grid #cc-playground:not(:disabled) {
+    background:var(--gd-logo-green)!important; color:#082a21!important; border:1px solid #059d57!important;
+  }
+  #nav.cc .cc-grid #cc-playground :is(.cc-label,svg) { color:#082a21!important }
+  @media (hover:hover) {
+    #nav.cc .cc-grid #cc-playground:not(:disabled):hover { filter:brightness(1.08)!important }
+  }
+  @media (min-width:740px) {
+    #nav.cc .cc-grid #cc-picks:has(> #cc-foryou:not([hidden])):has(> #cc-featured) { grid-template-columns:minmax(0,1fr) minmax(0,1fr) }
+    #nav.cc #cc-picks #cc-featured:not(:first-child) { border-top:none!important; padding-inline-start:9px!important }
+  }
+}
+
+/* Wider panels only on PC. Keep phone widths and scrolling independent. */
+@layer cityPreferences {
+  @media (min-width:800px) {
+    #nav.cc #cc-sheet[data-view=quests] { width:min(740px,calc(100vw - 48px))!important; max-width:none!important }
+    #nav.cc #cc-sheet[data-view=quests] .qs-list { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
+    #nav.cc #cc-sheet[data-view=memes] { width:min(920px,calc(100vw - 48px))!important; max-width:none!important }
+    #nav.cc #cc-sheet[data-view=career] { width:min(680px,calc(100vw - 48px))!important; max-width:none!important }
+  }
+  #nav.cc #cc-sheet[data-view=quests] .qs-go { min-height:44px!important }
+  #nav.cc #cc-sheet[data-view=quests] .qs-row { min-width:0; overflow-wrap:anywhere }
+  #nav.cc #cc-sheet .cr-feed { list-style:none; margin:7px 0 0; padding:0; display:grid; gap:5px }
+  #nav.cc #cc-sheet .cr-feed li { display:grid; gap:3px; padding:7px 10px; border:1px solid var(--city-stroke); border-radius:10px; background:var(--city-panel) }
+  #nav.cc #cc-sheet .cr-feed time { color:var(--city-muted); font-size:.74rem }
+  #nav.cc #cc-sheet .cr-feed p { margin:0; line-height:1.38; font-size:.88rem }
+  #nav.cc #cc-sheet .cr-feed button.cr-feed-action {
+    justify-self:start; min-height:44px; margin:0; padding:0!important; background:none!important; border:0!important;
+    box-shadow:none!important; text-shadow:none!important; color:var(--city-accent)!important; text-decoration:underline;
+  }
+}
+
+@layer cityPreferences {
+  #nav.cc .cr-pass { display:inline-block; margin-inline-end:.38em; color:#725013; background:#f8e8b1; border-radius:6px; padding:0 .3em; font-weight:800 }
+  #nav.cc #cc-sheet .cr-feed li { grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:3px 10px }
+  #nav.cc #cc-sheet .cr-feed time { grid-column:1/-1 }
+  #nav.cc #cc-sheet .cr-feed p { grid-column:1 }
+  #nav.cc #cc-sheet .cr-feed li:not(:has(button)) p { grid-column:1/-1 }
+  #nav.cc #cc-sheet .cr-feed button.cr-feed-action { min-height:42px }
 }

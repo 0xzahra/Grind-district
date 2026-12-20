@@ -5,9 +5,9 @@ import { COURSES } from './courses.ts'
 import { getSave } from './state.ts'
 import { RANKS, SKILL_META, type SkillId } from './logic.ts'
 import { openSectionCertificate } from './sectionCertificate.ts'
-import { sectionCredentials, missingSectionLessons } from './campusSections.ts'
+import { campusDisplaySections, sectionCredentials, missingSectionLessons } from './campusSections.ts'
 import { courseArt } from './courseArt.ts'
-import { PATH_LESSONS, WORLDS, worldOpen, worldDone, lockReason, worldLockText, nextMission, badges, scamShield } from './worlds.ts'
+import { PATH_LESSONS, worldOpen, lockReason, worldLockText, nextMission, badges, scamShield } from './worlds.ts'
 import { EARNING_MAP, EARNING_WARNING } from './worldCourses.ts'
 
 /** World 5's browsable Earning Map: four groups, each branch expands to its list. */
@@ -115,20 +115,20 @@ export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () =>
   root.append(path)
   const earned = badges()
   if (earned.length) root.append(h('p', 'lx-sub', 'Badges: ' + earned.join(', ')))
-  for (const w of WORLDS) {
-    const ids = [...w.missions, ...(w.boss ? [w.boss] : [])]
+  for (const w of campusDisplaySections) {
+    const ids = [...w.missions, ...(w.boss ? [w.boss] : []), ...(w.followOn?.missions ?? [])]
     const got = ids.filter(passed).length
     const open = worldOpen(w.n)
     // Each world folds under its header so Campus is not one long scroll: a finished world closes with a tick,
     // the world you are on opens, locked ones stay shut. Tap a header to open or close it.
-    const done = worldDone(w.n)
+    const done = ids.every(passed)
     const unit = h('details', `lx-unit lx-world${open ? '' : ' locked'}${done && w.n < 6 ? ' won' : ''}`) as HTMLDetailsElement
     const hasNext = [...ids, ...(w.extra?.missions ?? [])].includes(nextId as SkillId)
     unit.open = open && (hasNext || !done)
     const sum = h('summary', 'lx-unit-sum')
     const uh = h('div', 'lx-unit-h'); uh.append(ring(got / ids.length, 36, done ? '✓' : `${got}/${ids.length}`))
     const ut = h('div')
-    const detail = !open ? worldLockText(w.n) : w.n < 6 ? w.reward + ' · ' + w.unlocks : w.unlocks
+    const detail = !open ? worldLockText(w.n) : w.reward + ' · ' + w.unlocks
     ut.append(h('b', '', w.title), h('small', 'lx-badge', detail))
     uh.append(ut, h('span', 'lx-chev')); sum.append(uh); unit.append(sum)
     const grid = h('div', 'lx-grid')
@@ -142,7 +142,7 @@ export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () =>
       if (lock) card.disabled = true
       // A world header explains its lock. For an open world, show any remaining requirement on the card.
       const level = boss ? `Final check${ok ? ' · ✓ Passed' : ''}` : ok ? '✓ Done' : ''
-      if (level) body.append(h('small', 'lx-level', level))
+      if (level) body.append(h('small', 'lx-level' + (ok ? ' lx-pass' : ''), level))
       body.append(h('b', '', SKILL_META[id].title), h('span', 'lx-count', lock && open ? lock : c.minutes + ' · ' + c.questions.length + ' decisions'))
       card.append(courseArt(id), body)
       card.onclick = () => { if (!lock) onCourse(id) }
@@ -152,8 +152,11 @@ export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () =>
     if (w.boss) addCard(w.boss, true)
     unit.append(grid)
     if (w.extra) { unit.append(h('p', 'lx-sub', `${w.extra.title}${w.extra.needsShield && !scamShield() ? ' · 🔒 earn Scam Shield' : w.extra.needsShield ? '' : ' · optional'}`)); const g2 = h('div', 'lx-grid'); unit.append(g2); w.extra.missions.forEach((id) => addCard(id, false, g2)) }
-    if (w.n === 5) unit.append(earningMap(onCourse, selling()))
-    if (w.n === 6) unit.append(selling())
+    if (w.followOn) {
+      const practice = h('div', 'lx-grid')
+      unit.append(earningMap(onCourse, selling()), h('p', 'lx-sub', worldOpen(w.followOn.n) ? 'Trading and meme lessons' : worldLockText(w.followOn.n)), practice)
+      w.followOn.missions.forEach(id => addCard(id, false, practice))
+    }
     root.append(unit)
   }
   // Extra lessons (lifeLessons.ts): life skills after the worlds, folded like a world.

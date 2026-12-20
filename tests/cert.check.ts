@@ -314,5 +314,14 @@ ok((await issueCert(memDb,'did:privy:amina','amina','spot')).ok,'earlier issued 
   ok(withBuilderCode('0xabcd').endsWith(BUILDER_SUFFIX) && withBuilderCode('0xabcd').startsWith('0xabcd'), 'mint calldata keeps its arguments and ends with the builder code')
 }
 
+
+const { campusDisplaySections, sectionCredential, sectionCredentials, missingSectionLessons } = await import('../src/campusSections.ts')
+const careerSection = sectionCredential('section-career-web3')!
+ok(campusDisplaySections.map(w => w.title).join('|') === 'The Internet|Blockchain|Blockchain Layers and Uses|Career and Web3|The Scam That Taught Me', 'Campus displays five topics, with scams last')
+ok(sectionCredentials.filter(s => s.world === 5 || s.world === 6).length === 1 && sectionCredential('section-5')?.retired && sectionCredential('section-6')?.retired, 'Career and Web3 replaces two older section awards without removing their definitions')
+const careerSkills = Object.fromEntries(careerSection.required.map(id => [id, { passed: true }]))
+ok(canonicalCert({ name: 'Amina', skills: careerSkills }, 'amina', careerSection.id).ok, 'combined certificate accepts the completed section')
+ok(missingSectionLessons(careerSection.id, { ...careerSkills, memes: undefined })?.includes('memes') && !canonicalCert({name:'Amina', skills:{...careerSkills,memes:undefined}}, 'amina',careerSection.id).ok, 'combined certificate requires the former Career lessons too')
+
 console.log(`cert: ${pass} passed, ${fail} failed`)
 if (fail) process.exit(1)

@@ -78,7 +78,7 @@ try {
       })
       const caption=$('#root .gd-coach-copy').first()
       assert.equal(await caption.textContent(),lines.overview)
-      for (const [bar,label,view] of [['tabs','Lessons','courses'],['tabs','Work','paths'],['switch','Jobs','jobs'],['tabs','Progress','overview'],['switch','Weekly','weekly'],['tabs','Passport','passport'],['switch','History','history']]) {
+      for (const [bar,label,view] of [['tabs','Lessons','courses'],['tabs','Work','paths'],['switch','Jobs','jobs'],['tabs','Progress','overview'],['switch','Weekly','weekly'],['tabs','Lessons','courses'],['switch','History','history']]) {
         await $('.cr-'+bar).getByRole('button',{name:label,exact:true}).tap()
         assert.equal(await caption.textContent(),lines[view])
       }

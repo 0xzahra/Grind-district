@@ -40,3 +40,15 @@
 .mh-chain-list li { display:grid; gap:.25rem; padding:.55rem .65rem; border-radius:.6rem; background:var(--mh-paper,#edf2ea); }
 .mh-chain-list code { font-size:.77rem; overflow-wrap:anywhere; user-select:all; }
 .mh-chain-list a { justify-self:start; font-weight:650; }
+
+.mh-library .mh-group:first-of-type .mh-trigger:has(.mh-logo){
+  display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:8px;padding-inline:10px;min-width:0;overflow-wrap:anywhere
+}
+.mh-library .mh-trigger .mh-logo{width:30px;height:30px;object-fit:contain;border-radius:50%;background:#fff}
+.mh-library .mh-trigger:has(.mh-logo)>span:not(.mh-symbol)::before{content:'▸';margin-inline-end:.28em}
+.mh-library .mh-panel[open] .mh-trigger:has(.mh-logo)>span:not(.mh-symbol)::before{content:'▾'}
+@media(min-width:800px){
+  .mh-library .mh-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-items:start}
+  .mh-library .mh-group-heading{grid-column:1/-1}
+  .mh-library .mh-panel[open]{grid-column:1/-1}
+}

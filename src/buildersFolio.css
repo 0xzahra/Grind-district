@@ -60,3 +60,8 @@ html body #gd-modal .bh-card .bh-intro h4{
   #gd-modal .bh-card .bh-pathway{padding-inline:8px}
   #gd-modal .bh-card .bh-tab{font-size:12px}
 }
+
+#gd-modal .bh-card .bh-learning-path > summary {
+  min-height:44px; padding:10px 0; box-sizing:border-box; cursor:pointer;
+  color:var(--study-green); font:650 14px/1.5 var(--study-sans);
+}

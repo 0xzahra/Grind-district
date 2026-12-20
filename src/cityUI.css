@@ -350,3 +350,14 @@ html body #sheet .sheet-card,html body #nav.cc #cc-sheet,html body #online-card 
   }
   html body #sheet .sheet-card:has(.lx-watching) { max-width: 520px !important; max-height: 98dvh !important; }
 }
+
+/* The active travel key must fill exactly the same grid cell as the other fares. */
+@layer cityPreferences {
+  #sheet .sheet-card.city-map-sheet .travel-by button[data-ride] {
+    width:100%!important; max-width:none!important; min-width:0!important; min-height:44px!important;
+    justify-self:stretch!important; margin:0!important;
+  }
+  #sheet .sheet-card.city-map-sheet .travel-by button[data-ride][aria-pressed=true] {
+    background:#06ed79!important; color:#082a21!important; text-shadow:none!important;
+  }
+}

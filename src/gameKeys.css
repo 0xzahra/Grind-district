@@ -31,11 +31,11 @@
     box-shadow:inset 0 1px var(--gd-rim),inset 0 -1px 2px #00190e1c,
       0 2px var(--gd-lip),0 4px 5px -1px var(--gd-shadow)!important;
   }
-  #nav .cc-grid :is(.cc-item,.cc-btn,#cc-status):enabled {
+  #nav .cc-grid :is(.cc-item,.cc-btn,#cc-status):enabled:not(#cc-playground) {
     background:var(--gd-sheen) var(--city-panel)!important;
   }
   @media (hover:hover) {
-    #nav .cc-grid :is(.cc-item,.cc-btn,#cc-status):enabled:hover {background-color:var(--city-key)!important}
+    #nav .cc-grid :is(.cc-item,.cc-btn,#cc-status):enabled:not(#cc-playground):hover {background-color:var(--city-key)!important}
   }
   .studio :is(.st-controls button:not(.st-go),.st-tools>summary,.st-choice:not(.st-go)):not(:disabled) {
     background:var(--gd-sheen) var(--st-panel)!important;

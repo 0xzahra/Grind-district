@@ -167,7 +167,7 @@ function bar(n: (typeof NEEDS)[number], v: number, big: boolean): HTMLElement {
 export function paintNeedsCard(card: HTMLElement): void {
   const m = mood(), v = needs()
   const head = el('span', '', 'nd-head')
-  head.append(el('strong', m.label), el('small', m.id === 'inspired' ? '+3 reputation on courses, jobs and events' : 'Needs · tap for what helps'))
+  head.append(el('strong', m.label), el('small', m.id === 'inspired' ? 'Needs · +3 reputation' : 'Needs · View tips ›'))
   const bars = el('span', '', 'nd-bars')
   for (const n of NEEDS) bars.append(bar(n, v[n.id], true))
   card.dataset.mood = m.id

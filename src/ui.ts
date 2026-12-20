@@ -526,7 +526,7 @@ export function mountUi(
     const hero = profileNameplate({
       title, rank: rankFor(save.xp).label + ' rank',
       status: signedIn ? (save.username ? '@' + save.username : 'Signed in') : 'Saved on this device',
-      portrait: hooks.portrait, badges: renderBadges(),
+      portrait: hooks.portrait ? () => hooks.portrait?.(0, undefined, true) ?? null : undefined, badges: renderBadges(),
       current: () => getSave() === save,
       account: button('Account', 'primary folio-account', () => {
         if (getSave() !== save) return

@@ -726,11 +726,10 @@ const apiAgents = createRemoteAgents(scene)
     // Portraits show the player standing: while seated (or riding), the shot is taken from the plain animation
     // pose, and the seat pose comes back on the next frame. `hi` is the sharper shot for photo cards.
     return (yaw?: number, into?: HTMLCanvasElement, hi?: boolean) => {
-      if (hi) return (big ??= createPortrait(renderer!, () => avatar.object, { w: 720, h: 1200, fullBody: true }))(yaw, into)
       const person = avatar.object.userData.person as THREE.Object3D | undefined
       const posed = !!seating.sitting, py = person?.position.y ?? 0, rx = person?.rotation.x ?? 0
       if (posed) { avatar.object.userData.acc = 0.2; avatar.step(0, false, 0); if (person) { person.position.y = 0; person.rotation.x = 0 } }
-      try { return shot(yaw, into) } finally { if (posed && person) { person.position.y = py; person.rotation.x = rx } }
+      try { return (hi ? (big ??= createPortrait(renderer!, () => avatar.object, { w: 720, h: 1200, fullBody: true })) : shot)(yaw, into) } finally { if (posed && person) { person.position.y = py; person.rotation.x = rx } }
     }
   })()
   applyDriveAlpha()
@@ -1580,8 +1579,10 @@ const apiAgents = createRemoteAgents(scene)
   }
   setNoteFollow(action=>{ followNotification(action); return true })
   window.addEventListener('gd:follow', (e) => { follow(String((e as CustomEvent).detail ?? '')) })
-  const openSheet = (title: string, fill: () => void, view?: 'inbox' | 'notes') => {
+  const openSheet = (title: string, fill: () => void, view?: 'inbox' | 'notes' | 'quests' | 'memes' | 'career') => {
     sheetTitle.textContent = title
+    ccSheet.dataset.view = view ?? ''
+    sheetBody.scrollTop = 0
     ccSheet.classList.toggle('dm-inbox', view === 'inbox')
     ccSheet.classList.toggle('cc-notifications', view === 'notes')
     ccSheet.setAttribute('aria-live', view==='notes'?'off':'polite')
@@ -1599,7 +1600,7 @@ const apiAgents = createRemoteAgents(scene)
       }).catch(() => {
         if (!ccSheet.hidden && sheetTitle.textContent === 'Memes') sheetBody.replaceChildren(el('p', 'Could not open meme history. Go back and try again.'))
       })
-    })
+    }, 'memes')
   }
   must('#cc-memes').addEventListener('click', () => openMemes())
   const noteInbox = createNotificationInbox({notes:getNotes,mark:markRead,follow:followNotification,isCurrent:isCurrentNotification})
@@ -1810,7 +1811,7 @@ const apiAgents = createRemoteAgents(scene)
     }
     sheetBody.replaceChildren(head, bar, list, el('p', 'New quests every day. They come back at midnight.', 'cc-ctl-note'))
   }
-  must('#cc-quests').addEventListener('click', () => openSheet('Daily quests', renderQuests))
+  must('#cc-quests').addEventListener('click', () => openSheet('Daily quests', renderQuests, 'quests'))
   // The Rug Radar: three new tokens a day, results tomorrow (the reason to come back). Its key glows with a 1
   // when results or today's tokens are waiting; a once-a-day note says which.
   const openRadar = () => { setCC(false); void import('./rugRadar.ts').then((m) => m.openRugRadar((t) => ui.toast(t))) }
@@ -1833,7 +1834,7 @@ const apiAgents = createRemoteAgents(scene)
     isOpen: (title) => !ccSheet.hidden && sheetTitle.textContent === title,
   })
   must('#cc-bell').addEventListener('click', enterNotes)
-  const openCareer = (tab?: unknown) => openSheet('Career', () => renderCareer(sheetBody, (to) => { follow(to) }, () => { void publishProfile() }, typeof tab === 'string' ? tab : 'courses'))
+  const openCareer = (tab?: unknown) => openSheet('Career', () => renderCareer(sheetBody, (to) => { follow(to) }, () => { void publishProfile() }, typeof tab === 'string' ? tab : 'courses'), 'career')
   const openFeed = () => openSheet('City Feed', () => renderFeed(sheetBody, (to) => { follow(to) }))
   window.addEventListener('gd:career', (e) => { setCC(true); openCareer((e as CustomEvent).detail) })
   // Career > Lessons: close the control centre first (same order as every other menu item), then open that exact

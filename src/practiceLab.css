@@ -1,15 +1,3 @@
-/* Keep the same entry point in 3D and overhead mode. */
-html body #nav.cc .cc-grid #cc-playground{
-  order:2!important;grid-column:1 / -1!important;align-self:center;
-  display:flex!important;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;
-  width:100%;min-height:50px!important;min-width:0;margin:2px 0;padding:11px 16px!important;
-  font:720 16px/1.2 'Inter Variable',system-ui,sans-serif!important;letter-spacing:-.2px;
-  background:#104439!important;color:#effff8!important;box-shadow:0 2px 0 #072f25!important;
-  border:1px solid #3b796b!important;border-radius:16px!important;text-shadow:none!important
-}
-html body #nav.cc .cc-grid #cc-playground span{font-size:14px;color:#a2f8cd}
-html body #nav.cc .cc-grid #cc-playground:focus-visible{outline:3px solid #0ba56a;outline-offset:2px}
-
 /* The guide and actions stay put. Only the exercise scrolls, including
    when the keypad reduces the available height. */
 dialog.gd-lab {

@@ -92,6 +92,15 @@ export function memeHistoryLibrary(): HTMLElement {
     if (!panel) continue
     const title = panel.querySelector('.mh-trigger span')
     if (title) title.textContent = story.name
+    if (story.token && title) {
+      const logo = el('img', 'mh-logo')
+      logo.src = `/coins/${story.id}.png`
+      logo.alt = ''
+      logo.width = logo.height = 30
+      logo.loading = 'lazy'
+      logo.decoding = 'async'
+      title.before(logo)
+    }
     const source = story.sources.find(({ url }) => new URL(url).hostname === 'knowyourmeme.com')
     if (source) {
       const link = el('a', 'mh-kym', 'Read the original meme story ↗')
