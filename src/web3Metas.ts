@@ -154,7 +154,9 @@ export function openWeb3Metas(previous = document.activeElement) {
   dialog.addEventListener('keydown', event => event.stopPropagation())
   dialog.onclose = () => {
     dialog.remove()
-    if (previous instanceof HTMLElement && previous.isConnected) previous.focus({preventScroll:true})
+    requestAnimationFrame(() => {
+      if (previous instanceof HTMLElement && previous.isConnected) previous.focus({preventScroll:true})
+    })
   }
   const {root, heading} = web3MetasPanel()
   dialog.append(close, root)

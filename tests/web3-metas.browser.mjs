@@ -52,7 +52,7 @@ try {
   assert.match(await meta.getByRole('status').innerText(),/Two useful clues/)
   await hit(meta.getByRole('button',{name:'Close',exact:true}))
   await entry.waitFor()
-  assert(await entry.evaluate(e=>document.activeElement===e))
+  await p.waitForFunction(()=>document.activeElement?.id==='city-metas')
   await hit(p.locator('#rail-toggle'))
   const quick=p.locator('#cc-quick-choices>button')
   assert.equal(await quick.count(),3)
