@@ -8,7 +8,7 @@ type Lesson={
 }
 type MediaFile={readonly src:string; readonly bytes:number; readonly sha256:string}
 export type MentorDownloadManifest={
- readonly lessonId:string; readonly syllabusSha256:string;
+ readonly lessonId:string; readonly syllabusSha256:string; readonly captionsBurnedIn?:boolean;
  readonly clips:readonly {
   readonly id:string; readonly title:string; readonly fileName:string; readonly durationMs:number;
   readonly video:MediaFile; readonly captions:MediaFile;
@@ -122,6 +122,7 @@ function guide({manifest,lesson}:ValidatedMentorDownload){
  const url='https://www.grinddistrict.app/?lesson='+encodeURIComponent(lesson.id)
  const title=lesson.title+' · offline mentor lesson'
  const text=[title,'Extract the ZIP. Open START-HERE.html for the diagrams and practice checks.', 'The ZIP does not save your answers or award progress or a certificate.']
+ if(manifest.captionsBurnedIn===false)text.push('For captions, load the matching .en.vtt file in your video player.')
  const answerNotes:string[]=[]
  let next=0
  const sections=manifest.sections.map(s=>{
@@ -142,7 +143,7 @@ function guide({manifest,lesson}:ValidatedMentorDownload){
  }).join('')
  const page='<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'"><title>'+
   html(title)+'</title><style>body{margin:auto;max-width:44rem;padding:1.2rem;background:#f5f7f4;color:#163328;font:1rem/1.55 system-ui}h1,h2{line-height:1.16}section{margin:1rem 0;padding:1rem;background:white;border:1px solid #a4b6af;border-radius:12px}figure{margin:1rem 0}figure ol{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;padding:0}figure li{padding:.3rem .5rem;border:1px solid #609081;border-radius:6px;background:#e4f3ea}figure li+li:before{content:"→ "}a,summary{color:#07574b;padding:.5rem 0;min-height:44px;box-sizing:border-box}a{display:inline-block}summary{cursor:pointer}:focus-visible{outline:3px solid #087b67}</style><main><p>GRIND DISTRICT · CAMPUS · ENGLISH</p><h1>'+
-  html(title)+'</h1><p>Extract the ZIP and watch in order. The videos have captions on screen and include separate subtitle files. If your player ignores the timestamps, use the displayed start and finish times.</p><p>Study practice only. The package does not save progress or award a certificate.</p>'+sections+
+  html(title)+'</h1><p>Extract the ZIP and watch in order. '+(manifest.captionsBurnedIn===false?'Load the matching .en.vtt file in your video player for captions.':'The videos have captions on screen and include separate subtitle files.')+' If your player ignores the timestamps, use the displayed start and finish times.</p><p>Study practice only. The package does not save progress or award a certificate.</p>'+sections+
   '<p><a href="'+url+'">Return to the in-game lesson and spoken quiz</a></p></main></html>'
  return {page,readme:[...text,'ANSWER NOTES — check only after trying the practice questions.',...answerNotes,'For the spoken quiz and saved progress: '+url].join('\n\n')}
 }

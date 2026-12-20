@@ -22,3 +22,10 @@
     border-radius:0;
   }
 }
+.st-mentor-video-pilot.st-mentor-wide{width:min(100%,51rem)}
+.st-mentor-wide .st-mentor-video{
+  width:100%;height:auto;max-height:68dvh;aspect-ratio:16/9;
+  color:#fff;background:#102923;border-radius:inherit;
+}
+.st-mentor-wide .st-mentor-video-stage{overflow:hidden;border-radius:1rem}
+.st-mentor-wide video::cue{color:#fff;background:rgba(12,28,23,.93);font-size:clamp(.84rem,2.8vw,1.45rem)}

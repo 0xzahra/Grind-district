@@ -1,3 +1,4 @@
+import { layersMentorClip, layersMentorDownload } from './layersMentorMedia.ts'
 import { moneyMentorDownload } from './moneyMentorDownload.ts'
 import { webErasMentorDownload } from './webErasMentorDownload.ts'
 import { redFlagsMentorDownload } from './redFlagsMentorDownload.ts'
@@ -65,6 +66,7 @@ export function studio(f:Film,o:Options){
  const plannedScamsMentor=f.id==='scams'&&!o.junior&&isEnglish()&&__PREVIEW__
  const plannedEarnWays=f.id==='earnWays'&&!o.junior&&isEnglish()&&__PREVIEW__
  const plannedInboxIntro=f.id==='w2Boss'&&!o.junior&&isEnglish()&&__PREVIEW__
+ const plannedLayersMentor=f.id==='layers'&&!o.junior&&isEnglish()&&__PREVIEW__
  const plannedWalletMentor=f.id==='wallets'&&!o.junior&&isEnglish()&&__PREVIEW__
  const plannedWeb2SkillMentor=f.id==='web2Skill'&&!o.junior&&isEnglish()&&__PREVIEW__
  let i=0,replay=-1
@@ -78,7 +80,7 @@ export function studio(f:Film,o:Options){
  // One explicit fallback applies for the rest of a session; the original lessons never disappear.
  const params=new URLSearchParams(location.search)
  const mentorMode=params.get('mentorClipPilot')
- const opening=!plannedWalletMentor&&!plannedWeb2SkillMentor&&__PREVIEW__&&!o.junior&&!o.skipOpening&&isEnglish()&&mentorMode!=='0'&&!params.has('clip')
+ const opening=!plannedLayersMentor&&!plannedWalletMentor&&!plannedWeb2SkillMentor&&__PREVIEW__&&!o.junior&&!o.skipOpening&&isEnglish()&&mentorMode!=='0'&&!params.has('clip')
   &&params.get('lessonOpening')!=='0'?lessonOpenings[f.id as keyof typeof lessonOpenings]:undefined
  let shownOpening=false
  let removeOpening=()=>{}
@@ -86,6 +88,7 @@ export function studio(f:Film,o:Options){
  let coveredAppliedInFilm=false, coveredScamsApproval=false, chainMentorPlayback=false
  const clearMentorSource=()=>{
   if(!mentorVideo.hasAttribute('src'))return
+  mentorVideo.querySelectorAll('track[data-campus-layer-captions]').forEach(track=>track.remove())
   mentorVideo.removeAttribute('src')
   mentorVideo.load()
  }
@@ -112,9 +115,9 @@ export function studio(f:Film,o:Options){
   if(guided)drawInternetLesson(g,at,t,motion)
   else illustrate(g,f.beats[at]!,t,at)
  }
- const offlineManifest=plannedMoneyMentor?moneyMentorDownload:plannedWebErasMentor?webErasMentorDownload:plannedRedFlagsMentor?redFlagsMentorDownload:plannedP2PMentor?p2pMentorDownload:plannedScamsMentor?scamsMentorDownload:plannedEarnWays?earnWaysMentorDownload:plannedWalletMentor?walletMentorDownload:plannedWeb2SkillMentor?web2SkillMentorDownload:undefined
+ const offlineManifest=plannedMoneyMentor?moneyMentorDownload:plannedWebErasMentor?webErasMentorDownload:plannedRedFlagsMentor?redFlagsMentorDownload:plannedP2PMentor?p2pMentorDownload:plannedScamsMentor?scamsMentorDownload:plannedEarnWays?earnWaysMentorDownload:plannedLayersMentor?layersMentorDownload:plannedWalletMentor?walletMentorDownload:plannedWeb2SkillMentor?web2SkillMentorDownload:undefined
  const mentorDownload=offlineManifest?(validatedMentorDownload(offlineManifest,f)??undefined):undefined
- const openDownload=()=>{pause();downloadLesson({...f,draw:drawBeat},guided?{checks:f.checks}:undefined,(plannedRedFlagsMentor||plannedScamsMentor)&&!showMentorFilm?undefined:mentorDownload)}
+ const openDownload=()=>{pause();downloadLesson({...f,draw:drawBeat},guided?{checks:f.checks}:undefined,(plannedRedFlagsMentor||plannedScamsMentor||plannedLayersMentor)&&!showMentorFilm?undefined:mentorDownload)}
  function social(parent:HTMLElement=root){
   if(o.junior)return
   const row=node('div','st-social')
@@ -275,10 +278,11 @@ export function studio(f:Film,o:Options){
   const {meter,guide}=top()
   const intro = opening&&at===0&&replay<0&&!shownOpening ? lessonOpening(opening) : undefined
   if(intro)shownOpening=true
-  const mentorSegment=showMentorFilm?(guided?internetMentorClip(i):plannedMoneyMentor?moneyMentorClip(i):plannedWebErasMentor?webErasMentorClip(i):plannedRedFlagsMentor?redFlagsMentorClip(i):plannedP2PMentor?p2pMentorClip(i):plannedScamsMentor?scamsMentorClip(i):plannedEarnWays?earnWaysMentorClip(i):plannedInboxIntro?scamsInboxIntro(i):plannedWalletMentor?walletMentorClip(i):plannedWeb2SkillMentor?web2SkillMentorClip(i):undefined):undefined
+  const mentorSegment=showMentorFilm?(guided?internetMentorClip(i):plannedMoneyMentor?moneyMentorClip(i):plannedWebErasMentor?webErasMentorClip(i):plannedRedFlagsMentor?redFlagsMentorClip(i):plannedP2PMentor?p2pMentorClip(i):plannedScamsMentor?scamsMentorClip(i):plannedEarnWays?earnWaysMentorClip(i):plannedInboxIntro?scamsInboxIntro(i):plannedLayersMentor?layersMentorClip(i):plannedWalletMentor?walletMentorClip(i):plannedWeb2SkillMentor?web2SkillMentorClip(i):undefined):undefined
   if(mentorSegment){
    const wrap=node('div','st-mentor-video-pilot')
    const stage=node('div','st-mentor-video-stage')
+   if(mentorSegment.part==='blockchain-layers')wrap.classList.add('st-mentor-wide')
    const video=mentorVideo
    const action=node('div','st-mentor-video-actions')
    const clipStatus=node('p','st-mentor-video-status');clipStatus.setAttribute('role','status')
@@ -419,7 +423,19 @@ export function studio(f:Film,o:Options){
     duckMusic(false)
    }
    const sameSource=video.getAttribute('src')===mentorSegment.file
-   if(!sameSource)video.src=mentorSegment.file
+   // Only the Layers film supplies its own chapter captions here. Remove its
+   // track before a switch, so old subheadings never appear on a different film.
+   if(!sameSource){
+    video.querySelectorAll('track[data-campus-layer-captions]').forEach(track=>track.remove())
+    video.src=mentorSegment.file
+    if(mentorSegment.part==='blockchain-layers'){
+     const captions=node('track')
+     captions.dataset.campusLayerCaptions=''
+     captions.kind='captions';captions.srclang='en';captions.label='English'
+     captions.src=mentorSegment.file.replace(/\.mp4$/,'.en.vtt')
+     video.append(captions);captions.track.mode='showing'
+    }
+   }
    // Ask to play on insertion, not several seconds later when metadata
    // happens to arrive. A previous deliberate Play is still required.
    queueMicrotask(()=>{
