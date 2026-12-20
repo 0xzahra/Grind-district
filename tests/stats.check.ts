@@ -60,6 +60,17 @@ const vb = Object.fromEntries(withVisits.filter((r) => r.kind === 'row').map((r)
 check(vb['Visitors, all time'] === '640' && vb['New visitors today'] === '12' && vb['Visits today (game opened)'] === '31', 'visitor lines show when counted')
 check(!labels.includes('Visitors, all time'), 'no visitor lines when the counts are unavailable')
 
+const compact = statsCard({ ...sample, learners: 17, lessonsPassed: 31, certificates: 9 })
+check(JSON.stringify(compact.hero.map(t => [t.label, t.value])) === JSON.stringify([
+  ['Active today', '58'], ['Learners', '17'], ['Certificates issued', '9'],
+]), 'City stats shows only daily activity, distinct learners and issued certificates')
+check(!Object.hasOwn(compact, 'sections') && !Object.hasOwn(compact, 'online'), 'wallet, chain and online detail do not leak into compact card')
+check(statsCard({ ...sample, learners: 0, certificates: 0 }).hero.slice(1).every(t => t.value === '0'), 'measured zero remains zero')
+check(statsCard({ ...sample, learners: -1, lessonsPassed: 31 }).hero[1].label === 'Courses passed', 'fall back to courses only when learner count is unavailable')
+check(statsCard({ ...sample, lessonsPassed: 31, certificates: -1 }).hero[1].value === '31', 'fallback is the measured course count')
+check(statsCard({ ...sample, certificates: -1 }).hero[2].value === '—', 'an invalid issued-certificate count is not zero')
+check(statsCard(null).hero.length === 0 && statsCard(null).note === null, 'loading and retry do not imply zero or duplicate the failure message')
+
 const fallback = formatStatsRows(null, 1)
 check(fallback.some((r) => r.kind === 'row' && r.label === 'Online now' && r.value === '1'), 'online now still shows when the API fails')
 check(fallback.some((r) => r.kind === 'note' && /could not load/i.test(r.label)), 'load failure is honest')
@@ -109,7 +120,7 @@ try {
   supply = '0x'
   const noChain = await previewTotals()
   check(noChain?.baseSource === 'unavailable' && !statsCaption(noChain).short.includes('0 certificates minted'), 'an unavailable chain is not zero')
-  check(statsCard(noChain, 0).hero[1].value === '—', 'a missing course total is not zero')
+  check(statsCard(noChain).hero[1].value === '—', 'a missing course total is not zero')
   range = 7
   check(await previewJourney(14) === null, 'reject a mismatched upstream range')
   status = 401

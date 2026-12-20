@@ -98,7 +98,7 @@ export function formatStatsRows(st: PublicStats | null, onlineNow: number): Stat
 }
 
 export type StatTile = { label: string; value: string; sub?: string }
-export type StatCard = { online: string; hero: StatTile[]; sections: Array<{ title: string; kind?: 'chain'; tiles: StatTile[] }>; note: string | null }
+export type StatCard = { hero: StatTile[]; note: string | null }
 
 const kfmt = (v: number | undefined) => { if (v == null) return '—'; const x = Math.max(0, Math.round(Number(v) || 0)); return x >= 10000 ? `${(x / 1000).toFixed(x >= 100000 ? 0 : 1)}k` : x.toLocaleString('en-US') }
 
@@ -115,33 +115,21 @@ export function chainHonest(st: PublicStats): { minted: number; testMints: numbe
   }
 }
 
-/** The city's numbers as a card: the totals so far on top (players, courses passed, certificates), then the city,
- *  learning, on-chain (Base and NEAR together) and players. Who is online now stays in the header pill only. */
-export function statsCard(st: PublicStats | null, onlineNow: number): StatCard {
-  const k = kfmt
-  if (!st) return { online: k(onlineNow), hero: [], sections: [], note: 'The city\'s numbers could not load just now. They come back in a moment.' }
-  const hero: StatTile[] = [{ label: 'Registered players', value: k(st.registered) }, { label: 'Courses passed', value: k(st.lessonsPassed) }, { label: 'Certificates issued', value: k(st.certificates) }]
-  const sections: StatCard['sections'] = []
-  const city: StatTile[] = []
-  if (typeof st.visitorsAll === 'number') city.push({ label: 'Visitors', value: k(st.visitorsAll), sub: 'all time' })
-  city.push({ label: 'Active today', value: k(st.source === 'live-public' ? st.activeToday : Math.max(st.activeToday, onlineNow)) })
-  if (typeof st.visitsToday === 'number') city.push({ label: 'Visits today', value: k(st.visitsToday) })
-  if (typeof st.newVisitorsToday === 'number') city.push({ label: 'New today', value: k(st.newVisitorsToday) })
-  sections.push({ title: 'City', tiles: city })
-  if (typeof st.learners === 'number') sections.push({ title: 'Learning', tiles: [{ label: 'Learners', value: k(st.learners), sub: 'passed a course' }, { label: 'Came back', value: k(st.returning7d), sub: 'within 7 days' }] })
-  const h = chainHonest(st)
-  const chain: StatTile[] = [
-    { label: st.baseSource === 'events' ? 'Recorded mint events' : 'Certificates minted', value: st.baseSource === 'unavailable' ? '—' : k(h.minted), sub: h.nearMain ? `Base ${k(st.mintsBase)} · NEAR ${k(st.mintsNear)}` : `on Base${h.testMints ? ` · +${k(h.testMints)} NEAR testnet` : ''}` },
-    ...(h.gameWallets !== null
-      ? [{ label: 'Game wallets', value: k(h.gameWallets), sub: 'made at sign-up' }, { label: 'Own wallets', value: k(h.ownWallets ?? 0), sub: 'connected by players' }]
-      : [{ label: 'Wallets', value: k(st.walletConnections), sub: 'made at sign-up or connected' }]),
-  ]
-  if (typeof st.nearAccounts === 'number') chain.push({ label: 'NEAR accounts', value: k(st.nearAccounts), sub: 'signed up with NEAR' })
-  chain.push({ label: 'AI agents', value: k(st.agentsRegistered), sub: `${k(st.agentsOnline)} online now` })
-  sections.push({ title: h.nearMain ? 'On-chain · Base + NEAR' : 'On-chain · Base + NEAR testnet', kind: 'chain', tiles: chain })
-  sections.push({ title: 'Players', tiles: [{ label: 'Sign-ups', value: k(st.signups) }, { label: 'Sign-ins', value: k(st.signIns) }, { label: 'Cloud saves', value: k(st.cloudSaves), sub: `${k(st.cloudSavesToday)} today` }, { label: 'Logouts · deletions', value: `${k(st.logouts)} · ${k(st.deletions)}` }] })
-  const notes = formatStatsRows(st, onlineNow).filter((r) => r.kind === 'note').map((r) => r.label)
-  return { online: k(onlineNow), hero, sections, note: [...notes, h.nearMain ? 'Certificates minted counts Base and NEAR together.' : 'Certificates minted counts Base only; NEAR testnet practice mints are shown apart.', 'Minting is optional and the player pays the network fee, so you can keep your certificate off-chain.', 'AI agents: registered, with how many are online now.'].join(' ') }
+/** The at-a-glance City stats card; the Players view owns live presence. */
+export function statsCard(st: PublicStats | null): StatCard {
+  if (!st) return { hero: [], note: null }
+  const counted = (v: number | undefined): v is number => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0
+  const show = (v: number | undefined) => kfmt(counted(v) ? v : undefined)
+  return {
+    hero: [
+      { label: 'Active today', value: show(st.activeToday), sub: 'Lagos time' },
+      counted(st.learners)
+        ? { label: 'Learners', value: show(st.learners), sub: 'passed a course' }
+        : { label: 'Courses passed', value: show(st.lessonsPassed), sub: 'all time' },
+      { label: 'Certificates issued', value: show(st.certificates), sub: 'all time' },
+    ],
+    note: 'Active today counts browsers since midnight in Lagos. Learning totals are based on synced saves. Issued certificates can stay off-chain.',
+  }
 }
 
 /** The words that go with a shared stats picture: the totals so far, with the on-chain numbers of Base and NEAR
