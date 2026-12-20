@@ -1,0 +1,25 @@
+.workshop-page { background:radial-gradient(ellipse at 0 0,#17372d,transparent 52%),var(--paper) }
+.workshop-page header { min-height:76px }
+.ws-hero { display:grid; grid-template-columns:minmax(0,1.02fr) minmax(0,1fr); align-items:center; gap:clamp(20px,5vw,72px); padding:clamp(26px,6vw,82px) 0 38px }
+.ws-hero h1 { margin:14px 0 18px; font-size:clamp(34px,5vw,62px); text-wrap:pretty }
+.ws-hero p { max-width:51ch }
+.workshop-page .actions { flex-wrap:wrap; gap:12px; margin:22px 0 0 }
+.ws-hero figure { min-width:0; margin:0; border:1px solid var(--line); border-radius:20px; overflow:hidden; background:var(--surface) }
+.ws-hero img { display:block; width:100%; height:auto }
+.ws-hero figcaption { padding:10px 14px; color:var(--sub); font-size:13px }
+.ws-section { padding:clamp(20px,4vw,42px) 0; border-top:1px solid var(--line) }
+.ws-section h2 { margin:9px 0 16px; font-size:clamp(25px,3.2vw,41px); text-align:left; text-wrap:pretty }
+.ws-note { font-size:.875rem }
+.ws-steps { list-style:none; margin:22px 0 0; padding:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px }
+.ws-steps li { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:18px }
+.ws-steps span { color:var(--green); font-weight:720; font-size:.875rem }
+.ws-steps h3 { margin:6px 0 0; line-height:1.2 }
+.ws-steps p { margin-top:8px }
+.ws-fallback details { max-width:720px; border:1px solid var(--line); border-radius:11px; padding:0 14px; margin:12px 0; background:var(--surface) }
+.ws-fallback summary { min-height:44px; padding:10px 0; font-weight:720 }
+.ws-fallback details p { margin:0 0 13px }
+.ws-host a { text-decoration:underline; text-underline-offset:.2em }
+@media(max-width:700px) {
+  .ws-hero, .ws-steps { grid-template-columns:1fr }
+  .ws-hero h1 { font-size:clamp(32px,8.5vw,49px) }
+}
