@@ -1,0 +1,7 @@
+/* Brand Kit: exact logo green for enabled action faces, never body text. */
+:root {
+  --gd-action-green: #06ed79;
+  --gd-action-ink: #032612;
+  --gd-action-stroke: #047544;
+  --gd-action-face: linear-gradient(180deg, #86ffbf 0%, #28fa90 22%, var(--gd-action-green) 52%, #00c969);
+}

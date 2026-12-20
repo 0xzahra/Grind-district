@@ -14,53 +14,58 @@ function startReplay(root) {
   // Hotspot coordinates are in the 390 x 844 CSS pixels of the source phone.
   // The age choices are a single neutral target; no age response is recorded.
   const steps = [
-    ['enter', [14,589,147,44], 'Tap here', 'Enter as a guest',
-      'Start at the Campus welcome. In the game, Enter the City starts a visit without a wallet or account.',
-      'The Campus group photo on the current welcome, with Enter the City highlighted.'],
-    ['path', [41,368,308,168], 'Age paths', 'Choose your path',
-      'Choose your own age group when you play. Younger players start at Junior or Teen Campus. This replay follows the adult city route.',
-      'The age picker shows Junior Campus, Teen Campus and the full city.'],
-    ['walk', [258,712,116,116], 'Walk', 'Find your feet',
-      'Drag the stick to walk and swipe anywhere else to look around. On a computer, use W A S D and drag to turn.',
-      'A player facing Grind Ring in the plaza with a round stick at the bottom right.'],
-    ['walk', [330,656,44,44], 'Menu', 'Open the city menu',
-      'Follow the gold beam to Campus, or tap the three lines above the stick to find a shortcut.',
-      'The three-line Menu sits above the stick next to Gallery. Camera sits on the stick’s upper-left curve.'],
-    ['menu', [199,96,74,62], 'Map', 'See the district',
-      'Tap Map in the top row. You can search for a place by name or pick a pin to plan your trip.',
-      'The player menu shows Map between Alerts and Home.'],
-    ['map', [171,452,58,45], 'Campus', 'Head to Campus',
-      'Campus is just north of the fountain. Tap its pin for travel options. In the game you can also tap Lessons beside Online for the next unlocked lesson.',
-      'City map with Campus at the top of the central plaza.'],
-    ['campus', [199,751,170,44], 'Play clip', 'Try your first lesson',
-      'In What the internet is, play Zahra’s captioned clip or read the explanation, then answer the checks. Some courses also ask you to pass a practice task.',
-      'Zahra demonstrates how the internet works in the Campus lesson, with timed captions and a Play clip button.'],
-    ['proof', [46,276,175,44], 'See sign-up', 'Keep your work',
-      'After you pass, the certificate goes on your guest CV on this device. Choose Create free account to save it, or Not now to keep playing.',
-      'Example guest certificate and the Make this permanent prompt.'],
-    ['signup', [80,315,230,36], 'Game ID', 'Pick a public Game ID',
-      'In the game, choose a username with 3 to 20 letters, numbers or underscores. This example won’t ask you for any details.',
-      'Example sign-up dialog with a blank Game ID field.'],
-    ['signup', [80,400,230,227], 'Options', 'Finish signing up',
-      'Choose an available sign-in method and follow its prompts. Returning players can use Sign in on the welcome screen to load their own account.',
-      'Example provider options, including email verification by code.'],
-    ['explore', [25,709,340,79], 'Trading floor', 'Choose another stop',
-      'Back in the menu, try the featured activity or find the Trading floor on the map. You can also work a shift at McGrind.',
-      'The city menu features the Trading floor and an in-game balance.'],
-    ['travel', [35,513,320,50], 'Walk there', 'Take the free route',
-      'For a longer trip, Walk there follows the streets for you. Move the stick at any time to take over. A cab costs play money.',
-      'The travel panel offers two rides and a free walking route.'],
-    ['floor', null, '', 'Your turn to play',
-      'This is the Trading floor. Play free to practise with play money. The replay didn’t save progress or place a trade.',
-      'The player stands among the desks and charts inside the 3D Trading floor.'],
+    ['enter', [20,710,147,44], 'Enter', 'Enter as a guest',
+      'A free Web3 learning game. Start the first lesson without an account or wallet.',
+      'The opening view over Campus, with Enter the City highlighted.'],
+    ['path', [39,368,312,172], 'Pick a path', 'Choose your path',
+      'Pick your age group in the game. This replay follows the full city. Younger players start in Junior or Teen Campus.',
+      'The age picker offers Junior Campus, Teen Campus and the full city.'],
+    ['walk', [258,712,116,116], 'Walk', 'Find Campus',
+      'Follow the gold beam to Campus or tap Lessons beside the online count. Drag the stick to walk and swipe elsewhere to turn.',
+      'A player faces Grind Ring and the gold Campus beam in the 3D plaza.'],
+    ['lesson', [21,686,348,44], 'Zahra', 'Learn it',
+      'Start with “What the internet is.” Watch a short clip and put the idea to work in a decision.',
+      'The first Campus lesson shows an illustration, captions and a compact playback dock.'],
+    ['mentor', null, '', 'Watch Zahra teach',
+      'Play a 10-second preview from Campus. Zahra explains what the internet is and what a server does.',
+      'Zahra’s Campus lesson preview.'],
+    ['practice', null, '', 'Try it in the Playground',
+      'Spot the hammer and bullish engulfing, then start Bar Replay to reveal the same candles one at a time. This short preview uses simulated prices.',
+      'Chart Lab shows a simulated price chart as a candlestick forms.'],
+    ['creator', null, '', 'Try making something',
+      'In the NFT Creator Launchpad, make a collection and preview an item before a simulated mint. Fees use play money, not a real wallet.',
+      'A sample item and its simulated mint fee are shown in the Creator Marketplace.'],
+    ['proof', null, '', 'Earn your first certificate',
+      'A passed lesson appears on your in-game CV. Some courses also require a practical check. Optional Playground drills don’t issue certificates by themselves.',
+      'An example guest certificate from the first Campus lesson, with an optional free account prompt.'],
+    ['cv', null, '', 'Prove it',
+      'Guests keep their CV on this device. After signing up and verifying an eligible completion, share your certificate or optionally mint it on Base.',
+      'A sample guest learning record in the in-game CV, showing the completed internet lesson.'],
   ]
+  // Preserve links people shared from the old navigation-first replay.
+  const legacy = ['enter','path','walk','walk','walk','walk','lesson','proof','cv','cv','practice','walk','practice']
+  const chapterAt = {enter:'enter',path:'enter',walk:'enter',lesson:'lesson',mentor:'lesson',
+    practice:'practice',creator:'practice',proof:'proof',cv:'proof'}
 
   const find = id => root.querySelector('#' + id)
   const phone = find('phone'), screen = find('screen'), spot = find('spot')
+  const preview = find('mentor-preview'), film = find('mentor-film'), fallback = find('mentor-fallback')
+  const lab = mountPreviewChart(find, () => pause())
   const back = find('back'), next = find('next'), auto = find('auto')
   const last = steps.length - 1
   const bars = steps.map(() => find('progress').appendChild(document.createElement('span')))
-  const source = n => '/demo/replay-' + steps[n][0] + '.webp'
+  const chapters = Array.from(root.querySelectorAll('[data-demo-step]'))
+  root.querySelector('.replay-chapters').hidden = false
+  root.querySelector('.controls').hidden = false
+  const wide = matchMedia('(min-width: 820px)')
+  // Coordinates of the corresponding controls in the native 1366 × 768 captures.
+  const desktopBoxes = {
+    enter: [87, 489, 147, 44], path: [497, 449, 372, 77],
+    walk: [1138, 9, 151, 54], lesson: [525, 583, 800, 44],
+  }
+  const source = n => '/demo/replay-' + (wide.matches ? 'wide-' : '') + steps[n][0] + '.webp'
+  const activeBox = n => wide.matches ? desktopBoxes[steps[n][0]] : steps[n][1]
+
   let index = 0, timer, playing = false, origin
   function pause() {
     playing = false
@@ -70,61 +75,89 @@ function startReplay(root) {
   }
   function schedule() {
     clearTimeout(timer)
-    if (playing && index < last && screen.complete && screen.naturalWidth) {
+    if (playing && index < last && (['mentor','practice'].includes(steps[index][0]) || (screen.complete && screen.naturalWidth))) {
       timer = setTimeout(() => show(index + 1), 7200)
     }
   }
   function fromHash() {
     pause()
-    show(Math.max(0, Math.min(last, (Number.parseInt(location.hash.slice(1), 10) || 1) - 1)), false)
+    const hash = location.hash.slice(1)
+    const target = /^\d+$/.test(hash) ? legacy[Number(hash) - 1] : hash
+    show(Math.max(0, steps.findIndex(([id]) => id === target)), false)
   }
   function show(n, sync = true) {
     if (n < 0 || n > last) return
     index = n
-    const [file, box, label, heading, body, alt] = steps[n]
+    const [file, , mobileLabel, heading, body, alt] = steps[n]
+    const box = activeBox(n)
+    const [sceneWidth, sceneHeight] = wide.matches ? [1366, 768] : [390, 844]
+    const label = wide.matches && file === 'walk' ? 'Start your first lesson' : mobileLabel
+    root.dataset.layout = wide.matches ? 'desktop' : 'phone'
     const done = n === last
     if (done) pause()
     const hadFocus = document.activeElement === spot || document.activeElement === auto
-    if (screen.getAttribute('src') !== source(n)) {
+    const mentor = file === 'mentor', chart = file === 'practice'
+    preview.hidden = !mentor
+    lab.show(chart)
+    screen.hidden = mentor || chart
+    if (mentor && !film.hasAttribute('src')) {
+      film.src = film.canPlayType('video/mp4; codecs="avc1.42E01E, mp4a.40.2"') ? '/demo/campus-mentor-intro.mp4' : '/demo/mentor-preview.webm'
+    }
+    if (!mentor && !film.paused) film.pause()
+    if (!mentor && !chart && screen.getAttribute('src') !== source(n)) {
       spot.hidden = true
       find('missing').hidden = true
       screen.src = source(n)
     }
-    screen.alt = alt
+    screen.alt = wide.matches ? 'Desktop game screen: ' + (file === 'enter' ? 'The Campus group photo and Enter the City button.' : alt) : alt
     phone.dataset.view = file
     find('count').textContent = (n + 1) + ' of ' + steps.length
     find('heading').textContent = heading
-    find('body').textContent = body
-    find('stamp').hidden = file !== 'proof'
+    find('body').textContent = wide.matches && file === 'walk'
+      ? 'Follow the gold beam to Campus or select the lesson button. Use WASD or the arrow keys to walk and drag to look around.' : body
+    find('stamp').hidden = file !== 'proof' && file !== 'cv'
+    for (const chapter of chapters) {
+      if (chapter.dataset.demoStep === chapterAt[file]) chapter.setAttribute('aria-current','step')
+      else chapter.removeAttribute('aria-current')
+    }
     bars.forEach((bar, i) => bar.className = i < n ? 'past' : i === n ? 'active' : '')
     back.disabled = !n
     next.textContent = done ? 'Watch again' : 'Next →'
     auto.hidden = done
     if (box) {
       const [x,y,w,h] = box
-      spot.style.left = (x / 390 * 100) + '%'
-      spot.style.top = (y / 844 * 100) + '%'
-      spot.style.width = (w / 390 * 100) + '%'
-      spot.style.height = (h / 844 * 100) + '%'
-      spot.dataset.side = x + w / 2 > 290 ? 'right' : 'mid'
+      spot.style.left = (x / sceneWidth * 100) + '%'
+      spot.style.top = (y / sceneHeight * 100) + '%'
+      spot.style.width = (w / sceneWidth * 100) + '%'
+      spot.style.height = (h / sceneHeight * 100) + '%'
+      spot.dataset.vertical = wide.matches && y < 65 ? 'below' : 'above'
+      spot.dataset.side = x + w / 2 > sceneWidth * .74 ? 'right' : 'mid'
       spot.firstElementChild.textContent = label
       spot.setAttribute('aria-label',label + ': next demo step')
     }
     spot.hidden = !box || !screen.complete || !screen.naturalWidth
     if (hadFocus && (done || (spot.hidden && document.activeElement !== auto))) next.focus({preventScroll:true})
     if (sync) {
-      try { history.replaceState(null, '', '#' + (n + 1)) } catch { /* optional deep link */ }
+      try { history.replaceState(null, '', '#' + file) } catch { /* optional deep link */ }
     }
     if (!done) { const preload = new Image(); preload.src = source(n + 1) }
     schedule()
   }
   function move(delta) { pause(); show(index + delta) }
   screen.onload = () => {
-    spot.hidden = !steps[index][1]
+    spot.hidden = !activeBox(index)
     find('missing').hidden = true
     schedule()
   }
-  screen.onerror = () => { pause(); spot.hidden = true; find('missing').hidden = false }
+  screen.onerror = () => { if (['mentor','practice'].includes(steps[index][0])) return; pause(); spot.hidden = true; find('missing').hidden = false }
+  film.addEventListener('play', pause)
+  film.addEventListener('error', () => { fallback.hidden = false })
+  for (const chapter of chapters) chapter.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.altKey || event.shiftKey || event.metaKey || event.ctrlKey) return
+    event.preventDefault()
+    pause()
+    show(steps.findIndex(([id]) => id === chapter.dataset.demoStep))
+  })
   back.onclick = () => move(-1)
   next.onclick = () => move(index === last ? -last : 1)
   spot.onclick = () => move(1)
@@ -138,14 +171,14 @@ function startReplay(root) {
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause() })
   addEventListener('hashchange', fromHash)
   addEventListener('keydown', event => {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented) return
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented || event.target.closest?.('video,#chart-preview')) return
     if (event.key === 'ArrowRight') move(1)
     else if (event.key === 'ArrowLeft') move(-1)
-    else if (event.key === ' ' && !event.target.closest('a,button,summary,input,textarea,select')) move(1)
+    else if (event.key === ' ' && !event.target.closest('a,button,video,summary,input,textarea,select')) move(1)
     else return
     event.preventDefault()
   })
-  phone.addEventListener('touchstart', event => {origin = event.touches.length === 1 ? event.touches[0] : null}, {passive:true})
+  phone.addEventListener('touchstart', event => {if (event.target.closest('video,#chart-preview')) return; origin = event.touches.length === 1 ? event.touches[0] : null}, {passive:true})
   phone.addEventListener('touchcancel', () => {origin = null})
   phone.addEventListener('touchend', event => {
     if (!origin) return
@@ -157,6 +190,75 @@ function startReplay(root) {
       move(dx < 0 ? 1 : -1)
     }
   }, {passive:false})
+  wide.addEventListener('change', () => show(index, false))
   fromHash()
   if (screen.complete && !screen.naturalWidth) screen.onerror()
+}
+
+function mountPreviewChart(find, pauseTour) {
+  // A short fixed lesson, not an exchange quote: [open, high, low, close].
+  const candles = [
+    [113,116,109,111],[111,113,106,108],[108,110,104,105],[105,107,100,103],
+    [103,106,96,105],[105,108,102,107],[107,110,104,105],[104,112,103,111],
+    [111,115,109,114],[114,116,110,112],[112,119,111,118],[118,121,115,120],
+    [120,121,116,117],[117,123,116,122],[122,126,120,125],
+  ]
+  const patterns = new Map([[4,'Hammer'],[7,'Bullish engulfing']])
+  const root = find('chart-preview'), svg = find('demo-candles'), label = find('demo-candle-name'), status = find('demo-replay-status')
+  const start = find('demo-replay-start'), play = find('demo-replay-play'), step = find('demo-replay-step'), full = find('demo-replay-full')
+  let n=candles.length, replay=false, ticker=0
+  const x=i=>22+i*23,y=price=>188-(price-95)*4.8
+  const add=(tag,attrs,text='')=>{
+    const e=document.createElementNS('http://www.w3.org/2000/svg',tag)
+    for(const [name,value] of Object.entries(attrs))e.setAttribute(name,String(value))
+    if(text)e.textContent=text
+    svg.append(e);return e
+  }
+  function inspect(i) {
+    pauseTour()
+    const [o,h,l,c]=candles[i]
+    label.textContent=(patterns.get(i)??(c>=o?'Bullish candle':'Bearish candle'))+' · Open '+o+' · Close '+c+' · Range '+l+'–'+h
+  }
+  function draw() {
+    svg.replaceChildren()
+    for(const tick of [100,105,110,115,120,125]){
+      add('line',{x1:8,x2:365,y1:y(tick),y2:y(tick),stroke:'#d7e2db'})
+      add('text',{x:372,y:y(tick)+3,fill:'#486457','font-size':10},String(tick))
+    }
+    for(let i=0;i<n;i++){
+      const [o,h,l,c]=candles[i],mark=patterns.get(i),color=c>=o?'#0b8759':'#b83843'
+      add('line',{x1:x(i),x2:x(i),y1:y(h),y2:y(l),stroke:color,'stroke-width':2})
+      add('rect',{x:x(i)-4.7,y:Math.min(y(o),y(c)),width:9.4,height:Math.max(2,Math.abs(y(o)-y(c))),fill:color,rx:1.5})
+      if(mark){
+        add('circle',{cx:x(i),cy:y(h)-7,r:3.6,fill:'#907126'})
+        const tx=x(i)+(i===4?-21:7),ty=i===4?203:76
+        add('path',{d:'M'+x(i)+' '+(y(h)-11)+' L'+x(i)+' '+(ty+(i===4?-12:6)),stroke:'#907126','stroke-width':1,fill:'none'})
+        add('text',{x:tx,y:ty,fill:'#57401f','font-size':12,'font-weight':750},mark)
+      }
+      const hit=add('rect',{x:x(i)-11,y:12,width:22,height:192,fill:'transparent','data-candle':i})
+      hit.addEventListener('pointerdown',()=>inspect(i))
+    }
+    status.textContent=replay ? n+' of '+candles.length+' bars'+(n===candles.length?' · Replay complete':'') : ''
+    start.hidden=replay;play.hidden=step.hidden=full.hidden=!replay
+    play.disabled=step.disabled=n===candles.length
+    root.dataset.visibleBars=String(n)
+  }
+  function stop(){
+    clearInterval(ticker);ticker=0;play.textContent='Play'
+  }
+  function reset(){
+    stop();n=candles.length;replay=false;label.textContent='Tap any candle to inspect it.';draw()
+  }
+  function advance(){
+    if(n>=candles.length)return
+    n++;draw()
+    if(patterns.has(n-1))inspect(n-1)
+    if(n===candles.length)stop()
+  }
+  start.onclick=()=>{pauseTour();n=4;replay=true;label.textContent='Play or step to reveal the next candle.';draw();play.focus({preventScroll:true})}
+  play.onclick=()=>{pauseTour();if(ticker)return stop();play.textContent='Pause';advance();if(n<candles.length)ticker=setInterval(advance,820)}
+  step.onclick=()=>{pauseTour();stop();advance()}
+  full.onclick=()=>{reset();start.focus({preventScroll:true})}
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
+  return {show(on){if(root.hidden===!on)return;root.hidden=!on;reset()}}
 }
