@@ -479,6 +479,16 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
           { label: '"Community manager, I help Web3 teams onboard users"', ok: true, reply: 'Clear. It says what you do and who you help.' },
           { label: '"..."', ok: false, reply: 'An empty bio gives people nothing to remember.' },
         ], 'brand'), out)
+        const brandRow = node('div', '', 'gd-pg-actions')
+        const openBrand = (tab: 'profile' | 'posts', label: string, primary: boolean) => {
+          const b = button(label, 'gd-pg-action' + (primary ? ' gd-pg-primary' : ''))
+          b.dataset.pbTab = tab
+          b.onclick = () => openBrandLab(b, tab)
+          brandRow.append(b)
+        }
+        openBrand('profile', 'Personal Brand and InfoFi', true)
+        openBrand('posts', 'Post Formats and InfoFi', false)
+        card.append(brandRow)
         return
       }
       case 'bounty': {
@@ -638,6 +648,15 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
       const { openSmartContractsLab } = await import('./smartContractsLab.ts')
       if (dlg.open) openSmartContractsLab(tab, () => from.focus({ preventScroll: true }))
     } catch { mentorSay('Smart Contracts lab could not open. Try again in a moment.') }
+  }
+
+  async function openBrandLab(from: HTMLButtonElement, tab: 'profile' | 'posts') {
+    mentor.setSpace('brand')
+    armIdle()
+    try {
+      const { openPersonalBrandLab } = await import('./personalBrandLab.ts')
+      if (dlg.open) openPersonalBrandLab(tab, () => from.focus({ preventScroll: true }))
+    } catch { mentorSay('Personal Brand lab could not open. Try again in a moment.') }
   }
 
   dlg.showModal()
