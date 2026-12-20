@@ -1,0 +1,71 @@
+/* Notifications only: don't shrink the shared Messages, Wallet or Career chrome. */
+html body #nav.cc #cc-sheet.cc-notifications>header{
+  grid-template-columns:auto minmax(0,1fr)!important;
+  align-items:center;gap:10px;padding:8px 12px;
+}
+html body #nav.cc #cc-sheet.cc-notifications #cc-sheet-title{
+  min-width:0;max-width:none;font-size:clamp(1rem,5vw,1.4rem)!important;line-height:1.15!important;
+  text-overflow:clip;white-space:normal!important;overflow:visible;overflow-wrap:anywhere;
+}
+html body #nav.cc #cc-sheet.cc-notifications #cc-sheet-back{
+  min-width:44px;min-height:44px!important;
+}
+#cc-sheet.cc-notifications .cc-note-toolbar{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0;
+}
+#cc-sheet.cc-notifications .cc-note-toolbar p{margin:0;font-size:.8rem}
+#cc-sheet.cc-notifications button:is(.cc-note-all,.cc-notice-detail-back){min-height:44px}
+#cc-sheet.cc-notifications .cc-note-all[aria-disabled=true]{opacity:.65}
+#cc-sheet.cc-notifications .cc-note-list{gap:9px}
+html body #nav.cc #cc-sheet.cc-notifications .cc-note-list .cc-row{
+  box-sizing:border-box;display:grid!important;grid-template-columns:minmax(0,1fr);
+  gap:4px;padding:8px 11px 10px;min-height:52px;width:100%;min-width:0;text-align:start;
+}
+#cc-sheet.cc-notifications .cc-row strong{
+  display:block;margin-inline-end:13px;white-space:normal;overflow-wrap:anywhere;line-height:1.2;
+}
+#cc-sheet.cc-notifications .cc-note-meta{
+  display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0;
+}
+#cc-sheet.cc-notifications .cc-note-state{
+  border-inline-start:1px solid currentColor;padding-inline-start:7px;opacity:.84;font-size:.69rem;
+}
+#cc-sheet.cc-notifications .cc-note-body{
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
+  min-width:0;white-space:normal;overflow-wrap:anywhere;font-size:.8rem;line-height:1.35;
+}
+#cc-sheet.cc-notifications .cc-go{
+  display:inline-flex;align-items:center;gap:7px;padding:4px 9px;margin-block-start:1px;
+}
+#cc-sheet.cc-notifications .cc-note-arrow{font-size:15px;line-height:1}
+#cc-sheet.cc-notifications :is(button,#cc-sheet-title):focus-visible{
+  outline:2px solid #b3ffda;outline-offset:2px;
+}
+html[data-ui=light] #cc-sheet.cc-notifications :is(button,#cc-sheet-title):focus-visible{outline-color:#166c44}
+#cc-sheet.cc-notifications .cc-notice-detail{display:grid;gap:8px}
+#cc-sheet.cc-notifications .cc-notice-detail h3{
+  font-size:1.05rem!important;text-transform:none;letter-spacing:0;opacity:1;margin:2px 0 0!important;
+}
+#cc-sheet.cc-notifications .cc-notice-detail p{white-space:pre-wrap;overflow-wrap:anywhere}
+#cc-sheet.cc-notifications .cc-notice-detail-back{justify-self:start}
+@media(prefers-reduced-motion:reduce){
+  html body #nav.cc #cc-sheet.cc-notifications, #cc-sheet.cc-notifications :is(.cc-row,.cc-link){
+    animation:none!important;transition:none!important;transform:none;
+  }
+  html body #nav.cc #cc-sheet.cc-notifications{transform:translateX(-50%)}
+}
+
+/* The whole row is the action; the caret is a cue, not another control. */
+#cc-sheet.cc-notifications .cc-note-list{gap:4px;margin-block:6px;padding:0}
+html body #nav.cc #cc-sheet.cc-notifications .cc-note-list .cc-row{
+  grid-template-columns:minmax(0,1fr) 16px;row-gap:3px;
+  margin:0!important;padding:9px 10px!important;border-radius:9px!important;
+  background:var(--city-key,var(--city-bg))!important;color:var(--city-ink)!important;
+  box-shadow:none!important;text-shadow:none!important;
+}
+#cc-sheet.cc-notifications .cc-row>:is(strong,.cc-note-meta,.cc-note-body){grid-column:1;margin-inline-end:0}
+#cc-sheet.cc-notifications .cc-note-arrow{grid-column:2;grid-row:1/4;align-self:center;justify-self:end;color:var(--city-accent);font-size:1.25rem}
+#cc-sheet.cc-notifications .cc-note-sr{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)}
+#cc-sheet.cc-notifications .cc-note-state[hidden]{display:none}
+#cc-sheet.cc-notifications .cc-note-body{-webkit-line-clamp:2;font-size:.79rem}
+#cc-sheet.cc-notifications .cc-note-meta time{font-size:.72rem}

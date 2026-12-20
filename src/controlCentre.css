@@ -312,3 +312,42 @@
     #nav.cc .cc-grid :is(#cc-career,#cc-playground) {min-height:50px!important}
   }
 }
+
+/* Keep the original Menu: smaller raised shortcuts and a readable practice key. */
+@layer cityPreferences {
+  #nav.cc .cc-grid #cc-quick-choices .cc-quick-choice {
+    justify-content:start; justify-items:start; min-height:42px!important;
+    padding:5px 9px!important; text-align:start;
+    background:var(--city-key-face)!important;
+    box-shadow:var(--city-key-edge)!important;
+  }
+  #nav.cc .cc-grid #cc-quick-choices .cc-quick-choice small {
+    color:var(--city-muted)!important;
+  }
+  #nav.cc .cc-grid #cc-status {
+    min-height:46px!important; padding:4px 8px!important; gap:7px!important;
+    background:var(--city-key-face)!important; box-shadow:var(--city-key-edge)!important;
+    border:1px solid var(--city-stroke)!important; border-radius:10px!important;
+  }
+  #nav.cc .cc-grid #cc-status .cc-wal-eyebrow {font-size:10px!important;letter-spacing:.035em}
+  #nav.cc .cc-grid #cc-status #cc-rank {
+    font-size:11px!important;white-space:normal!important;overflow:visible!important;
+  }
+  #nav.cc .cc-grid #cc-status #cc-balance {font-size:clamp(16px,5.5vw,22px)!important}
+  @media (max-width:350px) {
+    #nav.cc .cc-grid #cc-status .cc-wal-go {width:14px}
+  }
+  #online-card button.sc-dashboard,
+  #online-card button.sc-dashboard:is(:hover,:active,:focus-visible) {
+    color:var(--city-ink)!important; -webkit-text-fill-color:currentColor!important;
+    background:var(--city-key-face)!important; min-height:44px!important;
+    justify-content:center; text-align:center; filter:none!important;
+  }
+}
+@layer cityPreferences {
+  #nav.cc .cc-grid .cc-section {grid-column:1/-1;order:2;min-width:0}
+  #nav.cc .cc-grid .cc-section > .cc-cat {
+    display:flex; align-items:center; min-height:24px; margin:0!important; padding:2px;
+  }
+  #nav.cc .cc-grid .cc-section-keys {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px 4px}
+}

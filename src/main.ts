@@ -41,8 +41,9 @@ import { MAP_LIMIT } from './minimap.ts'
 import { publishProfile, setCharacterSource } from './share.ts'
 import { startPrayerReminders } from './prayer.ts'
 import { FAITH_PLACES } from './world.ts'
-import { startMoments, initCareer, renderCareer, renderFeed, onCareer, feedRankUp, getCareer, setStepSource } from './career.ts'
-import { JOBS } from './careerData.ts'
+import { startMoments, initCareer, renderCareer, renderFeed, onCareer, feedRankUp, setStepSource } from './career.ts'
+import { createNotificationInbox } from './notificationInbox.ts'
+import { notificationAction } from './notificationActions.ts'
 import { cityUpdateAction, cityUpdateIndex, type CityUpdate } from './cityUpdateActions.ts'
 import { getNotes, markRead, setNoteFollow, mountNotifications, notify, onNotesChange, unreadCount } from './notify.ts'
 import { createDrone, releaseDrone, spinDrone } from './drones.ts'
@@ -1393,7 +1394,7 @@ const apiAgents = createRemoteAgents(scene)
       if (!list.length) return
       // Extras wait: a new player hears about them only after passing a first lesson (the core loop comes first).
       findCityUpdate = cityUpdateIndex(list)
-      if (!ccSheet.hidden && sheetTitle.textContent === 'Notifications' && !sheetBody.dataset.cityUpdateDetail) renderNotes()
+      if (!ccSheet.hidden && ccSheet.classList.contains('cc-notifications')) renderNotes()
       const send = () => { for (const u of list) notify(u.title, u.body ?? '', u.id, cityUpdateAction(u)?.go) }
       if (!needsFirstCourse()) send()
       else { const wait = window.setInterval(() => { if (!needsFirstCourse()) { window.clearInterval(wait); window.setTimeout(send, 20_000) } }, 5000) }
@@ -1459,12 +1460,7 @@ const apiAgents = createRemoteAgents(scene)
   const sheetBody = must<HTMLElement>('#cc-sheet-body')
   const paintStatus = () => {
     must('#cc-balance').textContent = `$${getSave().ledger.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-    {
-      const jobId = getCareer().job
-      const jobTitle = jobId ? (JOBS.find((j) => j.id === jobId)?.title ?? '') : ''
-      // The rank lives on the Profile now; the wallet card says what you do and where the history is.
-      must('#cc-rank').textContent = jobTitle ? `${jobTitle} · tap for history` : 'History and wallets'
-    }
+    must('#cc-rank').textContent = 'Play money and history'
   }
   // These are shortcuts; full Needs and personalised suggestions live behind their buttons.
   startForYou()
@@ -1500,7 +1496,7 @@ const apiAgents = createRemoteAgents(scene)
   nav.addEventListener('click', (e) => { const id = (e.target as HTMLElement | null)?.closest?.('button')?.id; const k = id ? MENU_DID[id] : undefined; if (k) observeYou(k) }, true)
   window.addEventListener('gd:gallery', () => observeYou('go:gallery'))
   nav.inert = true
-  const closeSheet = () => { ccSheet.hidden = true; ccSheet.classList.remove('dm-chat', 'dm-inbox'); document.body.classList.remove('cc-sheet-on'); delete sheetBody.dataset.cityUpdateDetail; sheetBody.replaceChildren() }
+  const closeSheet = () => { ccSheet.hidden = true; ccSheet.classList.remove('dm-chat', 'dm-inbox','cc-notifications'); document.body.classList.remove('cc-sheet-on'); sheetBody.replaceChildren() }
   let bakeWhenStill = () => { /* set once the map helpers exist */ }
   const setCC = (open: boolean) => {
     if (open) stopPassingSpeech()
@@ -1517,7 +1513,7 @@ const apiAgents = createRemoteAgents(scene)
   // Deep links from notifications/messages: travel to a place, open a panel, chat or balance.
   const follow = (go?: string) => {
     if (!go) return false
-    observeYou(`go:${go}`)
+    observeYou(go.startsWith('dm:') ? 'go:messages' : `go:${go}`)
     setCC(false)
     if (go === 'chat' || go === 'messages') { setCC(true); void openInbox(); return true }
     if (go.startsWith('dm:')) { setCC(true); void openThread(go.slice(3)); return true }
@@ -1557,12 +1553,12 @@ const apiAgents = createRemoteAgents(scene)
   }
   setNoteFollow(follow)
   window.addEventListener('gd:follow', (e) => { follow(String((e as CustomEvent).detail ?? '')) })
-  const openSheet = (title: string, fill: () => void, view?: 'inbox' | 'quests' | 'career') => {
-    delete sheetBody.dataset.cityUpdateDetail
+  const openSheet = (title: string, fill: () => void, view?: 'inbox' | 'quests' | 'career' | 'notes') => {
     sheetTitle.textContent = title
     if (view) ccSheet.dataset.view = view
     else delete ccSheet.dataset.view
     ccSheet.classList.toggle('dm-inbox', view === 'inbox')
+    ccSheet.classList.toggle('cc-notifications', view === 'notes')
     ccSheet.hidden = false; ccSheet.classList.remove('dm-chat'); document.body.classList.add('cc-sheet-on')
     fill()
   }
@@ -1581,40 +1577,25 @@ const apiAgents = createRemoteAgents(scene)
   }
   must('#cc-memes').addEventListener('click', () => openMemes())
   for (const h of world.hotspots) if (h.id.startsWith('meme-exhibit-') || h.id === 'meme-gallery') h.use = () => { setCC(true); openMemes(false, h.id.replace(/^meme-exhibit-/, '')) }
-  const renderNotes = (restoreId?: string) => {
-    delete sheetBody.dataset.cityUpdateDetail
-    sheetBody.replaceChildren()
-    const all = el('button', 'Mark all read', 'cc-link')
-    all.type = 'button'
-    all.onclick = () => { markRead(); renderNotes() }
-    const list = el('ol', '', 'cc-list')
-    for (const n of getNotes()) {
-      const li = el('li', '', n.read ? 'read' : 'unread')
-      const btn = el('button', '', 'cc-row')
-      btn.type = 'button'; btn.dataset.noteId = n.id
-      const cityUpdate = findCityUpdate(n)
-      btn.append(el('strong', n.title), el('time', when(n.at)), el('p', n.body))
-      if (cityUpdate) btn.append(el('span', (cityUpdate.action?.label ?? 'Read update') + ' ›', 'cc-go'))
-      else if (n.go) btn.append(el('span', n.go === 'chat' ? 'Open chat ›' : n.go.startsWith('dm:') ? 'Open thread ›' : n.go === 'balance' ? 'Open balance ›' : n.go.startsWith('place:') ? `Go to ${n.go.slice(6)} ›` : 'Open ›', 'cc-go'))
-      btn.onclick = () => {
-        if (!cityUpdate) { markRead(n.id); if (!follow(n.go)) renderNotes(n.id); return }
-        markRead(n.id)
-        if (cityUpdate.action && follow(cityUpdate.action.go)) return
-        sheetBody.dataset.cityUpdateDetail = n.id
-        const article = el('article', '', 'cc-update-detail')
-        const heading = el('h3', cityUpdate.update.title)
-        heading.tabIndex = -1
-        article.append(heading, el('time', when(n.at)), el('p', cityUpdate.update.body ?? ''))
-        sheetBody.replaceChildren(article); sheetBody.scrollTop = 0
-        heading.focus({ preventScroll: true })
-      }
-      li.append(btn)
-      list.append(li)
-    }
-    if (!getNotes().length) list.append(el('li', 'Nothing yet.', 'empty'))
-    sheetBody.append(all, list)
-    if (restoreId) [...list.querySelectorAll<HTMLButtonElement>('button[data-note-id]')]
-      .find(b => b.dataset.noteId === restoreId)?.focus({ preventScroll: true })
+  const noteInbox = createNotificationInbox({
+    notes: getNotes, mark: markRead,
+    action: (note) => {
+      const city = findCityUpdate(note)
+      if (city) return city.action
+      if (note.go === 'reload') return { go: 'reload', label: 'Load the update' }
+      if (note.go === 'streak') return { go: 'streak', label: 'View daily streak reward' }
+      if (note.go === 'tool:post-meme') return { go: note.go, label: 'Open Meme templates' }
+      return notificationAction(note)
+    },
+    follow, isCurrent: (note) => getNotes().some((current) => current.id === note.id),
+  })
+  const renderNotes = () => noteInbox.render(sheetBody)
+  const enterNotes = () => {
+    noteInbox.reset()
+    openSheet('Notifications', renderNotes, 'notes')
+    sheetBody.scrollTop = 0
+    sheetTitle.tabIndex = -1
+    sheetTitle.focus({ preventScroll: true })
   }
   /** The rank ladder (Profile). The next rank can be bought with in-game balance once more than $5 has been topped
    *  up, exactly as it was on the Balance sheet; ranks are still earned free by learning. */
@@ -1641,7 +1622,7 @@ const apiAgents = createRemoteAgents(scene)
     const ini = (save.name || save.username || 'G').trim().split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()
     const hasHandle = !!save.username && save.username !== 'guest'
     const who = el('div')
-    who.append(el('b', hasHandle ? (save.name || '@' + save.username) : 'Guest wallet'), el('small', 'Available · play money'))
+    who.append(el('b', hasHandle ? (save.name || '@' + save.username) : 'Guest wallet'), el('small', 'Available play money'))
     let hideBal = false; try { hideBal = localStorage.getItem('gd.wallet.hide') === '1' } catch { /* private mode */ }
     const eye = el('button', '', 'wal-eye'); eye.type = 'button'
     greet.append(el('span', ini, 'wal-avatar'), who, eye)
@@ -1664,12 +1645,13 @@ const apiAgents = createRemoteAgents(scene)
     if (nearChip) chips.push(nearChip)
     if (chips.length) idRow.append(...chips)
     else idRow.append(el('small', `Wallet ID ${hasHandle ? '@' + save.username : 'guest'}`))
-    idRow.append(el('span', 'PLAY', 'wal-cur'))
+    const details = el('details', '', 'wal-wallet-details')
+    details.append(el('summary', 'Wallet details'), idRow)
     const split = el('p', '', 'cc-split wal-split')
     const paintSplit = () => { const b = balanceSplit(); split.replaceChildren(); for (const [k, v] of [['Earned in the city', b.earned], ['Topped up', b.toppedUp]] as const) { const c = el('span'); c.append(el('small', k), el('b', hideBal ? '$ ••••' : `$${v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`)); split.append(c) } }
     paintSplit()
     // Which money goes first, in one line (state.ts settleBuckets): earned, then topped up.
-    const splitNote = el('p', 'Earned money is spent first. No withdrawals.', 'wal-split-note')
+    const splitNote = el('p', 'Earned balance is spent first. Play money cannot be withdrawn.', 'wal-split-note')
     const tick = window.setInterval(() => {
       if (ccSheet.hidden || sheetTitle.textContent !== 'Balance' || !big.isConnected) { clearInterval(tick); return }
       if (big.dataset.v !== getSave().ledger.toFixed(2)) { paintBig(); paintSplit(); paintSpend(); paintAssets(); paintRecent() }
@@ -1708,7 +1690,7 @@ const apiAgents = createRemoteAgents(scene)
       shop: go(() => ui.open('boutique')),
       trade: go(() => ui.open('trade')),
     })
-    hero.append(greet, big, idRow, keys, split, splitNote)
+    hero.append(greet, big, split, splitNote, keys, details)
     sheetBody.replaceChildren(hero)
     const TX_ICO: Record<string, string> = {
       in: '<svg viewBox="0 0 24 24"><path d="M17 7 7 17m0 0h7.5M7 17V9.5"/></svg>',
@@ -1723,7 +1705,7 @@ const apiAgents = createRemoteAgents(scene)
     let showAll = false
     const paintRecent = () => {
       const moves = getSave().activities.filter((a) => a.kind === 'money' || a.kind === 'trade' || a.kind === 'gig' || a.kind === 'tax' || /\$/.test(a.detail + a.label))
-      const head = el('div', '', 'wal-recent-head'); head.append(el('b', 'Recent'))
+      const head = el('div', '', 'wal-recent-head'); head.append(el('b', 'Recent activity'))
       if (moves.length > 4) { const all = el('button', showAll ? 'Show less' : 'See all', 'wal-see'); all.type = 'button'; all.onclick = () => { showAll = !showAll; paintRecent() }; head.append(all) }
       recent.replaceChildren(head)
       for (const a of showAll ? moves : moves.slice(0, 4)) {
@@ -1757,8 +1739,10 @@ const apiAgents = createRemoteAgents(scene)
     sheetBody.scrollTop = 0
   })
   must('#cc-sheet-back').addEventListener('click', () => {
-    if (sheetTitle.textContent === 'Notifications' && sheetBody.dataset.cityUpdateDetail) renderNotes(sheetBody.dataset.cityUpdateDetail)
-    else closeSheet()
+    const wasNotes = ccSheet.classList.contains('cc-notifications')
+    if (wasNotes && noteInbox.back(sheetBody)) return
+    closeSheet()
+    if (wasNotes) must<HTMLButtonElement>('#cc-bell').focus({preventScroll:true})
   })
   railToggle.addEventListener('click', () => { const opening = document.body.classList.contains('rail-shut'); if (opening) journeyStep('menu_open'); setCC(opening) })
   nav.addEventListener('click', (event) => {
@@ -1832,7 +1816,7 @@ const apiAgents = createRemoteAgents(scene)
     body: () => sheetBody,
     isOpen: (title) => !ccSheet.hidden && sheetTitle.textContent === title,
   })
-  must('#cc-bell').addEventListener('click', () => openSheet('Notifications', renderNotes))
+  must('#cc-bell').addEventListener('click', enterNotes)
   const openCareer = (tab?: unknown) => openSheet('Career', () => renderCareer(sheetBody, (to) => { follow(to) }, () => { void publishProfile() }, typeof tab === 'string' ? tab : 'courses'), 'career')
   const openFeed = () => openSheet('City Feed', () => renderFeed(sheetBody, (to) => { follow(to) }))
   window.addEventListener('gd:career', (e) => { setCC(true); openCareer((e as CustomEvent).detail) })
@@ -2009,7 +1993,7 @@ const apiAgents = createRemoteAgents(scene)
   must('#cc-status').addEventListener('click', openBalance)
   // Fetch the top-up chunk now (while this build's assets are live) and re-sync credited top-ups for a known wallet.
   void topupModule().then((m) => m.autoSyncTopups(paintStatus)).catch(() => {})
-  onNotesChange(() => { if (!ccSheet.hidden && sheetTitle.textContent === 'Notifications' && !sheetBody.dataset.cityUpdateDetail) renderNotes() })
+  onNotesChange(() => { if (!ccSheet.hidden && ccSheet.classList.contains('cc-notifications')) renderNotes() })
   // Camera zoom/turn: external #cam-dock buttons + pinch/scroll (input.ts).
   const dot = railToggle.querySelector('.cc-dot') as HTMLElement
   const bellBadge = must<HTMLElement>('#cc-bell-badge')
@@ -2017,7 +2001,7 @@ const apiAgents = createRemoteAgents(scene)
   // banner that slides in when notifications arrive (once per visit for what was already waiting). Tap it to open.
   const menuCount = document.createElement('span'); menuCount.className = 'cc-count'; menuCount.hidden = true; railToggle.append(menuCount)
   let banner: HTMLElement | null = null, bannerTimer = 0, seenUnread = -1
-  const openNotes = () => { setCC(true); openSheet('Notifications', renderNotes) }
+  const openNotes = () => { setCC(true); enterNotes() }
   // Calm: the banner waits until nothing else is on screen (a panel, a menu sheet, Zahra's card), then shows
   // for five seconds. It never lands on top of something the player is reading.
   let bannerWait = 0
