@@ -2,7 +2,7 @@ export const WRAPPED_LOGO='/brand/logo-new.webp'
 export const WRAPPED_CITY='/slides/city.jpg'
 export const WRAPPED_ART = {
  city: WRAPPED_CITY,
- campus: '/demo/current-lesson.webp',
+ campus: '/demo/3-campus.jpg',
  practice: '/demo/current-practice.webp',
  plaza: '/demo/plaza.webp',
 } as const
@@ -22,7 +22,7 @@ export function wrappedScenes(book:WrappedBook):WrappedScene[] {
   {key:'arrival',label:'The yearbook',title:'Your year in',accent:'Grind District.',detail:'The lessons, practice and moments you made your own.',facts:[],moments:[],theme:'forest',art:'city',hero:true,showAvatar:true},
  ]
  const main=book.facts.slice(0,3),next=book.facts.slice(3,6)
- if(main.length)s.push({key:'evidence',label:'City record',title:'Look how far',accent:'you came.',detail:'Your year, measured in the things you did.',facts:main,moments:[],theme:'paper',art:'campus'})
+ if(main.length)s.push({key:'evidence',label:'City record',title:'Your year',accent:'in numbers.',detail:'Activity recorded in this browser.',facts:main,moments:[],theme:'paper',art:'campus'})
  if(next.length)s.push({key:'rhythm',label:'City record, continued',title:'You made the city',accent:'your own.',detail:'A few more ways you spent your time.',facts:next,moments:[],theme:'forest',art:'practice'})
  if(book.moments.length)s.push({key:'memories',label:'City notebook',title:'The moments',accent:'that stuck.',detail:'A few entries from your dated activity.',facts:[],moments:book.moments.slice(0,3),theme:'paper'})
  if(book.moments.length>3)s.push({key:'more-memories',label:'City notebook, continued',title:'A few more',accent:'memories.',detail:'More entries from your dated activity.',facts:[],moments:book.moments.slice(3,6),theme:next.length?'forest':'paper'})

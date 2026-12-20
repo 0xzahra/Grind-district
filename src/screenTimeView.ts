@@ -3,7 +3,7 @@ import { currentJournalPlayer, subscribe } from './state.ts'
 import './screenTimeView.css'
 
 const periods = [['Today', 'today'], ['This week', 'week'], ['All time', 'all']] as const
-const about = 'Active play on this browser since tracking began. Pauses when you leave the tab or go idle. Weeks start Monday.'
+const about = 'Active play on this browser. Idle time isn’t counted. Weeks start Monday.'
 const element = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '') => {
   const node = document.createElement(tag); node.textContent = text; return node
 }

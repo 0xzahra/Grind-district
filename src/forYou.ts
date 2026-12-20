@@ -300,6 +300,8 @@ function menuIdeas(featured?: string): Idea[] {
   return list
 }
 
+export const forYouPreview = (destination?: string) => menuIdeas(destination)[0]?.title
+
 export function paintForYou(card: HTMLElement, featuredDestination?: string): void {
   try {
     const featured = card.parentElement?.querySelector<HTMLElement>('#cc-featured')
@@ -308,7 +310,6 @@ export function paintForYou(card: HTMLElement, featuredDestination?: string): vo
     card.hidden = false
     const p = portrait()
     const head = el('div', 'fy-head')
-    head.append(el('span', 'fy-kick', 'For you'))
     if (p.building) {
       const info = el('details', 'fy-context')
       info.append(el('summary', '', NAME[p.top]), el('p', '', p.line + ' You’re building ' + p.building + '.'))

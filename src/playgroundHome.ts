@@ -1,3 +1,4 @@
+import { mountScamInbox } from './scamInboxPractice.ts'
 // Standalone Playground home: a clear launcher of practice spaces with short,
 // tap-through practice cards. The old slider lab stays in practiceLab.ts for Campus.
 import { openZahraPeep, setZahraPeepLine } from './zahraPeep.ts'
@@ -56,7 +57,7 @@ const svg = (key: string) => {
 // Matching Campus lesson for each practice space.
 const lessons: Record<string, SkillId> = {
   chart: 'spot', trading: 'spot', spot: 'spot', perps: 'risk', defi: 'defi',
-  wallets: 'wallets', nft: 'nfts', launchpad: 'scams', agents: 'agents', vibe: 'building',
+  scamInbox: 'w2Boss', wallets: 'wallets', nft: 'nfts', launchpad: 'scams', agents: 'agents', vibe: 'building',
   dao: 'daos', brand: 'content', bounty: 'scams', airdrop: 'airdrops', p2p: 'p2pSharks',
   arbitrage: 'stables', contracts: 'chainBlocks',
 }
@@ -81,7 +82,7 @@ const courseSpaces: Record<string, PlaygroundTarget> = {
   nfts: { space: 'nft' }, stockTokens: { space: 'launchpad' },
   agents: { space: 'agents' }, building: { space: 'vibe' }, daos: { space: 'dao' },
   content: { space: 'brand' }, marketing: { space: 'brand' }, community: { space: 'brand' },
-  scams: { space: 'bounty' }, redFlags: { space: 'bounty' }, solCheck: { space: 'bounty' },
+  scams: { space: 'scamInbox' }, w2Boss: { space: 'scamInbox' }, redFlags: { space: 'scamInbox' }, solCheck: { space: 'bounty' },
   airdrops: { space: 'airdrop' }, memes: { space: 'airdrop' },
   p2pSharks: { space: 'p2p' }, stables: { space: 'arbitrage' },
   chainBlocks: { space: 'contracts' }, chainTraits: { space: 'contracts' }, chainTypes: { space: 'contracts' },
@@ -520,6 +521,7 @@ export function runPlaygroundHome(start: PlaygroundStart = {}, openExtra?: (spac
         ], 'brand'), out)
         return
       }
+      case 'scamInbox': { mountScamInbox(card); return }
       case 'bounty': {
         lead('You found a bug that exposes user emails. Where do you report it?')
         card.append(choices(out, [

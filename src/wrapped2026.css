@@ -110,3 +110,8 @@ dialog.gd-w26::backdrop{background:#060e0dbd;backdrop-filter:blur(9px)}
 .gd-w26 .gd-w26-dot{width:clamp(28px,7cqw,42px);min-width:0;border:0;background:transparent}
 .gd-w26 .gd-w26-transport .gd-w26-dot[aria-current=step]{background:#06ed79}
 @media(max-width:360px){.gd-w26 .gd-w26-dot{width:25px}.gd-w26 .gd-w26-next{max-width:73px}}
+
+.gd-w26 .gd-w26-stats{grid-template-columns:repeat(auto-fit,minmax(min(110px,100%),1fr))}
+.gd-w26 .gd-w26-stat{padding:clamp(8px,2.5cqw,15px);background:color-mix(in srgb,var(--highlight) 8%,var(--field));border-radius:10px;border:1px solid color-mix(in srgb,var(--line) 30%,transparent)}
+.gd-w26 .gd-w26-stat .gd-w26-detail{font-size:clamp(.68rem,2.9cqw,.82rem)}
+.gd-w26 [data-theme=paper] .gd-w26-city{object-position:center 42%}

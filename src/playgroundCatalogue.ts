@@ -8,6 +8,7 @@ export const playgroundSpaces: Space[] = [
   { id: 'vibe', name: 'Vibe Coding', line: 'Fix a sample app and rehearse publishing without spending credits.', icon: 'vibe' },
   { id: 'dao', name: 'DAO', line: 'Vote on a practice proposal and see the tally.', icon: 'dao' },
   { id: 'brand', name: 'Personal Brand', line: 'Shape a short profile bio people understand.', icon: 'brand' },
+  { id: 'scamInbox', name: 'Scam Inbox', line: 'Check a familiar invite, a paid offer and a wallet permission.', icon: 'bounty' },
   { id: 'bounty', name: 'Bug Bounty', line: 'Report a practice bug safely and privately.', icon: 'bounty' },
   { id: 'airdrop', name: 'Airdrop Farming', line: 'Spot a fake claim page before you connect.', icon: 'airdrop' },
   { id: 'p2p', name: 'P2P', line: 'Check payment before releasing escrow.', icon: 'p2p' },

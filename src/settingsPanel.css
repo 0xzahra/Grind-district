@@ -232,3 +232,6 @@
     #sheet .settings-glass .preferences > details[open] { grid-column:1/-1 }
   }
 }
+
+.settings-glass .pref-row.quick {min-height:44px!important;padding-block:2px!important;grid-template-columns:minmax(70px,.52fr) minmax(0,1fr)!important}
+.settings-glass .pref-row.quick :is(button,select) {min-height:44px!important;padding-block:4px!important;font-size:13px!important}

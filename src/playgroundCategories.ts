@@ -372,7 +372,7 @@ export function mountPlaygroundExtraWorkspace(
   recap: (type: string) => void,
 ) {
   if (kind === 'vibeCoding') {
-    mountVibeCoding(content, announce, () => recap('vibeCoding'))
+    mountVibeCoding(content, () => {}, () => recap('vibeCoding'))
     return
   }
 

@@ -44,7 +44,10 @@ export function openPracticeWorkspace(kind:Workspace,wallet:PracticeWallet,tech:
   let cleanup:undefined|(()=>void)
   const clear=()=>{cleanup?.();cleanup=undefined;content.replaceChildren();status.textContent=''}
   d.dataset.mode=tech?'technical':'guided'
-  d.append(h,content,status,guide.bar);document.body.append(d);d.showModal()
+  d.append(h,content)
+  // Vibe Coding shows its own step feedback; keep the tappable Zahra portrait, not a second coach rail.
+  if (kind !== 'vibeCoding') d.append(status,guide.bar)
+  document.body.append(d);d.showModal()
   d.onclose=()=>{cleanup?.();guide.dismiss();d.remove();back()}
 
   if(kind==='wallet'){

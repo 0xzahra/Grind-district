@@ -79,7 +79,7 @@ export const WORLD_COURSES: Course[] = [
   { id: 'w2Boss', minutes: '2 min', paragraphs: [
     'The scam inbox. Six messages arrive. Flag the scams and keep the safe ones.',
     'Look for urgency, guaranteed returns, "send first to receive more" and any request for your seed phrase or a signature you do not understand.',
-    'Pass and you earn the Scam Shield badge, which unlocks the Wallet missions.',
+    'Pass to earn the Scam Shield badge. Wallet Basics is available separately; the Playground’s Scam Inbox lets you practise more cases.',
     'Sources: the red flags from Missions 2.1 to 2.3.',
   ], questions: [
     q('1. "Send 0.1 ETH and get 0.2 ETH back, today only!"', ['Safe', 'Scam'], 1, '"Send first to receive more" is always a scam.', 'sort'),

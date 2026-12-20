@@ -287,3 +287,20 @@
   #nav.cc #cc-sheet .cc-ideas-sheet{display:grid;gap:8px}
   #nav.cc #cc-sheet .cc-ideas-sheet .fy-go{min-height:44px}
 }
+
+@layer controlCentre {
+  #nav.cc .cc-grid #cc-quick-choices #cc-for-you-key {white-space:normal!important;text-align:start;align-items:start}
+  #cc-for-you-key small {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.15}
+  #nav.cc #cc-sheet .cc-ideas-sheet .fy-go {text-align:start;border-radius:14px!important;box-shadow:none!important;background:var(--city-bg)!important;color:var(--city-ink)!important;border:1px solid var(--city-stroke)!important;padding:10px!important}
+  #nav.cc #cc-sheet .cc-ideas-sheet .fy-alt {box-shadow:none!important;background:var(--city-key-face)!important;color:var(--city-ink)!important;border:1px solid var(--city-stroke)!important}
+  #nav.cc #cc-sheet .cc-ideas-sheet :is(.fy-go,.fy-alt) :is(span,b),#nav.cc #cc-sheet .cc-ideas-sheet :is(.fy-go,.fy-alt) {text-shadow:none!important;-webkit-text-fill-color:currentColor!important}
+  #nav.cc #cc-sheet .cc-ideas-sheet .fy-why {color:var(--city-muted)!important}
+}
+
+@layer cityPreferences {
+  #nav.cc #cc-scam-resume {
+    grid-column:1/-1; width:100%; min-height:44px; border-radius:10px;
+    background:var(--city-panel); color:var(--city-ink); border:1px solid var(--city-stroke);
+  }
+  #nav.cc #cc-scam-resume[hidden] {display:none!important}
+}

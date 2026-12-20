@@ -163,3 +163,22 @@
   .linked-lessons button,.studio .practice-links[open] button {display:block!important;width:100%!important;margin:7px 0!important;white-space:normal!important}
   .studio .practice-links[open] {width:100%}
 }
+
+@layer playControls {
+  body:not(.flat) {
+    --gd-arc-ctr-x:calc(var(--gd-stick-right) + var(--gd-stick-size) / 2);
+    --gd-arc-ctr-y:calc(var(--gd-stick-bottom) + var(--gd-stick-size) / 2);
+    --gd-arc-radius:calc(var(--gd-stick-size) / 2 + 32px);
+    --gd-help-right:calc(var(--gd-arc-ctr-x) + var(--gd-arc-radius) - 22px);
+    --gd-help-bottom:calc(var(--gd-arc-ctr-y) - 22px);
+  }
+  body:not(.flat) #city-quick-dock > :is(#shot,#rail-toggle),
+  body:not(.flat) #city-quick-dock #cam-toggle {
+    position:fixed!important;
+    inset:auto calc(var(--gd-arc-ctr-x) + var(--arc-x) * var(--gd-arc-radius) - var(--gd-quick-key) / 2)
+      calc(var(--gd-arc-ctr-y) + var(--arc-y) * var(--gd-arc-radius) - var(--gd-quick-key) / 2) auto!important;
+  }
+  #city-quick-dock #rail-toggle {--arc-x:-.265;--arc-y:.964}
+  #city-quick-dock #shot {--arc-x:.374;--arc-y:.927}
+  #city-quick-dock #cam-toggle {--arc-x:.829;--arc-y:.559}
+}

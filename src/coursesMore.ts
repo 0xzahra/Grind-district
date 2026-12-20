@@ -11,6 +11,9 @@ export const MORE_COURSES: Course[] = [
       'The seed phrase (recovery phrase) is 12 or 24 words that can rebuild every key in the wallet. Anyone who has those words has the wallet. Write it on paper, keep it offline, and never type it into a website, a chat, a form, or a "support" call.',
       'No real support team, exchange, or airdrop will ever ask for your seed phrase. A message that asks for it is a theft attempt, every time.',
       'Use a separate "hot" wallet with small amounts for trying new apps, and keep larger amounts in a wallet you rarely connect, or a hardware wallet. Check the address before you send: copy-paste malware and look-alike addresses exist.',
+      'A wallet is an app or device that lets you see your balance, receive funds at a public address, or approve a transaction. Your tokens stay on the blockchain. The private keys give the holder control.',
+      'Custody is about who controls the keys. With a custodial wallet, a service holds the keys and processes requests for you. With self-custody, you control the keys and also have to keep your backup safe.',
+      'Hot and cold describe how the keys are kept, not who owns them. A hot wallet is used on an internet-connected device. A cold wallet keeps signing keys offline; a hardware wallet can do this while a companion app connects to the internet.',
       'Sources: ethereum.org, wallets and security; Coinbase Help, protecting your recovery phrase.',
     ],
     questions: [

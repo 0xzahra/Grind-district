@@ -3,11 +3,12 @@ export type World = { n: number; title: string; badge: string; reward: string; u
 
 export const WORLDS: World[] = [
   { n: 1, title: 'The Internet', badge: '', reward: '+$50 in-game balance', unlocks: 'Opens Blockchain and Scam Safety', missions: ['internet', 'money', 'webEras'] },
-  { n: 2, title: 'The Scam That Taught Me', badge: 'Scam Shield', reward: 'Scam Shield badge', unlocks: 'Unlocks Wallet missions', missions: ['redFlags', 'p2pSharks', 'scams'], boss: 'w2Boss', extra: { title: 'Wallet missions', missions: ['wallets', 'custody', 'explorer', 'solCheck', 'records'], needsShield: true } },
+  { n: 2, title: 'The Scam That Taught Me', badge: 'Scam Shield', reward: 'Scam Shield badge', unlocks: 'Practise in Scam Inbox', missions: ['redFlags', 'p2pSharks', 'scams'], boss: 'w2Boss' },
   { n: 3, title: 'Blockchain', badge: 'Chain Builder', reward: 'Chain Builder badge', unlocks: 'Opens Blockchain Layers and Uses', missions: ['chainBlocks', 'chainTraits', 'chainTypes', 'chainHistory'], boss: 'trilemma' },
   { n: 4, title: 'Blockchain Layers and Uses', badge: "Builder's Eye", reward: "Builder's Eye badge", unlocks: 'Applies to Careers in Web3', missions: ['layers', 'apps', 'useCases'], boss: 'w4Boss', extra: { title: 'Deep dives', missions: ['defi', 'liquidity', 'swapFees', 'stockTokens', 'stables', 'nfts', 'daos', 'carbon'] } },
   { n: 5, title: 'Careers in Web3', badge: 'Pathfinder', reward: 'Pathfinder badge', unlocks: 'Unlocks jobs and career paths', missions: ['earnWays', 'web2Skill', 'timePaths', 'moneyPaths', 'builderPaths'], boss: 'w5Boss', extra: { title: 'Deep dives', missions: ['community', 'content', 'airdrops', 'staking', 'building', 'agents', 'marketCaps', 'flowRead', 'topDown', 'cycleRisk', 'quantumKeys'] } },
   { n: 6, title: 'Your Career', badge: '', reward: 'The open city', unlocks: 'Jobs, careers and the Trading floor', missions: ['spot', 'risk', 'memes'] },
+  { n: 7, title: 'Wallet Basics', badge: '', reward: '', unlocks: 'Wallet practice', missions: ['wallets', 'custody', 'explorer', 'solCheck', 'records'] },
 ]
 
 
@@ -36,9 +37,8 @@ export const campusTopics: CampusTopic[] = [
     { title: 'Market analysis', missions: marketLessons, note: 'optional' },
     { ...group(6, 'Trading practice'), note: 'trading' },
   ] },
-  { n: 2, title: world(2).title, summary: world(2).reward + ' · ' + world(2).unlocks, groups: [
-    group(2), { title: world(2).extra!.title, missions: world(2).extra!.missions, note: 'shield' },
-  ] },
+  { n: 7, title: world(7).title, summary: 'What wallets do, who holds the keys, and how to check your activity', groups: [group(7)] },
+  { n: 2, title: world(2).title, summary: world(2).reward + ' · ' + world(2).unlocks, groups: [group(2)] },
 ]
 export const campusGroupLessons = (g: CampusLessonGroup): SkillId[] => [...g.missions, ...(g.boss ? [g.boss] : [])]
 export const campusTopicLessons = (topic: CampusTopic, requiredOnly = false): SkillId[] =>

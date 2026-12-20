@@ -86,3 +86,5 @@ dialog.wallet-training > .gd-pg-inline button{background:transparent;color:inher
 dialog.wallet-training > .gd-pg-inline .gd-pg-lesson span{opacity:.75;color:inherit}
 
 .studio .st-playground-link{display:inline-flex;align-items:center;justify-content:center;margin:8px auto 0;min-height:40px;padding:7px 16px;border-radius:999px;font-weight:650}
+
+.gd-pg-scam {display:grid;gap:10px} .gd-pg-scam h3,.gd-pg-scam p {margin:0} .gd-pg-scam .gd-pg-result:empty {display:none} .gd-pg-scam button {min-height:44px} .gd-pg-scam button[hidden] {display:none!important}

@@ -38,7 +38,7 @@ export function openWrapped2026(data:Wrapped2026Data,opts:Wrapped2026Options={})
   nf.format(Math.floor(roundedMinutes/60))+'h'+(roundedMinutes%60?' '+nf.format(roundedMinutes%60)+'m':'')
  const facts=[
   ...(data.lessons>0?[{label:'Campus lessons completed',value:nf.format(data.lessons),detail:'Distinct lessons in the dated history'}]:[]),
-  ...(data.hours!==null&&data.hours>0?[{label:'Active time recorded',value:timeValue,detail:'Rounded from tracked in-game time'}]:[]),
+  ...(data.hours!==null&&data.hours>0?[{label:'Active play',value:timeValue}]:[]),
   ...(data.activities>0?[{label:'Playground practice actions',value:nf.format(data.activities),detail:'Recorded sandbox actions'}]:[]),
   ...data.metrics,
  ].slice(0,6).map(item=>({label:line(item.label,55),value:line(item.value,35),detail:item.detail?line(item.detail,72):undefined})).filter(x=>x.label&&x.value)
