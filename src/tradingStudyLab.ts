@@ -238,12 +238,12 @@ function renderSchematic(key: string): SVGSVGElement {
 
 export type StudyTab = 'drills' | 'cheatsheet'
 
-export function mountTradingStudyLab(host: HTMLElement, initialTab: StudyTab = 'drills'): { setTab: (t: StudyTab) => void } {
+export function mountTradingStudyLab(host: HTMLElement, initialTab: StudyTab = 'drills', initialPillar: DrillPillar = 'All'): { setTab: (t: StudyTab) => void } {
   const root = el('div', '', 'tsl-root')
   host.append(root)
 
   let activeTab: StudyTab = initialTab
-  let pillarFilter: DrillPillar = 'All'
+  let pillarFilter: DrillPillar = initialPillar
   let drillIdx = 0
   let pickedPattern = -1
   let pickedAction: DrillAction | null = null

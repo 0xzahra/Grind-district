@@ -70,6 +70,7 @@ export type PlaygroundStart = {
   lesson?: SkillId
   tab?: 'spot' | 'perps' | 'defi'
   chartMode?: 'chart' | 'drills' | 'cheatsheet'
+  drillPillar?: import('./tradingDrillsData.ts').DrillPillar
   aiMode?: import('./aiEvalData.ts').EvalMode | 'all'
 }
 
@@ -77,12 +78,14 @@ export type PlaygroundTarget = {
   space: string
   tab?: 'spot' | 'perps' | 'defi'
   chartMode?: 'chart' | 'drills' | 'cheatsheet'
+  drillPillar?: import('./tradingDrillsData.ts').DrillPillar
   aiMode?: import('./aiEvalData.ts').EvalMode | 'all'
 }
 const labSpaces: Record<string, string> = {
   risk: 'trading', nfts: 'nft', daos: 'dao', agents: 'agents', airdrops: 'airdrop',
   p2pSharks: 'p2p', community: 'brand', scams: 'scamInbox', w2Boss: 'scamInbox', redFlags: 'scamInbox', builderPaths: 'brand',
   tradeFoundations: 'trading', tradeCandles: 'chart', tradeLabRisk: 'chart',
+  tradeAdvancedPatterns: 'chart', tradeSmcStructure: 'chart', tradeSmcZones: 'chart',
   aiReview: 'agents', aiEvidence: 'agents', aiAgentReview: 'agents',
 }
 export const spaceForLab = (id: string) => labSpaces[id] ?? 'trading'
@@ -91,8 +94,11 @@ export const spaceForLab = (id: string) => labSpaces[id] ?? 'trading'
 const courseSpaces: Record<string, PlaygroundTarget> = {
   // Campus Trading & Market Analysis lessons
   tradeFoundations: { space: 'trading', tab: 'spot' },
-  tradeCandles: { space: 'chart', chartMode: 'drills' },
-  tradeLabRisk: { space: 'chart', chartMode: 'drills' },
+  tradeCandles: { space: 'chart', chartMode: 'drills', drillPillar: 'Candlesticks' },
+  tradeLabRisk: { space: 'chart', chartMode: 'drills', drillPillar: 'Risk & No-Trade' },
+  tradeAdvancedPatterns: { space: 'chart', chartMode: 'drills', drillPillar: 'Chart Patterns' },
+  tradeSmcStructure: { space: 'chart', chartMode: 'drills', drillPillar: 'SMC' },
+  tradeSmcZones: { space: 'chart', chartMode: 'drills', drillPillar: 'SMC' },
   spot: { space: 'trading', tab: 'spot' },
   flowRead: { space: 'chart', chartMode: 'chart' },
   topDown: { space: 'chart', chartMode: 'cheatsheet' },
@@ -314,14 +320,14 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
     } catch { mentorSay('NFT Marketplace could not open. Try again in a moment.') }
   }
 
-  async function openChart(from?: HTMLButtonElement, mode?: 'chart' | 'drills' | 'cheatsheet') {
+  async function openChart(from?: HTMLButtonElement, mode: 'chart' | 'drills' | 'cheatsheet' = 'chart', pillar?: import('./tradingDrillsData.ts').DrillPillar) {
     mentor.setSpace('chart')
     say('enter', 'chart')
     armIdle()
     try {
       const { openChartLab } = await import('./chartLab.ts')
       if (dlg.open) {
-        openChartLab(() => { document.querySelector('.gd-pg-float')?.remove(); from?.focus({ preventScroll: true }) }, mode ? { mode } : undefined)
+        openChartLab(() => { document.querySelector('.gd-pg-float')?.remove(); from?.focus({ preventScroll: true }) }, { mode, pillar })
         floatLesson('chart', 'dialog.gd-chart-lab[open]')
       }
     } catch { mentorSay('Chart Lab could not open. Try again in a moment.') }
@@ -734,7 +740,7 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
   }
 
   dlg.showModal()
-  if (start.space === 'chart') { showHome(); void openChart(undefined, start.chartMode ?? 'chart') }
+  if (start.space === 'chart') { showHome(); void openChart(undefined, start.chartMode ?? 'chart', start.drillPillar) }
   else if (start.space === 'wallets') { showHome(); void openWallets() }
   else if (start.space === 'nft') { showHome(); void openNft() }
   else if (start.space && spaces.some(x => x.id === start.space)) {

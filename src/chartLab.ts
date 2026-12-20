@@ -79,7 +79,7 @@ type PaperPosition = {
 const ZOOM_STEPS = [16, 26, 40, 60, 90, 130, 180] as const
 const REPLAY_SPEEDS = [1, 2, 4, 8] as const
 
-export function openChartLab(onClose?: () => void, initial?: { period?: Period; mode?: 'chart' | 'drills' | 'cheatsheet' }): void {
+export function openChartLab(onClose?: () => void, initial?: { period?: Period; mode?: 'chart' | 'drills' | 'cheatsheet'; pillar?: import('./tradingDrillsData.ts').DrillPillar }): void {
   const returnTo = document.activeElement instanceof HTMLElement ? document.activeElement : null
   const dialog = el('dialog', '', 'gd-chart-lab')
   dialog.lang = 'en'
