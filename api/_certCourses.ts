@@ -57,6 +57,9 @@ export const CERT_COURSES: Record<string, string> = {
   "aiReview": "AI judgment: ranking and rating",
   "aiEvidence": "AI judgment: evidence and summaries",
   "aiAgentReview": "AI judgment: review an agent",
+  "tradeAdvancedPatterns": "Advanced chart patterns and failed breaks",
+  "tradeSmcStructure": "Smart Money Concepts: swings and sweeps",
+  "tradeSmcZones": "Smart Money Concepts: displacement and zones",
   "marketing": "Marketing & Selling"
 }
 export const CERT_RANKS: string[] = ["Shrimp","Crab","Fish","Dolphin","Shark","Whale"]
@@ -118,5 +121,8 @@ export const CERT_CV: Record<string, string> = {
   "aiReview": "Uses a rubric to rank, rate and label consistently",
   "aiEvidence": "Checks claims against sources and writes faithful summaries",
   "aiAgentReview": "Reviews tool results, permissions, and evidence across turns",
+  "tradeAdvancedPatterns": "Separates advanced pattern candidates from confirmed and failed breaks",
+  "tradeSmcStructure": "Separates swing structure and liquidity evidence from inferred intent",
+  "tradeSmcZones": "Checks gap boundaries, retests and invalidation on simulated charts",
   "marketing": "Can position and share work clearly"
 }

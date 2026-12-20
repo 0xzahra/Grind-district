@@ -48,12 +48,16 @@ export const SKILL_ORDER = [
   // Added 3 Dec (World 5 deep dive): what quantum computers mean for wallets, after Cloudflare's post-quantum warnings.
   'quantumKeys',
   'tradeFoundations', 'tradeCandles', 'tradeLabRisk', 'aiReview', 'aiEvidence', 'aiAgentReview',
+  'tradeAdvancedPatterns', 'tradeSmcStructure', 'tradeSmcZones',
   'marketing', // Optional life skill, outside the numbered Campus path.
 ] as const
 
 export type SkillId = (typeof SKILL_ORDER)[number]
 
 export const SKILL_META: Record<SkillId, { title: string; cv: string }> = {
+  tradeAdvancedPatterns: { title: 'Advanced chart patterns and failed breaks', cv: 'Separates advanced pattern candidates from confirmed and failed breaks' },
+  tradeSmcStructure: { title: 'Smart Money Concepts: swings and sweeps', cv: 'Separates swing structure and liquidity evidence from inferred intent' },
+  tradeSmcZones: { title: 'Smart Money Concepts: displacement and zones', cv: 'Checks gap boundaries, retests and invalidation on simulated charts' },
   tradeFoundations: { title: 'How markets and orders work', cv: 'Interprets order types, spreads and instrument risks' },
   tradeCandles: { title: 'Read candles in context', cv: 'Reads OHLC and distinguishes confirmation from a failed move' },
   tradeLabRisk: { title: 'Risk before a simulated trade', cv: 'Calculates planned risk, trading costs and basic expectancy' },
