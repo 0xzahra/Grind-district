@@ -25,6 +25,10 @@ Key facts:
 - [Certificates](https://www.grinddistrict.app/certificates): what a certificate shows, how anyone can check it, and on-chain minting
 - [Grind District vs Web3 courses](https://www.grinddistrict.app/vs-courses): compared with CryptoZombies and LearnWeb3, and who each is for
 
+- [Solana rug-pull practice & token safety checker](https://www.grinddistrict.app/solana-rug-pull-checker): inspect live Solana mint/freeze authority, Token-2022 fees, liquidity lock, and top holders with play money
+- [Free crypto wallet simulator (no account)](https://www.grinddistrict.app/wallet-simulator): practice hot wallets, cold signers, 2-of-3 multisig safes, and scam-approval drills across 6 chains with $150,000 play money
+- [Free crypto trading & chart replay simulator](https://www.grinddistrict.app/crypto-trading-simulator): replay real candlestick charts bar by bar and practice spot and perpetual leverage with $150,000 play money
+
 ## Product
 
 - [Play Grind District](https://www.grinddistrict.app/): the game itself (a 3D web app)
