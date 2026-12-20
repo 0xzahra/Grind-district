@@ -1,0 +1,49 @@
+WEBVTT
+
+1
+00:00:02.050 --> 00:00:05.350
+A self-custody wallet is
+an app that holds your
+
+2
+00:00:05.350 --> 00:00:07.767
+private keys. The keys
+sign transactions.
+
+3
+00:00:08.197 --> 00:00:09.777
+The coins stay on the chain;
+
+4
+00:00:09.777 --> 00:00:12.231
+the wallet is how you
+prove they are yours.
+
+5
+00:00:12.661 --> 00:00:15.761
+The seed phrase (recovery
+phrase) is 12 or 24
+
+6
+00:00:15.761 --> 00:00:18.841
+words that can rebuild
+every key in the wallet.
+
+7
+00:00:18.841 --> 00:00:21.761
+Anyone who has those
+words has the wallet.
+
+8
+00:00:22.201 --> 00:00:24.881
+Write it on paper, keep
+it offline, and never
+
+9
+00:00:24.881 --> 00:00:27.641
+type it into a website,
+a chat, a form,
+
+10
+00:00:27.641 --> 00:00:28.731
+or a "support" call.
