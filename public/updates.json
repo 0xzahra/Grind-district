@@ -1716,6 +1716,7 @@
     },
     {"id":"u1220-corner-controls","title":"More breathing room around the joystick","body":"Menu, Gallery, Camera, Mentor and Metas sweep around the joystick without crowding the bottom of your screen.","push":false},
   {"id": "u1220-menu-campus-city-stats", "title": "Clearer menus, Campus and city stats", "body": "Learn and Playground fit neatly in the menu. Campus has dedicated Challenge, Leaderboard and Streak buttons, and the stats dashboard is easier to read on phones.", "push": false},
-    {"id":"u1220-wallet-menu-contrast","title":"A clearer Menu and wallet","body":"For You and Needs have compact raised buttons. Menu sections can fold away, and the Playground and Stats dashboard labels are easier to read. Balance groups play money, recent activity and wallet details separately.","push":false}
+    {"id":"u1220-wallet-menu-contrast","title":"A clearer Menu and wallet","body":"For You and Needs have compact raised buttons. Menu sections can fold away, and the Playground and Stats dashboard labels are easier to read. Balance groups play money, recent activity and wallet details separately.","push":false},
+    {"id":"u1220-menu-you","title":"Settings is beside Profile","body":"Open Menu and look under You for Profile, Settings, Boutique, Players and Shortcuts.","push":false}
 ]
 }
