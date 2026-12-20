@@ -891,6 +891,7 @@ export function mountUi(
                 const result = submitCourse(id, answers, pay)
                 if (!result.ok) { toast('Replay any unfinished decisions.'); return }
                 recordLessonDay()
+                window.dispatchEvent(new Event('gd:ui-reward'))
                 journeyStep('lesson_complete', { course: id })
                 finish('Added to your CV · Can position and share work clearly', result.rankedUp)
               }
@@ -959,6 +960,7 @@ export function mountUi(
           const pay = picks.reduce((v, _, k) => v + (missed.has(k) ? 0 : k === picks.length - 1 ? cents - share * k : share), 0) / 100
           const outcome: CourseResult = submitCourse(id, picks, pay)
           if (!outcome.ok) { toast(outcome.already ? 'Already on your CV.' : 'Return to the lesson and try again.'); return }
+          window.dispatchEvent(new Event('gd:ui-reward'))
           journeyStep('lesson_complete', { course: id }); lessonNow = null
           const days = recordLessonDay()
           finish('Filed to your CV.' + (pay ? ' +' + money(pay) + ' practice bonus.' : '') + (days > 1 ? ' ' + days + '-day streak.' : ''), outcome.rankedUp)
