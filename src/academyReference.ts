@@ -92,30 +92,30 @@ function graph(entry: Entry, scheme: boolean, after: PriceBar[] = [], outcomeNam
   const y=(v:number)=>143-(v-lo)*111/(hi-lo)
   const x=(i:number,n:number)=>45+i*220/Math.max(1,n-1)
   ;[lo,Math.round((lo+hi)/2),hi].forEach(p=>{
-    chart.append(svg('line',{x1:35,x2:270,y1:y(p),y2:y(p),stroke:'#294137'}))
-    const label=svg('text',{x:278,y:y(p)+4,fill:'#b3cdc1','font-size':13}); label.textContent=String(p); chart.append(label)
+    chart.append(svg('line',{x1:35,x2:270,y1:y(p),y2:y(p),stroke:'#e1e7e3'}))
+    const label=svg('text',{x:278,y:y(p)+4,fill:'#325548','font-size':13}); label.textContent=String(p); chart.append(label)
   })
   if(entry.level!==undefined){
     const yy=y(entry.level)
-    chart.append(svg('line',{x1:35,x2:270,y1:yy,y2:yy,stroke:'#f3bf65','stroke-width':2,'stroke-dasharray':'6 5'}))
-    const label=svg('text',{x:35,y:Math.max(19,yy-6),'font-size':13,fill:'#f3bf65'});label.textContent='Level '+entry.level;chart.append(label)
+    chart.append(svg('line',{x1:35,x2:270,y1:yy,y2:yy,stroke:'#775000','stroke-width':2,'stroke-dasharray':'6 5'}))
+    const label=svg('text',{x:35,y:Math.max(19,yy-6),'font-size':13,fill:'#775000'});label.textContent='Level '+entry.level;chart.append(label)
   }
   if(after.length){
     const cut=(x(entry.bars.length-1,n)+x(entry.bars.length,n))/2
-    chart.append(svg('rect',{x:cut,y:22,width:273-cut,height:130,fill:'#152e23'}),svg('line',{x1:cut,x2:cut,y1:22,y2:154,stroke:'#527263','stroke-dasharray':'3 3'}))
+    chart.append(svg('rect',{x:cut,y:22,width:273-cut,height:130,fill:'#e9f4ee'}),svg('line',{x1:cut,x2:cut,y1:22,y2:154,stroke:'#527263','stroke-dasharray':'3 3'}))
   }
   if(!candleBars){
-    chart.append(svg('polyline',{points:entry.ideal.map((v,i)=>[x(i,entry.ideal.length),y(v)].join(',')).join(' '),fill:'none',stroke:'#56dba1','stroke-width':3}))
-    entry.ideal.forEach((v,i)=>chart.append(svg('circle',{cx:x(i,entry.ideal.length),cy:y(v),r:4,fill:'#56dba1'})))
+    chart.append(svg('polyline',{points:entry.ideal.map((v,i)=>[x(i,entry.ideal.length),y(v)].join(',')).join(' '),fill:'none',stroke:'#145543','stroke-width':3}))
+    entry.ideal.forEach((v,i)=>chart.append(svg('circle',{cx:x(i,entry.ideal.length),cy:y(v),r:4,fill:'#145543'})))
   }else candleBars.forEach(([o,h,l,c],i)=>{
-    const bw=Math.min(18,130/Math.max(1,n-1));const xx=x(i,n), color=c>o?'#38e29e':c<o?'#ff6178':'#b2c7bd'
+    const bw=Math.min(18,130/Math.max(1,n-1));const xx=x(i,n), color=c>o?'#187952':c<o?'#ae333f':'#52675e'
     chart.append(svg('line',{x1:xx,x2:xx,y1:y(h),y2:y(l),stroke:color,'stroke-width':2}),svg('rect',{x:xx-bw/2,y:Math.min(y(o),y(c)),width:bw,height:Math.max(3,Math.abs(y(o)-y(c))),fill:color,rx:2}))
-    const label=svg('text',{x:xx,y:163,'text-anchor':'middle','font-size':12,fill:'#b3cdc1'});label.textContent=String(i+1);chart.append(label)
+    const label=svg('text',{x:xx,y:163,'text-anchor':'middle','font-size':12,fill:'#325548'});label.textContent=String(i+1);chart.append(label)
   })
   marks.forEach(([i,price],m)=>{
     const px=x(i,n), py=y(price), tx=Math.min(265,Math.max(37,px+12)), ty=Math.min(146,Math.max(20,py-11))
-    chart.append(svg('line',{x1:px,y1:py,x2:tx,y2:ty,stroke:'#d8ae64','stroke-width':1.2}),svg('circle',{cx:tx,cy:ty,r:8,fill:'#3f3119',stroke:'#d8ae64'}))
-    const t=svg('text',{x:tx,y:ty+3.5,'text-anchor':'middle','font-size':10,fill:'#fbe0ad','font-weight':700});t.textContent=String.fromCharCode(65+m);chart.append(t)
+    chart.append(svg('line',{x1:px,y1:py,x2:tx,y2:ty,stroke:'#604314','stroke-width':1.2}),svg('circle',{cx:tx,cy:ty,r:8,fill:'#fbedd0',stroke:'#604314'}))
+    const t=svg('text',{x:tx,y:ty+3.5,'text-anchor':'middle','font-size':10,fill:'#4f330a','font-weight':700});t.textContent=String.fromCharCode(65+m);chart.append(t)
   })
   figure.append(chart,el('figcaption',caption))
   if(marks.length){

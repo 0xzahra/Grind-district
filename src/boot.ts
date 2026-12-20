@@ -1,8 +1,5 @@
 // Opening-card entry: keep Three / city code out of the first paint. The playable city
 // chunk (`main.ts`) loads only after Sign in / Continue → Enter.
-import './styles/tokens.css'
-import './styles/tactical-deck.css'
-import './styles/grindos-menu.css'
 import './style.css'
 // Panel theme (Settings > Theme): applied before anything paints, so there is no flash of the other theme.
 try { if (localStorage.getItem('gd.ui') === 'light') document.documentElement.dataset.ui = 'light' } catch { /* private mode: dark */ }
@@ -24,10 +21,8 @@ import { startTracking } from './track.ts'
 import { startJourney, step } from './journey.ts'
 import { watchUpdates } from './update.ts'
 import { resumeMusicOnFirstTap } from './music.ts'
-import { mountUiSfx } from './audio/uiSfx.ts'
 import { languagePicker, startI18n } from './i18n.ts'
 
-mountUiSfx()
 watchUpdates()
 startI18n()
 // The theme starts with the first tap on the title screen and carries on into the city.

@@ -412,8 +412,6 @@ if (typeof document !== 'undefined') {
     play.id = 'cc-playground'
     play.setAttribute('aria-haspopup','dialog')
     play.onclick = () => void runLab('risk',true)
-    const deck = document.getElementById('deck-panel-2')
-    if (deck) { play.classList.add('deck-command'); deck.querySelector('.deck-sector')?.after(play) }
-    else slot.after(play)
+    slot.after(play)
   }
 }
