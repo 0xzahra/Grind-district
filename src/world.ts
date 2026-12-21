@@ -222,8 +222,8 @@ export function createWorld(options: {
       })
     })
 
-  let ladderMap = paintLadder(options.rankLabel)
-  const ladderMat = new THREE.MeshBasicMaterial({ map: ladderMap, toneMapped: false })
+  let ladderMap = __STUDIO_TITLE__ ? undefined : paintLadder(options.rankLabel)
+  const ladderMat = ladderMap && new THREE.MeshBasicMaterial({ map: ladderMap, toneMapped: false })
 
   const groundMap = paint(2048, 2048, (g) => {
     const scale = 2048 / SPAN
@@ -433,13 +433,21 @@ export function createWorld(options: {
     spot('cafe-counter', -16, -54.6, 1.6, 'Grind Café counter', 'Order at the bar and read today\'s board.', 'cafe', 'Café menu')
   }
   // McGrind: the city's burger, fries, shawarma and boba restaurant (green, its own mark). Work a shift inside.
-  const mcg = addBuilding({ x: -28, z: -53, w: 9, d: 7, h: 5, door: 'pz', title: 'McGrind', subtitle: 'open day and night', seed: 61, style: 'pavilion', facade: 'render' })
+  const unifiedMcGrind = __STUDIO_TITLE__ && !SHOW_GRANT_CAFE
+  const mcg = unifiedMcGrind
+    ? { x: -28, z: -45.75 }
+    : addBuilding({ x: -28, z: -53, w: 9, d: 7, h: 5, door: 'pz', title: 'McGrind', subtitle: 'open day and night', seed: 61, style: 'pavilion', facade: 'render' })
+  if (unifiedMcGrind) {
+    const kitchen = { kind: 'box' as const, x: -28, z: -51.8, hx: 4.45, hz: 4.6 }
+    obstacles.push(kitchen)
+    doors.push({ ...mcg, own: kitchen })
+    reserved.push({ kind: 'box', x: -20.7, z: -51, hx: 12.9, hz: 6.4 })
+  } else scene.add(mcgrindFront(-28, -53, 9, 7, 5))
   spot('mcgrind', mcg.x, mcg.z, 2.4, 'McGrind', 'Order food or work a shift.', undefined, 'Go inside')
-  scene.add(mcgrindFront(-28, -53, 9, 7, 5))
   if (!SHOW_GRANT_CAFE) {
     // The Grind Café is merged into McGrind: a glass show window with a coffee hatch (the café's menu and daily board
     // are served there), and the terrace runs on across the old café plot. Set SHOW_GRANT_CAFE for the old pavilion.
-    const win = mcgrindWindow(-28, -53, 7, !liteOn())
+    const win = mcgrindWindow(-28, unifiedMcGrind ? -50.7 : -53, 7, !liteOn())
     scene.add(win.group)
     nearOnly.push({ o: win.people, x: mcg.x + 2, z: mcg.z + 4, r: 42 })
     obstacles.push(...win.obstacles)
@@ -448,9 +456,9 @@ export function createWorld(options: {
     scene.add(terrace.group)
     nearOnly.push({ o: terrace.people, x: -14, z: -50, r: 42 })
     obstacles.push(...terrace.obstacles)
-    if (__STUDIO_TITLE__) spot('mcgrind-dining', -19.85, -45.6, 1.65, 'McGrind dining room', 'Dine in, order at the counter or work a kitchen shift.', undefined, 'Go inside')
+    if (__STUDIO_TITLE__) spot('mcgrind-dining', -19.85, -45.6, 1.65, 'McGrind · Dine in', 'Dine in, order at the counter or work a kitchen shift.', undefined, 'Go inside')
     else spot('cafe-counter', -19.85, -47.1, 2.6, 'McGrind terrace', 'Order coffee or read today’s market board.', 'cafe', 'Menu and board')
-    spot('campus-cafe', mcg.x + 2.9, -53 + 3.5 + 1.95, 1.7, CAFE_NAME, 'The coffee hatch at McGrind: coffee, boba, smoothies and a bite, and today\'s market board in plain words.', 'cafe', 'Menu and board')
+    spot('campus-cafe', mcg.x + 2.9, unifiedMcGrind ? -45.25 : -53 + 3.5 + 1.95, 1.7, CAFE_NAME, 'The coffee hatch at McGrind: coffee, boba, smoothies and a bite, and today\'s market board in plain words.', 'cafe', 'Menu and board')
   }
   // McGrind's patio: parasols, tables of people eating, friends chatting by the hiring boards.
   {
@@ -925,20 +933,23 @@ export function createWorld(options: {
   reserved.push({ kind: 'circle', x: 0, z: 0, r: 3.4 })
   spot('ring', 0, 0, 4.4, 'Grind Ring', 'The plaza drinks stand. Coffee, juice, tea and a place to meet.')
 
-  const totem = new THREE.Group()
-  totem.position.set(-9, 0, -8)
-  totem.rotation.y = Math.atan2(9, 8)
-  const plinth = solid(new THREE.BoxGeometry(1.05, 0.28, 0.7), stoneDark)
-  plinth.position.y = 0.14
-  const pole = solid(new THREE.BoxGeometry(0.16, 1.7, 0.12), stone)
-  pole.position.set(0, 1.15, -0.08)
-  const board = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 1.9), ladderMat)
-  board.position.set(0, 1.22, 0.02)
-  board.userData.ghost = true
-  totem.add(plinth, pole, board)
-  scene.add(totem)
-  obstacles.push({ kind: 'circle', x: -9, z: -8, r: 0.7 })
-  spot('ladder', -9, -8, 2.3, 'The ladder', 'The rank ladder: shrimp to whale. Climb it by learning and coming back daily.')
+  // Studio hides the old street sign; the Profile still shows rank progression.
+  if (ladderMat) {
+    const totem = new THREE.Group()
+    totem.position.set(-9, 0, -8)
+    totem.rotation.y = Math.atan2(9, 8)
+    const plinth = solid(new THREE.BoxGeometry(1.05, 0.28, 0.7), stoneDark)
+    plinth.position.y = 0.14
+    const pole = solid(new THREE.BoxGeometry(0.16, 1.7, 0.12), stone)
+    pole.position.set(0, 1.15, -0.08)
+    const board = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 1.9), ladderMat)
+    board.position.set(0, 1.22, 0.02)
+    board.userData.ghost = true
+    totem.add(plinth, pole, board)
+    scene.add(totem)
+    obstacles.push({ kind: 'circle', x: -9, z: -8, r: 0.7 })
+    spot('ladder', -9, -8, 2.3, 'The ladder', 'The rank ladder: shrimp to whale. Climb it by learning and coming back daily.')
+  }
 
   const addBench = (x: number, z: number) => {
     const group = new THREE.Group()
@@ -1292,6 +1303,7 @@ export function createWorld(options: {
       for (const light of glow) light.visible = budget.glow
     },
     setRank(label: string) {
+      if (!ladderMap || !ladderMat) return
       ladderMap.dispose()
       ladderMap = paintLadder(label)
       ladderMat.map = ladderMap

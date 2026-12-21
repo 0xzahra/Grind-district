@@ -2114,8 +2114,11 @@ export function mountUi(
       }
       case 'diploma':
         return renderSimple('Graduation 🎓', diplomaNodes({ para, button }, () => { close(); window.dispatchEvent(new CustomEvent('gd:home', { detail: { op: 'enter', id: 'grad', viewing: true } })) }))
-      case 'climate-look':
-        return renderSimple('Seasons & climate', climateNodes({ para, button }, close, () => open(fromClimate)))
+      case 'climate-look': {
+        const card = renderSimple('Seasons & climate', climateNodes({ para, button }, close, () => open(fromClimate)))
+        card.classList.add('climate-compact')
+        return card
+      }
       case 'climate': {
         // The Carbon desk: what a carbon credit is, the three questions a good one answers, and a practice pledge
         // to one of three projects, each explained with the check to make.
@@ -2125,14 +2128,22 @@ export function mountUi(
           stoves: ['Cleaner cookstoves burn less wood and charcoal, so homes breathe cleaner air and fewer trees are cut.', 'Check: are the stoves used every day, or left in a cupboard?'],
           trees: ['Trees planted along the roads take in carbon as they grow and cool the street.', 'Check: will they still be standing in twenty years?'],
         }
-        return guidedDesk('climate', 'Carbon desk', [
+        const creditDetails = document.createElement('details')
+        creditDetails.className = 'climate-explainer'
+        const creditTitle = document.createElement('summary')
+        creditTitle.textContent = 'How carbon credits work'
+        creditDetails.append(creditTitle,
+          para('A carbon credit represents one tonne of carbon dioxide kept out of the air or removed from it. Companies can buy credits to balance emissions they haven’t cut.'),
+          para('Ask what was cut, who measured it, and whether it would have happened without the money.'))
+        const card = guidedDesk('climate', __STUDIO_TITLE__ ? 'Carbon Desk' : 'Carbon desk', [
           ...(__STUDIO_TITLE__ ? [
-            para('Explore how seasons and climate affect the city, and what helps protect the places we live.', 'kicker'),
-            button('Seasons & climate', 'primary', () => open('climate-look', { fromClimate: 'climate' })),
-          ] : []),
-          para('Learn how carbon credits work, then make a practice pledge.', 'kicker'),
-          para('A carbon credit is a certificate that says one tonne of carbon dioxide was kept out of the air, or taken out of it. Companies buy them to balance pollution they cannot cut yet.'),
-          para('A good credit answers three questions: what was cut, who measured it, and would it have happened anyway without the money? A nice logo answers none of them.'),
+            button('Seasons & climate', 'primary climate-launch', () => open('climate-look', { fromClimate: 'climate' })),
+            creditDetails,
+          ] : [
+            para('Learn how carbon credits work, then make a practice pledge.', 'kicker'),
+            para('A carbon credit is a certificate that says one tonne of carbon dioxide was kept out of the air, or taken out of it. Companies buy them to balance pollution they cannot cut yet.'),
+            para('A good credit answers three questions: what was cut, who measured it, and would it have happened anyway without the money? A nice logo answers none of them.'),
+          ]),
           para(pledged ? 'You made today’s pledge. Come back tomorrow for another.' : `Pick a project. A practice pledge costs ${money(CLIMATE_USD)} of in-game cash, adds reputation and goes on your portfolio. It does not buy a real credit.`, 'muted'),
           ...PROJECTS.map((project) => {
             const d = document.createElement('div'); d.className = 'co2-card'
@@ -2149,6 +2160,10 @@ export function mountUi(
           }),
           advice(),
         ])
+        if (__STUDIO_TITLE__) card.classList.add('climate-compact', 'carbon-desk-compact')
+        const launch = card.querySelector('.climate-launch')
+        if (launch) launch.parentElement?.prepend(launch)
+        return card
       }
       case 'bounty': {
         const area = document.createElement('textarea')

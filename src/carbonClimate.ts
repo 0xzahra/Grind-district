@@ -25,47 +25,54 @@ type UI = {
   button: (label: string, cls: string, run: () => void) => HTMLElement
 }
 export function climateNodes(h: UI, leave: () => void, back: () => void): HTMLElement[] {
-  const rows = () => {
-    const seasonRow = document.createElement('div')
-    const phaseRow = document.createElement('div')
-    seasonRow.className = phaseRow.className = 'chip-row'
-    seasonRow.setAttribute('role', 'group'); seasonRow.setAttribute('aria-label', 'Visual season')
-    phaseRow.setAttribute('role', 'group'); phaseRow.setAttribute('aria-label', 'Pacific climate pattern')
-    const sync = (key: keyof Choice, row: HTMLElement) => row.querySelectorAll<HTMLElement>('button').forEach(el => {
-      const active = choice[key] === el.dataset.value
-      el.classList.toggle('primary', active); el.classList.toggle('ghost', !active)
+  const controls = document.createElement('div')
+  controls.className = 'climate-controls'
+  const selected = h.para('', 'climate-status')
+  selected.setAttribute('role', 'status')
+  const update = () => {
+    controls.querySelectorAll<HTMLButtonElement>('button[data-option]').forEach(el => {
+      const active = choice[el.dataset.option as keyof Choice] === el.dataset.value
       el.setAttribute('aria-pressed', String(active))
     })
-    const selected = h.para('', 'muted'); selected.setAttribute('role', 'status')
-    const save = () => {
-      try { localStorage.setItem(storageKey, JSON.stringify(choice)) } catch { /* optional */ }
-      sync('season', seasonRow); sync('phase', phaseRow)
-      selected.textContent = 'Selected: ' + seasons[choice.season] + '. ' + phaseNote[choice.phase]
-    }
-    for (const [value, label] of Object.entries(seasons)) {
-      const b = h.button(label, 'ghost', () => { choice.season = value as Season; save() })
-      b.dataset.value = value; seasonRow.append(b)
-    }
-    for (const [value, label] of Object.entries(phases)) {
-      const b = h.button(label, 'ghost', () => { choice.phase = value as Phase; save() })
-      b.dataset.value = value; phaseRow.append(b)
-    }
-    sync('season', seasonRow); sync('phase', phaseRow)
-    selected.textContent = 'Selected: ' + seasons[choice.season] + '. ' + phaseNote[choice.phase]
-    return [h.para('Visual season', 'kicker'), seasonRow, h.para('El Niño and La Niña', 'kicker'), phaseRow, selected]
+    selected.textContent = seasons[choice.season] + ' · ' + phases[choice.phase]
   }
+  const group = (key: keyof Choice, title: string, entries: [string, string][]) => {
+    const field = document.createElement('fieldset')
+    const legend = document.createElement('legend')
+    const grid = document.createElement('div')
+    legend.textContent = title
+    grid.className = 'climate-options'
+    for (const [value, label] of entries) {
+      const button = h.button(label, 'climate-option', () => {
+        if (key === 'season') choice.season = value as Season
+        else choice.phase = value as Phase
+        try { localStorage.setItem(storageKey, JSON.stringify(choice)) } catch { /* optional */ }
+        update()
+      })
+      button.dataset.option = key; button.dataset.value = value; grid.append(button)
+    }
+    field.append(legend, grid)
+    return field
+  }
+  controls.append(group('season', 'City season', Object.entries(seasons)), group('phase', 'Pacific climate pattern', Object.entries(phases)))
+  update()
+  const actions = document.createElement('div')
+  actions.className = 'climate-actions'
+  actions.append(h.button('Back', 'ghost', back), h.button('See the city', 'primary', leave))
   const source = document.createElement('a')
   source.href = 'https://www.noaa.gov/understanding-el-nino'
-  source.target = '_blank'; source.rel = 'noopener noreferrer'; source.textContent = 'Learn about El Niño and La Niña at NOAA'
-  return [
-    h.para('Try four seasons and two Pacific climate patterns. These are visual examples in the 3D city, not a forecast or changes to the market or your game balance.'),
-    ...rows(),
-    h.button('See the city', 'primary', leave),
-    h.para('Climate and daily life', 'kicker'),
-    h.para('Seasons recur each year. El Niño and La Niña shift weather patterns for months. Climate change is a longer-term shift that can increase risks such as extreme heat and coastal flooding.'),
-    h.para('Protect shade trees and wetlands, keep storm drains free of waste, and use less energy where you can. Trees help cool streets; wetlands can soften coastal flooding.'),
-    source, h.button('Back', 'ghost', back),
-  ]
+  source.target = '_blank'; source.rel = 'noopener noreferrer'; source.textContent = 'Learn more at NOAA'
+  const details = document.createElement('details')
+  details.className = 'climate-explainer'
+  const summary = document.createElement('summary')
+  summary.textContent = 'How to read the simulation'
+  const explanation = h.para(phaseNote[choice.phase])
+  controls.addEventListener('click', () => { explanation.textContent = phaseNote[choice.phase] })
+  details.append(summary, explanation,
+    h.para('Seasons recur each year. El Niño and La Niña can shift weather for months. Climate change is a long-term shift. Shade trees can cool streets, and wetlands can help buffer coastal flooding.'),
+    source)
+  return [h.para('Change how the city looks. This is a simulation, not a forecast.', 'climate-intro'),
+    controls, selected, actions, details]
 }
 
 const looks = {

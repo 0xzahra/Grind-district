@@ -7141,3 +7141,32 @@ html body.cab-ride #auto-drive .auto-stop { flex: none; white-space: nowrap; min
 .rp-chat-reply { border: 1px solid rgba(201, 162, 94, 0.55); background: transparent; color: inherit; }
 .rp-chat-go { border: 0; background: #17a862; color: #fff; font-weight: 700; }
 html[data-ui='light'] #gd-modal .rp-chat { background: rgba(0, 0, 0, 0.025); }
+
+/* Carbon Desk: keep the controls and actions together on narrow screens. */
+#sheet .climate-compact > .stack { gap: 10px; }
+#sheet .climate-compact .climate-intro,
+#sheet .climate-compact .climate-status { margin: 0; font-size: .84rem; line-height: 1.35; }
+#sheet .climate-compact .climate-status { font-weight: 650; }
+.climate-compact .climate-controls { display: grid; gap: 10px; }
+.climate-compact .climate-controls fieldset { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.climate-compact .climate-controls legend { margin-bottom: 5px; font-size: .84rem; font-weight: 700; }
+.climate-compact .climate-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.climate-compact .climate-options [data-value='default'] { grid-column: span 2; }
+#sheet .climate-compact button.climate-option {
+  min-width: 0; min-height: 44px; padding: 3px 4px !important; border: 1px solid #5f947d !important;
+  border-radius: 10px !important; text-align: center; font-size: .86rem; font-weight: 650 !important;
+  background: #193f33 !important; color: #f8f4e8 !important; box-shadow: none !important;
+}
+#sheet .climate-compact button.climate-option[aria-pressed='true'] {
+  background: #bce8ce !important; color: #12372a !important; border-color: #208e63 !important;
+  box-shadow: inset 0 0 0 1px #208e63 !important;
+}
+#sheet .climate-compact .climate-option:focus-visible { outline: 2px solid #d4b475; outline-offset: 2px; }
+.climate-compact .climate-actions { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
+#sheet .climate-compact .climate-actions button,
+#sheet .climate-compact .climate-launch { min-height: 44px; text-align: center; }
+.climate-compact .climate-explainer { padding: 0 10px; border: 1px solid #648a79; border-radius: 10px; }
+.climate-compact .climate-explainer summary { display: list-item; padding: 11px 0; cursor: pointer; font-size: .84rem; font-weight: 650; }
+.climate-compact .climate-explainer p { margin: 0 0 9px; font-size: .84rem; }
+.climate-compact .climate-explainer a { display: inline-block; margin-bottom: 9px; }
+#sheet .carbon-desk-compact .co2-card { margin: 0; padding: 9px 11px; }

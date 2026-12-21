@@ -10,7 +10,7 @@ import { placeGoods, TINTS, type Placed } from './groceries.ts'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { hallCrowd, standing, STUDENTS, ATTENDEES, type Cast, type CrowdSpot } from './hallCrowd.ts'
 import type { Obstacle } from './physics.ts'
-import { MCGRIND_GREEN } from './brandFronts.ts'
+import { drawMcGrindMark, MCGRIND_GREEN } from './brandFronts.ts'
 import { houseplantMaterial, houseplantGeometry } from './trees.ts'
 
 type Parts = Map<THREE.Material, THREE.BufferGeometry[]>
@@ -226,29 +226,45 @@ export function mcgrindDining(many: boolean): Built {
   const steel = std(0x143b31, 0.35, 0.5), wood = std(0xa77349, 0.65)
   const warm = new THREE.MeshBasicMaterial({ color: 0xffebaf })
   const glass = new THREE.MeshStandardMaterial({ color: 0x87e1e4, roughness: 0.18, transparent: true, opacity: 0.26, depthWrite: false })
-  // Roof, timber soffit, fascia and a continuous ribbon of warm light.
-  box(parts, steel, 15.4, 0.32, 10.1, -16, 4.44, -51.65)
-  box(parts, wood, 15.1, 0.12, 9.8, -16, 4.32, -51.65)
-  box(parts, warm, 15.2, 0.07, 0.06, -16, 4.5, -46.56)
+  // Studio's service kitchen and dining room share one roof, frontage and shell.
+  const studio = __STUDIO_TITLE__
+  const roofX = studio ? -20.7 : -16
+  const roofWidth = studio ? 24.1 : 15.4
+  box(parts, steel, roofWidth, studio ? .54 : .32, 10.1, roofX, studio ? 4.24 : 4.44, -51.65)
+  box(parts, wood, roofWidth - .3, 0.12, 9.8, roofX, studio ? 4.12 : 4.32, -51.65)
+  box(parts, warm, roofWidth - .2, studio ? .05 : .07, 0.06, roofX, studio ? 4.36 : 4.5, -46.56)
   const wall = (x: number, z: number, w: number, d: number, mat: THREE.Material) => {
     box(parts, mat, w, 4.32, d, x, 0, z)
     room.obstacles.push({ kind: 'box', x, z, hx: w / 2, hz: d / 2 })
   }
-  wall(-16.25, -56.4, 14.5, 0.16, wood)
+  wall(studio ? -20.7 : -16.25, -56.4, studio ? 23.5 : 14.5, 0.16, wood)
   wall(-9, -51.8, 0.1, 9.2, glass)
-  wall(-23.45, -48.35, 0.1, 2.3, glass)
+  if (studio) wall(-32.4, -51.8, .16, 9.2, steel)
+  else wall(-23.45, -48.35, 0.1, 2.3, glass)
   for (const x of [-23.35, -21.3, -18.4, -16.3, -14.2, -12.1, -9.05]) {
     wall(x, -47.2, 0.14, 0.16, steel)
     box(parts, steel, 0.08, 0.9, 0.08, x, 3.42, -52)
     cyl(parts, warm, 0.12, 0.32, 0.25, x, 3.2, -52)
   }
   if (__STUDIO_TITLE__) {
-    // A single canopy and illuminated trim run from the kitchen to the dining wing.
     const gold = std(0xd2ad67, 0.26, 0.52), limestone = std(0xf2dfbb, 0.52)
-    box(parts, steel, 23.65, 0.32, 0.88, -20.75, 4.38, -46.68)
-    box(parts, steel, 9.1, 0.32, 3.05, -28, 4.38, -48.16)
-    box(parts, gold, 23.65, 0.045, 0.90, -20.75, 4.42, -46.68)
-    box(parts, limestone, 14.48, 0.035, 9.2, -16.24, 0.006, -51.8)
+    box(parts, steel, roofWidth, 0.64, 0.22, roofX, 3.6, -47.03)
+    box(parts, gold, roofWidth, 0.05, 0.23, roofX, 3.61, -47.03)
+    box(parts, limestone, 23.4, 0.035, 9.2, roofX, 0.006, -51.8)
+    for (const x of [-32.3, -23.42, -9.04]) {
+      wall(x, -47.2, .28, .26, limestone)
+      box(parts, gold, .13, 3.55, .05, x, .04, -47.04)
+    }
+    // Warm pendants sit above the walk-up queue rather than a second striped awning.
+    for (const x of [-31.25, -27.9, -24.65, -20.5, -16.9, -13.5, -10.2]) {
+      box(parts, steel, .06, .44, .06, x, 3.59, -48.15)
+      cyl(parts, warm, .15, .22, .15, x, 3.44, -48.15)
+    }
+    // Full-height dining glazing, subdivided at the bay mullions.
+    for (const x of [-21.7, -15.3, -11.3]) {
+      box(parts, steel, .075, 3.58, .055, x, 0.05, -47.11)
+      box(parts, gold, .09, .055, .06, x, 1.02, -47.08)
+    }
     // Park the glass leaves beside the opening; keep a broad, uncluttered entrance.
     for (const x of [-21.42, -18.28]) {
       box(parts, glass, 0.82, 2.65, 0.055, x, 0.1, -46.99)
@@ -260,15 +276,16 @@ export function mcgrindDining(many: boolean): Built {
   }
   wall(-22.32, -47.2, 2, 0.08, glass)
   wall(-15.25, -47.2, 6.2, 0.08, glass)
-  // Brass lettering over the walk-in bay, aligned with the menu interaction.
-  const fascia = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 0.8), new THREE.MeshBasicMaterial({ map: tex(1024, 128, (g) => {
-    g.fillStyle = '#09392e'; g.fillRect(0, 0, 1024, 128)
-    g.fillStyle = '#eac88a'; g.fillRect(0, 123, 1024, 5)
-    cupMark(g, 88, 62, 84, '#33f19c')
-    g.fillStyle = '#fff4d6'; g.font = `700 66px ${FONT}`; g.textBaseline = 'middle'
-    g.fillText(__STUDIO_TITLE__ ? 'McGRIND  ·  DINE IN' : 'McGRIND   /   TERRACE', 166, 66, 815)
+  // One brand sign over the dining entrance; the service hatch gets only its wayfinding label.
+  const fascia = new THREE.Mesh(new THREE.PlaneGeometry(studio ? 5.25 : 6.4, studio ? .7 : .8), new THREE.MeshBasicMaterial({ map: tex(1024, 144, (g) => {
+    g.fillStyle = '#09392e'; g.fillRect(0, 0, 1024, 144)
+    g.fillStyle = '#eac88a'; g.fillRect(0, 138, 1024, 6)
+    if (studio) drawMcGrindMark(g, 68, 22, 100)
+    else cupMark(g, 88, 62, 84, '#33f19c')
+    g.fillStyle = '#fff4d6'; g.font = `700 ${studio ? 106 : 66}px ${FONT}`; g.textBaseline = 'middle'
+    g.fillText(studio ? 'McGrind' : 'McGRIND   /   TERRACE', studio ? 214 : 166, 72, 790)
   }), toneMapped: false }))
-  fascia.position.set(-19.85, 4.09, -46.51)
+  fascia.position.set(-19.85, studio ? 4.03 : 4.09, studio ? -46.89 : -46.51)
   fascia.userData.ghost = true
   room.group.add(fascia)
   build(parts, room.group)
@@ -316,7 +333,16 @@ export function mcgrindWindow(cx: number, cz: number, d: number, many: boolean):
   const obstacles: Obstacle[] = []
   bays.forEach((b, i) => {
     const bw = 2.5, y0 = 0.95, bh = 1.65
-    put(parts, view(i), new THREE.PlaneGeometry(bw, bh), b.x, y0 + bh / 2, face + 0.04)
+    if (!__STUDIO_TITLE__ || b.hatch) {
+      put(parts, view(i), new THREE.PlaneGeometry(bw, bh), b.x, y0 + bh / 2, face + (__STUDIO_TITLE__ ? -.75 : .04))
+    } else {
+      // Real depth behind the glass: waiting bench, side table and warm oak backdrop.
+      box(parts, wood, 2.25, .12, .58, b.x, .45, face - 1.3)
+      box(parts, green, 2.25, .36, .16, b.x, .55, face - 1.61)
+      box(parts, cream, 2.45, 3.15, .08, b.x, 0, face - 2.72)
+      box(parts, cream, .49, .06, .49, b.x + .77, .64, face - .75)
+      cyl(parts, steel, .045, .09, .63, b.x + .77, .01, face - .75, 10)
+    }
     // steel frame, mullion and a cream sill under it
     box(parts, steel, bw + 0.14, 0.07, 0.1, b.x, y0 - 0.04, face + 0.1); box(parts, steel, bw + 0.14, 0.07, 0.1, b.x, y0 + bh - 0.03, face + 0.1)
     for (const sx of [-1, 1]) box(parts, steel, 0.07, bh + 0.1, 0.1, b.x + sx * (bw / 2 + 0.035), y0 - 0.05, face + 0.1)

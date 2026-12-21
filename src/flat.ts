@@ -106,7 +106,7 @@ function citySpots(): Spot[] {
     { id: 'gadgets', ...at(blocks.length - 1, 'nz'), r: 2.2, title: 'Gadgets', body: 'Phones, laptops, accessories and drones for in-game cash.', action: 'gadgets', enter: 'Open the case' },
     ...(SHOW_BUILDERS_HUB_BUILDING ? [{ id: 'builders', x: -19.8, z: 32.7, r: 2.6, title: 'Builders Hub', body: 'Who is who in Web3, the slang, and the Web2-to-Web3 quiz.', enter: 'Go in', run: () => void import('./buildersHub.ts').then((m) => m.openBuildersHub()) }] : []),
     { id: 'ring', x: 0, z: 0, r: 4.4, title: 'The Grind Ring', body: 'The central plaza where every player meets.' },
-    { id: 'ladder', x: -9, z: -8, r: 2.3, title: 'The ladder', body: 'The rank ladder: shrimp to whale. Climb it by learning and coming back daily.' },
+    ...(__STUDIO_TITLE__ ? [] : [{ id: 'ladder', x: -9, z: -8, r: 2.3, title: 'The ladder', body: 'The rank ladder: shrimp to whale. Climb it by learning and coming back daily.' }]),
     { id: 'water', x: -34, z: 34, r: 2.4, title: 'The basin', body: 'A park pond. The carbon desk is just to the north.' },
     { id: 'north-arch', x: 0, z: -13.4, r: 2.5, title: 'Campus road', body: 'Road north to the learning hall, where courses build your CV.' },
     { id: 'south-arch', x: 0, z: 13.4, r: 2.5, title: 'Mempool road', body: 'Road south to Mempool, the fast-moving meme desk.' },
