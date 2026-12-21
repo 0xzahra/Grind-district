@@ -2130,20 +2130,31 @@ const apiAgents = createRemoteAgents(scene)
   const onlineChip = document.createElement('button')
   onlineChip.type = 'button'; onlineChip.id = 'online-chip'; onlineChip.className = 'pill'; onlineChip.hidden = true
   let onlineNow = 1
-  // The pill is live: how many players are in the city this minute (from the city channel's presence, you
-  // included), then how many played today (the city stats, never fewer than are online). The green dot means live.
+  // Live presence stays separate from the all-time visitor tally and powers Players and lessons.
   let activeToday = 0
-  let visitorsAll = 0
+  let visitorsAll: number | null = null
+  let statsSettled = false
   const paintChip = () => {
     const today = Math.max(activeToday, onlineNow)
-    // One number by the glowing dot (owner, 3 Dec): everyone who has played, so the city reads as busy; today's
-    // count until that loads. Tap for the full city stats.
-    const shown = visitorsAll || today
-    const now = document.createElement('b'); now.textContent = `${shown.toLocaleString('en-US')}${visitorsAll ? '+' : ''}`
-    onlineChip.replaceChildren(now)
-    onlineChip.hidden = !shown
-    onlineChip.setAttribute('aria-label', `${onlineNow} online now${activeToday ? `, ${today} played today` : ''}${visitorsAll ? `, ${visitorsAll} visitors all time` : ''}`)
-    onlineChip.title = `${onlineNow} in the city right now${activeToday ? ` · ${today} played today` : ''}${visitorsAll ? ` · ${visitorsAll.toLocaleString('en-US')} visitors all time` : ''}. Tap for city stats.`
+    const now = document.createElement('b')
+    if (__STUDIO_TITLE__) {
+      // Presence and today's count are different measures; neither is a visitor tally.
+      const label = document.createElement('span'); label.className = 'studio-hud-visitor-label'; label.textContent = 'Visitors'
+      const total = visitorsAll?.toLocaleString('en-US')
+      now.textContent = total ?? '—'
+      onlineChip.replaceChildren(label, now)
+      onlineChip.hidden = false
+      const detail = total !== undefined ? `${total} visitors all time` : statsSettled ? 'All-time visitor total unavailable' : 'Loading all-time visitor total'
+      onlineChip.setAttribute('aria-label', `${detail}. Open city stats.`)
+      onlineChip.title = `${detail}. Tap for city stats.`
+    } else {
+      const shown = visitorsAll || today
+      now.textContent = `${shown.toLocaleString('en-US')}${visitorsAll ? '+' : ''}`
+      onlineChip.replaceChildren(now)
+      onlineChip.hidden = !shown
+      onlineChip.setAttribute('aria-label', `${onlineNow} online now${activeToday ? `, ${today} played today` : ''}${visitorsAll ? `, ${visitorsAll} visitors all time` : ''}`)
+      onlineChip.title = `${onlineNow} in the city right now${activeToday ? ` · ${today} played today` : ''}${visitorsAll ? ` · ${visitorsAll.toLocaleString('en-US')} visitors all time` : ''}. Tap for city stats.`
+    }
     // The count lives on the Players key in the menu now (the owner's call, 2 Dec): a green live badge.
     const pk = document.getElementById('nav-players')
     if (pk) {
@@ -2266,10 +2277,17 @@ const apiAgents = createRemoteAgents(scene)
     const raw = await fetch('/api/track?op=stats', { signal: request.signal }).then((r) => r.ok ? r.json() : null).catch(() => null)
     window.clearTimeout(timeout)
     fetchingTotals = false
+    statsSettled = true
     statsFailed = !isPublicStats(raw)
     const st = isPublicStats(raw) ? raw : lastStats
     if (isPublicStats(raw)) garden.set(raw.lessonsPassed, raw.certificates)
-    if (st) { lastStats = st; activeToday = st.activeToday; visitorsAll = st.visitorsAll ?? 0; paintChip() }
+    if (st) {
+      lastStats = st; activeToday = st.activeToday
+      const total = st.visitorsAll
+      if (typeof total === 'number' && Number.isSafeInteger(total) && total >= 0) visitorsAll = total
+      else if (!__STUDIO_TITLE__) visitorsAll = null
+    }
+    if (st || __STUDIO_TITLE__) paintChip()
     if (!onlineCard.hidden) paintOnlineCard(st)
   }
   const openOnlineCard = () => {
@@ -2293,12 +2311,12 @@ const apiAgents = createRemoteAgents(scene)
   window.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && !onlineCard.hidden) { event.preventDefault(); closeOnlineCard() }
   })
-  // The Online pill on the top bar (back by the owner's call, 3 Dec): a glowing green dot and one number.
+  // The top-bar stats pill keeps the existing public city dashboard one tap away.
   const refreshFeaturedLesson = mountFeaturedLesson(onlineChip)
   onActivity((kind) => { if (kind === 'skill') refreshFeaturedLesson() })
   paintChip()
-  // Today's count loads a little after the city opens, then every ten minutes.
-  window.setTimeout(() => { void loadOnlineStats(); window.setInterval(() => { if (!document.hidden) void loadOnlineStats() }, 600_000) }, 6000)
+  // Studio shows the public tally as soon as the existing aggregate is available, without blocking entry.
+  window.setTimeout(() => { void loadOnlineStats(); window.setInterval(() => { if (!document.hidden) void loadOnlineStats() }, 600_000) }, __STUDIO_TITLE__ ? 0 : 6000)
   document.body.append(onlineCard)
   performance.mark('gd:pre-net')
   // Grind Market (market.ts): your stall sells while you play; online players see it and can buy.

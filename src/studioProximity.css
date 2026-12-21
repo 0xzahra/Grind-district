@@ -105,10 +105,21 @@ html body.studio-hud-mounted #studio-proximity #act:active {
     left: var(--proximity-gutter-left);
     --proximity-bottom: calc(max(14px, env(safe-area-inset-bottom)) + clamp(140px, calc(100dvh - 265px), 242px));
     translate: none;
-    inline-size: min(53vw, 240px);
+    inline-size: min(51.5vw, 234px);
     flex-direction: column;
     align-items: stretch;
-    gap: 6px;
+    padding: 7px;
+    gap: 5px;
+  }
+  html body.studio-hud-mounted.touch #hud #studio-proximity #caption:not([hidden]) {
+    padding: 1px 3px !important;
+  }
+  html body.studio-hud-mounted.touch #hud #studio-proximity #caption h2 {
+    margin-bottom: 2px;
+    font-size: .9125rem !important;
+  }
+  html body.studio-hud-mounted.touch #hud #studio-proximity #caption p {
+    line-height: 1.30;
   }
   html body.studio-hud-mounted.touch #hud #studio-proximity #act.primary:not([hidden]) {
     box-sizing: border-box;

@@ -53,6 +53,13 @@ html body.studio-hud-mounted #city-status-row button#online-chip::before {
   background: #00e676;
   box-shadow: 0 0 0 2px #00e67633, 0 0 7px #00e676;
 }
+/* An all-time total is not live presence. Keep the exact labeled stat readable on desktop too. */
+html body.studio-hud-mounted #city-status-row button#online-chip:has(> .studio-hud-visitor-label)::before { display: none; }
+html body.studio-hud-mounted #city-status-row button#online-chip:has(> .studio-hud-visitor-label) > b { order: -1; }
+html body.studio-hud-mounted #city-status-row button#online-chip > .studio-hud-visitor-label {
+  color: var(--studio-hud-rank); -webkit-text-fill-color: currentColor;
+  font: 650 11px/1.13 system-ui,sans-serif;
+}
 html body.studio-hud-mounted #city-status-row button#online-chip:focus-visible,
 html body.studio-hud-mounted #hud #city-quick-dock :is(#rail-toggle,#shot,#cam-toggle):focus-visible {
   outline: 2px solid var(--studio-focus);
@@ -84,7 +91,7 @@ html[data-ui='light'] body.studio-hud-mounted .studio-first-step button:focus-vi
   --studio-top: max(12px, env(safe-area-inset-top));
   --studio-bottom: max(12px, env(safe-area-inset-bottom));
   --studio-hud-gap: 6px;
-  --studio-status-width: clamp(68px, 19vw, 82px);
+  --studio-status-width: clamp(60px, 17vw, 68px);
   --studio-menu-reserve: 50px;
   &.studio-shortcuts-attached { --studio-menu-reserve: 0px; }
   --gd-stick-right: max(var(--studio-rhs), calc(16px + var(--gd-right)));
@@ -135,8 +142,9 @@ html[data-ui='light'] body.studio-hud-mounted .studio-first-step button:focus-vi
   #studio-hud-top button { border-radius: 22px; min-width: 44px; }
   #studio-hud-top .studio-hud-wallet:focus-visible { outline:2px solid var(--studio-focus); outline-offset:2px; }
   #studio-hud-top .studio-hud-wallet {
-    display: flex; align-items: center; text-align: left; gap: 6px;
-    flex: 1 1 auto; min-width: 44px; padding-inline: 5px!important;
+    /* Let the amount size the pill, not the leftover space in the header. */
+    display: grid; place-items: center; text-align: center;
+    flex: 0 1 auto; min-width: 44px; padding: 4px 8px!important;
   }
   .studio-hud-brand {
     /* Noninteractive wordmark: give the balance its own key and leave the city visible. */
@@ -145,9 +153,13 @@ html[data-ui='light'] body.studio-hud-mounted .studio-first-step button:focus-vi
   }
   .studio-hud-brand img { display: block; width: 100%; height: auto; filter: drop-shadow(0 1px 2px #07271b9c); }
   #studio-hud-top :is(.studio-hud-map,.studio-hud-alerts) { flex: 0 0 44px; }
-  .studio-hud-wallet > span { display: grid; flex: auto; min-width: 0; container-type: inline-size; }
-  .studio-hud-wallet b, .studio-hud-wallet small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .studio-hud-wallet b { color: var(--studio-hud-balance); -webkit-text-fill-color: currentColor; font: 750 clamp(11px,16cqi,16px)/1.1 system-ui; font-variant-numeric: tabular-nums; }
+  /* Keep the two action buttons together next to visitors. */
+  #studio-hud-top .studio-hud-map { margin-inline-start: auto!important; }
+  .studio-hud-wallet > span { display: grid; justify-items: center; min-width: 0; }
+  .studio-hud-wallet :is(b,small) {
+    min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: center;
+  }
+  .studio-hud-wallet b { color: var(--studio-hud-balance); -webkit-text-fill-color: currentColor; font: 750 clamp(11px,3.55vw,14px)/1.1 system-ui; font-variant-numeric: tabular-nums; }
   @media (max-width: 370px) { #studio-hud-top { gap: 4px; } }
   @media (max-width: 345px) { &:not(.studio-shortcuts-attached) #studio-hud-top { flex-wrap: wrap; } }
   .studio-hud-wallet small { color: var(--studio-hud-rank); font: 650 10px/1.13 system-ui; }
@@ -179,17 +191,27 @@ html[data-ui='light'] body.studio-hud-mounted .studio-first-step button:focus-vi
   #city-status-row {
     top: var(--studio-top);
     right: calc(var(--studio-rhs) + var(--studio-menu-reserve));
-    width: var(--studio-status-width);
+    width: max-content;
+    max-width: var(--studio-status-width);
     z-index: 7;
   }
   #city-status-row button#online-chip {
     box-sizing: border-box;
-    width: 100%; min-width: 0;
-    height: 44px!important; min-block-size: 44px!important;
-    padding: 4px 6px!important; gap: 5px!important;
+    width: auto; min-width: 44px; max-width: 100%;
+    height: auto!important; min-block-size: 44px!important;
+    padding: 4px 7px!important; gap: 4px!important;
   }
-  #city-status-row button#online-chip b { font-size: clamp(11px, 3.4vw, 14px); }
+  #city-status-row button#online-chip b { font-size: clamp(10px, 3.08vw, 12px); }
   #city-status-row button#online-chip::before { width: 8px; height: 8px; }
+  #city-status-row button#online-chip:has(> .studio-hud-visitor-label) {
+    display: grid; grid-template-columns: minmax(0,1fr);
+    justify-items: center; align-content: center; gap: 2px!important;
+  }
+  #city-status-row button#online-chip :is(b,.studio-hud-visitor-label) {
+    min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: center;
+  }
+  #city-status-row button#online-chip:has(> .studio-hud-visitor-label) b { grid-row: 1; }
+  #city-status-row button#online-chip > .studio-hud-visitor-label { font-size: 9px; }
   #city-quick-dock #cam-toggle { --arc-x: .74; --arc-y: .9848; }
   #dock { bottom: calc(var(--studio-bottom) + 221px); left: var(--studio-lhs); right: auto; max-width: min(76vw,300px); }
   #stick {
