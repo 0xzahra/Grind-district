@@ -63,7 +63,7 @@ export function studio(f:Film,o:Options){
    const url=shareUrl(f,i)
    if(navigator.share)try{await navigator.share({title:f.title,url});return}catch(e){if((e as Error).name==='AbortError')return}
    try{await navigator.clipboard.writeText(url);status.textContent='Clip link copied'}catch{const a=node('input');a.readOnly=true;a.value=url;status.replaceChildren(a);a.select()}
-  }),btn('Download',()=>{pause();downloadLesson({...f,draw:(g,t,k)=>illustrate(g,f.beats[k]!,t,k)})}))
+  }),btn('Download',()=>{pause();downloadLesson({...f,draw:(g,t,k)=>illustrate(g,f.beats[k]!,t,k,__STUDIO_TITLE__)})}))
   parent.append(row,status)
  }
  let pause=()=>{}
@@ -101,7 +101,7 @@ export function studio(f:Film,o:Options){
   i=f.anchors[q]!;reset();top('check').guide();o.track?.(i,true)
   const quiz=f.checks[q]!,panel=node('div','st-panel')
   const mini=node('canvas','st-mini');mini.width=720;mini.height=540
-  illustrate(mini.getContext('2d')!,f.beats[i]!,4,i)
+  illustrate(mini.getContext('2d')!,f.beats[i]!,4,i,__STUDIO_TITLE__)
   panel.append(mini,node('small','',f.id==='challenge'?'Campus Challenge':'Your move'),node('h3','',quiz.prompt.replace(/^\d+\. |^(?:Slide it|Slide the timeline|Match it|Sort it|Connect it|Stack it|Roleplay|Flag it): /,'')))
   const reward=node('div','st-reward');reward.setAttribute('role','status')
   quiz.choices.forEach((s,k)=>{
@@ -153,7 +153,7 @@ export function studio(f:Film,o:Options){
   root.append(panel);guide()
   back=()=>{replay=-1;if(i>0)paint(i-1);else if(o.finish)exit(o.back);else paint(0)}
   next=()=>{if(replay>=0){const q=replay;replay=-1;check(q)}else advance()}
-  const clip=playback.play(beat.text,meter,t=>illustrate(g,beat,t,i),next,intro?{milliseconds:1600,finish:removeOpening}:undefined)
+  const clip=playback.play(beat.text,meter,t=>illustrate(g,beat,t,i,__STUDIO_TITLE__),next,intro?{milliseconds:1600,finish:removeOpening}:undefined)
   const {toggle}=clip
   pause=clip.pause
   if(walletExercise){walletExercise.open=false;root.append(walletExercise)}

@@ -290,7 +290,7 @@ function confirmDanger(opts: {
 
 function shotFor(pc: Piece, lady: boolean): { key: string; model: HumanModel; look?: Look; frame: Frame; extras?: Extras } | null {
   const key = `${pc.id}:${lady ? 'f' : 'm'}`
-  if (pc.slot === 'look') return pc.figure ? { key, model: pc.figure as HumanModel, look: pc.couture ? { ...pc.palette, couture: pc.couture } : pc.palette, frame: 'full' } : null
+  if (pc.slot === 'look') return pc.figure ? { key, model: pc.figure as HumanModel, look: pc.couture ? { ...pc.palette, couture: pc.couture } : pc.palette, frame: 'full', extras: pc.hoodie === 'studio' ? { hood: true, studioHood: true } : undefined } : null
   if (pc.slot === 'top') {
     const model: HumanModel = lady ? (/^abaya/.test(pc.id) ? 'abaya' : pc.model === 'casual' ? 'woman3' : 'woman4') : /kaftan|agbada/.test(pc.id) ? 'kurta' : pc.model === 'suit' ? 'man4' : 'man1'
     return { key, model, look: { top: pc.hex, ...(pc.model === 'suit' ? { bottom: pc.hex } : {}) }, frame: 'full', extras: pc.hoodie ? { hood: true, officialHood: pc.hoodie === 'official' } : undefined }

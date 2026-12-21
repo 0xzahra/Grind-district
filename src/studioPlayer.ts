@@ -66,13 +66,6 @@ export function studio(f:Film,o:Options){
  const studioStarter = __STUDIO_TITLE__ && (f.id==='internet'||f.id==='money'||f.id==='webEras')
  const videoCovers: Record<string,string> = { internet: 'internet', money: 'money', webEras: 'web-eras' }
  let launchAutoplay = studioStarter && o.autoplay === true
- const studioThemeKey='gd.studio.studyTheme'
- let studioTheme:'light'|'dark'='light'
- if(studioStarter){
-  root.classList.add('gd-studio-starter')
-  try{if(localStorage.getItem(studioThemeKey)==='dark')studioTheme='dark'}catch{/* private mode */}
-  root.dataset.studyTheme=studioTheme
- }
  const picks:number[]=f.checks.map(()=>-1),missed=new Set<number>(),skipped=new Set<number>()
  const walletExercise=!o.junior&&hasWalletDecisions(f.id)?walletDecisionPractice(()=>pause(),isEnglish()):null
  const guided=f.id==='internet'&&!o.junior&&isEnglish()?internetLessonGuide:null
@@ -128,34 +121,13 @@ export function studio(f:Film,o:Options){
   complete:j=>i > j,
   path:o.finish?()=>exit(o.back):undefined,leave:()=>exit(o.leave),pause:()=>pause(),
  })
- if(studioStarter){
-  const exitKey=root.querySelector<HTMLButtonElement>('.st-nav .st-exit')
-  const nav=exitKey?.parentElement
-  if(exitKey&&nav){
-   const right=node('div','studio-scene-nav')
-   const toggle=btn('',()=>{
-    studioTheme=studioTheme==='light'?'dark':'light'
-    root.dataset.studyTheme=studioTheme
-    try{localStorage.setItem(studioThemeKey,studioTheme)}catch{/* this view only */}
-    labelTheme()
-   },'studio-scene-theme')
-   const labelTheme=()=>{
-    const next=studioTheme==='light'?'Dark':'Light'
-    toggle.textContent=next
-    toggle.setAttribute('aria-label','Switch lesson to '+next.toLowerCase()+' mode')
-   }
-   labelTheme()
-   right.append(toggle,exitKey)
-   nav.append(right)
-  }
- }
  return frame
  }
  const status=node('div','st-status');status.setAttribute('role','status')
  const playback=clipPlayback(root,status)
  const drawBeat=(g:CanvasRenderingContext2D,t:number,at:number,motion=true)=>{
   if(guided)drawInternetLesson(g,at,t,motion,studioStarter)
-  else illustrate(g,f.beats[at]!,t,at,studioStarter)
+  else illustrate(g,f.beats[at]!,t,at,__STUDIO_TITLE__)
  }
  const newMentorEdition=plannedRedFlagsMentor?redFlagsMentorDownload:plannedP2PMentor?p2pMentorDownload:plannedScamsMentor?scamsMentorDownload:plannedEarnWays?earnWaysMentorDownload:undefined
  const offlineManifest=plannedMoneyMentor?moneyMentorDownload:plannedWebErasMentor?webErasMentorDownload:plannedLayersMentor?layersMentorDownload:plannedWalletMentor?walletMentorDownload:plannedWeb2SkillMentor?web2SkillMentorDownload:newMentorEdition

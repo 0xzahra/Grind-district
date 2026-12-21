@@ -211,7 +211,31 @@ export function buildMall(A: Arch, X: TravelCtx): void {
     const cashier = person('woman3', { pose: 'stand', height: 1.68, look: { top: 0x14a058, bottom: 0x1c1f26, shoes: 0x111111 } }); cashier.position.set(106, 0, S.z1 - 1.4); A.add(0, cashier)
     for (const [x, z] of [[92, -34], [94, -33]] as const) { const t = new THREE.Group(); cube(t, 0.6, 0.5, 0.9, std(0xc9ced4, 0.3, 0.8), 0, 0.7, 0); for (const [dx, dz] of [[-0.25, -0.35], [0.25, -0.35], [-0.25, 0.35], [0.25, 0.35]] as const) put(t, new THREE.SphereGeometry(0.06, 6, 4), std(0x1a1a1a, 0.6), dx, 0.06, dz); t.position.set(x, 0, z); A.add(0, t) }
   }
-  shop(0, 116, -34, 123, -27, 'ATELIER · FASHION', '#ffd36b', { id: 'mall-fashion', title: 'Atelier', body: 'The latest looks: the full boutique.', enter: 'Browse fashion', action: 'boutique' }, 'x0')
+  const atelier = shop(0, 116, -34, 123, -27, 'ATELIER · FASHION', '#ffd36b', { id: 'mall-fashion', title: 'Atelier', body: 'The latest looks: the full boutique.', enter: 'Browse fashion', action: 'boutique' }, 'x0')
+  if (__STUDIO_TITLE__) {
+    // The Boutique is inside Grind Mall, not in the removed street shell.
+    // Keep the central entrance open and furnishings out of the public aisle.
+    const limestone = std(0xefe2c8, 0.64), brass = std(0xd4b475, 0.34, 0.52)
+    const emerald = std(0x0a2c21, 0.61), displayGlow = std(0xf8e1aa, 0.7, 0, { emissive: 0xf8d99f, emissiveIntensity: 0.9 })
+    const frontGlass = std(0x6aa892, 0.23, 0.04, { opacity: 0.19, transparent: true, depthWrite: false })
+    for (const z of [-33.53, -27.47]) cube(atelier, 0.52, 3.75, 0.40, limestone, 116.2, 1.875, z, false)
+    cube(atelier, 0.54, 0.42, 6.54, limestone, 116.2, 3.88, -30.5, false)
+    cube(atelier, 0.05, 0.06, 6.20, brass, 115.92, 3.64, -30.5, false)
+    for (const [i,z] of [-32.28, -28.72].entries()) {
+      cube(atelier, 1.55, 0.34, 1.70, limestone, 117.10, 0.17, z, false)
+      cube(atelier, 0.09, 2.55, 1.72, frontGlass, 116.15, 1.67, z, false)
+      for (const sign of [-1,1]) cube(atelier, 0.12, 2.65, 0.04, brass, 116.12, 1.68, z + sign * 0.88, false)
+      cube(atelier, 0.15, 0.05, 1.80, displayGlow, 116.19, 3.00, z, false)
+      cube(atelier, 0.10, 2.57, 1.70, emerald, 117.87, 1.64, z, false)
+      const display = i === 0
+        ? person('man1', { pose: 'stand', detail: 0.55, look: { top: 0x174838, bottom: 0x172d25, shoes: 0xf8f4e8 }, extras: { hood: true, studioHood: true } })
+        : person('woman2', { pose: 'stand', detail: 0.55, look: { top: 0x12503c, bottom: 0x172d25, shoes: 0xf8f4e8 } })
+      display.position.set(117.10, 0.34, z)
+      display.rotation.y = -Math.PI / 2
+      atelier.add(display)
+      A.block(0, { x0: 116.06, x1: 117.96, z0: z - 0.91, z1: z + 0.91 })
+    }
+  }
   shop(0, 116, -26, 123, -19, 'GRIND TECH', '#7ad3ff', { id: 'mall-tech', title: 'Grind Tech', body: 'Phones, laptops and gadgets.', enter: 'Browse tech', action: 'gadgets' }, 'x0')
   shop(0, 116, -18, 123, -11, 'PHARMACY', '#2bd46b', { id: 'mall-pharmacy', title: 'Pharmacy', body: 'Medicine, vitamins and skin care.', enter: 'Pharmacy', action: 'pharmacy' }, 'x0')
   // Upper floor: food court and cinema.

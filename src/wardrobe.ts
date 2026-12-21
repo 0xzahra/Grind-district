@@ -10,7 +10,7 @@ export type Piece = {
   /** A complete look: the figure that wears it, and the colours it is cut in (none = the figure's own clothes). */
   figure?: string; palette?: { top?: number; bottom?: number; shoes?: number }
   kind?: Jewel
-  hoodie?: 'everyday' | 'official'
+  hoodie?: 'everyday' | 'official' | 'studio'
   note?: string
   /** Former Grind Pass exclusive (tier number kept on the item). Now sold in the boutique. */
   pass?: number
@@ -19,6 +19,12 @@ export type Piece = {
   couture?: 'pearl-dress' | 'gold-dress' | 'pearl-bra' | 'gold-bra' | 'diamond-bra'
 }
 export const PIECES: Piece[] = [
+  // Free Studio looks are opt-in; existing outfits, gear, and saves stay exactly as equipped.
+  ...(typeof __STUDIO_TITLE__ !== 'undefined' && __STUDIO_TITLE__ ? [
+    { id: 'studio-boulevard-gent', slot: 'look', label: 'Studio boulevard hoodie', usd: 0, for: 'gent', hex: 0x174838, figure: 'man1', hoodie: 'studio', palette: { top: 0x174838, bottom: 0x172d25, shoes: 0xf8f4e8 } },
+    { id: 'studio-boulevard-lady', slot: 'look', label: 'Studio boulevard hoodie', usd: 0, for: 'lady', hex: 0x174838, figure: 'woman3', hoodie: 'studio', palette: { top: 0x174838, bottom: 0x172d25, shoes: 0xf8f4e8 } },
+    { id: 'studio-campus-hijab', slot: 'look', label: 'Studio hijab & long tunic', usd: 0, for: 'lady', hex: 0x12503c, figure: 'woman2', palette: { top: 0x12503c, bottom: 0x172d25, shoes: 0xf8f4e8 } },
+  ] satisfies Piece[] : []),
   // ---- Free looks: the outfits the city's own figures already wear, exactly as they come ----
   { id: 'free-shirt', slot: 'look', label: 'Blue shirt & jeans', usd: 0, hex: 0x9db6d6, for: 'gent', figure: 'man1' },
   { id: 'free-denim', slot: 'look', label: 'Denim jacket & jeans', usd: 0, hex: 0x4a6a92, for: 'gent', figure: 'man2' },

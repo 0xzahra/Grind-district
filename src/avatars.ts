@@ -206,10 +206,10 @@ export function createAvatar(body: BodyId, tint: number, luxury: boolean, varian
       const of = (kind: string) => a.map((id) => piece(id)).find((p) => p?.kind === kind)?.id ?? ''
       const metalOf = (id: string): Metal | undefined => /platinum/.test(id) ? 'platinum' : /onyx/.test(id) ? 'onyx' : /rose/.test(id) ? 'rose' : /steel/.test(id) ? 'steel' : /gold|band|signet|chain|hoops/.test(id) ? 'gold' : undefined
       const w = of('watch'), n = of('necklace'), e = of('earrings'), r = of('ring')
-      const cap = piece(of('cap')), shades = piece(of('shades')), hoodie = wearing.look ? undefined : piece(wearing.top)?.hoodie
+      const cap = piece(of('cap')), shades = piece(of('shades')), hoodie = piece(wearing.look ?? wearing.top)?.hoodie
       const g = wornGadgets()
       return {
-        hood: !!hoodie || (female && wearing.look === 'free-hoodie'), officialHood: hoodie === 'official',
+        hood: !!hoodie || (female && wearing.look === 'free-hoodie'), officialHood: hoodie === 'official', studioHood: hoodie === 'studio',
         shades: !!shades, shadesColor: shades?.hex, cap: !!cap, capColor: cap?.hex,
         watch: w ? metalOf(w) ?? 'steel' : g.includes('watch') ? 'onyx' : undefined,
         necklace: /pendant/.test(n) ? 'pendant' : /pearl/.test(n) ? 'pearls' : n || lux ? 'chain' : undefined,

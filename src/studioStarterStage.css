@@ -1,4 +1,4 @@
-/* The first three lessons share the Campus material palette, not new video or quiz logic. */
+/* Preview Campus shares a reading theme across video and illustrated lessons; media and quiz logic stay intact. */
 .gd-studio-starter {
   --gd-scene-emerald: #0a2c21;
   --gd-scene-ivory: #f8f4e8;
@@ -6,7 +6,8 @@
   --gd-scene-accent: #00e676;
 }
 .gd-studio-starter .st-mentor-video-stage,
-.gd-studio-starter .st-art {
+.gd-studio-starter .st-art,
+.gd-studio-starter .st-mini {
   border: 1px solid var(--gd-scene-gold);
   border-radius: 20px;
   background:
@@ -55,6 +56,9 @@
   --study-on-action: #0b2b20;
   --study-track: #495d52;
 }
+.gd-studio-starter .st-title {overflow-wrap:anywhere}
+.gd-studio-starter .st-nav:not(:has(.st-path)) > .st-place {grid-column:1 / 3;justify-self:start}
+.gd-studio-starter .st-nav .studio-scene-nav .st-exit {grid-column:auto}
 .gd-studio-starter .studio-scene-nav {
   display: flex;
   align-items: center;

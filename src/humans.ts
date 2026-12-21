@@ -40,7 +40,7 @@ export type Look = {
 export type { Makeup } from './skinPaint.ts'
 export type Metal = 'gold' | 'rose' | 'steel' | 'onyx' | 'platinum'
 export type Extras = {
-  hood?: boolean; officialHood?: boolean
+  hood?: boolean; officialHood?: boolean; studioHood?: boolean
   shadesColor?: number; capColor?: number
   chain?: boolean; shades?: boolean; cap?: boolean; pearls?: boolean
   /** `true` is the steel watch (older saves). */
@@ -379,7 +379,7 @@ type Fit = {
   /** Ear lobes (left, right), the chest and nape points a necklace rests on and the neck's half-width, and the
    * middle finger of the left hand (centre, direction, thickness). All in the figure's own rest space, metres. */
   ears: [THREE.Vector3, THREE.Vector3] | null
-  chest: THREE.Vector3 | null; nape: THREE.Vector3 | null; neckHalf: number
+  chest: THREE.Vector3 | null; nape: THREE.Vector3 | null; scapula: THREE.Vector3 | null; neckHalf: number
   finger: { at: THREE.Vector3; dir: THREE.Vector3; r: number } | null
   /** Where the lips meet, on the face surface (rest space). */
   lips: THREE.Vector3 | null
@@ -404,7 +404,7 @@ function measure(t: Template): Fit | null {
   const v = new THREE.Vector3()
   const lead = (i: number) => { let best = 0; for (let k = 1; k < 4; k++) if (sw.getComponent(i, k) > sw.getComponent(i, best)) best = k; return [names[si.getComponent(i, best)] ?? '', sw.getComponent(i, best)] as const }
   let earL: THREE.Vector3 | null = null, earR: THREE.Vector3 | null = null
-  let chest: THREE.Vector3 | null = null, nape: THREE.Vector3 | null = null, neckHalf = 0.055
+  let chest: THREE.Vector3 | null = null, nape: THREE.Vector3 | null = null, scapula: THREE.Vector3 | null = null, neckHalf = 0.055
   const handVerts: THREE.Vector3[] = []
   const lipY = eyeY - 0.063
   let lipZ = -Infinity
@@ -418,6 +418,7 @@ function measure(t: Template): Fit | null {
     if (Math.abs(v.x - neck.x) < 0.03) {
       if (v.y > neck.y - 0.125 && v.y < neck.y - 0.06 && v.z > neck.z && (!chest || v.z > chest.z)) chest = v.clone()
       if (v.y > neck.y - 0.02 && v.y < neck.y + 0.035 && v.z < neck.z && (!nape || v.z < nape.z)) nape = v.clone()
+      if (v.y > neck.y - 0.29 && v.y < neck.y - 0.23 && v.z < neck.z && (!scapula || v.z < scapula.z)) scapula = v.clone()
     }
     if (Math.abs(v.y - (neck.y - 0.005)) < 0.02 && Math.abs(v.z - neck.z) < 0.03 && Math.abs(v.x - neck.x) < 0.1) neckHalf = Math.max(neckHalf, Math.abs(v.x - neck.x))
     if (hand && name === 'Bip01_L_Hand' && w > 0.6) handVerts.push(v.clone())
@@ -445,7 +446,7 @@ function measure(t: Template): Fit | null {
     finger = { at, dir, r }
   }
   const lips = Number.isFinite(lipZ) && lipZ - head.z < 0.2 ? new THREE.Vector3(head.x, lipY, lipZ + 0.0015) : null
-  t.fit = { ears: earL && earR && earL.x - earR.x > 0.1 ? [earL, earR] : null, chest, nape, neckHalf, finger, lips }
+  t.fit = { ears: earL && earR && earL.x - earR.x > 0.1 ? [earL, earR] : null, chest, nape, scapula, neckHalf, finger, lips }
   return t.fit
 }
 
@@ -456,10 +457,14 @@ const hoodBack = new THREE.SphereGeometry(0.13, 16, 10)
 const hoodCord = new THREE.CylinderGeometry(0.003, 0.003, 0.115, 6)
 
 const officialHoodFabric = new THREE.MeshStandardMaterial({ color: 0xf4f3eb, roughness: 0.94 })
+const studioHoodFabric = new THREE.MeshStandardMaterial({ color: 0x174838, roughness: 0.88 })
+const studioStitch = new THREE.MeshStandardMaterial({ color: 0xd4b475, roughness: 0.62, metalness: 0.18 })
 let hoodBrand: THREE.MeshBasicMaterial | null = null
+let studioHoodBrand: THREE.MeshBasicMaterial | null = null
 const hoodBrandPlane = new THREE.PlaneGeometry(0.119, 0.074)
-function hoodBrandMark() {
-  if (hoodBrand) return hoodBrand
+function hoodBrandMark(studio = false) {
+  const cached = studio ? studioHoodBrand : hoodBrand
+  if (cached) return cached
   if (typeof document === 'undefined') return null
   const art = document.createElement('canvas'); art.width = 192; art.height = 119
   const ctx = art.getContext('2d')
@@ -467,18 +472,20 @@ function hoodBrandMark() {
   ctx.fillStyle = '#056248'; ctx.font = '900 28px system-ui'; ctx.textAlign = 'center'
   ctx.fillText('GRIND', 96, 51); ctx.fillText('DISTRICT', 96, 80)
   const texture = new THREE.CanvasTexture(art); texture.colorSpace = THREE.SRGBColorSpace
-  hoodBrand = new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })
+  const logoMaterial = new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })
+  if (studio) studioHoodBrand = logoMaterial
+  else hoodBrand = logoMaterial
   const logo = new Image()
   logo.onload = () => {
     ctx.clearRect(0, 0, art.width, art.height)
     ctx.drawImage(logo, 0, 0, art.width, art.height)
     ctx.globalCompositeOperation = 'source-in'
-    ctx.fillStyle = '#056248'; ctx.fillRect(0, 0, art.width, art.height)
+    ctx.fillStyle = studio ? '#f8f4e8' : '#056248'; ctx.fillRect(0, 0, art.width, art.height)
     ctx.globalCompositeOperation = 'source-over'
     texture.needsUpdate = true
   }
   logo.src = '/brand/logo-new.webp'
-  return hoodBrand
+  return logoMaterial
 }
 
 function jewels(person: THREE.Object3D, t: Template, e: Extras): THREE.Object3D[] {
@@ -524,7 +531,7 @@ function jewels(person: THREE.Object3D, t: Template, e: Extras): THREE.Object3D[
   }
   if (e.hood && fit.nape && fit.chest && !covered) {
     const hood = new THREE.Group()
-    const fabric = e.officialHood ? officialHoodFabric : hoodFabric
+    const fabric = e.studioHood ? studioHoodFabric : e.officialHood ? officialHoodFabric : hoodFabric
     const roll = new THREE.Mesh(hoodRoll, fabric)
     roll.rotation.x = Math.PI / 2 + 0.18
     roll.position.z = 0.042
@@ -534,10 +541,16 @@ function jewels(person: THREE.Object3D, t: Template, e: Extras): THREE.Object3D[
     back.position.set(0, -0.069, -0.049)
     hood.add(roll, back)
     hang('Bip01_Spine2', hood, fit.nape)
-    const brand = e.officialHood ? hoodBrandMark() : null
+    const brand = e.studioHood || e.officialHood ? hoodBrandMark(!!e.studioHood) : null
     if (brand) hang('Bip01_Spine2', new THREE.Mesh(hoodBrandPlane, brand), fit.chest.clone().add(new THREE.Vector3(0.047, -0.109, 0.019)))
+    if (e.studioHood && brand && fit.scapula) {
+      const patch = new THREE.Mesh(hoodBrandPlane, brand)
+      patch.scale.setScalar(1.32)
+      patch.rotation.y = Math.PI
+      hang('Bip01_Spine2', patch, fit.scapula.clone().add(new THREE.Vector3(0, 0, -0.012)))
+    }
     for (const side of [-1, 1]) {
-      const cord = new THREE.Mesh(hoodCord, e.officialHood ? FRAME : PEARL)
+      const cord = new THREE.Mesh(hoodCord, e.studioHood ? studioStitch : e.officialHood ? FRAME : PEARL)
       cord.rotation.z = side * 0.08
       hang('Bip01_Spine2', cord, fit.chest.clone().add(new THREE.Vector3(side * 0.04, -0.045, 0.016)))
     }

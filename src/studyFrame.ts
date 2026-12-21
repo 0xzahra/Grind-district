@@ -1,5 +1,35 @@
 import { lessonMentor } from './lessonMentor.ts'
 import { node } from './fieldExercise.ts'
+import './studioStarterStage.css'
+
+const studyThemeKey = 'gd.studio.studyTheme'
+type StudyTheme = 'light' | 'dark'
+const studyThemes = new WeakMap<HTMLElement, StudyTheme>()
+function studioStudyControls(root: HTMLElement, nav: HTMLElement, exit: HTMLButtonElement) {
+  let theme = studyThemes.get(root) ?? 'light'
+  if (!studyThemes.has(root)) try {
+    if (localStorage.getItem(studyThemeKey) === 'dark') theme = 'dark'
+  } catch { /* private mode */ }
+  root.classList.add('gd-studio-starter')
+  const controls = node('div', '', 'studio-scene-nav')
+  const toggle = node('button', '', 'studio-scene-theme')
+  toggle.type = 'button'
+  const paint = () => {
+    root.dataset.studyTheme = theme
+    studyThemes.set(root, theme)
+    const next = theme === 'light' ? 'Dark' : 'Light'
+    toggle.textContent = next
+    toggle.setAttribute('aria-label', 'Switch lesson to ' + next.toLowerCase() + ' mode')
+  }
+  toggle.onclick = () => {
+    theme = theme === 'light' ? 'dark' : 'light'
+    try { localStorage.setItem(studyThemeKey, theme) } catch { /* this lesson still updates */ }
+    paint()
+  }
+  paint()
+  controls.append(toggle, exit)
+  nav.append(controls)
+}
 
 type Frame = {
   id: string
@@ -28,7 +58,9 @@ export function studyFrame(root: HTMLElement, frame: Frame) {
   const exit = node('button', frame.path ? 'Exit' : 'City', 'st-exit')
   exit.setAttribute('aria-label', frame.path ? 'Exit lesson' : 'Visit the city')
   exit.onclick = frame.leave
-  nav.append(place, exit)
+  nav.append(place)
+  if (__STUDIO_TITLE__) studioStudyControls(root, nav, exit)
+  else nav.append(exit)
 
   const heading = node('div', '', 'st-heading')
   const title = node('h2', frame.title, 'st-title')
