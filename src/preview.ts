@@ -1,4 +1,4 @@
-import { arrivalOverlay, STUDIO_ARRIVAL_MS } from './studioArrival.ts'
+import { arrivalOverlay, STUDIO_ARRIVAL_MS, MOBILE_STUDIO_ARRIVAL_MS } from './studioArrival.ts'
 import { studioTitleHorizon } from './studioStreets.ts'
 import * as THREE from 'three'
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js'
@@ -216,15 +216,16 @@ export function startPreview(canvas: HTMLCanvasElement, studioTitle = false): ()
   void Promise.race([renderer.compileAsync(scene, camera).catch(() => undefined), new Promise((r) => window.setTimeout(r, 6000))]).then(() => { ready = true })
   const loop = (now: number) => {
     raf = requestAnimationFrame(loop)
-    if (!ready || document.hidden || (!film && now < hush) || now - last < frameGap) return
+    if (!ready || document.hidden || (!film && now < hush) || now - last < (film && coarse ? 29 : frameGap)) return
     if (document.getElementById('login-dlg')) { last = now; return }
     const began = performance.now()
+    const replaying = !!film
     const dt = Math.min(0.05, (now - last) / 1000)
     last = now
     t += dt
     // The drone: along the flight path, with a little hover drift and a bank into the turns.
     if (film) {
-      const progress = Math.min(1, (now - film.began) / STUDIO_ARRIVAL_MS)
+      const progress = Math.min(1, (now - film.began) / (coarse ? MOBILE_STUDIO_ARRIVAL_MS : STUDIO_ARRIVAL_MS))
       const ease = 1 - (1 - progress) ** 2
       filmPath.getPoint(ease, camera.position)
       look.copy(filmAim)
@@ -246,16 +247,19 @@ export function startPreview(canvas: HTMLCanvasElement, studioTitle = false): ()
       roll += (THREE.MathUtils.clamp(-turn * 6, -0.12, 0.12) - roll) * Math.min(1, dt * 1.5)
       camera.rotateZ(roll)
     }
-    park?.tick(dt, camera.position.x, camera.position.z)
-    metro?.tick(dt)
-    focus.set(look.x, 0, look.z)
-    world.tick(t, focus)
-    const people = crowd.tick(dt)
-    traffic.tick(dt, t, focus, people)
-    skyline.tick(t, 0.15)
-    ambient.tick(t, focus, 0.1)
-    relabel += dt
-    if (relabel > 2) { relabel = 0; hideLabels() }
+    // On phones, give the short replay's render loop priority over ambient simulation.
+    if (!coarse || !replaying) {
+      park?.tick(dt, camera.position.x, camera.position.z)
+      metro?.tick(dt)
+      focus.set(look.x, 0, look.z)
+      world.tick(t, focus)
+      const people = crowd.tick(dt)
+      traffic.tick(dt, t, focus, people)
+      skyline.tick(t, 0.15)
+      ambient.tick(t, focus, 0.1)
+      relabel += dt
+      if (relabel > 2) { relabel = 0; hideLabels() }
+    }
     if (composer) composer.render(dt)
     else renderer.render(scene, camera)
     // boot.ts holds back the city warm-up until the title has drawn once (slow phone lines).

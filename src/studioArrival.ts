@@ -1,6 +1,7 @@
 import './studioArrival.css'
 
 export const STUDIO_ARRIVAL_MS = 3350
+export const MOBILE_STUDIO_ARRIVAL_MS = 2550
 
 export function arrivalOverlay(onSkip: () => void) {
   const dialog = document.createElement('dialog')

@@ -55,7 +55,7 @@ import { startFlat } from './flat.ts'
 import { startCityTour } from './cityTour.ts'
 import './cityTour.css'
 import { cityInputBlocked, createInput } from './input.ts'
-import { arrivalOverlay, showStudioFirstStep, STUDIO_ARRIVAL_MS } from './studioArrival.ts'
+import { arrivalOverlay, showStudioFirstStep, STUDIO_ARRIVAL_MS, MOBILE_STUDIO_ARRIVAL_MS } from './studioArrival.ts'
 import { mountStudioHud } from './studioHud.ts'
 import { mountStudioPhoneMenu } from './studioPhoneMenu.ts'
 import { money, decodeShare, rankFor, seasonAt, wearsPlate, type DroneId, type Graphics, type SkillId } from './logic.ts'
@@ -479,6 +479,9 @@ const apiAgents = createRemoteAgents(scene)
   const studioArrival = __STUDIO_TITLE__ && firstEntry && !getSave().seenIntro && !guidedCity
     && !tryFirstLesson && !linkedLesson && !location.hash && !cityRequest.has('at')
   const useStudioMotion = studioArrival && !reduceMotion && !getSave().reduceMotion
+  // Give touch devices a temporary render budget for the fly-in, not a saved graphics downgrade.
+  const mobileArrival = useStudioMotion && matchMedia('(pointer: coarse)').matches
+  let mobileArrivalBudget = mobileArrival
   const quietStart = () => firstEntry && needsFirstCourse()
   if (firstEntry) {
     document.body.classList.add('first-entry')
@@ -555,7 +558,7 @@ const apiAgents = createRemoteAgents(scene)
   const post = createPost(renderer, scene, camera)
   performance.mark('gd:post')
   const probe = createProbe(() => getSave().graphics, (g) => { if (liteOn()) return; setGraphics(g); applyGraphics() })
-  const applyGraphics = () => {
+  const applyGraphics = (recompile = true) => {
     // Lite (low-end phones) draws as Low whatever the saved setting, at 1x, with one lamp light.
     const lite = liteOn()
     const graphics = lite ? 'low' : getSave().graphics
@@ -577,7 +580,8 @@ const apiAgents = createRemoteAgents(scene)
     // Bound the cost of full-screen passes on tall, high-density phones.
     const mobileCap = Math.sqrt(720000 / Math.max(1, innerWidth * innerHeight))
     const drawRatio = lite ? Math.min(dpr, 1) : coarseDev && autoPerformance() ? Math.min(ratio, Math.max(1, mobileCap)) : ratio
-    renderer.setPixelRatio(drawRatio)
+    const introRatio = mobileArrivalBudget ? Math.min(drawRatio, 1, Math.sqrt(400000 / Math.max(1, innerWidth * innerHeight))) : drawRatio
+    renderer.setPixelRatio(introRatio)
     // Real-time light budget: Low 3 street-lamp lights, Medium 4, High all 6 plus the 10 glow lights.
     // Every point light is paid for in every lit pixel, so this is the biggest lever on mid-range phones.
     world.setQuality(graphics, lite)
@@ -592,10 +596,10 @@ const apiAgents = createRemoteAgents(scene)
       world.sun.shadow.map = null
     }
     renderer.setSize(window.innerWidth, window.innerHeight, false)
-    post.configure(graphics, window.innerWidth, window.innerHeight, drawRatio)
+    post.configure(mobileArrivalBudget ? 'low' : graphics, window.innerWidth, window.innerHeight, introRatio)
     // Shadows on or off change every material's shader: compile them all now, in the background where the
     // browser can, instead of one by one (a freeze each) as each comes into view.
-    if (performance.getEntriesByName('gd:revealed').length) void renderer.compileAsync(scene, camera).catch(() => undefined)
+    if (recompile && performance.getEntriesByName('gd:revealed').length) void renderer.compileAsync(scene, camera).catch(() => undefined)
   }
   // The browser can drop the 3D view's GPU context (phones under memory pressure, a driver reset). three.js asks
   // for it back; once it returns, the effects stack is rebuilt at a lower resolution and the shaders recompiled.
@@ -2622,6 +2626,8 @@ const apiAgents = createRemoteAgents(scene)
   const sunBeforeFilm = new THREE.Color()
   let studioIntroT = useStudioMotion ? 0 : 1
   let studioStart: number | null = null
+  let slowArrivalFrames = 0
+  const arrivalDuration = mobileArrival ? MOBILE_STUDIO_ARRIVAL_MS : STUDIO_ARRIVAL_MS
   let studioSkip = false
   let studioOverlay: ReturnType<typeof arrivalOverlay> | null = null
   const studioFirstStep = () => {
@@ -4412,7 +4418,8 @@ const apiAgents = createRemoteAgents(scene)
   // Shader warm-up behind the loading screen. It used to stop after 1 s, so a phone compiled the rest inside the
   // first frame (a 3-8 s freeze with nothing moving). Now it gets up to 12 s (a desktop is done in well under 1 s)
   // and the Play button shows how far it has got. A failure or timeout still opens the city.
-  {
+  // The touch fly-in warms only the final camera/lighting configuration below, not both configurations.
+  if (!mobileArrival) {
     const playBtn = __STUDIO_TITLE__ ? null : document.querySelector<HTMLButtonElement>('#play')
     const kinds = new Set<string>()
     scene.traverseVisible((o) => { const m = (o as THREE.Mesh).material; if ((o as THREE.Mesh).isMesh && m) for (const x of Array.isArray(m) ? m : [m]) kinds.add(`${x.type}:${(x as THREE.MeshStandardMaterial).map ? 1 : 0}:${(o as THREE.SkinnedMesh).isSkinnedMesh ? 1 : 0}:${(o as THREE.InstancedMesh).isInstancedMesh ? 1 : 0}`) })
@@ -4458,7 +4465,9 @@ const apiAgents = createRemoteAgents(scene)
     // hot, throttled graphics chips and stutter. There the city draws every other screen frame (60 to 82 a second).
     rafEma += (Math.min(50, now - rafPrev) - rafEma) * 0.05; rafPrev = now
     if (revealed && !coarseLoop && rafEma < 9.5 && now - last < 12) return
-    if (revealed && coarseLoop) {
+    const runningArrival = studioOverlay !== null
+    if (runningArrival && mobileArrival && now - last < 29) return // a steady 30 fps, even on high-refresh phones
+    if (revealed && coarseLoop && !runningArrival) {
       const still = now - lastInput > 9000 && Math.hypot(vel.x, vel.z) < 0.05 && !ride
       const budget = still ? 50 : lock30 ? 1000 / 30 : 0
       // A few ms early, so a 60 Hz screen's 33.3 ms rhythm is not missed by a hair (which would make it 25).
@@ -4486,7 +4495,7 @@ const apiAgents = createRemoteAgents(scene)
     const sheetOpen = document.body.classList.contains('sheet-open')
     const quietMentor = mentor.isOpen() && !!walkTrip?.quietHome
     const practiceOpen = !!document.querySelector('dialog.gd-lab[open]')
-    if (revealed && (menuOpen || sheetOpen || quietMentor || practiceOpen)) {
+    if (revealed && !runningArrival && (menuOpen || sheetOpen || quietMentor || practiceOpen)) {
       input.clear()
       if (sheetOpen && !menuOpen) tickMarket(dt, Date.now())
       try {
@@ -4532,8 +4541,11 @@ const apiAgents = createRemoteAgents(scene)
     // the first frame is drawn, instead of freezing that frame.
     if (!revealed && finalWarm === 'running') return
     if (studioStart !== null && studioIntroT < 1) {
-      studioIntroT = studioSkip || matchMedia('(prefers-reduced-motion: reduce)').matches
-        ? 1 : Math.min(1, (now - studioStart) / STUDIO_ARRIVAL_MS)
+      const arrivalAge = now - studioStart
+      // If the lighter pass still can't draw roughly 12 fps, land instead of showing a slideshow.
+      if (mobileArrival && arrivalAge > 400) slowArrivalFrames = frameTime > 0.085 ? slowArrivalFrames + 1 : 0
+      studioIntroT = studioSkip || slowArrivalFrames >= 3 || calmSky()
+        ? 1 : Math.min(1, arrivalAge / arrivalDuration)
       studioOverlay?.update(studioIntroT)
     }
     elapsed += dt
@@ -4551,7 +4563,7 @@ const apiAgents = createRemoteAgents(scene)
         return
       }
       const tr = DEV_PERF ? performance.now() : 0
-      post.frame(dt, elapsed)
+      if (!mobileArrivalBudget) post.frame(dt, elapsed)
       if (studioIntroT < 1) {
         // A warm film grade on the key light only. Leave the saved city clock and weather alone.
         sunBeforeFilm.copy(world.sun.color)
@@ -4564,6 +4576,14 @@ const apiAgents = createRemoteAgents(scene)
         studioOverlay = null
         input.clear()
         studioFirstStep()
+        if (mobileArrivalBudget) {
+          // Present the playable landing first. Restore the player's sharpness/effects, not their save.
+          window.setTimeout(() => {
+            mobileArrivalBudget = false
+            applyGraphics(false)
+            redrawSoon()
+          }, 450)
+        }
       }
       if (DEV_PERF) { const te = performance.now(); perfStat.n++; perfStat.upd += tr - tu; perfStat.ren += te - tr; perfStat.dt += dt }
       afterRender?.()
