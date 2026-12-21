@@ -1558,6 +1558,12 @@
       "title": "A sharper look for city cars",
       "body": "Look for updated headlights, taillights and glazing on four street car designs. Driving and routes are unchanged.",
       "push": false
+    },
+    {
+      "id": "u1221-studio-trading-floor",
+      "title": "A planning corner on the Trading Floor",
+      "body": "Look for the glazed alcove with a stone writing surface and a reminder to check risk, size and review. The usual trading desks and practice tools are still there.",
+      "push": false
     }
   ]
 }

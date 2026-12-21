@@ -28,6 +28,7 @@ import { ergoChairGeometry, paintCandles, paintDepth, paintHeatmap, paintMovers,
 import { markPrice } from './perps.ts'
 import { liveChange } from './livePrices.ts'
 import { wallMirror } from './mirror.ts'
+import { addStudioTradingNook } from './studioTradingNook.ts'
 
 // The trading floor's walls show the Trade screen's own prices and day moves (live where there is a feed).
 setWallQuotes((id) => { const price = markPrice(id); return price > 0 ? { price, change: liveChange(id) } : null })
@@ -811,10 +812,11 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
         uses.push({ ...sp, body: 'Sit down and the trading screens open. Practice prices, in-game money only.', enter: 'Sit and trade', run: () => { sp.use(); window.setTimeout(() => hooks.openPanel('trade'), 450) } })
       })
       // Glass corner office.
-      const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xdfe8ec, roughness: 0.05, transmission: 0, transparent: true, opacity: 0.22 })
+      const glassMat = new THREE.MeshPhysicalMaterial({ color: __STUDIO_TITLE__ ? 0xa9ccb8 : 0xdfe8ec, roughness: 0.05, transmission: 0, transparent: true, opacity: 0.22 })
       box(0.05, 2.6, 4.0, glassMat, w / 2 - 3.5, d / 2 - 2.0, 0, true)
       box(3.4, 2.6, 0.05, glassMat, w / 2 - 1.7, d / 2 - 4.0, 0, false)
-      box(1.6, 0.75, 0.8, deskMat, w / 2 - 1.6, d / 2 - 1.4)
+      box(1.6, 0.75, 0.8, __STUDIO_TITLE__ ? std(0x133c30, .74) : deskMat, w / 2 - 1.6, d / 2 - 1.4)
+      if (__STUDIO_TITLE__) addStudioTradingNook(group, w, d)
       use({ id: 'desk', x: -0.5, z: 0.75, r: 1.5, title: 'Trading desk', body: 'Spot, Perps, Convert and P2P on practice prices. A sized plan can count even when the close is red.', enter: 'Trade', run: () => hooks.openPanel('trade') })
       use({ id: 'ticker', x: 0.5, z: -d / 2 + 1.3, r: 1.8, title: 'Market wall', body: 'BTC, ETH, the market map and the tape. Open the trading screen from here.', enter: 'Trade', run: () => hooks.openPanel('trade') })
     }
