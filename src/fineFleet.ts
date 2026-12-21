@@ -28,7 +28,7 @@ const baked = new Map<string, Baked>()
 
 const matKey = (m: THREE.Material) => {
   const a = m as THREE.MeshStandardMaterial & { clearcoat?: number }
-  return `${m.type}|${a.color?.getHexString?.() ?? ''}|${a.roughness ?? ''}|${a.metalness ?? ''}|${a.clearcoat ?? ''}|${a.transparent ? 1 : 0}|${(a as { emissive?: THREE.Color }).emissive?.getHexString?.() ?? ''}`
+  return `${m.type}|${m.vertexColors ? 1 : 0}|${a.color?.getHexString?.() ?? ''}|${a.roughness ?? ''}|${a.metalness ?? ''}|${a.clearcoat ?? ''}|${a.transparent ? 1 : 0}|${(a as { emissive?: THREE.Color }).emissive?.getHexString?.() ?? ''}`
 }
 /** Merge every mesh under `root` (in `root`'s own frame) into one geometry per material. */
 function mergeUnder(root: THREE.Object3D, skip: (o: THREE.Object3D) => boolean, paintMat: THREE.Material | null): Part[] {
@@ -41,7 +41,7 @@ function mergeUnder(root: THREE.Object3D, skip: (o: THREE.Object3D) => boolean, 
     if (mesh.isMesh && mesh.geometry && !Array.isArray(mesh.material)) {
       const mat = mesh.material as THREE.Material
       let g = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone()
-      for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k)
+      for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal' && !(mat.vertexColors && k === 'color')) g.deleteAttribute(k)
       if (!g.getAttribute('normal')) g.computeVertexNormals()
       g = g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, mesh.matrixWorld))
       const key = mat === paintMat ? 'paint' : matKey(mat)
@@ -53,6 +53,50 @@ function mergeUnder(root: THREE.Object3D, skip: (o: THREE.Object3D) => boolean, 
   walk(root)
   return [...groups.entries()].map(([k, e]) => ({ geo: mergeGeometries(e.geos)!, mat: e.mat, paint: k === 'paint' }))
 }
+const STUDIO_ROAD_MODELS = new Set(['saloon', 'executive', 'sportsaloon', 'evcoupe'])
+const studioRoadLens = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })
+const studioRoadGlazing = new THREE.MeshPhysicalMaterial({
+  color: 0x1a3332, roughness: .075, metalness: .53, clearcoat: 1,
+  clearcoatRoughness: .055, envMapIntensity: 1.72, side: THREE.DoubleSide,
+})
+
+/** Two thin LEDs inside a low-profile smoked housing. Entirely inside the former lamp box,
+ * with no light sources or texture reads; all four lenses share one baked material. */
+function studioRoadLamp(old: THREE.BoxGeometry, rear: boolean, side: number): THREE.BufferGeometry {
+  const { width: w, height: h, depth: d } = old.parameters
+  const g = new THREE.BoxGeometry(w, h, d*.86).toNonIndexed()
+  g.deleteAttribute('uv')
+  const pos: number[] = Array.from(g.getAttribute('position').array)
+  g.dispose()
+  const colors: number[] = []
+  const push = (color: number, n: number) => {
+    const c = new THREE.Color(color)
+    for (let i = 0; i < n; i++) colors.push(c.r, c.g, c.b)
+  }
+  push(rear ? 0x451a22 : 0x263237, pos.length / 3)
+  const dir = rear ? -1 : 1
+  const face = (p: ReadonlyArray<readonly [number,number]>, z: number, c: number) => {
+    // Input is CCW on the front face; preserve outward-facing winding on either side of the vehicle.
+    const flip = dir*side < 0
+    for (const k of flip ? [0,2,1,0,3,2] : [0,1,2,0,2,3]) {
+      const [x,y]=p[k]!
+      pos.push(x*w*side,y*h,z*d*dir)
+    }
+    push(c,6)
+  }
+  // Outer lens insert tapers at the corner. A smoked lower lens leaves a crisp two-part silhouette.
+  face([[-.43,-.37],[.40,-.31],[.46,.35],[-.43,.39]],.445,rear ? 0x631f2b : 0x657476)
+  const highlight = rear ? 0xff3c48 : 0xfff1d5
+  face([[-.39,.07],[.33,.115],[.409,.27],[-.39,.22]],.488,highlight)
+  face([[.315,-.16],[.399,-.14],[.409,.27],[.326,.25]],.49,highlight)
+  face([[-.35,-.25],[.21,-.22],[.24,-.12],[-.35,-.15]],.486,rear ? 0xc4323c : 0xaae1d7)
+  const out = new THREE.BufferGeometry()
+  out.setAttribute('position',new THREE.Float32BufferAttribute(pos,3))
+  out.setAttribute('color',new THREE.Float32BufferAttribute(colors,3))
+  out.computeVertexNormals()
+  return out
+}
+
 function bake(model: string): Baked {
   const hit = baked.get(model)
   if (hit) return hit
@@ -62,9 +106,21 @@ function bake(model: string): Baked {
   // The paint is the body's biggest mesh's material.
   let paintMat: THREE.Material | null = null, most = 0
   g.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && !rims.some((r) => r === m.parent || r === m)) { const n = m.geometry.getAttribute('position')?.count ?? 0; if (n > most) { most = n; paintMat = m.material as THREE.Material } } })
+  // Measure the original prefab first: driving and spawn spacing must not depend on art changes.
+  const box = new THREE.Box3().setFromObject(g)
+  if (__STUDIO_TITLE__ && STUDIO_ROAD_MODELS.has(model)) {
+    g.traverse((o) => {
+      const m = o as THREE.Mesh
+      if (!m.isMesh) return
+      if (m.name === 'road-glazing') m.material = studioRoadGlazing
+      if ((m.name === 'road-headlamp' || m.name === 'road-taillamp') && m.geometry instanceof THREE.BoxGeometry) {
+        m.geometry = studioRoadLamp(m.geometry, m.name === 'road-taillamp', Math.sign(m.position.x))
+        m.material = studioRoadLens
+      }
+    })
+  }
   const body = mergeUnder(g, (o) => rims.includes(o), paintMat)
   const wheel = rims[0] ? mergeUnder(rims[0], () => false, null) : []
-  const box = new THREE.Box3().setFromObject(g)
   const out: Baked = {
     body, wheel,
     wheels: rims.map((r) => ({ pos: r.position.clone(), flip: Math.abs(r.rotation.y) > 1 ? Math.PI : 0 })),

@@ -197,7 +197,10 @@ export function fineCar(id: string): THREE.Group {
   const b = buildBody(s)
   const g = new THREE.Group()
   const paint = new THREE.MeshPhysicalMaterial({ color: s.paint, roughness: s.style === 'hyper' ? 0.42 : 0.34, metalness: s.style === 'hyper' ? 0.55 : 0.62, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.5 })
-  g.add(mesh(b.paint, paint), mesh(b.glass, GLASS), mesh(b.roofPanel, s.style === 'ev' ? GLASS : paint))
+  const windshield = mesh(b.glass, GLASS), roof = mesh(b.roofPanel, s.style === 'ev' ? GLASS : paint)
+  windshield.name = 'road-glazing'
+  if (s.style === 'ev') roof.name = 'road-glazing'
+  g.add(mesh(b.paint, paint), windshield, roof)
   const acc = s.accent ?? s.paint
   const rimMat = std(s.rim ?? 0xd5d8db, 0.22, 0.95, { envMapIntensity: 1.5 })
   const T = (z: number) => (z + s.L / 2) / s.L
@@ -220,12 +223,14 @@ export function fineCar(id: string): THREE.Group {
   const low = s.style === 'super' || s.style === 'hyper'
   for (const sx of [-1, 1]) {
     const head = new THREE.Mesh(new THREE.BoxGeometry(low ? 0.3 : 0.42, low ? 0.05 : 0.085, 0.07), lamp(0xf3f7ff))
+    head.name = 'road-headlamp'
     head.position.set(sx * hwN * (low ? 0.66 : 0.62), noseY - (low ? 0.035 : 0.075), zf - 0.035); head.rotation.y = sx * -0.42
     g.add(head)
     if (s.style === 'gt' || s.style === 'super') {
       for (const k of [0, 1]) g.add(mesh(new THREE.CylinderGeometry(0.058, 0.058, 0.03, 18).rotateX(Math.PI / 2), lamp(0xff2a22), sx * (hwT * 0.72 - k * 0.15), tailY - 0.1, zr + 0.012))
     } else {
       const tail = new THREE.Mesh(new THREE.BoxGeometry(s.style === 'executive' ? 0.44 : 0.4, 0.07, 0.05), lamp(0xff2a22))
+      tail.name = 'road-taillamp'
       tail.position.set(sx * hwT * 0.64, tailY - 0.09, zr + 0.02); tail.rotation.y = sx * 0.4
       g.add(tail)
     }

@@ -1546,6 +1546,18 @@
       "title": "New seating at McGrind and a refitted Atelier",
       "body": "Stop by McGrind for shaded café seating, or visit the Grind Mall Atelier for the new fabric displays and tailoring desk.",
       "push": false
+    },
+    {
+      "id": "u1221-studio-grind-park-paving",
+      "title": "Stone walks in Grind Park",
+      "body": "The paths by the fountain, carousel and zoo now match the Campus stonework. Park routes and fares haven’t changed.",
+      "push": false
+    },
+    {
+      "id": "u1221-studio-city-traffic-detail",
+      "title": "A sharper look for city cars",
+      "body": "Look for updated headlights, taillights and glazing on four street car designs. Driving and routes are unchanged.",
+      "push": false
     }
   ]
 }

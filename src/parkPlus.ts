@@ -3,6 +3,7 @@
 // power, follow the ball, then putt it in). Built by homes.ts into the park area; animals are made here from simple
 // shapes and walk about their enclosures. The day pass covers the safari tram; golf has its own green fee.
 import * as THREE from 'three'
+import { PARK_WEST_WALKS } from './parkPaving.ts'
 import type { Hotspot } from './world.ts'
 import type { Arch } from './homes.ts'
 import type { TravelCtx } from './travel.ts'
@@ -27,10 +28,11 @@ export function buildParkPlus(A: Arch, X: ParkCtx): void {
   const flat = (w: number, d: number, m: THREE.Material, x: number, z: number, y: number, rot = 0) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, d), m); p.rotation.set(-Math.PI / 2, 0, rot); p.position.set(x, y, z); p.receiveShadow = true; add(p); return p }
   // West lawn and paths from the park centre.
   flat(93, 116, std(0x5f8f45, 1), -259.5, 154, -0.012)
-  const path = std(0xe0d6c2, 0.95)
-  flat(56, 3, path, -186, 172, 0.006)
-  flat(3, 40, path, -212, 152, 0.006)
-  flat(84, 3, path, -256, 153, 0.006)
+  // Studio draws these same west paths in the shared park paving batch (the Park plan owns it).
+  if (!__STUDIO_TITLE__) {
+    const path = std(0xe0d6c2, 0.95)
+    for (const [x,z,w,d] of PARK_WEST_WALKS) flat(w,d,path,x,z,.006)
+  }
 
   // ---------------------------------------------------------------- picnic lawn
   {
@@ -85,7 +87,6 @@ export function buildParkPlus(A: Arch, X: ParkCtx): void {
   const E5: Box = { x0: -210, z0: 177, x1: -195, z1: 204 }, E6: Box = { x0: -193, z0: 177, x1: -178, z1: 204 }, E7: Box = { x0: -176, z0: 177, x1: -163, z1: 204 }
   const grassY = std(0x7f9a4a, 1)
   for (const [b, m] of [[E5, dirt], [E6, grassY], [E7, grassY]] as const) { flat(b.x1 - b.x0, b.z1 - b.z0, m, (b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2, 0.004); fence(b) }
-  flat(52, 3, path, -186.5, 175, 0.006)
   const mud = new THREE.Mesh(new THREE.CircleGeometry(3.2, 24), std(0x4a3524, 0.35, 0.05)); mud.rotation.x = -Math.PI / 2; mud.scale.set(1, 1.4, 1); mud.position.set(-202.5, 0.02, 196); add(mud)
   // Acacias, rocks, a water hole and the flamingo pond.
   const acacia = (x: number, z: number, s = 1) => { const t = new THREE.Group(); put(t, new THREE.CylinderGeometry(0.18 * s, 0.26 * s, 3.4 * s, 7), std(0x6b4c32, 0.9), 0, 1.7 * s, 0); const c = put(t, crownCards(2.6 * s, 0, Math.round(x * 3 + z), 18).scale(1, 0.32, 0.85), foliageMaterial(), 0, 3.5 * s, 0); c.castShadow = true; t.position.set(x, 0, z); add(t); A.block(0, { x0: x - 0.4, z0: z - 0.4, x1: x + 0.4, z1: z + 0.4 }) }

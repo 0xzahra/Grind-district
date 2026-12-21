@@ -15,6 +15,7 @@ import { mergeStatic } from './batch.ts'
 import { buildAirport, buildYacht, type TravelCtx } from './travel.ts'
 import { buildParkLife } from './parkLife.ts'
 import { buildParkPlus } from './parkPlus.ts'
+import { PARK_FOUNTAIN_WALK, PARK_PLAZA_WALKS, studioParkGround } from './parkPaving.ts'
 import { buildHotel, buildMall, HOTEL, MALL } from './venues.ts'
 import { buildGraduation, HALL } from './graduation.ts'
 import { buildAdventures } from './adventure.ts'
@@ -397,9 +398,13 @@ function plans(): Record<AreaId, Plan> {
       ],
       build: (A) => {
         const lawn = new THREE.Mesh(new THREE.PlaneGeometry(176, 152), std(0x5f8f45, 1)); lawn.rotation.x = -Math.PI / 2; lawn.position.set(-125, -0.012, 138); lawn.receiveShadow = true; A.add(0, lawn)
-        const path = std(0xe0d6c2, 0.95)
-        for (const [x, z, w, d] of [[-127, 128, 3, 16], [-138, 140, 3, 50], [-138, 140, 52, 3]] as const) { const pth = new THREE.Mesh(new THREE.PlaneGeometry(w, d), path); pth.rotation.x = -Math.PI / 2; pth.position.set(x, 0.006, z); pth.receiveShadow = true; A.add(0, pth) }
-        const ringP = new THREE.Mesh(new THREE.RingGeometry(5.5, 8, 40), path); ringP.rotation.x = -Math.PI / 2; ringP.position.set(-138, 0.008, 140); A.add(0, ringP)
+        if (__STUDIO_TITLE__) A.add(0, studioParkGround())
+        else {
+          const path = std(0xe0d6c2, 0.95)
+          for (const [x, z, w, d] of PARK_PLAZA_WALKS) { const pth = new THREE.Mesh(new THREE.PlaneGeometry(w, d), path); pth.rotation.x = -Math.PI / 2; pth.position.set(x, 0.006, z); pth.receiveShadow = true; A.add(0, pth) }
+          const { x, z, inner, outer } = PARK_FOUNTAIN_WALK
+          const ringP = new THREE.Mesh(new THREE.RingGeometry(inner, outer, 40), path); ringP.rotation.x = -Math.PI / 2; ringP.position.set(x, 0.008, z); A.add(0, ringP)
+        }
         // Fountain at the centre.
         const fount = new THREE.Group(); cyl(fount, 3.2, 3.4, 0.55, A.M.stone); const fw = new THREE.Mesh(new THREE.CircleGeometry(3.0, 28), A.M.water); fw.rotation.x = -Math.PI / 2; fw.position.y = 0.5; fount.add(fw); cyl(fount, 0.3, 0.45, 2.0, A.M.stone, 0, 0.4); cyl(fount, 1.1, 0.9, 0.2, A.M.stone, 0, 2.2); fount.position.set(-138, 0, 140); A.add(0, fount)
         A.block(0, R(-141.5, 136.5, -134.5, 143.5))
