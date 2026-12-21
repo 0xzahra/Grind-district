@@ -7,6 +7,14 @@ try {
   }
 } catch { /* storage is optional */ }
 
+const studio = location.hostname === 'grind-district-git-studio-redesign-zahra-projects.vercel.app'
+if (studio) {
+  document.documentElement.dataset.studioPreview = 'true'
+  document.querySelectorAll('[data-studio-only]').forEach(node => { node.hidden = false })
+  document.querySelectorAll('[data-studio-legacy]').forEach(node => { node.hidden = true })
+  document.querySelectorAll('img[data-studio-src]').forEach(img => { img.src = img.dataset.studioSrc })
+}
+
 const replay = document.querySelector('[data-replay]')
 if (replay) startReplay(replay)
 
@@ -48,7 +56,7 @@ function startReplay(root) {
     practice:'practice',creator:'practice',proof:'proof',cv:'proof'}
 
   const find = id => root.querySelector('#' + id)
-  const phone = find('phone'), screen = find('screen'), spot = find('spot')
+  const phone = find('phone'), screen = find('screen'), spot = find('spot'), firstLesson = find('spot-lesson')
   const preview = find('mentor-preview'), film = find('mentor-film'), fallback = find('mentor-fallback')
   const lab = mountPreviewChart(find, () => pause())
   const back = find('back'), next = find('next'), auto = find('auto')
@@ -63,8 +71,13 @@ function startReplay(root) {
     enter: [87, 489, 147, 44], path: [497, 449, 372, 77],
     walk: [1138, 9, 151, 54], lesson: [525, 583, 800, 44],
   }
-  const source = n => '/demo/replay-' + (wide.matches ? 'wide-' : '') + steps[n][0] + '.webp'
-  const activeBox = n => wide.matches ? desktopBoxes[steps[n][0]] : steps[n][1]
+  // For the Studio title only, measured from the two actual capture viewports.
+  const studioOpen = () => wide.matches
+    ? { size: [1280,800], city: [455,573,370,64], lesson: [455,652,370,64], image: '/screens/studio/opening-desktop.webp' }
+    : { size: [390,844], city: [33.156,608.391,323.688,66], lesson: [33.156,689.391,323.688,66], image: '/screens/studio/opening-phone.webp' }
+  const currentOpening = n => studio && steps[n][0] === 'enter'
+  const source = n => currentOpening(n) ? studioOpen().image : '/demo/replay-' + (wide.matches ? 'wide-' : '') + steps[n][0] + '.webp'
+  const activeBox = n => currentOpening(n) ? studioOpen().city : wide.matches ? desktopBoxes[steps[n][0]] : steps[n][1]
 
   let index = 0, timer, playing = false, origin
   function pause() {
@@ -90,12 +103,13 @@ function startReplay(root) {
     index = n
     const [file, , mobileLabel, heading, body, alt] = steps[n]
     const box = activeBox(n)
-    const [sceneWidth, sceneHeight] = wide.matches ? [1366, 768] : [390, 844]
-    const label = wide.matches && file === 'walk' ? 'Start your first lesson' : mobileLabel
+    const studioTitle = currentOpening(n)
+    const [sceneWidth, sceneHeight] = studioTitle ? studioOpen().size : wide.matches ? [1366, 768] : [390, 844]
+    const label = studioTitle ? 'Enter the City' : wide.matches && file === 'walk' ? 'Start your first lesson' : mobileLabel
     root.dataset.layout = wide.matches ? 'desktop' : 'phone'
     const done = n === last
     if (done) pause()
-    const hadFocus = document.activeElement === spot || document.activeElement === auto
+    const hadFocus = document.activeElement === spot || document.activeElement === firstLesson || document.activeElement === auto
     const mentor = file === 'mentor', chart = file === 'practice'
     preview.hidden = !mentor
     lab.show(chart)
@@ -105,15 +119,16 @@ function startReplay(root) {
     }
     if (!mentor && !film.paused) film.pause()
     if (!mentor && !chart && screen.getAttribute('src') !== source(n)) {
-      spot.hidden = true
+      spot.hidden = firstLesson.hidden = true
       find('missing').hidden = true
       screen.src = source(n)
     }
-    screen.alt = wide.matches ? 'Desktop game screen: ' + (file === 'enter' ? 'The Campus group photo and Enter the City button.' : alt) : alt
+    screen.alt = studioTitle ? 'Studio title screen with separate Enter the City and Try First Lesson buttons.' : wide.matches ? 'Desktop game screen: ' + (file === 'enter' ? 'The Campus group photo and Enter the City button.' : alt) : alt
     phone.dataset.view = file
+    phone.style.setProperty('--capture-ratio', `${sceneWidth} / ${sceneHeight}`)
     find('count').textContent = (n + 1) + ' of ' + steps.length
-    find('heading').textContent = heading
-    find('body').textContent = wide.matches && file === 'walk'
+    find('heading').textContent = studioTitle ? 'Choose how to start' : heading
+    find('body').textContent = studioTitle ? 'Enter the City to explore, or Try First Lesson to jump to Campus as a guest.' : wide.matches && file === 'walk'
       ? 'Follow the gold beam to Campus or select the lesson button. Use WASD or the arrow keys to walk and drag to look around.' : body
     find('stamp').hidden = file !== 'proof' && file !== 'cv'
     for (const chapter of chapters) {
@@ -136,6 +151,12 @@ function startReplay(root) {
       spot.setAttribute('aria-label',label + ': next demo step')
     }
     spot.hidden = !box || !screen.complete || !screen.naturalWidth
+    if (studioTitle) {
+      const [x, y, w, h] = studioOpen().lesson
+      Object.assign(firstLesson.style, { left: x / sceneWidth * 100 + '%', top: y / sceneHeight * 100 + '%',
+        width: w / sceneWidth * 100 + '%', height: h / sceneHeight * 100 + '%' })
+    }
+    firstLesson.hidden = !studioTitle || spot.hidden
     if (hadFocus && (done || (spot.hidden && document.activeElement !== auto))) next.focus({preventScroll:true})
     if (sync) {
       try { history.replaceState(null, '', '#' + file) } catch { /* optional deep link */ }
@@ -146,10 +167,11 @@ function startReplay(root) {
   function move(delta) { pause(); show(index + delta) }
   screen.onload = () => {
     spot.hidden = !activeBox(index)
+    firstLesson.hidden = !currentOpening(index)
     find('missing').hidden = true
     schedule()
   }
-  screen.onerror = () => { if (['mentor','practice'].includes(steps[index][0])) return; pause(); spot.hidden = true; find('missing').hidden = false }
+  screen.onerror = () => { if (['mentor','practice'].includes(steps[index][0])) return; pause(); spot.hidden = firstLesson.hidden = true; find('missing').hidden = false }
   film.addEventListener('play', pause)
   film.addEventListener('error', () => { fallback.hidden = false })
   for (const chapter of chapters) chapter.addEventListener('click', event => {
@@ -161,6 +183,7 @@ function startReplay(root) {
   back.onclick = () => move(-1)
   next.onclick = () => move(index === last ? -last : 1)
   spot.onclick = () => move(1)
+  firstLesson.onclick = () => { pause(); show(steps.findIndex(([id]) => id === 'lesson')) }
   auto.onclick = () => {
     if (playing) return pause()
     playing = true

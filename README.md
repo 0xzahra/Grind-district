@@ -12,7 +12,17 @@ The welcome image is the same Campus cast photo shown in the game. [See the curr
 
 ### Studio Preview (test branch)
 
-Studio Preview keeps the playable 3D city. Use **Try your first lesson** to begin as a guest or **More → Watch city intro** to replay the short Campus arrival. In the city menu, **Wallet** and **Needs** sit side by side. Tap a resident to start a conversation on a phone. The live links and screenshots below still describe production.
+[Open the Studio test site](https://grind-district-git-studio-redesign-zahra-projects.vercel.app/) · [Studio demo](https://grind-district-git-studio-redesign-zahra-projects.vercel.app/demo) · [Studio guide](https://grind-district-git-studio-redesign-zahra-projects.vercel.app/how-it-works)
+
+**Enter the City** takes you to the 3D world through a short, skippable Campus fly-in. **Try First Lesson** opens *What the internet is* as a guest after the age choice; no sign-in or wallet. **More → Watch city intro** replays the arrival. The phone joystick starts at the lower right; drag its handle to move it. Tap a resident to talk, or open **Campus**, **Playground** or **Profile** from the bottom dock.
+
+**McGrind** is one glass-fronted restaurant with dine-in seating and a walk-up pickup window. The counter boards and pickup menu use matching food illustrations. **Carbon Desk** has three expandable climate projects. **Seasons & climate** is available there or under **Settings → Appearance**, with seasonal views and El Niño / La Niña.
+
+| Studio opening · phone | Studio opening · desktop | McGrind pickup | Carbon Desk |
+| --- | --- | --- | --- |
+| [390×844](public/screens/studio/opening-phone.webp) | [1280×800](public/screens/studio/opening-desktop.webp) | [Order menu](public/screens/studio/mcgrind-pickup.webp) · [counter board](public/screens/studio/mcgrind-counter.webp) | [Climate projects](public/screens/studio/carbon-desk.webp) |
+
+Studio screenshots are from the test build. The production links and captures elsewhere in this README are unchanged.
 
 ## What you can try
 

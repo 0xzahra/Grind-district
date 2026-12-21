@@ -6,7 +6,14 @@
 City, Career, Skills, CV<br>
 <a href="https://www.grinddistrict.app">www.grinddistrict.app</a> · free, in the browser, phone or desktop</p>
 
-**Studio Preview (test only, 21 December 2026).** The opening shows the rebuilt Campus even while the 3D scene loads. The arrival stays skippable; reduced-motion players keep the still. Mobile city controls leave more room for exploration, and resident dialogue opens on an intentional tap. Wallet and Needs share one menu row; the Needs sheet shows mood and all four needs with the same existing rules. The Meme Gallery and Trading interiors stay bright with a dark interface. The first three lesson players keep the existing clips and quizzes with a shorter video stage. Production screenshots below are unchanged.
+**Studio Preview (test only, 21 December 2026).** [Open the stable test site](https://grind-district-git-studio-redesign-zahra-projects.vercel.app/). Preview does not promote to production without Zahra’s approval.
+
+- **Opening and movement:** the original green shrimp logo and *Learn by playing.* sit over the Campus view. **Enter the City** uses a short, skippable 3D arrival; reduced-motion players keep the still. **Try First Lesson** opens *What the internet is* as a guest after the age choice, without sign-in. The touch joystick defaults to the lower right and remembers its position. **Campus**, **Playground** and **Profile** stay in the dock. Resident dialogue opens on tap; Wallet and Needs share one menu row.
+- **Places and exhibits:** McGrind and the terrace form one compact restaurant with glass doors, a walk-up window, furnished seating and NPCs. The 3D counter boards and pickup list use matching food artwork, with the same in-game prices. **Carbon Desk** has three expandable projects and a shortcut to **Seasons & climate**, also in **Settings → Appearance**. Season and El Niño / La Niña view controls do not change the economy. Gallery entrances have revolving glass doors; Meme Gallery and Trading are brighter inside. The physical Ladder board is hidden; rank progression still works.
+- **Zahra and lessons:** the 3D mentor, portrait and starter thumbnail artwork use Zahra’s official white-and-green Grind District outfit with her green hijab. Existing recorded lesson clips are not yet re-rendered. Selected starter layouts have a shorter player; the learning checks still work as before.
+- **Still in development:** final desktop workspace and menu polish, fully furnished upper floors across the city, new avatar animation and lip sync, wider lesson-film and scenery refresh, transport and racing, and remaining shop interfaces.
+
+**Preview captures:** [phone opening](../public/screens/studio/opening-phone.webp) · [desktop opening](../public/screens/studio/opening-desktop.webp) · [McGrind pickup](../public/screens/studio/mcgrind-pickup.webp) · [Carbon Desk](../public/screens/studio/carbon-desk.webp). The older screenshots below document earlier production layouts.
 
 **Changelog**
 
