@@ -1,3 +1,4 @@
+import { campusChartDescription } from './campusCandleChart.ts'
 import { layersMentorClip, layersMentorDownload } from './layersMentorMedia.ts'
 import { hasWalletDecisions, walletDecisionPractice } from './walletDecisionPractice.ts'
 import { walletMentorDownload } from './walletMentorDownload.ts'
@@ -476,7 +477,7 @@ export function studio(f:Film,o:Options){
    return
   }
   clearMentorSource()
-  const scene=node('canvas','st-art');scene.width=720;scene.height=540;scene.setAttribute('aria-label',beat.labels.replaceAll('|',', '))
+  const scene=node('canvas','st-art');scene.width=720;scene.height=540;scene.setAttribute('role','img');scene.setAttribute('aria-label',beat.campusChart ? campusChartDescription+(beat.campusChart==='replay' ? ' Later closes are 101, then 98.' : '') : beat.labels.replaceAll('|',', '))
   const g=scene.getContext('2d',{alpha:false})!
   const panel=node('article','st-story'),copy=node('div','st-copy')
   copy.append(node('small','',(replay>=0?'Replay · your clue':(o.junior?'':teenLessons.includes(f.id)?'13+ · ':'18+ city · ')+beat.level)))

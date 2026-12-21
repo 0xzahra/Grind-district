@@ -1,4 +1,5 @@
 import './lessonOpeningView.css'
+import { drawCampusCandleChart, campusChartDescription } from './campusCandleChart.ts'
 import type { LessonOpening } from './lessonOpenings.ts'
 
 // Original miniature props. Text and translation remain real DOM, never drawn
@@ -25,7 +26,14 @@ export function lessonOpening(entry:LessonOpening){
  artifact.classList.add('st-opening-prop')
  artifact.innerHTML=sets[entry.scene]
  const table=make('div','st-opening-table')
- table.append(artifact)
+ if (entry.chart) {
+  const chart=document.createElement('canvas')
+  chart.width=720;chart.height=430;chart.className='st-opening-candle-chart'
+  chart.setAttribute('role','img');chart.setAttribute('aria-label',campusChartDescription)
+  const ctx=chart.getContext('2d')
+  if(ctx){drawCampusCandleChart(ctx,0,false,true);table.append(chart)}
+  else table.append(artifact)
+ } else table.append(artifact)
  const compare=make('div','st-opening-compare')
  const from=make('div','st-opening-state')
  const to=make('div','st-opening-state st-opening-changed')

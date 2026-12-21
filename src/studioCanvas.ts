@@ -1,5 +1,6 @@
 // One animation timeline for playback and export. Positions are in a 720 × 540 artboard.
 import type { Beat } from './studio.ts'
+import { drawCampusCandleChart } from './campusCandleChart.ts'
 type G = CanvasRenderingContext2D
 const palette = [
  ['#092732','#165961','#5bffb5','#fbd47c'],['#221d41','#544985','#a2ceff','#ffad87'],
@@ -8,6 +9,7 @@ const palette = [
 ] as const
 const ease = (x:number)=>1-Math.pow(1-Math.min(1,Math.max(0,x)),3)
 export function illustrate(g:G,beat:Beat,seconds:number,index:number,studio=false) {
+ if (beat.campusChart) {drawCampusCandleChart(g,seconds,beat.campusChart==='replay');return}
  const {scene,labels}=beat
  const [a,b,c]=labels.split('|') as [string,string,string]
  const seed=Array.from(beat.text.slice(0,40)).reduce((v,x)=>v+x.charCodeAt(0),index)

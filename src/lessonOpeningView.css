@@ -55,3 +55,5 @@
 @keyframes lo-drop{0%,22%{transform:translateY(-49px);opacity:.5}83%,100%{transform:none;opacity:1}}
 @keyframes lo-mark-up{0%,16%{transform:scaleY(.30);opacity:.5}82%,100%{transform:none;opacity:1}}
 @keyframes lo-scan{0%,15%{transform:translateY(-39px);opacity:.25}80%,100%{transform:none;opacity:.78}}
+
+.st-opening-candle-chart {display:block;width:min(100%,480px);height:auto;margin-inline:auto;border-radius:10px;}

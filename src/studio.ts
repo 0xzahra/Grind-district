@@ -6,7 +6,7 @@ import { biteCards } from './mentorLines.ts'
 import { notes, type Scene } from './studioNotes.ts'
 import { LIFE } from './lifeLessons.ts'
 
-export type Beat = { text: string; heading: string; scene: Scene; labels: string; level: string; ha?: string; yo?: string }
+export type Beat = { text: string; heading: string; scene: Scene; labels: string; level: string; ha?: string; yo?: string; campusChart?: 'probe' | 'replay' }
 export type Film = { id: string; title: string; beats: Beat[]; checks: Question[]; anchors: number[]; sources: string; course?: SkillId }
 const cases: [string,Scene,string,string,string,string,string][] = [
  ['Spot the scam','chat','Urgent DM|Stop|Verify','A dean’s voice asks you to pay a new number before noon. Audio can be cloned. Verify the request through a number from the school directory.','How do you verify the fee?','Call the published office number','Ask the same sender again'],
@@ -86,6 +86,14 @@ export function filmFor(id:string): Film | null {
    return intro(heading,mode,names,text,pillar+' · Basics')
  })
  beats.push({...intro('Try it on campus',scene,labels,example,pillar+' · Applied'),ha,yo},intro('Look closer',scene,labels,deeper,pillar+' · Advanced'))
+ // Put the narrated chart on screen, not a decorative price series.
+ if (key==='tradeCandles') {
+   beats[0]!.campusChart='probe'
+   for (const beat of beats.slice(1)) {
+     if (beat.text.includes('closes 98') || beat.text.startsWith('A bar that does close')) beat.campusChart='replay'
+     else if (beat.text.includes('reaches 102') || beat.text.includes('touches 102')) beat.campusChart='probe'
+   }
+ }
  // Keep the existing illustrated wallet film and its spoken checks aligned. Add wallet types as separate reading beats.
  if (key==='wallets') beats.push(...biteCards(course.paragraphs.slice(4)).map(text => intro('Wallet types',scene,labels,text,pillar+' · Basics')))
  // Show the rollup receipt before asking what inclusion means, then introduce the layer labels.

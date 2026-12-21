@@ -10,6 +10,7 @@ export type LessonOpening = {
   readonly change: string
   readonly decision: string
   readonly status?: string
+  readonly chart?: true
 }
 
 type OpeningLessonId = Exclude<SkillId, 'w1Boss' | 'marketing'>
@@ -19,7 +20,7 @@ export const lessonOpenings = {
   tradeSmcStructure: { scene: 'measure', subject: 'Price trades above two prior highs', change: 'The candle closes back below them', decision: 'Which parts are visible and which are guesses?', status: 'Synthetic bars' },
   tradeSmcZones: { scene: 'measure', subject: 'Three candles move through a level', change: 'The outer candles no longer overlap', decision: 'What can a gap in the outer wicks tell us?', status: 'Synthetic bars' },
   tradeFoundations: { scene: 'exchange', subject: 'The best ask covers one unit', change: 'The order asks for ten', decision: 'Can one quote fill the whole order?' },
-  tradeCandles: { scene: 'measure', subject: 'Price touches 102', change: 'The candle closes at 99', decision: 'What does a wick above 100 actually prove?', status: 'Synthetic bars' },
+  tradeCandles: { scene: 'measure', chart: true, subject: 'Price touches 102', change: 'The candle closes at 99', decision: 'What does a wick above 100 actually prove?', status: 'Synthetic bars' },
   tradeLabRisk: { scene: 'measure', subject: 'A play-money order is ready', change: 'Costs use some of the loss budget', decision: 'How many units fit after costs?' },
   aiReview: { scene: 'notice', subject: 'Two answers to the same request', change: 'The smoother answer breaks a rule', decision: 'What should your rubric reward?' },
   aiEvidence: { scene: 'verify', subject: 'A summary says 60% passed', change: 'The source names a smaller group', decision: 'Passed out of which group?' },
