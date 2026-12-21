@@ -191,8 +191,11 @@ export function mcgrindPatio(doorX: number, doorZ: number, many: boolean, covere
   const parts: Parts = new Map()
   const steel = std(0x1f2a26, 0.45, 0.6), top = std(0xf4f1ea, 0.5), seat = std(0x0f7a48, 0.6), food = std(0xe2a24a, 0.6), cup = top
   const canvas = new THREE.MeshStandardMaterial({ roughness: 0.8, side: THREE.DoubleSide, map: tex(256, 64, (g) => { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#f4f1ea' : MCGRIND_GREEN; g.fillRect(i * 32, 0, 32, 64) } }) })
-  const tables: Array<[number, number]> = [[doorX - 4.6, doorZ + 2.4], [doorX - 4.6, doorZ + 5.4], [doorX + 4.4, doorZ + 5.6]]
-  if (__STUDIO_TITLE__ && !covered) tables.pop() // The walk-up lane stays free of tables.
+  const tables: Array<[number, number]> = __STUDIO_TITLE__
+    ? covered
+      ? [[-19.55, -53.85], [-15.6, -53.85], [-15.6, -50.15]]
+      : [[doorX - 4.25, doorZ + 1.9], [doorX - 4.25, doorZ + 4.45]]
+    : [[doorX - 4.6, doorZ + 2.4], [doorX - 4.6, doorZ + 5.4], [doorX + 4.4, doorZ + 5.6]]
   const seated: CrowdSpot[] = []
   const obstacles: Obstacle[] = []
   for (const [tx, tz] of tables) {
@@ -212,9 +215,14 @@ export function mcgrindPatio(doorX: number, doorZ: number, many: boolean, covere
   build(parts, group)
   const people = new THREE.Group(); people.name = 'mcgrind-patio-people'; group.add(people)
   hallCrowd(people, seated, [...ATTENDEES.slice(0, 2), ...STUDENTS.slice(2, 4)], { cap: many ? seated.length : 3, seatY: 0.45 })
-  // Friends chatting outside, and one reading the hiring board.
-  hallCrowd(people, [{ x: doorX + 2.2, z: doorZ + 3.2, yaw: 2.36 }, { x: doorX + 3.0, z: doorZ + 2.4, yaw: -0.79 }, { x: doorX + (covered ? 4.2 : 6.4), z: doorZ + 1.0, yaw: -Math.PI / 2 }], STUDENTS.slice(1, 4), { cap: many ? 3 : 2, pose: 'stand' })
-  obstacles.push({ kind: 'circle', x: doorX + 2.6, z: doorZ + 2.8, r: 0.6 })
+  // Keep the main door and pickup queue clear; visitors gather beside the seating instead.
+  const friends = __STUDIO_TITLE__
+    ? covered
+      ? [{ x: -14.3, z: -54.75, yaw: 2.36 }, { x: -13.45, z: -55.35, yaw: -.79 }]
+      : [{ x: doorX - 2.7, z: doorZ + 5.2, yaw: 2.36 }, { x: doorX - 1.9, z: doorZ + 4.4, yaw: -.79 }]
+    : [{ x: doorX + 2.2, z: doorZ + 3.2, yaw: 2.36 }, { x: doorX + 3.0, z: doorZ + 2.4, yaw: -.79 }, { x: doorX + (covered ? 4.2 : 6.4), z: doorZ + 1.0, yaw: -Math.PI / 2 }]
+  hallCrowd(people, friends, STUDENTS.slice(1, 4), { cap: many ? 3 : 2, pose: 'stand' })
+  obstacles.push({ kind: 'circle', x: (friends[0]!.x + friends[1]!.x) / 2, z: (friends[0]!.z + friends[1]!.z) / 2, r: .6 })
   return { group, obstacles, people }
 }
 
@@ -228,8 +236,8 @@ export function mcgrindDining(many: boolean): Built {
   const glass = new THREE.MeshStandardMaterial({ color: 0x87e1e4, roughness: 0.18, transparent: true, opacity: 0.26, depthWrite: false })
   // Studio's service kitchen and dining room share one roof, frontage and shell.
   const studio = __STUDIO_TITLE__
-  const roofX = studio ? -20.7 : -16
-  const roofWidth = studio ? 24.1 : 15.4
+  const roofX = studio ? -22.47 : -16
+  const roofWidth = studio ? 20.56 : 15.4
   box(parts, steel, roofWidth, studio ? .54 : .32, 10.1, roofX, studio ? 4.24 : 4.44, -51.65)
   box(parts, wood, roofWidth - .3, 0.12, 9.8, roofX, studio ? 4.12 : 4.32, -51.65)
   box(parts, warm, roofWidth - .2, studio ? .05 : .07, 0.06, roofX, studio ? 4.36 : 4.5, -46.56)
@@ -237,11 +245,11 @@ export function mcgrindDining(many: boolean): Built {
     box(parts, mat, w, 4.32, d, x, 0, z)
     room.obstacles.push({ kind: 'box', x, z, hx: w / 2, hz: d / 2 })
   }
-  wall(studio ? -20.7 : -16.25, -56.4, studio ? 23.5 : 14.5, 0.16, wood)
-  wall(-9, -51.8, 0.1, 9.2, glass)
+  wall(studio ? -22.47 : -16.25, -56.4, studio ? 20.05 : 14.5, 0.16, wood)
+  wall(studio ? -12.46 : -9, -51.8, 0.1, 9.2, glass)
   if (studio) wall(-32.4, -51.8, .16, 9.2, steel)
   else wall(-23.45, -48.35, 0.1, 2.3, glass)
-  for (const x of [-23.35, -21.3, -18.4, -16.3, -14.2, -12.1, -9.05]) {
+  for (const x of studio ? [-23.35, -21.3, -18.4, -15.42, -12.52] : [-23.35, -21.3, -18.4, -16.3, -14.2, -12.1, -9.05]) {
     wall(x, -47.2, 0.14, 0.16, steel)
     box(parts, steel, 0.08, 0.9, 0.08, x, 3.42, -52)
     cyl(parts, warm, 0.12, 0.32, 0.25, x, 3.2, -52)
@@ -250,18 +258,18 @@ export function mcgrindDining(many: boolean): Built {
     const gold = std(0xd2ad67, 0.26, 0.52), limestone = std(0xf2dfbb, 0.52)
     box(parts, steel, roofWidth, 0.64, 0.22, roofX, 3.6, -47.03)
     box(parts, gold, roofWidth, 0.05, 0.23, roofX, 3.61, -47.03)
-    box(parts, limestone, 23.4, 0.035, 9.2, roofX, 0.006, -51.8)
-    for (const x of [-32.3, -23.42, -9.04]) {
+    box(parts, limestone, roofWidth - .45, 0.035, 9.2, roofX, 0.006, -51.8)
+    for (const x of [-32.3, -23.42, -12.46]) {
       wall(x, -47.2, .28, .26, limestone)
       box(parts, gold, .13, 3.55, .05, x, .04, -47.04)
     }
     // Warm pendants sit above the walk-up queue rather than a second striped awning.
-    for (const x of [-31.25, -27.9, -24.65, -20.5, -16.9, -13.5, -10.2]) {
+    for (const x of [-31.25, -27.9, -24.65, -20.5, -16.9, -13.5]) {
       box(parts, steel, .06, .44, .06, x, 3.59, -48.15)
       cyl(parts, warm, .15, .22, .15, x, 3.44, -48.15)
     }
     // Full-height dining glazing, subdivided at the bay mullions.
-    for (const x of [-21.7, -15.3, -11.3]) {
+    for (const x of [-21.7, -15.3, -12.57]) {
       box(parts, steel, .075, 3.58, .055, x, 0.05, -47.11)
       box(parts, gold, .09, .055, .06, x, 1.02, -47.08)
     }
@@ -273,9 +281,15 @@ export function mcgrindDining(many: boolean): Built {
       box(parts, gold, 0.05, 0.44, 0.055, x, 1.04, -46.92)
     }
     box(parts, warm, 2.82, 0.07, 0.045, -19.85, 2.83, -46.91)
+    for (const [x, z] of [[-13.18, -48.1], [-22.58, -48.1]] as const) {
+      const leaves = std(0x285843, .8)
+      box(parts, limestone, .58, .36, .52, x, .03, z)
+      cyl(parts, leaves, .12, .2, .67, x, .31, z, 8)
+      room.obstacles.push({ kind: 'box', x, z, hx: .31, hz: .3 })
+    }
   }
   wall(-22.32, -47.2, 2, 0.08, glass)
-  wall(-15.25, -47.2, 6.2, 0.08, glass)
+  wall(studio ? -15.43 : -15.25, -47.2, studio ? 5.9 : 6.2, 0.08, glass)
   // One brand sign over the dining entrance; the service hatch gets only its wayfinding label.
   const fascia = new THREE.Mesh(new THREE.PlaneGeometry(studio ? 5.25 : 6.4, studio ? .7 : .8), new THREE.MeshBasicMaterial({ map: tex(1024, 144, (g) => {
     g.fillStyle = '#09392e'; g.fillRect(0, 0, 1024, 144)

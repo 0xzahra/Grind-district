@@ -441,7 +441,7 @@ export function createWorld(options: {
     const kitchen = { kind: 'box' as const, x: -28, z: -51.8, hx: 4.45, hz: 4.6 }
     obstacles.push(kitchen)
     doors.push({ ...mcg, own: kitchen })
-    reserved.push({ kind: 'box', x: -20.7, z: -51, hx: 12.9, hz: 6.4 })
+    reserved.push({ kind: 'box', x: -22.47, z: -51, hx: 11.15, hz: 6.4 })
   } else scene.add(mcgrindFront(-28, -53, 9, 7, 5))
   spot('mcgrind', mcg.x, mcg.z, 2.4, 'McGrind', 'Order food or work a shift.', undefined, 'Go inside')
   if (!SHOW_GRANT_CAFE) {
@@ -458,7 +458,7 @@ export function createWorld(options: {
     obstacles.push(...terrace.obstacles)
     if (__STUDIO_TITLE__) spot('mcgrind-dining', -19.85, -45.6, 1.65, 'McGrind · Dine in', 'Dine in, order at the counter or work a kitchen shift.', undefined, 'Go inside')
     else spot('cafe-counter', -19.85, -47.1, 2.6, 'McGrind terrace', 'Order coffee or read today’s market board.', 'cafe', 'Menu and board')
-    spot('campus-cafe', mcg.x + 2.9, unifiedMcGrind ? -45.25 : -53 + 3.5 + 1.95, 1.7, CAFE_NAME, 'The coffee hatch at McGrind: coffee, boba, smoothies and a bite, and today\'s market board in plain words.', 'cafe', 'Menu and board')
+    spot('campus-cafe', mcg.x + 2.9, unifiedMcGrind ? -45.25 : -53 + 3.5 + 1.95, 1.7, unifiedMcGrind ? 'McGrind · Order & pick up' : CAFE_NAME, 'The coffee hatch at McGrind: coffee, boba, smoothies and a bite, and today\'s market board in plain words.', 'cafe', 'Menu and board')
   }
   // McGrind's patio: parasols, tables of people eating, friends chatting by the hiring boards.
   {

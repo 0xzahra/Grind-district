@@ -2033,6 +2033,18 @@ export function mountUi(
             open('cafe')
           }),
         ]
+        if (__STUDIO_TITLE__ && !SHOW_GRANT_CAFE) {
+          const board = document.createElement('details')
+          board.className = 'climate-explainer mcg-market-board'
+          const label = document.createElement('summary')
+          label.textContent = read ? 'Market board · read today' : 'Today’s market board'
+          board.append(label, ...boardNodes)
+          const sheet = renderSimple('McGrind · Order & pick up', [
+            para('Coffee, boba and snacks. Pay with in-game cash.', 'climate-intro'), ...menuNodes, board,
+          ])
+          sheet.classList.add('climate-compact', 'mcg-pickup-compact')
+          return sheet
+        }
         return renderSimple(SHOW_GRANT_CAFE ? 'Grind Café ☕' : 'McGrind coffee bar ☕', [
           para(SHOW_GRANT_CAFE ? 'Coffee, a seat by the window, and today’s market talk. Learn to tell news from noise.' : 'Coffee, boba and a bite at the McGrind hatch, and today’s market talk. Learn to tell news from noise.'),
           ...(SHOW_GRANT_CAFE ? [...boardNodes, ...menuNodes] : [...menuNodes, ...boardNodes]),
@@ -2135,35 +2147,54 @@ export function mountUi(
         creditDetails.append(creditTitle,
           para('A carbon credit represents one tonne of carbon dioxide kept out of the air or removed from it. Companies can buy credits to balance emissions they haven’t cut.'),
           para('Ask what was cut, who measured it, and whether it would have happened without the money.'))
-        const card = guidedDesk('climate', __STUDIO_TITLE__ ? 'Carbon Desk' : 'Carbon desk', [
-          ...(__STUDIO_TITLE__ ? [
+        const projects = PROJECTS.map((project) => {
+          const [what, check] = ABOUT[project.id] ?? ['', '']
+          const action = button(pledged ? 'Pledged today' : `Pledge ${money(CLIMATE_USD)}`, pledged ? 'ghost' : 'primary', () => {
+            const outcome = pledge(project.name)
+            finish(outcome.message, outcome.rankedUp)
+            open('climate')
+          })
+          const blurb = document.createElement('small'); blurb.textContent = what
+          const prompt = document.createElement('small'); prompt.className = 'co2-check'; prompt.textContent = check
+          if (__STUDIO_TITLE__) {
+            const details = document.createElement('details')
+            details.className = 'climate-explainer carbon-project'
+            details.setAttribute('name', 'carbon-project')
+            const title = document.createElement('summary'); title.textContent = project.name
+            if (pledged) (action as HTMLButtonElement).disabled = true
+            details.append(title, blurb, prompt, action)
+            return details
+          }
+          const legacy = document.createElement('div'); legacy.className = 'co2-card'
+          const title = document.createElement('strong'); title.textContent = project.name
+          legacy.append(title, blurb, prompt, action)
+          return legacy
+        })
+        if (__STUDIO_TITLE__) {
+          const mentor = document.createElement('details')
+          mentor.className = 'climate-explainer'
+          const mentorTitle = document.createElement('summary'); mentorTitle.textContent = 'Ask Zahra'
+          const mentorBody = stack(advice())
+          const projectList = stack(...projects)
+          projectList.classList.add('carbon-projects')
+          mentorBody.prepend(createZahraGuide('climate', mentorBody).el)
+          mentor.append(mentorTitle, mentorBody)
+          const card = renderSimple('Carbon Desk', [
+            para('Explore what changes our climate and how to protect the places we live.', 'climate-intro'),
             button('Seasons & climate', 'primary climate-launch', () => open('climate-look', { fromClimate: 'climate' })),
-            creditDetails,
-          ] : [
-            para('Learn how carbon credits work, then make a practice pledge.', 'kicker'),
-            para('A carbon credit is a certificate that says one tonne of carbon dioxide was kept out of the air, or taken out of it. Companies buy them to balance pollution they cannot cut yet.'),
-            para('A good credit answers three questions: what was cut, who measured it, and would it have happened anyway without the money? A nice logo answers none of them.'),
-          ]),
+            para(pledged ? 'Practice pledge made today' : `Practice pledge · ${money(CLIMATE_USD)} in-game`, 'kicker carbon-pledge-label'),
+            projectList, creditDetails, mentor,
+          ])
+          card.classList.add('climate-compact', 'carbon-desk-compact')
+          return card
+        }
+        return guidedDesk('climate', 'Carbon desk', [
+          para('Learn how carbon credits work, then make a practice pledge.', 'kicker'),
+          para('A carbon credit is a certificate that says one tonne of carbon dioxide was kept out of the air, or taken out of it. Companies buy them to balance pollution they cannot cut yet.'),
+          para('A good credit answers three questions: what was cut, who measured it, and would it have happened anyway without the money? A nice logo answers none of them.'),
           para(pledged ? 'You made today’s pledge. Come back tomorrow for another.' : `Pick a project. A practice pledge costs ${money(CLIMATE_USD)} of in-game cash, adds reputation and goes on your portfolio. It does not buy a real credit.`, 'muted'),
-          ...PROJECTS.map((project) => {
-            const d = document.createElement('div'); d.className = 'co2-card'
-            const b = document.createElement('strong'); b.textContent = project.name
-            const [what, check] = ABOUT[project.id] ?? ['', '']
-            const m = document.createElement('small'); m.textContent = what
-            const c = document.createElement('small'); c.className = 'co2-check'; c.textContent = check
-            d.append(b, m, c, button(pledged ? 'Pledged today' : `Pledge ${money(CLIMATE_USD)}`, pledged ? 'ghost' : 'primary', () => {
-              const outcome = pledge(project.name)
-              finish(outcome.message, outcome.rankedUp)
-              open('climate')
-            }))
-            return d
-          }),
-          advice(),
+          ...projects, advice(),
         ])
-        if (__STUDIO_TITLE__) card.classList.add('climate-compact', 'carbon-desk-compact')
-        const launch = card.querySelector('.climate-launch')
-        if (launch) launch.parentElement?.prepend(launch)
-        return card
       }
       case 'bounty': {
         const area = document.createElement('textarea')
