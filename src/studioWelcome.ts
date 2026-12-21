@@ -29,6 +29,7 @@ export function startStudioLesson(routes: Routes): void {
     <h2 id="studio-campus-welcome-title">Welcome to Grind District</h2>
     <p id="studio-campus-welcome-about">I’m Zahra, your city guide. At <strong>Campus</strong>, we learn through short lessons and decisions. At <strong>Playground</strong>, you can practise with play money. No wallet needed.</p>
     <p>Use the joystick or WASD to move. Drag to look around.</p>
+    <!-- The old greeting control stays hidden; Studio plays the recording when this opens. -->
     <button type="button" data-hear hidden>Hear Zahra’s greeting</button>
     <h3>How familiar are you with blockchain?</h3>
     <div class="studio-campus-welcome-paths">
@@ -38,15 +39,6 @@ export function startStudioLesson(routes: Routes): void {
     <button type="button" data-skip>Skip welcome</button>`
   let voice: HTMLAudioElement | undefined
   const line = LINES.hello
-  const hear = card.querySelector<HTMLButtonElement>('[data-hear]')!
-  if (ZAHRA_CLIPS.has(clipKey(line)) && voiceForLesson(line, { voice: 'zahra' }) === 'clip') {
-    hear.hidden = false
-    hear.onclick = () => {
-      if (!voice) voice = new Audio('/assets/voice/zahra/' + clipKey(line) + '.mp3')
-      if (!voice.paused) { voice.pause(); return }
-      void voice.play().catch(() => { hear.textContent = 'Audio unavailable' })
-    }
-  }
   const finish = (path: StudioLearningPath) => {
     chooseStudioLearningPath(path)
     voice?.pause()
@@ -61,4 +53,10 @@ export function startStudioLesson(routes: Routes): void {
   card.addEventListener('cancel', event => { event.preventDefault(); finish('guided') })
   document.body.append(card)
   card.showModal()
+  // The player has interacted with the title/age gate. Sound preferences still win, and
+  // browsers that block delayed autoplay get the complete written welcome without a second step.
+  if (ZAHRA_CLIPS.has(clipKey(line)) && voiceForLesson(line, { voice: 'zahra' }) === 'clip') {
+    voice = new Audio('/assets/voice/zahra/' + clipKey(line) + '.mp3')
+    void voice.play().catch(() => {})
+  }
 }

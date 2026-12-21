@@ -66,7 +66,7 @@ import type { Ride, RideOpts } from './ride.ts'
 import type { Homes, AreaId } from './homes.ts'
 import type { Metro, StationId } from './metro.ts'
 import { cleanLook, lookOf, setHomeInView, type HomeId, type HomeLook, type StyleId } from './homesShop.ts'
-import { setLivePortraitMaker } from './livePortraits.ts'
+import { setLivePortraitMaker, ZAHRA_CAST } from './livePortraits.ts'
 import { dmUnread, mountMessages, openInbox, openThread, openProfile, playerPic, setPortraitMaker, setPresence } from './messages.ts'
 import { createTraffic } from './traffic.ts'
 import { applyEnvironment, createPost, createProbe } from './quality.ts'
@@ -434,7 +434,7 @@ const apiAgents = createRemoteAgents(scene)
     firstMarker.add(sign)
   }
   // Zahra, the Campus mentor, stands beside the marker: walking up to her starts the first lesson in the street.
-  const ada = posedHuman('woman2', { pose: 'stand', height: 1.68 })
+  const ada = posedHuman(ZAHRA_CAST.m, { pose: 'stand', height: ZAHRA_CAST.h, extras: ZAHRA_CAST.extras })
   ada.position.set(1.9, 0, -40.9)
   const ZAHRA_REST = -0.35
   ada.rotation.y = ZAHRA_REST
@@ -2480,7 +2480,7 @@ const apiAgents = createRemoteAgents(scene)
           let finished = false
           const finish = (url: string | null) => { if (finished) return; finished = true; if (g) { g.removeFromParent(); releaseHuman(g) } done(url) }
           const timer = window.setTimeout(() => finish(null), 15000)
-          g = posedHuman(c.m, { pose: 'stand', look: c.l, height: c.h, detail: 0.5, onReady: () => {
+          g = posedHuman(c.m, { pose: 'stand', look: c.l, height: c.h, extras: c.extras, detail: 0.5, onReady: () => {
             window.clearTimeout(timer)
             if (finished || !g!.getObjectByName('Person')) { finish(null); return }
             g!.position.set(0, -500, 0); scene.add(g!)

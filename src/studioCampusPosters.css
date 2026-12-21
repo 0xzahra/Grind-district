@@ -1,0 +1,42 @@
+html body #sheet .studio-course-poster {
+  display:block;position:relative;isolation:isolate;overflow:hidden;min-width:0;
+  width:100%;aspect-ratio:1.85;background:#112e23;color:#fffcf3;
+  border-radius:11px;container-type:inline-size;
+  box-shadow:inset 0 0 0 1px #d4b47580;
+}
+html body #sheet .studio-course-poster::before {
+  content:'';position:absolute;z-index:1;inset:0;pointer-events:none;border:0;
+  background:linear-gradient(90deg,#092118 11%,#0a241ad9 39%,#0a251a40 71%,transparent);
+}
+#sheet .studio-course-scene {
+  position:absolute;inset:0 0 0 auto;display:block;width:64%;height:100%;
+  object-fit:cover;object-position:center 45%;
+}
+#sheet .studio-course-lockup {
+  position:absolute;z-index:2;inset-inline-start:7%;top:47%;transform:translateY(-38%);
+  display:grid;gap:2.2cqi;text-align:start;width:61%;pointer-events:none;
+}
+#sheet .studio-course-lockup small {
+  color:#b5efce;font:750 clamp(7px,4.1cqi,13px)/1 system-ui,sans-serif;
+  letter-spacing:.105em;white-space:nowrap;
+}
+#sheet .studio-course-hook {
+  color:#fff8e4;font:700 clamp(14px,10.3cqi,42px)/.99 Georgia,serif;letter-spacing:-.04em;
+  text-shadow:0 1px 6px #041810;
+}
+#sheet .studio-course-hook em { display:block;color:#f5d48f;font-weight:700; }
+#sheet .studio-course-mark {
+  position:absolute;z-index:2;inset:auto 6% 9% auto;width:13%;height:auto;
+  filter:drop-shadow(0 1px 3px #031f16);
+}
+html body #sheet .lx-feature.lx-feature-poster {
+  display:flex!important;flex-direction:column-reverse;align-items:stretch!important;gap:10px!important;
+}
+html body #sheet .lx-feature-poster .studio-course-poster { max-height:220px; }
+#sheet .lx-feature-poster .lx-medallion[hidden] { display:none!important; }
+@media(max-width:520px) {
+  #sheet .studio-course-lockup { inset-inline-start:7%; }
+  #sheet .lx-card .studio-course-poster .studio-course-lockup small { visibility:hidden; }
+  #sheet .lx-card .studio-course-poster .studio-course-lockup { top:41%; }
+}
+html body #sheet .lx-card .lx-art[hidden] { display:none!important; }

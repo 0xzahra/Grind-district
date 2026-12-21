@@ -1,12 +1,17 @@
 // Portraits of the Live Space and mock interview cast, drawn from the actual 3D game figures (humans.ts) with the
 // city's own renderer (main.ts registers the maker). Each portrait is drawn once and kept for the visit.
-import type { HumanModel, Look } from './humans.ts'
+import type { HumanModel, Look, Extras } from './humans.ts'
 
-export type CastFigure = { m: HumanModel; h: number; l?: Look }
+export type CastFigure = { m: HumanModel; h: number; l?: Look; extras?: Extras }
 
 // Named residents use the same figure, skin, hair and top the crowd gives them in the street (npcs.ts, citizens.ts).
+// Use one character preset for the Campus NPC and cast portrait.
+export const ZAHRA_CAST: CastFigure = __STUDIO_TITLE__
+  ? { m: 'zahra-studio-merch', h: 1.68, extras: { cap: true } }
+  : { m: 'woman2', h: 1.68 }
+
 export const CAST: Record<string, CastFigure> = {
-  Zahra: { m: 'woman2', h: 1.68 }, // the Campus mentor, exactly as she stands in the city
+  Zahra: ZAHRA_CAST,
   Amara: { m: 'woman1', h: 1.68, l: { skin: 0x8d5a3b, hair: 0x1b1411, top: 0xff6f61 } },
   Tunde: { m: 'man2', h: 1.78, l: { skin: 0xcf9f78, hair: 0x2a1a12, top: 0xf0d7b0 } },
   Zainab: { m: 'woman4', h: 1.68, l: { skin: 0xa8714b, hair: 0x4a2c1a, top: 0x3f6b5a } },

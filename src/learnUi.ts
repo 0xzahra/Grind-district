@@ -11,6 +11,7 @@ import { SKILL_META, type SkillId } from './logic.ts'
 import { openSectionCertificate } from './sectionCertificate.ts'
 import { campusTopics, campusTopicLessons, sectionCredentials, missingSectionLessons } from './campusSections.ts'
 import { courseArt } from './courseArt.ts'
+import { studioCampusPoster } from './studioCampusPosters.ts'
 import { PATH_LESSONS, worldOpen, campusLockReason, worldLockText, nextMission, badges, scamShield } from './worlds.ts'
 import { EARNING_MAP, EARNING_WARNING } from './worldCourses.ts'
 
@@ -95,7 +96,11 @@ export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () =>
     label.append(h('small', '', done ? 'Next lesson' : 'First lesson'),
       h('b', '', title), h('span', 'lx-time', nextCourse.minutes + ' · ' + nextCourse.questions.length + ' decisions'),
       h('span', 'lx-start', 'Start lesson'))
-    card.append(label, courseArt(nextCourse.id, 'lx-medallion'))
+    const medallion = courseArt(nextCourse.id, 'lx-medallion')
+    const poster = studioCampusPoster(nextCourse.id)
+    if (poster) { card.classList.add('lx-feature-poster'); medallion.hidden = true }
+    card.append(label, medallion)
+    if (poster) card.append(poster)
     card.onclick = () => onCourse(nextCourse.id)
     root.append(card)
   }
@@ -170,7 +175,10 @@ export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () =>
       const level = boss ? `Final check${ok ? ' · ✓ Passed' : ''}` : ok ? '✓ Done' : ''
       if (level) body.append(h('small', 'lx-level' + (ok ? ' lx-pass' : ''), level))
       body.append(h('b', '', lessonDisplayTitle(id)), h('span', 'lx-count', lock && open && w.n !== 6 ? lock : c.minutes + ' · ' + c.questions.length + ' decisions'))
-      card.append(courseArt(id), body)
+      const art = courseArt(id)
+      const poster = studioCampusPoster(id)
+      if (poster) art.hidden = true
+      card.append(art, ...(poster ? [poster] : []), body)
       card.onclick = () => { if (!lock) onCourse(id) }
       target.append(card)
     }

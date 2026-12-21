@@ -27,3 +27,5 @@ html body .studio-campus-welcome button:is([data-hear], [data-skip]) {
   color: #f8f4e8; background: transparent; border: 0; box-shadow: none; text-decoration: underline; padding-inline: 4px;
 }
 .studio-campus-welcome button[data-skip] { margin-top: 5px; }
+
+html body .studio-campus-welcome [data-hear][hidden] { display: none !important; }
