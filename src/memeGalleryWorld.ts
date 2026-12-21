@@ -1,3 +1,4 @@
+import { studioRevolvingDoor } from './studioDoor.ts'
 import { STUDIO_BRASS, STUDIO_GLASS, STUDIO_STONE, studioPortal } from './studioStreets.ts'
 import * as THREE from 'three'
 import type { Obstacle } from './physics.ts'
@@ -40,6 +41,7 @@ export function buildMemeGallery(scene: THREE.Scene, obstacles: Obstacle[]) {
       for (const z of [-7.86,-4.65,4.65,7.86]) box(x,2.25,z,.42,4.49,.42,limestone)
     }
     hall.add(studioPortal(41.72, 0, -Math.PI / 2, 1.87, 1.64))
+    hall.add(studioRevolvingDoor(42.17, 0, -Math.PI / 2, 1.18, 2.79))
   }
   const placard = (title:string, line:string, x:number,y:number,z:number,w:number,h:number) => {
     const c=document.createElement('canvas'); c.width=768; c.height=256

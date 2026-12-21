@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { Sky } from 'three/examples/jsm/objects/Sky.js'
 
 // Physical (Preetham) sky. Replaces the gradient dome; driven by the day clock (0 midnight, 0.5 noon).
-export function createPhysicalSky(scene: THREE.Scene) {
+export function createPhysicalSky(scene: THREE.Scene, studioTitle = false) {
   scene.traverse((o) => {
     const m = o as THREE.Mesh
     if (m.isMesh && m.material instanceof THREE.ShaderMaterial && m.geometry instanceof THREE.SphereGeometry && m.geometry.parameters.radius === 200) m.visible = false
@@ -35,6 +35,14 @@ export function createPhysicalSky(scene: THREE.Scene) {
 			float gdL = dot(texColor, vec3(0.299, 0.587, 0.114));
 			texColor = mix(texColor, vec3(gdL) * vec3(1.32, 1.3, 1.26) + texColor * 0.12, gdC * 0.72);
 			gl_FragColor = vec4( texColor, 1.0 );`)
+  if (studioTitle) {
+    mat.fragmentShader = mat.fragmentShader.replace(
+      'texColor = mix(texColor, gdSky, 0.8 * gdDay);',
+      `vec3 amber = mix(vec3(0.97,0.64,0.32), vec3(0.54,0.64,0.76), smoothstep(-0.04,0.36,direction.y));
+      float glow = pow(max(dot(normalize(vec3(-0.43,0.045,-0.90)),direction),0.0),10.0);
+      amber += vec3(0.22,0.13,0.046)*glow*(1.0-smoothstep(0.10,0.46,direction.y));
+      texColor = mix(texColor,amber,0.87);`)
+  }
   const u = mat.uniforms as Record<string, { value: number | THREE.Vector3 }>
   u.turbidity!.value = 1.9
   u.rayleigh!.value = 2.1

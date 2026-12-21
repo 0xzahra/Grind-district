@@ -981,11 +981,22 @@ export function createWorld(options: {
       return Math.abs(x - box.x) > box.hx || Math.abs(z - box.z) > box.hz
     })
   }
+  // Establish a legible palm allée before the random groves; stay clear of doorways, pavement and traffic.
+  const plannedPalms = new Set<typeof treeSpots[number]>()
+  if (__STUDIO_TITLE__) {
+    for (const z of [-21, -27, -33, -39]) for (const dir of [-1, 1]) {
+      const x = dir * 7.1
+      if (clearOf(x, z)) {
+        const p: [number, number, number] = [x, z, 1.10 + ((z + 39) % 9) * .018]
+        treeSpots.push(p); plannedPalms.add(p)
+      }
+    }
+  }
   const rand = mulberry32(19)
   for (let i = 0; i < 220 && treeSpots.length < 64; i += 1) {
     const x = (rand() - 0.5) * 100
     const z = (rand() - 0.5) * 100
-    if (!clearOf(x, z)) continue
+    if (!clearOf(x, z) || (plannedPalms.size && [...plannedPalms].some(([px,pz]) => Math.hypot(x - px, z - pz) < 2.75))) continue
     treeSpots.push([x, z, 0.8 + rand() * 0.45])
   }
   for (let i = 0; i < 10; i += 1) {
@@ -1004,8 +1015,8 @@ export function createWorld(options: {
     if (!SHOW_GRANT_CAFE && (dining || approach)) { treeSpots.splice(i, 1); continue }
     if (Math.abs(x - GALLERY_CX) < 4 && Math.abs(z - (GALLERY_DOOR_AT.z - 4)) < 4) treeSpots.splice(i, 1)
   }
-  const avenue = __STUDIO_TITLE__ ? new Set(treeSpots.filter(([x,z]) => z < -7 && z > -42 && Math.abs(x) < 22)
-    .sort((a,b) => Math.abs(a[0]) - Math.abs(b[0])).slice(0,8)) : new Set<typeof treeSpots[number]>()
+  const avenue = __STUDIO_TITLE__ ? new Set([...plannedPalms, ...treeSpots.filter(p => !plannedPalms.has(p) && p[1] < -7 && p[1] > -42 && Math.abs(p[0]) < 22)
+    .sort((a,b) => Math.abs(a[0]) - Math.abs(b[0])).slice(0,5)]) : new Set<typeof treeSpots[number]>()
   if (__STUDIO_TITLE__) studioPalms(scene, [...avenue])
   const trees = createTrees(scene, treeSpots.filter(p => !avenue.has(p)), { light: window.matchMedia('(pointer: coarse)').matches, anisotropy })
   for (const [x, z, base] of treeSpots) obstacles.push({ kind: 'circle', x, z, r: 0.2 * base * 1.9 })

@@ -1,3 +1,4 @@
+import { studioTitleHorizon } from './studioStreets.ts'
 import * as THREE from 'three'
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
@@ -59,8 +60,9 @@ export function startPreview(canvas: HTMLCanvasElement, studioTitle = false): ()
   const crowd = createCrowd(scene)
   const traffic = createTraffic(scene, world.lanes, grade)
   const skyline = createSkyline(scene, grade)
+  if (studioTitle) studioTitleHorizon(scene)
   const ambient = createAmbient(scene, world.obstacles, coarse)
-  const sky = createPhysicalSky(scene)
+  const sky = createPhysicalSky(scene, studioTitle)
   // The Grind Metro runs round the city (and out to the park and the airport) in the preview too.
   const metro = studioTitle ? null : createMetro(scene, { onArrive: () => {} })
   // Clean cinematic shot: no name plates, label cards or floating markers (the game keeps them).
@@ -70,7 +72,7 @@ export function startPreview(canvas: HTMLCanvasElement, studioTitle = false): ()
   })
   hideLabels()
   let relabel = 0
-  const PHASE = studioTitle ? 0.724 : 0.69 // golden hour
+  const PHASE = studioTitle ? 0.725 : 0.69 // golden hour
   world.setDaylight(PHASE)
   sky.setPhase(PHASE)
   world.sun.castShadow = !coarse
@@ -83,7 +85,7 @@ export function startPreview(canvas: HTMLCanvasElement, studioTitle = false): ()
   world.sun.shadow.bias = -0.0004
   world.sun.shadow.normalBias = 0.04
   if (coarse) {
-    renderer.toneMappingExposure = 0.98
+    renderer.toneMappingExposure = studioTitle ? .91 : .98
     scene.environmentIntensity = 0.55
     scene.add(new THREE.HemisphereLight(0xdfe6ee, 0x6b5a48, 0.45), new THREE.AmbientLight(0xfff4e6, 0.35))
   }
@@ -94,7 +96,7 @@ export function startPreview(canvas: HTMLCanvasElement, studioTitle = false): ()
   cam.far = 120
   cam.updateProjectionMatrix()
   if (scene.fog instanceof THREE.FogExp2) {
-    scene.fog.density = studioTitle ? 0.0028 : 0.0034
+    scene.fog.density = studioTitle ? 0.00435 : 0.0034
     if (studioTitle) scene.fog.color.lerp(new THREE.Color(0xf1c796), 0.45)
   }
 
@@ -118,7 +120,7 @@ export function startPreview(canvas: HTMLCanvasElement, studioTitle = false): ()
     renderer.setSize(w, h, false)
     composer?.setSize(w, h)
     camera.aspect = w / h
-    camera.fov = camera.aspect < 0.8 ? 58 : 46 // phone portrait: pull back so more of the district fits
+    camera.fov = studioTitle ? (camera.aspect < .8 ? 53 : 43) : (camera.aspect < 0.8 ? 58 : 46) // phone portrait: pull back so more of the district fits
     camera.updateProjectionMatrix()
   }
   resize()
@@ -177,9 +179,9 @@ export function startPreview(canvas: HTMLCanvasElement, studioTitle = false): ()
   let told = false
   // A shallow golden-hour orbit of Campus, framed from the actual boulevard.
   const frameStudio = (seconds: number) => {
-    const angle = 0.28 * Math.cos(seconds * 0.085) + 0.2
-    camera.position.set(Math.sin(angle) * 50, 19, -46 + Math.cos(angle) * 47)
-    look.set(0, 5, -41)
+    const angle = -.24 - .10 * Math.cos(seconds * .085)
+    camera.position.set(Math.sin(angle) * 52, 22, -46 + Math.cos(angle) * 51)
+    look.set(-5.85, 13.2, -49)
     camera.lookAt(look)
   }
   if (studioTitle) frameStudio(0)

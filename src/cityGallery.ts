@@ -1,3 +1,4 @@
+import { studioRevolvingDoor } from './studioDoor.ts'
 import { STUDIO_BRASS, STUDIO_FRAME, STUDIO_GLASS, STUDIO_STONE, studioPortal } from './studioStreets.ts'
 // The Chain Gallery in the city (where the Chain Atlas building used to stand, south-east of the plaza): one glass hall
 // with the Chain Atlas inside it. A ring of chain blocks, one for every chain the Atlas lists, stands round the Atlas
@@ -104,6 +105,7 @@ export function buildCityGallery(scene: THREE.Scene, o: { obstacles: Obstacle[];
     add(new THREE.Mesh(merge(stone), new THREE.MeshStandardMaterial({ color: STUDIO_STONE, roughness: .79 })))
     add(new THREE.Mesh(merge(brass), new THREE.MeshStandardMaterial({ color: STUDIO_BRASS, roughness: .45, metalness: .38, emissive: 0x31240f, emissiveIntensity: .23 })))
     add(studioPortal(cx, G.z0 - .24, Math.PI, 2.13, 2.54))
+    add(studioRevolvingDoor(cx, G.z0 + .16, Math.PI, 1.23, 2.91))
   }
   const frameMesh = new THREE.Mesh(merge(frame), new THREE.MeshStandardMaterial({ color: __STUDIO_TITLE__ ? STUDIO_FRAME : 0x2b2f35, roughness: 0.35, metalness: 0.7 }))
   frameMesh.castShadow = true; add(frameMesh)

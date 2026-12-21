@@ -1,4 +1,4 @@
-import { STUDIO_STONE, STUDIO_BRASS, STUDIO_FRAME, studioPortal } from './studioStreets.ts'
+import { STUDIO_STONE, STUDIO_BRASS, STUDIO_FRAME, studioPortal, studioCampusCrown } from './studioStreets.ts'
 // City architecture kit: every civic building, shop and house is built from the same parts and merged
 // per material across the whole city (about a dozen draw calls in total, whatever the building count).
 // Facades tile in metres (one window bay per texture cell), so windows never stretch or blur with size.
@@ -612,7 +612,8 @@ export function createArchitecture(o: {
       shell(studioCivic && campusGlass ? campusGlass : F.glass, sw, sd, top + 0.1, 3.0, x, z, 1.6, 3.0)
       top += 3.1
       crown(sw, sd, top, x, z, led, 0.6)
-      rooftop(sw, sd, top, x, z, r, 'solar')
+      if (studioCampus) extra.push(studioCampusCrown(x, top + .23, z + .55))
+      else rooftop(sw, sd, top, x, z, r, 'solar')
     } else {
       crown(w, d, top, x, z, led, style === 'brick' ? 0.8 : 0.7)
       rooftop(w, d, top, x, z, r, (spec.seed ?? 0) % 3 === 0 ? 'garden' : (spec.seed ?? 0) % 3 === 1 ? 'plant' : 'solar')
