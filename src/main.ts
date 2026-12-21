@@ -2630,6 +2630,11 @@ const apiAgents = createRemoteAgents(scene)
   const arrivalDuration = mobileArrival ? MOBILE_STUDIO_ARRIVAL_MS : STUDIO_ARRIVAL_MS
   let studioSkip = false
   let studioOverlay: ReturnType<typeof arrivalOverlay> | null = null
+  const drawStudioCamera = () => {
+    const ease = 1 - (1 - studioIntroT) ** 2.1
+    arrivalCamera.getPoint(ease, camera.position)
+    camera.lookAt(arrivalAim.getPoint(ease, studioLook))
+  }
   const studioFirstStep = () => {
     if (studioArrival && needsFirstCourse()) showStudioFirstStep(() => {
       firstOpened = true
@@ -4323,11 +4328,9 @@ const apiAgents = createRemoteAgents(scene)
     if (studioIntroT < 1) {
       // Sweep across the city from above the southwest green belt, across the plaza, then
       // settle onto the collision-tested player camera. Only the camera moves.
-      const ease = 1 - (1 - studioIntroT) ** 2.1
       arrivalCamera.v3.copy(safe)
       arrivalAim.v3.copy(lookTarget)
-      arrivalCamera.getPoint(ease, camera.position)
-      camera.lookAt(arrivalAim.getPoint(ease, studioLook))
+      drawStudioCamera()
     } else camera.lookAt(lookTarget)
     // Flights: see to the horizon, and keep the sky box round the camera at 150 m up.
     // A rocket: much further still, and in space a black sky with no haze.
@@ -4549,10 +4552,15 @@ const apiAgents = createRemoteAgents(scene)
       studioOverlay?.update(studioIntroT)
     }
     elapsed += dt
-    if (revealed) tickNeeds(dt)
+    // On touch, the modal already blocks movement. The reveal frame sets a collision-tested
+    // landing target; reuse it until the modal closes instead of running traffic, pathfinding,
+    // avatar collisions and minimap/layout work on every cinematic frame.
+    const cameraOnly = mobileArrival && runningArrival && studioIntroT < 1
+    if (revealed && !cameraOnly) tickNeeds(dt)
     try {
       const tu = DEV_PERF ? performance.now() : 0
-      update(dt, Math.min(0.15, frameTime))
+      if (cameraOnly) drawStudioCamera()
+      else update(dt, Math.min(0.15, frameTime))
       if (!revealed) performance.mark('gd:first-update')
       if (!revealed && finalWarm === 'todo') {
         finalWarm = 'running'
@@ -4574,6 +4582,7 @@ const apiAgents = createRemoteAgents(scene)
       if (studioOverlay && studioIntroT === 1) {
         studioOverlay.finish()
         studioOverlay = null
+        performance.mark('gd:arrival-landed')
         input.clear()
         studioFirstStep()
         if (mobileArrivalBudget) {
@@ -4600,6 +4609,7 @@ const apiAgents = createRemoteAgents(scene)
         if (useStudioMotion) {
           studioOverlay = arrivalOverlay(() => { studioSkip = true })
           studioStart = performance.now()
+          performance.mark('gd:arrival-start')
         } else studioFirstStep()
         const matched = location.hash.match(/^#profile=([A-Za-z0-9_-]+)/)
         if (matched?.[1]) {
