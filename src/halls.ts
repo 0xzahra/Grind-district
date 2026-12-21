@@ -9,6 +9,7 @@ import type { Obstacle } from './physics.ts'
 import type { Seat } from './seating.ts'
 import { ATTENDEES, hallCrowd, standing, STUDENTS, type Cast, type CrowdSpot } from './hallCrowd.ts'
 import { talkGestures } from './gestures.ts'
+import { fitCampusHall } from './studioCampusHall.ts'
 import { deckBoard, DECK_START } from './campusDeck.ts'
 
 type Mat = THREE.Material
@@ -52,12 +53,15 @@ export function boxes(c: HallCtx, mat: Mat, list: Array<[number, number, number,
 }
 
 /** A partition wall with doorways (gaps) and a lintel over each, along x at z = `at` or along z at x = `at`. */
-function partition(c: HallCtx, along: 'x' | 'z', at: number, from: number, to: number, gaps: Array<[number, number]>): void {
+function partition(c: HallCtx, along: 'x' | 'z', at: number, from: number, to: number, gaps: Array<[number, number]>, joinery?: ReturnType<typeof fitCampusHall>): void {
   const cuts = [...gaps].sort((a, b) => a[0] - b[0])
   let cur = from
   const seg = (a: number, b: number) => {
     if (b - a < 0.05) return
-    if (along === 'x') c.box(b - a, c.H, 0.2, c.wallMat, (a + b) / 2, at)
+    if (along === 'x') {
+      const wall = c.box(b - a, c.H, 0.2, c.wallMat, (a + b) / 2, at)
+      if (joinery && b-a >= 2.4) { wall.visible=false; joinery.bay(at,a,b) } // preserve the original collider
+    }
     else c.box(0.2, c.H, b - a, c.wallMat, at, (a + b) / 2)
   }
   for (const [g0, g1] of cuts) {
@@ -225,12 +229,13 @@ function lecture(c: HallCtx, who: THREE.Group, name: string, b: { next: () => nu
 
 /** Campus: two raked lecture theatres north of the corridor; two classrooms and the library south of it. */
 export function buildCampus(c: HallCtx): Floor {
-  const wood = c.std(0x6b4e37, 0.55), dark = c.std(0x3c2c20, 0.7), tier = c.std(0x8a6a50, 0.85)
-  const chair = c.std(0x2f4a5c, 0.9), desk = c.std(0x8a6a4c, 0.6)
+  const joinery = __STUDIO_TITLE__ ? fitCampusHall(c) : undefined
+  const wood = c.std(__STUDIO_TITLE__ ? 0x73563e : 0x6b4e37, 0.55), dark = c.std(__STUDIO_TITLE__ ? 0x244a3c : 0x3c2c20, 0.7), tier = c.std(__STUDIO_TITLE__ ? 0xc4ae88 : 0x8a6a50, 0.85)
+  const chair = c.std(__STUDIO_TITLE__ ? 0x295749 : 0x2f4a5c, 0.9), desk = c.std(__STUDIO_TITLE__ ? 0xb6996f : 0x8a6a4c, 0.6)
   // Walls: corridor (z -2.3 .. 2.3) from the door on the west wall; theatres north, classrooms and library south.
-  partition(c, 'x', -2.3, -20, 20, [[-19.6, -18.0], [-0.1, 1.5], [2.5, 4.1], [18.2, 19.8]])
+  partition(c, 'x', -2.3, -20, 20, [[-19.6, -18.0], [-0.1, 1.5], [2.5, 4.1], [18.2, 19.8]], joinery)
   partition(c, 'z', 2.0, -15, -2.3, [])
-  partition(c, 'x', 2.3, -20, 20, [[-8.4, -6.8], [5.6, 7.2], [8.6, 10.6]])
+  partition(c, 'x', 2.3, -20, 20, [[-8.4, -6.8], [5.6, 7.2], [8.6, 10.6]], joinery)
   partition(c, 'z', -6.0, 2.3, 15, [])
   partition(c, 'z', 8.0, 2.3, 15, [])
   sign(c, 'Lecture Theatre A', 'x', -2.3, -18.8, 1); sign(c, 'Lecture Theatre A', 'x', -2.3, 0.7, 1)
@@ -276,6 +281,7 @@ export function buildCampus(c: HallCtx): Floor {
   // Corridor: a courses desk by the entrance.
   c.box(2.6, 1.0, 0.7, wood, -14.2, 1.6)
   c.use({ id: 'courses-desk', x: -14.2, z: 0.6, r: 1.3, title: 'Courses desk', body: 'Every course on Campus. Pick one and start.', enter: 'See courses', run: c.openLearn })
+  joinery?.finish()
   // Who is in today: students in both theatres, the classrooms and the library; a lecturer or teacher in each.
   const seatsA = A.rows.flatMap((r) => r.seats), seatsB = B.rows.flatMap((r) => r.seats)
   const { people, taken } = fill([{ spots: seatsA, share: 0.36 }, { spots: seatsB, share: 0.26 }, { spots: c1, share: 0.12 }, { spots: c2, share: 0.12 }, { spots: readers, share: 0.08 }], c.cap)

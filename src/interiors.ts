@@ -229,7 +229,7 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
     // Real finishes (surfaces.ts): oak boards, stone tiles, dark polished tile or rubber, each tinted by the
     // room's colour; polished floors mirror the room on High. Walls are plain paint over trowelled plaster.
     const FLOOR: Record<RoomId, [FloorKind, number, number]> = {
-      house: ['wood', 0xe9d6bf, 0.17], campus: ['wood', 0xf3e6d2, 0.22], conference: ['wood', 0x9c8672, 0.26], lounge: ['wood', 0x8f7862, 0.26],
+      house: ['wood', 0xe9d6bf, 0.17], campus: __STUDIO_TITLE__ ? ['stone',0xf3e5cf,0.13] : ['wood', 0xf3e6d2, 0.22], conference: ['wood', 0x9c8672, 0.26], lounge: ['wood', 0x8f7862, 0.26],
       boutique: ['stone', 0xfff6ea, 0.3], studio: ['stone', 0xcfd0d2, 0.26], mosque: ['stone', 0xf2ead8, 0], trading: __STUDIO_TITLE__ ? ['stone', 0xe2d6bb, 0.12] : ['tile', 0x23262a, 0.34], gym: ['rubber', 0x2b2d30, 0],
       mcgrind: ['tile', 0xdfe8e2, 0.22], market: ['stone', 0xd8cbb4, 0], bank: ['stone', 0xece6da, 0.3], barakah: ['wood', 0x9a7254, 0.22], wellness: ['wood', 0xd9c4a6, 0.2],
     }
@@ -251,7 +251,7 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
     const westWall = box(T, H, d, wallMat, -w / 2 - T / 2, 0)
     const trim = std(0xc9a25e, 0.45, 0.8)
     for (const z of [-d / 2 + 0.03, d / 2 - 0.03]) box(w, 0.12, 0.04, trim, 0, z, 0, false)
-    if (id !== 'house') for (let x = -w / 2 + 2; x < w / 2; x += 3) box(0.22, 0.25, d, std(__STUDIO_TITLE__ && id === 'trading' ? 0xd5c4a5 : 0x5a4636, 0.8), x, 0, H - 0.25, false)
+    if (id !== 'house') for (let x = -w / 2 + 2; x < w / 2; x += 3) box(0.22, 0.25, d, std(__STUDIO_TITLE__ && (id === 'trading' || id === 'campus') ? 0xd5c4a5 : 0x5a4636, 0.8), x, 0, H - 0.25, false)
     // A ceiling over the beams (owner's video, 3 Dec: the sky showed through the Campus hall). It faces down only,
     // so a camera that rises above the room still looks in; it casts no shadow, so the room's light is unchanged.
     if (id !== 'house') {
@@ -1013,7 +1013,7 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
         at(new THREE.Mesh(propGeo.canvas, art[(i + Math.round(s.w)) % art.length]!), x, 1.9, -s.d / 2 + 0.115)
       }
       // The house has cutaway walls and no ceiling, so nothing can hang there: pendants only in roofed rooms.
-      if (id === 'house') continue
+      if (id === 'house' || (__STUDIO_TITLE__ && id === 'campus')) continue
       // Pendants over the main floor. In the smaller rooms they hang a
       // quarter of the room off the door's line: on it, the first one filled the camera's view as you walked in.
       const pz = (DOOR_Z[id] ?? 0) - (HALL.has(id) ? 0 : s.d * 0.25)

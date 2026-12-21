@@ -233,8 +233,19 @@ export function createEstate(scene: THREE.Scene, o: { graphics: Graphics; obstac
 
   // --- Campus quad: classic stone portico on the hall, arcades to the wings, clock tower, lawns.
   for (let x = -7; x <= 7; x += 2) if (Math.abs(x) > 2) { cyl(M.stone, 0.28, 4.6, x, 0, -41.9, 12); o.obstacles.push({ kind: 'circle', x, z: -41.9, r: 0.3 }) }
-  box(M.stone, 15.6, 0.6, 1.2, 0, 4.6, -41.9)
-  put(M.stone, new THREE.CylinderGeometry(0.01, 8.2, 1.4, 3, 1).rotateY(Math.PI / 6).scale(1, 1, 0.12), 0, 5.9, -41.9)
+  if (__STUDIO_TITLE__) {
+    // Side loggias sit on the same six columns. Leave the middle bay completely open:
+    // the traditional full-width pediment blocked the academy's arch and name on approach.
+    for (const s of [-1,1]) {
+      const x=s*5.15
+      box(M.timber,5.45,.10,1.44,x,4.60,-41.89)
+      box(M.stone,5.54,.19,1.54,x,4.70,-41.89)
+      box(M.brass,5.51,.038,.05,x,4.73,-41.11)
+    }
+  } else {
+    box(M.stone, 15.6, 0.6, 1.2, 0, 4.6, -41.9)
+    put(M.stone, new THREE.CylinderGeometry(0.01, 8.2, 1.4, 3, 1).rotateY(Math.PI / 6).scale(1, 1, 0.12), 0, 5.9, -41.9)
+  }
   for (const s of [-1, 1]) {
     for (let i = 0; i < 3; i++) { const x = s * (8.6 + i * 1.4); cyl(M.stone, 0.22, 3, x, 0, -49.6, 10) }
     box(M.stone, 4.2, 0.7, 1.4, s * 10, 3, -49.6)

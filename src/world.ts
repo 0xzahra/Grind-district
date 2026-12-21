@@ -1,5 +1,6 @@
 import { carbonDeskExhibit } from './carbonClimate.ts'
 import { paintStudioPavers, studioPalms } from './studioStreets.ts'
+import { addStudioLandscaping, paintStudioCampusArrival, paintStudioWalk, studioBedFits, type StudioBed } from './studioLandscaping.ts'
 import { mentorIcon } from './mentorAppearance.ts'
 import { buildMemeGallery, MEME_GALLERY_FOOT } from './memeGalleryWorld.ts'
 import { ESTATE_ZONES } from './estate.ts'
@@ -812,7 +813,11 @@ export function createWorld(options: {
       g.fillStyle = '#8f887c'
       for (const path of paths) fillRect({ ...path, hx: path.hx + 0.14, hz: path.hz + 0.14 })
       g.fillStyle = '#b9b2a6'
-      for (const path of paths) fillRect(path)
+      for (const path of paths) {
+        if (__STUDIO_TITLE__) {
+          paintStudioWalk(g, mid + (path.x-path.hx)*scale, mid + (path.z-path.hz)*scale, path.hx*2*scale, path.hz*2*scale, scale)
+        } else fillRect(path)
+      }
       g.fillStyle = ASPHALT
       for (const road of roads) fillRect(road)
       // Rounded inside corners on the side road so the asphalt matches the driven curve.
@@ -899,6 +904,7 @@ export function createWorld(options: {
       g.lineWidth = 3
       g.beginPath(); g.arc(mid, mid, 4.2 * scale, 0, Math.PI * 2); g.stroke()
       g.beginPath(); g.arc(mid, mid, 9.5 * scale, 0, Math.PI * 2); g.stroke()
+      if (__STUDIO_TITLE__) paintStudioCampusArrival(g,mid,scale)
       groundMap.needsUpdate = true
     }
   }
@@ -1039,6 +1045,24 @@ export function createWorld(options: {
   const trees = createTrees(scene, treeSpots.filter(p => !avenue.has(p)), { light: window.matchMedia('(pointer: coarse)').matches, anisotropy })
   for (const [x, z, base] of treeSpots) obstacles.push({ kind: 'circle', x, z, r: 0.2 * base * 1.9 })
 
+  const beds: StudioBed[] = []
+  if (__STUDIO_TITLE__) {
+    // Frame the plaza from the real guest spawn, then run a palm allée up to Campus.
+    // No fixtures sit in the central sightline or gate. Only accepted geometry gets a collider.
+    const candidates: StudioBed[] = [
+      { x:-2.15,z:5.35,hx:.60,hz:.70 }, { x:2.15,z:5.35,hx:.60,hz:.70 },
+      { x:-7.95,z:-4.1,hx:.97,hz:1.74 }, { x:7.95,z:-4.1,hx:.97,hz:1.74 },
+      ...treeSpots.filter(p => plannedPalms.has(p)).map(([x,z])=>({x,z,hx:1.05,hz:1.53,palm:true})),
+    ]
+    for (const b of candidates) {
+      // Staggered lamp posts stay exactly where they were, well inside the planter's road-side clearance.
+      if (!studioBedFits(b,paths,[...obstacles,...reserved],hotspots)) continue
+      beds.push(b)
+      obstacles.push({kind:'box',x:b.x,z:b.z,hx:b.hx,hz:b.hz})
+    }
+    addStudioLandscaping(scene,beds)
+  }
+
   // Baked contact shading: a soft dark halo on the ground round every building and under every tree. Phones
   // run without shadow maps, so this is what seats the city on its ground there; with real shadows it reads
   // as ambient occlusion. Painted once into the ground map (no per-frame cost).
@@ -1058,6 +1082,13 @@ export function createWorld(options: {
       for (const [x, z, base] of treeSpots) {
         g.shadowBlur = base * 1.3 * scale
         g.beginPath(); g.arc(mid + x * scale - FAR, mid + z * scale, base * 1.25 * scale, 0, Math.PI * 2); g.fill()
+      }
+      g.shadowColor = 'rgba(32, 30, 19, 0.57)'
+      g.shadowBlur = .34 * scale
+      for (const b of beds) {
+        g.beginPath()
+        g.roundRect(mid + (b.x-b.hx)*scale - FAR, mid + (b.z-b.hz)*scale, b.hx*2*scale, b.hz*2*scale, .23*scale)
+        g.fill()
       }
       g.shadowColor = 'rgba(20, 16, 10, 0.5)'
       g.shadowBlur = 0.9 * scale

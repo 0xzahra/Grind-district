@@ -231,6 +231,31 @@ function paintPodium(seed: number) {
     g.lineWidth = 5; g.strokeStyle = '#2e2a26'; g.strokeRect(gx, gy, gw, gh)
     g.fillStyle = 'rgba(255,255,255,0.08)'
     g.beginPath(); g.moveTo(gx, gy + gh * 0.6); g.lineTo(gx + gw * 0.5, gy); g.lineTo(gx + gw * 0.72, gy); g.lineTo(gx, gy + gh); g.fill()
+    if (__STUDIO_TITLE__) {
+      // Keep the same three maps and bay registration. A deep window reveal and the
+      // warm interior at its foot read at walking height without transparent layers.
+      g.fillStyle = '#e4d8c2'; g.fillRect(0, 0, W, gy-7)
+      g.fillStyle = '#d4c5ad'; g.fillRect(0,gy-7,gx-5,H-gy); g.fillRect(gx+gw+5,gy-7,W-gx-gw-5,H-gy)
+      g.fillStyle = '#766b59'; g.fillRect(0,H-34,W,5)
+      g.save(); g.beginPath(); g.rect(gx,gy,gw,gh); g.clip()
+      const view = g.createLinearGradient(0,gy,0,gy+gh)
+      view.addColorStop(0,'#b1c6b4'); view.addColorStop(.32,'#788f7f')
+      view.addColorStop(.71,'#355848'); view.addColorStop(1,'#263e32')
+      g.fillStyle = view; g.fillRect(gx,gy,gw,gh)
+      g.fillStyle = '#527161'; g.beginPath(); g.moveTo(gx+14,gy+gh); g.lineTo(gx+42,gy+gh*.57)
+      g.lineTo(gx+gw-26,gy+gh*.57); g.lineTo(gx+gw-12,gy+gh); g.fill()
+      // One softly lit ceiling pendant and a low timber display console behind the glass.
+      g.fillStyle='#45564a'; g.fillRect(gx+gw*.69,gy+30,1.5,44)
+      g.fillStyle='#efd5a7'; g.beginPath(); g.ellipse(gx+gw*.69,gy+76,11,5,0,0,2*Math.PI); g.fill()
+      g.fillStyle='#79694a'; g.fillRect(gx+gw*.14,gy+gh*.72,gw*.7,gh*.095)
+      g.fillStyle='#c9b18a'; g.fillRect(gx+gw*.12,gy+gh*.71,gw*.74,4)
+      g.fillStyle='#33463d'; for (const off of [.2,.74]) g.fillRect(gx+gw*off,gy+gh*.82,3,gh*.1)
+      g.fillStyle='rgba(246,244,222,0.13)'; g.beginPath(); g.moveTo(gx,gy+gh*.18)
+      g.lineTo(gx+gw*.72,gy); g.lineTo(gx+gw,gy); g.lineTo(gx+gw,gy+gh*.1); g.lineTo(gx,gy+gh*.45); g.fill()
+      g.fillStyle='#294c3f'; g.fillRect(gx,gy+46,gw,5); g.fillRect(gx+gw/2-2,gy,4,gh)
+      g.strokeStyle='#9f966e'; g.lineWidth=3; g.strokeRect(gx+2,gy+2,gw-4,gh-4)
+      g.restore()
+    }
     g.fillStyle = 'rgba(0,0,0,0.12)' // fascia shadow line
     g.fillRect(0, 96, W, 6)
   })
@@ -347,7 +372,10 @@ export function createArchitecture(o: {
   const podiumStudio = new THREE.MeshStandardMaterial({ color: STUDIO_FRAME, roughness: .37, metalness: .25, emissive: 0x081d17, emissiveIntensity: .22 })
   const campusGlass = __STUDIO_TITLE__ ? F.glass.clone() : null
   if (campusGlass) {
-    campusGlass.color.setHex(0x76b49a)
+    // Low graphics can have little reflected sky. A reduced metallic fraction leaves
+    // an emerald diffuse read on mobile instead of near-black glass.
+    campusGlass.color.setHex(0xb0d8c4)
+    campusGlass.metalness = .53
     campusGlass.envMapIntensity = 1.05
     nightMats.push({ m: campusGlass, day: 0.10, night: 0.72 })
   }
@@ -477,6 +505,88 @@ export function createArchitecture(o: {
     push(bronze, at(new THREE.BoxGeometry(dw + 1.2, 0.08, 1.35), 0, dh + 0.32, 0.68))
     push(ledWarm, at(new THREE.BoxGeometry(dw + 1.0, 0.02, 0.04), 0, dh + 0.27, 1.34))
   }
+  /** Paired bow windows: curved limestone eaves turn the corners and return along the side
+   * walls. The original central bay (and its sign and working doorway) remains uncovered.
+   * Like the older structures, every piece enters the city-wide material batch. */
+  const promenadeWings = (spec: BuildingSpec, floor0: number, storeys: number, glass: THREE.Material) => {
+    const at = doorFrame(spec)
+    const alongX = spec.door === 'pz' || spec.door === 'nz'
+    const width = alongX ? spec.w : spec.d, depth = alongX ? spec.d : spec.w
+    const half = width / 2, campus = spec.title === 'Campus'
+    const gap = campus ? 2.99 : Math.min(1.23,half*.35)
+    // The circular cheek is outside both planes of the old square shell. Its soffit
+    // is above the doorway, so the visible footprint never cuts into a walking path.
+    const radius = Math.min(1.28, .24*half), front = .65
+    const xc = half + front - radius, zc = front - radius
+    const lineLength = xc - gap, sideLength = Math.min(3.8,depth*.39)
+    const arcLength = radius*Math.PI/2, length = lineLength + arcLength + sideLength
+    const point = (along: number, off: number) => {
+      if (along <= lineLength) return [gap+along, front+off, 0] as const
+      if (along >= lineLength+arcLength) return [xc+radius+off,zc-(along-lineLength-arcLength),Math.PI/2] as const
+      const a = (along-lineLength)/radius
+      return [xc + Math.sin(a)*(radius+off), zc + Math.cos(a)*(radius+off), a] as const
+    }
+    const steps = [0, lineLength, ...Array.from({length:8},(_,i)=>lineLength+arcLength*(i+1)/8), length]
+    for (const side of [-1,1]) {
+      // Build oriented strips (front/top/underside), no hidden back faces or overlapping
+      // box corners. UV follows distance around the bend, not the world X coordinate.
+      const strip = (mat: THREE.Material, y1:number, y2:number, in1:number, in2:number, reverse=false) => {
+        const pos:number[] = [], uv:number[] = []
+        for(let i=1;i<steps.length;i++) {
+          const lo=steps[i-1]!, hi=steps[i]!, a=point(lo,in1), b=point(hi,in1), c=point(hi,in2), e=point(lo,in2)
+          const quad=[[side*a[0],y1,a[1],lo/6.4,0],[side*b[0],y1,b[1],hi/6.4,0],
+            [side*c[0],y2,c[1],hi/6.4,.25],[side*e[0],y2,e[1],lo/6.4,.25]]
+          for(const n of ((side === -1) !== reverse ? [0,2,1,0,3,2] : [0,1,2,0,2,3])) {
+            const v=quad[n]!; pos.push(v[0]!,v[1]!,v[2]!); uv.push(v[3]!,v[4]!)
+          }
+        }
+        const geo = new THREE.BufferGeometry()
+        geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3))
+        geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); geo.computeVertexNormals()
+        push(mat,at(geo,0,0,0))
+      }
+      const slab = (y:number, top:boolean) => {
+        const out = top ? .42 : .29, h = top ? .38 : .28
+        strip(stoneStudio,y,y+h,out,out)
+        strip(stoneStudio,y+h,y+h,out,-.68)
+        strip(podiumStudio,y,y,-.68,out)
+        // Dark shadow reveal and fine champagne bead beneath the projecting shelf.
+        strip(podiumStudio,y-.095,y,.19,.19)
+        strip(brassStudio,y+.045,y+.08,out+.003,out+.003)
+        for(const s of [0,length]){
+          const [xx,zz,angle]=point(s,(out-.68)/2)
+          push(stoneStudio,at(new THREE.BoxGeometry(.045,h,out+.68).rotateY(side*angle),side*xx,y+h/2,zz))
+        }
+      }
+      for(let j=0;j<storeys;j++){
+        const base=floor0+j*FLOOR
+        slab(base,false)
+        strip(glass,base+.27,base+FLOOR-.08,0,0)
+        const bays=Math.max(3,Math.round(length/1.45))
+        for(let i=0;i<=bays;i++){
+          const [xx,zz,angle]=point(length*i/bays,.047)
+          push(podiumStudio,at(new THREE.BoxGeometry(.085,FLOOR-.30,.14).rotateY(side*angle),side*xx,base+FLOOR/2+.11,zz))
+        }
+      }
+      slab(floor0+storeys*FLOOR,true)
+    }
+  }
+  /** Independent paired shop awnings leave the center portal and existing lettering clear. */
+  const storefrontShades = (spec: BuildingSpec, podH:number) => {
+    const at=doorFrame(spec)
+    const width=spec.door==='pz'||spec.door==='nz'?spec.w:spec.d, half=width/2
+    const near = Math.min(2,half*.56), end=half-.18, wing=end-near
+    if (wing<.85) return
+    const hi=podH-.56
+    for(const side of [-1,1]){
+      const cx=side*(near+wing/2)
+      push(podiumStudio,at(new THREE.BoxGeometry(wing,.11,.96).rotateX(.16),cx,hi,.48))
+      push(brassStudio,at(new THREE.BoxGeometry(wing,.045,.043),cx,hi-.12,.946))
+      for(const f of [-.38,.38]){
+        push(brassStudio,at(new THREE.CylinderGeometry(.021,.021,.86,5).rotateX(-.91),cx+f*wing,hi+.21,.37))
+      }
+    }
+  }
   const sign = (spec: BuildingSpec, y: number, maxW: number, out = 0.06) => {
     if (spec.sign === false) return null
     const { c, aspect } = signCanvas(spec.title, __STUDIO_TITLE__)
@@ -559,6 +669,11 @@ export function createArchitecture(o: {
     const studioCivic = __STUDIO_TITLE__ && (studioCampus || style === 'civic' || ['Conference', 'Trade', 'Mempool', 'Supper Club'].includes(spec.title))
     const facade = campusGlass && studioCivic && (studioCampus || style === 'glass') ? campusGlass : spec.facade ? F[spec.facade] : style === 'glass' ? F.glass : style === 'brick' ? F.brick : style === 'arch' ? F.arch : F.stone
     const bodyH = floors * FLOOR
+    if (__STUDIO_TITLE__) {
+      if (campusGlass && (studioCampus || ['Conference','Trade','Supper Club','Terminal café'].includes(spec.title)))
+        promenadeWings(spec,podH+.25,floors,campusGlass)
+      if (!['Grind Market','The Velvet Room'].includes(spec.title)) storefrontShades(spec,podH)
+    }
     podiumShell(w, d, podH, x, z)
     stoneBox(w + 0.36, 0.3, d + 0.36, x, podH - 0.05, z) // cornice over the shopfronts
     const bay = style === 'glass' ? 1.6 : 2.2
@@ -589,8 +704,10 @@ export function createArchitecture(o: {
         const portal = studioPortal(x, z + d / 2 + .29, 0, 1.9, 3.33, .18)
         extra.push(portal)
         push(stoneStudio, at(new THREE.BoxGeometry(5.32, .23, .48), 0, 5.83, .31))
-        const name = sign(spec, 6.52, 4.78, .38)
-        if (name) extra.push(name)
+        // The first-lesson beacon is centered on the door. Letter the east wing where
+        // a new visitor can actually read CAMPUS beside that beam, not through it.
+        const name = sign(spec, 7.75, 4.50, 1.04)
+        if (name) { name.position.x += w * .305; extra.push(name) }
       }
     }
     if (style !== 'glass') corners(w, d, podH + 0.25, bodyH, x, z, style === 'brick' ? o.stone : o.stone, 0.36)
