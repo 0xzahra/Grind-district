@@ -6,6 +6,7 @@ import './style.css'
 try { if (localStorage.getItem('gd.ui') === 'light') document.documentElement.dataset.ui = 'light' } catch { /* private mode: dark */ }
 import './glass.css'
 import './cityUI.css'
+import './studioProximity.css'
 // The game's typeface: the system face on Apple devices (San Francisco), and Inter, the open typeface drawn to
 // the same model, everywhere else. Bundled, so Android and Windows see the same clean letters.
 import '@fontsource-variable/inter/index.css'

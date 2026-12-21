@@ -284,9 +284,11 @@ export function buildMall(A: Arch, X: TravelCtx): void {
     const limestone = std(0xefe2c8, 0.64), brass = std(0xd4b475, 0.34, 0.52)
     const emerald = std(0x0a2c21, 0.61), displayGlow = std(0xf8e1aa, 0.7, 0, { emissive: 0xf8d99f, emissiveIntensity: 0.9 })
     const frontGlass = std(0x6aa892, 0.23, 0.04, { opacity: 0.19, transparent: true, depthWrite: false })
-    for (const z of [-33.53, -27.47]) cube(atelier, 0.52, 3.75, 0.40, limestone, 116.2, 1.875, z, false)
-    cube(atelier, 0.54, 0.42, 6.54, limestone, 116.2, 3.88, -30.5, false)
-    cube(atelier, 0.05, 0.06, 6.20, brass, 115.92, 3.64, -30.5, false)
+    // Keep the decorative lintel tight behind the existing sign. The deeper, lower Studio
+    // header sat level with the third-person camera as it passed the jamb and masked the sample wall.
+    for (const z of [-33.53, -27.47]) cube(atelier, 0.52, 4.49, 0.40, limestone, 116.2, 2.245, z, false)
+    cube(atelier, 0.30, 0.18, 6.54, limestone, 116.2, 4.54, -30.5, false)
+    cube(atelier, 0.05, 0.035, 6.20, brass, 116.035, 4.452, -30.5, false)
     for (const [i,z] of [-32.28, -28.72].entries()) {
       cube(atelier, 1.55, 0.34, 1.70, limestone, 117.10, 0.17, z, false)
       cube(atelier, 0.09, 2.55, 1.72, frontGlass, 116.15, 1.67, z, false)

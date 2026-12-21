@@ -1,6 +1,9 @@
+import { t } from './i18n.ts'
 import './studioHud.css'
 
 const POSITION = 'gd.studio.joystick'
+const KEY = 44
+const HALF_KEY = KEY / 2
 type Point = { x: number; y: number }
 type Routes = {
   campus: () => void
@@ -67,44 +70,77 @@ export function mountStudioHud(stick: HTMLElement, routes: Routes) {
   const bounds = () => {
     const w = stick.offsetWidth, h = stick.offsetHeight
     const topEdge = top.getBoundingClientRect().bottom
-    const dockEdge = dock.getBoundingClientRect().top
+    const deck = dock.getBoundingClientRect()
+    const minTop = Math.min(topEdge + 100, deck.top - h - 20)
     return {
-      l: 12, r: Math.max(12, innerWidth - w - 12), w, h,
-      t: Math.max(12, topEdge + 100), b: Math.max(topEdge + 100, dockEdge - h - 20),
+      l: deck.left, r: Math.max(deck.left, deck.right - w), w, h,
+      t: Math.max(topEdge + 8, minTop), b: Math.max(topEdge + 8, deck.top - h - 20),
     }
   }
-  // Keep the five existing controls and fit one arc, not five independent offsets.
+  // Layout B: Menu and Gallery above Move, then Camera, Mentor and Metas down its left.
+  // These are the original buttons, not copies, so focus and all existing routes stay put.
   const shortcuts = ['#rail-toggle', '#shot', '#cam-toggle', '#ask-zahra', '#city-metas']
     .map(selector => document.querySelector<HTMLElement>(selector))
+  for (const [index, label] of ['Menu', 'Gallery', 'Camera'].entries()) {
+    const caption = document.createElement('span')
+    caption.className = 'studio-shortcut-caption'
+    caption.setAttribute('aria-hidden', 'true')
+    caption.textContent = t(label)
+    shortcuts[index]?.append(caption)
+  }
+  const camPanel = document.getElementById('cam-panel')
   const layoutShortcuts = (x: number, y: number, w: number, h: number, blockers: DOMRect[]) => {
     const cx = x + w / 2, cy = y + h / 2
-    const left = 7, right = innerWidth - 7
+    const deck = dock.getBoundingClientRect()
+    const left = deck.left, right = deck.right
     const topEdge = top.getBoundingClientRect().bottom + 8
-    const bottomEdge = dock.getBoundingClientRect().top - 6
-    const preferredSide = cx >= innerWidth / 2 ? 1 : -1
-    const placements = []
-    for (const side of [preferredSide, -preferredSide]) {
-      for (const rotate of [0, -8, 8, -16, 16, -24, 24, -32, 32, -44, 44, -56, 56, -72, 72, -90, 90, -115, 115, 180]) {
-        const radius = Math.max(w, h) / 2 + 35
+    const bottomEdge = deck.top - 4
+    const fits = (slots: Point[]) => slots.every(({ x, y }) =>
+      x - HALF_KEY >= left && x + HALF_KEY <= right &&
+      y - HALF_KEY >= topEdge && y + HALF_KEY <= bottomEdge)
+    const isClear = (slots: Point[]) => slots.every(({ x, y }) => blockers.every(b =>
+      x + HALF_KEY + 4 <= b.left || x - HALF_KEY - 4 >= b.right ||
+      y + HALF_KEY + 4 <= b.top || y - HALF_KEY - 4 >= b.bottom))
+    const placements: Point[][] = []
+    // Equal angles and a shared radius keep every tap target equally far from its neighbours.
+    // Mirror only when a saved/custom joystick position leaves no room on the left.
+    for (const side of [1, -1]) {
+      for (const rotate of [0, -3, 3, -6, 6, -9, 9, -12, 12]) {
+        const radius = Math.max(w, h) / 2 + 44
         const slots = shortcuts.map((_, i) => {
-          const angle = (296 - i * 33 + rotate) * Math.PI / 180
+          const angle = (-77 - i * 30.5 + rotate) * Math.PI / 180
           return { x: cx + side * Math.cos(angle) * radius, y: cy + Math.sin(angle) * radius }
         })
-        if (slots.some(({ x, y }, i) =>
-          x - 24 < left || x + 24 > right || y - 24 < topEdge || y + (i === 3 ? 32 : 24) > bottomEdge)) continue
-        const collision = slots.some(({ x, y }, i) => blockers.some(b =>
-          x + 26 > b.left && x - 26 < b.right && y + (i === 3 ? 34 : 26) > b.top && y - 26 < b.bottom))
-        placements.push({ slots, collision, cost: Math.abs(rotate) + (side === preferredSide ? 0 : 12) })
+        if (fits(slots)) placements.push(slots)
       }
     }
-    const layout = placements.sort((a, b) => Number(a.collision) - Number(b.collision) || a.cost - b.cost)[0]
+    // A short landscape viewport may not fit a tall arc. Keep a single row above
+    // Move, or beside it on the left, rather than wrap buttons underneath it.
+    const step = KEY + 5, rowWidth = KEY + (shortcuts.length - 1) * step
+    const above = clamp(cx + HALF_KEY - rowWidth, left, right - rowWidth)
+    const beside = Math.min(x - rowWidth - 9, right - rowWidth)
+    const row = (leftEdge: number, centerY: number) => shortcuts.map((_, i) =>
+      ({ x: leftEdge + HALF_KEY + step * (shortcuts.length - i - 1), y: centerY }))
+    const compact = [
+      row(above, Math.min(y - HALF_KEY - 8, bottomEdge - HALF_KEY)),
+      row(beside, clamp(cy, topEdge + HALF_KEY, bottomEdge - HALF_KEY)),
+    ].filter(fits)
+    const layout = placements.find(isClear) ?? compact.find(isClear) ?? placements[0] ?? compact[0]
     document.body.classList.toggle('studio-shortcuts-attached', !!layout)
     if (!layout) return
     for (const [index, button] of shortcuts.entries()) {
-      const { x, y } = layout.slots[index]
-      button?.style.setProperty('--studio-shortcut-x', `${Math.round(x - 22)}px`)
-      button?.style.setProperty('--studio-shortcut-y', `${Math.round(y - 22)}px`)
+      const { x, y } = layout[index]!
+      button?.style.setProperty('--studio-shortcut-x', `${Math.round(x - HALF_KEY)}px`)
+      button?.style.setProperty('--studio-shortcut-y', `${Math.round(y - HALF_KEY)}px`)
     }
+    // Camera options open above the Camera key even after Move has been dragged.
+    const camera = layout[2]!
+    const panelWidth = Math.min(265, right - left)
+    const panelBottom = camera.y - HALF_KEY - 8
+    camPanel?.style.setProperty('--studio-cam-x', `${Math.round(clamp(camera.x - panelWidth / 2, left, right - panelWidth))}px`)
+    camPanel?.style.setProperty('--studio-cam-bottom', `${Math.round(innerHeight - panelBottom)}px`)
+    camPanel?.style.setProperty('--studio-cam-width', `${panelWidth}px`)
+    camPanel?.style.setProperty('--studio-cam-max', `${Math.max(KEY, Math.round(panelBottom - topEdge))}px`)
   }
   const apply = () => {
     if (!stick.offsetWidth || !dock.offsetHeight) return
@@ -112,7 +148,7 @@ export function mountStudioHud(stick: HTMLElement, routes: Routes) {
     const original = stick.getBoundingClientRect()
     const x = point ? l + clamp(point.x, 0, 1) * (r - l) : original.left
     let y = point ? t + clamp(point.y, 0, 1) * (b - t) : original.top
-    const blockers = [...document.querySelectorAll('#online-chip,#act,.studio-first-step,#dock')]
+    const blockers = [...document.querySelectorAll('#online-chip,#act,.studio-first-step,#dock,#studio-proximity')]
       .map(node => node.getBoundingClientRect())
       .filter(box => box.width && box.height)
     if (point) {
@@ -171,7 +207,12 @@ export function mountStudioHud(stick: HTMLElement, routes: Routes) {
     try { localStorage.removeItem(POSITION) } catch { /* only in this view */ }
   })
   window.addEventListener('resize', apply, { passive: true })
-  new ResizeObserver(apply).observe(dock)
+  window.visualViewport?.addEventListener('resize', apply, { passive: true })
+  const resize = new ResizeObserver(apply)
+  resize.observe(dock)
+  resize.observe(top)
+  const proximity = document.getElementById('studio-proximity')
+  if (proximity) resize.observe(proximity)
   requestAnimationFrame(apply)
   return {
     readout: (balance: string, tier: string) => {

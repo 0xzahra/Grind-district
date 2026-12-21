@@ -3559,6 +3559,7 @@ const apiAgents = createRemoteAgents(scene)
         clearTimeout(captionTimer)
         caption.hidden = true
         act.hidden = false
+        if (__STUDIO_TITLE__) act.removeAttribute('aria-describedby')
         act.textContent = 'Stand'
       }
       return
@@ -3575,15 +3576,22 @@ const apiAgents = createRemoteAgents(scene)
     if (!next) {
       caption.hidden = true
       act.hidden = true
+      if (__STUDIO_TITLE__) act.removeAttribute('aria-describedby')
       return
     }
     captionTitle.textContent = next.title
     captionBody.textContent = next.body
     caption.classList.toggle('door-caption', next.id === 'mcgrind')
     caption.hidden = false
-    captionTimer = window.setTimeout(() => { caption.hidden = true }, 4000)
     // A walk-in venue can have a room without a separate panel action (McGrind).
     act.hidden = !(next.action || next.use || next.exit || (!interiors.inside && interiors.roomFor(next.id)))
+    // In Studio the description and action fade together; retain the original timer for scenery captions.
+    if (!__STUDIO_TITLE__ || act.hidden) captionTimer = window.setTimeout(() => { caption.hidden = true }, 4000)
+    if (__STUDIO_TITLE__) {
+      caption.tabIndex = act.hidden ? -1 : 0
+      if (act.hidden) act.removeAttribute('aria-describedby')
+      else act.setAttribute('aria-describedby', 'cap-title cap-body')
+    }
     act.textContent = next.enter ?? 'Enter'
   }
 

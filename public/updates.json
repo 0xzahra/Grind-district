@@ -1564,6 +1564,12 @@
       "title": "A planning corner on the Trading Floor",
       "body": "Look for the glazed alcove with a stone writing surface and a reminder to check risk, size and review. The usual trading desks and practice tools are still there.",
       "push": false
+    },
+    {
+      "id": "u1221-studio-touch-controls-and-prompts",
+      "title": "A clearer view on phones",
+      "body": "Five shortcuts sit above and to the left of the movable joystick. Nearby action cards take up less space, and the Atelier doorway no longer blocks your view of the sample wall.",
+      "push": false
     }
   ]
 }
