@@ -135,7 +135,7 @@ export function renderTopup(root: HTMLElement, onCredited: () => void, opts: { d
   }).catch(() => { /* the server still refuses when it is not configured */ })
   const fine = el('p', 'Pays the Grind District treasury on Base automatically. In-game $ is a game balance, not withdrawable. No address or hash to copy.', 'cc-muted')
   const baseBox = el('div', '', 'topup-base')
-  baseBox.append(step('Pick a coin'), coinRow, amtLabel, presets, customWrap, table, step('Pay'), pay, payGame, hint('Pay in your wallet. We credit you the moment it lands.'), status, howItWorks(fine))
+  baseBox.append(step('Pick a coin'), coinRow, amtLabel, presets, customWrap, table, step('Pay'), pay, payGame, hint(__STUDIO_TITLE__ ? 'Credits arrive after payment is confirmed. Play money cannot be withdrawn. Your payment wallet may charge a separate network fee.' : 'Pay in your wallet. We credit you the moment it lands.'), status, howItWorks(fine))
   box.append(chainStep, tabs, baseBox)
   root.append(box)
   // NEAR mainnet panel: built only when the NEAR receiver is configured at build time.
@@ -179,12 +179,12 @@ export function renderTopup(root: HTMLElement, onCredited: () => void, opts: { d
     if (ex) {
       const b = breakdown(ex)
       table.append(
-        el('dt', asset === 'USDC' ? `$${dollars.toFixed(2).replace(/\.00$/, '')}` : `${(milliEth / 1000).toFixed(3)} ETH`),
-        el('dd', usd(ex)),
+        el('dt', __STUDIO_TITLE__ ? 'You pay' : asset === 'USDC' ? `$${dollars.toFixed(2).replace(/\.00$/, '')}` : `${(milliEth / 1000).toFixed(3)} ETH`),
+        el('dd', __STUDIO_TITLE__ ? asset === 'USDC' ? `${dollars.toFixed(2)} USDC` : `${(milliEth / 1000).toFixed(3)} ETH (≈ ${usd(ex)})` : usd(ex)),
         el('dt', '2% fee'),
-        el('dd', usd(b.fee)),
-        el('dt', 'You receive', 'topup-get'),
-        el('dd', usd(b.credit), 'topup-get'),
+        el('dd', `${__STUDIO_TITLE__ && asset === 'ETH' ? '≈ ' : ''}${usd(b.fee)}`),
+        el('dt', __STUDIO_TITLE__ ? 'Added to your in-game balance' : 'You receive', 'topup-get'),
+        el('dd', `${__STUDIO_TITLE__ && asset === 'ETH' ? '≈ ' : ''}${usd(b.credit)}`, 'topup-get'),
       )
     } else if (asset === 'ETH') {
       table.append(el('dt', 'ETH price'), el('dd', 'Loading…'))

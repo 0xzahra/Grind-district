@@ -82,7 +82,7 @@ export function renderNearTopup(root: HTMLElement, onCredited: () => void, opts:
     if (price) {
       const ex = nearUsdMicro(near, price)
       const b = breakdown(ex)
-      table.append(el('dt', `${near} NEAR`), el('dd', `≈ ${usd(ex)}`), el('dt', '2% fee'), el('dd', usd(b.fee)), el('dt', 'You receive', 'topup-get'), el('dd', `≈ ${usd(b.credit)}`, 'topup-get'))
+      table.append(el('dt', `${near} NEAR`), el('dd', `≈ ${usd(ex)}`), el('dt', '2% fee'), el('dd', usd(b.fee)), el('dt', __STUDIO_TITLE__ ? 'Added to your in-game balance' : 'You receive', 'topup-get'), el('dd', `≈ ${usd(b.credit)}`, 'topup-get'))
     } else table.append(el('dt', 'NEAR price'), el('dd', 'Loading…'))
     pay.disabled = busy || !!opts.demo
     pay.textContent = busy ? 'Working…' : 'Pay with NEAR wallet'

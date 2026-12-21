@@ -109,7 +109,7 @@ export function renderRailTopup(root: HTMLElement, rail: Rail, onCredited: () =>
     const a = assets().find((x) => x.id === coin)
     refund.placeholder = a ? `Your ${a.label.split(' · ')[1]} address (refunds go here)` : 'Your address (refunds go here)'
     const b = breakdown(BigInt(dollars) * 1_000_000n)
-    table.replaceChildren(el('dt', 'You pay'), el('dd', `$${dollars}.00 in ${rail === 'solana' ? solAsset : a?.label.split(' · ')[0] ?? 'crypto'}`), el('dt', '2% fee'), el('dd', usd(b.fee)), el('dt', 'You receive', 'topup-get'), el('dd', usd(b.credit), 'topup-get'))
+    table.replaceChildren(el('dt', 'You pay'), el('dd', `$${dollars}.00 in ${rail === 'solana' ? solAsset : a?.label.split(' · ')[0] ?? 'crypto'}`), el('dt', '2% fee'), el('dd', usd(b.fee)), el('dt', __STUDIO_TITLE__ ? 'Added to your in-game balance' : 'You receive', 'topup-get'), el('dd', usd(b.credit), 'topup-get'))
     const live = rail === 'solana' ? !!cfg?.solana : !!cfg?.intents
     go.disabled = busy || !live || (rail === 'intents' && !coin)
     go.textContent = !live ? 'Not switched on yet' : waiting ? 'Waiting for payment…' : busy ? 'Working…' : rail === 'solana' ? 'Pay with Solana wallet' : 'Get deposit address'

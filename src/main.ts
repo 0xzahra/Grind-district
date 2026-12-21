@@ -1666,9 +1666,9 @@ const apiAgents = createRemoteAgents(scene)
     eye.onclick = () => { hideBal = !hideBal; try { localStorage.setItem('gd.wallet.hide', hideBal ? '1' : '0') } catch { /* private mode */ } paintBig(); paintSplit() }
     paintBig()
     const idRow = el('div', '', 'wal-id')
-    const chips = gameWalletChip()
+    const chips = __STUDIO_TITLE__ ? [] : gameWalletChip()
     // Players who signed in with a NEAR wallet see that wallet here too: its account and real NEAR balance.
-    const nearChip = nearWalletChip()
+    const nearChip = __STUDIO_TITLE__ ? null : nearWalletChip()
     if (nearChip) chips.push(nearChip)
     if (chips.length) idRow.append(...chips)
     else idRow.append(el('small', `Wallet ID ${hasHandle ? '@' + save.username : 'guest'}`))
@@ -1678,14 +1678,14 @@ const apiAgents = createRemoteAgents(scene)
     const paintSplit = () => { const b = balanceSplit(); split.replaceChildren(); for (const [k, v] of [['Earned in the city', b.earned], ['Topped up', b.toppedUp]] as const) { const c = el('span'); c.append(el('small', k), el('b', hideBal ? '$ ••••' : `$${v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`)); split.append(c) } }
     paintSplit()
     // Which money goes first, in one line (state.ts settleBuckets): earned, then topped up.
-    const splitNote = el('p', 'Earned balance is spent first. Play money cannot be withdrawn.', 'wal-split-note')
+    const splitNote = el('p', __STUDIO_TITLE__ ? 'Play money cannot be withdrawn.' : 'Earned balance is spent first. Play money cannot be withdrawn.', 'wal-split-note')
     const tick = window.setInterval(() => {
       if (ccSheet.hidden || sheetTitle.textContent !== 'Balance' || !big.isConnected) { clearInterval(tick); return }
       if (big.dataset.v !== getSave().ledger.toFixed(2)) { paintBig(); paintSplit(); paintSpend(); paintAssets(); paintRecent() }
     }, 1000)
     const topBtn = el('button', 'Top up', 'topup-go')
     topBtn.type = 'button'
-    const credited = () => { paintStatus(); paintBig(); paintSplit(); paintSpend(); paintAssets(); paintRecent(); recent.scrollIntoView({ behavior: 'smooth', block: 'nearest' }) }
+    const credited = () => { paintStatus(); paintBig(); paintSplit(); paintSpend(); paintAssets(); paintRecent(); if (recent instanceof HTMLDetailsElement) recent.open = true; recent.scrollIntoView({ behavior: 'smooth', block: 'nearest' }) }
     // Ranks moved to the Profile and "Things to buy" to the shop: the Balance is the money, what it bought and
     // the wallets you watch.
     const spend = el('div', '', 'cc-spend')
@@ -1700,7 +1700,7 @@ const apiAgents = createRemoteAgents(scene)
         topSlot.replaceChildren(el('p', 'The game was updated since you opened it. Reload to load the top-up.', 'cc-muted'), fix)
       })
     }
-    const topSlot = el('div')
+    const topSlot = el('div', '', __STUDIO_TITLE__ ? 'studio-wallet-topup' : '')
     // Everything held, valued at practice prices.
     const assets = el('div', '', 'wal-assets')
     // Assets, NFTs and Watchlist tabs (walletHoldings.ts).
@@ -1717,7 +1717,11 @@ const apiAgents = createRemoteAgents(scene)
       shop: go(() => ui.open('boutique')),
       trade: go(() => ui.open('trade')),
     })
-    hero.append(greet, big, split, splitNote, keys, details)
+    if (__STUDIO_TITLE__) hero.classList.add('studio-wallet-compact')
+    hero.append(greet, big)
+    if (!__STUDIO_TITLE__) hero.append(split)
+    hero.append(splitNote, keys)
+    if (!__STUDIO_TITLE__) hero.append(details)
     sheetBody.replaceChildren(hero)
     const TX_ICO: Record<string, string> = {
       in: '<svg viewBox="0 0 24 24"><path d="M17 7 7 17m0 0h7.5M7 17V9.5"/></svg>',
@@ -1728,13 +1732,17 @@ const apiAgents = createRemoteAgents(scene)
       coin: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M14.6 9.4c-.5-.9-1.4-1.4-2.6-1.4-1.5 0-2.6.8-2.6 1.9 0 1.2 1 1.7 2.6 2.1 1.7.4 2.8 1 2.8 2.2 0 1.2-1.1 2-2.8 2-1.3 0-2.4-.6-2.9-1.6M12 6.4v1.6m0 8v1.6"/></svg>',
     }
     // Recent: the balance moves, newest first, with the amount on the right.
-    const recent = el('div', '', 'wal-recent')
+    const recent = __STUDIO_TITLE__ ? el('details', '', 'wal-recent studio-wallet-activity') : el('div', '', 'wal-recent')
+    const recentItems = __STUDIO_TITLE__ ? el('div', '', 'studio-wallet-activity-items') : recent
+    if (__STUDIO_TITLE__) recent.append(el('summary', 'Recent activity'), recentItems)
     let showAll = false
     const paintRecent = () => {
       const moves = getSave().activities.filter((a) => a.kind === 'money' || a.kind === 'trade' || a.kind === 'gig' || a.kind === 'tax' || /\$/.test(a.detail + a.label))
-      const head = el('div', '', 'wal-recent-head'); head.append(el('b', 'Recent activity'))
+      const head = el('div', '', 'wal-recent-head')
+      if (!__STUDIO_TITLE__) head.append(el('b', 'Recent activity'))
       if (moves.length > 4) { const all = el('button', showAll ? 'Show less' : 'See all', 'wal-see'); all.type = 'button'; all.onclick = () => { showAll = !showAll; paintRecent() }; head.append(all) }
-      recent.replaceChildren(head)
+      recentItems.replaceChildren()
+      if (head.hasChildNodes()) recentItems.append(head)
       for (const a of showAll ? moves : moves.slice(0, 4)) {
         const m = a.detail.match(/^([+-])?\$([\d,]+(?:\.\d+)?)/) ?? a.label.match(/([+-])\$([\d,]+(?:\.\d+)?)/)
         const sign = m?.[1] ?? (/^(Bought|Paid|Grind Pass ·|Grind Pass tier skip|Staked)/.test(a.label) ? '-' : /^(Top-up|Starting|Sign-up|Sold|Unstaked)/.test(a.label) ? '+' : '')
@@ -1746,9 +1754,9 @@ const apiAgents = createRemoteAgents(scene)
         const deal = a.kind === 'trade' ? (a.detail.match(/:\s*(.+? at \$[\d,]+(?:\.\d+)?)/)?.[1] ?? a.detail.match(/practice at (\$[\d,]+(?:\.\d+)?)/)?.[1]?.replace(/^/, 'at ') ?? '') : ''
         const nm = el('div'); nm.append(el('b', a.label === 'World 1 reward' ? 'The Internet reward' : a.label), el('small', deal ? `${when(a.at)} · ${deal}` : when(a.at)))
         row.append(ico, nm, el('span', m ? `${sign}$${m[2]}` : '', `wal-tx-amt${sign === '+' ? ' in' : sign === '-' ? ' out' : ''}`))
-        recent.append(row)
+        recentItems.append(row)
       }
-      if (!moves.length) recent.append(el('p', 'No balance moves yet. Pass a course or check in to earn your first dollars.', 'cc-muted'))
+      if (!moves.length) recentItems.append(el('p', 'No balance moves yet. Pass a course or check in to earn your first dollars.', 'cc-muted'))
     }
     paintRecent()
     // Keep saved public addresses available, but not as a primary wallet

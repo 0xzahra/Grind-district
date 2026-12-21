@@ -74,3 +74,39 @@ html body #nav.cc #cc-sheet-body .city-balance-compact .wal-split-note {
 #cc-sheet-body .city-balance-compact .wal-wallet-details .wal-id {justify-content:start; margin:0 3px 7px!important}
 html body #nav.cc #cc-sheet-body .wal-recent .wal-tx div b {white-space:normal;overflow-wrap:anywhere;line-height:1.24}
 html body #nav.cc #cc-sheet-body .wal-recent .wal-tx-amt {font-size:clamp(11px,3.6vw,14px);text-align:end}
+
+/* Studio wallet: one balance, two rows of compact actions, foldable history. */
+html body #nav.cc #cc-sheet-body .studio-wallet-compact .wal-split-note {
+  margin: 5px 0 12px!important; text-align: start; max-width:none;
+}
+html body #nav.cc #cc-sheet-body .studio-wallet-compact :is(.wal-act,.wal-door) {
+  border:1px solid #d4b47572!important; background:linear-gradient(#245043,#0a2c21)!important;
+  color:#fff6dd!important; box-shadow:inset 0 1px 0 #fff3d44a,0 2px 0 #061f17!important;
+  border-radius:11px; gap:3px; padding:5px!important;
+}
+html body #nav.cc #cc-sheet-body .studio-wallet-compact [data-wallet-action=topup] {
+  background:linear-gradient(#fae8b9,#d3af69)!important; color:#132d23!important;
+}
+#cc-sheet-body .studio-wallet-compact .wal-act-c { width:20px;height:20px;background:transparent;border:0;box-shadow:none }
+#cc-sheet-body .studio-wallet-compact .wal-shortcuts { margin-top:7px!important }
+#cc-sheet-body .studio-wallet-topup:empty { display:none }
+#cc-sheet-body .studio-wallet-topup .topup-break {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(4rem,auto); gap:5px 10px;
+}
+#cc-sheet-body .studio-wallet-topup .topup-break :is(dt,dd) {margin:0; min-width:0; overflow-wrap:anywhere;}
+#cc-sheet-body .studio-wallet-topup .topup-break dd {text-align:end;font-variant-numeric:tabular-nums;}
+#cc-sheet-body .studio-wallet-topup .topup-break .topup-get {
+  margin-top:4px; padding-top:7px; border-top:1px solid currentColor; font-weight:750;
+}
+#cc-sheet-body .studio-wallet-activity > summary {
+  min-height:44px; display:flex; align-items:center; justify-content:space-between;
+  gap:12px; cursor:pointer; padding:5px 9px; font-weight:750; list-style:none;
+}
+#cc-sheet-body .studio-wallet-activity > summary::-webkit-details-marker { display:none }
+#cc-sheet-body .studio-wallet-activity > summary::after {
+  content:''; width:7px;height:7px; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg);
+  margin-inline-end:3px;
+}
+#cc-sheet-body .studio-wallet-activity[open] > summary::after {transform:rotate(225deg)}
+#cc-sheet-body .studio-wallet-activity > summary:focus-visible {outline:2px solid #00e676; outline-offset:-2px;border-radius:8px}
+#cc-sheet-body .studio-wallet-activity .wal-recent-head {justify-content:flex-end}
