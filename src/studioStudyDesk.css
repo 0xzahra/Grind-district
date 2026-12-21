@@ -313,3 +313,10 @@ html body.studio-hud-mounted #sheet .studio-study-desk .gd-campus-bubble-panel .
 html body.studio-hud-mounted #sheet .studio-study-desk .gd-campus-bubble-panel :is(.gd-coach-name,.gd-coach-name span,.gd-coach-copy,summary) {
   color:#142d24!important;text-shadow:none!important;
 }
+/* The ivory advice surface stays readable even when the workspace is dark. */
+html body #sheet .studio-study-desk .gd-campus-bubble-panel :is(.gd-coach,.zahra-guide) {
+  --study-ink:#142d24;--study-muted:#405a4d;--study-green:#13513a;
+  --study-gold:#78521c;--study-rule:#a7b59e;--study-lift:#e2ebdd;
+  --coach-paper:#f8f4e8;--coach-ink:#142d24;--coach-rule:#a7b59e;
+  --coach-key:#e2ebdd;--coach-accent:#13513a;--coach-gold:#78521c;
+}

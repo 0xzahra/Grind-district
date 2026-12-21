@@ -321,7 +321,7 @@ html body.studio-hud-mounted #city-status-row button#online-chip:focus-visible {
   html body.studio-hud-mounted #sheet .lx .lx-feature-poster .studio-course-poster {grid-row:1;width:100%;max-height:155px;margin:0;aspect-ratio:2.3;}
   html body.studio-hud-mounted #sheet .lx .lx-feature-poster .studio-course-hook {font-size:clamp(18px,8cqi,26px)!important}
   html body.studio-hud-mounted #sheet .gd-guide-rail {border-color:var(--sp-line)!important;}
-  html body.studio-hud-mounted #sheet .gd-guide-rail :is(.gd-coach,.zahra-guide) {background:var(--sp-slab)!important;}
+  html body.studio-hud-mounted #sheet .gd-guide-rail:not(.gd-campus-bubble) :is(.gd-coach,.zahra-guide) {background:var(--sp-slab)!important;}
   html body.studio-hud-mounted .gd-pg button.gd-pg-feature {min-height:58px;padding-block:7px!important;}
   html body.studio-hud-mounted .gd-pg .gd-pg-feature-copy > span {line-height:1.25}
   html body.studio-hud-mounted #nav.cc .cc-grid #cc-quick-choices.cc-wallet-needs > :is(#cc-status,#cc-needs) {
