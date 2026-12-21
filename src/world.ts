@@ -1,3 +1,4 @@
+import { studioBench } from './studioFurniture.ts'
 import { carbonDeskExhibit } from './carbonClimate.ts'
 import { paintStudioPavers, studioPalms } from './studioStreets.ts'
 import { addStudioLandscaping, paintStudioCampusArrival, paintStudioWalk, studioBedFits, type StudioBed } from './studioLandscaping.ts'
@@ -957,19 +958,25 @@ export function createWorld(options: {
     spot('ladder', -9, -8, 2.3, 'The ladder', 'The rank ladder: shrimp to whale. Climb it by learning and coming back daily.')
   }
 
+  const plazaBench = __STUDIO_TITLE__ ? studioBench(1.35, .48, .51) : undefined
+  const plazaBenchFrame = __STUDIO_TITLE__ ? new THREE.MeshStandardMaterial({ color: 0x274438, metalness: .58, roughness: .5 }) : undefined
   const addBench = (x: number, z: number) => {
     const group = new THREE.Group()
     group.position.set(x, 0, z)
     group.rotation.y = Math.atan2(-x, -z)
-    const seat = solid(new THREE.BoxGeometry(1.35, 0.1, 0.48), wood)
-    seat.position.y = 0.46
-    const back = solid(new THREE.BoxGeometry(1.35, 0.42, 0.08), wood)
-    back.position.set(0, 0.72, -0.2)
-    const legL = solid(new THREE.BoxGeometry(0.08, 0.46, 0.38), stoneDark)
-    legL.position.set(-0.52, 0.23, 0)
-    const legR = solid(new THREE.BoxGeometry(0.08, 0.46, 0.38), stoneDark)
-    legR.position.set(0.52, 0.23, 0)
-    group.add(seat, back, legL, legR)
+    if (plazaBench && plazaBenchFrame) {
+      group.add(solid(plazaBench.timber, wood), solid(plazaBench.frame, plazaBenchFrame))
+    } else {
+      const seat = solid(new THREE.BoxGeometry(1.35, 0.1, 0.48), wood)
+      seat.position.y = 0.46
+      const back = solid(new THREE.BoxGeometry(1.35, 0.42, 0.08), wood)
+      back.position.set(0, 0.72, -0.2)
+      const legL = solid(new THREE.BoxGeometry(0.08, 0.46, 0.38), stoneDark)
+      legL.position.set(-0.52, 0.23, 0)
+      const legR = solid(new THREE.BoxGeometry(0.08, 0.46, 0.38), stoneDark)
+      legR.position.set(0.52, 0.23, 0)
+      group.add(seat, back, legL, legR)
+    }
     scene.add(group)
     for (const d of [-0.51, 0, 0.51]) obstacles.push({
       kind: 'circle', x: x + d * Math.cos(group.rotation.y), z: z - d * Math.sin(group.rotation.y), r: 0.36,

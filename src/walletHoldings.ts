@@ -73,7 +73,7 @@ function nfts(box: HTMLElement, go: { profile: () => void }): void {
       box.append(a)
     }
     const unminted = passed.length - held.length
-    if (!held.length) box.append(el('p', note || (passed.length ? 'None minted yet.' : 'Pass a course on Campus to earn your first certificate.'), 'cc-muted wal-empty'))
+    if (!held.length) box.append(el('p', note || (passed.length ? 'None minted yet.' : 'Complete a section on Campus to earn its certificate.'), 'cc-muted wal-empty'))
     if (unminted > 0) {
       const more = el('button', `${unminted} passed course${unminted > 1 ? 's' : ''} ready to mint · Open your CV ›`, 'wal-mint'); more.type = 'button'
       more.onclick = go.profile

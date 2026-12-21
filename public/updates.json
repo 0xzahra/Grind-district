@@ -1582,6 +1582,12 @@
       "title": "A richer city, from the platform to the park",
       "body": "Switch to the driver’s seat, watch metro doors open on the platform side, and visit the refreshed zoo and fairground. Residents now turn to face you when replying.",
       "push": false
+    },
+    {
+      "id": "u1221-studio-street-furniture",
+      "title": "New benches and planters in the city",
+      "body": "Take a seat on a slatted bench or look for limestone planters along the boulevard and in the plaza.",
+      "push": false
     }
   ]
 }

@@ -13,7 +13,10 @@ if (studio) {
   document.documentElement.dataset.studioPreview = 'true'
   document.querySelectorAll('[data-studio-only]').forEach(node => { node.hidden = false })
   document.querySelectorAll('[data-studio-legacy]').forEach(node => { node.hidden = true })
-  document.querySelectorAll('img[data-studio-src]').forEach(img => { img.src = img.dataset.studioSrc })
+  document.querySelectorAll('img[data-studio-src]').forEach(img => {
+    img.src = img.dataset.studioSrc
+    if (img.dataset.studioAlt) img.alt = img.dataset.studioAlt
+  })
 }
 
 const replay = document.querySelector('[data-replay]')
@@ -44,9 +47,9 @@ function startReplay(root) {
     ['creator', null, '', 'Try making something',
       'In the NFT Marketplace, browse sample collections, try a mock buy, list or offer, or make a practice collection in Studio / Create. Everything uses play money, not a real wallet.',
       'The OpenSea-style NFT Marketplace shows the District print market collection and sample items.'],
-    ['proof', null, '', 'Earn your first certificate',
-      'A passed lesson appears on your in-game CV. Some courses also require a practical check. Optional Playground drills don’t issue certificates by themselves.',
-      'An example guest certificate from the first Campus lesson, with an optional free account prompt.'],
+    ['proof', null, '', 'See how certificates work',
+      'Each passed lesson adds to your in-game CV. Earn a certificate by finishing the required lessons in a section and its final check if there is one. Optional Playground drills do not award certificates on their own.',
+      'An example of the in-game certificate screen, not an award for the first lesson.'],
     ['cv', null, '', 'Prove it',
       'Guests keep their CV on this device. After signing up and verifying an eligible completion, share your certificate or optionally mint it on Base.',
       'A sample guest learning record in the in-game CV, showing the completed internet lesson.'],
@@ -123,7 +126,12 @@ function startReplay(root) {
     lab.show(chart)
     screen.hidden = mentor || chart
     if (mentor && !film.hasAttribute('src')) {
-      film.src = film.canPlayType('video/mp4; codecs="avc1.42E01E, mp4a.40.2"') ? (studio ? '/demo/campus-mentor-studio-preview.mp4' : '/demo/campus-mentor-intro.mp4') : '/demo/mentor-preview.webm'
+      if (studio) {
+        film.src = fallback.href = '/demo/campus-mentor-studio-preview.mp4'
+        film.poster = '/screens/studio/replay-lesson-' + (wide.matches ? 'desktop' : 'phone') + '.webp'
+      } else {
+        film.src = film.canPlayType('video/mp4; codecs="avc1.42E01E, mp4a.40.2"') ? '/demo/campus-mentor-intro.mp4' : '/demo/mentor-preview.webm'
+      }
     }
     if (!mentor && !film.paused) film.pause()
     if (!mentor && !chart && screen.getAttribute('src') !== source(n)) {

@@ -22,7 +22,7 @@ import { NFT_COLLECTIONS_ENABLED } from './nft.ts'
 import { NEAR_ENABLED } from './nearGate.ts'
 import { notificationsOn, setNotifications } from './agent.ts'
 import { type MaskId } from './logic.ts'
-import { openCertificate, shareCv } from './certs.ts'
+import { shareCv } from './certs.ts'
 import { renderCvPaper, printCv } from './cvPaper.ts'
 import { profileDisclosure, profileKey, profileNameplate } from './profileFolio.ts'
 import { campusLockReason, nextMission, worldOf, WORLDS, worldDone } from './worlds.ts'
@@ -543,6 +543,7 @@ export function mountUi(
       }),
     })
     const certIds = (Object.keys(save.skills) as SkillId[]).filter((k) => save.skills[k]?.passed)
+    const earnedSections = sectionCredentials.filter(section => missingSectionLessons(section.id, save.skills)?.length === 0)
     // Proof first: what this player has done, in three numbers, with the CV and certificate available without publishing.
     const proof = document.createElement('div')
     proof.className = 'proof-strip'
@@ -550,11 +551,10 @@ export function mountUi(
       const worldsDone = WORLDS.filter((w) => worldDone(w.n)).length
       const stat = (n: number, label: string) => { const d = document.createElement('div'); d.className = 'proof-stat'; const b = document.createElement('strong'); b.textContent = String(n); const t = document.createElement('span'); t.textContent = label; d.append(b, t); return d }
       const nums = document.createElement('div'); nums.className = 'proof-nums'
-      nums.append(stat(Number(save.reputation) || 0, 'reputation'), stat(certIds.length, certIds.length === 1 ? 'certificate' : 'certificates'), stat(worldsDone, worldsDone === 1 ? 'topic finished' : 'topics finished'))
+      nums.append(stat(Number(save.reputation) || 0, 'reputation'), stat(earnedSections.length, earnedSections.length === 1 ? 'section completed' : 'sections completed'), stat(worldsDone, worldsDone === 1 ? 'topic finished' : 'topics finished'))
       proof.append(nums)
       const acts = document.createElement('div'); acts.className = 'proof-acts'
       if (certIds.length) {
-        const latest = [...certIds].reverse().find(Boolean)!
         acts.append(profileKey(button('View my CV', 'primary', () => {
           if (getSave() !== save) return
           cvFold.open = true
@@ -562,11 +562,13 @@ export function mountUi(
           cvWrap.focus({ preventScroll: true })
           cvWrap.scrollIntoView({ block: 'start' })
         })))
-        acts.append(profileKey(button('Latest certificate', 'ghost', () => {
-          if (getSave() === save) void openCertificate(latest)
+        if (earnedSections.length) acts.append(profileKey(button('Section certificates', 'ghost', () => {
+          if (getSave() !== save) return
+          cvFold.open = true
+          certList.scrollIntoView({ block: 'start' })
         })))
       } else {
-        acts.append(profileKey(button('Earn your first certificate', 'primary', () => open('learn'))))
+        acts.append(profileKey(button('Start your first lesson', 'primary', () => open('learn'))))
       }
       proof.append(acts)
     }
@@ -577,7 +579,7 @@ export function mountUi(
     const sub = (t: string) => { const h = document.createElement('p'); h.className = 'kicker pfold-sub'; h.textContent = t; return h }
     const cvWrap = document.createElement('div')
     cvWrap.className = 'cv-wrap'
-    const paper = renderCvPaper(id => { if (getSave() === save) void openCertificate(id) }, id => { if (getSave() === save) void openSectionCertificate(id) })
+    const paper = renderCvPaper(undefined, id => { if (getSave() === save) void openSectionCertificate(id) })
     const cvBar = document.createElement('div')
     cvBar.className = 'cv-actions'
     cvBar.append(button('Download PDF', 'primary', () => { if (getSave() === save) printCv(paper) }))
@@ -588,10 +590,16 @@ export function mountUi(
     if (signedIn) cvWrap.append(earlierCertificates())
     if (!certIds.length) cvWrap.append(para('Pass a course on Campus and it goes on your CV.', 'muted'))
     else if (!signedIn) cvWrap.append(para('Saved on this device. Your PDF is yours to keep. Download a copy before signing in.', 'muted'))
-    // Long lists fold (owner, 3 Dec): four show, the rest open with one tap.
-    const certList = (() => { const list = document.createElement('div'); list.className = 'cert-list'; const FOLD = 4; const extra: HTMLElement[] = []; certIds.forEach((id, i) => { const b = button(`✓ ${SKILL_META[id].title}`, 'ghost cert-chip', () => void openCertificate(id)); b.dataset.course = id; if (i >= FOLD && certIds.length > FOLD + 1) { b.hidden = true; extra.push(b) } list.append(b) }); if (extra.length) { const more = button(`Show all ${certIds.length} certificates`, 'ghost cert-more', () => { const show = extra[0]!.hidden; for (const e of extra) e.hidden = !show; more.textContent = show ? 'Show fewer' : `Show all ${certIds.length} certificates` }); list.append(more) } if (certIds.length) list.append(button('Open courses', 'primary', () => open('learn'))); return list })()
+    const certList = document.createElement('div')
+    certList.className = 'cert-list'
+    for (const section of earnedSections) {
+      certList.append(button(section.title, 'ghost cert-chip', () => {
+        if (getSave() === save) void openSectionCertificate(section.id)
+      }))
+    }
+    if (!earnedSections.length) certList.append(para('Complete a section on Campus to earn its certificate.', 'muted'))
     const skillSlot = document.createElement('div')
-    const cvFold = profileDisclosure('cv', 'CV & certificates', cvFirst && certIds.length > 0, cvWrap, ...(certIds.length ? [sub(`Certificates · ${certIds.length}`), certList] : []), sub('Skills by world'), skillSlot)
+    const cvFold = profileDisclosure('cv', 'CV & certificates', cvFirst && certIds.length > 0, cvWrap, sub('Section certificates'), certList, sub('Skills by world'), skillSlot)
     if (cvFirst && certIds.length) cvFold.open = true
     if (signedIn && certIds.length) {
       // Never query a shared guest handle. NEAR records remain legacy, read-only.
@@ -885,6 +893,9 @@ export function mountUi(
       if(extra){showExtra(extra);return}
       const course = COURSES.find((item) => item.id === id)
       if (!course) return
+      const save = getSave()
+      const section = sectionCredentials.find(item => item.required.includes(id))
+      const qualifies = () => !!section && getSave() === save && missingSectionLessons(section.id, save.skills)?.length === 0
       if (id === 'marketing') {
         leaveLesson()
         const start = startClip
@@ -900,7 +911,6 @@ export function mountUi(
             certificate: passed && section && qualifies() ? () => void openSectionCertificate(section.id) : undefined,
             finish: (answers, missed) => {
               if (answers.length !== course.questions.length || answers.some(i => i < 0)) return
-              const first = !Object.values(getSave().skills).some(x => x?.passed)
               if (!getSave().skills[id]?.passed) {
                 const pay = Math.round(COURSE_CASH * 100 * (answers.length - missed.size) / answers.length) / 100
                 const result = submitCourse(id, answers, pay)
@@ -911,7 +921,7 @@ export function mountUi(
               }
               const verify = import('./certMint.ts').then(m => m.verifyCourse(course, answers)).catch(() => false)
               showList()
-              void openCertificate(id, { first, verify })
+              if (section && qualifies()) void openSectionCertificate(section.id, verify)
             },
           }))
           body.closest('.sheet-card')?.scrollTo(0, 0)
@@ -920,10 +930,7 @@ export function mountUi(
       }
       const lock = campusLockReason(id)
       if (lock) { const w = worldOf(id); body.replaceChildren(stack(button('← Your topics', 'ghost', showList), courseVisual(id), para(lessonDisplayTitle(id), 'kicker'), para(`🔒 ${lock}.${w ? ` This mission is in ${w.title}.` : ''}`))); return }
-      const save = getSave()
       const passed = save.skills[id]?.passed
-      const section = sectionCredentials.find(item => item.required.includes(id))
-      const qualifies = () => !!section && getSave() === save && missingSectionLessons(section.id, save.skills)?.length === 0
       const resuming = lessonsTried.has(id)
       const film = filmFor(id)
       if (!film) { showList(); return }

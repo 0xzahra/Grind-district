@@ -217,7 +217,7 @@ const IDEAS: Def[] = [
   { id: 'defi', icon: '💧', goals: { trader: 1, builder: 0.4 }, when: (f) => (f.passed.has('defi') || f.passed.has('liquidity')) && f.trades < 3,
     title: () => 'Try what you learned at the DeFi desk', why: () => 'You passed the DeFi lessons. The DeFi desk lets you add liquidity and swap with real prices and earned cash.', go: () => 'panel:trade', key: 'Open Trade' },
   { id: 'first', icon: '🎓', goals: { learner: 1 }, when: (f) => f.passed.size === 0 && !!f.next,
-    title: (f) => t(f.next!), why: () => 'Pass this lesson to add your first certificate to your CV.', go: (f) => `course:${f.next}`, key: 'Start' },
+    title: (f) => t(f.next!), why: () => 'Pass this lesson to add it to your in-game CV.', go: (f) => `course:${f.next}`, key: 'Start' },
 ]
 
 /** The best ideas for right now, best first. */

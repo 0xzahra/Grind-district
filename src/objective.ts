@@ -15,8 +15,7 @@ export function nextStep(): Step {
   if (!passed.length) return { text: 'Start your first lesson', sub: 'Campus · How the internet works', go: 'mentor' }
   const seen = (k: string) => { try { return !!localStorage.getItem(slotKey() + '.' + k) } catch { return true } }
   // Only for a new player: someone with several courses on another device (no flag here) is past this.
-  if (passed.length < 2 && !seen('cvSeen')) return { text: 'See your course on your CV', sub: 'Profile · your first certificate is there too', go: 'panel:profile' }
-  if (passed.length < 2 && !seen('certSeen')) return { text: 'Open your certificate', sub: 'Download or share it · minting is optional', go: `cert:${passed[0]}` }
+  if (passed.length < 2 && !seen('cvSeen')) return { text: 'See your course on your CV', sub: 'Profile · see your first lesson pass', go: 'panel:profile' }
   const c = getCareer()
   const job = JOBS.find((j) => j.id === c.job)
   const mission = nextMission()
@@ -27,6 +26,6 @@ export function nextStep(): Step {
   const duty = job.duties.find((d) => !done.includes(d.id))
   if (duty) return { text: `Today: ${duty.text}`, sub: `${job.title} · ${duty.place} · pays in-game $`, go: `place:${duty.place}` }
   const course = mission
-  if (course) return { text: `Next lesson: ${lessonDisplayTitle(course)}`, sub: `Adds a certificate to your CV · +$${COURSE_CASH}`, go: `course:${course}` }
+  if (course) return { text: `Next lesson: ${lessonDisplayTitle(course)}`, sub: `Adds a lesson pass to your CV · +$${COURSE_CASH}`, go: `course:${course}` }
   return { text: 'Climb the weekly challenges', sub: 'Each weekly challenge pays +$50 in-game', go: 'career:weekly' }
 }

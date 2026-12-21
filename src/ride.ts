@@ -7,6 +7,7 @@
 // lighthouse. Lazy-loaded by main.ts on the first ride.
 import * as THREE from 'three'
 import { dressDriverCar } from './driverCabin.ts'
+import { studioVehicleExit } from './studioVehicleExit.ts'
 import { fineCar } from './finecars.ts'
 import { resolveCollision, CITY_LIMIT, type Obstacle } from './physics.ts'
 import { buildTrack, TRACK_W, RUNOFF, type Track } from './circuit.ts'
@@ -634,7 +635,8 @@ export function createRide(scene: THREE.Scene, opts: RideOpts, deps: { toast: (m
       ]
     },
     /** A free spot beside the driver's door to step out to. */
-    exitSpot(obstacles: readonly Obstacle[]): P {
+    exitSpot(obstacles: readonly Obstacle[]): P | null {
+      if (__STUDIO_TITLE__) return studioVehicleExit({ x, z }, heading, wid, len, obstacles)
       const side = { x: -Math.cos(heading), z: Math.sin(heading) } // the car's right
       for (const s of [-1, 1]) {
         const p = { x: x - side.x * s * (wid / 2 + 0.75), z: z - side.z * s * (wid / 2 + 0.75) }

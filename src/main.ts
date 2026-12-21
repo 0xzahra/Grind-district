@@ -3164,21 +3164,23 @@ const apiAgents = createRemoteAgents(scene)
   const endRide = () => {
     if (!ride) return
     const r = ride
+    const safeExit = r.kind === 'boat' ? HARBOUR : r.mode === 'race' ? RACEWAY_DOOR : r.exitSpot(world.obstacles)
+    if (!safeExit) {
+      ui.toast('No room to get out. Move the car away from the obstacle.')
+      return
+    }
     drive.stopAuto()
     cabSpot = cabThen = null
-    let out: { x: number; z: number }
     if (r.kind === 'boat') {
       r.dispose(); ride = null
-      out = HARBOUR
       ui.toast('Back at the harbour.')
     } else {
-      out = r.mode === 'race' ? RACEWAY_DOOR : r.exitSpot(world.obstacles)
       if (r.temp) { r.dispose(); ride = null; if (!/^Grind (Cab|Premium)$/.test(r.label)) ui.toast(r.mode === 'race' ? 'Back at the Raceway.' : `${r.label} handed back.`) }
       else r.park()
     }
     if (r.mode !== 'free') { const f = document.createElement('div'); f.className = 'ride-fade'; document.body.append(f); window.setTimeout(() => f.remove(), 900) }
     camYaw = r.heading + Math.PI
-    pos.x = out.x; pos.z = out.z
+    pos.x = safeExit.x; pos.z = safeExit.z
     avatar.object.visible = true
     avatar.object.position.set(pos.x, 0, pos.z)
     camDistGoal = rideCam.dist || 5.6

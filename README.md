@@ -18,7 +18,7 @@ The welcome image is the same Campus cast photo shown in the game. [See the curr
 
 **McGrind** is one glass-fronted restaurant with dine-in seating and a walk-up pickup window. The counter boards and pickup menu use matching food illustrations. **Carbon Desk** has three expandable climate projects. **Seasons & climate** is available there or under **Settings → Appearance**, with seasonal views and El Niño / La Niña.
 
-**Studio city and transport.** Visit the limestone-and-emerald civic entrances, ride the rebuilt carousel or Ferris wheel, or watch animals graze and rest in their habitats. Use the camera control in a car to switch between the driver’s seat and chase view. Metro doors open on the platform side at stops. Player feet, turning and resident conversation now respond more naturally to movement.
+**Studio city and transport.** Visit the limestone-and-emerald civic entrances, ride the rebuilt carousel or Ferris wheel, or watch animals graze and rest in their habitats. Use the camera control in a car to switch between the driver’s seat and chase view. Metro doors open on the platform side at stops. Limestone planters and slatted benches line the boulevard and plaza. Player feet, turning and resident conversation now respond more naturally to movement.
 
 | Studio opening · phone | Studio opening · desktop | McGrind pickup | Carbon Desk |
 | --- | --- | --- | --- |
@@ -28,7 +28,7 @@ The welcome image is the same Campus cast photo shown in the game. [See the curr
 
 [Campus film · phone](public/screens/studio/replay-lesson-phone.webp) · [Campus film · desktop](public/screens/studio/replay-lesson-desktop.webp) · [Driver seat](public/screens/studio/driver-seat.webp) · [Park rides](public/screens/studio/park-rides.webp) · [Zoo habitats](public/screens/studio/park-zoo.webp) · [Social preview](public/og-studio-city-v1.jpg)
 
-Studio screenshots are captured from the Studio build and scenes. The production links and captures elsewhere in this README are unchanged.
+Studio screenshots show the test build. A lesson pass goes on your CV; a certificate requires a completed section. The production links and captures elsewhere in this README are unchanged.
 
 ## What you can try
 

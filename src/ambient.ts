@@ -1,3 +1,4 @@
+import { studioBench, studioPlanter } from './studioFurniture.ts'
 import * as THREE from 'three'
 import { SHOW_GRANT_CAFE } from './cafeFlag.ts'
 import { foliageMaterial, shrubGeometry } from './trees.ts'
@@ -19,17 +20,18 @@ export function createAmbient(scene: THREE.Scene, obstacles: Obstacle[], lite: b
       spots.push({ x, z, rot: axis ? (side > 0 ? -Math.PI / 2 : Math.PI / 2) : side > 0 ? Math.PI : 0 })
     }
   }
-  const wood = new THREE.MeshStandardMaterial({ color: 0x7a5236, roughness: 0.75 })
-  const iron = new THREE.MeshStandardMaterial({ color: 0x23262a, roughness: 0.5, metalness: 0.7 })
-  const benchGeo = mergeGeometries([
+  const wood = new THREE.MeshStandardMaterial({ color: __STUDIO_TITLE__ ? 0x875732 : 0x7a5236, roughness: __STUDIO_TITLE__ ? .57 : 0.75 })
+  const iron = new THREE.MeshStandardMaterial({ color: __STUDIO_TITLE__ ? 0x254035 : 0x23262a, roughness: 0.5, metalness: 0.7 })
+  const bench = __STUDIO_TITLE__ ? studioBench(1.6, .42, .49) : undefined
+  const benchGeo = bench?.timber ?? mergeGeometries([
     new THREE.BoxGeometry(1.6, 0.06, 0.42).translate(0, 0.46, 0),
     new THREE.BoxGeometry(1.6, 0.36, 0.05).translate(0, 0.72, -0.2),
   ])!
-  const benchLegs = mergeGeometries([-0.7, 0.7].map((x) => new THREE.BoxGeometry(0.06, 0.46, 0.4).translate(x, 0.23, 0)))!
-  const planterGeo = new THREE.BoxGeometry(0.9, 0.55, 0.9).translate(0, 0.275, 0)
+  const benchLegs = bench?.frame ?? mergeGeometries([-0.7, 0.7].map((x) => new THREE.BoxGeometry(0.06, 0.46, 0.4).translate(x, 0.23, 0)))!
+  const planterGeo = __STUDIO_TITLE__ ? studioPlanter() : new THREE.BoxGeometry(0.9, 0.55, 0.9).translate(0, 0.275, 0)
   const bushGeo = shrubGeometry(9).scale(0.56, 0.5, 0.56).translate(0, 0.88, 0)
   const binGeo = new THREE.CylinderGeometry(0.22, 0.2, 0.8, 12).translate(0, 0.4, 0)
-  const stoneMat = new THREE.MeshStandardMaterial({ color: 0xbdb3a2, roughness: 0.95 })
+  const stoneMat = new THREE.MeshStandardMaterial({ color: __STUDIO_TITLE__ ? 0xd3ba91 : 0xbdb3a2, roughness: 0.95 })
   const leafMat = foliageMaterial()
   const n = spots.length
   const benches = new THREE.InstancedMesh(benchGeo, wood, n)
