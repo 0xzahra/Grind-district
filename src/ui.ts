@@ -5,6 +5,7 @@ import './gadgetCatalog.css'
 import { studioDeviceProduct } from './studioGadgetProduct.ts'
 import { screenTimeBox } from './screenTimeView.ts'
 import { runLab } from './practiceLab.ts'
+import { mountStudyDesk, studyNavigate, type StudyPage } from './studioStudyDesk.ts'
 import './boutiqueDesktop.css'
 import { browseWardrobe, wardrobeView, pieceDetails, type Collection } from './boutiqueGrid.ts'
 import { shadePicker } from './boutiqueAppearance.ts'
@@ -154,7 +155,7 @@ import {
 
 type Tab = 'today' | 'cv' | 'resume' | 'portfolio' | 'books'
 type PeerView = { shot: string | null; partial: boolean; onMessage: () => void }
-type OpenExtra = { shared?: SharedProfile; tab?: Tab; house?: HouseId; peer?: PeerView; course?: SkillId; fromClimate?: 'climate' | 'settings'; autoplayFirstLesson?: boolean; startClip?: number; desk?: import('./lessonLinks.ts').Desk }
+type OpenExtra = { studioCertificates?: boolean;  shared?: SharedProfile; tab?: Tab; house?: HouseId; peer?: PeerView; course?: SkillId; fromClimate?: 'climate' | 'settings'; autoplayFirstLesson?: boolean; startClip?: number; desk?: import('./lessonLinks.ts').Desk }
 
 type Hooks = {
   /** Grind Ring kiosk: free stools, take one, and show the drink that was just served. */
@@ -984,7 +985,13 @@ export function mountUi(
       body.replaceChildren(player)
     }
     if (courseHold) { const c = courseHold; courseHold = null; showCourse(c, autoplayFirstLesson) } else showList()
-    return frame('Campus', body)
+    const card = frame('Campus', body)
+    if (__STUDIO_TITLE__) mountStudyDesk(card, card.firstElementChild as HTMLElement, 'campus', studyNavigate, () => {
+      const linked = body.querySelector<HTMLButtonElement>('.st-playground-link')
+      if (linked && !linked.hidden) linked.click()
+      else studyNavigate('playground')
+    })
+    return card
   }
 
   // Trading: Spot, Perps and Convert on one card (exchange.ts). The card repaints its numbers a few times a
@@ -1815,7 +1822,7 @@ export function mountUi(
 
   const travelPicker = () => {
     const by = (() => { try { return localStorage.getItem('gd.travelBy') ?? 'quick' } catch { return 'quick' } })()
-    const travelRow = document.createElement('div'); travelRow.className = 'tabs travel-by'
+    const travelRow = document.createElement('div'); travelRow.className = 'tabs travel-by' + (__STUDIO_TITLE__ ? ' studio-travel-by' : '')
     for (const [id, label, price] of [['quick', 'Quick', 'Free'], ['cab', 'Cab', '$4'], ['premium', 'Premium', '$9']] as const) {
       const option = button(label, by === id ? 'primary' : 'ghost', () => {
         try { localStorage.setItem('gd.travelBy', id) } catch { /* private mode */ }
@@ -2420,17 +2427,32 @@ export function mountUi(
       console.error('[grind] Panel failed to draw.', panel, error)
       drawn = frame('One moment', stack(para('This part hit a snag. Your progress is safe. Close it and try again, or refresh the page if it keeps happening.'), button('Close', 'primary', () => close())))
     }
+    if (__STUDIO_TITLE__ && panel === 'profile' && extra?.studioCertificates) {
+      mountStudyDesk(drawn, drawn.firstElementChild as HTMLElement, 'certificates')
+      const disclosure = drawn.querySelector<HTMLDetailsElement>('details[data-profile-section=cv]')
+      if (disclosure) { disclosure.open = true; requestAnimationFrame(() => disclosure.scrollIntoView({block:'nearest'})) }
+    }
     sheet.replaceChildren(drawn)
     // Visiting a place can earn its collectible card (cards.ts).
     if (previous !== panel) window.setTimeout(() => { try { checkCards(panel) } catch { /* cards are optional */ } }, 300)
     if (previous !== panel) {
-      const closeButton = sheet.querySelector('button')
+      const closeButton = sheet.querySelector('.studio-study-head > button:last-child') ?? sheet.querySelector('button')
       // preventScroll: focusing must not force a scroll-into-view layout while the panel is still settling.
       if (closeButton instanceof HTMLElement) closeButton.focus({ preventScroll: true })
     }
     sheet.scrollTop = 0
     restoreSettings?.(drawn)
   }
+
+  if (__STUDIO_TITLE__) window.addEventListener('gd:studio-study', event => {
+    const page = (event as CustomEvent<StudyPage>).detail
+    if (page === 'campus') { if (current !== 'learn') { if (current) close(); open('learn') } }
+    else if (page === 'certificates') { if (current) close(); open('profile', { studioCertificates:true }) }
+    else if (page === 'playground' || page === 'trading') {
+      if (current) close()
+      void runLab('risk', true, page === 'trading' ? { space:'trading' } : undefined)
+    }
+  })
 
   const copyText = async (text: string) => {
     try {

@@ -30,7 +30,7 @@ dialog.studio-gadget-shell::backdrop { background: #040e12c4; backdrop-filter: b
   margin-inline: 0 auto; font-size: 12px; letter-spacing: .01em;
 }
 .studio-gadget-shell .gd-device-bar strong::before { display: none }
-.studio-gadget-shell .gd-device-mark { display:block; width:46px; height:auto; object-fit:contain; flex:none }
+.studio-gadget-shell .gd-device-mark:not([hidden]) { display:block; width:46px; height:auto; object-fit:contain; flex:none }
 .studio-gadget-shell .gd-device-switch { display:flex; align-items:center; gap:5px; padding-inline:8px; border-radius:100px }
 .studio-gadget-shell .gd-device-close { display:grid; place-items:center; border:1px solid var(--line); }
 .studio-gadget-shell .gd-device-camera {

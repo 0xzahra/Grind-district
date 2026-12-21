@@ -10,6 +10,7 @@ import { SKILL_META, type SkillId } from './logic.ts'
 
 import { playgroundSpaces as spaces } from './playgroundCatalogue.ts'
 import './playgroundHome.css'
+import { mountStudyDesk, studyNavigate } from './studioStudyDesk.ts'
 
 type Attempt = { units: number; control: boolean }
 
@@ -175,6 +176,11 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
 
   const board = node('section', '', 'gd-lab-body gd-pg-body')
   dlg.append(header, board)
+  const studyView = __STUDIO_TITLE__ ? mountStudyDesk(dlg, header, 'playground', page => {
+    if (page === 'playground') showHome()
+    else if (page === 'trading') showSpace('trading')
+    else { closeAll(); studyNavigate(page) }
+  }) : undefined
   document.body.append(dlg)
 
   // Friendly explainer
@@ -257,6 +263,8 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
   }
 
   function showHome() {
+    studyView?.('playground')
+    board.scrollTop = 0
     mentor.setSpace('home')
     board.replaceChildren()
     const back = backToLesson()
@@ -391,6 +399,8 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
   document.addEventListener('click', onDocClick, true)
 
   function showSpace(id: string) {
+    studyView?.(id === 'trading' ? 'trading' : 'playground')
+    board.scrollTop = 0
     const s = spaces.find(x => x.id === id)!
     mentor.setSpace(id)
     board.replaceChildren()

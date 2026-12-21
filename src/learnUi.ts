@@ -88,6 +88,7 @@ export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () =>
     switchPath.onclick = () => { chooseStudioLearningPath(mode === 'browse' ? 'guided' : 'browse'); refresh() }
     if (__STUDIO_TITLE__) {
       switchPath.classList.add('studio-path-switch')
+      switchPath.hidden = true
       studioPathSwitch = switchPath
     } else root.append(switchPath)
   }
@@ -161,7 +162,7 @@ export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () =>
     const done = ids.every(passed)
     const unit = h('details', `lx-unit lx-world${open ? '' : ' locked'}${done && w.n < 6 ? ' won' : ''}`) as HTMLDetailsElement
     const hasNext = campusTopicLessons(w).includes(nextId as SkillId)
-    unit.open = open && hasNext
+    unit.open = open && (hasNext || (__STUDIO_TITLE__ && w.n === 1))
     const sum = h('summary', 'lx-unit-sum')
     const uh = h('div', 'lx-unit-h'); uh.append(ring(got / ids.length, 36, done ? '✓' : `${got}/${ids.length}`))
     const ut = h('div')

@@ -99,6 +99,7 @@ function showDevice(layout: Device, beforeLaunch?: () => void) {
   if (__STUDIO_TITLE__) {
     const mark = node('img', 'gd-device-mark')
     mark.src = '/brand/logo-new.webp'; mark.alt = ''; mark.width = 53; mark.height = 30
+    mark.hidden = true
     header.prepend(mark)
     header.append(camera)
     dialog.classList.add('studio-gadget-shell')
