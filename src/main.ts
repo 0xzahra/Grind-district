@@ -2610,8 +2610,14 @@ const apiAgents = createRemoteAgents(scene)
   let introStart = 0
   const introPos = new THREE.Vector3()
   const studioLook = new THREE.Vector3()
-  const studioStartPos = new THREE.Vector3(5.6, 7.2, 30)
-  const studioTarget = new THREE.Vector3(0, 5, -42.5)
+  const arrivalCamera = new THREE.CubicBezierCurve3(
+    new THREE.Vector3(-125, 98, 141), new THREE.Vector3(-72, 56, 125),
+    new THREE.Vector3(-1, 26, 52), new THREE.Vector3(),
+  )
+  const arrivalAim = new THREE.CubicBezierCurve3(
+    new THREE.Vector3(-29, 4, 5), new THREE.Vector3(38, 6, -14),
+    new THREE.Vector3(0, 9, -48), new THREE.Vector3(),
+  )
   const filmGold = new THREE.Color(0xffb46d)
   const sunBeforeFilm = new THREE.Color()
   let studioIntroT = useStudioMotion ? 0 : 1
@@ -4309,17 +4315,18 @@ const apiAgents = createRemoteAgents(scene)
       introT = 1
     }
     if (studioIntroT < 1) {
-      // Glide north along the existing street. Ease to the normal, collision-tested camera
-      // without moving the player; blend the Campus sightline back into gameplay.
-      const ease = 1 - (1 - studioIntroT) ** 2
-      camera.position.lerpVectors(studioStartPos, safe, ease)
-      const aimBlend = THREE.MathUtils.smoothstep(studioIntroT, 0.16, 0.88)
-      camera.lookAt(studioLook.lerpVectors(studioTarget, lookTarget, aimBlend))
+      // Sweep across the city from above the southwest green belt, across the plaza, then
+      // settle onto the collision-tested player camera. Only the camera moves.
+      const ease = 1 - (1 - studioIntroT) ** 2.1
+      arrivalCamera.v3.copy(safe)
+      arrivalAim.v3.copy(lookTarget)
+      arrivalCamera.getPoint(ease, camera.position)
+      camera.lookAt(arrivalAim.getPoint(ease, studioLook))
     } else camera.lookAt(lookTarget)
     // Flights: see to the horizon, and keep the sky box round the camera at 150 m up.
     // A rocket: much further still, and in space a black sky with no haze.
     const space = homes?.space ?? 0
-    const wantFar = space >= 1 ? 60000 : space > 0 ? 3000 : flying ? 900 : 260
+    const wantFar = space >= 1 ? 60000 : space > 0 ? 3000 : flying ? 900 : studioIntroT < 1 ? 460 : 260
     if (camera.far !== wantFar) { camera.far = wantFar; camera.updateProjectionMatrix() }
     if (flying) physSky.sky.position.copy(camera.position)
     // High up (the skydive's climb, the rocket's first minute) the air is thin: the ground 1-2 km below stays clear.
