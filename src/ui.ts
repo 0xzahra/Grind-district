@@ -857,24 +857,24 @@ export function mountUi(
       leaveLesson()
       body.replaceChildren(studio(filmFor('challenge')!, { back: showList, leave: close, finish: () => toast('Campus Challenge complete') }))
     }
-    const guide = createZahraGuide('campus', body).el
+    const guide = createZahraGuide('campus', body, __STUDIO_TITLE__).el
     const showList = () => {
       leaveLesson()
       const life = lifeList({para,button,finish:m=>finish(m)},showExtra)
       const board = () => void import('./leaderboard.ts').then((m) => {
-        if (guide.isConnected) body.replaceChildren(m.renderLeaderboard(button('← Your path', 'ghost', showList)))
+        if (body.querySelector('.lx')) body.replaceChildren(m.renderLeaderboard(button('← Your path', 'ghost', showList)))
       })
       const chartLab = () => void import('./chartLab.ts').then(({ openChartLab }) => {
-        if (!guide.isConnected) return
+        if (!body.querySelector('.lx')) return
         close()
         openChartLab(() => open('learn'))
       }).catch(() => toast('Chart Lab could not open. Please try again.'))
-      body.replaceChildren(guide, renderLearnHome(showCourse, board, life, showChallenge, chartLab, showList))
+      body.replaceChildren(...(__STUDIO_TITLE__ ? [] : [guide]), renderLearnHome(showCourse, board, life, showChallenge, chartLab, showList))
       if (__STUDIO_TITLE__ && !studioLearningPath()) {
         const choose = button('Choose your learning path', 'ghost', () => startStudioLesson({
           lesson: () => showList(), browse: showList,
         }, true))
-        guide.after(choose)
+        body.prepend(choose)
       }
       body.append(advice())
     }
@@ -991,6 +991,7 @@ export function mountUi(
       if (linked && !linked.hidden) linked.click()
       else studyNavigate('playground')
     })
+    if (__STUDIO_TITLE__) card.append(guide)
     return card
   }
 

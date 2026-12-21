@@ -32,6 +32,8 @@ export function lessonMentor(id: string, stage: Stage, pause: () => void) {
   mentorMark(button, stage === 'check' ? 'Help with this decision'
     : stage === 'end' ? 'Review the lesson' : stage === 'retry' ? 'Try again' : 'Help with this clip')
   if (stage === 'retry') button.classList.add('gd-guide-retry')
+  const dock = __STUDIO_TITLE__ ? node('div', '', 'gd-lesson-bubble') : null
+  if (dock) { button.classList.add('gd-study-bubble'); dock.append(button) }
   const cue = coachCues[stage === 'retry' ? 'replay' : stage]
   const guide = coachBar(cue, true)
   const panel = guide.bar
@@ -40,8 +42,12 @@ export function lessonMentor(id: string, stage: Stage, pause: () => void) {
   let changes: MutationObserver | undefined
   const stopWatching = () => {
     owner?.removeEventListener('click', onAction, true)
+    owner?.removeEventListener('play', onMediaPlay, true)
     changes?.disconnect()
     owner = null
+  }
+  const onMediaPlay = (e: Event) => {
+    if (e.target instanceof HTMLVideoElement) close()
   }
   const onAction = (e: Event) => {
     if (e.target instanceof Element && !panel.contains(e.target) && !button.contains(e.target)
@@ -62,11 +68,12 @@ export function lessonMentor(id: string, stage: Stage, pause: () => void) {
     owner = button.closest('.studio')
     if (owner) {
       owner.addEventListener('click', onAction, true)
+      if (dock) owner.addEventListener('play', onMediaPlay, true)
       changes = new MutationObserver(() => { if (!button.isConnected) stopWatching() })
       changes.observe(owner,{childList:true})
     }
     button.setAttribute('aria-expanded','true')
-    if (manual) panel.scrollIntoView({block:'nearest'})
+    if (manual && !dock) panel.scrollIntoView({block:'nearest'})
     guide.play(manual)
   }
   const done = node('button','Hide','gd-coach-key')
@@ -103,7 +110,8 @@ export function lessonMentor(id: string, stage: Stage, pause: () => void) {
   // has stopped, so Zahra can speak one short cue beside the question.
   queueMicrotask(() => {
     if (!button.isConnected) return
-    if (stage === 'check') open(false)
+    if (dock?.parentElement) dock.parentElement.append(dock)
+    else if (stage === 'check') open(false)
   })
-  return button
+  return dock ?? button
 }

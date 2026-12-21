@@ -1,4 +1,4 @@
-import { coachBar } from './coachBar.ts'
+import { coachBar, mentorMark } from './coachBar.ts'
 import { coachCues, areaCues } from './coachCues.ts'
 import './zahraGuide.css'
 import { projects } from './labScenarios.ts'
@@ -39,7 +39,7 @@ const labs: Record<ZahraArea, Practical> = {
 
 /** Local guidance only. Listen for explicit desk actions, not private text,
  * payment details or global input. The listener belongs to the desk's DOM. */
-export function createZahraGuide(area: ZahraArea, desk?: HTMLElement) {
+export function createZahraGuide(area: ZahraArea, desk?: HTMLElement, bubble = false) {
   const rail = document.createElement('div')
   rail.className = 'gd-guide-rail'
   const line = (where: ZahraArea) => where === 'campus' || where === 'career' ? coachCues.campus : areaCues[where]
@@ -62,6 +62,43 @@ export function createZahraGuide(area: ZahraArea, desk?: HTMLElement) {
   // Put the chooser and its action together above the extra reading on short screens.
   el.append(title, picker, tip, check)
   rail.append(coach.bar, el)
+  if (bubble) {
+    rail.classList.add('gd-campus-bubble')
+    const toggle = document.createElement('button')
+    toggle.type = 'button'
+    toggle.className = 'gd-study-bubble'
+    toggle.setAttribute('aria-label', 'Zahra · Campus guide')
+    toggle.setAttribute('aria-expanded', 'false')
+    mentorMark(toggle, 'Campus guide')
+    const contents = document.createElement('div')
+    contents.className = 'gd-campus-bubble-panel'
+    contents.hidden = true
+    contents.append(coach.bar, el)
+    const close = () => {
+      contents.hidden = true
+      toggle.setAttribute('aria-expanded', 'false')
+      coach.dismiss()
+    }
+    toggle.onclick = () => {
+      if (!contents.hidden) { close(); return }
+      contents.hidden = false
+      toggle.setAttribute('aria-expanded', 'true')
+      coach.play(true)
+    }
+    rail.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || contents.hidden) return
+      event.preventDefault()
+      event.stopPropagation()
+      close()
+      toggle.focus()
+    })
+    desk?.addEventListener('click', event => {
+      if (event.target instanceof Element && event.target.closest('button,summary')) close()
+    }, true)
+    new MutationObserver(() => { if (!desk?.querySelector('.lx')) close() })
+      .observe(desk!, { childList: true })
+    rail.append(toggle, contents)
+  }
   let current: ZahraArea | undefined, actions = 0
   play.onclick = () => {
     coach.dismiss()
@@ -87,7 +124,7 @@ export function createZahraGuide(area: ZahraArea, desk?: HTMLElement) {
     coach.say(line(where))
   }
   show(area)
-  coach.welcome()
+  if (!bubble) coach.welcome()
   // Observe only explicit desk buttons. No input, recording or saved history.
   const action = (e: Event) => {
     if (!rail.isConnected || !(e.target instanceof Element) || rail.contains(e.target) || !e.target.closest('button,summary')) return
@@ -98,8 +135,8 @@ export function createZahraGuide(area: ZahraArea, desk?: HTMLElement) {
     else el.classList.add('gd-has-cue')
     coach.say(coachCues.safety)
   }
-  if (desk) desk.addEventListener('click', action)
-  else queueMicrotask(() => rail.parentElement?.querySelector('.xch-body')?.addEventListener('click', action))
+  if (desk && !bubble) desk.addEventListener('click', action)
+  else if (!desk && !bubble) queueMicrotask(() => rail.parentElement?.querySelector('.xch-body')?.addEventListener('click', action))
   el.addEventListener('toggle', () => {
     if (!el.open) return
     if (!el.classList.contains('gd-has-cue')) { coach.say(coachCues.select); return }
