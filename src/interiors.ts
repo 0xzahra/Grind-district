@@ -1035,6 +1035,7 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
       return inside === 'house' && floorLevel === 0 && p && x > p.x0 && x < p.x1 && z > p.z0 && z < p.z1 ? 0.1 : null
     },
     roomFor(spotId: string): RoomId | null {
+      if (__STUDIO_TITLE__ && spotId === 'mcgrind-dining') return 'mcgrind'
       for (const id of Object.keys(STREET) as RoomId[]) if (STREET[id].spot === spotId) return id
       return null
     },

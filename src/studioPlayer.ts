@@ -46,7 +46,7 @@ import { isEnglish } from './i18n.ts'
 import { drawInternetDecision, drawInternetLesson, internetCue } from './internetLessonArt.ts'
 
 type Options={
- junior?:boolean; skipOpening?:boolean; back:()=>void; leave:()=>void; onward?:()=>void; certificate?:()=>void
+ junior?:boolean; skipOpening?:boolean; autoplay?:boolean; back:()=>void; leave:()=>void; onward?:()=>void; certificate?:()=>void
  finish?:(picks:number[],missed:Set<number>)=>void
  group?:(back:()=>void)=>void; ask?:HTMLElement
  track?:(idx:number,question:boolean)=>void
@@ -64,6 +64,8 @@ export function studio(f:Film,o:Options){
  if(o.junior||!isEnglish()||!releasedMentorLessons.has(f.id))return legacyStudio(f,o)
  const root=node('section','studio gd-release-mentor');root.setAttribute('aria-label',f.title);root.tabIndex=-1
  const studioStarter = __STUDIO_TITLE__ && (f.id==='internet'||f.id==='money'||f.id==='webEras')
+ const videoCovers: Record<string,string> = { internet: 'internet', money: 'money', webEras: 'web-eras' }
+ let launchAutoplay = studioStarter && o.autoplay === true
  const studioThemeKey='gd.studio.studyTheme'
  let studioTheme:'light'|'dark'='light'
  if(studioStarter){
@@ -90,7 +92,8 @@ export function studio(f:Film,o:Options){
  // Reuse the actual media element across chapters and quiz breaks. Some
  // browsers grant unmuted playback to an element, not to the entire page.
  const mentorVideo=node('video','st-mentor-video')
- mentorVideo.controls=true;mentorVideo.playsInline=true;mentorVideo.preload=studioStarter?'auto':'metadata'
+ mentorVideo.controls=true;mentorVideo.playsInline=true;mentorVideo.preload=studioStarter?'none':'metadata'
+ if(studioStarter)mentorVideo.poster='/campus/posters/'+videoCovers[f.id]+'.webp'
  try{mentorVideo.muted=localStorage.getItem('gd.lessonVoice')==='off'||localStorage.getItem('gd.voices')==='off'}catch{/* storage can be blocked */}
  // One explicit fallback applies for the rest of a session; the original lessons never disappear.
  const params=new URLSearchParams(location.search)
@@ -325,6 +328,11 @@ export function studio(f:Film,o:Options){
    const video=mentorVideo
    const action=node('div','st-mentor-video-actions')
    const clipStatus=node('p','st-mentor-video-status');clipStatus.setAttribute('role','status')
+   const unmute=btn('Turn sound on',()=>{
+    video.muted=false
+    attemptPlayback(false)
+   },'st-mentor-video-unmute')
+   unmute.hidden=true
    video.setAttribute('aria-label',mentorSegment.label)
    const play=node('button','st-mentor-video-play st-go','Play clip')
    play.type='button'
@@ -357,7 +365,7 @@ export function studio(f:Film,o:Options){
    if(intro){stage.append(intro);removeOpening=()=>intro.remove()}
    const playPractice=playgroundPracticeButton(f.id)
    playPractice.classList.add('st-playground-link')
-   wrap.append(stage,clipStatus,action,old,playPractice)
+   wrap.append(stage,clipStatus,unmute,action,old,playPractice)
    if(replay>=0)wrap.append(node('p','st-hint',guided?.nudges[replay]??f.checks[replay]!.hint))
    if(!o.junior){
     const saveClip=btn(mentorSegment.part==='inbox-intro'?'Download original lesson':'Download',openDownload)
@@ -370,12 +378,18 @@ export function studio(f:Film,o:Options){
    let completed=false,engaged=false,played=false,initialized=false,requests=0
    const visible=()=>!root.closest('[hidden],[inert],dialog:not([open])')
    const active=()=>!completed&&video.isConnected&&video.parentElement===stage&&visible()
-   function attemptPlayback(automatic:boolean){
+   function attemptPlayback(automatic:boolean, allowMutedFallback=false){
     if(!active()||document.hidden)return
     removeOpening()
     const request=++requests
     void video.play().catch(error=>{
      if(!active()||request!==requests||error?.name==='AbortError')return
+     if(error?.name==='NotAllowedError'&&allowMutedFallback&&!video.muted){
+      video.muted=true
+      unmute.hidden=false
+      attemptPlayback(true)
+      return
+     }
      chainMentorPlayback=false
      showPlay(true)
      if(error?.name==='NotAllowedError'){
@@ -420,6 +434,7 @@ export function studio(f:Film,o:Options){
     showPlay(false);clipStatus.textContent=''
    }
    video.onvolumechange=()=>{
+    if(!video.muted)unmute.hidden=true
     if(!active()||video.paused||!played)return
     if(!video.muted&&speechBusy())stopSpeaking()
     duckMusic(!video.muted)
@@ -472,11 +487,16 @@ export function studio(f:Film,o:Options){
      video.append(captions);captions.track.mode='showing'
     }
    }
-   // Ask to play on insertion, not several seconds later when metadata
-   // happens to arrive. A previous deliberate Play is still required.
+   // Only the title's explicit Try button can start the first clip on entry.
+   // A normal course visit stays on the new cover until the player hits Play.
    queueMicrotask(()=>{
     if(!active())return
     if(sameSource&&video.readyState>=1)position()
+    if(launchAutoplay){
+     launchAutoplay=false
+     attemptPlayback(true,true)
+     return
+    }
     if(!chainMentorPlayback||document.hidden)return
     const connection=(navigator as Navigator & {connection?:{saveData?:boolean;effectiveType?:string}}).connection
     if(!connection?.saveData&&!/2g$/.test(connection?.effectiveType??''))attemptPlayback(true)

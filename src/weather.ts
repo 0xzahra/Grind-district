@@ -8,7 +8,7 @@ import type { Graphics } from './logic.ts'
  * Zero per-frame allocations.
  */
 export function createWeather(scene: THREE.Scene, ground: THREE.MeshStandardMaterial, graphics: Graphics) {
-  const count = graphics === 'high' ? 900 : graphics === 'medium' ? 450 : 0
+  const count = graphics === 'high' ? 900 : graphics === 'medium' ? 450 : __STUDIO_TITLE__ ? 100 : 0
   const geo = new THREE.PlaneGeometry(0.012, 0.55)
   const mat = new THREE.MeshBasicMaterial({ color: 0xb9c4cc, transparent: true, opacity: 0, depthWrite: false, fog: true })
   const mesh = new THREE.InstancedMesh(geo, mat, Math.max(1, count))
@@ -49,7 +49,7 @@ export function createWeather(scene: THREE.Scene, ground: THREE.MeshStandardMate
         nextFlash -= dt
         if (nextFlash <= 0) { flash = 1; nextFlash = 9 + Math.random() * 18 }
       }
-      const show = count > 0 && outside && rain > 0.02
+      const show = count > 0 && (graphics !== 'low' || forcedRain === true) && outside && rain > 0.02
       mesh.visible = show
       if (show) {
         mat.opacity = 0.32 * rain

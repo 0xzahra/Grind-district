@@ -145,6 +145,7 @@ export type PanelId =
   | 'house'
   | 'city'
   | 'climate'
+  | 'climate-look'
   | 'diploma'
   | 'bounty'
   | 'conference'

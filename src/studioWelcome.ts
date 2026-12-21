@@ -10,10 +10,10 @@ import './studioWelcome.css'
 
 type Routes = { lesson: (id: SkillId) => void; browse: () => void }
 
-export function startStudioLesson(routes: Routes): void {
+export function startStudioLesson(routes: Routes, chooseAfterTrial = false): void {
   if (!__STUDIO_TITLE__) { routes.lesson(nextMission() ?? 'internet'); return }
   if (studioLearningPath() === 'browse') { routes.browse(); return }
-  if (studioLearningPath() || Object.values(getSave().skills).some(skill => skill?.passed)) {
+  if (studioLearningPath() || (!chooseAfterTrial && Object.values(getSave().skills).some(skill => skill?.passed))) {
     const id = nextMission()
     if (id) routes.lesson(id)
     else routes.browse()

@@ -38,6 +38,9 @@ import { step as journeyStep } from './journey.ts'
 import { getAddress } from 'viem'
 import { COURSES, cafeBoard } from './courses.ts'
 import { renderLearnHome } from './learnUi.ts'
+import { climateNodes } from './carbonClimate.ts'
+import { studioLearningPath } from './studioLearningPath.ts'
+import { startStudioLesson } from './studioWelcome.ts'
 import { lessonDisplayTitle } from './lessonDisplayTitle.ts'
 import { filmFor } from './studio.ts'
 import { studio } from './studioPlayer.ts'
@@ -150,7 +153,7 @@ import {
 
 type Tab = 'today' | 'cv' | 'resume' | 'portfolio' | 'books'
 type PeerView = { shot: string | null; partial: boolean; onMessage: () => void }
-type OpenExtra = { shared?: SharedProfile; tab?: Tab; house?: HouseId; peer?: PeerView; course?: SkillId; startClip?: number; desk?: import('./lessonLinks.ts').Desk }
+type OpenExtra = { shared?: SharedProfile; tab?: Tab; house?: HouseId; peer?: PeerView; course?: SkillId; fromClimate?: 'climate' | 'settings'; autoplayFirstLesson?: boolean; startClip?: number; desk?: import('./lessonLinks.ts').Desk }
 
 type Hooks = {
   /** Grind Ring kiosk: free stools, take one, and show the drink that was just served. */
@@ -468,6 +471,8 @@ export function mountUi(
   let courseHold: SkillId | null = null
   let initialDesk: import('./lessonLinks.ts').Desk = 'spot'
   let startClip = 0
+  let autoplayFirstLesson = false
+  let fromClimate: 'climate' | 'settings' = 'climate'
 
   sheet.addEventListener('pointerdown', (event) => {
     if (event.target !== sheet) return
@@ -863,9 +868,15 @@ export function mountUi(
         openChartLab(() => open('learn'))
       }).catch(() => toast('Chart Lab could not open. Please try again.'))
       body.replaceChildren(guide, renderLearnHome(showCourse, board, life, showChallenge, chartLab, showList))
+      if (__STUDIO_TITLE__ && !studioLearningPath()) {
+        const choose = button('Choose your learning path', 'ghost', () => startStudioLesson({
+          lesson: () => showList(), browse: showList,
+        }, true))
+        guide.after(choose)
+      }
       body.append(advice())
     }
-    const showCourse = (id: SkillId) => {
+    const showCourse = (id: SkillId, autoplay = false) => {
       if (String(id)==='challenge') {showChallenge();return}
       const extra = LIFE.find(x=>x.id===id)
       if(extra){showExtra(extra);return}
@@ -927,7 +938,7 @@ export function mountUi(
         lessonNow = { id, card: 0, where: 'lesson' }
       }
       const player = studio(film, {
-        back: showList, leave: close, skipOpening: !!passed || resuming,
+        back: showList, leave: close, skipOpening: !!passed || resuming, autoplay,
         ask: askZahraKey(id, film.title),
         certificate: passed && section && qualifies() ? () => void openSectionCertificate(section.id) : undefined,
         onward: passed ? () => { const next = nextMission(); if (next && next !== id) showCourse(next); else showList() } : undefined,
@@ -971,7 +982,7 @@ export function mountUi(
       })
       body.replaceChildren(player)
     }
-    if (courseHold) { const c = courseHold; courseHold = null; showCourse(c) } else showList()
+    if (courseHold) { const c = courseHold; courseHold = null; showCourse(c, autoplayFirstLesson) } else showList()
     return frame('Campus', body)
   }
 
@@ -1729,6 +1740,7 @@ export function mountUi(
     const activeLabel = (group: HTMLElement) => group.querySelector('.primary')?.textContent ?? ''
     const body = stack(
       settingsRow('Theme', theme, 'quick'),
+      ...(__STUDIO_TITLE__ ? [settingsRow('Appearance', button('Seasons & climate', 'ghost', () => open('climate-look', { fromClimate: 'settings' })))] : []),
       settingsRow('Language', languagePicker(), 'quick'),
       screenTimeBox(),
       settingsGroup('account', 'Account', [signedIn ? 'Signed in' : 'Guest'],
@@ -2102,6 +2114,8 @@ export function mountUi(
       }
       case 'diploma':
         return renderSimple('Graduation 🎓', diplomaNodes({ para, button }, () => { close(); window.dispatchEvent(new CustomEvent('gd:home', { detail: { op: 'enter', id: 'grad', viewing: true } })) }))
+      case 'climate-look':
+        return renderSimple('Seasons & climate', climateNodes({ para, button }, close, () => open(fromClimate)))
       case 'climate': {
         // The Carbon desk: what a carbon credit is, the three questions a good one answers, and a practice pledge
         // to one of three projects, each explained with the check to make.
@@ -2112,6 +2126,10 @@ export function mountUi(
           trees: ['Trees planted along the roads take in carbon as they grow and cool the street.', 'Check: will they still be standing in twenty years?'],
         }
         return guidedDesk('climate', 'Carbon desk', [
+          ...(__STUDIO_TITLE__ ? [
+            para('Explore how seasons and climate affect the city, and what helps protect the places we live.', 'kicker'),
+            button('Seasons & climate', 'primary', () => open('climate-look', { fromClimate: 'climate' })),
+          ] : []),
           para('Learn how carbon credits work, then make a practice pledge.', 'kicker'),
           para('A carbon credit is a certificate that says one tonne of carbon dioxide was kept out of the air, or taken out of it. Companies buy them to balance pollution they cannot cut yet.'),
           para('A good credit answers three questions: what was cut, who measured it, and would it have happened anyway without the money? A nice logo answers none of them.'),
@@ -2329,6 +2347,8 @@ export function mountUi(
     courseHold = extra?.course ?? null
     initialDesk = extra?.desk ?? 'spot'
     startClip = extra?.startClip ?? 0
+    fromClimate = extra?.fromClimate ?? 'climate'
+    autoplayFirstLesson = __STUDIO_TITLE__ && panel === 'learn' && extra?.course === 'internet' && extra.autoplayFirstLesson === true
     sheet.hidden = false
     sheet.setAttribute('role', 'dialog')
     sheet.setAttribute('aria-modal', 'true')

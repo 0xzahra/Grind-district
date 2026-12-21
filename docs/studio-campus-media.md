@@ -10,6 +10,9 @@ Campus browse and continue cards share a render of that outfit, combined with th
 | Welcome, Mentor bubble, coach, Campus signs | `zahra-avatar.webp` |
 | Mentor panel | `zahra-full.webp` |
 | Campus thumbnails | `zahra-cover.webp` with individual course illustrations |
+| Starter video player covers | `/campus/posters/` (Internet, Money, and Web eras) |
 | Interactive demo video poster | `zahra-demo.webp` |
 
 The MP4 and WebM clips are not changed by a skin update. To change the clothes worn inside the recordings, render their original scenes again with this rig and outfit. Preserve original voice timing, shot order, captions and scored decisions. Don't put a still, sticker or card over a playing video.
+
+The Studio title’s **Try your first lesson** opens the Internet film and requests playback. If the browser blocks sound, it tries muted with a visible sound button. Normal Campus visits stay on the cover until Play; the learning-path choice is in Campus.

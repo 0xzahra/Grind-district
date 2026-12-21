@@ -1,3 +1,4 @@
+import { carbonDeskExhibit } from './carbonClimate.ts'
 import { paintStudioPavers, studioPalms } from './studioStreets.ts'
 import { mentorIcon } from './mentorAppearance.ts'
 import { buildMemeGallery, MEME_GALLERY_FOOT } from './memeGalleryWorld.ts'
@@ -447,7 +448,8 @@ export function createWorld(options: {
     scene.add(terrace.group)
     nearOnly.push({ o: terrace.people, x: -14, z: -50, r: 42 })
     obstacles.push(...terrace.obstacles)
-    spot('cafe-counter', -19.85, -47.1, 2.6, 'McGrind terrace', 'Order coffee or read today’s market board.', 'cafe', 'Menu and board')
+    if (__STUDIO_TITLE__) spot('mcgrind-dining', -19.85, -45.6, 1.65, 'McGrind dining room', 'Dine in, order at the counter or work a kitchen shift.', undefined, 'Go inside')
+    else spot('cafe-counter', -19.85, -47.1, 2.6, 'McGrind terrace', 'Order coffee or read today’s market board.', 'cafe', 'Menu and board')
     spot('campus-cafe', mcg.x + 2.9, -53 + 3.5 + 1.95, 1.7, CAFE_NAME, 'The coffee hatch at McGrind: coffee, boba, smoothies and a bite, and today\'s market board in plain words.', 'cafe', 'Menu and board')
   }
   // McGrind's patio: parasols, tables of people eating, friends chatting by the hiring boards.
@@ -667,8 +669,9 @@ export function createWorld(options: {
   // z was -16: its footprint overlapped the Boutique shell (22,-22) by ~2.3m x / 0.8m z. Moved clear.
   const net = addBuilding({ x: 28, z: -13, w: 8, d: 6, h: 3.4, door: 'pz', title: 'Terminal café', subtitle: 'gossip and posts', seed: 37, style: 'glass' })
   spot('net', net.x, net.z, 2.3, 'Internet café', `Read today's market headlines, same as the board at ${SHOW_GRANT_CAFE ? 'the campus café' : 'McGrind'}.`, 'cafe', 'Read the room')
-  const desk = addBuilding({ x: -28, z: 16, w: 4.4, d: 2.6, h: 2.6, door: 'px', title: 'Carbon desk', subtitle: 'practice pledge', seed: 41, style: 'kiosk', mint: true })
-  spot('climate', desk.x, desk.z, 2.3, 'Carbon desk', 'Back a climate project with in-game cash and log your pledge.', 'climate', 'The desk')
+  const desk = addBuilding({ x: -28, z: 16, w: 4.4, d: 2.6, h: 2.6, door: 'px', title: 'Carbon desk', subtitle: __STUDIO_TITLE__ ? 'seasons · climate' : 'practice pledge', seed: 41, style: 'kiosk', mint: true })
+  if (__STUDIO_TITLE__) scene.add(carbonDeskExhibit(-25.8, 16))
+  spot('climate', desk.x, desk.z, 2.3, 'Carbon desk', __STUDIO_TITLE__ ? 'Explore seasons, weather and ways to care for the city.' : 'Back a climate project with in-game cash and log your pledge.', 'climate', 'The desk')
   // Glass pavilion facing the plaza, just clear of the roundabout; the dealership platform sits beside it.
   const gadgets = addBuilding({ ...GADGETS, h: 3.1, door: 'nz', title: 'Gadgets', subtitle: 'phones · laptops · drones', seed: 47, style: 'pavilion' })
   spot('gadgets', gadgets.x, gadgets.z, 2.2, 'Gadgets', 'Phones, laptops, accessories and drones for in-game cash.', 'gadgets', 'Open the case')

@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { SHOW_GRANT_CAFE } from './cafeFlag.ts'
 import { foliageMaterial, shrubGeometry } from './trees.ts'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { blocked, type Obstacle } from './physics.ts'
@@ -101,7 +102,7 @@ export function createAmbient(scene: THREE.Scene, obstacles: Obstacle[], lite: b
     g.fillRect(0, 0, 64, 64)
     return new THREE.CanvasTexture(c)
   })()
-  const vents = [{ x: 28, z: -12.5 }, { x: -16, z: -50 }, { x: 31, z: -16 }]
+  const vents = [{ x: 28, z: -12.5 }, ...(SHOW_GRANT_CAFE ? [{ x: -16, z: -50 }] : []), { x: 31, z: -16 }]
   const steamN = lite ? 18 : 36
   const steamPos = new Float32Array(steamN * 3)
   const steamGeo = new THREE.BufferGeometry()

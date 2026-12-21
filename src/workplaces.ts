@@ -17,6 +17,21 @@ export function buildMcGrind(c: HallCtx, h: { shift: () => void; order: () => vo
   const green = c.std(0x0f7a48, 0.55), cream = c.std(0xfff4dc, 0.6), steel = c.std(0xb9c0c6, 0.3, 0.7), dark = c.std(0x23262a, 0.5, 0.3)
   const brown = c.std(0x6b3a1f, 0.8), gold = c.std(0xd9a83a, 0.35, 0.2)
   const bright = new THREE.MeshStandardMaterial({ color: 0x17f790, emissive: 0x17f790, emissiveIntensity: 0.5, roughness: 0.4 })
+  if (__STUDIO_TITLE__) {
+    const champagne = c.std(0xd3af73, .30, .52), timber = c.std(0x6e412a,.65)
+    const glow = new THREE.MeshBasicMaterial({color: 0xffedc0})
+    // Brass-edged walnut baffles and warm opal strips carry the same canopy through the restaurant.
+    for (const z of [-5.7, -2.9, 2.9, 5.7]) {
+      c.box(6.8,.09,.36,timber,-5.3,z,3.37,false)
+      c.box(6.7,.028,.22,champagne,-5.3,z,3.35,false)
+      c.box(6.1,.023,.10,glow,-5.3,z,3.32,false)
+    }
+    // Booth backs are away from the central aisle, window and existing NPC seats.
+    for (const z of [-6.65, 6.65]) {
+      c.box(4.4,.88,.34,green,-6.2,z,.09)
+      c.box(4.43,.045,.36,champagne,-6.2,z,.98,false)
+    }
+  }
   // Counter across the room; the wide gap at its north end, under the Staff sign, is the way into the kitchen.
   c.box(0.9, 1.05, 10.1, green, 1.2, 1.0)
   c.box(1.05, 0.05, 10.2, cream, 1.2, 1.0, 1.05, false)

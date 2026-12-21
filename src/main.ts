@@ -1,4 +1,3 @@
-import { startStudioLesson } from './studioWelcome.ts'
 import './cityStatsDashboard.css'
 import { cityMentor } from './cityMentor.ts'
 import { scamInboxReady } from './scamInboxPractice.ts'
@@ -26,6 +25,8 @@ import { resumeMusicOnFirstTap } from './music.ts'
 import { speakNpc, stopNpcSpeech, stopPassingSpeech } from './speech.ts'
 import { setAmbientPlace, setAmbientEnv, ensureAmbientOnGesture } from './ambient-audio.ts'
 import { createWeather } from './weather.ts'
+import { createCarbonClimate } from './carbonClimate.ts'
+import { foliageMaterial } from './trees.ts'
 import { canGraduate, graduatedOn } from './diploma.ts'
 import { setMixerViewer, posedHuman, releaseHuman, type HumanModel, type Look } from './humans.ts'
 import { createMentorCard, tourSeen } from './mentor.ts'
@@ -372,6 +373,7 @@ const apiAgents = createRemoteAgents(scene)
   performance.mark('gd:estate-beach-skyline-street')
   const traffic = createTraffic(scene, world.lanes, getSave().graphics)
   const weather = createWeather(scene, world.groundMat, matchMedia('(pointer: coarse)').matches ? 'low' : getSave().graphics)
+  const carbonClimate = __STUDIO_TITLE__ ? createCarbonClimate(scene, foliageMaterial(), world.groundMat, weather, matchMedia('(pointer: coarse)').matches) : undefined
   let bob = 0
   let hemiBase = 1
   // ~10 real minutes per in-game day. GN time in Settings picks where the clock starts.
@@ -3680,6 +3682,7 @@ const apiAgents = createRemoteAgents(scene)
       lightAcc = 0
       world.setDaylight(dayPhase)
       setCityPhase(dayPhase)
+      carbonClimate?.light(scene.fog instanceof THREE.FogExp2 ? scene.fog : null, world.sun, nightLevel)
       if (homes?.flying && scene.fog instanceof THREE.FogExp2) scene.fog.density *= 0.45 // clearer air up high
       if (clearAir !== 1 && scene.fog instanceof THREE.FogExp2) scene.fog.density *= clearAir // dev only: poster stills
       if (interiors.inside && scene.fog instanceof THREE.FogExp2) scene.fog.density = 0 // no street haze indoors
@@ -4264,6 +4267,7 @@ const apiAgents = createRemoteAgents(scene)
       camera.position.y += Math.sin(bob * 2) * amp
       camera.position.x += Math.cos(bob) * amp * 0.5
     }
+    carbonClimate?.tick(dt, camera, !interiors.inside && !homes?.inside && !homes?.flying, calmSky())
     { const pulse = weather.tick(dt, camera, !interiors.inside && homes?.inside !== 'gallery', calmSky())
       world.hemi.intensity = hemiBase * (1 - 0.18 * weather.rain()) + pulse * 0.9
       post.setFocus(camera.position.distanceTo(lookTarget)) }
@@ -4556,10 +4560,8 @@ const apiAgents = createRemoteAgents(scene)
         } else if (!guidedCity && tryFirstLesson && !linkedLesson) {
           try { sessionStorage.removeItem('gd.tryFirstLesson') } catch { /* private mode */ }
           firstOpened = Math.hypot(pos.x, pos.z + 40.4) < 5
-          startStudioLesson({
-            lesson: (id) => window.dispatchEvent(new CustomEvent('gd:course', { detail: id })),
-            browse: () => ui.open('learn'),
-          })
+          if (__STUDIO_TITLE__) ui.open('learn', { course: 'internet', autoplayFirstLesson: true })
+          else window.dispatchEvent(new CustomEvent('gd:course', { detail: nextMission() ?? 'internet' }))
         } else if (!guidedCity && linkedLesson && /^[a-zA-Z0-9]{2,30}$/.test(linkedLesson)) {
           // Demo, guide and shared lesson links wait for this one successful 3D reveal.
           // The usual course route still handles locks, progress and the decision checks.

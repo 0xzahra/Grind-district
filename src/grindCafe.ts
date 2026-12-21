@@ -192,6 +192,7 @@ export function mcgrindPatio(doorX: number, doorZ: number, many: boolean, covere
   const steel = std(0x1f2a26, 0.45, 0.6), top = std(0xf4f1ea, 0.5), seat = std(0x0f7a48, 0.6), food = std(0xe2a24a, 0.6), cup = top
   const canvas = new THREE.MeshStandardMaterial({ roughness: 0.8, side: THREE.DoubleSide, map: tex(256, 64, (g) => { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#f4f1ea' : MCGRIND_GREEN; g.fillRect(i * 32, 0, 32, 64) } }) })
   const tables: Array<[number, number]> = [[doorX - 4.6, doorZ + 2.4], [doorX - 4.6, doorZ + 5.4], [doorX + 4.4, doorZ + 5.6]]
+  if (__STUDIO_TITLE__ && !covered) tables.pop() // The walk-up lane stays free of tables.
   const seated: CrowdSpot[] = []
   const obstacles: Obstacle[] = []
   for (const [tx, tz] of tables) {
@@ -241,6 +242,22 @@ export function mcgrindDining(many: boolean): Built {
     box(parts, steel, 0.08, 0.9, 0.08, x, 3.42, -52)
     cyl(parts, warm, 0.12, 0.32, 0.25, x, 3.2, -52)
   }
+  if (__STUDIO_TITLE__) {
+    // A single canopy and illuminated trim run from the kitchen to the dining wing.
+    const gold = std(0xd2ad67, 0.26, 0.52), limestone = std(0xf2dfbb, 0.52)
+    box(parts, steel, 23.65, 0.32, 0.88, -20.75, 4.38, -46.68)
+    box(parts, steel, 9.1, 0.32, 3.05, -28, 4.38, -48.16)
+    box(parts, gold, 23.65, 0.045, 0.90, -20.75, 4.42, -46.68)
+    box(parts, limestone, 14.48, 0.035, 9.2, -16.24, 0.006, -51.8)
+    // Park the glass leaves beside the opening; keep a broad, uncluttered entrance.
+    for (const x of [-21.42, -18.28]) {
+      box(parts, glass, 0.82, 2.65, 0.055, x, 0.1, -46.99)
+      box(parts, gold, 0.82, 0.038, 0.078, x, 0.11, -46.99)
+      box(parts, gold, 0.82, 0.038, 0.078, x, 2.74, -46.99)
+      box(parts, gold, 0.05, 0.44, 0.055, x, 1.04, -46.92)
+    }
+    box(parts, warm, 2.82, 0.07, 0.045, -19.85, 2.83, -46.91)
+  }
   wall(-22.32, -47.2, 2, 0.08, glass)
   wall(-15.25, -47.2, 6.2, 0.08, glass)
   // Brass lettering over the walk-in bay, aligned with the menu interaction.
@@ -249,7 +266,7 @@ export function mcgrindDining(many: boolean): Built {
     g.fillStyle = '#eac88a'; g.fillRect(0, 123, 1024, 5)
     cupMark(g, 88, 62, 84, '#33f19c')
     g.fillStyle = '#fff4d6'; g.font = `700 66px ${FONT}`; g.textBaseline = 'middle'
-    g.fillText('McGRIND   /   TERRACE', 166, 66, 815)
+    g.fillText(__STUDIO_TITLE__ ? 'McGRIND  ·  DINE IN' : 'McGRIND   /   TERRACE', 166, 66, 815)
   }), toneMapped: false }))
   fascia.position.set(-19.85, 4.09, -46.51)
   fascia.userData.ghost = true
@@ -310,6 +327,17 @@ export function mcgrindWindow(cx: number, cz: number, d: number, many: boolean):
     const gh = b.hatch ? bh * 0.42 : bh
     put(parts, glass, new THREE.PlaneGeometry(bw, gh), b.x, y0 + bh - gh / 2, face + 0.09)
     if (b.hatch) {
+      if (__STUDIO_TITLE__) {
+        const sign = new THREE.Mesh(new THREE.PlaneGeometry(2.65, 0.39), new THREE.MeshBasicMaterial({ toneMapped: false, map: tex(512, 88, g => {
+          g.fillStyle = '#10382d'; g.fillRect(0, 0, 512, 88)
+          g.fillStyle = '#dab675'; g.fillRect(0, 84, 512, 4)
+          g.fillStyle = '#fff4d6'; g.font = '700 43px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'
+          g.fillText('ORDER & PICK UP', 256, 43)
+        }) }))
+        sign.position.set(b.x, 2.84, face + 0.14)
+        sign.userData.ghost = true
+        group.add(sign)
+      }
       box(parts, wood, bw + 0.2, 0.06, 0.62, b.x, 0.98, face + 0.62); box(parts, green, bw + 0.2, 0.98, 0.5, b.x, 0, face + 0.62)
       for (const k of [-0.7, 0.1, 0.8]) { box(parts, cream, 0.2, 0.1, 0.2, b.x + k, 1.04, face + 0.62); cyl(parts, cream, 0.05, 0.04, 0.13, b.x + k + 0.3, 1.04, face + 0.55, 10) }
       obstacles.push({ kind: 'box', x: b.x, z: face + 0.62, hx: bw / 2 + 0.1, hz: 0.3 })
