@@ -25,6 +25,72 @@ const merged = (list: B6[], m: THREE.Material): THREE.Mesh => {
   return mesh
 }
 
+/** Finishes the existing open Atelier storefront with a lit, walk-in sample wall.
+ * One merged mesh for each cabinet material and one for all folded fabric;
+ * no texture loads, live reflections or new lights. */
+function atelierSampleWall(group: THREE.Group, stone: THREE.Material, trim: THREE.Material, ink: THREE.Material, glow: THREE.Material) {
+  const frame: B6[] = [], metal: B6[] = [], backing: B6[] = [], lamps: B6[] = []
+  const folds: THREE.BufferGeometry[] = []
+  const cloth = new THREE.Shape()
+  const w = .47, d = .41, r = .055
+  cloth.moveTo(-w/2+r,-d/2); cloth.lineTo(w/2-r,-d/2)
+  cloth.quadraticCurveTo(w/2,-d/2,w/2,-d/2+r); cloth.lineTo(w/2,d/2-r)
+  cloth.quadraticCurveTo(w/2,d/2,w/2-r,d/2); cloth.lineTo(-w/2+r,d/2)
+  cloth.quadraticCurveTo(-w/2,d/2,-w/2,d/2-r); cloth.lineTo(-w/2,-d/2+r)
+  cloth.quadraticCurveTo(-w/2,-d/2,-w/2+r,-d/2); cloth.closePath()
+  const fold = new THREE.ExtrudeGeometry(cloth,{depth:.065,bevelEnabled:true,bevelSegments:1,steps:1,bevelSize:.012,bevelThickness:.01,curveSegments:2}).rotateX(-Math.PI/2)
+  const colors = [0xe8e2cf,0x244e3e,0xa28d72,0x87a991].map(c => new THREE.Color(c))
+  for (const [bay,z] of [-32.44,-30.5,-28.56].entries()) {
+    backing.push([122.74,1.48,z,.1,2.92,1.86])
+    frame.push([122.46,.17,z,.64,.34,1.89])
+    for (const side of [-1,1]) metal.push([122.21,1.58,z+side*.906,.04,2.57,.034])
+    for (const [row,y] of [.88,1.65,2.45].entries()) {
+      frame.push([122.48,y,z,.59,.072,1.86])
+      metal.push([122.172,y,z,.028,.028,1.85])
+      lamps.push([122.36,y-.042,z,.035,.012,1.79])
+      if (row === 2) continue
+      for (const side of [-1,1]) for (let k=0;k<3;k++) {
+        const piece=fold.clone().rotateY((k-1)*.036*side).translate(122.47+.009*k, y+.054+.086*k,z+side*.42)
+        const col=colors[(bay+row+(side===1?1:0)+(k===2?1:0))%colors.length]!
+        const attr=new Float32Array(piece.getAttribute('position').count*3)
+        for (let i=0;i<attr.length;i+=3) {attr[i]=col.r;attr[i+1]=col.g;attr[i+2]=col.b}
+        piece.setAttribute('color',new THREE.BufferAttribute(attr,3)); folds.push(piece)
+      }
+    }
+  }
+  // The consultation table fits along the NORTH edge, not in the public aisle or the window display.
+  // Brass plinth, reeded emerald joinery, cut-stone top and inset task light use the same four batches.
+  const cx=120.12, cz=-33.53
+  backing.push([cx,.52,cz,2.40,.88,.55])
+  frame.push([cx,1.02,cz,2.57,.11,.67])
+  metal.push([cx,.12,cz,2.29,.090,.53],[cx,.90,cz+.29,2.40,.027,.022])
+  for(let i=0; i<21; i++) backing.push([cx-1.12+i*.112,.54,cz+.305,.046,.61,.047])
+  lamps.push([cx,.958,cz+.313,2.35,.017,.018])
+  frame.push([cx,.632,-33.89,2.43,1.265,.12])
+  for(const sign of [-1,1])metal.push([cx+sign*1.17,1.03,-33.815,.027,1.98,.028])
+  // Pattern paper and a measuring scale, fixed to the worktop; no new game economy or items.
+  frame.push([cx-.34,1.083,cz,.97,.012,.36])
+  metal.push([cx-.34,1.092,cz+.13,.83,.008,.018],[cx+.48,1.088,cz-.08,.028,.018,.24])
+  for(let i=0;i<10;i++) metal.push([cx-.73+.083*i,1.093,cz+.098,.009,.008,i%3===0 ? .053 : .027])
+  // A shaped wall plaque with a gold reveal keeps the real shrimp logo undistorted.
+  const arch=(r:number)=>{const path=new THREE.Shape();path.moveTo(-r,0);path.lineTo(r,0);path.lineTo(r,.60);
+    path.absarc(0,.60,r,0,Math.PI,false);path.lineTo(-r,0);return path}
+  for(const [radius,z,mat] of [[1.17,-33.928,trim],[1.116,-33.877,ink]] as const){
+    const p=new THREE.Mesh(new THREE.ExtrudeGeometry(arch(radius),{depth:.035,bevelEnabled:false,curveSegments:12}),mat)
+    p.position.set(cx,1.25,z);group.add(p)
+  }
+  const logo = new THREE.TextureLoader().load('/brand/logo-new.webp');logo.colorSpace=THREE.SRGBColorSpace
+  const mark=new THREE.Mesh(new THREE.PlaneGeometry(1.20,1.20*453/733),new THREE.MeshBasicMaterial({map:logo,transparent:true,depthWrite:false,toneMapped:false}))
+  mark.position.set(cx,2.14,-33.831);mark.name='Atelier original shrimp mark';group.add(mark)
+  for (const [items,mat] of [[frame,stone],[metal,trim],[backing,ink],[lamps,glow]] as const) {
+    const mesh=merged(items,mat); mesh.castShadow=false;group.add(mesh)
+  }
+  const all=mergeGeometries(folds)!
+  const stack=new THREE.Mesh(all,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.94}))
+  stack.receiveShadow=true;group.add(stack)
+  fold.dispose();for (const p of folds) p.dispose()
+}
+
 export const HOTEL = { x0: -112, z0: -60, x1: -88, z1: -36, roof: 48 }
 export const MALL = { x0: 84, z0: -46, x1: 124, z1: -6, up: 6 }
 const buy = (X: TravelCtx, usd: number, label: string, where: string, d: Parameters<typeof adjust>[0], ok: string) => { const p = spendInGame(usd, label, where); X.toast(p.ok ? adjust(d, 'quiet') || ok : p.message) }
@@ -235,6 +301,12 @@ export function buildMall(A: Arch, X: TravelCtx): void {
       atelier.add(display)
       A.block(0, { x0: 116.06, x1: 117.96, z0: z - 0.91, z1: z + 0.91 })
     }
+    // Against the back wall only; leave the existing entry and window displays clear.
+    atelierSampleWall(atelier, limestone, brass, emerald, displayGlow)
+    A.block(0, { x0: 122.14, x1: 122.82, z0: -33.40, z1: -27.60 })
+    A.block(0, { x0:118.83, x1:121.41, z0:-33.88, z1:-33.18 })
+    A.use(0, { id:'mall-fashion-samples', x:120.94, z:-30.5, r:1.05,
+      title:'Atelier sample wall', body:'Explore the fabrics and try a look from the Boutique.', enter:'Try a look', action:'boutique' })
   }
   shop(0, 116, -26, 123, -19, 'GRIND TECH', '#7ad3ff', { id: 'mall-tech', title: 'Grind Tech', body: 'Phones, laptops and gadgets.', enter: 'Browse tech', action: 'gadgets' }, 'x0')
   shop(0, 116, -18, 123, -11, 'PHARMACY', '#2bd46b', { id: 'mall-pharmacy', title: 'Pharmacy', body: 'Medicine, vitamins and skin care.', enter: 'Pharmacy', action: 'pharmacy' }, 'x0')

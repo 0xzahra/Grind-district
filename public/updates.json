@@ -1540,6 +1540,12 @@
       "title": "Campus promenade and concourse",
       "body": "Walk limestone paving past planted islands and curved emerald-glass façades. Inside Campus, look for the new courses desk, fitted seating and glazed classroom fronts.",
       "push": false
+    },
+    {
+      "id": "u1221-studio-mcgrind-atelier",
+      "title": "New seating at McGrind and a refitted Atelier",
+      "body": "Stop by McGrind for shaded café seating, or visit the Grind Mall Atelier for the new fabric displays and tailoring desk.",
+      "push": false
     }
   ]
 }

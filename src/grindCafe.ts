@@ -12,6 +12,7 @@ import { hallCrowd, standing, STUDENTS, ATTENDEES, type Cast, type CrowdSpot } f
 import type { Obstacle } from './physics.ts'
 import { drawMcGrindMark, MCGRIND_GREEN } from './brandFronts.ts'
 import { houseplantMaterial, houseplantGeometry } from './trees.ts'
+import { studioCafeTerrace } from './studioCafeTerrace.ts'
 
 type Parts = Map<THREE.Material, THREE.BufferGeometry[]>
 const put = (parts: Parts, mat: THREE.Material, geo: THREE.BufferGeometry, x: number, y: number, z: number, ry = 0) => {
@@ -190,7 +191,8 @@ export function mcgrindPatio(doorX: number, doorZ: number, many: boolean, covere
   const group = new THREE.Group(); group.name = 'mcgrind-patio'
   const parts: Parts = new Map()
   const steel = std(0x1f2a26, 0.45, 0.6), top = std(0xf4f1ea, 0.5), seat = std(0x0f7a48, 0.6), food = std(0xe2a24a, 0.6), cup = top
-  const canvas = new THREE.MeshStandardMaterial({ roughness: 0.8, side: THREE.DoubleSide, map: tex(256, 64, (g) => { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#f4f1ea' : MCGRIND_GREEN; g.fillRect(i * 32, 0, 32, 64) } }) })
+  const studioOutdoor = __STUDIO_TITLE__ && !covered
+  const canvas = covered || studioOutdoor ? null : new THREE.MeshStandardMaterial({ roughness: 0.8, side: THREE.DoubleSide, map: tex(256, 64, (g) => { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#f4f1ea' : MCGRIND_GREEN; g.fillRect(i * 32, 0, 32, 64) } }) })
   const tables: Array<[number, number]> = __STUDIO_TITLE__
     ? covered
       ? [[-19.55, -53.85], [-15.6, -53.85], [-15.6, -50.15]]
@@ -199,20 +201,27 @@ export function mcgrindPatio(doorX: number, doorZ: number, many: boolean, covere
   const seated: CrowdSpot[] = []
   const obstacles: Obstacle[] = []
   for (const [tx, tz] of tables) {
-    box(parts, top, 0.9, 0.04, 0.9, tx, 0.74, tz); cyl(parts, steel, 0.04, 0.04, 0.72, tx, 0.02, tz, 8); box(parts, steel, 0.6, 0.03, 0.6, tx, 0, tz)
-    if (!covered) cyl(parts, steel, 0.025, 0.025, 2.3, tx, 0, tz, 6)
-    if (!covered) put(parts, canvas, new THREE.ConeGeometry(1.35, 0.5, 8, 1, true), tx, 2.35, tz)
-    box(parts, food, 0.18, 0.08, 0.18, tx - 0.15, 0.78, tz); cyl(parts, cup, 0.05, 0.04, 0.14, tx + 0.2, 0.78, tz + 0.1, 10)
+    if (!studioOutdoor) {
+      box(parts, top, 0.9, 0.04, 0.9, tx, 0.74, tz); cyl(parts, steel, 0.04, 0.04, 0.72, tx, 0.02, tz, 8); box(parts, steel, 0.6, 0.03, 0.6, tx, 0, tz)
+      if (canvas) {
+        cyl(parts, steel, 0.025, 0.025, 2.3, tx, 0, tz, 6)
+        put(parts, canvas, new THREE.ConeGeometry(1.35, 0.5, 8, 1, true), tx, 2.35, tz)
+      }
+      box(parts, food, 0.18, 0.08, 0.18, tx - 0.15, 0.78, tz); cyl(parts, cup, 0.05, 0.04, 0.14, tx + 0.2, 0.78, tz + 0.1, 10)
+    }
     for (const s of [-1, 1]) {
       const sz = tz + s * 0.75
-      box(parts, seat, 0.44, 0.05, 0.42, tx, 0.43, sz); box(parts, seat, 0.44, 0.44, 0.04, tx, 0.45, sz + s * 0.2)
-      for (const [dx, dz] of [[-0.18, -0.17], [0.18, -0.17], [-0.18, 0.17], [0.18, 0.17]]) box(parts, steel, 0.035, 0.43, 0.035, tx + dx!, 0, sz + dz!)
+      if (!studioOutdoor) {
+        box(parts, seat, 0.44, 0.05, 0.42, tx, 0.43, sz); box(parts, seat, 0.44, 0.44, 0.04, tx, 0.45, sz + s * 0.2)
+        for (const [dx, dz] of [[-0.18, -0.17], [0.18, -0.17], [-0.18, 0.17], [0.18, 0.17]]) box(parts, steel, 0.035, 0.43, 0.035, tx + dx!, 0, sz + dz!)
+      }
       seated.push({ x: tx, z: sz, yaw: s > 0 ? Math.PI : 0 })
     }
     obstacles.push({ kind: 'box', x: tx, z: tz, hx: 0.45, hz: 0.45 })
     for (const side of [-1, 1]) obstacles.push({ kind: 'box', x: tx, z: tz + side * 0.75, hx: 0.23, hz: 0.23 })
   }
   build(parts, group)
+  if (studioOutdoor) studioCafeTerrace(group, tables, [doorX - 2.9, doorZ - 1.45])
   const people = new THREE.Group(); people.name = 'mcgrind-patio-people'; group.add(people)
   hallCrowd(people, seated, [...ATTENDEES.slice(0, 2), ...STUDENTS.slice(2, 4)], { cap: many ? seated.length : 3, seatY: 0.45 })
   // Keep the main door and pickup queue clear; visitors gather beside the seating instead.
