@@ -1,3 +1,4 @@
+import { arrivalOverlay, STUDIO_ARRIVAL_MS } from './studioArrival.ts'
 import { studioTitleHorizon } from './studioStreets.ts'
 import * as THREE from 'three'
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js'
@@ -184,18 +185,54 @@ export function startPreview(canvas: HTMLCanvasElement, studioTitle = false): ()
     look.set(-5.85, 13.2, -49)
     camera.lookAt(look)
   }
-  if (studioTitle) frameStudio(0)
+  let film: { began: number; overlay: ReturnType<typeof arrivalOverlay> } | undefined
+  const filmPath = new THREE.CubicBezierCurve3(
+    new THREE.Vector3(-2.2, 13.5, -8), new THREE.Vector3(-1.25, 11, -15),
+    new THREE.Vector3(-.3, 5.6, -22), new THREE.Vector3(0, 3.4, -30),
+  )
+  const filmAim = new THREE.Vector3(0, 7.3, -47)
+  const finishFilm = (restoreFocus = true) => {
+    if (!film) return
+    const overlay = film.overlay
+    film = undefined
+    document.body.classList.remove('studio-title-flying')
+    overlay.finish()
+    if (restoreFocus) document.querySelector<HTMLElement>('#entry .en-more > summary')?.focus({ preventScroll: true })
+  }
+  const playFilm = (event: Event) => {
+    const menu = document.getElementById('menu')
+    if (disposed || film || !told || menu?.classList.contains('menu-fallback') ||
+        !menu?.classList.contains('preview-live') || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    event.preventDefault()
+    document.body.classList.add('studio-title-flying')
+    film = { began: performance.now(), overlay: arrivalOverlay(() => finishFilm()) }
+  }
+  const stopOnContextLoss = () => finishFilm(false)
+  if (studioTitle) {
+    frameStudio(0)
+    addEventListener('gd-watch-city-intro', playFilm)
+    canvas.addEventListener('webglcontextlost', stopOnContextLoss)
+  }
   void Promise.race([renderer.compileAsync(scene, camera).catch(() => undefined), new Promise((r) => window.setTimeout(r, 6000))]).then(() => { ready = true })
   const loop = (now: number) => {
     raf = requestAnimationFrame(loop)
-    if (!ready || document.hidden || now < hush || now - last < frameGap) return
+    if (!ready || document.hidden || (!film && now < hush) || now - last < frameGap) return
     if (document.getElementById('login-dlg')) { last = now; return }
     const began = performance.now()
     const dt = Math.min(0.05, (now - last) / 1000)
     last = now
     t += dt
     // The drone: along the flight path, with a little hover drift and a bank into the turns.
-    if (studioTitle) frameStudio(t)
+    if (film) {
+      const progress = Math.min(1, (now - film.began) / STUDIO_ARRIVAL_MS)
+      const ease = 1 - (1 - progress) ** 2
+      filmPath.getPoint(ease, camera.position)
+      look.copy(filmAim)
+      look.y += 2.4 * (1 - ease)
+      camera.lookAt(look)
+      film.overlay.update(progress)
+      if (progress === 1) finishFilm()
+    } else if (studioTitle) frameStudio(t)
     else {
       const u = along(t)
       camPath.getPoint(u, camera.position)
@@ -230,6 +267,9 @@ export function startPreview(canvas: HTMLCanvasElement, studioTitle = false): ()
   if (import.meta.env.DEV) Object.assign(window, { __previewT: (v: number) => { t = v } })
   return () => {
     disposed = true
+    finishFilm(false)
+    removeEventListener('gd-watch-city-intro', playFilm)
+    canvas.removeEventListener('webglcontextlost', stopOnContextLoss)
     cancelAnimationFrame(raf)
     removeEventListener('pointerdown', press, { capture: true })
     removeEventListener('keydown', press, { capture: true })

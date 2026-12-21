@@ -4,6 +4,7 @@ html body dialog.studio-arrival {
   width: 100%; max-width: none; height: 100dvh; max-height: none;
   background: transparent; overflow: hidden; color: #f8f4e8;
 }
+html body dialog.studio-arrival[open] { display: block !important; visibility: visible !important; }
 html body dialog.studio-arrival::backdrop {
   background: linear-gradient(0deg, #0a281c50, transparent 33%, transparent 83%, #0a281c24);
 }
@@ -60,3 +61,10 @@ body:not(.rail-shut) .studio-first-step,
 body:is(.sheet-open,.cc-sheet-on,.mentor-on,.online-open) .studio-first-step,
 body:has(dialog[open], #gd-modal) .studio-first-step { display: none; }
 body:has(.studio-first-step) #featured-lesson { visibility: hidden; }
+
+/* The replay uses the live title canvas, not a downloaded video or another game entry. */
+#entry .en-pill-intro { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  #menu.preview-live:not(.menu-fallback) #entry .en-pill-intro { display: flex; }
+}
+body.studio-title-flying #entry { visibility: hidden; }

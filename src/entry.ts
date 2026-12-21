@@ -124,6 +124,17 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
   if (__STUDIO_TITLE__) {
     const options = root.querySelector('.en-options')
     root.querySelector<HTMLButtonElement>('#play')!.hidden = true
+    const intro = document.createElement('button')
+    intro.type = 'button'
+    intro.className = 'en-pill en-pill-intro'
+    intro.innerHTML = '<span class="en-pi" aria-hidden="true">▶</span><b>Watch city intro</b>'
+    const more = root.querySelector<HTMLDetailsElement>('.en-more')
+    intro.addEventListener('click', () => {
+      if (!more) return
+      const played = !window.dispatchEvent(new Event('gd-watch-city-intro', { cancelable: true }))
+      if (played) more.open = false
+    })
+    options?.querySelector('.en-pills')?.append(intro)
     for (const selector of ['.en-demo', '.en-guest', '.en-session']) {
       const item = root.querySelector(selector)
       if (item && options) options.append(item)

@@ -1500,6 +1500,11 @@ const apiAgents = createRemoteAgents(scene)
     if (card.hidden) sheetBody.replaceChildren(el('p', 'No suggestions right now. Try a lesson or visit a place and check back.'))
   })
   picks.append(forYouKey)
+  if (__STUDIO_TITLE__) {
+    picks.classList.add('cc-wallet-needs')
+    picks.prepend(must<HTMLButtonElement>('#cc-status'))
+    forYouKey.hidden = true
+  }
   const scamKey = document.createElement('button')
   scamKey.type = 'button'; scamKey.id = 'cc-scam-resume'; scamKey.className = 'cc-quick-choice'; scamKey.hidden = true
   scamKey.textContent = 'Resume Scam Inbox'
