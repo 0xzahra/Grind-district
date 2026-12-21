@@ -3,6 +3,7 @@ import { COINS, money, formatQty } from './logic.ts'
 import { TOPUP, TRANSFER_FEE_BPS, topupReady } from './economy'
 import { track, flushTracking } from './track'
 import { gameWalletChip } from './privyWallet.ts'
+import './studioFallbackWallet.css'
 // Optional real wallet on Base (8453). Injected EIP-1193 only; the city never holds keys.
 // WalletConnect is not wired (needs a project ID). Lazy-loaded from Settings.
 import qrcode from 'qrcode-generator'
@@ -70,7 +71,8 @@ export function openWallet(): void {
   const dlg = el('div', '', 'wallet-dlg')
   dlg.id = 'wallet-dlg'
   dlg.setAttribute('role', 'dialog')
-  dlg.setAttribute('aria-label', 'Wallet on Base')
+  dlg.setAttribute('aria-label', __STUDIO_TITLE__ ? 'In-game Wallet' : 'Wallet on Base')
+  if (__STUDIO_TITLE__) dlg.classList.add('studio-fallback-wallet')
   const body = el('div', '', 'wallet-body')
   const closeBtn = el('button', 'Close', 'ghost')
   closeBtn.onclick = () => dlg.remove()
@@ -100,10 +102,13 @@ export function openWallet(): void {
     r.append(ic, mid, rt); return r
   }
   const showAssets = () => {
-    pane.replaceChildren(
+    const splitRows = [
       asset('Cash', 'Earned in the city', usd(split.earned), 'Spendable', 'In-game'),
       asset('Cash', 'Topped up (USDC on Base)', usd(split.toppedUp), 'Spendable', 'In-game'),
-    )
+    ]
+    // Keep internal accounting and the old layout; Studio displays spendable cash above the tabs.
+    splitRows.forEach(row => { row.hidden = __STUDIO_TITLE__ })
+    pane.replaceChildren(...splitRows)
     for (const [sym, name, qty, val] of rows) pane.append(asset(sym, name, usd(val), `${formatQty(qty)} held`, 'Practice — not real'))
     if (!rows.length) pane.append(el('p', 'No practice holdings yet. Try the trading floor.', 'muted'))
     pane.append(el('p', 'Practice assets are simulated prices for learning. They are not real crypto and cannot be withdrawn.', 'muted'))

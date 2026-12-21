@@ -1,0 +1,4 @@
+.studio-fallback-wallet .wx-row[hidden]{display:none!important}
+.studio-fallback-wallet .wx-hero{padding:10px 12px}
+.studio-fallback-wallet .wx-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:5px}
+.studio-fallback-wallet .wx-tabs button{min-height:44px;min-width:0;white-space:normal;padding:4px 6px!important}
