@@ -293,6 +293,7 @@ export async function startCity(onReveal: () => void, onFail: (error: unknown) =
     mark,
     aspect,
     reduceMotion,
+    playable: true,
     rankLabel: rankFor(getSave().xp).label,
     getSeries: () => ({ unit: getSave().unitHist, meme: getSave().memeHist }),
   })
@@ -1592,7 +1593,7 @@ const apiAgents = createRemoteAgents(scene)
     })
   }
   must('#cc-memes').addEventListener('click', () => openMemes())
-  for (const h of world.hotspots) if (h.id.startsWith('meme-exhibit-') || h.id === 'meme-gallery') h.use = () => { setCC(true); openMemes(false, h.id.replace(/^meme-exhibit-/, '')) }
+  for (const h of world.hotspots) if (h.id.startsWith('meme-exhibit-') || h.id === 'meme-gallery' || h.id === 'meme-gallery-host') h.use = () => { setCC(true); openMemes(false, h.id.startsWith('meme-exhibit-') ? h.id.slice('meme-exhibit-'.length) : undefined) }
   const noteInbox = createNotificationInbox({
     notes: getNotes, mark: markRead,
     action: (note) => {

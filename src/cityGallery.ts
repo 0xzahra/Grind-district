@@ -1,3 +1,4 @@
+import { studioGalleryLounge } from './studioGalleryLounge.ts'
 import { studioRevolvingDoor } from './studioDoor.ts'
 import { STUDIO_BRASS, STUDIO_FRAME, STUDIO_GLASS, STUDIO_STONE, studioPortal } from './studioStreets.ts'
 // The Chain Gallery in the city (where the Chain Atlas building used to stand, south-east of the plaza): one glass hall
@@ -222,10 +223,17 @@ export function buildCityGallery(scene: THREE.Scene, o: { obstacles: Obstacle[];
         go(p ? c.name + ': ' + c.coin.split(' ')[0] + ' $' + (p.usd >= 1 ? p.usd.toLocaleString('en-US', { maximumFractionDigits: 2 }) : p.usd.toPrecision(3)) + ', ' + (p.chg >= 0 ? '+' : '') + p.chg.toFixed(1) + '% today' : c.name + ': ' + c.one)
       })
   }
+  const lounge = __STUDIO_TITLE__ ? studioGalleryLounge(grp, o.obstacles, cx - 5.1, G.z0 + 4.4, 0, true) : null
+  lounge?.placeHost()
   const spots: Hotspot[] = [
     { id: 'chain-atlas-stand', x: RING.x, z: RING.z, r: 2.7, title: 'Chain Atlas', body: 'Every big blockchain in one place: what it is, how fast it runs, what people build and earn there, and its blocks arriving live. Display and reading only.', enter: 'Open the atlas', use: () => open('_atlas') },
     ...placed.map((p, i): Hotspot => ({ id: 'chain-' + p.id, x: p.stand.x, z: p.stand.z, r: 1.15, title: p.name + ' · Chain Gallery', body: (list[i]?.one ?? '') + ' Tap its block, or the button, to open ' + p.name + ' in the Chain Atlas.', enter: 'Open ' + p.name, use: () => open(p.id) })),
   ]
+  if (lounge) spots.push({
+    id: 'chain-gallery-host', x: lounge.x, z: lounge.z, r: 1.35, title: 'Chain Gallery host',
+    body: 'Welcome. Compare what people build on different chains before you pick one to explore.',
+    enter: 'Browse the Chain Atlas', use: () => open('_atlas'),
+  })
   const hit = new THREE.Vector3()
   const boxes: Array<{ id: string; box: THREE.Box3 }> = [
     ...placed.map((p) => ({ id: p.id, box: new THREE.Box3(new THREE.Vector3(p.x - 0.7, 0, p.z - 0.7), new THREE.Vector3(p.x + 0.7, BLOCK_TOP, p.z + 0.7)) })),

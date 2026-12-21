@@ -126,6 +126,7 @@ export function createWorld(options: {
   mark: THREE.Texture
   aspect: number
   reduceMotion: boolean
+  playable?: boolean
   rankLabel: string
   getSeries: () => Series
 }): World {
@@ -472,7 +473,8 @@ export function createWorld(options: {
 
   const floor = addBuilding({ x: -48, z: 0, w: 12, d: 16, h: 6, door: 'px', title: 'Trade', subtitle: 'spot book', seed: 11, style: 'glass', mint: true, floors: 3 })
   spot('trade', floor.x, floor.z, 2.6, 'Trading floor', 'Buy and sell coins and tokens with in-game cash and practise sizing your trades.', 'trade', 'Open the book')
-  const memeExhibits = buildMemeGallery(scene, obstacles)
+  const { exhibitsInHall: memeExhibits, host: memeHost } = buildMemeGallery(scene, obstacles, options.playable)
+  if (memeHost) spot('meme-gallery-host', memeHost.x, memeHost.z, 1.35, 'Meme Gallery host', 'Pick an exhibit to see where the joke started, and how the token came later.', undefined, 'Browse meme history')
   spot('meme-gallery', 42.7, 0, 1.6, 'Meme Gallery', 'Walk in to see where internet memes and the tokens they inspired came from.', undefined, 'Browse meme history')
   spot('bounty', 45.7, 4.5, 1.5, 'Bounty board', 'Post a practice update or read the work board.', 'bounty', 'Open bounties')
   for (const item of memeExhibits) spot('meme-exhibit-' + item.id, item.x, item.z, 1.2, item.ticker + ' exhibit', item.caption, undefined, 'Read the story')

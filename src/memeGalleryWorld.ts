@@ -1,3 +1,4 @@
+import { studioGalleryLounge } from './studioGalleryLounge.ts'
 import { studioRevolvingDoor } from './studioDoor.ts'
 import { STUDIO_BRASS, STUDIO_GLASS, STUDIO_STONE, studioPortal } from './studioStreets.ts'
 import * as THREE from 'three'
@@ -12,7 +13,7 @@ const exhibits = [
 ] as const
 
 /** Open west entrance; full-length display glazing and short exhibit plinths. */
-export function buildMemeGallery(scene: THREE.Scene, obstacles: Obstacle[]) {
+export function buildMemeGallery(scene: THREE.Scene, obstacles: Obstacle[], playable = false) {
   const hall = new THREE.Group(); hall.name = 'Meme Gallery'; scene.add(hall)
   const frame = new THREE.MeshStandardMaterial({color:0x183e34, roughness:.62})
   const floor = new THREE.MeshStandardMaterial({color:0xe5d8b6, roughness:.85})
@@ -63,7 +64,9 @@ export function buildMemeGallery(scene: THREE.Scene, obstacles: Obstacle[]) {
     panel.rotation.y=-Math.PI/2; panel.position.set(53.79,2.87,z); hall.add(panel)
     box(53.87,2.87,z,.12,1.79,1.46,__STUDIO_TITLE__ ? brass : frame)
   }
-  return exhibits.map(([id,ticker,caption,color],i) => {
+  const lounge = __STUDIO_TITLE__ ? studioGalleryLounge(hall, obstacles, 45.28, -5.28, Math.PI / 2, false) : null
+  if (playable) lounge?.placeHost()
+  const exhibitsInHall = exhibits.map(([id,ticker,caption,color],i) => {
     const z=(i-2)*2.75, x=51.45
     const base=new THREE.MeshStandardMaterial({color,roughness:.68})
     box(x,.52,z,1.65,.85,1.7,__STUDIO_TITLE__ ? limestone : frame); box(x,.95,z,1.76,.12,1.82,__STUDIO_TITLE__ ? brass : base)
@@ -74,4 +77,5 @@ export function buildMemeGallery(scene: THREE.Scene, obstacles: Obstacle[]) {
     obstacles.push({kind:'box',x,z,hx:.88,hz:.91})
     return {id,x:x-1.75,z,ticker,caption}
   })
+  return {exhibitsInHall, host: lounge ? { x: lounge.x, z: lounge.z } : null}
 }

@@ -1500,6 +1500,12 @@
   {"id":"u1220-studio-lesson-arc","title":"Start with a lesson on Studio Preview","body":"Try your first lesson from the opening screen. On phones, the five round shortcuts follow the joystick in a curved band.","push":false},
   {"id":"u1221-studio-campus-welcome","title":"Choose how you learn at Campus","body":"Zahra gives you a quick welcome. Start with The Internet on the guided path, or browse Campus to pick your own lesson.","push":false},
   {"id":"u1221-studio-mentor-kit","title":"Zahra’s official Grind District merch","body":"Meet Zahra in her new outfit on Studio Preview. Her avatar and the Campus lesson covers match her look in the city.","push":false},
-  {"id":"u1221-studio-revolving-galleries","title":"New gallery entrances and a domed Campus","body":"On Studio Preview, watch the revolving glass doors at Chain Gallery and Meme Gallery. Look up at the new Campus dome from the palm-lined approach.","push":false}
+  {"id":"u1221-studio-revolving-galleries","title":"New gallery entrances and a domed Campus","body":"On Studio Preview, watch the revolving glass doors at Chain Gallery and Meme Gallery. Look up at the new Campus dome from the palm-lined approach.","push":false},
+    {
+      "id": "u1221-studio-gallery-reception",
+      "title": "Studio Preview: furnished galleries and new touch controls",
+      "body": "Visit the Chain Gallery and Meme Gallery for the new lounges and reception hosts. On phones, the emerald dock is easier to read and the gold joystick follows your chosen Light or Dark theme.",
+      "push": false
+    }
   ]
 }

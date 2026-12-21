@@ -37,7 +37,8 @@ html body.studio-hud-mounted #city-status-row button#online-chip:focus-visible {
   --studio-status-width: clamp(68px, 20vw, 90px);
   --studio-menu-reserve: 50px;
   &.studio-shortcuts-attached { --studio-menu-reserve: 0px; }
-  --studio-face: linear-gradient(155deg,#326b55ed,#0a2c21eb 59%,#071d17f5);
+  --studio-face: radial-gradient(ellipse at 19% -24%, #a4dbc48a, transparent 61%),
+    linear-gradient(169deg, #306858ed 0%, #154d3dea 24%, #0a2c21f2 63%, #07251dee 100%);
   --gd-stick-bottom: calc(var(--studio-bottom) + 81px);
   --gd-stick-size: clamp(96px,28vw,116px);
   #studio-hud-top, #studio-hud-dock {
@@ -58,15 +59,17 @@ html body.studio-hud-mounted #city-status-row button#online-chip:focus-visible {
   #studio-hud-dock {
     display: grid;
     grid-template-columns: repeat(3,minmax(0,1fr));
-    gap: 5px;
+    gap: 2px;
     bottom: var(--studio-bottom);
     left: var(--studio-lhs);
     right: var(--studio-rhs);
-    padding: 5px;
-    border: 1px solid var(--studio-hud-gold);
-    border-radius: 21px;
-    background: var(--studio-face);
-    box-shadow: inset 0 1px 2px #fff7de73, 0 5px 0 #06251b, 0 8px 14px #06251966;
+    padding: 4px 4px 6px;
+    border: 1px solid #a7d9bd;
+    border-radius: 18px 18px 13px 13px;
+    isolation: isolate;
+    background: linear-gradient(180deg,#74bc9d 0%,#1c624e 12%,#082f26 50%,#267858 85%,#093b2b 100%);
+    box-shadow: inset 0 1px 0 #def6cd, inset 0 -2px 0 #00e67660,
+      0 3px 0 #092b20, 0 5px 0 #296a52, 0 6px 0 #07271b, 0 10px 15px #04191080;
   }
   :is(#studio-hud-top,#studio-hud-dock) button, #hud #city-quick-dock #rail-toggle {
     position: relative;
@@ -92,13 +95,27 @@ html body.studio-hud-mounted #city-status-row button#online-chip:focus-visible {
   #studio-hud-top :is(.studio-hud-map,.studio-hud-alerts) { flex: 0 0 44px; }
   .studio-hud-wallet > span { display: grid; flex: auto; min-width: 0; padding-inline-start: 5px; container-type: inline-size; border-inline-start: 1px solid #d4b4758c; }
   .studio-hud-wallet b, .studio-hud-wallet small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .studio-hud-wallet b { color: #ffe1a0; -webkit-text-fill-color: currentColor; font: 750 clamp(11px,16cqi,16px)/1.1 system-ui; font-variant-numeric: tabular-nums; }
+  .studio-hud-wallet b { color: #ffe6af; -webkit-text-fill-color: currentColor; font: 750 clamp(11px,16cqi,16px)/1.1 system-ui; font-variant-numeric: tabular-nums; }
   .studio-hud-wallet small { color: #e8d5a8; font: 650 10px/1.13 system-ui; }
   .studio-hud-alerts span:not([hidden]) {
     position: absolute; right: -2px; top: -3px; min-width: 16px; padding: 1px;
     font: 750 10px/14px system-ui; border-radius: 10px; background: #00e676; color: #0a2c21;
   }
-  #studio-hud-dock button { display: grid; place-items: center; min-width: 0; min-height: 52px; border-radius: 15px; font: 650 clamp(11px,3.2vw,14px)/1.1 system-ui; }
+  #studio-hud-dock button {
+    display: flex; justify-content: center; align-items: center; gap: clamp(3px, 1.35vw, 6px);
+    min-width: 0; min-height: 52px; border-radius: 5px; border-color: #78af968c!important;
+    background: radial-gradient(ellipse at top left, #71b69954, transparent 70%),
+      linear-gradient(180deg,#1b5d4b,#0a3026 70%,#082d23)!important;
+    box-shadow: inset 0 1px 1px #c9ebd465, inset 0 -2px 1px #14846087, 0 2px 1px #02140dee!important;
+    font: 720 clamp(10px,3.1vw,14px)/1.1 system-ui;
+  }
+  #studio-hud-dock button:first-child { border-radius: 13px 5px 5px 8px; }
+  #studio-hud-dock button:last-child { border-radius: 5px 13px 8px 5px; }
+  #studio-hud-dock button:active { box-shadow: inset 0 2px 3px #001f16, inset 0 -1px 0 #00e676!important; }
+  #studio-hud-dock button svg { flex: none; width: clamp(13px,4vw,17px)!important; height: clamp(13px,4vw,17px)!important; }
+  @media (max-width: 350px) {
+    #studio-hud-dock button svg { display: none; }
+  }
   :is(#studio-hud-top,#studio-hud-dock,#studio-stick-handle) svg, #hud #city-quick-dock #rail-toggle svg {
     width: 21px!important; height: 21px!important; fill: none!important; stroke: #f6e2b5!important; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
   }
@@ -123,13 +140,14 @@ html body.studio-hud-mounted #city-status-row button#online-chip:focus-visible {
   #city-quick-dock #cam-toggle { --arc-x: .74; --arc-y: .9848; }
   #dock { bottom: calc(var(--studio-bottom) + 221px); left: var(--studio-lhs); right: auto; max-width: min(76vw,300px); }
   #stick {
-    background: radial-gradient(circle at 40% 30%,#529783b5,#0a3e32d8 70%,#03251bc9)!important;
+    background: var(--studio-stick-face, radial-gradient(ellipse at 80% 102%,#00e67671,transparent 49%),
+      radial-gradient(ellipse at 27% 14%,#96d8b888,transparent 51%),linear-gradient(150deg,#216c5aca,#0b4133e6 63%,#0a3025e8))!important;
     border: 1px solid var(--studio-hud-gold)!important;
-    box-shadow: inset 0 1px 2px #fff5d59c, inset 0 -5px 11px #011f1694, 0 5px 10px #061a1470!important;
+    box-shadow: inset 0 0 0 2px #fff9db4a, inset 0 -3px 7px #062e2080, 0 5px 11px #04190e85!important;
   }
   #stick #nub {
     width: 43%; height: 43%;
-    background: radial-gradient(circle at 34% 27%,#fff2cc,#d4b475 47%,#947034)!important;
+    background: radial-gradient(circle at 32% 26%,#fff5d2,#ddbb77 38%,#93713d 76%,#e0bd7d)!important;
     border: 1px solid #f2d7a0!important;
     box-shadow: inset 0 0 5px #fff3ca8c, 0 3px 6px #061c12a0!important;
   }
@@ -190,6 +208,7 @@ html body.studio-hud-mounted #city-status-row button#online-chip:focus-visible {
     --studio-orbit-shadow: inset 0 1px 2px #fff5dd75, 0 2px #031a11;
   }
   html[data-ui='light'] body.studio-hud-mounted.touch {
+    --studio-stick-face: radial-gradient(ellipse at 25% 14%,#fffff2d9,transparent 50%),linear-gradient(150deg,#f6f1d4ca,#dfcc9fde 72%,#c7ac78e0);
     --studio-orbit-face: linear-gradient(155deg,#fffdf6,#f1e6cc);
     --studio-orbit-ink: #163c30;
     --studio-orbit-edge: #b79b65;
