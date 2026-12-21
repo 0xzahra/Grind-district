@@ -4,6 +4,8 @@ import { STUDIO_BRASS, STUDIO_GLASS, STUDIO_STONE, studioPortal } from './studio
 import * as THREE from 'three'
 import type { Obstacle } from './physics.ts'
 
+export const MEME_GALLERY_FOOT = { x: 48, z: 0, hx: 6.25, hz: 8.25 }
+
 const exhibits = [
   ['doge', 'DOGE', 'Kabosu’s reaction photo', 0xd6ad60],
   ['shib', 'SHIB', 'A different dog token', 0xf29272],

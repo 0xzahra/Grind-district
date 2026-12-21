@@ -1,6 +1,6 @@
 import { paintStudioPavers, studioPalms } from './studioStreets.ts'
 import { mentorIcon } from './mentorAppearance.ts'
-import { buildMemeGallery } from './memeGalleryWorld.ts'
+import { buildMemeGallery, MEME_GALLERY_FOOT } from './memeGalleryWorld.ts'
 import { ESTATE_ZONES } from './estate.ts'
 import { HOUSES, type HouseId } from './houses.ts'
 import type { Graphics, PanelId, Season, TimeOfDay } from './logic.ts'
@@ -1015,6 +1015,8 @@ export function createWorld(options: {
     const dining = Math.abs(x + 16) < 10 && Math.abs(z + 51.65) < 7.3
     const approach = Math.abs(x + 19.85) < 4 && Math.abs(z + 40) < 6
     if (!SHOW_GRANT_CAFE && (dining || approach)) { treeSpots.splice(i, 1); continue }
+    if (__STUDIO_TITLE__ && Math.abs(x - MEME_GALLERY_FOOT.x) < MEME_GALLERY_FOOT.hx + 2.4
+      && Math.abs(z - MEME_GALLERY_FOOT.z) < MEME_GALLERY_FOOT.hz + 2.4) { treeSpots.splice(i, 1); continue }
     if (Math.abs(x - GALLERY_CX) < 4 && Math.abs(z - (GALLERY_DOOR_AT.z - 4)) < 4) treeSpots.splice(i, 1)
   }
   const avenue = __STUDIO_TITLE__ ? new Set([...plannedPalms, ...treeSpots.filter(p => !plannedPalms.has(p) && p[1] < -7 && p[1] > -42 && Math.abs(p[0]) < 22)
