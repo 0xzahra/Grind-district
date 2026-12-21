@@ -12,11 +12,25 @@ const BUILD = (process.env.VERCEL_GIT_COMMIT_SHA ?? '').slice(0, 12) || `local-$
 const preview = process.env.VERCEL_ENV === 'preview'
 const studioTitle = preview && process.env.VERCEL_GIT_COMMIT_REF === 'studio-redesign'
 const clips = new Set<string>()
+const publicPages = [
+  'demo.html', 'how-it-works.html', 'certificates.html', 'shipped.html', 'vs-courses.html',
+  'wallet-simulator.html', 'crypto-trading-simulator.html', 'solana-rug-pull-checker.html',
+]
 const previewLinks = (html: string) => {
   const host = process.env.VERCEL_BRANCH_URL ?? process.env.VERCEL_URL ?? ''
-  return preview && /^[a-z0-9-]+\.vercel\.app$/i.test(host)
-    ? html.replaceAll('https://www.grinddistrict.app/', 'https://' + host + '/')
-    : html
+  const origin = preview && /^[a-z0-9-]+\.vercel\.app$/i.test(host) ? 'https://' + host : ''
+  if (studioTitle) {
+    html = html.replaceAll('og-city-explore-v1.jpg', 'og-studio-city-v1.jpg')
+      .replaceAll('Grind District logo above the 3D plaza. Explore the city. Learn Web3 by doing. Free to play. No wallet needed.',
+        'Grind District. Learn by playing. The new 3D Campus and boulevard at golden hour.')
+      .replace('<html lang="en">', '<html lang="en" data-studio-preview="true">')
+      .replace('<link rel="preload" as="image" href="/og-city-v9.jpg" type="image/jpeg" fetchpriority="high" />',
+        '<link rel="preload" as="image" href="/brand/studio-city-portrait-v2.webp" type="image/webp" media="(max-width: 767px)" fetchpriority="high" />\n    <link rel="preload" as="image" href="/brand/studio-city-landscape-v2.webp" type="image/webp" media="(min-width: 768px)" fetchpriority="high" />')
+      .replaceAll('Grind District · Learn it, try it and prove it.', 'Grind District · Explore a 3D Web3 city')
+      .replaceAll('Read charts, spot scams and try minting NFTs with play money. Build your in-game CV as you pass lessons. Play free without a wallet.',
+        'Explore a 3D city, take one-minute Web3 lessons, and practice with play money. Build an in-game CV. No wallet or sign-in needed to start.')
+  }
+  return origin ? html.replaceAll('https://www.grinddistrict.app/', origin + '/') : html
 }
 export default defineConfig({
   build: { copyPublicDir: !preview, rollupOptions: { input: ['index.html','watch.html','marketing.html'] } },
@@ -49,12 +63,18 @@ export default defineConfig({
           return !match || clips.has(match[1])
         } })
         // Files copied from public/ do not pass through transformIndexHtml.
-        for (const name of ['demo.html', 'how-it-works.html', 'certificates.html', 'shipped.html', 'vs-courses.html']) {
+        for (const name of publicPages) {
           const page = resolve(dir, name)
-          const template = previewLinks(readFileSync(page, 'utf8'))
-          writeFileSync(page, studioTitle && name === 'demo.html'
-            ? template.replace('poster="/demo/mentor-preview.webp"', 'poster="/campus/mentor/zahra-demo.webp"')
-            : template)
+          let template = previewLinks(readFileSync(page, 'utf8'))
+          if (studioTitle && name === 'demo.html') {
+            template = template.replace('poster="/demo/mentor-preview.webp"', 'poster="/campus/mentor/zahra-demo.webp"')
+              .replace('src="/demo/replay-enter.webp"', 'src="/screens/studio/opening-phone.webp"')
+          }
+          if (studioTitle && name === 'how-it-works.html') {
+            template = template.replace('src="/og-city-v9.jpg"', 'src="/og-studio-city-v1.jpg"')
+              .replace('Zahra and the cast outside Campus, framed by the Graduation Garden flags', 'The 3D Studio Campus and boulevard in warm sunlight')
+          }
+          writeFileSync(page, template)
         }
       },
     },

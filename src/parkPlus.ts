@@ -4,6 +4,8 @@
 // shapes and walk about their enclosures. The day pass covers the safari tram; golf has its own green fee.
 import * as THREE from 'three'
 import { PARK_WEST_WALKS } from './parkPaving.ts'
+import { habitatFurnishings, poseSafariGait, type SafariHabit } from './studioParkCraft.ts'
+import { mergeStatic } from './batch.ts'
 import type { Hotspot } from './world.ts'
 import type { Arch } from './homes.ts'
 import type { TravelCtx } from './travel.ts'
@@ -18,7 +20,7 @@ type Box = { x0: number; z0: number; x1: number; z1: number }
 
 // ---------------------------------------------------------------- animals
 
-type Beast = { g: THREE.Group; legs: THREE.Object3D[]; neck?: THREE.Object3D; tail?: THREE.Object3D; trunk?: THREE.Object3D; speed: number; box: Box; tx: number; tz: number; heading: number; phase: number; rest: number; stride: number }
+type Beast = { habit: SafariHabit; velocity: number; idleSeed: number; g: THREE.Group; legs: THREE.Object3D[]; neck?: THREE.Object3D; tail?: THREE.Object3D; trunk?: THREE.Object3D; speed: number; box: Box; tx: number; tz: number; heading: number; phase: number; rest: number; stride: number }
 
 // ---------------------------------------------------------------- the build
 
@@ -69,8 +71,10 @@ export function buildParkPlus(A: Arch, X: ParkCtx): void {
   const fence = (b: Box) => {
     const wood = std(0x7a5a3a, 0.85)
     const sides: Array<[number, number, number, number]> = [[b.x0, b.z0, b.x1, b.z0], [b.x0, b.z1, b.x1, b.z1], [b.x0, b.z0, b.x0, b.z1], [b.x1, b.z0, b.x1, b.z1]]
-    for (const [x0, z0, x1, z1] of sides) {
+    for (const [x0, z0, x1, z1] of (b.x0 === b.x1 ? [sides[2]!] : sides)) {
       const len = Math.hypot(x1 - x0, z1 - z0), alongX = z0 === z1
+      // A zero-width divider is a single fence run, not two NaN end rails.
+      if (!len) continue
       for (const h of [0.55, 1.05]) cube(g, alongX ? len : 0.08, 0.08, alongX ? 0.08 : len, wood, (x0 + x1) / 2, h, (z0 + z1) / 2, false)
       for (let k = 0; k <= Math.round(len / 3); k++) { const u = k / Math.round(len / 3); cube(g, 0.14, 1.2, 0.14, wood, x0 + (x1 - x0) * u, 0.6, z0 + (z1 - z0) * u) }
       A.block(0, alongX ? { x0: Math.min(x0, x1), z0: z0 - 0.15, x1: Math.max(x0, x1), z1: z0 + 0.15 } : { x0: x0 - 0.15, z0: Math.min(z0, z1), x1: x0 + 0.15, z1: Math.max(z0, z1) })
@@ -111,25 +115,34 @@ export function buildParkPlus(A: Arch, X: ParkCtx): void {
   {
     const gate = new THREE.Group(); gate.position.set(-217, 0, 131)
     for (const sz of [-2.8, 2.8]) put(gate, new THREE.CylinderGeometry(0.35, 0.4, 4.6, 10), std(0x6b4c32, 0.9), 0, 2.3, sz)
-    const s = sign('GRIND ZOO', 6.4, 1.2, { bg: '#2b3b22', fg: '#ffd36b' }); s.position.set(0, 4.9, 0); s.rotation.y = Math.PI / 2; gate.add(s)
+    const s = sign('GRIND ZOO', 6.4, 1.2, { bg: '#2b3b22', fg: '#ffd36b' }); s.position.set(__STUDIO_TITLE__ ? .56 : 0, 4.9, 0); s.rotation.y = Math.PI / 2; gate.add(s)
     add(gate)
   }
+  if (__STUDIO_TITLE__) add(habitatFurnishings())
   // The animals.
   const beasts: Beast[] = []
-  const place = (b: ReturnType<typeof giraffe>, box: Box, k: number) => {
+  const place = (b: ReturnType<typeof giraffe>, box: Box, k: number, habit: SafariHabit = 'watch') => {
     const x = box.x0 + 3 + ((k * 7.3) % (box.x1 - box.x0 - 6)), z = box.z0 + 3 + ((k * 5.1) % (box.z1 - box.z0 - 6))
     b.g.position.set(x, 0, z)
     b.g.traverse((c) => { c.castShadow = true })
+    if (__STUDIO_TITLE__) {
+      // Merge each rigid section separately so the pupils, hooves and markings cost fewer
+      // draws without ever flattening the neck, knees, trunk or walking skeleton.
+      const joints = new Set<THREE.Object3D>([b.g, ...b.legs])
+      for (const l of b.legs) if (l.userData.knee) joints.add(l.userData.knee)
+      for (const j of [b.neck,b.tail,b.trunk]) if (j) joints.add(j)
+      for (const j of joints) mergeStatic(j, { byLook: true, skip: o => joints.has(o) })
+    }
     add(b.g)
-    beasts.push({ ...b, box, tx: x, tz: z, heading: k, phase: k, rest: 1 + k })
+    beasts.push({ ...b, habit, velocity: 0, idleSeed: k * 1.79 + beasts.length * .54, box, tx: x, tz: z, heading: k, phase: k, rest: 1 + k })
   }
-  place(giraffe(), E1, 0); place(giraffe(), E1, 3); place(zebra(), E1, 1); place(zebra(), E1, 2); place(zebra(), E1, 4)
-  place(elephant(), E2, 0); place(elephant(), E2, 2)
-  place(lion(true), E3L, 0); place(lion(false), E3L, 1); place(lion(false), E3L, 2)
+  place(giraffe(), E1, 0, 'browse'); place(giraffe(), E1, 3, 'browse'); place(zebra(), E1, 1, 'graze'); place(zebra(), E1, 2, 'graze'); place(zebra(), E1, 4, 'graze')
+  place(elephant(), E2, 0, 'wade'); place(elephant(), E2, 2, 'wade')
+  place(lion(true), E3L, 0, 'stalk'); place(lion(false), E3L, 1, 'stalk'); place(lion(false), E3L, 2, 'stalk')
   place(ostrich(), E1, 5); place(ostrich(), E1, 6); place(ostrich(), E1, 7)
-  place(cheetah(), E3C, 0); place(cheetah(), E3C, 1)
-  place(rhino(), E5, 0); place(rhino(), E5, 1)
-  place(tiger(), E6, 0); place(tiger(), E6, 1)
+  place(cheetah(), E3C, 0, 'stalk'); place(cheetah(), E3C, 1, 'stalk')
+  place(rhino(), E5, 0, 'graze'); place(rhino(), E5, 1, 'graze')
+  place(tiger(), E6, 0, 'stalk'); place(tiger(), E6, 1, 'stalk')
   place(gorilla(true), E7, 0); place(gorilla(false), E7, 1); place(gorilla(false), E7, 2)
   { const young = gorilla(false); young.g.scale.setScalar(0.55); young.speed *= 0.8; place(young, E7, 3) }
   // Hippos wallow in the water hole with only their backs, ears and eyes showing; a crocodile basks on the bank.
@@ -153,19 +166,40 @@ export function buildParkPlus(A: Arch, X: ParkCtx): void {
       else {
         const want = Math.atan2(dx, dz)
         b.heading += Math.atan2(Math.sin(want - b.heading), Math.cos(want - b.heading)) * Math.min(1, dt * 1.6)
-        const step = b.speed * dt
+        const turn = Math.atan2(Math.sin(want - b.heading), Math.cos(want - b.heading))
+        // Turn first rather than slide sideways into the fence; shorten the last stride.
+        const goal = b.speed * Math.max(.10, Math.cos(turn)) * Math.min(1, d / 1.2)
+        b.velocity += (goal - b.velocity) * (1 - Math.exp(-3.1 * dt))
+        const step = (__STUDIO_TITLE__ ? Math.min(d, b.velocity * dt) : b.speed * dt)
         b.g.position.x += Math.sin(b.heading) * step; b.g.position.z += Math.cos(b.heading) * step
         b.phase += (step / b.stride) * Math.PI * 2
         moving = true
       }
+      if (__STUDIO_TITLE__ && !moving) b.velocity *= Math.exp(-5 * dt)
       b.g.rotation.y = b.heading
-      stepLegs(b.legs, b.phase, moving)
+      if (__STUDIO_TITLE__) poseSafariGait(b.legs, b.phase, Math.min(1,b.velocity/b.speed), b.habit, dt)
+      else stepLegs(b.legs, b.phase, moving)
       if (b.tail) b.tail.rotation.z = Math.sin(t * 2.2 + b.phase) * 0.3
-      if (b.neck && !moving) b.neck.rotation.y = Math.sin(t * 0.5 + b.heading) * 0.35
+      if (!__STUDIO_TITLE__ && b.neck && !moving) b.neck.rotation.y = Math.sin(t * 0.5 + b.heading) * 0.35
       if (b.trunk) b.trunk.rotation.x = Math.sin(t * 1.1 + b.heading) * 0.25
+      if (__STUDIO_TITLE__) {
+        const phase = t + b.idleSeed
+        const settle = 1 - Math.min(1, b.velocity / b.speed)
+        const sweep = .5 + .5 * Math.sin(phase * .54)
+        const ease = 1 - Math.exp(-3.5 * dt)
+        const headPitch = b.habit === 'graze' ? .08 + .72 * sweep : b.habit === 'browse' ? -.07 + .18 * sweep : b.habit === 'stalk' ? .10 * sweep : .07 * sweep
+        if (b.neck) {
+          b.neck.rotation.x += ((settle * headPitch + (1-settle) * .035 * Math.cos(b.phase * 2)) - b.neck.rotation.x) * ease
+          b.neck.rotation.y += ((settle * Math.sin(phase*.52)*.30 + (1-settle)*.03*Math.sin(b.phase)) - b.neck.rotation.y) * ease
+        }
+        // Weight transfers remain subtle enough to keep the legs grounded.
+        b.g.rotation.z = .012 * Math.cos(b.phase) * (1-settle)
+        if (b.trunk) b.trunk.rotation.z = .15 * Math.sin(phase * .83)
+        if (b.tail) b.tail.rotation.z = .16 * Math.sin(phase * .9) + .15 * Math.sin(phase * 4.6) * Math.pow(sweep, 6)
+      }
     }
-    birds.forEach((f, k) => { f.rotation.y += Math.sin(t * 0.3 + k) * 0.002; f.position.y = Math.sin(t * 1.4 + k) * 0.01 })
-    soakers.forEach((h, k) => { h.position.y = -0.8 + Math.sin(t * 0.5 + k * 2) * 0.04; h.rotation.y += Math.sin(t * 0.13 + k) * 0.0008 })
+    birds.forEach((f, k) => { f.rotation.y += Math.sin(t * 0.3 + k) * (__STUDIO_TITLE__ ? dt*.07 : .002); f.position.y = Math.sin(t * 1.4 + k) * 0.01 })
+    soakers.forEach((h, k) => { h.position.y = -0.8 + Math.sin(t * 0.5 + k * 2) * 0.04; h.rotation.y += Math.sin(t * 0.13 + k) * (__STUDIO_TITLE__ ? dt*.025 : .0008) })
   })
   // Safari tram: a little open tram on a loop between and round the enclosures.
   {

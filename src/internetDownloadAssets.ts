@@ -1,13 +1,14 @@
+import { studioFilmAsset, inStudioEdition } from './studioFilmEdition.ts'
 import { lessonZip } from './lessonZip.ts'
 
 type Quiz = { readonly prompt:string; readonly choices:readonly string[]; readonly answer:number; readonly hint:string }
 export type InternetDownload = {checks:readonly Quiz[]}
 export const mentorDownloadParts = [
- { id:'intro', src:'/demo/campus-mentor-intro.mp4', name:'01 Join the network.mp4', label:'Join the network', length:'10 seconds',
+ { id:'intro', src:studioFilmAsset('/demo/campus-mentor-intro.mp4')?.src??'/demo/campus-mentor-intro.mp4', name:'01 Join the network.mp4', label:'Join the network', length:'10 seconds',
    captions:'/demo/campus-mentor-intro.en.vtt' },
- { id:'pilot', src:'/demo/campus-mentor-pilot.mp4?cut=3', name:'02 Follow the timetable request.mp4', label:'Follow the timetable request', length:'35 seconds',
+ { id:'pilot', src:studioFilmAsset('/demo/campus-mentor-pilot.mp4?cut=3')?.src??'/demo/campus-mentor-pilot.mp4?cut=3', name:'02 Follow the timetable request.mp4', label:'Follow the timetable request', length:'35 seconds',
    captions:'/demo/campus-mentor-pilot.en.vtt' },
- { id:'recap', src:'/demo/campus-mentor-recap.mp4', name:'03 Networks and your data budget.mp4', label:'Networks and your data budget', length:'25 seconds',
+ { id:'recap', src:studioFilmAsset('/demo/campus-mentor-recap.mp4')?.src??'/demo/campus-mentor-recap.mp4', name:'03 Networks and your data budget.mp4', label:'Networks and your data budget', length:'25 seconds',
    captions:'/demo/campus-mentor-recap.en.vtt' },
 ] as const
 export const approvedPilot = mentorDownloadParts[1]
@@ -108,8 +109,8 @@ export function offlineInternetGuide(edition:InternetDownload){
   const question=q&&solution?'<h3>Practice '+(i+1)+'</h3><p>'+html(q.prompt)+'</p><ul>'+options+'</ul><details><summary>Check your reasoning</summary><p><strong>'+html(solution)+'</strong>. '+html(q.hint)+'</p></details>':''
   return '<section><h2>'+s.chapter+'</h2><p><a href="'+encodeURIComponent(part.name)+'#t='+s.start+'">Open '+html(part.label)+' (MP4)</a> · '+part.length+'</p><p>'+s.stop+'</p><figure><ol class="diagram">'+s.diagram.map(label=>'<li>'+html(label)+'</li>').join('')+'</ol><figcaption>'+s.note+'</figcaption></figure>'+question+'</section>'
  }).join('')
- const page='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'"><title>The Internet · Grind District</title><style>body{max-width:42rem;margin:auto;padding:1.25rem;background:#f4f7f3;color:#152c27;font:1rem/1.55 system-ui}h1,h2{line-height:1.12}section{border:1px solid #a4b6af;border-radius:14px;margin:1.2rem 0;padding:1rem;background:white}a,summary{color:#07574b}a,summary{display:inline-block;min-height:44px;padding:.5rem 0;box-sizing:border-box}summary{cursor:pointer}a:focus-visible,summary:focus-visible{outline:3px solid #087b67}figure{margin:1rem 0}figcaption{color:#304a42}.diagram{display:flex;flex-wrap:wrap;gap:.5rem;padding:0;list-style:none}.diagram li{border:1px solid #609081;padding:.25rem .5rem;border-radius:6px;background:#e2f3ea}.diagram li+li:before{content:"→ ";font-weight:700}</style></head><body><main><p>GRIND DISTRICT · CAMPUS · ENGLISH</p><h1>The Internet: offline mentor lesson</h1><p>Extract the ZIP before opening this page. The videos have captions on screen. Watch in order and pause for the practice checks. If your player ignores a timestamp, skip to the time shown in the instructions.</p><p>This is offline study practice. It does not record your answers or award game progress or a certificate.</p>'+sections+'<p><a href="https://www.grinddistrict.app/?lesson=internet">Return to the in-game lesson and its spoken quiz</a></p></main></body></html>'
- const readme=['GRIND DISTRICT · THE INTERNET · OFFLINE MENTOR LESSON','Extract the ZIP. Open START-HERE.html for diagrams and practice checks.','The three videos have captions on screen. Also check any included .vtt files.','This package does not report answers to the game or award certificates.','',...steps.map((s,i)=>`${i+1}. ${mentorDownloadParts[s.file].name} ${s.start==='13.15'?'(start at 0:13)':''}\n${s.stop}\n${s.diagram.join(' → ')}\n${s.note}`),'','For the spoken quiz and saved progress: https://www.grinddistrict.app/?lesson=internet'].join('\n\n')
+ const page='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'"><title>The Internet · Grind District</title><style>body{max-width:42rem;margin:auto;padding:1.25rem;background:#f4f7f3;color:#152c27;font:1rem/1.55 system-ui}h1,h2{line-height:1.12}section{border:1px solid #a4b6af;border-radius:14px;margin:1.2rem 0;padding:1rem;background:white}a,summary{color:#07574b}a,summary{display:inline-block;min-height:44px;padding:.5rem 0;box-sizing:border-box}summary{cursor:pointer}a:focus-visible,summary:focus-visible{outline:3px solid #087b67}figure{margin:1rem 0}figcaption{color:#304a42}.diagram{display:flex;flex-wrap:wrap;gap:.5rem;padding:0;list-style:none}.diagram li{border:1px solid #609081;padding:.25rem .5rem;border-radius:6px;background:#e2f3ea}.diagram li+li:before{content:"→ ";font-weight:700}</style></head><body><main><p>GRIND DISTRICT · CAMPUS · ENGLISH</p><h1>The Internet: offline mentor lesson</h1><p>Extract the ZIP before opening this page. '+(inStudioEdition?'Load the accompanying English .vtt files for captions.':'The videos have captions on screen.')+' Watch in order and pause for the practice checks. If your player ignores a timestamp, skip to the time shown in the instructions.</p><p>This is offline study practice. It does not record your answers or award game progress or a certificate.</p>'+sections+'<p><a href="https://www.grinddistrict.app/?lesson=internet">Return to the in-game lesson and its spoken quiz</a></p></main></body></html>'
+ const readme=['GRIND DISTRICT · THE INTERNET · OFFLINE MENTOR LESSON','Extract the ZIP. Open START-HERE.html for diagrams and practice checks.',inStudioEdition?'Load each matching .en.vtt file for English captions.':'The three videos have captions on screen. Also check any included .vtt files.','This package does not report answers to the game or award certificates.','',...steps.map((s,i)=>`${i+1}. ${mentorDownloadParts[s.file].name} ${s.start==='13.15'?'(start at 0:13)':''}\n${s.stop}\n${s.diagram.join(' → ')}\n${s.note}`),'','For the spoken quiz and saved progress: https://www.grinddistrict.app/?lesson=internet'].join('\n\n')
  return {page,readme}
 }
 export const mentorChecksReady=(edition:InternetDownload)=>edition.checks.length===steps.length&&edition.checks.every(q=>!!(q.prompt&&q.choices[q.answer]))
@@ -129,7 +130,7 @@ export async function completeMentorFile(edition:InternetDownload,signal:AbortSi
   try {
    const data=await fetchLessonMedia(p.captions,'vtt',signal,env)
    entries.push({name:p.name.replace(/\.mp4$/,'.en.vtt'),data})
-  } catch { signal.throwIfAborted() /* Captions are burned into each required video. */ }
+  } catch (error) {signal.throwIfAborted();if(inStudioEdition)throw error /* Classic films have burned-in captions. */}
  }
  progress('Assembling your offline lesson…')
  const zip=await lessonZip(entries,signal)

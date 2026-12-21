@@ -32,6 +32,8 @@ export type CitizenSim = {
   tz?: number
   /** This leg's own pace (each leg a little faster or slower). */
   pace?: number
+  /** Studio street speed, including approach and departure from a stop. */
+  travelSpeed?: number
   /** Gone into a building for this many seconds (hidden; only while the player is not close). -1: going in. */
   inside?: number
 }
@@ -150,10 +152,11 @@ function nextLeg(person: CitizenSim, focus?: { x: number; z: number }): void {
  * Move everyone one step. `solids` (the player, the robot) are walked round, never into, and people keep
  * apart from each other. A coarse grid keeps the neighbour checks local.
  */
-export function stepCitizens(people: CitizenSim[], dt: number, solids: Solid[] = [], focus?: { x: number; z: number }): void {
+export function stepCitizens(people: CitizenSim[], dt: number, solids: Solid[] = [], focus?: { x: number; z: number }, easeStops=false): void {
   for (const person of people) {
     if (person.spec.points.length < 2) continue
     if (person.inside !== undefined && person.inside > 0) {
+      if(easeStops) person.travelSpeed=0
       person.inside -= dt
       if (person.inside <= 0) {
         // Come back out only while the player is not standing right there.
@@ -162,7 +165,7 @@ export function stepCitizens(people: CitizenSim[], dt: number, solids: Solid[] =
       }
       continue
     }
-    if ((person.wait ?? 0) > 0) { person.wait! -= dt; continue }
+    if ((person.wait ?? 0) > 0) { person.wait! -= dt; if(easeStops) person.travelSpeed=0; continue }
     let dx: number, dz: number, dist: number, speed = person.spec.speed
     if (!person.spec.pause) {
       if (person.tx === undefined || person.tz === undefined) nextLeg(person, focus)
@@ -216,7 +219,15 @@ export function stepCitizens(people: CitizenSim[], dt: number, solids: Solid[] =
       }
     }
     // A brisk city pace: people get where they are going (a stroll at 1.2 m/s read as slow motion on screen).
-    const step = Math.min(dist, speed * BRISK * dt)
+    let metersPerSecond=speed*BRISK
+    if(easeStops) {
+      // Bounded acceleration out of a conversation, and enough braking distance to arrive without skating.
+      // The positive margin is inside the existing 0.3 m reach radius, so a short leg cannot stall.
+      const goal=Math.min(metersPerSecond,Math.sqrt(2*3.4*Math.max(0,dist-0.22)))
+      const prior=person.travelSpeed??0
+      metersPerSecond=person.travelSpeed=prior+Math.min(2.8*dt,Math.max(-3.4*dt,goal-prior))
+    }
+    const step = Math.min(dist, metersPerSecond * dt)
     person.x += ux * step
     person.z += uz * step
   }

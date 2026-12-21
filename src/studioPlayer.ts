@@ -1,3 +1,4 @@
+import { studioFilmAsset, studioDownloadEdition } from './studioFilmEdition.ts'
 import { campusChartDescription } from './campusCandleChart.ts'
 import { layersMentorClip, layersMentorDownload } from './layersMentorMedia.ts'
 import { hasWalletDecisions, walletDecisionPractice } from './walletDecisionPractice.ts'
@@ -82,11 +83,12 @@ export function studio(f:Film,o:Options){
  const plannedWeb2SkillMentor=f.id==='web2Skill'
  let i=0,replay=-1
  let stopQuiz: (()=>void) | undefined
+ let classicFilm=false, editionSeek:number|undefined
  let stopVideo: (()=>void) | undefined
  // Reuse the actual media element across chapters and quiz breaks. Some
  // browsers grant unmuted playback to an element, not to the entire page.
  const mentorVideo=node('video','st-mentor-video')
- mentorVideo.controls=true;mentorVideo.playsInline=true;mentorVideo.preload=studioStarter?'none':'metadata'
+ mentorVideo.controls=true;mentorVideo.playsInline=true;mentorVideo.preload=__STUDIO_TITLE__?'none':'metadata'
  if(studioStarter)mentorVideo.poster='/campus/posters/'+videoCovers[f.id]+'.webp'
  try{mentorVideo.muted=localStorage.getItem('gd.lessonVoice')==='off'||localStorage.getItem('gd.voices')==='off'}catch{/* storage can be blocked */}
  // One explicit fallback applies for the rest of a session; the original lessons never disappear.
@@ -132,7 +134,7 @@ export function studio(f:Film,o:Options){
  }
  const newMentorEdition=plannedRedFlagsMentor?redFlagsMentorDownload:plannedP2PMentor?p2pMentorDownload:plannedScamsMentor?scamsMentorDownload:plannedEarnWays?earnWaysMentorDownload:undefined
  const offlineManifest=plannedMoneyMentor?moneyMentorDownload:plannedWebErasMentor?webErasMentorDownload:plannedLayersMentor?layersMentorDownload:plannedWalletMentor?walletMentorDownload:plannedWeb2SkillMentor?web2SkillMentorDownload:newMentorEdition
- const mentorDownload=offlineManifest?(validatedMentorDownload(offlineManifest,f)??undefined):undefined
+ const mentorDownload=offlineManifest?(validatedMentorDownload(studioDownloadEdition(offlineManifest),f)??undefined):undefined
  const openDownload=()=>{pause();downloadLesson({...f,draw:drawBeat},guided?{checks:f.checks}:undefined,(plannedRedFlagsMentor||plannedScamsMentor||plannedLayersMentor)&&!showMentorFilm?undefined:mentorDownload)}
  function social(parent:HTMLElement=root){
   if(o.junior)return
@@ -202,7 +204,7 @@ export function studio(f:Film,o:Options){
    const row=node('div','st-quiz-strip')
    row.append(node('small','',f.id==='challenge'?'Campus Challenge':'Your move'),cue.readKey)
    const mini=node('canvas','st-mini');mini.width=720;mini.height=540
-   illustrate(mini.getContext('2d')!,f.beats[i]!,4,i)
+   illustrate(mini.getContext('2d')!,f.beats[i]!,4,i,__STUDIO_TITLE__)
    panel.append(mini,row,question)
   }
   const onward=()=>{
@@ -293,12 +295,21 @@ export function studio(f:Film,o:Options){
   const {meter,guide}=top()
   const mentorSegment=showMentorFilm?(guided?internetMentorClip(i):plannedMoneyMentor?moneyMentorClip(i):plannedWebErasMentor?webErasMentorClip(i):plannedRedFlagsMentor?redFlagsMentorClip(i):plannedP2PMentor?p2pMentorClip(i):plannedScamsMentor?scamsMentorClip(i):plannedInboxIntro?scamsInboxIntro(i):plannedEarnWays?earnWaysMentorClip(i):plannedLayersMentor?layersMentorClip(i):plannedWalletMentor?walletMentorClip(i):plannedWeb2SkillMentor?web2SkillMentorClip(i):undefined):undefined
   if(mentorSegment){
-   const intro = !studioStarter&&opening&&at===0&&replay<0&&!shownOpening ? lessonOpening(opening) : undefined
+   const intro = !__STUDIO_TITLE__&&opening&&at===0&&replay<0&&!shownOpening ? lessonOpening(opening) : undefined
    if(intro)shownOpening=true
    const wrap=node('div','st-mentor-video-pilot')
    const stage=node('div','st-mentor-video-stage')
    if(mentorSegment.part==='blockchain-layers')wrap.classList.add('st-mentor-wide')
    const video=mentorVideo
+   const alternate=studioFilmAsset(mentorSegment.file)
+   const studioMotion=!!alternate&&!classicFilm
+   const mediaSrc=studioMotion?alternate!.src:mentorSegment.file
+   const startFrom=editionSeek??mentorSegment.start
+   editionSeek=undefined
+   if(studioMotion){
+    wrap.classList.add('st-studio-film');video.poster=alternate!.poster
+   }else if(studioStarter)video.poster='/campus/posters/'+videoCovers[f.id]+'.webp'
+   else video.removeAttribute('poster')
    const action=node('div','st-mentor-video-actions')
    const clipStatus=node('p','st-mentor-video-status');clipStatus.setAttribute('role','status')
    const unmute=btn('Turn sound on',()=>{
@@ -338,7 +349,21 @@ export function studio(f:Film,o:Options){
    if(intro){stage.append(intro);removeOpening=()=>intro.remove()}
    const playPractice=playgroundPracticeButton(f.id)
    playPractice.classList.add('st-playground-link')
-   wrap.append(stage,clipStatus,unmute,action,old,playPractice)
+   wrap.append(stage,clipStatus,unmute,action)
+   if(alternate){
+    const editions=node('details','st-film-options')
+    editions.append(node('summary','','Film options'))
+    const swap=btn(classicFilm?'Watch Studio edition':'Watch original film',()=>{
+     // Remember the current point without carrying it beyond a chapter boundary.
+     editionSeek=Math.max(mentorSegment.start,Math.min(video.currentTime||mentorSegment.start,mentorSegment.end??Infinity))
+     const resume=!video.paused
+     classicFilm=!classicFilm
+     paint(at)
+     if(resume)void mentorVideo.play().catch(()=>{/* manual Play remains available */})
+    })
+    editions.append(swap,old);wrap.append(editions)
+   }else wrap.append(old)
+   wrap.append(playPractice)
    if(replay>=0)wrap.append(node('p','st-hint',guided?.nudges[replay]??f.checks[replay]!.hint))
    if(!o.junior){
     const saveClip=btn(mentorSegment.part==='inbox-intro'?'Download original lesson':'Download',openDownload)
@@ -420,13 +445,18 @@ export function studio(f:Film,o:Options){
    const position=()=>{
     if(!active()||initialized)return
     initialized=true
-    if(Math.abs(video.currentTime-mentorSegment.start)>.01)video.currentTime=mentorSegment.start
+    if(Math.abs(video.currentTime-startFrom)>.01)video.currentTime=startFrom
     checkRange()
    }
    video.onloadedmetadata=position
    video.ontimeupdate=video.onseeked=checkRange
    video.onended=()=>endSegment(true)
-   video.onerror=()=>{if(active()){removeOpening();chainMentorPlayback=false;showPlay(true);clipStatus.textContent='Video unavailable. Use the original lesson to continue.'}}
+   video.onerror=()=>{if(active()){
+    removeOpening();chainMentorPlayback=false
+    // A missing/unsupported edition cannot strand a fresh guest.
+    if(studioMotion){classicFilm=true;paint(at);return}
+    showPlay(true);clipStatus.textContent='Video unavailable. Use the original lesson to continue.'
+   }}
    const detached=new MutationObserver(()=>{
     if(!root.isConnected){stopVideo?.();clearMentorSource()}
     else if(!visible())pause()
@@ -446,17 +476,22 @@ export function studio(f:Film,o:Options){
     video.pause()
     duckMusic(false)
    }
-   const sameSource=video.getAttribute('src')===mentorSegment.file
-   // Only the Layers film supplies its own chapter captions here. Remove its
-   // track before a switch, so old subheadings never appear on a different film.
+   const sameSource=video.getAttribute('src')===mediaSrc
+   // Replace scoped tracks on every source switch. Studio videos use the unchanged released VTT.
    if(!sameSource){
     video.querySelectorAll('track[data-campus-layer-captions]').forEach(track=>track.remove())
-    video.src=mentorSegment.file
-    if(mentorSegment.part==='blockchain-layers'){
+    video.src=mediaSrc
+    if(studioMotion||mentorSegment.part==='blockchain-layers'){
      const captions=node('track')
      captions.dataset.campusLayerCaptions=''
      captions.kind='captions';captions.srclang='en';captions.label='English'
-     captions.src=mentorSegment.file.replace(/\.mp4$/,'.en.vtt')
+     captions.src=mentorSegment.file.split('?')[0]!.replace(/\.mp4$/,'.en.vtt')
+     if(studioMotion)captions.onload=()=>{
+      // Leave the lower diagram clear. Use the user's own native CC control.
+      for(const cue of Array.from(captions.track.cues??[]))if('snapToLines' in cue){
+       const c=cue as VTTCue;c.snapToLines=false;c.line=31
+      }
+     }
      video.append(captions);captions.track.mode='showing'
     }
    }

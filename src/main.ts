@@ -4368,6 +4368,7 @@ const apiAgents = createRemoteAgents(scene)
     if (space > 0 && scene.fog instanceof THREE.FogExp2) scene.fog.density = space >= 1 ? 0 : 0.00025
     if (space >= 1) { physSky.sky.visible = false; if (scene.background instanceof THREE.Color) scene.background.setHex(0x000004) }
     if (debugView) { camera.position.fromArray(debugView[0]); camera.lookAt(debugView[1][0], debugView[1][1], debugView[1][2]) }
+    else if (ride?.inCabin) { ride.placeDriverCamera(camera) }
     else if (metro?.riding && metro.inside) {
       // On the train: your seat by the window. Drag to look round the car or out at the city going by.
       const e = metro.eye()

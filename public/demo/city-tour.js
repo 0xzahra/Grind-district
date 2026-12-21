@@ -7,7 +7,8 @@ try {
   }
 } catch { /* storage is optional */ }
 
-const studio = location.hostname === 'grind-district-git-studio-redesign-zahra-projects.vercel.app'
+const studio = document.documentElement.dataset.studioPreview === 'true' ||
+  location.hostname === 'grind-district-git-studio-redesign-zahra-projects.vercel.app'
 if (studio) {
   document.documentElement.dataset.studioPreview = 'true'
   document.querySelectorAll('[data-studio-only]').forEach(node => { node.hidden = false })
@@ -30,7 +31,7 @@ function startReplay(root) {
       'The age picker offers Junior Campus, Teen Campus and the full city.'],
     ['walk', [258,712,116,116], 'Walk', 'Find Campus',
       'Follow the gold beam to Campus or tap Lessons beside the online count. Drag the stick to walk and swipe elsewhere to turn.',
-      'A player faces Grind Ring and the gold Campus beam in the 3D plaza.'],
+      'The view faces Grind Ring and the gold Campus beam in the 3D plaza.'],
     ['lesson', [21,686,348,44], 'Zahra', 'Learn it',
       'Start with “What the internet is.” Watch a short clip and put the idea to work in a decision.',
       'The first Campus lesson shows an illustration, captions and a compact playback dock.'],
@@ -76,8 +77,15 @@ function startReplay(root) {
     ? { size: [1280,800], city: [455,573,370,64], lesson: [455,652,370,64], image: '/screens/studio/opening-desktop.webp' }
     : { size: [390,844], city: [33.156,608.391,323.688,66], lesson: [33.156,689.391,323.688,66], image: '/screens/studio/opening-phone.webp' }
   const currentOpening = n => studio && steps[n][0] === 'enter'
-  const source = n => currentOpening(n) ? studioOpen().image : '/demo/replay-' + (wide.matches ? 'wide-' : '') + steps[n][0] + '.webp'
-  const activeBox = n => currentOpening(n) ? studioOpen().city : wide.matches ? desktopBoxes[steps[n][0]] : steps[n][1]
+  // These screens were captured at the same sizes as the Studio opening. Keep the
+  // original replay intact on production; only Studio builds choose this set.
+  const studioScene = n => studio && ['path','walk','lesson'].includes(steps[n][0])
+  const source = n => {
+    if (currentOpening(n)) return studioOpen().image
+    if (studioScene(n)) return '/screens/studio/replay-' + steps[n][0] + '-' + (wide.matches ? 'desktop' : 'phone') + '.webp'
+    return '/demo/replay-' + (wide.matches ? 'wide-' : '') + steps[n][0] + '.webp'
+  }
+  const activeBox = n => currentOpening(n) ? studioOpen().city : studioScene(n) ? null : wide.matches ? desktopBoxes[steps[n][0]] : steps[n][1]
 
   let index = 0, timer, playing = false, origin
   function pause() {
@@ -104,7 +112,7 @@ function startReplay(root) {
     const [file, , mobileLabel, heading, body, alt] = steps[n]
     const box = activeBox(n)
     const studioTitle = currentOpening(n)
-    const [sceneWidth, sceneHeight] = studioTitle ? studioOpen().size : wide.matches ? [1366, 768] : [390, 844]
+    const [sceneWidth, sceneHeight] = studioTitle || studioScene(n) ? studioOpen().size : wide.matches ? [1366, 768] : [390, 844]
     const label = studioTitle ? 'Enter the City' : wide.matches && file === 'walk' ? 'Start your first lesson' : mobileLabel
     root.dataset.layout = wide.matches ? 'desktop' : 'phone'
     const done = n === last
@@ -115,7 +123,7 @@ function startReplay(root) {
     lab.show(chart)
     screen.hidden = mentor || chart
     if (mentor && !film.hasAttribute('src')) {
-      film.src = film.canPlayType('video/mp4; codecs="avc1.42E01E, mp4a.40.2"') ? '/demo/campus-mentor-intro.mp4' : '/demo/mentor-preview.webm'
+      film.src = film.canPlayType('video/mp4; codecs="avc1.42E01E, mp4a.40.2"') ? (studio ? '/demo/campus-mentor-studio-preview.mp4' : '/demo/campus-mentor-intro.mp4') : '/demo/mentor-preview.webm'
     }
     if (!mentor && !film.paused) film.pause()
     if (!mentor && !chart && screen.getAttribute('src') !== source(n)) {
@@ -128,7 +136,10 @@ function startReplay(root) {
     phone.style.setProperty('--capture-ratio', `${sceneWidth} / ${sceneHeight}`)
     find('count').textContent = (n + 1) + ' of ' + steps.length
     find('heading').textContent = studioTitle ? 'Choose how to start' : heading
-    find('body').textContent = studioTitle ? 'Enter the City to explore, or Try First Lesson to jump to Campus as a guest.' : wide.matches && file === 'walk'
+    const studioWalk = wide.matches
+      ? 'Use WASD or the arrow keys, drag to look around, and follow the gold beam to Campus.'
+      : 'Drag the joystick to walk or drag its handle to move it. Follow the gold beam or tap Campus in the bottom dock.'
+    find('body').textContent = studio && file === 'walk' ? studioWalk : studioTitle ? 'Enter the City to explore, or Try First Lesson to jump to Campus as a guest.' : wide.matches && file === 'walk'
       ? 'Follow the gold beam to Campus or select the lesson button. Use WASD or the arrow keys to walk and drag to look around.' : body
     find('stamp').hidden = file !== 'proof' && file !== 'cv'
     for (const chapter of chapters) {

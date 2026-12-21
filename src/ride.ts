@@ -6,6 +6,7 @@
 // and time at the top, a ghost of your best run), and a cruise on the bay in a day cruiser, round buoys and a
 // lighthouse. Lazy-loaded by main.ts on the first ride.
 import * as THREE from 'three'
+import { dressDriverCar } from './driverCabin.ts'
 import { fineCar } from './finecars.ts'
 import { resolveCollision, CITY_LIMIT, type Obstacle } from './physics.ts'
 import { buildTrack, TRACK_W, RUNOFF, type Track } from './circuit.ts'
@@ -350,6 +351,7 @@ export function createRide(scene: THREE.Scene, opts: RideOpts, deps: { toast: (m
   const wheelsOf = (g: THREE.Object3D) => g.children.filter((c) => (c as THREE.Group).isGroup && !(c as THREE.Mesh).isMesh).map((w) => { w.rotation.order = 'YXZ'; return { w, front: w.position.z > 0, flip: w.rotation.y } })
   const wheels = isBoat ? [] : wheelsOf(model)
 
+  const cabin = __STUDIO_TITLE__ && !isBoat ? dressDriverCar(model, opts.model === 'kart' ? 'saloon' : opts.model) : null
   let x = opts.at?.x ?? 0, z = opts.at?.z ?? 0, heading = opts.at?.heading ?? 0
   let vx = 0, vz = 0, steer = 0, spin = 0, bob = 0, roll = 0, pitch = 0
   let driving = true
@@ -362,6 +364,13 @@ export function createRide(scene: THREE.Scene, opts: RideOpts, deps: { toast: (m
   const unit = document.createElement('small'); unit.textContent = isBoat ? 'knots' : 'km/h'
   const line = document.createElement('span'); line.className = 'rh-line'
   hud.append(spd, unit, line)
+  if (cabin) {
+    const view = document.createElement('button'); view.type='button'; view.className='rh-view'
+    // The speed chip is deliberately click-through; only the camera switch accepts taps.
+    view.style.pointerEvents='auto'; view.style.minHeight='44px'; line.style.flexShrink='1'; hud.style.alignItems='center'
+    const paint=()=>{ view.textContent=cabin.inside?'Chase view':'Driver seat'; view.setAttribute('aria-pressed',String(cabin.inside)) }
+    view.onclick=()=>{cabin.toggle(!cabin.inside);paint()}; paint(); hud.append(view)
+  }
   const count = document.createElement('div'); count.id = 'ride-count'; count.hidden = true
   document.body.append(hud, count)
   document.body.classList.add('riding')
@@ -468,7 +477,7 @@ export function createRide(scene: THREE.Scene, opts: RideOpts, deps: { toast: (m
     root.position.set(x, isBoat ? bob : 0, z)
     root.rotation.set(0, heading, 0)
     model.rotation.set(pitch, 0, roll, 'YXZ')
-    for (const w of wheels) { w.w.rotation.y = w.flip + (w.front ? steer : 0); w.w.rotation.x = w.flip ? -spin : spin }
+    for (const w of wheels) { w.w.rotation.y = w.flip + (w.front ? (cabin ? -steer : steer) : 0); w.w.rotation.x = w.flip ? -spin : spin }
   }
   place3d()
 
@@ -599,6 +608,8 @@ export function createRide(scene: THREE.Scene, opts: RideOpts, deps: { toast: (m
     get heading() { return heading },
     get speed() { return vx * Math.sin(heading) + vz * Math.cos(heading) },
     get driving() { return driving },
+    get inCabin() { return !!cabin?.inside && driving },
+    placeDriverCamera(camera: THREE.PerspectiveCamera) { cabin?.placeCamera(camera) },
     kind: opts.kind,
     mode: opts.mode,
     label: opts.label,
@@ -633,7 +644,7 @@ export function createRide(scene: THREE.Scene, opts: RideOpts, deps: { toast: (m
       }
       return { x: x - Math.sin(heading) * (len / 2 + 1), z: z - Math.cos(heading) * (len / 2 + 1) }
     },
-    park() { driving = false; vx = vz = 0; steer = 0; snd.set(0, 0); hud.hidden = true; count.hidden = true; document.body.classList.remove('riding') },
+    park() { if(cabin?.inside) hud.querySelector<HTMLButtonElement>('.rh-view')?.click(); driving = false; vx = vz = 0; steer = 0; snd.set(0, 0); hud.hidden = true; count.hidden = true; document.body.classList.remove('riding') },
     resume() { driving = true; hud.hidden = false; document.body.classList.add('riding') },
     step(dt: number, input: Input, obstacles: readonly Obstacle[], still: readonly Obstacle[] = obstacles): void {
       if (turbo > 1 && !inTurbo) { inTurbo = true; for (let i = 0; i < turbo; i++) this.step(dt, input, obstacles, still); inTurbo = false; return }
@@ -725,7 +736,8 @@ export function createRide(scene: THREE.Scene, opts: RideOpts, deps: { toast: (m
       if (!isBoat && !race) { x = THREE.MathUtils.clamp(x, -CITY_LIMIT, CITY_LIMIT); z = THREE.MathUtils.clamp(z, -CITY_LIMIT, CITY_LIMIT) }
       const sp = vx * Math.sin(heading) + vz * Math.cos(heading)
       speedNow = sp
-      spin = (spin + (sp * dt) / 0.35) % (Math.PI * 2)
+      cabin?.update(steer, sp, spec.top, iy < -0.05 && sp > 0.4)
+      spin = (spin + (sp * dt) / (cabin?.radius ?? 0.35)) % (Math.PI * 2)
       if (race) {
         const L = race.t.locate(x, z, hint)
         hint = L.i
@@ -837,7 +849,7 @@ export function createRide(scene: THREE.Scene, opts: RideOpts, deps: { toast: (m
       if (resultUntil && elapsed > resultUntil) { resultUntil = 0; line.textContent = '' }
     },
     dispose() {
-      snd.stop()
+      snd.stop(); cabin?.dispose()
       hud.remove(); count.remove()
       document.body.classList.remove('riding')
       scene.remove(root); scene.remove(extras)

@@ -4,6 +4,7 @@
 // talk) by bone name. Outfit colours still apply: a baked region mask (skin / hair / top / bottom / shoes)
 // shifts each region of the texture to the look's colour while keeping the fabric folds and the face.
 import * as THREE from 'three'
+import { footLead, studioStride } from './studioMotion.ts'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
@@ -59,7 +60,7 @@ const REGIONS: Region[] = ['skin', 'hair', 'top', 'bottom', 'shoes']
 type Motion = { clips: THREE.AnimationClip[]; hip: number; speed: Record<string, number> }
 type Template = {
   name: HumanModel; scene: THREE.Group; material: THREE.MeshStandardMaterial; clips: THREE.AnimationClip[]; speed: Record<string, number>
-  height: number; regions: Partial<Record<Region, [number, number, number]>>; eye: [number, number, number, number] | null; crown: number
+  motionSex: keyof typeof footLead; height: number; regions: Partial<Record<Region, [number, number, number]>>; eye: [number, number, number, number] | null; crown: number
   pixels?: Promise<{ base: ImageData; mask: ImageData } | null>
   fit?: Fit | null
 }
@@ -164,7 +165,7 @@ function load(name: HumanModel): Promise<Template> {
         for (const t of copy.tracks) if (t.name === `${B.root}.position`) { const v = t.values; for (let i = 0; i < v.length; i++) v[i]! *= k }
         return copy
       })
-      return { name, scene, material, clips, speed: m.speed, height: info.height ?? 1.75, regions: info.regions ?? {}, eye: info.eye ?? null, crown: info.crown ?? 0.22 }
+      return { name, scene, material, clips, speed: m.speed, motionSex: info.sex === 'f' ? 'f' as const : 'm' as const, height: info.height ?? 1.75, regions: info.regions ?? {}, eye: info.eye ?? null, crown: info.crown ?? 0.22 }
     })
     cache.set(name, p)
   }
@@ -668,12 +669,15 @@ export function upgradeToHuman(avatar: ShrimpAvatar, model: HumanModel, opts: { 
   // figure on this root follows it: the one on screen, and an outgoing one still showing while a new outfit is
   // painted. (Copying the stand-in body's turn relied on finding that body among the root's children, and an
   // outgoing figure kept its last turn: either way a player could be seen walking backwards.)
+  let turnIntent = 0
   let heading = bodyRef.rotation.y
   root.userData.heading = () => heading
   avatar.face = (x, z, dt, moving) => {
     baseFace(x, z, dt, moving)
+    turnIntent = 0
     if (moving && x * x + z * z > 0.0001) {
       const d = Math.atan2(Math.sin(Math.atan2(x, z) - heading), Math.cos(Math.atan2(x, z) - heading))
+      turnIntent = dt < 0.20 ? d : 0 // scene placements are not gait pivots
       heading += d * (1 - Math.exp(-10 * dt))
       if (heading > Math.PI) heading -= Math.PI * 2; else if (heading < -Math.PI) heading += Math.PI * 2
     }
@@ -810,6 +814,19 @@ export function upgradeToHuman(avatar: ShrimpAvatar, model: HumanModel, opts: { 
           person.updateMatrixWorld(true)
         }
       }
+      const stride = __STUDIO_TITLE__ ? studioStride((root.id * 0.61803398875)%1) : null
+      const contacts = footLead[t.motionSex]
+      const gaitClips = [walk,jog,run]
+      const durations = gaitClips.map(a=>a?.getClip().duration || 1)
+      // Sample each moving clip from a common stride rather than crossfading unrelated feet.
+      if (stride) for (const a of gaitClips) if (a) a.paused=true
+      const chest = stride ? person.getObjectByName('Bip01_Spine') : null
+      const restParent=t.scene.getObjectByName('Bip01_Spine')?.parent
+      const restInv = restParent?.getWorldQuaternion(new THREE.Quaternion()).invert()
+      const pitchAxis=new THREE.Vector3(1,0,0), leadAxis=new THREE.Vector3(0,1,0)
+      if (restInv) { pitchAxis.applyQuaternion(restInv); leadAxis.applyQuaternion(restInv) }
+      const chestBase=new THREE.Quaternion(), chestShown=new THREE.Quaternion(), qLayer=new THREE.Quaternion()
+      let layered=false
       const w = [1, 0, 0, 0, 0]
       let danceT = 0, rig: Limbs | null = null
       const pace = { walk: t.speed.Walk || 1.1, jog: t.speed.Jog || 2.8, run: t.speed.Run || 5.6 }
@@ -838,9 +855,11 @@ export function upgradeToHuman(avatar: ShrimpAvatar, model: HumanModel, opts: { 
           mouth.visible = near
           if (near) mouth.scale.y = 0.12 + 0.62 * mouthOpen(now / 1000 + (root.id % 7))
         }
+        const body = stride?.update(dt,speed,moving,turnIntent,!!root.userData.walkOnly,pace,durations[0]!,durations[1]!,durations[2]!)
+        turnIntent=0
         const k = 1 - Math.exp(-9 * dt)
         for (let i = 0; i < 5; i++) {
-          const goal = i === 0 ? (gait === 0 && !chat ? 1 : 0) : i === 4 ? (gait === 0 && chat ? 1 : 0) : gait === i ? 1 : 0
+          const goal = body ? (i === 0 ? (chat ? 0 : body.idle) : i === 1 ? body.walk : i === 2 ? body.jog : i === 3 ? body.run : (chat ? body.idle : 0)) : i === 0 ? (gait === 0 && !chat ? 1 : 0) : i === 4 ? (gait === 0 && chat ? 1 : 0) : gait === i ? 1 : 0
           w[i]! += (goal - w[i]!) * k
           all[i]?.setEffectiveWeight(w[i]!)
         }
@@ -851,7 +870,18 @@ export function upgradeToHuman(avatar: ShrimpAvatar, model: HumanModel, opts: { 
         root.userData.acc = (root.userData.acc ?? 0) + dt
         const lod = mixerLod(root)
         if (root.userData.acc < lod) return
+        if (body) {
+          for (let i=0;i<3;i++) { const a=gaitClips[i]; if(a) a.time=((body.phase+contacts[i]!)%1)*durations[i]! }
+          if (chest && layered && chest.quaternion.equals(chestShown)) chest.quaternion.copy(chestBase)
+          layered=false
+        }
         mixer.update(root.userData.acc)
+        if (body && chest && lod===0 && !root.userData.dance && person.position.y===0 && person.rotation.x===0 && (Math.abs(body.pitch)+Math.abs(body.lead)>0.002)) {
+          chestBase.copy(chest.quaternion)
+          chest.quaternion.premultiply(qLayer.setFromAxisAngle(pitchAxis,body.pitch))
+          chest.quaternion.premultiply(qLayer.setFromAxisAngle(leadAxis,body.lead))
+          chestShown.copy(chest.quaternion); layered=true
+        }
         root.userData.acc = 0
         // Feet on the ground: the clips were captured on another actor, so a stride can leave a figure's planted
         // foot a few centimetres under the street (or over it). Lift or lower the hips so the lower foot rests where

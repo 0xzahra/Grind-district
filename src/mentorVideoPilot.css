@@ -29,3 +29,10 @@
 }
 .st-mentor-wide .st-mentor-video-stage{overflow:hidden;border-radius:1rem}
 .st-mentor-wide video::cue{color:#fff;background:rgba(12,28,23,.93);font-size:clamp(.84rem,2.8vw,1.45rem)}
+
+/* Studio master: the upper frame is rendered 3D, the lower frame carries teaching diagrams. */
+.studio .st-mentor-video-pilot.st-studio-film {width:min(100%,43rem)}
+.studio .st-mentor-video-pilot.st-studio-film .st-mentor-video {width:auto;max-width:100%;height:auto;max-height:min(54dvh,35rem);aspect-ratio:6/5;object-fit:contain}
+.studio .st-film-options {font-size:.9rem;color:var(--st-copy);margin:.4rem 0;text-align:center}
+.studio .st-film-options summary {cursor:pointer;min-height:44px;align-content:center}
+.studio .st-film-options button {margin:.2rem}

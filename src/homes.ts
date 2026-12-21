@@ -14,6 +14,7 @@ import { buildFurn, bulbOf, kitMats, roofFor, wallSkin, type KitMats } from './h
 import { mergeStatic } from './batch.ts'
 import { buildAirport, buildYacht, type TravelCtx } from './travel.ts'
 import { buildParkLife } from './parkLife.ts'
+import { canopyCrown, paintedHorse, wheelCabin, wheelLattice } from './studioParkCraft.ts'
 import { buildParkPlus } from './parkPlus.ts'
 import { PARK_FOUNTAIN_WALK, PARK_PLAZA_WALKS, studioParkGround } from './parkPaving.ts'
 import { buildHotel, buildMall, HOTEL, MALL } from './venues.ts'
@@ -1305,7 +1306,8 @@ export function createHomes(scene: THREE.Scene, deps: { toast: (m: string) => vo
     const plat = new THREE.Mesh(new THREE.BoxGeometry(7, 0.3, 6), A.M.stone); plat.position.set(W.x, 0.15, W.z); legs.add(plat)
     A.add(0, legs)
     const wheel = new THREE.Group(); wheel.position.set(W.x, W.hub, W.z)
-    for (const sx of [-1.2, 1.2]) {
+    if (__STUDIO_TITLE__) wheel.add(wheelLattice(W.r, W.n))
+    else for (const sx of [-1.2, 1.2]) {
       const rim = new THREE.Mesh(new THREE.TorusGeometry(W.r, 0.14, 8, 64), std(0xf2f2ee, 0.4, 0.3)); rim.rotation.y = Math.PI / 2; rim.position.x = sx; wheel.add(rim)
       for (let k = 0; k < W.n; k++) { const a = (k / W.n) * Math.PI * 2; const sp = new THREE.Mesh(new THREE.BoxGeometry(0.06, W.r, 0.08), std(0xf2f2ee, 0.4, 0.3)); sp.position.set(sx, Math.sin(a) * W.r / 2, Math.cos(a) * W.r / 2); sp.rotation.x = -a + Math.PI / 2; wheel.add(sp) }
     }
@@ -1316,13 +1318,18 @@ export function createHomes(scene: THREE.Scene, deps: { toast: (m: string) => vo
     wheel.traverse((c) => { c.userData.ghost = true })
     root!.add(wheel)
     const cabinCols = [0xe0457b, 0x2bd46b, 0x3b82f6, 0xf2c230]
+    const cabinTemplates = __STUDIO_TITLE__ ? [0x1c5144, 0xb76747, 0x405c69, 0x877040].map(wheelCabin) : []
     const cabins: THREE.Group[] = []
     for (let k = 0; k < W.n; k++) {
       const c = new THREE.Group()
-      const body = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 0.9, 0.62, 12), std(cabinCols[k % 4]!, 0.4, 0.2)); body.position.y = -1.99; c.add(body)
-      const top = new THREE.Mesh(new THREE.ConeGeometry(1.1, 0.6, 12), std(0xf2f2ee, 0.4)); top.position.y = -0.4; c.add(top)
+      if (__STUDIO_TITLE__) c.add(cabinTemplates[k % cabinTemplates.length]!.clone())
+      else {
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 0.9, 0.62, 12), std(cabinCols[k % 4]!, 0.4, 0.2)); body.position.y = -1.99; c.add(body)
+        const top = new THREE.Mesh(new THREE.ConeGeometry(1.1, 0.6, 12), std(0xf2f2ee, 0.4)); top.position.y = -0.4; c.add(top)
+
+        for (let q = 0; q < 4; q++) { const post = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.0, 6), M.metal); post.position.set(Math.cos(q * Math.PI / 2 + 0.4) * 0.98, -1.19, Math.sin(q * Math.PI / 2 + 0.4) * 0.98); c.add(post) }
+      }
       const glassBand = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 0.98, 12, 1, true), M.glass); glassBand.position.y = -1.19; c.add(glassBand)
-      for (let q = 0; q < 4; q++) { const post = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.0, 6), M.metal); post.position.set(Math.cos(q * Math.PI / 2 + 0.4) * 0.98, -1.19, Math.sin(q * Math.PI / 2 + 0.4) * 0.98); c.add(post) }
       c.traverse((o) => { o.userData.ghost = true; o.castShadow = true })
       root!.add(c); cabins.push(c)
     }
@@ -1346,18 +1353,25 @@ export function createHomes(scene: THREE.Scene, deps: { toast: (m: string) => vo
     const caro = new THREE.Group(); caro.position.set(C.x, 0, C.z)
     const base = new THREE.Mesh(new THREE.CylinderGeometry(6.2, 6.4, 0.5, 32), std(0xf2e6cc, 0.6)); base.position.y = 0.25; caro.add(base)
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 4.2, 16), std(0xd4af37, 0.3, 0.8)); pole.position.y = 2.6; caro.add(pole)
-    const canopy = new THREE.Mesh(new THREE.ConeGeometry(7, 2.4, 24), std(0xd8263a, 0.7)); canopy.position.y = 5.6; caro.add(canopy)
-    const trim = new THREE.Mesh(new THREE.CylinderGeometry(7, 7, 0.5, 24, 1, true), std(0xf4f1ea, 0.6)); trim.position.y = 4.2; caro.add(trim)
+    if (__STUDIO_TITLE__) caro.add(canopyCrown())
+    else {
+      const canopy = new THREE.Mesh(new THREE.ConeGeometry(7, 2.4, 24), std(0xd8263a, 0.7)); canopy.position.y = 5.6; caro.add(canopy)
+      const trim = new THREE.Mesh(new THREE.CylinderGeometry(7, 7, 0.5, 24, 1, true), std(0xf4f1ea, 0.6)); trim.position.y = 4.2; caro.add(trim)
+    }
     const spin = new THREE.Group(); caro.add(spin)
+    const horseTemplates = __STUDIO_TITLE__ ? [paintedHorse(false), paintedHorse(true)] : []
     const horses: THREE.Group[] = []
     for (let k = 0; k < 12; k++) {
       const a = (k / 12) * Math.PI * 2
       const h = new THREE.Group()
-      const bodyH = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 0.9, 4, 10), std(k % 2 ? 0xf4f1ea : 0x8a5a3a, 0.5)); bodyH.rotation.z = Math.PI / 2; h.add(bodyH)
-      const neck = new THREE.Mesh(new THREE.CapsuleGeometry(0.14, 0.45, 4, 8), bodyH.material); neck.position.set(0.55, 0.35, 0); neck.rotation.z = -0.6; h.add(neck)
-      const head = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.2, 0.2), bodyH.material); head.position.set(0.8, 0.6, 0); h.add(head)
-      for (const lx of [-0.35, 0.35]) for (const lz of [-0.12, 0.12]) { const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.6, 6), bodyH.material); leg.position.set(lx, -0.45, lz); h.add(leg) }
-      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 3.6, 6), std(0xd4af37, 0.3, 0.8)); p.position.y = 0.6; h.add(p)
+      if (__STUDIO_TITLE__) h.add(horseTemplates[k % 2]!.clone())
+      else {
+        const bodyH = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 0.9, 4, 10), std(k % 2 ? 0xf4f1ea : 0x8a5a3a, 0.5)); bodyH.rotation.z = Math.PI / 2; h.add(bodyH)
+        const neck = new THREE.Mesh(new THREE.CapsuleGeometry(0.14, 0.45, 4, 8), bodyH.material); neck.position.set(0.55, 0.35, 0); neck.rotation.z = -0.6; h.add(neck)
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.2, 0.2), bodyH.material); head.position.set(0.8, 0.6, 0); h.add(head)
+        for (const lx of [-0.35, 0.35]) for (const lz of [-0.12, 0.12]) { const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.6, 6), bodyH.material); leg.position.set(lx, -0.45, lz); h.add(leg) }
+        const p = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 3.6, 6), std(0xd4af37, 0.3, 0.8)); p.position.y = 0.6; h.add(p)
+      }
       h.position.set(Math.cos(a) * C.r, 1.6, Math.sin(a) * C.r); h.rotation.y = -a - Math.PI / 2 // nose along the turn
       spin.add(h); horses.push(h)
     }

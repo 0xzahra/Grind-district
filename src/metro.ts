@@ -6,6 +6,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 
 import { STATIONS, CTRL, AWAY, type StationId } from './metroRoute.ts'
 import type { Obstacle, Pocket } from './physics.ts'
+import { coachKit,platformKit } from './metroCoach.ts'
 import { posedHuman } from './humans.ts'
 export { STATIONS, type StationId }
 const DECK = 7.2 // top of the viaduct
@@ -17,7 +18,7 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
   const N = Math.round(L)
   const pts = curve.getSpacedPoints(N).slice(0, N).map((v) => ({ x: v.x, z: v.z }))
   const at = (s: number) => { const f = (((s % N) + N) % N), i = Math.floor(f), j = (i + 1) % N, u = f - i; const a = pts[i]!, b = pts[j]!; return { x: a.x + (b.x - a.x) * u, z: a.z + (b.z - a.z) * u, h: Math.atan2(b.x - a.x, b.z - a.z) } }
-  const stops = STATIONS.map((st) => { let best = 0, bd = Infinity; pts.forEach((p, i) => { const d = Math.hypot(p.x - st.at[0], p.z - st.at[1]); if (d < bd) { bd = d; best = i } }); return { ...st, s: best } }).sort((a, b) => a.s - b.s)
+  const stops = STATIONS.map((st) => { let best = 0, bd = Infinity; pts.forEach((p, i) => { const d = Math.hypot(p.x - st.at[0], p.z - st.at[1]); if (d < bd) { bd = d; best = i } }); return { ...st, s: __STUDIO_TITLE__ ? (best + CAR*CARS/2) % N : best, platformS: best } }).sort((a, b) => a.s - b.s)
 
   const group = new THREE.Group(); group.name = 'metro'
   const concrete = new THREE.MeshStandardMaterial({ color: 0xcfcac0, roughness: 0.85 })
@@ -33,6 +34,12 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
     q.setFromAxisAngle(Y, p.h)
     beams.setMatrixAt(k, m.compose(v.set(p.x, DECK - 0.55, p.z), q, one))
     for (const s of [-1, 1]) rails.setMatrixAt(k * 2 + (s > 0 ? 1 : 0), m.compose(v.set(p.x + Math.cos(p.h) * 0.72 * s, DECK + 0.08, p.z - Math.sin(p.h) * 0.72 * s), q, one))
+  }
+  if (__STUDIO_TITLE__) {
+    const ties = new THREE.InstancedMesh(new THREE.BoxGeometry(2.18,.065,.23),new THREE.MeshStandardMaterial({color:0x726f60,roughness:.93}),nB)
+    ties.name='Metro rail ties'
+    for(let i=0;i<nB;i++){const p=at(2*i);q.setFromAxisAngle(Y,p.h);ties.setMatrixAt(i,m.compose(v.set(p.x,DECK+.028,p.z),q,one))}
+    ties.userData.ghost=true;ties.raycast=()=>undefined;group.add(ties)
   }
   const nP = Math.floor(N / 16)
   const pillars = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.55, 0.7, DECK - 1.1, 12).translate(0, (DECK - 1.1) / 2, 0), concrete, nP)
@@ -125,14 +132,16 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
     { const q = w(x0 - 1.28, fz + 1.2); solid.push({ kind: 'circle', x: q.x, z: q.z, r: 0.6 }) }
     { const q = w(x0 + 2.9, fz - 2.2); solid.push({ kind: 'circle', x: q.x, z: q.z, r: 0.2 }) }
   }
+  const platformFurniture=__STUDIO_TITLE__?platformKit():null
   for (const st of stops) {
-    const p = at(st.s)
+    const p = at(st.platformS)
     const sg = new THREE.Group()
     const plat = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.35, 34), concrete); plat.position.set(3.6, DECK - 0.15, 0); plat.receiveShadow = true; sg.add(plat)
     const edge = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.02, 34), new THREE.MeshStandardMaterial({ color: 0xf2c230, roughness: 0.6 })); edge.position.set(1.95, DECK + 0.04, 0); sg.add(edge)
     const roof = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.12, 30), roofM); roof.position.set(3.4, DECK + 3.3, 0); sg.add(roof)
     for (const z of [-13, -4, 5, 13]) { const c = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.3, 0.14), steel); c.position.set(5.2, DECK + 1.65, z); sg.add(c) }
     const sign = new THREE.Mesh(twoFace(3.6, 0.8), signTex(st.title)); sign.position.set(5.12, DECK + 2.4, 0); sign.rotation.y = -Math.PI / 2; sg.add(sign)
+    if(platformFurniture){const f=platformFurniture.clone();f.position.y=DECK;sg.add(f)}
     sg.position.set(p.x, 0, p.z); sg.rotation.y = p.h
     sg.traverse((o) => { o.userData.ghost = true; o.castShadow = true })
     group.add(sg)
@@ -187,12 +196,20 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
   const band = new THREE.MeshStandardMaterial({ color: 0x1fb85a, roughness: 0.4 })
   const win = new THREE.MeshStandardMaterial({ color: 0x0f1820, roughness: 0.08, metalness: 0.5, emissive: 0x2a3a48, emissiveIntensity: 0.25 })
   const cars: THREE.Group[] = []
+  const doors: (readonly [THREE.Mesh,THREE.Mesh])[]=[]
+  const coach=__STUDIO_TITLE__?coachKit(CAR):null
+  let doorFraction=-1
   for (let k = 0; k < CARS; k++) {
     const c = new THREE.Group()
     const body = new THREE.Mesh(new THREE.BoxGeometry(2.7, 2.6, CAR - 0.6), white); body.position.y = 1.55; c.add(body)
     const w = new THREE.Mesh(new THREE.BoxGeometry(2.74, 0.85, CAR - 1.4), win); w.position.y = 1.95; c.add(w)
     const b = new THREE.Mesh(new THREE.BoxGeometry(2.74, 0.22, CAR - 0.7), band); b.position.y = 1.2; c.add(b)
     const skirt = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.5, CAR - 0.8), new THREE.MeshStandardMaterial({ color: 0x3a3d42, roughness: 0.6 })); skirt.position.y = 0.25; c.add(skirt)
+    if (coach) {
+      body.position.y+=.11; skirt.scale.set(.68,.66,.63); skirt.position.y=.39
+      c.add(coach.fixed.clone())
+      const a=coach.leaves[0].clone(),d=coach.leaves[1].clone();c.add(a,d);doors.push([a,d])
+    }
     if (k === 0 || k === CARS - 1) {
       const nose = new THREE.Mesh(new THREE.SphereGeometry(1.35, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), white); nose.rotation.x = k === 0 ? Math.PI / 2 : -Math.PI / 2; nose.scale.set(1, 1.6, 0.95); nose.position.set(0, 1.5, (k === 0 ? 1 : -1) * (CAR / 2 - 0.3)); c.add(nose)
       const screen = new THREE.Mesh(new THREE.SphereGeometry(1.37, 18, 8, 0, Math.PI * 2, 0.25, 0.7), win); screen.rotation.x = k === 0 ? Math.PI / 2 : -Math.PI / 2; screen.scale.set(1, 1.6, 0.95); screen.position.copy(nose.position); c.add(screen)
@@ -224,6 +241,14 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
         bx('seat', 0.5, 0.12, z1 - z0, sx * (HW - 0.3), FL + 0.42, (z0 + z1) / 2) // cushion
         bx('seat', 0.1, 0.5, z1 - z0, sx * (HW - 0.07), FL + 0.72, (z0 + z1) / 2) // back
         bx('metal', 0.42, 0.4, z1 - z0, sx * (HW - 0.3), FL + 0.18, (z0 + z1) / 2) // base
+      }
+      if(__STUDIO_TITLE__){
+        for(let z=-3.6;z<4;z+=1.05) {
+          bag.metal.push(new THREE.CylinderGeometry(.012,.012,.16,6).translate(sx*.62,CE-.33,z))
+          bag.seat.push(new THREE.TorusGeometry(.069,.014,4,12).rotateY(Math.PI/2).translate(sx*.62,CE-.48,z))
+          if(Math.abs(z)>1.1)bx('metal',.42,.012,.014,sx*(HW-.3),FL+.486,z)
+        }
+        bx('light',.025,.015,HL*2-.3,sx*.7,FL+.02,0)
       }
       bx('metal', 0.04, 0.04, HL * 2, sx * 0.62, CE - 0.25, 0) // grab rail
       bx('light', 0.22, 0.03, HL * 2 - 0.6, sx * 0.55, CE - 0.01, 0) // light strip
@@ -299,8 +324,18 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
   pickNext()
 
   const place = () => {
+    if(doors.length){
+      const raw=THREE.MathUtils.clamp(Math.min(DWELL-wait, wait)/.85,0,1), f=raw*raw*(3-2*raw)
+      if(f!==doorFraction){doorFraction=f;for(const [a,b] of doors){a.position.z=-.418-.78*f;b.position.z=.418+.78*f}}
+    }
     for (let k = 0; k < CARS; k++) {
-      const p = at(s - k * CAR - CAR / 2)
+      const center=s - k * CAR - CAR / 2, p=at(center)
+      if(coach){
+        // The body spans the two bogies; a single sampled point made the nose snap on curves.
+        const front=at(center+CAR*.31), back=at(center-CAR*.31)
+        p.x=(front.x+back.x)*.5;p.z=(front.z+back.z)*.5
+        p.h=Math.atan2(front.x-back.x,front.z-back.z)
+      }
       cars[k]!.position.set(p.x, DECK + 0.1, p.z)
       cars[k]!.rotation.y = p.h
     }
@@ -313,6 +348,7 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
   const hl = document.createElement('span'); hl.className = 'rh-line'
   // Window seat or outside: one key on the ride bar.
   const viewKey = document.createElement('button'); viewKey.type = 'button'; viewKey.className = 'rh-view'
+  if(coach){viewKey.style.minHeight='44px';hl.style.flexShrink='1'}
   const paintView = () => { viewKey.textContent = inside ? 'Outside view' : 'Window seat'; viewKey.setAttribute('aria-label', inside ? 'See the train from outside' : 'Sit inside by the window') }
   viewKey.onclick = () => { inside = !inside; inner.visible = riding && inside; if (inside) addPeople(); paintView(); deps.onView?.(inside) }
   paintView()
@@ -357,7 +393,7 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
       return { x: eyeV.x, y: eyeV.y, z: eyeV.z, heading: c.rotation.y }
     },
     /** Where to put the camera: the middle car. */
-    view(): { x: number; z: number; y: number; heading: number } { const p = at(s - CAR * 1.5); return { x: p.x, z: p.z, y: DECK + 1.0, heading: p.h } },
+    view(): { x: number; z: number; y: number; heading: number } { const c=cars[1]!; return { x: c.position.x, z: c.position.z, y: DECK + 1.0, heading: c.rotation.y } },
     nextTitle: () => nextStop().title,
     nextId: () => nextStop().id,
     /** Get off at the next stop. */
@@ -374,8 +410,9 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
         const limit = Math.sqrt(2 * BRAKE * Math.max(0, d - 0.5))
         const want = Math.min(CRUISE, limit)
         speed = speed < want ? Math.min(want, speed + ACC * dt) : Math.max(want, speed - BRAKE * 2.5 * dt)
-        s += Math.max(0.2, speed) * dt
-        if (ahead(st.s) > N - 2 || d < 0.6) {
+        const travel=Math.max(0.2,speed)*dt
+        s += Math.min(travel,d)
+        if (travel >= d || d < 0.6) {
           // Arrived.
           s = st.s; speed = 0; wait = DWELL
           next = (next + 1) % stops.length

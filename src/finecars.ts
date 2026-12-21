@@ -88,6 +88,14 @@ const SPECS: Record<string, Spec> = {
 export const FINE_CARS = Object.keys(SPECS)
 export const isFineCar = (id: string): boolean => id in SPECS
 
+/** Driver tackle follows each model's actual cabin, including the low cockpit of a hypercar. */
+export function cabinFit(id: string) {
+  const s = SPECS[id] ?? SPECS.tourer!
+  const t = (s.cab[0] + s.cab[1]) / 2
+  return { half: s.W * .42, base: curve(s.deck)(t) + .042, roof: curve(s.roof)(t),
+    z: (t - .5) * s.L - .1, radius: s.r }
+}
+
 const WELL = 0.27 // how deep the wheel wells go into the body
 const STATIONS = 120
 
@@ -227,7 +235,10 @@ export function fineCar(id: string): THREE.Group {
     head.position.set(sx * hwN * (low ? 0.66 : 0.62), noseY - (low ? 0.035 : 0.075), zf - 0.035); head.rotation.y = sx * -0.42
     g.add(head)
     if (s.style === 'gt' || s.style === 'super') {
-      for (const k of [0, 1]) g.add(mesh(new THREE.CylinderGeometry(0.058, 0.058, 0.03, 18).rotateX(Math.PI / 2), lamp(0xff2a22), sx * (hwT * 0.72 - k * 0.15), tailY - 0.1, zr + 0.012))
+      for (const k of [0, 1]) {
+        const tail = mesh(new THREE.CylinderGeometry(0.058, 0.058, 0.03, 18).rotateX(Math.PI / 2), lamp(0xff2a22), sx * (hwT * 0.72 - k * 0.15), tailY - 0.1, zr + 0.012)
+        tail.name='road-taillamp';g.add(tail)
+      }
     } else {
       const tail = new THREE.Mesh(new THREE.BoxGeometry(s.style === 'executive' ? 0.44 : 0.4, 0.07, 0.05), lamp(0xff2a22))
       tail.name = 'road-taillamp'

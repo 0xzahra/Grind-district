@@ -43,6 +43,8 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
   root.id = 'entry'
   if (__STUDIO_TITLE__) root.classList.add('en-studio')
   root.setAttribute('aria-label', 'Welcome to Grind District')
+  const campusImage = __STUDIO_TITLE__ ? '/brand/studio-city-landscape-v2.webp' : '/og-city-v9.jpg'
+  const campusDescription = __STUDIO_TITLE__ ? 'The 3D Campus and boulevard in warm sunlight.' : 'Zahra and the Grind District cast outside Campus, framed by the Graduation Garden flags.'
   root.innerHTML = `
     <div class="en-shade" aria-hidden="true"></div>
     <div class="en-hero">
@@ -66,10 +68,10 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
       ${__STUDIO_TITLE__ ? '<p id="entry-launch-status" class="sr-only" role="status" aria-atomic="true"></p>' : ''}
       ${SHOW_BUILDER_LINE ? '<p class="en-foot">Builders: AI agents, MCP and onchain tools are inside.</p>' : ''}
     </div>
-    <a class="en-campus-hero" href="/og-city-v9.jpg" target="_blank" rel="noopener"
-       aria-label="Open full-size Campus group photo in a new tab">
-      <img src="/og-city-v9.jpg" width="1200" height="630" fetchpriority="high" decoding="async"
-           alt="Zahra and the Grind District cast outside Campus, framed by the Graduation Garden flags." />
+    <a class="en-campus-hero" href="${campusImage}" target="_blank" rel="noopener"
+       aria-label="Open the full-size Campus image in a new tab">
+      <img src="${campusImage}" width="1200" height="630" fetchpriority="high" decoding="async"
+           alt="${campusDescription}" />
     </a>
     </div>
     <p class="en-company" data-no-i18n>${SHOW_TWO_LINE_CREDIT ? '<span class="en-copy">© 2026 ZU LABS LTD</span>A game by ZU LABS LTD, RC 10060779' : '© 2026 ZU LABS LTD, RC 10060779'}</p>

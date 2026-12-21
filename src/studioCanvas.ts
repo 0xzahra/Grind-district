@@ -2,6 +2,13 @@
 import type { Beat } from './studio.ts'
 import { drawCampusCandleChart } from './campusCandleChart.ts'
 type G = CanvasRenderingContext2D
+let lecturer:HTMLImageElement|undefined
+function studioLecturer(){
+ if(!lecturer&&typeof Image!=='undefined'){
+  lecturer=new Image();lecturer.decoding='async';lecturer.src='/campus/mentor/zahra-full.webp'
+ }
+ return lecturer?.complete&&lecturer.naturalWidth>0?lecturer:undefined
+}
 const palette = [
  ['#092732','#165961','#5bffb5','#fbd47c'],['#221d41','#544985','#a2ceff','#ffad87'],
  ['#111a35','#145180','#79dcff','#ffc855'],['#31192f','#88384b','#ffcf8f','#ff8892'],
@@ -22,6 +29,16 @@ export function illustrate(g:G,beat:Beat,seconds:number,index:number,studio=fals
  const txt=(s:string,x:number,y:number,size=26,color=white,max=200)=>{g.textAlign='center';g.textBaseline='middle';g.font='bold '+size+'px "Inter Variable",Arial,sans-serif';g.fillStyle=color;g.fillText(s,x,y,max)}
  const coin=(x:number,y:number)=>{dot(x,y+5,25,'#b97041');dot(x,y,25,gold);dot(x,y,18,'#f7a84b');txt('₦',x,y,23,dark)}
  const person=(x:number,y:number,facing:number,scale:number,accent:string)=>{
+  // Only the instructor changes identity, not their classroom partner or pupil.
+  // The portrait is an export of the same actor as the game. Fallback art remains available.
+  if(studio&&((facing>0&&['desk','podium','wire','chat','shield'].includes(scene))||scene==='timer')){
+   const figure=studioLecturer()
+   if(figure){
+    const h=303*scale,w=h*figure.naturalWidth/figure.naturalHeight
+    g.save();g.fillStyle='#041e1966';g.beginPath();g.ellipse(x,y+1,w*.49,8,0,0,Math.PI*2);g.fill()
+    g.drawImage(figure,x-w/2,y-h,w,h);g.restore();return
+   }
+  }
   g.save();g.translate(x,y);g.scale(facing*scale,scale)
   const bob=Math.sin(p*12.56+facing)*4
   const skin=facing>0?'#be7448':'#8c4938'
@@ -42,12 +59,23 @@ export function illustrate(g:G,beat:Beat,seconds:number,index:number,studio=fals
  const grad=g.createRadialGradient(365+wave*38,202,6,360,255,430);grad.addColorStop(0,sky);grad.addColorStop(1,ink)
  g.fillStyle=grad;g.fillRect(0,0,720,540)
  if(studio){
+  // The field notes and films share the Studio Campus: limestone arcades,
+  // tall emerald windows, champagne reveals and a tiled walk.
+  const wall=g.createLinearGradient(0,0,720,320)
+  wall.addColorStop(0,'#a88d5d');wall.addColorStop(.58,'#526751');wall.addColorStop(1,'#153a31')
+  g.fillStyle=wall;g.fillRect(0,0,720,354)
   for(let i=0;i<6;i++){
    const x=10+i*118
    g.beginPath();g.moveTo(x,396);g.lineTo(x,184);g.arc(x+54,184,54,Math.PI,2*Math.PI);g.lineTo(x+108,396)
-   g.strokeStyle='#d4b47568';g.lineWidth=2;g.stroke()
+   g.closePath();g.fillStyle='#164539';g.fill()
+   g.strokeStyle='#dcbe87';g.lineWidth=7;g.stroke()
+   line(x+54,140,x+54,350,'#b69a6699',2);line(x,237,x+108,237,'#c6b38c66',2)
    line(x,184,x,388,'#f8f4e833',3)
   }
+  g.fillStyle='#536353';g.fillRect(0,354,720,186)
+  for(let j=-6;j<8;j++)line(360+j*62,354,360+j*184,540,'#cebfa356',2)
+  for(const yy of [365,386,416,465,526])line(0,yy,720,yy,'#dfceaa44',2)
+  g.fillStyle='#071e19a8';g.fillRect(0,0,720,540)
   line(18,14,702,14,'#d4b475ad',2)
  }
  for(let i=0;i<19;i++){

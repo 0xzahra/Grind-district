@@ -587,6 +587,23 @@ export function createArchitecture(o: {
       }
     }
   }
+  /** Lit public entrances read clearly from the plaza without putting posts in walkways. */
+  const studioEntryCanopy = (spec: BuildingSpec) => {
+    const at = doorFrame(spec)
+    const face = spec.door === 'pz' || spec.door === 'nz' ? spec.w : spec.d
+    const width = Math.min(5.1, face * .72)
+    if (width < 2.3) return
+    const y = 2.95
+    push(podiumStudio, at(new THREE.BoxGeometry(width, .18, 1.08), 0, y, .55))
+    push(stoneStudio, at(new THREE.BoxGeometry(width + .14, .13, 1.19), 0, y + .13, .55))
+    push(brassStudio, at(new THREE.BoxGeometry(width, .035, .030), 0, y + .04, 1.10))
+    for (const side of [-1, 1]) {
+      const x = side * (width / 2 - .16)
+      push(brassStudio, at(new THREE.BoxGeometry(.055, .48, .055).rotateX(-.70), x, y - .23, .29))
+    }
+    for (const x of [-.32, 0, .32])
+      push(ledWarm, at(new THREE.BoxGeometry(width * .18, .023, .055), width * x, y - .094, .68))
+  }
   const sign = (spec: BuildingSpec, y: number, maxW: number, out = 0.06) => {
     if (spec.sign === false) return null
     const { c, aspect } = signCanvas(spec.title, __STUDIO_TITLE__)
@@ -673,6 +690,7 @@ export function createArchitecture(o: {
       if (campusGlass && (studioCampus || ['Conference','Trade','Supper Club','Terminal café'].includes(spec.title)))
         promenadeWings(spec,podH+.25,floors,campusGlass)
       if (!['Grind Market','The Velvet Room'].includes(spec.title)) storefrontShades(spec,podH)
+      if (['Conference','Grind Bank','Trade','Mempool','Supper Club'].includes(spec.title)) studioEntryCanopy(spec)
     }
     podiumShell(w, d, podH, x, z)
     stoneBox(w + 0.36, 0.3, d + 0.36, x, podH - 0.05, z) // cornice over the shopfronts

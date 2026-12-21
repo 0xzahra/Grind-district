@@ -13,6 +13,13 @@ Campus browse and continue cards share a render of that outfit, combined with th
 | Starter video player covers | `/campus/posters/` (Internet, Money, and Web eras) |
 | Interactive demo video poster | `zahra-demo.webp` |
 
-The MP4 and WebM clips are not changed by a skin update. To change the clothes worn inside the recordings, render their original scenes again with this rig and outfit. Preserve original voice timing, shot order, captions and scored decisions. Don't put a still, sticker or card over a playing video.
+The original MP4 and WebM clips are not changed by a skin update. To change the clothes worn inside the recordings, render their original scenes again with this rig and outfit. Preserve original voice timing, shot order, captions and scored decisions. Don't put a still, sticker or card over a playing video.
 
 The Studio title’s **Try your first lesson** opens the Internet film and requests playback. If the browser blocks sound, it tries muted with a visible sound button. Normal Campus visits stay on the cover until Play; the learning-path choice is in Campus.
+
+### Recorded Studio edition
+On `studio-redesign`, the English Campus player now uses a separate set of 32 newly authored Studio films for the released chapters. These are **new field-note editions**, not re-skins of the old demonstrations: the game’s rigged Zahra NPC performs its own talk motion in a purpose-built Campus arcade, alongside timed teaching diagrams. Each clip reuses the corresponding released narration and English VTT. “Film options → Watch original film” keeps the earlier recordings available, while “Use original lesson” keeps the illustrated lesson. Junior/non-English routes and scoring retain their existing behaviour.
+
+The demo uses the same ten-second Internet opener as Campus, `/demo/campus-mentor-studio-preview.mp4`. Other files are `/demo/campus-studio-*.mp4`; none is loaded by the city title. An individual film is requested when it is played. Outside Studio Preview the released media remain the default. The Studio download manifests point to the new films and require their English caption files.
+
+Rebuild locally with the repo’s Vite server running in Studio Preview mode. With a provisioned Chromium/Playwright, Pillow, ffmpeg and ffprobe, run `tools/campus-film/record.py` to record the current game rig, then `render.py` with the frame and scratch directories, then `index.py`. The index step compares the AAC of every film byte for byte and checks duration, encoding, dimensions and caption presence before producing its checksum inventory. It makes no changes to lesson IDs, scores, economy, recorded narration or public original files.

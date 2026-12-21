@@ -185,6 +185,10 @@ export function createCrowd(scene: THREE.Scene, placeName: (x: number, z: number
   const talkTo = (i: number, text: string) => {
     const p = people[i]; if (!p) return
     const until = performance.now() + Math.min(9000, 700 + text.length * 60)
+    // Someone answering a nearby player now pauses instead of gliding past mid-sentence.
+    if (__STUDIO_TITLE__ && lastPlayer && Math.hypot(p.sim.x-lastPlayer.x,p.sim.z-lastPlayer.z)<4) {
+      p.sim.wait=Math.max(p.sim.wait??0,(until-performance.now())/1000)
+    }
     p.avatar.object.userData.talkUntil = until
     talkingNow = { i, until }
     const g = gaze[i] ?? (gaze[i] = { t: 0, cool: 0 }); g.t = 0; g.cool = 0
@@ -380,16 +384,21 @@ export function createCrowd(scene: THREE.Scene, placeName: (x: number, z: number
       // Walk round the player, the robot and anyone seated, never through them.
       const solids: Solid[] = [{ x: robotX, z: robotZ, r: 0.45 }, ...posed.map((q) => ({ x: q.seat.x, z: q.seat.z, r: 0.35 }))]
       if (player) solids.push({ x: player.x, z: player.z, r: 0.38 })
-      stepCitizens(people.filter((person) => !posed.some((q) => q.p === person)).map((person) => person.sim), dt, solids, player)
+      stepCitizens(people.filter((person) => !posed.some((q) => q.p === person)).map((person) => person.sim), dt, solids, player, __STUDIO_TITLE__)
       for (const q of posed) { q.p.sim.x = q.seat.x; q.p.sim.z = q.seat.z }
       people.forEach((person, index) => {
         const prior = before[index]
         const dx = prior ? person.sim.x - prior.x : 0
         const dz = prior ? person.sim.z - prior.z : 0
-        const moving = Math.hypot(dx, dz) > 0.001
+        const measuredSpeed=dt>0 ? Math.hypot(dx,dz)/dt : 0
+        const moving = __STUDIO_TITLE__ ? measuredSpeed>0.10 : Math.hypot(dx, dz) > 0.001
         const g = gaze[index] ?? (gaze[index] = { t: 0, cool: 0 })
         g.cool = Math.max(0, g.cool - dt)
-        if (moving) { person.avatar.face(dx, dz, dt, true); still.delete(index); g.t = 0 } else still.add(index)
+        if (moving) {
+          // A normalized direction also turns slow strollers at high refresh rates.
+          const length=__STUDIO_TITLE__ ? Math.hypot(dx,dz)||1 : 1
+          person.avatar.face(dx/length,dz/length,dt,true); still.delete(index); g.t=0
+        } else still.add(index)
         let chatting = false
         if (!moving) {
           const close = player && Math.hypot(player.x - person.sim.x, player.z - person.sim.z) < 2.2
@@ -410,7 +419,8 @@ export function createCrowd(scene: THREE.Scene, placeName: (x: number, z: number
         // Lite (low-end phones, deviceTier.ts): residents more than 38 m away are not drawn or animated; they keep
         // walking their routes and reappear as you come closer.
         const far = lite && !!player && (player.x - person.sim.x) ** 2 + (player.z - person.sim.z) ** 2 > 38 * 38
-        if (!far) person.avatar.step(dt, moving && !seated, (person.sim.pace ?? person.sim.spec.speed) * BRISK)
+        const routeSpeed=(person.sim.pace ?? person.sim.spec.speed)*BRISK
+        if (!far) person.avatar.step(dt, moving && !seated, __STUDIO_TITLE__ ? Math.min(measuredSpeed,routeSpeed*1.4) : routeSpeed)
         person.avatar.object.position.set(person.sim.x, streetHeight(person.sim.x, person.sim.z), person.sim.z)
         const q = posed.find((o) => o.p === person)
         if (q) q.seating.apply(person.avatar.object, dt)

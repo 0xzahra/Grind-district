@@ -1576,6 +1576,12 @@
       "title": "A smaller wallet button and a clearer visitor count",
       "body": "The wallet amount and tier sit in the center. Visitors now shows the all-time total, while City stats still shows who’s online. The Atelier prompt takes up a little less room.",
       "push": false
+    },
+    {
+      "id": "u1221-studio-city-transit-park-and-motion",
+      "title": "A richer city, from the platform to the park",
+      "body": "Switch to the driver’s seat, watch metro doors open on the platform side, and visit the refreshed zoo and fairground. Residents now turn to face you when replying.",
+      "push": false
     }
   ]
 }

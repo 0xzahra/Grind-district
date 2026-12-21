@@ -179,6 +179,7 @@ export function createFineFleet(scene: THREE.Scene, kinds: CarKind[], opts: { sh
     signs = prep(new THREE.InstancedMesh(new THREE.BoxGeometry(0.12, 0.26, 0.56), [side, side, dark, dark, dark, dark], taxiIds.length), false)
     taxiIds.forEach((id, k) => { signSlot[id] = k })
   }
+  const priorYaw=new Float64Array(kinds.length).fill(NaN)
   const spin = new Float32Array(kinds.length)
   const m = new THREE.Matrix4(), w = new THREE.Matrix4(), off = new THREE.Matrix4(), rot = new THREE.Matrix4(), ry = new THREE.Matrix4()
   const q = new THREE.Quaternion(), v = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), Y = new THREE.Vector3(0, 1, 0), sc = new THREE.Vector3()
@@ -191,19 +192,24 @@ export function createFineFleet(scene: THREE.Scene, kinds: CarKind[], opts: { sh
     set(id: number, x: number, z: number, heading: number, dist: number, visible = true) {
       const s = slot[id]!, k = sets.get(s.model)!, b = k.b
       if (!visible) {
+        priorYaw[id]=NaN
         for (const mesh of k.body) { mesh.setMatrixAt(s.i, zero); touched.add(mesh) }
         for (const mesh of k.wheels) for (let j = 0; j < b.wheels.length; j++) { mesh.setMatrixAt(s.i * b.wheels.length + j, zero); touched.add(mesh) }
         shadows.setMatrixAt(id, zero); touched.add(shadows)
         if (signs && signSlot[id] !== undefined) { signs.setMatrixAt(signSlot[id]!, zero); touched.add(signs) }
         return
       }
+      const yaw=priorYaw[id]!, delta=heading-yaw
+      const steer=__STUDIO_TITLE__ && Number.isFinite(yaw) && Math.abs(dist)>.001 && Math.abs(dist)<2
+        ? THREE.MathUtils.clamp(Math.atan(b.length*.61*Math.atan2(Math.sin(delta),Math.cos(delta))/dist),-.52,.52) : 0
+      priorYaw[id]=heading
       q.setFromAxisAngle(Y, heading)
       m.compose(v.set(x, 0, z), q, one)
       for (const mesh of k.body) { mesh.setMatrixAt(s.i, m); touched.add(mesh) }
       spin[id] = (spin[id]! + dist / b.r) % (Math.PI * 2)
       b.wheels.forEach((wh, j) => {
         off.makeTranslation(wh.pos.x, wh.pos.y, wh.pos.z)
-        ry.makeRotationY(wh.flip)
+        ry.makeRotationY(wh.flip+(wh.pos.z>0?steer:0))
         rot.makeRotationX(wh.flip ? -spin[id]! : spin[id]!)
         w.copy(m).multiply(off).multiply(ry).multiply(rot)
         for (const mesh of k.wheels) { mesh.setMatrixAt(s.i * b.wheels.length + j, w); touched.add(mesh) }
