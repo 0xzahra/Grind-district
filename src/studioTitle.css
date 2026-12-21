@@ -73,7 +73,7 @@ html body #menu.entry-on #entry.en-studio .en-head {
   color: var(--studio-ivory) !important;
   -webkit-text-fill-color: currentColor !important;
   text-shadow: 0 2px 8px #071812, 0 1px 3px #071812 !important;
-  background: radial-gradient(ellipse, #071c16dc 0%, #071c1677 52%, transparent 74%);
+  background: radial-gradient(ellipse, #071c16a6 0%, #071c1638 54%, transparent 76%);
 }
 #menu #entry.en-studio .en-head::before {
   content: '';
@@ -88,8 +88,8 @@ html body #menu.entry-on #entry.en-studio .en-head {
   inset: auto 0 max(60px, calc(10.5dvh + env(safe-area-inset-bottom)));
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-  width: min(350px, 83vw);
+  gap: 15px;
+  width: min(370px, 83vw);
   margin: 0 auto;
 }
 html body #menu.entry-on #entry.en-studio .en-actions :is(#play.en-play, #try-lesson.en-try) {
@@ -112,7 +112,7 @@ html body #menu.entry-on #entry.en-studio .en-actions :is(#play.en-play, #try-le
   text-wrap: balance;
   text-shadow: none !important;
 }
-html body #menu.entry-on #entry.en-studio .en-actions #play.en-play {
+html body #menu.entry-on #entry.en-studio .en-actions #try-lesson.en-try {
   --face: linear-gradient(180deg, #fffaf0, #e9dcc0);
   --edge: #aa8955;
   color: #302619 !important;

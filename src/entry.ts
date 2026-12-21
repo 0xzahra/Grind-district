@@ -54,8 +54,8 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
       <p class="en-sub">${entryCopy.practice}</p>
       ${SHOW_OLD_ONE_LINER ? '<p class="en-line">Live in a city, learn Web3 by doing, and walk out with a CV and a certificate to show for it.</p>' : ''}
       <div class="en-actions">
-        ${__STUDIO_TITLE__ ? '<button type="button" class="en-try" id="try-lesson">Try your first lesson</button>' : ''}
         <button type="button" class="en-play" id="play">Enter the City</button>
+        ${__STUDIO_TITLE__ ? '<button type="button" class="en-try" id="try-lesson">Try First Lesson</button>' : ''}
         <a class="en-demo" href="/demo">Interactive demo</a>
         ${__STUDIO_TITLE__ ? '' : '<button type="button" class="en-try" id="try-lesson">Try the first lesson</button>'}
       </div>
@@ -123,7 +123,6 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
   }
   if (__STUDIO_TITLE__) {
     const options = root.querySelector('.en-options')
-    root.querySelector<HTMLButtonElement>('#play')!.hidden = true
     const intro = document.createElement('button')
     intro.type = 'button'
     intro.className = 'en-pill en-pill-intro'
@@ -298,7 +297,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
     session.hidden = !signedIn
     const handle = signedIn && localStorage.getItem('gd.privy.username')
     session.textContent = signedIn ? (handle ? `Signed in as @${handle}` : 'Signed in on this device') : ''
-    if (!play.disabled) play.textContent = signedIn ? 'Continue' : 'Enter the City'
+    if (!play.disabled) play.textContent = signedIn && !__STUDIO_TITLE__ ? 'Continue' : 'Enter the City'
   }
   refresh()
   window.addEventListener('gd-auth-changed', refresh)
