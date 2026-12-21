@@ -2012,6 +2012,15 @@ export function mountUi(
             open('cafe')
           }),
         ]
+        const studioPickup = __STUDIO_TITLE__ && !SHOW_GRANT_CAFE
+        const water = button('Glass of water · free', 'ghost', () => {
+          finish(orderWater().message)
+          open('cafe')
+        })
+        if (studioPickup) {
+          water.classList.add('dish-water')
+          void import('./menuArt.ts').then((m) => water.prepend(m.dishIcon('water', 32, true)))
+        }
         const menuNodes = [
           para('Menu', 'kicker'),
           ...PLACES.cafe.items.map((it, i) => {
@@ -2025,15 +2034,12 @@ export function mountUi(
             const buy = button(`$${it.usd.toFixed(2)}`, 'primary dish-buy', () => { finish(buyAt('cafe', i).message); open('cafe') })
             buy.setAttribute('aria-label', `Buy ${it.label} for $${it.usd.toFixed(2)}`)
             row.append(pic, text, buy)
-            void import('./menuArt.ts').then((m) => { const id = m.DISH_FOR_LABEL[it.label]; if (id) pic.append(m.dishIcon(id, 64)) })
+            void import('./menuArt.ts').then((m) => { const id = m.DISH_FOR_LABEL[it.label]; if (id) pic.append(m.dishIcon(id, studioPickup ? 46 : 64, studioPickup)) })
             return row
           }),
-          button('Glass of water · free', 'ghost', () => {
-            finish(orderWater().message)
-            open('cafe')
-          }),
+          water,
         ]
-        if (__STUDIO_TITLE__ && !SHOW_GRANT_CAFE) {
+        if (studioPickup) {
           const board = document.createElement('details')
           board.className = 'climate-explainer mcg-market-board'
           const label = document.createElement('summary')

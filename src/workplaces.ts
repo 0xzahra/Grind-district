@@ -10,6 +10,8 @@ import { boxes, sign, type Floor, type HallCtx } from './halls.ts'
 import { hallCrowd, standing, ATTENDEES, STUDENTS, type CrowdSpot } from './hallCrowd.ts'
 import { drawMcGrindMark } from './brandFronts.ts'
 import { GOODS, priceOf, type Market } from './market.ts'
+import { DISH_FOR_LABEL, drawDishTile } from './menuArt.ts'
+import { PLACES } from './places.ts'
 
 type B6 = [number, number, number, number, number, number]
 
@@ -59,10 +61,35 @@ export function buildMcGrind(c: HallCtx, h: { shift: () => void; order: () => vo
   ;[0xf3e6cf, 0x5a3a2a, 0xe89ab0].forEach((col, k) => c.add(new THREE.CylinderGeometry(0.16, 0.16, 0.45, 12), c.std(col, 0.3), 8.8 + k * 0.32, 1.12, 5.4))
   c.box(1.0, 0.9, 6.0, steel, 5.0, -0.5)
   // Menu boards over the counter, facing the customers.
-  const menus: Array<(g: CanvasRenderingContext2D) => void> = [
+  const legacyMenus: Array<(g: CanvasRenderingContext2D) => void> = [
     (g) => { g.fillStyle = '#fff4dc'; g.font = '800 60px "Inter Variable", Inter, sans-serif'; g.fillText('Burgers & Fries', 40, 82); g.font = '600 42px "Inter Variable", Inter, sans-serif'; g.fillText('🍔 Hamburger       $4.00', 40, 156); g.fillText('🍟 Golden fries     $2.00', 40, 226); g.fillText('🧀 Loaded fries      $4.50', 40, 296); g.fillText('🍔🍟 Meal deal       $5.00', 40, 362) },
     (g) => { drawMcGrindMark(g, 40, 40, 300); g.fillStyle = '#fff4dc'; g.font = '900 96px "Archivo Black", "Inter Variable", sans-serif'; g.fillText('McGrind', 370, 170); g.fillStyle = '#17f790'; g.font = '700 40px "Inter Variable", Inter, sans-serif'; g.fillText('Now hiring: day & night shifts', 372, 250) },
     (g) => { g.fillStyle = '#fff4dc'; g.font = '800 60px "Inter Variable", Inter, sans-serif'; g.fillText('Coffee, Drinks & Wraps', 40, 82); g.font = '600 42px "Inter Variable", Inter, sans-serif'; g.fillText('☕ Coffee            $3.00', 40, 156); g.fillText('🍹 Smoothie          $3.50', 40, 226); g.fillText('🧋 Boba tea          $3.50', 40, 296); g.fillText('🥙 Shawarma        $4.50', 40, 362) },
+  ]
+  const studioMenu = (title: string, labels: string[]) => (g: CanvasRenderingContext2D) => {
+    const bg = g.createLinearGradient(0, 0, 0, 384)
+    bg.addColorStop(0, '#1b5643'); bg.addColorStop(1, '#0a2c21')
+    g.fillStyle = bg; g.fillRect(0, 0, 1024, 384)
+    g.strokeStyle = '#d4b475'; g.lineWidth = 3; g.strokeRect(13, 13, 998, 358)
+    g.fillStyle = '#f8f4e8'; g.font = '700 53px Georgia, serif'; g.fillText(title, 40, 68)
+    labels.forEach((label, idx) => {
+      const item = PLACES.cafe.items.find((item) => item.label === label)
+      const price = item?.usd ?? (label === 'Golden fries' ? 2 : undefined)
+      const icon = DISH_FOR_LABEL[label]
+      if (!icon || price === undefined) return
+      const y = 94 + idx * 44
+      drawDishTile(g, icon, 42, y, 40, true)
+      if (idx < labels.length - 1) {
+        g.fillStyle = 'rgba(212,180,117,.32)'; g.fillRect(102, y + 42, 878, 1)
+      }
+      g.font = '600 30px Inter, sans-serif'; g.fillStyle = '#f8f4e8'; g.fillText(label, 104, y + 29)
+      g.fillStyle = '#ead2a1'; g.textAlign = 'right'; g.fillText(`$${price.toFixed(2)}`, 976, y + 29); g.textAlign = 'left'
+    })
+  }
+  const menus = !__STUDIO_TITLE__ ? legacyMenus : [
+    studioMenu('Burgers, Fries & Bites', ['Hamburger', 'Golden fries', 'Loaded fries', 'Shawarma', 'Meal deal', 'Meat pie']),
+    legacyMenus[1]!,
+    studioMenu('Coffee & Cold Drinks', ['Coffee', 'Tea and chin chin', 'Smoothie', 'Boba tea', 'Cold drink']),
   ]
   menus.forEach((draw, k) => {
     const t = c.canvasTex(1024, 384, (g) => { g.fillStyle = '#0f7a48'; g.fillRect(0, 0, 1024, 384); g.strokeStyle = '#17f790'; g.lineWidth = 8; g.strokeRect(8, 8, 1008, 368); draw(g) })
