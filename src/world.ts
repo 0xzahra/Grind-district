@@ -1,3 +1,4 @@
+import { paintStudioPavers, studioPalms } from './studioStreets.ts'
 import { mentorIcon } from './mentorAppearance.ts'
 import { buildMemeGallery } from './memeGalleryWorld.ts'
 import { ESTATE_ZONES } from './estate.ts'
@@ -240,8 +241,11 @@ export function createWorld(options: {
     // pattern from this colour) inside a darker soldier course. Every building gets a 2 m apron; the four district
     // halls get a whole forecourt from the facade out to where their road ends in its turning circle.
     const lay = (x0: number, z0: number, x1: number, z1: number, edge = 0.45) => {
-      g.fillStyle = INTERLOCK_EDGE; g.fillRect(toX(x0), toY(z0), (x1 - x0) * scale, (z1 - z0) * scale)
-      g.fillStyle = INTERLOCK; g.fillRect(toX(x0 + edge), toY(z0 + edge), (x1 - x0 - 2 * edge) * scale, (z1 - z0 - 2 * edge) * scale)
+      g.fillStyle = __STUDIO_TITLE__ ? '#b1a086' : INTERLOCK_EDGE
+      g.fillRect(toX(x0), toY(z0), (x1 - x0) * scale, (z1 - z0) * scale)
+      const ax = toX(x0 + edge), az = toY(z0 + edge), w = (x1 - x0 - 2 * edge) * scale, d = (z1 - z0 - 2 * edge) * scale
+      if (__STUDIO_TITLE__) paintStudioPavers(g, ax, az, w, d, 1.62 * scale)
+      else { g.fillStyle = INTERLOCK; g.fillRect(ax, az, w, d) }
     }
     for (const f of FOOTPRINTS) lay(f.x - f.w / 2 - 2, f.z - f.d / 2 - 2, f.x + f.w / 2 + 2, f.z + f.d / 2 + 2)
     const near = FLARE - 0.5
@@ -872,7 +876,8 @@ export function createWorld(options: {
       // Plaza: pale faceted stone, a darker band at the kerb and one fine brass inlay ring round the stand.
       g.save()
       g.beginPath(); g.arc(mid, mid, RING_IN * scale, 0, Math.PI * 2); g.clip()
-      paintFacets(g, canvas.width, canvas.width, 61, 30, 0.075, [221, 214, 202])
+      if (__STUDIO_TITLE__) paintStudioPavers(g, mid - RING_IN * scale, mid - RING_IN * scale, RING_IN * 2 * scale, RING_IN * 2 * scale, 1.85 * scale)
+      else paintFacets(g, canvas.width, canvas.width, 61, 30, 0.075, [221, 214, 202])
       g.restore()
       g.strokeStyle = 'rgba(128,118,102,0.55)'
       g.lineWidth = 0.9 * scale
@@ -999,7 +1004,10 @@ export function createWorld(options: {
     if (!SHOW_GRANT_CAFE && (dining || approach)) { treeSpots.splice(i, 1); continue }
     if (Math.abs(x - GALLERY_CX) < 4 && Math.abs(z - (GALLERY_DOOR_AT.z - 4)) < 4) treeSpots.splice(i, 1)
   }
-  const trees = createTrees(scene, treeSpots, { light: window.matchMedia('(pointer: coarse)').matches, anisotropy })
+  const avenue = __STUDIO_TITLE__ ? new Set(treeSpots.filter(([x,z]) => z < -7 && z > -42 && Math.abs(x) < 22)
+    .sort((a,b) => Math.abs(a[0]) - Math.abs(b[0])).slice(0,8)) : new Set<typeof treeSpots[number]>()
+  if (__STUDIO_TITLE__) studioPalms(scene, [...avenue])
+  const trees = createTrees(scene, treeSpots.filter(p => !avenue.has(p)), { light: window.matchMedia('(pointer: coarse)').matches, anisotropy })
   for (const [x, z, base] of treeSpots) obstacles.push({ kind: 'circle', x, z, r: 0.2 * base * 1.9 })
 
   // Baked contact shading: a soft dark halo on the ground round every building and under every tree. Phones
@@ -1208,7 +1216,7 @@ export function createWorld(options: {
     // Day: softer sun (Zahra: too bright). Night: lamps. Dusk: warm amber.
     const up = Math.max(0.35, Math.abs(elev))
     const side = Math.cos(angle) * (elev >= 0 ? 1 : -1)
-    sunOffset.set(side * 20, 8 + up * 18, 10)
+    sunOffset.set(side * 20 + (__STUDIO_TITLE__ && elev >= 0 ? -12 * day : 0), 8 + up * (__STUDIO_TITLE__ ? 12 : 18), 10)
     sun.color.copy(elev >= 0 ? sunDay : moonLight).lerp(sunDusk, dusk * 0.85)
     if (seasonBear) sun.color.lerp(moonLight, 0.25)
     // Warmer key with less flat fill: deeper shadows by day, a low orange sun at dusk, cool moonlight at night.

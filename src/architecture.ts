@@ -1,3 +1,4 @@
+import { STUDIO_STONE, STUDIO_BRASS, STUDIO_FRAME, studioPortal } from './studioStreets.ts'
 // City architecture kit: every civic building, shop and house is built from the same parts and merged
 // per material across the whole city (about a dozen draw calls in total, whatever the building count).
 // Facades tile in metres (one window bay per texture cell), so windows never stretch or blur with size.
@@ -252,7 +253,7 @@ function paintPodium(seed: number) {
   return { albedo, glow, pbr }
 }
 
-function signCanvas(title: string): { c: HTMLCanvasElement; aspect: number } {
+function signCanvas(title: string, studio = false): { c: HTMLCanvasElement; aspect: number } {
   const label = title.toUpperCase()
   const probe = document.createElement('canvas').getContext('2d')
   const font = '600 64px -apple-system, BlinkMacSystemFont, "Inter Variable", Inter, sans-serif'
@@ -260,9 +261,9 @@ function signCanvas(title: string): { c: HTMLCanvasElement; aspect: number } {
   if (probe) { probe.font = font; tw = probe.measureText(label).width + label.length * 6 }
   const W = Math.min(2048, Math.max(256, Math.ceil(tw + 120)))
   const c = canvas(W, 128, (g) => {
-    g.fillStyle = '#1b1814'
+    g.fillStyle = studio ? '#0a2c21' : '#1b1814'
     g.fillRect(0, 0, W, 128)
-    g.strokeStyle = '#b8955a'
+    g.strokeStyle = studio ? '#d4b475' : '#b8955a'
     g.lineWidth = 4
     g.strokeRect(6, 6, W - 12, 116)
     g.fillStyle = '#f3e3c3'
@@ -341,9 +342,12 @@ export function createArchitecture(o: {
     render: facadeMat('render', 31), arch: facadeMat('arch', 19), charcoal: facadeMat('charcoal', 53),
   }
   // Preview-only Campus glazing reuses the existing texture and night cycle.
+  const stoneStudio = new THREE.MeshStandardMaterial({ color: STUDIO_STONE, roughness: .8 })
+  const brassStudio = new THREE.MeshStandardMaterial({ color: STUDIO_BRASS, metalness: .33, roughness: .46, emissive: 0x362811, emissiveIntensity: .22 })
+  const podiumStudio = new THREE.MeshStandardMaterial({ color: STUDIO_FRAME, roughness: .37, metalness: .25, emissive: 0x081d17, emissiveIntensity: .22 })
   const campusGlass = __STUDIO_TITLE__ ? F.glass.clone() : null
   if (campusGlass) {
-    campusGlass.color.setHex(0x90c6a9)
+    campusGlass.color.setHex(0x76b49a)
     campusGlass.envMapIntensity = 1.05
     nightMats.push({ m: campusGlass, day: 0.10, night: 0.72 })
   }
@@ -475,11 +479,11 @@ export function createArchitecture(o: {
   }
   const sign = (spec: BuildingSpec, y: number, maxW: number, out = 0.06) => {
     if (spec.sign === false) return null
-    const { c, aspect } = signCanvas(spec.title)
+    const { c, aspect } = signCanvas(spec.title, __STUDIO_TITLE__)
     const t = tex(c, true, false)
     const m = new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: 0.25, roughness: 0.6, metalness: 0.2 })
     signs.push(m)
-    const w = Math.min(maxW, 0.5 * aspect)
+    const w = Math.min(maxW, (__STUDIO_TITLE__ && spec.title === 'Campus' ? 1.16 : 0.5) * aspect)
     const h = w / aspect
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.05), [bronze, bronze, bronze, bronze, m, bronze])
     const [fx, fz] = outward(spec.door)
@@ -551,31 +555,42 @@ export function createArchitecture(o: {
     const small = w < 9 && d < 9
     const podH = small ? 3.8 : 4.4
     const floors = spec.floors ?? (style === 'glass' ? (small ? 1 : 3) : small ? 1 : 2)
-    const studioCampus = campusGlass && spec.title === 'Campus' && spec.door === 'pz'
-    const facade = studioCampus ? campusGlass : spec.facade ? F[spec.facade] : style === 'glass' ? F.glass : style === 'brick' ? F.brick : style === 'arch' ? F.arch : F.stone
+    const studioCampus = __STUDIO_TITLE__ && spec.title === 'Campus' && spec.door === 'pz'
+    const studioCivic = __STUDIO_TITLE__ && (studioCampus || style === 'civic' || ['Conference', 'Trade', 'Mempool', 'Supper Club'].includes(spec.title))
+    const facade = campusGlass && studioCivic && (studioCampus || style === 'glass') ? campusGlass : spec.facade ? F[spec.facade] : style === 'glass' ? F.glass : style === 'brick' ? F.brick : style === 'arch' ? F.arch : F.stone
     const bodyH = floors * FLOOR
     podiumShell(w, d, podH, x, z)
     stoneBox(w + 0.36, 0.3, d + 0.36, x, podH - 0.05, z) // cornice over the shopfronts
     const bay = style === 'glass' ? 1.6 : 2.2
     shell(facade, w, d, podH + 0.25, bodyH, x, z, bay, FLOOR)
-    if (studioCampus) {
-      // Stepped limestone ribs around the glazed bays, with a champagne inlay
-      // above the existing accessible entrance. The footprint is unchanged.
-      const front = z + d / 2 + 0.035
-      const middle = podH + 0.25 + bodyH / 2
-      for (const offset of [-6.15, -2.75, 2.75, 6.15]) {
-        stoneBox(0.44, bodyH + 0.22, 0.22, x + offset, middle, front)
-        push(ledWarm, new THREE.BoxGeometry(0.032, bodyH - 0.35, 0.025).translate(x + offset, middle, front + 0.13))
+    if (studioCivic) {
+      // A single kit ties the civic skyline together, without touching any door or collider.
+      const at = doorFrame(spec)
+      const face = spec.door === 'px' || spec.door === 'nx' ? d : w
+      const ribs = studioCampus ? [-0.46, -0.23, 0.23, 0.46] : [-0.44, 0.44]
+      const mid = podH + 0.25 + bodyH / 2
+      for (const f of ribs) {
+        push(stoneStudio, at(new THREE.BoxGeometry(studioCampus ? .6 : .31, bodyH + .26, .23), face * f, mid, .08))
+        push(brassStudio, at(new THREE.BoxGeometry(.052, bodyH - .34, .029), face * f, mid, .207))
       }
-      const arch = new THREE.RingGeometry(2.2, 2.47, 40, 1, 0, Math.PI)
-        .translate(x, podH + 1.42, front + 0.15)
-      push(o.stone, arch)
-      push(ledWarm, new THREE.RingGeometry(2.29, 2.325, 40, 1, 0, Math.PI)
-        .translate(x, podH + 1.42, front + 0.166))
-      for (const side of [-1, 1]) {
-        stoneBox(0.27, 1.15, 0.22, x + side * 2.335, podH + 0.845, front)
-        push(ledWarm, new THREE.BoxGeometry(0.035, 1.15, 0.025)
-          .translate(x + side * 2.3075, podH + 0.845, front + 0.154))
+      for (let floor = 0; floor <= floors; floor++) {
+        const y = podH + .25 + floor * FLOOR
+        stoneBox(w + .34, studioCampus ? .23 : .16, d + .34, x, y - .15, z, stoneStudio)
+        push(brassStudio, at(new THREE.BoxGeometry(face + .29, .042, .04), 0, y + .06, .17))
+      }
+      if (studioCampus) {
+        // Tall emerald portal inset and cantilevered sign above the unchanged ground-floor entry.
+        push(podiumStudio, at(new THREE.BoxGeometry(4.74, 3.57, .12), 0, 4.54, .15))
+        for (const side of [-1, 1]) {
+          push(brassStudio, at(new THREE.BoxGeometry(.055, 3.4, .05), side * .83, 4.54, .232))
+          push(stoneStudio, at(new THREE.BoxGeometry(.72, 5.84, .35), side * 2.65, 3.13, .14))
+          push(stoneStudio, at(new THREE.BoxGeometry(.95, .21, .44), side * 2.65, 6.04, .17))
+        }
+        const portal = studioPortal(x, z + d / 2 + .29, 0, 1.9, 3.33, .18)
+        extra.push(portal)
+        push(stoneStudio, at(new THREE.BoxGeometry(5.32, .23, .48), 0, 5.83, .31))
+        const name = sign(spec, 6.52, 4.78, .38)
+        if (name) extra.push(name)
       }
     }
     if (style !== 'glass') corners(w, d, podH + 0.25, bodyH, x, z, style === 'brick' ? o.stone : o.stone, 0.36)
@@ -594,7 +609,7 @@ export function createArchitecture(o: {
     if (!small && (style === 'glass' || style === 'civic')) {
       crown(w, d, top, x, z, null, 0.5)
       const sw = w - 3, sd = d - 3
-      shell(F.glass, sw, sd, top + 0.1, 3.0, x, z, 1.6, 3.0)
+      shell(studioCivic && campusGlass ? campusGlass : F.glass, sw, sd, top + 0.1, 3.0, x, z, 1.6, 3.0)
       top += 3.1
       crown(sw, sd, top, x, z, led, 0.6)
       rooftop(sw, sd, top, x, z, r, 'solar')
@@ -604,7 +619,7 @@ export function createArchitecture(o: {
     }
     entrance(spec, podH)
     const faceW = spec.door === 'px' || spec.door === 'nx' ? d : w
-    const s = sign(spec, podH - 0.75, Math.min(3.6, faceW * 0.5))
+    const s = studioCampus ? null : sign(spec, podH - 0.75, Math.min(3.6, faceW * 0.5))
     if (s) extra.push(s)
     return extra
   }

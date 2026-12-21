@@ -1,3 +1,4 @@
+import { STUDIO_BRASS, STUDIO_FRAME, STUDIO_GLASS, STUDIO_STONE, studioPortal } from './studioStreets.ts'
 // The Chain Gallery in the city (where the Chain Atlas building used to stand, south-east of the plaza): one glass hall
 // with the Chain Atlas inside it. A ring of chain blocks, one for every chain the Atlas lists, stands round the Atlas
 // stand in the middle. Tap a block (or step up to it and press the button) and that chain's atlas page opens.
@@ -30,7 +31,8 @@ const FONT = '"Inter Variable", Inter, system-ui, sans-serif'
 function signTexture(): THREE.CanvasTexture {
   const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 192
   const g = cv.getContext('2d')!
-  g.fillStyle = '#101418'; g.fillRect(0, 0, 1024, 192)
+  g.fillStyle = __STUDIO_TITLE__ ? '#0a2c21' : '#101418'; g.fillRect(0, 0, 1024, 192)
+  if (__STUDIO_TITLE__) { g.strokeStyle = '#d4b475'; g.lineWidth = 3; g.strokeRect(8, 8, 1008, 176) }
   g.fillStyle = '#f2ead8'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '800 84px ' + FONT
   g.fillText('CHAIN GALLERY', 512, 78)
   g.fillStyle = '#d8b04a'; g.font = '600 38px ' + FONT
@@ -85,7 +87,25 @@ export function buildCityGallery(scene: THREE.Scene, o: { obstacles: Obstacle[];
   frame.push(box(W + 0.8, 0.7, 0.8, cx, G.h, G.z0), box(W + 0.8, 0.7, 0.8, cx, G.h, G.z1), box(0.8, 0.7, D, G.x0, G.h, cz), box(0.8, 0.7, D, G.x1, G.h, cz))
   for (let x = G.x0 + 4; x < G.x1; x += 4) frame.push(box(0.12, 0.2, D, x, G.h + 0.1, cz))
   frame.push(box(G.door[1] - G.door[0], 0.3, 0.3, (G.door[0] + G.door[1]) / 2, 3.1, G.z0))
-  const frameMesh = new THREE.Mesh(merge(frame), new THREE.MeshStandardMaterial({ color: 0x2b2f35, roughness: 0.35, metalness: 0.7 }))
+  if (__STUDIO_TITLE__) {
+    const stone: THREE.BufferGeometry[] = [], brass: THREE.BufferGeometry[] = []
+    for (const edge of [G.z0, G.z1]) {
+      stone.push(box(W + 1, .22, .87, cx, G.h + .44, edge))
+      brass.push(box(W + .77, .045, .885, cx, G.h + .286, edge))
+      for (const x of [G.x0 + .35, G.x0 + 4, G.x1 - 4, G.x1 - .35]) {
+        stone.push(box(.46, G.h - .02, .54, x, G.h / 2, edge))
+        brass.push(box(.53, .09, .58, x, G.h - .45, edge))
+      }
+    }
+    for (const side of [G.x0, G.x1]) {
+      stone.push(box(.88, .22, D, side, G.h + .44, cz))
+      brass.push(box(.89, .045, D, side, G.h + .286, cz))
+    }
+    add(new THREE.Mesh(merge(stone), new THREE.MeshStandardMaterial({ color: STUDIO_STONE, roughness: .79 })))
+    add(new THREE.Mesh(merge(brass), new THREE.MeshStandardMaterial({ color: STUDIO_BRASS, roughness: .45, metalness: .38, emissive: 0x31240f, emissiveIntensity: .23 })))
+    add(studioPortal(cx, G.z0 - .24, Math.PI, 2.13, 2.54))
+  }
+  const frameMesh = new THREE.Mesh(merge(frame), new THREE.MeshStandardMaterial({ color: __STUDIO_TITLE__ ? STUDIO_FRAME : 0x2b2f35, roughness: 0.35, metalness: 0.7 }))
   frameMesh.castShadow = true; add(frameMesh)
   // A low cream stone skirt along the outside of the walls (the city's own stone), so the hall sits on the street.
   const skirt: THREE.BufferGeometry[] = [
@@ -101,11 +121,11 @@ export function buildCityGallery(scene: THREE.Scene, o: { obstacles: Obstacle[];
     box(W, G.h, 0.04, cx, G.h / 2, G.z1), box(0.04, G.h, D, G.x0, G.h / 2, cz), box(0.04, G.h, D, G.x1, G.h / 2, cz),
     box(W, 0.04, D, cx, G.h + 0.02, cz),
   ]
-  const glassMesh = new THREE.Mesh(merge(glass), new THREE.MeshPhysicalMaterial({ color: 0xcfe3ea, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.2, side: THREE.DoubleSide, depthWrite: false }))
+  const glassMesh = new THREE.Mesh(merge(glass), new THREE.MeshPhysicalMaterial({ color: __STUDIO_TITLE__ ? STUDIO_GLASS : 0xcfe3ea, roughness: 0.08, metalness: 0.12, transparent: true, opacity: __STUDIO_TITLE__ ? .29 : .2, side: THREE.DoubleSide, depthWrite: false }))
   glassMesh.renderOrder = 3; add(glassMesh)
   // Sign over the doorway, facing the plaza.
-  const sign = new THREE.Mesh(new THREE.PlaneGeometry(8, 1.5), new THREE.MeshBasicMaterial({ map: signTexture(), toneMapped: false }))
-  sign.position.set((G.door[0] + G.door[1]) / 2, G.h - 1.25, G.z0 - 0.26); sign.rotation.y = Math.PI; add(sign)
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(__STUDIO_TITLE__ ? 5.9 : 8, __STUDIO_TITLE__ ? 1.03 : 1.5), new THREE.MeshBasicMaterial({ map: signTexture(), toneMapped: false }))
+  sign.position.set((G.door[0] + G.door[1]) / 2, G.h - (__STUDIO_TITLE__ ? .46 : 1.25), G.z0 - (__STUDIO_TITLE__ ? .49 : .26)); sign.rotation.y = Math.PI; add(sign)
   // Walls block movement; the doorway stays open.
   wall(G.x0 - 0.2, G.z0 - 0.2, G.door[0], G.z0 + 0.2); wall(G.door[1], G.z0 - 0.2, G.x1 + 0.2, G.z0 + 0.2)
   wall(G.x0 - 0.2, G.z1 - 0.2, G.x1 + 0.2, G.z1 + 0.2); wall(G.x0 - 0.2, G.z0, G.x0 + 0.2, G.z1); wall(G.x1 - 0.2, G.z0, G.x1 + 0.2, G.z1)
@@ -115,7 +135,7 @@ export function buildCityGallery(scene: THREE.Scene, o: { obstacles: Obstacle[];
   dais.position.set(RING.x, 0.33, RING.z); dais.castShadow = true; dais.receiveShadow = true; add(dais)
   const band = new THREE.Mesh(new THREE.CylinderGeometry(1.545, 1.605, 0.3, 48, 1, true), new THREE.MeshBasicMaterial({ map: bandTexture(), toneMapped: false }))
   band.position.set(RING.x, 0.3, RING.z); add(band)
-  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 0.7, 12), new THREE.MeshStandardMaterial({ color: 0x2b2f35, roughness: 0.35, metalness: 0.7 }))
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 0.7, 12), new THREE.MeshStandardMaterial({ color: __STUDIO_TITLE__ ? STUDIO_FRAME : 0x2b2f35, roughness: 0.35, metalness: 0.7 }))
   post.position.set(RING.x, 0.9, RING.z); add(post)
   const core = new THREE.Mesh(new THREE.SphereGeometry(0.5, 20, 14), new THREE.MeshStandardMaterial({ color: 0x0d1014, roughness: 0.4, metalness: 0.4 }))
   core.position.set(RING.x, 1.7, RING.z); add(core)
@@ -141,22 +161,22 @@ export function buildCityGallery(scene: THREE.Scene, o: { obstacles: Obstacle[];
   list.forEach((c, i) => {
     const color = BRAND[c.id] ?? '#d8b04a', { ox, oy } = cellAt(i)
     g.save(); g.translate(ox, oy)
-    g.fillStyle = '#0d1014'; g.fillRect(0, 0, CELL_W, CELL_H)
-    const gr = g.createLinearGradient(0, 0, 0, CELL_H); gr.addColorStop(0, color + '66'); gr.addColorStop(1, '#0d101400'); g.fillStyle = gr; g.fillRect(0, 0, CELL_W, CELL_H)
-    g.strokeStyle = color; g.lineWidth = 6; g.strokeRect(5, 5, CELL_W - 10, CELL_H - 10)
+    g.fillStyle = __STUDIO_TITLE__ ? '#f8f4e8' : '#0d1014'; g.fillRect(0, 0, CELL_W, CELL_H)
+    const gr = g.createLinearGradient(0, 0, 0, CELL_H); gr.addColorStop(0, color + (__STUDIO_TITLE__ ? '2a' : '66')); gr.addColorStop(1, '#0d101400'); g.fillStyle = gr; g.fillRect(0, 0, CELL_W, CELL_H)
+    g.strokeStyle = __STUDIO_TITLE__ ? '#c9a96a' : color; g.lineWidth = 6; g.strokeRect(5, 5, CELL_W - 10, CELL_H - 10)
     g.fillStyle = '#ffffff'; g.beginPath(); g.arc(128, 112, 68, 0, Math.PI * 2); g.fill()
-    g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'
+    g.fillStyle = __STUDIO_TITLE__ ? '#0a2c21' : '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'
     let px = 38; g.font = '800 ' + px + 'px ' + FONT; while (g.measureText(c.name).width > 216 && px > 18) { px -= 2; g.font = '800 ' + px + 'px ' + FONT }
     g.fillText(c.name, 128, 232)
-    g.fillStyle = '#c9ced6'; g.font = '500 17px ' + FONT; g.fillText(c.kind.length > 26 ? c.kind.slice(0, 25) + '…' : c.kind, 128, 262)
-    g.fillStyle = '#d8b04a'; g.font = '700 16px ' + FONT; g.fillText('Tap to open in the Atlas', 128, 296)
+    g.fillStyle = __STUDIO_TITLE__ ? '#345742' : '#c9ced6'; g.font = '500 17px ' + FONT; g.fillText(c.kind.length > 26 ? c.kind.slice(0, 25) + '…' : c.kind, 128, 262)
+    g.fillStyle = __STUDIO_TITLE__ ? '#624514' : '#d8b04a'; g.font = '700 16px ' + FONT; g.fillText('Tap to open in the Atlas', 128, 296)
     g.restore()
     const img = new Image()
     img.onload = () => {
       const w = img.naturalWidth || 92, h = img.naturalHeight || 92, k = Math.min(96 / w, 96 / h)
       g.save(); g.translate(ox, oy); g.drawImage(img, 128 - (w * k) / 2, 112 - (h * k) / 2, w * k, h * k); g.restore(); tex.needsUpdate = true
     }
-    img.onerror = () => { g.save(); g.translate(ox, oy); g.fillStyle = color; g.font = '800 72px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(c.name[0] ?? '?', 128, 116); g.restore(); tex.needsUpdate = true }
+    img.onerror = () => { g.save(); g.translate(ox, oy); g.fillStyle = __STUDIO_TITLE__ ? '#0a2c21' : color; g.font = '800 72px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(c.name[0] ?? '?', 128, 116); g.restore(); tex.needsUpdate = true }
     img.src = c.logo
   })
   tex.needsUpdate = true

@@ -1,3 +1,4 @@
+import { STUDIO_BRASS, STUDIO_GLASS, STUDIO_STONE, studioPortal } from './studioStreets.ts'
 import * as THREE from 'three'
 import type { Obstacle } from './physics.ts'
 
@@ -14,8 +15,8 @@ export function buildMemeGallery(scene: THREE.Scene, obstacles: Obstacle[]) {
   const hall = new THREE.Group(); hall.name = 'Meme Gallery'; scene.add(hall)
   const frame = new THREE.MeshStandardMaterial({color:0x183e34, roughness:.62})
   const floor = new THREE.MeshStandardMaterial({color:0xe5d8b6, roughness:.85})
-  const glass = new THREE.MeshBasicMaterial({color:0x8cddc9, opacity:.16, transparent:true, depthWrite:false})
-  const lighting = new THREE.MeshBasicMaterial({color:0xc5ffe1})
+  const glass = new THREE.MeshBasicMaterial({color:__STUDIO_TITLE__ ? STUDIO_GLASS : 0x8cddc9, opacity:__STUDIO_TITLE__ ? .25 : .16, transparent:true, depthWrite:false})
+  const lighting = new THREE.MeshBasicMaterial({color:__STUDIO_TITLE__ ? 0xffe4a9 : 0xc5ffe1})
   function box(x:number,y:number,z:number,w:number,h:number,d:number,m:THREE.Material) {
     const o = new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m); o.position.set(x,y,z); hall.add(o); return o
   }
@@ -30,27 +31,40 @@ export function buildMemeGallery(scene: THREE.Scene, obstacles: Obstacle[]) {
   wall(48,-8,12,.14); wall(48,8,12,.14); wall(54,0,.14,16)
   wall(42,-4.95,.14,6.1); wall(42,4.95,.14,6.1)
   for (const x of [42,54]) for (const z of [-8,-1.9,1.9,8]) box(x,2.22,z,.23,4.44,.23,frame)
+  const limestone = new THREE.MeshStandardMaterial({color: STUDIO_STONE, roughness: .8})
+  const brass = new THREE.MeshStandardMaterial({color: STUDIO_BRASS, roughness: .46, metalness: .36, emissive: 0x31240f, emissiveIntensity: .26})
+  if (__STUDIO_TITLE__) {
+    box(48,4.61,0,12.6,.24,16.54,limestone)
+    for (const x of [41.79,54.21]) {
+      box(x,4.43,0,.046,.05,16.38,brass)
+      for (const z of [-7.86,-4.65,4.65,7.86]) box(x,2.25,z,.42,4.49,.42,limestone)
+    }
+    hall.add(studioPortal(41.72, 0, -Math.PI / 2, 1.87, 1.64))
+  }
   const placard = (title:string, line:string, x:number,y:number,z:number,w:number,h:number) => {
     const c=document.createElement('canvas'); c.width=768; c.height=256
     const g=c.getContext('2d')!
-    g.fillStyle='#092c23'; g.fillRect(0,0,768,256)
-    g.fillStyle='#06ed79'; g.font='bold 72px system-ui'; g.textAlign='center'; g.fillText(title,384,114,705)
-    g.fillStyle='#f7f1e2'; g.font='500 36px system-ui'; g.fillText(line,384,190,705)
+    const light = __STUDIO_TITLE__ && title !== 'MEME GALLERY'
+    g.fillStyle=light ? '#f8f4e8' : '#092c23'; g.fillRect(0,0,768,256)
+    if (__STUDIO_TITLE__) { g.strokeStyle='#d4b475'; g.lineWidth=8; g.strokeRect(10,10,748,236) }
+    g.fillStyle=light ? '#0a2c21' : __STUDIO_TITLE__ ? '#f5dfad' : '#06ed79'; g.font='bold 72px system-ui'; g.textAlign='center'; g.fillText(title,384,114,705)
+    g.fillStyle=light ? '#345742' : '#f7f1e2'; g.font='500 36px system-ui'; g.fillText(line,384,190,705)
     const map=new THREE.CanvasTexture(c); map.colorSpace=THREE.SRGBColorSpace
     const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map,side:THREE.DoubleSide})); o.rotation.y=-Math.PI/2; o.position.set(x,y,z); hall.add(o)
   }
-  placard('MEME GALLERY','INTERNET CULTURE  /  ON-CHAIN HISTORY',41.85,3.5,0,4.2,1.4)
+  if (__STUDIO_TITLE__) placard('MEME GALLERY','INTERNET CULTURE  /  ON-CHAIN HISTORY',41.68,4.01,0,4.04,.76)
+  else placard('MEME GALLERY','INTERNET CULTURE  /  ON-CHAIN HISTORY',41.85,3.5,0,4.2,1.4)
   const loader=new THREE.TextureLoader()
   for (const [z, art] of [[-4.65,'one-lesson'],[0,'urgent-dm'],[4.65,'touch-grass']] as const) {
     const texture = loader.load('/memes/'+art+'.jpg'); texture.colorSpace = THREE.SRGBColorSpace
     const panel = new THREE.Mesh(new THREE.PlaneGeometry(1.32,1.65),new THREE.MeshBasicMaterial({map:texture}))
     panel.rotation.y=-Math.PI/2; panel.position.set(53.79,2.87,z); hall.add(panel)
-    box(53.87,2.87,z,.12,1.79,1.46,frame)
+    box(53.87,2.87,z,.12,1.79,1.46,__STUDIO_TITLE__ ? brass : frame)
   }
   return exhibits.map(([id,ticker,caption,color],i) => {
     const z=(i-2)*2.75, x=51.45
     const base=new THREE.MeshStandardMaterial({color,roughness:.68})
-    box(x,.52,z,1.65,.85,1.7,frame); box(x,.95,z,1.76,.12,1.82,base)
+    box(x,.52,z,1.65,.85,1.7,__STUDIO_TITLE__ ? limestone : frame); box(x,.95,z,1.76,.12,1.82,__STUDIO_TITLE__ ? brass : base)
     const tex=loader.load('/coins/'+id+'.png'); tex.colorSpace=THREE.SRGBColorSpace
     const badge=new THREE.Mesh(new THREE.CircleGeometry(.57,32),new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide}))
     badge.rotation.y=-Math.PI/2; badge.position.set(x-.08,1.72,z); hall.add(badge)
