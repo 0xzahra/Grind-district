@@ -1,27 +1,78 @@
-/* Touch stats match the emerald top row. Desktop follows the selected theme. */
-html body.studio-hud-mounted #city-status-row button#online-chip {
-  color: #f8f4e8!important;
-  -webkit-text-fill-color: #f8f4e8!important;
-  border: 1px solid #d4b475!important;
-  background: linear-gradient(155deg,#326b55ed,#0a2c21eb 59%,#071d17f5)!important;
-  box-shadow: inset 0 1px 2px #fff5dd75, 0 2px #031a11!important;
+/* One material for the city HUD in each theme; independent of the learning/menu panels. */
+html body.studio-hud-mounted {
+  --studio-hud-face: radial-gradient(ellipse at 19% -24%, #a4dbc48a, transparent 61%),
+    linear-gradient(169deg, #306858ed, #154d3dea 24%, #0a2c21f2 63%, #07251dee);
+  --studio-hud-ink: #f8f4e8;
+  --studio-hud-icon: #f6e2b5;
+  --studio-hud-balance: #ffe6af;
+  --studio-hud-rank: #e8d5a8;
+  --studio-hud-edge: #d4b475;
+  --studio-hud-shadow: inset 0 1px 2px #fff5dd75, 0 2px #031a11;
+  --studio-dock-face: linear-gradient(180deg,#74bc9d,#1c624e 12%,#082f26 50%,#267858 85%,#093b2b);
+  --studio-dock-edge: #a7d9bd;
+  --studio-dock-shadow: inset 0 1px 0 #def6cd, inset 0 -2px 0 #00e67660,
+      0 3px 0 #092b20, 0 5px 0 #296a52, 0 6px 0 #07271b, 0 10px 15px #04191080;
+  --studio-tab-face: radial-gradient(ellipse at top left,#71b69954,transparent 70%), linear-gradient(180deg,#1b5d4b,#0a3026 70%,#082d23);
+  --studio-tab-edge: #78af968c;
+  --studio-tab-shadow: inset 0 1px 1px #c9ebd465, inset 0 -2px 1px #14846087, 0 2px 1px #02140dee;
+  --studio-tab-down: inset 0 2px 3px #001f16, inset 0 -1px 0 #00e676;
+  --studio-focus: #00e676;
+}
+html[data-ui='light'] body.studio-hud-mounted {
+  --studio-hud-face: linear-gradient(155deg,#fffdf6,#f1e6cc);
+  --studio-hud-ink: #163c30;
+  --studio-hud-icon: #163c30;
+  --studio-hud-balance: #183d30;
+  --studio-hud-rank: #40574a;
+  --studio-hud-edge: #b79b65;
+  --studio-hud-shadow: inset 0 1px 2px #fff, 0 2px #a48e65;
+  --studio-dock-face: linear-gradient(180deg,#fffdf6,#e9d9b8 19%,#e4d4b4 83%,#d1bb8b);
+  --studio-dock-edge: #9e8556;
+  --studio-dock-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 #d1bb8b,
+      0 3px 0 #9b8152, 0 5px 0 #796f50, 0 8px 15px #26322645;
+  --studio-tab-face: linear-gradient(162deg,#fffefa,#f8f4e8 48%,#ece1c7);
+  --studio-tab-edge: #b7a073;
+  --studio-tab-shadow: inset 0 1px 2px #fff, inset 0 -1px 1px #e0d0a8, 0 2px 1px #9d885c;
+  --studio-tab-down: inset 0 2px 3px #806b4745, inset 0 -1px 0 #0f694b;
+  --studio-focus: #0f694b;
+}
+html body.studio-hud-mounted #city-status-row button#online-chip,
+html body.studio-hud-mounted:not(.flat).rail-shut #hud #city-quick-dock :is(#rail-toggle,#shot,#cam-toggle) {
+  color: var(--studio-hud-ink)!important;
+  -webkit-text-fill-color: currentColor!important;
+  border: 1px solid var(--studio-hud-edge)!important;
+  background: var(--studio-hud-face)!important;
+  box-shadow: var(--studio-hud-shadow)!important;
   text-shadow: none!important;
 }
-html[data-ui='light'] body.studio-hud-mounted:not(.touch) #city-status-row button#online-chip {
-  color: #163c30!important;
-  -webkit-text-fill-color: #163c30!important;
-  border-color: #b79b65!important;
-  background: linear-gradient(165deg,#fffdf6,#f1e6cc)!important;
-  box-shadow: inset 0 1px 2px #fff, 0 2px #a48e65!important;
+html body.studio-hud-mounted:not(.flat).rail-shut #hud #city-quick-dock :is(#rail-toggle,#shot,#cam-toggle) svg {
+  stroke: var(--studio-hud-icon)!important;
 }
 html body.studio-hud-mounted #city-status-row button#online-chip::before {
   flex: none;
   background: #00e676;
   box-shadow: 0 0 0 2px #00e67633, 0 0 7px #00e676;
 }
-html body.studio-hud-mounted #city-status-row button#online-chip:focus-visible {
-  outline: 2px solid #00e676;
+html body.studio-hud-mounted #city-status-row button#online-chip:focus-visible,
+html body.studio-hud-mounted #hud #city-quick-dock :is(#rail-toggle,#shot,#cam-toggle):focus-visible {
+  outline: 2px solid var(--studio-focus);
   outline-offset: 2px;
+}
+html[data-ui='light'] body.studio-hud-mounted .studio-first-step {
+  background: var(--studio-hud-face);
+  color: var(--studio-hud-ink);
+  border-color: var(--studio-hud-edge);
+  box-shadow: var(--studio-hud-shadow), 0 6px 16px #2632263b;
+}
+html[data-ui='light'] body.studio-hud-mounted .studio-first-step button {
+  color: var(--studio-hud-ink);
+  -webkit-text-fill-color: currentColor;
+}
+html[data-ui='light'] body.studio-hud-mounted .studio-first-step .studio-dismiss {
+  border-inline-start-color: #9e855653;
+}
+html[data-ui='light'] body.studio-hud-mounted .studio-first-step button:focus-visible {
+  outline-color: var(--studio-focus);
 }
 
 /* Step 3 is scoped to touch exploration. Other input modes and legacy HUD routes stay intact. */
@@ -32,13 +83,10 @@ html body.studio-hud-mounted #city-status-row button#online-chip:focus-visible {
   --studio-lhs: max(12px, env(safe-area-inset-left));
   --studio-top: max(12px, env(safe-area-inset-top));
   --studio-bottom: max(12px, env(safe-area-inset-bottom));
-  --studio-hud-gold: #d4b475;
   --studio-hud-gap: 6px;
   --studio-status-width: clamp(68px, 19vw, 82px);
   --studio-menu-reserve: 50px;
   &.studio-shortcuts-attached { --studio-menu-reserve: 0px; }
-  --studio-face: radial-gradient(ellipse at 19% -24%, #a4dbc48a, transparent 61%),
-    linear-gradient(169deg, #306858ed 0%, #154d3dea 24%, #0a2c21f2 63%, #07251dee 100%);
   --gd-stick-bottom: calc(var(--studio-bottom) + 70px);
   --gd-stick-size: clamp(88px,24vw,104px);
   #studio-hud-top, #studio-hud-dock {
@@ -64,73 +112,67 @@ html body.studio-hud-mounted #city-status-row button#online-chip:focus-visible {
     left: var(--studio-lhs);
     right: var(--studio-rhs);
     padding: 3px 4px 5px;
-    border: 1px solid #a7d9bd;
+    border: 1px solid var(--studio-dock-edge);
     border-radius: 18px 18px 13px 13px;
     isolation: isolate;
-    background: linear-gradient(180deg,#74bc9d 0%,#1c624e 12%,#082f26 50%,#267858 85%,#093b2b 100%);
-    box-shadow: inset 0 1px 0 #def6cd, inset 0 -2px 0 #00e67660,
-      0 3px 0 #092b20, 0 5px 0 #296a52, 0 6px 0 #07271b, 0 10px 15px #04191080;
+    background: var(--studio-dock-face);
+    box-shadow: var(--studio-dock-shadow);
   }
   :is(#studio-hud-top,#studio-hud-dock) button, #hud #city-quick-dock #rail-toggle {
     position: relative;
     min-height: 44px;
     margin: 0!important;
     padding: 4px 6px!important;
-    border: 1px solid var(--studio-hud-gold)!important;
-    background: var(--studio-face)!important;
-    color: #f8f4e8!important;
+    border: 1px solid var(--studio-hud-edge)!important;
+    background: var(--studio-hud-face)!important;
+    color: var(--studio-hud-ink)!important;
     -webkit-text-fill-color: currentColor!important;
-    box-shadow: inset 0 1px 2px #fff5dd75, 0 2px #031a11!important;
+    box-shadow: var(--studio-hud-shadow)!important;
     text-shadow: none!important;
     pointer-events: auto;
   }
-  #city-quick-dock #rail-toggle svg path { stroke: #f6e2b5!important; opacity: 1!important; }
   #studio-hud-top button { border-radius: 22px; min-width: 44px; }
-  #studio-hud-top .studio-hud-wallet:focus-visible { outline:2px solid #00e676; outline-offset:2px; }
+  #studio-hud-top .studio-hud-wallet:focus-visible { outline:2px solid var(--studio-focus); outline-offset:2px; }
   #studio-hud-top .studio-hud-wallet {
     display: flex; align-items: center; text-align: left; gap: 6px;
     flex: 1 1 auto; min-width: 44px; padding-inline: 5px!important;
-    box-shadow: inset 0 1px 2px #fff5dda0, inset 0 -1px 0 #d4b47550, 0 2px #031a11!important;
   }
   .studio-hud-brand {
-    display: grid; place-items: center; flex: 0 0 clamp(34px, 10.65vw, 49px);
-    min-height: 44px; border-radius: 22px; box-sizing: border-box;
-    border: 1px solid var(--studio-hud-gold);
-    background: var(--studio-face);
-    box-shadow: inset 0 1px 2px #fff5dd75, 0 2px #031a11;
+    /* Noninteractive wordmark: give the balance its own key and leave the city visible. */
+    display: grid; place-items: center; flex: 0 0 clamp(31px, 9.3vw, 42px);
+    min-height: 44px; pointer-events: none;
   }
-  .studio-hud-brand img { width: 76%; height: auto; }
+  .studio-hud-brand img { display: block; width: 100%; height: auto; filter: drop-shadow(0 1px 2px #07271b9c); }
   #studio-hud-top :is(.studio-hud-map,.studio-hud-alerts) { flex: 0 0 44px; }
   .studio-hud-wallet > span { display: grid; flex: auto; min-width: 0; container-type: inline-size; }
   .studio-hud-wallet b, .studio-hud-wallet small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .studio-hud-wallet b { color: #ffe6af; -webkit-text-fill-color: currentColor; font: 750 clamp(11px,16cqi,16px)/1.1 system-ui; font-variant-numeric: tabular-nums; }
+  .studio-hud-wallet b { color: var(--studio-hud-balance); -webkit-text-fill-color: currentColor; font: 750 clamp(11px,16cqi,16px)/1.1 system-ui; font-variant-numeric: tabular-nums; }
   @media (max-width: 370px) { #studio-hud-top { gap: 4px; } }
   @media (max-width: 345px) { &:not(.studio-shortcuts-attached) #studio-hud-top { flex-wrap: wrap; } }
-  .studio-hud-wallet small { color: #e8d5a8; font: 650 10px/1.13 system-ui; }
+  .studio-hud-wallet small { color: var(--studio-hud-rank); font: 650 10px/1.13 system-ui; }
   .studio-hud-alerts span:not([hidden]) {
     position: absolute; right: -2px; top: -3px; min-width: 16px; padding: 1px;
     font: 750 10px/14px system-ui; border-radius: 10px; background: #00e676; color: #0a2c21;
   }
   #studio-hud-dock button {
     display: flex; justify-content: center; align-items: center; gap: clamp(3px, 1.35vw, 6px);
-    min-width: 0; min-height: 46px; border-radius: 5px; border-color: #78af968c!important;
-    background: radial-gradient(ellipse at top left, #71b69954, transparent 70%),
-      linear-gradient(180deg,#1b5d4b,#0a3026 70%,#082d23)!important;
-    box-shadow: inset 0 1px 1px #c9ebd465, inset 0 -2px 1px #14846087, 0 2px 1px #02140dee!important;
+    min-width: 0; min-height: 46px; border-radius: 5px; border-color: var(--studio-tab-edge)!important;
+    background: var(--studio-tab-face)!important;
+    box-shadow: var(--studio-tab-shadow)!important;
     font: 720 clamp(10px,3.1vw,14px)/1.1 system-ui;
   }
   #studio-hud-dock button:first-child { border-radius: 13px 5px 5px 8px; }
   #studio-hud-dock button:last-child { border-radius: 5px 13px 8px 5px; }
-  #studio-hud-dock button:active { box-shadow: inset 0 2px 3px #001f16, inset 0 -1px 0 #00e676!important; }
+  #studio-hud-dock button:active { box-shadow: var(--studio-tab-down)!important; }
   #studio-hud-dock button svg { flex: none; width: clamp(13px,4vw,17px)!important; height: clamp(13px,4vw,17px)!important; }
   @media (max-width: 350px) {
     #studio-hud-dock button svg { display: none; }
   }
   :is(#studio-hud-top,#studio-hud-dock,#studio-stick-handle) svg, #hud #city-quick-dock #rail-toggle svg {
-    width: 21px!important; height: 21px!important; fill: none!important; stroke: #f6e2b5!important; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+    width: 21px!important; height: 21px!important; fill: none!important; stroke: var(--studio-hud-icon)!important; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
   }
   #hud #city-quick-dock #rail-toggle { position: fixed!important; inset: var(--studio-top) var(--studio-rhs) auto auto!important; border-radius: 50%!important; opacity: 1!important; }
-  :is(#studio-hud-top,#studio-hud-dock,#studio-stick-handle) button:focus-visible, #studio-stick-handle:focus-visible { outline: 2px solid #00e676; outline-offset: 2px; }
+  :is(#studio-hud-top,#studio-hud-dock,#studio-stick-handle) button:focus-visible, #studio-stick-handle:focus-visible { outline: 2px solid var(--studio-focus); outline-offset: 2px; }
   :is(#studio-hud-top,#studio-hud-dock) button:active { transform: translateY(2px); }
   #hud .hud-logo-new, #city-status-row #featured-lesson { display: none!important; }
   #city-status-row {
@@ -152,7 +194,7 @@ html body.studio-hud-mounted #city-status-row button#online-chip:focus-visible {
   #stick {
     background: var(--studio-stick-face, radial-gradient(ellipse at 80% 102%,#00e67671,transparent 49%),
       radial-gradient(ellipse at 27% 14%,#96d8b888,transparent 51%),linear-gradient(150deg,#216c5aca,#0b4133e6 63%,#0a3025e8))!important;
-    border: 1px solid var(--studio-hud-gold)!important;
+    border: 1px solid var(--studio-hud-edge)!important;
     box-shadow: inset 0 0 0 2px #fff9db4a, inset 0 -3px 7px #062e2080, 0 5px 11px #04190e85!important;
   }
   #stick #nub {
@@ -163,14 +205,14 @@ html body.studio-hud-mounted #city-status-row button#online-chip:focus-visible {
   }
   #studio-stick-handle {
     display: grid; place-items: center;
-    position: absolute; left: 50%; bottom: -13px; translate: -50% 0;
-    width: 46px; height: 26px; min-height: 0!important; padding: 0!important; touch-action: none; cursor: grab;
+    position: absolute; left: 50%; bottom: -14px; translate: -50% 0;
+    width: 46px; height: 44px; min-height: 44px!important; padding: 0!important; touch-action: none; cursor: grab;
     background: transparent!important; border: 0!important;
     border-radius: 13px!important; box-shadow: none!important;
   }
   #studio-stick-handle svg { display: none; }
   #studio-stick-handle::after {
-    content: ''; width: 22px; height: 3px; border-radius: 2px;
+    content: ''; width: 22px; height: 3px; border-radius: 2px; transform: translateY(8px);
     background: #f1d9a4; box-shadow: 0 1px 2px #041c16;
     pointer-events: none;
   }
@@ -209,44 +251,28 @@ html body.studio-hud-mounted #city-status-row button#online-chip:focus-visible {
  }
 }
 
-/* The four satellite shortcuts follow the selected theme without moving the ring. */
+/* The touch stick stays in place when switching theme. Keys and portrait use the same HUD material. */
 @media (max-width: 820px), (orientation: portrait) {
-  html body.studio-hud-mounted.touch {
-    --studio-orbit-face: linear-gradient(155deg,#326b55,#0a2c21 62%,#071d17);
-    --studio-orbit-ink: #f8f4e8;
-    --studio-orbit-edge: #d4b475;
-    --studio-orbit-shadow: inset 0 1px 2px #fff5dd75, 0 2px #031a11;
-  }
   html[data-ui='light'] body.studio-hud-mounted.touch {
     --studio-stick-face: radial-gradient(ellipse at 25% 14%,#fffff2d9,transparent 50%),linear-gradient(150deg,#f6f1d4ca,#dfcc9fde 72%,#c7ac78e0);
-    --studio-orbit-face: linear-gradient(155deg,#fffdf6,#f1e6cc);
-    --studio-orbit-ink: #163c30;
-    --studio-orbit-edge: #b79b65;
-    --studio-orbit-shadow: inset 0 1px 2px #fff, 0 2px #a48e65;
-  }
-  html body.studio-hud-mounted.touch #city-quick-dock :is(#shot,#cam-toggle) {
-    background: var(--studio-orbit-face)!important;
-    color: var(--studio-orbit-ink)!important;
-    border: 1px solid var(--studio-orbit-edge)!important;
-    box-shadow: var(--studio-orbit-shadow)!important;
-  }
-  html body.studio-hud-mounted.touch #city-quick-dock :is(#shot,#cam-toggle) svg {
-    stroke: var(--studio-orbit-ink)!important;
   }
 }
 @layer cityMentor {
-  @media (max-width: 820px), (orientation: portrait) {
-    html body.studio-hud-mounted.touch :is(#ask-zahra.gd-city-face:not([hidden]),#city-metas) {
-      background: var(--studio-orbit-face)!important;
-      color: var(--studio-orbit-ink)!important;
-      border-color: var(--studio-orbit-edge)!important;
-      box-shadow: var(--studio-orbit-shadow)!important;
-    }
-    html body.studio-hud-mounted.touch #ask-zahra.gd-city-face .azh-tag {
-      background: var(--studio-orbit-face)!important;
-      color: var(--studio-orbit-ink)!important;
-      box-shadow: 0 0 0 1px var(--studio-orbit-edge)!important;
-    }
+  html body.studio-hud-mounted :is(#ask-zahra.gd-city-face:not([hidden]),#city-metas) {
+    background: var(--studio-hud-face)!important;
+    color: var(--studio-hud-ink)!important;
+    border-color: var(--studio-hud-edge)!important;
+    box-shadow: var(--studio-hud-shadow)!important;
+  }
+  html body.studio-hud-mounted #ask-zahra.gd-city-face .azh-tag {
+    background: var(--studio-hud-face)!important;
+    color: var(--studio-hud-ink)!important;
+    box-shadow: 0 0 0 1px var(--studio-hud-edge)!important;
+  }
+  html body.studio-hud-mounted #ask-zahra.gd-city-face .azh-face {
+    /* Use the real former portrait if the Studio image is still loading or unavailable. */
+    background: var(--gd-mentor-icon, url(/notify/zahra-icon.png)) center 30% / 123% no-repeat,
+      url(/notify/zahra-icon.png) center 30% / 123% no-repeat, #18362d!important;
   }
 }
 

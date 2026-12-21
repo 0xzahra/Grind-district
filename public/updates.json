@@ -1522,6 +1522,12 @@
       "title": "Cleaner city shortcuts and a smaller Chain Atlas guide",
       "body": "Your balance has its own touch button. Tap Zahra’s portrait when you want help in Chain Atlas, or check Needs & mood for one short next step.",
       "push": false
+    },
+    {
+      "id": "u1221-studio-title-age-theme",
+      "title": "A cleaner Studio opening screen",
+      "body": "The opening screen shows one loading message. The age picker follows your theme and still asks for a path, not a birthday.",
+      "push": false
     }
   ]
 }

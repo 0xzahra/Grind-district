@@ -67,6 +67,7 @@ async function openPath(key: string | null, saved: Path | null): Promise<boolean
     let enter = false
     const card = document.createElement('dialog')
     card.id = 'age-choice'
+    if (__STUDIO_TITLE__) card.classList.add('studio-age-choice')
     card.setAttribute('aria-labelledby','age-label')
     card.innerHTML = '<small>GRIND DISTRICT</small><h2 id="age-label">How old are you?</h2><p></p>'
     const note = card.querySelector('p')!

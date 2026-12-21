@@ -15,7 +15,7 @@ const paths = {
   wallet: 'M20 8V6a2 2 0 0 0-2-2H6a3 3 0 0 0 0 6h15v9H6a3 3 0 0 1-3-3V7m18 6h-5a2 2 0 0 0 0 4h5',
   light: 'M12 2v2m0 16v2m10-10h-2M4 12H2m17-7-2 2M7 17l-2 2m14 0-2-2M7 7 5 5m12 7a5 5 0 1 1-10 0 5 5 0 0 1 10 0Z',
   sound: 'M4 9h4l5-4v14l-5-4H4V9Zm12 0a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10',
-  settings: 'M4 7h16M4 12h16M4 17h16m-5-12v4m-6 1v4m7 1v4',
+  settings: 'm10 3-.5 2.5-1.8.8-2.2-1.4-2 2 1.4 2.2-.8 1.9-2.1.5v3l2.1.5.8 1.8-1.4 2.2 2 2 2.2-1.4 1.8.8.5 2.6h3l.5-2.6 1.8-.8 2.2 1.4 2-2-1.4-2.2.8-1.8 2.1-.5v-3l-2.1-.5-.8-1.9 1.4-2.2-2-2-2.2 1.4-1.8-.8L13 3Zm1.5 6a3 3 0 1 1 0 6 3 3 0 1 1 0-6Z',
   close: 'm6 6 12 12M18 6 6 18',
   play: 'm9 5 11 7-11 7Z',
 }
@@ -25,9 +25,9 @@ export function mountStudioPhoneMenu(nav: HTMLElement, routes: Routes): (open: b
   const grid = nav.querySelector<HTMLElement>('.cc-grid')!
   const card = document.createElement('section')
   card.className = 'studio-phone-menu'
-  card.setAttribute('aria-label', 'Quick city menu')
+  card.setAttribute('aria-labelledby', 'studio-menu-title')
   card.innerHTML = `
-    <div class="spm-head"><img src="/brand/logo-new.webp" width="733" height="453" alt="Grind District"><h2>Menu</h2>
+    <div class="spm-head"><img src="/brand/logo-new.webp" width="733" height="453" alt="Grind District"><h2 id="studio-menu-title">Menu</h2>
       <button type="button" data-spm="close" aria-label="Close menu">${icon('close')}</button></div>
     <button type="button" class="spm-campus" data-spm="play">
       <span class="spm-medallion">${icon('campus')}</span><span><strong>Campus</strong><small></small></span>
@@ -43,7 +43,17 @@ export function mountStudioPhoneMenu(nav: HTMLElement, routes: Routes): (open: b
       <button type="button" data-spm="settings">${icon('settings')}Settings</button></div>
     <button type="button" class="spm-tools" data-spm="tools" aria-expanded="false" aria-controls="studio-all-city-tools">More city tools <span aria-hidden="true">⌄</span></button>`
   grid.id = 'studio-all-city-tools'
-  grid.before(card)
+  // Reuse the real keys, their state, and listeners inside the mobile disclosure.
+  // Put the grid back in its original place for the existing desktop layout.
+  const desktopSlot = document.createComment('Desktop city tools')
+  grid.before(card, desktopSlot)
+  const mobile = window.matchMedia('(max-width: 799px)')
+  const syncLayout = () => {
+    if (mobile.matches) card.append(grid)
+    else desktopSlot.after(grid)
+  }
+  mobile.addEventListener('change', syncLayout)
+  syncLayout()
   nav.dataset.studioTools = 'closed'
   const buttons = (name: string) => card.querySelector<HTMLButtonElement>(`[data-spm="${name}"]`)!
   const tools = buttons('tools')
@@ -70,7 +80,7 @@ export function mountStudioPhoneMenu(nav: HTMLElement, routes: Routes): (open: b
     clicks[button.dataset.spm!]?.()
   })
   return (open: boolean) => {
-    if (!open) { setTools(false); return }
+    if (!open) { setTools(false); card.scrollTop = 0; return }
     const title = routes.lesson()
     lessonName.textContent = title ?? 'CV and certificates'
     buttons('play').setAttribute('aria-label', title ? `Play lesson: ${title}` : 'Campus: CV and certificates')

@@ -155,7 +155,7 @@ import {
 
 type Tab = 'today' | 'cv' | 'resume' | 'portfolio' | 'books'
 type PeerView = { shot: string | null; partial: boolean; onMessage: () => void }
-type OpenExtra = { studioCertificates?: boolean;  shared?: SharedProfile; tab?: Tab; house?: HouseId; peer?: PeerView; course?: SkillId; fromClimate?: 'climate' | 'settings'; autoplayFirstLesson?: boolean; startClip?: number; desk?: import('./lessonLinks.ts').Desk }
+type OpenExtra = { studioCertificates?: boolean;  shared?: SharedProfile; tab?: Tab; house?: HouseId; peer?: PeerView; course?: SkillId; fromClimate?: 'climate' | 'settings'; restoreClimateSettings?: (card: HTMLElement) => void; autoplayFirstLesson?: boolean; startClip?: number; desk?: import('./lessonLinks.ts').Desk }
 
 type Hooks = {
   /** Grind Ring kiosk: free stools, take one, and show the drink that was just served. */
@@ -475,6 +475,7 @@ export function mountUi(
   let startClip = 0
   let autoplayFirstLesson = false
   let fromClimate: 'climate' | 'settings' = 'climate'
+  let restoreClimateSettings: OpenExtra['restoreClimateSettings']
 
   sheet.addEventListener('pointerdown', (event) => {
     if (event.target !== sheet) return
@@ -1754,11 +1755,22 @@ export function mountUi(
     schedule.classList.add('pref-schedule')
     accountRow.classList.add('pref-login')
     const activeLabel = (group: HTMLElement) => group.querySelector('.primary')?.textContent ?? ''
+    const themeRow = settingsRow('Theme', theme, 'quick')
+    const language = settingsRow('Language', languagePicker(), 'quick')
+    const time = screenTimeBox()
+    const appearance = document.createElement('section')
+    appearance.className = 'pref-appearance'
+    const appearanceTitle = document.createElement('h3')
+    appearanceTitle.id = 'pref-appearance-title'
+    appearanceTitle.textContent = 'Appearance'
+    appearance.setAttribute('aria-labelledby', appearanceTitle.id)
+    if (__STUDIO_TITLE__) appearance.append(appearanceTitle, themeRow)
+    const weather = button('Seasons & climate', 'ghost pref-climate-launch', () => {
+      const restoreClimateSettings = rememberSettings(sheet)
+      open('climate-look', { fromClimate: 'settings', restoreClimateSettings })
+    })
     const body = stack(
-      settingsRow('Theme', theme, 'quick'),
-      ...(__STUDIO_TITLE__ ? [settingsRow('Appearance', button('Seasons & climate', 'ghost', () => open('climate-look', { fromClimate: 'settings' })))] : []),
-      settingsRow('Language', languagePicker(), 'quick'),
-      screenTimeBox(),
+      ...(__STUDIO_TITLE__ ? [time, appearance, language] : [themeRow, language, time]),
       settingsGroup('account', 'Account', [signedIn ? 'Signed in' : 'Guest'],
         identity, nameError, provider, accountRow,
         para('Sign-in stays until you sign out or delete the account. Reset only clears game progress.', 'muted'),
@@ -1769,6 +1781,7 @@ export function mountUi(
         settingsRow('GN time', times, 'four'),
         para('Choose your GN time. The city stays open in all three.', 'muted'),
         settingsRow('Map', maps),
+        ...(__STUDIO_TITLE__ ? [weather] : []),
       ),
       settingsGroup('graphics', 'Graphics', [activeLabel(graphics), 'Performance'],
         settingsRow('Graphics', graphics, 'three'),
@@ -1809,6 +1822,7 @@ export function mountUi(
       ),
     )
     body.classList.add('preferences')
+    if (__STUDIO_TITLE__) body.classList.add('studio-preferences')
     const card = frame('Settings', body)
     card.classList.add('glass-sheet', 'settings-glass')
     return card
@@ -2149,7 +2163,10 @@ export function mountUi(
       case 'diploma':
         return renderSimple('Graduation 🎓', diplomaNodes({ para, button }, () => { close(); window.dispatchEvent(new CustomEvent('gd:home', { detail: { op: 'enter', id: 'grad', viewing: true } })) }))
       case 'climate-look': {
-        const card = renderSimple('Seasons & climate', climateNodes({ para, button }, close, () => open(fromClimate)))
+        const card = renderSimple('Seasons & climate', climateNodes({ para, button }, close, () => {
+          if (fromClimate === 'settings') open('settings', { restoreClimateSettings })
+          else open('climate')
+        }))
         card.classList.add('climate-compact')
         return card
       }
@@ -2398,7 +2415,9 @@ export function mountUi(
 
   open = (panel: PanelId, extra?: OpenExtra) => {
     const previous = current
-    const restoreSettings = panel === 'settings' && previous === panel ? rememberSettings(sheet) : undefined
+    const restoreSettings = panel !== 'settings' ? undefined
+      : previous === panel ? rememberSettings(sheet)
+      : previous === 'climate-look' ? extra?.restoreClimateSettings : undefined
     if (previous !== panel) {
       const fromShop = previous === 'boutique' && (panel === 'gadgets' || panel === 'dealer' || panel === 'homes')
       showLiabilities = panel === 'boutique' && boutiqueReturn === 'liabilities'
@@ -2416,6 +2435,7 @@ export function mountUi(
     initialDesk = extra?.desk ?? 'spot'
     startClip = extra?.startClip ?? 0
     fromClimate = extra?.fromClimate ?? 'climate'
+    restoreClimateSettings = panel === 'climate-look' ? extra?.restoreClimateSettings : undefined
     autoplayFirstLesson = __STUDIO_TITLE__ && panel === 'learn' && extra?.course === 'internet' && extra.autoplayFirstLesson === true
     sheet.hidden = false
     sheet.setAttribute('role', 'dialog')
@@ -2443,6 +2463,9 @@ export function mountUi(
     }
     sheet.scrollTop = 0
     restoreSettings?.(drawn)
+    if (restoreSettings && previous === 'climate-look') {
+      drawn.querySelector<HTMLButtonElement>('.pref-climate-launch')?.focus({ preventScroll: true })
+    }
   }
 
   if (__STUDIO_TITLE__) window.addEventListener('gd:studio-study', event => {

@@ -63,6 +63,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
 
       <p class="en-account en-session" data-no-i18n hidden></p>
       <p id="menu-note" role="status"></p>
+      ${__STUDIO_TITLE__ ? '<p id="entry-launch-status" class="sr-only" role="status" aria-atomic="true"></p>' : ''}
       ${SHOW_BUILDER_LINE ? '<p class="en-foot">Builders: AI agents, MCP and onchain tools are inside.</p>' : ''}
     </div>
     <a class="en-campus-hero" href="/og-city-v9.jpg" target="_blank" rel="noopener"

@@ -74,6 +74,7 @@ mountEntry({ enter: () => { void begin() }, signedIn: hasAccountSession })
 document.getElementById('entry')?.prepend(languagePicker('lang-pick lang-title'))
 const play = must<HTMLButtonElement>('#play')
 const menuNote = must<HTMLParagraphElement>('#menu-note')
+const launchStatus = document.getElementById('entry-launch-status')
 let opening = false
 let retriedLaunch = false
 let stopPreview: () => void = () => {}
@@ -82,6 +83,7 @@ function revealCity() {
   beginRecap(currentRecapPlayer)
   step('enter_city')
   menu.hidden = true
+  if (launchStatus) launchStatus.textContent = ''
   menu.classList.remove('studio-loading')
   document.documentElement.classList.remove('title-on')
   const boot = document.querySelector('#boot')
@@ -103,10 +105,14 @@ async function begin() {
   const launchLabel = launch.textContent
   play.disabled = true
   if (__STUDIO_TITLE__ && first) first.disabled = true
-  launch.textContent = tryingLesson ? 'Opening your lesson…' : 'Opening the district'
+  const busyLabel = tryingLesson ? 'Opening your lesson…' : __STUDIO_TITLE__ ? 'Opening the district…' : 'Opening the district'
+  launch.textContent = busyLabel
   if (__STUDIO_TITLE__) launch.setAttribute('aria-busy', 'true')
-  menuNote.textContent = __STUDIO_TITLE__ && !tryingLesson ? 'Opening the district…' : ''
+  // The button carries the visible message. Announce it separately without crowding the title.
+  if (launchStatus) launchStatus.textContent = busyLabel
+  menuNote.textContent = ''
   const restoreLaunch = (label: string) => {
+    if (launchStatus) launchStatus.textContent = ''
     play.disabled = false
     if (first) first.disabled = false
     launch.removeAttribute('aria-busy')

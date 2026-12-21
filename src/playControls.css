@@ -105,6 +105,25 @@
     box-shadow:0 3px #9fb6ad,0 6px 12px #112c2114!important
   }
   html[data-ui=light] #age-choice button:is(:hover,:focus-visible) {outline-color:#006548!important}
+  #age-choice.studio-age-choice > small {display:none!important}
+  html:not([data-ui=light]) #age-choice.studio-age-choice {
+    color-scheme:dark;color:#f8f4e8!important;
+    background:linear-gradient(155deg,#1f4a39,#0a2c21 55%,#07221a)!important;
+    border-color:#d4b475!important;
+    box-shadow:inset 0 1px 3px #fff4dd36,0 14px 40px #021c15b3!important
+  }
+  html:not([data-ui=light]) #age-choice.studio-age-choice::backdrop {background:#061811a8}
+  html:not([data-ui=light]) #age-choice.studio-age-choice #age-note {
+    color:#efe5cf!important;-webkit-text-fill-color:currentColor!important
+  }
+  html:not([data-ui=light]) #age-choice.studio-age-choice :is(h2,button) {
+    color:#f8f4e8!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important
+  }
+  html:not([data-ui=light]) #age-choice.studio-age-choice button {
+    background:linear-gradient(#285441,#133b2e)!important;border-color:#d4b475!important;
+    box-shadow:inset 0 1px 2px #fff2c52e,0 2px #071d15!important
+  }
+  html:not([data-ui=light]) #age-choice.studio-age-choice button:is(:hover,:focus-visible) {outline-color:#00e676!important}
   #junior-campus {margin:auto!important;width:min(93vw,438px)!important;max-height:95dvh!important}
   #junior-campus>.studio {max-height:92dvh!important}
   .control-setting {display:grid;gap:8px;padding-block:10px}

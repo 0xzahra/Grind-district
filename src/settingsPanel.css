@@ -235,3 +235,46 @@
 
 .settings-glass .pref-row.quick {min-height:44px!important;padding-block:2px!important;grid-template-columns:minmax(70px,.52fr) minmax(0,1fr)!important}
 .settings-glass .pref-row.quick :is(button,select) {min-height:44px!important;padding-block:4px!important;font-size:13px!important}
+
+
+/* Studio Settings: screen time first, just one appearance group, and city
+   weather beside the time/map controls. Other sheets keep their old layout. */
+@layer cityPreferences {
+  #sheet .studio-preferences > gd-own-time {
+    min-width:0; margin:0 0 9px; padding:10px 12px;
+    border:1px solid var(--city-stroke); border-radius:12px;
+    background:var(--city-panel); color:var(--city-ink);
+  }
+  #sheet .studio-preferences > gd-own-time > strong { margin:0; font-size:15px; line-height:1.25; }
+  #sheet .studio-preferences > gd-own-time > dl { margin:7px 0 0; gap:0; }
+  #sheet .studio-preferences > gd-own-time > dl > div + div {
+    border-inline-start:1px solid var(--city-stroke);
+  }
+  #sheet .studio-preferences > gd-own-time > dl > div {
+    min-width:0; padding-inline:8px; text-align:center;
+  }
+  #sheet .studio-preferences > gd-own-time :is(dt,small) {
+    color:var(--city-muted); font-size:12px; line-height:1.35;
+  }
+  #sheet .studio-preferences > gd-own-time dd { margin:2px 0 0; font-size:15px; line-height:1.25; font-variant-numeric:tabular-nums; }
+  #sheet .studio-preferences > gd-own-time > small { margin-top:6px; }
+  #sheet .studio-preferences > .pref-appearance { min-width:0; padding-block:6px 1px; border-top:1px solid var(--city-stroke); }
+  #sheet .studio-preferences > .pref-appearance > h3 {
+    color:var(--city-muted)!important; margin:0 0 1px; font:700 12px/1.35 system-ui,sans-serif!important;
+  }
+  #sheet .studio-preferences .pref-climate-launch {
+    min-height:44px!important; text-align:start!important; padding-inline:11px!important;
+  }
+  #sheet .studio-preferences .pref-climate-launch::after {
+    content:''; flex-shrink:0; width:7px; height:7px; margin-inline-start:auto;
+    border-inline-end:2px solid currentColor; border-block-start:2px solid currentColor;
+    transform:rotate(45deg); opacity:.75;
+  }
+  #sheet .studio-preferences .pref-climate-launch { display:flex!important; align-items:center; gap:8px; }
+  [dir=rtl] #sheet .studio-preferences .pref-climate-launch::after { transform:rotate(-45deg); }
+  @media (min-width:821px) and (hover:hover) and (pointer:fine) {
+    #sheet .studio-preferences > gd-own-time { grid-column:1/-1; }
+    #sheet .studio-preferences > .pref-appearance { border-top:0; padding-block:0 7px; }
+    #sheet .studio-preferences > .pref-row.quick { align-self:end; margin-bottom:7px!important; }
+  }
+}
