@@ -57,6 +57,7 @@ import './cityTour.css'
 import { cityInputBlocked, createInput } from './input.ts'
 import { arrivalOverlay, showStudioFirstStep, STUDIO_ARRIVAL_MS } from './studioArrival.ts'
 import { mountStudioHud } from './studioHud.ts'
+import { mountStudioPhoneMenu } from './studioPhoneMenu.ts'
 import { money, decodeShare, rankFor, seasonAt, wearsPlate, type DroneId, type Graphics, type SkillId } from './logic.ts'
 import { drawMinimap, bakeSatellite, satelliteUrl } from './minimap.ts'
 import { GUIDE } from './guide.ts'
@@ -1522,11 +1523,13 @@ const apiAgents = createRemoteAgents(scene)
   nav.inert = true
   const closeSheet = () => { ccSheet.hidden = true; ccSheet.classList.remove('dm-chat', 'dm-inbox','cc-notifications'); document.body.classList.remove('cc-sheet-on'); sheetBody.replaceChildren() }
   let bakeWhenStill = () => { /* set once the map helpers exist */ }
+  let syncStudioMenu = (_open: boolean) => { /* mounted after the menu routes */ }
   const setCC = (open: boolean) => {
     if (open) stopPassingSpeech()
     document.body.classList.toggle('rail-shut', !open)
     nav.inert = !open // keyboard and screen readers skip the shut menu too
     railToggle.setAttribute('aria-expanded', String(open))
+    syncStudioMenu(open)
     // One layer at a time: opening the menu shuts any open panel, so the two never stack.
     if (open) { if (ui.isOpen()) ui.close(); paintStatus(); paintNeedsCard(needsKey, true); scamKey.hidden = !scamInboxReady(); previewKey.textContent = forYouPreview(picks.querySelector<HTMLElement>('#cc-featured')?.dataset.destination) ?? 'Find something to do'; window.setTimeout(() => bakeWhenStill(), 350) }
     else closeSheet()
@@ -2027,6 +2030,17 @@ const apiAgents = createRemoteAgents(scene)
   let banner: HTMLElement | null = null, bannerTimer = 0, seenUnread = -1
   const openNotes = () => { setCC(true); enterNotes() }
   if (__STUDIO_TITLE__) {
+    syncStudioMenu = mountStudioPhoneMenu(nav, {
+      lesson: () => { const id = nextMission(); return id ? lessonDisplayTitle(id) : null },
+      play: () => { const id = nextMission(); setCC(false); if (id) runStep(`course:${id}`); else ui.open('profile') },
+      playground: () => { setCC(false); void import('./practiceLab.ts').then(m => m.runLab('risk', true)) },
+      map: () => { setCC(false); ui.open('city') },
+      profile: () => { setCC(false); ui.open('profile') },
+      wallet: openBalance,
+      settings: () => { setCC(false); ui.open('settings') },
+      close: () => { setCC(false); railToggle.focus({ preventScroll: true }) },
+      soundBlocked: () => ui.toast('This browser blocked the music. Tap again.'),
+    })
     const hud = mountStudioHud(stick, {
       campus: () => ui.open('learn'),
       playground: () => { void import('./practiceLab.ts').then(m => m.runLab('risk', true)) },

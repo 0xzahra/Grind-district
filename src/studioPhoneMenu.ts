@@ -1,0 +1,79 @@
+import { musicOn, setMusic } from './music.ts'
+import { setUiLight } from './playControls.ts'
+import './studioPhoneMenu.css'
+
+type Routes = {
+  play: () => void; lesson: () => string | null; playground: () => void; map: () => void
+  profile: () => void; wallet: () => void; settings: () => void; close: () => void; soundBlocked: () => void
+}
+
+const paths = {
+  campus: 'M3 9l9-5 9 5v1H3V9Zm2 11h14M7 11v6m5-6v6m5-6v6M4 18h16',
+  practice: 'M3 18h18M5 18l13-12v12M5 13 18 3l2 2-13 11',
+  map: 'M9 4 3 7v13l6-3 6 3 6-3V4l-6 3-6-3ZM9 4v13m6-10v13',
+  profile: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM4 20c1.5-7 14.5-7 16 0',
+  wallet: 'M20 8V6a2 2 0 0 0-2-2H6a3 3 0 0 0 0 6h15v9H6a3 3 0 0 1-3-3V7m18 6h-5a2 2 0 0 0 0 4h5',
+  light: 'M12 2v2m0 16v2m10-10h-2M4 12H2m17-7-2 2M7 17l-2 2m14 0-2-2M7 7 5 5m12 7a5 5 0 1 1-10 0 5 5 0 0 1 10 0Z',
+  sound: 'M4 9h4l5-4v14l-5-4H4V9Zm12 0a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10',
+  settings: 'M4 7h16M4 12h16M4 17h16m-5-12v4m-6 1v4m7 1v4',
+  close: 'm6 6 12 12M18 6 6 18',
+  play: 'm9 5 11 7-11 7Z',
+}
+const icon = (name: keyof typeof paths) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[name]}"/></svg>`
+
+export function mountStudioPhoneMenu(nav: HTMLElement, routes: Routes): (open: boolean) => void {
+  const grid = nav.querySelector<HTMLElement>('.cc-grid')!
+  const card = document.createElement('section')
+  card.className = 'studio-phone-menu'
+  card.setAttribute('aria-label', 'Quick city menu')
+  card.innerHTML = `
+    <div class="spm-head"><img src="/brand/logo-new.webp" width="733" height="453" alt="Grind District"><h2>Menu</h2>
+      <button type="button" data-spm="close" aria-label="Close menu">${icon('close')}</button></div>
+    <button type="button" class="spm-campus" data-spm="play">
+      <span class="spm-medallion">${icon('campus')}</span><span><strong>Campus</strong><small></small></span>
+      <span class="spm-play">${icon('play')}</span></button>
+    <div class="spm-tiles">
+      <button type="button" data-spm="playground">${icon('practice')}Playground</button>
+      <button type="button" data-spm="map">${icon('map')}City Map</button>
+      <button type="button" data-spm="profile">${icon('profile')}Profile</button>
+      <button type="button" data-spm="wallet">${icon('wallet')}Wallet</button></div>
+    <div class="spm-strip" aria-label="Quick settings">
+      <button type="button" data-spm="light" aria-pressed="false">${icon('light')}Light</button>
+      <button type="button" data-spm="sound" aria-label="Sound: background music" aria-pressed="false">${icon('sound')}Sound</button>
+      <button type="button" data-spm="settings">${icon('settings')}Settings</button></div>
+    <button type="button" class="spm-tools" data-spm="tools" aria-expanded="false" aria-controls="studio-all-city-tools">More city tools <span aria-hidden="true">⌄</span></button>`
+  grid.id = 'studio-all-city-tools'
+  grid.before(card)
+  nav.dataset.studioTools = 'closed'
+  const buttons = (name: string) => card.querySelector<HTMLButtonElement>(`[data-spm="${name}"]`)!
+  const tools = buttons('tools')
+  const lessonName = card.querySelector('small')!
+  const prefs = () => {
+    buttons('light').setAttribute('aria-pressed', String(document.documentElement.dataset.ui === 'light'))
+    buttons('sound').setAttribute('aria-pressed', String(musicOn()))
+  }
+  const setTools = (open: boolean) => {
+    nav.dataset.studioTools = open ? 'open' : 'closed'
+    tools.setAttribute('aria-expanded', String(open))
+  }
+  const clicks: Record<string, () => void> = {
+    close: routes.close, play: routes.play, playground: routes.playground, map: routes.map,
+    profile: routes.profile, wallet: routes.wallet, settings: routes.settings,
+    tools: () => setTools(tools.getAttribute('aria-expanded') !== 'true'),
+    light: () => { setUiLight(document.documentElement.dataset.ui !== 'light'); prefs() },
+    sound: () => { void setMusic(!musicOn()).then(ok => { prefs(); if (!ok) routes.soundBlocked() }) },
+  }
+  card.addEventListener('click', event => {
+    const button = (event.target as Element).closest<HTMLButtonElement>('button[data-spm]')
+    if (!button) return
+    event.stopPropagation() // The existing nav dismisses on unrelated actions. Our routes own their close/back.
+    clicks[button.dataset.spm!]?.()
+  })
+  return (open: boolean) => {
+    if (!open) { setTools(false); return }
+    const title = routes.lesson()
+    lessonName.textContent = title ?? 'CV and certificates'
+    buttons('play').setAttribute('aria-label', title ? `Play lesson: ${title}` : 'Campus: CV and certificates')
+    prefs()
+  }
+}
