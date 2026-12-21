@@ -290,6 +290,12 @@ export async function startFlat(onReady: () => void): Promise<void> {
     document.body.classList.add('cc-sheet-on')
     paintStatus()
   }
+  // The fallback has one working course catalogue. The 3D-only recommendation
+  // is not wired here; don't offer a second, inert Learn button on Studio.
+  if (__STUDIO_TITLE__) {
+    const threeDLearn = document.getElementById('cc-learn')
+    if (threeDLearn) threeDLearn.hidden = true
+  }
   on('#cc-career', () => openCareer())
   const openMemes = (templates = false) => {
     if (!ccSheet || !sheetTitle || !sheetBody) return

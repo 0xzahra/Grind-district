@@ -17,9 +17,14 @@
       --city-accent:var(--spm-icon); --cc-brass:var(--spm-accent);
       --city-panel:var(--spm-strip); --city-stroke:var(--spm-rim);
     }
+    /* These destinations already have one primary button. Keep the original
+       elements/listeners in place for the classic menu at desktop widths. */
     html body #nav.cc[data-studio-tools=closed] .studio-phone-menu > .cc-grid,
-    html body #nav.cc[data-studio-tools] .studio-phone-menu > .cc-grid :is(.cc-heading,#nav-city,#nav-profile,#nav-settings) {
+    html body #nav.cc[data-studio-tools] .studio-phone-menu > .cc-grid :is(.cc-heading,#cc-learn,#cc-career,#cc-playground,#cc-status,#nav-city,#nav-profile,#nav-settings) {
       display:none!important;
+    }
+    html body #nav.cc[data-studio-tools] .studio-phone-menu > .cc-grid #cc-quick-choices.cc-wallet-needs {
+      grid-template-columns:minmax(0,1fr)!important; /* Needs is the remaining shortcut. */
     }
     html body #nav.cc[data-studio-tools] .studio-phone-menu > .cc-grid > .cc-quad {
       grid-template-columns:repeat(3,minmax(0,1fr))!important; padding:0!important;

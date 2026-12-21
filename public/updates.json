@@ -1528,6 +1528,12 @@
       "title": "A cleaner Studio opening screen",
       "body": "The opening screen shows one loading message. The age picker follows your theme and still asks for a path, not a birthday.",
       "push": false
+    },
+    {
+      "id": "u1221-studio-menu-unique-tools",
+      "title": "One shortcut per destination",
+      "body": "More city tools now shows only the extras, like Inbox, Needs and Quests. The shortcuts at the top of the phone menu stay put.",
+      "push": false
     }
   ]
 }
