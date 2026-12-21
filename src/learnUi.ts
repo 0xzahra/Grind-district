@@ -97,7 +97,7 @@ export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () =>
       h('b', '', title), h('span', 'lx-time', nextCourse.minutes + ' · ' + nextCourse.questions.length + ' decisions'),
       h('span', 'lx-start', 'Start lesson'))
     const medallion = courseArt(nextCourse.id, 'lx-medallion')
-    const poster = studioCampusPoster(nextCourse.id)
+    const poster = studioCampusPoster(nextCourse.id, title)
     if (poster) { card.classList.add('lx-feature-poster'); medallion.hidden = true }
     card.append(label, medallion)
     if (poster) card.append(poster)
@@ -174,9 +174,10 @@ export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () =>
       // A world header explains its lock. For an open world, show any remaining requirement on the card.
       const level = boss ? `Final check${ok ? ' · ✓ Passed' : ''}` : ok ? '✓ Done' : ''
       if (level) body.append(h('small', 'lx-level' + (ok ? ' lx-pass' : ''), level))
-      body.append(h('b', '', lessonDisplayTitle(id)), h('span', 'lx-count', lock && open && w.n !== 6 ? lock : c.minutes + ' · ' + c.questions.length + ' decisions'))
+      const title = lessonDisplayTitle(id)
+      body.append(h('b', '', title), h('span', 'lx-count', lock && open && w.n !== 6 ? lock : c.minutes + ' · ' + c.questions.length + ' decisions'))
       const art = courseArt(id)
-      const poster = studioCampusPoster(id)
+      const poster = studioCampusPoster(id, title)
       if (poster) art.hidden = true
       card.append(art, ...(poster ? [poster] : []), body)
       card.onclick = () => { if (!lock) onCourse(id) }

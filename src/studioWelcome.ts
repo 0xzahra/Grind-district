@@ -1,3 +1,4 @@
+import { mentorIcon } from './mentorAppearance.ts'
 import { getSave } from './state.ts'
 import { LINES } from './mentorLines.ts'
 import { clipKey, voiceForLesson } from './speech.ts'
@@ -25,7 +26,7 @@ export function startStudioLesson(routes: Routes): void {
   card.setAttribute('aria-labelledby', 'studio-campus-welcome-title')
   card.setAttribute('aria-describedby', 'studio-campus-welcome-about')
   card.innerHTML = `
-    <div class="studio-campus-welcome-mentor"><img src="/notify/zahra-icon.png" alt="" width="52" height="52"><span>Zahra Mentor</span></div>
+    <div class="studio-campus-welcome-mentor"><img src="${mentorIcon}" alt="" width="52" height="52"><span>Zahra Mentor</span></div>
     <h2 id="studio-campus-welcome-title">Welcome to Grind District</h2>
     <p id="studio-campus-welcome-about">I’m Zahra, your city guide. At <strong>Campus</strong>, we learn through short lessons and decisions. At <strong>Playground</strong>, you can practise with play money. No wallet needed.</p>
     <p>Use the joystick or WASD to move. Drag to look around.</p>

@@ -6,7 +6,7 @@ export type CityMeme = { id: string; title: string; joke: string; caption: strin
 const art = {
   class: '/og-city-v9.jpg',
   plaza: '/og-city-v7.jpg',
-  zahra: '/demo/mentor-preview.webp',
+  zahra: __STUDIO_TITLE__ ? '/campus/mentor/zahra-avatar.webp' : '/demo/mentor-preview.webp',
   chart: '/demo/replay-wide-practice.webp',
   desk: '/slides/trading.jpg',
   wallet: '/slides/wallet.jpg',

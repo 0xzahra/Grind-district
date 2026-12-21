@@ -1,3 +1,4 @@
+import { mentorIcon } from './mentorAppearance.ts'
 // Prayer times in the game. The Masjid card and the menu's Prayer key show today's five prayers (and sunrise) for
 // the player's place, the next prayer with a live countdown, and the Hijri date; on Fridays Dhuhr is Jumu'ah.
 // Reminders are opt-in: at each prayer a banner and a soft chime while the game is open, and a phone-style
@@ -184,7 +185,7 @@ export function startPrayerReminders(show: (title: string, line: string) => void
       show(title, line)
       if (!document.hidden) chime()
       else if ('Notification' in window && Notification.permission === 'granted') {
-        void navigator.serviceWorker?.ready.then((r) => r.showNotification(title, { body: line, icon: '/notify/zahra-icon.png', badge: '/icons/badge-96.png', tag: 'gd-prayer' })).catch(() => undefined)
+        void navigator.serviceWorker?.ready.then((r) => r.showNotification(title, { body: line, icon: mentorIcon, badge: '/icons/badge-96.png', tag: 'gd-prayer' })).catch(() => undefined)
       }
     }
     if (isFriday(now)) {

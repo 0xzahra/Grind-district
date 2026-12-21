@@ -1,3 +1,4 @@
+import { mentorIcon, mentorFigure } from './mentorAppearance.ts'
 // Zahra Mentor as a silent "peeping" companion, in the style of the HackQuest
 // peeping quack. While idle she only peeks in from the middle-right edge of the
 // screen with no text at all. Tapping her opens a mentor card that holds her
@@ -201,7 +202,7 @@ function build(): Peep {
   root.setAttribute('popover', 'manual')
   root.setAttribute('title', '')
   const pic = el('img', 'gd-peep-pic')
-  pic.src = '/notify/zahra.png'
+  pic.src = __STUDIO_TITLE__ ? mentorIcon : mentorFigure
   pic.alt = ''
   pic.draggable = false
   root.append(pic)
@@ -226,7 +227,7 @@ function build(): Peep {
   avatar.type = 'button'
   avatar.setAttribute('aria-label', 'Tap Zahra for a playful reply')
   const full = el('img')
-  full.src = '/notify/zahra.png'
+  full.src = mentorFigure
   full.alt = ''
   full.draggable = false
   avatar.append(full)

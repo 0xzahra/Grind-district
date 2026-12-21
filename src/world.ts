@@ -1,3 +1,4 @@
+import { mentorIcon } from './mentorAppearance.ts'
 import { buildMemeGallery } from './memeGalleryWorld.ts'
 import { ESTATE_ZONES } from './estate.ts'
 import { HOUSES, type HouseId } from './houses.ts'
@@ -1330,7 +1331,7 @@ function deskPoster(x: number, z: number): THREE.Mesh {
     tex.needsUpdate = true
   }
   paint()
-  { const img = new Image(); img.onload = () => paint(img); img.src = '/notify/zahra-icon.png' }
+  { const img = new Image(); img.onload = () => paint(img); img.src = mentorIcon }
   const m = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 1.46), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }))
   m.position.set(x, 1.35, z)
   m.userData.ghost = true

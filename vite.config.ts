@@ -51,7 +51,10 @@ export default defineConfig({
         // Files copied from public/ do not pass through transformIndexHtml.
         for (const name of ['demo.html', 'how-it-works.html', 'certificates.html', 'shipped.html', 'vs-courses.html']) {
           const page = resolve(dir, name)
-          writeFileSync(page, previewLinks(readFileSync(page, 'utf8')))
+          const template = previewLinks(readFileSync(page, 'utf8'))
+          writeFileSync(page, studioTitle && name === 'demo.html'
+            ? template.replace('poster="/demo/mentor-preview.webp"', 'poster="/campus/mentor/zahra-demo.webp"')
+            : template)
         }
       },
     },

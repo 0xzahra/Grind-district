@@ -1,3 +1,4 @@
+import { mentorIcon } from './mentorAppearance.ts'
 // Opening-card entry: keep Three / city code out of the first paint. The playable city
 // chunk (`main.ts`) loads only after Sign in / Continue → Enter.
 import './style.css'
@@ -23,6 +24,7 @@ import { watchUpdates } from './update.ts'
 import { resumeMusicOnFirstTap } from './music.ts'
 import { languagePicker, startI18n } from './i18n.ts'
 
+if (__STUDIO_TITLE__) document.documentElement.classList.add('studio-mentor-art')
 watchUpdates()
 startI18n()
 // The theme starts with the first tap on the title screen and carries on into the city.
@@ -299,7 +301,7 @@ const prefetchCity = () => {
   const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean; effectiveType?: string } }
   const roomy = !matchMedia('(pointer: coarse)').matches && (nav.deviceMemory ?? 8) >= 4 && !nav.connection?.saveData && !/(^|-)2g$/.test(nav.connection?.effectiveType ?? '')
   if (roomy) {
-    const more = ['/assets/audio/market-velocity.mp3', '/notify/zahra-icon.png', '/models/chars/RobotExpressive.glb', '/models/figures/r2/look_tux.glb', '/models/figures/r2/look_tux.mask.png']
+    const more = ['/assets/audio/market-velocity.mp3', mentorIcon, '/models/chars/RobotExpressive.glb', '/models/figures/r2/look_tux.glb', '/models/figures/r2/look_tux.mask.png']
     for (const f of ['man1', 'man2', 'man3', 'man4', 'woman1', 'woman2', 'woman3', 'woman4', 'abaya']) more.push(`/models/figures/r2/${f}.mask.png`)
     window.setTimeout(() => {
       if (opening) return

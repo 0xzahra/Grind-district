@@ -10,7 +10,7 @@
   }
   body #ask-zahra.gd-city-face .azh-face {
     position:absolute!important; inset:0!important; padding:0!important; border:0!important;
-    border-radius:50%!important; background:#18362d url(/notify/zahra-icon.png) center 30% / 123% no-repeat!important;
+    border-radius:50%!important; background:#18362d var(--gd-mentor-icon, url(/notify/zahra-icon.png)) center 30% / 123% no-repeat!important;
   }
   body #ask-zahra.gd-city-face .azh-tag {
     position:absolute!important; bottom:-5px!important; left:50%!important;

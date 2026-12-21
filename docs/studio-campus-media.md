@@ -1,11 +1,15 @@
-# Studio Campus media
+# Studio Mentor and Campus media
 
-The three Studio starter covers are separate from lesson playback. They use cropped stills from the original Grind District films, with HTML typography so the browser can lay out the hook for the available width. The card’s accessible name remains the actual lesson title. The prior illustrated course art remains the fallback for the rest of the catalog, non-English sessions and non-Studio builds.
+The Studio Preview uses one official-merch model for Zahra, including the campus NPC and the cast avatar. The two-dimensional mentor UI uses renders of the same rig, not a separate character or the owner's photos. The studio variant keeps the original animations, face topology and modest scarf coverage, and adapts the existing Rocketbox mesh and atlas to the white branded hoodie and cap, dark emerald scarf and trousers, and green-and-white shoes. The original models and art remain available.
 
-| Lesson | Character still | Hook |
-| --- | --- | --- |
-| The Internet | `campus-mentor-intro.mp4`, 1.3 s | Where does a tap go? |
-| What money is | `campus-money-exchange.mp4`, 1 s | What makes money work? |
-| Web1, Web2 and Web3 | `campus-web-eras-read.mp4`, 1.1 s | Read. Write. Then own? |
+Campus browse and continue cards share a render of that outfit, combined with their own lesson illustrations. The three starter hooks remain (“Where does a tap go?”, “What makes money work?”, and “Read. Write. Then own?”). Localized titles can be used in place of English hooks, and card labels and lesson unlocks haven't changed.
 
-Zahra’s official merch in the Preview city uses a separate Rocketbox-based asset with the existing rig, a newly painted atlas and the original Grind District shrimp logo. The original figure remains available, including as a fallback. The uploaded wardrobe references guided the palette and outfit only; no photo is embedded in the asset or used as a face texture. Updating pre-rendered films to show this outfit is separate work.
+| Surface | Studio asset |
+| --- | --- |
+| Campus NPC and cast avatar | `zahra-mentor-official.glb`, plus the rig-mounted cap |
+| Welcome, Mentor bubble, coach, Campus signs | `zahra-avatar.webp` |
+| Mentor panel | `zahra-full.webp` |
+| Campus thumbnails | `zahra-cover.webp` with individual course illustrations |
+| Interactive demo video poster | `zahra-demo.webp` |
+
+The MP4 and WebM clips are not changed by a skin update. To change the clothes worn inside the recordings, render their original scenes again with this rig and outfit. Preserve original voice timing, shot order, captions and scored decisions. Don't put a still, sticker or card over a playing video.

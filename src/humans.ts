@@ -14,11 +14,11 @@ import { bares, bareTriangles, beadMeshes, measureBody, wearBeads, type Couture 
 export const MEN = ['man1', 'man2', 'man3', 'man4'] as const
 export const WOMEN = ['woman1', 'woman2', 'woman3', 'woman4'] as const
 /** `kurta` (kufi and long shirt) and `abaya` (abaya with the head covered) are worn by choice, not picked at random. */
-export type HumanModel = (typeof MEN)[number] | (typeof WOMEN)[number] | 'kurta' | 'abaya' | 'zahra-studio-merch'
+export type HumanModel = (typeof MEN)[number] | (typeof WOMEN)[number] | 'kurta' | 'abaya' | 'zahra-mentor-official'
   // Boutique looks: complete outfits worn by choice.
   | 'look_skirtsuit' | 'look_pencil' | 'look_gown' | 'look_party' | 'look_tux' | 'look_navy' | 'look_thobe'
 /** Figures whose head is covered: no earrings or necklace are drawn over the cloth. */
-const COVERED: ReadonlySet<string> = new Set(['abaya', 'woman2', 'zahra-studio-merch', 'look_thobe'])
+const COVERED: ReadonlySet<string> = new Set(['abaya', 'woman2', 'zahra-mentor-official', 'look_thobe'])
 export type Look = {
   skin?: number; hair?: number; top?: number; bottom?: number; shoes?: number
   /** Kept for callers: sleeves are part of each figure's own clothes now. */
@@ -500,26 +500,26 @@ function jewels(person: THREE.Object3D, t: Template, e: Extras): THREE.Object3D[
   const covered = COVERED.has(t.name)
   const MET = e.metal ? METAL[e.metal] : GOLD
   const STONE = e.stone === 'emerald' ? EMERALD : GEM
-  if (t.name === 'zahra-studio-merch' && e.cap) {
+  if (t.name === 'zahra-mentor-official' && e.cap) {
     const head = t.scene.getObjectByName(B.head)?.getWorldPosition(new THREE.Vector3())
     if (head) {
       const cap = new THREE.Group()
-      const crown = new THREE.Mesh(new THREE.SphereGeometry(0.112, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), officialHoodFabric)
-      crown.scale.set(0.96, 0.71, 1.05)
+      const crown = new THREE.Mesh(new THREE.SphereGeometry(0.105, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.57), officialHoodFabric)
+      crown.scale.set(0.91, 0.67, 1.03)
       const bill = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 8), officialHoodFabric)
-      bill.scale.set(0.082, 0.005, 0.076)
-      bill.position.set(0, 0.002, 0.129)
-      bill.rotation.x = 0.1
+      bill.scale.set(0.09, 0.006, 0.088)
+      bill.position.set(0, -0.014, 0.137)
+      bill.rotation.x = 0.14
       cap.add(crown, bill)
       const mark = hoodBrandMark()
       if (mark) {
         const patch = new THREE.Mesh(hoodBrandPlane, mark)
-        patch.position.set(0, 0.036, 0.111)
-        patch.scale.setScalar(0.48)
-        patch.rotation.x = -0.33
+        patch.position.set(0, 0.032, 0.103)
+        patch.scale.setScalar(0.72)
+        patch.rotation.x = -0.28
         cap.add(patch)
       }
-      hang(B.head, cap, head.add(new THREE.Vector3(0, t.crown - 0.058, 0.012)))
+      hang(B.head, cap, head.add(new THREE.Vector3(0, t.crown - 0.066, 0.020)))
     }
   }
   if (e.hood && fit.nape && fit.chest && !covered) {
@@ -992,7 +992,7 @@ export function posedHuman(model: HumanModel, o: { pose: StillPose; seatY?: numb
   const root = new THREE.Group()
   const look: Look | undefined = o.mono !== undefined ? { skin: o.mono, hair: o.mono, ...o.look } : o.look
   void load(figure(model, look)).catch(error => {
-    if (model === 'zahra-studio-merch') return load('woman2')
+    if (model === 'zahra-mentor-official') return load('woman2')
     throw error
   }).then((t) => {
     const person = cloneSkinned(t.scene) as THREE.Group
