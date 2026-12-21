@@ -82,7 +82,7 @@ function startReplay(root) {
   const currentOpening = n => studio && steps[n][0] === 'enter'
   // These screens were captured at the same sizes as the Studio opening. Keep the
   // original replay intact on production; only Studio builds choose this set.
-  const studioScene = n => studio && ['path','walk','lesson'].includes(steps[n][0])
+  const studioScene = n => studio && ['path','walk','lesson','creator','proof','cv'].includes(steps[n][0])
   const source = n => {
     if (currentOpening(n)) return studioOpen().image
     if (studioScene(n)) return '/screens/studio/replay-' + steps[n][0] + '-' + (wide.matches ? 'desktop' : 'phone') + '.webp'
@@ -116,6 +116,12 @@ function startReplay(root) {
     const box = activeBox(n)
     const studioTitle = currentOpening(n)
     const [sceneWidth, sceneHeight] = studioTitle || studioScene(n) ? studioOpen().size : wide.matches ? [1366, 768] : [390, 844]
+    const studioSample = studio && ['creator','proof','cv'].includes(file)
+    const sampleAlt = {
+      creator: 'The Studio game’s practice NFT Marketplace with sample collections.',
+      proof: 'An example guest who finished The Internet is invited to sign in to request its section certificate.',
+      cv: 'An example guest CV records one lesson pass and an Internet section still in progress.',
+    }
     const label = studioTitle ? 'Enter the City' : wide.matches && file === 'walk' ? 'Start your first lesson' : mobileLabel
     root.dataset.layout = wide.matches ? 'desktop' : 'phone'
     const done = n === last
@@ -139,7 +145,7 @@ function startReplay(root) {
       find('missing').hidden = true
       screen.src = source(n)
     }
-    screen.alt = studioTitle ? 'Studio title screen with separate Enter the City and Try First Lesson buttons.' : wide.matches ? 'Desktop game screen: ' + (file === 'enter' ? 'The Campus group photo and Enter the City button.' : alt) : alt
+    screen.alt = studioSample ? sampleAlt[file] : studioTitle ? 'Studio title screen with separate Enter the City and Try First Lesson buttons.' : wide.matches ? 'Desktop game screen: ' + (file === 'enter' ? 'The Campus group photo and Enter the City button.' : alt) : alt
     phone.dataset.view = file
     phone.style.setProperty('--capture-ratio', `${sceneWidth} / ${sceneHeight}`)
     find('count').textContent = (n + 1) + ' of ' + steps.length
@@ -149,7 +155,8 @@ function startReplay(root) {
       : 'Drag the joystick to walk or drag its handle to move it. Follow the gold beam or tap Campus in the bottom dock.'
     find('body').textContent = studio && file === 'walk' ? studioWalk : studioTitle ? 'Enter the City to explore, or Try First Lesson to jump to Campus as a guest.' : wide.matches && file === 'walk'
       ? 'Follow the gold beam to Campus or select the lesson button. Use WASD or the arrow keys to walk and drag to look around.' : body
-    find('stamp').hidden = file !== 'proof' && file !== 'cv'
+    find('stamp').hidden = !studioSample && file !== 'proof' && file !== 'cv'
+    find('stamp').textContent = studioSample ? 'Game UI · sample progress' : 'Example only'
     for (const chapter of chapters) {
       if (chapter.dataset.demoStep === chapterAt[file]) chapter.setAttribute('aria-current','step')
       else chapter.removeAttribute('aria-current')

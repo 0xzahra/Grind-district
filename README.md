@@ -28,7 +28,9 @@ The welcome image is the same Campus cast photo shown in the game. [See the curr
 
 [Campus film · phone](public/screens/studio/replay-lesson-phone.webp) · [Campus film · desktop](public/screens/studio/replay-lesson-desktop.webp) · [Driver seat](public/screens/studio/driver-seat.webp) · [Park rides](public/screens/studio/park-rides.webp) · [Zoo habitats](public/screens/studio/park-zoo.webp) · [Social preview](public/og-studio-city-v1.jpg)
 
-Studio screenshots show the test build. A lesson pass goes on your CV; a certificate requires a completed section. The production links and captures elsewhere in this README are unchanged.
+[Practice Marketplace](public/screens/studio/replay-creator-desktop.webp) · [Sample CV](public/screens/studio/replay-cv-phone.webp) · [Completed-section prompt](public/screens/studio/replay-proof-phone.webp)
+
+Studio screenshots show the test build; replay examples use sample guest progress. A lesson pass goes on your CV; a certificate requires a completed section. The production links and captures elsewhere in this README are unchanged.
 
 ## What you can try
 
