@@ -67,9 +67,10 @@ export function createZahraGuide(area: ZahraArea, desk?: HTMLElement, bubble = f
     const toggle = document.createElement('button')
     toggle.type = 'button'
     toggle.className = 'gd-study-bubble'
-    toggle.setAttribute('aria-label', 'Zahra · Campus guide')
+    const guideLabel = area === 'atlas' ? 'Chain Atlas guide' : 'Campus guide'
+    toggle.setAttribute('aria-label', `Zahra · ${guideLabel}`)
     toggle.setAttribute('aria-expanded', 'false')
-    mentorMark(toggle, 'Campus guide')
+    mentorMark(toggle, guideLabel)
     const contents = document.createElement('div')
     contents.className = 'gd-campus-bubble-panel'
     contents.hidden = true
@@ -95,8 +96,10 @@ export function createZahraGuide(area: ZahraArea, desk?: HTMLElement, bubble = f
     desk?.addEventListener('click', event => {
       if (event.target instanceof Element && event.target.closest('button,summary')) close()
     }, true)
-    new MutationObserver(() => { if (!desk?.querySelector('.lx')) close() })
-      .observe(desk!, { childList: true })
+    if (area === 'campus' && desk) {
+      new MutationObserver(() => { if (!desk.querySelector('.lx')) close() })
+        .observe(desk, { childList: true })
+    }
     rail.append(toggle, contents)
   }
   let current: ZahraArea | undefined, actions = 0

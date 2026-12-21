@@ -142,7 +142,12 @@ function shell(title: string, kick: string, back?: () => void): { body: HTMLElem
   const x = el('button', 'Close', 'gm-key gm-ghost'); x.type = 'button'; x.onclick = close; keys.append(x)
   head.append(words, keys)
   const body = el('div', '', 'an-body')
-  card.append(head, createZahraGuide('atlas', body).el, body); shade.append(card); document.body.append(shade)
+  const guide = createZahraGuide('atlas', body, __STUDIO_TITLE__).el
+  if (__STUDIO_TITLE__) {
+    guide.classList.add('gd-atlas-bubble')
+    keys.append(guide)
+  }
+  card.append(head, ...(__STUDIO_TITLE__ ? [] : [guide]), body); shade.append(card); document.body.append(shade)
   return { body, alive: () => shade.isConnected }
 }
 

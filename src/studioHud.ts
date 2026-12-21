@@ -25,8 +25,8 @@ export function mountStudioHud(stick: HTMLElement, routes: Routes) {
   const top = document.createElement('div')
   top.id = 'studio-hud-top'
   top.innerHTML = `
+    <span class="studio-hud-brand"><img src="/brand/logo-new.webp" width="733" height="453" alt="Grind District"></span>
     <button class="studio-hud-wallet" type="button" aria-label="In-game balance and wallet">
-      <img src="/brand/logo-new.webp" width="733" height="453" alt="Grind District">
       <span><b></b><small></small></span>
     </button>
     <button class="studio-hud-map" type="button" aria-label="Map">${icons.map}</button>

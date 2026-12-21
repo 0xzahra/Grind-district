@@ -1516,6 +1516,12 @@
   {"id":"u1221-studio-first-lesson-play","title":"Start watching from the Studio title","body":"Try your first lesson opens the Internet clip and starts playback. In Campus, the starter clips use their new covers before you play.","push":false},
   {"id":"u1221-studio-carbon-desk","title":"Seasons & climate at the Carbon Desk","body":"Try the four seasons, El Niño and La Niña at the Carbon Desk or under Settings → Appearance. Your practice pledge is still at the desk.","push":false},
     {"id":"u1221-studio-mcgrind-restaurant","title":"One McGrind restaurant","body":"The old terrace is now part of McGrind, with a glass dining frontage, a walk-up order window and a few outdoor tables. Both entrances lead to the same restaurant.","push":false},
-    {"id":"u1221-campus-practice-candles","title":"Read the wick on a real-looking practice chart","body":"The Campus candle lesson now plots hourly price and volume so you can see why touching 102 is not the same as closing above 100.","push":false}
+    {"id":"u1221-campus-practice-candles","title":"Read the wick on a real-looking practice chart","body":"The Campus candle lesson now plots hourly price and volume so you can see why touching 102 is not the same as closing above 100.","push":false},
+    {
+      "id": "u1221-studio-screen-polish",
+      "title": "Cleaner city shortcuts and a smaller Chain Atlas guide",
+      "body": "Your balance has its own touch button. Tap Zahra’s portrait when you want help in Chain Atlas, or check Needs & mood for one short next step.",
+      "push": false
+    }
   ]
 }

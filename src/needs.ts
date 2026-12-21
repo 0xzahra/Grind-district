@@ -238,6 +238,12 @@ export function maslowPyramid(): HTMLElement {
 }
 
 const ICON: Record<Need, string> = { energy: '⚡', hunger: '🍽️', hygiene: '🚿', social: '💬' }
+const NEXT_ACTION: Record<Need, string> = {
+  energy: 'Rest at home.',
+  hunger: 'Eat at home or at Grind Ring.',
+  hygiene: 'Freshen up at home.',
+  social: 'Greet a resident or join an event.',
+}
 const status = (v: number) => (v >= 70 ? 'Great' : v >= 45 ? 'Okay' : v >= 25 ? 'Low' : 'Very low')
 
 /** The full sheet: mood with the one thing to do next, the four needs, then the pyramid. `extras` (Free Will)
@@ -257,11 +263,12 @@ export function renderNeeds(root: HTMLElement, goHome: () => void, extras: HTMLE
   const tip = el('div', '', 'nd-tip')
   if (v[low.id] >= 70 && !__STUDIO_TITLE__) tip.append(el('p', 'Everything is topped up. Keep learning and working: while you feel Inspired, courses, jobs and events give +3 reputation.'))
   else if(v[low.id] < 70) {
-    tip.append(el('p', `Next: ${low.label.toLowerCase()} (${Math.round(v[low.id])}). ${low.fix}`))
+    tip.append(el('p', `Next: ${low.label.toLowerCase()} (${Math.round(v[low.id])}). ${__STUDIO_TITLE__ ? NEXT_ACTION[low.id] : low.fix}`))
     if (low.id !== 'social') { const b = el('button', 'Go home', 'cc-link nd-go'); b.type = 'button'; b.onclick = goHome; tip.append(b) }
   }
   const words = el('div', '', 'nd-words')
   words.append(el('small', `Mood · ${avg}% overall`, 'nd-kick'), el('strong', m.label), el('p', __STUDIO_TITLE__ ? (m.id === 'inspired' ? '+3 reputation on courses, jobs and events.' : m.id === 'content' ? 'Top up a need to feel Inspired.' : 'Pick one need to top up first.') : m.note))
+  if (__STUDIO_TITLE__ && tip.childElementCount) words.lastElementChild?.setAttribute('hidden', '')
   if (tip.childElementCount) words.append(tip)
   hero.append(dial, words)
   // The four needs, as tiles.
