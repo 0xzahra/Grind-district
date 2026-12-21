@@ -1,0 +1,136 @@
+/* Studio-only device views. Keep the physical trim separate from the content and its controls. */
+dialog.studio-gadget-shell {
+  --gadget-silver: #bec8c4;
+  --gadget-edge: #444f4d;
+  --glass: #112c28dc;
+  --line: #e9fff13d;
+  --accent: #d5f6e5;
+  --ink: #fbfff8;
+  color-scheme: dark;
+  color: var(--ink);
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 112% 72% at 93% 99%, #12382e 46%, #2b6e57 61%, #93c3a047 64%, transparent 65%),
+    radial-gradient(ellipse 125% 76% at 74% 1%, #897750 4%, #3d6857 33%, #132e2d 68%, transparent 69%),
+    radial-gradient(ellipse at 5% 70%, #265a48, #071c1c 76%);
+}
+html[data-ui=light] dialog.studio-gadget-shell {
+  color-scheme: light;
+  --glass:#fffdf1db; --line:#28504449; --accent:#134b39; --ink:#142f26;
+  background:
+    radial-gradient(ellipse 110% 77% at 99% 106%,#9cc1ae 44%,#c4dbc3 63%,#fffae799 66%,transparent 67%),
+    radial-gradient(ellipse 115% 84% at 74% 1%,#fff2d1 6%,#d9dfba 39%,#82ae9e 82%);
+}
+dialog.studio-gadget-shell::backdrop { background: #040e12c4; backdrop-filter: blur(5px) }
+.studio-gadget-shell .gd-device-bar {
+  position: relative; flex: none; gap: 8px; padding: 6px 10px;
+  background: var(--glass); backdrop-filter: blur(16px) saturate(1.2);
+}
+.studio-gadget-shell .gd-device-bar strong {
+  margin-inline: 0 auto; font-size: 12px; letter-spacing: .01em;
+}
+.studio-gadget-shell .gd-device-bar strong::before { display: none }
+.studio-gadget-shell .gd-device-mark { display:block; width:46px; height:auto; object-fit:contain; flex:none }
+.studio-gadget-shell .gd-device-switch { display:flex; align-items:center; gap:5px; padding-inline:8px; border-radius:100px }
+.studio-gadget-shell .gd-device-close { display:grid; place-items:center; border:1px solid var(--line); }
+.studio-gadget-shell .gd-device-camera {
+  position:absolute; pointer-events:none; background:#050909; box-shadow:inset 0 1px 2px #000,0 1px 2px #ddfff249;
+  left:50%; transform:translateX(-50%); z-index:1;
+}
+.studio-gadget-shell .gd-device-camera::after {
+  content:''; background:radial-gradient(circle at 35% 35%,#617aa0 0,#20364a 35%,#080c11 68%); width:7px;height:7px;
+  position:absolute; top:50%; inset-inline-end:9px; transform:translateY(-50%); border-radius:50%;
+}
+.studio-gadget-shell .gd-device-find,.studio-gadget-shell .gd-device-dock {
+  background: var(--glass); backdrop-filter: blur(18px) saturate(1.25);
+  box-shadow: inset 0 1px 0 #ffffff44, 0 6px 18px #031b192a;
+}
+.studio-gadget-shell .gd-device-icon {
+  border-color:#f0fff799;
+  background:radial-gradient(ellipse at 25% 0%,#ffffff66,transparent 70%),linear-gradient(150deg,var(--tone),var(--base) 83%);
+  box-shadow:0 4px 9px #04151262,inset 0 1px 0 #ffffff71,inset 0 -2px 3px #0314184d;
+}
+.studio-gadget-shell .gd-device-icon svg { filter: drop-shadow(0 1px 1px #093126a6) }
+.studio-gadget-shell .gd-device-app:not([hidden]) { align-items:center; padding:2px; }
+.studio-gadget-shell .gd-device-label { overflow-wrap:anywhere; }
+.studio-gadget-shell .gd-device-body :is(.gd-device-grid,.gd-device-dock,.gd-device-empty)[hidden],
+.studio-gadget-shell .gd-device-app[hidden] { display:none !important }
+.studio-gadget-shell .gd-device-widget span { color:var(--accent) }
+.studio-gadget-shell .gd-device-foot { flex:none; pointer-events:none }
+
+dialog.studio-gadget-shell[data-device=phone] {
+  --gap: clamp(5px, 1.3dvh, 12px); --icon: clamp(40px, 6.4dvh, 53px);
+  width:382px; height:744px; border:7px solid #121b1a; border-radius:46px;
+  box-shadow:0 0 0 1px #e2e5d7,0 0 0 4px var(--gadget-edge),0 0 0 5px #9fa9a2,0 26px 75px #020807b5;
+}
+.studio-gadget-shell[data-device=phone] .gd-device-bar { padding-top:32px; border-radius:36px 36px 0 0; }
+.studio-gadget-shell[data-device=phone] .gd-device-camera { top:8px; width:80px; height:19px; border-radius:100px }
+.studio-gadget-shell[data-device=phone] .gd-device-widget { justify-content:center; gap:5px; margin-inline:5px; margin-top:2px; }
+.studio-gadget-shell[data-device=phone] .gd-device-widget time { flex-basis:100%; text-align:center }
+.studio-gadget-shell[data-device=phone] .gd-device-widget span { margin:0 0 6px; text-align:center }
+.studio-gadget-shell[data-device=phone] .gd-device-grid { padding:4px 0; }
+.studio-gadget-shell[data-device=phone] .gd-device-foot { height:15px; display:grid; place-items:center }
+.studio-gadget-shell[data-device=phone] .gd-device-foot::after { content:''; width:31%; height:4px; border-radius:99px; background:var(--ink); opacity:.75 }
+
+dialog.studio-gadget-shell[data-device=desktop] {
+  --icon:clamp(42px,6.5dvh,55px);
+  width:1008px; height:626px;
+  border:8px solid #171e21; border-bottom:0; border-radius:26px 26px 12px 12px;
+  box-shadow:0 0 0 1px var(--gadget-silver),0 0 0 3px #4d585a,0 25px 75px #020807b5;
+}
+.studio-gadget-shell[data-device=desktop] .gd-device-bar { min-height:51px; padding-inline:14px }
+.studio-gadget-shell[data-device=desktop] .gd-device-camera { top:0; width:49px;height:13px;border-radius:0 0 8px 8px }
+.studio-gadget-shell[data-device=desktop] .gd-device-foot {
+  height:17px; display:grid; place-items:center;
+  background:linear-gradient(#a5afad,#657272 63%,#262e30); border-top:1px solid #f1f7ee;
+}
+.studio-gadget-shell[data-device=desktop] .gd-device-foot::after {
+  content:''; align-self:start; width:min(23%,126px); height:5px; border-radius:0 0 9px 9px; background:#333f40;
+}
+@media (min-width:676px) {
+  .studio-gadget-shell[data-device=desktop]:not([data-searching]) .gd-device-widget {
+    align-self:center; border:1px solid var(--line); border-radius:22px;
+    background:var(--glass); padding:20px; box-shadow:0 8px 24px #04161034;
+  }
+  .studio-gadget-shell[data-device=desktop] .gd-device-body { gap:15px 26px; }
+}
+@media (max-width:675px) {
+  .studio-gadget-shell[data-device=desktop] .gd-device-body { display:flex; flex-direction:column; align-items:stretch; gap:10px; padding:10px 8px; }
+  .studio-gadget-shell[data-device=desktop] .gd-device-widget { margin:0; padding:0; align-self:stretch; }
+  .studio-gadget-shell[data-device=desktop] .gd-device-dock { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); margin-top:auto; }
+  .studio-gadget-shell[data-device=desktop][data-searching] .gd-device-body { display:grid; }
+}
+@media (max-height:520px) {
+  .studio-gadget-shell[data-device=phone] .gd-device-bar { padding-top:22px; }
+  .studio-gadget-shell[data-device=phone] .gd-device-camera { top:4px; height:15px; }
+}
+
+#sheet .gadget-display .studio-device-product > [hidden] {display:none!important}
+#sheet .gadget-display .studio-device-product { background:linear-gradient(155deg,#183d31,#10231e);border-color:#d4b47566; }
+#sheet .gadget-display .studio-device-product .gadget-head small { color:#f2d79f }
+html[data-ui=light] #sheet .gadget-display .studio-device-product { background:linear-gradient(150deg,#fbf5e3,#e3eee3);border-color:#9b7f48; }
+html[data-ui=light] #sheet .gadget-display .studio-device-product .gadget-head small { color:#604916 }
+.studio-device-art {
+  display:grid; place-items:center; position:relative; isolation:isolate;
+  min-height:90px; height:clamp(90px,17dvh,140px); border-radius:12px; overflow:hidden;
+  background:radial-gradient(ellipse at 50% 90%,#446457,#17372f 58%,#142724);
+  --finish:#afbab6; --rim:#a9b3ae;
+}
+.studio-device-art[data-finish=graphite] { --finish:#485a57; --rim:#728980 }
+.studio-device-art-screen {
+  display:block; position:relative;
+  background:radial-gradient(ellipse 145% 104% at 113% 116%,#0c2a26 44%,#1b634c 56%,#c1a46f91 61%,transparent 62%),linear-gradient(150deg,#9e926a,#2a6b58 37%,#122d29 69%);
+  box-shadow:0 7px 13px #010b09a1,0 0 0 1px var(--rim),0 0 0 3px var(--finish);
+  border:3px solid #111a1a;
+}
+.studio-device-art[data-model=phone] .studio-device-art-screen { height:80%; aspect-ratio: 1/1.98; border-radius:10px;transform:rotate(-9deg) }
+.studio-device-art-camera {
+  position:absolute; width:34%; min-width:9px; height:5px; top:2px; left:50%;transform:translateX(-50%);border-radius:9px;background:#101711;
+}
+.studio-device-art[data-model=laptop] .studio-device-art-screen { width:66%; max-width:205px; aspect-ratio:16/10; border-radius:5px 5px 2px 2px; margin-bottom:5px; }
+.studio-device-art[data-model=laptop] .studio-device-art-camera { top:0;width:16%;height:4px;border-radius:0 0 3px 3px }
+.studio-device-art[data-model=laptop] .studio-device-art-trim { position:absolute;left:50%;top:calc(50% + min(20.625cqw,64px) - 3px);transform:translateX(-50%);width:77%;max-width:225px;height:5px;border-radius:0 0 45% 45%;background:linear-gradient(#e4ebe7,var(--finish)); }
+.studio-device-art { container-type:inline-size }
+@media (max-width:820px),(pointer:coarse) {
+  #sheet .gadget-display .studio-device-product > .studio-device-art { min-height:0; }
+}

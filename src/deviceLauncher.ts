@@ -3,6 +3,7 @@ import { lang, t, type LangId } from './i18n.ts'
 import { VEHICLES } from './logic.ts'
 import { getSave, subscribe } from './state.ts'
 import './deviceLauncher.css'
+import './studioGadgetViews.css'
 
 type Device = 'phone' | 'desktop'
 const layouts = ['phone', 'desktop'] as const
@@ -92,7 +93,16 @@ function showDevice(layout: Device, beforeLaunch?: () => void) {
   const close = key('gd-device-close', () => dialog.close())
   close.setAttribute('aria-label', t('Close')); close.append(icon('close'))
   const title = node('strong')
+  const camera = node('i', 'gd-device-camera')
+  camera.setAttribute('aria-hidden', 'true')
   header.append(title, swap, close)
+  if (__STUDIO_TITLE__) {
+    const mark = node('img', 'gd-device-mark')
+    mark.src = '/brand/logo-new.webp'; mark.alt = ''; mark.width = 53; mark.height = 30
+    header.prepend(mark)
+    header.append(camera)
+    dialog.classList.add('studio-gadget-shell')
+  }
   const body = node('div', 'gd-device-body')
   const widget = node('div', 'gd-device-widget')
   const clock = node('time'), date = node('span')
@@ -181,6 +191,11 @@ function showDevice(layout: Device, beforeLaunch?: () => void) {
   })
   body.append(widget, grid, empty, dock)
   dialog.append(header, body)
+  if (__STUDIO_TITLE__) {
+    const foot = node('div', 'gd-device-foot')
+    foot.setAttribute('aria-hidden', 'true')
+    dialog.append(foot)
+  }
   display(layout); filter()
   document.body.append(dialog); dialog.showModal()
   const timer = window.setInterval(paintTime, 15_000)

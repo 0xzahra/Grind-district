@@ -2,6 +2,7 @@ import './studioCharacterGallery.css'
 import { sectionCredentials, missingSectionLessons } from './campusSections.ts'
 import { openSectionCertificate, earlierCertificates } from './sectionCertificate.ts'
 import './gadgetCatalog.css'
+import { studioDeviceProduct } from './studioGadgetProduct.ts'
 import { screenTimeBox } from './screenTimeView.ts'
 import { runLab } from './practiceLab.ts'
 import './boutiqueDesktop.css'
@@ -1406,7 +1407,14 @@ export function mountUi(
         const on = wornGadgets().includes(v.id)
         acts.append(button(on ? `Take off the ${v.label.toLowerCase()}` : `Wear the ${v.label.toLowerCase()}`, on ? 'ghost' : 'primary', () => { setGadgetWorn(v.id, !on); hooks.onStyle(); finish(on ? `${v.label} off.` : `${v.label} on. You can see it on your character.`); open('gadgets') }))
       } else acts.append(button(`${v.label} · owned`, 'primary', () => finish(`The ${v.label.toLowerCase()} is already yours.`)))
-      card.append(itemPic(v.id, v.label, { nameplate: false }), head, para(v.blurb, 'muted'), acts)
+      const existing = itemPic(v.id, v.label, { nameplate: false })
+      const showcase = __STUDIO_TITLE__ ? studioDeviceProduct(v.id) : null
+      if (showcase) {
+        card.classList.add('studio-device-product')
+        existing.hidden = true
+      }
+      card.append(showcase ?? existing, head, para(v.blurb, 'muted'), acts)
+      if (showcase) card.append(existing)
       return [card]
     }
     return [itemPic(v.id, v.label), para(`${v.label} · ${v.blurb}`, 'muted'), button(owned ? `${v.label} · owned` : `Buy ${v.label} · ${money(v.price)}`, owned ? 'primary' : 'ghost', () => {
