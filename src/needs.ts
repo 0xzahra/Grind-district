@@ -255,13 +255,14 @@ export function renderNeeds(root: HTMLElement, goHome: () => void, extras: HTMLE
   const dial = el('div', '', 'nd-dial'); dial.append(ring, face)
   const low = NEEDS.find((n) => n.id === m.lowest)!
   const tip = el('div', '', 'nd-tip')
-  if (v[low.id] >= 70) tip.append(el('p', 'Everything is topped up. Keep learning and working: while you feel Inspired, courses, jobs and events give +3 reputation.'))
-  else {
+  if (v[low.id] >= 70 && !__STUDIO_TITLE__) tip.append(el('p', 'Everything is topped up. Keep learning and working: while you feel Inspired, courses, jobs and events give +3 reputation.'))
+  else if(v[low.id] < 70) {
     tip.append(el('p', `Next: ${low.label.toLowerCase()} (${Math.round(v[low.id])}). ${low.fix}`))
     if (low.id !== 'social') { const b = el('button', 'Go home', 'cc-link nd-go'); b.type = 'button'; b.onclick = goHome; tip.append(b) }
   }
   const words = el('div', '', 'nd-words')
-  words.append(el('small', `Mood · ${avg}% overall`, 'nd-kick'), el('strong', m.label), el('p', m.note), tip)
+  words.append(el('small', `Mood · ${avg}% overall`, 'nd-kick'), el('strong', m.label), el('p', __STUDIO_TITLE__ ? (m.id === 'inspired' ? '+3 reputation on courses, jobs and events.' : m.id === 'content' ? 'Top up a need to feel Inspired.' : 'Pick one need to top up first.') : m.note))
+  if (tip.childElementCount) words.append(tip)
   hero.append(dial, words)
   // The four needs, as tiles.
   const tiles = el('div', '', 'nd-tiles')

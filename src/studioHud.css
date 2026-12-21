@@ -34,13 +34,13 @@ html body.studio-hud-mounted #city-status-row button#online-chip:focus-visible {
   --studio-bottom: max(12px, env(safe-area-inset-bottom));
   --studio-hud-gold: #d4b475;
   --studio-hud-gap: 6px;
-  --studio-status-width: clamp(68px, 20vw, 90px);
+  --studio-status-width: clamp(68px, 19vw, 82px);
   --studio-menu-reserve: 50px;
   &.studio-shortcuts-attached { --studio-menu-reserve: 0px; }
   --studio-face: radial-gradient(ellipse at 19% -24%, #a4dbc48a, transparent 61%),
     linear-gradient(169deg, #306858ed 0%, #154d3dea 24%, #0a2c21f2 63%, #07251dee 100%);
-  --gd-stick-bottom: calc(var(--studio-bottom) + 81px);
-  --gd-stick-size: clamp(96px,28vw,116px);
+  --gd-stick-bottom: calc(var(--studio-bottom) + 70px);
+  --gd-stick-size: clamp(88px,24vw,104px);
   #studio-hud-top, #studio-hud-dock {
     box-sizing: border-box;
     position: fixed;
@@ -63,7 +63,7 @@ html body.studio-hud-mounted #city-status-row button#online-chip:focus-visible {
     bottom: var(--studio-bottom);
     left: var(--studio-lhs);
     right: var(--studio-rhs);
-    padding: 4px 4px 6px;
+    padding: 3px 4px 5px;
     border: 1px solid #a7d9bd;
     border-radius: 18px 18px 13px 13px;
     isolation: isolate;
@@ -91,7 +91,7 @@ html body.studio-hud-mounted #city-status-row button#online-chip:focus-visible {
     flex: 1 1 auto; min-width: 0; padding-inline: 6px!important;
     box-shadow: inset 0 1px 2px #fff5dda0, inset 0 -1px 0 #d4b47550, 0 2px #031a11!important;
   }
-  .studio-hud-wallet img { width: clamp(22px, 8vw, 36px); height: auto; flex: none; }
+  .studio-hud-wallet img { width: clamp(32px, 11.5vw, 46px); height: auto; flex: none; }
   #studio-hud-top :is(.studio-hud-map,.studio-hud-alerts) { flex: 0 0 44px; }
   .studio-hud-wallet > span { display: grid; flex: auto; min-width: 0; padding-inline-start: 5px; container-type: inline-size; border-inline-start: 1px solid #d4b4758c; }
   .studio-hud-wallet b, .studio-hud-wallet small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -103,7 +103,7 @@ html body.studio-hud-mounted #city-status-row button#online-chip:focus-visible {
   }
   #studio-hud-dock button {
     display: flex; justify-content: center; align-items: center; gap: clamp(3px, 1.35vw, 6px);
-    min-width: 0; min-height: 52px; border-radius: 5px; border-color: #78af968c!important;
+    min-width: 0; min-height: 46px; border-radius: 5px; border-color: #78af968c!important;
     background: radial-gradient(ellipse at top left, #71b69954, transparent 70%),
       linear-gradient(180deg,#1b5d4b,#0a3026 70%,#082d23)!important;
     box-shadow: inset 0 1px 1px #c9ebd465, inset 0 -2px 1px #14846087, 0 2px 1px #02140dee!important;
@@ -237,5 +237,133 @@ html body.studio-hud-mounted #city-status-row button#online-chip:focus-visible {
       color: var(--studio-orbit-ink)!important;
       box-shadow: 0 0 0 1px var(--studio-orbit-edge)!important;
     }
+  }
+}
+
+/* Compact preview panels: readable material, consistent key faces and clear touch targets. */
+@layer studio-panels, game-keys;
+@layer studio-panels {
+  html body.studio-hud-mounted {
+    --sp-paper: linear-gradient(155deg,#173f33,#0a2c21 58%,#09231a);
+    --sp-ink: #f8f4e8;
+    --sp-muted: #c7d9ca;
+    --sp-line: #d4b47570;
+    --sp-slab: #174135;
+    --sp-focus: #00e676;
+    --sp-metal: #e9cd90;
+    --sp-edge: inset 0 1px #ffffff2b,0 2px #061911;
+  }
+  html[data-ui='light'] body.studio-hud-mounted {
+    --sp-paper: linear-gradient(155deg,#fffdf5,#f8f4e8 64%,#eee6ce);
+    --sp-ink: #122e24;
+    --sp-muted: #425c50;
+    --sp-line: #856b3b66;
+    --sp-slab: #ece7d7;
+    --sp-focus: #106449;
+    --sp-metal: #71501b;
+    --sp-edge: inset 0 1px #fff,0 2px #a69b7b;
+  }
+  html body.studio-hud-mounted :is(#gd-modal :is(.rp-card,.mg-card),#sheet .sheet-card:is(.city-map-sheet,.profile-folio),#cc-sheet.cc-notifications,.meta-exhibit[open],dialog.gd-pg[open]) {
+    background:var(--sp-paper)!important;
+    color:var(--sp-ink)!important;
+    border-color:var(--sp-line)!important;
+  }
+  html body.studio-hud-mounted :is(#gd-modal :is(.rp-card,.mg-card) .gm-title,#sheet .city-map-sheet h2,#nav #cc-sheet.cc-notifications #cc-sheet-title,.meta-exhibit :is(h2,h3),.gd-pg-home-head h2) {
+    font-family:Georgia,serif!important;
+    font-weight:650!important;
+    letter-spacing:-.025em!important;
+    color:var(--sp-ink)!important;
+  }
+  html body.studio-hud-mounted :is(#gd-modal :is(.rp-card,.mg-card) :is(.gm-key:not(.gm-danger),.mg-tab),#sheet .city-map-sheet :is(button.ghost,.sat-zoom button),#cc-sheet.cc-notifications :is(#cc-sheet-back,.cc-row),.meta-exhibit :is(.meta-close,.meta-timeline details),.gd-pg :is(.gd-pg-feature,.gd-pg-tile),#sheet .lx .studio-path-switch) {
+    background:var(--studio-menu-key,var(--sp-slab))!important;
+    color:var(--sp-ink)!important;
+    border-color:var(--sp-line)!important;
+    box-shadow:var(--sp-edge)!important;
+    text-shadow:none!important;
+  }
+  html body.studio-hud-mounted :is(#gd-modal .mg-card .mg-tab.on,#sheet .city-map-sheet .travel-by button[aria-pressed='true'],.meta-exhibit .meta-choices button[aria-pressed='true']) {
+    box-shadow:inset 0 -3px var(--sp-focus)!important;
+    border-color:var(--sp-focus)!important;
+  }
+  html body.studio-hud-mounted :is(#gd-modal :is(.rp-card,.mg-card) :is(.gm-kick,.rp-h),.meta-exhibit .meta-kicker) {color:var(--sp-metal)!important}
+  html body.studio-hud-mounted :is(#gd-modal :is(.rp-card,.mg-card) .gm-sub,#gd-modal .rp-fact span,.meta-exhibit .meta-takeaway) {color:var(--sp-muted)!important}
+  html body.studio-hud-mounted #gd-modal .rp-card :is(.rp-fact,.rp-resident,.rp-shot) {
+    background:var(--sp-slab)!important;border-color:var(--sp-line)!important;
+  }
+  html body.studio-hud-mounted #gd-modal .rp-identity {color:var(--sp-muted);margin-top:6px;font-size:13px}
+  html body.studio-hud-mounted #gd-modal .rp-identity summary {min-height:44px;align-content:center;cursor:pointer;padding-inline:2px}
+  html body.studio-hud-mounted #gd-modal .rp-card .rp-facts {gap:5px;min-width:0}
+  html body.studio-hud-mounted #gd-modal .rp-card .rp-fact {padding:7px 9px;overflow-wrap:anywhere}
+  html body.studio-hud-mounted #gd-modal .mg-card {min-height:0!important;}
+  html body.studio-hud-mounted #gd-modal .mg-make {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  html body.studio-hud-mounted #gd-modal .mg-make button {min-height:48px;padding:5px!important;font-size:12px;text-wrap:balance}
+  html body.studio-hud-mounted #gd-modal .mg-tabs {display:flex;gap:5px;}
+  html body.studio-hud-mounted #gd-modal .mg-tab {min-height:44px;padding:6px 8px;font-size:11px}
+  html body.studio-hud-mounted #gd-modal .mg-empty:not(:empty) {padding:14px 12px;background:var(--sp-slab);border:1px dashed var(--sp-line);border-radius:12px;margin-top:10px;}
+  html body.studio-hud-mounted .meta-exhibit .meta-topbar {background:var(--sp-paper)!important;border-color:var(--sp-line)!important}
+  html body.studio-hud-mounted .meta-exhibit :is(.meta-exercise,.meta-feedback,.meta-choices button) {
+    background:var(--sp-slab);color:var(--sp-ink);border-color:var(--sp-line)
+  }
+  html body.studio-hud-mounted .meta-exhibit .meta-timeline details[open] {border-inline-start:3px solid var(--sp-focus)}
+  html body.studio-hud-mounted #cc-sheet.cc-notifications .cc-note-list {display:grid!important;gap:6px!important;padding:0!important}
+  html body.studio-hud-mounted #nav #cc-sheet.cc-notifications .cc-note-list .cc-row {
+    margin:0!important;padding:8px 9px!important;border-radius:10px!important;
+    min-height:48px;line-height:1.25;align-content:center;row-gap:3px;
+  }
+  html body.studio-hud-mounted #cc-sheet.cc-notifications .cc-note-arrow {color:var(--sp-focus)}
+  html body.studio-hud-mounted #sheet .city-map-sheet :is(.map-search input,.travel-by) {background:var(--sp-slab);border-color:var(--sp-line);color:var(--sp-ink)}
+  html body.studio-hud-mounted #sheet .city-map-sheet .map-shortcuts {gap:6px}
+  html body.studio-hud-mounted #sheet .city-map-sheet .map-shortcuts button {min-height:44px!important}
+  html body.studio-hud-mounted #sheet .lx .studio-path-switch {justify-self:start;min-height:44px;padding:6px 11px;font-size:12px!important}
+  html body.studio-hud-mounted #sheet .lx .lx-unit {border-color:var(--sp-line)!important}
+  html body.studio-hud-mounted #sheet .lx .lx-unit[open] {border-inline-start:2px solid var(--sp-focus)!important}
+  html body.studio-hud-mounted #sheet .lx .lx-feature.lx-feature-poster {display:grid!important;grid-template-columns:minmax(0,1fr);gap:9px!important}
+  html body.studio-hud-mounted #sheet .lx .lx-feature-poster .studio-course-poster {grid-row:1;width:100%;max-height:155px;margin:0;aspect-ratio:2.3;}
+  html body.studio-hud-mounted #sheet .lx .lx-feature-poster .studio-course-hook {font-size:clamp(18px,8cqi,26px)!important}
+  html body.studio-hud-mounted #sheet .gd-guide-rail {border-color:var(--sp-line)!important;}
+  html body.studio-hud-mounted #sheet .gd-guide-rail :is(.gd-coach,.zahra-guide) {background:var(--sp-slab)!important;}
+  html body.studio-hud-mounted .gd-pg button.gd-pg-feature {min-height:58px;padding-block:7px!important;}
+  html body.studio-hud-mounted .gd-pg .gd-pg-feature-copy > span {line-height:1.25}
+  html body.studio-hud-mounted #nav.cc .cc-grid #cc-quick-choices.cc-wallet-needs > :is(#cc-status,#cc-needs) {
+    min-height:44px!important;padding-block:4px!important;
+  }
+  @media(max-width:540px) {
+    html body.studio-hud-mounted #nav.cc .cc-grid #cc-quick-choices.cc-wallet-needs #cc-status #cc-rank {
+      display:none!important; /* Full description stays in Wallet. */
+    }
+  }
+}
+@layer studio-panels {
+  html body.studio-hud-mounted #sheet .sheet-card.profile-folio .folio-nameplate {
+    background:linear-gradient(130deg,#0a2c21,#1b4436)!important;border-color:#d4b4759a!important;
+  }
+  html body.studio-hud-mounted #sheet .profile-folio .folio-portrait:not(:has(img[hidden])) {
+    background:radial-gradient(ellipse at 48% 42%,#cfe1c5 4%,#75a88a 51%,#26614b 100%)!important;
+    border-color:#d4b4759a!important;
+  }
+  html body.studio-hud-mounted #sheet .profile-folio .proof-strip {border-color:var(--sp-line)!important;}
+}
+@layer studio-panels {
+  html body.studio-hud-mounted #nav.cc #cc-sheet:has(.nd-hero) {
+    background:var(--sp-paper)!important;color:var(--sp-ink)!important;border-color:var(--sp-line)!important;
+  }
+  html body.studio-hud-mounted #cc-sheet:has(.nd-hero) :is(.nd-hero,.nd-tile) {
+    background:var(--sp-slab)!important;border-color:var(--sp-line)!important;
+  }
+  html body.studio-hud-mounted #cc-sheet:has(.nd-hero) .nd-hero {
+    grid-template-columns:52px minmax(0,1fr);gap:9px;
+    padding:10px!important;margin-bottom:8px;border-radius:13px;
+  }
+  html body.studio-hud-mounted #cc-sheet:has(.nd-hero) :is(.nd-dial,.nd-ring) {width:52px;height:52px}
+  html body.studio-hud-mounted #cc-sheet:has(.nd-hero) .nd-face {font-size:17px}
+  html body.studio-hud-mounted #cc-sheet:has(.nd-hero) .nd-tiles {
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px;
+  }
+  html body.studio-hud-mounted #cc-sheet:has(.nd-hero) .nd-tile {padding:8px!important;border-radius:11px;gap:5px}
+  html body.studio-hud-mounted #cc-sheet:has(.nd-hero) .nd-tval {font-size:16px}
+  html body.studio-hud-mounted #cc-sheet:has(.nd-hero) .nd-tfix {font-size:11px;line-height:1.25}
+  html body.studio-hud-mounted #cc-sheet:has(.nd-hero) .nd-ttop b {font-size:12px}
+  html body.studio-hud-mounted #cc-sheet:has(.nd-hero) #cc-sheet-title {
+    overflow:visible!important;text-overflow:clip!important;white-space:normal!important;font-size:clamp(15px,4.5vw,20px)!important;
   }
 }

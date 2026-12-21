@@ -69,3 +69,27 @@
   font-size: 11px;
   font-weight: 720;
 }
+
+/* Fit the portrait clip and chapter actions on a phone without cropping the lesson. */
+.gd-studio-starter .st-mentor-video-pilot {margin-block:.35rem .65rem}
+.gd-studio-starter .st-mentor-video-stage {
+  background:radial-gradient(ellipse at 50% 0%,#294f40,#081b15 78%);
+  padding:5px;
+}
+.gd-studio-starter .st-mentor-video-stage .st-mentor-video {
+  width:auto;max-width:100%;height:auto;max-height:min(49dvh,32rem);border-radius:12px;
+}
+.gd-studio-starter .st-mentor-video-actions {
+  gap:6px;margin:9px 0 6px;
+}
+.gd-studio-starter .st-mentor-video-actions button {min-width:0;padding-inline:5px}
+.gd-studio-starter .st-nav .studio-scene-nav > button {
+  min-height:44px;border-radius:10px;border:1px solid var(--st-hair);padding-inline:9px;
+  color:var(--st-copy);background:var(--st-panel);white-space:nowrap;
+}
+@media(max-width:540px){
+  .gd-studio-starter .st-masthead {margin-bottom:7px}
+  .gd-studio-starter .st-nav {grid-template-columns:max-content minmax(0,1fr) max-content}
+  .gd-studio-starter .st-nav .st-place {font-size:9px;letter-spacing:.04em;text-wrap:balance}
+  .gd-studio-starter .st-heading {gap:7px}
+}

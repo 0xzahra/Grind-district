@@ -59,7 +59,7 @@ export function paintStudioPavers(g: CanvasRenderingContext2D, x: number, y: num
 }
 
 /** Palm silhouettes reuse existing tree positions/colliders; the whole avenue costs two draws. */
-export function studioPalms(scene: THREE.Scene, spots: ReadonlyArray<readonly [number, number, number]>) {
+export function studioPalms(scene: THREE.Object3D, spots: ReadonlyArray<readonly [number, number, number]>) {
   if (!spots.length) return
   const bark: THREE.BufferGeometry[] = []
   const vertices: number[] = [], colors: number[] = []
@@ -188,18 +188,41 @@ export function studioTitleHorizon(scene: THREE.Scene) {
   const ridge = new THREE.Mesh(new THREE.BoxGeometry(370,2,90), new THREE.MeshStandardMaterial({ color:0x5f693a, roughness:1 }))
   ridge.position.set(-10,-1.12,-117)
   district.add(ridge)
-  const grove = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),new THREE.MeshStandardMaterial({roughness:.92}),470)
+  // Native silhouettes, not a wall of round blobs. Batched low-poly branches and
+  // staggered, flatter leafy crowns make gaps any camera can see through.
+  const count = 155
+  const bark = new THREE.InstancedMesh(new THREE.CylinderGeometry(.10,.2,1,6),new THREE.MeshStandardMaterial({color:0x5c4933,roughness:1}),count*4)
+  const grove = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),new THREE.MeshStandardMaterial({roughness:.94,flatShading:true}),count*6)
   const transforms = new THREE.Object3D()
-  const greens = [0x536638,0x667344,0x425632,0x718146,0x3d512e,0x67703b].map(c=>new THREE.Color(c))
-  for (let i=0;i<grove.count;i++) {
-    const x=-113+rand()*212, z=-153+rand()*78, size=(1.6+rand()*2.7)
-    transforms.position.set(x,size*.79-.28,z)
-    transforms.scale.set(size*(.95+rand()*.35), size*(.74+rand()*.42), size)
-    transforms.rotation.y=rand()*Math.PI*2
-    transforms.updateMatrix()
-    grove.setMatrixAt(i,transforms.matrix)
-    grove.setColorAt(i,greens[i%greens.length]!)
+  const greens = [0x364f27,0x465f2b,0x58723c,0x2d4829,0x607749,0x344c33].map(c=>new THREE.Color(c))
+  const up = new THREE.Vector3(0,1,0), tip = new THREE.Vector3(), start = new THREE.Vector3(), delta = new THREE.Vector3()
+  const branch = (i:number, x:number, y:number, z:number, tx:number, ty:number, tz:number, width:number) => {
+    start.set(x,y,z);tip.set(tx,ty,tz);delta.subVectors(tip,start)
+    transforms.position.copy(start).lerp(tip,.5)
+    transforms.quaternion.setFromUnitVectors(up,tip.copy(delta).normalize())
+    transforms.scale.set(width,delta.length(),width)
+    transforms.updateMatrix();bark.setMatrixAt(i,transforms.matrix)
   }
-  district.add(grove)
+  const palms: Array<readonly [number,number,number]> = []
+  for(let i=0;i<count;i++){
+    const x=-112+(i%31)*6.75+(rand()-.5)*5.9, z=-81-Math.floor(i/31)*15.6-rand()*10.8
+    const trunk=2+rand()*3.5, radius=1.08+rand()*1.38
+    const phase=rand()*6.28, swayX=(rand()-.5)*.72,swayZ=(rand()-.5)*.72
+    if(i%11===3) palms.push([x+1.4,z+.7,.70+rand()*.44])
+    branch(i*4,x,-.13,z,x+swayX,trunk,z+swayZ,1.1+radius*.34)
+    for(let j=0;j<6;j++){
+      const a=phase+j*2.39996, reach=j===0?.15:radius*(.4+rand()*.55)
+      const rx=x+swayX+Math.cos(a)*reach, rz=z+swayZ+Math.sin(a)*reach
+      const y=trunk+radius*(j===0?.8:.22+rand()*.61)
+      if(j<3)branch(i*4+1+j,x+swayX,trunk*.54,z+swayZ,rx,y-.15,rz,.63)
+      transforms.position.set(rx,y,rz)
+      transforms.rotation.set(.15+rand()*.39,a,rand()*.48-.24)
+      transforms.scale.set(radius*(.66+rand()*.34),radius*(.26+rand()*.32),radius*(.55+rand()*.39))
+      transforms.updateMatrix()
+      grove.setMatrixAt(i*6+j,transforms.matrix);grove.setColorAt(i*6+j,greens[(i+j)%greens.length]!)
+    }
+  }
+  district.add(bark,grove)
+  studioPalms(district,palms)
   scene.add(district)
 }

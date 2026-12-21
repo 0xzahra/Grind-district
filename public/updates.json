@@ -1506,6 +1506,12 @@
       "title": "Studio Preview: furnished galleries and new touch controls",
       "body": "Visit the Chain Gallery and Meme Gallery for the new lounges and reception hosts. On phones, the emerald dock is easier to read and the gold joystick follows your chosen Light or Dark theme.",
       "push": false
+    },
+    {
+      "id": "u1221-studio-city-panel-polish",
+      "title": "Studio Preview: more room to explore",
+      "body": "The city opens on the new Campus view. On phones, tap a resident to chat, or open the compact Wallet and Needs row in Menu. The Meme Gallery and Trading interiors stay bright in dark mode.",
+      "push": false
     }
   ]
 }

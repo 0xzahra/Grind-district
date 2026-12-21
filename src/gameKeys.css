@@ -102,4 +102,35 @@
     translate:0 calc(-50% + var(--gd-key-travel))!important;
     box-shadow:var(--gd-sink)!important;
   }
+
+  /* Studio controls share the same surfaces; brand green marks state, not every face. */
+  body.studio-hud-mounted {
+    --studio-menu-key:linear-gradient(170deg,#2a5648,#12382d 52%,#0a2c21);
+    --studio-menu-ink:#f8f4e8;
+    --studio-menu-rim:#d4b4758a;
+    --city-key-face:var(--studio-menu-key);
+  }
+  html[data-ui='light'] body.studio-hud-mounted {
+    --studio-menu-key:linear-gradient(170deg,#fffdf6,#f8f4e8 52%,#e9dfc4);
+    --studio-menu-ink:#0a2c21;
+    --studio-menu-rim:#846b4069;
+  }
+  html body.studio-hud-mounted #nav.cc .cc-grid :is(.cc-item,.cc-btn,#cc-status,#cc-needs,#cc-playground):enabled {
+    background:var(--studio-menu-key)!important;
+    border-color:var(--studio-menu-rim)!important;
+    color:var(--studio-menu-ink)!important;
+    --gd-lip:#08231a;
+  }
+  html[data-ui='light'] body.studio-hud-mounted #nav.cc .cc-grid :is(.cc-item,.cc-btn,#cc-status,#cc-needs,#cc-playground):enabled {
+    --gd-lip:#a59470;
+  }
+  html body.studio-hud-mounted #nav.cc .cc-grid #cc-playground :is(.cc-label,.cc-practice-copy small,.cc-circle,svg,path) {
+    color:var(--studio-menu-ink)!important;
+  }
+  html body.studio-hud-mounted #nav.cc .cc-grid #cc-playground .cc-circle :is(svg,path) {
+    stroke:currentColor!important;
+  }
+  html body.studio-hud-mounted #nav.cc .cc-grid :is(.cc-item,.cc-btn,#cc-status,#cc-needs,#cc-playground):focus-visible {
+    outline:2px solid #00e676!important;
+  }
 }

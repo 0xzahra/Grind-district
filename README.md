@@ -10,6 +10,10 @@
 
 The welcome image is the same Campus cast photo shown in the game. [See the current mobile welcome](public/demo/replay-enter.webp) and [the controls in the 3D plaza](public/demo/replay-walk.webp).
 
+### Studio Preview (test branch)
+
+Studio Preview keeps the playable 3D city. Use **Try your first lesson** to begin as a guest or **More → Watch city intro** to replay the short Campus arrival. In the city menu, **Wallet** and **Needs** sit side by side. Tap a resident to start a conversation on a phone. The live links and screenshots below still describe production.
+
 ## What you can try
 
 | Start here | What you do in the game |

@@ -181,8 +181,8 @@ export function startPreview(canvas: HTMLCanvasElement, studioTitle = false): ()
   // A shallow golden-hour orbit of Campus, framed from the actual boulevard.
   const frameStudio = (seconds: number) => {
     const angle = -.24 - .10 * Math.cos(seconds * .085)
-    camera.position.set(Math.sin(angle) * 52, 22, -46 + Math.cos(angle) * 51)
-    look.set(-5.85, 13.2, -49)
+    camera.position.set(Math.sin(angle) * 54, 19.5, -46 + Math.cos(angle) * 54)
+    look.set(-4.9, 12.4, -49)
     camera.lookAt(look)
   }
   let film: { began: number; overlay: ReturnType<typeof arrivalOverlay> } | undefined

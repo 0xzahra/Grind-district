@@ -81,11 +81,15 @@ export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () =>
     refresher.onclick = () => onCourse('chainBlocks')
     root.append(h('p', 'lx-sub', 'Browse Campus · Pick any lesson. Checks still count toward your CV.'), refresher)
   }
+  let studioPathSwitch: HTMLButtonElement | undefined
   if (mode && refresh) {
     const switchPath = h('button', 'ghost', mode === 'browse' ? 'Switch to guided path' : 'Browse all lessons')
     switchPath.type = 'button'
     switchPath.onclick = () => { chooseStudioLearningPath(mode === 'browse' ? 'guided' : 'browse'); refresh() }
-    root.append(switchPath)
+    if (__STUDIO_TITLE__) {
+      switchPath.classList.add('studio-path-switch')
+      studioPathSwitch = switchPath
+    } else root.append(switchPath)
   }
   const nextCourse = nextId ? COURSES.find((c) => c.id === nextId) : undefined
   if (nextCourse) {
@@ -145,6 +149,7 @@ export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () =>
   const path = h('div', 'lx-path-heading')
   path.append(h('h3', '', 'Your path'), h('span', '', done + ' / ' + onPath.length + ' passed'))
   root.append(path)
+  if (studioPathSwitch) root.append(studioPathSwitch)
   const earned = badges()
   if (earned.length) root.append(h('p', 'lx-sub', 'Badges: ' + earned.join(', ')))
   for (const w of campusTopics) {

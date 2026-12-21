@@ -92,7 +92,11 @@ export function openResidentProfile(r: ResidentInfo, o: { shot: string | null; f
   // Said up front, not in small print: this is one of the city's characters, not a person playing.
   const badge = el('div', '', 'rp-resident')
   badge.append(el('b', '🏙️ City character, not a real player'), el('span', 'Residents live in the city to chat, mentor and show you around. Real players have a gold ring at their feet and a @username.'))
-  card.append(badge)
+  if (__STUDIO_TITLE__) {
+    const note = el('details', '', 'rp-identity')
+    note.append(el('summary', 'About city characters'), badge)
+    card.append(note)
+  } else card.append(badge)
   const top = el('div', '', 'rp-top')
   if (o.shot) { const img = el('img', '', 'rp-shot'); img.src = o.shot; img.alt = `${r.name}, full body`; top.append(img) }
   const facts = el('div', '', 'rp-facts')

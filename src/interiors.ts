@@ -44,7 +44,7 @@ const SIZE: Record<RoomId, { w: number; d: number }> = { house: { w: 20, d: 15 }
 const HALL = new Set<RoomId>(['campus', 'conference', 'market', 'bank', 'barakah', 'wellness'])
 // Charcoal desks and walls need a broad work light, not more post-processing or another light.
 const ROOM_TINT = { lamp: 0xffd29a, sky: 0xfff3e2, bounce: 0x5a4636 }
-const TRADING_LIGHT = { lamp: 0xfff1e2, sky: 0xf2f7ff, bounce: 0xa6adb5, env: 0.3, key: 16, fill: 1.1 }
+const TRADING_LIGHT = __STUDIO_TITLE__ ? { lamp: 0xffebcd, sky: 0xfff7e8, bounce: 0xccc1a6, env: 0.32, key: 16, fill: 1.38 } : { lamp: 0xfff1e2, sky: 0xf2f7ff, bounce: 0xa6adb5, env: 0.3, key: 16, fill: 1.1 }
 /** How many people fill a hall: fewer on Low and in Light performance, a full house on High. */
 const crowdCap = () => { const g = getSave().graphics; return liteOn() || g === 'low' ? 36 : g === 'medium' ? 80 : 160 }
 // Street side: building centre and door hotspot id.
@@ -230,7 +230,7 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
     // room's colour; polished floors mirror the room on High. Walls are plain paint over trowelled plaster.
     const FLOOR: Record<RoomId, [FloorKind, number, number]> = {
       house: ['wood', 0xe9d6bf, 0.17], campus: ['wood', 0xf3e6d2, 0.22], conference: ['wood', 0x9c8672, 0.26], lounge: ['wood', 0x8f7862, 0.26],
-      boutique: ['stone', 0xfff6ea, 0.3], studio: ['stone', 0xcfd0d2, 0.26], mosque: ['stone', 0xf2ead8, 0], trading: ['tile', 0x23262a, 0.34], gym: ['rubber', 0x2b2d30, 0],
+      boutique: ['stone', 0xfff6ea, 0.3], studio: ['stone', 0xcfd0d2, 0.26], mosque: ['stone', 0xf2ead8, 0], trading: __STUDIO_TITLE__ ? ['stone', 0xe2d6bb, 0.12] : ['tile', 0x23262a, 0.34], gym: ['rubber', 0x2b2d30, 0],
       mcgrind: ['tile', 0xdfe8e2, 0.22], market: ['stone', 0xd8cbb4, 0], bank: ['stone', 0xece6da, 0.3], barakah: ['wood', 0x9a7254, 0.22], wellness: ['wood', 0xd9c4a6, 0.2],
     }
     const [floorKind, floorTint, floorGloss] = FLOOR[id]
@@ -240,7 +240,7 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
     floor.rotation.x = -Math.PI / 2
     floor.castShadow = false
     if (floorGloss > 0) glossFloor(floor, floorGloss)
-    const wallMat = std(id === 'gym' ? 0xb9b4ac : id === 'house' ? 0xe9e0d0 : id === 'trading' ? 0x3b3f44 : id === 'studio' ? 0xd8d2c8 : id === 'conference' ? 0x2f3338 : id === 'boutique' ? 0xeedfd6 : id === 'mcgrind' ? 0xeef4ef : id === 'market' ? 0xd9c9ae : id === 'bank' ? 0xe8e2d6 : id === 'barakah' ? 0xeadfca : id === 'wellness' ? 0xeef0ea : 0xf1ebe2, 0.92)
+    const wallMat = std(id === 'gym' ? 0xb9b4ac : id === 'house' ? 0xe9e0d0 : id === 'trading' ? (__STUDIO_TITLE__ ? 0xefe4cc : 0x3b3f44) : id === 'studio' ? 0xd8d2c8 : id === 'conference' ? 0x2f3338 : id === 'boutique' ? 0xeedfd6 : id === 'mcgrind' ? 0xeef4ef : id === 'market' ? 0xd9c9ae : id === 'bank' ? 0xe8e2d6 : id === 'barakah' ? 0xeadfca : id === 'wellness' ? 0xeef0ea : 0xf1ebe2, 0.92)
     // Home: cutaway-height walls and no beams, so the phone's high follow camera sees over them.
     wallFinish(wallMat)
     const H = id === 'house' ? 2.6 : HALL.has(id) ? 5.2 : 3.2
@@ -251,11 +251,11 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
     const westWall = box(T, H, d, wallMat, -w / 2 - T / 2, 0)
     const trim = std(0xc9a25e, 0.45, 0.8)
     for (const z of [-d / 2 + 0.03, d / 2 - 0.03]) box(w, 0.12, 0.04, trim, 0, z, 0, false)
-    if (id !== 'house') for (let x = -w / 2 + 2; x < w / 2; x += 3) box(0.22, 0.25, d, std(0x5a4636, 0.8), x, 0, H - 0.25, false)
+    if (id !== 'house') for (let x = -w / 2 + 2; x < w / 2; x += 3) box(0.22, 0.25, d, std(__STUDIO_TITLE__ && id === 'trading' ? 0xd5c4a5 : 0x5a4636, 0.8), x, 0, H - 0.25, false)
     // A ceiling over the beams (owner's video, 3 Dec: the sky showed through the Campus hall). It faces down only,
     // so a camera that rises above the room still looks in; it casts no shadow, so the room's light is unchanged.
     if (id !== 'house') {
-      const ceil = add(new THREE.PlaneGeometry(w + T * 2, d + T * 2), std(id === 'trading' || id === 'conference' ? 0x2a2d31 : 0xf3eee6, 0.9), 0, H, 0)
+      const ceil = add(new THREE.PlaneGeometry(w + T * 2, d + T * 2), std((id === 'trading' && !__STUDIO_TITLE__) || id === 'conference' ? 0x2a2d31 : 0xf3eee6, 0.9), 0, H, 0)
       ceil.rotation.x = Math.PI / 2
       ceil.castShadow = false
     }
@@ -752,7 +752,15 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
       const screenOf = (wpx: number, hpx: number, draw: (g: CanvasRenderingContext2D) => void) => { const t = canvasTex(wpx, hpx, draw); t.anisotropy = 4; walls.push({ t, draw }); return new THREE.MeshBasicMaterial({ map: t }) }
       repaintWalls = () => { for (const s of walls) { const g = (s.t.image as HTMLCanvasElement).getContext('2d'); if (g) { s.draw(g); s.t.needsUpdate = true } } }
       const blackMat = std(0x15171a, 0.4, 0.4)
-      const deskMat = std(0x2c3037, 0.42, 0.15)
+      const deskMat = std(__STUDIO_TITLE__ ? 0x987b52 : 0x2c3037, 0.42, 0.15)
+      if (__STUDIO_TITLE__) {
+        const diffuser = new THREE.MeshBasicMaterial({ color: 0xffedcc })
+        const rim = std(0xc9a96a, .43, .28)
+        for (const x of [-4, 4]) for (const z of [-4.1, 0, 4.1]) {
+          box(2.64, .045, .62, rim, x, z, H - .10, false).castShadow = false
+          box(2.49, .018, .49, diffuser, x, z, H - .114, false).castShadow = false
+        }
+      }
       const steelMat = std(0x9aa1a9, 0.3, 0.8)
       // --- North wall: BTC chart, market map, ETH chart, under a moving ticker tape. ---
       const NZ = -d / 2 + 0.05

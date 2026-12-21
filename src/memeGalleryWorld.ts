@@ -18,7 +18,7 @@ const exhibits = [
 export function buildMemeGallery(scene: THREE.Scene, obstacles: Obstacle[], playable = false) {
   const hall = new THREE.Group(); hall.name = 'Meme Gallery'; scene.add(hall)
   const frame = new THREE.MeshStandardMaterial({color:0x183e34, roughness:.62})
-  const floor = new THREE.MeshStandardMaterial({color:0xe5d8b6, roughness:.85})
+  const floor = new THREE.MeshStandardMaterial({color:__STUDIO_TITLE__ ? 0xece1c8 : 0xe5d8b6, roughness:.85, emissive:__STUDIO_TITLE__ ? 0x786141 : 0, emissiveIntensity:.14})
   const glass = new THREE.MeshBasicMaterial({color:__STUDIO_TITLE__ ? STUDIO_GLASS : 0x8cddc9, opacity:__STUDIO_TITLE__ ? .25 : .16, transparent:true, depthWrite:false})
   const lighting = new THREE.MeshBasicMaterial({color:__STUDIO_TITLE__ ? 0xffe4a9 : 0xc5ffe1})
   function box(x:number,y:number,z:number,w:number,h:number,d:number,m:THREE.Material) {
@@ -39,6 +39,16 @@ export function buildMemeGallery(scene: THREE.Scene, obstacles: Obstacle[], play
   const brass = new THREE.MeshStandardMaterial({color: STUDIO_BRASS, roughness: .46, metalness: .36, emissive: 0x31240f, emissiveIntensity: .26})
   if (__STUDIO_TITLE__) {
     box(48,4.61,0,12.6,.24,16.54,limestone)
+    // A softly lit interior soffit; no extra scene lights or mobile shadow passes.
+    const plaster = new THREE.MeshStandardMaterial({ color:0xf8f4e8, roughness:.92, emissive:0xb8a789, emissiveIntensity:.31 })
+    box(48,4.30,0,11.76,.12,15.72,plaster)
+    for (const x of [44.35,51.65]) for (const z of [-5,0,5]) {
+      box(x,4.22,z,2.1,.055,.43,brass)
+      box(x,4.18,z,1.96,.035,.31,lighting)
+    }
+    for (const z of [-4.65,0,4.65]) {
+      box(53.97,2.1,z,.07,3.62,3.15,plaster)
+    }
     for (const x of [41.79,54.21]) {
       box(x,4.43,0,.046,.05,16.38,brass)
       for (const z of [-7.86,-4.65,4.65,7.86]) box(x,2.25,z,.42,4.49,.42,limestone)

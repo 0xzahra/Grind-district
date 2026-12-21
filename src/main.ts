@@ -3651,7 +3651,7 @@ const apiAgents = createRemoteAgents(scene)
       greetCool = Math.max(0, greetCool - dt)
       if (near && greetCool === 0) { greetAway = 0; greetShown += dt; if (greetShown > 4) { greetShown = 0; greetCool = 20 } }
       else if (!near) { greetAway += dt; if (greetAway > 0.4) greetShown = 0 }
-      greetBtn.hidden = !(greetShown > 0 && greetCool === 0) || ui.isOpen()
+      greetBtn.hidden = __STUDIO_TITLE__ || !(greetShown > 0 && greetCool === 0) || ui.isOpen()
 
     }
     agentBot.tick(dt, avatar.object.position)
@@ -3882,7 +3882,7 @@ const apiAgents = createRemoteAgents(scene)
           const named = peer.username && peer.username !== 'guest'
           passCard.update({ key: `p:${peer.id}`, kind: 'player', name: peer.name || (named ? `@${peer.username}` : 'Guest'), sub: named ? `@${peer.username}` : 'Playing as a guest', extra: named ? import('./humanCheck.ts').then((h) => h.isHuman(peer.username)).then((ok) => (ok ? '✓ Verified human' : null)).catch(() => null) : undefined, line: 'In the city now · say hi', hue: 42, open: () => void openPeer(peer) })
         } else {
-          const npc = document.body.matches('.touch.first-entry') ? null : crowd.nearInfo(pos.x, pos.z, 2.4)
+          const npc = __STUDIO_TITLE__ || document.body.matches('.touch.first-entry') ? null : crowd.nearInfo(pos.x, pos.z, 2.4)
           if (npc) passCard.update({
             key: `n:${npc.name}`, kind: 'npc', name: npc.name, sub: npc.trait, line: npc.doing, hue: (npc.seed * 47) % 360,
             open: () => openResident(npc),
