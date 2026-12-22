@@ -8,6 +8,8 @@
     html body #nav.cc .studio-phone-menu button[data-spm][aria-pressed=true] { color:var(--spm-active)!important }
     html body #nav.cc .studio-phone-menu .spm-campus strong { color:var(--spm-hero-ink)!important }
     html body #nav.cc .studio-phone-menu .spm-campus small { color:var(--spm-hero-copy)!important }
+    html body #nav.cc .studio-phone-menu .spm-campus .spm-medallion svg { color:#f4e2bd!important;stroke:#f4e2bd!important;fill:none!important;opacity:1!important;stroke-width:1.85 }
+    html body #nav.cc .studio-phone-menu .spm-campus .spm-play svg { color:#a5e8c4!important;stroke:#a5e8c4!important;fill:#a5e8c4!important }
     html body #nav.cc[data-studio-tools] { padding-top:max(68px, calc(env(safe-area-inset-top) + 58px)) !important }
     html body #nav.cc[data-studio-tools] .studio-phone-menu > :is(.cc-grid,.cc-grid.few) {
       width:100%!important; margin:0; padding:8px 0 0!important;
@@ -117,6 +119,7 @@
     display:grid; place-items:center; width:42px; height:42px; border:1px solid #d4b475a3; border-radius:13px;
   }
   .studio-phone-menu .spm-campus svg { color:var(--spm-hero-ink) }
+  .spm-medallion { background:#0e3025;box-shadow:inset 0 1px 2px #ffffff24 }
   .spm-campus .spm-play { border-radius:50%; background:#0e3025 }
   .studio-phone-menu .spm-campus .spm-play svg { fill:var(--spm-hero-mark); stroke:var(--spm-hero-mark) }
   .spm-tiles,.spm-strip { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px }

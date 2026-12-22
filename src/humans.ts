@@ -3,6 +3,7 @@
 // phones) on a 23-bone rig, and everyone shares the motion-capture clips for their sex (idle, walk, jog, run,
 // talk) by bone name. Outfit colours still apply: a baked region mask (skin / hair / top / bottom / shoes)
 // shifts each region of the texture to the look's colour while keeping the fabric folds and the face.
+import { studioSpeechMotion } from './studioSpeechMotion.ts'
 import * as THREE from 'three'
 import { footLead, studioStride } from './studioMotion.ts'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
@@ -848,6 +849,7 @@ export function upgradeToHuman(avatar: ShrimpAvatar, model: HumanModel, opts: { 
       let layered=false
       const w = [1, 0, 0, 0, 0]
       let danceT = 0, rig: Limbs | null = null
+      const speechShape = __STUDIO_TITLE__ ? studioSpeechMotion() : null
       const pace = { walk: t.speed.Walk || 1.1, jog: t.speed.Jog || 2.8, run: t.speed.Run || 5.6 }
       // Where each foot and toe sits in the figure's own standing (bind) pose, in the figure's units.
       const plant = (() => {
@@ -869,19 +871,22 @@ export function upgradeToHuman(avatar: ShrimpAvatar, model: HumanModel, opts: { 
         const now = performance.now()
         const speaking = !moving && (!!root.userData.chat || (root.userData.talkUntil ?? 0) > now || (__STUDIO_TITLE__&&root.userData.speechActive))
         const chat = speaking && !!talk
+        const open=__STUDIO_TITLE__&&root.userData.speechExpected
+          ? (root.userData.speechActive?(root.userData.speechMouth?.()??mouthOpen(now/1000+(root.id%7))):0)
+          : mouthOpen(now/1000+(root.id%7))
+        const motionSpeaking=speaking&&(!root.userData.speechExpected||!!root.userData.speechActive)
+        const shape=speechShape?.update(dt,motionSpeaking,open)
+        const chatWeight=chat?(shape?.phrase??1):0
         if (mouth) {
           const near = speaking && mixerLod(root) === 0
-          const open=__STUDIO_TITLE__&&root.userData.speechExpected
-            ? (root.userData.speechActive?(root.userData.speechMouth?.()??mouthOpen(now/1000+(root.id%7))):0)
-            : mouthOpen(now/1000+(root.id%7))
-          mouth.visible = near&&(!__STUDIO_TITLE__||open>.035)
-          if(near)mouth.scale.y=.12+.62*open
+          mouth.visible=near&&(shape?.visible??true)&&(!__STUDIO_TITLE__||open>.035)
+          if(near){ if(shape){mouth.scale.x=shape.width;mouth.scale.y=shape.height} else mouth.scale.y=.12+.62*open }
         }
         const body = stride?.update(dt,speed,moving,turnIntent,!!root.userData.walkOnly,pace,durations[0]!,durations[1]!,durations[2]!)
         turnIntent=0
         const k = 1 - Math.exp(-9 * dt)
         for (let i = 0; i < 5; i++) {
-          const goal = body ? (i === 0 ? (chat ? 0 : body.idle) : i === 1 ? body.walk : i === 2 ? body.jog : i === 3 ? body.run : (chat ? body.idle : 0)) : i === 0 ? (gait === 0 && !chat ? 1 : 0) : i === 4 ? (gait === 0 && chat ? 1 : 0) : gait === i ? 1 : 0
+          const goal = body ? (i === 0 ? (body.idle * (1-chatWeight)) : i === 1 ? body.walk : i === 2 ? body.jog : i === 3 ? body.run : (body.idle * chatWeight)) : i === 0 ? (gait === 0 && !chat ? 1 : 0) : i === 4 ? (gait === 0 && chat ? 1 : 0) : gait === i ? 1 : 0
           w[i]! += (goal - w[i]!) * k
           all[i]?.setEffectiveWeight(w[i]!)
         }

@@ -4,8 +4,10 @@ import {posedHuman,setMixerViewer} from '../../src/humans.ts'
 import {ZAHRA_CAST} from '../../src/livePortraits.ts'
 import {loadSave} from '../../src/state.ts'
 import {initStudioGuestWardrobe,piece,wear,worn} from '../../src/wardrobe.ts'
+import {talkGestures} from '../../src/gestures.ts'
 import {applyResidentVoice} from '../../src/residentVoice.ts'
 import {speakNpc,stopNpcSpeech} from '../../src/speech.ts'
+import {chooseAge,setUiLight} from '../../src/playControls.ts'
 import {mountStudioPhoneMenu} from '../../src/studioPhoneMenu.ts'
 import actualMarkup from '../../index.html?raw'
 import '../../src/style.css'
@@ -25,6 +27,7 @@ const menuTest=()=>{
  const mobile=innerWidth<800
  if(mobile){
   assert(getComputedStyle(nav.querySelector('.studio-phone-menu')).display!=='none','menu hidden')
+  setUiLight(true);const mark=nav.querySelector('.spm-medallion svg');assert(getComputedStyle(mark).stroke==='rgb(244, 226, 189)','Campus icon light contrast incorrect');setUiLight(false);assert(getComputedStyle(mark).stroke==='rgb(244, 226, 189)','Campus icon dark contrast incorrect');open(true)
   key('light').click();assert(key('light').title==='Switch to dark mode'&&key('light').textContent==='Dark','moon action wrong')
   key('light').click();assert(key('light').title==='Switch to light mode'&&key('light').textContent==='Light','sun action wrong')
   key('tools').click();assert(key('tools').getAttribute('aria-expanded')==='true'&&nav.querySelector('.cc-grid').parentNode.classList.contains('studio-phone-menu'),'tools inaccessible')
@@ -33,6 +36,20 @@ const menuTest=()=>{
   assert(document.documentElement.scrollWidth===innerWidth,'menu overflow')
  }else assert(nav.querySelector('.cc-grid').parentNode===nav&&getComputedStyle(nav.querySelector('.studio-phone-menu')).display==='none','desktop menu changed')
  return {width:innerWidth,mobile}
+}
+async function ageTest(){
+ const result=[]
+ for(const light of [true,false]) {
+  setUiLight(light);const choice=chooseAge(true),d=document.querySelector('#age-choice');assert(d?.open,'age dialog missing')
+  const buttons=[...d.querySelectorAll('button')];assert(buttons.length===4,'age path count changed')
+  const colors=buttons.slice(0,3).map(b=>getComputedStyle(b));assert(colors.every(c=>c.backgroundImage.includes('linear-gradient')&&c.borderRadius==='13px'),'age Studio buttons not rendered')
+  assert(buttons.every(b=>b.getBoundingClientRect().height>=44),'small age touch target')
+  assert(d.getBoundingClientRect().width<=innerWidth&&d.getBoundingClientRect().height<=innerHeight,'age dialog overflow')
+  if(light){assert(colors.every(c=>c.color==='rgb(248, 244, 232)'),'age text contrast');assert(colors.every(c=>c.borderTopColor==='rgb(201, 169, 106)'),'age champagne edges missing')}
+  buttons[3].click();assert(await choice===false,'back entered city');result.push({light})
+ }
+ setUiLight(true);const adult=chooseAge(true);document.querySelector('#age-choice button:nth-of-type(3)').click();assert(await adult===true,'adult path lost')
+ return result
 }
 const checkWardrobe=()=>{
  assert(initStudioGuestWardrobe('player')&&worn().look==='studio-boulevard-gent','new guest brand look missing')
@@ -94,6 +111,25 @@ async function voiceTest(){
  assert(!foot.quaternion.equals(before)&&Number.isFinite(foot.quaternion.w),'actual walking bones did not move')
  return 'real avatar speaking, pause, cancel and mocap step'
 }
+function mentorMotionTest(){
+ const mentor=figures.mentor;mentor.visible=true
+ const g=talkGestures(mentor,'qa-mentor');g.tick(1/60)
+ const arm=mentor.getObjectByName('Bip01_R_UpperArm');assert(arm,'mentor upper arm missing')
+ const rest=arm.quaternion.clone();let energy=0.85
+ let mouth;mentor.traverse(o=>{if(o.isMesh&&o.geometry?.type==='CircleGeometry'&&o.userData.ghost)mouth=o})
+ assert(mouth,'mentor actual mouth not attached')
+ window.dispatchEvent(new CustomEvent('gd:voice',{detail:{who:'qa-mentor',on:true,mouth:()=>energy}}))
+ for(let i=0;i<45;i++)g.tick(1/60)
+ assert(mouth.visible&&mouth.scale.y>.35&&arm.quaternion.angleTo(rest)>.04,'mentor active phrase did not move actual rig')
+ energy=0;for(let i=0;i<120;i++)g.tick(1/60)
+ assert(!mouth.visible&&arm.quaternion.angleTo(rest)<.04,'mentor paused phrase did not relax')
+ energy=.9;for(let i=0;i<25;i++)g.tick(1/60)
+ assert(mouth.visible&&arm.quaternion.angleTo(rest)>.04,'mentor did not resume actual gesture')
+ window.dispatchEvent(new CustomEvent('gd:voice',{detail:{who:'qa-mentor',on:false}}))
+ for(let i=0;i<100;i++)g.tick(1/60)
+ assert(!mouth.visible&&arm.quaternion.angleTo(rest)<.005,'mentor did not return to rest')
+ mentor.visible=false;return 'actual mentor mesh and arm pause/resume/rest'
+}
 function shot(which,back=false){
  for(const [id,x] of Object.entries(figures)){const o=x.object??x;o.visible=id===which}
  const target=figures[which];if(target.face)target.face(0,1,1,true)
@@ -102,5 +138,5 @@ function shot(which,back=false){
  r.render(scene,cam)
  return r.domElement.toDataURL('image/webp',.86).split(',')[1]
 }
-globalThis.characterQA={menuTest,setup,voiceTest,shot}
+globalThis.characterQA={menuTest,ageTest,setup,voiceTest,mentorMotionTest,shot}
 globalThis.ready=true

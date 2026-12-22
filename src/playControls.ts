@@ -74,10 +74,11 @@ async function openPath(key: string | null, saved: Path | null): Promise<boolean
     note.id = 'age-note'
     card.setAttribute('aria-describedby', note.id)
     note.textContent = key ? 'We’ll remember this path for your account on this device. Change it under More.' : 'Choose a path for this visit. No birthday needed.'
-    const action = (label: string, run: () => void) => {
+    const action = (label: string, run: () => void, back = false) => {
       const b = document.createElement('button')
       b.type = 'button'
       b.textContent = label
+      if (__STUDIO_TITLE__) b.classList.add(back?'studio-age-back':'studio-age-path')
       b.onclick = run
       card.append(b)
     }
@@ -99,7 +100,7 @@ async function openPath(key: string | null, saved: Path | null): Promise<boolean
       }
       card.close()
     })
-    action('Back', () => card.close())
+    action('Back', () => card.close(), true)
     card.onclose = () => { card.remove(); resolve(enter && key === pathKey()) }
     document.body.append(card)
     card.showModal()

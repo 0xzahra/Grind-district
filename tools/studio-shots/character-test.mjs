@@ -19,11 +19,13 @@ try {
   })
   await p.goto(base+'/tools/studio-shots/character-test.html',{timeout:60000});await p.waitForFunction(()=>globalThis.ready,undefined,{timeout:60000})
   console.log('PASS menu',await p.evaluate(()=>characterQA.menuTest()))
+  console.log('PASS age dialog',await p.evaluate(()=>characterQA.ageTest()))
   if(w===390){
-   mkdirSync('../studio-shots',{recursive:true});await p.screenshot({path:'../studio-shots/menu-studio-390.png'})
+   mkdirSync('../studio-shots',{recursive:true});if(!process.env.NO_SHOTS)await p.screenshot({path:'../studio-shots/menu-studio-390.png',timeout:90000})
    assert(await p.evaluate(()=>characterQA.setup()))
    console.log('PASS',await p.evaluate(()=>characterQA.voiceTest()))
-   for(const [id,back] of [['male',false],['male',true],['female',false],['mentor',false]]){
+   console.log('PASS',await p.evaluate(()=>characterQA.mentorMotionTest()))
+   if(!process.env.NO_SHOTS)for(const [id,back] of [['male',false],['male',true],['female',false],['mentor',false]]){
     const b=await p.evaluate(([id,back])=>characterQA.shot(id,back),[id,back])
     writeFileSync('../studio-shots/character-'+id+(back?'-back':'')+'.webp',Buffer.from(b,'base64'));console.log('Captured',id,back)
    }

@@ -8,6 +8,7 @@
 // (NVIDIA Audio2Face-3D, which drives a face from the audio itself, runs on a GPU server; this is the in-browser part.)
 import * as THREE from 'three'
 import { aim, fitMouth, mouthOpen } from './humans.ts'
+import { studioSpeechMotion } from './studioSpeechMotion.ts'
 
 export type Gesture = 'wave' | 'nod' | 'point'
 export type Gesturer = { tick: (dt: number) => void; play: (g: Gesture) => void; setTalking: (on: boolean) => void }
@@ -21,6 +22,8 @@ export function talkGestures(figure: THREE.Object3D, who: string): Gesturer {
   let talking = false, talk = 0, t = 0, nodT = -1, waveT = -1, pointT = -1, rested = true
   let talkUntil = 0, held = false
   let audioMouth:(()=>number|null)|undefined
+  const speechShape = __STUDIO_TITLE__ ? studioSpeechMotion() : null
+  const phase = (figure.id * .61803398875 % 1) * Math.PI * 2
   // A mouth: the figures have no jaw bone, so a small dark mouth sits on the face (from the eye line every packed
   // figure carries) and opens and closes with the rhythm of speech. Hidden when quiet: the painted lips show.
   let mouth: THREE.Mesh | null = null
@@ -77,11 +80,13 @@ export function talkGestures(figure: THREE.Object3D, who: string): Gesturer {
       t += dt
       const speaking = talking || held || performance.now() < talkUntil
       talk += ((speaking ? 1 : 0) - talk) * Math.min(1, dt * 4)
+      const open = speaking ? (audioMouth?.() ?? mouthOpen(t)) : 0
+      const shape=speechShape?.update(dt,speaking,open)
+      const emphasis=shape?talk*shape.phrase:talk
       if (mouth) {
-        // Syllables (fast) inside phrases (slow), so it reads as speech rather than a flapping lid.
-        const open = speaking ? (audioMouth?.() ?? mouthOpen(t)) : 0
-        mouth.visible = talk > 0.05 && (!__STUDIO_TITLE__ || open > .035)
-        mouth.scale.y = 0.12 + 0.62 * open * talk
+        mouth.visible = talk > 0.05 && (shape?.visible ?? true) && (!__STUDIO_TITLE__ || open>.035)
+        if(shape) {mouth.scale.x=shape.width;mouth.scale.y=shape.height}
+        else mouth.scale.y = 0.12 + 0.62 * open * talk
       }
       const busy = talk > 0.01 || nodT >= 0 || waveT >= 0 || pointT >= 0
       if (!busy) {
@@ -92,8 +97,8 @@ export function talkGestures(figure: THREE.Object3D, who: string): Gesturer {
       figure.getWorldQuaternion(qFig)
       right.set(1, 0, 0).applyQuaternion(qFig); fwd.set(0, 0, 1).applyQuaternion(qFig)
       // Head: two layered nods with the rhythm of speech (syllable-ish and phrase-ish) and a slow look aside.
-      let pitch = talk * (0.06 * Math.sin(t * 5.3) + 0.05 * Math.max(0, Math.sin(t * 1.7)))
-      const yaw = talk * 0.09 * Math.sin(t * 0.9)
+      let pitch = emphasis * (0.06 * Math.sin(t * 5.3) + 0.05 * Math.max(0, Math.sin(t * 1.7 + (__STUDIO_TITLE__?phase:0))))
+      const yaw = emphasis * 0.09 * Math.sin(t * 0.9 + (__STUDIO_TITLE__?phase:0))
       if (nodT >= 0) { nodT += dt; pitch += 0.22 * Math.sin(Math.min(1, nodT / 0.7) * Math.PI); if (nodT > 0.7) nodT = -1 }
       turn(rig.neck, pitch * 0.4, yaw * 0.4)
       turn(rig.head, pitch * 0.6, yaw * 0.6)
@@ -112,7 +117,7 @@ export function talkGestures(figure: THREE.Object3D, who: string): Gesturer {
         dir(dF, 0.4, 0.22, 0.9) // arm out, showing the way
         if (pointT > 2) pointT = -1
       } else if (talk > 0.01) {
-        w = talk * 0.9
+        w = emphasis * 0.9
         dir(dU, 0.2, -0.85, 0.48)
         dir(dF, 0.3 + 0.12 * Math.sin(t * 2.1), 0.2 + 0.14 * Math.sin(t * 3.4 + 1), 0.93) // open hand, explaining
       }
