@@ -15,6 +15,7 @@ export function lessonActions(root: HTMLElement, clip: Clip, back: HTMLButtonEle
   toggle.classList.add('st-icon', 'st-toggle')
   transport.row.dir = 'ltr'
   controls.append(back, toggle, next)
+  if(__STUDIO_TITLE__){next.title=next.textContent||'Next';next.setAttribute('aria-label',next.title);next.classList.add('st-compact-next')}
   const tools = document.createElement('details')
   tools.className = 'st-tools'
   const title = document.createElement('summary')
@@ -22,7 +23,11 @@ export function lessonActions(root: HTMLElement, clip: Clip, back: HTMLButtonEle
   title.setAttribute('aria-label', 'Lesson tools')
   const settings = document.createElement('div')
   settings.className = 'st-play-settings'
-  settings.append(voice, transport.forward, transport.speed)
+  if(__STUDIO_TITLE__){
+    voice.classList.add('st-compact-narration')
+    controls.append(voice)
+    settings.append(transport.forward, transport.speed)
+  }else settings.append(voice, transport.forward, transport.speed)
   settings.onkeydown = e => e.stopPropagation()
   settings.onwheel = e => e.stopPropagation()
   tools.append(title, settings)

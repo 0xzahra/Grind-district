@@ -332,3 +332,4 @@ html body #menu.entry-on #entry.en-studio #play[hidden] { display: none !importa
 }
 #menu.entry-on:has(#entry.en-studio) > #menu-poster .studio-title-slide.is-current {opacity:1}
 @media(prefers-reduced-motion:reduce){#menu-poster .studio-title-slide{transition:none}}
+html[data-ui=light] body #menu #entry.en-studio .en-company {background:transparent!important;padding:0!important;box-shadow:none!important;color:#fff!important;text-shadow:0 1px 5px #06180f!important}

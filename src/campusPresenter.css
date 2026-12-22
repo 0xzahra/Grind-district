@@ -5,3 +5,11 @@
 .st-story .st-campus-presenter .st-art,.st-story .st-campus-presenter .st-canvas{display:block;width:100%;height:auto;margin:0;max-height:none;border-radius:0}
 .st-campus-presenter[hidden]{display:none}
 @media (min-width:760px){.st-story .st-campus-presenter{width:min(100%,56dvh);justify-self:center}.st-story .st-opening-slot .st-campus-presenter{width:100%}}
+
+/* True portrait presentation of dynamic Watch lessons: the shot and complete untouched 4:3 diagram stack vertically.
+   Cropping applies to the scenic host only, never the instructional figure. */
+.studio.gd-studio-starter .st-story .st-campus-presenter {aspect-ratio:9/16;grid-template-rows:1fr .778fr;width:min(100%,36dvh);margin-inline:auto;justify-self:center}
+.studio.gd-studio-starter .st-campus-presenter .st-campus-host {aspect-ratio:1;min-height:0}
+.studio.gd-studio-starter .st-campus-presenter .st-campus-host video {object-fit:cover;object-position:42% center}
+.studio.gd-studio-starter .st-story .st-campus-presenter :is(.st-art,.st-canvas) {width:100%;height:100%;object-fit:contain;min-height:0;background:#f8f4e8}
+@media(min-width:760px){.studio.gd-studio-starter .st-story .st-campus-presenter{width:min(100%,38dvh)}}

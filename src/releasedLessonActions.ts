@@ -16,6 +16,7 @@ export function lessonActions(root: HTMLElement, clip: Clip, back: HTMLButtonEle
   toggle.classList.add('st-icon', 'st-toggle')
   transport.row.dir = 'ltr'
   controls.append(back, toggle, next)
+  if(__STUDIO_TITLE__){next.title=next.textContent||'Next';next.setAttribute('aria-label',next.title);next.classList.add('st-compact-next')}
   const tools = document.createElement('details')
   tools.className = 'st-tools'
   const title = document.createElement('summary')

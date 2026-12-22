@@ -1030,7 +1030,7 @@ export function aim(bone: THREE.Object3D, child: THREE.Object3D, want: THREE.Vec
  * chest; `kneel` sits back on the heels with the hands on the thighs. `mono` paints skin and hair one colour
  * (a shop mannequin). Returns at once and fills in when the model has loaded.
  */
-export type StillPose = 'stand' | 'pray' | 'kneel' | 'cheer' | 'sit' | 'pitch' | 'clap' | 'wave' | 'phone'
+export type StillPose = 'stand' | 'pray' | 'kneel' | 'cheer' | 'sit' | 'pitch' | 'clap' | 'wave' | 'phone' | 'serve'
 export function posedHuman(model: HumanModel, o: { pose: StillPose; seatY?: number; look?: Look; height?: number; cap?: number; mono?: number; detail?: number; extras?: Extras; onReady?: () => void }): THREE.Group {
   const root = new THREE.Group()
   const look: Look | undefined = o.mono !== undefined ? { skin: o.mono, hair: o.mono, ...o.look } : o.look
@@ -1113,6 +1113,10 @@ export function posedHuman(model: HumanModel, o: { pose: StillPose; seatY?: numb
         // A friendly wave with one hand; the other arm hangs easy.
         if (s.side > 0) { aim(s.upper, s.fore, dir(s.side * 0.82, 0.38, 0.28)); aim(s.fore, s.hand, dir(s.side * 0.2, 0.96, 0.18)) }
         else { aim(s.upper, s.fore, dir(s.side * 0.14, -0.98, 0.1)); aim(s.fore, s.hand, dir(s.side * 0.06, -0.9, 0.42)) }
+      } else if (o.pose === 'serve') {
+        // A counter handoff: elbows low, forearms forward, hands meet around a takeaway bag.
+        aim(s.upper,s.fore,dir(s.side*.15,-.64,.75))
+        aim(s.fore,s.hand,dir(-s.side*.19,.10,.98))
       } else if (o.pose === 'phone') {
         // Filming on a phone: both hands up in front of the face.
         aim(s.upper, s.fore, dir(s.side * 0.22, -0.62, 0.75))

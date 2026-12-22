@@ -46,7 +46,7 @@ const hash = (i: number) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453
  * the list are filled first. `seatY` is the seat height the sitting pose is made for; `pose` 'stand' makes a
  * standing crowd instead. Figures arrive as their models load; nothing blocks.
  */
-export function hallCrowd(group: THREE.Group, spots: CrowdSpot[], cast: Cast[], o: { cap: number; seatY?: number; pose?: 'sit' | 'stand' }): void {
+export function hallCrowd(group: THREE.Group, spots: CrowdSpot[], cast: Cast[], o: { cap: number; seatY?: number; pose?: 'sit' | 'stand' | 'serve' }): void {
   const take = spots.slice(0, Math.max(0, o.cap))
   if (!take.length || !cast.length) return
   // Neighbours wear different figures: step through the cast three at a time, shifting every lap.

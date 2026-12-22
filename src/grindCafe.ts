@@ -300,7 +300,7 @@ export function mcgrindDining(many: boolean): Built {
   wall(-22.32, -47.2, 2, 0.08, glass)
   wall(studio ? -15.43 : -15.25, -47.2, studio ? 5.9 : 6.2, 0.08, glass)
   // One brand sign over the dining entrance; the service hatch gets only its wayfinding label.
-  const fascia = new THREE.Mesh(new THREE.PlaneGeometry(studio ? 5.25 : 6.4, studio ? .7 : .8), new THREE.MeshBasicMaterial({ map: tex(1024, 144, (g) => {
+  const fascia = new THREE.Mesh(new THREE.PlaneGeometry(studio ? 7.2 : 6.4, studio ? .7 : .8), new THREE.MeshBasicMaterial({ map: tex(1024, 144, (g) => {
     g.fillStyle = '#09392e'; g.fillRect(0, 0, 1024, 144)
     g.fillStyle = '#eac88a'; g.fillRect(0, 138, 1024, 6)
     if (studio) drawMcGrindMark(g, 68, 22, 100)
@@ -308,7 +308,7 @@ export function mcgrindDining(many: boolean): Built {
     g.fillStyle = '#fff4d6'; g.font = `700 ${studio ? 106 : 66}px ${FONT}`; g.textBaseline = 'middle'
     g.fillText(studio ? 'McGrind' : 'McGRIND   /   TERRACE', studio ? 214 : 166, 72, 790)
   }), toneMapped: false }))
-  fascia.position.set(-19.85, studio ? 4.03 : 4.09, studio ? -46.89 : -46.51)
+  fascia.position.set(studio ? -22.47 : -19.85, studio ? 4.03 : 4.09, studio ? -46.89 : -46.51)
   fascia.userData.ghost = true
   room.group.add(fascia)
   build(parts, room.group)
@@ -356,8 +356,20 @@ export function mcgrindWindow(cx: number, cz: number, d: number, many: boolean):
   const obstacles: Obstacle[] = []
   bays.forEach((b, i) => {
     const bw = 2.5, y0 = 0.95, bh = 1.65
-    if (!__STUDIO_TITLE__ || b.hatch) {
+    if (!__STUDIO_TITLE__) {
       put(parts, view(i), new THREE.PlaneGeometry(bw, bh), b.x, y0 + bh / 2, face + (__STUDIO_TITLE__ ? -.75 : .04))
+    } else if (b.hatch) {
+      // Real depth at the open hatch, not a painted kitchen. Continuous roof belongs to mcgrindDining.
+      box(parts, cream, 2.46,3.12,.08,b.x,0,face-2.72)
+      box(parts, green,2.4,.95,.66,b.x,0,face-1.55)
+      box(parts, wood,2.5,.06,.72,b.x,.95,face-1.55)
+      for (const x of [-.8,-.25,.35,.9]){
+        box(parts, cream,.21,.18,.22,b.x+x,1.01,face-1.4)
+        box(parts, steel,.20,.025,.21,b.x+x,1.19,face-1.4)
+      }
+      box(parts, steel,.7,.45,.5,b.x-.67,1.01,face-1.58)
+      box(parts, wood,2.29,.05,.34,b.x,2.15,face-2.47)
+      for(const x of [-.8,-.4,0,.4,.8])cyl(parts,cream,.068,.055,.17,b.x+x,2.2,face-2.42,10)
     } else {
       // Real depth behind the glass: waiting bench, side table and warm oak backdrop.
       box(parts, wood, 2.25, .12, .58, b.x, .45, face - 1.3)
@@ -389,6 +401,15 @@ export function mcgrindWindow(cx: number, cz: number, d: number, many: boolean):
       }
       box(parts, wood, bw + 0.2, 0.06, 0.62, b.x, 0.98, face + 0.62); box(parts, green, bw + 0.2, 0.98, 0.5, b.x, 0, face + 0.62)
       for (const k of [-0.7, 0.1, 0.8]) { box(parts, cream, 0.2, 0.1, 0.2, b.x + k, 1.04, face + 0.62); cyl(parts, cream, 0.05, 0.04, 0.13, b.x + k + 0.3, 1.04, face + 0.55, 10) }
+      if(__STUDIO_TITLE__){
+        const kraft=std(0xc4a77a,.85)
+        // Boxed meal on the pickup ledge, between the staff and receiving customer.
+        box(parts,kraft,.36,.30,.23,b.x-.55,1.035,face+.42)
+        box(parts,green,.29,.045,.025,b.x-.55,1.26,face+.54)
+        box(parts,kraft,.025,.10,.025,b.x-.66,1.335,face+.42)
+        box(parts,kraft,.025,.10,.025,b.x-.44,1.335,face+.42)
+        box(parts,kraft,.24,.022,.025,b.x-.55,1.435,face+.42)
+      }
       obstacles.push({ kind: 'box', x: b.x, z: face + 0.62, hx: bw / 2 + 0.1, hz: 0.3 })
     } else obstacles.push({ kind: 'box', x: b.x, z: face + 0.2, hx: bw / 2 + 0.1, hz: 0.2 })
   })
@@ -420,7 +441,7 @@ export function mcgrindWindow(cx: number, cz: number, d: number, many: boolean):
     { model: 'man2', look: { ...crew, top: 0x0f7a48, skin: 0x5a3825, hair: 0x0e0c0b } },
   ]
   // Two staff at the hatch (facing the street), and customers waiting in front of it (facing the window).
-  hallCrowd(people, [{ x: cx + 2.35, z: face + 0.22, yaw: 0 }, { x: cx + 3.45, z: face + 0.22, yaw: 0 }], staff, { cap: many ? 2 : 1, pose: 'stand' })
+  hallCrowd(people, [{ x: cx + 2.35, z: face + 0.22, yaw: 0 }, { x: cx + 3.45, z: face + 0.22, yaw: 0 }], staff, { cap: many ? 2 : 1, pose: __STUDIO_TITLE__?'serve':'stand' })
   hallCrowd(people, [{ x: cx + 1.9, z: face + 1.7, yaw: Math.PI }, { x: cx + 3.9, z: face + 1.5, yaw: Math.PI }, { x: cx - 2.4, z: face + 1.2, yaw: Math.PI }], [...STUDENTS.slice(0, 4)], { cap: many ? 3 : 2, pose: 'stand' })
   return { group, obstacles, people }
 }
