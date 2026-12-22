@@ -7,6 +7,7 @@ const modes={
  cafe:[['mcgrind-hatch-staff',[-24.1,2.15,-43.5],[-25.7,1.55,-48.2],[-25.1,2.15,-43],[-25.7,1.55,-48.2]]],
  metro:[['metro-station-alt',[8,6,-80],[-8,6.2,-69],[10,6,-83],[-8,6.2,-69]]],
  world:[
+ ['mcgrind-outlook',[-20.5,1.90,-44.5],[-20.5,1.60,-25],[-20.5,1.90,-44.5],[-20.5,1.60,-25]],
  ['campus',[10,7.5,-15],[0,4.8,-48],[9,8,-12],[0,4.8,-48]],
  ['mcgrind-facade',[-21,3.9,-38],[-24,2.3,-51],[-23,4,-35],[-24,2.0,-51]],
  ['mcgrind-hatch',[-24,2.2,-41],[-27.1,1.65,-48],[-24,2.1,-41],[-27.1,1.65,-48]],
@@ -16,6 +17,7 @@ const modes={
  rooms:[
  ['campus-interior',[457,2.5,69],[463,1.6,52],[457,2.4,72],[462,1.7,54]],
  ['mcgrind-dining',[514,2.4,65],[524,1.65,56],[512,2.4,66],[523,1.65,57]],
+ ['mcgrind-window-interior',[526,2.4,61],[510,1.7,60],[522,2.2,63],[510,1.8,60]],
  ],
  park:[
  ['park-rides',[-123,5.2,133],[-147,10,151],[-126,6.3,127],[-143,11,151]],
@@ -28,7 +30,8 @@ try{
  await p.goto(base+'/tools/studio-shots/hd.html?mode='+mode,{timeout:120000});await p.waitForFunction('window.hdReady',{timeout:120000})
  console.log('READY',mode);await p.waitForTimeout(1800)
  for(const [key,a,b,c,d] of modes[mode]){if(process.env.KEYS&&!process.env.KEYS.split(',').includes(key))continue;
-  for(const [suffix,pos,target,w,h] of [['l',a,b,1920,1080],['p',c,d,1080,1920]]){
+  for(const [suffix,pos,target,w,h] of (key==='mcgrind-outlook'?[['wide',a,b,1920,480]]:[['l',a,b,1920,1080],['p',c,d,1080,1920]])){
+   if(key==='mcgrind-window-interior'){await p.evaluate(args=>window.captureHD(...args),[key,pos,target,480,270]);await p.waitForTimeout(1000)}
    const data=await p.evaluate(args=>window.captureHD(...args),[key,pos,target,w,h])
    writeFileSync(out+'/'+key+'-'+suffix+'.webp',Buffer.from(data,'base64'));console.log('Captured',key,suffix,w,h)
   }

@@ -308,6 +308,8 @@ export function createArchitecture(o: {
   stoneDark: THREE.MeshStandardMaterial
   leaf: THREE.Material
   boxUV: (g: THREE.BufferGeometry, scale: number) => void
+  /** Scene capture may compare the original global batch with regional batching. */
+  chunkSize?: number
 }) {
   const tex = (c: HTMLCanvasElement, srgb: boolean, repeat = true) => {
     const t = new THREE.CanvasTexture(c)
@@ -402,11 +404,17 @@ export function createArchitecture(o: {
   nightMats.push({ m: ledWarm, day: 0.12, night: 2.2 }, { m: ledMint, day: 0.12, night: 2.0 })
   const signs: THREE.MeshStandardMaterial[] = []
 
-  const bag = new Map<THREE.Material, THREE.BufferGeometry[]>()
+  const bag = new Map<THREE.Material, Map<string, THREE.BufferGeometry[]>>()
+  const chunkSize = o.chunkSize ?? 0
+  let activeChunk = ''
   const push = (m: THREE.Material, g: THREE.BufferGeometry) => {
-    const list = bag.get(m) ?? []
+    // Region batches let Three.js drop the architecture on streets outside the
+    // camera's frustum. Transparent glass retains its previous global sorting.
+    const key = chunkSize > 0 && !m.transparent ? activeChunk : ''
+    const chunks = bag.get(m) ?? new Map<string, THREE.BufferGeometry[]>()
+    const list = chunks.get(key) ?? []
     list.push(g.index ? g.toNonIndexed() : g)
-    bag.set(m, list)
+    chunks.set(key,list);bag.set(m,chunks)
   }
   const stoneBox = (w: number, h: number, d: number, x: number, y: number, z: number, m: THREE.Material = o.stone) => {
     const g = new THREE.BoxGeometry(w, h, d).translate(x, y + h / 2, z)
@@ -626,6 +634,7 @@ export function createArchitecture(o: {
     const style = spec.style ?? 'civic'
     const r = rng((spec.seed ?? 1) * 97 + 13)
     const { x, z, w, d } = spec
+    activeChunk = chunkSize > 0 ? Math.floor(x/chunkSize)+':'+Math.floor(z/chunkSize) : ''
     const led = spec.mint ? ledMint : ledWarm
     const extra: THREE.Object3D[] = []
     if (style === 'house') {
@@ -768,7 +777,7 @@ export function createArchitecture(o: {
       for (const s of signs) s.emissiveIntensity = 0.22 + n * 0.75
     },
     flush(scene: THREE.Scene) {
-      for (const [m, list] of bag) {
+      for (const [m, chunks] of bag) for (const [key,list] of chunks) {
         const merged = mergeGeometries(list.map((g) => {
           for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k)
           if (!g.getAttribute('uv')) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.getAttribute('position').count * 2), 2))
@@ -782,6 +791,7 @@ export function createArchitecture(o: {
         mesh.receiveShadow = !lit
         if (m === clearGlass) mesh.renderOrder = 2
         mesh.name = 'architecture'
+        if(key)mesh.userData.architectureRegion=key
         scene.add(mesh)
       }
       bag.clear()

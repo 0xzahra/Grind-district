@@ -292,7 +292,9 @@ export async function startCity(onReveal: () => void, onFail: (error: unknown) =
   const scene = new THREE.Scene()
   const camera = new THREE.PerspectiveCamera(52, 1, 0.1, 260)
   performance.mark('gd:mark-request')
-  const mark = await withTimeout(loadTexture('/brand/shrimp.png'), 5000, blankTexture, 'District mark')
+  // The Studio world no longer uses this legacy texture (world.ts keeps the argument for compatibility).
+  // Do not block its first frame on an unused fetch; the HUD, signs and screenshot logo still load normally.
+  const mark = __STUDIO_TITLE__ ? blankTexture() : await withTimeout(loadTexture('/brand/shrimp.png'), 5000, blankTexture, 'District mark')
   performance.mark('gd:mark-ready')
   const image = mark.image as { width?: number; height?: number }
   const aspect = image.width && image.height ? image.height / image.width : 0.86
@@ -488,9 +490,9 @@ const apiAgents = createRemoteAgents(scene)
   const studioArrival = __STUDIO_TITLE__ && firstEntry && !getSave().seenIntro && !guidedCity
     && !tryFirstLesson && !linkedLesson && !location.hash && !cityRequest.has('at')
   const useStudioMotion = studioArrival && !reduceMotion && !getSave().reduceMotion
-  // Give touch devices a temporary render budget for the fly-in, not a saved graphics downgrade.
+  // Give the introductory 3D fly-in its own temporary budget on both screens, not a saved graphics downgrade.
   const mobileArrival = useStudioMotion && matchMedia('(pointer: coarse)').matches
-  let mobileArrivalBudget = mobileArrival
+  let arrivalBudget = useStudioMotion
   const quietStart = () => firstEntry && needsFirstCourse()
   if (firstEntry) {
     document.body.classList.add('first-entry')
@@ -589,13 +591,13 @@ const apiAgents = createRemoteAgents(scene)
     // Bound the cost of full-screen passes on tall, high-density phones.
     const mobileCap = Math.sqrt(720000 / Math.max(1, innerWidth * innerHeight))
     const drawRatio = lite ? Math.min(dpr, 1) : coarseDev && autoPerformance() ? Math.min(ratio, Math.max(1, mobileCap)) : ratio
-    const introRatio = mobileArrivalBudget ? Math.min(drawRatio, 1, Math.sqrt(400000 / Math.max(1, innerWidth * innerHeight))) : drawRatio
+    const introRatio = arrivalBudget ? Math.min(drawRatio, 1, Math.sqrt(400000 / Math.max(1, innerWidth * innerHeight))) : drawRatio
     renderer.setPixelRatio(introRatio)
     // Real-time light budget: Low 3 street-lamp lights, Medium 4, High all 6 plus the 10 glow lights.
     // Every point light is paid for in every lit pixel, so this is the biggest lever on mid-range phones.
     world.setQuality(graphics, lite)
     // Shadows only on high: the biggest single cost on mid-range Android.
-    const shadows = graphics !== 'low' && !matchMedia('(pointer: coarse)').matches
+    const shadows = !arrivalBudget && graphics !== 'low' && !matchMedia('(pointer: coarse)').matches
     renderer.shadowMap.enabled = shadows
     world.sun.castShadow = shadows
     const size = graphics === 'high' ? 2048 : 1024
@@ -605,7 +607,7 @@ const apiAgents = createRemoteAgents(scene)
       world.sun.shadow.map = null
     }
     renderer.setSize(window.innerWidth, window.innerHeight, false)
-    post.configure(mobileArrivalBudget ? 'low' : graphics, window.innerWidth, window.innerHeight, introRatio)
+    post.configure(arrivalBudget ? 'low' : graphics, window.innerWidth, window.innerHeight, introRatio)
     // Shadows on or off change every material's shader: compile them all now, in the background where the
     // browser can, instead of one by one (a freeze each) as each comes into view.
     if (recompile && performance.getEntriesByName('gd:revealed').length) void renderer.compileAsync(scene, camera).catch(() => undefined)
@@ -2641,18 +2643,17 @@ const apiAgents = createRemoteAgents(scene)
   let introStart = 0
   const introPos = new THREE.Vector3()
   const studioLook = new THREE.Vector3()
-  // A phone fly-in begins over the actual boulevard instead of drawing the
-  // entire district from a distant aerial camera before the first frame.
-  // Desktop keeps the original broad aerial path; both land at the same player.
+  // Both fly-ins start above the actual boulevard. Desktop gets a slightly wider
+  // composition without sending the entire city to the GPU on the first frame.
   const arrivalCamera = new THREE.CubicBezierCurve3(
-    mobileArrival ? new THREE.Vector3(-8, 10, 42) : new THREE.Vector3(-125, 98, 141),
-    mobileArrival ? new THREE.Vector3(-4, 7, 31) : new THREE.Vector3(-72, 56, 125),
-    mobileArrival ? new THREE.Vector3(0, 4.6, 19) : new THREE.Vector3(-1, 26, 52), new THREE.Vector3(),
+    mobileArrival ? new THREE.Vector3(-8, 10, 42) : new THREE.Vector3(-13, 12, 45),
+    mobileArrival ? new THREE.Vector3(-4, 7, 31) : new THREE.Vector3(-6, 8.5, 32),
+    mobileArrival ? new THREE.Vector3(0, 4.6, 19) : new THREE.Vector3(0, 5.8, 20), new THREE.Vector3(),
   )
   const arrivalAim = new THREE.CubicBezierCurve3(
-    mobileArrival ? new THREE.Vector3(0, 3, -18) : new THREE.Vector3(-29, 4, 5),
-    mobileArrival ? new THREE.Vector3(0, 3, -9) : new THREE.Vector3(38, 6, -14),
-    mobileArrival ? new THREE.Vector3(0, 2, 0) : new THREE.Vector3(0, 9, -48), new THREE.Vector3(),
+    mobileArrival ? new THREE.Vector3(0, 3, -18) : new THREE.Vector3(0, 3.5, -18),
+    mobileArrival ? new THREE.Vector3(0, 3, -9) : new THREE.Vector3(0, 3.2, -9),
+    mobileArrival ? new THREE.Vector3(0, 2, 0) : new THREE.Vector3(0, 2.2, 0), new THREE.Vector3(),
   )
   const filmGold = new THREE.Color(0xffb46d)
   const sunBeforeFilm = new THREE.Color()
@@ -4377,7 +4378,7 @@ const apiAgents = createRemoteAgents(scene)
     // Flights: see to the horizon, and keep the sky box round the camera at 150 m up.
     // A rocket: much further still, and in space a black sky with no haze.
     const space = homes?.space ?? 0
-    const wantFar = space >= 1 ? 60000 : space > 0 ? 3000 : flying ? 900 : studioIntroT < 1 ? (mobileArrival ? 180 : 460) : 260
+    const wantFar = space >= 1 ? 60000 : space > 0 ? 3000 : flying ? 900 : studioIntroT < 1 ? 180 : 260
     if (camera.far !== wantFar) { camera.far = wantFar; camera.updateProjectionMatrix() }
     if (flying) physSky.sky.position.copy(camera.position)
     // High up (the skydive's climb, the rocket's first minute) the air is thin: the ground 1-2 km below stays clear.
@@ -4465,7 +4466,7 @@ const apiAgents = createRemoteAgents(scene)
   // first frame (a 3-8 s freeze with nothing moving). Now it gets up to 12 s (a desktop is done in well under 1 s)
   // and the Play button shows how far it has got. A failure or timeout still opens the city.
   // The touch fly-in warms only the final camera/lighting configuration below, not both configurations.
-  if (!mobileArrival) {
+  if (!useStudioMotion) {
     const playBtn = __STUDIO_TITLE__ ? null : document.querySelector<HTMLButtonElement>('#play')
     const kinds = new Set<string>()
     scene.traverseVisible((o) => { const m = (o as THREE.Mesh).material; if ((o as THREE.Mesh).isMesh && m) for (const x of Array.isArray(m) ? m : [m]) kinds.add(`${x.type}:${(x as THREE.MeshStandardMaterial).map ? 1 : 0}:${(o as THREE.SkinnedMesh).isSkinnedMesh ? 1 : 0}:${(o as THREE.InstancedMesh).isInstancedMesh ? 1 : 0}`) })
@@ -4512,7 +4513,7 @@ const apiAgents = createRemoteAgents(scene)
     rafEma += (Math.min(50, now - rafPrev) - rafEma) * 0.05; rafPrev = now
     if (revealed && !coarseLoop && rafEma < 9.5 && now - last < 12) return
     const runningArrival = studioOverlay !== null
-    if (runningArrival && mobileArrival && now - last < 29) return // a steady 30 fps, even on high-refresh phones
+    if (runningArrival && now - last < 29) return // a steady 30 fps, even on high-refresh phones
     if (revealed && coarseLoop && !runningArrival) {
       const still = now - lastInput > 9000 && Math.hypot(vel.x, vel.z) < 0.05 && !ride
       const budget = still ? 50 : lock30 ? 1000 / 30 : 0
@@ -4589,7 +4590,7 @@ const apiAgents = createRemoteAgents(scene)
     if (studioStart !== null && studioIntroT < 1) {
       const arrivalAge = now - studioStart
       // If the lighter pass still can't draw roughly 12 fps, land instead of showing a slideshow.
-      if (mobileArrival && arrivalAge > 400) slowArrivalFrames = frameTime > 0.085 ? slowArrivalFrames + 1 : 0
+      if (arrivalAge > 400) slowArrivalFrames = frameTime > 0.085 ? slowArrivalFrames + 1 : 0
       studioIntroT = studioSkip || slowArrivalFrames >= 3 || calmSky()
         ? 1 : Math.min(1, arrivalAge / arrivalDuration)
       studioOverlay?.update(studioIntroT)
@@ -4598,7 +4599,7 @@ const apiAgents = createRemoteAgents(scene)
     // On touch, the modal already blocks movement. The reveal frame sets a collision-tested
     // landing target; reuse it until the modal closes instead of running traffic, pathfinding,
     // avatar collisions and minimap/layout work on every cinematic frame.
-    const cameraOnly = mobileArrival && runningArrival && studioIntroT < 1
+    const cameraOnly = runningArrival && studioIntroT < 1
     if (revealed && !cameraOnly) tickNeeds(dt)
     try {
       const tu = DEV_PERF ? performance.now() : 0
@@ -4614,7 +4615,7 @@ const apiAgents = createRemoteAgents(scene)
         return
       }
       const tr = DEV_PERF ? performance.now() : 0
-      if (!mobileArrivalBudget) post.frame(dt, elapsed)
+      if (!arrivalBudget) post.frame(dt, elapsed)
       if (!revealed) performance.mark('gd:first-render-request')
       if (studioIntroT < 1) {
         // A warm film grade on the key light only. Leave the saved city clock and weather alone.
@@ -4630,10 +4631,10 @@ const apiAgents = createRemoteAgents(scene)
         performance.mark('gd:arrival-landed')
         input.clear()
         studioFirstStep()
-        if (mobileArrivalBudget) {
+        if (arrivalBudget) {
           // Present the playable landing first. Restore the player's sharpness/effects, not their save.
           window.setTimeout(() => {
-            mobileArrivalBudget = false
+            arrivalBudget = false
             applyGraphics(false)
             redrawSoon()
           }, 450)

@@ -14,15 +14,16 @@ mkdirSync('../studio-shots',{recursive:true})
 try {
  for(const [w,h] of (process.env.WIDTH?[[Number(process.env.WIDTH),Number(process.env.HEIGHT||844)]]:[[390,844],[1280,800]])){
   const cx=await browser.newContext({viewport:{width:w,height:h},isMobile:w===390,hasTouch:w===390,serviceWorkers:'block'})
-  const p=await cx.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message))
+  const p=await cx.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));
+  if(process.env.LOG_MARKS){p.on('console',m=>{if(m.text().startsWith('STUDIO PERF '))console.log(w,m.text())});await cx.addInitScript(()=>{const mark=performance.mark.bind(performance);performance.mark=(n,o)=>{const r=mark(n,o);if(n.startsWith('gd:'))console.log('STUDIO PERF '+n+' '+Math.round(r.startTime));return r}})}
   await cx.route('**/*',r=>{const u=new URL(r.request().url());return u.origin===base&&r.request().method()==='GET'&&!u.pathname.startsWith('/api/')?r.continue():r.abort()})
   const check=()=>p.evaluate(()=>({width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,body:document.body.className,marks:performance.getEntriesByType('mark').filter(x=>x.name.startsWith('gd:')).map(x=>[x.name,Math.round(x.startTime)]),boot:document.querySelector('#boot')?.getAttribute('aria-hidden'),flat:document.body.classList.contains('flat'),cityCanvas:!!document.querySelector('#view')}))
   const r=await p.goto(base+'/'+(process.env.CITY_QUERY||''),{waitUntil:'domcontentloaded',timeout:120000});console.log(w,'HTTP',r.status(),await check())
   await p.locator('#play').waitFor({timeout:60000})
   if(!process.env.SKIP_TITLE_SCREENSHOT)await p.screenshot({path:'../studio-shots/title-'+w+'.png',timeout:60000})
   await p.locator('#play').click()
-  const guest=p.getByRole('button',{name:'Continue as guest',exact:true});await guest.waitFor({state:'visible',timeout:30000});await guest.click()
-  const age=p.getByRole('button',{name:/18\+.*Full city/});await age.waitFor({state:'visible',timeout:30000});await age.click()
+  const guest=p.getByRole('button',{name:'Continue as guest',exact:true});await guest.waitFor({state:'visible',timeout:30000});await guest.evaluate(el=>el.click())
+  const age=p.getByRole('button',{name:/18\+.*Full city/});await age.waitFor({state:'visible',timeout:30000});await age.evaluate(el=>el.click())
   console.log(w,'age accepted',await check())
   try{await p.waitForFunction(()=>performance.getEntriesByName('gd:revealed').length>0,undefined,{timeout:240000})}catch(e){console.log(w,'first frame timeout',String(e).slice(0,110));throw e}
   const result=await check();console.log(w,'result',JSON.stringify(result),'PAGEERRORS',JSON.stringify(errs))

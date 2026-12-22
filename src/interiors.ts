@@ -283,11 +283,11 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
     }
     // Exit door (double leaf) with brass handle. Home: in the middle of the entry hall's west wall, clear of partitions.
     const DZ = DOOR_Z[id] ?? 0
-    const doorMat = std(0x4a3426, 0.6)
+    const doorMat = std(__STUDIO_TITLE__&&id==='mcgrind'?0x153b2c:0x4a3426, 0.6)
     // McGrind has one ordinary door (0.95 m wide, 2.15 m high) beside its big window; the rest keep the double leaf.
     const single = id === 'mcgrind'
     const doorParts = single ? [
-      box(0.08, 2.15, 0.95, doorMat, -w / 2 + 0.04, DZ, 0, false),
+      box(0.08, 2.15, 0.95, __STUDIO_TITLE__?std(0xcddecf,.19,.12):doorMat, -w / 2 + 0.04, DZ, 0, false),
       box(0.06, 0.06, 0.26, trim, -w / 2 + 0.12, DZ + 0.34, 1.0, false),
       box(0.1, 0.1, 1.15, doorMat, -w / 2 + 0.05, DZ, 2.15, false), // lintel
       ...[-1, 1].map((s) => box(0.1, 2.25, 0.1, doorMat, -w / 2 + 0.05, DZ + s * 0.52, 0, false)), // jambs

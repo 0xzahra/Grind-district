@@ -122,25 +122,28 @@ export function buildMcGrind(c: HallCtx, h: { shift: () => void; order: () => vo
       g.drawImage(photo,0,(photo.naturalHeight-cropH)*.58,photo.naturalWidth,cropH,0,0,1536,384)
       studioView.needsUpdate=true
     }
-    photo.src='/screens/studio/mcgrind-street-real.webp'
+    photo.src='/screens/studio/hd/mcgrind-outlook.webp'
+    photo.onerror=()=>{if(!photo.src.endsWith('mcgrind-street-real.webp'))photo.src='/screens/studio/mcgrind-street-real.webp'}
   }
   const vista = new THREE.MeshBasicMaterial({ map: studioView??view, toneMapped: false })
   const glazing = new THREE.MeshStandardMaterial({ color: __STUDIO_TITLE__ ? 0xc2e5d0 : 0xa6dcf6, transparent: true, opacity: __STUDIO_TITLE__ ? 0.09 : 0.14, roughness: 0.12, depthWrite: false })
   for (const side of [-1, 1]) {
     const z = side * 4.05
-    const panel = new THREE.PlaneGeometry(5.6, 2.4)
+    const windowH=__STUDIO_TITLE__?2.92:2.4
+    const windowY=__STUDIO_TITLE__?1.55:1.87
+    const panel = new THREE.PlaneGeometry(5.6,windowH)
     const uv = panel.getAttribute('uv')
     for (let i = 0; i < uv.count; i++) uv.setX(i, (uv.getX(i) + (side < 0 ? 1 : 0)) * 0.5)
-    const windowView = c.add(panel, vista, -9.97, 1.87, z)
-    const pane = c.add(new THREE.PlaneGeometry(5.6, 2.4), glazing, -9.93, 1.87, z)
+    const windowView = c.add(panel, vista, -9.97, windowY, z)
+    const pane = c.add(new THREE.PlaneGeometry(5.6,windowH), glazing, -9.93, windowY, z)
     for (const piece of [windowView, pane]) {
       piece.rotation.y = Math.PI / 2
       piece.castShadow = false
       piece.userData.ghost = true
     }
-    for (const offset of [-2.8, -0.94, 0.94, 2.8]) frames.push([-9.89, 0.64, z + offset, 0.13, 2.50, 0.065])
-    for (const height of [0.62, 2.65, 3.07]) frames.push([-9.89, height, z, 0.13, 0.07, 5.67])
-    rails.push([-9.83, 0.57, z, 0.3, 0.07, 5.75], [-9.85, 3.15, z, 0.23, 0.04, 5.75])
+    for (const offset of [-2.8, -0.94, 0.94, 2.8]) frames.push([-9.89, __STUDIO_TITLE__?.08:.64, z + offset, 0.13, __STUDIO_TITLE__?2.99:2.50, 0.065])
+    for (const height of (__STUDIO_TITLE__?[.07,2.12,3.05]:[0.62,2.65,3.07])) frames.push([-9.89, height, z, 0.13, 0.07, 5.67])
+    rails.push([-9.83, __STUDIO_TITLE__?.055:.57, z, 0.3, 0.07, 5.75], [-9.85, 3.15, z, 0.23, 0.04, 5.75])
     frames.push([-9.87, 0, side * 0.75, 0.18, 2.85, 0.14])
   }
   frames.push([-9.87, 2.8, 0, 0.18, 0.12, 1.65])

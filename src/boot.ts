@@ -58,7 +58,8 @@ window.setTimeout(() => settlePreview(), 12000)
 // the opening card, so nobody is missing when the city opens. Plain fetch hints, no 3D code in this first
 // chunk. The folder name is the one in humans.ts (FIGURES). The two motion clips are fetched by prefetchCity.
 void previewSettled.then(() => window.setTimeout(() => {
-  if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return
+  const connection=(navigator as Navigator & {connection?:{saveData?:boolean;effectiveType?:string}}).connection
+  if (opening || connection?.saveData || (__STUDIO_TITLE__ && /(?:^|-)2g$|^3g$/.test(connection?.effectiveType??''))) return
   for (const f of ['man1', 'man2', 'man3', 'man4', 'woman1', 'woman2', 'woman3', 'woman4', 'abaya']) {
     const link = document.createElement('link')
     link.rel = 'prefetch'
@@ -313,7 +314,7 @@ if (matchMedia('(pointer: coarse)').matches) {
 // tapping Continue opens the district without waiting on a download. Low priority, after the card has painted.
 const prefetchCity = () => {
   const network = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection
-  if (opening || network?.saveData || /(^|-)2g$/.test(network?.effectiveType ?? '')) return
+  if (opening || network?.saveData || /(^|-)2g$/.test(network?.effectiveType ?? '') || (__STUDIO_TITLE__ && network?.effectiveType==='3g')) return
   void import('./main.ts').catch(() => undefined)
   void import('./assets.ts').catch(() => undefined)
   for (const u of ['/models/figures/r2/motion-m.glb', '/models/figures/r2/motion-f.glb', '/tex/nature/grass_t.webp', '/tex/nature/pavers_t.webp', '/tex/nature/wood_t.webp', '/tex/sky.hdr', '/tex/nature/asphalt.webp', '/tex/nature/grass.webp', '/tex/nature/leaves.webp', '/tex/nature/brick.webp']) {

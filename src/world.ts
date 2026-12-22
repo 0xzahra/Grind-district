@@ -130,6 +130,8 @@ export function createWorld(options: {
   aspect: number
   reduceMotion: boolean
   playable?: boolean
+  /** Optional verification override for the architectural draw batches. */
+  architectureChunkSize?: number
   rankLabel: string
   getSeries: () => Series
 }): World {
@@ -329,6 +331,8 @@ export function createWorld(options: {
     pool.push(l)
   }
   let poolNight = 0
+  let poolVisibleCount = POOL
+  let glowEnabled = true
   let poolAcc = 1
   const decalTex = (() => {
     const c = document.createElement('canvas'); c.width = c.height = 128
@@ -391,7 +395,7 @@ export function createWorld(options: {
 
   // Buildings come from the architecture kit (architecture.ts): tiled facades, podium shopfronts, parapets with
   // edge lighting and small fascia signs, merged per material across the city. Footprints and doors are unchanged.
-  const architecture = createArchitecture({ anisotropy, stone, stoneDark, leaf: foliageMaterial(), boxUV: boxProjectUV })
+  const architecture = createArchitecture({ anisotropy, stone, stoneDark, leaf: foliageMaterial(), boxUV: boxProjectUV, chunkSize:options.architectureChunkSize ?? (__STUDIO_TITLE__ ? (matchMedia('(pointer: coarse)').matches ? 32 : 48) : 0) })
   const addBuilding = (spec: {
     x: number
     z: number
@@ -1315,8 +1319,16 @@ export function createWorld(options: {
     drinkStand.setNight(night)
     for (const light of glow) light.intensity = Number(light.userData.night) * 1.4 * Math.max(0, night - 0.1) // warm street-light pools
     poolNight = night
+    // Zero-intensity point lights still increase the per-pixel shader light count.
+    // During full Studio daylight, omit only lamps whose original contribution is
+    // exactly zero; they return at the same twilight thresholds as before.
+    if (__STUDIO_TITLE__) {
+      pool.forEach((l,i) => { l.visible = i < poolVisibleCount && night >= .15 })
+      for (const l of glow) l.visible = glowEnabled && night > .10
+    }
     decalMat.opacity = Math.min(1, 1.05 * Math.max(0, night - 0.15))
     if (!decals && lampSpots.length) buildDecals()
+    if (__STUDIO_TITLE__ && decals) (decals as THREE.InstancedMesh).visible = decalMat.opacity > 0
     moon.visible = night > 0.25
     moon.position.set(-Math.cos(angle) * 40, Math.max(12, -elev * 40), -24)
     stars.visible = night > 0.6
@@ -1345,8 +1357,10 @@ export function createWorld(options: {
       // Constant per tier: changing visibility changes the shader light count (one recompile).
       // Lite (low-end phones): one lamp light, since every light is paid for in every lit pixel.
       const budget = lightBudget(graphics)
-      pool.forEach((l, i) => { l.visible = i < (lite ? 1 : budget.pool) })
-      for (const light of glow) light.visible = budget.glow
+      poolVisibleCount = lite ? 1 : budget.pool
+      glowEnabled = budget.glow
+      pool.forEach((l, i) => { l.visible = i < poolVisibleCount && (!__STUDIO_TITLE__ || poolNight >= .15) })
+      for (const light of glow) light.visible = glowEnabled && (!__STUDIO_TITLE__ || poolNight > .10)
     },
     setRank(label: string) {
       if (!ladderMap || !ladderMat) return
