@@ -6,6 +6,7 @@ const sample = [
  ['tradeFoundations','book'],['tradeLabRisk','size'],['tradeLabRisk','expectancy'],
  ['tradeLabRisk','drawdown'],['tradeAdvancedPatterns','diamond'],['tradeSmcStructure','sweep'],
  ['tradeSmcZones','gap'],['wallets','ledger'],['wallets','custody'],['wallets','storage'],['airdrops','approval'],
+ ['agents','agentLoop'],['building','previewFlow'],['aiEvidence','evidence'],['aiReview','reviewRubric'],['aiReview','rankExample'],['aiAgentReview','agentAudit'],['ethics','sponsor'],['temperament','energy'],
 ] as const
 for (const [lesson, visual] of sample) {
  const f=filmFor(lesson)!

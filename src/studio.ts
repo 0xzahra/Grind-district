@@ -51,7 +51,7 @@ export const teenLessons=['internet','chainBlocks','listening','speaking','ethic
 export function filmFor(id:string): Film | null {
  if (id==='challenge') return {id,title:'Campus Challenge',beats:cases.map(([h,s,l,t],i)=>intro(h,s,l,t,['BUILD','EARN','EARN','OWN'][i]!)),checks:cases.map((c,i)=>decision(i,c[4],c[5],c[6],c[3])),anchors:[0,1,2,3],sources:'FTC · Crypto scams | Ethereum.org · Transactions | SEC · Tokenization'}
  const x=LIFE.find(x=>x.id===id)
- if (x) return {id,title:x.title,beats:x.cards.map(c=>intro(c.h,c.scene,c.labels,c.t,'LIFE SKILLS')),checks:x.quiz.map(q=>({prompt:q.q,choices:q.options,answer:q.right,hint:q.why})),anchors:lifeAnchors[id]!,sources:x.turn}
+ if (x) return {id,title:x.title,beats:x.cards.map(c=>({...intro(c.h,c.scene,c.labels,c.t,'LIFE SKILLS'),cutaway:workedCutaway(id,c.t)})),checks:x.quiz.map(q=>({prompt:q.q,choices:q.options,answer:q.right,hint:q.why})),anchors:lifeAnchors[id]!,sources:x.turn}
  const course=COURSES.find(c=>c.id===id)
  if (!course||course.id==='w1Boss'||course.id==='marketing') return null
  const key=course.id
