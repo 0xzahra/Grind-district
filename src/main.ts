@@ -1669,7 +1669,8 @@ const apiAgents = createRemoteAgents(scene)
     const ini = (save.name || save.username || 'G').trim().split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()
     const hasHandle = !!save.username && save.username !== 'guest'
     const who = el('div')
-    who.append(el('b', hasHandle ? (save.name || '@' + save.username) : 'Guest wallet'), el('small', 'Available play money'))
+    who.append(el('b', hasHandle ? (save.name || '@' + save.username) : 'Guest wallet'))
+    if (!__STUDIO_TITLE__) who.append(el('small', 'Available play money'))
     let hideBal = false; try { hideBal = localStorage.getItem('gd.wallet.hide') === '1' } catch { /* private mode */ }
     const eye = el('button', '', 'wal-eye'); eye.type = 'button'
     greet.append(el('span', ini, 'wal-avatar'), who, eye)
@@ -2062,7 +2063,7 @@ const apiAgents = createRemoteAgents(scene)
       lesson: () => { const id = nextMission(); return id ? lessonDisplayTitle(id) : null },
       play: () => { const id = nextMission(); setCC(false); if (id) runStep(`course:${id}`); else ui.open('profile') },
       playground: () => { setCC(false); void import('./practiceLab.ts').then(m => m.runLab('risk', true)) },
-      map: () => { setCC(false); ui.open('city') },
+      needs: () => { must<HTMLButtonElement>('#cc-needs').click() },
       profile: () => { setCC(false); ui.open('profile') },
       wallet: openBalance,
       settings: () => { setCC(false); ui.open('settings') },

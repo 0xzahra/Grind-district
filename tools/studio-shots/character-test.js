@@ -20,7 +20,7 @@ const host=document.querySelector('#fixture');host.append(nav)
 document.body.classList.add('studio-hud-mounted')
 let last=''
 const route=name=>()=>{last=name}
-const open=mountStudioPhoneMenu(nav,{play:route('play'),lesson:()=> 'What the internet is',playground:route('playground'),map:route('map'),profile:route('profile'),wallet:route('wallet'),settings:route('settings'),close:route('close'),soundBlocked:route('soundBlocked')})
+const open=mountStudioPhoneMenu(nav,{play:route('play'),lesson:()=> 'What the internet is',playground:route('playground'),needs:route('needs'),profile:route('profile'),wallet:route('wallet'),settings:route('settings'),close:route('close'),soundBlocked:route('soundBlocked')})
 open(true)
 const key=n=>nav.querySelector('[data-spm="'+n+'"]')
 const menuTest=()=>{
@@ -32,7 +32,7 @@ const menuTest=()=>{
   key('light').click();assert(key('light').title==='Switch to light mode'&&key('light').textContent==='Light','sun action wrong')
   key('tools').click();assert(key('tools').getAttribute('aria-expanded')==='true'&&nav.querySelector('.cc-grid').parentNode.classList.contains('studio-phone-menu'),'tools inaccessible')
   open(false);open(true);assert(key('tools').getAttribute('aria-expanded')==='false','disclosure not reset')
-  for(const n of ['play','playground','map','profile','wallet','settings','close']){key(n).click();assert(last===n,'route lost: '+n)}
+  for(const n of ['play','playground','needs','profile','wallet','settings','close']){key(n).click();assert(last===n,'route lost: '+n)}
   assert(document.documentElement.scrollWidth===innerWidth,'menu overflow')
  }else assert(nav.querySelector('.cc-grid').parentNode===nav&&getComputedStyle(nav.querySelector('.studio-phone-menu')).display==='none','desktop menu changed')
  return {width:innerWidth,mobile}

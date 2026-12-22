@@ -65,3 +65,35 @@ html body #gd-modal .bh-card .bh-intro h4{
   min-height:44px; padding:10px 0; box-sizing:border-box; cursor:pointer;
   color:var(--study-green); font:650 14px/1.5 var(--study-sans);
 }
+
+/* Studio-only compact Builders Hub: use the guide without taking a whole phone screen. */
+#gd-modal .studio-bh {
+ --bh-bg:#0a2c21;--bh-slab:#163e31;--bh-ink:#f8f4e8;--bh-muted:#d6e5dd;--bh-line:#bfa36f;
+ --study-page:var(--bh-bg);--study-tint:var(--bh-slab);--study-ink:var(--bh-ink);--study-muted:var(--bh-muted);--study-rule:var(--bh-line);--study-gold:#e6c98b;--study-green:#a5e8c4;
+ background:var(--bh-bg)!important;color:var(--bh-ink)!important;border-color:var(--bh-line)!important;
+ padding:12px!important;gap:7px!important;box-sizing:border-box;
+}
+html[data-ui=light] #gd-modal .studio-bh {
+ --bh-bg:#f8f4e8;--bh-slab:#fffdf6;--bh-ink:#122e24;--bh-muted:#435b50;--bh-line:#b59c6c;--study-gold:#71501b;--study-green:#176448;
+}
+html body #gd-modal .studio-bh .gm-head {padding:0 0 5px!important;gap:6px!important;align-items:center!important}
+html body #gd-modal .studio-bh .gm-head .gm-title {font:750 21px/1.1 system-ui!important;color:var(--bh-ink)!important;margin:0!important}
+html body #gd-modal .studio-bh .gm-head .gm-kick {font:700 10px/1.25 system-ui!important;letter-spacing:.06em!important;color:var(--study-green)!important;margin:0 0 4px!important}
+html body #gd-modal .studio-bh .gm-head .gm-key {width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;border-radius:50%!important;background:var(--bh-slab)!important;color:var(--bh-ink)!important;border:1px solid var(--bh-line)!important;font:700 23px/1 system-ui!important;box-shadow:none!important}
+html body #gd-modal .studio-bh .gd-coach {padding:6px!important;background:var(--bh-slab)!important;border-color:var(--bh-line)!important;border-radius:10px!important;color:var(--bh-ink)!important}
+html body #gd-modal .studio-bh .gd-coach-row {gap:4px!important;flex-wrap:wrap!important;align-items:center!important}
+html body #gd-modal .studio-bh .gd-coach-row button.gd-coach-key {min-height:44px!important;font:650 11px/1.2 system-ui!important;padding:4px 6px!important;background:var(--bh-bg)!important;color:var(--bh-ink)!important;border-radius:8px!important;border:1px solid var(--bh-line)!important}
+html body #gd-modal .studio-bh .gd-coach-photo {width:25px!important;height:29px!important}
+html body #gd-modal .studio-bh .gd-coach-name {font-size:12px!important}
+html body #gd-modal .studio-bh :is(.gd-coach-copy,.gd-coach-note,.an-says) {font:500 12px/1.35 system-ui!important;color:var(--bh-muted)!important;margin:3px 0!important}
+html body #gd-modal .studio-bh .an-body {gap:6px!important;padding:0!important}
+html body #gd-modal .studio-bh .bh-tabs {gap:4px!important}
+html body #gd-modal .studio-bh .bh-tab {font:680 11px/1.2 system-ui!important;min-height:44px!important;padding:4px!important;color:var(--bh-ink)!important}
+html body #gd-modal .studio-bh .bh-tab[aria-selected=true] {background:var(--bh-slab)!important;color:var(--study-green)!important;box-shadow:inset 0 -2px var(--study-green)!important;border-radius:8px!important}
+html body #gd-modal .studio-bh .linked-lessons summary {font:650 12px/1.25 system-ui!important;padding:8px 0!important;min-height:44px!important;color:var(--bh-ink)!important}
+html body #gd-modal .studio-bh .bh-intro {padding:4px 0!important}
+html body #gd-modal .studio-bh .bh-intro h4 {font:720 16px/1.25 system-ui!important;color:var(--bh-ink)!important;margin:2px 0!important}
+html body #gd-modal .studio-bh .bh-pathway {padding:8px!important;min-height:64px!important;background:var(--bh-slab)!important;color:var(--bh-ink)!important;border-color:var(--bh-line)!important}
+html body #gd-modal .studio-bh .bh-pathway small {font:700 10px/1.2 system-ui!important;letter-spacing:.025em!important}
+html body #gd-modal .studio-bh .bh-pathway strong {font:720 14px/1.22 system-ui!important}
+html body #gd-modal .studio-bh .bh-pathway span {font:500 11px/1.3 system-ui!important;color:var(--bh-muted)!important}

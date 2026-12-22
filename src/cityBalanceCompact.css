@@ -77,7 +77,7 @@ html body #nav.cc #cc-sheet-body .wal-recent .wal-tx-amt {font-size:clamp(11px,3
 
 /* Studio wallet: one balance, two rows of compact actions, foldable history. */
 html body #nav.cc #cc-sheet-body .studio-wallet-compact .wal-split-note {
-  margin: 5px 0 12px!important; text-align: start; max-width:none;
+  margin: 5px auto 12px!important; text-align: center!important; max-width:none;width:100%;
 }
 html body #nav.cc #cc-sheet-body .studio-wallet-compact :is(.wal-act,.wal-door) {
   border:1px solid #d4b47572!important; background:linear-gradient(#245043,#0a2c21)!important;

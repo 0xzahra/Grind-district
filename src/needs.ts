@@ -11,7 +11,7 @@ import { PATH_LESSONS } from './worlds.ts'
 export type Need = 'energy' | 'hunger' | 'hygiene' | 'social'
 export const NEEDS: ReadonlyArray<{ id: Need; label: string; low: string; fix: string; perMin: number }> = [
   { id: 'energy', label: 'Energy', low: 'Tired', fix: 'Sleep in your bed, or lie down on the lounger at home.', perMin: 0.8 },
-  { id: 'hunger', label: 'Hunger', low: 'Hungry', fix: 'Cook or open the fridge at home, or order at the Grind Ring stand.', perMin: 1.1 },
+  { id: 'hunger', label: 'Hunger', low: 'Hungry', fix: 'Cook or open the fridge at home, or order at McGrind.', perMin: 1.1 },
   { id: 'hygiene', label: 'Hygiene', low: 'Needs a wash', fix: 'Take a shower, freshen up at the basin, or do the laundry.', perMin: 0.55 },
   { id: 'social', label: 'Social', low: 'Lonely', fix: 'Greet residents, chat with players near you, or join an event.', perMin: 0.7 },
 ]
@@ -240,7 +240,7 @@ export function maslowPyramid(): HTMLElement {
 const ICON: Record<Need, string> = { energy: '⚡', hunger: '🍽️', hygiene: '🚿', social: '💬' }
 const NEXT_ACTION: Record<Need, string> = {
   energy: 'Rest at home.',
-  hunger: 'Eat at home or at Grind Ring.',
+  hunger: 'Eat at home or at McGrind.',
   hygiene: 'Freshen up at home.',
   social: 'Greet a resident or join an event.',
 }
@@ -278,8 +278,14 @@ export function renderNeeds(root: HTMLElement, goHome: () => void, extras: HTMLE
     const t = el('div', '', `nd-tile${val < 25 ? ' low' : val < 50 ? ' mid' : ''}`)
     const top = el('div', '', 'nd-ttop'); top.append(el('span', ICON[n.id], 'nd-ticon'), el('b', n.label), el('span', `${val}`, 'nd-tval'))
     const track = el('span', '', 'nd-track'); const fill = el('i'); fill.style.width = `${val}%`; track.append(fill)
-    t.append(top, track, el('small', status(val), 'nd-tstat'), el('p', n.fix, 'nd-tfix'))
+    t.append(top, track, el('small', status(val), 'nd-tstat'))
+    if (!__STUDIO_TITLE__) t.append(el('p', n.fix, 'nd-tfix'))
     tiles.append(t)
   }
-  root.replaceChildren(hero, tiles, ...extras, maslowPyramid(), el('p', 'Needs fall slowly while you play and barely move while you are away. They never stop you doing anything.', 'cc-muted nd-foot'))
+  const foot = el('p', 'Needs fall slowly while you play and barely move while you are away. They never stop you doing anything.', 'cc-muted nd-foot')
+  if (__STUDIO_TITLE__) {
+    const details=document.createElement('details');details.className='nd-care-details';details.open=!!root.querySelector('.nd-care-details[open]')
+    details.append(el('summary','Care tips & your pyramid'));for(const n of NEEDS){const row=el('p', '', 'nd-care-tip');row.append(el('b',n.label+' · '),document.createTextNode(n.fix));details.append(row)}
+    details.append(maslowPyramid(),foot);root.replaceChildren(hero,tiles,...extras,details)
+  }else root.replaceChildren(hero,tiles,...extras,maslowPyramid(),foot)
 }

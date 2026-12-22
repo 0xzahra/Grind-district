@@ -146,11 +146,11 @@ function shell(title: string, kick: string): { body: HTMLElement } {
   document.getElementById('gd-modal')?.remove()
   const shade = el('div', '', 'gm-shade'); shade.id = 'gd-modal'
   shade.setAttribute('role', 'dialog'); shade.setAttribute('aria-modal', 'true'); shade.setAttribute('aria-label', title)
-  const card = el('div', '', 'gm-card an-card bh-card')
+  const card = el('div', '', 'gm-card an-card bh-card'+(__STUDIO_TITLE__?' studio-bh':''))
   const close = () => shade.remove()
   shade.onclick = (e) => { if (e.target === shade) close() }
   const head = el('div', '', 'gm-head'), words = el('div'); words.append(el('p', kick, 'gm-kick'), el('h3', title, 'gm-title'))
-  const x = el('button', 'Close', 'gm-key gm-ghost'); x.type = 'button'; x.onclick = close
+  const x = el('button', __STUDIO_TITLE__?'×':'Close', 'gm-key gm-ghost'); x.type = 'button'; x.setAttribute('aria-label','Close'); x.onclick = close
   head.append(words, x)
   const body = el('div', '', 'an-body')
   card.append(head, createZahraGuide('builders', body).el, body); shade.append(card); document.body.append(shade)

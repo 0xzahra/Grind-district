@@ -64,14 +64,14 @@ function notePicture(q: URLSearchParams): Response {
 /** The live city stats as a 1200 x 630 link preview for /s/stats: the city photo, the logo, the headline figures
  *  and a call to play. Counts only (the same public numbers as the Online card); refreshed every hour. */
 async function statsPicture(): Promise<Response> {
-  type S = { visitorsAll?: number; learners?: number; lessonsPassed?: number; certificates?: number; registered?: number; mintsBase?: number; baseSource?: 'events' | 'rpc' | 'unavailable' }
+  type S = { visitorsAll?: number; learners?: number; lessonsPassed?: number; certificates?: number; registered?: number; signIns?: number; mintsBase?: number; baseSource?: 'events' | 'rpc' | 'unavailable' }
   const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 6000)
   const st = await fetch(`${ORIGIN}/api/track?op=stats`, { signal: ctl.signal }).then((r) => (r.ok ? (r.json() as Promise<S>) : null)).catch(() => null)
   clearTimeout(t)
   const k = (v: number | undefined) => { const x = Math.max(0, Math.round(Number(v) || 0)); return x >= 10000 ? `${(x / 1000).toFixed(x >= 100000 ? 0 : 1)}k` : x.toLocaleString('en-US') }
   const tiles: Array<[string, string]> = st ? ([
     ['Players', st.registered], ['Courses passed', st.lessonsPassed], ['Certificates', st.certificates],
-    ['Visitors', st.visitorsAll], ['Learners', st.learners], [st.baseSource === 'events' ? 'Mint events' : 'Base mints', st.baseSource === 'rpc' || st.baseSource === 'events' ? st.mintsBase : undefined],
+    ['Visitors', st.visitorsAll], ['Learners', st.learners], ['Sign-ins', st.signIns],
   ] as Array<[string, number | undefined]>).filter(([, v]) => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0).slice(0, 6).map(([l, v]) => [l, k(v)]) : []
   const facts: Array<[string, string]> = [['To play', 'Free'], ['Live city', '24/7'], ['Web3 CV', 'Yours']]
   const show = tiles.length >= 3 ? tiles : [...tiles, ...facts].slice(0, 3)

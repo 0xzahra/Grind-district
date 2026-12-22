@@ -51,6 +51,8 @@ export async function sharePicture(job: ShareJob): Promise<void> {
   dismissOpen?.()
   const returnTo = job.returnFocus ?? document.activeElement
   const back = el('div', 'shr')
+  const compact = __STUDIO_TITLE__ && job.name==='grind-district-city-stats'
+  if(compact)back.classList.add('shr-studio')
   if (job.statsTheme) {
     back.classList.add('shr-stats')
     back.dataset.shareTheme = job.statsTheme
@@ -65,7 +67,23 @@ export async function sharePicture(job: ShareJob): Promise<void> {
   const objUrl = URL.createObjectURL(jpeg)
   pic.src = objUrl; pic.alt = job.heading
   const keys = el('div', 'shr-keys')
-  const key = (label: string, cls: string, run: () => void) => { const b = el('button', `shr-key ${cls}`, label); b.type = 'button'; b.onclick = run; keys.append(b); return b }
+  const iconPaths:Record<string,string>={
+    'Share picture':'M12 16V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2',
+    'Post on X':'M4 4h4l12 16h-4L4 4Zm16 0L4 20',
+    'Cast on Farcaster':'M3 4h18v16h-4v-4H7v4H3V4Zm4 12V9h10v7M8 4v5m8-5v5',
+    'Copy picture':'M4 4h14v14H4V4Zm3 11 4-5 3 3 4-5M8 7h.01M8 18v3h13V8h-3',
+    'Copy caption':'M8 4h12v16H8V4ZM4 7v14h12M11 8h6m-6 4h6m-6 4h4',
+    'Copy link':'M10 13a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1.5 1.5M14 11a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1.5-1.5',
+  }
+  const shortLabels:Record<string,string>={'Share picture':'Share','Post on X':'X','Cast on Farcaster':'Farcaster','Copy picture':'Picture','Copy caption':'Caption','Copy link':'Link'}
+  const key = (label: string, cls: string, run: () => void) => {
+    const b = el('button', `shr-key ${cls}`); b.type = 'button'; b.onclick = run
+    if(compact){b.setAttribute('aria-label',label);b.title=label
+      const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');path.setAttribute('d',iconPaths[label]??'');svg.append(path);b.append(svg,el('span','shr-short-label',shortLabels[label]??label))
+    }else b.textContent=label
+    keys.append(b);return b
+  }
+  const feedback=(b:HTMLButtonElement,label:string)=>{if(compact){b.setAttribute('aria-label',label);b.title=label;const text=b.querySelector('.shr-short-label');if(text)text.textContent='Copied'}else b.textContent=label}
   const close = () => {
     URL.revokeObjectURL(objUrl); back.remove(); document.removeEventListener('keydown', onKey, true)
     if (dismissOpen === close) dismissOpen = null
@@ -94,21 +112,22 @@ export async function sharePicture(job: ShareJob): Promise<void> {
   const ClipItem = (window as unknown as { ClipboardItem?: typeof ClipboardItem }).ClipboardItem
   if (png && ClipItem && navigator.clipboard?.write) {
     const b = key('Copy picture', 'ghost', () => {
-      navigator.clipboard.write([new ClipItem({ 'image/png': png })]).then(() => { b.textContent = 'Picture copied'; job.toast('Picture copied: paste it into your post.') }, () => job.toast('This browser would not copy the picture.'))
+      navigator.clipboard.write([new ClipItem({ 'image/png': png })]).then(() => { feedback(b,'Picture copied'); job.toast('Picture copied: paste it into your post.') }, () => job.toast('This browser would not copy the picture.'))
     })
   }
   const cap = key('Copy caption', 'ghost', () => {
-    navigator.clipboard?.writeText(`${job.caption ?? job.text}\n${tagged(job.url, 'caption')}`).then(() => { cap.textContent = 'Caption copied' }, () => job.toast('This browser would not copy the caption.'))
+    navigator.clipboard?.writeText(`${job.caption ?? job.text}\n${tagged(job.url, 'caption')}`).then(() => { feedback(cap,'Caption copied') }, () => job.toast('This browser would not copy the caption.'))
   })
   const l = key('Copy link', 'ghost', () => {
     const link = tagged(job.url, 'link')
-    navigator.clipboard?.writeText(link).then(() => { l.textContent = 'Link copied' }, () => job.toast(link))
+    navigator.clipboard?.writeText(link).then(() => { feedback(l,'Link copied') }, () => job.toast(link))
   })
   const note = el('p', 'shr-note', canFiles ? 'The picture goes with your post, with the link to play.'
     : job.statsTheme ? 'To attach this exact picture, copy it and paste it into your post.' : 'Your post shows this picture as its preview, with the link to play.')
   // The caption that goes with it, so you see exactly what is posted.
   const words = el('p', 'shr-cap', job.caption ?? job.text)
-  if (job.statsTheme) card.append(head, pic, keys, words, note)
+  if(compact){const disclosure=el('details','shr-cap-fold');disclosure.append(el('summary','','Caption'),words);card.append(head,pic,keys,disclosure,note)}
+  else if (job.statsTheme) card.append(head, pic, keys, words, note)
   else card.append(head, pic, words, keys, note)
   back.append(card)
   document.body.append(back)

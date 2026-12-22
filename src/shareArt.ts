@@ -13,7 +13,7 @@ const GOLD = '#e9cf8e', GOLD_DEEP = '#b8923f', MINT = '#3bfaa4', INK = '#f7f3ea'
 async function ready(): Promise<{ logo: HTMLImageElement | null; city: HTMLImageElement | null; cityWide: HTMLImageElement | null }> {
   const fonts = ['500 20px "Inter Variable"', '700 20px "Inter Variable"', '800 20px "Inter Variable"', '900 20px "Inter Variable"']
   await Promise.race([Promise.all(fonts.map((f) => document.fonts?.load(f).catch(() => null))), new Promise((r) => setTimeout(r, 2000))])
-  const [logo, city, cityWide] = await Promise.all([loadPicture('/brand/logo-new.png'), loadPicture('/brand/title-p.jpg?v=1203'), loadPicture('/brand/title-l.jpg?v=1203')])
+  const [logo, city, cityWide] = await Promise.all([loadPicture('/brand/logo-new.png'), loadPicture(__STUDIO_TITLE__?'/screens/studio/hd/campus-entrance-p.webp':'/brand/title-p.jpg?v=1203'), loadPicture(__STUDIO_TITLE__?'/screens/studio/hd/campus-entrance-l.webp':'/brand/title-l.jpg?v=1203')])
   return { logo, city, cityWide }
 }
 
@@ -141,15 +141,18 @@ export async function statsShareArt(st: PublicStats | null, theme: StatsShareThe
   if (typeof st.learners === 'number') row.push(['Learners', big(st.learners)])
   row.push(['Sign-ins', big(st.signIns)])
   if (typeof st.returning7d === 'number') row.push(['Came back in 7 days', big(st.returning7d)])
-  const rw = (W - 140) / row.length
+  const cols = __STUDIO_TITLE__ ? Math.min(2,row.length) : row.length
+  const rw = (W - 140) / cols
   g.strokeStyle = light ? '#9db9aa' : 'rgba(233, 207, 142, 0.28)'; g.lineWidth = 2
   row.forEach(([label, value], i) => {
-    const x = 70 + i * rw
-    if (i) { g.beginPath(); g.moveTo(x, 716); g.lineTo(x, 808); g.stroke() }
-    g.fillStyle = bodyInk; g.font = `800 52px ${SANS}`; g.fillText(value, x + (i ? 24 : 4), 772, rw - 30)
-    g.fillStyle = bodyMuted; g.font = `650 22px ${SANS}`; g.fillText(label, x + (i ? 24 : 4), 806, rw - 30)
+    const col=i%cols, y=__STUDIO_TITLE__?716+Math.floor(i/cols)*130:716
+    const x = 70 + col * rw
+    if (col) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y+92); g.stroke() }
+    g.fillStyle = bodyInk; g.font = `800 52px ${SANS}`; g.fillText(value, x + (col ? 24 : 4), y+56, rw - 30)
+    g.fillStyle = bodyMuted; g.font = `650 22px ${SANS}`; g.fillText(label, x + (col ? 24 : 4), y+90, rw - 30)
   })
-  // On-chain: Base and NEAR together.
+  // Keep chain details available in the dashboard, but omit this block from Studio's public share art.
+  if (!__STUDIO_TITLE__) {
   const py = 840, ph = 166
   g.fillStyle = light ? '#e7f1eb' : 'rgba(10, 26, 18, 0.88)'; rr(g, 70, py, W - 140, ph, 26); g.fill()
   g.strokeStyle = light ? '#9db9aa' : 'rgba(233, 207, 142, 0.55)'; g.lineWidth = 2; g.stroke()
@@ -171,6 +174,7 @@ export async function statsShareArt(st: PublicStats | null, theme: StatsShareThe
     g.fillStyle = bodyInk; g.font = `800 48px ${SANS}`; g.fillText(value, x, py + 114, cw - 20)
     g.fillStyle = bodyMuted; g.font = `650 22px ${SANS}`; g.fillText(label, x, py + 146, cw - 20)
   })
+  }
   ctaBand(g, 70, 1036, W - 140, 254, 'Learn Web3. Earn your CV.', 'Free in your browser · phone or computer', `${SITE}/?src=stats-card`, light)
   return c
 }

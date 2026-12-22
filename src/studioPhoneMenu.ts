@@ -3,14 +3,14 @@ import { setUiLight } from './playControls.ts'
 import './studioPhoneMenu.css'
 
 type Routes = {
-  play: () => void; lesson: () => string | null; playground: () => void; map: () => void
+  play: () => void; lesson: () => string | null; playground: () => void; needs: () => void
   profile: () => void; wallet: () => void; settings: () => void; close: () => void; soundBlocked: () => void
 }
 
 const paths = {
   campus: 'M3 9l9-5 9 5v1H3V9Zm2 11h14M7 11v6m5-6v6m5-6v6M4 18h16',
   practice: 'M3 18h18M5 18l13-12v12M5 13 18 3l2 2-13 11',
-  map: 'M9 4 3 7v13l6-3 6 3 6-3V4l-6 3-6-3ZM9 4v13m6-10v13',
+  needs: 'M12 21s-9-5.3-9-11a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 5.7-9 11-9 11Zm-6-8h3l1.5-3 2 6 1.5-3H18',
   profile: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM4 20c1.5-7 14.5-7 16 0',
   wallet: 'M20 8V6a2 2 0 0 0-2-2H6a3 3 0 0 0 0 6h15v9H6a3 3 0 0 1-3-3V7m18 6h-5a2 2 0 0 0 0 4h5',
   light: 'M12 2v2m0 16v2m10-10h-2M4 12H2m17-7-2 2M7 17l-2 2m14 0-2-2M7 7 5 5m12 7a5 5 0 1 1-10 0 5 5 0 0 1 10 0Z',
@@ -36,7 +36,7 @@ export function mountStudioPhoneMenu(nav: HTMLElement, routes: Routes): (open: b
       <span class="spm-play">${icon('play')}</span></button>
     <div class="spm-tiles">
       <button type="button" data-spm="playground">${icon('practice')}Playground</button>
-      <button type="button" data-spm="map">${icon('map')}City Map</button>
+      <button type="button" data-spm="needs">${icon('needs')}Needs</button>
       <button type="button" data-spm="profile">${icon('profile')}Profile</button>
       <button type="button" data-spm="wallet">${icon('wallet')}Wallet</button></div>
     <div class="spm-strip" aria-label="Quick settings">
@@ -77,7 +77,7 @@ export function mountStudioPhoneMenu(nav: HTMLElement, routes: Routes): (open: b
     tools.setAttribute('aria-expanded', String(open))
   }
   const clicks: Record<string, () => void> = {
-    close: routes.close, play: routes.play, playground: routes.playground, map: routes.map,
+    close: routes.close, play: routes.play, playground: routes.playground, needs: routes.needs,
     profile: routes.profile, wallet: routes.wallet, settings: routes.settings,
     tools: () => setTools(tools.getAttribute('aria-expanded') !== 'true'),
     light: () => { setUiLight(document.documentElement.dataset.ui !== 'light'); prefs() },
