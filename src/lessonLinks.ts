@@ -57,13 +57,24 @@ export function sideLessonKey(id:string, title:string){
 
 
 /** Opens the Playground practice space that matches a Campus lesson. */
-export function playgroundPracticeButton(id:string) {
+export const practiceActionLabels: Readonly<Record<string,string>> = {
+ tradeFoundations:'Try a practice order', tradeCandles:'Practise reading candles',
+ tradeAdvancedPatterns:'Replay a chart pattern', tradeSmcStructure:'Practise market structure',
+ tradeSmcZones:'Inspect a chart zone', tradeLabRisk:'Test a risk decision',
+ wallets:'Practise with a training wallet', custody:'Compare wallet custody',
+ scams:'Investigate a scam message', w2Boss:'Open Scam Inbox', redFlags:'Investigate a scam message',
+ airdrops:'Inspect a practice airdrop', marketing:'Practise marketing and selling',
+ content:'Practise content creation', agents:'Try the AI agent lab',
+}
+export function playgroundPracticeButton(id:string, onOpen?:()=>void) {
  const play=document.createElement('button')
  play.type='button'
  play.className='practice-playground'
- play.textContent='Practice in Playground'
+ play.textContent=practiceActionLabels[id]??'Practice in Playground'
+ play.title='Practice in Playground'
  play.setAttribute('aria-haspopup','dialog')
  play.onclick=()=>{
+  onOpen?.()
   void Promise.all([import('./playgroundHome.ts'),import('./practiceLab.ts')]).then(([home,lab])=>{
    const target=home.spaceForCourse(id)
    void lab.runLab('risk',true,{space:target.space,tab:target.tab,chartMode:target.chartMode,drillPillar:target.drillPillar,aiMode:target.aiMode,lesson:id as import('./logic.ts').SkillId})

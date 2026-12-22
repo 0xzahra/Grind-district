@@ -117,7 +117,7 @@ export function fitCampusHall(c: HallCtx) {
         for(let k=0;k<7;k++) {g.beginPath();if(j===0)g.arc(80,113,12+k*9,Math.PI*.95,Math.PI*2.34)
           else if(j===1){g.moveTo(9,68+k*11);g.bezierCurveTo(60,15+k*8,91,178+k*5,152,95+k*9)}
           else{g.moveTo(16+k*6,159-k*4);g.lineTo(16+k*6,72-k*4);g.lineTo(82+k*6,48-k*4);g.lineTo(82+k*6,135-k*4);g.closePath()}g.stroke()}
-        g.restore();g.textAlign='left';g.font='bold 13px system-ui';g.fillText('STUDY 0'+(j+1),15,204)
+        g.restore();g.textAlign='left';g.font='bold 13px system-ui';g.fillText(['Who connects us?','Where is the fee?','Who holds the key?'][j]!,15,204)
         g.font='bold 16px system-ui';g.fillText(label,15,231);g.restore()
       })
     })

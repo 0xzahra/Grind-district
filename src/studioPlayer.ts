@@ -349,7 +349,7 @@ export function studio(f:Film,o:Options){
    action.append(previous,play,proceed)
    stage.append(video)
    if(intro){stage.append(intro);removeOpening=()=>intro.remove()}
-   const playPractice=playgroundPracticeButton(f.id)
+   const playPractice=playgroundPracticeButton(f.id,()=>pause())
    playPractice.classList.add('st-playground-link')
    wrap.append(stage,clipStatus,unmute,action)
    if(alternate){
@@ -560,7 +560,7 @@ export function studio(f:Film,o:Options){
   const tools=lessonActions(root,clip,previous,skip)
   if(!o.junior)social(tools)
   if(o.finish && !o.junior){
-   const playPractice=playgroundPracticeButton(f.id)
+   const playPractice=playgroundPracticeButton(f.id,()=>pause())
    playPractice.classList.add('st-playground-link')
    root.append(playPractice)
   }

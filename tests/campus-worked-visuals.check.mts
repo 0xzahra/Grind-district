@@ -5,7 +5,7 @@ import { filmFor } from '../src/studio.ts'
 const sample = [
  ['tradeFoundations','book'],['tradeLabRisk','size'],['tradeLabRisk','expectancy'],
  ['tradeLabRisk','drawdown'],['tradeAdvancedPatterns','diamond'],['tradeSmcStructure','sweep'],
- ['tradeSmcZones','gap'],['wallets','ledger'],['wallets','custody'],['wallets','storage'],
+ ['tradeSmcZones','gap'],['wallets','ledger'],['wallets','custody'],['wallets','storage'],['airdrops','approval'],
 ] as const
 for (const [lesson, visual] of sample) {
  const f=filmFor(lesson)!
@@ -20,4 +20,4 @@ assert.deepEqual(diamond.map(x=>x.cutawayStage),[1,undefined], 'show the first w
 assert.ok(!describeCutaway('diamond',1).includes('99'), 'do not reveal later bars to screen readers')
 assert.ok(filmFor('tradeCandles')!.beats.some(b=>b.campusChart==='replay'))
 assert.ok(filmFor('scams')!.beats.every(b=>!b.cutaway))
-console.log('PASS authored Trading and Wallet cutaways, draw paths and no earlier quiz changes.')
+console.log('PASS authored Trading, Wallet and Airdrop cutaways, draw paths and no earlier quiz changes.')

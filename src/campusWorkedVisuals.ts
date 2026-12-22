@@ -1,6 +1,6 @@
 // Original Studio cutaways. Every figure below is from an authored practice example;
 // nothing here fetches a market, opens a wallet, or changes a graded decision.
-export type Cutaway = 'book'|'size'|'expectancy'|'drawdown'|'diamond'|'sweep'|'gap'|'ledger'|'custody'|'storage'
+export type Cutaway = 'book'|'size'|'expectancy'|'drawdown'|'diamond'|'sweep'|'gap'|'ledger'|'custody'|'storage'|'approval'
 export const cutawayDescription: Record<Cutaway,string> = {
  book:'Simulated order book: bid 99.80, one unit offered at 100.20, nine at 100.50. A market buy of ten averages 100.47 before fees.',
  size:'Practice sizing: 100 entry minus 98 stop is 2. Add 0.50 per unit in estimated costs. A 10 loss budget fits four units before gap risk.',
@@ -11,6 +11,7 @@ export const cutawayDescription: Record<Cutaway,string> = {
  gap:'A synthetic three-candle chart compares bar one high at 102 with bar three low at 105. The highlighted zone is not a guarantee of a fill.',
  ledger:'A practice wallet uses an address to receive and a private key to authorise. The record stays on the network.',
  custody:'With a custodial wallet a service controls the keys; in self-custody the user controls and backs up the keys.',
+ approval:'A fictional token approval asks for unlimited spending. Check the spender and amount; reject an unexpected request. No real signing occurs.',
  storage:'A hot wallet signs with keys on a connected device. A cold wallet can sign offline even if its companion app is online.',
 }
 export function describeCutaway(id:Cutaway,stage?:0|1|2){
@@ -24,6 +25,7 @@ const matchers: Partial<Record<string,readonly (readonly [RegExp,Cutaway])[]>> =
  tradeAdvancedPatterns:[[/in a simulated diamond|subsequent 99 close/i,'diamond']],
  tradeSmcStructure:[[/print above 108|wick ran through a prior high/i,'sweep']],
  tradeSmcZones:[[/bullish three-candle fair value gap|bar 1 high 102|outer wick prices/i,'gap']],
+ airdrops:[[/wallet connection that asks you to approve a contract|unlimited token approval/i,'approval']],
  wallets:[[/wallet is an app or device|private keys give the holder/i,'ledger'],[/custody is about who|with self-custody, you control/i,'custody'],[/hot and cold describe|a cold wallet keeps/i,'storage']],
 }
 export function workedCutaway(id:string,text:string):Cutaway|undefined {
@@ -75,6 +77,21 @@ export function drawWorkedCutaway(g:G,id:Cutaway,seconds:number,stage:0|1|2=2){
   header('Down 25% is not up 25%','The rebound starts from a smaller base.')
   tiles([['Starting peak','1,000'],['After loss','750'],['Back to peak','1,000']])
   footer('Down 25%  ·  back up about 33.3%','Both moves cover 250, but the starting balance changes.')
+ }else if(id==='approval'){
+  header('What are you authorising?','Practice approval slip · no live wallet or signature')
+  // Physical document close-up: the lesson gives the request a recognisable form.
+  box(86,154,548,269,paper,'#b9a57c')
+  text('TOKEN APPROVAL',112,186,23,ink)
+  line(112,211,608,211,grid)
+  text('Spender',112,238,20,muted);text('Unverified demo contract',608,238,22,ink,'right',310)
+  text('Amount requested',112,283,20,muted)
+  box(348,261,260,47,step>0?'#f6e5da':ivory,step>0?red:grid)
+  text('UNLIMITED',592,284,23,red,'right',226)
+  line(112,325,608,325,grid)
+  text('Approve?',112,362,24,muted)
+  box(348,341,260,50,step>1?'#eaf3e9':paper,step>1?green:grid)
+  text('Reject unexpected request',478,366,18,green,'center',236)
+  footer('Read who can spend, and how much.','Illustration only. Never sign a request just to watch a lesson.')
  }else if(id==='ledger'||id==='custody'||id==='storage'){
   const def=({
    ledger:['The wallet is not a vault of coins','The network records balances and transfers.',
