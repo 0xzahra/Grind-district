@@ -334,11 +334,11 @@ export async function startCity(onReveal: () => void, onFail: (error: unknown) =
     const gain = adjustNeeds({ social: 10 }, 'quiet')
     const said = who ? `${who.name}: ${line}` : line
     greetToast(gain ? `${said} · ${gain}` : said)
-    speakNpc(line, who ? { npc: `resident-${who.seed}`, gender: who.gender, seed: who.seed }
+    const spoken=speakNpc(line, who ? { npc: `resident-${who.seed}`, gender: who.gender, seed: who.seed }
       : { npc: 'greet', gender: getSave().body === 'zuri' ? 'f' : 'm', seed: 1 })
     // You say hello (your mouth moves), then they answer face to face.
     avatar.object.userData.talkUntil = performance.now() + 900
-    who?.say(line)
+    who?.say(line,spoken)
     greetShown = 0; greetCool = 20; greetBtn.hidden = true
   })
   let greetToast: (m: string) => void = () => {}

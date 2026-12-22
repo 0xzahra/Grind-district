@@ -2,6 +2,7 @@ import { streetHeight } from './galleryPlan.ts'
 import { liteOn } from './deviceTier.ts'
 import { CAFE_NAME, BOARD_NAME } from './cafeFlag.ts'
 import { speakNpc, stopPassingSpeech } from './speech.ts'
+import { applyResidentVoice, type ResidentVoiceEvent } from './residentVoice.ts'
 import { cityHour } from './cityClock.ts'
 import { steadyPlate } from './rig.ts'
 import * as THREE from 'three'
@@ -178,11 +179,11 @@ export function bodyHit(ray: THREE.Ray, x: number, z: number, radius = 0.45): nu
   return along > 0 ? along : null
 }
 
-export function createCrowd(scene: THREE.Scene, placeName: (x: number, z: number) => string = () => 'the city'): { setFreeWill: (on: boolean) => void; tick: (dt: number, player?: { x: number; z: number }, quiet?: boolean) => Obstacle[]; nearest: (x: number, z: number, r: number) => boolean; nearestPerson: (x: number, z: number, r: number) => { name: string; gender: 'f' | 'm'; seed: number; say: (text: string) => void } | null; nearInfo: (x: number, z: number, r: number) => CrowdInfo | null; talker: () => { x: number; z: number } | null; occupied: (x: number, z: number) => boolean; pick: (ray: THREE.Raycaster, maxAlong?: number) => CrowdInfo | null; robotAt: () => { x: number; z: number }; debug: () => Array<{ x: number; z: number; state: string; body: string }> } {
+export function createCrowd(scene: THREE.Scene, placeName: (x: number, z: number) => string = () => 'the city'): { setFreeWill: (on: boolean) => void; tick: (dt: number, player?: { x: number; z: number }, quiet?: boolean) => Obstacle[]; nearest: (x: number, z: number, r: number) => boolean; nearestPerson: (x: number, z: number, r: number) => { name: string; gender: 'f' | 'm'; seed: number; say: (text: string, spoken?: boolean) => void } | null; nearInfo: (x: number, z: number, r: number) => CrowdInfo | null; talker: () => { x: number; z: number } | null; occupied: (x: number, z: number) => boolean; pick: (ray: THREE.Raycaster, maxAlong?: number) => CrowdInfo | null; robotAt: () => { x: number; z: number }; debug: () => Array<{ x: number; z: number; state: string; body: string }> } {
   const people: Person[] = []
   let talkingNow: { i: number; until: number } | null = null
   /** Resident `i` says a line to the player: mouth, the talk clip and a turn to face them, for its reading time. */
-  const talkTo = (i: number, text: string) => {
+  const talkTo = (i: number, text: string, spoken=false) => {
     const p = people[i]; if (!p) return
     const until = performance.now() + Math.min(9000, 700 + text.length * 60)
     // Someone answering a nearby player now pauses instead of gliding past mid-sentence.
@@ -190,6 +191,7 @@ export function createCrowd(scene: THREE.Scene, placeName: (x: number, z: number
       p.sim.wait=Math.max(p.sim.wait??0,(until-performance.now())/1000)
     }
     p.avatar.object.userData.talkUntil = until
+    if(__STUDIO_TITLE__)p.avatar.object.userData.speechExpected=spoken
     talkingNow = { i, until }
     const g = gaze[i] ?? (gaze[i] = { t: 0, cool: 0 }); g.t = 0; g.cool = 0
   }
@@ -254,6 +256,23 @@ export function createCrowd(scene: THREE.Scene, placeName: (x: number, z: number
     })
   }
   assignPoses()
+  if(__STUDIO_TITLE__)window.addEventListener('gd:voice',e=>{
+    const d=(e as CustomEvent<ResidentVoiceEvent>).detail
+    const match=/^resident-(\d+)$/.exec(d?.who??'')
+    const i=match?Number(match[1]):-1,p=people[i]
+    if(!p)return
+    const root=p.avatar.object
+    applyResidentVoice(root,d)
+    if(d.on){
+      // Keep a nearby resident facing the listener while the real voice runs.
+      if(lastPlayer&&Math.hypot(p.sim.x-lastPlayer.x,p.sim.z-lastPlayer.z)<4){
+        p.sim.wait=Math.max(p.sim.wait??0,2)
+        talkingNow={i,until:Infinity}
+      }
+    }else{
+      if(talkingNow?.i===i)talkingNow=null
+    }
+  })
   const unit = robot()
   unit.object.position.set(unit.x, 0, unit.z)
   unit.object.userData.camPass = true
@@ -324,7 +343,7 @@ export function createCrowd(scene: THREE.Scene, placeName: (x: number, z: number
       people.forEach((p, i) => { const d = Math.hypot(p.sim.x - x, p.sim.z - z); if (d < bd) { bd = d; best = i } })
       if (best < 0) return null
       const p = people[best]!
-      return { name: persona(p).name, gender: p.sim.spec.body === 'zuri' ? 'f' : 'm', seed: best, say: (text: string) => talkTo(best, text) }
+      return { name: persona(p).name, gender: p.sim.spec.body === 'zuri' ? 'f' : 'm', seed: best, say: (text: string, spoken=false) => talkTo(best, text, spoken) }
     },
     /** Who the nearest visible resident is (the passing card): name, trade, what they are doing now. */
     nearInfo(x, z, r) {
@@ -372,12 +391,15 @@ export function createCrowd(scene: THREE.Scene, placeName: (x: number, z: number
           const line = turn % 2 === 0 ? per.lines[(i + turn / 2) % per.lines.length]!
             : turn % 4 === 1 ? `Feeling ${moodOf(i)} today.` : `${routineNow(i)}.`
           const sp = bubble(`${per.name}: ${line}`); p.avatar.object.add(sp); live.push({ sp, host: p.avatar.object, ttl: 3.6 })
-          if (speakNpc(line, { npc: `resident-${i}`, gender: p.sim.spec.body === 'zuri' ? 'f' : 'm', seed: i, passing: true, done: () => { passing = -1 } })) passing = i
-          talkTo(i, line)
+          const spoken=speakNpc(line, { npc: `resident-${i}`, gender: p.sim.spec.body === 'zuri' ? 'f' : 'm', seed: i, passing: true, done: () => { passing = -1 } })
+          if(spoken)passing=i
+          talkTo(i, line,spoken)
         }
       }
       // Look at the player only when very close (< 2.2 m) and only briefly (2 s, then 12 s cooldown).
       // Otherwise walkers face where they walk, and paused people face their nearest paused partner (chatting).
+      if(__STUDIO_TITLE__&&player)for(const p of people)if(p.avatar.object.userData.speechActive&&Math.hypot(p.sim.x-player.x,p.sim.z-player.z)<4)
+        p.sim.wait=Math.max(p.sim.wait??0,.25)
       const before = people.map((person) => ({ x: person.sim.x, z: person.sim.z }))
       poseClock += dt
       if (Math.floor(poseClock / 40) !== Math.floor((poseClock - dt) / 40)) assignPoses()

@@ -19,7 +19,7 @@ export type Piece = {
   couture?: 'pearl-dress' | 'gold-dress' | 'pearl-bra' | 'gold-bra' | 'diamond-bra'
 }
 export const PIECES: Piece[] = [
-  // Free Studio looks are opt-in; existing outfits, gear, and saves stay exactly as equipped.
+  // Free Studio looks. Existing outfits, gear, and saves stay exactly as equipped.
   ...(typeof __STUDIO_TITLE__ !== 'undefined' && __STUDIO_TITLE__ ? [
     { id: 'studio-boulevard-gent', slot: 'look', label: 'Studio boulevard hoodie', usd: 0, for: 'gent', hex: 0x174838, figure: 'man1', hoodie: 'studio', palette: { top: 0x174838, bottom: 0x172d25, shoes: 0xf8f4e8 } },
     { id: 'studio-boulevard-lady', slot: 'look', label: 'Studio boulevard hoodie', usd: 0, for: 'lady', hex: 0x174838, figure: 'woman3', hoodie: 'studio', palette: { top: 0x174838, bottom: 0x172d25, shoes: 0xf8f4e8 } },
@@ -139,6 +139,19 @@ const save = () => localStorage.setItem(KEY, JSON.stringify(store))
 export const owns = (id: string) => store.owned.includes(id) || !PIECES.find((p) => p.id === id)?.usd
 export const worn = (): Worn => store.worn
 export const piece = (id?: string) => PIECES.find((p) => p.id === id)
+/** New visitor only: give the real free Studio outfit before their first city
+ * scene. Existing wardrobes and migrated/signed-in saves are never changed. */
+export function initStudioGuestWardrobe(body:'player'|'zuri') {
+  if(typeof __STUDIO_TITLE__==='undefined'||!__STUDIO_TITLE__)return false
+  try {
+    if(localStorage.getItem(KEY)||store.worn.look||store.worn.top||store.worn.bottom||store.worn.shoes||store.worn.acc.length)return false
+    const p=piece(body==='zuri'?'studio-campus-hijab':'studio-boulevard-gent')
+    if(!p||p.usd!==0)return false
+    store.worn.look=p.id
+    save()
+    return true
+  }catch{return false}
+}
 /** The complete look the Colour swatches now recolour (device-local, outside the save: the swatch colour itself is
  *  the save's own tint). Wearing a different look shows that look in its own colours until a swatch is tapped. */
 const LOOK_TINT = 'gd.lookTint'

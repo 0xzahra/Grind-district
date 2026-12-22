@@ -80,7 +80,7 @@ export function talkGestures(figure: THREE.Object3D, who: string): Gesturer {
       if (mouth) {
         // Syllables (fast) inside phrases (slow), so it reads as speech rather than a flapping lid.
         const open = speaking ? (audioMouth?.() ?? mouthOpen(t)) : 0
-        mouth.visible = talk > 0.05
+        mouth.visible = talk > 0.05 && (!__STUDIO_TITLE__ || open > .035)
         mouth.scale.y = 0.12 + 0.62 * open * talk
       }
       const busy = talk > 0.01 || nodT >= 0 || waveT >= 0 || pointT >= 0

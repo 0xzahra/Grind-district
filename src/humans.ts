@@ -35,6 +35,7 @@ export type Look = {
   makeup?: Makeup
   /** The player's own figure: the texture is drawn at twice the size with the face sharpened. */
   sharp?: boolean
+  studioSleeves?: boolean // ivory cloth on the actual arm UVs of the free Studio hoodie
   /** A beaded couture look (couture.ts): real beads on the figure, and for the bralette sets a bare midriff. */
   couture?: Couture
 }
@@ -283,9 +284,26 @@ function offThread(t: Template, detail: number, job: DressJob): Promise<Wire | n
     })
   })
 }
+const sleevesByModel=new Map<string,Float32Array>()
+function sleeveTriangles(t:Template):Float32Array{
+  let packed=sleevesByModel.get(t.name)
+  if(packed)return packed
+  const m=t.scene.getObjectByName('Person') as THREE.SkinnedMesh|undefined
+  const uv=m?.geometry.getAttribute('uv'),si=m?.geometry.getAttribute('skinIndex'),sw=m?.geometry.getAttribute('skinWeight')
+  if(!m||!uv||!si||!sw)return new Float32Array()
+  const names=m.skeleton.bones.map(b=>b.name),weights=new Float32Array(uv.count)
+  for(let i=0;i<uv.count;i++)for(let j=0;j<4;j++)if(/_(UpperArm|Forearm|Hand)$/.test(names[si.getComponent(i,j)]??''))weights[i]!+=sw.getComponent(i,j)
+  const index=m.geometry.index?.array??Array.from({length:uv.count},(_,i)=>i),tri:number[]=[]
+  for(let n=0;n+2<index.length;n+=3){
+    const a=index[n]!,b=index[n+1]!,c=index[n+2]!
+    if(Math.max(weights[a]!,weights[b]!,weights[c]!)<.32)continue
+    for(const i of [a,b,c])tri.push(uv.getX(i),uv.getY(i),weights[i]!)
+  }
+  packed=new Float32Array(tri);sleevesByModel.set(t.name,packed);return packed
+}
 /** The texture with each region shifted to the look's colour. `detail` 1 = full size, 0.5 = half (crowd). */
 function dress(t: Template, look: Look, detail: number): Promise<Skin | null> {
-  const key = `${t.name}|${detail}|${REGIONS.map((r) => (t.regions[r] ? look[r] ?? '' : '')).join(',')}|${look.sharp && detail >= 1 ? 's' : ''}|${hasMakeup(look.makeup) ? JSON.stringify(look.makeup) : ''}|${look.couture ?? ''}`
+  const key = `${t.name}|${detail}|${REGIONS.map((r) => (t.regions[r] ? look[r] ?? '' : '')).join(',')}|${look.sharp && detail >= 1 ? 's' : ''}|${hasMakeup(look.makeup) ? JSON.stringify(look.makeup) : ''}|${look.couture ?? ''}|${look.studioSleeves?'studio-sleeves':''}`
   let p = skins.get(key)
   if (!p) {
     // Per region: the target colour and the texture's own average, both linear.
@@ -302,6 +320,7 @@ function dress(t: Template, look: Look, detail: number): Promise<Skin | null> {
     // The player's own figure is drawn at twice the size with the face sharpened.
     const sharp = !!look.sharp && detail >= 1
     const job: DressJob = { colours: { target, mean, luma, keep }, sharp, makeup: hasMakeup(look.makeup) ? look.makeup : undefined }
+    if(look.studioSleeves)job.colours.studioSleeves=sleeveTriangles(t)
     const turn = () => (detail < 1 ? crowdTurn() : Promise.resolve())
     const here = () => pixelsAt(t, detail).then((px) => (px ? dressPixels(px.base, px.mask, px.w, px.h, job.colours, job) : null))
     // Couture: a fine beaded weave under the beads, and for a bralette set the top's cloth outside the cups and
@@ -848,12 +867,15 @@ export function upgradeToHuman(avatar: ShrimpAvatar, model: HumanModel, opts: { 
         const gait = !moving ? 0 : root.userData.walkOnly || speed < pace.walk * 1.75 ? 1 : speed < pace.jog * 1.6 ? 2 : 3
         // Talking: chatting with a neighbour, or saying a line to you (userData.talkUntil, a performance.now() time).
         const now = performance.now()
-        const speaking = !moving && (!!root.userData.chat || (root.userData.talkUntil ?? 0) > now)
+        const speaking = !moving && (!!root.userData.chat || (root.userData.talkUntil ?? 0) > now || (__STUDIO_TITLE__&&root.userData.speechActive))
         const chat = speaking && !!talk
         if (mouth) {
           const near = speaking && mixerLod(root) === 0
-          mouth.visible = near
-          if (near) mouth.scale.y = 0.12 + 0.62 * mouthOpen(now / 1000 + (root.id % 7))
+          const open=__STUDIO_TITLE__&&root.userData.speechExpected
+            ? (root.userData.speechActive?(root.userData.speechMouth?.()??mouthOpen(now/1000+(root.id%7))):0)
+            : mouthOpen(now/1000+(root.id%7))
+          mouth.visible = near&&(!__STUDIO_TITLE__||open>.035)
+          if(near)mouth.scale.y=.12+.62*open
         }
         const body = stride?.update(dt,speed,moving,turnIntent,!!root.userData.walkOnly,pace,durations[0]!,durations[1]!,durations[2]!)
         turnIntent=0

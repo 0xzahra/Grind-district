@@ -25,6 +25,11 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = '') 
 }
 
 const FREE_MODEST: Array<{ id: string; note: string }> = [
+  ...(__STUDIO_TITLE__?[
+    { id:'studio-boulevard-gent',note:'Free branded Studio hoodie' },
+    { id:'studio-boulevard-lady',note:'Free branded Studio hoodie' },
+    { id:'studio-campus-hijab',note:'Free modest Studio look' },
+  ]:[]),
   { id: 'tee-ivory', note: 'Free tee' },
   { id: 'kaftan-sand', note: 'Free kaftan' },
   { id: 'abaya-ink', note: 'Free abaya' },

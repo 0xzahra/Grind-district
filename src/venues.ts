@@ -296,7 +296,7 @@ export function buildMall(A: Arch, X: TravelCtx): void {
       cube(atelier, 0.15, 0.05, 1.80, displayGlow, 116.19, 3.00, z, false)
       cube(atelier, 0.10, 2.57, 1.70, emerald, 117.87, 1.64, z, false)
       const display = i === 0
-        ? person('man1', { pose: 'stand', detail: 0.55, look: { top: 0x174838, bottom: 0x172d25, shoes: 0xf8f4e8 }, extras: { hood: true, studioHood: true } })
+        ? person('man1', { pose: 'stand', detail: 0.55, look: { top: 0x174838, bottom: 0x172d25, shoes: 0xf8f4e8,studioSleeves:true }, extras: { hood: true, studioHood: true } })
         : person('woman2', { pose: 'stand', detail: 0.55, look: { top: 0x12503c, bottom: 0x172d25, shoes: 0xf8f4e8 } })
       display.position.set(117.10, 0.34, z)
       display.rotation.y = -Math.PI / 2

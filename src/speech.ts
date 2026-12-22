@@ -3,6 +3,7 @@
 import { duckMusic, scenePlaying } from './music.ts'
 import { ZAHRA_CLIPS } from './zahraVoice.ts'
 import { mouthEnergy } from './mouthEnergy.ts'
+import { deviceSpeechMouth } from './deviceSpeechMouth.ts'
 import { isEnglish, speechLang, untranslated, isTranslation, sourceOf, t } from './i18n.ts'
 const PREF = 'gd.voices'
 let fallback: boolean | undefined
@@ -222,9 +223,16 @@ function speakDevice(text: string, who: Speaker, want2: string): void {
     if (who.npc) npcTimer = window.setTimeout(() => {
       if (my === playToken) stopSpeaking()
     }, Math.max(10000, 4000 + text.length * 130))
-    u.onstart = () => { began(my, name) }
-    u.onend = () => ended(my, true)
-    u.onerror = () => failed(my, who)
+    const cue=__STUDIO_TITLE__?deviceSpeechMouth(u.text,u.rate):null
+    if(cue)activeMouth=()=>my===playToken&&nowName===name?cue.value(performance.now()):0
+    u.onstart = () => { if(my===playToken)cue?.start(performance.now()); began(my, name) }
+    if(cue){
+      u.onboundary=e=>{if(my===playToken)cue.boundary(e.charIndex,performance.now())}
+      u.onpause=()=>{if(my===playToken)cue.pause(performance.now())}
+      u.onresume=()=>{if(my===playToken)cue.resume(performance.now())}
+    }
+    u.onend = () => {cue?.end();ended(my, true)}
+    u.onerror = () => {cue?.end();failed(my, who)}
     speechSynthesis.speak(u)
   } catch { failed(my, who) }
 }

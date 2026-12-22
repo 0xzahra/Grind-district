@@ -17,6 +17,8 @@ import { chooseAge } from './playControls.ts'
 import { mountMenu, hasAccountSession } from './menu.ts'
 import { mountEntry } from './entry.ts'
 import { loadSave, currentRecapPlayer } from './state.ts'
+import { initStudioGuestWardrobe } from './wardrobe.ts'
+import { SAVE_KEY } from './logic.ts'
 import { beginRecap } from './dayRecap.ts'
 import { watchStarterReceipt } from './starterReceipt.ts'
 import { startTracking } from './track.ts'
@@ -351,7 +353,13 @@ window.addEventListener('gd-enter-city', () => {
 })
 
 watchStarterReceipt()
-loadSave(window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 900 ? 'low' : 'medium')
+let newStudioGuest=false
+try {
+  newStudioGuest=__STUDIO_TITLE__&&!hasAccountSession()&&localStorage.getItem('gd.fresh')==='1'&&
+    !localStorage.getItem(SAVE_KEY)&&!Object.keys(localStorage).some(k=>k.startsWith('gd.save.v1.'))
+} catch { /* keep existing wardrobe */ }
+const openingSave=loadSave(window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 900 ? 'low' : 'medium')
+if(newStudioGuest&&(openingSave.body==='player'||openingSave.body==='zuri'))initStudioGuestWardrobe(openingSave.body)
 startJourney()
 startTracking()
 

@@ -5,7 +5,7 @@ export type Rgb = [number, number, number]
 /** Per region (0 = none, then skin, hair, top, bottom, shoes): the target colour and the texture's own average, linear.
  *  Couture (couture.ts) adds `bare`: UV triangles of the top painted as skin in `bareTone` (a bralette's bare midriff,
  *  shoulders and arms), and `dots`: a fine beaded weave over the top and skirt, this many texels a bead. */
-export type Colours = { target: Array<Rgb | null>; mean: Rgb[]; luma: number[]; keep: number[]; bare?: Bare; bareTone?: Rgb; dots?: number }
+export type Colours = { target: Array<Rgb | null>; mean: Rgb[]; luma: number[]; keep: number[]; bare?: Bare; bareTone?: Rgb; dots?: number; studioSleeves?: Float32Array }
 /** A bralette on the figure: the top's triangles (u v x y z for each corner, rest pose in metres) and where the
  *  cups and band sit. Every texel of the top outside them is bare skin. */
 export type Bare = { tris: Float32Array; bust: number[]; underY: number; waistY: number }
@@ -60,10 +60,31 @@ export function rasterise(bare: Bare, w: number, h: number): Uint8Array {
   return out
 }
 
+/** Sleeve UV coverage from the real skinned arm vertices, not a rectangular
+ * overlay on the texture atlas. Only top-cloth pixels use this coverage. */
+export function sleeveCoverage(tris:Float32Array,w:number,h:number):Uint8Array{
+  const out=new Uint8Array(w*h)
+  for(let t=0;t+8<tris.length;t+=9){
+    const ax=tris[t]!*w,ay=tris[t+1]!*h,bx=tris[t+3]!*w,by=tris[t+4]!*h,cx=tris[t+6]!*w,cy=tris[t+7]!*h
+    const d=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy)
+    if(Math.abs(d)<1e-9)continue
+    const x0=Math.max(0,Math.floor(Math.min(ax,bx,cx))),x1=Math.min(w-1,Math.ceil(Math.max(ax,bx,cx)))
+    const y0=Math.max(0,Math.floor(Math.min(ay,by,cy))),y1=Math.min(h-1,Math.ceil(Math.max(ay,by,cy)))
+    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+      const px=x+.5,py=y+.5,l1=((by-cy)*(px-cx)+(cx-bx)*(py-cy))/d,l2=((cy-ay)*(px-cx)+(ax-cx)*(py-cy))/d,l3=1-l1-l2
+      if(l1<-.01||l2<-.01||l3<-.01)continue
+      const weight=tris[t+2]!*l1+tris[t+5]!*l2+tris[t+8]!*l3
+      const k=clamp((weight-.32)/.40,0,1),value=Math.round(255*k*k*(3-2*k)),i=y*w+x
+      if(value>out[i]!)out[i]=value
+    }
+  }
+  return out
+}
 /** Shift every masked pixel to its region's colour, in place. The mask's red picks the region, green its weight. */
 export function recolour(data: Uint8ClampedArray, mask: Uint8ClampedArray, w: number, h: number, c: Colours): void {
   const { target, mean, luma, keep } = c
   const n = w * h
+  const sleeve=c.studioSleeves?.length?sleeveCoverage(c.studioSleeves,w,h):null,cream=hexLin(0xf2e8d5)
   const bare = c.bare?.tris.length && c.bareTone ? rasterise(c.bare, w, h) : null, tone = c.bareTone
   // The beaded weave: a grid of round beads in texture space (scaled with the texture, so crowd and player match).
   const cell = c.dots ? Math.max(2, (c.dots * w) / 1024) : 0
@@ -91,7 +112,10 @@ export function recolour(data: Uint8ClampedArray, mask: Uint8ClampedArray, w: nu
     } else {
       const rel = (0.2126 * r + 0.7152 * g + 0.0722 * b) / luma[id]!
       const shade = clamp(1 + (rel - 1) * keep[id]!, 0.22, 1.9)
-      nr = tg[0] * shade; ng = tg[1] * shade; nb = tg[2] * shade
+      const mix=id===3&&sleeve?sleeve[i]!/255:0
+      nr = (tg[0]+(cream[0]-tg[0])*mix) * shade
+      ng = (tg[1]+(cream[1]-tg[1])*mix) * shade
+      nb = (tg[2]+(cream[2]-tg[2])*mix) * shade
       if (cell && (id === 3 || id === 4)) {
         // Inside a bead: lit dome with a bright crown; between beads: the darker net they are sewn to.
         const x = i % w, y = (i / w) | 0

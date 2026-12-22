@@ -14,6 +14,8 @@ const paths = {
   profile: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM4 20c1.5-7 14.5-7 16 0',
   wallet: 'M20 8V6a2 2 0 0 0-2-2H6a3 3 0 0 0 0 6h15v9H6a3 3 0 0 1-3-3V7m18 6h-5a2 2 0 0 0 0 4h5',
   light: 'M12 2v2m0 16v2m10-10h-2M4 12H2m17-7-2 2M7 17l-2 2m14 0-2-2M7 7 5 5m12 7a5 5 0 1 1-10 0 5 5 0 0 1 10 0Z',
+  moon: 'M20.4 15.1A8.7 8.7 0 0 1 8.9 3.6a9 9 0 1 0 11.5 11.5Z',
+  muted: 'M4 9h4l5-4v14l-5-4H4V9Zm12 1 5 5m0-5-5 5',
   sound: 'M4 9h4l5-4v14l-5-4H4V9Zm12 0a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10',
   settings: 'm10 3-.5 2.5-1.8.8-2.2-1.4-2 2 1.4 2.2-.8 1.9-2.1.5v3l2.1.5.8 1.8-1.4 2.2 2 2 2.2-1.4 1.8.8.5 2.6h3l.5-2.6 1.8-.8 2.2 1.4 2-2-1.4-2.2.8-1.8 2.1-.5v-3l-2.1-.5-.8-1.9 1.4-2.2-2-2-2.2 1.4-1.8-.8L13 3Zm1.5 6a3 3 0 1 1 0 6 3 3 0 1 1 0-6Z',
   close: 'm6 6 12 12M18 6 6 18',
@@ -59,8 +61,16 @@ export function mountStudioPhoneMenu(nav: HTMLElement, routes: Routes): (open: b
   const tools = buttons('tools')
   const lessonName = card.querySelector('small')!
   const prefs = () => {
-    buttons('light').setAttribute('aria-pressed', String(document.documentElement.dataset.ui === 'light'))
-    buttons('sound').setAttribute('aria-pressed', String(musicOn()))
+    const light = document.documentElement.dataset.ui === 'light', sound = musicOn()
+    const themeKey=buttons('light'), soundKey=buttons('sound')
+    themeKey.innerHTML=icon(light?'moon':'light')+(light?'Dark':'Light')
+    themeKey.title=light?'Switch to dark mode':'Switch to light mode'
+    themeKey.setAttribute('aria-label',themeKey.title)
+    themeKey.setAttribute('aria-pressed',String(light))
+    soundKey.innerHTML=icon(sound?'sound':'muted')+'Sound'
+    soundKey.title=sound?'Mute background music':'Play background music'
+    soundKey.setAttribute('aria-label',soundKey.title)
+    soundKey.setAttribute('aria-pressed',String(sound))
   }
   const setTools = (open: boolean) => {
     nav.dataset.studioTools = open ? 'open' : 'closed'
