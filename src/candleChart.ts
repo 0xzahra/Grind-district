@@ -34,7 +34,7 @@ export function candleChart(): CandleView {
   let chart: import('lightweight-charts').IChartApi | null = null
   let series: import('lightweight-charts').ISeriesApi<'Candlestick'> | null = null
   let pending: { bars: Bar[]; last: number } | null = null
-  let sig = '', dec = -1, dead = false, fitted = false
+  let sig = '', lastSig = '', dec = -1, dead = false, fitted = false
 
   const apply = (bars: Bar[], last: number) => {
     if (!series || !chart || !bars.length) return
@@ -43,12 +43,13 @@ export function candleChart(): CandleView {
     if (d !== dec) { dec = d; series.applyOptions({ priceFormat: { type: 'price', precision: d, minMove: 10 ** -d } }) }
     const s = `${bars.length}:${bars[0]![0]}:${tail[0]}:${tail[1]}`
     if (s !== sig) {
-      sig = s
+      sig = s; lastSig = ''
       series.setData(bars.map((b) => ({ time: b[0] as import('lightweight-charts').UTCTimestamp, open: b[1], high: b[2], low: b[3], close: b[4] })))
       if (!fitted) { chart.timeScale().fitContent(); fitted = true }
     }
     // The last candle follows the price now.
-    if (last > 0) series.update({ time: tail[0] as import('lightweight-charts').UTCTimestamp, open: tail[1], high: Math.max(tail[2], last), low: Math.min(tail[3], last), close: last })
+    const k = `${tail[0]}:${tail[1]}:${tail[2]}:${tail[3]}:${last}`
+    if (last > 0 && k !== lastSig) { lastSig = k; series.update({ time: tail[0] as import('lightweight-charts').UTCTimestamp, open: tail[1], high: Math.max(tail[2], last), low: Math.min(tail[3], last), close: last }) }
   }
 
   load().then((L) => {

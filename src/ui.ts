@@ -1045,7 +1045,13 @@ export function mountUi(
       raf = requestAnimationFrame(loop)
     }
     raf = requestAnimationFrame(loop)
-    return frame(symbol === 'unit' ? 'Trade' : 'Trenches desk', stack(ex.el, advice()))
+    const card = frame(symbol === 'unit' ? 'Trade' : 'Trenches desk', stack(ex.el, advice()))
+    if (__STUDIO_TITLE__) {
+      card.classList.add('studio-trade-sheet')
+      const closeButton = card.querySelector<HTMLButtonElement>('.sheet-head button:last-child')
+      if (closeButton) { closeButton.textContent = '×'; closeButton.setAttribute('aria-label', 'Close trade'); closeButton.title = 'Close' }
+    }
+    return card
   }
 
   // Gym: the timing minigame is gone. In 3D you walk to four stations inside; this panel is only the flat-map fallback.

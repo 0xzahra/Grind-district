@@ -935,8 +935,8 @@ export function todayTasks(save: Save): { label: string; done: boolean }[] {
   ]
 }
 
-export function buyHolding(ledger: number, holding: Holding, price: number, fraction: number): TradeResult {
-  if (fraction !== 0.25 && fraction !== 0.5 && fraction !== 1) return { ok: false, error: 'Pick a size.' }
+export function buyHolding(ledger: number, holding: Holding, price: number, fraction: number, exact = false): TradeResult {
+  if (exact ? !Number.isFinite(fraction) || fraction <= 0 || fraction > 1 : fraction !== 0.25 && fraction !== 0.5 && fraction !== 1) return { ok: false, error: 'Pick a size.' }
   if (!(price > 0)) return { ok: false, error: 'No price on the book.' }
   const spend = cents(ledger * fraction)
   if (spend < 1) return { ok: false, error: 'You need at least $1 in the practice ledger for that size.' }
@@ -947,8 +947,8 @@ export function buyHolding(ledger: number, holding: Holding, price: number, frac
   return { ok: true, ledger: cents(ledger - spend), holding: { qty: nextQty, avg: roundPx(avg) }, cash: spend, pnl: null }
 }
 
-export function sellHolding(ledger: number, holding: Holding, price: number, fraction: number): TradeResult {
-  if (fraction !== 0.25 && fraction !== 0.5 && fraction !== 1) return { ok: false, error: 'Pick a size.' }
+export function sellHolding(ledger: number, holding: Holding, price: number, fraction: number, exact = false): TradeResult {
+  if (exact ? !Number.isFinite(fraction) || fraction <= 0 || fraction > 1 : fraction !== 0.25 && fraction !== 0.5 && fraction !== 1) return { ok: false, error: 'Pick a size.' }
   if (!(price > 0)) return { ok: false, error: 'No price on the book.' }
   const qty = roundQty(holding.qty * fraction)
   if (qty <= 0) return { ok: false, error: 'No position to sell.' }

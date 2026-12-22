@@ -1,0 +1,90 @@
+/* The existing Trade desk, only mounted in Studio preview. No simulated execution rules live here. */
+html body #sheet .sheet-card.studio-trade-sheet {
+  --trade-surface:#123b2c; --trade-deep:#0a2c21; --trade-rim:rgba(212,180,117,.40); --trade-soft:rgba(255,255,255,.05);
+  --ink:#f8f4e8; --dim:#becdc3; --line:rgba(212,180,117,.25); --panel:rgba(255,255,255,.045); --up:#62e6b1; --down:#ff9da4;
+  width:min(1120px,100%); max-height:calc(100dvh - 24px); border-radius:22px !important;
+  border:1px solid var(--trade-rim) !important; background:linear-gradient(150deg,#123d2e,#071f17) !important;
+  box-shadow:0 24px 60px #0008, inset 0 1px 0 #d4b47550 !important; color:var(--ink); scrollbar-width:thin;
+}
+html[data-ui='light'] body #sheet .sheet-card.studio-trade-sheet {
+  --trade-surface:#fffdf6; --trade-deep:#f8f4e8; --trade-rim:#d4b47588; --trade-soft:#ece6d5;
+  --ink:#112b20; --dim:#53695b; --line:#d9d5c4; --panel:#f8f4e8; --up:#087a50; --down:#b02b39;
+  background:linear-gradient(150deg,#fffdf7,#f5efdf) !important; color:var(--ink);
+}
+html body #sheet .studio-trade-sheet .sheet-head { background:#0a2c21 !important; border-bottom:1px solid var(--trade-rim); border-radius:20px 20px 0 0; padding-block:12px !important; }
+html[data-ui='light'] body #sheet .studio-trade-sheet .sheet-head { background:#f8f4e8 !important; }
+html body #sheet .studio-trade-sheet .sheet-head h2 { font-size:19px !important; font-weight:750 !important; letter-spacing:.04em !important; color:var(--ink) !important; }
+html body #sheet .studio-trade-sheet .sheet-head button:last-child { width:39px!important;height:39px;min-height:39px;font-size:23px!important;line-height:1;padding:0!important;text-align:center;border:1px solid var(--trade-rim)!important;color:var(--ink)!important;background:var(--trade-soft)!important; }
+.studio-exchange,.studio-exchange .xch-body,.studio-exchange .xch-pane { display:grid;gap:12px;min-width:0; }
+.studio-trade-banner { display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:13px;border:1px solid var(--trade-rim);background:#0a2c21;color:#f8f4e8; }
+.studio-trade-banner>div { display:grid;gap:3px;min-width:0; }
+html body #sheet .studio-trade-sheet .studio-trade-banner :is(b,small) { color:#f8f4e8!important; }
+.studio-trade-banner b { font-size:15px;font-weight:700; }.studio-trade-banner small{font-size:11px;line-height:1.35;opacity:.86; }
+html body #sheet .studio-trade-sheet :is(.studio-trade-lab,.studio-trade-jump) { min-height:36px; border:1px solid var(--trade-rim)!important;border-radius:9px!important;background:var(--trade-soft)!important;color:var(--ink)!important;font-weight:650!important;text-align:center;padding:7px 12px!important; }
+html body #sheet .studio-trade-sheet .studio-trade-lab { background:#f8f4e8!important;color:#123b2c!important;white-space:nowrap; }
+.studio-trade-sheet .studio-exchange>.xch-seg { border:1px solid var(--trade-rim)!important;background:var(--trade-soft)!important;gap:5px; }
+html body #sheet .studio-trade-sheet .xch-seg button { text-align:center;font-size:13px!important;min-width:0;padding-inline:5px!important;font-weight:650!important;color:var(--dim)!important; }
+html body #sheet .studio-trade-sheet .xch-seg:not(.side) button[aria-selected=true] { color:#f8f4e8!important;background:linear-gradient(180deg,#1e6247,#0a2c21)!important;border:1px solid #d4b475!important;box-shadow:0 2px 0 #082418,inset 0 1px 0 #ffffff35!important; }
+html body #sheet .studio-trade-sheet .xch-seg.side button[aria-selected=true]:first-child{color:#f6fff9!important;background:linear-gradient(180deg,#178c61,#0a6340)!important;}
+html body #sheet .studio-trade-sheet .xch-seg.side button[aria-selected=true]:last-child{color:#fff3f3!important;background:linear-gradient(180deg,#c35863,#9a3440)!important;}
+.studio-trade-sheet .studio-exchange>.xch-seg[hidden],.studio-trade-sheet .xch [hidden]{display:none!important;}
+.studio-trade-jumps{display:flex;gap:7px;justify-content:flex-end;}
+.studio-trade-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:13px;align-items:start;}
+.studio-trade-surface{display:grid;gap:10px;align-content:start;min-width:0;padding:14px;border:1px solid var(--trade-rim);background:var(--trade-surface);border-radius:15px;scroll-margin-top:72px;}
+.studio-trade-positions{grid-column:1/-1;}
+html body #sheet .studio-trade-sheet .studio-trade-heading{margin:0;color:var(--ink)!important;font-size:16px;font-weight:750;letter-spacing:.01em;line-height:1.2;}
+.studio-trade-sheet .studio-trade-order-note{font-size:12px!important;margin:0;color:var(--dim)!important;}
+html body #sheet .studio-trade-sheet :is(.xch-ticket,.xch-tile,.xch-pos,.xch-box,.xch-port){background:var(--trade-deep)!important;border-color:var(--trade-rim)!important;box-shadow:none!important;}
+html body #sheet .studio-trade-sheet .xch-port-total{color:var(--ink)!important;}
+html body #sheet .studio-trade-sheet .xch-price{color:var(--ink)!important;font-size:clamp(27px,5vw,38px);}
+.studio-trade-sheet .xch-chartbox[data-mode=candles]{height:270px;}
+.studio-trade-sheet .xch-chart{height:210px;}
+html body #sheet .studio-trade-sheet :is(input.xch-search,input.xch-amount,select){border:1px solid var(--trade-rim)!important;border-radius:10px!important;background:var(--trade-deep)!important;color:var(--ink)!important;}
+.studio-trade-sheet .xch-chips{margin:0;padding:3px 0;}
+html body #sheet .studio-trade-sheet .xch-chip[aria-pressed=true]{background:var(--trade-soft)!important;color:var(--ink)!important;border-color:#d4b475!important;}
+html body #sheet .studio-trade-sheet .xch-go{border:1px solid #d4b47580!important;background:linear-gradient(180deg,#168e61,#0b6542)!important;color:#fff!important;box-shadow:0 3px 0 #075236,inset 0 1px 0 #ffffff40!important;text-align:center;}
+html body #sheet .studio-trade-sheet :is(.xch-go.sell,.xch-go.short){background:linear-gradient(180deg,#bf5661,#963341)!important;color:#fff!important;box-shadow:0 3px 0 #70252f!important;}
+html body #sheet .studio-trade-sheet .xch-go.convert{background:linear-gradient(180deg,#e9cd8f,#caa35e)!important;color:#183224!important;box-shadow:0 3px 0 #9d793f!important;}
+.studio-trade-sheet .xch-go:active:not(:disabled){transform:translateY(2px);}
+.studio-trade-sheet .xch-book{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px;}.studio-trade-sheet .xch-book>.xch-group,.studio-trade-sheet .xch-book>.xch-note{grid-column:1/-1;}
+.studio-trade-history{border:1px solid var(--trade-rim);border-radius:12px;padding:12px 14px;background:var(--trade-surface);color:var(--ink);}
+.studio-trade-history summary{font-weight:700;cursor:pointer;}.studio-trade-history-rows{display:grid;gap:8px;margin-top:9px;}.studio-trade-history-row{display:flex;gap:12px;justify-content:space-between;align-items:start;border-top:1px solid var(--line);padding-top:8px;}.studio-trade-history-row>div{display:grid;gap:4px;min-width:0;}.studio-trade-history-row small{font-size:12px;overflow-wrap:anywhere;color:var(--dim);}.studio-trade-history-row time{font-size:11px;flex:none;color:var(--dim);}
+@media(max-width:700px){
+ html body #sheet .sheet-card.studio-trade-sheet{border-radius:18px!important;padding-inline:12px!important;max-height:calc(100dvh - 20px);}
+ .studio-trade-grid{grid-template-columns:minmax(0,1fr);gap:10px;}.studio-trade-surface{padding:11px;gap:9px;}
+ .studio-exchange>.xch-seg.tabs{grid-auto-flow:row!important;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-columns:auto!important;}
+ .studio-trade-sheet .studio-exchange>.xch-seg.tabs button{min-height:36px;}
+ .studio-trade-jumps{justify-content:stretch;}.studio-trade-jump{flex:1;}
+ .studio-trade-sheet .xch-chartbox[data-mode=candles]{height:190px;}.studio-trade-sheet .xch-chart{height:160px;}
+ .studio-trade-sheet .xch-seg.tf{display:flex!important;flex-wrap:wrap;max-width:100%;}.studio-trade-sheet .xch-seg.tf button{padding-inline:8px!important;}
+ .studio-trade-sheet .xch-tiles{gap:5px;}.studio-trade-sheet .xch-tile{padding:8px 7px;}.studio-trade-sheet .xch-tile b{font-size:13px;}
+ .studio-trade-sheet .xch-book{grid-template-columns:1fr;}
+}
+/* City desktop sheets ordinarily use a 470px side rail. Trade needs an explicit wider desk. */
+html body #sheet:has(.studio-trade-sheet){justify-items:center!important;align-items:center!important;padding:12px!important;}
+html body #sheet .sheet-card.studio-trade-sheet{width:min(1120px,calc(100vw - 24px))!important;max-width:min(1120px,calc(100vw - 24px))!important;max-height:calc(100dvh - 24px)!important;height:auto!important;}
+.studio-trade-sheet .studio-trade-surface{grid-template-columns:minmax(0,1fr);position:relative;isolation:isolate;}
+.studio-trade-sheet .studio-trade-market{overflow:hidden;}
+.studio-trade-sheet :is(.xch-quote,.xch-qhead,.xch-chartbox,.xch-pricerow,.xch-row,.xch-ticket){min-width:0;max-width:100%;width:100%;}
+.studio-trade-sheet .xch-quote{grid-template-columns:minmax(0,1fr);}.studio-trade-sheet .xch-pricerow{flex-wrap:wrap;}
+html body #sheet .studio-trade-sheet .xch-chartbox[data-mode=candles]{height:260px;overflow:hidden;}
+html body #sheet .studio-trade-sheet .xch-seg.tf{flex-wrap:wrap;max-width:100%;}
+html body #sheet .studio-trade-sheet .studio-exchange>.xch-seg.tabs{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-flow:row!important;overflow:visible;}
+@media(max-width:700px){
+ html body #sheet:has(.studio-trade-sheet){align-items:end!important;padding:8px!important;}
+ html body #sheet .sheet-card.studio-trade-sheet{width:calc(100vw - 16px)!important;max-width:calc(100vw - 16px)!important;max-height:calc(100dvh - 16px)!important;}
+ html body #sheet .studio-trade-sheet .studio-exchange>.xch-seg.tabs{grid-template-columns:repeat(3,minmax(0,1fr));}
+ html body #sheet .studio-trade-sheet .xch-chartbox[data-mode=candles]{height:186px;}
+}
+@media(max-width:700px){html body #sheet .sheet-card.studio-trade-sheet>.sheet-head{margin-inline:-12px!important;padding-inline:12px!important;max-width:none!important;}}
+.studio-trade-sheet .studio-trade-banner{isolation:isolate;position:relative;overflow:visible;}
+.studio-trade-sheet .studio-trade-banner .gd-context-bubble{margin-inline-start:0;}
+html body #sheet .studio-trade-sheet .studio-trade-banner .gd-context-bubble .gd-campus-bubble-panel :is(b,small,p,summary){color:var(--coach-ink)!important;}
+/* The legacy tab strip declares its grid columns !important; match that
+   priority so each desk remains reachable without six full-width rows. */
+html body #sheet .studio-trade-sheet .studio-exchange>.xch-seg.tabs{grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-auto-columns:auto!important;grid-auto-flow:row!important;gap:4px!important;}
+html body #sheet .studio-trade-sheet .studio-exchange>.xch-seg.tabs[hidden]{display:none!important;}
+html body #sheet .studio-trade-sheet .studio-exchange>.xch-seg.tabs button{min-height:40px!important;width:100%!important;}
+html body #sheet .studio-trade-sheet .studio-trade-banner{background:var(--trade-deep)!important;color:var(--ink)!important;}
+html body #sheet .studio-trade-sheet .studio-trade-banner>div:first-child :is(b,small){color:var(--ink)!important;}
+@media(max-width:700px){html body #sheet .studio-trade-sheet .studio-exchange>.xch-seg.tabs{grid-template-columns:repeat(3,minmax(0,1fr))!important;}}

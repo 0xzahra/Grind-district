@@ -42,6 +42,8 @@ const labs: Record<ZahraArea, Practical> = {
 export function createZahraGuide(area: ZahraArea, desk?: HTMLElement, bubble = false) {
   const rail = document.createElement('div')
   rail.className = 'gd-guide-rail'
+  const compactContext = __STUDIO_TITLE__ && bubble && area !== 'campus'
+  if (compactContext) rail.classList.add('gd-context-bubble')
   const line = (where: ZahraArea) => where === 'campus' || where === 'career' ? coachCues.campus : areaCues[where]
   const coach = coachBar(line(area))
   const play = document.createElement('button')
@@ -49,7 +51,7 @@ export function createZahraGuide(area: ZahraArea, desk?: HTMLElement, bubble = f
   play.className = 'gd-coach-key gd-coach-labs'
   play.textContent = 'Playground'
   play.setAttribute('aria-haspopup','dialog')
-  coach.add(play)
+  if (!compactContext) coach.add(play)
   const el = document.createElement('details')
   el.className = 'zahra-guide'
   const title = document.createElement('summary')
@@ -60,14 +62,14 @@ export function createZahraGuide(area: ZahraArea, desk?: HTMLElement, bubble = f
   check.append(prompt, answer)
   const picker = practicePicker(labs[area])
   // Put the chooser and its action together above the extra reading on short screens.
-  el.append(title, picker, tip, check)
+  el.append(title, ...(!compactContext ? [picker] : []), tip, check)
   rail.append(coach.bar, el)
   if (bubble) {
     rail.classList.add('gd-campus-bubble')
     const toggle = document.createElement('button')
     toggle.type = 'button'
     toggle.className = 'gd-study-bubble'
-    const guideLabel = area === 'atlas' ? 'Chain Atlas guide' : 'Campus guide'
+    const guideLabel = area === 'atlas' ? 'Chain Atlas guide' : area === 'radar' ? 'Rug Radar guide' : area === 'builders' ? 'Builders Hub guide' : area === 'campus' ? 'Campus guide' : 'Trading guide'
     toggle.setAttribute('aria-label', `Zahra · ${guideLabel}`)
     toggle.setAttribute('aria-expanded', 'false')
     mentorMark(toggle, guideLabel)
@@ -117,7 +119,7 @@ export function createZahraGuide(area: ZahraArea, desk?: HTMLElement, bubble = f
     const select = picker.querySelector('select')!
     select.value = labs[where]
     select.dispatchEvent(new Event('change'))
-    title.textContent = 'Tips & all labs'
+    title.textContent = compactContext ? 'Local tip & safety check' : 'Tips & all labs'
     tip.textContent = info.text
     check.open = false
     el.append(check)

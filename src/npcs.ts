@@ -276,7 +276,9 @@ export function createCrowd(scene: THREE.Scene, placeName: (x: number, z: number
   const unit = robot()
   unit.object.position.set(unit.x, 0, unit.z)
   unit.object.userData.camPass = true
-  scene.add(unit.object)
+  // Studio: keep Unit 4 assets and routing dormant until roaming agents are wanted.
+  if (!__STUDIO_TITLE__) scene.add(unit.object)
+  else unit.object.visible = false
   let robotLeg = 0
   // Unit 4 tends its corner of the east street (the spots it used to pace between, widened a little).
   const ROBOT_HOME = { x: 10.1, z: 7.6 }
@@ -455,6 +457,7 @@ export function createCrowd(scene: THREE.Scene, placeName: (x: number, z: number
         if (!away) obstacles.push({ kind: 'circle', x: person.sim.x, z: person.sim.z, r: person.radius })
       })
 
+      if (__STUDIO_TITLE__) return obstacles
       // Unit 4 has a job: it is the city's labelled agent and greets whoever comes near. With a player within
       // 6 m it stops, turns to face them and waits to be asked (tap it: what agents are, who is online now).
       // Otherwise it tends its corner: a fresh random spot each time, a varied pause, a varied pace, and it waits

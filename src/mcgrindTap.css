@@ -60,3 +60,9 @@
   #mg-shift .mg-station-key { font-size:11px; }
   #mg-shift .mg-pad button.mg-hit { font-size:12px; }
 }
+/* Compact the mobile shift without changing how equipment, timing or customer orders work. */
+#mg-shift.mg-studio-shift .mg-serves{gap:5px;}
+#mg-shift.mg-studio-shift .mg-sv{white-space:normal!important;overflow-wrap:anywhere;font-size:11px!important;line-height:1.1;padding:4px!important;min-height:40px!important;border-radius:10px!important;}
+#mg-shift.mg-studio-shift .mg-station-key{white-space:normal!important;overflow-wrap:anywhere;font-size:11px!important;line-height:1.15;padding:5px 2px!important;border-radius:10px!important;min-height:40px!important;}
+#mg-shift.mg-studio-shift .mg-quit{font-size:12px!important;min-height:38px!important;padding:6px 9px!important;}
+@media(max-width:640px){#mg-shift.mg-studio-shift{gap:7px;padding:9px;}#mg-shift.mg-studio-shift .mg-counter{max-height:155px;object-fit:contain;}}

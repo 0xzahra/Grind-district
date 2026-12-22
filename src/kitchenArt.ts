@@ -1104,6 +1104,16 @@ function tray(g: G, x: number, y: number, items: Item[], sc = 1): void {
 }
 export class CounterArt {
   readonly view = new View(640, 230, paintCounter)
+  private readonly studioPortraits = new Map<string,HTMLImageElement>()
+  private readonly studioDining = __STUDIO_TITLE__ ? new Image() : null
+  constructor() {
+    if (!__STUDIO_TITLE__) return
+    // Lightweight transparent renders of the actual game figures. No additional WebGL context during a shift.
+    for (const hair of ['short','kufi','afro','braids','gele','hijab']) {
+      const image = new Image(); image.src = `/screens/studio/mcgrind-customers/${hair}.png`; this.studioPortraits.set(hair,image)
+    }
+    if (this.studioDining) this.studioDining.src = '/screens/studio/hd/mcgrind-dining-l.webp'
+  }
   private sprites = new Map<number, Sprite>()
   private pass: Array<[Item, number]> = []
   private bumps = new Map<Item, number>()
@@ -1149,6 +1159,12 @@ export class CounterArt {
     }
     if (!this.view.begin(dpr)) return
     const g = this.view.g
+    const dining = this.studioDining
+    if (dining?.complete && dining.naturalWidth > 0) {
+      const h = dining.naturalWidth * 140 / 640, sy = Math.max(0, (dining.naturalHeight - h) * .45)
+      g.drawImage(dining,0,sy,dining.naturalWidth,h,0,0,640,140)
+      g.fillStyle = 'rgba(248,244,232,.10)'; g.fillRect(0,0,640,140)
+    }
     const list = [...this.sprites.values()].sort((a, b) => (a.state === 'line' ? 1 : 0) - (b.state === 'line' ? 1 : 0))
     if (!list.length) {
       g.font = `700 15px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'
@@ -1170,7 +1186,9 @@ export class CounterArt {
       }
       g.save(); g.globalAlpha = alpha; g.translate(s.x, y); g.scale(sc * 1.15, sc * 1.15)
       if (s.state === 'served' && now - s.t1 > 0.3) tray(g, 0, -4, s.items, 0.9)
-      person(g, s, now, s.state === 'left' ? 0 : s.state === 'served' ? 1 : s.k, s.state === 'line' && age > 0.5 && age < 1.8, holding)
+      const portrait = this.studioPortraits.get(s.look.hair)
+      if (portrait?.complete && portrait.naturalWidth > 0) g.drawImage(portrait,-46,-105,92,115)
+      else person(g, s, now, s.state === 'left' ? 0 : s.state === 'served' ? 1 : s.k, s.state === 'line' && age > 0.5 && age < 1.8, holding)
       g.restore()
       // the order bubble with a patience bar
       if (s.state === 'line' && !walking) {

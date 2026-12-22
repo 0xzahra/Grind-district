@@ -89,7 +89,7 @@ html[data-ui='light'] body.studio-hud-mounted .studio-first-step button:focus-vi
   --studio-top: max(12px, env(safe-area-inset-top));
   --studio-bottom: max(12px, env(safe-area-inset-bottom));
   --studio-hud-gap: 6px;
-  --studio-status-width: clamp(60px, 17vw, 68px);
+  --studio-status-width: clamp(52px, 15vw, 64px);
   --studio-menu-reserve: 50px;
   &.studio-shortcuts-attached { --studio-menu-reserve: 0px; }
   --gd-stick-right: max(var(--studio-rhs), calc(16px + var(--gd-right)));
@@ -137,30 +137,30 @@ html[data-ui='light'] body.studio-hud-mounted .studio-first-step button:focus-vi
     text-shadow: none!important;
     pointer-events: auto;
   }
-  #studio-hud-top button { border-radius: 22px; min-width: 44px; }
+  #studio-hud-top button { border-radius: 19px; min-width: 40px; min-height:40px; }
   #studio-hud-top .studio-hud-wallet:focus-visible { outline:2px solid var(--studio-focus); outline-offset:2px; }
   #studio-hud-top .studio-hud-wallet {
     /* Let the amount size the pill, not the leftover space in the header. */
     display: grid; place-items: center; text-align: center;
-    flex: 0 1 auto; min-width: 44px; padding: 4px 8px!important;
+    flex: 0 1 auto; min-width: 40px; padding: 3px 6px!important;
   }
   .studio-hud-brand {
     /* Noninteractive wordmark: give the balance its own key and leave the city visible. */
-    display: grid; place-items: center; flex: 0 0 clamp(31px, 9.3vw, 42px);
+    display: grid; place-items: center; flex: 0 0 clamp(42px, 12.2vw, 49px);
     min-height: 44px; pointer-events: none;
   }
   .studio-hud-brand img { display: block; width: 100%; height: auto; filter: drop-shadow(0 1px 2px #07271b9c); }
-  #studio-hud-top :is(.studio-hud-map,.studio-hud-alerts) { flex: 0 0 44px; }
+  #studio-hud-top :is(.studio-hud-map,.studio-hud-alerts) { flex: 0 0 40px; }
   /* Keep the two action buttons together next to visitors. */
   #studio-hud-top .studio-hud-map { margin-inline-start: auto!important; }
   .studio-hud-wallet > span { display: grid; justify-items: center; min-width: 0; }
   .studio-hud-wallet :is(b,small) {
     min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: center;
   }
-  .studio-hud-wallet b { color: var(--studio-hud-balance); -webkit-text-fill-color: currentColor; font: 750 clamp(11px,3.55vw,14px)/1.1 system-ui; font-variant-numeric: tabular-nums; }
+  .studio-hud-wallet b { color: var(--studio-hud-balance); -webkit-text-fill-color: currentColor; font: 730 clamp(10px,3.1vw,12px)/1.1 system-ui; font-variant-numeric: tabular-nums; }
   @media (max-width: 370px) { #studio-hud-top { gap: 4px; } }
   @media (max-width: 345px) { &:not(.studio-shortcuts-attached) #studio-hud-top { flex-wrap: wrap; } }
-  .studio-hud-wallet small { color: var(--studio-hud-rank); font: 650 10px/1.13 system-ui; }
+  .studio-hud-wallet small { color: var(--studio-hud-rank); font: 630 9px/1.13 system-ui; }
   .studio-hud-alerts span:not([hidden]) {
     position: absolute; right: -2px; top: -3px; min-width: 16px; padding: 1px;
     font: 750 10px/14px system-ui; border-radius: 10px; background: #00e676; color: #0a2c21;
@@ -196,11 +196,11 @@ html[data-ui='light'] body.studio-hud-mounted .studio-first-step button:focus-vi
   #city-status-row button#online-chip {
     box-sizing: border-box;
     width: auto; min-width: 44px; max-width: 100%;
-    height: auto!important; min-block-size: 44px!important;
-    padding: 4px 7px!important; gap: 4px!important;
+    height: auto!important; min-block-size: 40px!important;
+    padding: 3px 6px!important; gap: 3px!important;
   }
   #city-status-row button#online-chip b { font-size: clamp(10px, 3.08vw, 12px); }
-  #city-status-row button#online-chip::before { width: 8px; height: 8px; }
+  #city-status-row button#online-chip::before { width: 6px; height: 6px; }
   #city-status-row button#online-chip b {
     min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: center;
   }
@@ -548,3 +548,36 @@ html[data-ui='light'] body.studio-hud-mounted .studio-first-step button:focus-vi
 @layer studio-panels {
   html body.studio-hud-mounted #cc-sheet .mh-library :is(.mh-chain-list a,.mh-kym,.mh-chain-list code) {color:var(--sp-ink)!important}
 }
+/* Compact mobile header, with a larger wordmark but no lost visitor counts. */
+@media(max-width:820px),(orientation:portrait){
+ html body.studio-hud-mounted #studio-hud-top button svg{width:18px!important;height:18px!important;}
+ html body.studio-hud-mounted #studio-hud-top .studio-hud-brand{min-height:40px!important;}
+ html body.studio-hud-mounted #studio-hud-top .studio-hud-wallet :is(b,small){white-space:nowrap;}
+ html body.studio-hud-mounted #city-status-row button#online-chip b{font-size:11px!important;white-space:nowrap;}
+}
+/* Small public NPC identity and action row: keep chat, lesson links and detailed bio available. */
+html body.studio-hud-mounted #gd-modal .rp-card .rp-top{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)!important;gap:10px!important;align-items:center;}
+html body.studio-hud-mounted #gd-modal .rp-card .rp-shot{height:154px!important;max-height:154px!important;object-fit:contain;}
+html body.studio-hud-mounted #gd-modal .rp-card .rp-facts{gap:6px!important;}
+html body.studio-hud-mounted #gd-modal .rp-card .rp-social-keys{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:0!important;}
+html body.studio-hud-mounted #gd-modal .rp-card .rp-social-keys button{min-height:38px!important;padding:6px!important;font-size:13px!important;text-align:center!important;}
+html body.studio-hud-mounted #gd-modal .rp-card .rp-more{border-top:1px solid var(--sp-line);padding:8px 0;margin:8px 0;}
+html body.studio-hud-mounted #gd-modal .rp-card .rp-more summary{cursor:pointer;font-weight:700;min-height:36px;align-content:center;}
+html body.studio-hud-mounted #gd-modal .mg-card .mg-make{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;}
+html body.studio-hud-mounted #gd-modal .mg-card .mg-make button{min-height:40px!important;font-size:12px!important;padding:6px 3px!important;text-align:center!important;}
+html body.studio-hud-mounted #gd-modal .mg-card .mg-tabs{display:flex;flex-wrap:nowrap;gap:4px;overflow-x:auto;scrollbar-width:thin;}
+html body.studio-hud-mounted #gd-modal .mg-card .mg-tab{flex:none;min-height:36px!important;padding:5px 9px!important;font-size:12px!important;}
+html body.studio-hud-mounted #city-mentor:not([hidden]){width:min(226px,calc(100vw - 28px))!important;padding:8px 10px!important;border-radius:13px!important;background:var(--studio-hud-face)!important;color:var(--studio-hud-ink)!important;border:1px solid var(--studio-hud-edge)!important;box-shadow:var(--studio-hud-shadow),0 6px 16px #0005!important;}
+html body.studio-hud-mounted #city-mentor:not([hidden]) strong{color:var(--studio-hud-ink)!important;}
+html body.studio-hud-mounted #city-mentor:not([hidden]) p{font-size:12px!important;line-height:1.3!important;}
+html body.studio-hud-mounted #city-mentor:not([hidden]) button{width:38px!important;min-width:38px!important;height:38px!important;min-height:38px!important;background:var(--studio-hud-face)!important;color:var(--studio-hud-ink)!important;}
+/* Metas exercise cards share the theme instead of placing light text on an ivory card. */
+html body.studio-hud-mounted .meta-exhibit[open] :is(.meta-topbar,.meta-exercise,.meta-feedback,.meta-timeline details,.meta-choices button){background:var(--sp-slab)!important;color:var(--sp-ink)!important;border-color:var(--sp-line)!important;text-shadow:none!important;}
+html body.studio-hud-mounted .meta-exhibit[open] :is(.meta-exercise,.meta-feedback) :is(h3,h4,p,strong,small,button,summary){color:var(--sp-ink)!important;}
+html body.studio-hud-mounted .meta-exhibit[open] .meta-choices button[aria-pressed=true]{border:2px solid var(--sp-focus)!important;background:var(--sp-paper)!important;}
+html body.studio-hud-mounted .meta-exhibit[open] .meta-check{color:#fff!important;background:#13593d!important;}
+html body.studio-hud-mounted .meta-exhibit[open] .meta-topbar{width:auto!important;max-width:none!important;left:0;right:0;}
+html body.studio-hud-mounted #gd-modal .rp-card .rp-top:not(:has(.rp-shot)){grid-template-columns:minmax(0,1fr)!important;}
+html body.studio-hud-mounted #gd-modal .rp-card .rp-chat{padding:9px;gap:7px;}
+html body.studio-hud-mounted #gd-modal .rp-card .rp-chat-replies{gap:5px;}
+html body.studio-hud-mounted #gd-modal .rp-card .rp-chat-reply{padding:6px 9px!important;min-height:36px!important;font-size:12px!important;}

@@ -220,14 +220,14 @@ export function creditBoardReward(amount: number, rank: number): void {
   persist(); emit()
 }
 
-export function tradeCoin(id: string, side: 'buy' | 'sell', fraction: number): { ok: boolean; message: string } {
+export function tradeCoin(id: string, side: 'buy' | 'sell', fraction: number, exact = false): { ok: boolean; message: string } {
   const coin = COINS.find((c) => c.id === id)
   if (!coin) return { ok: false, message: 'Not listed.' }
   const rankIdx = RANKS.findIndex((r) => r.id === rankFor(save.xp).id)
   if (RANKS.findIndex((r) => r.id === coin.minRank) > rankIdx) return { ok: false, message: `Opens at ${RANKS.find((r) => r.id === coin.minRank)!.label}.` }
   const price = save.coinPrices[id] ?? coin.base
   const holding = save.coins[id] ?? { qty: 0, avg: 0 }
-  const result = side === 'buy' ? buyHolding(save.ledger, holding, price, fraction) : sellHolding(save.ledger, holding, price, fraction)
+  const result = side === 'buy' ? buyHolding(save.ledger, holding, price, fraction, exact) : sellHolding(save.ledger, holding, price, fraction, exact)
   if (!result.ok) return { ok: false, message: result.error }
   save.ledger = result.ledger
   save.coins[id] = result.holding
@@ -695,10 +695,10 @@ export type TradeFill = {
   rankedUp?: RankId
 }
 
-export function trade(symbol: 'unit' | 'meme', side: 'buy' | 'sell', fraction: number, plan: boolean): TradeFill {
+export function trade(symbol: 'unit' | 'meme', side: 'buy' | 'sell', fraction: number, plan: boolean, exact = false): TradeFill {
   const price = symbol === 'unit' ? save.unitPrice : save.memePrice
   const holding = symbol === 'unit' ? save.unit : save.meme
-  const result = side === 'buy' ? buyHolding(save.ledger, holding, price, fraction) : sellHolding(save.ledger, holding, price, fraction)
+  const result = side === 'buy' ? buyHolding(save.ledger, holding, price, fraction, exact) : sellHolding(save.ledger, holding, price, fraction, exact)
   if (!result.ok) return { ok: false, message: result.error }
   save.ledger = result.ledger
   if (symbol === 'unit') save.unit = result.holding

@@ -1,6 +1,7 @@
 import { LIFE } from './lifeLessons.ts'
 import { sideLessonKey, lessonRoutes, type Desk } from './lessonLinks.ts'
 import { createZahraGuide } from './zahraGuide.ts'
+import './studioTrade.css'
 // The trading screen: Spot, Perps and Convert on one clean card. One asset in focus at a time with a big price,
 // a simple line chart and a single order ticket; the market list sits underneath. Practice prices only.
 import { COINS, COIN_CATEGORIES, RANKS, SKILL_META, TOKEN_IDS, cents, coinPrice, formatQty, money, rankFor, seasonAt, seasonLabel, type Holding, type RankId, type SkillId } from './logic.ts'
@@ -118,7 +119,7 @@ const series = (a: Asset): number[] => { const s = getSave(); if (a.desk === 'un
 const change = (a: Asset): number => { const real = isLive(a) ? liveChange(a.id) : undefined; if (real !== undefined) return real; const s = series(a); const first = s[0] ?? priceOf(a); return first > 0 ? (priceOf(a) / first - 1) * 100 : 0 }
 // Line or candles: the player's pick, kept on this device (not in the save).
 const CHART_KEY = 'gd.xch.chart'
-let chartMode: 'line' | 'candles' = (() => { try { return localStorage.getItem(CHART_KEY) === 'candles' ? 'candles' : 'line' } catch { return 'line' } })()
+let chartMode: 'line' | 'candles' = (() => { try { const saved = localStorage.getItem(CHART_KEY); return saved === 'candles' || (__STUDIO_TITLE__ && saved !== 'line') ? 'candles' : 'line' } catch { return 'line' } })()
 // The chart's timeframe (seconds per candle), kept on this device. Live coins only; practice assets keep their tape.
 const TF_KEY = 'gd.xch.tf'
 let chartTf: number = (() => { try { const v = Number(localStorage.getItem(TF_KEY)); return TIMEFRAMES.some(([, g]) => g === v) ? v : 3600 } catch { return 3600 } })()
@@ -188,7 +189,7 @@ const icon = (a: Asset): HTMLElement => {
 
 export function renderExchange(desk: 'unit' | 'meme', hooks: { finish: (message: string, rankedUp?: RankId) => void }, initial:Desk='spot'): { el: HTMLElement; paint: () => void } {
   startTape()
-  const root = h('div', 'xch')
+  const root = h('div', __STUDIO_TITLE__ ? 'xch studio-exchange' : 'xch')
   let tab: Desk = initial
   wantFast()
   let live: Array<() => void> = []
@@ -353,7 +354,7 @@ export function renderExchange(desk: 'unit' | 'meme', hooks: { finish: (message:
       for (const st of getSave().stakes ?? []) out.push({ key: `stake:${st.id}`, a: asset(st.coin), qty: st.qty, avg: st.avg, stake: st })
       return out
     }
-    let shape = '\u0000'
+    let shape = '\u0000', totalSignature = '', mixSignature = ''
     let painters: Array<() => { value: number; pnl: number; cost: number }> = []
     const build = (list: Pos[]) => {
       rows.replaceChildren(); painters = []
@@ -401,7 +402,7 @@ export function renderExchange(desk: 'unit' | 'meme', hooks: { finish: (message:
     }
     live.push(() => {
       const list = positions()
-      const next = list.map((p) => p.key).join('|')
+      const next = list.map((p) => `${p.key}:${p.qty}:${p.avg}:${p.perp?.margin ?? ''}`).join('|')
       if (next !== shape) { shape = next; build(list) }
       let held = 0, pnl = 0, cost = 0
       const parts: Array<{ tint: string; v: number }> = []
@@ -409,12 +410,14 @@ export function renderExchange(desk: 'unit' | 'meme', hooks: { finish: (message:
       const cash = getSave().ledger
       total.textContent = money(cash + held)
       sub.textContent = `Cash ${short(cash)} · In positions ${short(held)}`
-      pnlAll.replaceChildren(h('span', 'xch-label', 'Open P/L'), h('b', '', list.length ? signed(pnl) : '$0.00'), h('small', '', list.length && cost > 0 ? `${pnl >= 0 ? '+' : ''}${(pnl / cost * 100).toFixed(2)}%` : '—'))
-      pnlAll.dataset.dir = list.length ? dir(pnl) : ''
+      const pnlLabel = list.length ? signed(pnl) : '$0.00', pnlPct = list.length && cost > 0 ? `${pnl >= 0 ? '+' : ''}${(pnl / cost * 100).toFixed(2)}%` : '—'
+      const totalKey = `${pnlLabel}|${pnlPct}|${list.length}`
+      if (totalKey !== totalSignature) { totalSignature = totalKey; pnlAll.replaceChildren(h('span', 'xch-label', 'Open P/L'), h('b', '', pnlLabel), h('small', '', pnlPct)); pnlAll.dataset.dir = list.length ? dir(pnl) : '' }
       lastAll = { pnl, cost }; shareAll.hidden = !list.length || cost <= 0
-      // Allocation bar: cash plus each position, in its coin's colour.
-      const sum = cash + held
-      mix.replaceChildren(...[{ tint: '#5fae7d', v: cash }, ...parts].filter((x) => x.v > 0 && sum > 0).map((x) => { const seg = h('i'); seg.style.flexGrow = String(x.v / sum); seg.style.background = x.tint; return seg }))
+      // Allocation bar: cash plus each position, in its coin's colour. Avoid rebuilding while quotes are unchanged.
+      const sum = cash + held, segments = [{ tint: '#5fae7d', v: cash }, ...parts].filter(x => x.v > 0 && sum > 0)
+      const mixKey = segments.map(x => `${x.tint}:${(x.v / sum).toFixed(6)}`).join('|')
+      if (mixKey !== mixSignature) { mixSignature = mixKey; mix.replaceChildren(...segments.map(x => { const seg = h('i'); seg.style.flexGrow = String(x.v / sum); seg.style.background = x.tint; return seg })) }
     })
     return card
   }
@@ -487,9 +490,11 @@ export function renderExchange(desk: 'unit' | 'meme', hooks: { finish: (message:
         return total > 0 ? Math.min(1, spotCustom / total) : 0
       }
       go.onclick = () => {
+        const exact = __STUDIO_TITLE__ && spotCustom !== null
+        if (exact && spotCustom! > (spotSide === 'sell' ? holdingOf(a).qty : getSave().ledger) + 1e-9) { done({ ok: false, message: 'That order exceeds your available practice balance.' }); return }
         const f = share(); if (f <= 0) return
         const before = holdingOf(a), q0 = before.qty, avg0 = before.avg, p0 = priceOf(a), side = spotSide
-        done(a.desk ? trade(a.desk, spotSide, f, plan) : tradeCoin(a.id, spotSide, f), false, () => {
+        done(a.desk ? trade(a.desk, spotSide, f, plan, exact) : tradeCoin(a.id, spotSide, f, exact), false, () => {
           const moved = Math.abs(holdingOf(a).qty - q0), sold = side === 'sell' && avg0 > 0
           return { kind: 'Trade', title: a.sym, sub: `${a.name} · Spot`, tint: a.tint, headline: `${side === 'buy' ? 'Bought' : 'Sold'} ${formatQty(moved)} ${a.sym}`, pct: sold ? (p0 / avg0 - 1) * 100 : 0, rows: [['Price', coinPrice(p0)], ...(sold ? [['Bought at', coinPrice(avg0)] as [string, string]] : [])], usd: sold ? (p0 - avg0) * moved : undefined }
         })
@@ -1055,17 +1060,72 @@ export function renderExchange(desk: 'unit' | 'meme', hooks: { finish: (message:
     return box
   }
 
+  // Studio changes presentation only: move existing interactive DOM nodes, not their order logic.
+  // Spot holdings and perpetual positions have a clear home below the order workspace on mobile.
+  const deskLayout = (pane: HTMLElement): HTMLElement => {
+    if (tab !== 'spot' && tab !== 'perps') return pane
+    const grid = h('div', 'studio-trade-grid')
+    const market = h('section', 'studio-trade-surface studio-trade-market')
+    const order = h('section', 'studio-trade-surface studio-trade-order')
+    const positions = h('section', 'studio-trade-surface studio-trade-positions')
+    market.setAttribute('aria-label', 'Market chart and asset selection')
+    order.setAttribute('aria-label', 'Order ticket')
+    positions.setAttribute('aria-label', 'Positions')
+    order.tabIndex = -1; positions.tabIndex = -1
+    market.append(h('h3', 'studio-trade-heading', 'Market'))
+    order.append(h('h3', 'studio-trade-heading', tab === 'spot' ? 'Market order' : 'Practice perpetual order'))
+    positions.append(h('h3', 'studio-trade-heading', tab === 'spot' ? 'Your holdings & positions' : 'Your open positions'))
+    for (const child of Array.from(pane.children)) {
+      if (child.matches('.xch-quote,.xch-search,.ac-more,.xch-chips,.an-strip')) market.append(child)
+      else if (child.matches('.xch-ticket,.xch-tiles,.xch-share,.xch-result')) order.append(child)
+      else if (child.matches('.xch-port,.xch-book')) positions.append(child)
+    }
+    if (!order.querySelector('.xch-ticket')) order.append(h('p', 'xch-note', 'This market is locked at your current rank. Select an available asset to place an order.'))
+    else order.append(h('p', 'studio-trade-order-note', tab === 'spot' ? 'Instant simulated execution at the displayed practice price.' : 'Earned play-money margin only. Review liquidation before opening.'))
+    const shortcuts = h('div', 'studio-trade-jumps')
+    const jump = (label: string, target: HTMLElement) => {
+      const button = h('button', 'studio-trade-jump', label); button.type = 'button'
+      button.onclick = () => { target.scrollIntoView({ block: 'start', behavior: 'instant' }); target.focus({ preventScroll: true }) }
+      shortcuts.append(button)
+    }
+    jump('Order ticket', order); jump('Positions', positions)
+    grid.append(market, order, positions)
+    pane.prepend(shortcuts, grid)
+    return pane
+  }
+  const history = h('details', 'studio-trade-history')
+  const historyRows = h('div', 'studio-trade-history-rows')
+  history.append(h('summary', '', 'Recent trading activity'), historyRows)
+  let historySignature = ''
+  const paintHistory = () => {
+    const rows = getSave().activities.filter(a => a.kind === 'trade' || (a.kind === 'money' && /^(Opened|Closed|Liquidated) .+ (long|short) \d+x$/.test(a.label))).slice(0, 8)
+    const signature = rows.map(a => a.id).join(',')
+    if (historySignature === signature && historyRows.childElementCount) return
+    historySignature = signature
+    historyRows.replaceChildren(...rows.map(a => {
+      const row = h('div', 'studio-trade-history-row')
+      const copy = h('div'); copy.append(h('b', '', a.label), h('small', '', a.detail))
+      row.append(copy, h('time', '', new Date(a.at).toLocaleDateString()))
+      return row
+    }))
+    if (!rows.length) historyRows.append(h('p', 'xch-note', 'Your simulated orders will appear here.'))
+  }
   const body = h('div', 'xch-body')
   const related = document.createElement('details')
   related.className = 'linked-lessons'
-  const guide = createZahraGuide(tab)
+  const guide = createZahraGuide(tab, body, __STUDIO_TITLE__)
   const show = () => {
     guide.show(tab)
     const ids = (Object.keys(SKILL_META) as SkillId[]).filter(id => id!=='w1Boss' && lessonRoutes[id]?.[0]===tab)
     const extras=[...LIFE,{id:'challenge',title:'Campus Challenge'}].filter(x=>lessonRoutes[x.id]?.[0]===tab)
     related.replaceChildren(h('summary','','Related lessons · '+(ids.length+extras.length)),courses(ids),...extras.map(x=>sideLessonKey(x.id,x.title)))
     related.open=false
-    live = []; dropCharts(); body.replaceChildren(tab === 'spot' ? spot() : tab === 'sol' ? renderSolDesk((m) => hooks.finish(m), courses) : tab === 'base' ? renderSolDesk((m) => hooks.finish(m), courses, 'base') : tab === 'perps' ? perpsPane() : tab === 'convert' ? convertPane() : tab === 'stake' ? stakePane() : tab === 'defi' ? renderDefi({ done: (m) => hooks.finish(m), live: (f) => live.push(f) }) : p2pPane()); paintNow() }
+    live = []; dropCharts()
+    const pane = tab === 'spot' ? spot() : tab === 'sol' ? renderSolDesk((m) => hooks.finish(m), courses) : tab === 'base' ? renderSolDesk((m) => hooks.finish(m), courses, 'base') : tab === 'perps' ? perpsPane() : tab === 'convert' ? convertPane() : tab === 'stake' ? stakePane() : tab === 'defi' ? renderDefi({ done: (m) => hooks.finish(m), live: (f) => live.push(f) }) : p2pPane()
+    body.replaceChildren(__STUDIO_TITLE__ ? deskLayout(pane) : pane)
+    if (__STUDIO_TITLE__) { root.dataset.desk = tab; live.push(paintHistory) }
+    paintNow()
+  }
   // Two groups (the owner's call, 2 Dec): Markets (the desks) and Chains (each blockchain with its own coins,
   // tokens, memecoins and, on Base, tokenized stocks).
   const MARKETS = ['spot', 'perps', 'convert', 'p2p', 'stake', 'defi'] as const, CHAINS = ['sol', 'base'] as const
@@ -1080,7 +1140,14 @@ export function renderExchange(desk: 'unit' | 'meme', hooks: { finish: (message:
     tab = i ? CHAINS[picked(chainsRow)]! : MARKETS[picked(marketsRow)]!
     p2pOrder = null; result.textContent = ''; show()
   }, 'groups')
-  root.append(groupRow, marketsRow, chainsRow, guide.el, related, body)
+  if (__STUDIO_TITLE__) {
+    const intro = h('div', 'studio-trade-banner')
+    const introText = h('div'); introText.append(h('b', '', 'Practice trading'), h('small', '', 'Play money only · no deposits or withdrawals here'))
+    const lab = h('button', 'studio-trade-lab', 'Trading Lab'); lab.type = 'button'; lab.setAttribute('aria-label', 'Open Trading Lab practice exercises')
+    lab.onclick = () => window.dispatchEvent(new CustomEvent('gd:studio-study', { detail: 'trading' }))
+    intro.append(introText, lab, guide.el)
+    root.append(intro, groupRow, marketsRow, chainsRow, body, history, related)
+  } else root.append(groupRow, marketsRow, chainsRow, guide.el, related, body)
   // New prices (or a chart's hourly closes) landed: repaint what is on screen.
   let seen = false
   const born = performance.now()

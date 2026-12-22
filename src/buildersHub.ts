@@ -153,7 +153,9 @@ function shell(title: string, kick: string): { body: HTMLElement } {
   const x = el('button', __STUDIO_TITLE__?'×':'Close', 'gm-key gm-ghost'); x.type = 'button'; x.setAttribute('aria-label','Close'); x.onclick = close
   head.append(words, x)
   const body = el('div', '', 'an-body')
-  card.append(head, createZahraGuide('builders', body).el, body); shade.append(card); document.body.append(shade)
+  const guide = createZahraGuide('builders', body, __STUDIO_TITLE__).el
+  if (__STUDIO_TITLE__) head.insertBefore(guide, x)
+  card.append(head, ...(__STUDIO_TITLE__ ? [] : [guide]), body); shade.append(card); document.body.append(shade)
   return { body }
 }
 const lessonKey = (id: SkillId, label?: string) => { const b = el('button', label ?? 'Lesson', 'an-learn'); b.type = 'button'; b.onclick = () => { document.getElementById('gd-modal')?.remove(); window.dispatchEvent(new CustomEvent('gd:course', { detail: id })) }; void import('./logic.ts').then((m) => { if (!label) b.textContent = `Lesson: ${m.SKILL_META[id]?.title ?? id}` }); return b }

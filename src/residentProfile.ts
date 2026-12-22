@@ -87,7 +87,7 @@ export function openResidentProfile(r: ResidentInfo, o: { shot: string | null; f
   const head = el('div', '', 'gm-head'), t = el('div')
   const kick = el('p', '', 'gm-kick rp-kick'); kick.append(el('span', 'NPC', 'npc-pill'), el('span', r.trait))
   t.append(kick, el('h3', r.name, 'gm-title'), el('p', 'Lives in Grind District', 'gm-sub'))
-  head.append(t, key('Close', 'gm-ghost', close))
+  const dismiss = key(__STUDIO_TITLE__ ? '×' : 'Close', 'gm-ghost', close); dismiss.setAttribute('aria-label','Close resident profile'); head.append(t,dismiss)
   card.append(head)
   // Said up front, not in small print: this is one of the city's characters, not a person playing.
   const badge = el('div', '', 'rp-resident')
@@ -101,12 +101,13 @@ export function openResidentProfile(r: ResidentInfo, o: { shot: string | null; f
   if (o.shot) { const img = el('img', '', 'rp-shot'); img.src = o.shot; img.alt = `${r.name}, full body`; top.append(img) }
   const facts = el('div', '', 'rp-facts')
   const fact = (k: string, v: string) => { const d = el('div', '', 'rp-fact'); d.append(el('span', k), el('b', v)); facts.append(d) }
-  fact('Right now', r.doing)
-  fact('Daily routine', r.routine)
-  fact('In the city since', st.since)
+  if (__STUDIO_TITLE__) { fact('Right now', r.doing) }
+  else { fact('Right now', r.doing); fact('Daily routine', r.routine); fact('In the city since', st.since) }
   const you = el('div', '', 'rp-fact'); you.append(el('span', 'You and them'), el('b', '…')); facts.append(you)
   if (!SHOW_NPC_LEVELS) you.hidden = true // NPC levels stay hidden
   top.append(facts)
+  const keys = el('div', '', 'gm-keys rp-social-keys')
+  if (__STUDIO_TITLE__) facts.append(keys)
   card.append(top)
   // Career mentor: one tip from their path and the lesson they would set you next, one tap away.
   const m = mentoringFor(r.trait)
@@ -144,17 +145,18 @@ export function openResidentProfile(r: ResidentInfo, o: { shot: string | null; f
     go: followGo,
     speak: r.seed != null && r.gender ? (text) => { speakNpc(text, { npc: `resident-chat-${r.seed}`, gender: r.gender!, seed: r.seed! }) } : undefined,
   }))
-  card.append(el('h4', 'About', 'rp-h'), el('p', bio.about, 'rp-about'))
+  const more = __STUDIO_TITLE__ ? el('details', '', 'rp-more') : card
+  if (__STUDIO_TITLE__) { more.append(el('summary', 'More about this resident'), el('p', r.routine, 'gm-sub'), el('p', `In the city since ${st.since}`, 'gm-sub')); card.append(more) }
+  more.append(el('h4', 'About', 'rp-h'), el('p', bio.about, 'rp-about'))
   const tags = el('div', '', 'rp-tags'); for (const tg of bio.tags) tags.append(el('span', tg, 'rp-tag'))
-  card.append(tags)
-  card.append(el('h4', 'Studying on Campus', 'rp-h'))
-  const studying = el('ul', '', 'rp-list'); for (const c of bio.courses) studying.append(el('li', SKILL_META[c]?.title ?? c)); card.append(studying)
+  more.append(tags)
+  more.append(el('h4', 'Studying on Campus', 'rp-h'))
+  const studying = el('ul', '', 'rp-list'); for (const c of bio.courses) studying.append(el('li', SKILL_META[c]?.title ?? c)); more.append(studying)
   if (r.lines?.length) {
-    card.append(el('h4', 'Often says', 'rp-h'))
-    const q = el('div', '', 'rp-quotes'); for (const l of r.lines.slice(0, 3)) q.append(el('p', `“${l}”`)); card.append(q)
+    more.append(el('h4', 'Often says', 'rp-h'))
+    const q = el('div', '', 'rp-quotes'); for (const l of r.lines.slice(0, 3)) q.append(el('p', `“${l}”`)); more.append(q)
   }
-  const keys = el('div', '', 'gm-keys')
-  card.append(keys)
+  if (!__STUDIO_TITLE__) card.append(keys)
   shade.append(card); document.body.append(shade)
   void o.friend().then((f) => {
     if (!card.isConnected) return
@@ -182,6 +184,7 @@ export function openResidentProfile(r: ResidentInfo, o: { shot: string | null; f
     const hi = key('Say hello', 'gm-ghost', run(f.hello, 'Say hello', 'Saying hello…', 'Said hello ✓'))
     const gift = key('Gift · $10', 'gm-go', run(f.gift, 'Gift · $10', 'Giving…', 'Gift given ✓'))
     btns.push(hi, gift)
-    keys.append(hi, gift)
+    if (__STUDIO_TITLE__) keys.append(gift, hi)
+    else keys.append(hi, gift)
   })
 }

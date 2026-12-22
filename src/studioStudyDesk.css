@@ -347,3 +347,10 @@ html body #sheet .studio-study-desk .gd-campus-bubble-panel :is(.gd-coach,.zahra
     --pg-3d-sink:inset 0 2px 4px rgba(11,43,32,.18),inset 0 -1px 0 rgba(255,255,255,.85);
   }
 }
+/* Round, compact guide in the lesson; a pointer drag is separate from tapping for advice. */
+html body #sheet .sheet-card .studio .gd-lesson-bubble {background:none!important;border:0!important;padding:0!important;box-shadow:none!important;}
+html body #sheet .sheet-card .studio .gd-lesson-bubble button.gd-study-bubble.gd-lesson-guide {width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;max-width:48px!important;max-height:48px!important;padding:2px!important;border-radius:50%!important;touch-action:none;cursor:grab;overflow:hidden!important;box-shadow:0 2px 0 #d4b475,0 4px 10px #061b1666!important;}
+html body #sheet .sheet-card .studio .gd-lesson-bubble .gd-coach-photo{width:40px!important;height:40px!important;border-radius:50%!important;overflow:hidden!important;}
+html body #sheet .sheet-card .studio .gd-lesson-bubble.gd-lesson-dragged{position:fixed!important;bottom:auto!important;right:auto!important;inset-inline-end:auto!important;margin:0!important;z-index:40!important;}
+html body #sheet .sheet-card .studio .gd-lesson-bubble.gd-lesson-dragged[data-side=left] .gd-lesson-advice{left:0;right:auto;}
+html body #sheet .sheet-card .studio .gd-lesson-bubble.gd-lesson-dragged[data-vertical=upper] .gd-lesson-advice{top:calc(100% + 6px);bottom:auto;}

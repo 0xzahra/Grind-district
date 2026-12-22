@@ -103,7 +103,7 @@ export function openShift(o: { toast: (m: string) => void; onEnd?: () => void })
   const per = period()
   const dpr = kitchenDpr(liteOn())
   const previousFocus = document.activeElement
-  const root = el('div', 'mg-shift'); root.id = 'mg-shift'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'McGrind shift'); root.setAttribute('aria-modal', 'true'); root.tabIndex = -1
+  const root = el('div', __STUDIO_TITLE__ ? 'mg-shift mg-studio-shift' : 'mg-shift'); root.id = 'mg-shift'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'McGrind shift'); root.setAttribute('aria-modal', 'true'); root.tabIndex = -1
   document.body.append(root)
   document.body.classList.add('sheet-open')
   // --- Header: mark, period, clock, takings ---

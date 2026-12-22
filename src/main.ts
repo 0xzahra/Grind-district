@@ -2205,7 +2205,7 @@ const apiAgents = createRemoteAgents(scene)
     const words = mk('div', 'sc-words'); words.append(mk('p', 'stat-title', statsDashboard ? 'Stats dashboard' : 'City stats'))
     onlineCard.setAttribute('aria-label', statsDashboard ? 'Stats dashboard' : 'City stats')
     head.append(words)
-    const tile = (t: { label: string; value: string; sub?: string }) => { const d = mk('div', 'sc-tile sc-big'); d.append(mk('b', '', t.value), mk('span', '', t.label)); if (t.sub) d.append(mk('small', '', t.sub)); return d }
+    const tile = (t: { label: string; value: string; sub?: string }) => { const d = mk('div', 'sc-tile sc-big'); d.append(mk('b', '', t.value), mk('span', '', t.label)); if (t.sub && !(__STUDIO_TITLE__ && t.label === 'Learners')) d.append(mk('small', '', t.sub)); return d }
     const dismiss = mk('button', 'sc-dismiss', '×')
     dismiss.setAttribute('aria-label', 'Close city stats')
     dismiss.onclick = closeOnlineCard
@@ -2845,8 +2845,10 @@ const apiAgents = createRemoteAgents(scene)
   window.addEventListener('gd:graduated', () => { notify('Graduate 🎓', 'Diploma in Web3 Foundations. Download it or share it from Graduation.', 'graduated', 'panel:diploma'); window.setTimeout(() => ui.open('diploma'), 4200) })
   // Unit 4, the labelled agent, has a job: walk up (it stops and turns to you) and ask it about agents.
   const unitSpot: Hotspot = { id: 'unit4', x: 10.1, z: 7.6, r: 1.9, title: 'Unit 4 · labelled agent', body: 'The city\u2019s labelled agent. Ask it what agents are and which are in the city now.', enter: 'Ask Unit 4', use: () => ui.open('robot') }
-  streetSpots.push(unitSpot)
-  window.setInterval(() => { const at = crowd.robotAt(); unitSpot.x = at.x; unitSpot.z = at.z }, 250)
+  if (!__STUDIO_TITLE__) {
+    streetSpots.push(unitSpot)
+    window.setInterval(() => { const at = crowd.robotAt(); unitSpot.x = at.x; unitSpot.z = at.z }, 250)
+  }
   streetSpots.push({ id: 'kiosk', x: 0, z: 3.15, r: 1.5, title: 'Grind Ring kiosk', body: 'Welcome to Grind. Tea or coffee?', enter: 'Order', use: () => {
     const line = SERVER_LINES[Math.floor(Math.random() * SERVER_LINES.length)]!
     speakNpc(line, { npc: 'server', gender: 'm', seed: 7 }); sayLine('server', line)
