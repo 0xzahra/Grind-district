@@ -324,3 +324,11 @@ body.studio-hud-mounted #nav #cc-learn[hidden] { display: none!important; }
 
 /* Studio starts through Campus; retain the old city button for non-Studio builds. */
 html body #menu.entry-on #entry.en-studio #play[hidden] { display: none !important; }
+
+/* Sequential stills, no video or WebGL preview. No layout reflow or image strip downloads. */
+#menu.entry-on:has(#entry.en-studio) > #menu-poster {opacity:1!important;overflow:hidden}
+#menu.entry-on:has(#entry.en-studio) > #menu-poster .studio-title-slide {
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s ease;pointer-events:none;
+}
+#menu.entry-on:has(#entry.en-studio) > #menu-poster .studio-title-slide.is-current {opacity:1}
+@media(prefers-reduced-motion:reduce){#menu-poster .studio-title-slide{transition:none}}

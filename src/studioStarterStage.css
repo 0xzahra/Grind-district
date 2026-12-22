@@ -150,3 +150,10 @@
 .studio.gd-studio-starter .st-mentor-video-actions .st-film-options summary {list-style:none;cursor:pointer}
 .studio.gd-studio-starter .st-mentor-video-actions .st-film-options summary::-webkit-details-marker {display:none}
 .studio.gd-studio-starter .st-mentor-video-actions .st-film-icon:focus-visible {outline:2px solid var(--study-action)}
+
+.studio.gd-studio-starter .st-mentor-video-pilot.st-portrait-film .st-mentor-video {
+  aspect-ratio:9/16!important;max-height:min(62dvh,36rem)!important;max-width:100%;width:auto;height:auto;object-fit:contain!important;
+}
+.studio.gd-studio-starter .st-portrait-film .st-mentor-video-stage {
+  padding:3px!important;width:fit-content;max-width:100%;margin-inline:auto;
+}

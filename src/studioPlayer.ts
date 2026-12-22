@@ -309,7 +309,7 @@ export function studio(f:Film,o:Options){
    const startFrom=editionSeek??mentorSegment.start
    editionSeek=undefined
    if(studioMotion){
-    wrap.classList.add('st-studio-film');video.poster=alternate!.poster
+    wrap.classList.add('st-studio-film');if(alternate!.portrait)wrap.classList.add('st-portrait-film');video.poster=alternate!.poster
    }else if(studioStarter)video.poster='/campus/posters/'+videoCovers[f.id]+'.webp'
    else video.removeAttribute('poster')
    const action=node('div','st-mentor-video-actions')

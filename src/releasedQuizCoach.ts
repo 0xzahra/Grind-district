@@ -161,8 +161,9 @@ export function coachBar(line: string, inline = false, localOnly = false, manual
       if (pending && active === dismiss) {
         dismiss()
         note.textContent = 'Audio unavailable. Tap the sound wave to retry.'
+        after?.()
       }
-    }, 30000)
+    }, __STUDIO_TITLE__ ? 10000 : 30000)
   }
   if (!inline) {
     const label = face.querySelector('.gd-coach-name')!

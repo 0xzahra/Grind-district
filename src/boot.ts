@@ -24,6 +24,7 @@ import { startJourney, step } from './journey.ts'
 import { watchUpdates } from './update.ts'
 import { resumeMusicOnFirstTap } from './music.ts'
 import { languagePicker, startI18n } from './i18n.ts'
+import { startStudioSlideshow } from './studioSlideshow.ts'
 
 if (__STUDIO_TITLE__) document.documentElement.classList.add('studio-mentor-art')
 watchUpdates()
@@ -133,7 +134,7 @@ async function begin() {
   try { stopPreview() } catch { /* */ }
   stopPreview = () => {}
   // Two frames so Mac Safari frees the title-preview GL context before the city canvas asks for one.
-  await new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())))
+  if (!__STUDIO_TITLE__) await new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())))
   performance.mark('gd:frames')
 
   let shown = false
@@ -271,9 +272,13 @@ const schedulePreview = () => {
 }
 // The title is a still now: a sharp, retina-resolution picture of the whole district (#menu-poster), rendered from
 // the real city. The moving 3D fly-over lagged on phones, so it is off; the city still loads quietly behind the card.
-const TITLE_3D = __STUDIO_TITLE__
+const TITLE_3D = false // No live WebGL title on Studio; the real city starts only on Enter.
+if (__STUDIO_TITLE__) {
+  const poster = document.getElementById('menu-poster')
+  if (poster) stopPreview = startStudioSlideshow(poster)
+}
 if (TITLE_3D) schedulePreview()
-else settlePreview() // the empty canvas stays transparent under the poster
+else settlePreview() // the static opening never blocks the city warmup
 // Phones: signing up with 𝕏 (or Google, or a wallet) opens another window over this tab. Let go of the 3D preview
 // while the tab is out of sight so the phone has the memory for that window (Chrome on Android crashed with both
 // open), and bring it back when the player returns to the title card.
