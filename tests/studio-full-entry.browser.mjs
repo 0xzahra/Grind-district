@@ -1,5 +1,6 @@
 // Actual local Studio preview smoke test. No account, payment, wallet or server writes.
 // BASE_URL=http://127.0.0.1:4182 STUDIO_BROWSER_DIR=/path/to/node_modules node tests/studio-full-entry.browser.mjs
+import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'
 import {pathToFileURL} from 'node:url'
 import {mkdirSync} from 'node:fs'
@@ -15,17 +16,26 @@ try {
   const cx=await browser.newContext({viewport:{width:w,height:h},isMobile:w===390,hasTouch:w===390,serviceWorkers:'block'})
   const p=await cx.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message))
   await cx.route('**/*',r=>{const u=new URL(r.request().url());return u.origin===base&&r.request().method()==='GET'&&!u.pathname.startsWith('/api/')?r.continue():r.abort()})
-  const check=()=>p.evaluate(()=>({width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,body:document.body.className,marks:performance.getEntriesByType('mark').filter(x=>x.name.startsWith('gd:')).map(x=>[x.name,Math.round(x.startTime)]),boot:document.querySelector('#boot')?.getAttribute('aria-hidden')}))
-  const r=await p.goto(base+'/?tour=zahra',{waitUntil:'domcontentloaded',timeout:120000});console.log(w,'HTTP',r.status(),await check())
+  const check=()=>p.evaluate(()=>({width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,body:document.body.className,marks:performance.getEntriesByType('mark').filter(x=>x.name.startsWith('gd:')).map(x=>[x.name,Math.round(x.startTime)]),boot:document.querySelector('#boot')?.getAttribute('aria-hidden'),flat:document.body.classList.contains('flat'),cityCanvas:!!document.querySelector('#view')}))
+  const r=await p.goto(base+'/'+(process.env.CITY_QUERY||''),{waitUntil:'domcontentloaded',timeout:120000});console.log(w,'HTTP',r.status(),await check())
   await p.locator('#play').waitFor({timeout:60000})
-  await p.screenshot({path:'../studio-shots/title-'+w+'.png',timeout:60000})
+  if(!process.env.SKIP_TITLE_SCREENSHOT)await p.screenshot({path:'../studio-shots/title-'+w+'.png',timeout:60000})
   await p.locator('#play').click()
   const guest=p.getByRole('button',{name:'Continue as guest',exact:true});await guest.waitFor({state:'visible',timeout:30000});await guest.click()
   const age=p.getByRole('button',{name:/18\+.*Full city/});await age.waitFor({state:'visible',timeout:30000});await age.click()
   console.log(w,'age accepted',await check())
-  try{await p.waitForFunction(()=>performance.getEntriesByName('gd:revealed').length>0,undefined,{timeout:120000})}catch(e){console.log(w,'first frame timeout',String(e).slice(0,110))}
-  console.log(w,'result',JSON.stringify(await check()),'PAGEERRORS',JSON.stringify(errs))
-  await p.screenshot({path:'../studio-shots/city-'+w+'.png',timeout:60000}).catch(()=>{})
+  try{await p.waitForFunction(()=>performance.getEntriesByName('gd:revealed').length>0,undefined,{timeout:240000})}catch(e){console.log(w,'first frame timeout',String(e).slice(0,110));throw e}
+  const result=await check();console.log(w,'result',JSON.stringify(result),'PAGEERRORS',JSON.stringify(errs))
+  assert.equal(result.scrollWidth,w);assert.equal(result.flat,false);assert.deepEqual(errs,[]);assert.ok(result.marks.some(([name])=>name==='gd:revealed'))
+  if(process.env.VERIFY_LANDING){
+   // Software WebGL can auto-skip slow frames; exercise the visible Skip if it remains.
+   const skipped=await p.evaluate(()=>{const el=document.querySelector('.studio-arrival[open] .studio-skip');if(el instanceof HTMLElement){el.click();return true}return false})
+   await p.waitForFunction(()=>performance.getEntriesByName('gd:arrival-landed').length>0&&!!document.querySelector('.studio-start-lesson'),undefined,{timeout:240000})
+   const landed=await check();assert.equal(landed.flat,false);assert.equal(landed.scrollWidth,w);assert.deepEqual(errs,[])
+   assert.equal(await p.locator('.studio-arrival[open]').count(),0)
+   console.log(w,'LANDING',JSON.stringify(landed),'skip clicked',skipped)
+  }
+  if(!process.env.SKIP_CITY_SCREENSHOT)await p.screenshot({path:'../studio-shots/city-'+w+'.png',timeout:60000}).catch(()=>{})
   await cx.close()
  }
 } finally {await browser.close()}

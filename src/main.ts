@@ -2641,13 +2641,18 @@ const apiAgents = createRemoteAgents(scene)
   let introStart = 0
   const introPos = new THREE.Vector3()
   const studioLook = new THREE.Vector3()
+  // A phone fly-in begins over the actual boulevard instead of drawing the
+  // entire district from a distant aerial camera before the first frame.
+  // Desktop keeps the original broad aerial path; both land at the same player.
   const arrivalCamera = new THREE.CubicBezierCurve3(
-    new THREE.Vector3(-125, 98, 141), new THREE.Vector3(-72, 56, 125),
-    new THREE.Vector3(-1, 26, 52), new THREE.Vector3(),
+    mobileArrival ? new THREE.Vector3(-8, 10, 42) : new THREE.Vector3(-125, 98, 141),
+    mobileArrival ? new THREE.Vector3(-4, 7, 31) : new THREE.Vector3(-72, 56, 125),
+    mobileArrival ? new THREE.Vector3(0, 4.6, 19) : new THREE.Vector3(-1, 26, 52), new THREE.Vector3(),
   )
   const arrivalAim = new THREE.CubicBezierCurve3(
-    new THREE.Vector3(-29, 4, 5), new THREE.Vector3(38, 6, -14),
-    new THREE.Vector3(0, 9, -48), new THREE.Vector3(),
+    mobileArrival ? new THREE.Vector3(0, 3, -18) : new THREE.Vector3(-29, 4, 5),
+    mobileArrival ? new THREE.Vector3(0, 3, -9) : new THREE.Vector3(38, 6, -14),
+    mobileArrival ? new THREE.Vector3(0, 2, 0) : new THREE.Vector3(0, 9, -48), new THREE.Vector3(),
   )
   const filmGold = new THREE.Color(0xffb46d)
   const sunBeforeFilm = new THREE.Color()
@@ -3352,7 +3357,7 @@ const apiAgents = createRemoteAgents(scene)
   let metroCam = { dist: 0, pitch: 0 }
   // Inside the train the view turns with the car: the last heading seen, so a bend turns your look with it.
   let metroYawBase: number | null = null
-  const metroSpot: Hotspot = { id: '__metro__', x: 0, z: 0, r: 99, title: 'Grind Metro', body: 'Ride round the city. The gold button gets you off at the next stop.', enter: 'Get off at the next stop', use: () => { metro?.requestStop(); ui.toast(`Getting off at ${metro?.nextTitle() ?? 'the next stop'}.`) } }
+  const metroSpot: Hotspot = { id: '__metro__', x: 0, z: 0, r: 99, title: 'Grind Metro', body: 'Ride round the city. Tap Get off to request the next stop.', enter: 'Get off at the next stop', use: () => { metro?.requestStop(); ui.toast(`Getting off at ${metro?.nextTitle() ?? 'the next stop'}.`) } }
   const parkPillars = () => { if (metro && homes) homes.setParkObstacles(metro.pillars.map((p) => ({ kind: 'circle' as const, x: p.x, z: p.z, r: 0.85 }))) }
   const boardMetro = (id: StationId) => {
     if (!metro) { ui.toast('The trains are starting up. Try again in a moment.'); return }
@@ -3376,7 +3381,7 @@ const apiAgents = createRemoteAgents(scene)
     metroYawBase = null
     pos.x = v.x; pos.z = v.z; levelY = v.y
     cameraReady = false
-    ui.toast('Ticket bought, up the stairs and aboard. You have a window seat: drag to look round. The gold button gets you off at the next stop.')
+    ui.toast('Ticket bought, up the stairs and aboard. Drag to look round your window seat. Tap Get off to request the next stop.')
   }
   const metroArrive = (id: StationId) => {
     if (!metro) return
@@ -4372,7 +4377,7 @@ const apiAgents = createRemoteAgents(scene)
     // Flights: see to the horizon, and keep the sky box round the camera at 150 m up.
     // A rocket: much further still, and in space a black sky with no haze.
     const space = homes?.space ?? 0
-    const wantFar = space >= 1 ? 60000 : space > 0 ? 3000 : flying ? 900 : studioIntroT < 1 ? 460 : 260
+    const wantFar = space >= 1 ? 60000 : space > 0 ? 3000 : flying ? 900 : studioIntroT < 1 ? (mobileArrival ? 180 : 460) : 260
     if (camera.far !== wantFar) { camera.far = wantFar; camera.updateProjectionMatrix() }
     if (flying) physSky.sky.position.copy(camera.position)
     // High up (the skydive's climb, the rocket's first minute) the air is thin: the ground 1-2 km below stays clear.
@@ -4610,12 +4615,14 @@ const apiAgents = createRemoteAgents(scene)
       }
       const tr = DEV_PERF ? performance.now() : 0
       if (!mobileArrivalBudget) post.frame(dt, elapsed)
+      if (!revealed) performance.mark('gd:first-render-request')
       if (studioIntroT < 1) {
         // A warm film grade on the key light only. Leave the saved city clock and weather alone.
         sunBeforeFilm.copy(world.sun.color)
         world.sun.color.lerp(filmGold, 0.42 * (1 - THREE.MathUtils.smoothstep(studioIntroT, 0.62, 1)))
         try { post.render() } finally { world.sun.color.copy(sunBeforeFilm) }
       } else post.render()
+      if (!revealed) performance.mark('gd:first-render-return')
       checkBlank()
       if (studioOverlay && studioIntroT === 1) {
         studioOverlay.finish()
