@@ -258,7 +258,15 @@ export function createWorld(options: {
 
   const groundMat = new THREE.MeshStandardMaterial({ map: groundMap, roughness: 1, metalness: 0, color: 0xf2ebe0 })
   groundDetail(groundMat, anisotropy)
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(SPAN, SPAN), groundMat)
+  const groundGeo=new THREE.PlaneGeometry(SPAN,SPAN)
+  if (__STUDIO_TITLE__) {
+    // Preserve original texture scale, but end paving at the promenade.
+    // The beach owns the north ground beyond z=-62, including the shoreline.
+    const pos=groundGeo.getAttribute('position'),uv=groundGeo.getAttribute('uv')
+    for(let i=0;i<pos.count;i++)if(pos.getY(i)>62){pos.setY(i,62);uv.setY(i,.5+62/SPAN)}
+    groundGeo.computeBoundingBox();groundGeo.computeBoundingSphere()
+  }
+  const ground = new THREE.Mesh(groundGeo, groundMat)
   ground.rotation.x = -Math.PI / 2
   ground.receiveShadow = true
   ground.name = 'ground'

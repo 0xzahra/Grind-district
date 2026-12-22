@@ -58,7 +58,7 @@ function palmParts(): { trunk: THREE.BufferGeometry; leaves: THREE.BufferGeometr
     x += 0.06 + i * 0.022; y += 0.88
   }
   // The crown: arching, drooping fronds with painted leaflets (trees.ts).
-  const crown = palmCrownGeometry(3.2, 9, 5).translate(x, y + 0.05, 0)
+  const crown = palmCrownGeometry(__STUDIO_TITLE__?3.6:3.2, __STUDIO_TITLE__?12:9, 5, __STUDIO_TITLE__?1.15:1).translate(x, y + 0.05, 0)
   const merge = (list: THREE.BufferGeometry[]) => {
     // Small manual merge (positions + normals; no indices) to keep this module free of extra imports.
     const pos: number[] = [], nor: number[] = []
@@ -86,7 +86,7 @@ export function createBeach(scene: THREE.Scene, graphics: Graphics): { tick: (dt
   wet.rotation.x = -Math.PI / 2; wet.position.set(0, 0.016, SHORE + 1.2)
   // Sea to the horizon, with waves from a scrolling normal map.
   const normals = waveNormals(); normals.repeat.set(160, 150)
-  const seaMat = new THREE.MeshStandardMaterial({ color: 0x23718a, roughness: 0.16, metalness: 0.08, normalMap: normals, normalScale: new THREE.Vector2(0.45, 0.45), emissive: 0x0b3a48, emissiveIntensity: 0.25 })
+  const seaMat = new THREE.MeshStandardMaterial({ color: __STUDIO_TITLE__?0x248a91:0x23718a, roughness: __STUDIO_TITLE__?.26:.16, metalness: 0.08, normalMap: normals, normalScale: new THREE.Vector2(0.45, 0.45), emissive: 0x0b3a48, emissiveIntensity: 0.25 })
   const sea = new THREE.Mesh(new THREE.PlaneGeometry(2400, 1600), seaMat)
   sea.rotation.x = -Math.PI / 2; sea.position.set(0, 0.03, SHORE - 800)
   // Foam where the waves reach the sand.
@@ -120,8 +120,15 @@ export function createBeach(scene: THREE.Scene, graphics: Graphics): { tick: (dt
   for (let x = -78; x <= 78; x += 12) spots.push([x + (rnd() - 0.5) * 4, -71 - rnd() * 4])
   const canopyA = new THREE.ConeGeometry(1.5, 0.55, 12, 1, true); canopyA.translate(0, 2.35, 0)
   const pole = new THREE.CylinderGeometry(0.035, 0.035, 2.4, 6); pole.translate(0, 1.2, 0)
-  const colours = [0xd94b4b, 0x2a8fa0, 0xf2b84b, 0x2f9e6a]
+  const colours = __STUDIO_TITLE__?[0x1c604b,0xefd7a6,0x277d80,0xe2b76b]:[0xd94b4b,0x2a8fa0,0xf2b84b,0x2f9e6a]
   const canopyMat = new THREE.MeshStandardMaterial({ roughness: 0.75, side: THREE.DoubleSide })
+  if(__STUDIO_TITLE__){
+    const fabric=canvasTex(128,64,g=>{
+      g.fillStyle='#fff8e7';g.fillRect(0,0,128,64)
+      for(let x=0;x<128;x+=16){g.fillStyle='rgba(44,56,46,.20)';g.fillRect(x,0,8,64);g.fillStyle='rgba(255,255,255,.9)';g.fillRect(x,0,1,64)}
+    })
+    canopyMat.map=fabric
+  }
   const canopies = new THREE.InstancedMesh(canopyA, canopyMat, spots.length)
   const poles = new THREE.InstancedMesh(pole, new THREE.MeshStandardMaterial({ color: 0xe9e4da, roughness: 0.5 }), spots.length)
   const lounger = new THREE.BoxGeometry(0.7, 0.12, 1.9); lounger.translate(0, 0.32, 0)
