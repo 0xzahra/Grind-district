@@ -22,12 +22,12 @@ const previewLinks = (html: string) => {
   if (studioTitle) {
     html = html.replaceAll('og-city-explore-v1.jpg', 'og-studio-city-v1.jpg')
       .replaceAll('Grind District logo above the 3D plaza. Explore the city. Learn Web3 by doing. Free to play. No wallet needed.',
-        'Grind District. Learn by playing. The new 3D Campus and boulevard at golden hour.')
+        'Grind District. Learn by playing. The new 3D Campus and boulevard in clear daylight.')
       .replace('class="hero-photo" src="/og-city-v9.jpg"', 'class="hero-photo" src="/og-studio-city-v1.jpg"')
       .replace('<img src="/demo/replay-enter.webp" data-studio-src=', '<img src="/screens/studio/opening-phone.webp" data-studio-src=')
       .replace('<html lang="en">', '<html lang="en" data-studio-preview="true">')
       .replace('<link rel="preload" as="image" href="/og-city-v9.jpg" type="image/jpeg" fetchpriority="high" />',
-        '<link rel="preload" as="image" href="/brand/studio-city-portrait-v2.webp" type="image/webp" media="(max-width: 767px)" fetchpriority="high" />\n    <link rel="preload" as="image" href="/brand/studio-city-landscape-v2.webp" type="image/webp" media="(min-width: 768px)" fetchpriority="high" />')
+        '<link rel="preload" as="image" href="/screens/studio/hd/campus-p.webp" type="image/webp" media="(aspect-ratio < 1)" fetchpriority="high" />\n    <link rel="preload" as="image" href="/screens/studio/hd/campus-l.webp" type="image/webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high" />')
       .replaceAll('Grind District · Learn it, try it and prove it.', 'Grind District · Explore a 3D Web3 city')
       .replaceAll('Read charts, spot scams and try minting NFTs with play money. Build your in-game CV as you pass lessons. Play free without a wallet.',
         'Explore a 3D city, take one-minute Web3 lessons, and practice with play money. Build an in-game CV. No wallet or sign-in needed to start.')

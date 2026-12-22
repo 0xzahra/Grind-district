@@ -1,15 +1,21 @@
 // Studio opening only: stills from the playable city, never a video or a second WebGL scene.
+const hd=(key:string,title:string)=>({
+  src:'/screens/studio/hd/'+key+'-l.webp',
+  portrait:'/screens/studio/hd/'+key+'-p.webp',
+  position:'50% 50%',
+  title,
+})
 export const studioScenes = [
-  {src:'/brand/studio-city-landscape-v2.webp',position:'50% 54%',title:'Campus and the city'},
-  {src:'/screens/studio/campus-interior-real.webp',position:'53% 50%',title:'Inside Campus'},
-  {src:'/screens/studio/mcgrind-facade-real.webp',position:'57% 50%',title:'McGrind'},
-  {src:'/screens/studio/mcgrind-hatch-staffed.webp',position:'54% 50%',title:'McGrind pickup window'},
-  {src:'/screens/studio/mcgrind-dining-real.webp',position:'60% 50%',title:'McGrind dining'},
-  {src:'/screens/studio/park-rides.webp',position:'56% 50%',title:'Grind Park'},
-  {src:'/screens/studio/park-zoo.webp',position:'50% 53%',title:'Grind Zoo'},
-  {src:'/screens/studio/beach-real.webp',position:'65% 50%',title:'Grind Beach'},
-  {src:'/screens/studio/metro-station-real.webp',position:'47% 50%',title:'Grind Metro station'},
-  {src:'/screens/studio/metro-inside-real.webp',position:'47% 50%',title:'Inside Grind Metro'},
+  hd('campus','Campus and the city'),
+  hd('campus-interior','Inside Campus'),
+  hd('mcgrind-facade','McGrind'),
+  hd('mcgrind-hatch','McGrind pickup window'),
+  hd('mcgrind-dining','McGrind dining'),
+  hd('park-rides','Grind Park'),
+  hd('park-zoo','Grind Zoo'),
+  hd('beach','Grind Beach and sea'),
+  hd('metro-station','Grind Metro station'),
+  hd('metro-cabin','Inside Grind Metro'),
 ] as const
 
 export function startStudioSlideshow(poster:HTMLElement):()=>void {
@@ -35,7 +41,7 @@ export function startStudioSlideshow(poster:HTMLElement):()=>void {
       wait()
     }
     img.onerror=()=>{loading=null;wait()}
-    img.src=scene.src
+    img.src=matchMedia('(min-aspect-ratio: 1/1)').matches ? scene.src : scene.portrait
   }
   wait()
   return ()=>{

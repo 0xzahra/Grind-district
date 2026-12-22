@@ -73,12 +73,12 @@ export function startPreview(canvas: HTMLCanvasElement, studioTitle = false): ()
   })
   hideLabels()
   let relabel = 0
-  const PHASE = studioTitle ? 0.725 : 0.69 // golden hour
+  const PHASE = studioTitle ? 0.56 : 0.69 // bright, crisp Studio daylight
   world.setDaylight(PHASE)
   sky.setPhase(PHASE)
   world.sun.castShadow = !coarse
   if (studioTitle) {
-    world.sun.color.setHex(0xffcf91)
+    world.sun.color.setHex(0xffefd5)
     world.sun.intensity *= 1.12
   }
   // Phones: same light as desktop. Firm shadow bias (no acne darkening), and a little more fill so
@@ -97,8 +97,8 @@ export function startPreview(canvas: HTMLCanvasElement, studioTitle = false): ()
   cam.far = 120
   cam.updateProjectionMatrix()
   if (scene.fog instanceof THREE.FogExp2) {
-    scene.fog.density = studioTitle ? 0.00435 : 0.0034
-    if (studioTitle) scene.fog.color.lerp(new THREE.Color(0xf1c796), 0.45)
+    scene.fog.density = studioTitle ? 0.00035 : 0.0034
+    if (studioTitle) scene.fog.color.setHex(0xaccde8)
   }
 
   const composer = studioTitle ? null : new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: coarse ? THREE.UnsignedByteType : THREE.HalfFloatType, samples: coarse ? 0 : 4 }))

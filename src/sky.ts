@@ -36,12 +36,12 @@ export function createPhysicalSky(scene: THREE.Scene, studioTitle = false) {
 			texColor = mix(texColor, vec3(gdL) * vec3(1.32, 1.3, 1.26) + texColor * 0.12, gdC * 0.72);
 			gl_FragColor = vec4( texColor, 1.0 );`)
   if (studioTitle) {
+    // The Studio's premium daytime palette is clean natural blue, not an
+    // always-on orange filter. Physical twilight and night remain intact.
     mat.fragmentShader = mat.fragmentShader.replace(
       'texColor = mix(texColor, gdSky, 0.8 * gdDay);',
-      `vec3 amber = mix(vec3(0.97,0.64,0.32), vec3(0.54,0.64,0.76), smoothstep(-0.04,0.36,direction.y));
-      float glow = pow(max(dot(normalize(vec3(-0.43,0.045,-0.90)),direction),0.0),10.0);
-      amber += vec3(0.22,0.13,0.046)*glow*(1.0-smoothstep(0.10,0.46,direction.y));
-      texColor = mix(texColor,amber,0.87);`)
+      `vec3 clearBlue = mix(vec3(0.245,0.49,0.78), vec3(0.038,0.185,0.50), smoothstep(-0.055,0.60,direction.y));
+      texColor = mix(texColor,clearBlue,0.98 * gdDay);`)
   }
   const u = mat.uniforms as Record<string, { value: number | THREE.Vector3 }>
   u.turbidity!.value = 1.9

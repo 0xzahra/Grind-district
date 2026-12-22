@@ -354,7 +354,7 @@ export async function startCity(onReveal: () => void, onFail: (error: unknown) =
   const agentBot = createAgentCompanion(scene)
 const apiAgents = createRemoteAgents(scene)
   performance.mark('gd:crowd-agents')
-  const physSky = createPhysicalSky(scene)
+  const physSky = createPhysicalSky(scene, __STUDIO_TITLE__)
   for (const h of world.hotspots) {
     if (h.id === 'booth-learn') h.use = () => ui.open('learn')
     // Where the church and the masjid stood (removed 3 Dec): the Chain Atlas and the Builders Hub.

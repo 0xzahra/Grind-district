@@ -43,8 +43,8 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
   root.id = 'entry'
   if (__STUDIO_TITLE__) root.classList.add('en-studio')
   root.setAttribute('aria-label', 'Welcome to Grind District')
-  const campusImage = __STUDIO_TITLE__ ? '/brand/studio-city-landscape-v2.webp' : '/og-city-v9.jpg'
-  const campusDescription = __STUDIO_TITLE__ ? 'The 3D Campus and boulevard in warm sunlight.' : 'Zahra and the Grind District cast outside Campus, framed by the Graduation Garden flags.'
+  const campusImage = __STUDIO_TITLE__ ? '/screens/studio/hd/campus-l.webp' : '/og-city-v9.jpg'
+  const campusDescription = __STUDIO_TITLE__ ? 'The 3D Campus and boulevard in clear daylight.' : 'Zahra and the Grind District cast outside Campus, framed by the Graduation Garden flags.'
   root.innerHTML = `
     <div class="en-shade" aria-hidden="true"></div>
     <div class="en-hero">
@@ -70,7 +70,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
     </div>
     <a class="en-campus-hero" href="${campusImage}" target="_blank" rel="noopener"
        aria-label="Open the full-size Campus image in a new tab">
-      <img src="${campusImage}" width="1200" height="630" fetchpriority="high" decoding="async"
+      <img src="${campusImage}" width="1200" height="630" ${__STUDIO_TITLE__ ? 'loading="lazy" fetchpriority="low"' : 'fetchpriority="high"'} decoding="async"
            alt="${campusDescription}" />
     </a>
     </div>

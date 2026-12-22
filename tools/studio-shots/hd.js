@@ -1,0 +1,51 @@
+// Offline scene capture. The exact runtime constructors produce these assets.
+import * as T from 'three'
+import {createPhysicalSky} from '../../src/sky.ts'
+import {loadSave} from '../../src/state.ts'
+const mode=new URLSearchParams(location.search).get('mode')||'world'
+loadSave('high')
+const r=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true})
+r.setPixelRatio(1);r.setSize(960,540);r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.04;r.outputColorSpace=T.SRGBColorSpace
+document.body.append(r.domElement)
+const s=new T.Scene(),cam=new T.PerspectiveCamera(53,16/9,.035,360)
+let world,sky,metro,rooms,homes,service
+let choose=()=>{}
+if(mode==='coast'){
+ const {createBeach}=await import('../../src/beach.ts');createBeach(s,'high');sky=createPhysicalSky(s,true);const sun=new T.DirectionalLight(0xffefd5,2.1);sun.position.set(-30,60,20);s.add(sun,new T.HemisphereLight(0xcfe8ff,0xa49d77,1.3));s.fog=new T.FogExp2(0xaccde8,.00035)
+}else if(mode==='cafe'){
+ const {mcgrindWindow,mcgrindDining,mcgrindPatio}=await import('../../src/grindCafe.ts');const win=mcgrindWindow(-28,-50.7,7,true);service=win.people;const dining=mcgrindDining(true),patio=mcgrindPatio(-28,-45.75,true);s.add(win.group,dining.group,patio.group);const ground=new T.Mesh(new T.PlaneGeometry(52,52),new T.MeshStandardMaterial({color:0xdcceb3,roughness:.95}));ground.rotation.x=-Math.PI/2;ground.position.set(-24,0,-48);s.add(ground);sky=createPhysicalSky(s,true);const sun=new T.DirectionalLight(0xffefd5,2.1);sun.position.set(-30,60,20);s.add(sun,new T.HemisphereLight(0xddeeff,0xb9a98e,1.3));await new Promise((resolve,reject)=>{const start=performance.now();const timer=setInterval(()=>{const employee=service.getObjectByName('McGrind serving employee');if(employee?.userData.serveReach){clearInterval(timer);resolve()}else if(performance.now()-start>60000){clearInterval(timer);reject(Error('Employee rig missing'))}},100)});
+}else if(mode==='metro'){
+ const {createMetro}=await import('../../src/metro.ts');const {createBeach}=await import('../../src/beach.ts');metro=createMetro(s,{onArrive:()=>{}});createBeach(s,'high');sky=createPhysicalSky(s,true);const sun=new T.DirectionalLight(0xffefd5,2.1);sun.position.set(-30,60,20);s.add(sun,new T.HemisphereLight(0xcfe8ff,0xa49d77,1.3));s.fog=new T.FogExp2(0xaccde8,.00035);metro.board('beach');if(metro.inside)document.querySelector('#ride-hud .rh-view').click();
+}else if(mode==='world'){
+ const {createWorld}=await import('../../src/world.ts')
+ const {createBeach}=await import('../../src/beach.ts')
+ const {createMetro}=await import('../../src/metro.ts')
+ world=createWorld({scene:s,anisotropy:8,mark:new T.Texture(),aspect:.86,reduceMotion:true,rankLabel:'Shrimp',getSeries:()=>({unit:[],meme:[]})})
+ sky=createPhysicalSky(s,true);world.setDaylight(.56);sky.setPhase(.56)
+ s.add(new T.HemisphereLight(0xdbeeff,0xb1a18b,.37))
+ metro=createMetro(s,{onArrive:()=>{}});createBeach(s,'high')
+ choose=(key)=>{if(key==='metro-cabin'){metro.board('beach');if(!metro.inside)document.querySelector('#ride-hud .rh-view').click()}else if(metro.riding)metro.alight()}
+}else if(mode==='rooms'){
+ const {createInteriors}=await import('../../src/interiors.ts')
+ const n=()=>{};rooms=createInteriors(s,{player:()=>({x:0,z:0}),toast:n,openPanel:n,onLook:n,busy:n,sit:n})
+ s.background=new T.Color(0xf8f4e8);s.add(new T.HemisphereLight(0xf8f8f3,0x91806c,.7))
+ choose=(key)=>{const target=key==='campus-interior'?'campus':'mcgrind';if(rooms.inside!==target){if(rooms.inside)rooms.exit(0,0);rooms.enter(target)}}
+}else if(mode==='park'){
+ const {createHomes}=await import('../../src/homes.ts');const n=()=>{}
+ homes=createHomes(s,{toast:n,openPanel:n,leave:n,train:n,fade:n});homes.enter('park',false)
+ sky=createPhysicalSky(s,true)
+ const sun=new T.DirectionalLight(0xffefd5,1.9);sun.position.set(-80,70,40);s.add(sun,new T.HemisphereLight(0xd4e8ff,0xa49d77,1.05))
+}else throw Error('Unknown mode')
+function frame(key,a,b,w,h,phase=.56){
+ choose(key);r.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?59:52;cam.updateProjectionMatrix();
+ if(key==='metro-cabin'){const eye=metro.eye(),heading=eye.heading;cam.position.set(eye.x,eye.y+.04,eye.z);cam.lookAt(eye.x+Math.sin(heading)*5+Math.cos(heading)*.7,eye.y-.18,eye.z+Math.cos(heading)*5-Math.sin(heading)*.7)}
+ else {cam.position.set(...a);cam.lookAt(...b)}
+ if(world){world.setDaylight(phase);world.tick(1,cam.position)}
+ if(sky)sky.setPhase(phase,cam.position)
+ if(homes)homes.tick(.1,cam.position.x,cam.position.z)
+ if(service)service.userData.serveTick?.(2.40)
+ s.traverse(o=>{if(o.isSprite)o.visible=false});
+ r.render(s,cam)
+ return r.domElement.toDataURL('image/webp',.86).split(',')[1]
+}
+globalThis.captureHD=frame;globalThis.hdReady=true

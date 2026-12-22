@@ -1264,10 +1264,10 @@ export function createWorld(options: {
   const duskSky = new THREE.Color(0x4a3568)
   const duskLow = new THREE.Color(0xe8955a)
   const daySky = new THREE.Color(0x4a9df0)
-  const dayLow = new THREE.Color(0xbcd4ea) // a clear blue horizon: the old near-white one read as haze
+  const dayLow = new THREE.Color(__STUDIO_TITLE__ ? 0xaccde8 : 0xbcd4ea) // a clear blue horizon: the old near-white one read as haze
   const tmpA = new THREE.Color()
   const tmpB = new THREE.Color()
-  const sunDay = new THREE.Color(0xffd29c)
+  const sunDay = new THREE.Color(__STUDIO_TITLE__ ? 0xffefd5 : 0xffd29c)
   const sunDusk = new THREE.Color(0xff9a5c)
   const moonLight = new THREE.Color(0x93a6d8)
   const setDaylight = (phase: number) => {
@@ -1287,7 +1287,7 @@ export function createWorld(options: {
     fog.color.copy(tmpB).lerp(nightLow, (1 - afterglow) * 0.6)
     // Clear air: the city is sharp to the edge by day; only the far horizon fades a little (it hides where the
     // world ends). A touch more at dusk and night for depth.
-    fog.density = 0.003 - day * 0.0024 + dusk * 0.0004
+    fog.density = 0.003 - day * (__STUDIO_TITLE__ ? 0.00265 : 0.0024) + dusk * 0.0004
     // Day: softer sun (Zahra: too bright). Night: lamps. Dusk: warm amber.
     const up = Math.max(0.35, Math.abs(elev))
     const side = Math.cos(angle) * (elev >= 0 ? 1 : -1)
@@ -1301,7 +1301,7 @@ export function createWorld(options: {
     sun.intensity = (elev >= 0 ? 0.1 + (0.15 + day * 1.5 + dusk * 0.12) * setting : 0.1) * (seasonBear ? 0.88 : 1)
     sun.castShadow = day > 0.2
     hemi.intensity = 0.24 + day * 0.66 // sky fill by day (less flat fill = real contrast); enough at night that the street never goes black
-    hemi.color.copy(moonLight).lerp(sunDay, day).lerp(sunDusk, dusk * 0.5)
+    hemi.color.copy(moonLight).lerp(__STUDIO_TITLE__ ? dayLow : sunDay, day).lerp(sunDusk, dusk * 0.5)
     hemi.groundColor.setHex(LOOK.bounceNight).lerp(tmpA.setHex(LOOK.bounceDay), day)
     fill.intensity = 0.02 + day * 0.25
     sun.shadow.intensity = 1 - day * 0.45 // soft daytime shadows, full at night

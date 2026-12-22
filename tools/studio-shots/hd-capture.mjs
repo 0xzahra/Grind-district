@@ -1,0 +1,38 @@
+import {createRequire} from 'node:module';import {pathToFileURL} from 'node:url';import {mkdirSync,writeFileSync} from 'node:fs'
+const base=process.env.BASE_URL||'http://127.0.0.1:4188',dir=process.env.STUDIO_BROWSER_DIR,req=createRequire(import.meta.url),pw=req(dir+'/playwright-core')
+const chromium=(await import(pathToFileURL(dir+'/@sparticuz/chromium/build/index.js').href)).default
+const browser=await pw.chromium.launch({executablePath:await chromium.executablePath(),args:[...chromium.args,'--enable-unsafe-swiftshader','--disable-dev-shm-usage'],headless:true})
+const modes={
+ coast:[['beach-alt',[29,4.6,-65.0],[45,1.9,-94],[29,4.6,-65],[45,1.9,-94]]],
+ cafe:[['mcgrind-hatch-staff',[-24.1,2.15,-43.5],[-25.7,1.55,-48.2],[-25.1,2.15,-43],[-25.7,1.55,-48.2]]],
+ metro:[['metro-station-alt',[8,6,-80],[-8,6.2,-69],[10,6,-83],[-8,6.2,-69]]],
+ world:[
+ ['campus',[10,7.5,-15],[0,4.8,-48],[9,8,-12],[0,4.8,-48]],
+ ['mcgrind-facade',[-21,3.9,-38],[-24,2.3,-51],[-23,4,-35],[-24,2.0,-51]],
+ ['mcgrind-hatch',[-24,2.2,-41],[-27.1,1.65,-48],[-24,2.1,-41],[-27.1,1.65,-48]],
+ ['metro-station',[-13,4,-56],[-8,5.3,-70],[-13,4,-54],[-8,5.3,-70]],
+ ['metro-cabin',[0,0,0],[0,0,0],[0,0,0],[0,0,0]],
+ ],
+ rooms:[
+ ['campus-interior',[457,2.5,69],[463,1.6,52],[457,2.4,72],[462,1.7,54]],
+ ['mcgrind-dining',[514,2.4,65],[524,1.65,56],[512,2.4,66],[523,1.65,57]],
+ ],
+ park:[
+ ['park-rides',[-123,5.2,133],[-147,10,151],[-126,6.3,127],[-143,11,151]],
+ ['park-zoo',[-265,3.5,130],[-282,1.9,114],[-264,3.6,130],[-282,2.3,114]],
+ ]}
+const out='../studio-hd';mkdirSync(out,{recursive:true})
+try{
+ for(const mode of (process.env.MODES||'world,rooms,park').split(',')){
+ const p=await browser.newPage({viewport:{width:960,height:540}});p.on('pageerror',e=>console.error('PAGEERROR',mode,e.message))
+ await p.goto(base+'/tools/studio-shots/hd.html?mode='+mode,{timeout:120000});await p.waitForFunction('window.hdReady',{timeout:120000})
+ console.log('READY',mode);await p.waitForTimeout(1800)
+ for(const [key,a,b,c,d] of modes[mode]){if(process.env.KEYS&&!process.env.KEYS.split(',').includes(key))continue;
+  for(const [suffix,pos,target,w,h] of [['l',a,b,1920,1080],['p',c,d,1080,1920]]){
+   const data=await p.evaluate(args=>window.captureHD(...args),[key,pos,target,w,h])
+   writeFileSync(out+'/'+key+'-'+suffix+'.webp',Buffer.from(data,'base64'));console.log('Captured',key,suffix,w,h)
+  }
+ }
+ await p.close()
+ }
+}finally{await browser.close()}
