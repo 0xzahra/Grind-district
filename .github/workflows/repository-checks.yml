@@ -31,6 +31,8 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Type checks, regression suite and preview build
         run: npm run build
+      - name: Credential and wallet test-only regression
+        run: node --experimental-strip-types tests/integration-readiness.check.mts
       - name: Dependency advisory report (informational initially)
         continue-on-error: true
         run: npm audit --omit=dev --audit-level=high

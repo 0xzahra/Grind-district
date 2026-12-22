@@ -1,6 +1,6 @@
 # Integration and ecosystem readiness
 
-**Status: proposed / test-only; 22 December 2026.** Grind District is a free Web3 learning game built as a 3D city. Our role in Base's economy is bringing informed demand and optional portable proof of skills, not issuing a speculative currency. See [Jesse Pollak's builder criteria](https://jesse.xyz/writing/builders/).
+**Status: repository readiness and test-only prototypes; 23 December 2026.** Grind District is a free Web3 learning game built as a 3D city. Our role in Base's economy is bringing informed demand and optional portable proof of skills, not issuing a speculative currency. See [Jesse Pollak's builder criteria](https://jesse.xyz/writing/builders/).
 
 Current evidence: the code includes an ERC-8021 Builder Code for app-originated certificate mints (`bc_ke1fy1yi`), a Base certificate contract at [0xBEC44b497b5D4696644A5ad581804476CB20808f](https://basescan.org/address/0xBEC44b497b5D4696644A5ad581804476CB20808f), and optional EAS delegation code. The latter is disabled unless specifically configured. The Studio build has simulated play-credit packs and an isolated Base Sepolia order/receipt/test-item ledger; actual checkout and live entitlements are not enabled.
 
@@ -8,12 +8,12 @@ Current evidence: the code includes an ERC-8021 Builder Code for app-originated 
 
 | Integration | Purpose | Next verifiable milestone |
 | --- | --- | --- |
-| [Open Source Observer (OSO)](https://github.com/opensource-observer/oss-directory) | Track the public MIT-licensed source repository and its artifact history. | Confirm no duplicate entry; validate the candidate registry file against upstream schema; submit only after maintainer approves. |
-| [Base Dashboard](https://dashboard.base.org/) | App discoverability and onchain attribution. | Verify app/domain and Builder Code ownership in the owner's dashboard, verify real optional certificate attribution, distinguish browser visits from onchain users. Base app uses standard web apps; [MiniKit is retired](https://docs.base.org/sdks/migrated-products). |
-| [EAS on Base](https://base.easscan.org/) | Interoperable consented proof of learning. | Review the existing optional delegated attestation schema for unnecessary identity fields, validate credential commitment and revocation on Base Sepolia. Do not enable or register a real schema without approval. |
+| [Open Source Observer (OSO)](https://github.com/opensource-observer/oss-directory) | Track the public MIT-licensed source repository and its artifact history. | [PR #1870](https://github.com/opensource-observer/oss-directory/pull/1870) submitted by project owner; awaiting OSO maintainer review. Not yet listed. |
+| [Base Dashboard](https://dashboard.base.org/) | App discoverability and onchain attribution. | Already listed per founder; do not duplicate the listing. Verify app/domain and Builder Code ownership in the owner's dashboard, verify real optional certificate attribution, distinguish browser visits from onchain users. Base app uses standard web apps; [MiniKit is retired](https://docs.base.org/sdks/migrated-products). |
+| [EAS on Base](https://base.easscan.org/) | Interoperable consented proof of learning. | [Privacy-first test-only commitment prototype](CREDENTIAL-WALLET-TESTNET.md) added and tested locally. Testnet schema registration/issuance and real revocation remain unverified. Do not enable or register a real schema without approval. |
 | [Dune](https://dune.com/docs/web-app/dashboards) | Public, reproducible onchain impact dashboard. | Run the provided aggregate [SQL query](dune-base-certificates.sql) using public Base chain data, reconcile it against the contract and ERC-8021 attribution evidence. No invented metrics. |
-| [WalletConnect](https://walletconnect.com/) and [BitGo](https://www.bitgo.com/solutions/walletconnect/) | Optional interoperability with established self-custody wallets on Base. | Isolated testnet compatibility and security testing, no automatic connection, funding, signing, or payment. Privy guest path remains unchanged. |
-| [itch.io](https://itch.io/docs/creators/html5) | Player discovery and actual browser-game playtests. | Create a self-contained, lightweight free guest demo with no wallet or payments; confirm size/asset permissions and platform policies before publishing. |
+| [WalletConnect](https://walletconnect.com/) and [BitGo](https://www.bitgo.com/solutions/walletconnect/) | Optional interoperability with established self-custody wallets on Base. | [Read-only wallet compatibility prototype](CREDENTIAL-WALLET-TESTNET.md) locally tested with mocks; actual pairing requires app project configuration and a real testnet wallet. Privy guest path remains unchanged. |
+| [itch.io](https://itch.io/docs/creators/html5) | Player discovery and actual browser-game playtests. | Already published per founder; do not duplicate. Improve the existing free guest demo and playtest discovery only after reviewing platform requirements. |
 
 ## BitGo boundaries
 
