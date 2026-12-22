@@ -4,6 +4,7 @@
 // work a shift (mcgrind.ts). Grind Market: 28 stalls under coloured awnings in four rows; the 14 on the centre
 // aisle are for players (market.ts) and show who runs them, the rest have traders. Shoppers fill the aisles.
 import * as THREE from 'three'
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { sayLine, selfTalker } from './gestures.ts'
 import { speakNpc } from './speech.ts'
 import { boxes, sign, type Floor, type HallCtx } from './halls.ts'
@@ -156,20 +157,46 @@ export function buildMcGrind(c: HallCtx, h: { shift: () => void; order: () => vo
   boxes(c, cream, [-2.7, -1.6, -0.5, 0.6, 1.7].map(z => [5, 1.02, z, 0.38, 0.17, 0.43]))
   // Dining: four tables for two (the door path down the middle stays clear).
   const tops: B6[] = [], chairs: B6[] = []
+  const chairLegs:B6[]=[], pads:B6[]=[], backs:B6[]=[], tableSlabs:B6[]=[], tableStands:B6[]=[], rims:B6[]=[], trays:B6[]=[]
   const diners: CrowdSpot[] = []
   let free = 0
   for (const [tx, tz] of [[-7.6, -5.0], [-4.4, -5.0], [-7.6, 5.0], [-4.4, 5.0], [-7.6, -2.4], [-7.6, 2.4]] as const) {
     tops.push([tx, 0.72, tz, 1.1, 0.05, 0.75], [tx, 0, tz, 0.1, 0.72, 0.1])
+    if(__STUDIO_TITLE__){
+      tableSlabs.push([tx,.72,tz,1.1,.055,.75]);rims.push([tx,.691,tz,1.08,.035,.73])
+      tableStands.push([tx,.04,tz,.11,.68,.11],[tx,0,tz,.52,.045,.43])
+      if((tx+tz)<0)trays.push([tx-.12,.779,tz+.04,.31,.016,.22])
+    }
     c.obstacles.push({ kind: 'box', x: c.ox + tx, z: c.oz + tz, hx: 0.6, hz: 0.42 })
     for (const s of [-1, 1]) {
       const cx = tx + s * 0.85
       chairs.push([cx, 0, tz, 0.44, 0.45, 0.44], [cx + s * 0.2, 0.45, tz, 0.05, 0.5, 0.44])
+      if(__STUDIO_TITLE__){
+        for(const dx of [-.16,.16])for(const dz of [-.16,.16])chairLegs.push([cx+dx,0,tz+dz,.045,.39,.045])
+        pads.push([cx,.375,tz,.44,.075,.44])
+        backs.push([cx+s*.19,.45,tz,.065,.50,.44])
+      }
       const yaw = s < 0 ? Math.PI / 2 : -Math.PI / 2
       if ((tx * 7 + tz * 3 + s) % 3 === 0 || free > 4) diners.push({ x: cx, z: tz, yaw })
       else { free++; c.seat(`mcg${tx}${tz}${s}`, 'Table seat', cx, tz, yaw, 0.45) }
     }
   }
-  boxes(c, cream, tops); boxes(c, green, chairs)
+  if(__STUDIO_TITLE__){
+    // Sculpted upholstered chairs, walnut legs and ivory tops retain the exact
+    // seat height, obstacle footprint and interaction positions of the old furniture.
+    const velvet=c.std(0x135744,.82), walnut=c.std(0x63442d,.58), brass=c.std(0xd4b475,.32,.47)
+    const rounded=(mat:THREE.Material,list:B6[],w:number,h:number,d:number,r:number)=>{
+      if(!list.length)return
+      const m=new THREE.InstancedMesh(new RoundedBoxGeometry(w,h,d,2,r),mat,list.length)
+      const matrix=new THREE.Matrix4()
+      list.forEach(([x,y,z],i)=>m.setMatrixAt(i,matrix.makeTranslation(x,y+h/2,z)))
+      m.computeBoundingSphere();m.receiveShadow=true;m.castShadow=true;c.group.add(m)
+    }
+    boxes(c,walnut,chairLegs);boxes(c,dark,tableStands);boxes(c,brass,rims);boxes(c,walnut,trays)
+    rounded(velvet,pads,.44,.075,.44,.028)
+    rounded(velvet,backs,.065,.50,.44,.027)
+    rounded(cream,tableSlabs,1.1,.055,.75,.023)
+  }else{boxes(c, cream, tops); boxes(c, green, chairs)}
   hallCrowd(c.group, diners, STUDENTS, { cap: Math.min(diners.length, Math.ceil(c.cap / 6)), seatY: 0.45 })
   // The line at the counter, and the crew.
   const line: CrowdSpot[] = [0, 1, 2, 3].map((k) => ({ x: -0.2 - k * 0.8, z: 2.6, yaw: Math.PI / 2 }))

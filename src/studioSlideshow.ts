@@ -10,7 +10,8 @@ export const studioScenes = [
   hd('campus-interior','Inside Campus'),
   hd('mcgrind-facade','McGrind'),
   hd('mcgrind-hatch','McGrind pickup window'),
-  hd('mcgrind-dining','McGrind dining'),
+  // The original dining still remains available under mcgrind-dining-{l,p}.webp.
+  hd('mcgrind-window-interior','Inside McGrind'),
   hd('park-rides','Grind Park'),
   hd('park-zoo','Grind Zoo'),
   hd('beach','Grind Beach and sea'),
