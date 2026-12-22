@@ -1,3 +1,4 @@
+import { workedCutaway, type Cutaway } from './campusWorkedVisuals.ts'
 import { VIBE_CHAPTERS, VIBE_READING } from './vibeCodingData.ts'
 import { COURSES, type Question } from './courses.ts'
 import type { SkillId } from './logic.ts'
@@ -6,7 +7,7 @@ import { biteCards } from './mentorLines.ts'
 import { notes, type Scene } from './studioNotes.ts'
 import { LIFE } from './lifeLessons.ts'
 
-export type Beat = { text: string; heading: string; scene: Scene; labels: string; level: string; ha?: string; yo?: string; campusChart?: 'probe' | 'replay' }
+export type Beat = { text: string; heading: string; scene: Scene; labels: string; level: string; ha?: string; yo?: string; campusChart?: 'probe' | 'replay'; cutaway?: Cutaway; cutawayStage?:0|1|2 }
 export type Film = { id: string; title: string; beats: Beat[]; checks: Question[]; anchors: number[]; sources: string; course?: SkillId }
 const cases: [string,Scene,string,string,string,string,string][] = [
  ['Spot the scam','chat','Urgent DM|Stop|Verify','A dean’s voice asks you to pay a new number before noon. Audio can be cloned. Verify the request through a number from the school directory.','How do you verify the fee?','Call the published office number','Ask the same sender again'],
@@ -98,6 +99,10 @@ export function filmFor(id:string): Film | null {
  if (key==='wallets') beats.push(...biteCards(course.paragraphs.slice(4)).map(text => intro('Wallet types',scene,labels,text,pillar+' · Basics')))
  // Show the rollup receipt before asking what inclusion means, then introduce the layer labels.
  if(key==='layers'){ const receipt=beats.splice(9,1)[0]!; beats.splice(8,0,receipt) }
+ for(const beat of beats){
+   beat.cutaway=workedCutaway(key,beat.text)
+   if(beat.cutaway==='diamond'&&beat.text.startsWith('In a simulated diamond'))beat.cutawayStage=1
+ }
  const checks=course.questions.slice(), points=anchors.map(i=>i+vibeBeats.length)
  if(key==='agents') {
    const lastCard=(chapter:number)=>agentCards.slice(0,chapter+1).reduce((n,cards)=>n+cards.length,0)-1

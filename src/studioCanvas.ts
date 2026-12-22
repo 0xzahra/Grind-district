@@ -1,5 +1,6 @@
 // One animation timeline for playback and export. Positions are in a 720 × 540 artboard.
 import type { Beat } from './studio.ts'
+import { drawWorkedCutaway } from './campusWorkedVisuals.ts'
 import { drawCampusCandleChart } from './campusCandleChart.ts'
 type G = CanvasRenderingContext2D
 let lecturer:HTMLImageElement|undefined
@@ -16,6 +17,7 @@ const palette = [
 ] as const
 const ease = (x:number)=>1-Math.pow(1-Math.min(1,Math.max(0,x)),3)
 export function illustrate(g:G,beat:Beat,seconds:number,index:number,studio=false) {
+ if (studio && beat.cutaway) {drawWorkedCutaway(g,beat.cutaway,seconds,beat.cutawayStage);return}
  if (beat.campusChart) {drawCampusCandleChart(g,seconds,beat.campusChart==='replay');return}
  const {scene,labels}=beat
  const [a,b,c]=labels.split('|') as [string,string,string]

@@ -1454,7 +1454,14 @@
       "body": "Open a resident’s career tip and tap Listen or Stop. Passing voices yield to conversations and lessons, and city sound and music dip so the speaker is easier to hear. Available voices vary by device.",
       "push": false
     },
-    {"id":"u1218-desktop-inbox","date":"2026-12-18","title":"More room for Messages on desktop","body":"The Messages panel and conversations have more room on desktop. The phone layout is unchanged.","go":"messages","push":false},
+    {
+      "id": "u1218-desktop-inbox",
+      "date": "2026-12-18",
+      "title": "More room for Messages on desktop",
+      "body": "The Messages panel and conversations have more room on desktop. The phone layout is unchanged.",
+      "go": "messages",
+      "push": false
+    },
     {
       "id": "u1218-profile-my-cards",
       "date": "2026-12-18",
@@ -1492,15 +1499,60 @@
       "body": "Open Zahra Mentor and tap the question button. Ask where to find a practice space, how certificates work or what a lesson means. The built-in answers work without signing in.",
       "push": false
     },
-    {"id":"u1220-corner-controls","title":"More breathing room around the joystick","body":"Menu, Gallery, Camera, Mentor and Metas sweep around the joystick without crowding the bottom of your screen.","push":false},
-    {"id":"u1220-human-interaction","title":"Friendlier residents and a smarter Zahra Mentor","body":"Tap a city resident to chat. They greet you, react to your progress and point you to lessons and Playground labs. Zahra Mentor now knows every Playground lab and can open it for you. The Conference centre adds a live Space and a mock interview with characters who listen and respond.","push":false},
-  {"id": "u1220-menu-campus-city-stats", "title": "Clearer menus, Campus and city stats", "body": "Learn and Playground fit neatly in the menu. Campus has dedicated Challenge, Leaderboard and Streak buttons, and the stats dashboard is easier to read on phones.", "push": false},
-  {"id":"u1220-menu-you","title":"A clearer Menu and wallet","body":"For You and Needs have compact raised buttons. Settings now sits beside Profile under You, and the Playground and Stats dashboard labels are easier to read. Balance groups play money, recent activity and wallet details separately.","push":false},
-  {"id":"u1220-compact-notifications","title":"A more compact Notifications panel","body":"Open Alerts from the Menu. Tap a notification to read it or go directly to the relevant part of the city.","push":false},
-  {"id":"u1220-studio-lesson-arc","title":"Start with a lesson on Studio Preview","body":"Try your first lesson from the opening screen. On phones, the five round shortcuts follow the joystick in a curved band.","push":false},
-  {"id":"u1221-studio-campus-welcome","title":"Choose how you learn at Campus","body":"Zahra gives you a quick welcome. Start with The Internet on the guided path, or browse Campus to pick your own lesson.","push":false},
-  {"id":"u1221-studio-mentor-kit","title":"Zahra’s official Grind District merch","body":"Meet Zahra in her new outfit on Studio Preview. Her avatar and the Campus lesson covers match her look in the city.","push":false},
-  {"id":"u1221-studio-revolving-galleries","title":"New gallery entrances and a domed Campus","body":"On Studio Preview, watch the revolving glass doors at Chain Gallery and Meme Gallery. Look up at the new Campus dome from the palm-lined approach.","push":false},
+    {
+      "id": "u1220-corner-controls",
+      "title": "More breathing room around the joystick",
+      "body": "Menu, Gallery, Camera, Mentor and Metas sweep around the joystick without crowding the bottom of your screen.",
+      "push": false
+    },
+    {
+      "id": "u1220-human-interaction",
+      "title": "Friendlier residents and a smarter Zahra Mentor",
+      "body": "Tap a city resident to chat. They greet you, react to your progress and point you to lessons and Playground labs. Zahra Mentor now knows every Playground lab and can open it for you. The Conference centre adds a live Space and a mock interview with characters who listen and respond.",
+      "push": false
+    },
+    {
+      "id": "u1220-menu-campus-city-stats",
+      "title": "Clearer menus, Campus and city stats",
+      "body": "Learn and Playground fit neatly in the menu. Campus has dedicated Challenge, Leaderboard and Streak buttons, and the stats dashboard is easier to read on phones.",
+      "push": false
+    },
+    {
+      "id": "u1220-menu-you",
+      "title": "A clearer Menu and wallet",
+      "body": "For You and Needs have compact raised buttons. Settings now sits beside Profile under You, and the Playground and Stats dashboard labels are easier to read. Balance groups play money, recent activity and wallet details separately.",
+      "push": false
+    },
+    {
+      "id": "u1220-compact-notifications",
+      "title": "A more compact Notifications panel",
+      "body": "Open Alerts from the Menu. Tap a notification to read it or go directly to the relevant part of the city.",
+      "push": false
+    },
+    {
+      "id": "u1220-studio-lesson-arc",
+      "title": "Start with a lesson on Studio Preview",
+      "body": "Try your first lesson from the opening screen. On phones, the five round shortcuts follow the joystick in a curved band.",
+      "push": false
+    },
+    {
+      "id": "u1221-studio-campus-welcome",
+      "title": "Choose how you learn at Campus",
+      "body": "Zahra gives you a quick welcome. Start with The Internet on the guided path, or browse Campus to pick your own lesson.",
+      "push": false
+    },
+    {
+      "id": "u1221-studio-mentor-kit",
+      "title": "Zahra’s official Grind District merch",
+      "body": "Meet Zahra in her new outfit on Studio Preview. Her avatar and the Campus lesson covers match her look in the city.",
+      "push": false
+    },
+    {
+      "id": "u1221-studio-revolving-galleries",
+      "title": "New gallery entrances and a domed Campus",
+      "body": "On Studio Preview, watch the revolving glass doors at Chain Gallery and Meme Gallery. Look up at the new Campus dome from the palm-lined approach.",
+      "push": false
+    },
     {
       "id": "u1221-studio-gallery-reception",
       "title": "Studio Preview: furnished galleries and new touch controls",
@@ -1513,10 +1565,30 @@
       "body": "The city opens on the new Campus view. On phones, tap a resident to chat, or open the compact Wallet and Needs row in Menu. The Meme Gallery and Trading interiors stay bright in dark mode.",
       "push": false
     },
-  {"id":"u1221-studio-first-lesson-play","title":"Start watching from the Studio title","body":"Try your first lesson opens the Internet clip and starts playback. In Campus, the starter clips use their new covers before you play.","push":false},
-  {"id":"u1221-studio-carbon-desk","title":"Seasons & climate at the Carbon Desk","body":"Try the four seasons, El Niño and La Niña at the Carbon Desk or under Settings → Appearance. Your practice pledge is still at the desk.","push":false},
-    {"id":"u1221-studio-mcgrind-restaurant","title":"One McGrind restaurant","body":"The old terrace is now part of McGrind, with a glass dining frontage, a walk-up order window and a few outdoor tables. Both entrances lead to the same restaurant.","push":false},
-    {"id":"u1221-campus-practice-candles","title":"Read the wick on a real-looking practice chart","body":"The Campus candle lesson now plots hourly price and volume so you can see why touching 102 is not the same as closing above 100.","push":false},
+    {
+      "id": "u1221-studio-first-lesson-play",
+      "title": "Start watching from the Studio title",
+      "body": "Try your first lesson opens the Internet clip and starts playback. In Campus, the starter clips use their new covers before you play.",
+      "push": false
+    },
+    {
+      "id": "u1221-studio-carbon-desk",
+      "title": "Seasons & climate at the Carbon Desk",
+      "body": "Try the four seasons, El Niño and La Niña at the Carbon Desk or under Settings → Appearance. Your practice pledge is still at the desk.",
+      "push": false
+    },
+    {
+      "id": "u1221-studio-mcgrind-restaurant",
+      "title": "One McGrind restaurant",
+      "body": "The old terrace is now part of McGrind, with a glass dining frontage, a walk-up order window and a few outdoor tables. Both entrances lead to the same restaurant.",
+      "push": false
+    },
+    {
+      "id": "u1221-campus-practice-candles",
+      "title": "Read the wick on a real-looking practice chart",
+      "body": "The Campus candle lesson now plots hourly price and volume so you can see why touching 102 is not the same as closing above 100.",
+      "push": false
+    },
     {
       "id": "u1221-studio-screen-polish",
       "title": "Cleaner city shortcuts and a smaller Chain Atlas guide",
@@ -1587,6 +1659,12 @@
       "id": "u1221-studio-street-furniture",
       "title": "New benches and planters in the city",
       "body": "Take a seat on a slatted bench or look for limestone planters along the boulevard and in the plaza.",
+      "push": false
+    },
+    {
+      "id": "u1222-campus-worked-examples",
+      "title": "See the numbers Zara is explaining",
+      "body": "Watch a practice order fill at two prices, compare wick and close, and see what hot and cold wallets actually describe. Open Trading or Wallet in Campus.",
       "push": false
     }
   ]

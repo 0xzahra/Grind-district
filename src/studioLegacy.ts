@@ -1,3 +1,4 @@
+import { cutawayDescription } from './campusWorkedVisuals.ts'
 import { campusPresenter } from './campusPresenter.ts'
 import { lessonOpening } from './lessonOpeningView.ts'
 import { lessonOpenings } from './lessonOpenings.ts'
@@ -133,7 +134,7 @@ export function studio(f:Film,o:Options){
   const {meter,guide}=top()
   const intro = opening&&at===0&&replay<0&&!shownOpening ? lessonOpening(opening) : undefined
   if(intro)shownOpening=true
-  const scene=node('canvas','st-art');scene.width=720;scene.height=540;scene.setAttribute('aria-label',beat.labels.replaceAll('|',', '))
+  const scene=node('canvas','st-art');scene.width=720;scene.height=540;scene.setAttribute('aria-label',(__STUDIO_TITLE__&&beat.cutaway)?cutawayDescription[beat.cutaway]:beat.labels.replaceAll('|',', '))
   const g=scene.getContext('2d',{alpha:false})!
   const presenter=campusPresenter(f.id,beat.text,scene,o.junior)
   const visual=presenter?.stage??scene
