@@ -1,0 +1,7 @@
+.st-campus-presenter{display:grid;grid-template-rows:auto auto;min-inline-size:0;background:#102a22;overflow:hidden}
+.st-campus-host{position:relative;overflow:hidden;aspect-ratio:768/344;min-inline-size:0;background:#1b372e}
+.st-campus-host video{display:block;width:100%;height:100%;object-fit:cover}
+.st-campus-host-name{position:absolute;inset:auto auto 5% 3%;padding:.35em .65em;color:#f8f4e8;background:rgba(9,30,23,.91);border:1px solid #bd9c5b;border-radius:.45em;font:650 clamp(.6rem,2vw,.8rem)/1.2 system-ui,sans-serif}
+.st-story .st-campus-presenter .st-art,.st-story .st-campus-presenter .st-canvas{display:block;width:100%;height:auto;margin:0;max-height:none;border-radius:0}
+.st-campus-presenter[hidden]{display:none}
+@media (min-width:760px){.st-story .st-campus-presenter{width:min(100%,56dvh);justify-self:center}.st-story .st-opening-slot .st-campus-presenter{width:100%}}

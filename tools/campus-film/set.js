@@ -27,14 +27,93 @@ block(1.42,.32,-2.30,1.35,.12,.48,wood);block(.97,.17,-2.30,.08,.30,.29,brass);b
 planter(1.75,-1.20);planter(-1.83,-1.8)
 // Raised green teaching plinth, stone surround and brass plaque.
 block(.06,.03,-.06,1.67,.06,1.15,light);block(.06,.054,-.06,1.59,.016,1.07,brass);block(.06,.065,-.06,1.55,.013,1.03,emerald)
+// The four body shots are actual 3D sets. Preserve the original arcade for the released films.
+const locationSet=new URLSearchParams(location.search).get('set')??'released'
+if(locationSet!=='released'){
+ const palette=locationSet==='trading'?[0x112d2f,0x253e43,0xc58f51]
+  :locationSet==='safety'?[0x43544d,0xe7ddc5,0x937544]
+  :locationSet==='workshop'?[0x8c6247,0xe8d8ba,0x2f6653]:[0x76846b,0xe8d8ba,0x376052]
+ r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap
+ const wall=mat(palette[1]),accent=mat(palette[0]),detail=mat(palette[2])
+ const timber=document.createElement('canvas');timber.width=512;timber.height=256
+ const tg=timber.getContext('2d');tg.fillStyle='#b48c66';tg.fillRect(0,0,512,256)
+ for(let row=0;row<256;row++){
+  const shade=24+Math.round(16*Math.sin(row*.261)+7*Math.cos(row*.918))
+  tg.fillStyle='rgba(54,28,13,'+(shade/1350)+')';tg.fillRect(0,row,512,1)
+ }
+ const woodGrain=new T.CanvasTexture(timber);woodGrain.colorSpace=T.SRGBColorSpace
+ const tableWood=mat(0xdfb18e,{map:woodGrain,roughness:.63})
+ if(locationSet!=='arcade'){
+  const floor=woodGrain.clone();floor.needsUpdate=true;floor.wrapS=floor.wrapT=T.RepeatWrapping;floor.repeat.set(4,8)
+  block(0,.005,-1.75,11,.012,8,mat(0x87634b,{map:floor}))
+ }
+
+ if(locationSet!=='arcade'){
+  block(0,1.7,-2.98,9,3.45,.10,wall)
+  for(const x of [-2.24,-1.26,-.28,.70,1.68,2.66]){
+   block(x,1.58,-2.89,.038,3.02,.075,detail)
+   block(x,.75,-2.9,.91,1.44,.07,accent)
+  }
+  block(0,3.04,-2.85,9,.14,.42,accent)
+ }
+ const black=mat(0x132324,{roughness:.35})
+ const linen=mat(0xc7aa77)
+ // Foot shadows and reflected light keep the actor from reading like a cutout.
+ const c=document.createElement('canvas');c.width=c.height=64
+ const ctx=c.getContext('2d'),gradient=ctx.createRadialGradient(32,32,0,32,32,31)
+ gradient.addColorStop(0,'rgba(26,28,21,.52)');gradient.addColorStop(1,'rgba(26,28,21,0)')
+ ctx.fillStyle=gradient;ctx.fillRect(0,0,64,64)
+ const shadow=geo(new T.PlaneGeometry(1.6,.9),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false}),-.28,.082,.03);shadow.rotation.x=-Math.PI/2
+ function shelf(x,y,z,w){block(x,y,z,w,.075,.36,tableWood);block(x,y-.085,z-.055,w,.04,.24,detail)}
+ function books(x,y,z){for(let n=0;n<8;n++)block(x+n*.043,y+.10+(n%3)*.01,z,.031,.20+(n%3)*.02,.16,n%3===0?linen:n%3===1?accent:emerald)}
+ if(locationSet==='trading'){
+  for(const x of [.75,2.26]){
+   block(x,.83,-1.95,1.39,.095,.64,tableWood);block(x-.56,.42,-2.03,.09,.82,.06,black);block(x+.56,.42,-2.03,.09,.82,.06,black)
+   block(x,1.39,-2.03,1.27,.71,.06,black);block(x,1.39,-1.994,1.20,.64,.016,accent)
+   block(x,1.05,-1.98,.07,.35,.07,black)
+   for(let k=0;k<13;k++){
+    const dy=[0,.13,.09,.19,.06,.18,.27,.38,.29,.36,.43,.33,.37][k]
+    const h=.035+(k%4)*.026;const tint=mat(k%3===0?0xe1a07e:0x89bd9b,{emissive:k%3===0?0x64462f:0x28583b,emissiveIntensity:.55})
+    block(x-.49+k*.083,1.15+dy,-1.981,.012,h+.065,.01,tint)
+    block(x-.49+k*.083,1.15+dy,-1.975,.041,h,.01,tint)
+   }
+  }
+ }else if(locationSet==='safety'){
+  shelf(1.13,.86,-1.9,1.35);shelf(1.13,1.52,-1.9,1.35)
+  books(.51,1.55,-1.87)
+  for(const x of [.84,1.30]){
+   block(x,1.08,-1.85,.38,.37,.30,accent)
+   block(x,1.08,-1.687,.33,.31,.030,black)
+   const dial=geo(new T.CylinderGeometry(.055,.055,.018,18),detail,x,1.11,-1.66);dial.rotation.x=Math.PI/2
+  }
+ }else if(locationSet==='workshop'){
+  shelf(1.18,1.24,-1.93,1.74);books(.43,1.30,-1.90)
+  block(1.18,.78,-1.8,1.65,.09,.77,tableWood)
+  block(.45,.4,-1.8,.075,.76,.075,accent);block(1.9,.4,-1.8,.075,.76,.075,accent)
+  const shade=geo(new T.CylinderGeometry(.09,.19,.16,24),detail,1.80,1.26,-1.65)
+  block(1.80,1.03,-1.65,.035,.39,.035,black)
+  const lamp=new T.PointLight(0xffd29c,8,3,2);lamp.position.set(1.8,1.19,-1.64);s.add(lamp)
+  block(1.43,.852,-1.64,.32,.04,.25,linen);block(1.42,.88,-1.64,.26,.02,.18,light)
+ }else {
+  shelf(1.32,.80,-1.8,1.75); books(.72,.82,-1.8)
+  planter(1.72,-2.15,1.23)
+ }
+}
 const hemi=new T.HemisphereLight(0xfff4df,0xc2b89e,2.2);s.add(hemi)
 const key=new T.DirectionalLight(0xffdeb2,3.1);key.position.set(-3,4,4);s.add(key)
+if(locationSet!=='released'){
+ key.castShadow=true
+ key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-4,right:4,top:4,bottom:-4,near:.3,far:14})
+ key.shadow.normalBias=.028
+ s.traverse(o=>{if(o.isMesh&&o.material.isMeshStandardMaterial){o.castShadow=true;o.receiveShadow=true}})
+}
 const rim=new T.DirectionalLight(0xffdd92,2.1);rim.position.set(2,2,-3);s.add(rim)
 const fill=new T.DirectionalLight(0xcfece3,.72);fill.position.set(2,1.5,2);s.add(fill)
 const avatar=createShrimp();avatar.object.position.set(-.28,.075,0);avatar.object.rotation.y=Math.PI+.14;s.add(avatar.object)
 Math.random=(()=>{let seed=843;return()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)})()
 await new Promise((resolve,reject)=>{let timer=setTimeout(()=>reject(Error('Official NPC did not load')),25000);upgradeToHuman(avatar,ZAHRA_CAST.m,{height:ZAHRA_CAST.h,extras:ZAHRA_CAST.extras,appearanceReady:()=>{clearTimeout(timer);resolve()}})})
+if(locationSet!=='released')avatar.object.traverse(o=>{if(o.isMesh)o.castShadow=true})
 avatar.object.userData.chat=true
 for(let k=0;k<8;k++)avatar.step(1/24,false,0)
-globalThis.filmFrame=(t)=>{avatar.step(1/24,false,0);cam.position.set(.48+.14*Math.sin(t*.28),1.41+.025*Math.sin(t*.32),2.04+.07*Math.cos(t*.27));cam.lookAt(-.12,1.28,-.04);r.render(s,cam);return r.domElement.toDataURL('image/jpeg',.91).split(',')[1]}
+globalThis.filmFrame=(t)=>{avatar.step(1/24,false,0);cam.position.set(.48+.14*Math.sin(t*.28),1.41+.025*Math.sin(t*.32),2.04+.07*Math.cos(t*.27));cam.lookAt(locationSet==='released'?-.12:.0,1.28,-.04);r.render(s,cam);return r.domElement.toDataURL('image/jpeg',.91).split(',')[1]}
 globalThis.filmReady=true

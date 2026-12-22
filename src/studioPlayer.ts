@@ -1,3 +1,4 @@
+import { campusPresenter } from './campusPresenter.ts'
 import { studioFilmAsset, studioDownloadEdition } from './studioFilmEdition.ts'
 import { campusChartDescription } from './campusCandleChart.ts'
 import { layersMentorClip, layersMentorDownload } from './layersMentorMedia.ts'
@@ -514,6 +515,8 @@ export function studio(f:Film,o:Options){
   clearMentorSource()
   const scene=node('canvas','st-art');scene.width=720;scene.height=540;scene.setAttribute('role','img');scene.setAttribute('aria-label',beat.campusChart ? campusChartDescription+(beat.campusChart==='replay' ? ' Later closes are 101, then 98.' : '') : beat.labels.replaceAll('|',', '))
   const g=scene.getContext('2d',{alpha:false})!
+  const presenter=showMentorFilm?campusPresenter(f.id,beat.text,scene,o.junior):undefined
+  const visual=presenter?.stage??scene
   const panel=node('article','st-story'),copy=node('div','st-copy')
   copy.append(node('small','',(replay>=0?'Replay · your clue':(o.junior?'':teenLessons.includes(f.id)?'13+ · ':'18+ city · ')+beat.level)))
   const heading=guided?.chapters[i]??beat.heading
@@ -529,7 +532,7 @@ export function studio(f:Film,o:Options){
    for(const [label,text,code] of [['Hausa',beat.ha,'ha'],['Yorùbá',beat.yo,'yo']] as const)tip.append(btn(label,()=>{const line=node('p','st-hint',text);line.lang=code;tip.querySelector('p')?.remove();tip.append(line)}))
    copy.append(tip)
   }
-  panel.append(scene,copy);root.append(panel);guide()
+  panel.append(visual,copy);root.append(panel);guide()
   back=()=>{replay=-1;if(i>0)paint(i-1);else if(o.finish)exit(o.back);else paint(0)}
   next=()=>{if(replay>=0){const q=replay;replay=-1;check(q,true)}else advance()}
   const following=f.beats[at+1]
@@ -546,7 +549,7 @@ export function studio(f:Film,o:Options){
     if(cue.title!==shown){shown=cue.title;scene.setAttribute('aria-label',cue.title+'. '+cue.detail)}
    }
    drawBeat(g,t,at,motion)
-  },next,warmNext)
+  },next,warmNext,presenter?.sync)
   const {toggle}=clip
   pause=clip.pause
   const skip=btn(replay>=0?'Retry':i===f.beats.length-1?'Finish':'Next',next,'st-go')
@@ -580,7 +583,7 @@ export function studio(f:Film,o:Options){
   if(!o.junior)pair.append(details)
   if(pair.childElementCount)tools.append(pair)
   if(foot.childElementCount)tools.append(foot)
-  scene.onclick=()=>toggle.click()
+  visual.onclick=()=>toggle.click()
 
  }
  let x=0,y=0,start=0

@@ -1,0 +1,47 @@
+import { isEnglish } from './i18n.ts'
+import { narration } from './studioVideo.ts'
+import './campusPresenter.css'
+
+export type VisualClock = (time:number,running:boolean,rate:number)=>void
+
+const desks = new Set(['spot','risk','marketCaps','flowRead','topDown','cycleRisk','tradeFoundations','tradeCandles','tradeLabRisk','tradeAdvancedPatterns','tradeSmcStructure','tradeSmcZones','stockTokens','memes'])
+const safety = new Set(['wallets','custody','explorer','solCheck','records','scams','redFlags','p2pSharks','w2Boss','challenge'])
+const teams = new Set(['marketing','growth','discipline','consistency','psychology','procrastination','listening','conversation','speaking','temperament','ethics','community','content','web2Skill'])
+export function campusSet(lesson:string) {
+ return desks.has(lesson) ? 'trading' : safety.has(lesson) ? 'safety' : teams.has(lesson) ? 'workshop' : 'arcade'
+}
+
+/** Silent, shot-on-location game performance alongside the existing beat-specific art.
+ * The lesson player is the only narrator and owns playback, captions and grading. */
+export function campusPresenter(lesson:string, line:string, illustration:HTMLCanvasElement, junior=false) {
+ if (!__STUDIO_TITLE__ || junior || !isEnglish() || new URLSearchParams(location.search).get('mentorClipPilot')==='0') return
+ const set=campusSet(lesson)
+ const stage=document.createElement('div')
+ stage.className='st-campus-presenter'
+ stage.dataset.campusSet=set
+ const source='/campus/presenter/'+set
+ const host=document.createElement('div')
+ host.className='st-campus-host'
+ const actor=document.createElement('video')
+ actor.playsInline=true;actor.muted=true;actor.defaultMuted=true;actor.loop=true
+ actor.preload='none';actor.poster=source+'.webp'
+ actor.setAttribute('aria-hidden','true')
+ const name=document.createElement('span')
+ name.className='st-campus-host-name'
+ const voiced=!!narration(line)
+ name.textContent=voiced?'Zahra Usman · Campus mentor':'Illustrated lesson · captions only'
+ host.append(actor,name);stage.append(host,illustration)
+ const connection=(navigator as Navigator & {connection?:{saveData?:boolean;effectiveType?:string}}).connection
+ const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches&&!connection?.saveData&&!/2g$/.test(connection?.effectiveType??'')
+ let enabled=false,failed=false
+ actor.addEventListener('error',()=>{failed=true;actor.removeAttribute('src');actor.load()},{once:true})
+ function sync(time:number,running:boolean,rate:number) {
+  if(failed||!voiced||!motion)return
+  if(!running){enabled=false;if(!actor.paused)actor.pause();return}
+  if(!actor.hasAttribute('src'))actor.src=source+'.mp4'
+  if(actor.duration>0 && Math.abs(actor.currentTime-time%actor.duration)>.55)actor.currentTime=time%actor.duration
+  if(actor.playbackRate!==rate)actor.playbackRate=rate
+  if(!enabled){enabled=true;void actor.play().catch(()=>{ /* Keep the poster if the device blocks motion. */ })}
+ }
+ return {stage,sync}
+}

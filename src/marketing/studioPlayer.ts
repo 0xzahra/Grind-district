@@ -1,3 +1,4 @@
+import { campusPresenter } from '../campusPresenter.ts'
 import { studyFrame } from '../studyFrame.ts'
 import { lessonActions } from '../lessonActions.ts'
 import { nextLesson, nextLessonLink } from '../lessonSequence.ts'
@@ -116,15 +117,17 @@ export function studio(o:Options){
   const {meter,guide}=top()
   const scene=node('canvas','st-art');scene.width=720;scene.height=540;scene.setAttribute('aria-label',beat.labels.replaceAll('|',', '))
   const g=scene.getContext('2d',{alpha:false})!
+  const presenter=campusPresenter(f.id,beat.text,scene,o.junior)
+  const visual=presenter?.stage??scene
   const panel=node('article','st-story'),copy=node('div','st-copy')
   copy.append(node('small','',(replay>=0?'Replay · your clue':'18+ city · '+beat.level)))
   if(beat.heading!==f.title)copy.append(node('h3','',beat.heading))
   const caption=node('p','',beat.text);caption.dir='auto';copy.append(caption)
   if(replay>=0&&f.checks[replay]!.hint!==beat.text)copy.append(node('p','st-hint',f.checks[replay]!.hint))
-  panel.append(scene,copy);root.append(panel);guide()
+  panel.append(visual,copy);root.append(panel);guide()
   back=()=>{replay=-1;if(i>0)paint(i-1);else if(o.finish)exit(o.back);else paint(0)}
   next=()=>{if(replay>=0){const q=replay;replay=-1;check(q)}else advance()}
-  const clip=playback.play(beat.text,meter,t=>illustrate(g,beat,t,i),next)
+  const clip=playback.play(beat.text,meter,t=>illustrate(g,beat,t,i),next,undefined,presenter?.sync)
   const {toggle}=clip
   pause=clip.pause
   const skip=btn(replay>=0?'Retry':skipped.has(i)||picks[i]!>=0?'Next':'Your move',next,'st-go')
@@ -152,7 +155,7 @@ export function studio(o:Options){
   if(!o.finish&&i===f.beats.length-1)root.append(nextLessonLink(f.id))
   if(o.certificate)foot.append(btn('Certificate',()=>exit(o.certificate!)))
   if(foot.childElementCount)tools.append(foot)
-  scene.onclick=()=>toggle.click()
+  visual.onclick=()=>toggle.click()
 
  }
  let x=0,y=0,start=0

@@ -1,6 +1,7 @@
 import { clipControls } from './releasedClipControls.ts'
 import { narration, readingTime } from './studioVideo.ts'
 import { duckMusic } from './music.ts'
+import type { VisualClock } from './campusPresenter.ts'
 
 function btn(text:string, action:()=>void) {
   const b=document.createElement('button')
@@ -19,16 +20,18 @@ export function clipPlayback(root: HTMLElement, status: HTMLElement) {
  let paused = matchMedia('(prefers-reduced-motion: reduce)').matches
  let sound=get('gd.lessonVoice')!=='off'&&get('gd.voices')!=='off'
  let raf=0, active=0
+ let releaseVisual=()=>{}
  const observer = new MutationObserver(()=>{ if(!root.isConnected) stop() })
  function stop() {
   active++
+  releaseVisual();releaseVisual=()=>{}
   observer.disconnect()
   cancelAnimationFrame(raf)
   audio.onloadedmetadata=audio.onended=audio.onerror=audio.onplaying=null
   audio.pause()
   audio.removeAttribute('src')
  }
- function play(text:string, meter:HTMLElement, paint:(time:number)=>void, next:()=>void, onNarrationPlaying?:()=>void) {
+ function play(text:string, meter:HTMLElement, paint:(time:number)=>void, next:()=>void, onNarrationPlaying?:()=>void,visual?:VisualClock) {
   const id=++active
   const current=()=>id===active
   let began=false
@@ -45,10 +48,12 @@ export function clipPlayback(root: HTMLElement, status: HTMLElement) {
   let elapsed=0,last=performance.now(),lastDraw=-100,voiceDone=!src||!sound
   const transport=clipControls(seek,rate=>{speed=rate;audio.playbackRate=rate})
   let speed=transport.rate
+  releaseVisual=()=>visual?.(elapsed,false,speed)
   const duration=()=>Math.max(readingTime(text),sound&&src&&isFinite(audio.duration)?audio.duration+.35:0)
   function draw(){
    const length=duration()
    paint(elapsed)
+   visual?.(elapsed,!paused,speed)
    transport.update(elapsed,length)
    meter.style.setProperty('--at',Math.min(100,elapsed/length*100)+'%')
   }
@@ -81,6 +86,7 @@ export function clipPlayback(root: HTMLElement, status: HTMLElement) {
    }
    last=performance.now()
    cancelAnimationFrame(raf)
+   visual?.(elapsed,!paused,speed)
    if(!paused)raf=requestAnimationFrame(tick)
   }
   const pause=()=>{paused=true;sync()}

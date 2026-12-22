@@ -1,3 +1,4 @@
+import { campusPresenter } from './campusPresenter.ts'
 import { lessonOpening } from './lessonOpeningView.ts'
 import { lessonOpenings } from './lessonOpenings.ts'
 import { isEnglish } from './i18n.ts'
@@ -134,6 +135,8 @@ export function studio(f:Film,o:Options){
   if(intro)shownOpening=true
   const scene=node('canvas','st-art');scene.width=720;scene.height=540;scene.setAttribute('aria-label',beat.labels.replaceAll('|',', '))
   const g=scene.getContext('2d',{alpha:false})!
+  const presenter=campusPresenter(f.id,beat.text,scene,o.junior)
+  const visual=presenter?.stage??scene
   const panel=node('article','st-story'),copy=node('div','st-copy')
   copy.append(node('small','',(replay>=0?'Replay · your clue':(o.junior?'':teenLessons.includes(f.id)?'13+ · ':'18+ city · ')+beat.level)))
   if(beat.heading!==f.title)copy.append(node('h3','',beat.heading))
@@ -146,14 +149,14 @@ export function studio(f:Film,o:Options){
   }
   if(intro){
    const slot=node('div','st-opening-slot')
-   scene.hidden=true
-   slot.append(intro,scene);panel.append(slot,copy)
-   removeOpening=()=>{slot.replaceWith(scene);scene.hidden=false}
-  }else panel.append(scene,copy)
+   visual.hidden=true
+   slot.append(intro,visual);panel.append(slot,copy)
+   removeOpening=()=>{slot.replaceWith(visual);visual.hidden=false}
+  }else panel.append(visual,copy)
   root.append(panel);guide()
   back=()=>{replay=-1;if(i>0)paint(i-1);else if(o.finish)exit(o.back);else paint(0)}
   next=()=>{if(replay>=0){const q=replay;replay=-1;check(q)}else advance()}
-  const clip=playback.play(beat.text,meter,t=>illustrate(g,beat,t,i,__STUDIO_TITLE__),next,intro?{milliseconds:1600,finish:removeOpening}:undefined)
+  const clip=playback.play(beat.text,meter,t=>illustrate(g,beat,t,i,__STUDIO_TITLE__),next,intro?{milliseconds:1600,finish:removeOpening}:undefined,presenter?.sync)
   const {toggle}=clip
   pause=clip.pause
   if(walletExercise){walletExercise.open=false;root.append(walletExercise)}
@@ -188,7 +191,7 @@ export function studio(f:Film,o:Options){
   if(o.ask)details.append(o.ask)
   if(!o.junior)foot.append(details)
   if(foot.childElementCount)tools.append(foot)
-  scene.onclick=()=>toggle.click()
+  visual.onclick=()=>toggle.click()
   if(intro)intro.onclick=()=>toggle.click()
 
  }
