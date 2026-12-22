@@ -9,5 +9,5 @@ try {
  await p.goto(base+'/tools/studio-shots/upper.html',{timeout:120000});await p.waitForFunction(()=>globalThis.ready,undefined,{timeout:120000})
  console.log('PASS real upper room navigation, collisions, panel, and ground return:',await p.evaluate(()=>upperQA.test()))
  mkdirSync('../studio-shots',{recursive:true})
- for(const [id,n] of [['campus',1],['conference',2],['trading',1]]){const b=await p.evaluate(({id,n})=>upperQA.shot(id,n),{id,n});writeFileSync('../studio-shots/upper-'+id+'.webp',Buffer.from(b,'base64'));console.log('Captured',id)}
+ for(const [id,n] of [['hospital',1],['mempool',1]]){const b=await p.evaluate(({id,n})=>upperQA.shot(id,n),{id,n});writeFileSync('../studio-shots/upper-'+id+'.webp',Buffer.from(b,'base64'));console.log('Captured',id);const g=await p.evaluate(id=>upperQA.ground(id),id);writeFileSync('../studio-shots/ground-'+id+'.webp',Buffer.from(g,'base64'));console.log('Captured ground',id)}
 }finally{await browser.close()}

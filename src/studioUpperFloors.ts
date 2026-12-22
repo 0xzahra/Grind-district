@@ -11,9 +11,11 @@ export const STUDIO_UPPER = {
   campus: [{title:'Study & research library', action:'Campus lessons', panel:'learn'}],
   conference: [{title:'Workshop lounge', action:'Conference programme',panel:'conference'},{title:'Speaker and networking lounge',action:'Conference programme',panel:'conference'}],
   trading: [{title:'Chart review floor',action:'Open Trade',panel:'trade'},{title:'Risk & research floor',action:'Open Trade',panel:'trade'}],
+  hospital: [{title:'Quiet ward & rest',action:'Hospital services',panel:'hospital'}],
+  mempool: [{title:'Meme market research',action:'Open meme book',panel:'trench'}],
 } as const
 export type UpperId=keyof typeof STUDIO_UPPER
-export type UpperPanel='learn'|'conference'|'trade'
+export type UpperPanel='learn'|'conference'|'trade'|'hospital'|'trench'
 export const upperId=(id:string):id is UpperId=>Object.hasOwn(STUDIO_UPPER,id)
 export function studioFloorBounds(id:UpperId,level:number) {
   const index=Object.keys(STUDIO_UPPER).indexOf(id)
@@ -84,6 +86,26 @@ export function buildStudioUpper(id:UpperId,level:number,hooks:Hooks) {
   // Work tables are reachable from the clear central aisle. Each room's action opens the existing feature.
   for(const [i,z] of [-3.1,3.1].entries()){
     for(const x of [-2.4,2.4]){
+      if(id==='hospital'){
+        // Ground registration still controls ward eligibility. The beds are
+        // scenic, not additional healing or financial actions.
+        box(.98,.22,2.14,x,.34,z,green,true)
+        box(1.00,.17,2.03,x,.56,z,ivory)
+        box(.82,.15,.44,x,.73,z-.68,pale)
+        box(.98,.09,1.17,x,.74,z+.34,green)
+        // Brass safety rails and the raised bed frame make a quiet ward
+        // recognisable without adding any extra health reward.
+        for(const side of [-1,1]){
+          for(const rear of [-.5,.5])box(.045,.41,.045,x+side*.51,.40,z+.17+rear,gold)
+          box(.065,.045,1.10,x+side*.51,.81,z+.17,ivory)
+        }
+        for(const a of [-.38,.38])for(const b of [-.79,.79])box(.06,.34,.06,x+a,0,z+b,gold)
+        box(1.12,.9,.12,x,.12,z-1.08,gold)
+        box(.48,.47,.44,x+1.05,0,z-.42,wood,true)
+        box(.50,.055,.46,x+1.05,.47,z-.42,ivory)
+        seat(id+'-visitor-'+i+'-'+x,x+1.25,z+1.1,Math.PI)
+        continue
+      }
       box(2.05,.075,1.05,x,.78,z,wood,true);for(const a of [-.85,.85])box(.11,.76,.75,x+a,0,z,gold)
       seat(id+'-'+level+'-'+i+'-'+x,x-.48,z+1.05,Math.PI)
       seat(id+'-'+level+'-'+i+'-b-'+x,x+.48,z+1.05,Math.PI)
@@ -91,7 +113,7 @@ export function buildStudioUpper(id:UpperId,level:number,hooks:Hooks) {
       else if(id==='conference'){box(.32,.045,.26,x-.52,.862,z,ivory);box(.09,.13,.09,x+.52,.855,z,gold)}
       else {box(.74,.045,.38,x,.865,z-.2,green);box(.77,.46,.045,x,1.08,z-.38,green)
         const cv=document.createElement('canvas');cv.width=320;cv.height=180;const ctx=cv.getContext('2d')!
-        if(level===1)paintCandles(ctx,320,180,{pair:'PRACTICE / USD',price:100,seed:i+level,frame:'Practice',bars:28})
+        if(level===1)paintCandles(ctx,320,180,{pair:id==='mempool'?'MEME / PLAY USD':'PRACTICE / USD',price:100,seed:i+level,frame:'Practice',bars:28})
         else paintDepth(ctx,320,180,i+level)
         const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace
         const panel=new THREE.Mesh(new THREE.PlaneGeometry(.73,.42),new THREE.MeshBasicMaterial({map:tex,toneMapped:false}));panel.position.set(x,1.31,z-.35);group.add(panel)}

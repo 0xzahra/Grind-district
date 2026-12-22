@@ -35,13 +35,13 @@ import { STUDIO_UPPER, upperId, studioLiftDoor, buildStudioUpper, type UpperId }
 setWallQuotes((id) => { const price = markPrice(id); return price > 0 ? { price, change: liveChange(id) } : null })
 
 // Walk-in 3D rooms. Built lazily far outside the city (fog hides the street), one shared lamp.
-export type RoomId = 'house' | 'gym' | 'boutique' | 'mosque' | 'trading' | 'campus' | 'studio' | 'conference' | 'lounge' | 'mcgrind' | 'market' | 'bank' | 'barakah' | 'wellness'
+export type RoomId = 'house' | 'gym' | 'boutique' | 'mosque' | 'trading' | 'campus' | 'studio' | 'conference' | 'lounge' | 'mcgrind' | 'market' | 'bank' | 'barakah' | 'wellness' | 'hospital' | 'mempool'
 export type Use = { id: string; x: number; z: number; r: number; title: string; body: string; enter: string; run: () => void; exit?: boolean; /** Offered only while this is true (hired staff). */ when?: () => boolean }
-type Hooks = { player?: () => { x: number; z: number }; toast: (t: string) => void; openPanel: (p: 'profile' | 'boutique' | 'trade' | 'learn' | 'bounty' | 'conference') => void; onLook: () => void; busy: (seconds: number, x: number, z: number, faceYaw: number) => void; sit: (seat: Seat) => void; rankIndex?: () => number; openCareer?: (tab?: string) => void; openCerts?: () => void; shift?: () => void; eatMeal?: () => void; snack?: () => void; market?: Market; bank?: (tab: BankTab) => void; dine?: () => void; wellness?: (room: WellnessRoom) => void }
+type Hooks = { player?: () => { x: number; z: number }; toast: (t: string) => void; openPanel: (p: 'profile' | 'boutique' | 'trade' | 'learn' | 'bounty' | 'conference' | 'hospital' | 'trench') => void; onLook: () => void; busy: (seconds: number, x: number, z: number, faceYaw: number) => void; sit: (seat: Seat) => void; rankIndex?: () => number; openCareer?: (tab?: string) => void; openCerts?: () => void; shift?: () => void; eatMeal?: () => void; snack?: () => void; market?: Market; bank?: (tab: BankTab) => void; dine?: () => void; wellness?: (room: WellnessRoom) => void }
 
-const ORIGIN: Record<RoomId, { x: number; z: number }> = { house: { x: 400, z: 0 }, gym: { x: 400, z: 60 }, boutique: { x: 400, z: 120 }, mosque: { x: 400, z: 180 }, trading: { x: 460, z: 0 }, campus: { x: 460, z: 60 }, studio: { x: 460, z: 120 }, conference: { x: 460, z: 180 }, lounge: { x: 520, z: 0 }, mcgrind: { x: 520, z: 60 }, market: { x: 520, z: 130 }, bank: { x: 580, z: 0 }, barakah: { x: 580, z: 60 }, wellness: { x: 580, z: 120 } }
+const ORIGIN: Record<RoomId, { x: number; z: number }> = { house: { x: 400, z: 0 }, gym: { x: 400, z: 60 }, boutique: { x: 400, z: 120 }, mosque: { x: 400, z: 180 }, trading: { x: 460, z: 0 }, campus: { x: 460, z: 60 }, studio: { x: 460, z: 120 }, conference: { x: 460, z: 180 }, lounge: { x: 520, z: 0 }, mcgrind: { x: 520, z: 60 }, market: { x: 520, z: 130 }, bank: { x: 580, z: 0 }, barakah: { x: 580, z: 60 }, wellness: { x: 580, z: 120 }, hospital: { x: 580, z: 180 }, mempool: { x: 580, z: 240 } }
 const DOOR_Z: Partial<Record<RoomId, number>> = { house: -2.2, lounge: -3, conference: 13 }
-const SIZE: Record<RoomId, { w: number; d: number }> = { house: { w: 20, d: 15 }, gym: { w: 15, d: 11 }, boutique: { w: 12, d: 9 }, mosque: { w: 16, d: 12 }, trading: { w: 18, d: 13 }, campus: { w: 40, d: 30 }, studio: { w: 14, d: 10 }, conference: { w: 40, d: 32 }, lounge: { w: 16, d: 18 }, mcgrind: { w: 20, d: 16 }, market: { w: 36, d: 26 }, bank: { w: 22, d: 16 }, barakah: { w: 20, d: 18 }, wellness: { w: 18, d: 14 } }
+const SIZE: Record<RoomId, { w: number; d: number }> = { house: { w: 20, d: 15 }, gym: { w: 15, d: 11 }, boutique: { w: 12, d: 9 }, mosque: { w: 16, d: 12 }, trading: { w: 18, d: 13 }, campus: { w: 40, d: 30 }, studio: { w: 14, d: 10 }, conference: { w: 40, d: 32 }, lounge: { w: 16, d: 18 }, mcgrind: { w: 20, d: 16 }, market: { w: 36, d: 26 }, bank: { w: 22, d: 16 }, barakah: { w: 20, d: 18 }, wellness: { w: 18, d: 14 }, hospital: { w: 16, d: 12 }, mempool: { w: 18, d: 13 } }
 // The two great halls (Campus lecture hall, conference centre): tall, wide and full of people.
 const HALL = new Set<RoomId>(['campus', 'conference', 'market', 'bank', 'barakah', 'wellness'])
 // Charcoal desks and walls need a broad work light, not more post-processing or another light.
@@ -65,6 +65,8 @@ export const STREET: Record<RoomId, { spot: string; cx: number; cz: number }> = 
   bank: { spot: 'bank', cx: -53, cz: -41 },
   barakah: { spot: 'barakah', cx: -52, cz: -28 },
   wellness: { spot: 'wellness', cx: -54, cz: 13.5 },
+  hospital: { spot: 'hospital', cx: -53, cz: 24 },
+  mempool: { spot: 'trench', cx: 0, cz: 48 },
 }
 
 const std = (color: number, roughness = 0.8, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness })
@@ -250,7 +252,7 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
     const FLOOR: Record<RoomId, [FloorKind, number, number]> = {
       house: ['wood', 0xe9d6bf, 0.17], campus: __STUDIO_TITLE__ ? ['stone',0xf3e5cf,0.13] : ['wood', 0xf3e6d2, 0.22], conference: ['wood', 0x9c8672, 0.26], lounge: ['wood', 0x8f7862, 0.26],
       boutique: ['stone', 0xfff6ea, 0.3], studio: ['stone', 0xcfd0d2, 0.26], mosque: ['stone', 0xf2ead8, 0], trading: __STUDIO_TITLE__ ? ['stone', 0xe2d6bb, 0.12] : ['tile', 0x23262a, 0.34], gym: ['rubber', 0x2b2d30, 0],
-      mcgrind: ['tile', 0xdfe8e2, 0.22], market: ['stone', 0xd8cbb4, 0], bank: ['stone', 0xece6da, 0.3], barakah: ['wood', 0x9a7254, 0.22], wellness: ['wood', 0xd9c4a6, 0.2],
+      mcgrind: ['tile', 0xdfe8e2, 0.22], market: ['stone', 0xd8cbb4, 0], bank: ['stone', 0xece6da, 0.3], barakah: ['wood', 0x9a7254, 0.22], wellness: ['wood', 0xd9c4a6, 0.2], hospital: ['stone',0xece8db,.12], mempool: ['stone',0xe2d6bb,.12],
     }
     const [floorKind, floorTint, floorGloss] = FLOOR[id]
     const floorMat = std(floorTint, 0.7, floorKind === 'tile' ? 0.1 : 0)
@@ -270,7 +272,7 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
     const westWall = box(T, H, d, wallMat, -w / 2 - T / 2, 0)
     const trim = std(0xc9a25e, 0.45, 0.8)
     for (const z of [-d / 2 + 0.03, d / 2 - 0.03]) box(w, 0.12, 0.04, trim, 0, z, 0, false)
-    if (id !== 'house') for (let x = -w / 2 + 2; x < w / 2; x += 3) box(0.22, 0.25, d, std(__STUDIO_TITLE__ && (id === 'trading' || id === 'campus') ? 0xd5c4a5 : 0x5a4636, 0.8), x, 0, H - 0.25, false)
+    if (id !== 'house') for (let x = -w / 2 + 2; x < w / 2; x += 3) box(0.22, 0.25, d, std(__STUDIO_TITLE__ && (id === 'trading' || id === 'campus' || id === 'hospital' || id === 'mempool') ? 0xd5c4a5 : 0x5a4636, 0.8), x, 0, H - 0.25, false)
     // A ceiling over the beams (owner's video, 3 Dec: the sky showed through the Campus hall). It faces down only,
     // so a camera that rises above the room still looks in; it casts no shadow, so the room's light is unchanged.
     if (id !== 'house') {
@@ -973,6 +975,85 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
       box(1.2, 0.4, 0.7, walnut, 0, Z0 + 2.4)
 
     }
+    // Two previously panel-only public buildings now have real Studio ground
+    // floors. They retain the existing in-game services and simulated market,
+    // with no new treatment, trade, reward, or purchase rules.
+    if (__STUDIO_TITLE__ && (id === 'hospital' || id === 'mempool')) {
+      const medical=id==='hospital', green=std(0x173e32,.58), gold=std(0xd4b475,.4,.48)
+      const cream=std(0xf4e8d1,.68), walnut=std(0x876846,.72)
+      const plaque=(title:string,detail:string,x:number,y:number,z:number,bw=4.2,bh=1.15)=>{
+        const tex=canvasTex(768,210,g=>{g.fillStyle='#0a2c21';g.fillRect(0,0,768,210);g.strokeStyle='#d4b475';g.lineWidth=4;g.strokeRect(8,8,752,194);g.fillStyle='#f8f4e8';g.font='700 38px Georgia';g.textAlign='center';g.fillText(title,384,82,720);g.font='500 25px Inter,sans-serif';g.fillText(detail,384,143,720)})
+        return add(new THREE.PlaneGeometry(bw,bh),new THREE.MeshBasicMaterial({map:tex,toneMapped:false}),x,y,z)
+      }
+      const brand=plaque(medical?'Grind District Hospital':'Mempool','GROUND FLOOR  •  '+(medical?'RECEPTION':'PRACTICE MARKET'),0,2.5,-d/2+.04,6,1.15)
+      brand.name='Studio civic plaque'
+      // Architectural continuity: deep emerald wainscot, champagne reveals
+      // and frosted wall glazing rather than a false view into another street.
+      const frosted=std(0xabc5bc,.34,.20)
+      for(const z of [-d/2+.045,d/2-.045]){
+        box(w,.64,.055,green,0,z,0,false)
+        box(w,.035,.06,gold,0,z,.64,false)
+      }
+      box(.06,.65,d,green,w/2-.05,0,0,false)
+      for(const z of [-3.85,3.85]){
+        box(.045,1.75,2.15,frosted,w/2-.045,z,.87,false)
+        box(.07,.05,2.23,gold,w/2-.08,z,.87,false)
+        box(.07,.05,2.23,gold,w/2-.08,z,2.60,false)
+        for(const side of [-1,1])box(.07,1.75,.05,gold,w/2-.08,z+side*1.07,.87,false)
+      }
+      plaque(medical?'Clinic & ward':'Meme research',medical?'Reception • lift to floor 2':'Play money • risk research upstairs',w/2-.07,2.4,0,4.3,1.10).rotation.y=-Math.PI/2
+      if(medical){
+        // Recognisable clinic cabinets and clean reception equipment.
+        box(1.0,1.24,.42,cream,5.8,-d/2+.35,0,true)
+        box(1.04,.06,.46,gold,5.8,-d/2+.35,1.24,false)
+        for(const y of [.28,.63,.98]){
+          box(.90,.015,.04,gold,5.8,-d/2+.59,y,false)
+          box(.23,.035,.045,green,5.8,-d/2+.62,y+.1,false)
+        }
+        for(const z of [-1.45,1.45]){
+          box(.5,.75,.45,cream,6.3,z,0,true)
+          box(.52,.055,.47,gold,6.3,z,.75,false)
+          box(.26,.28,.24,green,6.3,z,.805,false)
+        }
+      }else{
+        for(const [i,z] of [-1.35,1.35].entries()){
+          box(.13,1.23,2.55,green,w/2-.11,z,1.0,false)
+          const cv=canvasTex(768,360,g=>paintCandles(g,768,360,{pair:'MEME / PLAY USD',price:100,seed:35+i,frame:'Illustration',bars:44}))
+          const chart=add(new THREE.PlaneGeometry(2.37,1.08),new THREE.MeshBasicMaterial({map:cv,toneMapped:false}),w/2-.19,1.62,z)
+          chart.rotation.y=-Math.PI/2
+        }
+      }
+      // Reception counter with a clear standing area and the old service panel.
+      box(3.5,.94,.85,green,2.1,-d/2+1.4);box(3.62,.07,.92,gold,2.1,-d/2+1.4,.94,false)
+      box(.66,.045,.4,cream,2.1,-d/2+1.4,1.01,false);box(.68,.42,.055,green,2.1,-d/2+1.7,1.07,false)
+      if(medical){
+        const staff=posedHuman('abaya',{pose:'stand',height:1.63,look:{top:0xede8d9,bottom:0x173e32,shoes:0x37463e}})
+        staff.position.set(2.85,0,-d/2+.65);group.add(staff)
+      }
+      use({id:'studio-civic-services',x:2.1,z:-d/2+2.65,r:1.65,title:medical?'Reception':'Trading desk',body:medical?'Check-up, ward access and physio are the existing in-game services.':'Use play money on the existing meme order book. Prices can move against you.',enter:medical?'Open services':'Open meme book',run:()=>hooks.openPanel(medical?'hospital':'trench')})
+      // Waiting seats or study desks; the central and lift routes remain clear.
+      for(const [i,z] of [2.7,-2.7].entries()){
+        if(medical){
+          for(const [j,x] of [-2.8,-1.8,-.8].entries()){
+            box(.78,.12,.70,green,x,z,.38,true);box(.78,.52,.10,green,x,z+.31,.50,false)
+            for(const off of [-.27,.27])box(.055,.38,.56,gold,x+off,z,0,false)
+            seat('wait-'+i+'-'+j,'Waiting seat',x,z,Math.PI,.50)
+          }
+          box(1.5,.52,.68,walnut,2.8,z,0,true);box(1.55,.055,.72,cream,2.8,z,.52,false)
+        }else{
+          for(const [j,x] of [-2.5,2.5].entries()){
+            deskKit([[x,z]],1.7,.86,.86,walnut,gold,[.88,.46])
+            box(.68,.45,.055,green,x,z-.34,1.05,false)
+            const cv=canvasTex(480,270,g=>paintCandles(g,480,270,{pair:'MEME / PLAY USD',price:100,seed:17+i+j,frame:'Illustration',bars:36}))
+            add(new THREE.PlaneGeometry(.64,.40),new THREE.MeshBasicMaterial({map:cv,toneMapped:false}),x,1.29,z-.30)
+            box(.58,.12,.58,green,x,z+1,.38,true);box(.58,.48,.08,green,x,z+1.25,.5,false)
+            seat('chart-'+i+'-'+j,'Practice seat',x,z+1,Math.PI,.50)
+          }
+        }
+      }
+      plaque(medical?'Waiting area':'Practice only',medical?'Take a seat • no new service fees':'Volatility, slippage and liquidity',-2.8,2.0,d/2-.04,4.3,1.07).rotation.y=Math.PI
+      if(!medical)plaque('Know your risk','All balances are simulated',3.2,2.0,d/2-.04,4.2,1.07).rotation.y=Math.PI
+    }
     // The Campus and the conference centre are buildings of several rooms with raked seating (halls.ts).
     let floorAt: Floor | null = null
     if (id === 'campus' || id === 'conference' || id === 'mcgrind' || id === 'market' || id === 'bank' || id === 'barakah' || id === 'wellness') {
@@ -1033,7 +1114,7 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
     for (let i = 0; i < 3; i += 1) {
       const x = (i - 1) * s.w * 0.25
       // Art on the back wall; skip campus (chalkboard already owns that wall).
-      if (id !== 'campus' && id !== 'trading' && id !== 'conference' && id !== 'bank' && id !== 'barakah' && id !== 'wellness') { // the trading floor's back wall is its video wall; the conference's is its screen
+      if (id !== 'campus' && id !== 'trading' && id !== 'conference' && id !== 'bank' && id !== 'barakah' && id !== 'wellness' && id !== 'hospital' && id !== 'mempool') { // the trading floor's back wall is its video wall; the conference's is its screen
         at(new THREE.Mesh(propGeo.frame, propMat.frame), x, 1.9, -s.d / 2 + 0.08)
         at(new THREE.Mesh(propGeo.canvas, art[(i + Math.round(s.w)) % art.length]!), x, 1.9, -s.d / 2 + 0.115)
       }
@@ -1061,6 +1142,7 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
     },
     roomFor(spotId: string): RoomId | null {
       if (__STUDIO_TITLE__ && spotId === 'mcgrind-dining') return 'mcgrind'
+      if (!__STUDIO_TITLE__ && (spotId === 'hospital' || spotId === 'trench')) return null
       for (const id of Object.keys(STREET) as RoomId[]) if (STREET[id].spot === spotId) return id
       return null
     },
@@ -1094,7 +1176,7 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
       if (scene.fog instanceof THREE.FogExp2) scene.fog.density = 0
       else if (scene.fog) { savedFog = scene.fog; scene.fog = null }
       savedEnv = scene.environmentIntensity
-      const work = id === 'trading' ? TRADING_LIGHT : null
+      const work = id === 'trading' || id === 'mempool' || id === 'hospital' ? TRADING_LIGHT : null
       scene.environmentIntensity = work?.env ?? Math.min(savedEnv, 0.18)
       // Keep aisles, desks and the exit readable while leaving monitor art and dark finishes intact.
       // Reuse the two lights already on the scene; no extra shadows, passes or geometry on mobile.

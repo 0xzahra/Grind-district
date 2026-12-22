@@ -19,6 +19,8 @@ export const places: Record<Place, [string, string]> = {
   studio: ['Studio', 'Think of one person you want to reach. What would you like them to learn from your post?'],
   conference: ['Conference', 'Find the stage and take a seat. Listen for one idea you can try in the city.'],
   lounge: ['Lounge', 'Walk up to a seat to take a break. Open the menu and choose Outside when you’re ready.'],
+  hospital: ['Hospital', 'Visit reception for the existing in-game services, or take the lift to the quiet ward.'],
+  mempool: ['Mempool', 'Open the practice meme book and compare the order price with the final fill. All balances are simulated.'],
   wellness: ['Wellness', 'Check in with your character. Walk up to a station to see what it offers.'],
   mosque: ['Quiet space', 'Take your time here. Choose Outside in the menu when you’re ready to leave.'],
   barakah: ['Quiet space', 'This is a quiet room. You can head back to the city with Outside in the menu.'],
