@@ -7,6 +7,7 @@ const paths = {
   activity: 'M3 20v-6m5 6V9m5 11V5m5 15V2',
   daybook: 'M5 3h14v18H5z M3 7h4m-4 5h4m-4 5h4m3-9h6m-6 4h6m-6 4h4',
   books: 'M2 5c4-2 7-2 10 1 3-3 6-3 10-1v15c-4-2-7-2-10 0-3-2-6-2-10 0z M12 6v14',
+  homes: 'M3 11L12 3l9 8M5 10v11h14V10M9 21v-6h6v6',
   cards: 'M3 5h18v14H3z M3 16l5-5 4 4 3-3 6 6 M15.5 8h1',
   share: 'M12 5H4v15h15v-8 M13 4h7v7 M20 4l-9 9',
   wallet: 'M4 4h13v4 M4 8h16v12H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2 M20 12h-6a2 2 0 0 0 0 4h6',
@@ -102,7 +103,7 @@ export function profileDisclosure(key: Section, label: string, open: boolean, ..
   const chev = element('span', 'pfold-chev')
   chev.setAttribute('aria-hidden', 'true')
   title.append(icon(key), element('span', 'pfold-title', label))
-  if (key === 'books' || key === 'wallet' || key === 'daybook') title.append(element('small', 'folio-private', 'Private'))
+  if (key === 'books' || key === 'wallet' || key === 'daybook' || key === 'homes') title.append(element('small', 'folio-private', 'Private'))
   title.append(chev)
   const body = element('div', 'pfold-body')
   body.append(...nodes)

@@ -54,7 +54,7 @@ import { featured, endsIn, BUNDLE_OFF } from './featured.ts'
 import { renderLedger } from './ledger.ts'
 import { PLACES, placeNodes, casinoNodes, wellnessNodes, buyAt } from './places.ts'
 import { marketNodes, hostNodes } from './town.ts'
-import { homesNodes } from './homesShop.ts'
+import { homesNodes, HOMES, readHomes } from './homesShop.ts'
 import { LIFE, lifeLesson, lifeList } from './lifeLessons.ts'
 import { askZahraKey } from './askZahra.ts'
 import { createZahraGuide, type ZahraArea } from './zahraGuide.ts'
@@ -704,6 +704,38 @@ export function mountUi(
       profileDisclosure('share', 'Invite friends', false, invite),
       profileDisclosure('wallet', 'Rewards wallet (Base)', false, pouch),
     )
+    if (__STUDIO_TITLE__) {
+      // Account-scoped in-game possessions. The public CV/profile payload stays
+      // unchanged: local property layouts, addresses and balances remain private.
+      const collection = document.createElement('div'); collection.className = 'folio-collection'
+      let collectionLoaded=false
+      const add=(title:string,subtitle:string,photo?:HTMLElement)=>{
+        const card=document.createElement('article');card.className='folio-owned-card'
+        if(photo)card.append(photo)
+        const text=document.createElement('div');text.className='folio-owned-copy'
+        const name=document.createElement('strong');name.textContent=title
+        const note=document.createElement('small');note.textContent=subtitle
+        text.append(name,note);card.append(text);collection.append(card)
+      }
+      const showCollection=()=>{
+        if(collectionLoaded||!ownedFold.open||getSave()!==save)return
+        collectionLoaded=true
+        const homeIds=readHomes().owned
+        if(save.houseClaimed)add('Starter home','Your city room')
+        for(const home of HOMES.filter(h=>Array.isArray(homeIds)&&homeIds.includes(h.id))){
+          const img=document.createElement('img');img.src='/assets/realty/'+home.id+'.webp';img.alt='';img.loading='lazy';img.decoding='async';img.width=640;img.height=360
+          add(home.title,home.where,img)
+        }
+        for(const car of VEHICLES.filter(v=>v.kind==='car'&&(save.ownedVehicles??[]).includes(v.id)))add(car.label,'Owned in-game car',itemPic(car.id,car.label,{nameplate:false}))
+        if(!collection.childElementCount)collection.append(para('No homes or cars owned yet. Your collection appears here as you play.','muted'))
+      }
+      const links=document.createElement('div');links.className='folio-collection-keys'
+      links.append(button('Homes','ghost',()=>open('homes')),button('Cars','ghost',()=>open('dealer')))
+      const ownedFold=profileDisclosure('homes','Homes & cars',false,collection,links)
+      ownedFold.addEventListener('toggle',showCollection)
+      if(ownedFold.open)queueMicrotask(showCollection)
+      register.insertBefore(ownedFold,register.children[3]??null)
+    }
     const layout = document.createElement('div'); layout.className = 'folio-layout'
     if (cardOwner) {
       const wrappedKey = profileKey(button('2026 Wrapped', 'ghost', () => {
