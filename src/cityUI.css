@@ -350,3 +350,17 @@ html body #sheet .sheet-card,html body #nav.cc #cc-sheet,html body #online-card 
   }
   html body #sheet .sheet-card:has(.lx-watching) { max-width: 520px !important; max-height: 98dvh !important; }
 }
+
+html body.studio-hud-mounted.on-metro #ride-hud.metro-hud {
+  max-width:min(94vw,420px)!important;width:auto!important;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px!important;
+  padding:7px!important;border-radius:14px;align-items:center;
+}
+html body.studio-hud-mounted.on-metro #ride-hud .rh-speed {display:none}
+html body.studio-hud-mounted.on-metro #ride-hud .rh-line {min-width:0;white-space:normal;overflow:visible;line-height:1.2}
+html body.studio-hud-mounted.on-metro #ride-hud .rh-line::before {content:none}
+html body.studio-hud-mounted.on-metro #ride-hud .rh-view {margin:0;min-height:44px!important;font-size:12px}
+html body.studio-hud-mounted.on-metro #ride-hud .rh-exit {grid-column:1/-1;min-height:44px;padding:4px 12px;border-radius:10px;background:#0e4f38;color:#fff9e9;border:1px solid #d4b475;cursor:pointer;font-weight:700}
+html body.studio-hud-mounted.on-metro #ride-hud .rh-exit:disabled {opacity:.85;cursor:default}
+/* The dedicated Metro exit key stays reachable while moving; suppress only the duplicate generic hotspot. */
+html body.studio-hud-mounted.on-metro :is(#caption,#act) {display:none!important}
+html body.studio-hud-mounted.on-metro #ride-hud.metro-hud[hidden] {display:none!important}

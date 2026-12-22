@@ -264,8 +264,12 @@ export function createDriveUi(toast: (m: string) => void, arrived: (title: strin
   // takes the shortcut (quick travel, fare kept). The chip says what it is doing.
   let dest: P = { x: 0, z: 0 }, statics: readonly Obstacle[] = [], lim = 60, bestLeft = Infinity, sinceBest = 0, replans = 0, stalled = 0, note = ''
   let cabProgress = Infinity, progressAt = 0
-  const setChip = (left: number) => {
-    const text = `${cab ? cab.label : 'Auto'} · ${title} · ${note || `${Math.max(0, Math.round(left))} m`}`
+  const setChip = (left: number, steer = 0) => {
+    const metres = Math.max(0, Math.round(left))
+    const seconds = Math.max(1, Math.ceil(left / 8))
+    const estimate = seconds < 60 ? `~${seconds}s` : `~${Math.ceil(seconds / 60)} min`
+    const direction = Math.abs(steer)<.3 ? "↑" : steer>0 ? "↱" : "↰"
+    const text = cab && __STUDIO_TITLE__ ? `${direction} ${cab.label} → ${title} · ${metres} m · ${estimate}${note ? ' · '+note : ''}` : `${cab ? cab.label : 'Auto'} · ${title} · ${note || `${metres} m`}`
     if (chipText.textContent !== text) chipText.textContent = text
   }
   const stopAuto = () => { route = null; chip.hidden = true; cab = null; stop.textContent = 'Stop' }
@@ -312,7 +316,7 @@ export function createDriveUi(toast: (m: string) => void, arrived: (title: strin
           } else if (now - progressAt > 3500) return giveUp()
         }
         if (note && Math.abs(car.speed) > 2) note = ''
-        setChip(r.left)
+        setChip(r.left,r.x)
         // Traffic ahead: slow and wait behind it like a driver would, never into it. Waiting in a queue is not
         // being stuck, so it does not count towards a new route until it has lasted a while.
         const gap = gapAhead(car, o.blockers?.() ?? [])
@@ -320,7 +324,7 @@ export function createDriveUi(toast: (m: string) => void, arrived: (title: strin
           const cap = Math.max(0, (gap - 1.2) * 0.85)
           if (car.speed >= cap - 0.2 && queued < (cab ? 2 : 9)) {
             queued += dt; bestLeft = Math.min(bestLeft, r.left); sinceBest = 0; stuckT = 0
-            if (cab && queued > 1.5 && car.speed < 0.5) { note = 'Traffic ahead'; setChip(r.left) }
+            if (cab && queued > 1.5 && car.speed < 0.5) { note = 'Traffic ahead'; setChip(r.left,r.x) }
             return { x: r.x, y: car.speed > cap + 1.5 ? -1 : car.speed > cap ? -0.4 : 0 }
           }
         } else queued = 0

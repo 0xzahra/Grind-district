@@ -136,3 +136,20 @@
   }
   .spm-tools[aria-expanded=true] span { transform:rotate(180deg) }
 }
+
+@media(max-width:600px){
+  @layer studio-contrast {
+    html body #nav.cc .studio-phone-menu {gap:6px!important;padding:8px!important}
+    html body #nav.cc .studio-phone-menu .spm-head {min-height:48px!important;margin:-8px -8px 0!important;padding:3px 8px!important}
+    html body #nav.cc .studio-phone-menu .spm-head h2 {font-size:19px!important}
+    html body #nav.cc .studio-phone-menu button.spm-campus {min-height:56px!important;padding:4px 7px!important;grid-template-columns:32px minmax(0,1fr) 36px}
+    html body #nav.cc .studio-phone-menu .spm-campus strong {font-size:17px!important}
+    html body #nav.cc .studio-phone-menu .spm-campus small {font-size:11px!important}
+    html body #nav.cc .studio-phone-menu .spm-medallion {width:32px;height:32px}
+    html body #nav.cc .studio-phone-menu .spm-play {width:36px;height:36px}
+    html body #nav.cc .studio-phone-menu .spm-tiles {gap:5px!important}
+    html body #nav.cc .studio-phone-menu .spm-tiles button {min-height:47px!important;padding:4px 6px!important;display:flex!important;align-items:center;justify-content:center;gap:5px!important;font-size:12px!important}
+    html body #nav.cc .studio-phone-menu .spm-tiles svg {width:18px;height:18px}
+    html body #nav.cc .studio-phone-menu .spm-strip button {font-size:11px!important;min-height:44px!important}
+  }
+}

@@ -315,10 +315,15 @@ export function studio(f:Film,o:Options){
    const action=node('div','st-mentor-video-actions')
    const clipStatus=node('p','st-mentor-video-status');clipStatus.setAttribute('role','status')
    const unmute=btn('Turn sound on',()=>{
-    video.muted=false
-    attemptPlayback(false)
+    video.muted=__STUDIO_TITLE__?!video.muted:false
+    try { localStorage.setItem('gd.lessonVoice',video.muted?'off':'on') } catch { /* use current session */ }
+    if(!video.muted)attemptPlayback(false)
    },'st-mentor-video-unmute')
-   unmute.hidden=true
+   const paintSound=()=>{
+    unmute.hidden=!__STUDIO_TITLE__&&!video.muted
+    if(__STUDIO_TITLE__){unmute.replaceChildren(lessonIcon(video.muted?'mute':'sound'));unmute.title=video.muted?'Turn lesson sound on':'Mute lesson sound';unmute.setAttribute('aria-label',unmute.title);unmute.classList.add('st-film-icon')}
+   }
+   paintSound()
    video.setAttribute('aria-label',mentorSegment.label)
    const play=node('button','st-mentor-video-play st-go','Play clip')
    play.type='button'
@@ -331,11 +336,11 @@ export function studio(f:Film,o:Options){
     const box=play.getBoundingClientRect()
     if(event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom)return
     touchPlayedAt=performance.now()
-    attemptPlayback(false)
+    if(__STUDIO_TITLE__&&!video.paused)pause();else attemptPlayback(false)
    }
    play.onclick=event=>{
     if(event.detail>0&&performance.now()-touchPlayedAt<650)return
-    attemptPlayback(false)
+    if(__STUDIO_TITLE__&&!video.paused)pause();else attemptPlayback(false)
    }
    const old=btn('Use original lesson',()=>{
     chainMentorPlayback=false;showMentorFilm=false;coveredAppliedInFilm=false;coveredScamsApproval=false;paint(at)
@@ -345,16 +350,23 @@ export function studio(f:Film,o:Options){
    previous.disabled=at===0&&!o.finish
    // Keep Play outside the native video surface. Browsers may give media
    // controls their own layer and intercept an otherwise visible overlay.
-   const showPlay=(shown:boolean)=>{play.hidden=!shown;proceed.classList.toggle('st-go',!shown)}
+   const iconKey=(button:HTMLButtonElement,icon:Parameters<typeof lessonIcon>[0],label:string)=>{button.replaceChildren(lessonIcon(icon));button.title=label;button.setAttribute('aria-label',label);button.classList.add('st-film-icon')}
+   const showPlay=(shown:boolean)=>{
+    if(__STUDIO_TITLE__){play.hidden=false;iconKey(play,shown?'play':'pause',shown?(video.currentTime>mentorSegment.start?'Resume clip':'Play clip'):'Pause clip')}
+    else play.hidden=!shown
+    proceed.classList.toggle('st-go',!shown)
+   }
+   if(__STUDIO_TITLE__){iconKey(previous,'previous','Back');iconKey(play,'play','Play clip');iconKey(proceed,replay<0?'next':'retry',replay<0?'Next':'Retry')}
    action.append(previous,play,proceed)
+   if(__STUDIO_TITLE__)action.append(unmute)
    stage.append(video)
    if(intro){stage.append(intro);removeOpening=()=>intro.remove()}
    const playPractice=playgroundPracticeButton(f.id,()=>pause())
    playPractice.classList.add('st-playground-link')
-   wrap.append(stage,clipStatus,unmute,action)
+   wrap.append(stage,clipStatus);if(!__STUDIO_TITLE__)wrap.append(unmute);wrap.append(action)
    if(alternate){
     const editions=node('details','st-film-options')
-    editions.append(node('summary','','Film options'))
+    const optionsKey=node('summary','','Film options');if(__STUDIO_TITLE__){optionsKey.replaceChildren(lessonIcon('more'));optionsKey.setAttribute('aria-label','Film options');optionsKey.title='Film options'};editions.append(optionsKey)
     const swap=btn(classicFilm?'Watch Studio edition':'Watch original film',()=>{
      // Remember the current point without carrying it beyond a chapter boundary.
      editionSeek=Math.max(mentorSegment.start,Math.min(video.currentTime||mentorSegment.start,mentorSegment.end??Infinity))
@@ -363,14 +375,13 @@ export function studio(f:Film,o:Options){
      paint(at)
      if(resume)void mentorVideo.play().catch(()=>{/* manual Play remains available */})
     })
-    editions.append(swap,old);wrap.append(editions)
+    editions.append(swap,old);if(__STUDIO_TITLE__)action.append(editions);else wrap.append(editions)
    }else wrap.append(old)
-   wrap.append(playPractice)
+   if(__STUDIO_TITLE__){iconKey(playPractice,'practice',playPractice.textContent?.trim()||'Practice in Playground');action.append(playPractice)}else wrap.append(playPractice)
    if(replay>=0)wrap.append(node('p','st-hint',guided?.nudges[replay]??f.checks[replay]!.hint))
    if(!o.junior){
     const saveClip=btn(mentorSegment.part==='inbox-intro'?'Download original lesson':'Download',openDownload)
-    saveClip.prepend(lessonIcon('download'))
-    wrap.append(saveClip)
+    if(__STUDIO_TITLE__){iconKey(saveClip,'download',saveClip.textContent||'Download');action.append(saveClip)}else{saveClip.prepend(lessonIcon('download'));wrap.append(saveClip)}
    }
    root.append(wrap)
    if(walletExercise){walletExercise.open=false;root.append(walletExercise)}
@@ -414,7 +425,7 @@ export function studio(f:Film,o:Options){
     chainMentorPlayback=false;requests++
     video.pause()
     duckMusic(false)
-    play.textContent=played?'Resume clip':'Play clip'
+    if(!__STUDIO_TITLE__)play.textContent=played?'Resume clip':'Play clip'
     showPlay(true)
    }
    const checkRange=()=>{
@@ -434,7 +445,7 @@ export function studio(f:Film,o:Options){
     showPlay(false);clipStatus.textContent=''
    }
    video.onvolumechange=()=>{
-    if(!video.muted)unmute.hidden=true
+    paintSound()
     if(!active()||video.paused||!played)return
     if(!video.muted&&speechBusy())stopSpeaking()
     duckMusic(!video.muted)

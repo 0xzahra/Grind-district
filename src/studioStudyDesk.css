@@ -320,3 +320,11 @@ html body #sheet .studio-study-desk .gd-campus-bubble-panel :is(.gd-coach,.zahra
   --coach-paper:#f8f4e8;--coach-ink:#142d24;--coach-rule:#a7b59e;
   --coach-key:#e2ebdd;--coach-accent:#13513a;--coach-gold:#78521c;
 }
+
+/* The generic light-theme sheet must never turn ivory copy dark over emerald cards. */
+@layer studio-contrast {
+  html[data-ui=light] body.studio-hud-mounted #sheet .lx .lx-feature.lx-feature-poster .lx-feature-copy > :is(b,small,span),
+  html[data-ui=light] body.studio-hud-mounted #sheet .lx .lx-shortcuts .lx-action :is(b,small,span) {
+    color:#fff9e9!important;-webkit-text-fill-color:#fff9e9!important;text-shadow:none!important;opacity:1!important;
+  }
+}

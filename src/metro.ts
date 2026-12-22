@@ -352,9 +352,11 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
   const paintView = () => { viewKey.textContent = inside ? 'Outside view' : 'Window seat'; viewKey.setAttribute('aria-label', inside ? 'See the train from outside' : 'Sit inside by the window') }
   viewKey.onclick = () => { inside = !inside; inner.visible = riding && inside; if (inside) addPeople(); paintView(); deps.onView?.(inside) }
   paintView()
-  hud.append(hb, hl, viewKey)
+  const exitKey = document.createElement('button'); exitKey.type='button'; exitKey.className='rh-exit'; exitKey.hidden=!__STUDIO_TITLE__
+  exitKey.onclick=()=>{if(riding&&!stopAt){stopAt=nextStop().id;paint()}}
+  hud.append(hb, hl, viewKey, exitKey)
   document.body.append(hud)
-  const paint = () => { const st = nextStop(); hl.textContent = wait > 0 ? `At ${stops[(next - 1 + stops.length) % stops.length]!.title}` : `Next: ${st.title}${stopAt === st.id ? ' · getting off' : ''}` }
+  const paint = () => { const st = nextStop(); hl.textContent = wait > 0 ? `At ${stops[(next - 1 + stops.length) % stops.length]!.title}` : `Next: ${st.title}`; if (__STUDIO_TITLE__) { const label=stopAt===st.id?`Exiting at ${st.title}`:`Get off at ${st.title}`; if(exitKey.textContent!==label)exitKey.textContent=label;exitKey.disabled=!!stopAt }}
 
   let turbo = 1
   return {
@@ -389,7 +391,7 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
     /** The rider's eyes inside the middle car, and the car's heading. */
     eye(): { x: number; y: number; z: number; heading: number } {
       const c = cars[1]!; c.updateMatrixWorld(true)
-      eyeV.set(-0.85, 1.72, -2.4); c.localToWorld(eyeV)
+      eyeV.set(-0.85, 1.72, __STUDIO_TITLE__ ? -1.45 : -2.4); c.localToWorld(eyeV)
       return { x: eyeV.x, y: eyeV.y, z: eyeV.z, heading: c.rotation.y }
     },
     /** Where to put the camera: the middle car. */
@@ -397,7 +399,7 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
     nextTitle: () => nextStop().title,
     nextId: () => nextStop().id,
     /** Get off at the next stop. */
-    requestStop() { stopAt = nextStop().id; paint() },
+    requestStop() { if (!stopAt) stopAt = nextStop().id; paint() },
     alight() { riding = false; stopAt = null; hud.hidden = true; inner.visible = false; document.body.classList.remove('riding', 'on-metro') },
     tick(dt: number) {
       dt *= turbo
