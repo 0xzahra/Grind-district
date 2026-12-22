@@ -35,5 +35,41 @@ export const portraitFilmInventory: Readonly<Record<string, readonly [number,str
  "web-eras-own": [
   1136745,
   "13a560a85067c0d1b6de04386acd9dd5a140d59f85e36c774daf7397afacc22d"
+ ],
+ "wallet-safety-control": [
+  954823,
+  "1fa7620d64ba6aa03d485963d30c2ff3690af28e25e82594b570f3bbc858491a"
+ ],
+ "wallet-safety-protect": [
+  824401,
+  "af9707d3c847fd6b6784967de407b6c8d7e972de25c020c6d3fbbe7edf13987f"
+ ],
+ "wallet-safety-verify": [
+  675752,
+  "e1a73f63d28e5f7d52281cd5d5bce30b1b51f04cc24d25e55804f6ee0701b08b"
+ ],
+ "red-flags-dismiss": [
+  415292,
+  "048b4679391dcf9f1a34afcb3a3b50eef447326e6cdd0f5015b0a76a723df3c4"
+ ],
+ "red-flags-pause": [
+  406573,
+  "cc0eb08368bbfeb0a841bc6b8f6f2128a9f093674d4dbcf980a0029ae1989dd7"
+ ],
+ "red-flags-verify": [
+  1013799,
+  "7d6263e93d93f607c653890c49d2d9f36680f01c73a86975c68bac9dc02dc90c"
+ ],
+ "p2p-basics": [
+  1307755,
+  "a3010b27fd33f4cf306c9d2f3aee7aaee065882c09191e57069aa3c0804ac883"
+ ],
+ "p2p-verify": [
+  711348,
+  "59e0427eb87cb6e2b939637e15aed7c29bae49afe4b891cb4474d84a36874436"
+ ],
+ "p2p-protections": [
+  1256140,
+  "aad887390ffa4eb8f59b0008bc85daec531735ddce155c8cd8ee5b50df474973"
  ]
 }

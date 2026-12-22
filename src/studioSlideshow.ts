@@ -3,6 +3,7 @@ export const studioScenes = [
   {src:'/brand/studio-city-landscape-v2.webp',position:'50% 54%',title:'Campus and the city'},
   {src:'/screens/studio/campus-interior-real.webp',position:'53% 50%',title:'Inside Campus'},
   {src:'/screens/studio/mcgrind-facade-real.webp',position:'57% 50%',title:'McGrind'},
+  {src:'/screens/studio/mcgrind-hatch-staffed.webp',position:'54% 50%',title:'McGrind pickup window'},
   {src:'/screens/studio/mcgrind-dining-real.webp',position:'60% 50%',title:'McGrind dining'},
   {src:'/screens/studio/park-rides.webp',position:'56% 50%',title:'Grind Park'},
   {src:'/screens/studio/park-zoo.webp',position:'50% 53%',title:'Grind Zoo'},
