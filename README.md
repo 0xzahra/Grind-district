@@ -56,7 +56,7 @@ All captures below are from the live game at [grinddistrict.app](https://www.gri
 
 The [interactive demo](https://www.grinddistrict.app/demo) is a tap-through replay of genuine game screens. Its **Try the 3D tour** button opens the playable city and needs WebGL 2.
 
-### Consumer Apps, CoinGecko × Superteam Long Tail
+### Solana token safety and practice trading
 
 Check real Solana tokens for rug pull risks at the safety desk and practise with play money.
 
@@ -64,7 +64,7 @@ Check real Solana tokens for rug pull risks at the safety desk and practise with
 | --- | --- | --- |
 | Solana safety desk | [Trade → Chains → Solana](src/solDesk.ts) | Check mint and freeze authority alongside [CoinGecko pool data](api/_cgSolana.ts). |
 | Campus | [Check a Solana token](src/courses.ts) | Pass a lesson to earn a shareable CV and a certificate. |
-| Base certificate | [`0xBEC44b497b5D4696644A5ad581804476CB20808f`](https://basescan.org/address/0xBEC44b497b5D4696644A5ad581804476CB20808f) | Base mainnet contract. The 13 December 2026 submission recorded 0 mints at that time. |
+| Base certificate | [`0xBEC44b497b5D4696644A5ad581804476CB20808f`](https://basescan.org/address/0xBEC44b497b5D4696644A5ad581804476CB20808f) | Base mainnet certificate contract. |
 
 **Known limitations.** Trades use practice money only. A risk score cannot guarantee safety. Optional minting requires a separate [server-graded exam](api/_certExam.ts) and a network fee. The playable 3D view requires WebGL 2. If it fails, [open the screen replay](https://www.grinddistrict.app/demo).
 
@@ -82,9 +82,9 @@ npm run dev
 
 **History** · [November entries, changelogs and retired networks](docs/archive/README.md)
 
-| The desk | A token's safety check | The swap receipt |
-| --- | --- | --- |
-| ![Trade > Solana: trending and new Solana tokens with a risk badge](docs/screenshots/solana-desk.jpg) | ![The safety check: score, verdict, and each check marked Solana mainnet or CoinGecko](docs/screenshots/solana-check.jpg) | ![The practice ticket with the receipt: pool fee, price impact, network fee](docs/screenshots/solana-receipt.jpg) |
+| A token's safety check | The swap receipt |
+| --- | --- |
+| ![The safety check: score, verdict, and each check marked Solana mainnet or CoinGecko](docs/screenshots/solana-check.jpg) | ![The practice ticket with the receipt: pool fee, price impact, network fee](docs/screenshots/solana-receipt.jpg) |
 
 ### What a player does (about 2 minutes)
 
@@ -96,15 +96,15 @@ npm run dev
 5. **Check your reasoning.** Open *Check a Solana token* on Campus and apply the checks to a new example.
 
 <details>
-<summary>Submission evidence and data sources</summary>
+<summary>Development history and market data sources</summary>
 
 ### What is new since 1 December 2026
 
-The game existed before (an extended project, as the rules allow). Baseline: commit [`6a20eab`](https://github.com/0xzahra/Grind-district/commit/6a20eab) (29 Nov 2026), the last commit before 1 December. [Submission diff](https://github.com/0xzahra/Grind-district/compare/6a20eab...lesson-art).
+Development history from 1 December 2026. Baseline: commit [`6a20eab`](https://github.com/0xzahra/Grind-district/commit/6a20eab) (29 Nov 2026).
 
-| Built in the window | Commit | Where |
+| Feature | Commit | Where |
 | --- | --- | --- |
-| **Solana long-tail desk**: trending, new and search; safety check from CoinGecko on-chain data and the Solana mint account; swap receipt; practice ticket; MCP tools | [`5f392be`](https://github.com/0xzahra/Grind-district/commit/5f392be), [`c6fdf9d`](https://github.com/0xzahra/Grind-district/commit/c6fdf9d) | `api/_cgSolana.ts`, `src/solDesk.ts`, `scripts/sol-check.ts` |
+| **Solana token safety desk**: trending, new and search; safety check from CoinGecko on-chain data and the Solana mint account; swap receipt; practice ticket; MCP tools | [`5f392be`](https://github.com/0xzahra/Grind-district/commit/5f392be), [`c6fdf9d`](https://github.com/0xzahra/Grind-district/commit/c6fdf9d) | `api/_cgSolana.ts`, `src/solDesk.ts`, `scripts/sol-check.ts` |
 | **Check a Solana token**, a Campus lesson with five checks and a certificate | [`25f2d5c`](https://github.com/0xzahra/Grind-district/commit/25f2d5c) | `src/courses.ts` (`solCheck`) |
 | **Any coin from CoinGecko**: search every coin CoinGecko lists and practise Spot, Convert and Perpetuals at its live price | [`7dcb96f`](https://github.com/0xzahra/Grind-district/commit/7dcb96f), [`8766e1c`](https://github.com/0xzahra/Grind-district/commit/8766e1c) | `api/_coingecko.ts`, `src/anyCoin.ts`, `src/perps.ts` |
 | **Hidden swap fees**, a Campus lesson on what a swap really costs | [`fd91e33`](https://github.com/0xzahra/Grind-district/commit/fd91e33) | `src/courses.ts` (`swapFees`) |
@@ -143,7 +143,7 @@ With `COINGECKO_PRO_API_KEY` the server calls `pro-api.coingecko.com`; with `COI
 ### How Solana is used
 
 - **Reading the chain (mainnet, read-only).** For every token checked, the server calls Solana's JSON-RPC `getAccountInfo(mint, jsonParsed)` and reads the mint account itself: the token program (SPL Token or Token-2022), **mint authority**, **freeze authority**, supply and decimals, and the Token-2022 extensions (`transferFeeConfig`, `permanentDelegate`, `transferHook`, `nonTransferable`, `defaultAccountState`, `pausable`). It shows the slot it read at. `getRecentPrioritizationFees` gives today's network fee for a swap. Set `SOLANA_RPC_URL` for a private RPC; the public mainnet RPC is the default.
-- **Solana tokens are the subject.** The whole desk is about Solana's long tail: pump.fun, PumpSwap, Raydium, Meteora and Orca pools, with links to Solana Explorer and Solscan for every token.
+- **Solana tokens are the subject.** The desk covers trending and newly launched Solana tokens: pump.fun, PumpSwap, Raydium, Meteora and Orca pools, with links to Solana Explorer and Solscan for every token.
 - **Two sources, side by side.** Each check is labelled *Solana mainnet* or *CoinGecko*, so a player learns where each fact lives and how to check it themselves.
 - Nothing is signed or sent, no wallet is asked for, and no seed phrase or key is ever requested.
 

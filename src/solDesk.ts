@@ -118,7 +118,7 @@ export function renderSolDesk(finish: (m: string) => void, courses: (ids: SkillI
   const N = NET[net], base = net === 'base'
   const pane = el('div', '', `xch-pane sd${base ? ' sd-base' : ''}`)
   const hero = el('div', '', 'sd-hero')
-  hero.append(el('p', `${N.name} · live on mainnet`, 'sd-kick'), el('h3', base ? 'Stocks and the long tail' : 'The long tail', 'sd-title'),
+  hero.append(el('p', `${N.name} · live on mainnet`, 'sd-kick'), el('h3', base ? 'Stocks & tokens' : 'Solana token market', 'sd-title'),
     el('p', base
       ? 'Tokenized stocks from Coinbase, NVIDIA to Tesla, trading on Base around the clock, plus Base\'s brand-new tokens. See how far a stock token trades from the real share, check any token against CoinGecko and the Base chain, and practise with earned in-game cash.'
       : 'Brand-new and trending tokens, far beyond the top 100. Every one gets a safety check read from CoinGecko and straight from the Solana chain. Practise spotting a rug pull here, with earned in-game cash, before it costs real money.', 'sd-sub'))
