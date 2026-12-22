@@ -17,7 +17,7 @@ import { hasWalletDecisions, walletDecisionPractice } from './walletDecisionPrac
 import './walletDecisionPractice.css'
 
 type Options={
- junior?:boolean; skipOpening?:boolean; back:()=>void; leave:()=>void; onward?:()=>void; certificate?:()=>void
+ junior?:boolean; standaloneStarter?:boolean; skipOpening?:boolean; back:()=>void; leave:()=>void; onward?:()=>void; certificate?:()=>void
  finish?:(picks:number[],missed:Set<number>)=>void
  group?:(back:()=>void)=>void; ask?:HTMLElement
  track?:(idx:number,question:boolean)=>void
@@ -53,7 +53,7 @@ export function studio(f:Film,o:Options){
   id:f.id,title:f.title,clip:i,length:f.beats.length,junior:o.junior,
   stage:stage==='watch'&&replay>=0?'retry':stage,
   complete:j=>i > j,
-  path:o.finish?()=>exit(o.back):undefined,leave:()=>exit(o.leave),pause:()=>pause(),
+  path:o.finish?()=>exit(o.back):undefined,pathLabel:o.standaloneStarter?'‹ Lobby':undefined,leave:()=>exit(o.leave),pause:()=>pause(),
  })
  const status=node('div','st-status');status.setAttribute('role','status')
  const playback=clipPlayback(root,status)
@@ -86,10 +86,10 @@ export function studio(f:Film,o:Options){
   if(o.onward)panel.append(btn(o.junior?'Next stop ↑':'Next lesson ↑',o.onward,'st-go'))
   if(o.certificate)panel.append(btn('View certificate',()=>exit(o.certificate!),'st-go'))
   if(!o.junior)addWorkshop(panel,f.id,pause)
-  if(o.finish)panel.append(btn('Your path',o.back))
+  if(o.finish)panel.append(btn(o.standaloneStarter?'Back to lobby':'Your path',o.back))
   panel.append(btn('Replay lesson',()=>{picks.fill(-1);skipped.clear();retryOnly=false;paint(0)}))
   root.append(panel);social()
-  if(o.finish&&!o.junior)root.append(practiceLinks(f.id,()=>exit(o.leave)))
+  if(o.finish&&!o.junior&&!o.standaloneStarter)root.append(practiceLinks(f.id,()=>exit(o.leave)))
   if(o.finish&&(missing<0||f.beats[f.anchors[missing]!]!.level==='INTERLUDE'))o.finish(picks,missed)
  }
  function advance(){
@@ -174,7 +174,7 @@ export function studio(f:Film,o:Options){
   }
   root.append(status)
   const foot=node('div','st-foot')
-  if(o.finish && !o.junior){
+  if(o.finish && !o.junior && !o.standaloneStarter){
    const links=practiceLinks(f.id,()=>exit(o.leave))
    links.ontoggle=()=>{if(links.open)pause()}
    foot.append(links)

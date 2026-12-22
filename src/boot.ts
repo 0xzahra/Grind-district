@@ -133,6 +133,16 @@ async function begin() {
   }
   try { stopPreview() } catch { /* */ }
   stopPreview = () => {}
+  // Studio guest lesson is independent of the city's WebGL startup. Keep the
+  // age choice and signed-in/junior paths, and reuse the same guest save.
+  if (tryingLesson && !hasAccountSession()) {
+    try {
+      if (sessionStorage.getItem('gd.guest.path') === 'city') {
+        location.assign('/watch.html?lesson=internet&starter=1')
+        return
+      }
+    } catch { /* private browsing keeps the existing city route */ }
+  }
   // Two frames so Mac Safari frees the title-preview GL context before the city canvas asks for one.
   if (!__STUDIO_TITLE__) await new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())))
   performance.mark('gd:frames')
@@ -364,7 +374,13 @@ if ((entrySource === 'demo' || entrySource === 'guide') && (entryUrl.searchParam
 
 // After a WebGL failure reload: auto-retry enter once (no dead-end "city could not open").
 try {
-  if (sessionStorage.getItem('gd.autoEnter') === '1') {
+  if (sessionStorage.getItem('gd.starterEnter') === '1') {
+    sessionStorage.removeItem('gd.starterEnter')
+    sessionStorage.removeItem('gd.tryFirstLesson')
+    if (!hasAccountSession() && sessionStorage.getItem('gd.guest.path') === 'city') {
+      window.setTimeout(() => { void begin() }, 0)
+    }
+  } else if (sessionStorage.getItem('gd.autoEnter') === '1') {
     retriedLaunch = true
     sessionStorage.removeItem('gd.autoEnter')
     const note = document.getElementById('menu-note')

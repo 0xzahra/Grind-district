@@ -43,6 +43,7 @@ type Frame = {
   stage: 'watch' | 'retry' | 'check' | 'end'
   complete: (index: number) => boolean
   path?: () => void
+  pathLabel?: string
   leave: () => void
   pause: () => void
   junior?: boolean
@@ -53,7 +54,7 @@ type Frame = {
 export function studyFrame(root: HTMLElement, frame: Frame) {
   const nav = node('div', '', 'st-nav')
   if (frame.path) {
-    const path = node('button', '‹ Path', 'st-path')
+    const path = node('button', frame.pathLabel ?? '‹ Path', 'st-path')
     path.onclick = frame.path
     nav.append(path)
   }

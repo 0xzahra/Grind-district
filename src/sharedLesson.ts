@@ -2,13 +2,94 @@ import '@fontsource-variable/inter/index.css'
 import '@fontsource/outfit/latin-700.css'
 import { filmFor } from './studio.ts'
 import { studio,node } from './studioPlayer.ts'
-const id=new URLSearchParams(location.search).get('lesson')??'challenge'
-const film=filmFor(id)
-const home=()=>location.assign('/?lesson='+encodeURIComponent(id))
-const container=document.querySelector('main')!
+import { COURSE_CASH, money } from './logic.ts'
+import { courseById } from './courses.ts'
+
+const params = new URLSearchParams(location.search)
+const id = params.get('lesson') ?? 'challenge'
+const film = filmFor(id)
+const container = document.querySelector('main')!
+const sharedHome = () => location.assign('/?lesson='+encodeURIComponent(id))
+// The query by itself is a public shared clip, never a progression session.
+// Only an in-tab Studio guest launch with the existing adult route is eligible.
+function starterGuest() {
+  try {
+    return __STUDIO_TITLE__ && id === 'internet' && params.get('starter') === '1' &&
+      sessionStorage.getItem('gd.tryFirstLesson') === '1' &&
+      sessionStorage.getItem('gd.guest.path') === 'city' &&
+      !['gd.privy.username', 'gd.privy.userId', 'gd.near.account'].some(key => localStorage.getItem(key))
+  } catch { return false }
+}
+function leaveStarter(enter = false) {
+  try {
+    sessionStorage.removeItem('gd.tryFirstLesson')
+    if (enter) sessionStorage.setItem('gd.starterEnter', '1')
+  } catch { /* lobby stays available */ }
+  location.assign('/')
+}
+
+async function mountStarter() {
+  const [{loadSave, getSave, slotKey, submitCourse}, {track, trackFunnelOnce, startTracking}, {startJourney, step}, {recordLessonDay}] =
+    await Promise.all([import('./state.ts'), import('./track.ts'), import('./journey.ts'), import('./lessonStreak.ts')])
+  const course = courseById('internet')
+  if (!film || !course || !starterGuest()) {
+    if(film)container.replaceChildren(studio(film,{back:sharedHome,leave:sharedHome}))
+    return
+  }
+  const save = loadSave(matchMedia('(pointer: coarse)').matches || innerWidth < 900 ? 'low' : 'medium')
+  const guestSlot = slotKey()
+  startJourney(); startTracking()
+  trackFunnelOnce('guest_play')
+  if (!save.skills.internet?.passed) {
+    let fresh = !Object.values(save.skills).some(skill => skill?.passed)
+    try {
+      if (localStorage.getItem('gd.firstCourseStarted')) fresh = false
+      else localStorage.setItem('gd.firstCourseStarted','1')
+    } catch { /* local activity is best effort */ }
+    track('course_start',{course:'internet',first:fresh})
+    if (fresh) trackFunnelOnce('first_course_start',{course:'internet'})
+    step('lesson_start',{course:'internet'})
+  }
+  const back=()=>{step('lesson_leave',{course:'internet'});leaveStarter()}
+  const showReceipt = (label:string) => {
+    const panel = container.querySelector('.st-panel')
+    if(!panel || panel.querySelector('.st-starter-receipt'))return
+    const receipt=node('div','st-starter-receipt')
+    const msg=node('p','',label);msg.setAttribute('role','status')
+    const enter=node('button','st-go','Enter the City');enter.type='button'
+    enter.onclick=()=>leaveStarter(true)
+    receipt.append(msg,enter)
+    panel.prepend(receipt)
+  }
+  container.replaceChildren(studio(film,{
+    standaloneStarter:true, back, leave:back, autoplay:true, skipOpening:!!save.skills.internet?.passed,
+    track:(_i,checking)=>{if(checking)step('exercise_start',{course:'internet'})},
+    finish:(answers,missed)=>{
+      const picks = answers.slice(0,course.questions.length)
+      if(picks.length!==course.questions.length || picks.some(n=>n<0))return
+      if(!starterGuest() || slotKey()!==guestSlot || getSave()!==save){
+        showReceipt('Your guest session changed. Return to the city to continue.')
+        return
+      }
+      // Use the existing grading and one-time play-money rules, including the
+      // reduced practice bonus after retries. Never mint or grant a real asset.
+      if(save.skills.internet?.passed){showReceipt('Already on your CV.');return}
+      const cents=COURSE_CASH*100,share=Math.floor(cents/picks.length)
+      const pay=picks.reduce((v,_,k)=>v+(missed.has(k)?0:k===picks.length-1?cents-share*k:share),0)/100
+      const outcome=submitCourse('internet',picks,pay)
+      if(!outcome.ok){showReceipt(outcome.already?'Already on your CV.':'Return to the lesson and try again.');return}
+      recordLessonDay();step('lesson_complete',{course:'internet'})
+      showReceipt('Filed to your CV.'+(pay?' +'+money(pay)+' practice bonus.':'')+(outcome.stipend?' Campus stipend credited in play money.':''))
+    }
+  }))
+}
+
 if(film){
   document.title=film.title+' · Grind District'
-  container.append(studio(film,{back:home,leave:home}))
+  if(starterGuest()){
+    container.append(node('p','','Opening your lesson…'))
+    void mountStarter().catch(()=>container.replaceChildren(studio(film,{back:sharedHome,leave:sharedHome})))
+  }else container.append(studio(film,{back:sharedHome,leave:sharedHome}))
 }else{
   const a=node('a','','Watch the first lesson');a.href='/watch.html?lesson=internet'
   container.append(node('p','','Lesson unavailable.'),a)

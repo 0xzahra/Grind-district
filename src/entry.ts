@@ -319,7 +319,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
     else assembleTimer = window.setTimeout(assemble, 1500)
   } else revealLogo()
   logo?.addEventListener('click', revealLogo)
-  // "Try the first lesson": enter as a guest the same way as Enter the City, then the city opens the starter lesson.
+  // "Try the first lesson": Studio guests open Campus without waiting for the 3D city; other paths stay intact.
   const TRY_FIRST = 'gd.tryFirstLesson'
   const tryFirst = root.querySelector<HTMLButtonElement>('#try-lesson')
   const rememberFirst = (on: boolean) => { try { if (on) sessionStorage.setItem(TRY_FIRST, '1'); else sessionStorage.removeItem(TRY_FIRST) } catch { /* private mode */ } }
