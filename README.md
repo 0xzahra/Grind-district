@@ -28,7 +28,7 @@ The welcome image is the same Campus cast photo shown in the game. [See the curr
 | --- | --- | --- | --- |
 | [390×844](public/screens/studio/premium-opening-phone.webp) | [1280×800](public/screens/studio/premium-opening-desktop.webp) | [Order menu](public/screens/studio/mcgrind-pickup.webp) · [counter board](public/screens/studio/mcgrind-counter.webp) | [Climate projects](public/screens/studio/carbon-desk.webp) |
 
-[Playable city · phone](public/screens/studio/premium-walk-phone.webp) · [Playable city · desktop](public/screens/studio/premium-walk-desktop.webp)
+[Playable city · phone, light-mode emerald HUD](public/screens/studio/emerald-hud-light-phone.webp) · [Playable city · desktop](public/screens/studio/premium-walk-desktop.webp) · [Compact Boutique](public/screens/studio/boutique-compact-phone.webp) · [Mall at its real district location](public/screens/studio/mall-map-location-phone.webp)
 
 ![Actual Studio city, Bank upper floor, cars and Metro](public/screens/studio/premium-document-world.jpg)
 

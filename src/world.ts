@@ -1,6 +1,6 @@
 import { studioBench } from './studioFurniture.ts'
 import { carbonDeskExhibit } from './carbonClimate.ts'
-import { paintStudioPavers, studioPalms } from './studioStreets.ts'
+import { paintStudioPavers, studioPalms, studioPalmShadows } from './studioStreets.ts'
 import { addStudioLandscaping, paintStudioCampusArrival, paintStudioWalk, studioBedFits, type StudioBed } from './studioLandscaping.ts'
 import { mentorIcon } from './mentorAppearance.ts'
 import { buildMemeGallery, MEME_GALLERY_FOOT } from './memeGalleryWorld.ts'
@@ -1065,6 +1065,7 @@ export function createWorld(options: {
   const avenue = __STUDIO_TITLE__ ? new Set([...plannedPalms, ...treeSpots.filter(p => !plannedPalms.has(p) && p[1] < -7 && p[1] > -42 && Math.abs(p[0]) < 22)
     .sort((a,b) => Math.abs(a[0]) - Math.abs(b[0])).slice(0,5)]) : new Set<typeof treeSpots[number]>()
   if (__STUDIO_TITLE__) studioPalms(scene, [...avenue])
+  const mobilePalmShadows = __STUDIO_TITLE__ && matchMedia('(pointer: coarse)').matches ? studioPalmShadows(scene,[...avenue]) : undefined
   const trees = createTrees(scene, treeSpots.filter(p => !avenue.has(p)), { light: window.matchMedia('(pointer: coarse)').matches, anisotropy })
   for (const [x, z, base] of treeSpots) obstacles.push({ kind: 'circle', x, z, r: 0.2 * base * 1.9 })
 
@@ -1300,6 +1301,7 @@ export function createWorld(options: {
     const up = Math.max(0.35, Math.abs(elev))
     const side = Math.cos(angle) * (elev >= 0 ? 1 : -1)
     sunOffset.set(side * 20 + (__STUDIO_TITLE__ && elev >= 0 ? -12 * day : 0), 8 + up * (__STUDIO_TITLE__ ? 12 : 18), 10)
+    mobilePalmShadows?.update(sunOffset,day)
     sun.color.copy(elev >= 0 ? sunDay : moonLight).lerp(sunDusk, dusk * 0.85)
     if (seasonBear) sun.color.lerp(moonLight, 0.25)
     // Warmer key with less flat fill: deeper shadows by day, a low orange sun at dusk, cool moonlight at night.

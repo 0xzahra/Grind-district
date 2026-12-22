@@ -238,3 +238,55 @@ export function studioTitleHorizon(scene: THREE.Scene) {
   studioPalms(district,palms)
   scene.add(district)
 }
+
+/**
+ * Daylight palm silhouettes for touch hardware that does not render a shadow map.
+ * One shared small alpha texture and two instanced meshes, no extra lighting,
+ * no collision shapes, no per-frame texture uploads. Fade smoothly into night.
+ */
+export function studioPalmShadows(scene:THREE.Object3D,spots:ReadonlyArray<readonly [number,number,number]>) {
+  if(!spots.length)return undefined
+  const c=document.createElement('canvas');c.width=c.height=256
+  const g=c.getContext('2d')
+  if(!g)return undefined
+  g.translate(128,128)
+  g.filter='blur(1.6px)'
+  g.fillStyle='rgba(26,34,25,.65)';g.strokeStyle='rgba(26,34,25,.65)'
+  for(let i=0;i<13;i++){
+    g.save();g.rotate(i*2.399963+.18);g.scale(1,i<8?1:.76)
+    g.lineWidth=2.4;g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(72,1,99,-9);g.stroke()
+    for(let j=1;j<=11;j++){
+      const t=j/12,x=6+92*t,len=Math.sin(t*Math.PI)*22
+      for(const side of [-1,1]){
+        g.beginPath();g.moveTo(x,0);g.quadraticCurveTo(x-4,side*len*.62,x+7,side*len);g.lineTo(x+4,side*len*.35);g.closePath();g.fill()
+      }
+    }
+    g.restore()
+  }
+  g.beginPath();g.arc(0,0,11,0,Math.PI*2);g.fill()
+  const texture=new THREE.CanvasTexture(c)
+  texture.colorSpace=THREE.SRGBColorSpace
+  const crownMat=new THREE.MeshBasicMaterial({map:texture,transparent:true,opacity:0,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2,toneMapped:false})
+  const trunkMat=new THREE.MeshBasicMaterial({color:0x2b3429,transparent:true,opacity:0,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2,toneMapped:false})
+  const plane=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2)
+  const crown=new THREE.InstancedMesh(plane,crownMat,spots.length),trunk=new THREE.InstancedMesh(plane,trunkMat,spots.length)
+  for(const m of [crown,trunk]){m.name='studio-mobile-palm-shadow';m.userData.ghost=true;m.raycast=()=>undefined;m.frustumCulled=false;m.renderOrder=2;scene.add(m)}
+  const o=new THREE.Object3D()
+  let prevX=Infinity,prevZ=Infinity
+  return {update(sun:THREE.Vector3,day:number){
+    const visible=day>.10
+    crown.visible=trunk.visible=visible
+    if(!visible)return
+    const opacity=THREE.MathUtils.smoothstep(day,.10,.75)*.46
+    crownMat.opacity=opacity;trunkMat.opacity=opacity*.72
+    const sx=THREE.MathUtils.clamp(-sun.x/Math.max(9,sun.y),-1.35,1.35),sz=THREE.MathUtils.clamp(-sun.z/Math.max(9,sun.y),-1.35,1.35)
+    if(Math.abs(sx-prevX)+Math.abs(sz-prevZ)<.015)return
+    prevX=sx;prevZ=sz
+    for(let i=0;i<spots.length;i++){
+      const [x,z,scale]=spots[i]!,dx=sx*5.45*scale,dz=sz*5.45*scale
+      o.position.set(x+dx,.045,z+dz);o.rotation.set(0,Math.atan2(sx,sz),0);o.scale.set(5.3*scale,1,5.3*scale*(1+Math.hypot(sx,sz)*.15));o.updateMatrix();crown.setMatrixAt(i,o.matrix)
+      o.position.set(x+dx/2,.044,z+dz/2);o.rotation.set(0,Math.atan2(dx,dz),0);o.scale.set(.22*scale,1,Math.max(.01,Math.hypot(dx,dz)));o.updateMatrix();trunk.setMatrixAt(i,o.matrix)
+    }
+    crown.instanceMatrix.needsUpdate=trunk.instanceMatrix.needsUpdate=true
+  }}
+}
