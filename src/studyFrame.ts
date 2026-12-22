@@ -1,3 +1,4 @@
+import { lessonIcon } from './lessonIcons.ts'
 import { lessonMentor } from './lessonMentor.ts'
 import { node } from './fieldExercise.ts'
 import './studioStarterStage.css'
@@ -18,8 +19,9 @@ function studioStudyControls(root: HTMLElement, nav: HTMLElement, exit: HTMLButt
     root.dataset.studyTheme = theme
     studyThemes.set(root, theme)
     const next = theme === 'light' ? 'Dark' : 'Light'
-    toggle.textContent = next
-    toggle.setAttribute('aria-label', 'Switch lesson to ' + next.toLowerCase() + ' mode')
+    toggle.replaceChildren(lessonIcon(theme === 'light' ? 'moon' : 'sun'))
+    toggle.title = 'Switch lesson to ' + next.toLowerCase() + ' mode'
+    toggle.setAttribute('aria-label', toggle.title)
   }
   toggle.onclick = () => {
     theme = theme === 'light' ? 'dark' : 'light'
@@ -27,6 +29,8 @@ function studioStudyControls(root: HTMLElement, nav: HTMLElement, exit: HTMLButt
     paint()
   }
   paint()
+  exit.replaceChildren(lessonIcon('close'))
+  exit.title = exit.getAttribute('aria-label') ?? 'Close lesson'
   controls.append(toggle, exit)
   nav.append(controls)
 }

@@ -97,3 +97,31 @@
   .gd-studio-starter .st-nav .st-place {font-size:9px;letter-spacing:.04em;text-wrap:balance}
   .gd-studio-starter .st-heading {gap:7px}
 }
+
+/* Small visible icons, generous invisible touch targets; quiz answers and Next retain their labels. */
+.gd-studio-starter .studio-scene-nav { gap:0; }
+@layer studio-contrast {
+  .studio.gd-studio-starter .st-nav .studio-scene-nav > button {
+    min-width:44px!important; width:44px!important; height:44px!important;
+    min-height:44px!important; padding:0!important; border:0!important;
+    border-radius:50%!important;background:transparent!important;
+    color:var(--st-copy)!important;flex:0 0 44px;
+  }
+  .studio.gd-studio-starter .studio-scene-nav .st-glyph {
+    width:19px;height:19px;flex:none;display:block;
+  }
+  .studio.gd-studio-starter .st-dock .st-controls button.st-icon,
+  .studio.gd-studio-starter .st-dock button.st-forward,
+  .studio.gd-studio-starter .st-dock .st-tools > summary {
+    padding:0!important;border-color:transparent!important;background:transparent!important;
+    box-shadow:none!important;
+  }
+  .studio.gd-studio-starter .st-dock .st-tools[open] > summary { background:var(--st-panel)!important; }
+}
+@media (hover:hover) {
+  @layer studio-contrast {
+    .studio.gd-studio-starter .st-nav .studio-scene-nav > button:hover {
+      background:var(--st-panel)!important;
+    }
+  }
+}
