@@ -62,6 +62,7 @@ import { money, decodeShare, rankFor, seasonAt, wearsPlate, type DroneId, type G
 import { drawMinimap, bakeSatellite, satelliteUrl } from './minimap.ts'
 import { GUIDE } from './guide.ts'
 import { HOUSES, homeUnit } from './houses.ts'
+import { lessonRoutes } from './lessonLinks.ts'
 import { createNet } from './net.ts'
 import { encodeShare, VEHICLES } from './logic.ts'
 import type { Ride, RideOpts } from './ride.ts'
@@ -268,6 +269,8 @@ export async function startCity(onReveal: () => void, onFail: (error: unknown) =
   const cityRequest = new URLSearchParams(location.search)
   const guidedCity = cityRequest.get('tour') === 'zahra'
   const linkedLesson = cityRequest.get('lesson')
+  const practiceParam=cityRequest.get('practice')
+  const linkedPractice=practiceParam&&Object.hasOwn(lessonRoutes,practiceParam)?practiceParam:null
   // Title screen "Try the first lesson": open the starter lesson (or the player's next one) once the city shows.
   let tryFirstLesson = false
   try { tryFirstLesson = sessionStorage.getItem('gd.tryFirstLesson') === '1' } catch { /* private mode */ }
@@ -481,7 +484,7 @@ const apiAgents = createRemoteAgents(scene)
   // The menu badge, the notifications banner, the daily-streak card and the featured tile wait until the
   // first lesson is passed or the next visit, so nothing competes with that one step.
   const firstEntry = (() => {
-    if (__STUDIO_TITLE__ && (tryFirstLesson || linkedLesson || guidedCity)) return false
+    if (__STUDIO_TITLE__ && (tryFirstLesson || linkedLesson || linkedPractice || guidedCity)) return false
     try {
       if (!needsFirstCourse() || localStorage.getItem('gd.firstEntry')) return false
       localStorage.setItem('gd.firstEntry', '1')
@@ -489,7 +492,7 @@ const apiAgents = createRemoteAgents(scene)
     } catch { return false }
   })()
   const studioArrival = __STUDIO_TITLE__ && firstEntry && !getSave().seenIntro && !guidedCity
-    && !tryFirstLesson && !linkedLesson && !location.hash && !cityRequest.has('at')
+    && !tryFirstLesson && !linkedLesson && !linkedPractice && !location.hash && !cityRequest.has('at')
   const useStudioMotion = studioArrival && !reduceMotion && !getSave().reduceMotion
   // Give the introductory 3D fly-in its own temporary budget on both screens, not a saved graphics downgrade.
   const mobileArrival = useStudioMotion && matchMedia('(pointer: coarse)').matches
@@ -4663,6 +4666,13 @@ const apiAgents = createRemoteAgents(scene)
           const shared = decodeShare(matched[1])
           history.replaceState(null, '', `${location.pathname}${location.search}`)
           if (shared) ui.open('shared', { shared })
+        } else if (!guidedCity && linkedPractice) {
+          // An explicit practice link opens the same real lab as a Campus practice button.
+          // It never authorises a trade, a wallet signature or an external action.
+          void Promise.all([import('./playgroundHome.ts'),import('./practiceLab.ts')]).then(([home,lab])=>{
+            const target=home.spaceForCourse(linkedPractice)
+            void lab.runLab('risk',true,{...target,lesson:linkedPractice as SkillId})
+          }).catch(()=>ui.toast('Playground could not open. Choose it from the city menu.'))
         } else if (!guidedCity && tryFirstLesson && !linkedLesson) {
           try { sessionStorage.removeItem('gd.tryFirstLesson') } catch { /* private mode */ }
           firstOpened = Math.hypot(pos.x, pos.z + 40.4) < 5

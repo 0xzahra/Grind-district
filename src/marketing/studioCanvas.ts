@@ -11,7 +11,7 @@ export function illustrate(g:G,beat:Beat,seconds:number,index:number) {
  const {labels}=beat
  const [a,b,c]=labels.split('|') as [string,string,string]
  const seed=Array.from(beat.text.slice(0,40)).reduce((v,x)=>v+x.charCodeAt(0),index)
- const [ink,sky,mint,gold]=palette[seed%palette.length]!
+ const [ink,sky,mint,gold]=__STUDIO_TITLE__?['#0a2c21','#315c4b','#00e676','#d4b475']:palette[seed%palette.length]!
  const white='#fff9ec',dark='#101b2b'
  const p=seconds%6/6, wave=Math.sin(p*Math.PI*2), turn=Math.min(2,Math.floor(seconds/2))
  const box=(x:number,y:number,w:number,h:number,r:number,col:string)=>{g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=col;g.fill()}
@@ -76,7 +76,7 @@ export function illustrate(g:G,beat:Beat,seconds:number,index:number) {
   case 0:
    actors();tag('4 PM',275,113+wave*6,141,white);tag('6 PM',448,113-wave*6,141,gold)
    tag('Which time?',301+58*rise(.6),223,262)
-   if(phase>3){tag('6 PM, thanks!',383,315,234,white);check(507,307,3)}
+   if(phase>3){tag('Confirm first',383,315,234,white);check(507,307,3)}
    break
   case 1:{
    person(135,388,1,.97,mint)
@@ -164,9 +164,9 @@ export function illustrate(g:G,beat:Beat,seconds:number,index:number) {
   case 11:
    card(106,48,508,325)
    txt('PILOT AGREEMENT',360,97,28,dark,400)
-   ;['1 poster · 2 sizes','1 revision · Friday','₦15,000 · Due Friday'].forEach((s,j)=>{
+   ;['1 poster · 2 sizes','1 revision · Friday','₦15,000 · agreed fee'].forEach((s,j)=>{
     txt(s,326,165+73*j,29,dark,336);check(541,165+73*j,.8*j+.4)
-   });break
+   });txt('Confirm the payment date',360,350,20,dark,400);break
   case 12:{
    person(116,378,1,.87,mint)
    card(236,75,356,263)

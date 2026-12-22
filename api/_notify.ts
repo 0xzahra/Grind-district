@@ -228,16 +228,62 @@ export const notePicture = (title: string, body: string, cta: string) =>
 // Turning that choice off suppresses both slots and the legacy reminders.
 type Nudge = { at: string; n: number; seen: string }
 const DAY = 86_400_000
-function reminder(passed: number, n: number): { title: string; body: string; cta: string } {
-  if (passed === 0) {
-    return n % 2 === 0
-      ? { title: 'Zahra is waiting at Campus', body: 'Your first Web3 lesson takes five minutes, and it goes on your CV with a certificate you keep.', cta: 'Start the lesson' }
-      : { title: 'Five minutes to your first certificate', body: 'Come back to Grind District: Zahra will walk you through your first lesson.', cta: 'Start the lesson' }
-  }
-  const courses = `${passed} course${passed === 1 ? '' : 's'}`
-  return n % 2 === 0
-    ? { title: 'Your next course is ready', body: `You have passed ${courses}. Pick up where you left off at Campus.`, cta: 'Continue' }
-    : { title: 'The district misses you', body: `${courses} passed and counting. Come back and finish the next one.`, cta: 'Continue' }
+type StudyNudge = { title: string; body: string; cta: string; path: string; course: string; mode: 'learn' | 'practice' }
+type NudgeIdea = readonly [course: string, title: string, body: string]
+const LEARN_IDEAS:readonly NudgeIdea[] = [
+  ['internet','Where does a tap go?','Follow a phone request to a server and see what happens before a page appears.'],
+  ['money','Your money has three jobs','Could you explain the difference between a price, a payment and savings?'],
+  ['wallets','Who really controls the wallet?','Compare a public address, private keys and the different ways a wallet can hold keys.'],
+  ['scams','Would you trust that message?','A familiar contact sends an urgent request. Find a safer way to verify it.'],
+  ['tradeFoundations','The missing fee','See why an order can fill at a different price in a simulated market.'],
+  ['tradeCandles','Read the candle, not the hype','Learn what the open, high, low and close actually tell you.'],
+  ['marketing','Sell the result, not the tool','Learn how to describe what your work helps a customer do.'],
+  ['ethics','A promise worth keeping','Try a short life-skills lesson about trust, credit and keeping commitments.'],
+  ['building','From idea to working preview','Study how builders test an app before deciding to publish it.'],
+  ['agents','What can an AI agent do?','Explore goals, tool permissions and when an agent should stop and ask.'],
+  ['aiReview','Which answer deserves the higher score?','Learn to compare AI responses using a consistent practice rubric.'],
+  ['aiEvidence','Evidence or just confidence?','Learn how to tell a supported claim from an unsupported one.'],
+  ['tradeLabRisk','When winning too often still loses','Work through why the size of losses matters in a simulated trading example.'],
+  ['nfts','What do you own after a mint?','Separate a file, its token record, and the rights a creator actually grants.'],
+]
+const PRACTICE_IDEAS:readonly NudgeIdea[] = [
+  ['wallets','Try a wallet with no real money','Open the training wallet and explore how keys, addresses and transfers fit together.'],
+  ['w2Boss','A familiar sender. A suspicious request.','Investigate a fictional message in Scam Inbox before deciding your next step.'],
+  ['tradeCandles','Can you name the next candle?','Replay a chart and practise recognising a pattern without risking real money.'],
+  ['tradeFoundations','One order, two possible prices','Use a simulated order book to compare market and limit orders.'],
+  ['aiReview','Two replies. One stronger answer.','Compare sample AI responses in a practice ranking exercise.'],
+  ['aiEvidence','Find the unsupported claim','Try a source-checking challenge in the AI judgment lab.'],
+  ['building','Your app preview just failed','Try a small building challenge: inspect the failure before adding features.'],
+  ['marketing','Make a one-sentence offer','Try positioning a fictional service so a customer understands the outcome.'],
+  ['nfts','Create a practice collectible','Explore the NFT Playground using demo assets instead of real funds.'],
+  ['p2pSharks','Would you release the demo asset?','Check a fictional P2P transaction and look for verified payment first.'],
+  ['agents','Give your practice agent a boundary','Try an AI task with permitted tools, a clear goal and a stopping rule.'],
+  ['tradeLabRisk','Which trade should you skip?','Try a risk decision in Chart Lab. Not trading can be a valid answer.'],
+  ['aiAgentReview','Review the action, not just the answer','Inspect a practice agent’s tool results and whether it respected permissions.'],
+  ['daos','Could you explain your vote?','Explore an example proposal in the DAO Playground and practise your decision.'],
+]
+const rotate = (n:number,size:number)=>((Math.floor(n)%size)+size)%size
+function nudgeOffset(user:string) {
+  let h=2166136261
+  for(const c of user){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}
+  return h>>>0
+}
+/** Pure, deterministic notification selection. Same slot is stable for retry,
+ * each day's two opted-in slots use different kinds of activities. No new sends. */
+export function studyReminder(user:string,passed:readonly string[],day:number,n:number,twice:boolean,slot:'am'|'pm'):StudyNudge {
+  const practice=twice?slot==='am':n>0&&n%2===1
+  const base=practice?PRACTICE_IDEAS:LEARN_IDEAS
+  const noviceCourses=practice?new Set(['wallets','w2Boss','marketing','aiReview','aiEvidence','building','nfts']):new Set(['internet','money','wallets','scams','marketing','ethics','building'])
+  const pool=passed.length?base:base.filter(([course])=>noviceCourses.has(course))
+  const remaining=practice?pool:pool.filter(([course])=>!passed.includes(course))
+  const choices=remaining.length?remaining:pool
+  const idea=choices[rotate((twice?day:n)+nudgeOffset(user),choices.length)]!
+  const [course,title,body]=idea
+  const mode=practice?'practice':'learn'
+  // A reminder never sends a transaction or signs anything. The destination
+  // just opens the actual city lesson or its matching Playground space.
+  const path='/?'+(practice?'practice':'lesson')+'='+encodeURIComponent(course)+'&src=reminder'
+  return {title,body,cta:practice?'Try Playground':'Open lesson',path,course,mode}
 }
 export async function nudgeLapsed(db: SupabaseClient, dry = false, slot: 'am' | 'pm' = 'pm'): Promise<Record<string, number | string>> {
   const today = new Date().toISOString().slice(0, 10)
@@ -250,10 +296,10 @@ export async function nudgeLapsed(db: SupabaseClient, dry = false, slot: 'am' | 
     db.from('player_progress').select('privy_user_id, updated_at, skills:save->skills').limit(10000),
   ])
   if (players.error) return { error: 'players unavailable' }
-  const progress = new Map<string, { seen: string; passed: number }>()
+  const progress = new Map<string, { seen: string; passed: string[] }>()
   for (const r of (saves.data ?? []) as Array<{ privy_user_id?: string; updated_at?: string; skills?: Record<string, { passed?: boolean } | null> | null }>) {
     if (!r.privy_user_id) continue
-    progress.set(r.privy_user_id, { seen: String(r.updated_at ?? ''), passed: Object.values(r.skills ?? {}).filter((x) => x?.passed === true).length })
+    progress.set(r.privy_user_id, { seen: String(r.updated_at ?? ''), passed: Object.entries(r.skills ?? {}).filter(([,x]) => x?.passed === true).map(([id])=>id) })
   }
   const mail = !!(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD)
   const webpush = (await import('web-push')).default
@@ -276,10 +322,8 @@ export async function nudgeLapsed(db: SupabaseClient, dry = false, slot: 'am' | 
         n = past && past.seen === seen ? past.n : 0
         if (n >= 4 || (past?.seen === seen && Date.now() - Date.parse(past.at) < 3 * DAY)) return
       }
-      const msg = twice && slot === 'am'
-        ? { title: 'Can you spot a rug pull?', body: 'Check a Solana token with play money. Look for mint and freeze authority before you trade.', cta: 'Open the city' }
-        : reminder(pr?.passed ?? 0, twice ? Math.floor(Date.now() / DAY) : n)
-      const url = `${ORIGIN}/?src=reminder`
+      const msg = studyReminder(p.username,pr?.passed ?? [],Math.floor(Date.now()/DAY),n,!!twice,slot)
+      const url = ORIGIN+msg.path
       const image = notePicture(msg.title, msg.body, msg.cta)
       if (dry) { reminded++; return }
       let reached = false
