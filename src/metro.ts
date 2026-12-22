@@ -196,6 +196,10 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
   const band = new THREE.MeshStandardMaterial({ color: 0x1fb85a, roughness: 0.4 })
   const win = new THREE.MeshStandardMaterial({ color: 0x0f1820, roughness: 0.08, metalness: 0.5, emissive: 0x2a3a48, emissiveIntensity: 0.25 })
   const cars: THREE.Group[] = []
+  // The legacy exterior is three solid boxes. Its horizontal faces are visible from
+  // inside at seat height and fill the cabin with a solid green slab. Studio renders
+  // the authored cabin shell and its genuine window openings while seated.
+  const middleSkin: THREE.Object3D[] = []
   const doors: (readonly [THREE.Mesh,THREE.Mesh])[]=[]
   const coach=__STUDIO_TITLE__?coachKit(CAR):null
   let doorFraction=-1
@@ -205,6 +209,7 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
     const w = new THREE.Mesh(new THREE.BoxGeometry(2.74, 0.85, CAR - 1.4), win); w.position.y = 1.95; c.add(w)
     const b = new THREE.Mesh(new THREE.BoxGeometry(2.74, 0.22, CAR - 0.7), band); b.position.y = 1.2; c.add(b)
     const skirt = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.5, CAR - 0.8), new THREE.MeshStandardMaterial({ color: 0x3a3d42, roughness: 0.6 })); skirt.position.y = 0.25; c.add(skirt)
+    if (k === 1) { body.name="metro-middle-exterior-body";w.name="metro-middle-exterior-window-strip";b.name="metro-middle-exterior-band";middleSkin.push(body,w,b) }
     if (coach) {
       body.position.y+=.11; skirt.scale.set(.68,.66,.63); skirt.position.y=.39
       c.add(coach.fixed.clone())
@@ -308,6 +313,12 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
     }
   }
   let inside = true
+  const syncCabin = () => {
+    const seated = riding && inside
+    inner.visible = seated
+    if (__STUDIO_TITLE__) for (const skin of middleSkin) skin.visible = !seated
+    if (seated) addPeople()
+  }
   const eyeV = new THREE.Vector3()
 
   // Running: cruise, brake into each stop, wait, go again. s is the head of the train along the line.
@@ -350,7 +361,7 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
   const viewKey = document.createElement('button'); viewKey.type = 'button'; viewKey.className = 'rh-view'
   if(coach){viewKey.style.minHeight='44px';hl.style.flexShrink='1'}
   const paintView = () => { viewKey.textContent = inside ? 'Outside view' : 'Window seat'; viewKey.setAttribute('aria-label', inside ? 'See the train from outside' : 'Sit inside by the window') }
-  viewKey.onclick = () => { inside = !inside; inner.visible = riding && inside; if (inside) addPeople(); paintView(); deps.onView?.(inside) }
+  viewKey.onclick = () => { inside = !inside; syncCabin(); paintView(); deps.onView?.(inside) }
   paintView()
   const exitKey = document.createElement('button'); exitKey.type='button'; exitKey.className='rh-exit'; exitKey.hidden=!__STUDIO_TITLE__
   exitKey.onclick=()=>{if(riding&&!stopAt){stopAt=nextStop().id;paint()}}
@@ -382,7 +393,7 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
       place()
       hud.hidden = false
       document.body.classList.add('riding', 'on-metro')
-      inner.visible = inside; if (inside) addPeople()
+      syncCabin()
       paintView()
       paint()
     },
@@ -400,7 +411,7 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
     nextId: () => nextStop().id,
     /** Get off at the next stop. */
     requestStop() { if (!stopAt) stopAt = nextStop().id; paint() },
-    alight() { riding = false; stopAt = null; hud.hidden = true; inner.visible = false; document.body.classList.remove('riding', 'on-metro') },
+    alight() { riding = false; stopAt = null; hud.hidden = true; syncCabin(); document.body.classList.remove('riding', 'on-metro') },
     tick(dt: number) {
       dt *= turbo
       if (wait > 0) {
@@ -418,7 +429,7 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
           // Arrived.
           s = st.s; speed = 0; wait = DWELL
           next = (next + 1) % stops.length
-          if (riding && stopAt === st.id) { riding = false; stopAt = null; hud.hidden = true; inner.visible = false; document.body.classList.remove('riding', 'on-metro'); deps.onArrive(st.id) }
+          if (riding && stopAt === st.id) { riding = false; stopAt = null; hud.hidden = true; syncCabin(); document.body.classList.remove('riding', 'on-metro'); deps.onArrive(st.id) }
         }
       }
       if (riding) paint()

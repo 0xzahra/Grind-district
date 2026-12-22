@@ -1347,6 +1347,9 @@ export function createWorld(options: {
       ladderMat.map = ladderMap
     },
     tick(time, focus) {
+      if (__STUDIO_TITLE__ && !reduceMotion) for (const n of nearOnly) {
+        if (n.o.visible && n.o.userData.serveTick && (n.x-focus.x)**2+(n.z-focus.z)**2<16**2) n.o.userData.serveTick(time)
+      }
       poolAcc += 1 / 60
       if (poolAcc > 0.25) {
         poolAcc = 0

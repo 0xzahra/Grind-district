@@ -2,6 +2,7 @@
 // Zahra keeps her own recording player. Passing chatter never jumps the queue.
 import { duckMusic, scenePlaying } from './music.ts'
 import { ZAHRA_CLIPS } from './zahraVoice.ts'
+import { mouthEnergy } from './mouthEnergy.ts'
 import { isEnglish, speechLang, untranslated, isTranslation, sourceOf, t } from './i18n.ts'
 const PREF = 'gd.voices'
 let fallback: boolean | undefined
@@ -22,6 +23,15 @@ export function clipKey(t: string): string { let h = 0x811c9dc5; for (const ch o
 // One audio player for every recorded line, unlocked by the player's first tap: iPhones refuse to start sound
 // from a fresh player outside a tap, which silenced Watch (it moves to the next card by itself) after card one.
 let player: HTMLAudioElement | null = null
+// Precomputed envelopes follow the actual media clock, so the mouth closes during pauses
+// and buffering. Fetch lazily; no microphone, decoder or AudioContext on the critical path.
+let mouthTracks:Record<string,string>|undefined, mouthLoading=false
+let activeMouth:(()=>number|null)|undefined
+function prepareMouthTracks(){
+ if(!__STUDIO_TITLE__||mouthTracks||mouthLoading)return
+ mouthLoading=true
+ void fetch('/assets/voice/zahra-mouth.json',{priority:'low'} as RequestInit).then(r=>r.ok?r.json():{}).then(x=>{mouthTracks=x}).catch(()=>{}).finally(()=>{mouthLoading=false})
+}
 let playToken = 0
 /** Who is speaking right now (a recorded clip or the phone's voice), so a stop can tell the face to close. */
 let nowName: string | null = null
@@ -33,7 +43,7 @@ function began(my: number, name: string): boolean {
 function ended(my: number, natural = false): void {
   if (my !== playToken || !current) return
   const speaker = current, name = nowName
-  current = null; nowName = null
+  current = null; nowName = null; activeMouth=undefined
   if (npcTimer) { window.clearTimeout(npcTimer); npcTimer = 0 }
   if (name) { duckMusic(false, 'dialogue'); talking(name, false) }
   speaker.done?.()
@@ -56,7 +66,7 @@ if (typeof window !== 'undefined' && typeof Audio !== 'undefined') {
   window.addEventListener('pointerdown', unlock, true); window.addEventListener('keydown', unlock, true)
 }
 /** Tells the cards who is talking, so Zahra's face can show she is speaking. */
-const talking = (who: string, on: boolean) => window.dispatchEvent(new CustomEvent('gd:voice', { detail: { who, on } }))
+const talking = (who: string, on: boolean) => window.dispatchEvent(new CustomEvent('gd:voice', { detail: { who, on, mouth: on?activeMouth:undefined } }))
 export function setVoices(on: boolean): void {
   try { localStorage.setItem(PREF, on ? 'on' : 'off'); fallback = undefined } catch { fallback = on }
   if (!on) stopSpeaking()
@@ -142,6 +152,13 @@ function speakClip(text: string, name: string, who: Speaker): void {
   stopSpeaking()
   const a = audioEl(), my = ++playToken
   current = who
+  if(__STUDIO_TITLE__){
+   const key=clipKey(text);prepareMouthTracks()
+   activeMouth=()=>{
+    if(my!==playToken||a.paused||a.ended||a.readyState<3)return 0
+    return mouthEnergy(mouthTracks?.[key],a.currentTime)
+   }
+  }
   let started = false
   const fail = () => {
     if (my !== playToken || !current) return

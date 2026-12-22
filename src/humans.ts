@@ -1123,6 +1123,21 @@ export function posedHuman(model: HumanModel, o: { pose: StillPose; seatY?: numb
         aim(s.fore, s.hand, dir(-s.side * 0.32, 0.6, 0.73))
       }
     }
+    // Optional Studio counter scene: use two actual rig poses rather than moving a
+    // frozen statue. Call only when the animated server is near the player.
+    if (o.pose === 'serve' && __STUDIO_TITLE__) {
+      const arms = rig.sides.flatMap(s => [s.upper,s.fore])
+      const ready = arms.map(b => b.quaternion.clone())
+      for (const s of rig.sides) {
+        aim(s.upper,s.fore,dir(s.side*.05,-.36,.93))
+        aim(s.fore,s.hand,dir(-s.side*.18,-.08,.98))
+      }
+      const reach = arms.map(b => b.quaternion.clone())
+      arms.forEach((b,i)=>b.quaternion.copy(ready[i]!))
+      root.userData.serveReach = (amount:number) => {
+        arms.forEach((b,i)=>b.quaternion.copy(ready[i]!).slerp(reach[i]!,THREE.MathUtils.clamp(amount,0,1)))
+      }
+    }
     if (o.cap !== undefined && t.name !== 'kurta') {
       // Kufi: a small round cap on the crown, fixed to the head bone.
       const head = person.getObjectByName(B.head)

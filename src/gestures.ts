@@ -20,6 +20,7 @@ export function talkGestures(figure: THREE.Object3D, who: string): Gesturer {
   const base = new Map<THREE.Object3D, THREE.Quaternion>()
   let talking = false, talk = 0, t = 0, nodT = -1, waveT = -1, pointT = -1, rested = true
   let talkUntil = 0, held = false
+  let audioMouth:(()=>number|null)|undefined
   // A mouth: the figures have no jaw bone, so a small dark mouth sits on the face (from the eye line every packed
   // figure carries) and opens and closes with the rhythm of speech. Hidden when quiet: the painted lips show.
   let mouth: THREE.Mesh | null = null
@@ -42,11 +43,11 @@ export function talkGestures(figure: THREE.Object3D, who: string): Gesturer {
     return { head, neck, upper, fore, hand, side: Math.sign(at.dot(right)) || 1 }
   }
   window.addEventListener('gd:voice', (e) => {
-    const d = (e as CustomEvent<{ who: string; on: boolean }>).detail
+    const d = (e as CustomEvent<{ who: string; on: boolean; mouth?:()=>number|null }>).detail
     if (!d || d.who !== who) return
     if (d.on) talkUntil = 0 // The real voice now owns the gesture, not the caption's estimated reading time.
     if (talking && !d.on) nodT = 0 // a small nod to close the line
-    talking = d.on
+    talking = d.on;audioMouth=d.on?d.mouth:undefined
   })
   // A line shown on screen counts as speech for its reading time, with the voice on or off.
   window.addEventListener('gd:talk', (e) => {
@@ -78,7 +79,7 @@ export function talkGestures(figure: THREE.Object3D, who: string): Gesturer {
       talk += ((speaking ? 1 : 0) - talk) * Math.min(1, dt * 4)
       if (mouth) {
         // Syllables (fast) inside phrases (slow), so it reads as speech rather than a flapping lid.
-        const open = speaking ? mouthOpen(t) : 0
+        const open = speaking ? (audioMouth?.() ?? mouthOpen(t)) : 0
         mouth.visible = talk > 0.05
         mouth.scale.y = 0.12 + 0.62 * open * talk
       }

@@ -7,6 +7,8 @@ export const studioScenes = [
   {src:'/screens/studio/mcgrind-dining-real.webp',position:'60% 50%',title:'McGrind dining'},
   {src:'/screens/studio/park-rides.webp',position:'56% 50%',title:'Grind Park'},
   {src:'/screens/studio/park-zoo.webp',position:'50% 53%',title:'Grind Zoo'},
+  {src:'/screens/studio/metro-station-real.webp',position:'47% 50%',title:'Grind Metro station'},
+  {src:'/screens/studio/metro-inside-real.webp',position:'47% 50%',title:'Inside Grind Metro'},
 ] as const
 
 export function startStudioSlideshow(poster:HTMLElement):()=>void {

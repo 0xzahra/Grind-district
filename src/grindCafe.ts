@@ -10,6 +10,7 @@ import { placeGoods, TINTS, type Placed } from './groceries.ts'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { hallCrowd, standing, STUDENTS, ATTENDEES, type Cast, type CrowdSpot } from './hallCrowd.ts'
 import type { Obstacle } from './physics.ts'
+import { posedHuman } from './humans.ts'
 import { drawMcGrindMark, MCGRIND_GREEN } from './brandFronts.ts'
 import { houseplantMaterial, houseplantGeometry } from './trees.ts'
 import { studioCafeTerrace } from './studioCafeTerrace.ts'
@@ -353,6 +354,7 @@ export function mcgrindWindow(cx: number, cz: number, d: number, many: boolean):
     return new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: 0.7, roughness: 0.8 })
   }
   const bays = [{ x: cx - 2.9, hatch: false }, { x: cx + 2.9, hatch: true }]
+  let transferBag:THREE.Group|undefined
   const obstacles: Obstacle[] = []
   bays.forEach((b, i) => {
     const bw = 2.5, y0 = 0.95, bh = 1.65
@@ -404,11 +406,15 @@ export function mcgrindWindow(cx: number, cz: number, d: number, many: boolean):
       if(__STUDIO_TITLE__){
         const kraft=std(0xc4a77a,.85)
         // Boxed meal on the pickup ledge, between the staff and receiving customer.
-        box(parts,kraft,.36,.30,.23,b.x-.55,1.035,face+.42)
-        box(parts,green,.29,.045,.025,b.x-.55,1.26,face+.54)
-        box(parts,kraft,.025,.10,.025,b.x-.66,1.335,face+.42)
-        box(parts,kraft,.025,.10,.025,b.x-.44,1.335,face+.42)
-        box(parts,kraft,.24,.022,.025,b.x-.55,1.435,face+.42)
+        const bagParts:Parts=new Map()
+        box(bagParts,kraft,.36,.30,.23,0,0,0)
+        box(bagParts,green,.29,.045,.025,0,.225,.12)
+        box(bagParts,kraft,.025,.10,.025,-.11,.30,0)
+        box(bagParts,kraft,.025,.10,.025,.11,.30,0)
+        box(bagParts,kraft,.24,.022,.025,0,.40,0)
+        transferBag = new THREE.Group();transferBag.name='McGrind pickup bag'
+        build(bagParts,transferBag,false);transferBag.position.set(b.x-.55,1.035,face+.42)
+        group.add(transferBag)
       }
       obstacles.push({ kind: 'box', x: b.x, z: face + 0.62, hx: bw / 2 + 0.1, hz: 0.3 })
     } else obstacles.push({ kind: 'box', x: b.x, z: face + 0.2, hx: bw / 2 + 0.1, hz: 0.2 })
@@ -441,7 +447,27 @@ export function mcgrindWindow(cx: number, cz: number, d: number, many: boolean):
     { model: 'man2', look: { ...crew, top: 0x0f7a48, skin: 0x5a3825, hair: 0x0e0c0b } },
   ]
   // Two staff at the hatch (facing the street), and customers waiting in front of it (facing the window).
-  hallCrowd(people, [{ x: cx + 2.35, z: face + 0.22, yaw: 0 }, { x: cx + 3.45, z: face + 0.22, yaw: 0 }], staff, { cap: many ? 2 : 1, pose: __STUDIO_TITLE__?'serve':'stand' })
+  if (__STUDIO_TITLE__) {
+    // One live rig performs the handoff; the second employee stays an inexpensive
+    // instanced pose. This is ambient animation only, never a purchase or reward.
+    const server=posedHuman(staff[0]!.model,{pose:'serve',look:staff[0]!.look,height:1.66,detail:.5,onReady:()=>server.traverse(o=>{o.userData.ghost=true;o.raycast=()=>undefined})})
+    server.name='McGrind serving employee';server.position.set(cx+2.35,0,face+.10);people.add(server)
+    server.traverse(o=>{o.userData.ghost=true;o.raycast=()=>undefined})
+    if(many)hallCrowd(people,[{x:cx+3.45,z:face+.22,yaw:0}],staff.slice(1),{cap:1,pose:'stand'})
+    people.userData.serveTick=(time:number)=>{
+      if(!server.userData.serveReach||!transferBag)return
+      // Hold, reach across the open lower hatch, place on the ledge, withdraw.
+      // Reset between orders while the pickup prop is hidden, never snap it back in view.
+      const t=((time%9)+9)%9
+      const reach=THREE.MathUtils.smoothstep(t,1,2.15)*(1-THREE.MathUtils.smoothstep(t,3.1,4.4))
+      server.userData.serveReach(reach)
+      server.position.z=face+.1+reach*.09
+      const pass=THREE.MathUtils.smoothstep(t,1,2.75)
+      transferBag.position.z=face+.40+pass*.37
+      transferBag.position.y=1.035+.055*Math.sin(Math.PI*pass)
+      transferBag.visible=t<7.5
+    }
+  } else hallCrowd(people, [{ x: cx + 2.35, z: face + 0.22, yaw: 0 }, { x: cx + 3.45, z: face + 0.22, yaw: 0 }], staff, { cap: many ? 2 : 1, pose:'stand' })
   hallCrowd(people, [{ x: cx + 1.9, z: face + 1.7, yaw: Math.PI }, { x: cx + 3.9, z: face + 1.5, yaw: Math.PI }, { x: cx - 2.4, z: face + 1.2, yaw: Math.PI }], [...STUDENTS.slice(0, 4)], { cap: many ? 3 : 2, pose: 'stand' })
   return { group, obstacles, people }
 }
