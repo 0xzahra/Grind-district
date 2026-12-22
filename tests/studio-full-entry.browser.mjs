@@ -1,0 +1,31 @@
+// Actual local Studio preview smoke test. No account, payment, wallet or server writes.
+// BASE_URL=http://127.0.0.1:4182 STUDIO_BROWSER_DIR=/path/to/node_modules node tests/studio-full-entry.browser.mjs
+import {createRequire} from 'node:module'
+import {pathToFileURL} from 'node:url'
+import {mkdirSync} from 'node:fs'
+const base=process.env.BASE_URL||'http://127.0.0.1:4182'
+const dir=process.env.STUDIO_BROWSER_DIR
+const req=createRequire(import.meta.url)
+const {chromium:pw}=req(dir?dir+'/playwright-core':'playwright-core')
+const chromium=(await import(dir?pathToFileURL(dir+'/@sparticuz/chromium/build/index.js').href:'@sparticuz/chromium')).default
+const browser=await pw.launch({executablePath:await chromium.executablePath(),args:[...chromium.args,'--enable-unsafe-swiftshader','--disable-dev-shm-usage'],headless:true})
+mkdirSync('../studio-shots',{recursive:true})
+try {
+ for(const [w,h] of [[390,844],[1280,800]]){
+  const cx=await browser.newContext({viewport:{width:w,height:h},isMobile:w===390,hasTouch:w===390,serviceWorkers:'block'})
+  const p=await cx.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message))
+  await cx.route('**/*',r=>{const u=new URL(r.request().url());return u.origin===base&&r.request().method()==='GET'&&!u.pathname.startsWith('/api/')?r.continue():r.abort()})
+  const check=()=>p.evaluate(()=>({width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,body:document.body.className,marks:performance.getEntriesByType('mark').filter(x=>x.name.startsWith('gd:')).map(x=>[x.name,Math.round(x.startTime)]),boot:document.querySelector('#boot')?.getAttribute('aria-hidden')}))
+  const r=await p.goto(base+'/?tour=zahra',{waitUntil:'domcontentloaded',timeout:120000});console.log(w,'HTTP',r.status(),await check())
+  await p.locator('#play').waitFor({timeout:60000})
+  await p.screenshot({path:'../studio-shots/title-'+w+'.png',timeout:60000})
+  await p.locator('#play').click()
+  const guest=p.getByRole('button',{name:'Continue as guest',exact:true});await guest.waitFor({state:'visible',timeout:30000});await guest.click()
+  const age=p.getByRole('button',{name:/18\+.*Full city/});await age.waitFor({state:'visible',timeout:30000});await age.click()
+  console.log(w,'age accepted',await check())
+  try{await p.waitForFunction(()=>performance.getEntriesByName('gd:revealed').length>0,undefined,{timeout:120000})}catch(e){console.log(w,'first frame timeout',String(e).slice(0,110))}
+  console.log(w,'result',JSON.stringify(await check()),'PAGEERRORS',JSON.stringify(errs))
+  await p.screenshot({path:'../studio-shots/city-'+w+'.png',timeout:60000}).catch(()=>{})
+  await cx.close()
+ }
+} finally {await browser.close()}

@@ -29,6 +29,7 @@ import { markPrice } from './perps.ts'
 import { liveChange } from './livePrices.ts'
 import { wallMirror } from './mirror.ts'
 import { addStudioTradingNook } from './studioTradingNook.ts'
+import { STUDIO_UPPER, upperId, studioLiftDoor, buildStudioUpper, type UpperId } from './studioUpperFloors.ts'
 
 // The trading floor's walls show the Trade screen's own prices and day moves (live where there is a feed).
 setWallQuotes((id) => { const price = markPrice(id); return price > 0 ? { price, change: liveChange(id) } : null })
@@ -105,6 +106,23 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
   let savedEnv = 1
   let homeFurn: { tier: number; group: THREE.Group; obstacles: Obstacle[]; uses: Use[]; dispose: () => void } | null = null
   let upper: { group: THREE.Group; obstacles: Obstacle[]; uses: Use[] } | null = null
+  const publicStoreys=new Map<string,ReturnType<typeof buildStudioUpper>>()
+  let publicActive:ReturnType<typeof buildStudioUpper>|null=null
+  const publicLiftZ=(id:UpperId)=> (DOOR_Z[id]??0)+1.5
+  const goPublicFloor=(id:UpperId,n:number)=>{
+    const lower=built.get(id);if(inside!==id||!lower||n<0||n>STUDIO_UPPER[id].length)return
+    if(publicActive)publicActive.group.visible=false
+    publicActive=null;floorLevel=n;lower.group.visible=n===0
+    if(n===0){const o=ORIGIN[id];lamp.position.set(o.x,HALL.has(id)?4.6:2.9,o.z);hooks.busy(.3,o.x-SIZE[id].w/2+1.55,o.z+publicLiftZ(id),Math.PI/2);return}
+    const key=id+':'+n
+    let next=publicStoreys.get(key)
+    if(!next){next=buildStudioUpper(id,n,{go:(level)=>goPublicFloor(id,level),open:hooks.openPanel,sit:hooks.sit});publicStoreys.set(key,next);scene.add(next.group)}
+    publicActive=next;next.group.visible=true
+    lamp.position.set(next.site.x,3.04,next.site.z)
+    hooks.busy(.3,next.site.x-next.site.w/2+2,next.site.z,Math.PI/2)
+    hooks.toast('Floor '+(n+1)+' · '+STUDIO_UPPER[id][n-1]!.title)
+  }
+
   const rankIndex = () => Math.max(0, RANKS.findIndex((r) => r.id === rankFor(getSave().xp).id))
   const syncFurniture = (house: THREE.Group) => {
     const items = ownedHouseItems()
@@ -969,6 +987,11 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
       else if (id === 'wellness') floorAt = buildWellness(ctx, { open: (r) => (hooks.wellness ? hooks.wellness(r) : none()) })
       else if (hooks.market) floorAt = buildMarket(ctx, hooks.market, { snack: hooks.snack ?? none })
     }
+    if(__STUDIO_TITLE__&&upperId(id)){
+      const z=publicLiftZ(id)
+      const lift=studioLiftDoor('Lift',STUDIO_UPPER[id].length===1?'Floor 2':'Floors 2 & 3');lift.rotation.y=Math.PI/2;lift.scale.x=.70;lift.position.set(-w/2+.12,0,z);group.add(lift)
+      use({id:'public-floor-up',x:-w/2+1.55,z,r:1.65,title:'Lift',body:'Visit '+STUDIO_UPPER[id][0]!.title+'.',enter:'Floor 2',run:()=>goPublicFloor(id,1)})
+    }
     scene.add(group)
     const entry = { group, obstacles, uses, floor: floorAt, tick: ticks.length ? (dt: number) => { for (const f of ticks) f(dt) } : null }
     built.set(id, entry)
@@ -1042,10 +1065,10 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
       return null
     },
     /** Every frame: the room you are in runs its lectures and gestures (nothing elsewhere). */
-    tick(dt: number): void { if (inside) built.get(inside)?.tick?.(dt) },
+    tick(dt: number): void { if (inside && !publicActive) built.get(inside)?.tick?.(dt) },
     /** Floor height inside the current room (the halls' seating tiers and stage); 0 elsewhere. */
     floorY(x: number, z: number): number {
-      if (!inside) return 0
+      if (!inside||publicActive) return 0
       const f = built.get(inside)?.floor
       return f ? f(x - ORIGIN[inside].x, z - ORIGIN[inside].z) : 0
     },
@@ -1057,6 +1080,8 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
       const room = built.get(id) ?? build(id)
       if (!room.group.userData.props && id !== 'house' && id !== 'mosque') { room.group.userData.props = true; addProps(room.group, id) }
       room.group.visible = true
+      if(publicActive){publicActive.group.visible=false;publicActive=null}
+      floorLevel=0
       inside = id
       if (id === 'trading') repaintWalls?.() // the walls show this minute's prices from the moment you walk in
       const o = ORIGIN[id]
@@ -1097,6 +1122,7 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
       lamp.position.set(0, -50, 0)
       if (id) built.get(id)!.group.visible = false
       if (upper) upper.group.visible = false
+      if(publicActive){publicActive.group.visible=false;publicActive=null}
       floorLevel = 0
       const s = id ? STREET[id] : { cx: 0, cz: 0 }
       const dx = doorX - s.cx
@@ -1106,13 +1132,15 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
     },
     obstacles(): Obstacle[] {
       if (!inside) return []
+      if(publicActive)return publicActive.obstacles
       if (inside === 'house' && floorLevel === 1 && upper) return upper.obstacles
       return inside === 'house' && homeFurn ? [...built.get(inside)!.obstacles, ...homeFurn.obstacles] : built.get(inside)!.obstacles
     },
     // The halls have a hundred and more seats: the button form of each use is made once, not every frame.
-    uses() { return inside ? (inside === 'house' && floorLevel === 1 && upper ? upper.uses : inside === 'house' && homeFurn ? [...built.get(inside)!.uses, ...homeFurn.uses] : built.get(inside)!.uses).filter((u) => !u.when || u.when()).map(asButton) : [] },
+    uses() { return inside ? (publicActive?publicActive.uses:inside === 'house' && floorLevel === 1 && upper ? upper.uses : inside === 'house' && homeFurn ? [...built.get(inside)!.uses, ...homeFurn.uses] : built.get(inside)!.uses).filter((u) => !u.when || u.when()).map(asButton) : [] },
     bounds(): { x: number; z: number; hw: number; hd: number } | null {
       if (!inside) return null
+      if(publicActive)return {x:publicActive.site.x,z:publicActive.site.z,hw:publicActive.site.w/2-.5,hd:publicActive.site.d/2-.5}
       if (inside === 'house' && floorLevel === 1) return { x: UP.x, z: UP.z, hw: UP.w / 2 - 0.5, hd: UP.d / 2 - 0.5 }
       return { ...ORIGIN[inside], hw: SIZE[inside].w / 2 - 0.5, hd: SIZE[inside].d / 2 - 0.5 }
     },
