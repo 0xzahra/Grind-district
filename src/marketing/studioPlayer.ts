@@ -1,3 +1,6 @@
+import '../internetQuiz.css'
+import { quizFeedback } from '../quizFeedback.ts'
+import { quizPrompt } from '../mentorLines.ts'
 import { campusPresenter } from '../campusPresenter.ts'
 import { studyFrame } from '../studyFrame.ts'
 import { lessonActions } from '../lessonActions.ts'
@@ -26,7 +29,9 @@ export function studio(o:Options){
  const picks:number[]=f.checks.map(()=>-1),missed=new Set<number>(),skipped=new Set<number>()
  let i=0,replay=-1,epoch=0,timer=0
  let next=()=>{},back=()=>{}
+ let stopQuiz:(()=>void)|undefined
  function stop(){
+  stopQuiz?.();stopQuiz=undefined
   ++epoch;clearTimeout(timer);playback.stop()
  }
  function reset(){
@@ -80,16 +85,30 @@ export function studio(o:Options){
   if(i+1<f.beats.length)paint(i+1);else end()
  }
  let retryOnly=false
- function check(q:number){
+ function check(q:number,retrying=false){
 
   i=q;reset();status.replaceChildren();top('check').guide()
   const quiz=f.checks[q]!,panel=node('div','st-panel')
   const mini=node('canvas','st-mini');mini.width=720;mini.height=540
   illustrate(mini.getContext('2d')!,f.beats[i]!,4,i)
-  panel.append(mini,node('small','','Your move · '+(q+1)+' / '+picks.length),node('h3','',quiz.prompt))
+  const prompt=quizPrompt(quiz.prompt),question=node('h3','',prompt)
+  panel.append(mini,node('small','','Your move · '+(q+1)+' / '+picks.length),question)
+  const engine=node('div','st-internet-voice-engine')
+  const cue=__STUDIO_TITLE__&&!o.junior?quizFeedback(root,retrying,prompt,quiz.choices,{host:engine,question}):undefined
+  if(cue){stopQuiz=cue.stop;panel.append(engine)}
   const reward=node('div','st-reward');reward.setAttribute('role','status')
   quiz.choices.forEach((s,k)=>{
    const choice=btn(s,()=>{
+    if(cue){
+     const correct=k===quiz.answer
+     if(correct){picks[q]=k;skipped.delete(q)}else missed.add(q)
+     next=back=()=>{}
+     cue.result(choice,correct,picks.filter(n=>n>=0).length,picks.length,()=>{
+      if(!correct){replay=q;paint(i);return}
+      if(retryOnly){const m=picks.indexOf(-1);if(m>=0)paint(m);else end()}else advance()
+     })
+     return
+    }
     if(k!==quiz.answer){missed.add(q);replay=q;paint(i);return}
     next=back=()=>{};picks[q]=k;skipped.delete(q);choice.classList.add('st-go')
     panel.querySelectorAll('button').forEach(b=>b.disabled=true)
@@ -102,6 +121,7 @@ export function studio(o:Options){
    },'st-choice')
    panel.append(choice)
   })
+  if(cue){const tools=node('div','st-internet-quiz-tools');tools.append(cue.readKey);if(cue.audioNote)tools.append(cue.audioNote);panel.append(tools)}
   panel.append(reward,btn('Skip practice',()=>{skipped.add(q);if(retryOnly)end();else advance()},'st-skip'))
   root.append(panel);pause=()=>{};next=()=>{};back=()=>{replay=q;paint(i)}
   const more=node('div','st-foot')
@@ -126,7 +146,7 @@ export function studio(o:Options){
   if(replay>=0&&f.checks[replay]!.hint!==beat.text)copy.append(node('p','st-hint',f.checks[replay]!.hint))
   panel.append(visual,copy);root.append(panel);guide()
   back=()=>{replay=-1;if(i>0)paint(i-1);else if(o.finish)exit(o.back);else paint(0)}
-  next=()=>{if(replay>=0){const q=replay;replay=-1;check(q)}else advance()}
+  next=()=>{if(replay>=0){const q=replay;replay=-1;check(q,true)}else advance()}
   const clip=playback.play(beat.text,meter,t=>illustrate(g,beat,t,i),next,undefined,presenter?.sync)
   const {toggle}=clip
   pause=clip.pause

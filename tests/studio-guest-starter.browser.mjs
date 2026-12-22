@@ -35,6 +35,7 @@ try {
   await p.locator('.studio .st-path').waitFor({timeout:30000})
   const before=await readSave()
   assert.ok(before)
+  assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('gd.wardrobe.v1')).worn.look),'studio-boulevard-gent')
   assert.equal((await snap()).webgl,0)
   assert.equal((await snap()).sw,width)
   assert.equal(await p.locator('.studio-scene-nav .st-exit').count(),1)
