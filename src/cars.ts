@@ -26,11 +26,13 @@ const P: Record<CarKind, Profile> = {
 export const carLength = (k: CarKind) => P[k].L
 
 const PALETTE = [0xf2efe8, 0xb9c0c7, 0x4f86c6, 0xc8433a, 0xd9b26a, 0x2f8f83, 0xe07b3a, 0x3d6b4f, 0x2c4a7a, 0x5a5f66, 0x8e3a5a, 0xd8cdb8]
+const STUDIO_PALETTE=[0xf2efe8,0xa6b0b8,0x163b32,0x6b1526,0xc9ac78,0x2c485c,0x34363b,0x345a49,0x2c4a7a,0x686b6d,0x482f43,0xd8cdb8]
 const FLEET = [0xf2efe8, 0xd8cdb8, 0x2f8f83, 0x4f86c6] // vans and minibuses wear calm fleet colours
 export function carColour(kind: CarKind, i: number): number {
   if (kind === 'taxi') return 0xf2c230
   if (kind === 'minibus' || kind === 'van') return FLEET[(i >> 1) % FLEET.length]!
-  return PALETTE[(i * 5 + kind.length) % PALETTE.length]!
+  const palette=typeof __STUDIO_TITLE__!=='undefined'&&__STUDIO_TITLE__?STUDIO_PALETTE:PALETTE
+  return palette[(i * 5 + kind.length) % palette.length]!
 }
 
 function colour(g: THREE.BufferGeometry, c: number): THREE.BufferGeometry {
@@ -145,15 +147,43 @@ export function carGeometry(kind: CarKind) {
     trim(W - 0.2, 0.03, p.boot - 0.12, 0, p.beltR - 0.345, rear + p.boot / 2) // bed liner
     trim(W * 0.5, 0.05, 0.02, 0, p.beltR - 0.12, rear - 0.005) // tailgate handle
   }
+  const studio=typeof __STUDIO_TITLE__!=='undefined' && __STUDIO_TITLE__
+  if (studio) {
+    // The 7.5 cm shell bevel projects past the old inset grille and lights.
+    // Seat the new detailing on its outer face so it is actually visible.
+    const grilleH=Math.max(.09,p.nose-clr-.43),grilleY=clr+.24+grilleH/2
+    trim(W*.48,grilleH,.032,0,grilleY,front+.082)
+    parts.push(colour(clean(new THREE.BoxGeometry(W*.52,.025,.024).translate(0,grilleY+grilleH/2+.01,front+.098)),.72))
+    for(let j=-3;j<=3;j++)parts.push(colour(clean(new THREE.BoxGeometry(.016,grilleH*.80,.018).translate(W*.065*j,grilleY,front+.102)),.31))
+    trim(W*.70,.055,.026,0,clr+.10,front+.095)
+    // Flush handles, fine door lines and a narrow polished window sill: merged into the existing body draw.
+    for(const sx of [-1,1]){
+      const outside=sx*(W/2+.009),cabStart=cabBack+p.rRake,cabEnd=front-p.bonnet-p.fRake
+      const span=Math.max(.18,cabEnd-cabStart)
+      parts.push(colour(clean(new THREE.BoxGeometry(.018,.027,span).translate(outside,gb+.04,cabStart+span/2)),.60))
+      for(const f of (kind==='sports'?[.48]:[.30,.70])){
+        const z=cabStart+span*f
+        parts.push(colour(clean(new THREE.BoxGeometry(.018,.033,.16).translate(outside,p.belt-.10,z)),.19))
+      }
+      if(kind!=='sports'&&kind!=='pickup'){
+        const z=(front-p.bonnet+cabBack)/2
+        parts.push(colour(clean(new THREE.BoxGeometry(.012,.35,.011).translate(outside,p.belt-.25,z)),.12))
+      }
+    }
+  }
   const body = toCreasedNormals(mergeGeometries(parts)!, 0.7)
 
   // Lamps: warm white heads, red tails (vertex colours, unlit material).
   const lamp: THREE.BufferGeometry[] = []
   const hy = p.nose - 0.13
   for (const sx of [-1, 1]) {
-    lamp.push(tint(clean(new THREE.BoxGeometry(0.4, 0.13, 0.06).translate(sx * (W / 2 - 0.3), hy, front + 0.012)), 1, 0.96, 0.84))
+    if(studio){
+      lamp.push(tint(clean(new THREE.BoxGeometry(.34,.067,.026).translate(sx*(W/2-.25),hy,front+.091)),.97,.98,1))
+      lamp.push(tint(clean(new THREE.BoxGeometry(.28,.036,.025).translate(sx*(W/2-.28),hy-.045,front+.087)),.88,.92,1))
+      lamp.push(tint(clean(new THREE.BoxGeometry(.055,.030,.026).translate(sx*(W/2-.08),hy-.053,front+.071)),1,.65,.22))
+    }else lamp.push(tint(clean(new THREE.BoxGeometry(0.4, 0.13, 0.06).translate(sx * (W / 2 - 0.3), hy, front + 0.012)), 1, 0.96, 0.84))
     const ty = (p.tail > p.beltR + 0.3 ? p.belt : p.tail) - 0.16
-    lamp.push(tint(clean(new THREE.BoxGeometry(p.tail > 1.6 ? 0.13 : 0.4, p.tail > 1.6 ? 0.5 : 0.12, 0.06).translate(sx * (W / 2 - 0.24), p.tail > 1.6 ? 0.9 : p.bed ? p.beltR - 0.2 : ty, rear - 0.012)), 0.92, 0.1, 0.1))
+    lamp.push(tint(clean(new THREE.BoxGeometry(p.tail > 1.6 ? 0.13 : 0.4, p.tail > 1.6 ? 0.5 : 0.12, 0.06).translate(sx * (W / 2 - 0.24), p.tail > 1.6 ? 0.9 : p.bed ? p.beltR - 0.2 : ty, rear - (studio?.092:.012))), 0.92, 0.1, 0.1))
   }
   return { body, glass, lamps: mergeGeometries(lamp)!, wheel: { r: r * 1.06, track: W / 2 - 0.11, base: wb / 2 }, roofSign: kind === 'taxi', height: H, length: L, width: W }
 }
@@ -163,6 +193,19 @@ function wheelGeometry(): THREE.BufferGeometry {
   const tyre = colour(clean(new THREE.CylinderGeometry(1, 1, 0.22, 20).rotateZ(Math.PI / 2)), 0.05)
   const rim = colour(clean(new THREE.CylinderGeometry(0.62, 0.62, 0.235, 14).rotateZ(Math.PI / 2)), 0.86)
   const hub = colour(clean(new THREE.CylinderGeometry(0.2, 0.2, 0.25, 8).rotateZ(Math.PI / 2)), 0.25)
+  if (typeof __STUDIO_TITLE__!=='undefined' && __STUDIO_TITLE__) {
+    // Open-looking alloy design without separate wheel meshes: contrasting recess, rim ring and ten spokes.
+    const pieces=[tyre,colour(clean(new THREE.CylinderGeometry(.69,.69,.235,16).rotateZ(Math.PI/2)),.14),hub]
+    for(const sx of [-1,1]){
+      const ring=new THREE.TorusGeometry(.62,.045,5,20).rotateY(Math.PI/2).translate(sx*.124,0,0)
+      pieces.push(colour(clean(ring),.79))
+      for(let k=0;k<5;k++){const a=k*Math.PI*2/5
+        const spoke=new THREE.BoxGeometry(.028,.47,.086).translate(sx*.125,.37,0).rotateX(a)
+        pieces.push(colour(clean(spoke),.68))
+      }
+    }
+    return toCreasedNormals(mergeGeometries(pieces)!, .8)
+  }
   return toCreasedNormals(mergeGeometries([tyre, rim, hub])!, 0.8)
 }
 
@@ -173,7 +216,7 @@ export function createFleet(scene: THREE.Scene, kinds: CarKind[], opts: { shadow
   // A few cars are the showroom's detailed models (saloons, a GT, an electric coupé, a supercar): the rest stay
   // instanced. A detailed car keeps its slot in the instanced fleet, hidden there, and drives as its own model.
   // Car paint: smooth, glossy and a little metallic, so the sky slides over the panels.
-  const paint = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.3, metalness: 0.32, envMapIntensity: 1.05 })
+  const paint = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: __STUDIO_TITLE__?.24:.3, metalness: __STUDIO_TITLE__?.42:.32, envMapIntensity: __STUDIO_TITLE__?1.2:1.05 })
   const glassMat = new THREE.MeshStandardMaterial({ color: 0x1c2830, roughness: 0.04, metalness: 0.85, envMapIntensity: 1.7 })
   const lampMat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })
   const wheelMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.3 })

@@ -1,5 +1,5 @@
 // Data is curated, not discovered by ticker. Excludes lookalikes and undocumented wrappers.
-type Deployment = { chain: string; kind: 'Mint' | 'Bridged mint' | 'Contract' | 'Bridged contract' | 'Native coin' | 'Asset ID'; address?: string; explorer: string }
+type Deployment = { chain: string; kind: 'Mint' | 'Bridged mint' | 'Contract' | 'Bridged contract' | 'Native coin' | 'Asset ID' | 'Jetton master'; address?: string; explorer: string }
 const sol = (address:string, bridged=false):Deployment => ({chain:'Solana',kind:bridged?'Bridged mint':'Mint',address,explorer:'https://solscan.io/token/'+address})
 const evm = (chain:string, host:string, address:string, bridged=false):Deployment => ({chain,kind:bridged?'Bridged contract':'Contract',address,explorer:'https://'+host+'/token/'+address})
 export const memeNetworks: Readonly<Record<string, readonly Deployment[]>> = {
@@ -40,4 +40,7 @@ export const memeNetworks: Readonly<Record<string, readonly Deployment[]>> = {
     explorer:'https://cardanoscan.io/token/279c909f348e533da5808898f87f9a14bb2c3dfbbacccd631d927a3f.534e454b'}],
   memeland: [evm('Ethereum','etherscan.io','0xb131f4A55907B10d1F0A50d8ab8FA09EC342cd74')],
   neiro: [evm('Ethereum','etherscan.io','0x812Ba41e071C7b7fA4EBcFB62dF5F45f6fA853Ee')],
+  dogs: [{chain:'TON',kind:'Jetton master',address:'EQCvxJy4eG8hyHBFsZ7eePxrRsUQSFE_jpptRAYBmcG_DOGS',explorer:'https://tonviewer.com/EQCvxJy4eG8hyHBFsZ7eePxrRsUQSFE_jpptRAYBmcG_DOGS'}],
+  ponke: [sol('5z3EqYQo9HiCEs3R84RCDMu2n7anpDMxRhdK8PSWmrRC'),evm('Base','basescan.org','0x4a0c64af541439898448659aedcec8e8e819fc53')],
+  coq: [evm('Avalanche C-Chain','snowtrace.io','0x420FcA0121DC28039145009570975747295f2329')],
 }

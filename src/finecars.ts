@@ -204,7 +204,11 @@ export function fineCar(id: string): THREE.Group {
   const s = SPECS[id] ?? SPECS.tourer!
   const b = buildBody(s)
   const g = new THREE.Group()
-  const paint = new THREE.MeshPhysicalMaterial({ color: s.paint, roughness: s.style === 'hyper' ? 0.42 : 0.34, metalness: s.style === 'hyper' ? 0.55 : 0.62, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.5 })
+  // The preview sports a quieter metropolitan palette, with a deep clearcoat
+  // over satin metallic paint. Vehicle IDs, body geometry and handling stay the same.
+  const studio=typeof __STUDIO_TITLE__!=='undefined' && __STUDIO_TITLE__
+  const studioColours:Record<string,number>={cityhatch:0x5d6c72,familysedan:0x24483c,saloon:0x35363a,executive:0xbab09c,sportsaloon:0x263b55,tourer:0x67182c,evcoupe:0xe8e6da,supercar:0x13483c,hypercar:0x27292e}
+  const paint = new THREE.MeshPhysicalMaterial({ color: studio?(studioColours[id]??s.paint):s.paint, roughness: s.style === 'hyper' ? (studio?.35:.42) : (studio?.26:.34), metalness: s.style === 'hyper' ? 0.55 : 0.62, clearcoat: 1, clearcoatRoughness: studio?.09:.06, envMapIntensity: studio?1.35:1.5 })
   const windshield = mesh(b.glass, GLASS), roof = mesh(b.roofPanel, s.style === 'ev' ? GLASS : paint)
   windshield.name = 'road-glazing'
   if (s.style === 'ev') roof.name = 'road-glazing'

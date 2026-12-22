@@ -52,3 +52,11 @@
   .mh-library .mh-group-heading{grid-column:1/-1}
   .mh-library .mh-panel[open]{grid-column:1/-1}
 }
+
+/* The editorial library stays complete without pretending that new history entries are trade assets. */
+.mh-category-select{display:flex;flex-wrap:wrap;gap:6px;margin:3px 0}
+.mh-category-select .mh-category-chip{min-height:36px;padding:6px 10px;border:1px solid #bda674;background:#f8f4e8;color:#163b2c;font-family:inherit;font-size:.76rem;line-height:1.2;font-weight:700;border-radius:30px;cursor:pointer;box-shadow:none}
+.mh-category-select .mh-category-chip[aria-pressed=true]{background:#123e30;color:#fff5de;border-color:#c9a96a}
+.mh-library .mh-lettermark{display:grid;place-items:center;border:1px solid #a3af9f;color:#1b392d;font-size:10px;font-weight:800;letter-spacing:0}
+.mh-library .mh-trigger:has(.mh-logo)>span.mh-lettermark::before{content:none}
+.mh-library .mh-chain-filter{width:100%;height:44px}

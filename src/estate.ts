@@ -19,7 +19,7 @@ import { RANKS } from './logic.ts'
 export const ESTATE_ZONES = [
   { x: 42, z: -50, hx: 20, hz: 12 }, // marina + promenade + lounge
   { x: 40, z: -34, hx: 6, hz: 6 }, // plaza
-  { x: 40, z: -25, hx: 4.5, hz: 4 }, // Realty reception
+  { x: 40, z: -25, hx: 4.5, hz: 4 }, // Realty property display stand
   { x: 54, z: -32, hx: 5, hz: 5 }, // penthouse tower
   { x: -45, z: -50, hx: 13, hz: 10 }, // villa row
   { x: 0, z: -40, hx: 11, hz: 4 }, // campus quad
@@ -183,50 +183,56 @@ export function createEstate(scene: THREE.Scene, o: { graphics: Graphics; obstac
     o.hotspots.push({ id: 'crown-lift', x: px - 4.4, z: pz - 2.2, r: 1.6, title: 'Crown penthouse', body: 'A glass crown with an infinity pool, 27 m up. Free viewing if it is not yours yet.', enter: 'Lift to the crown',
       use: () => window.dispatchEvent(new CustomEvent('gd:home', { detail: { op: 'enter', id: 'penthouse', viewing: !ownsHome('penthouse') } })) })
   }
-  // Grind Realty: a walk-in luxury sales office, not a street kiosk.
+  // Grind Realty: a premium OPEN-AIR property sales stand, not an office or building.
   if (__STUDIO_TITLE__) {
-    const rx=40, rz=-25.5, hx=3.8, hz=2.65
-    const green = new THREE.MeshStandardMaterial({color:0x123f32,roughness:.54,metalness:.12})
-    const clear = new THREE.MeshStandardMaterial({color:0xc7e6df,transparent:true,opacity:.18,roughness:.12,depthWrite:false,side:THREE.DoubleSide})
-    box(M.stone,7.6,.08,5.3,rx,0,rz)
-    box(M.plaster,7.6,3.2,.25,rx,.08,rz+hz)
-    box(M.plaster,7.95,.28,5.66,rx,3.28,rz)
-    box(green,7.95,.42,.18,rx,2.91,rz-hz-.05)
-    box(M.brass,7.9,.045,.23,rx,2.9,rz-hz-.05)
-    for(const side of [-1,1]){
-      box(clear,2.8,2.72,.06,rx+side*2.36,.08,rz-hz)
-      box(clear,.06,2.8,5.3,rx+side*hx,.08,rz)
-      for(const z of [rz-hz,rz,rz+hz])box(green,.11,3.2,.11,rx+side*hx,.08,z)
-      box(green,.11,2.8,.12,rx+side*.95,.08,rz-hz)
-      block(rx+side*hx,rz,.12,hz)
-      block(rx+side*2.38,rz-hz,1.4,.10)
+    const rx=40, rz=-25.5
+    const green = new THREE.MeshStandardMaterial({color:0x164f3b,roughness:.54,metalness:.08,emissive:0x153a28,emissiveIntensity:.18})
+    box(M.stone,5.6,.075,3.2,rx,0,rz)
+    // Slim champagne frame and ivory canopy; all four sides remain open.
+    for(const x of [rx-2.55,rx+2.55]) for(const z of [rz-1.35,rz+1.35]) {
+      box(M.brass,.095,2.72,.095,x,.075,z);block(x,z,.08,.08)
     }
-    block(rx,rz+hz,hx,.14)
-    // Reception counter, two chairs, bronzed brochure shelf and two resident sales advisers.
-    box(green,3.35,.97,.72,rx,.08,rz+.7)
-    box(M.brass,3.45,.055,.82,rx,1.05,rz+.7)
-    box(M.plaster,2.8,.08,.71,rx,.38,rz+.32)
-    block(rx,rz+.7,1.68,.38)
-    for(const x of [rx-2.7,rx+2.7]){
-      box(M.timber,.62,.43,.62,x,.08,rz-.8)
-      box(green,.62,.14,.62,x,.51,rz-.8)
-      box(green,.62,.53,.12,x,.54,rz-.5)
-      block(x,rz-.8,.32,.32)
+    box(M.plaster,5.65,.18,3.3,rx,2.78,rz)
+    box(green,5.55,.34,.10,rx,2.44,rz-1.66)
+    box(M.brass,5.6,.035,.14,rx,2.42,rz-1.68)
+    // Broad sales counter with a marble-look top; the display faces the accessible plaza.
+    box(green,4.40,.88,.92,rx,.075,rz-.30)
+    box(M.brass,4.48,.04,.98,rx,.94,rz-.30)
+    box(M.plaster,4.52,.07,1.01,rx,.98,rz-.30)
+    block(rx,rz-.30,2.26,.505)
+    // Inset limestone panels and a fine gold reveal make the counter legible in shade.
+    for(const x of [rx-1.35,rx,rx+1.35]){
+      box(M.brass,1.22,.54,.028,x,.23,rz-.78)
+      box(M.stone,1.16,.48,.035,x,.26,rz-.797)
     }
-    box(M.timber,2.4,1.65,.36,rx,.08,rz+2.25)
-    for(let i=0;i<4;i++) box(M.brass,2.3,.045,.4,rx,.4+i*.4,rz+2.22)
-    // People use the same lightweight posed, skinned city models.
-    for(const [model,x] of [['look_navy',rx-1],['look_skirtsuit',rx+1]] as const){
-      const advisor=posedHuman(model,{pose:'stand',height:1.73})
-      advisor.position.set(x,.086,rz+1.42);advisor.rotation.y=Math.PI;advisor.name='Realty sales adviser'
-      scene.add(advisor)
+    // Four architectural scale models: duplex, hillside mansion, crown penthouse, sky home.
+    for(const [i,x] of [rx-1.62,rx-.54,rx+.54,rx+1.62].entries()){
+      const z=rz-.31
+      box(M.stone,.92,.04,.62,x,1.05,z)
+      if(i<2){
+        box(M.plaster,.62,.19,.43,x,1.09,z)
+        box(M.glass,.50,.15,.055,x,1.12,z-.242)
+        box(M.timber,.69,.15,.36,x+.03,1.28,z+.05)
+        box(M.plaster,.74,.045,.40,x+.03,1.43,z+.05)
+        if(i===1)box(M.pool,.31,.018,.13,x,1.103,z-.24)
+      }else{
+        box(M.glass,.26,i===2?.32:.55,.27,x,1.09,z+.04)
+        box(M.plaster,.67,.05,.43,x,i===2?1.41:1.64,z)
+        box(M.glass,.54,.12,.32,x,i===2?1.46:1.69,z)
+        box(M.plaster,.63,.04,.40,x,i===2?1.58:1.81,z)
+      }
     }
-    const c=document.createElement('canvas'); c.width=1024;c.height=160
-    const g=c.getContext('2d')!;g.fillStyle='#123f32';g.fillRect(0,0,1024,160);g.fillStyle='#f0d7a2';g.textAlign='center';g.font='800 75px system-ui';g.fillText('GRIND REALTY',512,100)
+    // One attentive sales adviser behind the counter. No enclosed office or idle desk.
+    const advisor=posedHuman('look_navy',{pose:'stand',height:1.73})
+    advisor.position.set(rx,.079,rz+.64);advisor.rotation.y=Math.PI;advisor.name='Realty sales adviser';scene.add(advisor)
+    const c=document.createElement('canvas');c.width=1024;c.height=192
+    const g=c.getContext('2d')!;g.fillStyle='#123f32';g.fillRect(0,0,1024,192);g.fillStyle='#f0d7a2';g.textAlign='center';g.font='800 74px system-ui';g.fillText('GRIND REALTY',512,88);g.font='500 30px system-ui';g.fillText('PREMIUM HOMES  ·  FREE VIEWINGS',512,145)
     const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace
-    const sign=new THREE.Mesh(new THREE.PlaneGeometry(6.1,.65),new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide}))
-    sign.position.set(rx,3.13,rz-hz-.165);sign.rotation.y=Math.PI;scene.add(sign)
-    o.hotspots.push({id:'realty',x:rx,z:rz-hz-1.0,r:2.1,title:'Grind Realty',body:'Explore premium homes with our property advisers. Free viewings, whole-room looks and premium pieces.',action:'homes',enter:'Browse homes'})
+    const sign=new THREE.Mesh(new THREE.PlaneGeometry(5.1,.56),new THREE.MeshBasicMaterial({map:t}));sign.position.set(rx,2.59,rz-1.81);sign.rotation.y=Math.PI;scene.add(sign);sign.name='Open-air property stand sign'
+    const back=sign.clone();back.rotation.y=0;back.position.z=rz+1.77;scene.add(back)
+    const tags=document.createElement('canvas');tags.width=1024;tags.height=96;const tg=tags.getContext('2d')!;tg.fillStyle='#f8f4e8';tg.fillRect(0,0,1024,96);tg.fillStyle='#123f32';tg.font='bold 30px system-ui';tg.textAlign='center';for(const [i,label] of ['Sky house','Crown','Mansion','Duplex'].entries())tg.fillText(label,128+i*256,56)
+    const tm=new THREE.CanvasTexture(tags);tm.colorSpace=THREE.SRGBColorSpace;const tag=new THREE.Mesh(new THREE.PlaneGeometry(4.28,.15),new THREE.MeshBasicMaterial({map:tm}));tag.rotation.y=Math.PI;tag.position.set(rx,.91,rz-.82);scene.add(tag)
+    o.hotspots.push({id:'realty',x:rx,z:rz-1.72,r:1.85,title:'Grind Realty',body:'A property display stand for four premium homes. Browse the listings, arrange a free viewing, or discover whole-room looks and furnishings.',action:'homes',enter:'Browse homes'})
   } else {
     // Grind Realty: a glass desk on the estate plaza. Homes, looks and premium pieces (the Homes panel).
     box(M.dark, 2.2, 1.0, 0.7, 40, 0, -25.6)

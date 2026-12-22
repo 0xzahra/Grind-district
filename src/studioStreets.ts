@@ -63,30 +63,42 @@ export function studioPalms(scene: THREE.Object3D, spots: ReadonlyArray<readonly
   if (!spots.length) return
   const bark: THREE.BufferGeometry[] = []
   const vertices: number[] = [], colors: number[] = []
-  const leafTones = [0x20492a, 0x326138, 0x457943, 0x648a48].map(c => new THREE.Color(c))
+  const leafTones = [0x214524, 0x3b6940, 0x567e3b, 0x739a4e].map(c => new THREE.Color(c))
+  type P=readonly [number,number,number]
+  const tri=(a:P,b:P,c:P,tint:THREE.Color)=>{vertices.push(...a,...b,...c);for(let k=0;k<3;k++)colors.push(tint.r,tint.g,tint.b)}
   for (const [x, z, scale] of spots) {
-    const h = 5.05 * scale
+    const h = 5.45 * scale
     const phase = (x * 17 + z * 31) % 7
-    for (let i = 0; i < 12; i++) {
-      const t = i / 12, radius = (.17 - .061 * t) * scale
-      bark.push(new THREE.CylinderGeometry(radius * 1.06, radius, h / 12 + .012, 9).translate(x, h * (i + .5) / 12, z))
+    for (let i = 0; i < 18; i++) {
+      const t = i / 18, radius = (.185 - .070 * t) * scale
+      const drift=Math.sin(t*1.4)*.10*scale
+      bark.push(new THREE.CylinderGeometry(radius * 1.045, radius, h / 18 + .01, 10).translate(x+drift, h * (i + .5) / 18, z))
     }
-    for (let i = 0; i < 11; i++) {
+    // The rough crown hides the pinched trunk tip where new fronds emerge.
+    bark.push(new THREE.CylinderGeometry(.22*scale,.16*scale,.36*scale,10).translate(x+.10*scale,h-.12*scale,z))
+    for (let i = 0; i < 13; i++) {
       const angle = phase + i * 2.39996, dx = Math.cos(angle), dz = Math.sin(angle)
-      const length = (i < 7 ? 2.08 : 1.54) * scale
-      const spine = (t: number) => [x + dx * length * t, h + Math.sin(t * Math.PI * .82) * scale * (i < 7 ? .8 : 1.22) - t * t * scale * (i < 7 ? .91 : .24), z + dz * length * t] as const
-      for (let j = 0; j < 9; j++) {
-        const t = .16 + j * .083, a = spine(t), b = spine(t + .104)
-        const f = Math.sin(t * Math.PI) * .42 * scale
+      const length = (i < 8 ? 2.42 : 1.80) * scale
+      const spine = (t: number):P => [x+.10*scale + dx * length * t, h + Math.sin(t * Math.PI * .86) * scale * (i < 8 ? .76 : 1.4) - t * t * scale * (i < 8 ? 1.18 : .27), z + dz * length * t]
+      for (let j = 0; j < 13; j++) {
+        const t = .08 + j * .064, center=spine(t), ahead=spine(t+.031), back=spine(t+.065)
+        const f = Math.sin(t * Math.PI) * .58 * scale
+        const c=leafTones[(i+j)%leafTones.length]!,ridge=leafTones[(i+j+1)%leafTones.length]!
+        // Thin central rachis, then paired curved leaflets with a crease and pointed ends.
+        tri([center[0]-dz*.017,center[1],center[2]+dx*.017],[center[0]+dz*.017,center[1],center[2]-dx*.017],back,ridge)
         for (const side of [-1, 1]) {
-          vertices.push(...a, ...b, b[0] + dx * .15 - dz * side * f, b[1] - f * .82, b[2] + dz * .15 + dx * side * f)
-          const c = leafTones[(i + j + (side === 1 ? 1 : 0)) % leafTones.length]!
-          for (let k = 0; k < 3; k++) colors.push(c.r, c.g, c.b)
+          const mid:P=[ahead[0]+dx*.13-dz*side*f*.53,ahead[1]-f*.13,ahead[2]+dz*.13+dx*side*f*.53]
+          const tip:P=[back[0]+dx*.15-dz*side*f,back[1]-f*.94,back[2]+dz*.15+dx*side*f]
+          const edge:P=[back[0]-dx*.09-dz*side*f*.52,back[1]-f*.28,back[2]-dz*.09+dx*side*f*.52]
+          tri(center,mid,edge,c);tri(mid,tip,edge,ridge)
         }
       }
     }
   }
-  const trunks = new THREE.Mesh(mergeGeometries(bark.map(g => g.toNonIndexed()))!, new THREE.MeshStandardMaterial({ color: 0x9b805c, roughness: .94 }))
+  const barkMap=new THREE.TextureLoader().load('/tex/nature/bark.webp');barkMap.colorSpace=THREE.SRGBColorSpace;barkMap.anisotropy=4
+  const barkParts=bark.map(g=>g.index?g.toNonIndexed():g)
+  const trunks = new THREE.Mesh(mergeGeometries(barkParts)!, new THREE.MeshStandardMaterial({ color: 0xb39a76, map:barkMap, roughness: .94 }))
+  for(const geo of new Set([...bark,...barkParts]))geo.dispose()
   const fronds = new THREE.BufferGeometry()
   fronds.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3))
   fronds.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))

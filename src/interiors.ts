@@ -119,7 +119,7 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
     if(n===0){const o=ORIGIN[id];lamp.position.set(o.x,HALL.has(id)?4.6:2.9,o.z);hooks.busy(.3,o.x-SIZE[id].w/2+1.55,o.z+publicLiftZ(id),Math.PI/2);return}
     const key=id+':'+n
     let next=publicStoreys.get(key)
-    if(!next){next=buildStudioUpper(id,n,{go:(level)=>goPublicFloor(id,level),open:hooks.openPanel,sit:hooks.sit});publicStoreys.set(key,next);scene.add(next.group)}
+    if(!next){next=buildStudioUpper(id,n,{go:(level)=>goPublicFloor(id,level),open:(panel)=>{if(panel==='bank')hooks.bank?.('etf');else if(panel==='dine')hooks.dine?.();else hooks.openPanel(panel)},sit:hooks.sit});publicStoreys.set(key,next);scene.add(next.group)}
     publicActive=next;next.group.visible=true
     lamp.position.set(next.site.x,3.04,next.site.z)
     hooks.busy(.3,next.site.x-next.site.w/2+2,next.site.z,Math.PI/2)
@@ -272,6 +272,21 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
     const eastWall = box(T, H, d, wallMat, w / 2 + T / 2, 0)
     const westWall = box(T, H, d, wallMat, -w / 2 - T / 2, 0)
     const trim = std(0xc9a25e, 0.45, 0.8)
+    if(__STUDIO_TITLE__&&id!=='house'&&id!=='mosque'&&id!=='gym'){
+      // A tactile perimeter cornice and a narrow champagne edge unify all public rooms.
+      // Two shared draws, no additional dynamic lights, obstacles or changes to room routes.
+      const rail=std(id==='trading'||id==='campus'||id==='bank'?0x23493b:0x8c795c,.65,.13)
+      const bands=[{x:0,z:-d/2+.055,wx:w,wd:.10},{x:0,z:d/2-.055,wx:w,wd:.10},{x:-w/2+.055,z:0,wx:.10,wd:d},{x:w/2-.055,z:0,wx:.10,wd:d}]
+      const make=(name:string,material:THREE.Material,off:number,h:number,depth:number)=>{
+        const im=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),material,bands.length)
+        im.name=name;im.receiveShadow=true
+        const m=new THREE.Matrix4(),q=new THREE.Quaternion(),v=new THREE.Vector3(),s=new THREE.Vector3()
+        bands.forEach((a,i)=>{m.compose(v.set(a.x,H-off,a.z),q,s.set(a.wx===.10?depth:a.wx,h,a.wd===.10?depth:a.wd));im.setMatrixAt(i,m)})
+        im.instanceMatrix.needsUpdate=true;im.computeBoundingSphere();group.add(im)
+      }
+      make('Studio perimeter crown',rail,.175,.12,.10)
+      make('Studio champagne crown detail',trim,.247,.027,.115)
+    }
     for (const z of [-d / 2 + 0.03, d / 2 - 0.03]) box(w, 0.12, 0.04, trim, 0, z, 0, false)
     if (id !== 'house') for (let x = -w / 2 + 2; x < w / 2; x += 3) box(0.22, 0.25, d, std(__STUDIO_TITLE__ && (id === 'trading' || id === 'campus' || id === 'hospital' || id === 'mempool') ? 0xd5c4a5 : 0x5a4636, 0.8), x, 0, H - 0.25, false)
     // A ceiling over the beams (owner's video, 3 Dec: the sky showed through the Campus hall). It faces down only,
@@ -1177,7 +1192,7 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
       if (scene.fog instanceof THREE.FogExp2) scene.fog.density = 0
       else if (scene.fog) { savedFog = scene.fog; scene.fog = null }
       savedEnv = scene.environmentIntensity
-      const work = id === 'trading' || id === 'mempool' || id === 'hospital' ? TRADING_LIGHT : __STUDIO_TITLE__ && (id === 'campus' || id === 'mcgrind' || id === 'boutique') ? STUDIO_DAY_ROOM : null
+      const work = id === 'trading' || id === 'mempool' || id === 'hospital' ? TRADING_LIGHT : __STUDIO_TITLE__ && (id === 'campus' || id === 'mcgrind' || id === 'boutique' || id === 'bank' || id === 'barakah') ? STUDIO_DAY_ROOM : null
       scene.environmentIntensity = work?.env ?? Math.min(savedEnv, 0.18)
       // Keep aisles, desks and the exit readable while leaving monitor art and dark finishes intact.
       // Reuse the two lights already on the scene; no extra shadows, passes or geometry on mobile.

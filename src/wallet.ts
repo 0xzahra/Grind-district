@@ -3,6 +3,7 @@ import { COINS, money, formatQty } from './logic.ts'
 import { TOPUP, TRANSFER_FEE_BPS, topupReady } from './economy'
 import { track, flushTracking } from './track'
 import { gameWalletChip } from './privyWallet.ts'
+import { studioRealWalletCard, renderStudioBuyBalance } from './studioWalletPacks.ts'
 import './studioFallbackWallet.css'
 // Optional real wallet on Base (8453). Injected EIP-1193 only; the city never holds keys.
 // WalletConnect is not wired (needs a project ID). Lazy-loaded from Settings.
@@ -90,7 +91,7 @@ export function openWallet(): void {
   const practice = rows.reduce((a, r) => a + r[3], 0)
   const usd = (n: number) => money(n)
   const hero = el('div', '', 'wx-hero')
-  hero.append(el('small', 'Total balance (in-game)'), el('b', usd(split.total + practice)), el('span', `Cash ${usd(split.total)} · Practice assets ${usd(practice)}`), ...gameWalletChip())
+  hero.append(el('small', 'Total balance (in-game)'), el('b', usd(split.total + practice)), el('span', `Cash ${usd(split.total)} · Practice assets ${usd(practice)}`), ...(__STUDIO_TITLE__ ? [] : gameWalletChip()))
   const tabs = el('div', '', 'wx-tabs')
   const pane = el('div', '', 'wx-pane')
   const asset = (sym: string, name: string, right: string, sub: string, tag?: string) => {
@@ -119,18 +120,23 @@ export function openWallet(): void {
     if (!acts.length) pane.append(el('p', 'No activity yet.', 'muted'))
     for (const a of acts) pane.append(asset(a.kind.slice(0, 1).toUpperCase() + a.kind.slice(1), a.label, new Date(a.at).toLocaleDateString(), new Date(a.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })))
   }
-  const showReceive = () => { pane.replaceChildren(receiveBox(), el('p', 'Top up with USDC', 'wx-sub'), deposit) }
+  const showBuy = () => { pane.replaceChildren(); renderStudioBuyBalance(pane) }
+  const showReceive = () => {
+    if (__STUDIO_TITLE__) pane.replaceChildren(receiveBox(), studioRealWalletCard({ signedIn: sv.signedUp, onBuy: showBuy }))
+    else pane.replaceChildren(receiveBox(), el('p', 'Top up with USDC', 'wx-sub'), deposit)
+  }
   // Player-to-player in-game cash (src/cash.ts): send to a @username, request, and the history and requests.
   const showSend = () => { pane.replaceChildren(cashForm('send'), cashActivity()) }
   const showRequest = () => { pane.replaceChildren(cashForm('request'), cashActivity()) }
   const tab = (label: string, f: () => void) => { const b = el('button', label, 'ghost'); b.onclick = () => { tabs.querySelectorAll('button').forEach((x) => x.removeAttribute('aria-pressed')); b.setAttribute('aria-pressed', 'true'); f() }; return b }
   const tA = tab('Assets', showAssets)
   tabs.append(tA, tab('Send', showSend), tab('Request', showRequest), tab('Receive', showReceive), tab('Activity', showActivity))
+  if (__STUDIO_TITLE__) tabs.append(tab('Buy balance', showBuy))
   void syncCash()
   econ.append(hero, tabs, pane, el('p', `Upgrades spend earned cash first. Player transfers carry a ${TRANSFER_FEE_BPS / 100}% fee to the city treasury.`, 'muted'))
   const deposit = el('div', '', 'wallet-deposit')
   deposit.append(el('p', 'Checking top-ups…', 'muted'))
-  void (async () => {
+  if (!__STUDIO_TITLE__) void (async () => {
     // Never block the panel: the Privy SDK is only loaded for a signed-in player, and every await has a timeout.
     const within = <T,>(p: Promise<T>, ms: number, fallback: T) => Promise.race([p, new Promise<T>((r) => setTimeout(() => r(fallback), ms))])
     await new Promise((r) => setTimeout(r, 0))

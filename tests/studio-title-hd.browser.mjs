@@ -10,7 +10,7 @@ try{
  await cx.addInitScript(()=>{window.webgl=0;const old=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,...a){if(String(t).startsWith('webgl'))window.webgl++;return old.call(this,t,...a)}})
  const p=await cx.newPage(),errors=[],pics=[];p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(r.url().includes('/screens/studio/hd/'))pics.push(new URL(r.url()).pathname)})
  assert.equal((await p.goto(base+'/')).status(),200);await p.locator('#entry.en-studio').waitFor()
- const poster=p.locator('#menu-poster');assert.match(await poster.evaluate(e=>getComputedStyle(e).backgroundImage),new RegExp('campus-entrance-'+suf+'\\.webp'))
+ const poster=p.locator('#menu-poster');assert.match(await poster.evaluate(e=>getComputedStyle(e).backgroundImage),new RegExp('campus-entrance-premium-'+suf+'\\.webp'))
  await p.waitForFunction(()=>Array.from(document.querySelectorAll('#menu-poster img.is-current')).some(e=>e.naturalWidth>0),undefined,{timeout:30000})
  const seen=await p.evaluate(()=>{const e=Array.from(document.querySelectorAll('#menu-poster img.is-current')).at(-1);return {src:e.getAttribute('src'),width:e.naturalWidth,height:e.naturalHeight}})
  assert.match(seen.src,new RegExp('-'+suf+'\\.webp$'))
@@ -19,7 +19,7 @@ try{
  assert.ok(pics.some(x=>x.includes('campus-interior-'+suf+'.webp')))
  assert.equal(await p.evaluate(()=>window.webgl),0);assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),w);assert.deepEqual(errors,[])
  assert.equal(new Set(pics.filter(x=>x.endsWith('-'+(suf==='p'?'l':'p')+'.webp'))).size,0)
- // screenshot deferred as requested
+ if(process.env.CAPTURE_TITLE){const still=await b.newContext({viewport:{width:w,height:h},isMobile:w===390,hasTouch:w===390,serviceWorkers:'block',reducedMotion:'reduce'});await still.route('**/*',r=>{const u=new URL(r.request().url());return u.origin===base&&r.request().method()==='GET'&&!u.pathname.startsWith('/api/')?r.continue():r.abort()});const shot=await still.newPage();await shot.goto(base+'/');await shot.locator('#entry.en-studio').waitFor();await shot.evaluate(async(suffix)=>{const img=new Image();img.src='/screens/studio/hd/campus-entrance-premium-'+suffix+'.webp';await img.decode()},suf);await shot.screenshot({path:`../studio-shots/title-${w}.png`});await still.close()}
  console.log(w,'PASS native orientation, sequential slideshow, no startup WebGL or opposite orientation downloads',pics)
  await cx.close()
  }

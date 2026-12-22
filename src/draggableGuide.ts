@@ -67,6 +67,10 @@ export function draggableGuide(dock:HTMLElement,button:HTMLButtonElement,key:str
    if(!dock.isConnected||userPlaced||drag)return
    const vv=window.visualViewport,w=vv?.width??innerWidth,h=vv?.height??innerHeight
    try{const p=JSON.parse(localStorage.getItem(key)??'null');if(Number.isFinite(p?.x)&&Number.isFinite(p?.y)){move(p.x*w,p.y*h);return}}catch{/* invalid position */}
+   // A tall portrait has native controls at the bottom. Leave its
+   // unplaced lesson guide in the natural flow below the transport; a
+   // user-saved drag position is restored above and remains movable.
+   if(key==='gd.lessonGuide.position.v1'&&dock.closest('.studio')?.querySelector('.st-portrait-film'))return
    const card=dock.closest('.sheet-card')?.getBoundingClientRect(),right=Math.min(w,card?.right??w),bottom=Math.min(h,card?.bottom??h)
    move(right-size-18,bottom-size-66)
  }

@@ -92,6 +92,8 @@ async function runConfirm(db: SupabaseClient, hash: `0x${string}`, from: string,
 }
 
 export default async function handler(req: Req, res: Res) {
+  // Independent Base Sepolia-only staging checkout; cannot access the live mint path.
+  if (String(req.body?.op ?? '').startsWith('studio-pack-')) return (await import('../tools/game-credit-staging/route.js')).studioPackTestRoute(req, res)
   const url = process.env.SUPABASE_URL
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY
   if (!testHooks.db && (!url || !key)) return res.status(503).json({ error: 'top-ups are not configured' })

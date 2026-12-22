@@ -2,6 +2,7 @@
 // train that runs all day, stopping at six stations. Board at a station entrance in the street (a $2 fare), ride above the city
 // with the camera following, and the gold button gets you off at the next stop. Loaded after the city opens.
 import * as THREE from 'three'
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
 import { STATIONS, CTRL, AWAY, type StationId } from './metroRoute.ts'
@@ -197,8 +198,8 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
   }
 
   // The train: three cars, white with a green band and a dark window strip, rounded noses at both ends.
-  const white = new THREE.MeshStandardMaterial({ color: 0xf3f3ef, roughness: 0.3, metalness: 0.15 })
-  const band = new THREE.MeshStandardMaterial({ color: 0x1fb85a, roughness: 0.4 })
+  const white = new THREE.MeshStandardMaterial({ color: __STUDIO_TITLE__?0xece4d2:0xf3f3ef, roughness: __STUDIO_TITLE__?.22:.3, metalness: __STUDIO_TITLE__?.27:.15 })
+  const band = new THREE.MeshStandardMaterial({ color: __STUDIO_TITLE__?0x174e40:0x1fb85a, roughness: __STUDIO_TITLE__?.29:.4, metalness:__STUDIO_TITLE__?.2:0 })
   const win = new THREE.MeshStandardMaterial({ color: 0x0f1820, roughness: 0.08, metalness: 0.5, emissive: 0x2a3a48, emissiveIntensity: 0.25 })
   const cars: THREE.Group[] = []
   // The legacy exterior is three solid boxes. Its horizontal faces are visible from
@@ -210,8 +211,8 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
   let doorFraction=-1
   for (let k = 0; k < CARS; k++) {
     const c = new THREE.Group()
-    const body = new THREE.Mesh(new THREE.BoxGeometry(2.7, 2.6, CAR - 0.6), white); body.position.y = 1.55; c.add(body)
-    const w = new THREE.Mesh(new THREE.BoxGeometry(2.74, 0.85, CAR - 1.4), win); w.position.y = 1.95; c.add(w)
+    const body = new THREE.Mesh((__STUDIO_TITLE__?new RoundedBoxGeometry(2.7,2.6,CAR-.6,2,.16):new THREE.BoxGeometry(2.7, 2.6, CAR - 0.6)), white); body.position.y = 1.55; c.add(body)
+    const w = new THREE.Mesh((__STUDIO_TITLE__?new RoundedBoxGeometry(2.74,.85,CAR-1.4,2,.06):new THREE.BoxGeometry(2.74, 0.85, CAR - 1.4)), win); w.position.y = 1.95; c.add(w)
     const b = new THREE.Mesh(new THREE.BoxGeometry(2.74, 0.22, CAR - 0.7), band); b.position.y = 1.2; c.add(b)
     const skirt = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.5, CAR - 0.8), new THREE.MeshStandardMaterial({ color: 0x3a3d42, roughness: 0.6 })); skirt.position.y = 0.25; c.add(skirt)
     if (k === 1) { body.name="metro-middle-exterior-body";w.name="metro-middle-exterior-window-strip";b.name="metro-middle-exterior-band";middleSkin.push(body,w,b) }
@@ -238,7 +239,7 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
   const inner = new THREE.Group(); inner.visible = false; cars[1]!.add(inner)
   {
     const FL = 0.56, CE = 2.8, HW = 1.28, HL = (CAR - 1.2) / 2
-    const bag: Record<'wall' | 'floor' | 'seat' | 'metal' | 'light', THREE.BufferGeometry[]> = { wall: [], floor: [], seat: [], metal: [], light: [] }
+    const bag: Record<'wall' | 'floor' | 'seat' | 'metal' | 'light' | 'trim', THREE.BufferGeometry[]> = { wall: [], floor: [], seat: [], metal: [], light: [], trim: [] }
     const bx = (k: keyof typeof bag, w: number, h: number, d: number, x: number, y: number, z: number) => bag[k].push(new THREE.BoxGeometry(w, h, d).translate(x, y, z))
     bx('floor', HW * 2, 0.04, HL * 2, 0, FL - 0.02, 0)
     bx('wall', HW * 2, 0.04, HL * 2, 0, CE + 0.02, 0)
@@ -248,8 +249,20 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
       for (let z = -HL; z <= HL + 0.01; z += 1.5) bx('metal', 0.08, 0.86, 0.1, sx * (HW - 0.02), 1.95, z) // window pillars
       bx('metal', 0.08, 0.05, HL * 2, sx * (HW - 0.03), 1.53, 0) // sill
       for (const [z0, z1] of [[-HL + 0.3, -0.9], [0.9, HL - 0.3]] as const) {
-        bx('seat', 0.5, 0.12, z1 - z0, sx * (HW - 0.3), FL + 0.42, (z0 + z1) / 2) // cushion
-        bx('seat', 0.1, 0.5, z1 - z0, sx * (HW - 0.07), FL + 0.72, (z0 + z1) / 2) // back
+        if(__STUDIO_TITLE__) {
+          // Rounded, individually upholstered seats. Merge with the existing seat batch, not one draw per chair.
+          const n=Math.max(1,Math.round((z1-z0)/.54)), sw=(z1-z0)/n
+          for(let j=0;j<n;j++){
+            const z=z0+(j+.5)*sw, x=sx*(HW-.30)
+            bag.seat.push(new RoundedBoxGeometry(.53,.125,sw-.018,2,.045).translate(x,FL+.426,z))
+            bag.seat.push(new RoundedBoxGeometry(.125,.54,sw-.018,2,.052).rotateZ(sx*.11).translate(sx*(HW-.09),FL+.74,z))
+            bx('trim',.024,.014,sw-.060,sx*(HW-.55),FL+.445,z)
+            if(j===0||j===n-1)bx('trim',.45,.029,.024,x,FL+.65,z+(j===0?-1:1)*(sw*.43))
+          }
+        } else {
+          bx('seat', 0.5, 0.12, z1 - z0, sx * (HW - 0.3), FL + 0.42, (z0 + z1) / 2) // cushion
+          bx('seat', 0.1, 0.5, z1 - z0, sx * (HW - 0.07), FL + 0.72, (z0 + z1) / 2) // back
+        }
         bx('metal', 0.42, 0.4, z1 - z0, sx * (HW - 0.3), FL + 0.18, (z0 + z1) / 2) // base
       }
       if(__STUDIO_TITLE__){
@@ -259,28 +272,38 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
           if(Math.abs(z)>1.1)bx('metal',.42,.012,.014,sx*(HW-.3),FL+.486,z)
         }
         bx('light',.025,.015,HL*2-.3,sx*.7,FL+.02,0)
+        // Brass jambs, dark wainscot and slim integrated ceiling lighting give the coach a consistent design.
+        bx('trim',.024,.038,HL*2-.06,sx*(HW-.065),1.49,0)
+        bx('trim',.032,.031,HL*2-.06,sx*(HW-.065),2.39,0)
+        bx('trim',.022,.035,HL*2-.06,sx*.49,CE-.045,0)
+        for(const z of [-.91,.91])bx('trim',.029,1.66,.033,sx*(HW-.049),FL+.83,z)
       }
       bx('metal', 0.04, 0.04, HL * 2, sx * 0.62, CE - 0.25, 0) // grab rail
       bx('light', 0.22, 0.03, HL * 2 - 0.6, sx * 0.55, CE - 0.01, 0) // light strip
       for (const z of [-2.6, 0, 2.6]) bag.metal.push(new THREE.CylinderGeometry(0.025, 0.025, CE - FL, 8).translate(sx * 0.52, (FL + CE) / 2, z))
     }
     const mats = {
-      wall: new THREE.MeshStandardMaterial({ color: 0xeef1f2, roughness: 0.55, emissive: 0x8a9298, emissiveIntensity: 0.35 }),
-      floor: new THREE.MeshStandardMaterial({ color: 0x4a5058, roughness: 0.8, emissive: 0x1a1d21, emissiveIntensity: 0.4 }),
-      seat: new THREE.MeshStandardMaterial({ color: 0x1f9a58, roughness: 0.75, emissive: 0x0b3a20, emissiveIntensity: 0.45 }),
+      wall: new THREE.MeshStandardMaterial({ color: __STUDIO_TITLE__?0xf5ebd9:0xeef1f2, roughness: 0.55, emissive: __STUDIO_TITLE__?0x82725e:0x8a9298, emissiveIntensity: 0.35 }),
+      floor: new THREE.MeshStandardMaterial({ color: __STUDIO_TITLE__?0x545b55:0x4a5058, roughness: 0.8, emissive: 0x1a1d21, emissiveIntensity: 0.4 }),
+      seat: new THREE.MeshStandardMaterial({ color: __STUDIO_TITLE__?0x236047:0x1f9a58, roughness: 0.75, emissive: 0x0b3a20, emissiveIntensity: 0.45 }),
       metal: new THREE.MeshStandardMaterial({ color: 0xc9ced4, roughness: 0.3, metalness: 0.7, emissive: 0x3a3f45, emissiveIntensity: 0.4 }),
       light: new THREE.MeshBasicMaterial({ color: 0xfff8e6 }),
+      trim: new THREE.MeshStandardMaterial({color:0xc8ab75,roughness:.34,metalness:.64,emissive:0x493620,emissiveIntensity:.2}),
     }
     for (const k of Object.keys(bag) as Array<keyof typeof bag>) {
-      const mesh = new THREE.Mesh(mergeGeometries(bag[k]), mats[k]); for (const g of bag[k]) g.dispose()
+      if(!bag[k].length)continue
+      // RoundedBoxGeometry is non-indexed; normalize only the mixed Studio seat batch.
+      const parts=__STUDIO_TITLE__&&k==='seat'?bag[k].map(g=>g.index?g.toNonIndexed():g):bag[k]
+      const mesh = new THREE.Mesh(mergeGeometries(parts), mats[k]); for (const g of new Set([...bag[k],...parts])) g.dispose()
       mesh.userData.ghost = true; mesh.raycast = () => undefined; inner.add(mesh)
     }
     // End walls: the door to the next car and the line map.
     const endTex = (() => {
       const c = document.createElement('canvas'); c.width = 512; c.height = 448
       const g = c.getContext('2d')!
-      g.fillStyle = '#eef1f2'; g.fillRect(0, 0, 512, 448)
-      g.fillStyle = '#2b3138'; g.fillRect(176, 40, 160, 408) // the door
+      g.fillStyle = __STUDIO_TITLE__?'#f5ebd9':'#eef1f2'; g.fillRect(0, 0, 512, 448)
+      g.fillStyle = __STUDIO_TITLE__?'#174e40':'#2b3138'; g.fillRect(176, 40, 160, 408) // the door
+      if(__STUDIO_TITLE__){g.strokeStyle='#c8ab75';g.lineWidth=6;g.strokeRect(176,40,160,408);g.fillStyle='#d4c0a0';g.fillRect(186,246,140,8)}
       g.fillStyle = '#8fb6c8'; g.fillRect(196, 70, 120, 150) // its window
       g.fillStyle = '#0f1a14'; g.fillRect(12, 40, 150, 160); g.fillRect(350, 40, 150, 160)
       g.fillStyle = '#2bd46b'; g.font = '900 30px "Inter Variable", Inter, system-ui, sans-serif'; g.textAlign = 'center'

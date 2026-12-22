@@ -12,23 +12,37 @@ The welcome image is the same Campus cast photo shown in the game. [See the curr
 
 ### Studio Preview (test branch)
 
+[Game Design Document](docs/GDD.md) · [Studio Campus media notes](docs/studio-campus-media.md)
+
 [Open the Studio test site](https://grind-district-git-studio-redesign-zahra-projects.vercel.app/) · [Studio demo](https://grind-district-git-studio-redesign-zahra-projects.vercel.app/demo) · [Studio guide](https://grind-district-git-studio-redesign-zahra-projects.vercel.app/how-it-works)
 
 **Enter the City** takes you to the 3D world through a short, skippable Campus fly-in. **Try First Lesson** opens *What the internet is* as a guest after the age choice; no sign-in or wallet. **More → Watch city intro** replays the arrival. The phone joystick starts at the lower right; drag its handle to move it. Tap a resident to talk, or open **Campus**, **Playground** or **Profile** from the bottom dock.
 
 **McGrind** is one glass-fronted restaurant with dine-in seating and a walk-up pickup window. The counter boards and pickup menu use matching food illustrations. **Carbon Desk** has three expandable climate projects. **Seasons & climate** is available there or under **Settings → Appearance**, with seasonal views and El Niño / La Niña.
 
-**Studio city and transport.** Visit the limestone-and-emerald civic entrances, ride the rebuilt carousel or Ferris wheel, or watch animals graze and rest in their habitats. Use the camera control in a car to switch between the driver’s seat and chase view. Metro doors open on the platform side at stops. Limestone planters and slatted benches line the boulevard and plaza. Player feet, turning and resident conversation now respond more naturally to movement.
+**Studio city and transport.** Visit the limestone-and-emerald civic entrances, ride the rebuilt carousel or Ferris wheel, or watch animals graze and rest in their habitats. Use the camera control in a car to switch between the driver’s seat and chase view. Metro doors open on the platform side at stops. Limestone planters and slatted benches line the boulevard and plaza. Grind Realty is an open-air property display stand with scale models, not an office. The Meme history library has 22 curated entries across five themes, with chain filtering and verified reference addresses; the new histories are educational, not additional trading instruments. The walkable upper floors cover Campus, Conference, Trade, Hospital, Mempool, Grind Bank and Supper Club. Player feet, turning and resident conversation now respond more naturally to movement. The preview refines glazing and champagne edging, palm foliage, car finishes and wheels, and the Metro interior with padded emerald seating.
+
+[Campus exterior (3D engine capture)](public/screens/studio/premium-campus-exterior.webp) · [Metro cabin (3D engine capture)](public/screens/studio/premium-metro-cabin.webp) · [Upper hospital floor (3D engine capture)](public/screens/studio/premium-hospital-upper.webp) · [Bank research floor](public/screens/studio/premium-bank-upper.webp) · [Supper Club lounge](public/screens/studio/premium-supper-upper.webp) · [City traffic fleet](public/screens/studio/premium-traffic-fleet.webp) · [Open-air property stand](public/screens/studio/premium-realty-stand.webp).
 
 | Studio opening · phone | Studio opening · desktop | McGrind pickup | Carbon Desk |
 | --- | --- | --- | --- |
-| [390×844](public/screens/studio/opening-phone.webp) | [1280×800](public/screens/studio/opening-desktop.webp) | [Order menu](public/screens/studio/mcgrind-pickup.webp) · [counter board](public/screens/studio/mcgrind-counter.webp) | [Climate projects](public/screens/studio/carbon-desk.webp) |
+| [390×844](public/screens/studio/premium-opening-phone.webp) | [1280×800](public/screens/studio/premium-opening-desktop.webp) | [Order menu](public/screens/studio/mcgrind-pickup.webp) · [counter board](public/screens/studio/mcgrind-counter.webp) | [Climate projects](public/screens/studio/carbon-desk.webp) |
 
-**Campus films and narration.** The Studio English narration inventory covers all 844 Watch beats and 284 quiz explanations; the interactive Watch player uses presenter-led illustrations.  The first lessons and selected later units use Zahra’s in-game look in 32 Studio films. The original narration, captions and checks remain; **Film options** still offers the original full demonstrations.
+[Playable city · phone](public/screens/studio/premium-walk-phone.webp) · [Playable city · desktop](public/screens/studio/premium-walk-desktop.webp)
+
+![Actual Studio city, Bank upper floor, cars and Metro](public/screens/studio/premium-document-world.jpg)
+
+![Actual Studio mobile opening, HD mentor frame and simulated wallet pack checkout](public/screens/studio/premium-document-learning.jpg)
+
+**Dedicated AI-agent avatars.** The preview has three original humanoid robot skins for registered or linked AI agents: [Haven](public/screens/studio/agent-skins/haven.png) (ivory soft-shell), [Forge](public/screens/studio/agent-skins/forge.png) (titanium and champagne), and [Stride](public/screens/studio/agent-skins/stride.png) (emerald armour). They are distinctly labelled as agents; ordinary human player avatars are unchanged. Unit 4 remains an instructional example instead of roaming the streets.
+
+**Campus films and narration.** The Studio English narration inventory covers all 844 Watch beats and 284 quiz explanations; the interactive Watch player uses presenter-led illustrations.  The first lessons and selected later units use Zahra’s in-game look in 32 Studio films. The original narration, captions and checks remain. All 32 standalone English Studio films have native 1080×1920 HD editions at 24 fps; **Film options** switches between HD and Data Saver; the original full demonstrations remain selectable.
+
+**Wallet and game-credit packs (preview checkout).** The player’s authenticated Privy Base wallet is distinct from the city’s non-withdrawable play balance. Verify the wallet to copy its receive address or check its public USDC/ETH balances. A separate Buy game balance test flow offers packs from $5 USDC for 10,000 in-game dollars, displays the included 2% fee, and simulates confirmation without sending crypto, minting GRIND, or changing saved balances. An isolated Base Sepolia order, receipt and test-item debit flow has been implemented and tested with local and rolled-back preview-database fixtures. Actual on-chain testnet checkout is disabled without dedicated test credentials, and real-money fulfillment is not activated. [Wallet and payment safety notes](docs/studio-wallet-packs.md). [Test checkout on a phone](public/screens/studio/premium-wallet-test-390.webp) · [desktop](public/screens/studio/premium-wallet-test-1280.webp).
 
 **Studio December 22 visual refresh.** The opening slideshow uses native portrait and landscape photographs captured from the actual 3D city, with a centered Campus entrance sign, blue daylight, beach water, relaxed Metro passengers, one McGrind scene, and Chain and Meme Gallery scenes. The original assets remain available. The mobile and desktop learning workspaces, compact city utility panels, player property profile, new Zahra notification art, and rotating Learn/Playground suggestions are test-branch features. No change to wallet withdrawal rules or player progress.
 
-[Campus film · phone](public/screens/studio/replay-lesson-phone.webp) · [Campus film · desktop](public/screens/studio/replay-lesson-desktop.webp) · [Driver seat](public/screens/studio/driver-seat.webp) · [Park rides](public/screens/studio/park-rides.webp) · [Zoo habitats](public/screens/studio/park-zoo.webp) · [Social preview](public/og-studio-city-v1.jpg)
+[Native HD mentor film still](public/screens/studio/premium-mentor-frame.webp) · [Native HD money lesson still](public/screens/studio/premium-money-frame.webp) · [Campus film · phone](public/screens/studio/replay-lesson-phone.webp) · [Campus film · desktop](public/screens/studio/replay-lesson-desktop.webp) · [Driver seat](public/screens/studio/driver-seat.webp) · [Park rides](public/screens/studio/park-rides.webp) · [Zoo habitats](public/screens/studio/park-zoo.webp) · [Social preview](public/og-studio-city-premium.jpg)
 
 [Practice Marketplace](public/screens/studio/replay-creator-desktop.webp) · [Sample CV](public/screens/studio/replay-cv-phone.webp) · [Completed-section prompt](public/screens/studio/replay-proof-phone.webp)
 
@@ -39,7 +53,7 @@ Studio screenshots show the test build; replay examples use sample guest progres
 | Start here | What you do in the game |
 | --- | --- |
 | **3D city** | Walk the plaza and streets, visit Campus, McGrind, the Trading floor, the Chain Atlas, the Builders Hub and more. |
-| **Campus** | Start with *What the internet is* and answer a few decisions. The six worlds contain 49 lessons. The new visual openings are for eligible English lessons; selected lessons also have full captioned Zahra clips. |
+| **Campus** | Start with *What the internet is* and answer a few decisions. The six worlds contain 58 lessons. The new visual openings are for eligible English lessons; selected lessons also have full captioned Zahra clips. |
 | **Zahra Mentor** | A round Zahra Mentor bubble sits beside the joystick and can be dragged anywhere on screen. Tap it to hear a short tip, and many lessons link straight to a matching Playground lab. |
 | **Playground** | Open **Menu, then Playground**. Every lab carries the `Practice only · Play money` badge. Nothing is signed, sent or traded for real. |
 | **Playground, Chart Lab** | Read candles and volume, tap a candle to see what it is called, spot chart patterns, step through bar replay, and keep paper positions. Market data is a reference; practice orders never go to an exchange. |
@@ -102,7 +116,7 @@ npm run build
 npm run dev
 ```
 
-49 lessons · 6 worlds · 14 UI languages plus Igbo and Nigerian Fulfulde in beta. This is not a count of translated lessons or fully narrated courses.
+58 lessons · 6 worlds · 14 UI languages plus Igbo and Nigerian Fulfulde in beta. This is not a count of translated lessons or fully narrated courses.
 
 **History** · [November entries, changelogs and retired networks](docs/archive/README.md)
 

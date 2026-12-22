@@ -93,7 +93,22 @@ const MORE_TOKENS: readonly MemeHistory[] = [
   {"id":"neiro","symbol":"NEIRO","name":"First Neiro on Ethereum","color":"#ffd89d","hook":"The Shiba Inu after Kabosu","cultureDate":"2024 · A new dog in the Doge story","culture":"Atsuko Sato, who cared for Kabosu, adopted another Shiba Inu named Neiro. The announcement led to several different tokens using the new dog’s name.","tokenDate":"2024 · Ethereum launch","network":"Ethereum · ERC-20 token","token":"This story covers First Neiro on Ethereum and the specific contract below, not other Ethereum or Solana tokens called NEIRO.","practical":"The real dog connects the stories; it does not connect the contracts.","sources":[{"label":"Neiro · Story and token","url":"https://www.neiroeth.io/token"},{"label":"Etherscan · This NEIRO contract","url":"https://etherscan.io/token/0x812Ba41e071C7b7fA4EBcFB62dF5F45f6fA853Ee"}]},
 ]
 
-export const memeHistories: readonly MemeHistory[] = [...STORIES, ...EXTRA_TOKENS, ...MORE_TOKENS]
+const WORLD_TOKENS: readonly MemeHistory[] = [
+  { id:'dogs',symbol:'DOGS',name:'Dogs',color:'#b8c6d0',hook:'A Telegram mascot becomes a token',cultureDate:'2024 · Telegram community',culture:'The DOGS community adopted Spotty, an illustrated dog associated with Pavel Durov, as a symbol of its Telegram-based community.',tokenDate:'2024 · Community launch',network:'TON · Jetton',token:'DOGS is a fungible jetton on TON. Its master contract identifies the token; individual users hold balances through jetton wallets.',practical:'Check the jetton master address. Unsolicited reward messages and collectible vouchers can imitate a real token.',sources:[{label:'DOGS · Official community',url:'https://t.me/s/dogs_community/2'},{label:'Tonviewer · Jetton master record',url:'https://tonviewer.com/EQCvxJy4eG8hyHBFsZ7eePxrRsUQSFE_jpptRAYBmcG_DOGS'},{label:'TON · Jetton standard',url:'https://docs.ton.org/contracts/standard/tokens/jettons/overview'}]},
+  { id:'ponke',symbol:'PONKE',name:'Ponke',color:'#dda67e',hook:'A monkey character crosses chains',cultureDate:'2020s · Reaction GIFs',culture:'The Ponke monkey appears in short animations, reaction GIFs and community artwork. The character is a recurring social-media joke, not a claim about investment performance.',tokenDate:'2023 · Original Solana token',network:'Solana · SPL token; Base',token:'The official project links its original Solana mint and a later Base token. Both are separate on-chain records with their own addresses.',practical:'When a meme expands to another chain, confirm the new contract through the project and chain explorer rather than matching its ticker.',sources:[{label:'Ponke · Official token and culture',url:'https://www.ponke.xyz/'},{label:'Solscan · Original mint',url:'https://solscan.io/token/5z3EqYQo9HiCEs3R84RCDMu2n7anpDMxRhdK8PSWmrRC'}]},
+  { id:'coq',symbol:'COQ',name:'Coq Inu',color:'#f5d58c',hook:'Avalanche community humour',cultureDate:'2023 · Chicken mascot',culture:'Coq Inu uses a cartoon rooster and community jokes rooted in Avalanche culture.',tokenDate:'December 2023 · Launch',network:'Avalanche C-Chain · ERC-20 token',token:'COQ is an ERC-20 token on Avalanche C-Chain. The project explicitly describes it as a meme coin without intrinsic value.',practical:'A humorous brand and a large supply do not establish a token’s usefulness, safety or fair valuation.',sources:[{label:'Coq Inu · Published token contract',url:'https://www.coqinu.com/'},{label:'Snowtrace · C-Chain token record',url:'https://snowtrace.io/token/0x420FcA0121DC28039145009570975747295f2329'}]},
+]
+
+export const memeHistories: readonly MemeHistory[] = [...STORIES, ...EXTRA_TOKENS, ...MORE_TOKENS, ...WORLD_TOKENS]
+export const memeCategories = [
+  {id:'dogs', label:'Dogs', ids:['doge','shib','wif','bonk','floki','neiro','dogs']},
+  {id:'cats', label:'Cats', ids:['popcat','mog','mew']},
+  {id:'frogs', label:'Frogs & toads', ids:['pepe','turbo','brett','fwog','bome']},
+  {id:'animals', label:'Other animals', ids:['pengu','snek','ponke','coq']},
+  {id:'culture', label:'Internet & community', ids:['giga','degen','memeland']},
+] as const
+export const memeCategoryFor = (id:string) => memeCategories.find(c=>(c.ids as readonly string[]).includes(id))?.id ?? ''
+
 export const memeHistoryFor = (id: string): MemeHistory | undefined => memeHistories.find((story) => story.id === id)
 
 export function memeHistoryCaption(story: MemeHistory): string {

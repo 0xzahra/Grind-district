@@ -1,0 +1,55 @@
+/* Distinct real-wallet and game-credit surfaces. All new actions are preview-only. */
+html body .swp-card {
+  box-sizing:border-box;margin:10px 0;padding:14px!important;border:1px solid #c9a96a!important;border-radius:18px!important;
+  background:#f8f4e8!important;color:#0d3025!important;box-shadow:0 2px 0 #ad9b7240!important;
+  overflow-wrap:anywhere;min-width:0;max-width:100%;text-align:start!important
+}
+html[data-ui=dark] body .swp-card {
+  background:#102f25!important;color:#f8f4e8!important;border-color:#c9a96a!important
+}
+html body .swp-card :is(p,small,strong,code,dt,dd,h3,span,div){color:inherit!important;text-shadow:none!important;-webkit-text-fill-color:currentColor!important}
+.swp-card-head{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:7px}
+.swp-title{font:800 18px/1.25 system-ui,sans-serif!important;margin:0!important}
+.swp-badge,.swp-test-badge{font:700 10px/1.3 system-ui,sans-serif!important;background:#d9e6dc;color:#153a2c!important;padding:5px 9px;border-radius:999px;white-space:nowrap}
+html body .swp-test-badge{background:#f2dbaf;color:#573b0c!important}
+.swp-muted,.swp-test-note,.swp-status{font:500 12px/1.5 system-ui,sans-serif!important;margin:6px 0!important}
+.swp-test-note{background:#d7e5d7;color:#0c3423!important;padding:9px;border-radius:9px}
+html body .swp-test-note{color:#0c3423!important;-webkit-text-fill-color:#0c3423!important}
+.swp-address{display:block;font:600 12px/1.4 ui-monospace,monospace!important;word-break:break-all!important}
+.swp-funds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.swp-funds>div{border:1px solid #b9aa886e;padding:9px;border-radius:10px;min-width:0}
+.swp-funds small,.swp-funds strong{display:block;font-variant-numeric:tabular-nums}
+.swp-funds small{font-size:10px}.swp-funds strong{font-size:16px}
+.swp-actions,.swp-wallet-methods,.swp-review{display:flex;gap:8px;flex-wrap:wrap}
+html body .swp-card button.swp-key,html body .swp-card button.swp-pack{
+  min-height:42px!important;flex:1 1 auto;min-width:0!important;margin:0!important;padding:8px 10px!important;box-sizing:border-box!important;
+  border:1px solid #c9a96a!important;border-radius:10px!important;background:#e6e4d5!important;color:#123b2f!important;
+  text-align:center!important;text-shadow:none!important;-webkit-text-fill-color:#123b2f!important;font:700 12px/1.2 system-ui,sans-serif!important;
+  box-shadow:0 2px 0 #9e936b60!important;cursor:pointer!important
+}
+html body .swp-card button.swp-primary,html body .swp-card button[aria-pressed=true]{
+  background:#125e43!important;color:#f8f4e8!important;-webkit-text-fill-color:#f8f4e8!important;border-color:#d4b475!important
+}
+html body .swp-card button.swp-primary :is(strong,small),html body .swp-card button[aria-pressed=true] :is(strong,small){color:#f8f4e8!important;-webkit-text-fill-color:#f8f4e8!important}
+html body .swp-card button:disabled{opacity:.55;cursor:default!important}
+.swp-packs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.swp-pack strong,.swp-pack small{display:block;white-space:normal!important;font-variant-numeric:tabular-nums}
+.swp-pack strong{font-size:15px}
+.swp-label{font:750 13px/1.3 system-ui,sans-serif!important;margin:12px 0 6px!important}
+.swp-summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 10px;margin:12px 0!important;padding:10px;border:1px solid #b9aa886e;border-radius:12px;font:600 12px/1.3 system-ui,sans-serif!important}
+.swp-summary :is(dt,dd){margin:0!important;min-width:0;overflow-wrap:anywhere}
+.swp-summary dd{text-align:end;font-variant-numeric:tabular-nums}
+.swp-summary :nth-last-child(-n+2){font-weight:800}
+.swp-receive,.swp-review{padding:12px;border:1px solid #b9aa88;border-radius:12px;margin-top:10px}
+.swp-review>p,.swp-review>strong{flex:1 1 100%;margin:0}
+.swp-receive[hidden],.swp-review[hidden]{display:none!important}
+@media(min-width:600px){.swp-packs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+html body .swp-card button.swp-pack{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;min-height:57px!important}
+html body .swp-card button.swp-pack strong{font:800 15px/1.2 system-ui,sans-serif!important}
+html body .swp-card button.swp-pack small{font:650 11px/1.2 system-ui,sans-serif!important}
+
+.swp-test-ledger{display:grid;gap:8px;margin-top:18px;padding-top:14px;border-top:1px dashed #c9a96a;min-width:0}
+.swp-test-details{display:grid;gap:7px;min-width:0}.swp-test-details:empty{display:none}.swp-test-details p{margin:0!important;font-size:12px}
+html body .swp-card .swp-field{width:100%;min-width:0;min-height:42px;box-sizing:border-box;border:1px solid #c9a96a;padding:8px 10px;border-radius:10px;background:#fffdf6;color:#123b2f!important;font:600 13px/1.4 system-ui,sans-serif;text-align:start}
+
+.swp-test-shop{display:grid;gap:8px;padding:10px;border:1px solid #c9a96a;border-radius:12px;min-width:0}

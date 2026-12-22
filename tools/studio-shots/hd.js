@@ -10,7 +10,19 @@ document.body.append(r.domElement)
 const s=new T.Scene(),cam=new T.PerspectiveCamera(53,16/9,.035,360)
 let world,sky,metro,rooms,homes,service
 let choose=()=>{}
-if(mode==='coast'){
+if(mode==='fleet'||mode==='fleetFine'){
+ const {createFleet}=await import('../../src/cars.ts')
+ const {RoomEnvironment}=await import('three/examples/jsm/environments/RoomEnvironment.js')
+ const {pbrSet}=await import('../../src/pbrTex.ts')
+ const pmrem=new T.PMREMGenerator(r),room=new RoomEnvironment();s.environment=pmrem.fromScene(room,.04,.1,30,{size:256}).texture;room.dispose();pmrem.dispose()
+ const fine=mode==='fleetFine'?new Map([[0,'tourer'],[1,'executive'],[2,'evcoupe']]):undefined
+ const fleet=createFleet(s,['sports','sedan','suv'],{shadows:false,colours:[0x163b32,0xc9ac78,0x34363b],fine})
+ fleet.set(0,0,0,-.28,0);fleet.set(1,-4.1,-1.2,-.28,0);fleet.set(2,4.1,-1.2,-.28,0);fleet.commit()
+ const floor=new T.Mesh(new T.PlaneGeometry(64,64),new T.MeshStandardMaterial({color:0xdbc9a8,...pbrSet('concrete_pavers',9,8),roughness:.9}));floor.rotation.x=-Math.PI/2;s.add(floor)
+ const backdrop=new T.Mesh(new T.BoxGeometry(33,5,.22),new T.MeshStandardMaterial({color:0xe2d4bd,roughness:.75}));backdrop.position.set(0,2.5,-9);s.add(backdrop)
+ for(let x=-12;x<=12;x+=3){const panel=new T.Mesh(new T.BoxGeometry(2.5,3.4,.12),new T.MeshStandardMaterial({color:0x244a3e,metalness:.22,roughness:.3}));panel.position.set(x,2.2,-8.86);s.add(panel)}
+ s.background=new T.Color(0xb7d6ee);const sun=new T.DirectionalLight(0xffedd1,2.6);sun.position.set(-3,8,5);s.add(sun,new T.HemisphereLight(0xe5f0fd,0xac956f,1.65))
+}else if(mode==='coast'){
  const {createBeach}=await import('../../src/beach.ts');createBeach(s,'high');sky=createPhysicalSky(s,true);const sun=new T.DirectionalLight(0xffefd5,2.1);sun.position.set(-30,60,20);s.add(sun,new T.HemisphereLight(0xcfe8ff,0xa49d77,1.3));s.fog=new T.FogExp2(0xaccde8,.00035)
 }else if(mode==='cafe'){
  const {mcgrindWindow,mcgrindDining,mcgrindPatio}=await import('../../src/grindCafe.ts');const win=mcgrindWindow(-28,-50.7,7,true);service=win.people;const dining=mcgrindDining(true),patio=mcgrindPatio(-28,-45.75,true);s.add(win.group,dining.group,patio.group);const ground=new T.Mesh(new T.PlaneGeometry(52,52),new T.MeshStandardMaterial({color:0xdcceb3,roughness:.95}));ground.rotation.x=-Math.PI/2;ground.position.set(-24,0,-48);s.add(ground);sky=createPhysicalSky(s,true);const sun=new T.DirectionalLight(0xffefd5,2.1);sun.position.set(-30,60,20);s.add(sun,new T.HemisphereLight(0xddeeff,0xb9a98e,1.3));await new Promise((resolve,reject)=>{const start=performance.now();const timer=setInterval(()=>{const employee=service.getObjectByName('McGrind serving employee');if(employee?.userData.serveReach){clearInterval(timer);resolve()}else if(performance.now()-start>60000){clearInterval(timer);reject(Error('Employee rig missing'))}},100)});
@@ -36,6 +48,7 @@ if(mode==='coast'){
  const {createBeach}=await import('../../src/beach.ts')
  const {createMetro}=await import('../../src/metro.ts')
  world=createWorld({scene:s,anisotropy:8,mark:new T.Texture(),aspect:.86,reduceMotion:true,rankLabel:'Shrimp',getSeries:()=>({unit:[],meme:[]})})
+ if(new URLSearchParams(location.search).get('estate')==='yes'){const {createEstate}=await import('../../src/estate.ts');createEstate(s,{graphics:'high',obstacles:world.obstacles,hotspots:world.hotspots,toast:()=>{}});if(!s.getObjectByName('Open-air property stand sign'))throw Error('Property stand missing')}
  sky=createPhysicalSky(s,true);world.setDaylight(.56);sky.setPhase(.56)
  s.add(new T.HemisphereLight(0xdbeeff,0xb1a18b,.37))
  metro=createMetro(s,{onArrive:()=>{}});createBeach(s,'high')

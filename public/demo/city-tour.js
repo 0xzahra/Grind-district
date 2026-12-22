@@ -77,14 +77,15 @@ function startReplay(root) {
   }
   // For the Studio title only, measured from the two actual capture viewports.
   const studioOpen = () => wide.matches
-    ? { size: [1280,800], city: [455,573,370,64], lesson: [455,652,370,64], image: '/screens/studio/opening-desktop.webp' }
-    : { size: [390,844], city: [33.156,608.391,323.688,66], lesson: [33.156,689.391,323.688,66], image: '/screens/studio/opening-phone.webp' }
+    ? { size: [1280,800], city: [455,573,370,64], lesson: [455,652,370,64], image: '/screens/studio/premium-opening-desktop.webp' }
+    : { size: [390,844], city: [33.156,608.391,323.688,66], lesson: [33.156,689.391,323.688,66], image: '/screens/studio/premium-opening-phone.webp' }
   const currentOpening = n => studio && steps[n][0] === 'enter'
   // These screens were captured at the same sizes as the Studio opening. Keep the
   // original replay intact on production; only Studio builds choose this set.
   const studioScene = n => studio && ['path','walk','lesson','creator','proof','cv'].includes(steps[n][0])
   const source = n => {
     if (currentOpening(n)) return studioOpen().image
+    if (studio && steps[n][0] === 'walk') return '/screens/studio/premium-walk-' + (wide.matches ? 'desktop' : 'phone') + '.webp'
     if (studioScene(n)) return '/screens/studio/replay-' + steps[n][0] + '-' + (wide.matches ? 'desktop' : 'phone') + '.webp'
     return '/demo/replay-' + (wide.matches ? 'wide-' : '') + steps[n][0] + '.webp'
   }
@@ -133,8 +134,10 @@ function startReplay(root) {
     screen.hidden = mentor || chart
     if (mentor && !film.hasAttribute('src')) {
       if (studio) {
-        film.src = fallback.href = '/demo/campus-mentor-studio-preview.mp4'
-        film.poster = '/screens/studio/replay-lesson-' + (wide.matches ? 'desktop' : 'phone') + '.webp'
+        const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection
+        const saveData = connection?.saveData || /^(slow-)?2g$|^3g$/.test(connection?.effectiveType || '')
+        film.src = fallback.href = saveData ? '/demo/campus-mentor-studio-preview.mp4' : '/demo/campus-studio-hd-mentor-intro.mp4'
+        film.poster = '/campus/films/hd-mentor-intro.webp'
       } else {
         film.src = film.canPlayType('video/mp4; codecs="avc1.42E01E, mp4a.40.2"') ? '/demo/campus-mentor-intro.mp4' : '/demo/mentor-preview.webm'
       }
@@ -153,7 +156,7 @@ function startReplay(root) {
     const studioWalk = wide.matches
       ? 'Use WASD or the arrow keys, drag to look around, and follow the gold beam to Campus.'
       : 'Drag the joystick to walk or drag its handle to move it. Follow the gold beam or tap Campus in the bottom dock.'
-    find('body').textContent = studio && file === 'walk' ? studioWalk : studioTitle ? 'Enter the City to explore, or Try First Lesson to jump to Campus as a guest.' : wide.matches && file === 'walk'
+    find('body').textContent = studio && file === 'walk' ? studioWalk : studioTitle ? 'Enter the City to explore, or Try First Lesson to jump to Campus as a guest.' : studio && mentor ? 'Watch Zahra’s 10-second Studio lesson, in 1080p HD on a fast connection. Data Saver uses the standard video.' : wide.matches && file === 'walk'
       ? 'Follow the gold beam to Campus or select the lesson button. Use WASD or the arrow keys to walk and drag to look around.' : body
     find('stamp').hidden = !studioSample && file !== 'proof' && file !== 'cv'
     find('stamp').textContent = studioSample ? 'Game UI · sample progress' : 'Example only'
@@ -199,7 +202,14 @@ function startReplay(root) {
   }
   screen.onerror = () => { if (['mentor','practice'].includes(steps[index][0])) return; pause(); spot.hidden = firstLesson.hidden = true; find('missing').hidden = false }
   film.addEventListener('play', pause)
-  film.addEventListener('error', () => { fallback.hidden = false })
+  film.addEventListener('error', () => {
+    if (studio && film.getAttribute('src') === '/demo/campus-studio-hd-mentor-intro.mp4') {
+      film.src = fallback.href = '/demo/campus-mentor-studio-preview.mp4'
+      film.load()
+      return
+    }
+    fallback.hidden = false
+  })
   for (const chapter of chapters) chapter.addEventListener('click', event => {
     if (event.defaultPrevented || event.button !== 0 || event.altKey || event.shiftKey || event.metaKey || event.ctrlKey) return
     event.preventDefault()

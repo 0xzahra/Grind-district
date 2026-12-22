@@ -140,9 +140,14 @@ function paintFacade(kind: Facade, seed: number, k = 1, photos: Photos = {}) {
         if (kind === 'arch') { archPath(g, o.x - 4, o.y - 4, o.w + 8, o.h + 8); g.fill() } else g.fillRect(o.x - 4, o.y - 4, o.w + 8, o.h + 8)
       }
       const glass = g.createLinearGradient(0, o.y, 0, o.y + o.h)
-      glass.addColorStop(0, '#c4d3da')
-      glass.addColorStop(0.45, '#7c93a1')
-      glass.addColorStop(1, '#3f505c')
+      if (__STUDIO_TITLE__ && kind==='glass') {
+        // Green-tinted curtain glazing with subtle warm reflected stone; other façades keep cooler neutral panes.
+        glass.addColorStop(0,'#b8d2c8');glass.addColorStop(.28,'#84aaa0');glass.addColorStop(.64,'#518279');glass.addColorStop(1,'#345c56')
+      } else {
+        glass.addColorStop(0, '#c4d3da')
+        glass.addColorStop(0.45, '#7c93a1')
+        glass.addColorStop(1, '#3f505c')
+      }
       g.fillStyle = glass
       if (kind === 'arch') { archPath(g, o.x, o.y, o.w, o.h); g.fill() } else g.fillRect(o.x, o.y, o.w, o.h)
       // Sky streak.
@@ -150,10 +155,17 @@ function paintFacade(kind: Facade, seed: number, k = 1, photos: Photos = {}) {
       if (kind === 'arch') { archPath(g, o.x, o.y, o.w, o.h); g.clip() } else { g.beginPath(); g.rect(o.x, o.y, o.w, o.h); g.clip() }
       g.fillStyle = 'rgba(255,255,255,0.10)'
       g.beginPath(); g.moveTo(o.x, o.y + o.h * 0.7); g.lineTo(o.x + o.w * 0.55, o.y); g.lineTo(o.x + o.w * 0.8, o.y); g.lineTo(o.x, o.y + o.h); g.fill()
+      if (__STUDIO_TITLE__ && kind==='glass') {
+        // Warm lobby/office fittings behind glass — painted in the existing atlas, no per-window meshes.
+        const horizon=o.y+o.h*.70
+        g.fillStyle='rgba(31,50,42,.16)';g.fillRect(o.x,horizon,o.w,o.h*.3)
+        g.fillStyle='rgba(238,216,167,.17)';g.fillRect(o.x+5,o.y+o.h*.12,o.w-10,2)
+        if((cx+cy)%3===0){g.fillStyle='rgba(239,217,174,.12)';g.fillRect(o.x+o.w*.20,horizon-12,o.w*.19,12);g.fillRect(o.x+o.w*.61,horizon-15,o.w*.17,15)}
+      }
       if (blind[k]! > 0) { g.fillStyle = 'rgba(236,230,218,0.92)'; g.fillRect(o.x, o.y, o.w, o.h * blind[k]!) }
       g.restore()
       // Mullion + transom.
-      const frame = kind === 'brick' ? '#24302b' : kind === 'charcoal' ? '#b89a62' : kind === 'render' ? '#f4f1ea' : '#3d3832'
+      const frame = kind === 'brick' ? '#24302b' : kind === 'charcoal' ? '#b89a62' : kind === 'render' ? '#f4f1ea' : __STUDIO_TITLE__ && kind==='glass' ? '#4b6858' : '#3d3832'
       g.fillStyle = frame
       g.fillRect(o.x + o.w / 2 - 1.5, o.y, 3, o.h)
       if (kind !== 'arch') g.fillRect(o.x, o.y + o.h * 0.3, o.w, 3)

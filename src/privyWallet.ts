@@ -122,6 +122,53 @@ async function baseRpc<T = string>(method: string, params: unknown[]): Promise<T
   if (j.error || j.result === undefined) throw new Error(j.error?.message ?? 'Base RPC error')
   return j.result
 }
+/** Resolve the address against the current Privy session, never a stale cached address.
+ * No wallet creation, signing, export or transaction is performed. */
+export async function verifyGameWalletAddress(): Promise<string> {
+  const account = localStorage.getItem('gd.privy.userId') ?? ''
+  if (!account || account.startsWith('near:')) return ''
+  let timer: ReturnType<typeof setTimeout>|undefined
+  const job=async()=>{
+    const { mod, p } = await walletClient()
+    const u=(await p.user.get()).user as Parameters<typeof mod.getUserEmbeddedEthereumWallet>[0] & {id?:string}
+    if(!u || u.id!==account || localStorage.getItem('gd.privy.userId')!==account)return ''
+    const addr=mod.getUserEmbeddedEthereumWallet(u)?.address??''
+    if(!isAddr(addr))return ''
+    keep(GAME_WALLET_KEY,addr)
+    return addr
+  }
+  try { return await Promise.race([job(),new Promise<string>((_,reject)=>{timer=setTimeout(()=>reject(new Error('Wallet verification timed out')),12000)})]) }
+  finally { if(timer!==undefined)clearTimeout(timer) }
+}
+
+/** Read only the public balance of the authenticated player's existing EVM address. */
+export async function readGameWalletFunds(address: string): Promise<{ usdc: string; eth: string }> {
+  if (!isAddr(address) || address.toLowerCase() !== gameWalletAddress().toLowerCase()) throw new Error('No current game wallet')
+  const ctrl = new AbortController()
+  const timeout = window.setTimeout(() => ctrl.abort(), 9000)
+  const read = async (method: 'eth_getBalance' | 'eth_call', params: unknown[]) => {
+    const r=await fetch(BASE_RPC,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params}),signal:ctrl.signal})
+    const j=await r.json() as {result?:string;error?:unknown}
+    if(!r.ok||j.error||!j.result||!/^0x[0-9a-fA-F]+$/.test(j.result))throw new Error('Base balance unavailable')
+    return BigInt(j.result)
+  }
+  const format=(n:bigint,decimals:number,show:number) => {
+    const s=n.toString().padStart(decimals+1,'0')
+    const fraction=s.slice(-decimals).slice(0,show).replace(/0+$/,'')
+    const whole=s.slice(0,-decimals)
+    if(n>0n&&whole==='0'&&!fraction)return '<0.'+'0'.repeat(show-1)+'1'
+    return fraction?whole+'.'+fraction:whole
+  }
+  try {
+    const [usdc,eth]=await Promise.all([
+      read('eth_call',[{to:'0x833589fCD6eDb6E08f4C7C32D4f71b54bdA02913',data:'0x70a08231'+address.slice(2).toLowerCase().padStart(64,'0')},'latest']),
+      read('eth_getBalance',[address,'latest'])
+    ])
+    if(address.toLowerCase()!==gameWalletAddress().toLowerCase())throw new Error('Wallet changed')
+    return {usdc:format(usdc,6,2),eth:format(eth,18,6)}
+  }finally{window.clearTimeout(timeout)}
+}
+
 const pad32 = (hex: string) => hex.replace(/^0x/, '').toLowerCase().padStart(64, '0')
 export const usdcTransferData = (to: string, amount: bigint) => '0xa9059cbb' + pad32(to) + amount.toString(16).padStart(64, '0')
 

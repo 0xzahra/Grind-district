@@ -8,6 +8,7 @@ import { railOn, renderRailTopup } from './topupRails.ts'
 import { gameWalletAddress, payUsdcFromGameWallet, checkGameWalletUsdc, WalletNotSent, GAS_SPONSOR } from './privyWallet.ts'
 import { track, flushTracking } from './track.ts'
 import { chainCard, coinChip, step, howItWorks, hint, watchStatus } from './topupUi.ts'
+import { renderStudioBuyBalance } from './studioWalletPacks.ts'
 /** Custom top-up range (mirrors api/_topupAuto.ts MIN_USDC / MAX_USDC). Default stays 5 USDC. */
 const MIN_USDC = 1
 const MAX_USDC = 1000
@@ -73,6 +74,8 @@ async function api(path: string, init?: RequestInit): Promise<Response> {
 }
 
 export function renderTopup(root: HTMLElement, onCredited: () => void, opts: { demo?: boolean } = {}): void {
+  // Studio preview must never make an old 1:1 on-chain GRIND payment from the new pack UI.
+  if (__STUDIO_TITLE__) { renderStudioBuyBalance(root); return }
   const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = '') => { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n }
   let asset: 'USDC' | 'ETH' | 'NEAR' | 'SOLANA' | 'ANY' = 'USDC'
   let dollars = 5

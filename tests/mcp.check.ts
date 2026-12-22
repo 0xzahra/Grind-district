@@ -63,6 +63,8 @@ const robotDocs = docs.split('<ul id="robot-tools">')[1]?.split('</ul>')[0] ?? '
 const tags = (html: string) => Array.from(html.matchAll(/<code>([a-z_]+)<\/code>/g), match => match[1])
 ok(JSON.stringify(tags(publicDocs)) === JSON.stringify(TOOLS.filter((t) => t.annotations.readOnlyHint).map((t) => t.name)), 'browser docs list the 14 current public tools from the protocol catalog')
 ok(JSON.stringify(tags(robotDocs)) === JSON.stringify(TOOLS.filter((t) => !t.annotations.readOnlyHint).map((t) => t.name)) && tags(robotDocs).length === 6, 'browser docs keep registration and the five robot action tools separate')
+ok(TOOLS.every(t => !/(wallet|payment|topup|top_up|mint|sign|transfer|withdraw|export)/i.test(t.name)), 'no MCP tool can expose or spend a real wallet')
+ok(docs.includes('no wallet export, transaction-signing, payment or token-minting tool'), 'connection guide clearly states wallet trust boundary')
 ok(TOOLS.length === 20 && calls.length === 0 && !/<(?:form|input|script)\b/i.test(docs), 'showing connection help invokes no tool and collects no credentials')
 ok(page.headers['content-type'] === 'text/html; charset=utf-8' && (await hit('GET', undefined, { accept: 'application/json' })).status === 405, 'HTML documentation does not change legacy JSON GET behavior')
 ok((await hit('OPTIONS')).status === 204 && init.headers['access-control-allow-origin'] === '*', 'CORS preflight works')

@@ -1,6 +1,6 @@
 import { describeCutaway } from './campusWorkedVisuals.ts'
 import { campusPresenter } from './campusPresenter.ts'
-import { studioFilmAsset, studioDownloadEdition } from './studioFilmEdition.ts'
+import { studioFilmAsset, studioHDFilmAsset, defaultHDQuality, studioDownloadEdition } from './studioFilmEdition.ts'
 import { campusChartDescription } from './campusCandleChart.ts'
 import { layersMentorClip, layersMentorDownload } from './layersMentorMedia.ts'
 import { hasWalletDecisions, walletDecisionPractice } from './walletDecisionPractice.ts'
@@ -86,6 +86,10 @@ export function studio(f:Film,o:Options){
  let i=0,replay=-1
  let stopQuiz: (()=>void) | undefined
  let classicFilm=false, editionSeek:number|undefined
+ const network=(navigator as Navigator & {connection?:{saveData?:boolean;effectiveType?:string}}).connection
+ let preferHD=defaultHDQuality(network)
+ try{const quality=localStorage.getItem('gd.studio.video-quality');if(quality==='hd'||quality==='standard')preferHD=quality==='hd'}catch{/* per-session preference */}
+
  let stopVideo: (()=>void) | undefined
  // Reuse the actual media element across chapters and quiz breaks. Some
  // browsers grant unmuted playback to an element, not to the entire page.
@@ -136,8 +140,8 @@ export function studio(f:Film,o:Options){
  }
  const newMentorEdition=plannedRedFlagsMentor?redFlagsMentorDownload:plannedP2PMentor?p2pMentorDownload:plannedScamsMentor?scamsMentorDownload:plannedEarnWays?earnWaysMentorDownload:undefined
  const offlineManifest=plannedMoneyMentor?moneyMentorDownload:plannedWebErasMentor?webErasMentorDownload:plannedLayersMentor?layersMentorDownload:plannedWalletMentor?walletMentorDownload:plannedWeb2SkillMentor?web2SkillMentorDownload:newMentorEdition
- const mentorDownload=offlineManifest?(validatedMentorDownload(studioDownloadEdition(offlineManifest),f)??undefined):undefined
- const openDownload=()=>{pause();downloadLesson({...f,draw:drawBeat},guided?{checks:f.checks}:undefined,(plannedRedFlagsMentor||plannedScamsMentor||plannedLayersMentor)&&!showMentorFilm?undefined:mentorDownload)}
+ const mentorDownload=()=>offlineManifest?(validatedMentorDownload(classicFilm?offlineManifest:studioDownloadEdition(offlineManifest,preferHD),f)??validatedMentorDownload(studioDownloadEdition(offlineManifest),f)??undefined):undefined
+ const openDownload=()=>{pause();downloadLesson({...f,draw:drawBeat},guided?{checks:f.checks}:undefined,(plannedRedFlagsMentor||plannedScamsMentor||plannedLayersMentor)&&!showMentorFilm?undefined:mentorDownload())}
  function social(parent:HTMLElement=root){
   if(o.junior)return
   const row=node('div','st-social')
@@ -303,17 +307,20 @@ export function studio(f:Film,o:Options){
    const stage=node('div','st-mentor-video-stage')
    if(mentorSegment.part==='blockchain-layers')wrap.classList.add('st-mentor-wide')
    const video=mentorVideo
-   const alternate=studioFilmAsset(mentorSegment.file)
+   const standard=studioFilmAsset(mentorSegment.file)
+   const hd=studioHDFilmAsset(mentorSegment.file)
+   const activeHD=!!hd&&preferHD&&!classicFilm
+   const alternate=activeHD?hd:standard
    const studioMotion=!!alternate&&!classicFilm
    const mediaSrc=studioMotion?alternate!.src:mentorSegment.file
    const startFrom=editionSeek??mentorSegment.start
    editionSeek=undefined
    if(studioMotion){
-    wrap.classList.add('st-studio-film');if(alternate!.portrait)wrap.classList.add('st-portrait-film');video.poster=alternate!.poster
+    wrap.classList.add('st-studio-film');if(activeHD)wrap.classList.add('st-hd-film');if(alternate!.portrait)wrap.classList.add('st-portrait-film');video.poster=alternate!.poster
    }else if(studioStarter)video.poster='/campus/posters/'+videoCovers[f.id]+'.webp'
    else video.removeAttribute('poster')
    const action=node('div','st-mentor-video-actions')
-   const clipStatus=node('p','st-mentor-video-status');clipStatus.setAttribute('role','status')
+   const clipStatus=node('p','st-mentor-video-status');clipStatus.setAttribute('role','status');if(activeHD)video.title='1080p HD • use Film options for Data Saver';else video.removeAttribute('title')
    const unmute=btn('Turn sound on',()=>{
     video.muted=__STUDIO_TITLE__?!video.muted:false
     try { localStorage.setItem('gd.lessonVoice',video.muted?'off':'on') } catch { /* use current session */ }
@@ -375,6 +382,15 @@ export function studio(f:Film,o:Options){
      paint(at)
      if(resume)void mentorVideo.play().catch(()=>{/* manual Play remains available */})
     })
+    if(hd&&!classicFilm){
+     const quality=btn(activeHD?'1080p HD · switch to Data Saver':'Standard · switch to 1080p HD',()=>{
+      editionSeek=Math.max(mentorSegment.start,Math.min(video.currentTime||mentorSegment.start,mentorSegment.end??Infinity))
+      const resume=!video.paused;preferHD=!activeHD
+      try{localStorage.setItem('gd.studio.video-quality',preferHD?'hd':'standard')}catch{/* session choice */}
+      paint(at);if(resume)void mentorVideo.play().catch(()=>{/* manual Play remains available */})
+     })
+     editions.append(quality)
+    }
     editions.append(swap,old);if(__STUDIO_TITLE__)action.append(editions);else wrap.append(editions)
    }else wrap.append(old)
    if(__STUDIO_TITLE__){iconKey(playPractice,'practice',playPractice.textContent?.trim()||'Practice in Playground');action.append(playPractice)}else wrap.append(playPractice)
@@ -467,6 +483,7 @@ export function studio(f:Film,o:Options){
    video.onerror=()=>{if(active()){
     removeOpening();chainMentorPlayback=false
     // A missing/unsupported edition cannot strand a fresh guest.
+    if(activeHD){preferHD=false;paint(at);return}
     if(studioMotion){classicFilm=true;paint(at);return}
     showPlay(true);clipStatus.textContent='Video unavailable. Use the original lesson to continue.'
    }}

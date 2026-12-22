@@ -51,6 +51,9 @@ export function agentJoinForm(): HTMLElement {
   const note = document.createElement('p')
   note.className = 'agent-note'
   note.textContent = CURRENCY_NOTE
+  if (__STUDIO_TITLE__) {
+    const security=document.createElement('p');security.className='muted agent-security';security.textContent='Connect only to the official Grind District MCP address and trust only your own agent with its one-time claim code. City agents cannot sign real transactions, buy balance, export wallets, or mint tokens. Never paste a wallet seed phrase or private key into an assistant.';wrap.append(security)
+  }
   wrap.append(copyBtn, prompt, status, note)
   if (__STUDIO_TITLE__) {
     const skins=document.createElement('section');skins.className='agent-skins'

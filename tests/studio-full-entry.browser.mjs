@@ -14,7 +14,7 @@ mkdirSync('../studio-shots',{recursive:true})
 try {
  for(const [w,h] of (process.env.WIDTH?[[Number(process.env.WIDTH),Number(process.env.HEIGHT||844)]]:[[390,844],[1280,800]])){
   const cx=await browser.newContext({viewport:{width:w,height:h},isMobile:w===390,hasTouch:w===390,serviceWorkers:'block'})
-  const p=await cx.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));
+  const p=await cx.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));await cx.addInitScript(()=>{window.__appearanceReady=false;window.addEventListener('gd:player-appearance-ready',()=>{window.__appearanceReady=true})})
   if(process.env.LOG_MARKS){p.on('console',m=>{if(m.text().startsWith('STUDIO PERF '))console.log(w,m.text())});await cx.addInitScript(()=>{const mark=performance.mark.bind(performance);performance.mark=(n,o)=>{const r=mark(n,o);if(n.startsWith('gd:'))console.log('STUDIO PERF '+n+' '+Math.round(r.startTime));return r}})}
   await cx.route('**/*',r=>{const u=new URL(r.request().url());return u.origin===base&&r.request().method()==='GET'&&!u.pathname.startsWith('/api/')?r.continue():r.abort()})
   const check=()=>p.evaluate(()=>({width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,body:document.body.className,marks:performance.getEntriesByType('mark').filter(x=>x.name.startsWith('gd:')).map(x=>[x.name,Math.round(x.startTime)]),boot:document.querySelector('#boot')?.getAttribute('aria-hidden'),flat:document.body.classList.contains('flat'),cityCanvas:!!document.querySelector('#view')}))
@@ -36,7 +36,7 @@ try {
    assert.equal(await p.locator('.studio-arrival[open]').count(),0)
    console.log(w,'LANDING',JSON.stringify(landed),'skip clicked',skipped)
   }
-  if(!process.env.SKIP_CITY_SCREENSHOT)await p.screenshot({path:'../studio-shots/city-'+w+'.png',timeout:60000}).catch(()=>{})
+  if(!process.env.SKIP_CITY_SCREENSHOT){if(process.env.WAIT_AVATAR){await p.waitForFunction(()=>window.__appearanceReady,undefined,{timeout:120000});await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(done)))));await p.waitForTimeout(1200)}await p.screenshot({path:'../studio-shots/city-'+w+'.png',timeout:90000}).catch(()=>{})}
   await cx.close()
  }
 } finally {await browser.close()}

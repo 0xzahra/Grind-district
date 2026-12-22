@@ -379,3 +379,35 @@ html body #sheet .gd-guide-dragged[data-vertical=upper] :is(.gd-campus-bubble-pa
   html body.studio-hud-mounted #sheet .studio-study-desk[data-study-tone='light'] .lx :is(.lx-world .lx-unit-h b,.lx-world .lx-unit-h small,.lx-world .lx-badge,.lx-card .lx-card-b b,.lx-card .lx-card-b .lx-count,.lx-card .lx-card-b small,.lx-card .lx-card-b span){color:#18382b!important;-webkit-text-fill-color:#18382b!important}
  }
 }
+
+/* All Studio portrait lessons use the reading canvas, not just the three starters.
+   The native 9:16 frame stays uncropped, with the original controls below it. */
+html body #sheet .studio-study-desk .st-mentor-video-pilot.st-portrait-film .st-mentor-video-stage{
+  width:fit-content!important;max-width:100%!important;margin-inline:auto!important;padding:4px!important;
+}
+html body #sheet .studio-study-desk .st-mentor-video-pilot.st-portrait-film .st-mentor-video{
+  display:block!important;width:min(calc(68dvh * .5625),calc(100vw - 64px),370px)!important;
+  min-width:0!important;height:auto!important;max-height:68dvh!important;max-width:100%!important;
+  object-fit:contain!important;aspect-ratio:9/16!important;border-radius:12px;
+}
+@media(min-width:960px){
+  html body #sheet .studio-study-desk .st-mentor-video-pilot.st-portrait-film .st-mentor-video{
+    width:min(calc(clamp(300px,100dvh - 320px,550px) * .5625),350px)!important;max-height:clamp(300px,100dvh - 320px,550px)!important;
+  }
+}
+@media(min-width:960px){
+  /* Leave a full row for the accessible film actions and the sticky workspace footer. */
+  html body #sheet .studio-study-desk:has(.st-portrait-film) .studio-study-rail button,
+  html body #sheet .studio-study-desk:has(.st-portrait-film) .studio-study-foot button{
+    -webkit-text-fill-color:#f8f4e8!important;text-shadow:none!important;
+  }
+}
+html body #sheet .studio-study-desk .st-mentor-video-pilot.st-hd-film .st-film-options>summary{
+  outline-offset:2px;
+}
+
+/* Keep the undragged guide below the portrait's native playback controls.
+   Players can still drag it anywhere; the saved drag position takes priority. */
+html body #sheet .sheet-card:has(.st-portrait-film) .gd-lesson-bubble:not(.gd-guide-dragged){
+  position:relative!important;bottom:auto!important;margin:8px 0 6px auto!important;
+}

@@ -253,3 +253,8 @@ footer { padding-top:14px; border-top:1px solid var(--line) }
   color:#193528; background:linear-gradient(170deg,#fffaf1,#e9dec1); border-color:#b89354;
   box-shadow:inset 0 1px #fff,0 2px #bca674,0 5px 12px #65583c22;
 }
+
+.studio-visual-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin-top:16px}
+.studio-visual-grid figure {margin:0;min-width:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;padding:8px;background:var(--surface)}
+.studio-visual-grid img {display:block;width:100%;height:180px;object-fit:contain;background:#0a2c21;border-radius:8px}
+.studio-visual-grid figcaption {padding-top:8px;color:var(--sub);font-size:13px;line-height:1.35}

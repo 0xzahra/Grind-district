@@ -320,7 +320,7 @@ function dress(t: Template, look: Look, detail: number): Promise<Skin | null> {
     }
     // The player's own figure is drawn at twice the size with the face sharpened.
     const sharp = !!look.sharp && detail >= 1
-    const job: DressJob = { colours: { target, mean, luma, keep }, sharp, makeup: hasMakeup(look.makeup) ? look.makeup : undefined }
+    const job: DressJob = { colours: { target, mean, luma, keep, studioFabric: __STUDIO_TITLE__ && detail >= 1 }, sharp, makeup: hasMakeup(look.makeup) ? look.makeup : undefined }
     if(look.studioSleeves)job.colours.studioSleeves=sleeveTriangles(t)
     const turn = () => (detail < 1 ? crowdTurn() : Promise.resolve())
     const here = () => pixelsAt(t, detail).then((px) => (px ? dressPixels(px.base, px.mask, px.w, px.h, job.colours, job) : null))
@@ -841,10 +841,16 @@ export function upgradeToHuman(avatar: ShrimpAvatar, model: HumanModel, opts: { 
       // Sample each moving clip from a common stride rather than crossfading unrelated feet.
       if (stride) for (const a of gaitClips) if (a) a.paused=true
       const chest = stride ? person.getObjectByName('Bip01_Spine') : null
+      const head = stride ? person.getObjectByName(B.head) : null
+      const headRestParent=t.scene.getObjectByName(B.head)?.parent
+      const headAxis=new THREE.Vector3(0,1,0)
+      if(headRestParent)headAxis.applyQuaternion(headRestParent.getWorldQuaternion(new THREE.Quaternion()).invert())
+      const headBase=new THREE.Quaternion(),headShown=new THREE.Quaternion(),headLayer=new THREE.Quaternion()
+      let headed=false
       const restParent=t.scene.getObjectByName('Bip01_Spine')?.parent
       const restInv = restParent?.getWorldQuaternion(new THREE.Quaternion()).invert()
-      const pitchAxis=new THREE.Vector3(1,0,0), leadAxis=new THREE.Vector3(0,1,0)
-      if (restInv) { pitchAxis.applyQuaternion(restInv); leadAxis.applyQuaternion(restInv) }
+      const pitchAxis=new THREE.Vector3(1,0,0), leadAxis=new THREE.Vector3(0,1,0), rollAxis=new THREE.Vector3(0,0,1)
+      if (restInv) { pitchAxis.applyQuaternion(restInv); leadAxis.applyQuaternion(restInv);rollAxis.applyQuaternion(restInv) }
       const chestBase=new THREE.Quaternion(), chestShown=new THREE.Quaternion(), qLayer=new THREE.Quaternion()
       let layered=false
       const w = [1, 0, 0, 0, 0]
@@ -900,14 +906,24 @@ export function upgradeToHuman(avatar: ShrimpAvatar, model: HumanModel, opts: { 
         if (body) {
           for (let i=0;i<3;i++) { const a=gaitClips[i]; if(a) a.time=((body.phase+contacts[i]!)%1)*durations[i]! }
           if (chest && layered && chest.quaternion.equals(chestShown)) chest.quaternion.copy(chestBase)
-          layered=false
+          if(head&&headed&&head.quaternion.equals(headShown))head.quaternion.copy(headBase)
+          layered=false;headed=false
         }
         mixer.update(root.userData.acc)
         if (body && chest && lod===0 && !root.userData.dance && person.position.y===0 && person.rotation.x===0 && (Math.abs(body.pitch)+Math.abs(body.lead)>0.002)) {
           chestBase.copy(chest.quaternion)
           chest.quaternion.premultiply(qLayer.setFromAxisAngle(pitchAxis,body.pitch))
           chest.quaternion.premultiply(qLayer.setFromAxisAngle(leadAxis,body.lead))
+          // Alternating shoulder load is small and phase-locked, so it cannot swing against the planted foot.
+          const roll=Math.sin(body.phase*Math.PI*2)*Math.min(.025,body.speed*.011)
+          chest.quaternion.premultiply(qLayer.setFromAxisAngle(rollAxis,roll))
           chestShown.copy(chest.quaternion); layered=true
+        }
+        if(body&&head&&lod===0&&!root.userData.dance&&person.position.y===0&&person.rotation.x===0&&Math.abs(body.lead)>.006){
+          // Eyes and head follow a corner slightly before the body completes the turn.
+          headBase.copy(head.quaternion)
+          head.quaternion.premultiply(headLayer.setFromAxisAngle(headAxis,THREE.MathUtils.clamp(body.lead*.55,-.12,.12)))
+          headShown.copy(head.quaternion);headed=true
         }
         root.userData.acc = 0
         // Feet on the ground: the clips were captured on another actor, so a stride can leave a figure's planted

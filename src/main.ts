@@ -16,6 +16,7 @@ import { createGarden } from './cityGrowth.ts'
 import { RANKS, RANK_START, SKILL_ORDER, todayTasks } from './logic.ts'
 import { lessonDisplayTitle } from './lessonDisplayTitle.ts'
 import { gameWalletChip } from './privyWallet.ts'
+import { studioRealWalletCard, renderStudioBuyBalance } from './studioWalletPacks.ts'
 import { nearWalletChip } from './nearWallet.ts'
 import { openFriends } from './messages.ts'
 import * as THREE from 'three'
@@ -73,6 +74,7 @@ import { setLivePortraitMaker, ZAHRA_CAST } from './livePortraits.ts'
 import { dmUnread, mountMessages, openInbox, openThread, openProfile, playerPic, setPortraitMaker, setPresence } from './messages.ts'
 import { createTraffic } from './traffic.ts'
 import { applyEnvironment, createPost, createProbe } from './quality.ts'
+import {createStudioPerformanceGovernor} from './studioPerformanceGovernor.ts'
 import { createWatch } from './watch.ts'
 import { createSkyline } from './skyline.ts'
 import { setShopRenderer } from './itemPics.ts'
@@ -189,11 +191,12 @@ async function loadTexture(url: string): Promise<THREE.Texture> {
 
 function createRenderer(canvas: HTMLCanvasElement): THREE.WebGLRenderer | null {
   // Real game canvas only — never allocate+lose a probe context (that burned Mac GL).
-  const studioMobileLow=__STUDIO_TITLE__&&getSave().graphics==='low'&&window.matchMedia('(pointer: coarse)').matches
+  const studioMobile=__STUDIO_TITLE__&&window.matchMedia('(pointer: coarse)').matches
+  const studioMobileLow=studioMobile&&getSave().graphics==='low'
   const tries: WebGLContextAttributes[] = [
-    // A Studio phone already on Low graphics avoids allocating a full multisampled
-    // canvas before the device's GPU is known; higher graphics and desktop keep the old choice.
-    ...(studioMobileLow?[{antialias:false,powerPreference:'low-power',failIfMajorPerformanceCaveat:false,alpha:false} as WebGLContextAttributes]:[]),
+    // Studio phones use the existing FXAA compositor on Medium/High instead of redundant
+    // default-framebuffer multisampling. Low uses the lightweight direct-render path.
+    ...(studioMobile?[{antialias:false,powerPreference:studioMobileLow?'low-power':'high-performance',failIfMajorPerformanceCaveat:false,alpha:false} as WebGLContextAttributes]:[]),
     // Lite (low-end phones, deviceTier.ts): no MSAA, the single biggest per-pixel saving after resolution.
     ...(liteOn() ? [{ antialias: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: false, alpha: false } as WebGLContextAttributes] : []),
     { antialias: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: false, alpha: false },
@@ -573,7 +576,8 @@ const apiAgents = createRemoteAgents(scene)
   performance.mark('gd:traffic-weather-avatar')
   const post = createPost(renderer, scene, camera)
   performance.mark('gd:post')
-  const probe = createProbe(() => getSave().graphics, (g) => { if (liteOn()) return; setGraphics(g); applyGraphics() })
+  const probe = createProbe(() => getSave().graphics, (g) => { if (liteOn()||(__STUDIO_TITLE__&&!autoPerformance())) return; setGraphics(g); applyGraphics() })
+  const studioGovernor=createStudioPerformanceGovernor()
   const applyGraphics = (recompile = true) => {
     // Lite (low-end phones) draws as Low whatever the saved setting, at 1x, with one lamp light.
     const lite = liteOn()
@@ -1670,7 +1674,7 @@ const apiAgents = createRemoteAgents(scene)
     const hasHandle = !!save.username && save.username !== 'guest'
     const who = el('div')
     who.append(el('b', hasHandle ? (save.name || '@' + save.username) : 'Guest wallet'))
-    if (!__STUDIO_TITLE__) who.append(el('small', 'Available play money'))
+    who.append(el('small', __STUDIO_TITLE__ ? 'In-game balance · play money' : 'Available play money'))
     let hideBal = false; try { hideBal = localStorage.getItem('gd.wallet.hide') === '1' } catch { /* private mode */ }
     const eye = el('button', '', 'wal-eye'); eye.type = 'button'
     greet.append(el('span', ini, 'wal-avatar'), who, eye)
@@ -1722,6 +1726,12 @@ const apiAgents = createRemoteAgents(scene)
       })
     }
     const topSlot = el('div', '', __STUDIO_TITLE__ ? 'studio-wallet-topup' : '')
+    const openBuyBalance = () => {
+      if (__STUDIO_TITLE__) {
+        if (!topSlot.querySelector('.studio-buy-packs')) renderStudioBuyBalance(topSlot)
+      } else topBtn.click()
+      window.setTimeout(() => topSlot.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 150)
+    }
     // Everything held, valued at practice prices.
     const assets = el('div', '', 'wal-assets')
     // Assets, NFTs and Watchlist tabs (walletHoldings.ts).
@@ -1731,14 +1741,16 @@ const apiAgents = createRemoteAgents(scene)
     // play money only; authentication, balance and review checks stay there.
     const cash = (mode: 'send' | 'request' | 'receive') => () => void import('./cash.ts').then((c) => c.openCashHub(mode))
     const keys = walletQuickKeys({
-      topup: () => {
-        topBtn.click(); window.setTimeout(() => topSlot.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 300)
-      },
+      topup: openBuyBalance,
       send: cash('send'), request: cash('request'), receive: cash('receive'),
       shop: go(() => ui.open('boutique')),
       trade: go(() => ui.open('trade')),
     })
-    if (__STUDIO_TITLE__) hero.classList.add('studio-wallet-compact')
+    if (__STUDIO_TITLE__) {
+      hero.classList.add('studio-wallet-compact')
+      const topLabel=keys.querySelector('[data-wallet-action="topup"] small')
+      if(topLabel)topLabel.textContent='Buy balance'
+    }
     hero.append(greet, big)
     if (!__STUDIO_TITLE__) hero.append(split)
     hero.append(splitNote, keys)
@@ -1791,6 +1803,7 @@ const apiAgents = createRemoteAgents(scene)
         void import('./watchWallet.ts').then((m) => { if (monitor.open && monitor.isConnected) m.renderWatch(watched) }).catch(() => { watched.textContent = 'Address monitor unavailable.' }).finally(() => { delete watched.dataset.loading })
       }
     })
+    if (__STUDIO_TITLE__) sheetBody.append(studioRealWalletCard({ signedIn: save.signedUp, onBuy: openBuyBalance }))
     sheetBody.append(topSlot, recent, assets, monitor)
     sheetBody.scrollTop = 0
   })
@@ -4529,14 +4542,15 @@ const apiAgents = createRemoteAgents(scene)
       // A few ms early, so a 60 Hz screen's 33.3 ms rhythm is not missed by a hair (which would make it 25).
       if (budget && now - last < budget - 4) return
       post.setBudget(budget || 1000 / 60)
-      if (!lock30 && !still) {
+      const actualPlay=!document.hidden&&document.body.classList.contains('rail-shut')&&!document.body.classList.contains('sheet-open')&&!document.querySelector('dialog.gd-lab[open]')
+      if (!lock30 && !still && (!__STUDIO_TITLE__||actualPlay)) {
         // Judge the phone over 4 s of play: under about 45 a second on average, lock to 30.
         paceSum += now - last; paceN++; paceT += now - last
         if (paceT > 4000) {
           if (paceSum / paceN > 22) {
             lock30 = true; try { localStorage.setItem(FPS_KEY, '1') } catch { /* private mode */ }
             // A phone this slow also gets Lite, now and on later visits (unless Full was chosen in Settings).
-            if (noteStruggling()) { setLiteNow(true); applyGraphics(); if (!quietStart()) ui.toast('Light performance on for smoother play. Change it in Settings > Graphics > Performance.') }
+            if (!__STUDIO_TITLE__&&noteStruggling()) { setLiteNow(true); applyGraphics(); if (!quietStart()) ui.toast('Light performance on for smoother play. Change it in Settings > Graphics > Performance.') }
           }
           paceT = paceSum = paceN = 0
         }
@@ -4546,12 +4560,13 @@ const apiAgents = createRemoteAgents(scene)
     const frameTime = Math.max(0, (now - last) / 1000)
     const dt = Math.min(0.05, frameTime)
     last = now
-    if (document.hidden && revealed) return
+    if (document.hidden && revealed) {studioGovernor.reset();return}
     const menuOpen = menuHold()
     const sheetOpen = document.body.classList.contains('sheet-open')
     const quietMentor = mentor.isOpen() && !!walkTrip?.quietHome
     const practiceOpen = !!document.querySelector('dialog.gd-lab[open]')
     if (revealed && !runningArrival && (menuOpen || sheetOpen || quietMentor || practiceOpen)) {
+      studioGovernor.reset()
       input.clear()
       if (sheetOpen && !menuOpen) tickMarket(dt, Date.now())
       try {
@@ -4576,7 +4591,11 @@ const apiAgents = createRemoteAgents(scene)
     // Computers on Auto: the same watch as phones. Judged over 5 s of the city actually drawing (not behind a panel,
     // not in the first seconds after opening): under about 30 a second, Graphics steps down one notch (High, Medium,
     // Low), and a computer still slow on Low goes Light. Each step waits 8 s to show its effect. Full never steps.
-    if (revealed && !coarseLoop && autoPerformance()) {
+    if (__STUDIO_TITLE__) {
+      const idlePhone=coarseLoop&&now-lastInput>9000&&Math.hypot(vel.x,vel.z)<.05&&!ride
+      const change=studioGovernor.observe({now,frameMs:frameTime*1000,active:revealed&&!runningArrival&&!idlePhone&&now-revealedAt>6000,auto:autoPerformance(),coarse:coarseLoop,graphics:getSave().graphics,lite:liteOn()})
+      if(change){if(change==='light'){noteStruggling();setLiteNow(true)}else setGraphics(change);applyGraphics();if(!quietStart())ui.toast(`Graphics set to ${change==='light'?'Light':change==='medium'?'Medium':'Low'} for smoother play. You can choose Full in Settings.`)}
+    }else if (revealed && !coarseLoop && autoPerformance()) {
       // Gaps longer than a quarter second are a panel or the menu just closing, not slow drawing: skipped.
       if (now - revealedAt > 6000 && now - pcLast < 250) {
         pcT += now - pcLast; pcN++
@@ -4652,7 +4671,7 @@ const apiAgents = createRemoteAgents(scene)
       if (DEV_PERF) { const te = performance.now(); perfStat.n++; perfStat.upd += tr - tu; perfStat.ren += te - tr; perfStat.dt += dt }
       afterRender?.()
       if (snapNext) { snapNext = false; takeShot() }
-      if (revealed) probe(dt)
+      if (revealed&&!__STUDIO_TITLE__) probe(dt)
       if (!revealed) {
         revealed = true
         revealedAt = performance.now()

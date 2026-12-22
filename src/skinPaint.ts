@@ -5,7 +5,7 @@ export type Rgb = [number, number, number]
 /** Per region (0 = none, then skin, hair, top, bottom, shoes): the target colour and the texture's own average, linear.
  *  Couture (couture.ts) adds `bare`: UV triangles of the top painted as skin in `bareTone` (a bralette's bare midriff,
  *  shoulders and arms), and `dots`: a fine beaded weave over the top and skirt, this many texels a bead. */
-export type Colours = { target: Array<Rgb | null>; mean: Rgb[]; luma: number[]; keep: number[]; bare?: Bare; bareTone?: Rgb; dots?: number; studioSleeves?: Float32Array }
+export type Colours = { target: Array<Rgb | null>; mean: Rgb[]; luma: number[]; keep: number[]; bare?: Bare; bareTone?: Rgb; dots?: number; studioSleeves?: Float32Array; studioFabric?: boolean }
 /** A bralette on the figure: the top's triangles (u v x y z for each corner, rest pose in metres) and where the
  *  cups and band sit. Every texel of the top outside them is bare skin. */
 export type Bare = { tris: Float32Array; bust: number[]; underY: number; waistY: number }
@@ -217,14 +217,32 @@ export function sharpenFace(data: Uint8ClampedArray, w: number, h: number, amoun
   }
 }
 
+/** Fine woven threads, baked into the existing atlas instead of adding a runtime light or bump draw.
+ * Only garment mask regions are affected; faces, hair, accessories and couture bead maps stay exact. */
+export function studioFabricDetail(data:Uint8ClampedArray, mask:Uint8ClampedArray,w:number,h:number, mw:number,mh:number):void {
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+    const mx=Math.min(mw-1,Math.floor(x*mw/w)),my=Math.min(mh-1,Math.floor(y*mh/h)),m=(my*mw+mx)*4
+    const id=Math.round(mask[m]!/40), weight=mask[m+1]!/255
+    if(id<3||id>5||weight<.12)continue
+    const o=(y*w+x)*4
+    if(data[o+3]!<220)continue
+    // Four staggered thread rows read as a weave; amplitude stays low enough not to flicker at a distance.
+    const warp=((x+(y>>1))&3)===0?1:-.33, weft=(y&3)===0?.72:-.24
+    const k=1+weight*(warp+weft)*.025
+    for(let ch=0;ch<3;ch++)data[o+ch]=Math.round(Math.min(255,Math.max(0,data[o+ch]!*k)))
+  }
+}
+
 /** A whole look: recoloured, then (the player's own figure) doubled with the face sharpened, then makeup. */
 export function dressPixels(base: Uint8ClampedArray, mask: Uint8ClampedArray, w: number, h: number, c: Colours, opts: { sharp?: boolean; makeup?: Makeup }): { data: Uint8ClampedArray<ArrayBuffer>; w: number; h: number } {
   let data: Uint8ClampedArray<ArrayBuffer> = new Uint8ClampedArray(base)
   recolour(data, mask, w, h, c)
+  const mw=w,mh=h
   if (opts.sharp) {
     data = double(data, w, h); w *= 2; h *= 2
     if (hasMakeup(opts.makeup)) paintMakeup(data, w, h, opts.makeup!)
     sharpenFace(data, w, h, 0.6)
   } else if (hasMakeup(opts.makeup)) paintMakeup(data, w, h, opts.makeup!)
+  if(c.studioFabric&&!c.bare&&!c.dots)studioFabricDetail(data,mask,w,h,mw,mh)
   return { data, w, h }
 }

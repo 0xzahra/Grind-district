@@ -1,5 +1,5 @@
 import { memeNetworks } from './memeNetworks.ts'
-import { memeHistoryCaption, memeHistoryFor, memeHistories } from './memeHistoryData.ts'
+import { memeHistoryCaption, memeHistoryFor, memeHistories, memeCategories, memeCategoryFor } from './memeHistoryData.ts'
 import './memeHistory.css'
 import { memeTemplates } from './memeTemplates.ts'
 
@@ -81,11 +81,20 @@ export function memeHistoryLibrary(): HTMLElement {
   node.append(el('p', 'mh-intro', 'Meet the memes behind the coins. Read their origin stories and see which networks they use.'))
   const field = el('input', 'mh-filter'); field.type = 'search'; field.placeholder = 'Search by coin, ticker or chain'; field.setAttribute('aria-label', 'Search by coin, ticker or chain')
   const count = el('p', 'mh-results'); count.setAttribute('role', 'status')
-  node.append(field, count)
+  const categories=el('div','mh-category-select');categories.setAttribute('role','group');categories.setAttribute('aria-label','Theme')
+  let selected='all'
+  const chips=[{id:'all',label:'All stories'},...memeCategories].map(cat=>{
+    const size=cat.id==='all'?memeHistories.length:memeHistories.filter(s=>memeCategoryFor(s.id)===cat.id).length
+    const item=el('button','mh-category-chip',`${cat.label} · ${size}`);item.type='button';item.dataset.category=cat.id;item.setAttribute('aria-pressed',String(cat.id==='all'));categories.append(item);return item
+  })
+  const chain=el('select','mh-filter mh-chain-filter');chain.setAttribute('aria-label','Filter by network')
+  const allChains=[...new Set(memeHistories.flatMap(s=>memeNetworks[s.id]?.map(x=>x.chain)??[]))].sort()
+  for(const label of ['All networks',...allChains]){const option=el('option','',label);option.value=label==='All networks'?'':label;chain.append(option)}
+  node.append(field,categories,chain,count)
   const group = el('section', 'mh-group')
   group.append(el('h3', 'mh-group-heading', 'Meme coins'))
   node.append(group)
-  const filters: { panel: HTMLElement; terms: string }[] = []
+  const filters: { panel: HTMLElement; terms: string; category:string; chains:string[] }[] = []
   for (const story of memeHistories) {
     if (!story.token) continue
     const panel = memeHistoryPanel(story.id)
@@ -93,6 +102,7 @@ export function memeHistoryLibrary(): HTMLElement {
     const title = panel.querySelector('.mh-trigger span')
     if (title) {
       title.textContent = story.name
+      if(['dogs','ponke','coq'].includes(story.id)){const mark=el('span','mh-logo mh-lettermark',story.symbol.slice(0,3));mark.style.backgroundColor=story.color;title.before(mark)}else{
       const logo = el('img', 'mh-logo')
       logo.src = `/coins/${story.id}.png`
       logo.alt = ''
@@ -100,6 +110,7 @@ export function memeHistoryLibrary(): HTMLElement {
       logo.loading = 'lazy'
       logo.decoding = 'async'
       title.before(logo)
+      }
     }
     const source = story.sources.find(({ url }) => new URL(url).hostname === 'knowyourmeme.com')
     if (source) {
@@ -109,19 +120,20 @@ export function memeHistoryLibrary(): HTMLElement {
     }
     group.append(panel)
     const chains = memeNetworks[story.id]?.map(item => item.chain) ?? []
-    filters.push({ panel, terms: [story.name, story.symbol, story.hook, story.culture, story.network, ...chains].join(' ').toLowerCase() })
+    filters.push({ panel, category:memeCategoryFor(story.id),chains,terms: [story.name,story.symbol,story.hook,story.culture,story.network,...chains].join(' ').toLowerCase() })
   }
   const refresh = () => {
     const terms = field.value.trim().toLowerCase().split(/\s+/).filter(Boolean)
     let found = 0
     for (const item of filters) {
-      item.panel.hidden = !terms.every(term => item.terms.includes(term))
+      item.panel.hidden = !terms.every(term => item.terms.includes(term)) || (selected!=='all'&&item.category!==selected) || (!!chain.value&&!item.chains.includes(chain.value))
       if (!item.panel.hidden) found++
     }
     group.hidden = !found
     count.textContent = found ? `${found} ${found === 1 ? 'story' : 'stories'}` : 'No matches. Try a name, ticker or chain.'
   }
-  field.addEventListener('input', refresh); refresh()
+  for(const chip of chips)chip.onclick=()=>{selected=chip.dataset.category||'all';chips.forEach(b=>b.setAttribute('aria-pressed',String(b===chip)));refresh()}
+  chain.onchange=refresh;field.addEventListener('input', refresh); refresh()
   return node
 }
 

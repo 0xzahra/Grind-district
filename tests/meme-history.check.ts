@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { memeNetworks } from '../src/memeNetworks.ts'
 import { COINS, TOKEN_IDS } from '../src/logic.ts'
-import { memeHistories, memeHistoryCaption, memeHistoryFor } from '../src/memeHistoryData.ts'
+import { memeHistories, memeHistoryCaption, memeHistoryFor, memeCategories, memeCategoryFor } from '../src/memeHistoryData.ts'
 
 const listed = ['doge', 'shib', 'pepe', 'wif', 'bonk']
 const networks = ['Dogecoin network', 'Ethereum · ERC-20 token', 'Ethereum · ERC-20 token', 'Solana · SPL token', 'Solana · SPL token']
@@ -29,8 +29,8 @@ for (const id of ['btc', 'meme', 'unit', 'dogecoin', 'DOGE', '__proto__', 'const
 console.log('meme history: verified five listed assets, real source links and separated coin/meme/plush context')
 
 const newcomers = ['floki', 'turbo', 'brett', 'mew', 'giga', 'fwog', 'degen', 'snek', 'memeland', 'neiro']
-assert.equal(memeHistories.length, 19)
-assert.equal(new Set(memeHistories.map(story => story.id)).size, 19)
+assert.equal(memeHistories.length, 22)
+assert.equal(new Set(memeHistories.map(story => story.id)).size, 22)
 assert(memeHistories.every(story => story.token && story.sources.length >= 2))
 assert.equal(memeHistoryFor('this-is-fine'), undefined)
 for (const id of newcomers) {
@@ -46,4 +46,9 @@ for (const id of newcomers) {
     else assert.equal(network.address, undefined)
   }
 }
-console.log('meme history: 19 unique coin stories, ten new logos and network records, no extra trading assets')
+console.log('meme history: 22 unique coin stories, ten new logos and network records, no extra trading assets')
+
+assert(memeHistories.every(s=>memeCategoryFor(s.id)), 'Every story has a category')
+assert.equal(new Set(memeCategories.flatMap(c=>[...c.ids])).size,22)
+for(const id of ['dogs','ponke','coq']){assert(memeHistoryFor(id));assert(memeNetworks[id]?.length);assert(!COINS.some(c=>c.id===id))}
+console.log('meme history: five complete thematic categories and three newly researched educational stories; no new trade instruments')

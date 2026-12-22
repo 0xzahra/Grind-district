@@ -858,7 +858,7 @@ export async function deleteAccount(): Promise<boolean> {
     if (w) await w.signOut().catch(() => {})
   } catch { /* */ }
   const uid = localStorage.getItem('gd.privy.userId')
-  for (const k of [CLAIMED_KEY, NEAR_KEY, SOL_KEY, 'gd.privy.userId', 'grind-district-save-v1', DRAFT_KEY, 'gd.signup.username']) {
+  for (const k of [CLAIMED_KEY, NEAR_KEY, SOL_KEY, 'gd.privy.userId', GAME_WALLET_KEY, 'grind-district-save-v1', DRAFT_KEY, 'gd.signup.username']) {
     try { localStorage.removeItem(k) } catch { /* */ }
   }
   if (uid) {

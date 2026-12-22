@@ -487,10 +487,10 @@ export function createWorld(options: {
   spot('market', mkt.x, mkt.z, 2.4, 'Grind Market', 'A covered market hall. Rent a stall, stock it, set your price and sell to the city and to other players.', undefined, 'Go inside')
   scene.add(marketFront(-29, -34, 9, 7, 4.6))
   // Grind Bank: a classical banking hall (how crypto institutions keep coins, spot crypto ETFs, a halal savings account).
-  const bank = addBuilding({ x: -53, z: -41, w: 10, d: 8, h: 6, door: 'px', title: 'Grind Bank', subtitle: 'crypto · ETFs · halal savings', seed: 71, style: 'civic', facade: 'stone' })
+  const bank = addBuilding({ x: -53, z: -41, w: 10, d: 8, h: 6, door: 'px', title: 'Grind Bank', subtitle: 'crypto · ETFs · halal savings', seed: 71, style: 'civic', facade: 'stone', ...(__STUDIO_TITLE__?{floors:2}:{}) })
   spot('bank', bank.x, bank.z, 2.4, 'Grind Bank', 'How crypto institutions keep your coins, two spot crypto ETFs to practise with, and a halal profit-sharing account.', undefined, 'Go inside')
   // The Supper Club (id 'barakah'): where friends gather to eat together.
-  const barakah = addBuilding({ x: -52, z: -28, w: 10, d: 8, h: 5, door: 'px', title: 'Supper Club', subtitle: 'friends · food · good company', seed: 73, style: 'glass', facade: 'charcoal' })
+  const barakah = addBuilding({ x: -52, z: -28, w: 10, d: 8, h: 5, door: 'px', title: 'Supper Club', subtitle: 'friends · food · good company', seed: 73, style: 'glass', facade: 'charcoal', ...(__STUDIO_TITLE__?{floors:2}:{}) })
   spot('barakah', barakah.x, barakah.z, 2.4, 'Supper Club', 'Where friends gather to eat together: dining tables of four, shared dishes and a host at the counter.', undefined, 'Go inside')
   addBuilding({ x: 12, z: -36, w: 3.2, d: 2.2, h: 2.6, door: 'pz', title: 'Lessons desk', subtitle: 'free Web3 lessons', seed: 4, style: 'kiosk' })
   scene.add(deskPoster(12, -36.62))

@@ -7,7 +7,7 @@ export type CastFigure = { m: HumanModel; h: number; l?: Look; extras?: Extras }
 // Named residents use the same figure, skin, hair and top the crowd gives them in the street (npcs.ts, citizens.ts).
 // Use one character preset for the Campus NPC and cast portrait.
 export const ZAHRA_CAST: CastFigure = __STUDIO_TITLE__
-  ? { m: 'zahra-mentor-official', h: 1.68, extras: { cap: true } }
+  ? { m: 'zahra-mentor-official', h: 1.68, extras: { cap: true, capColor: 0xf7f5ed } }
   : { m: 'woman2', h: 1.68 }
 
 export const CAST: Record<string, CastFigure> = {
