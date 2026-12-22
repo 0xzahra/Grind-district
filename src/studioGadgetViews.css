@@ -134,3 +134,18 @@ html[data-ui=light] #sheet .gadget-display .studio-device-product .gadget-head s
 @media (max-width:820px),(pointer:coarse) {
   #sheet .gadget-display .studio-device-product > .studio-device-art { min-height:0; }
 }
+
+/* Fictional studio hardware silhouettes, without manufacturer marks. */
+.studio-device-art[data-model=fold] .studio-device-art-screen{height:77%;aspect-ratio:1.03/1;border-radius:9px;transform:perspective(200px) rotateY(-12deg) rotateZ(-5deg)}
+.studio-device-art[data-model=fold] .studio-device-art-camera{left:72%;width:13%;min-width:5px;height:4px}
+.studio-device-hinge{position:absolute;left:calc(50% - 2px);top:0;bottom:0;width:4px;border-radius:50%;background:linear-gradient(90deg,#05110b66,#e7d7a740,#05110b66)}
+.studio-device-art[data-model=tablet] .studio-device-art-screen{height:77%;aspect-ratio:1.42/1;border-radius:7px;transform:rotate(-7deg)}
+.studio-device-art[data-model=tablet] .studio-device-art-camera{left:50%;width:5px;min-width:5px;height:5px}
+.studio-device-stylus{position:absolute;height:68%;width:4px;left:calc(50% + min(33cqw,80px));top:17%;border-radius:4px;background:linear-gradient(90deg,#a7b9af,#fffdf5,#e0e0d2);transform:rotate(12deg);box-shadow:0 2px 4px #07151080}
+.studio-device-art[data-model=desktop] .studio-device-art-screen,.studio-device-art[data-model=mini] .studio-device-art-screen{width:63%;max-width:183px;aspect-ratio:16/10;margin:-19px 9px 0 0;border-radius:5px}
+.studio-device-art[data-model=desktop] .studio-device-art-camera,.studio-device-art[data-model=mini] .studio-device-art-camera{top:1px;width:5px;min-width:5px;height:5px}
+.studio-device-stand{position:absolute;left:48%;top:70%;height:13%;width:6%;background:linear-gradient(90deg,#596b64,#bacac1,#687d73);transform:translateX(-50%);z-index:-1}
+.studio-device-stand:after{content:'';position:absolute;width:350%;height:5px;bottom:-3px;left:-125%;border-radius:40%;background:linear-gradient(#c9d2c9,#687d73)}
+.studio-device-computer{position:absolute;right:8%;bottom:16%;height:43%;width:13%;border-radius:4px;background:linear-gradient(105deg,#162521,#62716b 45%,#222f2a);box-shadow:0 4px 7px #04120bab}
+.studio-device-computer:after{content:'';position:absolute;top:13%;right:13%;height:3px;width:3px;border-radius:50%;background:#9ebcad}
+.studio-device-art[data-model=mini] .studio-device-computer{height:12%;width:25%;border-radius:5px;background:linear-gradient(#e1e9e2,#85958c);right:13%;bottom:11%}

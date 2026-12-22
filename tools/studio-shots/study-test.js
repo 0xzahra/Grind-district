@@ -21,6 +21,7 @@ if(new URL(location.href).searchParams.has('profile')){
  getSave().ownedVehicles=['cityhatch','phone']
  writeHomes({...readHomes(),owned:['duplex']})
  ui.open('profile')
-}else ui.open('learn')
+}else if(new URL(location.href).searchParams.has('gadgets'))ui.open('gadgets')
+else ui.open('learn')
 window.studyQA={open:panel=>ui.open(panel)}
 window.ready=true
