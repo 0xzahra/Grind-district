@@ -39,6 +39,7 @@ if(mode==='coast'){
  sky=createPhysicalSky(s,true);world.setDaylight(.56);sky.setPhase(.56)
  s.add(new T.HemisphereLight(0xdbeeff,0xb1a18b,.37))
  metro=createMetro(s,{onArrive:()=>{}});createBeach(s,'high')
+ globalThis.campusSignCheck=()=>{const sign=s.getObjectByName('Campus entrance sign');if(!sign)throw Error('Campus entrance sign missing');return {x:sign.position.x,y:sign.position.y,z:sign.position.z}}
  choose=(key)=>{if(key==='metro-cabin'){metro.board('beach');if(!metro.inside)document.querySelector('#ride-hud .rh-view').click()}else if(metro.riding)metro.alight()}
 }else if(mode==='rooms'){
  const {createInteriors}=await import('../../src/interiors.ts')

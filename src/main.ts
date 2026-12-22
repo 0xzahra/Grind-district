@@ -444,6 +444,7 @@ const apiAgents = createRemoteAgents(scene)
     ])!
     const beam = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false }))
     beam.position.y = 0; beam.renderOrder = 2; beam.userData.ghost = true
+    if (__STUDIO_TITLE__) beam.material.opacity = .28 // remain a waypoint without washing out the central Campus plaque
     firstMarker.add(gem, halo, beam); firstMarker.position.set(0, 0, -40.4) // on the ground (6 Dec: it hung 6 m up and players could not see it)
     // The beam says what it is (owner, 3 Dec: "what is that glow line?"): a sign over the gem. It leaves with the
     // marker once the first lesson is passed.

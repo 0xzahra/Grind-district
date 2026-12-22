@@ -43,7 +43,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
   root.id = 'entry'
   if (__STUDIO_TITLE__) root.classList.add('en-studio')
   root.setAttribute('aria-label', 'Welcome to Grind District')
-  const campusImage = __STUDIO_TITLE__ ? '/screens/studio/hd/campus-l.webp' : '/og-city-v9.jpg'
+  const campusImage = __STUDIO_TITLE__ ? '/screens/studio/hd/campus-entrance-l.webp' : '/og-city-v9.jpg'
   const campusDescription = __STUDIO_TITLE__ ? 'The 3D Campus and boulevard in clear daylight.' : 'Zahra and the Grind District cast outside Campus, framed by the Graduation Garden flags.'
   root.innerHTML = `
     <div class="en-shade" aria-hidden="true"></div>

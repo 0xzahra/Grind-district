@@ -27,7 +27,7 @@ const previewLinks = (html: string) => {
       .replace('<img src="/demo/replay-enter.webp" data-studio-src=', '<img src="/screens/studio/opening-phone.webp" data-studio-src=')
       .replace('<html lang="en">', '<html lang="en" data-studio-preview="true">')
       .replace('<link rel="preload" as="image" href="/og-city-v9.jpg" type="image/jpeg" fetchpriority="high" />',
-        '<link rel="preload" as="image" href="/screens/studio/hd/campus-p.webp" type="image/webp" media="(aspect-ratio < 1)" fetchpriority="high" />\n    <link rel="preload" as="image" href="/screens/studio/hd/campus-l.webp" type="image/webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high" />')
+        '<link rel="preload" as="image" href="/screens/studio/hd/campus-entrance-p.webp" type="image/webp" media="(aspect-ratio < 1)" fetchpriority="high" />\n    <link rel="preload" as="image" href="/screens/studio/hd/campus-entrance-l.webp" type="image/webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high" />')
       .replaceAll('Grind District · Learn it, try it and prove it.', 'Grind District · Explore a 3D Web3 city')
       .replaceAll('Read charts, spot scams and try minting NFTs with play money. Build your in-game CV as you pass lessons. Play free without a wallet.',
         'Explore a 3D city, take one-minute Web3 lessons, and practice with play money. Build an in-game CV. No wallet or sign-in needed to start.')

@@ -731,10 +731,10 @@ export function createArchitecture(o: {
         const portal = studioPortal(x, z + d / 2 + .29, 0, 1.9, 3.33, .18)
         extra.push(portal)
         push(stoneStudio, at(new THREE.BoxGeometry(5.32, .23, .48), 0, 5.83, .31))
-        // The first-lesson beacon is centered on the door. Letter the east wing where
-        // a new visitor can actually read CAMPUS beside that beam, not through it.
-        const name = sign(spec, 7.75, 4.50, 1.04)
-        if (name) { name.position.x += w * .305; extra.push(name) }
+        // Mount the name on the central entrance pediment, not the side wing.
+        push(stoneStudio, at(new THREE.BoxGeometry(4.65, 1.21, .21), 0, 6.49, .23))
+        const name = sign(spec, 6.49, 4.50, .36)
+        if (name) { name.name = 'Campus entrance sign'; extra.push(name) }
       }
     }
     if (style !== 'glass') corners(w, d, podH + 0.25, bodyH, x, z, style === 'brick' ? o.stone : o.stone, 0.36)

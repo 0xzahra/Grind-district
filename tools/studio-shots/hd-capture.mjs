@@ -10,7 +10,7 @@ const modes={
  metro:[['metro-station-alt',[8,6,-80],[-8,6.2,-69],[10,6,-83],[-8,6.2,-69]]],
  world:[
  ['mcgrind-outlook',[-20.5,1.90,-44.5],[-20.5,1.60,-25],[-20.5,1.90,-44.5],[-20.5,1.60,-25]],
- ['campus',[10,7.5,-15],[0,4.8,-48],[9,8,-12],[0,4.8,-48]],
+ ['campus-entrance',[10,7.5,-15],[0,4.8,-48],[9,8,-12],[0,4.8,-48]],
  ['mcgrind-facade',[-21,3.9,-38],[-24,2.3,-51],[-23,4,-35],[-24,2.0,-51]],
  ['mcgrind-hatch',[-24,2.2,-41],[-27.1,1.65,-48],[-24,2.1,-41],[-27.1,1.65,-48]],
  ['metro-station',[-13,4,-56],[-8,5.3,-70],[-13,4,-54],[-8,5.3,-70]],
@@ -29,8 +29,9 @@ const out='../studio-hd';mkdirSync(out,{recursive:true})
 try{
  for(const mode of (process.env.MODES||'world,rooms,park').split(',')){
  const p=await browser.newPage({viewport:{width:960,height:540}});p.on('pageerror',e=>console.error('PAGEERROR',mode,e.message))
- await p.goto(base+'/tools/studio-shots/hd.html?mode='+mode,{timeout:120000});await p.waitForFunction('window.hdReady',{timeout:120000})
+ await p.goto(base+'/tools/studio-shots/hd.html?mode='+mode,{timeout:120000});await p.waitForFunction('window.hdReady',undefined,{timeout:180000})
  console.log('READY',mode);await p.waitForTimeout(1800)
+ if(mode==='world'&&process.env.KEYS?.includes('campus-entrance')){const p0=await p.evaluate(()=>window.campusSignCheck());console.log('CAMPUS SIGN',JSON.stringify(p0));if(Math.abs(p0.x)>.001||p0.y<6||p0.y>7||p0.z<-42.5)throw Error('Campus sign not centered over door')}
  if(mode==='metroCabin'){
   const laps=await p.evaluate(()=>window.metroLapCheck());console.log('LAP POSE',JSON.stringify(laps))
   if(laps.length!==8||laps.some(x=>x.distance>.19||x.above>.22))throw Error('Metro lap pose not relaxed')
