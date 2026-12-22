@@ -12,6 +12,8 @@ import { mountTradingStudyLab, type StudyTab } from './tradingStudyLab.ts'
 import type { Period } from './chartViewport.ts'
 import './chartLab.css'
 import { bindTradingTheme } from './tradingTheme.ts'
+import { mountDailyChartChallenge, type DailyChallengeController } from './dailyChartChallenge.ts'
+import { dailyDoneToday } from './dailyChartData.ts'
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = '') => {
   const n = document.createElement(tag)
@@ -79,7 +81,7 @@ type PaperPosition = {
 const ZOOM_STEPS = [16, 26, 40, 60, 90, 130, 180] as const
 const REPLAY_SPEEDS = [1, 2, 4, 8] as const
 
-export function openChartLab(onClose?: () => void, initial?: { period?: Period; mode?: 'chart' | 'drills' | 'cheatsheet'; pillar?: import('./tradingDrillsData.ts').DrillPillar }): void {
+export function openChartLab(onClose?: () => void, initial?: { period?: Period; mode?: 'chart' | 'drills' | 'cheatsheet' | 'daily'; pillar?: import('./tradingDrillsData.ts').DrillPillar }): void {
   const returnTo = document.activeElement instanceof HTMLElement ? document.activeElement : null
   const dialog = el('dialog', '', 'gd-chart-lab')
   dialog.lang = 'en'
@@ -126,7 +128,8 @@ export function openChartLab(onClose?: () => void, initial?: { period?: Period; 
   let drawerOpen = false
 
   // View mode: 'chart' or 'study'
-  let viewMode: 'chart' | 'study' = 'chart'
+  let viewMode: 'chart' | 'study' | 'daily' = 'chart'
+  let dailyController: DailyChallengeController | null = null
   let activeStudyTab: StudyTab = 'drills'
   let studyController: { setTab: (t: StudyTab) => void } | null = null
 
@@ -138,9 +141,16 @@ export function openChartLab(onClose?: () => void, initial?: { period?: Period; 
   const themeCtrl = bindTradingTheme(dialog)
   const drillsModeBtn = btn('Drills', () => setMode(viewMode === 'study' && activeStudyTab === 'drills' ? 'chart' : 'study', 'drills'), 'cl-mode-btn')
   const cheatModeBtn = btn('Cheat Sheet', () => setMode(viewMode === 'study' && activeStudyTab === 'cheatsheet' ? 'chart' : 'study', 'cheatsheet'), 'cl-mode-btn')
+  const dailyModeBtn = btn('Daily', () => setMode(viewMode === 'daily' ? 'chart' : 'daily'), 'cl-mode-btn cl-daily-btn')
+  dailyModeBtn.setAttribute('aria-label', 'Daily Chart Challenge')
+  const dailyDot = el('span', '', 'cl-daily-dot')
+  dailyDot.setAttribute('aria-hidden', 'true')
+  dailyModeBtn.append(dailyDot)
+  const refreshDailyDot = () => { dailyDot.hidden = dailyDoneToday() }
+  refreshDailyDot()
   const closeBtn = btn('×', () => dialog.close(), 'cl-close')
   closeBtn.setAttribute('aria-label', 'Close Chart Lab')
-  headRight.append(themeCtrl.toggle, drillsModeBtn, cheatModeBtn, closeBtn)
+  headRight.append(themeCtrl.toggle, dailyModeBtn, drillsModeBtn, cheatModeBtn, closeBtn)
   head.append(headLeft, headRight)
 
   // --- Compact Market Bar ---
@@ -246,7 +256,11 @@ export function openChartLab(onClose?: () => void, initial?: { period?: Period; 
   const studyPanel = el('div', '', 'cl-study')
   studyPanel.hidden = true
 
-  dialog.append(head, marketBar, tfBar, toolsBar, replayBar, mainWrap, drawer, studyPanel)
+  // Daily Chart Challenge panel (one shared chart per UTC day).
+  const dailyPanel = el('div', '', 'dc-panel')
+  dailyPanel.hidden = true
+
+  dialog.append(head, marketBar, tfBar, toolsBar, replayBar, mainWrap, drawer, studyPanel, dailyPanel)
   document.body.append(dialog)
 
   // --- Helpers to compute active candle series ---
@@ -496,8 +510,26 @@ export function openChartLab(onClose?: () => void, initial?: { period?: Period; 
     }
   }
 
-  function setMode(mode: 'chart' | 'study', tab?: StudyTab) {
+  function setMode(mode: 'chart' | 'study' | 'daily', tab?: StudyTab) {
     viewMode = mode
+    dailyModeBtn.setAttribute('aria-pressed', String(mode === 'daily'))
+    dailyModeBtn.childNodes[0]!.nodeValue = mode === 'daily' ? '← Chart' : 'Daily'
+    refreshDailyDot()
+    dailyPanel.hidden = mode !== 'daily'
+    if (mode === 'daily') {
+      marketBar.hidden = true
+      tfBar.hidden = true
+      toolsBar.hidden = true
+      replayBar.hidden = true
+      mainWrap.hidden = true
+      drawer.hidden = true
+      studyPanel.hidden = true
+      pauseReplay()
+      if (!dailyController) dailyController = mountDailyChartChallenge(dailyPanel, refreshDailyDot)
+      else dailyController.refresh()
+      dailyPanel.scrollTop = 0
+      return
+    }
     if (tab) activeStudyTab = tab
     drillsModeBtn.setAttribute('aria-pressed', String(mode === 'study' && activeStudyTab === 'drills'))
     cheatModeBtn.setAttribute('aria-pressed', String(mode === 'study' && activeStudyTab === 'cheatsheet'))
@@ -1037,6 +1069,7 @@ export function openChartLab(onClose?: () => void, initial?: { period?: Period; 
 
   dialog.onclose = () => {
     themeCtrl.dispose()
+    dailyController?.dispose()
     ro.disconnect()
     cancelAnimationFrame(rafId)
     pauseReplay()
@@ -1046,6 +1079,7 @@ export function openChartLab(onClose?: () => void, initial?: { period?: Period; 
   }
 
   if (initial?.mode === 'drills' || initial?.mode === 'cheatsheet') setMode('study', initial.mode)
+  else if (initial?.mode === 'daily') setMode('daily')
   else setMode('chart')
   dialog.showModal()
   closeBtn.focus({ preventScroll: true })

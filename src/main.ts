@@ -118,6 +118,7 @@ import { formatStatsRows, isPublicStats, statsCard, statsCaption, type PublicSta
 import { startPersona, note as personaNote, notePlace, notePanel } from './persona.ts'
 import { initStaff } from './staff.ts'
 import { createPassCard } from './passCard.ts'
+import { mountFirstLessonCard } from './firstLessonCard.ts'
 watchUpdates()
 
 // Faster to get around (owner request, 8 Nov): walk 2.7 -> 3.0, run 5.5 -> 7.2 m/s. Both stay inside the
@@ -284,6 +285,7 @@ export async function startCity(onReveal: () => void, onFail: (error: unknown) =
   if (!renderer) {
     if (guidedCity) throw new Error('WebGL 2 is unavailable for the city tour')
     await startFlat(onReveal)
+    mountFirstLessonCard()
     return
   }
   renderer.outputColorSpace = THREE.SRGBColorSpace
@@ -2343,6 +2345,7 @@ const apiAgents = createRemoteAgents(scene)
   })
   // The top-bar stats pill keeps the existing public city dashboard one tap away.
   const refreshFeaturedLesson = mountFeaturedLesson(onlineChip)
+  if (!__STUDIO_TITLE__) mountFirstLessonCard()
   onActivity((kind) => { if (kind === 'skill') refreshFeaturedLesson() })
   paintChip()
   // Studio shows the public tally as soon as the existing aggregate is available, without blocking entry.

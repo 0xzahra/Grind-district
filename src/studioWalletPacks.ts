@@ -161,7 +161,7 @@ export function renderStudioBuyBalance(root: HTMLElement, options: {testCheckout
     el('p', 'Payment method (simulation)', 'swp-label'), walletMethods,
     el('p', 'Network gas would be separate if not sponsored. Purchased play credits cannot be withdrawn or transferred on-chain.', 'swp-muted'),
     begin, review, status)
-  const test=options.testCheckout??(testCheckoutBuildEnabled(import.meta.env,__STUDIO_TITLE__)?defaultTestCheckout():null)
+  const test=options.testCheckout??(testCheckoutBuildEnabled(import.meta.env,__STUDIO_TITLE__&&__PREVIEW__)?defaultTestCheckout():null)
   if(test){
     const panel=el('section','','swp-test-ledger'), title=el('strong','Isolated Base Sepolia checkout'), note=el('p','Testnet tokens have no real value. This section never sends a transaction or changes the game save. The server records test credits separately.','swp-test-note'), info=el('div','','swp-test-details'), message=el('p','','swp-status');message.setAttribute('role','status')
     const balance=el('p','Isolated test ledger: not loaded','swp-muted'), resumeId=el('input','','swp-field');resumeId.placeholder='Test order ID';resumeId.setAttribute('aria-label','Test order ID');resumeId.autocomplete='off';resumeId.spellcheck=false

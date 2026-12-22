@@ -10,7 +10,10 @@ const BUILD = (process.env.VERCEL_GIT_COMMIT_SHA ?? '').slice(0, 12) || `local-$
 // A preview only needs current narration. Production keeps the full archive so
 // old clients can still fetch retired lines. Never mutate public/ or re-encode speech.
 const preview = process.env.VERCEL_ENV === 'preview'
-const studioTitle = preview && process.env.VERCEL_GIT_COMMIT_REF === 'studio-redesign'
+const branch = process.env.VERCEL_GIT_COMMIT_REF
+// Studio is the same artwork and gameplay on the preview and the eventual main build.
+// Test-only features must still separately require __PREVIEW__ and their server flags.
+const studioTitle = (preview && branch === 'studio-redesign') || (process.env.VERCEL_ENV === 'production' && branch === 'main')
 const clips = new Set<string>()
 const publicPages = [
   'demo.html', 'how-it-works.html', 'certificates.html', 'shipped.html', 'vs-courses.html',
@@ -31,6 +34,10 @@ const previewLinks = (html: string) => {
       .replaceAll('Grind District · Learn it, try it and prove it.', 'Grind District · Explore a 3D Web3 city')
       .replaceAll('Read charts, spot scams and try minting NFTs with play money. Build your in-game CV as you pass lessons. Play free without a wallet.',
         'Explore a 3D city, take one-minute Web3 lessons, and practice with play money. Build an in-game CV. No wallet or sign-in needed to start.')
+  }
+  if (studioTitle && !preview) {
+    html = html.replaceAll('Studio Preview · test build', 'Studio Edition')
+      .replaceAll('Studio Preview', 'Studio Edition')
   }
   return origin ? html.replaceAll('https://www.grinddistrict.app/', origin + '/') : html
 }
@@ -77,6 +84,17 @@ export default defineConfig({
               .replace('Zahra and the cast outside Campus, framed by the Graduation Garden flags', 'The 3D Studio Campus and boulevard in warm sunlight')
           }
           writeFileSync(page, template)
+        }
+      },
+    },
+    studioTitle && !preview && {
+      name: 'studio-production-public-pages',
+      apply: 'build',
+      writeBundle({ dir }) {
+        if (!dir) throw new Error('Missing build destination')
+        for (const name of publicPages) {
+          const page = resolve(dir, name)
+          writeFileSync(page, previewLinks(readFileSync(page, 'utf8')))
         }
       },
     },

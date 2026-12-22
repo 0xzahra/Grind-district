@@ -1536,6 +1536,12 @@
       "push": false
     },
     {
+      "id": "u1220-daily-chart-challenge",
+      "title": "New: Daily Chart Challenge in Chart Lab",
+      "body": "Open Chart Lab and tap Daily to try today's chart. Everyone gets the same chart each day: choose Long, Short or Wait, see what happened next, and build your Daily Streak.",
+      "push": false
+    },
+    {
       "id": "u1221-studio-campus-welcome",
       "title": "Choose how you learn at Campus",
       "body": "Zahra gives you a quick welcome. Start with The Internet on the guided path, or browse Campus to pick your own lesson.",
