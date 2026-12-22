@@ -10,6 +10,9 @@
 
 The welcome image is the same Campus cast photo shown in the game. [See the current mobile welcome](public/demo/replay-enter.webp) and [the controls in the 3D plaza](public/demo/replay-walk.webp).
 
+
+**Repository trust and integration readiness:** [Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Integration readiness](docs/integrations/READINESS.md)
+
 ### Studio Preview (test branch)
 
 [Game Design Document](docs/GDD.md) · [Studio Campus media notes](docs/studio-campus-media.md)

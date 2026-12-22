@@ -1,65 +1,18 @@
 # Grind District analytics on Dune
 
-Dune cannot read Supabase directly. Export events to CSV and upload them as a Dune dataset:
+Dune is useful for independently reproducible onchain impact. Start with the public [Base certificate mint query](integrations/dune-base-certificates.sql), verify the chain/contract/event on BaseScan, and compare with the game's aggregate stats at https://www.grinddistrict.app/stats.html. No Dune dashboard has been published by this change.
 
-```bash
-SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... node scripts/export-events.mjs 2026-10-01 > events.csv
-# Dune -> Create -> Upload dataset -> events.csv  (table becomes dune.<team>.dataset_grind_events)
-```
+## Public dashboard policy
 
-Columns: id, name, anon_id, session_id, src, ref, utm_source, utm_campaign, props (JSON), created_at.
+Use public blockchain data and **only approved, anonymized aggregate** offchain counts (with tiny cohorts suppressed). Do not upload raw Supabase events, even if identified only by an anonymous ID. Raw events include session IDs, referrers, campaign data and unrestricted JSON properties, which may allow re-identification or contain sensitive material. No live database credentials or keys may appear in queries, datasets, code, logs, screenshots or chat.
 
-## Queries (replace `dataset_grind_events` with your uploaded table)
+The existing `scripts/export-events.mjs` is for authorized internal analysis only; never upload its unaggregated output publicly. If an internal cohort export is approved, aggregate within the authorized environment and check every resulting field before publication.
 
-**D1 / D30 retention by first-visit cohort**
-```sql
-with first as (
-  select anon_id, date_trunc('day', min(cast(created_at as timestamp))) as cohort
-  from dataset_grind_events where name = 'first_visit' group by 1
-), active as (
-  select distinct anon_id, date_trunc('day', cast(created_at as timestamp)) as day
-  from dataset_grind_events where name = 'session_start'
-)
-select f.cohort,
-  count(distinct f.anon_id) as users,
-  count(distinct case when a.day = f.cohort + interval '1' day then a.anon_id end) * 1.0 / count(distinct f.anon_id) as d1,
-  count(distinct case when a.day = f.cohort + interval '30' day then a.anon_id end) * 1.0 / count(distinct f.anon_id) as d30
-from first f left join active a on a.anon_id = f.anon_id
-group by 1 order by 1;
-```
+## Measures to display separately
 
-**Signups by src**
-```sql
-select coalesce(nullif(src, ''), 'direct') as src, count(*) as signups
-from dataset_grind_events where name = 'signup' group by 1 order by 2 desc;
-```
+- First-pass conversion, session length, next-day return and longer-horizon retention as distinct offchain measures. Separate signed-in and guest routes; avoid counting inferred guest sign-in as an actual event.
+- Base certificate mint transactions, unique recipient wallets and Builder Code attribution as actual public onchain measures. These do not establish player skill or unique human identity by themselves.
+- Optional EAS credential evidence only after a privacy-reviewed, consented integration is verified. Do not infer usage from deployed code, a testnet mint or an automatically created wallet.
+- Distinguish production data from test data, and state the observation period, definitions, coverage and data gaps.
 
-**Courses completed (per day and per course)**
-```sql
-select date_trunc('day', cast(created_at as timestamp)) as day,
-  json_extract_scalar(props, '$.course') as course, count(*) as completions
-from dataset_grind_events where name = 'course_complete' group by 1, 2 order by 1;
-```
-
-**CV and certificate shares**
-```sql
-select date_trunc('day', cast(created_at as timestamp)) as day, name, count(*) as shares
-from dataset_grind_events where name in ('cv_shared', 'cert_shared', 'share_click') group by 1, 2 order by 1;
-```
-
-**Transfers (in-game) and top-up attempts**
-```sql
-select date_trunc('day', cast(created_at as timestamp)) as day, name, count(*) as n,
-  sum(cast(json_extract_scalar(props, '$.amount') as double)) as volume
-from dataset_grind_events where name in ('transfer', 'topup_attempt') group by 1, 2 order by 1;
-```
-
-## Dashboard plan
-1. Counters: total players, signups (7d), courses completed (7d), CV shares (7d).
-2. Line: daily sessions and signups.
-3. Cohort table: D1 / D30 retention.
-4. Bar: signups by src (profile, cv, cert, invite, direct).
-5. Bar: completions by course.
-6. Line: transfers and top-up attempts per day.
-
-Refresh by re-exporting the CSV and replacing the dataset (daily, or after campaigns).
+Never fabricate activity or transact for the purpose of inflating an adoption dashboard. See [integration readiness](integrations/READINESS.md).

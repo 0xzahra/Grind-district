@@ -1,0 +1,36 @@
+name: Repository verification
+on:
+  push:
+    branches:
+      - chore/bitgo-readiness
+  pull_request:
+    branches:
+      - studio-redesign
+      - chore/bitgo-readiness
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VERCEL_ENV: preview
+      VERCEL_GIT_COMMIT_REF: studio-redesign
+    steps:
+      - name: Checkout exact revision
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Set up Node 26
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '26'
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Type checks, regression suite and preview build
+        run: npm run build
+      - name: Dependency advisory report (informational initially)
+        continue-on-error: true
+        run: npm audit --omit=dev --audit-level=high
