@@ -1666,6 +1666,12 @@
       "title": "See the numbers Zara is explaining",
       "body": "Watch a practice order fill at two prices, compare wick and close, and see what hot and cold wallets actually describe. Open Trading or Wallet in Campus.",
       "push": false
+    },
+    {
+      "id": "u1222-wallet-zara-narration",
+      "title": "Zara now narrates wallet types",
+      "body": "Hear the difference between receiving, authorising, and who keeps the keys in the Wallet lesson. The original Wallet Safety film is still available.",
+      "push": false
     }
   ]
 }

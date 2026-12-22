@@ -1,4 +1,4 @@
-import { cutawayDescription } from './campusWorkedVisuals.ts'
+import { describeCutaway } from './campusWorkedVisuals.ts'
 import { campusPresenter } from './campusPresenter.ts'
 import { studioFilmAsset, studioDownloadEdition } from './studioFilmEdition.ts'
 import { campusChartDescription } from './campusCandleChart.ts'
@@ -514,7 +514,7 @@ export function studio(f:Film,o:Options){
    return
   }
   clearMentorSource()
-  const scene=node('canvas','st-art');scene.width=720;scene.height=540;scene.setAttribute('role','img');scene.setAttribute('aria-label',(__STUDIO_TITLE__&&beat.cutaway)?cutawayDescription[beat.cutaway]:beat.campusChart ? campusChartDescription+(beat.campusChart==='replay' ? ' Later closes are 101, then 98.' : '') : beat.labels.replaceAll('|',', '))
+  const scene=node('canvas','st-art');scene.width=720;scene.height=540;scene.setAttribute('role','img');scene.setAttribute('aria-label',(__STUDIO_TITLE__&&beat.cutaway)?describeCutaway(beat.cutaway,beat.cutawayStage):beat.campusChart ? campusChartDescription+(beat.campusChart==='replay' ? ' Later closes are 101, then 98.' : '') : beat.labels.replaceAll('|',', '))
   const g=scene.getContext('2d',{alpha:false})!
   const presenter=showMentorFilm?campusPresenter(f.id,beat.text,scene,o.junior):undefined
   const visual=presenter?.stage??scene

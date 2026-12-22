@@ -34,3 +34,5 @@ This is an in-app visual treatment, not a new MP4 export of every course. Existi
 
 ### Trading and Wallet worked examples
 Studio Watch uses new illustrated cutaways for the actual order-book prices, fee-aware risk sizing, expectancy, drawdown, close-versus-wick, chart zones, and Wallet storage and custody examples. The charts use synthetic candles and play-money numbers already authored in the lesson. The original shots and graded decisions are unchanged. The first diamond cutaway shows the wick and the close before revealing the two later closes in the next beat; it never treats a wick or chart formation as a guarantee.
+
+The six previously caption-only Wallet beats now reuse the established Zara narration style. They cover receiving and authorising, custody, and connected versus offline signing. Wallet Safety’s original film and the Mentor bubble are unchanged.

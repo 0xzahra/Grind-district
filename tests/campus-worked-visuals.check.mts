@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { createCanvas } from '@napi-rs/canvas'
-import { drawWorkedCutaway, cutawayDescription } from '../src/campusWorkedVisuals.ts'
+import { drawWorkedCutaway, cutawayDescription, describeCutaway } from '../src/campusWorkedVisuals.ts'
 import { filmFor } from '../src/studio.ts'
 const sample = [
  ['tradeFoundations','book'],['tradeLabRisk','size'],['tradeLabRisk','expectancy'],
@@ -17,6 +17,7 @@ for (const [lesson, visual] of sample) {
 }
 const diamond=filmFor('tradeAdvancedPatterns')!.beats.filter(x=>x.cutaway==='diamond')
 assert.deepEqual(diamond.map(x=>x.cutawayStage),[1,undefined], 'show the first wick before later bars')
+assert.ok(!describeCutaway('diamond',1).includes('99'), 'do not reveal later bars to screen readers')
 assert.ok(filmFor('tradeCandles')!.beats.some(b=>b.campusChart==='replay'))
 assert.ok(filmFor('scams')!.beats.every(b=>!b.cutaway))
 console.log('PASS authored Trading and Wallet cutaways, draw paths and no earlier quiz changes.')

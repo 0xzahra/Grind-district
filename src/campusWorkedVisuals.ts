@@ -13,6 +13,11 @@ export const cutawayDescription: Record<Cutaway,string> = {
  custody:'With a custodial wallet a service controls the keys; in self-custody the user controls and backs up the keys.',
  storage:'A hot wallet signs with keys on a connected device. A cold wallet can sign offline even if its companion app is online.',
 }
+export function describeCutaway(id:Cutaway,stage?:0|1|2){
+ return id==='diamond'&&stage===1
+  ? 'Synthetic chart at the 100 level. The wick reached 98 and the bar closed at 101. Later bars are hidden.'
+  : cutawayDescription[id]
+}
 const matchers: Partial<Record<string,readonly (readonly [RegExp,Cutaway])[]>> = {
  tradeFoundations:[[/practice book the best bid|spread is 0\.40|one unit is offered|buy limit at 100\.20/i,'book']],
  tradeLabRisk:[[/hypothetical entry at 100|with 10 in loss budget/i,'size'],[/seven wins of|profit factor here/i,'expectancy'],[/peak of 1,000 followed by 750/i,'drawdown']],
