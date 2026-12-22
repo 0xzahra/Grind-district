@@ -18,7 +18,7 @@ function put(key:string,value:string){try{localStorage.setItem(key,value)}catch{
 // Keep one media element across clips. Both players follow the audio clock while speaking.
 export function clipPlayback(root: HTMLElement, status: HTMLElement) {
  const audio = new Audio()
- audio.onplaying = () => duckMusic(true)
+ audio.onplaying = null
  audio.onpause = () => duckMusic(false)
  let paused = matchMedia('(prefers-reduced-motion: reduce)').matches
  let sound=get('gd.lessonVoice')!=='off'&&get('gd.voices')!=='off'
@@ -32,7 +32,7 @@ export function clipPlayback(root: HTMLElement, status: HTMLElement) {
   observer.disconnect()
   stopLead();stopLead=()=>{}
   cancelAnimationFrame(raf)
-  audio.onloadedmetadata=audio.onended=audio.onerror=null
+  audio.onloadedmetadata=audio.onended=audio.onerror=audio.onplaying=null
   audio.pause()
   audio.removeAttribute('src')
  }
@@ -51,6 +51,20 @@ export function clipPlayback(root: HTMLElement, status: HTMLElement) {
   })
   const src=narration(text)
   let elapsed=0,last=performance.now(),lastDraw=-100,voiceDone=!src||!sound
+  // Pause the lesson clock while narration buffers. The limit is per attempt,
+  // so slow networks cannot trigger a delayed voice after a caption-only fallback.
+  let failedClip=false,attempt=0,lastMove=performance.now(),lastMedia=0
+  const fallback=()=>{
+   if(!current()||failedClip)return
+   ++attempt;failedClip=true;voiceDone=true
+   audio.pause()
+   duckMusic(false)
+   status.textContent='Narration unavailable. Tap Listen to retry; captions continue.'
+   voice.setAttribute('aria-pressed','false')
+   voice.title='Retry narration'
+   voice.setAttribute('aria-label','Retry narration')
+   voice.textContent='Listen'
+  }
   const transport=clipControls(seek,rate=>{speed=rate;audio.playbackRate=rate})
   let speed=transport.rate
   releaseVisual=()=>visual?.(elapsed,false,speed)
@@ -67,7 +81,7 @@ export function clipPlayback(root: HTMLElement, status: HTMLElement) {
    finishLead()
    elapsed=Math.min(time,duration())
    last=performance.now()
-   if(src&&sound){
+   if(src&&sound&&!failedClip){
     voiceDone=isFinite(audio.duration)&&elapsed>=audio.duration
     audio.currentTime=elapsed
     if(voiceDone)audio.pause()
@@ -80,18 +94,22 @@ export function clipPlayback(root: HTMLElement, status: HTMLElement) {
    if(pendingLead){finishLead();paused=false}else paused=!paused
    sync()
   })
-  const voice=btn('',()=>{finishLead();sound=!sound;put('gd.lessonVoice',sound?'on':'off');if(sound){status.replaceChildren();paused=false;audio.currentTime=0;elapsed=0}sync()})
+  const voice=btn('',()=>{finishLead();sound=failedClip||!sound;failedClip=false;put('gd.lessonVoice',sound?'on':'off');if(sound){status.replaceChildren();paused=false;audio.currentTime=0;elapsed=0}sync()})
   function sync(){
    toggle.textContent=paused?'Play':'Pause'
    toggle.title=toggle.textContent
    toggle.dataset.state=paused?'play':'pause'
-   voice.textContent=!src?'Captions':sound?'Sound on':'Listen';voice.disabled=!src
-   voice.setAttribute('aria-pressed',String(sound))
+   voice.textContent=!src?'Captions':sound&&!failedClip?'Sound on':'Listen';voice.disabled=!src
+   voice.setAttribute('aria-pressed',String(sound&&!failedClip))
    if(!src)voice.title='Captioned segment. Sound preference applies to recorded clips.'
-   voiceDone=!src||!sound||audio.ended||(isFinite(audio.duration)&&elapsed>=audio.duration)
+   else {voice.title=failedClip?'Retry narration':'Lesson narration';voice.setAttribute('aria-label',failedClip?'Retry narration':voice.textContent??'Lesson narration')}
+   voiceDone=!src||!sound||failedClip||audio.ended||(isFinite(audio.duration)&&elapsed>=audio.duration)
+   const requested=++attempt
+   lastMove=performance.now();lastMedia=audio.currentTime
    if(paused||voiceDone)audio.pause()
    else {
-    audio.play().catch(()=>{if(current()&&!paused&&sound){sound=false;voiceDone=true;sync();status.textContent='Tap Listen for narration.'}})
+    if(audio.readyState<2)status.textContent='Loading narration…'
+    audio.play().catch(error=>{if(current()&&requested===attempt&&!paused&&sound&&error?.name!=='AbortError')fallback()})
    }
    last=performance.now()
    cancelAnimationFrame(raf)
@@ -104,7 +122,13 @@ export function clipPlayback(root: HTMLElement, status: HTMLElement) {
    if(document.hidden){pause();return}
    const delta=Math.max(0,Math.min(.25,(now-last)/1000))*speed
    last=now
-   elapsed=src&&sound&&!voiceDone&&audio.readyState>=2?audio.currentTime:elapsed+delta
+   if(src&&sound&&!voiceDone){
+    const media=audio.currentTime
+    if(Math.abs(media-lastMedia)>.005){lastMedia=media;lastMove=now;status.replaceChildren()}
+    elapsed=media
+    if(now-lastMove>10000)fallback()
+    else if(now-lastMove>1200)status.textContent='Loading narration…'
+   }else elapsed+=delta
    if(now-lastDraw>49){draw();lastDraw=now}
    if(elapsed>=duration()&&(voiceDone||elapsed>duration()+8)){next();return}
    raf=requestAnimationFrame(tick)
@@ -113,13 +137,14 @@ export function clipPlayback(root: HTMLElement, status: HTMLElement) {
   if(src){
    audio.defaultPlaybackRate=speed;audio.src=src;audio.playbackRate=speed
    audio.onloadedmetadata=()=>{if(current())draw()}
-   audio.onended=()=>{voiceDone=true};audio.onerror=()=>{voiceDone=true;status.textContent='Recording unavailable · captions only'}
+   audio.onended=()=>{if(current())voiceDone=true};audio.onerror=()=>{if(current())fallback()}
+   audio.onplaying=()=>{if(!current())return;if(failedClip||paused||!sound){audio.pause();return}status.replaceChildren();lastMove=performance.now();duckMusic(true)}
   }
   if(pendingLead){
    toggle.textContent=toggle.title='Play'
    toggle.dataset.state='play'
-   voice.textContent=!src?'Captions':sound?'Sound on':'Listen';voice.disabled=!src
-   voice.setAttribute('aria-pressed',String(sound))
+   voice.textContent=!src?'Captions':sound&&!failedClip?'Sound on':'Listen';voice.disabled=!src
+   voice.setAttribute('aria-pressed',String(sound&&!failedClip))
    if(!src)voice.title='Captioned segment. Sound preference applies to recorded clips.'
    if(!paused){
     leadTimer=window.setTimeout(()=>{

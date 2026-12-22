@@ -37,6 +37,8 @@ export function clipPlayback(root: HTMLElement, status: HTMLElement) {
   let began=false
   audio.onplaying=()=>{
    if(!current())return
+   if(failedClip||paused||!sound){audio.pause();return}
+   status.replaceChildren();lastMove=performance.now()
    duckMusic(true)
    if(!began){began=true;onNarrationPlaying?.()}
   }
@@ -46,6 +48,20 @@ export function clipPlayback(root: HTMLElement, status: HTMLElement) {
   })
   const src=narration(text)
   let elapsed=0,last=performance.now(),lastDraw=-100,voiceDone=!src||!sound
+  // Pause the lesson clock while narration buffers. The limit is per attempt,
+  // so slow networks cannot trigger a delayed voice after a caption-only fallback.
+  let failedClip=false,attempt=0,lastMove=performance.now(),lastMedia=0
+  const fallback=()=>{
+   if(!current()||failedClip)return
+   ++attempt;failedClip=true;voiceDone=true
+   audio.pause()
+   duckMusic(false)
+   status.textContent='Narration unavailable. Tap sound to retry; captions continue.'
+   voice.setAttribute('aria-pressed','false')
+   voice.title='Retry narration'
+   voice.setAttribute('aria-label','Retry narration')
+   
+  }
   const transport=clipControls(seek,rate=>{speed=rate;audio.playbackRate=rate})
   let speed=transport.rate
   releaseVisual=()=>visual?.(elapsed,false,speed)
@@ -60,7 +76,7 @@ export function clipPlayback(root: HTMLElement, status: HTMLElement) {
   function seek(time:number){
    elapsed=Math.min(time,duration())
    last=performance.now()
-   if(src&&sound){
+   if(src&&sound&&!failedClip){
     voiceDone=isFinite(audio.duration)&&elapsed>=audio.duration
     audio.currentTime=elapsed
     if(voiceDone)audio.pause()
@@ -69,7 +85,7 @@ export function clipPlayback(root: HTMLElement, status: HTMLElement) {
    draw()
   }
   const toggle=btn('',()=>{paused=!paused;sync()})
-  const voice=btn('',()=>{sound=!sound;put('gd.lessonVoice',sound?'on':'off');if(sound){status.replaceChildren();paused=false;audio.currentTime=0;elapsed=0}sync()})
+  const voice=btn('',()=>{sound=failedClip||!sound;failedClip=false;put('gd.lessonVoice',sound?'on':'off');if(sound){status.replaceChildren();paused=false;audio.currentTime=0;elapsed=0}sync()})
   voice.className='st-audio'
   voice.disabled=!src
   voice.setAttribute('aria-label',src?'Lesson narration':'Captions only')
@@ -78,11 +94,14 @@ export function clipPlayback(root: HTMLElement, status: HTMLElement) {
    toggle.textContent=paused?'Play':'Pause'
    toggle.title=toggle.textContent
    toggle.dataset.state=paused?'play':'pause'
-   if(src)voice.setAttribute('aria-pressed',String(sound))
-   voiceDone=!src||!sound||audio.ended||(isFinite(audio.duration)&&elapsed>=audio.duration)
+   if(src){voice.setAttribute('aria-pressed',String(sound&&!failedClip));voice.setAttribute('aria-label',failedClip?'Retry narration':'Lesson narration');voice.title=failedClip?'Retry narration':'Lesson narration'}
+   voiceDone=!src||!sound||failedClip||audio.ended||(isFinite(audio.duration)&&elapsed>=audio.duration)
+   const requested=++attempt
+   lastMove=performance.now();lastMedia=audio.currentTime
    if(paused||voiceDone)audio.pause()
    else {
-    audio.play().catch(()=>{if(current()&&!paused&&sound){sound=false;voiceDone=true;sync();status.textContent='Tap the sound icon for narration.'}})
+    if(audio.readyState<2)status.textContent='Loading narration…'
+    audio.play().catch(error=>{if(current()&&requested===attempt&&!paused&&sound&&error?.name!=='AbortError')fallback()})
    }
    last=performance.now()
    cancelAnimationFrame(raf)
@@ -95,7 +114,13 @@ export function clipPlayback(root: HTMLElement, status: HTMLElement) {
    if(document.hidden){pause();return}
    const delta=Math.max(0,Math.min(.25,(now-last)/1000))*speed
    last=now
-   elapsed=src&&sound&&!voiceDone&&audio.readyState>=2?audio.currentTime:elapsed+delta
+   if(src&&sound&&!voiceDone){
+    const media=audio.currentTime
+    if(Math.abs(media-lastMedia)>.005){lastMedia=media;lastMove=now;status.replaceChildren()}
+    elapsed=media
+    if(now-lastMove>10000)fallback()
+    else if(now-lastMove>1200)status.textContent='Loading narration…'
+   }else elapsed+=delta
    if(now-lastDraw>49){draw();lastDraw=now}
    if(elapsed>=duration()&&(voiceDone||elapsed>duration()+8)){next();return}
    raf=requestAnimationFrame(tick)
@@ -104,7 +129,8 @@ export function clipPlayback(root: HTMLElement, status: HTMLElement) {
   if(src){
    audio.defaultPlaybackRate=speed;audio.src=src;audio.playbackRate=speed
    audio.onloadedmetadata=()=>{if(current())draw()}
-   audio.onended=()=>{voiceDone=true};audio.onerror=()=>{voiceDone=true;status.textContent='Recording unavailable · captions only'}
+   audio.onended=()=>{if(current())voiceDone=true};audio.onerror=()=>{if(current())fallback()}
+   
   }
   if(!root.isConnected)window.setTimeout(()=>{if(current()&&root.isConnected)sync()},0);else sync()
   return {transport,toggle,voice,pause}
