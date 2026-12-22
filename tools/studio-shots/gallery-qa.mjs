@@ -1,0 +1,4 @@
+import {createRequire} from 'node:module';const req=createRequire(import.meta.url),dir=process.env.STUDIO_BROWSER_DIR||process.cwd()+'/gd-browser-persist/node_modules',pw=req(dir+'/playwright-core')
+const chromium=(await import(dir+'/@sparticuz/chromium/build/index.js')).default
+const b=await pw.chromium.launch({executablePath:await chromium.executablePath(),args:[...chromium.args,'--disable-dev-shm-usage'],headless:true})
+try{const p=await b.newPage();p.on('pageerror',e=>console.log('PAGEERROR',e.message));await p.goto((process.env.BASE_URL||'http://127.0.0.1:4199')+'/tools/studio-shots/gallery-qa.html',{waitUntil:'domcontentloaded',timeout:120000});await p.waitForFunction('window.galleryQA',undefined,{timeout:120000});console.log('PASS',await p.evaluate(()=>galleryQA))}finally{await b.close()}

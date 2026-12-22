@@ -328,3 +328,22 @@ html body #sheet .studio-study-desk .gd-campus-bubble-panel :is(.gd-coach,.zahra
     color:#fff9e9!important;-webkit-text-fill-color:#fff9e9!important;text-shadow:none!important;opacity:1!important;
   }
 }
+
+/* Local study appearance controls use familiar symbols without extra boxes.
+   Keep tactile Playground shading in step with the workspace's own theme. */
+@media(min-width:960px) {
+  html body .studio-study-desk .studio-study-toggle button {
+    display:inline-flex;align-items:center;justify-content:center;gap:4px;padding-inline:9px!important;
+  }
+  .studio-study-toggle svg {width:15px;height:15px;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
+  html body dialog.gd-pg.studio-study-desk[data-study-tone=dark] {
+    --pg-3d-lip:#051610;--pg-3d-lip-accent:#093525;--pg-3d-rim:rgba(255,255,255,.22);--pg-3d-rim-soft:rgba(255,255,255,.14);
+    --pg-3d-shadow:rgba(2,14,9,.42);--pg-3d-sheen:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.01) 52%,rgba(0,18,11,.16));
+    --pg-3d-sink:inset 0 2px 5px rgba(0,18,11,.48),inset 0 -1px 0 rgba(255,255,255,.16);
+  }
+  html body dialog.gd-pg.studio-study-desk[data-study-tone=light] {
+    --pg-3d-lip:#aec0b4;--pg-3d-lip-accent:#6ea186;--pg-3d-rim:rgba(255,255,255,.92);--pg-3d-rim-soft:rgba(255,255,255,.85);
+    --pg-3d-shadow:rgba(11,43,32,.16);--pg-3d-sheen:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.08) 54%,rgba(16,40,24,.06));
+    --pg-3d-sink:inset 0 2px 4px rgba(11,43,32,.18),inset 0 -1px 0 rgba(255,255,255,.85);
+  }
+}

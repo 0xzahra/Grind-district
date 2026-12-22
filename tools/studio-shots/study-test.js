@@ -1,0 +1,19 @@
+import {mountUi} from '../../src/ui.ts'
+import {loadSave} from '../../src/state.ts'
+import actualMarkup from '../../index.html?raw'
+import '../../src/style.css'
+import '../../src/glass.css'
+import '../../src/cityUI.css'
+import '../../src/studioHud.css'
+console.log('Actual UI modules loaded');loadSave('low')
+const doc=new DOMParser().parseFromString(actualMarkup,'text/html')
+for(const selector of ['#sheet','#toast','#pill-rank','#pill-place','#pill-ledger','#pill-season','#pill-focus']){
+ const el=doc.querySelector(selector);if(el)document.body.append(el)
+}
+document.body.classList.add('studio-hud-mounted')
+document.documentElement.dataset.ui='light'
+const n=()=>{}
+const ui=mountUi(document.querySelector('#sheet'),document.querySelector('#toast'),{rank:document.querySelector('#pill-rank'),place:document.querySelector('#pill-place'),ledger:document.querySelector('#pill-ledger'),season:document.querySelector('#pill-season'),focus:document.querySelector('#pill-focus')},{onStyle:n,onBody:n,onLook:n,onGraphics:n,onPrefs:n,onRank:n})
+console.log('Actual mount complete');ui.open('learn')
+window.studyQA={open:panel=>ui.open(panel)}
+window.ready=true

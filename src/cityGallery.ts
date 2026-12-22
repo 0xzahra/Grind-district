@@ -107,6 +107,17 @@ export function buildCityGallery(scene: THREE.Scene, o: { obstacles: Obstacle[];
     add(new THREE.Mesh(merge(brass), new THREE.MeshStandardMaterial({ color: STUDIO_BRASS, roughness: .45, metalness: .38, emissive: 0x31240f, emissiveIntensity: .23 })))
     add(studioPortal(cx, G.z0 - .24, Math.PI, 2.13, 2.54))
     add(studioRevolvingDoor(cx, G.z0 + .16, Math.PI, 1.23, 2.91))
+    // Warm ivory luminous soffits and champagne edging make the gallery readable
+    // from inside at night without adding any dynamic light or shadow pass.
+    const soffits:THREE.BufferGeometry[] = [], rims:THREE.BufferGeometry[] = [], opal:THREE.BufferGeometry[] = []
+    for(const x of [cx-5.8,cx+5.8])for(const z of [cz-7,cz,cz+7]){
+      soffits.push(box(3.2,.10,1.05,x,G.h-.27,z))
+      rims.push(box(3.08,.045,.96,x,G.h-.34,z))
+      opal.push(box(2.75,.025,.73,x,G.h-.375,z))
+    }
+    add(new THREE.Mesh(merge(soffits),new THREE.MeshStandardMaterial({color:0xf8f4e8,roughness:.82,emissive:0xe6ddc9,emissiveIntensity:.30})))
+    add(new THREE.Mesh(merge(rims),new THREE.MeshStandardMaterial({color:STUDIO_BRASS,roughness:.45,metalness:.35})))
+    add(new THREE.Mesh(merge(opal),new THREE.MeshBasicMaterial({color:0xfff0d7,toneMapped:false})))
   }
   const frameMesh = new THREE.Mesh(merge(frame), new THREE.MeshStandardMaterial({ color: __STUDIO_TITLE__ ? STUDIO_FRAME : 0x2b2f35, roughness: 0.35, metalness: 0.7 }))
   frameMesh.castShadow = true; add(frameMesh)
@@ -202,7 +213,7 @@ export function buildCityGallery(scene: THREE.Scene, o: { obstacles: Obstacle[];
     strip.setAttribute('color', new THREE.BufferAttribute(arr, 3)); strip.deleteAttribute('uv'); strip.deleteAttribute('normal'); strips.push(strip)
     o.obstacles.push({ kind: 'circle', x: p.x, z: p.z, r: 0.62 })
   })
-  const plinthMesh = new THREE.Mesh(merge(plinths), new THREE.MeshStandardMaterial({ color: 0xd9d3c7, roughness: 0.4 })); plinthMesh.receiveShadow = true; add(plinthMesh)
+  const plinthMesh = new THREE.Mesh(merge(plinths), new THREE.MeshStandardMaterial({ color: __STUDIO_TITLE__?0xe9dfc9:0xd9d3c7, roughness: 0.4 })); plinthMesh.receiveShadow = true; add(plinthMesh)
   const bodyMesh = new THREE.Mesh(merge(bodies), new THREE.MeshBasicMaterial({ color: 0x356760, toneMapped: false })); bodyMesh.castShadow = true; add(bodyMesh)
   add(new THREE.Mesh(merge(cards), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 })))
   add(new THREE.Mesh(mergeGeometries(strips)!, new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })))
