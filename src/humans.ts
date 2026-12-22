@@ -1053,7 +1053,7 @@ export function aim(bone: THREE.Object3D, child: THREE.Object3D, want: THREE.Vec
  * (a shop mannequin). Returns at once and fills in when the model has loaded.
  */
 export type StillPose = 'stand' | 'pray' | 'kneel' | 'cheer' | 'sit' | 'pitch' | 'clap' | 'wave' | 'phone' | 'serve'
-export function posedHuman(model: HumanModel, o: { pose: StillPose; seatY?: number; look?: Look; height?: number; cap?: number; mono?: number; detail?: number; extras?: Extras; onReady?: () => void }): THREE.Group {
+export function posedHuman(model: HumanModel, o: { pose: StillPose; seatY?: number; look?: Look; height?: number; cap?: number; mono?: number; detail?: number; extras?: Extras; restHands?: boolean; onReady?: () => void }): THREE.Group {
   const root = new THREE.Group()
   const look: Look | undefined = o.mono !== undefined ? { skin: o.mono, hair: o.mono, ...o.look } : o.look
   void load(figure(model, look)).catch(error => {
@@ -1111,8 +1111,26 @@ export function posedHuman(model: HumanModel, o: { pose: StillPose; seatY?: numb
     }
     for (const s of rig.sides) {
       if (o.pose === 'sit') {
-        aim(s.upper, s.fore, dir(s.side * 0.14, -0.86, 0.48))
-        aim(s.fore, s.hand, dir(-s.side * 0.16, -0.32, 0.93))
+        if(o.restHands){
+          // Fit to each passenger's actual arm and seated thigh lengths. This is
+          // a one-time two-bone pose, not a second per-frame animation mixer.
+          const shoulder=s.upper.getWorldPosition(new THREE.Vector3()), elbow0=s.fore.getWorldPosition(new THREE.Vector3())
+          const hand0=s.hand.getWorldPosition(new THREE.Vector3()), thigh=s.thigh.getWorldPosition(new THREE.Vector3()), knee=s.knee.getWorldPosition(new THREE.Vector3())
+          const l1=shoulder.distanceTo(elbow0),l2=elbow0.distanceTo(hand0)
+          const target=thigh.clone().lerp(knee,.67).addScaledVector(vUp,.067).addScaledVector(right,s.side*.018)
+          const axis=target.clone().sub(shoulder),d=THREE.MathUtils.clamp(axis.length(),Math.abs(l1-l2)+.001,l1+l2-.001)
+          axis.normalize()
+          const bend=right.clone().multiplyScalar(s.side*.55).addScaledVector(vUp,-.85)
+          bend.addScaledVector(axis,-bend.dot(axis)).normalize()
+          const along=(l1*l1-l2*l2+d*d)/(2*d), height=Math.sqrt(Math.max(0,l1*l1-along*along))
+          const elbow=shoulder.clone().addScaledVector(axis,along).addScaledVector(bend,height)
+          const wrist=shoulder.clone().addScaledVector(axis,d)
+          aim(s.upper,s.fore,elbow.sub(shoulder).normalize())
+          aim(s.fore,s.hand,wrist.sub(s.fore.getWorldPosition(new THREE.Vector3())).normalize())
+        }else{
+          aim(s.upper, s.fore, dir(s.side * 0.14, -0.86, 0.48))
+          aim(s.fore, s.hand, dir(-s.side * 0.16, -0.32, 0.93))
+        }
       } else if (o.pose === 'pray') {
         aim(s.upper, s.fore, dir(s.side * 0.22, -0.93, 0.28))
         aim(s.fore, s.hand, dir(-s.side * 0.86, 0.22, 0.46))

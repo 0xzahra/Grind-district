@@ -9,14 +9,14 @@ export const studioScenes = [
   hd('campus','Campus and the city'),
   hd('campus-interior','Inside Campus'),
   hd('mcgrind-facade','McGrind'),
-  hd('mcgrind-hatch','McGrind pickup window'),
-  // The original dining still remains available under mcgrind-dining-{l,p}.webp.
-  hd('mcgrind-window-interior','Inside McGrind'),
+  // Alternate McGrind pickup, window and dining stills are retained as assets, not repeated in the rotation.
+  hd('chain-gallery','Chain Gallery'),
+  hd('meme-gallery','Meme Gallery'),
   hd('park-rides','Grind Park'),
   hd('park-zoo','Grind Zoo'),
   hd('beach','Grind Beach and sea'),
   hd('metro-station','Grind Metro station'),
-  hd('metro-cabin','Inside Grind Metro'),
+  hd('metro-cabin-resting','Inside Grind Metro'),
 ] as const
 
 export function startStudioSlideshow(poster:HTMLElement):()=>void {

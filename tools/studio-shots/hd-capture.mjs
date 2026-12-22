@@ -3,6 +3,8 @@ const base=process.env.BASE_URL||'http://127.0.0.1:4188',dir=process.env.STUDIO_
 const chromium=(await import(pathToFileURL(dir+'/@sparticuz/chromium/build/index.js').href)).default
 const browser=await pw.chromium.launch({executablePath:await chromium.executablePath(),args:[...chromium.args,'--enable-unsafe-swiftshader','--disable-dev-shm-usage'],headless:true})
 const modes={
+ galleries:[['chain-gallery',[-19.8,2.7,23.4],[-19.8,2.0,35.5],[-18,2.7,23.4],[-19.8,2.0,35.5]],['meme-gallery',[43.5,2.1,0],[50.7,1.65,0],[43.5,2.05,1],[50.7,1.6,0]]],
+ metroCabin:[['metro-cabin',[0,0,0],[0,0,0],[0,0,0],[0,0,0]]],
  coast:[['beach-alt',[29,4.6,-65.0],[45,1.9,-94],[29,4.6,-65],[45,1.9,-94]]],
  cafe:[['mcgrind-hatch-staff',[-24.1,2.15,-43.5],[-25.7,1.55,-48.2],[-25.1,2.15,-43],[-25.7,1.55,-48.2]]],
  metro:[['metro-station-alt',[8,6,-80],[-8,6.2,-69],[10,6,-83],[-8,6.2,-69]]],
@@ -29,6 +31,10 @@ try{
  const p=await browser.newPage({viewport:{width:960,height:540}});p.on('pageerror',e=>console.error('PAGEERROR',mode,e.message))
  await p.goto(base+'/tools/studio-shots/hd.html?mode='+mode,{timeout:120000});await p.waitForFunction('window.hdReady',{timeout:120000})
  console.log('READY',mode);await p.waitForTimeout(1800)
+ if(mode==='metroCabin'){
+  const laps=await p.evaluate(()=>window.metroLapCheck());console.log('LAP POSE',JSON.stringify(laps))
+  if(laps.length!==8||laps.some(x=>x.distance>.19||x.above>.22))throw Error('Metro lap pose not relaxed')
+ }
  for(const [key,a,b,c,d] of modes[mode]){if(process.env.KEYS&&!process.env.KEYS.split(',').includes(key))continue;
   for(const [suffix,pos,target,w,h] of (key==='mcgrind-outlook'?[['wide',a,b,1920,480]]:[['l',a,b,1920,1080],['p',c,d,1080,1920]])){
    if(key==='mcgrind-window-interior'){await p.evaluate(args=>window.captureHD(...args),[key,pos,target,480,270]);await p.waitForTimeout(1000)}

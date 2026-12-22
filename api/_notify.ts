@@ -179,7 +179,7 @@ export async function broadcastUpdate(db: SupabaseClient, id: string): Promise<{
   const webpush = (await import('web-push')).default
   const k = vapidKeys()
   webpush.setVapidDetails('mailto:noreply@grinddistrict.app', k.pub, k.priv)
-  const payload = JSON.stringify({ title: latest.title.slice(0, 80), body: String(latest.body ?? '').slice(0, 200), url: `${ORIGIN}/?src=push-update`, tag: `update:${id}`, image: notePicture(latest.title, String(latest.body ?? ''), 'See what is new'), cta: 'See what is new' })
+  const payload = JSON.stringify({ title: latest.title.slice(0, 80), body: String(latest.body ?? '').slice(0, 200), url: `${ORIGIN}/?src=push-update`, tag: `update:${id}`, icon: ORIGIN + '/notify/zahra-studio-icon.png', image: notePicture(latest.title, String(latest.body ?? ''), 'See what is new'), cta: 'See what is new' })
   let sent = 0, devices = 0, emailed = 0
   // A few players at a time, so the function stays well inside its time limit.
   for (let i = 0; i < files.length; i += 8) {
@@ -217,7 +217,7 @@ async function sendUpdateMail(db: SupabaseClient, user: string, note: Update) {
 
 /** The big picture for a notification: Zahra beside the words (api/og.ts, kind=note). */
 export const notePicture = (title: string, body: string, cta: string) =>
-  `${ORIGIN}/api/og?kind=note&t=${encodeURIComponent(title.slice(0, 70))}&b=${encodeURIComponent(body.slice(0, 120))}&c=${encodeURIComponent(cta.slice(0, 24))}`
+  `${ORIGIN}/api/og?kind=note&v=studio2&t=${encodeURIComponent(title.slice(0, 70))}&b=${encodeURIComponent(body.slice(0, 120))}&c=${encodeURIComponent(cta.slice(0, 24))}`
 
 // ---- Come-back reminders: once a day the server looks for players who have been away ----
 // A player away two days or more gets one reminder from Zahra: their first lesson if they have not passed one,
@@ -329,7 +329,7 @@ export async function nudgeLapsed(db: SupabaseClient, dry = false, slot: 'am' | 
       let reached = false
       const subs = (await readJson<Sub[]>(db, `push/${p.username}.json`)) ?? []
       if (subs.length) {
-        const payload = JSON.stringify({ title: msg.title, body: msg.body, url, tag: 'reminder', image, cta: msg.cta })
+        const payload = JSON.stringify({ title: msg.title, body: msg.body, url, tag: 'reminder', image, icon: ORIGIN + '/notify/zahra-studio-icon.png', cta: msg.cta })
         const dead: string[] = []
         await Promise.all(subs.map((s) => webpush.sendNotification(s, payload, { TTL: 12 * 3600 }).then(() => { pushed++; reached = true }, (e: { statusCode?: number }) => { if (e?.statusCode === 404 || e?.statusCode === 410) dead.push(s.endpoint) })))
         if (dead.length) await writeJson(db, `push/${p.username}.json`, subs.filter((s) => !dead.includes(s.endpoint)))

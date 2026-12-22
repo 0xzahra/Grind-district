@@ -8,10 +8,10 @@ self.addEventListener('push', (e) => {
   try { d = e.data ? e.data.json() : {} } catch { d = { body: e.data ? e.data.text() : '' } }
   const options = {
     body: d.body || '',
-    icon: d.icon || '/notify/zahra-icon.png',
+    icon: d.icon || '/notify/zahra-studio-icon.png',
     badge: '/icons/badge-96.png',
     tag: d.tag || 'gd',
-    renotify: true,
+    renotify: d.tag !== 'reminder',
     timestamp: Date.now(),
     vibrate: [80, 40, 80],
     data: { url: d.url || '/' },

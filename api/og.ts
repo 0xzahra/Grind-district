@@ -42,6 +42,8 @@ const inviteLink = (u: string) => `${ORIGIN}/?src=invite${u ? `&ref=${u}` : ''}`
 /** A phone notification's big picture (1024 x 512): Zahra beside the message, in the game's colours. Android shows
  *  it under the title when the notification is opened; it is cached hard, as the same words make the same picture. */
 function notePicture(q: URLSearchParams): Response {
+  // Preview cards must use preview assets, never the old production portrait.
+  const artOrigin = process.env.VERCEL_ENV === 'preview' ? 'https://grind-district-git-studio-redesign-zahra-projects.vercel.app' : ORIGIN
   const title = (q.get('t') ?? 'Grind District').slice(0, 70)
   const body = (q.get('b') ?? '').slice(0, 120)
   const cta = (q.get('c') ?? 'Tap to play').slice(0, 24)
@@ -49,12 +51,12 @@ function notePicture(q: URLSearchParams): Response {
     // A warm light behind Zahra, and a thin gold line along the foot.
     h('div', { position: 'absolute', left: -80, top: 40, width: 520, height: 520, borderRadius: 260, background: 'radial-gradient(circle, rgba(233,207,142,0.38) 0%, rgba(233,207,142,0.08) 55%, rgba(233,207,142,0) 70%)' }),
     h('div', { position: 'absolute', left: 0, bottom: 0, width: 1024, height: 6, background: 'linear-gradient(90deg, #b8923f 0%, #e9cf8e 50%, #b8923f 100%)' }),
-    { type: 'img', props: { src: `${ORIGIN}/notify/zahra.png`, width: 262, height: 512, style: { position: 'absolute', left: 70, top: 22 } } },
+    { type: 'img', props: { src: artOrigin + '/notify/zahra-studio.png', width: 270, height: 502, style: { position: 'absolute', left: 65, top: 10 } } },
     h('div', { position: 'absolute', left: 390, top: 46, width: 590, height: 420, flexDirection: 'column', justifyContent: 'center' },
-      { type: 'img', props: { src: `${ORIGIN}/brand/logo-new.png`, width: 150, height: 93, style: { marginBottom: 22 } } },
-      h('div', { fontSize: title.length > 34 ? 46 : 54, fontWeight: 800, color: '#f7f3ea', lineHeight: 1.12 }, title),
-      ...(body ? [h('div', { fontSize: 27, color: '#c3cec7', marginTop: 16, lineHeight: 1.35 }, body)] : []),
-      h('div', { marginTop: 28 },
+      { type: 'img', props: { src: artOrigin + '/brand/logo-new.png', width: 150, height: 93, style: { marginBottom: 22 } } },
+      h('div', { fontSize: title.length > 52 ? 38 : title.length > 34 ? 44 : 52, fontWeight: 800, color: '#f7f3ea', lineHeight: 1.12 }, title),
+      ...(body ? [h('div', { fontSize: 25, color: '#c3cec7', marginTop: 14, lineHeight: 1.35 }, body)] : []),
+      h('div', { marginTop: 22 },
         h('div', { padding: '14px 30px', borderRadius: 999, background: 'linear-gradient(180deg, #3bfaa4 0%, #12d77c 100%)', color: '#04160e', fontSize: 26, fontWeight: 800 }, cta))))
   return new ImageResponse(tree as never, { width: 1024, height: 512, headers: { 'cache-control': 'public, max-age=86400, s-maxage=604800, immutable' } })
 }

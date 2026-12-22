@@ -14,6 +14,21 @@ if(mode==='coast'){
  const {createBeach}=await import('../../src/beach.ts');createBeach(s,'high');sky=createPhysicalSky(s,true);const sun=new T.DirectionalLight(0xffefd5,2.1);sun.position.set(-30,60,20);s.add(sun,new T.HemisphereLight(0xcfe8ff,0xa49d77,1.3));s.fog=new T.FogExp2(0xaccde8,.00035)
 }else if(mode==='cafe'){
  const {mcgrindWindow,mcgrindDining,mcgrindPatio}=await import('../../src/grindCafe.ts');const win=mcgrindWindow(-28,-50.7,7,true);service=win.people;const dining=mcgrindDining(true),patio=mcgrindPatio(-28,-45.75,true);s.add(win.group,dining.group,patio.group);const ground=new T.Mesh(new T.PlaneGeometry(52,52),new T.MeshStandardMaterial({color:0xdcceb3,roughness:.95}));ground.rotation.x=-Math.PI/2;ground.position.set(-24,0,-48);s.add(ground);sky=createPhysicalSky(s,true);const sun=new T.DirectionalLight(0xffefd5,2.1);sun.position.set(-30,60,20);s.add(sun,new T.HemisphereLight(0xddeeff,0xb9a98e,1.3));await new Promise((resolve,reject)=>{const start=performance.now();const timer=setInterval(()=>{const employee=service.getObjectByName('McGrind serving employee');if(employee?.userData.serveReach){clearInterval(timer);resolve()}else if(performance.now()-start>60000){clearInterval(timer);reject(Error('Employee rig missing'))}},100)});
+}else if(mode==='galleries'){
+ const {buildCityGallery}=await import('../../src/cityGallery.ts');const {buildMemeGallery}=await import('../../src/memeGalleryWorld.ts')
+ const obstacles=[];buildCityGallery(s,{obstacles});buildMemeGallery(s,obstacles,true)
+ sky=createPhysicalSky(s,true);sky.setPhase(.56);s.fog=new T.FogExp2(0xaccde8,.00035)
+ const sun=new T.DirectionalLight(0xffefda,1.75);sun.position.set(-25,55,15);s.add(sun,new T.HemisphereLight(0xe6f1ff,0xb7a38b,1.1))
+}else if(mode==='metroCabin'){
+ const {createMetro}=await import('../../src/metro.ts');const {createBeach}=await import('../../src/beach.ts')
+ metro=createMetro(s,{onArrive:()=>{}});createBeach(s,'high');sky=createPhysicalSky(s,true)
+ const sun=new T.DirectionalLight(0xffefd5,1.9);sun.position.set(-30,60,20);s.add(sun,new T.HemisphereLight(0xcfe8ff,0xa49d77,1.2));s.fog=new T.FogExp2(0xaccde8,.00035)
+ metro.board('beach');if(!metro.inside)document.querySelector('#ride-hud .rh-view').click()
+ await new Promise((resolve,reject)=>{const start=performance.now(),t=setInterval(()=>{const riders=[];s.traverse(o=>{if(o.name==='metro-passenger')riders.push(o)});if(riders.length===4&&riders.every(o=>o.getObjectByName('Bip01_L_Hand')&&o.getObjectByName('Bip01_R_Hand'))){clearInterval(t);resolve()}else if(performance.now()-start>90000){clearInterval(t);reject(Error('Metro passenger rigs not ready'))}},125)})
+ globalThis.metroLapCheck=()=>{
+  s.updateMatrixWorld(true);const out=[];s.traverse(o=>{if(o.name!=='metro-passenger')return;for(const side of ['L','R']){const hand=o.getObjectByName('Bip01_'+side+'_Hand').getWorldPosition(new T.Vector3()),thigh=o.getObjectByName('Bip01_'+side+'_Thigh').getWorldPosition(new T.Vector3()),knee=o.getObjectByName('Bip01_'+side+'_Calf').getWorldPosition(new T.Vector3()),target=thigh.clone().lerp(knee,.67).add(new T.Vector3(0,.067,0));out.push({distance:hand.distanceTo(target),above:hand.y-thigh.y})}})
+  return out
+ }
 }else if(mode==='metro'){
  const {createMetro}=await import('../../src/metro.ts');const {createBeach}=await import('../../src/beach.ts');metro=createMetro(s,{onArrive:()=>{}});createBeach(s,'high');sky=createPhysicalSky(s,true);const sun=new T.DirectionalLight(0xffefd5,2.1);sun.position.set(-30,60,20);s.add(sun,new T.HemisphereLight(0xcfe8ff,0xa49d77,1.3));s.fog=new T.FogExp2(0xaccde8,.00035);metro.board('beach');if(metro.inside)document.querySelector('#ride-hud .rh-view').click();
 }else if(mode==='world'){

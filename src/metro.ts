@@ -306,7 +306,8 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
     people = true
     const seats: Array<[string, number, number, number]> = [['woman2', 1, 2.4, 0x2f6fe4], ['man3', 1, -3.4, 0xd8a03a], ['woman4', -1, 3.2, 0xb03a6a], ['man1', -1, 1.6, 0x3a8a5a]]
     for (const [model, sx, z, top] of seats) {
-      const h = posedHuman(model as Parameters<typeof posedHuman>[0], { pose: 'sit', seatY: 0.48, look: { top }, detail: 0.5 })
+      const h = posedHuman(model as Parameters<typeof posedHuman>[0], { pose: 'sit', seatY: 0.48, look: { top }, detail: 0.5, restHands: __STUDIO_TITLE__ })
+      h.name = 'metro-passenger'
       h.position.set(sx * 0.95, 0.56, z); h.rotation.y = sx > 0 ? -Math.PI / 2 : Math.PI / 2
       h.traverse((o) => { o.userData.ghost = true; o.raycast = () => undefined })
       inner.add(h)
