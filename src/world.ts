@@ -5,7 +5,7 @@ import { addStudioLandscaping, paintStudioCampusArrival, paintStudioWalk, studio
 import { mentorIcon } from './mentorAppearance.ts'
 import { buildMemeGallery, MEME_GALLERY_FOOT } from './memeGalleryWorld.ts'
 import { ESTATE_ZONES } from './estate.ts'
-import { HOUSES, type HouseId } from './houses.ts'
+import { HOUSES, type HouseId, type homeUnit } from './houses.ts'
 import type { Graphics, PanelId, Season, TimeOfDay } from './logic.ts'
 import { LOOK, lightBudget } from './lookPalette.ts'
 import { liteOn } from './deviceTier.ts'
@@ -132,6 +132,7 @@ export function createWorld(options: {
   playable?: boolean
   /** Optional verification override for the architectural draw batches. */
   architectureChunkSize?: number
+  homeUnit?: NonNullable<ReturnType<typeof homeUnit>>
   rankLabel: string
   getSeries: () => Series
 }): World {
@@ -668,7 +669,7 @@ export function createWorld(options: {
       seed: home.seed,
       style: 'house',
     })
-    spot(home.id, door.x, door.z, 2.2, home.spotTitle, home.body, 'house', home.enter, home.id)
+    spot(home.id, door.x, door.z, 2.2, home.spotTitle, home.id==='yours'&&options.homeUnit?options.homeUnit.label+'. '+home.body:home.body, 'house', home.enter, home.id)
     if (home.id === 'yours') {
       // Landmark so the player can find home from the plaza: brass roof marker + street signpost.
       const marker = solid(new THREE.OctahedronGeometry(0.6, 0), trim, false)
@@ -681,7 +682,10 @@ export function createWorld(options: {
         g.fillStyle = '#14110e'; g.fillRect(0, 0, 256, 80)
         g.strokeStyle = '#c9a25e'; g.lineWidth = 4; g.strokeRect(4, 4, 248, 72)
         g.fillStyle = '#f2ece0'; g.font = '600 38px -apple-system, BlinkMacSystemFont, "Inter Variable", Inter, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'
-        g.fillText('YOUR HOUSE', 128, 42)
+        if(options.homeUnit){
+          g.font='700 30px Inter,sans-serif';g.fillText('UNIT '+options.homeUnit.number,128,28,230)
+          g.font='500 18px Inter,sans-serif';g.fillText('@'+options.homeUnit.owner,128,58,230)
+        }else g.fillText('YOUR HOUSE', 128, 42)
       }), roughness: 0.6 }))
       plate.position.set(door.x - 1.4, 2.2, door.z + 1.6)
       plate.rotation.y = -Math.PI / 2

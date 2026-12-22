@@ -61,7 +61,7 @@ import { mountStudioPhoneMenu } from './studioPhoneMenu.ts'
 import { money, decodeShare, rankFor, seasonAt, wearsPlate, type DroneId, type Graphics, type SkillId } from './logic.ts'
 import { drawMinimap, bakeSatellite, satelliteUrl } from './minimap.ts'
 import { GUIDE } from './guide.ts'
-import { HOUSES } from './houses.ts'
+import { HOUSES, homeUnit } from './houses.ts'
 import { createNet } from './net.ts'
 import { encodeShare, VEHICLES } from './logic.ts'
 import type { Ride, RideOpts } from './ride.ts'
@@ -307,6 +307,7 @@ export async function startCity(onReveal: () => void, onFail: (error: unknown) =
     aspect,
     reduceMotion,
     playable: true,
+    homeUnit: __STUDIO_TITLE__&&getSave().signedUp?homeUnit(getSave().username)??undefined:undefined,
     rankLabel: rankFor(getSave().xp).label,
     getSeries: () => ({ unit: getSave().unitHist, meme: getSave().memeHist }),
   })

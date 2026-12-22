@@ -18,6 +18,8 @@ const ui=mountUi(document.querySelector('#sheet'),document.querySelector('#toast
 console.log('Actual mount complete');
 if(new URL(location.href).searchParams.has('profile')){
  getSave().houseClaimed=true
+ getSave().signedUp=true
+ getSave().username='sample_owner'
  getSave().ownedVehicles=['cityhatch','phone']
  writeHomes({...readHomes(),owned:['duplex']})
  ui.open('profile')

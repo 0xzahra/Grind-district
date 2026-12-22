@@ -71,7 +71,7 @@ import { clubNodes } from './stockClub.ts'
 import { KIT_USD, kitOwned, buyKit, makeup, setMakeup, LIPSTICK, BLUSH as BLUSH_SHADES, SHADOW, sampleSvg, LINER_SVG } from './makeup.ts'
 import { lookShot, newShootBatch, type Frame } from './lookShots.ts'
 import type { Extras, HumanModel, Look } from './humans.ts'
-import { HOUSES, type HouseId } from './houses.ts'
+import { HOUSES, homeUnit, type HouseId } from './houses.ts'
 import { languagePicker } from './i18n.ts'
 import { mountDeviceLaunchers } from './deviceLauncher.ts'
 import { renderCalendar } from './calendar.ts'
@@ -721,10 +721,10 @@ export function mountUi(
         if(collectionLoaded||!ownedFold.open||getSave()!==save)return
         collectionLoaded=true
         const homeIds=readHomes().owned
-        if(save.houseClaimed)add('Starter home','Your city room')
+        if(save.houseClaimed)add('Starter home',save.signedUp?homeUnit(save.username)?.label??'Your city room':'Your city room')
         for(const home of HOMES.filter(h=>Array.isArray(homeIds)&&homeIds.includes(h.id))){
           const img=document.createElement('img');img.src='/assets/realty/'+home.id+'.webp';img.alt='';img.loading='lazy';img.decoding='async';img.width=640;img.height=360
-          add(home.title,home.where,img)
+          add(home.title,save.signedUp?homeUnit(save.username,home.id)?.label??home.where:home.where,img)
         }
         for(const car of VEHICLES.filter(v=>v.kind==='car'&&(save.ownedVehicles??[]).includes(v.id)))add(car.label,'Owned in-game car',itemPic(car.id,car.label,{nameplate:false}))
         if(!collection.childElementCount)collection.append(para('No homes or cars owned yet. Your collection appears here as you play.','muted'))
@@ -1903,7 +1903,9 @@ export function mountUi(
     switch (home.id) {
       case 'yours': {
         const claimed = getSave().houseClaimed
+        const unit=__STUDIO_TITLE__&&getSave().signedUp?homeUnit(getSave().username):null
         return renderSimple('Your house', [
+          ...(unit?[para(unit.label,'kicker'),para('Your own private room. The unit reference identifies your home; inviting someone still uses the existing visit controls.','muted')]:[]),
           para('Front room, a desk, and a closet. Messaging and voice are later.'),
           para(claimed ? 'The key is yours. The notes house, the set house, the grove house, and a vacant room are on this row.' : 'The room is empty until you claim it.'),
           button(claimed ? 'The room is yours' : 'Claim the room', 'primary', () => {
