@@ -6,8 +6,9 @@ import { CTRL, SHOW_AIRPORT, STATIONS } from './metroRoute.ts'
 
 /** `where` is the row's direction in the list of places; `inside` marks a ride or lounge within a bigger place (a pin on
  *  the map, but not its own row in the list: the row for the place it is inside covers it). */
-export type FarPlace = { id: string; area: 'park' | 'airport'; title: string; glyph: string; kind: 'fun' | 'nature' | 'travel' | 'thrill'; x: number; z: number; at?: [number, number]; text: string; where: string; inside?: string }
+export type FarPlace = { id: string; area: 'park' | 'airport' | 'mall'; title: string; glyph: string; kind: 'fun' | 'nature' | 'travel' | 'thrill' | 'shop'; x: number; z: number; at?: [number, number]; text: string; where: string; inside?: string }
 const FAR_ALL: FarPlace[] = [
+  { id: 'mall', area: 'mall', title: 'Grind Mall', glyph: '◇', kind: 'shop', x: 104, z: -26, where: 'East, outside the central city', text: 'Free visit to the real two-floor shopping mall: Grind Fresh, fashion, tech, pharmacy, food court and cinema.' },
   { id: 'park', area: 'park', title: 'Grind Park', glyph: '🎡', kind: 'fun', x: -122, z: 128, where: 'Southwest', text: 'Ferris wheel, carousel, roller coaster, water slides, swings and a slide, a picnic lawn, a lake and ice cream.' },
   { id: 'wheel', area: 'park', title: 'Ferris wheel & carousel', glyph: '🎠', kind: 'fun', x: -145, z: 150, at: [-128, 142.4], text: 'A slow turn over the whole district, then the carousel.', where: 'Grind Park', inside: 'park' },
   { id: 'coaster', area: 'park', title: 'Roller coaster', glyph: '🎢', kind: 'thrill', x: -171, z: 116, at: [-171, 117.8], text: 'Lift hill, drop and loop.', where: 'Grind Park', inside: 'park' },
@@ -105,7 +106,7 @@ export function districtMapNodes(_button: Btn, o: { city?: CityLayer; goFar: (p:
   }
   for (const st of STATIONS) pin(X(st.at[0]), st.at[1], 'rm-stn', st.id === 'park' || st.id === 'airport' ? '' : st.title, null, { r: 4, fill: '#fff', side: true })
   for (const c of o.city?.pins ?? []) pin(c.x, c.z, 'rm-pin rm-citypin', c.title, () => o.goPin(c), { r: 7, fill: KIND[c.kind ?? 'place'] ?? KIND.place })
-  for (const p of FAR) pin(X(p.x), p.z, `rm-pin rm-${p.kind}`, p.title, () => o.goFar(p), { r: 10, glyph: p.glyph, side: p.id === 'park' || p.id === 'airport' })
+  for (const p of FAR) pin(X(p.x), p.z, `rm-pin rm-${p.kind}`, p.title, () => o.goFar(p), { r: 10, glyph: p.glyph, side: p.id === 'park' || p.id === 'airport' || p.id === 'mall', ...(p.kind === 'shop' ? { fill: KIND.shop } : {}) })
   if (o.city?.me) pin(o.city.me.x, o.city.me.z, 'rm-me', '', null, { r: 5, fill: '#4fa3ff' })
   wrap.append(svg)
 

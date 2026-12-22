@@ -174,7 +174,7 @@ type Hooks = {
   /** Go to a street spot by id (map pins for places that are not rooms). */
   goSpot?: (id: string) => void
   /** Go to a place beyond the centre (Grind Park, the airport), optionally to a spot inside it. */
-  goFar?: (area: 'park' | 'airport', at?: [number, number], title?: string) => void
+  goFar?: (area: 'park' | 'airport' | 'mall', at?: [number, number], title?: string) => void
   portrait?: (yaw?: number, into?: HTMLCanvasElement, hi?: boolean) => string | null
   recapPortrait?: () => string | null
   /** The rank ladder (moved from the Balance sheet to the Profile). */
@@ -1122,19 +1122,13 @@ export function mountUi(
         let yaw = 0, queued = false, dragX: number | null = null
         const draw = () => { queued = false; if (cv.isConnected) hooks.portrait?.(yaw, cv) }
         const later = () => { if (queued) return; queued = true; requestAnimationFrame(() => window.setTimeout(draw, 0)) }
-        if (__STUDIO_TITLE__) {
-          const dial = document.createElement('div')
-          dial.className = 'studio-character-turn'
-          dial.setAttribute('role', 'group')
-          dial.setAttribute('aria-label', 'Rotate avatar preview')
-          for (const [label, mark, turn] of [['Turn left', '↶', -Math.PI / 6], ['Face front', '○', 0], ['Turn right', '↷', Math.PI / 6]] as const) {
-            const key = button(mark, 'ghost', () => { yaw = turn ? yaw + turn : 0; later() })
-            key.setAttribute('aria-label', label)
-            key.title = label
-            dial.append(key)
-          }
-          fit.append(dial)
-        }
+        // Keep the portrait itself as the control rather than repeating three rotate buttons.
+        cv.tabIndex = 0
+        cv.setAttribute('aria-label', 'Your current outfit. Drag to turn, or use the left and right arrow keys.')
+        cv.addEventListener('keydown', (e) => {
+          if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+          e.preventDefault(); yaw += e.key === 'ArrowLeft' ? -Math.PI / 6 : Math.PI / 6; later()
+        })
         redrawOutfit = later
         later()
         // Rendering immediately helps with geometric edits; async texture/figure changes send a

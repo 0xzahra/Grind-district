@@ -31,29 +31,15 @@ html body #sheet .studio-character-gallery canvas.outfit-preview {
     radial-gradient(ellipse at 39% 31%,#f8f4e8 0%,#ead6ac 70%,#a88249 100%);
 }
 html body #sheet .studio-character-gallery .outfit-hint { color: #f8f4e8; }
-.studio-character-turn {
-  display: grid;
-  grid-template-columns: repeat(3,minmax(0,1fr));
-  gap: 5px;
-  width: min(100%, 310px);
-  margin: 8px auto;
+html body #sheet .studio-character-gallery canvas.outfit-preview:focus-visible {
+  outline: 2px solid #00e676;
+  outline-offset: 2px;
 }
-html body #sheet .studio-character-gallery .studio-character-turn button {
-  min-height: 44px;
-  min-width: 0;
-  padding: 4px;
-  white-space: normal;
-  background: linear-gradient(#386e58,#0a2c21)!important;
-  color: #f8f4e8!important;
-  -webkit-text-fill-color: #f8f4e8!important;
-  border: 1px solid #d4b475!important;
-}
-.studio-character-turn button:focus-visible { outline: 2px solid #00e676; outline-offset: 2px; }
 @layer wardrobe-wallet {
   html body #sheet .bt-fit.studio-character-gallery:has(.outfit-stage) {
     display: grid;
     grid-template-columns: clamp(89px, 25vw, 112px) minmax(0,1fr);
-    grid-template-areas: "portrait look" "portrait hint" "portrait turn" "portrait bodies";
+    grid-template-areas: "portrait look" "portrait hint" "portrait bodies";
     gap: 6px 10px;
     align-content: center;
   }
@@ -69,16 +55,6 @@ html body #sheet .studio-character-gallery .studio-character-turn button {
     color: #e4d2a9!important;
     width: auto;
   }
-  html body #sheet .studio-character-gallery .studio-character-turn { grid-area: turn; margin: 0; }
-  html body #sheet .studio-character-gallery .studio-character-turn button {
-    font-size: 18px!important;
-    line-height: 1;
-    font-weight: 750;
-    color: #f8f4e8!important;
-    -webkit-text-fill-color: #f8f4e8!important;
-    border: 1px solid #d4b475!important;
-    background: linear-gradient(#386e58,#0a2c21)!important;
-  }
   html body #sheet .studio-character-gallery .tabs {
     grid-area: bodies;
     overflow-wrap: anywhere;
@@ -90,7 +66,7 @@ html body #sheet .studio-character-gallery .studio-character-turn button {
   @media (min-width: 900px) and (orientation:landscape) {
     html body #sheet .bt-fit.studio-character-gallery:has(.outfit-stage) {
       grid-template-columns: minmax(0, 1fr);
-      grid-template-areas: "look" "portrait" "hint" "turn" "bodies";
+      grid-template-areas: "look" "portrait" "hint" "bodies";
     }
     html body #sheet .studio-character-gallery .bt-caption { text-align: center; }
   }

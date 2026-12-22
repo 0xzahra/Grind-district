@@ -757,7 +757,7 @@ const apiAgents = createRemoteAgents(scene)
   })
   /** Extra map pins: [spot id, label, kind] (kind colours the pin). */
   const MAP_EXTRA: Array<[string, string, string]> = [
-    ['hospital', 'Hospital', 'health'], ['venue-hotel', 'The Grind Grand hotel', 'stay'], ['venue-mall', 'Grind Mall', 'shop'],
+    ['hospital', 'Hospital', 'health'], ['venue-hotel', 'The Grind Grand hotel', 'stay'],
     ['cruise', 'Harbour, cruises & party yacht', 'travel'], ['realty', 'Grind Realty', 'home'], ['villas', 'Villa row', 'home'],
     ['crown-lift', 'Crown penthouse', 'home'], ['race', 'Raceway', 'fun'], ['casino', 'Casino (closed)', 'fun'],
     ['graduation', 'Graduation 🎓', 'learn'], ['society', 'Etiquette House', 'learn'], ['market', 'Market hall', 'shop'],
@@ -778,11 +778,11 @@ const apiAgents = createRemoteAgents(scene)
   // Full-body card camera, independent of the normal city/booth/Profile portrait paths.
   let recapPortraitShot: ReturnType<typeof createPortrait> | undefined
   applyDriveAlpha()
-  function travelFar(area: 'park' | 'airport', at?: [number, number], title?: string) {
+  function travelFar(area: 'park' | 'airport' | 'mall', at?: [number, number], title?: string) {
     if (homeBusy || metro?.riding || ride?.driving) { ui.toast('Finish your ride or trip first.'); return }
-    // The map is a shortcut for the train, not a free pass: it costs the same $2 metro fare (free if you are
+    // Park and airport map trips are shortcuts for the train, not free passes: it costs the same $2 metro fare (free if you are
     // already there). Rides inside still charge their fare or need the day pass.
-    if (homes?.inside !== area) {
+    if (area !== 'mall' && homes?.inside !== area) {
       const paid = spendInGame(2, 'Grind Metro fare', `Map: straight to ${title ?? area}`)
       if (!paid.ok) { ui.toast(paid.message); return }
     }

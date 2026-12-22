@@ -150,10 +150,9 @@ export function cityVenues(scene: THREE.Scene, enter: (id: 'hotel' | 'mall') => 
     scene.add(p)
   }
   portal(-60.6, -34, Math.PI / 2, 'THE GRIND GRAND · HOTEL', '#d8b25a')
-  portal(60.6, -18, -Math.PI / 2, 'GRIND MALL · SUPERMARKET', '#2bd46b')
+  // The Mall is outside the central street boundary; use its true district-map location.
   return [
     { id: 'venue-hotel', x: -57.6, z: -34, r: 2.2, title: 'The Grind Grand', body: 'A grand hotel: a marble lobby, suites for the night and a rooftop infinity pool and sky bar over the whole city.', enter: 'Enter the hotel', use: () => enter('hotel') },
-    { id: 'venue-mall', x: 57.6, z: -18, r: 2.2, title: 'Grind Mall', body: 'Two floors of shops round a glass atrium: the Grind Fresh supermarket, fashion, tech, a pharmacy, a food court and a cinema.', enter: 'Enter the mall', use: () => enter('mall') },
   ]
 }
 
