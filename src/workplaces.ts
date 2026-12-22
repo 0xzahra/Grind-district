@@ -108,8 +108,24 @@ export function buildMcGrind(c: HallCtx, h: { shift: () => void; order: () => vo
   })
   // Two framed bays leave the actual doorway and the EXIT sign clear. Split one panorama across them.
   const frames: B6[] = [], rails: B6[] = []
-  const vista = new THREE.MeshBasicMaterial({ map: view, toneMapped: false })
-  const glazing = new THREE.MeshStandardMaterial({ color: 0xa6dcf6, transparent: true, opacity: 0.14, roughness: 0.12, depthWrite: false })
+  // Studio shows a captured view from immediately outside this very restaurant rather
+  // than an unrelated painted bay. The legacy panorama remains available outside Studio.
+  const studioView = __STUDIO_TITLE__ ? c.canvasTex(1536,384,g=>{
+    g.fillStyle='#a5b1a2';g.fillRect(0,0,1536,384)
+  }) : null
+  if(studioView){
+    const photo=new Image()
+    photo.onload=()=>{
+      const canvas=studioView.image as HTMLCanvasElement,g=canvas.getContext('2d')
+      if(!g)return
+      const cropH=photo.naturalWidth/4
+      g.drawImage(photo,0,(photo.naturalHeight-cropH)*.58,photo.naturalWidth,cropH,0,0,1536,384)
+      studioView.needsUpdate=true
+    }
+    photo.src='/screens/studio/mcgrind-street-real.webp'
+  }
+  const vista = new THREE.MeshBasicMaterial({ map: studioView??view, toneMapped: false })
+  const glazing = new THREE.MeshStandardMaterial({ color: __STUDIO_TITLE__ ? 0xc2e5d0 : 0xa6dcf6, transparent: true, opacity: __STUDIO_TITLE__ ? 0.09 : 0.14, roughness: 0.12, depthWrite: false })
   for (const side of [-1, 1]) {
     const z = side * 4.05
     const panel = new THREE.PlaneGeometry(5.6, 2.4)
@@ -128,8 +144,8 @@ export function buildMcGrind(c: HallCtx, h: { shift: () => void; order: () => vo
     frames.push([-9.87, 0, side * 0.75, 0.18, 2.85, 0.14])
   }
   frames.push([-9.87, 2.8, 0, 0.18, 0.12, 1.65])
-  boxes(c, dark, frames)
-  boxes(c, gold, rails)
+  boxes(c, __STUDIO_TITLE__?c.std(0x0a2c21,.38,.25):dark, frames)
+  boxes(c, __STUDIO_TITLE__?c.std(0xd4b475,.35,.3):gold, rails)
   // A lit service pass and a striped floor threshold identify the staff entrance.
   boxes(c, steel, [[5, 0.92, -0.5, 1.12, 0.05, 6.1], [5, 2.6, -0.5, 1.55, 0.32, 6.1]])
   boxes(c, bright, [[5, 2.56, -0.5, 0.8, 0.04, 5.7], [1.2, 0.014, -5.85, 0.08, 0.01, 3.25]])
