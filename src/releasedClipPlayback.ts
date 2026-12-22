@@ -17,7 +17,7 @@ function put(key:string,value:string){try{localStorage.setItem(key,value)}catch{
 export function clipPlayback(root: HTMLElement, status: HTMLElement) {
  const audio = new Audio()
  audio.onpause = () => duckMusic(false)
- let paused = matchMedia('(prefers-reduced-motion: reduce)').matches
+ let paused = __STUDIO_TITLE__ || matchMedia('(prefers-reduced-motion: reduce)').matches
  let sound=get('gd.lessonVoice')!=='off'&&get('gd.voices')!=='off'
  let raf=0, active=0
  let releaseVisual=()=>{}

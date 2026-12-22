@@ -333,3 +333,18 @@ html body #menu.entry-on #entry.en-studio #play[hidden] { display: none !importa
 #menu.entry-on:has(#entry.en-studio) > #menu-poster .studio-title-slide.is-current {opacity:1}
 @media(prefers-reduced-motion:reduce){#menu-poster .studio-title-slide{transition:none}}
 html[data-ui=light] body #menu #entry.en-studio .en-company {background:transparent!important;padding:0!important;box-shadow:none!important;color:#fff!important;text-shadow:0 1px 5px #06180f!important}
+
+/* The title controls are hardware keys, but follow the selected appearance. */
+html[data-ui='light'] body #menu.entry-on #entry.en-studio :is(.lang-pick.lang-title,.en-more summary,.en-pref) {
+  color:#12372b!important;-webkit-text-fill-color:#12372b!important;text-shadow:none!important;
+  background:linear-gradient(160deg,#fffdf6,#eee3c8 72%,#e8d7b4)!important;
+  border-color:#c3a267!important;box-shadow:inset 0 1px 1px #fff,0 2px #b39a6b,0 4px 9px #051b1440!important;
+}
+html[data-ui='light'] body #menu.entry-on #entry.en-studio :is(.lang-code,.en-pref svg,.en-more summary){color:#12372b!important;-webkit-text-fill-color:currentColor!important}
+html[data-ui='light'] body #menu.entry-on #entry.en-studio .en-more summary::after{border-color:#846a38!important}
+html[data-ui='light'] body #menu.entry-on #entry.en-studio .lang-title>span:first-child{background:#846a38!important}
+html[data-ui='light'] body #menu.entry-on #entry.en-studio .en-music[data-playing=true] svg{color:#146b44!important}
+html[data-ui='light'] body #menu.entry-on #entry.en-studio .en-actions #play.en-play {
+ --face:linear-gradient(180deg,#fffdf6,#ece5d0 65%,#e5d4ae);--edge:#ad915c;
+ background:var(--face)!important;color:#12372b!important;-webkit-text-fill-color:#12372b!important;
+}

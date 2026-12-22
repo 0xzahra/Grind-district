@@ -1,4 +1,5 @@
 import { coachBar, mentorMark } from './coachBar.ts'
+import { draggableGuide } from './draggableGuide.ts'
 import { coachCues } from './coachCues.ts'
 // The mentor receives only a stage and an authored course ID. Never pass quiz
 // choices, answer keys, typed questions or account information here.
@@ -105,27 +106,8 @@ export function lessonMentor(id: string, stage: Stage, pause: () => void) {
     panel.append(role)
   }
   guide.add(done)
-  let dragClick = false
-  if (dock) {
-    // Move the actual lesson guide, not the video or lesson scroll container.
-    const key = 'gd.lessonGuide.position.v1'
-    const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(Math.max(a,b),v))
-    const move = (x: number,y: number) => {
-      const w = button.offsetWidth || 48, h = button.offsetHeight || 48
-      const left = clamp(x,8,innerWidth-w-8), top = clamp(y,8,innerHeight-h-8)
-      dock.classList.add('gd-lesson-dragged'); dock.style.left=left+'px'; dock.style.top=top+'px'
-      dock.dataset.side = left < innerWidth / 2 ? 'left' : 'right'
-      dock.dataset.vertical = top < innerHeight / 2 ? 'upper' : 'lower'
-      return {x:left/Math.max(1,innerWidth),y:top/Math.max(1,innerHeight)}
-    }
-    let drag: {id:number;x:number;y:number;left:number;top:number;active:boolean}|null=null
-    button.addEventListener('pointerdown', e=>{ if(!e.isPrimary||e.button!==0)return;const r=button.getBoundingClientRect();drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:r.left,top:r.top,active:false}; button.setPointerCapture(e.pointerId) })
-    button.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)<6&&!drag.active)return;drag.active=true;dragClick=true;e.preventDefault();move(drag.left+dx,drag.top+dy)})
-    const release=(e:PointerEvent)=>{if(!drag||drag.id!==e.pointerId)return;if(drag.active){const pos=move(drag.left+e.clientX-drag.x,drag.top+e.clientY-drag.y);try{localStorage.setItem(key,JSON.stringify(pos))}catch{/* private mode */}window.setTimeout(()=>{dragClick=false},260)}drag=null}
-    button.addEventListener('pointerup',release);button.addEventListener('pointercancel',e=>{if(drag?.id===e.pointerId)drag=null;dragClick=false})
-    queueMicrotask(()=>{if(!dock.isConnected)return;try{const pos=JSON.parse(localStorage.getItem(key)??'null');if(Number.isFinite(pos?.x)&&Number.isFinite(pos?.y))move(pos.x*innerWidth,pos.y*innerHeight)}catch{/* invalid saved position */}})
-  }
-  button.onclick = () => { if(dragClick){dragClick=false;return}; panel.isConnected ? close() : open(true) }
+  const dragged = dock ? draggableGuide(dock,button,'gd.lessonGuide.position.v1',48) : ()=>false
+  button.onclick = () => { if(dragged())return; panel.isConnected ? close() : open(true) }
   // Keep the lesson's own narration uninterrupted. At a decision the clip
   // has stopped, so Zahra can speak one short cue beside the question.
   queueMicrotask(() => {

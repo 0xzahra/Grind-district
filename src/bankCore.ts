@@ -13,8 +13,8 @@
 export type FundId = 'gbtx' | 'geth'
 export type Fund = { id: FundId; ticker: string; name: string; coin: 'BTC' | 'ETH'; perShare: number; fee: number; fallback: number }
 export const FUNDS: Fund[] = [
-  { id: 'gbtx', ticker: 'GBTX', name: 'Grind Spot Bitcoin ETF', coin: 'BTC', perShare: 0.0005, fee: 0.0025, fallback: 95_000 },
-  { id: 'geth', ticker: 'GETH', name: 'Grind Spot Ether ETF', coin: 'ETH', perShare: 0.01, fee: 0.0025, fallback: 3_300 },
+  { id: 'gbtx', ticker: 'IBIT', name: 'iShares Bitcoin Trust ETF', coin: 'BTC', perShare: 0.0005, fee: 0.0025, fallback: 95_000 },
+  { id: 'geth', ticker: 'ETHA', name: 'iShares Ethereum Trust ETF', coin: 'ETH', perShare: 0.01, fee: 0.0025, fallback: 3_300 },
 ]
 /** The funds' launch date: fee drag counts from here. */
 export const LAUNCH = Date.UTC(2026, 0, 12)

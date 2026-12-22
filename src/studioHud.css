@@ -581,3 +581,22 @@ html body.studio-hud-mounted #gd-modal .rp-card .rp-top:not(:has(.rp-shot)){grid
 html body.studio-hud-mounted #gd-modal .rp-card .rp-chat{padding:9px;gap:7px;}
 html body.studio-hud-mounted #gd-modal .rp-card .rp-chat-replies{gap:5px;}
 html body.studio-hud-mounted #gd-modal .rp-card .rp-chat-reply{padding:6px 9px!important;min-height:36px!important;font-size:12px!important;}
+@layer studio-panels {
+ html body.studio-hud-mounted #cc-sheet .mh-library{gap:3px!important}
+ html body.studio-hud-mounted #cc-sheet .mh-library .mh-panel{margin:0 0 3px!important;border-radius:9px!important;}
+ html body.studio-hud-mounted #cc-sheet .mh-library .mh-trigger{min-height:36px!important;font:650 12px/1.15 system-ui!important;padding:4px 7px!important;gap:5px!important;}
+ html body.studio-hud-mounted #cc-sheet .mh-library .mh-logo{width:22px!important;height:22px!important;}
+ html body.studio-hud-mounted #cc-sheet .mh-library .mh-symbol{font-size:10px!important;letter-spacing:.015em!important;}
+}
+
+/* Protect the full all-time visitor total from global text wrapping. */
+@media(max-width:820px),(orientation:portrait){
+ html body.studio-hud-mounted #city-status-row button#online-chip{min-width:fit-content!important;max-width:none!important;white-space:nowrap!important;flex-wrap:nowrap!important;}
+ html body.studio-hud-mounted #city-status-row button#online-chip b{min-width:max-content!important;max-width:none!important;flex:none!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;font-variant-numeric:tabular-nums;font-size:clamp(9px,2.8vw,11px)!important;line-height:1!important;}
+ html body.studio-hud-mounted #city-status-row button#online-chip::before{width:5px!important;height:5px!important;}
+ html body.studio-hud-mounted #sheet .city-map-sheet .map-shortcuts{order:-1;justify-content:flex-start!important;gap:4px!important;margin:0 0 3px;}
+ html body.studio-hud-mounted #sheet .city-map-sheet .map-shortcuts button.ghost{min-height:34px!important;font-size:11px!important;padding:4px 7px!important;}
+}
+/* Suggestions belong to the search group, directly below the search box. */
+html body #sheet .city-map-sheet .map-search-group{order:-1;display:flex;flex-direction:column;gap:6px;min-width:0;}
+html body #sheet .city-map-sheet .map-search-group .map-shortcuts{order:0!important;}

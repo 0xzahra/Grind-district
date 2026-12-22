@@ -55,10 +55,10 @@ export function buildBank(c: HallCtx, h: { open: (tab: BankTab) => void }): Floo
     const g = cv.getContext('2d')!, now = Date.now()
     g.fillStyle = '#0b1420'; g.fillRect(0, 0, 1536, 420)
     g.strokeStyle = '#c9a25e'; g.lineWidth = 6; g.strokeRect(8, 8, 1520, 404)
-    g.fillStyle = '#e9cf8e'; g.font = `800 46px ${SANS}`; g.fillText('GRIND BANK · SPOT CRYPTO ETFs', 40, 72)
-    g.fillStyle = '#3bfaa4'; g.beginPath(); g.arc(1420, 56, 10, 0, Math.PI * 2); g.fill(); g.font = `700 30px ${SANS}`; g.fillText('LIVE', 1440, 66)
+    g.fillStyle = '#e9cf8e'; g.font = `800 46px ${SANS}`; g.fillText('GRIND BANK · ETF PRACTICE', 40, 72)
+    g.fillStyle = '#3bfaa4'; g.beginPath(); g.arc(1420, 56, 10, 0, Math.PI * 2); g.fill(); g.font = `700 30px ${SANS}`; g.fillText('SIM', 1440, 66)
     g.font = `600 26px ${SANS}`; g.fillStyle = 'rgba(233,239,245,0.62)'
-    ;['FUND', 'PRICE', 'NAV', 'PREMIUM', 'HOLDS / SHARE', 'FEE'].forEach((t, i) => g.fillText(t, [40, 520, 760, 990, 1200, 1430][i]!, 140))
+    ;['FUND', 'PRICE', 'NAV', 'PREMIUM', 'MODEL COIN', 'FEE'].forEach((t, i) => g.fillText(t, [40, 520, 760, 990, 1200, 1430][i]!, 140))
     FUNDS.forEach((f, i) => {
       const coin = livePrice(f.coin) ?? f.fallback, y = 220 + i * 95
       const n = nav(f, coin, now), p = sharePrice(f, coin, now), pr = premium(f, now)
@@ -71,7 +71,7 @@ export function buildBank(c: HallCtx, h: { open: (tab: BankTab) => void }): Floo
       g.fillStyle = 'rgba(233,239,245,0.8)'; g.fillText(`${(f.fee * 100).toFixed(2)}%`, 1430, y)
     })
     g.fillStyle = 'rgba(233,239,245,0.55)'; g.font = `500 24px ${SANS}`
-    g.fillText('Price is what a share trades at; NAV is what the coins inside are worth. Practice funds, earned cash only.', 40, 396, 1450)
+    g.fillText('Real ETF references · illustrative simulated prices, NAV and coin amounts, not exchange quotes. Play money only.', 40, 396, 1450)
     board.needsUpdate = true
   }
   paint()
@@ -80,7 +80,7 @@ export function buildBank(c: HallCtx, h: { open: (tab: BankTab) => void }): Floo
   boxes(c, brass, [[-0.5, 1.62, -c.d / 2 + 0.05, 10.6, 0.08, 0.08]])
   let t = 0
   c.onTick((dt) => { t += dt; if (t > 5) { t = 0; paint() } })
-  c.use({ id: 'etf-board', x: -0.5, z: -c.d / 2 + 1.6, r: 1.8, title: 'ETF board', body: 'Live prices of the two spot crypto ETFs. Tap to trade at the desk.', enter: 'Trade ETFs', run: () => h.open('etf') })
+  c.use({ id: 'etf-board', x: -0.5, z: -c.d / 2 + 1.6, r: 1.8, title: 'ETF board', body: 'Practice with real ETF references and simulated prices based on BTC and ETH. No actual securities trades.', enter: 'Trade ETFs', run: () => h.open('etf') })
   // The vault door on the south wall: a steel disc, its wheel and bolts.
   const vz = c.d / 2 - 0.12
   const door = c.add(new THREE.CylinderGeometry(1.45, 1.45, 0.22, 40), steel, 3.4, 1.75, vz, false); door.rotation.x = Math.PI / 2

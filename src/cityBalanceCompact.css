@@ -110,3 +110,16 @@ html body #nav.cc #cc-sheet-body .studio-wallet-compact [data-wallet-action=topu
 #cc-sheet-body .studio-wallet-activity[open] > summary::after {transform:rotate(225deg)}
 #cc-sheet-body .studio-wallet-activity > summary:focus-visible {outline:2px solid #00e676; outline-offset:-2px;border-radius:8px}
 #cc-sheet-body .studio-wallet-activity .wal-recent-head {justify-content:flex-end}
+
+/* Wallet card is dark even in the light global theme. Pair each face with its own ink. */
+@layer studio-panels {
+ html body #nav.cc #cc-sheet-body .studio-wallet-compact :is(.wal-act,.wal-door,.wal-eye):not([data-wallet-action=topup],[data-wallet-action=shop]),
+ html body #nav.cc #cc-sheet-body .studio-wallet-compact :is(.wal-act,.wal-door,.wal-eye):not([data-wallet-action=topup],[data-wallet-action=shop]) :is(small,span,svg){
+  color:#fff6dd!important;-webkit-text-fill-color:#fff6dd!important;text-shadow:none!important;
+ }
+ html body #nav.cc #cc-sheet-body .studio-wallet-compact :is([data-wallet-action=topup],[data-wallet-action=shop]),
+ html body #nav.cc #cc-sheet-body .studio-wallet-compact :is([data-wallet-action=topup],[data-wallet-action=shop]) :is(small,span,svg){
+  color:#102d20!important;-webkit-text-fill-color:#102d20!important;text-shadow:none!important;
+ }
+ html body #nav.cc #cc-sheet-body .studio-wallet-compact .wal-eye svg{stroke:#fff6dd!important}
+}

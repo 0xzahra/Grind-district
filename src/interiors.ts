@@ -1153,7 +1153,7 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
     floorY(x: number, z: number): number {
       if (!inside||publicActive) return 0
       const f = built.get(inside)?.floor
-      return f ? f(x - ORIGIN[inside].x, z - ORIGIN[inside].z) : 0
+      return (f ? f(x - ORIGIN[inside].x, z - ORIGIN[inside].z) : 0) + (__STUDIO_TITLE__ ? 0.022 : 0)
     },
     /** A room's own objects (for preparing its shaders on the first visit). */
     group(id: RoomId): THREE.Object3D | null { return built.get(id)?.group ?? null },

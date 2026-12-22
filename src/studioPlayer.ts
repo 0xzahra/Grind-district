@@ -411,7 +411,7 @@ export function studio(f:Film,o:Options){
     })
    }
    const endSegment=(watched:boolean)=>{
-    if(!active())return
+    if(!active() || (watched && __STUDIO_TITLE__ && (!engaged || !played)))return
     completed=true;video.pause()
     if(replay>=0){const q=replay;replay=-1;check(q,true);return}
     if(mentorSegment.part==='key'&&watched)coveredAppliedInFilm=true
@@ -432,7 +432,7 @@ export function studio(f:Film,o:Options){
     if(!active()||!initialized)return
     const end=mentorSegment.end??video.duration
     if(video.currentTime+0.075<mentorSegment.start){video.currentTime=mentorSegment.start;return}
-    if(mentorSegment.end!==undefined&&video.currentTime>=end){endSegment(true);return}
+    if(mentorSegment.end!==undefined&&video.currentTime>=end){if(!__STUDIO_TITLE__ || (engaged&&played))endSegment(true);return}
     if(Number.isFinite(end)&&end>mentorSegment.start)meter.style.setProperty('--at',Math.min(100,100*(video.currentTime-mentorSegment.start)/(end-mentorSegment.start))+'%')
    }
    video.onplay=()=>{if(active()){removeOpening();engaged=true}}
@@ -602,17 +602,17 @@ export function studio(f:Film,o:Options){
  root.addEventListener('touchstart',e=>{x=e.touches[0]!.clientX;y=e.touches[0]!.clientY;start=root.scrollTop},{passive:true})
  root.addEventListener('touchend',e=>{
   const t=e.changedTouches[0]!,dy=t.clientY-y
-  if((e.target as Element).closest('.st-transport,.st-mentor-video-pilot')||root.querySelector('details[open]'))return
+  if(__STUDIO_TITLE__||(e.target as Element).closest('.st-transport,.st-mentor-video-pilot,.gd-study-bubble')||root.querySelector('details[open]'))return
   if(Math.abs(dy)<55||Math.abs(dy)<Math.abs(t.clientX-x)||Math.abs(start-root.scrollTop)>6)return
   if(dy<0)next();else back()
  },{passive:true})
  let wheel=0
  root.addEventListener('wheel',e=>{
-  if(root.querySelector('details[open]')||Math.abs(e.deltaY)<20||performance.now()-wheel<520||root.scrollHeight>root.clientHeight+4)return
+  if(__STUDIO_TITLE__||root.querySelector('details[open]')||Math.abs(e.deltaY)<20||performance.now()-wheel<520||root.scrollHeight>root.clientHeight+4)return
   wheel=performance.now();e.deltaY>0?next():back()
  },{passive:true})
  root.onkeydown=e=>{
-  if((e.target as Element).closest('.st-mentor-video-pilot'))return
+  if(__STUDIO_TITLE__||(e.target as Element).closest('.st-mentor-video-pilot'))return
   if(root.querySelector('details[open]'))return
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopPropagation();e.key==='ArrowDown'?next():back()}
  }

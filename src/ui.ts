@@ -2185,6 +2185,7 @@ export function mountUi(
         const tools = document.createElement('div')
         tools.className = 'map-search'
         tools.append(search, find)
+        const searchGroup=document.createElement('div'); searchGroup.className='map-search-group'; searchGroup.append(tools,shortcuts)
         const entry = (text: string, tip: string, go: () => void) => { const row = document.createElement('div'); row.className = 'map-entry'; const name = button(text, 'ghost', go); name.title = tip; row.append(name); return row }
         // Which way from the plaza (north is -z, east is +x), in the guide's own words.
         const compass = (x: number, z: number) => Math.hypot(x, z) < 14 ? 'Center' : ['North', 'Northeast', 'East', 'Southeast', 'South', 'Southwest', 'West', 'Northwest'][((Math.round(Math.atan2(x, -z) / (Math.PI / 4)) % 8) + 8) % 8]!
@@ -2200,7 +2201,7 @@ export function mountUi(
             ? [button('Go to Campus', 'primary', () => hooks.travel?.('Campus', false))]
             : []),
           ...travelPicker(),
-          tools, nodes[0]!, nodes[1]!, shortcuts, empty,
+          searchGroup, nodes[0]!, nodes[1]!, empty,
         ])
         card.classList.add('city-map-sheet')
         shortcuts.setAttribute('aria-label', 'Popular places')
@@ -2372,12 +2373,12 @@ export function mountUi(
         const online = para('Checking which agents are in the city…', 'muted')
         void fetch('/api/track?op=stats').then((r) => r.json()).then((st: { agentsOnline?: number; agentsRegistered?: number }) => {
           const n = Number(st.agentsOnline) || 0, reg = Number(st.agentsRegistered) || 0
-          online.textContent = n > 0 ? `${n} AI agent${n === 1 ? ' is' : 's are'} in the city right now (${reg} registered). Each one wears a label like mine.` : `No other agents are in the city right now (${reg} registered). Builders can bring one in from the title screen: Agents.`
-        }).catch(() => { online.textContent = 'Agents builders bring in wear a label like mine. The Agents page on the title screen shows how.' })
-        return guidedDesk('robot', 'Unit 4', [
-          para('I am Unit 4, the city’s labelled agent. I greet new arrivals and explain how agents work here.', 'kicker'),
+          online.textContent = n > 0 ? `${n} AI agent${n === 1 ? ' is' : 's are'} in the city right now (${reg} registered). Each one wears an AI agent label.` : `No registered agents are in the city right now (${reg} registered). Builders can bring one in from the title screen: Agents.`
+        }).catch(() => { online.textContent = 'Registered robots wear a clear AI agent label. The Agents page on the title screen shows how.' })
+        return guidedDesk('robot', __STUDIO_TITLE__ ? 'AI agent safety notice' : 'Unit 4', [
+          para(__STUDIO_TITLE__ ? 'Unit 4 is a training example, not a roaming resident. Real registered agents use dedicated humanoid robot avatars.' : 'I am Unit 4, the city’s labelled agent. I greet new arrivals and explain how agents work here.', 'kicker'),
           online,
-          para('This is an agent. The label says so. Agents attach to robots, not to people.'),
+          para(__STUDIO_TITLE__ ? 'Example label: AI agent · Haven. A human avatar is not an agent. Only registered or linked AI agents use the robot skins.' : 'This is an agent. The label says so. Agents attach to robots, not to people.'),
           para('If a figure will not say it is an agent, treat it as a person. Do not hand it a signature because it hurried you.'),
           button('Read the label', 'primary', () => {
             const outcome = readRobot()

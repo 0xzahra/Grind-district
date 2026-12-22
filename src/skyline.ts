@@ -114,6 +114,36 @@ vec2 gdUv() {
 }
 
 export function createSkyline(scene: THREE.Scene, graphics: Graphics) {
+  // The downtown beyond the playable limits is real ground, not naked sky.
+  // Stop at the existing promenade so the sand and open sea remain untouched.
+  if (__STUDIO_TITLE__) {
+    // A single baked tile gives the far districts streets, sidewalks, courtyards and trees' planted beds.
+    // No meshes for individual detail, no per-frame work or extra shadows.
+    const tile=document.createElement('canvas');tile.width=512;tile.height=512
+    const g=tile.getContext('2d')!
+    g.fillStyle='#d4c6ad';g.fillRect(0,0,512,512)
+    const road=32, walk=9
+    for(const z of [0,256,512]) {
+      g.fillStyle='#f0e2c6';g.fillRect(0,z-road/2-walk,512,road+2*walk)
+      g.fillStyle='#777c79';g.fillRect(0,z-road/2,512,road)
+      g.fillStyle='#f3e3a7';for(let x=0;x<512;x+=42)g.fillRect(x,z-1,21,2)
+    }
+    for(const x of [0,256,512]) {
+      g.fillStyle='#f0e2c6';g.fillRect(x-road/2-walk,0,road+2*walk,512)
+      g.fillStyle='#777c79';g.fillRect(x-road/2,0,road,512)
+      g.fillStyle='#f3e3a7';for(let z=0;z<512;z+=42)g.fillRect(x-1,z,2,21)
+    }
+    for(const [x,z] of [[83,81],[340,83],[84,340],[340,340]]) {
+      g.fillStyle='#b4bca0';g.fillRect(x,z,83,83);g.fillStyle='#e6d6bb';g.fillRect(x+8,z+8,67,67)
+      g.fillStyle='#869e75';g.fillRect(x+15,z+15,53,53)
+      g.strokeStyle='#ddd3b7';g.lineWidth=4;g.beginPath();g.moveTo(x+15,z+41);g.lineTo(x+68,z+41);g.moveTo(x+41,z+15);g.lineTo(x+41,z+68);g.stroke()
+      g.fillStyle='#597151';for(const [dx,dz] of [[22,22],[60,22],[22,60],[60,60]]){g.beginPath();g.arc(x+dx,z+dz,6,0,Math.PI*2);g.fill()}
+    }
+    const map=new THREE.CanvasTexture(tile);map.colorSpace=THREE.SRGBColorSpace;map.wrapS=map.wrapT=THREE.RepeatWrapping;map.repeat.set(10,6.5);map.anisotropy=4
+    const terrain = new THREE.Mesh(new THREE.PlaneGeometry(1000,650),new THREE.MeshStandardMaterial({map,color:0xece4d9,roughness:1}))
+    terrain.rotation.x=-Math.PI/2;terrain.position.set(0,-.09,263);terrain.name='outer-city-land';terrain.userData.ghost=true;terrain.raycast=()=>undefined
+    scene.add(terrain)
+  }
   const count = graphics === 'high' ? 56 : graphics === 'medium' ? 42 : 26
   const kinds = ['glass', 'stone', 'bronze'] as const
   const mats = kinds.map((k, i) => {

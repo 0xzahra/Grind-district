@@ -35,4 +35,14 @@ export const galleryPoint = (dx: number, dz: number): { x: number; z: number } =
 export const inGallery = (x: number, z: number): boolean => x > CITY_GALLERY.x0 && x < CITY_GALLERY.x1 && z > CITY_GALLERY.z0 && z < CITY_GALLERY.z1
 
 // The gallery slab tops out at 10 cm, above the plaza paving. Use the same support for all walkers.
-export const streetHeight = (x: number, z: number) => inGallery(x, z) ? 0.11 : 0.04
+export const streetHeight = (x: number, z: number) => {
+  if (inGallery(x, z)) return 0.11
+  if (typeof __STUDIO_TITLE__ !== 'undefined' && __STUDIO_TITLE__) {
+    // Actual timber deck tops, including the narrow yacht pier.
+    if (x >= 42.9 && x <= 45.1 && z >= -51.8 && z <= -47.4) return 0.15
+    if (x >= 24 && x <= 60 && z >= -47.7 && z < -47.2) return 0.36
+    if (x >= 24 && x <= 60 && z >= -47.2 && z <= -43.2) return 0.13
+    if (x >= 36.2 && x <= 43.8 && z >= -28.15 && z <= -22.85) return 0.09
+  }
+  return 0.04
+}

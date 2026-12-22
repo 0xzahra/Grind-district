@@ -884,12 +884,31 @@ export function createHomes(scene: THREE.Scene, deps: { toast: (m: string) => vo
         const shaft = new THREE.Group()
         for (const [dx, dz, w, d] of [[-0.95, 0, 0.04, 1.9], [0.95, 0, 0.04, 1.9], [0, -0.95, 1.9, 0.04]] as const) { const pn = new THREE.Mesh(new THREE.BoxGeometry(w, yHi - yLo, d), M.glass); pn.position.set(x + dx, (yLo + yHi) / 2, z + dz); shaft.add(pn) }
         for (const [dx, dz] of [[-0.95, -0.95], [0.95, -0.95], [-0.95, 0.95], [0.95, 0.95]] as const) { const post = new THREE.Mesh(new THREE.BoxGeometry(0.08, yHi - yLo, 0.08), M.frame); post.position.set(x + dx, (yLo + yHi) / 2, z + dz); shaft.add(post) }
+        if (__STUDIO_TITLE__) {
+          // Structural guide rails, landing headers and illuminated call panels.
+          for (const dx of [-.71,.71]) { const guide=new THREE.Mesh(new THREE.BoxGeometry(.055,yHi-yLo,.09),M.metal);guide.position.set(x+dx,(yLo+yHi)/2,z-.89);shaft.add(guide) }
+          for (const l of lvls) {
+            const yy=levels[l]!.y
+            for(const [w,h,d,dx,dy,dz] of [[2.13,.12,.12,0,2.65,.96],[.12,2.65,.12,-.99,1.325,.96],[.12,2.65,.12,.99,1.325,.96],[.19,.38,.08,1.12,1.15,.95]] as const){
+              const frame=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M.metal);frame.position.set(x+dx,yy+dy,z+dz);shaft.add(frame)
+            }
+            const lampDot=new THREE.Mesh(new THREE.BoxGeometry(.10,.13,.025),M.glow);lampDot.position.set(x+1.12,yy+1.17,z+1.0);shaft.add(lampDot)
+          }
+        }
         shaft.traverse((c) => { c.userData.ghost = true })
         root!.add(shaft)
         const car = new THREE.Group()
         const floor = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.1, 1.8), M.metal); floor.position.y = -0.05; car.add(floor)
         const ceil = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.08, 1.8), M.metal); ceil.position.y = 2.5; car.add(ceil)
         const lamp = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.2), M.glow); lamp.rotation.x = Math.PI / 2; lamp.position.y = 2.45; car.add(lamp)
+        if (__STUDIO_TITLE__) {
+          for (const dx of [-.86,.86]) {
+            const side=new THREE.Mesh(new THREE.BoxGeometry(.045,2.42,1.75),M.glass);side.position.set(dx,1.24,0);car.add(side)
+            const rail=new THREE.Mesh(new THREE.BoxGeometry(.08,.065,1.64),M.metal);rail.position.set(dx*.93,1.02,0);car.add(rail)
+          }
+          const rear=new THREE.Mesh(new THREE.BoxGeometry(1.72,2.42,.045),M.glass);rear.position.set(0,1.24,-.86);car.add(rear)
+          const rearRail=new THREE.Mesh(new THREE.BoxGeometry(1.64,.065,.08),M.metal);rearRail.position.set(0,1.02,-.80);car.add(rearRail)
+        }
         car.position.set(x, levels[plan!.spawn.lv]?.y ?? yLo, z)
         car.traverse((c) => { c.userData.ghost = true })
         root!.add(car)
@@ -909,7 +928,13 @@ export function createHomes(scene: THREE.Scene, deps: { toast: (m: string) => vo
         const truss = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.5, len), kind === 'esc' ? M.metal : M.wood); truss.position.y = -0.3; incl.add(truss)
         const n = Math.round(len / 0.42)
         const steps: THREE.Mesh[] = []
-        for (let k = 0; k < n; k++) { const st = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.08, 0.38), kind === 'esc' ? M.frame : M.wood); st.position.set(0, 0.0, -len / 2 + (k + 0.5) * (len / n)); st.castShadow = true; incl.add(st); steps.push(st) }
+        for (let k = 0; k < n; k++) {
+          const studioEsc=__STUDIO_TITLE__ && kind==='esc'
+          const st = new THREE.Mesh(new THREE.BoxGeometry(1.0, studioEsc ? Math.max(.09,Math.abs(rise)/n+.04) : .08, studioEsc ? Math.max(.22,run/n+.015) : .38), kind === 'esc' ? M.frame : M.wood)
+          st.position.set(0, studioEsc ? -.05 : 0, -len / 2 + (k + 0.5) * (len / n))
+          if(studioEsc) st.rotation.x=ang
+          st.castShadow = true; incl.add(st); steps.push(st)
+        }
         if (kind === 'esc') {
           for (const s of [-1, 1]) { const side = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.9, len), M.glass); side.position.set(s * 0.58, 0.45, 0); incl.add(side); const hr = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, len + 0.4), M.black); hr.position.set(s * 0.58, 0.93, 0); incl.add(hr) }
           animated.push({ tick: (t) => { for (let k = 0; k < steps.length; k++) steps[k]!.position.z = -len / 2 + ((((k + 0.5) * (len / n) + t * 0.5) % len + len) % len) } })
@@ -1411,7 +1436,7 @@ export function createHomes(scene: THREE.Scene, deps: { toast: (m: string) => vo
       if (!swamToday) { swamToday = true; deps.toast(adjust({ hygiene: 15, energy: 6 }, 'quiet') || 'A swim. Fresh.') }
       return L.y - 0.95
     }
-    return L.y
+    return L.y + (__STUDIO_TITLE__ ? 0.024 : 0)
   }
 
   return {

@@ -19,6 +19,7 @@ const paths = {
   sound: 'M4 9h4l5-4v14l-5-4H4V9Zm12 0a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10',
   settings: 'm10 3-.5 2.5-1.8.8-2.2-1.4-2 2 1.4 2.2-.8 1.9-2.1.5v3l2.1.5.8 1.8-1.4 2.2 2 2 2.2-1.4 1.8.8.5 2.6h3l.5-2.6 1.8-.8 2.2 1.4 2-2-1.4-2.2.8-1.8 2.1-.5v-3l-2.1-.5-.8-1.9 1.4-2.2-2-2-2.2 1.4-1.8-.8L13 3Zm1.5 6a3 3 0 1 1 0 6 3 3 0 1 1 0-6Z',
   close: 'm6 6 12 12M18 6 6 18',
+  chevron: 'm6 9 6 6 6-6',
   play: 'm9 5 11 7-11 7Z',
 }
 const icon = (name: keyof typeof paths) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[name]}"/></svg>`
@@ -43,7 +44,7 @@ export function mountStudioPhoneMenu(nav: HTMLElement, routes: Routes): (open: b
       <button type="button" data-spm="light" aria-pressed="false">${icon('light')}Light</button>
       <button type="button" data-spm="sound" aria-label="Sound: background music" aria-pressed="false">${icon('sound')}Sound</button>
       <button type="button" data-spm="settings">${icon('settings')}Settings</button></div>
-    <button type="button" class="spm-tools" data-spm="tools" aria-expanded="false" aria-controls="studio-all-city-tools">More city tools <span aria-hidden="true">⌄</span></button>`
+    <button type="button" class="spm-tools" data-spm="tools" aria-expanded="false" aria-controls="studio-all-city-tools">More city tools <span aria-hidden="true">${icon('chevron')}</span></button>`
   grid.id = 'studio-all-city-tools'
   // Reuse the real keys, their state, and listeners inside the mobile disclosure.
   // Put the grid back in its original place for the existing desktop layout.

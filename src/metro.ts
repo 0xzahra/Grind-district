@@ -36,10 +36,15 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
     for (const s of [-1, 1]) rails.setMatrixAt(k * 2 + (s > 0 ? 1 : 0), m.compose(v.set(p.x + Math.cos(p.h) * 0.72 * s, DECK + 0.08, p.z - Math.sin(p.h) * 0.72 * s), q, one))
   }
   if (__STUDIO_TITLE__) {
-    const ties = new THREE.InstancedMesh(new THREE.BoxGeometry(2.18,.065,.23),new THREE.MeshStandardMaterial({color:0x726f60,roughness:.93}),nB)
+    const ties = new THREE.InstancedMesh(new THREE.BoxGeometry(2.18,.10,.24),new THREE.MeshStandardMaterial({color:0x64594b,roughness:.93}),N*2)
     ties.name='Metro rail ties'
-    for(let i=0;i<nB;i++){const p=at(2*i);q.setFromAxisAngle(Y,p.h);ties.setMatrixAt(i,m.compose(v.set(p.x,DECK+.028,p.z),q,one))}
+    for(let i=0;i<N*2;i++){const p=at(i/2);q.setFromAxisAngle(Y,p.h);ties.setMatrixAt(i,m.compose(v.set(p.x,DECK+.045,p.z),q,one))}
     ties.userData.ghost=true;ties.raycast=()=>undefined;group.add(ties)
+    // Continuous side barriers on curves and a dark ballast bed beneath sleepers (two additional instanced draws).
+    const barriers=new THREE.InstancedMesh(new THREE.BoxGeometry(.13,.46,2.15),concrete,nB*2)
+    const ballast=new THREE.InstancedMesh(new THREE.BoxGeometry(2.5,.055,2.14),new THREE.MeshStandardMaterial({color:0x555957,roughness:1}),nB)
+    for(let i=0;i<nB;i++){const p=at(i*2+1);q.setFromAxisAngle(Y,p.h);ballast.setMatrixAt(i,m.compose(v.set(p.x,DECK+.015,p.z),q,one));for(const side of [-1,1])barriers.setMatrixAt(i*2+(side>0?1:0),m.compose(v.set(p.x+Math.cos(p.h)*1.61*side,DECK+.23,p.z-Math.sin(p.h)*1.61*side),q,one))}
+    for(const ob of [barriers,ballast]){ob.userData.ghost=true;ob.raycast=()=>undefined;group.add(ob)}
   }
   const nP = Math.floor(N / 16)
   const pillars = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.55, 0.7, DECK - 1.1, 12).translate(0, (DECK - 1.1) / 2, 0), concrete, nP)

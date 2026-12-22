@@ -275,7 +275,8 @@ export function renderCareer(root: HTMLElement, go: (to: string) => void, onPins
       }
       const link = related[t.id]
       if (link) card.append(selling(...link))
-      if (t.place) card.append(btn(`Walk to ${t.place} ›`, () => go(`place:${t.place}`), 'cr-btn primary'))
+      if (__STUDIO_TITLE__ && t.task.kind === 'robot') card.append(btn('Open AI agent notice ›', () => go('panel:robot'), 'cr-btn primary'))
+      else if (t.place) card.append(btn(`Walk to ${t.place} ›`, () => go(`place:${t.place}`), 'cr-btn primary'))
       const nextR = RANK_STEPS[r + 1]
       card.append(nextR != null ? bar(`Next rank: ${RANKS_LADDER[r + 1]}`, n, nextR) : el('p', `Top rank: ${RANKS_LADDER[r]}`, 'cc-muted'))
       const more = el('details', '', 'cr-more'); const ms = el('summary', 'More about this career'); more.append(ms, el('p', t.lesson), el('p', `Risk: ${t.risk}`, 'cr-risk'), el('p', DISCLAIMER, 'cc-muted')); card.append(more)
@@ -300,7 +301,7 @@ export function renderCareer(root: HTMLElement, go: (to: string) => void, onPins
     } else {
       if (c.dutyDay !== day()) { c.dutyDay = day(); c.duties = []; store() }
       body.append(el('h3', `${JOB_LEVELS[jobLevel()]} ${job.title}`), bar(`Level ${jobLevel() + 1} of 10`, c.jobXp % JOB_XP_PER_LEVEL, JOB_XP_PER_LEVEL), el('p', `Reputation ${s.reputation}`, 'cc-muted'), el('h3', 'Today\u2019s duties'))
-      for (const d of job.duties) { const row = el('div', '', 'cr-duty' + (c.duties.includes(d.id) ? ' on' : '')); row.append(el('span', (c.duties.includes(d.id) ? '✓ ' : '') + d.text + ` · +$${5 + jobLevel()}`)); row.append(btn('Go ›', () => go(`place:${d.place}`), 'cr-chip')); body.append(row) }
+      for (const d of job.duties) { const row = el('div', '', 'cr-duty' + (c.duties.includes(d.id) ? ' on' : '')); row.append(el('span', (c.duties.includes(d.id) ? '✓ ' : '') + d.text + ` · +$${5 + jobLevel()}`)); row.append(btn('Go ›', () => go(__STUDIO_TITLE__ && d.kind === 'robot' ? 'panel:robot' : `place:${d.place}`), 'cr-chip')); body.append(row) }
       body.append(el('p', 'Ladder: ' + JOB_LEVELS.join(' → '), 'cc-muted'))
       body.append(btn('Change job (keeps reputation)', () => { c.job = ''; c.jobXp = 0; store(); renderCareer(root, go, onPins, tab) }, 'cc-link'))
     }

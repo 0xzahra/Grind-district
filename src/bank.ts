@@ -113,7 +113,7 @@ export function openBank(o: { tab: BankTab; toast: (m: string) => void }): void 
     facts.append(el('summary', '', 'How ETFs work, in four lines'))
     for (const [h, t] of ETF_FACTS) { const p = el('p'); p.append(el('b', '', `${h}. `), document.createTextNode(t)); facts.append(p) }
     body.append(facts)
-    body.append(el('p', 'bk-note', `Earned cash only, never a top-up. You have ${money(earned())} earned.`))
+    body.append(el('p', 'bk-note', `IBIT and ETHA are real fund references. All prices, NAV, premiums and shares below are simulation values, not market quotes or real securities. Earned cash only; you have ${money(earned())} earned.`))
     const now = Date.now()
     for (const f of FUNDS) {
       const coin = livePrice(f.coin) ?? f.fallback
@@ -125,8 +125,11 @@ export function openBank(o: { tab: BankTab; toast: (m: string) => void }): void 
       const px = el('div', 'bk-px'); px.append(el('strong', '', money(price)), el('span', pr >= 0 ? 'up' : 'down', `${pr >= 0 ? 'Premium +' : 'Discount '}${(pr * 100).toFixed(2)}% to NAV`))
       top.append(name, px)
       const grid = el('div', 'bk-kv')
-      for (const [k, v] of [['NAV', money(n)], ['Holds per share', `${f.perShare} ${f.coin}`], [`${f.coin} price`, money(coin)], ['Expense ratio', `${(f.fee * 100).toFixed(2)}% a year`]] as const) { const d = el('div'); d.append(el('span', '', k), el('b', '', v)); grid.append(d) }
-      box.append(top, grid)
+      for (const [k, v] of [['NAV', money(n)], ['Model coin per share', `${f.perShare} ${f.coin}`], [`${f.coin} price`, money(coin)], ['Expense ratio', `${(f.fee * 100).toFixed(2)}% a year`]] as const) { const d = el('div'); d.append(el('span', '', k), el('b', '', v)); grid.append(d) }
+      const official = document.createElement('a')
+      official.href = f.id === 'gbtx' ? 'https://www.ishares.com/us/products/333011/ishares-spot-bitcoin-trust-etf' : 'https://www.ishares.com/us/products/337614/ishares-ethereum-trust-etf-etha'
+      official.target = '_blank'; official.rel = 'noopener noreferrer'; official.textContent = 'Official fund data ↗'
+      box.append(top, grid, official)
       if (pos) {
         const value = pos.shares * price, pl = value - pos.cost
         const mine = el('div', 'bk-mine'); mine.append(el('span', '', `You hold ${pos.shares} shares · ${money(value)}`), el('b', pl >= 0 ? 'up' : 'down', `${pl >= 0 ? '+' : ''}${money(pl)}`))

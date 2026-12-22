@@ -164,3 +164,14 @@
   .studio-phone-menu .spm-needs-state {font:550 10px/1.15 system-ui,sans-serif;opacity:.85;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
   .studio-phone-menu .spm-needs-state[hidden] {display:none!important}
 }
+
+@layer studio-contrast {
+ html body #nav.cc .studio-phone-menu button[data-spm=close]{
+  width:44px!important;height:44px!important;min-height:44px!important;min-width:44px!important;border-radius:13px!important;
+  border:1px solid var(--spm-rim)!important;box-shadow:inset 0 1px 1px #fff5,0 2px 0 #927d5266!important;
+ }
+ html body #nav.cc .studio-phone-menu button.spm-tools span{
+  display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:10px;border:1px solid var(--spm-rim-soft);box-shadow:inset 0 1px 1px #fff4,0 2px #927d5240;
+ }
+ html body #nav.cc .studio-phone-menu button.spm-tools span svg{width:19px;height:19px}
+}

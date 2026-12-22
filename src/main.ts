@@ -191,7 +191,7 @@ function createRenderer(canvas: HTMLCanvasElement): THREE.WebGLRenderer | null {
   // Real game canvas only — never allocate+lose a probe context (that burned Mac GL).
   const studioMobileLow=__STUDIO_TITLE__&&getSave().graphics==='low'&&window.matchMedia('(pointer: coarse)').matches
   const tries: WebGLContextAttributes[] = [
-    // A new Studio phone starts on Low graphics. Avoid allocating a full multisampled
+    // A Studio phone already on Low graphics avoids allocating a full multisampled
     // canvas before the device's GPU is known; higher graphics and desktop keep the old choice.
     ...(studioMobileLow?[{antialias:false,powerPreference:'low-power',failIfMajorPerformanceCaveat:false,alpha:false} as WebGLContextAttributes]:[]),
     // Lite (low-end phones, deviceTier.ts): no MSAA, the single biggest per-pixel saving after resolution.
@@ -234,7 +234,7 @@ export async function startCity(onReveal: () => void, onFail: (error: unknown) =
   const sheet = must<HTMLElement>('#sheet')
   const toast = must<HTMLElement>('#toast')
 
-  const prefer: Graphics = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 900 ? 'low' : 'medium'
+  const prefer: Graphics = __STUDIO_TITLE__ ? 'high' : window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 900 ? 'low' : 'medium'
   loadSave(prefer)
 
   const touchQuery = window.matchMedia('(pointer: coarse)')
@@ -4051,11 +4051,12 @@ const apiAgents = createRemoteAgents(scene)
         pos.z = THREE.MathUtils.clamp(pos.z, room.z - room.hd, room.z + room.hd)
       }
     }
-    // In a luxury home: stand at its floor height, lower in a pool.
-    if (homes?.inside) levelY += (homes.floorY(pos.x, pos.z) - levelY) * (1 - Math.exp(-9 * stride))
-    // The big halls have stepped seating tiers and a stage: the player climbs them as in the homes.
-    else if (interiors.inside) levelY += (interiors.floorY(pos.x, pos.z) - levelY) * (1 - Math.exp(-12 * stride))
-    const footY = homes?.inside || interiors.inside ? levelY : streetHeight(pos.x, pos.z)
+    // Compute support once: luxury floors and hall seating tiers ease the camera, but dry-ground feet do not
+    // sink into a higher step while the camera catches up. Pools retain their existing swim animation.
+    const targetSupport = homes?.inside ? homes.floorY(pos.x, pos.z) : interiors.inside ? interiors.floorY(pos.x, pos.z) : streetHeight(pos.x, pos.z)
+    if (homes?.inside) levelY += (targetSupport - levelY) * (1 - Math.exp(-9 * stride))
+    else if (interiors.inside) levelY += (targetSupport - levelY) * (1 - Math.exp(-12 * stride))
+    const footY = homes?.inside || interiors.inside ? (__STUDIO_TITLE__ && !swimming ? Math.max(levelY, targetSupport) : levelY) : targetSupport
     avatar.object.position.set(pos.x, footY, pos.z)
     // Collision resolution and room bounds can cancel the entire intended stride.
     const groundSpeed = Math.min(Math.hypot(vel.x, vel.z), Math.hypot(pos.x - startX, pos.z - startZ) / Math.max(stride, 0.001))

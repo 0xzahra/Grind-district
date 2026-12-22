@@ -354,3 +354,28 @@ html body #sheet .sheet-card .studio .gd-lesson-bubble .gd-coach-photo{width:40p
 html body #sheet .sheet-card .studio .gd-lesson-bubble.gd-lesson-dragged{position:fixed!important;bottom:auto!important;right:auto!important;inset-inline-end:auto!important;margin:0!important;z-index:40!important;}
 html body #sheet .sheet-card .studio .gd-lesson-bubble.gd-lesson-dragged[data-side=left] .gd-lesson-advice{left:0;right:auto;}
 html body #sheet .sheet-card .studio .gd-lesson-bubble.gd-lesson-dragged[data-vertical=upper] .gd-lesson-advice{top:calc(100% + 6px);bottom:auto;}
+
+@layer studio-contrast {
+ html[data-ui='light'] body.studio-hud-mounted #sheet .studio-study-desk .lx .lx-world,
+ html[data-ui='light'] body.studio-hud-mounted #sheet .studio-study-desk .lx .lx-card{
+  background:#f7f1e2!important;color:#16382a!important;border:1px solid #b8a67d!important;
+ }
+ html[data-ui='light'] body.studio-hud-mounted #sheet .studio-study-desk .lx :is(.lx-world .lx-unit-h b,.lx-world .lx-unit-h small,.lx-world .lx-badge,.lx-card .lx-card-b b,.lx-card .lx-card-b .lx-count,.lx-card .lx-card-b small,.lx-card .lx-card-b span) {
+  color:#18382b!important;-webkit-text-fill-color:#18382b!important;text-shadow:none!important;opacity:1!important;
+ }
+ html[data-ui='light'] body.studio-hud-mounted #sheet .studio-study-desk .lx .lx-world .lx-chev{border-color:#846a38!important}
+ html[data-ui='light'] body.studio-hud-mounted #sheet .studio-study-desk .lx :is(.lx-world.locked>.lx-unit-sum,.lx-world.locked .lx-unit-h,.lx-card.locked .lx-card-b){opacity:.85!important}
+ html:not([data-ui='light']) body.studio-hud-mounted #sheet .studio-study-desk .lx :is(.lx-world,.lx-card){background:#15372b!important;color:#f8f4e8!important;border-color:#9e8d63!important}
+ html:not([data-ui='light']) body.studio-hud-mounted #sheet .studio-study-desk .lx :is(.lx-world .lx-unit-h b,.lx-world .lx-unit-h small,.lx-world .lx-badge,.lx-card .lx-card-b b,.lx-card .lx-card-b .lx-count,.lx-card .lx-card-b small,.lx-card .lx-card-b span){color:#f8f4e8!important;-webkit-text-fill-color:#f8f4e8!important;text-shadow:none!important}
+}
+html body #sheet .gd-guide-dragged[data-side=left] :is(.gd-campus-bubble-panel,.gd-lesson-advice){left:0!important;right:auto!important;inset-inline-end:auto!important}
+html body #sheet .gd-guide-dragged[data-side=right] :is(.gd-campus-bubble-panel,.gd-lesson-advice){right:0!important;left:auto!important}
+html body #sheet .gd-guide-dragged[data-vertical=upper] :is(.gd-campus-bubble-panel,.gd-lesson-advice){bottom:auto!important;top:calc(100% + 6px)!important}
+@media(min-width:960px){
+ @layer studio-contrast {
+  html body.studio-hud-mounted #sheet .studio-study-desk[data-study-tone='dark'] .lx :is(.lx-world,.lx-card){background:#15372b!important;color:#f8f4e8!important;border-color:#9e8d63!important}
+  html body.studio-hud-mounted #sheet .studio-study-desk[data-study-tone='dark'] .lx :is(.lx-world .lx-unit-h b,.lx-world .lx-unit-h small,.lx-world .lx-badge,.lx-card .lx-card-b b,.lx-card .lx-card-b .lx-count,.lx-card .lx-card-b small,.lx-card .lx-card-b span){color:#f8f4e8!important;-webkit-text-fill-color:#f8f4e8!important}
+  html body.studio-hud-mounted #sheet .studio-study-desk[data-study-tone='light'] .lx :is(.lx-world,.lx-card){background:#f7f1e2!important;color:#16382a!important;border-color:#b8a67d!important}
+  html body.studio-hud-mounted #sheet .studio-study-desk[data-study-tone='light'] .lx :is(.lx-world .lx-unit-h b,.lx-world .lx-unit-h small,.lx-world .lx-badge,.lx-card .lx-card-b b,.lx-card .lx-card-b .lx-count,.lx-card .lx-card-b small,.lx-card .lx-card-b span){color:#18382b!important;-webkit-text-fill-color:#18382b!important}
+ }
+}

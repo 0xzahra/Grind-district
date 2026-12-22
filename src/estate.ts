@@ -12,12 +12,14 @@ import type { Hotspot } from './world.ts'
 import type { Graphics } from './logic.ts'
 import { unlocked, UNLOCKS } from './luxury.ts'
 import { getSave } from './state.ts'
+import { posedHuman } from './humans.ts'
 import { RANKS } from './logic.ts'
 
 /** Footprints kept clear of random trees (centre + half extents). */
 export const ESTATE_ZONES = [
   { x: 42, z: -50, hx: 20, hz: 12 }, // marina + promenade + lounge
   { x: 40, z: -34, hx: 6, hz: 6 }, // plaza
+  { x: 40, z: -25, hx: 4.5, hz: 4 }, // Realty reception
   { x: 54, z: -32, hx: 5, hz: 5 }, // penthouse tower
   { x: -45, z: -50, hx: 13, hz: 10 }, // villa row
   { x: 0, z: -40, hx: 11, hz: 4 }, // campus quad
@@ -181,23 +183,70 @@ export function createEstate(scene: THREE.Scene, o: { graphics: Graphics; obstac
     o.hotspots.push({ id: 'crown-lift', x: px - 4.4, z: pz - 2.2, r: 1.6, title: 'Crown penthouse', body: 'A glass crown with an infinity pool, 27 m up. Free viewing if it is not yours yet.', enter: 'Lift to the crown',
       use: () => window.dispatchEvent(new CustomEvent('gd:home', { detail: { op: 'enter', id: 'penthouse', viewing: !ownsHome('penthouse') } })) })
   }
-  // Grind Realty: a glass desk on the estate plaza. Homes, looks and premium pieces (the Homes panel).
-  box(M.dark, 2.2, 1.0, 0.7, 40, 0, -25.6)
-  box(M.brass, 2.3, 0.06, 0.8, 40, 1.0, -25.6)
-  box(M.dark, 0.1, 2.2, 0.1, 38.9, 0, -25.9); box(M.dark, 0.1, 2.2, 0.1, 41.1, 0, -25.9)
-  {
-    const c = document.createElement('canvas'); c.width = 512; c.height = 96
-    const g = c.getContext('2d')!
-    g.fillStyle = '#121418'; g.fillRect(0, 0, 512, 96)
-    g.fillStyle = '#d9b45a'; g.font = '800 54px "Inter Variable", Inter, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'
-    g.fillText('GRIND REALTY', 256, 52)
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace
-    const sign = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 0.43), new THREE.MeshStandardMaterial({ map: t, roughness: 0.5, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.3, side: THREE.DoubleSide }))
-    sign.position.set(40, 2.0, -25.9)
-    scene.add(sign)
+  // Grind Realty: a walk-in luxury sales office, not a street kiosk.
+  if (__STUDIO_TITLE__) {
+    const rx=40, rz=-25.5, hx=3.8, hz=2.65
+    const green = new THREE.MeshStandardMaterial({color:0x123f32,roughness:.54,metalness:.12})
+    const clear = new THREE.MeshStandardMaterial({color:0xc7e6df,transparent:true,opacity:.18,roughness:.12,depthWrite:false,side:THREE.DoubleSide})
+    box(M.stone,7.6,.08,5.3,rx,0,rz)
+    box(M.plaster,7.6,3.2,.25,rx,.08,rz+hz)
+    box(M.plaster,7.95,.28,5.66,rx,3.28,rz)
+    box(green,7.95,.42,.18,rx,2.91,rz-hz-.05)
+    box(M.brass,7.9,.045,.23,rx,2.9,rz-hz-.05)
+    for(const side of [-1,1]){
+      box(clear,2.8,2.72,.06,rx+side*2.36,.08,rz-hz)
+      box(clear,.06,2.8,5.3,rx+side*hx,.08,rz)
+      for(const z of [rz-hz,rz,rz+hz])box(green,.11,3.2,.11,rx+side*hx,.08,z)
+      box(green,.11,2.8,.12,rx+side*.95,.08,rz-hz)
+      block(rx+side*hx,rz,.12,hz)
+      block(rx+side*2.38,rz-hz,1.4,.10)
+    }
+    block(rx,rz+hz,hx,.14)
+    // Reception counter, two chairs, bronzed brochure shelf and two resident sales advisers.
+    box(green,3.35,.97,.72,rx,.08,rz+.7)
+    box(M.brass,3.45,.055,.82,rx,1.05,rz+.7)
+    box(M.plaster,2.8,.08,.71,rx,.38,rz+.32)
+    block(rx,rz+.7,1.68,.38)
+    for(const x of [rx-2.7,rx+2.7]){
+      box(M.timber,.62,.43,.62,x,.08,rz-.8)
+      box(green,.62,.14,.62,x,.51,rz-.8)
+      box(green,.62,.53,.12,x,.54,rz-.5)
+      block(x,rz-.8,.32,.32)
+    }
+    box(M.timber,2.4,1.65,.36,rx,.08,rz+2.25)
+    for(let i=0;i<4;i++) box(M.brass,2.3,.045,.4,rx,.4+i*.4,rz+2.22)
+    // People use the same lightweight posed, skinned city models.
+    for(const [model,x] of [['look_navy',rx-1],['look_skirtsuit',rx+1]] as const){
+      const advisor=posedHuman(model,{pose:'stand',height:1.73})
+      advisor.position.set(x,.086,rz+1.42);advisor.rotation.y=Math.PI;advisor.name='Realty sales adviser'
+      scene.add(advisor)
+    }
+    const c=document.createElement('canvas'); c.width=1024;c.height=160
+    const g=c.getContext('2d')!;g.fillStyle='#123f32';g.fillRect(0,0,1024,160);g.fillStyle='#f0d7a2';g.textAlign='center';g.font='800 75px system-ui';g.fillText('GRIND REALTY',512,100)
+    const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace
+    const sign=new THREE.Mesh(new THREE.PlaneGeometry(6.1,.65),new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide}))
+    sign.position.set(rx,3.13,rz-hz-.165);sign.rotation.y=Math.PI;scene.add(sign)
+    o.hotspots.push({id:'realty',x:rx,z:rz-hz-1.0,r:2.1,title:'Grind Realty',body:'Explore premium homes with our property advisers. Free viewings, whole-room looks and premium pieces.',action:'homes',enter:'Browse homes'})
+  } else {
+    // Grind Realty: a glass desk on the estate plaza. Homes, looks and premium pieces (the Homes panel).
+    box(M.dark, 2.2, 1.0, 0.7, 40, 0, -25.6)
+    box(M.brass, 2.3, 0.06, 0.8, 40, 1.0, -25.6)
+    box(M.dark, 0.1, 2.2, 0.1, 38.9, 0, -25.9); box(M.dark, 0.1, 2.2, 0.1, 41.1, 0, -25.9)
+    {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 96
+      const g = c.getContext('2d')!
+      g.fillStyle = '#121418'; g.fillRect(0, 0, 512, 96)
+      g.fillStyle = '#d9b45a'; g.font = '800 54px "Inter Variable", Inter, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'
+      g.fillText('GRIND REALTY', 256, 52)
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace
+      const sign = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 0.43), new THREE.MeshStandardMaterial({ map: t, roughness: 0.5, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.3, side: THREE.DoubleSide }))
+      sign.position.set(40, 2.0, -25.9)
+      scene.add(sign)
+    }
+    block(40, -25.6, 1.2, 0.45)
+    o.hotspots.push({ id: 'realty', x: 40, z: -27.1, r: 2.2, title: 'Grind Realty', body: 'A garden duplex, a hillside mansion, the crown penthouse and the sky house. Free viewings, whole-room looks and premium pieces.', action: 'homes', enter: 'Browse homes' })
+  
   }
-  block(40, -25.6, 1.2, 0.45)
-  o.hotspots.push({ id: 'realty', x: 40, z: -27.1, r: 2.2, title: 'Grind Realty', body: 'A garden duplex, a hillside mansion, the crown penthouse and the sky house. Free viewings, whole-room looks and premium pieces.', action: 'homes', enter: 'Browse homes' })
 
   // --- Villa row (north-west): stone plinth, glass ground floor, timber-clad cantilevered upper box, pools.
   const villa = (x: number, z: number, flip: number) => {

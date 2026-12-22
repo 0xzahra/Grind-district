@@ -1,0 +1,10 @@
+.agent-skins{border:1px solid #d4b47580;border-radius:14px;padding:11px;display:grid;gap:7px}
+.agent-skins h3,.agent-skins p{margin:0;font-size:13px;line-height:1.35}
+.agent-skin-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+html body :is(#sheet,#menu,#gd-modal) .agent-skin-key{display:grid;justify-items:center;align-content:start;text-align:center!important;gap:5px;min-width:0;height:100%;padding:7px 4px!important;font-size:12px!important;line-height:1.2;border:1px solid #d4b475!important;border-radius:10px!important}
+.agent-skin-swatch{height:35px;width:35px;border-radius:50%;border:2px solid #d4b475;box-shadow:inset 0 1px 2px #fff6}
+html body :is(#sheet,#menu,#gd-modal) .agent-skin-key[aria-pressed=true]{outline:2px solid #00e676;outline-offset:-2px}
+.agent-skin-key small{font-size:10px;line-height:1.3;white-space:normal}
+.agent-skin-preview{width:min(100%,76px);height:100px;object-fit:contain;display:block;}
+html body :is(#sheet,#menu,#gd-modal) .agent-skin-key{background:#15372b!important;color:#f8f4e8!important;}
+html[data-ui='light'] body :is(#sheet,#menu,#gd-modal) .agent-skin-key{background:#f7f1e2!important;color:#18382b!important;}

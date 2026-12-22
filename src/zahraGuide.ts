@@ -1,4 +1,5 @@
 import { coachBar, mentorMark } from './coachBar.ts'
+import { draggableGuide } from './draggableGuide.ts'
 import { coachCues, areaCues } from './coachCues.ts'
 import './zahraGuide.css'
 import { projects } from './labScenarios.ts'
@@ -82,7 +83,9 @@ export function createZahraGuide(area: ZahraArea, desk?: HTMLElement, bubble = f
       toggle.setAttribute('aria-expanded', 'false')
       coach.dismiss()
     }
+    const dragged = __STUDIO_TITLE__ && area === 'campus' ? draggableGuide(rail,toggle,'gd.campusGuide.position.v1',48) : ()=>false
     toggle.onclick = () => {
+      if (dragged()) return
       if (!contents.hidden) { close(); return }
       contents.hidden = false
       toggle.setAttribute('aria-expanded', 'true')
