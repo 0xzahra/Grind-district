@@ -36,7 +36,7 @@ export function mountStudioPhoneMenu(nav: HTMLElement, routes: Routes): (open: b
       <span class="spm-play">${icon('play')}</span></button>
     <div class="spm-tiles">
       <button type="button" data-spm="playground">${icon('practice')}Playground</button>
-      <button type="button" data-spm="needs">${icon('needs')}Needs</button>
+      <button type="button" data-spm="needs">${icon('needs')}<span class="spm-needs-label">Needs<small class="spm-needs-state" hidden></small></span></button>
       <button type="button" data-spm="profile">${icon('profile')}Profile</button>
       <button type="button" data-spm="wallet">${icon('wallet')}Wallet</button></div>
     <div class="spm-strip" aria-label="Quick settings">
@@ -94,6 +94,10 @@ export function mountStudioPhoneMenu(nav: HTMLElement, routes: Routes): (open: b
     const title = routes.lesson()
     lessonName.textContent = title ?? 'CV and certificates'
     buttons('play').setAttribute('aria-label', title ? `Play lesson: ${title}` : 'Campus: CV and certificates')
+    const state=card.querySelector<HTMLElement>('.spm-needs-state')!
+    const mood=nav.querySelector('#cc-needs .nd-head small')?.textContent?.trim() ?? ''
+    state.textContent=mood;state.hidden=!mood
+    buttons('needs').setAttribute('aria-label',mood?'Needs and mood: '+mood:'Needs and mood')
     prefs()
   }
 }

@@ -24,7 +24,9 @@ The welcome image is the same Campus cast photo shown in the game. [See the curr
 | --- | --- | --- | --- |
 | [390×844](public/screens/studio/opening-phone.webp) | [1280×800](public/screens/studio/opening-desktop.webp) | [Order menu](public/screens/studio/mcgrind-pickup.webp) · [counter board](public/screens/studio/mcgrind-counter.webp) | [Climate projects](public/screens/studio/carbon-desk.webp) |
 
-**Campus films.** The first lessons and selected later units use Zahra’s in-game look in 32 Studio films. The original narration, captions and checks remain; **Film options** still offers the original full demonstrations.
+**Campus films and narration.** The Studio English narration inventory covers all 844 Watch beats and 284 quiz explanations; the interactive Watch player uses presenter-led illustrations.  The first lessons and selected later units use Zahra’s in-game look in 32 Studio films. The original narration, captions and checks remain; **Film options** still offers the original full demonstrations.
+
+**Studio December 22 visual refresh.** The opening slideshow uses native portrait and landscape photographs captured from the actual 3D city, with a centered Campus entrance sign, blue daylight, beach water, relaxed Metro passengers, one McGrind scene, and Chain and Meme Gallery scenes. The original assets remain available. The mobile and desktop learning workspaces, compact city utility panels, player property profile, new Zahra notification art, and rotating Learn/Playground suggestions are test-branch features. No change to wallet withdrawal rules or player progress.
 
 [Campus film · phone](public/screens/studio/replay-lesson-phone.webp) · [Campus film · desktop](public/screens/studio/replay-lesson-desktop.webp) · [Driver seat](public/screens/studio/driver-seat.webp) · [Park rides](public/screens/studio/park-rides.webp) · [Zoo habitats](public/screens/studio/park-zoo.webp) · [Social preview](public/og-studio-city-v1.jpg)
 

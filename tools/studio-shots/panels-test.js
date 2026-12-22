@@ -19,7 +19,7 @@ const assert=(ok,msg)=>{if(!ok)throw Error(msg)}
 const nav=new DOMParser().parseFromString(actualMarkup,'text/html').querySelector('#nav')
 document.querySelector('#fixture').append(nav);document.body.classList.add('studio-hud-mounted')
 nav.classList.add('cc');nav.hidden=false
-const picks=document.createElement('div');picks.id='cc-quick-choices';picks.className='cc-wallet-needs';const status=nav.querySelector('#cc-status'),needsKey=nav.querySelector('#cc-needs');status.before(picks);picks.append(status,needsKey)
+const picks=document.createElement('div');picks.id='cc-quick-choices';picks.className='cc-wallet-needs';const status=nav.querySelector('#cc-status'),needsKey=nav.querySelector('#cc-needs');status.before(picks);picks.append(status,needsKey);needsKey.innerHTML='<span class="nd-head"><strong>Needs</strong><small>Hungry</small></span>'
 const body=nav.querySelector('#cc-sheet-body'),sheet=nav.querySelector('#cc-sheet'),head=sheet.querySelector('header'),title=sheet.querySelector('#cc-sheet-title')
 const noop=()=>{};let route=''
 const openMenu=mountStudioPhoneMenu(nav,{play:()=>route='campus',lesson:()=> 'What the internet is',playground:()=>route='playground',needs:()=>route='needs',profile:()=>route='profile',wallet:()=>route='wallet',settings:noop,close:noop,soundBlocked:noop})
@@ -35,7 +35,7 @@ async function panelsTest(){
  const results=[]
  for(const light of [true,false]){
   setUiLight(light);openMenu(true);sheet.hidden=true
-  if(innerWidth<800){const key=nav.querySelector('[data-spm=needs]');assert(key&&!nav.querySelector('[data-spm=map]'),'duplicate map primary tile');key.click();assert(route==='needs','Needs route failed');openMenu(false);openMenu(true);nav.querySelector('[data-spm=tools]').click();assert(getComputedStyle(nav.querySelector('#cc-quick-choices')).display==='none','duplicate Needs card visible');const resume=document.createElement('button');resume.id='cc-scam-resume';resume.textContent='Resume Scam Inbox';picks.append(resume);assert(getComputedStyle(picks).display!=='none','Scam Inbox shortcut hidden');resume.remove()}
+  if(innerWidth<800){const key=nav.querySelector('[data-spm=needs]');assert(key&&!nav.querySelector('[data-spm=map]'),'duplicate map primary tile');assert(key.getAttribute('aria-label')==='Needs and mood: Hungry'&&key.textContent.includes('Hungry'),'Needs mood missing');key.click();assert(route==='needs','Needs route failed');openMenu(false);openMenu(true);nav.querySelector('[data-spm=tools]').click();assert(getComputedStyle(nav.querySelector('#cc-quick-choices')).display==='none','duplicate Needs card visible');const resume=document.createElement('button');resume.id='cc-scam-resume';resume.textContent='Resume Scam Inbox';picks.append(resume);assert(getComputedStyle(picks).display!=='none','Scam Inbox shortcut hidden');resume.remove()}
   show('Notifications','cc-notifications');inbox.render(body);testHeader();assert(body.querySelectorAll('.cc-row').length===2,'notification rows lost')
   show('Daily quests');fixtureQuests();testHeader();assert(body.querySelector('.qs-go').getBoundingClientRect().height>=44,'quest Go too small')
   show('Shortcuts');fixtureShortcuts();testHeader();assert(body.querySelectorAll('dt').length>=8,'shortcuts lost')

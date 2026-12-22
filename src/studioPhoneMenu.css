@@ -158,3 +158,9 @@
     html body #nav.cc .studio-phone-menu .spm-strip button {font-size:11px!important;min-height:44px!important}
   }
 }
+
+@media(max-width:799px){
+  .studio-phone-menu .spm-needs-label {display:grid;text-align:center;gap:2px;min-width:0;justify-items:center}
+  .studio-phone-menu .spm-needs-state {font:550 10px/1.15 system-ui,sans-serif;opacity:.85;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .studio-phone-menu .spm-needs-state[hidden] {display:none!important}
+}
