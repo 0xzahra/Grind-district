@@ -188,7 +188,11 @@ async function loadTexture(url: string): Promise<THREE.Texture> {
 
 function createRenderer(canvas: HTMLCanvasElement): THREE.WebGLRenderer | null {
   // Real game canvas only — never allocate+lose a probe context (that burned Mac GL).
+  const studioMobileLow=__STUDIO_TITLE__&&getSave().graphics==='low'&&window.matchMedia('(pointer: coarse)').matches
   const tries: WebGLContextAttributes[] = [
+    // A new Studio phone starts on Low graphics. Avoid allocating a full multisampled
+    // canvas before the device's GPU is known; higher graphics and desktop keep the old choice.
+    ...(studioMobileLow?[{antialias:false,powerPreference:'low-power',failIfMajorPerformanceCaveat:false,alpha:false} as WebGLContextAttributes]:[]),
     // Lite (low-end phones, deviceTier.ts): no MSAA, the single biggest per-pixel saving after resolution.
     ...(liteOn() ? [{ antialias: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: false, alpha: false } as WebGLContextAttributes] : []),
     { antialias: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: false, alpha: false },
@@ -268,7 +272,9 @@ export async function startCity(onReveal: () => void, onFail: (error: unknown) =
   let tryFirstLesson = false
   try { tryFirstLesson = sessionStorage.getItem('gd.tryFirstLesson') === '1' } catch { /* private mode */ }
   let guide: ReturnType<typeof startCityTour> | undefined
+  performance.mark('gd:context-request')
   const renderer = createRenderer(canvas)
+  performance.mark('gd:context-created')
   if (!renderer) {
     if (guidedCity) throw new Error('WebGL 2 is unavailable for the city tour')
     await startFlat(onReveal)
@@ -277,6 +283,7 @@ export async function startCity(onReveal: () => void, onFail: (error: unknown) =
   renderer.outputColorSpace = THREE.SRGBColorSpace
   // A known low-end phone GPU switches this visit to Lite (and the next one starts without MSAA).
   if (noteGpu(renderer.getContext())) setLiteNow(true)
+  performance.mark('gd:gpu-checked')
   // Neutral tone mapping keeps colours true and crisp (AgX washed them to pastels and read as too bright).
   try { renderer.toneMapping = THREE.NeutralToneMapping } catch { renderer.toneMapping = THREE.ACESFilmicToneMapping }
   renderer.shadowMap.enabled = true
@@ -284,7 +291,9 @@ export async function startCity(onReveal: () => void, onFail: (error: unknown) =
 
   const scene = new THREE.Scene()
   const camera = new THREE.PerspectiveCamera(52, 1, 0.1, 260)
+  performance.mark('gd:mark-request')
   const mark = await withTimeout(loadTexture('/brand/shrimp.png'), 5000, blankTexture, 'District mark')
+  performance.mark('gd:mark-ready')
   const image = mark.image as { width?: number; height?: number }
   const aspect = image.width && image.height ? image.height / image.width : 0.86
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches

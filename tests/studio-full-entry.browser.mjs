@@ -8,10 +8,10 @@ const dir=process.env.STUDIO_BROWSER_DIR
 const req=createRequire(import.meta.url)
 const {chromium:pw}=req(dir?dir+'/playwright-core':'playwright-core')
 const chromium=(await import(dir?pathToFileURL(dir+'/@sparticuz/chromium/build/index.js').href:'@sparticuz/chromium')).default
-const browser=await pw.launch({executablePath:await chromium.executablePath(),args:[...chromium.args,'--enable-unsafe-swiftshader','--disable-dev-shm-usage'],headless:true})
+const browser=await pw.launch({executablePath:await chromium.executablePath(),args:[...chromium.args,'--use-angle=swiftshader','--enable-webgl','--enable-unsafe-swiftshader','--disable-dev-shm-usage'],headless:true})
 mkdirSync('../studio-shots',{recursive:true})
 try {
- for(const [w,h] of [[390,844],[1280,800]]){
+ for(const [w,h] of (process.env.WIDTH?[[Number(process.env.WIDTH),Number(process.env.HEIGHT||844)]]:[[390,844],[1280,800]])){
   const cx=await browser.newContext({viewport:{width:w,height:h},isMobile:w===390,hasTouch:w===390,serviceWorkers:'block'})
   const p=await cx.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message))
   await cx.route('**/*',r=>{const u=new URL(r.request().url());return u.origin===base&&r.request().method()==='GET'&&!u.pathname.startsWith('/api/')?r.continue():r.abort()})
