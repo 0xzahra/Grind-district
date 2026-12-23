@@ -1,5 +1,4 @@
-µ¨¥zºè¯
-â¶)à²Ö§uªÝ¢ëiºÐk¢G§¦*^import './studioCharacterGallery.css'
+import './studioCharacterGallery.css'
 import { sectionCredentials, missingSectionLessons } from './campusSections.ts'
 import { openSectionCertificate, earlierCertificates } from './sectionCertificate.ts'
 import './gadgetCatalog.css'
@@ -362,8 +361,7 @@ function driveAlphaRow(): HTMLElement {
   const out = document.createElement('output')
   const set = (v: number) => { const a = applyDriveAlpha(v); range.value = String(a); out.textContent = `${a}%`; try { localStorage.setItem(DRIVE_ALPHA, String(a)) } catch { /* private mode */ } }
   const now = applyDriveAlpha(); range.value = String(now); out.textContent = `${now}%`
-  range.setAttribute('aria-label', 'Driving keys transparencµ¨¥zºè¯
-â¶)à²Ö§uªÝ¢ëiºÐk¢G§¦*^y')
+  range.setAttribute('aria-label', 'Driving keys transparency')
   range.addEventListener('input', () => set(Number(range.value)))
   row.append(range, out)
   return row
@@ -800,8 +798,7 @@ export function mountUi(
       top.append(wrappedKey)
     }
     const disclaimer = advice(); disclaimer.classList.add('folio-disclaimer')
-    layout.append(top, register, disclaimµ¨¥zºè¯
-â¶)à²Ö§uªÝ¢ëiºÐk¢G§¦*^er)
+    layout.append(top, register, disclaimer)
     const card = frame('Profile', layout)
     card.classList.add('glass-sheet', 'player-profile', 'profile-folio')
     return card
@@ -992,8 +989,7 @@ export function mountUi(
                 journeyStep('lesson_complete', { course: id })
                 finish('Added to your CV Â· Can position and share work clearly', result.rankedUp)
               }
-              const verify = import('./certµ¨¥zºè¯
-â¶)à²Ö§uªÝ¢ëiºÐk¢G§¦*^Mint.ts').then(m => m.verifyCourse(course, answers)).catch(() => false)
+              const verify = import('./certMint.ts').then(m => m.verifyCourse(course, answers)).catch(() => false)
               showList()
               if (section && qualifies()) void openSectionCertificate(section.id, verify)
             },
@@ -1299,8 +1295,7 @@ export function mountUi(
       if (list.length) collections.push({ title, list, premium })
     }
     const all = PIECES.filter((x) => mineOf(x) && !x.pass)
-    conµ¨¥zºè¯
-â¶)à²Ö§uªÝ¢ëiºÐk¢G§¦*^st by = (slot: Slot, paid: boolean) => all.filter((x) => x.slot === slot && !x.kind && (x.usd > 0) === paid)
+    const by = (slot: Slot, paid: boolean) => all.filter((x) => x.slot === slot && !x.kind && (x.usd > 0) === paid)
     const passPieces = PIECES.filter((x) => mineOf(x) && x.pass)
     rail('Everyday looks', by('look', false), false)
     rail('Tops & dresses', by('top', false), false)

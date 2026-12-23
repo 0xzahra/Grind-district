@@ -1,5 +1,4 @@
-µ¨¥zºè¯
-â¶)à²Ö§uªÝ¢ëiºÐk¢G§¦*^<p align="center"><img src="../public/brand/logo-new.png" alt="Grind District" width="420"></p>
+<p align="center"><img src="../public/brand/logo-new.png" alt="Grind District" width="420"></p>
 
 
 <h1 align="center">Grind District: Game Design Document</h1>
@@ -64,8 +63,7 @@ This section supersedes dated historical snapshots and old token or NEAR proposa
 
 **Grind Immersion VR arcade (23 December, live in 43e9cdb).** A new walkable, glass-fronted luxury simulator pavilion in Grind Park features illuminated pod seats, a visitor desk and waiting benches. Players approach one of two pod interactions, Orbit Run (orbital passage) or Reef Drift (underwater passage), and complete a 42-second first-person 3D lane-steering activity with twelve gates. It is free and session-only, with touch buttons/swipe, keyboard arrows, pause/exit, and reduced-motion comfort mode. No wallet, payment, headset, networked rewards or changes to the learning progression. The renderer is lazy-loaded only on start and released on exit; the city renderer pauses behind the open simulator. The map includes the arcade location.
 
-**District Explorer preview experiment.** The new central pod opens a first-person visit to the real city while preserving the player's parked avatar and gaµ¨¥zºè¯
-â¶)à²Ö§uªÝ¢ëiºÐk¢G§¦*^me state. The player can walk and turn with collision-safe movement on the existing street layout, choose Plaza, Campus, Trading Floor, Chain Gallery or McGrind, use a slower comfort mode, and exit to the arcade. The experience reuses the existing renderer; it is independent of wallet, payment, rewards and learning progress.
+**District Explorer preview experiment.** The new central pod opens a first-person visit to the real city while preserving the player's parked avatar and game state. The player can walk and turn with collision-safe movement on the existing street layout, choose Plaza, Campus, Trading Floor, Chain Gallery or McGrind, use a slower comfort mode, and exit to the arcade. The experience reuses the existing renderer; it is independent of wallet, payment, rewards and learning progress.
 
 ![Actual District Explorer city view on desktop](../public/screens/studio/explorer-plaza-desktop.webp)
 
@@ -114,7 +112,7 @@ Mempool is merged into the original Meme Gallery as a walkable market practice d
 
 The original 5 test-USDC transaction is finalized on Base Sepolia. An explicitly reconstructed, isolated historical fixture validated exactly-once 10,000-credit fulfillment, duplicate receipt rejection and a 540-credit simulated item debit, leaving 9,460 fixture credits. The original ephemeral order is unavailable; there is no hosted entitlement or second transfer. Real-money checkout remains disabled until security, compliance and authenticated hosted verification pass.
 
-[Actual Summit exterior](../public/screens/studio/summit-exterior-1280.jpg) Â· [Actual auditorium](../public/screens/studio/summit-auditorium-1280.jpg) Â· [Registration interface](../public/screens/stuµ¨¥Â¸­yêë¢°k¢G§¦*^dio/summit-registration-1280.jpg) Â· [Merged gallery](../public/screens/studio/meme-gallery-merged-1280.jpg) Â· [Mobile HUD](../public/screens/studio/hud-fixed-390.jpg).
+[Actual Summit exterior](../public/screens/studio/summit-exterior-1280.jpg) Â· [Actual auditorium](../public/screens/studio/summit-auditorium-1280.jpg) Â· [Registration interface](../public/screens/studio/summit-registration-1280.jpg) Â· [Merged gallery](../public/screens/studio/meme-gallery-merged-1280.jpg) Â· [Mobile HUD](../public/screens/studio/hud-fixed-390.jpg).
 
 ![Actual game-engine Summit auditorium, 1,008 modeled seats](../public/screens/studio/summit-auditorium-1280.jpg)
 
