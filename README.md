@@ -28,6 +28,8 @@ The production Studio release is [34cdddeb](https://github.com/0xzahra/Grind-dis
 
 **District Explorer (live).** The third pod is a free first-person city walk using the existing real 3D world and renderer, not a second city download. Walk or turn with touch/keyboard, choose landmarks and return to your parked avatar without moving it, spending funds, or changing progress.
 
+**Market venue practice (live, 707d63d):** Playground → Trading → Spot → **Order book vs liquidity pool** teaches price-time matching, partial fills, market/limit orders, spreads, market-maker inventory and simulated liquidity-pool add/trade/remove. Synthetic examples use play money only, no wallet calls. [Phone gameplay](public/screens/studio/market-venues-phone.webp) · [Desktop gameplay](public/screens/studio/market-venues-desktop.webp).
+
 **Practice wallet (live):** ETH on Base, Ethereum and Arbitrum; SOL on Solana; POL on Polygon; BNB on BNB Chain; USDC in each practice pocket. Live CoinGecko reference prices and 24-hour changes are displayed, but balances, transfers and approvals remain simulated. [Wallet demo](https://www.grinddistrict.app/demo#wallet) · [Arcade demo](https://www.grinddistrict.app/demo#arcade).
 
 ![Practice wallet with chain-native assets and current reference prices](public/screens/studio/replay-wallet-phone.webp)
