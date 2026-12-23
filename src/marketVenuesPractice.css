@@ -1,0 +1,29 @@
+.gd-market-venues{width:min(calc(100% - 20px),660px);max-height:min(94dvh,760px);padding:0;border:1px solid #526258;border-radius:20px;background:#17221d;color:#f0f4ee;font:inherit;box-shadow:0 18px 45px #0008}
+.gd-market-venues::backdrop{background:#030c08b8}
+.gd-market-venues header{display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:0;z-index:1;padding:13px 16px;background:#17221d;border-bottom:1px solid #526258}
+.gd-market-venues h2,.gd-market-venues h3{margin:0;line-height:1.2}
+.gd-market-venues p{margin:0;line-height:1.45}
+.gd-market-venues header small{display:block;margin:0 0 5px;color:#adcfbc;font-weight:650}
+.gd-venues-body{display:grid;gap:14px;padding:16px}
+.gd-venues-quantity{display:flex;flex-wrap:wrap;gap:6px}
+.gd-market-venues button{min-height:44px;padding:6px 12px;border:1px solid #669281;border-radius:10px;background:#263d32;color:inherit;font:inherit;cursor:pointer;font-weight:700}
+.gd-market-venues button[aria-pressed="true"]{background:#adedd0;color:#113426}
+.gd-market-venues button:focus-visible{outline:3px solid #edc272;outline-offset:2px}
+.gd-venues-quotes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.gd-venues-quotes section{border:1px solid #526258;padding:12px;border-radius:12px;background:#22342b}
+.gd-venues-quotes p{margin:7px 0}
+.gd-venues-quotes dl{display:grid;grid-template-columns:1fr auto;gap:5px 10px;margin:0;font-variant-numeric:tabular-nums}
+.gd-venues-quotes dd{margin:0;font-weight:700;text-align:end}
+.gd-venues-result{font-weight:650}
+html[data-ui="light"] .gd-market-venues,html[data-ui="light"] .gd-market-venues header{background:#faf8ef;color:#19312a}
+html[data-ui="light"] .gd-venues-quotes section{background:#eff5ed}
+html[data-ui="light"] .gd-market-venues header small{color:#245843}
+html[data-ui="light"] .gd-market-venues button{background:#e4eee2}
+html[data-ui="light"] .gd-market-venues button[aria-pressed="true"]{background:#bde7ce}
+@media(max-width:510px){.gd-venues-quotes{grid-template-columns:1fr}.gd-market-venues header,.gd-venues-body{padding:11px 12px}}
+
+.gd-market-venues [hidden]{display:none!important}
+.gd-market-venues .gd-pool-position{display:grid;gap:10px}
+.gd-market-venues .gd-pool-position dl{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:6px 10px;margin:0}
+.gd-market-venues .gd-pool-position dd{margin:0;text-align:end;font-variant-numeric:tabular-nums}
+.gd-market-venues .gd-pool-position details p{margin:.7em 0}

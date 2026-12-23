@@ -1,0 +1,72 @@
+.gd-market-venues{--ob-text:#172b25;--ob-muted:#51675e;--ob-screen:#fbfdfb;--ob-line:#c9d8d0;--ob-green:#116247;--ob-red:#a83440}
+.gd-market-venues header{left:auto;right:auto;max-width:none}
+.gd-market-venues .gd-venues-body,.gd-market-venues .gd-venues-body>div,.gd-market-venues .gd-venues-body>section{min-width:0}
+.gd-market-venues .gd-venues-pages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.38rem}
+.gd-market-venues .gd-venues-pages button{padding:.35rem .36rem;line-height:1.19;font-size:.82rem}
+.gd-market-venues .gd-ob{display:grid;gap:.8rem;min-width:0;background:var(--ob-screen);color:var(--ob-text);padding:clamp(.58rem,2vw,1rem);border:1px solid var(--ob-line);border-radius:13px;line-height:1.37}
+.gd-market-venues .gd-ob h3,.gd-market-venues .gd-ob h4,.gd-market-venues .gd-ob h5{color:var(--ob-text);margin:0;font-weight:760;line-height:1.2}
+.gd-market-venues .gd-ob h3{font-size:1.16rem}
+.gd-market-venues .gd-ob h4{font-size:1rem}
+.gd-market-venues .gd-ob h5{font-size:.86rem}
+.gd-market-venues .gd-ob p,.gd-market-venues .gd-ob small{color:var(--ob-muted);font-size:.82rem}
+.gd-market-venues .gd-ob .gd-ob-head{display:grid;gap:.36rem}
+.gd-market-venues .gd-ob-controls,.gd-market-venues .gd-ob-maker-actions{display:flex;align-items:end;flex-wrap:wrap;gap:.45rem;margin-top:.25rem}
+.gd-market-venues .gd-ob-controls label{flex:1;min-width:0}
+.gd-market-venues .gd-ob .gd-ob-field{display:grid;gap:.22rem;min-width:0;color:var(--ob-muted);font-size:.78rem;font-weight:680}
+.gd-market-venues .gd-ob .gd-ob-field :is(select,input){width:100%;min-height:44px;padding:.42rem .44rem;font:inherit;color:var(--ob-text);background:white;border:1px solid #a7beb2;border-radius:7px;color-scheme:light;box-sizing:border-box}
+.gd-market-venues .gd-ob-ladder{display:grid;gap:0;border:1px solid var(--ob-line);border-radius:10px;overflow:hidden;background:white;font-variant-numeric:tabular-nums}
+.gd-market-venues .gd-ob-line{display:grid;min-width:0;grid-template-columns:1.1fr .84fr 1.02fr;align-items:center;gap:.3rem;padding:0 .64rem;text-align:left}
+.gd-market-venues .gd-ob-line span:not(:first-child){text-align:right}
+.gd-market-venues .gd-ob-cols{min-height:32px;font-size:.73rem;color:#405c51;font-weight:700;background:#f1f6f2;border-bottom:1px solid var(--ob-line)}
+.gd-market-venues .gd-ob-stack{display:grid}
+.gd-market-venues .gd-ob-bid-cols{display:none}
+.gd-market-venues .gd-ob .gd-ob-side{font-size:.69rem;letter-spacing:.065em;font-weight:780;padding:.26rem .64rem;border-bottom:1px solid #e0eae4}
+.gd-market-venues .gd-ob .gd-ob-sell{--ob-depth:#fdecef;color:var(--ob-red)}
+.gd-market-venues .gd-ob .gd-ob-buy{--ob-depth:#e2f5e9;color:var(--ob-green)}
+.gd-market-venues .gd-ob .gd-ob-level{width:100%;min-height:44px;position:relative;border:0;border-bottom:1px solid #edf2ee;border-radius:0;font-size:.85rem;background:linear-gradient(to left,var(--ob-depth) 0 var(--depth),white var(--depth));padding:0 .64rem;font-weight:640}
+.gd-market-venues .gd-ob .gd-ob-level span:not(:first-child){color:#344c42;font-weight:570}
+.gd-market-venues .gd-ob .gd-ob-level[aria-pressed="true"]{background:linear-gradient(to left,var(--ob-depth) 0 var(--depth),#f5f8f5 var(--depth));box-shadow:inset 0 0 0 2px #4a7060}
+.gd-market-venues .gd-ob .gd-ob-level:focus-visible{outline-offset:-3px}
+.gd-market-venues .gd-ob-spread{display:flex;justify-content:space-between;gap:.35rem;align-items:center;padding:.42rem .64rem;background:#eef5f1;border-block:1px solid var(--ob-line);font-size:.83rem}
+.gd-market-venues .gd-ob .gd-ob-empty{padding:.48rem .65rem}
+.gd-market-venues .gd-ob-chart{border-top:1px solid var(--ob-line);margin:0;border-radius:0;padding:0;box-shadow:none}
+.gd-market-venues .gd-ob-chart summary{min-height:44px;padding:.65rem;cursor:pointer;box-sizing:border-box;font-size:.82rem;font-weight:690;color:#264b3e}
+.gd-market-venues .gd-ob-chart>div{padding:0 .65rem .55rem}
+.gd-market-venues .gd-ob-chart svg{width:100%;display:block}
+.gd-market-venues .gd-ob-ticket,.gd-market-venues .gd-ob-maker-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.49rem;align-items:end}
+.gd-market-venues .gd-ob-ticket :is(h4,.gd-ob-status,.gd-ob-receipt){grid-column:1/-1}
+.gd-market-venues .gd-ob .gd-ob-status{font-size:.8rem;color:#224d3d}
+.gd-market-venues .gd-ob :is(.gd-ob-status,.gd-ob-receipt):empty{display:none}
+.gd-market-venues .gd-ob .gd-ob-main{min-height:44px;color:#fff;background:#14563c;border-color:#2f7257;font-size:.83rem;padding:.42rem .7rem}
+.gd-market-venues .gd-ob .gd-ob-quiet{min-height:44px;color:var(--ob-text);background:#eef4ee;border-color:#a7beb2;font-size:.8rem;padding:.42rem .7rem}
+.gd-market-venues .gd-ob-receipt{display:grid;gap:.45rem;padding:.56rem;border:1px solid var(--ob-line);border-radius:8px;background:#f1f7f2;min-width:0}
+.gd-market-venues .gd-ob-data{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:.28rem .7rem;margin:0;color:#234339;font-size:.8rem;font-variant-numeric:tabular-nums}
+.gd-market-venues .gd-ob-data dd{margin:0;text-align:right;color:var(--ob-text);font-weight:700;overflow-wrap:anywhere}
+.gd-market-venues .gd-ob-fills{display:flex;flex-wrap:wrap;gap:.25rem;margin:0;padding:0;list-style:none;font-size:.73rem}
+.gd-market-venues .gd-ob-fills li{background:#e4eee5;color:#234339;border-radius:4px;padding:.12rem .35rem}
+.gd-market-venues .gd-ob-maker-controls .gd-ob-field:first-child{grid-column:1/-1}
+.gd-market-venues .gd-ob-maker-quotes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.50rem}
+.gd-market-venues .gd-ob-maker-quotes>div{display:grid;gap:.16rem;border:1px solid var(--ob-line);border-radius:9px;padding:.56rem}
+.gd-market-venues .gd-ob-maker-quotes small{font-size:.72rem;letter-spacing:.035em;font-weight:750}
+.gd-market-venues .gd-ob-maker-quotes strong{font:760 1.28rem/1.2 var(--sys,system-ui);font-variant-numeric:tabular-nums}
+.gd-market-venues .gd-ob-maker-quotes span{font-size:.8rem}
+.gd-market-venues .gd-ob-maker-bid{background:#e2f5e9;color:#116247}
+.gd-market-venues .gd-ob-maker-ask{background:#fdecef;color:#a83440}
+.gd-market-venues .gd-ob .gd-ob-maker-width{grid-column:1/-1;text-align:center;font-weight:700;color:#284c3d}
+@media(max-width:500px){.gd-market-venues .gd-venues-pages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+@media(max-width:500px){
+  .gd-market-venues .gd-ob-ladder{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gd-market-venues .gd-ob-side.gd-ob-buy{grid-area:2/1}
+  .gd-market-venues .gd-ob-side.gd-ob-sell{grid-area:2/2}
+  .gd-market-venues .gd-ob-bid-cols{grid-area:3/1;display:grid}
+  .gd-market-venues .gd-ob-ask-cols{grid-area:3/2}
+  .gd-market-venues .gd-ob-bids{grid-area:4/1}
+  .gd-market-venues .gd-ob-asks{grid-area:4/2;display:flex;flex-direction:column-reverse;justify-content:flex-end}
+  .gd-market-venues :is(.gd-ob-asks,.gd-ob-ask-cols){border-inline-start:1px solid var(--ob-line)}
+  .gd-market-venues .gd-ob-spread{grid-area:1/1/2/3}
+  .gd-market-venues .gd-ob-chart{grid-area:5/1/6/3}
+  .gd-market-venues .gd-ob .gd-ob-line{grid-template-columns:minmax(2.45em,1.1fr) minmax(1.48em,.7fr) minmax(1.65em,.85fr);gap:.12rem;padding-inline:.35rem;font-size:.76rem}
+  .gd-market-venues .gd-ob .gd-ob-cols{font-size:.66rem}
+  .gd-market-venues .gd-ob .gd-ob-side{font-size:.61rem;padding:.34rem .35rem}
+}
