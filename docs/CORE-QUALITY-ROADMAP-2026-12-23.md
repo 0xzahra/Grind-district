@@ -10,6 +10,9 @@ The 3D city remains the main game. This is a phased product repair, not a produc
 - Public glass views use shared, region-batched furnishings on additional sides, lighter circulation cores, richer wall inlays, and a refined palette. Residential glazing remains opaque/private. No new lights, no new room/vehicle geometry route changes, no extra 3D mode or copied assets.
 - Public serial verification is read-only and distinguishes a record from chain confirmation; historical assessment versions remain unknown. No mainnet EAS or real checkout activation.
 
+## Second Studio increment
+- Six fictional, increasingly demanding market analyst and community management assignments (three each) after their prerequisite lessons. Decision grading, explicit feedback, independently authored notes, optional local portfolio saving, and per-account review reminders at 1/3/7/14-day intervals. No extra cash or ranks, no real data/orders/jobs, no certification or grading of prose. Career pages explain safe application and next-step evidence. More tracks, validated server evidence and reviewed localization remain open.
+
 ## Further gates — do not claim complete without evidence
 - Verify real Android active walking, interior FPS, GPU memory, context loss and loading on the owner's physical phone. Do not confuse desktop/mobile viewport emulation with physical-device benchmarks.
 - Full furnishing and photorealistic coverage per venue: unique room functions, credible props, seating clearance, door/route collisions; compare authentic game views, not concept art. Budget mesh/material counts and shadows; avoid realtime reflections on mobile.

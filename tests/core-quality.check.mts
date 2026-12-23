@@ -31,3 +31,13 @@ console.log('PASS ten distinct career days, replays and failures rejected; certi
 const clamped=clampRoomCameraEye({x:437,z:60},{x:460,z:60,hw:19.5,hd:14.5});assert.ok(clamped.x>440 && clamped.x<442);assert.equal(clamped.z,60)
 assert.deepEqual(clampRoomCameraEye({x:460,z:60},{x:460,z:60,hw:19.5,hd:14.5}),{x:460,z:60})
 console.log('PASS camera stays within outer-room walls while centred camera stays unchanged')
+import { ASSIGNMENTS, assignmentFor,scoreAssignment,scheduleReview } from '../src/careerAssignments.ts'
+for(const track of ['investing','jobs']){
+ assert.equal(ASSIGNMENTS[track]!.length,3)
+ assert.notEqual(assignmentFor(track,0)!.id,assignmentFor(track,2)!.id)
+ for(const a of ASSIGNMENTS[track]!){assert.equal(scoreAssignment(a,a.questions.map(q=>q.correct)).passed,true);assert.equal(scoreAssignment(a,[]).passed,false);assert.equal(scoreAssignment(a,a.questions.map(q=>(q.correct+1)%q.choices.length)).passed,false)}
+}
+const first=scheduleReview(undefined,true,'2026-12-23');assert.deepEqual(first,{attempts:1,due:'2026-12-24'})
+assert.deepEqual(scheduleReview(first,true,'2026-12-24'),{attempts:2,due:'2026-12-27'})
+assert.deepEqual(scheduleReview(first,false,'2026-12-24'),{attempts:0,due:'2026-12-25'})
+console.log('PASS six independent career cases, answer grading, seven-day review progression and failed-review reset')

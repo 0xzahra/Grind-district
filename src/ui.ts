@@ -1800,7 +1800,7 @@ export function mountUi(
             void import('./login.ts').then(async (l) => {
               const oldSlot = (await import('./state.ts')).slotKey()
               const ok = await l.deleteAccount()
-              if(ok) (await import('./portfolioEvidence.ts')).deletePracticeEvidence(oldSlot)
+              if(ok) { (await import('./portfolioEvidence.ts')).deletePracticeEvidence(oldSlot); try { localStorage.removeItem(oldSlot+'.careerAssignments.v1') } catch {} }
               if (!ok) { toast('Could not delete. Sign in again and retry.'); return }
               toast('Account and data deleted.')
             })

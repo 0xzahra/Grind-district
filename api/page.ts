@@ -62,7 +62,7 @@ async function verifySerial(req: Req,res: Res) {
   const db=certDb()
   if(!db)return respond(503,{status:'unavailable'})
   try{
-    const result=await db.from('certificates').select('serial,course_id,course_title,issued_ms,source,username').eq('serial',serial).limit(5)
+    const result=await db.from('certificates').select('serial,course_id,course_title,issued_ms,issued_date,source,username').eq('serial',serial).limit(5)
     if(result.error)return respond(503,{status:'unavailable'})
     const rows=result.data??[]
     // An ambiguous serial never yields a fabricated identity or credential.
@@ -78,7 +78,7 @@ async function verifySerial(req: Req,res: Res) {
       }catch{onchain={status:'unavailable'}}
     }
     return respond(200,{status:'record_found',issuer:'Grind District',serial,course:row.course_title,
-      issuedAt:new Date(row.issued_ms).toISOString(),scope:section?'section':'legacy_course',
+      issuedAt:row.issued_ms && Number.isFinite(Number(row.issued_ms)) ? new Date(Number(row.issued_ms)).toISOString() : null,issuedDate:row.issued_date??null,scope:section?'section':'legacy_course',
       recordSource:row.source,requirements:section?.required.map(id=>({id}))??null,
       assessmentVersion:null,assessmentVersionNote:'Historical records do not contain a version snapshot.',
       publicCertificate:ORIGIN+'/cert/'+serial, onchain,

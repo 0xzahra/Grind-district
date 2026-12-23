@@ -40,7 +40,7 @@ export function evidencePanel(slot:string, current:()=>string):HTMLElement {
     list.replaceChildren()
     if(current()!==slot){list.textContent='Player changed. Reopen the portfolio.';return}
     const rows=readPracticeEvidence(slot)
-    if(!rows.length)list.textContent='No saved practice work yet. Complete an AI Evaluation drill and choose Save privately.'
+    if(!rows.length)list.textContent='No saved practice work yet. Complete an AI Evaluation drill or career assignment and choose Save privately.'
     for(const r of rows){
       const item=document.createElement('details'), title=document.createElement('summary')
       title.textContent=r.title+' · '+r.at.slice(0,10)
