@@ -7,6 +7,7 @@
 // in-game cash only.
 import { balanceSplit } from './state.ts'
 import { money } from './logic.ts'
+import { valuationReadings } from './marketEvidenceReadings.ts'
 
 type Coin = {
   id: string; name: string; sym: string; image: string; rank: number | null; price: number; cap: number; fdv: number; vol24: number
@@ -119,19 +120,20 @@ function macroRows(g: Global): { rows: Array<[string, string, Tone?]>; says: str
 
 /** The full analysis window for a coin by its CoinGecko id. */
 export function openAnalysis(cgId: string, back?: () => void, finish?: (m: string) => void): void {
-  if (!/^[a-z0-9][a-z0-9-]{0,99}$/.test(cgId)) return
+  if (!/^[a-z0-9_-]{1,100}$/.test(cgId)) return
   const { body } = shell('Full analysis', 'Reading the coin…', back)
   const title = body.parentElement?.querySelector('.gm-title')
   void Promise.all([loadCoin(cgId), loadGlobal()]).then(([c, g]) => {
     if (!body.isConnected) return
     if (!c || !(c.price > 0)) { body.replaceChildren(el('p', 'The analysis is busy right now. Try again in a minute.', 'gm-sub')); return }
     if (title) title.textContent = `${c.sym} · ${c.name}`
-    const cl = c.closes.length > 20 ? [...c.closes.slice(0, -1), c.price] : c.closes
+    const history=c.closes.filter(v=>Number.isFinite(v)&&v>0)
+    const cl = history
     const p = c.price
     const s20 = sma(cl, 20), s50 = sma(cl, 50), s200 = sma(cl, 200), r = rsi(cl)
-    const last30 = cl.slice(-30), lo30 = Math.min(...last30), hi30 = Math.max(...last30)
+    const last30 = cl.slice(-30), lo30 = last30.length>=30?Math.min(...last30):0, hi30 = last30.length>=30?Math.max(...last30):0
     const rets = cl.slice(1).map((v, i) => v / cl[i]! - 1), move = avg(rets.slice(-30).map(Math.abs)) * 100
-    const trendUp = s50 > 0 && p > s50 && (s200 === 0 || s50 > s200), trendDown = s50 > 0 && p < s50 && (s200 === 0 || s50 < s200)
+    const trendUp = s200 > 0 && p > s50 && s50 > s200, trendDown = s200 > 0 && p < s50 && s50 < s200
 
     // Summary: how many readings lean each way.
     const out: HTMLElement[] = []
@@ -141,45 +143,45 @@ export function openAnalysis(cgId: string, back?: () => void, finish?: (m: strin
     out.push(head, chart(cl))
 
     // 1. Fundamental
-    const fdvRatio = c.cap > 0 && c.fdv > 0 ? c.fdv / c.cap : 1, turnover = c.cap > 0 ? (c.vol24 / c.cap) * 100 : 0
-    const circPct = c.max > 0 ? (c.circ / c.max) * 100 : c.supply > 0 ? (c.circ / c.supply) * 100 : 0
+    const {fdvRatio,basis,circulation:circPct,turnover}=valuationReadings(c)
     const fSays: string[] = []
-    fSays.push(c.rank && c.rank <= 20 ? `A large, established coin (#${c.rank} by market value): it moves slower than small coins, in both directions.` : c.rank && c.rank <= 200 ? `A mid-sized coin (#${c.rank}): more room to move, and more room to fall.` : 'A small coin by market value: big swings, thin markets, and a higher chance it fades away.')
-    if (fdvRatio >= 2) fSays.push(`Fully diluted value is ${fdvRatio.toFixed(1)}× today's market cap: many tokens are still locked and will be unlocked. New supply tends to press the price down.`)
-    else fSays.push('Most of the supply is already in circulation, so there is little unlock pressure.')
-    fSays.push(c.athPct <= -70 ? `It trades ${Math.abs(c.athPct).toFixed(0)}% below its all-time high of ${usd(c.ath)}${c.athDate ? ` (${c.athDate})` : ''}. Old buyers at higher prices often sell into any bounce.` : c.athPct >= -10 ? `It is within ${Math.abs(c.athPct).toFixed(0)}% of its all-time high: price discovery, where there are no old sellers above, but also no history to lean on.` : `It is ${Math.abs(c.athPct).toFixed(0)}% below its all-time high of ${usd(c.ath)}.`)
+    fSays.push(c.rank ? `Reported market-cap rank: #${c.rank}. Rank by itself does not measure volatility, liquidity or project quality.` : 'Market-cap rank unavailable. Do not infer size from a missing rank.')
+    fSays.push(fdvRatio===null ? 'FDV or market cap is unavailable. Supply dilution cannot be estimated from this ratio.' : `Reported FDV is ${fdvRatio.toFixed(2)}× circulating market cap. A difference can suggest future supply exposure, but it does not prove a vesting schedule, unlocked amount or selling pressure. Verify official supply and unlock records separately.`)
+    if(c.ath>0 && Number.isFinite(c.athPct))fSays.push(`Reported all-time high: ${usd(c.ath)}${c.athDate ? ` (${c.athDate})` : ''}. Distance from the high is historical context, not evidence of future selling or returns.`)
     if (c.cats.length) fSays.push(`What it is: ${c.cats.join(' · ')}.${c.genesis ? ` Launched ${c.genesis}.` : ''}${c.algo ? ` Secured by ${c.algo}.` : ''} Ask what it is for, who uses it, and how it earns or captures value.`)
-    out.push(section('Fundamental', fdvRatio >= 2 ? 'Unlocks ahead' : c.rank && c.rank <= 20 ? 'Established' : 'Speculative', fdvRatio >= 2 ? 'warn' : c.rank && c.rank <= 20 ? 'up' : 'warn',
-      [['Market cap', usd(c.cap)], ['Fully diluted', usd(c.fdv)], ['FDV ÷ cap', `${fdvRatio.toFixed(2)}×`, fdvRatio >= 2 ? 'warn' : undefined], ['In circulation', circPct ? `${circPct.toFixed(0)}%` : '—'], ['All-time high', usd(c.ath)], ['From the high', pct(c.athPct, 0), c.athPct < -50 ? 'down' : undefined]],
+    out.push(section('Fundamental', fdvRatio===null?'Incomplete data':fdvRatio>=2?'Check supply':'Supply snapshot', fdvRatio===null||fdvRatio>=2?'warn':'flat',
+      [['Market cap', usd(c.cap)], ['Fully diluted', usd(c.fdv)], ['FDV ÷ cap', fdvRatio===null?'—':`${fdvRatio.toFixed(2)}×`, fdvRatio!==null&&fdvRatio>=2?'warn':undefined], ['Circulating / '+(basis??'unknown')+' supply', circPct===null?'—':`${circPct.toFixed(0)}%`], ['All-time high', usd(c.ath)], ['From the high', pct(c.athPct, 0), c.athPct < -50 ? 'down' : undefined]],
       fSays, 'topDown', true))
 
     // 2. Technical (daily)
     const tSays: string[] = []
-    tSays.push(trendUp ? 'Uptrend: the price is above its 50-day average, and the 50-day is above the 200-day. Trends tend to continue until they clearly break.' : trendDown ? 'Downtrend: the price is below its 50-day average, and the 50-day is below the 200-day. Buying here is fighting the trend.' : 'No clear trend: the averages are tangled. Ranges chop both buyers and sellers; waiting is a position too.')
-    tSays.push(r >= 70 ? `RSI is ${r.toFixed(0)}: overbought. Strong coins can stay overbought, but chasing here often buys the top of a move.` : r <= 30 ? `RSI is ${r.toFixed(0)}: oversold. Bounces are common, but in a downtrend oversold can get more oversold.` : `RSI is ${r.toFixed(0)}: neither stretched up nor down.`)
-    tSays.push(`Support near ${usd(lo30)} (the 30-day low) and resistance near ${usd(hi30)} (the 30-day high). It moves about ${move.toFixed(1)}% a day on average.`)
-    out.push(section('Technical · daily chart', trendUp ? 'Uptrend' : trendDown ? 'Downtrend' : 'Range', trendUp ? 'up' : trendDown ? 'down' : 'flat',
-      [['50-day avg', usd(s50), p > s50 ? 'up' : 'down'], ['200-day avg', s200 ? usd(s200) : '—', s200 ? (p > s200 ? 'up' : 'down') : undefined], ['20-day avg', usd(s20)], ['RSI (14)', r.toFixed(0), r >= 70 ? 'warn' : r <= 30 ? 'down' : undefined], ['Support', usd(lo30)], ['Resistance', usd(hi30)]],
+    tSays.push(!s200?'Insufficient completed daily observations for a 200-day trend comparison.':trendUp ? 'Uptrend: the price is above its 50-day average, and the 50-day is above the 200-day. Trends tend to continue until they clearly break.' : trendDown ? 'Downtrend: the price is below its 50-day average, and the 50-day is below the 200-day. Buying here is fighting the trend.' : 'No clear trend: the averages are tangled. Ranges chop both buyers and sellers; waiting is a position too.')
+    tSays.push(cl.length<16?'RSI unavailable: fewer than 16 daily observations.':r >= 70 ? `RSI is ${r.toFixed(0)}: overbought. Strong coins can stay overbought, but chasing here often buys the top of a move.` : r <= 30 ? `RSI is ${r.toFixed(0)}: oversold. Bounces are common, but in a downtrend oversold can get more oversold.` : `RSI is ${r.toFixed(0)}: neither stretched up nor down.`)
+    tSays.push(last30.length<30?'Insufficient completed observations for a 30-day range.':`Observed 30-day low ${usd(lo30)} and high ${usd(hi30)}; mean absolute daily change ${move.toFixed(1)}%. Historical levels are not guaranteed support/resistance.`)
+    out.push(section('Technical · daily chart', !s200?'Insufficient history':trendUp ? 'Uptrend' : trendDown ? 'Downtrend' : 'Mixed', trendUp ? 'up' : trendDown ? 'down' : 'flat',
+      [['50-day avg', usd(s50), p > s50 ? 'up' : 'down'], ['200-day avg', s200 ? usd(s200) : '—', s200 ? (p > s200 ? 'up' : 'down') : undefined], ['20-day avg', usd(s20)], ['RSI (14)', cl.length<16?'—':r.toFixed(0), cl.length<16?undefined:r >= 70 ? 'warn' : r <= 30 ? 'down' : undefined], ['Support', usd(lo30)], ['Resistance', usd(hi30)]],
       tSays, 'topDown'))
 
     // 3. Top-down timeframes
-    const wk = cl.length > 70 ? p / avg(cl.slice(-70)) - 1 : 0, dy = s20 && s50 ? s20 / s50 - 1 : 0, sh = cl.length > 4 ? p / cl[cl.length - 4]! - 1 : 0
-    const dir = (v: number): [string, Tone] => (v > 0.02 ? ['Up', 'up'] : v < -0.02 ? ['Down', 'down'] : ['Sideways', 'flat'])
+    const wk = cl.length >= 70 ? p / avg(cl.slice(-70)) - 1 : null, dy = s20 && s50 ? s20 / s50 - 1 : null, sh = cl.length > 4 ? p / cl[cl.length - 4]! - 1 : null
+    const dir = (v: number|null): [string, Tone] => (v===null?['Unavailable','flat']:v > 0.02 ? ['Up', 'up'] : v < -0.02 ? ['Down', 'down'] : ['Sideways', 'flat'])
     const [wW, wT] = dir(wk), [dW, dT] = dir(dy), [sW, sT] = dir(sh)
     const aligned = wT === dT && dT === sT && wT !== 'flat'
-    out.push(section('Top-down timeframes', aligned ? `All ${wW.toLowerCase()}` : 'Mixed', aligned ? wT : 'flat',
+    out.push(section('Top-down timeframes', wk===null||dy===null||sh===null?'Incomplete history':aligned ? `All ${wW.toLowerCase()}` : 'Mixed', aligned ? wT : 'flat',
       [['Weekly (10-week avg)', wW, wT], ['Daily (20 vs 50-day)', dW, dT], ['Short term (3 days)', sW, sT]],
       ['Start with the big picture and zoom in: the weekly trend decides the direction you trade in, the daily finds the area, and the short timeframe only times the entry.',
-        aligned ? 'All three point the same way: the cleanest setups come from this, in the direction of the trend.' : 'The timeframes disagree. When the weekly says one thing and the hourly another, the weekly usually wins; size smaller or wait.'],
+        wk===null||dy===null||sh===null?'Some history is unavailable. Do not mistake missing values for a sideways trend.':aligned ? 'The three measures agree on direction. Test this observation in context; it does not guarantee a setup.' : 'The measured timeframes are mixed; no single observation establishes the direction of a trade.'],
       'topDown'))
 
     // 4. Volume and liquidity
-    const v7 = avg(c.vols.slice(-7)), v30 = avg(c.vols.slice(-30)), vr = v30 ? v7 / v30 : 1
-    const vSays = [vr >= 1.3 ? `Volume this week is ${((vr - 1) * 100).toFixed(0)}% above its 30-day average: real interest. A move on rising volume is more believable.` : vr <= 0.75 ? `Volume is ${((1 - vr) * 100).toFixed(0)}% below its 30-day average: a quiet market. Moves on thin volume often reverse.` : 'Volume is close to its usual level.',
-      turnover < 1 ? `Only ${turnover.toFixed(2)}% of its value trades in a day: thin. Big orders move the price, and getting out can cost more than getting in.` : turnover > 25 ? `${turnover.toFixed(0)}% of its value changes hands in a day: very speculative trading.` : `${turnover.toFixed(1)}% of its value trades in a day: healthy liquidity.`,
-      'Liquidation heatmaps (on derivatives sites) show prices where many leveraged traders would be forced out. Price is often pulled toward those clusters before it turns: a reason to keep your stop away from the obvious places.']
-    out.push(section('Volume · liquidity', vr >= 1.3 ? 'Rising interest' : vr <= 0.75 ? 'Quiet' : 'Normal', vr >= 1.3 ? 'up' : vr <= 0.75 ? 'flat' : 'flat',
-      [['24 h volume', usd(c.vol24)], ['7-day avg vs 30-day', `${vr.toFixed(2)}×`, vr >= 1.3 ? 'up' : vr <= 0.75 ? 'down' : undefined], ['Daily turnover', `${turnover.toFixed(2)}%`]], vSays, 'flowRead'))
+    const v7 = avg(c.vols.slice(-7)), v30 = avg(c.vols.slice(-30)), vr = c.vols.length>=30 && v30>0 && v7>0 ? v7/v30:null
+    const vSays = [
+      vr===null?'Not enough valid historical volume to compare.':`Reported average daily volume over 7 days is ${vr.toFixed(2)}× its 30-day average. This describes turnover, not the cause or quality of trades.`,
+      turnover===null?'Daily turnover unavailable.':`Reported 24-hour turnover is ${turnover.toFixed(2)}% of market cap. Volume is not depth: it does not prove an order can be filled at the current price.`,
+      'Check exchange bids near the quote, spread, pool reserves and likely slippage separately. Liquidation heatmaps model where positions might be forced out; they do not predict the next price.'
+    ]
+    out.push(section('Volume · liquidity','Reported activity','flat',
+      [['24 h volume',usd(c.vol24)],['7-day avg vs 30-day',vr===null?'—':`${vr.toFixed(2)}×`],['Daily turnover',turnover===null?'—':`${turnover.toFixed(2)}%`]],vSays,'flowRead'))
 
     // 5. Sentiment
     const sSays = [c.votesUp ? `${c.votesUp.toFixed(0)}% of CoinGecko visitors voted they feel good about it today. Crowds are often right in the middle of a trend and wrong at the turns.` : 'No community vote today.',
@@ -191,8 +193,8 @@ export function openAnalysis(cgId: string, back?: () => void, finish?: (m: strin
     // 6. Contract security
     const sec = el('details', '', 'an-sec')
     const native = c.platforms.length === 0
-    const ss = el('summary'); ss.append(el('b', 'Contract security'), el('em', native ? 'Native coin' : `${c.platforms.length} chain${c.platforms.length > 1 ? 's' : ''}`, `an-chip ${native ? 'up' : 'warn'}`)); sec.append(ss)
-    if (native) sec.append(el('p', `${c.name} is the native coin of its own chain: there is no token contract to audit. Its risks are the chain's own: how decentralised its validators or miners are, its bridges, and the exchanges you keep it on.`, 'an-says'))
+    const ss = el('summary'); ss.append(el('b', 'Contract security'), el('em', native ? 'No contract records' : `${c.platforms.length} chain${c.platforms.length > 1 ? 's' : ''}`, `an-chip ${native ? 'flat' : 'warn'}`)); sec.append(ss)
+    if (native) sec.append(el('p', 'No platform contract addresses were returned by the provider. This may be a native asset or incomplete metadata; verify its official chain and contract independently. No safety conclusion follows.', 'an-says'))
     else {
       sec.append(el('p', 'It is a token living on other chains. Always check the contract address against the official site, never a link from a post. A copy with the same name is the oldest trick there is.', 'an-says'))
       for (const pl of c.platforms) {
@@ -213,7 +215,8 @@ export function openAnalysis(cgId: string, back?: () => void, finish?: (m: strin
     const mine = balanceSplit().earned, earned = mine >= 50 ? mine : 1000
     const stopPct = Math.min(0.35, Math.max(move * 2 / 100, (p - lo30) / p + 0.01))
     const risk = earned * 0.01, size = stopPct > 0 ? risk / stopPct : 0, stop = p * (1 - stopPct), rr = p - stop > 0 ? (hi30 - p) / (p - stop) : 0
-    out.push(section('Risk management', rr >= 2 ? `Reward ${rr.toFixed(1)}× risk` : 'Poor reward for the risk', rr >= 2 ? 'up' : 'warn',
+    if(last30.length<30)out.push(section('Risk management','Insufficient history','warn',[],['No hypothetical position is calculated without a valid 30-day range. Practise with a complete classroom example first.'],'cycleRisk'))
+    else out.push(section('Risk management', rr >= 2 ? `Reward ${rr.toFixed(1)}× risk` : 'Poor reward for the risk', rr >= 2 ? 'up' : 'warn',
       [['Risk per trade (1%)', money(risk)], ['Stop near', usd(stop)], ['Position size', money(Math.min(size, earned))], ['Target (30-day high)', usd(hi30)], ['Reward ÷ risk', rr ? `${rr.toFixed(1)}×` : '—', rr >= 2 ? 'up' : 'warn']],
       [`A plan for a practice trade, on ${mine >= 50 ? `your earned cash (${money(earned)})` : 'an example $1,000 (earn in-game cash to size your own)'}: risk 1% if the stop is hit. The stop sits below support or two average days' moves away, whichever is further; the size is the risk divided by the distance to the stop.`,
         rr >= 2 ? 'The 30-day high is at least twice as far as the stop: a trade worth considering only if the trend agrees.' : 'The nearest target is not far enough above for the risk you take. Good traders skip most trades.',
@@ -224,7 +227,7 @@ export function openAnalysis(cgId: string, back?: () => void, finish?: (m: strin
     const psy: string[] = []
     if (c.chg.d7 >= 25) psy.push('FOMO check: it already ran hard this week. Ask whether you would buy it if it had not moved. If the answer is no, the move is the reason, and that is a bad reason.')
     if (c.chg.d7 <= -25) psy.push('Falling knife: after a crash the urge is to "buy the dip" or to win the loss back fast. Revenge trading turns one bad trade into many.')
-    if (r >= 70) psy.push('Euphoria makes risk feel small. That is exactly when it is biggest.')
+    if (cl.length>=16 && r >= 70) psy.push('Euphoria makes risk feel small. That is exactly when it is biggest.')
     psy.push('Write the plan before you click: entry, stop, target and size. Then let the plan, not the feeling, decide.')
     psy.push('Keep a journal of every trade and why. Your own past mistakes are the best lessons you will ever get.')
     psy.push('Screenshots of huge wins prove nothing: people hide losses, run several accounts and post only the winner. Judge a trader by a long public record, not one PnL card.')

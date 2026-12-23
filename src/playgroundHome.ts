@@ -498,6 +498,9 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
           row.append(desk)
         }
         open('builder'); open('code'); open('launch')
+        const research = button('Token research exercise', 'gd-pg-action')
+        research.onclick = () => void import('./tokenResearchPractice.ts').then(m=>{if(dlg.open)m.openTokenResearchPractice()})
+        row.append(research)
         card.append(row)
         return
       }

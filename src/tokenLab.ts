@@ -361,7 +361,10 @@ export function openTokenLab(initialTab: TokenTab = 'builder', onClose?: () => v
   feedback.setAttribute('aria-live', 'polite')
   feedback.hidden = true
   foot.append(feedback, el('span', 'Practice only · Play money', 'tk-foot-badge'))
-  dlg.append(head, marketCatalogButton('Research existing coins'), scroll, foot)
+  const researchActions=el('div','','tk-research-actions');researchActions.style.cssText='display:flex;gap:8px;flex-wrap:wrap;padding:8px 12px';
+  const exercise=btn('Token research exercise','gd-market-picker-button');exercise.onclick=()=>void import('./tokenResearchPractice.ts').then(m=>{if(dlg.open)m.openTokenResearchPractice()});
+  researchActions.append(marketCatalogButton('Research existing coins'),exercise)
+  dlg.append(head, researchActions, scroll, foot)
 
   const setFeedback = (text: string, kind: 'ok' | 'warn' | 'bad' = 'ok') => {
     feedback.textContent = text
