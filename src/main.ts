@@ -4546,6 +4546,15 @@ const apiAgents = createRemoteAgents(scene)
   let lastInput = performance.now(), paceT = 0, paceN = 0, paceSum = 0
   let pcT = 0, pcN = 0, pcLast = performance.now(), pcStepAt = 0, revealedAt = Infinity
   let rafEma = 16.7, rafPrev = performance.now()
+  // Opt-in, local-only performance diagnostics for actual phone testing. No events leave the device.
+  const perfOverlay = __STUDIO_TITLE__ && new URLSearchParams(location.search).get('perf') === '1' ? document.createElement('output') : null
+  let perfFrames=0,perfDuration=0,perfWorst=0
+  if(perfOverlay){
+    perfOverlay.setAttribute('aria-label','Local performance diagnostics')
+    perfOverlay.style.cssText='position:fixed;top:92px;left:8px;z-index:10003;max-width:calc(100vw - 16px);border:1px solid #d4b475;border-radius:8px;background:#07291fef;color:#f7efcf;font:11px/1.4 monospace;padding:6px 9px;pointer-events:none;white-space:pre-line'
+    perfOverlay.textContent='Measuring active city frames…';document.body.append(perfOverlay)
+  }
+
   for (const ev of ['pointerdown', 'pointermove', 'keydown', 'touchstart', 'wheel'] as const) window.addEventListener(ev, () => { lastInput = performance.now() }, { passive: true, capture: true })
   const frame = (now: number) => {
     if (abandoned) return
@@ -4597,6 +4606,24 @@ const apiAgents = createRemoteAgents(scene)
       return
     }
     const practiceOpen = !!document.querySelector('dialog.gd-lab[open]')
+    // Orbit/Reef own their WebGL renderer. Do not waste GPU on the hidden city behind the opaque arcade.
+    if(revealed && document.querySelector('dialog.gd-park-vr[open]')){
+      studioGovernor.reset();input.clear();if(perfOverlay)perfOverlay.hidden=true;return
+    }
+    if(perfOverlay){
+      perfOverlay.hidden=practiceOpen||menuOpen||sheetOpen||runningArrival||!revealed
+      if(!perfOverlay.hidden && frameTime>0 && frameTime<1){
+        perfFrames++;perfDuration+=frameTime;perfWorst=Math.max(perfWorst,frameTime)
+        if(perfDuration>=1){
+          const info=renderer.info
+          perfOverlay.textContent=`FPS ${(perfFrames/perfDuration).toFixed(0)} • worst ${(perfWorst*1000).toFixed(0)}ms
+Draws ${info.render.calls} • tris ${Math.round(info.render.triangles/1000)}k
+Textures ${info.memory.textures} • DPR ${renderer.getPixelRatio().toFixed(2)}`
+          perfFrames=0;perfDuration=0;perfWorst=0
+        }
+      }else{perfFrames=0;perfDuration=0;perfWorst=0}
+    }
+
     if (revealed && !runningArrival && (menuOpen || sheetOpen || quietMentor || practiceOpen)) {
       studioGovernor.reset()
       input.clear()

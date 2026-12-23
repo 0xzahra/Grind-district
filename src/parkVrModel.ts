@@ -1,11 +1,20 @@
-/** Free, session-only arcade scoring. No game-wallet, account or token effects. */
+/** Free, local-only arcade scoring. No game-wallet, account or token effects. */
 export type VrTheme = 'orbit' | 'reef'
 export const VR_LANES = [-2.45, 0, 2.45] as const
 export const VR_SECONDS = 42
 export const VR_GATES = 12
-export function vrGateLane(theme: VrTheme, i: number): number {
+export function vrGateLane(theme: VrTheme, i: number, course = 0): number {
   const sequence = theme === 'orbit' ? [1,0,2,1,2,0,1,2,0,1,0,2] : [1,2,1,0,2,0,1,0,2,1,2,0]
-  return sequence[i % sequence.length]!
+  const n = Math.max(0, Math.floor(course))
+  const offset = n % sequence.length
+  const lane = sequence[(i + offset) % sequence.length]!
+  return Math.floor(n / sequence.length) % 2 ? 2 - lane : lane
 }
 export function vrNextLane(lane: number, direction: -1 | 1): number { return Math.max(0,Math.min(2,lane+direction)) }
 export function vrCollected(x: number, lane: number): boolean { return Math.abs(x-VR_LANES[lane]!) < .86 }
+
+/** A perfect run is a skill goal, never currency or a reputation reward. */
+export function vrRunResult(score: number, streak: number) {
+  const gates = Math.max(0, Math.min(VR_GATES, Math.floor(score)))
+  return { gates, streak: Math.max(0, Math.min(gates, Math.floor(streak))), medal: gates === VR_GATES ? 'Perfect' : gates >= 9 ? 'Gold' : gates >= 6 ? 'Silver' : 'Explorer' }
+}

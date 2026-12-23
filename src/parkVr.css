@@ -8,3 +8,11 @@ dialog.gd-park-vr:not([open]){display:none!important}dialog.gd-park-vr::backdrop
 .gd-park-vr .vr-stats{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none;gap:8px}.gd-park-vr .vr-stats span{background:#091d2ad9;border:1px solid #dfc38c;padding:8px 11px;border-radius:11px;color:#fff1d3!important;font:600 13px system-ui}
 .gd-park-vr .vr-controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;touch-action:none}.gd-park-vr .vr-controls button{height:52px;font-size:19px!important}.gd-park-vr .vr-status{margin:0 5px;min-height:18px;color:#e6e7d6!important;font:500 12px/1.35 system-ui;text-align:center}
 @media(max-width:600px){dialog.gd-lab.gd-park-vr{width:calc(100vw - 14px);height:calc(100dvh - 14px);border-radius:16px;padding:9px!important}.gd-park-vr .vr-head h2{font-size:20px}.gd-park-vr .vr-intro p{font-size:14px}}
+
+/* Arcade gate guidance and unobtrusive progress; readable even over bright scenery. */
+.gd-park-vr .vr-stats{flex-wrap:wrap;justify-content:space-between;align-items:center}
+.gd-park-vr .vr-next{flex-basis:100%;text-align:center;color:#fff3ca;font:800 13px/1.4 system-ui;letter-spacing:.15em;text-shadow:0 1px 4px #000;background:#061e2cbf;border-radius:8px;padding:5px}
+.gd-park-vr .vr-progress{width:100%;height:3px;background:#072326d9;border-radius:4px;overflow:hidden}
+.gd-park-vr .vr-progress i{display:block;height:100%;background:linear-gradient(90deg,#2ee9ad,#f3d78e);width:0}
+.gd-park-vr .vr-record{font-weight:700!important;color:#f2d29a!important}
+@media(max-width:600px){.gd-park-vr .vr-stats{gap:4px}.gd-park-vr .vr-stats span{font-size:11px;padding:6px 8px}.gd-park-vr .vr-next{font-size:11px;padding:4px}}
