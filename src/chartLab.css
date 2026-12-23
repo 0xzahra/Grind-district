@@ -118,6 +118,7 @@
 /* --- Compact Pair & Live Price Strip --- */
 .cl-market-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
@@ -173,15 +174,13 @@
   flex-shrink: 0;
 }
 .cl-feed-tag {
-  font-size: 10px;
+  font-size: 11px;
   color: #64748b;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
-@media (max-width: 480px) {
-  .cl-feed-tag { display: none; }
-}
+.cl-market-right { flex: 1 1 100%; justify-content: flex-start; min-width: 0; }
+.gd-chart-lab[data-trading-theme="dark"] .cl-feed-tag { color: #cbd5e1; }
 
 /* --- Horizontal-Scroll Timeframe Strip (mobile-only horizontal scroll) --- */
 .cl-tf-bar {

@@ -74,7 +74,7 @@ import type { Extras, HumanModel, Look } from './humans.ts'
 import { HOUSES, homeUnit, type HouseId } from './houses.ts'
 import { languagePicker } from './i18n.ts'
 import { mountDeviceLaunchers } from './deviceLauncher.ts'
-import { renderCalendar } from './calendar.ts'
+import { renderCalendar, isCelebrationToday } from './calendar.ts'
 import { prayerNodes } from './prayer.ts'
 import { speak, stopSpeaking } from './speech.ts'
 import { groupPanel } from './lessonModes.ts'
@@ -669,7 +669,26 @@ export function mountUi(
     let persona: HTMLElement
     try { persona = personaNodes({ para, button }, (m) => toast(m)) } catch { persona = document.createElement('div') }
     persona.querySelector(':scope > h3')?.remove(); persona.classList.remove('glass')
-    const cal = renderCalendar(); cal.classList.remove('glass'); cal.querySelector(':scope > h3')?.remove()
+    const cal = renderCalendar({ celebration: (kind) => {
+      if (!own()) return null
+      const allowed = () => own() && (kind !== 'birthday' || isCelebrationToday(kind))
+      const capture = () => allowed() && cityRecapOwner === currentRecapPlayer() ? hooks.recapPortrait?.() ?? null : null
+      const host = document.createElement('div')
+      const status = para('', 'muted'); status.setAttribute('role', 'status')
+      const open = button('Make a keepsake', 'ghost', () => {
+        if (!allowed() || !host.isConnected || open.getAttribute('aria-busy') === 'true') return
+        open.setAttribute('aria-busy', 'true')
+        void import('./celebrationCard.ts').then(({ celebrationCardNodes }) => {
+          if (!host.isConnected || !allowed()) return
+          const card = celebrationCardNodes({ button }, capture, toast, allowed, kind)
+          host.replaceChildren(card.box)
+          card.box.querySelector('button')?.focus({ preventScroll: true })
+        }).catch(() => { if (allowed()) status.textContent = 'Could not open your picture. Try again.' })
+          .finally(() => open.removeAttribute('aria-busy'))
+      })
+      host.append(open, status)
+      return host
+    }}); cal.classList.remove('glass'); cal.querySelector(':scope > h3')?.remove()
     // Today and your status in one place: balance, streak and quests, the unlocks, the rank ladder and your staff.
     const lux = renderLuxury(); lux.querySelector(':scope > h3')?.remove(); lux.classList.remove('glass')
     const rankBox = document.createElement('div'); rankBox.className = 'prof-ranks'

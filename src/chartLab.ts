@@ -49,7 +49,8 @@ function fmtPrice(v: number, compact = false): string {
   return v.toLocaleString('en-US', { minimumFractionDigits: minD, maximumFractionDigits: maxD })
 }
 
-function fmtVol(v: number): string {
+function fmtVol(v: number | null): string {
+  if (v === null) return 'N/A'
   if (v >= 1_000_000) return (v / 1_000_000).toFixed(2) + 'M'
   if (v >= 1_000) return (v / 1_000).toFixed(1) + 'K'
   return v.toFixed(v >= 10 ? 1 : 2)
@@ -733,9 +734,10 @@ export function openChartLab(onClose?: () => void, initial?: { period?: Period; 
     const all = activeCandles()
     dialog.classList.toggle('cl-market-catalog-active',isCatalogPair(pair))
     for(const [frame,b] of tfButtons) b.disabled=isCatalogPair(pair)&&!['4h','30m','1D'].includes(frame)
+    const hasVolume = all.some(c=>c.volume !== null)
     if(isCatalogPair(pair))showVolume=false
     volBtn.setAttribute('aria-pressed',String(showVolume))
-    volBtn.disabled=isCatalogPair(pair)
+    volBtn.disabled=!hasVolume
     if (!all.length) { ohlcHud.replaceChildren();patPop.hidden=true;livePriceEl.textContent='—';liveChgEl.textContent='';feedTag.textContent=series.venue;svgMount.replaceChildren(el('p','No candle data available. CoinGecko catalog assets use its supported OHLC intervals.','cl-pos-empty'));renderDrawer();return }
 
     // Update top market bar
@@ -745,7 +747,8 @@ export function openChartLab(onClose?: () => void, initial?: { period?: Period; 
     livePriceEl.textContent = fmtPrice(latest.close)
     liveChgEl.textContent = `${chgPct >= 0 ? '+' : ''}${chgPct.toFixed(2)}%`
     liveChgEl.className = 'cl-live-chg ' + (chgPct >= 0 ? 'up' : 'down')
-    feedTag.textContent = series.venue
+    const alternateQuote = !isCatalogPair(pair) && series.source==='live' && !series.venue.endsWith(pair.symbol)
+    feedTag.textContent = series.venue + (alternateQuote ? ' (alternate quote)' : '') + (series.source==='live' ? ' · Candle '+new Date(latest.time*1000).toISOString().slice(0,16).replace('T',' ')+' UTC' : '')
 
     if (replayActive) {
       rbStatus.textContent = `Bar ${replayBarIdx + 1}/${series.candles.length} · ${replayStage}`
@@ -808,7 +811,7 @@ export function openChartLab(onClose?: () => void, initial?: { period?: Period; 
       const c = slice[k]!
       if (c.low < lo) lo = c.low
       if (c.high > hi) hi = c.high
-      if (c.volume > maxVol) maxVol = c.volume
+      if (c.volume !== null && c.volume > maxVol) maxVol = c.volume
       if (showBB) {
         const b = bb[start + k]
         if (b) {
@@ -885,7 +888,8 @@ export function openChartLab(onClose?: () => void, initial?: { period?: Period; 
       const volBase = mainBottom - 1
       for (let k = 0; k < slice.length; k++) {
         const c = slice[k]!
-        const vh = Math.max(1.5, (c.volume / maxVol) * volHeight)
+        if (c.volume === null || c.volume === 0) continue
+        const vh = (c.volume / maxVol) * volHeight
         const up = c.close >= c.open
         svg.append(svgEl('rect', {
           x: xAt(k) - candleW / 2,

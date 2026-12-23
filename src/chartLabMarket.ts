@@ -16,7 +16,7 @@ export type OHLCV = {
   high: number
   low: number
   close: number
-  volume: number
+  volume: number | null
   complete: boolean
 }
 
@@ -64,7 +64,7 @@ function aggregateCandles(rows: OHLCV[], bucket: 'week' | 'month'): OHLCV[] {
       prev.high = Math.max(prev.high, r.high)
       prev.low = Math.min(prev.low, r.low)
       prev.close = r.close
-      prev.volume += r.volume
+      prev.volume = prev.volume === null || r.volume === null ? null : prev.volume + r.volume
     }
   }
   return [...map.values()].sort((a, b) => a.time - b.time)
@@ -78,14 +78,19 @@ function filterYtd(rows: OHLCV[]): OHLCV[] {
   return ytd.length >= 12 ? ytd : rows.slice(-90)
 }
 
-function parseBinanceKlines(raw: unknown): OHLCV[] {
+export function observedVolume(value: unknown): number | null {
+  if ((typeof value !== 'number' && typeof value !== 'string') || (typeof value === 'string' && !value.trim())) return null
+  const n = Number(value)
+  return Number.isFinite(n) && n >= 0 ? n : null
+}
+export function parseBinanceKlines(raw: unknown): OHLCV[] {
   if (!Array.isArray(raw)) return []
   const out: OHLCV[] = []
   for (const k of raw) {
-    if (!Array.isArray(k) || k.length < 6) continue
+    if (!Array.isArray(k) || k.length < 5) continue
     const time = Math.floor(Number(k[0]) / 1000)
     const open = Number(k[1]), high = Number(k[2]), low = Number(k[3]), close = Number(k[4])
-    const volume = Math.max(0, Number(k[5]) || 0)
+    const volume = observedVolume(k[5])
     if (time > 0 && open > 0 && high > 0 && low > 0 && close > 0) {
       out.push({ time, open, high, low, close, volume, complete: true })
     }
@@ -93,14 +98,14 @@ function parseBinanceKlines(raw: unknown): OHLCV[] {
   return out
 }
 
-function parseCoinbaseCandles(raw: unknown): OHLCV[] {
+export function parseCoinbaseCandles(raw: unknown): OHLCV[] {
   if (!Array.isArray(raw)) return []
   const out: OHLCV[] = []
   for (const c of (raw as unknown[][]).slice(0, 220).reverse()) {
     if (!Array.isArray(c) || c.length < 5) continue
     const time = Math.floor(Number(c[0]))
     const low = Number(c[1]), high = Number(c[2]), open = Number(c[3]), close = Number(c[4])
-    const volume = Math.max(0, Number(c[5]) || 0)
+    const volume = observedVolume(c[5])
     if (time > 0 && open > 0 && high > 0 && low > 0 && close > 0) {
       out.push({ time, open, high, low, close, volume, complete: true })
     }
@@ -108,14 +113,14 @@ function parseCoinbaseCandles(raw: unknown): OHLCV[] {
   return out
 }
 
-function parseTrackOhlc(raw: unknown): OHLCV[] {
+export function parseTrackOhlc(raw: unknown): OHLCV[] {
   if (!Array.isArray(raw)) return []
   const out: OHLCV[] = []
   for (const c of raw) {
     if (!Array.isArray(c) || c.length < 5) continue
     const time = Math.floor(Number(c[0]))
     const open = Number(c[1]), high = Number(c[2]), low = Number(c[3]), close = Number(c[4])
-    const volume = Math.max(0, Number(c[5]) || Math.abs(close - open) * 18 + open * 0.002)
+    const volume = observedVolume(c[5])
     if (time > 0 && open > 0 && high > 0 && low > 0 && close > 0) {
       out.push({ time, open, high, low, close, volume, complete: true })
     }
@@ -207,13 +212,13 @@ export function realisticFallbackSeries(pair: MarketChartPair, tf: LabTimeframe,
     high: round(c.high),
     low: round(c.low),
     close: round(c.close),
-    volume: Number(c.volume.toFixed(2)),
+    volume: c.volume === null ? null : Number(c.volume.toFixed(2)),
   }))
 
   return {
     candles: tf === 'YTD' ? filterYtd(candles) : candles,
     source: 'fallback',
-    venue: 'Practice market feed',
+    venue: 'Synthetic practice market · not real history',
   }
 }
 
@@ -241,13 +246,13 @@ export async function fetchMarketCandles(pair: MarketChartPair, tf: LabTimeframe
         const candles = (j.rows ?? []).flatMap(row => {
           const [ms,open,high,low,close]=row.map(Number)
           if (![ms,open,high,low,close].every(x=>Number.isFinite(x)&&x!>0) || high!<Math.max(open!,close!) || low!>Math.min(open!,close!)) return []
-          return [{time:Math.floor(ms!/1000)-step,open:open!,high:high!,low:low!,close:close!,volume:0,complete:true}]
+          return [{time:Math.floor(ms!/1000)-step,open:open!,high:high!,low:low!,close:close!,volume:null,complete:true}]
         }).sort((a,b)=>a.time-b.time)
         const groups=new Map<number,OHLCV[]>()
         if(tf==='1D'){
           for(const c of candles){const key=Math.floor(c.time/86400)*86400;const g=groups.get(key)??[];g.push(c);groups.set(key,g)}
           // Only complete days with every native four-hour bar; no fabricated gaps.
-          const daily=[...groups.entries()].flatMap(([time,g])=>g.length===6&&g.every((c,i)=>c.time===time+i*14400)?[{time,open:g[0]!.open,high:Math.max(...g.map(c=>c.high)),low:Math.min(...g.map(c=>c.low)),close:g[5]!.close,volume:0,complete:true}]:[])
+          const daily=[...groups.entries()].flatMap(([time,g])=>g.length===6&&g.every((c,i)=>c.time===time+i*14400)?[{time,open:g[0]!.open,high:Math.max(...g.map(c=>c.high)),low:Math.min(...g.map(c=>c.low)),close:g[5]!.close,volume:null,complete:true}]:[])
           if(daily.length)return save({candles:daily,source:'live',venue:'CoinGecko · 1D OHLC (4h bars) · no volume'})
         }else if(candles.length) return save({candles,source:'live',venue:'CoinGecko · '+tf+' OHLC · no volume'})
       }
@@ -264,10 +269,10 @@ export async function fetchMarketCandles(pair: MarketChartPair, tf: LabTimeframe
     try {
       const r = await fetch(`/api/track?op=candles&s=${pair.base}&g=${trackG}`, { signal: AbortSignal.timeout(4500) })
       if (r.ok) {
-        const j = await r.json() as { ohlc?: unknown[] }
+        const j = await r.json() as { ohlc?: unknown[]; venue?:unknown; quote?:unknown; pair?:unknown }
         let rows = parseTrackOhlc(j?.ohlc)
         if (tf === 'YTD') rows = filterYtd(rows)
-        if (rows.length >= 16) return save({ candles: rows, source: 'live', venue: 'Live market data' })
+        if (rows.length >= 16 && ((j.venue==='Coinbase' && j.quote==='USD')||(j.venue==='Binance' && j.quote==='USDT')) && j.pair===pair.base+'/'+j.quote) return save({ candles: rows, source: 'live', venue: j.venue+' · '+j.pair })
       }
     } catch { /* try direct public feeds */ }
   }
@@ -278,7 +283,7 @@ export async function fetchMarketCandles(pair: MarketChartPair, tf: LabTimeframe
     if (r.ok) {
       let rows = parseBinanceKlines(await r.json())
       if (tf === 'YTD') rows = filterYtd(rows)
-      if (rows.length >= 12) return save({ candles: rows, source: 'live', venue: 'Binance public feed' })
+      if (rows.length >= 12) return save({ candles: rows, source: 'live', venue: 'Binance · '+pair.base+'/USDT' })
     }
   } catch { /* try Coinbase */ }
 
@@ -292,7 +297,7 @@ export async function fetchMarketCandles(pair: MarketChartPair, tf: LabTimeframe
         if (tf === '1W') rows = aggregateCandles(rows, 'week')
         else if (tf === '1M') rows = aggregateCandles(rows, 'month')
         else if (tf === 'YTD') rows = filterYtd(rows)
-        if (rows.length >= 10) return save({ candles: rows, source: 'live', venue: 'Coinbase public feed' })
+        if (rows.length >= 10) return save({ candles: rows, source: 'live', venue: 'Coinbase · '+pair.base+'/USD' })
       }
     } catch { /* fallback below */ }
   }
@@ -308,31 +313,31 @@ export function formingCandle(bar: OHLCV, subStep: 0 | 1 | 2 | 3): { candle: OHL
   const bullish = bar.close >= bar.open
   if (subStep === 0) {
     return {
-      candle: { ...bar, high: bar.open, low: bar.open, close: bar.open, volume: bar.volume * 0.15, complete: false },
+      candle: { ...bar, high: bar.open, low: bar.open, close: bar.open, volume: null, complete: false },
       stage: 'open',
     }
   }
   if (subStep === 1) {
     if (bullish) {
       return {
-        candle: { ...bar, high: bar.open, low: bar.low, close: bar.low, volume: bar.volume * 0.45, complete: false },
+        candle: { ...bar, high: bar.open, low: bar.low, close: bar.low, volume: null, complete: false },
         stage: 'low',
       }
     }
     return {
-      candle: { ...bar, high: bar.high, low: bar.open, close: bar.high, volume: bar.volume * 0.45, complete: false },
+      candle: { ...bar, high: bar.high, low: bar.open, close: bar.high, volume: null, complete: false },
       stage: 'high',
     }
   }
   if (subStep === 2) {
     if (bullish) {
       return {
-        candle: { ...bar, high: bar.high, low: bar.low, close: bar.high, volume: bar.volume * 0.8, complete: false },
+        candle: { ...bar, high: bar.high, low: bar.low, close: bar.high, volume: null, complete: false },
         stage: 'high',
       }
     }
     return {
-      candle: { ...bar, high: bar.high, low: bar.low, close: bar.low, volume: bar.volume * 0.8, complete: false },
+      candle: { ...bar, high: bar.high, low: bar.low, close: bar.low, volume: null, complete: false },
       stage: 'low',
     }
   }
