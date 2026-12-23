@@ -6,7 +6,9 @@
 City, Career, Skills, CV<br>
 <a href="https://www.grinddistrict.app">www.grinddistrict.app</a> · free, in the browser, phone or desktop</p>
 
-**Studio Preview (test only, 22 December 2026).** [Open the stable test site](https://grind-district-git-studio-redesign-zahra-projects.vercel.app/). Preview does not promote to production without Zahra’s approval.
+**Studio release (23 December 2026):** approved Studio commit 75540abdd914 is live. Clear-glass revision 7be65119da59 is preview-only.
+
+**Studio Preview (test only, 23 December 2026).** [Open the stable test site](https://grind-district-git-studio-redesign-zahra-projects.vercel.app/). Preview does not promote to production without Zahra’s approval.
 
 - **Opening and movement:** the original green shrimp logo and *Learn by playing.* sit over the Campus view. **Enter the City** uses a short, skippable 3D arrival; reduced-motion players keep the still. **Try First Lesson** opens *What the internet is* as a guest after the age choice, without sign-in. The touch joystick defaults to the lower right and remembers its position. **Campus**, **Playground** and **Profile** stay in the dock. Resident dialogue opens on tap; Wallet and Needs share one menu row.
 - **Places and exhibits:** McGrind and the terrace form one compact restaurant with glass doors, a walk-up window, furnished seating and NPCs. The 3D counter boards and pickup list use matching food artwork, with the same in-game prices. **Carbon Desk** has three expandable projects and a shortcut to **Seasons & climate**, also in **Settings → Appearance**. Season and El Niño / La Niña view controls do not change the economy. Gallery entrances have revolving glass doors; Meme Gallery and Trading are brighter inside. The physical Ladder board is hidden; rank progression still works.
@@ -20,17 +22,19 @@ City, Career, Skills, CV<br>
 - **Performance approach:** shared geometry, materials and mesh instances carry the extra detail. New Studio sessions begin at High. Auto reacts only to sustained slow active gameplay, preserves an intentional 30 Hz mobile pace and ignores intro, idle and menus; Full never changes the selected tier. Mobile and desktop still use the same 3D world and saved controls. See the test results for measured coverage; local software rendering is not a physical phone benchmark.
 - **Scope:** the video library, building interiors and walk/drive paths continue to have a mix of original and refreshed assets. Older assets remain available in the codebase.
 
-**Premium visual captures (actual 3D engine):** [Campus exterior](../public/screens/studio/premium-campus-exterior.webp) · [Metro cabin](../public/screens/studio/premium-metro-cabin.webp) · [Upper hospital floor](../public/screens/studio/premium-hospital-upper.webp) · [Bank research floor](../public/screens/studio/premium-bank-upper.webp) · [Supper Club lounge](../public/screens/studio/premium-supper-upper.webp) · [City traffic fleet](../public/screens/studio/premium-traffic-fleet.webp).
+**Premium visual captures (actual 3D engine):** [Campus exterior](../public/screens/studio/hd/clear-campus-entrance-premium-l.webp) · [Metro cabin](../public/screens/studio/premium-metro-cabin.webp) · [Upper hospital floor](../public/screens/studio/premium-hospital-upper.webp) · [Bank research floor](../public/screens/studio/premium-bank-upper.webp) · [Supper Club lounge](../public/screens/studio/premium-supper-upper.webp) · [City traffic fleet](../public/screens/studio/premium-traffic-fleet.webp).
 
-![Actual Studio city, Bank upper floor, cars and Metro](../public/screens/studio/premium-document-world.jpg)
+![Actual Studio city, Bank upper floor, cars and Metro](../public/screens/studio/clear-document-world.jpg)
 
-![Actual Studio mobile opening, HD mentor frame and simulated wallet pack checkout](../public/screens/studio/premium-document-learning.jpg)
+![Actual Studio mobile opening, HD mentor frame and simulated wallet pack checkout](../public/screens/studio/clear-document-learning.jpg)
 
 **Native HD frames:** [Zahra’s first lesson](../public/screens/studio/premium-mentor-frame.webp) · [Money lesson](../public/screens/studio/premium-money-frame.webp).
 
-**Preview captures:** [phone opening](../public/screens/studio/premium-opening-phone.webp) · [desktop opening](../public/screens/studio/premium-opening-desktop.webp) · [McGrind pickup](../public/screens/studio/mcgrind-pickup.webp) · [Carbon Desk](../public/screens/studio/carbon-desk.webp) · [playable city, phone](../public/screens/studio/premium-walk-phone.webp) · [playable city, desktop](../public/screens/studio/premium-walk-desktop.webp). The older screenshots below document earlier production layouts.
+**Preview captures:** [phone opening](../public/screens/studio/clear-opening-phone.webp) · [desktop opening](../public/screens/studio/clear-opening-desktop.webp) · [McGrind pickup](../public/screens/studio/mcgrind-pickup.webp) · [Carbon Desk](../public/screens/studio/carbon-desk.webp) · [playable city, phone](../public/screens/studio/clear-walk-phone.webp) · [playable city, desktop](../public/screens/studio/clear-walk-desktop.webp). The older screenshots below document earlier production layouts.
 
 **23 December Studio fixes (test-only):** The city hardware remains emerald and champagne in Light mode while reading panels remain ivory. Mobile daylight palm shadows use shared instanced geometry rather than enabling full shadow maps. The Boutique portrait rotates directly without three extra buttons. The Mall is shown at its true east district location, not over the Marina ticket stand. [Current light-mode city capture](../public/screens/studio/emerald-hud-light-phone.webp) · [Boutique](../public/screens/studio/boutique-compact-phone.webp) · [Mall map](../public/screens/studio/mall-map-location-phone.webp).
+
+**Clear architectural glass (23 December, Studio Preview only).** Dark mirror-like panes on shared and major bespoke building façades are now translucent; opacity masks keep the stone and mullions solid. Real floor plates, circulation cores and lightweight exterior-view fittings give the façades depth. Interactive rooms retain their original layouts and collisions. Fully furnished interiors visible from all exterior windows remain a future refinement. Actual 390 × 844 and 1280 × 800 guest-entry checks passed without page or shader errors or horizontal overflow. [Current Campus exterior](../public/screens/studio/hd/clear-campus-entrance-premium-l.webp) · [phone gameplay](../public/screens/studio/clear-walk-phone.webp) · [desktop gameplay](../public/screens/studio/clear-walk-desktop.webp). The link preview, first slideshow frame, affected glass-building scenes and interactive replay have fresh game-engine captures.
 
 **Changelog**
 

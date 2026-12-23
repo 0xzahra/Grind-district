@@ -6,12 +6,12 @@ const hd=(key:string,title:string)=>({
   title,
 })
 export const studioScenes = [
-  hd('campus-entrance-premium','Campus and the city'),
+  hd('clear-campus-entrance-premium','Campus and the city'),
   hd('campus-interior','Inside Campus'),
-  hd('mcgrind-facade','McGrind'),
+  hd('clear-mcgrind-facade','McGrind'),
   // Alternate McGrind pickup, window and dining stills are retained as assets, not repeated in the rotation.
-  hd('chain-gallery','Chain Gallery'),
-  hd('meme-gallery','Meme Gallery'),
+  hd('clear-chain-gallery','Chain Gallery'),
+  hd('clear-meme-gallery','Meme Gallery'),
   hd('park-rides','Grind Park'),
   hd('park-zoo','Grind Zoo'),
   hd('beach','Grind Beach and sea'),

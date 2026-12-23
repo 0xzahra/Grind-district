@@ -6,9 +6,9 @@
 
 [Play free](https://www.grinddistrict.app/) · [Interactive demo](https://www.grinddistrict.app/demo) · [How to play](https://www.grinddistrict.app/how-it-works) · [MCP endpoint](https://www.grinddistrict.app/mcp) (POST)
 
-![Zahra and the Grind District cast in front of Campus and the Graduation Garden flags](public/og-city-v9.jpg)
+![Studio Preview: clear-glass Campus in the 3D city](public/og-studio-clear-glass.jpg)
 
-The welcome image is the same Campus cast photo shown in the game. [See the current mobile welcome](public/demo/replay-enter.webp) and [the controls in the 3D plaza](public/demo/replay-walk.webp).
+The current Studio Preview welcome and plaza captures are [mobile title](public/screens/studio/clear-opening-phone.webp) and [mobile gameplay](public/screens/studio/clear-walk-phone.webp). The approved Studio release remains live; the clear-glass revision is on the test branch.
 
 ### Studio Preview (test branch)
 
@@ -20,19 +20,21 @@ The welcome image is the same Campus cast photo shown in the game. [See the curr
 
 **McGrind** is one glass-fronted restaurant with dine-in seating and a walk-up pickup window. The counter boards and pickup menu use matching food illustrations. **Carbon Desk** has three expandable climate projects. **Seasons & climate** is available there or under **Settings → Appearance**, with seasonal views and El Niño / La Niña.
 
+**23 December clear-glass preview.** Real translucent panes replace dark reflective building façades; stone and mullions stay opaque, and floor plates and lightweight fittings are visible from the street. Existing interactive rooms are preserved. [Campus exterior](public/screens/studio/hd/clear-campus-entrance-premium-l.webp) · [actual phone gameplay](public/screens/studio/clear-walk-phone.webp) · [actual desktop gameplay](public/screens/studio/clear-walk-desktop.webp). Full room furnishing behind every window is a future pass. The link card, title slideshow, interactive demo and guide use fresh game-engine captures.
+
 **Studio city and transport.** Visit the limestone-and-emerald civic entrances, ride the rebuilt carousel or Ferris wheel, or watch animals graze and rest in their habitats. Use the camera control in a car to switch between the driver’s seat and chase view. Metro doors open on the platform side at stops. Limestone planters and slatted benches line the boulevard and plaza. Grind Realty is an open-air property display stand with scale models, not an office. The Meme history library has 22 curated entries across five themes, with chain filtering and verified reference addresses; the new histories are educational, not additional trading instruments. The walkable upper floors cover Campus, Conference, Trade, Hospital, Mempool, Grind Bank and Supper Club. Player feet, turning and resident conversation now respond more naturally to movement. The preview refines glazing and champagne edging, palm foliage, car finishes and wheels, and the Metro interior with padded emerald seating.
 
-[Campus exterior (3D engine capture)](public/screens/studio/premium-campus-exterior.webp) · [Metro cabin (3D engine capture)](public/screens/studio/premium-metro-cabin.webp) · [Upper hospital floor (3D engine capture)](public/screens/studio/premium-hospital-upper.webp) · [Bank research floor](public/screens/studio/premium-bank-upper.webp) · [Supper Club lounge](public/screens/studio/premium-supper-upper.webp) · [City traffic fleet](public/screens/studio/premium-traffic-fleet.webp) · [Open-air property stand](public/screens/studio/premium-realty-stand.webp).
+[Campus exterior (3D engine capture)](public/screens/studio/hd/clear-campus-entrance-premium-l.webp) · [Metro cabin (3D engine capture)](public/screens/studio/premium-metro-cabin.webp) · [Upper hospital floor (3D engine capture)](public/screens/studio/premium-hospital-upper.webp) · [Bank research floor](public/screens/studio/premium-bank-upper.webp) · [Supper Club lounge](public/screens/studio/premium-supper-upper.webp) · [City traffic fleet](public/screens/studio/premium-traffic-fleet.webp) · [Open-air property stand](public/screens/studio/premium-realty-stand.webp).
 
 | Studio opening · phone | Studio opening · desktop | McGrind pickup | Carbon Desk |
 | --- | --- | --- | --- |
-| [390×844](public/screens/studio/premium-opening-phone.webp) | [1280×800](public/screens/studio/premium-opening-desktop.webp) | [Order menu](public/screens/studio/mcgrind-pickup.webp) · [counter board](public/screens/studio/mcgrind-counter.webp) | [Climate projects](public/screens/studio/carbon-desk.webp) |
+| [390×844](public/screens/studio/clear-opening-phone.webp) | [1280×800](public/screens/studio/clear-opening-desktop.webp) | [Order menu](public/screens/studio/mcgrind-pickup.webp) · [counter board](public/screens/studio/mcgrind-counter.webp) | [Climate projects](public/screens/studio/carbon-desk.webp) |
 
-[Playable city · phone, light-mode emerald HUD](public/screens/studio/emerald-hud-light-phone.webp) · [Playable city · desktop](public/screens/studio/premium-walk-desktop.webp) · [Compact Boutique](public/screens/studio/boutique-compact-phone.webp) · [Mall at its real district location](public/screens/studio/mall-map-location-phone.webp)
+[Playable city · phone, light-mode emerald HUD](public/screens/studio/clear-walk-phone.webp) · [Playable city · desktop](public/screens/studio/clear-walk-desktop.webp) · [Compact Boutique](public/screens/studio/boutique-compact-phone.webp) · [Mall at its real district location](public/screens/studio/mall-map-location-phone.webp)
 
-![Actual Studio city, Bank upper floor, cars and Metro](public/screens/studio/premium-document-world.jpg)
+![Actual Studio city, Bank upper floor, cars and Metro](public/screens/studio/clear-document-world.jpg)
 
-![Actual Studio mobile opening, HD mentor frame and simulated wallet pack checkout](public/screens/studio/premium-document-learning.jpg)
+![Actual Studio mobile opening, HD mentor frame and simulated wallet pack checkout](public/screens/studio/clear-document-learning.jpg)
 
 **Dedicated AI-agent avatars.** The preview has three original humanoid robot skins for registered or linked AI agents: [Haven](public/screens/studio/agent-skins/haven.png) (ivory soft-shell), [Forge](public/screens/studio/agent-skins/forge.png) (titanium and champagne), and [Stride](public/screens/studio/agent-skins/stride.png) (emerald armour). They are distinctly labelled as agents; ordinary human player avatars are unchanged. Unit 4 remains an instructional example instead of roaming the streets.
 
@@ -42,11 +44,11 @@ The welcome image is the same Campus cast photo shown in the game. [See the curr
 
 **Studio December 22 visual refresh.** The opening slideshow uses native portrait and landscape photographs captured from the actual 3D city, with a centered Campus entrance sign, blue daylight, beach water, relaxed Metro passengers, one McGrind scene, and Chain and Meme Gallery scenes. The original assets remain available. The mobile and desktop learning workspaces, compact city utility panels, player property profile, new Zahra notification art, and rotating Learn/Playground suggestions are test-branch features. No change to wallet withdrawal rules or player progress.
 
-[Native HD mentor film still](public/screens/studio/premium-mentor-frame.webp) · [Native HD money lesson still](public/screens/studio/premium-money-frame.webp) · [Campus film · phone](public/screens/studio/replay-lesson-phone.webp) · [Campus film · desktop](public/screens/studio/replay-lesson-desktop.webp) · [Driver seat](public/screens/studio/driver-seat.webp) · [Park rides](public/screens/studio/park-rides.webp) · [Zoo habitats](public/screens/studio/park-zoo.webp) · [Social preview](public/og-studio-city-premium.jpg)
+[Native HD mentor film still](public/screens/studio/premium-mentor-frame.webp) · [Native HD money lesson still](public/screens/studio/premium-money-frame.webp) · [Campus film · phone](public/screens/studio/replay-lesson-phone.webp) · [Campus film · desktop](public/screens/studio/replay-lesson-desktop.webp) · [Driver seat](public/screens/studio/driver-seat.webp) · [Park rides](public/screens/studio/park-rides.webp) · [Zoo habitats](public/screens/studio/park-zoo.webp) · [Social preview](public/og-studio-clear-glass.jpg)
 
 [Practice Marketplace](public/screens/studio/replay-creator-desktop.webp) · [Sample CV](public/screens/studio/replay-cv-phone.webp) · [Completed-section prompt](public/screens/studio/replay-proof-phone.webp)
 
-Studio screenshots show the test build; replay examples use sample guest progress. A lesson pass goes on your CV; a certificate requires a completed section. The production links and captures elsewhere in this README are unchanged.
+Studio screenshots show the test build; replay examples use sample guest progress. A lesson pass goes on your CV; a certificate requires a completed section. The earlier captures below are retained as a historical record; the production links are unchanged.
 
 ## What you can try
 

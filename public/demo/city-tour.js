@@ -77,15 +77,15 @@ function startReplay(root) {
   }
   // For the Studio title only, measured from the two actual capture viewports.
   const studioOpen = () => wide.matches
-    ? { size: [1280,800], city: [455,573,370,64], lesson: [455,652,370,64], image: '/screens/studio/premium-opening-desktop.webp' }
-    : { size: [390,844], city: [33.156,608.391,323.688,66], lesson: [33.156,689.391,323.688,66], image: '/screens/studio/premium-opening-phone.webp' }
+    ? { size: [1280,800], city: [455,573,370,64], lesson: [455,652,370,64], image: '/screens/studio/clear-opening-desktop.webp' }
+    : { size: [390,844], city: [33.156,608.391,323.688,66], lesson: [33.156,689.391,323.688,66], image: '/screens/studio/clear-opening-phone.webp' }
   const currentOpening = n => studio && steps[n][0] === 'enter'
   // These screens were captured at the same sizes as the Studio opening. Keep the
   // original replay intact on production; only Studio builds choose this set.
   const studioScene = n => studio && ['path','walk','lesson','creator','proof','cv'].includes(steps[n][0])
   const source = n => {
     if (currentOpening(n)) return studioOpen().image
-    if (studio && steps[n][0] === 'walk') return '/screens/studio/premium-walk-' + (wide.matches ? 'desktop' : 'phone') + '.webp'
+    if (studio && steps[n][0] === 'walk') return '/screens/studio/clear-walk-' + (wide.matches ? 'desktop' : 'phone') + '.webp'
     if (studioScene(n)) return '/screens/studio/replay-' + steps[n][0] + '-' + (wide.matches ? 'desktop' : 'phone') + '.webp'
     return '/demo/replay-' + (wide.matches ? 'wide-' : '') + steps[n][0] + '.webp'
   }
