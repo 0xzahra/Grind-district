@@ -4,8 +4,10 @@
 // realistic multi-regime fallback when offline or rate-limited. Practice only; no real orders.
 import { livePrice } from './livePrices.ts'
 import type { ChartPair } from './chartLabData.ts'
+export type MarketChartPair = ChartPair | {symbol:string; base:string; quote:'USD'; cgId:string; price:number}
+export const isCatalogPair=(p:MarketChartPair):p is Extract<MarketChartPair,{cgId:string}>=>'cgId' in p
 
-export const LAB_TIMEFRAMES = ['1m', '5m', '15m', '1h', '4h', '1D', '1W', '1M', 'YTD'] as const
+export const LAB_TIMEFRAMES = ['1m', '5m', '15m', '30m', '1h', '4h', '1D', '1W', '1M', 'YTD'] as const
 export type LabTimeframe = typeof LAB_TIMEFRAMES[number]
 
 export type OHLCV = {
@@ -25,17 +27,17 @@ export type MarketSeries = {
 }
 
 const TF_SECONDS: Record<LabTimeframe, number> = {
-  '1m': 60, '5m': 300, '15m': 900, '1h': 3600, '4h': 14400,
+  '1m': 60, '5m': 300, '15m': 900, '30m': 1800, '1h': 3600, '4h': 14400,
   '1D': 86400, '1W': 604800, '1M': 2592000, 'YTD': 86400,
 }
 
 const BINANCE_TF: Record<LabTimeframe, string> = {
-  '1m': '1m', '5m': '5m', '15m': '15m', '1h': '1h', '4h': '4h',
+  '1m': '1m', '5m': '5m', '15m': '15m', '30m': '30m', '1h': '1h', '4h': '4h',
   '1D': '1d', '1W': '1w', '1M': '1M', 'YTD': '1d',
 }
 
 const COINBASE_G: Partial<Record<LabTimeframe, number>> = {
-  '1m': 60, '5m': 300, '15m': 900, '1h': 3600, '1D': 86400, 'YTD': 86400,
+  '1m': 60, '5m': 300, '15m': 900, '30m': 1800, '1h': 3600, '1D': 86400, 'YTD': 86400,
 }
 
 const ANCHOR_PRICE: Record<ChartPair['base'], number> = {
@@ -134,7 +136,8 @@ function mulberry32(seed: number) {
 
 /** Realistic multi-regime OHLCV fallback (trends, pullbacks, consolidations, volatility clusters,
  *  and correlated volume spikes) used immediately while live data loads or when offline. */
-export function realisticFallbackSeries(pair: ChartPair, tf: LabTimeframe, count = 120): MarketSeries {
+export function realisticFallbackSeries(pair: MarketChartPair, tf: LabTimeframe, count = 120): MarketSeries {
+  if (isCatalogPair(pair)) return {candles:[],source:'fallback',venue:'CoinGecko data unavailable / loading'}
   const step = TF_SECONDS[tf]
   const seedStr = pair.symbol + ':' + tf
   let seed = 2166136261
@@ -215,8 +218,8 @@ export function realisticFallbackSeries(pair: ChartPair, tf: LabTimeframe, count
 }
 
 /** Fetches real OHLCV candles for a pair and timeframe, falling back gracefully if offline/rate-limited. */
-export async function fetchMarketCandles(pair: ChartPair, tf: LabTimeframe): Promise<MarketSeries> {
-  const key = `${pair.symbol}:${tf}`
+export async function fetchMarketCandles(pair: MarketChartPair, tf: LabTimeframe): Promise<MarketSeries> {
+  const key = `${isCatalogPair(pair)?pair.cgId:pair.symbol}:${tf}`
   const hit = cache.get(key)
   const ttl = tf === '1m' ? 20_000 : tf === '5m' ? 45_000 : 90_000
   if (hit && Date.now() - hit.at < ttl) return hit.series
@@ -224,6 +227,32 @@ export async function fetchMarketCandles(pair: ChartPair, tf: LabTimeframe): Pro
   const save = (series: MarketSeries) => {
     cache.set(key, { at: Date.now(), series })
     return series
+  }
+
+  if (isCatalogPair(pair)) {
+    // Demo OHLC 30-day data is four-hour bars. Never invent one-minute bars
+    // or exchange volume, or substitute another same-symbol asset.
+    if (tf !== '4h' && tf !== '30m' && tf !== '1D') return realisticFallbackSeries(pair,tf)
+    const step=tf==='30m'?1800:14400
+    try {
+      const r = await fetch('/api/track?op=cg-ohlc&id='+encodeURIComponent(pair.cgId)+'&days='+(tf==='30m'?'1':'30'),{signal:AbortSignal.timeout(12000)})
+      if (r.ok) {
+        const j = await r.json() as {rows?:unknown[][]}
+        const candles = (j.rows ?? []).flatMap(row => {
+          const [ms,open,high,low,close]=row.map(Number)
+          if (![ms,open,high,low,close].every(x=>Number.isFinite(x)&&x!>0) || high!<Math.max(open!,close!) || low!>Math.min(open!,close!)) return []
+          return [{time:Math.floor(ms!/1000)-step,open:open!,high:high!,low:low!,close:close!,volume:0,complete:true}]
+        }).sort((a,b)=>a.time-b.time)
+        const groups=new Map<number,OHLCV[]>()
+        if(tf==='1D'){
+          for(const c of candles){const key=Math.floor(c.time/86400)*86400;const g=groups.get(key)??[];g.push(c);groups.set(key,g)}
+          // Only complete days with every native four-hour bar; no fabricated gaps.
+          const daily=[...groups.entries()].flatMap(([time,g])=>g.length===6&&g.every((c,i)=>c.time===time+i*14400)?[{time,open:g[0]!.open,high:Math.max(...g.map(c=>c.high)),low:Math.min(...g.map(c=>c.low)),close:g[5]!.close,volume:0,complete:true}]:[])
+          if(daily.length)return save({candles:daily,source:'live',venue:'CoinGecko · 1D OHLC (4h bars) · no volume'})
+        }else if(candles.length) return save({candles,source:'live',venue:'CoinGecko · '+tf+' OHLC · no volume'})
+      }
+    } catch { /* explicit unavailable state */ }
+    return realisticFallbackSeries(pair,tf)
   }
 
   const binanceIv = BINANCE_TF[tf]

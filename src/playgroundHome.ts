@@ -1,3 +1,4 @@
+import { marketCatalogButton } from './marketCatalog.ts'
 import { mountVibeCoding } from './vibeCodingLab.ts'
 import { mountAiEvalLab } from './aiEvalLab.ts'
 import { mountScamInbox } from './scamInboxPractice.ts'
@@ -172,7 +173,7 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
   leave.title = 'Close'
   leave.setAttribute('aria-label', 'Close')
   leave.onclick = () => dlg.close()
-  header.append(title, leave)
+  header.append(title, marketCatalogButton('Market catalog'), leave)
 
   const board = node('section', '', 'gd-lab-body gd-pg-body')
   dlg.append(header, board)

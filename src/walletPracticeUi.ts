@@ -1,3 +1,4 @@
+import { marketCatalogButton } from './marketCatalog.ts'
 // Pocket-size training hardware and a hot wallet, for practice only.
 // No wallet provider, wallet keys, signing library, persistent data or city ledger. Read-only public market quotes.
 import qrcode from 'qrcode-generator'
@@ -335,7 +336,7 @@ export function mountWalletPractice(
     const link = node('a', 'CoinGecko market prices'); link.href = 'https://www.coingecko.com/en/api'; link.target = '_blank'; link.rel = 'noopener noreferrer'
     const refresh = action('Refresh prices', () => { refresh.disabled = true; refresh.textContent = 'Refreshing…'; void refreshQuotes() })
     refresh.disabled = quoteBusy
-    source.append(link, node('span', quoteAt ? 'Retrieved ' + new Date(quoteAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : quoteBusy ? 'Loading…' : 'Unavailable'), refresh)
+    source.append(marketCatalogButton('Browse all coins'), link, node('span', quoteAt ? 'Retrieved ' + new Date(quoteAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : quoteBusy ? 'Loading…' : 'Unavailable'), refresh)
     box.append(source)
     const acts = node('div', '', 'hw-actions')
     const defs: [Tab, string, () => SVGElement, boolean][] = [

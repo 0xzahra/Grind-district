@@ -1,3 +1,4 @@
+import { marketCatalogButton } from './marketCatalog.ts'
 // Grind District Token Studio: Token Creation and Tokenomics practice lab.
 // Guided Tokenomics Builder, Short Coding Path, and Practice Launchpad.
 // Practice only · Play money. Nothing here is deployed to any chain.
@@ -360,7 +361,7 @@ export function openTokenLab(initialTab: TokenTab = 'builder', onClose?: () => v
   feedback.setAttribute('aria-live', 'polite')
   feedback.hidden = true
   foot.append(feedback, el('span', 'Practice only · Play money', 'tk-foot-badge'))
-  dlg.append(head, scroll, foot)
+  dlg.append(head, marketCatalogButton('Research existing coins'), scroll, foot)
 
   const setFeedback = (text: string, kind: 'ok' | 'warn' | 'bad' = 'ok') => {
     feedback.textContent = text

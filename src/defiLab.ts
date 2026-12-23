@@ -1,3 +1,4 @@
+import { marketCatalogButton, marketPriceText } from './marketCatalog.ts'
 // Grind District DeFi Practice Lab: Liquidity and Impermanent Loss, Staking, and
 // Aave-style Lending and Borrowing with a live Health Factor.
 // Practice only · Play money. No mentor pop-ups, no tutorial walls.
@@ -30,12 +31,12 @@ const price = (id: string, anchor: number) => {
 }
 
 // ---------------------------------------------------------------- Liquidity
-type PoolId = 'ETH/USDC' | 'SOL/USDC'
+type PoolId = string
 type Tranche = { usd: number; price: number }
 type PoolPos = { tranches: Tranche[]; fees: number }
-type PoolDef = { id: PoolId; base: 'ETH' | 'SOL'; anchor: number; feeRate: number }
+type PoolDef = { id: PoolId; base: string; cgId?: string; anchor: number; feeRate: number }
 
-const POOLS: readonly PoolDef[] = [
+const POOLS: PoolDef[] = [
   { id: 'ETH/USDC', base: 'ETH', anchor: 3180, feeRate: 0.003 },
   { id: 'SOL/USDC', base: 'SOL', anchor: 192, feeRate: 0.0025 },
 ]
@@ -47,9 +48,9 @@ export function impermanentLoss(k: number): number {
 }
 
 // ---------------------------------------------------------------- Staking
-type VaultId = 'eth' | 'sol' | 'usdc'
+type VaultId = string
 type VaultDef = { id: VaultId; name: string; asset: string; rate: number; rateKind: 'APR' | 'APY'; lock: 'Locked 7 days' | 'Flexible'; anchor: number }
-const VAULTS: readonly VaultDef[] = [
+const VAULTS: VaultDef[] = [
   { id: 'eth', name: 'ETH Staking', asset: 'ETH', rate: 0.034, rateKind: 'APR', lock: 'Locked 7 days', anchor: 3180 },
   { id: 'sol', name: 'SOL Liquid Stake', asset: 'SOL', rate: 0.068, rateKind: 'APY', lock: 'Flexible', anchor: 192 },
   { id: 'usdc', name: 'USDC Yield Vault', asset: 'USDC', rate: 0.052, rateKind: 'APY', lock: 'Flexible', anchor: 1 },
@@ -57,9 +58,9 @@ const VAULTS: readonly VaultDef[] = [
 type VaultPos = { staked: number; rewards: number; days: number; earned: number }
 
 // ---------------------------------------------------------------- Lending
-type CollId = 'ETH' | 'WBTC'
-type CollDef = { id: CollId; anchor: number; ltv: number; liqThreshold: number }
-const COLLS: readonly CollDef[] = [
+type CollId = string
+type CollDef = { id: CollId; name?:string; anchor: number; ltv: number; liqThreshold: number }
+const COLLS: CollDef[] = [
   { id: 'ETH', anchor: 3180, ltv: 0.8, liqThreshold: 0.825 },
   { id: 'WBTC', anchor: 88400, ltv: 0.73, liqThreshold: 0.78 },
 ]
@@ -84,7 +85,7 @@ function resetAll() {
   state.cash = INITIAL_USD
   for (const p of POOLS) { state.poolPos[p.id] = { tranches: [], fees: 0 }; state.poolMove[p.id] = 0 }
   for (const v of VAULTS) state.vaultPos[v.id] = { staked: 0, rewards: 0, days: 0, earned: 0 }
-  state.supplied = { ETH: 0, WBTC: 0 }
+  state.supplied = Object.fromEntries(COLLS.map(c=>[c.id,0]))
   state.debt = 0
   state.shock = 0
   state.liquidated = false
@@ -106,7 +107,7 @@ function poolStats(id: PoolId) {
 
 function collPrice(id: CollId) {
   const def = COLLS.find(c => c.id === id)!
-  return price(id === 'WBTC' ? 'BTC' : 'ETH', def.anchor) * (1 + state.shock / 100)
+  return (def.name?def.anchor:price(id === 'WBTC' ? 'BTC' : 'ETH', def.anchor)) * (1 + state.shock / 100)
 }
 
 function lendStats() {
@@ -227,20 +228,25 @@ export function openDefiLab(initialTab: DefiTab = 'liquidity', onClose?: () => v
   function renderLiquidity() {
     const pool = POOLS.find(p => p.id === state.pool)!
     const s = poolStats(pool.id)
-    const basePrice = price(pool.base, pool.anchor)
+    const basePrice = pool.cgId?pool.anchor:price(pool.base, pool.anchor)
     const simPrice = basePrice * s.k
 
     const left = el('div', '', 'df-col')
     const posTag = el('span', s.active ? 'In pool' : 'Not in pool', 'df-tag' + (s.active ? ' on' : ''))
     const c1 = card('LP Pool', posTag)
     c1.append(chips(POOLS.map(p => ({
-      label: p.id,
+      label: p.cgId?p.base+'/USDC · '+p.cgId:p.id,
       sub: (p.feeRate * 100).toFixed(2) + '% fee',
       on: p.id === pool.id,
       onClick: () => { state.pool = p.id; render() },
     }))))
+    c1.append(marketCatalogButton('Choose any listed token',(asset,quote)=>{
+      const id='cg:'+asset.id
+      if(!POOLS.some(x=>x.id===id)){POOLS.push({id,base:asset.sym,cgId:asset.id,anchor:quote.usd,feeRate:.003});state.poolPos[id]={tranches:[],fees:0};state.poolMove[id]=0}
+      state.pool=id;render()
+    }),el('p','Catalog pools are hypothetical, not actual pools or available liquidity. Fees and price shocks are simulated.'))
     const priceRow = el('div', '', 'df-price-row')
-    priceRow.append(el('span', pool.base + ' price'), el('b', usd(simPrice)), el('small', s.k === 1 ? 'start price' : pct(state.poolMove[pool.id], 0) + ' from start'))
+    priceRow.append(el('span', pool.base + ' price'), el('b', '$'+marketPriceText(simPrice)), el('small', s.k === 1 ? 'start price' : pct(state.poolMove[pool.id], 0) + ' from start'))
     c1.append(priceRow)
 
     const add = field('Deposit amount', 'USD', inputs.lpAdd, 'Liquidity deposit amount in play USD')
@@ -380,7 +386,7 @@ export function openDefiLab(initialTab: DefiTab = 'liquidity', onClose?: () => v
   function renderStaking() {
     const v = VAULTS.find(x => x.id === state.vault)!
     const pos = state.vaultPos[v.id]
-    const assetPrice = v.asset === 'USDC' ? 1 : price(v.asset, v.anchor)
+    const assetPrice = v.id.startsWith('cg:')?v.anchor:v.asset === 'USDC' ? 1 : price(v.asset, v.anchor)
 
     const left = el('div', '', 'df-col')
     const c1 = card('Staking vaults')
@@ -518,16 +524,16 @@ export function openDefiLab(initialTab: DefiTab = 'liquidity', onClose?: () => v
     const left = el('div', '', 'df-col')
     const c1 = card('Supply and borrow')
     c1.append(chips(COLLS.map(x => ({
-      label: x.id,
+      label: x.name??x.id,
       sub: 'LTV ' + Math.round(x.ltv * 100) + '%',
       on: x.id === c.id,
       onClick: () => { state.coll = x.id; render() },
     }))))
     const priceRow = el('div', '', 'df-price-row')
-    priceRow.append(el('span', c.id + ' price'), el('b', usd(cp)), el('small', state.shock === 0 ? 'start price' : state.shock + '% shock'))
+    priceRow.append(el('span', (c.name??c.id) + ' price'), el('b', '$'+marketPriceText(cp)), el('small', state.shock === 0 ? 'start price' : state.shock + '% shock'))
     c1.append(priceRow)
 
-    const sup = field('Supply collateral', c.id, inputs.supply, 'Collateral amount to supply')
+    const sup = field('Supply collateral', c.name??c.id, inputs.supply, 'Collateral amount to supply')
     sup.input.oninput = () => { inputs.supply = sup.input.value }
     c1.append(sup.f)
     const supHint = el('div', 'Worth ' + usd(readAmount(sup.input) * cp) + ', play balance ' + usd(state.cash), 'df-hint')
@@ -539,11 +545,11 @@ export function openDefiLab(initialTab: DefiTab = 'liquidity', onClose?: () => v
       const a = readAmount(sup.input)
       if (a <= 0) return setFeedback('Enter a collateral amount first.', 'warn')
       const cost = a * cp
-      if (cost > state.cash + 1e-9) return setFeedback('Not enough play balance for ' + num(a) + ' ' + c.id + ' (' + usd(cost) + ').', 'warn')
+      if (cost > state.cash + 1e-9) return setFeedback('Not enough play balance for ' + num(a) + ' ' + (c.name??c.id) + ' (' + usd(cost) + ').', 'warn')
       state.cash -= cost
       state.supplied[c.id] += a
       state.liquidated = false
-      setFeedback('Supplied ' + num(a) + ' ' + c.id + ' (' + usd(cost) + ') as collateral.')
+      setFeedback('Supplied ' + num(a) + ' ' + (c.name??c.id) + ' (' + usd(cost) + ') as collateral.')
       render()
     }
     const withdrawBtn = btn('Withdraw', 'df-secondary')
@@ -560,7 +566,7 @@ export function openDefiLab(initialTab: DefiTab = 'liquidity', onClose?: () => v
       if (out <= 1e-12) return setFeedback('Repay some USDC before withdrawing, or your Health Factor would drop below 1.', 'warn')
       state.supplied[c.id] -= out
       state.cash += out * cp
-      setFeedback('Withdrew ' + num(out) + ' ' + c.id + ' (' + usd(out * cp) + ').' + (out < want - 1e-12 ? ' Limited to keep Health Factor at 1 or above.' : ''))
+      setFeedback('Withdrew ' + num(out) + ' ' + (c.name??c.id) + ' (' + usd(out * cp) + ').' + (out < want - 1e-12 ? ' Limited to keep Health Factor at 1 or above.' : ''))
       render()
     }
     row1.append(supplyBtn, withdrawBtn)
@@ -665,7 +671,7 @@ export function openDefiLab(initialTab: DefiTab = 'liquidity', onClose?: () => v
     c2.append(shockSlider)
     const shockInfo = el('div', '', 'df-shock-info')
     shockInfo.append(el('span', 'Price shock'), el('b', state.shock + '%', state.shock < 0 ? 'dn' : ''))
-    shockInfo.append(el('span', c.id), el('b', usd(baseCp) + ' to ' + usd(cp)))
+    shockInfo.append(el('span', c.name??c.id), el('b', usd(baseCp) + ' to ' + usd(cp)))
     c2.append(shockInfo)
 
     if (state.liquidated) {
@@ -684,7 +690,7 @@ export function openDefiLab(initialTab: DefiTab = 'liquidity', onClose?: () => v
       // Liquidation: collateral covers the debt plus a 5% penalty, leftover returns to the player.
       const leftover = Math.max(0, s.collValue * 0.95 - state.debt)
       state.cash += leftover
-      state.supplied = { ETH: 0, WBTC: 0 }
+      state.supplied = Object.fromEntries(COLLS.map(c=>[c.id,0]))
       state.debt = 0
       state.liquidated = true
       setFeedback('Liquidated. Health Factor fell below 1, so your collateral was sold to repay the loan' + (leftover > 0 ? ' and ' + usd(leftover) + ' came back after the 5% penalty.' : '.'), 'bad')
@@ -698,8 +704,21 @@ export function openDefiLab(initialTab: DefiTab = 'liquidity', onClose?: () => v
     body.replaceChildren()
     body.className = 'df-body df-' + state.tab
     if (state.tab === 'liquidity') renderLiquidity()
-    else if (state.tab === 'staking') renderStaking()
-    else renderLending()
+    else if (state.tab === 'staking') {
+      body.append(marketCatalogButton('Choose token for yield simulation',(asset,quote)=>{
+        const id='cg:'+asset.id
+        if(!VAULTS.some(x=>x.id===id)){VAULTS.push({id,name:asset.sym+' · '+asset.id+' hypothetical vault',asset:asset.sym,rate:.03,rateKind:'APR',lock:'Flexible',anchor:quote.usd});state.vaultPos[id]={staked:0,rewards:0,days:0,earned:0}}
+        state.vault=id;render()
+      }),el('p','Catalog vaults model a fictional 3% APR only. Not a real staking product or indication of eligibility.'))
+      renderStaking()
+    } else {
+      body.append(marketCatalogButton('Choose hypothetical collateral',(asset,quote)=>{
+        const id='cg:'+asset.id
+        if(!COLLS.some(x=>x.id===id)){COLLS.push({id,name:asset.sym+' · '+asset.id,anchor:quote.usd,ltv:.5,liqThreshold:.65});state.supplied[id]=0}
+        state.coll=id;render()
+      }),el('p','Catalog collateral uses fictional 50% LTV and 65% liquidation threshold, not real lending eligibility.'))
+      renderLending()
+    }
   }
 
   resetBtn.onclick = () => { resetAll(); setFeedback('Play balance reset to ' + usd(INITIAL_USD) + '.'); render() }

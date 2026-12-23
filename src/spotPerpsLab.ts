@@ -1,3 +1,4 @@
+import { marketCatalogButton, marketPriceText } from './marketCatalog.ts'
 // Grind District Spot & Perps Practice Lab
 // Realistic Binance/Bybit-inspired practice exchange (no brand logos or names).
 // Practice only · Play money. Zero real orders, zero prediction markets.
@@ -9,7 +10,9 @@ export type ExchangeMode = 'spot' | 'perps'
 
 type PairDef = {
   symbol: string
-  base: 'BTC' | 'ETH' | 'SOL' | 'BNB' | 'LINK'
+  base: string
+  label?: string
+  cgId?: string
   quote: 'USDT'
   anchor: number
   tick: number
@@ -17,7 +20,7 @@ type PairDef = {
   fundingPct: number
 }
 
-const PAIRS: readonly PairDef[] = [
+const PAIRS: PairDef[] = [
   { symbol: 'BTC/USDT', base: 'BTC', quote: 'USDT', anchor: 88400, tick: 1, qtyStep: 0.0001, fundingPct: 0.01 },
   { symbol: 'ETH/USDT', base: 'ETH', quote: 'USDT', anchor: 3180, tick: 0.1, qtyStep: 0.001, fundingPct: 0.0085 },
   { symbol: 'SOL/USDT', base: 'SOL', quote: 'USDT', anchor: 192, tick: 0.01, qtyStep: 0.01, fundingPct: 0.012 },
@@ -109,6 +112,7 @@ function nowLabel(): string {
 }
 
 function fmtPrice(v: number, pair: PairDef): string {
+  if (pair.cgId) return marketPriceText(v)
   const dec = pair.tick >= 1 ? 2 : pair.tick >= 0.05 ? 2 : 3
   return v.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec })
 }
@@ -125,7 +129,7 @@ function fmtQty(v: number, pair: PairDef): string {
 function calcLiqPrice(side: 'long' | 'short', entry: number, leverage: number): number {
   if (entry <= 0 || leverage <= 0) return 0
   if (side === 'long') {
-    return Math.max(0.0001, entry * (1 - (1 / leverage) + MMR))
+    return Math.max(Number.MIN_VALUE, entry * (1 - (1 / leverage) + MMR))
   }
   return entry * (1 + (1 / leverage) - MMR)
 }
@@ -256,7 +260,7 @@ export function openSpotPerpsLab(initialMode: ExchangeMode = 'spot', onClose?: (
   for (const p of PAIRS) {
     const opt = document.createElement('option')
     opt.value = p.symbol
-    opt.textContent = p.symbol
+    opt.textContent = p.cgId ? (p.label??p.base)+' · '+p.cgId : p.symbol
     pairSel.append(opt)
   }
   const priceBlock = el('div', '', 'sp-price-block')
@@ -265,7 +269,21 @@ export function openSpotPerpsLab(initialMode: ExchangeMode = 'spot', onClose?: (
   priceBlock.append(lastPriceEl, chgEl)
 
   const metaStats = el('div', '', 'sp-meta-stats')
-  tickerLeft.append(pairSel, priceBlock, metaStats)
+  const chooseMarket=marketCatalogButton('All coins',(asset,quote)=>{
+    const key='cg:'+asset.id
+    let found=PAIRS.find(p=>p.base===key)
+    if(!found){
+      found={symbol:asset.sym+'/USDT · '+asset.id,base:key,label:asset.sym,cgId:asset.id,quote:'USDT',anchor:quote.usd,tick:quote.usd*0.0001,qtyStep:0.0001,fundingPct:0.01}
+      PAIRS.push(found)
+      state.holdings[key]={qty:0,avgEntry:0}
+      state.prices[key]=quote.usd;state.prevPrices[key]=quote.usd;state.changes[key]=quote.chg??0
+    }else{
+      state.prevPrices[key]=state.prices[key];state.prices[key]=quote.usd;state.changes[key]=quote.chg??0
+    }
+    if(![...pairSel.options].some(o=>o.value===found!.symbol))pairSel.add(new Option(asset.sym+' · '+asset.name,found.symbol))
+    pairSel.value=found.symbol;pairSel.dispatchEvent(new Event('change'))
+  })
+  tickerLeft.append(pairSel, chooseMarket, priceBlock, metaStats)
 
   const simBar = el('div', '', 'sp-sim-bar')
   simBar.append(el('span', 'Sim tick:', 'sp-sim-lbl'))
@@ -491,6 +509,7 @@ export function openSpotPerpsLab(initialMode: ExchangeMode = 'spot', onClose?: (
     chgEl.className = 'sp-chg ' + (ch >= 0 ? 'up' : 'dn')
 
     metaStats.innerHTML = ''
+    if(pair.cgId)metaStats.append(el('span','CoinGecko starting quote · simulated prices, order book, fills & funding'))
     if (mode === 'perps') {
       const m1 = el('span')
       m1.append('Mark ', el('b', fmtPrice(p, pair)))
@@ -499,9 +518,9 @@ export function openSpotPerpsLab(initialMode: ExchangeMode = 'spot', onClose?: (
       metaStats.append(m1, m2)
     } else {
       const m1 = el('span')
-      m1.append('24h High ', el('b', fmtPrice(p * 1.024, pair)))
+      m1.append('Sim. high ', el('b', fmtPrice(p * 1.024, pair)))
       const m2 = el('span')
-      m2.append('24h Low ', el('b', fmtPrice(p * 0.976, pair)))
+      m2.append('Sim. low ', el('b', fmtPrice(p * 0.976, pair)))
       metaStats.append(m1, m2)
     }
   }
@@ -509,7 +528,7 @@ export function openSpotPerpsLab(initialMode: ExchangeMode = 'spot', onClose?: (
   function renderOrderBook() {
     const mid = state.prices[pair.base]
     const step = Math.max(pair.tick, mid * 0.00045)
-    bookColSize.textContent = 'Size (' + pair.base + ')'
+    bookColSize.textContent = 'Size (' + (pair.label??pair.base) + ')'
 
     const asks: { px: number; sz: number; tot: number }[] = []
     const bids: { px: number; sz: number; tot: number }[] = []
@@ -538,7 +557,7 @@ export function openSpotPerpsLab(initialMode: ExchangeMode = 'spot', onClose?: (
       r.append(depth, el('span', fmtPrice(row.px, pair)), el('span', fmtQty(row.sz, pair)), el('span', fmtQty(row.tot, pair)))
       r.onclick = () => {
         orderType = 'limit'
-        priceInput.value = row.px.toFixed(pair.tick >= 1 ? 2 : pair.tick >= 0.05 ? 2 : 3)
+        priceInput.value = pair.cgId ? String(row.px) : row.px.toFixed(pair.tick >= 1 ? 2 : pair.tick >= 0.05 ? 2 : 3)
         renderTicket()
       }
       asksBox.append(r)
@@ -557,7 +576,7 @@ export function openSpotPerpsLab(initialMode: ExchangeMode = 'spot', onClose?: (
       r.append(depth, el('span', fmtPrice(row.px, pair)), el('span', fmtQty(row.sz, pair)), el('span', fmtQty(row.tot, pair)))
       r.onclick = () => {
         orderType = 'limit'
-        priceInput.value = row.px.toFixed(pair.tick >= 1 ? 2 : pair.tick >= 0.05 ? 2 : 3)
+        priceInput.value = pair.cgId ? String(row.px) : row.px.toFixed(pair.tick >= 1 ? 2 : pair.tick >= 0.05 ? 2 : 3)
         renderTicket()
       }
       bidsBox.append(r)
@@ -599,7 +618,7 @@ export function openSpotPerpsLab(initialMode: ExchangeMode = 'spot', onClose?: (
         summaryBox.append(row)
       }
       addRow('Required Margin', fmtUsd(margin))
-      addRow('Position Size (' + leverage + '×)', fmtUsd(notional) + ' (' + fmtQty(qty, pair) + ' ' + pair.base + ')')
+      addRow('Position Size (' + leverage + '×)', fmtUsd(notional) + ' (' + fmtQty(qty, pair) + ' ' + (pair.label??pair.base) + ')')
       addRow('Est. Fee (0.05%)', fmtUsd(fee))
       addRow(
         'Est. Liq. Price',
@@ -624,11 +643,11 @@ export function openSpotPerpsLab(initialMode: ExchangeMode = 'spot', onClose?: (
     })
 
     if (mode === 'spot') {
-      buySideBtn.textContent = 'Buy ' + pair.base
-      sellSideBtn.textContent = 'Sell ' + pair.base
+      buySideBtn.textContent = 'Buy ' + (pair.label??pair.base)
+      sellSideBtn.textContent = 'Sell ' + (pair.label??pair.base)
     } else {
-      buySideBtn.textContent = 'Long ' + pair.base
-      sellSideBtn.textContent = 'Short ' + pair.base
+      buySideBtn.textContent = 'Long ' + (pair.label??pair.base)
+      sellSideBtn.textContent = 'Short ' + (pair.label??pair.base)
     }
     buySideBtn.setAttribute('aria-pressed', String(side === 'buy'))
     sellSideBtn.setAttribute('aria-pressed', String(side === 'sell'))
@@ -638,7 +657,7 @@ export function openSpotPerpsLab(initialMode: ExchangeMode = 'spot', onClose?: (
 
     availEl.innerHTML = ''
     if (mode === 'spot' && side === 'sell') {
-      availEl.append('Avail: ', el('b', fmtQty(state.holdings[pair.base].qty, pair) + ' ' + pair.base))
+      availEl.append('Avail: ', el('b', fmtQty(state.holdings[pair.base].qty, pair) + ' ' + (pair.label??pair.base)))
     } else {
       availEl.append('Avail: ', el('b', fmtUsd(state.usdt)))
     }
@@ -650,15 +669,15 @@ export function openSpotPerpsLab(initialMode: ExchangeMode = 'spot', onClose?: (
     } else {
       priceInput.disabled = false
       if (!priceInput.value) {
-        priceInput.value = state.prices[pair.base].toFixed(pair.tick >= 1 ? 2 : pair.tick >= 0.05 ? 2 : 3)
+        priceInput.value = pair.cgId ? String(state.prices[pair.base]) : state.prices[pair.base].toFixed(pair.tick >= 1 ? 2 : pair.tick >= 0.05 ? 2 : 3)
       }
     }
 
     if (mode === 'spot') {
       sizeLabelText.textContent = 'Amount'
       sizeLabelSub.textContent = 'Base asset'
-      sizeUnit.textContent = pair.base
-      submitBtn.textContent = (side === 'buy' ? 'Buy ' : 'Sell ') + pair.base + ' (Play)'
+      sizeUnit.textContent = pair.label??pair.base
+      submitBtn.textContent = (side === 'buy' ? 'Buy ' : 'Sell ') + (pair.label??pair.base) + ' (Play)'
     } else {
       sizeLabelText.textContent = 'Margin'
       sizeLabelSub.textContent = 'Isolated collateral'
@@ -719,7 +738,7 @@ export function openSpotPerpsLab(initialMode: ExchangeMode = 'spot', onClose?: (
         metrics.append(
           metricEl('Limit Price', '$' + fmtPrice(o.price, pDef)),
           metricEl('Current Price', '$' + fmtPrice(state.prices[o.base], pDef)),
-          metricEl('Amount', fmtQty(o.qty, pDef) + ' ' + o.base),
+          metricEl('Amount', fmtQty(o.qty, pDef) + ' ' + (pDef.label??o.base)),
           metricEl('Est. Value', fmtUsd(o.price * o.qty)),
         )
         card.append(top, metrics)
@@ -743,10 +762,10 @@ export function openSpotPerpsLab(initialMode: ExchangeMode = 'spot', onClose?: (
         const pnlPct = h.avgEntry > 0 ? ((cur - h.avgEntry) / h.avgEntry) * 100 : 0
         const card = el('div', '', 'sp-item')
         const top = el('div', '', 'sp-item-top')
-        top.append(el('div', pDef.base + ' · Spot Holding', 'sp-item-title'), el('span', fmtUsd(val), 'sp-tag muted'))
+        top.append(el('div', ((pDef.cgId?pDef.symbol:pDef.base)) + ' · Spot Holding', 'sp-item-title'), el('span', fmtUsd(val), 'sp-tag muted'))
         const metrics = el('div', '', 'sp-item-metrics')
         metrics.append(
-          metricEl('Quantity', fmtQty(h.qty, pDef) + ' ' + pDef.base),
+          metricEl('Quantity', fmtQty(h.qty, pDef) + ' ' + (pDef.label??pDef.base)),
           metricEl('Avg Entry', '$' + fmtPrice(h.avgEntry, pDef)),
           metricEl('Mark Price', '$' + fmtPrice(cur, pDef)),
           metricEl('Unrealized PnL', (pnl >= 0 ? '+' : '') + fmtUsd(pnl) + ' (' + (pnlPct >= 0 ? '+' : '') + pnlPct.toFixed(2) + '%)', pnl >= 0 ? 'up' : 'dn'),
@@ -772,7 +791,7 @@ export function openSpotPerpsLab(initialMode: ExchangeMode = 'spot', onClose?: (
         const metrics = el('div', '', 'sp-item-metrics')
         metrics.append(
           metricEl('Price', '$' + fmtPrice(f.price, pDef)),
-          metricEl('Amount', fmtQty(f.qty, pDef) + ' ' + pDef.base),
+          metricEl('Amount', fmtQty(f.qty, pDef) + ' ' + (pDef.label??pDef.base)),
           metricEl('Fee', fmtUsd(f.feeUsdt)),
         )
         card.append(top, metrics)
@@ -1032,7 +1051,7 @@ export function openSpotPerpsLab(initialMode: ExchangeMode = 'spot', onClose?: (
         const fillsImmediately = orderType === 'market' || px >= live
         if (fillsImmediately) {
           executeSpotFill(pair, 'buy', orderType === 'market' ? live : Math.min(px, live), qty, orderType === 'market' ? 'Market' : 'Limit')
-          setFeedback('Bought ' + fmtQty(qty, pair) + ' ' + pair.base + ' at $' + fmtPrice(live, pair) + ' (play).')
+          setFeedback('Bought ' + fmtQty(qty, pair) + ' ' + (pair.label??pair.base) + ' at $' + fmtPrice(live, pair) + ' (play).')
           bottomTab = 'holdings'
         } else {
           state.usdt = Math.max(0, state.usdt - needed)
@@ -1052,13 +1071,13 @@ export function openSpotPerpsLab(initialMode: ExchangeMode = 'spot', onClose?: (
       } else {
         const avail = state.holdings[pair.base].qty
         if (qty > avail + 1e-8) {
-          setFeedback('Not enough ' + pair.base + ' held to sell. Buy some first in Spot.', true)
+          setFeedback('Not enough ' + (pair.label??pair.base) + ' held to sell. Buy some first in Spot.', true)
           return
         }
         const fillsImmediately = orderType === 'market' || px <= live
         if (fillsImmediately) {
           executeSpotFill(pair, 'sell', orderType === 'market' ? live : Math.max(px, live), qty, orderType === 'market' ? 'Market' : 'Limit')
-          setFeedback('Sold ' + fmtQty(qty, pair) + ' ' + pair.base + ' at $' + fmtPrice(live, pair) + ' (play).')
+          setFeedback('Sold ' + fmtQty(qty, pair) + ' ' + (pair.label??pair.base) + ' at $' + fmtPrice(live, pair) + ' (play).')
           bottomTab = 'history'
         } else {
           state.holdings[pair.base].qty = Math.max(0, state.holdings[pair.base].qty - qty)
@@ -1122,7 +1141,7 @@ export function openSpotPerpsLab(initialMode: ExchangeMode = 'spot', onClose?: (
         state.spotOrders.splice(i, 1)
         const pDef = PAIRS.find(x => x.base === o.base) ?? pair
         executeSpotFill(pDef, o.side, o.price, o.qty, 'Limit', o.side === 'buy' ? o.reservedUsdt : -1)
-        setFeedback('Limit order filled: ' + o.side.toUpperCase() + ' ' + fmtQty(o.qty, pDef) + ' ' + o.base + ' @ $' + fmtPrice(o.price, pDef) + '.')
+        setFeedback('Limit order filled: ' + o.side.toUpperCase() + ' ' + fmtQty(o.qty, pDef) + ' ' + (pDef.label??o.base) + ' @ $' + fmtPrice(o.price, pDef) + '.')
       }
     }
 
@@ -1166,7 +1185,7 @@ export function openSpotPerpsLab(initialMode: ExchangeMode = 'spot', onClose?: (
 
   function nudgePrice(base: PairDef['base'], pctDelta: number) {
     state.prevPrices[base] = state.prices[base]
-    state.prices[base] = Math.max(0.01, state.prices[base] * (1 + pctDelta))
+    state.prices[base] = Math.max(Number.MIN_VALUE, state.prices[base] * (1 + pctDelta))
     state.changes[base] = state.changes[base] + pctDelta * 100
     processPriceUpdates()
     renderAll()
@@ -1204,7 +1223,7 @@ export function openSpotPerpsLab(initialMode: ExchangeMode = 'spot', onClose?: (
     const next = PAIRS.find(p => p.symbol === pairSel.value)
     if (!next) return
     pair = next
-    priceInput.value = orderType === 'limit' ? state.prices[pair.base].toFixed(pair.tick >= 1 ? 2 : 2) : ''
+    priceInput.value = orderType === 'limit' ? (pair.cgId ? String(state.prices[pair.base]) : state.prices[pair.base].toFixed(2)) : ''
     sizeInput.value = ''
     setFeedback('')
     renderAll()
@@ -1235,11 +1254,12 @@ export function openSpotPerpsLab(initialMode: ExchangeMode = 'spot', onClose?: (
   // Smooth live micro-tick every 1.4s
   const tickTimer = window.setInterval(() => {
     for (const p of PAIRS) {
-      const lp = livePrice(p.base)
+      if(p.cgId && p!==pair && !state.holdings[p.base].qty && !state.spotOrders.some(o=>o.base===p.base) && !state.perpOrders.some(o=>o.base===p.base) && !state.perpPositions.some(o=>o.base===p.base))continue
+      const lp = p.cgId ? undefined : livePrice(p.base)
       state.prevPrices[p.base] = state.prices[p.base]
       const jitter = (Math.random() - 0.5) * 0.0012 // ±0.06% smooth tick
       const basePx = lp && Math.abs(state.prices[p.base] - lp) / lp < 0.01 ? lp : state.prices[p.base]
-      state.prices[p.base] = Math.max(0.01, basePx * (1 + jitter))
+      state.prices[p.base] = Math.max(Number.MIN_VALUE, basePx * (1 + jitter))
     }
     processPriceUpdates()
     renderTicker()

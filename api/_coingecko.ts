@@ -10,7 +10,7 @@ type Res = { status(n: number): { json(b: unknown): void }; setHeader?: (k: stri
 type Req = { method?: string; query?: Record<string, string | string[] | undefined> }
 
 const one = (v: string | string[] | undefined) => String(Array.isArray(v) ? v[0] : v ?? '')
-const ID_RE = /^[a-z0-9][a-z0-9-]{0,99}$/
+const ID_RE = /^[a-z0-9_-]{1,100}$/
 
 function base(): { url: string; headers: Record<string, string> } {
   const pro = process.env.COINGECKO_PRO_API_KEY, demo = process.env.COINGECKO_DEMO_API_KEY
@@ -21,7 +21,12 @@ function base(): { url: string; headers: Record<string, string> } {
 
 // A small cache per server instance on top of the edge cache, so a burst of the same request is one call.
 const memo = new Map<string, { at: number; body: unknown }>()
+const pending = new Map<string, Promise<unknown>>()
 async function get(path: string, ttlMs: number, ms = 6000): Promise<unknown> {
+  const inFlight = pending.get(path); if(inFlight)return inFlight
+  const request = getUncached(path,ttlMs,ms).finally(()=>pending.delete(path));pending.set(path,request);return request
+}
+async function getUncached(path: string, ttlMs: number, ms = 6000): Promise<unknown> {
   const hit = memo.get(path)
   if (hit && Date.now() - hit.at < ttlMs) return hit.body
   const b = base()
@@ -58,6 +63,13 @@ export async function coingeckoHandler(req: Req, res: Res) {
   const op = one(req.query?.op)
   if (op.startsWith('cg-sol-')) return solanaDeskHandler(op, req.query ?? {}, res)
   if (op.startsWith('cg-base-')) return baseDeskHandler(op, req.query ?? {}, res)
+  if (op === 'cg-catalog') {
+    const rows = await get('/coins/list', 6 * 3600_000, 12000)
+    if (!Array.isArray(rows) || !rows.length) { res.setHeader?.('cache-control', 'no-store'); return res.status(502).json({ error: 'market catalog unavailable' }) }
+    const coins = rows.map((c: Record<string, unknown>) => ({ id: String(c?.id ?? ''), name: String(c?.name ?? '').slice(0,100), sym: String(c?.symbol ?? '').toUpperCase().slice(0,32) })).filter(c => ID_RE.test(c.id) && c.name && c.sym)
+    res.setHeader?.('cache-control', 'public, max-age=3600, s-maxage=21600, stale-while-revalidate=86400')
+    return res.status(200).json({ coins, credit: CG_CREDIT })
+  }
   if (op === 'cg-search') {
     const q = one(req.query?.q).replace(/[^\p{L}\p{N} .$_-]/gu, '').trim().slice(0, 40)
     if (q.length < 2) return res.status(400).json({ error: 'type at least 2 letters' })
@@ -133,6 +145,13 @@ export async function coingeckoHandler(req: Req, res: Res) {
     if (!c || !(usd > 0)) { res.setHeader?.('cache-control', 'no-store'); return res.status(c ? 404 : 502).json({ error: c ? 'no price for that coin' : 'price is busy, try again in a moment' }) }
     res.setHeader?.('cache-control', 'public, max-age=15, s-maxage=30, stale-while-revalidate=120')
     return res.status(200).json({ id, usd, chg: num(c.usd_24h_change), cap: num(c.usd_market_cap), at: new Date().toISOString(), credit: CG_CREDIT })
+  }
+  if (op === 'cg-ohlc') {
+    const days = one(req.query?.days) === '1' ? '1' : '30'
+    const j = await get(`/coins/${id}/ohlc?vs_currency=usd&days=${days}`, 10 * 60_000, 10000)
+    const rows = Array.isArray(j) ? j.filter((r: unknown) => Array.isArray(r) && r.length >= 5 && r.slice(0,5).every(x => typeof x === 'number' && Number.isFinite(x) && x > 0)) : []
+    res.setHeader?.('cache-control', rows.length ? 'public, max-age=300, s-maxage=600, stale-while-revalidate=1800' : 'no-store')
+    return res.status(rows.length ? 200 : 502).json({ id, rows, credit: CG_CREDIT })
   }
   if (op === 'cg-chart') {
     const j = await get(`/coins/${id}/market_chart?vs_currency=usd&days=2`, 10 * 60_000) as { prices?: unknown[] } | null

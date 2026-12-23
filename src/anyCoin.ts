@@ -14,7 +14,7 @@ type Quote = { usd: number; chg: number; cap: number }
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = ''): HTMLElementTagNameMap[K] => { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n }
 const KEY = () => `${slotKey()}.anycoin`
-const ID_RE = /^[a-z0-9][a-z0-9-]{0,99}$/
+const ID_RE = /^[a-z0-9_-]{1,100}$/
 const price = (v: number) => (v >= 1000 ? `$${v.toLocaleString('en-US', { maximumFractionDigits: 2 })}` : v >= 1 ? `$${v.toFixed(2)}` : v >= 0.01 ? `$${v.toFixed(4)}` : `$${v.toPrecision(3)}`)
 const bigUsd = (v: number) => (v >= 1e9 ? `$${(v / 1e9).toFixed(2)}B` : v >= 1e6 ? `$${(v / 1e6).toFixed(1)}M` : v > 0 ? `$${Math.round(v).toLocaleString('en-US')}` : '—')
 /** Coin pictures come from CoinGecko's image host only. */

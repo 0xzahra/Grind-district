@@ -1,3 +1,4 @@
+import { marketCatalogButton } from './marketCatalog.ts'
 import { node } from './fieldExercise.ts'
 import { bookQuote, orderSizes, poolQuote, referencePrice } from './marketVenues.ts'
 import { liquidityPractice } from './liquidityPractice.ts'
@@ -18,7 +19,7 @@ export function openMarketVenuesPractice(onClose?: () => void) {
   const close = node('button', 'Close')
   close.type = 'button'
   close.onclick = () => dialog.close()
-  header.append(heading, close)
+  header.append(heading, marketCatalogButton('Market catalog'), close)
   const body = node('div', '', 'gd-venues-body')
   const selector = node('div', '', 'gd-venues-quantity')
   selector.setAttribute('role', 'group')

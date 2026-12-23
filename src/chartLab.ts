@@ -1,16 +1,17 @@
 // Grind District Chart Lab — Realistic OHLCV candlestick chart, full step-by-step
 // Bar Replay, candlestick & chart pattern labels, optional indicators, and paper positions.
 // Practice only · Play money.
-import { chartPairs, type ChartPair } from './chartLabData.ts'
+import { chartPairs } from './chartLabData.ts'
 import {
   LAB_TIMEFRAMES, fetchMarketCandles, formingCandle, realisticFallbackSeries,
-  type LabTimeframe, type MarketSeries, type OHLCV, type ReplayStage,
+  isCatalogPair, type MarketChartPair, type LabTimeframe, type MarketSeries, type OHLCV, type ReplayStage,
 } from './chartLabMarket.ts'
 import { calcBollinger, calcEMA, calcMACD, calcRSI, calcSMA } from './chartIndicators.ts'
 import { detectAllPatterns, type DetectedPattern } from './chartPatterns.ts'
 import { mountTradingStudyLab, type StudyTab } from './tradingStudyLab.ts'
 import type { Period } from './chartViewport.ts'
 import './chartLab.css'
+import { marketCatalogButton, marketPriceText } from './marketCatalog.ts'
 import { bindTradingTheme } from './tradingTheme.ts'
 import { mountDailyChartChallenge, type DailyChallengeController } from './dailyChartChallenge.ts'
 import { dailyDoneToday } from './dailyChartData.ts'
@@ -42,6 +43,7 @@ function svgText(x: number, y: number, text: string, attrs: Record<string, strin
 
 function fmtPrice(v: number, compact = false): string {
   const abs = Math.abs(v)
+  if(abs>0 && abs<0.01)return marketPriceText(v)
   const maxD = abs >= 1000 ? (compact ? 1 : 2) : abs >= 10 ? 2 : 4
   const minD = abs >= 1000 ? (compact ? 0 : 2) : 2
   return v.toLocaleString('en-US', { minimumFractionDigits: minD, maximumFractionDigits: maxD })
@@ -55,7 +57,7 @@ function fmtVol(v: number): string {
 
 function fmtTime(sec: number, tf: LabTimeframe): string {
   const d = new Date(sec * 1000).toISOString()
-  if (tf === '1m' || tf === '5m' || tf === '15m' || tf === '1h' || tf === '4h') {
+  if (tf === '1m' || tf === '5m' || tf === '15m' || tf === '30m' || tf === '1h' || tf === '4h') {
     return d.slice(5, 10) + ' ' + d.slice(11, 16)
   }
   return d.slice(0, 10)
@@ -63,7 +65,7 @@ function fmtTime(sec: number, tf: LabTimeframe): string {
 
 function fmtAxisTime(sec: number, tf: LabTimeframe): string {
   const d = new Date(sec * 1000).toISOString()
-  if (tf === '1m' || tf === '5m' || tf === '15m') return d.slice(11, 16)
+  if (tf === '1m' || tf === '5m' || tf === '15m' || tf === '30m') return d.slice(11, 16)
   if (tf === '1h' || tf === '4h') return d.slice(5, 10) + ' ' + d.slice(11, 13) + 'h'
   if (tf === '1M') return d.slice(0, 7)
   return d.slice(5, 10)
@@ -90,7 +92,7 @@ export function openChartLab(onClose?: () => void, initial?: { period?: Period; 
   dialog.addEventListener('keydown', e => e.stopPropagation())
 
   // --- State ---
-  let pair: ChartPair = chartPairs[0]
+  let pair: MarketChartPair = chartPairs[0]
   let tf: LabTimeframe = initial?.period === 'YTD' ? 'YTD' : '1h'
   let series: MarketSeries = realisticFallbackSeries(pair, tf)
   let fetchSeq = 0
@@ -163,7 +165,16 @@ export function openChartLab(onClose?: () => void, initial?: { period?: Period; 
   const livePriceEl = el('span', '', 'cl-live-price')
   const liveChgEl = el('span', '', 'cl-live-chg')
   priceBox.append(livePriceEl, liveChgEl)
-  pairWrap.append(pairSelect, priceBox)
+  const catalogPairs = new Map<string,MarketChartPair>()
+  const marketPick = marketCatalogButton('All coins', (asset,quote)=>{
+    const symbol=asset.sym+'/USD · '+asset.id
+    const key='cg:'+asset.id
+    const entry:MarketChartPair={symbol,base:asset.sym,quote:'USD',cgId:asset.id,price:quote.usd}
+    catalogPairs.set(key,entry)
+    if(![...pairSelect.options].some(o=>o.value===key))pairSelect.add(new Option(asset.sym+' · '+asset.name,key))
+    pairSelect.value=key;pair=entry;tf='4h';showVolume=false;loadPairAndTf()
+  })
+  pairWrap.append(pairSelect, marketPick, priceBox)
   const feedTag = el('span', '', 'cl-feed-tag')
   const marketRight = el('div', '', 'cl-market-right')
   marketRight.append(feedTag)
@@ -307,12 +318,14 @@ export function openChartLab(onClose?: () => void, initial?: { period?: Period; 
   }
 
   function selectTimeframe(next: LabTimeframe) {
+    if(isCatalogPair(pair)&&!['4h','30m','1D'].includes(next))return
     tf = next
     loadPairAndTf()
   }
 
   pairSelect.onchange = () => {
-    pair = chartPairs.find(p => p.symbol === pairSelect.value) ?? chartPairs[0]
+    pair = catalogPairs.get(pairSelect.value) ?? chartPairs.find(p => p.symbol === pairSelect.value) ?? chartPairs[0]
+    if(isCatalogPair(pair)){tf='4h';showVolume=false}
     loadPairAndTf()
   }
 
@@ -453,6 +466,7 @@ export function openChartLab(onClose?: () => void, initial?: { period?: Period; 
     if (idx < 0) return
     const pos = positions[idx]!
     const price = currentPrice()
+    if(pos.symbol!==pair.symbol || !(price>0))return
     const pnl = pos.side === 'long'
       ? (price - pos.entry) * pos.qty
       : (pos.entry - price) * pos.qty
@@ -497,6 +511,7 @@ export function openChartLab(onClose?: () => void, initial?: { period?: Period; 
       right.style.color = pnl >= 0 ? '#16a34a' : '#dc2626'
       right.style.fontWeight = '700'
       const closePos = btn('Close', () => closePaperPosition(p.id), 'cl-pos-close')
+      closePos.disabled=p.symbol!==pair.symbol||!(price>0);closePos.title=closePos.disabled?'Select the position’s asset first':''
       row.append(left, right, closePos)
       posList.append(row)
     }
@@ -682,7 +697,7 @@ export function openChartLab(onClose?: () => void, initial?: { period?: Period; 
       `<span>H <strong>${fmtPrice(bar.high)}</strong></span>` +
       `<span>L <strong>${fmtPrice(bar.low)}</strong></span>` +
       `<span>C <strong class="${dirCls}">${fmtPrice(bar.close)}</strong></span>` +
-      `<span>Vol <strong>${fmtVol(bar.volume)}</strong></span>` +
+      `<span>Vol <strong>${isCatalogPair(pair)?'N/A':fmtVol(bar.volume)}</strong></span>` +
       `<span class="${dirCls}">${dir}</span>` +
       `<span>Body <strong>${fmtPrice(bodyAbs)} (${bodyPct.toFixed(2)}%)</strong></span>`
   }
@@ -716,7 +731,12 @@ export function openChartLab(onClose?: () => void, initial?: { period?: Period; 
     replayBar.hidden = viewMode !== 'chart' || !replayActive
 
     const all = activeCandles()
-    if (!all.length) return
+    dialog.classList.toggle('cl-market-catalog-active',isCatalogPair(pair))
+    for(const [frame,b] of tfButtons) b.disabled=isCatalogPair(pair)&&!['4h','30m','1D'].includes(frame)
+    if(isCatalogPair(pair))showVolume=false
+    volBtn.setAttribute('aria-pressed',String(showVolume))
+    volBtn.disabled=isCatalogPair(pair)
+    if (!all.length) { ohlcHud.replaceChildren();patPop.hidden=true;livePriceEl.textContent='—';liveChgEl.textContent='';feedTag.textContent=series.venue;svgMount.replaceChildren(el('p','No candle data available. CoinGecko catalog assets use its supported OHLC intervals.','cl-pos-empty'));renderDrawer();return }
 
     // Update top market bar
     const latest = all.at(-1)!
@@ -801,7 +821,7 @@ export function openChartLab(onClose?: () => void, initial?: { period?: Period; 
     const pad = Math.max((hi - lo) * 0.08, hi * 0.002)
     lo -= pad
     hi += pad
-    const yPrice = (p: number) => topPad + ((hi - p) / Math.max(1e-9, hi - lo)) * priceHeight
+    const yPrice = (p: number) => topPad + ((hi - p) / Math.max(Number.MIN_VALUE, hi - lo)) * priceHeight
     const stepX = plotW / Math.max(1, slice.length)
     const xAt = (localIdx: number) => plotLeft + (localIdx + 0.5) * stepX
     const candleW = Math.max(2, Math.min(18, stepX * 0.68))
