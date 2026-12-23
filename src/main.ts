@@ -3933,9 +3933,10 @@ const apiAgents = createRemoteAgents(scene)
       const ticks = Math.max(1, Math.ceil(stride / 0.05))
       const sub = stride / ticks
       for (let i = 0; i < ticks; i++) {
+        const wasAssisted = drive.auto || drive.passenger
         const controls = paused || busyFor > 0 ? null : drive.input({ x: frame.x, y: frame.y }, ride, 16, sub)
         if (!ride?.driving) return
-        ride.step(sub, controls, rideBlockers, world.obstacles)
+        ride.step(sub, controls, rideBlockers, world.obstacles, wasAssisted || drive.auto || drive.passenger)
       }
       pos.x = ride.x; pos.z = ride.z
       vel.x = 0; vel.z = 0

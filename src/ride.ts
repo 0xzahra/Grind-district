@@ -8,6 +8,7 @@
 import * as THREE from 'three'
 import { dressDriverCar } from './driverCabin.ts'
 import { studioVehicleExit } from './studioVehicleExit.ts'
+import { manualBrake, manualSteer } from './manualCarMotion.ts'
 import { fineCar } from './finecars.ts'
 import { resolveCollision, CITY_LIMIT, type Obstacle } from './physics.ts'
 import { buildTrack, TRACK_W, RUNOFF, type Track } from './circuit.ts'
@@ -354,7 +355,7 @@ export function createRide(scene: THREE.Scene, opts: RideOpts, deps: { toast: (m
 
   const cabin = __STUDIO_TITLE__ && !isBoat ? dressDriverCar(model, opts.model === 'kart' ? 'saloon' : opts.model) : null
   let x = opts.at?.x ?? 0, z = opts.at?.z ?? 0, heading = opts.at?.heading ?? 0
-  let vx = 0, vz = 0, steer = 0, spin = 0, bob = 0, roll = 0, pitch = 0
+  let vx = 0, vz = 0, steer = 0, spin = 0, bob = 0, roll = 0, pitch = 0, reverseHeld = 0
   let driving = true
   let elapsed = 0
   const snd = engine(opts.kind, !!opts.cab)
@@ -646,10 +647,10 @@ export function createRide(scene: THREE.Scene, opts: RideOpts, deps: { toast: (m
       }
       return { x: x - Math.sin(heading) * (len / 2 + 1), z: z - Math.cos(heading) * (len / 2 + 1) }
     },
-    park() { if(cabin?.inside) hud.querySelector<HTMLButtonElement>('.rh-view')?.click(); driving = false; vx = vz = 0; steer = 0; snd.set(0, 0); hud.hidden = true; count.hidden = true; document.body.classList.remove('riding') },
+    park() { if(cabin?.inside) hud.querySelector<HTMLButtonElement>('.rh-view')?.click(); driving = false; vx = vz = 0; steer = 0; reverseHeld = 0; snd.set(0, 0); hud.hidden = true; count.hidden = true; document.body.classList.remove('riding') },
     resume() { driving = true; hud.hidden = false; document.body.classList.add('riding') },
-    step(dt: number, input: Input, obstacles: readonly Obstacle[], still: readonly Obstacle[] = obstacles): void {
-      if (turbo > 1 && !inTurbo) { inTurbo = true; for (let i = 0; i < turbo; i++) this.step(dt, input, obstacles, still); inTurbo = false; return }
+    step(dt: number, input: Input, obstacles: readonly Obstacle[], still: readonly Obstacle[] = obstacles, assisted = false): void {
+      if (turbo > 1 && !inTurbo) { inTurbo = true; for (let i = 0; i < turbo; i++) this.step(dt, input, obstacles, still, assisted); inTurbo = false; return }
       // The test driver times an empty city: it ignores traffic and people, which move.
       if (auto) obstacles = still
       elapsed += dt
@@ -675,13 +676,16 @@ export function createRide(scene: THREE.Scene, opts: RideOpts, deps: { toast: (m
       // Throttle and brakes from the stick: up goes, back brakes, held back reverses. Grass slows you.
       const top = onGrass ? spec.top * 0.55 : spec.top
       let load = 0
+      const manual = !isBoat && !auto && !assisted && !opts.cab && driving
+      if (!manual || iy >= -0.05) reverseHeld = 0
       if (iy > 0.05) {
         const want = top * Math.min(1, iy * 1.1)
         if (vf < -0.3) vf = Math.min(0, vf + 16 * dt)
         else if (vf < want) { vf = Math.min(want, vf + spec.acc * (1 - (vf / spec.top) * 0.55) * dt); load = iy }
         else vf = Math.max(want, vf - (onGrass ? 9 : 3) * dt)
       } else if (iy < -0.05) {
-        if (vf > 0.4) vf = Math.max(0, vf - (isBoat ? 6 : 15) * -iy * dt)
+        if (manual) { const b = manualBrake(vf, reverseHeld, iy, dt); vf = b.speed; reverseHeld = b.held }
+        else if (vf > 0.4) vf = Math.max(0, vf - (isBoat ? 6 : 15) * -iy * dt)
         else vf = Math.max(-(isBoat ? 2.5 : 5) * -iy, vf - (isBoat ? 1.5 : 4) * dt)
         load = vf < 0 ? 0.4 : 0
       } else {
@@ -695,7 +699,8 @@ export function createRide(scene: THREE.Scene, opts: RideOpts, deps: { toast: (m
         vl *= Math.exp(-2.2 * dt)
       } else {
         const lock = 0.72 / (1 + Math.abs(vf) / 9)
-        steer += (ix * lock - steer) * (1 - Math.exp(-7 * dt))
+        if (manual) steer = manualSteer(vf, steer, ix, wb, dt, !!race, onGrass)
+        else steer += (ix * lock - steer) * (1 - Math.exp(-7 * dt))
         heading -= (vf / wb) * Math.tan(steer) * dt
         vl *= Math.exp(-9 * dt)
       }

@@ -1,4 +1,4 @@
-// Live Spaces and the mock interview at the Conference centre, with city characters who listen, nod and react.
+// Practice Spaces and the mock interview at the Conference centre, with city characters who listen, nod and react.
 // Spaces: speakers talk in turn, the audience nods along and posts short comments, and you can raise your hand to
 // ask a question or share what you learned. Interview: an interviewer asks, listens while you answer, reacts to
 // what you actually said and follows up on it, then gives honest notes. Practice only; nothing is recorded or saved.
@@ -76,17 +76,17 @@ const RAISES: Array<{ label: string; say: string; answer: { who: number; line: s
 ]
 
 export function openSpacesRoom(): void {
-  const { body } = shell('Live Space, Learning by doing', 'Conference centre, live now')
+  const { body } = shell('Practice Space · Learning by doing', 'Conference centre · Simulated event')
   const stage = el('div', '', 'lr-stage')
   const host = portrait(HOST, 'lg')
   const speakers = SPEAKERS.map((p) => portrait(p, 'lg'))
   stage.append(host.el, ...speakers.map((s) => s.el))
-  const live = el('p', '', 'lr-live'); live.append(el('i'), el('span', `${AUDIENCE.length + 38} listening`))
+  const live = el('p', '', 'lr-practice-notice'); live.append(el('span', `${AUDIENCE.length} simulated audience characters · No live attendees`))
   const crowd = el('div', '', 'lr-crowd')
   const listeners = AUDIENCE.map((p) => portrait(p, 'sm'))
   crowd.append(...listeners.map((l) => l.el))
   const caption = el('div', '', 'lr-caption'); caption.setAttribute('aria-live', 'polite')
-  const comments = el('div', '', 'lr-comments'); comments.setAttribute('aria-label', 'Audience comments')
+  const comments = el('div', '', 'lr-comments'); comments.setAttribute('aria-label', 'Simulated audience comments')
   const actions = el('div', '', 'lr-actions')
   body.append(live, stage, caption, crowd, comments, actions)
 
@@ -119,7 +119,7 @@ export function openSpacesRoom(): void {
   }
 
   const hand = button('✋ Raise hand', 'lr-primary')
-  const leaveNote = el('p', '', 'lr-note')
+  const leaveNote = el('p', 'Pick a response to practise. No microphone, recording or real broadcast.', 'lr-note')
   hand.onclick = () => {
     if (raised) return
     raised = true
@@ -144,7 +144,7 @@ export function openSpacesRoom(): void {
           r.reactions.forEach((c, i) => window.setTimeout(() => comments.isConnected && comment(AUDIENCE[(i + 1) % AUDIENCE.length]!.name, c), 900 + i * 1200))
           listeners.forEach((l) => l.set('happy'))
           raised = false; hand.disabled = false
-          actions.replaceChildren(hand)
+          actions.replaceChildren(hand, leaveNote)
           timer = window.setTimeout(next, 7000)
         }, 2600)
       }

@@ -86,7 +86,7 @@ export function residentChat(r: ResidentInfo, hooks: { close: () => void; go: (g
     } },
     { label: 'Where should I practise?', answer: () => `If you want hands-on practice, try ${labName(lab)} in the Playground. It’s all play money, so you can try things and see what happens without any risk.`, go: lab },
     { label: 'How do I get a certificate?', answer: (p) => p.passed ? `Pass the checks for a whole section while signed in, and the verified certificate shows up in your profile. You’re ${p.passed} ${p.passed === 1 ? 'lesson' : 'lessons'} in, so you’re on your way.` : 'Pass a lesson and it goes on your CV. For a verified certificate, sign in and pass the checks for the whole section. You’ll find it in your profile afterwards.', go: { kind: 'profile', label: 'Open my profile' } },
-    { label: 'Know any events?', answer: () => 'Yes! The Conference centre runs live Spaces and there’s a mock interview room too. The interviewer really listens and follows up on what you say. Worth a try before a real interview.', go: { kind: 'conference', label: 'Open the Conference centre' } },
+    { label: 'Know any events?', answer: () => 'Yes! The Conference centre runs simulated practice Spaces and there’s a mock interview room too. The interviewer really listens and follows up on what you say. Worth a try before a real interview.', go: { kind: 'conference', label: 'Open the Conference centre' } },
     { label: 'Thanks, see you!', answer: () => pick(['Anytime! See you around the District.', 'Take care! Come say hi whenever you’re passing.', 'Good luck with your lessons. I’ll be around!'], seed + log.children.length), end: true },
   ]
 

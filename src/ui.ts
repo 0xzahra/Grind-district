@@ -2346,7 +2346,7 @@ export function mountUi(
             return row
           }),
           para('Practise with the room:', 'muted'),
-          button('Join the live Space', 'primary', () => { void import('./liveRooms.ts').then((m) => m.openSpacesRoom()) }),
+          button('Practise in a simulated Space', 'primary', () => { void import('./liveRooms.ts').then((m) => m.openSpacesRoom()) }),
           button('Practise a mock interview', 'ghost', () => { void import('./liveRooms.ts').then((m) => m.openInterviewRoom()) }),
           para('The house talk, any time:', 'muted'),
           para('The talk is short. Proof of work is a course, a bounty, a pledge. It is not a slogan and it is not a balance.'),

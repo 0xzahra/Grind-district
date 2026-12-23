@@ -82,3 +82,9 @@ The first safe port is visible only in Studio until the founder approves a later
 ## Token research port
 
 The original comparison and evidence exercises now use the current light/dark theme and local text-only guidance. Compare two equally priced fictional assets, inspect permissions and audit scope, then complete four supported-evidence decisions; no account, grade, wallet, or real balances changed. The all-market catalog is still available separately. Corrected misleading live Trade analysis labels: unknown FDV and supply remain unavailable; volume alone is not liquidity and missing contract records do not prove a native coin or safety. Tests cover formulas, unknown data, decisions, and mobile/desktop interaction. This remains Studio-only pending founder approval.
+
+## Manual driving and conference practice
+
+The older car-motion module supplied the grip bound and brake-before-reverse idea. Ported only manual car controls into the current vehicle renderer without changing the travel speed scale or collision geometry. The existing automatic route follower, cabs, watched auto-race and boats retain their previous steering and brake behaviors. Manual steering keeps the slow parking radius and bounds implied lateral acceleration; holding reverse after stopping takes 0.24 seconds. The manual motion tests cover multiple step sizes, speeds and grip conditions, and the existing route tests still exercise automatic driving.
+
+The separate scripted Conference practice Space now clearly identifies its simulated audience (four NPC listeners) rather than claiming a live event or 42 listeners; the local interview and question-choice exercise remain available. No real event registration, payment, recordings or external communications are enabled.
