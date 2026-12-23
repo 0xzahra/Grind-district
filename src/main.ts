@@ -1,4776 +1,3283 @@
-import './cityStatsDashboard.css'
-import type { DistrictExplorer } from './districtExplorer.ts'
-import { cityMentor } from './cityMentor.ts'
-import { scamInboxReady } from './scamInboxPractice.ts'
-import { buildCityGallery, type CityGallery } from './cityGallery.ts'
-import { startForYou, forYouPreview, paintForYou, observe as observeYou } from './forYou.ts'
-import { FAR } from './regionMap.ts'
-import { SHOW_AIRPORT } from './metroRoute.ts'
-import { CAFE_NAME, QUEST_CAFE } from './cafeFlag.ts'
-import { t as translate } from './i18n.ts'
-import { nextMission } from './worlds.ts'
-import { mountFeaturedLesson } from './featuredLesson.ts'
-import { step as journeyStep } from './journey.ts'
-import { createDriveUi, nearestRoad, planRoute } from './drive.ts'
-import { talkGestures, sayLine } from './gestures.ts'
-import { createGarden } from './cityGrowth.ts'
-import { RANKS, RANK_START, SKILL_ORDER, todayTasks } from './logic.ts'
-import { lessonDisplayTitle } from './lessonDisplayTitle.ts'
-import { gameWalletChip } from './privyWallet.ts'
-import { studioRealWalletCard, renderStudioBuyBalance } from './studioWalletPacks.ts'
-import { nearWalletChip } from './nearWallet.ts'
-import { openFriends } from './messages.ts'
-import * as THREE from 'three'
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { MIN_BOOM, overHead, travelBeforeWall } from './cameraBoom.ts'
-import { resumeMusicOnFirstTap } from './music.ts'
-import { speakNpc, stopNpcSpeech, stopPassingSpeech } from './speech.ts'
-import { setAmbientPlace, setAmbientEnv, ensureAmbientOnGesture } from './ambient-audio.ts'
-import { createWeather } from './weather.ts'
-import { createCarbonClimate } from './carbonClimate.ts'
-import { foliageMaterial } from './trees.ts'
-import { canGraduate, graduatedOn } from './diploma.ts'
-import { setMixerViewer, posedHuman, releaseHuman, type HumanModel, type Look } from './humans.ts'
-import { createMentorCard, tourSeen } from './mentor.ts'
-import { nextStep } from './objective.ts'
-import { FREE_WILL_PRICE, buyFreeWill, ownsFreeWill, settleAway, markSeen } from './freeWill.ts'
-import { setCityPhase } from './cityClock.ts'
-import { attachBountyNet, receiveBounty } from './bountyBoard.ts'
-import { createAvatar, type Avatar } from './avatars.ts'
-import { loadSkinPermissions } from './skins.ts'
-import { NFT_COLLECTIONS_ENABLED } from './nft.ts'
-import { createAgentCompanion, createRemoteAgents } from './agent.ts'
-import { streetHeight } from './galleryPlan.ts'
-import { MAP_LIMIT } from './minimap.ts'
-import { publishProfile, setCharacterSource } from './share.ts'
-import { startPrayerReminders } from './prayer.ts'
-import { FAITH_PLACES } from './world.ts'
-import { startMoments, initCareer, renderCareer, renderFeed, onCareer, feedRankUp, setStepSource } from './career.ts'
-import { createNotificationInbox } from './notificationInbox.ts'
-import { notificationAction } from './notificationActions.ts'
-import { cityUpdateAction, cityUpdateIndex, type CityUpdate } from './cityUpdateActions.ts'
-import { getNotes, markRead, setNoteFollow, mountNotifications, notify, onNotesChange, unreadCount } from './notify.ts'
-import { createDrone, releaseDrone, spinDrone } from './drones.ts'
-import { tagPlayer } from './player.ts'
-import { assetUrl } from './assets.ts'
-import { startFlat } from './flat.ts'
-import { startCityTour } from './cityTour.ts'
-import './cityTour.css'
-import { cityInputBlocked, createInput } from './input.ts'
-import { arrivalOverlay, showStudioFirstStep, STUDIO_ARRIVAL_MS, MOBILE_STUDIO_ARRIVAL_MS } from './studioArrival.ts'
-import { mountStudioHud } from './studioHud.ts'
-import { mountStudioPhoneMenu } from './studioPhoneMenu.ts'
-import { money, decodeShare, rankFor, seasonAt, wearsPlate, type DroneId, type Graphics, type SkillId } from './logic.ts'
-import { drawMinimap, bakeSatellite, satelliteUrl } from './minimap.ts'
-import { GUIDE } from './guide.ts'
-import { HOUSES, homeUnit } from './houses.ts'
-import { lessonRoutes } from './lessonLinks.ts'
-import { createNet } from './net.ts'
-import { encodeShare, VEHICLES } from './logic.ts'
-import type { Ride, RideOpts } from './ride.ts'
-import type { Homes, AreaId } from './homes.ts'
-import type { Metro, StationId } from './metro.ts'
-import { cleanLook, lookOf, setHomeInView, type HomeId, type HomeLook, type StyleId } from './homesShop.ts'
-import { setLivePortraitMaker, ZAHRA_CAST } from './livePortraits.ts'
-import { dmUnread, mountMessages, openInbox, openThread, openProfile, playerPic, setPortraitMaker, setPresence } from './messages.ts'
-import { createTraffic } from './traffic.ts'
-import { applyEnvironment, createPost, createProbe } from './quality.ts'
-import {createStudioPerformanceGovernor} from './studioPerformanceGovernor.ts'
-import { createWatch } from './watch.ts'
-import { createSkyline } from './skyline.ts'
-import { setShopRenderer } from './itemPics.ts'
-import { setLookRenderer } from './lookShots.ts'
-import { createStreetProps } from './props.ts'
-import { createStreetscape } from './streetscape.ts'
-import { applyPrefs } from './prefs.ts'
-import { createCrowd, label as nameLabel, SHOW_NPC_LEVELS, type CrowdInfo } from './npcs.ts'
-import { CITIZENS } from './citizens.ts'
-import { blocked, CITY_LIMIT, PLAYER_R, resolveCollision, steerAround, walkable, walkPockets, type Obstacle } from './physics.ts'
-import { autoPerformance, integratedGpu, liteOn, noteGpu, noteStruggling, setLiteNow } from './deviceTier.ts'
-import { onActivity, subscribe, setTime, getSave, balanceSplit, loadSave, rememberPlace, rememberHome, setGraphics, tickMarket, spendInGame, bonusXp, isAccountBound, slotKey } from './state.ts'
-import { mountUi, applyDriveAlpha } from './ui.ts'
-import { claimDaily, loginState } from './luxury.ts'
-import { createWorld, districtName, type Hotspot } from './world.ts'
-import { createInteriors, STREET } from './interiors.ts'
-import { createMarket } from './market.ts'
-import { createMcGrindAds } from './mcgrindAds.ts'
-import { createAmbient } from './ambient.ts'
-import { PLAZA_BENCH_LEN, STREET_BENCH_LEN, benchSlots, pickBenchSlot, createSeating, kioskSeats, plazaSeats, seatSpot, workoutSpots, type Seat } from './seating.ts'
-import { tickTvs } from './tv.ts'
-import { tickWater } from './water.ts'
-import { createPhysicalSky } from './sky.ts'
-import { startNeeds, tickNeeds, adjust as adjustNeeds, paintNeedsCard, renderNeeds, onNeeds } from './needs.ts'
-import { startCashAlert } from './sfx.ts'
-import { startReputation } from './rep.ts'
-import { renderHoldings } from './walletHoldings.ts'
-import { renderRankRoad } from './walletRanks.ts'
-import { createEstate } from './estate.ts'
-import { createBeach } from './beach.ts'
-import './style.css'
-import './glass.css'
-import { walletQuickKeys } from './walletQuick.ts'
-import './cityBalanceCompact.css'
-import { createCamRays } from './camRays.ts'
-import { sweepScene } from './batch.ts'
-import { createPortrait } from './portrait.ts'
-import { watchUpdates } from './update.ts'
-import { installLayers } from './layers.ts'
-import { formatStatsRows, isPublicStats, statsCard, statsCaption, type PublicStats } from './statsPanel.ts'
-import { startPersona, note as personaNote, notePlace, notePanel } from './persona.ts'
-import { initStaff } from './staff.ts'
-import { createPassCard } from './passCard.ts'
-import { mountFirstLessonCard } from './firstLessonCard.ts'
-watchUpdates()
+Y™Áäx-ÆÈ‹j◊ù¢Îi∫⁄+äßj[hëÈ‹¢ÈÌ◊MµÁdËµ©h∫⁄n∂XßzÕZ[\‹ù	Àãÿ⁄]T›]—\⁄õÿ\ôò‹‹…¬ö[\‹ù\H»\›öX›^‹ô\àHúõ€H	ÀãŸ\›öX›^‹ô\ãù…¬ö[\‹ù»⁄]SY[ù‹àHúõ€H	Àãÿ⁄]SY[ù‹ãù…¬ö[\‹ù»ÿÿ[R[òõﬁôXYHHúõ€H	Àã‹ÿÿ[R[òõﬁòX›XŸKù…¬ö[\‹ù»ùZ[⁄]Qÿ[\ûK\H⁄]Qÿ[\ûHHúõ€H	Àãÿ⁄]Qÿ[\ûKù…¬ö[\‹ù»›\ùõ‹ñ[›Kõ‹ñ[›Tô]öY]ÀZ[ùõ‹ñ[›KÿúŸ\ùôH\»ÿúŸ\ùôV[›HHúõ€H	ÀãŸõ‹ñ[›Kù…¬ö[\‹ù»êTàHúõ€H	Àã‹ôY⁄[€ìX\ù…¬ö[\‹ù»“’◊–RTî‘ïHúõ€H	Àã€Y]õ‘õ›]Kù…¬ö[\‹ù»–QëW”êSQKUQT’––QëHHúõ€H	ÀãÿÿYôQõYÀù…¬ö[\‹ù»\»ò[ú€]HHúõ€H	Àã⁄LNãù…¬ö[\‹ù»ô^Z\‹⁄[€àHúõ€H	Àã›€‹õÀù…¬ö[\‹ù»[›[ùôX]\ôY\‹€€àHúõ€H	ÀãŸôX]\ôY\‹€€ãù…¬ö[\‹ù»›\\»õ›\õô^T›\Húõ€H	Àã⁄õ›\õô^Kù…¬ö[\‹ù»‹ôX]Qö]ôUZKôX\ô\›õÿY[îõ›]HHúõ€H	ÀãŸö]ôKù…¬ö[\‹ù»[—Ÿ\›\ô\Àÿ^S[ôHHúõ€H	ÀãŸŸ\›\ô\Àù…¬ö[\‹ù»‹ôX]Qÿ\ô[àHúõ€H	Àãÿ⁄]Q‹õ››ù…¬ö[\‹ù»êSí‘ÀêSí◊‘’Tï““S”‘ëTãŸ^U\⁄‹»Húõ€H	Àã€Ÿ⁄XÀù…¬ö[\‹ù»\‹€€ë\‹^U]HHúõ€H	Àã€\‹€€ë\‹^U]Kù…¬ö[\‹ù»ÿ[YUÿ[]⁄\Húõ€H	Àã‹ö]ûUÿ[]ù…¬ö[\‹ù»›Y[‘ôX[ÿ[]ÿ\ôô[ô\î›Y[–ù^Pò[[òŸHHúõ€H	Àã‹›Y[’ÿ[]X⁄‹Àù…¬ö[\‹ù»ôX\ïÿ[]⁄\Húõ€H	Àã€ôX\ïÿ[]ù…¬ö[\‹ù»‹[ëúöY[ô»Húõ€H	Àã€Y\‹ÿYŸ\Àù…¬ö[\‹ù
+à\»ëQHúõ€H	›ôYI¬ö[\‹ù»Y\ôŸQŸ[€Y]öY\»Húõ€H	›ôYKŸ^[\\À⁄ú€K›][À–ùYôô\ëŸ[€Y]ûU][Àöú…¬ö[\‹ù»RSó–ì””K›ô\íXYò]ô[ôYõ‹ôUÿ[Húõ€H	Àãÿÿ[Y\òPõ€€Kù…¬ö[\‹ù»ô\›[YS]\⁄X”€ëö\ú›\Húõ€H	Àã€]\⁄XÀù…¬ö[\‹ù»‹XZ”úÀ›‹ú‘‹YX⁄›‹\‹⁄[ô‘‹YX⁄Húõ€H	Àã‹‹YX⁄ù…¬ö[\‹ù»Ÿ][XöY[ùXŸKŸ][XöY[ù[ùã[ú›\ôP[XöY[ù€ëŸ\›\ôHHúõ€H	Àãÿ[XöY[ùX]Y[Àù…¬ö[\‹ù»‹ôX]UŸX]\àHúõ€H	Àã›ŸX]\ãù…¬ö[\‹ù»‹ôX]Pÿ\òõ€ê€[X]HHúõ€H	Àãÿÿ\òõ€ê€[X]Kù…¬ö[\‹ù»õ€XYŸSX]\öX[Húõ€H	Àã›ôY\Àù…¬ö[\‹ù»ÿ[ë‹òYX]K‹òYX]Y€àHúõ€H	ÀãŸ\€XKù…¬ö[\‹ù»Ÿ]Z^\ïöY]Ÿ\ã‹ŸY[X[ãô[X\ŸR[X[ã\H[X[ì[Ÿ[\H€⁄»Húõ€H	Àã⁄[X[úÀù…¬ö[\‹ù»‹ôX]SY[ù‹êÿ\ô›\îŸY[àHúõ€H	Àã€Y[ù‹ãù…¬ö[\‹ù»ô^›\Húõ€H	Àã€ÿöôX›]ôKù…¬ö[\‹ù»îëQW’“S‘íP—Kù^QúôYU⁄[›€ú—úôYU⁄[Ÿ]P]ÿ^KX\ö‘ŸY[àHúõ€H	ÀãŸúôYU⁄[ù…¬ö[\‹ù»Ÿ]⁄]T\ŸHHúõ€H	Àãÿ⁄]P€ÿ⁄Àù…¬ö[\‹ù»]X⁄õ›[ùSô]ôXŸZ]ôPõ›[ùHHúõ€H	Àãÿõ›[ùPõÿ\ôù…¬ö[\‹ù»‹ôX]P]ò]\ã\H]ò]\àHúõ€H	Àãÿ]ò]\úÀù…¬ö[\‹ù»ÿY⁄⁄[î\õZ\‹⁄[€ú»Húõ€H	Àã‹⁄⁄[úÀù…¬ö[\‹ù»ëï–””P’S”î◊—SêPìQHúõ€H	Àã€ôùù…¬ö[\‹ù»‹ôX]PYŸ[ù€€\[ö[€ã‹ôX]Tô[[›PYŸ[ù»Húõ€H	ÀãÿYŸ[ùù…¬ö[\‹ù»›ôY]ZY⁄Húõ€H	ÀãŸÿ[\ûT[ãù…¬ö[\‹ù»PT”SRUHúõ€H	Àã€Z[ö[X\ù…¬ö[\‹ù»Xõ\⁄õŸö[KŸ]⁄\òX›\î€›\òŸHHúõ€H	Àã‹⁄\ôKù…¬ö[\‹ù»›\ùò^Y\îô[Z[ô\ú»Húõ€H	Àã‹ò^Y\ãù…¬ö[\‹ù»êRU‘P—T»Húõ€H	Àã›€‹õù…¬ö[\‹ù»›\ù[€Y[ùÀ[ö]ÿ\ôY\ãô[ô\êÿ\ôY\ãô[ô\ëôYY€êÿ\ôY\ãôYYò[ö’\Ÿ]›\€›\òŸHHúõ€H	Àãÿÿ\ôY\ãù…¬ö[\‹ù»‹ôX]Sõ›YöXÿ][€í[òõﬁHúõ€H	Àã€õ›YöXÿ][€í[òõﬁù…¬ö[\‹ù»õ›YöXÿ][€êX›[€àHúõ€H	Àã€õ›YöXÿ][€êX›[€úÀù…¬ö[\‹ù»⁄]U\]PX›[€ã⁄]U\]R[ô^\H⁄]U\]HHúõ€H	Àãÿ⁄]U\]PX›[€úÀù…¬ö[\‹ù»Ÿ]õ›\ÀX\ö‘ôXYŸ]õ›Qõ€›À[›[ùõ›YöXÿ][€úÀõ›YûK€ìõ›\–⁄[ôŸK[úôXY€›[ùHúõ€H	Àã€õ›YûKù…¬ö[\‹ù»‹ôX]Qõ€ôKô[X\ŸQõ€ôK‹[ëõ€ôHHúõ€H	ÀãŸõ€ô\Àù…¬ö[\‹ù»Y‘^Y\àHúõ€H	Àã‹^Y\ãù…¬ö[\‹ù»\‹Ÿ]\õHúõ€H	Àãÿ\‹Ÿ]Àù…¬ö[\‹ù»›\ùõ]Húõ€H	ÀãŸõ]ù…¬ö[\‹ù»›\ù⁄]U›\àHúõ€H	Àãÿ⁄]U›\ãù…¬ö[\‹ù	Àãÿ⁄]U›\ãò‹‹…¬ö[\‹ù»⁄]R[ú]õÿ⁄ŸY‹ôX]R[ú]Húõ€H	Àã⁄[ú]ù…¬ö[\‹ù»\úö]ò[›ô\õ^K⁄›‘›Y[—ö\ú››\’QS◊–TîíUêS”TÀS–íSW‘’QS◊–TîíUêS”T»Húõ€H	Àã‹›Y[–\úö]ò[ù…¬ö[\‹ù»[›[ù›Y[“YHúõ€H	Àã‹›Y[“Yù…¬ö[\‹ù»[›[ù›Y[‘€ôSY[ùHHúõ€H	Àã‹›Y[‘€ôSY[ùKù…¬ö[\‹ù»[€ô^KX€ŸT⁄\ôKò[ö—õ‹ãŸX\€€ê]ŸX\ú‘]K\Hõ€ôRY\H‹ò\X‹À\H⁄⁄[YHúõ€H	Àã€Ÿ⁄XÀù…¬ö[\‹ù»ò]”Z[ö[X\òZŸTÿ][]Kÿ][]U\õHúõ€H	Àã€Z[ö[X\ù…¬ö[\‹ù»’RQHHúõ€H	ÀãŸ›ZYKù…¬ö[\‹ù»’T—TÀ€YU[ö]Húõ€H	Àã⁄›\Ÿ\Àù…¬ö[\‹ù»\‹€€îõ›]\»Húõ€H	Àã€\‹€€ì[ö‹Àù…¬ö[\‹ù»‹ôX]Sô]Húõ€H	Àã€ô]ù…¬ö[\‹ù»[ò€ŸT⁄\ôKëRP”T»Húõ€H	Àã€Ÿ⁄XÀù…¬ö[\‹ù\H»öYKöYS‹»Húõ€H	Àã‹öYKù…¬ö[\‹ù\H»€Y\À\ôXRYHúõ€H	Àã⁄€Y\Àù…¬ö[\‹ù\H»Y]õÀ›][€íYHúõ€H	Àã€Y]õÀù…¬ö[\‹ù»€X[ì€⁄À€⁄”ŸãŸ]€YR[ïöY]À\H€YRY\H€YS€⁄À\H›[RYHúõ€H	Àã⁄€Y\‘⁄‹ù…¬ö[\‹ù»Ÿ]]ôT‹ùòZ]XZŸ\ãêRêW––T’Húõ€H	Àã€]ôT‹ùòZ]Àù…¬ö[\‹ù»U[úôXY[›[ùY\‹ÿYŸ\À‹[í[òõﬁ‹[ïôXY‹[îõŸö[K^Y\îXÀŸ]‹ùòZ]XZŸ\ãŸ]ô\Ÿ[òŸHHúõ€H	Àã€Y\‹ÿYŸ\Àù…¬ö[\‹ù»‹ôX]UòYôöX»Húõ€H	Àã›òYôöXÀù…¬ö[\‹ù»\Q[ùö\õ€õY[ù‹ôX]T‹›‹ôX]TõÿôHHúõ€H	Àã‹]X[]Kù…¬ö[\‹ùÿ‹ôX]T›Y[‘\ôõ‹õX[òŸQ€›ô\õõ‹üHúõ€H	Àã‹›Y[‘\ôõ‹õX[òŸQ€›ô\õõ‹ãù…¬ö[\‹ù»‹ôX]Uÿ]⁄Húõ€H	Àã›ÿ]⁄ù…¬ö[\‹ù»‹ôX]T⁄ﬁ[[ôHHúõ€H	Àã‹⁄ﬁ[[ôKù…¬ö[\‹ù»Ÿ]⁄‹ô[ô\ô\àHúõ€H	Àã⁄][TX‹Àù…¬ö[\‹ù»Ÿ]€⁄‘ô[ô\ô\àHúõ€H	Àã€€⁄‘⁄›Àù…¬ö[\‹ù»‹ôX]T›ôY]õ‹»Húõ€H	Àã‹õ‹Àù…¬ö[\‹ù»‹ôX]T›ôY]ÿÿ\HHúõ€H	Àã‹›ôY]ÿÿ\Kù…¬ö[\‹ù»\TôYú»Húõ€H	Àã‹ôYúÀù…¬ö[\‹ù»‹ôX]P‹õ›ŸXô[\»ò[YSXô[“’◊”î◊”UëSÀ\H‹õ›Ÿ[ôõ»Húõ€H	Àã€ú‹Àù…¬ö[\‹ù»“UVëSî»Húõ€H	Àãÿ⁄]^ô[úÀù…¬ö[\‹ù»õÿ⁄ŸY“UW”SRUVQTó‘ãô\€€ôP€€\⁄[€ã›Y\ê\õ›[ôÿ[ÿXõKÿ[‘ÿ⁄Ÿ]À\Hÿú›X€HHúõ€H	Àã‹\⁄X‹Àù…¬ö[\‹ù»]]‘\ôõ‹õX[òŸK[ùY‹ò]Y‹K]S€ãõ›Q‹Kõ›T›ùYŸ€[ôÀŸ]]Sõ›»Húõ€H	ÀãŸ]öXŸUY\ãù…¬ö[\‹ù»€êX›]ö]K›Xúÿ‹öXôKŸ][YKŸ]ÿ]ôKò[[òŸT‹]ÿYÿ]ôKô[Y[Xô\îXŸKô[Y[Xô\í€YKŸ]‹ò\X‹ÀX⁄”X\öŸ]‹[ô[ëÿ[YKõ€ù\÷\–Xÿ€›[ùõ›[ô€›Ÿ^HHúõ€H	Àã‹›]Kù…¬ö[\‹ù»[›[ùZK\Qö]ôP[HHúõ€H	Àã›ZKù…¬ö[\‹ù»€Z[QZ[KŸ⁄[î›]HHúõ€H	Àã€^\ûKù…¬ö[\‹ù»‹ôX]U€‹õ\›öX›ò[YK\H›‹›Húõ€H	Àã›€‹õù…¬ö[\‹ù»‹ôX]R[ù\ö[‹úÀ’ëQUHúõ€H	Àã⁄[ù\ö[‹úÀù…¬ö[\‹ù»‹ôX]SX\öŸ]Húõ€H	Àã€X\öŸ]ù…¬ö[\‹ù»‹ôX]SX—‹ö[ôY»Húõ€H	Àã€XŸ‹ö[ôYÀù…¬ö[\‹ù»‹ôX]P[XöY[ùHúõ€H	Àãÿ[XöY[ùù…¬ö[\‹ù»VêW–ëSê“”Sã’ëQU–ëSê“”Sãô[ò⁄€›ÀX⁄–ô[ò⁄€›‹ôX]TŸX][ôÀ⁄[‹⁄‘ŸX]À^òTŸX]ÀŸX]‹›€‹ö€›]‹›À\HŸX]Húõ€H	Àã‹ŸX][ôÀù…¬ö[\‹ù»X⁄’ú»Húõ€H	Àã›ãù…¬ö[\‹ù»X⁄’ÿ]\àHúõ€H	Àã›ÿ]\ãù…¬ö[\‹ù»‹ôX]T\⁄Xÿ[⁄ﬁHHúõ€H	Àã‹⁄ﬁKù…¬ö[\‹ù»›\ùôYYÀX⁄”ôYYÀYù\›\»Yù\›ôYYÀZ[ùôYY–ÿ\ôô[ô\ìôYYÀ€ìôYY»Húõ€H	Àã€ôYYÀù…¬ö[\‹ù»›\ùÿ\⁄[\ùHúõ€H	Àã‹Ÿûù…¬ö[\‹ù»›\ùô\]][€àHúõ€H	Àã‹ô\ù…¬ö[\‹ù»ô[ô\í€[ô‹»Húõ€H	Àã›ÿ[]€[ô‹Àù…¬ö[\‹ù»ô[ô\îò[ö‘õÿYHúõ€H	Àã›ÿ[]ò[ö‹Àù…¬ö[\‹ù»‹ôX]Q\›]HHúõ€H	ÀãŸ\›]Kù…¬ö[\‹ù»‹ôX]PôXX⁄Húõ€H	ÀãÿôXX⁄ù…¬ö[\‹ù	Àã‹›[Kò‹‹…¬ö[\‹ù	ÀãŸ€\‹Àò‹‹…¬ö[\‹ù»ÿ[]]ZX⁄“Ÿ^\»Húõ€H	Àã›ÿ[]]ZX⁄Àù…¬ö[\‹ù	Àãÿ⁄]Pò[[òŸP€€\X›ò‹‹…¬ö[\‹ù»‹ôX]Pÿ[Tò^\»Húõ€H	Àãÿÿ[Tò^\Àù…¬ö[\‹ù»›ŸY\ÿŸ[ôHHúõ€H	Àãÿò]⁄ù…¬ö[\‹ù»‹ôX]T‹ùòZ]Húõ€H	Àã‹‹ùòZ]ù…¬ö[\‹ù»ÿ]⁄\]\»Húõ€H	Àã›\]Kù…¬ö[\‹ù»[ú›[^Y\ú»Húõ€H	Àã€^Y\úÀù…¬ö[\‹ù»õ‹õX]›]‘õ›‹À\‘XõX‘›]À›]–ÿ\ô›]–ÿ\[€ã\HXõX‘›]»Húõ€H	Àã‹›]‘[ô[ù…¬ö[\‹ù»›\ù\ú€€òKõ›H\»\ú€€òSõ›Kõ›TXŸKõ›T[ô[Húõ€H	Àã‹\ú€€òKù…¬ö[\‹ù»[ö]›YôàHúõ€H	Àã‹›Yôãù…¬ö[\‹ù»‹ôX]T\‹–ÿ\ôHúõ€H	Àã‹\‹–ÿ\ôù…¬ö[\‹ù»[›[ùö\ú›\‹€€êÿ\ôHúõ€H	ÀãŸö\ú›\‹€€êÿ\ôù…¬ùÿ]⁄\]\ 
+BÇãÀ»ò\›\à»Ÿ]\õ›[ô
+›€ô\àô\]Y\›õ›äNàÿ[»ãç»OàÀåù[àKçHOàÀåàK‹Ààõ››^H[ú⁄YHBãÀ»ò[ôŸHHÿ[À‹ù[à€\»ÿ[àX]⁄⁄]›]ôY]€Y[ô»
+ÿ[»€\\»åÀåK‹Àù[à€\\»çÀå»K‹ KÇò€€ú›–S»HÀåò€€ú›ïSàHÀåÇãÀ»\H‹õ›[ô[ô[›H€»\ôH]HY⁄õŸ»
+ãçK‹ NàH›õ€]KççHK‹»ôXY\»€›»€àÿ‹ôY[ãÇãÀ»Hõﬁ\›X⁄»[ôŸ^\»›[ÿ[ÀõŸ»[ôù[àûH›»ò\à^H\ôH\⁄YÇò€€ú›T’–S»HãåBÇõ]€ò\ô^Hò[ŸBõ]‹\⁄[öŒàõ€Z\ŸO\[Ÿà[\‹ù
+	Àã›‹\ù… Oàù[Hù[ò€€ú›‹\[Ÿ[HH
 
-// Faster to get around (owner request, 8 Nov): walk 2.7 -> 3.0, run 5.5 -> 7.2 m/s. Both stay inside the
-// range the walk/run clips can match without feet sliding (walk clip up to ~3.0 m/s, run clip up to ~7.3 m/s).
-const WALK = 3.0
-const RUN = 7.2
-// Tap the ground and you go there at a light jog (2.4 m/s): a stroll at 1.65 m/s read as slow on screen.
-// The joystick and keys still walk, jog and run by how far they are pushed.
-const TAP_WALK = 2.1
+HOà
+‹\⁄[ö»œœH[\‹ù
+	Àã›‹\ù… Kòÿ]⁄
 
-let snapNext = false
-let topupChunk: Promise<typeof import('./topup.ts')> | null = null
-const topupModule = () => (topupChunk ??= import('./topup.ts').catch((e: unknown) => { topupChunk = null; throw e }))
-// Top-up chunk loads only when the balance / top-up UI opens (keeps opening card off the critical path).
+Nà[ö€õ›€äHOà»‹\⁄[ö»Hù[»õ›»HJJBãÀ»‹]\⁄[ö»ÿY»€õH⁄[àHò[[òŸH»‹]\RH‹[ú»
+ŸY\»‹[ö[ô»ÿ\ôŸôàH‹ö]Xÿ[]
+KÇÇôù[ò›[€à]\›^[ô»[[Y[ùäŸ[X›‹éà›ö[ô Nà¬à€€ú›õŸHHÿ›[Y[ùú]Y\ûTŸ[X›‹èäŸ[X›‹äBàYà
+[õŸJHõ›»ô]»\úõ‹äZ\‹⁄[ô»	‹Ÿ[X›‹üX
+Bàô]\õàõŸBüBÇã äà[ô‹»Hÿ[Y\òHõ€€HY€õ‹ô\Œà[‹H
+^Hÿ[»ûJH[ôXYàÿ\ô»
+ŸYK]õ›Y⁄õ€XYŸJKà
+ã¬ôù[ò›[€à\‹Ÿ\–ÿ[Y\òJÿöéàëQKìÿöôX›—
+Nàõ€€X[à¬à€€ú›X]H
+ÿöà\»ëQKìY\⁄
+KõX]\öX[\»ëQKìX]\öX[ëQKìX]\öX[◊H[ôYö[ôYàYà
+X]	âàP\úò^Kö\–\úò^JX]
+H	âàX]ù\Ÿ\ë]OÀôõ€XYŸJHô]\õàùYBàõ‹à
+]ŒàëQKìÿöôX›—ù[Hÿöé»Œ»»HÀú\ô[ù
+HYà
+Àù\Ÿ\ë]Kòÿ[T\‹ Hô]\õàùYBàô]\õàò[ŸBüBÇôù[ò›[€à\’[ô\äõ€›àëQKìÿöôX›—ÿöéàëQKìÿöôX›—
+Nàõ€€X[à¬à]›\úô[ùàëQKìÿöôX›—ù[HÿöÇà⁄[H
+›\úô[ù
+H¬àYà
+›\úô[ùOOHõ€›
+Hô]\õàùYBà›\úô[ùH›\úô[ùú\ô[ùàBàô]\õàò[ŸBüBÇôù[ò›[€à⁄][Y[›]ä€‹öŒàõ€Z\ŸOã\Œàù[Xô\ãò[òX⁄Œà
 
-function must<T extends Element>(selector: string): T {
-  const node = document.querySelector<T>(selector)
-  if (!node) throw new Error(`Missing ${selector}`)
-  return node
-}
-
-/** Things the camera boom ignores: people (they walk by) and leaf cards (see-through foliage). */
-function passesCamera(obj: THREE.Object3D): boolean {
-  const mat = (obj as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined
-  if (mat && !Array.isArray(mat) && mat.userData?.foliage) return true
-  for (let o: THREE.Object3D | null = obj; o; o = o.parent) if (o.userData.camPass) return true
-  return false
-}
-
-function isUnder(root: THREE.Object3D, obj: THREE.Object3D): boolean {
-  let current: THREE.Object3D | null = obj
-  while (current) {
-    if (current === root) return true
-    current = current.parent
-  }
-  return false
-}
-
-function withTimeout<T>(work: Promise<T>, ms: number, fallback: () => T, what: string): Promise<T> {
-  return new Promise((resolve) => {
-    const timer = window.setTimeout(() => {
-      console.warn(`[grind] ${what} timed out after ${ms} ms; continuing without it.`)
-      resolve(fallback())
-    }, ms)
-    work.then((value) => { clearTimeout(timer); resolve(value) }, (error) => {
-      clearTimeout(timer)
-      console.error(`[grind] ${what} failed; continuing without it.`, error)
-      resolve(fallback())
-    })
-  })
-}
-
-function blankTexture(): THREE.Texture {
-  const t = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1)
-  t.needsUpdate = true
-  return t
-}
-
-async function loadTexture(url: string): Promise<THREE.Texture> {
-  const resolved = url === '/brand/shrimp.png'
-    ? await assetUrl(url, '/brand/shrimp.b64', 'image/png', 0x89)
-    : url
-  const loader = new THREE.TextureLoader()
-  return new Promise((resolve, reject) => {
-    loader.load(resolved, (texture) => {
-      texture.colorSpace = THREE.SRGBColorSpace
-      resolve(texture)
-    }, undefined, () => reject(new Error('Could not load the district mark.')))
-  })
-}
-
-function createRenderer(canvas: HTMLCanvasElement): THREE.WebGLRenderer | null {
-  // Real game canvas only ‚Äî never allocate+lose a probe context (that burned Mac GL).
-  const studioMobile=__STUDIO_TITLE__&&window.matchMedia('(pointer: coarse)').matches
-  const studioMobileLow=studioMobile&&getSave().graphics==='low'
-  const tries: WebGLContextAttributes[] = [
-    // Studio phones use the existing FXAA compositor on Medium/High instead of redundant
-    // default-framebuffer multisampling. Low uses the lightweight direct-render path.
-    ...(studioMobile?[{antialias:false,powerPreference:studioMobileLow?'low-power':'high-performance',failIfMajorPerformanceCaveat:false,alpha:false} as WebGLContextAttributes]:[]),
-    // Lite (low-end phones, deviceTier.ts): no MSAA, the single biggest per-pixel saving after resolution.
-    ...(liteOn() ? [{ antialias: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: false, alpha: false } as WebGLContextAttributes] : []),
-    { antialias: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: false, alpha: false },
-    { antialias: false, powerPreference: 'low-power', failIfMajorPerformanceCaveat: false, alpha: false },
-    { antialias: false, failIfMajorPerformanceCaveat: false, alpha: false },
-    { antialias: false, alpha: true },
-  ]
-  for (const attributes of tries) {
-    try {
-      const renderer = new THREE.WebGLRenderer({ canvas, ...attributes })
-      // Shader error checks make the browser finish every shader compile on the spot (seconds on a phone at
-      // start-up). They only matter while developing, so the live game skips them.
-      renderer.debug.checkShaderErrors = import.meta.env.DEV
-      const gl = renderer.getContext() as WebGLRenderingContext | null
-      if (!gl || gl.isContextLost?.()) { renderer.dispose(); continue }
-      if (location.search.includes('stats')) (window as unknown as { __gdInfo: unknown }).__gdInfo = renderer.info
-      return renderer
-    } catch { continue }
-  }
-  return null
-}
-
-let abandoned = false
-
-export async function startCity(onReveal: () => void, onFail: (error: unknown) => void = () => {}) {
-  performance.mark('gd:start-fn')
-  const canvas = must<HTMLCanvasElement>('#view')
-  const boot = must<HTMLDivElement>('#boot')
-  must<HTMLParagraphElement>('#boot-text')
-  const hint = must<HTMLParagraphElement>('#hint')
-  const caption = must<HTMLElement>('#caption')
-  const captionTitle = must<HTMLHeadingElement>('#cap-title')
-  const captionBody = must<HTMLParagraphElement>('#cap-body')
-  const stick = must<HTMLDivElement>('#stick')
-  const nub = must<HTMLDivElement>('#nub')
-  const act = must<HTMLButtonElement>('#act')
-  const map = must<HTMLCanvasElement>('#map')
-  const sheet = must<HTMLElement>('#sheet')
-  const toast = must<HTMLElement>('#toast')
-
-  const prefer: Graphics = __STUDIO_TITLE__ ? 'high' : window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 900 ? 'low' : 'medium'
-  loadSave(prefer)
-
-  const touchQuery = window.matchMedia('(pointer: coarse)')
-  const setTouch = () => {
-    document.body.classList.toggle('touch', touchQuery.matches)
-    stick.setAttribute('aria-hidden', 'false')
-  }
-  setTouch()
-  touchQuery.addEventListener('change', setTouch)
-  window.addEventListener('touchstart', () => {
-    document.body.classList.add('touch')
-    stick.setAttribute('aria-hidden', 'false')
-  }, { passive: true })
-
-  const hintCopy = () => (
-    document.body.classList.contains('touch')
-      ? 'Stick to walk. Drag the right side to look. The mint button enters.'
-      : 'WASD to walk. Shift runs. Drag to look, or press C for mouse look. E enters.'
-  )
-  hint.textContent = hintCopy()
-
-  // Don't block city boot on display fonts ‚Äî system stack already paints HUD; optional faces hydrate later.
-  void Promise.all([
-    document.fonts.load('800 48px "Inter Variable"').catch(() => undefined),
-    document.fonts.load('600 32px "Inter Variable"').catch(() => undefined),
-  ])
-
-  { const q = new URLSearchParams(location.search); const r = q.get('ref'); if (q.get('src') === 'invite' && r && /^[a-z0-9_]{3,20}$/.test(r)) localStorage.setItem('gd.invitedBy', r) }
-  // Count the opened invite link for the friend who shared it, and give an invited player their welcome gift.
-  void import('./referrals.ts').then((m) => { m.recordInviteOpen(); window.addEventListener('gd:revealed', () => window.setTimeout(() => void m.checkInviteGift((t) => ui.toast(t)), 5000), { once: true }) })
-  performance.mark('gd:city-start')
-  const cityRequest = new URLSearchParams(location.search)
-  const guidedCity = cityRequest.get('tour') === 'zahra'
-  const linkedLesson = cityRequest.get('lesson')
-  const practiceParam=cityRequest.get('practice')
-  const linkedPractice=practiceParam&&Object.hasOwn(lessonRoutes,practiceParam)?practiceParam:null
-  // Title screen "Try the first lesson": open the starter lesson (or the player's next one) once the city shows.
-  let tryFirstLesson = false
-  try { tryFirstLesson = sessionStorage.getItem('gd.tryFirstLesson') === '1' } catch { /* private mode */ }
-  let guide: ReturnType<typeof startCityTour> | undefined
-  performance.mark('gd:context-request')
-  const renderer = createRenderer(canvas)
-  performance.mark('gd:context-created')
-  if (!renderer) {
-    if (guidedCity) throw new Error('WebGL 2 is unavailable for the city tour')
-    await startFlat(onReveal)
-    mountFirstLessonCard()
-    return
-  }
-  renderer.outputColorSpace = THREE.SRGBColorSpace
-  // A known low-end phone GPU switches this visit to Lite (and the next one starts without MSAA).
-  if (noteGpu(renderer.getContext())) setLiteNow(true)
-  performance.mark('gd:gpu-checked')
-  // Neutral tone mapping keeps colours true and crisp (AgX washed them to pastels and read as too bright).
-  try { renderer.toneMapping = THREE.NeutralToneMapping } catch { renderer.toneMapping = THREE.ACESFilmicToneMapping }
-  renderer.shadowMap.enabled = true
-  renderer.shadowMap.type = THREE.PCFShadowMap
-
-  const scene = new THREE.Scene()
-  const camera = new THREE.PerspectiveCamera(52, 1, 0.1, 260)
-  performance.mark('gd:mark-request')
-  // The Studio world no longer uses this legacy texture (world.ts keeps the argument for compatibility).
-  // Do not block its first frame on an unused fetch; the HUD, signs and screenshot logo still load normally.
-  const mark = __STUDIO_TITLE__ ? blankTexture() : await withTimeout(loadTexture('/brand/shrimp.png'), 5000, blankTexture, 'District mark')
-  performance.mark('gd:mark-ready')
-  const image = mark.image as { width?: number; height?: number }
-  const aspect = image.width && image.height ? image.height / image.width : 0.86
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  performance.mark('gd:renderer')
-  const world = createWorld({
-    scene,
-    anisotropy: Math.min(16, renderer.capabilities.getMaxAnisotropy()),
-    mark,
-    aspect,
-    reduceMotion,
-    playable: true,
-    homeUnit: __STUDIO_TITLE__&&getSave().signedUp?homeUnit(getSave().username)??undefined:undefined,
-    rankLabel: rankFor(getSave().xp).label,
-    getSeries: () => ({ unit: getSave().unitHist, meme: getSave().memeHist }),
-  })
-  let travelHook: (title: string, enter?: boolean) => void = () => {}
-  performance.mark('gd:world')
-  const crowd = createCrowd(scene, (x, z) => districtName(x, z))
-  const greetBtn = document.createElement('button')
-  greetBtn.type = 'button'; greetBtn.id = 'greet'; greetBtn.className = 'glass-fab greet-fab'; greetBtn.textContent = 'Greet'; greetBtn.hidden = true
-  document.body.append(greetBtn)
-  greetBtn.addEventListener('click', () => {
-    personaNote('greet')
-    // Greetings are player-to-player flavour. With no real reply yet, keep lines neutral ‚Äî
-    // never event/announcement copy tied to the moment you tap Greet.
-    const tips = [
-      'Hi!',
-      'Hello.',
-      'Hey ‚Äî welcome.',
-      'Good to see you.',
-      'Welcome to the district.',
-      'Glad you stopped by.',
-      'How is the grind?',
-    ]
-    const line = tips[Math.floor(Date.now() / 8000) % tips.length]!
-    // The resident you greeted answers, in their own voice: a man's voice for a man, a woman's for a woman.
-    const who = crowd.nearestPerson(avatar.object.position.x, avatar.object.position.z, 3)
-    // One toast: the reply and the Social gain together (a second toast used to cover the reply at once).
-    const gain = adjustNeeds({ social: 10 }, 'quiet')
-    const said = who ? `${who.name}: ${line}` : line
-    greetToast(gain ? `${said} ¬∑ ${gain}` : said)
-    const spoken=speakNpc(line, who ? { npc: `resident-${who.seed}`, gender: who.gender, seed: who.seed }
-      : { npc: 'greet', gender: getSave().body === 'zuri' ? 'f' : 'm', seed: 1 })
-    // You say hello (your mouth moves), then they answer face to face.
-    avatar.object.userData.talkUntil = performance.now() + 900
-    who?.say(line,spoken)
-    greetShown = 0; greetCool = 20; greetBtn.hidden = true
-  })
-  let greetToast: (m: string) => void = () => {}
-  let greetShown = 0
-  let greetAway = 99
-  let greetCool = 0
-  let serverSpoke = -99
-  const SERVER_LINES = ['Welcome to Grind Ring. Coffee, juice or tea?', 'Morning! The mint tea is fresh.', 'Good to see you. What can I get you?', 'Cold brew is on special today.']
-  let npcCard: HTMLElement | null = null
-  // Passing cards (passCard.ts): who the person beside you is, as you walk past.
-  const passCard = createPassCard()
-  let passT = 0
-  const agentBot = createAgentCompanion(scene)
-const apiAgents = createRemoteAgents(scene)
-  performance.mark('gd:crowd-agents')
-  const physSky = createPhysicalSky(scene, __STUDIO_TITLE__)
-  for (const h of world.hotspots) {
-    if (h.id === 'booth-learn') h.use = () => ui.open('learn')
-    // Where the church and the masjid stood (removed 3 Dec): the Chain Atlas and the Builders Hub.
-    if (h.id === 'chains') h.use = () => void import('./chains.ts').then((m) => m.openChainAtlas())
-    if (h.id === 'builders') h.use = () => void import('./buildersHub.ts').then((m) => m.openBuildersHub())
-  }
-  createEstate(scene, { graphics: getSave().graphics, obstacles: world.obstacles, hotspots: world.hotspots, toast: (m) => ui.toast(m) })
-  // The Graduation Garden at Campus grows a banner at each city-wide milestone of courses passed (see cityGrowth.ts).
-  const garden = createGarden(scene, { graphics: getSave().graphics, obstacles: world.obstacles, hotspots: world.hotspots, toast: (m) => ui.toast(m) })
-  const beach = createBeach(scene, getSave().graphics)
-  const ambient = createAmbient(scene, world.obstacles, window.matchMedia('(pointer: coarse)').matches)
-  const watch = createWatch(scene, getSave().graphics === 'low' ? 1 : 3)
-  let nightLevel = 0
-  const earDir = new THREE.Vector3()
-  const skyline = createSkyline(scene, getSave().graphics)
-  // Residents walk fixed waypoint lines with no runtime obstacle avoidance (citizens.ts), so keep
-  // instanced street furniture off those lines at generation time instead (e.g. the bench-clipping report near Influencer row).
-  const citizenWalkLines = CITIZENS.flatMap((c) => c.points.length < 2 ? [] : c.points.map((p, i) => {
-    const next = c.points[(i + 1) % c.points.length]!
-    return { x1: p.x, z1: p.z, x2: next.x, z2: next.z }
-  }))
-  createStreetProps(scene, { lamps: world.lampSpots, trees: world.treeSpots, obstacles: world.obstacles, graphics: getSave().graphics, walkLines: citizenWalkLines })
-  createStreetscape(scene, { obstacles: world.obstacles, graphics: getSave().graphics })
-  // McGrind's ads, in a few places only: one billboard, a board by its door and its two side walls (two draw calls).
-  const flyerSpots = createMcGrindAds(scene, { obstacles: world.obstacles, graphics: getSave().graphics })
-  performance.mark('gd:estate-beach-skyline-street')
-  const traffic = createTraffic(scene, world.lanes, getSave().graphics)
-  const weather = createWeather(scene, world.groundMat, matchMedia('(pointer: coarse)').matches ? 'low' : getSave().graphics)
-  const carbonClimate = __STUDIO_TITLE__ ? createCarbonClimate(scene, foliageMaterial(), world.groundMat, weather, matchMedia('(pointer: coarse)').matches) : undefined
-  let bob = 0
-  let hemiBase = 1
-  // ~10 real minutes per in-game day. GN time in Settings picks where the clock starts.
-  const DAY_SECONDS = 600
-  const phaseFor = (time: string) => (time === 'day' ? 0.42 : time === 'dusk' ? 0.74 : 0.02)
-  const forced = new URLSearchParams(location.search).get('time')
-  if (forced === 'day' || forced === 'dusk' || forced === 'night') setTime(forced)
-  // A player who never picked a time starts in GM day and stays there. (New saves used to start at GN night with
-  // a running clock, so phones opened onto a dark city.) GN night, Dusk and Auto in Settings still work as before.
-  try { if (localStorage.getItem('gd.clock') === null) { localStorage.setItem('gd.clock', 'hold'); if (!forced) setTime('day') } } catch { /* private mode: the saved time stands */ }
-  let dayPhase = phaseFor(getSave().timeOfDay)
-  setCityPhase(dayPhase)
-  // Phones: extra sky/ground fill so figures never go silhouette-black on dim mobile screens.
-  const phoneFill = new THREE.HemisphereLight(0xdfe6ee, 0x6b5a48, 0)
-  phoneFill.visible = matchMedia('(pointer: coarse)').matches
-  scene.add(phoneFill)
-  const warmAmbient = new THREE.AmbientLight(0xffe2c0, 0.11) // warmer fill, toned down (Zahra: too bright)
-  scene.add(warmAmbient)
-  let lightAcc = 1
-  // First task (GDD onboarding): until a course is passed, a floating gold marker hangs over the Campus door
-  // and a prompt points there; walking up to the door opens the courses.
-  const firstMarker = new THREE.Group()
-  // A flat gold arrow painted on the ground a few metres out from the marker, on the player's side, pointing at it
-  // (6 Dec: "add a direction mark on the ground"). Placed each frame in update; leaves with the marker.
-  const groundArrow = (() => {
-    const sh = new THREE.Shape(); sh.moveTo(0, 0.75); sh.lineTo(0.55, 0.1); sh.lineTo(0.2, 0.1); sh.lineTo(0.2, -0.65); sh.lineTo(-0.2, -0.65); sh.lineTo(-0.2, 0.1); sh.lineTo(-0.55, 0.1); sh.closePath()
-    const m = new THREE.Mesh(new THREE.ShapeGeometry(sh).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xf2c879, transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide }))
-    m.position.y = 0.035; m.renderOrder = 1; m.userData.ghost = true; m.visible = false
-    return m
-  })()
-  {
-    // toneMapped left on (unlike other ghost/HUD markers) so this doesn't bloom into a hazy halo on Medium/High
-    // while everything else in the scene is exposure- and AgX-graded: reported as "that ring is weird" on High.
-    // Waypoint gem over the Campus door (not a spinning funnel): a slim gold diamond and a soft ring on the paving.
-    const gold = new THREE.MeshStandardMaterial({ color: 0xf0cb80, emissive: 0xb08028, emissiveIntensity: 0.9, metalness: 0.7, roughness: 0.25 })
-    // Bigger and higher than before (3 Dec: "I can't see the gold marker"): it clears the plaza trees.
-    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.6, 0).scale(1, 1.8, 1), gold); gem.position.y = 1.15
-    const halo = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.15, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xf2c879, transparent: true, opacity: 0.5, depthWrite: false }))
-    halo.position.y = 0.03
-    // A soft gold beam of light rises from the Campus door, so the way is seen from anywhere in the plaza, over
-    // rooftops and trees. One mesh, no texture: the fade to the sky is in its vertex colours.
-    // A wide gold glow with a bright core, in one shape (one draw call); strong enough to read against sunlit walls.
-    const H = 34
-    const shade = (g: THREE.BufferGeometry, rgb: [number, number, number], a0: number, k: number) => {
-      const ys = g.getAttribute('position'), cols = new Float32Array(ys.count * 4)
-      for (let i = 0; i < ys.count; i++) cols.set([...rgb, a0 * Math.pow(1 - ys.getY(i) / H, k)], i * 4)
-      return g.setAttribute('color', new THREE.BufferAttribute(cols, 4))
-    }
-    const beamGeo = mergeGeometries([
-      shade(new THREE.CylinderGeometry(0.7, 1.1, H, 18, 6, true).translate(0, H / 2, 0), [1, 0.78, 0.3], 0.72, 1.25),
-      shade(new THREE.CylinderGeometry(0.22, 0.34, H, 12, 6, true).translate(0, H / 2, 0), [1, 0.95, 0.72], 0.95, 1.05),
-    ])!
-    const beam = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false }))
-    beam.position.y = 0; beam.renderOrder = 2; beam.userData.ghost = true
-    if (__STUDIO_TITLE__) beam.material.opacity = .28 // remain a waypoint without washing out the central Campus plaque
-    firstMarker.add(gem, halo, beam); firstMarker.position.set(0, 0, -40.4) // on the ground (6 Dec: it hung 6 m up and players could not see it)
-    // The beam says what it is (owner, 3 Dec: "what is that glow line?"): a sign over the gem. It leaves with the
-    // marker once the first lesson is passed.
-    const sign = nameLabel('First lesson', 'Campus'); sign.position.y = 3.3; sign.renderOrder = 3; sign.userData.ghost = true
-    // Readable across the plaza: it keeps about the same size on screen near and far (a name plate shrinks away).
-    { const at = new THREE.Vector3(); sign.onBeforeRender = (_r, _s, cam) => { sign.getWorldPosition(at); const k = THREE.MathUtils.clamp(at.distanceTo(cam.position) * 0.05, 0.7, 3.2); sign.scale.set(k * 2.67, k, 1); sign.updateMatrixWorld() } }
-    firstMarker.add(sign)
-  }
-  // Zahra, the Campus mentor, stands beside the marker: walking up to her starts the first lesson in the street.
-  const ada = posedHuman(ZAHRA_CAST.m, { pose: 'stand', height: ZAHRA_CAST.h, extras: ZAHRA_CAST.extras })
-  ada.position.set(1.9, 0, -40.9)
-  const ZAHRA_REST = -0.35
-  ada.rotation.y = ZAHRA_REST
-  {
-    const tag = nameLabel('Zahra', 'NPC, Campus mentor')
-    tag.position.y = 2.25
-    ada.add(tag)
-  }
-  ada.userData.ghost = true
-  scene.add(ada)
-  // She is solid: players stop in front of her instead of walking into her (her waving hand went through heads).
-  world.obstacles.push({ kind: 'circle', x: ada.position.x, z: ada.position.z, r: 0.4 })
-  // Zahra's body language follows her voice in any language: nods and an open hand while she talks, a wave hello.
-  const zahraMoves = talkGestures(ada, 'zahra')
-  let serverMoves: ReturnType<typeof talkGestures> | null = null
-  window.addEventListener('gd:gesture', (e) => { const g = (e as CustomEvent<string>).detail; if (g === 'wave' || g === 'nod' || g === 'point') zahraMoves.play(g) })
-  {
-    const server = posedHuman('man1', { pose: 'stand', height: 1.76, look: { top: 0x1f5a4c, bottom: 0x23262a, shoes: 0x16181b } })
-    server.position.set(0.35, 0.2, 0.32)
-    server.userData.ghost = true
-    scene.add(server)
-    serverMoves = talkGestures(server, 'server')
-  }
-  resumeMusicOnFirstTap()
-  ensureAmbientOnGesture()
-  const needsFirstCourse = () => !Object.values(getSave().skills).some((s) => s?.passed)
-  // First city entry (once per device, before any lesson is passed): one next step only, the Learning Center.
-  // The menu badge, the notifications banner, the daily-streak card and the featured tile wait until the
-  // first lesson is passed or the next visit, so nothing competes with that one step.
-  const firstEntry = (() => {
-    if (__STUDIO_TITLE__ && (tryFirstLesson || linkedLesson || linkedPractice || guidedCity)) return false
-    try {
-      if (!needsFirstCourse() || localStorage.getItem('gd.firstEntry')) return false
-      localStorage.setItem('gd.firstEntry', '1')
-      return true
-    } catch { return false }
-  })()
-  const studioArrival = __STUDIO_TITLE__ && firstEntry && !getSave().seenIntro && !guidedCity
-    && !tryFirstLesson && !linkedLesson && !linkedPractice && !location.hash && !cityRequest.has('at')
-  const useStudioMotion = studioArrival && !reduceMotion && !getSave().reduceMotion
-  // Give the introductory 3D fly-in its own temporary budget on both screens, not a saved graphics downgrade.
-  const mobileArrival = useStudioMotion && matchMedia('(pointer: coarse)').matches
-  let arrivalBudget = useStudioMotion
-  const quietStart = () => firstEntry && needsFirstCourse()
-  if (firstEntry) {
-    document.body.classList.add('first-entry')
-    const lift = window.setInterval(() => { if (!quietStart()) { document.body.classList.remove('first-entry'); window.clearInterval(lift) } }, 2000)
-  }
-  let firstOpened = false // re-armed when the player walks away from Zahra, so closing the card is never a dead end
-  if (needsFirstCourse()) {
-    scene.add(firstMarker, groundArrow)
-    if (!firstEntry) window.setTimeout(() => { if (needsFirstCourse()) notify('Meet Zahra at Campus', 'Follow the gold beam north of the fountain, or tap this notification to go to Campus.', 'first-task', 'place:Campus') }, 2500)
-  }
-  const calmSky = () => reduceMotion || getSave().reduceMotion
-  // The sky (and so the season) stays where the player put it unless they choose Auto in Settings: the day
-  // never turns to night, or summer to winter, on its own.
-  const clockHeld = () => { try { return localStorage.getItem('gd.clock') !== 'auto' } catch { return true } }
-
-  let avatar: Avatar = createAvatar(getSave().body, getSave().tint, getSave().luxury)
-  if (NFT_COLLECTIONS_ENABLED) void loadSkinPermissions().then(() => { if (getSave().mask !== 'none') avatar.setMask(getSave().mask) })
-  const pos = { x: getSave().posX, z: getSave().posZ }
-  { // Test hook: ?at=x,z starts the player there (used by the automated screenshots).
-    const at = new URLSearchParams(location.search).get('at')?.split(',').map(Number)
-    if (at && at.length === 2 && at.every(Number.isFinite)) { pos.x = at[0]!; pos.z = at[1]! }
-  }
-  if (blocked(world.obstacles, pos.x, pos.z, PLAYER_R)) {
-    pos.x = 0
-    pos.z = 8
-  }
-  avatar.object.position.set(pos.x, 0, pos.z)
-  if (wearsPlate(getSave().body)) tagPlayer(avatar.object, getSave().name, getSave().username)
-  avatar.setMask(getSave().mask)
-  scene.add(avatar.object)
-  let follower: THREE.Group | null = null
-  let followerKind: DroneId | 'none' = 'none'
-  const syncDrone = () => {
-    const kind = getSave().drone
-    if (kind === followerKind) return
-    if (follower) {
-      releaseDrone(follower)
-      follower = null
-    }
-    followerKind = kind
-    // A drone you bought and equipped flies beside you (and is your camera in drone mode).
-    if (kind === 'none') return
-    follower = createDrone(kind)
-    follower.scale.setScalar(2.2) // camera-drone size, easy to see beside you
-    follower.position.set(pos.x + 0.8, 2.2, pos.z + 0.4)
-    scene.add(follower)
-  }
-  syncDrone()
-
-  window.addEventListener('gd:look', () => applyLook())
-  // The character this player picked (figure and colours) goes out with their public profile: it is their picture
-  // in other players' chats and on their profile.
-  setCharacterSource(() => {
-    const f = (avatar.object.userData.ownFigure as (() => { model: HumanModel; look: Look; height: number }) | undefined)?.()
-    if (!f) return undefined
-    const L = f.look as Record<string, unknown>, l: Record<string, unknown> = {}
-    for (const k of ['skin', 'hair', 'top', 'bottom', 'shoes']) if (typeof L[k] === 'number') l[k] = L[k]
-    for (const k of ['robe', 'kaftan', 'gown']) if (L[k]) l[k] = true
-    if (typeof L.couture === 'string') l.couture = L.couture
-    return { m: f.model, h: f.height, l }
-  })
-  setTimeout(() => void publishProfile(), 4000) // pull the account look on a fresh device
-  const applyLook = () => {
-    const time = getSave().timeOfDay
-    world.setLook({ time, season: seasonAt() })
-    dayPhase = phaseFor(time)
-    world.setDaylight(dayPhase)
-    lightAcc = 1 // re-run the eased exposure/env update on the next frame
-  }
-  applyEnvironment(renderer, scene)
-  setShopRenderer(renderer, () => scene.environment)
-  setLookRenderer(renderer, () => scene.environment)
-  performance.mark('gd:traffic-weather-avatar')
-  const post = createPost(renderer, scene, camera)
-  performance.mark('gd:post')
-  const probe = createProbe(() => getSave().graphics, (g) => { if (liteOn()||(__STUDIO_TITLE__&&!autoPerformance())) return; setGraphics(g); applyGraphics() })
-  const studioGovernor=createStudioPerformanceGovernor()
-  const applyGraphics = (recompile = true) => {
-    // Lite (low-end phones) draws as Low whatever the saved setting, at 1x, with one lamp light.
-    const lite = liteOn()
-    const graphics = lite ? 'low' : getSave().graphics
-    // The page knows the graphics level too: the glass panels blur the city only on Medium and High.
-    document.documentElement.dataset.gfx = graphics
-    const dpr = window.devicePixelRatio || 1
-    const coarseDev = matchMedia('(pointer: coarse)').matches
-    // Each tier must look and cost visibly different. Phones: 1x / 1.25x / 1.5x; desktops: 1x / 1.5x / 2x.
-    // (Phones on High used to get 1.25x, below Medium's 1.5x, so High looked softer than Medium.)
-    // Cap phone DPR harder so mid-range stays ~30+ FPS (High phone was 1.5√ó ‚Äî still heavy with post).
-    // Sharpness caps per tier. Phones used to draw the city at 1x on a 3x screen, which is what looked soft;
-    // the post stack's resolution scaler (quality.ts) now steps down from these caps whenever frames run long.
-    // High: on computers the screen's own density, up to 4K (3840x2160 worth of pixels); the scaler (quality.ts)
-    // climbs there only while frames stay easy. Phones stay at 2x: smooth beats extra pixels on a small screen.
-    const native4k = Math.max(1, Math.min(dpr, 3, Math.sqrt((3840 * 2160) / Math.max(1, window.innerWidth * window.innerHeight))))
-    // Computers with graphics built into the processor keep High at 2x on Auto: the full 4K density made them crawl.
-    const pcHigh = autoPerformance() && integratedGpu() ? Math.min(dpr, 2) : native4k
-    const ratio = graphics === 'high' ? (coarseDev ? Math.min(dpr, 2) : pcHigh) : Math.min(dpr, graphics === 'low' ? (coarseDev ? 1.5 : 1.25) : (coarseDev ? 1.75 : 1.5))
-    // Bound the cost of full-screen passes on tall, high-density phones.
-    const mobileCap = Math.sqrt(720000 / Math.max(1, innerWidth * innerHeight))
-    const drawRatio = lite ? Math.min(dpr, 1) : coarseDev && autoPerformance() ? Math.min(ratio, Math.max(1, mobileCap)) : ratio
-    const introRatio = arrivalBudget ? Math.min(drawRatio, 1, Math.sqrt(400000 / Math.max(1, innerWidth * innerHeight))) : drawRatio
-    renderer.setPixelRatio(introRatio)
-    // Real-time light budget: Low 3 street-lamp lights, Medium 4, High all 6 plus the 10 glow lights.
-    // Every point light is paid for in every lit pixel, so this is the biggest lever on mid-range phones.
-    world.setQuality(graphics, lite)
-    // Shadows only on high: the biggest single cost on mid-range Android.
-    const shadows = !arrivalBudget && graphics !== 'low' && !matchMedia('(pointer: coarse)').matches
-    renderer.shadowMap.enabled = shadows
-    world.sun.castShadow = shadows
-    const size = graphics === 'high' ? 2048 : 1024
-    if (world.sun.shadow.mapSize.x !== size) {
-      world.sun.shadow.mapSize.set(size, size)
-      world.sun.shadow.map?.dispose()
-      world.sun.shadow.map = null
-    }
-    renderer.setSize(window.innerWidth, window.innerHeight, false)
-    post.configure(arrivalBudget ? 'low' : graphics, window.innerWidth, window.innerHeight, introRatio)
-    // Shadows on or off change every material's shader: compile them all now, in the background where the
-    // browser can, instead of one by one (a freeze each) as each comes into view.
-    if (recompile && performance.getEntriesByName('gd:revealed').length) void renderer.compileAsync(scene, camera).catch(() => undefined)
-  }
-  // The browser can drop the 3D view's GPU context (phones under memory pressure, a driver reset). three.js asks
-  // for it back; once it returns, the effects stack is rebuilt at a lower resolution and the shaders recompiled.
-  // Until then a small note says so, and if it does not come back, a key reloads the city (the game is saved).
-  let gpuNote: HTMLElement | null = null, gpuTimer = 0, gpuDropped = false
-  canvas.addEventListener('webglcontextlost', (e) => {
-    e.preventDefault()
-    gpuDropped = true
-    window.clearTimeout(gpuTimer)
-    gpuTimer = window.setTimeout(() => {
-      gpuNote?.remove()
-      gpuNote = document.createElement('div'); gpuNote.className = 'gpu-note'; gpuNote.setAttribute('role', 'status')
-      const t = document.createElement('p'); t.textContent = 'Your phone paused the 3D view to free memory. Bringing it back‚Ä¶'
-      const k = document.createElement('button'); k.type = 'button'; k.className = 'glass-btn primary'; k.textContent = 'Reload the city'; k.hidden = true
-      k.onclick = () => location.reload()
-      gpuNote.append(t, k); document.body.append(gpuNote)
-      gpuTimer = window.setTimeout(() => { k.hidden = false }, 5000)
-    }, 1200)
-  })
-  // Everything the GPU holds that the game cannot get back by itself: the reflected light (environment map, drawn
-  // on the GPU), the sun's shadow map, the effects stack, and every uploaded picture (facades, ground, signs).
-  // Facades are part metal, so without the environment map or their pictures they read as black blocks.
-  // Pictures are sent again from the copies the game keeps (canvases and images); nothing is downloaded again.
-  // While a menu holds the city still nothing redraws; after a refresh draw a few fresh frames (set once the loop exists).
-  let redrawSoon = () => { /* set with the render loop */ }
-  const refreshGpu = (why: string) => {
-    try { applyEnvironment(renderer, scene, true) } catch (e) { console.warn('[grind] env', why, e) }
-    try {
-      const seen = new Set<THREE.Texture>()
-      const touch = (t: unknown) => {
-        const x = t as THREE.Texture | null | undefined
-        if (!x || !(x as THREE.Texture).isTexture || seen.has(x) || (x as THREE.Texture & { isRenderTargetTexture?: boolean }).isRenderTargetTexture) return
-        seen.add(x)
-        const img = x.image as { width?: number; data?: unknown } | null | undefined
-        if (img && (img.width || img.data) && !(x as THREE.CubeTexture).isCubeTexture) x.needsUpdate = true
-      }
-      if (scene.background instanceof THREE.Texture) touch(scene.background)
-      scene.traverse((o) => {
-        const m = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined
-        if (!m) return
-        for (const mat of Array.isArray(m) ? m : [m]) {
-          for (const k of Object.keys(mat)) { const v = (mat as unknown as Record<string, unknown>)[k]; if (v && (v as THREE.Texture).isTexture) touch(v) }
-          // Shader-material uniforms, and the ones added in onBeforeCompile (the ground's stone, asphalt and grass),
-          // which only the compiled program's uniform list knows about.
-          for (const u of [(mat as THREE.ShaderMaterial).uniforms, (renderer.properties.get(mat) as { uniforms?: Record<string, { value?: unknown }> }).uniforms]) {
-            if (u) for (const k of Object.keys(u)) touch(u[k]?.value)
-          }
-        }
-      })
-    } catch (e) { console.warn('[grind] textures', why, e) }
-    try { world.sun.shadow.map?.dispose(); world.sun.shadow.map = null; renderer.shadowMap.needsUpdate = true } catch { /* no shadows */ }
-    try { post.recover() } catch (e) { console.warn('[grind] post', why, e) }
-  }
-  // Blank-view watch. Some phones come back from another app with the 3D view a flat white (or black) sheet and no
-  // lost-context report, so the recovery above never ran. After a return, a few drawn frames are sampled (16 pixels
-  // read straight after drawing, only then): if every one is the same colour the effects stack and the pictures
-  // are rebuilt; if the view is still blank a moment later, a key offers to reload the city (the game is saved).
-  let blankAt = Infinity, blankStage = 0
-  const px = new Uint8Array(4)
-  const watchBlank = () => { blankStage = 0; blankAt = performance.now() + 900 }
-  const viewBlank = (): boolean => {
-    const gl = renderer.getContext()
-    if (gl.isContextLost()) return false
-    const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight
-    if (w < 8 || h < 8) return false
-    let lo = 765, hi = 0
-    for (let i = 1; i <= 4; i++) for (let j = 1; j <= 4; j++) {
-      gl.readPixels(Math.floor((w * i) / 5), Math.floor((h * j) / 5), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px)
-      const v = px[0]! + px[1]! + px[2]!
-      lo = Math.min(lo, v); hi = Math.max(hi, v)
-    }
-    return hi - lo < 6
-  }
-  /** Called right after the city is drawn: checks the frame only while a check is due. */
-  const checkBlank = () => {
-    if (performance.now() < blankAt) return
-    blankAt = Infinity
-    let blank = false
-    try { blank = viewBlank() } catch { return }
-    if (!blank) { blankStage = 0; return }
-    if (blankStage === 0) {
-      console.warn('[grind] blank view after return: rebuilding')
-      blankStage = 1
-      refreshGpu('blank'); try { applyGraphics() } catch (e) { console.warn('[grind] blank', e) }
-      redrawSoon(); blankAt = performance.now() + 1600
-      return
-    }
-    blankStage = 2
-    gpuNote?.remove()
-    gpuNote = document.createElement('div'); gpuNote.className = 'gpu-note'; gpuNote.setAttribute('role', 'status')
-    const t = document.createElement('p'); t.textContent = 'The 3D view did not come back after switching apps. Your game is saved.'
-    const k = document.createElement('button'); k.type = 'button'; k.className = 'glass-btn primary'; k.textContent = 'Reload the city'
-    k.onclick = () => location.reload()
-    const x = document.createElement('button'); x.type = 'button'; x.className = 'glass-btn'; x.textContent = 'Keep playing'
-    x.onclick = () => { gpuNote?.remove(); gpuNote = null }
-    gpuNote.append(t, k, x); document.body.append(gpuNote)
-  }
-  canvas.addEventListener('webglcontextrestored', () => {
-    window.clearTimeout(gpuTimer); gpuNote?.remove(); gpuNote = null
-    watchBlank()
-    // The reflected light every surface gets (an environment map drawn on the GPU) went with the context: without
-    // it the whole city turns dark under a bright sky. Draw it again, then the effects stack and the shaders.
-    refreshGpu('restore')
-    try { applyGraphics() } catch (e) { console.warn('[grind] restore', e) }
-    redrawSoon()
-  })
-  const applyBody = () => {
-    const save = getSave()
-    scene.remove(avatar.object)
-    avatar = createAvatar(save.body, save.tint, save.luxury)
-    avatar.object.position.set(pos.x, 0, pos.z)
-    avatar.setMask(save.mask)
-    if (wearsPlate(save.body)) tagPlayer(avatar.object, save.name, save.username)
-    scene.add(avatar.object)
-    syncDrone()
-  }
-
-  applyLook()
-  applyGraphics()
-  applyPrefs()
-
-  greetToast = (m) => { ui.toast(m) }
-  ;(window as unknown as { gdPos?: () => { x: number; z: number } }).gdPos = () => ({ x: pos.x, z: pos.z })
-  window.addEventListener('gd-teleport', (e) => {
-    const d = (e as CustomEvent<{ x: number; z: number; who?: string }>).detail
-    if (!d || interiors.inside) { ui.toast(d?.who ? 'Step outside first.' : 'Step outside to join your party.'); return }
-    pos.x = d.x + 1.2; pos.z = d.z + 1.2; avatar.object.position.set(pos.x, 0, pos.z); setCC(false); ui.toast(d.who ? `You are next to @${d.who}.` : 'Joined your party.')
-  })
-  window.addEventListener('gd-find', (e) => {
-    const d = (e as CustomEvent<{ u: string; x: number; z: number }>).detail
-    const dx = d.x - pos.x, dz = d.z - pos.z, m = Math.round(Math.hypot(dx, dz))
-    const dirs = ['east', 'south-east', 'south', 'south-west', 'west', 'north-west', 'north', 'north-east']
-    const dir = dirs[((Math.round(Math.atan2(dz, dx) / (Math.PI / 4)) % 8) + 8) % 8]
-    setCC(false); ui.toast(m < 3 ? `@${d.u} is right here.` : `@${d.u} is ${m} m ${dir} (gold dot on the minimap).`)
-  })
-  /** Extra map pins: [spot id, label, kind] (kind colours the pin). */
-  const MAP_EXTRA: Array<[string, string, string]> = [
-    ['hospital', 'Hospital', 'health'], ['venue-hotel', 'The Grind Grand hotel', 'stay'],
-    ['cruise', 'Harbour, cruises & party yacht', 'travel'], ['realty', 'Grind Realty', 'home'], ['villas', 'Villa row', 'home'],
-    ['crown-lift', 'Crown penthouse', 'home'], ['race', 'Raceway', 'fun'], ['casino', 'Casino (closed)', 'fun'],
-    ['graduation', 'Graduation üéì', 'learn'], ['society', 'Etiquette House', 'learn'], ['market', 'Market hall', 'shop'],
-    ['metro-beach', 'Metro ¬∑ Beach', 'travel'], ['metro-marina', 'Metro ¬∑ Marina', 'travel'], ['metro-skytower', 'Metro ¬∑ Sky Tower', 'travel'], ['metro-raceway', 'Metro ¬∑ Raceway', 'travel'],
-  ]
-  const portraitShot = (() => {
-    const shot = createPortrait(renderer!, () => avatar.object)
-    let big: ReturnType<typeof createPortrait> | null = null
-    // Portraits show the player standing: while seated (or riding), the shot is taken from the plain animation
-    // pose, and the seat pose comes back on the next frame. `hi` is the sharper shot for photo cards.
-    return (yaw?: number, into?: HTMLCanvasElement, hi?: boolean) => {
-      const person = avatar.object.userData.person as THREE.Object3D | undefined
-      const posed = !!seating.sitting, py = person?.position.y ?? 0, rx = person?.rotation.x ?? 0
-      if (posed) { avatar.object.userData.acc = 0.2; avatar.step(0, false, 0); if (person) { person.position.y = 0; person.rotation.x = 0 } }
-      try { return hi ? (big ??= createPortrait(renderer!, () => avatar.object, { w: 720, h: 1200 }))(yaw, into) : shot(yaw, into) } finally { if (posed && person) { person.position.y = py; person.rotation.x = rx } }
-    }
-  })()
-  // Full-body card camera, independent of the normal city/booth/Profile portrait paths.
-  let recapPortraitShot: ReturnType<typeof createPortrait> | undefined
-  applyDriveAlpha()
-  function travelFar(area: 'park' | 'airport' | 'mall', at?: [number, number], title?: string) {
-    if (homeBusy || metro?.riding || ride?.driving) { ui.toast('Finish your ride or trip first.'); return }
-    // Park and airport map trips are shortcuts for the train, not free passes: it costs the same $2 metro fare (free if you are
-    // already there). Rides inside still charge their fare or need the day pass.
-    if (area !== 'mall' && homes?.inside !== area) {
-      const paid = spendInGame(2, 'Grind Metro fare', `Map: straight to ${title ?? area}`)
-      if (!paid.ok) { ui.toast(paid.message); return }
-    }
-    ui.close()
-    setCCRef?.(false)
-    if (interiors.inside) leaveRoom()
-    void enterHome(area, true, at)
-  }
-  const ui = mountUi(sheet, toast, {
-    rank: must('#pill-rank'),
-    place: must('#pill-place'),
-    ledger: must('#pill-ledger'),
-    season: must('#pill-season'),
-    focus: must('#pill-focus'),
-  }, {
-    // The rank ladder lives on the Profile now, and "Things to buy" in the shop (both used to crowd the Balance).
-    ranks: (into) => rankLadder(into),
-    onStyle: () => {
-      const save = getSave()
-      avatar.setStyle(save.tint, save.luxury)
-      avatar.setMask(save.mask)
-      syncDrone()
-      if (wearsPlate(save.body)) tagPlayer(avatar.object, save.name, save.username)
-    },
-    onBody: applyBody,
-    onLook: applyLook,
-    onGraphics: applyGraphics,
-    kioskStools: () => freeStools().length,
-    kioskSit: () => { const s = freeStools()[0]; if (s) sitOn(s) },
-    kioskServed: (label: string) => serveCup(label),
-    onPrefs: applyPrefs,
-    onRank: (label) => world.setRank(label),
-    travel: (title, enter) => travelHook(title, enter),
-    satMap: () => { try {
-      if (!satelliteUrl()) { try { bake() } catch { /* vector list only */ } }
-      const pins: Array<{ title: string; x: number; z: number; id?: string; kind?: string }> = GUIDE.flatMap((g) => {
-        const h = findSpot(g.title)
-        return h && Math.abs(h.x) < MAP_LIMIT && Math.abs(h.z) < MAP_LIMIT ? [{ title: g.title, x: h.x, z: h.z }] : []
-      })
-      const home = world.hotspots.find((h) => h.house === 'yours')
-      if (home) pins.push({ title: 'Home', x: home.x, z: home.z, id: home.id, kind: 'home' })
-      // Places added since the guide was written: tap one to arrive beside it.
-      // Those outside the satellite view are not pins, but they still get a row in the list of places.
-      const more: Array<{ title: string; x: number; z: number; id: string }> = []
-      for (const [id, title, kind] of MAP_EXTRA) {
-        const h = streetSpots.find((x) => x.id === id) ?? world.hotspots.find((x) => x.id === id)
-        if (h && Math.abs(h.x) < MAP_LIMIT && Math.abs(h.z) < MAP_LIMIT) pins.push({ title, x: h.x, z: h.z, id, kind })
-        else if (h) more.push({ title, x: h.x, z: h.z, id })
-      }
-      return { url: satelliteUrl(), limit: MAP_LIMIT, pins, more, me: indoors() ? undefined : { x: pos.x, z: pos.z } }
-    } catch { return { url: '', limit: MAP_LIMIT, pins: [] } } },
-    portrait: (yaw?: number, into?: HTMLCanvasElement, hi?: boolean) => portraitShot(yaw, into, hi),
-    recapPortrait: () => (recapPortraitShot ??= createPortrait(renderer!, () => avatar.object, { w: 720, h: 1200, fullBody: true }))(),
-    goSpot: (id) => {
-      const h = streetSpots.find((x) => x.id === id) ?? world.hotspots.find((x) => x.id === id)
-      if (!h) { ui.toast('That place is still opening. Try again in a moment.'); return }
-      if (h.house === 'yours') { goHome(); return }
-      // The Boutique's explicit harbour shortcut is free and only moves a player on foot.
-      // The map keeps its usual ride/walking choices; never buy a fare or board a boat here.
-      if (h.id === 'cruise' && !homeBusy && !rideBusy && !ride?.driving && !metro?.riding) {
-        if (homes?.inside) leaveHome()
-        quickTravel(h)
-        return
-      }
-      travelTo(h)
-    },
-    goFar: travelFar,
-  })
-  performance.mark('gd:pre-mentor')
-  let runStepRef: ((go: string) => void) | null = null
-  let setCCRef: ((open: boolean) => void) | null = null
-  const mentor = createMentorCard({
-    toast: (m) => ui.toast(m),
-    onRank: () => world.setRank(rankFor(getSave().xp).label),
-    fullLesson: (course) => ui.open('learn', { course }),
-    // After a lesson, 'What next?' follows the core loop (your CV, then the certificate) before jobs.
-    next: () => { const st = nextStep(); runStepRef?.(st.go) },
-    // Camera over the player's shoulder, a little to one side, so Zahra's face is in frame beside you (straight
-    // behind, your own head hid her), at a comfortable distance and height (a close, high camera looked down on
-    // the top of your head).
-    face: () => {
-      const fx = pos.x - ada.position.x, fz = pos.z - ada.position.z, fd = Math.hypot(fx, fz)
-      if (fd > 12) return
-      // Standing on top of her (owner's video, 3 Dec): step back to talking distance so the two never overlap.
-      if (fd < 1.5) { const ux = fd > 0.05 ? fx / fd : 0.35, uz = fd > 0.05 ? fz / fd : 0.94; hooksTeleport(ada.position.x + ux * 1.7, ada.position.z + uz * 1.7) }
-      camYaw = Math.atan2(pos.x - ada.position.x, pos.z - ada.position.z) + 0.55
-      camDistGoal = THREE.MathUtils.clamp(camDistGoal, 3.6, 6); camPitch = 0.26
-    },
-    toCampus: () => travelHook('Campus', false),
-    showProof: (course, first) => { setCCRef?.(false); ui.open('profile'); void import('./certs.ts').then((m) => m.openCertificate(course, { first })) },
-    face3d: (() => { const shot = createPortrait(renderer!, () => ada, { w: 256, h: 256, head: true, headY: 1.5 }); return () => shot() })(),
-  })
-  // Zahra's welcome tour: once per device, after the first-run intro card closes; Settings can replay it.
-  // It waits, however long sign-up takes, until the player is actually standing in the city: title screen gone,
-  // no sign-in dialog, card or panel open, not inside a room. Then it starts after two calm seconds.
-  let tourWaiting = false
-  // A tour the player asks for (from the menu) also takes over one that is already waiting to start.
-  let tourAsked = false
-  const startTour = (force = false) => {
-    if (force) tourAsked = true
-    if ((!force && tourSeen()) || mentor.isOpen() || tourWaiting) return
-    tourWaiting = true
-    let calm = 0
-    const busy = () => document.documentElement.classList.contains('title-on') || !(document.getElementById('menu')?.hidden ?? true)
-      || ui.isOpen() || document.body.classList.contains('sheet-open') || !!document.getElementById('login-dlg')
-      || !!document.querySelector('.gdesk, #cert-dlg, .login-dlg') || !!interiors.inside || !!homes?.inside || mentor.isOpen()
-    const tryNow = () => {
-      if (!force && !tourAsked && (tourSeen() || mentor.dismissed())) { tourWaiting = false; return }
-      calm = busy() ? 0 : calm + 1
-      if (calm < 2) { window.setTimeout(tryNow, 1000); return }
-      tourWaiting = false
-      const asked = tourAsked
-      tourAsked = false
-      // Zahra has already welcomed a player who closed the intro card, so the walk-through starts at how to move
-      // (it used to introduce her a second time, in a voice with no recording). A tour asked for starts at the top.
-      const welcomed = (() => { try { return localStorage.getItem('gd.introSeen') === '1' || getSave().seenIntro } catch { return false } })()
-      mentor.tour(!force && !asked && welcomed ? 1 : 0)
-    }
-    tryNow()
-  }
-  window.addEventListener('gd:tour', () => { guide?.stop(); startTour(true) })
-  window.addEventListener('gd:mouselook', (e) => ui.toast((e as CustomEvent<boolean>).detail ? 'Mouse look on. Move the mouse to turn. Press C or Esc to stop.' : 'Mouse look off.'))
-  // Grind Park photo booth: four shots of the player from different angles, made into a strip (photoBooth.ts).
-  window.addEventListener('gd:photobooth', () => {
-    const shots = [0, 0.5, -0.5, 0.2].map((yaw) => portraitShot(yaw, undefined, true))
-    void import('./photoBooth.ts').then((m) => m.showBoothStrip(shots))
-  })
-  // Set once seating exists (further down): travel stands the player up first.
-  let standUp: (() => void) | null = null
-  function hooksTeleport(x: number, z: number) {
-      standUp?.()
-      // Never arrive inside something (a kiosk, a car, a counter): take the nearest clear spot, rings outward.
-      if (!interiors.inside && !homes?.inside && blocked(world.obstacles, x, z, PLAYER_R + 0.05)) {
-        search: for (let r = 0.6; r <= 6; r += 0.6) for (let k = 0; k < 12; k += 1) {
-          const a = (k / 12) * Math.PI * 2 + Math.PI / 2, nx = x + Math.cos(a) * r, nz = z + Math.sin(a) * r
-          if (!blocked(world.obstacles, nx, nz, PLAYER_R + 0.05)) { x = nx; z = nz; break search }
-        }
-      }
-      pos.x = x
-      pos.z = z
-      avatar.object.position.set(x, levelY, z)
-      moveBasisYaw = null
-      vel.x = 0
-      vel.z = 0
-      target = null
-      cameraReady = false
-  }
-
-  // Map rows, pins and feed links name places loosely ("Plaza", "The Grind Ring"); the 3D spot is "Grind Ring".
-  function findSpot(title: string): Hotspot | undefined {
-    const bare = (t: string) => t.replace(/^the\s+/i, '').trim().toLowerCase()
-    const alias: Record<string, string> = { 'chain atlas': 'chain gallery', plaza: 'grind ring', 'campus caf√©': CAFE_NAME.toLowerCase(), 'campus cafe': CAFE_NAME.toLowerCase(), 'grind caf√©': CAFE_NAME.toLowerCase(), 'grind cafe': CAFE_NAME.toLowerCase() }
-    const want = alias[bare(title)] ?? bare(title)
-    return world.hotspots.find((h) => bare(h.title) === want) ?? world.hotspots.find((h) => want.startsWith(bare(h.title)) || bare(h.title).startsWith(want))
-  }
-  must('#nav-profile').addEventListener('click', () => ui.open('profile'))
-  must('#nav-boutique').addEventListener('click', () => ui.open('boutique'))
-  document.getElementById('nav-trade')?.addEventListener('click', () => ui.open('trade'))
-  // Life skills (the extra lessons) straight from the menu: Campus opens with that section unfolded and in view.
-  document.getElementById('nav-extras')?.addEventListener('click', () => {
-    ui.open('learn')
-    let tries = 0
-    const show = () => { const sec = document.querySelector<HTMLDetailsElement>('details.lx-life'); if (sec) { sec.open = true; sec.scrollIntoView({ behavior: 'smooth', block: 'start' }) } else if (++tries < 20) window.setTimeout(show, 100) }
-    window.setTimeout(show, 120)
-  })
-  must('#nav-city').addEventListener('click', () => ui.open('city'))
-  must('#nav-settings').addEventListener('click', () => ui.open('settings'))
-  document.getElementById('nav-chains')?.addEventListener('click', () => void import('./chains.ts').then((m) => m.openChainAtlas()))
-  document.getElementById('nav-hub')?.addEventListener('click', () => void import('./buildersHub.ts').then((m) => m.openBuildersHub()))
-  document.getElementById('nav-quiz')?.addEventListener('click', () => void import('./teach.ts').then((m) => m.openJoin()))
-  // Click-to-travel: tap a spot on the map and arrive outside the nearest door.
-  const travelTo = (spot: Hotspot, then?: () => void) => {
-    if (homeBusy || rideBusy || metro?.riding) { ui.toast('Wait until you arrive to travel again.'); return }
-    ui.close()
-    setCCRef?.(false)
-    if (homes?.inside) leaveHome()
-    if (interiors.inside) leaveRoom()
-    // At the wheel of a car in the city: drive there by itself instead of jumping (places beyond the city's
-    // roads, and a route that cannot be found, still travel the usual way).
-    const inCity = Math.max(Math.abs(spot.x), Math.abs(spot.z)) < CITY_LIMIT - 1
-    const len0 = Math.hypot(spot.x, spot.z) || 1, back = Math.min(3, len0)
-    const dest = { x: spot.x - (spot.x / len0) * back, z: spot.z - (spot.z / len0) * back }
-    if (ride && ride.driving && ride.kind === 'car' && ride.mode === 'free' && !drive.passenger && !interiors.inside && inCity) {
-      if (drive.autoTo(spot.title, dest, { x: ride.x, z: ride.z }, world.obstacles, CITY_LIMIT - 1)) { ui.close(); setCCRef?.(false); return }
-    }
-    // On foot in the city, with Cab or Premium chosen on the map: a car comes and drives you there.
-    const by = (() => { try { return localStorage.getItem('gd.travelBy') } catch { return null } })()
-    if (!(guide && spot.id === 'learn') && (by === 'cab' || by === 'premium') && !ride?.driving && !interiors.inside && !homes?.inside && !metro?.riding && inCity && Math.hypot(dest.x - pos.x, dest.z - pos.z) > 12) {
-      void callCab(spot, dest, by, then).then((ok) => {
-        if (ok) return
-        const distance = Math.hypot(dest.x - pos.x, dest.z - pos.z)
-        if (distance > QUICK_MAX && !LEARN_SPOTS.test(spot.id)) rideChoice(spot, dest, Math.round(distance), then)
-        else quickTravel(spot, then)
-      })
-      return
-    }
-    // Quick is for places close by (the owner's rule, 2 Dec): a long trek across the city is a Cab or a Premium
-    // ride, or a free walking route.
-    const trek = Math.hypot(dest.x - pos.x, dest.z - pos.z)
-    if (!LEARN_SPOTS.test(spot.id) && !ride?.driving && !interiors.inside && !homes?.inside && !metro?.riding && inCity && trek > QUICK_MAX) { rideChoice(spot, dest, Math.round(trek), then); return }
-    if (ride?.driving) endRide()
-    quickTravel(spot, then)
-  }
-  const QUICK_MAX = 55
-  // Learning is never behind a fare: Campus, its guide and Graduation stay one tap away from anywhere.
-  const LEARN_SPOTS = /^(learn|campus|campus-cafe|zahra|graduation)$/
-  const rideChoice = (spot: Hotspot, dest: { x: number; z: number }, metres: number, then?: () => void) => {
-    document.getElementById('gd-modal')?.remove()
-    const shade = document.createElement('div'); shade.className = 'gm-shade'; shade.id = 'gd-modal'
-    shade.setAttribute('role', 'dialog'); shade.setAttribute('aria-modal', 'true'); shade.setAttribute('aria-label', `Getting to ${spot.title}`)
-    const card = document.createElement('div'); card.className = 'gm-card ride-pick'
-    const close = () => shade.remove()
-    shade.onclick = (e) => { if (e.target === shade) close() }
-    const walk = () => {
-      ui.close()
-      setCCRef?.(false)
-      const goal = { x: spot.x, z: spot.z }
-      const quietHome = spot.id === 'yours' && then && ownsFreeWill() ? { slot: slotKey(), save: getSave() } : undefined
-      resolveCollision(goal, { x: 0, z: 0 }, world.obstacles, PLAYER_R + 0.1)
-      const route = (avoidCrowd: boolean) => {
-        const obstacles = avoidCrowd ? [...world.obstacles, ...crowdObstacles] : world.obstacles
-        const points = planRoute(pos, goal, obstacles, CITY_LIMIT, PLAYER_R + 0.4, false)
-        if (!points?.length) return false
-        walkTrip = { points: points.slice(1), quietHome, reroute: () => route(true),
-          arrive: quietHome ? () => enterRoom(spot, quietHome) : then }
-        if (walkTrip.points.length === 0) walkTrip.points.push(goal)
-        advanceWalk()
-        return true
-      }
-      retries = 0
-      if (route(false)) ui.toast(`Walking to ${spot.title}. Move the stick to take over.`)
-      else ui.toast('No clear walking route from here. Move closer or choose a ride.')
-    }
-    const kick = document.createElement('p'); kick.className = 'gm-kick'; kick.textContent = `${metres} m away`
-    const title = document.createElement('h3'); title.className = 'gm-title'; title.textContent = `Travel to ${spot.title}`
-    const sub = document.createElement('p'); sub.className = 'gm-sub'; sub.textContent = 'Choose a ride or walk for free. Quick travel covers nearby stops.'
-    const opt = (label: string, note: string, cls: string, go: () => void) => {
-      const b = document.createElement('button'); b.type = 'button'; b.className = `gm-key ride-opt ${cls}`
-      const w = document.createElement('b'); w.textContent = label; const n = document.createElement('small'); n.textContent = note
-      b.append(w, n); b.onclick = () => { close(); go() }; return b
-    }
-    card.append(kick, title, sub,
-      opt(`Grind Cab ¬∑ ${money(4)}`, 'A car picks you up at the kerb', 'gm-go', () => { void callCab(spot, dest, 'cab', then).then((ok) => { if (!ok) document.body.append(shade) }) }),
-      opt(`Grind Premium ¬∑ ${money(9)}`, 'An executive car, door to door', '', () => { void callCab(spot, dest, 'premium', then).then((ok) => { if (!ok) document.body.append(shade) }) }),
-      opt('Walk there', 'Free ¬∑ follows a walking route', 'gm-ghost', () => walk()))
-    shade.append(card); document.body.append(shade)
-  }
-  const quickTravel = (spot: Hotspot, then?: () => void) => {
-    if (interiors.inside) leaveRoom()
-    const len = Math.hypot(spot.x, spot.z) || 1
-    // The launch radius is 2.4 m; stop well inside it so Cast off is immediately available.
-    const step = Math.min(spot.id === 'cruise' ? 0.8 : 2.4, len)
-    ui.close()
-    // The menu holds the city still while it is open: close it too, so the city keeps drawing during the trip.
-    setCCRef?.(false)
-    const tx = spot.x - (spot.x / len) * step, tz = spot.z - (spot.z / len) * step
-    const gallery = spot.id === 'chains'
-    const doorway = spot.id === 'climate' || spot.id === 'mcgrind'
-    if (gallery) ensureGallery()
-    hooksTeleport(gallery || doorway ? spot.x : tx, gallery || doorway ? spot.z : tz)
-    camYaw = gallery ? Math.PI : spot.id === 'climate' ? Math.PI / 2 : spot.id === 'mcgrind' ? 0 : Math.atan2(pos.x - spot.x, pos.z - spot.z)
-    camDistGoal = 5.2
-    camPitch = 0.27
-    reanchorView()
-    ui.setPlace(districtName(pos.x, pos.z))
-    ui.toast(`You are at ${spot.title}.`)
-    // A destination panel freezes rendering. Present one frame before opening it.
-    if (then) requestAnimationFrame(() => requestAnimationFrame(() => {
-      if (!ui.isOpen() && !ride?.driving && Math.hypot(pos.x - spot.x, pos.z - spot.z) < 8) then()
-    }))
-  }
-  travelHook = (title, enter) => {
-    observeYou(`place:${title}`)
-    const bare = (t: string) => t.replace(/^the\s+/i, '').replace(/[‚Äô']/g, "'").trim().toLowerCase()
-    const want = bare(title)
-    // Every name a place goes by: the street's doors first, then the places that load after the city opens
-    // (the mall, the hotel, the metro stops), then the places beyond the centre (Grind Park, the airport).
-    const MOSQUE = /^(grand )?(masjid|mosque)$/
-    if (want === 'influencer row') title = 'Meme Gallery'
-    let spot = MOSQUE.test(want) ? world.hotspots.find((h) => h.id === 'prayer') : findSpot(title)
-    if (!spot) {
-      const named = (h: Hotspot) => bare(h.title).replace(/^grind metro ¬∑ /, 'metro ¬∑ ')
-      spot = streetSpots.find((h) => named(h) === want || bare(h.title) === want)
-        ?? streetSpots.find((h) => !h.id.startsWith('bench-') && (named(h).startsWith(want) || want.startsWith(named(h))) && want.length > 3)
-    }
-    if (!spot && /^(grind )?(metro|train|station)( station| stop)?$/.test(want)) {
-      // "The metro": the nearest station on foot.
-      const stops = streetSpots.filter((h) => /^metro-(beach|marina|raceway|skytower)$/.test(h.id))
-      spot = stops.sort((a, b) => Math.hypot(a.x - pos.x, a.z - pos.z) - Math.hypot(b.x - pos.x, b.z - pos.z))[0]
-      if (!spot) { ui.toast('The trains are starting up. Try again in a moment.'); return }
-    }
-    if (!spot) {
-      const far = FAR.find((p) => !p.inside && (bare(p.title) === want || bare(p.title).startsWith(want) || want === p.area || want === `grind ${p.area}`))
-        ?? FAR.find((p) => bare(p.title) === want)
-      if (far) { travelFar(far.area, far.at, far.title); return }
-    }
-    if (!spot) { ui.toast(`Couldn't find ${title} on the map.`); return }
-    travelTo(spot, () => {
-      if (!enter) return
-      if (interiors.roomFor(spot.id)) enterRoom(spot)
-      else if (spot.action) ui.open(spot.action as Parameters<typeof ui.open>[0])
-    })
-  }
-  // Test hook: ?room=<hotspot id|action> walks you into that room after boot. Only moves the local player.
-  const roomParam = new URLSearchParams(location.search).get('room')
-  if (roomParam) Object.assign(window, { __roomObstacles: () => ({ obs: interiors.obstacles(), r: PLAYER_R, at: { ...pos } }) }) // read-only, for the walk-path check
-  if (roomParam) window.setTimeout(() => {
-    const spot = world.hotspots.find((h) => (h.id === roomParam || h.action === roomParam) && interiors.roomFor(h.id))
-    if (spot) travelTo(spot, () => enterRoom(spot))
-  }, 1500)
-  map.addEventListener('click', (event) => {
-    const rect = map.getBoundingClientRect()
-    const wx = (((event.clientX - rect.left) / rect.width) - 0.5) * 2 * MAP_LIMIT
-    const wz = (((event.clientY - rect.top) / rect.height) - 0.5) * 2 * MAP_LIMIT
-    let best: Hotspot | null = null
-    let bestD = Infinity
-    for (const h of world.hotspots) {
-      if (!h.action) continue
-      const d = (h.x - wx) ** 2 + (h.z - wz) ** 2
-      if (d < bestD) { bestD = d; best = h }
-    }
-    if (best && bestD < 14 * 14) travelTo(best)
-    else ui.open('city')
-  })
-  must('#pill-rank').addEventListener('click', () => ui.open('profile'))
-  must('#pill-ledger').addEventListener('click', () => ui.open('profile', { tab: 'books' }))
-  must('#pill-season').addEventListener('click', () => ui.open('season'))
-  must('#pill-place').addEventListener('click', () => ui.open('city'))
-  // Screenshot (taken from My Gallery or the selfie shutter): render a frame and copy it in the same task (the
-  // drawing buffer is only valid until the frame ends), add the watermark, save it to the gallery.
-  // The game's logo goes on every screenshot (the same mark as the HUD), loaded once up front.
-  const shotLogo = new Image(); shotLogo.decoding = 'async'; shotLogo.src = '/brand/logo-new.webp'
-  const capture = (): Promise<File | null> => {
-    // Photos are 4K: this one frame is drawn with the long side at 3840 px (2560 on phones with little memory,
-    // and never past what the GPU allows), copied, and the normal resolution comes straight back.
-    // Phones: 2560 at most (1920 with little memory, or once the phone has dropped the 3D view this visit). A 4K
-    // frame through the effects stack needs several full-size buffers at once, and that is what made phones
-    // drop the 3D view and leave the screen black.
-    const coarse = matchMedia('(pointer: coarse)').matches
-    const lowMem = ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 4 && coarse
-    const side = Math.min(gpuDropped || lowMem ? 1920 : coarse ? 2560 : 3840, renderer.capabilities.maxTextureSize || 4096)
-    const r4k = side / Math.max(1, window.innerWidth, window.innerHeight)
-    let big = false
-    try { if (r4k > renderer.getPixelRatio() + 0.01) { post.snapshot(r4k); big = true } else post.render() } catch { /* use the last frame */ }
-    const out = document.createElement('canvas'); out.width = canvas.width; out.height = canvas.height
-    const g = out.getContext('2d')!
-    g.drawImage(canvas, 0, 0)
-    if (big) { try { post.restore() } catch { /* the next frame resizes anyway */ } }
-    const s = Math.max(1, out.width / 1200)
-    if (shotLogo.complete && shotLogo.naturalWidth > 0) {
-      // Bottom right, a quarter of the shorter side wide, with a soft shadow so it reads on sky or floor.
-      const w = Math.round(Math.min(out.width, out.height) * 0.26), h = Math.round(w * shotLogo.naturalHeight / shotLogo.naturalWidth)
-      const m = Math.round(Math.min(out.width, out.height) * 0.035)
-      g.save(); g.shadowColor = 'rgba(0,0,0,0.55)'; g.shadowBlur = Math.round(10 * s); g.shadowOffsetY = Math.round(2 * s)
-      g.drawImage(shotLogo, out.width - w - m, out.height - h - m, w, h)
-      g.restore()
-    } else {
-      g.font = `600 ${Math.round(18 * s)}px -apple-system, BlinkMacSystemFont, "Inter Variable", Inter, sans-serif`
-      const label = 'GRIND DISTRICT', w = g.measureText(label).width
-      g.fillStyle = 'rgba(11,10,8,0.55)'; g.beginPath(); g.roundRect(out.width - w - 44 * s, out.height - 52 * s, w + 28 * s, 34 * s, 10 * s); g.fill()
-      g.fillStyle = '#d9b26a'; g.fillText(label, out.width - w - 30 * s, out.height - 29 * s)
-    }
-    // A 4K PNG is 15-20 MB: big photos are high-quality JPEG (about 2-3 MB) so the gallery and sharing stay quick.
-    const type = out.width * out.height > 4_000_000 ? 'image/jpeg' : 'image/png'
-    return new Promise((ok) => out.toBlob((b) => ok(b ? new File([b], `grind-district-${Date.now()}.${type === 'image/jpeg' ? 'jpg' : 'png'}`, { type }) : null), type, 0.93))
-  }
-  // The round key beside the menu opens My Gallery; screenshots, selfies and skits are taken from there.
-  const shotBtn = document.querySelector<HTMLButtonElement>('#shot')
-  shotBtn?.addEventListener('click', () => openGallery())
-  // Screenshots go to My Gallery (media.ts): download or share them from there. If the browser will not store
-  // them (a private window), the old way: the share sheet, or a download.
-  const saveShot = (pending: Promise<File | null>) => {
-    personaNote('photo')
-    const download = (f: File) => {
-      const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name
-      document.body.append(a); a.click(); a.remove()
-      setTimeout(() => URL.revokeObjectURL(a.href), 10000)
-      ui.toast('Screenshot saved to Downloads.')
-    }
-    void pending.then(async (file) => {
-      if (!file) { ui.toast('This browser blocked the screenshot.'); return }
-      const [{ saveMedia }, { flashSaved }] = await Promise.all([import('./media.ts'), import('./myGallery.ts')])
-      const id = await saveMedia(selfie ? 'selfie' : 'screenshot', file)
-      if (id) { flashSaved(selfie ? 'Selfie' : 'Screenshot', openGallery); return }
-      if (navigator.canShare?.({ files: [file] })) {
-        navigator.share({ files: [file] }).catch((e: Error) => { if (e.name !== 'AbortError') download(file) })
-      } else download(file)
-    })
-  }
-  // From the gallery: the panel closes first, so the next frame is the city alone.
-  const takeShot = () => { window.requestAnimationFrame(() => window.requestAnimationFrame(() => saveShot(capture()))) }
-  // My Gallery (myGallery.ts), Selfie mode and Skits (skit.ts).
-  let selfie: { angle: number; dist: number } | null = null
-  let afterRender: (() => void) | null = null
-  const selfieBar = document.createElement('div'); selfieBar.id = 'selfie-bar'; selfieBar.className = 'selfie-bar'; selfieBar.hidden = true
-  {
-    const b = (label: string, aria: string, on: () => void, cls = '') => { const x = document.createElement('button'); x.type = 'button'; x.textContent = label; x.setAttribute('aria-label', aria); x.className = `selfie-key ${cls}`; x.onclick = on; return x }
-    selfieBar.append(
-      b('√ó', 'Leave selfie mode', () => endSelfie(), 'selfie-x'),
-      b('‚Ü∫', 'Turn the camera left', () => { if (selfie) selfie.angle = Math.max(-1.3, selfie.angle - 0.35) }),
-      b('‚àí', 'Closer', () => { if (selfie) selfie.dist = Math.max(0.9, selfie.dist - 0.45) }),
-      b('', 'Take the selfie', () => saveShot(capture()), 'selfie-shutter'),
-      b('+', 'Further away', () => { if (selfie) selfie.dist = Math.min(4.6, selfie.dist + 0.45) }),
-      b('‚Üª', 'Turn the camera right', () => { if (selfie) selfie.angle = Math.min(1.3, selfie.angle + 0.35) }),
-    )
-    document.body.append(selfieBar)
-  }
-  const startSelfie = () => {
-    if (ride?.driving || metro?.riding || homes?.flying) { ui.toast('Step out first, then take a selfie.'); return }
-    target = null; vel.x = 0; vel.z = 0
-    selfie = { angle: 0.35, dist: 1.5 }
-    selfieBar.hidden = false; document.body.classList.add('selfie-mode')
-    ui.toast('Selfie mode: frame it with the arrows and ‚àí +, then tap the shutter.')
-  }
-  const endSelfie = () => { selfie = null; selfieBar.hidden = true; document.body.classList.remove('selfie-mode'); cameraReady = false }
-  // Drone camera: your own drone lifts off and you fly it round the city. The move stick flies it (forward, back,
-  // sideways, the way the camera looks), drag to turn, hold ‚ñ≤ and ‚ñº to climb and descend, ‚åÇ brings it back to
-  // you. Take photos or record a video (the skit recorder) from up there; both go to My Gallery. You stand still
-  // where you launched it, and the drone keeps out of the buildings' walls.
-  let droneCam: { x: number; y: number; z: number; vx: number; vy: number; vz: number; climb: number } | null = null
-  const droneBar = document.createElement('div'); droneBar.id = 'drone-bar'; droneBar.className = 'selfie-bar drone-bar'; droneBar.hidden = true
-  const droneHint = document.createElement('p'); droneHint.className = 'drone-hint'; droneHint.hidden = true
-  droneHint.textContent = matchMedia('(pointer: coarse)').matches ? 'Stick: fly ¬∑ Drag: turn ¬∑ Hold ‚ñ≤ ‚ñº: up and down' : 'WASD: fly ¬∑ Drag: turn ¬∑ R / F: up and down'
-  {
-    const b = (label: string, aria: string, on: () => void, cls = '') => { const x = document.createElement('button'); x.type = 'button'; x.textContent = label; x.setAttribute('aria-label', aria); x.title = aria; x.className = `selfie-key ${cls}`; x.onclick = on; return x }
-    // ‚ñ≤ and ‚ñº work while held (a finger, the mouse or the keyboard's Enter/Space)
-    const hold = (label: string, aria: string, dir: number) => {
-      const x = b(label, aria, () => undefined, 'drone-hold')
-      const on = (e: Event) => { e.preventDefault(); if (droneCam) droneCam.climb = dir }
-      const off = () => { if (droneCam && droneCam.climb === dir) droneCam.climb = 0 }
-      x.addEventListener('pointerdown', on); for (const ev of ['pointerup', 'pointerleave', 'pointercancel'] as const) x.addEventListener(ev, off)
-      x.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') on(e) }); x.addEventListener('keyup', off)
-      return x
-    }
-    droneBar.append(
-      b('√ó', 'Land the drone', () => endDroneCam(), 'selfie-x'),
-      hold('‚ñ≤', 'Climb (hold)', 1),
-      hold('‚ñº', 'Descend (hold)', -1),
-      b('', 'Take a photo', () => saveShot(capture()), 'selfie-shutter'),
-      b('‚óè', 'Record a video', () => startSkit(), 'drone-rec'),
-      b('‚åÇ', 'Bring the drone back to me', () => { if (droneCam) { droneCam.x = pos.x + Math.sin(camYaw) * 3; droneCam.z = pos.z + Math.cos(camYaw) * 3; droneCam.y = avatar.object.position.y + 3; droneCam.vx = droneCam.vz = droneCam.vy = 0 } }),
-    )
-    document.body.append(droneBar, droneHint)
-  }
-  const startDroneCam = () => {
-    if (getSave().drone === 'none') { ui.toast('Buy a drone in Gadgets (and equip it) to fly the drone camera.'); return }
-    if (ride?.driving || metro?.riding || homes?.flying || interiors.inside || homes?.inside) { ui.toast(interiors.inside || homes?.inside ? 'Drones fly over the city: step outside first.' : 'Step out first, then launch the drone.'); return }
-    if (selfie) endSelfie()
-    ui.close()
-    syncDrone()
-    target = null; vel.x = 0; vel.z = 0
-    droneCam = { x: pos.x + Math.sin(camYaw) * 1.5, y: avatar.object.position.y + 2.6, z: pos.z + Math.cos(camYaw) * 1.5, vx: 0, vy: 0, vz: 0, climb: 0 }
-    droneBar.hidden = false; droneHint.hidden = false; document.body.classList.add('drone-mode')
-    window.setTimeout(() => { droneHint.hidden = true }, 7000)
-    ui.toast('Drone up! Fly it with the stick, drag to turn, hold ‚ñ≤ ‚ñº to climb. Take a photo or record a video.')
-  }
-  const endDroneCam = () => { droneCam = null; droneBar.hidden = true; droneHint.hidden = true; document.body.classList.remove('drone-mode'); cameraReady = false }
-  /** Each frame in drone mode: the stick and ‚ñ≤ ‚ñº move the drone with a little inertia, inside the city's limits. */
-  const flyDrone = (dt: number, fx: number, fy: number) => {
-    const d = droneCam!
-    const fwdX = -Math.sin(camYaw), fwdZ = -Math.cos(camYaw), rX = Math.cos(camYaw), rZ = -Math.sin(camYaw)
-    const top = 11 // metres a second
-    const k = 1 - Math.exp(-3.2 * dt)
-    d.vx += ((fwdX * fy + rX * fx) * top - d.vx) * k
-    d.vz += ((fwdZ * fy + rZ * fx) * top - d.vz) * k
-    d.vy += (d.climb * 5 - d.vy) * k
-    d.x = THREE.MathUtils.clamp(d.x + d.vx * dt, -CITY_LIMIT - 30, CITY_LIMIT + 30)
-    d.z = THREE.MathUtils.clamp(d.z + d.vz * dt, -CITY_LIMIT - 30, CITY_LIMIT + 30)
-    d.y = THREE.MathUtils.clamp(d.y + d.vy * dt, 1.2, 60)
-    // Low down, the drone slides along walls instead of flying into buildings.
-    if (d.y < 16) { const p = { x: d.x, z: d.z }; resolveCollision(p, { x: d.vx, z: d.vz }, world.obstacles, 0.5); d.x = p.x; d.z = p.z }
-  }
-  window.addEventListener('gd:dronecam', startDroneCam)
-  // On a keyboard: WASD or the arrows fly the drone (the move keys), R climbs and F descends while held.
-  window.addEventListener('keydown', (e) => { if (!droneCam || e.repeat || (e.target as HTMLElement | null)?.closest?.('input, textarea')) return; const k = e.key.toLowerCase(); if (k === 'r') droneCam.climb = 1; else if (k === 'f') droneCam.climb = -1 })
-  window.addEventListener('keyup', (e) => { if (!droneCam) return; const k = e.key.toLowerCase(); if ((k === 'r' && droneCam.climb === 1) || (k === 'f' && droneCam.climb === -1)) droneCam.climb = 0 })
-  // Camera glasses (Grind Lens): see the city through your own eyes and keep walking; take a photo or film what you
-  // see. The figure steps out of view while you look through the glasses, and comes back when you take them off.
-  let glassCam = false
-  const glassBar = document.createElement('div'); glassBar.id = 'glass-bar'; glassBar.className = 'selfie-bar glass-bar'; glassBar.hidden = true
-  {
-    const b = (label: string, aria: string, on: () => void, cls = '') => { const x = document.createElement('button'); x.type = 'button'; x.textContent = label; x.setAttribute('aria-label', aria); x.title = aria; x.className = `selfie-key ${cls}`; x.onclick = on; return x }
-    glassBar.append(b('√ó', 'Take the glasses off', () => endGlassCam(), 'selfie-x'), b('', 'Take a photo', () => saveShot(capture()), 'selfie-shutter'), b('‚óè', 'Record a video', () => startSkit(), 'drone-rec'))
-    const rec = document.createElement('span'); rec.className = 'glass-led'; rec.setAttribute('aria-hidden', 'true'); glassBar.prepend(rec)
-    document.body.append(glassBar)
-  }
-  const startGlassCam = () => {
-    if (!((getSave().ownedVehicles ?? []) as string[]).includes('camglasses')) { ui.toast('Get Grind Lens camera glasses in Gadgets to film what you see.'); return }
-    if (firstPerson) setFirstPerson(false)
-    if (ride?.driving || metro?.riding || homes?.flying) { ui.toast('Step out first, then put the glasses on.'); return }
-    if (selfie) endSelfie()
-    if (droneCam) endDroneCam()
-    ui.close(); setCC(false)
-    glassCam = true
-    glassBar.hidden = false; document.body.classList.add('glass-mode')
-    ui.toast('Glasses on: you see what they see. Walk, drag to look, take a photo or record. The light by the lens is on while you film.')
-  }
-  const endGlassCam = () => { glassCam = false; glassBar.hidden = true; document.body.classList.remove('glass-mode'); avatar.object.visible = !ride?.driving && !metro?.riding; cameraReady = false }
-  window.addEventListener('gd:glasscam', startGlassCam)
-  // First-person view inside homes and places (venues, rooms, the park): V on a keyboard, or the eye key. Your own
-  // eyes, no gadget needed: walk as usual, drag to look round. It steps back out on its own when you leave or ride.
-  let firstPerson = false
-  // The eye key is a round key in the top-right group, right under the camera key, so it never sits over a menu
-  // or a panel: it hides with that group whenever the menu is open.
-  // The eye key lives inside the camera key's panel (the owner's call, 2 Dec), with zoom, look round and body turn.
-  const viewKey = document.createElement('button'); viewKey.type = 'button'; viewKey.id = 'view-key'; viewKey.className = 'cam-btn view-key'; viewKey.hidden = true; viewKey.dataset.label = 'View'
-  viewKey.onclick = (e) => { e.stopPropagation(); setFirstPerson(!firstPerson) }
-  { const panel = document.getElementById('cam-panel'); if (panel) panel.prepend(viewKey); else document.body.append(viewKey) }
-  // interiors is declared further down main(); a key pressed while the game loads must not throw.
-  const inPlace = () => { try { return !!(interiors.inside || homes?.inside) } catch { return false } }
-  const setFirstPerson = (on: boolean) => {
-    if (on && (!inPlace() || ride?.driving || metro?.riding || homes?.flying || homes?.moving)) { ui.toast('First person works inside homes and places.'); return }
-    if (on) { if (glassCam) endGlassCam(); if (selfie) endSelfie(); if (droneCam) endDroneCam() }
-    firstPerson = on
-    document.body.classList.toggle('fp-mode', on)
-    if (!on) { avatar.object.visible = !ride?.driving && !metro?.riding; cameraReady = false }
-    paintViewKey()
-    if (on) ui.toast('First person: walk as usual and drag to look round. V or the eye key steps back out.')
-  }
-  let viewKeyAt = ''
-  // Keep the home colour row below the home chips.
-  const placeHud = () => {
-    const hud = document.getElementById('home-hud'), sw = document.getElementById('home-swatch')
-    const lead = hud && !hud.hidden ? hud : null
-    if (!lead) return
-    if (sw && !sw.hidden) { const b = lead.getBoundingClientRect().bottom; sw.style.top = `${Math.round(b + 8)}px` }
-  }
-  const EYE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>'
-  const BEHIND = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3"/><path d="M6.5 20a5.5 5.5 0 0 1 11 0"/><path d="M3 13.5l2.2 2.2L3 18M21 13.5l-2.2 2.2L21 18"/></svg>'
-  const paintViewKey = () => {
-    viewKey.hidden = !inPlace()
-    viewKey.innerHTML = firstPerson ? BEHIND : EYE
-    viewKey.dataset.label = firstPerson ? '3rd person' : '1st person'
-    viewKey.setAttribute('aria-pressed', String(firstPerson))
-    const label = firstPerson ? 'Third person: the camera behind you (V)' : 'First person: see through your own eyes (V)'
-    viewKey.title = label; viewKey.setAttribute('aria-label', label)
-  }
-  window.addEventListener('keydown', (e) => {
-    if (cityInputBlocked(e.target) || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.key.toLowerCase() !== 'v' || (e.target as HTMLElement | null)?.closest?.('input, textarea, select, [contenteditable]')) return
-    if (inPlace()) setFirstPerson(!firstPerson)
-  })
-  // The other cameras, from Gadgets: the phone (a selfie or a photo of the view) and the computer (record a clip).
-  // The leaderboard (and other panels) open a player's profile, or show a toast, by event.
-  window.addEventListener('gd:player-profile', (e) => {
-    const u = String((e as CustomEvent).detail ?? '').trim()
-    if (!/^[a-z0-9_.-]{2,32}$/i.test(u)) return
-    document.getElementById('gd-modal')?.remove(); document.getElementById('gd-modal-under')?.remove(); ui.close()
-    setCC(true); void openProfile(u)
-  })
-  window.addEventListener('gd:toast', (e) => { const m = String((e as CustomEvent).detail ?? ''); if (m) ui.toast(m) })
-  window.addEventListener('gd:selfie', () => { ui.close(); setCC(false); startSelfie() })
-  window.addEventListener('gd:photo', () => { ui.close(); setCC(false); takeShot() })
-  // Mirror selfie: stand in front of the glass facing it, frame the reflection over your shoulder, and save the
-  // picture to My Gallery like any photo.
-  window.addEventListener('gd:mirror-shot', (e) => {
-    const m = (e as CustomEvent<{ mirror?: THREE.Object3D }>).detail?.mirror
-    if (!m) return
-    ui.close(); setCC(false)
-    if (firstPerson) setFirstPerson(false) // the mirror shows you, so step back out of your own eyes
-    m.updateWorldMatrix(true, false)
-    const c = new THREE.Vector3().setFromMatrixPosition(m.matrixWorld)
-    const n = new THREE.Vector3(0, 0, 1).transformDirection(m.matrixWorld); n.y = 0; n.normalize()
-    // You stand a little left of the glass and the camera looks in from your right shoulder, so your reflection
-    // shows beside you instead of hiding behind your own back.
-    const side = new THREE.Vector3(-n.z, 0, n.x)
-    pos.x = c.x + n.x * 1.1 - side.x * 0.22; pos.z = c.z + n.z * 1.1 - side.z * 0.22
-    avatar.object.rotation.y = Math.atan2(n.x, n.z) // the figure's front is its local -z: this turns it to the glass
-    debugView = [[c.x + n.x * 2.75 + side.x * 1.0, c.y + 1.55, c.z + n.z * 2.75 + side.z * 1.0], [c.x - side.x * 0.1, c.y + 1.05, c.z - side.z * 0.1]]
-    window.setTimeout(() => { takeShot(); window.setTimeout(() => { debugView = null }, 900) }, 500)
-  })
-  window.addEventListener('gd:skit', () => { ui.close(); setCC(false); startSkit() })
-  const startSkit = () => void import('./skit.ts').then((m) => m.openSkit({
-    canvas, logo: shotLogo, onFrame: (fn) => { afterRender = fn }, toast: (t) => ui.toast(t),
-    sounds: async () => { const [a, mu] = await Promise.all([import('./ambient-audio.ts'), import('./music.ts')]); return [a.ambientTap(), mu.musicTap()].filter((x): x is MediaStream => !!x) },
-    saved: (id) => { if (id) void import('./myGallery.ts').then((g) => g.flashSaved('Skit', openGallery)); else ui.toast('The skit could not be saved on this device (storage full or a private window).') },
-  }))
-  const openGallery = () => { setCC(false); void import('./myGallery.ts').then((g) => g.openMyGallery({ toast: (t) => ui.toast(t), shot: takeShot, selfie: startSelfie, skit: startSkit })) }
-  window.addEventListener('gd:gallery', openGallery)
+HOà⁄]à›ö[ô Nàõ€Z\ŸOà¬àô]\õàô]»õ€Z\ŸJ
+ô\€€ôJHOà¬à€€ú›[Y\àH⁄[ô›ÀúŸ][Y[›]
 
 
-  performance.mark('gd:pre-input')
-  const input = createInput(canvas, stick, nub, cityInputBlocked)
-  // Hidden stubs kept for any legacy callers.
-  must('#cam-in').addEventListener('click', () => input.nudgeZoom(-260))
-  must('#cam-out').addEventListener('click', () => input.nudgeZoom(260))
-  must('#cam-turn').addEventListener('click', () => input.nudgeLook(-150))
-  // All three shortcuts share a CSS row; opening the camera drawer never repositions its button.
-  const camDock = document.getElementById('cam-dock')
-  const camToggle = document.querySelector<HTMLButtonElement>('#cam-toggle')
-  const camPanel = document.querySelector<HTMLElement>('#cam-panel')
-  if (camDock) camDock.hidden = false
-  camToggle?.addEventListener('click', (e) => {
-    e.stopPropagation()
-    if (!camPanel || !camToggle) return
-    const open = camPanel.hidden
-    camPanel.hidden = !open
-    camToggle.setAttribute('aria-expanded', open ? 'true' : 'false')
-  })
-  document.addEventListener('pointerdown', (e) => {
-    if (!camPanel || camPanel.hidden || !camDock) return
-    if (camDock.contains(e.target as Node)) return
-    camPanel.hidden = true
-    camToggle?.setAttribute('aria-expanded', 'false')
-  })
-  document.querySelector('#cam-zoom-in')?.addEventListener('click', () => input.nudgeZoom(-260))
-  document.querySelector('#cam-zoom-out')?.addEventListener('click', () => input.nudgeZoom(260))
-  document.querySelector('#cam-orbit')?.addEventListener('click', () => input.nudgeLook(-150))
-  document.querySelector('#cam-turn-left')?.addEventListener('click', () => input.nudgeLook(150))
-  // Body control: turn on the spot to face something (a mirror, a friend, the view). The body keys on the camera
-  // panel, the Controls page in the menu, or Q and R on a keyboard. Left is the player's own left.
-  let turnAnim = 0
-  const turnBody = (to: number) => {
-    if (seating.sitting || ride?.driving || metro?.riding) { ui.toast('Stand up first, then turn.'); return }
-    const from = faceYaw, d = Math.atan2(Math.sin(to - from), Math.cos(to - from)), t0 = performance.now()
-    cancelAnimationFrame(turnAnim)
-    const stepT = () => {
-      const k = Math.min(1, (performance.now() - t0) / 260), y = from + d * (1 - (1 - k) ** 3)
-      faceYaw = y
-      avatar.face(Math.sin(y), Math.cos(y), 1, true)
-      if (k < 1) turnAnim = requestAnimationFrame(stepT)
-    }
-    stepT()
-  }
-  const turnBy = (a: number) => turnBody(faceYaw + a)
-  const faceCamera = () => turnBody(Math.atan2(camera.position.x - avatar.object.position.x, camera.position.z - avatar.object.position.z))
-  document.querySelector('#cam-body-left')?.addEventListener('click', (e) => { e.stopPropagation(); turnBy(Math.PI / 4) })
-  document.querySelector('#cam-body-right')?.addEventListener('click', (e) => { e.stopPropagation(); turnBy(-Math.PI / 4) })
-  document.querySelector('#cam-face-me')?.addEventListener('click', (e) => { e.stopPropagation(); faceCamera() })
-  const companion = cityMentor()
-  // Keep the existing feature-flag read and optional Ask action; local Help never waits for the service.
-  void import('./askZahra.ts').then(async m => {
-    if (await m.askZahraOn()) companion.enableAsk(() => m.openAskZahra())
-  }).catch(() => {})
-  window.addEventListener('keydown', (e) => {
-    if (cityInputBlocked(e.target) || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
-    const k = e.key.toLowerCase()
-    if (k === 'q') turnBy(Math.PI / 4); else if (k === 'r') turnBy(-Math.PI / 4)
-  })
-  // Dock active state follows whichever panel is open.
-  const navButtons = [...document.querySelectorAll<HTMLButtonElement>('#nav .icon-btn')]
-  for (const b of navButtons) b.addEventListener('click', () => { for (const o of navButtons) o.classList.toggle('active', o === b) })
-  new MutationObserver(() => { if (!document.body.classList.contains('sheet-open')) for (const o of navButtons) o.classList.remove('active') })
-    .observe(document.body, { attributes: true, attributeFilter: ['class'] })
+HOà¬à€€ú€€Kùÿ\õäŸ‹ö[ôH	›⁄]H[YY›]Yù\à	€\ﬂH\Œ»€€ù[ùZ[ô»⁄]›]]ò
+Bàô\€€ôJò[òX⁄ 
+JBàK\ Bà€‹öÀù[ä
+ò[YJHOà»€X\ï[Y[›]
+[Y\äN»ô\€€ôJò[YJHK
+\úõ‹äHOà¬à€X\ï[Y[›]
+[Y\äBà€€ú€€Kô\úõ‹äŸ‹ö[ôH	›⁄]HòZ[Y»€€ù[ùZ[ô»⁄]›]]ò\úõ‹äBàô\€€ôJò[òX⁄ 
+JBàJBàJBüBÇôù[ò›[€àõ[ö’^\ôJ
+NàëQKï^\ôH¬à€€ú›Hô]»ëQKë]U^\ôJô]»Z[ù\úò^JÃJKKJBàõôYY’\]HHùYBàô]\õàüBÇò\ﬁ[ò»ù[ò›[€àÿY^\ôJ\õà›ö[ô Nàõ€Z\ŸOëQKï^\ôOà¬à€€ú›ô\€€ôYH\õOOH	Àÿúò[ô‹⁄ö[\úô…¬à»]ÿZ]\‹Ÿ]\õ
+\õ	Àÿúò[ô‹⁄ö[\òçç	À	⁄[XYŸK‹ô…ÀJBàà\õà€€ú›ÿY\àHô]»ëQKï^\ôSÿY\ä
+Bàô]\õàô]»õ€Z\ŸJ
+ô\€€ôKôZôX›
+HOà¬àÿY\ãõÿY
+ô\€€ôY
+^\ôJHOà¬à^\ôKò€€‹î‹XŸHHëQKî‘ë–ê€€‹î‹XŸBàô\€€ôJ^\ôJBàK[ôYö[ôY
 
-  mountNotifications()
-  let findCityUpdate = cityUpdateIndex([])
-  // What's new: public/updates.json, one list of release notes. Each entry lands once in the notifications (newest
-  // on top, with a link where there is one); the newest is also sent once as a phone alert by the server to players
-  // who turned phone alerts on (api/_notify.ts, broadcastUpdate). Adding an entry to that file is all it takes.
-  window.setTimeout(() => {
-    void fetch('/updates.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((d: { updates?: CityUpdate[] } | null) => {
-      const list = (Array.isArray(d?.updates) ? d.updates : []).filter((u) => u && typeof u.id === 'string' && typeof u.title === 'string' && (u.body === undefined || typeof u.body === 'string'))
-      if (!list.length) return
-      // Extras wait: a new player hears about them only after passing a first lesson (the core loop comes first).
-      findCityUpdate = cityUpdateIndex(list)
-      if (!ccSheet.hidden && ccSheet.classList.contains('cc-notifications')) renderNotes()
-      const send = () => { for (const u of list) notify(u.title, u.body ?? '', u.id, cityUpdateAction(u)?.go) }
-      if (!needsFirstCourse()) send()
-      else { const wait = window.setInterval(() => { if (!needsFirstCourse()) { window.clearInterval(wait); window.setTimeout(send, 20_000) } }, 5000) }
-      // The newest note as a phone alert: the server sends it once, to everyone with alerts on (at most one a day).
-      const latest = list[list.length - 1]!
-      try {
-        if (latest.push !== false && localStorage.getItem('gd.newsPing') !== latest.id) {
-          window.setTimeout(() => { void fetch(`/api/messages?op=news-ping&id=${encodeURIComponent(latest.id)}`).then((r) => { if (r.ok) localStorage.setItem('gd.newsPing', latest.id) }).catch(() => undefined) }, 30_000)
-        }
-      } catch { /* private mode */ }
-    }).catch(() => undefined)
-  }, 4000)
-  // A newer version of the game, live since this tab opened: offered (or loaded on the title screen).
-  void import('./freshness.ts').then((m) => m.watchForUpdates({ onTitle: () => !document.getElementById('menu')?.hidden }))
-  // Phones with alerts on pick up the newest notification design (sw.js) on their next visit.
-  try { if ('serviceWorker' in navigator) void navigator.serviceWorker.getRegistration('/sw.js').then((r) => r?.update()).catch(() => undefined) } catch { /* unsupported */ }
-  installLayers()
-  if (!localStorage.getItem('gd.welcomed') && !localStorage.getItem('gd.privy.username')) notify('Welcome to Grind District', 'Choose Learn in the city menu or tap this notification to meet Zahra at Campus. Pass the checks to add a certificate to your CV.', 'welcome', 'place:Campus')
-  localStorage.setItem('gd.welcomed', '1')
-  // Good surprise: one soft dawn greeting per local day (streak-aware, no network).
-  try {
-    const day = new Date().toLocaleDateString('en-CA') // YYYY-MM-DD in local tz
-    if (localStorage.getItem('gd.dawnGreeting') !== day) {
-      localStorage.setItem('gd.dawnGreeting', day)
-      const streak = Math.max(0, Number(getSave().streak) || 0)
-      const line = streak >= 2
-        ? `Sunrise over the Plaza ¬∑ ${streak}-day streak. Keep showing up.`
-        : 'Sunrise over the Plaza. The district is waking up with you.'
-      window.setTimeout(() => notify('Good morning', line, 'dawn', 'place:The Grind Ring'), 900)
-    }
-  } catch { /* private mode */ }
-  onActivity((kind, label, detail) => {
-    if (kind === 'tax') notify('Family request', `${label}. ${detail}`, undefined, 'panel:profile')
-    else if (kind === 'skill' && label.startsWith('Passed')) {
-      notify('Course complete', `${label}. ${detail}`, undefined, 'panel:profile')
-      // The last Campus course: graduation is ready.
-      if (canGraduate() && !graduatedOn()) window.setTimeout(() => notify('You finished Campus üéì', 'Every course in all six worlds passed. Your graduation is ready: cap and gown are waiting in the Great Hall.', 'grad-ready', 'panel:diploma'), 1500)
-    }
-    else if (label === 'Sign-up bonus') notify('Sign-up bonus', detail, undefined, 'balance')
-  })
-  const careerOpeners: Record<'career' | 'feed', () => void> = { career: () => {}, feed: () => {} }
-  initCareer({ toast: (m) => ui.toast(m), rankUp: feedRankUp })
-  startNeeds((m) => ui.toast(m))
-  // The long-term play record behind the personality reading (persona.ts), and home staff (staff.ts).
-  startPersona()
-  initStaff({ toast: (m) => ui.toast(m), openPanel: (p) => ui.open(p), openMap: () => ui.open('city') })
-  { const open = ui.open; ui.open = (p, extra) => { notePanel(p); open(p, extra) } }
-  startCashAlert()
-  startReputation()
-  void import('./cards.ts').then((m) => m.startCards((t) => ui.toast(t)))
-  // startMoments ticks immediately when a moment is live; interiors is declared further down, so guard the TDZ.
-  startMoments(() => { try { return interiors.inside ? { x: 1e4, z: 1e4 } : { x: pos.x, z: pos.z } } catch { return { x: pos.x, z: pos.z } } })
-  subscribe((rankedUp) => { if (rankedUp) feedRankUp(rankFor(getSave().xp).label) })
-  subscribe((rankedUp) => { if (rankedUp) notify('Rank up', `You are now ${rankFor(getSave().xp).label}.`, undefined, 'panel:profile') })
-  // Map lives inside the three-line menu; the menu starts collapsed so the screen stays clear.
-  document.body.classList.add('rail-shut')
-  const railToggle = must<HTMLButtonElement>('#rail-toggle')
-  railToggle.setAttribute('aria-expanded', 'false')
-  // Control Centre (iPhone-style): one menu button on screen; everything else lives inside.
-  const nav = must<HTMLElement>('#nav')
-  const ccSheet = must<HTMLElement>('#cc-sheet')
-  const sheetTitle = must<HTMLElement>('#cc-sheet-title')
-  const sheetBody = must<HTMLElement>('#cc-sheet-body')
-  const paintStatus = () => {
-    must('#cc-balance').textContent = `$${getSave().ledger.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-    must('#cc-rank').textContent = 'Play money and history'
-  }
-  // These are shortcuts; full Needs and personalised suggestions live behind their buttons.
-  startForYou()
-  const picks = document.createElement('section')
-  picks.id = 'cc-quick-choices'
-  picks.setAttribute('aria-label', 'Quick city actions')
-  const needsKey = must<HTMLButtonElement>('#cc-needs')
-  needsKey.before(picks)
-  needsKey.className = 'cc-quick-choice'
-  picks.append(needsKey)
-  const forYouKey = document.createElement('button'); forYouKey.className = 'cc-quick-choice'
-  const previewKey = document.createElement('small')
-  forYouKey.append(document.createTextNode('For You'), previewKey)
-  forYouKey.type = 'button'
-  forYouKey.id = 'cc-for-you-key'
-  forYouKey.onclick = () => openSheet('For You', () => {
-    const card = el('div', '', 'cc-ideas-sheet')
-    sheetBody.replaceChildren(card)
-    paintForYou(card, picks.querySelector<HTMLElement>('#cc-featured')?.dataset.destination)
-    if (card.hidden) sheetBody.replaceChildren(el('p', 'No suggestions right now. Try a lesson or visit a place and check back.'))
-  })
-  picks.append(forYouKey)
-  if (__STUDIO_TITLE__) {
-    picks.classList.add('cc-wallet-needs')
-    picks.prepend(must<HTMLButtonElement>('#cc-status'))
-    forYouKey.hidden = true
-  }
-  const scamKey = document.createElement('button')
-  scamKey.type = 'button'; scamKey.id = 'cc-scam-resume'; scamKey.className = 'cc-quick-choice'; scamKey.hidden = true
-  scamKey.textContent = 'Resume Scam Inbox'
-  scamKey.onclick = () => {
-    setCC(false)
-    void import('./practiceLab.ts').then(m => m.runLab('scams', true, { space: 'scamInbox' }))
-  }
-  picks.after(scamKey)
-  // Menu keys that open a page straight away (not through a link or a panel) teach it too.
-  const MENU_DID: Record<string, string> = { 'cc-radar': 'go:radar', 'nav-chains': 'go:chains', 'nav-hub': 'go:roles', 'nav-quiz': 'go:quiz', 'cc-quests': 'go:quests', 'cc-msg': 'go:messages', 'cc-career': 'go:learn', 'nav-players': 'go:players' }
-  nav.addEventListener('click', (e) => { const id = (e.target as HTMLElement | null)?.closest?.('button')?.id; const k = id ? MENU_DID[id] : undefined; if (k) observeYou(k) }, true)
-  window.addEventListener('gd:gallery', () => observeYou('go:gallery'))
-  nav.inert = true
-  const closeSheet = () => { ccSheet.hidden = true; ccSheet.classList.remove('dm-chat', 'dm-inbox','cc-notifications'); document.body.classList.remove('cc-sheet-on'); sheetBody.replaceChildren() }
-  let bakeWhenStill = () => { /* set once the map helpers exist */ }
-  let syncStudioMenu = (_open: boolean) => { /* mounted after the menu routes */ }
-  const setCC = (open: boolean) => {
-    if (open) stopPassingSpeech()
-    document.body.classList.toggle('rail-shut', !open)
-    nav.inert = !open // keyboard and screen readers skip the shut menu too
-    railToggle.setAttribute('aria-expanded', String(open))
-    syncStudioMenu(open)
-    // One layer at a time: opening the menu shuts any open panel, so the two never stack.
-    if (open) { if (ui.isOpen()) ui.close(); paintStatus(); paintNeedsCard(needsKey, true); scamKey.hidden = !scamInboxReady(); previewKey.textContent = forYouPreview(picks.querySelector<HTMLElement>('#cc-featured')?.dataset.destination) ?? 'Find something to do'; window.setTimeout(() => bakeWhenStill(), 350) }
-    else closeSheet()
-  }
-  setCCRef = setCC
-  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = '') => { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n }
-  const when = (at: number) => new Date(at).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
-  // Deep links from notifications/messages: travel to a place, open a panel, chat or balance.
-  const follow = (go?: string) => {
-    if (!go) return false
-    observeYou(go.startsWith('dm:') ? 'go:messages' : `go:${go}`)
-    setCC(false)
-    if (go === 'chat' || go === 'messages') { setCC(true); void openInbox(); return true }
-    if (go.startsWith('dm:')) { setCC(true); void openThread(go.slice(3)); return true }
-    if (go === 'balance') { setCC(true); openBalance(); return true }
-    if (go.startsWith('invite:')) { setCC(true); void openFriends(); return true }
-    if (go === 'feed' || go === 'career') { setCC(true); careerOpeners[go](); return true }
-    if (go === 'tool:post-meme') { setCC(true); openMemes(true); return true }
-    if (go.startsWith('place:')) { travelHook(go.slice(6), true); return true }
-    if (go.startsWith('desk:')) {
-      const desk = go.slice(5)
-      if (['spot','perps','convert','stake','defi','p2p','sol','base'].includes(desk)) {
-        ui.open('trade', { desk: desk as import('./lessonLinks.ts').Desk })
-        return true
-      }
-    }
-    if (go === 'course:marketing') { ui.open('learn', { course: 'marketing' }); return true }
-    if (go === 'profile:cards') {
-      ui.open('profile')
-      window.requestAnimationFrame(() => {
-        const cards = document.querySelector<HTMLDetailsElement>('#sheet details[data-profile-section=cards]')
-        if (!cards) return
-        cards.open = true; cards.scrollIntoView({ block: 'nearest' })
-        cards.querySelector('summary')?.focus({ preventScroll: true })
-      })
-      return true
-    }
-    if (go.startsWith('panel:')) { ui.open(go.slice(6) as Parameters<typeof ui.open>[0]); return true }
-    if (go === 'gallery' || go === 'players') { window.dispatchEvent(new Event(`gd:${go}`)); return true }
-    if (go === 'reload') { location.reload(); return true }
-    if (go === 'radar') { void import('./rugRadar.ts').then((m) => m.openRugRadar((t) => ui.toast(t))); return true }
-    if (go === 'chains') { void import('./chains.ts').then((m) => m.openChainAtlas()); return true }
-    if (go === 'roles') { void import('./buildersHub.ts').then((m) => m.openBuildersHub()); return true }
-    if (go === 'quiz' || go === 'teach') { void import('./teach.ts').then((m) => (go === 'teach' ? m.openTeach() : m.openJoin())); return true }
-    if (go === 'quests') { setCC(true); window.setTimeout(() => document.getElementById('cc-quests')?.click(), 60); return true }
-    if (go === 'streak') { setCC(true); window.dispatchEvent(new Event('gd:streak-claim')); return true }
-    return false
-  }
-  setNoteFollow(follow)
-  window.addEventListener('gd:follow', (e) => { follow(String((e as CustomEvent).detail ?? '')) })
-  const openSheet = (title: string, fill: () => void, view?: 'inbox' | 'quests' | 'career' | 'notes') => {
-    sheetTitle.textContent = title
-    if (view) ccSheet.dataset.view = view
-    else delete ccSheet.dataset.view
-    ccSheet.classList.toggle('dm-inbox', view === 'inbox')
-    ccSheet.classList.toggle('cc-notifications', view === 'notes')
-    ccSheet.hidden = false; ccSheet.classList.remove('dm-chat'); document.body.classList.add('cc-sheet-on')
-    fill()
-  }
-  const openMemes = (templates = false, story?: string) => {
-    openSheet('Memes', () => {
-      sheetBody.replaceChildren(el('p', 'Opening meme history‚Ä¶'))
-      sheetBody.scrollTop = 0
-      sheetTitle.tabIndex = -1
-      sheetTitle.focus({preventScroll:true})
-      void import('./memeHistory.ts').then(({memeCollection}) => {
-        if (!ccSheet.hidden && sheetTitle.textContent === 'Memes') sheetBody.replaceChildren(memeCollection(() => { setCC(false); travelHook('Meme Gallery', false) }, templates, story))
-      }).catch(() => {
-        if (!ccSheet.hidden && sheetTitle.textContent === 'Memes') sheetBody.replaceChildren(el('p', 'Could not open meme history. Go back and try again.'))
-      })
-    })
-  }
-  must('#cc-memes').addEventListener('click', () => openMemes())
-  for (const h of world.hotspots) if (h.id.startsWith('meme-exhibit-') || h.id === 'meme-gallery' || h.id === 'meme-gallery-host') h.use = () => { setCC(true); openMemes(false, h.id.startsWith('meme-exhibit-') ? h.id.slice('meme-exhibit-'.length) : undefined) }
-  const noteInbox = createNotificationInbox({
-    notes: getNotes, mark: markRead,
-    action: (note) => {
-      const city = findCityUpdate(note)
-      if (city) return city.action
-      if (note.go === 'reload') return { go: 'reload', label: 'Load the update' }
-      if (note.go === 'streak') return { go: 'streak', label: 'View daily streak reward' }
-      if (note.go === 'tool:post-meme') return { go: note.go, label: 'Open Meme templates' }
-      return notificationAction(note)
-    },
-    follow, isCurrent: (note) => getNotes().some((current) => current.id === note.id),
-  })
-  const renderNotes = () => noteInbox.render(sheetBody)
-  const enterNotes = () => {
-    noteInbox.reset()
-    openSheet('Notifications', renderNotes, 'notes')
-    sheetBody.scrollTop = 0
-    sheetTitle.tabIndex = -1
-    sheetTitle.focus({ preventScroll: true })
-  }
-  /** The rank ladder (Profile). The next rank can be bought with in-game balance once more than $5 has been topped
-   *  up, exactly as it was on the Balance sheet; ranks are still earned free by learning. */
-  const rankLadder = (into: HTMLElement) => {
-    const paint = () => {
-      const b = balanceSplit()
-      const road = el('div')
-      renderRankRoad(road, { toppedUp: b.toppedUp, total: b.total, buy: (i) => {
-        const r = RANKS[i]!, price = RANK_START[r.id]
-        const paid = spendInGame(price, 'Bought ' + r.label + ' rank', 'Rank purchase with in-game balance.')
-        if (!paid.ok) { ui.toast(paid.message); return }
-        bonusXp(Math.max(1, r.xp - getSave().xp), 'Reached ' + r.label, 'Rank bought with in-game balance.')
-        paint()
-      } })
-      into.replaceChildren(road)
-    }
-    paint()
-  }
-  const openBalance = () => openSheet('Balance', () => {
-    const save = getSave()
-    // Keep the account, quick actions and player transfers together on short phones.
-    const hero = el('div', '', 'wal-hero city-balance-compact')
-    const greet = el('div', '', 'wal-greet')
-    const ini = (save.name || save.username || 'G').trim().split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()
-    const hasHandle = !!save.username && save.username !== 'guest'
-    const who = el('div')
-    who.append(el('b', hasHandle ? (save.name || '@' + save.username) : 'Guest wallet'))
-    who.append(el('small', __STUDIO_TITLE__ ? 'In-game balance ¬∑ play money' : 'Available play money'))
-    let hideBal = false; try { hideBal = localStorage.getItem('gd.wallet.hide') === '1' } catch { /* private mode */ }
-    const eye = el('button', '', 'wal-eye'); eye.type = 'button'
-    greet.append(el('span', ini, 'wal-avatar'), who, eye)
-    const big = el('p', '', 'cc-big wal-big')
-    const paintBig = () => {
-      const v = getSave().ledger
-      big.dataset.v = v.toFixed(2)
-      eye.setAttribute('aria-label', hideBal ? 'Show balance' : 'Hide balance')
-      eye.innerHTML = hideBal ? '<svg viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A9.8 9.8 0 0 1 12 5c5 0 9 4.5 10 7-.4 1-1.3 2.4-2.6 3.7M6.6 6.6C4.5 8 3 10 2 12c1 2.5 5 7 10 7 1.6 0 3-.4 4.3-1"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M2 12c1-2.5 5-7 10-7s9 4.5 10 7c-1 2.5-5 7-10 7S3 14.5 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>'
-      if (hideBal) { big.replaceChildren('$ ‚Ä¢‚Ä¢‚Ä¢‚Ä¢‚Ä¢‚Ä¢'); return }
-      const [w, c] = v.toFixed(2).split('.')
-      big.replaceChildren(`$${Number(w).toLocaleString('en-US')}`, el('small', `.${c}`))
-    }
-    eye.onclick = () => { hideBal = !hideBal; try { localStorage.setItem('gd.wallet.hide', hideBal ? '1' : '0') } catch { /* private mode */ } paintBig(); paintSplit() }
-    paintBig()
-    const idRow = el('div', '', 'wal-id')
-    const chips = __STUDIO_TITLE__ ? [] : gameWalletChip()
-    // Players who signed in with a NEAR wallet see that wallet here too: its account and real NEAR balance.
-    const nearChip = __STUDIO_TITLE__ ? null : nearWalletChip()
-    if (nearChip) chips.push(nearChip)
-    if (chips.length) idRow.append(...chips)
-    else idRow.append(el('small', `Wallet ID ${hasHandle ? '@' + save.username : 'guest'}`))
-    const details = el('details', '', 'wal-wallet-details')
-    details.append(el('summary', 'Wallet details'), idRow)
-    const split = el('p', '', 'cc-split wal-split')
-    const paintSplit = () => { const b = balanceSplit(); split.replaceChildren(); for (const [k, v] of [['Earned in the city', b.earned], ['Topped up', b.toppedUp]] as const) { const c = el('span'); c.append(el('small', k), el('b', hideBal ? '$ ‚Ä¢‚Ä¢‚Ä¢‚Ä¢' : `$${v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`)); split.append(c) } }
-    paintSplit()
-    // Which money goes first, in one line (state.ts settleBuckets): earned, then topped up.
-    const splitNote = el('p', __STUDIO_TITLE__ ? 'Play money cannot be withdrawn.' : 'Earned balance is spent first. Play money cannot be withdrawn.', 'wal-split-note')
-    const tick = window.setInterval(() => {
-      if (ccSheet.hidden || sheetTitle.textContent !== 'Balance' || !big.isConnected) { clearInterval(tick); return }
-      if (big.dataset.v !== getSave().ledger.toFixed(2)) { paintBig(); paintSplit(); paintSpend(); paintAssets(); paintRecent() }
-    }, 1000)
-    const topBtn = el('button', 'Top up', 'topup-go')
-    topBtn.type = 'button'
-    const credited = () => { paintStatus(); paintBig(); paintSplit(); paintSpend(); paintAssets(); paintRecent(); if (recent instanceof HTMLDetailsElement) recent.open = true; recent.scrollIntoView({ behavior: 'smooth', block: 'nearest' }) }
-    // Ranks moved to the Profile and "Things to buy" to the shop: the Balance is the money, what it bought and
-    // the wallets you watch.
-    const spend = el('div', '', 'cc-spend')
-    const go = (fn: () => void) => () => { closeSheet(); setCC(false); fn() }
-    const paintSpend = () => { spend.replaceChildren() }
-    topBtn.onclick = () => {
-      topBtn.disabled = true; topBtn.textContent = 'Opening‚Ä¶'
-      // The chunk can 404 if the site was redeployed after this tab loaded: say so and offer a reload instead of failing silently.
-      topupModule().then((m) => { topBtn.remove(); m.renderTopup(topSlot, credited) }).catch(() => {
-        topBtn.remove()
-        const fix = el('button', 'Reload to top up', 'topup-go'); fix.type = 'button'; fix.onclick = () => location.reload()
-        topSlot.replaceChildren(el('p', 'The game was updated since you opened it. Reload to load the top-up.', 'cc-muted'), fix)
-      })
-    }
-    const topSlot = el('div', '', __STUDIO_TITLE__ ? 'studio-wallet-topup' : '')
-    const openBuyBalance = () => {
-      if (__STUDIO_TITLE__) {
-        if (!topSlot.querySelector('.studio-buy-packs')) renderStudioBuyBalance(topSlot)
-      } else topBtn.click()
-      window.setTimeout(() => topSlot.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 150)
-    }
-    // Everything held, valued at practice prices.
-    const assets = el('div', '', 'wal-assets')
-    // Assets, NFTs and Watchlist tabs (walletHoldings.ts).
-    const paintAssets = () => renderHoldings(assets, { profile: go(() => ui.open('profile')) })
-    paintSpend(); paintAssets()
-    // The transfer buttons go straight to the existing cash hub. Opening is
-    // play money only; authentication, balance and review checks stay there.
-    const cash = (mode: 'send' | 'request' | 'receive') => () => void import('./cash.ts').then((c) => c.openCashHub(mode))
-    const keys = walletQuickKeys({
-      topup: openBuyBalance,
-      send: cash('send'), request: cash('request'), receive: cash('receive'),
-      shop: go(() => ui.open('boutique')),
-      trade: go(() => ui.open('trade')),
-    })
-    if (__STUDIO_TITLE__) {
-      hero.classList.add('studio-wallet-compact')
-      const topLabel=keys.querySelector('[data-wallet-action="topup"] small')
-      if(topLabel)topLabel.textContent='Buy balance'
-    }
-    hero.append(greet, big)
-    if (!__STUDIO_TITLE__) hero.append(split)
-    hero.append(splitNote, keys)
-    if (!__STUDIO_TITLE__) hero.append(details)
-    sheetBody.replaceChildren(hero)
-    const TX_ICO: Record<string, string> = {
-      in: '<svg viewBox="0 0 24 24"><path d="M17 7 7 17m0 0h7.5M7 17V9.5"/></svg>',
-      out: '<svg viewBox="0 0 24 24"><path d="M7 17 17 7m0 0H9.5M17 7v7.5"/></svg>',
-      trade: '<svg viewBox="0 0 24 24"><path d="M4 16.5 9.5 11l3.5 3.5L20 7.5M15 7.5h5v5"/></svg>',
-      gig: '<svg viewBox="0 0 24 24"><rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5M3.5 12.5h17"/></svg>',
-      tax: '<svg viewBox="0 0 24 24"><path d="M4 11 12 4.5l8 6.5v8.5h-5v-5H9v5H4V11Z"/></svg>',
-      coin: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M14.6 9.4c-.5-.9-1.4-1.4-2.6-1.4-1.5 0-2.6.8-2.6 1.9 0 1.2 1 1.7 2.6 2.1 1.7.4 2.8 1 2.8 2.2 0 1.2-1.1 2-2.8 2-1.3 0-2.4-.6-2.9-1.6M12 6.4v1.6m0 8v1.6"/></svg>',
-    }
-    // Recent: the balance moves, newest first, with the amount on the right.
-    const recent = __STUDIO_TITLE__ ? el('details', '', 'wal-recent studio-wallet-activity') : el('div', '', 'wal-recent')
-    const recentItems = __STUDIO_TITLE__ ? el('div', '', 'studio-wallet-activity-items') : recent
-    if (__STUDIO_TITLE__) recent.append(el('summary', 'Recent activity'), recentItems)
-    let showAll = false
-    const paintRecent = () => {
-      const moves = getSave().activities.filter((a) => a.kind === 'money' || a.kind === 'trade' || a.kind === 'gig' || a.kind === 'tax' || /\$/.test(a.detail + a.label))
-      const head = el('div', '', 'wal-recent-head')
-      if (!__STUDIO_TITLE__) head.append(el('b', 'Recent activity'))
-      if (moves.length > 4) { const all = el('button', showAll ? 'Show less' : 'See all', 'wal-see'); all.type = 'button'; all.onclick = () => { showAll = !showAll; paintRecent() }; head.append(all) }
-      recentItems.replaceChildren()
-      if (head.hasChildNodes()) recentItems.append(head)
-      for (const a of showAll ? moves : moves.slice(0, 4)) {
-        const m = a.detail.match(/^([+-])?\$([\d,]+(?:\.\d+)?)/) ?? a.label.match(/([+-])\$([\d,]+(?:\.\d+)?)/)
-        const sign = m?.[1] ?? (/^(Bought|Paid|Grind Pass ¬∑|Grind Pass tier skip|Staked)/.test(a.label) ? '-' : /^(Top-up|Starting|Sign-up|Sold|Unstaked)/.test(a.label) ? '+' : '')
-        const row = el('div', '', 'wal-tx')
-        // An icon for what kind of move it was (money in, money out, a trade, a job, family), not initials.
-        const kind = a.kind === 'trade' ? 'trade' : a.kind === 'gig' ? 'gig' : a.kind === 'tax' ? 'tax' : sign === '+' ? 'in' : sign === '-' ? 'out' : 'coin'
-        const ico = el('span', '', `wal-tx-ico t-${kind}`); ico.innerHTML = TX_ICO[kind]!
-        // A trade says how much of what, at what price: "0.0021 BTC at $64,281.50".
-        const deal = a.kind === 'trade' ? (a.detail.match(/:\s*(.+? at \$[\d,]+(?:\.\d+)?)/)?.[1] ?? a.detail.match(/practice at (\$[\d,]+(?:\.\d+)?)/)?.[1]?.replace(/^/, 'at ') ?? '') : ''
-        const nm = el('div'); nm.append(el('b', a.label === 'World 1 reward' ? 'The Internet reward' : a.label), el('small', deal ? `${when(a.at)} ¬∑ ${deal}` : when(a.at)))
-        row.append(ico, nm, el('span', m ? `${sign}$${m[2]}` : '', `wal-tx-amt${sign === '+' ? ' in' : sign === '-' ? ' out' : ''}`))
-        recentItems.append(row)
-      }
-      if (!moves.length) recentItems.append(el('p', 'No balance moves yet. Pass a course or check in to earn your first dollars.', 'cc-muted'))
-    }
-    paintRecent()
-    // Keep saved public addresses available, but not as a primary wallet
-    // action or an automatic third-party lookup when Balance opens.
-    const monitor = el('details', '', 'wal-watch-secondary')
-    const watched = el('div', '', 'watch-card')
-    monitor.append(el('summary', 'Monitor a public address'), watched)
-    monitor.addEventListener('toggle', () => {
-      if (monitor.open && !watched.hasChildNodes() && watched.dataset.loading !== '1') {
-        watched.dataset.loading = '1'
-        void import('./watchWallet.ts').then((m) => { if (monitor.open && monitor.isConnected) m.renderWatch(watched) }).catch(() => { watched.textContent = 'Address monitor unavailable.' }).finally(() => { delete watched.dataset.loading })
-      }
-    })
-    if (__STUDIO_TITLE__) sheetBody.append(studioRealWalletCard({ signedIn: save.signedUp, onBuy: openBuyBalance }))
-    sheetBody.append(topSlot, recent, assets, monitor)
-    sheetBody.scrollTop = 0
-  })
-  must('#cc-sheet-back').addEventListener('click', () => {
-    const wasNotes = ccSheet.classList.contains('cc-notifications')
-    if (wasNotes && noteInbox.back(sheetBody)) return
-    closeSheet()
-    if (wasNotes) must<HTMLButtonElement>('#cc-bell').focus({preventScroll:true})
-  })
-  railToggle.addEventListener('click', () => { const opening = document.body.classList.contains('rail-shut'); if (opening) journeyStep('menu_open'); setCC(opening) })
-  nav.addEventListener('click', (event) => {
-    const target = event.target as HTMLElement
-    if (target === nav) { setCC(false); return } // tap outside the modules closes
-    // composedPath, not closest: a sheet button that removes itself on click (Top up) is detached by now and would close everything.
-    if (event.composedPath().includes(ccSheet) || !target.isConnected) return
-    const hit = target.closest('button, a')
-    if (hit?.id === 'cc-dismiss') { setCC(false); railToggle.focus({ preventScroll: true }); return }
-    // Buttons that open a sheet inside the control centre (Career, Feed, ...) must not close it: closing runs
-    // closeSheet, so the sheet flashed open then vanished. Only close when the tap left no sheet open.
-    if (!hit || hit.closest('#cc-keylist') || ['cc-keys', 'cc-bell', 'cc-status', 'cc-msg', 'cc-career', 'cc-feed', 'cc-needs', 'cc-for-you-key', 'cc-quests', 'cc-memes'].includes(hit.id)) return
-    window.setTimeout(() => { if (ccSheet.hidden) setCC(false) }, 0)
-  })
-  window.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || document.body.classList.contains('rail-shut')) return
-    if (!ccSheet.hidden) closeSheet(); else setCC(false)
-  })
-  // Shortcuts: the keyboard keys, as a page in the menu (it used to unfold under the grid, behind the joystick on
-  // phones). View, zoom and turning live on the camera key at the top right.
-  must('#cc-keys').addEventListener('click', () => openSheet('Shortcuts', () => {
-    const keys = document.createElement('div'); keys.className = 'cc-keys cc-keys-sheet'
-    const dl = document.querySelector('#cc-keylist dl')?.cloneNode(true)
-    if (dl) keys.append(dl)
-    const tip = document.createElement('p'); tip.className = 'cc-ctl-note'; tip.textContent = 'On a phone, the camera key at the top right has the same moves: first or third person, zoom, look round, turn your body and Face me.'
-    sheetBody.replaceChildren(keys, tip)
-  }))
-  // Quests: today's quests as a page in the menu, each with where it happens and a Go key; the streak on top.
-  // The number on the key is how many are left today.
-  const QUEST_AT: Record<string, [string, string]> = { 'Pass a course': ['Campus', '\u{1F393}'], 'Gym set': ['Gym', '\u{1F3CB}\uFE0F'], [QUEST_CAFE]: [CAFE_NAME, '\u2615'], 'Post a meme': ['', '\u{1F4E3}'], 'Visit the Chain Atlas': ['Chain Gallery', '\u26D3\uFE0F'], 'Carbon desk': ['Carbon desk', '\u{1F331}'] }
-  const questsLeft = must<HTMLElement>('#cc-quests-left')
-  const paintQuestKey = () => { try { const left = todayTasks(getSave()).filter((t) => !t.done).length; questsLeft.hidden = left === 0; questsLeft.textContent = String(left) } catch { /* save still loading */ } }
-  const renderQuests = () => {
-    const s = getSave(), tasks = todayTasks(s), done = tasks.filter((t) => t.done).length
-    const head = el('div', '', 'qs-head')
-    head.append(el('b', done === tasks.length ? 'All done today. Well played!' : `${done} of ${tasks.length} done today`),
-      el('small', s.streak > 0 ? `\u{1F525} ${s.streak}-day streak \u00B7 one quest a day keeps it going` : 'Finish one quest today to start a streak'))
-    const bar = el('div', '', 'qs-bar'); const fill = el('i'); fill.style.width = `${tasks.length ? Math.round((done / tasks.length) * 100) : 0}%`; bar.append(fill)
-    const list = el('div', '', 'qs-list')
-    for (const t of tasks) {
-      const [place, icon] = QUEST_AT[t.label] ?? ['', '\u2B50']
-      const row = el('div', '', `qs-row${t.done ? ' done' : ''}`)
-      const txt = el('div', '', 'qs-text'); txt.append(el('b', t.label), el('small', t.done ? 'Done today' : place ? `At ${place}` : 'Anywhere in the city'))
-      row.append(el('span', icon, 'qs-ico'), txt)
-      if (t.done) row.append(el('span', '\u2713', 'qs-tick'))
-      else if (t.label === 'Post a meme') { const go = el('button', 'Go', 'qs-go'); go.type = 'button'; go.onclick = () => openMemes(true); row.append(go) }
-      else if (place) { const go = el('button', 'Go', 'qs-go'); go.type = 'button'; go.onclick = () => { setCC(false); travelHook(place, true) }; row.append(go) }
-      list.append(row)
-    }
-    sheetBody.replaceChildren(head, bar, list, el('p', 'New quests every day. They come back at midnight.', 'cc-ctl-note'))
-  }
-  must('#cc-quests').addEventListener('click', () => openSheet('Daily quests', renderQuests, 'quests'))
-  // The Rug Radar: three new tokens a day, results tomorrow (the reason to come back). Its key glows with a 1
-  // when results or today's tokens are waiting; a once-a-day note says which.
-  const openRadar = () => { setCC(false); void import('./rugRadar.ts').then((m) => m.openRugRadar((t) => ui.toast(t))) }
-  must('#cc-radar').addEventListener('click', openRadar)
-  const paintRadar = () => void import('./rugRadar.ts').then((m) => {
-    const st = m.radarState(), dot = document.getElementById('cc-radar-dot')
-    if (dot) dot.hidden = st === 'done'
-    const day = new Date().toISOString().slice(0, 10)
-    if (st === 'results') notify('Your Rug Radar results are in', 'See what happened to yesterday\'s three tokens, and whether you were right.', `radar-res-${day}`, 'radar')
-    else if (st === 'call') notify('Today\'s Rug Radar', 'Three brand-new tokens to read. Make your calls; the results unlock tomorrow.', `radar-call-${day}`, 'radar')
-  })
-  window.addEventListener('gd:revealed', () => window.setTimeout(paintRadar, 9000), { once: true })
-  window.setInterval(paintRadar, 120_000)
-  paintQuestKey(); window.setInterval(paintQuestKey, 5000)
-  // Messages tab: private threads (server-side).
-  must('#cc-msg').addEventListener('click', () => void openInbox())
-  mountMessages({
-    openSheet,
-    body: () => sheetBody,
-    isOpen: (title) => !ccSheet.hidden && sheetTitle.textContent === title,
-  })
-  must('#cc-bell').addEventListener('click', enterNotes)
-  const openCareer = (tab?: unknown) => openSheet('Career', () => renderCareer(sheetBody, (to) => { follow(to) }, () => { void publishProfile() }, typeof tab === 'string' ? tab : 'courses'), 'career')
-  const openFeed = () => openSheet('City Feed', () => renderFeed(sheetBody, (to) => { follow(to) }))
-  window.addEventListener('gd:career', (e) => { setCC(true); openCareer((e as CustomEvent).detail) })
-  // Career > Lessons: close the control centre first (same order as every other menu item), then open that exact
-  // course in the lesson sheet on the next tick, so the menu's own close can never swallow the course sheet.
-  window.addEventListener('gd:marketing', (e) => {
-    const startClip = (e as CustomEvent<number>).detail
-    setCC(false)
-    window.setTimeout(() => ui.open('learn', { course: 'marketing', startClip }), 0)
-  })
-  window.addEventListener('gd:course', (e) => {
-    const course = (e as CustomEvent).detail as SkillId
-    setCC(false)
-    window.setTimeout(() => ui.open('learn', { course }), 0)
-  })
-  careerOpeners.career = openCareer; careerOpeners.feed = openFeed
-  const runStep = (go: string) => {
-    if (go === 'mentor') {
-      mentor.undismiss()
-      if (interiors.inside) leaveRoom()
-      if (Math.hypot(pos.x, pos.z + 40.4) < 4) { firstOpened = true; mentor.start(nextMission() ?? 'internet') }
-      else { firstOpened = false; travelHook('Campus', false) }
-      return
-    }
-    if (go.startsWith('career:')) { window.dispatchEvent(new CustomEvent('gd:career', { detail: go.slice(7) })); return }
-    if (go.startsWith('course:')) { window.dispatchEvent(new CustomEvent('gd:course', { detail: go.slice(7) })); return }
-    if (go.startsWith('cert:')) { void import('./certs.ts').then((m) => m.openCertificate(go.slice(5) as SkillId)); return }
-    follow(go)
-  }
-  // Free Will upgrade: residents live their own day; your character keeps earning while you are away.
-  crowd.setFreeWill(ownsFreeWill())
-  window.addEventListener('gd:freewill', () => crowd.setFreeWill(ownsFreeWill()))
-  // The away pay is settled once per signed-in save before "last seen" is moved on. On a cold open the account
-  // (and its save) can arrive after this code first runs; marking "seen" before settling wiped the hours away,
-  // which is why Free Will often paid nothing.
-  let settledFor = ''
-  const awayCheck = () => { const line = settleAway(); settledFor = ownsFreeWill() ? slotKey() : ''; if (line) notify('While you were away', line, `away-${Date.now()}`, 'balance') }
-  const seenNow = () => { if (settledFor !== slotKey()) awayCheck(); else markSeen() }
-  window.setTimeout(awayCheck, 4000)
-  window.setInterval(() => { if (document.visibilityState === 'visible') seenNow() }, 30_000)
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') seenNow(); else awayCheck() })
-  // Back from a locked screen or another app: many phones quietly wipe what the GPU drew once (the reflected light
-  // every surface gets) without reporting a lost context, and the city came back dark under a bright sky. Draw it
-  // again whenever the game returns after a few seconds away, on the next frame (cheap, and only then).
-  {
-    let hiddenAt = 0
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') { hiddenAt = performance.now(); return }
-      if (!hiddenAt || performance.now() - hiddenAt < 1500) return
-      hiddenAt = 0
-      requestAnimationFrame(() => {
-        if (renderer.getContext().isContextLost()) return // the restore handler redraws it when the context is back
-        refreshGpu('resume'); redrawSoon(); watchBlank()
-      })
-    })
-  }
-  // Back from the browser's page cache (some phones keep the page frozen there when the browser is minimised).
-  window.addEventListener('pageshow', (e) => { if ((e as PageTransitionEvent).persisted && !renderer.getContext().isContextLost()) { refreshGpu('pageshow'); redrawSoon(); watchBlank() } })
-  // Leaving (app switch, closing the tab): note whether the player is at home right now, not up to 2 s ago.
-  const noteHome = () => { if (homeRestored) rememberHome(atHome()?.home ?? null) }
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') noteHome() })
-  window.addEventListener('pagehide', noteHome)
-  window.addEventListener('pagehide', () => seenNow())
-  // Free Will lives on the Needs & mood page now (the owner's call, 2 Dec), at $100 in-game.
-  const freeWillCard = () => {
-    const card = el('div', '', 'cr-card fw-card')
-    const owned = ownsFreeWill()
-    card.append(el('strong', `Free Will${owned ? ' ¬∑ on' : ` ¬∑ ${money(FREE_WILL_PRICE)} in-game`}`),
-      el('p', 'City people live their own day (work, lunch, prayer, home), have moods and talk to you. Your character keeps working or studying while you are offline (up to 8 h of modest in-game pay).', 'cc-muted'))
-    if (!owned) {
-      const b = el('button', `Unlock for ${money(FREE_WILL_PRICE)} in-game`, 'cr-btn primary')
-      b.onclick = () => { const r = buyFreeWill(); ui.toast(r.ok ? r.message : `${r.message} Earn it in the city or add funds with a top-up.`); if (r.ok) card.replaceWith(freeWillCard()) }
-      card.append(b, el('p', 'Paid from your in-game balance. Top up from Balance if you need more.', 'cc-muted'))
-    }
-    return card
-  }
-  setStepSource(() => { const st = nextStep(); return { ...st, run: () => runStep(st.go) } })
-  runStepRef = runStep
-  // Keep the existing learning route reachable from the city menu without an always-visible HUD.
-  const learnKey = document.getElementById('cc-learn')
-  let learnGo = 'mentor'
-  const paintLearn = () => {
-    const s = getSave(), passed = SKILL_ORDER.filter((id) => s.skills[id]?.passed)
-    const t = document.getElementById('cc-learn-title'), sub = document.getElementById('cc-learn-sub')
-    const nextId = nextMission()
-    if (!passed.length) { learnGo = 'mentor'; if (t) t.textContent = 'Learn at Campus'; if (sub) sub.textContent = translate('How the internet works') }
-    else if (nextId) { learnGo = `course:${nextId}`; if (t) t.textContent = `Next lesson: ${lessonDisplayTitle(nextId)}`; if (sub) sub.textContent = `${passed.length} passed ¬∑ finish a section to earn its certificate` }
-    else { learnGo = 'panel:profile'; if (t) t.textContent = 'Every course passed'; if (sub) sub.textContent = 'Your CV and certificates' }
-    // Other city controls remain available before the first lesson.
-    for (const id of ['nav-boutique']) { const b = document.getElementById(id); if (b) b.hidden = false }
-    if (learnKey) { learnKey.hidden = __STUDIO_TITLE__; if (t) learnKey.setAttribute('aria-label', t.textContent ?? 'Learn') }
-    const grid = document.querySelector('#nav .cc-grid')
-    if (grid) grid.classList.toggle('few', [...grid.querySelectorAll<HTMLElement>('.cc-item')].filter((b) => !b.hidden).length <= 4)
-  }
-  learnKey?.addEventListener('click', () => { setCC(false); runStep(learnGo) })
-  paintLearn()
-  // Daily check-in: many players never found it. When today's reward is ready, a card sits under the next lesson
-  // with a Claim key that claims it right there, and the bell carries a reminder. The reward maths is luxury.ts's.
-  const streakCard = document.createElement('div')
-  streakCard.className = 'cc-card cc-wide'
-  streakCard.id = 'cc-streak'
-  streakCard.hidden = true
-  const streakText = document.createElement('span'); streakText.className = 'cc-learn-text'
-  const streakTitle = document.createElement('strong'), streakSub = document.createElement('small')
-  streakText.append(streakTitle, streakSub)
-  const streakIcon = document.createElement('span'); streakIcon.className = 'cc-circle cc-accent'
-  streakIcon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-6 1-9z"/></svg>'
-  const claimKey = document.createElement('button'); claimKey.type = 'button'; claimKey.className = 'cc-claim'; claimKey.textContent = 'Claim'
-  streakCard.append(streakIcon, streakText, claimKey)
-  learnKey?.after(streakCard)
-  const streakReward = (st: ReturnType<typeof loginState>) => {
-    // Same rule as claimDaily: the streak goes on from yesterday, or starts again at day 1.
-    const y = new Date(); y.setDate(y.getDate() - 1)
-    const next = st.last === y.toLocaleDateString('en-CA') ? st.streak + 1 : 1
-    return { day: next, usd: Math.min(15, 4 + next) }
-  }
-  const paintStreak = () => {
-    const st = loginState()
-    streakCard.hidden = !st.claimable || quietStart()
-    if (!st.claimable || quietStart()) return
-    const r = streakReward(st)
-    streakTitle.textContent = `Daily streak ¬∑ day ${r.day}`
-    streakSub.textContent = `Your check-in reward is ready: +$${r.usd} in-game`
-    notify('Daily streak reward ready', `Day ${r.day} ¬∑ +$${r.usd} in-game. Tap to claim it.`, `streak-${new Date().toLocaleDateString('en-CA')}`, 'streak')
-  }
-  const claimStreak = () => {
-    if (!loginState().claimable) { paintStreak(); return }
-    claimKey.disabled = true
-    const line = claimDaily()
-    ui.toast(`Daily streak claimed ¬∑ ${line}`)
-    for (const n of getNotes()) if (!n.read && n.go === 'streak') markRead(n.id)
-    try { paintStatus() } catch { /* the balance card repaints on the next open */ }
-    claimKey.disabled = false
-    paintStreak()
-  }
-  claimKey.addEventListener('click', (e) => { e.stopPropagation(); claimStreak() })
-  window.addEventListener('gd:streak-claim', claimStreak)
-  window.addEventListener('gd:revealed', () => window.setTimeout(paintStreak, 2500), { once: true })
-  window.setInterval(paintStreak, 60_000) // a new day while playing
-  window.setInterval(() => { try { paintLearn() } catch { /* booting */ } }, 2000)
-  // Featured this visit: one activity tile in the menu, a different one each session, cycling in order so the
-  // same one never shows twice in a row (the last one is kept on this device). Hidden on the first city entry.
-  {
-    const FEATURES = [
-      { id: 'trade', title: 'Trading floor', sub: 'Practise with play money only', go: 'place:Trading floor', icon: '<path d="M4 5v14h16M8 15l3.5-4 3 2.5L19 8"/>' },
-      { id: 'beach', title: 'The beach', sub: 'Take the metro south to the sand and the sea', go: 'place:Beach', icon: '<circle cx="12" cy="8" r="3.2"/><path d="M3 17c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0M3 21c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0"/>' },
-      { id: 'wardrobe', title: 'Wardrobe', sub: 'Everyday looks are free: try one on', go: 'panel:boutique', icon: '<path d="M6 7h12l-1 13H7L6 7Zm3 0a3 3 0 0 1 6 0"/>' },
-      { id: 'mcgrind', title: 'McGrind job', sub: 'Work a shift at the counter for in-game pay', go: 'place:McGrind', icon: '<path d="M5 10h14l-1.5 9h-11L5 10Zm2-4h10l1 4H6l1-4Z"/>' },
-    ]
-    let pick = FEATURES[0]!
-    try {
-      const now = sessionStorage.getItem('gd.featured.now')
-      const held = FEATURES.find((f) => f.id === now)
-      if (held) pick = held
-      else {
-        const last = FEATURES.findIndex((f) => f.id === localStorage.getItem('gd.featured.last'))
-        pick = FEATURES[(last + 1) % FEATURES.length]!
-        sessionStorage.setItem('gd.featured.now', pick.id); localStorage.setItem('gd.featured.last', pick.id)
-      }
-    } catch { /* private mode: the trading floor */ }
-    const card = document.createElement('button')
-    card.type = 'button'; card.className = 'cc-quick-choice'; card.id = 'cc-featured'
-    card.hidden = true // Keep the route and rotation, but show only For You and Needs in the menu.
-    card.dataset.feature = pick.id
-    card.dataset.destination = pick.go
-    card.setAttribute('aria-label', `Featured: ${pick.title}. ${pick.sub}`)
-    card.append(el('strong', pick.title))
-    card.addEventListener('click', () => { runStep(pick.go) })
-    picks.append(card)
-  }
-  must('#cc-career').addEventListener('click', () => { setCC(false); ui.open('learn') })
-  must('#cc-feed').addEventListener('click', openFeed)
-  onCareer(() => { paintStatus(); if (!ccSheet.hidden && sheetTitle.textContent === 'City Feed') renderFeed(sheetBody, (to) => { follow(to) }) })
-  must('#cc-status').addEventListener('click', openBalance)
-  // Fetch the top-up chunk now (while this build's assets are live) and re-sync credited top-ups for a known wallet.
-  void topupModule().then((m) => m.autoSyncTopups(paintStatus)).catch(() => {})
-  onNotesChange(() => { if (!ccSheet.hidden && ccSheet.classList.contains('cc-notifications')) renderNotes() })
-  // Camera zoom/turn: external #cam-dock buttons + pinch/scroll (input.ts).
-  const dot = railToggle.querySelector('.cc-dot') as HTMLElement
-  const bellBadge = must<HTMLElement>('#cc-bell-badge')
-  // Unread things are hard to miss: a red count on the menu key (notifications and messages together), and a
-  // banner that slides in when notifications arrive (once per visit for what was already waiting). Tap it to open.
-  const menuCount = document.createElement('span'); menuCount.className = 'cc-count'; menuCount.hidden = true; railToggle.append(menuCount)
-  let banner: HTMLElement | null = null, bannerTimer = 0, seenUnread = -1
-  const openNotes = () => { setCC(true); enterNotes() }
-  if (__STUDIO_TITLE__) {
-    syncStudioMenu = mountStudioPhoneMenu(nav, {
-      lesson: () => { const id = nextMission(); return id ? lessonDisplayTitle(id) : null },
-      play: () => { const id = nextMission(); setCC(false); if (id) runStep(`course:${id}`); else ui.open('profile') },
-      playground: () => { setCC(false); void import('./practiceLab.ts').then(m => m.runLab('risk', true)) },
-      needs: () => { must<HTMLButtonElement>('#cc-needs').click() },
-      profile: () => { setCC(false); ui.open('profile') },
-      wallet: openBalance,
-      settings: () => { setCC(false); ui.open('settings') },
-      close: () => { setCC(false); railToggle.focus({ preventScroll: true }) },
-      soundBlocked: () => ui.toast('This browser blocked the music. Tap again.'),
-    })
-    const hud = mountStudioHud(stick, {
-      campus: () => ui.open('learn'),
-      playground: () => { void import('./practiceLab.ts').then(m => m.runLab('risk', true)) },
-      profile: () => ui.open('profile'),
-      map: () => ui.open('city'),
-      alerts: openNotes,
-      balance: () => { setCC(true); openBalance() },
-    })
-    const readout = () => {
-      const save = getSave()
-      hud.readout(`$${save.ledger.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, rankFor(save.xp).label)
-    }
-    readout()
-    subscribe(readout)
-    const alertCount = () => hud.badge(quietStart() ? 0 : unreadCount())
-    alertCount()
-    onNotesChange(alertCount)
-  }
-  // Calm: the banner waits until nothing else is on screen (a panel, a menu sheet, Zahra's card), then shows
-  // for five seconds. It never lands on top of something the player is reading.
-  let bannerWait = 0
-  const showBanner = (n: number) => {
-    const busy = document.body.classList.contains('sheet-open') || document.body.classList.contains('cc-sheet-on') || document.body.classList.contains('mentor-on') || !!document.getElementById('cert-dlg') || !!document.getElementById('gd-modal')
-    if (busy) { window.clearTimeout(bannerWait); bannerWait = window.setTimeout(() => { const now = unreadCount(); if (now > 0) showBanner(now) }, 4000); return }
-    banner?.remove(); window.clearTimeout(bannerTimer)
-    const first = getNotes().find((x) => !x.read)
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'note-banner'
-    b.setAttribute('aria-label', `${n} new notification${n === 1 ? '' : 's'}. Open them.`)
-    const bell = el('span', 'üîî', 'nb-bell')
-    const text = el('span', '', 'nb-text')
-    text.append(el('b', n === 1 ? '1 new notification' : `${n > 9 ? '9+' : n} new notifications`), el('span', first?.title ?? 'Tap to see what is new', 'nb-line'))
-    const go = el('span', 'Open', 'nb-go')
-    b.append(bell, text, go)
-    b.onclick = () => { b.remove(); banner = null; openNotes() }
-    document.body.append(b); banner = b
-    requestAnimationFrame(() => b.classList.add('in'))
-    bannerTimer = window.setTimeout(() => { b.classList.remove('in'); window.setTimeout(() => { b.remove(); if (banner === b) banner = null }, 400) }, 5000)
-  }
-  // Prayer reminders (prayer.ts, opt-in on the Masjid card): the same banner, with the crescent; tap for the times.
-  // Prayer reminders stay off with the places of worship (FAITH_PLACES, the owner's call, 3 Dec).
-  if (FAITH_PLACES) startPrayerReminders((title, line) => {
-    banner?.remove(); window.clearTimeout(bannerTimer); banner = null
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'note-banner pt-banner'
-    b.setAttribute('aria-label', `${title}. Open prayer times.`)
-    const icon = el('span', '', 'nb-bell'); icon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 3.2A8.5 8.5 0 1 0 20.8 15 7 7 0 0 1 15.5 3.2Z"/></svg>'
-    const text = el('span', '', 'nb-text'); text.append(el('b', title), el('span', line, 'nb-line'))
-    b.append(icon, text, el('span', 'Times', 'nb-go'))
-    b.onclick = () => { b.remove(); ui.open('prayertimes') }
-    document.querySelector('.pt-banner')?.remove()
-    document.body.append(b)
-    requestAnimationFrame(() => b.classList.add('in'))
-    window.setTimeout(() => { b.classList.remove('in'); window.setTimeout(() => b.remove(), 400) }, 15000)
-  })
-  window.setInterval(() => {
-    const n = unreadCount()
-    const total = quietStart() ? 0 : n + dmUnread()
-    menuCount.hidden = total === 0
-    menuCount.textContent = total > 9 ? '9+' : String(total)
-    dot.hidden = true
-    bellBadge.hidden = n === 0 || quietStart()
-    bellBadge.textContent = n > 9 ? '9+' : String(n)
-    must('#cc-msg').classList.toggle('has-unread', dmUnread() > 0)
-    // The banner: only in the open city (not over the menu, a panel, the title, a selfie or a skit).
-    const clear = performance.getEntriesByName('gd:revealed').length > 0 && document.body.classList.contains('rail-shut') && !ui.isOpen() && ccSheet.hidden
-      && !document.body.classList.contains('selfie-mode') && !document.body.classList.contains('drone-mode') && !document.body.classList.contains('glass-mode') && !document.getElementById('sk-bar') && !document.querySelector('.mentor:not([hidden])')
-    // A prayer reminder on screen keeps its place; the notifications banner waits for it to go.
-    if (!clear || document.querySelector('.pt-banner') || quietStart()) return
-    if (n > 0 && (seenUnread < 0 || n > seenUnread)) showBanner(n)
-    seenUnread = n
-  }, 800)
-  const identity = () => {
-    const save = getSave()
-    return { name: save.name, username: save.username, body: save.body, tint: save.tint }
-  }
-  const onlineChip = document.createElement('button')
-  onlineChip.type = 'button'; onlineChip.id = 'online-chip'; onlineChip.className = 'pill'; onlineChip.hidden = true
-  let onlineNow = 1
-  // Live presence stays separate from the all-time visitor tally and powers Players and lessons.
-  let activeToday = 0
-  let visitorsAll: number | null = null
-  let statsSettled = false
-  const paintChip = () => {
-    const today = Math.max(activeToday, onlineNow)
-    const now = document.createElement('b')
-    if (__STUDIO_TITLE__) {
-      // Presence and today's count are different measures; neither is a visitor tally.
-      const label = document.createElement('span'); label.className = 'studio-hud-visitor-label'; label.textContent = 'Visitors'
-      const total = visitorsAll?.toLocaleString('en-US')
-      now.textContent = total ?? '‚Äî'
-      onlineChip.replaceChildren(label, now)
-      onlineChip.hidden = false
-      const detail = total !== undefined ? `${total} visitors all time` : statsSettled ? 'All-time visitor total unavailable' : 'Loading all-time visitor total'
-      onlineChip.setAttribute('aria-label', `${detail}. Open city stats.`)
-      onlineChip.title = `${detail}. Tap for city stats.`
-    } else {
-      const shown = visitorsAll || today
-      now.textContent = `${shown.toLocaleString('en-US')}${visitorsAll ? '+' : ''}`
-      onlineChip.replaceChildren(now)
-      onlineChip.hidden = !shown
-      onlineChip.setAttribute('aria-label', `${onlineNow} online now${activeToday ? `, ${today} played today` : ''}${visitorsAll ? `, ${visitorsAll} visitors all time` : ''}`)
-      onlineChip.title = `${onlineNow} in the city right now${activeToday ? ` ¬∑ ${today} played today` : ''}${visitorsAll ? ` ¬∑ ${visitorsAll.toLocaleString('en-US')} visitors all time` : ''}. Tap for city stats.`
-    }
-    // The count lives on the Players key in the menu now (the owner's call, 2 Dec): a green live badge.
-    const pk = document.getElementById('nav-players')
-    if (pk) {
-      let badge = pk.querySelector<HTMLElement>('.cc-live')
-      if (!badge) { badge = document.createElement('span'); badge.className = 'cc-live'; pk.querySelector('.cc-circle')?.append(badge) }
-      badge.textContent = onlineNow > 99 ? '99+' : String(onlineNow)
-      pk.setAttribute('aria-label', `Players: ${onlineNow} online now${activeToday ? `, ${today} played today` : ''}. Profiles, messages and home invites`)
-    }
-  }
-  // Tap: city stats under the pill. Stays open and refreshes on its own until you close it.
-  const onlineCard = document.createElement('div'); onlineCard.id = 'online-card'; onlineCard.hidden = true
-  onlineCard.setAttribute('role', 'dialog'); onlineCard.setAttribute('aria-label', 'City stats')
-  let onlineCardTimer = 0
-  let statsDashboard = false
-  let lastStats: PublicStats | null = null
-  const closeOnlineCard = () => {
-    const restoreFocus = onlineCard.contains(document.activeElement)
-    onlineCard.hidden = true
-    statsDashboard = false
-    if (restoreFocus) onlineChip.focus({ preventScroll: true })
-    document.body.classList.remove('online-open')
-    window.clearInterval(onlineCardTimer)
-    onlineCardTimer = 0
-  }
-  // Keep the opened City stats card to three useful numbers.
-  const paintOnlineCard = (st: PublicStats | null) => {
-    const mk = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text = '') => { const e = document.createElement(tag); e.className = cls; if (text) e.textContent = text; return e }
-    const card = statsCard(st, onlineNow)
-    const summary = [card.sections[0]?.tiles.find(t => t.label === 'Active today'), card.sections.find(sec => sec.title === 'Learning')?.tiles[0] ?? card.hero[1], card.hero[2]].filter((t): t is NonNullable<typeof t> => !!t)
-    const head = mk('div', 'sc-head')
-    const words = mk('div', 'sc-words'); words.append(mk('p', 'stat-title', statsDashboard ? 'Stats dashboard' : 'City stats'))
-    onlineCard.setAttribute('aria-label', statsDashboard ? 'Stats dashboard' : 'City stats')
-    head.append(words)
-    const tile = (t: { label: string; value: string; sub?: string }) => { const d = mk('div', 'sc-tile sc-big'); d.append(mk('b', '', t.value), mk('span', '', t.label)); if (t.sub && !(__STUDIO_TITLE__ && t.label === 'Learners')) d.append(mk('small', '', t.sub)); return d }
-    const dismiss = mk('button', 'sc-dismiss', '√ó')
-    dismiss.setAttribute('aria-label', 'Close city stats')
-    dismiss.onclick = closeOnlineCard
-    head.append(dismiss)
-    const nodes: HTMLElement[] = [head]
-    if (!st || statsFailed) {
-      const message = mk('div', 'sc-message', statsFailed ? (st ? 'Showing the last available totals.' : 'City totals are unavailable.') : 'Loading city totals‚Ä¶')
-      if (statsFailed) {
-        const retry = mk('button', 'sc-retry', 'Retry')
-        retry.onclick = () => { void loadOnlineStats(); paintOnlineCard(st) }
-        message.append(retry)
-      }
-      nodes.push(message)
-    }
-    if (!statsDashboard && summary.length) { const hero = mk('div', 'sc-hero'); hero.append(...summary.map(tile)); nodes.push(hero) }
-    if (statsDashboard) {
-      const previousScroll = onlineCard.querySelector('.sc-detail')?.scrollTop ?? 0
-      const back = mk('button', 'sc-dashboard', '‚Äπ Back to City stats'); back.type = 'button'
-      back.onclick = () => {
-        statsDashboard = false
-        paintOnlineCard(lastStats)
-        onlineCard.querySelector<HTMLButtonElement>('.sc-dashboard')?.focus({ preventScroll: true })
-      }
-      nodes.push(back)
-      const detail = mk('div', 'sc-detail')
-      detail.setAttribute('role', 'region')
-      detail.setAttribute('aria-label', 'City counts')
-      detail.tabIndex = 0
-      const counts = mk('dl', 'sc-detail-counts')
-      for (const row of formatStatsRows(st, onlineNow)) {
-        if (row.kind === 'row') {
-          const pair = mk('div', 'sc-count-row')
-          pair.append(mk('dt', '', row.label), mk('dd', '', row.value))
-          counts.append(pair)
-        }
-        if (row.kind === 'note') {
-          const notes = mk('details', 'sc-detail-notes')
-          notes.append(mk('summary', '', 'How these numbers are counted'), mk('p', 'sc-detail-note', row.label))
-          detail.append(notes)
-        }
-      }
-      detail.prepend(counts)
-      nodes.push(detail)
-      const focused = onlineCard.contains(document.activeElement)
-      const focusClass = focused ? (document.activeElement as HTMLElement).className : ''
-      onlineCard.replaceChildren(...nodes)
-      detail.scrollTop = previousScroll
-      if (focused) (focusClass === 'sc-dismiss' ? dismiss : focusClass === 'sc-dashboard' ? back : detail).focus({ preventScroll: true })
-      return
-    }
-    const dashboard = mk('button', 'sc-dashboard', 'Stats dashboard'); dashboard.type = 'button'
-    dashboard.onclick = () => {
-      statsDashboard = true
-      paintOnlineCard(lastStats)
-      onlineCard.querySelector<HTMLButtonElement>('.sc-dashboard')?.focus({ preventScroll: true })
-    }
-    nodes.push(dashboard)
-    const who = mk('button', 'stat-players', 'Players online') as HTMLButtonElement; who.type = 'button'
-    who.onclick = () => { closeOnlineCard(); window.dispatchEvent(new Event('gd:players')) }
-    // Share the numbers as a picture card (logo, live figures, a call to play and a QR code).
-    const share = mk('button', 'stat-share', 'Share stats') as HTMLButtonElement; share.type = 'button'
-    share.onclick = () => {
-      share.disabled = true; share.textContent = 'Making the picture‚Ä¶'
-      void Promise.all([import('./shareArt.ts'), import('./sharePicture.ts')]).then(async ([A, S]) => {
-        if (!lastStats) await loadOnlineStats()
-        const statsTheme = S.statsShareTheme()
-        const canvas = await A.statsShareArt(lastStats, statsTheme)
-        const cap = statsCaption(lastStats)
-        await S.sharePicture({ canvas, statsTheme, returnFocus: share, name: 'grind-district-city-stats', heading: 'Share the city stats', text: cap.short, caption: cap.full, url: `${S.SITE}/s/stats`, toast: (m) => ui.toast(m) })
-      }).catch(() => ui.toast('Sharing is not available just now.')).finally(() => { share.disabled = false; share.textContent = 'Share stats' })
-    }
-    const actions = mk('div', 'sc-actions')
-    if (st) actions.append(share)
-    actions.append(who)
-    nodes.push(actions)
-    onlineCard.replaceChildren(...nodes)
-  }
-  let fetchingTotals = false
-  let statsFailed = false
-  const loadOnlineStats = async () => {
-    if (fetchingTotals) return
-    fetchingTotals = true
-    statsFailed = false
-    const request = new AbortController()
-    const timeout = window.setTimeout(() => request.abort(), 22000)
-    const raw = await fetch('/api/track?op=stats', { signal: request.signal }).then((r) => r.ok ? r.json() : null).catch(() => null)
-    window.clearTimeout(timeout)
-    fetchingTotals = false
-    statsSettled = true
-    statsFailed = !isPublicStats(raw)
-    const st = isPublicStats(raw) ? raw : lastStats
-    if (isPublicStats(raw)) garden.set(raw.lessonsPassed, raw.certificates)
-    if (st) {
-      lastStats = st; activeToday = st.activeToday
-      const total = st.visitorsAll
-      if (typeof total === 'number' && Number.isSafeInteger(total) && total >= 0) visitorsAll = total
-      else if (!__STUDIO_TITLE__) visitorsAll = null
-    }
-    if (st || __STUDIO_TITLE__) paintChip()
-    if (!onlineCard.hidden) paintOnlineCard(st)
-  }
-  const openOnlineCard = () => {
-    onlineCard.hidden = false
-    document.body.classList.add('online-open')
-    void loadOnlineStats()
-    paintOnlineCard(lastStats)
-    window.clearInterval(onlineCardTimer)
-    onlineCardTimer = window.setInterval(() => {
-      if (onlineCard.hidden || !document.body.classList.contains('rail-shut')) { closeOnlineCard(); return }
-      void loadOnlineStats()
-    }, 45_000)
-  }
-  onlineChip.onclick = () => { if (!onlineCard.hidden) closeOnlineCard(); else openOnlineCard() }
-  document.addEventListener('pointerdown', (event) => {
-    if (onlineCard.hidden) return
-    const t = event.target as Node | null
-    if (!t || onlineCard.contains(t) || onlineChip.contains(t) || (t instanceof Element && t.closest('.shr-stats'))) return
-    closeOnlineCard()
-  })
-  window.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && !onlineCard.hidden) { event.preventDefault(); closeOnlineCard() }
-  })
-  // The top-bar stats pill keeps the existing public city dashboard one tap away.
-  const refreshFeaturedLesson = mountFeaturedLesson(onlineChip)
-  if (!__STUDIO_TITLE__) mountFirstLessonCard()
-  onActivity((kind) => { if (kind === 'skill') refreshFeaturedLesson() })
-  paintChip()
-  // Studio shows the public tally as soon as the existing aggregate is available, without blocking entry.
-  window.setTimeout(() => { void loadOnlineStats(); window.setInterval(() => { if (!document.hidden) void loadOnlineStats() }, 600_000) }, __STUDIO_TITLE__ ? 0 : 6000)
-  document.body.append(onlineCard)
-  performance.mark('gd:pre-net')
-  // Grind Market (market.ts): your stall sells while you play; online players see it and can buy.
-  const market = createMarket({ toast: (m) => ui.toast(m), myName: () => getSave().name || getSave().username || 'Trader', inMarket: () => interiors.inside === 'market' })
-  const buyFood = (usd: number, label: string, detail: string, fill: Partial<Record<'hunger' | 'energy' | 'social', number>>) => {
-    const r = spendInGame(usd, label, detail)
-    if (!r.ok) { ui.toast(r.message); return }
-    ui.toast(adjustNeeds(fill, 'now') || `${label}. Fed and ready.`)
-  }
-  const net = createNet({
-    scene,
-    me: identity(),
-    onVisit: (v) => void import('./players.ts').then((m) => m.showVisitInvite(v, () => acceptVisit(v))),
-    onMarket: (m) => { if (!receiveBounty(m)) market.receive(m) },
-    getProfile: () => encodeShare(getSave()),
-    onCount: (n) => {
-      onlineNow = n
-      // Lessons read this to offer "players nearby" only when somebody else is actually here.
-      document.documentElement.dataset.online = String(n)
-      paintChip()
-      if (!onlineCard.hidden) paintOnlineCard(lastStats)
-    },
-  })
-  // The same account joined on another device: this one steps out of the shared city so nobody sees two of you.
-  window.addEventListener('gd:elsewhere', () => {
-    if (document.getElementById('elsewhere')) return
-    const bar = document.createElement('div'); bar.id = 'elsewhere'; bar.className = 'elsewhere'; bar.setAttribute('role', 'status')
-    const txt = document.createElement('p'); txt.textContent = 'You are playing on another device, so this one has stepped out of the shared city.'
-    const go = document.createElement('button'); go.type = 'button'; go.className = 'primary'; go.textContent = 'Play here'
-    go.onclick = () => { net.playHere(); bar.remove(); ui.toast('You are back in the city on this device.') }
-    bar.append(txt, go); document.body.append(bar)
-  })
-  market.attach({ send: (m) => net.market(m), id: () => net.id() })
-  void import('./voice.ts').then((v) => v.attach(net))
-  attachBountyNet({ send: (m) => net.market(m), id: () => net.id(), toast: (t) => ui.toast(t) })
+HOàôZôX›
+ô]»\úõ‹ä	–€›[õ›ÿYH\›öX›X\öÀâ JJBàJBüBÇôù[ò›[€à‹ôX]Tô[ô\ô\äÿ[ùò\ŒàSÿ[ùò\—[[Y[ù
+NàëQKïŸXë”ô[ô\ô\àù[¬àÀ»ôX[ÿ[YHÿ[ùò\»€õH8†%ô]ô\à[ÿÿ]J€‹ŸHHõÿôH€€ù^
+]ù\õôYXX»”
+KÇà€€ú››Y[”[ÿö[OW◊‘’QS◊’UW◊…âù⁄[ô›ÀõX]⁄YYXJ	 ⁄[ù\éà€ÿ\úŸJI KõX]⁄\¬à€€ú››Y[”[ÿö[S›œ\›Y[”[ÿö[IâôŸ]ÿ]ôJ
+Kô‹ò\X‹œOOI€›…¬à€€ú›öY\ŒàŸXë”€€ù^]öXù]\÷◊HH¬àÀ»›Y[»€ô\»\ŸHH^\›[ô»ñPH€€\‹⁄]‹à€àYY][K“Y⁄[ú›XYŸàôY[ô[ùàÀ»Yò][Yúò[YXùYôô\à][\ÿ[\[ôÀà›»\Ÿ\»HY⁄ŸZY⁄\ôX›\ô[ô\à]Çàããä›Y[”[ÿö[O÷ﬁÿ[ùX[X\Œôò[ŸK›Ÿ\îôYô\ô[òŸNú›Y[”[ÿö[S›œ…€›À\›Ÿ\âŒâ⁄Y⁄\\ôõ‹õX[òŸIÀòZ[YìXZõ‹î\ôõ‹õX[òŸPÿ]ôX]ôò[ŸK[Nôò[Ÿ_H\»ŸXë”€€ù^]öXù]\◊Nñ◊JKàÀ»]H
+›ÀY[ô€ô\À]öXŸUY\ãù Nàõ»T–PKH⁄[ô€HöYŸŸ\›\ã\^[ÿ]ö[ô»Yù\àô\€€][€ãÇàããä]S€ä
+H»ﬁ»[ùX[X\Œàò[ŸK›Ÿ\îôYô\ô[òŸNà	⁄Y⁄\\ôõ‹õX[òŸIÀòZ[YìXZõ‹î\ôõ‹õX[òŸPÿ]ôX]àò[ŸK[Nàò[ŸHH\»ŸXë”€€ù^]öXù]\◊Hà◊JKà»[ùX[X\ŒàùYK›Ÿ\îôYô\ô[òŸNà	⁄Y⁄\\ôõ‹õX[òŸIÀòZ[YìXZõ‹î\ôõ‹õX[òŸPÿ]ôX]àò[ŸK[Nàò[ŸHKà»[ùX[X\Œàò[ŸK›Ÿ\îôYô\ô[òŸNà	€›À\›Ÿ\âÀòZ[YìXZõ‹î\ôõ‹õX[òŸPÿ]ôX]àò[ŸK[Nàò[ŸHKà»[ùX[X\Œàò[ŸKòZ[YìXZõ‹î\ôõ‹õX[òŸPÿ]ôX]àò[ŸK[Nàò[ŸHKà»[ùX[X\Œàò[ŸK[NàùYHKàBàõ‹à
+€€ú›]öXù]\»ŸàöY\ H¬àûH¬à€€ú›ô[ô\ô\àHô]»ëQKïŸXë”ô[ô\ô\ä»ÿ[ùò\Àããò]öXù]\»JBàÀ»⁄Y\à\úõ‹à⁄X⁄‹»XZŸHHúõ›‹Ÿ\àö[ö\⁄]ô\ûH⁄Y\à€€\[H€àH‹›
+ŸX€€ô»€àH€ôH]àÀ»›\ù]\
+Kà^H€õHX]\à⁄[H]ô[‹[ôÀ€»H]ôHÿ[YH⁄⁄\»[KÇàô[ô\ô\ãôXùYÀò⁄X⁄‘⁄Y\ë\úõ‹ú»H[\‹ùõY]Kô[ùãëUÇà€€ú›€Hô[ô\ô\ãôŸ]€€ù^
 
-  // Profiles show the whole body: your own figure, or another player's figure in the room right now.
-  setPresence({
-    find: (u) => net.findPeer(u),
-    shot: (u, self) => {
-      if (self) return portraitShot()
-      const o = net.peerObject(u)
-      if (!o) return null
-      peerTarget = o
-      try { return peerShot() } finally { peerTarget = null }
-    },
-  })
-  // Rooms (net.ts): who you can see. The city, a shared venue, or one person's own home: your house on the home
-  // row, or a home you own. Visiting someone keeps you in their room until you leave.
-  const PRIVATE_HOMES = new Set(['duplex', 'mansion', 'penthouse', 'skyhouse'])
-  const HOME_LABEL: Record<string, string> = { house: 'home', duplex: 'garden duplex', mansion: 'hillside mansion', penthouse: 'crown penthouse', skyhouse: 'sky house' }
-  let visiting: { room: string; kind: string } | null = null
-  let homeRestored = false // the saved home spot is not overwritten until the restore has run
-  const hostKey = () => { const u = getSave().username; return u && u !== 'guest' ? u : `guest-${net.id().slice(0, 8)}` }
-  const myRoom = (): string => {
-    if (interiors.inside === 'house') return visiting?.kind === 'house' ? visiting.room : `house:${hostKey()}`
-    if (interiors.inside) return `room:${interiors.inside}`
-    const hi = homes?.inside
-    if (hi && PRIVATE_HOMES.has(hi)) return visiting?.kind === hi ? visiting.room : `home:${hi}:${hostKey()}`
-    if (hi) return `area:${hi}`
-    return ''
-  }
-  const atHome = () => {
-    const r = myRoom()
-    if (visiting || !(r.startsWith('house:') || r.startsWith('home:'))) return null
-    const kind = interiors.inside === 'house' ? 'house' : homes!.inside!
-    // A home you own goes with its look (floor, furniture, lamps, outside), so the guest sees the same room.
-    return { room: r, home: kind, label: HOME_LABEL[kind] ?? 'home', look: PRIVATE_HOMES.has(kind) ? lookOf(kind as HomeId) : undefined }
-  }
-  const acceptVisit = (v: { room: string; home: string; from: string; look?: unknown }) => {
-    if (ride?.driving) { ui.toast('Park the car first, then accept again.'); return }
-    if (homes?.inside) { ui.toast('Leave where you are first, then accept the invite.'); return }
-    if (v.home === 'house') {
-      if (interiors.inside && interiors.inside !== 'house') leaveRoom()
-      const door = world.hotspots.find((h) => h.id === 'yours')
-      if (!door) return
-      visiting = { room: v.room, kind: 'house' }
-      if (interiors.inside !== 'house') enterRoom(door)
-      ui.toast(`You are at @${v.from}'s home.`)
-    } else if (PRIVATE_HOMES.has(v.home)) {
-      if (interiors.inside) leaveRoom()
-      visiting = { room: v.room, kind: v.home }
-      void enterHome(v.home as AreaId, true, undefined, cleanLook(v.look)).then(() => ui.toast(`You are at @${v.from}'s ${HOME_LABEL[v.home]}.`))
-    }
-  }
-  const openPlayersPanel = () => { setCC(false); void import('./players.ts').then((m) => m.openPlayers({
-    me: () => ({ username: getSave().username, signedIn: !!localStorage.getItem('gd.privy.username') }),
-    players: () => net.players(), online: () => net.online(), myRoom, atHome,
-    invite: (u, v) => net.invite(u, v),
-    profile: (u) => { setCC(true); void openProfile(u) },
-    message: (u) => { setCC(true); void openThread(u) },
-    find: (u) => { const at = net.findPeer(u); if (at) window.dispatchEvent(new CustomEvent('gd-find', { detail: { u, x: at.x, z: at.z } })); else ui.toast(`@${u} is somewhere else right now.`) },
-    toast: (t) => ui.toast(t),
-    dance: () => { if (seating.sitting) seating.stand(); setDance(true); ui.toast('Dancing ¬∑ move to stop') },
-    pic: (u, name, size, here) => playerPic(u, name, size, here),
-    counts: () => ({ now: onlineNow, today: Math.max(activeToday, onlineNow) }),
-    stats: () => { document.getElementById('gd-modal')?.remove(); openOnlineCard() },
-  })) }
-  document.getElementById('nav-players')?.addEventListener('click', openPlayersPanel)
-  window.addEventListener('gd:players', openPlayersPanel)
-  // Dance: started from the Players panel (it used to be a key that sat on screen the whole time), any move stops
-  // it. Everyone in the room sees it (net.ts emote), and skits film it.
-  let dancing = false
-  const setDance = (on: boolean) => {
-    if (dancing === on) return
-    dancing = on
-    avatar.object.userData.dance = on ? 1 : 0
-    if (on) { target = null; personaNote('dance') }
-  }
-  // Tapped city resident: a small card (name, persona, what they are doing). Auto-hides; never blocks play.
-  const showNpcCard = (n: { name: string; trait: string; routine: string; doing: string }) => {
-    npcCard?.remove()
-    const c = document.createElement('div'); c.id = 'npc-card'; c.setAttribute('role', 'status')
-    const h = document.createElement('strong'); h.className = 'npc-head'; h.textContent = n.name
-    // An NPC tag and their role instead of a level, so a resident never reads as a real player.
-    const pill = document.createElement('span'); pill.className = 'npc-pill'; pill.textContent = 'NPC'
-    const role = document.createElement('span'); role.className = 'npc-role'; role.textContent = n.trait
-    h.append(pill, role)
-    const d = document.createElement('div'); d.className = 'npc-doing'; d.textContent = n.doing
-    // Career mentors say so on the card: tap them for a tip and the lesson they would set you next.
-    void import('./residentProfile.ts').then((rp) => { const label = rp.mentorLabel(n.trait); if (label && c.isConnected) { const m = document.createElement('div'); m.className = 'npc-mentor'; m.textContent = `${label} ¬∑ tap them for a tip`; h.after(m) } })
-    const r = document.createElement('div'); r.className = 'npc-routine'; r.textContent = n.routine
-    c.append(h, d, r); c.onclick = () => { c.remove(); if (npcCard === c) npcCard = null }
-    // Friendship and the resident's own wallet (town.ts): say hello once a day, or bring a small gift.
-    let hide = window.setTimeout(() => { c.remove(); if (npcCard === c) npcCard = null }, 6000)
-    void import('./town.ts').then((town) => {
-      if (!c.isConnected) return
-      const f = document.createElement('div'); f.className = 'npc-friend'; f.textContent = town.friendLine(n.name); if (!SHOW_NPC_LEVELS) f.hidden = true
-      const row = document.createElement('div'); row.className = 'npc-acts'
-      const act = (label: string, run: () => { ok: boolean; message: string }) => {
-        const b = document.createElement('button'); b.type = 'button'; b.textContent = label
-        b.onclick = (e) => {
-          e.stopPropagation()
-          // One action at a time: both keys rest while one runs (a quick second tap does nothing).
-          if (row.dataset.busy === '1') return
-          row.dataset.busy = '1'
-          const keys = [...row.querySelectorAll('button')]
-          for (const k of keys) k.disabled = true
-          const label0 = b.textContent
-          b.textContent = '‚Ä¶'
-          const out = run(); ui.toast(out.message); f.textContent = town.friendLine(n.name)
-          window.setTimeout(() => { delete row.dataset.busy; for (const k of keys) k.disabled = false; b.textContent = out.ok ? `${label0} ‚úì` : label0; if (out.ok) b.disabled = true }, 1800)
-          window.clearTimeout(hide); hide = window.setTimeout(() => { c.remove(); if (npcCard === c) npcCard = null }, 4000)
-        }
-        return b
-      }
-      row.append(act('Say hello', () => town.hello(n.name)), act('Gift ¬∑ $10', () => town.gift(n.name)))
-      c.append(f, row)
-    })
-    document.body.append(c)
-    npcCard = c
-  }
-  // Guests: after the first reward or purchase, offer to save progress to an account (once per session);
-  // on leaving with progress, the browser asks to confirm. Signed-in players sync their save every minute.
-  {
-    // Already loaded: no await here (an await let a queue of other work run before the city could open).
-    const st = { onActivity, isAccountBound }
-    st.onActivity(() => {
-      // Sign-in is offered on the title screen only; never pop it up mid-game.
-      if (st.isAccountBound() || sessionStorage.getItem('gd.savePrompted')) return
-      sessionStorage.setItem('gd.savePrompted', '1')
-    })
-    window.addEventListener('beforeunload', (e) => {
-      if ((window as unknown as { __gdReloading?: boolean }).__gdReloading) return // our own update reload: the save was just written
-      if (st.isAccountBound() || !sessionStorage.getItem('gd.savePrompted')) return
-      e.preventDefault(); e.returnValue = ''
-    })
-    window.setInterval(() => { if (st.isAccountBound() && !document.hidden) void import('./login.ts').then((m) => m.syncProgress()) }, 60_000)
-  }
-  // Tap another player: their public profile (full-body shot + what they chose to share), then Message.
-  let peerTarget: THREE.Object3D | null = null
-  performance.mark('gd:pre-peershot')
-  const peerShot = createPortrait(renderer, () => peerTarget!)
-  // Player pictures for chats and profiles: their picked character, head and shoulders, drawn once each (one at a
-  // time, so a long inbox never stalls the city) and kept for the visit.
-  {
-    const shots = new Map<string, Promise<string | null>>()
-    let line: Promise<unknown> = Promise.resolve()
-    setPortraitMaker((c, full) => {
-      const key = JSON.stringify(c) + (full ? ':full' : '')
-      let p = shots.get(key)
-      if (!p) {
-        p = line.then(() => new Promise<string | null>((done) => {
-          let g: THREE.Group | null = null
-          const finish = (url: string | null) => { if (g) { g.removeFromParent(); releaseHuman(g) } done(url) }
-          const timer = window.setTimeout(() => finish(null), 15000)
-          g = posedHuman(c.m as HumanModel, { pose: 'stand', look: c.l as Look, height: c.h, detail: 0.5, onReady: () => {
-            window.clearTimeout(timer)
-            // In the scene for this one shot, so it gets the city's reflected light; out again in the same moment.
-            g!.position.set(0, -500, 0); scene.add(g!)
-            let url: string | null = null
-            try { url = createPortrait(renderer, () => g!, full ? { w: 240, h: 380 } : { w: 256, h: 256, head: true, headY: c.h * 0.89 })() } catch { url = null }
-            finish(url)
-          } })
-        }))
-        line = p
-        shots.set(key, p)
-      }
-      return p
-    })
-  }
-  // Live Space and mock interview portraits: the cast's actual 3D game figures, head and shoulders, drawn once each
-  // with this same renderer (no extra WebGL context) and kept for the visit.
-  {
-    const shots = new Map<string, Promise<string | null>>()
-    let line: Promise<unknown> = Promise.resolve()
-    setLivePortraitMaker((c) => {
-      const key = JSON.stringify(c)
-      let p = shots.get(key)
-      if (!p) {
-        p = line.then(() => new Promise<string | null>((done) => {
-          let g: THREE.Group | null = null
-          let finished = false
-          const finish = (url: string | null) => { if (finished) return; finished = true; if (g) { g.removeFromParent(); releaseHuman(g) } done(url) }
-          const timer = window.setTimeout(() => finish(null), 15000)
-          g = posedHuman(c.m, { pose: 'stand', look: c.l, height: c.h, extras: c.extras, detail: 0.5, onReady: () => {
-            window.clearTimeout(timer)
-            if (finished || !g!.getObjectByName('Person')) { finish(null); return }
-            g!.position.set(0, -500, 0); scene.add(g!)
-            let url: string | null = null
-            try { url = createPortrait(renderer, () => g!, { w: 256, h: 256, head: true, headY: c.h * 0.9 })() } catch { url = null }
-            finish(url)
-          } })
-        }))
-        line = p
-        shots.set(key, p)
-        void p.then((url) => { if (!url) shots.delete(key) })
-      }
-      return p
-    })
-  }
-  let peerBusy = false
-  const openPeer = async (p: { id: string; name: string; username: string; object: THREE.Object3D }) => {
-    if (peerBusy) return
-    // Signed-in players open the full server profile (Message, Add friend, Invite, Go near them).
-    if (p.username && p.username !== 'guest' && localStorage.getItem('gd.privy.username')) { setCC(true); void openProfile(p.username); return }
-    peerBusy = true
-    ui.toast(`Opening ${p.name || 'player'}‚Ä¶`)
-    try {
-      peerTarget = p.object
-      const shot = peerShot()
-      const raw = await net.requestProfile(p.id)
-      const full = raw ? decodeShare(raw) : null
-      const shared = full ?? { n: p.name || 'Player', u: p.username, x: 0, p: 0, s: 0, k: [], a: [] }
-      if (full && p.username) shared.u = p.username // the plate everyone sees wins over the payload
-      ui.open('shared', { shared, peer: { shot, partial: !full, onMessage: () => { setCC(true); void openThread(shared.u || p.username) } } })
-    } finally { peerBusy = false; peerTarget = null }
-  }
-  // Tapped resident: their public profile (full-body shot, who they are, what they study, how well you know them).
-  const openResident = (n: CrowdInfo) => {
-    npcCard?.remove(); npcCard = null
-    peerTarget = n.object
-    let shot: string | null = null
-    try { shot = peerShot() } catch { shot = null } finally { peerTarget = null }
-    void import('./residentProfile.ts').then((m) => m.openResidentProfile(n, {
-      shot, toast: (t) => ui.toast(t),
-      friend: () => import('./town.ts').then((town) => ({ level: town.LEVELS[town.levelOf(n.name)] ?? 'Stranger', hello: () => town.hello(n.name), gift: () => town.gift(n.name) })),
-    }))
-  }
-  void showNpcCard
-  window.addEventListener('keydown', (event) => {
-    if (event.key !== 'Enter' || cityInputBlocked(event.target)) return
-    if (event.target instanceof HTMLInputElement || event.target instanceof HTMLButtonElement || event.target instanceof HTMLTextAreaElement) return
-    event.preventDefault()
-    setCC(true)
-    void openInbox()
-  })
-  act.addEventListener('click', () => input.requestInteract())
+H\»ŸXë”ô[ô\ö[ô–€€ù^ù[àYà
+Y€€ö\–€€ù^‹›Àä
+JH»ô[ô\ô\ãô\‹‹ŸJ
+N»€€ù[ùYHBàYà
+ÿÿ][€ãúŸX\ò⁄ö[ò€Y\ 	‹›]… JH
+⁄[ô›»\»[ö€õ›€à\»»◊ŸŸ[ôõŒà[ö€õ›€àJKó◊ŸŸ[ôõ»Hô[ô\ô\ãö[ôõ¬àô]\õàô[ô\ô\ÇàHÿ]⁄»€€ù[ùYHBàBàô]\õàù[üBÇõ]Xò[ô€ôYHò[ŸBÇô^‹ù\ﬁ[ò»ù[ò›[€à›\ù⁄]J€îô]ôX[à
 
-  const marker = new THREE.Mesh(
-    new THREE.RingGeometry(0.28, 0.4, 28),
-    new THREE.MeshBasicMaterial({ color: 0x17f790, transparent: true, opacity: 0.85, side: THREE.DoubleSide, toneMapped: false }),
-  )
-  marker.rotation.x = -Math.PI / 2
-  marker.position.y = 0.04
-  marker.visible = false
-  marker.userData.ghost = true
-  scene.add(marker)
+HOàõ⁄Y€ëòZ[à
+\úõ‹éà[ö€õ›€äHOàõ⁄YH
 
-  // Start at a 3/4-front angle so the player's face is visible. Until the first lesson is passed, the camera looks
-  // toward Campus instead, so the gold light over its door is in front of a new player (3 Dec: "I can't see the
-  // gold marker"; it was behind the camera).
-  let camYaw = needsFirstCourse() ? Math.atan2(pos.x, pos.z + 40.4) + 0.06 : Math.PI + 0.45
-  let moveBasisYaw: number | null = null // phones: the walk direction is held while the stick is held (see update)
-  // Swimming (see the pool block in update): state, and the swimwear chosen in the Boutique (gd.swimwear).
-  let swimming = false, swimMove = 0, swimY = 0, swimPosed = false, outOfWater = 0
-  let swimSaved: Record<string, unknown> | null = null
-  const swimwearOn = () => {
-    const apply = avatar.object.userData.applyLook as ((l: Record<string, unknown>) => void) | undefined
-    const cur = avatar.object.userData.look as Record<string, unknown> | undefined
-    if (swimSaved || !apply || !cur) return
-    swimSaved = cur
-    let w: { kind?: string; color?: number; color2?: number } = {}
-    try { w = JSON.parse(localStorage.getItem('gd.swimwear') ?? '{}') as typeof w } catch { /* default */ }
-    const color = typeof w.color === 'number' ? w.color : 0x1f6fb2
-    const second = w.kind === 'set' ? (typeof w.color2 === 'number' ? w.color2 : 0x1c2230) : color
-    apply({ ...cur, top: color, bottom: second, shoes: 0x1c2230, robe: false, figure: undefined })
-  }
-  const swimwearOff = () => {
-    const apply = avatar.object.userData.applyLook as ((l: Record<string, unknown>) => void) | undefined
-    if (swimSaved && apply) apply(swimSaved)
-    swimSaved = null
-  }
-  let faceYaw = Math.PI
-  let stillFor = 0
-  let camPitch = needsFirstCourse() ? 0.16 : 0.42 // new players: a level look down the street to Campus and its light
-  // Zoom range. Close enough to frame the face (was 3.2 m); not below cameraBoom's MIN_BOOM (1.15 m), so the camera never pokes into the head.
-  const CAM_ZMIN = 1.2, CAM_ZMAX = 12
-  let camDist = 5.6
-  let camDistGoal = camDist
-  let sprinting = false
-  let introT = __STUDIO_TITLE__ ? 1 : 0
-  let introStart = 0
-  const introPos = new THREE.Vector3()
-  const studioLook = new THREE.Vector3()
-  // Both fly-ins start above the actual boulevard. Desktop gets a slightly wider
-  // composition without sending the entire city to the GPU on the first frame.
-  const arrivalCamera = new THREE.CubicBezierCurve3(
-    mobileArrival ? new THREE.Vector3(-8, 10, 42) : new THREE.Vector3(-13, 12, 45),
-    mobileArrival ? new THREE.Vector3(-4, 7, 31) : new THREE.Vector3(-6, 8.5, 32),
-    mobileArrival ? new THREE.Vector3(0, 4.6, 19) : new THREE.Vector3(0, 5.8, 20), new THREE.Vector3(),
-  )
-  const arrivalAim = new THREE.CubicBezierCurve3(
-    mobileArrival ? new THREE.Vector3(0, 3, -18) : new THREE.Vector3(0, 3.5, -18),
-    mobileArrival ? new THREE.Vector3(0, 3, -9) : new THREE.Vector3(0, 3.2, -9),
-    mobileArrival ? new THREE.Vector3(0, 2, 0) : new THREE.Vector3(0, 2.2, 0), new THREE.Vector3(),
-  )
-  const filmGold = new THREE.Color(0xffb46d)
-  const sunBeforeFilm = new THREE.Color()
-  let studioIntroT = useStudioMotion ? 0 : 1
-  let studioStart: number | null = null
-  let slowArrivalFrames = 0
-  const arrivalDuration = mobileArrival ? MOBILE_STUDIO_ARRIVAL_MS : STUDIO_ARRIVAL_MS
-  let studioSkip = false
-  let studioOverlay: ReturnType<typeof arrivalOverlay> | null = null
-  const drawStudioCamera = () => {
-    const ease = 1 - (1 - studioIntroT) ** 2.1
-    arrivalCamera.getPoint(ease, camera.position)
-    camera.lookAt(arrivalAim.getPoint(ease, studioLook))
-  }
-  const studioFirstStep = () => {
-    if (studioArrival && needsFirstCourse()) showStudioFirstStep(() => {
-      firstOpened = true
-      window.dispatchEvent(new CustomEvent('gd:course', { detail: nextMission() ?? 'internet' }))
-    })
-  }
-  const shoulder = new THREE.Vector3()
-  let lookIdle = 0
-  const springDelta = new THREE.Vector3()
-  const camVel = new THREE.Vector3()
-  const lookSmooth = new THREE.Vector3()
-  const vel = { x: 0, z: 0 }
-  let target: THREE.Vector3 | null = null
-  type Waypoint = { x: number; z: number }
-  type QuietHomeOwner = { slot: string; save: ReturnType<typeof getSave> }
-  let walkTrip: { points: Waypoint[]; arrive: (() => void) | undefined; reroute: () => boolean; quietHome?: QuietHomeOwner } | null = null
-  const validHomeOwner = (owner: QuietHomeOwner) => owner.save === getSave() && owner.slot === slotKey() && ownsFreeWill()
-  const cancelWalk = () => { walkTrip = null; target = null; vel.x = vel.z = 0 }
-  let retries = 0
-  function advanceWalk() {
-    const next = walkTrip?.points.shift()
-    stuck = 0
-    prevDist = Infinity
-    target = next ? new THREE.Vector3(next.x, 0, next.z) : null
-  }
-  // Go home uses the existing travel choices; only a confirmed free walk can continue behind a panel.
-  const goHome = () => {
-    if (interiors.inside === 'house') { ui.toast('You are home.'); return }
-    const spot = world.hotspots.find((h) => h.house === 'yours' && interiors.roomFor(h.id))
-    if (!spot) { ui.toast('Your house is on the east row.'); return }
-    setCC(false)
-    travelTo(spot, () => enterRoom(spot))
-  }
-  // One contextual menu key. Travel choices belong in the city map, never over the room.
-  const homeKey = must<HTMLButtonElement>('#go-home')
-  let canStepOutside = false
-  homeKey.addEventListener('click', () => {
-    if (!canStepOutside) return goHome()
-    setCC(false)
-    if (homes?.inside) leaveHome()
-    else if (interiors.inside) leaveRoom()
-  })
-  must('#cc-needs').addEventListener('click', () => openSheet('Needs & mood', () => renderNeeds(sheetBody, goHome, [freeWillCard()])))
-  onNeeds(() => { if (!document.body.classList.contains('rail-shut')) paintNeedsCard(needsKey, true); if (!ccSheet.hidden && sheetBody.querySelector('.nd-hero')) renderNeeds(sheetBody, goHome, [freeWillCard()]) })
-  window.addEventListener('keydown', (event) => {
-    const worldInput = !cityInputBlocked(event.target)
-    if (event.key === 'Home' && worldInput) {
-      event.preventDefault()
-      goHome()
-    }
-    const typing = event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement
-    if (typing || event.repeat || event.ctrlKey || event.metaKey) return
-    if ((event.key === 'h' || event.key === 'H') && worldInput) goHome()
-    // M opens the map on its own: shut the menu first so the map does not open on top of it.
-    const unfocusedMenu = ccSheet.hidden && event.target === document.body && !document.body.classList.contains('rail-shut')
-      && !document.querySelector('dialog[open], #gd-modal, #login-dlg, #cert-dlg')
-    if ((event.key === 'm' || event.key === 'M') && (worldInput || unfocusedMenu)) { if (!document.body.classList.contains('rail-shut')) setCC(false); must<HTMLButtonElement>('#nav-city').click() }
-  })
-  let busyFor = 0
-  let busyTotal = 0
-  let actTitle = ''
-  let actEl: HTMLElement | null = null
-  let actShown = ''
-  const actClock = (title: string, left: number, total: number) => {
-    if (!title) {
-      const e = actEl; actEl = null; actShown = ''
-      if (e) { e.classList.remove('in'); window.setTimeout(() => e.remove(), 300) }
-      return
-    }
-    if (!actEl) {
-      actEl = document.createElement('div'); actEl.className = 'act-clock'; actEl.setAttribute('role', 'timer')
-      actEl.innerHTML = '<span class="ac-ring"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><circle class="ac-fill" cx="18" cy="18" r="15"/></svg></span><span class="ac-t"><b></b><small></small></span>'
-      document.body.append(actEl)
-      const e = actEl; requestAnimationFrame(() => e.classList.add('in'))
-    }
-    const secs = Math.max(0, Math.ceil(left))
-    const key = `${title}|${secs}`
-    if (key === actShown) return
-    actShown = key
-    actEl.querySelector('b')!.textContent = title
-    actEl.querySelector('small')!.textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')} left`
-    const fill = actEl.querySelector<SVGCircleElement>('.ac-fill')!, c = 2 * Math.PI * 15
-    fill.style.strokeDasharray = `${c}`
-    fill.style.strokeDashoffset = `${c * (1 - Math.min(1, Math.max(0, left / Math.max(0.01, total))))}`
-  }
-  let exitCooldown = 0
-  performance.mark('gd:ui-net')
-  const interiors = createInteriors(scene, {
-    player: () => pos,
-    rankIndex: () => RANKS.findIndex((r) => r.id === rankFor(getSave().xp).id),
-    toast: (text) => ui.toast(text),
-    openPanel: (panel) => ui.open(panel),
-    onLook: () => applyLook(),
-    busy: (seconds, x, z, yaw) => {
-      // Get up first: an action started from a chair or the bed is done standing.
-      if (seating.sitting) seating.stand()
-      busyFor = seconds
-      busyTotal = seconds
-      pos.x = x
-      pos.z = z
-      faceYaw = yaw
-      // Face the counter by turning the body, as walking does. (This used to turn the whole figure and never turned
-      // it back, so after cooking, a shower or the stairs the player walked sideways or backward.) Twice: the second
-      // call settles the lean the first big turn would leave.
-      for (let i = 0; i < 2; i++) avatar.face(Math.sin(yaw), Math.cos(yaw), 1, true)
-    },
-    sit: (s) => sitOn(s),
-    openCareer: (tab) => { setCC(true); openCareer(tab) },
-    shift: () => void import('./mcgrind.ts').then((m) => m.openShift({ toast: (t) => ui.toast(t) })),
-    eatMeal: () => ui.open('cafe'),
-    snack: () => buyFood(2, 'Market snack', 'Something hot from a trader.', { hunger: 22 }),
-    bank: (tab) => void import('./bank.ts').then((m) => m.openBank({ tab, toast: (t) => ui.toast(t) })),
-    dine: () => buyFood(5, 'Dinner at Barakah Club', 'Shared with friends at the table.', { hunger: 55, social: 15 }),
-    wellness: (room) => ui.open(room),
-    market,
-    openCerts: () => ui.open('profile'),
-  })
-  // Sitting: move onto the seat, hold still, pose the rig; any stick, key or tap stands up.
-  const seating = createSeating()
-  standUp = () => { if (seating.sitting) seating.stand() }
-  const sitOn = (s: Seat) => {
-    // One person per seat: a resident already sitting there keeps it.
-    if (crowd.occupied(s.x, s.z)) { ui.toast('Someone is sitting there. Try another seat.'); return }
-    seating.sit(s, avatar.object)
-    if (!seating.sitting) return
-    pos.x = s.x
-    pos.z = s.z
-    vel.x = 0
-    vel.z = 0
-    target = null
-    faceYaw = s.yaw
-  }
-  // A bench seats two or three: take the free place nearest to you (tap again on yours to stand up).
-  const sitBench = (slots: Seat[]) => {
-    const mine = seating.sitting && slots.find((q) => Math.hypot(q.x - seating.sitting!.x, q.z - seating.sitting!.z) < 0.05)
-    if (mine) { seating.stand(); return }
-    const free = pickBenchSlot(slots, (x, z) => crowd.occupied(x, z), pos.x, pos.z)
-    if (!free) { ui.toast('Bench is full. Try another one.'); return }
-    sitOn(free)
-  }
-  // Zahra at the Campus steps: walk up (or tap her) and she introduces herself, any time.
-  const zahraSpot: Hotspot = { id: 'zahra', x: ada.position.x, z: ada.position.z, r: 1.9, title: 'Zahra', body: 'Campus guide ¬∑ onboarding', enter: 'Talk to Zahra', use: () => mentor.hello() }
-  const streetSpots: Hotspot[] = [zahraSpot, ...world.hotspots, ...[...plazaSeats().map((s) => ({ s, len: PLAZA_BENCH_LEN })), ...ambient.benchSeats.map((s) => ({ s, len: STREET_BENCH_LEN }))].map(({ s, len }, i) => seatSpot(`bench-${i}`, 'Bench', s, () => sitBench(benchSlots(s, len)))),
-    ...workoutSpots().map((s, i) => ({ ...seatSpot(`workout-${i}`, 'Workout spot', s, sitOn), body: 'Do a few squats. Move to stop.', enter: 'Exercise' }))]
-  // Grind Ring kiosk: stand at the front of the counter to order tea or coffee, or take a free stool.
-  const freeStools = () => kioskSeats().filter((s) => !crowd.occupied(s.x, s.z))
-  // Graduation, by the Campus steps: progress until every Campus course is passed, then the ceremony.
-  // Every side of every house on the row answers, not only the door: walk up to any wall and you can ring the
-  // bell (or go home), and you are let in through the front door.
-  for (const home of HOUSES) {
-    const sides: Array<[string, number, number]> = [['nx', -1, 0], ['px', 1, 0], ['nz', 0, -1], ['pz', 0, 1]]
-    for (const [side, sx, sz] of sides) {
-      if (side === home.door) continue
-      const x = home.x + sx * (home.w / 2 + 1.1), z = home.z + sz * (home.d / 2 + 1.1)
-      streetSpots.push({ id: `${home.id}-side-${side}`, x, z, r: 1.8, title: home.spotTitle, body: `${home.body} The front door is round the ${home.door === 'nx' ? 'west' : home.door === 'px' ? 'east' : home.door === 'nz' ? 'north' : 'south'} side.`, enter: home.id === 'yours' ? 'Go inside' : 'Ring the bell', use: () => { const door = world.hotspots.find((h) => h.id === home.id); if (door) enterRoom(door) } })
-    }
-  }
-  // Share any poster in the city: walk up to it and tap Share poster. The picture goes with the post (share.ts).
-  const shareFlyer = (id: string) => {
-    void Promise.all([import('./posters.ts'), import('./shareArt.ts'), import('./sharePicture.ts')]).then(async ([P, A, S]) => {
-      const f = P.flyerById(id); if (!f) return
-      const canvas = await A.flyerShareArt(f)
-      const cap = P.flyerCaption(f)
-      await S.sharePicture({ canvas, name: `grind-district-${f.id}`, heading: 'Share this poster', text: cap.short, caption: cap.full, url: `${S.SITE}/p/${f.id}`, toast: (m) => ui.toast(m) })
-    }).catch(() => ui.toast('Sharing is not available just now.'))
-  }
-  flyerSpots.forEach((f, i) => streetSpots.push({ id: `share-flyer-${i}`, x: f.x, z: f.z, r: 1.25, title: 'McGrind poster', body: 'McGrind is hiring. Share this poster: the picture goes with your post.', enter: 'Share poster', use: () => shareFlyer(f.flyer) }))
-  streetSpots.push({ id: 'graduation', x: 4.6, z: -41.2, r: 1.4, title: 'Graduation üéì', body: 'Pass every course in the six Campus worlds to graduate: cap and gown, your name called, the diploma from Zahra.', enter: 'Graduation', use: () => ui.open('diploma') })
-  window.addEventListener('gd:graduated', () => { notify('Graduate üéì', 'Diploma in Web3 Foundations. Download it or share it from Graduation.', 'graduated', 'panel:diploma'); window.setTimeout(() => ui.open('diploma'), 4200) })
-  // Unit 4, the labelled agent, has a job: walk up (it stops and turns to you) and ask it about agents.
-  const unitSpot: Hotspot = { id: 'unit4', x: 10.1, z: 7.6, r: 1.9, title: 'Unit 4 ¬∑ labelled agent', body: 'The city\u2019s labelled agent. Ask it what agents are and which are in the city now.', enter: 'Ask Unit 4', use: () => ui.open('robot') }
-  if (!__STUDIO_TITLE__) {
-    streetSpots.push(unitSpot)
-    window.setInterval(() => { const at = crowd.robotAt(); unitSpot.x = at.x; unitSpot.z = at.z }, 250)
-  }
-  streetSpots.push({ id: 'kiosk', x: 0, z: 3.15, r: 1.5, title: 'Grind Ring kiosk', body: 'Welcome to Grind. Tea or coffee?', enter: 'Order', use: () => {
-    const line = SERVER_LINES[Math.floor(Math.random() * SERVER_LINES.length)]!
-    speakNpc(line, { npc: 'server', gender: 'm', seed: 7 }); sayLine('server', line)
-    ui.open('kiosk')
-  } })
-  // The drink you ordered is set on the counter in front of you (or your stool) for a minute.
-  const cupMat = new THREE.MeshStandardMaterial({ color: 0xf3efe6, roughness: 0.6 })
-  const sleeveMat = new THREE.MeshStandardMaterial({ color: 0x1f5a4c, roughness: 0.8 })
-  const teaMat = new THREE.MeshStandardMaterial({ color: 0xd8efe6, roughness: 0.15, transparent: true, opacity: 0.7 })
-  let servedCup: THREE.Group | null = null
-  let cupTimer = 0
-  const serveCup = (label: string) => {
-    if (servedCup) { scene.remove(servedCup); servedCup = null }
-    const g = new THREE.Group()
-    if (/tea/i.test(label)) {
-      g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.03, 0.09, 12), teaMat))
-      const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.02, 6, 4), sleeveMat); leaf.position.y = 0.05; g.add(leaf)
-    } else {
-      g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.032, 0.12, 12), cupMat))
-      const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.041, 0.036, 0.04, 12), sleeveMat); sleeve.position.y = -0.005; g.add(sleeve)
-      const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.044, 0.012, 12), sleeveMat); lid.position.y = 0.065; g.add(lid)
-    }
-    g.children[0]!.position.y = 0
-    g.position.set(THREE.MathUtils.clamp(pos.x, -1.3, 1.3), 1.31 + 0.06, 1.12)
-    g.traverse((o) => { o.castShadow = true; o.userData.ghost = true })
-    scene.add(g)
-    servedCup = g
-    cupTimer = 60
-  }
-  let streetDoor = { x: 0, z: 0 }
-  // The first visit to a room builds it (walls, furniture, people) and its shaders: on a phone that is a freeze of
-  // a second or more. So the screen fades to black first, the room is built and its shaders prepared behind it,
-  // and then it fades in. Later visits are instant.
-  let roomBusy = false
-  let autoSitHold: { x: number; z: number } | null = null, autoSitStill = 0
-  /** Prepare the shaders for one place and the player (lit and fogged as the scene is now), not the whole city. */
-  const prepareShaders = async (place: THREE.Object3D | null): Promise<void> => {
-    try {
-      const jobs = [renderer.compileAsync(avatar.object, camera, scene)]
-      if (place) jobs.push(renderer.compileAsync(place, camera, scene))
-      await Promise.all(jobs)
-    } catch { /* drawn on first sight instead */ }
-  }
-  const enterRoom = (doorSpot: Hotspot, quietHome?: QuietHomeOwner) => {
-    const room = interiors.roomFor(doorSpot.id)
-    if (!room || (quietHome && (room !== 'house' || !validHomeOwner(quietHome) || document.hidden))) return false
-    if (roomBusy) return true
-    const behindPanel = quietHome && cityInputBlocked()
-    if (!behindPanel) stopNpcSpeech()
-    if (interiors.isBuilt(room)) return stepInto(doorSpot, room, quietHome)
-    roomBusy = true
-    // A normal walk-in retains its fade; a background Home arrival never puts a veil over a lesson.
-    const veil = behindPanel ? null : document.createElement('div')
-    if (veil) { veil.className = 'room-fade'; document.body.append(veil); requestAnimationFrame(() => veil.classList.add('on')) }
-    const done = () => { if (veil) { veil.classList.remove('on'); window.setTimeout(() => veil.remove(), 320) } roomBusy = false }
-    const enter = () => {
-      if (quietHome && (!validHomeOwner(quietHome) || !!interiors.inside || !!homes?.inside || ride?.driving || metro?.riding
-        || Math.hypot(pos.x - doorSpot.x, pos.z - doorSpot.z) > 2.6)) { done(); return }
-      if (quietHome && document.hidden) { document.addEventListener('visibilitychange', enter, { once: true }); return }
-      const t0 = performance.now()
-      try { stepInto(doorSpot, room, quietHome) } catch (e) { console.warn('[grind] room', e); done(); return }
-      const t1 = performance.now()
-      // Only the room and the player need shaders made for indoors (no street fog in here). Compiling the whole
-      // scene re-made every city material's indoor version too: three seconds and more of black on a phone.
-      void Promise.race([prepareShaders(interiors.group(room)), new Promise((r) => window.setTimeout(r, 1200))]).then(() => {
-        if (import.meta.env.DEV) ((window as unknown as { __roomTimes?: unknown[] }).__roomTimes ??= []).push({ room, build: Math.round(t1 - t0), compile: Math.round(performance.now() - t1) })
-        done()
-      })
-    }
-    window.setTimeout(enter, veil ? 240 : 0)
-    return true
-  }
-  // Which room or area the player is in, on this device only (the save keeps the city spot and the home): the next
-  // visit opens there again. Cleared on the way out.
-  const noteInside = (v: { k: 'room' | 'home'; id: string } | null) => { try { if (v) localStorage.setItem('gd.lastIn', JSON.stringify({ ...v, at: Date.now() })); else localStorage.removeItem('gd.lastIn') } catch { /* private mode */ } }
-  const stepInto = (doorSpot: Hotspot, room: NonNullable<ReturnType<typeof interiors.roomFor>>, quietHome?: QuietHomeOwner) => {
-    // Get up first: a seat in one place must never carry over (a player left sitting on the floor by a door).
-    if (seating.sitting) seating.stand()
-    if (!quietHome) notePlace(room)
-    noteInside({ k: 'room', id: doorSpot.id })
-    streetDoor = { x: doorSpot.x, z: doorSpot.z }
-    const at = interiors.enter(room)
-    companion.room(room)
-    levelY = 0
-    pos.x = at.x
-    pos.z = at.z
-    vel.x = 0
-    vel.z = 0
-    target = null
-    camYaw = at.yaw + Math.PI
-    camDist = camDistGoal = 4.2
-    camPitch = 0.27
-    smoothCam.set(pos.x + Math.sin(camYaw) * 3, 2.6, pos.z + Math.cos(camYaw) * 3)
-    reanchorView()
-    exitCooldown = 1
-    if (quietHome) {
-      camera.position.copy(smoothCam)
-      camera.lookAt(pos.x, 1.25, pos.z)
-      startHomeRest(quietHome)
-      redrawSoon()
-    }
-    return true
-  }
-  // Walk to a real starter-house chair, then use its normal sit pose. No needs actions,
-  // progress callbacks, automatic purchases, lessons, or offline earnings run during this routine.
-  const startHomeRest = (owner: QuietHomeOwner) => {
-    if (!validHomeOwner(owner) || interiors.inside !== 'house' || visiting) return
-    const seat = interiors.uses().find((u) => u.id === 'house-seat-arm0' && u.enter === 'Sit')
-    if (!seat) return
-    const solids = interiors.obstacles()
-    const length = Math.hypot(seat.x - pos.x, seat.z - pos.z)
-    if (length < 0.9 || length > 10) return
-    // Stop beside the chair, not inside the collider. If the straight approach is blocked, stay by the door.
-    const fraction = (length - 0.95) / length
-    const dx = (seat.x - pos.x) * fraction, dz = (seat.z - pos.z) * fraction
-    const steps = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.18))
-    for (let i = 1; i <= steps; i++) {
-      const x = pos.x + dx * i / steps, z = pos.z + dz * i / steps
-      const probe = { x, z }
-      resolveCollision(probe, { x: 0, z: 0 }, solids, PLAYER_R + 0.04, true)
-      if (Math.hypot(x - probe.x, z - probe.z) > 0.004 || interiors.waterY(x, z) !== null) return
-    }
-    const approach = { x: pos.x + dx, z: pos.z + dz }
-    walkTrip = { points: [approach], quietHome: owner, reroute: () => false,
-      arrive: () => { if (interiors.inside === 'house' && !visiting && validHomeOwner(owner) && !crowd.occupied(seat.x, seat.z)) seat.use?.() } }
-    retries = 0
-    advanceWalk()
-  }
-  const walkDirection = (dt: number): Waypoint => {
-    if (!target) return { x: 0, z: 0 }
-    const dx = target.x - pos.x, dz = target.z - pos.z, dist = Math.hypot(dx, dz)
-    if (dist < 0.35) {
-      advanceWalk()
-      if (!target && walkTrip) {
-        const finish = walkTrip.arrive
-        walkTrip = null
-        finish?.()
-      }
-    } else if (stuck > 0.7) {
-      if (!walkTrip || retries++ >= 3 || !walkTrip.reroute()) {
-        if (walkTrip && !walkTrip.quietHome) ui.toast('The path is blocked. Move the stick or choose a different route.')
-        walkTrip = null; target = null
-      }
-    } else {
-      if (dist > prevDist - 0.004) stuck += dt
-      else stuck = 0
-      prevDist = dist
-      return { x: dx / dist, z: dz / dist }
-    }
-    return { x: 0, z: 0 }
-  }
-  // Panels normally freeze the city. Here only the chosen Home route takes footsteps; do not
-  // call the full world update, which can tick needs, quests, presence or controls.
-  const backgroundHomeStep = (dt: number) => {
-    const owner = walkTrip?.quietHome
-    if (!owner || !target) return false
-    if (!validHomeOwner(owner)) { cancelWalk(); return false }
-    if (document.hidden || roomBusy || busyFor > 0 || ride?.driving || metro?.riding || homes?.inside || selfie || droneCam
-      || (interiors.inside && interiors.inside !== 'house') || document.querySelector('#gd-modal, #login-dlg, #cert-dlg, .gdesk, dialog[open]:not(.gd-lab)')) return false
-    const x0 = pos.x, z0 = pos.z
-    const { x, z } = walkDirection(dt)
-    const moving = Math.hypot(x, z) > 0.01
-    if (moving) {
-      vel.x = x * TAP_WALK; vel.z = z * TAP_WALK
-      const solids = interiors.inside ? interiors.obstacles() : [...world.obstacles, ...crowdObstacles]
-      steerAround(pos, vel, solids)
-      pos.x += vel.x * dt; pos.z += vel.z * dt
-      resolveCollision(pos, vel, solids, PLAYER_R, !!interiors.inside)
-      const room = interiors.bounds()
-      if (room) {
-        pos.x = THREE.MathUtils.clamp(pos.x, room.x - room.hw, room.x + room.hw)
-        pos.z = THREE.MathUtils.clamp(pos.z, room.z - room.hd, room.z + room.hd)
-      }
-      camera.position.x += pos.x - x0; camera.position.z += pos.z - z0
-      smoothCam.x += pos.x - x0; smoothCam.z += pos.z - z0
-      lookSmooth.x += pos.x - x0; lookSmooth.z += pos.z - z0
-    } else vel.x = vel.z = 0
-    avatar.object.position.set(pos.x, interiors.inside ? interiors.floorY(pos.x, pos.z) : streetHeight(pos.x, pos.z), pos.z)
-    const distance = moving ? Math.hypot(pos.x - x0, pos.z - z0) : 0
-    if (distance > 0.002) {
-      faceYaw = Math.atan2(pos.x - x0, pos.z - z0)
-      avatar.face(Math.sin(faceYaw), Math.cos(faceYaw), dt, true)
-    }
-    avatar.object.userData.walkOnly = moving
-    avatar.step(dt, distance > 0.002, distance / Math.max(dt, 0.001))
-    seating.apply(avatar.object, dt)
-    return true
-  }
-  const leaveRoom = () => {
-    stopNpcSpeech()
-    if (seating.sitting) seating.stand()
-    noteInside(null)
-    const out = interiors.exit(streetDoor.x, streetDoor.z)
-    companion.room('street')
-    levelY = 0
-    pos.x = out.x
-    pos.z = out.z
-    vel.x = 0
-    vel.z = 0
-    target = null
-    camYaw = Math.atan2(out.x - streetDoor.x, out.z - streetDoor.z)
-    smoothCam.set(pos.x + Math.sin(camYaw) * 4, 3, pos.z + Math.cos(camYaw) * 4)
-    reanchorView()
-    exitCooldown = 1.2
-  }
-  let stuck = 0
-  let prevDist = Infinity
-  let traveled = 0
-  let activeSpot: string | null = null
-  // --- Driving and boating (ride.ts, loaded on the first ride). The stick drives; the action button gets out.
-  let rideMod: typeof import('./ride.ts') | null = null
-  let ride: Ride | null = null
-  let rideBusy = false
-  let rideCam = { dist: 0, pitch: 0 }
-  const rideBlockers: Obstacle[] = []
-  const loadRide = () => (rideMod ? Promise.resolve(rideMod) : import('./ride.ts').then((m) => (rideMod = m)))
-  const HOME_CAR = { x: 40.4, z: 30.6, heading: Math.PI }
-  const DEALER_ROAD = { x: -26, z: 1.6, heading: Math.PI / 2 }
-  const HARBOUR = { x: 36, z: -44.6 }
-  const RACEWAY_DOOR = { x: -12, z: 53.4 }
-  const DRIVABLE = ['cityhatch', 'familysedan', 'saloon', 'tourer', 'evcoupe', 'sportsaloon', 'executive', 'supercar', 'hypercar']
-  const drive = createDriveUi((m) => ui.toast(m), (t, cab) => {
-    if (!cab) { ui.toast(`You are at ${t}. Tap Get out when you are ready.`); return }
-    // A cab drops you at the door and walks you in, as quick travel does.
-    const spot = cabSpot, then = cabThen
-    cabSpot = cabThen = null
-    endRide()
-    if (spot) quickTravel(spot, then ?? undefined)
-  }, {
-    // Crowds and stalls right now (only the ones near the car matter to a 1 m grid round it).
-    blockers: () => crowdObstacles.filter((b) => !ride || Math.hypot(b.x - ride.x, b.z - ride.z) < 30),
-    stuck: (t, cab) => {
-      if (!cab) { ui.toast('Auto-drive could not find a way through here. The wheel is yours.'); return }
-      // A cab that cannot get through never strands you: the rest of the way is quick travel (the fare is kept).
-      const spot = cabSpot ?? findSpot(t), then = cabThen
-      cabSpot = cabThen = null; endRide()
-      if (spot) { ui.toast('Traffic is heavy, so the cab took a shortcut.'); quickTravel(spot, then ?? undefined) }
-    },
-  })
-  let cabThen: (() => void) | null = null
-  let cabSpot: Hotspot | null = null
-  /** Grind Cab and Grind Premium: a chic car pulls up where you stand and drives you to the place you picked. */
-  const callCab = async (spot: Hotspot, dest: { x: number; z: number }, tier: 'cab' | 'premium', then?: () => void): Promise<boolean> => {
-    if (rideBusy) return false
-    // A building's entrance can sit inside a narrow footpath. Route the car
-    // between accessible kerbs and use the original door for the final drop.
-    const pick = nearestRoad(pos)
-    const drop = nearestRoad(dest)
-    const curbside = Math.hypot(drop.x - pick.x, drop.z - pick.z) > 4
-    let stop = curbside ? drop : dest
-    let route = planRoute(pick, stop, world.obstacles, CITY_LIMIT - 1)
-    if (!route?.length && curbside) {
-      stop = dest
-      route = planRoute(pick, stop, world.obstacles, CITY_LIMIT - 1)
-    }
-    if (!route || route.length < 2) {
-      ui.toast('No through road here. Choose another stop or walk for free.')
-      return false
-    }
-    const fare = tier === 'premium' ? 9 : 4
-    const label = tier === 'premium' ? 'Grind Premium' : 'Grind Cab'
-    const paid = spendInGame(fare, `${label} ride`, `To ${spot.title}`)
-    if (!paid.ok) { ui.toast(`${paid.message} No ride this time.`); return false }
-    ui.close(); setCCRef?.(false)
-    const first = route[1] ?? dest
-    try { await beginRide({ kind: 'car', model: tier === 'premium' ? 'executive' : 'familysedan', cab: tier, label, mode: 'free', temp: true, at: { x: pick.x, z: pick.z, heading: Math.atan2(first.x - pick.x, first.z - pick.z) } }) }
-    catch { quickTravel(spot, then); return true }
-    if (!ride) { quickTravel(spot, then); return true }
-    cabSpot = spot
-    cabThen = then ?? null
-    const started = drive.autoTo(spot.title, stop, { x: ride.x, z: ride.z }, world.obstacles, CITY_LIMIT - 1, { label: tier === 'premium' ? 'Premium ride' : 'Cab', stop: () => { cabSpot = cabThen = null; endRide(); ui.toast('Dropped off here. Thanks for riding.') } })
-    if (!started) { cabSpot = cabThen = null; endRide(); quickTravel(spot, then); return true }
-    ui.toast(`${label} is here (${money(fare)}). Sit back: next stop ${spot.title}.`)
-    return true
-  }
-  // Gas, Brake and Horn show while you are at the wheel (a car or the boat), and go when you step out.
-  let pedalsShown = false
-  window.setInterval(() => {
-    const driving = !!(ride && ride.driving)
-    // Out of the car (Get out, a cab's Stop, a ride ended): any route it was following ends with it.
-    if (!driving && drive.auto) { drive.stopAuto(); cabThen = null }
-    const want = driving && !drive.passenger
-    if (want !== pedalsShown) { pedalsShown = want; drive.show(want) }
-    // In a cab the driver drives: the move stick goes away until you get out.
-    document.body.classList.toggle('cab-ride', driving && drive.passenger)
-    document.body.classList.toggle('car-drive', driving && !drive.passenger)
-    // Places of prayer stay quiet: no holiday confetti in the masjid or the Barakah Club.
-    document.body.classList.toggle('in-prayer-space', interiors.inside === 'mosque' || interiors.inside === 'barakah')
-  }, 200)
-  const rideSpot: Hotspot = { id: '__ride__', x: 0, z: 0, r: 99, title: '', body: 'Stick up to go, back to brake, left and right to steer.', enter: 'Get out', use: () => endRide() }
-  const parkedSpot: Hotspot = { id: '__parked__', x: 0, z: 0, r: 3.4, title: 'Your car', body: 'Parked. Take the wheel any time.', enter: 'Drive', use: () => takeWheel() }
-  const bestOwnedCar = () => {
-    const own = (getSave().ownedVehicles ?? []) as string[]
-    return VEHICLES.filter((v) => DRIVABLE.includes(v.id) && own.includes(v.id)).sort((a, b) => b.price - a.price)[0] ?? null
-  }
-  const takeWheel = () => {
-    if (!ride || interiors.inside) return
-    if (seating.sitting) seating.stand()
-    ride.resume()
-    avatar.object.visible = ride.kind === 'boat'
-    target = null; vel.x = 0; vel.z = 0
-    rideCam = { dist: camDistGoal, pitch: camPitch }
-    camDistGoal = ride.kind === 'boat' ? 14.5 : 7.4
-    camPitch = ride.kind === 'boat' ? 0.34 : 0.28
-    camYaw = ride.heading + Math.PI
-    // A ride can start somewhere else (the circuit, the bay): the camera jumps there instead of gliding.
-    if (Math.hypot(ride.x - pos.x, ride.z - pos.z) > 12) cameraReady = false
-    pos.x = ride.x; pos.z = ride.z
-  }
-  /** Your own car waits by your house (the most valuable one you own). */
-  const parkHomeCar = async () => {
-    if (ride || rideBusy) return
-    const v = bestOwnedCar()
-    if (!v) return
-    const m = await loadRide()
-    if (ride || rideBusy) return
-    ride = m.createRide(scene, { kind: 'car', model: v.id, label: v.label, mode: 'free', at: HOME_CAR }, { toast: (t) => ui.toast(t) })
-    ride.park()
-  }
-  const beginRide = async (o: RideOpts) => {
-    if (rideBusy) return
-    if (interiors.inside || homes?.inside) { ui.toast('Step outside first.'); return }
-    rideBusy = true
-    try {
-      const m = await loadRide()
-      if (ride) { ride.dispose(); ride = null }
-      if (ui.isOpen()) ui.close()
-      const at = o.at ?? (o.mode === 'free' && o.kind === 'car' ? DEALER_ROAD : undefined)
-      const r = m.createRide(scene, { ...o, at }, { toast: (t) => ui.toast(t) })
-      // Compile the car's materials before the first frame with it, so taking the wheel never stalls.
-      await Promise.race([renderer.compileAsync(scene, camera).catch(() => undefined), new Promise((done) => window.setTimeout(done, 3000))])
-      ride = r
-      takeWheel()
-    } finally { rideBusy = false }
-  }
-  const endRide = () => {
-    if (!ride) return
-    const r = ride
-    const safeExit = r.kind === 'boat' ? HARBOUR : r.mode === 'race' ? RACEWAY_DOOR : r.exitSpot(world.obstacles)
-    if (!safeExit) {
-      ui.toast('No room to get out. Move the car away from the obstacle.')
-      return
-    }
-    drive.stopAuto()
-    cabSpot = cabThen = null
-    if (r.kind === 'boat') {
-      r.dispose(); ride = null
-      ui.toast('Back at the harbour.')
-    } else {
-      if (r.temp) { r.dispose(); ride = null; if (!/^Grind (Cab|Premium)$/.test(r.label)) ui.toast(r.mode === 'race' ? 'Back at the Raceway.' : `${r.label} handed back.`) }
-      else r.park()
-    }
-    if (r.mode !== 'free') { const f = document.createElement('div'); f.className = 'ride-fade'; document.body.append(f); window.setTimeout(() => f.remove(), 900) }
-    camYaw = r.heading + Math.PI
-    pos.x = safeExit.x; pos.z = safeExit.z
-    avatar.object.visible = true
-    avatar.object.position.set(pos.x, 0, pos.z)
-    camDistGoal = rideCam.dist || 5.6
-    camPitch = rideCam.pitch || 0.42
-    reanchorView()
-    vel.x = 0; vel.z = 0; target = null
-    exitCooldown = 0.8
-    if (!ride) window.setTimeout(() => void parkHomeCar(), 600)
-  }
-  window.addEventListener('gd:ride', (e) => void beginRide((e as CustomEvent<RideOpts>).detail))
-  window.addEventListener('gd:revealed', () => window.setTimeout(() => void parkHomeCar(), 3500), { once: true })
-  // Back where you left off: a player who was inside their own home opens there again (reload or next sign-in).
-  window.addEventListener('gd:revealed', () => window.setTimeout(() => {
-    const kind = getSave().homeAt
-    const finish = () => { homeRestored = true }
-    if (interiors.inside || homes?.inside) return finish()
-    if (!kind) {
-      // Not at home: back into the room or area this device was last in (a day or two at most).
-      let last: { k?: string; id?: string; at?: number } | null = null
-      try { last = JSON.parse(localStorage.getItem('gd.lastIn') ?? 'null') } catch { /* none */ }
-      if (last?.id && Date.now() - (last.at ?? 0) < 3 * 86_400_000) {
-        if (last.k === 'room') { const door = world.hotspots.find((h) => h.id === last!.id); if (door && interiors.roomFor(door.id)) enterRoom(door) }
-        else if (last.k === 'home' && /^(park|airport|yacht|hotel|mall|surf|gallery)$/.test(last.id) && (SHOW_AIRPORT || last.id !== 'airport')) void enterHome(last.id as AreaId, false)
-      }
-      return void window.setTimeout(finish, 1500)
-    }
-    if (kind === 'house') {
-      const door = world.hotspots.find((h) => h.id === 'yours')
-      if (door) enterRoom(door)
-      return void window.setTimeout(finish, 1500)
-    }
-    void import('./homesShop.ts').then((m) => {
-      if (!m.readHomes().owned.includes(kind as never)) return finish()
-      void enterHome(kind as AreaId, false).finally(finish)
-    }).catch(finish)
-  }, 400), { once: true })
-  {
-    // A car bought at the dealership is waiting at home the moment you leave the showroom.
-    let owned = (getSave().ownedVehicles ?? []).length
-    subscribe(() => {
-      const n = (getSave().ownedVehicles ?? []).length
-      if (n === owned) return
-      owned = n
-      if (ride && ride.driving) return
-      if (ride) { ride.dispose(); ride = null }
-      void parkHomeCar()
-    })
-  }
-  ;(window as unknown as { __ride?: () => Ride | null }).__ride = import.meta.env.DEV ? () => ride : undefined
-  // --- Luxury homes (homes.ts, loaded on the first visit). levelY lifts the player to the home's floor.
-  let homes: Homes | null = null
-  let districtExplorer: DistrictExplorer | null = null
-  let explorerOpening = false
-  let levelY = 0
-  let homeCam = { dist: 0, pitch: 0 }
-  let ridePitchSaved: number | null = null
-  const rideSeat: Seat = { x: 0, z: 0, yaw: 0, y: 0.45 }
-  function reanchorView() {
-    if (seating.sitting) seating.stand()
-    avatar.object.rotation.set(0, 0, 0)
-    faceYaw = camYaw + Math.PI
-    avatar.face(Math.sin(faceYaw), Math.cos(faceYaw), 1, true)
-    avatar.face(0, 0, 1, false)
-    moveBasisYaw = null
-    steerYaw = null
-    introT = 1
-    vel.x = vel.z = 0
-    target = null
-    camDist = camDistGoal = THREE.MathUtils.clamp(camDistGoal, 3.6, 6.4)
-    camPitch = THREE.MathUtils.clamp(camPitch, 0.19, 0.46)
-    camVel.set(0, 0, 0)
-    cameraReady = false
-  }
-  let rideHid = false
-  let boardingYaw: number | null = null
-  function dismount() {
-    camYaw = boardingYaw ?? camYaw
-    boardingYaw = null
-    reanchorView()
-  }
-  const loadHomes = async (): Promise<Homes> => {
-    if (!homes) { const m = await import('./homes.ts'); homes ??= m.createHomes(scene, { toast: (t) => ui.toast(t), openPanel: () => ui.open('homes'), leave: () => leaveHome(), train: (id) => boardMetro(id), fade: () => fadeScreen(), you: () => (avatar.object.userData.ownFigure as (() => { model: HumanModel; look: Look; height: number }) | undefined)?.() ?? null }); parkPillars() }
-    return homes
-  }
-  const fadeScreen = () => { const f = document.createElement('div'); f.className = 'ride-fade'; document.body.append(f); window.setTimeout(() => f.remove(), 900) }
-  let homeBusy = false
-  const enterHome = async (id: AreaId, viewing: boolean, at?: [number, number], hostLook: HomeLook | null = null) => {
-    if (id === 'airport' && !SHOW_AIRPORT) return // hidden for now (metroRoute.ts SHOW_AIRPORT)
-    notePlace(id)
-    if (homeBusy) return
-    if (ride?.driving) { ui.toast('Park the car first.'); return }
-    if (interiors.inside) { ui.toast('Step outside first.'); return }
-    homeBusy = true
-    try {
-      const h = await loadHomes()
-      if (ui.isOpen()) ui.close()
-      if (seating.sitting) seating.stand()
-      const s = h.enter(id, viewing, hostLook)
-      companion.area(id)
-      // From the map: arrive at a particular place inside the area (the zoo, the golf course, the cliffs).
-      if (at && (id === 'park' || id === 'airport')) { s.x = at[0]; s.z = at[1]; s.y = 0 }
-      setHomeInView(id === 'park' || id === 'airport' || id === 'yacht' || id === 'hotel' || id === 'mall' || id === 'grad' || id === 'surf' || id === 'gallery' ? null : id)
-      fadeScreen()
-      await Promise.race([prepareShaders(h.group), new Promise((done) => window.setTimeout(done, 1500))])
-      noteInside({ k: 'home', id })
-      pos.x = s.x; pos.z = s.z; levelY = s.y
-      vel.x = 0; vel.z = 0; target = null
-      if (!homeCam.dist) homeCam = { dist: camDistGoal, pitch: camPitch }
-      camDistGoal = 6.4; camPitch = 0.46
-      camYaw = s.heading + Math.PI
-      reanchorView()
-      avatar.object.position.set(pos.x, levelY, pos.z)
-      ui.toast(id === 'park' ? 'Grind Park: the Ferris wheel, the carousel, the lake and an ice cream. The train back is at the gate.' : id === 'airport' ? 'Grind International Airport. Check in for flight GA 101 over the city, or charter the party jet in the Grind One Lounge.' : id === 'yacht' ? 'All aboard the party yacht. The DJ\'s on, and we cast off in a moment.' : id === 'surf' ? 'Grind Surf School. Walk up to the shack and grab a board: paddle out, pop up, ride one in.' : id === 'gallery' ? 'Grind Art Gallery: ON-CHAIN. Every work here is read live from Ethereum. Walk up to one and look closer.' : id === 'hotel' ? 'The Grind Grand. Book a suite at reception, or take the lift to the rooftop pool and sky bar.' : id === 'mall' ? 'Grind Mall: Grind Fresh supermarket at the back, shops on the right, the food court and cinema upstairs.' : id === 'grad' ? 'The Great Hall. Cap and gown on: take your seat with the class.' : viewing ? `A free viewing of the ${h.title.toLowerCase()}. Try a look on, then buy at Grind Realty.` : `Welcome home to your ${h.title.toLowerCase()}.`)
-    } finally { homeBusy = false }
-  }
-  const leaveHome = () => {
-    districtExplorer?.close()
-    if (!homes?.inside) return
-    noteInside(null)
-    if (seating.sitting) reanchorView()
-    const out = homes.leave()
-    companion.room('street')
-    setHomeInView(null)
-    fadeScreen()
-    pos.x = out.x; pos.z = out.z; levelY = 0
-    vel.x = 0; vel.z = 0; target = null
-    camDistGoal = homeCam.dist || 5.6; camPitch = homeCam.pitch || 0.42
-    homeCam = { dist: 0, pitch: 0 }
-    cameraReady = false
-    avatar.object.position.set(pos.x, 0, pos.z)
-    exitCooldown = 0.8
-  }
-  window.addEventListener('gd:district-explorer', () => {
-    if (!__STUDIO_TITLE__ || homes?.inside !== 'park' || districtExplorer || explorerOpening || homeBusy) return
-    explorerOpening = true
-    void import('./districtExplorer.ts').then(({ openDistrictExplorer }) => {
-      if (homes?.inside !== 'park' || districtExplorer) return
-      ensureGallery()
-      ui.close(); cancelWalk(); input.clear()
-      districtExplorer = openDistrictExplorer({ camera, obstacles: world.obstacles, onClose: () => {
-        districtExplorer = null
-        cameraReady = false; input.clear()
-        world.tick(elapsed, focus.set(pos.x, 0, pos.z)); physSky.setPhase(dayPhase, focus)
-      } })
-    }).catch(() => ui.toast('District Explorer is unavailable on this device.')).finally(() => { explorerOpening = false })
-  })
-  window.addEventListener('gd:home', (e) => {
-    const d = (e as CustomEvent<{ op: string; id?: HomeId; viewing?: boolean; style?: StyleId; at?: [number, number] }>).detail
-    if (d.op === 'enter' && d.id) void enterHome(d.id, !!d.viewing, d.at)
-    else if (d.op === 'try' && d.style) { if (homes?.inside) { ui.close(); homes.tryStyle(d.style) } else ui.toast('Go to a home first (a free viewing works), then try a look on.') }
-    else if (d.op === 'restyle' && homes?.inside && !homes.guest) homes.restyle()
-    else if (d.op === 'lamp' && homes?.inside && !homes.guest) homes.relamp()
-    else if (d.op === 'yacht') {
-      // The party yacht from the harbour: paid here, then you step aboard at the jetty.
-      if (ride?.driving) { ui.toast('Park the car first.'); return }
-      const paid = spendInGame(150, 'Party yacht cruise', 'DJ, guests and the bay at sunset')
-      if (!paid.ok) { ui.toast(paid.message); return }
-      void enterHome('yacht', true)
-    }
-    else if (d.op === 'surf') {
-      // Surfing: free to walk down to the school; a session is paid at the shack.
-      if (ride?.driving) { ui.toast('Park the car first.'); return }
-      void enterHome('surf', true)
-    }
-  })
-  ;(window as unknown as { __homes?: () => Homes | null }).__homes = import.meta.env.DEV ? () => homes : undefined
-  // --- The Grind Metro (metro.ts): a train round the city and out to Grind Park, loaded once the city is open.
-  let metro: Metro | null = null
-  let pitchTick: ((dt: number, px: number, pz: number, busy: boolean) => void) | null = null
-  // The Chain Gallery (cityGallery.ts): the Chain Atlas hall on the old Atlas site; its blocks open the atlas pages.
-  let cityGallery: CityGallery | null = null
-  function ensureGallery() {
-    if (cityGallery) return
-    cityGallery = buildCityGallery(scene, { obstacles: world.obstacles, toast: (t) => ui.toast(t) })
-    streetSpots.push(...cityGallery.spots)
-  }
-  let metroCam = { dist: 0, pitch: 0 }
-  // Inside the train the view turns with the car: the last heading seen, so a bend turns your look with it.
-  let metroYawBase: number | null = null
-  const metroSpot: Hotspot = { id: '__metro__', x: 0, z: 0, r: 99, title: 'Grind Metro', body: 'Ride round the city. Tap Get off to request the next stop.', enter: 'Get off at the next stop', use: () => { metro?.requestStop(); ui.toast(`Getting off at ${metro?.nextTitle() ?? 'the next stop'}.`) } }
-  const parkPillars = () => { if (metro && homes) homes.setParkObstacles(metro.pillars.map((p) => ({ kind: 'circle' as const, x: p.x, z: p.z, r: 0.85 }))) }
-  const boardMetro = (id: StationId) => {
-    if (!metro) { ui.toast('The trains are starting up. Try again in a moment.'); return }
-    if (ride?.driving) { ui.toast('Park the car first.'); return }
-    if (interiors.inside || (homes?.inside && homes.inside !== 'park' && homes.inside !== 'airport')) { ui.toast('Step outside first.'); return }
-    if (homes?.moving) { ui.toast('Wait for the ride to finish.'); return }
-    const paid = spendInGame(2, 'Grind Metro fare', 'A ride on the train')
-    if (!paid.ok) { ui.toast(paid.message); return }
-    if (homes?.inside) { homes.leave(); companion.room('street') }
-    if (seating.sitting) seating.stand()
-    if (ui.isOpen()) ui.close()
-    metro.board(id)
-    const v = metro.view()
-    fadeScreen()
-    avatar.object.visible = false
-    target = null; vel.x = 0; vel.z = 0
-    if (!metroCam.dist) metroCam = { dist: homeCam.dist || camDistGoal, pitch: homeCam.pitch || camPitch }
-    homeCam = { dist: 0, pitch: 0 }
-    camDistGoal = 15; camPitch = metro.inside ? 0.12 : 0.3
-    camYaw = v.heading + Math.PI
-    metroYawBase = null
-    pos.x = v.x; pos.z = v.z; levelY = v.y
-    cameraReady = false
-    ui.toast('Ticket bought, up the stairs and aboard. Drag to look round your window seat. Tap Get off to request the next stop.')
-  }
-  const metroArrive = (id: StationId) => {
-    if (!metro) return
-    avatar.object.visible = true
-    camDistGoal = metroCam.dist || 5.6; camPitch = metroCam.pitch || 0.42
-    metroCam = { dist: 0, pitch: 0 }
-    if (id === 'park' || id === 'airport') { levelY = 0; void enterHome(id, true); return }
-    const st = STATIONS_AT[id]
-    camYaw = Math.atan2(st[0], st[1])
-    reanchorView()
-    fadeScreen()
-    pos.x = st[0]; pos.z = st[1]; levelY = 0
-    vel.x = 0; vel.z = 0; target = null
-    avatar.object.position.set(pos.x, 0, pos.z)
-    cameraReady = false
-    exitCooldown = 0.8
-    ui.toast(`${metro ? '' : ''}You are at the ${id === 'skytower' ? 'Sky Tower' : id[0]!.toUpperCase() + id.slice(1)} station.`)
-  }
-  const STATIONS_AT: Record<StationId, [number, number]> = { beach: [-8, -59.5], marina: [59, 8], raceway: [6, 59.5], park: [-118, 123], skytower: [-59, 10], airport: [141, 16] }
-  // Places that load after the city opens are built hidden, their shaders compiled in the background
-  // (compileAsync; in parallel on browsers that can), and only then shown, so they never freeze a frame by
-  // compiling on the spot as they first come into view.
-  const staged = (build: (into: THREE.Scene) => void) => {
-    const holder = new THREE.Group(); holder.name = 'staged'; holder.visible = false
-    scene.add(holder)
-    build(holder as unknown as THREE.Scene)
-    void renderer.compileAsync(holder, camera, scene).catch(() => undefined).finally(() => { holder.visible = true })
-  }
-  window.addEventListener('gd:revealed', () => window.setTimeout(() => {
-    ensureGallery()
-    void import('./metro.ts').then((m) => {
-      staged((into) => { metro = m.createMetro(into, { onArrive: (id) => metroArrive(id), onView: (inside) => {
-        // Window seat: the camera sits inside the car; outside: the chase view behind the train.
-        metroYawBase = null
-        if (!inside && metro) { camDistGoal = 15; camPitch = 0.3; camYaw = metro.view().heading + Math.PI }
-        cameraReady = false
-      } }) })
-      void import('./venues.ts').then((v) => { staged((into) => { streetSpots.push(...v.cityVenues(into, (id) => void enterHome(id, true))) }) })
-      // The Pitch: a promoter's coin booth beside the Conference Centre (scam awareness, practice money only).
-      void import('./pitch.ts').then((p) => { staged((into) => { const b = p.buildPitch(into, { obstacles: world.obstacles, at: { x: 21.8, z: -48.8 }, toast: (t) => ui.toast(t), openCourse: (c) => window.dispatchEvent(new CustomEvent('gd:course', { detail: c })) }); streetSpots.push(b.spot); pitchTick = b.tick }) })
-      // Each city station's stop at the city's edge, by its sign and ticket machine: buy the ticket here and the
-      // stairs take you up onto the train (the platforms stand past the edge, where nobody can walk).
-      for (const st of m.STATIONS) if (st.id !== 'park' && st.id !== 'airport') streetSpots.push({ id: `metro-${st.id}`, x: st.street[0] + 0.6, z: st.street[1], r: 3.4, title: `${st.title} station ¬∑ Grind Metro`, body: 'Buy a $2 ticket at the machine and the stairs take you up onto the train. Trains go round the city and out to Grind Park every few minutes.', enter: 'Buy a ticket & board ¬∑ $2', use: () => boardMetro(st.id) })
-      // The ticket hall at the foot of each station's stairs: buy a ticket at the machine and climb up to the train.
-      // The stations' approaches past the city's edge are walkable now: the ticket hall and the stairs up.
-      if (metro) { walkPockets.push(...metro.pockets); world.obstacles.push(...metro.solid) }
-      for (const e of metro?.entrances ?? []) streetSpots.push({ id: `metro-hall-${e.id}`, x: e.x, z: e.z, r: 2.6, title: `${e.title} station ¬∑ tickets`, body: 'Buy a ticket at the machine, go through the gates and up the stairs to the platform. Trains every few minutes.', enter: 'Buy a ticket & board ¬∑ $2', use: () => boardMetro(e.id) })
-      parkPillars()
-    })
-  }, 2500), { once: true })
-  ;(window as unknown as { __metro?: () => Metro | null }).__metro = import.meta.env.DEV ? () => metro : undefined
-  let spot: Hotspot | null = null
-  let cameraReady = false
-  let revealed = false
-  let failed = false
-  let loopErrors = 0
-  let elapsed = 0
-  let season = seasonAt()
-  let saveAcc = 0
-  let taxLatch = false
-  let crowdObstacles: Obstacle[] = []
-  const blockers: Obstacle[] = []
-  function collectNearby(source: readonly Obstacle[], reach: number) {
-    for (const o of source) {
-      if (Math.abs(pos.x - o.x) <= reach + (o.kind === 'circle' ? o.r : o.hx)
-        && Math.abs(pos.z - o.z) <= reach + (o.kind === 'circle' ? o.r : o.hz)) blockers.push(o)
-    }
-  }
+HOàﬂJH¬à\ôõ‹õX[òŸKõX\ö 	ŸŸú›\ùYõâ Bà€€ú›ÿ[ùò\»H]\›Sÿ[ùò\—[[Y[ùä	»›öY]… Bà€€ú›õ€›H]\›S]ë[[Y[ùä	»ÿõ€›	 Bà]\›S\òY‹ò\[[Y[ùä	»ÿõ€›]^	 Bà€€ú›[ùH]\›S\òY‹ò\[[Y[ùä	»⁄[ù	 Bà€€ú›ÿ\[€àH]\›S[[Y[ùä	»ÿÿ\[€â Bà€€ú›ÿ\[€ï]HH]\›SXY[ô—[[Y[ùä	»ÿÿ\]]I Bà€€ú›ÿ\[€êõŸHH]\›S\òY‹ò\[[Y[ùä	»ÿÿ\XõŸI Bà€€ú››X⁄»H]\›S]ë[[Y[ùä	»‹›X⁄… Bà€€ú›ùXàH]\›S]ë[[Y[ùä	»€ùXâ Bà€€ú›X›H]\›Sù]€ë[[Y[ùä	»ÿX›	 Bà€€ú›X\H]\›Sÿ[ùò\—[[Y[ùä	»€X\	 Bà€€ú›⁄Y]H]\›S[[Y[ùä	»‹⁄Y]	 Bà€€ú›ÿ\›H]\›S[[Y[ùä	»›ÿ\›	 BÇà€€ú›ôYô\éà‹ò\X‹»H◊‘’QS◊’UW◊»»	⁄Y⁄	»à⁄[ô›ÀõX]⁄YYXJ	 ⁄[ù\éà€ÿ\úŸJI KõX]⁄\»⁄[ô›Àö[õô\ï⁄YL»	€›…»à	€YY][I¬àÿYÿ]ôJôYô\äBÇà€€ú››X⁄]Y\ûHH⁄[ô›ÀõX]⁄YYXJ	 ⁄[ù\éà€ÿ\úŸJI Bà€€ú›Ÿ]›X⁄H
 
-  const raycaster = new THREE.Raycaster()
-  const floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)
-  const pointer = new THREE.Vector2()
-  const tapPoint = new THREE.Vector3()
-  const lookTarget = new THREE.Vector3()
-  const desiredCam = new THREE.Vector3()
-  const smoothCam = new THREE.Vector3()
-  const pulledCam = new THREE.Vector3()
-  const rayDirection = new THREE.Vector3()
-  const liftDir = new THREE.Vector3()
-  const headPt = new THREE.Vector3()
-  let boomBlocked = false
-  let steerAcc = 0
-  let steerYaw: number | null = null
-  const focus = new THREE.Vector3()
-  const mapCtx = map.getContext('2d')
+HOà¬àÿ›[Y[ùòõŸKò€\‹”\›ùŸŸ€J	››X⁄	À›X⁄]Y\ûKõX]⁄\ Bà›X⁄ÀúŸ]]öXù]J	ÿ\öXKZY[âÀ	Ÿò[ŸI BàBàŸ]›X⁄
 
-  const resize = () => {
-    const width = window.innerWidth
-    const height = window.innerHeight
-    camera.aspect = width / Math.max(1, height)
-    camera.fov = width < 800 ? 57 : 50
-    camera.updateProjectionMatrix()
-    applyGraphics()
-  }
-  resize()
-  window.addEventListener('resize', resize)
+Bà›X⁄]Y\ûKòY]ô[ù\›[ô\ä	ÿ⁄[ôŸIÀŸ]›X⁄
+Bà⁄[ô›ÀòY]ô[ù\›[ô\ä	››X⁄›\ù	À
 
-  // Clip the horizontal camera segment against the two slabs of each building.
-  const keepOutOfBuildings = (from: THREE.Vector3, cam: THREE.Vector3) => {
-    const dx = cam.x - from.x, dz = cam.z - from.z
-    const len = Math.hypot(dx, dz)
-    if (len < 0.3) return
-    let first = 1
-    for (const o of world.obstacles) {
-      if (o.kind !== 'box' || Math.min(o.hx, o.hz) < 1.6) continue
-      const x = o.x - from.x, z = o.z - from.z
-      const w = o.hx + 0.2, d = o.hz + 0.2
-      if (Math.abs(x) > w + Math.abs(dx) || Math.abs(z) > d + Math.abs(dz)) continue
-      const ax = (x - w) / (dx || 1e-9), bx = (x + w) / (dx || 1e-9)
-      const az = (z - d) / (dz || 1e-9), bz = (z + d) / (dz || 1e-9)
-      const near = Math.max(0, Math.min(ax, bx), Math.min(az, bz))
-      if (near < first && near <= Math.min(Math.max(ax, bx), Math.max(az, bz))) first = near
-    }
-    if (first < 1) {
-      const t = Math.max(0, first - 0.2 / len)
-      cam.x = from.x + dx * t
-      cam.z = from.z + dz * t
-      cam.y = Math.max(cam.y, from.y + 0.6)
-    }
-  }
-  // Signboards and other boxes with a material per face draw once per material, not once per face (batch.ts).
-  // Places that load later are picked up by the repeat; each mesh is only ever done once.
-  window.addEventListener('gd:revealed', () => { const run = () => { sweepScene(scene) }; run(); for (const t of [4000, 10000, 25000]) window.setTimeout(run, t); window.setInterval(run, 20000) }, { once: true })
-  // Camera rays test solid static meshes only, each with a bounding-volume hierarchy (camRays.ts).
-  const camRays = createCamRays(scene, (o) => {
-    if (o === avatar.object || o.userData.camPass) return 'tree'
-    if (o.userData.ghost) return 'self'
-    const mat = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined
-    if (mat && !Array.isArray(mat) && mat.userData?.foliage) return 'self'
-    // Near-invisible effects (light cones, glows) never stop the camera.
-    if (mat && !Array.isArray(mat) && mat.transparent && mat.opacity < 0.05) return 'self'
-    return false
-  })
-  const pullCamera = (origin: THREE.Vector3, desired: THREE.Vector3) => {
-    rayDirection.subVectors(desired, origin)
-    const dist = rayDirection.length()
-    if (dist < 0.05) return pulledCam.copy(desired)
-    rayDirection.multiplyScalar(1 / dist)
-    raycaster.set(origin, rayDirection)
-    raycaster.far = dist
-    const hits = camRays.hits(raycaster)
-    for (const hit of hits) {
-      if (hit.object.userData.ghost) continue
-      // Only solid meshes stop the camera. Rain/dust Points have a 1 m pick radius, so they used to yank the
-      // camera in at random (seen in the 8 Nov local repro: hits on Points at ~6 m with open street behind).
-      if (!(hit.object as THREE.Mesh).isMesh) continue
-      if (isUnder(avatar.object, hit.object)) continue
-      // People walking past and leaf cards no longer yank the camera in and out by themselves.
-      if (passesCamera(hit.object)) continue
-      const travel = travelBeforeWall(hit.distance)
-      if (travel < MIN_BOOM) boomBlocked = true
-      if (travel >= MIN_BOOM) return pulledCam.copy(origin).addScaledVector(rayDirection, travel)
-      // No room behind the player: rise over the head instead of pushing into it or through the wall.
-      // A small sideways offset keeps lookAt from going straight down.
-      const flat = Math.max(Math.min(0.2, hit.distance * 0.6), travel * Math.hypot(rayDirection.x, rayDirection.z))
-      const up = overHead(origin, rayDirection, flat, interiors.inside ? 2.6 : Infinity)
-      liftDir.set(up.x - origin.x, up.y - origin.y, up.z - origin.z)
-      const climb = liftDir.length()
-      if (climb > 0.05) {
-        raycaster.set(origin, liftDir.multiplyScalar(1 / climb))
-        raycaster.far = climb
-        const blocker = camRays.hits(raycaster).find((h) => (h.object as THREE.Mesh).isMesh && !h.object.userData.ghost && !isUnder(avatar.object, h.object))
-        if (!blocker) return pulledCam.set(up.x, up.y, up.z)
-      }
-      // Something overhead too: stay in front of the wall (close, but never on the far side of it).
-      return pulledCam.copy(origin).addScaledVector(rayDirection, travel)
-    }
-    return pulledCam.copy(desired)
-  }
+HOà¬àÿ›[Y[ùòõŸKò€\‹”\›òY
+	››X⁄	 Bà›X⁄ÀúŸ]]öXù]J	ÿ\öXKZY[âÀ	Ÿò[ŸI BàK»\‹⁄]ôNàùYHJBÇà€€ú›[ù€‹HH
 
-  // Indoors the camera is not squeezed between walls any more: it keeps its normal boom and any tall wall,
-  // partition or cupboard between it and the player is cut away (hidden) for that frame, like a doll's house.
-  // Rooms have no ceilings and sit far from the city, so there is nothing else for the camera to hit outside.
-  const cutHidden = new Set<THREE.Object3D>()
-  const cutNow = new Set<THREE.Object3D>()
-  const hips = new THREE.Vector3()
-  const restoreCut = () => { for (const o of cutHidden) o.visible = true; cutHidden.clear() }
-  const cutAway = (cam: THREE.Vector3) => {
-    cutNow.clear()
-    for (const target of [lookTarget, hips.set(pos.x, 0.9, pos.z)]) {
-      rayDirection.subVectors(target, cam)
-      const len = rayDirection.length()
-      if (len < 0.05) continue
-      raycaster.set(cam, rayDirection.multiplyScalar(1 / len))
-      raycaster.far = Math.max(0.05, len - 0.15)
-      for (const h of camRays.hits(raycaster)) {
-        const o = h.object as THREE.Mesh
-        // Whole instanced sets (benches, books) are never hidden; only single tall pieces: walls, partitions, shelves.
-        if (!o.isMesh || (o as unknown as THREE.InstancedMesh).isInstancedMesh || o.userData.ghost || isUnder(avatar.object, o)) continue
-        if (!o.geometry.boundingBox) o.geometry.computeBoundingBox()
-        const bb = o.geometry.boundingBox!
-        if ((bb.max.y - bb.min.y) * o.scale.y < 1.2) continue
-        cutNow.add(o)
-      }
-    }
-    for (const o of cutHidden) if (!cutNow.has(o)) { o.visible = true; cutHidden.delete(o) }
-    for (const o of cutNow) if (!cutHidden.has(o) && o.visible) { o.visible = false; cutHidden.add(o) }
-  }
+HOà
+àÿ›[Y[ùòõŸKò€\‹”\›ò€€ùZ[ú 	››X⁄	 Bà»	‘›X⁄»»ÿ[ÀàòY»HöY⁄⁄YH»€⁄ÀàHZ[ùù]€à[ù\úÀâ¬àà	’–T—»ÿ[Àà⁄Yùù[úÀàòY»»€⁄À‹àô\‹»»õ‹à[›\ŸH€⁄ÀàH[ù\úÀâ¬à
+Bà[ùù^€€ù[ùH[ù€‹J
+BÇàÀ»€â›õÿ⁄»⁄]Hõ€›€à\‹^Hõ€ù»8†%ﬁ\›[H›X⁄»[ôXYHZ[ù»Q»‹[€ò[òXŸ\»Yò]H]\ãÇàõ⁄Yõ€Z\ŸKò[
+¬àÿ›[Y[ùôõ€ùÀõÿY
+	Œí[ù\àò\öXXõHâ Kòÿ]⁄
 
-  // Place caption: shows briefly on entering an area, then hides itself (the Enter button stays while in range).
-  let captionTimer = 0
-  let pillSpot: string | null = null, pillX = 0, pillZ = 0, pillAge = 0
-  const showSpot = (next: Hotspot | null) => {
-    // While seated: always offer Stand (never leave a gold Sit button up). Not on a ride: you get off at the end.
-    if (seating.sitting && seating.sitting !== rideSeat) {
-      if (activeSpot !== '__seated__') {
-        activeSpot = '__seated__'
-        spot = null
-        clearTimeout(captionTimer)
-        caption.hidden = true
-        act.hidden = false
-        if (__STUDIO_TITLE__) act.removeAttribute('aria-describedby')
-        act.textContent = 'Stand'
-      }
-      return
-    }
-    const id = next?.id ?? null
-    if (id === activeSpot) {
-      // Keep label in sync if we stood up into the same hotspot.
-      if (next && act.textContent !== (next.enter ?? 'Enter')) act.textContent = next.enter ?? 'Enter'
-      return
-    }
-    activeSpot = id
-    spot = next
-    clearTimeout(captionTimer)
-    if (!next) {
-      caption.hidden = true
-      act.hidden = true
-      if (__STUDIO_TITLE__) act.removeAttribute('aria-describedby')
-      return
-    }
-    captionTitle.textContent = next.title
-    captionBody.textContent = next.body
-    caption.classList.toggle('door-caption', next.id === 'mcgrind')
-    caption.hidden = false
-    // A walk-in venue can have a room without a separate panel action (McGrind).
-    act.hidden = !(next.action || next.use || next.exit || (!interiors.inside && interiors.roomFor(next.id)))
-    // In Studio the description and action fade together; retain the original timer for scenery captions.
-    if (!__STUDIO_TITLE__ || act.hidden) captionTimer = window.setTimeout(() => { caption.hidden = true }, 4000)
-    if (__STUDIO_TITLE__) {
-      caption.tabIndex = act.hidden ? -1 : 0
-      if (act.hidden) act.removeAttribute('aria-describedby')
-      else act.setAttribute('aria-describedby', 'cap-title cap-body')
-    }
-    act.textContent = next.enter ?? 'Enter'
-  }
 
-  let mapAcc = 1
-  // interiors is declared later in main(); a timer can fire before that, so read it defensively.
-  const indoors = () => { try { return Boolean(interiors.inside) } catch { return true } }
-  const bake = () => !indoors() && bakeSatellite(renderer, scene, 512, world.hemi, () => post.render()) // one-off render; 512 keeps rooftops/roads readable when zoomed
-  // The satellite picture for the map is one full render read back from the GPU, which stalls everything for a
-  // moment. It used to run four seconds after the city started loading, in the middle of the opening; now it
-  // runs when the player opens the menu (the city holds still behind it, so nothing stutters), and the Map
-  // still draws it on demand if it is not there yet.
-  bakeWhenStill = () => { if (!satelliteUrl() && !indoors() && !document.body.classList.contains('rail-shut')) { try { bake() } catch { /* vector map */ } } }
-  let debugView: [number[], number[]] | null = null
-  // Dev only (?debugmap): how long the game logic and the draw submission take per frame, and one frame's draw calls.
-  const DEV_PERF = import.meta.env.DEV && location.search.includes('debugmap')
-  const perfStat = { n: 0, upd: 0, ren: 0, dt: 0 }
-  if (DEV_PERF) Object.assign(window, {
-    __camRays: () => ({ size: camRays.size(), pending: camRays.pending() }),
-    __programs: () => (renderer.info.programs ?? []).map((p) => `${p.id} ${(p as unknown as { type: string }).type} ${p.cacheKey.slice(0, 160)}`),
-    __still: (r: number) => { post.snapshot(r); const url = canvas.toDataURL('image/png'); post.restore(); return url },
-    __drawBreakdown: (limit = 30) => {
-      // Meshes that would be drawn now (visible chain, in the view frustum), grouped by their top-level parent.
-      const fr = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
-      const sph = new THREE.Sphere(), groups = new Map<string, { draws: number; tris: number; shadow: number; kids: string[] }>()
-      for (const top of scene.children) {
-        const key = `${top.name || top.type}#${top.id}`
-        const walk = (o: THREE.Object3D) => {
-          if (!o.visible) return
-          const m = o as THREE.Mesh
-          if ((m.isMesh || (o as THREE.Points).isPoints || (o as THREE.Sprite).isSprite) && m.geometry) {
-            if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere()
-            sph.copy(m.geometry.boundingSphere!).applyMatrix4(m.matrixWorld)
-            if (!m.frustumCulled || (m as THREE.InstancedMesh).isInstancedMesh || fr.intersectsSphere(sph)) {
-              const g = groups.get(key) ?? { draws: 0, tris: 0, shadow: 0, kids: [] as string[] }
-              if (g.kids.length < 4) g.kids.push(`${m.geometry.type.replace('Geometry', '')}/${Array.isArray(m.material) ? `${m.material.length}mats` : (m.material as THREE.Material).type.replace('Mesh', '').replace('Material', '')}${m.name ? `:${m.name}` : ''}@${sph.center.x.toFixed(0)},${sph.center.z.toFixed(0)}`)
-              const mats = Array.isArray(m.material) ? m.material.length : 1
-              g.draws += mats; g.tris += ((m.geometry.index ? m.geometry.index.count : m.geometry.getAttribute('position')?.count ?? 0) / 3) * ((m as THREE.InstancedMesh).count ?? 1)
-              if (m.castShadow) g.shadow += mats
-              groups.set(key, g)
-            }
-          }
-          for (const c of o.children) walk(c)
-        }
-        walk(top)
-      }
-      return [...groups.entries()].sort((a, b) => b[1].draws - a[1].draws).slice(0, limit).map(([k, v]) => `${v.draws}d ${v.shadow}s ${Math.round(v.tris / 1000)}k ${k} | ${v.kids.join(' ')}`)
-    },
-    __rayCost: () => { const rc = new THREE.Raycaster(); const o = new THREE.Vector3(pos.x, 1.6, pos.z); camRays.hits(rc); const t0 = performance.now(); let n = 0; for (let i = 0; i < 40; i++) { const a = (i / 40) * Math.PI * 2; rc.set(o, new THREE.Vector3(Math.sin(a), 0.25, Math.cos(a))); rc.far = 8; n += camRays.hits(rc).length } return { msPerRay: +((performance.now() - t0) / 40).toFixed(3), n } },
-    __perf: () => { const r = { frames: perfStat.n, fps: perfStat.dt ? +(perfStat.n / perfStat.dt).toFixed(1) : 0, updMs: +(perfStat.upd / Math.max(1, perfStat.n)).toFixed(2), renMs: +(perfStat.ren / Math.max(1, perfStat.n)).toFixed(2) }; perfStat.n = perfStat.upd = perfStat.ren = perfStat.dt = 0; return r },
-    __blankCheck: () => { blankStage = 0; blankAt = 0 },
-    __drawStats: () => { const i = renderer.info; i.autoReset = false; i.reset(); post.render(); const r = { calls: i.render.calls, tris: i.render.triangles, geos: i.memory.geometries, tex: i.memory.textures, progs: i.programs?.length ?? 0, ratio: +renderer.getPixelRatio().toFixed(2) }; i.autoReset = true; return r },
-  })
-  let clearAir = 1
-  if (import.meta.env.DEV && location.search.includes('debugmap')) Object.assign(window, { __view: (p?: number[], t?: number[]) => { debugView = p && t ? [p, t] : null; introT = 1 }, __clearAir: (k: number) => { clearAir = k }, __skyline: (on: boolean) => skyline.show(on), __hide: (name: string, on = false) => { const o = scene.getObjectByName(name); if (o) o.visible = on; return !!o }, __res: () => +renderer.getPixelRatio().toFixed(3), __scene: () => scene, __facing: () => { const p = (avatar.object.userData.person as THREE.Object3D | undefined) ?? avatar.object; const v = new THREE.Vector3(0, 0, 1).applyQuaternion(p.getWorldQuaternion(new THREE.Quaternion())); return { root: +avatar.object.rotation.y.toFixed(3), body: +Math.atan2(v.x, v.z).toFixed(3), move: Math.hypot(vel.x, vel.z) > 0.3 ? +Math.atan2(vel.x, vel.z).toFixed(3) : null, speed: +Math.hypot(vel.x, vel.z).toFixed(2) } }, __setGraphics: (g: Graphics) => { setGraphics(g); applyGraphics() }, __npcs: () => crowd.debug(), __tapNpc: (i: number) => { const n = crowd.debug()[i]; if (!n) return null; const rc = new THREE.Raycaster(new THREE.Vector3(n.x + 3, 1.1, n.z), new THREE.Vector3(-1, 0, 0)); const hit = crowd.pick(rc); if (hit) openResident(hit); return hit?.name ?? null }, __info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }), __open: (p: string) => ui.open(p as Parameters<typeof ui.open>[0]), __pick: (sx: number, sy: number) => {
-    const rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2((sx / innerWidth) * 2 - 1, -(sy / innerHeight) * 2 + 1), camera)
-    return rc.intersectObjects(scene.children, true).slice(0, 4).map((h) => { const o = h.object as THREE.Mesh; const chain: string[] = []; for (let n: THREE.Object3D | null = o; n; n = n.parent) chain.push(n.name || n.type)
-      const m = (Array.isArray(o.material) ? o.material[0] : o.material) as THREE.MeshStandardMaterial | undefined
-      return { d: +h.distance.toFixed(2), p: h.point.toArray().map((v) => +v.toFixed(2)), geo: o.geometry?.type, params: (o.geometry as unknown as { parameters?: unknown })?.parameters, col: m?.color?.getHexString?.(), chain: chain.join('<') } })
-  }, __give: (n: number) => { getSave().ledger += n }, __swim: () => ({ swimming, swimMove: +swimMove.toFixed(2), tilt: +(((avatar.object.userData.person as THREE.Object3D | undefined)?.rotation.x ?? 0).toFixed(2)), top: (avatar.object.userData.look as { top?: number } | undefined)?.top, saved: !!swimSaved }), __traffic: () => traffic.debug(), __portraitHi: () => portraitShot(0, undefined, true), __sit: () => seating.sit({ x: pos.x, z: pos.z, yaw: 0, y: 0.45 } as Parameters<typeof seating.sit>[0], avatar.object), __tax: () => { getSave().taxOpen = true }, __use: (id: string) => { const u = (interiors.uses() as Array<{ id: string; use?: () => void }>).find((x) => x.id === id); u?.use?.(); return !!u }, __cam: (y: number, pi: number, d: number) => { camYaw = y; camPitch = pi; camDist = camDistGoal = d }, __camDist: () => camDist, __tp: (x: number, z: number) => { pos.x = x; pos.z = z }, __find: (t: string) => findSpot(t)?.id ?? null, __blockers: () => blockers.slice(), __bounds: () => interiors.bounds() ?? (homes?.inside ? homes.bounds() : null), __THREE: THREE, __travel: (t: string, enter = false) => travelHook(t, enter), __goSpot: (id: string) => { const h = streetSpots.find((x) => x.id === id) ?? world.hotspots.find((x) => x.id === id); if (h) travelTo(h); return !!h }, __spotTitles: () => world.hotspots.map((h) => h.title), __rooms: () => world.hotspots.filter((h) => interiors.roomFor(h.id)).map((h) => h.id), __enter: (q: string) => { const h = world.hotspots.find((x) => (x.id === q || x.action === q) && interiors.roomFor(x.id)); return h ? enterRoom(h) : false }, __pos: () => ({ x: pos.x, z: pos.z, y: +levelY.toFixed(2), sitting: !!seating.sitting }), __near: () => (interiors.inside ? (interiors.uses() as Hotspot[]) : streetSpots).map((u) => ({ id: u.id, enter: u.enter, d: +Math.hypot(u.x - pos.x, u.z - pos.z).toFixed(2) })).filter((u) => u.d < 2.5), __sat: () => { bakeSatellite(renderer, scene, 1024); return satelliteUrl() }, __obs: () => world.obstacles, __area: (id: string) => { void enterHome(id as Parameters<typeof enterHome>[0], true) }, __spots: (q: string) => streetSpots.filter((s) => s.id.includes(q)).map((s) => ({ id: s.id, x: +s.x.toFixed(1), z: +s.z.toFixed(1) })), __campos: () => [camera.position.x, camera.position.y, camera.position.z, camDist, camDistGoal], __crowdObs: () => crowdObstacles, __mk: () => { const r = avatar.object; const hd = r.getObjectByName("Head"); return { has: typeof r.userData.setMakeup, kids: hd ? hd.children.map((c) => c.type + ":" + c.children.length) : null, female: r.userData.person?.getObjectByName("Female") ? 1 : 0 } }, __shot: (a: number[], t: number[]) => {
-    const c = new THREE.PerspectiveCamera(70, 0.6, 0.05, 200); c.position.set(a[0]!, a[1]!, a[2]!); c.lookAt(t[0]!, t[1]!, t[2]!)
-    const W = 360, H = 600, rt = new THREE.WebGLRenderTarget(W, H); rt.texture.colorSpace = THREE.SRGBColorSpace
-    renderer.setRenderTarget(rt); renderer.render(scene, c); renderer.setRenderTarget(null)
-    const px = new Uint8Array(W * H * 4); renderer.readRenderTargetPixels(rt, 0, 0, W, H, px)
-    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d')!; const im = g.createImageData(W, H)
-    for (let y = 0; y < H; y++) im.data.set(px.subarray((H - 1 - y) * W * 4, (H - y) * W * 4), y * W * 4)
-    g.putImageData(im, 0, 0); return cv.toDataURL()
-  }, __face: (dy = 0) => {
-    const c = new THREE.PerspectiveCamera(20, 1, 0.05, 50)
-    const hp = new THREE.Vector3(); (avatar.object.getObjectByName('Head') ?? avatar.object).getWorldPosition(hp)
-    const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(avatar.object.getWorldQuaternion(new THREE.Quaternion()))
-    c.position.copy(hp).addScaledVector(fwd, -1.1); c.position.y += 0.05 + dy; c.lookAt(hp.x, hp.y + 0.05, hp.z)
-    const rt = new THREE.WebGLRenderTarget(400, 400); rt.texture.colorSpace = THREE.SRGBColorSpace
-    renderer.setRenderTarget(rt); renderer.render(scene, c); renderer.setRenderTarget(null)
-    const px = new Uint8Array(400 * 400 * 4); renderer.readRenderTargetPixels(rt, 0, 0, 400, 400, px)
-    const cv = document.createElement('canvas'); cv.width = cv.height = 400; const g = cv.getContext('2d')!; const im = g.createImageData(400, 400)
-    for (let y = 0; y < 400; y++) im.data.set(px.subarray((399 - y) * 1600, (400 - y) * 1600), y * 1600)
-    g.putImageData(im, 0, 0); return cv.toDataURL()
-  } })
-  setInterval(bake, 10 * 60 * 1000) // refreshed rarely
-  const drawMap = () => {
-    if (!mapCtx) return
-    drawMinimap(mapCtx, map.width, map.height, pos, net.peers())
-  }
+HOà[ôYö[ôY
+Kàÿ›[Y[ùôõ€ùÀõÿY
+	ÕåÃúí[ù\àò\öXXõHâ Kòÿ]⁄
 
-  const update = (dt: number, stride: number) => {
-    zahraMoves.tick(dt)
-    serverMoves?.tick(dt)
-    market.tick(dt)
-    interiors.tick(dt)
-    const now = Date.now()
-    tickMarket(dt, now)
-    const nextSeason = seasonAt(now)
-    if (nextSeason !== season) {
-      season = nextSeason
-      applyLook()
-      ui.refresh()
-    }
-    const streetBusy = !revealed || !!interiors.inside || !!homes?.inside || roomBusy || ui.isOpen() || mentor.isOpen()
-      || document.body.classList.contains('sheet-open') || document.body.classList.contains('cc-sheet-on') || !!document.getElementById('gd-modal')
-    if (streetBusy) stopPassingSpeech()
-    crowdObstacles = crowd.tick(dt, interiors.inside ? undefined : { x: avatar.object.position.x, z: avatar.object.position.z }, streetBusy)
-    {
-      // Greet: appears beside a resident, leaves 1.5 s after you walk off, and steps aside after 6 s even if
-      // you linger in a crowd (comes back the next time you walk up to someone).
-      const near = !ui.isOpen() && !interiors.inside && crowd.nearest(avatar.object.position.x, avatar.object.position.z, 2.2)
-      greetCool = Math.max(0, greetCool - dt)
-      if (near && greetCool === 0) { greetAway = 0; greetShown += dt; if (greetShown > 4) { greetShown = 0; greetCool = 20 } }
-      else if (!near) { greetAway += dt; if (greetAway > 0.4) greetShown = 0 }
-      greetBtn.hidden = __STUDIO_TITLE__ || !(greetShown > 0 && greetCool === 0) || ui.isOpen()
 
-    }
-    agentBot.tick(dt, avatar.object.position)
-    if (servedCup && (cupTimer -= dt) <= 0) { scene.remove(servedCup); servedCup = null }
-    if (!streetBusy) {
-      const d = Math.hypot(avatar.object.position.x - 0.35, avatar.object.position.z - 0.32)
-      if (d > 5) stopPassingSpeech('server')
-      if (d < 3.8 && elapsed - serverSpoke > 60) {
-        serverSpoke = elapsed
-        const line = SERVER_LINES[Math.floor(elapsed) % SERVER_LINES.length]!
-        speakNpc(line, { npc: 'server', gender: 'm', seed: 7, passing: true })
-        sayLine('server', line); serverMoves?.play('wave')
-      }
-    }
-  apiAgents.tick(dt)
-    metro?.tick(dt)
-    if (!interiors.inside && !homes?.inside) pitchTick?.(dt, pos.x, pos.z, streetBusy)
-    // Traffic gives way to the car you drive as it does to people.
-    crowdObstacles.push(...traffic.tick(dt, elapsed, pos, ride && ride.driving && ride.kind === 'car' ? crowdObstacles.concat(ride.shape()) : crowdObstacles))
-    // Reduced motion holds the sky still at the chosen GN time.
-    // The city is mostly in daylight: the clock runs slowly while the sun is up, briskly through dusk and dawn,
-    // and quickly through the night (about 8 minutes of day to 2 of night).
-    if (!calmSky() && !clockHeld()) { const up = Math.sin((dayPhase - 0.25) * Math.PI * 2); dayPhase = (dayPhase + (dt / DAY_SECONDS) * (up > 0.12 ? 0.55 : up < -0.12 ? 2.6 : 1.3)) % 1 }
-    lightAcc += dt
-    if (lightAcc > 0.25) {
-      lightAcc = 0
-      world.setDaylight(dayPhase)
-      setCityPhase(dayPhase)
-      carbonClimate?.light(scene.fog instanceof THREE.FogExp2 ? scene.fog : null, world.sun, nightLevel)
-      if (homes?.flying && scene.fog instanceof THREE.FogExp2) scene.fog.density *= 0.45 // clearer air up high
-      if (clearAir !== 1 && scene.fog instanceof THREE.FogExp2) scene.fog.density *= clearAir // dev only: poster stills
-      if (interiors.inside && scene.fog instanceof THREE.FogExp2) scene.fog.density = 0 // no street haze indoors
-      hemiBase = world.hemi.intensity
-      physSky.setPhase(dayPhase, focus)
-      const sunUp = Math.sin((dayPhase - 0.25) * Math.PI * 2)
-      nightLevel = 1 - THREE.MathUtils.smoothstep(sunUp, -0.12, 0.3)
-      // Night bloom (soft halos on lamps and signs) comes in as the sun goes down: with the low sun still in
-      // the sky it flooded the whole screen at dusk.
-      post.setNight(1 - THREE.MathUtils.smoothstep(sunUp, -0.12, 0.04))
-      // Ease everything with the same curve: env map and exposure fall away after dusk.
-      scene.environmentIntensity = interiors.reflectionOverride ?? (0.5 * (1 - nightLevel) + 0.07 * nightLevel)
-      // Night: let the street lamps do the lighting (deeper blue between the warm pools).
-      warmAmbient.intensity = 0.3 * (1 - nightLevel) + 0.035 * nightLevel
-      renderer.toneMappingExposure = THREE.MathUtils.lerp(0.84, 0.8, nightLevel) // Neutral mapping: normal daylight, not washed out
-      physSky.sky.visible = nightLevel < 0.85
-  phoneFill.intensity = phoneFill.visible ? 0.15 * (1 - nightLevel) + 0.06 : 0
-    }
-    world.tick(elapsed, focus.set(pos.x, 0, pos.z))
-    watch.tick(elapsed)
-    skyline.tick(elapsed, nightLevel)
-    beach.tick(dt)
-    ambient.tick(elapsed, focus, nightLevel)
-    if (homes?.inside) ui.setPlace(homes.title)
-    else if (!interiors.inside) ui.setPlace(districtName(pos.x, pos.z))
-    try {
-      camera.getWorldDirection(earDir)
-      setAmbientEnv(nightLevel, weather.rain(), camera.position.x, camera.position.z, earDir.x, earDir.z)
-      setAmbientPlace(Boolean(interiors.inside), Math.hypot(pos.x, pos.z))
-    } catch { /* */ }
+HOà[ôYö[ôY
+KàJBÇà»€€ú›HHô]»TìŸX\ò⁄\ò[\ ÿÿ][€ãúŸX\ò⁄
+N»€€ú›àHKôŸ]
+	‹ôYâ N»Yà
+KôŸ]
+	‹‹ò… HOOH	⁄[ùö]I»	âàà	âà◊ñÿK^åNW◊^ÃÀåIÀù\›
+äJHÿÿ[›‹òYŸKúŸ]][J	ŸŸö[ùö]YûIÀäHBàÀ»€›[ùH‹[ôY[ùö]H[ö»õ‹àHúöY[ô⁄»⁄\ôY][ô⁄]ôH[à[ùö]Y^Y\àZ\àŸ[€€YH⁄YùÇàõ⁄Y[\‹ù
+	Àã‹ôYô\úò[Àù… Kù[ä
+JHOà»KúôX€‹ô[ùö]S‹[ä
+N»⁄[ô›ÀòY]ô[ù\›[ô\ä	ŸŸúô]ôX[Y	À
 
-    const frame = input.read()
-    // In drone mode the stick flies the drone and you stand where you launched it.
-    if (droneCam && !ui.isOpen()) flyDrone(dt, frame.x, frame.y)
-    const paused = cityInputBlocked() || !!selfie || !!droneCam
-    if (frame.lookX !== 0 || frame.lookY !== 0) lookIdle = 0
-    else lookIdle += dt
-    camYaw -= frame.lookX * 0.0052
-    camPitch = THREE.MathUtils.clamp(camPitch - frame.lookY * 0.0036, 0.18, 1.05)
-    // Wheel/pinch moves a goal; the camera eases to it (no jumps, no runaway trackpad zoom).
-    // Zoom out further outdoors (the city, the park, the airport) to see the whole place and tap anywhere to walk;
-    // rooms and homes keep the close limit so the camera never leaves the walls.
-    const outdoorArea = homes?.inside === 'park' || homes?.inside === 'airport'
-    const zMax = (ride?.driving && ride.kind === 'boat') || metro?.riding ? 18 : interiors.inside ? CAM_ZMAX : !ride?.driving && document.body.classList.contains('touch') ? 8 : homes?.inside ? (outdoorArea ? 36 : CAM_ZMAX) : 24
-    const onFoot = !ride?.driving && !metro?.riding && !homes?.moving
-    const minDist = onFoot ? Math.max(CAM_ZMIN, 3.6) : CAM_ZMIN
-    camDistGoal = THREE.MathUtils.clamp(camDistGoal + THREE.MathUtils.clamp(frame.zoom * 0.012, -1.5, 1.5), minDist, zMax)
-    camDist += (camDistGoal - camDist) * (1 - Math.exp(-10 * dt))
+HOà⁄[ô›ÀúŸ][Y[›]
 
-    exitCooldown = Math.max(0, exitCooldown - dt)
-    busyFor = Math.max(0, busyFor - dt)
-    // Activity clock: a ride (the carousel, the wheel, the coaster...) or a timed action shows what it is and how
-    // long is left, so nobody wonders how long they are in for.
-    {
-      const mv = homes?.inside ? homes.moveClock : null
-      if (mv && mv.dur > 3) { actTitle ||= spot?.title || 'On the ride'; actClock(actTitle, mv.dur - mv.t, mv.dur) }
-      else if (busyFor > 0.3 && busyTotal >= 3) { actTitle ||= spot?.title || 'Busy'; actClock(actTitle, busyFor, busyTotal) }
-      else if (actTitle) { actTitle = ''; actClock('', 0, 1) }
-    }
-    if (!paused && frame.interact) {
-      if (seating.sitting && seating.sitting !== rideSeat) { seating.stand() }
-      else if (seating.sitting === rideSeat) { /* riding: the ride brings you back */ }
-      else if (spot) {
-      if (spot.exit) leaveRoom()
-      else if (spot.use) spot.use()
-      else if (!enterRoom(spot) && spot.action) ui.open(spot.action, spot.house ? { house: spot.house } : undefined)
-      }
-    }
 
-    let directed = false
-    let moving = false
-    const insideRoom = !!interiors.inside || /^(duplex|mansion|penthouse|skyhouse)$/.test(homes?.inside ?? '')
-    if (insideRoom !== canStepOutside) {
-      canStepOutside = insideRoom
-      document.body.classList.toggle('in-room', insideRoom)
-      const label = insideRoom ? 'Outside' : 'Home'
-      homeKey.title = label
-      homeKey.setAttribute('aria-label', label)
-      homeKey.querySelector('.cc-btn-label')!.textContent = label
-    }
-    const homeRide = homes?.inside ? homes.tick(dt, pos.x, pos.z) : null
-    if (!homeRide && seating.sitting === rideSeat) dismount()
-    if (!homeRide && rideHid) { rideHid = false; avatar.object.visible = true }
-    if (homeRide) {
-      // A lift or escalator carries you: no walking until it stops.
-      pos.x = homeRide.x; pos.z = homeRide.z; levelY = homeRide.y
-      vel.x = 0; vel.z = 0; target = null
-      avatar.object.position.set(pos.x, levelY, pos.z)
-      // On a ride you sit: in the coaster car, on the wheel's bench, on a carousel horse, down the slides.
-      const rs = homes!.rideSeat
-      if (rs && seating.sitting !== rideSeat) {
-        boardingYaw = camYaw
-        if (seating.sitting) seating.stand()
-      }
-      if (rs) { rideSeat.x = pos.x; rideSeat.z = pos.z; rideSeat.yaw = rs.yaw; rideSeat.y = rs.y; if (!seating.sitting) seating.sit(rideSeat, avatar.object) }
-      else if (seating.sitting === rideSeat) dismount()
-      const rf = rs ? null : homes!.rideFace
-      if (rf !== null) avatar.face(Math.sin(rf), Math.cos(rf), dt, true)
-      // Following a golf ball: the player steps out of the picture until it stops.
-      if (homes!.rideHidden) { avatar.object.visible = false; rideHid = true }
-      // Stairs and ladders on a ride are stepped up, not floated up.
-      const gait = rs ? 0 : homes!.rideGait
-      avatar.step(dt, gait > 0.1, gait)
-      seating.apply(avatar.object, dt)
-    } else if (metro?.riding) {
-      const v = metro.view()
-      pos.x = v.x; pos.z = v.z; levelY = v.y
-      vel.x = 0; vel.z = 0; target = null
-      stillFor = 0
-      avatar.object.position.set(pos.x, levelY, pos.z)
-      if (metro.inside) {
-        // Window seat: start looking along the car toward the right-hand windows, then turn with the train.
-        if (metroYawBase === null) { camYaw = v.heading - Math.PI + 0.95; camPitch = 0.12 }
-        else camYaw += Math.atan2(Math.sin(v.heading - metroYawBase), Math.cos(v.heading - metroYawBase))
-        metroYawBase = v.heading
-      }
-    } else if (ride && ride.driving) {
-      // At the wheel: the stick drives, taps on the ground do nothing, the body stays in the car.
-      rideBlockers.length = 0
-      rideBlockers.push(...world.obstacles, ...crowdObstacles)
-      // The stick steers; the Gas and Brake keys (and auto-drive, when a place was picked on the map) drive.
-      // Completing a route can drop the passenger and dispose the car inside input().
-      // Never step a disposed vehicle or overwrite the restored walking position.
-      const ticks = Math.max(1, Math.ceil(stride / 0.05))
-      const sub = stride / ticks
-      for (let i = 0; i < ticks; i++) {
-        const controls = paused || busyFor > 0 ? null : drive.input({ x: frame.x, y: frame.y }, ride, 16, sub)
-        if (!ride?.driving) return
-        ride.step(sub, controls, rideBlockers, world.obstacles)
-      }
-      pos.x = ride.x; pos.z = ride.z
-      vel.x = 0; vel.z = 0
-      moving = Math.abs(ride.speed) > 0.5
-      stillFor = Math.abs(ride.speed) > 0.2 ? 0 : stillFor + dt
-      if (ride.kind === 'boat') {
-        ride.placeCaptain(avatar.object.position)
-        faceYaw = ride.heading
-        avatar.face(Math.sin(faceYaw), Math.cos(faceYaw), 1, true)
-        avatar.step(dt, false, 0)
-      } else avatar.object.position.set(pos.x, 0, pos.z)
-    } else {
-    if (!paused && frame.tap) {
-      pointer.set(frame.tap.nx, frame.tap.ny)
-      raycaster.setFromCamera(pointer, camera)
-      floor.constant = -levelY
-      // A person only counts if they stand in front of where the tap meets the ground (plus a body's depth).
-      const groundHit = raycaster.ray.intersectPlane(floor, tapPoint) !== null
-      const reach = groundHit ? tapPoint.distanceTo(raycaster.ray.origin) + 0.9 : Infinity
-      const inHome = Boolean(homes?.inside)
-      const tapped = interiors.inside || inHome ? null : net.pick(raycaster, reach)
-      const npc = !tapped && !interiors.inside && !inHome ? crowd.pick(raycaster, reach) : null
-      const galleryHit = !tapped && !npc && !interiors.inside && !inHome && cityGallery ? cityGallery.pick(raycaster.ray, reach) : null
-      const zahraHit = !tapped && !interiors.inside && !inHome && Math.hypot(pos.x - ada.position.x, pos.z - ada.position.z) < 30 && raycaster.intersectObject(ada, true).some((h) => h.distance < reach)
-      if (inHome && homes!.arranging) homes!.arrangeTap(raycaster, groundHit ? tapPoint.clone() : null)
-      else if (zahraHit) { if (!mentor.isOpen() && !ui.isOpen()) mentor.hello() }
-      else if (tapped) void openPeer(tapped)
-      else if (npc) openResident(npc)
-      else if (galleryHit) cityGallery?.open(galleryHit)
-      else if (groundHit) {
-        walkTrip = null
-        target = tapPoint.clone()
-        const room = interiors.bounds() ?? (homes?.inside ? homes.bounds() : null)
-        if (room) {
-          target.x = THREE.MathUtils.clamp(target.x, room.x - room.hw, room.x + room.hw)
-          target.z = THREE.MathUtils.clamp(target.z, room.z - room.hd, room.z + room.hd)
-        } else if (!walkable(target.x, target.z)) {
-          target.x = THREE.MathUtils.clamp(target.x, -CITY_LIMIT + 1, CITY_LIMIT - 1)
-          target.z = THREE.MathUtils.clamp(target.z, -CITY_LIMIT + 1, CITY_LIMIT - 1)
-        }
-        // A tap on furniture or water would park the walk target inside a blocker, where the player
-        // slides, stalls and gives up. Nudge the target out to the nearest free spot (e.g. the pool rim).
-        const inRoom = homes?.inside ? homes.obstacles() : interiors.inside ? interiors.obstacles() : world.obstacles
-        resolveCollision(target, { x: 0, z: 0 }, inRoom, PLAYER_R + 0.05, Boolean(interiors.inside || homes?.inside))
-        stuck = 0
-        prevDist = Infinity
-      }
-    }
+HOàõ⁄YKò⁄X⁄“[ùö]Q⁄Yù
 
-    directed = !paused && Math.hypot(frame.x, frame.y) > 0.06
-    // Phones: while the stick is held, the walking direction stays the one it was pressed in, so the camera can
-    // come round behind the player (below) without bending the path. Looking around by drag still steers.
-    if (!directed) moveBasisYaw = null
-    else if (moveBasisYaw === null || lookIdle < 0.3 || !matchMedia('(pointer: coarse)').matches) moveBasisYaw = camYaw
-    const basisYaw = moveBasisYaw ?? camYaw
-    const forwardX = -Math.sin(basisYaw)
-    const forwardZ = -Math.cos(basisYaw)
-    const rightX = Math.cos(basisYaw)
-    const rightZ = -Math.sin(basisYaw)
-    // A person's card goes as soon as you walk on.
-    if (npcCard && directed) { npcCard.remove(); npcCard = null }
-    // Passing cards: a few times a second, who is the nearest real player (first) or resident within reach.
-    passT += dt
-    if (passT > 0.25) {
-      passT = 0
-      const busyNow = directed || insideRoom || mentor.isOpen() || !revealed || ui.isOpen() || document.body.classList.contains('sheet-open') || !!ride?.driving || !!metro?.riding || !!document.getElementById('gd-modal')
-      if (busyNow) passCard.update(null)
-      else {
-        const peer = net.nearestPeer(pos.x, pos.z, 2.8)
-        if (peer) {
-          const named = peer.username && peer.username !== 'guest'
-          passCard.update({ key: `p:${peer.id}`, kind: 'player', name: peer.name || (named ? `@${peer.username}` : 'Guest'), sub: named ? `@${peer.username}` : 'Playing as a guest', extra: named ? import('./humanCheck.ts').then((h) => h.isHuman(peer.username)).then((ok) => (ok ? '‚úì Verified human' : null)).catch(() => null) : undefined, line: 'In the city now ¬∑ say hi', hue: 42, open: () => void openPeer(peer) })
-        } else {
-          const npc = __STUDIO_TITLE__ || document.body.matches('.touch.first-entry') ? null : crowd.nearInfo(pos.x, pos.z, 2.4)
-          if (npc) passCard.update({
-            key: `n:${npc.name}`, kind: 'npc', name: npc.name, sub: npc.trait, line: npc.doing, hue: (npc.seed * 47) % 360,
-            open: () => openResident(npc),
-            extra: import('./residentProfile.ts').then((m) => m.mentorLabel(npc.trait)).catch(() => null),
-          })
-          else passCard.update(null)
-        }
-      }
-    }
-    let wishX = 0
-    let wishZ = 0
-    if (walkTrip?.quietHome && !validHomeOwner(walkTrip.quietHome)) cancelWalk()
-    if (paused || directed || !target) walkTrip = null
-    if (paused) {
-      target = null
-    } else if (directed) {
-      wishX = forwardX * frame.y + rightX * frame.x
-      wishZ = forwardZ * frame.y + rightZ * frame.x
-      target = null
-    } else if (target) {
-      const direction = walkDirection(dt)
-      wishX = direction.x
-      wishZ = direction.z
-    }
+
+HOàZKùÿ\›
+
+JKL
+K»€òŸNàùYHJHJBà\ôõ‹õX[òŸKõX\ö 	ŸŸò⁄]K\›\ù	 Bà€€ú›⁄]Tô\]Y\›Hô]»TìŸX\ò⁄\ò[\ ÿÿ][€ãúŸX\ò⁄
+Bà€€ú››ZYY⁄]HH⁄]Tô\]Y\›ôŸ]
+	››\â HOOH	ﬁòZòI¬à€€ú›[öŸY\‹€€àH⁄]Tô\]Y\›ôŸ]
+	€\‹€€â Bà€€ú›òX›XŸT\ò[OX⁄]Tô\]Y\›ôŸ]
+	‹òX›XŸI Bà€€ú›[öŸYòX›XŸO\òX›XŸT\ò[IâìÿöôX›ö\”›€ä\‹€€îõ›]\ÀòX›XŸT\ò[JO‹òX›XŸT\ò[Nõù[àÀ»]Hÿ‹ôY[àïûHHö\ú›\‹€€àéà‹[àH›\ù\à\‹€€à
+‹àH^Y\â‹»ô^€ôJH€òŸHH⁄]H⁄›‹ÀÇà]ûQö\ú›\‹€€àHò[ŸBàûH»ûQö\ú›\‹€€àHŸ\‹⁄[€î›‹òYŸKôŸ]][J	ŸŸùûQö\ú›\‹€€â HOOH	ÃI»Hÿ]⁄» àö]ò]H[ŸH
+ã»Bà]›ZYNàô]\õï\O\[Ÿà›\ù⁄]U›\èà[ôYö[ôYà\ôõ‹õX[òŸKõX\ö 	ŸŸò€€ù^\ô\]Y\›	 Bà€€ú›ô[ô\ô\àH‹ôX]Tô[ô\ô\äÿ[ùò\ Bà\ôõ‹õX[òŸKõX\ö 	ŸŸò€€ù^X‹ôX]Y	 BàYà
+\ô[ô\ô\äH¬àYà
+›ZYY⁄]JHõ›»ô]»\úõ‹ä	’ŸXë”à\»[ò]òZ[XõHõ‹àH⁄]H›\â Bà]ÿZ]›\ùõ]
+€îô]ôX[
+Bà[›[ùö\ú›\‹€€êÿ\ô
 
-    const wishLen = Math.hypot(wishX, wishZ)
-    const mag = Math.min(1, wishLen)
-    const dirX = wishLen > 0.001 ? wishX / wishLen : 0
-    const dirZ = wishLen > 0.001 ? wishZ / wishLen : 0
-    // Walking to a tapped spot is always a walk; only the joystick and keys run.
-    const tapWalk = !directed && target !== null
-    const running = !tapWalk && !swimming && (frame.run || frame.stick > 0.88)
-    sprinting = running && mag > 0.2
-    // In a pool the player swims: slower than walking.
-    const speed = (tapWalk ? TAP_WALK * mag : (running ? RUN : WALK) * mag) * (swimming ? 0.55 : 1)
-    // Accelerate briskly, brake harder, and settle to an exact stop so the body never drifts.
-    const rate = 1 - Math.exp(-(speed > 0.01 ? 10 : 16) * stride)
-    vel.x += (dirX * speed - vel.x) * rate
-    vel.z += (dirZ * speed - vel.z) * rate
-    if (speed < 0.01 && Math.hypot(vel.x, vel.z) < 0.08) {
-      vel.x = 0
-      vel.z = 0
-    }
-    if (seating.sitting && (directed || target)) seating.stand()
-    if (paused || busyFor > 0 || seating.sitting) {
-      vel.x = 0
-      vel.z = 0
-    }
-    // Cull directly into the reusable stride buffer. Only nearby shapes enter the collision loop.
-    blockers.length = 0
-    const reach = PLAYER_R + Math.hypot(vel.x, vel.z) * stride + 1
-    if (homes?.inside) collectNearby(homes.obstacles(), reach)
-    else if (interiors.inside) collectNearby(interiors.obstacles(), reach)
-    else {
-      collectNearby(world.obstacles, reach)
-      collectNearby(crowdObstacles, reach)
-    }
-    if (ride && !ride.driving && !interiors.inside) collectNearby(ride.shape(), reach)
-    if (directed || tapWalk) steerAround(pos, vel, blockers)
-    const startX = pos.x, startZ = pos.z
-    // Sub-step so a fast frame on a slow phone can never tunnel through a wall; boxes slide.
-    const steps = Math.max(1, Math.ceil((Math.hypot(vel.x, vel.z) * stride) / 0.2))
-    for (let i = 0; i < steps && !seating.sitting; i += 1) {
-      pos.x += (vel.x * stride) / steps
-      pos.z += (vel.z * stride) / steps
-      resolveCollision(pos, vel, blockers, PLAYER_R, Boolean(interiors.inside || homes?.inside))
-    }
-    {
-      // Indoors: never leave the room shell, whatever pushed the player (seats, busy moves, fast taps).
-      const room = interiors.bounds() ?? (homes?.inside ? homes.bounds() : null)
-      if (room) {
-        pos.x = THREE.MathUtils.clamp(pos.x, room.x - room.hw, room.x + room.hw)
-        pos.z = THREE.MathUtils.clamp(pos.z, room.z - room.hd, room.z + room.hd)
-      }
-    }
-    // Compute support once: luxury floors and hall seating tiers ease the camera, but dry-ground feet do not
-    // sink into a higher step while the camera catches up. Pools retain their existing swim animation.
-    const targetSupport = homes?.inside ? homes.floorY(pos.x, pos.z) : interiors.inside ? interiors.floorY(pos.x, pos.z) : streetHeight(pos.x, pos.z)
-    if (homes?.inside) levelY += (targetSupport - levelY) * (1 - Math.exp(-9 * stride))
-    else if (interiors.inside) levelY += (targetSupport - levelY) * (1 - Math.exp(-12 * stride))
-    const footY = homes?.inside || interiors.inside ? (__STUDIO_TITLE__ && !swimming ? Math.max(levelY, targetSupport) : levelY) : targetSupport
-    avatar.object.position.set(pos.x, footY, pos.z)
-    // Collision resolution and room bounds can cancel the entire intended stride.
-    const groundSpeed = Math.min(Math.hypot(vel.x, vel.z), Math.hypot(pos.x - startX, pos.z - startZ) / Math.max(stride, 0.001))
-    moving = groundSpeed > 0.22
-    // Face where the body actually goes (after collision), falling back to the input while starting.
-    const faceX = groundSpeed > 0.3 ? pos.x - startX : dirX
-    const faceZ = groundSpeed > 0.3 ? pos.z - startZ : dirZ
-    if (groundSpeed > 0.3) faceYaw = Math.atan2(faceX, faceZ)
-    stillFor = groundSpeed > 0.2 ? 0 : stillFor + dt
-    // Only a seat turns the whole figure (seating.ts), and it turns it back on standing. Any other turn left on it
-    // would add to the walking direction and make the player walk sideways or backward, so it is folded away here.
-    if (!seating.sitting && avatar.object.rotation.y !== 0) {
-      const left = avatar.object.rotation.y
-      avatar.object.rotation.y = 0
-      if (!(wishLen > 0.05 || groundSpeed > 0.3)) for (let i = 0; i < 2; i++) avatar.face(Math.sin(faceYaw + left), Math.cos(faceYaw + left), 1, true)
-    }
-    const faceLength = Math.hypot(faceX, faceZ) || 1
-    avatar.face(faceX / faceLength, faceZ / faceLength, dt, wishLen > 0.05 || groundSpeed > 0.3)
-    // Talking with Zahra: the two of you face each other while her card is open (she turns to you, you to her);
-    // afterwards she eases back to her place by the Campus steps.
-    {
-      const dx = pos.x - ada.position.x, dz = pos.z - ada.position.z
-      const talkingTo = mentor.isOpen() && !interiors.inside && Math.hypot(dx, dz) < 9
-      if (talkingTo && groundSpeed < 0.2) avatar.face(-dx, -dz, dt, true)
-      else if (groundSpeed < 0.2 && !interiors.inside) {
-        const t = crowd.talker()
-        if (t && Math.hypot(t.x - pos.x, t.z - pos.z) < 4) avatar.face(t.x - pos.x, t.z - pos.z, dt, true)
-      }
-      const want = talkingTo ? Math.atan2(dx, dz) : ZAHRA_REST
-      const turnBy = Math.atan2(Math.sin(want - ada.rotation.y), Math.cos(want - ada.rotation.y))
-      if (Math.abs(turnBy) > 0.002) ada.rotation.y += turnBy * Math.min(1, dt * (talkingTo ? 5 : 1.5))
-    }
-    // Tapping the ground walks (the walk animation, never the jog); the stick and keys pick walk or run by speed.
-    avatar.object.userData.walkOnly = tapWalk
-    avatar.step(dt, moving, groundSpeed)
-    seating.apply(avatar.object, dt)
-    // Pools (homes, the hotel and the indoor pool at home): tread water when still, swim face down when moving.
-    {
-      const waterY = homes?.inside ? homes.waterY(pos.x, pos.z) : interiors.waterY(pos.x, pos.z)
-      const inWater = waterY !== null && !seating.sitting
-      if (inWater && !swimming) personaNote('swim')
-      swimming = inWater
-      swimMove += ((inWater && moving ? 1 : 0) - swimMove) * (1 - Math.exp(-4 * dt))
-      const baseY = footY
-      const bob = inWater ? Math.sin(elapsed * 2.2) * 0.03 : 0
-      const wantY = inWater ? waterY - (1.32 - 0.34 * swimMove) + bob : baseY
-      swimY = Math.abs(swimY - wantY) > 3 ? wantY : swimY + (wantY - swimY) * (1 - Math.exp(-8 * dt))
-      if (inWater || (swimPosed && Math.abs(swimY - baseY) > 0.01)) avatar.object.position.y = swimY
-      else swimY = baseY
-      const person = avatar.object.userData.person as THREE.Object3D | undefined
-      if (person && !seating.sitting && (inWater || swimPosed)) {
-        // Lie forward about the hips (0.9 m up) so the body stays where the player is, not out in front.
-        const th = 1.35 * swimMove
-        person.rotation.x = th
-        person.position.set(0, 0.9 * (1 - Math.cos(th)), -0.9 * Math.sin(th))
-        swimPosed = th > 0.002 || inWater
-        if (!swimPosed) { person.rotation.x = 0; person.position.set(0, 0, 0) }
-      }
-      // Swimwear goes on in the water and the day's clothes come back a moment after climbing out.
-      if (inWater) { outOfWater = 0; swimwearOn() } else if (swimSaved && (outOfWater += dt) > 1.2) swimwearOff()
-    }
-    }
-    if (firstMarker.parent) {
-      firstMarker.visible = !interiors.inside && !homes?.inside && !ride?.driving && !metro?.riding
-      // Slow spin + tiny bob so it reads as a Campus waypoint, not a clipping toy.
-      const gem = firstMarker.children[0]!
-      gem.position.y = 1.15 + Math.sin(performance.now() / 900) * 0.12
-      { // ground arrow: 4.5 m from the marker toward the player, pointing at the marker; hidden when close or far
-        const dx = pos.x, dz = pos.z + 40.4, d = Math.hypot(dx, dz)
-        groundArrow.visible = firstMarker.visible && d > 6 && d < 60
-        if (groundArrow.visible) { groundArrow.position.x = (dx / d) * 4.5; groundArrow.position.z = -40.4 + (dz / d) * 4.5; groundArrow.rotation.y = Math.atan2(dx, dz) }
-      }
-      gem.rotation.y = performance.now() / 1400
-      if (!needsFirstCourse()) scene.remove(firstMarker, groundArrow)
-      else if (firstMarker.visible && !walkTrip) {
-        const near = Math.hypot(pos.x, pos.z + 40.4) < 3.2 || Math.hypot(pos.x - ada.position.x, pos.z - ada.position.z) < 2.4
-        if (revealed && !guide && near && !firstOpened && !ui.isOpen() && !mentor.dismissed()) { firstOpened = true; mentor.start(nextMission() ?? 'internet') }
-        else if (!near && Math.hypot(pos.x, pos.z + 40.4) > 6) firstOpened = false
-      }
-    }
-    if (guide && !paused) guide.observe(pos.x, pos.z, frame.lookX, frame.lookY, Math.hypot(pos.x, pos.z + 40.4) < 5)
-    tickTvs(dt, pos.x, pos.z, camera)
-    tickWater(dt, camera)
-    if (follower && droneCam) {
-      // flying: the drone is where you fly it, tilted into its motion, facing the way the camera looks
-      follower.position.set(droneCam.x, droneCam.y + Math.sin(elapsed * 3) * 0.04, droneCam.z)
-      follower.rotation.set(THREE.MathUtils.clamp(-droneCam.vz * 0.02, -0.25, 0.25), camYaw, THREE.MathUtils.clamp(droneCam.vx * 0.02, -0.25, 0.25))
-      const rotors = follower.userData.rotors as THREE.Object3D[] | undefined
-      if (rotors) for (const r of rotors) r.rotation.y += dt * 40
-    } else if (follower) {
-      const goalX = pos.x + 0.85
-      const goalZ = pos.z + 0.45
-      const glide = 1 - Math.exp(-3 * dt)
-      follower.position.x += (goalX - follower.position.x) * glide
-      follower.position.z += (goalZ - follower.position.z) * glide
-      follower.position.y = 2.15 + Math.sin(elapsed * 3) * 0.08
-      spinDrone(follower, dt, elapsed)
-    }
-    traveled += Math.hypot(vel.x, vel.z) * dt
-    if (traveled > 10) hint.classList.add('quiet')
+Bàô]\õÇàBàô[ô\ô\ãõ›]]€€‹î‹XŸHHëQKî‘ë–ê€€‹î‹XŸBàÀ»H€õ›€à›ÀY[ô€ôH‘H›⁄]⁄\»\»ö\⁄]»]H
+[ôHô^€ôH›\ù»⁄]›]T–PJKÇàYà
+õ›Q‹Jô[ô\ô\ãôŸ]€€ù^
 
-    marker.visible = Boolean(target) && !paused
-    if (target) {
-      marker.position.x = target.x
-      marker.position.z = target.z
-      marker.scale.setScalar(reduceMotion ? 1 : 1 + Math.sin(elapsed * 6) * 0.08)
-    }
+JJHŸ]]Sõ› ùYJBà\ôõ‹õX[òŸKõX\ö 	ŸŸô‹KX⁄X⁄ŸY	 BàÀ»ô]]ò[€ôHX\[ô»ŸY\»€€›\ú»ùYH[ô‹ö\‹
+Y÷ÿ\⁄Y[H»\›[»[ôôXY\»€»úöY⁄
+KÇàûH»ô[ô\ô\ãù€ôSX\[ô»HëQKìô]]ò[€ôSX\[ô»Hÿ]⁄»ô[ô\ô\ãù€ôSX\[ô»HëQKêP—T—ö[ZX’€ôSX\[ô»Bàô[ô\ô\ãú⁄Y›”X\ô[òXõYHùYBàô[ô\ô\ãú⁄Y›”X\ù\HHëQKî—î⁄Y›”X\Çà€€ú›ÿŸ[ôHHô]»ëQKîÿŸ[ôJ
+Bà€€ú›ÿ[Y\òHHô]»ëQKî\ú‹X›]ôPÿ[Y\òJLãKåKçå
+Bà\ôõ‹õX[òŸKõX\ö 	ŸŸõX\öÀ\ô\]Y\›	 BàÀ»H›Y[»€‹õõ»€ôŸ\à\Ÿ\»\»YÿXﬁH^\ôH
+€‹õù»ŸY\»H\ô›[Y[ùõ‹à€€\]Xö[]JKÇàÀ»»õ›õÿ⁄»]»ö\ú›úò[YH€à[à[ù\ŸYô]⁄»HQ⁄Y€ú»[ôÿ‹ôY[ú⁄›Ÿ€»›[ÿYõ‹õX[KÇà€€ú›X\ö»H◊‘’QS◊’UW◊»»õ[ö’^\ôJ
+Hà]ÿZ]⁄][Y[›]
+ÿY^\ôJ	Àÿúò[ô‹⁄ö[\úô… KLõ[ö’^\ôK	—\›öX›X\ö… Bà\ôõ‹õX[òŸKõX\ö 	ŸŸõX\öÀ\ôXYI Bà€€ú›[XYŸHHX\öÀö[XYŸH\»»⁄YŒàù[Xô\é»ZY⁄Œàù[Xô\àBà€€ú›\‹X›H[XYŸKù⁄Y	âà[XYŸKöZY⁄»[XYŸKöZY⁄»[XYŸKù⁄YàéÇà€€ú›ôYXŸS[›[€àH⁄[ô›ÀõX]⁄YYXJ	 ôYô\úÀ\ôYXŸY[[›[€éàôYXŸJI KõX]⁄\¬à\ôõ‹õX[òŸKõX\ö 	ŸŸúô[ô\ô\â Bà€€ú›€‹õH‹ôX]U€‹õ
+¬àÿŸ[ôKà[ö\€›õ‹NàX]õZ[äMãô[ô\ô\ãòÿ\Xö[]Y\ÀôŸ]X^[ö\€›õ‹J
+JKàX\öÀà\‹X›àôYXŸS[›[€ãà^XXõNàùYKà€YU[ö]à◊‘’QS◊’UW◊…âôŸ]ÿ]ôJ
+Kú⁄Y€ôY\⁄€YU[ö]
+Ÿ]ÿ]ôJ
+Kù\Ÿ\õò[YJOœ›[ôYö[ôYù[ôYö[ôYàò[ö”Xô[àò[ö—õ‹äŸ]ÿ]ôJ
+Kû
+KõXô[àŸ]Ÿ\öY\Œà
 
-    let best: Hotspot | null = null
-    let bestScore = Infinity
-    if (ride && !ride.driving) { parkedSpot.x = ride.x; parkedSpot.z = ride.z; parkedSpot.title = ride.label }
-    const candidates: Hotspot[] = ride?.driving || metro?.riding ? [] : homes?.inside ? homes.uses() : interiors.inside ? (interiors.uses() as Hotspot[]) : ride ? [...streetSpots, parkedSpot] : streetSpots
-    for (const candidate of candidates) {
-      const dist = Math.hypot(pos.x - candidate.x, pos.z - candidate.z)
-      // Walking through a door enters or leaves the 3D room.
-      if (!paused && exitCooldown === 0 && dist < 0.75) {
-        if (candidate.exit) { leaveRoom(); break }
-        if (!interiors.inside && interiors.roomFor(candidate.id) && enterRoom(candidate)) break
-      }
-      if (dist < candidate.r) {
-        // Prefer Enter/Open actions over nearby Sit chairs (Campus desks were stealing the button).
-        const sitOnly = !!candidate.use && !candidate.action && !candidate.exit && (candidate.enter === 'Sit' || candidate.enter === 'Exercise')
-        const score = dist + (sitOnly ? 0.7 : 0)
-        if (score < bestScore) { best = candidate; bestScore = score }
-      }
-    }
-    // Walk up to a free seat anywhere (a bench, a chair, a row in a hall) and stop: you sit down by yourself.
-    // After standing up you have to step away first, so moving off a seat never drops you straight back in.
-    if (seating.sitting) { autoSitHold = { x: pos.x, z: pos.z }; autoSitStill = 0 }
-    else if (autoSitHold && Math.hypot(pos.x - autoSitHold.x, pos.z - autoSitHold.z) > 1.4) autoSitHold = null
-    if (!seating.sitting && !autoSitHold && !paused && !ride?.driving && !metro?.riding && !ui.isOpen() && !dancing && Math.hypot(vel.x, vel.z) < 0.25) {
-      let seatSpot: Hotspot | null = null, seatD = 0.85
-      for (const c of candidates) {
-        if (c.enter !== 'Sit' || !c.use) continue
-        const d = Math.hypot(pos.x - c.x, pos.z - c.z)
-        if (d < seatD) { seatD = d; seatSpot = c }
-      }
-      autoSitStill = seatSpot ? autoSitStill + dt : 0
-      if (seatSpot && autoSitStill > 0.35) { autoSitStill = 0; seatSpot.use!() }
-    } else autoSitStill = 0
-    if (ride?.driving) { rideSpot.enter = ride.kind === 'boat' ? 'Back to harbour' : 'Get out'; rideSpot.title = ride.label; best = rideSpot }
-    if (metro?.riding) { metroSpot.enter = `Get off at ${metro.nextTitle()}`; best = metroSpot }
-    showSpot(best)
-    // An action button nobody used fades after a few seconds of standing still; it is back the moment the
-    // player moves or reaches something else.
-    if (activeSpot) {
-      if (activeSpot !== pillSpot || Math.hypot(pos.x - pillX, pos.z - pillZ) > 0.3) { pillSpot = activeSpot; pillX = pos.x; pillZ = pos.z; pillAge = 0; act.classList.remove('faded') }
-      else if ((pillAge += dt) > 7) act.classList.add('faded')
-    } else if (pillSpot) { pillSpot = null; act.classList.remove('faded') }
+HOà
+»[ö]àŸ]ÿ]ôJ
+Kù[ö]\›Y[YNàŸ]ÿ]ôJ
+KõY[YR\›JKàJBà]ò]ô[€⁄Œà
+]Nà›ö[ôÀ[ù\èŒàõ€€X[äHOàõ⁄YH
 
-    if (!taxLatch && elapsed > 18 && !ui.isOpen() && getSave().taxOpen && Math.hypot(pos.x, pos.z) < 14) {
-      taxLatch = true
-      // A small chip, not a panel: it must never stop the player mid-walk. Tap it to answer; it fades on its own.
-      const chip = document.createElement('button')
-      chip.type = 'button'; chip.id = 'family-chip'; chip.className = 'glass-fab greet-fab family-fab'
-      chip.textContent = 'Family request ¬∑ Reply'
-      chip.onclick = () => { chip.remove(); ui.open('tax') }
-      document.getElementById('family-chip')?.remove()
-      document.body.append(chip)
-      window.setTimeout(() => chip.remove(), 20000)
-    }
+HOàﬂBà\ôõ‹õX[òŸKõX\ö 	ŸŸù€‹õ	 Bà€€ú›‹õ›ŸH‹ôX]P‹õ›Ÿ
+ÿŸ[ôK
+äHOà\›öX›ò[YJäJBà€€ú›‹ôY]ùàHÿ›[Y[ùò‹ôX]Q[[Y[ù
+	ÿù]€â Bà‹ôY]ùãù\HH	ÿù]€âŒ»‹ôY]ùãöYH	Ÿ‹ôY]	Œ»‹ôY]ùãò€\‹”ò[YHH	Ÿ€\‹ÀYòXà‹ôY]YòXâŒ»‹ôY]ùãù^€€ù[ùH	—‹ôY]	Œ»‹ôY]ùãöY[àHùYBàÿ›[Y[ùòõŸKò\[ô
+‹ôY]ùäBà‹ôY]ùãòY]ô[ù\›[ô\ä	ÿ€X⁄…À
 
-    // After a longer pause without manual look, ease the camera behind the walking direction (phones: less auto-swing).
-    const coarseCam = matchMedia('(pointer: coarse)').matches
-    // Coaster and water slides: the camera rides just behind you, looking where you are going.
-    const rv = homes?.inside ? homes.rideView : null
-    if (rv) {
-      if (ridePitchSaved === null) ridePitchSaved = camPitch
-      const behind = rv.heading + Math.PI
-      const delta = Math.atan2(Math.sin(behind - camYaw), Math.cos(behind - camYaw))
-      camYaw += delta * (1 - Math.exp(-7 * dt))
-      camPitch += (THREE.MathUtils.clamp(rv.pitch, 0.1, 0.9) - camPitch) * (homes?.flying ? 1 : 1 - Math.exp(-4 * dt))
-    } else if (ridePitchSaved !== null) { camPitch = ridePitchSaved; ridePitchSaved = null }
-    if (metro?.riding && !metro.inside && lookIdle > 0.9) {
-      const behind = metro.view().heading + Math.PI
-      const delta = Math.atan2(Math.sin(behind - camYaw), Math.cos(behind - camYaw))
-      camYaw += delta * (1 - Math.exp(-1.4 * dt))
-    }
-    if (ride?.driving && lookIdle > 0.9) {
-      // Chase camera: settle behind the car (or boat), quicker at speed.
-      const behind = ride.heading + Math.PI
-      const delta = Math.atan2(Math.sin(behind - camYaw), Math.cos(behind - camYaw))
-      camYaw += delta * (1 - Math.exp(-(Math.abs(ride.speed) > 1 ? 3.2 : 1.2) * dt))
-    }
-    // Phones, stick held: the camera comes round behind the walking direction, so a player who walks toward the
-    // camera soon sees their character's back instead of walking face-first at the screen ("walking backward").
-    if (coarseCam && directed && lookIdle > 0.6 && Math.hypot(vel.x, vel.z) > 1 && !paused && !ride?.driving) {
-      const behind = Math.atan2(-vel.x, -vel.z)
-      const delta = Math.atan2(Math.sin(behind - camYaw), Math.cos(behind - camYaw))
-      camYaw += delta * (1 - Math.exp(-1.6 * dt))
-    }
-    if (lookIdle > (coarseCam ? 2.8 : 1.6) && directed === false && Math.hypot(vel.x, vel.z) > 1 && !paused) {
-      const behind = Math.atan2(-vel.x, -vel.z)
-      const delta = Math.atan2(Math.sin(behind - camYaw), Math.cos(behind - camYaw))
-      camYaw += delta * (1 - Math.exp(-(coarseCam ? 0.55 : 1.2) * dt))
-    }
-    // (The desktop idle face-swing was removed: standing still, the camera turned by itself on PC.)
-    void faceYaw
-    if (!cameraReady) lookSmooth.set(pos.x, 1.15 + levelY, pos.z)
-    // Over-the-shoulder: frame the player slightly left of centre, GTA style, on wide screens only.
-    // A tall phone screen is so narrow that the same offset pushed the player half off the left edge: centre them.
-    // Driving or riding the metro keeps the camera centred.
-    const shoulderAmt = THREE.MathUtils.clamp((camera.aspect - 0.8) / 0.6, 0, 1)
-    shoulder.set(Math.cos(camYaw), 0, -Math.sin(camYaw)).multiplyScalar((ride?.driving || metro?.riding ? 0 : 0.55) * shoulderAmt * Math.min(1, 6 / camDist) * THREE.MathUtils.clamp(camDist / 3.2, 0.3, 1)) // also eases off in a face close-up
-    const flying = !!homes?.flying
-    lookSmooth.lerp(lookTarget.set(pos.x + shoulder.x, (ride?.driving && ride.kind === 'boat' ? 2.7 : 1.45) + levelY, pos.z + shoulder.z), flying ? 1 : 1 - Math.exp(-12 * dt))
-    lookTarget.copy(lookSmooth)
-    const indoors = Boolean(interiors.inside)
-    if (!indoors && cutHidden.size) restoreCut()
-    const useDist = homes?.rideCam ?? (indoors ? Math.min(camDist, 4.6) : camDist) // walls between camera and player are cut away indoors
-    const horiz = useDist * Math.cos(camPitch)
-    desiredCam.set(pos.x + Math.sin(camYaw) * horiz, 1.15 + levelY + useDist * Math.sin(camPitch), pos.z + Math.cos(camYaw) * horiz)
-    // The over-the-shoulder offset must not put the look point inside a wall (player hugging a building).
-    headPt.set(pos.x, 1.45 + levelY, pos.z)
-    rayDirection.subVectors(lookTarget, headPt)
-    const offLen = rayDirection.length()
-    if (offLen > 0.05) {
-      raycaster.set(headPt, rayDirection.multiplyScalar(1 / offLen))
-      raycaster.far = offLen + 0.3
-      if (camRays.hits(raycaster).some((h) => (h.object as THREE.Mesh).isMesh && !h.object.userData.ghost && !isUnder(avatar.object, h.object))) lookTarget.copy(headPt)
-    }
-    boomBlocked = false
-    const ideal = indoors ? desiredCam : pullCamera(lookTarget, desiredCam)
-    // At a doorway the default view may hit the building opposite. Probe both
-    // sides once on arrival instead of leaving an idle player under a vertical camera.
-    if (!cameraReady && !indoors && !ride?.driving && !metro?.riding && !homes?.moving && useDist > 3) {
-      keepOutOfBuildings(lookTarget, ideal)
-      let room = Math.hypot(ideal.x - pos.x, ideal.z - pos.z)
-      if (room < 2.8) {
-        const yaw = camYaw
-        smoothCam.copy(ideal)
-        for (const k of [1, -1, 2, -2, 3, -3, 4]) {
-          const angle = yaw + k * Math.PI / 4
-          desiredCam.x = pos.x + Math.sin(angle) * horiz
-          desiredCam.z = pos.z + Math.cos(angle) * horiz
-          const probe = pullCamera(lookTarget, desiredCam)
-          keepOutOfBuildings(lookTarget, probe)
-          const reach = Math.hypot(probe.x - pos.x, probe.z - pos.z)
-          if (reach > room + 0.25) {
-            room = reach
-            smoothCam.copy(probe)
-            camYaw = angle
-          }
-          if (room > 3.7) break
-        }
-        ideal.copy(smoothCam)
-        boomBlocked = room < 2
-      }
-    }
-    // Outdoors, backed against a building: turn the view toward the open side (8 flat probes, 4x a second),
-    // unless the player is dragging the camera. Indoors, walls are cut away instead.
-    steerAcc += dt
-    if (!interiors.inside && !ride?.driving && boomBlocked && lookIdle > 0.4 && steerAcc > 0.25 && stillFor === 0) {
-      steerAcc = 0
-      const reach = Math.min(6, useDist * Math.cos(camPitch))
-      let bestRoom = 0
-      steerYaw = null
-      for (let k = 0; k < 8; k++) {
-        const a = camYaw + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (Math.PI / 4)
-        liftDir.set(Math.sin(a), 0, Math.cos(a))
-        raycaster.set(headPt, liftDir)
-        raycaster.far = reach
-        const h = camRays.hits(raycaster).find((x) => (x.object as THREE.Mesh).isMesh && !x.object.userData.ghost && !isUnder(avatar.object, x.object))
-        const room = h ? h.distance : reach
-        if (room > bestRoom + 0.3) { bestRoom = room; steerYaw = a }
-      }
-      if (bestRoom < 2) steerYaw = null
-    }
-    if (!boomBlocked && steerAcc > 1) steerYaw = null
-    if (steerYaw !== null && lookIdle > 0.7 && !interiors.inside && !ride?.driving) {
-      const delta = Math.atan2(Math.sin(steerYaw - camYaw), Math.cos(steerYaw - camYaw))
-      camYaw += delta * (1 - Math.exp(-1.6 * dt))
-    }
-    if (!cameraReady) {
-      smoothCam.copy(ideal)
-      cameraReady = true
-    } else if (flying) {
-      // In a plane at 60 m/s a spring would trail metres behind: the camera rides with the plane.
-      smoothCam.copy(ideal); camVel.set(0, 0, 0)
-    } else {
-      // Critically damped spring toward the ideal spot; the collision pull below snaps in instantly.
-      const k = 38
-      camVel.addScaledVector(springDelta.subVectors(ideal, smoothCam), k * dt).multiplyScalar(Math.exp(-2 * Math.sqrt(k) * dt))
-      smoothCam.addScaledVector(camVel, dt)
-    }
-    // The ideal camera ray was just tested. At rest, reuse it instead of querying the scene twice.
-    const settled = !boomBlocked && ideal.distanceToSquared(smoothCam) < 1e-8
-    const safe = indoors || settled ? pulledCam.copy(smoothCam) : pullCamera(lookTarget, smoothCam)
-    if (safe.y < 0.4) safe.y = 0.4
-    if (!indoors) keepOutOfBuildings(lookTarget, safe)
-    if (indoors) cutAway(safe)
-    // The art gallery is a closed hall: keep the camera inside its walls (it would look in from outside).
-    if (!indoors && homes?.inside === 'gallery') { const b = homes.bounds(); if (b) { safe.x = THREE.MathUtils.clamp(safe.x, b.x - b.hw - 0.35, b.x + b.hw + 0.35); safe.z = THREE.MathUtils.clamp(safe.z, b.z - b.hd - 0.35, b.z + b.hd + 0.35); safe.y = Math.min(safe.y, 6.1) } }
-    camera.position.copy(safe)
-    { // Very subtle walk sway (off with reduced motion).
-      const sp = Math.hypot(vel.x, vel.z)
-      if (!calmSky() && sp > 0.3) bob += dt * (sprinting ? 11 : 7.5)
-      const amp = calmSky() ? 0 : Math.min(1, sp / 4) * 0.018
-      camera.position.y += Math.sin(bob * 2) * amp
-      camera.position.x += Math.cos(bob) * amp * 0.5
-    }
-    carbonClimate?.tick(dt, camera, !interiors.inside && !homes?.inside && !homes?.flying, calmSky())
-    { const pulse = weather.tick(dt, camera, !interiors.inside && homes?.inside !== 'gallery', calmSky())
-      world.hemi.intensity = hemiBase * (1 - 0.18 * weather.rain()) + pulse * 0.9
-      post.setFocus(camera.position.distanceTo(lookTarget)) }
-    // Cinematic intro: a high crane sweep over the skyline that settles behind the player.
-    if (introT < 1 && !calmSky()) {
-      introStart ||= performance.now()
-      introT = Math.min(1, (performance.now() - introStart) / 3200)
-      const k = introT * introT * (3 - 2 * introT)
-      const a = camYaw + (1 - k) * 1.6
-      introPos.set(pos.x + Math.sin(a) * 34, 26, pos.z + Math.cos(a) * 34)
-      camera.position.lerpVectors(introPos, safe, k)
-    }
-    if (!Number.isFinite(camera.position.x + camera.position.y + camera.position.z)) {
-      camera.position.set(pos.x, 6, pos.z + 8)
-      camVel.set(0, 0, 0)
-      smoothCam.copy(camera.position)
-      introT = 1
-    }
-    if (studioIntroT < 1) {
-      // Sweep across the city from above the southwest green belt, across the plaza, then
-      // settle onto the collision-tested player camera. Only the camera moves.
-      arrivalCamera.v3.copy(safe)
-      arrivalAim.v3.copy(lookTarget)
-      drawStudioCamera()
-    } else camera.lookAt(lookTarget)
-    // Flights: see to the horizon, and keep the sky box round the camera at 150 m up.
-    // A rocket: much further still, and in space a black sky with no haze.
-    const space = homes?.space ?? 0
-    const wantFar = space >= 1 ? 60000 : space > 0 ? 3000 : flying ? 900 : studioIntroT < 1 ? 180 : 260
-    if (camera.far !== wantFar) { camera.far = wantFar; camera.updateProjectionMatrix() }
-    if (flying) physSky.sky.position.copy(camera.position)
-    // High up (the skydive's climb, the rocket's first minute) the air is thin: the ground 1-2 km below stays clear.
-    if (space > 0 && scene.fog instanceof THREE.FogExp2) scene.fog.density = space >= 1 ? 0 : 0.00025
-    if (space >= 1) { physSky.sky.visible = false; if (scene.background instanceof THREE.Color) scene.background.setHex(0x000004) }
-    if (debugView) { camera.position.fromArray(debugView[0]); camera.lookAt(debugView[1][0], debugView[1][1], debugView[1][2]) }
-    else if (ride?.inCabin) { ride.placeDriverCamera(camera) }
-    else if (metro?.riding && metro.inside) {
-      // On the train: your seat by the window. Drag to look round the car or out at the city going by.
-      const e = metro.eye()
-      const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw)
-      camera.position.set(e.x, e.y, e.z)
-      camera.lookAt(e.x + fx * 4, e.y + 0.5 - camPitch * 2.6, e.z + fz * 4)
-    }
-    else if (firstPerson) {
-      // First person: the camera at your eyes (lower when seated), looking where the camera looks.
-      if (!inPlace() || ride?.driving || metro?.riding || homes?.flying || homes?.moving) setFirstPerson(false)
-      else {
-        const eye = avatar.object.position.y + (seating.sitting ? 1.12 : 1.6) * (avatar.object.scale.y || 1)
-        const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw)
-        camera.position.set(pos.x + fx * 0.12, eye, pos.z + fz * 0.12)
-        camera.lookAt(pos.x + fx * 4, eye + 0.35 - camPitch * 3, pos.z + fz * 4)
-        if (avatar.object.visible) avatar.object.visible = false
-      }
-    }
-    else if (glassCam) {
-      // Through the glasses: the camera at the player's eyes, looking where the camera looks (drag turns, pitch tilts).
-      if (ride?.driving || metro?.riding || homes?.flying) endGlassCam()
-      else {
-        const eye = avatar.object.position.y + 1.6 * (avatar.object.scale.y || 1)
-        const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw)
-        camera.position.set(pos.x + fx * 0.12, eye, pos.z + fz * 0.12)
-        camera.lookAt(pos.x + fx * 4, eye + 0.35 - camPitch * 3, pos.z + fz * 4)
-        if (avatar.object.visible) avatar.object.visible = false
-      }
-    }
-    else if (droneCam) {
-      // Drone camera: a chase view just behind and above your drone, looking where it flies (pitch tilts it down).
-      if (ride || interiors.inside || homes?.flying || homes?.inside) endDroneCam()
-      else {
-        const back = 3.4, lift = 1.1 + camPitch * 1.6
-        camera.position.set(droneCam.x + Math.sin(camYaw) * back, droneCam.y + lift, droneCam.z + Math.cos(camYaw) * back)
-        camera.lookAt(droneCam.x - Math.sin(camYaw) * 6, droneCam.y + 0.6 - camPitch * 6, droneCam.z - Math.cos(camYaw) * 6)
-      }
-    }
-    else if (selfie) {
-      // Selfie: the camera in front of the player at arm's length (or further back for a full-body shot with the
-      // street behind), turned by the arrows. The player keeps facing the lens.
-      const a = faceYaw + selfie.angle, base = avatar.object.position.y
-      const lookY = base + Math.max(0.95, 1.55 - (selfie.dist - 1.2) * 0.17)
-      camera.position.set(pos.x + Math.sin(a) * selfie.dist, base + 1.62 + (selfie.dist - 1.2) * 0.1, pos.z + Math.cos(a) * selfie.dist)
-      camera.lookAt(pos.x, lookY, pos.z)
-    }
-    camera.updateMatrixWorld()
-    setMixerViewer(camera)
-    const baseFov = (window.innerWidth < 800 ? 57 : 50) + (new URLSearchParams(location.search).has('widefov') ? 6 : 0)
-    const fov = baseFov + (sprinting ? 4 : 0)
-    if (Math.abs(camera.fov - fov) > 0.05) {
-      camera.fov += (fov - camera.fov) * (1 - Math.exp(-6 * dt))
-      camera.updateProjectionMatrix()
-    }
-    if (visiting && !interiors.inside && !homes?.inside) visiting = null // left their home
-    if (dancing && (moving || seating.sitting || ride)) setDance(false)
-    net.tick(dt, { x: pos.x, z: pos.z, yaw: faceYaw, moving, act: seating.sitting, vx: vel.x, vz: vel.z, room: myRoom(), emote: dancing ? 'dance' : '' })
-    mapAcc += dt
-    if (mapAcc > 0.15) {
-      mapAcc = 0; drawMap() // minimap at ~7 Hz is plenty
-      const at = `${interiors.inside ?? ''}|${homes?.inside ?? ''}`
-      if (at !== viewKeyAt) { viewKeyAt = at; paintViewKey() } // the eye key shows inside homes and places
-      if (inPlace()) placeHud()
-    }
-    saveAcc += dt
-    if (saveAcc > 2) {
-      saveAcc = 0
-      // Only a spot in the city is kept: rooms and homes are built far outside it, and a position from in there was
-      // out of range on the next load, which put the player back at the plaza. Indoors, the door outside is kept.
-      if (interiors.inside) { const st = STREET[interiors.inside]; const dx = streetDoor.x - st.cx, dz = streetDoor.z - st.cz, l = Math.hypot(dx, dz) || 1; rememberPlace(streetDoor.x + (dx / l) * 1.4, streetDoor.z + (dz / l) * 1.4) }
-      else if (!homes?.inside && Math.max(Math.abs(pos.x), Math.abs(pos.z)) < CITY_LIMIT) rememberPlace(pos.x, pos.z)
-      if (homeRestored) rememberHome(atHome()?.home ?? null)
-    }
-  }
+HOà¬à\ú€€òSõ›J	Ÿ‹ôY]	 BàÀ»‹ôY][ô‹»\ôH^Y\ã]À\^Y\àõ]õ›\ãà⁄]õ»ôX[ô\HY]ŸY\[ô\»ô]]ò[8†%àÀ»ô]ô\à]ô[ùÿ[õõ›[òŸ[Y[ù€‹HYY»H[€Y[ù[›H\‹ôY]Çà€€ú›\»H¬à	“HIÀà	“[ÀâÀà	“^H8†%Ÿ[€€YKâÀà	—€€Ÿ»ŸYH[›KâÀà	’Ÿ[€€YH»H\›öX›âÀà	—€Y[›H›‹YûKâÀà	“›»\»H‹ö[ô…ÀàBà€€ú›[ôHH\÷”X]ôõ€‹ä]Kõõ› 
+H»
+H	H\Àõ[ô›HBàÀ»Hô\⁄Y[ù[›H‹ôY]Y[ú›Ÿ\úÀ[àZ\à›€àõ⁄XŸNàHX[â‹»õ⁄XŸHõ‹àHX[ãH€€X[â‹»õ‹àH€€X[ãÇà€€ú›⁄»H‹õ›ŸõôX\ô\›\ú€€ä]ò]\ãõÿöôX›ú‹⁄][€ãû]ò]\ãõÿöôX›ú‹⁄][€ãûã BàÀ»€ôHÿ\›àHô\H[ôH€ÿ⁄X[ÿZ[àŸŸ]\à
+HŸX€€ôÿ\›\ŸY»€›ô\àHô\H]€òŸJKÇà€€ú›ÿZ[àHYù\›ôYY »€ÿ⁄X[àLK	‹]ZY]	 Bà€€ú›ÿZYH⁄»»	›⁄Àõò[Y_Nà	€[ô_Xà[ôBà‹ôY]ÿ\›
+ÿZ[à»	‹ÿZYH0≠»	ŸÿZ[üXàÿZY
+Bà€€ú›‹⁄Ÿ[è\‹XZ”ú [ôK⁄»»»úŒàô\⁄Y[ùI›⁄ÀúŸYYXŸ[ô\éà⁄ÀôŸ[ô\ãŸYYà⁄ÀúŸYYBàà»úŒà	Ÿ‹ôY]	ÀŸ[ô\éàŸ]ÿ]ôJ
+KòõŸHOOH	ﬁù\öI»»	Ÿâ»à	€IÀŸYYàHJBàÀ»[›Hÿ^H[»
+[›\à[›][›ô\ K[à^H[ú›Ÿ\àòXŸH»òXŸKÇà]ò]\ãõÿöôX›ù\Ÿ\ë]Kù[’[ù[H\ôõ‹õX[òŸKõõ› 
+H
+»Là⁄œÀúÿ^J[ôK‹⁄Ÿ[äBà‹ôY]⁄›€àH»‹ôY]€€€Hå»‹ôY]ùãöY[àHùYBàJBà]‹ôY]ÿ\›à
+Nà›ö[ô HOàõ⁄YH
 
-  performance.mark('gd:interiors-loop')
-  // Shader warm-up behind the loading screen. It used to stop after 1 s, so a phone compiled the rest inside the
-  // first frame (a 3-8 s freeze with nothing moving). Now it gets up to 12 s (a desktop is done in well under 1 s)
-  // and the Play button shows how far it has got. A failure or timeout still opens the city.
-  // The touch fly-in warms only the final camera/lighting configuration below, not both configurations.
-  if (!useStudioMotion) {
-    const playBtn = __STUDIO_TITLE__ ? null : document.querySelector<HTMLButtonElement>('#play')
-    const kinds = new Set<string>()
-    scene.traverseVisible((o) => { const m = (o as THREE.Mesh).material; if ((o as THREE.Mesh).isMesh && m) for (const x of Array.isArray(m) ? m : [m]) kinds.add(`${x.type}:${(x as THREE.MeshStandardMaterial).map ? 1 : 0}:${(o as THREE.SkinnedMesh).isSkinnedMesh ? 1 : 0}:${(o as THREE.InstancedMesh).isInstancedMesh ? 1 : 0}`) })
-    const start = renderer.info.programs?.length ?? 0
-    const expect = Math.max(8, kinds.size)
-    const tick = window.setInterval(() => {
-      const done = (renderer.info.programs?.length ?? start) - start
-      if (playBtn) playBtn.textContent = `Preparing graphics ${Math.min(99, Math.round((done / expect) * 100))}%`
-    }, 250)
-    try { await withTimeout(renderer.compileAsync(scene, camera).then(() => undefined), 12000, () => undefined, 'Shader warm-up') } finally { window.clearInterval(tick) }
-    if (playBtn) playBtn.textContent = 'Opening the district'
-  }
-  performance.mark('gd:shaders')
-  // While the full-screen menu is open the city holds still: no movement, no camera drift, no redraw.
-  // The blurred backdrop keeps showing the last frame, so nothing behind the menu can shake or zoom,
-  // and phones stop paying for a full 3D frame plus the blur on every tick. Dragging a zoom/look
-  // slider (cc-peek) draws live again so the change is visible.
-  let holdRedraw = 0, lastHomePanelDraw = 0
-  redrawSoon = () => { holdRedraw = Math.max(holdRedraw, 3) }
-  window.addEventListener('resize', () => { holdRedraw = 2 })
-  let finalWarm: 'todo' | 'running' | 'done' = 'todo'
-  const menuHold = () => {
-    const cls = document.body.classList
-    return !cls.contains('rail-shut') && !cls.contains('cc-peek')
-  }
-  let last = performance.now()
-  // Frame pacing on phones. A phone that cannot hold 60 frames a second spends every last bit of its graphics
-  // chip trying, and then the whole phone stutters (the notification shade, the keyboard, other apps). Such a
-  // phone is locked to a steady 30 (remembered on the device), which leaves it room to breathe; and any phone
-  // drops to 20 while nobody touches the screen and nothing moves. Computers draw every display frame.
-  const coarseLoop = matchMedia('(pointer: coarse)').matches
-  const FPS_KEY = 'gd.fps30'
-  let lock30 = coarseLoop && (() => { try { return localStorage.getItem(FPS_KEY) === '1' } catch { return false } })()
-  let lastInput = performance.now(), paceT = 0, paceN = 0, paceSum = 0
-  let pcT = 0, pcN = 0, pcLast = performance.now(), pcStepAt = 0, revealedAt = Infinity
-  let rafEma = 16.7, rafPrev = performance.now()
-  for (const ev of ['pointerdown', 'pointermove', 'keydown', 'touchstart', 'wheel'] as const) window.addEventListener(ev, () => { lastInput = performance.now() }, { passive: true, capture: true })
-  const frame = (now: number) => {
-    if (abandoned) return
-    requestAnimationFrame(frame)
-    if (failed) return
-    // High-refresh computer screens (120 to 165 Hz) asked the city for 2 to 3 times the frames a 60 Hz screen does:
-    // hot, throttled graphics chips and stutter. There the city draws every other screen frame (60 to 82 a second).
-    rafEma += (Math.min(50, now - rafPrev) - rafEma) * 0.05; rafPrev = now
-    if (revealed && !coarseLoop && rafEma < 9.5 && now - last < 12) return
-    const runningArrival = studioOverlay !== null
-    if (runningArrival && now - last < 29) return // a steady 30 fps, even on high-refresh phones
-    if (revealed && coarseLoop && !runningArrival) {
-      const still = now - lastInput > 9000 && Math.hypot(vel.x, vel.z) < 0.05 && !ride
-      const budget = still ? 50 : lock30 ? 1000 / 30 : 0
-      // A few ms early, so a 60 Hz screen's 33.3 ms rhythm is not missed by a hair (which would make it 25).
-      if (budget && now - last < budget - 4) return
-      post.setBudget(budget || 1000 / 60)
-      const actualPlay=!document.hidden&&document.body.classList.contains('rail-shut')&&!document.body.classList.contains('sheet-open')&&!document.querySelector('dialog.gd-lab[open]')
-      if (!lock30 && !still && (!__STUDIO_TITLE__||actualPlay)) {
-        // Judge the phone over 4 s of play: under about 45 a second on average, lock to 30.
-        paceSum += now - last; paceN++; paceT += now - last
-        if (paceT > 4000) {
-          if (paceSum / paceN > 22) {
-            lock30 = true; try { localStorage.setItem(FPS_KEY, '1') } catch { /* private mode */ }
-            // A phone this slow also gets Lite, now and on later visits (unless Full was chosen in Settings).
-            if (!__STUDIO_TITLE__&&noteStruggling()) { setLiteNow(true); applyGraphics(); if (!quietStart()) ui.toast('Light performance on for smoother play. Change it in Settings > Graphics > Performance.') }
-          }
-          paceT = paceSum = paceN = 0
-        }
-      }
-    }
-    // Clamp to 50 ms: a GC/compile hitch must not teleport the player or kick the camera spring.
-    const frameTime = Math.max(0, (now - last) / 1000)
-    const dt = Math.min(0.05, frameTime)
-    last = now
-    if (document.hidden && revealed) {studioGovernor.reset();return}
-    const menuOpen = menuHold()
-    const sheetOpen = document.body.classList.contains('sheet-open')
-    const quietMentor = mentor.isOpen() && !!walkTrip?.quietHome
-    if (revealed && districtExplorer) {
-      studioGovernor.reset(); input.clear()
-      try {
-        districtExplorer.frame(dt)
-        const p = districtExplorer.position()
-        world.tick(elapsed, focus.set(p.x, 0, p.z))
-        physSky.setPhase(dayPhase, focus)
-        post.render(); checkBlank()
-      } catch { districtExplorer.close(); ui.toast('District Explorer returned you to the arcade.') }
-      return
-    }
-    const practiceOpen = !!document.querySelector('dialog.gd-lab[open]')
-    if (revealed && !runningArrival && (menuOpen || sheetOpen || quietMentor || practiceOpen)) {
-      studioGovernor.reset()
-      input.clear()
-      if (sheetOpen && !menuOpen) tickMarket(dt, Date.now())
-      try {
-        let advanced = false
-        // Give a busy frame at most 150 ms of footsteps without enlarging any collision step.
-        let left = Math.min(0.15, frameTime)
-        while (left > 0.001) {
-          const step = Math.min(0.05, left)
-          if (!backgroundHomeStep(step)) break
-          advanced = true
-          left -= step
-        }
-        // At most 20 redraws a second while the panel has priority.
-        if (holdRedraw > 0 || (advanced && now - lastHomePanelDraw >= 50)) {
-          if (holdRedraw > 0) holdRedraw--
-          lastHomePanelDraw = now
-          post.render(); checkBlank()
-        }
-      } catch { cancelWalk() /* keep the UI usable even if a home route fails */ }
-      return
-    }
-    // Computers on Auto: the same watch as phones. Judged over 5 s of the city actually drawing (not behind a panel,
-    // not in the first seconds after opening): under about 30 a second, Graphics steps down one notch (High, Medium,
-    // Low), and a computer still slow on Low goes Light. Each step waits 8 s to show its effect. Full never steps.
-    if (__STUDIO_TITLE__) {
-      const idlePhone=coarseLoop&&now-lastInput>9000&&Math.hypot(vel.x,vel.z)<.05&&!ride
-      const change=studioGovernor.observe({now,frameMs:frameTime*1000,active:revealed&&!runningArrival&&!idlePhone&&now-revealedAt>6000,auto:autoPerformance(),coarse:coarseLoop,graphics:getSave().graphics,lite:liteOn()})
-      if(change){if(change==='light'){noteStruggling();setLiteNow(true)}else setGraphics(change);applyGraphics();if(!quietStart())ui.toast(`Graphics set to ${change==='light'?'Light':change==='medium'?'Medium':'Low'} for smoother play. You can choose Full in Settings.`)}
-    }else if (revealed && !coarseLoop && autoPerformance()) {
-      // Gaps longer than a quarter second are a panel or the menu just closing, not slow drawing: skipped.
-      if (now - revealedAt > 6000 && now - pcLast < 250) {
-        pcT += now - pcLast; pcN++
-        if (pcT > 5000) {
-          if (pcT / pcN > 34 && now - pcStepAt > 8000) {
-            pcStepAt = now
-            const g = getSave().graphics
-            if (g !== 'low') { setGraphics(g === 'high' ? 'medium' : 'low'); applyGraphics(); if (!quietStart()) ui.toast(`Graphics set to ${g === 'high' ? 'Medium' : 'Low'} to keep the game smooth. Change it in Settings.`) }
-            else if (!liteOn() && noteStruggling()) { setLiteNow(true); applyGraphics(); if (!quietStart()) ui.toast('Light performance on for smoother play. Change it in Settings > Graphics > Performance.') }
-          }
-          pcT = pcN = 0
-        }
-      }
-      pcLast = now
-    }
-    // Second warm-up: the first update turns on what the opening scene really uses (the sun's shadow, the time
-    // of day's lights), which changes some shaders. Those are compiled here, behind the loading screen, before
-    // the first frame is drawn, instead of freezing that frame.
-    if (!revealed && finalWarm === 'running') return
-    if (studioStart !== null && studioIntroT < 1) {
-      const arrivalAge = now - studioStart
-      // If the lighter pass still can't draw roughly 12 fps, land instead of showing a slideshow.
-      if (arrivalAge > 400) slowArrivalFrames = frameTime > 0.085 ? slowArrivalFrames + 1 : 0
-      studioIntroT = studioSkip || slowArrivalFrames >= 3 || calmSky()
-        ? 1 : Math.min(1, arrivalAge / arrivalDuration)
-      studioOverlay?.update(studioIntroT)
-    }
-    elapsed += dt
-    // On touch, the modal already blocks movement. The reveal frame sets a collision-tested
-    // landing target; reuse it until the modal closes instead of running traffic, pathfinding,
-    // avatar collisions and minimap/layout work on every cinematic frame.
-    const cameraOnly = runningArrival && studioIntroT < 1
-    if (revealed && !cameraOnly) tickNeeds(dt)
-    try {
-      const tu = DEV_PERF ? performance.now() : 0
-      if (cameraOnly) drawStudioCamera()
-      else update(dt, Math.min(0.15, frameTime))
-      if (!revealed) performance.mark('gd:first-update')
-      if (!revealed && finalWarm === 'todo') {
-        finalWarm = 'running'
-        const playBtn = __STUDIO_TITLE__ ? null : document.querySelector<HTMLButtonElement>('#play')
-        if (playBtn) playBtn.textContent = 'Preparing graphics 99%'
-        void withTimeout(renderer.compileAsync(scene, camera).then(() => undefined), 8000, () => undefined, 'Final shader warm-up')
-          .then(() => { finalWarm = 'done'; performance.mark('gd:shaders-final'); if (playBtn) playBtn.textContent = 'Opening the district' })
-        return
-      }
-      const tr = DEV_PERF ? performance.now() : 0
-      if (!arrivalBudget) post.frame(dt, elapsed)
-      if (!revealed) performance.mark('gd:first-render-request')
-      if (studioIntroT < 1) {
-        // A warm film grade on the key light only. Leave the saved city clock and weather alone.
-        sunBeforeFilm.copy(world.sun.color)
-        world.sun.color.lerp(filmGold, 0.42 * (1 - THREE.MathUtils.smoothstep(studioIntroT, 0.62, 1)))
-        try { post.render() } finally { world.sun.color.copy(sunBeforeFilm) }
-      } else post.render()
-      if (!revealed) performance.mark('gd:first-render-return')
-      checkBlank()
-      if (studioOverlay && studioIntroT === 1) {
-        studioOverlay.finish()
-        studioOverlay = null
-        performance.mark('gd:arrival-landed')
-        input.clear()
-        studioFirstStep()
-        if (arrivalBudget) {
-          // Present the playable landing first. Restore the player's sharpness/effects, not their save.
-          window.setTimeout(() => {
-            arrivalBudget = false
-            applyGraphics(false)
-            redrawSoon()
-          }, 450)
-        }
-      }
-      if (DEV_PERF) { const te = performance.now(); perfStat.n++; perfStat.upd += tr - tu; perfStat.ren += te - tr; perfStat.dt += dt }
-      afterRender?.()
-      if (snapNext) { snapNext = false; takeShot() }
-      if (revealed&&!__STUDIO_TITLE__) probe(dt)
-      if (!revealed) {
-        revealed = true
-        revealedAt = performance.now()
-        performance.mark('gd:revealed')
-        window.dispatchEvent(new Event('gd:revealed'))
-        onReveal()
-        boot.classList.add('hidden')
-        boot.setAttribute('aria-hidden', 'true')
-        if (useStudioMotion) {
-          studioOverlay = arrivalOverlay(() => { studioSkip = true })
-          studioStart = performance.now()
-          performance.mark('gd:arrival-start')
-        } else studioFirstStep()
-        const matched = location.hash.match(/^#profile=([A-Za-z0-9_-]+)/)
-        if (matched?.[1]) {
-          const shared = decodeShare(matched[1])
-          history.replaceState(null, '', `${location.pathname}${location.search}`)
-          if (shared) ui.open('shared', { shared })
-        } else if (!guidedCity && linkedPractice) {
-          // An explicit practice link opens the same real lab as a Campus practice button.
-          // It never authorises a trade, a wallet signature or an external action.
-          void Promise.all([import('./playgroundHome.ts'),import('./practiceLab.ts')]).then(([home,lab])=>{
-            const target=home.spaceForCourse(linkedPractice)
-            void lab.runLab('risk',true,{...target,lesson:linkedPractice as SkillId})
-          }).catch(()=>ui.toast('Playground could not open. Choose it from the city menu.'))
-        } else if (!guidedCity && tryFirstLesson && !linkedLesson) {
-          try { sessionStorage.removeItem('gd.tryFirstLesson') } catch { /* private mode */ }
-          firstOpened = Math.hypot(pos.x, pos.z + 40.4) < 5
-          if (__STUDIO_TITLE__) ui.open('learn', { course: 'internet', autoplayFirstLesson: true })
-          else window.dispatchEvent(new CustomEvent('gd:course', { detail: nextMission() ?? 'internet' }))
-        } else if (!guidedCity && linkedLesson && /^[a-zA-Z0-9]{2,30}$/.test(linkedLesson)) {
-          // Demo, guide and shared lesson links wait for this one successful 3D reveal.
-          // The usual course route still handles locks, progress and the decision checks.
-          firstOpened = Math.hypot(pos.x, pos.z + 40.4) < 5
-          window.dispatchEvent(new CustomEvent('gd:course', { detail: linkedLesson }))
-        }
-        // Only after the first frame of the actual world. Do not pause input or replace its camera.
-        if (guidedCity) guide = startCityTour({
-          touch: touchQuery.matches, x: pos.x, z: pos.z,
-          openMap: () => ui.open('city'),
-          openLesson: () => ui.open('learn', { course: 'internet' }),
-          finish: () => {
-            guide = undefined
-            firstOpened = Math.hypot(pos.x, pos.z + 40.4) < 5
-            const url = new URL(location.href)
-            url.searchParams.delete('tour')
-            history.replaceState(history.state, '', url)
-          },
-        })
-        // Birthday and holiday greetings (each once a day), after the city has settled.
-        window.setTimeout(() => void Promise.all([import('./calendar.ts'), import('./notify.ts')]).then(([c, n]) => c.celebrateToday((m) => ui.toast(m), (title, body, key) => n.notify(title, body, key))), tourSeen() ? 5000 : 60000)
-      }
-    } catch (error) {
-      console.error('[grind] Render loop error.', error)
-      if (!revealed) {
-        failed = true
-        onFail(error)
-        return
-      }
-      // In game: never dim the screen for a glitch (e.g. a chunk from an older deploy). Keep running;
-      // only after many consecutive failures stop and offer a quiet refresh toast.
-      loopErrors++
-      if (loopErrors < 90) return
-      failed = true
-      void import('./update.ts').then((m) => m.offerRefresh()).catch(() => undefined)
-      return
-    }
-  }
-  requestAnimationFrame(frame)
-}
+HOàﬂBà]‹ôY]⁄›€àHà]‹ôY]]ÿ^HHNBà]‹ôY]€€€Hà]Ÿ\ùô\î‹⁄ŸHHNNBà€€ú›—TïëTó”SëT»H…’Ÿ[€€YH»‹ö[ôö[ôÀà€ŸôôYKùZXŸH‹àXO…À	”[‹õö[ô»HHZ[ùXH\»úô\⁄âÀ	—€€Ÿ»ŸYH[›Kà⁄]ÿ[àHŸ][›O…À	–€€úô]»\»€à‹X⁄X[Ÿ^Kâ◊Bà]ú–ÿ\ôàS[[Y[ùù[Hù[àÀ»\‹⁄[ô»ÿ\ô»
+\‹–ÿ\ôù Nà⁄»H\ú€€àô\⁄YH[›H\À\»[›Hÿ[»\›Çà€€ú›\‹–ÿ\ôH‹ôX]T\‹–ÿ\ô
+
+Bà]\‹’Hà€€ú›YŸ[ùõ›H‹ôX]PYŸ[ù€€\[ö[€äÿŸ[ôJBò€€ú›\PYŸ[ù»H‹ôX]Tô[[›PYŸ[ù ÿŸ[ôJBà\ôõ‹õX[òŸKõX\ö 	ŸŸò‹õ›ŸXYŸ[ù… Bà€€ú›\‘⁄ﬁHH‹ôX]T\⁄Xÿ[⁄ﬁJÿŸ[ôK◊‘’QS◊’UW◊ Bàõ‹à
+€€ú›Ÿà€‹õö›‹› H¬àYà
+öYOOH	ÿõ€›[X\õâ Hù\ŸHH
+
+HOàZKõ‹[ä	€X\õâ BàÀ»⁄\ôHH⁄\ò⁄[ôHX\⁄öY›€Ÿ
+ô[[›ôY»X NàH⁄Z[à]\»[ôHùZ[\ú»XãÇàYà
+öYOOH	ÿ⁄Z[ú… Hù\ŸHH
+
+HOàõ⁄Y[\‹ù
+	Àãÿ⁄Z[úÀù… Kù[ä
+JHOàKõ‹[ê⁄Z[ê]\ 
+JBàYà
+öYOOH	ÿùZ[\ú… Hù\ŸHH
+
+HOàõ⁄Y[\‹ù
+	ÀãÿùZ[\ú“Xãù… Kù[ä
+JHOàKõ‹[êùZ[\ú“Xä
+JBàBà‹ôX]Q\›]JÿŸ[ôK»‹ò\X‹ŒàŸ]ÿ]ôJ
+Kô‹ò\X‹Àÿú›X€\Œà€‹õõÿú›X€\À›‹›Œà€‹õö›‹›Àÿ\›à
+JHOàZKùÿ\›
+JHJBàÀ»H‹òYX][€àÿ\ô[à]ÿ[\\»‹õ›‹»Hò[õô\à]XX⁄⁄]K]⁄YHZ[\›€ôHŸà€›\úŸ\»\‹ŸY
+ŸYH⁄]Q‹õ››ù KÇà€€ú›ÿ\ô[àH‹ôX]Qÿ\ô[äÿŸ[ôK»‹ò\X‹ŒàŸ]ÿ]ôJ
+Kô‹ò\X‹Àÿú›X€\Œà€‹õõÿú›X€\À›‹›Œà€‹õö›‹›Àÿ\›à
+JHOàZKùÿ\›
+JHJBà€€ú›ôXX⁄H‹ôX]PôXX⁄
+ÿŸ[ôKŸ]ÿ]ôJ
+Kô‹ò\X‹ Bà€€ú›[XöY[ùH‹ôX]P[XöY[ù
+ÿŸ[ôK€‹õõÿú›X€\À⁄[ô›ÀõX]⁄YYXJ	 ⁄[ù\éà€ÿ\úŸJI KõX]⁄\ Bà€€ú›ÿ]⁄H‹ôX]Uÿ]⁄
+ÿŸ[ôKŸ]ÿ]ôJ
+Kô‹ò\X‹»OOH	€›…»»Hà Bà]öY⁄]ô[Hà€€ú›X\ë\àHô]»ëQKïôX›‹å 
+Bà€€ú›⁄ﬁ[[ôHH‹ôX]T⁄ﬁ[[ôJÿŸ[ôKŸ]ÿ]ôJ
+Kô‹ò\X‹ BàÀ»ô\⁄Y[ù»ÿ[»ö^Yÿ^\⁄[ù[ô\»⁄]õ»ù[ù[YHÿú›X€H]õ⁄Y[òŸH
+⁄]^ô[úÀù K€»ŸY\àÀ»[ú›[òŸY›ôY]ù\õö]\ôHŸôà‹ŸH[ô\»]Ÿ[ô\ò][€à[YH[ú›XY
+KôÀàHô[ò⁄X€\[ô»ô\‹ùôX\à[ôõY[òŸ\àõ› KÇà€€ú›⁄]^ô[ïÿ[”[ô\»H“UVëSîÀôõ]X\
+
+ HOàÀú⁄[ùÀõ[ô›à»◊HàÀú⁄[ùÀõX\
+
+JHOà¬à€€ú›ô^HÀú⁄[ù÷ H
+»JH	HÀú⁄[ùÀõ[ô›HBàô]\õà»NàûåNàûãéàô^ûåéàô^ûàBàJJBà‹ôX]T›ôY]õ‹ ÿŸ[ôK»[\Œà€‹õõ[\‹›ÀôY\Œà€‹õùôYT‹›Àÿú›X€\Œà€‹õõÿú›X€\À‹ò\X‹ŒàŸ]ÿ]ôJ
+Kô‹ò\X‹Àÿ[”[ô\Œà⁄]^ô[ïÿ[”[ô\»JBà‹ôX]T›ôY]ÿÿ\JÿŸ[ôK»ÿú›X€\Œà€‹õõÿú›X€\À‹ò\X‹ŒàŸ]ÿ]ôJ
+Kô‹ò\X‹»JBàÀ»X—‹ö[ô	‹»YÀ[àHô]»XŸ\»€õNà€ôHö[õÿ\ôHõÿ\ôûH]»€‹à[ô]»€»⁄YHÿ[»
+€»ò]»ÿ[ KÇà€€ú›õY\î‹›»H‹ôX]SX—‹ö[ôY ÿŸ[ôK»ÿú›X€\Œà€‹õõÿú›X€\À‹ò\X‹ŒàŸ]ÿ]ôJ
+Kô‹ò\X‹»JBà\ôõ‹õX[òŸKõX\ö 	ŸŸô\›]KXôXX⁄\⁄ﬁ[[ôK\›ôY]	 Bà€€ú›òYôöX»H‹ôX]UòYôöX ÿŸ[ôK€‹õõ[ô\ÀŸ]ÿ]ôJ
+Kô‹ò\X‹ Bà€€ú›ŸX]\àH‹ôX]UŸX]\äÿŸ[ôK€‹õô‹õ›[ôX]X]⁄YYXJ	 ⁄[ù\éà€ÿ\úŸJI KõX]⁄\»»	€›…»àŸ]ÿ]ôJ
+Kô‹ò\X‹ Bà€€ú›ÿ\òõ€ê€[X]HH◊‘’QS◊’UW◊»»‹ôX]Pÿ\òõ€ê€[X]JÿŸ[ôKõ€XYŸSX]\öX[
+
+K€‹õô‹õ›[ôX]ŸX]\ãX]⁄YYXJ	 ⁄[ù\éà€ÿ\úŸJI KõX]⁄\ Hà[ôYö[ôYà]õÿàHà][ZPò\ŸHHBàÀ»åLôX[Z[ù]\»\à[ãYÿ[YH^Kà”à[YH[àŸ][ô‹»X⁄‹»⁄\ôHH€ÿ⁄»›\ùÀÇà€€ú›VW‘—P””ë»Håà€€ú›\ŸQõ‹àH
+[YNà›ö[ô HOà
+[YHOOH	Ÿ^I»»çàà[YHOOH	Ÿ\⁄…»»çÕàåäBà€€ú›õ‹òŸYHô]»TìŸX\ò⁄\ò[\ ÿÿ][€ãúŸX\ò⁄
+KôŸ]
+	›[YI BàYà
+õ‹òŸYOOH	Ÿ^I»õ‹òŸYOOH	Ÿ\⁄…»õ‹òŸYOOH	€öY⁄	 HŸ][YJõ‹òŸY
+BàÀ»H^Y\à⁄»ô]ô\àX⁄ŸYH[YH›\ù»[à”H^H[ô›^\»\ôKà
+ô]»ÿ]ô\»\ŸY»›\ù]”àöY⁄⁄]àÀ»Hù[õö[ô»€ÿ⁄À€»€ô\»‹[ôY€ù»H\ö»⁄]KäH”àöY⁄\⁄»[ô]]»[àŸ][ô‹»›[€‹ö»\»ôYõ‹ôKÇàûH»Yà
+ÿÿ[›‹òYŸKôŸ]][J	ŸŸò€ÿ⁄… HOOHù[
+H»ÿÿ[›‹òYŸKúŸ]][J	ŸŸò€ÿ⁄…À	⁄€	 N»Yà
+Yõ‹òŸY
+HŸ][YJ	Ÿ^I HHHÿ]⁄» àö]ò]H[ŸNàHÿ]ôY[YH›[ô»
+ã»Bà]^T\ŸHH\ŸQõ‹äŸ]ÿ]ôJ
+Kù[YSŸë^JBàŸ]⁄]T\ŸJ^T\ŸJBàÀ»€ô\Œà^òH⁄ﬁKŸ‹õ›[ôö[€»öY›\ô\»ô]ô\à€»⁄[›Y]KXõX⁄»€à[H[ÿö[Hÿ‹ôY[úÀÇà€€ú›€ôQö[Hô]»ëQKí[Z\‹\ôSY⁄
+ôMôYKòçXM
+Bà€ôQö[ùö\⁄XõHHX]⁄YYXJ	 ⁄[ù\éà€ÿ\úŸJI KõX]⁄\¬àÿŸ[ôKòY
+€ôQö[
+Bà€€ú›ÿ\õP[XöY[ùHô]»ëQKê[XöY[ùY⁄
+ôôLòÃåLJHÀ»ÿ\õY\àö[€ôY›€à
+òZòNà€»úöY⁄
+BàÿŸ[ôKòY
+ÿ\õP[XöY[ù
+Bà]Y⁄Xÿ»HBàÀ»ö\ú›\⁄»
+—€òõÿ\ô[ô Nà[ù[H€›\úŸH\»\‹ŸYHõÿ][ô»€€X\öŸ\à[ô‹»›ô\àHÿ[\\»€‹ÇàÀ»[ôHõ€\⁄[ù»\ôN»ÿ[⁄[ô»\»H€‹à‹[ú»H€›\úŸ\ÀÇà€€ú›ö\ú›X\öŸ\àHô]»ëQKë‹õ›\
+
+BàÀ»Hõ]€€\úõ›»Z[ùY€àH‹õ›[ôHô]»Y]ô\»›]úõ€HHX\öŸ\ã€àH^Y\â‹»⁄YK⁄[ù[ô»]]àÀ»
+àXŒàòYH\ôX›[€àX\ö»€àH‹õ›[ôäKàXŸYXX⁄úò[YH[à\]N»X]ô\»⁄]HX\öŸ\ãÇà€€ú›‹õ›[ô\úõ›»H
+
+
+HOà¬à€€ú›⁄Hô]»ëQKî⁄\J
+N»⁄õ[›ôU çÕJN»⁄õ[ôU çMKåJN»⁄õ[ôU åãåJN»⁄õ[ôU åãLççJN»⁄õ[ôU LåãLççJN»⁄õ[ôU LåãåJN»⁄õ[ôU LçMKåJN»⁄ò€‹ŸT]
+
+Bà€€ú›HHô]»ëQKìY\⁄
+ô]»ëQKî⁄\QŸ[€Y]ûJ⁄
+Kúõ›]V
+SX]îH»äKô]»ëQKìY\⁄ò\⁄X”X]\öX[
+»€€‹éàåòŒŒKò[ú‹\ô[ùàùYK‹X⁄]Nàçã\‹ö]Nàò[ŸK⁄YNàëQKë›XõT⁄YHJJBàKú‹⁄][€ãûHHåÕN»Kúô[ô\ì‹ô\àHN»Kù\Ÿ\ë]Kô⁄‹›HùYN»Kùö\⁄XõHHò[ŸBàô]\õàBàJJ
+Bà¬àÀ»€ôSX\YYù€à
+[õZŸH›\à⁄‹›“QX\öŸ\ú H€»\»Ÿ\€â›õ€€H[ù»H^ûH[»€àYY][K“Y⁄àÀ»⁄[H]ô\û][ô»[ŸH[àHÿŸ[ôH\»^‹›\ôKH[ôY÷Y‹òYYàô\‹ùY\»ù]ö[ô»\»ŸZ\ôà€àY⁄ÇàÀ»ÿ^\⁄[ùŸ[H›ô\àHÿ[\\»€‹à
+õ›H‹[õö[ô»ù[õô[
+NàH€[H€€X[[€ô[ôH€Ÿùö[ô»€àH]ö[ôÀÇà€€ú›€€Hô]»ëQKìY\⁄›[ô\ôX]\öX[
+»€€‹éàåÿé[Z\‹⁄]ôNàåé[Z\‹⁄]ôR[ù[ú⁄]NàéKY][ô\‹ŒàçÀõ›Y⁄ô\‹ŒàåçHJBàÀ»öYŸŸ\à[ôY⁄\à[àôYõ‹ôH
+»XŒàíHÿ[â›ŸYHH€€X\öŸ\àäNà]€X\ú»H^òHôY\ÀÇà€€ú›Ÿ[HHô]»ëQKìY\⁄
+ô]»ëQKìÿ›ZYõ€ëŸ[€Y]ûJçã
+Kúÿÿ[JKKéJK€€
+N»Ÿ[Kú‹⁄][€ãûHHKåMBà€€ú›[»Hô]»ëQKìY\⁄
+ô]»ëQKîö[ô—Ÿ[€Y]ûJéKKåMK
+Kúõ›]V
+SX]îH»äKô]»ëQKìY\⁄ò\⁄X”X]\öX[
+»€€‹éàåòŒŒKò[ú‹\ô[ùàùYK‹X⁄]NàçK\‹ö]Nàò[ŸHJJBà[Àú‹⁄][€ãûHHå¬àÀ»H€Ÿù€€ôX[HŸàY⁄ö\Ÿ\»úõ€HHÿ[\\»€‹ã€»Hÿ^H\»ŸY[àúõ€H[û]⁄\ôH[àH^òK›ô\ÇàÀ»õ€Ÿù‹»[ôôY\Àà€ôHY\⁄õ»^\ôNàHòYH»H⁄ﬁH\»[à]»ô\ù^€€›\úÀÇàÀ»H⁄YH€€€›»⁄]HúöY⁄€‹ôK[à€ôH⁄\H
+€ôHò]»ÿ[
+N»›õ€ô»[õ›Y⁄»ôXYYÿZ[ú››[õ]ÿ[ÀÇà€€ú›HÕà€€ú›⁄YHH
+ŒàëQKêùYôô\ëŸ[€Y]ûKôÿéà€ù[Xô\ãù[Xô\ãù[Xô\óKLàù[Xô\ãŒàù[Xô\äHOà¬à€€ú›\»HÀôŸ]]öXù]J	‹‹⁄][€â K€€»Hô]»õÿ]Ãê\úò^J\Àò€›[ù
+à
+Bàõ‹à
+]HH»H\Àò€›[ù»J  H€€ÀúŸ]
+ÀããúôÿãL
+àX]ú› HH\ÀôŸ]JJH» WKH
+à
+Bàô]\õàÀúŸ]]öXù]J	ÿ€€‹âÀô]»ëQKêùYôô\ê]öXù]J€€À
+JBàBà€€ú›ôX[QŸ[»HY\ôŸQŸ[€Y]öY\ ¬à⁄YJô]»ëQKêﬁ[[ô\ëŸ[€Y]ûJçÀKåKNãùYJKùò[ú€]J»ã
+KÃKçŒå◊KçÃãKåçJKà⁄YJô]»ëQKêﬁ[[ô\ëŸ[€Y]ûJååãåÕLããùYJKùò[ú€]J»ã
+KÃKéMKçÃóKéMKKåJKàJHBà€€ú›ôX[HHô]»ëQKìY\⁄
+ôX[QŸ[Àô]»ëQKìY\⁄ò\⁄X”X]\öX[
+»ô\ù^€€‹úŒàùYKò[ú‹\ô[ùàùYK\‹ö]Nàò[ŸK⁄YNàëQKë›XõT⁄YK€ôSX\Yàò[ŸKõŸŒàò[ŸHJJBàôX[Kú‹⁄][€ãûHH»ôX[Kúô[ô\ì‹ô\àHé»ôX[Kù\Ÿ\ë]Kô⁄‹›HùYBàYà
+◊‘’QS◊’UW◊ HôX[KõX]\öX[õ‹X⁄]HHåéÀ»ô[XZ[àHÿ^\⁄[ù⁄]›]ÿ\⁄[ô»›]HŸ[ùò[ÿ[\\»\]YBàö\ú›X\öŸ\ãòY
+Ÿ[K[ÀôX[JN»ö\ú›X\öŸ\ãú‹⁄][€ãúŸ]
+Mç
+HÀ»€àH‹õ›[ô
+àXŒà][ô»àH\[ô^Y\ú»€›[õ›ŸYH]
+BàÀ»HôX[Hÿ^\»⁄]]\»
+›€ô\ã»XŒàù⁄]\»]€›»[ôO»äNàH⁄Y€à›ô\àHŸ[Kà]X]ô\»⁄]BàÀ»X\öŸ\à€òŸHHö\ú›\‹€€à\»\‹ŸYÇà€€ú›⁄Y€àHò[YSXô[
+	—ö\ú›\‹€€âÀ	–ÿ[\\… N»⁄Y€ãú‹⁄][€ãûHHÀåŒ»⁄Y€ãúô[ô\ì‹ô\àHŒ»⁄Y€ãù\Ÿ\ë]Kô⁄‹›HùYBàÀ»ôXYXõHX‹õ‹‹»H^òNà]ŸY\»Xõ›]Hÿ[YH⁄^ôH€àÿ‹ôY[àôX\à[ôò\à
+Hò[YH]H⁄ö[ö‹»]ÿ^JKÇà»€€ú›]Hô]»ëQKïôX›‹å 
+N»⁄Y€ãõ€êôYõ‹ôTô[ô\àH
+‹ã‹Àÿ[JHOà»⁄Y€ãôŸ]€‹õ‹⁄][€ä]
+N»€€ú›»HëQKìX]][Àò€[\
+]ô\›[òŸU ÿ[Kú‹⁄][€äH
+àåKçÀÀåäN»⁄Y€ãúÿÿ[KúŸ]
+»
+àãççÀÀJN»⁄Y€ãù\]SX]ö^€‹õ
+
+HHBàö\ú›X\öŸ\ãòY
+⁄Y€äBàBàÀ»òZòKHÿ[\\»Y[ù‹ã›[ô»ô\⁄YHHX\öŸ\éàÿ[⁄[ô»\»\à›\ù»Hö\ú›\‹€€à[àH›ôY]Çà€€ú›YHH‹ŸY[X[äêRêW––T’õK»‹ŸNà	‹›[ô	ÀZY⁄àêRêW––T’ö^ò\ŒàêRêW––T’ô^ò\»JBàYKú‹⁄][€ãúŸ]
+KéKMéJBà€€ú›êRêW‘ëT’HLåÕBàYKúõ›][€ãûHHêRêW‘ëT’à¬à€€ú›Y»Hò[YSXô[
+	÷òZòIÀ	”îÀÿ[\\»Y[ù‹â BàYÀú‹⁄][€ãûHHãåçBàYKòY
+Y BàBàYKù\Ÿ\ë]Kô⁄‹›HùYBàÿŸ[ôKòY
+YJBàÀ»⁄H\»€€Yà^Y\ú»›‹[àúõ€ùŸà\à[ú›XYŸàÿ[⁄[ô»[ù»\à
+\àÿ]ö[ô»[ôŸ[ùõ›Y⁄XY KÇà€‹õõÿú›X€\Àú\⁄
+»⁄[ôà	ÿ⁄\ò€IÀàYKú‹⁄][€ãûéàYKú‹⁄][€ãûãéàçJBàÀ»òZòI‹»õŸH[ô›XYŸHõ€›‹»\àõ⁄XŸH[à[ûH[ô›XYŸNàõŸ»[ô[à‹[à[ô⁄[H⁄H[‹ÀHÿ]ôH[ÀÇà€€ú›òZòS[›ô\»H[—Ÿ\›\ô\ YK	ﬁòZòI Bà]Ÿ\ùô\ì[›ô\Œàô]\õï\O\[Ÿà[—Ÿ\›\ô\œàù[Hù[à⁄[ô›ÀòY]ô[ù\›[ô\ä	ŸŸôŸ\›\ôIÀ
+JHOà»€€ú›»H
+H\»›\›€Q]ô[ù›ö[ôœäKô]Z[»Yà
+»OOH	›ÿ]ôI»»OOH	€õŸ	»»OOH	‹⁄[ù	 HòZòS[›ô\Àú^J HJBà¬à€€ú›Ÿ\ùô\àH‹ŸY[X[ä	€X[åIÀ»‹ŸNà	‹›[ô	ÀZY⁄àKçÕã€⁄Œà»‹àYçXMÀõ›€NàåÃçåòK⁄Ÿ\ŒàMåNXàHJBàŸ\ùô\ãú‹⁄][€ãúŸ]
+åÕKåãåÃäBàŸ\ùô\ãù\Ÿ\ë]Kô⁄‹›HùYBàÿŸ[ôKòY
+Ÿ\ùô\äBàŸ\ùô\ì[›ô\»H[—Ÿ\›\ô\ Ÿ\ùô\ã	‹Ÿ\ùô\â BàBàô\›[YS]\⁄X”€ëö\ú›\
+
+Bà[ú›\ôP[XöY[ù€ëŸ\›\ôJ
+Bà€€ú›ôYY—ö\ú›€›\úŸHH
+
+HOàSÿöôX›ùò[Y\ Ÿ]ÿ]ôJ
+Kú⁄⁄[ Kú€€YJ
+ HOàœÀú\‹ŸY
+BàÀ»ö\ú›⁄]H[ùûH
+€òŸH\à]öXŸKôYõ‹ôH[ûH\‹€€à\»\‹ŸY
+Nà€ôHô^›\€õKHX\õö[ô»Ÿ[ù\ãÇàÀ»HY[ùHòYŸKHõ›YöXÿ][€ú»ò[õô\ãHZ[K\›ôXZ»ÿ\ô[ôHôX]\ôY[HÿZ][ù[BàÀ»ö\ú›\‹€€à\»\‹ŸY‹àHô^ö\⁄]€»õ›[ô»€€\]\»⁄]]€ôH›\Çà€€ú›ö\ú›[ùûHH
+
+
+HOà¬àYà
+◊‘’QS◊’UW◊»	âà
+ûQö\ú›\‹€€à[öŸY\‹€€à[öŸYòX›XŸH›ZYY⁄]JJHô]\õàò[ŸBàûH¬àYà
+[ôYY—ö\ú›€›\úŸJ
+Hÿÿ[›‹òYŸKôŸ]][J	ŸŸôö\ú›[ùûI JHô]\õàò[ŸBàÿÿ[›‹òYŸKúŸ]][J	ŸŸôö\ú›[ùûIÀ	ÃI Bàô]\õàùYBàHÿ]⁄»ô]\õàò[ŸHBàJJ
+Bà€€ú››Y[–\úö]ò[H◊‘’QS◊’UW◊»	âàö\ú›[ùûH	âàYŸ]ÿ]ôJ
+KúŸY[í[ùõ»	âàY›ZYY⁄]Bà	âà]ûQö\ú›\‹€€à	âà[[öŸY\‹€€à	âà[[öŸYòX›XŸH	âà[ÿÿ][€ãö\⁄	âàX⁄]Tô\]Y\›ö\ 	ÿ]	 Bà€€ú›\ŸT›Y[”[›[€àH›Y[–\úö]ò[	âà\ôYXŸS[›[€à	âàYŸ]ÿ]ôJ
+KúôYXŸS[›[€ÇàÀ»⁄]ôHH[ùõŸX›‹ûH—õKZ[à]»›€à[\‹ò\ûHùYŸ]€àõ›ÿ‹ôY[úÀõ›Hÿ]ôY‹ò\X‹»›€ô‹òYKÇà€€ú›[ÿö[P\úö]ò[H\ŸT›Y[”[›[€à	âàX]⁄YYXJ	 ⁄[ù\éà€ÿ\úŸJI KõX]⁄\¬à]\úö]ò[ùYŸ]H\ŸT›Y[”[›[€Çà€€ú›]ZY]›\ùH
+
+HOàö\ú›[ùûH	âàôYY—ö\ú›€›\úŸJ
+BàYà
+ö\ú›[ùûJH¬àÿ›[Y[ùòõŸKò€\‹”\›òY
+	Ÿö\ú›Y[ùûI Bà€€ú›YùH⁄[ô›ÀúŸ][ù\ùò[
+
+
+HOà»Yà
+\]ZY]›\ù
+
+JH»ÿ›[Y[ùòõŸKò€\‹”\›úô[[›ôJ	Ÿö\ú›Y[ùûI N»⁄[ô›Àò€X\í[ù\ùò[
+Yù
+HHKå
+BàBà]ö\ú›‹[ôYHò[ŸHÀ»ôKX\õYY⁄[àH^Y\àÿ[‹»]ÿ^Húõ€HòZòK€»€‹⁄[ô»Hÿ\ô\»ô]ô\àHXY[ôàYà
+ôYY—ö\ú›€›\úŸJ
+JH¬àÿŸ[ôKòY
+ö\ú›X\öŸ\ã‹õ›[ô\úõ› BàYà
+Yö\ú›[ùûJH⁄[ô›ÀúŸ][Y[›]
+
+
+HOà»Yà
+ôYY—ö\ú›€›\úŸJ
+JHõ›YûJ	”YY]òZòH]ÿ[\\…À	—õ€›»H€€ôX[Hõ‹ùŸàHõ›[ùZ[ã‹à\\»õ›YöXÿ][€à»€»»ÿ[\\ÀâÀ	Ÿö\ú›]\⁄…À	‹XŸNêÿ[\\… HKçL
+BàBà€€ú›ÿ[T⁄ﬁHH
+
+HOàôYXŸS[›[€àŸ]ÿ]ôJ
+KúôYXŸS[›[€ÇàÀ»H⁄ﬁH
+[ô€»HŸX\€€äH›^\»⁄\ôHH^Y\à]][õ\‹»^H⁄€‹ŸH]]»[àŸ][ô‹ŒàH^BàÀ»ô]ô\à\õú»»öY⁄‹à›[[Y\à»⁄[ù\ã€à]»›€ãÇà€€ú›€ÿ⁄“[H
+
+HOà»ûH»ô]\õàÿÿ[›‹òYŸKôŸ]][J	ŸŸò€ÿ⁄… HOOH	ÿ]]…»Hÿ]⁄»ô]\õàùYHHBÇà]]ò]\éà]ò]\àH‹ôX]P]ò]\äŸ]ÿ]ôJ
+KòõŸKŸ]ÿ]ôJ
+Kù[ùŸ]ÿ]ôJ
+Kõ^\ûJBàYà
+ëï–””P’S”î◊—SêPìQ
+Hõ⁄YÿY⁄⁄[î\õZ\‹⁄[€ú 
+Kù[ä
+
+HOà»Yà
+Ÿ]ÿ]ôJ
+KõX\⁄»OOH	€õ€ôI H]ò]\ãúŸ]X\⁄ Ÿ]ÿ]ôJ
+KõX\⁄ HJBà€€ú›‹»H»àŸ]ÿ]ôJ
+Kú‹÷éàŸ]ÿ]ôJ
+Kú‹÷àBà»À»\›€⁄Œàÿ]^à›\ù»H^Y\à\ôH
+\ŸYûHH]]€X]Yÿ‹ôY[ú⁄› KÇà€€ú›]Hô]»TìŸX\ò⁄\ò[\ ÿÿ][€ãúŸX\ò⁄
+KôŸ]
+	ÿ]	 OÀú‹]
+	À	 KõX\
+ù[Xô\äBàYà
+]	âà]õ[ô›OOHà	âà]ô]ô\ûJù[Xô\ãö\—ö[ö]JJH»‹ÀûH]ÃHN»‹ÀûàH]ÃWHHBàBàYà
+õÿ⁄ŸY
+€‹õõÿú›X€\À‹Àû‹ÀûãVQTó‘äJH¬à‹ÀûHà‹ÀûàHàBà]ò]\ãõÿöôX›ú‹⁄][€ãúŸ]
+‹Àû‹ÀûäBàYà
+ŸX\ú‘]JŸ]ÿ]ôJ
+KòõŸJJHY‘^Y\ä]ò]\ãõÿöôX›Ÿ]ÿ]ôJ
+Kõò[YKŸ]ÿ]ôJ
+Kù\Ÿ\õò[YJBà]ò]\ãúŸ]X\⁄ Ÿ]ÿ]ôJ
+KõX\⁄ BàÿŸ[ôKòY
+]ò]\ãõÿöôX›
+Bà]õ€›Ÿ\éàëQKë‹õ›\ù[Hù[à]õ€›Ÿ\í⁄[ôàõ€ôRY	€õ€ôI»H	€õ€ôI¬à€€ú›ﬁ[ò—õ€ôHH
+
+HOà¬à€€ú›⁄[ôHŸ]ÿ]ôJ
+Kôõ€ôBàYà
+⁄[ôOOHõ€›Ÿ\í⁄[ô
+Hô]\õÇàYà
+õ€›Ÿ\äH¬àô[X\ŸQõ€ôJõ€›Ÿ\äBàõ€›Ÿ\àHù[àBàõ€›Ÿ\í⁄[ôH⁄[ôàÀ»Hõ€ôH[›Hõ›Y⁄[ô\]Z\YõY\»ô\⁄YH[›H
+[ô\»[›\àÿ[Y\òH[àõ€ôH[ŸJKÇàYà
+⁄[ôOOH	€õ€ôI Hô]\õÇàõ€›Ÿ\àH‹ôX]Qõ€ôJ⁄[ô
+Bàõ€›Ÿ\ãúÿÿ[KúŸ]ÿÿ[\äãåäHÀ»ÿ[Y\òKYõ€ôH⁄^ôKX\ﬁH»ŸYHô\⁄YH[›Bàõ€›Ÿ\ãú‹⁄][€ãúŸ]
+‹Àû
+»éãåã‹Àûà
+»ç
+BàÿŸ[ôKòY
+õ€›Ÿ\äBàBàﬁ[ò—õ€ôJ
+BÇà⁄[ô›ÀòY]ô[ù\›[ô\ä	ŸŸõ€⁄…À
+
+HOà\S€⁄ 
+JBàÀ»H⁄\òX›\à\»^Y\àX⁄ŸY
+öY›\ôH[ô€€›\ú H€Ÿ\»›]⁄]Z\àXõX»õŸö[Nà]\»Z\àX›\ôBàÀ»[à›\à^Y\ú…»⁄]»[ô€àZ\àõŸö[KÇàŸ]⁄\òX›\î€›\òŸJ
+
+HOà¬à€€ú›àH
+]ò]\ãõÿöôX›ù\Ÿ\ë]Kõ›€ëöY›\ôH\»
+
+
+HOà»[Ÿ[à[X[ì[Ÿ[»€⁄Œà€⁄Œ»ZY⁄àù[Xô\àJH[ôYö[ôY
+OÀä
+BàYà
+YäHô]\õà[ôYö[ôYà€€ú›Hãõ€⁄»\»ôX€‹ô›ö[ôÀ[ö€õ›€èãàôX€‹ô›ö[ôÀ[ö€õ›€èàHﬂBàõ‹à
+€€ú›»Ÿà…‹⁄⁄[âÀ	⁄Z\âÀ	›‹	À	ÿõ›€IÀ	‹⁄Ÿ\…◊JHYà
+\[Ÿà⁄◊HOOH	€ù[Xô\â H⁄◊HH⁄◊Bàõ‹à
+€€ú›»Ÿà…‹õÿôIÀ	⁄ÿYù[âÀ	Ÿ€›€â◊JHYà
+⁄◊JH⁄◊HHùYBàYà
+\[Ÿàò€›]\ôHOOH	‹›ö[ô… Hò€›]\ôHHò€›]\ôBàô]\õà»Nàãõ[Ÿ[àãöZY⁄BàJBàŸ][Y[›]
+
+
+HOàõ⁄YXõ\⁄õŸö[J
+K
+HÀ»[HXÿ€›[ù€⁄»€àHúô\⁄]öXŸBà€€ú›\S€⁄»H
+
+HOà¬à€€ú›[YHHŸ]ÿ]ôJ
+Kù[YSŸë^Bà€‹õúŸ]€⁄ »[YKŸX\€€éàŸX\€€ê]
+
+HJBà^T\ŸHH\ŸQõ‹ä[YJBà€‹õúŸ]^[Y⁄
+^T\ŸJBàY⁄Xÿ»HHÀ»ôK\ù[àHX\ŸY^‹›\ôKŸ[ùà\]H€àHô^úò[YBàBà\Q[ùö\õ€õY[ù
+ô[ô\ô\ãÿŸ[ôJBàŸ]⁄‹ô[ô\ô\äô[ô\ô\ã
+
+HOàÿŸ[ôKô[ùö\õ€õY[ù
+BàŸ]€⁄‘ô[ô\ô\äô[ô\ô\ã
+
+HOàÿŸ[ôKô[ùö\õ€õY[ù
+Bà\ôõ‹õX[òŸKõX\ö 	ŸŸùòYôöXÀ]ŸX]\ãX]ò]\â Bà€€ú›‹›H‹ôX]T‹›
+ô[ô\ô\ãÿŸ[ôKÿ[Y\òJBà\ôõ‹õX[òŸKõX\ö 	ŸŸú‹›	 Bà€€ú›õÿôHH‹ôX]TõÿôJ
+
+HOàŸ]ÿ]ôJ
+Kô‹ò\X‹À
+ HOà»Yà
+]S€ä
+_
+◊‘’QS◊’UW◊…âàX]]‘\ôõ‹õX[òŸJ
+JJHô]\õé»Ÿ]‹ò\X‹  N»\Q‹ò\X‹ 
+HJBà€€ú››Y[—€›ô\õõ‹èX‹ôX]T›Y[‘\ôõ‹õX[òŸQ€›ô\õõ‹ä
+Bà€€ú›\Q‹ò\X‹»H
+ôX€€\[HHùYJHOà¬àÀ»]H
+›ÀY[ô€ô\ Hò]‹»\»›»⁄]]ô\àHÿ]ôYŸ][ôÀ]^⁄]€ôH[\Y⁄Çà€€ú›]HH]S€ä
+Bà€€ú›‹ò\X‹»H]H»	€›…»àŸ]ÿ]ôJ
+Kô‹ò\X‹¬àÀ»HYŸH€õ›‹»H‹ò\X‹»]ô[€ŒàH€\‹»[ô[»õ\àH⁄]H€õH€àYY][H[ôY⁄Çàÿ›[Y[ùôÿ›[Y[ù[[Y[ùô]\Ÿ]ôŸûH‹ò\X‹¬à€€ú›àH⁄[ô›Àô]öXŸT^[ò][»Bà€€ú›€ÿ\úŸQ]àHX]⁄YYXJ	 ⁄[ù\éà€ÿ\úŸJI KõX]⁄\¬àÀ»XX⁄Y\à]\›€⁄»[ô€‹›ö\⁄XõHYôô\ô[ùà€ô\Œà^»Kåç^»Kç^»\⁄›‹Œà^»Kç^»ûÇàÀ»
+€ô\»€àY⁄\ŸY»Ÿ]Kåç^ô[›»YY][I‹»Kç^€»Y⁄€⁄ŸY€Ÿù\à[àYY][KäBàÀ»ÿ\€ôHà\ô\à€»ZY\ò[ôŸH›^\»åÃ
+»î»
+Y⁄€ôHÿ\»KçpÂ»8†%›[X]ûH⁄]‹›
+KÇàÀ»⁄\úô\‹»ÿ\»\àY\ãà€ô\»\ŸY»ò]»H⁄]H]^€àHﬁÿ‹ôY[ã⁄X⁄\»⁄]€⁄ŸY€Ÿù¬àÀ»H‹››X⁄…‹»ô\€€][€àÿÿ[\à
+]X[]Kù Hõ›»›\»›€àúõ€H\ŸHÿ\»⁄[ô]ô\àúò[Y\»ù[à€ôÀÇàÀ»Y⁄à€à€€\]\ú»Hÿ‹ôY[â‹»›€à[ú⁄]K\»»
+ŒåMå€‹ùŸà^[ N»Hÿÿ[\à
+]X[]Kù BàÀ»€[Xú»\ôH€õH⁄[Húò[Y\»›^HX\ﬁKà€ô\»›^H]ûà€[€›ôX]»^òH^[»€àH€X[ÿ‹ôY[ãÇà€€ú›ò]]ôM»HX]õX^
+KX]õZ[äãÀX]ú‹\ù
+
+Œ
+àåMå
+H»X]õX^
+K⁄[ô›Àö[õô\ï⁄Y
+à⁄[ô›Àö[õô\íZY⁄
+JJJBàÀ»€€\]\ú»⁄]‹ò\X‹»ùZ[[ù»HõÿŸ\‹€‹àŸY\Y⁄]û€à]]ŒàHù[»[ú⁄]HXYH[H‹ò]€Çà€€ú›“Y⁄H]]‘\ôõ‹õX[òŸJ
+H	âà[ùY‹ò]Y‹J
+H»X]õZ[äãäHàò]]ôM¬à€€ú›ò][»H‹ò\X‹»OOH	⁄Y⁄	»»
+€ÿ\úŸQ]à»X]õZ[äãäHà“Y⁄
+HàX]õZ[äã‹ò\X‹»OOH	€›…»»
+€ÿ\úŸQ]à»KçHàKåçJHà
+€ÿ\úŸQ]à»KçÕHàKçJJBàÀ»õ›[ôH€‹›Ÿàù[\ÿ‹ôY[à\‹Ÿ\»€à[Y⁄Y[ú⁄]H€ô\ÀÇà€€ú›[ÿö[Pÿ\HX]ú‹\ù
+Ãå»X]õX^
+K[õô\ï⁄Y
+à[õô\íZY⁄
+JBà€€ú›ò]‘ò][»H]H»X]õZ[äãJHà€ÿ\úŸQ]à	âà]]‘\ôõ‹õX[òŸJ
+H»X]õZ[äò][ÀX]õX^
+K[ÿö[Pÿ\
+JHàò][¬à€€ú›[ùõ‘ò][»H\úö]ò[ùYŸ]»X]õZ[äò]‘ò][ÀKX]ú‹\ù
+»X]õX^
+K[õô\ï⁄Y
+à[õô\íZY⁄
+JJHàò]‘ò][¬àô[ô\ô\ãúŸ]^[ò][ [ùõ‘ò][ BàÀ»ôX[][YHY⁄ùYŸ]à›»»›ôY][[\Y⁄ÀYY][HY⁄[à\»HL€›»Y⁄ÀÇàÀ»]ô\ûH⁄[ùY⁄\»ZYõ‹à[à]ô\ûH]^[€»\»\»HöYŸŸ\›]ô\à€àZY\ò[ôŸH€ô\ÀÇà€‹õúŸ]]X[]J‹ò\X‹À]JBàÀ»⁄Y›‹»€õH€àY⁄àHöYŸŸ\›⁄[ô€H€‹›€àZY\ò[ôŸH[ôõ⁄YÇà€€ú›⁄Y›‹»HX\úö]ò[ùYŸ]	âà‹ò\X‹»OOH	€›…»	âà[X]⁄YYXJ	 ⁄[ù\éà€ÿ\úŸJI KõX]⁄\¬àô[ô\ô\ãú⁄Y›”X\ô[òXõYH⁄Y›‹¬à€‹õú›[ãòÿ\›⁄Y›»H⁄Y›‹¬à€€ú›⁄^ôHH‹ò\X‹»OOH	⁄Y⁄	»»åàLçàYà
+€‹õú›[ãú⁄Y›ÀõX\⁄^ôKûOOH⁄^ôJH¬à€‹õú›[ãú⁄Y›ÀõX\⁄^ôKúŸ]
+⁄^ôK⁄^ôJBà€‹õú›[ãú⁄Y›ÀõX\Àô\‹‹ŸJ
+Bà€‹õú›[ãú⁄Y›ÀõX\Hù[àBàô[ô\ô\ãúŸ]⁄^ôJ⁄[ô›Àö[õô\ï⁄Y⁄[ô›Àö[õô\íZY⁄ò[ŸJBà‹›ò€€ôöY›\ôJ\úö]ò[ùYŸ]»	€›…»à‹ò\X‹À⁄[ô›Àö[õô\ï⁄Y⁄[ô›Àö[õô\íZY⁄[ùõ‘ò][ BàÀ»⁄Y›‹»€à‹àŸôà⁄[ôŸH]ô\ûHX]\öX[	‹»⁄Y\éà€€\[H[H[õ›À[àHòX⁄Ÿ‹õ›[ô⁄\ôHBàÀ»úõ›‹Ÿ\àÿ[ã[ú›XYŸà€ôHûH€ôH
+HúôY^ôHXX⁄
+H\»XX⁄€€Y\»[ù»öY]ÀÇàYà
+ôX€€\[H	âà\ôõ‹õX[òŸKôŸ][ùöY\–ûSò[YJ	ŸŸúô]ôX[Y	 Kõ[ô›
+Hõ⁄Yô[ô\ô\ãò€€\[P\ﬁ[ò ÿŸ[ôKÿ[Y\òJKòÿ]⁄
+
+
+HOà[ôYö[ôY
+BàBàÀ»Húõ›‹Ÿ\àÿ[àõ‹H—öY]…‹»‘H€€ù^
+€ô\»[ô\àY[[‹ûHô\‹›\ôKHö]ô\àô\Ÿ]
+KàôYKöú»\⁄‹¬àÀ»õ‹à]òX⁄Œ»€òŸH]ô]\õúÀHYôôX›»›X⁄»\»ôXùZ[]H›Ÿ\àô\€€][€à[ôH⁄Y\ú»ôX€€\[YÇàÀ»[ù[[àH€X[õ›Hÿ^\»€À[ôYà]Ÿ\»õ›€€YHòX⁄ÀHŸ^Hô[ÿY»H⁄]H
+Hÿ[YH\»ÿ]ôY
+KÇà]‹Sõ›NàS[[Y[ùù[Hù[‹U[Y\àH‹Qõ‹YHò[ŸBàÿ[ùò\ÀòY]ô[ù\›[ô\ä	›ŸXô€€€ù^‹›	À
+JHOà¬àKúô]ô[ùYò][
+
+Bà‹Qõ‹YHùYBà⁄[ô›Àò€X\ï[Y[›]
+‹U[Y\äBà‹U[Y\àH⁄[ô›ÀúŸ][Y[›]
+
+
+HOà¬à‹Sõ›OÀúô[[›ôJ
+Bà‹Sõ›HHÿ›[Y[ùò‹ôX]Q[[Y[ù
+	Ÿ]â N»‹Sõ›Kò€\‹”ò[YHH	Ÿ‹K[õ›IŒ»‹Sõ›KúŸ]]öXù]J	‹õ€IÀ	‹›]\… Bà€€ú›Hÿ›[Y[ùò‹ôX]Q[[Y[ù
+	‹	 N»ù^€€ù[ùH	÷[›\à€ôH]\ŸYH—öY]»»úôYHY[[‹ûKàúö[ô⁄[ô»]òX⁄¯†)â¬à€€ú›»Hÿ›[Y[ùò‹ôX]Q[[Y[ù
+	ÿù]€â N»Àù\HH	ÿù]€âŒ»Àò€\‹”ò[YHH	Ÿ€\‹ÀXùàö[X\ûIŒ»Àù^€€ù[ùH	‘ô[ÿYH⁄]IŒ»ÀöY[àHùYBàÀõ€ò€X⁄»H
+
+HOàÿÿ][€ãúô[ÿY
+
+Bà‹Sõ›Kò\[ô
+ N»ÿ›[Y[ùòõŸKò\[ô
+‹Sõ›JBà‹U[Y\àH⁄[ô›ÀúŸ][Y[›]
+
+
+HOà»ÀöY[àHò[ŸHKL
+BàKLå
+BàJBàÀ»]ô\û][ô»H‘H€»]Hÿ[YHÿ[õõ›Ÿ]òX⁄»ûH]Ÿ[éàHôYõX›YY⁄
+[ùö\õ€õY[ùX\ò]€ÇàÀ»€àH‘JKH›[â‹»⁄Y›»X\HYôôX›»›X⁄À[ô]ô\ûH\ÿYYX›\ôH
+òXÿY\À‹õ›[ô⁄Y€ú KÇàÀ»òXÿY\»\ôH\ùY][€»⁄]›]H[ùö\õ€õY[ùX\‹àZ\àX›\ô\»^HôXY\»õX⁄»õÿ⁄‹ÀÇàÀ»X›\ô\»\ôHŸ[ùYÿZ[àúõ€HH€‹Y\»Hÿ[YHŸY\»
+ÿ[ùò\Ÿ\»[ô[XYŸ\ N»õ›[ô»\»›€õÿYYYÿZ[ãÇàÀ»⁄[HHY[ùH€»H⁄]H›[õ›[ô»ôYò]‹Œ»Yù\àHôYúô\⁄ò]»Hô]»úô\⁄úò[Y\»
+Ÿ]€òŸHH€‹^\› KÇà]ôYò]‘€€€àH
+
+HOà» àŸ]⁄]Hô[ô\à€‹
+ã»Bà€€ú›ôYúô\⁄‹HH
+⁄Nà›ö[ô HOà¬àûH»\Q[ùö\õ€õY[ù
+ô[ô\ô\ãÿŸ[ôKùYJHHÿ]⁄
+JH»€€ú€€Kùÿ\õä	÷Ÿ‹ö[ôH[ùâÀ⁄KJHBàûH¬à€€ú›ŸY[àHô]»Ÿ]ëQKï^\ôOä
+Bà€€ú››X⁄H
+à[ö€õ›€äHOà¬à€€ú›H\»ëQKï^\ôHù[[ôYö[ôYàYà
+^J\»ëQKï^\ôJKö\’^\ôHŸY[ãö\ 
+H
+\»ëQKï^\ôH	à»\‘ô[ô\ï\ôŸ]^\ôOŒàõ€€X[àJKö\‘ô[ô\ï\ôŸ]^\ôJHô]\õÇàŸY[ãòY
+
+Bà€€ú›[Y»Hö[XYŸH\»»⁄YŒàù[Xô\é»]OŒà[ö€õ›€àHù[[ôYö[ôYàYà
+[Y»	âà
+[YÀù⁄Y[YÀô]JH	âàJ\»ëQKê›XôU^\ôJKö\–›XôU^\ôJHõôYY’\]HHùYBàBàYà
+ÿŸ[ôKòòX⁄Ÿ‹õ›[ô[ú›[òŸ[ŸàëQKï^\ôJH›X⁄
+ÿŸ[ôKòòX⁄Ÿ‹õ›[ô
+BàÿŸ[ôKùò]ô\úŸJ
+ HOà¬à€€ú›HH
+»\»ëQKìY\⁄
+KõX]\öX[\»ëQKìX]\öX[ëQKìX]\öX[◊H[ôYö[ôYàYà
+[JHô]\õÇàõ‹à
+€€ú›X]Ÿà\úò^Kö\–\úò^JJH»Hà€WJH¬àõ‹à
+€€ú›»ŸàÿöôX›öŸ^\ X]
+JH»€€ú›àH
+X]\»[ö€õ›€à\»ôX€‹ô›ö[ôÀ[ö€õ›€èäV⁄◊N»Yà
+à	âà
+à\»ëQKï^\ôJKö\’^\ôJH›X⁄
+äHBàÀ»⁄Y\ã[X]\öX[[öYõ‹õ\À[ôH€ô\»YY[à€êôYõ‹ôP€€\[H
+H‹õ›[ô	‹»›€ôK\‹[[ô‹ò\‹ KàÀ»⁄X⁄€õHH€€\[YõŸ‹ò[I‹»[öYõ‹õH\›€õ›‹»Xõ›]Çàõ‹à
+€€ú›HŸà X]\»ëQKî⁄Y\ìX]\öX[
+Kù[öYõ‹õ\À
+ô[ô\ô\ãúõ‹\ùY\ÀôŸ]
+X]
+H\»»[öYõ‹õ\œŒàôX€‹ô›ö[ôÀ»ò[YOŒà[ö€õ›€àOàJKù[öYõ‹õ\◊JH¬àYà
+JHõ‹à
+€€ú›»ŸàÿöôX›öŸ^\ JJH›X⁄
+V⁄◊OÀùò[YJBàBàBàJBàHÿ]⁄
+JH»€€ú€€Kùÿ\õä	÷Ÿ‹ö[ôH^\ô\…À⁄KJHBàûH»€‹õú›[ãú⁄Y›ÀõX\Àô\‹‹ŸJ
+N»€‹õú›[ãú⁄Y›ÀõX\Hù[»ô[ô\ô\ãú⁄Y›”X\õôYY’\]HHùYHHÿ]⁄» àõ»⁄Y›‹»
+ã»BàûH»‹›úôX€›ô\ä
+HHÿ]⁄
+JH»€€ú€€Kùÿ\õä	÷Ÿ‹ö[ôH‹›	À⁄KJHBàBàÀ»õ[öÀ]öY]»ÿ]⁄à€€YH€ô\»€€YHòX⁄»úõ€H[õ›\à\⁄]H—öY]»Hõ]⁄]H
+‹àõX⁄ H⁄Y][ôõ¬àÀ»‹›X€€ù^ô\‹ù€»HôX€›ô\ûHXõ›ôHô]ô\àò[ãàYù\àHô]\õãHô]»ò]€àúò[Y\»\ôHÿ[\Y
+Mà^[¬àÀ»ôXY›òZY⁄Yù\àò]⁄[ôÀ€õH[äNàYà]ô\ûH€ôH\»Hÿ[YH€€›\àHYôôX›»›X⁄»[ôHX›\ô\¬àÀ»\ôHôXùZ[»YàHöY]»\»›[õ[ö»H[€Y[ù]\ãHŸ^HŸôô\ú»»ô[ÿYH⁄]H
+Hÿ[YH\»ÿ]ôY
+KÇà]õ[ö–]H[ôö[ö]Kõ[ö‘›YŸHHà€€ú›Hô]»Z[ù\úò^J
+Bà€€ú›ÿ]⁄õ[ö»H
+
+HOà»õ[ö‘›YŸHH»õ[ö–]H\ôõ‹õX[òŸKõõ› 
+H
+»LBà€€ú›öY]–õ[ö»H
+
+Nàõ€€X[àOà¬à€€ú›€Hô[ô\ô\ãôŸ]€€ù^
+
+BàYà
+€ö\–€€ù^‹›
+
+JHô]\õàò[ŸBà€€ú›»H€ôò]⁄[ô–ùYôô\ï⁄YH€ôò]⁄[ô–ùYôô\íZY⁄àYà
+»
+Hô]\õàò[ŸBà]»HÕçKHHàõ‹à
+]HHN»HH»J  Hõ‹à
+]àHN»àH»ä  H¬à€úôXY^[ X]ôõ€‹ä
+»
+àJH»JKX]ôõ€‹ä
+
+àäH»JKKK€îë–êK€ïSî“Q”ëQ–ñUK
+Bà€€ú›àHÃHH
+»ÃWHH
+»ÃóHBà»HX]õZ[äÀäN»HHX]õX^
+KäBàBàô]\õàHH»ÇàBà äàÿ[YöY⁄Yù\àH⁄]H\»ò]€éà⁄X⁄‹»Húò[YH€õH⁄[HH⁄X⁄»\»YKà
+ã¬à€€ú›⁄X⁄–õ[ö»H
+
+HOà¬àYà
+\ôõ‹õX[òŸKõõ› 
+Hõ[ö–]
+Hô]\õÇàõ[ö–]H[ôö[ö]Bà]õ[ö»Hò[ŸBàûH»õ[ö»HöY]–õ[ö 
+HHÿ]⁄»ô]\õàBàYà
+Xõ[ö H»õ[ö‘›YŸHH»ô]\õàBàYà
+õ[ö‘›YŸHOOH
+H¬à€€ú€€Kùÿ\õä	÷Ÿ‹ö[ôHõ[ö»öY]»Yù\àô]\õéàôXùZ[[ô… Bàõ[ö‘›YŸHHBàôYúô\⁄‹J	ÿõ[ö… N»ûH»\Q‹ò\X‹ 
+HHÿ]⁄
+JH»€€ú€€Kùÿ\õä	÷Ÿ‹ö[ôHõ[ö…ÀJHBàôYò]‘€€€ä
+N»õ[ö–]H\ôõ‹õX[òŸKõõ› 
+H
+»Måàô]\õÇàBàõ[ö‘›YŸHHÇà‹Sõ›OÀúô[[›ôJ
+Bà‹Sõ›HHÿ›[Y[ùò‹ôX]Q[[Y[ù
+	Ÿ]â N»‹Sõ›Kò€\‹”ò[YHH	Ÿ‹K[õ›IŒ»‹Sõ›KúŸ]]öXù]J	‹õ€IÀ	‹›]\… Bà€€ú›Hÿ›[Y[ùò‹ôX]Q[[Y[ù
+	‹	 N»ù^€€ù[ùH	’H—öY]»Yõ›€€YHòX⁄»Yù\à›⁄]⁄[ô»\Àà[›\àÿ[YH\»ÿ]ôYâ¬à€€ú›»Hÿ›[Y[ùò‹ôX]Q[[Y[ù
+	ÿù]€â N»Àù\HH	ÿù]€âŒ»Àò€\‹”ò[YHH	Ÿ€\‹ÀXùàö[X\ûIŒ»Àù^€€ù[ùH	‘ô[ÿYH⁄]I¬àÀõ€ò€X⁄»H
+
+HOàÿÿ][€ãúô[ÿY
+
+Bà€€ú›Hÿ›[Y[ùò‹ôX]Q[[Y[ù
+	ÿù]€â N»ù\HH	ÿù]€âŒ»ò€\‹”ò[YHH	Ÿ€\‹ÀXùâŒ»ù^€€ù[ùH	“ŸY\^Z[ô…¬àõ€ò€X⁄»H
+
+HOà»‹Sõ›OÀúô[[›ôJ
+N»‹Sõ›HHù[Bà‹Sõ›Kò\[ô
+À
+N»ÿ›[Y[ùòõŸKò\[ô
+‹Sõ›JBàBàÿ[ùò\ÀòY]ô[ù\›[ô\ä	›ŸXô€€€ù^ô\›‹ôY	À
+
+HOà¬à⁄[ô›Àò€X\ï[Y[›]
+‹U[Y\äN»‹Sõ›OÀúô[[›ôJ
+N»‹Sõ›HHù[àÿ]⁄õ[ö 
+BàÀ»HôYõX›YY⁄]ô\ûH›\ôòXŸHŸ]»
+[à[ùö\õ€õY[ùX\ò]€à€àH‘JHŸ[ù⁄]H€€ù^à⁄]›]àÀ»]H⁄€H⁄]H\õú»\ö»[ô\àHúöY⁄⁄ﬁKàò]»]YÿZ[ã[àHYôôX›»›X⁄»[ôH⁄Y\úÀÇàôYúô\⁄‹J	‹ô\›‹ôI BàûH»\Q‹ò\X‹ 
+HHÿ]⁄
+JH»€€ú€€Kùÿ\õä	÷Ÿ‹ö[ôHô\›‹ôIÀJHBàôYò]‘€€€ä
+BàJBà€€ú›\PõŸHH
+
+HOà¬à€€ú›ÿ]ôHHŸ]ÿ]ôJ
+BàÿŸ[ôKúô[[›ôJ]ò]\ãõÿöôX›
+Bà]ò]\àH‹ôX]P]ò]\äÿ]ôKòõŸKÿ]ôKù[ùÿ]ôKõ^\ûJBà]ò]\ãõÿöôX›ú‹⁄][€ãúŸ]
+‹Àû‹ÀûäBà]ò]\ãúŸ]X\⁄ ÿ]ôKõX\⁄ BàYà
+ŸX\ú‘]Jÿ]ôKòõŸJJHY‘^Y\ä]ò]\ãõÿöôX›ÿ]ôKõò[YKÿ]ôKù\Ÿ\õò[YJBàÿŸ[ôKòY
+]ò]\ãõÿöôX›
+Bàﬁ[ò—õ€ôJ
+BàBÇà\S€⁄ 
+Bà\Q‹ò\X‹ 
+Bà\TôYú 
+BÇà‹ôY]ÿ\›H
+JHOà»ZKùÿ\›
+JHBà ⁄[ô›»\»[ö€õ›€à\»»Ÿ‹œŒà
+
+HOà»àù[Xô\é»éàù[Xô\àHJKôŸ‹»H
+
+HOà
+»à‹Àûéà‹ÀûàJBà⁄[ô›ÀòY]ô[ù\›[ô\ä	ŸŸ][\‹ù	À
+JHOà¬à€€ú›H
+H\»›\›€Q]ô[ù»àù[Xô\é»éàù[Xô\é»⁄œŒà›ö[ô»OäKô]Z[àYà
+Y[ù\ö[‹úÀö[ú⁄YJH»ZKùÿ\›
+Àù⁄»»	‘›\›]⁄YHö\ú›â»à	‘›\›]⁄YH»õ⁄[à[›\à\ùKâ N»ô]\õàBà‹ÀûHû
+»Kåé»‹ÀûàHûà
+»Kåé»]ò]\ãõÿöôX›ú‹⁄][€ãúŸ]
+‹Àû‹ÀûäN»Ÿ]– ò[ŸJN»ZKùÿ\›
+ù⁄»»[›H\ôHô^»	Ÿù⁄ﬂKòà	“õ⁄[ôY[›\à\ùKâ BàJBà⁄[ô›ÀòY]ô[ù\›[ô\ä	ŸŸYö[ô	À
+JHOà¬à€€ú›H
+H\»›\›€Q]ô[ù»Nà›ö[ôŒ»àù[Xô\é»éàù[Xô\àOäKô]Z[à€€ú›HûH‹ÀûàHûàH‹ÀûãHHX]úõ›[ô
+X]ö\›
+äJBà€€ú›\ú»H…ŸX\›	À	‹€›]YX\›	À	‹€›]	À	‹€›]]Ÿ\›	À	›Ÿ\›	À	€õ‹ù]Ÿ\›	À	€õ‹ù	À	€õ‹ùYX\›	◊Bà€€ú›\àH\ú÷ 
+X]úõ›[ô
+X]ò][åäã
+H»
+X]îH»
+JH	H
+H
+»
+H	HBàŸ]– ò[ŸJN»ZKùÿ\›
+H»»	Ÿù_H\»öY⁄\ôKòà	Ÿù_H\»	€_HH	Ÿ\üH
+€€›€àHZ[ö[X\
+Kò
+BàJBà äà^òHX\[úŒà‹‹›YXô[⁄[ôH
+⁄[ô€€›\ú»H[äKà
+ã¬à€€ú›PT—VêNà\úò^O‹›ö[ôÀ›ö[ôÀ›ö[ô◊OàH¬à…⁄‹‹][	À	“‹‹][	À	⁄X[	◊K…›ô[ùYKZ›[	À	’H‹ö[ô‹ò[ô›[	À	‹›^I◊Kà…ÿ‹ùZ\ŸIÀ	“\òõ›\ã‹ùZ\Ÿ\»	à\ùHXX⁄	À	›ò]ô[	◊K…‹ôX[IÀ	—‹ö[ôôX[IÀ	⁄€YI◊K…›ö[\…À	’ö[Hõ›…À	⁄€YI◊Kà…ÿ‹õ›€ã[Yù	À	–‹õ›€à[ù›\ŸIÀ	⁄€YI◊K…‹òXŸIÀ	‘òXŸ]ÿ^IÀ	Ÿù[â◊K…ÿÿ\⁄[õ…À	–ÿ\⁄[õ»
+€‹ŸY
+IÀ	Ÿù[â◊Kà…Ÿ‹òYX][€âÀ	—‹òYX][€à<'„§…À	€X\õâ◊K…‹€ÿ⁄Y]IÀ	—]\]Y]H›\ŸIÀ	€X\õâ◊K…€X\öŸ]	À	”X\öŸ][	À	‹⁄‹	◊Kà…€Y]õÀXôXX⁄	À	”Y]õ»0≠»ôXX⁄	À	›ò]ô[	◊K…€Y]õÀ[X\ö[òIÀ	”Y]õ»0≠»X\ö[òIÀ	›ò]ô[	◊K…€Y]õÀ\⁄ﬁ]›Ÿ\âÀ	”Y]õ»0≠»⁄ﬁH›Ÿ\âÀ	›ò]ô[	◊K…€Y]õÀ\òXŸ]ÿ^IÀ	”Y]õ»0≠»òXŸ]ÿ^IÀ	›ò]ô[	◊KàBà€€ú›‹ùòZ]⁄›H
+
+
+HOà¬à€€ú›⁄›H‹ôX]T‹ùòZ]
+ô[ô\ô\àK
+
+HOà]ò]\ãõÿöôX›
+Bà]öYŒàô]\õï\O\[Ÿà‹ôX]T‹ùòZ]àù[Hù[àÀ»‹ùòZ]»⁄›»H^Y\à›[ô[ôŒà⁄[HŸX]Y
+‹àöY[ô KH⁄›\»ZŸ[àúõ€HHZ[à[ö[X][€ÇàÀ»‹ŸK[ôHŸX]‹ŸH€€Y\»òX⁄»€àHô^úò[YKàX\»H⁄\ú\à⁄›õ‹à›»ÿ\ôÀÇàô]\õà
+X]œŒàù[Xô\ã[ùœŒàSÿ[ùò\—[[Y[ùOŒàõ€€X[äHOà¬à€€ú›\ú€€àH]ò]\ãõÿöôX›ù\Ÿ\ë]Kú\ú€€à\»ëQKìÿöôX›—[ôYö[ôYà€€ú›‹ŸYHH\ŸX][ôÀú⁄][ôÀHH\ú€€èÀú‹⁄][€ãûHœ»ûH\ú€€èÀúõ›][€ãûœ»àYà
+‹ŸY
+H»]ò]\ãõÿöôX›ù\Ÿ\ë]KòXÿ»Håé»]ò]\ãú›\
+ò[ŸK
+N»Yà
+\ú€€äH»\ú€€ãú‹⁄][€ãûHH»\ú€€ãúõ›][€ãûHHBàûH»ô]\õàH»
+öY»œœH‹ôX]T‹ùòZ]
+ô[ô\ô\àK
+
+HOà]ò]\ãõÿöôX›»ŒàÃåàLåJJJX]À[ù Hà⁄›
+X]À[ù HHö[ò[H»Yà
+‹ŸY	âà\ú€€äH»\ú€€ãú‹⁄][€ãûHHN»\ú€€ãúõ›][€ãûHûHBàBàJJ
+BàÀ»ù[XõŸHÿ\ôÿ[Y\òK[ô\[ô[ùŸàHõ‹õX[⁄]Kÿõ€›‘õŸö[H‹ùòZ]]ÀÇà]ôXÿ\‹ùòZ]⁄›àô]\õï\O\[Ÿà‹ôX]T‹ùòZ]à[ôYö[ôYà\Qö]ôP[J
+Bàù[ò›[€àò]ô[ò\ä\ôXNà	‹\ö…»	ÿZ\ú‹ù	»	€X[	À]Œà€ù[Xô\ãù[Xô\óK]OŒà›ö[ô H¬àYà
+€YPù\ﬁHY]õœÀúöY[ô»öYOÀôö]ö[ô H»ZKùÿ\›
+	—ö[ö\⁄[›\àöYH‹àö\ö\ú›â N»ô]\õàBàÀ»\ö»[ôZ\ú‹ùX\ö\»\ôH⁄‹ù›]»õ‹àHòZ[ãõ›úôYH\‹Ÿ\Œà]€‹›»Hÿ[YH	àY]õ»ò\ôH
+úôYHYà[›H\ôBàÀ»[ôXYH\ôJKàöY\»[ú⁄YH›[⁄\ôŸHZ\àò\ôH‹àôYYH^H\‹ÀÇàYà
+\ôXHOOH	€X[	»	âà€Y\œÀö[ú⁄YHOOH\ôXJH¬à€€ú›ZYH‹[ô[ëÿ[YJã	—‹ö[ôY]õ»ò\ôIÀX\à›òZY⁄»	›]Hœ»\ôX_X
+BàYà
+\ZYõ⁄ H»ZKùÿ\›
+ZYõY\‹ÿYŸJN»ô]\õàBàBàZKò€‹ŸJ
+BàŸ]–‘ôYèÀäò[ŸJBàYà
+[ù\ö[‹úÀö[ú⁄YJHX]ôTõ€€J
+Bàõ⁄Y[ù\í€YJ\ôXKùYK]
+BàBà€€ú›ZHH[›[ùZJ⁄Y]ÿ\›¬àò[öŒà]\›
+	»‹[\ò[ö… KàXŸNà]\›
+	»‹[\XŸI KàYŸ\éà]\›
+	»‹[[YŸ\â KàŸX\€€éà]\›
+	»‹[\ŸX\€€â Kàõÿ›\Œà]\›
+	»‹[Yõÿ›\… KàK¬àÀ»Hò[ö»Y\à]ô\»€àHõŸö[Hõ›À[ôï[ô‹»»ù^Hà[àH⁄‹
+õ›\ŸY»‹õ›ŸHò[[òŸJKÇàò[ö‹Œà
+[ù HOàò[ö”Y\ä[ù Kà€î›[Nà
+
+HOà¬à€€ú›ÿ]ôHHŸ]ÿ]ôJ
+Bà]ò]\ãúŸ]›[Jÿ]ôKù[ùÿ]ôKõ^\ûJBà]ò]\ãúŸ]X\⁄ ÿ]ôKõX\⁄ Bàﬁ[ò—õ€ôJ
+BàYà
+ŸX\ú‘]Jÿ]ôKòõŸJJHY‘^Y\ä]ò]\ãõÿöôX›ÿ]ôKõò[YKÿ]ôKù\Ÿ\õò[YJBàKà€êõŸNà\PõŸKà€ì€⁄Œà\S€⁄Àà€ë‹ò\X‹Œà\Q‹ò\X‹Àà⁄[‹⁄‘›€€Œà
+
+HOàúôYT›€€ 
+Kõ[ô›à⁄[‹⁄‘⁄]à
+
+HOà»€€ú›»HúôYT›€€ 
+VÃN»Yà
+ H⁄]€ä HKà⁄[‹⁄‘Ÿ\ùôYà
+Xô[à›ö[ô HOàŸ\ùôP›\
+Xô[
+Kà€îôYúŒà\TôYúÀà€îò[öŒà
+Xô[
+HOà€‹õúŸ]ò[ö Xô[
+Kàò]ô[à
+]K[ù\äHOàò]ô[€⁄ ]K[ù\äKàÿ]X\à
+
+HOà»ûH¬àYà
+\ÿ][]U\õ
+
+JH»ûH»òZŸJ
+HHÿ]⁄» àôX›‹à\›€õH
+ã»HBà€€ú›[úŒà\úò^O»]Nà›ö[ôŒ»àù[Xô\é»éàù[Xô\é»YŒà›ö[ôŒ»⁄[ôŒà›ö[ô»OàH’RQKôõ]X\
+
+ HOà¬à€€ú›Hö[ô‹›
+Àù]JBàô]\õà	âàX]òXú û
+HPT”SRU	âàX]òXú ûäHPT”SRU»ﬁ»]NàÀù]KàûéàûàWHà◊BàJBà€€ú›€YHH€‹õö›‹›Àôö[ô
+
+
+HOàö›\ŸHOOH	ﬁ[›\ú… BàYà
+€YJH[úÀú\⁄
+»]Nà	“€YIÀà€YKûéà€YKûãYà€YKöY⁄[ôà	⁄€YI»JBàÀ»XŸ\»YY⁄[òŸHH›ZYHÿ\»‹ö][éà\€ôH»\úö]ôHô\⁄YH]ÇàÀ»‹ŸH›]⁄YHHÿ][]HöY]»\ôHõ›[úÀù]^H›[Ÿ]Hõ›»[àH\›ŸàXŸ\ÀÇà€€ú›[‹ôNà\úò^O»]Nà›ö[ôŒ»àù[Xô\é»éàù[Xô\é»Yà›ö[ô»OàH◊Bàõ‹à
+€€ú›⁄Y]K⁄[ôHŸàPT—VêJH¬à€€ú›H›ôY]‹›Àôö[ô
+
+
+HOàöYOOHY
+Hœ»€‹õö›‹›Àôö[ô
+
+
+HOàöYOOHY
+BàYà
+	âàX]òXú û
+HPT”SRU	âàX]òXú ûäHPT”SRU
+H[úÀú\⁄
+»]KàûéàûãY⁄[ôJBà[ŸHYà
+
+H[‹ôKú\⁄
+»]KàûéàûãYJBàBàô]\õà»\õàÿ][]U\õ
+
+K[Z]àPT”SRU[úÀ[‹ôKYNà[ô€‹ú 
+H»[ôYö[ôYà»à‹Àûéà‹ÀûàHBàHÿ]⁄»ô]\õà»\õà	…À[Z]àPT”SRU[úŒà◊HHHKà‹ùòZ]à
+X]œŒàù[Xô\ã[ùœŒàSÿ[ùò\—[[Y[ùOŒàõ€€X[äHOà‹ùòZ]⁄›
+X]À[ùÀJKàôXÿ\‹ùòZ]à
+
+HOà
+ôXÿ\‹ùòZ]⁄›œœH‹ôX]T‹ùòZ]
+ô[ô\ô\àK
+
+HOà]ò]\ãõÿöôX›»ŒàÃåàLåù[õŸNàùYHJJJ
+Kà€‘‹›à
+Y
+HOà¬à€€ú›H›ôY]‹›Àôö[ô
+
+
+HOàöYOOHY
+Hœ»€‹õö›‹›Àôö[ô
+
+
+HOàöYOOHY
+BàYà
+Z
+H»ZKùÿ\›
+	’]XŸH\»›[‹[ö[ôÀàûHYÿZ[à[àH[€Y[ùâ N»ô]\õàBàYà
+ö›\ŸHOOH	ﬁ[›\ú… H»€“€YJ
+N»ô]\õàBàÀ»Hõ›]\]YI‹»^X⁄]\òõ›\à⁄‹ù›]\»úôYH[ô€õH[›ô\»H^Y\à€àõ€›ÇàÀ»HX\ŸY\»]»\›X[öYK›ÿ[⁄[ô»⁄⁄XŸ\Œ»ô]ô\àù^HHò\ôH‹àõÿ\ôHõÿ]\ôKÇàYà
+öYOOH	ÿ‹ùZ\ŸI»	âàZ€YPù\ﬁH	âà\öYPù\ﬁH	âà\öYOÀôö]ö[ô»	âà[Y]õœÀúöY[ô H¬àYà
+€Y\œÀö[ú⁄YJHX]ôR€YJ
+Bà]ZX⁄’ò]ô[
+
+Bàô]\õÇàBàò]ô[ 
+BàKà€—ò\éàò]ô[ò\ãàJBà\ôõ‹õX[òŸKõX\ö 	ŸŸúôK[Y[ù‹â Bà]ù[î›\ôYéà
+
+€Œà›ö[ô HOàõ⁄Y
+Hù[Hù[à]Ÿ]–‘ôYéà
+
+‹[éàõ€€X[äHOàõ⁄Y
+Hù[Hù[à€€ú›Y[ù‹àH‹ôX]SY[ù‹êÿ\ô
+¬àÿ\›à
+JHOàZKùÿ\›
+JKà€îò[öŒà
+
+HOà€‹õúŸ]ò[ö ò[ö—õ‹äŸ]ÿ]ôJ
+Kû
+KõXô[
+Kàù[\‹€€éà
+€›\úŸJHOàZKõ‹[ä	€X\õâÀ»€›\úŸHJKàÀ»Yù\àH\‹€€ã	’⁄]ô^…»õ€›‹»H€‹ôH€‹
+[›\à’ã[àHŸ\ùYöXÿ]JHôYõ‹ôHõÿúÀÇàô^à
+
+HOà»€€ú››Hô^›\
+
+N»ù[î›\ôYèÀä›ô€ HKàÀ»ÿ[Y\òH›ô\àH^Y\â‹»⁄›[\ãH]H»€ôH⁄YK€»òZòI‹»òXŸH\»[àúò[YHô\⁄YH[›H
+›òZY⁄àÀ»ôZ[ô[›\à›€àXYY\äK]H€€Yõ‹ùXõH\›[òŸH[ôZY⁄
+H€‹ŸKY⁄ÿ[Y\òH€⁄ŸY›€à€ÇàÀ»H‹Ÿà[›\àXY
+KÇàòXŸNà
+
+HOà¬à€€ú›ûH‹ÀûHYKú‹⁄][€ãûûàH‹ÀûàHYKú‹⁄][€ãûãôHX]ö\›
+ûûäBàYà
+ôàLäHô]\õÇàÀ»›[ô[ô»€à‹Ÿà\à
+›€ô\â‹»öY[À»X Nà›\òX⁄»»[⁄[ô»\›[òŸH€»H€»ô]ô\à›ô\õ\ÇàYà
+ôKçJH»€€ú›^HôàåH»û»ôàåÕK^àHôàåH»ûà»ôàéM»€⁄‹’[\‹ù
+YKú‹⁄][€ãû
+»^
+àKçÀYKú‹⁄][€ãûà
+»^à
+àKç HBàÿ[VX]»HX]ò][åä‹ÀûHYKú‹⁄][€ãû‹ÀûàHYKú‹⁄][€ãûäH
+»çMBàÿ[Q\›€ÿ[HëQKìX]][Àò€[\
+ÿ[Q\›€ÿ[ÀçãäN»ÿ[T]⁄HåçÇàKà–ÿ[\\Œà
+
+HOàò]ô[€⁄ 	–ÿ[\\…Àò[ŸJKà⁄›‘õ€Ÿéà
+€›\úŸKö\ú›
+HOà»Ÿ]–‘ôYèÀäò[ŸJN»ZKõ‹[ä	‹õŸö[I N»õ⁄Y[\‹ù
+	ÀãÿŸ\ùÀù… Kù[ä
+JHOàKõ‹[êŸ\ùYöXÿ]J€›\úŸK»ö\ú›JJHKàòXŸLŸà
+
+
+HOà»€€ú›⁄›H‹ôX]T‹ùòZ]
+ô[ô\ô\àK
+
+HOàYK»ŒàçMãàçMãXYàùYKXYNàKçHJN»ô]\õà
+
+HOà⁄›
+
+HJJ
+KàJBàÀ»òZòI‹»Ÿ[€€YH›\éà€òŸH\à]öXŸKYù\àHö\ú›\ù[à[ùõ»ÿ\ô€‹Ÿ\Œ»Ÿ][ô‹»ÿ[àô\^H]ÇàÀ»]ÿZ]À›Ÿ]ô\à€ô»⁄Y€ã]\ZŸ\À[ù[H^Y\à\»X›X[H›[ô[ô»[àH⁄]Nà]Hÿ‹ôY[à€€ôKàÀ»õ»⁄Y€ãZ[àX[ŸÀÿ\ô‹à[ô[‹[ãõ›[ú⁄YHHõ€€Kà[à]›\ù»Yù\à€»ÿ[HŸX€€ôÀÇà]›\ïÿZ][ô»Hò[ŸBàÀ»H›\àH^Y\à\⁄‹»õ‹à
+úõ€HHY[ùJH[€»ZŸ\»›ô\à€ôH]\»[ôXYHÿZ][ô»»›\ùÇà]›\ê\⁄ŸYHò[ŸBà€€ú››\ù›\àH
+õ‹òŸHHò[ŸJHOà¬àYà
+õ‹òŸJH›\ê\⁄ŸYHùYBàYà
+
+Yõ‹òŸH	âà›\îŸY[ä
+JHY[ù‹ãö\”‹[ä
+H›\ïÿZ][ô Hô]\õÇà›\ïÿZ][ô»HùYBà]ÿ[HHà€€ú›ù\ﬁHH
+
+HOàÿ›[Y[ùôÿ›[Y[ù[[Y[ùò€\‹”\›ò€€ùZ[ú 	›]K[€â HJÿ›[Y[ùôŸ][[Y[ùûRY
+	€Y[ùI OÀöY[àœ»ùYJBàZKö\”‹[ä
+Hÿ›[Y[ùòõŸKò€\‹”\›ò€€ùZ[ú 	‹⁄Y][‹[â HHYÿ›[Y[ùôŸ][[Y[ùûRY
+	€Ÿ⁄[ãY… BàHYÿ›[Y[ùú]Y\ûTŸ[X›‹ä	ÀôŸ\⁄ÀÿŸ\ùYÀõŸ⁄[ãY… HHZ[ù\ö[‹úÀö[ú⁄YHHZ€Y\œÀö[ú⁄YHY[ù‹ãö\”‹[ä
+Bà€€ú›ûSõ›»H
+
+HOà¬àYà
+Yõ‹òŸH	âà]›\ê\⁄ŸY	âà
+›\îŸY[ä
+HY[ù‹ãô\€Z\‹ŸY
+
+JJH»›\ïÿZ][ô»Hò[ŸN»ô]\õàBàÿ[HHù\ﬁJ
+H»àÿ[H
+»BàYà
+ÿ[HäH»⁄[ô›ÀúŸ][Y[›]
+ûSõ›ÀL
+N»ô]\õàBà›\ïÿZ][ô»Hò[ŸBà€€ú›\⁄ŸYH›\ê\⁄ŸYà›\ê\⁄ŸYHò[ŸBàÀ»òZòH\»[ôXYHŸ[€€YYH^Y\à⁄»€‹ŸYH[ùõ»ÿ\ô€»Hÿ[À]õ›Y⁄›\ù»]›»»[›ôBàÀ»
+]\ŸY»[ùõŸXŸH\àHŸX€€ô[YK[àHõ⁄XŸH⁄]õ»ôX€‹ô[ô KàH›\à\⁄ŸYõ‹à›\ù»]H‹Çà€€ú›Ÿ[€€YYH
+
+
+HOà»ûH»ô]\õàÿÿ[›‹òYŸKôŸ]][J	ŸŸö[ùõ‘ŸY[â HOOH	ÃI»Ÿ]ÿ]ôJ
+KúŸY[í[ùõ»Hÿ]⁄»ô]\õàò[ŸHHJJ
+BàY[ù‹ãù›\äYõ‹òŸH	âàX\⁄ŸY	âàŸ[€€YY»Hà
+BàBàûSõ› 
+BàBà⁄[ô›ÀòY]ô[ù\›[ô\ä	ŸŸù›\âÀ
+
+HOà»›ZYOÀú›‹
+
+N»›\ù›\äùYJHJBà⁄[ô›ÀòY]ô[ù\›[ô\ä	ŸŸõ[›\Ÿ[€⁄…À
+JHOàZKùÿ\›
+
+H\»›\›€Q]ô[ùõ€€X[èäKô]Z[»	”[›\ŸH€⁄»€ãà[›ôHH[›\ŸH»\õãàô\‹»»‹à\ÿ»»›‹â»à	”[›\ŸH€⁄»Ÿôãâ JBàÀ»‹ö[ô\ö»›»õ€›àõ›\à⁄›»ŸàH^Y\àúõ€HYôô\ô[ù[ô€\ÀXYH[ù»H›ö\
+›–õ€›ù KÇà⁄[ô›ÀòY]ô[ù\›[ô\ä	ŸŸú›ÿõ€›	À
+
+HOà¬à€€ú›⁄›»HÃçKLçKåóKõX\
+
+X] HOà‹ùòZ]⁄›
+X]À[ôYö[ôYùYJJBàõ⁄Y[\‹ù
+	Àã‹›–õ€›ù… Kù[ä
+JHOàKú⁄›–õ€››ö\
+⁄› JBàJBàÀ»Ÿ]€òŸHŸX][ô»^\›»
+ù\ù\à›€äNàò]ô[›[ô»H^Y\à\ö\ú›Çà]›[ô\à
+
+
+HOàõ⁄Y
+Hù[Hù[àù[ò›[€à€⁄‹’[\‹ù
+àù[Xô\ãéàù[Xô\äH¬à›[ô\Àä
+BàÀ»ô]ô\à\úö]ôH[ú⁄YH€€Y][ô»
+H⁄[‹⁄ÀHÿ\ãH€›[ù\äNàZŸHHôX\ô\›€X\à‹›ö[ô‹»›]ÿ\ôÇàYà
+Z[ù\ö[‹úÀö[ú⁄YH	âàZ€Y\œÀö[ú⁄YH	âàõÿ⁄ŸY
+€‹õõÿú›X€\ÀãVQTó‘à
+»åJJH¬àŸX\ò⁄àõ‹à
+]àHçé»àHé»à
+œHçäHõ‹à
+]»H»»Lé»»
+œHJH¬à€€ú›HH
+»»LäH
+àX]îH
+àà
+»X]îH»ãûH
+»X]ò€‹ JH
+àãûàHà
+»X]ú⁄[äJH
+àÇàYà
+Xõÿ⁄ŸY
+€‹õõÿú›X€\ÀûûãVQTó‘à
+»åJJH»Hû»àHûé»úôXZ»ŸX\ò⁄BàBàBà‹ÀûHà‹ÀûàHÇà]ò]\ãõÿöôX›ú‹⁄][€ãúŸ]
+]ô[KäBà[›ôPò\⁄\÷X]»Hù[àô[ûHàô[ûàHà\ôŸ]Hù[àÿ[Y\òTôXYHHò[ŸBàBÇàÀ»X\õ›‹À[ú»[ôôYY[ö‹»ò[YHXŸ\»€‹Ÿ[H
+î^òHãïH‹ö[ôö[ô»äN»H—‹›\»ë‹ö[ôö[ô»ãÇàù[ò›[€àö[ô‹›
+]Nà›ö[ô Nà›‹›[ôYö[ôY¬à€€ú›ò\ôHH
+à›ö[ô HOàúô\XŸJ◊ùW À⁄K	… Kùö[J
+Kù”›Ÿ\êÿ\ŸJ
+Bà€€ú›[X\ŒàôX€‹ô›ö[ôÀ›ö[ôœàH»	ÿ⁄Z[à]\…Œà	ÿ⁄Z[àÿ[\ûIÀ^òNà	Ÿ‹ö[ôö[ô…À	ÿÿ[\\»ÿY∞ÍIŒà–QëW”êSQKù”›Ÿ\êÿ\ŸJ
+K	ÿÿ[\\»ÿYôIŒà–QëW”êSQKù”›Ÿ\êÿ\ŸJ
+K	Ÿ‹ö[ôÿY∞ÍIŒà–QëW”êSQKù”›Ÿ\êÿ\ŸJ
+K	Ÿ‹ö[ôÿYôIŒà–QëW”êSQKù”›Ÿ\êÿ\ŸJ
+HBà€€ú›ÿ[ùH[X\÷ÿò\ôJ]JWHœ»ò\ôJ]JBàô]\õà€‹õö›‹›Àôö[ô
+
+
+HOàò\ôJù]JHOOHÿ[ù
+Hœ»€‹õö›‹›Àôö[ô
+
+
+HOàÿ[ùú›\ù’⁄]
+ò\ôJù]JJHò\ôJù]JKú›\ù’⁄]
+ÿ[ù
+JBàBà]\›
+	»€ò]ã\õŸö[I KòY]ô[ù\›[ô\ä	ÿ€X⁄…À
+
+HOàZKõ‹[ä	‹õŸö[I JBà]\›
+	»€ò]ãXõ›]\]YI KòY]ô[ù\›[ô\ä	ÿ€X⁄…À
+
+HOàZKõ‹[ä	ÿõ›]\]YI JBàÿ›[Y[ùôŸ][[Y[ùûRY
+	€ò]ã]òYI OÀòY]ô[ù\›[ô\ä	ÿ€X⁄…À
+
+HOàZKõ‹[ä	›òYI JBàÀ»YôH⁄⁄[»
+H^òH\‹€€ú H›òZY⁄úõ€HHY[ùNàÿ[\\»‹[ú»⁄]]ŸX›[€à[ôõ€Y[ô[àöY]ÀÇàÿ›[Y[ùôŸ][[Y[ùûRY
+	€ò]ãY^ò\… OÀòY]ô[ù\›[ô\ä	ÿ€X⁄…À
+
+HOà¬àZKõ‹[ä	€X\õâ Bà]öY\»Hà€€ú›⁄›»H
+
+HOà»€€ú›ŸX»Hÿ›[Y[ùú]Y\ûTŸ[X›‹èS]Z[—[[Y[ùä	Ÿ]Z[Àõ[YôI N»Yà
+ŸX H»ŸXÀõ‹[àHùYN»ŸXÀúÿ‹õ€[ù’öY] »ôZ]ö[‹éà	‹€[€›	Àõÿ⁄Œà	‹›\ù	»JHH[ŸHYà
+
+ ›öY\»å
+H⁄[ô›ÀúŸ][Y[›]
+⁄›ÀL
+HBà⁄[ô›ÀúŸ][Y[›]
+⁄›ÀLå
+BàJBà]\›
+	»€ò]ãX⁄]I KòY]ô[ù\›[ô\ä	ÿ€X⁄…À
+
+HOàZKõ‹[ä	ÿ⁄]I JBà]\›
+	»€ò]ã\Ÿ][ô‹… KòY]ô[ù\›[ô\ä	ÿ€X⁄…À
+
+HOàZKõ‹[ä	‹Ÿ][ô‹… JBàÿ›[Y[ùôŸ][[Y[ùûRY
+	€ò]ãX⁄Z[ú… OÀòY]ô[ù\›[ô\ä	ÿ€X⁄…À
+
+HOàõ⁄Y[\‹ù
+	Àãÿ⁄Z[úÀù… Kù[ä
+JHOàKõ‹[ê⁄Z[ê]\ 
+JJBàÿ›[Y[ùôŸ][[Y[ùûRY
+	€ò]ãZXâ OÀòY]ô[ù\›[ô\ä	ÿ€X⁄…À
+
+HOàõ⁄Y[\‹ù
+	ÀãÿùZ[\ú“Xãù… Kù[ä
+JHOàKõ‹[êùZ[\ú“Xä
+JJBàÿ›[Y[ùôŸ][[Y[ùûRY
+	€ò]ã\]Z^â OÀòY]ô[ù\›[ô\ä	ÿ€X⁄…À
+
+HOàõ⁄Y[\‹ù
+	Àã›XX⁄ù… Kù[ä
+JHOàKõ‹[íõ⁄[ä
+JJBàÀ»€X⁄À]À]ò]ô[à\H‹›€àHX\[ô\úö]ôH›]⁄YHHôX\ô\›€‹ãÇà€€ú›ò]ô[»H
+‹›à›‹›[èŒà
+
+HOàõ⁄Y
+HOà¬àYà
+€YPù\ﬁHöYPù\ﬁHY]õœÀúöY[ô H»ZKùÿ\›
+	’ÿZ][ù[[›H\úö]ôH»ò]ô[YÿZ[ãâ N»ô]\õàBàZKò€‹ŸJ
+BàŸ]–‘ôYèÀäò[ŸJBàYà
+€Y\œÀö[ú⁄YJHX]ôR€YJ
+BàYà
+[ù\ö[‹úÀö[ú⁄YJHX]ôTõ€€J
+BàÀ»]H⁄Y[ŸàHÿ\à[àH⁄]Nàö]ôH\ôHûH]Ÿ[à[ú›XYŸàù[\[ô»
+XŸ\»ô^[€ôH⁄]I‹¬àÀ»õÿYÀ[ôHõ›]H]ÿ[õõ›ôHõ›[ô›[ò]ô[H\›X[ÿ^JKÇà€€ú›[ê⁄]HHX]õX^
+X]òXú ‹›û
+KX]òXú ‹›ûäJH“UW”SRUHBà€€ú›[åHX]ö\›
+‹›û‹›ûäHKòX⁄»HX]õZ[äÀ[å
+Bà€€ú›\›H»à‹›ûH
+‹›û»[å
+H
+àòX⁄Àéà‹›ûàH
+‹›ûà»[å
+H
+àòX⁄»BàYà
+öYH	âàöYKôö]ö[ô»	âàöYKö⁄[ôOOH	ÿÿ\â»	âàöYKõ[ŸHOOH	ŸúôYI»	âàYö]ôKú\‹Ÿ[ôŸ\à	âàZ[ù\ö[‹úÀö[ú⁄YH	âà[ê⁄]JH¬àYà
+ö]ôKò]]’ ‹›ù]K\›»àöYKûéàöYKûàK€‹õõÿú›X€\À“UW”SRUHJJH»ZKò€‹ŸJ
+N»Ÿ]–‘ôYèÀäò[ŸJN»ô]\õàBàBàÀ»€àõ€›[àH⁄]K⁄]ÿXà‹àô[Z][H⁄‹Ÿ[à€àHX\àHÿ\à€€Y\»[ôö]ô\»[›H\ôKÇà€€ú›ûHH
+
+
+HOà»ûH»ô]\õàÿÿ[›‹òYŸKôŸ]][J	ŸŸùò]ô[ûI HHÿ]⁄»ô]\õàù[HJJ
+BàYà
+J›ZYH	âà‹›öYOOH	€X\õâ H	âà
+ûHOOH	ÿÿXâ»ûHOOH	‹ô[Z][I H	âà\öYOÀôö]ö[ô»	âàZ[ù\ö[‹úÀö[ú⁄YH	âàZ€Y\œÀö[ú⁄YH	âà[Y]õœÀúöY[ô»	âà[ê⁄]H	âàX]ö\›
+\›ûH‹Àû\›ûàH‹ÀûäHàLäH¬àõ⁄Yÿ[ÿXä‹›\›ûK[äKù[ä
+⁄ HOà¬àYà
+⁄ Hô]\õÇà€€ú›\›[òŸHHX]ö\›
+\›ûH‹Àû\›ûàH‹ÀûäBàYà
+\›[òŸHàURP“◊”PV	âàSPTìó‘‘’Àù\›
+‹›öY
+JHöYP⁄⁄XŸJ‹›\›X]úõ›[ô
+\›[òŸJK[äBà[ŸH]ZX⁄’ò]ô[
+‹›[äBàJBàô]\õÇàBàÀ»]ZX⁄»\»õ‹àXŸ\»€‹ŸHûH
+H›€ô\â‹»ù[KàX NàH€ô»ôZ»X‹õ‹‹»H⁄]H\»HÿXà‹àHô[Z][BàÀ»öYK‹àHúôYHÿ[⁄[ô»õ›]KÇà€€ú›ôZ»HX]ö\›
+\›ûH‹Àû\›ûàH‹ÀûäBàYà
+SPTìó‘‘’Àù\›
+‹›öY
+H	âà\öYOÀôö]ö[ô»	âàZ[ù\ö[‹úÀö[ú⁄YH	âàZ€Y\œÀö[ú⁄YH	âà[Y]õœÀúöY[ô»	âà[ê⁄]H	âàôZ»àURP“◊”PV
+H»öYP⁄⁄XŸJ‹›\›X]úõ›[ô
+ôZ K[äN»ô]\õàBàYà
+öYOÀôö]ö[ô H[ôöYJ
+Bà]ZX⁄’ò]ô[
+‹›[äBàBà€€ú›URP“◊”PVHMBàÀ»X\õö[ô»\»ô]ô\àôZ[ôHò\ôNàÿ[\\À]»›ZYH[ô‹òYX][€à›^H€ôH\]ÿ^Húõ€H[û]⁄\ôKÇà€€ú›PTìó‘‘’»H◊äX\õüÿ[\\ﬂÿ[\\ÀXÿYô_òZò_‹òYX][€äI¬à€€ú›öYP⁄⁄XŸHH
+‹›à›‹›\›à»àù[Xô\é»éàù[Xô\àKY]ô\Œàù[Xô\ã[èŒà
+
+HOàõ⁄Y
+HOà¬àÿ›[Y[ùôŸ][[Y[ùûRY
+	ŸŸ[[Ÿ[	 OÀúô[[›ôJ
+Bà€€ú›⁄YHHÿ›[Y[ùò‹ôX]Q[[Y[ù
+	Ÿ]â N»⁄YKò€\‹”ò[YHH	Ÿ€K\⁄YIŒ»⁄YKöYH	ŸŸ[[Ÿ[	¬à⁄YKúŸ]]öXù]J	‹õ€IÀ	ŸX[Ÿ… N»⁄YKúŸ]]öXù]J	ÿ\öXK[[Ÿ[	À	›ùYI N»⁄YKúŸ]]öXù]J	ÿ\öXK[Xô[	ÀŸ][ô»»	‹‹›ù]_X
+Bà€€ú›ÿ\ôHÿ›[Y[ùò‹ôX]Q[[Y[ù
+	Ÿ]â N»ÿ\ôò€\‹”ò[YHH	Ÿ€KXÿ\ôöYK\X⁄…¬à€€ú›€‹ŸHH
+
+HOà⁄YKúô[[›ôJ
+Bà⁄YKõ€ò€X⁄»H
+JHOà»Yà
+Kù\ôŸ]OOH⁄YJH€‹ŸJ
+HBà€€ú›ÿ[»H
+
+HOà¬àZKò€‹ŸJ
+BàŸ]–‘ôYèÀäò[ŸJBà€€ú›€ÿ[H»à‹›ûéà‹›ûàBà€€ú›]ZY]€YHH‹›öYOOH	ﬁ[›\ú…»	âà[à	âà›€ú—úôYU⁄[
+
+H»»€›à€›Ÿ^J
+Kÿ]ôNàŸ]ÿ]ôJ
+HHà[ôYö[ôYàô\€€ôP€€\⁄[€ä€ÿ[»àéàK€‹õõÿú›X€\ÀVQTó‘à
+»åJBà€€ú›õ›]HH
+]õ⁄Y‹õ›Ÿàõ€€X[äHOà¬à€€ú›ÿú›X€\»H]õ⁄Y‹õ›Ÿ»Àããù€‹õõÿú›X€\Àããò‹õ›Ÿÿú›X€\◊Hà€‹õõÿú›X€\¬à€€ú›⁄[ù»H[îõ›]J‹À€ÿ[ÿú›X€\À“UW”SRUVQTó‘à
+»çò[ŸJBàYà
+\⁄[ùœÀõ[ô›
+Hô]\õàò[ŸBàÿ[’ö\H»⁄[ùŒà⁄[ùÀú€XŸJJK]ZY]€YKô\õ›]Nà
+
+HOàõ›]JùYJKà\úö]ôNà]ZY]€YH»
+
+HOà[ù\îõ€€J‹›]ZY]€YJHà[àBàYà
+ÿ[’ö\ú⁄[ùÀõ[ô›OOH
+Hÿ[’ö\ú⁄[ùÀú\⁄
+€ÿ[
+BàYò[òŸUÿ[ 
+Bàô]\õàùYBàBàô]öY\»HàYà
+õ›]Jò[ŸJJHZKùÿ\›
+ÿ[⁄[ô»»	‹‹›ù]_Kà[›ôHH›X⁄»»ZŸH›ô\ãò
+Bà[ŸHZKùÿ\›
+	”õ»€X\àÿ[⁄[ô»õ›]Húõ€H\ôKà[›ôH€‹Ÿ\à‹à⁄€‹ŸHHöYKâ BàBà€€ú›⁄X⁄»Hÿ›[Y[ùò‹ôX]Q[[Y[ù
+	‹	 N»⁄X⁄Àò€\‹”ò[YHH	Ÿ€KZ⁄X⁄…Œ»⁄X⁄Àù^€€ù[ùH	€Y]ô\ﬂHH]ÿ^Xà€€ú›]HHÿ›[Y[ùò‹ôX]Q[[Y[ù
+	⁄… N»]Kò€\‹”ò[YHH	Ÿ€K]]IŒ»]Kù^€€ù[ùHò]ô[»	‹‹›ù]_Xà€€ú››XàHÿ›[Y[ùò‹ôX]Q[[Y[ù
+	‹	 N»›Xãò€\‹”ò[YHH	Ÿ€K\›XâŒ»›Xãù^€€ù[ùH	–⁄€‹ŸHHöYH‹àÿ[»õ‹àúôYKà]ZX⁄»ò]ô[€›ô\ú»ôX\òûH›‹Àâ¬à€€ú›‹H
+Xô[à›ö[ôÀõ›Nà›ö[ôÀ€Œà›ö[ôÀ€Œà
+
+HOàõ⁄Y
+HOà¬à€€ú›àHÿ›[Y[ùò‹ôX]Q[[Y[ù
+	ÿù]€â N»ãù\HH	ÿù]€âŒ»ãò€\‹”ò[YHH€KZŸ^HöYK[‹	ÿ€ﬂXà€€ú›»Hÿ›[Y[ùò‹ôX]Q[[Y[ù
+	ÿâ N»Àù^€€ù[ùHXô[»€€ú›àHÿ›[Y[ùò‹ôX]Q[[Y[ù
+	‹€X[	 N»ãù^€€ù[ùHõ›Bàãò\[ô
+ÀäN»ãõ€ò€X⁄»H
+
+HOà»€‹ŸJ
+N»€ 
+HN»ô]\õàÇàBàÿ\ôò\[ô
+⁄X⁄À]K›Xãà‹
+‹ö[ôÿXà0≠»	€[€ô^J
+_X	–Hÿ\àX⁄‹»[›H\]HŸ\òâÀ	Ÿ€KY€…À
+
+HOà»õ⁄Yÿ[ÿXä‹›\›	ÿÿXâÀ[äKù[ä
+⁄ HOà»Yà
+[⁄ Hÿ›[Y[ùòõŸKò\[ô
+⁄YJHJHJKà‹
+‹ö[ôô[Z][H0≠»	€[€ô^JJ_X	–[à^X›]]ôHÿ\ã€‹à»€‹âÀ	…À
+
+HOà»õ⁄Yÿ[ÿXä‹›\›	‹ô[Z][IÀ[äKù[ä
+⁄ HOà»Yà
+[⁄ Hÿ›[Y[ùòõŸKò\[ô
+⁄YJHJHJKà‹
+	’ÿ[»\ôIÀ	—úôYH0≠»õ€›‹»Hÿ[⁄[ô»õ›]IÀ	Ÿ€KY⁄‹›	À
+
+HOàÿ[ 
+JJBà⁄YKò\[ô
+ÿ\ô
+N»ÿ›[Y[ùòõŸKò\[ô
+⁄YJBàBà€€ú›]ZX⁄’ò]ô[H
+‹›à›‹›[èŒà
+
+HOàõ⁄Y
+HOà¬àYà
+[ù\ö[‹úÀö[ú⁄YJHX]ôTõ€€J
+Bà€€ú›[àHX]ö\›
+‹›û‹›ûäHBàÀ»H][ò⁄òY]\»\»ãçN»›‹Ÿ[[ú⁄YH]€»ÿ\›Ÿôà\»[[YYX][H]òZ[XõKÇà€€ú››\HX]õZ[ä‹›öYOOH	ÿ‹ùZ\ŸI»»éàãç[äBàZKò€‹ŸJ
+BàÀ»HY[ùH€»H⁄]H›[⁄[H]\»‹[éà€‹ŸH]€À€»H⁄]HŸY\»ò]⁄[ô»\ö[ô»Hö\ÇàŸ]–‘ôYèÀäò[ŸJBà€€ú›H‹›ûH
+‹›û»[äH
+à›\àH‹›ûàH
+‹›ûà»[äH
+à›\à€€ú›ÿ[\ûHH‹›öYOOH	ÿ⁄Z[ú…¬à€€ú›€‹ùÿ^HH‹›öYOOH	ÿ€[X]I»‹›öYOOH	€XŸ‹ö[ô	¬àYà
+ÿ[\ûJH[ú›\ôQÿ[\ûJ
+Bà€⁄‹’[\‹ù
+ÿ[\ûH€‹ùÿ^H»‹›ûàÿ[\ûH€‹ùÿ^H»‹›ûààäBàÿ[VX]»Hÿ[\ûH»X]îHà‹›öYOOH	ÿ€[X]I»»X]îH»àà‹›öYOOH	€XŸ‹ö[ô	»»àX]ò][åä‹ÀûH‹›û‹ÀûàH‹›ûäBàÿ[Q\›€ÿ[HKåÇàÿ[T]⁄Håç¬àôX[ò⁄‹ïöY] 
+BàZKúŸ]XŸJ\›öX›ò[YJ‹Àû‹ÀûäJBàZKùÿ\›
+[›H\ôH]	‹‹›ù]_Kò
+BàÀ»H\›[ò][€à[ô[úôY^ô\»ô[ô\ö[ôÀàô\Ÿ[ù€ôHúò[YHôYõ‹ôH‹[ö[ô»]ÇàYà
+[äHô\]Y\›[ö[X][€ëúò[YJ
+
+HOàô\]Y\›[ö[X][€ëúò[YJ
+
+HOà¬àYà
+]ZKö\”‹[ä
+H	âà\öYOÀôö]ö[ô»	âàX]ö\›
+‹ÀûH‹›û‹ÀûàH‹›ûäH
+H[ä
+BàJJBàBàò]ô[€⁄»H
+]K[ù\äHOà¬àÿúŸ\ùôV[›JXŸNâ›]_X
+Bà€€ú›ò\ôHH
+à›ö[ô HOàúô\XŸJ◊ùW À⁄K	… Kúô\XŸJ÷¯†&I◊KŸÀâ»äKùö[J
+Kù”›Ÿ\êÿ\ŸJ
+Bà€€ú›ÿ[ùHò\ôJ]JBàÀ»]ô\ûHò[YHHXŸH€Ÿ\»ûNàH›ôY]	‹»€‹ú»ö\ú›[àHXŸ\»]ÿYYù\àH⁄]H‹[ú¬àÀ»
+HX[H›[HY]õ»›‹ K[àHXŸ\»ô^[€ôHŸ[ùôH
+‹ö[ô\öÀHZ\ú‹ù
+KÇà€€ú›S‘‘UQHH◊ä‹ò[ô
+O X\⁄öY[‹‹]YJI¬àYà
+ÿ[ùOOH	⁄[ôõY[òŸ\àõ›… H]HH	”Y[YHÿ[\ûI¬à]‹›HS‘‘UQKù\›
+ÿ[ù
+H»€‹õö›‹›Àôö[ô
+
+
+HOàöYOOH	‹ò^Y\â Hàö[ô‹›
+]JBàYà
+\‹›
+H¬à€€ú›ò[YYH
+à›‹›
+HOàò\ôJù]JKúô\XŸJ◊ô‹ö[ôY]õ»0≠»À	€Y]õ»0≠»	 Bà‹›H›ôY]‹›Àôö[ô
+
+
+HOàò[YY
+
+HOOHÿ[ùò\ôJù]JHOOHÿ[ù
+Bàœ»›ôY]‹›Àôö[ô
+
+
+HOàZöYú›\ù’⁄]
+	ÿô[ò⁄I H	âà
+ò[YY
+
+Kú›\ù’⁄]
+ÿ[ù
+Hÿ[ùú›\ù’⁄]
+ò[YY
+
+JJH	âàÿ[ùõ[ô›à BàBàYà
+\‹›	âà◊ä‹ö[ô
+O Y]õﬂòZ[ü›][€äJ›][€ü›‹
+O…Àù\›
+ÿ[ù
+JH¬àÀ»ïHY]õ»éàHôX\ô\››][€à€àõ€›Çà€€ú››‹»H›ôY]‹›Àôö[\ä
+
+HOà◊õY]õÀJôXX⁄X\ö[ò_òXŸ]ÿ^_⁄ﬁ]›Ÿ\äIÀù\›
+öY
+JBà‹›H›‹Àú€‹ù
+
+KäHOàX]ö\›
+KûH‹ÀûKûàH‹ÀûäHHX]ö\›
+ãûH‹ÀûãûàH‹ÀûäJVÃBàYà
+\‹›
+H»ZKùÿ\›
+	’HòZ[ú»\ôH›\ù[ô»\àûHYÿZ[à[àH[€Y[ùâ N»ô]\õàBàBàYà
+\‹›
+H¬à€€ú›ò\àHêTãôö[ô
+
+
+HOà\ö[ú⁄YH	âà
+ò\ôJù]JHOOHÿ[ùò\ôJù]JKú›\ù’⁄]
+ÿ[ù
+Hÿ[ùOOHò\ôXHÿ[ùOOH‹ö[ô	‹ò\ôX_X
+JBàœ»êTãôö[ô
+
+
+HOàò\ôJù]JHOOHÿ[ù
+BàYà
+ò\äH»ò]ô[ò\äò\ãò\ôXKò\ãò]ò\ãù]JN»ô]\õàBàBàYà
+\‹›
+H»ZKùÿ\›
+€›[â›ö[ô	›]_H€àHX\ò
+N»ô]\õàBàò]ô[ ‹›
+
+HOà¬àYà
+Y[ù\äHô]\õÇàYà
+[ù\ö[‹úÀúõ€€Qõ‹ä‹›öY
+JH[ù\îõ€€J‹›
+Bà[ŸHYà
+‹›òX›[€äHZKõ‹[ä‹›òX›[€à\»\ò[Y]\úœ\[ŸàZKõ‹[èñÃJBàJBàBàÀ»\›€⁄Œà‹õ€€OO›‹›YX›[€èàÿ[‹»[›H[ù»]õ€€HYù\àõ€›à€õH[›ô\»Hÿÿ[^Y\ãÇà€€ú›õ€€T\ò[HHô]»TìŸX\ò⁄\ò[\ ÿÿ][€ãúŸX\ò⁄
+KôŸ]
+	‹õ€€I BàYà
+õ€€T\ò[JHÿöôX›ò\‹⁄Y€ä⁄[ô›À»◊‹õ€€Sÿú›X€\Œà
+
+HOà
+»ÿúŒà[ù\ö[‹úÀõÿú›X€\ 
+KéàVQTó‘ã]à»ããú‹»HJHJHÀ»ôXY[€õKõ‹àHÿ[À\]⁄X⁄¬àYà
+õ€€T\ò[JH⁄[ô›ÀúŸ][Y[›]
+
+
+HOà¬à€€ú›‹›H€‹õö›‹›Àôö[ô
+
+
+HOà
+öYOOHõ€€T\ò[HòX›[€àOOHõ€€T\ò[JH	âà[ù\ö[‹úÀúõ€€Qõ‹äöY
+JBàYà
+‹›
+Hò]ô[ ‹›
+
+HOà[ù\îõ€€J‹›
+JBàKML
+BàX\òY]ô[ù\›[ô\ä	ÿ€X⁄…À
+]ô[ù
+HOà¬à€€ú›ôX›HX\ôŸ]õ›[ô[ô–€Y[ùôX›
+
+Bà€€ú›ﬁH
+
+
+]ô[ùò€Y[ùHôX›õYù
+H»ôX›ù⁄Y
+HHçJH
+àà
+àPT”SRUà€€ú›ﬁàH
+
+
+]ô[ùò€Y[ùHHôX›ù‹
+H»ôX›öZY⁄
+HHçJH
+àà
+àPT”SRUà]ô\›à›‹›ù[Hù[à]ô\›H[ôö[ö]Bàõ‹à
+€€ú›Ÿà€‹õö›‹› H¬àYà
+ZòX›[€äH€€ù[ùYBà€€ú›H
+ûHﬁ
+H
+äàà
+»
+ûàHﬁäH
+äàÇàYà
+ô\›
+H»ô\›H»ô\›HBàBàYà
+ô\›	âàô\›M
+àM
+Hò]ô[ ô\›
+Bà[ŸHZKõ‹[ä	ÿ⁄]I BàJBà]\›
+	»‹[\ò[ö… KòY]ô[ù\›[ô\ä	ÿ€X⁄…À
+
+HOàZKõ‹[ä	‹õŸö[I JBà]\›
+	»‹[[YŸ\â KòY]ô[ù\›[ô\ä	ÿ€X⁄…À
+
+HOàZKõ‹[ä	‹õŸö[IÀ»Xéà	ÿõ€⁄‹…»JJBà]\›
+	»‹[\ŸX\€€â KòY]ô[ù\›[ô\ä	ÿ€X⁄…À
+
+HOàZKõ‹[ä	‹ŸX\€€â JBà]\›
+	»‹[\XŸI KòY]ô[ù\›[ô\ä	ÿ€X⁄…À
+
+HOàZKõ‹[ä	ÿ⁄]I JBàÀ»ÿ‹ôY[ú⁄›
+ZŸ[àúõ€H^Hÿ[\ûH‹àHŸ[öYH⁄]\äNàô[ô\àHúò[YH[ô€‹H][àHÿ[YH\⁄»
+BàÀ»ò]⁄[ô»ùYôô\à\»€õHò[Y[ù[Húò[YH[ô KYHÿ]\õX\öÀÿ]ôH]»Hÿ[\ûKÇàÀ»Hÿ[YI‹»Ÿ€»€Ÿ\»€à]ô\ûHÿ‹ôY[ú⁄›
+Hÿ[YHX\ö»\»HQ
+KÿYY€òŸH\úõ€ùÇà€€ú›⁄›Ÿ€»Hô]»[XYŸJ
+N»⁄›Ÿ€ÀôX€Ÿ[ô»H	ÿ\ﬁ[ò…Œ»⁄›Ÿ€Àú‹ò»H	Àÿúò[ô€Ÿ€À[ô]ÀùŸXú	¬à€€ú›ÿ\\ôHH
+
+Nàõ€Z\ŸOö[Hù[àOà¬àÀ»›‹»\ôHŒà\»€ôHúò[YH\»ò]€à⁄]H€ô»⁄YH]Œ
+çMå€à€ô\»⁄]]HY[[‹ûKàÀ»[ôô]ô\à\›⁄]H‘H[›‹ K€‹YY[ôHõ‹õX[ô\€€][€à€€Y\»›òZY⁄òX⁄ÀÇàÀ»€ô\ŒàçMå][‹›
+NLå⁄]]HY[[‹ûK‹à€òŸHH€ôH\»õ‹YH—öY]»\»ö\⁄]
+KàH¬àÀ»úò[YHõ›Y⁄HYôôX›»›X⁄»ôYY»Ÿ]ô\ò[ù[\⁄^ôHùYôô\ú»]€òŸK[ô]\»⁄]XYH€ô\¬àÀ»õ‹H—öY]»[ôX]ôHHÿ‹ôY[àõX⁄ÀÇà€€ú›€ÿ\úŸHHX]⁄YYXJ	 ⁄[ù\éà€ÿ\úŸJI KõX]⁄\¬à€€ú››”Y[HH
+
+ò]öYÿ]‹à\»ò]öYÿ]‹à	à»]öXŸSY[[‹ûOŒàù[Xô\àJKô]öXŸSY[[‹ûHœ»
+HH	âà€ÿ\úŸBà€€ú›⁄YHHX]õZ[ä‹Qõ‹Y›”Y[H»NLåà€ÿ\úŸH»çMåàŒô[ô\ô\ãòÿ\Xö[]Y\ÀõX^^\ôT⁄^ôHMäBà€€ú›ç»H⁄YH»X]õX^
+K⁄[ô›Àö[õô\ï⁄Y⁄[ô›Àö[õô\íZY⁄
+Bà]öY»Hò[ŸBàûH»Yà
+ç»àô[ô\ô\ãôŸ]^[ò][ 
+H
+»åJH»‹›ú€ò\⁄›
+ç N»öY»HùYHH[ŸH‹›úô[ô\ä
+HHÿ]⁄» à\ŸHH\›úò[YH
+ã»Bà€€ú››]Hÿ›[Y[ùò‹ôX]Q[[Y[ù
+	ÿÿ[ùò\… N»›]ù⁄YHÿ[ùò\Àù⁄Y»›]öZY⁄Hÿ[ùò\ÀöZY⁄à€€ú›»H›]ôŸ]€€ù^
+	Ãô	 HBàÀôò]“[XYŸJÿ[ùò\À
+BàYà
+öY H»ûH»‹›úô\›‹ôJ
+HHÿ]⁄» àHô^úò[YHô\⁄^ô\»[û]ÿ^H
+ã»HBà€€ú›»HX]õX^
+K›]ù⁄Y»Lå
+BàYà
+⁄›Ÿ€Àò€€\]H	âà⁄›Ÿ€Àõò]\ò[⁄Yà
+H¬àÀ»õ›€HöY⁄H]X\ù\àŸàH⁄‹ù\à⁄YH⁄YK⁄]H€Ÿù⁄Y›»€»]ôXY»€à⁄ﬁH‹àõ€‹ãÇà€€ú›»HX]úõ›[ô
+X]õZ[ä›]ù⁄Y›]öZY⁄
+H
+àåçäKHX]úõ›[ô
+»
+à⁄›Ÿ€Àõò]\ò[ZY⁄»⁄›Ÿ€Àõò]\ò[⁄Y
+Bà€€ú›HHX]úõ›[ô
+X]õZ[ä›]ù⁄Y›]öZY⁄
+H
+àåÕJBàÀúÿ]ôJ
+N»Àú⁄Y›–€€‹àH	‹ôÿòJçMJIŒ»Àú⁄Y›–õ\àHX]úõ›[ô
+L
+à N»Àú⁄Y›”ŸôúŸ]HHX]úõ›[ô
+à
+à BàÀôò]“[XYŸJ⁄›Ÿ€À›]ù⁄YH»HK›]öZY⁄HHKÀ
+BàÀúô\›‹ôJ
+BàH[ŸH¬àÀôõ€ùHå	”X]úõ›[ô
+N
+à _\X\K\ﬁ\›[Kõ[ö”XX‘ﬁ\›[Qõ€ùí[ù\àò\öXXõHã[ù\ãÿ[úÀ\Ÿ\öYòà€€ú›Xô[H	—‘íSëT’íP’	À»HÀõYX\›\ôU^
+Xô[
+Kù⁄YàÀôö[›[HH	‹ôÿòJLKLçMJIŒ»ÀòôY⁄[î]
+
+N»Àúõ›[ôôX›
+›]ù⁄YH»H
+àÀ›]öZY⁄HLà
+àÀ»
+»é
+àÀÕ
+àÀL
+à N»Àôö[
+
+BàÀôö[›[HH	»ŸXåçòIŒ»Àôö[^
+Xô[›]ù⁄YH»HÃ
+àÀ›]öZY⁄HéH
+à BàBàÀ»H»ë»\»MKLåPéàöY»›‹»\ôHY⁄\]X[]HîQ»
+Xõ›]ãL»PäH€»Hÿ[\ûH[ô⁄\ö[ô»›^H]ZX⁄ÀÇà€€ú›\HH›]ù⁄Y
+à›]öZY⁄àÃÃ»	⁄[XYŸK⁄úY…»à	⁄[XYŸK‹ô…¬àô]\õàô]»õ€Z\ŸJ
+⁄ HOà›]ù–õÿä
+äHOà⁄ à»ô]»ö[JÿóK‹ö[ôY\›öX›I—]Kõõ› 
+_Kâ›\HOOH	⁄[XYŸK⁄úY…»»	⁄ú…»à	‹ô…ﬂX»\HJHàù[
+K\KéL JBàBàÀ»Hõ›[ôŸ^Hô\⁄YHHY[ùH‹[ú»^Hÿ[\ûN»ÿ‹ôY[ú⁄›ÀŸ[öY\»[ô⁄⁄]»\ôHZŸ[àúõ€H\ôKÇà€€ú›⁄›ùàHÿ›[Y[ùú]Y\ûTŸ[X›‹èSù]€ë[[Y[ùä	»‹⁄›	 Bà⁄›ùèÀòY]ô[ù\›[ô\ä	ÿ€X⁄…À
+
+HOà‹[ëÿ[\ûJ
+JBàÀ»ÿ‹ôY[ú⁄›»€»»^Hÿ[\ûH
+YYXKù Nà›€õÿY‹à⁄\ôH[Húõ€H\ôKàYàHúõ›‹Ÿ\à⁄[õ››‹ôBàÀ»[H
+Hö]ò]H⁄[ô› KH€ÿ^NàH⁄\ôH⁄Y]‹àH›€õÿYÇà€€ú›ÿ]ôT⁄›H
+[ô[ôŒàõ€Z\ŸOö[Hù[äHOà¬à\ú€€òSõ›J	‹›… Bà€€ú››€õÿYH
+éàö[JHOà¬à€€ú›HHÿ›[Y[ùò‹ôX]Q[[Y[ù
+	ÿI N»KöôYàHTìò‹ôX]SÿöôX›Tì
+äN»Kô›€õÿYHãõò[YBàÿ›[Y[ùòõŸKò\[ô
+JN»Kò€X⁄ 
+N»Kúô[[›ôJ
+BàŸ][Y[›]
+
+
+HOàTìúô]õ⁄ŸSÿöôX›Tì
+KöôYäKL
+BàZKùÿ\›
+	‘ÿ‹ôY[ú⁄›ÿ]ôY»›€õÿYÀâ BàBàõ⁄Y[ô[ôÀù[ä\ﬁ[ò»
+ö[JHOà¬àYà
+Yö[JH»ZKùÿ\›
+	’\»úõ›‹Ÿ\àõÿ⁄ŸYHÿ‹ôY[ú⁄›â N»ô]\õàBà€€ú›ﬁ»ÿ]ôSYYXHK»õ\⁄ÿ]ôYWHH]ÿZ]õ€Z\ŸKò[
+⁄[\‹ù
+	Àã€YYXKù… K[\‹ù
+	Àã€^Qÿ[\ûKù… WJBà€€ú›YH]ÿZ]ÿ]ôSYYXJŸ[öYH»	‹Ÿ[öYI»à	‹ÿ‹ôY[ú⁄›	Àö[JBàYà
+Y
+H»õ\⁄ÿ]ôY
+Ÿ[öYH»	‘Ÿ[öYI»à	‘ÿ‹ôY[ú⁄›	À‹[ëÿ[\ûJN»ô]\õàBàYà
+ò]öYÿ]‹ãòÿ[î⁄\ôOÀä»ö[\ŒàŸö[WHJJH¬àò]öYÿ]‹ãú⁄\ôJ»ö[\ŒàŸö[WHJKòÿ]⁄
+
+Nà\úõ‹äHOà»Yà
+Kõò[YHOOH	–Xõ‹ù\úõ‹â H›€õÿY
+ö[JHJBàH[ŸH›€õÿY
+ö[JBàJBàBàÀ»úõ€HHÿ[\ûNàH[ô[€‹Ÿ\»ö\ú›€»Hô^úò[YH\»H⁄]H[€ôKÇà€€ú›ZŸT⁄›H
+
+HOà»⁄[ô›Àúô\]Y\›[ö[X][€ëúò[YJ
+
+HOà⁄[ô›Àúô\]Y\›[ö[X][€ëúò[YJ
+
+HOàÿ]ôT⁄›
+ÿ\\ôJ
+JJJHBàÀ»^Hÿ[\ûH
+^Qÿ[\ûKù KŸ[öYH[ŸH[ô⁄⁄]»
+⁄⁄]ù KÇà]Ÿ[öYNà»[ô€Nàù[Xô\é»\›àù[Xô\àHù[Hù[à]Yù\îô[ô\éà
+
+
+HOàõ⁄Y
+Hù[Hù[à€€ú›Ÿ[öYPò\àHÿ›[Y[ùò‹ôX]Q[[Y[ù
+	Ÿ]â N»Ÿ[öYPò\ãöYH	‹Ÿ[öYKXò\âŒ»Ÿ[öYPò\ãò€\‹”ò[YHH	‹Ÿ[öYKXò\âŒ»Ÿ[öYPò\ãöY[àHùYBà¬à€€ú›àH
+Xô[à›ö[ôÀ\öXNà›ö[ôÀ€éà
+
+HOàõ⁄Y€»H	… HOà»€€ú›Hÿ›[Y[ùò‹ôX]Q[[Y[ù
+	ÿù]€â N»ù\HH	ÿù]€âŒ»ù^€€ù[ùHXô[»úŸ]]öXù]J	ÿ\öXK[Xô[	À\öXJN»ò€\‹”ò[YHHŸ[öYKZŸ^H	ÿ€ﬂX»õ€ò€X⁄»H€é»ô]\õàBàŸ[öYPò\ãò\[ô
+àä	Â…À	”X]ôHŸ[öYH[ŸIÀ
+
+HOà[ôŸ[öYJ
+K	‹Ÿ[öYK^	 Kàä	¯°ÆâÀ	’\õàHÿ[Y\òHYù	À
+
+HOà»Yà
+Ÿ[öYJHŸ[öYKò[ô€HHX]õX^
+LKåÀŸ[öYKò[ô€HHåÕJHJKàä	¯¢$âÀ	–€‹Ÿ\âÀ
+
+HOà»Yà
+Ÿ[öYJHŸ[öYKô\›HX]õX^
+éKŸ[öYKô\›HçJHJKàä	…À	’ZŸHHŸ[öYIÀ
+
+HOàÿ]ôT⁄›
+ÿ\\ôJ
+JK	‹Ÿ[öYK\⁄]\â Kàä	 …À	—ù\ù\à]ÿ^IÀ
+
+HOà»Yà
+Ÿ[öYJHŸ[öYKô\›HX]õZ[äçãŸ[öYKô\›
+»çJHJKàä	¯°Æ…À	’\õàHÿ[Y\òHöY⁄	À
+
+HOà»Yà
+Ÿ[öYJHŸ[öYKò[ô€HHX]õZ[äKåÀŸ[öYKò[ô€H
+»åÕJHJKà
+Bàÿ›[Y[ùòõŸKò\[ô
+Ÿ[öYPò\äBàBà€€ú››\ùŸ[öYHH
+
+HOà¬àYà
+öYOÀôö]ö[ô»Y]õœÀúöY[ô»€Y\œÀôõZ[ô H»ZKùÿ\›
+	‘›\›]ö\ú›[àZŸHHŸ[öYKâ N»ô]\õàBà\ôŸ]Hù[»ô[ûH»ô[ûàHàŸ[öYHH»[ô€NàåÕK\›àKçHBàŸ[öYPò\ãöY[àHò[ŸN»ÿ›[Y[ùòõŸKò€\‹”\›òY
+	‹Ÿ[öYK[[ŸI BàZKùÿ\›
+	‘Ÿ[öYH[ŸNàúò[YH]⁄]H\úõ›‹»[ô8¢$à
+À[à\H⁄]\ãâ BàBà€€ú›[ôŸ[öYHH
+
+HOà»Ÿ[öYHHù[»Ÿ[öYPò\ãöY[àHùYN»ÿ›[Y[ùòõŸKò€\‹”\›úô[[›ôJ	‹Ÿ[öYK[[ŸI N»ÿ[Y\òTôXYHHò[ŸHBàÀ»õ€ôHÿ[Y\òNà[›\à›€àõ€ôHYù»Ÿôà[ô[›HõH]õ›[ôH⁄]KàH[›ôH›X⁄»õY\»]
+õ‹ùÿ\ôòX⁄ÀàÀ»⁄Y]ÿ^\ÀHÿ^HHÿ[Y\òH€⁄‹ KòY»»\õã€8•¨à[ô8•Ø»€[Xà[ô\ÿŸ[ô8£ àúö[ô‹»]òX⁄»¬àÀ»[›KàZŸH›‹»‹àôX€‹ôHöY[»
+H⁄⁄]ôX€‹ô\äHúõ€H\\ôN»õ›€»»^Hÿ[\ûKà[›H›[ô›[àÀ»⁄\ôH[›H][ò⁄Y][ôHõ€ôHŸY\»›]ŸàHùZ[[ô‹…»ÿ[ÀÇà]õ€ôPÿ[Nà»àù[Xô\é»Nàù[Xô\é»éàù[Xô\é»ûàù[Xô\é»ûNàù[Xô\é»ûéàù[Xô\é»€[Xéàù[Xô\àHù[Hù[à€€ú›õ€ôPò\àHÿ›[Y[ùò‹ôX]Q[[Y[ù
+	Ÿ]â N»õ€ôPò\ãöYH	Ÿõ€ôKXò\âŒ»õ€ôPò\ãò€\‹”ò[YHH	‹Ÿ[öYKXò\àõ€ôKXò\âŒ»õ€ôPò\ãöY[àHùYBà€€ú›õ€ôR[ùHÿ›[Y[ùò‹ôX]Q[[Y[ù
+	‹	 N»õ€ôR[ùò€\‹”ò[YHH	Ÿõ€ôKZ[ù	Œ»õ€ôR[ùöY[àHùYBàõ€ôR[ùù^€€ù[ùHX]⁄YYXJ	 ⁄[ù\éà€ÿ\úŸJI KõX]⁄\»»	‘›X⁄ŒàõH0≠»òYŒà\õà0≠»€8•¨à8•Øà\[ô›€â»à	’–T—àõH0≠»òYŒà\õà0≠»à»éà\[ô›€â¬à¬à€€ú›àH
+Xô[à›ö[ôÀ\öXNà›ö[ôÀ€éà
+
+HOàõ⁄Y€»H	… HOà»€€ú›Hÿ›[Y[ùò‹ôX]Q[[Y[ù
+	ÿù]€â N»ù\HH	ÿù]€âŒ»ù^€€ù[ùHXô[»úŸ]]öXù]J	ÿ\öXK[Xô[	À\öXJN»ù]HH\öXN»ò€\‹”ò[YHHŸ[öYKZŸ^H	ÿ€ﬂX»õ€ò€X⁄»H€é»ô]\õàBàÀ»8•¨à[ô8•Ø€‹ö»⁄[H[
+Hö[ôŸ\ãH[›\ŸH‹àHŸ^Xõÿ\ô	‹»[ù\ã‘‹XŸJBà€€ú›€H
+Xô[à›ö[ôÀ\öXNà›ö[ôÀ\éàù[Xô\äHOà¬à€€ú›HäXô[\öXK
+
+HOà[ôYö[ôY	Ÿõ€ôKZ€	 Bà€€ú›€àH
+Nà]ô[ù
+HOà»Kúô]ô[ùYò][
+
+N»Yà
+õ€ôPÿ[JHõ€ôPÿ[Kò€[XàH\àBà€€ú›ŸôàH
+
+HOà»Yà
+õ€ôPÿ[H	âàõ€ôPÿ[Kò€[XàOOH\äHõ€ôPÿ[Kò€[XàHBàòY]ô[ù\›[ô\ä	‹⁄[ù\ô›€âÀ€äN»õ‹à
+€€ú›]àŸà…‹⁄[ù\ù\	À	‹⁄[ù\õX]ôIÀ	‹⁄[ù\òÿ[òŸ[	◊H\»€€ú›
+HòY]ô[ù\›[ô\ä]ãŸôäBàòY]ô[ù\›[ô\ä	⁄Ÿ^Y›€âÀ
+JHOà»Yà
+KöŸ^HOOH	—[ù\â»KöŸ^HOOH	»	 H€äJHJN»òY]ô[ù\›[ô\ä	⁄Ÿ^]\	ÀŸôäBàô]\õààBàõ€ôPò\ãò\[ô
+àä	Â…À	”[ôHõ€ôIÀ
+
+HOà[ôõ€ôPÿ[J
+K	‹Ÿ[öYK^	 Kà€
+	¯•¨âÀ	–€[Xà
+€
+IÀJKà€
+	¯•Ø	À	—\ÿŸ[ô
+€
+IÀLJKàä	…À	’ZŸHH›…À
+
+HOàÿ]ôT⁄›
+ÿ\\ôJ
+JK	‹Ÿ[öYK\⁄]\â Kàä	¯•„…À	‘ôX€‹ôHöY[…À
+
+HOà›\ù⁄⁄]
+
+K	Ÿõ€ôK\ôX… Kàä	¯£ âÀ	–úö[ô»Hõ€ôHòX⁄»»YIÀ
+
+HOà»Yà
+õ€ôPÿ[JH»õ€ôPÿ[KûH‹Àû
+»X]ú⁄[äÿ[VX] H
+àŒ»õ€ôPÿ[KûàH‹Àûà
+»X]ò€‹ ÿ[VX] H
+àŒ»õ€ôPÿ[KûHH]ò]\ãõÿöôX›ú‹⁄][€ãûH
+»Œ»õ€ôPÿ[KùûHõ€ôPÿ[KùûàHõ€ôPÿ[KùûHHHJKà
+Bàÿ›[Y[ùòõŸKò\[ô
+õ€ôPò\ãõ€ôR[ù
+BàBà€€ú››\ùõ€ôPÿ[HH
+
+HOà¬àYà
+Ÿ]ÿ]ôJ
+Kôõ€ôHOOH	€õ€ôI H»ZKùÿ\›
+	–ù^HHõ€ôH[àÿYŸ]»
+[ô\]Z\]
+H»õHHõ€ôHÿ[Y\òKâ N»ô]\õàBàYà
+öYOÀôö]ö[ô»Y]õœÀúöY[ô»€Y\œÀôõZ[ô»[ù\ö[‹úÀö[ú⁄YH€Y\œÀö[ú⁄YJH»ZKùÿ\›
+[ù\ö[‹úÀö[ú⁄YH€Y\œÀö[ú⁄YH»	—õ€ô\»õH›ô\àH⁄]Nà›\›]⁄YHö\ú›â»à	‘›\›]ö\ú›[à][ò⁄Hõ€ôKâ N»ô]\õàBàYà
+Ÿ[öYJH[ôŸ[öYJ
+BàZKò€‹ŸJ
+Bàﬁ[ò—õ€ôJ
+Bà\ôŸ]Hù[»ô[ûH»ô[ûàHàõ€ôPÿ[HH»à‹Àû
+»X]ú⁄[äÿ[VX] H
+àKçKNà]ò]\ãõÿöôX›ú‹⁄][€ãûH
+»ãçãéà‹Àûà
+»X]ò€‹ ÿ[VX] H
+àKçKûàûNàûéà€[XéàBàõ€ôPò\ãöY[àHò[ŸN»õ€ôR[ùöY[àHò[ŸN»ÿ›[Y[ùòõŸKò€\‹”\›òY
+	Ÿõ€ôK[[ŸI Bà⁄[ô›ÀúŸ][Y[›]
+
+
+HOà»õ€ôR[ùöY[àHùYHKÃ
+BàZKùÿ\›
+	—õ€ôH\HõH]⁄]H›X⁄ÀòY»»\õã€8•¨à8•Ø»€[XãàZŸHH›»‹àôX€‹ôHöY[Àâ BàBà€€ú›[ôõ€ôPÿ[HH
+
+HOà»õ€ôPÿ[HHù[»õ€ôPò\ãöY[àHùYN»õ€ôR[ùöY[àHùYN»ÿ›[Y[ùòõŸKò€\‹”\›úô[[›ôJ	Ÿõ€ôK[[ŸI N»ÿ[Y\òTôXYHHò[ŸHBà äàXX⁄úò[YH[àõ€ôH[ŸNàH›X⁄»[ô8•¨à8•Ø[›ôHHõ€ôH⁄]H]H[ô\ùXK[ú⁄YHH⁄]I‹»[Z]Àà
+ã¬à€€ú›õQõ€ôHH
+àù[Xô\ãûàù[Xô\ãûNàù[Xô\äHOà¬à€€ú›Hõ€ôPÿ[HBà€€ú›ùŸHSX]ú⁄[äÿ[VX] KùŸàHSX]ò€‹ ÿ[VX] KñHX]ò€‹ ÿ[VX] KñàHSX]ú⁄[äÿ[VX] Bà€€ú›‹HLHÀ»Y]ô\»HŸX€€ôà€€ú›»HHHX]ô^
+LÀåà
+à
+Bàùû
+œH
+
+ùŸ
+àûH
+»ñ
+àû
+H
+à‹Hùû
+H
+à¬àùûà
+œH
+
+ùŸà
+àûH
+»ñà
+àû
+H
+à‹HùûäH
+à¬àùûH
+œH
+ò€[Xà
+àHHùûJH
+à¬àûHëQKìX]][Àò€[\
+û
+»ùû
+àP“UW”SRUHÃ“UW”SRU
+»Ã
+BàûàHëQKìX]][Àò€[\
+ûà
+»ùûà
+àP“UW”SRUHÃ“UW”SRU
+»Ã
+BàûHHëQKìX]][Àò€[\
+ûH
+»ùûH
+àKåãå
+BàÀ»›»›€ãHõ€ôH€Y\»[€ô»ÿ[»[ú›XYŸàõZ[ô»[ù»ùZ[[ô‹ÀÇàYà
+ûHMäH»€€ú›H»àûéàûàN»ô\€€ôP€€\⁄[€ä»àùûéàùûàK€‹õõÿú›X€\ÀçJN»ûHû»ûàHûàBàBà⁄[ô›ÀòY]ô[ù\›[ô\ä	ŸŸôõ€ôXÿ[IÀ›\ùõ€ôPÿ[JBàÀ»€àHŸ^Xõÿ\ôà–T—‹àH\úõ›‹»õHHõ€ôH
+H[›ôHŸ^\ Kà€[Xú»[ôà\ÿŸ[ô»⁄[H[Çà⁄[ô›ÀòY]ô[ù\›[ô\ä	⁄Ÿ^Y›€âÀ
+JHOà»Yà
+Yõ€ôPÿ[HKúô\X]
+Kù\ôŸ]\»S[[Y[ùù[
+OÀò€‹Ÿ\›Àä	⁄[ú]^\ôXI JHô]\õé»€€ú›»HKöŸ^Kù”›Ÿ\êÿ\ŸJ
+N»Yà
+»OOH	‹â Hõ€ôPÿ[Kò€[XàHN»[ŸHYà
+»OOH	Ÿâ Hõ€ôPÿ[Kò€[XàHLHJBà⁄[ô›ÀòY]ô[ù\›[ô\ä	⁄Ÿ^]\	À
+JHOà»Yà
+Yõ€ôPÿ[JHô]\õé»€€ú›»HKöŸ^Kù”›Ÿ\êÿ\ŸJ
+N»Yà
+
+»OOH	‹â»	âàõ€ôPÿ[Kò€[XàOOHJH
+»OOH	Ÿâ»	âàõ€ôPÿ[Kò€[XàOOHLJJHõ€ôPÿ[Kò€[XàHJBàÀ»ÿ[Y\òH€\‹Ÿ\»
+‹ö[ô[ú NàŸYHH⁄]Hõ›Y⁄[›\à›€à^Y\»[ôŸY\ÿ[⁄[ôŒ»ZŸHH›»‹àö[H⁄][›BàÀ»ŸYKàHöY›\ôH›\»›]ŸàöY]»⁄[H[›H€⁄»õ›Y⁄H€\‹Ÿ\À[ô€€Y\»òX⁄»⁄[à[›HZŸH[HŸôãÇà]€\‹–ÿ[HHò[ŸBà€€ú›€\‹–ò\àHÿ›[Y[ùò‹ôX]Q[[Y[ù
+	Ÿ]â N»€\‹–ò\ãöYH	Ÿ€\‹ÀXò\âŒ»€\‹–ò\ãò€\‹”ò[YHH	‹Ÿ[öYKXò\à€\‹ÀXò\âŒ»€\‹–ò\ãöY[àHùYBà¬à€€ú›àH
+Xô[à›ö[ôÀ\öXNà›ö[ôÀ€éà
+
+HOàõ⁄Y€»H	… HOà»€€ú›Hÿ›[Y[ùò‹ôX]Q[[Y[ù
+	ÿù]€â N»ù\HH	ÿù]€âŒ»ù^€€ù[ùHXô[»úŸ]]öXù]J	ÿ\öXK[Xô[	À\öXJN»ù]HH\öXN»ò€\‹”ò[YHHŸ[öYKZŸ^H	ÿ€ﬂX»õ€ò€X⁄»H€é»ô]\õàBà€\‹–ò\ãò\[ô
+ä	Â…À	’ZŸHH€\‹Ÿ\»ŸôâÀ
+
+HOà[ô€\‹–ÿ[J
+K	‹Ÿ[öYK^	 Kä	…À	’ZŸHH›…À
+
+HOàÿ]ôT⁄›
+ÿ\\ôJ
+JK	‹Ÿ[öYK\⁄]\â Kä	¯•„…À	‘ôX€‹ôHöY[…À
+
+HOà›\ù⁄⁄]
+
+K	Ÿõ€ôK\ôX… JBà€€ú›ôX»Hÿ›[Y[ùò‹ôX]Q[[Y[ù
+	‹‹[â N»ôXÀò€\‹”ò[YHH	Ÿ€\‹À[Y	Œ»ôXÀúŸ]]öXù]J	ÿ\öXKZY[âÀ	›ùYI N»€\‹–ò\ãúô\[ô
+ôX Bàÿ›[Y[ùòõŸKò\[ô
+€\‹–ò\äBàBà€€ú››\ù€\‹–ÿ[HH
+
+HOà¬àYà
+J
+Ÿ]ÿ]ôJ
+Kõ›€ôYôZX€\»œ»◊JH\»›ö[ô÷◊JKö[ò€Y\ 	ÿÿ[Y€\‹Ÿ\… JH»ZKùÿ\›
+	—Ÿ]‹ö[ô[ú»ÿ[Y\òH€\‹Ÿ\»[àÿYŸ]»»ö[H⁄][›HŸYKâ N»ô]\õàBàYà
+ö\ú›\ú€€äHŸ]ö\ú›\ú€€äò[ŸJBàYà
+öYOÀôö]ö[ô»Y]õœÀúöY[ô»€Y\œÀôõZ[ô H»ZKùÿ\›
+	‘›\›]ö\ú›[à]H€\‹Ÿ\»€ãâ N»ô]\õàBàYà
+Ÿ[öYJH[ôŸ[öYJ
+BàYà
+õ€ôPÿ[JH[ôõ€ôPÿ[J
+BàZKò€‹ŸJ
+N»Ÿ]– ò[ŸJBà€\‹–ÿ[HHùYBà€\‹–ò\ãöY[àHò[ŸN»ÿ›[Y[ùòõŸKò€\‹”\›òY
+	Ÿ€\‹À[[ŸI BàZKùÿ\›
+	—€\‹Ÿ\»€éà[›HŸYH⁄]^HŸYKàÿ[ÀòY»»€⁄ÀZŸHH›»‹àôX€‹ôàHY⁄ûHH[ú»\»€à⁄[H[›Hö[Kâ BàBà€€ú›[ô€\‹–ÿ[HH
+
+HOà»€\‹–ÿ[HHò[ŸN»€\‹–ò\ãöY[àHùYN»ÿ›[Y[ùòõŸKò€\‹”\›úô[[›ôJ	Ÿ€\‹À[[ŸI N»]ò]\ãõÿöôX›ùö\⁄XõHH\öYOÀôö]ö[ô»	âà[Y]õœÀúöY[ôŒ»ÿ[Y\òTôXYHHò[ŸHBà⁄[ô›ÀòY]ô[ù\›[ô\ä	ŸŸô€\‹ÿÿ[IÀ›\ù€\‹–ÿ[JBàÀ»ö\ú›\\ú€€àöY]»[ú⁄YH€Y\»[ôXŸ\»
+ô[ùY\Àõ€€\ÀH\ö Nàà€àHŸ^Xõÿ\ô‹àH^YHŸ^Kà[›\à›€ÇàÀ»^Y\Àõ»ÿYŸ]ôYYYàÿ[»\»\›X[òY»»€⁄»õ›[ôà]›\»òX⁄»›]€à]»›€à⁄[à[›HX]ôH‹àöYKÇà]ö\ú›\ú€€àHò[ŸBàÀ»H^YHŸ^H\»Hõ›[ôŸ^H[àH‹\öY⁄‹õ›\öY⁄[ô\àHÿ[Y\òHŸ^K€»]ô]ô\à⁄]»›ô\àHY[ùBàÀ»‹àH[ô[à]Y\»⁄]]‹õ›\⁄[ô]ô\àHY[ùH\»‹[ãÇàÀ»H^YHŸ^H]ô\»[ú⁄YHHÿ[Y\òHŸ^I‹»[ô[
+H›€ô\â‹»ÿ[àX K⁄]õ€€K€⁄»õ›[ô[ôõŸH\õãÇà€€ú›öY]“Ÿ^HHÿ›[Y[ùò‹ôX]Q[[Y[ù
+	ÿù]€â N»öY]“Ÿ^Kù\HH	ÿù]€âŒ»öY]“Ÿ^KöYH	›öY]ÀZŸ^IŒ»öY]“Ÿ^Kò€\‹”ò[YHH	ÿÿ[KXùàöY]ÀZŸ^IŒ»öY]“Ÿ^KöY[àHùYN»öY]“Ÿ^Kô]\Ÿ]õXô[H	’öY]…¬àöY]“Ÿ^Kõ€ò€X⁄»H
+JHOà»Kú›‹õ‹Yÿ][€ä
+N»Ÿ]ö\ú›\ú€€äYö\ú›\ú€€äHBà»€€ú›[ô[Hÿ›[Y[ùôŸ][[Y[ùûRY
+	ÿÿ[K\[ô[	 N»Yà
+[ô[
+H[ô[úô\[ô
+öY]“Ÿ^JN»[ŸHÿ›[Y[ùòõŸKò\[ô
+öY]“Ÿ^JHBàÀ»[ù\ö[‹ú»\»X€\ôYù\ù\à›€àXZ[ä
+N»HŸ^Hô\‹ŸY⁄[HHÿ[YHÿY»]\›õ›õ›ÀÇà€€ú›[îXŸHH
+
+HOà»ûH»ô]\õàHJ[ù\ö[‹úÀö[ú⁄YH€Y\œÀö[ú⁄YJHHÿ]⁄»ô]\õàò[ŸHHBà€€ú›Ÿ]ö\ú›\ú€€àH
+€éàõ€€X[äHOà¬àYà
+€à	âà
+Z[îXŸJ
+HöYOÀôö]ö[ô»Y]õœÀúöY[ô»€Y\œÀôõZ[ô»€Y\œÀõ[›ö[ô JH»ZKùÿ\›
+	—ö\ú›\ú€€à€‹ö‹»[ú⁄YH€Y\»[ôXŸ\Àâ N»ô]\õàBàYà
+€äH»Yà
+€\‹–ÿ[JH[ô€\‹–ÿ[J
+N»Yà
+Ÿ[öYJH[ôŸ[öYJ
+N»Yà
+õ€ôPÿ[JH[ôõ€ôPÿ[J
+HBàö\ú›\ú€€àH€Çàÿ›[Y[ùòõŸKò€\‹”\›ùŸŸ€J	Ÿú[[ŸIÀ€äBàYà
+[€äH»]ò]\ãõÿöôX›ùö\⁄XõHH\öYOÀôö]ö[ô»	âà[Y]õœÀúöY[ôŒ»ÿ[Y\òTôXYHHò[ŸHBàZ[ùöY]“Ÿ^J
+BàYà
+€äHZKùÿ\›
+	—ö\ú›\ú€€éàÿ[»\»\›X[[ôòY»»€⁄»õ›[ôàà‹àH^YHŸ^H›\»òX⁄»›]â BàBà]öY]“Ÿ^P]H	…¬àÀ»ŸY\H€YH€€›\àõ›»ô[›»H€YH⁄\ÀÇà€€ú›XŸRYH
+
+HOà¬à€€ú›YHÿ›[Y[ùôŸ][[Y[ùûRY
+	⁄€YKZY	 K›»Hÿ›[Y[ùôŸ][[Y[ùûRY
+	⁄€YK\›ÿ]⁄	 Bà€€ú›XYHY	âàZYöY[à»Yàù[àYà
+[XY
+Hô]\õÇàYà
+›»	âà\›ÀöY[äH»€€ú›àHXYôŸ]õ›[ô[ô–€Y[ùôX›
+
+Kòõ›€N»›Àú›[Kù‹H	”X]úõ›[ô
+à
+»
+_\BàBà€€ú›VQHH	œ›ô»öY]–õﬁHåççà\öXKZY[èHùùYHèè]HìLãçHLîÕàKçHLàKçHåKçHLàåKçHLàNNçHLàNçHãçHLàãçHLñàãœè⁄\ò€HﬁHåLààﬁOHåLààèHå»ãœè‹›ôœâ¬à€€ú›ëRSëH	œ›ô»öY]–õﬁHåççà\öXKZY[èHùùYHèè⁄\ò€HﬁHåLààﬁOHç»àèHå»ãœè]HìMãçHåMKçHKçHHLHãœè]HìL»LÀç[ãåàãåì»NLåHLÀç[LãåàãåìåHNãœè‹›ôœâ¬à€€ú›Z[ùöY]“Ÿ^HH
+
+HOà¬àöY]“Ÿ^KöY[àHZ[îXŸJ
+BàöY]“Ÿ^Kö[õô\íSHö\ú›\ú€€à»ëRSëàVQBàöY]“Ÿ^Kô]\Ÿ]õXô[Hö\ú›\ú€€à»	Ã‹ô\ú€€â»à	Ã\›\ú€€â¬àöY]“Ÿ^KúŸ]]öXù]J	ÿ\öXK\ô\‹ŸY	À›ö[ô ö\ú›\ú€€äJBà€€ú›Xô[Hö\ú›\ú€€à»	’\ô\ú€€éàHÿ[Y\òHôZ[ô[›H
+äI»à	—ö\ú›\ú€€éàŸYHõ›Y⁄[›\à›€à^Y\»
+äI¬àöY]“Ÿ^Kù]HHXô[»öY]“Ÿ^KúŸ]]öXù]J	ÿ\öXK[Xô[	ÀXô[
+BàBà⁄[ô›ÀòY]ô[ù\›[ô\ä	⁄Ÿ^Y›€âÀ
+JHOà¬àYà
+⁄]R[ú]õÿ⁄ŸY
+Kù\ôŸ]
+HKúô\X]Kò›õŸ^HKõY]RŸ^HKò[Ÿ^HKöŸ^Kù”›Ÿ\êÿ\ŸJ
+HOOH	›â»
+Kù\ôŸ]\»S[[Y[ùù[
+OÀò€‹Ÿ\›Àä	⁄[ú]^\ôXKŸ[X›ÿ€€ù[ùY]XõWI JHô]\õÇàYà
+[îXŸJ
+JHŸ]ö\ú›\ú€€äYö\ú›\ú€€äBàJBàÀ»H›\àÿ[Y\ò\Àúõ€HÿYŸ]ŒàH€ôH
+HŸ[öYH‹àH›»ŸàHöY] H[ôH€€\]\à
+ôX€‹ôH€\
+KÇàÀ»HXY\òõÿ\ô
+[ô›\à[ô[ H‹[àH^Y\â‹»õŸö[K‹à⁄›»Hÿ\›ûH]ô[ùÇà⁄[ô›ÀòY]ô[ù\›[ô\ä	ŸŸú^Y\ã\õŸö[IÀ
+JHOà¬à€€ú›HH›ö[ô 
+H\»›\›€Q]ô[ù
+Kô]Z[œ»	… Kùö[J
+BàYà
+K◊ñÿK^åNWÀãW^ÃãÃüI⁄Kù\›
+JJHô]\õÇàÿ›[Y[ùôŸ][[Y[ùûRY
+	ŸŸ[[Ÿ[	 OÀúô[[›ôJ
+N»ÿ›[Y[ùôŸ][[Y[ùûRY
+	ŸŸ[[Ÿ[][ô\â OÀúô[[›ôJ
+N»ZKò€‹ŸJ
+BàŸ]– ùYJN»õ⁄Y‹[îõŸö[JJBàJBà⁄[ô›ÀòY]ô[ù\›[ô\ä	ŸŸùÿ\›	À
+JHOà»€€ú›HH›ö[ô 
+H\»›\›€Q]ô[ù
+Kô]Z[œ»	… N»Yà
+JHZKùÿ\›
+JHJBà⁄[ô›ÀòY]ô[ù\›[ô\ä	ŸŸúŸ[öYIÀ
+
+HOà»ZKò€‹ŸJ
+N»Ÿ]– ò[ŸJN»›\ùŸ[öYJ
+HJBà⁄[ô›ÀòY]ô[ù\›[ô\ä	ŸŸú›…À
+
+HOà»ZKò€‹ŸJ
+N»Ÿ]– ò[ŸJN»ZŸT⁄›
+
+HJBàÀ»Z\úõ‹àŸ[öYNà›[ô[àúõ€ùŸàH€\‹»òX⁄[ô»]úò[YHHôYõX›[€à›ô\à[›\à⁄›[\ã[ôÿ]ôHBàÀ»X›\ôH»^Hÿ[\ûHZŸH[ûH›ÀÇà⁄[ô›ÀòY]ô[ù\›[ô\ä	ŸŸõZ\úõ‹ã\⁄›	À
+JHOà¬à€€ú›HH
+H\»›\›€Q]ô[ù»Z\úõ‹èŒàëQKìÿöôX›—OäKô]Z[ÀõZ\úõ‹ÇàYà
+[JHô]\õÇàZKò€‹ŸJ
+N»Ÿ]– ò[ŸJBàYà
+ö\ú›\ú€€äHŸ]ö\ú›\ú€€äò[ŸJHÀ»HZ\úõ‹à⁄›‹»[›K€»›\òX⁄»›]Ÿà[›\à›€à^Y\¬àKù\]U€‹õX]ö^
+ùYKò[ŸJBà€€ú›»Hô]»ëQKïôX›‹å 
+KúŸ]úõ€SX]ö^‹⁄][€äKõX]ö^€‹õ
+Bà€€ú›àHô]»ëQKïôX›‹å JKùò[úŸõ‹õQ\ôX›[€äKõX]ö^€‹õ
+N»ãûHH»ãõõ‹õX[^ôJ
+BàÀ»[›H›[ôH]HYùŸàH€\‹»[ôHÿ[Y\òH€⁄‹»[àúõ€H[›\àöY⁄⁄›[\ã€»[›\àôYõX›[€ÇàÀ»⁄›‹»ô\⁄YH[›H[ú›XYŸàY[ô»ôZ[ô[›\à›€àòX⁄ÀÇà€€ú›⁄YHHô]»ëQKïôX›‹å [ãûããû
+Bà‹ÀûHÀû
+»ãû
+àKåHH⁄YKû
+àååé»‹ÀûàHÀûà
+»ãûà
+àKåHH⁄YKûà
+àååÇà]ò]\ãõÿöôX›úõ›][€ãûHHX]ò][åäãûãûäHÀ»HöY›\ôI‹»úõ€ù\»]»ÿÿ[^éà\»\õú»]»H€\‹¬àXùY’öY]»H÷ÿÀû
+»ãû
+àãçÕH
+»⁄YKû
+àKåÀûH
+»KçMKÀûà
+»ãûà
+àãçÕH
+»⁄YKûà
+àKåKÿÀûH⁄YKû
+àåKÀûH
+»KåKÀûàH⁄YKûà
+àåWWBà⁄[ô›ÀúŸ][Y[›]
+
+
+HOà»ZŸT⁄›
+
+N»⁄[ô›ÀúŸ][Y[›]
+
+
+HOà»XùY’öY]»Hù[KL
+HKL
+BàJBà⁄[ô›ÀòY]ô[ù\›[ô\ä	ŸŸú⁄⁄]	À
+
+HOà»ZKò€‹ŸJ
+N»Ÿ]– ò[ŸJN»›\ù⁄⁄]
+
+HJBà€€ú››\ù⁄⁄]H
+
+HOàõ⁄Y[\‹ù
+	Àã‹⁄⁄]ù… Kù[ä
+JHOàKõ‹[î⁄⁄]
+¬àÿ[ùò\ÀŸ€Œà⁄›Ÿ€À€ëúò[YNà
+õäHOà»Yù\îô[ô\àHõàKÿ\›à
+
+HOàZKùÿ\›
+
+Kà€›[ôŒà\ﬁ[ò»
+
+HOà»€€ú›ÿK]WHH]ÿZ]õ€Z\ŸKò[
+⁄[\‹ù
+	Àãÿ[XöY[ùX]Y[Àù… K[\‹ù
+	Àã€]\⁄XÀù… WJN»ô]\õàÿKò[XöY[ù\
+
+K]Kõ]\⁄X’\
+
+WKôö[\ä
+
+Nà\»YYXT›ôX[HOàH^
+HKàÿ]ôYà
+Y
+HOà»Yà
+Y
+Hõ⁄Y[\‹ù
+	Àã€^Qÿ[\ûKù… Kù[ä
+ HOàÀôõ\⁄ÿ]ôY
+	‘⁄⁄]	À‹[ëÿ[\ûJJN»[ŸHZKùÿ\›
+	’H⁄⁄]€›[õ›ôHÿ]ôY€à\»]öXŸH
+›‹òYŸHù[‹àHö]ò]H⁄[ô› Kâ HKàJJBà€€ú›‹[ëÿ[\ûHH
+
+HOà»Ÿ]– ò[ŸJN»õ⁄Y[\‹ù
+	Àã€^Qÿ[\ûKù… Kù[ä
+ HOàÀõ‹[ì^Qÿ[\ûJ»ÿ\›à
+
+HOàZKùÿ\›
+
+K⁄›àZŸT⁄›Ÿ[öYNà›\ùŸ[öYK⁄⁄]à›\ù⁄⁄]JJHBà⁄[ô›ÀòY]ô[ù\›[ô\ä	ŸŸôÿ[\ûIÀ‹[ëÿ[\ûJBÇÇà\ôõ‹õX[òŸKõX\ö 	ŸŸúôKZ[ú]	 Bà€€ú›[ú]H‹ôX]R[ú]
+ÿ[ùò\À›X⁄ÀùXã⁄]R[ú]õÿ⁄ŸY
+BàÀ»Y[à›Xú»Ÿ\õ‹à[ûHYÿXﬁHÿ[\úÀÇà]\›
+	»ÿÿ[KZ[â KòY]ô[ù\›[ô\ä	ÿ€X⁄…À
+
+HOà[ú]õùYŸVõ€€JLçå
+JBà]\›
+	»ÿÿ[K[›]	 KòY]ô[ù\›[ô\ä	ÿ€X⁄…À
+
+HOà[ú]õùYŸVõ€€Jçå
+JBà]\›
+	»ÿÿ[K]\õâ KòY]ô[ù\›[ô\ä	ÿ€X⁄…À
+
+HOà[ú]õùYŸS€⁄ LML
+JBàÀ»[ôYH⁄‹ù›]»⁄\ôHH‘‘»õ›Œ»‹[ö[ô»Hÿ[Y\òHò]Ÿ\àô]ô\àô\‹⁄][€ú»]»ù]€ãÇà€€ú›ÿ[Qÿ⁄»Hÿ›[Y[ùôŸ][[Y[ùûRY
+	ÿÿ[KYÿ⁄… Bà€€ú›ÿ[UŸŸ€HHÿ›[Y[ùú]Y\ûTŸ[X›‹èSù]€ë[[Y[ùä	»ÿÿ[K]ŸŸ€I Bà€€ú›ÿ[T[ô[Hÿ›[Y[ùú]Y\ûTŸ[X›‹èS[[Y[ùä	»ÿÿ[K\[ô[	 BàYà
+ÿ[Qÿ⁄ Hÿ[Qÿ⁄ÀöY[àHò[ŸBàÿ[UŸŸ€OÀòY]ô[ù\›[ô\ä	ÿ€X⁄…À
+JHOà¬àKú›‹õ‹Yÿ][€ä
+BàYà
+Xÿ[T[ô[Xÿ[UŸŸ€JHô]\õÇà€€ú›‹[àHÿ[T[ô[öY[Çàÿ[T[ô[öY[àH[‹[Çàÿ[UŸŸ€KúŸ]]öXù]J	ÿ\öXKY^[ôY	À‹[à»	›ùYI»à	Ÿò[ŸI BàJBàÿ›[Y[ùòY]ô[ù\›[ô\ä	‹⁄[ù\ô›€âÀ
+JHOà¬àYà
+Xÿ[T[ô[ÿ[T[ô[öY[àXÿ[Qÿ⁄ Hô]\õÇàYà
+ÿ[Qÿ⁄Àò€€ùZ[ú Kù\ôŸ]\»õŸJJHô]\õÇàÿ[T[ô[öY[àHùYBàÿ[UŸŸ€OÀúŸ]]öXù]J	ÿ\öXKY^[ôY	À	Ÿò[ŸI BàJBàÿ›[Y[ùú]Y\ûTŸ[X›‹ä	»ÿÿ[K^õ€€KZ[â OÀòY]ô[ù\›[ô\ä	ÿ€X⁄…À
+
+HOà[ú]õùYŸVõ€€JLçå
+JBàÿ›[Y[ùú]Y\ûTŸ[X›‹ä	»ÿÿ[K^õ€€K[›]	 OÀòY]ô[ù\›[ô\ä	ÿ€X⁄…À
+
+HOà[ú]õùYŸVõ€€Jçå
+JBàÿ›[Y[ùú]Y\ûTŸ[X›‹ä	»ÿÿ[K[‹òö]	 OÀòY]ô[ù\›[ô\ä	ÿ€X⁄…À
+
+HOà[ú]õùYŸS€⁄ LML
+JBàÿ›[Y[ùú]Y\ûTŸ[X›‹ä	»ÿÿ[K]\õã[Yù	 OÀòY]ô[ù\›[ô\ä	ÿ€X⁄…À
+
+HOà[ú]õùYŸS€⁄ ML
+JBàÀ»õŸH€€ùõ€à\õà€àH‹›»òXŸH€€Y][ô»
+HZ\úõ‹ãHúöY[ôHöY] KàHõŸHŸ^\»€àHÿ[Y\òBàÀ»[ô[H€€ùõ€»YŸH[àHY[ùK‹àH[ôà€àHŸ^Xõÿ\ôàYù\»H^Y\â‹»›€àYùÇà]\õê[ö[HHà€€ú›\õêõŸHH
+Œàù[Xô\äHOà¬àYà
+ŸX][ôÀú⁄][ô»öYOÀôö]ö[ô»Y]õœÀúöY[ô H»ZKùÿ\›
+	‘›[ô\ö\ú›[à\õãâ N»ô]\õàBà€€ú›úõ€HHòXŸVX]ÀHX]ò][åäX]ú⁄[ä»Húõ€JKX]ò€‹ »Húõ€JJKH\ôõ‹õX[òŸKõõ› 
+Bàÿ[òŸ[[ö[X][€ëúò[YJ\õê[ö[JBà€€ú››\H
+
+HOà¬à€€ú›»HX]õZ[äK
+\ôõ‹õX[òŸKõõ› 
+HH
+H»çå
+KHHúõ€H
+»
+à
+HH
+HH H
+äà BàòXŸVX]»HBà]ò]\ãôòXŸJX]ú⁄[äJKX]ò€‹ JKKùYJBàYà
+»JH\õê[ö[HHô\]Y\›[ö[X][€ëúò[YJ›\
+BàBà›\
+
+BàBà€€ú›\õêûHH
+Nàù[Xô\äHOà\õêõŸJòXŸVX]»
+»JBà€€ú›òXŸPÿ[Y\òHH
+
+HOà\õêõŸJX]ò][åäÿ[Y\òKú‹⁄][€ãûH]ò]\ãõÿöôX›ú‹⁄][€ãûÿ[Y\òKú‹⁄][€ãûàH]ò]\ãõÿöôX›ú‹⁄][€ãûäJBàÿ›[Y[ùú]Y\ûTŸ[X›‹ä	»ÿÿ[KXõŸK[Yù	 OÀòY]ô[ù\›[ô\ä	ÿ€X⁄…À
+JHOà»Kú›‹õ‹Yÿ][€ä
+N»\õêûJX]îH»
+HJBàÿ›[Y[ùú]Y\ûTŸ[X›‹ä	»ÿÿ[KXõŸK\öY⁄	 OÀòY]ô[ù\›[ô\ä	ÿ€X⁄…À
+JHOà»Kú›‹õ‹Yÿ][€ä
+N»\õêûJSX]îH»
+HJBàÿ›[Y[ùú]Y\ûTŸ[X›‹ä	»ÿÿ[KYòXŸK[YI OÀòY]ô[ù\›[ô\ä	ÿ€X⁄…À
+JHOà»Kú›‹õ‹Yÿ][€ä
+N»òXŸPÿ[Y\òJ
+HJBà€€ú›€€\[ö[€àH⁄]SY[ù‹ä
+BàÀ»ŸY\H^\›[ô»ôX]\ôKYõY»ôXY[ô‹[€ò[\⁄»X›[€é»ÿÿ[[ô]ô\àÿZ]»õ‹àHŸ\ùöXŸKÇàõ⁄Y[\‹ù
+	Àãÿ\⁄÷òZòKù… Kù[ä\ﬁ[ò»HOà¬àYà
+]ÿZ]Kò\⁄÷òZòS€ä
+JH€€\[ö[€ãô[òXõP\⁄ 
+
+HOàKõ‹[ê\⁄÷òZòJ
+JBàJKòÿ]⁄
+
+
+HOàﬂJBà⁄[ô›ÀòY]ô[ù\›[ô\ä	⁄Ÿ^Y›€âÀ
+JHOà¬àYà
+⁄]R[ú]õÿ⁄ŸY
+Kù\ôŸ]
+HKúô\X]Kò›õŸ^HKõY]RŸ^HKò[Ÿ^JHô]\õÇà€€ú›»HKöŸ^Kù”›Ÿ\êÿ\ŸJ
+BàYà
+»OOH	‹I H\õêûJX]îH»
+N»[ŸHYà
+»OOH	‹â H\õêûJSX]îH»
+BàJBàÀ»ÿ⁄»X›]ôH›]Hõ€›‹»⁄X⁄]ô\à[ô[\»‹[ãÇà€€ú›ò]êù]€ú»HÀããôÿ›[Y[ùú]Y\ûTŸ[X›‹ê[Sù]€ë[[Y[ùä	»€ò]àöX€€ãXùâ WBàõ‹à
+€€ú›àŸàò]êù]€ú HãòY]ô[ù\›[ô\ä	ÿ€X⁄…À
+
+HOà»õ‹à
+€€ú›»Ÿàò]êù]€ú HÀò€\‹”\›ùŸŸ€J	ÿX›]ôIÀ»OOHäHJBàô]»]]][€ìÿúŸ\ùô\ä
+
+HOà»Yà
+Yÿ›[Y[ùòõŸKò€\‹”\›ò€€ùZ[ú 	‹⁄Y][‹[â JHõ‹à
+€€ú›»Ÿàò]êù]€ú HÀò€\‹”\›úô[[›ôJ	ÿX›]ôI HJBàõÿúŸ\ùôJÿ›[Y[ùòõŸK»]öXù]\ŒàùYK]öXù]Qö[\éà…ÿ€\‹…◊HJBÇà[›[ùõ›YöXÿ][€ú 
+Bà]ö[ô⁄]U\]HH⁄]U\]R[ô^
+◊JBàÀ»⁄]	‹»ô]ŒàXõXÀ›\]\Àöú€€ã€ôH\›Ÿàô[X\ŸHõ›\ÀàXX⁄[ùûH[ô»€òŸH[àHõ›YöXÿ][€ú»
+ô]Ÿ\›àÀ»€à‹⁄]H[ö»⁄\ôH\ôH\»€ôJN»Hô]Ÿ\›\»[€»Ÿ[ù€òŸH\»H€ôH[\ùûHHŸ\ùô\à»^Y\ú¬àÀ»⁄»\õôY€ôH[\ù»€à
+\K◊€õ›YûKùÀúõÿYÿ\›\]JKàY[ô»[à[ùûH»]ö[H\»[]ZŸ\ÀÇà⁄[ô›ÀúŸ][Y[›]
+
+
+HOà¬àõ⁄Yô]⁄
+	À›\]\Àöú€€âÀ»ÿX⁄Nà	€õÀXÿX⁄I»JKù[ä
+äHOà
+ãõ⁄»»ãöú€€ä
+Hàù[
+JKù[ä
+à»\]\œŒà⁄]U\]V◊HHù[
+HOà¬à€€ú›\›H
+\úò^Kö\–\úò^JÀù\]\ H»ù\]\»à◊JKôö[\ä
+JHOàH	âà\[ŸàKöYOOH	‹›ö[ô…»	âà\[ŸàKù]HOOH	‹›ö[ô…»	âà
+KòõŸHOOH[ôYö[ôY\[ŸàKòõŸHOOH	‹›ö[ô… JBàYà
+[\›õ[ô›
+Hô]\õÇàÀ»^ò\»ÿZ]àHô]»^Y\àX\ú»Xõ›][H€õHYù\à\‹⁄[ô»Hö\ú›\‹€€à
+H€‹ôH€‹€€Y\»ö\ú›
+KÇàö[ô⁄]U\]HH⁄]U\]R[ô^
+\›
+BàYà
+Xÿ‘⁄Y]öY[à	âàÿ‘⁄Y]ò€\‹”\›ò€€ùZ[ú 	ÿÿÀ[õ›YöXÿ][€ú… JHô[ô\ìõ›\ 
+Bà€€ú›Ÿ[ôH
+
+HOà»õ‹à
+€€ú›HŸà\›
+Hõ›YûJKù]KKòõŸHœ»	…ÀKöY⁄]U\]PX›[€äJOÀô€ HBàYà
+[ôYY—ö\ú›€›\úŸJ
+JHŸ[ô
+
+Bà[ŸH»€€ú›ÿZ]H⁄[ô›ÀúŸ][ù\ùò[
+
+
+HOà»Yà
+[ôYY—ö\ú›€›\úŸJ
+JH»⁄[ô›Àò€X\í[ù\ùò[
+ÿZ]
+N»⁄[ô›ÀúŸ][Y[›]
+Ÿ[ôåÃ
+HHKL
+HBàÀ»Hô]Ÿ\›õ›H\»H€ôH[\ùàHŸ\ùô\àŸ[ô»]€òŸK»]ô\û[€ôH⁄][\ù»€à
+][‹›€ôHH^JKÇà€€ú›]\›H\›€\›õ[ô›HWHBàûH¬àYà
+]\›ú\⁄OOHò[ŸH	âàÿÿ[›‹òYŸKôŸ]][J	ŸŸõô]‹‘[ô… HOOH]\›öY
+H¬à⁄[ô›ÀúŸ][Y[›]
+
+
+HOà»õ⁄Yô]⁄
+ÿ\K€Y\‹ÿYŸ\œ€‹[ô]‹À\[ô…öYIŸ[ò€ŸUTíP€€\€ô[ù
+]\›öY
+_X
+Kù[ä
+äHOà»Yà
+ãõ⁄ Hÿÿ[›‹òYŸKúŸ]][J	ŸŸõô]‹‘[ô…À]\›öY
+HJKòÿ]⁄
+
+
+HOà[ôYö[ôY
+HKÃÃ
+BàBàHÿ]⁄» àö]ò]H[ŸH
+ã»BàJKòÿ]⁄
+
+
+HOà[ôYö[ôY
+BàK
+BàÀ»Hô]Ÿ\àô\ú⁄[€àŸàHÿ[YK]ôH⁄[òŸH\»Xà‹[ôYàŸôô\ôY
+‹àÿYY€àH]Hÿ‹ôY[äKÇàõ⁄Y[\‹ù
+	ÀãŸúô\⁄ô\‹Àù… Kù[ä
+JHOàKùÿ]⁄õ‹ï\]\ »€ï]Nà
+
+HOàYÿ›[Y[ùôŸ][[Y[ùûRY
+	€Y[ùI OÀöY[àJJBàÀ»€ô\»⁄][\ù»€àX⁄»\Hô]Ÿ\›õ›YöXÿ][€à\⁄Y€à
+›Àöú H€àZ\àô^ö\⁄]ÇàûH»Yà
+	‹Ÿ\ùöXŸU€‹öŸ\â»[àò]öYÿ]‹äHõ⁄Yò]öYÿ]‹ãúŸ\ùöXŸU€‹öŸ\ãôŸ]ôY⁄\›ò][€ä	À‹›Àöú… Kù[ä
+äHOàèÀù\]J
+JKòÿ]⁄
+
+
+HOà[ôYö[ôY
+HHÿ]⁄» à[ú›\‹ùY
+ã»Bà[ú›[^Y\ú 
+BàYà
+[ÿÿ[›‹òYŸKôŸ]][J	ŸŸùŸ[€€YY	 H	âà[ÿÿ[›‹òYŸKôŸ]][J	ŸŸúö]ûKù\Ÿ\õò[YI JHõ›YûJ	’Ÿ[€€YH»‹ö[ô\›öX›	À	–⁄€‹ŸHX\õà[àH⁄]HY[ùH‹à\\»õ›YöXÿ][€à»YY]òZòH]ÿ[\\Àà\‹»H⁄X⁄‹»»YHŸ\ùYöXÿ]H»[›\à’ãâÀ	›Ÿ[€€YIÀ	‹XŸNêÿ[\\… Bàÿÿ[›‹òYŸKúŸ]][J	ŸŸùŸ[€€YY	À	ÃI BàÀ»€€Ÿ›\úö\ŸNà€ôH€Ÿù]€à‹ôY][ô»\àÿÿ[^H
+›ôXZÀX]ÿ\ôKõ»ô]€‹ö KÇàûH¬à€€ú›^HHô]»]J
+Kù”ÿÿ[Q]T›ö[ô 	Ÿ[ãP–I HÀ»VVVKSSKQ[àÿÿ[ÇàYà
+ÿÿ[›‹òYŸKôŸ]][J	ŸŸô]€ë‹ôY][ô… HOOH^JH¬àÿÿ[›‹òYŸKúŸ]][J	ŸŸô]€ë‹ôY][ô…À^JBà€€ú››ôXZ»HX]õX^
+ù[Xô\äŸ]ÿ]ôJ
+Kú›ôXZ H
+Bà€€ú›[ôHH›ôXZ»èHÇà»›[úö\ŸH›ô\àH^òH0≠»	‹›ôXZﬂKY^H›ôXZÀàŸY\⁄›⁄[ô»\òàà	‘›[úö\ŸH›ô\àH^òKàH\›öX›\»ÿZ⁄[ô»\⁄][›Kâ¬à⁄[ô›ÀúŸ][Y[›]
+
+
+HOàõ›YûJ	—€€Ÿ[‹õö[ô…À[ôK	Ÿ]€âÀ	‹XŸNïH‹ö[ôö[ô… KL
+BàBàHÿ]⁄» àö]ò]H[ŸH
+ã»Bà€êX›]ö]J
+⁄[ôXô[]Z[
+HOà¬àYà
+⁄[ôOOH	›^	 Hõ›YûJ	—ò[Z[Hô\]Y\›	À	€Xô[Kà	Ÿ]Z[X[ôYö[ôY	‹[ô[úõŸö[I Bà[ŸHYà
+⁄[ôOOH	‹⁄⁄[	»	âàXô[ú›\ù’⁄]
+	‘\‹ŸY	 JH¬àõ›YûJ	–€›\úŸH€€\]IÀ	€Xô[Kà	Ÿ]Z[X[ôYö[ôY	‹[ô[úõŸö[I BàÀ»H\›ÿ[\\»€›\úŸNà‹òYX][€à\»ôXYKÇàYà
+ÿ[ë‹òYX]J
+H	âàY‹òYX]Y€ä
+JH⁄[ô›ÀúŸ][Y[›]
+
+
+HOàõ›YûJ	÷[›Hö[ö\⁄Yÿ[\\»<'„§…À	—]ô\ûH€›\úŸH[à[⁄^€‹õ»\‹ŸYà[›\à‹òYX][€à\»ôXYNàÿ\[ô€›€à\ôHÿZ][ô»[àH‹ôX][âÀ	Ÿ‹òY\ôXYIÀ	‹[ô[ô\€XI KML
+BàBà[ŸHYà
+Xô[OOH	‘⁄Y€ã]\õ€ù\… Hõ›YûJ	‘⁄Y€ã]\õ€ù\…À]Z[[ôYö[ôY	ÿò[[òŸI BàJBà€€ú›ÿ\ôY\ì‹[ô\úŒàôX€‹ô	ÿÿ\ôY\â»	ŸôYY	À
+
+HOàõ⁄YàH»ÿ\ôY\éà
+
+HOàﬂKôYYà
+
+HOàﬂHBà[ö]ÿ\ôY\ä»ÿ\›à
+JHOàZKùÿ\›
+JKò[ö’\àôYYò[ö’\JBà›\ùôYY 
+JHOàZKùÿ\›
+JJBàÀ»H€ôÀ]\õH^HôX€‹ôôZ[ôH\ú€€ò[]HôXY[ô»
+\ú€€òKù K[ô€YH›Yôà
+›Yôãù KÇà›\ù\ú€€òJ
+Bà[ö]›Yôä»ÿ\›à
+JHOàZKùÿ\›
+JK‹[î[ô[à
+
+HOàZKõ‹[ä
+K‹[ìX\à
+
+HOàZKõ‹[ä	ÿ⁄]I HJBà»€€ú›‹[àHZKõ‹[é»ZKõ‹[àH
+^òJHOà»õ›T[ô[
+
+N»‹[ä^òJHHBà›\ùÿ\⁄[\ù
+
+Bà›\ùô\]][€ä
+Bàõ⁄Y[\‹ù
+	Àãÿÿ\ôÀù… Kù[ä
+JHOàKú›\ùÿ\ô 
+
+HOàZKùÿ\›
+
+JJBàÀ»›\ù[€Y[ù»X⁄‹»[[YYX][H⁄[àH[€Y[ù\»]ôN»[ù\ö[‹ú»\»X€\ôYù\ù\à›€ã€»›X\ôHãÇà›\ù[€Y[ù 
+
+HOà»ûH»ô]\õà[ù\ö[‹úÀö[ú⁄YH»»àYMéàYMHà»à‹Àûéà‹ÀûàHHÿ]⁄»ô]\õà»à‹Àûéà‹ÀûàHHJBà›Xúÿ‹öXôJ
+ò[öŸY\
+HOà»Yà
+ò[öŸY\
+HôYYò[ö’\
+ò[ö—õ‹äŸ]ÿ]ôJ
+Kû
+KõXô[
+HJBà›Xúÿ‹öXôJ
+ò[öŸY\
+HOà»Yà
+ò[öŸY\
+Hõ›YûJ	‘ò[ö»\	À[›H\ôHõ›»	‹ò[ö—õ‹äŸ]ÿ]ôJ
+Kû
+KõXô[Kò[ôYö[ôY	‹[ô[úõŸö[I HJBàÀ»X\]ô\»[ú⁄YHHôYK[[ôHY[ùN»HY[ùH›\ù»€€\ŸY€»Hÿ‹ôY[à›^\»€X\ãÇàÿ›[Y[ùòõŸKò€\‹”\›òY
+	‹òZ[\⁄]	 Bà€€ú›òZ[ŸŸ€HH]\›Sù]€ë[[Y[ùä	»‹òZ[]ŸŸ€I BàòZ[ŸŸ€KúŸ]]öXù]J	ÿ\öXKY^[ôY	À	Ÿò[ŸI BàÀ»€€ùõ€Ÿ[ùôH
+T€ôK\›[JNà€ôHY[ùHù]€à€àÿ‹ôY[é»]ô\û][ô»[ŸH]ô\»[ú⁄YKÇà€€ú›ò]àH]\›S[[Y[ùä	»€ò]â Bà€€ú›ÿ‘⁄Y]H]\›S[[Y[ùä	»ÿÿÀ\⁄Y]	 Bà€€ú›⁄Y]]HH]\›S[[Y[ùä	»ÿÿÀ\⁄Y]]]I Bà€€ú›⁄Y]õŸHH]\›S[[Y[ùä	»ÿÿÀ\⁄Y]XõŸI Bà€€ú›Z[ù›]\»H
+
+HOà¬à]\›
+	»ÿÿÀXò[[òŸI Kù^€€ù[ùH		ŸŸ]ÿ]ôJ
+KõYŸ\ãù”ÿÿ[T›ö[ô 	Ÿ[ãUT…À»Z[ö[][QúòX›[€ëY⁄]ŒàãX^[][QúòX›[€ëY⁄]ŒààJ_Xà]\›
+	»ÿÿÀ\ò[ö… Kù^€€ù[ùH	‘^H[€ô^H[ô\›‹ûI¬àBàÀ»\ŸH\ôH⁄‹ù›]Œ»ù[ôYY»[ô\ú€€ò[\ŸY›YŸŸ\›[€ú»]ôHôZ[ôZ\àù]€úÀÇà›\ùõ‹ñ[›J
+Bà€€ú›X⁄‹»Hÿ›[Y[ùò‹ôX]Q[[Y[ù
+	‹ŸX›[€â BàX⁄‹ÀöYH	ÿÿÀ\]ZX⁄ÀX⁄⁄XŸ\…¬àX⁄‹ÀúŸ]]öXù]J	ÿ\öXK[Xô[	À	‘]ZX⁄»⁄]HX›[€ú… Bà€€ú›ôYY“Ÿ^HH]\›Sù]€ë[[Y[ùä	»ÿÿÀ[ôYY… BàôYY“Ÿ^KòôYõ‹ôJX⁄‹ BàôYY“Ÿ^Kò€\‹”ò[YHH	ÿÿÀ\]ZX⁄ÀX⁄⁄XŸI¬àX⁄‹Àò\[ô
+ôYY“Ÿ^JBà€€ú›õ‹ñ[›RŸ^HHÿ›[Y[ùò‹ôX]Q[[Y[ù
+	ÿù]€â N»õ‹ñ[›RŸ^Kò€\‹”ò[YHH	ÿÿÀ\]ZX⁄ÀX⁄⁄XŸI¬à€€ú›ô]öY]“Ÿ^HHÿ›[Y[ùò‹ôX]Q[[Y[ù
+	‹€X[	 Bàõ‹ñ[›RŸ^Kò\[ô
+ÿ›[Y[ùò‹ôX]U^õŸJ	—õ‹à[›I Kô]öY]“Ÿ^JBàõ‹ñ[›RŸ^Kù\HH	ÿù]€â¬àõ‹ñ[›RŸ^KöYH	ÿÿÀYõ‹ã^[›KZŸ^I¬àõ‹ñ[›RŸ^Kõ€ò€X⁄»H
+
+HOà‹[î⁄Y]
+	—õ‹à[›IÀ
+
+HOà¬à€€ú›ÿ\ôH[
+	Ÿ]âÀ	…À	ÿÿÀZYX\À\⁄Y]	 Bà⁄Y]õŸKúô\XŸP⁄[ô[äÿ\ô
+BàZ[ùõ‹ñ[›Jÿ\ôX⁄‹Àú]Y\ûTŸ[X›‹èS[[Y[ùä	»ÿÿÀYôX]\ôY	 OÀô]\Ÿ]ô\›[ò][€äBàYà
+ÿ\ôöY[äH⁄Y]õŸKúô\XŸP⁄[ô[ä[
+	‹	À	”õ»›YŸŸ\›[€ú»öY⁄õ›ÀàûHH\‹€€à‹àö\⁄]HXŸH[ô⁄X⁄»òX⁄Àâ JBàJBàX⁄‹Àò\[ô
+õ‹ñ[›RŸ^JBàYà
+◊‘’QS◊’UW◊ H¬àX⁄‹Àò€\‹”\›òY
+	ÿÿÀ]ÿ[][ôYY… BàX⁄‹Àúô\[ô
+]\›Sù]€ë[[Y[ùä	»ÿÿÀ\›]\… JBàõ‹ñ[›RŸ^KöY[àHùYBàBà€€ú›ÿÿ[RŸ^HHÿ›[Y[ùò‹ôX]Q[[Y[ù
+	ÿù]€â Bàÿÿ[RŸ^Kù\HH	ÿù]€âŒ»ÿÿ[RŸ^KöYH	ÿÿÀ\ÿÿ[K\ô\›[YIŒ»ÿÿ[RŸ^Kò€\‹”ò[YHH	ÿÿÀ\]ZX⁄ÀX⁄⁄XŸIŒ»ÿÿ[RŸ^KöY[àHùYBàÿÿ[RŸ^Kù^€€ù[ùH	‘ô\›[YHÿÿ[H[òõﬁ	¬àÿÿ[RŸ^Kõ€ò€X⁄»H
+
+HOà¬àŸ]– ò[ŸJBàõ⁄Y[\‹ù
+	Àã‹òX›XŸSXãù… Kù[äHOàKúù[ìXä	‹ÿÿ[\…ÀùYK»‹XŸNà	‹ÿÿ[R[òõﬁ	»JJBàBàX⁄‹ÀòYù\äÿÿ[RŸ^JBàÀ»Y[ùHŸ^\»]‹[àHYŸH›òZY⁄]ÿ^H
+õ›õ›Y⁄H[ö»‹àH[ô[
+HXX⁄]€ÀÇà€€ú›QSïW—QàôX€‹ô›ö[ôÀ›ö[ôœàH»	ÿÿÀ\òY\âŒà	Ÿ€ŒúòY\âÀ	€ò]ãX⁄Z[ú…Œà	Ÿ€Œò⁄Z[ú…À	€ò]ãZXâŒà	Ÿ€Œúõ€\…À	€ò]ã\]Z^âŒà	Ÿ€Œú]Z^âÀ	ÿÿÀ\]Y\›…Œà	Ÿ€Œú]Y\›…À	ÿÿÀ[\Ÿ…Œà	Ÿ€ŒõY\‹ÿYŸ\…À	ÿÿÀXÿ\ôY\âŒà	Ÿ€ŒõX\õâÀ	€ò]ã\^Y\ú…Œà	Ÿ€Œú^Y\ú…»Bàò]ãòY]ô[ù\›[ô\ä	ÿ€X⁄…À
+JHOà»€€ú›YH
+Kù\ôŸ]\»S[[Y[ùù[
+OÀò€‹Ÿ\›Àä	ÿù]€â OÀöY»€€ú›»HY»QSïW—Q⁄YHà[ôYö[ôY»Yà
+ HÿúŸ\ùôV[›J HKùYJBà⁄[ô›ÀòY]ô[ù\›[ô\ä	ŸŸôÿ[\ûIÀ
+
+HOàÿúŸ\ùôV[›J	Ÿ€Œôÿ[\ûI JBàò]ãö[ô\ùHùYBà€€ú›€‹ŸT⁄Y]H
+
+HOà»ÿ‘⁄Y]öY[àHùYN»ÿ‘⁄Y]ò€\‹”\›úô[[›ôJ	ŸKX⁄]	À	ŸKZ[òõﬁ	À	ÿÿÀ[õ›YöXÿ][€ú… N»ÿ›[Y[ùòõŸKò€\‹”\›úô[[›ôJ	ÿÿÀ\⁄Y][€â N»⁄Y]õŸKúô\XŸP⁄[ô[ä
+HBà]òZŸU⁄[î›[H
+
+HOà» àŸ]€òŸHHX\[\ú»^\›
+ã»Bà]ﬁ[ò‘›Y[”Y[ùHH
+€‹[éàõ€€X[äHOà» à[›[ùYYù\àHY[ùHõ›]\»
+ã»Bà€€ú›Ÿ]–»H
+‹[éàõ€€X[äHOà¬àYà
+‹[äH›‹\‹⁄[ô‘‹YX⁄
+
+Bàÿ›[Y[ùòõŸKò€\‹”\›ùŸŸ€J	‹òZ[\⁄]	À[‹[äBàò]ãö[ô\ùH[‹[àÀ»Ÿ^Xõÿ\ô[ôÿ‹ôY[àôXY\ú»⁄⁄\H⁄]Y[ùH€¬àòZ[ŸŸ€KúŸ]]öXù]J	ÿ\öXKY^[ôY	À›ö[ô ‹[äJBàﬁ[ò‘›Y[”Y[ùJ‹[äBàÀ»€ôH^Y\à]H[YNà‹[ö[ô»HY[ùH⁄]»[ûH‹[à[ô[€»H€»ô]ô\à›X⁄ÀÇàYà
+‹[äH»Yà
+ZKö\”‹[ä
+JHZKò€‹ŸJ
+N»Z[ù›]\ 
+N»Z[ùôYY–ÿ\ô
+ôYY“Ÿ^KùYJN»ÿÿ[RŸ^KöY[àH\ÿÿ[R[òõﬁôXYJ
+N»ô]öY]“Ÿ^Kù^€€ù[ùHõ‹ñ[›Tô]öY] X⁄‹Àú]Y\ûTŸ[X›‹èS[[Y[ùä	»ÿÿÀYôX]\ôY	 OÀô]\Ÿ]ô\›[ò][€äHœ»	—ö[ô€€Y][ô»»…Œ»⁄[ô›ÀúŸ][Y[›]
+
+
+HOàòZŸU⁄[î›[
+
+KÕL
+HBà[ŸH€‹ŸT⁄Y]
+
+BàBàŸ]–‘ôYàHŸ]–¬à€€ú›[H»^[ô»Ÿ^[ŸàS[[Y[ùY”ò[YSX\äYŒàÀ^H	…À€»H	… HOà»€€ú›àHÿ›[Y[ùò‹ôX]Q[[Y[ù
+Y N»Yà
+^
+Hãù^€€ù[ùH^»Yà
+€ Hãò€\‹”ò[YHH€Œ»ô]\õààBà€€ú›⁄[àH
+]àù[Xô\äHOàô]»]J]
+Kù”ÿÿ[T›ö[ô [ôYö[ôY»^Nà	€ù[Y\öX…À[€ùà	‹⁄‹ù	À›\éà	ÃãYY⁄]	ÀZ[ù]Nà	ÃãYY⁄]	»JBàÀ»Y\[ö‹»úõ€Hõ›YöXÿ][€úÀ€Y\‹ÿYŸ\Œàò]ô[»HXŸK‹[àH[ô[⁄]‹àò[[òŸKÇà€€ú›õ€›»H
+€œŒà›ö[ô HOà¬àYà
+Y€ Hô]\õàò[ŸBàÿúŸ\ùôV[›J€Àú›\ù’⁄]
+	ŸNâ H»	Ÿ€ŒõY\‹ÿYŸ\…»à€ŒâŸ€ﬂX
+BàŸ]– ò[ŸJBàYà
+€»OOH	ÿ⁄]	»€»OOH	€Y\‹ÿYŸ\… H»Ÿ]– ùYJN»õ⁄Y‹[í[òõﬁ
+
+N»ô]\õàùYHBàYà
+€Àú›\ù’⁄]
+	ŸNâ JH»Ÿ]– ùYJN»õ⁄Y‹[ïôXY
+€Àú€XŸJ JN»ô]\õàùYHBàYà
+€»OOH	ÿò[[òŸI H»Ÿ]– ùYJN»‹[êò[[òŸJ
+N»ô]\õàùYHBàYà
+€Àú›\ù’⁄]
+	⁄[ùö]Nâ JH»Ÿ]– ùYJN»õ⁄Y‹[ëúöY[ô 
+N»ô]\õàùYHBàYà
+€»OOH	ŸôYY	»€»OOH	ÿÿ\ôY\â H»Ÿ]– ùYJN»ÿ\ôY\ì‹[ô\ú÷Ÿ€◊J
+N»ô]\õàùYHBàYà
+€»OOH	›€€ú‹›[Y[YI H»Ÿ]– ùYJN»‹[ìY[Y\ ùYJN»ô]\õàùYHBàYà
+€Àú›\ù’⁄]
+	‹XŸNâ JH»ò]ô[€⁄ €Àú€XŸJäKùYJN»ô]\õàùYHBàYà
+€Àú›\ù’⁄]
+	Ÿ\⁄Œâ JH¬à€€ú›\⁄»H€Àú€XŸJJBàYà
+…‹‹›	À	‹\ú…À	ÿ€€ùô\ù	À	‹›ZŸIÀ	ŸYöIÀ	‹ú	À	‹€€	À	ÿò\ŸI◊Kö[ò€Y\ \⁄ JH¬àZKõ‹[ä	›òYIÀ»\⁄Œà\⁄»\»[\‹ù
+	Àã€\‹€€ì[ö‹Àù… Kë\⁄»JBàô]\õàùYBàBàBàYà
+€»OOH	ÿ€›\úŸNõX\öŸ][ô… H»ZKõ‹[ä	€X\õâÀ»€›\úŸNà	€X\öŸ][ô…»JN»ô]\õàùYHBàYà
+€»OOH	‹õŸö[Nòÿ\ô… H¬àZKõ‹[ä	‹õŸö[I Bà⁄[ô›Àúô\]Y\›[ö[X][€ëúò[YJ
+
+HOà¬à€€ú›ÿ\ô»Hÿ›[Y[ùú]Y\ûTŸ[X›‹èS]Z[—[[Y[ùä	»‹⁄Y]]Z[÷Ÿ]K\õŸö[K\ŸX›[€èXÿ\ô◊I BàYà
+Xÿ\ô Hô]\õÇàÿ\ôÀõ‹[àHùYN»ÿ\ôÀúÿ‹õ€[ù’öY] »õÿ⁄Œà	€ôX\ô\›	»JBàÿ\ôÀú]Y\ûTŸ[X›‹ä	‹›[[X\ûI OÀôõÿ›\ »ô]ô[ùÿ‹õ€àùYHJBàJBàô]\õàùYBàBàYà
+€Àú›\ù’⁄]
+	‹[ô[â JH»ZKõ‹[ä€Àú€XŸJäH\»\ò[Y]\úœ\[ŸàZKõ‹[èñÃJN»ô]\õàùYHBàYà
+€»OOH	Ÿÿ[\ûI»€»OOH	‹^Y\ú… H»⁄[ô›Àô\‹]⁄]ô[ù
+ô]»]ô[ù
+ŸâŸ€ﬂX
+JN»ô]\õàùYHBàYà
+€»OOH	‹ô[ÿY	 H»ÿÿ][€ãúô[ÿY
+
+N»ô]\õàùYHBàYà
+€»OOH	‹òY\â H»õ⁄Y[\‹ù
+	Àã‹ùY‘òY\ãù… Kù[ä
+JHOàKõ‹[îùY‘òY\ä
+
+HOàZKùÿ\›
+
+JJN»ô]\õàùYHBàYà
+€»OOH	ÿ⁄Z[ú… H»õ⁄Y[\‹ù
+	Àãÿ⁄Z[úÀù… Kù[ä
+JHOàKõ‹[ê⁄Z[ê]\ 
+JN»ô]\õàùYHBàYà
+€»OOH	‹õ€\… H»õ⁄Y[\‹ù
+	ÀãÿùZ[\ú“Xãù… Kù[ä
+JHOàKõ‹[êùZ[\ú“Xä
+JN»ô]\õàùYHBàYà
+€»OOH	‹]Z^â»€»OOH	›XX⁄	 H»õ⁄Y[\‹ù
+	Àã›XX⁄ù… Kù[ä
+JHOà
+€»OOH	›XX⁄	»»Kõ‹[ïXX⁄
+
+HàKõ‹[íõ⁄[ä
+JJN»ô]\õàùYHBàYà
+€»OOH	‹]Y\›… H»Ÿ]– ùYJN»⁄[ô›ÀúŸ][Y[›]
+
+
+HOàÿ›[Y[ùôŸ][[Y[ùûRY
+	ÿÿÀ\]Y\›… OÀò€X⁄ 
+Kå
+N»ô]\õàùYHBàYà
+€»OOH	‹›ôXZ… H»Ÿ]– ùYJN»⁄[ô›Àô\‹]⁄]ô[ù
+ô]»]ô[ù
+	ŸŸú›ôXZÀX€Z[I JN»ô]\õàùYHBàô]\õàò[ŸBàBàŸ]õ›Qõ€› õ€› Bà⁄[ô›ÀòY]ô[ù\›[ô\ä	ŸŸôõ€›…À
+JHOà»õ€› ›ö[ô 
+H\»›\›€Q]ô[ù
+Kô]Z[œ»	… JHJBà€€ú›‹[î⁄Y]H
+]Nà›ö[ôÀö[à
+
+HOàõ⁄YöY]œŒà	⁄[òõﬁ	»	‹]Y\›…»	ÿÿ\ôY\â»	€õ›\… HOà¬à⁄Y]]Kù^€€ù[ùH]BàYà
+öY] Hÿ‘⁄Y]ô]\Ÿ]ùöY]»HöY]¬à[ŸH[]Hÿ‘⁄Y]ô]\Ÿ]ùöY]¬àÿ‘⁄Y]ò€\‹”\›ùŸŸ€J	ŸKZ[òõﬁ	ÀöY]»OOH	⁄[òõﬁ	 Bàÿ‘⁄Y]ò€\‹”\›ùŸŸ€J	ÿÿÀ[õ›YöXÿ][€ú…ÀöY]»OOH	€õ›\… Bàÿ‘⁄Y]öY[àHò[ŸN»ÿ‘⁄Y]ò€\‹”\›úô[[›ôJ	ŸKX⁄]	 N»ÿ›[Y[ùòõŸKò€\‹”\›òY
+	ÿÿÀ\⁄Y][€â Bàö[
+
+BàBà€€ú›‹[ìY[Y\»H
+[\]\»Hò[ŸK›‹ûOŒà›ö[ô HOà¬à‹[î⁄Y]
+	”Y[Y\…À
+
+HOà¬à⁄Y]õŸKúô\XŸP⁄[ô[ä[
+	‹	À	”‹[ö[ô»Y[YH\›‹ûx†)â JBà⁄Y]õŸKúÿ‹õ€‹Hà⁄Y]]KùXí[ô^HLBà⁄Y]]Kôõÿ›\ ‹ô]ô[ùÿ‹õ€ùùY_JBàõ⁄Y[\‹ù
+	Àã€Y[YR\›‹ûKù… Kù[ä
+€Y[YP€€X›[€üJHOà¬àYà
+Xÿ‘⁄Y]öY[à	âà⁄Y]]Kù^€€ù[ùOOH	”Y[Y\… H⁄Y]õŸKúô\XŸP⁄[ô[äY[YP€€X›[€ä
+
+HOà»Ÿ]– ò[ŸJN»ò]ô[€⁄ 	”Y[YHÿ[\ûIÀò[ŸJHK[\]\À›‹ûJJBàJKòÿ]⁄
+
+
+HOà¬àYà
+Xÿ‘⁄Y]öY[à	âà⁄Y]]Kù^€€ù[ùOOH	”Y[Y\… H⁄Y]õŸKúô\XŸP⁄[ô[ä[
+	‹	À	–€›[õ›‹[àY[YH\›‹ûKà€»òX⁄»[ôûHYÿZ[ãâ JBàJBàJBàBà]\›
+	»ÿÿÀ[Y[Y\… KòY]ô[ù\›[ô\ä	ÿ€X⁄…À
+
+HOà‹[ìY[Y\ 
+JBàõ‹à
+€€ú›Ÿà€‹õö›‹› HYà
+öYú›\ù’⁄]
+	€Y[YKY^Xö]I HöYOOH	€Y[YKYÿ[\ûI»öYOOH	€Y[YKYÿ[\ûKZ‹›	 Hù\ŸHH
+
+HOà»Ÿ]– ùYJN»‹[ìY[Y\ ò[ŸKöYú›\ù’⁄]
+	€Y[YKY^Xö]I H»öYú€XŸJ	€Y[YKY^Xö]IÀõ[ô›
+Hà[ôYö[ôY
+HBà€€ú›õ›R[òõﬁH‹ôX]Sõ›YöXÿ][€í[òõﬁ
+¬àõ›\ŒàŸ]õ›\ÀX\öŒàX\ö‘ôXYàX›[€éà
+õ›JHOà¬à€€ú›⁄]HHö[ô⁄]U\]Jõ›JBàYà
+⁄]JHô]\õà⁄]KòX›[€ÇàYà
+õ›Kô€»OOH	‹ô[ÿY	 Hô]\õà»€Œà	‹ô[ÿY	ÀXô[à	”ÿYH\]I»BàYà
+õ›Kô€»OOH	‹›ôXZ… Hô]\õà»€Œà	‹›ôXZ…ÀXô[à	’öY]»Z[H›ôXZ»ô]ÿ\ô	»BàYà
+õ›Kô€»OOH	›€€ú‹›[Y[YI Hô]\õà»€Œàõ›Kô€ÀXô[à	”‹[àY[YH[\]\…»Bàô]\õàõ›YöXÿ][€êX›[€äõ›JBàKàõ€›À\–›\úô[ùà
+õ›JHOàŸ]õ›\ 
+Kú€€YJ
+›\úô[ù
+HOà›\úô[ùöYOOHõ›KöY
+KàJBà€€ú›ô[ô\ìõ›\»H
+
+HOàõ›R[òõﬁúô[ô\ä⁄Y]õŸJBà€€ú›[ù\ìõ›\»H
+
+HOà¬àõ›R[òõﬁúô\Ÿ]
+
+Bà‹[î⁄Y]
+	”õ›YöXÿ][€ú…Àô[ô\ìõ›\À	€õ›\… Bà⁄Y]õŸKúÿ‹õ€‹Hà⁄Y]]KùXí[ô^HLBà⁄Y]]Kôõÿ›\ »ô]ô[ùÿ‹õ€àùYHJBàBà äàHò[ö»Y\à
+õŸö[JKàHô^ò[ö»ÿ[àôHõ›Y⁄⁄][ãYÿ[YHò[[òŸH€òŸH[‹ôH[à	H\»ôY[à‹Yà
+à\^X›H\»]ÿ\»€àHò[[òŸH⁄Y]»ò[ö‹»\ôH›[X\õôYúôYHûHX\õö[ôÀà
+ã¬à€€ú›ò[ö”Y\àH
+[ùŒàS[[Y[ù
+HOà¬à€€ú›Z[ùH
+
+HOà¬à€€ú›àHò[[òŸT‹]
+
+Bà€€ú›õÿYH[
+	Ÿ]â Bàô[ô\îò[ö‘õÿY
+õÿY»‹Y\àãù‹Y\›[àãù›[ù^Nà
+JHOà¬à€€ú›àHêSí‘÷⁄WHKöXŸHHêSí◊‘’Tï‹ãöYBà€€ú›ZYH‹[ô[ëÿ[YJöXŸK	–õ›Y⁄	»
+»ãõXô[
+»	»ò[ö…À	‘ò[ö»\ò⁄\ŸH⁄][ãYÿ[YHò[[òŸKâ BàYà
+\ZYõ⁄ H»ZKùÿ\›
+ZYõY\‹ÿYŸJN»ô]\õàBàõ€ù\÷
+X]õX^
+KãûHŸ]ÿ]ôJ
+Kû
+K	‘ôXX⁄Y	»
+»ãõXô[	‘ò[ö»õ›Y⁄⁄][ãYÿ[YHò[[òŸKâ BàZ[ù
+
+BàHJBà[ùÀúô\XŸP⁄[ô[äõÿY
+BàBàZ[ù
+
+BàBà€€ú›‹[êò[[òŸHH
+
+HOà‹[î⁄Y]
+	–ò[[òŸIÀ
+
+HOà¬à€€ú›ÿ]ôHHŸ]ÿ]ôJ
+BàÀ»ŸY\HXÿ€›[ù]ZX⁄»X›[€ú»[ô^Y\àò[úŸô\ú»ŸŸ]\à€à⁄‹ù€ô\ÀÇà€€ú›\õ»H[
+	Ÿ]âÀ	…À	›ÿ[Z\õ»⁄]KXò[[òŸKX€€\X›	 Bà€€ú›‹ôY]H[
+	Ÿ]âÀ	…À	›ÿ[Y‹ôY]	 Bà€€ú›[öHH
+ÿ]ôKõò[YHÿ]ôKù\Ÿ\õò[YH	—… Kùö[J
+Kú‹]
+◊ À KõX\
+
+ HOà÷ÃJKöõ⁄[ä	… Kú€XŸJäKù’\\êÿ\ŸJ
+Bà€€ú›\“[ôHHH\ÿ]ôKù\Ÿ\õò[YH	âàÿ]ôKù\Ÿ\õò[YHOOH	Ÿ›Y\›	¬à€€ú›⁄»H[
+	Ÿ]â Bà⁄Àò\[ô
+[
+	ÿâÀ\“[ôH»
+ÿ]ôKõò[YH	–	»
+»ÿ]ôKù\Ÿ\õò[YJHà	—›Y\›ÿ[]	 JBà⁄Àò\[ô
+[
+	‹€X[	À◊‘’QS◊’UW◊»»	“[ãYÿ[YHò[[òŸH0≠»^H[€ô^I»à	–]òZ[XõH^H[€ô^I JBà]YPò[Hò[ŸN»ûH»YPò[Hÿÿ[›‹òYŸKôŸ]][J	ŸŸùÿ[]öYI HOOH	ÃI»Hÿ]⁄» àö]ò]H[ŸH
+ã»Bà€€ú›^YHH[
+	ÿù]€âÀ	…À	›ÿ[Y^YI N»^YKù\HH	ÿù]€â¬à‹ôY]ò\[ô
+[
+	‹‹[âÀ[öK	›ÿ[X]ò]\â K⁄À^YJBà€€ú›öY»H[
+	‹	À	…À	ÿÿÀXöY»ÿ[XöY… Bà€€ú›Z[ùöY»H
+
+HOà¬à€€ú›àHŸ]ÿ]ôJ
+KõYŸ\ÇàöYÀô]\Ÿ]ùàHãù—ö^Y
+äBà^YKúŸ]]öXù]J	ÿ\öXK[Xô[	ÀYPò[»	‘⁄›»ò[[òŸI»à	“YHò[[òŸI Bà^YKö[õô\íSHYPò[»	œ›ô»öY]–õﬁHåççèè]HìL»€NNLLçàLçòLààãéãéNKéHKåêNKéKéHLàXÕHHçHLÀKçKLKå»ãçLãçàÀç”MãçàãçêÕçH»LàLòÃHãçHH»L»KçàÀKçåÀLHãœè‹›ôœâ»à	œ›ô»öY]–õﬁHåççèè]HìLàLòÃKLãçHKM»LM‹ŒHçHLÿÀLHãçKMHÀLL‘Ã»MçHàLñàãœè⁄\ò€HﬁHåLààﬁOHåLààèHå»ãœè‹›ôœâ¬àYà
+YPò[
+H»öYÀúô\XŸP⁄[ô[ä	…8†(∏†(∏†(∏†(∏†(∏†(â N»ô]\õàBà€€ú››À◊HHãù—ö^Y
+äKú‹]
+	Àâ BàöYÀúô\XŸP⁄[ô[ä		”ù[Xô\ä Kù”ÿÿ[T›ö[ô 	Ÿ[ãUT… _X[
+	‹€X[	ÀâÿﬂX
+JBàBà^YKõ€ò€X⁄»H
+
+HOà»YPò[HZYPò[»ûH»ÿÿ[›‹òYŸKúŸ]][J	ŸŸùÿ[]öYIÀYPò[»	ÃI»à	Ã	 HHÿ]⁄» àö]ò]H[ŸH
+ã»HZ[ùöY 
+N»Z[ù‹]
+
+HBàZ[ùöY 
+Bà€€ú›Yõ›»H[
+	Ÿ]âÀ	…À	›ÿ[ZY	 Bà€€ú›⁄\»H◊‘’QS◊’UW◊»»◊Hàÿ[YUÿ[]⁄\
+
+BàÀ»^Y\ú»⁄»⁄Y€ôY[à⁄]HëPTàÿ[]ŸYH]ÿ[]\ôH€Œà]»Xÿ€›[ù[ôôX[ëPTàò[[òŸKÇà€€ú›ôX\ê⁄\H◊‘’QS◊’UW◊»»ù[àôX\ïÿ[]⁄\
+
+BàYà
+ôX\ê⁄\
+H⁄\Àú\⁄
+ôX\ê⁄\
+BàYà
+⁄\Àõ[ô›
+HYõ›Àò\[ô
+ããò⁄\ Bà[ŸHYõ›Àò\[ô
+[
+	‹€X[	Àÿ[]Q	⁄\“[ôH»	–	»
+»ÿ]ôKù\Ÿ\õò[YHà	Ÿ›Y\›	ﬂX
+JBà€€ú›]Z[»H[
+	Ÿ]Z[…À	…À	›ÿ[]ÿ[]Y]Z[… Bà]Z[Àò\[ô
+[
+	‹›[[X\ûIÀ	’ÿ[]]Z[… KYõ› Bà€€ú›‹]H[
+	‹	À	…À	ÿÿÀ\‹]ÿ[\‹]	 Bà€€ú›Z[ù‹]H
+
+HOà»€€ú›àHò[[òŸT‹]
+
+N»‹]úô\XŸP⁄[ô[ä
+N»õ‹à
+€€ú›⁄ÀóHŸà÷…—X\õôY[àH⁄]IÀãôX\õôYK…’‹Y\	Àãù‹Y\WH\»€€ú›
+H»€€ú›»H[
+	‹‹[â N»Àò\[ô
+[
+	‹€X[	À K[
+	ÿâÀYPò[»	…8†(∏†(∏†(∏†(â»à		›ãù”ÿÿ[T›ö[ô 	Ÿ[ãUT…À»Z[ö[][QúòX›[€ëY⁄]ŒàãX^[][QúòX›[€ëY⁄]ŒààJ_X
+JN»‹]ò\[ô
+ HHBàZ[ù‹]
+
+BàÀ»⁄X⁄[€ô^H€Ÿ\»ö\ú›[à€ôH[ôH
+›]Kù»Ÿ]PùX⁄Ÿ] NàX\õôY[à‹Y\Çà€€ú›‹]õ›HH[
+	‹	À◊‘’QS◊’UW◊»»	‘^H[€ô^Hÿ[õõ›ôH⁄]ò]€ãâ»à	—X\õôYò[[òŸH\»‹[ùö\ú›à^H[€ô^Hÿ[õõ›ôH⁄]ò]€ãâÀ	›ÿ[\‹][õ›I Bà€€ú›X⁄»H⁄[ô›ÀúŸ][ù\ùò[
+
+
+HOà¬àYà
+ÿ‘⁄Y]öY[à⁄Y]]Kù^€€ù[ùOOH	–ò[[òŸI»XöYÀö\–€€õôX›Y
+H»€X\í[ù\ùò[
+X⁄ N»ô]\õàBàYà
+öYÀô]\Ÿ]ùàOOHŸ]ÿ]ôJ
+KõYŸ\ãù—ö^Y
+äJH»Z[ùöY 
+N»Z[ù‹]
+
+N»Z[ù‹[ô
+
+N»Z[ù\‹Ÿ] 
+N»Z[ùôXŸ[ù
+
+HBàKL
+Bà€€ú›‹ùàH[
+	ÿù]€âÀ	’‹\	À	›‹\Y€… Bà‹ùãù\HH	ÿù]€â¬à€€ú›‹ôY]YH
+
+HOà»Z[ù›]\ 
+N»Z[ùöY 
+N»Z[ù‹]
+
+N»Z[ù‹[ô
+
+N»Z[ù\‹Ÿ] 
+N»Z[ùôXŸ[ù
+
+N»Yà
+ôXŸ[ù[ú›[òŸ[ŸàS]Z[—[[Y[ù
+HôXŸ[ùõ‹[àHùYN»ôXŸ[ùúÿ‹õ€[ù’öY] »ôZ]ö[‹éà	‹€[€›	Àõÿ⁄Œà	€ôX\ô\›	»JHBàÀ»ò[ö‹»[›ôY»HõŸö[H[ôï[ô‹»»ù^Hà»H⁄‹àHò[[òŸH\»H[€ô^K⁄]]õ›Y⁄[ôàÀ»Hÿ[]»[›Hÿ]⁄Çà€€ú›‹[ôH[
+	Ÿ]âÀ	…À	ÿÿÀ\‹[ô	 Bà€€ú›€»H
+õéà
+
+HOàõ⁄Y
+HOà
+
+HOà»€‹ŸT⁄Y]
+
+N»Ÿ]– ò[ŸJN»õä
+HBà€€ú›Z[ù‹[ôH
+
+HOà»‹[ôúô\XŸP⁄[ô[ä
+HBà‹ùãõ€ò€X⁄»H
+
+HOà¬à‹ùãô\ÿXõYHùYN»‹ùãù^€€ù[ùH	”‹[ö[ô¯†)â¬àÀ»H⁄[ö»ÿ[àYàH⁄]Hÿ\»ôY\ﬁYYYù\à\»XàÿYYàÿ^H€»[ôŸôô\àHô[ÿY[ú›XYŸàòZ[[ô»⁄[[ùKÇà‹\[Ÿ[J
+Kù[ä
+JHOà»‹ùãúô[[›ôJ
+N»Kúô[ô\ï‹\
+‹€›‹ôY]Y
+HJKòÿ]⁄
+
+
+HOà¬à‹ùãúô[[›ôJ
+Bà€€ú›ö^H[
+	ÿù]€âÀ	‘ô[ÿY»‹\	À	›‹\Y€… N»ö^ù\HH	ÿù]€âŒ»ö^õ€ò€X⁄»H
+
+HOàÿÿ][€ãúô[ÿY
+
+Bà‹€›úô\XŸP⁄[ô[ä[
+	‹	À	’Hÿ[YHÿ\»\]Y⁄[òŸH[›H‹[ôY]àô[ÿY»ÿYH‹]\âÀ	ÿÿÀ[]]Y	 Kö^
+BàJBàBà€€ú›‹€›H[
+	Ÿ]âÀ	…À◊‘’QS◊’UW◊»»	‹›Y[À]ÿ[]]‹\	»à	… Bà€€ú›‹[êù^Pò[[òŸHH
+
+HOà¬àYà
+◊‘’QS◊’UW◊ H¬àYà
+]‹€›ú]Y\ûTŸ[X›‹ä	Àú›Y[ÀXù^K\X⁄‹… JHô[ô\î›Y[–ù^Pò[[òŸJ‹€›
+BàH[ŸH‹ùãò€X⁄ 
+Bà⁄[ô›ÀúŸ][Y[›]
+
+
+HOà‹€›úÿ‹õ€[ù’öY] »ôZ]ö[‹éà	‹€[€›	Àõÿ⁄Œà	€ôX\ô\›	»JKML
+BàBàÀ»]ô\û][ô»[ò[YY]òX›XŸHöXŸ\ÀÇà€€ú›\‹Ÿ]»H[
+	Ÿ]âÀ	…À	›ÿ[X\‹Ÿ]… BàÀ»\‹Ÿ]Àëï»[ôÿ]⁄\›Xú»
+ÿ[]€[ô‹Àù KÇà€€ú›Z[ù\‹Ÿ]»H
+
+HOàô[ô\í€[ô‹ \‹Ÿ]À»õŸö[Nà€ 
+
+HOàZKõ‹[ä	‹õŸö[I JHJBàZ[ù‹[ô
+
+N»Z[ù\‹Ÿ] 
+BàÀ»Hò[úŸô\àù]€ú»€»›òZY⁄»H^\›[ô»ÿ\⁄Xãà‹[ö[ô»\¬àÀ»^H[€ô^H€õN»]][ùXÿ][€ãò[[òŸH[ôô]öY]»⁄X⁄‹»›^H\ôKÇà€€ú›ÿ\⁄H
+[ŸNà	‹Ÿ[ô	»	‹ô\]Y\›	»	‹ôXŸZ]ôI HOà
+
+HOàõ⁄Y[\‹ù
+	Àãÿÿ\⁄ù… Kù[ä
+ HOàÀõ‹[êÿ\⁄Xä[ŸJJBà€€ú›Ÿ^\»Hÿ[]]ZX⁄“Ÿ^\ ¬à‹\à‹[êù^Pò[[òŸKàŸ[ôàÿ\⁄
+	‹Ÿ[ô	 Kô\]Y\›àÿ\⁄
+	‹ô\]Y\›	 KôXŸZ]ôNàÿ\⁄
+	‹ôXŸZ]ôI Kà⁄‹à€ 
+
+HOàZKõ‹[ä	ÿõ›]\]YI JKàòYNà€ 
+
+HOàZKõ‹[ä	›òYI JKàJBàYà
+◊‘’QS◊’UW◊ H¬à\õÀò€\‹”\›òY
+	‹›Y[À]ÿ[]X€€\X›	 Bà€€ú›‹Xô[ZŸ^\Àú]Y\ûTŸ[X›‹ä	÷Ÿ]K]ÿ[]XX›[€èHù‹\óH€X[	 BàYä‹Xô[
+]‹Xô[ù^€€ù[ùI–ù^Hò[[òŸI¬àBà\õÀò\[ô
+‹ôY]öY BàYà
+W◊‘’QS◊’UW◊ H\õÀò\[ô
+‹]
+Bà\õÀò\[ô
+‹]õ›KŸ^\ BàYà
+W◊‘’QS◊’UW◊ H\õÀò\[ô
+]Z[ Bà⁄Y]õŸKúô\XŸP⁄[ô[ä\õ Bà€€ú›“P”ŒàôX€‹ô›ö[ôÀ›ö[ôœàH¬à[éà	œ›ô»öY]–õﬁHåççèè]HìLM»»»M€LÀçSM»M’éKçHãœè‹›ôœâÀà›]à	œ›ô»öY]–õﬁHåççèè]HìM»M»M»€LKçSLM»›çÀçHãœè‹›ôœâÀàòYNà	œ›ô»öY]–õﬁHåççèè]HìMMãçHKçHL[ÀçHÀçSåÀçSLMHÀçZ]çHãœè‹›ôœâÀà⁄YŒà	œ›ô»öY]–õﬁHåççèèôX›HåÀçHàOHçÀçHà⁄YHåM»àZY⁄HåLààûHåãçHãœè]HìNHÀçUçòLààHãLöòLààHàùåKçSLÀçHLãçZM»ãœè‹›ôœâÀà^à	œ›ô»öY]–õﬁHåççèè]HìMLHLàç[ãç]éçZM]ãMR]çRåLVàãœè‹›ôœâÀà€⁄[éà	œ›ô»öY]–õﬁHåççèè⁄\ò€HﬁHåLààﬁOHåLààèHéçHãœè]HìLMçàKçÀKçKKéKLKçLKçLãçãLKçLKçHLãçãéLãçàKéHKåàHKç»ãçàãåHKçÀçãéHãéãåàKåãLKåHãLãéãLKå»LãçKçãLãéKLKçìLLàãçåKçõLåKçàãœè‹›ôœâÀàBàÀ»ôXŸ[ùàHò[[òŸH[›ô\Àô]Ÿ\›ö\ú›⁄]H[[›[ù€àHöY⁄Çà€€ú›ôXŸ[ùH◊‘’QS◊’UW◊»»[
+	Ÿ]Z[…À	…À	›ÿ[\ôXŸ[ù›Y[À]ÿ[]XX›]ö]I Hà[
+	Ÿ]âÀ	…À	›ÿ[\ôXŸ[ù	 Bà€€ú›ôXŸ[ù][\»H◊‘’QS◊’UW◊»»[
+	Ÿ]âÀ	…À	‹›Y[À]ÿ[]XX›]ö]KZ][\… HàôXŸ[ùàYà
+◊‘’QS◊’UW◊ HôXŸ[ùò\[ô
+[
+	‹›[[X\ûIÀ	‘ôXŸ[ùX›]ö]I KôXŸ[ù][\ Bà]⁄›–[Hò[ŸBà€€ú›Z[ùôXŸ[ùH
+
+HOà¬à€€ú›[›ô\»HŸ]ÿ]ôJ
+KòX›]ö]Y\Àôö[\ä
+JHOàKö⁄[ôOOH	€[€ô^I»Kö⁄[ôOOH	›òYI»Kö⁄[ôOOH	Ÿ⁄Y…»Kö⁄[ôOOH	›^	»◊	Àù\›
+Kô]Z[
+»KõXô[
+JBà€€ú›XYH[
+	Ÿ]âÀ	…À	›ÿ[\ôXŸ[ùZXY	 BàYà
+W◊‘’QS◊’UW◊ HXYò\[ô
+[
+	ÿâÀ	‘ôXŸ[ùX›]ö]I JBàYà
+[›ô\Àõ[ô›à
+H»€€ú›[H[
+	ÿù]€âÀ⁄›–[»	‘⁄›»\‹…»à	‘ŸYH[	À	›ÿ[\ŸYI N»[ù\HH	ÿù]€âŒ»[õ€ò€X⁄»H
+
+HOà»⁄›–[H\⁄›–[»Z[ùôXŸ[ù
+
+HN»XYò\[ô
+[
+HBàôXŸ[ù][\Àúô\XŸP⁄[ô[ä
+BàYà
+XYö\–⁄[õŸ\ 
+JHôXŸ[ù][\Àò\[ô
+XY
+Bàõ‹à
+€€ú›HŸà⁄›–[»[›ô\»à[›ô\Àú€XŸJ
+JH¬à€€ú›HHKô]Z[õX]⁄
+◊ä ÀWJO◊	
+◊J Œóó
+ O K Hœ»KõXô[õX]⁄
+  ÀWJW	
+◊J Œóó
+ O K Bà€€ú›⁄Y€àHOÀñÃWHœ»
+◊äõ›Y⁄ZY‹ö[ô\‹»0≠ﬂ‹ö[ô\‹»Y\à⁄⁄\›ZŸY
+KÀù\›
+KõXô[
+H»	ÀI»à◊ä‹]\›\ù[ôﬂ⁄Y€ã]\€€[ú›ZŸY
+KÀù\›
+KõXô[
+H»	 …»à	… Bà€€ú›õ›»H[
+	Ÿ]âÀ	…À	›ÿ[]	 BàÀ»[àX€€àõ‹à⁄]⁄[ôŸà[›ôH]ÿ\»
+[€ô^H[ã[€ô^H›]HòYKHõÿãò[Z[JKõ›[ö]X[ÀÇà€€ú›⁄[ôHKö⁄[ôOOH	›òYI»»	›òYI»àKö⁄[ôOOH	Ÿ⁄Y…»»	Ÿ⁄Y…»àKö⁄[ôOOH	›^	»»	›^	»à⁄Y€àOOH	 …»»	⁄[â»à⁄Y€àOOH	ÀI»»	€›]	»à	ÿ€⁄[â¬à€€ú›X€»H[
+	‹‹[âÀ	…Àÿ[]ZX€»I⁄⁄[ôX
+N»X€Àö[õô\íSH“P”÷⁄⁄[ôHBàÀ»HòYHÿ^\»›»]X⁄Ÿà⁄]]⁄]öXŸNàåååHï»]	çéKçLãÇà€€ú›X[HKö⁄[ôOOH	›òYI»»
+Kô]Z[õX]⁄
+Œó ääœ»]	◊J Œóó
+ O K OÀñÃWHœ»Kô]Z[õX]⁄
+‹òX›XŸH]
+	◊J Œóó
+ O K OÀñÃWOÀúô\XŸJ◊ãÀ	ÿ]	 Hœ»	… Hà	…¬à€€ú›õHH[
+	Ÿ]â N»õKò\[ô
+[
+	ÿâÀKõXô[OOH	’€‹õHô]ÿ\ô	»»	’H[ù\õô]ô]ÿ\ô	»àKõXô[
+K[
+	‹€X[	ÀX[»	›⁄[äKò]
+_H0≠»	ŸX[Xà⁄[äKò]
+JJBàõ›Àò\[ô
+X€ÀõK[
+	‹‹[âÀH»	‹⁄Y€üI	€VÃó_Xà	…Àÿ[]X[]	‹⁄Y€àOOH	 …»»	»[â»à⁄Y€àOOH	ÀI»»	»›]	»à	…ﬂX
+JBàôXŸ[ù][\Àò\[ô
+õ› BàBàYà
+[[›ô\Àõ[ô›
+HôXŸ[ù][\Àò\[ô
+[
+	‹	À	”õ»ò[[òŸH[›ô\»Y]à\‹»H€›\úŸH‹à⁄X⁄»[à»X\õà[›\àö\ú›€\úÀâÀ	ÿÿÀ[]]Y	 JBàBàZ[ùôXŸ[ù
+
+BàÀ»ŸY\ÿ]ôYXõX»Yô\‹Ÿ\»]òZ[XõKù]õ›\»Hö[X\ûHÿ[]àÀ»X›[€à‹à[à]]€X]X»\ô\\ùH€⁄›\⁄[àò[[òŸH‹[úÀÇà€€ú›[€ö]‹àH[
+	Ÿ]Z[…À	…À	›ÿ[]ÿ]⁄\ŸX€€ô\ûI Bà€€ú›ÿ]⁄YH[
+	Ÿ]âÀ	…À	›ÿ]⁄Xÿ\ô	 Bà[€ö]‹ãò\[ô
+[
+	‹›[[X\ûIÀ	”[€ö]‹àHXõX»Yô\‹… Kÿ]⁄Y
+Bà[€ö]‹ãòY]ô[ù\›[ô\ä	›ŸŸ€IÀ
+
+HOà¬àYà
+[€ö]‹ãõ‹[à	âà]ÿ]⁄Yö\–⁄[õŸ\ 
+H	âàÿ]⁄Yô]\Ÿ]õÿY[ô»OOH	ÃI H¬àÿ]⁄Yô]\Ÿ]õÿY[ô»H	ÃI¬àõ⁄Y[\‹ù
+	Àã›ÿ]⁄ÿ[]ù… Kù[ä
+JHOà»Yà
+[€ö]‹ãõ‹[à	âà[€ö]‹ãö\–€€õôX›Y
+HKúô[ô\ïÿ]⁄
+ÿ]⁄Y
+HJKòÿ]⁄
+
+
+HOà»ÿ]⁄Yù^€€ù[ùH	–Yô\‹»[€ö]‹à[ò]òZ[XõKâ»JKôö[ò[J
+
+HOà»[]Hÿ]⁄Yô]\Ÿ]õÿY[ô»JBàBàJBàYà
+◊‘’QS◊’UW◊ H⁄Y]õŸKò\[ô
+›Y[‘ôX[ÿ[]ÿ\ô
+»⁄Y€ôY[éàÿ]ôKú⁄Y€ôY\€êù^Nà‹[êù^Pò[[òŸHJJBà⁄Y]õŸKò\[ô
+‹€›ôXŸ[ù\‹Ÿ]À[€ö]‹äBà⁄Y]õŸKúÿ‹õ€‹HàJBà]\›
+	»ÿÿÀ\⁄Y]XòX⁄… KòY]ô[ù\›[ô\ä	ÿ€X⁄…À
+
+HOà¬à€€ú›ÿ\”õ›\»Hÿ‘⁄Y]ò€\‹”\›ò€€ùZ[ú 	ÿÿÀ[õ›YöXÿ][€ú… BàYà
+ÿ\”õ›\»	âàõ›R[òõﬁòòX⁄ ⁄Y]õŸJJHô]\õÇà€‹ŸT⁄Y]
+
+BàYà
+ÿ\”õ›\ H]\›Sù]€ë[[Y[ùä	»ÿÿÀXô[	 Kôõÿ›\ ‹ô]ô[ùÿ‹õ€ùùY_JBàJBàòZ[ŸŸ€KòY]ô[ù\›[ô\ä	ÿ€X⁄…À
+
+HOà»€€ú›‹[ö[ô»Hÿ›[Y[ùòõŸKò€\‹”\›ò€€ùZ[ú 	‹òZ[\⁄]	 N»Yà
+‹[ö[ô Hõ›\õô^T›\
+	€Y[ùW€‹[â N»Ÿ]– ‹[ö[ô HJBàò]ãòY]ô[ù\›[ô\ä	ÿ€X⁄…À
+]ô[ù
+HOà¬à€€ú›\ôŸ]H]ô[ùù\ôŸ]\»S[[Y[ùàYà
+\ôŸ]OOHò]äH»Ÿ]– ò[ŸJN»ô]\õàHÀ»\›]⁄YHH[Ÿ[\»€‹Ÿ\¬àÀ»€€\‹ŸY]õ›€‹Ÿ\›àH⁄Y]ù]€à]ô[[›ô\»]Ÿ[à€à€X⁄»
+‹\
+H\»]X⁄YûHõ›»[ô€›[€‹ŸH]ô\û][ôÀÇàYà
+]ô[ùò€€\‹ŸY]
+
+Kö[ò€Y\ ÿ‘⁄Y]
+H]\ôŸ]ö\–€€õôX›Y
+Hô]\õÇà€€ú›]H\ôŸ]ò€‹Ÿ\›
+	ÿù]€ãI BàYà
+]ÀöYOOH	ÿÿÀY\€Z\‹… H»Ÿ]– ò[ŸJN»òZ[ŸŸ€Kôõÿ›\ »ô]ô[ùÿ‹õ€àùYHJN»ô]\õàBàÀ»ù]€ú»]‹[àH⁄Y][ú⁄YHH€€ùõ€Ÿ[ùôH
+ÿ\ôY\ãôYYããäH]\›õ›€‹ŸH]à€‹⁄[ô»ù[ú¬àÀ»€‹ŸT⁄Y]€»H⁄Y]õ\⁄Y‹[à[àò[ö\⁄Yà€õH€‹ŸH⁄[àH\Yùõ»⁄Y]‹[ãÇàYà
+Z]]ò€‹Ÿ\›
+	»ÿÿÀZŸ^[\›	 H…ÿÿÀZŸ^\…À	ÿÿÀXô[	À	ÿÿÀ\›]\…À	ÿÿÀ[\Ÿ…À	ÿÿÀXÿ\ôY\âÀ	ÿÿÀYôYY	À	ÿÿÀ[ôYY…À	ÿÿÀYõ‹ã^[›KZŸ^IÀ	ÿÿÀ\]Y\›…À	ÿÿÀ[Y[Y\…◊Kö[ò€Y\ ]öY
+JHô]\õÇà⁄[ô›ÀúŸ][Y[›]
+
+
+HOà»Yà
+ÿ‘⁄Y]öY[äHŸ]– ò[ŸJHK
+BàJBà⁄[ô›ÀòY]ô[ù\›[ô\ä	⁄Ÿ^Y›€âÀ
+]ô[ù
+HOà¬àYà
+]ô[ùöŸ^HOOH	—\ÿÿ\I»ÿ›[Y[ùòõŸKò€\‹”\›ò€€ùZ[ú 	‹òZ[\⁄]	 JHô]\õÇàYà
+Xÿ‘⁄Y]öY[äH€‹ŸT⁄Y]
+
+N»[ŸHŸ]– ò[ŸJBàJBàÀ»⁄‹ù›]ŒàHŸ^Xõÿ\ôŸ^\À\»HYŸH[àHY[ùH
+]\ŸY»[ôõ€[ô\àH‹öYôZ[ôHõﬁ\›X⁄»€ÇàÀ»€ô\ KàöY]Àõ€€H[ô\õö[ô»]ôH€àHÿ[Y\òHŸ^H]H‹öY⁄Çà]\›
+	»ÿÿÀZŸ^\… KòY]ô[ù\›[ô\ä	ÿ€X⁄…À
+
+HOà‹[î⁄Y]
+	‘⁄‹ù›]…À
+
+HOà¬à€€ú›Ÿ^\»Hÿ›[Y[ùò‹ôX]Q[[Y[ù
+	Ÿ]â N»Ÿ^\Àò€\‹”ò[YHH	ÿÿÀZŸ^\»ÿÀZŸ^\À\⁄Y]	¬à€€ú›Hÿ›[Y[ùú]Y\ûTŸ[X›‹ä	»ÿÿÀZŸ^[\›	 OÀò€€ôSõŸJùYJBàYà
+
+HŸ^\Àò\[ô
+
+Bà€€ú›\Hÿ›[Y[ùò‹ôX]Q[[Y[ù
+	‹	 N»\ò€\‹”ò[YHH	ÿÿÀX›[õ›IŒ»\ù^€€ù[ùH	”€àH€ôKHÿ[Y\òHŸ^H]H‹öY⁄\»Hÿ[YH[›ô\Œàö\ú›‹à\ô\ú€€ãõ€€K€⁄»õ›[ô\õà[›\àõŸH[ôòXŸHYKâ¬à⁄Y]õŸKúô\XŸP⁄[ô[äŸ^\À\
+BàJJBàÀ»]Y\›ŒàŸ^I‹»]Y\›»\»HYŸH[àHY[ùKXX⁄⁄]⁄\ôH]\[ú»[ôH€»Ÿ^N»H›ôXZ»€à‹ÇàÀ»Hù[Xô\à€àHŸ^H\»›»X[ûH\ôHYùŸ^KÇà€€ú›UQT’–UàôX€‹ô›ö[ôÀ‹›ö[ôÀ›ö[ô◊OàH»	‘\‹»H€›\úŸIŒà…–ÿ[\\…À	◊^ÃQåŒLﬂI◊K	—ﬁ[HŸ]	Œà…—ﬁ[IÀ	◊^ÃQå––üWQëLâ◊K‘UQT’––QëWNà––QëW”êSQK	◊LçåMI◊K	‘‹›HY[YIŒà……À	◊^ÃQçLﬂI◊K	’ö\⁄]H⁄Z[à]\…Œà…–⁄Z[àÿ[\ûIÀ	◊Lçë◊QëLâ◊K	–ÿ\òõ€à\⁄…Œà…–ÿ\òõ€à\⁄…À	◊^ÃQåÃÃ_I◊HBà€€ú›]Y\›”YùH]\›S[[Y[ùä	»ÿÿÀ\]Y\›À[Yù	 Bà€€ú›Z[ù]Y\›Ÿ^HH
+
+HOà»ûH»€€ú›YùHŸ^U\⁄‹ Ÿ]ÿ]ôJ
+JKôö[\ä
+
+HOà]ô€ôJKõ[ô›»]Y\›”YùöY[àHYùOOH»]Y\›”Yùù^€€ù[ùH›ö[ô Yù
+HHÿ]⁄» àÿ]ôH›[ÿY[ô»
+ã»HBà€€ú›ô[ô\î]Y\›»H
+
+HOà¬à€€ú›»HŸ]ÿ]ôJ
+K\⁄‹»HŸ^U\⁄‹  K€ôHH\⁄‹Àôö[\ä
+
+HOàô€ôJKõ[ô›à€€ú›XYH[
+	Ÿ]âÀ	…À	‹\ÀZXY	 BàXYò\[ô
+[
+	ÿâÀ€ôHOOH\⁄‹Àõ[ô›»	–[€ôHŸ^KàŸ[^YYI»à	Ÿ€ô_HŸà	›\⁄‹Àõ[ô›H€ôHŸ^X
+Kà[
+	‹€X[	ÀÀú›ôXZ»à»^ÃQçLç_H	‹Àú›ôXZﬂKY^H›ôXZ»Lç»€ôH]Y\›H^HŸY\»]€⁄[ôÿà	—ö[ö\⁄€ôH]Y\›Ÿ^H»›\ùH›ôXZ… JBà€€ú›ò\àH[
+	Ÿ]âÀ	…À	‹\ÀXò\â N»€€ú›ö[H[
+	⁄I N»ö[ú›[Kù⁄YH	›\⁄‹Àõ[ô›»X]úõ›[ô
+
+€ôH»\⁄‹Àõ[ô›
+H
+àL
+HàIX»ò\ãò\[ô
+ö[
+Bà€€ú›\›H[
+	Ÿ]âÀ	…À	‹\À[\›	 Bàõ‹à
+€€ú›Ÿà\⁄‹ H¬à€€ú›‹XŸKX€€óHHUQT’–U›õXô[Hœ»……À	◊LêçL	◊Bà€€ú›õ›»H[
+	Ÿ]âÀ	…À\À\õ›…›ô€ôH»	»€ôI»à	…ﬂX
+Bà€€ú›H[
+	Ÿ]âÀ	…À	‹\À]^	 N»ò\[ô
+[
+	ÿâÀõXô[
+K[
+	‹€X[	Àô€ôH»	—€ôHŸ^I»àXŸH»]	‹XŸ_Xà	–[û]⁄\ôH[àH⁄]I JBàõ›Àò\[ô
+[
+	‹‹[âÀX€€ã	‹\ÀZX€… K
+BàYà
+ô€ôJHõ›Àò\[ô
+[
+	‹‹[âÀ	◊LçÃL…À	‹\À]X⁄… JBà[ŸHYà
+õXô[OOH	‘‹›HY[YI H»€€ú›€»H[
+	ÿù]€âÀ	—€…À	‹\ÀY€… N»€Àù\HH	ÿù]€âŒ»€Àõ€ò€X⁄»H
+
+HOà‹[ìY[Y\ ùYJN»õ›Àò\[ô
+€ HBà[ŸHYà
+XŸJH»€€ú›€»H[
+	ÿù]€âÀ	—€…À	‹\ÀY€… N»€Àù\HH	ÿù]€âŒ»€Àõ€ò€X⁄»H
+
+HOà»Ÿ]– ò[ŸJN»ò]ô[€⁄ XŸKùYJHN»õ›Àò\[ô
+€ HBà\›ò\[ô
+õ› BàBà⁄Y]õŸKúô\XŸP⁄[ô[äXYò\ã\›[
+	‹	À	”ô]»]Y\›»]ô\ûH^Kà^H€€YHòX⁄»]ZYöY⁄âÀ	ÿÿÀX›[õ›I JBàBà]\›
+	»ÿÿÀ\]Y\›… KòY]ô[ù\›[ô\ä	ÿ€X⁄…À
+
+HOà‹[î⁄Y]
+	—Z[H]Y\›…Àô[ô\î]Y\›À	‹]Y\›… JBàÀ»HùY»òY\éàôYHô]»⁄Ÿ[ú»H^Kô\›[»€[‹úõ›»
+HôX\€€à»€€YHòX⁄ Kà]»Ÿ^H€›‹»⁄]HBàÀ»⁄[àô\›[»‹àŸ^I‹»⁄Ÿ[ú»\ôHÿZ][ôŒ»H€òŸKXKY^Hõ›Hÿ^\»⁄X⁄Çà€€ú›‹[îòY\àH
+
+HOà»Ÿ]– ò[ŸJN»õ⁄Y[\‹ù
+	Àã‹ùY‘òY\ãù… Kù[ä
+JHOàKõ‹[îùY‘òY\ä
+
+HOàZKùÿ\›
+
+JJHBà]\›
+	»ÿÿÀ\òY\â KòY]ô[ù\›[ô\ä	ÿ€X⁄…À‹[îòY\äBà€€ú›Z[ùòY\àH
+
+HOàõ⁄Y[\‹ù
+	Àã‹ùY‘òY\ãù… Kù[ä
+JHOà¬à€€ú››HKúòY\î›]J
+K›Hÿ›[Y[ùôŸ][[Y[ùûRY
+	ÿÿÀ\òY\ãY›	 BàYà
+›
+H›öY[àH›OOH	Ÿ€ôI¬à€€ú›^HHô]»]J
+Kù“T”‘›ö[ô 
+Kú€XŸJL
+BàYà
+›OOH	‹ô\›[… Hõ›YûJ	÷[›\àùY»òY\àô\›[»\ôH[âÀ	‘ŸYH⁄]\[ôY»Y\›\ô^W	‹»ôYH⁄Ÿ[úÀ[ô⁄]\à[›HŸ\ôHöY⁄âÀòY\ã\ô\ÀIŸ^_X	‹òY\â Bà[ŸHYà
+›OOH	ÿÿ[	 Hõ›YûJ	’Ÿ^W	‹»ùY»òY\âÀ	’ôYHúò[ô[ô]»⁄Ÿ[ú»»ôXYàXZŸH[›\àÿ[Œ»Hô\›[»[õÿ⁄»€[‹úõ›ÀâÀòY\ãXÿ[IŸ^_X	‹òY\â BàJBà⁄[ô›ÀòY]ô[ù\›[ô\ä	ŸŸúô]ôX[Y	À
+
+HOà⁄[ô›ÀúŸ][Y[›]
+Z[ùòY\ãL
+K»€òŸNàùYHJBà⁄[ô›ÀúŸ][ù\ùò[
+Z[ùòY\ãLåÃ
+BàZ[ù]Y\›Ÿ^J
+N»⁄[ô›ÀúŸ][ù\ùò[
+Z[ù]Y\›Ÿ^KL
+BàÀ»Y\‹ÿYŸ\»Xéàö]ò]HôXY»
+Ÿ\ùô\ã\⁄YJKÇà]\›
+	»ÿÿÀ[\Ÿ… KòY]ô[ù\›[ô\ä	ÿ€X⁄…À
+
+HOàõ⁄Y‹[í[òõﬁ
+
+JBà[›[ùY\‹ÿYŸ\ ¬à‹[î⁄Y]àõŸNà
+
+HOà⁄Y]õŸKà\”‹[éà
+]JHOàXÿ‘⁄Y]öY[à	âà⁄Y]]Kù^€€ù[ùOOH]KàJBà]\›
+	»ÿÿÀXô[	 KòY]ô[ù\›[ô\ä	ÿ€X⁄…À[ù\ìõ›\ Bà€€ú›‹[êÿ\ôY\àH
+XèŒà[ö€õ›€äHOà‹[î⁄Y]
+	–ÿ\ôY\âÀ
+
+HOàô[ô\êÿ\ôY\ä⁄Y]õŸK
+ HOà»õ€›  HK
+
+HOà»õ⁄YXõ\⁄õŸö[J
+HK\[ŸàXàOOH	‹›ö[ô…»»Xàà	ÿ€›\úŸ\… K	ÿÿ\ôY\â Bà€€ú›‹[ëôYYH
+
+HOà‹[î⁄Y]
+	–⁄]HôYY	À
+
+HOàô[ô\ëôYY
+⁄Y]õŸK
+ HOà»õ€›  HJJBà⁄[ô›ÀòY]ô[ù\›[ô\ä	ŸŸòÿ\ôY\âÀ
+JHOà»Ÿ]– ùYJN»‹[êÿ\ôY\ä
+H\»›\›€Q]ô[ù
+Kô]Z[
+HJBàÀ»ÿ\ôY\àà\‹€€úŒà€‹ŸHH€€ùõ€Ÿ[ùôHö\ú›
+ÿ[YH‹ô\à\»]ô\ûH›\àY[ùH][JK[à‹[à]^X›àÀ»€›\úŸH[àH\‹€€à⁄Y]€àHô^X⁄À€»HY[ùI‹»›€à€‹ŸHÿ[àô]ô\à›ÿ[›»H€›\úŸH⁄Y]Çà⁄[ô›ÀòY]ô[ù\›[ô\ä	ŸŸõX\öŸ][ô…À
+JHOà¬à€€ú››\ù€\H
+H\»›\›€Q]ô[ùù[Xô\èäKô]Z[àŸ]– ò[ŸJBà⁄[ô›ÀúŸ][Y[›]
+
+
+HOàZKõ‹[ä	€X\õâÀ»€›\úŸNà	€X\öŸ][ô…À›\ù€\JK
+BàJBà⁄[ô›ÀòY]ô[ù\›[ô\ä	ŸŸò€›\úŸIÀ
+JHOà¬à€€ú›€›\úŸHH
+H\»›\›€Q]ô[ù
+Kô]Z[\»⁄⁄[YàŸ]– ò[ŸJBà⁄[ô›ÀúŸ][Y[›]
+
+
+HOàZKõ‹[ä	€X\õâÀ»€›\úŸHJK
+BàJBàÿ\ôY\ì‹[ô\úÀòÿ\ôY\àH‹[êÿ\ôY\é»ÿ\ôY\ì‹[ô\úÀôôYYH‹[ëôYYà€€ú›ù[î›\H
+€Œà›ö[ô HOà¬àYà
+€»OOH	€Y[ù‹â H¬àY[ù‹ãù[ô\€Z\‹ 
+BàYà
+[ù\ö[‹úÀö[ú⁄YJHX]ôTõ€€J
+BàYà
+X]ö\›
+‹Àû‹Àûà
+»ç
+H
+H»ö\ú›‹[ôYHùYN»Y[ù‹ãú›\ù
+ô^Z\‹⁄[€ä
+Hœ»	⁄[ù\õô]	 HBà[ŸH»ö\ú›‹[ôYHò[ŸN»ò]ô[€⁄ 	–ÿ[\\…Àò[ŸJHBàô]\õÇàBàYà
+€Àú›\ù’⁄]
+	ÿÿ\ôY\éâ JH»⁄[ô›Àô\‹]⁄]ô[ù
+ô]»›\›€Q]ô[ù
+	ŸŸòÿ\ôY\âÀ»]Z[à€Àú€XŸJ HJJN»ô]\õàBàYà
+€Àú›\ù’⁄]
+	ÿ€›\úŸNâ JH»⁄[ô›Àô\‹]⁄]ô[ù
+ô]»›\›€Q]ô[ù
+	ŸŸò€›\úŸIÀ»]Z[à€Àú€XŸJ HJJN»ô]\õàBàYà
+€Àú›\ù’⁄]
+	ÿŸ\ùâ JH»õ⁄Y[\‹ù
+	ÀãÿŸ\ùÀù… Kù[ä
+JHOàKõ‹[êŸ\ùYöXÿ]J€Àú€XŸJJH\»⁄⁄[Y
+JN»ô]\õàBàõ€› € BàBàÀ»úôYH⁄[\‹òYNàô\⁄Y[ù»]ôHZ\à›€à^N»[›\à⁄\òX›\àŸY\»X\õö[ô»⁄[H[›H\ôH]ÿ^KÇà‹õ›ŸúŸ]úôYU⁄[
+›€ú—úôYU⁄[
+
+JBà⁄[ô›ÀòY]ô[ù\›[ô\ä	ŸŸôúôY]⁄[	À
+
+HOà‹õ›ŸúŸ]úôYU⁄[
+›€ú—úôYU⁄[
+
+JJBàÀ»H]ÿ^H^H\»Ÿ]Y€òŸH\à⁄Y€ôYZ[àÿ]ôHôYõ‹ôHõ\›ŸY[àà\»[›ôY€ãà€àH€€‹[àHXÿ€›[ùàÀ»
+[ô]»ÿ]ôJHÿ[à\úö]ôHYù\à\»€ŸHö\ú›ù[úŒ»X\ö⁄[ô»úŸY[ààôYõ‹ôHŸ][ô»⁄\YH›\ú»]ÿ^KàÀ»⁄X⁄\»⁄HúôYH⁄[Ÿù[àZYõ›[ôÀÇà]Ÿ]Yõ‹àH	…¬à€€ú›]ÿ^P⁄X⁄»H
+
+HOà»€€ú›[ôHHŸ]P]ÿ^J
+N»Ÿ]Yõ‹àH›€ú—úôYU⁄[
+
+H»€›Ÿ^J
+Hà	…Œ»Yà
+[ôJHõ›YûJ	’⁄[H[›HŸ\ôH]ÿ^IÀ[ôK]ÿ^KI—]Kõõ› 
+_X	ÿò[[òŸI HBà€€ú›ŸY[ìõ›»H
+
+HOà»Yà
+Ÿ]Yõ‹àOOH€›Ÿ^J
+JH]ÿ^P⁄X⁄ 
+N»[ŸHX\ö‘ŸY[ä
+HBà⁄[ô›ÀúŸ][Y[›]
+]ÿ^P⁄X⁄À
+Bà⁄[ô›ÀúŸ][ù\ùò[
+
+
+HOà»Yà
+ÿ›[Y[ùùö\⁄Xö[]T›]HOOH	›ö\⁄XõI HŸY[ìõ› 
+HKÃÃ
+Bàÿ›[Y[ùòY]ô[ù\›[ô\ä	›ö\⁄Xö[]X⁄[ôŸIÀ
+
+HOà»Yà
+ÿ›[Y[ùùö\⁄Xö[]T›]HOOH	⁄Y[â HŸY[ìõ› 
+N»[ŸH]ÿ^P⁄X⁄ 
+HJBàÀ»òX⁄»úõ€HHÿ⁄ŸYÿ‹ôY[à‹à[õ›\à\àX[ûH€ô\»]ZY]H⁄\H⁄]H‘Hô]»€òŸH
+HôYõX›YY⁄àÀ»]ô\ûH›\ôòXŸHŸ] H⁄]›]ô\‹ù[ô»H‹›€€ù^[ôH⁄]Hÿ[YHòX⁄»\ö»[ô\àHúöY⁄⁄ﬁKàò]»]àÀ»YÿZ[à⁄[ô]ô\àHÿ[YHô]\õú»Yù\àHô]»ŸX€€ô»]ÿ^K€àHô^úò[YH
+⁄X\[ô€õH[äKÇà¬à]Y[ê]Hàÿ›[Y[ùòY]ô[ù\›[ô\ä	›ö\⁄Xö[]X⁄[ôŸIÀ
+
+HOà¬àYà
+ÿ›[Y[ùùö\⁄Xö[]T›]HOOH	⁄Y[â H»Y[ê]H\ôõ‹õX[òŸKõõ› 
+N»ô]\õàBàYà
+ZY[ê]\ôõ‹õX[òŸKõõ› 
+HHY[ê]ML
+Hô]\õÇàY[ê]Hàô\]Y\›[ö[X][€ëúò[YJ
+
+HOà¬àYà
+ô[ô\ô\ãôŸ]€€ù^
+
+Kö\–€€ù^‹›
+
+JHô]\õàÀ»Hô\›‹ôH[ô\àôYò]‹»]⁄[àH€€ù^\»òX⁄¬àôYúô\⁄‹J	‹ô\›[YI N»ôYò]‘€€€ä
+N»ÿ]⁄õ[ö 
+BàJBàJBàBàÀ»òX⁄»úõ€HHúõ›‹Ÿ\â‹»YŸHÿX⁄H
+€€YH€ô\»ŸY\HYŸHúõﬁô[à\ôH⁄[àHúõ›‹Ÿ\à\»Z[ö[Z\ŸY
+KÇà⁄[ô›ÀòY]ô[ù\›[ô\ä	‹YŸ\⁄›…À
+JHOà»Yà
+
+H\»YŸUò[ú⁄][€ë]ô[ù
+Kú\ú⁄\›Y	âà\ô[ô\ô\ãôŸ]€€ù^
+
+Kö\–€€ù^‹›
+
+JH»ôYúô\⁄‹J	‹YŸ\⁄›… N»ôYò]‘€€€ä
+N»ÿ]⁄õ[ö 
+HHJBàÀ»X]ö[ô»
+\›⁄]⁄€‹⁄[ô»HXäNàõ›H⁄]\àH^Y\à\»]€YHöY⁄õ›Àõ›\»à»Y€ÀÇà€€ú›õ›R€YHH
+
+HOà»Yà
+€YTô\›‹ôY
+Hô[Y[Xô\í€YJ]€YJ
+OÀö€YHœ»ù[
+HBàÿ›[Y[ùòY]ô[ù\›[ô\ä	›ö\⁄Xö[]X⁄[ôŸIÀ
+
+HOà»Yà
+ÿ›[Y[ùùö\⁄Xö[]T›]HOOH	⁄Y[â Hõ›R€YJ
+HJBà⁄[ô›ÀòY]ô[ù\›[ô\ä	‹YŸZYIÀõ›R€YJBà⁄[ô›ÀòY]ô[ù\›[ô\ä	‹YŸZYIÀ
+
+HOàŸY[ìõ› 
+JBàÀ»úôYH⁄[]ô\»€àHôYY»	à[€ŸYŸHõ›»
+H›€ô\â‹»ÿ[àX K]	L[ãYÿ[YKÇà€€ú›úôYU⁄[ÿ\ôH
+
+HOà¬à€€ú›ÿ\ôH[
+	Ÿ]âÀ	…À	ÿ‹ãXÿ\ôùÀXÿ\ô	 Bà€€ú››€ôYH›€ú—úôYU⁄[
+
+Bàÿ\ôò\[ô
+[
+	‹›õ€ô…ÀúôYH⁄[	€›€ôY»	»0≠»€â»à0≠»	€[€ô^JîëQW’“S‘íP—J_H[ãYÿ[YXX
+Kà[
+	‹	À	–⁄]H[‹H]ôHZ\à›€à^H
+€‹öÀ[ò⁄ò^Y\ã€YJK]ôH[€Ÿ»[ô[»»[›Kà[›\à⁄\òX›\àŸY\»€‹ö⁄[ô»‹à›YZ[ô»⁄[H[›H\ôHŸôõ[ôH
+\»Ÿà[Ÿ\›[ãYÿ[YH^JKâÀ	ÿÿÀ[]]Y	 JBàYà
+[›€ôY
+H¬à€€ú›àH[
+	ÿù]€âÀ[õÿ⁄»õ‹à	€[€ô^JîëQW’“S‘íP—J_H[ãYÿ[YX	ÿ‹ãXùàö[X\ûI Bàãõ€ò€X⁄»H
+
+HOà»€€ú›àHù^QúôYU⁄[
+
+N»ZKùÿ\›
+ãõ⁄»»ãõY\‹ÿYŸHà	‹ãõY\‹ÿYŸ_HX\õà][àH⁄]H‹àYù[ô»⁄]H‹]\ò
+N»Yà
+ãõ⁄ Hÿ\ôúô\XŸU⁄]
+úôYU⁄[ÿ\ô
+
+JHBàÿ\ôò\[ô
+ã[
+	‹	À	‘ZYúõ€H[›\à[ãYÿ[YHò[[òŸKà‹\úõ€Hò[[òŸHYà[›HôYY[‹ôKâÀ	ÿÿÀ[]]Y	 JBàBàô]\õàÿ\ôàBàŸ]›\€›\òŸJ
+
+HOà»€€ú››Hô^›\
+
+N»ô]\õà»ããú›ù[éà
+
+HOàù[î›\
+›ô€ HHJBàù[î›\ôYàHù[î›\àÀ»ŸY\H^\›[ô»X\õö[ô»õ›]HôXX⁄XõHúõ€HH⁄]HY[ùH⁄]›][à[ÿ^\À]ö\⁄XõHQÇà€€ú›X\õíŸ^HHÿ›[Y[ùôŸ][[Y[ùûRY
+	ÿÿÀ[X\õâ Bà]X\õë€»H	€Y[ù‹â¬à€€ú›Z[ùX\õàH
+
+HOà¬à€€ú›»HŸ]ÿ]ôJ
+K\‹ŸYH““S”‘ëTãôö[\ä
+Y
+HOàÀú⁄⁄[÷⁄YOÀú\‹ŸY
+Bà€€ú›Hÿ›[Y[ùôŸ][[Y[ùûRY
+	ÿÿÀ[X\õã]]I K›XàHÿ›[Y[ùôŸ][[Y[ùûRY
+	ÿÿÀ[X\õã\›Xâ Bà€€ú›ô^YHô^Z\‹⁄[€ä
+BàYà
+\\‹ŸYõ[ô›
+H»X\õë€»H	€Y[ù‹âŒ»Yà
+
+Hù^€€ù[ùH	”X\õà]ÿ[\\…Œ»Yà
+›XäH›Xãù^€€ù[ùHò[ú€]J	“›»H[ù\õô]€‹ö‹… HBà[ŸHYà
+ô^Y
+H»X\õë€»H€›\úŸNâ€ô^YX»Yà
+
+Hù^€€ù[ùHô^\‹€€éà	€\‹€€ë\‹^U]Jô^Y
+_X»Yà
+›XäH›Xãù^€€ù[ùH	‹\‹ŸYõ[ô›H\‹ŸY0≠»ö[ö\⁄HŸX›[€à»X\õà]»Ÿ\ùYöXÿ]XBà[ŸH»X\õë€»H	‹[ô[úõŸö[IŒ»Yà
+
+Hù^€€ù[ùH	—]ô\ûH€›\úŸH\‹ŸY	Œ»Yà
+›XäH›Xãù^€€ù[ùH	÷[›\à’à[ôŸ\ùYöXÿ]\…»BàÀ»›\à⁄]H€€ùõ€»ô[XZ[à]òZ[XõHôYõ‹ôHHö\ú›\‹€€ãÇàõ‹à
+€€ú›YŸà…€ò]ãXõ›]\]YI◊JH»€€ú›àHÿ›[Y[ùôŸ][[Y[ùûRY
+Y
+N»Yà
+äHãöY[àHò[ŸHBàYà
+X\õíŸ^JH»X\õíŸ^KöY[àH◊‘’QS◊’UW◊Œ»Yà
+
+HX\õíŸ^KúŸ]]öXù]J	ÿ\öXK[Xô[	Àù^€€ù[ùœ»	”X\õâ HBà€€ú›‹öYHÿ›[Y[ùú]Y\ûTŸ[X›‹ä	»€ò]àòÿÀY‹öY	 BàYà
+‹öY
+H‹öYò€\‹”\›ùŸŸ€J	Ÿô]…ÀÀããô‹öYú]Y\ûTŸ[X›‹ê[S[[Y[ùä	ÀòÿÀZ][I WKôö[\ä
+äHOàXãöY[äKõ[ô›H
+BàBàX\õíŸ^OÀòY]ô[ù\›[ô\ä	ÿ€X⁄…À
+
+HOà»Ÿ]– ò[ŸJN»ù[î›\
+X\õë€ HJBàZ[ùX\õä
+BàÀ»Z[H⁄X⁄ÀZ[éàX[ûH^Y\ú»ô]ô\àõ›[ô]à⁄[àŸ^I‹»ô]ÿ\ô\»ôXYKHÿ\ô⁄]»[ô\àHô^\‹€€ÇàÀ»⁄]H€Z[HŸ^H]€Z[\»]öY⁄\ôK[ôHô[ÿ\úöY\»Hô[Z[ô\ãàHô]ÿ\ôX]»\»^\ûKù…‹ÀÇà€€ú››ôXZ–ÿ\ôHÿ›[Y[ùò‹ôX]Q[[Y[ù
+	Ÿ]â Bà›ôXZ–ÿ\ôò€\‹”ò[YHH	ÿÿÀXÿ\ôÿÀ]⁄YI¬à›ôXZ–ÿ\ôöYH	ÿÿÀ\›ôXZ…¬à›ôXZ–ÿ\ôöY[àHùYBà€€ú››ôXZ’^Hÿ›[Y[ùò‹ôX]Q[[Y[ù
+	‹‹[â N»›ôXZ’^ò€\‹”ò[YHH	ÿÿÀ[X\õã]^	¬à€€ú››ôXZ’]HHÿ›[Y[ùò‹ôX]Q[[Y[ù
+	‹›õ€ô… K›ôXZ‘›XàHÿ›[Y[ùò‹ôX]Q[[Y[ù
+	‹€X[	 Bà›ôXZ’^ò\[ô
+›ôXZ’]K›ôXZ‘›XäBà€€ú››ôXZ“X€€àHÿ›[Y[ùò‹ôX]Q[[Y[ù
+	‹‹[â N»›ôXZ“X€€ãò€\‹”ò[YHH	ÿÿÀX⁄\ò€HÿÀXXÿŸ[ù	¬à›ôXZ“X€€ãö[õô\íSH	œ›ô»öY]–õﬁHåççà\öXKZY[èHùùYHèè]HìLLàòÃHàààLòMààKLLàÃL»ãMHÀMààH»à»LÀLKMàKN^àãœè‹›ôœâ¬à€€ú›€Z[RŸ^HHÿ›[Y[ùò‹ôX]Q[[Y[ù
+	ÿù]€â N»€Z[RŸ^Kù\HH	ÿù]€âŒ»€Z[RŸ^Kò€\‹”ò[YHH	ÿÿÀX€Z[IŒ»€Z[RŸ^Kù^€€ù[ùH	–€Z[I¬à›ôXZ–ÿ\ôò\[ô
+›ôXZ“X€€ã›ôXZ’^€Z[RŸ^JBàX\õíŸ^OÀòYù\ä›ôXZ–ÿ\ô
+Bà€€ú››ôXZ‘ô]ÿ\ôH
+›àô]\õï\O\[ŸàŸ⁄[î›]OäHOà¬àÀ»ÿ[YHù[H\»€Z[QZ[NàH›ôXZ»€Ÿ\»€àúõ€HY\›\ô^K‹à›\ù»YÿZ[à]^HKÇà€€ú›HHô]»]J
+N»KúŸ]]JKôŸ]]J
+HHJBà€€ú›ô^H›õ\›OOHKù”ÿÿ[Q]T›ö[ô 	Ÿ[ãP–I H»›ú›ôXZ»
+»HàBàô]\õà»^Nàô^\ŸàX]õZ[äMK
+»ô^
+HBàBà€€ú›Z[ù›ôXZ»H
+
+HOà¬à€€ú››HŸ⁄[î›]J
+Bà›ôXZ–ÿ\ôöY[àH\›ò€Z[XXõH]ZY]›\ù
+
+BàYà
+\›ò€Z[XXõH]ZY]›\ù
+
+JHô]\õÇà€€ú›àH›ôXZ‘ô]ÿ\ô
+›
+Bà›ôXZ’]Kù^€€ù[ùHZ[H›ôXZ»0≠»^H	‹ãô^_Xà›ôXZ‘›Xãù^€€ù[ùH[›\à⁄X⁄ÀZ[àô]ÿ\ô\»ôXYNà
+…	‹ãù\ŸH[ãYÿ[YXàõ›YûJ	—Z[H›ôXZ»ô]ÿ\ôôXYIÀ^H	‹ãô^_H0≠»
+…	‹ãù\ŸH[ãYÿ[YKà\»€Z[H]ò›ôXZÀI€ô]»]J
+Kù”ÿÿ[Q]T›ö[ô 	Ÿ[ãP–I _X	‹›ôXZ… BàBà€€ú›€Z[T›ôXZ»H
+
+HOà¬àYà
+[Ÿ⁄[î›]J
+Kò€Z[XXõJH»Z[ù›ôXZ 
+N»ô]\õàBà€Z[RŸ^Kô\ÿXõYHùYBà€€ú›[ôHH€Z[QZ[J
+BàZKùÿ\›
+Z[H›ôXZ»€Z[YY0≠»	€[ô_X
+Bàõ‹à
+€€ú›àŸàŸ]õ›\ 
+JHYà
+[ãúôXY	âàãô€»OOH	‹›ôXZ… HX\ö‘ôXY
+ãöY
+BàûH»Z[ù›]\ 
+HHÿ]⁄» àHò[[òŸHÿ\ôô\Z[ù»€àHô^‹[à
+ã»Bà€Z[RŸ^Kô\ÿXõYHò[ŸBàZ[ù›ôXZ 
+BàBà€Z[RŸ^KòY]ô[ù\›[ô\ä	ÿ€X⁄…À
+JHOà»Kú›‹õ‹Yÿ][€ä
+N»€Z[T›ôXZ 
+HJBà⁄[ô›ÀòY]ô[ù\›[ô\ä	ŸŸú›ôXZÀX€Z[IÀ€Z[T›ôXZ Bà⁄[ô›ÀòY]ô[ù\›[ô\ä	ŸŸúô]ôX[Y	À
+
+HOà⁄[ô›ÀúŸ][Y[›]
+Z[ù›ôXZÀçL
+K»€òŸNàùYHJBà⁄[ô›ÀúŸ][ù\ùò[
+Z[ù›ôXZÀåÃ
+HÀ»Hô]»^H⁄[H^Z[ô¬à⁄[ô›ÀúŸ][ù\ùò[
+
+
+HOà»ûH»Z[ùX\õä
+HHÿ]⁄» àõ€›[ô»
+ã»HKå
+BàÀ»ôX]\ôY\»ö\⁄]à€ôHX›]ö]H[H[àHY[ùKHYôô\ô[ù€ôHXX⁄Ÿ\‹⁄[€ãﬁX€[ô»[à‹ô\à€»BàÀ»ÿ[YH€ôHô]ô\à⁄›‹»⁄XŸH[àHõ›»
+H\›€ôH\»Ÿ\€à\»]öXŸJKàY[à€àHö\ú›⁄]H[ùûKÇà¬à€€ú›ëPUTëT»H¬à»Yà	›òYIÀ]Nà	’òY[ô»õ€‹âÀ›Xéà	‘òX›\ŸH⁄]^H[€ô^H€õIÀ€Œà	‹XŸNïòY[ô»õ€‹âÀX€€éà	œ]HìM]åMMìNM[ÀçKM»ãçSNHãœâ»Kà»Yà	ÿôXX⁄	À]Nà	’HôXX⁄	À›Xéà	’ZŸHHY]õ»€›]»Hÿ[ô[ôHŸXIÀ€Œà	‹XŸNêôXX⁄	ÀX€€éà	œ⁄\ò€HﬁHåLààﬁOHéàèHåÀåàãœè]HìL»MÿÃãLKçHLKçHàÕKçHàLKçHàL»åXÃãLKçHLKçHàÕKçHàLKçHàãœâ»Kà»Yà	›ÿ\ôõÿôIÀ]Nà	’ÿ\ôõÿôIÀ›Xéà	—]ô\ûY^H€⁄‹»\ôHúôYNàûH€ôH€âÀ€Œà	‹[ô[òõ›]\]YIÀX€€éà	œ]HìMà⁄LõLHL“”à÷õL»L»»Hàãœâ»Kà»Yà	€XŸ‹ö[ô	À]Nà	”X—‹ö[ôõÿâÀ›Xéà	’€‹ö»H⁄Yù]H€›[ù\àõ‹à[ãYÿ[YH^IÀ€Œà	‹XŸNìX—‹ö[ô	ÀX€€éà	œ]HìMHLMLKçHZLLSHLõLãMLHõKMàãœâ»KàBà]X⁄»HëPUTëT÷ÃHBàûH¬à€€ú›õ›»HŸ\‹⁄[€î›‹òYŸKôŸ]][J	ŸŸôôX]\ôYõõ›… Bà€€ú›[HëPUTëTÀôö[ô
+
+äHOàãöYOOHõ› BàYà
+[
+HX⁄»H[à[ŸH¬à€€ú›\›HëPUTëTÀôö[ô[ô^
+
+äHOàãöYOOHÿÿ[›‹òYŸKôŸ]][J	ŸŸôôX]\ôYõ\›	 JBàX⁄»HëPUTëT÷ \›
+»JH	HëPUTëTÀõ[ô›HBàŸ\‹⁄[€î›‹òYŸKúŸ]][J	ŸŸôôX]\ôYõõ›…ÀX⁄ÀöY
+N»ÿÿ[›‹òYŸKúŸ]][J	ŸŸôôX]\ôYõ\›	ÀX⁄ÀöY
+BàBàHÿ]⁄» àö]ò]H[ŸNàHòY[ô»õ€‹à
+ã»Bà€€ú›ÿ\ôHÿ›[Y[ùò‹ôX]Q[[Y[ù
+	ÿù]€â Bàÿ\ôù\HH	ÿù]€âŒ»ÿ\ôò€\‹”ò[YHH	ÿÿÀ\]ZX⁄ÀX⁄⁄XŸIŒ»ÿ\ôöYH	ÿÿÀYôX]\ôY	¬àÿ\ôöY[àHùYHÀ»ŸY\Hõ›]H[ôõ›][€ãù]⁄›»€õHõ‹à[›H[ôôYY»[àHY[ùKÇàÿ\ôô]\Ÿ]ôôX]\ôHHX⁄ÀöYàÿ\ôô]\Ÿ]ô\›[ò][€àHX⁄Àô€¬àÿ\ôúŸ]]öXù]J	ÿ\öXK[Xô[	ÀôX]\ôYà	‹X⁄Àù]_Kà	‹X⁄Àú›XüX
+Bàÿ\ôò\[ô
+[
+	‹›õ€ô…ÀX⁄Àù]JJBàÿ\ôòY]ô[ù\›[ô\ä	ÿ€X⁄…À
+
+HOà»ù[î›\
+X⁄Àô€ HJBàX⁄‹Àò\[ô
+ÿ\ô
+BàBà]\›
+	»ÿÿÀXÿ\ôY\â KòY]ô[ù\›[ô\ä	ÿ€X⁄…À
+
+HOà»Ÿ]– ò[ŸJN»ZKõ‹[ä	€X\õâ HJBà]\›
+	»ÿÿÀYôYY	 KòY]ô[ù\›[ô\ä	ÿ€X⁄…À‹[ëôYY
+Bà€êÿ\ôY\ä
+
+HOà»Z[ù›]\ 
+N»Yà
+Xÿ‘⁄Y]öY[à	âà⁄Y]]Kù^€€ù[ùOOH	–⁄]HôYY	 Hô[ô\ëôYY
+⁄Y]õŸK
+ HOà»õ€›  HJHJBà]\›
+	»ÿÿÀ\›]\… KòY]ô[ù\›[ô\ä	ÿ€X⁄…À‹[êò[[òŸJBàÀ»ô]⁄H‹]\⁄[ö»õ›»
+⁄[H\»ùZ[	‹»\‹Ÿ]»\ôH]ôJH[ôôK\ﬁ[ò»‹ôY]Y‹]\»õ‹àH€õ›€àÿ[]Çàõ⁄Y‹\[Ÿ[J
+Kù[ä
+JHOàKò]]‘ﬁ[ò’‹\ Z[ù›]\ JKòÿ]⁄
+
+
+HOàﬂJBà€ìõ›\–⁄[ôŸJ
+
+HOà»Yà
+Xÿ‘⁄Y]öY[à	âàÿ‘⁄Y]ò€\‹”\›ò€€ùZ[ú 	ÿÿÀ[õ›YöXÿ][€ú… JHô[ô\ìõ›\ 
+HJBàÀ»ÿ[Y\òHõ€€K›\õéà^\õò[ÿÿ[KYÿ⁄»ù]€ú»
+»[ò⁄‹ÿ‹õ€
+[ú]ù KÇà€€ú››HòZ[ŸŸ€Kú]Y\ûTŸ[X›‹ä	ÀòÿÀY›	 H\»S[[Y[ùà€€ú›ô[òYŸHH]\›S[[Y[ùä	»ÿÿÀXô[XòYŸI BàÀ»[úôXY[ô‹»\ôH\ô»Z\‹ŒàHôY€›[ù€àHY[ùHŸ^H
+õ›YöXÿ][€ú»[ôY\‹ÿYŸ\»ŸŸ]\äK[ôBàÀ»ò[õô\à]€Y\»[à⁄[àõ›YöXÿ][€ú»\úö]ôH
+€òŸH\àö\⁄]õ‹à⁄]ÿ\»[ôXYHÿZ][ô Kà\]»‹[ãÇà€€ú›Y[ùP€›[ùHÿ›[Y[ùò‹ôX]Q[[Y[ù
+	‹‹[â N»Y[ùP€›[ùò€\‹”ò[YHH	ÿÿÀX€›[ù	Œ»Y[ùP€›[ùöY[àHùYN»òZ[ŸŸ€Kò\[ô
+Y[ùP€›[ù
+Bà]ò[õô\éàS[[Y[ùù[Hù[ò[õô\ï[Y\àHŸY[ï[úôXYHLBà€€ú›‹[ìõ›\»H
+
+HOà»Ÿ]– ùYJN»[ù\ìõ›\ 
+HBàYà
+◊‘’QS◊’UW◊ H¬àﬁ[ò‘›Y[”Y[ùHH[›[ù›Y[‘€ôSY[ùJò]ã¬à\‹€€éà
+
+HOà»€€ú›YHô^Z\‹⁄[€ä
+N»ô]\õàY»\‹€€ë\‹^U]JY
+Hàù[Kà^Nà
+
+HOà»€€ú›YHô^Z\‹⁄[€ä
+N»Ÿ]– ò[ŸJN»Yà
+Y
+Hù[î›\
+€›\úŸNâ⁄YX
+N»[ŸHZKõ‹[ä	‹õŸö[I HKà^Y‹õ›[ôà
+
+HOà»Ÿ]– ò[ŸJN»õ⁄Y[\‹ù
+	Àã‹òX›XŸSXãù… Kù[äHOàKúù[ìXä	‹ö\⁄…ÀùYJJHKàôYYŒà
+
+HOà»]\›Sù]€ë[[Y[ùä	»ÿÿÀ[ôYY… Kò€X⁄ 
+HKàõŸö[Nà
+
+HOà»Ÿ]– ò[ŸJN»ZKõ‹[ä	‹õŸö[I HKàÿ[]à‹[êò[[òŸKàŸ][ô‹Œà
+
+HOà»Ÿ]– ò[ŸJN»ZKõ‹[ä	‹Ÿ][ô‹… HKà€‹ŸNà
+
+HOà»Ÿ]– ò[ŸJN»òZ[ŸŸ€Kôõÿ›\ »ô]ô[ùÿ‹õ€àùYHJHKà€›[ôõÿ⁄ŸYà
+
+HOàZKùÿ\›
+	’\»úõ›‹Ÿ\àõÿ⁄ŸYH]\⁄XÀà\YÿZ[ãâ KàJBà€€ú›YH[›[ù›Y[“Y
+›X⁄À¬àÿ[\\Œà
+
+HOàZKõ‹[ä	€X\õâ Kà^Y‹õ›[ôà
+
+HOà»õ⁄Y[\‹ù
+	Àã‹òX›XŸSXãù… Kù[äHOàKúù[ìXä	‹ö\⁄…ÀùYJJHKàõŸö[Nà
+
+HOàZKõ‹[ä	‹õŸö[I KàX\à
+
+HOàZKõ‹[ä	ÿ⁄]I Kà[\ùŒà‹[ìõ›\Ààò[[òŸNà
+
+HOà»Ÿ]– ùYJN»‹[êò[[òŸJ
+HKàJBà€€ú›ôXY›]H
+
+HOà¬à€€ú›ÿ]ôHHŸ]ÿ]ôJ
+BàYúôXY›]
+		‹ÿ]ôKõYŸ\ãù”ÿÿ[T›ö[ô 	Ÿ[ãUT…À»Z[ö[][QúòX›[€ëY⁄]ŒàãX^[][QúòX›[€ëY⁄]ŒààJ_Xò[ö—õ‹äÿ]ôKû
+KõXô[
+BàBàôXY›]
+
+Bà›Xúÿ‹öXôJôXY›]
+Bà€€ú›[\ù€›[ùH
+
+HOàYòòYŸJ]ZY]›\ù
+
+H»à[úôXY€›[ù
+
+JBà[\ù€›[ù
+
+Bà€ìõ›\–⁄[ôŸJ[\ù€›[ù
+BàBàÀ»ÿ[NàHò[õô\àÿZ]»[ù[õ›[ô»[ŸH\»€àÿ‹ôY[à
+H[ô[HY[ùH⁄Y]òZòI‹»ÿ\ô
+K[à⁄›‹¬àÀ»õ‹àö]ôHŸX€€ôÀà]ô]ô\à[ô»€à‹Ÿà€€Y][ô»H^Y\à\»ôXY[ôÀÇà]ò[õô\ïÿZ]Hà€€ú›⁄›–ò[õô\àH
+éàù[Xô\äHOà¬à€€ú›ù\ﬁHHÿ›[Y[ùòõŸKò€\‹”\›ò€€ùZ[ú 	‹⁄Y][‹[â Hÿ›[Y[ùòõŸKò€\‹”\›ò€€ùZ[ú 	ÿÿÀ\⁄Y][€â Hÿ›[Y[ùòõŸKò€\‹”\›ò€€ùZ[ú 	€Y[ù‹ã[€â HHYÿ›[Y[ùôŸ][[Y[ùûRY
+	ÿŸ\ùY… HHYÿ›[Y[ùôŸ][[Y[ùûRY
+	ŸŸ[[Ÿ[	 BàYà
+ù\ﬁJH»⁄[ô›Àò€X\ï[Y[›]
+ò[õô\ïÿZ]
+N»ò[õô\ïÿZ]H⁄[ô›ÀúŸ][Y[›]
+
+
+HOà»€€ú›õ›»H[úôXY€›[ù
+
+N»Yà
+õ›»à
+H⁄›–ò[õô\äõ› HK
+N»ô]\õàBàò[õô\èÀúô[[›ôJ
+N»⁄[ô›Àò€X\ï[Y[›]
+ò[õô\ï[Y\äBà€€ú›ö\ú›HŸ]õ›\ 
+Kôö[ô
+
+
+HOà^úôXY
+Bà€€ú›àHÿ›[Y[ùò‹ôX]Q[[Y[ù
+	ÿù]€â N»ãù\HH	ÿù]€âŒ»ãò€\‹”ò[YHH	€õ›KXò[õô\â¬àãúŸ]]öXù]J	ÿ\öXK[Xô[	À	€üHô]»õ›YöXÿ][€â€àOOHH»	…»à	‹…ﬂKà‹[à[Kò
+Bà€€ú›ô[H[
+	‹‹[âÀ	¸'Â%	À	€òãXô[	 Bà€€ú›^H[
+	‹‹[âÀ	…À	€òã]^	 Bà^ò\[ô
+[
+	ÿâÀàOOHH»	ÃHô]»õ›YöXÿ][€â»à	€ààH»	ŒJ…»àüHô]»õ›YöXÿ][€úÿ
+K[
+	‹‹[âÀö\ú›Àù]Hœ»	’\»ŸYH⁄]\»ô]…À	€òã[[ôI JBà€€ú›€»H[
+	‹‹[âÀ	”‹[âÀ	€òãY€… Bàãò\[ô
+ô[^€ Bàãõ€ò€X⁄»H
+
+HOà»ãúô[[›ôJ
+N»ò[õô\àHù[»‹[ìõ›\ 
+HBàÿ›[Y[ùòõŸKò\[ô
+äN»ò[õô\àHÇàô\]Y\›[ö[X][€ëúò[YJ
+
+HOàãò€\‹”\›òY
+	⁄[â JBàò[õô\ï[Y\àH⁄[ô›ÀúŸ][Y[›]
+
+
+HOà»ãò€\‹”\›úô[[›ôJ	⁄[â N»⁄[ô›ÀúŸ][Y[›]
+
+
+HOà»ãúô[[›ôJ
+N»Yà
+ò[õô\àOOHäHò[õô\àHù[K
+HKL
+BàBàÀ»ò^Y\àô[Z[ô\ú»
+ò^Y\ãùÀ‹Z[à€àHX\⁄öYÿ\ô
+NàHÿ[YHò[õô\ã⁄]H‹ô\ÿŸ[ù»\õ‹àH[Y\ÀÇàÀ»ò^Y\àô[Z[ô\ú»›^HŸôà⁄]HXŸ\»Ÿà€‹ú⁄\
+êRU‘P—TÀH›€ô\â‹»ÿ[»X KÇàYà
+êRU‘P—T H›\ùò^Y\îô[Z[ô\ú 
+]K[ôJHOà¬àò[õô\èÀúô[[›ôJ
+N»⁄[ô›Àò€X\ï[Y[›]
+ò[õô\ï[Y\äN»ò[õô\àHù[à€€ú›àHÿ›[Y[ùò‹ôX]Q[[Y[ù
+	ÿù]€â N»ãù\HH	ÿù]€âŒ»ãò€\‹”ò[YHH	€õ›KXò[õô\àXò[õô\â¬àãúŸ]]öXù]J	ÿ\öXK[Xô[	À	›]_Kà‹[àò^Y\à[Y\Àò
+Bà€€ú›X€€àH[
+	‹‹[âÀ	…À	€òãXô[	 N»X€€ãö[õô\íSH	œ›ô»öY]–õﬁHåççà\öXKZY[èHùùYHèè]HìLMKçHÀåêNçHçHHåéMH»»HMKçHÀåñàãœè‹›ôœâ¬à€€ú›^H[
+	‹‹[âÀ	…À	€òã]^	 N»^ò\[ô
+[
+	ÿâÀ]JK[
+	‹‹[âÀ[ôK	€òã[[ôI JBàãò\[ô
+X€€ã^[
+	‹‹[âÀ	’[Y\…À	€òãY€… JBàãõ€ò€X⁄»H
+
+HOà»ãúô[[›ôJ
+N»ZKõ‹[ä	‹ò^Y\ù[Y\… HBàÿ›[Y[ùú]Y\ûTŸ[X›‹ä	ÀúXò[õô\â OÀúô[[›ôJ
+Bàÿ›[Y[ùòõŸKò\[ô
+äBàô\]Y\›[ö[X][€ëúò[YJ
+
+HOàãò€\‹”\›òY
+	⁄[â JBà⁄[ô›ÀúŸ][Y[›]
+
+
+HOà»ãò€\‹”\›úô[[›ôJ	⁄[â N»⁄[ô›ÀúŸ][Y[›]
+
+
+HOàãúô[[›ôJ
+K
+HKML
+BàJBà⁄[ô›ÀúŸ][ù\ùò[
+
+
+HOà¬à€€ú›àH[úôXY€›[ù
+
+Bà€€ú››[H]ZY]›\ù
+
+H»àà
+»U[úôXY
+
+BàY[ùP€›[ùöY[àH›[OOHàY[ùP€›[ùù^€€ù[ùH›[àH»	ŒJ…»à›ö[ô ›[
+Bà›öY[àHùYBàô[òYŸKöY[àHàOOH]ZY]›\ù
+
+Bàô[òYŸKù^€€ù[ùHààH»	ŒJ…»à›ö[ô äBà]\›
+	»ÿÿÀ[\Ÿ… Kò€\‹”\›ùŸŸ€J	⁄\À][úôXY	ÀU[úôXY
+
+Hà
+BàÀ»Hò[õô\éà€õH[àH‹[à⁄]H
+õ››ô\àHY[ùKH[ô[H]KHŸ[öYH‹àH⁄⁄]
+KÇà€€ú›€X\àH\ôõ‹õX[òŸKôŸ][ùöY\–ûSò[YJ	ŸŸúô]ôX[Y	 Kõ[ô›à	âàÿ›[Y[ùòõŸKò€\‹”\›ò€€ùZ[ú 	‹òZ[\⁄]	 H	âà]ZKö\”‹[ä
+H	âàÿ‘⁄Y]öY[Çà	âàYÿ›[Y[ùòõŸKò€\‹”\›ò€€ùZ[ú 	‹Ÿ[öYK[[ŸI H	âàYÿ›[Y[ùòõŸKò€\‹”\›ò€€ùZ[ú 	Ÿõ€ôK[[ŸI H	âàYÿ›[Y[ùòõŸKò€\‹”\›ò€€ùZ[ú 	Ÿ€\‹À[[ŸI H	âàYÿ›[Y[ùôŸ][[Y[ùûRY
+	‹⁄ÀXò\â H	âàYÿ›[Y[ùú]Y\ûTŸ[X›‹ä	ÀõY[ù‹éõõ›
+⁄Y[óJI BàÀ»Hò^Y\àô[Z[ô\à€àÿ‹ôY[àŸY\»]»XŸN»Hõ›YöXÿ][€ú»ò[õô\àÿZ]»õ‹à]»€ÀÇàYà
+X€X\àÿ›[Y[ùú]Y\ûTŸ[X›‹ä	ÀúXò[õô\â H]ZY]›\ù
+
+JHô]\õÇàYà
+àà	âà
+ŸY[ï[úôXYààŸY[ï[úôXY
+JH⁄›–ò[õô\ääBàŸY[ï[úôXYHÇàK
+Bà€€ú›Y[ù]HH
+
+HOà¬à€€ú›ÿ]ôHHŸ]ÿ]ôJ
+Bàô]\õà»ò[YNàÿ]ôKõò[YK\Ÿ\õò[YNàÿ]ôKù\Ÿ\õò[YKõŸNàÿ]ôKòõŸK[ùàÿ]ôKù[ùBàBà€€ú›€õ[ôP⁄\Hÿ›[Y[ùò‹ôX]Q[[Y[ù
+	ÿù]€â Bà€õ[ôP⁄\ù\HH	ÿù]€âŒ»€õ[ôP⁄\öYH	€€õ[ôKX⁄\	Œ»€õ[ôP⁄\ò€\‹”ò[YHH	‹[	Œ»€õ[ôP⁄\öY[àHùYBà]€õ[ôSõ›»HBàÀ»]ôHô\Ÿ[òŸH›^\»Ÿ\\ò]Húõ€HH[][YHö\⁄]‹à[H[ô›Ÿ\ú»^Y\ú»[ô\‹€€úÀÇà]X›]ôUŸ^HHà]ö\⁄]‹ú–[àù[Xô\àù[Hù[à]›]‘Ÿ]YHò[ŸBà€€ú›Z[ù⁄\H
+
+HOà¬à€€ú›Ÿ^HHX]õX^
+X›]ôUŸ^K€õ[ôSõ› Bà€€ú›õ›»Hÿ›[Y[ùò‹ôX]Q[[Y[ù
+	ÿâ BàYà
+◊‘’QS◊’UW◊ H¬àÀ»ô\Ÿ[òŸH[ôŸ^I‹»€›[ù\ôHYôô\ô[ùYX\›\ô\Œ»ôZ]\à\»Hö\⁄]‹à[KÇà€€ú›Xô[Hÿ›[Y[ùò‹ôX]Q[[Y[ù
+	‹‹[â N»Xô[ò€\‹”ò[YHH	‹›Y[ÀZY]ö\⁄]‹ã[Xô[	Œ»Xô[ù^€€ù[ùH	’ö\⁄]‹ú…¬à€€ú››[Hö\⁄]‹ú–[Àù”ÿÿ[T›ö[ô 	Ÿ[ãUT… Bàõ›Àù^€€ù[ùH›[œ»	¯†%	¬à€õ[ôP⁄\úô\XŸP⁄[ô[äXô[õ› Bà€õ[ôP⁄\öY[àHò[ŸBà€€ú›]Z[H›[OOH[ôYö[ôY»	››[Hö\⁄]‹ú»[[YXà›]‘Ÿ]Y»	–[][YHö\⁄]‹à›[[ò]òZ[XõI»à	”ÿY[ô»[][YHö\⁄]‹à›[	¬à€õ[ôP⁄\úŸ]]öXù]J	ÿ\öXK[Xô[	À	Ÿ]Z[Kà‹[à⁄]H›]Àò
+Bà€õ[ôP⁄\ù]HH	Ÿ]Z[Kà\õ‹à⁄]H›]ÀòàH[ŸH¬à€€ú›⁄›€àHö\⁄]‹ú–[Ÿ^Bàõ›Àù^€€ù[ùH	‹⁄›€ãù”ÿÿ[T›ö[ô 	Ÿ[ãUT… _I›ö\⁄]‹ú–[»	 …»à	…ﬂXà€õ[ôP⁄\úô\XŸP⁄[ô[äõ› Bà€õ[ôP⁄\öY[àH\⁄›€Çà€õ[ôP⁄\úŸ]]öXù]J	ÿ\öXK[Xô[	À	€€õ[ôSõ›ﬂH€õ[ôHõ›…ÿX›]ôUŸ^H»	›Ÿ^_H^YYŸ^Xà	…ﬂI›ö\⁄]‹ú–[»	›ö\⁄]‹ú–[Hö\⁄]‹ú»[[YXà	…ﬂX
+Bà€õ[ôP⁄\ù]HH	€€õ[ôSõ›ﬂH[àH⁄]HöY⁄õ›…ÿX›]ôUŸ^H»0≠»	›Ÿ^_H^YYŸ^Xà	…ﬂI›ö\⁄]‹ú–[»0≠»	›ö\⁄]‹ú–[ù”ÿÿ[T›ö[ô 	Ÿ[ãUT… _Hö\⁄]‹ú»[[YXà	…ﬂKà\õ‹à⁄]H›]ÀòàBàÀ»H€›[ù]ô\»€àH^Y\ú»Ÿ^H[àHY[ùHõ›»
+H›€ô\â‹»ÿ[àX NàH‹ôY[à]ôHòYŸKÇà€€ú›»Hÿ›[Y[ùôŸ][[Y[ùûRY
+	€ò]ã\^Y\ú… BàYà
+ H¬à]òYŸHHÀú]Y\ûTŸ[X›‹èS[[Y[ùä	ÀòÿÀ[]ôI BàYà
+XòYŸJH»òYŸHHÿ›[Y[ùò‹ôX]Q[[Y[ù
+	‹‹[â N»òYŸKò€\‹”ò[YHH	ÿÿÀ[]ôIŒ»Àú]Y\ûTŸ[X›‹ä	ÀòÿÀX⁄\ò€I OÀò\[ô
+òYŸJHBàòYŸKù^€€ù[ùH€õ[ôSõ›»àNH»	ŒNJ…»à›ö[ô €õ[ôSõ› BàÀúŸ]]öXù]J	ÿ\öXK[Xô[	À^Y\úŒà	€€õ[ôSõ›ﬂH€õ[ôHõ›…ÿX›]ôUŸ^H»	›Ÿ^_H^YYŸ^Xà	…ﬂKàõŸö[\ÀY\‹ÿYŸ\»[ô€YH[ùö]\ÿ
+BàBàBàÀ»\à⁄]H›]»[ô\àH[à›^\»‹[à[ôôYúô\⁄\»€à]»›€à[ù[[›H€‹ŸH]Çà€€ú›€õ[ôPÿ\ôHÿ›[Y[ùò‹ôX]Q[[Y[ù
+	Ÿ]â N»€õ[ôPÿ\ôöYH	€€õ[ôKXÿ\ô	Œ»€õ[ôPÿ\ôöY[àHùYBà€õ[ôPÿ\ôúŸ]]öXù]J	‹õ€IÀ	ŸX[Ÿ… N»€õ[ôPÿ\ôúŸ]]öXù]J	ÿ\öXK[Xô[	À	–⁄]H›]… Bà]€õ[ôPÿ\ô[Y\àHà]›]—\⁄õÿ\ôHò[ŸBà]\››]ŒàXõX‘›]»ù[Hù[à€€ú›€‹ŸS€õ[ôPÿ\ôH
+
+HOà¬à€€ú›ô\›‹ôQõÿ›\»H€õ[ôPÿ\ôò€€ùZ[ú ÿ›[Y[ùòX›]ôQ[[Y[ù
+Bà€õ[ôPÿ\ôöY[àHùYBà›]—\⁄õÿ\ôHò[ŸBàYà
+ô\›‹ôQõÿ›\ H€õ[ôP⁄\ôõÿ›\ »ô]ô[ùÿ‹õ€àùYHJBàÿ›[Y[ùòõŸKò€\‹”\›úô[[›ôJ	€€õ[ôK[‹[â Bà⁄[ô›Àò€X\í[ù\ùò[
+€õ[ôPÿ\ô[Y\äBà€õ[ôPÿ\ô[Y\àHàBàÀ»ŸY\H‹[ôY⁄]H›]»ÿ\ô»ôYH\ŸYù[ù[Xô\úÀÇà€€ú›Z[ù€õ[ôPÿ\ôH
+›àXõX‘›]»ù[
+HOà¬à€€ú›Z»H»^[ô»Ÿ^[ŸàS[[Y[ùY”ò[YSX\äYŒàÀ€Œà›ö[ôÀ^H	… HOà»€€ú›HHÿ›[Y[ùò‹ôX]Q[[Y[ù
+Y N»Kò€\‹”ò[YHH€Œ»Yà
+^
+HKù^€€ù[ùH^»ô]\õàHBà€€ú›ÿ\ôH›]–ÿ\ô
+›€õ[ôSõ› Bà€€ú››[[X\ûHHÿÿ\ôúŸX›[€ú÷ÃOÀù[\Àôö[ô
+OàõXô[OOH	–X›]ôHŸ^I Kÿ\ôúŸX›[€úÀôö[ô
+ŸX»OàŸXÀù]HOOH	”X\õö[ô… OÀù[\÷ÃHœ»ÿ\ôö\õ÷ÃWKÿ\ôö\õ÷ÃóWKôö[\ä
+
+Nà\»õ€ìù[XõO\[ŸààOàH]
+Bà€€ú›XYHZ 	Ÿ]âÀ	‹ÿÀZXY	 Bà€€ú›€‹ô»HZ 	Ÿ]âÀ	‹ÿÀ]€‹ô… N»€‹ôÀò\[ô
+Z 	‹	À	‹›]]]IÀ›]—\⁄õÿ\ô»	‘›]»\⁄õÿ\ô	»à	–⁄]H›]… JBà€õ[ôPÿ\ôúŸ]]öXù]J	ÿ\öXK[Xô[	À›]—\⁄õÿ\ô»	‘›]»\⁄õÿ\ô	»à	–⁄]H›]… BàXYò\[ô
+€‹ô Bà€€ú›[HH
+à»Xô[à›ö[ôŒ»ò[YNà›ö[ôŒ»›XèŒà›ö[ô»JHOà»€€ú›HZ 	Ÿ]âÀ	‹ÿÀ][HÿÀXöY… N»ò\[ô
+Z 	ÿâÀ	…Àùò[YJKZ 	‹‹[âÀ	…ÀõXô[
+JN»Yà
+ú›Xà	âàJ◊‘’QS◊’UW◊»	âàõXô[OOH	”X\õô\ú… JHò\[ô
+Z 	‹€X[	À	…Àú›XäJN»ô]\õàBà€€ú›\€Z\‹»HZ 	ÿù]€âÀ	‹ÿÀY\€Z\‹…À	Â… Bà\€Z\‹ÀúŸ]]öXù]J	ÿ\öXK[Xô[	À	–€‹ŸH⁄]H›]… Bà\€Z\‹Àõ€ò€X⁄»H€‹ŸS€õ[ôPÿ\ôàXYò\[ô
+\€Z\‹ Bà€€ú›õŸ\ŒàS[[Y[ù◊HH⁄XYBàYà
+\››]—òZ[Y
+H¬à€€ú›Y\‹ÿYŸHHZ 	Ÿ]âÀ	‹ÿÀ[Y\‹ÿYŸIÀ›]—òZ[Y»
+›»	‘⁄›⁄[ô»H\›]òZ[XõH›[Àâ»à	–⁄]H›[»\ôH[ò]òZ[XõKâ Hà	”ÿY[ô»⁄]H›[¯†)â BàYà
+›]—òZ[Y
+H¬à€€ú›ô]ûHHZ 	ÿù]€âÀ	‹ÿÀ\ô]ûIÀ	‘ô]ûI Bàô]ûKõ€ò€X⁄»H
+
+HOà»õ⁄YÿY€õ[ôT›] 
+N»Z[ù€õ[ôPÿ\ô
+›
+HBàY\‹ÿYŸKò\[ô
+ô]ûJBàBàõŸ\Àú\⁄
+Y\‹ÿYŸJBàBàYà
+\›]—\⁄õÿ\ô	âà›[[X\ûKõ[ô›
+H»€€ú›\õ»HZ 	Ÿ]âÀ	‹ÿÀZ\õ… N»\õÀò\[ô
+ããú›[[X\ûKõX\
+[JJN»õŸ\Àú\⁄
+\õ HBàYà
+›]—\⁄õÿ\ô
+H¬à€€ú›ô]ö[›\‘ÿ‹õ€H€õ[ôPÿ\ôú]Y\ûTŸ[X›‹ä	ÀúÿÀY]Z[	 OÀúÿ‹õ€‹œ»à€€ú›òX⁄»HZ 	ÿù]€âÀ	‹ÿÀY\⁄õÿ\ô	À	¯†.HòX⁄»»⁄]H›]… N»òX⁄Àù\HH	ÿù]€â¬àòX⁄Àõ€ò€X⁄»H
+
+HOà¬à›]—\⁄õÿ\ôHò[ŸBàZ[ù€õ[ôPÿ\ô
+\››] Bà€õ[ôPÿ\ôú]Y\ûTŸ[X›‹èSù]€ë[[Y[ùä	ÀúÿÀY\⁄õÿ\ô	 OÀôõÿ›\ »ô]ô[ùÿˆ◊ù≠¢Gß≤⁄Óù∆≠y◊6ˆ÷V&ˆGíV«6Ró27GV∆«íÜW&R‡¢Fˆ7V÷VÁBÊFˆ7V÷VÁDV∆V÷VÁBÊFF6WBÊˆÊ∆ñÊR“7G&ñÊrÜ‚ê¢ñÁD6ÜóÇê¢ñbÇˆÊ∆ñÊT6&BÊÜñFFV‚íñÁDˆÊ∆ñÊT6&BÜ∆7E7FG2ê¢“¿¢“ê¢ÚÚFÜR6÷R66˜VÁB¶ˆñÊVBˆ‚Ê˜FÜW"FWfñ6S¢FÜó2ˆÊR7FW2˜WBˆbFÜR6Ü&VB6óGí6ÚÊˆ&ˆGí6VW2GvÚˆbñ˜R‡¢vñÊF˜rÊFDWfVÁD∆ó7FVÊW"ÇvvC¶V«6WvÜW&Rr¬Çí”‚∞¢ñbÜFˆ7V÷VÁBÊvWDV∆V÷VÁD'îñBÇvV«6WvÜW&Rríí&WGW&‡¢6ˆÁ7B&"“Fˆ7V÷VÁBÊ7&VFTV∆V÷VÁBÇvFóbrì≤&"ÊñB“vV«6WvÜW&Rs≤&"Ê6∆74Ê÷R“vV«6WvÜW&Rs≤&"Á6WDGG&ñ'WFRÇw&ˆ∆Rr¬w7FGW2rê¢6ˆÁ7BGáB“Fˆ7V÷VÁBÊ7&VFTV∆V÷VÁBÇwrì≤GáBÁFWáD6ˆÁFVÁB“uñ˜R&R∆ññÊrˆ‚Ê˜FÜW"FWfñ6R¬6ÚFÜó2ˆÊRÜ27FWVB˜WBˆbFÜR6Ü&VB6óGí‚p¢6ˆÁ7BvÚ“Fˆ7V÷VÁBÊ7&VFTV∆V÷VÁBÇv'WGFˆ‚rì≤vÚÁGóR“v'WGFˆ‚s≤vÚÊ6∆74Ê÷R“w&ñ÷'ís≤vÚÁFWáD6ˆÁFVÁB“u∆íÜW&Rp¢vÚÊˆÊ6∆ñ6≤“Çí”‚≤ÊWBÁ∆îÜW&RÇì≤&"Á&V÷˜fRÇì≤VíÁFˆ7BÇuñ˜R&R&6≤ñ‚FÜR6óGíˆ‚FÜó2FWfñ6R‚rí–¢&"ÊVÊBáGáB¬vÚì≤Fˆ7V÷VÁBÊ&ˆGíÊVÊBÜ&"ê¢“ê¢÷&∂WBÊGF6Çá≤6VÊC¢Ü“í”‚ÊWBÊ÷&∂WBÜ“í¬ñC¢Çí”‚ÊWBÊñBÇí“ê¢fˆñBñ◊˜'BÇr‚˜fˆñ6RÁG2ríÁFÜV‚Çábí”‚bÊGF6ÇÜÊWBíê¢GF6Ñ&˜VÁGîÊWBá≤6VÊC¢Ü“í”‚ÊWBÊ÷&∂WBÜ“í¬ñC¢Çí”‚ÊWBÊñBÇí¬Fˆ7C¢áBí”‚VíÁFˆ7BáBí“ê†¢ÚÚ&ˆfñ∆W26Ü˜rFÜRvÜˆ∆R&ˆGì¢ñ˜W"˜v‚fñwW&R¬˜"Ê˜FÜW"∆ñW"w2fñwW&Rñ‚FÜR&ˆˆ“&ñváBÊ˜r‡¢6WE&W6VÊ6Rá∞¢fñÊC¢áRí”‚ÊWBÊfñÊEVW"áRí¿¢6Ü˜C¢áR¬6V∆bí”‚∞¢ñbá6V∆bí&WGW&‚˜'G&óE6Ü˜BÇê¢6ˆÁ7BÚ“ÊWBÁVW$ˆ&¶V7BáRê¢ñbÇÚí&WGW&‚ÁV∆¿¢VW%F&vWB“¢G'í≤&WGW&‚VW%6Ü˜BÇí“fñÊ∆«í≤VW%F&vWB“ÁV∆¬–¢“¿¢“ê¢ÚÚ&ˆˆ◊2ÜÊWBÁG2ì¢vÜÚñ˜R6‚6VR‚FÜR6óGí¬6Ü&VBfVÁVR¬˜"ˆÊRW'6ˆ‚w2˜v‚Üˆ÷S¢ñ˜W"Ü˜W6Rˆ‚FÜRÜˆ÷P¢ÚÚ&˜r¬˜"Üˆ÷Rñ˜R˜v‚‚fó6óFñÊr6ˆ÷VˆÊR∂VW2ñ˜Rñ‚FÜVó"&ˆˆ“VÁFñ¬ñ˜R∆VfR‡¢6ˆÁ7B$ïdDUÙÑÙ‘U2“ÊWr6WBÖ≤vGW∆WÇr¬v÷Á6ñˆ‚r¬wVÁFÜ˜W6Rr¬w6∑ñÜ˜W6Ru“ê¢6ˆÁ7BÑÙ‘UÙƒ$T√¢&V6˜&C«7G&ñÊr¬7G&ñÊs‚“≤Ü˜W6S¢vÜˆ÷Rr¬GW∆WÉ¢vv&FV‚GW∆WÇr¬÷Á6ñˆ„¢vÜñ∆«6ñFR÷Á6ñˆ‚r¬VÁFÜ˜W6S¢v7&˜v‚VÁFÜ˜W6Rr¬6∑ñÜ˜W6S¢w6∑íÜ˜W6Rr–¢∆WBfó6óFñÊs¢≤&ˆˆ”¢7G&ñÊs≤∂ñÊC¢7G&ñÊr“¬ÁV∆¬“ÁV∆¿¢∆WBÜˆ÷U&W7F˜&VB“f«6RÚÚFÜR6fVBÜˆ÷R7˜Bó2Ê˜B˜fW'w&óGFV‚VÁFñ¬FÜR&W7F˜&RÜ2'V‡¢6ˆÁ7BÜ˜7D∂Wí“Çí”‚≤6ˆÁ7BR“vWE6fRÇíÁW6W&Ê÷S≤&WGW&‚RbbR”“vwVW7BrÚR¢wVW7B“G∂ÊWBÊñBÇíÁ6∆ñ6RÉ¬Çó÷–¢6ˆÁ7B◊ï&ˆˆ““Çì¢7G&ñÊr”‚∞¢ñbÜñÁFW&ñ˜'2ÊñÁ6ñFR””“vÜ˜W6Rrí&WGW&‚fó6óFñÊsÚÊ∂ñÊB””“vÜ˜W6RrÚfó6óFñÊrÁ&ˆˆ“¢Ü˜W6S¢G∂Ü˜7D∂WíÇó÷ ¢ñbÜñÁFW&ñ˜'2ÊñÁ6ñFRí&WGW&‚&ˆˆ”¢G∂ñÁFW&ñ˜'2ÊñÁ6ñFW÷ ¢6ˆÁ7BÜí“Üˆ÷W3ÚÊñÁ6ñFP¢ñbÜÜíbb$ïdDUÙÑÙ‘U2ÊÜ2ÜÜííí&WGW&‚fó6óFñÊsÚÊ∂ñÊB””“ÜíÚfó6óFñÊrÁ&ˆˆ“¢Üˆ÷S¢G∂Üó”¢G∂Ü˜7D∂WíÇó÷ ¢ñbÜÜíí&WGW&‚&V¢G∂Üó÷ ¢&WGW&‚rp¢–¢6ˆÁ7BDÜˆ÷R“Çí”‚∞¢6ˆÁ7B"“◊ï&ˆˆ“Çê¢ñbáfó6óFñÊr«¬á"Á7F'G5vóFÇÇvÜ˜W6S¢rí«¬"Á7F'G5vóFÇÇvÜˆ÷S¢rííí&WGW&‚ÁV∆¿¢6ˆÁ7B∂ñÊB“ñÁFW&ñ˜'2ÊñÁ6ñFR””“vÜ˜W6RrÚvÜ˜W6Rr¢Üˆ÷W2ÊñÁ6ñFR¢ÚÚÜˆ÷Rñ˜R˜v‚vˆW2vóFÇóG2∆ˆˆ≤Üf∆ˆ˜"¬gW&ÊóGW&R¬∆◊2¬˜WG6ñFRí¬6ÚFÜRwVW7B6VW2FÜR6÷R&ˆˆ“‡¢&WGW&‚≤&ˆˆ”¢"¬Üˆ÷S¢∂ñÊB¬∆&V√¢ÑÙ‘UÙƒ$T≈∂∂ñÊE“ÛÚvÜˆ÷Rr¬∆ˆˆ≥¢$ïdDUÙÑÙ‘U2ÊÜ2Ü∂ñÊBíÚ∆ˆˆ¥ˆbÜ∂ñÊB2Üˆ÷TñBí¢VÊFVfñÊVB–¢–¢6ˆÁ7B66WEfó6óB“ác¢≤&ˆˆ”¢7G&ñÊs≤Üˆ÷S¢7G&ñÊs≤g&ˆ”¢7G&ñÊs≤∆ˆˆ≥Û¢VÊ∂Ê˜v‚“í”‚∞¢ñbá&ñFSÚÊG&ófñÊrí≤VíÁFˆ7BÇu&≤FÜR6"fó'7B¬FÜV‚66WBvñ‚‚rì≤&WGW&‚–¢ñbÜÜˆ÷W3ÚÊñÁ6ñFRí≤VíÁFˆ7BÇt∆VfRvÜW&Rñ˜R&Rfó'7B¬FÜV‚66WBFÜRñÁfóFR‚rì≤&WGW&‚–¢ñbábÊÜˆ÷R””“vÜ˜W6Rrí∞¢ñbÜñÁFW&ñ˜'2ÊñÁ6ñFRbbñÁFW&ñ˜'2ÊñÁ6ñFR”“vÜ˜W6Rrí∆VfU&ˆˆ“Çê¢6ˆÁ7BFˆ˜"“v˜&∆BÊÜ˜G7˜G2ÊfñÊBÇÜÇí”‚ÇÊñB””“wñ˜W'2rê¢ñbÇFˆ˜"í&WGW&‡¢fó6óFñÊr“≤&ˆˆ”¢bÁ&ˆˆ“¬∂ñÊC¢vÜ˜W6Rr–¢ñbÜñÁFW&ñ˜'2ÊñÁ6ñFR”“vÜ˜W6RríVÁFW%&ˆˆ“ÜFˆ˜"ê¢VíÁFˆ7BÜñ˜R&RBG∑bÊg&ˆ◊“w2Üˆ÷RÊê¢“V«6RñbÖ$ïdDUÙÑÙ‘U2ÊÜ2ábÊÜˆ÷Ríí∞¢ñbÜñÁFW&ñ˜'2ÊñÁ6ñFRí∆VfU&ˆˆ“Çê¢fó6óFñÊr“≤&ˆˆ”¢bÁ&ˆˆ“¬∂ñÊC¢bÊÜˆ÷R–¢fˆñBVÁFW$Üˆ÷RábÊÜˆ÷R2&VñB¬G'VR¬VÊFVfñÊVB¬6∆V‰∆ˆˆ≤ábÊ∆ˆˆ≤ííÁFÜV‚ÇÇí”‚VíÁFˆ7BÜñ˜R&RBG∑bÊg&ˆ◊“w2G¥ÑÙ‘UÙƒ$T≈∑bÊÜˆ÷U◊“Êíê¢–¢–¢6ˆÁ7B˜VÂ∆ñW'5ÊV¬“Çí”‚≤6WD42Üf«6Rì≤fˆñBñ◊˜'BÇr‚˜∆ñW'2ÁG2ríÁFÜV‚ÇÜ“í”‚“Ê˜VÂ∆ñW'2á∞¢÷S¢Çí”‚á≤W6W&Ê÷S¢vWE6fRÇíÁW6W&Ê÷R¬6ñvÊVDñ„¢∆ˆ6≈7F˜&vRÊvWDóFV“ÇvvBÁ&ógíÁW6W&Ê÷Rrí“í¿¢∆ñW'3¢Çí”‚ÊWBÁ∆ñW'2Çí¬ˆÊ∆ñÊS¢Çí”‚ÊWBÊˆÊ∆ñÊRÇí¬◊ï&ˆˆ“¬DÜˆ÷R¿¢ñÁfóFS¢áR¬bí”‚ÊWBÊñÁfóFRáR¬bí¿¢&ˆfñ∆S¢áRí”‚≤6WD42áG'VRì≤fˆñB˜VÂ&ˆfñ∆RáRí“¿¢÷W76vS¢áRí”‚≤6WD42áG'VRì≤fˆñB˜VÂFá&VBáRí“¿¢fñÊC¢áRí”‚≤6ˆÁ7BB“ÊWBÊfñÊEVW"áRì≤ñbÜBívñÊF˜rÊFó7F6ÑWfVÁBÜÊWr7W7Fˆ‘WfVÁBÇvvB÷fñÊBr¬≤FWFñ√¢≤R¬É¢BÁÇ¬£¢BÁ¢““íì≤V«6RVíÁFˆ7BÜG∑W“ó26ˆ÷WvÜW&RV«6R&ñváBÊ˜rÊí“¿¢Fˆ7C¢áBí”‚VíÁFˆ7BáBí¿¢FÊ6S¢Çí”‚≤ñbá6VFñÊrÁ6óGFñÊrí6VFñÊrÁ7FÊBÇì≤6WDFÊ6RáG'VRì≤VíÁFˆ7BÇtFÊ6ñÊr+r÷˜fRFÚ7F˜rí“¿¢ñ3¢áR¬Ê÷R¬6ó¶R¬ÜW&Rí”‚∆ñW%ñ2áR¬Ê÷R¬6ó¶R¬ÜW&Rí¿¢6˜VÁG3¢Çí”‚á≤Ê˜s¢ˆÊ∆ñÊTÊ˜r¬FˆFì¢÷FÇÊ÷ÇÜ7FófUFˆFí¬ˆÊ∆ñÊTÊ˜rí“í¿¢7FG3¢Çí”‚≤Fˆ7V÷VÁBÊvWDV∆V÷VÁD'îñBÇvvB÷÷ˆF¬rìÚÁ&V÷˜fRÇì≤˜V‰ˆÊ∆ñÊT6&BÇí“¿¢“íí–¢Fˆ7V÷VÁBÊvWDV∆V÷VÁD'îñBÇvÊb◊∆ñW'2rìÚÊFDWfVÁD∆ó7FVÊW"Çv6∆ñ6≤r¬˜VÂ∆ñW'5ÊV¬ê¢vñÊF˜rÊFDWfVÁD∆ó7FVÊW"ÇvvCß∆ñW'2r¬˜VÂ∆ñW'5ÊV¬ê¢ÚÚFÊ6S¢7F'FVBg&ˆ“FÜR∆ñW'2ÊV¬ÜóBW6VBFÚ&R∂WíFÜB6Bˆ‚67&VV‚FÜRvÜˆ∆RFñ÷Rí¬Áí÷˜fR7F˜0¢ÚÚóB‚WfW'ñˆÊRñ‚FÜR&ˆˆ“6VW2óBÜÊWBÁG2V÷˜FRí¬ÊB6∂óG2fñ∆“óB‡¢∆WBFÊ6ñÊr“f«6P¢6ˆÁ7B6WDFÊ6R“Üˆ„¢&ˆˆ∆V‚í”‚∞¢ñbÜFÊ6ñÊr””“ˆ‚í&WGW&‡¢FÊ6ñÊr“ˆ‡¢fF"Êˆ&¶V7BÁW6W$FFÊFÊ6R“ˆ‚Ú¢ ¢ñbÜˆ‚í≤F&vWB“ÁV∆√≤W'6ˆÊÊ˜FRÇvFÊ6Rrí–¢–¢ÚÚFVB6óGí&W6ñFVÁC¢6÷∆¬6&BÜÊ÷R¬W'6ˆÊ¬vÜBFÜWí&RFˆñÊrí‚WFÚ÷ÜñFW3≤ÊWfW"&∆ˆ6∑2∆í‡¢6ˆÁ7B6Ü˜tÁ46&B“Ü„¢≤Ê÷S¢7G&ñÊs≤G&óC¢7G&ñÊs≤&˜WFñÊS¢7G&ñÊs≤FˆñÊs¢7G&ñÊr“í”‚∞¢Á46&CÚÁ&V÷˜fRÇê¢6ˆÁ7B2“Fˆ7V÷VÁBÊ7&VFTV∆V÷VÁBÇvFóbrì≤2ÊñB“vÁ2÷6&Bs≤2Á6WDGG&ñ'WFRÇw&ˆ∆Rr¬w7FGW2rê¢6ˆÁ7BÇ“Fˆ7V÷VÁBÊ7&VFTV∆V÷VÁBÇw7G&ˆÊrrì≤ÇÊ6∆74Ê÷R“vÁ2÷ÜVBs≤ÇÁFWáD6ˆÁFVÁB“‚ÊÊ÷P¢ÚÚ‚Â2FrÊBFÜVó"&ˆ∆RñÁ7FVBˆb∆WfV¬¬6Ú&W6ñFVÁBÊWfW"&VG22&V¬∆ñW"‡¢6ˆÁ7Bñ∆¬“Fˆ7V÷VÁBÊ7&VFTV∆V÷VÁBÇw7‚rì≤ñ∆¬Ê6∆74Ê÷R“vÁ2◊ñ∆¬s≤ñ∆¬ÁFWáD6ˆÁFVÁB“tÂ2p¢6ˆÁ7B&ˆ∆R“Fˆ7V÷VÁBÊ7&VFTV∆V÷VÁBÇw7‚rì≤&ˆ∆RÊ6∆74Ê÷R“vÁ2◊&ˆ∆Rs≤&ˆ∆RÁFWáD6ˆÁFVÁB“‚ÁG&ó@¢ÇÊVÊBáñ∆¬¬&ˆ∆Rê¢6ˆÁ7BB“Fˆ7V÷VÁBÊ7&VFTV∆V÷VÁBÇvFóbrì≤BÊ6∆74Ê÷R“vÁ2÷FˆñÊrs≤BÁFWáD6ˆÁFVÁB“‚ÊFˆñÊp¢ÚÚ6&VW"÷VÁF˜'26í6Úˆ‚FÜR6&C¢FFÜV“f˜"FóÊBFÜR∆W76ˆ‚FÜWív˜V∆B6WBñ˜RÊWáB‡¢fˆñBñ◊˜'BÇr‚˜&W6ñFVÁE&ˆfñ∆RÁG2ríÁFÜV‚Çá'í”‚≤6ˆÁ7B∆&V¬“'Ê÷VÁF˜$∆&V¬Ü‚ÁG&óBì≤ñbÜ∆&V¬bb2Êó46ˆÊÊV7FVBí≤6ˆÁ7B““Fˆ7V÷VÁBÊ7&VFTV∆V÷VÁBÇvFóbrì≤“Ê6∆74Ê÷R“vÁ2÷÷VÁF˜"s≤“ÁFWáD6ˆÁFVÁB“G∂∆&V«“+rFFÜV“f˜"Fó≤ÇÊgFW"Ü“í““ê¢6ˆÁ7B"“Fˆ7V÷VÁBÊ7&VFTV∆V÷VÁBÇvFóbrì≤"Ê6∆74Ê÷R“vÁ2◊&˜WFñÊRs≤"ÁFWáD6ˆÁFVÁB“‚Á&˜WFñÊP¢2ÊVÊBÜÇ¬B¬"ì≤2ÊˆÊ6∆ñ6≤“Çí”‚≤2Á&V÷˜fRÇì≤ñbÜÁ46&B””“2íÁ46&B“ÁV∆¬–¢ÚÚg&ñVÊG6ÜóÊBFÜR&W6ñFVÁBw2˜v‚v∆∆WBáF˜v‚ÁG2ì¢6íÜV∆∆ÚˆÊ6RFí¬˜"'&ñÊr6÷∆¬vñgB‡¢∆WBÜñFR“vñÊF˜rÁ6WEFñ÷V˜WBÇÇí”‚≤2Á&V÷˜fRÇì≤ñbÜÁ46&B””“2íÁ46&B“ÁV∆¬“¬cê¢fˆñBñ◊˜'BÇr‚˜F˜v‚ÁG2ríÁFÜV‚ÇáF˜v‚í”‚∞¢ñbÇ2Êó46ˆÊÊV7FVBí&WGW&‡¢6ˆÁ7Bb“Fˆ7V÷VÁBÊ7&VFTV∆V÷VÁBÇvFóbrì≤bÊ6∆74Ê÷R“vÁ2÷g&ñVÊBs≤bÁFWáD6ˆÁFVÁB“F˜v‚Êg&ñVÊD∆ñÊRÜ‚ÊÊ÷Rì≤ñbÇ4ÑıuÙÂ5ÙƒUdT≈2íbÊÜñFFV‚“G'VP¢6ˆÁ7B&˜r“Fˆ7V÷VÁBÊ7&VFTV∆V÷VÁBÇvFóbrì≤&˜rÊ6∆74Ê÷R“vÁ2÷7G2p¢6ˆÁ7B7B“Ü∆&V√¢7G&ñÊr¬'V„¢Çí”‚≤ˆ≥¢&ˆˆ∆V„≤÷W76vS¢7G&ñÊr“í”‚∞¢6ˆÁ7B"“Fˆ7V÷VÁBÊ7&VFTV∆V÷VÁBÇv'WGFˆ‚rì≤"ÁGóR“v'WGFˆ‚s≤"ÁFWáD6ˆÁFVÁB“∆&V¿¢"ÊˆÊ6∆ñ6≤“ÜRí”‚∞¢RÁ7F˜&˜vFñˆ‚Çê¢ÚÚˆÊR7Fñˆ‚BFñ÷S¢&˜FÇ∂Wó2&W7BvÜñ∆RˆÊR'VÁ2ÜVñ6≤6V6ˆÊBFFˆW2Ê˜FÜñÊrí‡¢ñbá&˜rÊFF6WBÊ'W7í””“srí&WGW&‡¢&˜rÊFF6WBÊ'W7í“sp¢6ˆÁ7B∂Wó2“≤‚‚Á&˜rÁVW'ï6V∆V7F˜$∆¬Çv'WGFˆ‚rï–¢f˜"Ü6ˆÁ7B≤ˆb∂Wó2í≤ÊFó6&∆VB“G'VP¢6ˆÁ7B∆&V√“"ÁFWáD6ˆÁFVÁ@¢"ÁFWáD6ˆÁFVÁB“~(
+bp¢6ˆÁ7B˜WB“'V‚Çì≤VíÁFˆ7BÜ˜WBÊ÷W76vRì≤bÁFWáD6ˆÁFVÁB“F˜v‚Êg&ñVÊD∆ñÊRÜ‚ÊÊ÷Rê¢vñÊF˜rÁ6WEFñ÷V˜WBÇÇí”‚≤FV∆WFR&˜rÊFF6WBÊ'W7ì≤f˜"Ü6ˆÁ7B≤ˆb∂Wó2í≤ÊFó6&∆VB“f«6S≤"ÁFWáD6ˆÁFVÁB“˜WBÊˆ≤ÚG∂∆&V√“)…6¢∆&V√≤ñbÜ˜WBÊˆ≤í"ÊFó6&∆VB“G'VR“¬Éê¢vñÊF˜rÊ6∆V%Fñ÷V˜WBÜÜñFRì≤ÜñFR“vñÊF˜rÁ6WEFñ÷V˜WBÇÇí”‚≤2Á&V÷˜fRÇì≤ñbÜÁ46&B””“2íÁ46&B“ÁV∆¬“¬Cê¢–¢&WGW&‚ ¢–¢&˜rÊVÊBÜ7BÇu6íÜV∆∆Úr¬Çí”‚F˜v‚ÊÜV∆∆ÚÜ‚ÊÊ÷Ríí¬7BÇtvñgB+rCr¬Çí”‚F˜v‚ÊvñgBÜ‚ÊÊ÷Rííê¢2ÊVÊBÜb¬&˜rê¢“ê¢Fˆ7V÷VÁBÊ&ˆGíÊVÊBÜ2ê¢Á46&B“0¢–¢ÚÚwVW7G3¢gFW"FÜRfó'7B&Wv&B˜"W&6Ü6R¬ˆffW"FÚ6fR&ˆw&W72FÚ‚66˜VÁBÜˆÊ6RW"6W76ñˆ‚ì∞¢ÚÚˆ‚∆VfñÊrvóFÇ&ˆw&W72¬FÜR'&˜w6W"6∑2FÚ6ˆÊfó&“‚6ñvÊVB÷ñ‚∆ñW'27ñÊ2FÜVó"6fRWfW'í÷ñÁWFR‡¢∞¢ÚÚ«&VGí∆ˆFVC¢ÊÚvóBÜW&RÜ‚vóB∆WBVWVRˆb˜FÜW"v˜&≤'V‚&Vf˜&RFÜR6óGí6˜V∆B˜V‚í‡¢6ˆÁ7B7B“≤ˆ‰7FófóGí¬ó466˜VÁD&˜VÊB–¢7BÊˆ‰7FófóGíÇÇí”‚∞¢ÚÚ6ñv‚÷ñ‚ó2ˆffW&VBˆ‚FÜRFóF∆R67&VV‚ˆÊ«ì≤ÊWfW"˜óBW÷ñB÷v÷R‡¢ñbá7BÊó466˜VÁD&˜VÊBÇí«¬6W76ñˆÂ7F˜&vRÊvWDóFV“ÇvvBÁ6fU&ˆ◊FVBríí&WGW&‡¢6W76ñˆÂ7F˜&vRÁ6WDóFV“ÇvvBÁ6fU&ˆ◊FVBr¬srê¢“ê¢vñÊF˜rÊFDWfVÁD∆ó7FVÊW"Çv&Vf˜&WVÊ∆ˆBr¬ÜRí”‚∞¢ñbÇávñÊF˜r2VÊ∂Ê˜v‚2≤ıˆvE&V∆ˆFñÊsÛ¢&ˆˆ∆V‚“íÂıˆvE&V∆ˆFñÊrí&WGW&‚ÚÚ˜W"˜v‚WFFR&V∆ˆC¢FÜR6fRv2ßW7Bw&óGFV‡¢ñbá7BÊó466˜VÁD&˜VÊBÇí«¬6W76ñˆÂ7F˜&vRÊvWDóFV“ÇvvBÁ6fU&ˆ◊FVBríí&WGW&‡¢RÁ&WfVÁDFVfV«BÇì≤RÁ&WGW&Âf«VR“rp¢“ê¢vñÊF˜rÁ6WDñÁFW'f¬ÇÇí”‚≤ñbá7BÊó466˜VÁD&˜VÊBÇíbbFˆ7V÷VÁBÊÜñFFV‚ífˆñBñ◊˜'BÇr‚ˆ∆ˆvñ‚ÁG2ríÁFÜV‚ÇÜ“í”‚“Á7ñÊ5&ˆw&W72Çíí“¬cÛê¢–¢ÚÚFÊ˜FÜW"∆ñW#¢FÜVó"V&∆ñ2&ˆfñ∆RÜgV∆¬÷&ˆGí6Ü˜B≤vÜBFÜWí6Ü˜6RFÚ6Ü&Rí¬FÜV‚÷W76vR‡¢∆WBVW%F&vWC¢DÖ$TR‰ˆ&¶V7C4B¬ÁV∆¬“ÁV∆¿¢W&f˜&÷Ê6RÊ÷&≤ÇvvCß&R◊VW'6Ü˜Brê¢6ˆÁ7BVW%6Ü˜B“7&VFU˜'G&óBá&VÊFW&W"¬Çí”‚VW%F&vWBê¢ÚÚ∆ñW"ñ7GW&W2f˜"6ÜG2ÊB&ˆfñ∆W3¢FÜVó"ñ6∂VB6Ü&7FW"¬ÜVBÊB6Ü˜V∆FW'2¬G&v‚ˆÊ6RV6ÇÜˆÊRB¢ÚÚFñ÷R¬6Ú∆ˆÊrñÊ&˜ÇÊWfW"7F∆«2FÜR6óGííÊB∂WBf˜"FÜRfó6óB‡¢∞¢6ˆÁ7B6Ü˜G2“ÊWr÷«7G&ñÊr¬&ˆ÷ó6S«7G&ñÊr¬ÁV∆√„‚Çê¢∆WB∆ñÊS¢&ˆ÷ó6S«VÊ∂Ê˜v„‚“&ˆ÷ó6RÁ&W6ˆ«fRÇê¢6WE˜'G&óD÷∂W"ÇÜ2¬gV∆¬í”‚∞¢6ˆÁ7B∂Wí“•4Ù‚Á7G&ñÊvñgíÜ2í≤ÜgV∆¬Ús¶gV∆¬r¢rrê¢∆WB“6Ü˜G2ÊvWBÜ∂Wíê¢ñbÇí∞¢“∆ñÊRÁFÜV‚ÇÇí”‚ÊWr&ˆ÷ó6S«7G&ñÊr¬ÁV∆√‚ÇÜFˆÊRí”‚∞¢∆WBs¢DÖ$TR‰w&˜W¬ÁV∆¬“ÁV∆¿¢6ˆÁ7BfñÊó6Ç“áW&√¢7G&ñÊr¬ÁV∆¬í”‚≤ñbÜrí≤rÁ&V÷˜fTg&ˆ’&VÁBÇì≤&V∆V6TáV÷‚Ürí“FˆÊRáW&¬í–¢6ˆÁ7BFñ÷W"“vñÊF˜rÁ6WEFñ÷V˜WBÇÇí”‚fñÊó6ÇÜÁV∆¬í¬Sê¢r“˜6VDáV÷‚Ü2Ê“2áV÷‰÷ˆFV¬¬≤˜6S¢w7FÊBr¬∆ˆˆ≥¢2Ê¬2∆ˆˆ≤¬ÜVñváC¢2ÊÇ¬FWFñ√¢„R¬ˆÂ&VGì¢Çí”‚∞¢vñÊF˜rÊ6∆V%Fñ÷V˜WBáFñ÷W"ê¢ÚÚñ‚FÜR66VÊRf˜"FÜó2ˆÊR6Ü˜B¬6ÚóBvWG2FÜR6óGíw2&Vf∆V7FVB∆ñváC≤˜WBvñ‚ñ‚FÜR6÷R÷ˆ÷VÁB‡¢rÁ˜6óFñˆ‚Á6WBÉ¬”S¬ì≤66VÊRÊFBÜrê¢∆WBW&√¢7G&ñÊr¬ÁV∆¬“ÁV∆¿¢G'í≤W&¬“7&VFU˜'G&óBá&VÊFW&W"¬Çí”‚r¬gV∆¬Ú≤s¢#C¬É¢3É“¢≤s¢#Sb¬É¢#Sb¬ÜVC¢G'VR¬ÜVEì¢2ÊÇ¢„Éí“íÇí“6F6Ç≤W&¬“ÁV∆¬–¢fñÊó6ÇáW&¬ê¢““ê¢“íê¢∆ñÊR“ ¢6Ü˜G2Á6WBÜ∂Wí¬ê¢–¢&WGW&‚ ¢“ê¢–¢ÚÚ∆ófR76RÊB÷ˆ6≤ñÁFW'fñWr˜'G&óG3¢FÜR67Bw27GV¬4Bv÷RfñwW&W2¬ÜVBÊB6Ü˜V∆FW'2¬G&v‚ˆÊ6RV6Ä¢ÚÚvóFÇFÜó26÷R&VÊFW&W"ÜÊÚWáG&vV$t¬6ˆÁFWáBíÊB∂WBf˜"FÜRfó6óB‡¢∞¢6ˆÁ7B6Ü˜G2“ÊWr÷«7G&ñÊr¬&ˆ÷ó6S«7G&ñÊr¬ÁV∆√„‚Çê¢∆WB∆ñÊS¢&ˆ÷ó6S«VÊ∂Ê˜v„‚“&ˆ÷ó6RÁ&W6ˆ«fRÇê¢6WD∆ófU˜'G&óD÷∂W"ÇÜ2í”‚∞¢6ˆÁ7B∂Wí“•4Ù‚Á7G&ñÊvñgíÜ2ê¢∆WB“6Ü˜G2ÊvWBÜ∂Wíê¢ñbÇí∞¢“∆ñÊRÁFÜV‚ÇÇí”‚ÊWr&ˆ÷ó6S«7G&ñÊr¬ÁV∆√‚ÇÜFˆÊRí”‚∞¢∆WBs¢DÖ$TR‰w&˜W¬ÁV∆¬“ÁV∆¿¢∆WBfñÊó6ÜVB“f«6P¢6ˆÁ7BfñÊó6Ç“áW&√¢7G&ñÊr¬ÁV∆¬í”‚≤ñbÜfñÊó6ÜVBí&WGW&„≤fñÊó6ÜVB“G'VS≤ñbÜrí≤rÁ&V÷˜fTg&ˆ’&VÁBÇì≤&V∆V6TáV÷‚Ürí“FˆÊRáW&¬í–¢6ˆÁ7BFñ÷W"“vñÊF˜rÁ6WEFñ÷V˜WBÇÇí”‚fñÊó6ÇÜÁV∆¬í¬Sê¢r“˜6VDáV÷‚Ü2Ê“¬≤˜6S¢w7FÊBr¬∆ˆˆ≥¢2Ê¬¬ÜVñváC¢2ÊÇ¬WáG&3¢2ÊWáG&2¬FWFñ√¢„R¬ˆÂ&VGì¢Çí”‚∞¢vñÊF˜rÊ6∆V%Fñ÷V˜WBáFñ÷W"ê¢ñbÜfñÊó6ÜVB«¬rÊvWDˆ&¶V7D'îÊ÷RÇuW'6ˆ‚ríí≤fñÊó6ÇÜÁV∆¬ì≤&WGW&‚–¢rÁ˜6óFñˆ‚Á6WBÉ¬”S¬ì≤66VÊRÊFBÜrê¢∆WBW&√¢7G&ñÊr¬ÁV∆¬“ÁV∆¿¢G'í≤W&¬“7&VFU˜'G&óBá&VÊFW&W"¬Çí”‚r¬≤s¢#Sb¬É¢#Sb¬ÜVC¢G'VR¬ÜVEì¢2ÊÇ¢„í“íÇí“6F6Ç≤W&¬“ÁV∆¬–¢fñÊó6ÇáW&¬ê¢““ê¢“íê¢∆ñÊR“ ¢6Ü˜G2Á6WBÜ∂Wí¬ê¢fˆñBÁFÜV‚ÇáW&¬í”‚≤ñbÇW&¬í6Ü˜G2ÊFV∆WFRÜ∂Wíí“ê¢–¢&WGW&‚ ¢“ê¢–¢∆WBVW$'W7í“f«6P¢6ˆÁ7B˜VÂVW"“7ñÊ2á¢≤ñC¢7G&ñÊs≤Ê÷S¢7G&ñÊs≤W6W&Ê÷S¢7G&ñÊs≤ˆ&¶V7C¢DÖ$TR‰ˆ&¶V7C4B“í”‚∞¢ñbáVW$'W7íí&WGW&‡¢ÚÚ6ñvÊVB÷ñ‚∆ñW'2˜V‚FÜRgV∆¬6W'fW"&ˆfñ∆RÑ÷W76vR¬FBg&ñVÊB¬ñÁfóFR¬vÚÊV"FÜV“í‡¢ñbáÁW6W&Ê÷RbbÁW6W&Ê÷R”“vwVW7Brbb∆ˆ6≈7F˜&vRÊvWDóFV“ÇvvBÁ&ógíÁW6W&Ê÷Rríí≤6WD42áG'VRì≤fˆñB˜VÂ&ˆfñ∆RáÁW6W&Ê÷Rì≤&WGW&‚–¢VW$'W7í“G'VP¢VíÁFˆ7BÜ˜VÊñÊrG∑ÊÊ÷R«¬w∆ñW"wﬁ(
+fê¢G'í∞¢VW%F&vWB“Êˆ&¶V7@¢6ˆÁ7B6Ü˜B“VW%6Ü˜BÇê¢6ˆÁ7B&r“vóBÊWBÁ&WVW7E&ˆfñ∆RáÊñBê¢6ˆÁ7BgV∆¬“&rÚFV6ˆFU6Ü&Rá&rí¢ÁV∆¿¢6ˆÁ7B6Ü&VB“gV∆¬ÛÚ≤„¢ÊÊ÷R«¬u∆ñW"r¬S¢ÁW6W&Ê÷R¬É¢¬¢¬3¢¬≥¢µ“¬¢µ“–¢ñbÜgV∆¬bbÁW6W&Ê÷Rí6Ü&VBÁR“ÁW6W&Ê÷RÚÚFÜR∆FRWfW'ñˆÊR6VW2vñÁ2˜fW"FÜRñ∆ˆ@¢VíÊ˜V‚Çw6Ü&VBr¬≤6Ü&VB¬VW#¢≤6Ü˜B¬'Fñ√¢gV∆¬¬ˆ‰÷W76vS¢Çí”‚≤6WD42áG'VRì≤fˆñB˜VÂFá&VBá6Ü&VBÁR«¬ÁW6W&Ê÷Rí“““ê¢“fñÊ∆«í≤VW$'W7í“f«6S≤VW%F&vWB“ÁV∆¬–¢–¢ÚÚFVB&W6ñFVÁC¢FÜVó"V&∆ñ2&ˆfñ∆RÜgV∆¬÷&ˆGí6Ü˜B¬vÜÚFÜWí&R¬vÜBFÜWí7GVGí¬Ü˜rvV∆¬ñ˜R∂Ê˜rFÜV“í‡¢6ˆÁ7B˜VÂ&W6ñFVÁB“Ü„¢7&˜vDñÊfÚí”‚∞¢Á46&CÚÁ&V÷˜fRÇì≤Á46&B“ÁV∆¿¢VW%F&vWB“‚Êˆ&¶V7@¢∆WB6Ü˜C¢7G&ñÊr¬ÁV∆¬“ÁV∆¿¢G'í≤6Ü˜B“VW%6Ü˜BÇí“6F6Ç≤6Ü˜B“ÁV∆¬“fñÊ∆«í≤VW%F&vWB“ÁV∆¬–¢fˆñBñ◊˜'BÇr‚˜&W6ñFVÁE&ˆfñ∆RÁG2ríÁFÜV‚ÇÜ“í”‚“Ê˜VÂ&W6ñFVÁE&ˆfñ∆RÜ‚¬∞¢6Ü˜B¬Fˆ7C¢áBí”‚VíÁFˆ7BáBí¿¢g&ñVÊC¢Çí”‚ñ◊˜'BÇr‚˜F˜v‚ÁG2ríÁFÜV‚ÇáF˜v‚í”‚á≤∆WfV√¢F˜v‚‰ƒUdT≈5∑F˜v‚Ê∆WfVƒˆbÜ‚ÊÊ÷Rï“ÛÚu7G&ÊvW"r¬ÜV∆∆Û¢Çí”‚F˜v‚ÊÜV∆∆ÚÜ‚ÊÊ÷Rí¬vñgC¢Çí”‚F˜v‚ÊvñgBÜ‚ÊÊ÷Rí“íí¿¢“íê¢–¢fˆñB6Ü˜tÁ46&@¢vñÊF˜rÊFDWfVÁD∆ó7FVÊW"Çv∂WñF˜v‚r¬ÜWfVÁBí”‚∞¢ñbÜWfVÁBÊ∂Wí”“tVÁFW"r«¬6óGîñÁWD&∆ˆ6∂VBÜWfVÁBÁF&vWBíí&WGW&‡¢ñbÜWfVÁBÁF&vWBñÁ7FÊ6VˆbÖD‘ƒñÁWDV∆V÷VÁB«¬WfVÁBÁF&vWBñÁ7FÊ6VˆbÖD‘ƒ'WGFˆ‰V∆V÷VÁB«¬WfVÁBÁF&vWBñÁ7FÊ6VˆbÖD‘≈FWáD&VV∆V÷VÁBí&WGW&‡¢WfVÁBÁ&WfVÁDFVfV«BÇê¢6WD42áG'VRê¢fˆñB˜V‰ñÊ&˜ÇÇê¢“ê¢7BÊFDWfVÁD∆ó7FVÊW"Çv6∆ñ6≤r¬Çí”‚ñÁWBÁ&WVW7DñÁFW&7BÇíê†¢6ˆÁ7B÷&∂W"“ÊWrDÖ$TR‰÷W6ÇÄ¢ÊWrDÖ$TRÂ&ñÊtvVˆ÷WG'íÉ„#Ç¬„B¬#Çí¿¢ÊWrDÖ$TR‰÷W6Ñ&6ñ4÷FW&ñ¬á≤6ˆ∆˜#¢Évcsì¬G&Á7&VÁC¢G'VR¬˜6óGì¢„ÉR¬6ñFS¢DÖ$TR‰F˜V&∆U6ñFR¬FˆÊT÷VC¢f«6R“í¿¢ê¢÷&∂W"Á&˜FFñˆ‚ÁÇ“‘÷FÇÂíÚ ¢÷&∂W"Á˜6óFñˆ‚Áí“„@¢÷&∂W"Áfó6ñ&∆R“f«6P¢÷&∂W"ÁW6W$FFÊvÜ˜7B“G'VP¢66VÊRÊFBÜ÷&∂W"ê†¢ÚÚ7F'BB2ÛB÷g&ˆÁBÊv∆R6ÚFÜR∆ñW"w2f6Ró2fó6ñ&∆R‚VÁFñ¬FÜRfó'7B∆W76ˆ‚ó276VB¬FÜR6÷W&∆ˆˆ∑0¢ÚÚF˜v&B6◊W2ñÁ7FVB¬6ÚFÜRvˆ∆B∆ñváB˜fW"óG2Fˆ˜"ó2ñ‚g&ˆÁBˆbÊWr∆ñW"É2FV3¢$í6‚wB6VRFÜP¢ÚÚvˆ∆B÷&∂W"#≤óBv2&VÜñÊBFÜR6÷W&í‡¢∆WB6’ñr“ÊVVG4fó'7D6˜W'6RÇíÚ÷FÇÊF„"á˜2ÁÇ¬˜2Á¢≤C„Bí≤„b¢÷FÇÂí≤„CP¢∆WB÷˜fT&6ó5ñs¢ÁV÷&W"¬ÁV∆¬“ÁV∆¬ÚÚÜˆÊW3¢FÜRv∆≤Fó&V7Fñˆ‚ó2ÜV∆BvÜñ∆RFÜR7Fñ6≤ó2ÜV∆Bá6VRWFFRê¢ÚÚ7vñ÷÷ñÊrá6VRFÜRˆˆ¬&∆ˆ6≤ñ‚WFFRì¢7FFR¬ÊBFÜR7vñ◊vV"6Ü˜6V‚ñ‚FÜR&˜WFóVRÜvBÁ7vñ◊vV"í‡¢∆WB7vñ÷÷ñÊr“f«6R¬7vñ‘÷˜fR“¬7vñ’í“¬7vñ’˜6VB“f«6R¬˜WDˆevFW"“ ¢∆WB7vñ’6fVC¢&V6˜&C«7G&ñÊr¬VÊ∂Ê˜v„‚¬ÁV∆¬“ÁV∆¿¢6ˆÁ7B7vñ◊vV$ˆ‚“Çí”‚∞¢6ˆÁ7B«í“fF"Êˆ&¶V7BÁW6W$FFÊ«î∆ˆˆ≤2ÇÜ√¢&V6˜&C«7G&ñÊr¬VÊ∂Ê˜v„‚í”‚fˆñBí¬VÊFVfñÊV@¢6ˆÁ7B7W"“fF"Êˆ&¶V7BÁW6W$FFÊ∆ˆˆ≤2&V6˜&C«7G&ñÊr¬VÊ∂Ê˜v„‚¬VÊFVfñÊV@¢ñbá7vñ’6fVB«¬«í«¬7W"í&WGW&‡¢7vñ’6fVB“7W ¢∆WBs¢≤∂ñÊCÛ¢7G&ñÊs≤6ˆ∆˜#Û¢ÁV÷&W#≤6ˆ∆˜##Û¢ÁV÷&W"““∑–¢G'í≤r“•4Ù‚Á'6RÜ∆ˆ6≈7F˜&vRÊvWDóFV“ÇvvBÁ7vñ◊vV"ríÛÚw∑“rí2GóVˆbr“6F6Ç≤Ú¢FVfV«B¢Ú–¢6ˆÁ7B6ˆ∆˜"“GóVˆbrÊ6ˆ∆˜"””“vÁV÷&W"rÚrÊ6ˆ∆˜"¢Écff# ¢6ˆÁ7B6V6ˆÊB“rÊ∂ñÊB””“w6WBrÚáGóVˆbrÊ6ˆ∆˜#"””“vÁV÷&W"rÚrÊ6ˆ∆˜#"¢É3##3í¢6ˆ∆˜ ¢«íá≤‚‚Ê7W"¬F˜¢6ˆ∆˜"¬&˜GFˆ”¢6V6ˆÊB¬6ÜˆW3¢É3##3¬&ˆ&S¢f«6R¬fñwW&S¢VÊFVfñÊVB“ê¢–¢6ˆÁ7B7vñ◊vV$ˆfb“Çí”‚∞¢6ˆÁ7B«í“fF"Êˆ&¶V7BÁW6W$FFÊ«î∆ˆˆ≤2ÇÜ√¢&V6˜&C«7G&ñÊr¬VÊ∂Ê˜v„‚í”‚fˆñBí¬VÊFVfñÊV@¢ñbá7vñ’6fVBbb«íí«íá7vñ’6fVBê¢7vñ’6fVB“ÁV∆¿¢–¢∆WBf6Uñr“÷FÇÂê¢∆WB7Fñ∆ƒf˜"“ ¢∆WB6’óF6Ç“ÊVVG4fó'7D6˜W'6RÇíÚ„b¢„C"ÚÚÊWr∆ñW'3¢∆WfV¬∆ˆˆ≤F˜v‚FÜR7G&VWBFÚ6◊W2ÊBóG2∆ñvá@¢ÚÚ¶ˆˆ“&ÊvR‚6∆˜6RVÊ˜VvÇFÚg&÷RFÜRf6Ráv22„"“ì≤Ê˜B&V∆˜r6÷W&&ˆˆ“w2‘îÂÙ$ÙÙ“É„R“í¬6ÚFÜR6÷W&ÊWfW"ˆ∂W2ñÁFÚFÜRÜVB‡¢6ˆÁ7B4’ı§‘î‚“„"¬4’ı§‘Ç“ ¢∆WB6‘Fó7B“R„`¢∆WB6‘Fó7Dvˆ¬“6‘Fó7@¢∆WB7&ñÁFñÊr“f«6P¢∆WBñÁG&ıB“ıı5ETDîııDïDƒUıÚÚ¢ ¢∆WBñÁG&ı7F'B“ ¢6ˆÁ7BñÁG&ı˜2“ÊWrDÖ$TRÂfV7F˜#2Çê¢6ˆÁ7B7GVFñÙ∆ˆˆ≤“ÊWrDÖ$TRÂfV7F˜#2Çê¢ÚÚ&˜FÇf«í÷ñÁ27F'B&˜fRFÜR7GV¬&˜V∆Wf&B‚FW6∑F˜vWG26∆ñváF«ívñFW ¢ÚÚ6ˆ◊˜6óFñˆ‚vóFÜ˜WB6VÊFñÊrFÜRVÁFó&R6óGíFÚFÜRuRˆ‚FÜRfó'7Bg&÷R‡¢6ˆÁ7B'&ófƒ6÷W&“ÊWrDÖ$TR‰7V&ñ4&W¶ñW$7W'fS2Ä¢÷ˆ&ñ∆T'&óf¬ÚÊWrDÖ$TRÂfV7F˜#2Ç”Ç¬¬C"í¢ÊWrDÖ$TRÂfV7F˜#2Ç”2¬"¬CRí¿¢÷ˆ&ñ∆T'&óf¬ÚÊWrDÖ$TRÂfV7F˜#2Ç”B¬r¬3í¢ÊWrDÖ$TRÂfV7F˜#2Ç”b¬Ç„R¬3"í¿¢÷ˆ&ñ∆T'&óf¬ÚÊWrDÖ$TRÂfV7F˜#2É¬B„b¬íí¢ÊWrDÖ$TRÂfV7F˜#2É¬R„Ç¬#í¬ÊWrDÖ$TRÂfV7F˜#2Çí¿¢ê¢6ˆÁ7B'&ófƒñ““ÊWrDÖ$TR‰7V&ñ4&W¶ñW$7W'fS2Ä¢÷ˆ&ñ∆T'&óf¬ÚÊWrDÖ$TRÂfV7F˜#2É¬2¬”Çí¢ÊWrDÖ$TRÂfV7F˜#2É¬2„R¬”Çí¿¢÷ˆ&ñ∆T'&óf¬ÚÊWrDÖ$TRÂfV7F˜#2É¬2¬”íí¢ÊWrDÖ$TRÂfV7F˜#2É¬2„"¬”íí¿¢÷ˆ&ñ∆T'&óf¬ÚÊWrDÖ$TRÂfV7F˜#2É¬"¬í¢ÊWrDÖ$TRÂfV7F˜#2É¬"„"¬í¬ÊWrDÖ$TRÂfV7F˜#2Çí¿¢ê¢6ˆÁ7Bfñ∆‘vˆ∆B“ÊWrDÖ$TR‰6ˆ∆˜"ÉÜff#CfBê¢6ˆÁ7B7V‰&Vf˜&Tfñ∆““ÊWrDÖ$TR‰6ˆ∆˜"Çê¢∆WB7GVFñÙñÁG&ıB“W6U7GVFñÙ÷˜Fñˆ‚Ú¢¢∆WB7GVFñı7F'C¢ÁV÷&W"¬ÁV∆¬“ÁV∆¿¢∆WB6∆˜t'&ófƒg&÷W2“ ¢6ˆÁ7B'&ófƒGW&Fñˆ‚“÷ˆ&ñ∆T'&óf¬Ú‘Ù$îƒUı5ETDîıÙ%$ïd≈Ù’2¢5ETDîıÙ%$ïd≈Ù’0¢∆WB7GVFñı6∂ó“f«6P¢∆WB7GVFñÙ˜fW&∆ì¢&WGW&ÂGóS«GóVˆb'&ófƒ˜fW&∆ì‚¬ÁV∆¬“ÁV∆¿¢6ˆÁ7BG&u7GVFñÙ6÷W&“Çí”‚∞¢6ˆÁ7BV6R““É“7GVFñÙñÁG&ıBí¢¢"„¢'&ófƒ6÷W&ÊvWEˆñÁBÜV6R¬6÷W&Á˜6óFñˆ‚ê¢6÷W&Ê∆ˆˆ¥BÜ'&ófƒñ“ÊvWEˆñÁBÜV6R¬7GVFñÙ∆ˆˆ≤íê¢–¢6ˆÁ7B7GVFñÙfó'7E7FW“Çí”‚∞¢ñbá7GVFñÙ'&óf¬bbÊVVG4fó'7D6˜W'6RÇíí6Ü˜u7GVFñÙfó'7E7FWÇÇí”‚∞¢fó'7D˜VÊVB“G'VP¢vñÊF˜rÊFó7F6ÑWfVÁBÜÊWr7W7Fˆ‘WfVÁBÇvvC¶6˜W'6Rr¬≤FWFñ√¢ÊWáD÷ó76ñˆ‚ÇíÛÚvñÁFW&ÊWBr“íê¢“ê¢–¢6ˆÁ7B6Ü˜V∆FW"“ÊWrDÖ$TRÂfV7F˜#2Çê¢∆WB∆ˆˆ¥ñF∆R“ ¢6ˆÁ7B7&ñÊtFV«F“ÊWrDÖ$TRÂfV7F˜#2Çê¢6ˆÁ7B6’fV¬“ÊWrDÖ$TRÂfV7F˜#2Çê¢6ˆÁ7B∆ˆˆµ6÷ˆ˜FÇ“ÊWrDÖ$TRÂfV7F˜#2Çê¢6ˆÁ7BfV¬“≤É¢¬£¢–¢∆WBF&vWC¢DÖ$TRÂfV7F˜#2¬ÁV∆¬“ÁV∆¿¢GóRvóˆñÁB“≤É¢ÁV÷&W#≤£¢ÁV÷&W"–¢GóRVñWDÜˆ÷T˜vÊW"“≤6∆˜C¢7G&ñÊs≤6fS¢&WGW&ÂGóS«GóVˆbvWE6fS‚–¢∆WBv∆µG&ó¢≤ˆñÁG3¢vóˆñÁEµ”≤'&ófS¢ÇÇí”‚fˆñBí¬VÊFVfñÊVC≤&W&˜WFS¢Çí”‚&ˆˆ∆V„≤VñWDÜˆ÷SÛ¢VñWDÜˆ÷T˜vÊW"“¬ÁV∆¬“ÁV∆¿¢6ˆÁ7Bf∆ñDÜˆ÷T˜vÊW"“Ü˜vÊW#¢VñWDÜˆ÷T˜vÊW"í”‚˜vÊW"Á6fR””“vWE6fRÇíbb˜vÊW"Á6∆˜B””“6∆˜D∂WíÇíbb˜vÁ4g&VUvñ∆¬Çê¢6ˆÁ7B6Ê6V≈v∆≤“Çí”‚≤v∆µG&ó“ÁV∆√≤F&vWB“ÁV∆√≤fV¬ÁÇ“fV¬Á¢“–¢∆WB&WG&ñW2“ ¢gVÊ7Fñˆ‚GfÊ6Uv∆≤Çí∞¢6ˆÁ7BÊWáB“v∆µG&óÚÁˆñÁG2Á6ÜñgBÇê¢7GV6≤“ ¢&WdFó7B“ñÊfñÊóGê¢F&vWB“ÊWáBÚÊWrDÖ$TRÂfV7F˜#2ÜÊWáBÁÇ¬¬ÊWáBÁ¢í¢ÁV∆¿¢–¢ÚÚvÚÜˆ÷RW6W2FÜRWÜó7FñÊrG&fV¬6Üˆñ6W3≤ˆÊ«í6ˆÊfó&÷VBg&VRv∆≤6‚6ˆÁFñÁVR&VÜñÊBÊV¬‡¢6ˆÁ7BvÙÜˆ÷R“Çí”‚∞¢ñbÜñÁFW&ñ˜'2ÊñÁ6ñFR””“vÜ˜W6Rrí≤VíÁFˆ7BÇuñ˜R&RÜˆ÷R‚rì≤&WGW&‚–¢6ˆÁ7B7˜B“v˜&∆BÊÜ˜G7˜G2ÊfñÊBÇÜÇí”‚ÇÊÜ˜W6R””“wñ˜W'2rbbñÁFW&ñ˜'2Á&ˆˆ‘f˜"ÜÇÊñBíê¢ñbÇ7˜Bí≤VíÁFˆ7BÇuñ˜W"Ü˜W6Ró2ˆ‚FÜRV7B&˜r‚rì≤&WGW&‚–¢6WD42Üf«6Rê¢G&fV≈FÚá7˜B¬Çí”‚VÁFW%&ˆˆ“á7˜Bíê¢–¢ÚÚˆÊR6ˆÁFWáGV¬÷VÁR∂Wí‚G&fV¬6Üˆñ6W2&V∆ˆÊrñ‚FÜR6óGí÷¬ÊWfW"˜fW"FÜR&ˆˆ“‡¢6ˆÁ7BÜˆ÷T∂Wí“◊W7CƒÖD‘ƒ'WGFˆ‰V∆V÷VÁC‚Çr6vÚ÷Üˆ÷Rrê¢∆WB6Â7FW˜WG6ñFR“f«6P¢Üˆ÷T∂WíÊFDWfVÁD∆ó7FVÊW"Çv6∆ñ6≤r¬Çí”‚∞¢ñbÇ6Â7FW˜WG6ñFRí&WGW&‚vÙÜˆ÷RÇê¢6WD42Üf«6Rê¢ñbÜÜˆ÷W3ÚÊñÁ6ñFRí∆VfTÜˆ÷RÇê¢V«6RñbÜñÁFW&ñ˜'2ÊñÁ6ñFRí∆VfU&ˆˆ“Çê¢“ê¢◊W7BÇr662÷ÊVVG2ríÊFDWfVÁD∆ó7FVÊW"Çv6∆ñ6≤r¬Çí”‚˜VÂ6ÜVWBÇtÊVVG2b÷ˆˆBr¬Çí”‚&VÊFW$ÊVVG2á6ÜVWD&ˆGí¬vÙÜˆ÷R¬∂g&VUvñ∆ƒ6&BÇï“ííê¢ˆ‰ÊVVG2ÇÇí”‚≤ñbÇFˆ7V÷VÁBÊ&ˆGíÊ6∆74∆ó7BÊ6ˆÁFñÁ2Çw&ñ¬◊6áWBrííñÁDÊVVG46&BÜÊVVG4∂Wí¬G'VRì≤ñbÇ656ÜVWBÊÜñFFV‚bb6ÜVWD&ˆGíÁVW'ï6V∆V7F˜"ÇrÊÊB÷ÜW&Úríí&VÊFW$ÊVVG2á6ÜVWD&ˆGí¬vÙÜˆ÷R¬∂g&VUvñ∆ƒ6&BÇï“í“ê¢vñÊF˜rÊFDWfVÁD∆ó7FVÊW"Çv∂WñF˜v‚r¬ÜWfVÁBí”‚∞¢6ˆÁ7Bv˜&∆DñÁWB“6óGîñÁWD&∆ˆ6∂VBÜWfVÁBÁF&vWBê¢ñbÜWfVÁBÊ∂Wí””“tÜˆ÷Rrbbv˜&∆DñÁWBí∞¢WfVÁBÁ&WfVÁDFVfV«BÇê¢vÙÜˆ÷RÇê¢–¢6ˆÁ7BGóñÊr“WfVÁBÁF&vWBñÁ7FÊ6VˆbÖD‘ƒñÁWDV∆V÷VÁB«¬WfVÁBÁF&vWBñÁ7FÊ6VˆbÖD‘≈FWáD&VV∆V÷VÁ@¢ñbáGóñÊr«¬WfVÁBÁ&WVB«¬WfVÁBÊ7G&ƒ∂Wí«¬WfVÁBÊ÷WF∂Wíí&WGW&‡¢ñbÇÜWfVÁBÊ∂Wí””“vÇr«¬WfVÁBÊ∂Wí””“tÇríbbv˜&∆DñÁWBívÙÜˆ÷RÇê¢ÚÚ“˜VÁ2FÜR÷ˆ‚óG2˜v„¢6áWBFÜR÷VÁRfó'7B6ÚFÜR÷FˆW2Ê˜B˜V‚ˆ‚F˜ˆbóB‡¢6ˆÁ7BVÊfˆ7W6VD÷VÁR“656ÜVWBÊÜñFFV‚bbWfVÁBÁF&vWB””“Fˆ7V÷VÁBÊ&ˆGíbbFˆ7V÷VÁBÊ&ˆGíÊ6∆74∆ó7BÊ6ˆÁFñÁ2Çw&ñ¬◊6áWBrê¢bbFˆ7V÷VÁBÁVW'ï6V∆V7F˜"ÇvFñ∆ˆu∂˜VÂ“¬6vB÷÷ˆF¬¬6∆ˆvñ‚÷F∆r¬66W'B÷F∆rrê¢ñbÇÜWfVÁBÊ∂Wí””“v“r«¬WfVÁBÊ∂Wí””“t“ríbbáv˜&∆DñÁWB«¬VÊfˆ7W6VD÷VÁRíí≤ñbÇFˆ7V÷VÁBÊ&ˆGíÊ6∆74∆ó7BÊ6ˆÁFñÁ2Çw&ñ¬◊6áWBríí6WD42Üf«6Rì≤◊W7CƒÖD‘ƒ'WGFˆ‰V∆V÷VÁC‚Çr6Êb÷6óGíríÊ6∆ñ6≤Çí–¢“ê¢∆WB'W7îf˜"“ ¢∆WB'W7ïF˜F¬“ ¢∆WB7EFóF∆R“rp¢∆WB7DV√¢ÖD‘ƒV∆V÷VÁB¬ÁV∆¬“ÁV∆¿¢∆WB7E6Ü˜v‚“rp¢6ˆÁ7B7D6∆ˆ6≤“áFóF∆S¢7G&ñÊr¬∆VgC¢ÁV÷&W"¬F˜F√¢ÁV÷&W"í”‚∞¢ñbÇFóF∆Rí∞¢6ˆÁ7BR“7DV√≤7DV¬“ÁV∆√≤7E6Ü˜v‚“rp¢ñbÜRí≤RÊ6∆74∆ó7BÁ&V÷˜fRÇvñ‚rì≤vñÊF˜rÁ6WEFñ÷V˜WBÇÇí”‚RÁ&V÷˜fRÇí¬3í–¢&WGW&‡¢–¢ñbÇ7DV¬í∞¢7DV¬“Fˆ7V÷VÁBÊ7&VFTV∆V÷VÁBÇvFóbrì≤7DV¬Ê6∆74Ê÷R“v7B÷6∆ˆ6≤s≤7DV¬Á6WDGG&ñ'WFRÇw&ˆ∆Rr¬wFñ÷W"rê¢7DV¬ÊñÊÊW$ÖD‘¬“s«7‚6∆73“&2◊&ñÊr#„«7frfñWt&˜É“#3b3b"&ñ÷ÜñFFV„“'G'VR#„∆6ó&6∆R7É“#Ç"7ì“#Ç"#“#R"Û„∆6ó&6∆R6∆73“&2÷fñ∆¬"7É“#Ç"7ì“#Ç"#“#R"Û„¬˜7fs„¬˜7„„«7‚6∆73“&2◊B#„∆#„¬ˆ#„«6÷∆√„¬˜6÷∆√„¬˜7„‚p¢Fˆ7V÷VÁBÊ&ˆGíÊVÊBÜ7DV¬ê¢6ˆÁ7BR“7DV√≤&WVW7DÊñ÷Fñˆ‰g&÷RÇÇí”‚RÊ6∆74∆ó7BÊFBÇvñ‚ríê¢–¢6ˆÁ7B6V72“÷FÇÊ÷ÇÉ¬÷FÇÊ6Vñ¬Ü∆VgBíê¢6ˆÁ7B∂Wí“G∑FóF∆W◊¬G∑6V77÷ ¢ñbÜ∂Wí””“7E6Ü˜v‚í&WGW&‡¢7E6Ü˜v‚“∂Wê¢7DV¬ÁVW'ï6V∆V7F˜"Çv"ríÁFWáD6ˆÁFVÁB“FóF∆P¢7DV¬ÁVW'ï6V∆V7F˜"Çw6÷∆¬ríÁFWáD6ˆÁFVÁB“G¥÷FÇÊf∆ˆ˜"á6V72Úcó”¢Gµ7G&ñÊrá6V72RcíÁE7F'BÉ"¬sró“∆VgF ¢6ˆÁ7Bfñ∆¬“7DV¬ÁVW'ï6V∆V7F˜#≈5dt6ó&6∆TV∆V÷VÁC‚ÇrÊ2÷fñ∆¬rí¬2“"¢÷FÇÂí¢P¢fñ∆¬Á7Gñ∆RÁ7G&ˆ∂TF6Ü'&í“G∂7÷ ¢fñ∆¬Á7Gñ∆RÁ7G&ˆ∂TF6Üˆfg6WB“G∂2¢É“÷FÇÊ÷ñ‚É¬÷FÇÊ÷ÇÉ¬∆VgBÚ÷FÇÊ÷ÇÉ„¬F˜F¬íííó÷ ¢–¢∆WBWÜóD6ˆˆ∆F˜v‚“ ¢W&f˜&÷Ê6RÊ÷&≤ÇvvCßVí÷ÊWBrê¢6ˆÁ7BñÁFW&ñ˜'2“7&VFTñÁFW&ñ˜'2á66VÊR¬∞¢∆ñW#¢Çí”‚˜2¿¢&Ê¥ñÊFWÉ¢Çí”‚$‰µ2ÊfñÊDñÊFWÇÇá"í”‚"ÊñB””“&Ê¥f˜"ÜvWE6fRÇíÁáíÊñBí¿¢Fˆ7C¢áFWáBí”‚VíÁFˆ7BáFWáBí¿¢˜VÂÊV√¢áÊV¬í”‚VíÊ˜V‚áÊV¬í¿¢ˆ‰∆ˆˆ≥¢Çí”‚«î∆ˆˆ≤Çí¿¢'W7ì¢á6V6ˆÊG2¬Ç¬¢¬ñrí”‚∞¢ÚÚvWBWfó'7C¢‚7Fñˆ‚7F'FVBg&ˆ“6Üó"˜"FÜR&VBó2FˆÊR7FÊFñÊr‡¢ñbá6VFñÊrÁ6óGFñÊrí6VFñÊrÁ7FÊBÇê¢'W7îf˜"“6V6ˆÊG0¢'W7ïF˜F¬“6V6ˆÊG0¢˜2ÁÇ“Ä¢˜2Á¢“†¢f6Uñr“ñp¢ÚÚf6RFÜR6˜VÁFW"'íGW&ÊñÊrFÜR&ˆGí¬2v∆∂ñÊrFˆW2‚ÖFÜó2W6VBFÚGW&‚FÜRvÜˆ∆RfñwW&RÊBÊWfW"GW&ÊV@¢ÚÚóB&6≤¬6ÚgFW"6ˆˆ∂ñÊr¬6Ü˜vW"˜"FÜR7Fó'2FÜR∆ñW"v∆∂VB6ñFWvó2˜"&6∑v&B‚íGvñ6S¢FÜR6V6ˆÊ@¢ÚÚ6∆¬6WGF∆W2FÜR∆V‚FÜRfó'7B&ñrGW&‚v˜V∆B∆VfR‡¢f˜"Ü∆WBí“≤í¬#≤í≤≤ífF"Êf6RÑ÷FÇÁ6ñ‚áñrí¬÷FÇÊ6˜2áñrí¬¬G'VRê¢“¿¢6óC¢á2í”‚6óDˆ‚á2í¿¢˜V‰6&VW#¢áF"í”‚≤6WD42áG'VRì≤˜V‰6&VW"áF"í“¿¢6ÜñgC¢Çí”‚fˆñBñ◊˜'BÇr‚ˆ÷6w&ñÊBÁG2ríÁFÜV‚ÇÜ“í”‚“Ê˜VÂ6ÜñgBá≤Fˆ7C¢áBí”‚VíÁFˆ7BáBí“íí¿¢VD÷V√¢Çí”‚VíÊ˜V‚Çv6fRrí¿¢6Ê6≥¢Çí”‚'WîfˆˆBÉ"¬t÷&∂WB6Ê6≤r¬u6ˆ÷WFÜñÊrÜ˜Bg&ˆ“G&FW"‚r¬≤áVÊvW#¢#"“í¿¢&Ê≥¢áF"í”‚fˆñBñ◊˜'BÇr‚ˆ&Ê≤ÁG2ríÁFÜV‚ÇÜ“í”‚“Ê˜V‰&Ê≤á≤F"¬Fˆ7C¢áBí”‚VíÁFˆ7BáBí“íí¿¢FñÊS¢Çí”‚'WîfˆˆBÉR¬tFñÊÊW"B&&∂Ç6«V"r¬u6Ü&VBvóFÇg&ñVÊG2BFÜRF&∆R‚r¬≤áVÊvW#¢SR¬6ˆ6ñ√¢R“í¿¢vV∆∆ÊW73¢á&ˆˆ“í”‚VíÊ˜V‚á&ˆˆ“í¿¢÷&∂WB¿¢˜V‰6W'G3¢Çí”‚VíÊ˜V‚Çw&ˆfñ∆Rrí¿¢“ê¢ÚÚ6óGFñÊs¢÷˜fRˆÁFÚFÜR6VB¬Üˆ∆B7Fñ∆¬¬˜6RFÜR&ñs≤Áí7Fñ6≤¬∂Wí˜"F7FÊG2W‡¢6ˆÁ7B6VFñÊr“7&VFU6VFñÊrÇê¢7FÊEW“Çí”‚≤ñbá6VFñÊrÁ6óGFñÊrí6VFñÊrÁ7FÊBÇí–¢6ˆÁ7B6óDˆ‚“á3¢6VBí”‚∞¢ÚÚˆÊRW'6ˆ‚W"6VC¢&W6ñFVÁB«&VGí6óGFñÊrFÜW&R∂VW2óB‡¢ñbÜ7&˜vBÊˆ67WñVBá2ÁÇ¬2Á¢íí≤VíÁFˆ7BÇu6ˆ÷VˆÊRó26óGFñÊrFÜW&R‚G'íÊ˜FÜW"6VB‚rì≤&WGW&‚–¢6VFñÊrÁ6óBá2¬fF"Êˆ&¶V7Bê¢ñbÇ6VFñÊrÁ6óGFñÊrí&WGW&‡¢˜2ÁÇ“2ÁÄ¢˜2Á¢“2Á†¢fV¬ÁÇ“ ¢fV¬Á¢“ ¢F&vWB“ÁV∆¿¢f6Uñr“2Áñp¢–¢ÚÚ&VÊ6Ç6VG2GvÚ˜"Fá&VS¢F∂RFÜRg&VR∆6RÊV&W7BFÚñ˜RáFvñ‚ˆ‚ñ˜W'2FÚ7FÊBWí‡¢6ˆÁ7B6óD&VÊ6Ç“á6∆˜G3¢6VEµ“í”‚∞¢6ˆÁ7B÷ñÊR“6VFñÊrÁ6óGFñÊrbb6∆˜G2ÊfñÊBÇáí”‚÷FÇÊáó˜BáÁÇ“6VFñÊrÁ6óGFñÊrÁÇ¬Á¢“6VFñÊrÁ6óGFñÊrÁ¢í¬„Rê¢ñbÜ÷ñÊRí≤6VFñÊrÁ7FÊBÇì≤&WGW&‚–¢6ˆÁ7Bg&VR“ñ6¥&VÊ6Ö6∆˜Bá6∆˜G2¬áÇ¬¢í”‚7&˜vBÊˆ67WñVBáÇ¬¢í¬˜2ÁÇ¬˜2Á¢ê¢ñbÇg&VRí≤VíÁFˆ7BÇt&VÊ6Çó2gV∆¬‚G'íÊ˜FÜW"ˆÊR‚rì≤&WGW&‚–¢6óDˆ‚Üg&VRê¢–¢ÚÚ¶á&BFÜR6◊W27FW3¢v∆≤WÜ˜"FÜW"íÊB6ÜRñÁG&ˆGV6W2ÜW'6V∆b¬ÁíFñ÷R‡¢6ˆÁ7B¶á&7˜C¢Ü˜G7˜B“≤ñC¢w¶á&r¬É¢FÁ˜6óFñˆ‚ÁÇ¬£¢FÁ˜6óFñˆ‚Á¢¬#¢„í¬FóF∆S¢u¶á&r¬&ˆGì¢t6◊W2wVñFR+rˆÊ&ˆ&FñÊrr¬VÁFW#¢uF∆≤FÚ¶á&r¬W6S¢Çí”‚÷VÁF˜"ÊÜV∆∆ÚÇí–¢6ˆÁ7B7G&VWE7˜G3¢Ü˜G7˜Eµ““∑¶á&7˜B¬‚‚Áv˜&∆BÊÜ˜G7˜G2¬‚‚Â≤‚‚Á∆¶6VG2ÇíÊ÷Çá2í”‚á≤2¬∆V„¢ƒ§Ù$T‰4ÖÙƒT‚“íí¬‚‚Ê÷&ñVÁBÊ&VÊ6Ö6VG2Ê÷Çá2í”‚á≤2¬∆V„¢5E$TUEÙ$T‰4ÖÙƒT‚“íï“Ê÷Çá≤2¬∆V‚“¬íí”‚6VE7˜BÜ&VÊ6Ç“G∂ó÷¬t&VÊ6Çr¬2¬Çí”‚6óD&VÊ6ÇÜ&VÊ6Ö6∆˜G2á2¬∆V‚íííí¿¢‚‚Áv˜&∂˜WE7˜G2ÇíÊ÷Çá2¬íí”‚á≤‚‚Á6VE7˜BÜv˜&∂˜WB“G∂ó÷¬uv˜&∂˜WB7˜Br¬2¬6óDˆ‚í¬&ˆGì¢tFÚfWr7VG2‚÷˜fRFÚ7F˜‚r¬VÁFW#¢tWÜW&6ó6Rr“íï–¢ÚÚw&ñÊB&ñÊr∂ñ˜6≥¢7FÊBBFÜRg&ˆÁBˆbFÜR6˜VÁFW"FÚ˜&FW"FV˜"6ˆffVR¬˜"F∂Rg&VR7Fˆˆ¬‡¢6ˆÁ7Bg&VU7Fˆˆ«2“Çí”‚∂ñ˜6µ6VG2ÇíÊfñ«FW"Çá2í”‚7&˜vBÊˆ67WñVBá2ÁÇ¬2Á¢íê¢ÚÚw&GVFñˆ‚¬'íFÜR6◊W27FW3¢&ˆw&W72VÁFñ¬WfW'í6◊W26˜W'6Ró276VB¬FÜV‚FÜR6W&V÷ˆÁí‡¢ÚÚWfW'í6ñFRˆbWfW'íÜ˜W6Rˆ‚FÜR&˜rÁ7vW'2¬Ê˜BˆÊ«íFÜRFˆ˜#¢v∆≤WFÚÁív∆¬ÊBñ˜R6‚&ñÊrFÜP¢ÚÚ&V∆¬Ü˜"vÚÜˆ÷Rí¬ÊBñ˜R&R∆WBñ‚Fá&˜VvÇFÜRg&ˆÁBFˆ˜"‡¢f˜"Ü6ˆÁ7BÜˆ÷RˆbÑıU4U2í∞¢6ˆÁ7B6ñFW3¢'&ì≈∑7G&ñÊr¬ÁV÷&W"¬ÁV÷&W%”‚“µ≤vÁÇr¬”¬“¬≤wÇr¬¬“¬≤vÁ¢r¬¬”“¬≤w¢r¬¬’–¢f˜"Ü6ˆÁ7B∑6ñFR¬7Ç¬7•“ˆb6ñFW2í∞¢ñbá6ñFR””“Üˆ÷RÊFˆ˜"í6ˆÁFñÁVP¢6ˆÁ7BÇ“Üˆ÷RÁÇ≤7Ç¢ÜÜˆ÷RÁrÚ"≤„í¬¢“Üˆ÷RÁ¢≤7¢¢ÜÜˆ÷RÊBÚ"≤„ê¢7G&VWE7˜G2ÁW6Çá≤ñC¢G∂Üˆ÷RÊñG“◊6ñFR“G∑6ñFW÷¬Ç¬¢¬#¢„Ç¬FóF∆S¢Üˆ÷RÁ7˜EFóF∆R¬&ˆGì¢G∂Üˆ÷RÊ&ˆGó“FÜRg&ˆÁBFˆ˜"ó2&˜VÊBFÜRG∂Üˆ÷RÊFˆ˜"””“vÁÇrÚwvW7Br¢Üˆ÷RÊFˆ˜"””“wÇrÚvV7Br¢Üˆ÷RÊFˆ˜"””“vÁ¢rÚvÊ˜'FÇr¢w6˜WFÇw“6ñFRÊ¬VÁFW#¢Üˆ÷RÊñB””“wñ˜W'2rÚtvÚñÁ6ñFRr¢u&ñÊrFÜR&V∆¬r¬W6S¢Çí”‚≤6ˆÁ7BFˆ˜"“v˜&∆BÊÜ˜G7˜G2ÊfñÊBÇÜÇí”‚ÇÊñB””“Üˆ÷RÊñBì≤ñbÜFˆ˜"íVÁFW%&ˆˆ“ÜFˆ˜"í““ê¢–¢–¢ÚÚ6Ü&RÁí˜7FW"ñ‚FÜR6óGì¢v∆≤WFÚóBÊBF6Ü&R˜7FW"‚FÜRñ7GW&RvˆW2vóFÇFÜR˜7Bá6Ü&RÁG2í‡¢6ˆÁ7B6Ü&Tf«ñW"“ÜñC¢7G&ñÊrí”‚∞¢fˆñB&ˆ÷ó6RÊ∆¬Ö∂ñ◊˜'BÇr‚˜˜7FW'2ÁG2rí¬ñ◊˜'BÇr‚˜6Ü&T'BÁG2rí¬ñ◊˜'BÇr‚˜6Ü&Uñ7GW&RÁG2rï“íÁFÜV‚Ü7ñÊ2Öµ¬¬5“í”‚∞¢6ˆÁ7Bb“Êf«ñW$'îñBÜñBì≤ñbÇbí&WGW&‡¢6ˆÁ7B6Áf2“vóBÊf«ñW%6Ü&T'BÜbê¢6ˆÁ7B6“Êf«ñW$6Fñˆ‚Übê¢vóB2Á6Ü&Uñ7GW&Rá≤6Áf2¬Ê÷S¢w&ñÊB÷Fó7G&ñ7B“G∂bÊñG÷¬ÜVFñÊs¢u6Ü&RFÜó2˜7FW"r¬FWáC¢6Á6Ü˜'B¬6Fñˆ„¢6ÊgV∆¬¬W&√¢Gµ2Â4ïDW“˜ÚG∂bÊñG÷¬Fˆ7C¢Ü“í”‚VíÁFˆ7BÜ“í“ê¢“íÊ6F6ÇÇÇí”‚VíÁFˆ7BÇu6Ü&ñÊró2Ê˜Bfñ∆&∆RßW7BÊ˜r‚ríê¢–¢f«ñW%7˜G2Êf˜$V6ÇÇÜb¬íí”‚7G&VWE7˜G2ÁW6Çá≤ñC¢6Ü&R÷f«ñW"“G∂ó÷¬É¢bÁÇ¬£¢bÁ¢¬#¢„#R¬FóF∆S¢t÷4w&ñÊB˜7FW"r¬&ˆGì¢t÷4w&ñÊBó2Üó&ñÊr‚6Ü&RFÜó2˜7FW#¢FÜRñ7GW&RvˆW2vóFÇñ˜W"˜7B‚r¬VÁFW#¢u6Ü&R˜7FW"r¬W6S¢Çí”‚6Ü&Tf«ñW"ÜbÊf«ñW"í“íê¢7G&VWE7˜G2ÁW6Çá≤ñC¢vw&GVFñˆ‚r¬É¢B„b¬£¢”C„"¬#¢„B¬FóF∆S¢tw&GVFñˆ‚	¯È2r¬&ˆGì¢u72WfW'í6˜W'6Rñ‚FÜR6óÇ6◊W2v˜&∆G2FÚw&GVFS¢6ÊBv˜v‚¬ñ˜W"Ê÷R6∆∆VB¬FÜRFó∆ˆ÷g&ˆ“¶á&‚r¬VÁFW#¢tw&GVFñˆ‚r¬W6S¢Çí”‚VíÊ˜V‚ÇvFó∆ˆ÷rí“ê¢vñÊF˜rÊFDWfVÁD∆ó7FVÊW"ÇvvC¶w&GVFVBr¬Çí”‚≤Ê˜FñgíÇtw&GVFR	¯È2r¬tFó∆ˆ÷ñ‚vV#2f˜VÊFFñˆÁ2‚F˜vÊ∆ˆBóB˜"6Ü&RóBg&ˆ“w&GVFñˆ‚‚r¬vw&GVFVBr¬wÊV√¶Fó∆ˆ÷rì≤vñÊF˜rÁ6WEFñ÷V˜WBÇÇí”‚VíÊ˜V‚ÇvFó∆ˆ÷rí¬C#í“ê¢ÚÚVÊóBB¬FÜR∆&V∆∆VBvVÁB¬Ü2¶ˆ#¢v∆≤WÜóB7F˜2ÊBGW&Á2FÚñ˜RíÊB6≤óB&˜WBvVÁG2‡¢6ˆÁ7BVÊóE7˜C¢Ü˜G7˜B“≤ñC¢wVÊóCBr¬É¢„¬£¢r„b¬#¢„í¬FóF∆S¢uVÊóBB+r∆&V∆∆VBvVÁBr¬&ˆGì¢uFÜR6óGï«S#ó2∆&V∆∆VBvVÁB‚6≤óBvÜBvVÁG2&RÊBvÜñ6Ç&Rñ‚FÜR6óGíÊ˜r‚r¬VÁFW#¢t6≤VÊóBBr¬W6S¢Çí”‚VíÊ˜V‚Çw&ˆ&˜Brí–¢ñbÇıı5ETDîııDïDƒUıÚí∞¢7G&VWE7˜G2ÁW6ÇáVÊóE7˜Bê¢vñÊF˜rÁ6WDñÁFW'f¬ÇÇí”‚≤6ˆÁ7BB“7&˜vBÁ&ˆ&˜DBÇì≤VÊóE7˜BÁÇ“BÁÉ≤VÊóE7˜BÁ¢“BÁ¢“¬#Sê¢–¢7G&VWE7˜G2ÁW6Çá≤ñC¢v∂ñ˜6≤r¬É¢¬£¢2„R¬#¢„R¬FóF∆S¢tw&ñÊB&ñÊr∂ñ˜6≤r¬&ˆGì¢uvV∆6ˆ÷RFÚw&ñÊB‚FV˜"6ˆffVSÚr¬VÁFW#¢t˜&FW"r¬W6S¢Çí”‚∞¢6ˆÁ7B∆ñÊR“4U%dU%Ùƒî‰U5¥÷FÇÊf∆ˆ˜"Ñ÷FÇÁ&ÊFˆ“Çí¢4U%dU%Ùƒî‰U2Ê∆VÊwFÇï“¢7V¥Á2Ü∆ñÊR¬≤Á3¢w6W'fW"r¬vVÊFW#¢v“r¬6VVC¢r“ì≤6î∆ñÊRÇw6W'fW"r¬∆ñÊRê¢VíÊ˜V‚Çv∂ñ˜6≤rê¢““ê¢ÚÚFÜRG&ñÊ≤ñ˜R˜&FW&VBó26WBˆ‚FÜR6˜VÁFW"ñ‚g&ˆÁBˆbñ˜RÜ˜"ñ˜W"7Fˆˆ¬íf˜"÷ñÁWFR‡¢6ˆÁ7B7W÷B“ÊWrDÖ$TR‰÷W6Ö7FÊF&D÷FW&ñ¬á≤6ˆ∆˜#¢Üc6VfSb¬&˜VvÜÊW73¢„b“ê¢6ˆÁ7B6∆VWfT÷B“ÊWrDÖ$TR‰÷W6Ö7FÊF&D÷FW&ñ¬á≤6ˆ∆˜#¢ÉcVF2¬&˜VvÜÊW73¢„Ç“ê¢6ˆÁ7BFV÷B“ÊWrDÖ$TR‰÷W6Ö7FÊF&D÷FW&ñ¬á≤6ˆ∆˜#¢ÜCÜVfSb¬&˜VvÜÊW73¢„R¬G&Á7&VÁC¢G'VR¬˜6óGì¢„r“ê¢∆WB6W'fVD7W¢DÖ$TR‰w&˜W¬ÁV∆¬“ÁV∆¿¢∆WB7WFñ÷W"“ ¢6ˆÁ7B6W'fT7W“Ü∆&V√¢7G&ñÊrí”‚∞¢ñbá6W'fVD7Wí≤66VÊRÁ&V÷˜fRá6W'fVD7Wì≤6W'fVD7W“ÁV∆¬–¢6ˆÁ7Br“ÊWrDÖ$TR‰w&˜WÇê¢ñbÇ˜FVˆíÁFW7BÜ∆&V¬íí∞¢rÊFBÜÊWrDÖ$TR‰÷W6ÇÜÊWrDÖ$TR‰7ñ∆ñÊFW$vVˆ÷WG'íÉ„3R¬„2¬„í¬"í¬FV÷Bíê¢6ˆÁ7B∆Vb“ÊWrDÖ$TR‰÷W6ÇÜÊWrDÖ$TRÂ7ÜW&TvVˆ÷WG'íÉ„"¬b¬Bí¬6∆VWfT÷Bì≤∆VbÁ˜6óFñˆ‚Áí“„S≤rÊFBÜ∆Vbê¢“V«6R∞¢rÊFBÜÊWrDÖ$TR‰÷W6ÇÜÊWrDÖ$TR‰7ñ∆ñÊFW$vVˆ÷WG'íÉ„C"¬„3"¬„"¬"í¬7W÷Bíê¢6ˆÁ7B6∆VWfR“ÊWrDÖ$TR‰÷W6ÇÜÊWrDÖ$TR‰7ñ∆ñÊFW$vVˆ÷WG'íÉ„C¬„3b¬„B¬"í¬6∆VWfT÷Bì≤6∆VWfRÁ˜6óFñˆ‚Áí“”„S≤rÊFBá6∆VWfRê¢6ˆÁ7B∆ñB“ÊWrDÖ$TR‰÷W6ÇÜÊWrDÖ$TR‰7ñ∆ñÊFW$vVˆ÷WG'íÉ„CB¬„CB¬„"¬"í¬6∆VWfT÷Bì≤∆ñBÁ˜6óFñˆ‚Áí“„cS≤rÊFBÜ∆ñBê¢–¢rÊ6Üñ∆G&VÂ≥“Á˜6óFñˆ‚Áí“ ¢rÁ˜6óFñˆ‚Á6WBÖDÖ$TR‰÷FÖWFñ«2Ê6∆◊á˜2ÁÇ¬”„2¬„2í¬„3≤„b¬„"ê¢rÁG&fW'6RÇÜÚí”‚≤ÚÊ67E6ÜF˜r“G'VS≤ÚÁW6W$FFÊvÜ˜7B“G'VR“ê¢66VÊRÊFBÜrê¢6W'fVD7W“p¢7WFñ÷W"“c ¢–¢∆WB7G&VWDFˆ˜"“≤É¢¬£¢–¢ÚÚFÜRfó'7Bfó6óBFÚ&ˆˆ“'Vñ∆G2óBáv∆«2¬gW&ÊóGW&R¬V˜∆RíÊBóG26ÜFW'3¢ˆ‚ÜˆÊRFÜBó2g&VW¶Rˆ`¢ÚÚ6V6ˆÊB˜"÷˜&R‚6ÚFÜR67&VV‚fFW2FÚ&∆6≤fó'7B¬FÜR&ˆˆ“ó2'Vñ«BÊBóG26ÜFW'2&W&VB&VÜñÊBóB¿¢ÚÚÊBFÜV‚óBfFW2ñ‚‚∆FW"fó6óG2&RñÁ7FÁB‡¢∆WB&ˆˆ‘'W7í“f«6P¢∆WBWFı6óDÜˆ∆C¢≤É¢ÁV÷&W#≤£¢ÁV÷&W"“¬ÁV∆¬“ÁV∆¬¬WFı6óE7Fñ∆¬“ ¢Ú¢¢&W&RFÜR6ÜFW'2f˜"ˆÊR∆6RÊBFÜR∆ñW"Ü∆óBÊBfˆvvVB2FÜR66VÊRó2Ê˜rí¬Ê˜BFÜRvÜˆ∆R6óGí‚¢¢6ˆÁ7B&W&U6ÜFW'2“7ñÊ2á∆6S¢DÖ$TR‰ˆ&¶V7C4B¬ÁV∆¬ì¢&ˆ÷ó6S«fˆñC‚”‚∞¢G'í∞¢6ˆÁ7B¶ˆ'2“∑&VÊFW&W"Ê6ˆ◊ñ∆T7ñÊ2ÜfF"Êˆ&¶V7B¬6÷W&¬66VÊRï–¢ñbá∆6Rí¶ˆ'2ÁW6Çá&VÊFW&W"Ê6ˆ◊ñ∆T7ñÊ2á∆6R¬6÷W&¬66VÊRíê¢vóB&ˆ÷ó6RÊ∆¬Ü¶ˆ'2ê¢“6F6Ç≤Ú¢G&v‚ˆ‚fó'7B6ñváBñÁ7FVB¢Ú–¢–¢6ˆÁ7BVÁFW%&ˆˆ““ÜFˆ˜%7˜C¢Ü˜G7˜B¬VñWDÜˆ÷SÛ¢VñWDÜˆ÷T˜vÊW"í”‚∞¢6ˆÁ7B&ˆˆ““ñÁFW&ñ˜'2Á&ˆˆ‘f˜"ÜFˆ˜%7˜BÊñBê¢ñbÇ&ˆˆ“«¬áVñWDÜˆ÷Rbbá&ˆˆ“”“vÜ˜W6Rr«¬f∆ñDÜˆ÷T˜vÊW"áVñWDÜˆ÷Rí«¬Fˆ7V÷VÁBÊÜñFFV‚ííí&WGW&‚f«6P¢ñbá&ˆˆ‘'W7íí&WGW&‚G'VP¢6ˆÁ7B&VÜñÊEÊV¬“VñWDÜˆ÷Rbb6óGîñÁWD&∆ˆ6∂VBÇê¢ñbÇ&VÜñÊEÊV¬í7F˜Á57VV6ÇÇê¢ñbÜñÁFW&ñ˜'2Êó4'Vñ«Bá&ˆˆ“íí&WGW&‚7FWñÁFÚÜFˆ˜%7˜B¬&ˆˆ“¬VñWDÜˆ÷Rê¢&ˆˆ‘'W7í“G'VP¢ÚÚÊ˜&÷¬v∆≤÷ñ‚&WFñÁ2óG2fFS≤&6∂w&˜VÊBÜˆ÷R'&óf¬ÊWfW"WG2fVñ¬˜fW"∆W76ˆ‚‡¢6ˆÁ7BfVñ¬“&VÜñÊEÊV¬ÚÁV∆¬¢Fˆ7V÷VÁBÊ7&VFTV∆V÷VÁBÇvFóbrê¢ñbáfVñ¬í≤fVñ¬Ê6∆74Ê÷R“w&ˆˆ“÷fFRs≤Fˆ7V÷VÁBÊ&ˆGíÊVÊBáfVñ¬ì≤&WVW7DÊñ÷Fñˆ‰g&÷RÇÇí”‚fVñ¬Ê6∆74∆ó7BÊFBÇvˆ‚ríí–¢6ˆÁ7BFˆÊR“Çí”‚≤ñbáfVñ¬í≤fVñ¬Ê6∆74∆ó7BÁ&V÷˜fRÇvˆ‚rì≤vñÊF˜rÁ6WEFñ÷V˜WBÇÇí”‚fVñ¬Á&V÷˜fRÇí¬3#í“&ˆˆ‘'W7í“f«6R–¢6ˆÁ7BVÁFW"“Çí”‚∞¢ñbáVñWDÜˆ÷RbbÇf∆ñDÜˆ÷T˜vÊW"áVñWDÜˆ÷Rí«¬ñÁFW&ñ˜'2ÊñÁ6ñFR«¬Üˆ÷W3ÚÊñÁ6ñFR«¬&ñFSÚÊG&ófñÊr«¬÷WG&ÛÚÁ&ñFñÊp¢«¬÷FÇÊáó˜Bá˜2ÁÇ“Fˆ˜%7˜BÁÇ¬˜2Á¢“Fˆ˜%7˜BÁ¢í‚"„bíí≤FˆÊRÇì≤&WGW&‚–¢ñbáVñWDÜˆ÷RbbFˆ7V÷VÁBÊÜñFFV‚í≤Fˆ7V÷VÁBÊFDWfVÁD∆ó7FVÊW"Çwfó6ñ&ñ∆óGñ6ÜÊvRr¬VÁFW"¬≤ˆÊ6S¢G'VR“ì≤&WGW&‚–¢6ˆÁ7BC“W&f˜&÷Ê6RÊÊ˜rÇê¢G'í≤7FWñÁFÚÜFˆ˜%7˜B¬&ˆˆ“¬VñWDÜˆ÷Rí“6F6ÇÜRí≤6ˆÁ6ˆ∆RÁv&‚Çu∂w&ñÊE“&ˆˆ“r¬Rì≤FˆÊRÇì≤&WGW&‚–¢6ˆÁ7BC“W&f˜&÷Ê6RÊÊ˜rÇê¢ÚÚˆÊ«íFÜR&ˆˆ“ÊBFÜR∆ñW"ÊVVB6ÜFW'2÷FRf˜"ñÊFˆ˜'2ÜÊÚ7G&VWBfˆrñ‚ÜW&Rí‚6ˆ◊ñ∆ñÊrFÜRvÜˆ∆P¢ÚÚ66VÊR&R÷÷FRWfW'í6óGí÷FW&ñ¬w2ñÊFˆ˜"fW'6ñˆ‚FˆÛ¢Fá&VR6V6ˆÊG2ÊB÷˜&Rˆb&∆6≤ˆ‚ÜˆÊR‡¢fˆñB&ˆ÷ó6RÁ&6RÖ∑&W&U6ÜFW'2ÜñÁFW&ñ˜'2Êw&˜Wá&ˆˆ“íí¬ÊWr&ˆ÷ó6RÇá"í”‚vñÊF˜rÁ6WEFñ÷V˜WBá"¬#íï“íÁFÜV‚ÇÇí”‚∞¢ñbÜñ◊˜'BÊ÷WFÊVÁb‰DUbíÇávñÊF˜r2VÊ∂Ê˜v‚2≤ı˜&ˆˆ’Fñ÷W3Û¢VÊ∂Ê˜vÂµ““íÂı˜&ˆˆ’Fñ÷W2ÛÛ“µ“íÁW6Çá≤&ˆˆ“¬'Vñ∆C¢÷FÇÁ&˜VÊBáC“Cí¬6ˆ◊ñ∆S¢÷FÇÁ&˜VÊBáW&f˜&÷Ê6RÊÊ˜rÇí“Cí“ê¢FˆÊRÇê¢“ê¢–¢vñÊF˜rÁ6WEFñ÷V˜WBÜVÁFW"¬fVñ¬Ú#C¢ê¢&WGW&‚G'VP¢–¢ÚÚvÜñ6Ç&ˆˆ“˜"&VFÜR∆ñW"ó2ñ‚¬ˆ‚FÜó2FWfñ6RˆÊ«íáFÜR6fR∂VW2FÜR6óGí7˜BÊBFÜRÜˆ÷Rì¢FÜRÊWá@¢ÚÚfó6óB˜VÁ2FÜW&Rvñ‚‚6∆V&VBˆ‚FÜRví˜WB‡¢6ˆÁ7BÊ˜FTñÁ6ñFR“ác¢≤≥¢w&ˆˆ“r¬vÜˆ÷Rs≤ñC¢7G&ñÊr“¬ÁV∆¬í”‚≤G'í≤ñbábí∆ˆ6≈7F˜&vRÁ6WDóFV“ÇvvBÊ∆7Dñ‚r¬•4Ù‚Á7G&ñÊvñgíá≤‚‚Áb¬C¢FFRÊÊ˜rÇí“íì≤V«6R∆ˆ6≈7F˜&vRÁ&V÷˜fTóFV“ÇvvBÊ∆7Dñ‚rí“6F6Ç≤Ú¢&ófFR÷ˆFR¢Ú“–¢6ˆÁ7B7FWñÁFÚ“ÜFˆ˜%7˜C¢Ü˜G7˜B¬&ˆˆ”¢Êˆ‰ÁV∆∆&∆S≈&WGW&ÂGóS«GóVˆbñÁFW&ñ˜'2Á&ˆˆ‘f˜#„‚¬VñWDÜˆ÷SÛ¢VñWDÜˆ÷T˜vÊW"í”‚∞¢ÚÚvWBWfó'7C¢6VBñ‚ˆÊR∆6R◊W7BÊWfW"6''í˜fW"Ü∆ñW"∆VgB6óGFñÊrˆ‚FÜRf∆ˆ˜"'íFˆ˜"í‡¢ñbá6VFñÊrÁ6óGFñÊrí6VFñÊrÁ7FÊBÇê¢ñbÇVñWDÜˆ÷RíÊ˜FU∆6Rá&ˆˆ“ê¢Ê˜FTñÁ6ñFRá≤≥¢w&ˆˆ“r¬ñC¢Fˆ˜%7˜BÊñB“ê¢7G&VWDFˆ˜"“≤É¢Fˆ˜%7˜BÁÇ¬£¢Fˆ˜%7˜BÁ¢–¢6ˆÁ7BB“ñÁFW&ñ˜'2ÊVÁFW"á&ˆˆ“ê¢6ˆ◊Êñˆ‚Á&ˆˆ“á&ˆˆ“ê¢∆WfV≈í“ ¢˜2ÁÇ“BÁÄ¢˜2Á¢“BÁ†¢fV¬ÁÇ“ ¢fV¬Á¢“ ¢F&vWB“ÁV∆¿¢6’ñr“BÁñr≤÷FÇÂê¢6‘Fó7B“6‘Fó7Dvˆ¬“B„ ¢6’óF6Ç“„#p¢6÷ˆ˜FÑ6“Á6WBá˜2ÁÇ≤÷FÇÁ6ñ‚Ü6’ñrí¢2¬"„b¬˜2Á¢≤÷FÇÊ6˜2Ü6’ñrí¢2ê¢&VÊ6Ü˜%fñWrÇê¢WÜóD6ˆˆ∆F˜v‚“¢ñbáVñWDÜˆ÷Rí∞¢6÷W&Á˜6óFñˆ‚Ê6˜íá6÷ˆ˜FÑ6“ê¢6÷W&Ê∆ˆˆ¥Bá˜2ÁÇ¬„#R¬˜2Á¢ê¢7F'DÜˆ÷U&W7BáVñWDÜˆ÷Rê¢&VG&u6ˆˆ‚Çê¢–¢&WGW&‚G'VP¢–¢ÚÚv∆≤FÚ&V¬7F'FW"÷Ü˜W6R6Üó"¬FÜV‚W6RóG2Ê˜&÷¬6óB˜6R‚ÊÚÊVVG27FñˆÁ2¿¢ÚÚ&ˆw&W726∆∆&6∑2¬WFˆ÷Fñ2W&6Ü6W2¬∆W76ˆÁ2¬˜"ˆff∆ñÊRV&ÊñÊw2'V‚GW&ñÊrFÜó2&˜WFñÊR‡¢6ˆÁ7B7F'DÜˆ÷U&W7B“Ü˜vÊW#¢VñWDÜˆ÷T˜vÊW"í”‚∞¢ñbÇf∆ñDÜˆ÷T˜vÊW"Ü˜vÊW"í«¬ñÁFW&ñ˜'2ÊñÁ6ñFR”“vÜ˜W6Rr«¬fó6óFñÊrí&WGW&‡¢6ˆÁ7B6VB“ñÁFW&ñ˜'2ÁW6W2ÇíÊfñÊBÇáRí”‚RÊñB””“vÜ˜W6R◊6VB÷&”rbbRÊVÁFW"””“u6óBrê¢ñbÇ6VBí&WGW&‡¢6ˆÁ7B6ˆ∆ñG2“ñÁFW&ñ˜'2Êˆ'7F6∆W2Çê¢6ˆÁ7B∆VÊwFÇ“÷FÇÊáó˜Bá6VBÁÇ“˜2ÁÇ¬6VBÁ¢“˜2Á¢ê¢ñbÜ∆VÊwFÇ¬„í«¬∆VÊwFÇ‚í&WGW&‡¢ÚÚ7F˜&W6ñFRFÜR6Üó"¬Ê˜BñÁ6ñFRFÜR6ˆ∆∆ñFW"‚ñbFÜR7G&ñváB&ˆ6Çó2&∆ˆ6∂VB¬7Fí'íFÜRFˆ˜"‡¢6ˆÁ7Bg&7Fñˆ‚“Ü∆VÊwFÇ“„ìRíÚ∆VÊwFÄ¢6ˆÁ7BGÇ“á6VBÁÇ“˜2ÁÇí¢g&7Fñˆ‚¬G¢“á6VBÁ¢“˜2Á¢í¢g&7Fñˆ‡¢6ˆÁ7B7FW2“÷FÇÊ÷ÇÉ¬÷FÇÊ6Vñ¬Ñ÷FÇÊáó˜BÜGÇ¬G¢íÚ„Çíê¢f˜"Ü∆WBí“≤í√“7FW3≤í≤≤í∞¢6ˆÁ7BÇ“˜2ÁÇ≤GÇ¢íÚ7FW2¬¢“˜2Á¢≤G¢¢íÚ7FW0¢6ˆÁ7B&ˆ&R“≤Ç¬¢–¢&W6ˆ«fT6ˆ∆∆ó6ñˆ‚á&ˆ&R¬≤É¢¬£¢“¬6ˆ∆ñG2¬ƒîU%ı"≤„B¬G'VRê¢ñbÑ÷FÇÊáó˜BáÇ“&ˆ&RÁÇ¬¢“&ˆ&RÁ¢í‚„B«¬ñÁFW&ñ˜'2ÁvFW%íáÇ¬¢í”“ÁV∆¬í&WGW&‡¢–¢6ˆÁ7B&ˆ6Ç“≤É¢˜2ÁÇ≤GÇ¬£¢˜2Á¢≤G¢–¢v∆µG&ó“≤ˆñÁG3¢∂&ˆ6Ö“¬VñWDÜˆ÷S¢˜vÊW"¬&W&˜WFS¢Çí”‚f«6R¿¢'&ófS¢Çí”‚≤ñbÜñÁFW&ñ˜'2ÊñÁ6ñFR””“vÜ˜W6Rrbbfó6óFñÊrbbf∆ñDÜˆ÷T˜vÊW"Ü˜vÊW"íbb7&˜vBÊˆ67WñVBá6VBÁÇ¬6VBÁ¢íí6VBÁW6SÚ‚Çí“–¢&WG&ñW2“ ¢GfÊ6Uv∆≤Çê¢–¢6ˆÁ7Bv∆¥Fó&V7Fñˆ‚“ÜGC¢ÁV÷&W"ì¢vóˆñÁB”‚∞¢ñbÇF&vWBí&WGW&‚≤É¢¬£¢–¢6ˆÁ7BGÇ“F&vWBÁÇ“˜2ÁÇ¬G¢“F&vWBÁ¢“˜2Á¢¬Fó7B“÷FÇÊáó˜BÜGÇ¬G¢ê¢ñbÜFó7B¬„3Rí∞¢GfÊ6Uv∆≤Çê¢ñbÇF&vWBbbv∆µG&óí∞¢6ˆÁ7BfñÊó6Ç“v∆µG&óÊ'&ófP¢v∆µG&ó“ÁV∆¿¢fñÊó6ÉÚ‚Çê¢–¢“V«6Rñbá7GV6≤‚„rí∞¢ñbÇv∆µG&ó«¬&WG&ñW2≤≤„“2«¬v∆µG&óÁ&W&˜WFRÇíí∞¢ñbáv∆µG&óbbv∆µG&óÁVñWDÜˆ÷RíVíÁFˆ7BÇuFÜRFÇó2&∆ˆ6∂VB‚÷˜fRFÜR7Fñ6≤˜"6Üˆ˜6RFñffW&VÁB&˜WFR‚rê¢v∆µG&ó“ÁV∆√≤F&vWB“ÁV∆¿¢–¢“V«6R∞¢ñbÜFó7B‚&WdFó7B“„Bí7GV6≤≥“G@¢V«6R7GV6≤“ ¢&WdFó7B“Fó7@¢&WGW&‚≤É¢GÇÚFó7B¬£¢G¢ÚFó7B–¢–¢&WGW&‚≤É¢¬£¢–¢–¢ÚÚÊV«2Ê˜&÷∆«íg&VW¶RFÜR6óGí‚ÜW&RˆÊ«íFÜR6Ü˜6V‚Üˆ÷R&˜WFRF∂W2fˆ˜G7FW3≤FÚÊ˜@¢ÚÚ6∆¬FÜRgV∆¬v˜&∆BWFFR¬vÜñ6Ç6‚Fñ6≤ÊVVG2¬VW7G2¬&W6VÊ6R˜"6ˆÁG&ˆ«2‡¢6ˆÁ7B&6∂w&˜VÊDÜˆ÷U7FW“ÜGC¢ÁV÷&W"í”‚∞¢6ˆÁ7B˜vÊW"“v∆µG&óÚÁVñWDÜˆ÷P¢ñbÇ˜vÊW"«¬F&vWBí&WGW&‚f«6P¢ñbÇf∆ñDÜˆ÷T˜vÊW"Ü˜vÊW"íí≤6Ê6V≈v∆≤Çì≤&WGW&‚f«6R–¢ñbÜFˆ7V÷VÁBÊÜñFFV‚«¬&ˆˆ‘'W7í«¬'W7îf˜"‚«¬&ñFSÚÊG&ófñÊr«¬÷WG&ÛÚÁ&ñFñÊr«¬Üˆ÷W3ÚÊñÁ6ñFR«¬6V∆fñR«¬G&ˆÊT6–¢«¬ÜñÁFW&ñ˜'2ÊñÁ6ñFRbbñÁFW&ñ˜'2ÊñÁ6ñFR”“vÜ˜W6Rrí«¬Fˆ7V÷VÁBÁVW'ï6V∆V7F˜"Çr6vB÷÷ˆF¬¬6∆ˆvñ‚÷F∆r¬66W'B÷F∆r¬ÊvFW6≤¬Fñ∆ˆu∂˜VÂ”¶Ê˜BÇÊvB÷∆"íríí&WGW&‚f«6P¢6ˆÁ7BÉ“˜2ÁÇ¬£“˜2Á†¢6ˆÁ7B≤Ç¬¢““v∆¥Fó&V7Fñˆ‚ÜGBê¢6ˆÁ7B÷˜fñÊr“÷FÇÊáó˜BáÇ¬¢í‚„¢ñbÜ÷˜fñÊrí∞¢fV¬ÁÇ“Ç¢Dıtƒ≥≤fV¬Á¢“¢¢Dıtƒ∞¢6ˆÁ7B6ˆ∆ñG2“ñÁFW&ñ˜'2ÊñÁ6ñFRÚñÁFW&ñ˜'2Êˆ'7F6∆W2Çí¢≤‚‚Áv˜&∆BÊˆ'7F6∆W2¬‚‚Ê7&˜vDˆ'7F6∆W5–¢7FVW$&˜VÊBá˜2¬fV¬¬6ˆ∆ñG2ê¢˜2ÁÇ≥“fV¬ÁÇ¢GC≤˜2Á¢≥“fV¬Á¢¢G@¢&W6ˆ«fT6ˆ∆∆ó6ñˆ‚á˜2¬fV¬¬6ˆ∆ñG2¬ƒîU%ı"¬ñÁFW&ñ˜'2ÊñÁ6ñFRê¢6ˆÁ7B&ˆˆ““ñÁFW&ñ˜'2Ê&˜VÊG2Çê¢ñbá&ˆˆ“í∞¢˜2ÁÇ“DÖ$TR‰÷FÖWFñ«2Ê6∆◊á˜2ÁÇ¬&ˆˆ“ÁÇ“&ˆˆ“Êár¬&ˆˆ“ÁÇ≤&ˆˆ“Êárê¢˜2Á¢“DÖ$TR‰÷FÖWFñ«2Ê6∆◊á˜2Á¢¬&ˆˆ“Á¢“&ˆˆ“ÊÜB¬&ˆˆ“Á¢≤&ˆˆ“ÊÜBê¢–¢6÷W&Á˜6óFñˆ‚ÁÇ≥“˜2ÁÇ“É≤6÷W&Á˜6óFñˆ‚Á¢≥“˜2Á¢“£ ¢6÷ˆ˜FÑ6“ÁÇ≥“˜2ÁÇ“É≤6÷ˆ˜FÑ6“Á¢≥“˜2Á¢“£ ¢∆ˆˆµ6÷ˆ˜FÇÁÇ≥“˜2ÁÇ“É≤∆ˆˆµ6÷ˆ˜FÇÁ¢≥“˜2Á¢“£ ¢“V«6RfV¬ÁÇ“fV¬Á¢“ ¢fF"Êˆ&¶V7BÁ˜6óFñˆ‚Á6WBá˜2ÁÇ¬ñÁFW&ñ˜'2ÊñÁ6ñFRÚñÁFW&ñ˜'2Êf∆ˆ˜%íá˜2ÁÇ¬˜2Á¢í¢7G&VWDÜVñváBá˜2ÁÇ¬˜2Á¢í¬˜2Á¢ê¢6ˆÁ7BFó7FÊ6R“÷˜fñÊrÚ÷FÇÊáó˜Bá˜2ÁÇ“É¬˜2Á¢“£í¢ ¢ñbÜFó7FÊ6R‚„"í∞¢f6Uñr“÷FÇÊF„"á˜2ÁÇ“É¬˜2Á¢“£ê¢fF"Êf6RÑ÷FÇÁ6ñ‚Üf6Uñrí¬÷FÇÊ6˜2Üf6Uñrí¬GB¬G'VRê¢–¢fF"Êˆ&¶V7BÁW6W$FFÁv∆¥ˆÊ«í“÷˜fñÊp¢fF"Á7FWÜGB¬Fó7FÊ6R‚„"¬Fó7FÊ6RÚ÷FÇÊ÷ÇÜGB¬„íê¢6VFñÊrÊ«íÜfF"Êˆ&¶V7B¬GBê¢&WGW&‚G'VP¢–¢6ˆÁ7B∆VfU&ˆˆ““Çí”‚∞¢7F˜Á57VV6ÇÇê¢ñbá6VFñÊrÁ6óGFñÊrí6VFñÊrÁ7FÊBÇê¢Ê˜FTñÁ6ñFRÜÁV∆¬ê¢6ˆÁ7B˜WB“ñÁFW&ñ˜'2ÊWÜóBá7G&VWDFˆ˜"ÁÇ¬7G&VWDFˆ˜"Á¢ê¢6ˆ◊Êñˆ‚Á&ˆˆ“Çw7G&VWBrê¢∆WfV≈í“ ¢˜2ÁÇ“˜WBÁÄ¢˜2Á¢“˜WBÁ†¢fV¬ÁÇ“ ¢fV¬Á¢“ ¢F&vWB“ÁV∆¿¢6’ñr“÷FÇÊF„"Ü˜WBÁÇ“7G&VWDFˆ˜"ÁÇ¬˜WBÁ¢“7G&VWDFˆ˜"Á¢ê¢6÷ˆ˜FÑ6“Á6WBá˜2ÁÇ≤÷FÇÁ6ñ‚Ü6’ñrí¢B¬2¬˜2Á¢≤÷FÇÊ6˜2Ü6’ñrí¢Bê¢&VÊ6Ü˜%fñWrÇê¢WÜóD6ˆˆ∆F˜v‚“„ ¢–¢∆WB7GV6≤“ ¢∆WB&WdFó7B“ñÊfñÊóGê¢∆WBG&fV∆VB“ ¢∆WB7FófU7˜C¢7G&ñÊr¬ÁV∆¬“ÁV∆¿¢ÚÚ“““G&ófñÊrÊB&ˆFñÊrá&ñFRÁG2¬∆ˆFVBˆ‚FÜRfó'7B&ñFRí‚FÜR7Fñ6≤G&ófW3≤FÜR7Fñˆ‚'WGFˆ‚vWG2˜WB‡¢∆WB&ñFT÷ˆC¢GóVˆbñ◊˜'BÇr‚˜&ñFRÁG2rí¬ÁV∆¬“ÁV∆¿¢∆WB&ñFS¢&ñFR¬ÁV∆¬“ÁV∆¿¢∆WB&ñFT'W7í“f«6P¢∆WB&ñFT6““≤Fó7C¢¬óF6É¢–¢6ˆÁ7B&ñFT&∆ˆ6∂W'3¢ˆ'7F6∆Uµ““µ–¢6ˆÁ7B∆ˆE&ñFR“Çí”‚á&ñFT÷ˆBÚ&ˆ÷ó6RÁ&W6ˆ«fRá&ñFT÷ˆBí¢ñ◊˜'BÇr‚˜&ñFRÁG2ríÁFÜV‚ÇÜ“í”‚á&ñFT÷ˆB““ííê¢6ˆÁ7BÑÙ‘UÙ4"“≤É¢C„B¬£¢3„b¬ÜVFñÊs¢÷FÇÂí–¢6ˆÁ7BDTƒU%ı$ÙB“≤É¢”#b¬£¢„b¬ÜVFñÊs¢÷FÇÂíÚ"–¢6ˆÁ7BÑ$$ıU"“≤É¢3b¬£¢”CB„b–¢6ˆÁ7B$4UtïÙDÙı"“≤É¢”"¬£¢S2„B–¢6ˆÁ7BE$ïd$ƒR“≤v6óGñÜF6Çr¬vf÷ñ«ó6VF‚r¬w6∆ˆˆ‚r¬wF˜W&W"r¬vWf6˜WRr¬w7˜'G6∆ˆˆ‚r¬vWÜV7WFófRr¬w7WW&6"r¬váóW&6"u–¢6ˆÁ7BG&ófR“7&VFTG&ófUVíÇÜ“í”‚VíÁFˆ7BÜ“í¬áB¬6"í”‚∞¢ñbÇ6"í≤VíÁFˆ7BÜñ˜R&RBG∑G“‚FvWB˜WBvÜV‚ñ˜R&R&VGíÊì≤&WGW&‚–¢ÚÚ6"G&˜2ñ˜RBFÜRFˆ˜"ÊBv∆∑2ñ˜Rñ‚¬2Vñ6≤G&fV¬FˆW2‡¢6ˆÁ7B7˜B“6%7˜B¬FÜV‚“6%FÜV‡¢6%7˜B“6%FÜV‚“ÁV∆¿¢VÊE&ñFRÇê¢ñbá7˜BíVñ6µG&fV¬á7˜B¬FÜV‚ÛÚVÊFVfñÊVBê¢“¬∞¢ÚÚ7&˜vG2ÊB7F∆«2&ñváBÊ˜rÜˆÊ«íFÜRˆÊW2ÊV"FÜR6"÷GFW"FÚ“w&ñB&˜VÊBóBí‡¢&∆ˆ6∂W'3¢Çí”‚7&˜vDˆ'7F6∆W2Êfñ«FW"ÇÜ"í”‚&ñFR«¬÷FÇÊáó˜BÜ"ÁÇ“&ñFRÁÇ¬"Á¢“&ñFRÁ¢í¬3í¿¢7GV6≥¢áB¬6"í”‚∞¢ñbÇ6"í≤VíÁFˆ7BÇtWFÚ÷G&ófR6˜V∆BÊ˜BfñÊBvíFá&˜VvÇÜW&R‚FÜRvÜVV¬ó2ñ˜W'2‚rì≤&WGW&‚–¢ÚÚ6"FÜB6ÊÊ˜BvWBFá&˜VvÇÊWfW"7G&ÊG2ñ˜S¢FÜR&W7BˆbFÜRvíó2Vñ6≤G&fV¬áFÜRf&Ró2∂WBí‡¢6ˆÁ7B7˜B“6%7˜BÛÚfñÊE7˜BáBí¬FÜV‚“6%FÜV‡¢6%7˜B“6%FÜV‚“ÁV∆√≤VÊE&ñFRÇê¢ñbá7˜Bí≤VíÁFˆ7BÇuG&ffñ2ó2ÜVgí¬6ÚFÜR6"Fˆˆ≤6Ü˜'F7WB‚rì≤Vñ6µG&fV¬á7˜B¬FÜV‚ÛÚVÊFVfñÊVBí–¢“¿¢“ê¢∆WB6%FÜV„¢ÇÇí”‚fˆñBí¬ÁV∆¬“ÁV∆¿¢∆WB6%7˜C¢Ü˜G7˜B¬ÁV∆¬“ÁV∆¿¢Ú¢¢w&ñÊB6"ÊBw&ñÊB&V÷óV”¢6Üñ26"V∆«2WvÜW&Rñ˜R7FÊBÊBG&ófW2ñ˜RFÚFÜR∆6Rñ˜Rñ6∂VB‚¢¢6ˆÁ7B6∆ƒ6"“7ñÊ2á7˜C¢Ü˜G7˜B¬FW7C¢≤É¢ÁV÷&W#≤£¢ÁV÷&W"“¬FñW#¢v6"r¬w&V÷óV“r¬FÜV„Û¢Çí”‚fˆñBì¢&ˆ÷ó6S∆&ˆˆ∆V„‚”‚∞¢ñbá&ñFT'W7íí&WGW&‚f«6P¢ÚÚ'Vñ∆FñÊrw2VÁG&Ê6R6‚6óBñÁ6ñFRÊ'&˜rfˆ˜GFÇ‚&˜WFRFÜR6 ¢ÚÚ&WGvVV‚66W76ñ&∆R∂W&'2ÊBW6RFÜR˜&ñvñÊ¬Fˆ˜"f˜"FÜRfñÊ¬G&˜‡¢6ˆÁ7Bñ6≤“ÊV&W7E&ˆBá˜2ê¢6ˆÁ7BG&˜“ÊV&W7E&ˆBÜFW7Bê¢6ˆÁ7B7W&'6ñFR“÷FÇÊáó˜BÜG&˜ÁÇ“ñ6≤ÁÇ¬G&˜Á¢“ñ6≤Á¢í‚@¢∆WB7F˜“7W&'6ñFRÚG&˜¢FW7@¢∆WB&˜WFR“∆Â&˜WFRáñ6≤¬7F˜¬v˜&∆BÊˆ'7F6∆W2¬4ïEïÙƒî‘ïB“ê¢ñbÇ&˜WFSÚÊ∆VÊwFÇbb7W&'6ñFRí∞¢7F˜“FW7@¢&˜WFR“∆Â&˜WFRáñ6≤¬7F˜¬v˜&∆BÊˆ'7F6∆W2¬4ïEïÙƒî‘ïB“ê¢–¢ñbÇ&˜WFR«¬&˜WFRÊ∆VÊwFÇ¬"í∞¢VíÁFˆ7BÇtÊÚFá&˜VvÇ&ˆBÜW&R‚6Üˆ˜6RÊ˜FÜW"7F˜˜"v∆≤f˜"g&VR‚rê¢&WGW&‚f«6P¢–¢6ˆÁ7Bf&R“FñW"””“w&V÷óV“rÚí¢@¢6ˆÁ7B∆&V¬“FñW"””“w&V÷óV“rÚtw&ñÊB&V÷óV“r¢tw&ñÊB6"p¢6ˆÁ7BñB“7VÊDñ‰v÷RÜf&R¬G∂∆&V«“&ñFV¬FÚG∑7˜BÁFóF∆W÷ê¢ñbÇñBÊˆ≤í≤VíÁFˆ7BÜG∑ñBÊ÷W76vW“ÊÚ&ñFRFÜó2Fñ÷RÊì≤&WGW&‚f«6R–¢VíÊ6∆˜6RÇì≤6WD45&VcÚ‚Üf«6Rê¢6ˆÁ7Bfó'7B“&˜WFU≥“ÛÚFW7@¢G'í≤vóB&VvñÂ&ñFRá≤∂ñÊC¢v6"r¬÷ˆFV√¢FñW"””“w&V÷óV“rÚvWÜV7WFófRr¢vf÷ñ«ó6VF‚r¬6#¢FñW"¬∆&V¬¬÷ˆFS¢vg&VRr¬FV◊¢G'VR¬C¢≤É¢ñ6≤ÁÇ¬£¢ñ6≤Á¢¬ÜVFñÊs¢÷FÇÊF„"Üfó'7BÁÇ“ñ6≤ÁÇ¬fó'7BÁ¢“ñ6≤Á¢í““í–¢6F6Ç≤Vñ6µG&fV¬á7˜B¬FÜV‚ì≤&WGW&‚G'VR–¢ñbÇ&ñFRí≤Vñ6µG&fV¬á7˜B¬FÜV‚ì≤&WGW&‚G'VR–¢6%7˜B“7˜@¢6%FÜV‚“FÜV‚ÛÚÁV∆¿¢6ˆÁ7B7F'FVB“G&ófRÊWFıFÚá7˜BÁFóF∆R¬7F˜¬≤É¢&ñFRÁÇ¬£¢&ñFRÁ¢“¬v˜&∆BÊˆ'7F6∆W2¬4ïEïÙƒî‘ïB“¬≤∆&V√¢FñW"””“w&V÷óV“rÚu&V÷óV“&ñFRr¢t6"r¬7F˜¢Çí”‚≤6%7˜B“6%FÜV‚“ÁV∆√≤VÊE&ñFRÇì≤VíÁFˆ7BÇtG&˜VBˆfbÜW&R‚FÜÊ∑2f˜"&ñFñÊr‚rí““ê¢ñbÇ7F'FVBí≤6%7˜B“6%FÜV‚“ÁV∆√≤VÊE&ñFRÇì≤Vñ6µG&fV¬á7˜B¬FÜV‚ì≤&WGW&‚G'VR–¢VíÁFˆ7BÜG∂∆&V«“ó2ÜW&RÇG∂÷ˆÊWíÜf&Ró“í‚6óB&6≥¢ÊWáB7F˜G∑7˜BÁFóF∆W“Êê¢&WGW&‚G'VP¢–¢ÚÚv2¬'&∂RÊBÜ˜&‚6Ü˜rvÜñ∆Rñ˜R&RBFÜRvÜVV¬Ü6"˜"FÜR&ˆBí¬ÊBvÚvÜV‚ñ˜R7FW˜WB‡¢∆WBVF«56Ü˜v‚“f«6P¢vñÊF˜rÁ6WDñÁFW'f¬ÇÇí”‚∞¢6ˆÁ7BG&ófñÊr“á&ñFRbb&ñFRÊG&ófñÊrê¢ÚÚ˜WBˆbFÜR6"ÑvWB˜WB¬6"w27F˜¬&ñFRVÊFVBì¢Áí&˜WFRóBv2fˆ∆∆˜vñÊrVÊG2vóFÇóB‡¢ñbÇG&ófñÊrbbG&ófRÊWFÚí≤G&ófRÁ7F˜WFÚÇì≤6%FÜV‚“ÁV∆¬–¢6ˆÁ7BvÁB“G&ófñÊrbbG&ófRÁ76VÊvW ¢ñbávÁB”“VF«56Ü˜v‚í≤VF«56Ü˜v‚“vÁC≤G&ófRÁ6Ü˜rávÁBí–¢ÚÚñ‚6"FÜRG&ófW"G&ófW3¢FÜR÷˜fR7Fñ6≤vˆW2víVÁFñ¬ñ˜RvWB˜WB‡¢Fˆ7V÷VÁBÊ&ˆGíÊ6∆74∆ó7BÁFˆvv∆RÇv6"◊&ñFRr¬G&ófñÊrbbG&ófRÁ76VÊvW"ê¢Fˆ7V÷VÁBÊ&ˆGíÊ6∆74∆ó7BÁFˆvv∆RÇv6"÷G&ófRr¬G&ófñÊrbbG&ófRÁ76VÊvW"ê¢ÚÚ∆6W2ˆb&ñW"7FíVñWC¢ÊÚÜˆ∆ñFí6ˆÊfWGFíñ‚FÜR÷6¶ñB˜"FÜR&&∂Ç6«V"‡¢Fˆ7V÷VÁBÊ&ˆGíÊ6∆74∆ó7BÁFˆvv∆RÇvñ‚◊&ñW"◊76Rr¬ñÁFW&ñ˜'2ÊñÁ6ñFR””“v÷˜7VRr«¬ñÁFW&ñ˜'2ÊñÁ6ñFR””“v&&∂Çrê¢“¬#ê¢6ˆÁ7B&ñFU7˜C¢Ü˜G7˜B“≤ñC¢uı˜&ñFUıÚr¬É¢¬£¢¬#¢ìí¬FóF∆S¢rr¬&ˆGì¢u7Fñ6≤WFÚvÚ¬&6≤FÚ'&∂R¬∆VgBÊB&ñváBFÚ7FVW"‚r¬VÁFW#¢tvWB˜WBr¬W6S¢Çí”‚VÊE&ñFRÇí–¢6ˆÁ7B&∂VE7˜C¢Ü˜G7˜B“≤ñC¢uı˜&∂VEıÚr¬É¢¬£¢¬#¢2„B¬FóF∆S¢uñ˜W"6"r¬&ˆGì¢u&∂VB‚F∂RFÜRvÜVV¬ÁíFñ÷R‚r¬VÁFW#¢tG&ófRr¬W6S¢Çí”‚F∂UvÜVV¬Çí–¢6ˆÁ7B&W7D˜vÊVD6"“Çí”‚∞¢6ˆÁ7B˜v‚“ÜvWE6fRÇíÊ˜vÊVEfVÜñ6∆W2ÛÚµ“í27G&ñÊuµ–¢&WGW&‚dTÑî4ƒU2Êfñ«FW"Çábí”‚E$ïd$ƒRÊñÊ6«VFW2ábÊñBíbb˜v‚ÊñÊ6«VFW2ábÊñBííÁ6˜'BÇÜ¬"í”‚"Á&ñ6R“Á&ñ6Rï≥“ÛÚÁV∆¿¢–¢6ˆÁ7BF∂UvÜVV¬“Çí”‚∞¢ñbÇ&ñFR«¬ñÁFW&ñ˜'2ÊñÁ6ñFRí&WGW&‡¢ñbá6VFñÊrÁ6óGFñÊrí6VFñÊrÁ7FÊBÇê¢&ñFRÁ&W7V÷RÇê¢fF"Êˆ&¶V7BÁfó6ñ&∆R“&ñFRÊ∂ñÊB””“v&ˆBp¢F&vWB“ÁV∆√≤fV¬ÁÇ“≤fV¬Á¢“ ¢&ñFT6““≤Fó7C¢6‘Fó7Dvˆ¬¬óF6É¢6’óF6Ç–¢6‘Fó7Dvˆ¬“&ñFRÊ∂ñÊB””“v&ˆBrÚB„R¢r„@¢6’óF6Ç“&ñFRÊ∂ñÊB””“v&ˆBrÚ„3B¢„#Ä¢6’ñr“&ñFRÊÜVFñÊr≤÷FÇÂê¢ÚÚ&ñFR6‚7F'B6ˆ÷WvÜW&RV«6RáFÜR6ó&7VóB¬FÜR&íì¢FÜR6÷W&ßV◊2FÜW&RñÁ7FVBˆbv∆ñFñÊr‡¢ñbÑ÷FÇÊáó˜Bá&ñFRÁÇ“˜2ÁÇ¬&ñFRÁ¢“˜2Á¢í‚"í6÷W&&VGí“f«6P¢˜2ÁÇ“&ñFRÁÉ≤˜2Á¢“&ñFRÁ†¢–¢Ú¢¢ñ˜W"˜v‚6"vóG2'íñ˜W"Ü˜W6RáFÜR÷˜7Bf«V&∆RˆÊRñ˜R˜v‚í‚¢¢6ˆÁ7B&¥Üˆ÷T6"“7ñÊ2Çí”‚∞¢ñbá&ñFR«¬&ñFT'W7íí&WGW&‡¢6ˆÁ7Bb“&W7D˜vÊVD6"Çê¢ñbÇbí&WGW&‡¢6ˆÁ7B““vóB∆ˆE&ñFRÇê¢ñbá&ñFR«¬&ñFT'W7íí&WGW&‡¢&ñFR““Ê7&VFU&ñFRá66VÊR¬≤∂ñÊC¢v6"r¬÷ˆFV√¢bÊñB¬∆&V√¢bÊ∆&V¬¬÷ˆFS¢vg&VRr¬C¢ÑÙ‘UÙ4"“¬≤Fˆ7C¢áBí”‚VíÁFˆ7BáBí“ê¢&ñFRÁ&≤Çê¢–¢6ˆÁ7B&VvñÂ&ñFR“7ñÊ2ÜÛ¢&ñFT˜G2í”‚∞¢ñbá&ñFT'W7íí&WGW&‡¢ñbÜñÁFW&ñ˜'2ÊñÁ6ñFR«¬Üˆ÷W3ÚÊñÁ6ñFRí≤VíÁFˆ7BÇu7FW˜WG6ñFRfó'7B‚rì≤&WGW&‚–¢&ñFT'W7í“G'VP¢G'í∞¢6ˆÁ7B““vóB∆ˆE&ñFRÇê¢ñbá&ñFRí≤&ñFRÊFó7˜6RÇì≤&ñFR“ÁV∆¬–¢ñbáVíÊó4˜V‚ÇííVíÊ6∆˜6RÇê¢6ˆÁ7BB“ÚÊBÛÚÜÚÊ÷ˆFR””“vg&VRrbbÚÊ∂ñÊB””“v6"rÚDTƒU%ı$ÙB¢VÊFVfñÊVBê¢6ˆÁ7B"““Ê7&VFU&ñFRá66VÊR¬≤‚‚ÊÚ¬B“¬≤Fˆ7C¢áBí”‚VíÁFˆ7BáBí“ê¢ÚÚ6ˆ◊ñ∆RFÜR6"w2÷FW&ñ«2&Vf˜&RFÜRfó'7Bg&÷RvóFÇóB¬6ÚF∂ñÊrFÜRvÜVV¬ÊWfW"7F∆«2‡¢vóB&ˆ÷ó6RÁ&6RÖ∑&VÊFW&W"Ê6ˆ◊ñ∆T7ñÊ2á66VÊR¬6÷W&íÊ6F6ÇÇÇí”‚VÊFVfñÊVBí¬ÊWr&ˆ÷ó6RÇÜFˆÊRí”‚vñÊF˜rÁ6WEFñ÷V˜WBÜFˆÊR¬3íï“ê¢&ñFR“ ¢F∂UvÜVV¬Çê¢“fñÊ∆«í≤&ñFT'W7í“f«6R–¢–¢6ˆÁ7BVÊE&ñFR“Çí”‚∞¢ñbÇ&ñFRí&WGW&‡¢6ˆÁ7B"“&ñFP¢6ˆÁ7B6fTWÜóB“"Ê∂ñÊB””“v&ˆBrÚÑ$$ıU"¢"Ê÷ˆFR””“w&6RrÚ$4UtïÙDÙı"¢"ÊWÜóE7˜Báv˜&∆BÊˆ'7F6∆W2ê¢ñbÇ6fTWÜóBí∞¢VíÁFˆ7BÇtÊÚ&ˆˆ“FÚvWB˜WB‚÷˜fRFÜR6"víg&ˆ“FÜRˆ'7F6∆R‚rê¢&WGW&‡¢–¢G&ófRÁ7F˜WFÚÇê¢6%7˜B“6%FÜV‚“ÁV∆¿¢ñbá"Ê∂ñÊB””“v&ˆBrí∞¢"ÊFó7˜6RÇì≤&ñFR“ÁV∆¿¢VíÁFˆ7BÇt&6≤BFÜRÜ&&˜W"‚rê¢“V«6R∞¢ñbá"ÁFV◊í≤"ÊFó7˜6RÇì≤&ñFR“ÁV∆√≤ñbÇı‰w&ñÊBÑ6'≈&V÷óV“íBÚÁFW7Bá"Ê∆&V¬ííVíÁFˆ7Bá"Ê÷ˆFR””“w&6RrÚt&6≤BFÜR&6Wví‚r¢G∑"Ê∆&V«“ÜÊFVB&6≤Êí–¢V«6R"Á&≤Çê¢–¢ñbá"Ê÷ˆFR”“vg&VRrí≤6ˆÁ7Bb“Fˆ7V÷VÁBÊ7&VFTV∆V÷VÁBÇvFóbrì≤bÊ6∆74Ê÷R“w&ñFR÷fFRs≤Fˆ7V÷VÁBÊ&ˆGíÊVÊBÜbì≤vñÊF˜rÁ6WEFñ÷V˜WBÇÇí”‚bÁ&V÷˜fRÇí¬ìí–¢6’ñr“"ÊÜVFñÊr≤÷FÇÂê¢˜2ÁÇ“6fTWÜóBÁÉ≤˜2Á¢“6fTWÜóBÁ†¢fF"Êˆ&¶V7BÁfó6ñ&∆R“G'VP¢fF"Êˆ&¶V7BÁ˜6óFñˆ‚Á6WBá˜2ÁÇ¬¬˜2Á¢ê¢6‘Fó7Dvˆ¬“&ñFT6“ÊFó7B«¬R„`¢6’óF6Ç“&ñFT6“ÁóF6Ç«¬„C ¢&VÊ6Ü˜%fñWrÇê¢fV¬ÁÇ“≤fV¬Á¢“≤F&vWB“ÁV∆¿¢WÜóD6ˆˆ∆F˜v‚“„Ä¢ñbÇ&ñFRívñÊF˜rÁ6WEFñ÷V˜WBÇÇí”‚fˆñB&¥Üˆ÷T6"Çí¬cê¢–¢vñÊF˜rÊFDWfVÁD∆ó7FVÊW"ÇvvCß&ñFRr¬ÜRí”‚fˆñB&VvñÂ&ñFRÇÜR27W7Fˆ‘WfVÁC≈&ñFT˜G3‚íÊFWFñ¬íê¢vñÊF˜rÊFDWfVÁD∆ó7FVÊW"ÇvvCß&WfV∆VBr¬Çí”‚vñÊF˜rÁ6WEFñ÷V˜WBÇÇí”‚fˆñB&¥Üˆ÷T6"Çí¬3Sí¬≤ˆÊ6S¢G'VR“ê¢ÚÚ&6≤vÜW&Rñ˜R∆VgBˆfc¢∆ñW"vÜÚv2ñÁ6ñFRFÜVó"˜v‚Üˆ÷R˜VÁ2FÜW&Rvñ‚á&V∆ˆB˜"ÊWáB6ñv‚÷ñ‚í‡¢vñÊF˜rÊFDWfVÁD∆ó7FVÊW"ÇvvCß&WfV∆VBr¬Çí”‚vñÊF˜rÁ6WEFñ÷V˜WBÇÇí”‚∞¢6ˆÁ7B∂ñÊB“vWE6fRÇíÊÜˆ÷T@¢6ˆÁ7BfñÊó6Ç“Çí”‚≤Üˆ÷U&W7F˜&VB“G'VR–¢ñbÜñÁFW&ñ˜'2ÊñÁ6ñFR«¬Üˆ÷W3ÚÊñÁ6ñFRí&WGW&‚fñÊó6ÇÇê¢ñbÇ∂ñÊBí∞¢ÚÚÊ˜BBÜˆ÷S¢&6≤ñÁFÚFÜR&ˆˆ“˜"&VFÜó2FWfñ6Rv2∆7Bñ‚ÜFí˜"GvÚB÷˜7Bí‡¢∆WB∆7C¢≤≥Û¢7G&ñÊs≤ñCÛ¢7G&ñÊs≤CÛ¢ÁV÷&W"“¬ÁV∆¬“ÁV∆¿¢G'í≤∆7B“•4Ù‚Á'6RÜ∆ˆ6≈7F˜&vRÊvWDóFV“ÇvvBÊ∆7Dñ‚ríÛÚvÁV∆¬rí“6F6Ç≤Ú¢ÊˆÊR¢Ú–¢ñbÜ∆7CÚÊñBbbFFRÊÊ˜rÇí“Ü∆7BÊBÛÚí¬2¢ÉeÛCÛí∞¢ñbÜ∆7BÊ≤””“w&ˆˆ“rí≤6ˆÁ7BFˆ˜"“v˜&∆BÊÜ˜G7˜G2ÊfñÊBÇÜÇí”‚ÇÊñB””“∆7BÊñBì≤ñbÜFˆ˜"bbñÁFW&ñ˜'2Á&ˆˆ‘f˜"ÜFˆ˜"ÊñBííVÁFW%&ˆˆ“ÜFˆ˜"í–¢V«6RñbÜ∆7BÊ≤””“vÜˆ÷Rrbbı‚á&∑∆ó'˜'G«ñ6áG∆Ü˜FV«∆÷∆««7W&g∆v∆∆W'ííBÚÁFW7BÜ∆7BÊñBíbbÖ4ÑıuÙï%ı%B«¬∆7BÊñB”“vó'˜'BríífˆñBVÁFW$Üˆ÷RÜ∆7BÊñB2&VñB¬f«6Rê¢–¢&WGW&‚fˆñBvñÊF˜rÁ6WEFñ÷V˜WBÜfñÊó6Ç¬Sê¢–¢ñbÜ∂ñÊB””“vÜ˜W6Rrí∞¢6ˆÁ7BFˆ˜"“v˜&∆BÊÜ˜G7˜G2ÊfñÊBÇÜÇí”‚ÇÊñB””“wñ˜W'2rê¢ñbÜFˆ˜"íVÁFW%&ˆˆ“ÜFˆ˜"ê¢&WGW&‚fˆñBvñÊF˜rÁ6WEFñ÷V˜WBÜfñÊó6Ç¬Sê¢–¢fˆñBñ◊˜'BÇr‚ˆÜˆ÷W56Ü˜ÁG2ríÁFÜV‚ÇÜ“í”‚∞¢ñbÇ“Á&VDÜˆ÷W2ÇíÊ˜vÊVBÊñÊ6«VFW2Ü∂ñÊB2ÊWfW"íí&WGW&‚fñÊó6ÇÇê¢fˆñBVÁFW$Üˆ÷RÜ∂ñÊB2&VñB¬f«6RíÊfñÊ∆«íÜfñÊó6Çê¢“íÊ6F6ÇÜfñÊó6Çê¢“¬Cí¬≤ˆÊ6S¢G'VR“ê¢∞¢ÚÚ6"&˜VváBBFÜRFV∆W'6Üóó2vóFñÊrBÜˆ÷RFÜR÷ˆ÷VÁBñ˜R∆VfRFÜR6Ü˜w&ˆˆ“‡¢∆WB˜vÊVB“ÜvWE6fRÇíÊ˜vÊVEfVÜñ6∆W2ÛÚµ“íÊ∆VÊwFÄ¢7V'67&ñ&RÇÇí”‚∞¢6ˆÁ7B‚“ÜvWE6fRÇíÊ˜vÊVEfVÜñ6∆W2ÛÚµ“íÊ∆VÊwFÄ¢ñbÜ‚””“˜vÊVBí&WGW&‡¢˜vÊVB“‡¢ñbá&ñFRbb&ñFRÊG&ófñÊrí&WGW&‡¢ñbá&ñFRí≤&ñFRÊFó7˜6RÇì≤&ñFR“ÁV∆¬–¢fˆñB&¥Üˆ÷T6"Çê¢“ê¢–¢≤ávñÊF˜r2VÊ∂Ê˜v‚2≤ı˜&ñFSÛ¢Çí”‚&ñFR¬ÁV∆¬“íÂı˜&ñFR“ñ◊˜'BÊ÷WFÊVÁb‰DUbÚÇí”‚&ñFR¢VÊFVfñÊV@¢ÚÚ“““«WáW'íÜˆ÷W2ÜÜˆ÷W2ÁG2¬∆ˆFVBˆ‚FÜRfó'7Bfó6óBí‚∆WfV≈í∆ñgG2FÜR∆ñW"FÚFÜRÜˆ÷Rw2f∆ˆ˜"‡¢∆WBÜˆ÷W3¢Üˆ÷W2¬ÁV∆¬“ÁV∆¿¢∆WBFó7G&ñ7DWá∆˜&W#¢Fó7G&ñ7DWá∆˜&W"¬ÁV∆¬“ÁV∆¿¢∆WBWá∆˜&W$˜VÊñÊr“f«6P¢∆WB∆WfV≈í“ ¢∆WBÜˆ÷T6““≤Fó7C¢¬óF6É¢–¢∆WB&ñFUóF6Ö6fVC¢ÁV÷&W"¬ÁV∆¬“ÁV∆¿¢6ˆÁ7B&ñFU6VC¢6VB“≤É¢¬£¢¬ñs¢¬ì¢„CR–¢gVÊ7Fñˆ‚&VÊ6Ü˜%fñWrÇí∞¢ñbá6VFñÊrÁ6óGFñÊrí6VFñÊrÁ7FÊBÇê¢fF"Êˆ&¶V7BÁ&˜FFñˆ‚Á6WBÉ¬¬ê¢f6Uñr“6’ñr≤÷FÇÂê¢fF"Êf6RÑ÷FÇÁ6ñ‚Üf6Uñrí¬÷FÇÊ6˜2Üf6Uñrí¬¬G'VRê¢fF"Êf6RÉ¬¬¬f«6Rê¢÷˜fT&6ó5ñr“ÁV∆¿¢7FVW%ñr“ÁV∆¿¢ñÁG&ıB“¢fV¬ÁÇ“fV¬Á¢“ ¢F&vWB“ÁV∆¿¢6‘Fó7B“6‘Fó7Dvˆ¬“DÖ$TR‰÷FÖWFñ«2Ê6∆◊Ü6‘Fó7Dvˆ¬¬2„b¬b„Bê¢6’óF6Ç“DÖ$TR‰÷FÖWFñ«2Ê6∆◊Ü6’óF6Ç¬„í¬„Cbê¢6’fV¬Á6WBÉ¬¬ê¢6÷W&&VGí“f«6P¢–¢∆WB&ñFTÜñB“f«6P¢∆WB&ˆ&FñÊuñs¢ÁV÷&W"¬ÁV∆¬“ÁV∆¿¢gVÊ7Fñˆ‚Fó6÷˜VÁBÇí∞¢6’ñr“&ˆ&FñÊuñrÛÚ6’ñp¢&ˆ&FñÊuñr“ÁV∆¿¢&VÊ6Ü˜%fñWrÇê¢–¢6ˆÁ7B∆ˆDÜˆ÷W2“7ñÊ2Çì¢&ˆ÷ó6SƒÜˆ÷W3‚”‚∞¢ñbÇÜˆ÷W2í≤6ˆÁ7B““vóBñ◊˜'BÇr‚ˆÜˆ÷W2ÁG2rì≤Üˆ÷W2ÛÛ““Ê7&VFTÜˆ÷W2á66VÊR¬≤Fˆ7C¢áBí”‚VíÁFˆ7BáBí¬˜VÂÊV√¢Çí”‚VíÊ˜V‚ÇvÜˆ÷W2rí¬∆VfS¢Çí”‚∆VfTÜˆ÷RÇí¬G&ñ„¢ÜñBí”‚&ˆ&D÷WG&ÚÜñBí¬fFS¢Çí”‚fFU67&VV‚Çí¬ñ˜S¢Çí”‚ÜfF"Êˆ&¶V7BÁW6W$FFÊ˜v‰fñwW&R2ÇÇí”‚≤÷ˆFV√¢áV÷‰÷ˆFV√≤∆ˆˆ≥¢∆ˆˆ≥≤ÜVñváC¢ÁV÷&W"“í¬VÊFVfñÊVBìÚ‚ÇíÛÚÁV∆¬“ì≤&µñ∆∆'2Çí–¢&WGW&‚Üˆ÷W0¢–¢6ˆÁ7BfFU67&VV‚“Çí”‚≤6ˆÁ7Bb“Fˆ7V÷VÁBÊ7&VFTV∆V÷VÁBÇvFóbrì≤bÊ6∆74Ê÷R“w&ñFR÷fFRs≤Fˆ7V÷VÁBÊ&ˆGíÊVÊBÜbì≤vñÊF˜rÁ6WEFñ÷V˜WBÇÇí”‚bÁ&V÷˜fRÇí¬ìí–¢∆WBÜˆ÷T'W7í“f«6P¢6ˆÁ7BVÁFW$Üˆ÷R“7ñÊ2ÜñC¢&VñB¬fñWvñÊs¢&ˆˆ∆V‚¬CÛ¢∂ÁV÷&W"¬ÁV÷&W%“¬Ü˜7D∆ˆˆ≥¢Üˆ÷T∆ˆˆ≤¬ÁV∆¬“ÁV∆¬í”‚∞¢ñbÜñB””“vó'˜'Brbb4ÑıuÙï%ı%Bí&WGW&‚ÚÚÜñFFV‚f˜"Ê˜rÜ÷WG&ı&˜WFRÁG24ÑıuÙï%ı%Bê¢Ê˜FU∆6RÜñBê¢ñbÜÜˆ÷T'W7íí&WGW&‡¢ñbá&ñFSÚÊG&ófñÊrí≤VíÁFˆ7BÇu&≤FÜR6"fó'7B‚rì≤&WGW&‚–¢ñbÜñÁFW&ñ˜'2ÊñÁ6ñFRí≤VíÁFˆ7BÇu7FW˜WG6ñFRfó'7B‚rì≤&WGW&‚–¢Üˆ÷T'W7í“G'VP¢G'í∞¢6ˆÁ7BÇ“vóB∆ˆDÜˆ÷W2Çê¢ñbáVíÊó4˜V‚ÇííVíÊ6∆˜6RÇê¢ñbá6VFñÊrÁ6óGFñÊrí6VFñÊrÁ7FÊBÇê¢6ˆÁ7B2“ÇÊVÁFW"ÜñB¬fñWvñÊr¬Ü˜7D∆ˆˆ≤ê¢6ˆ◊Êñˆ‚Ê&VÜñBê¢ÚÚg&ˆ“FÜR÷¢'&ófRB'Fñ7V∆"∆6RñÁ6ñFRFÜR&VáFÜR¶ˆÚ¬FÜRvˆ∆b6˜W'6R¬FÜR6∆ñfg2í‡¢ñbÜBbbÜñB””“w&≤r«¬ñB””“vó'˜'Bríí≤2ÁÇ“E≥”≤2Á¢“E≥”≤2Áí“–¢6WDÜˆ÷TñÂfñWrÜñB””“w&≤r«¬ñB””“vó'˜'Br«¬ñB””“wñ6áBr«¬ñB””“vÜ˜FV¬r«¬ñB””“v÷∆¬r«¬ñB””“vw&Br«¬ñB””“w7W&br«¬ñB””“vv∆∆W'írÚÁV∆¬¢ñBê¢fFU67&VV‚Çê¢vóB&ˆ÷ó6RÁ&6RÖ∑&W&U6ÜFW'2ÜÇÊw&˜Wí¬ÊWr&ˆ÷ó6RÇÜFˆÊRí”‚vñÊF˜rÁ6WEFñ÷V˜WBÜFˆÊR¬Síï“ê¢Ê˜FTñÁ6ñFRá≤≥¢vÜˆ÷Rr¬ñB“ê¢˜2ÁÇ“2ÁÉ≤˜2Á¢“2Á£≤∆WfV≈í“2Áê¢fV¬ÁÇ“≤fV¬Á¢“≤F&vWB“ÁV∆¿¢ñbÇÜˆ÷T6“ÊFó7BíÜˆ÷T6““≤Fó7C¢6‘Fó7Dvˆ¬¬óF6É¢6’óF6Ç–¢6‘Fó7Dvˆ¬“b„C≤6’óF6Ç“„C`¢6’ñr“2ÊÜVFñÊr≤÷FÇÂê¢&VÊ6Ü˜%fñWrÇê¢fF"Êˆ&¶V7BÁ˜6óFñˆ‚Á6WBá˜2ÁÇ¬∆WfV≈í¬˜2Á¢ê¢VíÁFˆ7BÜñB””“w&≤rÚtw&ñÊB&≥¢FÜRfW'&ó2vÜVV¬¬FÜR6&˜W6V¬¬FÜR∆∂RÊB‚ñ6R7&V“‚FÜRG&ñ‚&6≤ó2BFÜRvFR‚r¢ñB””“vó'˜'BrÚtw&ñÊBñÁFW&ÊFñˆÊ¬ó'˜'B‚6ÜV6≤ñ‚f˜"f∆ñváBt˜fW"FÜR6óGí¬˜"6Ü'FW"FÜR'Gí¶WBñ‚FÜRw&ñÊBˆÊR∆˜VÊvR‚r¢ñB””“wñ6áBrÚt∆¬&ˆ&BFÜR'Gíñ6áB‚FÜRD•¬w2ˆ‚¬ÊBvR67Bˆfbñ‚÷ˆ÷VÁB‚r¢ñB””“w7W&brÚtw&ñÊB7W&b66Üˆˆ¬‚v∆≤WFÚFÜR6Ü6≤ÊBw&"&ˆ&C¢FF∆R˜WB¬˜W¬&ñFRˆÊRñ‚‚r¢ñB””“vv∆∆W'írÚtw&ñÊB'Bv∆∆W'ì¢Ù‚‘4Ñî‚‚WfW'ív˜&≤ÜW&Ró2&VB∆ófRg&ˆ“WFÜW&WV“‚v∆≤WFÚˆÊRÊB∆ˆˆ≤6∆˜6W"‚r¢ñB””“vÜ˜FV¬rÚuFÜRw&ñÊBw&ÊB‚&ˆˆ≤7VóFRB&V6WFñˆ‚¬˜"F∂RFÜR∆ñgBFÚFÜR&ˆˆgF˜ˆˆ¬ÊB6∑í&"‚r¢ñB””“v÷∆¬rÚtw&ñÊB÷∆√¢w&ñÊBg&W6Ç7WW&÷&∂WBBFÜR&6≤¬6Ü˜2ˆ‚FÜR&ñváB¬FÜRfˆˆB6˜W'BÊB6ñÊV÷W7Fó'2‚r¢ñB””“vw&BrÚuFÜRw&VBÜ∆¬‚6ÊBv˜v‚ˆ„¢F∂Rñ˜W"6VBvóFÇFÜR6∆72‚r¢fñWvñÊrÚg&VRfñWvñÊrˆbFÜRG∂ÇÁFóF∆RÁFÙ∆˜vW$66RÇó“‚G'í∆ˆˆ≤ˆ‚¬FÜV‚'WíBw&ñÊB&V«GíÊ¢vV∆6ˆ÷RÜˆ÷RFÚñ˜W"G∂ÇÁFóF∆RÁFÙ∆˜vW$66RÇó“Êê¢“fñÊ∆«í≤Üˆ÷T'W7í“f«6R–¢–¢6ˆÁ7B∆VfTÜˆ÷R“Çí”‚∞¢Fó7G&ñ7DWá∆˜&W#ÚÊ6∆˜6RÇê¢ñbÇÜˆ÷W3ÚÊñÁ6ñFRí&WGW&‡¢Ê˜FTñÁ6ñFRÜÁV∆¬ê¢ñbá6VFñÊrÁ6óGFñÊrí&VÊ6Ü˜%fñWrÇê¢6ˆÁ7B˜WB“Üˆ÷W2Ê∆VfRÇê¢6ˆ◊Êñˆ‚Á&ˆˆ“Çw7G&VWBrê¢6WDÜˆ÷TñÂfñWrÜÁV∆¬ê¢fFU67&VV‚Çê¢˜2ÁÇ“˜WBÁÉ≤˜2Á¢“˜WBÁ£≤∆WfV≈í“ ¢fV¬ÁÇ“≤fV¬Á¢“≤F&vWB“ÁV∆¿¢6‘Fó7Dvˆ¬“Üˆ÷T6“ÊFó7B«¬R„c≤6’óF6Ç“Üˆ÷T6“ÁóF6Ç«¬„C ¢Üˆ÷T6““≤Fó7C¢¬óF6É¢–¢6÷W&&VGí“f«6P¢fF"Êˆ&¶V7BÁ˜6óFñˆ‚Á6WBá˜2ÁÇ¬¬˜2Á¢ê¢WÜóD6ˆˆ∆F˜v‚“„Ä¢–¢vñÊF˜rÊFDWfVÁD∆ó7FVÊW"ÇvvC¶Fó7G&ñ7B÷Wá∆˜&W"r¬Çí”‚∞¢ñbÇıı5ETDîııDïDƒUıÚ«¬Üˆ÷W3ÚÊñÁ6ñFR”“w&≤r«¬Fó7G&ñ7DWá∆˜&W"«¬Wá∆˜&W$˜VÊñÊr«¬Üˆ÷T'W7íí&WGW&‡¢Wá∆˜&W$˜VÊñÊr“G'VP¢fˆñBñ◊˜'BÇr‚ˆFó7G&ñ7DWá∆˜&W"ÁG2ríÁFÜV‚Çá≤˜V‰Fó7G&ñ7DWá∆˜&W"“í”‚∞¢ñbÜÜˆ÷W3ÚÊñÁ6ñFR”“w&≤r«¬Fó7G&ñ7DWá∆˜&W"í&WGW&‡¢VÁ7W&Tv∆∆W'íÇê¢VíÊ6∆˜6RÇì≤6Ê6V≈v∆≤Çì≤ñÁWBÊ6∆V"Çê¢Fó7G&ñ7DWá∆˜&W"“˜V‰Fó7G&ñ7DWá∆˜&W"á≤6÷W&¬ˆ'7F6∆W3¢v˜&∆BÊˆ'7F6∆W2¬ˆ‰6∆˜6S¢Çí”‚∞¢Fó7G&ñ7DWá∆˜&W"“ÁV∆¿¢6÷W&&VGí“f«6S≤ñÁWBÊ6∆V"Çê¢v˜&∆BÁFñ6≤ÜV∆6VB¬fˆ7W2Á6WBá˜2ÁÇ¬¬˜2Á¢íì≤áó56∑íÁ6WEÜ6RÜFïÜ6R¬fˆ7W2ê¢““ê¢“íÊ6F6ÇÇÇí”‚VíÁFˆ7BÇtFó7G&ñ7BWá∆˜&W"ó2VÊfñ∆&∆Rˆ‚FÜó2FWfñ6R‚rííÊfñÊ∆«íÇÇí”‚≤Wá∆˜&W$˜VÊñÊr“f«6R“ê¢“ê¢vñÊF˜rÊFDWfVÁD∆ó7FVÊW"ÇvvC¶Üˆ÷Rr¬ÜRí”‚∞¢6ˆÁ7BB“ÜR27W7Fˆ‘WfVÁC«≤˜¢7G&ñÊs≤ñCÛ¢Üˆ÷TñC≤fñWvñÊsÛ¢&ˆˆ∆V„≤7Gñ∆SÛ¢7Gñ∆TñC≤CÛ¢∂ÁV÷&W"¬ÁV÷&W%“”‚íÊFWFñ¿¢ñbÜBÊ˜””“vVÁFW"rbbBÊñBífˆñBVÁFW$Üˆ÷RÜBÊñB¬BÁfñWvñÊr¬BÊBê¢V«6RñbÜBÊ˜””“wG'írbbBÁ7Gñ∆Rí≤ñbÜÜˆ÷W3ÚÊñÁ6ñFRí≤VíÊ6∆˜6RÇì≤Üˆ÷W2ÁG'ï7Gñ∆RÜBÁ7Gñ∆Rí“V«6RVíÁFˆ7BÇtvÚFÚÜˆ÷Rfó'7BÜg&VRfñWvñÊrv˜&∑2í¬FÜV‚G'í∆ˆˆ≤ˆ‚‚rí–¢V«6RñbÜBÊ˜””“w&W7Gñ∆RrbbÜˆ÷W3ÚÊñÁ6ñFRbbÜˆ÷W2ÊwVW7BíÜˆ÷W2Á&W7Gñ∆RÇê¢V«6RñbÜBÊ˜””“v∆◊rbbÜˆ÷W3ÚÊñÁ6ñFRbbÜˆ÷W2ÊwVW7BíÜˆ÷W2Á&V∆◊Çê¢V«6RñbÜBÊ˜””“wñ6áBrí∞¢ÚÚFÜR'Gíñ6áBg&ˆ“FÜRÜ&&˜W#¢ñBÜW&R¬FÜV‚ñ˜R7FW&ˆ&BBFÜR¶WGGí‡¢ñbá&ñFSÚÊG&ófñÊrí≤VíÁFˆ7BÇu&≤FÜR6"fó'7B‚rì≤&WGW&‚–¢6ˆÁ7BñB“7VÊDñ‰v÷RÉS¬u'Gíñ6áB7'Vó6Rr¬tD¢¬wVW7G2ÊBFÜR&íB7VÁ6WBrê¢ñbÇñBÊˆ≤í≤VíÁFˆ7BáñBÊ÷W76vRì≤&WGW&‚–¢fˆñBVÁFW$Üˆ÷RÇwñ6áBr¬G'VRê¢–¢V«6RñbÜBÊ˜””“w7W&brí∞¢ÚÚ7W&fñÊs¢g&VRFÚv∆≤F˜v‚FÚFÜR66Üˆˆ√≤6W76ñˆ‚ó2ñBBFÜR6Ü6≤‡¢ñbá&ñFSÚÊG&ófñÊrí≤VíÁFˆ7BÇu&≤FÜR6"fó'7B‚rì≤&WGW&‚–¢fˆñBVÁFW$Üˆ÷RÇw7W&br¬G'VRê¢–¢“ê¢≤ávñÊF˜r2VÊ∂Ê˜v‚2≤ıˆÜˆ÷W3Û¢Çí”‚Üˆ÷W2¬ÁV∆¬“íÂıˆÜˆ÷W2“ñ◊˜'BÊ÷WFÊVÁb‰DUbÚÇí”‚Üˆ÷W2¢VÊFVfñÊV@¢ÚÚ“““FÜRw&ñÊB÷WG&ÚÜ÷WG&ÚÁG2ì¢G&ñ‚&˜VÊBFÜR6óGíÊB˜WBFÚw&ñÊB&≤¬∆ˆFVBˆÊ6RFÜR6óGíó2˜V‚‡¢∆WB÷WG&Û¢÷WG&Ú¬ÁV∆¬“ÁV∆¿¢∆WBóF6ÖFñ6≥¢ÇÜGC¢ÁV÷&W"¬É¢ÁV÷&W"¬£¢ÁV÷&W"¬'W7ì¢&ˆˆ∆V‚í”‚fˆñBí¬ÁV∆¬“ÁV∆¿¢ÚÚFÜR6Üñ‚v∆∆W'íÜ6óGîv∆∆W'íÁG2ì¢FÜR6Üñ‚F∆2Ü∆¬ˆ‚FÜRˆ∆BF∆26óFS≤óG2&∆ˆ6∑2˜V‚FÜRF∆2vW2‡¢∆WB6óGîv∆∆W'ì¢6óGîv∆∆W'í¬ÁV∆¬“ÁV∆¿¢gVÊ7Fñˆ‚VÁ7W&Tv∆∆W'íÇí∞¢ñbÜ6óGîv∆∆W'íí&WGW&‡¢6óGîv∆∆W'í“'Vñ∆D6óGîv∆∆W'íá66VÊR¬≤ˆ'7F6∆W3¢v˜&∆BÊˆ'7F6∆W2¬Fˆ7C¢áBí”‚VíÁFˆ7BáBí“ê¢7G&VWE7˜G2ÁW6ÇÇ‚‚Ê6óGîv∆∆W'íÁ7˜G2ê¢–¢∆WB÷WG&Ù6““≤Fó7C¢¬óF6É¢–¢ÚÚñÁ6ñFRFÜRG&ñ‚FÜRfñWrGW&Á2vóFÇFÜR6#¢FÜR∆7BÜVFñÊr6VV‚¬6Ú&VÊBGW&Á2ñ˜W"∆ˆˆ≤vóFÇóB‡¢∆WB÷WG&ıñt&6S¢ÁV÷&W"¬ÁV∆¬“ÁV∆¿¢6ˆÁ7B÷WG&ı7˜C¢Ü˜G7˜B“≤ñC¢uıˆ÷WG&ııÚr¬É¢¬£¢¬#¢ìí¬FóF∆S¢tw&ñÊB÷WG&Úr¬&ˆGì¢u&ñFR&˜VÊBFÜR6óGí‚FvWBˆfbFÚ&WVW7BFÜRÊWáB7F˜‚r¬VÁFW#¢tvWBˆfbBFÜRÊWáB7F˜r¬W6S¢Çí”‚≤÷WG&ÛÚÁ&WVW7E7F˜Çì≤VíÁFˆ7BÜvWGFñÊrˆfbBG∂÷WG&ÛÚÊÊWáEFóF∆RÇíÛÚwFÜRÊWáB7F˜w“Êí“–¢6ˆÁ7B&µñ∆∆'2“Çí”‚≤ñbÜ÷WG&ÚbbÜˆ÷W2íÜˆ÷W2Á6WE&¥ˆ'7F6∆W2Ü÷WG&ÚÁñ∆∆'2Ê÷Çáí”‚á≤∂ñÊC¢v6ó&6∆Rr26ˆÁ7B¬É¢ÁÇ¬£¢Á¢¬#¢„ÉR“ííí–¢6ˆÁ7B&ˆ&D÷WG&Ú“ÜñC¢7FFñˆ‰ñBí”‚∞¢ñbÇ÷WG&Úí≤VíÁFˆ7BÇuFÜRG&ñÁ2&R7F'FñÊrW‚G'ívñ‚ñ‚÷ˆ÷VÁB‚rì≤&WGW&‚–¢ñbá&ñFSÚÊG&ófñÊrí≤VíÁFˆ7BÇu&≤FÜR6"fó'7B‚rì≤&WGW&‚–¢ñbÜñÁFW&ñ˜'2ÊñÁ6ñFR«¬ÜÜˆ÷W3ÚÊñÁ6ñFRbbÜˆ÷W2ÊñÁ6ñFR”“w&≤rbbÜˆ÷W2ÊñÁ6ñFR”“vó'˜'Bríí≤VíÁFˆ7BÇu7FW˜WG6ñFRfó'7B‚rì≤&WGW&‚–¢ñbÜÜˆ÷W3ÚÊ÷˜fñÊrí≤VíÁFˆ7BÇuvóBf˜"FÜR&ñFRFÚfñÊó6Ç‚rì≤&WGW&‚–¢6ˆÁ7BñB“7VÊDñ‰v÷RÉ"¬tw&ñÊB÷WG&Úf&Rr¬t&ñFRˆ‚FÜRG&ñ‚rê¢ñbÇñBÊˆ≤í≤VíÁFˆ7BáñBÊ÷W76vRì≤&WGW&‚–¢ñbÜÜˆ÷W3ÚÊñÁ6ñFRí≤Üˆ÷W2Ê∆VfRÇì≤6ˆ◊Êñˆ‚Á&ˆˆ“Çw7G&VWBrí–¢ñbá6VFñÊrÁ6óGFñÊrí6VFñÊrÁ7FÊBÇê¢ñbáVíÊó4˜V‚ÇííVíÊ6∆˜6RÇê¢÷WG&ÚÊ&ˆ&BÜñBê¢6ˆÁ7Bb“÷WG&ÚÁfñWrÇê¢fFU67&VV‚Çê¢fF"Êˆ&¶V7BÁfó6ñ&∆R“f«6P¢F&vWB“ÁV∆√≤fV¬ÁÇ“≤fV¬Á¢“ ¢ñbÇ÷WG&Ù6“ÊFó7Bí÷WG&Ù6““≤Fó7C¢Üˆ÷T6“ÊFó7B«¬6‘Fó7Dvˆ¬¬óF6É¢Üˆ÷T6“ÁóF6Ç«¬6’óF6Ç–¢Üˆ÷T6““≤Fó7C¢¬óF6É¢–¢6‘Fó7Dvˆ¬“S≤6’óF6Ç“÷WG&ÚÊñÁ6ñFRÚ„"¢„0¢6’ñr“bÊÜVFñÊr≤÷FÇÂê¢÷WG&ıñt&6R“ÁV∆¿¢˜2ÁÇ“bÁÉ≤˜2Á¢“bÁ£≤∆WfV≈í“bÁê¢6÷W&&VGí“f«6P¢VíÁFˆ7BÇuFñ6∂WB&˜VváB¬WFÜR7Fó'2ÊB&ˆ&B‚G&rFÚ∆ˆˆ≤&˜VÊBñ˜W"vñÊF˜r6VB‚FvWBˆfbFÚ&WVW7BFÜRÊWáB7F˜‚rê¢–¢6ˆÁ7B÷WG&Ù'&ófR“ÜñC¢7FFñˆ‰ñBí”‚∞¢ñbÇ÷WG&Úí&WGW&‡¢fF"Êˆ&¶V7BÁfó6ñ&∆R“G'VP¢6‘Fó7Dvˆ¬“÷WG&Ù6“ÊFó7B«¬R„c≤6’óF6Ç“÷WG&Ù6“ÁóF6Ç«¬„C ¢÷WG&Ù6““≤Fó7C¢¬óF6É¢–¢ñbÜñB””“w&≤r«¬ñB””“vó'˜'Brí≤∆WfV≈í“≤fˆñBVÁFW$Üˆ÷RÜñB¬G'VRì≤&WGW&‚–¢6ˆÁ7B7B“5DDîÙÂ5ÙE∂ñE–¢6’ñr“÷FÇÊF„"á7E≥“¬7E≥“ê¢&VÊ6Ü˜%fñWrÇê¢fFU67&VV‚Çê¢˜2ÁÇ“7E≥”≤˜2Á¢“7E≥”≤∆WfV≈í“ ¢fV¬ÁÇ“≤fV¬Á¢“≤F&vWB“ÁV∆¿¢fF"Êˆ&¶V7BÁ˜6óFñˆ‚Á6WBá˜2ÁÇ¬¬˜2Á¢ê¢6÷W&&VGí“f«6P¢WÜóD6ˆˆ∆F˜v‚“„Ä¢VíÁFˆ7BÜG∂÷WG&ÚÚrr¢rw’ñ˜R&RBFÜRG∂ñB””“w6∑óF˜vW"rÚu6∑íF˜vW"r¢ñE≥“ÁFıWW$66RÇí≤ñBÁ6∆ñ6RÉó“7FFñˆ‚Êê¢–¢6ˆÁ7B5DDîÙÂ5ÙC¢&V6˜&C≈7FFñˆ‰ñB¬∂ÁV÷&W"¬ÁV÷&W%”‚“≤&V6É¢≤”Ç¬”Sí„U“¬÷&ñÊ¢≥Sí¬Ö“¬&6Wvì¢≥b¬Sí„U“¬&≥¢≤”Ç¬#5“¬6∑óF˜vW#¢≤”Sí¬“¬ó'˜'C¢≥C¬e“–¢ÚÚ∆6W2FÜB∆ˆBgFW"FÜR6óGí˜VÁ2&R'Vñ«BÜñFFV‚¬FÜVó"6ÜFW'26ˆ◊ñ∆VBñ‚FÜR&6∂w&˜VÊ@¢ÚÚÜ6ˆ◊ñ∆T7ñÊ3≤ñ‚&∆∆V¬ˆ‚'&˜w6W'2FÜB6‚í¬ÊBˆÊ«íFÜV‚6Ü˜v‚¬6ÚFÜWíÊWfW"g&VW¶Rg&÷R'ê¢ÚÚ6ˆ◊ñ∆ñÊrˆ‚FÜR7˜B2FÜWífó'7B6ˆ÷RñÁFÚfñWr‡¢6ˆÁ7B7FvVB“Ü'Vñ∆C¢ÜñÁFÛ¢DÖ$TRÂ66VÊRí”‚fˆñBí”‚∞¢6ˆÁ7BÜˆ∆FW"“ÊWrDÖ$TR‰w&˜WÇì≤Üˆ∆FW"ÊÊ÷R“w7FvVBs≤Üˆ∆FW"Áfó6ñ&∆R“f«6P¢66VÊRÊFBÜÜˆ∆FW"ê¢'Vñ∆BÜÜˆ∆FW"2VÊ∂Ê˜v‚2DÖ$TRÂ66VÊRê¢fˆñB&VÊFW&W"Ê6ˆ◊ñ∆T7ñÊ2ÜÜˆ∆FW"¬6÷W&¬66VÊRíÊ6F6ÇÇÇí”‚VÊFVfñÊVBíÊfñÊ∆«íÇÇí”‚≤Üˆ∆FW"Áfó6ñ&∆R“G'VR“ê¢–¢vñÊF˜rÊFDWfVÁD∆ó7FVÊW"ÇvvCß&WfV∆VBr¬Çí”‚vñÊF˜rÁ6WEFñ÷V˜WBÇÇí”‚∞¢VÁ7W&Tv∆∆W'íÇê¢fˆñBñ◊˜'BÇr‚ˆ÷WG&ÚÁG2ríÁFÜV‚ÇÜ“í”‚∞¢7FvVBÇÜñÁFÚí”‚≤÷WG&Ú““Ê7&VFT÷WG&ÚÜñÁFÚ¬≤ˆ‰'&ófS¢ÜñBí”‚÷WG&Ù'&ófRÜñBí¬ˆÂfñWs¢ÜñÁ6ñFRí”‚∞¢ÚÚvñÊF˜r6VC¢FÜR6÷W&6óG2ñÁ6ñFRFÜR6#≤˜WG6ñFS¢FÜR6Ü6RfñWr&VÜñÊBFÜRG&ñ‚‡¢÷WG&ıñt&6R“ÁV∆¿¢ñbÇñÁ6ñFRbb÷WG&Úí≤6‘Fó7Dvˆ¬“S≤6’óF6Ç“„3≤6’ñr“÷WG&ÚÁfñWrÇíÊÜVFñÊr≤÷FÇÂí–¢6÷W&&VGí“f«6P¢““í“ê¢fˆñBñ◊˜'BÇr‚˜fVÁVW2ÁG2ríÁFÜV‚Çábí”‚≤7FvVBÇÜñÁFÚí”‚≤7G&VWE7˜G2ÁW6ÇÇ‚‚ÁbÊ6óGïfVÁVW2ÜñÁFÚ¬ÜñBí”‚fˆñBVÁFW$Üˆ÷RÜñB¬G'VRííí“í“ê¢ÚÚFÜRóF6É¢&ˆ÷˜FW"w26ˆñ‚&ˆ˜FÇ&W6ñFRFÜR6ˆÊfW&VÊ6R6VÁG&Rá66“v&VÊW72¬&7Fñ6R÷ˆÊWíˆÊ«íí‡¢fˆñBñ◊˜'BÇr‚˜óF6ÇÁG2ríÁFÜV‚Çáí”‚≤7FvVBÇÜñÁFÚí”‚≤6ˆÁ7B"“Ê'Vñ∆EóF6ÇÜñÁFÚ¬≤ˆ'7F6∆W3¢v˜&∆BÊˆ'7F6∆W2¬C¢≤É¢#„Ç¬£¢”CÇ„Ç“¬Fˆ7C¢áBí”‚VíÁFˆ7BáBí¬˜V‰6˜W'6S¢Ü2í”‚vñÊF˜rÊFó7F6ÑWfVÁBÜÊWr7W7Fˆ‘WfVÁBÇvvC¶6˜W'6Rr¬≤FWFñ√¢2“íí“ì≤7G&VWE7˜G2ÁW6ÇÜ"Á7˜Bì≤óF6ÖFñ6≤“"ÁFñ6≤“í“ê¢ÚÚV6Ç6óGí7FFñˆ‚w27F˜BFÜR6óGíw2VFvR¬'íóG26ñv‚ÊBFñ6∂WB÷6ÜñÊS¢'WíFÜRFñ6∂WBÜW&RÊBFÜP¢ÚÚ7Fó'2F∂Rñ˜RWˆÁFÚFÜRG&ñ‚áFÜR∆Ff˜&◊27FÊB7BFÜRVFvR¬vÜW&RÊˆ&ˆGí6‚v∆≤í‡¢f˜"Ü6ˆÁ7B7Bˆb“Â5DDîÙÂ2íñbá7BÊñB”“w&≤rbb7BÊñB”“vó'˜'Brí7G&VWE7˜G2ÁW6Çá≤ñC¢÷WG&Ú“G∑7BÊñG÷¬É¢7BÁ7G&VWE≥“≤„b¬£¢7BÁ7G&VWE≥“¬#¢2„B¬FóF∆S¢G∑7BÁFóF∆W“7FFñˆ‚+rw&ñÊB÷WG&ˆ¬&ˆGì¢t'WíC"Fñ6∂WBBFÜR÷6ÜñÊRÊBFÜR7Fó'2F∂Rñ˜RWˆÁFÚFÜRG&ñ‚‚G&ñÁ2vÚ&˜VÊBFÜR6óGíÊB˜WBFÚw&ñÊB&≤WfW'ífWr÷ñÁWFW2‚r¬VÁFW#¢t'WíFñ6∂WBb&ˆ&B+rC"r¬W6S¢Çí”‚&ˆ&D÷WG&Úá7BÊñBí“ê¢ÚÚFÜRFñ6∂WBÜ∆¬BFÜRfˆ˜BˆbV6Ç7FFñˆ‚w27Fó'3¢'WíFñ6∂WBBFÜR÷6ÜñÊRÊB6∆ñ÷"WFÚFÜRG&ñ‚‡¢ÚÚFÜR7FFñˆÁ2r&ˆ6ÜW27BFÜR6óGíw2VFvR&Rv∆∂&∆RÊ˜s¢FÜRFñ6∂WBÜ∆¬ÊBFÜR7Fó'2W‡¢ñbÜ÷WG&Úí≤v∆µˆ6∂WG2ÁW6ÇÇ‚‚Ê÷WG&ÚÁˆ6∂WG2ì≤v˜&∆BÊˆ'7F6∆W2ÁW6ÇÇ‚‚Ê÷WG&ÚÁ6ˆ∆ñBí–¢f˜"Ü6ˆÁ7BRˆb÷WG&ÛÚÊVÁG&Ê6W2ÛÚµ“í7G&VWE7˜G2ÁW6Çá≤ñC¢÷WG&Ú÷Ü∆¬“G∂RÊñG÷¬É¢RÁÇ¬£¢RÁ¢¬#¢"„b¬FóF∆S¢G∂RÁFóF∆W“7FFñˆ‚+rFñ6∂WG6¬&ˆGì¢t'WíFñ6∂WBBFÜR÷6ÜñÊR¬vÚFá&˜VvÇFÜRvFW2ÊBWFÜR7Fó'2FÚFÜR∆Ff˜&“‚G&ñÁ2WfW'ífWr÷ñÁWFW2‚r¬VÁFW#¢t'WíFñ6∂WBb&ˆ&B+rC"r¬W6S¢Çí”‚&ˆ&D÷WG&ÚÜRÊñBí“ê¢&µñ∆∆'2Çê¢“ê¢“¬#Sí¬≤ˆÊ6S¢G'VR“ê¢≤ávñÊF˜r2VÊ∂Ê˜v‚2≤ıˆ÷WG&ÛÛ¢Çí”‚÷WG&Ú¬ÁV∆¬“íÂıˆ÷WG&Ú“ñ◊˜'BÊ÷WFÊVÁb‰DUbÚÇí”‚÷WG&Ú¢VÊFVfñÊV@¢∆WB7˜C¢Ü˜G7˜B¬ÁV∆¬“ÁV∆¿¢∆WB6÷W&&VGí“f«6P¢∆WB&WfV∆VB“f«6P¢∆WBfñ∆VB“f«6P¢∆WB∆ˆ˜W'&˜'2“ ¢∆WBV∆6VB“ ¢∆WB6V6ˆ‚“6V6ˆ‰BÇê¢∆WB6fT62“ ¢∆WBFÑ∆F6Ç“f«6P¢∆WB7&˜vDˆ'7F6∆W3¢ˆ'7F6∆Uµ““µ–¢6ˆÁ7B&∆ˆ6∂W'3¢ˆ'7F6∆Uµ““µ–¢gVÊ7Fñˆ‚6ˆ∆∆V7DÊV&'íá6˜W&6S¢&VFˆÊ«íˆ'7F6∆Uµ“¬&V6É¢ÁV÷&W"í∞¢f˜"Ü6ˆÁ7BÚˆb6˜W&6Rí∞¢ñbÑ÷FÇÊ'2á˜2ÁÇ“ÚÁÇí√“&V6Ç≤ÜÚÊ∂ñÊB””“v6ó&6∆RrÚÚÁ"¢ÚÊáÇê¢bb÷FÇÊ'2á˜2Á¢“ÚÁ¢í√“&V6Ç≤ÜÚÊ∂ñÊB””“v6ó&6∆RrÚÚÁ"¢ÚÊá¢íí&∆ˆ6∂W'2ÁW6ÇÜÚê¢–¢–†¢6ˆÁ7B&ñ67FW"“ÊWrDÖ$TRÂ&ñ67FW"Çê¢6ˆÁ7Bf∆ˆ˜"“ÊWrDÖ$TRÂ∆ÊRÜÊWrDÖ$TRÂfV7F˜#2É¬¬í¬ê¢6ˆÁ7BˆñÁFW"“ÊWrDÖ$TRÂfV7F˜#"Çê¢6ˆÁ7BFˆñÁB“ÊWrDÖ$TRÂfV7F˜#2Çê¢6ˆÁ7B∆ˆˆµF&vWB“ÊWrDÖ$TRÂfV7F˜#2Çê¢6ˆÁ7BFW6ó&VD6““ÊWrDÖ$TRÂfV7F˜#2Çê¢6ˆÁ7B6÷ˆ˜FÑ6““ÊWrDÖ$TRÂfV7F˜#2Çê¢6ˆÁ7BV∆∆VD6““ÊWrDÖ$TRÂfV7F˜#2Çê¢6ˆÁ7B&îFó&V7Fñˆ‚“ÊWrDÖ$TRÂfV7F˜#2Çê¢6ˆÁ7B∆ñgDFó"“ÊWrDÖ$TRÂfV7F˜#2Çê¢6ˆÁ7BÜVEB“ÊWrDÖ$TRÂfV7F˜#2Çê¢∆WB&ˆˆ‘&∆ˆ6∂VB“f«6P¢∆WB7FVW$62“ ¢∆WB7FVW%ñs¢ÁV÷&W"¬ÁV∆¬“ÁV∆¿¢6ˆÁ7Bfˆ7W2“ÊWrDÖ$TRÂfV7F˜#2Çê¢6ˆÁ7B÷7GÇ“÷ÊvWD6ˆÁFWáBÇs&Brê†¢6ˆÁ7B&W6ó¶R“Çí”‚∞¢6ˆÁ7BvñGFÇ“vñÊF˜rÊñÊÊW%vñGFÄ¢6ˆÁ7BÜVñváB“vñÊF˜rÊñÊÊW$ÜVñvá@¢6÷W&Ê7V7B“vñGFÇÚ÷FÇÊ÷ÇÉ¬ÜVñváBê¢6÷W&Êf˜b“vñGFÇ¬ÉÚSr¢S ¢6÷W&ÁWFFU&ˆ¶V7Fñˆ‰÷G&óÇÇê¢«îw&Üñ72Çê¢–¢&W6ó¶RÇê¢vñÊF˜rÊFDWfVÁD∆ó7FVÊW"Çw&W6ó¶Rr¬&W6ó¶Rê†¢ÚÚ6∆óFÜRÜ˜&ó¶ˆÁF¬6÷W&6Vv÷VÁBvñÁ7BFÜRGvÚ6∆'2ˆbV6Ç'Vñ∆FñÊr‡¢6ˆÁ7B∂VW˜WDˆd'Vñ∆FñÊw2“Üg&ˆ”¢DÖ$TRÂfV7F˜#2¬6”¢DÖ$TRÂfV7F˜#2í”‚∞¢6ˆÁ7BGÇ“6“ÁÇ“g&ˆ“ÁÇ¬G¢“6“Á¢“g&ˆ“Á†¢6ˆÁ7B∆V‚“÷FÇÊáó˜BÜGÇ¬G¢ê¢ñbÜ∆V‚¬„2í&WGW&‡¢∆WBfó'7B“¢f˜"Ü6ˆÁ7BÚˆbv˜&∆BÊˆ'7F6∆W2í∞¢ñbÜÚÊ∂ñÊB”“v&˜Çr«¬÷FÇÊ÷ñ‚ÜÚÊáÇ¬ÚÊá¢í¬„bí6ˆÁFñÁVP¢6ˆÁ7BÇ“ÚÁÇ“g&ˆ“ÁÇ¬¢“ÚÁ¢“g&ˆ“Á†¢6ˆÁ7Br“ÚÊáÇ≤„"¬B“ÚÊá¢≤„ ¢ñbÑ÷FÇÊ'2áÇí‚r≤÷FÇÊ'2ÜGÇí«¬÷FÇÊ'2á¢í‚B≤÷FÇÊ'2ÜG¢íí6ˆÁFñÁVP¢6ˆÁ7BÇ“áÇ“ríÚÜGÇ«¬R”íí¬'Ç“áÇ≤ríÚÜGÇ«¬R”íê¢6ˆÁ7B¢“á¢“BíÚÜG¢«¬R”íí¬'¢“á¢≤BíÚÜG¢«¬R”íê¢6ˆÁ7BÊV"“÷FÇÊ÷ÇÉ¬÷FÇÊ÷ñ‚ÜÇ¬'Çí¬÷FÇÊ÷ñ‚Ü¢¬'¢íê¢ñbÜÊV"¬fó'7BbbÊV"√“÷FÇÊ÷ñ‚Ñ÷FÇÊ÷ÇÜÇ¬'Çí¬÷FÇÊ÷ÇÜ¢¬'¢ííífó'7B“ÊV ¢–¢ñbÜfó'7B¬í∞¢6ˆÁ7BB“÷FÇÊ÷ÇÉ¬fó'7B“„"Ú∆V‚ê¢6“ÁÇ“g&ˆ“ÁÇ≤GÇ¢@¢6“Á¢“g&ˆ“Á¢≤G¢¢@¢6“Áí“÷FÇÊ÷ÇÜ6“Áí¬g&ˆ“Áí≤„bê¢–¢–¢ÚÚ6ñvÊ&ˆ&G2ÊB˜FÜW"&˜ÜW2vóFÇ÷FW&ñ¬W"f6RG&rˆÊ6RW"÷FW&ñ¬¬Ê˜BˆÊ6RW"f6RÜ&F6ÇÁG2í‡¢ÚÚ∆6W2FÜB∆ˆB∆FW"&Rñ6∂VBW'íFÜR&WVC≤V6Ç÷W6Çó2ˆÊ«íWfW"FˆÊRˆÊ6R‡¢vñÊF˜rÊFDWfVÁD∆ó7FVÊW"ÇvvCß&WfV∆VBr¬Çí”‚≤6ˆÁ7B'V‚“Çí”‚≤7vVW66VÊRá66VÊRí”≤'V‚Çì≤f˜"Ü6ˆÁ7BBˆb≥C¬¬#S“ívñÊF˜rÁ6WEFñ÷V˜WBá'V‚¬Bì≤vñÊF˜rÁ6WDñÁFW'f¬á'V‚¬#í“¬≤ˆÊ6S¢G'VR“ê¢ÚÚ6÷W&&ó2FW7B6ˆ∆ñB7FFñ2÷W6ÜW2ˆÊ«í¬V6ÇvóFÇ&˜VÊFñÊr◊fˆ«V÷RÜñW&&6áíÜ6’&ó2ÁG2í‡¢6ˆÁ7B6’&ó2“7&VFT6’&ó2á66VÊR¬ÜÚí”‚∞¢ñbÜÚ””“fF"Êˆ&¶V7B«¬ÚÁW6W$FFÊ6’72í&WGW&‚wG&VRp¢ñbÜÚÁW6W$FFÊvÜ˜7Bí&WGW&‚w6V∆bp¢6ˆÁ7B÷B“ÜÚ2DÖ$TR‰÷W6ÇíÊ÷FW&ñ¬2DÖ$TR‰÷FW&ñ¬¬DÖ$TR‰÷FW&ñ≈µ“¬VÊFVfñÊV@¢ñbÜ÷Bbb'&íÊó4'&íÜ÷Bíbb÷BÁW6W$FFÚÊfˆ∆ñvRí&WGW&‚w6V∆bp¢ÚÚÊV"÷ñÁfó6ñ&∆RVffV7G2Ü∆ñváB6ˆÊW2¬v∆˜w2íÊWfW"7F˜FÜR6÷W&‡¢ñbÜ÷Bbb'&íÊó4'&íÜ÷Bíbb÷BÁG&Á7&VÁBbb÷BÊ˜6óGí¬„Rí&WGW&‚w6V∆bp¢&WGW&‚f«6P¢“ê¢6ˆÁ7BV∆ƒ6÷W&“Ü˜&ñvñ„¢DÖ$TRÂfV7F˜#2¬FW6ó&VC¢DÖ$TRÂfV7F˜#2í”‚∞¢&îFó&V7Fñˆ‚Á7V%fV7F˜'2ÜFW6ó&VB¬˜&ñvñ‚ê¢6ˆÁ7BFó7B“&îFó&V7Fñˆ‚Ê∆VÊwFÇÇê¢ñbÜFó7B¬„Rí&WGW&‚V∆∆VD6“Ê6˜íÜFW6ó&VBê¢&îFó&V7Fñˆ‚Ê◊V«Fó«ï66∆"ÉÚFó7Bê¢&ñ67FW"Á6WBÜ˜&ñvñ‚¬&îFó&V7Fñˆ‚ê¢&ñ67FW"Êf"“Fó7@¢6ˆÁ7BÜóG2“6’&ó2ÊÜóG2á&ñ67FW"ê¢f˜"Ü6ˆÁ7BÜóBˆbÜóG2í∞¢ñbÜÜóBÊˆ&¶V7BÁW6W$FFÊvÜ˜7Bí6ˆÁFñÁVP¢ÚÚˆÊ«í6ˆ∆ñB÷W6ÜW27F˜FÜR6÷W&‚&ñ‚ˆGW7BˆñÁG2ÜfR“ñ6≤&FóW2¬6ÚFÜWíW6VBFÚñÊ≤FÜP¢ÚÚ6÷W&ñ‚B&ÊFˆ“á6VV‚ñ‚FÜRÇÊ˜b∆ˆ6¬&W&Û¢ÜóG2ˆ‚ˆñÁG2B„b“vóFÇ˜V‚7G&VWB&VÜñÊBí‡¢ñbÇÜÜóBÊˆ&¶V7B2DÖ$TR‰÷W6ÇíÊó4÷W6Çí6ˆÁFñÁVP¢ñbÜó5VÊFW"ÜfF"Êˆ&¶V7B¬ÜóBÊˆ&¶V7Bíí6ˆÁFñÁVP¢ÚÚV˜∆Rv∆∂ñÊr7BÊB∆Vb6&G2ÊÚ∆ˆÊvW"ñÊ≤FÜR6÷W&ñ‚ÊB˜WB'íFÜV◊6V«fW2‡¢ñbá76W46÷W&ÜÜóBÊˆ&¶V7Bíí6ˆÁFñÁVP¢6ˆÁ7BG&fV¬“G&fVƒ&Vf˜&Uv∆¬ÜÜóBÊFó7FÊ6Rê¢ñbáG&fV¬¬‘îÂÙ$ÙÙ“í&ˆˆ‘&∆ˆ6∂VB“G'VP¢ñbáG&fV¬„“‘îÂÙ$ÙÙ“í&WGW&‚V∆∆VD6“Ê6˜íÜ˜&ñvñ‚íÊFE66∆VEfV7F˜"á&îFó&V7Fñˆ‚¬G&fV¬ê¢ÚÚÊÚ&ˆˆ“&VÜñÊBFÜR∆ñW#¢&ó6R˜fW"FÜRÜVBñÁ7FVBˆbW6ÜñÊrñÁFÚóB˜"Fá&˜VvÇFÜRv∆¬‡¢ÚÚ6÷∆¬6ñFWvó2ˆfg6WB∂VW2∆ˆˆ¥Bg&ˆ“vˆñÊr7G&ñváBF˜v‚‡¢6ˆÁ7Bf∆B“÷FÇÊ÷ÇÑ÷FÇÊ÷ñ‚É„"¬ÜóBÊFó7FÊ6R¢„bí¬G&fV¬¢÷FÇÊáó˜Bá&îFó&V7Fñˆ‚ÁÇ¬&îFó&V7Fñˆ‚Á¢íê¢6ˆÁ7BW“˜fW$ÜVBÜ˜&ñvñ‚¬&îFó&V7Fñˆ‚¬f∆B¬ñÁFW&ñ˜'2ÊñÁ6ñFRÚ"„b¢ñÊfñÊóGíê¢∆ñgDFó"Á6WBáWÁÇ“˜&ñvñ‚ÁÇ¬WÁí“˜&ñvñ‚Áí¬WÁ¢“˜&ñvñ‚Á¢ê¢6ˆÁ7B6∆ñ÷"“∆ñgDFó"Ê∆VÊwFÇÇê¢ñbÜ6∆ñ÷"‚„Rí∞¢&ñ67FW"Á6WBÜ˜&ñvñ‚¬∆ñgDFó"Ê◊V«Fó«ï66∆"ÉÚ6∆ñ÷"íê¢&ñ67FW"Êf"“6∆ñ÷ ¢6ˆÁ7B&∆ˆ6∂W"“6’&ó2ÊÜóG2á&ñ67FW"íÊfñÊBÇÜÇí”‚ÜÇÊˆ&¶V7B2DÖ$TR‰÷W6ÇíÊó4÷W6ÇbbÇÊˆ&¶V7BÁW6W$FFÊvÜ˜7Bbbó5VÊFW"ÜfF"Êˆ&¶V7B¬ÇÊˆ&¶V7Bíê¢ñbÇ&∆ˆ6∂W"í&WGW&‚V∆∆VD6“Á6WBáWÁÇ¬WÁí¬WÁ¢ê¢–¢ÚÚ6ˆ÷WFÜñÊr˜fW&ÜVBFˆÛ¢7Fíñ‚g&ˆÁBˆbFÜRv∆¬Ü6∆˜6R¬'WBÊWfW"ˆ‚FÜRf"6ñFRˆbóBí‡¢&WGW&‚V∆∆VD6“Ê6˜íÜ˜&ñvñ‚íÊFE66∆VEfV7F˜"á&îFó&V7Fñˆ‚¬G&fV¬ê¢–¢&WGW&‚V∆∆VD6“Ê6˜íÜFW6ó&VBê¢–†¢ÚÚñÊFˆ˜'2FÜR6÷W&ó2Ê˜B7VVW¶VB&WGvVV‚v∆«2Áí÷˜&S¢óB∂VW2óG2Ê˜&÷¬&ˆˆ“ÊBÁíF∆¬v∆¬¿¢ÚÚ'FóFñˆ‚˜"7W&ˆ&B&WGvVV‚óBÊBFÜR∆ñW"ó27WBvíÜÜñFFV‚íf˜"FÜBg&÷R¬∆ñ∂RFˆ∆¬w2Ü˜W6R‡¢ÚÚ&ˆˆ◊2ÜfRÊÚ6Vñ∆ñÊw2ÊB6óBf"g&ˆ“FÜR6óGí¬6ÚFÜW&Ró2Ê˜FÜñÊrV«6Rf˜"FÜR6÷W&FÚÜóB˜WG6ñFR‡¢6ˆÁ7B7WDÜñFFV‚“ÊWr6WC≈DÖ$TR‰ˆ&¶V7C4C‚Çê¢6ˆÁ7B7WDÊ˜r“ÊWr6WC≈DÖ$TR‰ˆ&¶V7C4C‚Çê¢6ˆÁ7BÜó2“ÊWrDÖ$TRÂfV7F˜#2Çê¢6ˆÁ7B&W7F˜&T7WB“Çí”‚≤f˜"Ü6ˆÁ7BÚˆb7WDÜñFFV‚íÚÁfó6ñ&∆R“G'VS≤7WDÜñFFV‚Ê6∆V"Çí–¢6ˆÁ7B7WDví“Ü6”¢DÖ$TRÂfV7F˜#2í”‚∞¢7WDÊ˜rÊ6∆V"Çê¢f˜"Ü6ˆÁ7BF&vWBˆb∂∆ˆˆµF&vWB¬Üó2Á6WBá˜2ÁÇ¬„í¬˜2Á¢ï“í∞¢&îFó&V7Fñˆ‚Á7V%fV7F˜'2áF&vWB¬6“ê¢6ˆÁ7B∆V‚“&îFó&V7Fñˆ‚Ê∆VÊwFÇÇê¢ñbÜ∆V‚¬„Rí6ˆÁFñÁVP¢&ñ67FW"Á6WBÜ6“¬&îFó&V7Fñˆ‚Ê◊V«Fó«ï66∆"ÉÚ∆V‚íê¢&ñ67FW"Êf"“÷FÇÊ÷ÇÉ„R¬∆V‚“„Rê¢f˜"Ü6ˆÁ7BÇˆb6’&ó2ÊÜóG2á&ñ67FW"íí∞¢6ˆÁ7BÚ“ÇÊˆ&¶V7B2DÖ$TR‰÷W6Ä¢ÚÚvÜˆ∆RñÁ7FÊ6VB6WG2Ü&VÊ6ÜW2¬&ˆˆ∑2í&RÊWfW"ÜñFFV„≤ˆÊ«í6ñÊv∆RF∆¬ñV6W3¢v∆«2¬'FóFñˆÁ2¬6ÜV«fW2‡¢ñbÇÚÊó4÷W6Ç«¬ÜÚ2VÊ∂Ê˜v‚2DÖ$TR‰ñÁ7FÊ6VD÷W6ÇíÊó4ñÁ7FÊ6VD÷W6Ç«¬ÚÁW6W$FFÊvÜ˜7B«¬ó5VÊFW"ÜfF"Êˆ&¶V7B¬Úíí6ˆÁFñÁVP¢ñbÇÚÊvVˆ÷WG'íÊ&˜VÊFñÊt&˜ÇíÚÊvVˆ÷WG'íÊ6ˆ◊WFT&˜VÊFñÊt&˜ÇÇê¢6ˆÁ7B&"“ÚÊvVˆ÷WG'íÊ&˜VÊFñÊt&˜Ç¢ñbÇÜ&"Ê÷ÇÁí“&"Ê÷ñ‚Áíí¢ÚÁ66∆RÁí¬„"í6ˆÁFñÁVP¢7WDÊ˜rÊFBÜÚê¢–¢–¢f˜"Ü6ˆÁ7BÚˆb7WDÜñFFV‚íñbÇ7WDÊ˜rÊÜ2ÜÚíí≤ÚÁfó6ñ&∆R“G'VS≤7WDÜñFFV‚ÊFV∆WFRÜÚí–¢f˜"Ü6ˆÁ7BÚˆb7WDÊ˜ríñbÇ7WDÜñFFV‚ÊÜ2ÜÚíbbÚÁfó6ñ&∆Rí≤ÚÁfó6ñ&∆R“f«6S≤7WDÜñFFV‚ÊFBÜÚí–¢–†¢ÚÚ∆6R6Fñˆ„¢6Ü˜w2'&ñVf«íˆ‚VÁFW&ñÊr‚&V¬FÜV‚ÜñFW2óG6V∆báFÜRVÁFW"'WGFˆ‚7Fó2vÜñ∆Rñ‚&ÊvRí‡¢∆WB6FñˆÂFñ÷W"“ ¢∆WBñ∆≈7˜C¢7G&ñÊr¬ÁV∆¬“ÁV∆¬¬ñ∆≈Ç“¬ñ∆≈¢“¬ñ∆ƒvR“ ¢6ˆÁ7B6Ü˜u7˜B“ÜÊWáC¢Ü˜G7˜B¬ÁV∆¬í”‚∞¢ÚÚvÜñ∆R6VFVC¢«vó2ˆffW"7FÊBÜÊWfW"∆VfRvˆ∆B6óB'WGFˆ‚Wí‚Ê˜Bˆ‚&ñFS¢ñ˜RvWBˆfbBFÜRVÊB‡¢ñbá6VFñÊrÁ6óGFñÊrbb6VFñÊrÁ6óGFñÊr”“&ñFU6VBí∞¢ñbÜ7FófU7˜B”“uı˜6VFVEıÚrí∞¢7FófU7˜B“uı˜6VFVEıÚp¢7˜B“ÁV∆¿¢6∆V%Fñ÷V˜WBÜ6FñˆÂFñ÷W"ê¢6Fñˆ‚ÊÜñFFV‚“G'VP¢7BÊÜñFFV‚“f«6P¢ñbÖıı5ETDîııDïDƒUıÚí7BÁ&V÷˜fTGG&ñ'WFRÇv&ñ÷FW67&ñ&VF'írê¢7BÁFWáD6ˆÁFVÁB“u7FÊBp¢–¢&WGW&‡¢–¢6ˆÁ7BñB“ÊWáCÚÊñBÛÚÁV∆¿¢ñbÜñB””“7FófU7˜Bí∞¢ÚÚ∂VW∆&V¬ñ‚7ñÊ2ñbvR7FˆˆBWñÁFÚFÜR6÷RÜ˜G7˜B‡¢ñbÜÊWáBbb7BÁFWáD6ˆÁFVÁB”“ÜÊWáBÊVÁFW"ÛÚtVÁFW"ríí7BÁFWáD6ˆÁFVÁB“ÊWáBÊVÁFW"ÛÚtVÁFW"p¢&WGW&‡¢–¢7FófU7˜B“ñ@¢7˜B“ÊWá@¢6∆V%Fñ÷V˜WBÜ6FñˆÂFñ÷W"ê¢ñbÇÊWáBí∞¢6Fñˆ‚ÊÜñFFV‚“G'VP¢7BÊÜñFFV‚“G'VP¢ñbÖıı5ETDîııDïDƒUıÚí7BÁ&V÷˜fTGG&ñ'WFRÇv&ñ÷FW67&ñ&VF'írê¢&WGW&‡¢–¢6FñˆÂFóF∆RÁFWáD6ˆÁFVÁB“ÊWáBÁFóF∆P¢6Fñˆ‰&ˆGíÁFWáD6ˆÁFVÁB“ÊWáBÊ&ˆGê¢6Fñˆ‚Ê6∆74∆ó7BÁFˆvv∆RÇvFˆ˜"÷6Fñˆ‚r¬ÊWáBÊñB””“v÷6w&ñÊBrê¢6Fñˆ‚ÊÜñFFV‚“f«6P¢ÚÚv∆≤÷ñ‚fVÁVR6‚ÜfR&ˆˆ“vóFÜ˜WB6W&FRÊV¬7Fñˆ‚Ñ÷4w&ñÊBí‡¢7BÊÜñFFV‚“ÜÊWáBÊ7Fñˆ‚«¬ÊWáBÁW6R«¬ÊWáBÊWÜóB«¬ÇñÁFW&ñ˜'2ÊñÁ6ñFRbbñÁFW&ñ˜'2Á&ˆˆ‘f˜"ÜÊWáBÊñBííê¢ÚÚñ‚7GVFñÚFÜRFW67&óFñˆ‚ÊB7Fñˆ‚fFRFˆvWFÜW#≤&WFñ‚FÜR˜&ñvñÊ¬Fñ÷W"f˜"66VÊW'í6FñˆÁ2‡¢ñbÇıı5ETDîııDïDƒUıÚ«¬7BÊÜñFFV‚í6FñˆÂFñ÷W"“vñÊF˜rÁ6WEFñ÷V˜WBÇÇí”‚≤6Fñˆ‚ÊÜñFFV‚“G'VR“¬Cê¢ñbÖıı5ETDîııDïDƒUıÚí∞¢6Fñˆ‚ÁF$ñÊFWÇ“7BÊÜñFFV‚Ú”¢ ¢ñbÜ7BÊÜñFFV‚í7BÁ&V÷˜fTGG&ñ'WFRÇv&ñ÷FW67&ñ&VF'írê¢V«6R7BÁ6WDGG&ñ'WFRÇv&ñ÷FW67&ñ&VF'ír¬v6◊FóF∆R6÷&ˆGírê¢–¢7BÁFWáD6ˆÁFVÁB“ÊWáBÊVÁFW"ÛÚtVÁFW"p¢–†¢∆WB÷62“¢ÚÚñÁFW&ñ˜'2ó2FV6∆&VB∆FW"ñ‚÷ñ‚Çì≤Fñ÷W"6‚fó&R&Vf˜&RFÜB¬6Ú&VBóBFVfVÁ6ófV«í‡¢6ˆÁ7BñÊFˆ˜'2“Çí”‚≤G'í≤&WGW&‚&ˆˆ∆V‚ÜñÁFW&ñ˜'2ÊñÁ6ñFRí“6F6Ç≤&WGW&‚G'VR“–¢6ˆÁ7B&∂R“Çí”‚ñÊFˆ˜'2Çíbb&∂U6FV∆∆óFRá&VÊFW&W"¬66VÊR¬S"¬v˜&∆BÊÜV÷í¬Çí”‚˜7BÁ&VÊFW"ÇííÚÚˆÊR÷ˆfb&VÊFW#≤S"∂VW2&ˆˆgF˜2˜&ˆG2&VF&∆RvÜV‚¶ˆˆ÷V@¢ÚÚFÜR6FV∆∆óFRñ7GW&Rf˜"FÜR÷ó2ˆÊRgV∆¬&VÊFW"&VB&6≤g&ˆ“FÜRuR¬vÜñ6Ç7F∆«2WfW'óFÜñÊrf˜"¢ÚÚ÷ˆ÷VÁB‚óBW6VBFÚ'V‚f˜W"6V6ˆÊG2gFW"FÜR6óGí7F'FVB∆ˆFñÊr¬ñ‚FÜR÷ñFF∆RˆbFÜR˜VÊñÊs≤Ê˜ró@¢ÚÚ'VÁ2vÜV‚FÜR∆ñW"˜VÁ2FÜR÷VÁRáFÜR6óGíÜˆ∆G27Fñ∆¬&VÜñÊBóB¬6ÚÊ˜FÜñÊr7GWGFW'2í¬ÊBFÜR÷ ¢ÚÚ7Fñ∆¬G&w2óBˆ‚FV÷ÊBñbóBó2Ê˜BFÜW&RñWB‡¢&∂UvÜVÂ7Fñ∆¬“Çí”‚≤ñbÇ6FV∆∆óFUW&¬ÇíbbñÊFˆ˜'2ÇíbbFˆ7V÷VÁBÊ&ˆGíÊ6∆74∆ó7BÊ6ˆÁFñÁ2Çw&ñ¬◊6áWBríí≤G'í≤&∂RÇí“6F6Ç≤Ú¢fV7F˜"÷¢Ú““–¢∆WBFV'VufñWs¢∂ÁV÷&W%µ“¬ÁV÷&W%µ’“¬ÁV∆¬“ÁV∆¿¢ÚÚFWbˆÊ«íÉˆFV'Vv÷ì¢Ü˜r∆ˆÊrFÜRv÷R∆ˆvñ2ÊBFÜRG&r7V&÷ó76ñˆ‚F∂RW"g&÷R¬ÊBˆÊRg&÷Rw2G&r6∆«2‡¢6ˆÁ7BDUeıU$b“ñ◊˜'BÊ÷WFÊVÁb‰DUbbb∆ˆ6Fñˆ‚Á6V&6ÇÊñÊ6«VFW2ÇvFV'Vv÷rê¢6ˆÁ7BW&e7FB“≤„¢¬WC¢¬&V„¢¬GC¢–¢ñbÑDUeıU$bíˆ&¶V7BÊ76ñv‚ávñÊF˜r¬∞¢ıˆ6’&ó3¢Çí”‚á≤6ó¶S¢6’&ó2Á6ó¶RÇí¬VÊFñÊs¢6’&ó2ÁVÊFñÊrÇí“í¿¢ı˜&ˆw&◊3¢Çí”‚á&VÊFW&W"ÊñÊfÚÁ&ˆw&◊2ÛÚµ“íÊ÷Çáí”‚G∑ÊñG“G≤á2VÊ∂Ê˜v‚2≤GóS¢7G&ñÊr“íÁGóW“G∑Ê66ÜT∂WíÁ6∆ñ6RÉ¬có÷í¿¢ı˜7Fñ∆√¢á#¢ÁV÷&W"í”‚≤˜7BÁ6Ê6Ü˜Bá"ì≤6ˆÁ7BW&¬“6Áf2ÁFÙFFU$¬Çvñ÷vR˜Êrrì≤˜7BÁ&W7F˜&RÇì≤&WGW&‚W&¬“¿¢ıˆG&t'&V∂F˜v„¢Ü∆ñ÷óB“3í”‚∞¢ÚÚ÷W6ÜW2FÜBv˜V∆B&RG&v‚Ê˜ráfó6ñ&∆R6Üñ‚¬ñ‚FÜRfñWrg'W7GV“í¬w&˜WVB'íFÜVó"F˜÷∆WfV¬&VÁB‡¢6ˆÁ7Bg"“ÊWrDÖ$TR‰g'W7GV“ÇíÁ6WDg&ˆ’&ˆ¶V7Fñˆ‰÷G&óÇÜÊWrDÖ$TR‰÷G&óÉBÇíÊ◊V«Fó«î÷G&ñ6W2Ü6÷W&Á&ˆ¶V7Fñˆ‰÷G&óÇ¬6÷W&Ê÷G&óÖv˜&∆DñÁfW'6Ríê¢6ˆÁ7B7Ç“ÊWrDÖ$TRÂ7ÜW&RÇí¬w&˜W2“ÊWr÷«7G&ñÊr¬≤G&w3¢ÁV÷&W#≤G&ó3¢ÁV÷&W#≤6ÜF˜s¢ÁV÷&W#≤∂ñG3¢7G&ñÊuµ“”‚Çê¢f˜"Ü6ˆÁ7BF˜ˆb66VÊRÊ6Üñ∆G&V‚í∞¢6ˆÁ7B∂Wí“G∑F˜ÊÊ÷R«¬F˜ÁGóW“2G∑F˜ÊñG÷ ¢6ˆÁ7Bv∆≤“ÜÛ¢DÖ$TR‰ˆ&¶V7C4Bí”‚∞¢ñbÇÚÁfó6ñ&∆Rí&WGW&‡¢6ˆÁ7B““Ú2DÖ$TR‰÷W6Ä¢ñbÇÜ“Êó4÷W6Ç«¬ÜÚ2DÖ$TRÂˆñÁG2íÊó5ˆñÁG2«¬ÜÚ2DÖ$TRÂ7&óFRíÊó57&óFRíbb“ÊvVˆ÷WG'íí∞¢ñbÇ“ÊvVˆ÷WG'íÊ&˜VÊFñÊu7ÜW&Rí“ÊvVˆ÷WG'íÊ6ˆ◊WFT&˜VÊFñÊu7ÜW&RÇê¢7ÇÊ6˜íÜ“ÊvVˆ÷WG'íÊ&˜VÊFñÊu7ÜW&RíÊ«î÷G&óÉBÜ“Ê÷G&óÖv˜&∆Bê¢ñbÇ“Êg'W7GV‘7V∆∆VB«¬Ü“2DÖ$TR‰ñÁ7FÊ6VD÷W6ÇíÊó4ñÁ7FÊ6VD÷W6Ç«¬g"ÊñÁFW'6V7G57ÜW&Rá7Çíí∞¢6ˆÁ7Br“w&˜W2ÊvWBÜ∂WííÛÚ≤G&w3¢¬G&ó3¢¬6ÜF˜s¢¬∂ñG3¢µ“27G&ñÊuµ“–¢ñbÜrÊ∂ñG2Ê∆VÊwFÇ¬BírÊ∂ñG2ÁW6ÇÜG∂“ÊvVˆ÷WG'íÁGóRÁ&W∆6RÇtvVˆ÷WG'ír¬rró“ÚG¥'&íÊó4'&íÜ“Ê÷FW&ñ¬íÚG∂“Ê÷FW&ñ¬Ê∆VÊwFá÷÷G6¢Ü“Ê÷FW&ñ¬2DÖ$TR‰÷FW&ñ¬íÁGóRÁ&W∆6RÇt÷W6Çr¬rríÁ&W∆6RÇt÷FW&ñ¬r¬rró“G∂“ÊÊ÷RÚ¢G∂“ÊÊ÷W÷¢rw‘G∑7ÇÊ6VÁFW"ÁÇÁFÙfóÜVBÉó“¬G∑7ÇÊ6VÁFW"Á¢ÁFÙfóÜVBÉó÷ê¢6ˆÁ7B÷G2“'&íÊó4'&íÜ“Ê÷FW&ñ¬íÚ“Ê÷FW&ñ¬Ê∆VÊwFÇ¢¢rÊG&w2≥“÷G3≤rÁG&ó2≥“ÇÜ“ÊvVˆ÷WG'íÊñÊFWÇÚ“ÊvVˆ÷WG'íÊñÊFWÇÊ6˜VÁB¢“ÊvVˆ÷WG'íÊvWDGG&ñ'WFRÇw˜6óFñˆ‚rìÚÊ6˜VÁBÛÚíÚ2í¢ÇÜ“2DÖ$TR‰ñÁ7FÊ6VD÷W6ÇíÊ6˜VÁBÛÚê¢ñbÜ“Ê67E6ÜF˜rírÁ6ÜF˜r≥“÷G0¢w&˜W2Á6WBÜ∂Wí¬rê¢–¢–¢f˜"Ü6ˆÁ7B2ˆbÚÊ6Üñ∆G&V‚ív∆≤Ü2ê¢–¢v∆≤áF˜ê¢–¢&WGW&‚≤‚‚Êw&˜W2ÊVÁG&ñW2Çï“Á6˜'BÇÜ¬"í”‚%≥“ÊG&w2“≥“ÊG&w2íÁ6∆ñ6RÉ¬∆ñ÷óBíÊ÷ÇÖ∂≤¬e“í”‚G∑bÊG&w7÷BG∑bÁ6ÜF˜w◊2G¥÷FÇÁ&˜VÊBábÁG&ó2Úó÷≤G∂∑“¬G∑bÊ∂ñG2Ê¶ˆñ‚Çrró÷ê¢“¿¢ı˜&î6˜7C¢Çí”‚≤6ˆÁ7B&2“ÊWrDÖ$TRÂ&ñ67FW"Çì≤6ˆÁ7BÚ“ÊWrDÖ$TRÂfV7F˜#2á˜2ÁÇ¬„b¬˜2Á¢ì≤6’&ó2ÊÜóG2á&2ì≤6ˆÁ7BC“W&f˜&÷Ê6RÊÊ˜rÇì≤∆WB‚“≤f˜"Ü∆WBí“≤í¬C≤í≤≤í≤6ˆÁ7B“ÜíÚCí¢÷FÇÂí¢#≤&2Á6WBÜÚ¬ÊWrDÖ$TRÂfV7F˜#2Ñ÷FÇÁ6ñ‚Üí¬„#R¬÷FÇÊ6˜2Üííì≤&2Êf"“É≤‚≥“6’&ó2ÊÜóG2á&2íÊ∆VÊwFÇ“&WGW&‚≤◊5W%&ì¢≤ÇáW&f˜&÷Ê6RÊÊ˜rÇí“CíÚCíÁFÙfóÜVBÉ2í¬‚““¿¢ı˜W&c¢Çí”‚≤6ˆÁ7B"“≤g&÷W3¢W&e7FBÊ‚¬g3¢W&e7FBÊGBÚ≤áW&e7FBÊ‚ÚW&e7FBÊGBíÁFÙfóÜVBÉí¢¬WD◊3¢≤áW&e7FBÁWBÚ÷FÇÊ÷ÇÉ¬W&e7FBÊ‚ííÁFÙfóÜVBÉ"í¬&V‰◊3¢≤áW&e7FBÁ&V‚Ú÷FÇÊ÷ÇÉ¬W&e7FBÊ‚ííÁFÙfóÜVBÉ"í”≤W&e7FBÊ‚“W&e7FBÁWB“W&e7FBÁ&V‚“W&e7FBÊGB“≤&WGW&‚"“¿¢ıˆ&∆Ê¥6ÜV6≥¢Çí”‚≤&∆Êµ7FvR“≤&∆Ê¥B““¿¢ıˆG&u7FG3¢Çí”‚≤6ˆÁ7Bí“&VÊFW&W"ÊñÊfÛ≤íÊWFı&W6WB“f«6S≤íÁ&W6WBÇì≤˜7BÁ&VÊFW"Çì≤6ˆÁ7B"“≤6∆«3¢íÁ&VÊFW"Ê6∆«2¬G&ó3¢íÁ&VÊFW"ÁG&ñÊv∆W2¬vV˜3¢íÊ÷V÷˜'íÊvVˆ÷WG&ñW2¬FWÉ¢íÊ÷V÷˜'íÁFWáGW&W2¬&ˆw3¢íÁ&ˆw&◊3ÚÊ∆VÊwFÇÛÚ¬&FñÛ¢∑&VÊFW&W"ÊvWEóÜV≈&FñÚÇíÁFÙfóÜVBÉ"í”≤íÊWFı&W6WB“G'VS≤&WGW&‚"“¿¢“ê¢∆WB6∆V$ó"“¢ñbÜñ◊˜'BÊ÷WFÊVÁb‰DUbbb∆ˆ6Fñˆ‚Á6V&6ÇÊñÊ6«VFW2ÇvFV'Vv÷rííˆ&¶V7BÊ76ñv‚ávñÊF˜r¬≤ı˜fñWs¢áÛ¢ÁV÷&W%µ“¬CÛ¢ÁV÷&W%µ“í”‚≤FV'VufñWr“bbBÚ∑¬E“¢ÁV∆√≤ñÁG&ıB““¬ıˆ6∆V$ó#¢Ü≥¢ÁV÷&W"í”‚≤6∆V$ó"“≤“¬ı˜6∑ñ∆ñÊS¢Üˆ„¢&ˆˆ∆V‚í”‚6∑ñ∆ñÊRÁ6Ü˜rÜˆ‚í¬ıˆÜñFS¢ÜÊ÷S¢7G&ñÊr¬ˆ‚“f«6Rí”‚≤6ˆÁ7BÚ“66VÊRÊvWDˆ&¶V7D'îÊ÷RÜÊ÷Rì≤ñbÜÚíÚÁfó6ñ&∆R“ˆ„≤&WGW&‚Ú“¬ı˜&W3¢Çí”‚∑&VÊFW&W"ÊvWEóÜV≈&FñÚÇíÁFÙfóÜVBÉ2í¬ı˜66VÊS¢Çí”‚66VÊR¬ıˆf6ñÊs¢Çí”‚≤6ˆÁ7B“ÜfF"Êˆ&¶V7BÁW6W$FFÁW'6ˆ‚2DÖ$TR‰ˆ&¶V7C4B¬VÊFVfñÊVBíÛÚfF"Êˆ&¶V7C≤6ˆÁ7Bb“ÊWrDÖ$TRÂfV7F˜#2É¬¬íÊ«ïVFW&Êñˆ‚áÊvWEv˜&∆EVFW&Êñˆ‚ÜÊWrDÖ$TRÂVFW&Êñˆ‚Çííì≤&WGW&‚≤&ˆ˜C¢∂fF"Êˆ&¶V7BÁ&˜FFñˆ‚ÁíÁFÙfóÜVBÉ2í¬&ˆGì¢¥÷FÇÊF„"ábÁÇ¬bÁ¢íÁFÙfóÜVBÉ2í¬÷˜fS¢÷FÇÊáó˜BáfV¬ÁÇ¬fV¬Á¢í‚„2Ú¥÷FÇÊF„"áfV¬ÁÇ¬fV¬Á¢íÁFÙfóÜVBÉ2í¢ÁV∆¬¬7VVC¢¥÷FÇÊáó˜BáfV¬ÁÇ¬fV¬Á¢íÁFÙfóÜVBÉ"í““¬ı˜6WDw&Üñ73¢Üs¢w&Üñ72í”‚≤6WDw&Üñ72Ürì≤«îw&Üñ72Çí“¬ıˆÁ73¢Çí”‚7&˜vBÊFV'VrÇí¬ı˜FÁ3¢Üì¢ÁV÷&W"í”‚≤6ˆÁ7B‚“7&˜vBÊFV'VrÇï∂ï”≤ñbÇ‚í&WGW&‚ÁV∆√≤6ˆÁ7B&2“ÊWrDÖ$TRÂ&ñ67FW"ÜÊWrDÖ$TRÂfV7F˜#2Ü‚ÁÇ≤2¬„¬‚Á¢í¬ÊWrDÖ$TRÂfV7F˜#2Ç”¬¬íì≤6ˆÁ7BÜóB“7&˜vBÁñ6≤á&2ì≤ñbÜÜóBí˜VÂ&W6ñFVÁBÜÜóBì≤&WGW&‚ÜóCÚÊÊ÷RÛÚÁV∆¬“¬ıˆñÊfÛ¢Çí”‚á≤6∆«3¢&VÊFW&W"ÊñÊfÚÁ&VÊFW"Ê6∆«2¬G&ñÊv∆W3¢&VÊFW&W"ÊñÊfÚÁ&VÊFW"ÁG&ñÊv∆W2¬vVˆ÷WG&ñW3¢&VÊFW&W"ÊñÊfÚÊ÷V÷˜'íÊvVˆ÷WG&ñW2¬FWáGW&W3¢&VÊFW&W"ÊñÊfÚÊ÷V÷˜'íÁFWáGW&W2“í¬ıˆ˜V„¢á¢7G&ñÊrí”‚VíÊ˜V‚á2&÷WFW'3«GóVˆbVíÊ˜V„Â≥“í¬ı˜ñ6≥¢á7É¢ÁV÷&W"¬7ì¢ÁV÷&W"í”‚∞¢6ˆÁ7B&2“ÊWrDÖ$TRÂ&ñ67FW"Çì≤&2Á6WDg&ˆ‘6÷W&ÜÊWrDÖ$TRÂfV7F˜#"Çá7ÇÚñÊÊW%vñGFÇí¢"“¬“á7íÚñÊÊW$ÜVñváBí¢"≤í¬6÷W&ê¢&WGW&‚&2ÊñÁFW'6V7Dˆ&¶V7G2á66VÊRÊ6Üñ∆G&V‚¬G'VRíÁ6∆ñ6RÉ¬BíÊ÷ÇÜÇí”‚≤6ˆÁ7BÚ“ÇÊˆ&¶V7B2DÖ$TR‰÷W6É≤6ˆÁ7B6Üñ„¢7G&ñÊuµ““µ”≤f˜"Ü∆WB„¢DÖ$TR‰ˆ&¶V7C4B¬ÁV∆¬“Û≤„≤‚“‚Á&VÁBí6Üñ‚ÁW6ÇÜ‚ÊÊ÷R«¬‚ÁGóRê¢6ˆÁ7B““Ñ'&íÊó4'&íÜÚÊ÷FW&ñ¬íÚÚÊ÷FW&ñ≈≥“¢ÚÊ÷FW&ñ¬í2DÖ$TR‰÷W6Ö7FÊF&D÷FW&ñ¬¬VÊFVfñÊV@¢&WGW&‚≤C¢∂ÇÊFó7FÊ6RÁFÙfóÜVBÉ"í¬¢ÇÁˆñÁBÁFÙ'&íÇíÊ÷Çábí”‚∑bÁFÙfóÜVBÉ"íí¬vVÛ¢ÚÊvVˆ÷WG'ìÚÁGóR¬&◊3¢ÜÚÊvVˆ÷WG'í2VÊ∂Ê˜v‚2≤&÷WFW'3Û¢VÊ∂Ê˜v‚“ìÚÁ&÷WFW'2¬6ˆ√¢”ÚÊ6ˆ∆˜#ÚÊvWDÜWÖ7G&ñÊsÚ‚Çí¬6Üñ„¢6Üñ‚Ê¶ˆñ‚Çs¬rí““ê¢“¬ıˆvófS¢Ü„¢ÁV÷&W"í”‚≤vWE6fRÇíÊ∆VFvW"≥“‚“¬ı˜7vñ”¢Çí”‚á≤7vñ÷÷ñÊr¬7vñ‘÷˜fS¢∑7vñ‘÷˜fRÁFÙfóÜVBÉ"í¬Fñ«C¢≤ÇÇÜfF"Êˆ&¶V7BÁW6W$FFÁW'6ˆ‚2DÖ$TR‰ˆ&¶V7C4B¬VÊFVfñÊVBìÚÁ&˜FFñˆ‚ÁÇÛÚíÁFÙfóÜVBÉ"íí¬F˜¢ÜfF"Êˆ&¶V7BÁW6W$FFÊ∆ˆˆ≤2≤F˜Û¢ÁV÷&W"“¬VÊFVfñÊVBìÚÁF˜¬6fVC¢7vñ’6fVB“í¬ı˜G&ffñ3¢Çí”‚G&ffñ2ÊFV'VrÇí¬ı˜˜'G&óDÜì¢Çí”‚˜'G&óE6Ü˜BÉ¬VÊFVfñÊVB¬G'VRí¬ı˜6óC¢Çí”‚6VFñÊrÁ6óBá≤É¢˜2ÁÇ¬£¢˜2Á¢¬ñs¢¬ì¢„CR“2&÷WFW'3«GóVˆb6VFñÊrÁ6óCÂ≥“¬fF"Êˆ&¶V7Bí¬ı˜FÉ¢Çí”‚≤vWE6fRÇíÁFÑ˜V‚“G'VR“¬ı˜W6S¢ÜñC¢7G&ñÊrí”‚≤6ˆÁ7BR“ÜñÁFW&ñ˜'2ÁW6W2Çí2'&ì«≤ñC¢7G&ñÊs≤W6SÛ¢Çí”‚fˆñB”‚íÊfñÊBÇáÇí”‚ÇÊñB””“ñBì≤SÚÁW6SÚ‚Çì≤&WGW&‚R“¬ıˆ6”¢áì¢ÁV÷&W"¬ì¢ÁV÷&W"¬C¢ÁV÷&W"í”‚≤6’ñr“ì≤6’óF6Ç“ì≤6‘Fó7B“6‘Fó7Dvˆ¬“B“¬ıˆ6‘Fó7C¢Çí”‚6‘Fó7B¬ı˜G¢áÉ¢ÁV÷&W"¬£¢ÁV÷&W"í”‚≤˜2ÁÇ“É≤˜2Á¢“¢“¬ıˆfñÊC¢áC¢7G&ñÊrí”‚fñÊE7˜BáBìÚÊñBÛÚÁV∆¬¬ıˆ&∆ˆ6∂W'3¢Çí”‚&∆ˆ6∂W'2Á6∆ñ6RÇí¬ıˆ&˜VÊG3¢Çí”‚ñÁFW&ñ˜'2Ê&˜VÊG2ÇíÛÚÜÜˆ÷W3ÚÊñÁ6ñFRÚÜˆ÷W2Ê&˜VÊG2Çí¢ÁV∆¬í¬ııDÖ$TS¢DÖ$TR¬ı˜G&fV√¢áC¢7G&ñÊr¬VÁFW"“f«6Rí”‚G&fVƒÜˆˆ≤áB¬VÁFW"í¬ıˆvı7˜C¢ÜñC¢7G&ñÊrí”‚≤6ˆÁ7BÇ“7G&VWE7˜G2ÊfñÊBÇáÇí”‚ÇÊñB””“ñBíÛÚv˜&∆BÊÜ˜G7˜G2ÊfñÊBÇáÇí”‚ÇÊñB””“ñBì≤ñbÜÇíG&fV≈FÚÜÇì≤&WGW&‚Ç“¬ı˜7˜EFóF∆W3¢Çí”‚v˜&∆BÊÜ˜G7˜G2Ê÷ÇÜÇí”‚ÇÁFóF∆Rí¬ı˜&ˆˆ◊3¢Çí”‚v˜&∆BÊÜ˜G7˜G2Êfñ«FW"ÇÜÇí”‚ñÁFW&ñ˜'2Á&ˆˆ‘f˜"ÜÇÊñBííÊ÷ÇÜÇí”‚ÇÊñBí¬ıˆVÁFW#¢á¢7G&ñÊrí”‚≤6ˆÁ7BÇ“v˜&∆BÊÜ˜G7˜G2ÊfñÊBÇáÇí”‚áÇÊñB””“«¬ÇÊ7Fñˆ‚””“íbbñÁFW&ñ˜'2Á&ˆˆ‘f˜"áÇÊñBíì≤&WGW&‚ÇÚVÁFW%&ˆˆ“ÜÇí¢f«6R“¬ı˜˜3¢Çí”‚á≤É¢˜2ÁÇ¬£¢˜2Á¢¬ì¢∂∆WfV≈íÁFÙfóÜVBÉ"í¬6óGFñÊs¢6VFñÊrÁ6óGFñÊr“í¬ıˆÊV#¢Çí”‚ÜñÁFW&ñ˜'2ÊñÁ6ñFRÚÜñÁFW&ñ˜'2ÁW6W2Çí2Ü˜G7˜Eµ“í¢7G&VWE7˜G2íÊ÷ÇáRí”‚á≤ñC¢RÊñB¬VÁFW#¢RÊVÁFW"¬C¢¥÷FÇÊáó˜BáRÁÇ“˜2ÁÇ¬RÁ¢“˜2Á¢íÁFÙfóÜVBÉ"í“ííÊfñ«FW"ÇáRí”‚RÊB¬"„Rí¬ı˜6C¢Çí”‚≤&∂U6FV∆∆óFRá&VÊFW&W"¬66VÊR¬#Bì≤&WGW&‚6FV∆∆óFUW&¬Çí“¬ıˆˆ'3¢Çí”‚v˜&∆BÊˆ'7F6∆W2¬ıˆ&V¢ÜñC¢7G&ñÊrí”‚≤fˆñBVÁFW$Üˆ÷RÜñB2&÷WFW'3«GóVˆbVÁFW$Üˆ÷SÂ≥“¬G'VRí“¬ı˜7˜G3¢á¢7G&ñÊrí”‚7G&VWE7˜G2Êfñ«FW"Çá2í”‚2ÊñBÊñÊ6«VFW2áííÊ÷Çá2í”‚á≤ñC¢2ÊñB¬É¢∑2ÁÇÁFÙfóÜVBÉí¬£¢∑2Á¢ÁFÙfóÜVBÉí“íí¬ıˆ6◊˜3¢Çí”‚∂6÷W&Á˜6óFñˆ‚ÁÇ¬6÷W&Á˜6óFñˆ‚Áí¬6÷W&Á˜6óFñˆ‚Á¢¬6‘Fó7B¬6‘Fó7Dvˆ≈“¬ıˆ7&˜vDˆ'3¢Çí”‚7&˜vDˆ'7F6∆W2¬ıˆ÷≥¢Çí”‚≤6ˆÁ7B"“fF"Êˆ&¶V7C≤6ˆÁ7BÜB“"ÊvWDˆ&¶V7D'îÊ÷RÇ$ÜVB"ì≤&WGW&‚≤Ü3¢GóVˆb"ÁW6W$FFÁ6WD÷∂WW¬∂ñG3¢ÜBÚÜBÊ6Üñ∆G&V‚Ê÷ÇÜ2í”‚2ÁGóR≤#¢"≤2Ê6Üñ∆G&V‚Ê∆VÊwFÇí¢ÁV∆¬¬fV÷∆S¢"ÁW6W$FFÁW'6ˆ„ÚÊvWDˆ&¶V7D'îÊ÷RÇ$fV÷∆R"íÚ¢““¬ı˜6Ü˜C¢Ü¢ÁV÷&W%µ“¬C¢ÁV÷&W%µ“í”‚∞¢6ˆÁ7B2“ÊWrDÖ$TRÂW'7V7FófT6÷W&És¬„b¬„R¬#ì≤2Á˜6óFñˆ‚Á6WBÜ≥“¬≥“¬≥%“ì≤2Ê∆ˆˆ¥BáE≥“¬E≥“¬E≥%“ê¢6ˆÁ7Br“3c¬Ç“c¬'B“ÊWrDÖ$TRÂvV$t≈&VÊFW%F&vWBÖr¬Çì≤'BÁFWáGW&RÊ6ˆ∆˜%76R“DÖ$TRÂ5$t$6ˆ∆˜%76P¢&VÊFW&W"Á6WE&VÊFW%F&vWBá'Bì≤&VÊFW&W"Á&VÊFW"á66VÊR¬2ì≤&VÊFW&W"Á6WE&VÊFW%F&vWBÜÁV∆¬ê¢6ˆÁ7BÇ“ÊWrVñÁCÑ'&íÖr¢Ç¢Bì≤&VÊFW&W"Á&VE&VÊFW%F&vWEóÜV«2á'B¬¬¬r¬Ç¬Çê¢6ˆÁ7B7b“Fˆ7V÷VÁBÊ7&VFTV∆V÷VÁBÇv6Áf2rì≤7bÁvñGFÇ“s≤7bÊÜVñváB“É≤6ˆÁ7Br“7bÊvWD6ˆÁFWáBÇs&Brí≤6ˆÁ7Bñ““rÊ7&VFTñ÷vTFFÖr¬Çê¢f˜"Ü∆WBí“≤í¬É≤í≤≤íñ“ÊFFÁ6WBáÇÁ7V&'&íÇÑÇ““íí¢r¢B¬ÑÇ“íí¢r¢Bí¬í¢r¢Bê¢rÁWDñ÷vTFFÜñ“¬¬ì≤&WGW&‚7bÁFÙFFU$¬Çê¢“¬ıˆf6S¢ÜGí“í”‚∞¢6ˆÁ7B2“ÊWrDÖ$TRÂW'7V7FófT6÷W&É#¬¬„R¬Sê¢6ˆÁ7Bá“ÊWrDÖ$TRÂfV7F˜#2Çì≤ÜfF"Êˆ&¶V7BÊvWDˆ&¶V7D'îÊ÷RÇtÜVBríÛÚfF"Êˆ&¶V7BíÊvWEv˜&∆E˜6óFñˆ‚Üáê¢6ˆÁ7BgvB“ÊWrDÖ$TRÂfV7F˜#2É¬¬íÊ«ïVFW&Êñˆ‚ÜfF"Êˆ&¶V7BÊvWEv˜&∆EVFW&Êñˆ‚ÜÊWrDÖ$TRÂVFW&Êñˆ‚Çííê¢2Á˜6óFñˆ‚Ê6˜íÜáíÊFE66∆VEfV7F˜"ÜgvB¬”„ì≤2Á˜6óFñˆ‚Áí≥“„R≤Gì≤2Ê∆ˆˆ¥BÜáÁÇ¬áÁí≤„R¬áÁ¢ê¢6ˆÁ7B'B“ÊWrDÖ$TRÂvV$t≈&VÊFW%F&vWBÉC¬Cì≤'BÁFWáGW&RÊ6ˆ∆˜%76R“DÖ$TRÂ5$t$6ˆ∆˜%76P¢&VÊFW&W"Á6WE&VÊFW%F&vWBá'Bì≤&VÊFW&W"Á&VÊFW"á66VÊR¬2ì≤&VÊFW&W"Á6WE&VÊFW%F&vWBÜÁV∆¬ê¢6ˆÁ7BÇ“ÊWrVñÁCÑ'&íÉC¢C¢Bì≤&VÊFW&W"Á&VE&VÊFW%F&vWEóÜV«2á'B¬¬¬C¬C¬Çê¢6ˆÁ7B7b“Fˆ7V÷VÁBÊ7&VFTV∆V÷VÁBÇv6Áf2rì≤7bÁvñGFÇ“7bÊÜVñváB“C≤6ˆÁ7Br“7bÊvWD6ˆÁFWáBÇs&Brí≤6ˆÁ7Bñ““rÊ7&VFTñ÷vTFFÉC¬Cê¢f˜"Ü∆WBí“≤í¬C≤í≤≤íñ“ÊFFÁ6WBáÇÁ7V&'&íÇÉ3ìí“íí¢c¬ÉC“íí¢cí¬í¢cê¢rÁWDñ÷vTFFÜñ“¬¬ì≤&WGW&‚7bÁFÙFFU$¬Çê¢““ê¢6WDñÁFW'f¬Ü&∂R¬¢c¢íÚÚ&Vg&W6ÜVB&&V«ê¢6ˆÁ7BG&t÷“Çí”‚∞¢ñbÇ÷7GÇí&WGW&‡¢G&t÷ñÊñ÷Ü÷7GÇ¬÷ÁvñGFÇ¬÷ÊÜVñváB¬˜2¬ÊWBÁVW'2Çíê¢–†¢6ˆÁ7BWFFR“ÜGC¢ÁV÷&W"¬7G&ñFS¢ÁV÷&W"í”‚∞¢¶á&÷˜fW2ÁFñ6≤ÜGBê¢6W'fW$÷˜fW3ÚÁFñ6≤ÜGBê¢÷&∂WBÁFñ6≤ÜGBê¢ñÁFW&ñ˜'2ÁFñ6≤ÜGBê¢6ˆÁ7BÊ˜r“FFRÊÊ˜rÇê¢Fñ6¥÷&∂WBÜGB¬Ê˜rê¢6ˆÁ7BÊWáE6V6ˆ‚“6V6ˆ‰BÜÊ˜rê¢ñbÜÊWáE6V6ˆ‚”“6V6ˆ‚í∞¢6V6ˆ‚“ÊWáE6V6ˆ‡¢«î∆ˆˆ≤Çê¢VíÁ&Vg&W6ÇÇê¢–¢6ˆÁ7B7G&VWD'W7í“&WfV∆VB«¬ñÁFW&ñ˜'2ÊñÁ6ñFR«¬Üˆ÷W3ÚÊñÁ6ñFR«¬&ˆˆ‘'W7í«¬VíÊó4˜V‚Çí«¬÷VÁF˜"Êó4˜V‚Çê¢«¬Fˆ7V÷VÁBÊ&ˆGíÊ6∆74∆ó7BÊ6ˆÁFñÁ2Çw6ÜVWB÷˜V‚rí«¬Fˆ7V÷VÁBÊ&ˆGíÊ6∆74∆ó7BÊ6ˆÁFñÁ2Çv62◊6ÜVWB÷ˆ‚rí«¬Fˆ7V÷VÁBÊvWDV∆V÷VÁD'îñBÇvvB÷÷ˆF¬rê¢ñbá7G&VWD'W7íí7F˜76ñÊu7VV6ÇÇê¢7&˜vDˆ'7F6∆W2“7&˜vBÁFñ6≤ÜGB¬ñÁFW&ñ˜'2ÊñÁ6ñFRÚVÊFVfñÊVB¢≤É¢fF"Êˆ&¶V7BÁ˜6óFñˆ‚ÁÇ¬£¢fF"Êˆ&¶V7BÁ˜6óFñˆ‚Á¢“¬7G&VWD'W7íê¢∞¢ÚÚw&VWC¢V'2&W6ñFR&W6ñFVÁB¬∆VfW2„R2gFW"ñ˜Rv∆≤ˆfb¬ÊB7FW26ñFRgFW"b2WfV‚ñ`¢ÚÚñ˜R∆ñÊvW"ñ‚7&˜vBÜ6ˆ÷W2&6≤FÜRÊWáBFñ÷Rñ˜Rv∆≤WFÚ6ˆ÷VˆÊRí‡¢6ˆÁ7BÊV"“VíÊó4˜V‚ÇíbbñÁFW&ñ˜'2ÊñÁ6ñFRbb7&˜vBÊÊV&W7BÜfF"Êˆ&¶V7BÁ˜6óFñˆ‚ÁÇ¬fF"Êˆ&¶V7BÁ˜6óFñˆ‚Á¢¬"„"ê¢w&VWD6ˆˆ¬“÷FÇÊ÷ÇÉ¬w&VWD6ˆˆ¬“GBê¢ñbÜÊV"bbw&VWD6ˆˆ¬””“í≤w&VWDví“≤w&VWE6Ü˜v‚≥“GC≤ñbÜw&VWE6Ü˜v‚‚Bí≤w&VWE6Ü˜v‚“≤w&VWD6ˆˆ¬“#“–¢V«6RñbÇÊV"í≤w&VWDví≥“GC≤ñbÜw&VWDví‚„Bíw&VWE6Ü˜v‚“–¢w&VWD'F‚ÊÜñFFV‚“ıı5ETDîııDïDƒUıÚ«¬Üw&VWE6Ü˜v‚‚bbw&VWD6ˆˆ¬””“í«¬VíÊó4˜V‚Çê†¢–¢vVÁD&˜BÁFñ6≤ÜGB¬fF"Êˆ&¶V7BÁ˜6óFñˆ‚ê¢ñbá6W'fVD7WbbÜ7WFñ÷W"”“GBí√“í≤66VÊRÁ&V÷˜fRá6W'fVD7Wì≤6W'fVD7W“ÁV∆¬–¢ñbÇ7G&VWD'W7íí∞¢6ˆÁ7BB“÷FÇÊáó˜BÜfF"Êˆ&¶V7BÁ˜6óFñˆ‚ÁÇ“„3R¬fF"Êˆ&¶V7BÁ˜6óFñˆ‚Á¢“„3"ê¢ñbÜB‚Rí7F˜76ñÊu7VV6ÇÇw6W'fW"rê¢ñbÜB¬2„ÇbbV∆6VB“6W'fW%7ˆ∂R‚cí∞¢6W'fW%7ˆ∂R“V∆6V@¢6ˆÁ7B∆ñÊR“4U%dU%Ùƒî‰U5¥÷FÇÊf∆ˆ˜"ÜV∆6VBíR4U%dU%Ùƒî‰U2Ê∆VÊwFÖ“¢7V¥Á2Ü∆ñÊR¬≤Á3¢w6W'fW"r¬vVÊFW#¢v“r¬6VVC¢r¬76ñÊs¢G'VR“ê¢6î∆ñÊRÇw6W'fW"r¬∆ñÊRì≤6W'fW$÷˜fW3ÚÁ∆íÇwvfRrê¢–¢–¢îvVÁG2ÁFñ6≤ÜGBê¢÷WG&ÛÚÁFñ6≤ÜGBê¢ñbÇñÁFW&ñ˜'2ÊñÁ6ñFRbbÜˆ÷W3ÚÊñÁ6ñFRíóF6ÖFñ6≥Ú‚ÜGB¬˜2ÁÇ¬˜2Á¢¬7G&VWD'W7íê¢ÚÚG&ffñ2vófW2víFÚFÜR6"ñ˜RG&ófR2óBFˆW2FÚV˜∆R‡¢7&˜vDˆ'7F6∆W2ÁW6ÇÇ‚‚ÁG&ffñ2ÁFñ6≤ÜGB¬V∆6VB¬˜2¬&ñFRbb&ñFRÊG&ófñÊrbb&ñFRÊ∂ñÊB””“v6"rÚ7&˜vDˆ'7F6∆W2Ê6ˆÊ6Bá&ñFRÁ6ÜRÇíí¢7&˜vDˆ'7F6∆W2íê¢ÚÚ&VGV6VB÷˜Fñˆ‚Üˆ∆G2FÜR6∑í7Fñ∆¬BFÜR6Ü˜6V‚t‚Fñ÷R‡¢ÚÚFÜR6óGíó2÷˜7F«íñ‚Fñ∆ñváC¢FÜR6∆ˆ6≤'VÁ26∆˜v«ívÜñ∆RFÜR7V‚ó2W¬'&ó6∂«íFá&˜VvÇGW6≤ÊBFv‚¿¢ÚÚÊBVñ6∂«íFá&˜VvÇFÜRÊñváBÜ&˜WBÇ÷ñÁWFW2ˆbFíFÚ"ˆbÊñváBí‡¢ñbÇ6∆’6∑íÇíbb6∆ˆ6¥ÜV∆BÇíí≤6ˆÁ7BW“÷FÇÁ6ñ‚ÇÜFïÜ6R“„#Rí¢÷FÇÂí¢"ì≤FïÜ6R“ÜFïÜ6R≤ÜGBÚDïı4T4Ù‰E2í¢áW‚„"Ú„SR¢W¬”„"Ú"„b¢„2ííR–¢∆ñváD62≥“G@¢ñbÜ∆ñváD62‚„#Rí∞¢∆ñváD62“ ¢v˜&∆BÁ6WDFñ∆ñváBÜFïÜ6Rê¢6WD6óGïÜ6RÜFïÜ6Rê¢6&&ˆ‰6∆ñ÷FSÚÊ∆ñváBá66VÊRÊfˆrñÁ7FÊ6VˆbDÖ$TR‰fˆtWá"Ú66VÊRÊfˆr¢ÁV∆¬¬v˜&∆BÁ7V‚¬ÊñváD∆WfV¬ê¢ñbÜÜˆ÷W3ÚÊf«ññÊrbb66VÊRÊfˆrñÁ7FÊ6VˆbDÖ$TR‰fˆtWá"í66VÊRÊfˆrÊFVÁ6óGí£“„CRÚÚ6∆V&W"ó"WÜñvÄ¢ñbÜ6∆V$ó"”“bb66VÊRÊfˆrñÁ7FÊ6VˆbDÖ$TR‰fˆtWá"í66VÊRÊfˆrÊFVÁ6óGí£“6∆V$ó"ÚÚFWbˆÊ«ì¢˜7FW"7Fñ∆«0¢ñbÜñÁFW&ñ˜'2ÊñÁ6ñFRbb66VÊRÊfˆrñÁ7FÊ6VˆbDÖ$TR‰fˆtWá"í66VÊRÊfˆrÊFVÁ6óGí“ÚÚÊÚ7G&VWBÜ¶RñÊFˆ˜'0¢ÜV÷î&6R“v˜&∆BÊÜV÷íÊñÁFVÁ6óGê¢áó56∑íÁ6WEÜ6RÜFïÜ6R¬fˆ7W2ê¢6ˆÁ7B7VÂW“÷FÇÁ6ñ‚ÇÜFïÜ6R“„#Rí¢÷FÇÂí¢"ê¢ÊñváD∆WfV¬““DÖ$TR‰÷FÖWFñ«2Á6÷ˆ˜Fá7FWá7VÂW¬”„"¬„2ê¢ÚÚÊñváB&∆ˆˆ“á6ˆgBÜ∆˜2ˆ‚∆◊2ÊB6ñvÁ2í6ˆ÷W2ñ‚2FÜR7V‚vˆW2F˜v„¢vóFÇFÜR∆˜r7V‚7Fñ∆¬ñ‡¢ÚÚFÜR6∑íóBf∆ˆˆFVBFÜRvÜˆ∆R67&VV‚BGW6≤‡¢˜7BÁ6WDÊñváBÉ“DÖ$TR‰÷FÖWFñ«2Á6÷ˆ˜Fá7FWá7VÂW¬”„"¬„Bíê¢ÚÚV6RWfW'óFÜñÊrvóFÇFÜR6÷R7W'fS¢VÁb÷ÊBWá˜7W&Rf∆¬vígFW"GW6≤‡¢66VÊRÊVÁfó&ˆÊ÷VÁDñÁFVÁ6óGí“ñÁFW&ñ˜'2Á&Vf∆V7Fñˆ‰˜fW'&ñFRÛÚÉ„R¢É“ÊñváD∆WfV¬í≤„r¢ÊñváD∆WfV¬ê¢ÚÚÊñváC¢∆WBFÜR7G&VWB∆◊2FÚFÜR∆ñváFñÊrÜFVWW"&«VR&WGvVV‚FÜRv&“ˆˆ«2í‡¢v&‘÷&ñVÁBÊñÁFVÁ6óGí“„2¢É“ÊñváD∆WfV¬í≤„3R¢ÊñváD∆WfV¿¢&VÊFW&W"ÁFˆÊT÷ñÊtWá˜7W&R“DÖ$TR‰÷FÖWFñ«2Ê∆W'É„ÉB¬„Ç¬ÊñváD∆WfV¬íÚÚÊWWG&¬÷ñÊs¢Ê˜&÷¬Fñ∆ñváB¬Ê˜Bv6ÜVB˜W@¢áó56∑íÁ6∑íÁfó6ñ&∆R“ÊñváD∆WfV¬¬„ÉP¢ÜˆÊTfñ∆¬ÊñÁFVÁ6óGí“ÜˆÊTfñ∆¬Áfó6ñ&∆RÚ„R¢É“ÊñváD∆WfV¬í≤„b¢ ¢–¢v˜&∆BÁFñ6≤ÜV∆6VB¬fˆ7W2Á6WBá˜2ÁÇ¬¬˜2Á¢íê¢vF6ÇÁFñ6≤ÜV∆6VBê¢6∑ñ∆ñÊRÁFñ6≤ÜV∆6VB¬ÊñváD∆WfV¬ê¢&V6ÇÁFñ6≤ÜGBê¢÷&ñVÁBÁFñ6≤ÜV∆6VB¬fˆ7W2¬ÊñváD∆WfV¬ê¢ñbÜÜˆ÷W3ÚÊñÁ6ñFRíVíÁ6WE∆6RÜÜˆ÷W2ÁFóF∆Rê¢V«6RñbÇñÁFW&ñ˜'2ÊñÁ6ñFRíVíÁ6WE∆6RÜFó7G&ñ7DÊ÷Rá˜2ÁÇ¬˜2Á¢íê¢G'í∞¢6÷W&ÊvWEv˜&∆DFó&V7Fñˆ‚ÜV$Fó"ê¢6WD÷&ñVÁDVÁbÜÊñváD∆WfV¬¬vVFÜW"Á&ñ‚Çí¬6÷W&Á˜6óFñˆ‚ÁÇ¬6÷W&Á˜6óFñˆ‚Á¢¬V$Fó"ÁÇ¬V$Fó"Á¢ê¢6WD÷&ñVÁE∆6RÑ&ˆˆ∆V‚ÜñÁFW&ñ˜'2ÊñÁ6ñFRí¬÷FÇÊáó˜Bá˜2ÁÇ¬˜2Á¢íê¢“6F6Ç≤Ú¢¢Ú–†¢6ˆÁ7Bg&÷R“ñÁWBÁ&VBÇê¢ÚÚñ‚G&ˆÊR÷ˆFRFÜR7Fñ6≤f∆ñW2FÜRG&ˆÊRÊBñ˜R7FÊBvÜW&Rñ˜R∆VÊ6ÜVBóB‡¢ñbÜG&ˆÊT6“bbVíÊó4˜V‚Çííf«îG&ˆÊRÜGB¬g&÷RÁÇ¬g&÷RÁíê¢6ˆÁ7BW6VB“6óGîñÁWD&∆ˆ6∂VBÇí«¬6V∆fñR«¬G&ˆÊT6–¢ñbÜg&÷RÊ∆ˆˆµÇ”“«¬g&÷RÊ∆ˆˆµí”“í∆ˆˆ¥ñF∆R“ ¢V«6R∆ˆˆ¥ñF∆R≥“G@¢6’ñr”“g&÷RÊ∆ˆˆµÇ¢„S ¢6’óF6Ç“DÖ$TR‰÷FÖWFñ«2Ê6∆◊Ü6’óF6Ç“g&÷RÊ∆ˆˆµí¢„3b¬„Ç¬„Rê¢ÚÚvÜVV¬˜ñÊ6Ç÷˜fW2vˆ√≤FÜR6÷W&V6W2FÚóBÜÊÚßV◊2¬ÊÚ'VÊvíG&6∑B¶ˆˆ“í‡¢ÚÚ¶ˆˆ“˜WBgW'FÜW"˜WFFˆ˜'2áFÜR6óGí¬FÜR&≤¬FÜRó'˜'BíFÚ6VRFÜRvÜˆ∆R∆6RÊBFÁóvÜW&RFÚv∆≥∞¢ÚÚ&ˆˆ◊2ÊBÜˆ÷W2∂VWFÜR6∆˜6R∆ñ÷óB6ÚFÜR6÷W&ÊWfW"∆VfW2FÜRv∆«2‡¢6ˆÁ7B˜WFFˆ˜$&V“Üˆ÷W3ÚÊñÁ6ñFR””“w&≤r«¬Üˆ÷W3ÚÊñÁ6ñFR””“vó'˜'Bp¢6ˆÁ7B§÷Ç“á&ñFSÚÊG&ófñÊrbb&ñFRÊ∂ñÊB””“v&ˆBrí«¬÷WG&ÛÚÁ&ñFñÊrÚÇ¢ñÁFW&ñ˜'2ÊñÁ6ñFRÚ4’ı§‘Ç¢&ñFSÚÊG&ófñÊrbbFˆ7V÷VÁBÊ&ˆGíÊ6∆74∆ó7BÊ6ˆÁFñÁ2ÇwF˜V6ÇríÚÇ¢Üˆ÷W3ÚÊñÁ6ñFRÚÜ˜WFFˆ˜$&VÚ3b¢4’ı§‘Çí¢#@¢6ˆÁ7Bˆ‰fˆ˜B“&ñFSÚÊG&ófñÊrbb÷WG&ÛÚÁ&ñFñÊrbbÜˆ÷W3ÚÊ÷˜fñÊp¢6ˆÁ7B÷ñ‰Fó7B“ˆ‰fˆ˜BÚ÷FÇÊ÷ÇÑ4’ı§‘î‚¬2„bí¢4’ı§‘î‡¢6‘Fó7Dvˆ¬“DÖ$TR‰÷FÖWFñ«2Ê6∆◊Ü6‘Fó7Dvˆ¬≤DÖ$TR‰÷FÖWFñ«2Ê6∆◊Üg&÷RÁ¶ˆˆ“¢„"¬”„R¬„Rí¬÷ñ‰Fó7B¬§÷Çê¢6‘Fó7B≥“Ü6‘Fó7Dvˆ¬“6‘Fó7Bí¢É“÷FÇÊWáÇ”¢GBíê†¢WÜóD6ˆˆ∆F˜v‚“÷FÇÊ÷ÇÉ¬WÜóD6ˆˆ∆F˜v‚“GBê¢'W7îf˜"“÷FÇÊ÷ÇÉ¬'W7îf˜"“GBê¢ÚÚ7FófóGí6∆ˆ6≥¢&ñFRáFÜR6&˜W6V¬¬FÜRvÜVV¬¬FÜR6ˆ7FW"‚‚‚í˜"Fñ÷VB7Fñˆ‚6Ü˜w2vÜBóBó2ÊBÜ˜p¢ÚÚ∆ˆÊró2∆VgB¬6ÚÊˆ&ˆGívˆÊFW'2Ü˜r∆ˆÊrFÜWí&Rñ‚f˜"‡¢∞¢6ˆÁ7B◊b“Üˆ÷W3ÚÊñÁ6ñFRÚÜˆ÷W2Ê÷˜fT6∆ˆ6≤¢ÁV∆¿¢ñbÜ◊bbb◊bÊGW"‚2í≤7EFóF∆R«√“7˜CÚÁFóF∆R«¬tˆ‚FÜR&ñFRs≤7D6∆ˆ6≤Ü7EFóF∆R¬◊bÊGW"“◊bÁB¬◊bÊGW"í–¢V«6RñbÜ'W7îf˜"‚„2bb'W7ïF˜F¬„“2í≤7EFóF∆R«√“7˜CÚÁFóF∆R«¬t'W7ís≤7D6∆ˆ6≤Ü7EFóF∆R¬'W7îf˜"¬'W7ïF˜F¬í–¢V«6RñbÜ7EFóF∆Rí≤7EFóF∆R“rs≤7D6∆ˆ6≤Çrr¬¬í–¢–¢ñbÇW6VBbbg&÷RÊñÁFW&7Bí∞¢ñbá6VFñÊrÁ6óGFñÊrbb6VFñÊrÁ6óGFñÊr”“&ñFU6VBí≤6VFñÊrÁ7FÊBÇí–¢V«6Rñbá6VFñÊrÁ6óGFñÊr””“&ñFU6VBí≤Ú¢&ñFñÊs¢FÜR&ñFR'&ñÊw2ñ˜R&6≤¢Ú–¢V«6Rñbá7˜Bí∞¢ñbá7˜BÊWÜóBí∆VfU&ˆˆ“Çê¢V«6Rñbá7˜BÁW6Rí7˜BÁW6RÇê¢V«6RñbÇVÁFW%&ˆˆ“á7˜Bíbb7˜BÊ7Fñˆ‚íVíÊ˜V‚á7˜BÊ7Fñˆ‚¬7˜BÊÜ˜W6RÚ≤Ü˜W6S¢7˜BÊÜ˜W6R“¢VÊFVfñÊVBê¢–¢–†¢∆WBFó&V7FVB“f«6P¢∆WB÷˜fñÊr“f«6P¢6ˆÁ7BñÁ6ñFU&ˆˆ““ñÁFW&ñ˜'2ÊñÁ6ñFR«¬ı‚ÜGW∆Wá∆÷Á6ñˆÁ«VÁFÜ˜W6W«6∑ñÜ˜W6RíBÚÁFW7BÜÜˆ÷W3ÚÊñÁ6ñFRÛÚrrê¢ñbÜñÁ6ñFU&ˆˆ“”“6Â7FW˜WG6ñFRí∞¢6Â7FW˜WG6ñFR“ñÁ6ñFU&ˆˆ–¢Fˆ7V÷VÁBÊ&ˆGíÊ6∆74∆ó7BÁFˆvv∆RÇvñ‚◊&ˆˆ“r¬ñÁ6ñFU&ˆˆ“ê¢6ˆÁ7B∆&V¬“ñÁ6ñFU&ˆˆ“Út˜WG6ñFRr¢tÜˆ÷Rp¢Üˆ÷T∂WíÁFóF∆R“∆&V¿¢Üˆ÷T∂WíÁ6WDGG&ñ'WFRÇv&ñ÷∆&V¬r¬∆&V¬ê¢Üˆ÷T∂WíÁVW'ï6V∆V7F˜"ÇrÊ62÷'F‚÷∆&V¬ríÁFWáD6ˆÁFVÁB“∆&V¿¢–¢6ˆÁ7BÜˆ÷U&ñFR“Üˆ÷W3ÚÊñÁ6ñFRÚÜˆ÷W2ÁFñ6≤ÜGB¬˜2ÁÇ¬˜2Á¢í¢ÁV∆¿¢ñbÇÜˆ÷U&ñFRbb6VFñÊrÁ6óGFñÊr””“&ñFU6VBíFó6÷˜VÁBÇê¢ñbÇÜˆ÷U&ñFRbb&ñFTÜñBí≤&ñFTÜñB“f«6S≤fF"Êˆ&¶V7BÁfó6ñ&∆R“G'VR–¢ñbÜÜˆ÷U&ñFRí∞¢ÚÚ∆ñgB˜"W66∆F˜"6'&ñW2ñ˜S¢ÊÚv∆∂ñÊrVÁFñ¬óB7F˜2‡¢˜2ÁÇ“Üˆ÷U&ñFRÁÉ≤˜2Á¢“Üˆ÷U&ñFRÁ£≤∆WfV≈í“Üˆ÷U&ñFRÁê¢fV¬ÁÇ“≤fV¬Á¢“≤F&vWB“ÁV∆¿¢fF"Êˆ&¶V7BÁ˜6óFñˆ‚Á6WBá˜2ÁÇ¬∆WfV≈í¬˜2Á¢ê¢ÚÚˆ‚&ñFRñ˜R6óC¢ñ‚FÜR6ˆ7FW"6"¬ˆ‚FÜRvÜVV¬w2&VÊ6Ç¬ˆ‚6&˜W6V¬Ü˜'6R¬F˜v‚FÜR6∆ñFW2‡¢6ˆÁ7B'2“Üˆ÷W2Á&ñFU6V@¢ñbá'2bb6VFñÊrÁ6óGFñÊr”“&ñFU6VBí∞¢&ˆ&FñÊuñr“6’ñp¢ñbá6VFñÊrÁ6óGFñÊrí6VFñÊrÁ7FÊBÇê¢–¢ñbá'2í≤&ñFU6VBÁÇ“˜2ÁÉ≤&ñFU6VBÁ¢“˜2Á£≤&ñFU6VBÁñr“'2Áñs≤&ñFU6VBÁí“'2Áì≤ñbÇ6VFñÊrÁ6óGFñÊrí6VFñÊrÁ6óBá&ñFU6VB¬fF"Êˆ&¶V7Bí–¢V«6Rñbá6VFñÊrÁ6óGFñÊr””“&ñFU6VBíFó6÷˜VÁBÇê¢6ˆÁ7B&b“'2ÚÁV∆¬¢Üˆ÷W2Á&ñFTf6P¢ñbá&b”“ÁV∆¬ífF"Êf6RÑ÷FÇÁ6ñ‚á&bí¬÷FÇÊ6˜2á&bí¬GB¬G'VRê¢ÚÚfˆ∆∆˜vñÊrvˆ∆b&∆√¢FÜR∆ñW"7FW2˜WBˆbFÜRñ7GW&RVÁFñ¬óB7F˜2‡¢ñbÜÜˆ÷W2Á&ñFTÜñFFV‚í≤fF"Êˆ&¶V7BÁfó6ñ&∆R“f«6S≤&ñFTÜñB“G'VR–¢ÚÚ7Fó'2ÊB∆FFW'2ˆ‚&ñFR&R7FWVBW¬Ê˜Bf∆ˆFVBW‡¢6ˆÁ7BvóB“'2Ú¢Üˆ÷W2Á&ñFTvó@¢fF"Á7FWÜGB¬vóB‚„¬vóBê¢6VFñÊrÊ«íÜfF"Êˆ&¶V7B¬GBê¢“V«6RñbÜ÷WG&ÛÚÁ&ñFñÊrí∞¢6ˆÁ7Bb“÷WG&ÚÁfñWrÇê¢˜2ÁÇ“bÁÉ≤˜2Á¢“bÁ£≤∆WfV≈í“bÁê¢fV¬ÁÇ“≤fV¬Á¢“≤F&vWB“ÁV∆¿¢7Fñ∆ƒf˜"“ ¢fF"Êˆ&¶V7BÁ˜6óFñˆ‚Á6WBá˜2ÁÇ¬∆WfV≈í¬˜2Á¢ê¢ñbÜ÷WG&ÚÊñÁ6ñFRí∞¢ÚÚvñÊF˜r6VC¢7F'B∆ˆˆ∂ñÊr∆ˆÊrFÜR6"F˜v&BFÜR&ñváB÷ÜÊBvñÊF˜w2¬FÜV‚GW&‚vóFÇFÜRG&ñ‚‡¢ñbÜ÷WG&ıñt&6R””“ÁV∆¬í≤6’ñr“bÊÜVFñÊr“÷FÇÂí≤„ìS≤6’óF6Ç“„"–¢V«6R6’ñr≥“÷FÇÊF„"Ñ÷FÇÁ6ñ‚ábÊÜVFñÊr“÷WG&ıñt&6Rí¬÷FÇÊ6˜2ábÊÜVFñÊr“÷WG&ıñt&6Ríê¢÷WG&ıñt&6R“bÊÜVFñÊp¢–¢“V«6Rñbá&ñFRbb&ñFRÊG&ófñÊrí∞¢ÚÚBFÜRvÜVV√¢FÜR7Fñ6≤G&ófW2¬F2ˆ‚FÜRw&˜VÊBFÚÊ˜FÜñÊr¬FÜR&ˆGí7Fó2ñ‚FÜR6"‡¢&ñFT&∆ˆ6∂W'2Ê∆VÊwFÇ“ ¢&ñFT&∆ˆ6∂W'2ÁW6ÇÇ‚‚Áv˜&∆BÊˆ'7F6∆W2¬‚‚Ê7&˜vDˆ'7F6∆W2ê¢ÚÚFÜR7Fñ6≤7FVW'3≤FÜRv2ÊB'&∂R∂Wó2ÜÊBWFÚ÷G&ófR¬vÜV‚∆6Rv2ñ6∂VBˆ‚FÜR÷íG&ófR‡¢ÚÚ6ˆ◊∆WFñÊr&˜WFR6‚G&˜FÜR76VÊvW"ÊBFó7˜6RFÜR6"ñÁ6ñFRñÁWBÇí‡¢ÚÚÊWfW"7FWFó7˜6VBfVÜñ6∆R˜"˜fW'w&óFRFÜR&W7F˜&VBv∆∂ñÊr˜6óFñˆ‚‡¢6ˆÁ7BFñ6∑2“÷FÇÊ÷ÇÉ¬÷FÇÊ6Vñ¬á7G&ñFRÚ„Ríê¢6ˆÁ7B7V"“7G&ñFRÚFñ6∑0¢f˜"Ü∆WBí“≤í¬Fñ6∑3≤í≤≤í∞¢6ˆÁ7B6ˆÁG&ˆ«2“W6VB«¬'W7îf˜"‚ÚÁV∆¬¢G&ófRÊñÁWBá≤É¢g&÷RÁÇ¬ì¢g&÷RÁí“¬&ñFR¬b¬7V"ê¢ñbÇ&ñFSÚÊG&ófñÊrí&WGW&‡¢&ñFRÁ7FWá7V"¬6ˆÁG&ˆ«2¬&ñFT&∆ˆ6∂W'2¬v˜&∆BÊˆ'7F6∆W2ê¢–¢˜2ÁÇ“&ñFRÁÉ≤˜2Á¢“&ñFRÁ†¢fV¬ÁÇ“≤fV¬Á¢“ ¢÷˜fñÊr“÷FÇÊ'2á&ñFRÁ7VVBí‚„P¢7Fñ∆ƒf˜"“÷FÇÊ'2á&ñFRÁ7VVBí‚„"Ú¢7Fñ∆ƒf˜"≤G@¢ñbá&ñFRÊ∂ñÊB””“v&ˆBrí∞¢&ñFRÁ∆6T6Fñ‚ÜfF"Êˆ&¶V7BÁ˜6óFñˆ‚ê¢f6Uñr“&ñFRÊÜVFñÊp¢fF"Êf6RÑ÷FÇÁ6ñ‚Üf6Uñrí¬÷FÇÊ6˜2Üf6Uñrí¬¬G'VRê¢fF"Á7FWÜGB¬f«6R¬ê¢“V«6RfF"Êˆ&¶V7BÁ˜6óFñˆ‚Á6WBá˜2ÁÇ¬¬˜2Á¢ê¢“V«6R∞¢ñbÇW6VBbbg&÷RÁFí∞¢ˆñÁFW"Á6WBÜg&÷RÁFÊÁÇ¬g&÷RÁFÊÁíê¢&ñ67FW"Á6WDg&ˆ‘6÷W&áˆñÁFW"¬6÷W&ê¢f∆ˆ˜"Ê6ˆÁ7FÁB“÷∆WfV≈ê¢ÚÚW'6ˆ‚ˆÊ«í6˜VÁG2ñbFÜWí7FÊBñ‚g&ˆÁBˆbvÜW&RFÜRF÷VWG2FÜRw&˜VÊBá«W2&ˆGíw2FWFÇí‡¢6ˆÁ7Bw&˜VÊDÜóB“&ñ67FW"Á&íÊñÁFW'6V7E∆ÊRÜf∆ˆ˜"¬FˆñÁBí”“ÁV∆¿¢6ˆÁ7B&V6Ç“w&˜VÊDÜóBÚFˆñÁBÊFó7FÊ6UFÚá&ñ67FW"Á&íÊ˜&ñvñ‚í≤„í¢ñÊfñÊóGê¢6ˆÁ7Bñ‰Üˆ÷R“&ˆˆ∆V‚ÜÜˆ÷W3ÚÊñÁ6ñFRê¢6ˆÁ7BFVB“ñÁFW&ñ˜'2ÊñÁ6ñFR«¬ñ‰Üˆ÷RÚÁV∆¬¢ÊWBÁñ6≤á&ñ67FW"¬&V6Çê¢6ˆÁ7BÁ2“FVBbbñÁFW&ñ˜'2ÊñÁ6ñFRbbñ‰Üˆ÷RÚ7&˜vBÁñ6≤á&ñ67FW"¬&V6Çí¢ÁV∆¿¢6ˆÁ7Bv∆∆W'îÜóB“FVBbbÁ2bbñÁFW&ñ˜'2ÊñÁ6ñFRbbñ‰Üˆ÷Rbb6óGîv∆∆W'íÚ6óGîv∆∆W'íÁñ6≤á&ñ67FW"Á&í¬&V6Çí¢ÁV∆¿¢6ˆÁ7B¶á&ÜóB“FVBbbñÁFW&ñ˜'2ÊñÁ6ñFRbbñ‰Üˆ÷Rbb÷FÇÊáó˜Bá˜2ÁÇ“FÁ˜6óFñˆ‚ÁÇ¬˜2Á¢“FÁ˜6óFñˆ‚Á¢í¬3bb&ñ67FW"ÊñÁFW'6V7Dˆ&¶V7BÜF¬G'VRíÁ6ˆ÷RÇÜÇí”‚ÇÊFó7FÊ6R¬&V6Çê¢ñbÜñ‰Üˆ÷RbbÜˆ÷W2Ê'&ÊvñÊríÜˆ÷W2Ê'&ÊvUFá&ñ67FW"¬w&˜VÊDÜóBÚFˆñÁBÊ6∆ˆÊRÇí¢ÁV∆¬ê¢V«6Rñbá¶á&ÜóBí≤ñbÇ÷VÁF˜"Êó4˜V‚ÇíbbVíÊó4˜V‚Çíí÷VÁF˜"ÊÜV∆∆ÚÇí–¢V«6RñbáFVBífˆñB˜VÂVW"áFVBê¢V«6RñbÜÁ2í˜VÂ&W6ñFVÁBÜÁ2ê¢V«6RñbÜv∆∆W'îÜóBí6óGîv∆∆W'ìÚÊ˜V‚Üv∆∆W'îÜóBê¢V«6RñbÜw&˜VÊDÜóBí∞¢v∆µG&ó“ÁV∆¿¢F&vWB“FˆñÁBÊ6∆ˆÊRÇê¢6ˆÁ7B&ˆˆ““ñÁFW&ñ˜'2Ê&˜VÊG2ÇíÛÚÜÜˆ÷W3ÚÊñÁ6ñFRÚÜˆ÷W2Ê&˜VÊG2Çí¢ÁV∆¬ê¢ñbá&ˆˆ“í∞¢F&vWBÁÇ“DÖ$TR‰÷FÖWFñ«2Ê6∆◊áF&vWBÁÇ¬&ˆˆ“ÁÇ“&ˆˆ“Êár¬&ˆˆ“ÁÇ≤&ˆˆ“Êárê¢F&vWBÁ¢“DÖ$TR‰÷FÖWFñ«2Ê6∆◊áF&vWBÁ¢¬&ˆˆ“Á¢“&ˆˆ“ÊÜB¬&ˆˆ“Á¢≤&ˆˆ“ÊÜBê¢“V«6RñbÇv∆∂&∆RáF&vWBÁÇ¬F&vWBÁ¢íí∞¢F&vWBÁÇ“DÖ$TR‰÷FÖWFñ«2Ê6∆◊áF&vWBÁÇ¬‘4ïEïÙƒî‘ïB≤¬4ïEïÙƒî‘ïB“ê¢F&vWBÁ¢“DÖ$TR‰÷FÖWFñ«2Ê6∆◊áF&vWBÁ¢¬‘4ïEïÙƒî‘ïB≤¬4ïEïÙƒî‘ïB“ê¢–¢ÚÚFˆ‚gW&ÊóGW&R˜"vFW"v˜V∆B&≤FÜRv∆≤F&vWBñÁ6ñFR&∆ˆ6∂W"¬vÜW&RFÜR∆ñW ¢ÚÚ6∆ñFW2¬7F∆«2ÊBvófW2W‚ÁVFvRFÜRF&vWB˜WBFÚFÜRÊV&W7Bg&VR7˜BÜRÊr‚FÜRˆˆ¬&ñ“í‡¢6ˆÁ7BñÂ&ˆˆ““Üˆ÷W3ÚÊñÁ6ñFRÚÜˆ÷W2Êˆ'7F6∆W2Çí¢ñÁFW&ñ˜'2ÊñÁ6ñFRÚñÁFW&ñ˜'2Êˆ'7F6∆W2Çí¢v˜&∆BÊˆ'7F6∆W0¢&W6ˆ«fT6ˆ∆∆ó6ñˆ‚áF&vWB¬≤É¢¬£¢“¬ñÂ&ˆˆ“¬ƒîU%ı"≤„R¬&ˆˆ∆V‚ÜñÁFW&ñ˜'2ÊñÁ6ñFR«¬Üˆ÷W3ÚÊñÁ6ñFRíê¢7GV6≤“ ¢&WdFó7B“ñÊfñÊóGê¢–¢–†¢Fó&V7FVB“W6VBbb÷FÇÊáó˜BÜg&÷RÁÇ¬g&÷RÁíí‚„`¢ÚÚÜˆÊW3¢vÜñ∆RFÜR7Fñ6≤ó2ÜV∆B¬FÜRv∆∂ñÊrFó&V7Fñˆ‚7Fó2FÜRˆÊRóBv2&W76VBñ‚¬6ÚFÜR6÷W&6‡¢ÚÚ6ˆ÷R&˜VÊB&VÜñÊBFÜR∆ñW"Ü&V∆˜rívóFÜ˜WB&VÊFñÊrFÜRFÇ‚∆ˆˆ∂ñÊr&˜VÊB'íG&r7Fñ∆¬7FVW'2‡¢ñbÇFó&V7FVBí÷˜fT&6ó5ñr“ÁV∆¿¢V«6RñbÜ÷˜fT&6ó5ñr””“ÁV∆¬«¬∆ˆˆ¥ñF∆R¬„2«¬÷F6Ñ÷VFñÇráˆñÁFW#¢6ˆ'6RíríÊ÷F6ÜW2í÷˜fT&6ó5ñr“6’ñp¢6ˆÁ7B&6ó5ñr“÷˜fT&6ó5ñrÛÚ6’ñp¢6ˆÁ7Bf˜'v&EÇ“‘÷FÇÁ6ñ‚Ü&6ó5ñrê¢6ˆÁ7Bf˜'v&E¢“‘÷FÇÊ6˜2Ü&6ó5ñrê¢6ˆÁ7B&ñváEÇ“÷FÇÊ6˜2Ü&6ó5ñrê¢6ˆÁ7B&ñváE¢“‘÷FÇÁ6ñ‚Ü&6ó5ñrê¢ÚÚW'6ˆ‚w26&BvˆW226ˆˆ‚2ñ˜Rv∆≤ˆ‚‡¢ñbÜÁ46&BbbFó&V7FVBí≤Á46&BÁ&V÷˜fRÇì≤Á46&B“ÁV∆¬–¢ÚÚ76ñÊr6&G3¢fWrFñ÷W26V6ˆÊB¬vÜÚó2FÜRÊV&W7B&V¬∆ñW"Üfó'7Bí˜"&W6ñFVÁBvóFÜñ‚&V6Ç‡¢75B≥“G@¢ñbá75B‚„#Rí∞¢75B“ ¢6ˆÁ7B'W7îÊ˜r“Fó&V7FVB«¬ñÁ6ñFU&ˆˆ“«¬÷VÁF˜"Êó4˜V‚Çí«¬&WfV∆VB«¬VíÊó4˜V‚Çí«¬Fˆ7V÷VÁBÊ&ˆGíÊ6∆74∆ó7BÊ6ˆÁFñÁ2Çw6ÜVWB÷˜V‚rí«¬&ñFSÚÊG&ófñÊr«¬÷WG&ÛÚÁ&ñFñÊr«¬Fˆ7V÷VÁBÊvWDV∆V÷VÁD'îñBÇvvB÷÷ˆF¬rê¢ñbÜ'W7îÊ˜rí746&BÁWFFRÜÁV∆¬ê¢V«6R∞¢6ˆÁ7BVW"“ÊWBÊÊV&W7EVW"á˜2ÁÇ¬˜2Á¢¬"„Çê¢ñbáVW"í∞¢6ˆÁ7BÊ÷VB“VW"ÁW6W&Ê÷RbbVW"ÁW6W&Ê÷R”“vwVW7Bp¢746&BÁWFFRá≤∂Wì¢¢G∑VW"ÊñG÷¬∂ñÊC¢w∆ñW"r¬Ê÷S¢VW"ÊÊ÷R«¬ÜÊ÷VBÚG∑VW"ÁW6W&Ê÷W÷¢twVW7Brí¬7V#¢Ê÷VBÚG∑VW"ÁW6W&Ê÷W÷¢u∆ññÊr2wVW7Br¬WáG&¢Ê÷VBÚñ◊˜'BÇr‚ˆáV÷‰6ÜV6≤ÁG2ríÁFÜV‚ÇÜÇí”‚ÇÊó4áV÷‚áVW"ÁW6W&Ê÷RííÁFÜV‚ÇÜˆ≤í”‚Üˆ≤Ú~)…2fW&ñfñVBáV÷‚r¢ÁV∆¬ííÊ6F6ÇÇÇí”‚ÁV∆¬í¢VÊFVfñÊVB¬∆ñÊS¢tñ‚FÜR6óGíÊ˜r+r6íÜír¬áVS¢C"¬˜V„¢Çí”‚fˆñB˜VÂVW"áVW"í“ê¢“V«6R∞¢6ˆÁ7BÁ2“ıı5ETDîııDïDƒUıÚ«¬Fˆ7V÷VÁBÊ&ˆGíÊ÷F6ÜW2ÇrÁF˜V6ÇÊfó'7B÷VÁG'íríÚÁV∆¬¢7&˜vBÊÊV$ñÊfÚá˜2ÁÇ¬˜2Á¢¬"„Bê¢ñbÜÁ2í746&BÁWFFRá∞¢∂Wì¢„¢G∂Á2ÊÊ÷W÷¬∂ñÊC¢vÁ2r¬Ê÷S¢Á2ÊÊ÷R¬7V#¢Á2ÁG&óB¬∆ñÊS¢Á2ÊFˆñÊr¬áVS¢ÜÁ2Á6VVB¢CríR3c¿¢˜V„¢Çí”‚˜VÂ&W6ñFVÁBÜÁ2í¿¢WáG&¢ñ◊˜'BÇr‚˜&W6ñFVÁE&ˆfñ∆RÁG2ríÁFÜV‚ÇÜ“í”‚“Ê÷VÁF˜$∆&V¬ÜÁ2ÁG&óBííÊ6F6ÇÇÇí”‚ÁV∆¬í¿¢“ê¢V«6R746&BÁWFFRÜÁV∆¬ê¢–¢–¢–¢∆WBvó6ÖÇ“ ¢∆WBvó6Ö¢“ ¢ñbáv∆µG&óÚÁVñWDÜˆ÷Rbbf∆ñDÜˆ÷T˜vÊW"áv∆µG&óÁVñWDÜˆ÷Ríí6Ê6V≈v∆≤Çê¢ñbáW6VB«¬Fó&V7FVB«¬F&vWBív∆µG&ó“ÁV∆¿¢ñbáW6VBí∞¢F&vWB“ÁV∆¿¢“V«6RñbÜFó&V7FVBí∞¢vó6ÖÇ“f˜'v&EÇ¢g&÷RÁí≤&ñváEÇ¢g&÷RÁÄ¢vó6Ö¢“f˜'v&E¢¢g&÷RÁí≤&ñváE¢¢g&÷RÁÄ¢F&vWB“ÁV∆¿¢“V«6RñbáF&vWBí∞¢6ˆÁ7BFó&V7Fñˆ‚“v∆¥Fó&V7Fñˆ‚ÜGBê¢vó6ÖÇ“Fó&V7Fñˆ‚ÁÄ¢vó6Ö¢“Fó&V7Fñˆ‚Á†¢–†¢6ˆÁ7Bvó6Ñ∆V‚“÷FÇÊáó˜Bávó6ÖÇ¬vó6Ö¢ê¢6ˆÁ7B÷r“÷FÇÊ÷ñ‚É¬vó6Ñ∆V‚ê¢6ˆÁ7BFó%Ç“vó6Ñ∆V‚‚„Úvó6ÖÇÚvó6Ñ∆V‚¢ ¢6ˆÁ7BFó%¢“vó6Ñ∆V‚‚„Úvó6Ö¢Úvó6Ñ∆V‚¢ ¢ÚÚv∆∂ñÊrFÚFVB7˜Bó2«vó2v∆≥≤ˆÊ«íFÜR¶˜ó7Fñ6≤ÊB∂Wó2'V‚‡¢6ˆÁ7BFv∆≤“Fó&V7FVBbbF&vWB”“ÁV∆¿¢6ˆÁ7B'VÊÊñÊr“Fv∆≤bb7vñ÷÷ñÊrbbÜg&÷RÁ'V‚«¬g&÷RÁ7Fñ6≤‚„ÉÇê¢7&ñÁFñÊr“'VÊÊñÊrbb÷r‚„ ¢ÚÚñ‚ˆˆ¬FÜR∆ñW"7vñ◊3¢6∆˜vW"FÜ‚v∆∂ñÊr‡¢6ˆÁ7B7VVB“áFv∆≤ÚDıtƒ≤¢÷r¢á'VÊÊñÊrÚ%T‚¢tƒ≤í¢÷rí¢á7vñ÷÷ñÊrÚ„SR¢ê¢ÚÚ66V∆W&FR'&ó6∂«í¬'&∂RÜ&FW"¬ÊB6WGF∆RFÚ‚WÜ7B7F˜6ÚFÜR&ˆGíÊWfW"G&ñgG2‡¢6ˆÁ7B&FR““÷FÇÊWáÇ“á7VVB‚„Ú¢bí¢7G&ñFRê¢fV¬ÁÇ≥“ÜFó%Ç¢7VVB“fV¬ÁÇí¢&FP¢fV¬Á¢≥“ÜFó%¢¢7VVB“fV¬Á¢í¢&FP¢ñbá7VVB¬„bb÷FÇÊáó˜BáfV¬ÁÇ¬fV¬Á¢í¬„Çí∞¢fV¬ÁÇ“ ¢fV¬Á¢“ ¢–¢ñbá6VFñÊrÁ6óGFñÊrbbÜFó&V7FVB«¬F&vWBíí6VFñÊrÁ7FÊBÇê¢ñbáW6VB«¬'W7îf˜"‚«¬6VFñÊrÁ6óGFñÊrí∞¢fV¬ÁÇ“ ¢fV¬Á¢“ ¢–¢ÚÚ7V∆¬Fó&V7F«íñÁFÚFÜR&WW6&∆R7G&ñFR'VffW"‚ˆÊ«íÊV&'í6ÜW2VÁFW"FÜR6ˆ∆∆ó6ñˆ‚∆ˆ˜‡¢&∆ˆ6∂W'2Ê∆VÊwFÇ“ ¢6ˆÁ7B&V6Ç“ƒîU%ı"≤÷FÇÊáó˜BáfV¬ÁÇ¬fV¬Á¢í¢7G&ñFR≤¢ñbÜÜˆ÷W3ÚÊñÁ6ñFRí6ˆ∆∆V7DÊV&'íÜÜˆ÷W2Êˆ'7F6∆W2Çí¬&V6Çê¢V«6RñbÜñÁFW&ñ˜'2ÊñÁ6ñFRí6ˆ∆∆V7DÊV&'íÜñÁFW&ñ˜'2Êˆ'7F6∆W2Çí¬&V6Çê¢V«6R∞¢6ˆ∆∆V7DÊV&'íáv˜&∆BÊˆ'7F6∆W2¬&V6Çê¢6ˆ∆∆V7DÊV&'íÜ7&˜vDˆ'7F6∆W2¬&V6Çê¢–¢ñbá&ñFRbb&ñFRÊG&ófñÊrbbñÁFW&ñ˜'2ÊñÁ6ñFRí6ˆ∆∆V7DÊV&'íá&ñFRÁ6ÜRÇí¬&V6Çê¢ñbÜFó&V7FVB«¬Fv∆≤í7FVW$&˜VÊBá˜2¬fV¬¬&∆ˆ6∂W'2ê¢6ˆÁ7B7F'EÇ“˜2ÁÇ¬7F'E¢“˜2Á†¢ÚÚ7V"◊7FW6Úf7Bg&÷Rˆ‚6∆˜rÜˆÊR6‚ÊWfW"GVÊÊV¬Fá&˜VvÇv∆√≤&˜ÜW26∆ñFR‡¢6ˆÁ7B7FW2“÷FÇÊ÷ÇÉ¬÷FÇÊ6Vñ¬ÇÑ÷FÇÊáó˜BáfV¬ÁÇ¬fV¬Á¢í¢7G&ñFRíÚ„"íê¢f˜"Ü∆WBí“≤í¬7FW2bb6VFñÊrÁ6óGFñÊs≤í≥“í∞¢˜2ÁÇ≥“áfV¬ÁÇ¢7G&ñFRíÚ7FW0¢˜2Á¢≥“áfV¬Á¢¢7G&ñFRíÚ7FW0¢&W6ˆ«fT6ˆ∆∆ó6ñˆ‚á˜2¬fV¬¬&∆ˆ6∂W'2¬ƒîU%ı"¬&ˆˆ∆V‚ÜñÁFW&ñ˜'2ÊñÁ6ñFR«¬Üˆ÷W3ÚÊñÁ6ñFRíê¢–¢∞¢ÚÚñÊFˆ˜'3¢ÊWfW"∆VfRFÜR&ˆˆ“6ÜV∆¬¬vÜFWfW"W6ÜVBFÜR∆ñW"á6VG2¬'W7í÷˜fW2¬f7BF2í‡¢6ˆÁ7B&ˆˆ““ñÁFW&ñ˜'2Ê&˜VÊG2ÇíÛÚÜÜˆ÷W3ÚÊñÁ6ñFRÚÜˆ÷W2Ê&˜VÊG2Çí¢ÁV∆¬ê¢ñbá&ˆˆ“í∞¢˜2ÁÇ“DÖ$TR‰÷FÖWFñ«2Ê6∆◊á˜2ÁÇ¬&ˆˆ“ÁÇ“&ˆˆ“Êár¬&ˆˆ“ÁÇ≤&ˆˆ“Êárê¢˜2Á¢“DÖ$TR‰÷FÖWFñ«2Ê6∆◊á˜2Á¢¬&ˆˆ“Á¢“&ˆˆ“ÊÜB¬&ˆˆ“Á¢≤&ˆˆ“ÊÜBê¢–¢–¢ÚÚ6ˆ◊WFR7W˜'BˆÊ6S¢«WáW'íf∆ˆ˜'2ÊBÜ∆¬6VFñÊrFñW'2V6RFÜR6÷W&¬'WBG'í÷w&˜VÊBfVWBFÚÊ˜@¢ÚÚ6ñÊ≤ñÁFÚÜñvÜW"7FWvÜñ∆RFÜR6÷W&6F6ÜW2W‚ˆˆ«2&WFñ‚FÜVó"WÜó7FñÊr7vñ“Êñ÷Fñˆ‚‡¢6ˆÁ7BF&vWE7W˜'B“Üˆ÷W3ÚÊñÁ6ñFRÚÜˆ÷W2Êf∆ˆ˜%íá˜2ÁÇ¬˜2Á¢í¢ñÁFW&ñ˜'2ÊñÁ6ñFRÚñÁFW&ñ˜'2Êf∆ˆ˜%íá˜2ÁÇ¬˜2Á¢í¢7G&VWDÜVñváBá˜2ÁÇ¬˜2Á¢ê¢ñbÜÜˆ÷W3ÚÊñÁ6ñFRí∆WfV≈í≥“áF&vWE7W˜'B“∆WfV≈íí¢É“÷FÇÊWáÇ”í¢7G&ñFRíê¢V«6RñbÜñÁFW&ñ˜'2ÊñÁ6ñFRí∆WfV≈í≥“áF&vWE7W˜'B“∆WfV≈íí¢É“÷FÇÊWáÇ”"¢7G&ñFRíê¢6ˆÁ7Bfˆ˜Eí“Üˆ÷W3ÚÊñÁ6ñFR«¬ñÁFW&ñ˜'2ÊñÁ6ñFRÚÖıı5ETDîııDïDƒUıÚbb7vñ÷÷ñÊrÚ÷FÇÊ÷ÇÜ∆WfV≈í¬F&vWE7W˜'Bí¢∆WfV≈íí¢F&vWE7W˜'@¢fF"Êˆ&¶V7BÁ˜6óFñˆ‚Á6WBá˜2ÁÇ¬fˆ˜Eí¬˜2Á¢ê¢ÚÚ6ˆ∆∆ó6ñˆ‚&W6ˆ«WFñˆ‚ÊB&ˆˆ“&˜VÊG26‚6Ê6V¬FÜRVÁFó&RñÁFVÊFVB7G&ñFR‡¢6ˆÁ7Bw&˜VÊE7VVB“÷FÇÊ÷ñ‚Ñ÷FÇÊáó˜BáfV¬ÁÇ¬fV¬Á¢í¬÷FÇÊáó˜Bá˜2ÁÇ“7F'EÇ¬˜2Á¢“7F'E¢íÚ÷FÇÊ÷Çá7G&ñFR¬„íê¢÷˜fñÊr“w&˜VÊE7VVB‚„# ¢ÚÚf6RvÜW&RFÜR&ˆGí7GV∆«ívˆW2ÜgFW"6ˆ∆∆ó6ñˆ‚í¬f∆∆ñÊr&6≤FÚFÜRñÁWBvÜñ∆R7F'FñÊr‡¢6ˆÁ7Bf6UÇ“w&˜VÊE7VVB‚„2Ú˜2ÁÇ“7F'EÇ¢Fó%Ä¢6ˆÁ7Bf6U¢“w&˜VÊE7VVB‚„2Ú˜2Á¢“7F'E¢¢Fó%†¢ñbÜw&˜VÊE7VVB‚„2íf6Uñr“÷FÇÊF„"Üf6UÇ¬f6U¢ê¢7Fñ∆ƒf˜"“w&˜VÊE7VVB‚„"Ú¢7Fñ∆ƒf˜"≤G@¢ÚÚˆÊ«í6VBGW&Á2FÜRvÜˆ∆RfñwW&Rá6VFñÊrÁG2í¬ÊBóBGW&Á2óB&6≤ˆ‚7FÊFñÊr‚Áí˜FÜW"GW&‚∆VgBˆ‚ó@¢ÚÚv˜V∆BFBFÚFÜRv∆∂ñÊrFó&V7Fñˆ‚ÊB÷∂RFÜR∆ñW"v∆≤6ñFWvó2˜"&6∑v&B¬6ÚóBó2fˆ∆FVBvíÜW&R‡¢ñbÇ6VFñÊrÁ6óGFñÊrbbfF"Êˆ&¶V7BÁ&˜FFñˆ‚Áí”“í∞¢6ˆÁ7B∆VgB“fF"Êˆ&¶V7BÁ&˜FFñˆ‚Áê¢fF"Êˆ&¶V7BÁ&˜FFñˆ‚Áí“ ¢ñbÇávó6Ñ∆V‚‚„R«¬w&˜VÊE7VVB‚„2ííf˜"Ü∆WBí“≤í¬#≤í≤≤ífF"Êf6RÑ÷FÇÁ6ñ‚Üf6Uñr≤∆VgBí¬÷FÇÊ6˜2Üf6Uñr≤∆VgBí¬¬G'VRê¢–¢6ˆÁ7Bf6T∆VÊwFÇ“÷FÇÊáó˜BÜf6UÇ¬f6U¢í«¬¢fF"Êf6RÜf6UÇÚf6T∆VÊwFÇ¬f6U¢Úf6T∆VÊwFÇ¬GB¬vó6Ñ∆V‚‚„R«¬w&˜VÊE7VVB‚„2ê¢ÚÚF∆∂ñÊrvóFÇ¶á&¢FÜRGvÚˆbñ˜Rf6RV6Ç˜FÜW"vÜñ∆RÜW"6&Bó2˜V‚á6ÜRGW&Á2FÚñ˜R¬ñ˜RFÚÜW"ì∞¢ÚÚgFW'v&G26ÜRV6W2&6≤FÚÜW"∆6R'íFÜR6◊W27FW2‡¢∞¢6ˆÁ7BGÇ“˜2ÁÇ“FÁ˜6óFñˆ‚ÁÇ¬G¢“˜2Á¢“FÁ˜6óFñˆ‚Á†¢6ˆÁ7BF∆∂ñÊuFÚ“÷VÁF˜"Êó4˜V‚ÇíbbñÁFW&ñ˜'2ÊñÁ6ñFRbb÷FÇÊáó˜BÜGÇ¬G¢í¬ê¢ñbáF∆∂ñÊuFÚbbw&˜VÊE7VVB¬„"ífF"Êf6RÇ÷GÇ¬÷G¢¬GB¬G'VRê¢V«6RñbÜw&˜VÊE7VVB¬„"bbñÁFW&ñ˜'2ÊñÁ6ñFRí∞¢6ˆÁ7BB“7&˜vBÁF∆∂W"Çê¢ñbáBbb÷FÇÊáó˜BáBÁÇ“˜2ÁÇ¬BÁ¢“˜2Á¢í¬BífF"Êf6RáBÁÇ“˜2ÁÇ¬BÁ¢“˜2Á¢¬GB¬G'VRê¢–¢6ˆÁ7BvÁB“F∆∂ñÊuFÚÚ÷FÇÊF„"ÜGÇ¬G¢í¢§Ö$ı$U5@¢6ˆÁ7BGW&‰'í“÷FÇÊF„"Ñ÷FÇÁ6ñ‚ávÁB“FÁ&˜FFñˆ‚Áíí¬÷FÇÊ6˜2ávÁB“FÁ&˜FFñˆ‚Áííê¢ñbÑ÷FÇÊ'2áGW&‰'íí‚„"íFÁ&˜FFñˆ‚Áí≥“GW&‰'í¢÷FÇÊ÷ñ‚É¬GB¢áF∆∂ñÊuFÚÚR¢„Ríê¢–¢ÚÚFñÊrFÜRw&˜VÊBv∆∑2áFÜRv∆≤Êñ÷Fñˆ‚¬ÊWfW"FÜR¶ˆrì≤FÜR7Fñ6≤ÊB∂Wó2ñ6≤v∆≤˜"'V‚'í7VVB‡¢fF"Êˆ&¶V7BÁW6W$FFÁv∆¥ˆÊ«í“Fv∆∞¢fF"Á7FWÜGB¬÷˜fñÊr¬w&˜VÊE7VVBê¢6VFñÊrÊ«íÜfF"Êˆ&¶V7B¬GBê¢ÚÚˆˆ«2ÜÜˆ÷W2¬FÜRÜ˜FV¬ÊBFÜRñÊFˆ˜"ˆˆ¬BÜˆ÷Rì¢G&VBvFW"vÜV‚7Fñ∆¬¬7vñ“f6RF˜v‚vÜV‚÷˜fñÊr‡¢∞¢6ˆÁ7BvFW%í“Üˆ÷W3ÚÊñÁ6ñFRÚÜˆ÷W2ÁvFW%íá˜2ÁÇ¬˜2Á¢í¢ñÁFW&ñ˜'2ÁvFW%íá˜2ÁÇ¬˜2Á¢ê¢6ˆÁ7BñÂvFW"“vFW%í”“ÁV∆¬bb6VFñÊrÁ6óGFñÊp¢ñbÜñÂvFW"bb7vñ÷÷ñÊríW'6ˆÊÊ˜FRÇw7vñ“rê¢7vñ÷÷ñÊr“ñÂvFW ¢7vñ‘÷˜fR≥“ÇÜñÂvFW"bb÷˜fñÊrÚ¢í“7vñ‘÷˜fRí¢É“÷FÇÊWáÇ”B¢GBíê¢6ˆÁ7B&6Uí“fˆ˜Eê¢6ˆÁ7B&ˆ"“ñÂvFW"Ú÷FÇÁ6ñ‚ÜV∆6VB¢"„"í¢„2¢ ¢6ˆÁ7BvÁEí“ñÂvFW"ÚvFW%í“É„3"“„3B¢7vñ‘÷˜fRí≤&ˆ"¢&6Uê¢7vñ’í“÷FÇÊ'2á7vñ’í“vÁEíí‚2ÚvÁEí¢7vñ’í≤ávÁEí“7vñ’íí¢É“÷FÇÊWáÇ”Ç¢GBíê¢ñbÜñÂvFW"«¬á7vñ’˜6VBbb÷FÇÊ'2á7vñ’í“&6Uíí‚„íífF"Êˆ&¶V7BÁ˜6óFñˆ‚Áí“7vñ’ê¢V«6R7vñ’í“&6Uê¢6ˆÁ7BW'6ˆ‚“fF"Êˆ&¶V7BÁW6W$FFÁW'6ˆ‚2DÖ$TR‰ˆ&¶V7C4B¬VÊFVfñÊV@¢ñbáW'6ˆ‚bb6VFñÊrÁ6óGFñÊrbbÜñÂvFW"«¬7vñ’˜6VBíí∞¢ÚÚ∆ñRf˜'v&B&˜WBFÜRÜó2É„í“Wí6ÚFÜR&ˆGí7Fó2vÜW&RFÜR∆ñW"ó2¬Ê˜B˜WBñ‚g&ˆÁB‡¢6ˆÁ7BFÇ“„3R¢7vñ‘÷˜fP¢W'6ˆ‚Á&˜FFñˆ‚ÁÇ“FÄ¢W'6ˆ‚Á˜6óFñˆ‚Á6WBÉ¬„í¢É“÷FÇÊ6˜2áFÇíí¬”„í¢÷FÇÁ6ñ‚áFÇíê¢7vñ’˜6VB“FÇ‚„"«¬ñÂvFW ¢ñbÇ7vñ’˜6VBí≤W'6ˆ‚Á&˜FFñˆ‚ÁÇ“≤W'6ˆ‚Á˜6óFñˆ‚Á6WBÉ¬¬í–¢–¢ÚÚ7vñ◊vV"vˆW2ˆ‚ñ‚FÜRvFW"ÊBFÜRFíw26∆˜FÜW26ˆ÷R&6≤÷ˆ÷VÁBgFW"6∆ñ÷&ñÊr˜WB‡¢ñbÜñÂvFW"í≤˜WDˆevFW"“≤7vñ◊vV$ˆ‚Çí“V«6Rñbá7vñ’6fVBbbÜ˜WDˆevFW"≥“GBí‚„"í7vñ◊vV$ˆfbÇê¢–¢–¢ñbÜfó'7D÷&∂W"Á&VÁBí∞¢fó'7D÷&∂W"Áfó6ñ&∆R“ñÁFW&ñ˜'2ÊñÁ6ñFRbbÜˆ÷W3ÚÊñÁ6ñFRbb&ñFSÚÊG&ófñÊrbb÷WG&ÛÚÁ&ñFñÊp¢ÚÚ6∆˜r7ñ‚≤FñÁí&ˆ"6ÚóB&VG226◊W2vóˆñÁB¬Ê˜B6∆óñÊrF˜í‡¢6ˆÁ7BvV““fó'7D÷&∂W"Ê6Üñ∆G&VÂ≥“¢vV“Á˜6óFñˆ‚Áí“„R≤÷FÇÁ6ñ‚áW&f˜&÷Ê6RÊÊ˜rÇíÚìí¢„ ¢≤ÚÚw&˜VÊB'&˜s¢B„R“g&ˆ“FÜR÷&∂W"F˜v&BFÜR∆ñW"¬ˆñÁFñÊrBFÜR÷&∂W#≤ÜñFFV‚vÜV‚6∆˜6R˜"f ¢6ˆÁ7BGÇ“˜2ÁÇ¬G¢“˜2Á¢≤C„B¬B“÷FÇÊáó˜BÜGÇ¬G¢ê¢w&˜VÊD'&˜rÁfó6ñ&∆R“fó'7D÷&∂W"Áfó6ñ&∆RbbB‚bbbB¬c ¢ñbÜw&˜VÊD'&˜rÁfó6ñ&∆Rí≤w&˜VÊD'&˜rÁ˜6óFñˆ‚ÁÇ“ÜGÇÚBí¢B„S≤w&˜VÊD'&˜rÁ˜6óFñˆ‚Á¢“”C„B≤ÜG¢ÚBí¢B„S≤w&˜VÊD'&˜rÁ&˜FFñˆ‚Áí“÷FÇÊF„"ÜGÇ¬G¢í–¢–¢vV“Á&˜FFñˆ‚Áí“W&f˜&÷Ê6RÊÊ˜rÇíÚC ¢ñbÇÊVVG4fó'7D6˜W'6RÇíí66VÊRÁ&V÷˜fRÜfó'7D÷&∂W"¬w&˜VÊD'&˜rê¢V«6RñbÜfó'7D÷&∂W"Áfó6ñ&∆Rbbv∆µG&óí∞¢6ˆÁ7BÊV"“÷FÇÊáó˜Bá˜2ÁÇ¬˜2Á¢≤C„Bí¬2„"«¬÷FÇÊáó˜Bá˜2ÁÇ“FÁ˜6óFñˆ‚ÁÇ¬˜2Á¢“FÁ˜6óFñˆ‚Á¢í¬"„@¢ñbá&WfV∆VBbbwVñFRbbÊV"bbfó'7D˜VÊVBbbVíÊó4˜V‚Çíbb÷VÁF˜"ÊFó6÷ó76VBÇíí≤fó'7D˜VÊVB“G'VS≤÷VÁF˜"Á7F'BÜÊWáD÷ó76ñˆ‚ÇíÛÚvñÁFW&ÊWBrí–¢V«6RñbÇÊV"bb÷FÇÊáó˜Bá˜2ÁÇ¬˜2Á¢≤C„Bí‚bífó'7D˜VÊVB“f«6P¢–¢–¢ñbÜwVñFRbbW6VBíwVñFRÊˆ'6W'fRá˜2ÁÇ¬˜2Á¢¬g&÷RÊ∆ˆˆµÇ¬g&÷RÊ∆ˆˆµí¬÷FÇÊáó˜Bá˜2ÁÇ¬˜2Á¢≤C„Bí¬Rê¢Fñ6µGg2ÜGB¬˜2ÁÇ¬˜2Á¢¬6÷W&ê¢Fñ6µvFW"ÜGB¬6÷W&ê¢ñbÜfˆ∆∆˜vW"bbG&ˆÊT6“í∞¢ÚÚf«ññÊs¢FÜRG&ˆÊRó2vÜW&Rñ˜Rf«íóB¬Fñ«FVBñÁFÚóG2÷˜Fñˆ‚¬f6ñÊrFÜRvíFÜR6÷W&∆ˆˆ∑0¢fˆ∆∆˜vW"Á˜6óFñˆ‚Á6WBÜG&ˆÊT6“ÁÇ¬G&ˆÊT6“Áí≤÷FÇÁ6ñ‚ÜV∆6VB¢2í¢„B¬G&ˆÊT6“Á¢ê¢fˆ∆∆˜vW"Á&˜FFñˆ‚Á6WBÖDÖ$TR‰÷FÖWFñ«2Ê6∆◊Ç÷G&ˆÊT6“Ág¢¢„"¬”„#R¬„#Rí¬6’ñr¬DÖ$TR‰÷FÖWFñ«2Ê6∆◊ÜG&ˆÊT6“ÁgÇ¢„"¬”„#R¬„#Ríê¢6ˆÁ7B&˜F˜'2“fˆ∆∆˜vW"ÁW6W$FFÁ&˜F˜'22DÖ$TR‰ˆ&¶V7C4Eµ“¬VÊFVfñÊV@¢ñbá&˜F˜'2íf˜"Ü6ˆÁ7B"ˆb&˜F˜'2í"Á&˜FFñˆ‚Áí≥“GB¢C ¢“V«6RñbÜfˆ∆∆˜vW"í∞¢6ˆÁ7Bvˆ≈Ç“˜2ÁÇ≤„ÉP¢6ˆÁ7Bvˆ≈¢“˜2Á¢≤„CP¢6ˆÁ7Bv∆ñFR““÷FÇÊWáÇ”2¢GBê¢fˆ∆∆˜vW"Á˜6óFñˆ‚ÁÇ≥“Üvˆ≈Ç“fˆ∆∆˜vW"Á˜6óFñˆ‚ÁÇí¢v∆ñFP¢fˆ∆∆˜vW"Á˜6óFñˆ‚Á¢≥“Üvˆ≈¢“fˆ∆∆˜vW"Á˜6óFñˆ‚Á¢í¢v∆ñFP¢fˆ∆∆˜vW"Á˜6óFñˆ‚Áí“"„R≤÷FÇÁ6ñ‚ÜV∆6VB¢2í¢„Ä¢7ñ‰G&ˆÊRÜfˆ∆∆˜vW"¬GB¬V∆6VBê¢–¢G&fV∆VB≥“÷FÇÊáó˜BáfV¬ÁÇ¬fV¬Á¢í¢G@¢ñbáG&fV∆VB‚íÜñÁBÊ6∆74∆ó7BÊFBÇwVñWBrê†¢÷&∂W"Áfó6ñ&∆R“&ˆˆ∆V‚áF&vWBíbbW6V@¢ñbáF&vWBí∞¢÷&∂W"Á˜6óFñˆ‚ÁÇ“F&vWBÁÄ¢÷&∂W"Á˜6óFñˆ‚Á¢“F&vWBÁ†¢÷&∂W"Á66∆RÁ6WE66∆"á&VGV6T÷˜Fñˆ‚Ú¢≤÷FÇÁ6ñ‚ÜV∆6VB¢bí¢„Çê¢–†¢∆WB&W7C¢Ü˜G7˜B¬ÁV∆¬“ÁV∆¿¢∆WB&W7E66˜&R“ñÊfñÊóGê¢ñbá&ñFRbb&ñFRÊG&ófñÊrí≤&∂VE7˜BÁÇ“&ñFRÁÉ≤&∂VE7˜BÁ¢“&ñFRÁ£≤&∂VE7˜BÁFóF∆R“&ñFRÊ∆&V¬–¢6ˆÁ7B6ÊFñFFW3¢Ü˜G7˜Eµ““&ñFSÚÊG&ófñÊr«¬÷WG&ÛÚÁ&ñFñÊrÚµ“¢Üˆ÷W3ÚÊñÁ6ñFRÚÜˆ÷W2ÁW6W2Çí¢ñÁFW&ñ˜'2ÊñÁ6ñFRÚÜñÁFW&ñ˜'2ÁW6W2Çí2Ü˜G7˜Eµ“í¢&ñFRÚ≤‚‚Á7G&VWE7˜G2¬&∂VE7˜E“¢7G&VWE7˜G0¢f˜"Ü6ˆÁ7B6ÊFñFFRˆb6ÊFñFFW2í∞¢6ˆÁ7BFó7B“÷FÇÊáó˜Bá˜2ÁÇ“6ÊFñFFRÁÇ¬˜2Á¢“6ÊFñFFRÁ¢ê¢ÚÚv∆∂ñÊrFá&˜VvÇFˆ˜"VÁFW'2˜"∆VfW2FÜR4B&ˆˆ“‡¢ñbÇW6VBbbWÜóD6ˆˆ∆F˜v‚””“bbFó7B¬„sRí∞¢ñbÜ6ÊFñFFRÊWÜóBí≤∆VfU&ˆˆ“Çì≤'&V≤–¢ñbÇñÁFW&ñ˜'2ÊñÁ6ñFRbbñÁFW&ñ˜'2Á&ˆˆ‘f˜"Ü6ÊFñFFRÊñBíbbVÁFW%&ˆˆ“Ü6ÊFñFFRíí'&V∞¢–¢ñbÜFó7B¬6ÊFñFFRÁ"í∞¢ÚÚ&VfW"VÁFW"Ù˜V‚7FñˆÁ2˜fW"ÊV&'í6óB6Üó'2Ñ6◊W2FW6∑2vW&R7FV∆ñÊrFÜR'WGFˆ‚í‡¢6ˆÁ7B6óDˆÊ«í“6ÊFñFFRÁW6Rbb6ÊFñFFRÊ7Fñˆ‚bb6ÊFñFFRÊWÜóBbbÜ6ÊFñFFRÊVÁFW"””“u6óBr«¬6ÊFñFFRÊVÁFW"””“tWÜW&6ó6Rrê¢6ˆÁ7B66˜&R“Fó7B≤á6óDˆÊ«íÚ„r¢ê¢ñbá66˜&R¬&W7E66˜&Rí≤&W7B“6ÊFñFFS≤&W7E66˜&R“66˜&R–¢–¢–¢ÚÚv∆≤WFÚg&VR6VBÁóvÜW&RÜ&VÊ6Ç¬6Üó"¬&˜rñ‚Ü∆¬íÊB7F˜¢ñ˜R6óBF˜v‚'íñ˜W'6V∆b‡¢ÚÚgFW"7FÊFñÊrWñ˜RÜfRFÚ7FWvífó'7B¬6Ú÷˜fñÊrˆfb6VBÊWfW"G&˜2ñ˜R7G&ñváB&6≤ñ‚‡¢ñbá6VFñÊrÁ6óGFñÊrí≤WFı6óDÜˆ∆B“≤É¢˜2ÁÇ¬£¢˜2Á¢”≤WFı6óE7Fñ∆¬“–¢V«6RñbÜWFı6óDÜˆ∆Bbb÷FÇÊáó˜Bá˜2ÁÇ“WFı6óDÜˆ∆BÁÇ¬˜2Á¢“WFı6óDÜˆ∆BÁ¢í‚„BíWFı6óDÜˆ∆B“ÁV∆¿¢ñbÇ6VFñÊrÁ6óGFñÊrbbWFı6óDÜˆ∆BbbW6VBbb&ñFSÚÊG&ófñÊrbb÷WG&ÛÚÁ&ñFñÊrbbVíÊó4˜V‚ÇíbbFÊ6ñÊrbb÷FÇÊáó˜BáfV¬ÁÇ¬fV¬Á¢í¬„#Rí∞¢∆WB6VE7˜C¢Ü˜G7˜B¬ÁV∆¬“ÁV∆¬¬6VDB“„ÉP¢f˜"Ü6ˆÁ7B2ˆb6ÊFñFFW2í∞¢ñbÜ2ÊVÁFW"”“u6óBr«¬2ÁW6Rí6ˆÁFñÁVP¢6ˆÁ7BB“÷FÇÊáó˜Bá˜2ÁÇ“2ÁÇ¬˜2Á¢“2Á¢ê¢ñbÜB¬6VDBí≤6VDB“C≤6VE7˜B“2–¢–¢WFı6óE7Fñ∆¬“6VE7˜BÚWFı6óE7Fñ∆¬≤GB¢ ¢ñbá6VE7˜BbbWFı6óE7Fñ∆¬‚„3Rí≤WFı6óE7Fñ∆¬“≤6VE7˜BÁW6RÇí–¢“V«6RWFı6óE7Fñ∆¬“ ¢ñbá&ñFSÚÊG&ófñÊrí≤&ñFU7˜BÊVÁFW"“&ñFRÊ∂ñÊB””“v&ˆBrÚt&6≤FÚÜ&&˜W"r¢tvWB˜WBs≤&ñFU7˜BÁFóF∆R“&ñFRÊ∆&V√≤&W7B“&ñFU7˜B–¢ñbÜ÷WG&ÛÚÁ&ñFñÊrí≤÷WG&ı7˜BÊVÁFW"“vWBˆfbBG∂÷WG&ÚÊÊWáEFóF∆RÇó÷≤&W7B“÷WG&ı7˜B–¢6Ü˜u7˜BÜ&W7Bê¢ÚÚ‚7Fñˆ‚'WGFˆ‚Êˆ&ˆGíW6VBfFW2gFW"fWr6V6ˆÊG2ˆb7FÊFñÊr7Fñ∆√≤óBó2&6≤FÜR÷ˆ÷VÁBFÜP¢ÚÚ∆ñW"÷˜fW2˜"&V6ÜW26ˆ÷WFÜñÊrV«6R‡¢ñbÜ7FófU7˜Bí∞¢ñbÜ7FófU7˜B”“ñ∆≈7˜B«¬÷FÇÊáó˜Bá˜2ÁÇ“ñ∆≈Ç¬˜2Á¢“ñ∆≈¢í‚„2í≤ñ∆≈7˜B“7FófU7˜C≤ñ∆≈Ç“˜2ÁÉ≤ñ∆≈¢“˜2Á£≤ñ∆ƒvR“≤7BÊ6∆74∆ó7BÁ&V÷˜fRÇvfFVBrí–¢V«6RñbÇáñ∆ƒvR≥“GBí‚rí7BÊ6∆74∆ó7BÊFBÇvfFVBrê¢“V«6Rñbáñ∆≈7˜Bí≤ñ∆≈7˜B“ÁV∆√≤7BÊ6∆74∆ó7BÁ&V÷˜fRÇvfFVBrí–†¢ñbÇFÑ∆F6ÇbbV∆6VB‚ÇbbVíÊó4˜V‚ÇíbbvWE6fRÇíÁFÑ˜V‚bb÷FÇÊáó˜Bá˜2ÁÇ¬˜2Á¢í¬Bí∞¢FÑ∆F6Ç“G'VP¢ÚÚ6÷∆¬6Üó¬Ê˜BÊV√¢óB◊W7BÊWfW"7F˜FÜR∆ñW"÷ñB◊v∆≤‚FóBFÚÁ7vW#≤óBfFW2ˆ‚óG2˜v‚‡¢6ˆÁ7B6Üó“Fˆ7V÷VÁBÊ7&VFTV∆V÷VÁBÇv'WGFˆ‚rê¢6ÜóÁGóR“v'WGFˆ‚s≤6ÜóÊñB“vf÷ñ«í÷6Üós≤6ÜóÊ6∆74Ê÷R“vv∆72÷f"w&VWB÷f"f÷ñ«í÷f"p¢6ÜóÁFWáD6ˆÁFVÁB“tf÷ñ«í&WVW7B+r&W«íp¢6ÜóÊˆÊ6∆ñ6≤“Çí”‚≤6ÜóÁ&V÷˜fRÇì≤VíÊ˜V‚ÇwFÇrí–¢Fˆ7V÷VÁBÊvWDV∆V÷VÁD'îñBÇvf÷ñ«í÷6ÜórìÚÁ&V÷˜fRÇê¢Fˆ7V÷VÁBÊ&ˆGíÊVÊBÜ6Üóê¢vñÊF˜rÁ6WEFñ÷V˜WBÇÇí”‚6ÜóÁ&V÷˜fRÇí¬#ê¢–†¢ÚÚgFW"∆ˆÊvW"W6RvóFÜ˜WB÷ÁV¬∆ˆˆ≤¬V6RFÜR6÷W&&VÜñÊBFÜRv∆∂ñÊrFó&V7Fñˆ‚áÜˆÊW3¢∆W72WFÚ◊7vñÊrí‡¢6ˆÁ7B6ˆ'6T6““÷F6Ñ÷VFñÇráˆñÁFW#¢6ˆ'6RíríÊ÷F6ÜW0¢ÚÚ6ˆ7FW"ÊBvFW"6∆ñFW3¢FÜR6÷W&&ñFW2ßW7B&VÜñÊBñ˜R¬∆ˆˆ∂ñÊrvÜW&Rñ˜R&RvˆñÊr‡¢6ˆÁ7B'b“Üˆ÷W3ÚÊñÁ6ñFRÚÜˆ÷W2Á&ñFUfñWr¢ÁV∆¿¢ñbá'bí∞¢ñbá&ñFUóF6Ö6fVB””“ÁV∆¬í&ñFUóF6Ö6fVB“6’óF6Ä¢6ˆÁ7B&VÜñÊB“'bÊÜVFñÊr≤÷FÇÂê¢6ˆÁ7BFV«F“÷FÇÊF„"Ñ÷FÇÁ6ñ‚Ü&VÜñÊB“6’ñrí¬÷FÇÊ6˜2Ü&VÜñÊB“6’ñríê¢6’ñr≥“FV«F¢É“÷FÇÊWáÇ”r¢GBíê¢6’óF6Ç≥“ÖDÖ$TR‰÷FÖWFñ«2Ê6∆◊á'bÁóF6Ç¬„¬„íí“6’óF6Çí¢ÜÜˆ÷W3ÚÊf«ññÊrÚ¢“÷FÇÊWáÇ”B¢GBíê¢“V«6Rñbá&ñFUóF6Ö6fVB”“ÁV∆¬í≤6’óF6Ç“&ñFUóF6Ö6fVC≤&ñFUóF6Ö6fVB“ÁV∆¬–¢ñbÜ÷WG&ÛÚÁ&ñFñÊrbb÷WG&ÚÊñÁ6ñFRbb∆ˆˆ¥ñF∆R‚„íí∞¢6ˆÁ7B&VÜñÊB“÷WG&ÚÁfñWrÇíÊÜVFñÊr≤÷FÇÂê¢6ˆÁ7BFV«F“÷FÇÊF„"Ñ÷FÇÁ6ñ‚Ü&VÜñÊB“6’ñrí¬÷FÇÊ6˜2Ü&VÜñÊB“6’ñríê¢6’ñr≥“FV«F¢É“÷FÇÊWáÇ”„B¢GBíê¢–¢ñbá&ñFSÚÊG&ófñÊrbb∆ˆˆ¥ñF∆R‚„íí∞¢ÚÚ6Ü6R6÷W&¢6WGF∆R&VÜñÊBFÜR6"Ü˜"&ˆBí¬Vñ6∂W"B7VVB‡¢6ˆÁ7B&VÜñÊB“&ñFRÊÜVFñÊr≤÷FÇÂê¢6ˆÁ7BFV«F“÷FÇÊF„"Ñ÷FÇÁ6ñ‚Ü&VÜñÊB“6’ñrí¬÷FÇÊ6˜2Ü&VÜñÊB“6’ñríê¢6’ñr≥“FV«F¢É“÷FÇÊWáÇ“Ñ÷FÇÊ'2á&ñFRÁ7VVBí‚Ú2„"¢„"í¢GBíê¢–¢ÚÚÜˆÊW2¬7Fñ6≤ÜV∆C¢FÜR6÷W&6ˆ÷W2&˜VÊB&VÜñÊBFÜRv∆∂ñÊrFó&V7Fñˆ‚¬6Ú∆ñW"vÜÚv∆∑2F˜v&BFÜP¢ÚÚ6÷W&6ˆˆ‚6VW2FÜVó"6Ü&7FW"w2&6≤ñÁ7FVBˆbv∆∂ñÊrf6R÷fó'7BBFÜR67&VV‚Ç'v∆∂ñÊr&6∑v&B"í‡¢ñbÜ6ˆ'6T6“bbFó&V7FVBbb∆ˆˆ¥ñF∆R‚„bbb÷FÇÊáó˜BáfV¬ÁÇ¬fV¬Á¢í‚bbW6VBbb&ñFSÚÊG&ófñÊrí∞¢6ˆÁ7B&VÜñÊB“÷FÇÊF„"Ç◊fV¬ÁÇ¬◊fV¬Á¢ê¢6ˆÁ7BFV«F“÷FÇÊF„"Ñ÷FÇÁ6ñ‚Ü&VÜñÊB“6’ñrí¬÷FÇÊ6˜2Ü&VÜñÊB“6’ñríê¢6’ñr≥“FV«F¢É“÷FÇÊWáÇ”„b¢GBíê¢–¢ñbÜ∆ˆˆ¥ñF∆R‚Ü6ˆ'6T6“Ú"„Ç¢„bíbbFó&V7FVB””“f«6Rbb÷FÇÊáó˜BáfV¬ÁÇ¬fV¬Á¢í‚bbW6VBí∞¢6ˆÁ7B&VÜñÊB“÷FÇÊF„"Ç◊fV¬ÁÇ¬◊fV¬Á¢ê¢6ˆÁ7BFV«F“÷FÇÊF„"Ñ÷FÇÁ6ñ‚Ü&VÜñÊB“6’ñrí¬÷FÇÊ6˜2Ü&VÜñÊB“6’ñríê¢6’ñr≥“FV«F¢É“÷FÇÊWáÇ“Ü6ˆ'6T6“Ú„SR¢„"í¢GBíê¢–¢ÚÚÖFÜRFW6∑F˜ñF∆Rf6R◊7vñÊrv2&V÷˜fVC¢7FÊFñÊr7Fñ∆¬¬FÜR6÷W&GW&ÊVB'íóG6V∆bˆ‚2‚ê¢fˆñBf6Uñp¢ñbÇ6÷W&&VGíí∆ˆˆµ6÷ˆ˜FÇÁ6WBá˜2ÁÇ¬„R≤∆WfV≈í¬˜2Á¢ê¢ÚÚ˜fW"◊FÜR◊6Ü˜V∆FW#¢g&÷RFÜR∆ñW"6∆ñváF«í∆VgBˆb6VÁG&R¬uD7Gñ∆R¬ˆ‚vñFR67&VVÁ2ˆÊ«í‡¢ÚÚF∆¬ÜˆÊR67&VV‚ó26ÚÊ'&˜rFÜBFÜR6÷Rˆfg6WBW6ÜVBFÜR∆ñW"Ü∆bˆfbFÜR∆VgBVFvS¢6VÁG&RFÜV“‡¢ÚÚG&ófñÊr˜"&ñFñÊrFÜR÷WG&Ú∂VW2FÜR6÷W&6VÁG&VB‡¢6ˆÁ7B6Ü˜V∆FW$◊B“DÖ$TR‰÷FÖWFñ«2Ê6∆◊ÇÜ6÷W&Ê7V7B“„ÇíÚ„b¬¬ê¢6Ü˜V∆FW"Á6WBÑ÷FÇÊ6˜2Ü6’ñrí¬¬‘÷FÇÁ6ñ‚Ü6’ñrííÊ◊V«Fó«ï66∆"Çá&ñFSÚÊG&ófñÊr«¬÷WG&ÛÚÁ&ñFñÊrÚ¢„SRí¢6Ü˜V∆FW$◊B¢÷FÇÊ÷ñ‚É¬bÚ6‘Fó7Bí¢DÖ$TR‰÷FÖWFñ«2Ê6∆◊Ü6‘Fó7BÚ2„"¬„2¬ííÚÚ«6ÚV6W2ˆfbñ‚f6R6∆˜6R◊W ¢6ˆÁ7Bf«ññÊr“Üˆ÷W3ÚÊf«ññÊp¢∆ˆˆµ6÷ˆ˜FÇÊ∆W'Ü∆ˆˆµF&vWBÁ6WBá˜2ÁÇ≤6Ü˜V∆FW"ÁÇ¬á&ñFSÚÊG&ófñÊrbb&ñFRÊ∂ñÊB””“v&ˆBrÚ"„r¢„CRí≤∆WfV≈í¬˜2Á¢≤6Ü˜V∆FW"Á¢í¬f«ññÊrÚ¢“÷FÇÊWáÇ”"¢GBíê¢∆ˆˆµF&vWBÊ6˜íÜ∆ˆˆµ6÷ˆ˜FÇê¢6ˆÁ7BñÊFˆ˜'2“&ˆˆ∆V‚ÜñÁFW&ñ˜'2ÊñÁ6ñFRê¢ñbÇñÊFˆ˜'2bb7WDÜñFFV‚Á6ó¶Rí&W7F˜&T7WBÇê¢6ˆÁ7BW6TFó7B“Üˆ÷W3ÚÁ&ñFT6“ÛÚÜñÊFˆ˜'2Ú÷FÇÊ÷ñ‚Ü6‘Fó7B¬B„bí¢6‘Fó7BíÚÚv∆«2&WGvVV‚6÷W&ÊB∆ñW"&R7WBvíñÊFˆ˜'0¢6ˆÁ7BÜ˜&ó¢“W6TFó7B¢÷FÇÊ6˜2Ü6’óF6Çê¢FW6ó&VD6“Á6WBá˜2ÁÇ≤÷FÇÁ6ñ‚Ü6’ñrí¢Ü˜&ó¢¬„R≤∆WfV≈í≤W6TFó7B¢÷FÇÁ6ñ‚Ü6’óF6Çí¬˜2Á¢≤÷FÇÊ6˜2Ü6’ñrí¢Ü˜&ó¢ê¢ÚÚFÜR˜fW"◊FÜR◊6Ü˜V∆FW"ˆfg6WB◊W7BÊ˜BWBFÜR∆ˆˆ≤ˆñÁBñÁ6ñFRv∆¬á∆ñW"áVvvñÊr'Vñ∆FñÊrí‡¢ÜVEBÁ6WBá˜2ÁÇ¬„CR≤∆WfV≈í¬˜2Á¢ê¢&îFó&V7Fñˆ‚Á7V%fV7F˜'2Ü∆ˆˆµF&vWB¬ÜVEBê¢6ˆÁ7Bˆfd∆V‚“&îFó&V7Fñˆ‚Ê∆VÊwFÇÇê¢ñbÜˆfd∆V‚‚„Rí∞¢&ñ67FW"Á6WBÜÜVEB¬&îFó&V7Fñˆ‚Ê◊V«Fó«ï66∆"ÉÚˆfd∆V‚íê¢&ñ67FW"Êf"“ˆfd∆V‚≤„0¢ñbÜ6’&ó2ÊÜóG2á&ñ67FW"íÁ6ˆ÷RÇÜÇí”‚ÜÇÊˆ&¶V7B2DÖ$TR‰÷W6ÇíÊó4÷W6ÇbbÇÊˆ&¶V7BÁW6W$FFÊvÜ˜7Bbbó5VÊFW"ÜfF"Êˆ&¶V7B¬ÇÊˆ&¶V7Bííí∆ˆˆµF&vWBÊ6˜íÜÜVEBê¢–¢&ˆˆ‘&∆ˆ6∂VB“f«6P¢6ˆÁ7BñFV¬“ñÊFˆ˜'2ÚFW6ó&VD6“¢V∆ƒ6÷W&Ü∆ˆˆµF&vWB¬FW6ó&VD6“ê¢ÚÚBFˆ˜'víFÜRFVfV«BfñWr÷íÜóBFÜR'Vñ∆FñÊr˜˜6óFR‚&ˆ&R&˜FÄ¢ÚÚ6ñFW2ˆÊ6Rˆ‚'&óf¬ñÁ7FVBˆb∆VfñÊr‚ñF∆R∆ñW"VÊFW"fW'Fñ6¬6÷W&‡¢ñbÇ6÷W&&VGíbbñÊFˆ˜'2bb&ñFSÚÊG&ófñÊrbb÷WG&ÛÚÁ&ñFñÊrbbÜˆ÷W3ÚÊ÷˜fñÊrbbW6TFó7B‚2í∞¢∂VW˜WDˆd'Vñ∆FñÊw2Ü∆ˆˆµF&vWB¬ñFV¬ê¢∆WB&ˆˆ““÷FÇÊáó˜BÜñFV¬ÁÇ“˜2ÁÇ¬ñFV¬Á¢“˜2Á¢ê¢ñbá&ˆˆ“¬"„Çí∞¢6ˆÁ7Bñr“6’ñp¢6÷ˆ˜FÑ6“Ê6˜íÜñFV¬ê¢f˜"Ü6ˆÁ7B≤ˆb≥¬”¬"¬”"¬2¬”2¬E“í∞¢6ˆÁ7BÊv∆R“ñr≤≤¢÷FÇÂíÚ@¢FW6ó&VD6“ÁÇ“˜2ÁÇ≤÷FÇÁ6ñ‚ÜÊv∆Rí¢Ü˜&ó†¢FW6ó&VD6“Á¢“˜2Á¢≤÷FÇÊ6˜2ÜÊv∆Rí¢Ü˜&ó†¢6ˆÁ7B&ˆ&R“V∆ƒ6÷W&Ü∆ˆˆµF&vWB¬FW6ó&VD6“ê¢∂VW˜WDˆd'Vñ∆FñÊw2Ü∆ˆˆµF&vWB¬&ˆ&Rê¢6ˆÁ7B&V6Ç“÷FÇÊáó˜Bá&ˆ&RÁÇ“˜2ÁÇ¬&ˆ&RÁ¢“˜2Á¢ê¢ñbá&V6Ç‚&ˆˆ“≤„#Rí∞¢&ˆˆ““&V6Ä¢6÷ˆ˜FÑ6“Ê6˜íá&ˆ&Rê¢6’ñr“Êv∆P¢–¢ñbá&ˆˆ“‚2„rí'&V∞¢–¢ñFV¬Ê6˜íá6÷ˆ˜FÑ6“ê¢&ˆˆ‘&∆ˆ6∂VB“&ˆˆ“¬ ¢–¢–¢ÚÚ˜WFFˆ˜'2¬&6∂VBvñÁ7B'Vñ∆FñÊs¢GW&‚FÜRfñWrF˜v&BFÜR˜V‚6ñFRÉÇf∆B&ˆ&W2¬GÇ6V6ˆÊBí¿¢ÚÚVÊ∆W72FÜR∆ñW"ó2G&vvñÊrFÜR6÷W&‚ñÊFˆ˜'2¬v∆«2&R7WBvíñÁ7FVB‡¢7FVW$62≥“G@¢ñbÇñÁFW&ñ˜'2ÊñÁ6ñFRbb&ñFSÚÊG&ófñÊrbb&ˆˆ‘&∆ˆ6∂VBbb∆ˆˆ¥ñF∆R‚„Bbb7FVW$62‚„#Rbb7Fñ∆ƒf˜"””“í∞¢7FVW$62“ ¢6ˆÁ7B&V6Ç“÷FÇÊ÷ñ‚Éb¬W6TFó7B¢÷FÇÊ6˜2Ü6’óF6Çíê¢∆WB&W7E&ˆˆ““ ¢7FVW%ñr“ÁV∆¿¢f˜"Ü∆WB≤“≤≤¬É≤≤≤≤í∞¢6ˆÁ7B“6’ñr≤Ü≤R"Ú¢”í¢÷FÇÊ6Vñ¬Ü≤Ú"í¢Ñ÷FÇÂíÚBê¢∆ñgDFó"Á6WBÑ÷FÇÁ6ñ‚Üí¬¬÷FÇÊ6˜2Üíê¢&ñ67FW"Á6WBÜÜVEB¬∆ñgDFó"ê¢&ñ67FW"Êf"“&V6Ä¢6ˆÁ7BÇ“6’&ó2ÊÜóG2á&ñ67FW"íÊfñÊBÇáÇí”‚áÇÊˆ&¶V7B2DÖ$TR‰÷W6ÇíÊó4÷W6ÇbbÇÊˆ&¶V7BÁW6W$FFÊvÜ˜7Bbbó5VÊFW"ÜfF"Êˆ&¶V7B¬ÇÊˆ&¶V7Bíê¢6ˆÁ7B&ˆˆ““ÇÚÇÊFó7FÊ6R¢&V6Ä¢ñbá&ˆˆ“‚&W7E&ˆˆ“≤„2í≤&W7E&ˆˆ““&ˆˆ”≤7FVW%ñr“–¢–¢ñbÜ&W7E&ˆˆ“¬"í7FVW%ñr“ÁV∆¿¢–¢ñbÇ&ˆˆ‘&∆ˆ6∂VBbb7FVW$62‚í7FVW%ñr“ÁV∆¿¢ñbá7FVW%ñr”“ÁV∆¬bb∆ˆˆ¥ñF∆R‚„rbbñÁFW&ñ˜'2ÊñÁ6ñFRbb&ñFSÚÊG&ófñÊrí∞¢6ˆÁ7BFV«F“÷FÇÊF„"Ñ÷FÇÁ6ñ‚á7FVW%ñr“6’ñrí¬÷FÇÊ6˜2á7FVW%ñr“6’ñríê¢6’ñr≥“FV«F¢É“÷FÇÊWáÇ”„b¢GBíê¢–¢ñbÇ6÷W&&VGíí∞¢6÷ˆ˜FÑ6“Ê6˜íÜñFV¬ê¢6÷W&&VGí“G'VP¢“V«6RñbÜf«ññÊrí∞¢ÚÚñ‚∆ÊRBc“˜27&ñÊrv˜V∆BG&ñ¬÷WG&W2&VÜñÊC¢FÜR6÷W&&ñFW2vóFÇFÜR∆ÊR‡¢6÷ˆ˜FÑ6“Ê6˜íÜñFV¬ì≤6’fV¬Á6WBÉ¬¬ê¢“V«6R∞¢ÚÚ7&óFñ6∆«íF◊VB7&ñÊrF˜v&BFÜRñFV¬7˜C≤FÜR6ˆ∆∆ó6ñˆ‚V∆¬&V∆˜r6Ê2ñ‚ñÁ7FÁF«í‡¢6ˆÁ7B≤“3Ä¢6’fV¬ÊFE66∆VEfV7F˜"á7&ñÊtFV«FÁ7V%fV7F˜'2ÜñFV¬¬6÷ˆ˜FÑ6“í¬≤¢GBíÊ◊V«Fó«ï66∆"Ñ÷FÇÊWáÇ”"¢÷FÇÁ7'BÜ≤í¢GBíê¢6÷ˆ˜FÑ6“ÊFE66∆VEfV7F˜"Ü6’fV¬¬GBê¢–¢ÚÚFÜRñFV¬6÷W&&ív2ßW7BFW7FVB‚B&W7B¬&WW6RóBñÁ7FVBˆbVW'ññÊrFÜR66VÊRGvñ6R‡¢6ˆÁ7B6WGF∆VB“&ˆˆ‘&∆ˆ6∂VBbbñFV¬ÊFó7FÊ6UFı7V&VBá6÷ˆ˜FÑ6“í¬R”Ä¢6ˆÁ7B6fR“ñÊFˆ˜'2«¬6WGF∆VBÚV∆∆VD6“Ê6˜íá6÷ˆ˜FÑ6“í¢V∆ƒ6÷W&Ü∆ˆˆµF&vWB¬6÷ˆ˜FÑ6“ê¢ñbá6fRÁí¬„Bí6fRÁí“„@¢ñbÇñÊFˆ˜'2í∂VW˜WDˆd'Vñ∆FñÊw2Ü∆ˆˆµF&vWB¬6fRê¢ñbÜñÊFˆ˜'2í7WDvíá6fRê¢ÚÚFÜR'Bv∆∆W'íó26∆˜6VBÜ∆√¢∂VWFÜR6÷W&ñÁ6ñFRóG2v∆«2ÜóBv˜V∆B∆ˆˆ≤ñ‚g&ˆ“˜WG6ñFRí‡¢ñbÇñÊFˆ˜'2bbÜˆ÷W3ÚÊñÁ6ñFR””“vv∆∆W'írí≤6ˆÁ7B"“Üˆ÷W2Ê&˜VÊG2Çì≤ñbÜ"í≤6fRÁÇ“DÖ$TR‰÷FÖWFñ«2Ê6∆◊á6fRÁÇ¬"ÁÇ“"Êár“„3R¬"ÁÇ≤"Êár≤„3Rì≤6fRÁ¢“DÖ$TR‰÷FÖWFñ«2Ê6∆◊á6fRÁ¢¬"Á¢“"ÊÜB“„3R¬"Á¢≤"ÊÜB≤„3Rì≤6fRÁí“÷FÇÊ÷ñ‚á6fRÁí¬b„í“–¢6÷W&Á˜6óFñˆ‚Ê6˜íá6fRê¢≤ÚÚfW'í7V'F∆Rv∆≤7víÜˆfbvóFÇ&VGV6VB÷˜Fñˆ‚í‡¢6ˆÁ7B7“÷FÇÊáó˜BáfV¬ÁÇ¬fV¬Á¢ê¢ñbÇ6∆’6∑íÇíbb7‚„2í&ˆ"≥“GB¢á7&ñÁFñÊrÚ¢r„Rê¢6ˆÁ7B◊“6∆’6∑íÇíÚ¢÷FÇÊ÷ñ‚É¬7ÚBí¢„Ä¢6÷W&Á˜6óFñˆ‚Áí≥“÷FÇÁ6ñ‚Ü&ˆ"¢"í¢◊ ¢6÷W&Á˜6óFñˆ‚ÁÇ≥“÷FÇÊ6˜2Ü&ˆ"í¢◊¢„P¢–¢6&&ˆ‰6∆ñ÷FSÚÁFñ6≤ÜGB¬6÷W&¬ñÁFW&ñ˜'2ÊñÁ6ñFRbbÜˆ÷W3ÚÊñÁ6ñFRbbÜˆ÷W3ÚÊf«ññÊr¬6∆’6∑íÇíê¢≤6ˆÁ7BV«6R“vVFÜW"ÁFñ6≤ÜGB¬6÷W&¬ñÁFW&ñ˜'2ÊñÁ6ñFRbbÜˆ÷W3ÚÊñÁ6ñFR”“vv∆∆W'ír¬6∆’6∑íÇíê¢v˜&∆BÊÜV÷íÊñÁFVÁ6óGí“ÜV÷î&6R¢É“„Ç¢vVFÜW"Á&ñ‚Çíí≤V«6R¢„ê¢˜7BÁ6WDfˆ7W2Ü6÷W&Á˜6óFñˆ‚ÊFó7FÊ6UFÚÜ∆ˆˆµF&vWBíí–¢ÚÚ6ñÊV÷Fñ2ñÁG&Û¢ÜñvÇ7&ÊR7vVW˜fW"FÜR6∑ñ∆ñÊRFÜB6WGF∆W2&VÜñÊBFÜR∆ñW"‡¢ñbÜñÁG&ıB¬bb6∆’6∑íÇíí∞¢ñÁG&ı7F'B«√“W&f˜&÷Ê6RÊÊ˜rÇê¢ñÁG&ıB“÷FÇÊ÷ñ‚É¬áW&f˜&÷Ê6RÊÊ˜rÇí“ñÁG&ı7F'BíÚ3#ê¢6ˆÁ7B≤“ñÁG&ıB¢ñÁG&ıB¢É2“"¢ñÁG&ıBê¢6ˆÁ7B“6’ñr≤É“≤í¢„`¢ñÁG&ı˜2Á6WBá˜2ÁÇ≤÷FÇÁ6ñ‚Üí¢3B¬#b¬˜2Á¢≤÷FÇÊ6˜2Üí¢3Bê¢6÷W&Á˜6óFñˆ‚Ê∆W'fV7F˜'2ÜñÁG&ı˜2¬6fR¬≤ê¢–¢ñbÇÁV÷&W"Êó4fñÊóFRÜ6÷W&Á˜6óFñˆ‚ÁÇ≤6÷W&Á˜6óFñˆ‚Áí≤6÷W&Á˜6óFñˆ‚Á¢íí∞¢6÷W&Á˜6óFñˆ‚Á6WBá˜2ÁÇ¬b¬˜2Á¢≤Çê¢6’fV¬Á6WBÉ¬¬ê¢6÷ˆ˜FÑ6“Ê6˜íÜ6÷W&Á˜6óFñˆ‚ê¢ñÁG&ıB“¢–¢ñbá7GVFñÙñÁG&ıB¬í∞¢ÚÚ7vVW7&˜72FÜR6óGíg&ˆ“&˜fRFÜR6˜WFávW7Bw&VV‚&V«B¬7&˜72FÜR∆¶¬FÜV‡¢ÚÚ6WGF∆RˆÁFÚFÜR6ˆ∆∆ó6ñˆ‚◊FW7FVB∆ñW"6÷W&‚ˆÊ«íFÜR6÷W&÷˜fW2‡¢'&ófƒ6÷W&Ác2Ê6˜íá6fRê¢'&ófƒñ“Ác2Ê6˜íÜ∆ˆˆµF&vWBê¢G&u7GVFñÙ6÷W&Çê¢“V«6R6÷W&Ê∆ˆˆ¥BÜ∆ˆˆµF&vWBê¢ÚÚf∆ñváG3¢6VRFÚFÜRÜ˜&ó¶ˆ‚¬ÊB∂VWFÜR6∑í&˜Ç&˜VÊBFÜR6÷W&BS“W‡¢ÚÚ&ˆ6∂WC¢◊V6ÇgW'FÜW"7Fñ∆¬¬ÊBñ‚76R&∆6≤6∑ívóFÇÊÚÜ¶R‡¢6ˆÁ7B76R“Üˆ÷W3ÚÁ76RÛÚ ¢6ˆÁ7BvÁDf"“76R„“Úc¢76R‚Ú3¢f«ññÊrÚì¢7GVFñÙñÁG&ıB¬ÚÉ¢#c ¢ñbÜ6÷W&Êf"”“vÁDf"í≤6÷W&Êf"“vÁDf#≤6÷W&ÁWFFU&ˆ¶V7Fñˆ‰÷G&óÇÇí–¢ñbÜf«ññÊríáó56∑íÁ6∑íÁ˜6óFñˆ‚Ê6˜íÜ6÷W&Á˜6óFñˆ‚ê¢ÚÚÜñvÇWáFÜR6∑ñFófRw26∆ñ÷"¬FÜR&ˆ6∂WBw2fó'7B÷ñÁWFRíFÜRó"ó2FÜñ„¢FÜRw&˜VÊB”"∂“&V∆˜r7Fó26∆V"‡¢ñbá76R‚bb66VÊRÊfˆrñÁ7FÊ6VˆbDÖ$TR‰fˆtWá"í66VÊRÊfˆrÊFVÁ6óGí“76R„“Ú¢„#P¢ñbá76R„“í≤áó56∑íÁ6∑íÁfó6ñ&∆R“f«6S≤ñbá66VÊRÊ&6∂w&˜VÊBñÁ7FÊ6VˆbDÖ$TR‰6ˆ∆˜"í66VÊRÊ&6∂w&˜VÊBÁ6WDÜWÇÉÉBí–¢ñbÜFV'VufñWrí≤6÷W&Á˜6óFñˆ‚Êg&ˆ‘'&íÜFV'VufñWu≥“ì≤6÷W&Ê∆ˆˆ¥BÜFV'VufñWu≥’≥“¬FV'VufñWu≥’≥“¬FV'VufñWu≥’≥%“í–¢V«6Rñbá&ñFSÚÊñ‰6&ñ‚í≤&ñFRÁ∆6TG&ófW$6÷W&Ü6÷W&í–¢V«6RñbÜ÷WG&ÛÚÁ&ñFñÊrbb÷WG&ÚÊñÁ6ñFRí∞¢ÚÚˆ‚FÜRG&ñ„¢ñ˜W"6VB'íFÜRvñÊF˜r‚G&rFÚ∆ˆˆ≤&˜VÊBFÜR6"˜"˜WBBFÜR6óGívˆñÊr'í‡¢6ˆÁ7BR“÷WG&ÚÊWñRÇê¢6ˆÁ7BgÇ“‘÷FÇÁ6ñ‚Ü6’ñrí¬g¢“‘÷FÇÊ6˜2Ü6’ñrê¢6÷W&Á˜6óFñˆ‚Á6WBÜRÁÇ¬RÁí¬RÁ¢ê¢6÷W&Ê∆ˆˆ¥BÜRÁÇ≤gÇ¢B¬RÁí≤„R“6’óF6Ç¢"„b¬RÁ¢≤g¢¢Bê¢–¢V«6RñbÜfó'7EW'6ˆ‚í∞¢ÚÚfó'7BW'6ˆ„¢FÜR6÷W&Bñ˜W"WñW2Ü∆˜vW"vÜV‚6VFVBí¬∆ˆˆ∂ñÊrvÜW&RFÜR6÷W&∆ˆˆ∑2‡¢ñbÇñÂ∆6RÇí«¬&ñFSÚÊG&ófñÊr«¬÷WG&ÛÚÁ&ñFñÊr«¬Üˆ÷W3ÚÊf«ññÊr«¬Üˆ÷W3ÚÊ÷˜fñÊrí6WDfó'7EW'6ˆ‚Üf«6Rê¢V«6R∞¢6ˆÁ7BWñR“fF"Êˆ&¶V7BÁ˜6óFñˆ‚Áí≤á6VFñÊrÁ6óGFñÊrÚ„"¢„bí¢ÜfF"Êˆ&¶V7BÁ66∆RÁí«¬ê¢6ˆÁ7BgÇ“‘÷FÇÁ6ñ‚Ü6’ñrí¬g¢“‘÷FÇÊ6˜2Ü6’ñrê¢6÷W&Á˜6óFñˆ‚Á6WBá˜2ÁÇ≤gÇ¢„"¬WñR¬˜2Á¢≤g¢¢„"ê¢6÷W&Ê∆ˆˆ¥Bá˜2ÁÇ≤gÇ¢B¬WñR≤„3R“6’óF6Ç¢2¬˜2Á¢≤g¢¢Bê¢ñbÜfF"Êˆ&¶V7BÁfó6ñ&∆RífF"Êˆ&¶V7BÁfó6ñ&∆R“f«6P¢–¢–¢V«6RñbÜv∆746“í∞¢ÚÚFá&˜VvÇFÜRv∆76W3¢FÜR6÷W&BFÜR∆ñW"w2WñW2¬∆ˆˆ∂ñÊrvÜW&RFÜR6÷W&∆ˆˆ∑2ÜG&rGW&Á2¬óF6ÇFñ«G2í‡¢ñbá&ñFSÚÊG&ófñÊr«¬÷WG&ÛÚÁ&ñFñÊr«¬Üˆ÷W3ÚÊf«ññÊríVÊDv∆746“Çê¢V«6R∞¢6ˆÁ7BWñR“fF"Êˆ&¶V7BÁ˜6óFñˆ‚Áí≤„b¢ÜfF"Êˆ&¶V7BÁ66∆RÁí«¬ê¢6ˆÁ7BgÇ“‘÷FÇÁ6ñ‚Ü6’ñrí¬g¢“‘÷FÇÊ6˜2Ü6’ñrê¢6÷W&Á˜6óFñˆ‚Á6WBá˜2ÁÇ≤gÇ¢„"¬WñR¬˜2Á¢≤g¢¢„"ê¢6÷W&Ê∆ˆˆ¥Bá˜2ÁÇ≤gÇ¢B¬WñR≤„3R“6’óF6Ç¢2¬˜2Á¢≤g¢¢Bê¢ñbÜfF"Êˆ&¶V7BÁfó6ñ&∆RífF"Êˆ&¶V7BÁfó6ñ&∆R“f«6P¢–¢–¢V«6RñbÜG&ˆÊT6“í∞¢ÚÚG&ˆÊR6÷W&¢6Ü6RfñWrßW7B&VÜñÊBÊB&˜fRñ˜W"G&ˆÊR¬∆ˆˆ∂ñÊrvÜW&RóBf∆ñW2áóF6ÇFñ«G2óBF˜v‚í‡¢ñbá&ñFR«¬ñÁFW&ñ˜'2ÊñÁ6ñFR«¬Üˆ÷W3ÚÊf«ññÊr«¬Üˆ÷W3ÚÊñÁ6ñFRíVÊDG&ˆÊT6“Çê¢V«6R∞¢6ˆÁ7B&6≤“2„B¬∆ñgB“„≤6’óF6Ç¢„`¢6÷W&Á˜6óFñˆ‚Á6WBÜG&ˆÊT6“ÁÇ≤÷FÇÁ6ñ‚Ü6’ñrí¢&6≤¬G&ˆÊT6“Áí≤∆ñgB¬G&ˆÊT6“Á¢≤÷FÇÊ6˜2Ü6’ñrí¢&6≤ê¢6÷W&Ê∆ˆˆ¥BÜG&ˆÊT6“ÁÇ“÷FÇÁ6ñ‚Ü6’ñrí¢b¬G&ˆÊT6“Áí≤„b“6’óF6Ç¢b¬G&ˆÊT6“Á¢“÷FÇÊ6˜2Ü6’ñrí¢bê¢–¢–¢V«6Rñbá6V∆fñRí∞¢ÚÚ6V∆fñS¢FÜR6÷W&ñ‚g&ˆÁBˆbFÜR∆ñW"B&“w2∆VÊwFÇÜ˜"gW'FÜW"&6≤f˜"gV∆¬÷&ˆGí6Ü˜BvóFÇFÜP¢ÚÚ7G&VWB&VÜñÊBí¬GW&ÊVB'íFÜR'&˜w2‚FÜR∆ñW"∂VW2f6ñÊrFÜR∆VÁ2‡¢6ˆÁ7B“f6Uñr≤6V∆fñRÊÊv∆R¬&6R“fF"Êˆ&¶V7BÁ˜6óFñˆ‚Áê¢6ˆÁ7B∆ˆˆµí“&6R≤÷FÇÊ÷ÇÉ„ìR¬„SR“á6V∆fñRÊFó7B“„"í¢„rê¢6÷W&Á˜6óFñˆ‚Á6WBá˜2ÁÇ≤÷FÇÁ6ñ‚Üí¢6V∆fñRÊFó7B¬&6R≤„c"≤á6V∆fñRÊFó7B“„"í¢„¬˜2Á¢≤÷FÇÊ6˜2Üí¢6V∆fñRÊFó7Bê¢6÷W&Ê∆ˆˆ¥Bá˜2ÁÇ¬∆ˆˆµí¬˜2Á¢ê¢–¢6÷W&ÁWFFT÷G&óÖv˜&∆BÇê¢6WD÷óÜW%fñWvW"Ü6÷W&ê¢6ˆÁ7B&6Tf˜b“ávñÊF˜rÊñÊÊW%vñGFÇ¬ÉÚSr¢Sí≤ÜÊWrU$≈6V&6Ö&◊2Ü∆ˆ6Fñˆ‚Á6V&6ÇíÊÜ2ÇwvñFVf˜bríÚb¢ê¢6ˆÁ7Bf˜b“&6Tf˜b≤á7&ñÁFñÊrÚB¢ê¢ñbÑ÷FÇÊ'2Ü6÷W&Êf˜b“f˜bí‚„Rí∞¢6÷W&Êf˜b≥“Üf˜b“6÷W&Êf˜bí¢É“÷FÇÊWáÇ”b¢GBíê¢6÷W&ÁWFFU&ˆ¶V7Fñˆ‰÷G&óÇÇê¢–¢ñbáfó6óFñÊrbbñÁFW&ñ˜'2ÊñÁ6ñFRbbÜˆ÷W3ÚÊñÁ6ñFRífó6óFñÊr“ÁV∆¬ÚÚ∆VgBFÜVó"Üˆ÷P¢ñbÜFÊ6ñÊrbbÜ÷˜fñÊr«¬6VFñÊrÁ6óGFñÊr«¬&ñFRíí6WDFÊ6RÜf«6Rê¢ÊWBÁFñ6≤ÜGB¬≤É¢˜2ÁÇ¬£¢˜2Á¢¬ñs¢f6Uñr¬÷˜fñÊr¬7C¢6VFñÊrÁ6óGFñÊr¬gÉ¢fV¬ÁÇ¬g£¢fV¬Á¢¬&ˆˆ”¢◊ï&ˆˆ“Çí¬V÷˜FS¢FÊ6ñÊrÚvFÊ6Rr¢rr“ê¢÷62≥“G@¢ñbÜ÷62‚„Rí∞¢÷62“≤G&t÷ÇíÚÚ÷ñÊñ÷B„rá¢ó2∆VÁGê¢6ˆÁ7BB“G∂ñÁFW&ñ˜'2ÊñÁ6ñFRÛÚrw◊¬G∂Üˆ÷W3ÚÊñÁ6ñFRÛÚrw÷ ¢ñbÜB”“fñWt∂WîBí≤fñWt∂WîB“C≤ñÁEfñWt∂WíÇí“ÚÚFÜRWñR∂Wí6Ü˜w2ñÁ6ñFRÜˆ÷W2ÊB∆6W0¢ñbÜñÂ∆6RÇíí∆6TáVBÇê¢–¢6fT62≥“G@¢ñbá6fT62‚"í∞¢6fT62“ ¢ÚÚˆÊ«í7˜Bñ‚FÜR6óGíó2∂WC¢&ˆˆ◊2ÊBÜˆ÷W2&R'Vñ«Bf"˜WG6ñFRóB¬ÊB˜6óFñˆ‚g&ˆ“ñ‚FÜW&Rv0¢ÚÚ˜WBˆb&ÊvRˆ‚FÜRÊWáB∆ˆB¬vÜñ6ÇWBFÜR∆ñW"&6≤BFÜR∆¶‚ñÊFˆ˜'2¬FÜRFˆ˜"˜WG6ñFRó2∂WB‡¢ñbÜñÁFW&ñ˜'2ÊñÁ6ñFRí≤6ˆÁ7B7B“5E$TUE∂ñÁFW&ñ˜'2ÊñÁ6ñFU”≤6ˆÁ7BGÇ“7G&VWDFˆ˜"ÁÇ“7BÊ7Ç¬G¢“7G&VWDFˆ˜"Á¢“7BÊ7¢¬¬“÷FÇÊáó˜BÜGÇ¬G¢í«¬≤&V÷V÷&W%∆6Rá7G&VWDFˆ˜"ÁÇ≤ÜGÇÚ¬í¢„B¬7G&VWDFˆ˜"Á¢≤ÜG¢Ú¬í¢„Bí–¢V«6RñbÇÜˆ÷W3ÚÊñÁ6ñFRbb÷FÇÊ÷ÇÑ÷FÇÊ'2á˜2ÁÇí¬÷FÇÊ'2á˜2Á¢íí¬4ïEïÙƒî‘ïBí&V÷V÷&W%∆6Rá˜2ÁÇ¬˜2Á¢ê¢ñbÜÜˆ÷U&W7F˜&VBí&V÷V÷&W$Üˆ÷RÜDÜˆ÷RÇìÚÊÜˆ÷RÛÚÁV∆¬ê¢–¢–†¢W&f˜&÷Ê6RÊ÷&≤ÇvvC¶ñÁFW&ñ˜'2÷∆ˆ˜rê¢ÚÚ6ÜFW"v&“◊W&VÜñÊBFÜR∆ˆFñÊr67&VV‚‚óBW6VBFÚ7F˜gFW"2¬6ÚÜˆÊR6ˆ◊ñ∆VBFÜR&W7BñÁ6ñFRFÜP¢ÚÚfó'7Bg&÷RÜ2”Ç2g&VW¶RvóFÇÊ˜FÜñÊr÷˜fñÊrí‚Ê˜róBvWG2WFÚ"2ÜFW6∑F˜ó2FˆÊRñ‚vV∆¬VÊFW"2ê¢ÚÚÊBFÜR∆í'WGFˆ‚6Ü˜w2Ü˜rf"óBÜ2v˜B‚fñ«W&R˜"Fñ÷V˜WB7Fñ∆¬˜VÁ2FÜR6óGí‡¢ÚÚFÜRF˜V6Çf«í÷ñ‚v&◊2ˆÊ«íFÜRfñÊ¬6÷W&ˆ∆ñváFñÊr6ˆÊfñwW&Fñˆ‚&V∆˜r¬Ê˜B&˜FÇ6ˆÊfñwW&FñˆÁ2‡¢ñbÇW6U7GVFñÙ÷˜Fñˆ‚í∞¢6ˆÁ7B∆î'F‚“ıı5ETDîııDïDƒUıÚÚÁV∆¬¢Fˆ7V÷VÁBÁVW'ï6V∆V7F˜#ƒÖD‘ƒ'WGFˆ‰V∆V÷VÁC‚Çr7∆írê¢6ˆÁ7B∂ñÊG2“ÊWr6WC«7G&ñÊs‚Çê¢66VÊRÁG&fW'6Ufó6ñ&∆RÇÜÚí”‚≤6ˆÁ7B““ÜÚ2DÖ$TR‰÷W6ÇíÊ÷FW&ñ√≤ñbÇÜÚ2DÖ$TR‰÷W6ÇíÊó4÷W6Çbb“íf˜"Ü6ˆÁ7BÇˆb'&íÊó4'&íÜ“íÚ“¢∂’“í∂ñÊG2ÊFBÜG∑ÇÁGóW”¢G≤áÇ2DÖ$TR‰÷W6Ö7FÊF&D÷FW&ñ¬íÊ÷Ú¢”¢G≤ÜÚ2DÖ$TRÂ6∂ñÊÊVD÷W6ÇíÊó56∂ñÊÊVD÷W6ÇÚ¢”¢G≤ÜÚ2DÖ$TR‰ñÁ7FÊ6VD÷W6ÇíÊó4ñÁ7FÊ6VD÷W6ÇÚ¢÷í“ê¢6ˆÁ7B7F'B“&VÊFW&W"ÊñÊfÚÁ&ˆw&◊3ÚÊ∆VÊwFÇÛÚ ¢6ˆÁ7BWáV7B“÷FÇÊ÷ÇÉÇ¬∂ñÊG2Á6ó¶Rê¢6ˆÁ7BFñ6≤“vñÊF˜rÁ6WDñÁFW'f¬ÇÇí”‚∞¢6ˆÁ7BFˆÊR“á&VÊFW&W"ÊñÊfÚÁ&ˆw&◊3ÚÊ∆VÊwFÇÛÚ7F'Bí“7F'@¢ñbá∆î'F‚í∆î'F‚ÁFWáD6ˆÁFVÁB“&W&ñÊrw&Üñ72G¥÷FÇÊ÷ñ‚Éìí¬÷FÇÁ&˜VÊBÇÜFˆÊRÚWáV7Bí¢íó“V ¢“¬#Sê¢G'í≤vóBvóFÖFñ÷V˜WBá&VÊFW&W"Ê6ˆ◊ñ∆T7ñÊ2á66VÊR¬6÷W&íÁFÜV‚ÇÇí”‚VÊFVfñÊVBí¬#¬Çí”‚VÊFVfñÊVB¬u6ÜFW"v&“◊Wrí“fñÊ∆«í≤vñÊF˜rÊ6∆V$ñÁFW'f¬áFñ6≤í–¢ñbá∆î'F‚í∆î'F‚ÁFWáD6ˆÁFVÁB“t˜VÊñÊrFÜRFó7G&ñ7Bp¢–¢W&f˜&÷Ê6RÊ÷&≤ÇvvCß6ÜFW'2rê¢ÚÚvÜñ∆RFÜRgV∆¬◊67&VV‚÷VÁRó2˜V‚FÜR6óGíÜˆ∆G27Fñ∆√¢ÊÚ÷˜fV÷VÁB¬ÊÚ6÷W&G&ñgB¬ÊÚ&VG&r‡¢ÚÚFÜR&«W'&VB&6∂G&˜∂VW26Ü˜vñÊrFÜR∆7Bg&÷R¬6ÚÊ˜FÜñÊr&VÜñÊBFÜR÷VÁR6‚6Ü∂R˜"¶ˆˆ“¿¢ÚÚÊBÜˆÊW27F˜ññÊrf˜"gV∆¬4Bg&÷R«W2FÜR&«W"ˆ‚WfW'íFñ6≤‚G&vvñÊr¶ˆˆ“ˆ∆ˆˆ∞¢ÚÚ6∆ñFW"Ü62◊VV≤íG&w2∆ófRvñ‚6ÚFÜR6ÜÊvRó2fó6ñ&∆R‡¢∆WBÜˆ∆E&VG&r“¬∆7DÜˆ÷UÊVƒG&r“ ¢&VG&u6ˆˆ‚“Çí”‚≤Üˆ∆E&VG&r“÷FÇÊ÷ÇÜÜˆ∆E&VG&r¬2í–¢vñÊF˜rÊFDWfVÁD∆ó7FVÊW"Çw&W6ó¶Rr¬Çí”‚≤Üˆ∆E&VG&r“"“ê¢∆WBfñÊ≈v&”¢wFˆFÚr¬w'VÊÊñÊrr¬vFˆÊRr“wFˆFÚp¢6ˆÁ7B÷VÁTÜˆ∆B“Çí”‚∞¢6ˆÁ7B6«2“Fˆ7V÷VÁBÊ&ˆGíÊ6∆74∆ó7@¢&WGW&‚6«2Ê6ˆÁFñÁ2Çw&ñ¬◊6áWBríbb6«2Ê6ˆÁFñÁ2Çv62◊VV≤rê¢–¢∆WB∆7B“W&f˜&÷Ê6RÊÊ˜rÇê¢ÚÚg&÷R6ñÊrˆ‚ÜˆÊW2‚ÜˆÊRFÜB6ÊÊ˜BÜˆ∆Bcg&÷W26V6ˆÊB7VÊG2WfW'í∆7B&óBˆbóG2w&Üñ70¢ÚÚ6ÜóG'ññÊr¬ÊBFÜV‚FÜRvÜˆ∆RÜˆÊR7GWGFW'2áFÜRÊ˜Fñfñ6Fñˆ‚6ÜFR¬FÜR∂Wñ&ˆ&B¬˜FÜW"2í‚7V6Ç¢ÚÚÜˆÊRó2∆ˆ6∂VBFÚ7FVGí3á&V÷V÷&W&VBˆ‚FÜRFWfñ6Rí¬vÜñ6Ç∆VfW2óB&ˆˆ“FÚ'&VFÜS≤ÊBÁíÜˆÊP¢ÚÚG&˜2FÚ#vÜñ∆RÊˆ&ˆGíF˜V6ÜW2FÜR67&VV‚ÊBÊ˜FÜñÊr÷˜fW2‚6ˆ◊WFW'2G&rWfW'íFó7∆íg&÷R‡¢6ˆÁ7B6ˆ'6T∆ˆ˜“÷F6Ñ÷VFñÇráˆñÁFW#¢6ˆ'6RíríÊ÷F6ÜW0¢6ˆÁ7Be5Ù¥Uí“vvBÊg33p¢∆WB∆ˆ6≥3“6ˆ'6T∆ˆ˜bbÇÇí”‚≤G'í≤&WGW&‚∆ˆ6≈7F˜&vRÊvWDóFV“Ñe5Ù¥Uíí””“sr“6F6Ç≤&WGW&‚f«6R““íÇê¢∆WB∆7DñÁWB“W&f˜&÷Ê6RÊÊ˜rÇí¬6UB“¬6T‚“¬6U7V““ ¢∆WB5B“¬4‚“¬4∆7B“W&f˜&÷Ê6RÊÊ˜rÇí¬57FWB“¬&WfV∆VDB“ñÊfñÊóGê¢∆WB&dV÷“b„r¬&e&Wb“W&f˜&÷Ê6RÊÊ˜rÇê¢ÚÚ˜B÷ñ‚¬∆ˆ6¬÷ˆÊ«íW&f˜&÷Ê6RFñvÊ˜7Fñ72f˜"7GV¬ÜˆÊRFW7FñÊr‚ÊÚWfVÁG2∆VfRFÜRFWfñ6R‡¢6ˆÁ7BW&d˜fW&∆í“ıı5ETDîııDïDƒUıÚbbÊWrU$≈6V&6Ö&◊2Ü∆ˆ6Fñˆ‚Á6V&6ÇíÊvWBÇwW&brí””“srÚFˆ7V÷VÁBÊ7&VFTV∆V÷VÁBÇv˜WGWBrí¢ÁV∆¿¢∆WBW&dg&÷W3”«W&dGW&Fñˆ„”«W&ev˜'7C” ¢ñbáW&d˜fW&∆íó∞¢W&d˜fW&∆íÁ6WDGG&ñ'WFRÇv&ñ÷∆&V¬r¬t∆ˆ6¬W&f˜&÷Ê6RFñvÊ˜7Fñ72rê¢W&d˜fW&∆íÁ7Gñ∆RÊ775FWáC“w˜6óFñˆ„¶fóÜVC∑F˜£ì'É∂∆VgC£áÉ∑¢÷ñÊFWÉ£3∂÷Ç◊vñGFÉ¶6∆2Égr“gÇì∂&˜&FW#£Ç6ˆ∆ñB6CF#CsS∂&˜&FW"◊&FóW3£áÉ∂&6∂w&˜VÊC¢3s#ìfVc∂6ˆ∆˜#¢6cvVf6c∂fˆÁC£ÇÛ„B÷ˆÊ˜76S∑FFñÊs£gÇóÉ∑ˆñÁFW"÷WfVÁG3¶ÊˆÊS∑vÜóFR◊76Sß&R÷∆ñÊRp¢W&d˜fW&∆íÁFWáD6ˆÁFVÁC“t÷V7W&ñÊr7FófR6óGíg&÷W>(
+bs∂Fˆ7V÷VÁBÊ&ˆGíÊVÊBáW&d˜fW&∆íê¢–†¢f˜"Ü6ˆÁ7BWbˆb≤wˆñÁFW&F˜v‚r¬wˆñÁFW&÷˜fRr¬v∂WñF˜v‚r¬wF˜V6á7F'Br¬wvÜVV¬u“26ˆÁ7BívñÊF˜rÊFDWfVÁD∆ó7FVÊW"ÜWb¬Çí”‚≤∆7DñÁWB“W&f˜&÷Ê6RÊÊ˜rÇí“¬≤76ófS¢G'VR¬6GW&S¢G'VR“ê¢6ˆÁ7Bg&÷R“ÜÊ˜s¢ÁV÷&W"í”‚∞¢ñbÜ&ÊFˆÊVBí&WGW&‡¢&WVW7DÊñ÷Fñˆ‰g&÷RÜg&÷Rê¢ñbÜfñ∆VBí&WGW&‡¢ÚÚÜñvÇ◊&Vg&W6Ç6ˆ◊WFW"67&VVÁ2É#FÚcRá¢í6∂VBFÜR6óGíf˜""FÚ2Fñ÷W2FÜRg&÷W2cá¢67&VV‚FˆW3†¢ÚÚÜ˜B¬Fá&˜GF∆VBw&Üñ726Üó2ÊB7GWGFW"‚FÜW&RFÜR6óGíG&w2WfW'í˜FÜW"67&VV‚g&÷RÉcFÚÉ"6V6ˆÊBí‡¢&dV÷≥“Ñ÷FÇÊ÷ñ‚ÉS¬Ê˜r“&e&Wbí“&dV÷í¢„S≤&e&Wb“Ê˜p¢ñbá&WfV∆VBbb6ˆ'6T∆ˆ˜bb&dV÷¬í„RbbÊ˜r“∆7B¬"í&WGW&‡¢6ˆÁ7B'VÊÊñÊt'&óf¬“7GVFñÙ˜fW&∆í”“ÁV∆¿¢ñbá'VÊÊñÊt'&óf¬bbÊ˜r“∆7B¬#íí&WGW&‚ÚÚ7FVGí3g2¬WfV‚ˆ‚ÜñvÇ◊&Vg&W6ÇÜˆÊW0¢ñbá&WfV∆VBbb6ˆ'6T∆ˆ˜bb'VÊÊñÊt'&óf¬í∞¢6ˆÁ7B7Fñ∆¬“Ê˜r“∆7DñÁWB‚ìbb÷FÇÊáó˜BáfV¬ÁÇ¬fV¬Á¢í¬„Rbb&ñFP¢6ˆÁ7B'VFvWB“7Fñ∆¬ÚS¢∆ˆ6≥3ÚÚ3¢ ¢ÚÚfWr◊2V&«í¬6Úcá¢67&VV‚w232„2◊2&áóFÜ“ó2Ê˜B÷ó76VB'íÜó"ávÜñ6Çv˜V∆B÷∂RóB#Rí‡¢ñbÜ'VFvWBbbÊ˜r“∆7B¬'VFvWB“Bí&WGW&‡¢˜7BÁ6WD'VFvWBÜ'VFvWB«¬Úcê¢6ˆÁ7B7GV≈∆ì“Fˆ7V÷VÁBÊÜñFFV‚bfFˆ7V÷VÁBÊ&ˆGíÊ6∆74∆ó7BÊ6ˆÁFñÁ2Çw&ñ¬◊6áWBríbbFˆ7V÷VÁBÊ&ˆGíÊ6∆74∆ó7BÊ6ˆÁFñÁ2Çw6ÜVWB÷˜V‚ríbbFˆ7V÷VÁBÁVW'ï6V∆V7F˜"ÇvFñ∆ˆrÊvB÷∆%∂˜VÂ“rê¢ñbÇ∆ˆ6≥3bb7Fñ∆¬bbÇıı5ETDîııDïDƒUı˜«∆7GV≈∆ííí∞¢ÚÚßVFvRFÜRÜˆÊR˜fW"B2ˆb∆ì¢VÊFW"&˜WBCR6V6ˆÊBˆ‚fW&vR¬∆ˆ6≤FÚ3‡¢6U7V“≥“Ê˜r“∆7C≤6T‚≤≥≤6UB≥“Ê˜r“∆7@¢ñbá6UB‚Cí∞¢ñbá6U7V“Ú6T‚‚#"í∞¢∆ˆ6≥3“G'VS≤G'í≤∆ˆ6≈7F˜&vRÁ6WDóFV“Ñe5Ù¥Uí¬srí“6F6Ç≤Ú¢&ófFR÷ˆFR¢Ú–¢ÚÚÜˆÊRFÜó26∆˜r«6ÚvWG2∆óFR¬Ê˜rÊBˆ‚∆FW"fó6óG2áVÊ∆W72gV∆¬v26Ü˜6V‚ñ‚6WGFñÊw2í‡¢ñbÇıı5ETDîııDïDƒUıÚbfÊ˜FU7G'Vvv∆ñÊrÇíí≤6WD∆óFTÊ˜ráG'VRì≤«îw&Üñ72Çì≤ñbÇVñWE7F'BÇííVíÁFˆ7BÇt∆ñváBW&f˜&÷Ê6Rˆ‚f˜"6÷ˆ˜FÜW"∆í‚6ÜÊvRóBñ‚6WGFñÊw2‚w&Üñ72‚W&f˜&÷Ê6R‚rí–¢–¢6UB“6U7V““6T‚“ ¢–¢–¢–¢ÚÚ6∆◊FÚS◊3¢t2ˆ6ˆ◊ñ∆RÜóF6Ç◊W7BÊ˜BFV∆W˜'BFÜR∆ñW"˜"∂ñ6≤FÜR6÷W&7&ñÊr‡¢6ˆÁ7Bg&÷UFñ÷R“÷FÇÊ÷ÇÉ¬ÜÊ˜r“∆7BíÚê¢6ˆÁ7BGB“÷FÇÊ÷ñ‚É„R¬g&÷UFñ÷Rê¢∆7B“Ê˜p¢ñbÜFˆ7V÷VÁBÊÜñFFV‚bb&WfV∆VBí∑7GVFñÙv˜fW&Ê˜"Á&W6WBÇì∑&WGW&Á–¢6ˆÁ7B÷VÁT˜V‚“÷VÁTÜˆ∆BÇê¢6ˆÁ7B6ÜVWD˜V‚“Fˆ7V÷VÁBÊ&ˆGíÊ6∆74∆ó7BÊ6ˆÁFñÁ2Çw6ÜVWB÷˜V‚rê¢6ˆÁ7BVñWD÷VÁF˜"“÷VÁF˜"Êó4˜V‚Çíbbv∆µG&óÚÁVñWDÜˆ÷P¢ñbá&WfV∆VBbbFó7G&ñ7DWá∆˜&W"í∞¢7GVFñÙv˜fW&Ê˜"Á&W6WBÇì≤ñÁWBÊ6∆V"Çê¢G'í∞¢Fó7G&ñ7DWá∆˜&W"Êg&÷RÜGBê¢6ˆÁ7B“Fó7G&ñ7DWá∆˜&W"Á˜6óFñˆ‚Çê¢v˜&∆BÁFñ6≤ÜV∆6VB¬fˆ7W2Á6WBáÁÇ¬¬Á¢íê¢áó56∑íÁ6WEÜ6RÜFïÜ6R¬fˆ7W2ê¢˜7BÁ&VÊFW"Çì≤6ÜV6¥&∆Ê≤Çê¢“6F6Ç≤Fó7G&ñ7DWá∆˜&W"Ê6∆˜6RÇì≤VíÁFˆ7BÇtFó7G&ñ7BWá∆˜&W"&WGW&ÊVBñ˜RFÚFÜR&6FR‚rí–¢&WGW&‡¢–¢6ˆÁ7B&7Fñ6T˜V‚“Fˆ7V÷VÁBÁVW'ï6V∆V7F˜"ÇvFñ∆ˆrÊvB÷∆%∂˜VÂ“rê¢ÚÚ˜&&óBı&VVb˜v‚FÜVó"vV$t¬&VÊFW&W"‚FÚÊ˜Bv7FRuRˆ‚FÜRÜñFFV‚6óGí&VÜñÊBFÜR˜VR&6FR‡¢ñbá&WfV∆VBbbFˆ7V÷VÁBÁVW'ï6V∆V7F˜"ÇvFñ∆ˆrÊvB◊&≤◊g%∂˜VÂ“ríó∞¢7GVFñÙv˜fW&Ê˜"Á&W6WBÇì∂ñÁWBÊ6∆V"Çì∂ñbáW&d˜fW&∆íóW&d˜fW&∆íÊÜñFFV„◊G'VS∑&WGW&‡¢–¢ñbáW&d˜fW&∆íó∞¢W&d˜fW&∆íÊÜñFFV„◊&7Fñ6T˜VÁ«∆÷VÁT˜VÁ««6ÜVWD˜VÁ««'VÊÊñÊt'&óf««¬&WfV∆V@¢ñbÇW&d˜fW&∆íÊÜñFFV‚bbg&÷UFñ÷S„bbg&÷UFñ÷S√ó∞¢W&dg&÷W2≤≥∑W&dGW&Fñˆ‚≥÷g&÷UFñ÷S∑W&ev˜'7C‘÷FÇÊ÷ÇáW&ev˜'7B∆g&÷UFñ÷Rê¢ñbáW&dGW&Fñˆ„„”ó∞¢6ˆÁ7BñÊfÛ◊&VÊFW&W"ÊñÊf¢W&d˜fW&∆íÁFWáD6ˆÁFVÁC÷e2G≤áW&dg&÷W2˜W&dGW&Fñˆ‚íÁFÙfóÜVBÉó“(
+"v˜'7BG≤áW&ev˜'7B£íÁFÙfóÜVBÉó÷◊0§G&w2G∂ñÊfÚÁ&VÊFW"Ê6∆«7“(
+"G&ó2G¥÷FÇÁ&˜VÊBÜñÊfÚÁ&VÊFW"ÁG&ñÊv∆W2Ûó÷∞•FWáGW&W2G∂ñÊfÚÊ÷V÷˜'íÁFWáGW&W7“(
+"E"G∑&VÊFW&W"ÊvWEóÜV≈&FñÚÇíÁFÙfóÜVBÉ"ó÷ ¢W&dg&÷W3”∑W&dGW&Fñˆ„”∑W&ev˜'7C” ¢–¢÷V«6W∑W&dg&÷W3”∑W&dGW&Fñˆ„”∑W&ev˜'7C”–¢–†¢ñbá&WfV∆VBbb'VÊÊñÊt'&óf¬bbÜ÷VÁT˜V‚«¬6ÜVWD˜V‚«¬VñWD÷VÁF˜"«¬&7Fñ6T˜V‚íí∞¢7GVFñÙv˜fW&Ê˜"Á&W6WBÇê¢ñÁWBÊ6∆V"Çê¢ñbá6ÜVWD˜V‚bb÷VÁT˜V‚íFñ6¥÷&∂WBÜGB¬FFRÊÊ˜rÇíê¢G'í∞¢∆WBGfÊ6VB“f«6P¢ÚÚvófR'W7íg&÷RB÷˜7BS◊2ˆbfˆ˜G7FW2vóFÜ˜WBVÊ∆&vñÊrÁí6ˆ∆∆ó6ñˆ‚7FW‡¢∆WB∆VgB“÷FÇÊ÷ñ‚É„R¬g&÷UFñ÷Rê¢vÜñ∆RÜ∆VgB‚„í∞¢6ˆÁ7B7FW“÷FÇÊ÷ñ‚É„R¬∆VgBê¢ñbÇ&6∂w&˜VÊDÜˆ÷U7FWá7FWíí'&V∞¢GfÊ6VB“G'VP¢∆VgB”“7FW ¢–¢ÚÚB÷˜7B#&VG&w26V6ˆÊBvÜñ∆RFÜRÊV¬Ü2&ñ˜&óGí‡¢ñbÜÜˆ∆E&VG&r‚«¬ÜGfÊ6VBbbÊ˜r“∆7DÜˆ÷UÊVƒG&r„“Síí∞¢ñbÜÜˆ∆E&VG&r‚íÜˆ∆E&VG&r“–¢∆7DÜˆ÷UÊVƒG&r“Ê˜p¢˜7BÁ&VÊFW"Çì≤6ÜV6¥&∆Ê≤Çê¢–¢“6F6Ç≤6Ê6V≈v∆≤ÇíÚ¢∂VWFÜRTíW6&∆RWfV‚ñbÜˆ÷R&˜WFRfñ«2¢Ú–¢&WGW&‡¢–¢ÚÚ6ˆ◊WFW'2ˆ‚WFÛ¢FÜR6÷RvF6Ç2ÜˆÊW2‚ßVFvVB˜fW"R2ˆbFÜR6óGí7GV∆«íG&vñÊrÜÊ˜B&VÜñÊBÊV¬¿¢ÚÚÊ˜Bñ‚FÜRfó'7B6V6ˆÊG2gFW"˜VÊñÊrì¢VÊFW"&˜WB36V6ˆÊB¬w&Üñ727FW2F˜v‚ˆÊRÊ˜F6ÇÑÜñvÇ¬÷VFóV“¿¢ÚÚ∆˜rí¬ÊB6ˆ◊WFW"7Fñ∆¬6∆˜rˆ‚∆˜rvˆW2∆ñváB‚V6Ç7FWvóG2Ç2FÚ6Ü˜róG2VffV7B‚gV∆¬ÊWfW"7FW2‡¢ñbÖıı5ETDîııDïDƒUıÚí∞¢6ˆÁ7BñF∆UÜˆÊS÷6ˆ'6T∆ˆ˜bfÊ˜r÷∆7DñÁWC„ìbd÷FÇÊáó˜BáfV¬ÁÇ«fV¬Á¢ì¬„Rbb&ñFP¢6ˆÁ7B6ÜÊvS◊7GVFñÙv˜fW&Ê˜"Êˆ'6W'fRá∂Ê˜r∆g&÷T◊3¶g&÷UFñ÷R£∆7FófSß&WfV∆VBbb'VÊÊñÊt'&óf¬bbñF∆UÜˆÊRbfÊ˜r◊&WfV∆VDC„c∆WFÛ¶WFıW&f˜&÷Ê6RÇí∆6ˆ'6S¶6ˆ'6T∆ˆ˜∆w&Üñ73¶vWE6fRÇíÊw&Üñ72∆∆óFS¶∆óFTˆ‚Çó“ê¢ñbÜ6ÜÊvRó∂ñbÜ6ÜÊvS””“v∆ñváBró∂Ê˜FU7G'Vvv∆ñÊrÇì∑6WD∆óFTÊ˜ráG'VRó÷V«6R6WDw&Üñ72Ü6ÜÊvRì∂«îw&Üñ72Çì∂ñbÇVñWE7F'BÇíóVíÁFˆ7BÜw&Üñ726WBFÚG∂6ÜÊvS””“v∆ñváBsÚt∆ñváBs¶6ÜÊvS””“v÷VFóV“sÚt÷VFóV“s¢t∆˜rw“f˜"6÷ˆ˜FÜW"∆í‚ñ˜R6‚6Üˆ˜6RgV∆¬ñ‚6WGFñÊw2Êó–¢÷V«6Rñbá&WfV∆VBbb6ˆ'6T∆ˆ˜bbWFıW&f˜&÷Ê6RÇíí∞¢ÚÚv2∆ˆÊvW"FÜ‚V'FW"6V6ˆÊB&RÊV¬˜"FÜR÷VÁRßW7B6∆˜6ñÊr¬Ê˜B6∆˜rG&vñÊs¢6∂óVB‡¢ñbÜÊ˜r“&WfV∆VDB‚cbbÊ˜r“4∆7B¬#Sí∞¢5B≥“Ê˜r“4∆7C≤4‚≤∞¢ñbá5B‚Sí∞¢ñbá5BÚ4‚‚3BbbÊ˜r“57FWB‚Éí∞¢57FWB“Ê˜p¢6ˆÁ7Br“vWE6fRÇíÊw&Üñ70¢ñbÜr”“v∆˜rrí≤6WDw&Üñ72Ür””“vÜñvÇrÚv÷VFóV“r¢v∆˜rrì≤«îw&Üñ72Çì≤ñbÇVñWE7F'BÇííVíÁFˆ7BÜw&Üñ726WBFÚG∂r””“vÜñvÇrÚt÷VFóV“r¢t∆˜rw“FÚ∂VWFÜRv÷R6÷ˆ˜FÇ‚6ÜÊvRóBñ‚6WGFñÊw2Êí–¢V«6RñbÇ∆óFTˆ‚ÇíbbÊ˜FU7G'Vvv∆ñÊrÇíí≤6WD∆óFTÊ˜ráG'VRì≤«îw&Üñ72Çì≤ñbÇVñWE7F'BÇííVíÁFˆ7BÇt∆ñváBW&f˜&÷Ê6Rˆ‚f˜"6÷ˆ˜FÜW"∆í‚6ÜÊvRóBñ‚6WGFñÊw2‚w&Üñ72‚W&f˜&÷Ê6R‚rí–¢–¢5B“4‚“ ¢–¢–¢4∆7B“Ê˜p¢–¢ÚÚ6V6ˆÊBv&“◊W¢FÜRfó'7BWFFRGW&Á2ˆ‚vÜBFÜR˜VÊñÊr66VÊR&V∆«íW6W2áFÜR7V‚w26ÜF˜r¬FÜRFñ÷P¢ÚÚˆbFíw2∆ñváG2í¬vÜñ6Ç6ÜÊvW26ˆ÷R6ÜFW'2‚FÜ˜6R&R6ˆ◊ñ∆VBÜW&R¬&VÜñÊBFÜR∆ˆFñÊr67&VV‚¬&Vf˜&P¢ÚÚFÜRfó'7Bg&÷Ró2G&v‚¬ñÁ7FVBˆbg&VW¶ñÊrFÜBg&÷R‡¢ñbÇ&WfV∆VBbbfñÊ≈v&“””“w'VÊÊñÊrrí&WGW&‡¢ñbá7GVFñı7F'B”“ÁV∆¬bb7GVFñÙñÁG&ıB¬í∞¢6ˆÁ7B'&ófƒvR“Ê˜r“7GVFñı7F'@¢ÚÚñbFÜR∆ñváFW"727Fñ∆¬6‚wBG&r&˜VvÜ«í"g2¬∆ÊBñÁ7FVBˆb6Ü˜vñÊr6∆ñFW6Ü˜r‡¢ñbÜ'&ófƒvR‚Cí6∆˜t'&ófƒg&÷W2“g&÷UFñ÷R‚„ÉRÚ6∆˜t'&ófƒg&÷W2≤¢ ¢7GVFñÙñÁG&ıB“7GVFñı6∂ó«¬6∆˜t'&ófƒg&÷W2„“2«¬6∆’6∑íÇê¢Ú¢÷FÇÊ÷ñ‚É¬'&ófƒvRÚ'&ófƒGW&Fñˆ‚ê¢7GVFñÙ˜fW&∆ìÚÁWFFRá7GVFñÙñÁG&ıBê¢–¢V∆6VB≥“G@¢ÚÚˆ‚F˜V6Ç¬FÜR÷ˆF¬«&VGí&∆ˆ6∑2÷˜fV÷VÁB‚FÜR&WfV¬g&÷R6WG26ˆ∆∆ó6ñˆ‚◊FW7FV@¢ÚÚ∆ÊFñÊrF&vWC≤&WW6RóBVÁFñ¬FÜR÷ˆF¬6∆˜6W2ñÁ7FVBˆb'VÊÊñÊrG&ffñ2¬FÜfñÊFñÊr¿¢ÚÚfF"6ˆ∆∆ó6ñˆÁ2ÊB÷ñÊñ÷ˆ∆ñ˜WBv˜&≤ˆ‚WfW'í6ñÊV÷Fñ2g&÷R‡¢6ˆÁ7B6÷W&ˆÊ«í“'VÊÊñÊt'&óf¬bb7GVFñÙñÁG&ıB¬¢ñbá&WfV∆VBbb6÷W&ˆÊ«ííFñ6¥ÊVVG2ÜGBê¢G'í∞¢6ˆÁ7BGR“DUeıU$bÚW&f˜&÷Ê6RÊÊ˜rÇí¢ ¢ñbÜ6÷W&ˆÊ«ííG&u7GVFñÙ6÷W&Çê¢V«6RWFFRÜGB¬÷FÇÊ÷ñ‚É„R¬g&÷UFñ÷Ríê¢ñbÇ&WfV∆VBíW&f˜&÷Ê6RÊ÷&≤ÇvvC¶fó'7B◊WFFRrê¢ñbÇ&WfV∆VBbbfñÊ≈v&“””“wFˆFÚrí∞¢fñÊ≈v&““w'VÊÊñÊrp¢6ˆÁ7B∆î'F‚“ıı5ETDîııDïDƒUıÚÚÁV∆¬¢Fˆ7V÷VÁBÁVW'ï6V∆V7F˜#ƒÖD‘ƒ'WGFˆ‰V∆V÷VÁC‚Çr7∆írê¢ñbá∆î'F‚í∆î'F‚ÁFWáD6ˆÁFVÁB“u&W&ñÊrw&Üñ72ìíRp¢fˆñBvóFÖFñ÷V˜WBá&VÊFW&W"Ê6ˆ◊ñ∆T7ñÊ2á66VÊR¬6÷W&íÁFÜV‚ÇÇí”‚VÊFVfñÊVBí¬É¬Çí”‚VÊFVfñÊVB¬tfñÊ¬6ÜFW"v&“◊Wrê¢ÁFÜV‚ÇÇí”‚≤fñÊ≈v&““vFˆÊRs≤W&f˜&÷Ê6RÊ÷&≤ÇvvCß6ÜFW'2÷fñÊ¬rì≤ñbá∆î'F‚í∆î'F‚ÁFWáD6ˆÁFVÁB“t˜VÊñÊrFÜRFó7G&ñ7Br“ê¢&WGW&‡¢–¢6ˆÁ7BG"“DUeıU$bÚW&f˜&÷Ê6RÊÊ˜rÇí¢ ¢ñbÇ'&ófƒ'VFvWBí˜7BÊg&÷RÜGB¬V∆6VBê¢ñbÇ&WfV∆VBíW&f˜&÷Ê6RÊ÷&≤ÇvvC¶fó'7B◊&VÊFW"◊&WVW7Brê¢ñbá7GVFñÙñÁG&ıB¬í∞¢ÚÚv&“fñ∆“w&FRˆ‚FÜR∂Wí∆ñváBˆÊ«í‚∆VfRFÜR6fVB6óGí6∆ˆ6≤ÊBvVFÜW"∆ˆÊR‡¢7V‰&Vf˜&Tfñ∆“Ê6˜íáv˜&∆BÁ7V‚Ê6ˆ∆˜"ê¢v˜&∆BÁ7V‚Ê6ˆ∆˜"Ê∆W'Üfñ∆‘vˆ∆B¬„C"¢É“DÖ$TR‰÷FÖWFñ«2Á6÷ˆ˜Fá7FWá7GVFñÙñÁG&ıB¬„c"¬ííê¢G'í≤˜7BÁ&VÊFW"Çí“fñÊ∆«í≤v˜&∆BÁ7V‚Ê6ˆ∆˜"Ê6˜íá7V‰&Vf˜&Tfñ∆“í–¢“V«6R˜7BÁ&VÊFW"Çê¢ñbÇ&WfV∆VBíW&f˜&÷Ê6RÊ÷&≤ÇvvC¶fó'7B◊&VÊFW"◊&WGW&‚rê¢6ÜV6¥&∆Ê≤Çê¢ñbá7GVFñÙ˜fW&∆íbb7GVFñÙñÁG&ıB””“í∞¢7GVFñÙ˜fW&∆íÊfñÊó6ÇÇê¢7GVFñÙ˜fW&∆í“ÁV∆¿¢W&f˜&÷Ê6RÊ÷&≤ÇvvC¶'&óf¬÷∆ÊFVBrê¢ñÁWBÊ6∆V"Çê¢7GVFñÙfó'7E7FWÇê¢ñbÜ'&ófƒ'VFvWBí∞¢ÚÚ&W6VÁBFÜR∆ñ&∆R∆ÊFñÊrfó'7B‚&W7F˜&RFÜR∆ñW"w26Ü'ÊW72ˆVffV7G2¬Ê˜BFÜVó"6fR‡¢vñÊF˜rÁ6WEFñ÷V˜WBÇÇí”‚∞¢'&ófƒ'VFvWB“f«6P¢«îw&Üñ72Üf«6Rê¢&VG&u6ˆˆ‚Çê¢“¬CSê¢–¢–¢ñbÑDUeıU$bí≤6ˆÁ7BFR“W&f˜&÷Ê6RÊÊ˜rÇì≤W&e7FBÊ‚≤≥≤W&e7FBÁWB≥“G"“GS≤W&e7FBÁ&V‚≥“FR“G#≤W&e7FBÊGB≥“GB–¢gFW%&VÊFW#Ú‚Çê¢ñbá6ÊÊWáBí≤6ÊÊWáB“f«6S≤F∂U6Ü˜BÇí–¢ñbá&WfV∆VBbbıı5ETDîııDïDƒUıÚí&ˆ&RÜGBê¢ñbÇ&WfV∆VBí∞¢&WfV∆VB“G'VP¢&WfV∆VDB“W&f˜&÷Ê6RÊÊ˜rÇê¢W&f˜&÷Ê6RÊ÷&≤ÇvvCß&WfV∆VBrê¢vñÊF˜rÊFó7F6ÑWfVÁBÜÊWrWfVÁBÇvvCß&WfV∆VBríê¢ˆÂ&WfV¬Çê¢&ˆ˜BÊ6∆74∆ó7BÊFBÇvÜñFFV‚rê¢&ˆ˜BÁ6WDGG&ñ'WFRÇv&ñ÷ÜñFFV‚r¬wG'VRrê¢ñbáW6U7GVFñÙ÷˜Fñˆ‚í∞¢7GVFñÙ˜fW&∆í“'&ófƒ˜fW&∆íÇÇí”‚≤7GVFñı6∂ó“G'VR“ê¢7GVFñı7F'B“W&f˜&÷Ê6RÊÊ˜rÇê¢W&f˜&÷Ê6RÊ÷&≤ÇvvC¶'&óf¬◊7F'Brê¢“V«6R7GVFñÙfó'7E7FWÇê¢6ˆÁ7B÷F6ÜVB“∆ˆ6Fñˆ‚ÊÜ6ÇÊ÷F6ÇÇı‚7&ˆfñ∆S“Ö¥’¶◊£”ïÚ’“≤íÚê¢ñbÜ÷F6ÜVCÚÂ≥“í∞¢6ˆÁ7B6Ü&VB“FV6ˆFU6Ü&RÜ÷F6ÜVE≥“ê¢Üó7F˜'íÁ&W∆6U7FFRÜÁV∆¬¬rr¬G∂∆ˆ6Fñˆ‚ÁFÜÊ÷W“G∂∆ˆ6Fñˆ‚Á6V&6á÷ê¢ñbá6Ü&VBíVíÊ˜V‚Çw6Ü&VBr¬≤6Ü&VB“ê¢“V«6RñbÇwVñFVD6óGíbb∆ñÊ∂VE&7Fñ6Rí∞¢ÚÚ‚Wá∆ñ6óB&7Fñ6R∆ñÊ≤˜VÁ2FÜR6÷R&V¬∆"26◊W2&7Fñ6R'WGFˆ‚‡¢ÚÚóBÊWfW"WFÜ˜&ó6W2G&FR¬v∆∆WB6ñvÊGW&R˜"‚WáFW&Ê¬7Fñˆ‚‡¢fˆñB&ˆ÷ó6RÊ∆¬Ö∂ñ◊˜'BÇr‚˜∆ñw&˜VÊDÜˆ÷RÁG2rí∆ñ◊˜'BÇr‚˜&7Fñ6T∆"ÁG2rï“íÁFÜV‚ÇÖ∂Üˆ÷R∆∆%“ì”Á∞¢6ˆÁ7BF&vWC÷Üˆ÷RÁ76Tf˜$6˜W'6RÜ∆ñÊ∂VE&7Fñ6Rê¢fˆñB∆"Á'V‰∆"Çw&ó6≤r«G'VR«≤‚‚ÁF&vWB∆∆W76ˆ„¶∆ñÊ∂VE&7Fñ6R26∂ñ∆ƒñG“ê¢“íÊ6F6ÇÇÇì”ÁVíÁFˆ7BÇu∆ñw&˜VÊB6˜V∆BÊ˜B˜V‚‚6Üˆ˜6RóBg&ˆ“FÜR6óGí÷VÁR‚ríê¢“V«6RñbÇwVñFVD6óGíbbG'îfó'7D∆W76ˆ‚bb∆ñÊ∂VD∆W76ˆ‚í∞¢G'í≤6W76ñˆÂ7F˜&vRÁ&V÷˜fTóFV“ÇvvBÁG'îfó'7D∆W76ˆ‚rí“6F6Ç≤Ú¢&ófFR÷ˆFR¢Ú–¢fó'7D˜VÊVB“÷FÇÊáó˜Bá˜2ÁÇ¬˜2Á¢≤C„Bí¬P¢ñbÖıı5ETDîııDïDƒUıÚíVíÊ˜V‚Çv∆V&‚r¬≤6˜W'6S¢vñÁFW&ÊWBr¬WF˜∆îfó'7D∆W76ˆ„¢G'VR“ê¢V«6RvñÊF˜rÊFó7F6ÑWfVÁBÜÊWr7W7Fˆ‘WfVÁBÇvvC¶6˜W'6Rr¬≤FWFñ√¢ÊWáD÷ó76ñˆ‚ÇíÛÚvñÁFW&ÊWBr“íê¢“V«6RñbÇwVñFVD6óGíbb∆ñÊ∂VD∆W76ˆ‚bbıÂ∂◊§’£”ï◊≥"√3“BÚÁFW7BÜ∆ñÊ∂VD∆W76ˆ‚íí∞¢ÚÚFV÷Ú¬wVñFRÊB6Ü&VB∆W76ˆ‚∆ñÊ∑2vóBf˜"FÜó2ˆÊR7V66W76gV¬4B&WfV¬‡¢ÚÚFÜRW7V¬6˜W'6R&˜WFR7Fñ∆¬ÜÊF∆W2∆ˆ6∑2¬&ˆw&W72ÊBFÜRFV6ó6ñˆ‚6ÜV6∑2‡¢fó'7D˜VÊVB“÷FÇÊáó˜Bá˜2ÁÇ¬˜2Á¢≤C„Bí¬P¢vñÊF˜rÊFó7F6ÑWfVÁBÜÊWr7W7Fˆ‘WfVÁBÇvvC¶6˜W'6Rr¬≤FWFñ√¢∆ñÊ∂VD∆W76ˆ‚“íê¢–¢ÚÚˆÊ«ígFW"FÜRfó'7Bg&÷RˆbFÜR7GV¬v˜&∆B‚FÚÊ˜BW6RñÁWB˜"&W∆6RóG26÷W&‡¢ñbÜwVñFVD6óGííwVñFR“7F'D6óGïF˜W"á∞¢F˜V6É¢F˜V6ÖVW'íÊ÷F6ÜW2¬É¢˜2ÁÇ¬£¢˜2Á¢¿¢˜V‰÷¢Çí”‚VíÊ˜V‚Çv6óGírí¿¢˜V‰∆W76ˆ„¢Çí”‚VíÊ˜V‚Çv∆V&‚r¬≤6˜W'6S¢vñÁFW&ÊWBr“í¿¢fñÊó6É¢Çí”‚∞¢wVñFR“VÊFVfñÊV@¢fó'7D˜VÊVB“÷FÇÊáó˜Bá˜2ÁÇ¬˜2Á¢≤C„Bí¬P¢6ˆÁ7BW&¬“ÊWrU$¬Ü∆ˆ6Fñˆ‚Êá&Vbê¢W&¬Á6V&6Ö&◊2ÊFV∆WFRÇwF˜W"rê¢Üó7F˜'íÁ&W∆6U7FFRÜÜó7F˜'íÁ7FFR¬rr¬W&¬ê¢“¿¢“ê¢ÚÚ&ó'FÜFíÊBÜˆ∆ñFíw&VWFñÊw2ÜV6ÇˆÊ6RFíí¬gFW"FÜR6óGíÜ26WGF∆VB‡¢vñÊF˜rÁ6WEFñ÷V˜WBÇÇí”‚fˆñB&ˆ÷ó6RÊ∆¬Ö∂ñ◊˜'BÇr‚ˆ6∆VÊF"ÁG2rí¬ñ◊˜'BÇr‚ˆÊ˜FñgíÁG2rï“íÁFÜV‚ÇÖ∂2¬Â“í”‚2Ê6V∆V'&FUFˆFíÇÜ“í”‚VíÁFˆ7BÜ“í¬áFóF∆R¬&ˆGí¬∂Wíí”‚‚ÊÊ˜FñgíáFóF∆R¬&ˆGí¬∂Wíííí¬F˜W%6VV‚ÇíÚS¢cê¢–¢“6F6ÇÜW'&˜"í∞¢6ˆÁ6ˆ∆RÊW'&˜"Çu∂w&ñÊE“&VÊFW"∆ˆ˜W'&˜"‚r¬W'&˜"ê¢ñbÇ&WfV∆VBí∞¢fñ∆VB“G'VP¢ˆ‰fñ¬ÜW'&˜"ê¢&WGW&‡¢–¢ÚÚñ‚v÷S¢ÊWfW"Fñ“FÜR67&VV‚f˜"v∆óF6ÇÜRÊr‚6áVÊ≤g&ˆ“‚ˆ∆FW"FW∆˜íí‚∂VW'VÊÊñÊs∞¢ÚÚˆÊ«ígFW"÷Áí6ˆÁ6V7WFófRfñ«W&W27F˜ÊBˆffW"VñWB&Vg&W6ÇFˆ7B‡¢∆ˆ˜W'&˜'2≤∞¢ñbÜ∆ˆ˜W'&˜'2¬ìí&WGW&‡¢fñ∆VB“G'VP¢fˆñBñ◊˜'BÇr‚˜WFFRÁG2ríÁFÜV‚ÇÜ“í”‚“ÊˆffW%&Vg&W6ÇÇííÊ6F6ÇÇÇí”‚VÊFVfñÊVBê¢&WGW&‡¢–¢–¢&WVW7DÊñ÷Fñˆ‰g&÷RÜg&÷Rêß–
