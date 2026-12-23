@@ -198,7 +198,9 @@ export function openChartLab(onClose?: () => void, initial?: { period?: Period; 
   zoomInBtn.setAttribute('aria-label', 'Zoom in')
   zoomGroup.append(zoomOutBtn, zoomInBtn)
   marketRight.append(zoomGroup)
-  toolsBar.append(replayTrigger, volBtn, patBtn, maBtn, bbBtn, rsiBtn, macdBtn)
+  const evidenceBtn = btn('Evidence', () => { pauseReplay(); void import('./chartContext.ts').then(m=>m.openChartEvidence(dialog,evidenceBtn)).catch(()=>{evidenceBtn.textContent='Retry Evidence'}) }, 'cl-pill')
+  evidenceBtn.setAttribute('aria-label','Open fictional market evidence practice')
+  toolsBar.append(replayTrigger, evidenceBtn, volBtn, patBtn, maBtn, bbBtn, rsiBtn, macdBtn)
 
   // --- Bar Replay Control Bar ---
   const replayBar = el('div', '', 'cl-replay-bar')

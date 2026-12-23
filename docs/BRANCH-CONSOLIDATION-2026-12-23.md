@@ -62,3 +62,19 @@ The first verified batch was fast-forwarded to public main at 34cdddebf09ff38c02
 - Do not restore expired preview-only assets, disabled payment paths, old UI, city labels or earlier lesson duplicates.
 - Verify selective ports with type checks, regression tests and the actual mobile/desktop preview before main.
 - Document what remains deliberately held instead of marking branch tips as merged without integrating their content.
+
+## Deeper review after Summit release
+
+The approved gameplay release `d82d74397e80c7e0c5bef7e83ed596175ebb8f71` and its documentation follow-up remain the production baseline. The two large old sources are `lesson-art` tip `b995e1303fb664e2bc7e877e1ba5ce5eb0ab3924` and `preview/robot-city-path-dec18` tip `5eaff19adb8d94bc066304d20269f6e8ebefbd93`. Their added source paths were compared against the current tree, not merely their commit counts.
+
+| Older feature group | Disposition |
+| --- | --- |
+| `chartContext`, `chartContextData` | Selective Studio port: independent fictional evidence exercise (sample heat map, margin bands, sentiment/macro). The current real OHLCV Chart Lab and order-book practice remain intact. The exercise uses its own fictional chronology, never the real chart clock. |
+| `brandPractice`, `nftMarketplace`, `makerStudio`, `cityVr`, `playgroundWorkspaces`, trade actions and notification shelf | Compare by behavior: current personal-brand lab, NFT Marketplace practice, Token Studio, AI lab, District Explorer, Playground spaces and notification inbox are newer implementations. No blanket duplicate or older UI replacement. |
+| `tokenResearchPractice` / supply, FDV, depth and unlock evidence | Candidate for a future clearly fictional research exercise, after comparing existing academy lessons and token lab. No external trades or data needed. |
+| `speakingRehearsal` (local quiet/speak/write modes) | Candidate for Summit speaker preparation or Careers. Review local-only speech and recording requirements; do not introduce microphone capture by default. |
+| `privateRoleFinder`, `privateCvNotes`, `privateRolePdf` | Hold for explicit privacy and account-slot review, including device storage, telemetry masking, document parsing and third-party data. Existing earned CV must not be altered. |
+| `campusCrossing`, `carMotion`, catalog material and celebration/day recap art | Review against current upgraded city motion, storefront assets and existing recap behavior; preserve current visuals and progression. |
+| `_accountSave`, `_agentAccess`, `_previewRobotIdentity`, `_robotCity`, agent connection, old weekly-email and payout changes | Deliberately held. Do not replace current authorization, agent-access constraints, opt-in email or payment routes with old preview behavior. |
+
+The first safe port is visible only in Studio until the founder approves a later release. Unit checks cover the fictional clock, exclusion of future trades and all six modeled positions; actual Chart Lab browser interaction at phone and desktop sizes verified heat-map snapshots, liquidation settings, evidence-answer feedback and return to the original chart. The old branch refs remain intact.
