@@ -44,15 +44,16 @@ export default async function handler(req: Req, res: Res) {
   }
   if (req.method === 'GET' && req.query?.op === 'stats') {
     // Public aggregate stats only (no identities). Cached briefly; mint and Privy reads are cached longer.
-    const out = await collectPublicStats()
-    // Previews have no analytics database. Read public aggregates only, without forwarding request headers.
-    if ('error' in out && process.env.VERCEL_ENV === 'preview' && out.status === 503) {
+    // An isolated preview database has genuine test counts, not the public city's
+    // visitor total. Always use the allowlisted live aggregate on preview; never
+    // fall back to test analytics or forward request credentials.
+    if (process.env.VERCEL_ENV === 'preview') {
       const totals = await previewTotals().catch(() => null)
-      if (totals) {
-        ;(res as Res & { setHeader?: (k: string, v: string) => void }).setHeader?.('cache-control', 'public, s-maxage=90, stale-while-revalidate=300')
-        return res.status(200).json(totals)
-      }
+      if (!totals) return res.status(503).json({ error: 'Live public stats unavailable' })
+      ;(res as Res & { setHeader?: (k: string, v: string) => void }).setHeader?.('cache-control', 'public, s-maxage=90, stale-while-revalidate=300')
+      return res.status(200).json(totals)
     }
+    const out = await collectPublicStats()
     if ('error' in out) return res.status(out.status).json({ error: out.error })
     ;(res as unknown as { setHeader?: (k: string, v: string) => void }).setHeader?.('cache-control', 'public, max-age=30, s-maxage=60, stale-while-revalidate=180')
     return res.status(200).json(out)

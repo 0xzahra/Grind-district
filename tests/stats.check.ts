@@ -1,4 +1,5 @@
 // Online pill stats: public counts only, honest empty history, and the API event allowlist.
+import trackHandler from '../api/track.ts'
 import { previewTotals, previewJourney } from '../api/_previewStats.ts'
 import { statsCard, statsCaption, formatStatsRows, isPublicStats, type PublicStats } from '../src/statsPanel.ts'
 import { STATS_EVENT_NAMES, lagosDayStart, publicEventProps } from '../api/_stats.ts'
@@ -88,13 +89,14 @@ const originalFetch = globalThis.fetch
 try {
   let calls = 0
   let status = 200
+  let statsStatus = 200
   let range = 14
   let supply = '0x' + '0'.repeat(64)
   globalThis.fetch = async (url, options) => {
     calls++
     if (url === 'https://mainnet.base.org') return Response.json({ result: supply })
     check(options?.credentials === 'omit' && !options?.headers && options.redirect === 'error', 'no caller credentials or redirects')
-    if (url === 'https://www.grinddistrict.app/api/track?op=stats') return Response.json({ ...sample, certificates: 5, extra: 'private', learners: -3 })
+    if (url === 'https://www.grinddistrict.app/api/track?op=stats') return Response.json({ ...sample, visitorsAll: 2903, certificates: 5, extra: 'private', learners: -3 },{status:statsStatus})
     check(url === 'https://www.grinddistrict.app/api/track?op=funnel&days=14', 'only fixed aggregate endpoint')
     return Response.json({
       windowDays: range, generatedAt: '2026-12-01T02:00:00Z', firstSessions: 12, topups: { payments: 17 },
@@ -110,6 +112,24 @@ try {
   check(!/private|topups/.test(JSON.stringify(snapshot)), 'private fields cannot escape')
   const totals = await previewTotals()
   check(totals?.certificates === 5 && totals.learners === undefined && totals.source === 'live-public' && totals.baseSource === 'rpc' && totals.mintsBase === 0 && !('extra' in totals), 'only valid public counters and independently checked supply')
+  // Even when preview has its own database credentials, public visitors must use
+  // the live-public relay. An unavailable live count must not look like test zero.
+  const oldUrl=process.env.SUPABASE_URL, oldKey=process.env.SUPABASE_SERVICE_ROLE_KEY
+  process.env.SUPABASE_URL='https://isolated-preview.invalid'
+  process.env.SUPABASE_SERVICE_ROLE_KEY='test-only-placeholder'
+  try {
+    let statusCode=0, payload:unknown
+    const res={status(n:number){statusCode=n;return {json(b:unknown){payload=b}}}}
+    await trackHandler({method:'GET',query:{op:'stats'}},res)
+    check(statusCode===200&&isPublicStats(payload)&&payload.visitorsAll===2903&&payload.source==='live-public','preview always shows public visitor counts, never isolated test DB')
+    statsStatus=503
+    await trackHandler({method:'GET',query:{op:'stats'}},res)
+    check(statusCode===503,'unavailable public totals fail closed')
+    statsStatus=200
+  } finally {
+    if(oldUrl===undefined)delete process.env.SUPABASE_URL;else process.env.SUPABASE_URL=oldUrl
+    if(oldKey===undefined)delete process.env.SUPABASE_SERVICE_ROLE_KEY;else process.env.SUPABASE_SERVICE_ROLE_KEY=oldKey
+  }
   supply = '0x'
   const noChain = await previewTotals()
   check(noChain?.baseSource === 'unavailable' && !statsCaption(noChain).short.includes('0 certificates minted'), 'an unavailable chain is not zero')

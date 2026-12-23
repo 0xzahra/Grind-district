@@ -85,14 +85,14 @@ export function districtName(x: number, z: number): string {
   if (Math.hypot(x, z + 48) < 24) return 'Campus'
   if (Math.hypot(x + 48, z) < 22) return 'Trading floor'
   if (Math.hypot(x - 48, z) < 22) return 'Meme Gallery'
-  if (Math.hypot(x, z - 48) < 22) return 'Mempool'
+  if (Math.hypot(x, z - 48) < 22) return 'South district'
   if (x > MASJID.x0 && x < MASJID.x1 && z > MASJID.z0 && z < MASJID.z1) return FAITH_PLACES ? 'The Masjid' : SHOW_BUILDERS_HUB_BUILDING ? 'Builders Hub' : 'The streets'
   if (!SHOW_OLD_ATLAS && inGallery(x, z)) return 'Chain Gallery'
   if (Math.hypot(x + 40, z - 40) < 14) return 'The basin'
   if (z < -16 && Math.abs(x) < 8) return 'Campus'
   if (x < -16 && Math.abs(z) < 8) return 'Trading floor'
   if (x > 16 && Math.abs(z) < 8) return 'Meme Gallery'
-  if (z > 16 && Math.abs(x) < 8) return 'Mempool'
+  if (z > 16 && Math.abs(x) < 8) return 'South district'
   if (Math.hypot(x, z) < 16) return 'The Plaza'
   return 'The streets'
 }
@@ -335,6 +335,10 @@ export function createWorld(options: {
   let poolVisibleCount = POOL
   let glowEnabled = true
   let poolAcc = 1
+  let poolLastUpdate = -Infinity, poolLastX = Infinity, poolLastZ = Infinity
+  const coarseWorld = window.matchMedia('(pointer: coarse)').matches
+  let lastTreeSway = -Infinity
+  const previousScreenValues = new WeakMap<THREE.Texture, number[]>()
   const decalTex = (() => {
     const c = document.createElement('canvas'); c.width = c.height = 128
     const g = c.getContext('2d')!
@@ -390,7 +394,7 @@ export function createWorld(options: {
   // No gateway arches and no mid-road / roadside boards (Zahra MacBook: CAMPUS gate blocked the
   // carriageway; cars drove under/through it). District names live only on building facade signs.
   spot('north-arch', 0, -13.4, 2.5, 'Campus road', 'Road north to the learning hall, where courses build your CV.')
-  spot('south-arch', 0, 13.4, 2.5, 'Mempool road', 'Road south to Mempool, the fast-moving meme desk.')
+  spot('south-arch', 0, 13.4, 2.5, 'South road', 'Road south toward the houses and city streets.')
   spot('west-arch', -13.4, 0, 2.5, 'Trading road', 'Road west to the trading floor.')
   spot('east-arch', 13.4, 0, 2.5, 'Row road', 'Road east to the Meme Gallery.')
 
@@ -498,13 +502,13 @@ export function createWorld(options: {
 
   const floor = addBuilding({ x: -48, z: 0, w: 12, d: 16, h: 6, door: 'px', title: 'Trade', subtitle: 'spot book', seed: 11, style: 'glass', mint: true, floors: 3 })
   spot('trade', floor.x, floor.z, 2.6, 'Trading floor', 'Buy and sell coins and tokens with in-game cash and practise sizing your trades.', 'trade', 'Open the book')
-  const { exhibitsInHall: memeExhibits, host: memeHost } = buildMemeGallery(scene, obstacles, options.playable)
+  const { exhibitsInHall: memeExhibits, host: memeHost, marketDesk } = buildMemeGallery(scene, obstacles, options.playable)
   if (memeHost) spot('meme-gallery-host', memeHost.x, memeHost.z, 1.35, 'Meme Gallery host', 'Pick an exhibit to see where the joke started, and how the token came later.', undefined, 'Browse meme history')
-  spot('meme-gallery', 42.7, 0, 1.6, 'Meme Gallery', 'Walk in to see where internet memes and the tokens they inspired came from.', undefined, 'Browse meme history')
+  spot('meme-gallery', 42.7, 0, 1.6, 'Meme Gallery', 'Walk in for internet meme history, exhibits, templates and the play-money meme market desk.', undefined, 'Browse meme history')
   spot('bounty', 45.7, 4.5, 1.5, 'Bounty board', 'Post a practice update or read the work board.', 'bounty', 'Open bounties')
   for (const item of memeExhibits) spot('meme-exhibit-' + item.id, item.x, item.z, 1.2, item.ticker + ' exhibit', item.caption, undefined, 'Read the story')
-  const trench = addBuilding({ x: 0, z: 48, w: 16, d: 11, h: 4.8, door: 'nz', title: 'Mempool', subtitle: 'meme desk', seed: 18, style: 'brick', mint: true, floors: 2 })
-  spot('trench', trench.x, trench.z, 2.6, 'Mempool', 'Trade the volatile MEME coin. Big swings, high risk.', 'trench', __STUDIO_TITLE__?'Go inside':'Open the meme book')
+  // The legacy 'trench' action and saved learning progress remain intact.
+  spot('trench', marketDesk.x, marketDesk.z, 1.55, 'Meme market desk', 'Practise trading the volatile MEME coin inside the Meme Gallery. Big swings, high risk. Play money only.', 'trench', 'Open the meme book')
 
   // The Boutique's street building (22, -22) was taken down on the owner's call (3 Dec: it did nothing the
   // Boutique key in the menu and the Atelier in Grind Mall don't). The Boutique itself is unchanged.
@@ -946,7 +950,7 @@ export function createWorld(options: {
   }
   const screens = [
     screenOf('unit', -41.7, 3.2, Math.PI / 2),
-    screenOf('meme', 3.2, 42.2, Math.PI),
+    screenOf('meme', 47.7, 6.9, Math.PI),
   ]
 
   // Plaza drinks stand: counter, awning, back bar, stools and a small still drink on the counter (drinkStand.ts).
@@ -1188,7 +1192,6 @@ export function createWorld(options: {
   addGlow(hall.x, 2.2, hall.z, 0xffe2b8, 8)
   addGlow(floor.x, 2.2, floor.z, 0x9fd4ff, 8)
   addGlow(48, 2.2, 0, 0xffb089, 8)
-  addGlow(trench.x, 2.2, trench.z, 0xff8fbf, 7)
 
   const moon = new THREE.Mesh(new THREE.SphereGeometry(2.2, 20, 14), new THREE.MeshBasicMaterial({ color: 0xd7efe4, toneMapped: false }))
   moon.position.set(-28, 32, -24)
@@ -1211,6 +1214,9 @@ export function createWorld(options: {
   scene.add(stars)
 
   const drawScreen = (screen: (typeof screens)[number], values: number[]) => {
+    const prev=previousScreenValues.get(screen.texture)
+    if(prev && prev.length===values.length && values.every((v,i)=>v===prev[i]))return
+    previousScreenValues.set(screen.texture,values.slice())
     const g = screen.context
     g.fillStyle = '#0c1411'
     g.fillRect(0, 0, 256, 128)
@@ -1379,17 +1385,24 @@ export function createWorld(options: {
         if (n.o.visible && n.o.userData.serveTick && (n.x-focus.x)**2+(n.z-focus.z)**2<16**2) n.o.userData.serveTick(time)
       }
       poolAcc += 1 / 60
-      if (poolAcc > 0.25) {
-        poolAcc = 0
-        // People at the café and McGrind's patio are drawn only when you are near enough to see who they are.
+      const now=performance.now()
+      const studioRefresh=__STUDIO_TITLE__&&(now-poolLastUpdate>=250||(focus.x-poolLastX)**2+(focus.z-poolLastZ)**2>=9)
+      if (studioRefresh || (!__STUDIO_TITLE__ && poolAcc > 0.25)) {
+        poolAcc = 0;poolLastUpdate=now;poolLastX=focus.x;poolLastZ=focus.z
         for (const n of nearOnly) { const v = (n.x - focus.x) ** 2 + (n.z - focus.z) ** 2 < n.r * n.r; if (n.o.visible !== v) n.o.visible = v }
-        const near = [...lampSpots, ...glowSpots].map((p) => ({ p, d: (p.x - focus.x) ** 2 + (p.z - focus.z) ** 2 })).sort((a, b) => a.d - b.d)
-        pool.forEach((l, i) => {
-          const n = near[i]
-          if (!n || poolNight < 0.15) { l.intensity = 0; return }
-          l.position.set(n.p.x, n.p.y, n.p.z)
-          l.intensity = 9 * poolNight
-        })
+        // Daylight point lights have zero contribution. Do not allocate and sort lamp
+        // distances in broad daylight; keep all proximity updates intact.
+        if (__STUDIO_TITLE__ && poolNight < 0.15) {
+          for (const l of pool) if(l.intensity!==0) l.intensity=0
+        } else {
+          const near = [...lampSpots, ...glowSpots].map((p) => ({ p, d: (p.x - focus.x) ** 2 + (p.z - focus.z) ** 2 })).sort((a, b) => a.d - b.d)
+          pool.forEach((l, i) => {
+            const n = near[i]
+            if (!n || poolNight < 0.15) { l.intensity = 0; return }
+            l.position.set(n.p.x, n.p.y, n.p.z)
+            l.intensity = 9 * poolNight
+          })
+        }
       }
       sun.position.set(focus.x + sunOffset.x, sunOffset.y, focus.z + sunOffset.z)
       sky.position.set(focus.x, 0, focus.z)
@@ -1405,7 +1418,9 @@ export function createWorld(options: {
           material.opacity = (1 - t) * 0.45
         }
         // A light wind in the tree crowns.
-        if (!liteOn()) trees.sway(time)
+        if (!liteOn() && (!__STUDIO_TITLE__ || !coarseWorld || now-lastTreeSway>=66)) {
+          trees.sway(time);lastTreeSway=now
+        }
       }
       if (time < nextScreen) return
       nextScreen = time + 0.5

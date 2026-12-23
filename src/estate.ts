@@ -36,6 +36,7 @@ export function createEstate(scene: THREE.Scene, o: { graphics: Graphics; obstac
     plaster: new THREE.MeshStandardMaterial({ color: 0xf1eee8, roughness: 0.85 }),
     timber: new THREE.MeshStandardMaterial({ ...pbrSet('brown_planks_03', 1), color: 0xc9a27e, roughness: 1 }),
     deck: new THREE.MeshStandardMaterial({ ...pbrSet('brown_planks_03', 1), color: 0xd8b48e, roughness: 1 }),
+    privateGlass: new THREE.MeshStandardMaterial({color:0x97b6bd,roughness:.11,metalness:.34,envMapIntensity:1.1,transparent:false,opacity:1,depthWrite:true}),
     glass: new THREE.MeshStandardMaterial({ color: 0xc8e4df, roughness: 0.14, metalness: 0.04, envMapIntensity: 0.35, transparent:true, opacity:.14, depthWrite:false, side:THREE.DoubleSide }),
     dark: new THREE.MeshStandardMaterial({ color: 0x2a2a2c, roughness: 0.6, metalness: 0.4 }),
     brass: new THREE.MeshStandardMaterial({ color: 0xb8975a, roughness: 0.4, metalness: 0.8 }),
@@ -169,10 +170,10 @@ export function createEstate(scene: THREE.Scene, o: { graphics: Graphics; obstac
   box(M.stone, 6, 1, 6, px, 0, pz)
   for (let f = 0; f < 7; f++) {
     const y=1+f*3.2
-    box(M.glass,5.4,2.8,5.4,px,y,pz);box(M.plaster,5.9,.4,5.9,px,y+2.8,pz)
-    box(M.timber,1.2,2.8,1.2,px+1.5,y,pz-1.4);loungeFit(px-.25,pz+.15,y+.06)
+    box(M.privateGlass,5.4,2.8,5.4,px,y,pz);box(M.plaster,5.9,.4,5.9,px,y+2.8,pz)
+    // Private exterior: no concealed duplicate furniture or central core.
   }
-  box(M.glass, 7.4, 3, 6.2, px - 0.7, 23.4, pz)
+  box(M.privateGlass, 7.4, 3, 6.2, px - 0.7, 23.4, pz)
   box(M.timber, 8, 0.35, 6.8, px - 0.7, 26.4, pz)
   block(px, pz, 3.2, 3.2)
   statusSpot('penthouse', 'penthouse', px - 4.4, pz + 2, 'Sky penthouse', 'Lift to the crown. Your penthouse looks over the whole district.')
@@ -185,33 +186,26 @@ export function createEstate(scene: THREE.Scene, o: { graphics: Graphics; obstac
     const add = (g: THREE.Group, m: THREE.Material, w: number, h: number, d: number, x: number, y: number, z: number) => { const me = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); me.position.set(x, y + h / 2, z); me.castShadow = !m.transparent; me.receiveShadow = !m.transparent; me.userData.ghost = true; me.raycast = () => undefined; g.add(me) }
     const pen = shell('shell-penthouse')
     add(pen, M.plaster, 18, 0.3, 13, 51, 26.5, -32)
-    add(pen, M.glass, 13.5, 3.1, 13, 53.25, 26.8, -32)
+    add(pen, M.privateGlass, 13.5, 3.1, 13, 53.25, 26.8, -32)
     add(pen, M.plaster, 14, 0.25, 13.5, 53.25, 29.9, -32)
     add(pen, M.pool, 2.5, 0.05, 9, 43.55, 26.75, -32)
-    const shellFit=(g:THREE.Group,x:number,y:number,z:number)=>{
-      add(g,upholstery,2.6,.4,.9,x,y+.1,z);add(g,emerald,2.6,.48,.18,x,y+.50,z-.4)
-      for(const e of [-1,1])add(g,upholstery,.18,.30,.9,x+e*1.22,y+.5,z)
-      add(g,M.plaster,1.6,.09,.72,x,y+.42,z+1.2)
-      for(const e of [-1,1])add(g,M.brass,.08,.42,.08,x+e*.64,y,z+1.2)
-    }
-    shellFit(pen,50.8,26.8,-31);shellFit(pen,55.8,26.8,-34)
     const sky = shell('shell-skyhouse')
     const SX = -80, SZ = -18
-    add(sky, M.glass, 10, 107.7, 10, SX, 0, SZ)
-    // Tower floors and circulation core remain visible through the clear curtain wall.
-    const floors=new THREE.InstancedMesh(new THREE.BoxGeometry(9.8,.15,9.8),M.plaster,33)
-    for(let f=0;f<33;f++)floors.setMatrixAt(f,new THREE.Matrix4().makeTranslation(SX,f*3.25+.075,SZ))
-    floors.instanceMatrix.needsUpdate=true;floors.computeBoundingSphere();floors.userData.ghost=true;floors.raycast=()=>undefined
-    sky.add(floors)
-    add(sky,M.stone,2.5,107.7,2.5,SX,0,SZ)
+    add(sky, M.privateGlass, 10, 107.7, 10, SX, 0, SZ)
+    // Delicate exterior floor bands give the private tower a readable scale.
+    // No transparent core, furniture or interiors are rendered in the street scene.
+    const bands=new THREE.InstancedMesh(new THREE.BoxGeometry(10.08,.07,10.08),M.brass,33)
+    for(let f=0;f<33;f++)bands.setMatrixAt(f,new THREE.Matrix4().makeTranslation(SX,f*3.25+.075,SZ))
+    bands.instanceMatrix.needsUpdate=true;bands.computeBoundingSphere();bands.userData.ghost=true;bands.raycast=()=>undefined
+    sky.add(bands)
     for (const [dx, dz] of [[-5, -5], [5, -5], [-5, 5], [5, 5]] as const) add(sky, M.stone, 0.8, 107.7, 0.8, SX + dx, 0, SZ + dz)
     add(sky, M.plaster, 28, 0.3, 16, -78, 107.7, SZ)
-    add(sky, M.glass, 21.4, 3.4, 16, -81.3, 108, SZ)
+    add(sky, M.privateGlass, 21.4, 3.4, 16, -81.3, 108, SZ)
     add(sky, M.pool, 4.3, 0.05, 12, -66.45, 107.95, SZ)
     add(sky, M.plaster, 16, 0.3, 16, -84, 112.3, SZ)
-    add(sky, M.glass, 16, 3.2, 16, -84, 112.6, SZ)
+    add(sky, M.privateGlass, 16, 3.2, 16, -84, 112.6, SZ)
     add(sky, M.plaster, 16.4, 0.3, 16.4, -84, 115.8, SZ)
-    shellFit(sky,-84,108,SZ-3);shellFit(sky,-80,112.6,SZ+2)
+
     o.hotspots.push({ id: 'crown-lift', x: px - 4.4, z: pz - 2.2, r: 1.6, title: 'Crown penthouse', body: 'A glass crown with an infinity pool, 27 m up. Free viewing if it is not yours yet.', enter: 'Lift to the crown',
       use: () => window.dispatchEvent(new CustomEvent('gd:home', { detail: { op: 'enter', id: 'penthouse', viewing: !ownsHome('penthouse') } })) })
   }
@@ -289,11 +283,11 @@ export function createEstate(scene: THREE.Scene, o: { graphics: Graphics; obstac
   // --- Villa row (north-west): stone plinth, glass ground floor, timber-clad cantilevered upper box, pools.
   const villa = (x: number, z: number, flip: number) => {
     box(M.stoneWarm, 10, 0.4, 8, x, 0, z)
-    box(M.glass, 6.5, 2.6, 5.5, x - 1.2 * flip, 0.4, z)
-    loungeFit(x-1.2*flip,z-.2,.4)
+    box(M.privateGlass, 6.5, 2.6, 5.5, x - 1.2 * flip, 0.4, z)
+
     box(M.stone, 1.2, 2.6, 5.5, x + 2.6 * flip, 0.4, z)
     box(M.timber, 9.5, 2.4, 4.6, x + 1.0 * flip, 3.0, z - 0.6) // upper box cantilevers past the base
-    box(M.glass, 9.6, 1.4, 0.05, x + 1.0 * flip, 3.5, z + 1.72)
+    box(M.privateGlass, 9.6, 1.4, 0.05, x + 1.0 * flip, 3.5, z + 1.72)
     box(M.plaster, 10.2, 0.25, 5.2, x + 1.0 * flip, 5.4, z - 0.6)
     if (hi) { box(M.stone, 5.2, 0.2, 2.6, x - 1.2 * flip, 0, z + 5.2); box(M.pool, 4.6, 0.06, 2.0, x - 1.2 * flip, 0.2, z + 5.2) }
     block(x, z, 5, 4)

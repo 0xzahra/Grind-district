@@ -70,6 +70,8 @@ const blocks: Block[] = [
   { ...GADGETS, label: 'Gadgets' },
 ]
 
+const visibleBlocks=blocks.filter(b=>b.label!=='Mempool')
+
 function citySpots(): Spot[] {
   const at = (index: number, side: 'px' | 'nx' | 'pz' | 'nz') => door(blocks[index].x, blocks[index].z, blocks[index].w, blocks[index].d, side)
   const hall = at(0, 'pz')
@@ -77,7 +79,7 @@ function citySpots(): Spot[] {
   const cafe = at(2, 'pz')
   const floor = at(4, 'px')
   const row = at(5, 'nx')
-  const trench = at(6, 'nz')
+  const trench = {...row,z:row.z+2.8}
   const gym = at(7, 'px')
   const church = at(8, 'nz')
   const homes = HOUSES.map((home, index) => ({ home, at: at(9 + index, home.door) }))
@@ -89,7 +91,7 @@ function citySpots(): Spot[] {
     { id: 'campus-cafe', ...cafe, r: 2.3, title: CAFE_NAME, body: 'Coffee, tea and today\'s market board in plain words.', action: 'cafe', enter: 'Read the room' },
     { id: 'trade', ...floor, r: 2.6, title: 'Trading floor', body: 'Buy and sell coins and tokens with in-game cash and practise sizing your trades.', action: 'trade', enter: 'Open the book' },
     { id: 'bounty', ...row, r: 2.6, title: 'Meme Gallery', body: 'The stories behind internet memes and the tokens they inspired.', enter: 'Explore the memes' },
-    { id: 'trench', ...trench, r: 2.6, title: 'Mempool', body: 'Trade the volatile MEME coin. Big swings, high risk.', action: 'trench', enter: 'Open the meme book' },
+    { id: 'trench', ...trench, r: 2.6, title: 'Meme market desk', body: 'Practice the MEME order book at the Meme Gallery. Big swings, high risk.', action: 'trench', enter: 'Open the meme book' },
     { id: 'gym', ...gym, r: 2.4, title: 'Gym', body: 'Do a quick timing workout. One set a day keeps your streak going.', action: 'gym', enter: 'Train' },
     { id: 'chains', ...church, r: 2.4, title: 'Chain Gallery', body: 'Every big blockchain in one place, with the Chain Atlas inside and its blocks arriving live.', enter: 'Open the atlas', run: () => void import('./chains.ts').then((m) => m.openChainAtlas()) },
     ...homes.map(({ home, at: doorAt }) => ({
@@ -110,14 +112,14 @@ function citySpots(): Spot[] {
     ...(__STUDIO_TITLE__ ? [] : [{ id: 'ladder', x: -9, z: -8, r: 2.3, title: 'The ladder', body: 'The rank ladder: shrimp to whale. Climb it by learning and coming back daily.' }]),
     { id: 'water', x: -34, z: 34, r: 2.4, title: 'The basin', body: 'A park pond. The carbon desk is just to the north.' },
     { id: 'north-arch', x: 0, z: -13.4, r: 2.5, title: 'Campus road', body: 'Road north to the learning hall, where courses build your CV.' },
-    { id: 'south-arch', x: 0, z: 13.4, r: 2.5, title: 'Mempool road', body: 'Road south to Mempool, the fast-moving meme desk.' },
+    { id: 'south-arch', x: 0, z: 13.4, r: 2.5, title: 'South road', body: 'Road south to the houses and city streets.' },
     { id: 'west-arch', x: -13.4, z: 0, r: 2.5, title: 'Trading road', body: 'Road west to the trading floor.' },
-    { id: 'east-arch', x: 13.4, z: 0, r: 2.5, title: 'Row road', body: 'Road east to Influencer Row, where you can post bounties.' },
+    { id: 'east-arch', x: 13.4, z: 0, r: 2.5, title: 'Row road', body: 'Road east to the Meme Gallery, where you can browse stories and practise the meme market.' },
   ]
 }
 
 function cityObstacles(): Obstacle[] {
-  const obstacles: Obstacle[] = blocks.map((block) => ({ kind: 'box', x: block.x, z: block.z, hx: block.w / 2, hz: block.d / 2 }))
+  const obstacles: Obstacle[] = visibleBlocks.map((block) => ({ kind: 'box', x: block.x, z: block.z, hx: block.w / 2, hz: block.d / 2 }))
   obstacles.push({ kind: 'circle', x: 0, z: 0, r: 2.9 })
   obstacles.push({ kind: 'circle', x: -40, z: 40, r: 6 })
   for (const [x, z] of [
@@ -241,7 +243,7 @@ export async function startFlat(onReady: () => void): Promise<void> {
         g.fillRect(0, oy - 3.2 * k, size, 6.4 * k); g.fillRect(ox - 3.2 * k, 0, 6.4 * k, size)
         g.fillStyle = '#1a6a5c'; const [bx, by] = P(-40, 40); g.beginPath(); g.arc(bx, by, 6 * k, 0, Math.PI * 2); g.fill()
         g.textAlign = 'center'; g.textBaseline = 'middle'
-        for (const b of blocks) {
+        for (const b of visibleBlocks) {
           const [x, y] = P(b.x - b.w / 2, b.z - b.d / 2)
           g.fillStyle = col.block; g.strokeStyle = '#17f790'; g.lineWidth = 3
           g.fillRect(x, y, b.w * k, b.d * k); g.strokeRect(x, y, b.w * k, b.d * k)
@@ -309,7 +311,7 @@ export async function startFlat(onReady: () => void): Promise<void> {
     document.body.classList.add('cc-sheet-on')
     sheetTitle.focus({preventScroll:true})
     void import('./memeHistory.ts').then(({memeCollection}) => {
-      if (!ccSheet.hidden && sheetTitle.textContent === 'Memes') sheetBody.replaceChildren(memeCollection(() => { closeCareer(); travelFlat('Meme Gallery', false) }, templates))
+      if (!ccSheet.hidden && sheetTitle.textContent === 'Memes') sheetBody.replaceChildren(memeCollection(() => { closeCareer(); travelFlat('Meme Gallery', false) }, templates, undefined, () => {closeCareer();ui.open('trench')}))
     }).catch(() => {
       if (!ccSheet.hidden && sheetTitle.textContent === 'Memes') sheetBody.textContent = 'Could not open meme history. Go back and try again.'
     })
@@ -527,7 +529,7 @@ export async function startFlat(onReady: () => void): Promise<void> {
     context.beginPath()
     context.arc(basin.x, basin.y, 6 * scale, 0, Math.PI * 2)
     context.fill()
-    for (const block of blocks) {
+    for (const block of visibleBlocks) {
       const top = project(block.x - block.w / 2, block.z - block.d / 2)
       context.fillStyle = colors.block
       context.strokeStyle = '#17f790'

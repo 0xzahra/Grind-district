@@ -601,7 +601,7 @@ const apiAgents = createRemoteAgents(scene)
     const pcHigh = autoPerformance() && integratedGpu() ? Math.min(dpr, 2) : native4k
     const ratio = graphics === 'high' ? (coarseDev ? Math.min(dpr, 2) : pcHigh) : Math.min(dpr, graphics === 'low' ? (coarseDev ? 1.5 : 1.25) : (coarseDev ? 1.75 : 1.5))
     // Bound the cost of full-screen passes on tall, high-density phones.
-    const mobileCap = Math.sqrt(720000 / Math.max(1, innerWidth * innerHeight))
+    const mobileCap = Math.sqrt((__STUDIO_TITLE__ ? 480000 : 720000) / Math.max(1, innerWidth * innerHeight))
     const drawRatio = lite ? Math.min(dpr, 1) : coarseDev && autoPerformance() ? Math.min(ratio, Math.max(1, mobileCap)) : ratio
     const introRatio = arrivalBudget ? Math.min(drawRatio, 1, Math.sqrt(400000 / Math.max(1, innerWidth * innerHeight))) : drawRatio
     renderer.setPixelRatio(introRatio)
@@ -937,7 +937,7 @@ const apiAgents = createRemoteAgents(scene)
   // Map rows, pins and feed links name places loosely ("Plaza", "The Grind Ring"); the 3D spot is "Grind Ring".
   function findSpot(title: string): Hotspot | undefined {
     const bare = (t: string) => t.replace(/^the\s+/i, '').trim().toLowerCase()
-    const alias: Record<string, string> = { 'chain atlas': 'chain gallery', plaza: 'grind ring', 'campus café': CAFE_NAME.toLowerCase(), 'campus cafe': CAFE_NAME.toLowerCase(), 'grind café': CAFE_NAME.toLowerCase(), 'grind cafe': CAFE_NAME.toLowerCase() }
+    const alias: Record<string, string> = { 'chain atlas': 'chain gallery', mempool:'meme market desk', 'mempool road':'south road', plaza: 'grind ring', 'campus café': CAFE_NAME.toLowerCase(), 'campus cafe': CAFE_NAME.toLowerCase(), 'grind café': CAFE_NAME.toLowerCase(), 'grind cafe': CAFE_NAME.toLowerCase() }
     const want = alias[bare(title)] ?? bare(title)
     return world.hotspots.find((h) => bare(h.title) === want) ?? world.hotspots.find((h) => want.startsWith(bare(h.title)) || bare(h.title).startsWith(want))
   }
@@ -1623,7 +1623,7 @@ const apiAgents = createRemoteAgents(scene)
       sheetTitle.tabIndex = -1
       sheetTitle.focus({preventScroll:true})
       void import('./memeHistory.ts').then(({memeCollection}) => {
-        if (!ccSheet.hidden && sheetTitle.textContent === 'Memes') sheetBody.replaceChildren(memeCollection(() => { setCC(false); travelHook('Meme Gallery', false) }, templates, story))
+        if (!ccSheet.hidden && sheetTitle.textContent === 'Memes') sheetBody.replaceChildren(memeCollection(() => { setCC(false); travelHook('Meme Gallery', false) }, templates, story, () => {setCC(false);ui.open('trench')}))
       }).catch(() => {
         if (!ccSheet.hidden && sheetTitle.textContent === 'Memes') sheetBody.replaceChildren(el('p', 'Could not open meme history. Go back and try again.'))
       })
@@ -4548,7 +4548,12 @@ const apiAgents = createRemoteAgents(scene)
   let rafEma = 16.7, rafPrev = performance.now()
   // Opt-in, local-only performance diagnostics for actual phone testing. No events leave the device.
   const perfOverlay = __STUDIO_TITLE__ && new URLSearchParams(location.search).get('perf') === '1' ? document.createElement('output') : null
-  let perfFrames=0,perfDuration=0,perfWorst=0
+  let perfFrames=0,perfDuration=0,perfWorst=0,perfDraws=0,perfTris=0
+  const renderMeasured = () => {
+    if (!perfOverlay || perfOverlay.hidden) {post.render();return}
+    const info=renderer.info, old=info.autoReset;info.autoReset=false;info.reset()
+    try {post.render();perfDraws=info.render.calls;perfTris=info.render.triangles} finally {info.autoReset=old}
+  }
   if(perfOverlay){
     perfOverlay.setAttribute('aria-label','Local performance diagnostics')
     perfOverlay.style.cssText='position:fixed;top:92px;left:8px;z-index:10003;max-width:calc(100vw - 16px);border:1px solid #d4b475;border-radius:8px;background:#07291fef;color:#f7efcf;font:11px/1.4 monospace;padding:6px 9px;pointer-events:none;white-space:pre-line'
@@ -4595,6 +4600,7 @@ const apiAgents = createRemoteAgents(scene)
     const sheetOpen = document.body.classList.contains('sheet-open')
     const quietMentor = mentor.isOpen() && !!walkTrip?.quietHome
     if (revealed && districtExplorer) {
+      if(perfOverlay)perfOverlay.hidden=true
       studioGovernor.reset(); input.clear()
       try {
         districtExplorer.frame(dt)
@@ -4611,14 +4617,15 @@ const apiAgents = createRemoteAgents(scene)
       studioGovernor.reset();input.clear();if(perfOverlay)perfOverlay.hidden=true;return
     }
     if(perfOverlay){
-      perfOverlay.hidden=practiceOpen||menuOpen||sheetOpen||runningArrival||!revealed
+      perfOverlay.hidden=practiceOpen||menuOpen||sheetOpen||runningArrival||!revealed||document.body.classList.contains('online-open')
       if(!perfOverlay.hidden && frameTime>0 && frameTime<1){
         perfFrames++;perfDuration+=frameTime;perfWorst=Math.max(perfWorst,frameTime)
         if(perfDuration>=1){
           const info=renderer.info
           perfOverlay.textContent=`FPS ${(perfFrames/perfDuration).toFixed(0)} • worst ${(perfWorst*1000).toFixed(0)}ms
-Draws ${info.render.calls} • tris ${Math.round(info.render.triangles/1000)}k
-Textures ${info.memory.textures} • DPR ${renderer.getPixelRatio().toFixed(2)}`
+Draws ${perfDraws} • tris ${Math.round(perfTris/1000)}k
+Textures ${info.memory.textures} • DPR ${renderer.getPixelRatio().toFixed(2)}
+${autoPerformance()?'Auto':liteOn()?'Light':'Full'} / ${getSave().graphics}`
           perfFrames=0;perfDuration=0;perfWorst=0
         }
       }else{perfFrames=0;perfDuration=0;perfWorst=0}
@@ -4708,8 +4715,8 @@ Textures ${info.memory.textures} • DPR ${renderer.getPixelRatio().toFixed(2)}`
         // A warm film grade on the key light only. Leave the saved city clock and weather alone.
         sunBeforeFilm.copy(world.sun.color)
         world.sun.color.lerp(filmGold, 0.42 * (1 - THREE.MathUtils.smoothstep(studioIntroT, 0.62, 1)))
-        try { post.render() } finally { world.sun.color.copy(sunBeforeFilm) }
-      } else post.render()
+        try { renderMeasured() } finally { world.sun.color.copy(sunBeforeFilm) }
+      } else renderMeasured()
       if (!revealed) performance.mark('gd:first-render-return')
       checkBlank()
       if (studioOverlay && studioIntroT === 1) {

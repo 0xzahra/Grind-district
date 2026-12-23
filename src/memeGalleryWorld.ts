@@ -76,6 +76,13 @@ export function buildMemeGallery(scene: THREE.Scene, obstacles: Obstacle[], play
     panel.rotation.y=-Math.PI/2; panel.position.set(53.79,2.87,z); hall.add(panel)
     box(53.87,2.87,z,.12,1.79,1.46,__STUDIO_TITLE__ ? brass : frame)
   }
+  // Mempool is no longer a separate building. Its existing synthetic order
+  // book is accessible at this working desk inside the Meme Gallery.
+  box(47.7,.51,6.67,2.65,.84,.82,frame)
+  box(47.7,.96,6.67,2.76,.11,.94,limestone)
+  box(47.7,1.46,6.92,1.65,.83,.07,frame)
+  placard('MEME MARKET','PRACTICE ORDER BOOK',46.38,1.7,6.63,1.85,.60)
+  obstacles.push({kind:'box',x:47.7,z:6.67,hx:1.38,hz:.48})
   const lounge = __STUDIO_TITLE__ ? studioGalleryLounge(hall, obstacles, 45.28, -5.28, Math.PI / 2, false) : null
   if (playable) lounge?.placeHost()
   const exhibitsInHall = exhibits.map(([id,ticker,caption,color],i) => {
@@ -89,5 +96,5 @@ export function buildMemeGallery(scene: THREE.Scene, obstacles: Obstacle[], play
     obstacles.push({kind:'box',x,z,hx:.88,hz:.91})
     return {id,x:x-1.75,z,ticker,caption}
   })
-  return {exhibitsInHall, host: lounge ? { x: lounge.x, z: lounge.z } : null}
+  return {exhibitsInHall, host: lounge ? { x: lounge.x, z: lounge.z } : null, marketDesk:{x:47.7,z:5.42}}
 }

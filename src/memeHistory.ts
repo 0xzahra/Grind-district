@@ -139,7 +139,7 @@ export function memeHistoryLibrary(): HTMLElement {
 
 
 /** Two ways into the city's meme collection. Visiting the hub is always optional. */
-export function memeCollection(openGallery: () => void, startWithTemplates = false, story?: string): HTMLElement {
+export function memeCollection(openGallery: () => void, startWithTemplates = false, story?: string, openPractice?:()=>void): HTMLElement {
   const root = el('section', 'mh-collection')
   const switcher = el('div', 'mh-switcher'); switcher.setAttribute('role', 'group'); switcher.setAttribute('aria-label', 'Meme collections')
   const history = el('button', '', 'Meme history'), templates = el('button', '', 'Templates')
@@ -157,7 +157,9 @@ export function memeCollection(openGallery: () => void, startWithTemplates = fal
     }
   }
   templates.onclick = () => choose(true); history.onclick = () => choose(false)
-  switcher.append(history, templates); root.append(switcher, originals, cards); choose(startWithTemplates)
+  switcher.append(history, templates);
+  if(openPractice){const practice=el('button','','Meme market practice');practice.type='button';practice.onclick=openPractice;switcher.append(practice)}
+  root.append(switcher, originals, cards); choose(startWithTemplates)
   if (story && /^[a-z0-9-]+$/.test(story)) requestAnimationFrame(() => {
     const selected = originals.querySelector<HTMLDetailsElement>(`[data-meme-history="${story}"]`)
     if (selected) { selected.open = true; selected.scrollIntoView({block: 'nearest'}) }

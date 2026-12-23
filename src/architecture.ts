@@ -419,6 +419,17 @@ export function createArchitecture(o: {
   const stoneStudio = new THREE.MeshStandardMaterial({ color: STUDIO_STONE, roughness: .8 })
   const brassStudio = new THREE.MeshStandardMaterial({ color: STUDIO_BRASS, metalness: .33, roughness: .46, emissive: 0x362811, emissiveIntensity: .22 })
   const podiumStudio = new THREE.MeshStandardMaterial({ color: STUDIO_FRAME, roughness: .37, metalness: .25, emissive: 0x081d17, emissiveIntensity: .22 })
+  // Residential exteriors are private: the existing painted glass highlights,
+  // roughness and reflection remain visible, but window apertures are opaque.
+  // Public civic and commercial facades keep their split clear-glazing layers.
+  const privateHouseFacade = F.render.clone()
+  privateHouseFacade.alphaMap = null
+  privateHouseFacade.alphaTest = 0
+  privateHouseFacade.transparent = false
+  privateHouseFacade.opacity = 1
+  privateHouseFacade.depthWrite = true
+  nightMats.push({m:privateHouseFacade,day:0,night:.42})
+  const privateDoor = new THREE.MeshStandardMaterial({color:0xa0b9b7,roughness:.12,metalness:.35,envMapIntensity:1.05})
   const campusGlass = __STUDIO_TITLE__ ? F.glass.clone() : null
   if (campusGlass) {
     // Low graphics can have little reflected sky. A reduced metallic fraction leaves
@@ -609,7 +620,7 @@ export function createArchitecture(o: {
     const dh = Math.min(2.5, podH - 1.1)
     for(const side of [-1,1])push(bronze,at(new THREE.BoxGeometry(.18,dh+.18,.16),side*(dw/2+.09),dh/2+.05,.07))
     push(bronze,at(new THREE.BoxGeometry(dw+.36,.18,.16),0,dh+.14,.07))
-    push(doorGlass, at(new THREE.PlaneGeometry(dw, dh), 0, dh / 2 + 0.05, 0.16))
+    push(__STUDIO_TITLE__ && spec.style === 'house' ? privateDoor : doorGlass, at(new THREE.PlaneGeometry(dw, dh), 0, dh / 2 + 0.05, 0.16))
     push(bronze, at(new THREE.BoxGeometry(0.04, dh, 0.03), 0, dh / 2 + 0.05, 0.18))
     const step = at(new THREE.BoxGeometry(dw + 1.0, 0.1, 1.4), 0, 0.05, 0.7)
     o.boxUV(step, 0.35)
@@ -745,8 +756,8 @@ export function createArchitecture(o: {
       // Two-storey townhouse: rendered walls with shuttered windows, gabled tile roof, chimney, timber porch.
       const H = 5.6
       stoneBox(w + 0.2, 0.4, d + 0.2, x, 0, z, o.stoneDark)
-      shell(F.render, w, d, 0.4, H - 0.4, x, z, 2.0, 2.6, 0.05)
-      for(let f=0;f<2;f++)fitOut(w,d,x,z,.4+f*2.6,2.6,spec.title)
+      shell(__STUDIO_TITLE__ ? privateHouseFacade : F.render, w, d, 0.4, H - 0.4, x, z, 2.0, 2.6, 0.05)
+      // No exterior fake room geometry or visible circulation core for homes.
       stoneBox(w + 0.25, 0.14, d + 0.25, x, H, z)
       const along = w >= d
       const span = along ? d : w, len = along ? w : d
