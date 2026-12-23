@@ -10,7 +10,7 @@ export type StageReceipt = { already:boolean; orderId:string; gameDollars:number
 export type StageStore = {
   create(order:PurchaseOrder):Promise<void>;
   get(id:string,userId:string):Promise<PurchaseOrder|null>;
-  settle(orderId:string,userId:string,hash:string):Promise<StageReceipt>;
+  settle(proof:ReturnType<typeof verifyGameCreditPayment>):Promise<StageReceipt>;
   balance(userId:string):Promise<number>;
   buy(userId:string,sku:string):Promise<TestPurchase>;
   inventory(userId:string):Promise<string[]>;
@@ -48,7 +48,7 @@ export function makeStageCheckout(deps:StageDeps,testPayee:Address){
       const receipt=await deps.readReceipt(hash)
       if(receipt.hash.toLowerCase()!==hash.toLowerCase())throw new Error('Wrong transaction receipt')
       const verified=verifyGameCreditPayment(order,i.userId,receipt)
-      return deps.store.settle(verified.orderId,verified.userId,verified.txHash)
+      return deps.store.settle(verified)
     },
     async balance(token:string){return deps.store.balance((await identify(token)).userId)},
     async buy(token:string,sku:string){const i=await identify(token);return deps.store.buy(i.userId,testCatalogItem(sku).sku)},

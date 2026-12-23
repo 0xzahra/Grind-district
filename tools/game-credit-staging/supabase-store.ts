@@ -16,8 +16,8 @@ export function stagedPackStore(db:SupabaseClient):StageStore{
       if(!data)return null
       return {id:data.id,userId:data.user_id,payer:data.payer,totalCents:data.total_cents,chainId:data.chain_id,token:data.token,payee:data.payee,openedAfterBlock:BigInt(data.opened_after_block),expiresAt:new Date(data.expires_at).getTime()} as PurchaseOrder
     },
-    async settle(orderId,userId,hash){
-      const {data,error}=await db.rpc('studio_pack_settle',{p_order:orderId,p_user:userId,p_hash:hash})
+    async settle(proof){
+      const {data,error}=await db.rpc('studio_pack_settle_v2',{p_order:proof.orderId,p_user:proof.userId,p_hash:proof.txHash,p_block:proof.block.toString(),p_block_hash:proof.blockHash,p_finalized:proof.finalizedBlock.toString(),p_paid_at:new Date(proof.blockTimestamp).toISOString(),p_cents:proof.totalCents})
       if(error)throw new Error('Test payment not credited; check order or retry')
       return data as StageReceipt
     },

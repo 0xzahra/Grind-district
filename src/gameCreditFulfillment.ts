@@ -13,7 +13,7 @@ export type PurchaseOrder = Readonly<{
 export type Transfer = Readonly<{token: Address; from: Address; to: Address; amount: bigint}>
 export type VerifiedReceipt = Readonly<{
   hash: string; chainId: number; block: bigint; blockTimestamp: number;
-  confirmations: number; success: boolean; transfers: readonly Transfer[];
+  confirmations: number; finalized: boolean; blockHash: string; finalizedBlock: bigint; success: boolean; transfers: readonly Transfer[];
 }>
 const validAddress = (value: string) => /^0x[0-9a-f]{40}$/i.test(value) && !/^0x0{40}$/i.test(value)
 const same = (a: string,b: string) => a.toLowerCase() === b.toLowerCase()
@@ -37,10 +37,11 @@ export function verifyGameCreditPayment(order:PurchaseOrder,callerId:string,rece
   if(order.chainId!==GAME_CREDIT_TEST_CHAIN||receipt.chainId!==order.chainId)throw new Error('Wrong test network')
   if(!validHash(receipt.hash)||!receipt.success||receipt.block<=order.openedAfterBlock||!Number.isSafeInteger(receipt.blockTimestamp)||receipt.blockTimestamp>order.expiresAt)throw new Error('Payment missing, reverted, too old or expired')
   if(!Number.isSafeInteger(receipt.confirmations)||receipt.confirmations<GAME_CREDIT_CONFIRMATIONS)throw new Error('Waiting for confirmations')
+  if(receipt.finalized!==true||!validHash(receipt.blockHash)||typeof receipt.finalizedBlock!=='bigint'||receipt.finalizedBlock<receipt.block)throw new Error('Waiting for Base L1 finality')
   const q=gameCreditPackQuote(order.totalCents)
   // A single exact transfer to this order's destination from its verified payer.
   // Reject extra or partial transfers rather than guessing how to split them.
   const hits=receipt.transfers.filter(t=>same(t.token,order.token)&&same(t.to,order.payee))
   if(hits.length!==1||!same(hits[0].from,order.payer)||hits[0].amount!==BigInt(q.totalCents)*10000n)throw new Error('USDC transfer does not match this order')
-  return {orderId:order.id,userId:order.userId,chainId:order.chainId,txHash:receipt.hash.toLowerCase(),totalCents:q.totalCents,feeCents:q.feeCents,gameDollars:q.gameDollars}
+  return {orderId:order.id,userId:order.userId,chainId:order.chainId,txHash:receipt.hash.toLowerCase(),block:receipt.block,blockHash:receipt.blockHash.toLowerCase(),finalizedBlock:receipt.finalizedBlock,blockTimestamp:receipt.blockTimestamp,totalCents:q.totalCents,feeCents:q.feeCents,gameDollars:q.gameDollars}
 }

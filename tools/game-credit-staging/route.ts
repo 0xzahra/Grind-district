@@ -14,8 +14,10 @@ export async function studioPackTestRoute(req:Req,res:Res){
  const env=process.env
  // Explicit preview branch AND isolated known database AND test-only credentials, no fallback.
  if(env.VERCEL_ENV!=='preview'||env.VERCEL_GIT_COMMIT_REF!=='studio-redesign'||env.STUDIO_PACK_TESTNET_ENABLED!=='1')return res.status(503).json({error:'Testnet checkout is not enabled'})
- const url=env.STUDIO_PACK_TEST_DB_URL, key=env.STUDIO_PACK_TEST_DB_SERVICE_KEY, app=env.STUDIO_PACK_TEST_PRIVY_APP_ID, secret=env.STUDIO_PACK_TEST_PRIVY_SECRET, payee=env.STUDIO_PACK_TEST_PAYEE, rpc=env.STUDIO_PACK_TEST_RPC_URL
- if(url!=='https://novzyykmegckramhxrgt.supabase.co'||!key||!app||!secret||!/^0x[0-9a-f]{40}$/i.test(payee??'')||!rpc||payee?.toLowerCase()===GRIND_TREASURY_VAULT||payee?.toLowerCase()===GRIND_LEDGER||payee?.toLowerCase()===TREASURY_SAFE.toLowerCase())return res.status(503).json({error:'Isolated checkout configuration required'})
+ // Reuse only the existing isolated preview identity/database, with explicit matching allowlists.
+ const url=env.STUDIO_PACK_TEST_DB_URL, key=env.SUPABASE_SERVICE_ROLE_KEY, app=env.STUDIO_PACK_TEST_PRIVY_APP_ID, secret=env.PRIVY_APP_SECRET, payee=env.STUDIO_PACK_TEST_PAYEE, rpc=env.STUDIO_PACK_TEST_RPC_URL
+ const isolated=env.SUPABASE_URL===url&&env.PRIVY_APP_ID===app&&env.VITE_PRIVY_APP_ID===app&&env.VITE_STUDIO_PACK_TEST_PRIVY_APP_ID===app
+ if(!isolated||url!=='https://novzyykmegckramhxrgt.supabase.co'||!key||!app||!secret||!/^0x[0-9a-f]{40}$/i.test(payee??'')||!rpc||payee?.toLowerCase()===GRIND_TREASURY_VAULT||payee?.toLowerCase()===GRIND_LEDGER||payee?.toLowerCase()===TREASURY_SAFE.toLowerCase())return res.status(503).json({error:'Isolated checkout configuration required'})
  if(req.method!=='POST')return res.status(405).json({error:'POST only'})
  const bearer=(req.headers.authorization??'').replace(/^Bearer\s+/i,'');if(!bearer)return res.status(401).json({error:'Sign in to your test account'})
  const auth=new PrivyClient(app,secret),client=testnetClient(rpc),db=createClient(url,key,{auth:{persistSession:false}})
@@ -32,5 +34,5 @@ export async function studioPackTestRoute(req:Req,res:Res){
   if(b.op==='studio-pack-inventory')return res.status(200).json({testOnly:true,owned:await stage.inventory(bearer)})
   if(b.op==='studio-pack-balance')return res.status(200).json({testOnly:true,gameDollars:await stage.balance(bearer)})
   return res.status(400).json({error:'Unknown test checkout operation'})
- }catch(e){const msg=(e as Error).message;const known=['Sign in to the test account','Order not found','Waiting for confirmations','USDC transfer does not match this order','Choose a listed game credit pack','Authenticated payer wallet required','Wrong test network','Wrong RPC network','Payment missing, reverted, too old or expired','Wrong transaction receipt','Test payment not credited; check order or retry','Unknown test catalog item','Insufficient isolated test credits','Test catalog purchase unavailable','Test inventory unavailable'];return res.status(msg==='Sign in to the test account'?401:msg==='Order not found'?404:409).json({error:known.includes(msg)?msg:'Test checkout unavailable; try again later'})}
+ }catch(e){const msg=(e as Error).message;const known=['Sign in to the test account','Order not found','Waiting for confirmations','Waiting for Base L1 finality','USDC transfer does not match this order','Choose a listed game credit pack','Authenticated payer wallet required','Wrong test network','Wrong RPC network','Payment missing, reverted, too old or expired','Wrong transaction receipt','Test payment not credited; check order or retry','Unknown test catalog item','Insufficient isolated test credits','Test catalog purchase unavailable','Test inventory unavailable'];return res.status(msg==='Sign in to the test account'?401:msg==='Order not found'?404:409).json({error:known.includes(msg)?msg:'Test checkout unavailable; try again later'})}
 }

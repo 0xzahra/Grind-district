@@ -10,12 +10,12 @@ const scope={chainId:GAME_CREDIT_TEST_CHAIN,usdc,payee}
 const own={id:'11111111-1111-1111-1111-111111111111',userId:'test-player',payer,linkedWallets:[payer],totalCents:500,head:99n,now:1000000}
 const a=prepareGameCreditOrder(own,scope)
 const b=prepareGameCreditOrder({...own,id:'22222222-2222-2222-2222-222222222222'},scope)
-const receipt:VerifiedReceipt={hash,chainId:GAME_CREDIT_TEST_CHAIN,block:100n,blockTimestamp:1001000,confirmations:12,success:true,transfers:[{token:usdc,from:payer,to:payee,amount:5000000n}]}
+const receipt:VerifiedReceipt={hash,chainId:GAME_CREDIT_TEST_CHAIN,block:100n,blockTimestamp:1001000,confirmations:12,finalized:true,blockHash:"0x"+"bc".repeat(32),finalizedBlock:110n,success:true,transfers:[{token:usdc,from:payer,to:payee,amount:5000000n}]}
 assert.throws(()=>prepareGameCreditOrder(own,{...scope,chainId:8453}),/Sepolia/)
 assert.throws(()=>prepareGameCreditOrder({...own,linkedWallets:[wrong]},scope),/payer/)
 assert.throws(()=>prepareGameCreditOrder({...own,totalCents:499},scope),/listed/)
 assert.throws(()=>verifyGameCreditPayment(a,'other',receipt),/not found/)
-for(const r of [{...receipt,chainId:8453},{...receipt,confirmations:11},{...receipt,block:99n},{...receipt,blockTimestamp:a.expiresAt+1},{...receipt,success:false},{...receipt,hash:'not-a-hash'},{...receipt,transfers:[]},{...receipt,transfers:[{...receipt.transfers[0],from:wrong}]},{...receipt,transfers:[{...receipt.transfers[0],to:wrong}]},{...receipt,transfers:[{...receipt.transfers[0],token:wrong}]},{...receipt,transfers:[{...receipt.transfers[0],amount:4999999n}]},{...receipt,transfers:[{...receipt.transfers[0],amount:5000001n}]},{...receipt,transfers:[...receipt.transfers,...receipt.transfers]}])assert.throws(()=>verifyGameCreditPayment(a,own.userId,r))
+for(const r of [{...receipt,chainId:8453},{...receipt,confirmations:11},{...receipt,finalized:false},{...receipt,finalizedBlock:99n},{...receipt,blockHash:"invalid"},{...receipt,block:99n},{...receipt,blockTimestamp:a.expiresAt+1},{...receipt,success:false},{...receipt,hash:'not-a-hash'},{...receipt,transfers:[]},{...receipt,transfers:[{...receipt.transfers[0],from:wrong}]},{...receipt,transfers:[{...receipt.transfers[0],to:wrong}]},{...receipt,transfers:[{...receipt.transfers[0],token:wrong}]},{...receipt,transfers:[{...receipt.transfers[0],amount:4999999n}]},{...receipt,transfers:[{...receipt.transfers[0],amount:5000001n}]},{...receipt,transfers:[...receipt.transfers,...receipt.transfers]}])assert.throws(()=>verifyGameCreditPayment(a,own.userId,r))
 const credit=verifyGameCreditPayment(a,own.userId,receipt)
 assert.deepEqual([credit.totalCents,credit.feeCents,credit.gameDollars],[500,10,10000])
 // Test the atomic, unique-receipt contract against a real isolated local SQL database.
