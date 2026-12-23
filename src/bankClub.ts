@@ -5,6 +5,7 @@
 // Barakah Club: a place for friends to gather and eat together: dining tables of four with shared dishes, a serving
 // counter with a host.
 import * as THREE from 'three'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { boxes, sign, type Floor, type HallCtx } from './halls.ts'
 import { hallCrowd, standing, ATTENDEES, STUDENTS, type CrowdSpot } from './hallCrowd.ts'
 import { sayLine, selfTalker } from './gestures.ts'
@@ -30,6 +31,16 @@ export function buildBank(c: HallCtx, h: { open: (tab: BankTab) => void }): Floo
   const cx = 7.6
   boxes(c, wood, [[cx, 0, 0, 0.8, 1.1, 10.4]]); boxes(c, brass, [[cx - 0.42, 1.1, 0, 0.06, 0.06, 10.4]])
   boxes(c, glass, [-3.4, -1.1, 1.1, 3.4].map((z): B6 => [cx, 1.1, z, 0.04, 1.1, 2.1]))
+  if(__STUDIO_TITLE__){
+    // Brass ribs and a continuous pale stone top, within the original teller footprint.
+    const trimRibs:B6[]=[],glassFrames:B6[]=[]
+    for(let z=-4.92;z<=4.92;z+=.30)trimRibs.push([cx-.408,.10,z,.028,.87,.025])
+    for(const z of [-4.48,-2.22,0,2.22,4.48])glassFrames.push([cx,1.10,z,.082,1.12,.035])
+    boxes(c,brass,[...trimRibs,...glassFrames,[cx,2.20,0,.08,.035,9.0]])
+    boxes(c,marble,[[cx,1.092,0,.88,.085,10.44]])
+    // Teller displays and document trays sit on the counter, not walking paths.
+    boxes(c,navy,[-2.25,0,2.25].flatMap((z):B6[]=>[[cx+.30,1.18,z,.055,.30,.43],[cx+.30,1.16,z,.22,.035,.32]]))
+  }
   c.obstacles.push({ kind: 'box', x: c.ox + cx, z: c.oz, hx: 0.5, hz: 5.3 })
   const tellerLook = { top: 0x1b2a3a, bottom: 0x23262a, shoes: 0x16181b }
   const tellers = [
@@ -98,7 +109,18 @@ export function buildBank(c: HallCtx, h: { open: (tab: BankTab) => void }): Floo
   sign(c, 'Halal savings · profit-sharing', 'x', c.d / 2 - 0.05, -5.2, -1)
   c.use({ id: 'halal-desk', x: -5.2, z: 4.4, r: 1.4, title: 'Halal savings desk', body: 'No interest. Your savings join a screened pool; profits are shared 60:40.', enter: 'Open halal savings', run: () => { const l = 'Welcome. Here your savings share real profit, never interest.'; speakNpc(l, { npc: 'bank-advisor', gender: 'f', seed: 24 }); sayLine('bank-advisor', l); advTalk.play('nod'); h.open('halal') } })
   // Waiting benches in the middle of the hall.
-  boxes(c, navy, [[-3.2, 0, -1.2, 2.6, 0.45, 0.6], [-3.2, 0, 1.2, 2.6, 0.45, 0.6]])
+  boxes(c, navy, [[-3.2, __STUDIO_TITLE__?.10:0, -1.2, 2.6, __STUDIO_TITLE__?.22:.45, 0.6], [-3.2, __STUDIO_TITLE__?.10:0, 1.2, 2.6, __STUDIO_TITLE__?.22:.45, 0.6]])
+  if(__STUDIO_TITLE__){
+    const leather=c.std(0x356051,.74)
+    const cushion=new RoundedBoxGeometry(2.50,.13,.55,2,.05),backrest=new RoundedBoxGeometry(2.50,.39,.11,2,.04)
+    for(const z of [-1.2,1.2]){
+      c.add(cushion,leather,-3.2,.385,z,false)
+      c.add(backrest,leather,-3.2,.64,z+(z<0?-.24:.24),false)
+    }
+    boxes(c,brass,[-1.2,1.2].flatMap((z):B6[]=>[[-4.31,0,z,.12,.15,.50],[-2.09,0,z,.12,.15,.50]]))
+    boxes(c,marble,[[-5.2,.76,5.9,2.44,.07,1.04]])
+    boxes(c,leather,[-5.8,-4.6].map((x):B6=>[x,.46,4.79,.46,.43,.08]))
+  }
   for (const [z, yaw] of [[-1.2, 0], [1.2, Math.PI]] as const) for (const x of [-4.0, -2.4]) c.seat(`bank-${x}-${z}`, 'Bench', x, z, yaw, 0.45)
   c.obstacles.push({ kind: 'box', x: c.ox - 3.2, z: c.oz - 1.2, hx: 1.35, hz: 0.35 }, { kind: 'box', x: c.ox - 3.2, z: c.oz + 1.2, hx: 1.35, hz: 0.35 })
   sign(c, 'Grind Bank', 'z', -c.w / 2 + 0.05, 0, 1)

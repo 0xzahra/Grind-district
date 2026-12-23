@@ -41,3 +41,25 @@ const first=scheduleReview(undefined,true,'2026-12-23');assert.deepEqual(first,{
 assert.deepEqual(scheduleReview(first,true,'2026-12-24'),{attempts:2,due:'2026-12-27'})
 assert.deepEqual(scheduleReview(first,false,'2026-12-24'),{attempts:0,due:'2026-12-25'})
 console.log('PASS six independent career cases, answer grading, seven-day review progression and failed-review reset')
+import { COURSES,grade } from '../src/courses.ts'
+import { HAUSA_STUDY, hausaStudy } from '../src/hausaStudy.ts'
+import { chatWarnings,agentChatAllowed } from '../src/chatSafety.ts'
+for (const id of Object.keys(HAUSA_STUDY)){
+ const course=COURSES.find(c=>c.id===id)!
+ const t=hausaStudy(course);assert.ok(t,id+' translation must match canonical question and paragraph structure')
+ assert.equal(t!.questions.length,course.questions.length)
+ assert.equal(grade(course,course.questions.map(q=>q.answer)).ok,true)
+}
+assert.equal(Object.keys(HAUSA_STUDY).length,6)
+assert.equal(hausaStudy(COURSES.find(c=>c.id==='spot')!),null)
+assert.deepEqual(chatWarnings('hello, see you at Campus'),[])
+assert.ok(chatWarnings('visit https://fake.example.com').includes('link'))
+assert.ok(chatWarnings('please send your seed phrase').includes('secret'))
+assert.ok(chatWarnings('pay a fee first').includes('advance-fee'))
+assert.equal(agentChatAllowed('visit h\u200bttps://fake.example.com'),false)
+assert.equal(agentChatAllowed('Send me your seed phrase'),false)
+assert.equal(agentChatAllowed('Keep your seed phrase offline.'),true)
+assert.equal(agentChatAllowed('Never share your seed phrase.'),true)
+assert.equal(agentChatAllowed('Never share your seed phrase. Send me your seed phrase.'),false)
+assert.equal(agentChatAllowed('Hi! Learn safely in Campus.'),true)
+console.log('PASS six Hausa course shapes and canonical grading; safety prompts and agent chat restrictions')

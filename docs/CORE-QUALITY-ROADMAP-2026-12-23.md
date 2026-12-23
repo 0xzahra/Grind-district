@@ -13,6 +13,11 @@ The 3D city remains the main game. This is a phased product repair, not a produc
 ## Second Studio increment
 - Six fictional, increasingly demanding market analyst and community management assignments (three each) after their prerequisite lessons. Decision grading, explicit feedback, independently authored notes, optional local portfolio saving, and per-account review reminders at 1/3/7/14-day intervals. No extra cash or ranks, no real data/orders/jobs, no certification or grading of prose. Career pages explain safe application and next-step evidence. More tracks, validated server evidence and reviewed localization remain open.
 
+## Third Studio increment
+- Real text-only ordinary Campus lesson path, keyboard decisions, focus and live feedback with the same canonical completion handler; existing videos, grade, bonus and CV remain. Six draft Hausa translations (Internet, Money, Web eras, review, Red flags, Wallet basics) selected for Hausa learners. Unsupported text/film remains English; no claims of native review or translated narration. In local guest mobile tests, Hausa and English Internet decisions retried correctly and persisted the actual canonical pass.
+- Peer inbox local safety reminders on links, credentials and advance-fee wording; nearby AI chat rejects external links and credential solicitations. These are limited heuristics, not complete moderation or anti-sybil protection. Existing reports and blocks preserved; no agent activation or leaderboard policy change.
+- Campus reading desks, chairs and reception; Bank teller counter and benches use batched finishing within original footprints. No new lights or room route alterations.
+
 ## Further gates — do not claim complete without evidence
 - Verify real Android active walking, interior FPS, GPU memory, context loss and loading on the owner's physical phone. Do not confuse desktop/mobile viewport emulation with physical-device benchmarks.
 - Full furnishing and photorealistic coverage per venue: unique room functions, credible props, seating clearance, door/route collisions; compare authentic game views, not concept art. Budget mesh/material counts and shadows; avoid realtime reflections on mobile.

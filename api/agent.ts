@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { createHash, randomBytes } from 'node:crypto'
 import { mcpCatalogHandler, mcpHandler } from './_mcp.js'
+import { agentChatAllowed } from '../src/chatSafety.js'
 
 // AI agent API (one function, routed by ?op= via vercel.json rewrites). Service role stays server-side.
 // Auth: `Authorization: Bearer <token>` returned once by register. Only a SHA-256 of the token is stored.
@@ -171,6 +172,7 @@ export default async function handler(req: Req, res: Res) {
   } else if (op === 'chat') {
     const text = clean(body.text, 140)
     if (!text) return res.status(400).json({ error: 'text 1-140 chars' })
+    if (!agentChatAllowed(text)) return res.status(422).json({ error: 'Nearby AI messages cannot include external links, credential requests, advance-fee or guaranteed-return solicitations.' })
     patch.last_chat = text; patch.last_chat_at = now.toISOString()
     out = { said: text }
   } else if (op === 'earn') {
