@@ -676,7 +676,17 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
       body.append(bal, row)
       const desk = button('Open Spot desk', 'gd-pg-action gd-pg-primary')
       desk.onclick = () => openDesk('spot', desk)
-      body.append(desk, out)
+      const venues = button('Order book vs liquidity pool', 'gd-pg-action')
+      venues.onclick = async () => {
+        armIdle()
+        venues.disabled = true
+        try {
+          const { openMarketVenuesPractice } = await import('./marketVenuesPractice.ts')
+          if (dlg.open) openMarketVenuesPractice(() => venues.focus({preventScroll:true}))
+        } catch { mentorSay('Market venue practice could not open. Try again.') }
+        finally { venues.disabled = false }
+      }
+      body.append(desk, venues, out)
     } else if (k === 'perps') {
       body.append(node('p', 'Perps follow the price without owning the coin.', 'gd-pg-lead'))
       const row = node('div', '', 'gd-pg-actions')
