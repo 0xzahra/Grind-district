@@ -44,6 +44,9 @@ function startReplay(root) {
     ['practice', null, '', 'Try it in the Playground',
       'Spot the hammer and bullish engulfing, then start Bar Replay to reveal the same candles one at a time. This short preview uses simulated prices.',
       'Chart Lab shows a simulated price chart as a candlestick forms.'],
+    ['market', null, '', 'Compare an order book and liquidity pool',
+      'Open Playground → Trading → Spot → Order book vs liquidity pool. Preview market and limit fills, compare the spread and depth, and experiment with a market-maker replay or simulated pool. No real orders or funds.',
+      'Actual WebGL browser capture of the order book practice ticket and simulated fill receipt.'],
     ['creator', null, '', 'Try making something',
       'In the NFT Marketplace, browse sample collections, try a mock buy, list or offer, or make a practice collection in Studio / Create. Everything uses play money, not a real wallet.',
       'The OpenSea-style NFT Marketplace shows the District print market collection and sample items.'],
@@ -51,7 +54,7 @@ function startReplay(root) {
       'Switch across Base, Ethereum, Solana, Arbitrum, Polygon and BNB Chain. The balances are simulated ETH, SOL, POL, BNB and USDC; reference prices and 24-hour changes come from CoinGecko. Nothing is sent or purchased in this replay.',
       'Actual practice wallet interface showing chain-native simulated assets and CoinGecko reference valuations.'],
     ['arcade', null, '', 'Explore Grind Immersion',
-      'Choose Orbit Run or Reef Drift in the free park arcade. District Explorer is a third first-person city experience in the current Studio build: choose a landmark, walk and turn, then return to your original player position.',
+      'Choose Orbit Run or Reef Drift in the free park arcade. District Explorer is a third first-person city experience: choose a landmark, walk and turn, then return to your original player position.',
       'Actual District Explorer first-person city capture of the Campus neighborhood.'],
     ['proof', null, '', 'See how certificates work',
       'Each passed lesson adds to your in-game CV. Earn a certificate by finishing the required lessons in a section and its final check if there is one. Optional Playground drills do not award certificates on their own.',
@@ -63,7 +66,7 @@ function startReplay(root) {
   // Preserve links people shared from the old navigation-first replay.
   const legacy = ['enter','path','walk','walk','walk','walk','lesson','proof','cv','cv','practice','walk','practice']
   const chapterAt = {enter:'enter',path:'enter',walk:'enter',lesson:'lesson',mentor:'lesson',
-    practice:'practice',creator:'practice',wallet:'wallet',arcade:'arcade',proof:'proof',cv:'proof'}
+    practice:'practice',market:'market',creator:'practice',wallet:'wallet',arcade:'arcade',proof:'proof',cv:'proof'}
 
   const find = id => root.querySelector('#' + id)
   const phone = find('phone'), screen = find('screen'), spot = find('spot'), firstLesson = find('spot-lesson')
@@ -88,10 +91,11 @@ function startReplay(root) {
   const currentOpening = n => studio && steps[n][0] === 'enter'
   // These screens were captured at the same sizes as the Studio opening. Keep the
   // original replay intact on production; only Studio builds choose this set.
-  const studioScene = n => ['wallet','arcade'].includes(steps[n][0]) || (studio && ['path','walk','lesson','creator','proof','cv'].includes(steps[n][0]))
+  const studioScene = n => ['wallet','arcade','market'].includes(steps[n][0]) || (studio && ['path','walk','lesson','creator','proof','cv'].includes(steps[n][0]))
   const source = n => {
     if (currentOpening(n)) return studioOpen().image
     if (studio && steps[n][0] === 'walk') return '/screens/studio/clear-walk-' + (wide.matches ? 'desktop' : 'phone') + '.webp'
+    if (steps[n][0] === 'market') return '/screens/studio/market-venues-' + (wide.matches ? 'desktop' : 'phone') + '.webp'
     if (steps[n][0] === 'arcade') return '/screens/studio/explorer-' + (wide.matches ? 'plaza-desktop' : 'campus-phone') + '.webp'
     if (studioScene(n)) return '/screens/studio/replay-' + steps[n][0] + '-' + (wide.matches ? 'desktop' : 'phone') + '.webp'
     return '/demo/replay-' + (wide.matches ? 'wide-' : '') + steps[n][0] + '.webp'
@@ -165,8 +169,8 @@ function startReplay(root) {
       : 'Drag the joystick to walk or drag its handle to move it. Follow the gold beam or tap Campus in the bottom dock.'
     find('body').textContent = studio && file === 'walk' ? studioWalk : studioTitle ? 'Enter the City to explore, or Try First Lesson to jump to Campus as a guest.' : studio && mentor ? 'Watch Zahra’s 10-second Studio lesson, in 1080p HD on a fast connection. Data Saver uses the standard video.' : wide.matches && file === 'walk'
       ? 'Follow the gold beam to Campus or select the lesson button. Use WASD or the arrow keys to walk and drag to look around.' : body
-    find('stamp').hidden = !studioSample && !['proof','cv','wallet','arcade'].includes(file)
-    find('stamp').textContent = file === 'wallet' ? 'Practice only · captured prices' : file === 'arcade' ? 'Actual engine capture' : studioSample ? 'Game UI · sample progress' : 'Example only'
+    find('stamp').hidden = !studioSample && !['proof','cv','wallet','arcade','market'].includes(file)
+    find('stamp').textContent = file === 'market' ? 'Practice only · simulated fill' : file === 'wallet' ? 'Practice only · captured prices' : file === 'arcade' ? 'Actual engine capture' : studioSample ? 'Game UI · sample progress' : 'Example only'
     for (const chapter of chapters) {
       if (chapter.dataset.demoStep === chapterAt[file]) chapter.setAttribute('aria-current','step')
       else chapter.removeAttribute('aria-current')
