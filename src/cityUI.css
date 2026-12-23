@@ -364,3 +364,21 @@ html body.studio-hud-mounted.on-metro #ride-hud .rh-exit:disabled {opacity:.85;c
 /* The dedicated Metro exit key stays reachable while moving; suppress only the duplicate generic hotspot. */
 html body.studio-hud-mounted.on-metro :is(#caption,#act) {display:none!important}
 html body.studio-hud-mounted.on-metro #ride-hud.metro-hud[hidden] {display:none!important}
+
+/* Desktop steering uses the lower-right stick; pedals belong on the left,
+   clear of the centred vehicle caption and Get out button. */
+@media (min-width: 821px) {
+  html body.car-drive #drive-pedals {
+    left: max(20px, env(safe-area-inset-left)); transform: none;
+  }
+}
+@media (min-width: 501px) and (max-width: 820px) {
+  html body.car-drive:not(.touch) #drive-pedals {
+    left: max(20px, env(safe-area-inset-left)); transform: none;
+    bottom: calc(max(18px, env(safe-area-inset-bottom)) + 114px);
+  }
+  html body.car-drive.touch #drive-pedals {
+    left: max(16px, env(safe-area-inset-left)); transform: none;
+    grid-template-columns: repeat(2,64px); grid-template-rows: auto 58px;
+  }
+}
