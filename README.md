@@ -82,6 +82,10 @@ The current production gameplay release is [256c82e](https://github.com/0xzahra/
 
 Studio screenshots show the test build; replay examples use sample guest progress. A lesson pass goes on your CV; a certificate requires a completed section. The earlier captures below are retained as a historical record; the production links are unchanged.
 
+## Free field guide collection
+
+[Three original free field guides](https://www.grinddistrict.app/resources) cover Web3 and trading foundations, AI evaluation practice, and wallet safety. Each is a seven-page downloadable PDF with illustrated learning and exercises; no login, wallet, email, follow or repost required. The collection is educational, not financial advice or guaranteed employment. The existing 3D game and practice systems are unaffected.
+
 ## What you can try
 
 | Start here | What you do in the game |

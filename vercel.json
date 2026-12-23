@@ -26,6 +26,22 @@
   ],
   "rewrites": [
     {
+      "source": "/resources",
+      "destination": "/resources/index.html"
+    },
+    {
+      "source": "/resources/web3-trading-field-guide",
+      "destination": "/resources/web3-trading-field-guide.html"
+    },
+    {
+      "source": "/resources/ai-evaluator-starter-kit",
+      "destination": "/resources/ai-evaluator-starter-kit.html"
+    },
+    {
+      "source": "/resources/wallet-safety-toolkit",
+      "destination": "/resources/wallet-safety-toolkit.html"
+    },
+    {
       "source": "/assets/audio/theme.mp3",
       "destination": "/assets/audio/market-velocity.mp3"
     },
