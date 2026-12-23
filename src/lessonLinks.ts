@@ -61,6 +61,7 @@ export const practiceActionLabels: Readonly<Record<string,string>> = {
  tradeFoundations:'Try a practice order', tradeCandles:'Practise reading candles',
  tradeAdvancedPatterns:'Replay a chart pattern', tradeSmcStructure:'Practise market structure',
  tradeSmcZones:'Inspect a chart zone', tradeLabRisk:'Test a risk decision',
+ internet:'Investigate a network failure', money:'Try a practice budget', webEras:'Compare digital ownership', solCheck:'Inspect token evidence', moneyPaths:'Test a risk decision', risk:'Test a risk decision',
  wallets:'Practise with a training wallet', custody:'Compare wallet custody',
  scams:'Investigate a scam message', w2Boss:'Open Scam Inbox', redFlags:'Investigate a scam message',
  airdrops:'Inspect a practice airdrop', marketing:'Practise marketing and selling',

@@ -20,12 +20,12 @@ function starterGuest() {
       !['gd.privy.username', 'gd.privy.userId', 'gd.near.account'].some(key => localStorage.getItem(key))
   } catch { return false }
 }
-function leaveStarter(enter = false) {
+function leaveStarter(enter = false, firstCase = false) {
   try {
     sessionStorage.removeItem('gd.tryFirstLesson')
     if (enter) sessionStorage.setItem('gd.starterEnter', '1')
   } catch { /* lobby stays available */ }
-  location.assign('/')
+  location.assign(firstCase ? '/?first-case=1' : '/')
 }
 
 async function mountStarter() {
@@ -59,6 +59,11 @@ async function mountStarter() {
     const enter=node('button','st-go','Enter the City');enter.type='button'
     enter.onclick=()=>leaveStarter(true)
     receipt.append(msg,enter)
+    if (save.skills.internet?.passed && starterGuest() && slotKey() === guestSlot && getSave() === save) {
+      const mission=node('button','st-go','Enter city & investigate a case');mission.type='button'
+      mission.onclick=()=>leaveStarter(true,true)
+      receipt.append(mission)
+    }
     panel.prepend(receipt)
   }
   container.replaceChildren(studio(film,{

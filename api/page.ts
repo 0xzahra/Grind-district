@@ -49,6 +49,43 @@ async function certAsset(req: Req, res: Res, kind: 'certpng' | 'certmeta') {
   }
 }
 
+/** Share a serial explicitly. No username search, no private identifiers, no
+ * legacy adoption or write on a verifier request. A missing RPC result is unknown. */
+async function verifySerial(req: Req,res: Res) {
+  const respond=(status:number,value:object)=>{
+    res.setHeader('content-type','application/json; charset=utf-8')
+    res.setHeader('cache-control','no-store')
+    return res.status(status).send(JSON.stringify(value))
+  }
+  const serial=String(req.query.id??'').trim().toUpperCase()
+  if(!/^GD-[0-9A-Z]{4}-[0-9A-Z]{4}$/.test(serial))return respond(400,{status:'invalid_serial'})
+  const db=certDb()
+  if(!db)return respond(503,{status:'unavailable'})
+  try{
+    const result=await db.from('certificates').select('serial,course_id,course_title,issued_ms,issued_date,source,username').eq('serial',serial).limit(5)
+    if(result.error)return respond(503,{status:'unavailable'})
+    const rows=result.data??[]
+    // An ambiguous serial never yields a fabricated identity or credential.
+    if(rows.length!==1)return respond(rows.length?409:404,{status:rows.length?'ambiguous':'not_found'})
+    const row=rows[0]!
+    const section=sectionCredential(row.course_id)
+    let onchain:object={status:'not_confirmed'}
+    if(row.username&&row.course_id){
+      try{
+        const chain=await import('./_certChain.js')
+        const mint=await chain.mintedOnBase(row.username,row.course_id)
+        if(mint)onchain={status:'confirmed',chain:mint.chain,contract:mint.contract,tokenId:mint.tokenId,explorer:mint.explorer}
+      }catch{onchain={status:'unavailable'}}
+    }
+    return respond(200,{status:'record_found',issuer:'Grind District',serial,course:row.course_title,
+      issuedAt:row.issued_ms && Number.isFinite(Number(row.issued_ms)) ? new Date(Number(row.issued_ms)).toISOString() : null,issuedDate:row.issued_date??null,scope:section?'section':'legacy_course',
+      recordSource:row.source,requirements:section?.required.map(id=>({id}))??null,
+      assessmentVersion:null,assessmentVersionNote:'Historical records do not contain a version snapshot.',
+      publicCertificate:ORIGIN+'/cert/'+serial, onchain,
+      qualification:'Learning completion evidence; not an accredited qualification or proof of employment readiness.'})
+  }catch{return respond(503,{status:'unavailable'})}
+}
+
 /** /s/stats and /p/<flyer>: a page whose link preview is the shared picture (the live city stats card, or the
  *  poster itself), with a key into the game. Posts on X and Farcaster show the picture from these. */
 function sharePage(req: Req, res: Res) {
@@ -83,9 +120,11 @@ a.btn{display:inline-block;padding:14px 28px;border-radius:999px;background:line
 }
 
 export default async function handler(req: Req, res: Res) {
+  if(req.query.kind==='verify')return verifySerial(req,res)
   if (req.query.kind === 'stats' || req.query.kind === 'poster') return sharePage(req, res)
   if (req.query.kind === 'certpng' || req.query.kind === 'certmeta') return certAsset(req, res, req.query.kind)
   const kind = req.query.kind === 'cert' ? 'cert' : 'cv'
+  res.setHeader('X-Robots-Tag','noindex, nofollow')
   const origin = ORIGIN
   let title = 'Grind District'
   let desc = 'Live a Web3 life. Build proof that travels with you. City · Career · Skills · CV.'
@@ -114,7 +153,7 @@ export default async function handler(req: Req, res: Res) {
 <h1>${esc(c.n || `@${c.u}`)}</h1>
 <p class="sub">@${esc(c.u)} · ${esc(c.t)} · ${esc(issuedWat(c))}</p>
 <table>${row(section ? 'Campus section' : 'Course', c.t)}${row('Player', c.n || '-')}${row('Username', `@${c.u}`)}${row('Issued (WAT)', issuedWat(c))}${row('Issued (ISO-8601)', issuedIso(c) || '-')}${row('Serial', rec.row.serial)}${row('Issuer', 'Grind District')}${chainRows || (section ? row('Verification','Verified by Grind District Campus. Not minted on Base yet; the player can mint it as a soulbound NFT on Base from the game.') : row('On-chain', 'Not minted yet. The player can mint it as a soulbound NFT on Base from the game.'))}</table>
-<p class="small">Certificate ID: <code>${esc(id)}</code> · <a href="/cert/${esc(id)}/meta.json">Metadata JSON</a> · <a href="/cert/${esc(id)}/image.png" download>Download PNG</a></p>
+<p class="small">Certificate ID: <code>${esc(id)}</code> · <a href="/cert/${esc(id)}/meta.json">Metadata JSON</a> · <a href="/verify/${esc(rec.row.serial)}.json">Check certificate record</a> · <a href="/cert/${esc(id)}/image.png" download>Download PNG</a></p>
 <p class="foot">${esc(CERT_WORDING)}</p>`
     } else {
       heading = 'Invalid certificate'

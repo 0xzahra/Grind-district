@@ -8,7 +8,7 @@
 
 ![Studio release: clear-glass Campus in the 3D city](public/og-studio-furnished-city.jpg)
 
-The current production gameplay release is [256c82e](https://github.com/0xzahra/Grind-district/commit/256c82ed88e2d9efe072a25ca606f4d0f07abc18); the prior visual release was verified on mobile and desktop. [Mobile title](public/screens/studio/furnished-opening-phone.webp) and [mobile gameplay](public/screens/studio/clear-walk-phone.webp) are real game-engine captures. The Studio test site is separate for future changes.
+The preceding market and city-practice release was [256c82e](https://github.com/0xzahra/Grind-district/commit/256c82ed88e2d9efe072a25ca606f4d0f07abc18); the prior visual release was verified on mobile and desktop. [Mobile title](public/screens/studio/furnished-opening-phone.webp) and [mobile gameplay](public/screens/studio/clear-walk-phone.webp) are real game-engine captures. The Studio test site is separate for future changes.
 
 **23 December market and city-practice release.** The approved gameplay commit [256c82e](https://github.com/0xzahra/Grind-district/commit/256c82ed88e2d9efe072a25ca606f4d0f07abc18) is in production. The CoinGecko catalog is searchable in the relevant Playground activities and Chart Lab; USD quotes and supported candles load on demand. Exchange charts identify the actual venue, pair and UTC candle time. Missing volume stays unavailable; independent Market Evidence and Token Research exercises are fictional classroom examples. Manual driving has grip and deliberate brake-to-reverse controls; Conference Space is scripted practice, not a live event. Profile → Persona & birthday offers private, opt-in 1080×1350 Bitcoin, Ethereum and birthday keepsakes at their applicable dates. No real orders, payment or summit registration are enabled.
 
@@ -82,9 +82,15 @@ The current production gameplay release is [256c82e](https://github.com/0xzahra/
 
 Studio screenshots show the test build; replay examples use sample guest progress. A lesson pass goes on your CV; a certificate requires a completed section. The earlier captures below are retained as a historical record; the production links are unchanged.
 
-## Free field guide collection
+### Core-quality production release (23 December)
 
-[Three original free field guides](https://www.grinddistrict.app/resources) cover Web3 and trading foundations, AI evaluation practice, and wallet safety. Each is a seven-page downloadable PDF with illustrated learning and exercises; no login, wallet, email, follow or repost required. The collection is educational, not financial advice or guaranteed employment. The existing 3D game and practice systems are unaffected.
+Daily career re-checks, explained role suggestions, clearer section requirements and Wallet Basics section, focused foundational practice, optional low-graphics study access, local private AI evaluation samples, and further batched public-venue furnishings are now included in the founder-approved production release. See [quality roadmap and release gates](docs/CORE-QUALITY-ROADMAP-2026-12-23.md). Six fictional market-analysis and moderation assignments, decision feedback, private work samples and recommended review dates add a first practical progression for those two careers. Local written work is not independently graded or certified. The read-only serial-verification endpoint reports unavailable if its data source is not configured; it never invents records. The optional text-only reader uses the same canonical lesson and decisions; six Nigerian Hausa draft translations cover Internet, money, Web eras, their review, red flags and wallet basics. They are not native-language reviewed, and narration remains English. Peer messages show local safety reminders; agent nearby chat disallows external links and credential solicitations. No real-money or mainnet EAS activation.
+
+**First Day: A Familiar Name.** After the Internet lesson, investigate an existing fictional Scam Inbox case, write a private practice response and continue to the next canonical lesson. Profile and Campus provide access. Local practice evidence is exportable/deletable and not a credential. English first. The hosted 390px study-mode flow passed before promotion; physical-phone FPS remains unverified.
+
+## Free field guides
+
+The [resource collection](https://www.grinddistrict.app/resources) is a set of three original, free standalone PDFs (21 pages total): Web3 & Trading, AI Evaluation, and Wallet Safety. See the [resource guide source](scripts/build-resource-kits.py) and [landing pages](public/resources/index.html). No login, wallet, email, forced follow or repost required. The three guides are live on the production site; the 3D educational game stays free. Educational only; no guaranteed earnings, investment advice, or employer accreditation.
 
 ## What you can try
 

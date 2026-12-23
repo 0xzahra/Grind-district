@@ -252,7 +252,7 @@ export function buildCampus(c: HallCtx): Floor {
   const boardB = board(c, DECK_START.finance, 11.0, -2.3, 8, -1, 2.75)
   for (const lx of [-5.6, 14.4]) {
     c.box(0.8, 1.1, 0.6, wood, lx, -3.7)
-    c.use({ id: `lectern-${lx}`, x: lx, z: -4.7, r: 1.4, title: 'Lectern', body: 'Twenty short courses. Pass one and it writes your CV, resume, and portfolio.', enter: 'Open the hall', run: c.openLearn })
+    c.use({ id: `lectern-${lx}`, x: lx, z: -4.7, r: 1.4, title: 'Lectern', body: 'Short Campus lessons. Pass a lesson to update your CV.', enter: 'Open the hall', run: c.openLearn })
   }
   // Classrooms: desks for two in four rows, students facing the whiteboard on the south wall.
   const c1 = classroom(c, [-17.8, -15.0, -11.0, -8.2], [5.8, 7.6, 9.4, 11.2], { desk, chair }, 0)
@@ -281,6 +281,17 @@ export function buildCampus(c: HallCtx): Floor {
   c.use({ id: 'library', x: 16.6, z: 6.8, r: 1.6, title: 'Library', body: 'Every course has a source line. The shelf has the rest.', enter: 'Browse', run: () => c.toast('Read the source line under each course. Then do the four exercises.') })
   // Corridor: a courses desk by the entrance.
   c.box(2.6, 1.0, 0.7, wood, -14.2, 1.6)
+  if(__STUDIO_TITLE__){
+    // A reception desk with a travertine top and subtle brass inlay.
+    const stone=c.std(0xe4d0ad,.48),paper=c.std(0xf5efe2,.84)
+    boxes(c,stone,[[-14.2,.995,1.6,2.64,.075,.74]])
+    const ribs:Array<[number,number,number,number,number,number]>=[]
+    for(let x=-15.40;x<=-13.0;x+=.20)ribs.push([x,.10,1.247,.024,.78,.021])
+    boxes(c,c.trim,ribs)
+    // Reading tables gain notebook props and chair backs in the existing footprints.
+    boxes(c,paper,[5.0,8.6,12.2].flatMap(z=>[-.67,.67].map(x=>[13+x,.771,z,.32,.018,.24] as [number,number,number,number,number,number])))
+    boxes(c,chair,readers.map(r=>[r.x,.45,r.z+(r.yaw===0?-.20:.20),.42,.39,.07] as [number,number,number,number,number,number]))
+  }
   c.use({ id: 'courses-desk', x: -14.2, z: 0.6, r: 1.3, title: 'Courses desk', body: 'Every course on Campus. Pick one and start.', enter: 'See courses', run: c.openLearn })
   joinery?.finish()
   // Who is in today: students in both theatres, the classrooms and the library; a lecturer or teacher in each.

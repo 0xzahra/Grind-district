@@ -130,16 +130,16 @@ const KEY2 = 'gd.w3match.v2'
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = ''): HTMLElementTagNameMap[K] => { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n }
 
-export function matchRoles(answers: Array<Ans | string>): Array<{ role: Role; pct: number }> {
+export function matchRoles(answers: Array<Ans | string>): Array<{ role: Role; score: number; reasons: string[] }> {
   const score: Record<string, number> = {}
+  const reasons: Record<string,string[]> = {}
   // Several picks on one question share its weight, so ticking everything does not drown the other answers.
   QUIZ.forEach((q, i) => {
     const picked = ([] as string[]).concat(answers[i] ?? [])
     const share = picked.length > 1 ? 1 / Math.sqrt(picked.length) : 1
-    for (const p of picked) { const a = q.a.find(([label]) => label === p); if (a) for (const [k, v] of Object.entries(a[1])) score[k] = (score[k] ?? 0) + v * share }
+    for (const p of picked) { const a = q.a.find(([label]) => label === p); if (a) for (const [k, v] of Object.entries(a[1])) { score[k] = (score[k] ?? 0) + v * share; if (v > 0) (reasons[k] ??= []).push(p) } }
   })
-  const max = Math.max(1, ...Object.values(score))
-  return ROLES.filter((r) => score[r.id]).map((r) => ({ role: r, pct: Math.round(55 + 45 * (score[r.id]! / max)) })).sort((a, b) => b.pct - a.pct).slice(0, 3)
+  return ROLES.filter(r => score[r.id] > 0).map(r => ({ role: r, score: score[r.id]!, reasons: [...new Set(reasons[r.id])] })).sort((a,b)=>b.score-a.score).slice(0,3)
 }
 
 function shell(title: string, kick: string): { body: HTMLElement } {
@@ -249,11 +249,11 @@ function matchPane(): HTMLElement {
   }
   const paintResult = () => {
     const top = matchRoles(answers)
-    const nodes: HTMLElement[] = [el('h4', 'Your best-fit Web3 roles', 'od-title')]
+    const nodes: HTMLElement[] = [el('h4', 'Roles to explore', 'od-title'), el('p', 'Suggestions from your answers, not a test of ability or a hiring decision. Try the practical exercises to demonstrate skills.', 'an-says')]
     for (const [k, m] of top.entries()) {
       const c = el('div', '', `bh-fit${k === 0 ? ' best' : ''}`)
-      const h = el('div', '', 'bh-fit-h'); h.append(el('span', m.role.emoji, 'bh-emoji'), el('b', m.role.name), el('em', `${m.pct}% fit`, 'an-chip up'))
-      c.append(h, el('p', m.role.what, 'an-says'), el('p', `How it pays: ${m.role.earn}`, 'an-says'), el('p', `First step: ${m.role.start}`, 'an-says'), el('p', `Watch out: ${m.role.watch}`, 'an-says bh-watch'))
+      const h = el('div', '', 'bh-fit-h'); h.append(el('span', m.role.emoji, 'bh-emoji'), el('b', m.role.name), el('em', k === 0 ? 'Start exploring' : 'Also explore', 'an-chip up'))
+      c.append(h, el('p', 'Why: ' + m.reasons.slice(0,3).join(' · '), 'an-says'), el('p', m.role.what, 'an-says'), el('p', `How it pays: ${m.role.earn}`, 'an-says'), el('p', `First step: ${m.role.start}`, 'an-says'), el('p', `Watch out: ${m.role.watch}`, 'an-says bh-watch'))
       const keys = el('div', '', 'ch-keys'); for (const l of m.role.lessons.slice(0, 2)) keys.append(lessonKey(l)); c.append(keys)
       nodes.push(c)
     }
@@ -274,7 +274,7 @@ function matchPane(): HTMLElement {
     const atlas = el('button', 'Open the Chain Atlas', 'gm-key gm-ghost'); atlas.type = 'button'; atlas.onclick = () => void import('./chains.ts').then((m) => m.openChainAtlas())
     const again = el('button', 'Take the quiz again', 'gm-key gm-ghost'); again.type = 'button'; again.onclick = () => { answers = []; paintQ(0) }
     const share = el('button', 'Share my result', 'gm-key gm-go'); share.type = 'button'
-    share.onclick = () => void shareResult(top.map((t) => ({ name: t.role.name, emoji: t.role.emoji, pct: t.pct })), (m) => { share.textContent = m })
+    share.onclick = () => void shareResult(top.map((t) => ({ name: t.role.name, emoji: t.role.emoji })), (m) => { share.textContent = m })
     nodes.splice(1, 0, share)
     nodes.push(career, atlas, again)
     box.replaceChildren(...nodes)
@@ -338,7 +338,7 @@ function slangQuiz(box: HTMLElement, done: () => void): void {
 
 /** A light share card for the quiz result: the three best-fit roles with their fit, the city's name and link.
  *  Phones that can share files attach the picture; elsewhere it downloads and the post text opens on X. */
-async function shareResult(top: Array<{ name: string; emoji: string; pct: number }>, say: (m: string) => void): Promise<void> {
+async function shareResult(top: Array<{ name: string; emoji: string }>, say: (m: string) => void): Promise<void> {
   const W = 1080, H = 1350
   const c = document.createElement('canvas'); c.width = W; c.height = H
   const g = c.getContext('2d')!
@@ -356,14 +356,13 @@ async function shareResult(top: Array<{ name: string; emoji: string; pct: number
     g.lineWidth = i === 0 ? 5 : 2; g.strokeStyle = i === 0 ? '#1f8f4e' : 'rgba(31,143,78,0.35)'; g.stroke()
     g.font = `120px ${SANS}`; g.fillText(t.emoji, 120, y + 150)
     g.fillStyle = '#14201a'; g.font = `800 58px ${SANS}`; g.fillText(t.name, 290, y + 105, W - 420)
-    g.fillStyle = '#4a5a50'; g.font = `600 36px ${SANS}`; g.fillText(i === 0 ? `Best fit · ${t.pct}%` : `${t.pct}% fit`, 290, y + 160)
-    rr(290, y + 178, W - 450, 12, 6); g.fillStyle = 'rgba(31,143,78,0.15)'; g.fill()
-    rr(290, y + 178, (W - 450) * t.pct / 100, 12, 6); g.fillStyle = '#1f8f4e'; g.fill()
+    g.fillStyle = '#4a5a50'; g.font = `600 36px ${SANS}`; g.fillText(i === 0 ? 'Suggested starting role' : 'Another role to explore', 290, y + 160)
+
   })
   g.fillStyle = '#14201a'; g.font = `700 40px ${SANS}`; g.fillText('Find yours free in a 3D city:', 80, 1180)
   g.fillStyle = '#1f8f4e'; g.font = `800 48px ${SANS}`; g.fillText('grinddistrict.app', 80, 1244)
   const best = top[0]
-  const text = best ? `My best-fit Web3 role is ${best.name} ${best.emoji} (${best.pct}% fit)${top[1] ? `, then ${top.slice(1).map((t) => t.name).join(' and ')}` : ''}. Find yours in Grind District's Builders Hub:` : 'Find your Web3 role in Grind District:'
+  const text = best ? `My suggested Web3 role to explore is ${best.name} ${best.emoji}${top[1] ? `, then ${top.slice(1).map((t) => t.name).join(' and ')}` : ''}. Find yours in Grind District's Builders Hub:` : 'Find your Web3 role in Grind District:'
   const link = 'https://www.grinddistrict.app/?src=roles'
   const blob = await new Promise<Blob | null>((res) => c.toBlob(res, 'image/png'))
   const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean }

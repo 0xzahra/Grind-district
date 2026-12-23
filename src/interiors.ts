@@ -292,6 +292,20 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
         const n=Math.max(2,Math.round(len/1.8)),im=new THREE.InstancedMesh(new THREE.BoxGeometry(.025,.50,.028),trim,n-1)
         for(let j=1;j<n;j++)im.setMatrixAt(j-1,new THREE.Matrix4().makeTranslation(-len/2+j*len/n,base+.35,face+.023))
         im.instanceMatrix.needsUpdate=true;im.computeBoundingSphere();im.raycast=()=>undefined;g.add(im)
+        // Refined wall panels near the ceiling stay on the wall (and disappear with
+        // the cutaway); never add obstacles or mirrors to the camera's collision path.
+        if(id!=='mosque'&&id!=='hospital'&&id!=='gym'){
+          const panels=Math.max(2,Math.min(8,Math.floor(len/1.9)))
+          const topY=base+H-.47
+          const border=new THREE.InstancedMesh(new THREE.BoxGeometry(len/panels*.72,.38,.034),wood,panels)
+          const inlay=new THREE.InstancedMesh(new THREE.BoxGeometry(len/panels*.69,.025,.038),trim,panels)
+          for(let j=0;j<panels;j++){
+            const x=-len/2+(j+.5)*len/panels
+            border.setMatrixAt(j,new THREE.Matrix4().makeTranslation(x,topY,face+.012))
+            inlay.setMatrixAt(j,new THREE.Matrix4().makeTranslation(x,topY-.145,face+.035))
+          }
+          for(const part of [border,inlay]){part.name='Studio walnut and brass wall inlay';part.instanceMatrix.needsUpdate=true;part.computeBoundingSphere();part.raycast=()=>undefined;g.add(part)}
+        }
       }
       // Leave the exit wall clear at the door; the other three walls carry the finish.
       decorate(northWall,w,0);decorate(southWall,w,Math.PI);decorate(eastWall,d,-Math.PI/2)
@@ -1132,8 +1146,8 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
 
   // Filled rooms: potted plants in the corners, framed art on the back wall, warm pendant shades. Shared geometry,
   // basic emissive shades (no extra lights), built once per room on first entry.
-  const propMat = { pot: new THREE.MeshStandardMaterial({ color: 0x7a4e36, roughness: 0.85 }), leaf: houseplantMaterial(), soil: new THREE.MeshStandardMaterial({ color: 0x3a2a1e, roughness: 1 }),
-    frame: new THREE.MeshStandardMaterial({ color: 0x2b2118, roughness: 0.6 }),
+  const propMat = { pot: new THREE.MeshStandardMaterial({ color: __STUDIO_TITLE__?0xd8c7a9:0x7a4e36, roughness: 0.73 }), leaf: houseplantMaterial(), soil: new THREE.MeshStandardMaterial({ color: 0x3a2a1e, roughness: 1 }),
+    frame: new THREE.MeshStandardMaterial({ color: __STUDIO_TITLE__?0xb3925a:0x2b2118, roughness: 0.48, metalness: .35 }),
     shade: new THREE.MeshStandardMaterial({ color: 0xf6ecd8, emissive: 0xffd7a0, emissiveIntensity: 0.55, roughness: 0.7, flatShading: true }),
     shadeCap: new THREE.MeshStandardMaterial({ color: 0xb8955a, roughness: 0.4, metalness: 0.8 }),
   }

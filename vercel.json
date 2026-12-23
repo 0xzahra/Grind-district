@@ -118,6 +118,10 @@
       "destination": "/api/page?kind=cv&username=:username"
     },
     {
+      "source": "/verify/:id.json",
+      "destination": "/api/page?kind=verify&id=:id"
+    },
+    {
       "source": "/cert/:id/image.png",
       "destination": "/api/page?kind=certpng&id=:id"
     },

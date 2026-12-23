@@ -1,3 +1,4 @@
+import { clampRoomCameraEye } from './roomCameraBounds.ts'
 import './cityStatsDashboard.css'
 import type { DistrictExplorer } from './districtExplorer.ts'
 import { cityMentor } from './cityMentor.ts'
@@ -4382,7 +4383,10 @@ const apiAgents = createRemoteAgents(scene)
     const safe = indoors || settled ? pulledCam.copy(smoothCam) : pullCamera(lookTarget, smoothCam)
     if (safe.y < 0.4) safe.y = 0.4
     if (!indoors) keepOutOfBuildings(lookTarget, safe)
-    if (indoors) cutAway(safe)
+    if (indoors) {
+      const bounds=interiors.bounds(); if(bounds)clampRoomCameraEye(safe,bounds)
+      cutAway(safe)
+    }
     // The art gallery is a closed hall: keep the camera inside its walls (it would look in from outside).
     if (!indoors && homes?.inside === 'gallery') { const b = homes.bounds(); if (b) { safe.x = THREE.MathUtils.clamp(safe.x, b.x - b.hw - 0.35, b.x + b.hw + 0.35); safe.z = THREE.MathUtils.clamp(safe.z, b.z - b.hd - 0.35, b.z + b.hd + 0.35); safe.y = Math.min(safe.y, 6.1) } }
     camera.position.copy(safe)
@@ -4759,6 +4763,11 @@ ${autoPerformance()?'Auto':liteOn()?'Light':'Full'} / ${getSave().graphics}`
           if (shared) ui.open('shared', { shared })
         } else if (!guidedCity && /^[0-9a-f-]{36}$/i.test(cityRequest.get('summit')??'')) {
           void import('./summitDesk.ts').then(m=>m.openSummitDesk()).catch(()=>ui.toast('Open the Conference centre for registration.'))
+        } else if (__STUDIO_TITLE__ && !guidedCity && cityRequest.get('first-case') === '1' && getSave().skills.internet?.passed) {
+          // A starter receipt opens the existing profile and optional mission, never a grade or grant.
+          ui.open('profile')
+          cityRequest.delete('first-case')
+          const query=cityRequest.toString();history.replaceState(null,'',location.pathname+(query?'?'+query:'')+location.hash)
         } else if (!guidedCity && linkedPractice) {
           // An explicit practice link opens the same real lab as a Campus practice button.
           // It never authorises a trade, a wallet signature or an external action.

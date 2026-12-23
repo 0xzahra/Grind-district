@@ -1,3 +1,4 @@
+import { chatWarnings } from './chatSafety.ts'
 import { noteRecap, recapScope, recapStamp } from './dayRecap.ts'
 import { getSave } from './state.ts'
 // Direct messages (GDD §9 "full messaging"): a Messages tab in the Control Centre, threads per player,
@@ -357,6 +358,15 @@ export async function openThread(withUser: string): Promise<void> {
     }
     const text = el('p', l.body)
     if (l.body) li.append(text)
+    if (!mine && l.body) {
+      const warning=chatWarnings(l.body)
+      if(warning.length){
+        const safety=el('aside','', 'dm-safety-note')
+        safety.setAttribute('role','note')
+        safety.append(el('strong','Safety reminder'),el('span',warning.includes('secret')?'Never give anyone your recovery phrase, private key, password or verification code.':warning.includes('advance-fee')?'Verify independently before paying fees or trusting promised returns.':'Verify any external link independently before opening it.'))
+        li.append(safety)
+      }
+    }
     const stamp = el('time', `${l.edited ? 'Edited · ' : ''}${new Date(l.created_at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}`)
     stamp.title = when(l.created_at)
     li.append(stamp)

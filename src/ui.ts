@@ -5,6 +5,8 @@ import './gadgetCatalog.css'
 import { studioDeviceProduct } from './studioGadgetProduct.ts'
 import { screenTimeBox } from './screenTimeView.ts'
 import { runLab } from './practiceLab.ts'
+import { firstCityCaseCard } from './firstCityCase.ts'
+import { evidencePanel } from './portfolioEvidence.ts'
 import { mountStudyDesk, studyNavigate, type StudyPage } from './studioStudyDesk.ts'
 import './boutiqueDesktop.css'
 import { browseWardrobe, wardrobeView, pieceDetails, type Collection } from './boutiqueGrid.ts'
@@ -72,7 +74,9 @@ import { KIT_USD, kitOwned, buyKit, makeup, setMakeup, LIPSTICK, BLUSH as BLUSH_
 import { lookShot, newShootBatch, type Frame } from './lookShots.ts'
 import type { Extras, HumanModel, Look } from './humans.ts'
 import { HOUSES, homeUnit, type HouseId } from './houses.ts'
-import { languagePicker } from './i18n.ts'
+import { languagePicker, lang } from './i18n.ts'
+import { textStudy } from './textStudy.ts'
+import { hausaStudy } from './hausaStudy.ts'
 import { mountDeviceLaunchers } from './deviceLauncher.ts'
 import { renderCalendar, isCelebrationToday } from './calendar.ts'
 import { prayerNodes } from './prayer.ts'
@@ -694,7 +698,9 @@ export function mountUi(
     const rankBox = document.createElement('div'); rankBox.className = 'prof-ranks'
     hooks.ranks?.(rankBox)
     const staffKey = button('Staff at home', 'ghost', () => { void import('./staff.ts').then((m) => m.openStaffDesk()) })
-    const top = document.createElement('div'); top.className = 'folio-top'; top.append(hero, proof, profileDisclosure('cards', 'My card', false, cards))
+    const top = document.createElement('div'); top.className = 'folio-top'; top.append(hero, proof)
+    if (__STUDIO_TITLE__) top.append(firstCityCaseCard(() => runLab('risk', true, {space:'scamInbox'}), id => open('learn', {course:id})))
+    top.append(profileDisclosure('cards', 'My card', false, cards))
     const pouch = renderRewardWallet()
     pouch.querySelector(':scope > h3')?.remove()
     pouch.classList.remove('glass')
@@ -723,6 +729,18 @@ export function mountUi(
       profileDisclosure('share', 'Invite friends', false, invite),
       profileDisclosure('wallet', 'Rewards wallet (Base)', false, pouch),
     )
+    if (__STUDIO_TITLE__ && cardOwner) {
+      const portfolioSlot = slotKey()
+      const portfolioHost = document.createElement('div')
+      const privatePortfolio = profileDisclosure('practice-portfolio', 'My private practice portfolio', false, portfolioHost)
+      const renderPortfolio = () => {
+        if (!privatePortfolio.open || !own() || slotKey() !== portfolioSlot) return
+        portfolioHost.replaceChildren(evidencePanel(portfolioSlot, () => own() ? slotKey() : ''))
+      }
+      privatePortfolio.addEventListener('toggle', renderPortfolio)
+      register.insertBefore(privatePortfolio, cvFold.nextSibling)
+      if (privatePortfolio.open) queueMicrotask(renderPortfolio)
+    }
     if (__STUDIO_TITLE__) {
       // Account-scoped in-game possessions. The public CV/profile payload stays
       // unchanged: local property layouts, addresses and balances remain private.
@@ -936,6 +954,7 @@ export function mountUi(
         }, true))
         body.prepend(choose)
       }
+      if (__STUDIO_TITLE__) body.prepend(firstCityCaseCard(() => runLab('risk', true, {space:'scamInbox'}), showCourse))
       body.append(advice())
     }
     const showCourse = (id: SkillId, autoplay = false) => {
@@ -998,27 +1017,15 @@ export function mountUi(
         lessonsTried.add(id)
         lessonNow = { id, card: 0, where: 'lesson' }
       }
-      const player = studio(film, {
-        back: showList, leave: close, skipOpening: !!passed || resuming, autoplay,
-        ask: askZahraKey(id, film.title),
-        certificate: passed && section && qualifies() ? () => void openSectionCertificate(section.id) : undefined,
-        onward: passed ? () => { const next = nextMission(); if (next && next !== id) showCourse(next); else showList() } : undefined,
-        track: (i, checking) => {
+      const recordTrack = (i:number,checking:boolean) => {
           if (lessonNow?.id !== id) return
           if (checking && lessonNow.where !== 'check') journeyStep('exercise_start', { course: id })
           lessonNow.card = Math.max(lessonNow.card, i)
           lessonNow.where = checking ? 'check' : 'lesson'
-        },
-        group: (resume) => {
-          const back = () => { body.replaceChildren(player); resume() }
-          body.replaceChildren(stack(button('‹ Back to clip', 'ghost', back), groupPanel({
-            btn: button, para, host: body, title: film.title, link: location.origin + '/watch.html?lesson=' + id,
-            questions: course.questions, toast, back, say: () => {},
-            nearby: () => { close(); window.dispatchEvent(new CustomEvent('gd:follow', { detail: 'messages' })) },
-            players: () => { close(); window.dispatchEvent(new Event('gd:players')) },
-          })))
-        },
-        finish: (answers, missed) => {
+      }
+      const finishCourse = (answers:number[],missed:Set<number>) => {
+          if(getSave()!==save)return
+
           const picks = answers.slice(0, course.questions.length)
           if (picks.length !== course.questions.length || picks.some(n => n < 0)) return
           if (passed) {
@@ -1039,9 +1046,36 @@ export function mountUi(
           if (firstPass) open('profile')
           else showList()
           if (section && qualifies()) void openSectionCertificate(section.id, verify)
-        }
+      }
+      const translated = lang()==='ha' && !!hausaStudy(course)
+      const textButton = () => button(translated?'Karanta darasin Hausa':'Read lesson (text only)', 'ghost', showText)
+      const showText = () => {
+        body.replaceChildren(textStudy({course,title:lessonDisplayTitle(id),hausa:translated,back:showList,film:showFilm,track:recordTrack,finish:finishCourse}))
+        body.closest('.sheet-card')?.scrollTo(0,0)
+      }
+      const showFilm = () => {
+      const player = studio(film, {
+        back: showList, leave: close, skipOpening: !!passed || resuming, autoplay,
+        ask: askZahraKey(id, film.title),
+        certificate: passed && section && qualifies() ? () => void openSectionCertificate(section.id) : undefined,
+        onward: passed ? () => { const next = nextMission(); if (next && next !== id) showCourse(next); else showList() } : undefined,
+        track: recordTrack,
+        group: (resume) => {
+          const back = () => { body.replaceChildren(textButton(),player); resume() }
+          body.replaceChildren(stack(button('‹ Back to clip', 'ghost', back), groupPanel({
+            btn: button, para, host: body, title: film.title, link: location.origin + '/watch.html?lesson=' + id,
+            questions: course.questions, toast, back, say: () => {},
+            nearby: () => { close(); window.dispatchEvent(new CustomEvent('gd:follow', { detail: 'messages' })) },
+            players: () => { close(); window.dispatchEvent(new Event('gd:players')) },
+          })))
+        },
+        finish: finishCourse
       })
-      body.replaceChildren(player)
+      body.replaceChildren(textButton(),player)
+      }
+      const lowData = new URLSearchParams(location.search).get('study')==='1'||(navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData
+      if(translated || lowData)showText();else showFilm()
+
     }
     if (courseHold) { const c = courseHold; courseHold = null; showCourse(c, autoplayFirstLesson) } else showList()
     const card = frame('Campus', body)
@@ -1798,7 +1832,9 @@ export function mountUi(
           confirmLabel: 'Yes, delete',
           onConfirm: () => {
             void import('./login.ts').then(async (l) => {
+              const oldSlot = (await import('./state.ts')).slotKey()
               const ok = await l.deleteAccount()
+              if(ok) { (await import('./portfolioEvidence.ts')).deletePracticeEvidence(oldSlot); try { localStorage.removeItem(oldSlot+'.careerAssignments.v1') } catch {} }
               if (!ok) { toast('Could not delete. Sign in again and retry.'); return }
               toast('Account and data deleted.')
             })

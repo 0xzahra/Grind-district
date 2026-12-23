@@ -6,12 +6,15 @@ import { partySize } from './messages.ts'
 import { getSave, onActivity, addReputation, earnCash, slotKey } from './state.ts'
 import { SKILL_META, SKILL_ORDER, COURSE_CASH, type SkillId } from './logic.ts'
 import { WORLDS, worldOpen, worldOf, nextMission, lockReason, worldLockText, careersOpen, tradingOpen, PATH_LESSONS } from './worlds.ts'
-import { COURSES } from './courses.ts'
+import { dailyCareerAdvance } from './careerPracticeProgress.ts'
+import { evidencePanel, savePracticeEvidence } from './portfolioEvidence.ts'
+import { assignmentFor, scoreAssignment, scheduleReview, type ReviewState } from './careerAssignments.ts'
+import { COURSES, grade } from './courses.ts'
 import { isCoursePassLabel } from './courseTitleHistory.ts'
 import { TRACKS, JOBS, JOB_LEVELS, JOB_XP_PER_LEVEL, WEEKLY_POOL, SEASON, RANKS_LADDER, RANK_STEPS, DISCLAIMER, type TaskKind } from './careerData.ts'
 import { schedule } from './events.ts'
 import { courseArt, careerArt } from './courseArt.ts'
-import { campusTopics, campusGroupLessons, campusTopicLessons } from './campusSections.ts'
+import { campusTopics, campusGroupLessons, campusTopicLessons, topicCredentialNote } from './campusSections.ts'
 
 type FeedPost = { at: number; text: string; go?: string }
 type Career = {
@@ -79,11 +82,7 @@ function onAct(kind: string, label: string): void {
     if (before < w.count) { c.weekCounts[w.id] = before + 1; if (before + 1 === w.count) { c.seasonPts += 1; earnCash(50, `Weekly challenge: ${w.text}`, 'Weekly challenge complete (once per week).'); toast(`Weekly done: ${w.text}. +$50.00`); grantRewards() } }
   }
   // Earn Path practice (once a day per track)
-  for (const t of TRACKS) if (matches(t.task.kind, got, t.task.course) && c.trackDay[t.id] !== day()) {
-    const before = rankIdx(c.track[t.id] ?? 0); c.track[t.id] = (c.track[t.id] ?? 0) + 1; c.trackDay[t.id] = day()
-    earnCash(10, `Earn Path practice: ${t.title}`, 'Daily practice task (once a day per path).'); toast(`${t.title} practice · +$10`)
-    const after = rankIdx(c.track[t.id]); if (after > before) post(`${getSave().name || 'You'} reached ${RANKS_LADDER[after]} in ${t.title}.`, t.place ? `place:${t.place}` : undefined)
-  }
+  for (const t of TRACKS) if (matches(t.task.kind, got, t.task.course)) creditTrackPractice(t.id)
   // Job duties
   const job = JOBS.find((j) => j.id === c.job)
   if (job) { if (c.dutyDay !== day()) { c.dutyDay = day(); c.duties = [] }
@@ -96,6 +95,110 @@ function onAct(kind: string, label: string): void {
   if (got.k === 'course' && got.course) post(`Passed ${SKILL_META[got.course].title}.`, 'place:Campus')
   store()
 }
+// A graded repeat review advances the career ladder, never the course, CV,
+ // weekly lesson race or course bonus. Retain the existing per-track daily cap.
+function creditTrackPractice(id: string): boolean {
+  const t = TRACKS.find(track => track.id === id)
+  if (!t) return false
+  const next = dailyCareerAdvance(c.track[id] ?? 0,c.trackDay[id],day(),true)
+  if(!next) return false
+  const before = rankIdx(c.track[id] ?? 0)
+  c.track[id] = next.count
+  c.trackDay[id] = next.day
+  store()
+  earnCash(10, `Earn Path practice: ${t.title}`, 'Daily practice task (once a day per path).')
+  toast(`${t.title} practice · +$10`)
+  const after = rankIdx(c.track[id]!)
+  if (after > before) post(`${getSave().name || 'You'} reached ${RANKS_LADDER[after]} in ${t.title}.`, t.place ? `place:${t.place}` : undefined)
+  return true
+}
+function careerReview(track: typeof TRACKS[number]): HTMLElement {
+  const host = el('section', '', 'cr-more')
+  const course = COURSES.find(c => c.id === track.task.course)
+  if (!course || !getSave().skills[course.id]?.passed) return host
+  const accountSlot = slotKey()
+  const eligible = () => slotKey() === accountSlot && !!getSave().skills[course.id]?.passed &&
+    c.trackDay[track.id] !== day()
+  const show = () => {
+    host.replaceChildren(el('p', 'Daily knowledge re-check · practice only. Does not issue another certificate or lesson pass.', 'cc-muted'))
+    const start = btn('Take daily career re-check', run, 'cr-btn primary'); start.disabled = !eligible(); host.append(start)
+  }
+  const run = () => {
+    if (!eligible()) return show()
+    const picks: number[] = []
+    let idx = 0
+    const next = () => {
+      if (idx === course.questions.length) {
+        const checked = grade(course, picks)
+        const earned = checked.ok && eligible() && creditTrackPractice(track.id)
+        host.replaceChildren(el('p', earned ? 'Passed · daily career progress recorded.' : checked.ok ? 'Daily credit already used or account changed.' : 'Review the hints and try again.', 'cr-say'))
+        if (!checked.ok) for (const hint of checked.hints.filter(Boolean)) host.append(el('p', hint, 'cc-muted'))
+        host.append(btn('Back to career', show))
+        return
+      }
+      const q = course.questions[idx]!
+      host.replaceChildren(el('p', `Question ${idx + 1} of ${course.questions.length}`, 'cc-muted'), el('strong', q.prompt))
+      // Shuffle the visible order without changing answer indices.
+      q.choices.map((label, i) => ({label, i})).sort((a,b) => ((a.i + idx + (c.track[track.id] ?? 0)) % q.choices.length) - ((b.i + idx + (c.track[track.id] ?? 0)) % q.choices.length)).forEach(({label,i}) => {
+        const key = btn(label, () => { picks[idx++] = i; next() })
+        host.append(key)
+      })
+      host.append(btn('Cancel review', show))
+    }
+    next()
+  }
+  show()
+  return host
+}
+
+// Independent work samples: graded decisions, learner-authored note, personal review dates.
+function careerAssignment(track: typeof TRACKS[number]): HTMLElement {
+  const host = el('section', '', 'cr-more')
+  const slot = slotKey()
+  const reviewKey = slot+'.careerAssignments.v1'
+  type Progress = {level:number; review?:ReviewState}
+  const read = (): Progress => {try {const v=JSON.parse(localStorage.getItem(reviewKey)??'{}')[track.id];return {level: Math.max(0,Math.min(2,Math.floor(Number(v?.level)||0))),review:v?.review}}catch{return {level:0}}}
+  const write = (v:Progress) => {if(slotKey()!==slot)return false;try{const all=JSON.parse(localStorage.getItem(reviewKey)??'{}');all[track.id]=v;localStorage.setItem(reviewKey,JSON.stringify(all));return true}catch{return false}}
+  if(!assignmentFor(track.id,0))return host
+  const eligible=()=>slotKey()===slot&&track.courses.every(id=>getSave().skills[id]?.passed)
+  const show=()=>{
+    const progress=read()
+    host.replaceChildren(el('h4','Practical portfolio assignment'),el('p','Three progressively harder fictional work cases. Practice evidence is private and not a credential. No real trades, jobs, or funds.', 'cc-muted'))
+    if(!eligible()){host.append(el('p','Finish this career’s listed lessons to unlock independent assignments.','cc-muted'));return}
+    if(progress.review)host.append(el('p',(progress.review.due<=day()?'Knowledge review due today or overdue: ':'Next recommended knowledge review: ')+progress.review.due+' (UTC). You may practice sooner.','cc-muted'))
+    host.append(btn('Start '+assignmentFor(track.id,progress.level)!.title,run,'cr-btn primary'))
+  }
+  const run=()=>{
+    if(!eligible())return show()
+    const progress=read(),a=assignmentFor(track.id,progress.level)!
+    const picks:number[]=[]
+    const next=()=>{
+      if(!eligible())return show()
+      const i=picks.length,q=a.questions[i]
+      if(q){host.replaceChildren(el('h4',a.title),el('p',a.brief),el('p',q.prompt));q.choices.forEach((label,k)=>host.append(btn(label,()=>{picks.push(k);next()})));host.append(btn('Cancel',show));return}
+      const result=scoreAssignment(a,picks)
+      const due=progress.review?.due
+      const review=due&&day()<due&&result.passed?progress.review:scheduleReview(progress.review,result.passed,day())
+      host.replaceChildren(el('h4',a.title),el('p',`Decisions: ${result.score}/${result.total} · ${result.passed?'Passed':'Review and retry'}`,'cr-say'))
+      a.questions.forEach((q,i)=>host.append(el('p',`${picks[i]===q.correct?'Correct':'Review'}: ${q.reason}`,'cc-muted')))
+      if(!result.passed){write({...progress,review});host.append(btn('Try again',show));return}
+      const note=document.createElement('textarea');note.rows=5;note.maxLength=1500;note.placeholder=a.workPrompt;note.setAttribute('aria-label',a.workPrompt);note.style.width='100%'
+      host.append(el('p',a.workPrompt),el('p','Do not include private details, wallet addresses or secrets. The written sample is self-authored and not independently graded.','cc-muted'),note)
+      const status=el('p','','cc-muted')
+      host.append(btn('Save work privately and continue',()=>{
+        if(!eligible())return show()
+        if(note.value.trim().length<30){status.textContent='Add at least 30 characters of your own reasoning.';return}
+        const saved=savePracticeEvidence(slot,{id:a.id+'-'+Date.now(),title:a.title,at:new Date().toISOString(),rubric:`Practice decisions ${result.score}/${result.total}. Written work not graded.`,work:a.brief+'\n'+a.questions.map((q,i)=>q.prompt+' '+q.choices[picks[i]!] ).join('\n')+'\n'+note.value.trim(),source:'local-practice-v1'})
+        if(!saved){status.textContent='Local storage could not save this work.';return}
+        write({level: Math.min(2,progress.level+1),review})
+        show()
+      },'cr-btn primary'),status,btn('Finish without saving work',()=>{write({level:Math.min(2,progress.level+1),review});show()}))
+    }
+    next()
+  }
+  show();return host
+}
+
 /** Wear a plate frame ('' takes it off). */
 export function equipFrame(id: string): void { c.frame = id; store() }
 function grantRewards(): void { for (const r of SEASON) if (c.seasonPts === r.at && r.kind === 'house' && !c.houseItems.includes(r.id)) c.houseItems.push(r.id) }
@@ -229,6 +332,7 @@ export function renderCareer(root: HTMLElement, go: (to: string) => void, onPins
       const words = el('span', '', 'cr-world-words'); words.append(el('small', `${(w.n === 6 || worldOpen(w.n)) ? (done ? '✓ done' : 'Topic') : `🔒 ${worldLockText(w.n)}`}`), el('b', w.title), el('span', w.summary, 'cr-world-reward'))
       sum.append(words, el('span', `${got}/${required.length}`, `cr-world-count${done ? ' full' : ''}`), el('i', '', 'cr-world-chev'))
       box.append(sum)
+      const note = topicCredentialNote(w.n, s.skills); if(note) box.append(el('p',note,'cc-muted'))
       for (const g of w.groups) {
         if (g.title) box.append(el('h4', g.title + (g.note === 'optional' ? ' · optional' : ''), 'cr-world-group'))
         if (g.note === 'trading' && !worldOpen(6)) box.append(el('p', worldLockText(6), 'cc-muted'))
@@ -245,7 +349,7 @@ export function renderCareer(root: HTMLElement, go: (to: string) => void, onPins
     if (upgradeCard) body.append(upgradeCard())
     body.append(el('h3', 'Progress'), bar('Learning · courses passed', passed.filter((id) => PATH_LESSONS.includes(id)).length, PATH_LESSONS.length), bar('Trading practice · sized trades', c.trades, 25), bar(`Jobs · ${c.job ? JOB_LEVELS[jobLevel()] : 'no job yet'}`, jobLevel() + (c.job ? 1 : 0), 10))
     body.append(el('h3', 'Pinned certificates'), el('p', 'Pin up to 3. They show on your /cv page and share card.', 'cc-muted'))
-    if (!passed.length) body.append(el('p', 'Pass a course in the Campus to earn a certificate.', 'cc-muted'))
+    if (!passed.length) body.append(el('p', 'Pass a course to update your CV. Complete a verified section for its certificate.', 'cc-muted'))
     const list = el('div', '', 'cr-pins')
     for (const id of passed) {
       const on = c.pins.includes(id)
@@ -258,6 +362,8 @@ export function renderCareer(root: HTMLElement, go: (to: string) => void, onPins
   } else if (tab === 'paths' && !careersOpen()) {
     body.append(el('h3', 'Careers in the city'), el('p', 'Careers and jobs open when you finish The Earning Map (on Campus): five short lessons on the real ways people earn in Web3, with your skills, your time, your money or by building, then one final check. It is open to you now.', 'cc-muted'), btn('Start The Earning Map', startEarningMap, 'cr-btn primary'))
   } else if (tab === 'paths') {
+    body.append(evidencePanel(slotKey(),slotKey))
+    body.append(el('h4','After your certificate'),el('p','Choose a relevant role, prepare a private work sample from these assignments, check the actual organisation’s official careers or grants page, and share only the evidence you choose. Never pay to apply or send secrets. No job or income is guaranteed.','cc-muted'))
     body.append(el('h3', 'Careers in the city'), el('p', 'Pick one. Do its task at the building once a day to rank up.', 'cc-muted'))
     const first = (txt: string) => (txt.match(/^[^.!?]+[.!?]/)?.[0] ?? txt)
     for (const t of TRACKS) {
@@ -286,6 +392,8 @@ export function renderCareer(root: HTMLElement, go: (to: string) => void, onPins
         card.append(el('h4', `Lessons for this career · ${doneN}/${t.courses.length} passed`))
         for (const id of t.courses) card.append(lessonRow(id, !!s.skills[id]?.passed, id === nextId))
       }
+      if (t.task.kind === 'course') card.append(careerReview(t))
+      if (assignmentFor(t.id,0)) card.append(careerAssignment(t))
       body.append(card)
     }
   } else if (tab === 'weekly') {

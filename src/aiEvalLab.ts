@@ -10,6 +10,8 @@ import {
   type RubricBreakdown,
 } from './aiEvalData.ts'
 import './aiEvalLab.css'
+import { slotKey } from './state.ts'
+import { savePracticeEvidence, evidencePanel } from './portfolioEvidence.ts'
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = '') => {
   const node = document.createElement(tag)
@@ -41,6 +43,7 @@ export function mountAiEvalLab(host: HTMLElement, callbacks?: AiEvalLabCallbacks
   let submitted: RubricBreakdown | null = null
 
   const history = new Map<string, RubricBreakdown>()
+  const playerSlot = slotKey()
 
   function filteredDrills(): EvalDrill[] {
     const list = EVAL_DRILLS.filter(d => {
@@ -238,10 +241,25 @@ export function mountAiEvalLab(host: HTMLElement, callbacks?: AiEvalLabCallbacks
       const ul = el('ul', '', 'gd-aie-mistakes')
       for (const m of drill.commonMistakes) ul.append(el('li', m))
       rub.append(mTitle, ul)
+      const note = el('textarea')
+      note.maxLength=1200
+      note.placeholder='Write your own reasoning, without personal details, credentials or private information.'
+      note.setAttribute('aria-label','My reasoning for this evaluation')
+      const saved=el('p','','gd-aie-box'); saved.setAttribute('role','status')
+      const save=btn('Save privately to practice portfolio',()=>{
+        if(slotKey()!==playerSlot){saved.textContent='Player changed. Reopen this lab.';return}
+        if(note.value.trim().length<30){saved.textContent='Write at least 30 characters explaining your own reasoning first.';return}
+        const score=submitted!
+        const item={id:'ai-eval:'+drill.id,title:'AI evaluation · '+drill.title,at:new Date().toISOString(),
+          rubric:`Local practice rubric: ${score.total}/10 (accuracy ${score.accuracy}/4, instructions ${score.instruction}/2, evidence ${score.evidence}/3, clarity ${score.clarity}/1).`,
+          work:'Primary choice: '+drill.primaryOptions[pickedPrimary]+'\nEvidence choices: '+Array.from(pickedSecondary).map(i=>drill.secondaryOptions[i]).join('; ')+'\nMy reasoning: '+note.value.trim(),source:'local-practice-v1' as const}
+        saved.textContent=savePracticeEvidence(playerSlot,item)?'Saved on this device. Open Careers → My private practice portfolio to download.':'Storage unavailable; nothing was saved.'
+      },'gd-aie-btn')
+      rub.append(el('p','Optional: keep a private sample of your actual choices and reasoning. This is not a server-verified score.'),note,save,saved)
       card.append(rub)
     }
 
-    root.append(card)
+    root.append(card,evidencePanel(playerSlot,slotKey))
   }
 
   render()

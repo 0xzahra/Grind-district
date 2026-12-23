@@ -38,6 +38,7 @@ resumeMusicOnFirstTap()
 // ground textures, about 1.5 MB) used to download at the same moment as the preview's own code, so the 3D
 // title took ~15 s on slow 4G. Now the warm-up waits until the preview has drawn its first frame (or was
 // skipped or failed), with a cap so the city is still fetched early if the preview never answers.
+const studyMode = new URLSearchParams(location.search).get('study') === '1'
 let settlePreview: () => void = () => {}
 // Not signed in yet: the sign-in code (and Privy's) comes first, so tapping Sign up / Sign in answers in a few
 // seconds on a slow line instead of queueing behind the city (it took ~12 s on slow 4G). The city and the people
@@ -59,7 +60,7 @@ window.setTimeout(() => settlePreview(), 12000)
 // chunk. The folder name is the one in humans.ts (FIGURES). The two motion clips are fetched by prefetchCity.
 void previewSettled.then(() => window.setTimeout(() => {
   const connection=(navigator as Navigator & {connection?:{saveData?:boolean;effectiveType?:string}}).connection
-  if (opening || connection?.saveData || (__STUDIO_TITLE__ && /(?:^|-)2g$|^3g$/.test(connection?.effectiveType??''))) return
+  if (studyMode || opening || connection?.saveData || (__STUDIO_TITLE__ && /(?:^|-)2g$|^3g$/.test(connection?.effectiveType??''))) return
   for (const f of ['man1', 'man2', 'man3', 'man4', 'woman1', 'woman2', 'woman3', 'woman4', 'abaya']) {
     const link = document.createElement('link')
     link.rel = 'prefetch'
@@ -215,6 +216,9 @@ async function begin() {
     retryLaunch('Try again')
   }
 
+  if(studyMode && new URLSearchParams(location.search).get('tour') !== 'zahra') {
+    try { await openFlat(); return } catch(error) { await flatFallback(error); return }
+  }
   watchdog = window.setTimeout(() => { void flatFallback(new Error('timeout')) }, 45000)
   try {
     freshView()
@@ -239,7 +243,7 @@ const typeface = Promise.race([
 ])
 let loadingTitlePreview = false
 const bootTitlePreview = () => {
-  if (loadingTitlePreview) return
+  if (studyMode || loadingTitlePreview) return
   loadingTitlePreview = true
   void Promise.all([import('./preview.ts'), typeface]).then(([m]) => {
     const menuEl = document.getElementById('menu')
@@ -269,6 +273,7 @@ const bootTitlePreview = () => {
 // Title Three preview for everyone (signed in or not). Canvas is pointer-events:none so Sign up / Sign in stay tappable.
 // Phones: start after a short idle so the opening card paints first. Fallback sky only if WebGL fails.
 const schedulePreview = () => {
+  if (studyMode) { document.getElementById('menu')?.classList.add('menu-fallback'); settlePreview(); return }
   if (opening) return
   // The weakest phones (2 GB of memory or less, or data saver on) keep the still sky behind the title card: the
   // 3D preview would make Sign in and Continue slow to answer, and the city itself matters more.
@@ -376,7 +381,7 @@ window.dispatchEvent(new Event('gd:ready'))
 // Explicit replay and guide links use the same path picker and renderer.
 // "Play free" from either page still opens the lobby rather than forcing a tour.
 const entrySource = entryUrl.searchParams.get('src')
-if ((entrySource === 'demo' || entrySource === 'guide') && (entryUrl.searchParams.get('tour') === 'zahra' ||
+if (studyMode) { void begin() } else if ((entrySource === 'demo' || entrySource === 'guide') && (entryUrl.searchParams.get('tour') === 'zahra' ||
     (entryUrl.searchParams.get('guided') === '1' && entryUrl.searchParams.get('lesson') === 'internet'))) {
   void begin()
 }

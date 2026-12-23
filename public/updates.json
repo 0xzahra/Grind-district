@@ -1698,6 +1698,14 @@
       "go": "place:Grind Park",
       "push": true,
       "email": false
+    },
+    {
+      "id": "u1223-career-study-evidence",
+      "title": "More ways to learn and build your career",
+      "body": "Try daily career re-checks, clearer certificate requirements, a private AI evaluation practice portfolio and optional low-graphics study access. Public interiors have refined furnishings and walnut-and-brass finishes.",
+      "go": "panel:learn",
+      "push": false,
+      "email": false
     }
   ]
 }

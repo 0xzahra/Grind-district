@@ -17,7 +17,7 @@ const studioTitle = (preview && branch === 'studio-redesign') || (process.env.VE
 const clips = new Set<string>()
 const publicPages = [
   'demo.html', 'how-it-works.html', 'certificates.html', 'shipped.html', 'vs-courses.html',
-  'wallet-simulator.html', 'crypto-trading-simulator.html', 'solana-rug-pull-checker.html',
+  'wallet-simulator.html', 'crypto-trading-simulator.html', 'solana-rug-pull-checker.html', 'privacy-safety.html',
 ]
 const previewLinks = (html: string) => {
   const host = process.env.VERCEL_BRANCH_URL ?? process.env.VERCEL_URL ?? ''
