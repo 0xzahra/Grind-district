@@ -292,3 +292,9 @@ From the live build, 26 to 28 November 2026: phone views at 390 × 844, city vie
 Made by ZU LABS LTD, RC 10060779. Play at [grinddistrict.app](https://www.grinddistrict.app/).
 
 Licence: [MIT](LICENSE) for all code, including the NEAR contracts. Third-party art keeps its own licences; the name, logo, music and voices are not covered.
+
+### Repository maintenance
+
+- [Security policy](SECURITY.md) · [Contribution guide](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+- [Branch consolidation review, 23 December 2026](docs/BRANCH-CONSOLIDATION-2026-12-23.md)
+- [Dependency review](docs/integrations/DEPENDENCY-REVIEW-2026-12-22.md)

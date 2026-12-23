@@ -1,0 +1,60 @@
+# Branch consolidation review – 23 December 2026
+
+Baseline: production main `43e9cdb72bb5ca77ffecfada0431137d6f476a2e`. Reviewed all 45 non-main remote refs using commit ancestry, history, and changed-path object comparison. Ahead/behind counts are relative to that baseline, not a claim that a cherry-picked or revised feature is missing. A branch tip with zero ahead commits is already in main history. No force pushes, branch deletion, or fake “ours” merges.
+
+This is the first-pass inventory, not a claim that all 45 branches have been fully integrated. Large divergent previews require individual feature and test review. The current production experience, certificates, free play, 3D city and payment safety take priority.
+
+| Branch | Behind / ahead | Disposition | Evidence / action |
+|---|---:|---|---|
+| `ccr-d3c2787a-2aydeu` | 349 / 0 | Already in main ancestry | Exact branch tip is reachable from main. |
+| `chore/bitgo-readiness` | 11 / 3 | Selective port | General security/contribution docs and verified ws patch; no BitGo/WalletConnect integration or alternate EAS schema. |
+| `cleanup` | 349 / 9 | Already incorporated | Cleanup commits 91ef818, 4ecdf54, 50bde06 plus current replacement assets; no old deletions. |
+| `docs/city-help` | 219 / 1 | Already incorporated | ef0ac2d and 612b6c7; preserve latest help. |
+| `docs/current-city-and-roadmap-dec18` | 216 / 3 | Superseded | December 18 images and roadmap older than the current Studio GDD. |
+| `docs/desktop-layout-release` | 224 / 1 | Already incorporated | 640d071; later Studio layout supersedes. |
+| `docs/desktop-profile-settings-release` | 231 / 1 | Already incorporated | c28b6cb and 56ee09f. |
+| `docs/mcp-live-guide-and-catalog` | 226 / 1 | Already incorporated | 2f279e4, 5e66876 and bca0748. |
+| `docs/realty-trading-visual-release` | 229 / 1 | Already incorporated | adcc844; newer city assets and GDD. |
+| `docs/web3-learning-loop` | 221 / 1 | Already incorporated | 4e4c6af; preserve current docs. |
+| `entry-screen` | 330 / 0 | Already in main ancestry | Exact branch tip is reachable from main. |
+| `entry-screen-fixes` | 329 / 0 | Already in main ancestry | Exact branch tip is reachable from main. |
+| `feat/anomapay-privacy-lab` | 203 / 2 | Hold: explicitly separate | Source commits explicitly say not for main; unreviewed new dependency and external integration. |
+| `feat/campus-patterns-smc` | 144 / 1 | Already incorporated | 4bfcc67 and current Academy films; newer course data. |
+| `feat/grindos-ui` | 144 / 3 | Superseded | deb7d3d then deliberate revert bd1b43c; modern Studio redesign must not be overwritten. |
+| `gasless-paymaster` | 498 / 0 | Already in main ancestry | Exact branch tip is reachable from main. |
+| `learn-and-no-seasons` | 349 / 3 | Already incorporated / superseded | 85dae13 and db3aace are present; later user asked for seasonal climate features, so never reapply old removal. |
+| `lesson-art` | 128 / 181 | Deep review required | 181 unique historical commits; 390 branch-only changed paths and 147 divergent files at snapshot; compare features individually, including server/data changes. |
+| `multichain-certs` | 412 / 0 | Already in main ancestry | Exact branch tip is reachable from main. |
+| `preview/robot-city-path-dec18` | 236 / 75 | Deep review required | 75 unique commits; 193 branch-only paths and 182 divergent; do not enable preview bot access or replace current Studio controls. |
+| `qa/market-production-smoke-20261218` | 215 / 1 | Selective review required | QA-only branch contains market-practice modules and checks; inspect current Playground for gaps rather than copy release harness. |
+| `refinement/first-impression` | 235 / 0 | Already in main ancestry | Exact branch tip is reachable from main. |
+| `release/desktop-controls-dec18` | 218 / 2 | Already incorporated | Current desktop controls and wider messages; old verification-only config not a production release. |
+| `release/desktop-layout-panels` | 225 / 1 | Already incorporated | Latest Studio desktop study layouts; preserve newer panels; test artifacts need separate review. |
+| `release/desktop-messages-dec18` | 217 / 1 | Already incorporated | 0aa8613; old isolated build config not needed. |
+| `release/desktop-profile-settings` | 232 / 1 | Already incorporated | 56ee09f; desktop layout expanded further. |
+| `release/desktop-quests-needs-atlas` | 225 / 1 | Already incorporated | 519280b. |
+| `release/help-beside-move` | 220 / 1 | Already incorporated | 612b6c7; current help dock supersedes old layout. |
+| `release/live-mcp-catalog` | 227 / 1 | Already incorporated | 5e66876. |
+| `release/live-mcp-guide` | 228 / 2 | Already incorporated | bca0748 and newer mobile controls. |
+| `release/mcgrind-and-quiet-vehicles` | 223 / 1 | Already incorporated | b16b52f; preserve newer vehicle/architecture upgrades. |
+| `release/realty-trading-visuals` | 230 / 1 | Already incorporated | adcc844 and newer realty/trading interiors. |
+| `release/simple-intro-and-wide-boutique` | 222 / 1 | Already incorporated | 227f41e; Studio intro and Boutique supersede old art. |
+| `release/verified-city-polish-20261217` | 233 / 0 | Already in main ancestry | Exact branch tip is reachable from main. |
+| `remove-nearby-chat` | 349 / 1 | Already incorporated | 14ffa32. |
+| `review/featured-lesson-shortcut-20261218` | 216 / 1 | Already incorporated | 98492f5; newer Studio dock and tests. |
+| `review/mobile-ui-1218` | 216 / 1 | Already incorporated | af794ad and newer annotated mobile fixes. |
+| `security-and-funnel` | 349 / 5 | Already incorporated | 2be977a, 4696b9a, c2457a6 and 4240fd1; do not reintroduce old auth / data logic. |
+| `skill-passport-solana` | 349 / 6 | Already incorporated | 3c83552, 7225e95, d609be3, 7df5615, 1fd1a95; preserve latest passport. |
+| `studio-redesign` | 0 / 2 | Release candidate | Two fast-forward commits at audit snapshot: District Explorer, gated EAS test proof; subsequent wallet pricing commit 8df2db1. EAS remains test-only. |
+| `support-tip` | 349 / 2 | Hold for verification | Optional real ETH/USDC destination; do not restore old financial destination without validating current owner-controlled address / approved UI. |
+| `t-swap` | 349 / 5 | Hold / intentional change | Influencer Row tribute and old Hub shell conflict with current Chain Gallery; no automatic replacement. |
+| `topup-ui-polish` | 419 / 0 | Already in main ancestry | Exact branch tip is reachable from main. |
+| `uniswap-base` | 334 / 0 | Already in main ancestry | Exact branch tip is reachable from main. |
+| `verify/harbour-shortcut-dec18` | 217 / 1 | Already incorporated | 2676c66. |
+
+## Required review gates
+
+- Do not merge experimental agent identity/auth or test billing into the public game.
+- Do not restore expired preview-only assets, disabled payment paths, old UI, city labels or earlier lesson duplicates.
+- Verify selective ports with type checks, regression tests and the actual mobile/desktop preview before main.
+- Document what remains deliberately held instead of marking branch tips as merged without integrating their content.

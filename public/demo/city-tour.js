@@ -47,17 +47,23 @@ function startReplay(root) {
     ['creator', null, '', 'Try making something',
       'In the NFT Marketplace, browse sample collections, try a mock buy, list or offer, or make a practice collection in Studio / Create. Everything uses play money, not a real wallet.',
       'The OpenSea-style NFT Marketplace shows the District print market collection and sample items.'],
+    ['wallet', null, '', 'Practice with real market prices',
+      'Switch across Base, Ethereum, Solana, Arbitrum, Polygon and BNB Chain. The balances are simulated ETH, SOL, POL, BNB and USDC; reference prices and 24-hour changes come from CoinGecko. Nothing is sent or purchased in this replay.',
+      'Actual practice wallet interface showing chain-native simulated assets and CoinGecko reference valuations.'],
+    ['arcade', null, '', 'Explore Grind Immersion',
+      'Choose Orbit Run or Reef Drift in the free park arcade. District Explorer is a third first-person city experience in the current Studio build: choose a landmark, walk and turn, then return to your original player position.',
+      'Actual District Explorer first-person city capture of the Campus neighborhood.'],
     ['proof', null, '', 'See how certificates work',
       'Each passed lesson adds to your in-game CV. Earn a certificate by finishing the required lessons in a section and its final check if there is one. Optional Playground drills do not award certificates on their own.',
       'An example of the in-game certificate screen, not an award for the first lesson.'],
     ['cv', null, '', 'Prove it',
-      'Guests keep their CV on this device. After signing up and verifying an eligible completion, share your certificate or optionally mint it on Base.',
+      'Guests keep their CV on this device. After signing in and verifying an eligible completion, share your certificate or optionally mint on Base. The EAS proof route remains testnet-only until separately validated.',
       'A sample guest learning record in the in-game CV, showing the completed internet lesson.'],
   ]
   // Preserve links people shared from the old navigation-first replay.
   const legacy = ['enter','path','walk','walk','walk','walk','lesson','proof','cv','cv','practice','walk','practice']
   const chapterAt = {enter:'enter',path:'enter',walk:'enter',lesson:'lesson',mentor:'lesson',
-    practice:'practice',creator:'practice',proof:'proof',cv:'proof'}
+    practice:'practice',creator:'practice',wallet:'wallet',arcade:'arcade',proof:'proof',cv:'proof'}
 
   const find = id => root.querySelector('#' + id)
   const phone = find('phone'), screen = find('screen'), spot = find('spot'), firstLesson = find('spot-lesson')
@@ -82,10 +88,11 @@ function startReplay(root) {
   const currentOpening = n => studio && steps[n][0] === 'enter'
   // These screens were captured at the same sizes as the Studio opening. Keep the
   // original replay intact on production; only Studio builds choose this set.
-  const studioScene = n => studio && ['path','walk','lesson','creator','proof','cv'].includes(steps[n][0])
+  const studioScene = n => ['wallet','arcade'].includes(steps[n][0]) || (studio && ['path','walk','lesson','creator','proof','cv'].includes(steps[n][0]))
   const source = n => {
     if (currentOpening(n)) return studioOpen().image
     if (studio && steps[n][0] === 'walk') return '/screens/studio/clear-walk-' + (wide.matches ? 'desktop' : 'phone') + '.webp'
+    if (steps[n][0] === 'arcade') return '/screens/studio/explorer-' + (wide.matches ? 'plaza-desktop' : 'campus-phone') + '.webp'
     if (studioScene(n)) return '/screens/studio/replay-' + steps[n][0] + '-' + (wide.matches ? 'desktop' : 'phone') + '.webp'
     return '/demo/replay-' + (wide.matches ? 'wide-' : '') + steps[n][0] + '.webp'
   }
@@ -158,8 +165,8 @@ function startReplay(root) {
       : 'Drag the joystick to walk or drag its handle to move it. Follow the gold beam or tap Campus in the bottom dock.'
     find('body').textContent = studio && file === 'walk' ? studioWalk : studioTitle ? 'Enter the City to explore, or Try First Lesson to jump to Campus as a guest.' : studio && mentor ? 'Watch Zahra’s 10-second Studio lesson, in 1080p HD on a fast connection. Data Saver uses the standard video.' : wide.matches && file === 'walk'
       ? 'Follow the gold beam to Campus or select the lesson button. Use WASD or the arrow keys to walk and drag to look around.' : body
-    find('stamp').hidden = !studioSample && file !== 'proof' && file !== 'cv'
-    find('stamp').textContent = studioSample ? 'Game UI · sample progress' : 'Example only'
+    find('stamp').hidden = !studioSample && !['proof','cv','wallet','arcade'].includes(file)
+    find('stamp').textContent = file === 'wallet' ? 'Practice only · captured prices' : file === 'arcade' ? 'Actual engine capture' : studioSample ? 'Game UI · sample progress' : 'Example only'
     for (const chapter of chapters) {
       if (chapter.dataset.demoStep === chapterAt[file]) chapter.setAttribute('aria-current','step')
       else chapter.removeAttribute('aria-current')

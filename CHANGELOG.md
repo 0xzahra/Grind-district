@@ -1,0 +1,27 @@
+# Changelog
+
+This log records meaningful, verified product changes. Release identifiers describe their status; a preview is not a production release. See the README's development history for older changes.
+
+## Unreleased — repository and integration readiness
+
+- Reporting policy, contribution guide, reproducible repository verification and a proposed integration readiness checklist.
+- Open Source Observer registry submission is awaiting review; no endorsement or active external integration is claimed.
+- Test-only EAS proof schema and dedicated test issuer are prepared; public registration still awaits free testnet gas.
+- Practice wallet uses native asset labels and live CoinGecko reference prices; no real token transfers or balance purchases.
+
+## Production Studio release — 2026-12-23
+
+- Release 43e9cdb: transparent building glazing, furnished interiors, visitor badge and proximity contrast fixes, updated intro, media and guides, Grind Immersion park simulators. Production release was verified on mobile and desktop WebGL.
+
+## Studio Preview — 2026-12-22
+
+Test commit [5591fdc](https://github.com/0xzahra/Grind-district/commit/5591fdc1a64b0fa828eb74a6678d62b49871b55c), published on the dedicated `studio-redesign` test site only. [Try the preview](https://grind-district-git-studio-redesign-zahra-projects.vercel.app/).
+
+- Refined mobile and desktop controls, contrast, menu, Campus and mentor bubble; blocked premature lesson quiz opening.
+- Updated city architecture, interiors, scenery, cars, Metro, characters and animation; seven playable upper-floor interiors and three original humanoid agent skins.
+- Rendered all 32 existing standalone English portrait lesson films at native 1080 × 1920, 24 fps; exact original AAC and clip timing verified. Data Saver and existing interactive narration remain available.
+- Separated the authenticated wallet from simulated play balance; added a preview of $5 USDC for 10,000 nonwithdrawable game dollars with a displayed 2% fee. Isolated test payment ledger and catalog tests passed; actual payment remains disabled.
+- Updated README, visual evidence, GDD, interactive demo and guide.
+- Local TypeScript/build and automated tests, 390×844 and 1280×800 real WebGL guest-entry tests passed; the hosted preview returned HTTP 200 and all 32 hosted films matched their verified checksums. No physical-device frame rate is claimed. The production branch was not changed; owner review remains required.
+
+See [Studio GDD](docs/GDD.md) and [wallet design constraints](docs/studio-wallet-packs.md).
