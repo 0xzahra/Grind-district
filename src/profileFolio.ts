@@ -3,6 +3,7 @@ import './profileFolio.css'
 // Authored outline symbols. They are decoration; each control retains a text label.
 const paths = {
   cv: 'M6 2h8l4 4v16H6z M14 2v5h4 M9 11h6m-6 4h6m-6 4h4',
+  'practice-portfolio': 'M5 4h14v16H5z M8 8h8m-8 4h8m-8 4h5',
   persona: 'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 6 0 0 1 16 0',
   activity: 'M3 20v-6m5 6V9m5 11V5m5 15V2',
   daybook: 'M5 3h14v18H5z M3 7h4m-4 5h4m-4 5h4m3-9h6m-6 4h6m-6 4h4',

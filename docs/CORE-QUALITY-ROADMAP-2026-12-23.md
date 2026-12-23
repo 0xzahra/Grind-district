@@ -30,3 +30,6 @@ The 3D city remains the main game. This is a phased product repair, not a produc
 
 ## Dependency audit
 Fresh npm production audit reports 13 affected packages (7 high, 6 moderate, no critical), with no automatic fix offered. Affected high packages: Privy API base, Ethereum and JS SDK core, abitype, ox, viem and zod. This is not proof that every advisory is directly reachable in the game. Lockfile install also reports a Privy/viem peer version warning. Keep checkout disabled and review supported upgrades with account/auth regression and testnet verification before making any wallet stack changes. Do not use forced audit upgrades.
+
+## First day mission — A familiar name
+One coherent optional loop: Internet lesson (existing graded pass) → fictional Scam Inbox case (existing safe decision) → private learner-authored explanation → next canonical lesson. The guest starter receipt links into the city experience; Profile and Campus expose the same case and Profile gives early access to the existing local private practice portfolio. No new economy, rank, public credential, unlock, or real wallet calls. English first. Verified in a 390px browser using the real text-mode lesson, unsafe then safe case choice, storage and next lesson; actual handset performance still untested.

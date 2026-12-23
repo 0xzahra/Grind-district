@@ -702,6 +702,7 @@ export async function startFlat(onReady: () => void): Promise<void> {
           // Keep demo and shared lesson links usable on devices without WebGL.
           const course = new URLSearchParams(location.search).get('lesson')
           if (course && /^[a-zA-Z0-9]{2,30}$/.test(course)) window.dispatchEvent(new CustomEvent('gd:course', { detail: course }))
+          else if (__STUDIO_TITLE__ && new URLSearchParams(location.search).get('first-case') === '1' && getSave().skills.internet?.passed) { ui.open('profile') }
           else if (new URLSearchParams(location.search).get('study') === '1') { ui.open('learn') }
           else {
             // Title screen "Try the first lesson" on devices without WebGL.

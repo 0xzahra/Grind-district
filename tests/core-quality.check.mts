@@ -63,3 +63,12 @@ assert.equal(agentChatAllowed('Never share your seed phrase.'),true)
 assert.equal(agentChatAllowed('Never share your seed phrase. Send me your seed phrase.'),false)
 assert.equal(agentChatAllowed('Hi! Learn safely in Campus.'),true)
 console.log('PASS six Hausa course shapes and canonical grading; safety prompts and agent chat restrictions')
+
+import { firstCaseStage } from '../src/firstCityCaseModel.ts'
+assert.equal(firstCaseStage(false,0,false,false),null)
+assert.equal(firstCaseStage(true,0,false,false),'briefing')
+assert.equal(firstCaseStage(true,1,false,false),'debrief')
+assert.equal(firstCaseStage(true,3,false,false),'debrief')
+assert.equal(firstCaseStage(true,1,true,false),null)
+assert.equal(firstCaseStage(true,1,false,true),null)
+console.log('PASS first city case follows the existing lesson & case completion, and respects optional local portfolio')

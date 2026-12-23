@@ -1,4 +1,5 @@
-import { clampRoomCameraEye } from './roomCameraBounds.ts'
+µ¨¥zºè¯
+â¶)à²Ö§uªÝ¢ëiºÐk¢G§¦*^import { clampRoomCameraEye } from './roomCameraBounds.ts'
 import './cityStatsDashboard.css'
 import type { DistrictExplorer } from './districtExplorer.ts'
 import { cityMentor } from './cityMentor.ts'
@@ -598,7 +599,9 @@ const apiAgents = createRemoteAgents(scene)
     // High: on computers the screen's own density, up to 4K (3840x2160 worth of pixels); the scaler (quality.ts)
     // climbs there only while frames stay easy. Phones stay at 2x: smooth beats extra pixels on a small screen.
     const native4k = Math.max(1, Math.min(dpr, 3, Math.sqrt((3840 * 2160) / Math.max(1, window.innerWidth * window.innerHeight))))
-    // Computers with graphics built into the processor keep High at 2x on Auto: the full 4K density made them crawl.
+    // Computers with graphics built into the processor keep High at 2x on Auto: the µ¨¥zºè¯
+â¶)à²Ö§uªÝ¢ëiºÐk¢G§¦*^µ¨¥zºè¯
+â¶)à²Ö§uªÝ¢ëiºÐk¢G§¦*^full 4K density made them crawl.
     const pcHigh = autoPerformance() && integratedGpu() ? Math.min(dpr, 2) : native4k
     const ratio = graphics === 'high' ? (coarseDev ? Math.min(dpr, 2) : pcHigh) : Math.min(dpr, graphics === 'low' ? (coarseDev ? 1.5 : 1.25) : (coarseDev ? 1.75 : 1.5))
     // Bound the cost of full-screen passes on tall, high-density phones.
@@ -881,7 +884,8 @@ const apiAgents = createRemoteAgents(scene)
   })
   // Zahra's welcome tour: once per device, after the first-run intro card closes; Settings can replay it.
   // It waits, however long sign-up takes, until the player is actually standing in the city: title screen gone,
-  // no sign-in dialog, card or panel open, not inside a room. Then it starts after two calm seconds.
+  // no sign-in dialog, card or panel open, not inside a room. Thenµ¨¥zºè¯
+â¶)à²Ö§uªÝ¢ëiºÐk¢G§¦*^ it starts after two calm seconds.
   let tourWaiting = false
   // A tour the player asks for (from the menu) also takes over one that is already waiting to start.
   let tourAsked = false
@@ -1376,7 +1380,9 @@ const apiAgents = createRemoteAgents(scene)
   // All three shortcuts share a CSS row; opening the camera drawer never repositions its button.
   const camDock = document.getElementById('cam-dock')
   const camToggle = document.querySelector<HTMLButtonElement>('#cam-toggle')
-  const camPanel = document.querySelector<HTMLElement>('#cam-panel')
+ µ¨¥zºè¯
+â¶)à²Ö§uªÝ¢ëiºÐk¢G§¦*^µ¨¥zºè¯
+â¶)à²Ö§uªÝ¢ëiºÐk¢G§¦*^ const camPanel = document.querySelector<HTMLElement>('#cam-panel')
   if (camDock) camDock.hidden = false
   camToggle?.addEventListener('click', (e) => {
     e.stopPropagation()
@@ -1646,7 +1652,8 @@ const apiAgents = createRemoteAgents(scene)
   })
   const renderNotes = () => noteInbox.render(sheetBody)
   const enterNotes = () => {
-    noteInbox.reset()
+    noteInboµ¨¥zºè¯
+â¶)à²Ö§uªÝ¢ëiºÐk¢G§¦*^x.reset()
     openSheet('Notifications', renderNotes, 'notes')
     sheetBody.scrollTop = 0
     sheetTitle.tabIndex = -1
@@ -1890,7 +1897,8 @@ const apiAgents = createRemoteAgents(scene)
     isOpen: (title) => !ccSheet.hidden && sheetTitle.textContent === title,
   })
   must('#cc-bell').addEventListener('click', enterNotes)
-  const openCareer = (tab?: unknown) => openSheet('Career', () => renderCareer(sheetBody, (to) => { follow(to) }, () => { void publishProfile() }, typeof tab === 'string' ? tab : 'courses'), 'career')
+  coµ¨¥zºè¯
+â¶)à²Ö§uªÝ¢ëiºÐk¢G§¦*^nst openCareer = (tab?: unknown) => openSheet('Career', () => renderCareer(sheetBody, (to) => { follow(to) }, () => { void publishProfile() }, typeof tab === 'string' ? tab : 'courses'), 'career')
   const openFeed = () => openSheet('City Feed', () => renderFeed(sheetBody, (to) => { follow(to) }))
   window.addEventListener('gd:career', (e) => { setCC(true); openCareer((e as CustomEvent).detail) })
   // Career > Lessons: close the control centre first (same order as every other menu item), then open that exact
@@ -2453,7 +2461,9 @@ const apiAgents = createRemoteAgents(scene)
   document.getElementById('nav-players')?.addEventListener('click', openPlayersPanel)
   window.addEventListener('gd:players', openPlayersPanel)
   // Dance: started from the Players panel (it used to be a key that sat on screen the whole time), any move stops
-  // it. Everyone in the room sees it (net.ts emote), and skits film it.
+  // it. Everyone in the room seesµ¨¥zºè¯
+â¶)à²Ö§uªÝ¢ëiºÐk¢G§¦*^µ¨¥zºè¯
+â¶)à²Ö§uªÝ¢ëiºÐk¢G§¦*^ it (net.ts emote), and skits film it.
   let dancing = false
   const setDance = (on: boolean) => {
     if (dancing === on) return
@@ -2772,7 +2782,8 @@ const apiAgents = createRemoteAgents(scene)
     if (key === actShown) return
     actShown = key
     actEl.querySelector('b')!.textContent = title
-    actEl.querySelector('small')!.textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')} left`
+    actEl.querySelector('small')!.textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, 'µ¨¥zºè¯
+â¶)à²Ö§uªÝ¢ëiºÐk¢G§¦*^0')} left`
     const fill = actEl.querySelector<SVGCircleElement>('.ac-fill')!, c = 2 * Math.PI * 15
     fill.style.strokeDasharray = `${c}`
     fill.style.strokeDashoffset = `${c * (1 - Math.min(1, Math.max(0, left / Math.max(0.01, total))))}`
@@ -3078,7 +3089,8 @@ const apiAgents = createRemoteAgents(scene)
   let activeSpot: string | null = null
   // --- Driving and boating (ride.ts, loaded on the first ride). The stick drives; the action button gets out.
   let rideMod: typeof import('./ride.ts') | null = null
-  let ride: Ride | null = null
+  let ride: Ride | nµ¨¥zºè¯
+â¶)à²Ö§uªÝ¢ëiºÐk¢G§¦*^ull = null
   let rideBusy = false
   let rideCam = { dist: 0, pitch: 0 }
   const rideBlockers: Obstacle[] = []
@@ -3394,7 +3406,8 @@ const apiAgents = createRemoteAgents(scene)
   // The Chain Gallery (cityGallery.ts): the Chain Atlas hall on the old Atlas site; its blocks open the atlas pages.
   let cityGallery: CityGallery | null = null
   function ensureGallery() {
-    if (cityGallery) return
+    if (cityGµ¨¥zºè¯
+â¶)à²Ö§uªÝ¢ëiºÐk¢G§¦*^allery) return
     cityGallery = buildCityGallery(scene, { obstacles: world.obstacles, toast: (t) => ui.toast(t) })
     streetSpots.push(...cityGallery.spots)
   }
@@ -3899,7 +3912,8 @@ const apiAgents = createRemoteAgents(scene)
       // On a ride you sit: in the coaster car, on the wheel's bench, on a carousel horse, down the slides.
       const rs = homes!.rideSeat
       if (rs && seating.sitting !== rideSeat) {
-        boardingYaw = camYaw
+        boardingYaw = camYµ¨¥zºè¯
+â¶)à²Ö§uªÝ¢ëiºÐk¢G§¦*^aw
         if (seating.sitting) seating.stand()
       }
       if (rs) { rideSeat.x = pos.x; rideSeat.z = pos.z; rideSeat.yaw = rs.yaw; rideSeat.y = rs.y; if (!seating.sitting) seating.sit(rideSeat, avatar.object) }
@@ -4763,6 +4777,11 @@ ${autoPerformance()?'Auto':liteOn()?'Light':'Full'} / ${getSave().graphics}`
           if (shared) ui.open('shared', { shared })
         } else if (!guidedCity && /^[0-9a-f-]{36}$/i.test(cityRequest.get('summit')??'')) {
           void import('./summitDesk.ts').then(m=>m.openSummitDesk()).catch(()=>ui.toast('Open the Conference centre for registration.'))
+        } else if (__STUDIO_TITLE__ && !guidedCity && cityRequest.get('first-case') === '1' && getSave().skills.internet?.passed) {
+          // A starter receipt opens the existing profile and optional mission, never a grade or grant.
+          ui.open('profile')
+          cityRequest.delete('first-case')
+          const query=cityRequest.toString();history.replaceState(null,'',location.pathname+(query?'?'+query:'')+location.hash)
         } else if (!guidedCity && linkedPractice) {
           // An explicit practice link opens the same real lab as a Campus practice button.
           // It never authorises a trade, a wallet signature or an external action.

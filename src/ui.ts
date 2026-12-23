@@ -1,10 +1,13 @@
-import './studioCharacterGallery.css'
+µ¨¥zºè¯
+â¶)à²Ö§uªÝ¢ëiºÐk¢G§¦*^import './studioCharacterGallery.css'
 import { sectionCredentials, missingSectionLessons } from './campusSections.ts'
 import { openSectionCertificate, earlierCertificates } from './sectionCertificate.ts'
 import './gadgetCatalog.css'
 import { studioDeviceProduct } from './studioGadgetProduct.ts'
 import { screenTimeBox } from './screenTimeView.ts'
 import { runLab } from './practiceLab.ts'
+import { firstCityCaseCard } from './firstCityCase.ts'
+import { evidencePanel } from './portfolioEvidence.ts'
 import { mountStudyDesk, studyNavigate, type StudyPage } from './studioStudyDesk.ts'
 import './boutiqueDesktop.css'
 import { browseWardrobe, wardrobeView, pieceDetails, type Collection } from './boutiqueGrid.ts'
@@ -359,7 +362,8 @@ function driveAlphaRow(): HTMLElement {
   const out = document.createElement('output')
   const set = (v: number) => { const a = applyDriveAlpha(v); range.value = String(a); out.textContent = `${a}%`; try { localStorage.setItem(DRIVE_ALPHA, String(a)) } catch { /* private mode */ } }
   const now = applyDriveAlpha(); range.value = String(now); out.textContent = `${now}%`
-  range.setAttribute('aria-label', 'Driving keys transparency')
+  range.setAttribute('aria-label', 'Driving keys transparencµ¨¥zºè¯
+â¶)à²Ö§uªÝ¢ëiºÐk¢G§¦*^y')
   range.addEventListener('input', () => set(Number(range.value)))
   row.append(range, out)
   return row
@@ -696,7 +700,9 @@ export function mountUi(
     const rankBox = document.createElement('div'); rankBox.className = 'prof-ranks'
     hooks.ranks?.(rankBox)
     const staffKey = button('Staff at home', 'ghost', () => { void import('./staff.ts').then((m) => m.openStaffDesk()) })
-    const top = document.createElement('div'); top.className = 'folio-top'; top.append(hero, proof, profileDisclosure('cards', 'My card', false, cards))
+    const top = document.createElement('div'); top.className = 'folio-top'; top.append(hero, proof)
+    if (__STUDIO_TITLE__) top.append(firstCityCaseCard(() => runLab('risk', true, {space:'scamInbox'}), id => open('learn', {course:id})))
+    top.append(profileDisclosure('cards', 'My card', false, cards))
     const pouch = renderRewardWallet()
     pouch.querySelector(':scope > h3')?.remove()
     pouch.classList.remove('glass')
@@ -725,6 +731,18 @@ export function mountUi(
       profileDisclosure('share', 'Invite friends', false, invite),
       profileDisclosure('wallet', 'Rewards wallet (Base)', false, pouch),
     )
+    if (__STUDIO_TITLE__ && cardOwner) {
+      const portfolioSlot = slotKey()
+      const portfolioHost = document.createElement('div')
+      const privatePortfolio = profileDisclosure('practice-portfolio', 'My private practice portfolio', false, portfolioHost)
+      const renderPortfolio = () => {
+        if (!privatePortfolio.open || !own() || slotKey() !== portfolioSlot) return
+        portfolioHost.replaceChildren(evidencePanel(portfolioSlot, () => own() ? slotKey() : ''))
+      }
+      privatePortfolio.addEventListener('toggle', renderPortfolio)
+      register.insertBefore(privatePortfolio, cvFold.nextSibling)
+      if (privatePortfolio.open) queueMicrotask(renderPortfolio)
+    }
     if (__STUDIO_TITLE__) {
       // Account-scoped in-game possessions. The public CV/profile payload stays
       // unchanged: local property layouts, addresses and balances remain private.
@@ -782,7 +800,8 @@ export function mountUi(
       top.append(wrappedKey)
     }
     const disclaimer = advice(); disclaimer.classList.add('folio-disclaimer')
-    layout.append(top, register, disclaimer)
+    layout.append(top, register, disclaimµ¨¥zºè¯
+â¶)à²Ö§uªÝ¢ëiºÐk¢G§¦*^er)
     const card = frame('Profile', layout)
     card.classList.add('glass-sheet', 'player-profile', 'profile-folio')
     return card
@@ -938,6 +957,7 @@ export function mountUi(
         }, true))
         body.prepend(choose)
       }
+      if (__STUDIO_TITLE__) body.prepend(firstCityCaseCard(() => runLab('risk', true, {space:'scamInbox'}), showCourse))
       body.append(advice())
     }
     const showCourse = (id: SkillId, autoplay = false) => {
@@ -972,7 +992,8 @@ export function mountUi(
                 journeyStep('lesson_complete', { course: id })
                 finish('Added to your CV Â· Can position and share work clearly', result.rankedUp)
               }
-              const verify = import('./certMint.ts').then(m => m.verifyCourse(course, answers)).catch(() => false)
+              const verify = import('./certµ¨¥zºè¯
+â¶)à²Ö§uªÝ¢ëiºÐk¢G§¦*^Mint.ts').then(m => m.verifyCourse(course, answers)).catch(() => false)
               showList()
               if (section && qualifies()) void openSectionCertificate(section.id, verify)
             },
@@ -1278,7 +1299,8 @@ export function mountUi(
       if (list.length) collections.push({ title, list, premium })
     }
     const all = PIECES.filter((x) => mineOf(x) && !x.pass)
-    const by = (slot: Slot, paid: boolean) => all.filter((x) => x.slot === slot && !x.kind && (x.usd > 0) === paid)
+    conµ¨¥zºè¯
+â¶)à²Ö§uªÝ¢ëiºÐk¢G§¦*^st by = (slot: Slot, paid: boolean) => all.filter((x) => x.slot === slot && !x.kind && (x.usd > 0) === paid)
     const passPieces = PIECES.filter((x) => mineOf(x) && x.pass)
     rail('Everyday looks', by('look', false), false)
     rail('Tops & dresses', by('top', false), false)
