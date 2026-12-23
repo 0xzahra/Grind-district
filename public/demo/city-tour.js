@@ -56,6 +56,9 @@ function startReplay(root) {
     ['arcade', null, '', 'Explore Grind Immersion',
       'Choose Orbit Run or Reef Drift in the free park arcade. District Explorer is a third first-person city experience: choose a landmark, walk and turn, then return to your original player position.',
       'Actual District Explorer first-person city capture of the Campus neighborhood.'],
+    ['summit', null, '', 'Visit the expanded Conference Centre',
+      'Open the City map and find Conference. The existing venue now has 1,008 modeled seats, a stage, workshop and registration lobby. Real summit registration and streaming are not open; the original practice events remain.',
+      'Actual game-engine capture of the expanded Summit auditorium.'],
     ['proof', null, '', 'See how certificates work',
       'Each passed lesson adds to your in-game CV. Earn a certificate by finishing the required lessons in a section and its final check if there is one. Optional Playground drills do not award certificates on their own.',
       'An example of the in-game certificate screen, not an award for the first lesson.'],
@@ -66,7 +69,7 @@ function startReplay(root) {
   // Preserve links people shared from the old navigation-first replay.
   const legacy = ['enter','path','walk','walk','walk','walk','lesson','proof','cv','cv','practice','walk','practice']
   const chapterAt = {enter:'enter',path:'enter',walk:'enter',lesson:'lesson',mentor:'lesson',
-    practice:'practice',market:'market',creator:'practice',wallet:'wallet',arcade:'arcade',proof:'proof',cv:'proof'}
+    practice:'practice',market:'market',creator:'practice',wallet:'wallet',arcade:'arcade',summit:'summit',proof:'proof',cv:'proof'}
 
   const find = id => root.querySelector('#' + id)
   const phone = find('phone'), screen = find('screen'), spot = find('spot'), firstLesson = find('spot-lesson')
@@ -91,11 +94,12 @@ function startReplay(root) {
   const currentOpening = n => studio && steps[n][0] === 'enter'
   // These screens were captured at the same sizes as the Studio opening. Keep the
   // original replay intact on production; only Studio builds choose this set.
-  const studioScene = n => ['wallet','arcade','market'].includes(steps[n][0]) || (studio && ['path','walk','lesson','creator','proof','cv'].includes(steps[n][0]))
+  const studioScene = n => ['wallet','arcade','market','summit'].includes(steps[n][0]) || (studio && ['path','walk','lesson','creator','proof','cv'].includes(steps[n][0]))
   const source = n => {
     if (currentOpening(n)) return studioOpen().image
     if (studio && steps[n][0] === 'walk') return '/screens/studio/clear-walk-' + (wide.matches ? 'desktop' : 'phone') + '.webp'
     if (steps[n][0] === 'market') return '/screens/studio/market-venues-' + (wide.matches ? 'desktop' : 'phone') + '.webp'
+    if (steps[n][0] === 'summit') return '/screens/studio/summit-auditorium-1280.jpg'
     if (steps[n][0] === 'arcade') return '/screens/studio/explorer-' + (wide.matches ? 'plaza-desktop' : 'campus-phone') + '.webp'
     if (studioScene(n)) return '/screens/studio/replay-' + steps[n][0] + '-' + (wide.matches ? 'desktop' : 'phone') + '.webp'
     return '/demo/replay-' + (wide.matches ? 'wide-' : '') + steps[n][0] + '.webp'
@@ -127,7 +131,7 @@ function startReplay(root) {
     const [file, , mobileLabel, heading, body, alt] = steps[n]
     const box = activeBox(n)
     const studioTitle = currentOpening(n)
-    const [sceneWidth, sceneHeight] = studioTitle || studioScene(n) ? studioOpen().size : wide.matches ? [1366, 768] : [390, 844]
+    const [sceneWidth, sceneHeight] = file === 'summit' ? [1280,800] : studioTitle || studioScene(n) ? studioOpen().size : wide.matches ? [1366, 768] : [390, 844]
     const studioSample = studio && ['creator','proof','cv'].includes(file)
     const sampleAlt = {
       creator: 'The Studio game’s practice NFT Marketplace with sample collections.',
@@ -169,8 +173,8 @@ function startReplay(root) {
       : 'Drag the joystick to walk or drag its handle to move it. Follow the gold beam or tap Campus in the bottom dock.'
     find('body').textContent = studio && file === 'walk' ? studioWalk : studioTitle ? 'Enter the City to explore, or Try First Lesson to jump to Campus as a guest.' : studio && mentor ? 'Watch Zahra’s 10-second Studio lesson, in 1080p HD on a fast connection. Data Saver uses the standard video.' : wide.matches && file === 'walk'
       ? 'Follow the gold beam to Campus or select the lesson button. Use WASD or the arrow keys to walk and drag to look around.' : body
-    find('stamp').hidden = !studioSample && !['proof','cv','wallet','arcade','market'].includes(file)
-    find('stamp').textContent = file === 'market' ? 'Practice only · simulated fill' : file === 'wallet' ? 'Practice only · captured prices' : file === 'arcade' ? 'Actual engine capture' : studioSample ? 'Game UI · sample progress' : 'Example only'
+    find('stamp').hidden = !studioSample && !['proof','cv','wallet','arcade','market','summit'].includes(file)
+    find('stamp').textContent = file === 'market' ? 'Practice only · simulated fill' : file === 'wallet' ? 'Practice only · captured prices' : file === 'summit' ? 'Venue only · registration closed' : file === 'arcade' ? 'Actual engine capture' : studioSample ? 'Game UI · sample progress' : 'Example only'
     for (const chapter of chapters) {
       if (chapter.dataset.demoStep === chapterAt[file]) chapter.setAttribute('aria-current','step')
       else chapter.removeAttribute('aria-current')
