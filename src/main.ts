@@ -1,4 +1,5 @@
 import './cityStatsDashboard.css'
+import type { DistrictExplorer } from './districtExplorer.ts'
 import { cityMentor } from './cityMentor.ts'
 import { scamInboxReady } from './scamInboxPractice.ts'
 import { buildCityGallery, type CityGallery } from './cityGallery.ts'
@@ -3271,6 +3272,8 @@ const apiAgents = createRemoteAgents(scene)
   ;(window as unknown as { __ride?: () => Ride | null }).__ride = import.meta.env.DEV ? () => ride : undefined
   // --- Luxury homes (homes.ts, loaded on the first visit). levelY lifts the player to the home's floor.
   let homes: Homes | null = null
+  let districtExplorer: DistrictExplorer | null = null
+  let explorerOpening = false
   let levelY = 0
   let homeCam = { dist: 0, pitch: 0 }
   let ridePitchSaved: number | null = null
@@ -3334,6 +3337,7 @@ const apiAgents = createRemoteAgents(scene)
     } finally { homeBusy = false }
   }
   const leaveHome = () => {
+    districtExplorer?.close()
     if (!homes?.inside) return
     noteInside(null)
     if (seating.sitting) reanchorView()
@@ -3349,6 +3353,20 @@ const apiAgents = createRemoteAgents(scene)
     avatar.object.position.set(pos.x, 0, pos.z)
     exitCooldown = 0.8
   }
+  window.addEventListener('gd:district-explorer', () => {
+    if (!__STUDIO_TITLE__ || homes?.inside !== 'park' || districtExplorer || explorerOpening || homeBusy) return
+    explorerOpening = true
+    void import('./districtExplorer.ts').then(({ openDistrictExplorer }) => {
+      if (homes?.inside !== 'park' || districtExplorer) return
+      ensureGallery()
+      ui.close(); cancelWalk(); input.clear()
+      districtExplorer = openDistrictExplorer({ camera, obstacles: world.obstacles, onClose: () => {
+        districtExplorer = null
+        cameraReady = false; input.clear()
+        world.tick(elapsed, focus.set(pos.x, 0, pos.z)); physSky.setPhase(dayPhase, focus)
+      } })
+    }).catch(() => ui.toast('District Explorer is unavailable on this device.')).finally(() => { explorerOpening = false })
+  })
   window.addEventListener('gd:home', (e) => {
     const d = (e as CustomEvent<{ op: string; id?: HomeId; viewing?: boolean; style?: StyleId; at?: [number, number] }>).detail
     if (d.op === 'enter' && d.id) void enterHome(d.id, !!d.viewing, d.at)
@@ -4567,6 +4585,17 @@ const apiAgents = createRemoteAgents(scene)
     const menuOpen = menuHold()
     const sheetOpen = document.body.classList.contains('sheet-open')
     const quietMentor = mentor.isOpen() && !!walkTrip?.quietHome
+    if (revealed && districtExplorer) {
+      studioGovernor.reset(); input.clear()
+      try {
+        districtExplorer.frame(dt)
+        const p = districtExplorer.position()
+        world.tick(elapsed, focus.set(p.x, 0, p.z))
+        physSky.setPhase(dayPhase, focus)
+        post.render(); checkBlank()
+      } catch { districtExplorer.close(); ui.toast('District Explorer returned you to the arcade.') }
+      return
+    }
     const practiceOpen = !!document.querySelector('dialog.gd-lab[open]')
     if (revealed && !runningArrival && (menuOpen || sheetOpen || quietMentor || practiceOpen)) {
       studioGovernor.reset()

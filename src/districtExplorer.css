@@ -1,0 +1,22 @@
+body.district-explorer-on :is(#hud,#stick,#studio-hud-top,#studio-hud-dock,#city-quick-dock,#studio-proximity,#floating-inbox,#ask-zahra,#online-chip,.studio-first-step,.studio-welcome){visibility:hidden!important}
+dialog.gd-lab.gd-district-explorer{position:fixed!important;inset:0!important;margin:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;border:0!important;border-radius:0!important;display:flex;flex-direction:column;background:transparent!important;padding:12px!important;overflow:hidden!important;box-shadow:none!important;color:#faf2df!important;box-sizing:border-box}
+dialog.gd-district-explorer:not([open]){display:none!important}
+dialog.gd-district-explorer::backdrop{background:transparent!important;backdrop-filter:none!important}
+.gd-district-explorer .de-head,.gd-district-explorer .de-controls{border:1px solid #c9a96a;border-radius:16px;background:linear-gradient(155deg,#174c3be8,#08291fe8);padding:10px;color:#fff2db;box-shadow:0 4px 16px #031e18a0}
+.gd-district-explorer .de-head{display:flex;justify-content:space-between;align-items:center;gap:8px;align-self:flex-start;min-width:min(100%,340px)}
+.gd-district-explorer .de-head h2{font:700 22px/1.1 system-ui;color:#fff6df!important;margin:2px 0}
+.gd-district-explorer .de-head small{font:700 10px system-ui;letter-spacing:1.4px;color:#d8bc84}
+.gd-district-explorer .de-controls{align-self:center;width:min(100%,420px);box-sizing:border-box;display:grid;gap:7px}
+.gd-district-explorer .de-view{flex:1;min-height:0;position:relative;touch-action:none;cursor:grab}
+.gd-district-explorer .de-reticle{position:absolute;top:50%;left:50%;border:1px solid #ffe8b7b0;transform:translate(-50%,-50%);width:13px;height:13px;border-radius:50%;pointer-events:none}
+.gd-district-explorer button,.gd-district-explorer select{font:700 15px/1.1 system-ui!important;border:1px solid #d4b475!important;border-radius:11px!important;background:linear-gradient(#2b6855,#123b2c)!important;color:#fff6df!important;min-height:44px!important;box-sizing:border-box;box-shadow:inset 0 1px 2px #ffffff28;touch-action:none}
+.gd-district-explorer .de-exit{width:46px!important;min-width:46px!important;font-size:24px!important}
+.gd-district-explorer .de-location{display:flex;align-items:center;justify-content:space-between;gap:8px;font:600 14px system-ui}
+.gd-district-explorer select{flex:1;min-width:0!important;padding:8px;color:#fff6df!important;touch-action:auto}
+.gd-district-explorer .de-pad{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.gd-district-explorer .de-pad button{font-size:21px!important;height:49px;user-select:none;-webkit-user-select:none}
+.gd-district-explorer .de-pad .de-held{background:#207854!important}
+.gd-district-explorer .de-comfort{font:600 12px system-ui;color:#fff6df!important;display:flex;align-items:center;gap:6px}
+.gd-district-explorer .de-note,.gd-district-explorer .de-keyboard{font:500 11px/1.35 system-ui!important;margin:0!important;text-align:center;color:#e9e4d4!important}
+@media(pointer:coarse){.gd-district-explorer .de-keyboard{display:none}}
+@media(max-width:420px){dialog.gd-lab.gd-district-explorer{padding:8px!important}.gd-district-explorer .de-head{width:100%;box-sizing:border-box}.gd-district-explorer .de-head h2{font-size:19px}.gd-district-explorer .de-controls{padding:8px}}

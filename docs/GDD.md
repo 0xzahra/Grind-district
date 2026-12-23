@@ -40,6 +40,8 @@ City, Career, Skills, CV<br>
 
 **Grind Immersion VR arcade (23 December, Studio Preview).** A new walkable, glass-fronted luxury simulator pavilion in Grind Park features illuminated pod seats, a visitor desk and waiting benches. Players approach one of two pod interactions, Orbit Run (orbital passage) or Reef Drift (underwater passage), and complete a 42-second first-person 3D lane-steering activity with twelve gates. It is free and session-only, with touch buttons/swipe, keyboard arrows, pause/exit, and reduced-motion comfort mode. No wallet, payment, headset, networked rewards or changes to the learning progression. The renderer is lazy-loaded only on start and released on exit; the city renderer pauses behind the open simulator. The map includes the arcade location.
 
+**District Explorer preview experiment.** The new central pod opens a first-person visit to the real city while preserving the player's parked avatar and game state. The player can walk and turn with collision-safe movement on the existing street layout, choose Plaza, Campus, Trading Floor, Chain Gallery or McGrind, use a slower comfort mode, and exit to the arcade. The experience reuses the existing renderer; it is independent of wallet, payment, rewards and learning progress.
+
 ![Actual Grind Immersion arcade gameplay scene](../public/screens/studio/hd/vr-pavilion-l.webp)
 
 **Changelog**

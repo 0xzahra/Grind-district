@@ -24,7 +24,7 @@ export function buildParkVr(A:Arch,X:ParkCtx) {
   const name=sign('GRIND IMMERSION  •  VR ARCADE',7.8,.61,{bg:'#123e35',fg:'#f2dab0',weight:800,glowing:true});name.position.set(0,3.99,d/2+.21);g.add(name)
   const welcome=sign('CHOOSE YOUR WORLD',3.5,.4,{bg:'#173e32',fg:'#e9d8ac'});welcome.position.set(0,2.85,-d/2+.16);g.add(welcome)
   for(const s of [-1,1]) {b(.08,.045,d-.48,cyan,s*(w/2-.55),.23,0);b(.08,.045,d-.55,opal,s*(w/2-.55),4.05,0)}
-  const modes:[number,VrTheme,string,THREE.Material][]=[[-3.1,'orbit','01  ORBIT RUN',blue],[3.1,'reef','02  REEF DRIFT',cyan]]
+  const modes:[number,VrTheme|'district',string,THREE.Material][]=[[-3.1,'orbit','01  ORBIT RUN',blue],[0,'district','03  DISTRICT EXPLORER',opal],[3.1,'reef','02  REEF DRIFT',cyan]]
   let close: (()=>void)|null=null, opening=false, disposed=false
   X.onLeave(()=>{disposed=true;close?.();close=null})
   for(const [px,mode,label,accent] of modes){
@@ -40,11 +40,12 @@ export function buildParkVr(A:Arch,X:ParkCtx) {
     for(const s of [-1,1]){p(.12,.43,.92,dark,s*.53,1.04,.18);p(.10,.07,.88,gold,s*.53,1.29,.18)}
     const control=p(.43,.12,.27,gold,0,1.02,-.66);control.rotation.x=-.15
     p(.48,.22,.28,dark,0,1.12,-.61);p(.35,.07,.06,accent,0,1.16,-.44)
-    const screen=sign(mode==='orbit'?'ORBIT RUN':'REEF DRIFT',1.76,1.02,{bg:mode==='orbit'?'#172c59':'#123c46',fg:'#e6f8ff',glowing:true});screen.position.set(0,2.14,-1.105);pod.add(screen)
+    const screen=sign(mode==='orbit'?'ORBIT RUN':mode==='reef'?'REEF DRIFT':'EXPLORE CITY',1.76,1.02,{bg:mode==='orbit'?'#172c59':'#123c46',fg:'#e6f8ff',glowing:true});screen.position.set(0,2.14,-1.105);pod.add(screen)
     const placard=sign(label,2.24,.32,{bg:'#123e35',fg:'#f2dab0',glowing:true});placard.position.set(0,1.01,1.69);pod.add(placard)
     A.block(0,{x0:x+px-1.4,x1:x+px+1.4,z0:z-3.25,z1:z+.08})
-    A.use(0,{id:'park-vr-'+mode,x:x+px,z:z+.93,r:1.8,title:mode==='orbit'?'Orbit Run simulator':'Reef Drift simulator',body:'A free first-person 3D simulator. Steer through glowing gates. No headset, wallet or download needed.',enter:'Play simulator',use:()=>{
+    A.use(0,{id:'park-vr-'+mode,x:x+px,z:z+.93,r:1.8,title:mode==='orbit'?'Orbit Run simulator':mode==='reef'?'Reef Drift simulator':'District Explorer simulator',body:mode==='district'?'Explore the actual city from a first-person view, without changing your real position. Free; no headset or wallet.':'A free first-person 3D simulator. Steer through glowing gates. No headset, wallet or download needed.',enter:'Play simulator',use:()=>{
       if(opening||close||disposed)return
+      if(mode==='district'){window.dispatchEvent(new CustomEvent('gd:district-explorer'));return}
       opening=true
       void import('./parkVrExperience.ts').then(({openVrExperience})=>{
         if(disposed)return
@@ -53,13 +54,13 @@ export function buildParkVr(A:Arch,X:ParkCtx) {
     }})
   }
   // Front desk, padded waiting bench and framed wayfinding. No entry charge.
-  b(1.35,1,.72,green,0,.7,-3.5);b(1.48,.08,.80,stone,0,1.25,-3.5);b(1.38,.038,.04,gold,0,.64,-3.1)
-  A.block(0,{x0:x-.72,x1:x+.72,z0:z-3.9,z1:z-3.1})
+  b(1.35,1,.72,green,0,.7,-4.45);b(1.48,.08,.80,stone,0,1.25,-4.45);b(1.38,.038,.04,gold,0,.64,-4.05)
+  A.block(0,{x0:x-.72,x1:x+.72,z0:z-4.85,z1:z-4.05})
   for(const s of [-1,1]){
     b(2.25,.38,.60,leather,s*3.9,.40,3.95);b(2.25,.50,.14,green,s*3.9,.80,4.22)
     for(const q of [-.87,.87])b(.075,.25,.075,gold,s*3.9+q,.22,3.97)
     A.block(0,{x0:x+s*3.9-1.2,x1:x+s*3.9+1.2,z0:z+3.59,z1:z+4.29})
   }
-  A.use(0,{id:'park-vr-welcome',x,z:entryZ,r:1.8,title:'Grind Immersion',body:'Walk inside to choose Orbit Run or Reef Drift. Both simulators are free to play and use the browser controls.',enter:'Explore the arcade',use:()=>X.toast('Walk through the entrance and tap a simulator pod.')})
+  A.use(0,{id:'park-vr-welcome',x,z:entryZ,r:1.8,title:'Grind Immersion',body:'Walk inside to choose Orbit Run, Reef Drift or District Explorer. All three simulators are free to play and use browser controls.',enter:'Explore the arcade',use:()=>X.toast('Walk through the entrance and tap a simulator pod.')})
   mergeStatic(g)
 }
