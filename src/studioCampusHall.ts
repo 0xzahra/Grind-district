@@ -80,7 +80,7 @@ export function fitCampusHall(c: HallCtx) {
       put('gold',x,.55,z,.026,.64,.026)
       c.obstacles.push({kind:'box',x:c.ox+x,z:c.oz+z,hx:.29,hz:.25})
     }
-    const glass = new THREE.MeshStandardMaterial({color:0x72bfa7,roughness:.25,metalness:.05,transparent:true,opacity:.24,depthWrite:false})
+    const glass = new THREE.MeshStandardMaterial({color:0xc9e5dc,roughness:.15,metalness:.03,transparent:true,opacity:.14,depthWrite:false})
     const mats = {stone:c.std(0xe9d9bb,.78),jade:c.std(0x134438,.57,.07),gold:c.std(0xc9a96a,.39,.4),
       cloth:c.std(0x356758,.92),glass,opal:new THREE.MeshBasicMaterial({color:0xffedc4})}
     const unit = new THREE.BoxGeometry(), t = new THREE.Object3D()

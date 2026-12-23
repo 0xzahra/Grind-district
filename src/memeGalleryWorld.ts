@@ -1,6 +1,6 @@
 import { studioGalleryLounge } from './studioGalleryLounge.ts'
 import { studioRevolvingDoor } from './studioDoor.ts'
-import { STUDIO_BRASS, STUDIO_GLASS, STUDIO_STONE, studioPortal } from './studioStreets.ts'
+import { STUDIO_BRASS, STUDIO_STONE, studioPortal } from './studioStreets.ts'
 import * as THREE from 'three'
 import type { Obstacle } from './physics.ts'
 
@@ -19,7 +19,7 @@ export function buildMemeGallery(scene: THREE.Scene, obstacles: Obstacle[], play
   const hall = new THREE.Group(); hall.name = 'Meme Gallery'; scene.add(hall)
   const frame = new THREE.MeshStandardMaterial({color:0x183e34, roughness:.62})
   const floor = new THREE.MeshStandardMaterial({color:__STUDIO_TITLE__ ? 0xece1c8 : 0xe5d8b6, roughness:.85, emissive:__STUDIO_TITLE__ ? 0x786141 : 0, emissiveIntensity:.14})
-  const glass = new THREE.MeshBasicMaterial({color:__STUDIO_TITLE__ ? STUDIO_GLASS : 0x8cddc9, opacity:__STUDIO_TITLE__ ? .25 : .16, transparent:true, depthWrite:false})
+  const glass = new THREE.MeshBasicMaterial({color:__STUDIO_TITLE__ ? 0xc9e5dc : 0x8cddc9, opacity:__STUDIO_TITLE__ ? .14 : .16, transparent:true, depthWrite:false})
   const lighting = new THREE.MeshBasicMaterial({color:__STUDIO_TITLE__ ? 0xffe4a9 : 0xc5ffe1})
   function box(x:number,y:number,z:number,w:number,h:number,d:number,m:THREE.Material) {
     const o = new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m); o.position.set(x,y,z); hall.add(o); return o

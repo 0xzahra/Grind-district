@@ -243,7 +243,7 @@ export function mcgrindDining(many: boolean): Built {
   const parts: Parts = new Map()
   const steel = std(0x143b31, 0.35, 0.5), wood = std(0xa77349, 0.65)
   const warm = new THREE.MeshBasicMaterial({ color: 0xffebaf })
-  const glass = new THREE.MeshStandardMaterial({ color: 0x87e1e4, roughness: 0.18, transparent: true, opacity: 0.26, depthWrite: false })
+  const glass = new THREE.MeshStandardMaterial({ color: 0xc9e5dc, roughness: 0.15, transparent: true, opacity: 0.14, depthWrite: false })
   // Studio's service kitchen and dining room share one roof, frontage and shell.
   const studio = __STUDIO_TITLE__
   const roofX = studio ? -22.47 : -16

@@ -1,6 +1,6 @@
 import { studioGalleryLounge } from './studioGalleryLounge.ts'
 import { studioRevolvingDoor } from './studioDoor.ts'
-import { STUDIO_BRASS, STUDIO_FRAME, STUDIO_GLASS, STUDIO_STONE, studioPortal } from './studioStreets.ts'
+import { STUDIO_BRASS, STUDIO_FRAME, STUDIO_STONE, studioPortal } from './studioStreets.ts'
 // The Chain Gallery in the city (where the Chain Atlas building used to stand, south-east of the plaza): one glass hall
 // with the Chain Atlas inside it. A ring of chain blocks, one for every chain the Atlas lists, stands round the Atlas
 // stand in the middle. Tap a block (or step up to it and press the button) and that chain's atlas page opens.
@@ -135,7 +135,7 @@ export function buildCityGallery(scene: THREE.Scene, o: { obstacles: Obstacle[];
     box(W, G.h, 0.04, cx, G.h / 2, G.z1), box(0.04, G.h, D, G.x0, G.h / 2, cz), box(0.04, G.h, D, G.x1, G.h / 2, cz),
     box(W, 0.04, D, cx, G.h + 0.02, cz),
   ]
-  const glassMesh = new THREE.Mesh(merge(glass), new THREE.MeshPhysicalMaterial({ color: __STUDIO_TITLE__ ? STUDIO_GLASS : 0xcfe3ea, roughness: 0.08, metalness: 0.12, transparent: true, opacity: __STUDIO_TITLE__ ? .29 : .2, side: THREE.DoubleSide, depthWrite: false }))
+  const glassMesh = new THREE.Mesh(merge(glass), new THREE.MeshPhysicalMaterial({ color: __STUDIO_TITLE__ ? 0xc9e5dc : 0xcfe3ea, roughness: 0.08, metalness: 0.12, transparent: true, opacity: __STUDIO_TITLE__ ? .14 : .2, side: THREE.DoubleSide, depthWrite: false }))
   glassMesh.renderOrder = 3; add(glassMesh)
   // Sign over the doorway, facing the plaza.
   const sign = new THREE.Mesh(new THREE.PlaneGeometry(__STUDIO_TITLE__ ? 5.9 : 8, __STUDIO_TITLE__ ? 1.03 : 1.5), new THREE.MeshBasicMaterial({ map: signTexture(), toneMapped: false }))

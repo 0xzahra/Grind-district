@@ -104,12 +104,25 @@ export function cityVenues(scene: THREE.Scene, enter: (id: 'hotel' | 'mall') => 
   // The lobby storey is its own piece (hidden while you're inside); the floors above stay, under the roof pool.
   const hotel = new THREE.Group()
   const cx = (HOTEL.x0 + HOTEL.x1) / 2, cz = (HOTEL.z0 + HOTEL.z1) / 2, w = HOTEL.x1 - HOTEL.x0
-  const facade = tex(256, 512, (c) => { c.fillStyle = '#e9e2d6'; c.fillRect(0, 0, 256, 512); for (let y = 0; y < 16; y++) for (let x = 0; x < 6; x++) { c.fillStyle = '#2b3a48'; c.fillRect(8 + x * 41, 10 + y * 32, 30, 22); c.fillStyle = 'rgba(255,255,255,0.18)'; c.fillRect(8 + x * 41, 10 + y * 32, 30, 4) } }, [1, 1])
-  const fm = std(0xffffff, 0.55, 0.05, { map: facade })
+  const facade = tex(256, 512, (c) => { c.fillStyle = '#e9e2d6'; c.fillRect(0, 0, 256, 512); for (let y = 0; y < 16; y++) for (let x = 0; x < 6; x++) { c.fillStyle = '#2b3a48'; c.fillRect(8 + x * 41, 10 + y * 32, 30, 22); c.fillStyle = 'rgba(255,255,255,0.18)'; c.fillRect(8 + x * 41, 10 + y * 32, 30, 4); c.clearRect(9+x*41,14+y*32,28,17) } }, [1, 1])
+  const fm = std(0xffffff, 0.55, 0.05, { map: facade,alphaTest:.5,side:THREE.DoubleSide })
   // The body stops just under the roof deck's pool; a gold rim closes the top edge round it.
   cube(hotel, w, HOTEL.roof - 9.6, w, fm, cx, 8 + (HOTEL.roof - 9.6) / 2, cz)
+  cube(hotel,w-.03,HOTEL.roof-9.6,w-.03,std(0xc9e5dc,.15,.03,{transparent:true,opacity:.12,depthWrite:false}),cx,8+(HOTEL.roof-9.6)/2,cz)
+  const hotelFloors:B6[]=[]
+  for(let f=0;f<16;f++)hotelFloors.push([cx,8+f*(HOTEL.roof-9.6)/16,cz,w-.12,.16,w-.12])
+  hotel.add(merged(hotelFloors,std(0xe6d8bd,.8)))
+  cube(hotel,w*.25,HOTEL.roof-9.6,w*.25,std(0x8e987e,.8),cx,8+(HOTEL.roof-9.6)/2,cz)
   const lobbyShell = new THREE.Group(); lobbyShell.name = 'shell-hotel'
-  cube(lobbyShell, w, 8, w, std(0x1d2a35, 0.08, 0.4, { emissive: 0x2a3a48, emissiveIntensity: 0.3 }), cx, 4, cz)
+  cube(lobbyShell, w, 8, w, std(0xc7e6dd,.15,.04,{transparent:true,opacity:.14,depthWrite:false,side:THREE.DoubleSide}), cx, 4, cz)
+  cube(lobbyShell,w-.2,.18,w-.2,std(0xe6d8bd,.75),cx,.09,cz)
+  cube(lobbyShell,w*.35,4,w*.32,std(0x8e7655,.72),cx,2,cz)
+  const lobbyFrames:B6[]=[]
+  for(const side of [-1,1])for(let i=0;i<=5;i++){
+    lobbyFrames.push([cx-w/2+i*w/5,4,cz+side*w/2,.16,8,.16])
+    lobbyFrames.push([cx+side*w/2,4,cz-w/2+i*w/5,.16,8,.16])
+  }
+  lobbyShell.add(merged(lobbyFrames,std(0x42665c,.5,.2)))
   hotel.add(lobbyShell)
   const rim = std(0xd8b25a, 0.3, 0.8)
   for (const [dx, dz, ww, dd] of [[0, -w / 2, w + 1, 0.5], [0, w / 2, w + 1, 0.5], [-w / 2, 0, 0.5, w + 1], [w / 2, 0, 0.5, w + 1]] as const) cube(hotel, ww, 2.4, dd, rim, cx + dx, HOTEL.roof - 1.0, cz + dz)
@@ -131,13 +144,27 @@ export function cityVenues(scene: THREE.Scene, enter: (id: 'hotel' | 'mall') => 
     }
     c.fillStyle = '#c9d0d6'; for (let x = 0; x <= 512; x += 64) c.fillRect(x - 2, 0, 4, 512) // mullions
   }, [5, 1])
-  const glassWall = std(0xffffff, 0.18, 0.35, { map: curtain, emissive: 0x334455, emissiveIntensity: 0.25 })
+  const glassWall = std(0xc7e6dd, 0.15, 0.04, { transparent:true, opacity:.14, depthWrite:false, side:THREE.DoubleSide })
+  // The legacy painted frontage is replaced by a lightweight real floor and grid.
+  curtain.dispose()
+  const mullion=std(0x42665c,.5,.2)
+  const floorFinish=std(0xe6d8bd,.75)
+  const mallW=MALL.x1-MALL.x0,mallD=MALL.z1-MALL.z0
+  for(const y of [0,6])cube(mall,mallW-.2,.24,mallD-.2,floorFinish,mx,y+.12,mz)
+  const mallFrames:B6[]=[]
+  for(let i=0;i<=10;i++){
+    for(const z of [MALL.z0,MALL.z1])mallFrames.push([MALL.x0+i*mallW/10,6,z,.11,12,.12])
+    for(const x of [MALL.x0,MALL.x1])mallFrames.push([x,6,MALL.z0+i*mallD/10,.12,12,.11])
+  }
+  mall.add(merged(mallFrames,mullion))
+  const shopBack=std(0x8e7655,.72)
+  for(const y of [0,6])for(const x of [mx-9,mx+9])cube(mall,10,3.6,14,shopBack,x,y+1.92,mz)
   cube(mall, MALL.x1 - MALL.x0, 12, MALL.z1 - MALL.z0, glassWall, mx, 6, mz)
   cube(mall, MALL.x1 - MALL.x0 + 1.2, 0.9, MALL.z1 - MALL.z0 + 1.2, std(0xeef0ee, 0.5), mx, 12.3, mz)
   cube(mall, 3.2, 0.25, 12, std(0x1d2a35, 0.3, 0.6), MALL.x0 - 1.6, 4.2, mz)
   const ms = sign('GRIND MALL', 16, 3, { fg: '#14a058', weight: 900 }); ms.position.set(MALL.x0 - 0.65, 9.4, mz); ms.rotation.y = -Math.PI / 2; mall.add(ms)
   g.add(mall)
-  g.traverse((o) => { o.userData.ghost = true; o.castShadow = true })
+  g.traverse((o) => { o.userData.ghost = true; o.castShadow = !(o instanceof THREE.Mesh && !Array.isArray(o.material) && o.material.transparent) })
   scene.add(g)
   // Entrances on the edge streets: a canopy, glass doors and a sign pointing the way.
   const portal = (x: number, z: number, yaw: number, title: string, colour: string) => {

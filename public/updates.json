@@ -1678,6 +1678,12 @@
       "title": "Zara now narrates wallet types",
       "body": "Hear the difference between receiving, authorising, and who keeps the keys in the Wallet lesson. The original Wallet Safety film is still available.",
       "push": false
+    },
+    {
+      "id": "u1223-clear-city-glass",
+      "title": "Clearer city windows",
+      "body": "Look through the glass on the city buildings to see floors and fittings inside. Building entrances and travel still work as before.",
+      "push": false
     }
   ]
 }

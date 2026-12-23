@@ -36,7 +36,7 @@ export function createEstate(scene: THREE.Scene, o: { graphics: Graphics; obstac
     plaster: new THREE.MeshStandardMaterial({ color: 0xf1eee8, roughness: 0.85 }),
     timber: new THREE.MeshStandardMaterial({ ...pbrSet('brown_planks_03', 1), color: 0xc9a27e, roughness: 1 }),
     deck: new THREE.MeshStandardMaterial({ ...pbrSet('brown_planks_03', 1), color: 0xd8b48e, roughness: 1 }),
-    glass: new THREE.MeshStandardMaterial({ color: 0x2b3a44, roughness: 0.08, metalness: 0.9, envMapIntensity: 1.1 }),
+    glass: new THREE.MeshStandardMaterial({ color: 0xc8e4df, roughness: 0.14, metalness: 0.04, envMapIntensity: 0.35, transparent:true, opacity:.14, depthWrite:false, side:THREE.DoubleSide }),
     dark: new THREE.MeshStandardMaterial({ color: 0x2a2a2c, roughness: 0.6, metalness: 0.4 }),
     brass: new THREE.MeshStandardMaterial({ color: 0xb8975a, roughness: 0.4, metalness: 0.8 }),
     lawn: new THREE.MeshStandardMaterial({ ...pbrSet('leafy_grass', 1), color: 0xb6c79a, roughness: 1 }),
@@ -164,7 +164,7 @@ export function createEstate(scene: THREE.Scene, o: { graphics: Graphics; obstac
   {
     const shell = (name: string) => { const g = new THREE.Group(); g.name = name; scene.add(g); return g }
     // Visual shells only: the camera and taps pass through them (a hidden mesh would still stop a ray).
-    const add = (g: THREE.Group, m: THREE.Material, w: number, h: number, d: number, x: number, y: number, z: number) => { const me = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); me.position.set(x, y + h / 2, z); me.castShadow = true; me.receiveShadow = true; me.userData.ghost = true; me.raycast = () => undefined; g.add(me) }
+    const add = (g: THREE.Group, m: THREE.Material, w: number, h: number, d: number, x: number, y: number, z: number) => { const me = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); me.position.set(x, y + h / 2, z); me.castShadow = !m.transparent; me.receiveShadow = !m.transparent; me.userData.ghost = true; me.raycast = () => undefined; g.add(me) }
     const pen = shell('shell-penthouse')
     add(pen, M.plaster, 18, 0.3, 13, 51, 26.5, -32)
     add(pen, M.glass, 13.5, 3.1, 13, 53.25, 26.8, -32)
@@ -173,6 +173,12 @@ export function createEstate(scene: THREE.Scene, o: { graphics: Graphics; obstac
     const sky = shell('shell-skyhouse')
     const SX = -80, SZ = -18
     add(sky, M.glass, 10, 107.7, 10, SX, 0, SZ)
+    // Tower floors and circulation core remain visible through the clear curtain wall.
+    const floors=new THREE.InstancedMesh(new THREE.BoxGeometry(9.8,.15,9.8),M.plaster,33)
+    for(let f=0;f<33;f++)floors.setMatrixAt(f,new THREE.Matrix4().makeTranslation(SX,f*3.25+.075,SZ))
+    floors.instanceMatrix.needsUpdate=true;floors.computeBoundingSphere();floors.userData.ghost=true;floors.raycast=()=>undefined
+    sky.add(floors)
+    add(sky,M.stone,2.5,107.7,2.5,SX,0,SZ)
     for (const [dx, dz] of [[-5, -5], [5, -5], [-5, 5], [5, 5]] as const) add(sky, M.stone, 0.8, 107.7, 0.8, SX + dx, 0, SZ + dz)
     add(sky, M.plaster, 28, 0.3, 16, -78, 107.7, SZ)
     add(sky, M.glass, 21.4, 3.4, 16, -81.3, 108, SZ)
@@ -327,8 +333,8 @@ export function createEstate(scene: THREE.Scene, o: { graphics: Graphics; obstac
     if (!merged) continue
     worldUV(merged, mat === M.water ? 0.25 : mat === M.lawn ? 0.5 : 0.6)
     const mesh = new THREE.Mesh(merged, mat)
-    mesh.castShadow = hi && mat !== M.water && mat !== M.lawn && mat !== M.pool
-    mesh.receiveShadow = true
+    mesh.castShadow = hi && !mat.transparent && mat !== M.water && mat !== M.lawn && mat !== M.pool
+    mesh.receiveShadow = !mat.transparent
     mesh.matrixAutoUpdate = false
     scene.add(mesh)
   }

@@ -40,7 +40,7 @@ function textTexture(title:string,detail:string) {
 /** Flush, non-blocking lift doors in a wall. The visible call panel is the room's physical interaction. */
 export function studioLiftDoor(label:string,levels:string) {
   const root=new THREE.Group();root.name='Studio public lift '+label
-  const frame=mat(EMERALD,.45,.35),bronze=mat(BRASS,.35,.55),glass=mat(0x79968c,.28,.43)
+  const frame=mat(EMERALD,.45,.35),bronze=mat(BRASS,.35,.55),glass=new THREE.MeshStandardMaterial({color:0xc9e5dc,roughness:.15,metalness:.03,transparent:true,opacity:.14,depthWrite:false,side:THREE.DoubleSide})
   const mesh=(w:number,h:number,d:number,x:number,y:number,z:number,m:THREE.Material)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);root.add(o)}
   mesh(2.0,2.58,.12,0,1.29,0,frame)
   for(const x of [-.43,.43])mesh(.82,2.12,.055,x,1.1,.075,glass)

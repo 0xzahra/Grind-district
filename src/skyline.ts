@@ -65,6 +65,16 @@ function facade(kind: 'glass' | 'stone' | 'bronze', seed: number): { map: THREE.
       if (rnd() < 0.12) { ge.fillStyle = 'rgba(255,240,214,0.9)'; ge.fillRect(0, y + 1, W, fh - 9) }
     }
   }
+  if(__STUDIO_TITLE__){
+    for(let f=0;f<TILE_FLOORS;f++)for(let b=0;b<TILE_BAYS;b++){
+      const y=f*fh,x=b*bw
+      if(kind==='stone'){
+        const wx=x+10,wy=y+7,ww=bw-20,wh=fh-17
+        g.clearRect(wx+1,wy+1,ww/2-2,wh-2)
+        g.clearRect(wx+ww/2+1,wy+1,ww/2-2,wh-2)
+      }else for(let p=0;p<2;p++)g.clearRect(x+p*bw/2+2.5,y+2,bw/2-5,fh-11)
+    }
+  }
   const out = [a, e].map((c, i) => {
     const t = new THREE.CanvasTexture(c)
     if (i === 0) t.colorSpace = THREE.SRGBColorSpace
@@ -76,7 +86,7 @@ function facade(kind: 'glass' | 'stone' | 'bronze', seed: number): { map: THREE.
 }
 
 /** Lay the façade in world units: floors by height, bays along each wall; roofs plain; a lobby at street level. */
-function worldFacade(mat: THREE.MeshStandardMaterial, lobby: string): void {
+function worldFacade(mat: THREE.MeshStandardMaterial, lobby: string, glass=false): void {
   mat.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vGdW;\nvarying vec3 vGdN;')
@@ -101,7 +111,7 @@ vec2 gdUv() {
       .replace('#include <map_fragment>', `#ifdef USE_MAP
   vec4 gdTex = texture2D(map, gdUv());
   if (abs(vGdN.y) < 0.6 && vGdW.y < 4.2) gdTex.rgb = mix(gdTex.rgb, ${lobby}, 0.75);
-  diffuseColor *= gdTex;
+  diffuseColor *= ${glass ? 'vec4(0.76,0.88,0.84,1.0-gdTex.a)' : 'gdTex'};
 #endif`)
       .replace('#include <emissivemap_fragment>', `#ifdef USE_EMISSIVEMAP
   vec3 gdGlow = texture2D(emissiveMap, gdUv()).rgb;
@@ -110,7 +120,7 @@ vec2 gdUv() {
   totalEmissiveRadiance *= gdGlow;
 #endif`)
   }
-  mat.customProgramCacheKey = () => `gd-facade-${lobby}`
+  mat.customProgramCacheKey = () => `gd-facade-${lobby}-${glass}`
 }
 
 export function createSkyline(scene: THREE.Scene, graphics: Graphics) {
@@ -150,7 +160,7 @@ export function createSkyline(scene: THREE.Scene, graphics: Graphics) {
     const t = facade(k, 11 + i * 97)
     const m = new THREE.MeshStandardMaterial({
       color: 0xffffff, map: t.map, emissive: 0xffffff, emissiveMap: t.glow, emissiveIntensity: 0.02,
-      roughness: k === 'stone' ? 0.85 : 0.35, metalness: k === 'stone' ? 0 : 0.35, envMapIntensity: k === 'stone' ? 0.3 : 0.9, fog: true,
+      alphaTest:__STUDIO_TITLE__?.5:0, side:__STUDIO_TITLE__?THREE.DoubleSide:THREE.FrontSide, roughness: k === 'stone' ? 0.85 : 0.35, metalness: k === 'stone' ? 0 : 0.35, envMapIntensity: k === 'stone' ? 0.3 : 0.9, fog: true,
     })
     worldFacade(m, k === 'stone' ? 'vec3(0.32, 0.30, 0.28)' : 'vec3(0.16, 0.19, 0.22)')
     return m
@@ -162,6 +172,16 @@ export function createSkyline(scene: THREE.Scene, graphics: Graphics) {
   const box = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0)
   // Per kind: tower bodies (base + setbacks share one mesh).
   const bodies = mats.map((m) => new THREE.InstancedMesh(box, m, count * 3))
+  const glazing=__STUDIO_TITLE__?mats.map(m=>{
+    const gl=new THREE.MeshStandardMaterial({map:m.map,color:0xc9e5dc,roughness:.15,metalness:.03,transparent:true,opacity:.14,alphaTest:.005,depthWrite:false,side:THREE.DoubleSide})
+    worldFacade(gl,'vec3(0.16,0.19,0.22)',true)
+    const mesh=new THREE.InstancedMesh(box,gl,count*3)
+    mesh.renderOrder=2
+    return mesh
+  }):[]
+  const floorPlates=new THREE.InstancedMesh(box,new THREE.MeshStandardMaterial({color:0xd6cbb7,roughness:.94}),count*65)
+  const cores=new THREE.InstancedMesh(box,new THREE.MeshStandardMaterial({color:0x8d9c95,roughness:.95}),count*3)
+  let nFloors=0,nCores=0
   const used = [0, 0, 0]
   const parapets = new THREE.InstancedMesh(box, roofMat, count * 2)
   const plant = new THREE.InstancedMesh(box, plantMat, count * 3)
@@ -190,6 +210,14 @@ export function createSkyline(scene: THREE.Scene, graphics: Graphics) {
     m.position.set(x, y, z); m.rotation.set(0, -a, 0); m.scale.set(w, h, d); m.updateMatrix()
     bodies[kind]!.setMatrixAt(k, m.matrix)
     bodies[kind]!.setColorAt(k, c.setHex(tint))
+    if(__STUDIO_TITLE__){
+      glazing[kind]!.setMatrixAt(k,m.matrix)
+      m.scale.set(w*.24,h,d*.24);m.updateMatrix();cores.setMatrixAt(nCores++,m.matrix)
+      for(let f=0;f<Math.round(h/FLOOR);f++){
+        m.position.set(x,y+f*FLOOR,z);m.scale.set(w-.1,.16,d-.1);m.updateMatrix()
+        floorPlates.setMatrixAt(nFloors++,m.matrix)
+      }
+    }
   }
   for (let i = 0; i < count; i++) {
     const a = (i / count) * Math.PI * 2 + rand() * 0.05
@@ -236,8 +264,10 @@ export function createSkyline(scene: THREE.Scene, graphics: Graphics) {
     }
   }
   bodies.forEach((b, i) => { b.count = used[i]!; if (b.instanceColor) b.instanceColor.needsUpdate = true })
+  glazing.forEach((b,i)=>{b.count=used[i]!;b.instanceMatrix.needsUpdate=true})
+  floorPlates.count=nFloors;cores.count=nCores
   parapets.count = nPar; plant.count = nPlant; spires.count = nSpire; beacons.count = nSpire
-  for (const mesh of [...bodies, parapets, plant, spires, beacons]) {
+  for (const mesh of [...bodies, ...glazing, ...(__STUDIO_TITLE__?[floorPlates,cores]:[]), parapets, plant, spires, beacons]) {
     mesh.computeBoundingSphere()
     mesh.castShadow = false
     mesh.receiveShadow = false
@@ -245,7 +275,7 @@ export function createSkyline(scene: THREE.Scene, graphics: Graphics) {
     mesh.raycast = () => undefined
     scene.add(mesh)
   }
-  const all = [...bodies, parapets, plant, spires, beacons]
+  const all = [...bodies, ...glazing, ...(__STUDIO_TITLE__?[floorPlates,cores]:[]), parapets, plant, spires, beacons]
   return {
     tick(t: number, night: number) {
       for (const mt of mats) mt.emissiveIntensity = 0.01 + night * 0.32

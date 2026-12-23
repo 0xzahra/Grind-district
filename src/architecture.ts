@@ -214,7 +214,21 @@ function paintFacade(kind: Facade, seed: number, k = 1, photos: Photos = {}) {
       if (kind === 'arch') { archPath(g, o.x, o.y, o.w, o.h); g.fill() } else g.fillRect(o.x, o.y, o.w, o.h)
     }
   })
-  return { albedo, glow, rough }
+  // Complementary masks keep stone, frames and mullions opaque while glazing is
+  // a separate translucent surface. No screen-space reflection or transmission pass.
+  const panes = canvas(S, S, (g) => {
+    g.fillStyle = '#000'; g.fillRect(0,0,S,S)
+    for (let cy=0;cy<TILE;cy++) for(let cx=0;cx<TILE;cx++){
+      const o=cellRect(cx,cy)
+      g.fillStyle='#fff'
+      if(kind==='arch'){archPath(g,o.x,o.y,o.w,o.h,2);g.fill()}
+      else g.fillRect(o.x+2,o.y+2,o.w-4,o.h-4)
+      g.fillStyle='#000'
+      g.fillRect(o.x+o.w/2-1.5,o.y,3,o.h)
+      if(kind!=='arch')g.fillRect(o.x,o.y+o.h*.3,o.w,3)
+    }
+  })
+  return { albedo, glow, rough, panes }
 }
 
 /** Shopfront podium: one bay = stone piers, granite plinth, tall glazing, fascia band. */
@@ -287,7 +301,12 @@ function paintPodium(seed: number) {
     g.fillStyle = 'rgb(0,90,30)'; g.fillRect(0, H - 34, W, 34) // polished granite plinth
     g.fillStyle = 'rgb(0,22,150)'; g.fillRect(24, 120, W - 48, H - 34 - 120)
   })
-  return { albedo, glow, pbr }
+  const panes=canvas(W,H,g=>{
+    g.fillStyle='#000';g.fillRect(0,0,W,H)
+    g.fillStyle='#fff';g.fillRect(27,123,W-54,H-34-126)
+    g.fillStyle='#000';g.fillRect(24,166,W-48,5);g.fillRect(W/2-2,120,4,H-154)
+  })
+  return { albedo, glow, pbr, panes }
 }
 
 function signCanvas(title: string, studio = false): { c: HTMLCanvasElement; aspect: number } {
@@ -338,6 +357,19 @@ export function createArchitecture(o: {
   const sharp = !coarse || ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 4) >= 4 ? 2 : 1
   const photos: Photos = {}
   const repaint: Array<() => void> = []
+  const glazing = new Map<THREE.Material,THREE.MeshStandardMaterial>()
+  const registerGlazing=(m:THREE.MeshStandardMaterial,panes:HTMLCanvasElement)=>{
+    const solid=canvas(panes.width,panes.height,g=>{
+      g.fillStyle='#fff';g.fillRect(0,0,panes.width,panes.height)
+      g.globalCompositeOperation='difference';g.drawImage(panes,0,0)
+    })
+    m.alphaMap=tex(solid,false);m.alphaTest=.5;m.side=THREE.DoubleSide
+    const glass=new THREE.MeshStandardMaterial({
+      color:0xc9e5dc,roughness:.15,metalness:.03,envMapIntensity:.35,
+      alphaMap:tex(panes,false),alphaTest:.01,transparent:true,opacity:.15,depthWrite:false,side:THREE.DoubleSide,
+    })
+    glazing.set(m,glass)
+  }
   const facadeMat = (kind: Facade, seed: number) => {
     const p = paintFacade(kind, seed, sharp)
     const pbr = tex(p.rough, false)
@@ -345,6 +377,7 @@ export function createArchitecture(o: {
       map: tex(p.albedo, true), emissiveMap: tex(p.glow, true), emissive: 0xffffff, emissiveIntensity: 0,
       roughnessMap: pbr, roughness: 1, metalnessMap: pbr, metalness: 1, envMapIntensity: kind === 'glass' ? 1.15 : 0.9,
     })
+    if (__STUDIO_TITLE__) registerGlazing(m,p.panes)
     nightMats.push({ m, day: 0, night: 0.95 })
     if (kind !== 'glass' && kind !== 'render') repaint.push(() => {
       // Same seed, so the windows land exactly where the lit-window and roughness maps have them.
@@ -388,6 +421,7 @@ export function createArchitecture(o: {
   if (campusGlass) {
     // Low graphics can have little reflected sky. A reduced metallic fraction leaves
     // an emerald diffuse read on mobile instead of near-black glass.
+    if(glazing.has(F.glass))glazing.set(campusGlass,glazing.get(F.glass)!)
     campusGlass.color.setHex(0xb0d8c4)
     campusGlass.metalness = .53
     campusGlass.envMapIntensity = 1.05
@@ -396,6 +430,7 @@ export function createArchitecture(o: {
   const pod = paintPodium(7)
   const podPbr = tex(pod.pbr, false)
   const podium = new THREE.MeshStandardMaterial({ map: tex(pod.albedo, true), emissiveMap: tex(pod.glow, true), emissive: 0xffffff, emissiveIntensity: 0.12, roughnessMap: podPbr, roughness: 1, metalnessMap: podPbr, metalness: 1, envMapIntensity: 1.0 })
+  if(__STUDIO_TITLE__)registerGlazing(podium,pod.panes)
   nightMats.push({ m: podium, day: 0.1, night: 1.05 })
   const bronze = new THREE.MeshStandardMaterial({ color: 0x3b342d, roughness: 0.42, metalness: 0.75 })
   const roof = new THREE.MeshStandardMaterial({ color: 0x5d5a55, roughness: 0.96 })
@@ -409,7 +444,7 @@ export function createArchitecture(o: {
   }), true) })
   const lawn = new THREE.MeshStandardMaterial({ color: 0x5f8a45, roughness: 0.95 })
   const clearGlass = new THREE.MeshStandardMaterial({ color: 0xbfd2da, roughness: 0.04, metalness: 0.1, transparent: true, opacity: 0.22, depthWrite: false, envMapIntensity: 1.4 })
-  const doorGlass = new THREE.MeshStandardMaterial({ color: 0x8a9ea8, roughness: 0.06, metalness: 0.55, emissive: 0xffd9a8, emissiveIntensity: 0.12, envMapIntensity: 1.3 })
+  const doorGlass = new THREE.MeshStandardMaterial({ color: 0xc9e5dc, roughness: 0.12, metalness: 0.05, transparent:true, opacity:.15, depthWrite:false, side:THREE.DoubleSide, envMapIntensity: .4 })
   nightMats.push({ m: doorGlass, day: 0.12, night: 0.9 })
   const ledWarm = new THREE.MeshStandardMaterial({ color: 0x2a2620, emissive: 0xffecd0, emissiveIntensity: 0.15, roughness: 0.5 })
   const ledMint = new THREE.MeshStandardMaterial({ color: 0x1d2a26, emissive: 0x6dffc8, emissiveIntensity: 0.15, roughness: 0.5 })
@@ -422,7 +457,7 @@ export function createArchitecture(o: {
   const push = (m: THREE.Material, g: THREE.BufferGeometry) => {
     // Region batches let Three.js drop the architecture on streets outside the
     // camera's frustum. Transparent glass retains its previous global sorting.
-    const key = chunkSize > 0 && !m.transparent ? activeChunk : ''
+    const key = chunkSize > 0 ? activeChunk : ''
     const chunks = bag.get(m) ?? new Map<string, THREE.BufferGeometry[]>()
     const list = chunks.get(key) ?? []
     list.push(g.index ? g.toNonIndexed() : g)
@@ -440,6 +475,8 @@ export function createArchitecture(o: {
     for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * W * uScale, v0 + uv.getY(i) * H * vScale)
     g.rotateY(rotY).translate(cx, y0 + H / 2, cz)
     push(m, g)
+    const pane=glazing.get(m)
+    if(pane)push(pane,g.clone())
   }
   /** Four facade walls round a w x d footprint. Bays fit each face exactly so no window is cut at a corner. */
   const shell = (m: THREE.Material, w: number, d: number, y0: number, H: number, cx: number, cz: number, bay: number, floor: number, v0 = 0) => {
@@ -449,6 +486,19 @@ export function createArchitecture(o: {
     wall(m, w, H, cx, y0, cz - d / 2, Math.PI, uw, vv, v0)
     wall(m, d, H, cx + w / 2, y0, cz, Math.PI / 2, ud, vv, v0)
     wall(m, d, H, cx - w / 2, y0, cz, -Math.PI / 2, ud, vv, v0)
+  }
+  // A lightweight, real-depth interior behind exterior glazing. Shared city
+  // batches: floors, central circulation core, timber benches and warm ceiling strips.
+  // Interactive room scenes remain unchanged and retain their existing entrances.
+  const fitOut=(w:number,d:number,x:number,z:number,y:number,h:number)=>{
+    if(!__STUDIO_TITLE__)return
+    stoneBox(w-.16,.14,d-.16,x,y-.06,z,stoneStudio)
+    stoneBox(Math.min(w*.28,2.6),h-.12,Math.min(d*.32,2.8),x,y,z,podiumStudio)
+    for(const side of [-1,1]){
+      stoneBox(Math.min(w*.34,2.8),.13,.62,x,y+.76,z+side*d*.30,timber)
+      stoneBox(Math.min(w*.29,2.4),.76,.12,x,y,z+side*d*.30,podiumStudio)
+      stoneBox(Math.min(w*.45,4),.04,.10,x,y+h-.22,z+side*d*.29,ledWarm)
+    }
   }
   const podiumShell = (w: number, d: number, H: number, cx: number, cz: number) => {
     const nx = Math.max(1, Math.round(w / 2.6)), nz = Math.max(1, Math.round(d / 2.6))
@@ -516,7 +566,8 @@ export function createArchitecture(o: {
     const at = doorFrame(spec)
     const dw = Math.min(1.9, (spec.door === 'px' || spec.door === 'nx' ? spec.d : spec.w) * 0.45)
     const dh = Math.min(2.5, podH - 1.1)
-    push(bronze, at(new THREE.BoxGeometry(dw + 0.36, dh + 0.18, 0.16), 0, dh / 2 + 0.05, 0.07))
+    for(const side of [-1,1])push(bronze,at(new THREE.BoxGeometry(.18,dh+.18,.16),side*(dw/2+.09),dh/2+.05,.07))
+    push(bronze,at(new THREE.BoxGeometry(dw+.36,.18,.16),0,dh+.14,.07))
     push(doorGlass, at(new THREE.PlaneGeometry(dw, dh), 0, dh / 2 + 0.05, 0.16))
     push(bronze, at(new THREE.BoxGeometry(0.04, dh, 0.03), 0, dh / 2 + 0.05, 0.18))
     const step = at(new THREE.BoxGeometry(dw + 1.0, 0.1, 1.4), 0, 0.05, 0.7)
@@ -581,7 +632,7 @@ export function createArchitecture(o: {
       for(let j=0;j<storeys;j++){
         const base=floor0+j*FLOOR
         slab(base,false)
-        strip(glass,base+.27,base+FLOOR-.08,0,0)
+        strip(__STUDIO_TITLE__ ? clearGlass : glass,base+.27,base+FLOOR-.08,0,0)
         const bays=Math.max(3,Math.round(length/1.45))
         for(let i=0;i<=bays;i++){
           const [xx,zz,angle]=point(length*i/bays,.047)
@@ -654,6 +705,7 @@ export function createArchitecture(o: {
       const H = 5.6
       stoneBox(w + 0.2, 0.4, d + 0.2, x, 0, z, o.stoneDark)
       shell(F.render, w, d, 0.4, H - 0.4, x, z, 2.0, 2.6, 0.05)
+      for(let f=0;f<2;f++)fitOut(w,d,x,z,.4+f*2.6,2.6)
       stoneBox(w + 0.25, 0.14, d + 0.25, x, H, z)
       const along = w >= d
       const span = along ? d : w, len = along ? w : d
@@ -714,6 +766,8 @@ export function createArchitecture(o: {
       if (['Conference','Grind Bank','Trade','Mempool','Supper Club'].includes(spec.title)) studioEntryCanopy(spec)
     }
     podiumShell(w, d, podH, x, z)
+    fitOut(w,d,x,z,.12,podH-.12)
+    for(let f=0;f<floors;f++)fitOut(w,d,x,z,podH+.25+f*FLOOR,FLOOR)
     stoneBox(w + 0.36, 0.3, d + 0.36, x, podH - 0.05, z) // cornice over the shopfronts
     const bay = style === 'glass' ? 1.6 : 2.2
     shell(facade, w, d, podH + 0.25, bodyH, x, z, bay, FLOOR)
@@ -766,6 +820,7 @@ export function createArchitecture(o: {
       crown(w, d, top, x, z, null, 0.5)
       const sw = w - 3, sd = d - 3
       shell(studioCivic && campusGlass ? campusGlass : F.glass, sw, sd, top + 0.1, 3.0, x, z, 1.6, 3.0)
+      fitOut(sw,sd,x,z,top+.1,3)
       top += 3.1
       crown(sw, sd, top, x, z, led, 0.6)
       if (studioCampus) extra.push(studioCampusCrown(x, top + .23, z + .55))
@@ -798,10 +853,10 @@ export function createArchitecture(o: {
         if (!merged) continue
         merged.computeBoundingSphere()
         const mesh = new THREE.Mesh(merged, m)
-        const lit = m === ledWarm || m === ledMint || m === clearGlass
+        const lit = m === ledWarm || m === ledMint || m.transparent
         mesh.castShadow = !lit
         mesh.receiveShadow = !lit
-        if (m === clearGlass) mesh.renderOrder = 2
+        if (m.transparent) { mesh.renderOrder = 2; mesh.userData.ghost=true; mesh.raycast=()=>undefined }
         mesh.name = 'architecture'
         if(key)mesh.userData.architectureRegion=key
         scene.add(mesh)
