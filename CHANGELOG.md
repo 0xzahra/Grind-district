@@ -2,12 +2,12 @@
 
 This log records meaningful, verified product changes. Release identifiers describe their status; a preview is not a production release. See the README's development history for older changes.
 
-## Unreleased — repository and integration readiness
+## Studio consolidation — 2026-12-23 (live 34cdddeb)
 
 - Reporting policy, contribution guide, reproducible repository verification and a proposed integration readiness checklist.
-- Open Source Observer registry submission is awaiting review; no endorsement or active external integration is claimed.
+- Public main and private backup synchronized at 34cdddeb. Open Source Observer registry submission is awaiting review; no endorsement or active external integration is claimed.
 - Test-only EAS proof schema registered and verified on Base Sepolia; dedicated preview issuer configured, no real learner credentials or mainnet issuance. [Registration transaction](https://sepolia.basescan.org/tx/0xef62dd8026beb343761db84b0075b6c72da1028ffa0e3fdbf4feffdf2525ab45).
-- Practice wallet uses native asset labels and live CoinGecko reference prices; no real token transfers or balance purchases.
+- Practice wallet uses native asset labels and live CoinGecko reference prices; no real token transfers or balance purchases. District Explorer and the two added interactive demo chapters are live; the release notification server sent 3 opted-in device alerts, no email.
 
 ## Production Studio release — 2026-12-23
 

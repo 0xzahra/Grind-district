@@ -52,6 +52,10 @@ This is the first-pass inventory, not a claim that all 45 branches have been ful
 | `uniswap-base` | 334 / 0 | Already in main ancestry | Exact branch tip is reachable from main. |
 | `verify/harbour-shortcut-dec18` | 217 / 1 | Already incorporated | 2676c66. |
 
+## First release result
+
+The first verified batch was fast-forwarded to public main at 34cdddebf09ff38c025a914a07eeddb93feb4f4a and the private backup reached the same commit. Vercel production is ready with release.json exact. The reviewed missing QA market order-book/market-maker/venue practice has been selectively ported on review/market-venues-consolidation, commit d261546d8a60785d5c00b89b7580a9d45701078f; unit and local interface tests passed at both screen sizes. It remains a separate review candidate, not live. Large historical branch comparison continues.
+
 ## Required review gates
 
 - Do not merge experimental agent identity/auth or test billing into the public game.

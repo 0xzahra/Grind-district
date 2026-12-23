@@ -6,9 +6,9 @@
 
 [Play free](https://www.grinddistrict.app/) · [Interactive demo](https://www.grinddistrict.app/demo) · [How to play](https://www.grinddistrict.app/how-it-works) · [MCP endpoint](https://www.grinddistrict.app/mcp) (POST)
 
-![Studio Preview: clear-glass Campus in the 3D city](public/og-studio-furnished-city.jpg)
+![Studio release: clear-glass Campus in the 3D city](public/og-studio-furnished-city.jpg)
 
-The current Studio Preview welcome and plaza captures are [mobile title](public/screens/studio/furnished-opening-phone.webp) and [mobile gameplay](public/screens/studio/clear-walk-phone.webp). The approved Studio release remains live; the clear-glass revision is on the test branch.
+The production Studio release is [34cdddeb](https://github.com/0xzahra/Grind-district/commit/34cdddebf09ff38c025a914a07eeddb93feb4f4a), verified on mobile and desktop. The private backup matches that release. [Mobile title](public/screens/studio/furnished-opening-phone.webp) and [mobile gameplay](public/screens/studio/clear-walk-phone.webp) are real game-engine captures. The Studio test site is separate for future changes.
 
 ### Studio Preview (test branch)
 
@@ -20,13 +20,19 @@ The current Studio Preview welcome and plaza captures are [mobile title](public/
 
 **McGrind** is one glass-fronted restaurant with dine-in seating and a walk-up pickup window. The counter boards and pickup menu use matching food illustrations. **Carbon Desk** has three expandable climate projects. **Seasons & climate** is available there or under **Settings → Appearance**, with seasonal views and El Niño / La Niña.
 
-**23 December clear-glass preview.** Real translucent panes replace dark reflective building façades; stone and mullions stay opaque, and floor plates and lightweight fittings are visible from the street. Existing interactive rooms are preserved. [Campus exterior](public/screens/studio/hd/furnished-campus-entrance-premium-l.webp) · [actual phone gameplay](public/screens/studio/clear-walk-phone.webp) · [actual desktop gameplay](public/screens/studio/clear-walk-desktop.webp). Full room furnishing behind every window is a future pass. The link card, title slideshow, interactive demo and guide use fresh game-engine captures.
+**23 December clear-glass release.** Real translucent panes replace dark reflective building façades; stone and mullions stay opaque, and floor plates and lightweight fittings are visible from the street. Existing interactive rooms are preserved. [Campus exterior](public/screens/studio/hd/furnished-campus-entrance-premium-l.webp) · [actual phone gameplay](public/screens/studio/clear-walk-phone.webp) · [actual desktop gameplay](public/screens/studio/clear-walk-desktop.webp). Full room furnishing behind every window is a future pass. The link card, title slideshow, interactive demo and guide use fresh game-engine captures.
 
-**Furnished-glass and readable HUD pass (preview).** Visible study desks, upholstered chairs, lounge seating, walnut circulation cores, champagne reveals and pendant fittings are built into the facade kit. Public rooms have shallow wall-mounted timber details, and homes retain their existing tiered furniture with refined finishes and real hanging garments. The all-time count uses a wider rounded badge with a blinking green dot; proximity card text stays ivory in both modes. The actual preview photography is from the engine, not concept art.
+**Furnished-glass and readable HUD (live).** Visible study desks, upholstered chairs, lounge seating, walnut circulation cores, champagne reveals and pendant fittings are built into the facade kit. Public rooms have shallow wall-mounted timber details, and homes retain their existing tiered furniture with refined finishes and real hanging garments. The all-time count uses a wider rounded badge with a blinking green dot; proximity card text stays ivory in both modes. The actual preview photography is from the engine, not concept art.
 
-**Grind Immersion (Studio Preview).** Find the luxury glass-front simulator arcade in Grind Park using the map. Orbit Run and Reef Drift are separate, free, 42-second first-person 3D experiences with twelve gates, touch and keyboard steering, pause/exit and comfort mode. The simulator loads on demand and releases its graphics resources when you leave. No headset, wallet, payment or new progression system is required.
+**Grind Immersion (live).** Find the luxury glass-front simulator arcade in Grind Park using the map. Orbit Run and Reef Drift are separate, free, 42-second first-person 3D experiences with twelve gates, touch and keyboard steering, pause/exit and comfort mode. The simulator loads on demand and releases its graphics resources when you leave. No headset, wallet, payment or new progression system is required.
 
-**District Explorer (preview test).** The third pod is a free first-person city walk using the existing real 3D world and renderer, not a second city download. Walk or turn with touch/keyboard, choose landmarks and return to your parked avatar without moving it, spending funds, or changing progress.
+**District Explorer (live).** The third pod is a free first-person city walk using the existing real 3D world and renderer, not a second city download. Walk or turn with touch/keyboard, choose landmarks and return to your parked avatar without moving it, spending funds, or changing progress.
+
+**Practice wallet (live):** ETH on Base, Ethereum and Arbitrum; SOL on Solana; POL on Polygon; BNB on BNB Chain; USDC in each practice pocket. Live CoinGecko reference prices and 24-hour changes are displayed, but balances, transfers and approvals remain simulated. [Wallet demo](https://www.grinddistrict.app/demo#wallet) · [Arcade demo](https://www.grinddistrict.app/demo#arcade).
+
+![Practice wallet with chain-native assets and current reference prices](public/screens/studio/replay-wallet-phone.webp)
+
+**EAS:** [registered Base Sepolia test schema](docs/eas-certificate-proof.md), dedicated preview issuer and isolated preview account/database; the production EAS path is disabled. Earned test proofs require learner consent and verification. No fabricated credentials or real funds.
 
 ![Actual District Explorer city view on desktop](public/screens/studio/explorer-plaza-desktop.webp)
 
@@ -90,7 +96,7 @@ All captures below are from the live game at [grinddistrict.app](https://www.gri
 
 | Playground hub | Chart Lab | Hot wallet, six practice chains |
 | --- | --- | --- |
-| ![Playground on desktop: Chart Lab, Wallets, Trading and all practice spaces, with the Practice only, Play money badge](public/screens/dec20/playground-desktop.webp) | ![Chart Lab with pattern labels, volume and paper positions](public/screens/dec20/chart-lab-phone.webp) | ![The hot wallet with Base, Ethereum, Solana, Arbitrum, Polygon and BNB Chain practice balances](public/screens/dec20/wallet-hot-phone.webp) |
+| ![Playground on desktop: Chart Lab, Wallets, Trading and all practice spaces, with the Practice only, Play money badge](public/screens/dec20/playground-desktop.webp) | ![Chart Lab with pattern labels, volume and paper positions](public/screens/dec20/chart-lab-phone.webp) | ![The hot wallet with Base, Ethereum, Solana, Arbitrum, Polygon and BNB Chain practice balances](public/screens/studio/replay-wallet-phone.webp) |
 
 | Cold wallet, GRIND KEY | Safe-style Multisig | NFT Marketplace |
 | --- | --- | --- |
