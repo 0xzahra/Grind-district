@@ -268,8 +268,8 @@ export function marketNodes(h: H): HTMLElement[] {
 
 /** Host your own event: one extra block for the Conference centre panel. */
 export function hostNodes(h: H): HTMLElement[] {
-  const out: HTMLElement[] = [el('h4', 'town-h', 'Host your own event')]
-  out.push(h.para(`Book the hall for $${EVENT_HIRE} in-game: an AMA, a meetup or a launch for your project or brand. Residents who are free and can afford a $${TICKET} ticket come along, friends first. Once a day.`, 'muted'))
+  const out: HTMLElement[] = [el('h4', 'town-h', 'Host a practice event')]
+  out.push(h.para(`Book the simulated hall for $${EVENT_HIRE} in-game: an AMA, a meetup or a launch for your project or brand. Simulated city residents who are free and can afford a $${TICKET} ticket come along, friends first. Once a day.`, 'muted'))
   const title = el('input', 'town-name') as HTMLInputElement
   title.placeholder = 'Event title, e.g. Builders AMA'; title.maxLength = 40; title.autocomplete = 'off'
   out.push(title)
