@@ -1,6 +1,7 @@
 // Car lanes and building footprints, shared by the renderer and the automated lane check.
 // Roads: two straight arms (x and z axes) from the plaza ring out to a turnaround that stops well short of
 // the civic buildings at the arm ends (trading floor, influencer row, learning hall, mempool).
+import { SUMMIT_VENUE } from './summitPlan.ts'
 import { GALLERY_FOOT, SHOW_BUILDERS_HUB_BUILDING } from './galleryPlan.ts'
 export const ROAD_HALF = 3.2
 // Roundabout round the plaza: one-way ring of asphalt between RING_IN and RING_OUT; the arms join it.
@@ -46,7 +47,7 @@ export type Footprint = { x: number; z: number; w: number; d: number; label: str
 export const GADGETS = { x: -36, z: 16, w: 5.4, d: 4.2 }
 export const FOOTPRINTS: Footprint[] = [
   { x: 0, z: -48, w: 16, d: 11, label: 'Campus' },
-  { x: 16, z: -54, w: 8, d: 7, label: 'Conference' },
+  { ...SUMMIT_VENUE, label: 'Conference' },
   { x: -16, z: -54, w: 8, d: 7, label: 'Grind Café' },
   { x: -28, z: -53, w: 9, d: 7, label: 'McGrind' },
   { x: -29, z: -34, w: 9, d: 7, label: 'Grind Market' },

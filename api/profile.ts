@@ -1,3 +1,4 @@
+import { summit } from './_summit.js'
 import { PrivyClient } from '@privy-io/server-auth'
 import { createClient } from '@supabase/supabase-js'
 import rewardWallet from './_rewardWallet.js'
@@ -45,6 +46,11 @@ export default async function handler(req: Req, res: Res) {
   const db = createClient(url, key, { auth: { persistSession: false } })
   const p = await db.from('players').select('username').eq('privy_user_id', userId).maybeSingle()
   if (!p.data) return res.status(404).json({ error: 'claim a username first' })
+  if (req.query?.op === 'summit') {
+    res.setHeader('Cache-Control', 'private, no-store')
+    const result=await summit(db,userId,req.body)
+    return res.status(result.status).json(result.data)
+  }
   // Reuse the verified session and claimed player lookup above. No save or asset upload.
   if (req.query?.op === 'lesson-export') {
     res.setHeader('Cache-Control', 'private, no-store')

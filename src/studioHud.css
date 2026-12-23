@@ -625,3 +625,19 @@ html body.studio-hud-mounted #city-status-row button#online-chip b {
 }
 
 @keyframes studio-count-blink{0%,100%{opacity:1;box-shadow:0 0 0 2px #00e67630,0 0 8px #00e676;}50%{opacity:.38;box-shadow:0 0 0 1px #00e67626,0 0 2px #00e676;}}
+
+/* Preserve the visible contrast of nested desktop SVG paths as well as the button. */
+@media(pointer:fine){
+ html body.studio-hud-mounted:not(.flat).rail-shut #hud #city-quick-dock :is(#rail-toggle,#shot,#cam-toggle) :is(svg,svg *),
+ html body.studio-hud-mounted:not(.flat).rail-shut #cam-dock :is(#cam-toggle,.cam-btn) :is(svg,svg *){
+   color:#ffecc3!important;stroke:#ffecc3!important;fill:none!important;opacity:1!important;
+ }
+ html body.studio-hud-mounted:not(.flat).rail-shut #stick{
+   background:radial-gradient(ellipse at 27% 14%,#96d8b888,transparent 51%),linear-gradient(150deg,#216c5a,#0b4133 63%,#0a3025)!important;
+   border:1px solid #d4b475!important;
+ }
+ html body.studio-hud-mounted:not(.flat).rail-shut #stick #nub{
+   background:radial-gradient(circle at 32% 26%,#fff5d2,#ddbb77 38%,#93713d 76%,#e0bd7d)!important;
+   border:1px solid #f2d7a0!important;
+ }
+}

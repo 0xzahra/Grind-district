@@ -1,3 +1,4 @@
+import { SUMMIT_VENUE } from './summitPlan.ts'
 import { GADGETS } from './lanes.ts'
 import { assetUrl } from './assets.ts'
 import { GALLERY_FOOT, SHOW_BUILDERS_HUB_BUILDING } from './galleryPlan.ts'
@@ -56,7 +57,7 @@ function door(x: number, z: number, w: number, d: number, side: 'px' | 'nx' | 'p
 
 const blocks: Block[] = [
   { x: 0, z: -48, w: 16, d: 11, label: 'Campus' },
-  { x: 16, z: -54, w: 8, d: 7, label: 'Conference' },
+  { ...SUMMIT_VENUE, label: 'Conference' },
   { x: -16, z: -54, w: 8, d: 7, label: SHOW_GRANT_CAFE ? 'Café' : 'McGrind' }, // index 2: citySpots() reads blocks by index
   { x: 12, z: -36, w: 3.2, d: 2.2, label: 'Lessons desk' },
   { x: -48, z: 0, w: 12, d: 16, label: 'Trading floor' },

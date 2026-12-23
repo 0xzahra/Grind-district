@@ -1,3 +1,4 @@
+import { SUMMIT_VENUE } from './summitPlan.ts'
 import { studioBench } from './studioFurniture.ts'
 import { carbonDeskExhibit } from './carbonClimate.ts'
 import { paintStudioPavers, studioPalms, studioPalmShadows } from './studioStreets.ts'
@@ -434,7 +435,7 @@ export function createWorld(options: {
 
   const hall = addBuilding({ x: 0, z: -48, w: 16, d: 11, h: 5.2, door: 'pz', title: 'Campus', subtitle: 'learn', seed: 3, style: 'civic', floors: 2 })
   spot('learn', hall.x, hall.z, 2.5, 'Campus', 'Take short courses. Each one you pass is added to your CV.', 'learn', 'Open the hall')
-  const conference = addBuilding({ x: 16, z: -54, w: 8, d: 7, h: 7.2, door: 'pz', title: 'Conference', subtitle: 'web3 events', seed: 5, style: 'glass', floors: 3 })
+  const conference = addBuilding({ ...SUMMIT_VENUE, door: 'pz', title: 'Conference', subtitle: 'SUMMIT & EVENTS', seed: 5, style: 'civic', floors: 3 })
   spot('conference', conference.x, conference.z, 2.3, 'Conference centre', 'Stage, seats and the Web3 events schedule. Join an event for in-game cash.', 'conference', 'Go inside')
   const lounge = addBuilding({ x: -40, z: -36, w: 9, d: 7, h: 4.4, door: 'px', title: 'Members lounge', subtitle: 'rooms open by rank', seed: 53, style: 'brick', facade: 'charcoal' })
   spot('lounge', lounge.x, lounge.z, 2.4, 'Members lounge', 'Rooms and stations open as your rank grows. Friends can visit.', undefined, 'Go inside')

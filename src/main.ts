@@ -4756,6 +4756,8 @@ ${autoPerformance()?'Auto':liteOn()?'Light':'Full'} / ${getSave().graphics}`
           const shared = decodeShare(matched[1])
           history.replaceState(null, '', `${location.pathname}${location.search}`)
           if (shared) ui.open('shared', { shared })
+        } else if (!guidedCity && /^[0-9a-f-]{36}$/i.test(cityRequest.get('summit')??'')) {
+          void import('./summitDesk.ts').then(m=>m.openSummitDesk()).catch(()=>ui.toast('Open the Conference centre for registration.'))
         } else if (!guidedCity && linkedPractice) {
           // An explicit practice link opens the same real lab as a Campus practice button.
           // It never authorises a trade, a wallet signature or an external action.

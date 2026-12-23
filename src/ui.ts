@@ -2329,6 +2329,8 @@ export function mountUi(
       }
       case 'conference':
         return guidedDesk('community', 'Conference centre', [
+          para('Grind District Summit · venue, event registration and approved organizer access.'),
+          button('Summit registration & hosting', 'primary', () => { void import('./summitDesk.ts').then(m => m.openSummitDesk()) }),
           para('Upcoming Web3 events in the hall. Doors open two hours before each one; join to earn in-game cash and reputation.'),
           ...schedule().slice(0, 4).map((ev) => {
             const joined = getSave().eventsJoined.includes(ev.id)

@@ -4,6 +4,7 @@
 // seats (hallCrowd.ts, a few instanced draws); the rest stay free. Walk up an aisle and stop at a row, or walk up
 // to any free chair, and you sit (main.ts sits you on a free seat you stop beside). The conference stage can be
 // climbed by its side steps and taken. Floor heights (tiers, stage, steps) are returned for the player to follow.
+import { SUMMIT_ROWS, SUMMIT_AISLES, summitSeatCount } from './summitPlan.ts'
 import * as THREE from 'three'
 import type { Obstacle } from './physics.ts'
 import type { Seat } from './seating.ts'
@@ -310,16 +311,17 @@ export function buildCampus(c: HallCtx): Floor {
 
 /** Conference centre: a lobby by the door, the raked auditorium with its stage, a panel room and a workshop room. */
 export function buildConference(c: HallCtx, schedule: (g: CanvasRenderingContext2D, w: number, h: number) => void): Floor {
-  const walnut = c.std(0x5a3e2b, 0.55), tier = c.std(0x3a2a30, 0.9), fabric = c.std(0x2e3a4a, 0.95), ledge = c.std(0x4a3628, 0.6)
+  const walnut = c.std(0x634932, 0.46), tier = c.std(0x172f29, 0.85), fabric = c.std(0x315b4c, 0.91), ledge = c.std(0x997750, 0.48)
+  const gold = c.std(0xd3b574,0.32,0.55), limestone=c.std(0xe7d7bc,0.68)
   // Walls: the lobby runs along the south (door on the west wall at z 13); the auditorium fills the west part,
   // the panel room and the workshop room the east part.
-  partition(c, 'x', 10.2, -20, 20, [[-19.6, -18.0], [6.2, 7.8], [9.0, 10.6], [18.2, 19.8]])
-  partition(c, 'z', 8.0, -16, 10.2, [])
-  partition(c, 'x', -2.6, 8.0, 20, [[12.0, 13.6]])
-  sign(c, 'Main auditorium', 'x', 10.2, -18.8, 1); sign(c, 'Main auditorium', 'x', 10.2, 7.0, 1)
+  partition(c, 'x', 10.2, -26, 26, [[-25.6, -23.4], [5.9, 7.8], [9.0, 10.6], [18.2, 19.8]])
+  partition(c, 'z', 8.0, -32, 10.2, [])
+  partition(c, 'x', -2.6, 8.0, 26, [[12.0, 13.6]])
+  sign(c, 'Main auditorium', 'x', 10.2, -24.5, 1); sign(c, 'Main auditorium', 'x', 10.2, 7.0, 1)
   sign(c, 'Panel room', 'x', 10.2, 9.8, 1); sign(c, 'Panel room', 'x', 10.2, 19.0, 1); sign(c, 'Workshop room', 'x', -2.6, 12.8, 1)
   // Stage at the south end, by the lobby wall: walk up its side steps. The screen hangs on the wall behind it.
-  const stage = { x0: -16.4, x1: 4.4, z0: 7.0, z1: 10.1 }
+  const stage = { x0: -21.4, x1: 4.4, z0: 6.7, z1: 10.1 }
   c.box(stage.x1 - stage.x0, 0.6, stage.z1 - stage.z0, walnut, (stage.x0 + stage.x1) / 2, (stage.z0 + stage.z1) / 2, 0, false)
   c.box(stage.x1 - stage.x0, 0.06, 0.06, c.trim, (stage.x0 + stage.x1) / 2, stage.z0, 0.57, false)
   for (const sx of [stage.x0 - 0.6, stage.x1 + 0.6]) c.box(1.2, 0.3, stage.z1 - stage.z0, walnut, sx, (stage.z0 + stage.z1) / 2, 0, false)
@@ -329,7 +331,13 @@ export function buildConference(c: HallCtx, schedule: (g: CanvasRenderingContext
   repaint()
   c.group.userData.repaint = repaint
   // The stage screen runs the Campus deck; the event schedule is on the panel room's screen (and the Join key).
-  const stageDeck = board(c, DECK_START.cover, -6.0, 10.04, 7.6, -1, 2.95)
+  const stageDeck = board(c, DECK_START.cover, -8.0, 10.04, 10.8, -1, 4.2)
+  // The stage is framed in warm brass and stone, with a colonnade of acoustic wall panels.
+  for (const px of [-22.1,5.6]) { c.box(.65,7.6,.34,gold,px,9.7,0,false); c.box(1.25,.26,1.1,limestone,px,9.7,0,false) }
+  c.box(28,.2,.48,gold,-8.4,9.7,7.35,false)
+  const acoustics: Array<[number,number,number,number,number,number]>=[]
+  for(let z=-28;z<8;z+=2.4) for(const x of [-25.72,7.76]) acoustics.push([x,.3,z,.10,7.0,.07])
+  boxes(c,gold,acoustics)
   let schedT = 0
   c.onTick((dt) => { schedT += dt; if (schedT > 60) { schedT = 0; repaint() } })
   // Lectern, the speaker beside it, and a panel of two in armchairs at the other end of the stage.
@@ -352,8 +360,8 @@ export function buildConference(c: HallCtx, schedule: (g: CanvasRenderingContext
   })
   c.use({ id: 'event-screen', x: -6.0, z: 5.4, r: 1.8, title: 'Events', body: 'Upcoming AMAs, Spaces-style talks and demo days (the schedule is up in the panel room). Join for in-game cash and reputation.', enter: 'Join event', run: c.openConference })
   // Raked rows rising north, away from the stage.
-  const aisles: Array<[number, number]> = [[-19.9, -18.7], [-6.6, -5.4], [6.7, 7.9]]
-  const hall = raked(c, { x0: -19.9, x1: 7.9, front: 4.4, dir: -1, rows: 15, rowD: 1.2, rise: 0.22, aisles, seatW: 0.8 }, { tier, chair: fabric, ledge })
+  const aisles = SUMMIT_AISLES
+  const hall = raked(c, SUMMIT_ROWS, { tier, chair: fabric, ledge })
   // Panel room: flat rows facing its screen on the north wall. Workshop room: round tables of five.
   const pr: CrowdSpot[] = []
   const prChairs: Array<[number, number, number, number, number, number]> = []
@@ -379,7 +387,19 @@ export function buildConference(c: HallCtx, schedule: (g: CanvasRenderingContext
   }
   boxes(c, walnut, tables)
   // Lobby: registration desk, a coffee bar and high tables with people talking.
-  c.box(3.6, 1.05, 0.8, walnut, -11.0, 12.4)
+  c.box(5.6, 1.05, 1.0, limestone, -14.5, 12.4)
+  c.box(5.6,.10,1.12,gold,-14.5,12.4,1.05,false)
+  sign(c,'SUMMIT REGISTRATION','x',10.2,-14.5,1)
+  c.use({id:'summit-registration',x:-14.5,z:14.0,r:2,title:'Summit registration',body:'Find events, register for a ticket or explore hosting options. The auditorium has '+summitSeatCount()+' modeled seats.',enter:'Events & registration',run:c.openConference})
+  // A photo/check-in backdrop and two premium lobby seating islands.
+  c.box(8.2,3.1,.25,c.std(0x123f30,.5),-12,25,0,false)
+  sign(c,'GRIND DISTRICT · SUMMIT','x',24.84,-12,-1)
+  for(const x of [-19,3]){
+    c.box(4.0,.46,.95,fabric,x,21,0,true)
+    c.box(4.0,.62,.18,fabric,x,21.4,.46,false)
+    c.box(3.7,.42,.65,limestone,x,19,0,true)
+    c.box(4.2,.05,3.4,c.std(0xb7a17b,.95),x,20,.02,false)
+  }
   c.box(5.0, 1.05, 0.7, walnut, 13.0, 15.3)
   const high: Array<[number, number, number, number, number, number]> = []
   const talk: CrowdSpot[] = []

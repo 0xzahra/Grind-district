@@ -37,10 +37,9 @@ const PLACES: Array<{ name: string; x: number; z: number; what: string }> = [
   { name: 'Plaza', x: 0, z: 0, what: 'The fountain square at the heart of the city.' },
   { name: 'Campus', x: 0, z: -40, what: 'The Learning Center: lessons and certificates.' },
   { name: 'Trading floor', x: -40, z: 0, what: 'Practice trading with in-game money.' },
-  { name: 'Influencer row', x: 40, z: 0, what: 'Creator studios and boards.' },
-  { name: 'Mempool', x: 0, z: 40, what: 'The hall of pending transactions, explained.' },
+  { name: 'Meme Gallery', x: 40, z: 0, what: 'Meme culture, creator displays and the play-money market desk.' },
   { name: 'Grind Café', x: -16, z: -49, what: 'A glass pavilion café by Campus.' },
-  { name: 'Conference', x: 16, z: -49, what: 'Talks and the stage.' },
+  { name: 'Conference', x: 22, z: -45, what: 'Summit auditorium, talks and the stage.' },
   { name: 'McGrind', x: -28, z: -47, what: 'The burger counter: a job you can work.' },
   { name: 'Grind Market', x: -29, z: -28, what: 'Stalls players set up and sell from.' },
   { name: 'Grind Bank', x: -53, z: -35, what: 'Crypto bank, ETFs and a halal account.' },
@@ -196,7 +195,8 @@ export async function callTool(name: string, args: Record<string, unknown>, agen
     }
     case 'join_city': return asAgent('join', 'POST')
     case 'move_agent': {
-      const pl = args.place ? PLACES.find((p) => p.name.toLowerCase() === str(args.place, 40).toLowerCase()) : undefined
+      const place = str(args.place, 40).toLowerCase()
+      const pl = args.place ? PLACES.find((p) => p.name.toLowerCase() === (['mempool','influencer row'].includes(place)?'meme gallery':place)) : undefined
       if (args.place && !pl) return fail(`No place "${str(args.place, 40)}". Call city_places for the names.`)
       const x = pl ? pl.x : Number(args.x), z = pl ? pl.z : Number(args.z)
       if (!Number.isFinite(x) || !Number.isFinite(z)) return fail('Send a place name, or x and z.')

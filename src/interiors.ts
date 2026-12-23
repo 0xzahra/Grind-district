@@ -1,3 +1,4 @@
+import { SUMMIT_ROOM, SUMMIT_VENUE } from './summitPlan.ts'
 import { usedAtHome } from './needs.ts'
 import { garmentKit } from './garments.ts'
 import { pbrSet } from './pbrTex.ts'
@@ -43,7 +44,7 @@ type Hooks = { player?: () => { x: number; z: number }; toast: (t: string) => vo
 
 const ORIGIN: Record<RoomId, { x: number; z: number }> = { house: { x: 400, z: 0 }, gym: { x: 400, z: 60 }, boutique: { x: 400, z: 120 }, mosque: { x: 400, z: 180 }, trading: { x: 460, z: 0 }, campus: { x: 460, z: 60 }, studio: { x: 460, z: 120 }, conference: { x: 460, z: 180 }, lounge: { x: 520, z: 0 }, mcgrind: { x: 520, z: 60 }, market: { x: 520, z: 130 }, bank: { x: 580, z: 0 }, barakah: { x: 580, z: 60 }, wellness: { x: 580, z: 120 }, hospital: { x: 580, z: 180 }, mempool: { x: 580, z: 240 } }
 const DOOR_Z: Partial<Record<RoomId, number>> = { house: -2.2, lounge: -3, conference: 13 }
-const SIZE: Record<RoomId, { w: number; d: number }> = { house: { w: 20, d: 15 }, gym: { w: 15, d: 11 }, boutique: { w: 12, d: 9 }, mosque: { w: 16, d: 12 }, trading: { w: 18, d: 13 }, campus: { w: 40, d: 30 }, studio: { w: 14, d: 10 }, conference: { w: 40, d: 32 }, lounge: { w: 16, d: 18 }, mcgrind: { w: 20, d: 16 }, market: { w: 36, d: 26 }, bank: { w: 22, d: 16 }, barakah: { w: 20, d: 18 }, wellness: { w: 18, d: 14 }, hospital: { w: 16, d: 12 }, mempool: { w: 18, d: 13 } }
+const SIZE: Record<RoomId, { w: number; d: number }> = { house: { w: 20, d: 15 }, gym: { w: 15, d: 11 }, boutique: { w: 12, d: 9 }, mosque: { w: 16, d: 12 }, trading: { w: 18, d: 13 }, campus: { w: 40, d: 30 }, studio: { w: 14, d: 10 }, conference: SUMMIT_ROOM, lounge: { w: 16, d: 18 }, mcgrind: { w: 20, d: 16 }, market: { w: 36, d: 26 }, bank: { w: 22, d: 16 }, barakah: { w: 20, d: 18 }, wellness: { w: 18, d: 14 }, hospital: { w: 16, d: 12 }, mempool: { w: 18, d: 13 } }
 // The two great halls (Campus lecture hall, conference centre): tall, wide and full of people.
 const HALL = new Set<RoomId>(['campus', 'conference', 'market', 'bank', 'barakah', 'wellness'])
 // Charcoal desks and walls need a broad work light, not more post-processing or another light.
@@ -61,7 +62,7 @@ export const STREET: Record<RoomId, { spot: string; cx: number; cz: number }> = 
   trading: { spot: 'trade', cx: -48, cz: 0 },
   campus: { spot: 'learn', cx: 0, cz: -48 },
   studio: { spot: 'bounty', cx: 48, cz: 0 },
-  conference: { spot: 'conference', cx: 16, cz: -54 },
+  conference: { spot: 'conference', cx: SUMMIT_VENUE.x, cz: SUMMIT_VENUE.z },
   lounge: { spot: 'lounge', cx: -40, cz: -36 },
   mcgrind: { spot: 'mcgrind', cx: -28, cz: -53 },
   market: { spot: 'market', cx: -29, cz: -34 },
@@ -253,7 +254,7 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
     // Real finishes (surfaces.ts): oak boards, stone tiles, dark polished tile or rubber, each tinted by the
     // room's colour; polished floors mirror the room on High. Walls are plain paint over trowelled plaster.
     const FLOOR: Record<RoomId, [FloorKind, number, number]> = {
-      house: ['wood', 0xe9d6bf, 0.17], campus: __STUDIO_TITLE__ ? ['stone',0xf3e5cf,0.13] : ['wood', 0xf3e6d2, 0.22], conference: ['wood', 0x9c8672, 0.26], lounge: ['wood', 0x8f7862, 0.26],
+      house: ['wood', 0xe9d6bf, 0.17], campus: __STUDIO_TITLE__ ? ['stone',0xf3e5cf,0.13] : ['wood', 0xf3e6d2, 0.22], conference: ['stone', 0xe8d5b8, 0.09], lounge: ['wood', 0x8f7862, 0.26],
       boutique: ['stone', 0xfff6ea, 0.3], studio: ['stone', 0xcfd0d2, 0.26], mosque: ['stone', 0xf2ead8, 0], trading: __STUDIO_TITLE__ ? ['stone', 0xe2d6bb, 0.12] : ['tile', 0x23262a, 0.34], gym: ['rubber', 0x2b2d30, 0],
       mcgrind: ['tile', 0xdfe8e2, 0.22], market: ['stone', 0xd8cbb4, 0], bank: ['stone', 0xece6da, 0.3], barakah: ['wood', 0x9a7254, 0.22], wellness: ['wood', 0xd9c4a6, 0.2], hospital: ['stone',0xece8db,.12], mempool: ['stone',0xe2d6bb,.12],
     }
@@ -264,10 +265,10 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
     floor.rotation.x = -Math.PI / 2
     floor.castShadow = false
     if (floorGloss > 0) glossFloor(floor, floorGloss)
-    const wallMat = std(id === 'gym' ? 0xb9b4ac : id === 'house' ? 0xe9e0d0 : id === 'trading' ? (__STUDIO_TITLE__ ? 0xefe4cc : 0x3b3f44) : id === 'studio' ? 0xd8d2c8 : id === 'conference' ? 0x2f3338 : id === 'boutique' ? 0xeedfd6 : id === 'mcgrind' ? 0xeef4ef : id === 'market' ? 0xd9c9ae : id === 'bank' ? 0xe8e2d6 : id === 'barakah' ? 0xeadfca : id === 'wellness' ? 0xeef0ea : 0xf1ebe2, 0.92)
+    const wallMat = std(id === 'gym' ? 0xb9b4ac : id === 'house' ? 0xe9e0d0 : id === 'trading' ? (__STUDIO_TITLE__ ? 0xefe4cc : 0x3b3f44) : id === 'studio' ? 0xd8d2c8 : id === 'conference' ? 0x243d34 : id === 'boutique' ? 0xeedfd6 : id === 'mcgrind' ? 0xeef4ef : id === 'market' ? 0xd9c9ae : id === 'bank' ? 0xe8e2d6 : id === 'barakah' ? 0xeadfca : id === 'wellness' ? 0xeef0ea : 0xf1ebe2, 0.92)
     // Home: cutaway-height walls and no beams, so the phone's high follow camera sees over them.
     wallFinish(wallMat)
-    const H = id === 'house' ? 2.6 : HALL.has(id) ? 5.2 : 3.2
+    const H = id === 'house' ? 2.6 : id === 'conference' ? SUMMIT_ROOM.H : HALL.has(id) ? 5.2 : 3.2
     const T = 0.25
     const northWall = box(w + T * 2, H, T, wallMat, 0, -d / 2 - T / 2)
     const southWall = box(w + T * 2, H, T, wallMat, 0, d / 2 + T / 2)
