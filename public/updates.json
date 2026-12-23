@@ -1684,6 +1684,12 @@
       "title": "Clearer city windows",
       "body": "Look through the glass on the city buildings to see floors and fittings inside. Building entrances and travel still work as before.",
       "push": false
+    },
+    {
+      "id": "u1223-grind-immersion",
+      "title": "Grind Immersion VR arcade",
+      "body": "Visit Grind Park’s new glass-front simulator lounge. Choose Orbit Run or Reef Drift, steer through twelve glowing gates, and try to beat your score. Free to play without a headset or wallet.",
+      "push": false
     }
   ]
 }

@@ -17,6 +17,7 @@ import { buildAirport, buildYacht, type TravelCtx } from './travel.ts'
 import { buildParkLife } from './parkLife.ts'
 import { canopyCrown, paintedHorse, wheelCabin, wheelLattice } from './studioParkCraft.ts'
 import { buildParkPlus } from './parkPlus.ts'
+import { buildParkVr } from './parkVr.ts'
 import { PARK_FOUNTAIN_WALK, PARK_PLAZA_WALKS, studioParkGround } from './parkPaving.ts'
 import { buildHotel, buildMall, HOTEL, MALL } from './venues.ts'
 import { buildGraduation, HALL } from './graduation.ts'
@@ -952,7 +953,7 @@ export function createHomes(scene: THREE.Scene, deps: { toast: (m: string) => vo
       },
     }
     plan.build(A)
-    if (plan.id === 'park') { parkRides(A); parkThrills(A); const pctx = { ...travel, fare, charge, onRelabel: (f: () => void) => { relabelHooks.push(f) } }; buildParkPlus(A, pctx); buildParkLife(A, pctx) }
+    if (plan.id === 'park') { parkRides(A); parkThrills(A); const pctx = { ...travel, fare, charge, onRelabel: (f: () => void) => { relabelHooks.push(f) } }; buildParkPlus(A, pctx); buildParkLife(A, pctx); if(__STUDIO_TITLE__)buildParkVr(A,pctx) }
     if (plan.id === 'airport') { buildAirport(A, travel); buildAdventures(A, travel) }
     if (plan.id === 'grad') buildGraduation(A, travel)
     if (plan.id === 'yacht') buildYacht(A, travel)

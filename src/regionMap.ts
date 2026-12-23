@@ -10,6 +10,7 @@ export type FarPlace = { id: string; area: 'park' | 'airport' | 'mall'; title: s
 const FAR_ALL: FarPlace[] = [
   { id: 'mall', area: 'mall', title: 'Grind Mall', glyph: '◇', kind: 'shop', x: 104, z: -26, where: 'East, outside the central city', text: 'Free visit to the real two-floor shopping mall: Grind Fresh, fashion, tech, pharmacy, food court and cinema.' },
   { id: 'park', area: 'park', title: 'Grind Park', glyph: '🎡', kind: 'fun', x: -122, z: 128, where: 'Southwest', text: 'Ferris wheel, carousel, roller coaster, water slides, swings and a slide, a picnic lawn, a lake and ice cream.' },
+  { id: 'vr-arcade', area: 'park', title: 'Grind Immersion VR arcade', glyph: '🎮', kind: 'fun', x: -135.5, z: 108.8, at: [-135.5,115.7], text: 'Free Orbit Run and Reef Drift first-person simulator pods.', where: 'Grind Park', inside: 'park' },
   { id: 'wheel', area: 'park', title: 'Ferris wheel & carousel', glyph: '🎠', kind: 'fun', x: -145, z: 150, at: [-128, 142.4], text: 'A slow turn over the whole district, then the carousel.', where: 'Grind Park', inside: 'park' },
   { id: 'coaster', area: 'park', title: 'Roller coaster', glyph: '🎢', kind: 'thrill', x: -171, z: 116, at: [-171, 117.8], text: 'Lift hill, drop and loop.', where: 'Grind Park', inside: 'park' },
   { id: 'zoo', area: 'park', title: 'Grind Zoo & safari', glyph: '🦒', kind: 'nature', x: -208, z: 137, at: [-208, 135.6], text: 'Giraffes, zebras, elephants, lions and flamingos, from an open-top safari tram.', where: 'Southwest, past the park' },
