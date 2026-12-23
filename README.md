@@ -82,6 +82,10 @@ The current production gameplay release is [256c82e](https://github.com/0xzahra/
 
 Studio screenshots show the test build; replay examples use sample guest progress. A lesson pass goes on your CV; a certificate requires a completed section. The earlier captures below are retained as a historical record; the production links are unchanged.
 
+### Core-quality Studio preview (23 December)
+
+Daily career re-checks, explained role suggestions, clearer section requirements and Wallet Basics section, focused foundational practice, optional low-graphics study access, local private AI evaluation samples, and further batched public-venue furnishings are in this preview. See [quality roadmap and release gates](docs/CORE-QUALITY-ROADMAP-2026-12-23.md). No real-money or mainnet EAS activation.
+
 ## What you can try
 
 | Start here | What you do in the game |

@@ -59,6 +59,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
         <button type="button" class="en-play" id="play">Enter the City</button>
         ${__STUDIO_TITLE__ ? '<button type="button" class="en-try" id="try-lesson">Try First Lesson</button>' : ''}
         <a class="en-demo" href="/demo">Interactive demo</a>
+        <a class="en-demo" href="/?study=1">Low-graphics study mode</a>
         ${__STUDIO_TITLE__ ? '' : '<button type="button" class="en-try" id="try-lesson">Try the first lesson</button>'}
       </div>
       <p class="en-account en-guest"><span class="en-guest-note">No wallet needed to start.</span> <button type="button" class="en-signin">Sign in</button></p>
@@ -80,6 +81,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
       <button type="button" class="en-pill en-pill-ai"><span class="en-pi" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 4v3M14 4v3M10 17v3M14 17v3M4 10h3M4 14h3M17 10h3M17 14h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span><b>AI agents &amp; MCP</b></button>
     </nav>
       <p class="en-links">
+        <a href="/privacy-safety.html">Privacy &amp; safety</a>
         <a href="/shipped.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 20h14a2 2 0 0 0 2-2V7h-4M5 20a2 2 0 0 0 2-2V4h10v14a2 2 0 0 0 2 2M5 20a2 2 0 0 1-2-2V9h4M10 8h4m-4 4h4m-4 4h2"/></svg>Updates</a>
         <a href="/stats.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3v18h18M8 16v-5m5 5V4m5 12V8"/></svg>Stats</a>
         <a class="en-quiz-link" href="/?classquiz"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="m8 13 3 3 5-7"/></svg>Class quiz</a>

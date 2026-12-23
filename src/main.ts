@@ -1,3 +1,4 @@
+import { clampRoomCameraEye } from './roomCameraBounds.ts'
 import './cityStatsDashboard.css'
 import type { DistrictExplorer } from './districtExplorer.ts'
 import { cityMentor } from './cityMentor.ts'
@@ -4382,7 +4383,10 @@ const apiAgents = createRemoteAgents(scene)
     const safe = indoors || settled ? pulledCam.copy(smoothCam) : pullCamera(lookTarget, smoothCam)
     if (safe.y < 0.4) safe.y = 0.4
     if (!indoors) keepOutOfBuildings(lookTarget, safe)
-    if (indoors) cutAway(safe)
+    if (indoors) {
+      const bounds=interiors.bounds(); if(bounds)clampRoomCameraEye(safe,bounds)
+      cutAway(safe)
+    }
     // The art gallery is a closed hall: keep the camera inside its walls (it would look in from outside).
     if (!indoors && homes?.inside === 'gallery') { const b = homes.bounds(); if (b) { safe.x = THREE.MathUtils.clamp(safe.x, b.x - b.hw - 0.35, b.x + b.hw + 0.35); safe.z = THREE.MathUtils.clamp(safe.z, b.z - b.hd - 0.35, b.z + b.hd + 0.35); safe.y = Math.min(safe.y, 6.1) } }
     camera.position.copy(safe)

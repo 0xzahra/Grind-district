@@ -14,7 +14,7 @@ export const WORLDS: World[] = [
 
 export const campusPath = [1, 3, 4, 5, 2, 6].map(n => WORLDS[n - 1]!)
 export const campusDisplaySections: Array<World & { followOn?: World }> = campusPath
-  .filter(w => w.n !== 6).map(w => w.n === 5 ? { ...w, followOn: WORLDS[5]! } : w)
+  .filter(w => w.n !== 6).map(w => w.n === 5 ? { ...w, followOn: WORLDS[5]! } : w).concat(WORLDS[6]!)
 
 /** Display groups can move without changing the course IDs, unlocks, or credential rules. */
 export type CampusLessonGroup = { title?: string; missions: SkillId[]; boss?: SkillId; note?: 'optional' | 'shield' | 'trading' }
@@ -59,4 +59,17 @@ export const sectionCredentials = campusDisplaySections.map(w => ({
 export const sectionCredential = (id: string) => [...sectionCredentials, ...retiredSections].find(w => w.id === id)
 export function missingSectionLessons(id: string, skills: Record<string, {passed?: boolean} | undefined> | undefined) {
   return sectionCredential(id)?.required.filter(course => !skills?.[course]?.passed)
+}
+
+/** Topic progress and award progress are different: never change old award IDs. */
+export function topicCredentialNote(n: number, skills: Record<string,{passed?:boolean}|undefined>): string {
+  if (n === 5 || n === 6) {
+    const r = sectionCredential('section-career-web3')!.required
+    return `Careers certificate: ${r.filter(id=>skills[id]?.passed).length}/${r.length} lesson requirements (includes three Trading practice lessons; server confirmation required).`
+  }
+  if (n === 7) {
+    const r = sectionCredential('section-7')!.required
+    return `Wallet Basics certificate: ${r.filter(id=>skills[id]?.passed).length}/${r.length} lesson requirements; server confirmation required.`
+  }
+  return ''
 }

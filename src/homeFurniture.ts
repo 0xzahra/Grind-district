@@ -15,14 +15,14 @@ const STUDIO_FURNISHING = typeof __STUDIO_TITLE__ !== 'undefined' && __STUDIO_TI
 type Mat = 'oak' | 'walnut' | 'white' | 'linen' | 'fabric' | 'cushion' | 'blue' | 'metal' | 'shade' | 'leaf' | 'pot' | 'rug' | 'rug2' | 'screen' | 'book'
 const MATS: Record<Mat, () => THREE.Material> = {
   oak: () => new THREE.MeshStandardMaterial({ ...pbrSet('wood_table_001', 1), color: STUDIO_FURNISHING?0xc7ad8c:0xe0c3a0, roughness: .68 }),
-  walnut: () => new THREE.MeshStandardMaterial({ ...pbrSet('wood_table_001', 1), color: STUDIO_FURNISHING?0x806044:0x8a6448, roughness: .65 }),
-  white: () => new THREE.MeshStandardMaterial({ color: 0xe8e4dc, roughness: 0.8 }),
+  walnut: () => new THREE.MeshStandardMaterial({ ...pbrSet('wood_table_001', 1), color: STUDIO_FURNISHING?0x75543a:0x8a6448, roughness: .59 }),
+  white: () => new THREE.MeshStandardMaterial({ color: STUDIO_FURNISHING?0xf4eee2:0xe8e4dc, roughness: 0.72 }),
   linen: () => new THREE.MeshStandardMaterial({ map: pbrSet('fabric_pattern_07', 3).map, color: 0xf1ede4, roughness: 1 }),
   // Plain warm upholstery: the old patterned texture read as black on phones.
-  fabric: () => new THREE.MeshStandardMaterial({ map: pbrSet('fabric_pattern_07', 3).map, color: STUDIO_FURNISHING?0xe2d5c0:0xc9b9a0, roughness: .93 }),
+  fabric: () => new THREE.MeshStandardMaterial({ map: pbrSet('fabric_pattern_07', 3).map, color: STUDIO_FURNISHING?0xe9ddc9:0xc9b9a0, roughness: .89 }),
   // Cushions and the armchair in light, soft colours (the patterned texture under navy and brown read as black).
   cushion: () => new THREE.MeshStandardMaterial({ color: STUDIO_FURNISHING?0xc7a16a:0xe3b27c, roughness: .9 }),
-  blue: () => new THREE.MeshStandardMaterial({ color: STUDIO_FURNISHING?0x5a8173:0xa9bfcd, roughness: .9 }),
+  blue: () => new THREE.MeshStandardMaterial({ color: STUDIO_FURNISHING?0x356b57:0xa9bfcd, roughness: .9 }),
   // Dark bronze by default (lookPalette.ts) so lamp stems and brackets sit with the city's brass trim.
   metal: () => new THREE.MeshStandardMaterial({ color: STUDIO_FURNISHING?0xb4935b:LOOK.furnitureMetal, roughness: .42, metalness: 0.6 }),
   // Lamp shades: faint warm self-light only (no extra real lights).

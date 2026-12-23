@@ -9,7 +9,7 @@ import { COURSES } from './courses.ts'
 import { getSave } from './state.ts'
 import { SKILL_META, type SkillId } from './logic.ts'
 import { openSectionCertificate } from './sectionCertificate.ts'
-import { campusTopics, campusTopicLessons, sectionCredentials, missingSectionLessons } from './campusSections.ts'
+import { campusTopics, campusTopicLessons, sectionCredentials, missingSectionLessons, topicCredentialNote } from './campusSections.ts'
 import { courseArt } from './courseArt.ts'
 import { studioCampusPoster } from './studioCampusPosters.ts'
 import { PATH_LESSONS, worldOpen, campusLockReason, worldLockText, nextMission, badges, scamShield } from './worlds.ts'
@@ -169,6 +169,8 @@ export function renderLearnHome(onCourse: (id: SkillId) => void, onBoard?: () =>
     const detail = !open ? (mode === 'guided' ? campusLockReason(ids[0]!) : worldLockText(w.n)) : w.summary
     ut.append(h('b', '', w.title), h('small', 'lx-badge', detail))
     uh.append(ut, h('span', 'lx-chev')); sum.append(uh); unit.append(sum)
+    const credentialNote = topicCredentialNote(w.n, s.skills)
+    if (credentialNote) unit.append(h('p', 'lx-group-note', credentialNote))
     const addCard = (id: SkillId, boss: boolean, target: HTMLElement) => {
       const c = COURSES.find((x) => x.id === id); if (!c) return
       if (id === nextCourse?.id) return

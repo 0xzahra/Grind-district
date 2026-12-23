@@ -1798,7 +1798,9 @@ export function mountUi(
           confirmLabel: 'Yes, delete',
           onConfirm: () => {
             void import('./login.ts').then(async (l) => {
+              const oldSlot = (await import('./state.ts')).slotKey()
               const ok = await l.deleteAccount()
+              if(ok) (await import('./portfolioEvidence.ts')).deletePracticeEvidence(oldSlot)
               if (!ok) { toast('Could not delete. Sign in again and retry.'); return }
               toast('Account and data deleted.')
             })

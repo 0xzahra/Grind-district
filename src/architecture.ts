@@ -512,7 +512,7 @@ export function createArchitecture(o: {
     if(!__STUDIO_TITLE__)return
     stoneBox(w-.16,.14,d-.16,x,y-.06,z,travertine)
     // Clad the circulation core in walnut with champagne reveals rather than a blank monolith.
-    const cw=Math.min(w*.24,2.4),cd=Math.min(d*.29,2.4)
+    const cw=Math.min(w*.18,1.8),cd=Math.min(d*.22,1.8)
     stoneBox(cw,h-.12,cd,x,y,z,walnut)
     for(const s of [-1,1]){
       for(const k of [-.36,-.12,.12,.36])
@@ -550,6 +550,30 @@ export function createArchitecture(o: {
         push(opal,new THREE.CylinderGeometry(.14,.22,.11,10).translate(xx,y+h-.45,zz))
       }
       stoneBox(Math.min(w*.68,5.6),.045,.11,x,y+h-.13,zz,ledWarm)
+    }
+    // Broad glass venues have a second furnished sightline on both short sides.
+    // Use existing material/region batches; no window-sized lights or new textures.
+    if (w >= 8 && d >= 7) for (const side of [-1,1]) {
+      const xx=x+side*w*.34, zz=z
+      const long=Math.min(d*.28,1.65)
+      if(deskRoom){
+        stoneBox(.58,.07,long,xx,y+.76,zz,travertine)
+        stoneBox(.40,.73,.08,xx,y,zz-long*.40,brassStudio)
+        stoneBox(.40,.73,.08,xx,y,zz+long*.40,brassStudio)
+        stoneBox(.042,.29,.46,xx+side*.12,y+.84,zz,podiumStudio)
+        soft(.46,.14,.46,xx-side*.65,y+.40,zz,velvet)
+        soft(.10,.39,.46,xx-side*.85,y+.54,zz,velvet)
+        stoneBox(.28,.40,.28,xx-side*.65,y,zz,walnut)
+      }else{
+        soft(.65,.40,long,xx,y+.12,zz,linen)
+        soft(.16,.43,long,xx+side*.28,y+.49,zz,velvet)
+        for(const end of [-1,1])soft(.65,.22,.13,xx,y+.49,zz+end*(long/2-.08),linen)
+        stoneBox(.48,.07,long*.62,xx-side*.82,y+.38,zz,travertine)
+        stoneBox(.22,.38,.25,xx-side*.82,y,zz,walnut)
+      }
+      stoneBox(.32,.33,.32,xx,y,zz+long*.65+.2,travertine)
+      // Sterile open floors remain navigable-looking: no clutter all the way to the glass.
+      stoneBox(.10,.045,Math.min(d*.62,4.8),xx,y+h-.13,z,ledWarm)
     }
   }
   const podiumShell = (w: number, d: number, H: number, cx: number, cz: number) => {

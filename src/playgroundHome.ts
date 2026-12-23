@@ -63,7 +63,7 @@ const lessons: Record<string, SkillId> = {
   chart: 'spot', trading: 'spot', spot: 'spot', perps: 'risk', defi: 'defi',
   scamInbox: 'w2Boss', wallets: 'wallets', nft: 'nfts', launchpad: 'scams', agents: 'agents', vibe: 'building',
   dao: 'daos', brand: 'content', bounty: 'scams', airdrop: 'airdrops', p2p: 'p2pSharks',
-  arbitrage: 'stables', contracts: 'chainBlocks',
+  arbitrage: 'stables', contracts: 'chainBlocks', networkBasics: 'internet', budgetBasics: 'money', webBasics: 'webEras', tokenEvidence: 'solCheck',
 }
 const lessonTitle = (id: SkillId) => SKILL_META[id]?.title ?? id
 
@@ -105,9 +105,9 @@ const courseSpaces: Record<string, PlaygroundTarget> = {
   flowRead: { space: 'chart', chartMode: 'chart' },
   topDown: { space: 'chart', chartMode: 'cheatsheet' },
   marketCaps: { space: 'chart', chartMode: 'chart' },
-  risk: { space: 'trading', tab: 'perps' },
+  risk: { space: 'chart', chartMode: 'drills', drillPillar: 'Risk & No-Trade' },
   cycleRisk: { space: 'trading', tab: 'perps' },
-  moneyPaths: { space: 'trading', tab: 'perps' },
+  moneyPaths: { space: 'chart', chartMode: 'drills', drillPillar: 'Risk & No-Trade' },
   // Campus AI Judgment & Evaluation lessons
   aiReview: { space: 'agents', aiMode: 'ranking' },
   aiEvidence: { space: 'agents', aiMode: 'hallucination' },
@@ -118,9 +118,9 @@ const courseSpaces: Record<string, PlaygroundTarget> = {
   apps: { space: 'trading', tab: 'defi' }, swapFees: { space: 'trading', tab: 'defi' },
   nfts: { space: 'nft' }, stockTokens: { space: 'launchpad' },
   // Wallets, Basics & Security
-  internet: { space: 'wallets' }, money: { space: 'wallets' }, webEras: { space: 'wallets' },
+  internet: { space: 'networkBasics' }, money: { space: 'budgetBasics' }, webEras: { space: 'webBasics' },
   wallets: { space: 'wallets' }, custody: { space: 'wallets' }, quantumKeys: { space: 'wallets' }, records: { space: 'wallets' }, explorer: { space: 'wallets' },
-  scams: { space: 'scamInbox' }, w2Boss: { space: 'scamInbox' }, redFlags: { space: 'scamInbox' }, solCheck: { space: 'bounty' },
+  scams: { space: 'scamInbox' }, w2Boss: { space: 'scamInbox' }, redFlags: { space: 'scamInbox' }, solCheck: { space: 'tokenEvidence' },
   airdrops: { space: 'airdrop' }, memes: { space: 'airdrop' },
   p2pSharks: { space: 'p2p' }, stables: { space: 'arbitrage' },
   // Blockchain & Smart Contracts
@@ -431,6 +431,37 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
     const out = result()
     const lead = (t: string) => card.append(node('p', t, 'gd-pg-lead'))
     switch (id) {
+      case 'networkBasics':
+      case 'budgetBasics':
+      case 'webBasics':
+      case 'tokenEvidence': {
+        const cases = {
+          networkBasics: ['A phone requests a lesson. The lesson server is down, but other websites still work.', [
+            {label:'Check the lesson server',ok:true,reply:'Correct. The internet is a network of many independent machines, not a single server.'},
+            {label:'All of the internet is down',ok:false,reply:'Other websites work. The failure is likely local to this service.'},
+            {label:'Open a crypto wallet',ok:false,reply:'A wallet is unrelated to whether a server can return the lesson.'}]],
+          budgetBasics: ['Your simulated weekly income is ₦5,000. Food costs ₦2,000 and transport ₦1,500. What remains before optional spending?', [
+            {label:'₦1,500',ok:true,reply:'Correct. ₦5,000 − ₦3,500 = ₦1,500. Keep an emergency reserve before optional purchases.'},
+            {label:'₦5,000',ok:false,reply:'Subtract the necessary expenses first.'},
+            {label:'₦3,500',ok:false,reply:'That is the total cost, not the amount left.'}]],
+          webBasics: ['You can write a post on a platform, but the platform can delete your account. Which model is closest?', [
+            {label:'Web 2: read and write',ok:true,reply:'Yes. The platform hosts accounts and posts. Ownership and portability depend on its rules.'},
+            {label:'Web 1: read only',ok:false,reply:'Here you can publish a post.'},
+            {label:'Web 3 automatically guarantees ownership',ok:false,reply:'Ownership depends on actual keys, contracts, and access; the label alone guarantees nothing.'}]],
+          tokenEvidence: ['A fictional Solana token has a locked pool but an active freeze authority and unknown holder concentration. Is a safe purchase established?', [
+            {label:'No: investigate the authorities and holders',ok:true,reply:'Correct. A liquidity lock alone does not establish safety. Unknown evidence is not a clean bill of health.'},
+            {label:'Yes: locked liquidity proves safety',ok:false,reply:'Freeze and concentration risk remain.'},
+            {label:'Use the ticker alone',ok:false,reply:'Identify the mint address and source. Tickers can be copied.'}]],
+        } as const
+        const [prompt, options] = cases[id]
+        lead(prompt); card.append(choices(out, options.map(o=>({...o})), id), out)
+        if (id === 'tokenEvidence') {
+          const research=button('Open token research notebook', 'gd-pg-action gd-pg-primary')
+          research.onclick=()=>void import('./tokenResearchPractice.ts').then(m=>{if(dlg.open)m.openTokenResearchPractice()})
+          card.append(research)
+        }
+        return
+      }
       case 'trading': {
         const tabs = node('div', '', 'gd-pg-tabs')
         tabs.setAttribute('role', 'tablist')

@@ -330,8 +330,9 @@ if (section.ok) {
 
 const { WORLDS, campusDisplaySections, campusTopics, campusTopicLessons, sectionCredential, sectionCredentials, missingSectionLessons } = await import('../src/campusSections.ts')
 const careerSection = sectionCredential('section-career-web3')!
-ok(campusDisplaySections.map(w => w.title).join('|') === 'The Internet|Blockchain|Blockchain Layers and Uses|Careers in Web3|The Scam That Taught Me', 'the established five certificate sections retain their order')
+ok(campusDisplaySections.map(w => w.title).join('|') === 'The Internet|Blockchain|Blockchain Layers and Uses|Careers in Web3|The Scam That Taught Me|Wallet Basics', 'existing certificate sections retain order; Wallet Basics is appended')
 ok(sectionCredentials.filter(s => s.world === 5 || s.world === 6).length === 1 && sectionCredential('section-5')?.retired && sectionCredential('section-6')?.retired, 'Careers in Web3 replaces two older section awards without removing their definitions')
+ok(sectionCredential('section-7')?.required.join('|') === 'wallets|custody|explorer|solCheck|records', 'Wallet Basics certificate requires all five lessons')
 const careerSkills = Object.fromEntries(careerSection.required.map(id => [id, { passed: true }]))
 ok(canonicalCert({ name: 'Amina', skills: careerSkills }, 'amina', careerSection.id).ok, 'combined certificate accepts the completed section')
 ok(missingSectionLessons(careerSection.id, { ...careerSkills, memes: undefined })?.includes('memes') && !canonicalCert({name:'Amina', skills:{...careerSkills,memes:undefined}}, 'amina',careerSection.id).ok, 'combined certificate requires the former Career lessons too')
