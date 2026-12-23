@@ -1,9 +1,10 @@
 // Pocket-size training hardware and a hot wallet, for practice only.
-// No provider, network, wallet keys, signing library, persistent data or city ledger.
+// No wallet provider, wallet keys, signing library, persistent data or city ledger. Read-only public market quotes.
 import qrcode from 'qrcode-generator'
 import { answerComparison, canApproveDemo, demoFields, deviceValue, fieldLabels, phoneRequest, startCompare, type DemoScenario } from './coldWalletPracticeModel.ts'
 import { startWallet, walletStep, type WalletAction } from './hotWalletTrainingModel.ts'
 import { SAFE_OWNERS, approve as safeApprove, execute as safeExecute, hackAttempt, ownerCount, owners as safeOwners, propose as safePropose, ready as safeReady, reject as safeReject, setMode as safeSetMode, startSafe, threshold as safeThreshold, type SafeState } from './multisigPracticeModel.ts'
+import { nativeToken, pocketSymbol, parseWalletQuotes, portfolioValue, quoteDelta, quoteValue, walletPriceIds, type WalletQuotes, type WalletSymbol } from './walletPracticePrices.ts'
 import './walletPracticeUi.css'
 
 export const PRACTICE_RECEIVE_ADDRESS = 'gd-demo:campus-wallet:01'
@@ -63,9 +64,12 @@ const LOOKALIKE = 'Campus bookst0re (look-alike)'
 // Display-only demo identifiers. Intentionally not real chain addresses.
 const demoHex: Record<string, string> = { Campus: '0x7A3f9C2b81D4e6F0a5B7c9D1e3F5a7B9c1D29E42', Studio: '0x4B2c8E19a7D3f5B1c9E2d4A6f8B0c2D4e6F8a15C' }
 const short = (a: string) => a.slice(0, 6) + '...' + a.slice(-4)
-const assetMeta: Record<string, { name: string; price: number; change: number; color: string; glyph: string }> = {
-  DEMO: { name: 'Demo Ether', price: 2410.25, change: 3.05, color: '#627eea', glyph: 'Ξ' },
-  LAB: { name: 'Lab USD Coin', price: 1, change: 0.01, color: '#2775ca', glyph: '$' },
+const assetMeta: Record<WalletSymbol, { name: string; color: string; glyph: string }> = {
+  ETH: { name: 'Ether', color: '#627eea', glyph: 'Ξ' },
+  SOL: { name: 'Solana', color: '#6546d8', glyph: '◎' },
+  POL: { name: 'Polygon', color: '#8247e5', glyph: '⬡' },
+  BNB: { name: 'BNB', color: '#b88300', glyph: '◆' },
+  USDC: { name: 'USD Coin', color: '#2775ca', glyph: '$' },
 }
 type ChainMeta = { label: string; color: string; fee: number; kind: 'evm' | 'sol'; start: number; asset: string }
 // Legacy option values 'Demo Base' and 'Demo Harbor' stay as internal ids for older checks.
@@ -124,8 +128,8 @@ function identicon(seed: string) {
   s.classList.add('hw-identicon')
   return s
 }
-function tokenIcon(asset: string) {
-  const meta = assetMeta[asset] ?? assetMeta.DEMO!
+function tokenIcon(asset: WalletSymbol) {
+  const meta = assetMeta[asset]
   const s = node('span', meta.glyph, 'hw-token-icon')
   s.style.background = meta.color
   s.setAttribute('aria-hidden', 'true')
@@ -162,9 +166,37 @@ export function mountWalletPractice(
       network === 'Demo Harbor' && account !== 'Campus' ? 'gd-demo:' + account.toLowerCase() + '-wallet:02' : chainAddress(network, account)
   const fee = () => networkMeta[network]!.fee
   const startFor = (a: string) => a === 'LAB' ? 8 : networkMeta[network]!.start
-  const pocketBalance = (net: string) => {
-    if (net === network && asset === 'DEMO') return wallet.available
-    return pockets.get([account, net, 'DEMO'].join('|'))?.wallet.available ?? networkMeta[net]!.start
+  const pocketBalance = (net: string, a = 'DEMO') => {
+    if (net === network && asset === a) return wallet.available
+    return pockets.get([account, net, a].join('|'))?.wallet.available ?? (a === 'LAB' ? 8 : networkMeta[net]!.start)
+  }
+  let quotes: WalletQuotes = {}, quoteAt = 0, quoteBusy = true
+  const symbol = (a = asset) => pocketSymbol(network, a)
+  const quote = (a = asset) => quotes[symbol(a)]
+  const priceText = (balance: number, a = asset) => {
+    const n = quoteValue(balance, quote(a)); return n === null ? 'Price unavailable' : balance === 1 && n < 1 ? '$' + n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:6}) : usd(n)
+  }
+  const signed = (n: number) => (n < 0 ? '−' : '+') + usd(Math.abs(n))
+  const changeText = (a = asset) => {
+    const c = quote(a)?.chg; return c == null ? '' : ' · ' + (c < 0 ? '−' : '+') + Math.abs(c).toFixed(2) + '% 24h'
+  }
+  const assetPicker = () => {
+    const select = node('select')
+    for (const key of ['DEMO','LAB']) select.add(new Option(symbol(key) + ' (practice)', key))
+    select.value = asset; select.onchange = () => changePocket('asset', select.value)
+    return select
+  }
+  async function refreshQuotes() {
+    quoteBusy = true
+    try {
+      const res = await fetch('/api/track?op=cg-prices&ids=' + Object.values(walletPriceIds).join(','), {signal: AbortSignal.timeout(8000)})
+      if (!res.ok) throw new Error('Market feed unavailable')
+      quotes = parseWalletQuotes(await res.json()); quoteAt = Date.now()
+    } catch { quotes = {}; quoteAt = 0 }
+    finally {
+      quoteBusy = false
+      if (wrap.isConnected && side === 'hot' && tab === 'Tokens') render()
+    }
   }
   const safes = new Map<string, SafeState>()
   const safe = () => { let s = safes.get(network); if (!s) { s = startSafe(); safes.set(network, s) } return s }
@@ -183,8 +215,8 @@ export function mountWalletPractice(
     box.setAttribute('role', 'group')
     box.setAttribute('aria-label', 'Multichain portfolio')
     const head = node('div', '', 'mc-strip-head')
-    const total = NETWORKS.reduce((sum, n) => sum + (scope === 'hot' ? pocketBalance(n) * assetMeta.DEMO!.price : (safes.get(n)?.treasury ?? 25000)), 0)
-    head.append(node('strong', 'Multichain portfolio'), node('span', 'All chains ' + usd0(total) + ' play money'))
+    const total = scope === 'hot' ? portfolioValue(NETWORKS.flatMap(n => [{balance:pocketBalance(n),symbol:nativeToken(n)}, {balance:pocketBalance(n,'LAB'),symbol:'USDC' as const}]),quotes) : NETWORKS.reduce((sum,n)=>sum+(safes.get(n)?.treasury??25000),0)
+    head.append(node('strong', 'Multichain portfolio'), node('span', total === null ? (quoteBusy ? 'Loading market prices…' : 'Prices unavailable') : 'All chains ' + usd0(total) + ' simulated'))
     const chips = node('div', '', 'mc-chips')
     for (const n of NETWORKS) {
       const m = networkMeta[n]!
@@ -194,7 +226,7 @@ export function mountWalletPractice(
       b.setAttribute('aria-label', 'Switch to ' + m.label + ' practice network')
       b.style.setProperty('--chain', m.color)
       const dot = node('span', '', 'hw-net-dot'); dot.style.background = m.color
-      const val = scope === 'hot' ? pocketBalance(n) + ' DEMO' : usd0(safes.get(n)?.treasury ?? 25000)
+      const val = scope === 'hot' ? pocketBalance(n) + ' ' + nativeToken(n) : usd0(safes.get(n)?.treasury ?? 25000)
       b.append(dot, node('span', m.label, 'mc-chip-name'), node('small', val))
       chips.append(b)
     }
@@ -287,18 +319,24 @@ export function mountWalletPractice(
   }
 
   function hero() {
-    const meta = assetMeta[asset]!
     const box = node('section', '', 'hw-hero')
-    const total = wallet.available * meta.price
-    const delta = total * meta.change / 100
+    const delta = quoteDelta(wallet.available, quote())
     const amountEl = node('strong', String(wallet.available), 'wpk-amount')
-    const unit = node('span', asset, 'hw-unit')
+    const unit = node('span', symbol() + ' · practice', 'hw-unit')
     const big = node('div', '', 'hw-total'); big.append(amountEl, unit)
     const sub = node('div', '', 'hw-total-sub')
-    sub.append(node('span', '≈ ' + usd(total) + ' play money', 'hw-usd'))
-    const pill = node('span', '+' + usd(delta) + ' (+' + meta.change.toFixed(2) + '%) today', 'hw-delta')
-    sub.append(pill)
+    sub.append(node('span', quote() ? '≈ ' + priceText(wallet.available) + ' simulated' : quoteBusy ? 'Loading price…' : 'Price unavailable', 'hw-usd'))
+    if (delta !== null) {
+      const pill = node('span', signed(delta) + changeText() + ' (price movement)', 'hw-delta' + (delta < 0 ? ' is-negative' : ''))
+      sub.append(pill)
+    }
     box.append(big, sub)
+    const source = node('div', '', 'hw-price-source')
+    const link = node('a', 'CoinGecko market prices'); link.href = 'https://www.coingecko.com/en/api'; link.target = '_blank'; link.rel = 'noopener noreferrer'
+    const refresh = action('Refresh prices', () => { refresh.disabled = true; refresh.textContent = 'Refreshing…'; void refreshQuotes() })
+    refresh.disabled = quoteBusy
+    source.append(link, node('span', quoteAt ? 'Retrieved ' + new Date(quoteAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : quoteBusy ? 'Loading…' : 'Unavailable'), refresh)
+    box.append(source)
     const acts = node('div', '', 'hw-actions')
     const defs: [Tab, string, () => SVGElement, boolean][] = [
       ['Send', 'Send', icons.send, tab === 'Tokens' && wallet.received],
@@ -317,10 +355,10 @@ export function mountWalletPractice(
     }
     box.append(acts)
     const pocketsBox = node('details', '', 'wpk-pockets')
-    pocketsBox.append(node('summary', account + ', ' + chainName(network) + ' (Practice), ' + asset), pair(
+    pocketsBox.append(node('summary', account + ', ' + chainName(network) + ' (Practice), ' + symbol()), pair(
       label('Practice account', picker(['Campus','Studio'], account, v => changePocket('account', v))),
       label('Practice network', netPicker('Practice network')),
-      label('Practice asset', picker(['DEMO','LAB'], asset, v => changePocket('asset', v)))))
+      label('Practice asset', assetPicker())))
     box.append(pocketsBox)
     return box
   }
@@ -347,26 +385,26 @@ export function mountWalletPractice(
   function tokensView(page: HTMLElement) {
     cue(wallet.received ? 'Tap a token or Send to practise a transfer.' : 'Start here: open Receive, copy the fake receive address, then try a sample payment.')
     const list = node('div', '', 'hw-tokens')
-    const meta = assetMeta[asset]!
+    const meta = assetMeta[symbol()]
     const row = action('', () => setTab('Send'), !wallet.received ? false : false)
     row.className = 'hw-token'
-    row.setAttribute('aria-label', meta.name + ' ' + wallet.available + ' ' + asset + ', send')
+    row.setAttribute('aria-label', meta.name + ' ' + wallet.available + ' ' + symbol() + ', send')
     const text = node('span', '', 'hw-token-text')
-    text.append(node('strong', meta.name), node('small', usd(meta.price) + '  +' + meta.change.toFixed(2) + '%'))
+    text.append(node('strong', meta.name), node('small', priceText(1) + changeText()))
     const right = node('span', '', 'hw-token-right')
-    right.append(node('strong', wallet.available + ' ' + asset), node('small', usd(wallet.available * meta.price)))
-    row.append(tokenIcon(asset), text, right)
+    right.append(node('strong', wallet.available + ' ' + symbol()), node('small', priceText(wallet.available)))
+    row.append(tokenIcon(symbol()), text, right)
     list.append(row)
     const other = asset === 'DEMO' ? 'LAB' : 'DEMO'
-    const om = assetMeta[other]!
+    const om = assetMeta[symbol(other)]
     const saved = pockets.get([account, network, other].join('|'))
-    const ob = saved?.wallet.available ?? (other === 'LAB' ? 8 : 20)
+    const ob = saved?.wallet.available ?? startFor(other)
     const row2 = action('', () => changePocket('asset', other))
     row2.className = 'hw-token'
     row2.setAttribute('aria-label', 'Switch to ' + om.name)
-    const t2 = node('span', '', 'hw-token-text'); t2.append(node('strong', om.name), node('small', usd(om.price) + '  +' + om.change.toFixed(2) + '%'))
-    const r2 = node('span', '', 'hw-token-right'); r2.append(node('strong', ob + ' ' + other), node('small', usd(ob * om.price)))
-    row2.append(tokenIcon(other), t2, r2)
+    const t2 = node('span', '', 'hw-token-text'); t2.append(node('strong', om.name), node('small', priceText(1, other) + changeText(other)))
+    const r2 = node('span', '', 'hw-token-right'); r2.append(node('strong', ob + ' ' + symbol(other)), node('small', priceText(ob, other)))
+    row2.append(tokenIcon(symbol(other)), t2, r2)
     list.append(row2)
     const note = node('p', 'Hot wallet stays online for daily spending. Keep larger vaults offline in Cold wallet.', 'wpk-fine wpk-exposure')
     page.append(list, note)
@@ -421,7 +459,6 @@ export function mountWalletPractice(
   }
 
   function sendView(page: HTMLElement) {
-    const meta = assetMeta[asset]!
     if (review) {
       page.append(viewHead('Review and confirm', 'Send'))
       cue('Compare the sample recipient and the amount before you confirm.')
@@ -431,15 +468,15 @@ export function mountWalletPractice(
       const to = node('div', '', 'hw-route-side'); to.append(identicon(recipient), node('small', 'To'), node('strong', recipient), node('span', 'sample contact', 'hw-mono'))
       route.append(from, arrow, to)
       const bigAmt = node('div', '', 'hw-review-amount')
-      bigAmt.append(tokenIcon(asset), node('strong', amount + ' ' + asset), node('small', '≈ ' + usd(Number(amount) * meta.price)))
+      bigAmt.append(tokenIcon(symbol()), node('strong', amount + ' ' + symbol()), node('small', '≈ ' + priceText(Number(amount))))
       const info = node('dl', '', 'hw-review')
-      for (const [term, value] of [['To', recipient], ['Asset', asset], ['Amount', amount + ' ' + asset], ['Network', chainName(network) + ' (Practice)'], ['Simulated fee', fee() + ' ' + asset], ['Total', (Number(amount) + fee()) + ' ' + asset]]) info.append(node('dt', term!), node('dd', value!))
+      for (const [term, value] of [['To', recipient], ['Asset', symbol()], ['Amount', amount + ' ' + symbol()], ['Network', chainName(network) + ' (Practice)'], ['Simulated fee', fee() + ' ' + symbol()], ['Total', (Number(amount) + fee()) + ' ' + symbol()]]) info.append(node('dt', term!), node('dd', value!))
       const confirm = action('Confirm demo send', () => {
         if (!review || !page.isConnected) return
         const sent = Number(amount)
         const result = apply('send', sent + fee())
         if (result.changed) {
-          log({ kind: 'out', label: 'Sent to ' + recipient, sub: chainName(network) + ', fee ' + fee() + ' ' + asset, value: '−' + (Number(amount) + fee()) + ' ' + asset, status: 'Simulated' })
+          log({ kind: 'out', label: 'Sent to ' + recipient, sub: chainName(network) + ', fee ' + fee() + ' ' + symbol(), value: '−' + (Number(amount) + fee()) + ' ' + symbol(), status: 'Simulated' })
           amount = ''
           review = false
           tab = 'Activity'
@@ -447,7 +484,7 @@ export function mountWalletPractice(
           focusAfter('.hw-seg [aria-pressed=true]')
           complete()
         }
-        tell(result.changed ? sent + ' ' + asset + ' sent to ' + recipient + '; simulated fee ' + fee() + ' ' + asset + '.' : result.note, 'Check Activity for the sample receipt. Nothing was sent outside the exercise.')
+        tell(result.changed ? sent + ' ' + symbol() + ' sent to ' + recipient + '; simulated fee ' + fee() + ' ' + symbol() + '.' : result.note, 'Check Activity for the sample receipt. Nothing was sent outside the exercise.')
       }, true)
       confirm.classList.add('hw-primary')
       const edit = action('Edit transfer', () => { review = false; render() })
@@ -457,10 +494,10 @@ export function mountWalletPractice(
     }
     page.append(viewHead('Send'))
     const assetPill = node('div', '', 'hw-asset-pill')
-    const assetSel = picker(['DEMO', 'LAB'], asset, v => changePocket('asset', v))
+    const assetSel = assetPicker()
     assetSel.setAttribute('aria-label', 'Asset to send')
-    const pillLabel = node('label', '', 'hw-asset-pick'); pillLabel.append(tokenIcon(asset), assetSel, icons.chevron())
-    assetPill.append(pillLabel, node('span', 'Balance ' + wallet.available + ' ' + asset, 'hw-asset-bal'))
+    const pillLabel = node('label', '', 'hw-asset-pick'); pillLabel.append(tokenIcon(symbol()), assetSel, icons.chevron())
+    assetPill.append(pillLabel, node('span', 'Balance ' + wallet.available + ' ' + symbol(), 'hw-asset-bal'))
 
     const who = node('select')
     who.append(new Option('Choose a sample recipient', ''))
@@ -487,7 +524,7 @@ export function mountWalletPractice(
     value.className = 'hw-amount-input'
     const max = action('Max', () => { amount = String(limit()); value.value = amount; highlight() })
     max.className = 'hw-max'
-    const amountBox = node('div', '', 'hw-amount-box'); amountBox.append(value, node('span', asset, 'hw-amount-unit'), max)
+    const amountBox = node('div', '', 'hw-amount-box'); amountBox.append(value, node('span', symbol(), 'hw-amount-unit'), max)
     amountBox.append(node('span', 'Amount in demo credits', 'hw-amount-caption'))
     const amountLabel = label('', amountBox)
     amountLabel.classList.add('hw-amount-label')
@@ -495,7 +532,7 @@ export function mountWalletPractice(
     const conv = node('p', '', 'hw-conv')
 
     const feeCard = node('div', '', 'hw-fee')
-    const feeHead = node('div', '', 'hw-fee-head'); feeHead.append(node('span', 'Estimated network fee'), node('strong', fee() + ' ' + asset))
+    const feeHead = node('div', '', 'hw-fee-head'); feeHead.append(node('span', 'Estimated network fee'), node('strong', fee() + ' ' + symbol()))
     const speeds = node('div', '', 'hw-speeds'); speeds.setAttribute('role', 'group'); speeds.setAttribute('aria-label', 'Fee speed')
     for (const s of ['Slow', 'Normal', 'Fast'] as const) {
       const b = action(s, () => { speed = s; render() }); b.setAttribute('aria-pressed', String(speed === s)); speeds.append(b)
@@ -518,8 +555,8 @@ export function mountWalletPractice(
       update(!!recipient && !lookalike && !ready, amountBox)
       update(!!recipient && !lookalike && ready, reviewButton)
       const n = Number(amount)
-      conv.textContent = amount && Number.isFinite(n) ? '≈ ' + usd(n * meta.price) : '≈ $0.00'
-      feeFoot.replaceChildren(node('span', 'Total with fee'), node('strong', ((ready ? Number(amount) : 0) + fee()) + ' ' + asset))
+      conv.textContent = amount && Number.isFinite(n) ? '≈ ' + priceText(n) : '≈ $0.00'
+      feeFoot.replaceChildren(node('span', 'Total with fee'), node('strong', ((ready ? Number(amount) : 0) + fee()) + ' ' + symbol()))
       for (const q of quick.querySelectorAll('button')) q.setAttribute('aria-pressed', String(q.textContent === recipient || (recipient === LOOKALIKE && q.classList.contains('is-warn'))))
       cue(!recipient ? 'Choose a sample recipient. Never paste a real address in practice.'
         : lookalike ? 'That contact is a look-alike. Pick Campus bookstore instead.'
@@ -541,7 +578,7 @@ export function mountWalletPractice(
     app.append(icon, meta, state)
     const perms = node('div', '', 'hw-perms')
     const p1 = node('span', 'View balances', 'hw-perm'); perms.append(p1)
-    const p2 = node('span', wallet.allowance ? 'Spend cap: ' + wallet.allowance + ' ' + asset : 'Spend cap: 0 ' + asset, 'hw-perm' + (wallet.allowance ? ' is-cap' : '')); perms.append(p2)
+    const p2 = node('span', wallet.allowance ? 'Spend cap: ' + wallet.allowance + ' ' + symbol() : 'Spend cap: 0 ' + symbol(), 'hw-perm' + (wallet.allowance ? ' is-cap' : '')); perms.append(p2)
     page.append(node('h3', 'Apps and approvals', 'hw-section-title'), app, perms,
       node('p', 'Requested permission: spend up to the cap you choose. Connecting does not grant permission.', 'wpk-fine'))
     const explain = node('p', '', 'hw-explain')
@@ -563,7 +600,7 @@ export function mountWalletPractice(
       value.inputMode = 'numeric'; value.value = cap
       value.oninput = () => { cap = value.value }
       cue(wallet.allowance ? 'Try Disconnect app. Check whether the spending cap changes.' : 'Set a spend cap for the sample app. That is permission, not a payment.')
-      const set = action('Set spend cap', () => { const result = apply('approve', Number(cap)); if (wallet.allowance) log({ kind: 'approve', label: 'Approved spend cap', sub: 'Campus app', value: wallet.allowance + ' ' + asset, status: 'Simulated' }); render(); focusAfter('[data-next=true]'); tell(result.note) }, !wallet.allowance)
+      const set = action('Set spend cap', () => { const result = apply('approve', Number(cap)); if (wallet.allowance) log({ kind: 'approve', label: 'Approved spend cap', sub: 'Campus app', value: wallet.allowance + ' ' + symbol(), status: 'Simulated' }); render(); focusAfter('[data-next=true]'); tell(result.note) }, !wallet.allowance)
       const disc = action('Disconnect app', () => { const result = apply('disconnect'); log({ kind: 'disconnect', label: 'Disconnected site', sub: 'Campus app', value: '', status: 'Simulated' }); render(); focusAfter('[data-next=true]'); tell(result.note) }, !!wallet.allowance)
       const rev = action('Revoke approval', () => { const result = apply('revoke'); log({ kind: 'revoke', label: 'Revoked approval', sub: 'Campus app', value: '', status: 'Simulated' }); render(); tell(result.note) })
       rev.classList.add('hw-danger')
@@ -993,4 +1030,5 @@ export function mountWalletPractice(
   wrap.append(pickSide, rail, contents, node('small', 'Training only. No wallet connection, keys, purchases, or withdrawals.', 'wpk-fine wpk-foot'))
   host.append(wrap)
   render()
+  void refreshQuotes()
 }
