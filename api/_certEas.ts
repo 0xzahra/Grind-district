@@ -73,3 +73,55 @@ export async function easAttestationRequest(key: Hex, recipient: Hex, id: string
   }] }))
   return { to: EAS_BASE, chainId: 8453, schema, attester: signer.address, nonce: nonce.toString(), deadline: deadline.toString(), calldata }
 }
+
+// Isolated Base Sepolia credential preview. The prior mainnet path above stays off and unchanged.
+import {createPublicClient,http,decodeEventLog,type Address} from 'viem'
+import {baseSepolia} from 'viem/chains'
+import { EAS_TEST_CHAIN,EAS_TEST_RPC,EAS_TEST_ADDRESS,EAS_TEST_REGISTRY,EAS_TEST_UID,EAS_TEST_DOMAIN,EAS_TEST_ZERO_UID,EAS_TEST_READ_ABI,EAS_TEST_SCHEMA_ABI,testSchemaMatches,encodeProof,validateProof,type ProofCredential } from '../src/easCertificateProof.js'
+type TestEnv=Record<string,string|undefined>
+export function easTestKey(env:TestEnv=process.env):Hex|null{
+ const key=env.CERT_EAS_TEST_ISSUER_KEY
+ if(env.VERCEL_ENV!=='preview'||env.CERT_EAS_TEST!=='1'||env.CERT_EAS_TEST_SCHEMA_UID?.toLowerCase()!==EAS_TEST_UID||!key||!/^0x[0-9a-fA-F]{64}$/.test(key)||key.toLowerCase()===env.CERT_SIGNER_PRIVATE_KEY?.toLowerCase())return null
+ return key as Hex
+}
+const testClient=()=>createPublicClient({chain:baseSepolia,transport:http(EAS_TEST_RPC,{timeout:9000,retryCount:1})})
+export async function easTestStatus(){
+ const key=easTestKey()
+ try{
+  const client=testClient();if(await client.getChainId()!==EAS_TEST_CHAIN)throw Error('Wrong network')
+  const schema=await client.readContract({address:EAS_TEST_REGISTRY,abi:EAS_TEST_SCHEMA_ABI,functionName:'getSchema',args:[EAS_TEST_UID]})
+  const registered=testSchemaMatches(schema)
+  return {network:'Base Sepolia',chainId:EAS_TEST_CHAIN,schema:EAS_TEST_UID,registered,ready:registered&&!!key,testOnly:true}
+ }catch{return {network:'Base Sepolia',chainId:EAS_TEST_CHAIN,schema:EAS_TEST_UID,registered:null,ready:false,testOnly:true}}
+}
+/** Produces an EAS delegated request for a dedicated test-only issuer. This helper never sends a transaction. */
+export async function makeTestProof(key:Hex,recipient:Address,c:ProofCredential,nonce:bigint,now=Date.now()){
+ const {privateKeyToAccount}=await import('viem/accounts'),signer=privateKeyToAccount(key)
+ const deadline=BigInt(Math.floor(now/1000)+VOUCHER_TTL_S), data=encodeProof(c)
+ const message={attester:signer.address,schema:EAS_TEST_UID,recipient,expirationTime:0n,revocable:true,refUID:EAS_TEST_ZERO_UID,data,value:0n,nonce,deadline}
+ const sig=await signer.signTypedData({domain:EAS_TEST_DOMAIN,types:ATTEST_TYPES,primaryType:'Attest',message})
+ const r=('0x'+sig.slice(2,66)) as Hex,s=('0x'+sig.slice(66,130)) as Hex,v=parseInt(sig.slice(130,132),16)
+ const calldata=encodeFunctionData({abi:ATTEST_BY_DELEGATION_ABI,functionName:'attestByDelegation',args:[{schema:EAS_TEST_UID,data:{recipient,expirationTime:0n,revocable:true,refUID:EAS_TEST_ZERO_UID,data,value:0n},signature:{v,r,s},attester:signer.address,deadline}]})
+ return {to:EAS_TEST_ADDRESS,chainId:EAS_TEST_CHAIN,schema:EAS_TEST_UID,attester:signer.address,recipient,nonce:nonce.toString(),deadline:deadline.toString(),calldata,testOnly:true as const}
+}
+export async function prepareTestProof(recipient:Address,c:ProofCredential){
+ const key=easTestKey();if(!key||!(await easTestStatus()).ready)throw Error('Isolated testnet schema or issuer not configured')
+ const {privateKeyToAccount}=await import('viem/accounts'),client=testClient()
+ const nonce=await client.readContract({address:EAS_TEST_ADDRESS,abi:EAS_TEST_READ_ABI,functionName:'getNonce',args:[privateKeyToAccount(key).address]})
+ return makeTestProof(key,recipient,c,nonce)
+}
+export async function verifyTestProof(hash:Hex,recipient:Address,c:ProofCredential){
+ const key=easTestKey();if(!key||!(await easTestStatus()).ready)throw Error('Isolated testnet schema or issuer not configured')
+ const {privateKeyToAccount}=await import('viem/accounts'),issuer=privateKeyToAccount(key).address,client=testClient()
+ const receipt=await client.getTransactionReceipt({hash});if(receipt.status!=='success')throw Error('Test transaction did not succeed')
+ for(const log of receipt.logs){
+  if(log.address.toLowerCase()!==EAS_TEST_ADDRESS.toLowerCase())continue
+  try{
+   const event=decodeEventLog({abi:EAS_TEST_READ_ABI,eventName:'Attested',data:log.data,topics:log.topics})
+   if(event.args.attester.toLowerCase()!==issuer.toLowerCase()||event.args.recipient.toLowerCase()!==recipient.toLowerCase()||event.args.schemaUID.toLowerCase()!==EAS_TEST_UID)continue
+   const proof=await client.readContract({address:EAS_TEST_ADDRESS,abi:EAS_TEST_READ_ABI,functionName:'getAttestation',args:[event.args.uid]})
+   if(validateProof(proof,c,recipient,issuer))return {verified:true as const,uid:proof.uid,schema:EAS_TEST_UID,chainId:EAS_TEST_CHAIN,issuer,recipient,testOnly:true as const}
+  }catch{/* Not a matching verified issuer credential. */}
+ }
+ throw Error('No matching issuer attestation found in this Base Sepolia receipt')
+}

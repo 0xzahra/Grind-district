@@ -3,7 +3,7 @@ import { createClient } from '@supabase/supabase-js'
 import rewardWallet from './_rewardWallet.js'
 import { createHash, randomBytes } from 'node:crypto'
 import { issueNearChallenge, nearUserId, verifyNearAuth, type NearAuth } from './_nearAuth.js'
-import { certVoucher } from './_certMint.js'
+import { certVoucher,certEasTest } from './_certMint.js'
 import { startExam, gradeExam, renewPass, consumePaper, tooManyFailedPapers } from './_certExam.js'
 import { BUCKET as DM_BUCKET } from './_dmMedia.js'
 import { issueCert, recordExamPass } from './_certStore.js'
@@ -175,7 +175,7 @@ export default async function handler(req: Req, res: Res) {
     if (r.result.passed && !(await recordExamPass(db, userId, p.data.username, course, r.result.score, r.result.of))) return res.status(503).json({ error: 'Could not save your pass. Try again.' })
     return res.status(200).json(r.result)
   }
-  if (req.query?.op === 'cert-voucher') {
+  if (req.query?.op === 'cert-voucher' || req.query?.op === 'cert-eas-test') {
     // Certificate NFT voucher (Base only). Linked wallets come from Privy, never from the client.
     const linkedEvm = async () => {
       const appId = process.env.PRIVY_APP_ID ?? process.env.VITE_PRIVY_APP_ID, secret = process.env.PRIVY_APP_SECRET
@@ -183,7 +183,7 @@ export default async function handler(req: Req, res: Res) {
       const u = await new PrivyClient(appId, secret).getUser(userId)
       return u.linkedAccounts.flatMap((a) => (a.type === 'wallet' && (a as { chainType?: string }).chainType === 'ethereum' ? [(a as { address: string }).address] : []))
     }
-    return certVoucher(req.body ?? {}, res, db, userId, p.data.username, linkedEvm)
+    return req.query?.op==='cert-eas-test' ? certEasTest(req.body??{},res,db,userId,p.data.username,linkedEvm) : certVoucher(req.body ?? {}, res, db, userId, p.data.username, linkedEvm)
   }
   if (req.query?.op === 'agent-code') {
     // One-time code (30 min) the player's AI agent sends to /api/agent-register to link itself to this profile.

@@ -13,6 +13,7 @@ import { withBuilderCode } from './builderCode.ts'
 import { baseCertChain, evmNftUrl, evmTxUrl, type EvmCertChain } from './chains/router.ts'
 import { CHAIN_LOGOS } from './chains/certLogos.ts'
 import './certMint.css'
+import { renderEasTestCard } from './easTestCard.ts'
 
 /** Base with its configured certificate contract, or null while minting is off. */
 type BaseLive = EvmCertChain & { contract: `0x${string}` }
@@ -115,8 +116,13 @@ const linkTo = (href: string, text: string) => { const a = el('a', text); a.href
 /** course is a lesson id, or a Campus section id (section-*) for a completed section certificate. */
 export function renderMint(root: HTMLElement, course: SkillId | string, certId: string): void {
   root.replaceChildren()
+  const easPreview = __PREVIEW__ && course.startsWith('section-') ? renderEasTestCard(course,certId,async body=>{
+    const auth=await authHeaders();if(!auth)throw new Error('Sign in to your Grind District account first.');
+    const response=await fetch('/api/profile?op=cert-eas-test',{method:'POST',headers:{'content-type':'application/json',...auth.headers},body:JSON.stringify({...body,...(auth.near?{near:auth.near}:{})})});
+    const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(String(data.error??'Test proof is unavailable'));return data
+  }) : null
   const ch = BASE
-  if (!ch) return
+  if (!ch) {if(easPreview)root.append(easPreview);return}
   root.removeAttribute('style')
   root.classList.add('gd-mint')
   const head = el('div', '', 'gm-head')
@@ -132,6 +138,7 @@ export function renderMint(root: HTMLElement, course: SkillId | string, certId: 
   const panel = el('div', '', 'gm-panel'); panel.append(status, act)
   const legacy = el('p', '', 'gm-hint'); legacy.hidden = true
   root.append(head, note, more, panel, legacy)
+  if(easPreview)root.append(easPreview)
   const logo = (k: string, cls = 'gm-logo') => { const i = el('span', '', cls); i.innerHTML = CHAIN_LOGOS[k] ?? ''; return i }
   const set = (msg: string, ...nodes: HTMLElement[]) => { panel.className = 'gm-panel'; status.textContent = msg; act.replaceChildren(...nodes) }
   const btn = (label: string, fn: () => void) => { const b = el('button', label, 'primary'); b.onclick = fn; return b }
