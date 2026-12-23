@@ -1,5 +1,5 @@
 {
-  "about": "Player-facing release notes, oldest first. Every entry shows once in each player's notifications (after their first lesson). The newest entry is also sent as a phone alert to players who turned phone alerts on, at most once a day, unless it has \"push\": false. To announce an update, add an entry at the END with a new unique id. Optional \"go\": where tapping it leads: panel:<id> (trade, boutique, profile, seasons...), place:<name>, gallery, players, messages, balance.",
+  "about": "Player-facing release notes, oldest first. Every entry shows once in each player's notifications (after their first lesson). The newest entry is also sent as a phone alert to players who turned phone alerts on, at most once a day, unless it has \"push\": false. To announce an update, add an entry at the END with a new unique id. Optional \"go\": where tapping it leads: panel:<id> (trade, boutique, profile, seasons...), place:<name>, gallery, players, messages, balance. Optional \"email\": false limits the latest broadcast to opted-in phone alerts and does not send release email.",
   "updates": [
     {
       "id": "u1220-campus-structure-patterns",
@@ -1690,6 +1690,14 @@
       "title": "Grind Immersion VR arcade",
       "body": "Visit Grind Park’s new glass-front simulator lounge. Choose Orbit Run or Reef Drift, steer through twelve glowing gates, and try to beat your score. Free to play without a headset or wallet.",
       "push": false
+    },
+    {
+      "id": "u1223-city-studio-arcade-update",
+      "title": "Grind District just got a major upgrade",
+      "body": "Explore the refreshed glass-front city, premium interiors and 1080p Campus lesson films. Try the free Grind Immersion arcade in Grind Park and the new practice wallet with real market reference prices.",
+      "go": "place:Grind Park",
+      "push": true,
+      "email": false
     }
   ]
 }

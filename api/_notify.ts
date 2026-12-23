@@ -150,13 +150,14 @@ export async function notifyMessage(db: SupabaseClient, from: string, to: string
 // The release notes live in public/updates.json (served at /updates.json). Each game session pings
 // ?op=news-ping&id=<newest id>; the server reads the live list, and if that id is the newest entry (and it does not
 // say "push": false) sends it once. Only explicit update subscribers receive email.
-type Update = { id: string; title: string; body?: string; push?: boolean }
+type Update = { id: string; title: string; body?: string; push?: boolean; email?: boolean }
 const DAY_GAP_MS = 20 * 3600_000
 async function latestUpdate() {
   const list = await fetch(`${ORIGIN}/updates.json`, { cache: 'no-store', signal: AbortSignal.timeout(5000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null) as { updates?: Update[] } | null
   return list?.updates?.[list.updates.length - 1]
 }
 export async function broadcastUpdate(db: SupabaseClient, id: string): Promise<{ sent: number; devices: number; emailed: number } | { skipped: string }> {
+  if (process.env.VERCEL_ENV === 'preview') return { skipped: 'preview does not broadcast' }
   if (!/^[\w.-]{1,64}$/.test(id)) return { skipped: 'bad id' }
   const latest = await latestUpdate()
   if (!latest || latest.id !== id) return { skipped: 'not the newest update' }
@@ -167,7 +168,7 @@ export async function broadcastUpdate(db: SupabaseClient, id: string): Promise<{
   if (lock.error) return { skipped: 'already sent' }
   await writeJson(db, 'broadcast/last.json', { at: new Date().toISOString(), id })
   const names = new Set<string>()
-  for (const dir of ['push', 'email']) {
+  for (const dir of latest.email === false ? ['push'] : ['push', 'email']) {
     for (let offset = 0; offset < 5000; offset += 100) {
       const r = await db.storage.from(BUCKET).list(dir, { limit: 100, offset })
       if (r.error || !r.data?.length) break
@@ -185,7 +186,7 @@ export async function broadcastUpdate(db: SupabaseClient, id: string): Promise<{
   for (let i = 0; i < files.length; i += 8) {
     await Promise.all(files.slice(i, i + 8).map(async (name) => {
       const user = name.slice(0, -5)
-      if (await sendUpdateMail(db, user, latest).catch(() => false)) emailed++
+      if (latest.email !== false && await sendUpdateMail(db, user, latest).catch(() => false)) emailed++
       const path = `push/${name}`
       const subs = (await readJson<Sub[]>(db, path)) ?? []
       if (!subs.length) return
