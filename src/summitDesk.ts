@@ -1,3 +1,4 @@
+import './summitDesk.css'
 import { summitSeatCount } from './summitPlan.ts'
 import { heldNearProof } from './state.ts'
 type EventRow={id:string;title:string;agenda:string;starts_at:string;ends_at:string;capacity:number;registered?:number;checked_in?:number;published:boolean;summit_organizers?:{organization:string}}

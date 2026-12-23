@@ -1,0 +1,14 @@
+#summit-desk {
+ color:#133d2e;
+ background:linear-gradient(160deg,#fff9ee,#f3ead7);
+ border:1px solid #cba969;
+ box-shadow:0 14px 45px #031b1466;
+}
+#summit-desk :is(h2,h3,p,label,a) {color:inherit!important}
+#summit-desk h2{font-size:1.5rem;font-weight:800;letter-spacing:-.03em}
+#summit-desk article{background:#fffaf0}
+#summit-desk button{color:#063625!important;background:#e4c488!important;border:1px solid #b9985e!important;min-height:44px;padding:6px 14px;border-radius:12px;font-weight:700}
+#summit-desk input:not([type=checkbox]){width:100%;background:#fffaf0;color:#133d2e;border:1px solid #b9985e;border-radius:8px;padding:10px;min-height:44px}
+html[data-ui=dark] #summit-desk{color:#fff5df;background:linear-gradient(160deg,#225744,#0b2f23)}
+html[data-ui=dark] #summit-desk article{background:#123b2d}
+#summit-desk::backdrop{background:#041a143b}
