@@ -77,8 +77,8 @@ function startReplay(root) {
   }
   // For the Studio title only, measured from the two actual capture viewports.
   const studioOpen = () => wide.matches
-    ? { size: [1280,800], city: [455,573,370,64], lesson: [455,652,370,64], image: '/screens/studio/clear-opening-desktop.webp' }
-    : { size: [390,844], city: [33.156,608.391,323.688,66], lesson: [33.156,689.391,323.688,66], image: '/screens/studio/clear-opening-phone.webp' }
+    ? { size: [1280,800], city: [455,573,370,64], lesson: [455,652,370,64], image: '/screens/studio/furnished-opening-desktop.webp' }
+    : { size: [390,844], city: [33.156,608.391,323.688,66], lesson: [33.156,689.391,323.688,66], image: '/screens/studio/furnished-opening-phone.webp' }
   const currentOpening = n => studio && steps[n][0] === 'enter'
   // These screens were captured at the same sizes as the Studio opening. Keep the
   // original replay intact on production; only Studio builds choose this set.

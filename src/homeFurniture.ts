@@ -11,24 +11,25 @@ import { houseplantMaterial, houseplantGeometry } from './trees.ts'
 // the home shows everything up to the player's rank. Every piece is built from low-poly parts,
 // then ALL parts are merged per material, so the whole set costs ~10 draw calls whatever the tier.
 
+const STUDIO_FURNISHING = typeof __STUDIO_TITLE__ !== 'undefined' && __STUDIO_TITLE__
 type Mat = 'oak' | 'walnut' | 'white' | 'linen' | 'fabric' | 'cushion' | 'blue' | 'metal' | 'shade' | 'leaf' | 'pot' | 'rug' | 'rug2' | 'screen' | 'book'
 const MATS: Record<Mat, () => THREE.Material> = {
-  oak: () => new THREE.MeshStandardMaterial({ ...pbrSet('wood_table_001', 1), color: 0xe0c3a0, roughness: 1 }),
-  walnut: () => new THREE.MeshStandardMaterial({ ...pbrSet('wood_table_001', 1), color: 0x8a6448, roughness: 1 }),
+  oak: () => new THREE.MeshStandardMaterial({ ...pbrSet('wood_table_001', 1), color: STUDIO_FURNISHING?0xc7ad8c:0xe0c3a0, roughness: .68 }),
+  walnut: () => new THREE.MeshStandardMaterial({ ...pbrSet('wood_table_001', 1), color: STUDIO_FURNISHING?0x806044:0x8a6448, roughness: .65 }),
   white: () => new THREE.MeshStandardMaterial({ color: 0xe8e4dc, roughness: 0.8 }),
   linen: () => new THREE.MeshStandardMaterial({ map: pbrSet('fabric_pattern_07', 3).map, color: 0xf1ede4, roughness: 1 }),
   // Plain warm upholstery: the old patterned texture read as black on phones.
-  fabric: () => new THREE.MeshStandardMaterial({ map: pbrSet('fabric_pattern_07', 3).map, color: 0xc9b9a0, roughness: 1 }),
+  fabric: () => new THREE.MeshStandardMaterial({ map: pbrSet('fabric_pattern_07', 3).map, color: STUDIO_FURNISHING?0xe2d5c0:0xc9b9a0, roughness: .93 }),
   // Cushions and the armchair in light, soft colours (the patterned texture under navy and brown read as black).
-  cushion: () => new THREE.MeshStandardMaterial({ color: 0xe3b27c, roughness: 0.95 }),
-  blue: () => new THREE.MeshStandardMaterial({ color: 0xa9bfcd, roughness: 0.95 }),
+  cushion: () => new THREE.MeshStandardMaterial({ color: STUDIO_FURNISHING?0xc7a16a:0xe3b27c, roughness: .9 }),
+  blue: () => new THREE.MeshStandardMaterial({ color: STUDIO_FURNISHING?0x5a8173:0xa9bfcd, roughness: .9 }),
   // Dark bronze by default (lookPalette.ts) so lamp stems and brackets sit with the city's brass trim.
-  metal: () => new THREE.MeshStandardMaterial({ color: LOOK.furnitureMetal, roughness: 0.45, metalness: 0.6 }),
+  metal: () => new THREE.MeshStandardMaterial({ color: STUDIO_FURNISHING?0xb4935b:LOOK.furnitureMetal, roughness: .42, metalness: 0.6 }),
   // Lamp shades: faint warm self-light only (no extra real lights).
   shade: () => new THREE.MeshStandardMaterial({ color: 0xf3e6cf, roughness: 0.9, emissive: 0xffd8a0, emissiveIntensity: 0.22 }),
   // Real leaf cards (trees.ts), shared with the city's trees and planters.
   leaf: () => houseplantMaterial(),
-  pot: () => new THREE.MeshStandardMaterial({ color: 0xa8664a, roughness: 0.9 }),
+  pot: () => new THREE.MeshStandardMaterial({ color: STUDIO_FURNISHING?0xd8c9ae:0xa8664a, roughness: .8 }),
   rug: () => new THREE.MeshStandardMaterial({ ...pbrSet('fabric_pattern_07', 2), color: 0xd8cbb6, roughness: 1 }),
   rug2: () => new THREE.MeshStandardMaterial({ color: 0x6c7a72, roughness: 1 }),
   screen: () => new THREE.MeshStandardMaterial({ color: 0x111316, roughness: 0.25, metalness: 0.3 }),

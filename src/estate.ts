@@ -53,6 +53,19 @@ export function createEstate(scene: THREE.Scene, o: { graphics: Graphics; obstac
     bag.get(m)!.push(g)
   }
   const box = (m: THREE.Material, w: number, h: number, d: number, x: number, y: number, z: number, ry = 0) => put(m, new THREE.BoxGeometry(w, h, d), x, y + h / 2, z, ry)
+  // A small furniture kit for the visible estate shells; all pieces join
+  // the existing material batches. It is descriptive geometry, not extra rewards.
+  const upholstery=new THREE.MeshStandardMaterial({color:0xdcccb4,roughness:.9,...pbrSet('fabric_pattern_07',2)})
+  const emerald=new THREE.MeshStandardMaterial({color:0x426d5d,roughness:.84,...pbrSet('fabric_pattern_07',2)})
+  const loungeFit=(x:number,z:number,y:number)=>{
+    box(upholstery,2.0,.33,.8,x,y+.10,z)
+    box(emerald,2.0,.49,.16,x,y+.43,z-.32)
+    for(const s of [-1,1]){box(upholstery,.16,.24,.8,x+s*.93,y+.43,z);box(M.brass,.08,.10,.08,x+s*.76,y,z)}
+    box(M.plaster,1.4,.08,.62,x,y+.43,z+.95)
+    for(const s of [-1,1])box(M.brass,.065,.43,.065,x+s*.53,y,z+.95)
+    box(M.brass,.035,1.45,.035,x+1.25,y,z-.1)
+    box(M.plaster,.40,.23,.40,x+1.25,y+1.35,z-.1)
+  }
   const cyl = (m: THREE.Material, r: number, h: number, x: number, y: number, z: number, seg = 10) => put(m, new THREE.CylinderGeometry(r, r, h, seg), x, y + h / 2, z)
   const block = (x: number, z: number, hx: number, hz: number) => o.obstacles.push({ kind: 'box', x, z, hx, hz })
   const tree = (x: number, z: number, s = 1) => { cyl(M.timber, 0.12 * s, 1.6 * s, x, 0, z, 5); put(foliageMaterial(), shrubGeometry(Math.round(x * 7 + z * 3) & 63, 30).scale(1.15 * s, 1.0 * s, 1.15 * s), x, 2.25 * s, z); o.obstacles.push({ kind: 'circle', x, z, r: 0.35 }) }
@@ -141,6 +154,7 @@ export function createEstate(scene: THREE.Scene, o: { graphics: Graphics; obstac
   box(M.stone, 7, 0.3, 5, 28.5, 0, -39.5)
   box(M.glass, 6, 2.8, 4, 28.5, 0.3, -39.5)
   box(M.timber, 8, 0.3, 6, 28.5, 3.1, -39.5)
+  loungeFit(28.5,-40.1,.30)
   block(28.5, -39.5, 3.5, 2.5)
   statusSpot('lounge', 'lounge', 28.5, -36.4, 'Members\u2019 lounge', 'Lounge access confirmed. Take a seat, the view is on the house.')
 
@@ -153,7 +167,11 @@ export function createEstate(scene: THREE.Scene, o: { graphics: Graphics; obstac
   // --- Penthouse tower: slim stone frame, glass floors, cantilevered glass crown.
   const px = 54, pz = -32
   box(M.stone, 6, 1, 6, px, 0, pz)
-  for (let f = 0; f < 7; f++) { box(M.glass, 5.4, 2.8, 5.4, px, 1 + f * 3.2, pz); box(M.plaster, 5.9, 0.4, 5.9, px, 3.8 + f * 3.2, pz) }
+  for (let f = 0; f < 7; f++) {
+    const y=1+f*3.2
+    box(M.glass,5.4,2.8,5.4,px,y,pz);box(M.plaster,5.9,.4,5.9,px,y+2.8,pz)
+    box(M.timber,1.2,2.8,1.2,px+1.5,y,pz-1.4);loungeFit(px-.25,pz+.15,y+.06)
+  }
   box(M.glass, 7.4, 3, 6.2, px - 0.7, 23.4, pz)
   box(M.timber, 8, 0.35, 6.8, px - 0.7, 26.4, pz)
   block(px, pz, 3.2, 3.2)
@@ -170,6 +188,13 @@ export function createEstate(scene: THREE.Scene, o: { graphics: Graphics; obstac
     add(pen, M.glass, 13.5, 3.1, 13, 53.25, 26.8, -32)
     add(pen, M.plaster, 14, 0.25, 13.5, 53.25, 29.9, -32)
     add(pen, M.pool, 2.5, 0.05, 9, 43.55, 26.75, -32)
+    const shellFit=(g:THREE.Group,x:number,y:number,z:number)=>{
+      add(g,upholstery,2.6,.4,.9,x,y+.1,z);add(g,emerald,2.6,.48,.18,x,y+.50,z-.4)
+      for(const e of [-1,1])add(g,upholstery,.18,.30,.9,x+e*1.22,y+.5,z)
+      add(g,M.plaster,1.6,.09,.72,x,y+.42,z+1.2)
+      for(const e of [-1,1])add(g,M.brass,.08,.42,.08,x+e*.64,y,z+1.2)
+    }
+    shellFit(pen,50.8,26.8,-31);shellFit(pen,55.8,26.8,-34)
     const sky = shell('shell-skyhouse')
     const SX = -80, SZ = -18
     add(sky, M.glass, 10, 107.7, 10, SX, 0, SZ)
@@ -186,6 +211,7 @@ export function createEstate(scene: THREE.Scene, o: { graphics: Graphics; obstac
     add(sky, M.plaster, 16, 0.3, 16, -84, 112.3, SZ)
     add(sky, M.glass, 16, 3.2, 16, -84, 112.6, SZ)
     add(sky, M.plaster, 16.4, 0.3, 16.4, -84, 115.8, SZ)
+    shellFit(sky,-84,108,SZ-3);shellFit(sky,-80,112.6,SZ+2)
     o.hotspots.push({ id: 'crown-lift', x: px - 4.4, z: pz - 2.2, r: 1.6, title: 'Crown penthouse', body: 'A glass crown with an infinity pool, 27 m up. Free viewing if it is not yours yet.', enter: 'Lift to the crown',
       use: () => window.dispatchEvent(new CustomEvent('gd:home', { detail: { op: 'enter', id: 'penthouse', viewing: !ownsHome('penthouse') } })) })
   }
@@ -264,6 +290,7 @@ export function createEstate(scene: THREE.Scene, o: { graphics: Graphics; obstac
   const villa = (x: number, z: number, flip: number) => {
     box(M.stoneWarm, 10, 0.4, 8, x, 0, z)
     box(M.glass, 6.5, 2.6, 5.5, x - 1.2 * flip, 0.4, z)
+    loungeFit(x-1.2*flip,z-.2,.4)
     box(M.stone, 1.2, 2.6, 5.5, x + 2.6 * flip, 0.4, z)
     box(M.timber, 9.5, 2.4, 4.6, x + 1.0 * flip, 3.0, z - 0.6) // upper box cantilevers past the base
     box(M.glass, 9.6, 1.4, 0.05, x + 1.0 * flip, 3.5, z + 1.72)

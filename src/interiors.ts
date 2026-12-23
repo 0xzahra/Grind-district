@@ -1,5 +1,7 @@
 import { usedAtHome } from './needs.ts'
 import { garmentKit } from './garments.ts'
+import { pbrSet } from './pbrTex.ts'
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import * as THREE from 'three'
 import { ownedHouseItems } from './career.ts'
 import { floorFinish, glossFloor, wallFinish, type FloorKind } from './surfaces.ts'
@@ -268,10 +270,31 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
     const H = id === 'house' ? 2.6 : HALL.has(id) ? 5.2 : 3.2
     const T = 0.25
     const northWall = box(w + T * 2, H, T, wallMat, 0, -d / 2 - T / 2)
-    box(w + T * 2, H, T, wallMat, 0, d / 2 + T / 2)
+    const southWall = box(w + T * 2, H, T, wallMat, 0, d / 2 + T / 2)
     const eastWall = box(T, H, d, wallMat, w / 2 + T / 2, 0)
     const westWall = box(T, H, d, wallMat, -w / 2 - T / 2, 0)
     const trim = std(0xc9a25e, 0.45, 0.8)
+    if(__STUDIO_TITLE__){
+      // Wall-mounted architectural finish: shallow walnut dado and warm-metal
+      // reveals, attached to the existing wall so cut-away visibility is inherited.
+      const wood=new THREE.MeshStandardMaterial({color:0x826349,roughness:.65,...pbrSet('wood_table_001',2)})
+      const lacquer=std(id==='hospital'?0xc5d4cb:id==='gym'?0x59746a:0x476c5d,.68,.10)
+      const decorate=(wall:THREE.Mesh,len:number,angle:number)=>{
+        const g=new THREE.Group();g.rotation.y=angle;wall.add(g)
+        const piece=(geo:THREE.BufferGeometry,mat:THREE.Material,x:number,y:number,z:number)=>{
+          const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.receiveShadow=true;m.castShadow=false;m.raycast=()=>undefined;g.add(m)
+        }
+        const face=T/2+.014,base=-H/2
+        piece(new THREE.BoxGeometry(len,.58,.025),wood,0,base+.35,face)
+        piece(new THREE.BoxGeometry(len,.070,.043),lacquer,0,base+.67,face+.012)
+        piece(new THREE.BoxGeometry(len,.025,.048),trim,0,base+.713,face+.014)
+        const n=Math.max(2,Math.round(len/1.8)),im=new THREE.InstancedMesh(new THREE.BoxGeometry(.025,.50,.028),trim,n-1)
+        for(let j=1;j<n;j++)im.setMatrixAt(j-1,new THREE.Matrix4().makeTranslation(-len/2+j*len/n,base+.35,face+.023))
+        im.instanceMatrix.needsUpdate=true;im.computeBoundingSphere();im.raycast=()=>undefined;g.add(im)
+      }
+      // Leave the exit wall clear at the door; the other three walls carry the finish.
+      decorate(northWall,w,0);decorate(southWall,w,Math.PI);decorate(eastWall,d,-Math.PI/2)
+    }
     if(__STUDIO_TITLE__&&id!=='house'&&id!=='mosque'&&id!=='gym'){
       // A tactile perimeter cornice and a narrow champagne edge unify all public rooms.
       // Two shared draws, no additional dynamic lights, obstacles or changes to room routes.
@@ -343,7 +366,8 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
     type Spot = [number, number, number?]
     const turn = (x: number, z: number, ry: number): [number, number] => [x * Math.cos(ry) + z * Math.sin(ry), -x * Math.sin(ry) + z * Math.cos(ry)]
     const deskKit = (spots: Spot[], dw: number, dd: number, dh: number, top: THREE.Material, frame: THREE.Material, blockHalf?: [number, number]) => {
-      inst(new THREE.BoxGeometry(dw, 0.05, dd), top, spots.map(([x, z, ry = 0]) => [x, dh - 0.025, z, ry]), blockHalf)
+      inst(__STUDIO_TITLE__?new RoundedBoxGeometry(dw,.05,dd,1,.018):new THREE.BoxGeometry(dw, 0.05, dd), top, spots.map(([x, z, ry = 0]) => [x, dh - 0.025, z, ry]), blockHalf)
+      if(__STUDIO_TITLE__)inst(new THREE.BoxGeometry(dw-.055,.025,dd-.035),trim,spots.map(([x,z,ry=0])=>[x,dh-.057,z,ry]))
       const legs: Array<[number, number, number, number?]> = []
       const panels: Array<[number, number, number, number?]> = []
       for (const [x, z, ry = 0] of spots) {
@@ -358,7 +382,7 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
     if (id === 'house') {
       // Large family house (Lagos Life cutaway reference): entry hall, living room, kitchen + stairs,
       // dining, bedroom with a round bed, indoor pool. Brick perimeter, warm ceiling lights.
-      const brick = std(0x8a4a36, 0.9)
+      const brick = std(__STUDIO_TITLE__?0x274c40:0x8a4a36, 0.76)
       for (const z of [-d / 2 + 0.06, d / 2 - 0.06]) box(w, 0.35, 0.06, brick, 0, z, 0, false)
       for (const x of [-w / 2 + 0.06, w / 2 - 0.06]) box(0.06, 0.35, d, brick, x, 0, 0, false)
       const part = std(0xe9e0d0, 0.9)
@@ -372,16 +396,26 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
       box(0.15, H, 5.0, part, 4.6, 4.9)              // bedroom | pool
       // Entry hall (NW). No car indoors: cars belong on the street and at the dealership. A runner rug, a
       // bench with a shoe shelf under coat pegs, and a console with a plant.
-      { const rug = add(new THREE.PlaneGeometry(2.0, 3.8), std(0x8a5a44, 1), -7.8, 0.015, -4.4); rug.rotation.x = -Math.PI / 2; rug.castShadow = false }
+      { const rug = add(new THREE.PlaneGeometry(2.0, 3.8), std(__STUDIO_TITLE__?0x526f60:0x8a5a44, 1), -7.8, 0.015, -4.4); rug.rotation.x = -Math.PI / 2; rug.castShadow = false }
       { const inset = add(new THREE.PlaneGeometry(1.7, 3.5), std(0xd8cbb6, 1), -7.8, 0.02, -4.4); inset.rotation.x = -Math.PI / 2; inset.castShadow = false }
-      const hallWood = std(0x8a6a4c, 0.65)
+      const hallWood = new THREE.MeshStandardMaterial({color:0xa47c52,roughness:.58,...pbrSet('wood_table_001',1)})
       box(1.7, 0.06, 0.42, hallWood, -7.8, -d / 2 + 0.36, 0.42)
       for (const sx of [-0.82, 0.82]) box(0.05, 0.42, 0.4, hallWood, -7.8 + sx, -d / 2 + 0.36, 0, false)
       box(1.6, 0.03, 0.36, hallWood, -7.8, -d / 2 + 0.36, 0.14, false)
       for (const [sx, col] of [[-0.5, 0x2a2c2f], [0, 0x8c5240], [0.5, 0xe8e2d8]] as const) for (const dx of [-0.07, 0.07]) box(0.1, 0.07, 0.26, std(col, 0.8), -7.8 + sx + dx, -d / 2 + 0.36, 0.17, false)
       box(1.7, 0.1, 0.03, hallWood, -7.8, -d / 2 + 0.05, 1.6, false)
       for (const sx of [-0.6, -0.2, 0.2, 0.6]) add(new THREE.CylinderGeometry(0.015, 0.015, 0.09, 6).rotateX(Math.PI / 2), trim, -7.8 + sx, 1.65, -d / 2 + 0.1)
-      for (const [sx, col] of [[-0.6, 0x3d5a80], [0.2, 0x6b5a45]] as const) { box(0.34, 0.75, 0.1, std(col, 0.95), -7.8 + sx, -d / 2 + 0.14, 0.86, false); box(0.44, 0.12, 0.1, std(col, 0.95), -7.8 + sx, -d / 2 + 0.14, 1.5, false) }
+      if(__STUDIO_TITLE__){
+        const kit=garmentKit()
+        for(const [i,sx,col] of [[0,-.48,0x274c40],[1,.31,0xe2d2b7]] as const){
+          const cloth=kit.cloth.clone();cloth.color.setHex(col)
+          add(kit.cuts[i===0?'blazer':'shirt'],cloth,-7.8+sx,1.66,-d/2+.18,false,-Math.PI/2)
+          add(kit.hanger,kit.wood,-7.8+sx,1.66,-d/2+.18,false,-Math.PI/2)
+        }
+        // Upholstered bench and a slim champagne inset, no change to seat height or bounds.
+        add(new RoundedBoxGeometry(1.62,.055,.37,2,.023),std(0xd8c9b2,.88),-7.8,.455,-d/2+.36)
+        box(1.59,.022,.035,trim,-7.8,-d/2+.58,.39,false)
+      }else for (const [sx, col] of [[-0.6, 0x3d5a80], [0.2, 0x6b5a45]] as const) { box(0.34, 0.75, 0.1, std(col, 0.95), -7.8 + sx, -d / 2 + 0.14, 0.86, false); box(0.44, 0.12, 0.1, std(col, 0.95), -7.8 + sx, -d / 2 + 0.14, 1.5, false) }
       seat('hall', 'Hall bench', -7.8, -d / 2 + 0.5, 0, 0.48)
       box(1.1, 0.04, 0.34, hallWood, -9.6, -5.4, 0.78, true, Math.PI / 2)
       for (const sz of [-0.48, 0.48]) box(0.04, 0.78, 0.3, hallWood, -9.6, -5.4 + sz, 0, false, 0)

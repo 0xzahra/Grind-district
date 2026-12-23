@@ -38,9 +38,9 @@ html body.studio-hud-mounted #city-status-row button#online-chip::before {
   background: #00e676;
   box-shadow: 0 0 0 2px #00e67633, 0 0 7px #00e676;
 }
-/* Keep the compact dot-and-number pill, without a live-presence glow. */
+/* User-selected blinking green indicator beside the all-time visitor total. */
 html body.studio-hud-mounted #city-status-row button#online-chip:has(> .studio-hud-visitor-label)::before {
-  background: var(--studio-hud-edge); box-shadow: none; animation: none;
+  background: #00e676!important; box-shadow: 0 0 0 2px #00e67638,0 0 7px #00e676!important; animation: studio-count-blink 2.2s ease-in-out infinite;
 }
 html body.studio-hud-mounted #city-status-row button#online-chip > .studio-hud-visitor-label { display: none; }
 html body.studio-hud-mounted #city-status-row button#online-chip:focus-visible,
@@ -584,3 +584,18 @@ html body.studio-hud-mounted #gd-modal .rp-card .rp-chat-reply{padding:6px 9px!i
 /* Suggestions belong to the search group, directly below the search box. */
 html body #sheet .city-map-sheet .map-search-group{order:-1;display:flex;flex-direction:column;gap:6px;min-width:0;}
 html body #sheet .city-map-sheet .map-search-group .map-shortcuts{order:0!important;}
+
+/* A rounded rectangular count badge has room for large visitor totals. */
+html body.studio-hud-mounted #city-status-row button#online-chip {
+  border-radius: 12px!important; min-width: 58px!important; padding-inline:8px!important;
+  white-space:nowrap!important; flex-wrap:nowrap!important; justify-content:center!important;
+}
+html body.studio-hud-mounted #city-status-row button#online-chip b {
+  color:#f8f4e8!important; -webkit-text-fill-color:currentColor!important;
+  font-variant-numeric:tabular-nums; white-space:nowrap!important;
+}
+@media (prefers-reduced-motion: reduce){
+  html body.studio-hud-mounted #city-status-row button#online-chip::before{animation:none!important;}
+}
+
+@keyframes studio-count-blink{0%,100%{opacity:1;box-shadow:0 0 0 2px #00e67630,0 0 8px #00e676;}50%{opacity:.38;box-shadow:0 0 0 1px #00e67626,0 0 2px #00e676;}}

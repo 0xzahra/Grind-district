@@ -6,8 +6,8 @@ const hd=(key:string,title:string)=>({
   title,
 })
 export const studioScenes = [
-  hd('clear-campus-entrance-premium','Campus and the city'),
-  hd('campus-interior','Inside Campus'),
+  hd('furnished-campus-entrance-premium','Campus and the city'),
+  hd('furnished-campus-interior','Inside Campus'),
   hd('clear-mcgrind-facade','McGrind'),
   // Alternate McGrind pickup, window and dining stills are retained as assets, not repeated in the rotation.
   hd('clear-chain-gallery','Chain Gallery'),

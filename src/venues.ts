@@ -116,7 +116,14 @@ export function cityVenues(scene: THREE.Scene, enter: (id: 'hotel' | 'mall') => 
   const lobbyShell = new THREE.Group(); lobbyShell.name = 'shell-hotel'
   cube(lobbyShell, w, 8, w, std(0xc7e6dd,.15,.04,{transparent:true,opacity:.14,depthWrite:false,side:THREE.DoubleSide}), cx, 4, cz)
   cube(lobbyShell,w-.2,.18,w-.2,std(0xe6d8bd,.75),cx,.09,cz)
-  cube(lobbyShell,w*.35,4,w*.32,std(0x8e7655,.72),cx,2,cz)
+  cube(lobbyShell,w*.25,4,w*.25,std(0x8e7655,.72),cx,2,cz)
+  const loungeSeat:B6[]=[],loungeAccent:B6[]=[],loungeTop:B6[]=[],loungeMetal:B6[]=[]
+  for(const side of [-1,1]){const x=cx+side*w*.27,z=cz-w*.20
+    loungeSeat.push([x,.32,z,2.2,.42,.84]);loungeAccent.push([x,.78,z-.35,2.2,.52,.18])
+    loungeTop.push([x,.52,z+.92,1.5,.10,.65])
+    for(const a of [-.54,.54])loungeMetal.push([x+a,.24,z+.92,.075,.48,.075])
+  }
+  lobbyShell.add(merged(loungeSeat,std(0xdcccb4,.86)),merged(loungeAccent,std(0x416e5e,.86)),merged(loungeTop,std(0xf4e6d0,.38)),merged(loungeMetal,std(0xc7a96e,.38,.6)))
   const lobbyFrames:B6[]=[]
   for(const side of [-1,1])for(let i=0;i<=5;i++){
     lobbyFrames.push([cx-w/2+i*w/5,4,cz+side*w/2,.16,8,.16])
@@ -158,7 +165,17 @@ export function cityVenues(scene: THREE.Scene, enter: (id: 'hotel' | 'mall') => 
   }
   mall.add(merged(mallFrames,mullion))
   const shopBack=std(0x8e7655,.72)
-  for(const y of [0,6])for(const x of [mx-9,mx+9])cube(mall,10,3.6,14,shopBack,x,y+1.92,mz)
+  const counters:B6[]=[],tops:B6[]=[],trimBoxes:B6[]=[],display:B6[]=[]
+  for(const y of [0,6])for(const x of [mx-9,mx+9]){
+    cube(mall,8,3.5,11,shopBack,x,y+1.87,mz)
+    for(const s of [-1,1]){
+      const z=mz+s*9
+      counters.push([x,y+.58,z,5.3,1.05,1.2]);tops.push([x,y+1.16,z,5.5,.09,1.35])
+      trimBoxes.push([x,y+.23,z+s*.62,5.25,.045,.055])
+      for(const n of [-1,0,1])display.push([x+n*1.55,y+1.42,z,.92,.43,.65])
+    }
+  }
+  mall.add(merged(counters,std(0x42665c,.68)),merged(tops,std(0xe9dcc6,.4)),merged(trimBoxes,std(0xc8aa74,.32,.7)),merged(display,std(0xf4eddf,.78)))
   cube(mall, MALL.x1 - MALL.x0, 12, MALL.z1 - MALL.z0, glassWall, mx, 6, mz)
   cube(mall, MALL.x1 - MALL.x0 + 1.2, 0.9, MALL.z1 - MALL.z0 + 1.2, std(0xeef0ee, 0.5), mx, 12.3, mz)
   cube(mall, 3.2, 0.25, 12, std(0x1d2a35, 0.3, 0.6), MALL.x0 - 1.6, 4.2, mz)

@@ -1,3 +1,4 @@
+import { pbrSet } from './pbrTex.ts'
 // Luxury homes in 3D: the garden duplex, the hillside mansion (escalator and glass lift), the crown penthouse on the
 // marina tower and the sky house on the Sky Tower, both with infinity pools over the real city. Furniture follows
 // the home's look (homesShop.ts STYLES) and every piece can be moved with two taps (Arrange). Lazy-loaded by main.ts.
@@ -156,7 +157,7 @@ function mats(p: Palette) {
   }
   return {
     floor,
-    wall: std(p.wall, 0.92), sofa: std(p.sofa, 0.95), accent: std(p.accent, 0.85), rug: std(p.rug, 1), metal: std(p.metal, 0.28, 0.85), wood: std(p.wood, 0.5),
+    wall: std(p.wall, 0.88), sofa: std(p.sofa, 0.92,0,pbrSet('fabric_pattern_07',2)), accent: std(p.accent, 0.85,0,pbrSet('fabric_pattern_07',2)), rug: std(p.rug, 1,0,pbrSet('fabric_pattern_07',3)), metal: std(p.metal, 0.32, 0.75), wood: std(p.wood, 0.55,0,pbrSet('wood_table_001',1)),
     white: std(0xf4f2ee, 0.45), linen: std(0xf1ede4, 0.95), dark: std(0x1b1c1f, 0.45), stone: std(0xd8d1c3, 0.75), tile: std(0x9fd0dc, 0.35), marble: std(0xf0eee9, 0.18),
     chrome: std(0xdfe3e7, 0.14, 1), leaf: std(0x3f6b33, 0.8), pot: std(0xd2cbbd, 0.7), black: std(0x0d0e10, 0.3, 0.2), screen: std(0x0b1220, 0.25, 0, { emissive: 0x1a3550, emissiveIntensity: 0.6 }),
     shade: std(0xf3e6cf, 0.9, 0, { emissive: 0xffd8a0, emissiveIntensity: 0.35 }), glow: new THREE.MeshBasicMaterial({ color: 0xffe2b0 }),

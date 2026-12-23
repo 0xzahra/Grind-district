@@ -9,7 +9,8 @@ import { seatSpot, type Seat } from './seating.ts'
 import { paintCandles, paintDepth } from './tradingFloor.ts'
 import {hallCrowd,ATTENDEES,STUDENTS,type CrowdSpot} from './hallCrowd.ts'
 import {houseplantGeometry,houseplantMaterial} from './trees.ts'
-import { floorFinish } from './surfaces.ts'
+import { floorFinish,wallFinish } from './surfaces.ts'
+import { pbrSet } from './pbrTex.ts'
 
 export const STUDIO_UPPER = {
   campus: [{title:'Study & research library', action:'Campus lessons', panel:'learn'}],
@@ -58,7 +59,8 @@ export function buildStudioUpper(id:UpperId,level:number,hooks:Hooks) {
   const site=studioFloorBounds(id,level),{w,d}=site
   const group=new THREE.Group();group.name='Studio upper '+id+' '+level;group.position.set(site.x,0,site.z)
   const obstacles:Obstacle[]=[],uses:Use[]=[]
-  const ivory=mat(IVORY),green=mat(EMERALD,.54),gold=mat(BRASS,.32,.48),wood=mat(0x8c6748,.68),pale=mat(0xb4c7bf,.35)
+  const ivory=mat(IVORY,.86),green=new THREE.MeshStandardMaterial({color:0x416e5e,roughness:.86,...pbrSet('fabric_pattern_07',2)}),gold=mat(BRASS,.32,.48),wood=new THREE.MeshStandardMaterial({color:0xa07c55,roughness:.65,...pbrSet('wood_table_001',2)}),pale=mat(0xc3d1cb,.35)
+  wallFinish(ivory)
   const tile=mat(IVORY,.68);floorFinish(tile,'stone',w,d)
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(w,d),tile);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;group.add(floor)
   const box=(bw:number,bh:number,bd:number,x:number,y:number,z:number,m:THREE.Material,block=false)=>{
@@ -71,11 +73,14 @@ export function buildStudioUpper(id:UpperId,level:number,hooks:Hooks) {
     const inward=z<0?1:-1
     box(w,.08,.10,0,3.23,z+inward*.06,gold)
     box(w,.03,.07,0,.16,z+inward*.06,gold)
+    box(w,.66,.035,0,.18,z+inward*.09,wood)
+    box(w,.035,.045,0,.84,z+inward*.115,gold)
   }
   for(const x of [-w/2,w/2]){
     box(.14,3.4,d,x,0,0,ivory);box(.16,.10,d,x,.05,0,green)
     const inward=x<0?1:-1
     box(.10,.08,d,x+inward*.06,3.23,0,gold)
+    if(x>0){box(.035,.66,d,x+inward*.09,.18,0,wood);box(.045,.035,d,x+inward*.115,.84,0,gold)}
   }
   box(w,.15,d,0,3.42,0,ivory)
   // Champagne rails and emerald window-like frosted panels (not a fabricated exterior view).

@@ -21,14 +21,14 @@ html body.studio-hud-mounted:not(.flat) #studio-proximity {
   padding: 8px;
   border: 1px solid var(--studio-hud-edge, #d4b475);
   border-radius: 15px;
-  background: var(--studio-hud-face, #0a2c21);
+  background: radial-gradient(ellipse at 18% -24%,#75b49d45,transparent 60%),linear-gradient(160deg,#235847,#0a2c21 72%,#07251d);
   box-shadow: var(--studio-hud-shadow), 0 7px 16px #0520185c;
   color: var(--studio-hud-ink, #f8f4e8);
   transition: opacity .18s ease;
   pointer-events: none;
 }
 
-html[data-ui='light'] body.studio-hud-mounted #studio-proximity { --proximity-quiet: #314c40; }
+html[data-ui='light'] body.studio-hud-mounted #studio-proximity { --proximity-quiet: #f1f7ef; }
 
 html body.studio-hud-mounted.rail-shut:not(.flat,.sheet-open,.cc-sheet-on,.cab-ride,.studio-flying,.selfie-mode,.drone-mode):not(:has(#menu:not([hidden]),dialog[open]))
   #studio-proximity:has(> :is(#caption,#act):not([hidden])) { display: flex; }
@@ -67,7 +67,8 @@ html body.studio-hud-mounted #hud #studio-proximity #caption h2 {
 }
 html body.studio-hud-mounted #hud #studio-proximity #caption p {
   margin: 0;
-  color: var(--proximity-quiet) !important;
+  color: var(--proximity-quiet, #f1f7ef) !important;
+  -webkit-text-fill-color: currentColor !important;
   font: 470 .8125rem/1.34 system-ui, sans-serif;
   text-shadow: none !important;
 }

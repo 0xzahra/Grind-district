@@ -6,6 +6,8 @@ import * as THREE from 'three'
 import { shrubGeometry } from './trees.ts'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { paintFacets } from './facets.ts'
+import { pbrSet } from './pbrTex.ts'
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 
 export type Door = 'px' | 'nx' | 'pz' | 'nz'
 export type Style = 'civic' | 'glass' | 'brick' | 'arch' | 'pavilion' | 'kiosk' | 'house'
@@ -490,14 +492,53 @@ export function createArchitecture(o: {
   // A lightweight, real-depth interior behind exterior glazing. Shared city
   // batches: floors, central circulation core, timber benches and warm ceiling strips.
   // Interactive room scenes remain unchanged and retain their existing entrances.
-  const fitOut=(w:number,d:number,x:number,z:number,y:number,h:number)=>{
+  const walnut=new THREE.MeshStandardMaterial({color:0x97704c,roughness:.65,...pbrSet('wood_table_001',1,o.anisotropy)})
+  const linen=new THREE.MeshStandardMaterial({color:0xe1d2b8,roughness:.91,...pbrSet('fabric_pattern_07',1,o.anisotropy)})
+  const velvet=new THREE.MeshStandardMaterial({color:0x447464,roughness:.84,...pbrSet('fabric_pattern_07',1,o.anisotropy)})
+  const travertine=new THREE.MeshStandardMaterial({color:0xe8dbc2,roughness:.55})
+  const opal=new THREE.MeshStandardMaterial({color:0xffedce,roughness:.6,emissive:0xffd6a0,emissiveIntensity:.25})
+  const fitOut=(w:number,d:number,x:number,z:number,y:number,h:number,title='')=>{
     if(!__STUDIO_TITLE__)return
-    stoneBox(w-.16,.14,d-.16,x,y-.06,z,stoneStudio)
-    stoneBox(Math.min(w*.28,2.6),h-.12,Math.min(d*.32,2.8),x,y,z,podiumStudio)
+    stoneBox(w-.16,.14,d-.16,x,y-.06,z,travertine)
+    // Clad the circulation core in walnut with champagne reveals rather than a blank monolith.
+    const cw=Math.min(w*.24,2.4),cd=Math.min(d*.29,2.4)
+    stoneBox(cw,h-.12,cd,x,y,z,walnut)
+    for(const s of [-1,1]){
+      for(const k of [-.36,-.12,.12,.36])
+        stoneBox(.045,h-.32,.035,x+cw*k,y+.1,z+s*(cd/2+.012),brassStudio)
+      stoneBox(cw+.06,.075,cd+.06,x,y+.12,z,brassStudio)
+    }
+    const deskRoom=/Campus|Conference|Trade|Bank|Mempool|Hospital|Builders/.test(title)
+    const width=Math.min(1.85,w*.28),depth=Math.min(.66,d*.14)
+    const soft=(bw:number,bh:number,bd:number,xx:number,yy:number,zz:number,m:THREE.Material)=>{
+      push(m,new RoundedBoxGeometry(bw,bh,bd,1,Math.min(.055,bw/4,bh/4,bd/4)).translate(xx,yy+bh/2,zz))
+    }
+    // Two furnished window bays. Solid furnishings use the existing regional batches,
+    // not a separate render pass or individual lights.
     for(const side of [-1,1]){
-      stoneBox(Math.min(w*.34,2.8),.13,.62,x,y+.76,z+side*d*.30,timber)
-      stoneBox(Math.min(w*.29,2.4),.76,.12,x,y,z+side*d*.30,podiumStudio)
-      stoneBox(Math.min(w*.45,4),.04,.10,x,y+h-.22,z+side*d*.29,ledWarm)
+      const zz=z+side*d*.33
+      for(const sx of [-1,1]){
+        const xx=x+sx*w*.27
+        if(deskRoom){
+          stoneBox(width,.075,depth,xx,y+.75,zz,travertine)
+          for(const e of [-1,1])stoneBox(.075,.74,depth*.84,xx+e*width*.42,y,zz,brassStudio)
+          stoneBox(width*.46,.045,.32,xx,y+.825,zz,walnut)
+          stoneBox(.46,.29,.035,xx,y+.88,zz-side*.12,podiumStudio)
+          soft(.50,.13,.50,xx,y+.42,zz-side*.70,velvet)
+          soft(.48,.48,.085,xx,y+.53,zz-side*.93,velvet)
+          for(const a of [-.19,.19])for(const b of [-.19,.19])stoneBox(.045,.42,.045,xx+a,y,zz-side*.70+b,brassStudio)
+        }else{
+          soft(width,.34,depth,xx,y+.12,zz,linen)
+          soft(width,.43,.15,xx,y+.43,zz+side*depth*.40,velvet)
+          for(const e of [-1,1])soft(.13,.24,depth,xx+e*(width/2-.075),y+.44,zz,linen)
+          stoneBox(width*.70,.075,.45,xx,y+.37,zz-side*.80,travertine)
+          stoneBox(.08,.33,.08,xx,y+.04,zz-side*.80,brassStudio)
+        }
+        // Pendant fittings and a warm ceiling line are visible through the glass.
+        push(brassStudio,new THREE.CylinderGeometry(.018,.018,.36,6).translate(xx,y+h-.24,zz))
+        push(opal,new THREE.CylinderGeometry(.14,.22,.11,10).translate(xx,y+h-.45,zz))
+      }
+      stoneBox(Math.min(w*.68,5.6),.045,.11,x,y+h-.13,zz,ledWarm)
     }
   }
   const podiumShell = (w: number, d: number, H: number, cx: number, cz: number) => {
@@ -705,7 +746,7 @@ export function createArchitecture(o: {
       const H = 5.6
       stoneBox(w + 0.2, 0.4, d + 0.2, x, 0, z, o.stoneDark)
       shell(F.render, w, d, 0.4, H - 0.4, x, z, 2.0, 2.6, 0.05)
-      for(let f=0;f<2;f++)fitOut(w,d,x,z,.4+f*2.6,2.6)
+      for(let f=0;f<2;f++)fitOut(w,d,x,z,.4+f*2.6,2.6,spec.title)
       stoneBox(w + 0.25, 0.14, d + 0.25, x, H, z)
       const along = w >= d
       const span = along ? d : w, len = along ? w : d
@@ -766,8 +807,8 @@ export function createArchitecture(o: {
       if (['Conference','Grind Bank','Trade','Mempool','Supper Club'].includes(spec.title)) studioEntryCanopy(spec)
     }
     podiumShell(w, d, podH, x, z)
-    fitOut(w,d,x,z,.12,podH-.12)
-    for(let f=0;f<floors;f++)fitOut(w,d,x,z,podH+.25+f*FLOOR,FLOOR)
+    fitOut(w,d,x,z,.12,podH-.12,spec.title)
+    for(let f=0;f<floors;f++)fitOut(w,d,x,z,podH+.25+f*FLOOR,FLOOR,spec.title)
     stoneBox(w + 0.36, 0.3, d + 0.36, x, podH - 0.05, z) // cornice over the shopfronts
     const bay = style === 'glass' ? 1.6 : 2.2
     shell(facade, w, d, podH + 0.25, bodyH, x, z, bay, FLOOR)
@@ -820,7 +861,7 @@ export function createArchitecture(o: {
       crown(w, d, top, x, z, null, 0.5)
       const sw = w - 3, sd = d - 3
       shell(studioCivic && campusGlass ? campusGlass : F.glass, sw, sd, top + 0.1, 3.0, x, z, 1.6, 3.0)
-      fitOut(sw,sd,x,z,top+.1,3)
+      fitOut(sw,sd,x,z,top+.1,3,spec.title)
       top += 3.1
       crown(sw, sd, top, x, z, led, 0.6)
       if (studioCampus) extra.push(studioCampusCrown(x, top + .23, z + .55))
