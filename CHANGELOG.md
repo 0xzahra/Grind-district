@@ -6,7 +6,7 @@ This log records meaningful, verified product changes. Release identifiers descr
 
 - Reporting policy, contribution guide, reproducible repository verification and a proposed integration readiness checklist.
 - Open Source Observer registry submission is awaiting review; no endorsement or active external integration is claimed.
-- Test-only EAS proof schema and dedicated test issuer are prepared; public registration still awaits free testnet gas.
+- Test-only EAS proof schema registered and verified on Base Sepolia; dedicated preview issuer configured, no real learner credentials or mainnet issuance. [Registration transaction](https://sepolia.basescan.org/tx/0xef62dd8026beb343761db84b0075b6c72da1028ffa0e3fdbf4feffdf2525ab45).
 - Practice wallet uses native asset labels and live CoinGecko reference prices; no real token transfers or balance purchases.
 
 ## Production Studio release — 2026-12-23
