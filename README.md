@@ -86,6 +86,10 @@ Studio screenshots show the test build; replay examples use sample guest progres
 
 Daily career re-checks, explained role suggestions, clearer section requirements and Wallet Basics section, focused foundational practice, optional low-graphics study access, local private AI evaluation samples, and further batched public-venue furnishings are in this preview. See [quality roadmap and release gates](docs/CORE-QUALITY-ROADMAP-2026-12-23.md). Six fictional market-analysis and moderation assignments, decision feedback, private work samples and recommended review dates add a first practical progression for those two careers. Local written work is not independently graded or certified. The serial-verification endpoint returns unavailable when its preview data source is not configured. The optional text-only reader uses the same canonical lesson and decisions; six Nigerian Hausa draft translations cover Internet, money, Web eras, their review, red flags and wallet basics. They are not native-language reviewed, and narration remains English. Peer messages show local safety reminders; agent nearby chat disallows external links and credential solicitations. No real-money or mainnet EAS activation.
 
+## Free field guides
+
+The [resource collection](https://grind-district-git-studio-redesign-zahra-projects.vercel.app/resources) is a set of three original, free standalone PDFs (21 pages total): Web3 & Trading, AI Evaluation, and Wallet Safety. See the [resource guide source](scripts/build-resource-kits.py) and [landing pages](public/resources/index.html). No login, wallet, email, forced follow or repost required. The preview resources are not production until approved; the 3D educational game stays free. Educational only; no guaranteed earnings, investment advice, or employer accreditation.
+
 ## What you can try
 
 | Start here | What you do in the game |
