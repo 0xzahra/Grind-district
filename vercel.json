@@ -26,6 +26,10 @@
   ],
   "rewrites": [
     {
+      "source": "/discover",
+      "destination": "/discover.html"
+    },
+    {
       "source": "/resources",
       "destination": "/resources/index.html"
     },
