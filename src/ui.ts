@@ -2566,7 +2566,15 @@ export function mountUi(
     if (__STUDIO_TITLE__ && panel === 'profile' && extra?.studioCertificates) {
       mountStudyDesk(drawn, drawn.firstElementChild as HTMLElement, 'certificates')
       const disclosure = drawn.querySelector<HTMLDetailsElement>('details[data-profile-section=cv]')
-      if (disclosure) { disclosure.open = true; requestAnimationFrame(() => disclosure.scrollIntoView({block:'nearest'})) }
+      const layout=drawn.querySelector<HTMLElement>('.folio-layout')
+      // Certificates are their own focused workspace, not a squeezed dashboard
+      // nested inside the Profile's two-column layout. The original Profile is still available.
+      if (disclosure&&layout) {
+        drawn.classList.add('studio-certificates')
+        const title=drawn.querySelector('#sheet-title');if(title)title.textContent='Certificates'
+        disclosure.open=true
+        layout.replaceChildren(disclosure,button('Open my profile','ghost',()=>open('profile')))
+      }
     }
     sheet.replaceChildren(drawn)
     // Visiting a place can earn its collectible card (cards.ts).

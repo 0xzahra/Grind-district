@@ -145,3 +145,7 @@ html body #cc-sheet-body .pf2-portrait-fallback {
 }
 html body #cc-sheet-body .pf2-portrait-fallback b {font:650 34px/1 Georgia,serif;color:#f4e3b6!important}
 html body #cc-sheet-body .pf2-portrait-fallback small {font:600 11px/1.3 system-ui;color:#eef3e8!important;overflow-wrap:anywhere}
+
+html body #cc-sheet-body .pf2-pic.pf2-full.shot {
+  background-image:var(--pf-shot),radial-gradient(70% 18% at 50% 94%,#0002,transparent 70%),linear-gradient(#fff,#f6f6f3)!important;
+}

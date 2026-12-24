@@ -1722,6 +1722,14 @@
       "go": "panel:profile",
       "push": false,
       "email": false
+    },
+    {
+      "id": "u1224-certificate-workspace-theme",
+      "title": "A simpler certificates workspace",
+      "body": "Find your CV and certificates in a focused view, use a single light/dark switch and see Zahra’s portrait against white.",
+      "go": "panel:profile",
+      "push": false,
+      "email": false
     }
   ]
 }

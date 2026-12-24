@@ -52,31 +52,28 @@ export function mountStudyDesk(host: HTMLElement, header: HTMLElement, start: St
   rail.append(tag)
   const toggle = document.createElement('div')
   toggle.className = 'studio-study-toggle'
-  toggle.setAttribute('role','group')
-  toggle.setAttribute('aria-label','Learning workspace appearance')
-  const themes = [control('Light'),control('Dark')]
-  const paint = () => {
-    document.querySelectorAll<HTMLElement>('.studio-study-desk').forEach(node => {
-      node.dataset.studyTone = tone
-      node.querySelectorAll('button[data-study-tone]').forEach(key => key.setAttribute('aria-pressed', String(key.getAttribute('data-study-tone') === tone)))
-    })
-    host.dataset.studyTone = tone
-    themes.forEach(key => key.setAttribute('aria-pressed',String(key.dataset.studyTone === tone)))
+  const themeButton=control('')
+  themeButton.dataset.studyThemeToggle='true'
+  const icon=document.createElementNS('http://www.w3.org/2000/svg','svg')
+  icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('aria-hidden','true')
+  const path=document.createElementNS(icon.namespaceURI,'path');icon.append(path);themeButton.append(icon)
+  const paintKey=(key:HTMLButtonElement)=>{
+    const to=tone==='light'?'dark':'light'
+    const label='Switch to '+to+' workspace'
+    key.title=label;key.setAttribute('aria-label',label);key.setAttribute('aria-pressed',String(tone==='dark'))
+    key.querySelector('path')?.setAttribute('d',to==='light'
+      ?'M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M19.07 4.93l-1.42 1.42M6.35 17.65l-1.42 1.42M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z'
+      :'M20.5 14.5A8.7 8.7 0 0 1 9.5 3.5 9 9 0 1 0 20.5 14.5z')
   }
-  themes.forEach((button,i) => {
-    const value = i ? 'dark' : 'light'
-    button.dataset.studyTone = value
-    button.title = value === 'light' ? 'Use light study workspace' : 'Use dark study workspace'
-    const icon = document.createElementNS('http://www.w3.org/2000/svg','svg')
-    icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('aria-hidden','true')
-    const path=document.createElementNS(icon.namespaceURI,'path')
-    path.setAttribute('d',value === 'light'
-      ? 'M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M19.07 4.93l-1.42 1.42M6.35 17.65l-1.42 1.42M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z'
-      : 'M20.5 14.5A8.7 8.7 0 0 1 9.5 3.5 9 9 0 1 0 20.5 14.5z')
-    icon.append(path);button.prepend(icon)
-    button.onclick = () => { tone = value; try { localStorage.setItem(preference,value) } catch { /* session only */ } paint() }
-    toggle.append(button)
-  })
+  const paint=()=>{
+    document.querySelectorAll<HTMLElement>('.studio-study-desk').forEach(node=>{
+      node.dataset.studyTone=tone
+      node.querySelectorAll<HTMLButtonElement>('button[data-study-theme-toggle]').forEach(paintKey)
+    })
+    host.dataset.studyTone=tone;paintKey(themeButton)
+  }
+  themeButton.onclick=()=>{tone=tone==='light'?'dark':'light';try{localStorage.setItem(preference,tone)}catch{/* session only */}paint()}
+  toggle.append(themeButton)
   header.lastElementChild?.before(toggle)
   host.prepend(rail)
   if (practice) {

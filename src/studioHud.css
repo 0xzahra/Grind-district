@@ -656,3 +656,10 @@ html[data-ui='light'] body.studio-hud-mounted :is(#city-quick-dock,#cam-dock,#as
   --studio-hud-icon:var(--studio-move-ink);
   --studio-hud-shadow:inset 0 1px 2px #fff,0 2px #9a8961,0 4px 9px #2639263d;
 }
+
+@layer cityMentor{
+ html.studio-mentor-art body.studio-hud-mounted #ask-zahra.gd-city-face .azh-face{
+  background:#fff url(/campus/mentor/zahra-cover.webp) 50% 0%/170% auto no-repeat!important;
+ }
+}
+html.studio-mentor-art body #city-mentor .azh-face,html.studio-mentor-art body #city-mentor .cm-face{background-color:#fff!important}

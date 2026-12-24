@@ -36,3 +36,18 @@ html body #online-card .sc-hero .sc-tile > b {display:block}
 html body #online-card .sc-hero .sc-tile > span {
   display:flex;align-items:center;justify-content:center;min-height:2.5em;line-height:1.25;
 }
+
+
+/* Explicit equal-width flex columns bypass intrinsic grid track sizing on
+   Firefox and keep the number/label centered even when captions vary in length. */
+@layer studio-contrast {
+ html body #online-card .sc-hero .sc-tile {
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  text-align:center!important;box-sizing:border-box!important;padding:8px 5px!important;gap:3px!important;min-width:0!important;
+ }
+ html body #online-card .sc-hero .sc-tile > :is(b,span,small) {
+  display:block!important;flex:none!important;width:100%!important;max-width:100%!important;min-width:0!important;
+  box-sizing:border-box!important;margin:0!important;padding:0!important;text-align:center!important;text-indent:0!important;transform:none!important;
+ }
+ html body #online-card .sc-hero .sc-tile > span {min-height:2.5em;line-height:1.25;align-content:center}
+}

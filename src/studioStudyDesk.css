@@ -454,3 +454,26 @@ html body #sheet .sheet-card:has(.st-portrait-film) .gd-lesson-bubble:not(.gd-gu
     html body #sheet .studio-study-desk[data-study-tone=dark] .first-city-case .fcc-secondary{background:transparent!important;border-color:#ffffff42!important}
   }
 }
+
+/* Compact moon/sun control, one 44 px touch target in either workspace tone. */
+@layer studio-contrast {
+ @media(min-width:960px){
+  html body .studio-study-desk .studio-study-toggle{border:0!important;background:none!important;box-shadow:none!important;padding:0!important}
+  html body .studio-study-desk .studio-study-toggle button[data-study-theme-toggle]{
+    display:grid!important;place-items:center!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+    padding:6px!important;border-radius:50%!important;border:1px solid #b89b65!important;
+    color:#15392b!important;-webkit-text-fill-color:#15392b!important;background:linear-gradient(#fffdf4,#e9dcc0)!important;
+    box-shadow:inset 0 1px #fff,0 3px #ad9567,0 5px 9px #112c2333!important;text-shadow:none!important;
+  }
+  html body .studio-study-desk[data-study-tone=dark] .studio-study-toggle button[data-study-theme-toggle]{
+    background:linear-gradient(#39715a,#15392b)!important;color:#fff3d8!important;-webkit-text-fill-color:#fff3d8!important;
+    box-shadow:inset 0 1px #ffffff45,0 3px #071912!important;
+  }
+  html body .studio-study-desk .studio-study-toggle button svg{width:20px;height:20px;stroke:currentColor!important}
+  html body .studio-study-desk .studio-study-toggle button:active{transform:translateY(2px)}
+ }
+}
+
+/* Zahra's existing transparent portrait against white, with the original frame. */
+html.studio-mentor-art body #sheet .gd-coach-photo{background:#fff!important}
+html.studio-mentor-art body #sheet .gd-coach-photo img{object-position:50% 0!important;object-fit:cover!important;transform:scale(1.8);transform-origin:50% 0}
