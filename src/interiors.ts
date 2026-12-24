@@ -428,16 +428,45 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
       const brick = std(__STUDIO_TITLE__?0x274c40:0x8a4a36, 0.76)
       for (const z of [-d / 2 + 0.06, d / 2 - 0.06]) box(w, 0.35, 0.06, brick, 0, z, 0, false)
       for (const x of [-w / 2 + 0.06, w / 2 - 0.06]) box(0.06, 0.35, d, brick, x, 0, 0, false)
-      const part = std(0xe9e0d0, 0.9)
+      const part = std(__STUDIO_TITLE__?0xf4ead8:0xe9e0d0, 0.9)
+      if(__STUDIO_TITLE__)wallFinish(part)
       // Partitions with doorways (blocking).
       box(0.15, H, 4.0, part, -5.5, -5.5)            // hall | living
       box(0.15, __STUDIO_TITLE__ ? 1.35 : H, 4.0, part, 4.5, -5.5) // open sightline to kitchen; light switch stays mounted
       if (__STUDIO_TITLE__) box(.24,.06,4.0,std(0xa3855f,.55),4.5,-5.5,1.35,false)
       if (!__STUDIO_TITLE__) box(5.0, H, 0.15, part, -7.5, 0.6) // Studio: continuous hall and dining area
-      box(6.0, H, 0.15, part, 0.5, 1.2)              // living | bedroom (doorway at x 4)
+      const livingPartition=box(6.0, H, 0.15, part, 0.5, 1.2) // living | bedroom (doorway at x 4)
       const bathWall = box(__STUDIO_TITLE__ ? 4.0 : 3.0, H, 0.15, part, __STUDIO_TITLE__ ? 8.0 : 8.5, -0.8) // kitchen | pool room (the bathroom's north wall)
-      box(0.15, H, __STUDIO_TITLE__ ? 6.3 : 5.0, part, -2.6, __STUDIO_TITLE__ ? 4.35 : 4.9) // bedroom privacy
+      const diningPartition=box(0.15, H, __STUDIO_TITLE__ ? 6.3 : 5.0, part, -2.6, __STUDIO_TITLE__ ? 4.35 : 4.9) // bedroom privacy
       box(0.15, H, __STUDIO_TITLE__ ? 6.3 : 5.0, part, 4.6, __STUDIO_TITLE__ ? 4.35 : 4.9)              // bedroom | pool
+      if(__STUDIO_TITLE__) {
+        // Quiet, warm residential finishes tied to the partition; they vanish with the cutaway and
+        // add no collision obstacles. The open-plan dining area should not look like an empty hall.
+        const walnut=std(0x826044,.72),inlay=std(0xb6a274,.49,.25)
+        for(const [wall,face] of [[livingPartition,'north'],[diningPartition,'west']] as const){
+          const north=face==='north'
+          const panel=box(north?5.8:.035,.62,north?.035:6.05,walnut,north?.5:-2.695,north?1.105:4.35,.08,false)
+          const cap=box(north?5.8:.045,.035,north?.045:6.05,inlay,north?.5:-2.705,north?1.095:4.35,.70,false)
+          wall.attach(panel);wall.attach(cap)
+        }
+        // Original framed geometric studies in the house's own jade, sand and walnut palette.
+        const print=canvasTex(256,320,(g)=>{
+          g.fillStyle='#f2e8d1';g.fillRect(0,0,256,320);
+          g.fillStyle='#b8bca0';g.fillRect(27,35,202,250);
+          g.fillStyle='#315846';g.beginPath();g.arc(128,142,81,0,Math.PI*2);g.fill();
+          g.fillStyle='#d0ae70';g.fillRect(103,35,36,250);
+          g.fillStyle='#e8d8b6';g.beginPath();g.arc(128,198,58,0,Math.PI*2);g.fill();
+          g.strokeStyle='#6e634a';g.lineWidth=2;g.strokeRect(27,35,202,250)
+        })
+        const printMat=new THREE.MeshBasicMaterial({map:print})
+        for(const z of [3.2,5.2]){
+          const frame=box(.07,.88,.72,walnut,-2.72,z,1.04,false)
+          const art=add(new THREE.PlaneGeometry(.64,.80),printMat,-2.762,1.48,z,false,-Math.PI/2)
+          diningPartition.attach(frame);diningPartition.attach(art)
+        }
+        const rug=add(new THREE.PlaneGeometry(3.5,3.2),std(0xbcb6a0,.96),-6.0,.018,4.4);rug.rotation.x=-Math.PI/2;rug.castShadow=false
+        const rugBorder=add(new THREE.PlaneGeometry(3.3,3.0),std(0xded5bd,.96),-6.0,.022,4.4);rugBorder.rotation.x=-Math.PI/2;rugBorder.castShadow=false
+      }
       // Entry hall (NW). No car indoors: cars belong on the street and at the dealership. A runner rug, a
       // bench with a shoe shelf under coat pegs, and a console with a plant.
       { const rug = add(new THREE.PlaneGeometry(2.0, 3.8), std(__STUDIO_TITLE__?0x526f60:0x8a5a44, 1), -7.8, 0.015, -4.4); rug.rotation.x = -Math.PI / 2; rug.castShadow = false }

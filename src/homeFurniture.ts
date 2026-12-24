@@ -236,6 +236,13 @@ export function buildHomeFurniture(tier: number, ox: number, oz: number, trace?:
     T[i].place()
   }
 
+  if(singleTv&&lvl===0){
+    // The free starter home comes with basic dining seating, while the rank-one
+    // book shelf and later decor still unlock in their existing tiers.
+    piece(-6.0,4.4,0,.62,.42,()=>table(1.2,.8,.76))
+    piece(-6.0,3.6,0,.24,.24,()=>chair());sit('din1','Dining chair',-6.0,3.6,0,.48)
+    piece(-6.0,5.2,Math.PI,.24,.24,()=>chair());sit('din2','Dining chair',-6.0,5.2,Math.PI,.48)
+  }
   const group = new THREE.Group()
   for (const [mat, geos] of parts) {
     const mesh = new THREE.Mesh(mergeGeometries(geos)!, MATS[mat]())

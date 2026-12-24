@@ -65,8 +65,10 @@ for (const base of FURNITURE_BASELINE) {
   f.dispose()
   const renovated = buildHomeFurniture(base.tier,400,0,undefined,true)
   check(renovated.screens.length===0, `${t}: no duplicated TV screen; wall plasma remains the single set`)
-  check(JSON.stringify(renovated.obstacles)===JSON.stringify(base.obstacles), `${t}: renovated console retains collision footprint`)
-  check(JSON.stringify(renovated.seats)===JSON.stringify(base.seats), `${t}: seating actions retained`)
+  check(JSON.stringify(renovated.obstacles.slice(0,base.obstacles.length))===JSON.stringify(base.obstacles), `${t}: renovated console retains collision footprint`)
+  check(renovated.obstacles.length===base.obstacles.length+(base.tier===0?3:0),`${t}: starter dining has only three intentional additional colliders`)
+  check(JSON.stringify(renovated.seats.slice(0,base.seats.length))===JSON.stringify(base.seats), `${t}: seating actions retained`)
+  check(renovated.seats.length===base.seats.length+(base.tier===0?2:0),`${t}: two free starter dining seats`)
   renovated.dispose()
 }
 console.log('ok - furniture detail keeps colliders, seats, screens, per-piece bounds, draw calls; triangles in budget')

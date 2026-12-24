@@ -411,3 +411,46 @@ html body #sheet .studio-study-desk .st-mentor-video-pilot.st-hd-film .st-film-o
 html body #sheet .sheet-card:has(.st-portrait-film) .gd-lesson-bubble:not(.gd-guide-dragged){
   position:relative!important;bottom:auto!important;margin:8px 0 6px auto!important;
 }
+
+/* Desktop workspace controls retain their light ink over emerald, independent
+   of global light/dark colors and the workspace's own appearance switch. */
+@layer studio-contrast {
+  @media(min-width:960px) {
+    html body :is(#sheet,dialog.gd-pg) .studio-study-desk :is(.studio-study-rail,.studio-study-foot) button,
+    html body dialog.gd-pg.studio-study-desk :is(.studio-study-rail,.studio-study-foot) button {
+      color:#fff9e9!important;-webkit-text-fill-color:#fff9e9!important;text-shadow:none!important;opacity:1!important;
+    }
+    html body :is(#sheet,dialog.gd-pg) .studio-study-desk :is(.studio-study-rail,.studio-study-foot) button :is(span,b,strong,small),
+    html body dialog.gd-pg.studio-study-desk :is(.studio-study-rail,.studio-study-foot) button :is(span,b,strong,small) {
+      color:#fff9e9!important;-webkit-text-fill-color:#fff9e9!important;text-shadow:none!important;opacity:1!important;
+    }
+    html body #sheet .studio-study-desk .studio-study-rail :is(.studio-study-kicker,small){color:#e9d1a0!important;-webkit-text-fill-color:#e9d1a0!important;text-shadow:none!important}
+    html body #sheet .studio-study-desk .studio-study-toggle button[aria-pressed=true]{color:#fff9e9!important;-webkit-text-fill-color:#fff9e9!important}
+    html body #sheet .studio-study-desk[data-study-tone=light] .first-city-case {
+      background:linear-gradient(150deg,#fffdf7,#f4efe1)!important;color:#173529!important;border-color:#c6ae77!important;
+    }
+    html body #sheet .studio-study-desk[data-study-tone=light] .first-city-case :is(p,h3,strong,small,li,button) {
+      color:#173529!important;-webkit-text-fill-color:#173529!important;text-shadow:none!important;opacity:1!important;
+    }
+    html body #sheet .studio-study-desk[data-study-tone=light] .first-city-case .fcc-caption{color:#465b50!important;-webkit-text-fill-color:#465b50!important}
+    html body #sheet .studio-study-desk[data-study-tone=light] .first-city-case .fcc-header small{color:#755217!important;-webkit-text-fill-color:#755217!important}
+    html body #sheet .studio-study-desk[data-study-tone=light] .first-city-case .fcc-stages li{background:#f8f4e8!important;border-color:#b7b6a4!important}
+    html body #sheet .studio-study-desk[data-study-tone=light] .first-city-case .fcc-stages li.done{background:#dceee1!important;border-color:#7ca78b!important}
+    html body #sheet .studio-study-desk[data-study-tone=light] .first-city-case .fcc-stages li[aria-current]{background:#f0dfb0!important;border-color:#b99856!important}
+    html body #sheet .studio-study-desk[data-study-tone=light] .first-city-case .fcc-primary{background:linear-gradient(#fff1cf,#e6d2a0)!important}
+    html body #sheet .studio-study-desk[data-study-tone=light] .first-city-case .fcc-secondary{background:transparent!important;border-color:#b7b6a4!important}
+    html body #sheet .studio-study-desk[data-study-tone=dark] .first-city-case {
+      background:linear-gradient(147deg,#194b3b,#102c23 65%,#071e17)!important;color:#f8f4e8!important;border-color:#d4b475!important;
+    }
+    html body #sheet .studio-study-desk[data-study-tone=dark] .first-city-case :is(p,h3,strong,small,li,button) {
+      color:#f8f4e8!important;-webkit-text-fill-color:#f8f4e8!important;text-shadow:none!important;opacity:1!important;
+    }
+    html body #sheet .studio-study-desk[data-study-tone=dark] .first-city-case .fcc-caption{color:#cbd9cd!important;-webkit-text-fill-color:#cbd9cd!important}
+    html body #sheet .studio-study-desk[data-study-tone=dark] .first-city-case .fcc-stages li{background:transparent!important;border-color:#ffffff38!important}
+    html body #sheet .studio-study-desk[data-study-tone=dark] .first-city-case .fcc-stages li.done{color:#b5f3cc!important;-webkit-text-fill-color:#b5f3cc!important;border-color:#61b780!important}
+    html body #sheet .studio-study-desk[data-study-tone=dark] .first-city-case :is(.fcc-primary,.fcc-stages li[aria-current]){
+      background:#f0dfb0!important;color:#173529!important;-webkit-text-fill-color:#173529!important;border-color:#d4b475!important;
+    }
+    html body #sheet .studio-study-desk[data-study-tone=dark] .first-city-case .fcc-secondary{background:transparent!important;border-color:#ffffff42!important}
+  }
+}
