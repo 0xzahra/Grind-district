@@ -42,6 +42,7 @@ try {
    assert.equal(result.theme,'light')
    assert.ok(result.hud.includes('#306858ed')||result.hud.includes('48, 104, 88'))
    assert.ok(!result.dock.includes('255, 253, 246'))
+   assert.ok(result.stick.includes('232, 245, 233')||result.stick.includes('181, 213, 191'),'Light theme movement pad uses pale jade')
    console.log('LIGHT THEME EMERALD HUD',result)
   }
   await p.waitForFunction(()=>window.__appearanceReady,undefined,{timeout:120000})

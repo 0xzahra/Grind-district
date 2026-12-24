@@ -1706,6 +1706,14 @@
       "go": "panel:learn",
       "push": false,
       "email": false
+    },
+    {
+      "id": "u1224-home-case-readability",
+      "title": "Find your free home and clearer city controls",
+      "body": "Your short starter-room unit is visible in Profile and Grind Realty. First-day case cards and movement controls are clearer in light mode.",
+      "go": "panel:profile",
+      "push": false,
+      "email": false
     }
   ]
 }

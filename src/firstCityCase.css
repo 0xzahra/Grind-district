@@ -28,3 +28,36 @@ html body #sheet .sheet-card .first-city-case h3 {
   letter-spacing:-.015em!important;text-transform:none!important;
 }
 html body #sheet .sheet-card .first-city-case .fcc-primary {font-weight:700!important}
+
+/* Match the ivory learning surface in light mode, rather than letting global
+   light-theme ink rules override text on a dark emerald case card. */
+html[data-ui='light'] body #sheet .sheet-card .first-city-case {
+  background:linear-gradient(150deg,#fffdf7,#f4efe1)!important;
+  color:#173529!important;border-color:#c6ae77!important;
+  box-shadow:inset 0 1px #fff,0 3px 0 #c6ae7738!important;
+}
+html[data-ui='light'] body #sheet .sheet-card .first-city-case :is(h3,p,strong) {
+  color:#173529!important;text-shadow:none!important;
+}
+html[data-ui='light'] body #sheet .sheet-card .first-city-case .fcc-header small {color:#755217!important}
+html[data-ui='light'] body #sheet .sheet-card .first-city-case .fcc-caption {color:#465b50!important}
+html[data-ui='light'] body #sheet .sheet-card .first-city-case .fcc-stages li {
+  background:#f8f4e8;color:#465b50!important;border-color:#b7b6a4;
+}
+html[data-ui='light'] body #sheet .sheet-card .first-city-case .fcc-stages li.done {
+  background:#dceee1;color:#185638!important;border-color:#7ca78b;
+}
+html[data-ui='light'] body #sheet .sheet-card .first-city-case .fcc-stages li[aria-current] {
+  background:#f0dfb0;color:#173529!important;border-color:#b99856;
+}
+html[data-ui='light'] body #sheet .sheet-card .first-city-case .fcc-primary {
+  background:linear-gradient(180deg,#265f48,#16432f)!important;color:#fffaf0!important;
+  border-color:#b69b60!important;box-shadow:0 2px #153b2b!important;text-shadow:none!important;
+}
+html[data-ui='light'] body #sheet .sheet-card .first-city-case .fcc-secondary {
+  background:transparent!important;color:#214b37!important;border-color:#b7b6a4!important;
+  box-shadow:none!important;text-shadow:none!important;
+}
+html[data-ui='light'] body #sheet .sheet-card .first-city-case :is(button,textarea):focus-visible {
+  outline:2px solid #236c45;outline-offset:2px;
+}

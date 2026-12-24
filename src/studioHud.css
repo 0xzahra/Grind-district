@@ -18,8 +18,8 @@ html body.studio-hud-mounted {
   --studio-tab-down: inset 0 2px 3px #001f16, inset 0 -1px 0 #00e676;
   --studio-focus: #00e676;
 }
-/* The city controls keep the signature emerald-and-champagne material in
-   both themes. Light mode changes the reading panels, not the game hardware. */
+/* City controls keep the emerald-and-champagne identity. The movement cluster
+   also adapts its material in light mode. */
 html body.studio-hud-mounted #city-status-row button#online-chip,
 html body.studio-hud-mounted:not(.flat).rail-shut #hud #city-quick-dock :is(#rail-toggle,#shot,#cam-toggle) {
   color: var(--studio-hud-ink)!important;
@@ -609,11 +609,11 @@ html body.studio-hud-mounted #city-status-row button#online-chip {
 @media(pointer:fine){
  html body.studio-hud-mounted:not(.flat).rail-shut #hud #city-quick-dock :is(#rail-toggle,#shot,#cam-toggle),
  html body.studio-hud-mounted:not(.flat).rail-shut #cam-dock :is(#cam-toggle,.cam-btn){
-   opacity:max(.85,var(--hud-opacity,1))!important;background:linear-gradient(165deg,#2b6350,#09392d 48%,#06251d)!important;
-   color:#fff8e7!important;-webkit-text-fill-color:#fff8e7!important;border:1px solid #d4b475!important;
+   opacity:max(.85,var(--hud-opacity,1))!important;background:var(--studio-move-face,linear-gradient(165deg,#2b6350,#09392d 48%,#06251d))!important;
+   color:var(--studio-move-ink,#fff8e7)!important;-webkit-text-fill-color:currentColor!important;border:1px solid #d4b475!important;
  }
  html body.studio-hud-mounted:not(.flat).rail-shut :is(#city-quick-dock,#cam-dock) :is(#rail-toggle,#shot,#cam-toggle,.cam-btn) svg{
-   stroke:#ffecc3!important;color:#ffecc3!important;
+   stroke:var(--studio-move-ink,#ffecc3)!important;color:var(--studio-move-ink,#ffecc3)!important;
  }
 }
 html body.studio-hud-mounted #city-status-row button#online-chip b {
@@ -630,14 +630,29 @@ html body.studio-hud-mounted #city-status-row button#online-chip b {
 @media(pointer:fine){
  html body.studio-hud-mounted:not(.flat).rail-shut #hud #city-quick-dock :is(#rail-toggle,#shot,#cam-toggle) :is(svg,svg *),
  html body.studio-hud-mounted:not(.flat).rail-shut #cam-dock :is(#cam-toggle,.cam-btn) :is(svg,svg *){
-   color:#ffecc3!important;stroke:#ffecc3!important;fill:none!important;opacity:1!important;
+   color:var(--studio-move-ink,#ffecc3)!important;stroke:var(--studio-move-ink,#ffecc3)!important;fill:none!important;opacity:1!important;
  }
  html body.studio-hud-mounted:not(.flat).rail-shut #stick{
-   background:radial-gradient(ellipse at 27% 14%,#96d8b888,transparent 51%),linear-gradient(150deg,#216c5a,#0b4133 63%,#0a3025)!important;
+   background:var(--studio-stick-face,radial-gradient(ellipse at 27% 14%,#96d8b888,transparent 51%),linear-gradient(150deg,#216c5a,#0b4133 63%,#0a3025))!important;
    border:1px solid #d4b475!important;
  }
  html body.studio-hud-mounted:not(.flat).rail-shut #stick #nub{
    background:radial-gradient(circle at 32% 26%,#fff5d2,#ddbb77 38%,#93713d 76%,#e0bd7d)!important;
    border:1px solid #f2d7a0!important;
  }
+}
+
+
+/* The light movement cluster keeps the champagne rims and gold nub, with a
+   pale jade/ivory face and dark emerald glyphs. No geometry or hitbox changes. */
+html[data-ui='light'] body.studio-hud-mounted {
+  --studio-stick-face:radial-gradient(ellipse at 27% 14%,#ffffffe6,transparent 51%),linear-gradient(150deg,#e8f5e9,#b5d5bf 63%,#91bca4);
+}
+html[data-ui='light'] body.studio-hud-mounted :is(#city-quick-dock,#cam-dock,#ask-zahra.gd-city-face,#city-metas) {
+  --studio-move-face:linear-gradient(160deg,#fffdf5,#e4efdf 66%,#c3d9c5);
+  --studio-move-ink:#123f2d;
+  --studio-hud-face:var(--studio-move-face);
+  --studio-hud-ink:var(--studio-move-ink);
+  --studio-hud-icon:var(--studio-move-ink);
+  --studio-hud-shadow:inset 0 1px 2px #fff,0 2px #9a8961,0 4px 9px #2639263d;
 }
