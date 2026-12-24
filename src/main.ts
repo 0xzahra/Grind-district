@@ -2738,7 +2738,7 @@ const apiAgents = createRemoteAgents(scene)
   }
   // Go home uses the existing travel choices; only a confirmed free walk can continue behind a panel.
   const goHome = () => {
-    if (interiors.inside === 'house') { ui.toast('You are home.'); return }
+    if (interiors.inside === 'house') { ui.close(); setCC(false); ui.toast('You are home.'); return }
     const spot = world.hotspots.find((h) => h.house === 'yours' && interiors.roomFor(h.id))
     if (!spot) { ui.toast('Your house is on the east row.'); return }
     setCC(false)

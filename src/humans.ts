@@ -791,11 +791,17 @@ export function upgradeToHuman(avatar: ShrimpAvatar, model: HumanModel, opts: { 
           if (shown) return
           shown = true
           dropOld()
-          if (root.userData.person === person) person.visible = !root.userData.masked
+          if (root.userData.person === person) {
+            person.visible = !root.userData.masked
+            opts.appearanceReady?.()
+          }
         }
         void painted.then(() => {
+          const wasShown = shown
           show()
-          if (root.userData.person === person) opts.appearanceReady?.()
+          // If the timeout already revealed the model, the finished paint
+          // still refreshes portraits with the correct chosen appearance.
+          if (wasShown && root.userData.person === person) opts.appearanceReady?.()
         }, show)
         window.setTimeout(show, 6000) // never wait forever on a slow phone
       }
@@ -943,7 +949,7 @@ export function upgradeToHuman(avatar: ShrimpAvatar, model: HumanModel, opts: { 
         if (root.userData.dance && !moving) { danceT += Math.max(0.016, dt); rig ??= limbs(person); if (rig) dancePose(person, rig, danceT) }
         else if (danceT) { danceT = 0; person.rotation.z = 0 }
       }
-    }).catch(() => { if (pending === name) pending = null; if (!root.userData.person) bodyRef.visible = true })
+    }).catch(() => { if (pending === name) pending = null; if (!root.userData.person) { bodyRef.visible = true; opts.appearanceReady?.() } })
   }
 
   const first = (root.userData.look as Look | undefined) ?? opts.look

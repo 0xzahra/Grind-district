@@ -772,7 +772,7 @@ export function mountUi(
         if(collectionLoaded||!ownedFold.open||getSave()!==save)return
         collectionLoaded=true
         const homeIds=readHomes().owned
-        add('Free starter home', [starterUnit?.label ?? 'Your city room', save.houseClaimed ? 'Free · key claimed' : 'Free · claim the key inside'].join(' · '))
+        add('Free starter home', [starterUnit?.label ?? 'Your city room', save.houseClaimed ? 'Free · key claimed' : 'Free · claim your key'].join(' · '))
         for(const home of HOMES.filter(h=>Array.isArray(homeIds)&&homeIds.includes(h.id))){
           const img=document.createElement('img');img.src='/assets/realty/'+home.id+'.webp';img.alt='';img.loading='lazy';img.decoding='async';img.width=640;img.height=360
           add(home.title,save.signedUp?homeUnit(save.username,home.id)?.label??home.where:home.where,img)
@@ -1139,6 +1139,7 @@ export function mountUi(
   // Redraw only the open Boutique, after the player's texture worker actually finishes.
   window.addEventListener('gd:player-appearance-ready', () => {
     sheet.querySelector('.bt-shop .outfit-preview')?.dispatchEvent(new Event('gd:portrait-changed'))
+    sheet.querySelector('.profile-folio .folio-nameplate')?.dispatchEvent(new Event('gd:portrait-changed'))
   })
   const renderBoutique = (): HTMLElement => {
     const save = getSave()
@@ -1977,13 +1978,14 @@ export function mountUi(
         const unit=__STUDIO_TITLE__&&getSave().signedUp?homeUnit(getSave().username):null
         return renderSimple('Your house', [
           ...(unit?[para(unit.label,'kicker'),para('Your own private room. The unit reference identifies your home; inviting someone still uses the existing visit controls.','muted')]:[]),
-          para('Front room, a desk, and a closet. Messaging and voice are later.'),
-          para(claimed ? 'The key is yours. The notes house, the set house, the grove house, and a vacant room are on this row.' : 'The room is empty until you claim it.'),
-          button(claimed ? 'The room is yours' : 'Claim the room', 'primary', () => {
+          para(__STUDIO_TITLE__ ? 'Your furnished starter home has a living area, bedrooms, a kitchen, bathroom, desk and closet.' : 'Front room, a desk, and a closet.'),
+          para(claimed ? 'Your free key is claimed. Visit your home whenever you like.' : 'This home is free. Claim your key once to make it yours.'),
+          ...(__STUDIO_TITLE__ && hooks.goSpot ? [button('Go home', 'primary', () => hooks.goSpot?.('yours'))] : []),
+          ...(!claimed || !__STUDIO_TITLE__ ? [button(claimed ? 'The room is yours' : 'Claim the room', __STUDIO_TITLE__ ? 'ghost' : 'primary', () => {
             const outcome = claimHouse()
             finish(outcome.message)
             open('house', { house: 'yours' })
-          }),
+          })] : []),
           button('Desk · profile', 'ghost', () => open('profile')),
           button('Closet · boutique', 'ghost', () => open('boutique')),
           button('Lamp · GN night', 'ghost', () => {
@@ -2062,7 +2064,7 @@ export function mountUi(
         const save = getSave()
         const unit = isAccountBound() && currentRecapPlayer() && save.signedUp ? homeUnit(save.username) : null
         const realty = renderSimple('Grind Realty', homesNodes({ para, button, finish: (m) => finish(m), reopen: () => open('homes'),
-          ...(__STUDIO_TITLE__ ? { starter: { label: unit?.label ?? 'Your city room', claimed: save.houseClaimed, open: () => open('house', {house:'yours'}) } } : {}) }))
+          ...(__STUDIO_TITLE__ ? { starter: { label: unit?.label ?? 'Your city room', claimed: save.houseClaimed, open: () => open('house', {house:'yours'}), goHome: hooks.goSpot ? () => hooks.goSpot?.('yours') : undefined } } : {}) }))
         realty.classList.add('realty-sheet')
         return realty
       }

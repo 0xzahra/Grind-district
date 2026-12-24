@@ -36,6 +36,11 @@ export function createPortrait(renderer: THREE.WebGLRenderer, getObject: () => T
    *  (no PNG step: fast enough to follow a drag) and the result is 'drawn'. */
   return (yaw = 0, into?: HTMLCanvasElement): string | null => {
     const obj = getObject()
+    // Human outfit/model painting is asynchronous. Capturing during the gap
+    // produced a seemingly valid PNG of just the contact shadow.
+    const procedural = obj.userData.body as THREE.Object3D | undefined
+    if (procedural && typeof obj.userData.ownFigure === 'function' &&
+        !procedural.visible && !obj.children.some(c => c.userData.isPerson && c.visible)) return null
     const parent = obj.parent
     const visible = obj.visible
     const pos = obj.position.clone()
@@ -53,6 +58,7 @@ export function createPortrait(renderer: THREE.WebGLRenderer, getObject: () => T
     let results: string | null = null
     try {
       studio.add(obj)
+      obj.visible = true // first-person/vehicle cameras hide the world avatar, not its portrait
       obj.position.set(0, 0, 0)
       obj.quaternion.identity()
       for (const { child } of inner) child.rotation.y = yaw // rig faces +z: toward the camera

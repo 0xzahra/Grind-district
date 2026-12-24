@@ -880,11 +880,11 @@ export function readRobot(): { message: string; rankedUp?: RankId; already: bool
 }
 
 export function claimHouse(): { message: string; already: boolean } {
-  if (save.houseClaimed) return { already: true, message: 'The room is already yours. Voice comes later.' }
+  if (save.houseClaimed) return { already: true, message: 'The room is already yours.' }
   save.houseClaimed = true
   markDaily(save, today(), 'visit')
   save.reputation += 3
-  log('social', 'Claimed a room', 'Private for now. Messaging and voice are not in this build.')
+  log('social', 'Claimed a room', 'Free starter-home key claimed.')
   persist()
   emit()
   return { already: false, message: 'The room is yours. Reputation +3. The notes house, the set house, and the grove house are on this row.' }

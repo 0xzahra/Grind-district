@@ -395,7 +395,7 @@ html[data-ui='light'] body.studio-hud-mounted .studio-first-step button:focus-vi
     background:linear-gradient(130deg,#0a2c21,#1b4436)!important;border-color:#d4b4759a!important;
   }
   html body.studio-hud-mounted #sheet .profile-folio .folio-portrait:not(:has(img[hidden])) {
-    background:radial-gradient(ellipse at 48% 42%,#cfe1c5 4%,#75a88a 51%,#26614b 100%)!important;
+    background:#fff!important;box-shadow:inset 0 0 0 1px #d4b47530!important;
     border-color:#d4b4759a!important;
   }
   html body.studio-hud-mounted #sheet .profile-folio .proof-strip {border-color:var(--sp-line)!important;}
