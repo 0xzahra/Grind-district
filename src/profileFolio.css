@@ -261,3 +261,65 @@ html body #sheet .profile-folio .folio-portrait img{
 .profile-folio .folio-owned-copy small{font-size:.75rem;color:#496458}
 .profile-folio .folio-collection-keys{display:flex;gap:8px;flex-wrap:wrap}
 .profile-folio .folio-collection-keys>button{flex:1;min-width:88px}
+
+/* A persistent, private place to read the starter-room reference after arrival. */
+html body #sheet .profile-folio .folio-home-reference {
+  display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;
+  padding:12px; margin:10px 0 0; border:1px solid var(--folio-rule);
+  border-radius:12px; background:var(--folio-hover); min-width:0;
+}
+.profile-folio .folio-home-reference > div { display:grid; gap:4px; min-width:0; flex:1 1 140px }
+html body #sheet .profile-folio .folio-home-reference small {color:var(--folio-muted)!important;font:700 10px/1.3 system-ui;letter-spacing:.09em}
+html body #sheet .profile-folio .folio-home-reference strong {color:var(--folio-ink)!important;font-size:15px;overflow-wrap:anywhere}
+html body #sheet .profile-folio .folio-home-reference button {min-height:44px;max-width:100%;width:auto!important;padding:8px 12px!important}
+
+
+/* A certificate paper stays readable on ivory even when the workspace shell is
+   dark. No nested Profile columns or clipped names inside the study workspace. */
+html body #sheet .sheet-card.profile-folio.studio-certificates .folio-layout{
+  grid-template-columns:minmax(0,1fr)!important;gap:12px!important;min-width:0;width:100%;
+}
+html body #sheet .sheet-card.profile-folio.studio-certificates .cv-wrap{width:100%;min-width:0}
+html body #sheet .sheet-card.profile-folio.studio-certificates .cv-paper{width:min(100%,760px);max-width:100%;margin-inline:auto}
+html body #sheet .sheet-card.profile-folio .folio-nameplate h3.folio-name{
+  overflow-wrap:break-word;word-break:normal;line-height:1.08!important;
+}
+html body #sheet .sheet-card.profile-folio .folio-portrait:not(:has(img[hidden])){
+  background:#fff!important;border-color:#d4b475;
+}
+@media(min-width:960px){
+  html body #sheet .sheet-card.player-profile.profile-folio.studio-study-desk {
+    width:min(1160px,calc(100vw - 64px))!important;max-width:none!important;height:min(760px,calc(100dvh - 54px))!important;
+    max-height:calc(100dvh - 54px)!important;padding:0!important;align-self:center!important;
+    --folio-page:var(--desk-bg);--folio-ink:var(--desk-ink);--folio-muted:var(--desk-muted);--folio-rule:var(--desk-line);
+  }
+  html body #sheet .profile-folio.studio-study-desk[data-study-tone=light] {
+    --folio-page:#f8f4e8;--folio-ink:#142d24;--folio-muted:#405a4d;--folio-rule:#b9bd9e;--folio-gold:#815413;--folio-green:#145640;--folio-hover:#eae5d9;
+  }
+  html body #sheet .profile-folio.studio-study-desk[data-study-tone=dark] {
+    --folio-page:#101f19;--folio-ink:#f8f4e8;--folio-muted:#bfd2c6;--folio-rule:#536d60;--folio-gold:#e3bd78;--folio-green:#a2e2c2;--folio-hover:#22372d;
+  }
+  html body #sheet .sheet-card.profile-folio.studio-study-desk .studio-study-head {
+    color:var(--folio-ink)!important;margin:0!important;padding:8px 22px!important;background:var(--folio-page)!important;
+  }
+  html body #sheet .sheet-card.profile-folio.studio-study-desk .studio-study-head #sheet-title{
+    color:var(--folio-ink)!important;-webkit-text-fill-color:var(--folio-ink)!important;
+  }
+}
+
+@layer studio-contrast {
+ @media(min-width:960px){
+  html body #sheet .sheet-card.profile-folio.studio-certificates .folio-layout{display:flex!important;flex-direction:column!important;align-items:stretch!important;overflow-y:auto!important;padding-bottom:26px!important}
+  html body #sheet .sheet-card.profile-folio.studio-certificates .folio-layout>*{flex:none!important;position:static!important}
+  html body #sheet .sheet-card.profile-folio.studio-certificates .cv-actions{margin:10px auto 12px!important}
+  html body #sheet .sheet-card.profile-folio.studio-certificates .cv-actions button.ghost{color:var(--folio-green)!important;-webkit-text-fill-color:var(--folio-green)!important;text-shadow:none!important}
+  html body #sheet .sheet-card.profile-folio.studio-certificates .studio-study-head>button.ghost{color:var(--folio-ink)!important;-webkit-text-fill-color:var(--folio-ink)!important;text-shadow:none!important}
+ }
+}
+@layer studio-contrast {
+ @media(min-width:960px){
+  html[data-ui] body #sheet .sheet-card.profile-folio.studio-certificates[data-study-tone=dark] .cv-actions button.ghost{
+   background:#f8f4e8!important;color:#16382a!important;-webkit-text-fill-color:#16382a!important;border-color:#d4b475!important;
+  }
+ }
+}

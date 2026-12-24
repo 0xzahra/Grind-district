@@ -332,7 +332,7 @@ export function cleanLook(raw: unknown): HomeLook | null {
 
 // ---------------------------------------------------------------- the Homes panel
 
-type H = { para: (text: string, c?: string) => HTMLElement; button: (text: string, c: string, f: () => void) => HTMLElement; finish: (m: string) => void; reopen: () => void }
+type H = { para: (text: string, c?: string) => HTMLElement; button: (text: string, c: string, f: () => void) => HTMLElement; finish: (m: string) => void; reopen: () => void; starter?: { label: string; claimed: boolean; open: () => void } }
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n }
 const usd = (n: number) => `$${n.toLocaleString('en-US')}`
 let tab: 'homes' | 'styles' | 'floors' | 'furniture' | 'luxe' | 'outside' = 'homes'
@@ -370,11 +370,22 @@ export function homesNodes(h: H): HTMLElement[] {
   }
   const out: HTMLElement[] = [tabs]
   if (tab === 'homes') {
-    out.push(h.para(`Grind Realty. Every home is paid with in-game dollars and stays yours. Book a free viewing first. You have ${usd(Math.floor(bal))}.`, 'muted'))
+    out.push(h.para(`Grind Realty. ${h.starter ? 'Your starter room is free. Upgraded homes use in-game dollars and stay yours.' : 'Every home is paid with in-game dollars and stays yours.'} Book a free viewing first. You have ${usd(Math.floor(bal))}.`, 'muted'))
     if (!outer) out.push(h.para(homeInView && !supportsOutside(homeInView)
       ? 'This home has a fixed exterior. The Outside kit is for an owned Garden duplex or Hillside mansion.'
       : 'The Outside kit is available once you own the Garden duplex or Hillside mansion.', 'muted realty-outside-note'))
     const catalog = el('div', 'home-catalog')
+    if (h.starter) {
+      const starter = h.starter
+      const card = el('div', 'home-card home-starter')
+      const head = el('div', 'home-head')
+      head.append(el('b', '', 'Starter home'), el('span', 'home-price', 'Free'))
+      const row = el('div', 'home-acts')
+      row.append(h.button('House details', 'primary', starter.open))
+      card.append(head, el('p', 'home-where', starter.label),
+        el('p', 'home-pitch', starter.claimed ? 'Your free home · key claimed.' : 'Your free home · claim your key inside.'), row)
+      catalog.append(card)
+    }
     for (const home of HOMES) {
       const own = s.owned.includes(home.id)
       const card = el('div', 'home-card')

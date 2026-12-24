@@ -411,3 +411,90 @@ html body #sheet .studio-study-desk .st-mentor-video-pilot.st-hd-film .st-film-o
 html body #sheet .sheet-card:has(.st-portrait-film) .gd-lesson-bubble:not(.gd-guide-dragged){
   position:relative!important;bottom:auto!important;margin:8px 0 6px auto!important;
 }
+
+/* Desktop workspace controls retain their light ink over emerald, independent
+   of global light/dark colors and the workspace's own appearance switch. */
+@layer studio-contrast {
+  @media(min-width:960px) {
+    html body :is(#sheet,dialog.gd-pg) .studio-study-desk :is(.studio-study-rail,.studio-study-foot) button,
+    html body dialog.gd-pg.studio-study-desk :is(.studio-study-rail,.studio-study-foot) button {
+      color:#fff9e9!important;-webkit-text-fill-color:#fff9e9!important;text-shadow:none!important;opacity:1!important;
+    }
+    html body :is(#sheet,dialog.gd-pg) .studio-study-desk :is(.studio-study-rail,.studio-study-foot) button :is(span,b,strong,small),
+    html body dialog.gd-pg.studio-study-desk :is(.studio-study-rail,.studio-study-foot) button :is(span,b,strong,small) {
+      color:#fff9e9!important;-webkit-text-fill-color:#fff9e9!important;text-shadow:none!important;opacity:1!important;
+    }
+    html body #sheet .studio-study-desk .studio-study-rail :is(.studio-study-kicker,small){color:#e9d1a0!important;-webkit-text-fill-color:#e9d1a0!important;text-shadow:none!important}
+    html body #sheet .studio-study-desk .studio-study-toggle button[aria-pressed=true]{color:#fff9e9!important;-webkit-text-fill-color:#fff9e9!important}
+    html body #sheet .studio-study-desk[data-study-tone=light] .first-city-case {
+      background:linear-gradient(150deg,#fffdf7,#f4efe1)!important;color:#173529!important;border-color:#c6ae77!important;
+    }
+    html body #sheet .studio-study-desk[data-study-tone=light] .first-city-case :is(p,h3,strong,small,li,button) {
+      color:#173529!important;-webkit-text-fill-color:#173529!important;text-shadow:none!important;opacity:1!important;
+    }
+    html body #sheet .studio-study-desk[data-study-tone=light] .first-city-case .fcc-caption{color:#465b50!important;-webkit-text-fill-color:#465b50!important}
+    html body #sheet .studio-study-desk[data-study-tone=light] .first-city-case .fcc-header small{color:#755217!important;-webkit-text-fill-color:#755217!important}
+    html body #sheet .studio-study-desk[data-study-tone=light] .first-city-case .fcc-stages li{background:#f8f4e8!important;border-color:#b7b6a4!important}
+    html body #sheet .studio-study-desk[data-study-tone=light] .first-city-case .fcc-stages li.done{background:#dceee1!important;border-color:#7ca78b!important}
+    html body #sheet .studio-study-desk[data-study-tone=light] .first-city-case .fcc-stages li[aria-current]{background:#f0dfb0!important;border-color:#b99856!important}
+    html body #sheet .studio-study-desk[data-study-tone=light] .first-city-case .fcc-primary{background:linear-gradient(#fff1cf,#e6d2a0)!important}
+    html body #sheet .studio-study-desk[data-study-tone=light] .first-city-case .fcc-secondary{background:transparent!important;border-color:#b7b6a4!important}
+    html body #sheet .studio-study-desk[data-study-tone=dark] .first-city-case {
+      background:linear-gradient(147deg,#194b3b,#102c23 65%,#071e17)!important;color:#f8f4e8!important;border-color:#d4b475!important;
+    }
+    html body #sheet .studio-study-desk[data-study-tone=dark] .first-city-case :is(p,h3,strong,small,li,button) {
+      color:#f8f4e8!important;-webkit-text-fill-color:#f8f4e8!important;text-shadow:none!important;opacity:1!important;
+    }
+    html body #sheet .studio-study-desk[data-study-tone=dark] .first-city-case .fcc-caption{color:#cbd9cd!important;-webkit-text-fill-color:#cbd9cd!important}
+    html body #sheet .studio-study-desk[data-study-tone=dark] .first-city-case .fcc-stages li{background:transparent!important;border-color:#ffffff38!important}
+    html body #sheet .studio-study-desk[data-study-tone=dark] .first-city-case .fcc-stages li.done{color:#b5f3cc!important;-webkit-text-fill-color:#b5f3cc!important;border-color:#61b780!important}
+    html body #sheet .studio-study-desk[data-study-tone=dark] .first-city-case :is(.fcc-primary,.fcc-stages li[aria-current]){
+      background:#f0dfb0!important;color:#173529!important;-webkit-text-fill-color:#173529!important;border-color:#d4b475!important;
+    }
+    html body #sheet .studio-study-desk[data-study-tone=dark] .first-city-case .fcc-secondary{background:transparent!important;border-color:#ffffff42!important}
+  }
+}
+
+/* Compact moon/sun control, one 44 px touch target in either workspace tone. */
+@layer studio-contrast {
+ @media(min-width:960px){
+  html body .studio-study-desk .studio-study-toggle{border:0!important;background:none!important;box-shadow:none!important;padding:0!important}
+  html body .studio-study-desk .studio-study-toggle button[data-study-theme-toggle]{
+    display:grid!important;place-items:center!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+    padding:6px!important;border-radius:50%!important;border:1px solid #b89b65!important;
+    color:#15392b!important;-webkit-text-fill-color:#15392b!important;background:linear-gradient(#fffdf4,#e9dcc0)!important;
+    box-shadow:inset 0 1px #fff,0 3px #ad9567,0 5px 9px #112c2333!important;text-shadow:none!important;
+  }
+  html body .studio-study-desk[data-study-tone=dark] .studio-study-toggle button[data-study-theme-toggle]{
+    background:linear-gradient(#39715a,#15392b)!important;color:#fff3d8!important;-webkit-text-fill-color:#fff3d8!important;
+    box-shadow:inset 0 1px #ffffff45,0 3px #071912!important;
+  }
+  html body .studio-study-desk .studio-study-toggle button svg{width:20px;height:20px;stroke:currentColor!important}
+  html body .studio-study-desk .studio-study-toggle button:active{transform:translateY(2px)}
+ }
+}
+
+/* Zahra's existing transparent portrait against white, with the original frame. */
+html.studio-mentor-art body #sheet .gd-coach-photo{background:#fff!important}
+html.studio-mentor-art body #sheet .gd-coach-photo img{object-position:50% 0!important;object-fit:cover!important;transform:scale(1.8);transform-origin:50% 0}
+
+@layer studio-contrast {
+ @media(min-width:960px){
+  html body #sheet .studio-study-desk[data-study-tone=dark] .studio-study-head{background:#101f19!important;color:#f8f4e8!important}
+  html body #sheet .studio-study-desk[data-study-tone=dark] .studio-study-head :is(h2,button.ghost){color:#f8f4e8!important;-webkit-text-fill-color:#f8f4e8!important;text-shadow:none!important}
+  html body #sheet .studio-study-desk .lx .lx-feature.lx-feature-poster{background:linear-gradient(110deg,#11392f,#1a4333)!important}
+  html body #sheet .studio-study-desk .lx .lx-feature.lx-feature-poster .lx-feature-copy :is(b,small,span){color:#fff7df!important;-webkit-text-fill-color:#fff7df!important;opacity:1!important;text-shadow:none!important}
+ }
+}
+@layer studio-contrast {
+ @media(min-width:960px){
+  html[data-ui] body #sheet .studio-study-desk[data-study-tone=dark] .studio-study-head>button:last-child{
+   background:#1b3d2e!important;color:#f8f4e8!important;-webkit-text-fill-color:#f8f4e8!important;border:1px solid #d4b475!important;text-shadow:none!important;
+  }
+  html body #sheet .studio-study-desk .lx .lx-feature.lx-feature-poster{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(192px,46%)!important;gap:24px!important;align-items:center!important;padding:18px 22px!important}
+  html body #sheet .studio-study-desk .lx .lx-feature-poster .lx-feature-copy{display:grid!important;grid-column:1;grid-row:1;gap:6px!important;color:#fff7df!important;-webkit-text-fill-color:#fff7df!important;opacity:1!important;text-align:start!important}
+  html body #sheet .studio-study-desk .lx .lx-feature-poster .studio-course-poster{grid-column:2;grid-row:1;width:100%!important;max-height:194px!important}
+  html body #sheet .studio-study-desk .lx .lx-feature-poster .lx-feature-copy>b{font:650 clamp(21px,2.5vw,33px)/1.15 Georgia,serif!important}
+  html body #sheet .studio-study-desk .lx .lx-feature-poster::after{display:none!important}
+ }
+}

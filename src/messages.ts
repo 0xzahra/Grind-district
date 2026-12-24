@@ -53,7 +53,7 @@ async function photoAttachment(file: File): Promise<Attachment> {
 const VOICE_TYPE = typeof MediaRecorder === 'undefined' ? '' : ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].find((t) => MediaRecorder.isTypeSupported(t)) ?? ''
 type Thread = { with: string; last: string; at: string; mine: boolean; unread: number; lastId: number; name?: string; char?: Char | null }
 /** The character a player picked (figure, height, colours), as published with their profile. */
-export type Char = { m: string; h: number; l: Record<string, unknown> }
+export type Char = { m: string; h: number; l: Record<string, unknown>; e?: Record<string, unknown> }
 let maker: ((c: Char, full?: boolean) => Promise<string | null>) | null = null
 /** main.ts draws player pictures (their character: head and shoulders, or with `full` the whole body) with the game's own renderer. */
 export function setPortraitMaker(fn: (c: Char, full?: boolean) => Promise<string | null>): void { maker = fn }
@@ -825,23 +825,6 @@ function searchBox(): HTMLElement {
   return wrap
 }
 
-const hex = (n: number | null, d: string) => n == null ? d : `#${Math.max(0, Math.min(0xffffff, n)).toString(16).padStart(6, '0')}`
-function silhouette(p: Profile): HTMLElement {
-  // A whole-body figure from the saved look (skin, hair, height, build) while the real character is drawn, or for
-  // players who have not shared one yet. No network image needed.
-  const skin = hex(p.look.skin, '#8d5a3b'), hair = hex(p.look.hair, '#1d1612')
-  const sx = Math.max(0.9, Math.min(1.15, p.look.b || 1)), sy = Math.max(0.92, Math.min(1.08, p.look.h || 1))
-  const box = el('div', '', 'pf-avatar')
-  box.innerHTML = `<svg viewBox="0 0 120 180" aria-hidden="true"><defs><linearGradient id="pfbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f4a3e"/><stop offset="1" stop-color="#121a16"/></linearGradient></defs>`
-    + `<rect width="120" height="180" rx="18" fill="url(#pfbg)"/><ellipse cx="60" cy="170" rx="28" ry="4.5" fill="rgba(0,0,0,.35)"/>`
-    + `<g transform="translate(60 170) scale(${sx} ${sy}) translate(-60 -170)">`
-    + `<path d="M50 112 48 166h8l3-48h2l3 48h8l-2-54Z" fill="#2c3440"/><path d="M45 164h11v4H43ZM64 164h11l2 4H64Z" fill="#15181c"/>`
-    + `<path d="M42 64q18-8 36 0l2 50q-20 6-40 0Z" fill="#3f6b58"/><path d="M42 66q-8 4-9 26l-1 18h6l2-18 4-16Z" fill="#3f6b58"/><path d="M78 66q8 4 9 26l1 18h-6l-2-18-4-16Z" fill="#3f6b58"/>`
-    + `<circle cx="35" cy="113" r="3.6" fill="${skin}"/><circle cx="85" cy="113" r="3.6" fill="${skin}"/><rect x="56" y="50" width="8" height="10" rx="3" fill="${skin}"/>`
-    + `<ellipse cx="60" cy="40" rx="11" ry="13" fill="${skin}"/><path d="M48.5 39Q48 25 60 25t11.5 14Q70 31 60 31t-11.5 8Z" fill="${hair}"/></g></svg>`
-  return box
-}
-
 export async function openProfile(username: string): Promise<void> {
   if (!ctx) return
   const u = username.toLowerCase().replace(/^@/, '')
@@ -866,20 +849,28 @@ export async function openProfile(username: string): Promise<void> {
   // or, if they have not shared one, their figure in the city when they are here. Until it is drawn, a figure
   // from their saved look.
   const pic = el('div', '', 'pf2-pic pf2-full')
-  const show = (url: string | null) => { if (!url) return false; pic.style.setProperty('--pf-shot', `url("${url}")`); pic.classList.add('shot'); pic.querySelector('.pf-avatar')?.remove(); return true }
-  const liveShot = () => { try { return presence?.shot?.(u, r.data.self) ?? null } catch { return null } }
-  pic.append(silhouette(p))
-  if (r.data.self && show(liveShot())) { /* your own figure, drawn now */ }
-  else if (p.char && maker) void maker(p.char, true).then((url) => { if (!show(url)) show(liveShot()) }).catch(() => undefined)
-  else if (!show(liveShot())) {
-    const base = import.meta.env.VITE_SUPABASE_URL as string | undefined
-    if (base) {
-      const card = new Image()
-      card.onload = () => { if (pic.classList.contains('shot')) return; pic.querySelector('.pf-avatar')?.remove(); pic.style.backgroundImage = `url("${card.src}")`; pic.classList.add('card') }
-      card.src = `${base}/storage/v1/object/public/invite-cards/${u}.jpg`
-    }
+  const fallback = el('div','','pf2-portrait-fallback')
+  fallback.append(el('b',(p.name.replace(/^@/,'')[0] ?? u[0] ?? '?').toUpperCase()),el('small',p.char ? 'Loading avatar…' : 'Avatar not synced'))
+  pic.append(fallback)
+  pic.setAttribute('role','img');pic.setAttribute('aria-label',p.char ? 'Loading saved game avatar' : 'Game avatar not yet synced')
+  const show = (url: string | null) => {
+    if (!url || !ctx?.isOpen(title)) return false
+    pic.style.setProperty('--pf-shot', `url("${url}")`); pic.classList.add('shot'); fallback.remove()
+    pic.setAttribute('aria-label',`${p.name || '@'+u}'s game avatar`)
+    return true
   }
-  const dot = el('span', '', `pf2-dot${here ? ' on' : ''}`); pic.append(dot)
+  const liveShot = () => { try { return presence?.shot?.(u, r.data.self) ?? null } catch { return null } }
+  const unavailable = () => {
+    if (!ctx?.isOpen(title)) return
+    if (show(liveShot())) return
+    fallback.querySelector('small')!.textContent = p.char ? 'Avatar unavailable' : 'Avatar not synced'
+    pic.setAttribute('aria-label',p.char ? 'Saved game avatar unavailable' : 'Game avatar not yet synced')
+  }
+  // Live character first for a present player; otherwise draw only their saved character, never
+  // substitute an invented body or an unrelated invitation card. The textual online status stays.
+  if (show(liveShot())) { /* their actual figure in this city session */ }
+  else if (p.char && maker) void maker(p.char, true).then(url=>{if(!show(url))unavailable()}).catch(unavailable)
+  else unavailable()
   const who = el('div', '', 'pf2-who')
   const h2 = el('h2', p.name || `@${u}`); badgeIfHuman(h2, u)
   who.append(h2, el('p', `@${u}`, 'pf2-handle'))

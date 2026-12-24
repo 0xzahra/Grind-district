@@ -135,7 +135,7 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
     const tier = rankIndex() * 100 + items.length
     if (homeFurn?.tier === tier) return
     if (homeFurn) { house.remove(homeFurn.group); homeFurn.dispose() }
-    const f = buildHomeFurniture(rankIndex(), ORIGIN.house.x, ORIGIN.house.z)
+    const f = buildHomeFurniture(rankIndex(), ORIGIN.house.x, ORIGIN.house.z, undefined, __STUDIO_TITLE__)
     // House rewards appear in the home: plant, reading lamp, kilim rug.
     const extra: Array<THREE.BufferGeometry | THREE.Material> = []
     const put = (g: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number) => { const me = new THREE.Mesh(g, m); me.position.set(x, y, z); f.group.add(me); extra.push(g, m); return me }
@@ -187,6 +187,34 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
     for (const sz of [-1, 1]) obstacles.push({ kind: 'box', x: UP.x, z: UP.z + sz * (d / 2 + 0.125), hx: w / 2 + 0.3, hz: 0.18 })
     for (const sx of [-1, 1]) obstacles.push({ kind: 'box', x: UP.x + sx * (w / 2 + 0.125), z: UP.z, hx: 0.18, hz: d / 2 + 0.3 })
     uses.push({ id: 'stairs-down', x: UP.x - w / 2 + 1.0, z: UP.z + 0.6, r: 0.9, title: 'Stairs', body: 'Back down to the ground floor.', enter: 'Go downstairs', run: () => goFloor(0) } as Use)
+    if (__STUDIO_TITLE__) {
+      // One additional bedroom upstairs, with a reading corner, not another empty room.
+      const oak=std(0x8b6346,.62), linen=std(0xf0e8d8,.86), jade=std(0x42745f,.9), brass=std(0xc4a166,.5,.45)
+      const put=(bw:number,bh:number,bd:number,m:THREE.Material,x:number,y:number,z:number)=>mk(new THREE.BoxGeometry(bw,bh,bd),m,x,y+bh/2,z)
+      const block=(x:number,z:number,hx:number,hz:number)=>obstacles.push({kind:'box',x:UP.x+x,z:UP.z+z,hx,hz})
+      const rug=mk(new THREE.PlaneGeometry(3.1,3.0),std(0xd8cbb5,.94),2.1,.023,-2.1);rug.rotation.x=-Math.PI/2;rug.castShadow=false
+      put(1.72,.30,2.25,oak,2.0,.07,-2.85);put(1.62,.25,2.10,linen,2.0,.37,-2.85)
+      put(1.75,1.1,.12,jade,2.0,.05,-3.96);put(1.62,.08,1.35,jade,2.0,.62,-2.47)
+      for(const x of [1.58,2.42])put(.65,.15,.42,linen,x,.62,-3.59)
+      block(2,-2.85,.91,1.16)
+      for (const x of [.74,3.25]) {
+        put(.48,.48,.46,oak,x,0,-3.6);put(.34,.025,.02,brass,x,.39,-3.36)
+        mk(new THREE.CylinderGeometry(.14,.2,.29,12),linen,x,.68,-3.6)
+        block(x,-3.6,.27,.25)
+      }
+      put(.50,1.9,1.4,oak,5.68,0,-2.3);put(.018,1.8,.42,brass,5.40,.05,-2.3);block(5.68,-2.3,.29,.72)
+      // Reading chair and side table facing the daylight, kept clear of the stair landing.
+      put(.82,.43,.88,jade,-2.5,.06,-2.5);put(.82,.54,.16,jade,-2.5,.49,-2.86)
+      for(const x of [-2.86,-2.14])put(.12,.22,.80,jade,x,.48,-2.5)
+      block(-2.5,-2.5,.46,.48)
+      put(.54,.48,.5,oak,-1.6,0,-2.5);block(-1.6,-2.5,.29,.28)
+      put(.22,.035,.30,linen,-1.6,.48,-2.5)
+      const seat=seatSpot('up-reading','Reading chair',{x:UP.x-2.5,z:UP.z-2.46,y:.49,yaw:0},hooks.sit,1.2)
+      uses.push({...seat,run:seat.use} as Use)
+      const plant=mk(new THREE.CylinderGeometry(.22,.18,.38,12),std(0xd8d2c6,.8),4.85,.19,3.6)
+      const leaves=mk(houseplantGeometry(31,1.05,.48,true),houseplantMaterial(),4.85,.38,3.6); plant.castShadow=false;leaves.castShadow=true
+      block(4.85,3.6,.26,.26)
+    }
     const bulb = new THREE.MeshStandardMaterial({ color: 0xfff1d8, emissive: 0xffd9a0, emissiveIntensity: 0.55 })
     mk(new THREE.CylinderGeometry(0.22, 0.22, 0.04, 16), bulb, 0, 3.15, 0)
     group.visible = false
@@ -203,7 +231,7 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
     if (n === 1) {
       lamp.position.set(UP.x, 2.9, UP.z)
       hooks.busy(0.3, UP.x - UP.w / 2 + 1.0, UP.z + 0.2, Math.PI / 2)
-      hooks.toast('Second floor. Room to grow as you climb the ladder.')
+      hooks.toast(__STUDIO_TITLE__ ? 'Upstairs · guest bedroom and reading corner.' : 'Second floor. Room to grow as you climb the ladder.')
     } else {
       lamp.position.set(ORIGIN.house.x, 2.9, ORIGIN.house.z)
       hooks.busy(0.3, ORIGIN.house.x + 5.3, ORIGIN.house.z - 0.2, 0)
@@ -400,15 +428,45 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
       const brick = std(__STUDIO_TITLE__?0x274c40:0x8a4a36, 0.76)
       for (const z of [-d / 2 + 0.06, d / 2 - 0.06]) box(w, 0.35, 0.06, brick, 0, z, 0, false)
       for (const x of [-w / 2 + 0.06, w / 2 - 0.06]) box(0.06, 0.35, d, brick, x, 0, 0, false)
-      const part = std(0xe9e0d0, 0.9)
+      const part = std(__STUDIO_TITLE__?0xf4ead8:0xe9e0d0, 0.9)
+      if(__STUDIO_TITLE__)wallFinish(part)
       // Partitions with doorways (blocking).
       box(0.15, H, 4.0, part, -5.5, -5.5)            // hall | living
-      box(0.15, H, 4.0, part, 4.5, -5.5)             // living | kitchen
-      box(5.0, H, 0.15, part, -7.5, 0.6)             // hall/dining split (west)
-      box(6.0, H, 0.15, part, 0.5, 1.2)              // living | bedroom (doorway at x 4)
-      const bathWall = box(3.0, H, 0.15, part, 8.5, -0.8) // kitchen | pool room (the bathroom's north wall)
-      box(0.15, H, 5.0, part, -2.6, 4.9)             // dining | bedroom
-      box(0.15, H, 5.0, part, 4.6, 4.9)              // bedroom | pool
+      box(0.15, __STUDIO_TITLE__ ? 1.35 : H, 4.0, part, 4.5, -5.5) // open sightline to kitchen; light switch stays mounted
+      if (__STUDIO_TITLE__) box(.24,.06,4.0,std(0xa3855f,.55),4.5,-5.5,1.35,false)
+      if (!__STUDIO_TITLE__) box(5.0, H, 0.15, part, -7.5, 0.6) // Studio: continuous hall and dining area
+      const livingPartition=box(6.0, H, 0.15, part, 0.5, 1.2) // living | bedroom (doorway at x 4)
+      const bathWall = box(__STUDIO_TITLE__ ? 4.0 : 3.0, H, 0.15, part, __STUDIO_TITLE__ ? 8.0 : 8.5, -0.8) // kitchen | pool room (the bathroom's north wall)
+      const diningPartition=box(0.15, H, __STUDIO_TITLE__ ? 6.3 : 5.0, part, -2.6, __STUDIO_TITLE__ ? 4.35 : 4.9) // bedroom privacy
+      box(0.15, H, __STUDIO_TITLE__ ? 6.3 : 5.0, part, 4.6, __STUDIO_TITLE__ ? 4.35 : 4.9)              // bedroom | pool
+      if(__STUDIO_TITLE__) {
+        // Quiet, warm residential finishes tied to the partition; they vanish with the cutaway and
+        // add no collision obstacles. The open-plan dining area should not look like an empty hall.
+        const walnut=std(0x826044,.72),inlay=std(0xb6a274,.49,.25)
+        for(const [wall,face] of [[livingPartition,'north'],[diningPartition,'west']] as const){
+          const north=face==='north'
+          const panel=box(north?5.8:.035,.62,north?.035:6.05,walnut,north?.5:-2.695,north?1.105:4.35,.08,false)
+          const cap=box(north?5.8:.045,.035,north?.045:6.05,inlay,north?.5:-2.705,north?1.095:4.35,.70,false)
+          wall.attach(panel);wall.attach(cap)
+        }
+        // Original framed geometric studies in the house's own jade, sand and walnut palette.
+        const print=canvasTex(256,320,(g)=>{
+          g.fillStyle='#f2e8d1';g.fillRect(0,0,256,320);
+          g.fillStyle='#b8bca0';g.fillRect(27,35,202,250);
+          g.fillStyle='#315846';g.beginPath();g.arc(128,142,81,0,Math.PI*2);g.fill();
+          g.fillStyle='#d0ae70';g.fillRect(103,35,36,250);
+          g.fillStyle='#e8d8b6';g.beginPath();g.arc(128,198,58,0,Math.PI*2);g.fill();
+          g.strokeStyle='#6e634a';g.lineWidth=2;g.strokeRect(27,35,202,250)
+        })
+        const printMat=new THREE.MeshBasicMaterial({map:print})
+        for(const z of [3.2,5.2]){
+          const frame=box(.07,.88,.72,walnut,-2.72,z,1.04,false)
+          const art=add(new THREE.PlaneGeometry(.64,.80),printMat,-2.762,1.48,z,false,-Math.PI/2)
+          diningPartition.attach(frame);diningPartition.attach(art)
+        }
+        const rug=add(new THREE.PlaneGeometry(3.5,3.2),std(0xbcb6a0,.96),-6.0,.018,4.4);rug.rotation.x=-Math.PI/2;rug.castShadow=false
+        const rugBorder=add(new THREE.PlaneGeometry(3.3,3.0),std(0xded5bd,.96),-6.0,.022,4.4);rugBorder.rotation.x=-Math.PI/2;rugBorder.castShadow=false
+      }
       // Entry hall (NW). No car indoors: cars belong on the street and at the dealership. A runner rug, a
       // bench with a shoe shelf under coat pegs, and a console with a plant.
       { const rug = add(new THREE.PlaneGeometry(2.0, 3.8), std(__STUDIO_TITLE__?0x526f60:0x8a5a44, 1), -7.8, 0.015, -4.4); rug.rotation.x = -Math.PI / 2; rug.castShadow = false }
@@ -417,15 +475,15 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
       box(1.7, 0.06, 0.42, hallWood, -7.8, -d / 2 + 0.36, 0.42)
       for (const sx of [-0.82, 0.82]) box(0.05, 0.42, 0.4, hallWood, -7.8 + sx, -d / 2 + 0.36, 0, false)
       box(1.6, 0.03, 0.36, hallWood, -7.8, -d / 2 + 0.36, 0.14, false)
-      for (const [sx, col] of [[-0.5, 0x2a2c2f], [0, 0x8c5240], [0.5, 0xe8e2d8]] as const) for (const dx of [-0.07, 0.07]) box(0.1, 0.07, 0.26, std(col, 0.8), -7.8 + sx + dx, -d / 2 + 0.36, 0.17, false)
+      if (!__STUDIO_TITLE__) for (const [sx, col] of [[-0.5, 0x2a2c2f], [0, 0x8c5240], [0.5, 0xe8e2d8]] as const) for (const dx of [-0.07, 0.07]) box(0.1, 0.07, 0.26, std(col, 0.8), -7.8 + sx + dx, -d / 2 + 0.36, 0.17, false)
       box(1.7, 0.1, 0.03, hallWood, -7.8, -d / 2 + 0.05, 1.6, false)
       for (const sx of [-0.6, -0.2, 0.2, 0.6]) add(new THREE.CylinderGeometry(0.015, 0.015, 0.09, 6).rotateX(Math.PI / 2), trim, -7.8 + sx, 1.65, -d / 2 + 0.1)
       if(__STUDIO_TITLE__){
-        const kit=garmentKit()
-        for(const [i,sx,col] of [[0,-.48,0x274c40],[1,.31,0xe2d2b7]] as const){
-          const cloth=kit.cloth.clone();cloth.color.setHex(col)
-          add(kit.cuts[i===0?'blazer':'shirt'],cloth,-7.8+sx,1.66,-d/2+.18,false,-Math.PI/2)
-          add(kit.hanger,kit.wood,-7.8+sx,1.66,-d/2+.18,false,-Math.PI/2)
+        // Closed storage: do not display decorative clothing or shoes as if the player owns them.
+        box(1.52,.25,.32,std(0x64513e,.72),-7.8,-d/2+.36,.15,false)
+        for(const sx of [-.38,.38]) {
+          box(.72,.21,.02,std(0xa78664,.68),-7.8+sx,-d/2+.53,.17,false)
+          box(.17,.02,.035,trim,-7.8+sx,-d/2+.55,.34,false)
         }
         // Upholstered bench and a slim champagne inset, no change to seat height or bounds.
         add(new RoundedBoxGeometry(1.62,.055,.37,2,.023),std(0xd8c9b2,.88),-7.8,.455,-d/2+.36)
@@ -456,10 +514,24 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
       for (const sx of [6.55, 7.45]) {
         obstacles.push({ kind: 'circle', x: o.x + sx, z: o.z - 3.5, r: 0.17 })
         add(new THREE.CylinderGeometry(0.17, 0.17, 0.05, 14), std(0x3a2a20, 0.7), sx, 0.64, -3.5); add(new THREE.CylinderGeometry(0.02, 0.02, 0.62, 6), dark, sx, 0.31, -3.5); add(new THREE.CylinderGeometry(0.15, 0.17, 0.02, 14), dark, sx, 0.01, -3.5) }
-      const steps: Array<[number, number, number, number?]> = []
-      for (let k = 0; k < 7; k++) steps.push([5.3, 0.12 + k * 0.24, -1.6 - k * 0.32])
-      inst(new THREE.BoxGeometry(1.0, 0.24, 0.32), std(0x6b4e37, 0.6), steps, undefined)
-      obstacles.push({ kind: 'box', x: o.x + 5.3, z: o.z - 2.6, hx: 0.55, hz: 1.2 })
+      if (__STUDIO_TITLE__) {
+        // A continuous staircase with solid risers and a handrail, rather than floating blocks.
+        const stepWood=std(0x785a42,.58), riser=std(0xcbbda5,.82)
+        for (let k=0;k<10;k++) {
+          const z=-1.6-k*.24, rise=(k+1)*.24
+          box(1.02,rise,.245,riser,5.3,z,0,false)
+          box(1.08,.055,.27,stepWood,5.3,z,rise,false)
+          if(k%3===0||k===9) box(.035,.82,.035,trim,5.82,z,rise,false)
+        }
+        const handrail=add(new THREE.BoxGeometry(.07,.07,3.05),stepWood,5.82,2.04,-2.68)
+        handrail.rotation.x=Math.PI/4
+        obstacles.push({kind:'box',x:o.x+5.3,z:o.z-2.7,hx:.59,hz:1.24})
+      } else {
+        const steps: Array<[number, number, number, number?]> = []
+        for (let k = 0; k < 7; k++) steps.push([5.3, 0.12 + k * 0.24, -1.6 - k * 0.32])
+        inst(new THREE.BoxGeometry(1.0, 0.24, 0.32), std(0x6b4e37, 0.6), steps, undefined)
+        obstacles.push({ kind: 'box', x: o.x + 5.3, z: o.z - 2.6, hx: 0.55, hz: 1.2 })
+      }
       use({ id: 'stairs', x: 5.3, z: -0.6, r: 0.9, title: 'Stairs', body: 'Up to the second floor.', enter: 'Go upstairs', run: () => goFloor(1) })
       // Dining (SW): round table and four chairs.
       // Wardrobe inside the bedroom, against the dining|bedroom partition; key hook by the front door.

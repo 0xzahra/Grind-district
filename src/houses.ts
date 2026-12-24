@@ -103,12 +103,12 @@ export function isHouseId(value: string): value is HouseId {
 
 /** A readable unit reference for the existing per-handle private rooms.
  * The complete address (kind + the unique public game handle) identifies the
- * room, not the six-digit display number alone. Never expose account IDs. */
+ * room, not the short display number alone. Never expose account IDs. */
 export function homeUnit(username:string,kind:'house'|'duplex'|'mansion'|'penthouse'|'skyhouse'='house'){
   const owner=username.trim().toLowerCase()
   if(owner==='guest'||!/^[a-z0-9_]{3,20}$/.test(owner))return null
   let hash=2166136261
   for(const ch of kind+':'+owner){hash^=ch.charCodeAt(0);hash=Math.imul(hash,16777619)}
-  const number=String((hash>>>0)%1000000).padStart(6,'0')
+  const number=String((hash>>>0)%999+1)
   return {number,owner,kind,key:kind+':'+owner,label:'Unit '+number+' · @'+owner}
 }

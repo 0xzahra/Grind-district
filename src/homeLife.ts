@@ -260,18 +260,20 @@ export function buildHomeLife(c: HomeCtx): void {
     solid(c.wall, new THREE.BoxGeometry(0.15, H, 0.15), 4.6, H / 2, 1.2)
     block(4.6, 1.2, 0.1, 0.1)
     doorway(4.025, 1.2, 'x', 1.0, 3.56, 1.3, Math.PI + 0.12)       // living room -> bedroom
-    doorway(-2.6, 1.84, 'z', 1.12, -2.5, 2.36, -Math.PI / 2 + 0.12)  // dining room -> bedroom
-    doorway(4.6, 1.84, 'z', 1.12, 4.7, 2.36, -Math.PI / 2 + 0.12)   // bedroom -> pool room
+    if (!__STUDIO_TITLE__) {
+      doorway(-2.6, 1.84, 'z', 1.12, -2.5, 2.36, -Math.PI / 2 + 0.12)
+      doorway(4.6, 1.84, 'z', 1.12, 4.7, 2.36, -Math.PI / 2 + 0.12)
+    } // Studio: one private bedroom entrance, not a passage to the pool.
 
     // =================== BATHROOM (north end of the pool room) ===================
-    const x0 = 7.3, x1 = E, z0 = -0.72, z1 = 1.45
+    const x0 = __STUDIO_TITLE__ ? 6.0 : 7.3, x1 = E, z0 = -0.72, z1 = 1.45
     solid(c.wall, new THREE.BoxGeometry(0.12, H, 0.95), x0, H / 2, z0 + 0.475) // west wall; the door is south of it
     const south = solid(c.wall, new THREE.BoxGeometry(x1 - x0 + 0.06, H, 0.12), (x0 + x1) / 2 - 0.03, H / 2, z1)
     block(x0, z0 + 0.475, 0.1, 0.5); block((x0 + x1) / 2, z1, (x1 - x0) / 2 + 0.05, 0.1)
     solid(M.tile, new THREE.PlaneGeometry(x1 - x0 - 0.06, z1 - z0 - 0.06).rotateX(-Math.PI / 2), (x0 + x1) / 2 + 0.03, 0.05, (z0 + z1) / 2 - 0.03).castShadow = false
     doorway(x0, 0.82, 'z', 1.14, x0 + 0.1, 1.33, 0.12, M.white) // opens inward, against the south wall
     // Vanity basin under a mirror on the north wall; tiling to shoulder height.
-    const VX = 7.95, VZ = z0 + 0.25
+    const VX = __STUDIO_TITLE__ ? 7.0 : 7.95, VZ = z0 + 0.25
     solid(M.oak, new THREE.BoxGeometry(0.8, 0.78, 0.46), VX, 0.39, VZ)
     block(VX, VZ, 0.42, 0.26)
     box(M.white, 0.84, 0.05, 0.5, VX, 0.78, VZ)

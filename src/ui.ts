@@ -699,6 +699,19 @@ export function mountUi(
     hooks.ranks?.(rankBox)
     const staffKey = button('Staff at home', 'ghost', () => { void import('./staff.ts').then((m) => m.openStaffDesk()) })
     const top = document.createElement('div'); top.className = 'folio-top'; top.append(hero, proof)
+    // The arrival hint is transient; keep the same starter-room reference in the owner's private profile.
+    // This is a display reference, not a new property claim or any change to the saved account.
+    const starterUnit = __STUDIO_TITLE__ && signedIn && save.signedUp && cardOwner ? homeUnit(save.username) : null
+    if (starterUnit) {
+      const room = document.createElement('section'); room.className = 'folio-home-reference'
+      room.setAttribute('aria-label', 'My starter room')
+      const copy = document.createElement('div')
+      const caption = document.createElement('small'); caption.textContent = save.houseClaimed ? 'YOUR STARTER HOME' : 'YOUR STARTER ROOM'
+      const address = document.createElement('strong'); address.textContent = starterUnit.label
+      copy.append(caption, address)
+      room.append(copy, button('House details', 'ghost', () => { if (own()) open('house', { house: 'yours' }) }))
+      top.append(room)
+    }
     if (__STUDIO_TITLE__) top.append(firstCityCaseCard(() => runLab('risk', true, {space:'scamInbox'}), id => open('learn', {course:id})))
     top.append(profileDisclosure('cards', 'My card', false, cards))
     const pouch = renderRewardWallet()
@@ -758,7 +771,7 @@ export function mountUi(
         if(collectionLoaded||!ownedFold.open||getSave()!==save)return
         collectionLoaded=true
         const homeIds=readHomes().owned
-        if(save.houseClaimed)add('Starter home',save.signedUp?homeUnit(save.username)?.label??'Your city room':'Your city room')
+        add('Free starter home', [starterUnit?.label ?? 'Your city room', save.houseClaimed ? 'Free · key claimed' : 'Free · claim the key inside'].join(' · '))
         for(const home of HOMES.filter(h=>Array.isArray(homeIds)&&homeIds.includes(h.id))){
           const img=document.createElement('img');img.src='/assets/realty/'+home.id+'.webp';img.alt='';img.loading='lazy';img.decoding='async';img.width=640;img.height=360
           add(home.title,save.signedUp?homeUnit(save.username,home.id)?.label??home.where:home.where,img)
@@ -2043,7 +2056,10 @@ export function mountUi(
       case 'wellness':
         return renderSimple('Wellness house', wellnessNodes({ para, button, go: (p) => open(p) }))
       case 'homes': {
-        const realty = renderSimple('Grind Realty', homesNodes({ para, button, finish: (m) => finish(m), reopen: () => open('homes') }))
+        const save = getSave()
+        const unit = isAccountBound() && currentRecapPlayer() && save.signedUp ? homeUnit(save.username) : null
+        const realty = renderSimple('Grind Realty', homesNodes({ para, button, finish: (m) => finish(m), reopen: () => open('homes'),
+          ...(__STUDIO_TITLE__ ? { starter: { label: unit?.label ?? 'Your city room', claimed: save.houseClaimed, open: () => open('house', {house:'yours'}) } } : {}) }))
         realty.classList.add('realty-sheet')
         return realty
       }
@@ -2550,7 +2566,15 @@ export function mountUi(
     if (__STUDIO_TITLE__ && panel === 'profile' && extra?.studioCertificates) {
       mountStudyDesk(drawn, drawn.firstElementChild as HTMLElement, 'certificates')
       const disclosure = drawn.querySelector<HTMLDetailsElement>('details[data-profile-section=cv]')
-      if (disclosure) { disclosure.open = true; requestAnimationFrame(() => disclosure.scrollIntoView({block:'nearest'})) }
+      const layout=drawn.querySelector<HTMLElement>('.folio-layout')
+      // Certificates are their own focused workspace, not a squeezed dashboard
+      // nested inside the Profile's two-column layout. The original Profile is still available.
+      if (disclosure&&layout) {
+        drawn.classList.add('studio-certificates')
+        const title=drawn.querySelector('#sheet-title');if(title)title.textContent='Certificates'
+        disclosure.open=true
+        layout.replaceChildren(disclosure,button('Open my profile','ghost',()=>open('profile')))
+      }
     }
     sheet.replaceChildren(drawn)
     // Visiting a place can earn its collectible card (cards.ts).

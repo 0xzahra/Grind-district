@@ -31,7 +31,7 @@ import { createWeather } from './weather.ts'
 import { createCarbonClimate } from './carbonClimate.ts'
 import { foliageMaterial } from './trees.ts'
 import { canGraduate, graduatedOn } from './diploma.ts'
-import { setMixerViewer, posedHuman, releaseHuman, type HumanModel, type Look } from './humans.ts'
+import { setMixerViewer, posedHuman, releaseHuman, type HumanModel, type Look, type Extras } from './humans.ts'
 import { createMentorCard, tourSeen } from './mentor.ts'
 import { nextStep } from './objective.ts'
 import { FREE_WILL_PRICE, buyFreeWill, ownsFreeWill, settleAway, markSeen } from './freeWill.ts'
@@ -562,11 +562,21 @@ const apiAgents = createRemoteAgents(scene)
     if (!f) return undefined
     const L = f.look as Record<string, unknown>, l: Record<string, unknown> = {}
     for (const k of ['skin', 'hair', 'top', 'bottom', 'shoes']) if (typeof L[k] === 'number') l[k] = L[k]
-    for (const k of ['robe', 'kaftan', 'gown']) if (L[k]) l[k] = true
+    for (const k of ['robe', 'kaftan', 'gown', 'studioSleeves']) if (L[k]) l[k] = true
     if (typeof L.couture === 'string') l.couture = L.couture
-    return { m: f.model, h: f.height, l }
+    const E=(avatar.object.userData.extras??{}) as Record<string,unknown>, e:Record<string,unknown>={}
+    // Only already-visible cosmetic attributes, not wardrobe inventories or private account data.
+    for(const k of ['hood','officialHood','studioHood','cap','shades','lens','visor','buds'])if(E[k]===true)e[k]=true
+    for(const k of ['capColor','shadesColor'])if(typeof E[k]==='number')e[k]=E[k]
+    return { m: f.model, h: f.height, l, e }
   })
-  setTimeout(() => void publishProfile(), 4000) // pull the account look on a fresh device
+  let arrivalProfile:Promise<boolean>|null=null
+  setTimeout(() => { arrivalProfile=publishProfile() },4000)
+  window.addEventListener('gd:player-appearance-ready',()=>{
+    // If the first public snapshot preceded the slow texture/model load, refresh once
+    // after the actual chosen character is ready, serialized behind the initial publish.
+    if(arrivalProfile)void arrivalProfile.then(()=>isAccountBound()?publishProfile():false)
+  },{once:true}) // pull the account look on a fresh device
   const applyLook = () => {
     const time = getSave().timeOfDay
     world.setLook({ time, season: seasonAt() })
@@ -1807,7 +1817,7 @@ const apiAgents = createRemoteAgents(scene)
         void import('./watchWallet.ts').then((m) => { if (monitor.open && monitor.isConnected) m.renderWatch(watched) }).catch(() => { watched.textContent = 'Address monitor unavailable.' }).finally(() => { delete watched.dataset.loading })
       }
     })
-    if (__STUDIO_TITLE__) sheetBody.append(studioRealWalletCard({ signedIn: save.signedUp, onBuy: openBuyBalance }))
+    if (__STUDIO_TITLE__) sheetBody.append(studioRealWalletCard({ signedIn: save.signedUp, ownerName:save.name,ownerHandle:save.username,onBuy: openBuyBalance }))
     sheetBody.append(topSlot, recent, assets, monitor)
     sheetBody.scrollTop = 0
   })
@@ -2535,20 +2545,29 @@ const apiAgents = createRemoteAgents(scene)
       let p = shots.get(key)
       if (!p) {
         p = line.then(() => new Promise<string | null>((done) => {
-          let g: THREE.Group | null = null
-          const finish = (url: string | null) => { if (g) { g.removeFromParent(); releaseHuman(g) } done(url) }
+          let g: THREE.Group | null = null, finished=false
+          const finish = (url: string | null) => {
+            if(finished)return
+            finished=true;window.clearTimeout(timer)
+            if (g) { g.removeFromParent(); releaseHuman(g) } done(url)
+          }
           const timer = window.setTimeout(() => finish(null), 15000)
-          g = posedHuman(c.m as HumanModel, { pose: 'stand', look: c.l as Look, height: c.h, detail: 0.5, onReady: () => {
-            window.clearTimeout(timer)
-            // In the scene for this one shot, so it gets the city's reflected light; out again in the same moment.
-            g!.position.set(0, -500, 0); scene.add(g!)
-            let url: string | null = null
-            try { url = createPortrait(renderer, () => g!, full ? { w: 240, h: 380 } : { w: 256, h: 256, head: true, headY: c.h * 0.89 })() } catch { url = null }
-            finish(url)
-          } })
+          try {
+            g = posedHuman(c.m as HumanModel, { pose: 'stand', look: c.l as Look, extras:c.e as Extras | undefined, height: c.h, detail: 0.5, onReady: () => {
+              if(finished)return
+              if(!g?.getObjectByName('Person')){finish(null);return}
+              // In the scene for this one shot, so it gets the city's reflected light; out again in the same moment.
+              g.position.set(0, -500, 0); scene.add(g)
+              let url: string | null = null
+              try { url = createPortrait(renderer, () => g!, full ? { w: 240, h: 380 } : { w: 256, h: 256, head: true, headY: c.h * 0.89 })() } catch { url = null }
+              finish(url)
+            } })
+          }catch{finish(null)}
         }))
-        line = p
+        line = p.catch(()=>null)
         shots.set(key, p)
+        // A transient timeout must not pin a missing portrait for the whole visit.
+        void p.then(url=>{if(!url&&shots.get(key)===p)shots.delete(key)},()=>{if(shots.get(key)===p)shots.delete(key)})
       }
       return p
     })
