@@ -14,7 +14,7 @@
   padding: 0 !important;
   border: 2px solid #f3dcae !important;
   border-radius: 50% !important;
-  background: #123a31 !important;
+  background: #fffaf0 !important;
   box-shadow: 0 6px 18px #0009, 0 0 0 3px #0d2620cc !important;
   overflow: hidden !important;
   cursor: grab;
@@ -105,7 +105,7 @@
 }
 .gd-peep-bubble.gd-peep-quip { animation: gd-peep-pop .28s ease; }
 .gd-peep-card button.gd-peep-avatar {
-  margin-top: 10px; padding: 0; border: 0; background: transparent; cursor: pointer;
+  margin-top: 10px; padding: 0; border: 0; background: #fffaf0; cursor: pointer;
   width: 132px; height: 176px; overflow: hidden; border-radius: 16px;
 }
 .gd-peep-avatar img { width: 100%; height: auto; display: block; pointer-events: none; }
@@ -176,4 +176,4 @@
 .gd-peep-card .gd-peep-recording summary{min-height:44px;padding-block:12px;box-sizing:border-box;cursor:pointer}
 .gd-peep-card .gd-peep-recording p{margin:0 0 8px}
 
-.studio-mentor-art .gd-peep .gd-peep-pic { inset:0; width:100%;height:100%;object-fit:cover; }
+.studio-mentor-art .gd-peep .gd-peep-pic { top: 2%; left: -25%; right: auto; bottom: auto; width:150%; height:auto; max-width:none; }
