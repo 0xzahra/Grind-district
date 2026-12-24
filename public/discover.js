@@ -25,17 +25,6 @@ const updateVenue=async key=>{
 };
 tabs.forEach(t=>t.addEventListener('click',()=>updateVenue(t.dataset.venue)));
 document.querySelector('.district-caption').setAttribute('aria-live','polite');
-if(!reduce && 'IntersectionObserver' in window){
- document.documentElement.classList.add('enhanced');
- const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in-view');observer.unobserve(e.target)}}),{rootMargin:'0px 0px 0px 0px',threshold:.04});
- document.querySelectorAll('.reveal').forEach(e=>observer.observe(e));
-}
-if(!reduce&&matchMedia('(pointer:fine)').matches){
- const stage=document.querySelector('.hero-stage'),tilt=document.querySelector('.hero-tilt');let frame=0;
- stage.addEventListener('pointermove',e=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{const r=stage.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;tilt.style.setProperty('--tx',x*12+'px');tilt.style.setProperty('--ty',y*12+'px');tilt.style.setProperty('--rx',y*-6+'deg');tilt.style.setProperty('--ry',x*8+'deg')})});
- stage.addEventListener('pointerleave',()=>{cancelAnimationFrame(frame);['--tx','--ty','--rx','--ry'].forEach(p=>tilt.style.removeProperty(p))});
-}
-
 // Keep public campaign attribution on same-site game links, without reading player data or adding a new tracker.
 const campaign=new URLSearchParams(location.search);
 const incoming=(campaign.get('src')||campaign.get('utm_source')||'').toLowerCase().replace(/[^a-z0-9._-]/g,'').slice(0,15);
