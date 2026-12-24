@@ -158,23 +158,27 @@ export const gameActivityPayload = (kind:GameActivityAlert) => {
     icon:ORIGIN+'/icons/icon-192.png',cta:party?'View invitation':'Open balance',
   }
 }
-export async function notifyGameActivity(db:SupabaseClient,to:string,kind:GameActivityAlert):Promise<void>{
-  // Preview/local testing cannot send alerts to real players, even if their device is enrolled.
+export type GameActivityTransport = { send:(sub:Sub,payload:string)=>Promise<unknown> }
+export async function notifyGameActivity(db:SupabaseClient,to:string,kind:GameActivityAlert,transport?:GameActivityTransport):Promise<void>{
+  // Preview/local testing cannot send alerts to real players, even if a device is enrolled.
   if(process.env.VERCEL_ENV!=='production'||!/^[a-z0-9_]{3,20}$/.test(to))return
   const path=`push/${to}.json`
-  const subs=(await readJson<Sub[]>(db,path))??[]
-  if(!subs.length)return // only previously opted-in phone/browser devices
-  // One notification per recipient/type per two minutes. Repeated invitations and rapid cash events
-  // cannot flood a player's lock screen; the full activity remains in the game.
+  const subs=((await readJson<Sub[]>(db,path))??[]).map(cleanSub).filter((s):s is Sub=>s!==null)
+  if(!subs.length)return
+  // One committed alert per recipient/type per two-minute bucket. Never expose transaction data.
   const bucket=Math.floor(Date.now()/120_000)
   const lock=await db.storage.from(BUCKET).upload(`game-alert/${to}/${kind}/${bucket}.json`,new Blob(['{}'],{type:'application/json'}),{upsert:false,contentType:'application/json'})
   if(lock.error)return
-  const webpush=(await import('web-push')).default,k=vapidKeys()
-  webpush.setVapidDetails('mailto:noreply@grinddistrict.app',k.pub,k.priv)
+  const sender=transport ?? await (async()=>{
+    const webpush=(await import('web-push')).default,k=vapidKeys()
+    webpush.setVapidDetails('mailto:noreply@grinddistrict.app',k.pub,k.priv)
+    return {send:(sub:Sub,payload:string)=>webpush.sendNotification(sub,payload,{TTL:3600})}
+  })()
   const payload=JSON.stringify(gameActivityPayload(kind)),dead:string[]=[]
-  const send=Promise.allSettled(subs.slice(0,5).map(s=>webpush.sendNotification(s,payload,{TTL:3600}).catch((e:{statusCode?:number})=>{if(e?.statusCode===404||e?.statusCode===410)dead.push(s.endpoint)})))
-  await Promise.race([send,new Promise(r=>setTimeout(r,3000))])
-  // Do not overwrite a newer subscription list while pruning stale endpoints.
+  const deliver=Promise.allSettled(subs.slice(0,5).map(s=>sender.send(s,payload).catch((e:{statusCode?:number})=>{if(e?.statusCode===404||e?.statusCode===410)dead.push(s.endpoint)})))
+  let timer: ReturnType<typeof setTimeout>|undefined
+  await Promise.race([deliver,new Promise(r=>{timer=setTimeout(r,3000)})])
+  if(timer)clearTimeout(timer)
   if(dead.length){
     const latest=(await readJson<Sub[]>(db,path))??[]
     await writeJson(db,path,latest.filter(s=>!dead.includes(s.endpoint)))

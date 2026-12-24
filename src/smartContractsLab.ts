@@ -1,3 +1,4 @@
+import { beginStandalonePractice, finishStandalonePractice } from './track.ts'
 // Grind District Playground: Smart Contracts and Transaction Builder practice lab.
 // Tab 1 Smart Contracts Explorer (Solidity and Rust), Tab 2 Transaction Builder and Calldata Lab.
 // Practice only · Play money. Nothing here is signed on, sent to, or read from any real chain.
@@ -646,6 +647,7 @@ export function openSmartContractsLab(initialTab: ScTab = 'explorer', onClose?: 
       state.simulated = simulate({ network: state.network, recipient: state.recipient, value: state.value, fnId: fn.id, args })
       const r = state.simulated
       state.receipts.unshift({ n: state.receipts.length + 1, network: state.network, fn: fn.sig.split('(')[0], to: state.recipient, status: r.fails ? 'Simulation failed' : r.warnings.some(w => w.tone !== 'good') ? 'Simulated with warnings' : 'Simulated, looks safe', fee: feeEstimate(state.network, fn.id).fee, hash: '', signed: false })
+      if (!r.fails) finishStandalonePractice('contracts')
       say(r.fails ? 'The dry run found a problem that would make this transaction fail.' : 'Dry run complete. Read the warnings before signing.')
       render()
       if (innerWidth < 760) body.querySelector('.sc-warnings')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
@@ -741,5 +743,5 @@ export function openSmartContractsLab(initialTab: ScTab = 'explorer', onClose?: 
   dlg.addEventListener('close', () => { dlg.remove(); onClose?.() })
 
   render()
-  dlg.showModal()
+  dlg.showModal(); beginStandalonePractice('contracts')
 }

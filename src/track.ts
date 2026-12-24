@@ -1,4 +1,5 @@
 import { noteRecap, practiceNames } from './dayRecap.ts'
+import { createStandaloneTracker } from './standalonePracticeModel.ts'
 // Activity log: buffers events locally, flushes to /api/track when VITE_TRACKING=1.
 // No personal data beyond a random visitor id (gd.guestId).
 export type EventName =
@@ -49,7 +50,7 @@ export function captureAttribution(): void {
 }
 
 export function track(name: EventName, props: Record<string, unknown> = {}): void {
-  if (name === 'practice_complete' && typeof props.course === 'string' && Object.hasOwn(practiceNames, props.course)) noteRecap(props.course as keyof typeof practiceNames)
+  if (name === 'practice_complete' && !props.lab && typeof props.course === 'string' && Object.hasOwn(practiceNames, props.course)) noteRecap(props.course as keyof typeof practiceNames)
   // For You (forYou.ts) learns from lessons, shares and certificates too (on this device only).
   try { window.dispatchEvent(new CustomEvent('gd:did', { detail: name })) } catch { /* */ }
   try {
@@ -70,6 +71,10 @@ export function trackFunnelOnce(name: 'opened_page' | 'guest_play' | 'account_cr
     track(name, { ...props, ...attribution() })
   } catch { track(name, props) }
 }
+
+const standalonePractice = createStandaloneTracker(track)
+export const beginStandalonePractice = standalonePractice.start
+export const finishStandalonePractice = standalonePractice.complete
 
 export async function flushTracking(): Promise<void> { return flush() }
 

@@ -47,16 +47,19 @@ const db = { from: () => ({
     if (seen.has(r.paper_hash)) return { error: { code: '23505', message: 'duplicate' } }
     seen.add(r.paper_hash); rows.push(r); return { error: null }
   },
-  select: () => { const f: Record<string, unknown> = {}; const c: any = { eq(k: string, v: unknown) { f[k] = v; return c }, gte() { return Promise.resolve({ count: rows.filter((r) => r.username === f.username && r.course_id === f.course_id && r.passed === f.passed).length, error: null }) } }; return c },
+  select: () => { const f: Record<string, unknown> = {}; const c: any = { eq(k: string, v: unknown) { f[k] = v; return c }, gte() { if (mode !== 'ok') return Promise.resolve({count:null,error:{message:'unavailable'}}); return Promise.resolve({ count: rows.filter((r) => r.username === f.username && r.course_id === f.course_id && r.passed === f.passed).length, error: null }) } }; return c },
 }) } as never
 if (g1.ok) {
   ok(await consumePaper(db, g1.paperId, 'amina', 'spot', true) === 'ok', 'first hand-in is recorded')
   ok(await consumePaper(db, g1.paperId, 'amina', 'spot', true) === 'used', 'second hand-in of the same paper is refused (no replay)')
 }
 mode = 'missing'
-ok(await consumePaper(db, 'x'.repeat(64), 'amina', 'spot', false) === 'ok', 'table not created yet: exams keep working')
+ok(await consumePaper(db, 'x'.repeat(64), 'amina', 'spot', false) === 'error', 'missing table: exams fail closed, never bypass replay protection')
 mode = 'down'
 ok(await consumePaper(db, 'y'.repeat(64), 'amina', 'spot', false) === 'error', 'storage down: grading refused, not silently allowed')
+let limiterClosed=false
+try { await tooManyFailedPapers(db, 'amina', 'spot') } catch { limiterClosed=true }
+ok(limiterClosed, 'unavailable limiter fails closed')
 mode = 'ok'
 ok(!(await tooManyFailedPapers(db, 'amina', 'spot')), 'a few tries are fine')
 rows = Array.from({ length: FAILED_PAPERS_PER_HOUR }, () => ({ username: 'amina', course_id: 'spot', passed: false }))

@@ -345,6 +345,22 @@ ok([...topics.keys()].join('|') === 'The Internet|Blockchain|Careers in Web3|Tra
 ok(new Set(shownLessons).size === shownLessons.length && [...shownLessons].sort().join() === [...originalLessons].sort().join(), 'topic reorganization preserves every course exactly once')
 ok(['layers','apps','stables','nfts','daos','carbon'].every(id => topics.get('Blockchain')?.some(x => x === id)) && ['spot','risk','memes','marketCaps','flowRead','topDown','cycleRisk'].every(id => topics.get('Trading')?.some(x => x === id)), 'applications and the marked trading lessons stay with their subjects')
 
+// Test-only account and in-memory DB. A new section cannot issue from a client-edited save alone.
+const sectionTestUser='did:privy:fixture-section', sectionTestHandle='fixture_section'
+const sectionSkills=Object.fromEntries(sectionCredential('section-1')!.required.map(id=>[id,{passed:true}]))
+tables.players.push({privy_user_id:sectionTestUser,username:sectionTestHandle})
+tables.player_progress.push({privy_user_id:sectionTestUser,save:{name:'Synthetic test fixture',skills:sectionSkills,activities:[]}})
+const beforeSection=await issueCert(memDb,sectionTestUser,sectionTestHandle,'section-1')
+ok(!beforeSection.ok&&beforeSection.status===403&&beforeSection.missing?.length===3,'section cannot issue without all three server-graded checks')
+for(const lesson of sectionCredential('section-1')!.required)await recordExamPass(memDb,sectionTestUser,sectionTestHandle,lesson,4,4)
+const sectionIssued=await issueCert(memDb,sectionTestUser,sectionTestHandle,'section-1')
+ok(sectionIssued.ok&&sectionIssued.row.course_id==='section-1','verified section issues in isolated fixture only')
+if(sectionIssued.ok){
+  const found=await call({kind:'verify',id:sectionIssued.row.serial})
+  const body=JSON.parse(String(found.body));ok(found.code===200&&body.status==='record_found'&&body.scope==='section'&&body.requirements.length===3,'section serial reports three required lessons without claiming accreditation or mint')
+  ok(!('username' in body)&&!('player_name' in body),'public verifier does not return private identity')
+  const again=await issueCert(memDb,sectionTestUser,sectionTestHandle,'section-1');ok(again.ok&&again.row.cert_id===sectionIssued.row.cert_id,'section issuance remains idempotent')
+}
 const { isCoursePassLabel } = await import('../src/courseTitleHistory.ts')
 ok(isCoursePassLabel('apps','Blockchain Applications','Passed Run a tiny town: Web3 apps') && isCoursePassLabel('agents','AI Agents','Passed Agents'), 'renamed lessons recognize prior passes under original titles')
 

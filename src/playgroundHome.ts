@@ -1,3 +1,4 @@
+import { beginStandalonePractice, finishStandalonePractice } from './track.ts'
 import { marketCatalogButton } from './marketCatalog.ts'
 import { mountVibeCoding } from './vibeCodingLab.ts'
 import { mountAiEvalLab } from './aiEvalLab.ts'
@@ -231,6 +232,7 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
       b.onclick = () => {
         out.textContent = it.reply
         out.dataset.tone = it.ok === false ? 'miss' : 'win'
+        if (it.ok !== false) finishStandalonePractice(space)
         say(it.ok === false ? 'miss' : it.ok ? 'win' : 'action', space)
         armIdle()
       }
@@ -402,7 +404,9 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
   function showSpace(id: string) {
     studyView?.(id === 'trading' ? 'trading' : 'playground')
     board.scrollTop = 0
-    const s = spaces.find(x => x.id === id)!
+    const s = spaces.find(x => x.id === id)
+    if (!s) return
+    if (id !== 'trading') beginStandalonePractice(id)
     mentor.setSpace(id)
     board.replaceChildren()
     const back = backToLesson()
@@ -547,6 +551,7 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
             body.append(node('p', 'Practice judgment-based AI training tasks: response ranking, hallucination checks, factuality math, summarization QA, safety labeling and agent trajectory review.', 'gd-pg-lead'))
             mountAiEvalLab(body, {
               onScore: (summary, passed) => {
+                finishStandalonePractice('agents')
                 out.textContent = summary
                 out.dataset.tone = passed ? 'win' : 'miss'
                 say(passed ? 'win' : 'action', 'agents')
@@ -576,7 +581,7 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
         return
       }
       case 'vibe':
-        mountVibeCoding(card, (msg) => { out.textContent=msg; armIdle() }, () => window.dispatchEvent(new CustomEvent('gd:recap-practice',{detail:'vibeCoding'})))
+        mountVibeCoding(card, (msg) => { out.textContent=msg; armIdle() }, () => { finishStandalonePractice('vibe'); window.dispatchEvent(new CustomEvent('gd:recap-practice',{detail:'vibeCoding'})) })
         card.append(out)
         return
       case 'dao': {
@@ -588,7 +593,7 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
         const row = node('div', '', 'gd-pg-actions')
         const vote = (label: string, f: () => void) => {
           const b = button(label, 'gd-pg-action')
-          b.onclick = () => { f(); paint(); out.textContent = 'Your practice vote was counted.'; say('action', 'dao'); armIdle(); b.disabled = true }
+          b.onclick = () => { f(); paint(); finishStandalonePractice('dao'); out.textContent = 'Your practice vote was counted.'; say('action', 'dao'); armIdle(); b.disabled = true }
           row.append(b)
         }
         vote('Vote yes', () => yes++)
@@ -695,6 +700,7 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
   }
 
   function tradingTab(k: 'spot' | 'perps' | 'defi', body: HTMLElement) {
+    beginStandalonePractice(k)
     const out = result()
     if (k === 'spot') {
       body.append(node('p', 'Spot means you buy or sell the coin itself.', 'gd-pg-lead'))
@@ -704,9 +710,9 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
       paint()
       const row = node('div', '', 'gd-pg-actions')
       const buy = button('Buy 1 BTC at 100', 'gd-pg-action')
-      buy.onclick = () => { if (cash >= 100) { cash -= 100; coins++ } paint(); out.textContent = 'Bought 1 play BTC. You own it now.'; say('action', 'spot'); armIdle() }
+      buy.onclick = () => { if (cash >= 100) { cash -= 100; coins++; finishStandalonePractice('spot'); out.textContent = 'Bought 1 play BTC. You own it now.' } else out.textContent = 'Not enough play cash.'; paint(); say('action', 'spot'); armIdle() }
       const sell = button('Sell 1 BTC at 100', 'gd-pg-action')
-      sell.onclick = () => { if (coins > 0) { coins--; cash += 100; out.textContent = 'Sold 1 play BTC.' } else out.textContent = 'You have no play BTC to sell yet.'; paint(); say('action', 'spot'); armIdle() }
+      sell.onclick = () => { if (coins > 0) { coins--; cash += 100; finishStandalonePractice('spot'); out.textContent = 'Sold 1 play BTC.' } else out.textContent = 'You have no play BTC to sell yet.'; paint(); say('action', 'spot'); armIdle() }
       row.append(buy, sell)
       body.append(bal, row)
       const desk = button('Open Spot desk', 'gd-pg-action gd-pg-primary')
@@ -729,6 +735,7 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
         const b = button(lev + 'x leverage', 'gd-pg-action')
         b.onclick = () => {
           const drop = Math.round(100 / lev)
+          finishStandalonePractice('perps')
           out.textContent = 'At ' + lev + 'x, a ' + drop + '% move against you can wipe out the position.'
           say(lev >= 10 ? 'miss' : 'action', 'perps')
           armIdle()
@@ -744,13 +751,13 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
       let pooled = false
       const row = node('div', '', 'gd-pg-actions')
       const add = button('Add to pool', 'gd-pg-action')
-      add.onclick = () => { pooled = true; out.textContent = 'You added 50 play to the pool and earn a share of fees.'; say('action', 'defi'); armIdle() }
+      add.onclick = () => { pooled = true; finishStandalonePractice('defi'); out.textContent = 'You added 50 play to the pool and earn a share of fees.'; say('action', 'defi'); armIdle() }
       const rem = button('Remove from pool', 'gd-pg-action')
       rem.onclick = () => { out.textContent = pooled ? 'Removed. You got back 50 play plus a small fee share.' : 'Add to the pool first.'; say('action', 'defi'); pooled = false; armIdle() }
       const stake = button('Stake 20 play', 'gd-pg-action')
-      stake.onclick = () => { out.textContent = 'Staked 20 play. It unlocks after a short wait.'; say('action', 'defi'); armIdle() }
+      stake.onclick = () => { finishStandalonePractice('defi'); out.textContent = 'Staked 20 play. It unlocks after a short wait.'; say('action', 'defi'); armIdle() }
       const lend = button('Lend 30 play', 'gd-pg-action')
-      lend.onclick = () => { out.textContent = 'Lent 30 play. Borrowers pay interest, but check the risk.'; say('action', 'defi'); armIdle() }
+      lend.onclick = () => { finishStandalonePractice('defi'); out.textContent = 'Lent 30 play. Borrowers pay interest, but check the risk.'; say('action', 'defi'); armIdle() }
       row.append(add, rem, stake, lend)
       body.append(row)
       const desk = button('Open DeFi desk', 'gd-pg-action gd-pg-primary')

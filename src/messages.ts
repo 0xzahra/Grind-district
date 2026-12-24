@@ -1,3 +1,4 @@
+import { notificationTarget } from './notificationTarget.ts'
 import { chatWarnings } from './chatSafety.ts'
 import { noteRecap, recapScope, recapStamp } from './dayRecap.ts'
 import { getSave } from './state.ts'
@@ -676,12 +677,7 @@ export function mountMessages(c: Ctx): void {
     if (performance.getEntriesByName('gd:revealed').length) { window.setTimeout(f, 400); return }
     window.addEventListener('gd:revealed', () => window.setTimeout(f, 900), { once: true })
   }
-  const openFrom = (url: string) => { try {
-    const link=new URL(url,location.href);if(link.origin!==location.origin)return
-    const u=link.searchParams.get('dm'),alert=link.searchParams.get('alert')
-    const go=u&&/^[a-z0-9_]{3,20}$/.test(u)?`dm:${u}`:alert==='balance'?'balance':alert==='party'?'invite:party':null
-    if(go)whenInCity(()=>window.dispatchEvent(new CustomEvent('gd:follow',{detail:go})))
-  }catch{/* malformed links never open a panel */} }
+  const openFrom = (url: string) => { const target=notificationTarget(url,location.href); if(target) whenInCity(() => window.dispatchEvent(new CustomEvent('gd:follow', {detail:target}))) }
   openFrom(location.href)
   navigator.serviceWorker?.addEventListener?.('message', (e: MessageEvent) => { if (e.data?.type === 'gd-open') openFrom(String(e.data.url ?? '')) })
   // Keep this device's subscription fresh once alerts are on.

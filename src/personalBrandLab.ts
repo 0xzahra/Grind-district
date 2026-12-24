@@ -1,3 +1,4 @@
+import { beginStandalonePractice, finishStandalonePractice } from './track.ts'
 // Grind District Playground: Personal Brand and InfoFi practice lab.
 // Tab 1 Profile Preview Builder (X and LinkedIn), Tab 2 Post Formats and InfoFi Signal Lab.
 // Practice only. Nothing here is posted, stored online, or read from any real account.
@@ -453,6 +454,7 @@ export function openPersonalBrandLab(initialTab: PbTab = 'profile', onClose?: ()
       const text = ta.value.trim()
       if (!text) { say('Write something in the composer first.'); return }
       const s = scorePost(text)
+      finishStandalonePractice('brand')
       state.log.unshift({ n: state.log.length + 1, format: f.name, version: state.drafts[f.id] === undefined ? versionOf(f.id) : 'after', score: s.total, label: s.label, text })
       say('Added to your practice publish log with ' + s.total + '/100 (' + s.label + '). Nothing was posted online.')
       render()
@@ -534,5 +536,5 @@ export function openPersonalBrandLab(initialTab: PbTab = 'profile', onClose?: ()
   dlg.addEventListener('close', () => { dlg.remove(); onClose?.() })
 
   render()
-  dlg.showModal()
+  dlg.showModal(); beginStandalonePractice('brand')
 }

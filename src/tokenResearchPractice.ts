@@ -1,3 +1,4 @@
+import { beginStandalonePractice, finishStandalonePractice } from './track.ts'
 import { marketCatalogButton } from './marketCatalog.ts'
 import { bindTradingTheme } from './tradingTheme.ts'
 const node=<K extends keyof HTMLElementTagNameMap>(tag:K,text='',cls='')=>{const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;if(el instanceof HTMLButtonElement)el.type='button';return el}
@@ -164,7 +165,7 @@ export function openTokenResearchPractice(onClose?: () => void): void {
     const feedback = node('p', '', 'tr-feedback')
     feedback.setAttribute('role', 'status')
     const next = node('button', round + 1 === researchQuestions.length ? 'Finish the note' : 'Next finding', 'tr-primary')
-    next.onclick = () => { round++; selected = -1; open('notebook') }
+    next.onclick = () => { if (!researchQuestions[round]?.options[selected]?.correct) return; round++; if(round === researchQuestions.length) finishStandalonePractice('tokenResearch'); selected = -1; open('notebook') }
     const choices = task.options.map(({ label }, i) => {
       const key = node('button', label)
       key.onclick = event => {
@@ -209,7 +210,7 @@ export function openTokenResearchPractice(onClose?: () => void): void {
   }
   open('market', false)
   document.body.append(dialog)
-  dialog.showModal()
+  dialog.showModal(); beginStandalonePractice('tokenResearch')
   main.querySelector('h2')?.focus({ preventScroll: true })
 
 }
