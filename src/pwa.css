@@ -1,0 +1,5 @@
+.pwa-install { display: grid; gap: 6px; min-width: 0; }
+.pwa-install > button { width: 100%; }
+.pwa-install-note { margin: 0; padding: 8px 10px; border-radius: 8px; background: #f8f4e8; color: #153d30; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.pwa-connection { position: fixed; z-index: 12000; left: max(10px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom)); width: max-content; max-width: min(290px, calc(100vw - 24px)); margin: 0; padding: 9px 13px; background: #183b31; color: #fff9ea; border: 1px solid #d4b475; border-radius: 12px; box-shadow: 0 3px 12px #0006; font: 600 12px/1.4 system-ui, sans-serif; pointer-events: none; }
+.pwa-install [hidden], .pwa-connection[hidden] { display: none !important; }

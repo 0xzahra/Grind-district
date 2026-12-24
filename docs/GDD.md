@@ -3,9 +3,13 @@
 
 <h1 align="center">Grind District: Game Design Document</h1>
 
-<p align="center"><b>Current release revision, 23 December 2026; earlier notes retained as history</b><br>
+<p align="center"><b>Current release revision, 24 December 2026; earlier notes retained as history</b><br>
 City, Career, Skills, CV<br>
 <a href="https://www.grinddistrict.app">www.grinddistrict.app</a> · free, in the browser, phone or desktop</p>
+
+## 24 December 2026 — Progressive Web App and connection recovery
+
+The browser-first title and Settings → Support include an explicit install control (native prompt when available, browser-menu instructions otherwise). The original 3D game remains the main route; no low-graphics entry button is introduced. The manifest retains standalone mode, icons and root scope. After the first successful online visit, the service worker precaches an offline safety reader, gives an offline state on public navigation failure, and caches a bounded set of versioned public scripts/styles/fonts. No private HTML, API responses, account data, wallet data, live prices or progress are cached. A connection warning appears in the open game. Reconnect to return to the normal city; offline reading does not award progress or credentials. Existing push handlers remain intact. Local mobile browser tests verify registration, install control, offline navigation and reconnect; the original WebGL guest path remains intact. Physical phone installation and push delivery remain unverified.
 
 ## Current release status — 23 December 2026
 
@@ -155,7 +159,7 @@ These are actual local browser WebGL captures, not concept art; debug frame rate
 | --- | --- |
 | **High concept** | A free Web3 learning game. Players take short lessons, answer exercises, and practise what they learned in a sandbox with play money. Completed lessons go on an in-game CV. The 3D city is where this happens. |
 | **Genre** | Life simulation and learning game (social, light RPG progression) |
-| **Platform** | Web browser on phones and desktops. No install. |
+| **Platform** | Web browser on phones and desktops; optional PWA installation, no download required. |
 | **Audience** | People new to crypto ("Normies") and people already in it ("Homies") who want proof of skill. Junior Campus (under 13), Teen Campus (13–17) and the full city (18+); mobile-first, with emerging markets in mind. |
 | **Business model** | Free to play. Optional premium cosmetics and paid ranks, bought with in-game balance; paid ranks need a real top-up first (USDC or ETH on Base). No pay-to-win: lessons, certificates and the CV are always free. |
 | **Status** | Live at grinddistrict.app. Certificates are minted on Base mainnet only, after a server-graded exam. Certificates minted on NEAR earlier are shown read-only (legacy). |

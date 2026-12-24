@@ -13,6 +13,7 @@ import { browseWardrobe, wardrobeView, pieceDetails, type Collection } from './b
 import { shadePicker } from './boutiqueAppearance.ts'
 import { controlsSetting, setUiLight } from './playControls.ts'
 import { settingsGroup, settingsRow, rememberSettings } from './settingsPanel.ts'
+import { installControl } from './pwa.ts'
 import { aboutCity, founderLinks } from './about.ts'
 import { itemPic } from './itemPics.ts'
 import { GLYPH as RANK_GLYPH } from './walletRanks.ts'
@@ -1921,7 +1922,9 @@ export function mountUi(
       ),
       settingsGroup('voice', 'Voice chat', ['Mic test'], voiceBox),
       settingsGroup('alerts', 'Notifications', [notificationsOn() ? 'On' : 'Off'], notifyRow, schedule),
-      settingsGroup('support', 'Support', ['About', 'Portfolio', 'Tips'],
+      settingsGroup('support', 'Support', ['Install app', 'About', 'Tips'],
+        installControl('ghost'),
+        para('Install from a supported browser. Gameplay and account features require a connection; offline study is not recorded.', 'muted'),
         support,
         ...(NEAR_ENABLED ? [hunt, para('NEAR Hunt is the NEAR hackathon\'s community board. Upvotes and comments need a NEAR mainnet account.', 'muted')] : []),
         button('About this city', 'ghost', () => open('about')),

@@ -12,6 +12,8 @@ The preceding market and city-practice release was [256c82e](https://github.com/
 
 **23 December market and city-practice release.** The approved gameplay commit [256c82e](https://github.com/0xzahra/Grind-district/commit/256c82ed88e2d9efe072a25ca606f4d0f07abc18) is in production. The CoinGecko catalog is searchable in the relevant Playground activities and Chart Lab; USD quotes and supported candles load on demand. Exchange charts identify the actual venue, pair and UTC candle time. Missing volume stays unavailable; independent Market Evidence and Token Research exercises are fictional classroom examples. Manual driving has grip and deliberate brake-to-reverse controls; Conference Space is scripted practice, not a live event. Profile → Persona & birthday offers private, opt-in 1080×1350 Bitcoin, Ethereum and birthday keepsakes at their applicable dates. No real orders, payment or summit registration are enabled.
 
+**24 December PWA update.** Grind District remains a browser-first 3D game: no download is required. Open More → Add to Home Screen (or Settings → Support → Install app) in a supported browser. After the first successful online visit, a service worker offers a lightweight offline safety-reading page for public entry routes when the connection drops, plus limited caching for public fingerprinted static assets. The full city, recorded progress, live market data, accounts and wallets require internet. No private user data or wallet responses are cached by the worker. Existing push notifications are preserved; actual phone installation and push delivery still require device testing.
+
 ### Studio Preview (test branch)
 
 [Game Design Document](docs/GDD.md) · [Studio Campus media notes](docs/studio-campus-media.md)

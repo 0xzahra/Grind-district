@@ -1730,6 +1730,13 @@
       "go": "panel:profile",
       "push": false,
       "email": false
+    },
+    {
+      "id": "u1224-pwa-recovery-install",
+      "title": "Install Grind District and reconnect more easily",
+      "body": "Use More or Settings to add the city to your home screen. If a connection drops, the saved recovery page has safety reading cards; online city progress and account features still need internet.",
+      "push": false,
+      "email": false
     }
   ]
 }

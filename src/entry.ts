@@ -5,6 +5,7 @@ import { entryCopy } from './entryCopy.ts'
 import { musicPlaying, setMusic } from './music.ts'
 import { setUiLight } from './playControls.ts'
 import { buildSampleCert, stage, confetti } from './certStage.ts'
+import { installControl } from './pwa.ts'
 
 const USE_LETTER_TITLE = false
 // Kept, switched off: the builder jargon line, the old one-liner and the side-by-side guest and Sign in pair.
@@ -26,17 +27,9 @@ const SAMPLE: { n: string; u: string; c: 'internet'; t: string; at: number } = {
 }
 
 const ENTERED = 'gd-entered-once'
-/** Hold the browser's install banner back until the player has been inside the city once. Hidden, not removed. */
-function holdInstallBanner(): void {
-  let entered = false
-  try { entered = localStorage.getItem(ENTERED) === '1' } catch { /* private mode */ }
-  if (entered) return
-  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); (window as unknown as { __gdInstall?: Event }).__gdInstall = e })
-}
 function markEntered(): void { try { localStorage.setItem(ENTERED, '1') } catch { /* private mode */ } }
 
 export function mountEntry(opts: { enter: () => void; signedIn: () => boolean }): void {
-  holdInstallBanner()
   const menu = document.getElementById('menu')
   if (!menu) return
   const root = document.createElement('section')
@@ -156,6 +149,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
     const campus = root.querySelector<HTMLAnchorElement>('.en-campus-hero')
     if (campus) campus.hidden = true
   }
+  root.querySelector('.en-options')?.append(installControl('en-pill'))
   menu.appendChild(root)
 
   // A failed photo should never take space from reaching the city.
