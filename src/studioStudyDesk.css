@@ -486,3 +486,15 @@ html.studio-mentor-art body #sheet .gd-coach-photo img{object-position:50% 0!imp
   html body #sheet .studio-study-desk .lx .lx-feature.lx-feature-poster .lx-feature-copy :is(b,small,span){color:#fff7df!important;-webkit-text-fill-color:#fff7df!important;opacity:1!important;text-shadow:none!important}
  }
 }
+@layer studio-contrast {
+ @media(min-width:960px){
+  html[data-ui] body #sheet .studio-study-desk[data-study-tone=dark] .studio-study-head>button:last-child{
+   background:#1b3d2e!important;color:#f8f4e8!important;-webkit-text-fill-color:#f8f4e8!important;border:1px solid #d4b475!important;text-shadow:none!important;
+  }
+  html body #sheet .studio-study-desk .lx .lx-feature.lx-feature-poster{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(192px,46%)!important;gap:24px!important;align-items:center!important;padding:18px 22px!important}
+  html body #sheet .studio-study-desk .lx .lx-feature-poster .lx-feature-copy{display:grid!important;grid-column:1;grid-row:1;gap:6px!important;color:#fff7df!important;-webkit-text-fill-color:#fff7df!important;opacity:1!important;text-align:start!important}
+  html body #sheet .studio-study-desk .lx .lx-feature-poster .studio-course-poster{grid-column:2;grid-row:1;width:100%!important;max-height:194px!important}
+  html body #sheet .studio-study-desk .lx .lx-feature-poster .lx-feature-copy>b{font:650 clamp(21px,2.5vw,33px)/1.15 Georgia,serif!important}
+  html body #sheet .studio-study-desk .lx .lx-feature-poster::after{display:none!important}
+ }
+}

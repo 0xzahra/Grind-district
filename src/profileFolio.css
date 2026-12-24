@@ -316,3 +316,10 @@ html body #sheet .sheet-card.profile-folio .folio-portrait:not(:has(img[hidden])
   html body #sheet .sheet-card.profile-folio.studio-certificates .studio-study-head>button.ghost{color:var(--folio-ink)!important;-webkit-text-fill-color:var(--folio-ink)!important;text-shadow:none!important}
  }
 }
+@layer studio-contrast {
+ @media(min-width:960px){
+  html[data-ui] body #sheet .sheet-card.profile-folio.studio-certificates[data-study-tone=dark] .cv-actions button.ghost{
+   background:#f8f4e8!important;color:#16382a!important;-webkit-text-fill-color:#16382a!important;border-color:#d4b475!important;
+  }
+ }
+}
