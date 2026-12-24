@@ -86,6 +86,7 @@ export function studio(f:Film,o:Options){
  let i=0,replay=-1
  let stopQuiz: (()=>void) | undefined
  let classicFilm=false, editionSeek:number|undefined
+ let recoveryResume=false, recoveryNotice=''
  const network=(navigator as Navigator & {connection?:{saveData?:boolean;effectiveType?:string}}).connection
  let preferHD=defaultHDQuality(network)
  try{const quality=localStorage.getItem('gd.studio.video-quality');if(quality==='hd'||quality==='standard')preferHD=quality==='hd'}catch{/* per-session preference */}
@@ -320,7 +321,7 @@ export function studio(f:Film,o:Options){
    }else if(studioStarter)video.poster='/campus/posters/'+videoCovers[f.id]+'.webp'
    else video.removeAttribute('poster')
    const action=node('div','st-mentor-video-actions')
-   const clipStatus=node('p','st-mentor-video-status');clipStatus.setAttribute('role','status');if(activeHD)video.title='1080p HD • use Film options for Data Saver';else video.removeAttribute('title')
+   const clipStatus=node('p','st-mentor-video-status');clipStatus.setAttribute('role','status');clipStatus.textContent=recoveryNotice;recoveryNotice='';if(activeHD)video.title='1080p HD • use Film options for Data Saver';else video.removeAttribute('title')
    const unmute=btn('Turn sound on',()=>{
     video.muted=__STUDIO_TITLE__?!video.muted:false
     try { localStorage.setItem('gd.lessonVoice',video.muted?'off':'on') } catch { /* use current session */ }
@@ -402,12 +403,13 @@ export function studio(f:Film,o:Options){
    root.append(wrap)
    if(walletExercise){walletExercise.open=false;root.append(walletExercise)}
    guide()
-   let completed=false,engaged=false,played=false,initialized=false,requests=0
+   let completed=false,engaged=false,played=false,initialized=false,requests=0,wantsPlayback=false
    const visible=()=>!root.closest('[hidden],[inert],dialog:not([open])')
    const active=()=>!completed&&video.isConnected&&video.parentElement===stage&&visible()
    function attemptPlayback(automatic:boolean, allowMutedFallback=false){
     if(!active()||document.hidden)return
     removeOpening()
+    wantsPlayback=true
     const request=++requests
     void video.play().catch(error=>{
      if(!active()||request!==requests||error?.name==='AbortError')return
@@ -438,7 +440,7 @@ export function studio(f:Film,o:Options){
    next=()=>endSegment(false)
    back=()=>{chainMentorPlayback=false;replay=-1;if(at>0)paint(mentorSegment.previous);else if(o.finish)exit(o.back)}
    pause=()=>{
-    chainMentorPlayback=false;requests++
+    chainMentorPlayback=false;requests++;wantsPlayback=false
     video.pause()
     duckMusic(false)
     if(!__STUDIO_TITLE__)play.textContent=played?'Resume clip':'Play clip'
@@ -468,7 +470,7 @@ export function studio(f:Film,o:Options){
    }
    video.onpause=()=>{
     // A natural ending also fires pause. It must not break the chain.
-    if(!active()||!engaged||video.ended||!video.paused)return
+    if(!active()||!engaged||video.ended||video.error||!video.paused)return
     pause()
    }
    const position=()=>{
@@ -482,9 +484,15 @@ export function studio(f:Film,o:Options){
    video.onended=()=>endSegment(true)
    video.onerror=()=>{if(active()){
     removeOpening();chainMentorPlayback=false
-    // A missing/unsupported edition cannot strand a fresh guest.
-    if(activeHD){preferHD=false;paint(at);return}
-    if(studioMotion){classicFilm=true;paint(at);return}
+    // A missing/unsupported edition cannot strand a fresh guest. Preserve a
+    // player's explicit play intent and last position, not speculative autoplay.
+    if(activeHD||studioMotion){
+     recoveryResume=wantsPlayback||!video.paused
+     editionSeek=Math.max(mentorSegment.start,Math.min(video.currentTime||mentorSegment.start,mentorSegment.end??Infinity))
+     if(activeHD){preferHD=false;recoveryNotice='HD could not load. Switched to Data Saver.'}
+     else{classicFilm=true;recoveryNotice='Studio video could not load. Switched to the original lesson.'}
+     paint(at);return
+    }
     showPlay(true);clipStatus.textContent='Video unavailable. Use the original lesson to continue.'
    }}
    const detached=new MutationObserver(()=>{
@@ -530,6 +538,11 @@ export function studio(f:Film,o:Options){
    queueMicrotask(()=>{
     if(!active())return
     if(sameSource&&video.readyState>=1)position()
+    if(recoveryResume){
+     recoveryResume=false
+     attemptPlayback(false)
+     return
+    }
     if(launchAutoplay){
      launchAutoplay=false
      attemptPlayback(true,true)
