@@ -1737,6 +1737,13 @@
       "body": "Use More or Settings to add the city to your home screen. If a connection drops, the saved recovery page has safety reading cards; online city progress and account features still need internet.",
       "push": false,
       "email": false
+    },
+    {
+      "id": "u1224-discover-learning-partnerships",
+      "title": "Discover a clearer way to start learning",
+      "body": "The Discover page now highlights your first free lesson, practical learning, recorded outcomes and partnership enquiries for communities and universities.",
+      "push": false,
+      "email": false
     }
   ]
 }

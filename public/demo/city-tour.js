@@ -336,3 +336,13 @@ function mountPreviewChart(find, pauseTour) {
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
   return {show(on){if(root.hidden===!on)return;root.hidden=!on;reset()}}
 }
+
+// An explicit Discover campaign follows the player into the real game.
+{const q=new URLSearchParams(location.search),src=q.get('src')||'';
+ if(/^discover(?:-[a-z0-9._-]{1,15})?$/.test(src)){
+  document.querySelectorAll('a[href^="/?"]').forEach(a=>{
+   const link=new URL(a.getAttribute('href'),location.origin);
+   link.searchParams.set('src',src);a.href=link.pathname+link.search+link.hash;
+  });
+ }
+}

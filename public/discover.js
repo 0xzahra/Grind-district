@@ -35,3 +35,26 @@ if(!reduce&&matchMedia('(pointer:fine)').matches){
  stage.addEventListener('pointermove',e=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{const r=stage.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;tilt.style.setProperty('--tx',x*12+'px');tilt.style.setProperty('--ty',y*12+'px');tilt.style.setProperty('--rx',y*-6+'deg');tilt.style.setProperty('--ry',x*8+'deg')})});
  stage.addEventListener('pointerleave',()=>{cancelAnimationFrame(frame);['--tx','--ty','--rx','--ry'].forEach(p=>tilt.style.removeProperty(p))});
 }
+
+// Keep public campaign attribution on same-site game links, without reading player data or adding a new tracker.
+const campaign=new URLSearchParams(location.search);
+const incoming=(campaign.get('src')||campaign.get('utm_source')||'').toLowerCase().replace(/[^a-z0-9._-]/g,'').slice(0,15);
+const source=incoming&&incoming!=='discover'?'discover-'+incoming:'discover';
+document.querySelectorAll('a[href^="/"]').forEach(a=>{
+ const target=new URL(a.getAttribute('href'),location.origin);
+ if(target.pathname==='/'||target.searchParams.has('src')){
+  target.searchParams.set('src',source);
+  a.href=target.pathname+target.search+target.hash;
+ }
+});
+// Show measured aggregate outcomes only when the existing read-only API returns valid data.
+fetch('/api/track?op=stats',{credentials:'omit',signal:AbortSignal.timeout?AbortSignal.timeout(5000):undefined}).then(r=>r.ok?r.json():null).then(data=>{
+ if(!data)return;
+ const metrics=document.querySelector('#real-proof-metrics');
+ for(const [key,label] of [['learners','Learners with a passed lesson'],['lessonsPassed','Recorded lesson passes'],['certificates','Certificates issued']]){
+  if(!Number.isSafeInteger(data[key])||data[key]<0)continue;
+  const card=document.createElement('div'),value=document.createElement('strong'),caption=document.createElement('span');
+  value.textContent=data[key].toLocaleString('en');caption.textContent=label;card.append(value,caption);metrics.append(card);
+ }
+ if(metrics.children.length)document.querySelector('#real-proof').hidden=false;
+}).catch(()=>{});
