@@ -97,3 +97,16 @@ html body #cc-sheet-body .studio-real-wallet .swp-actions .swp-primary{
 html body #cc-sheet-body .studio-real-wallet .swp-receive{background:#0b291f;border:1px solid #c9a96a99;border-radius:13px;padding:12px}
 html body #cc-sheet-body .studio-real-wallet .swp-receive strong{display:block;margin-bottom:6px}
 html body #cc-sheet-body .studio-real-wallet .swp-receive button{width:100%!important;margin-top:8px!important}
+
+/* Wallet stays emerald in both UI themes: opt out of global light-mode ink. */
+@layer studio-contrast {
+ html body #nav.cc #cc-sheet-body .studio-real-wallet.swp-card,
+ html body #nav.cc #cc-sheet-body .studio-real-wallet.swp-card :is(p,small,strong,code,span,div,h3){
+  color:#fff7df!important;-webkit-text-fill-color:#fff7df!important;text-shadow:none!important;opacity:1!important;
+ }
+ html body #nav.cc #cc-sheet-body .studio-real-wallet.swp-card :is(.swp-muted,.swp-status,.swp-wallet-owner small,.swp-funds small){color:#d5e5d8!important;-webkit-text-fill-color:#d5e5d8!important}
+ html body #nav.cc #cc-sheet-body .studio-real-wallet.swp-card :is(.swp-wallet-kicker,.swp-address,.swp-funds strong){color:#efd49b!important;-webkit-text-fill-color:#efd49b!important}
+ html body #nav.cc #cc-sheet-body .studio-real-wallet.swp-card .swp-badge{color:#173e2b!important;-webkit-text-fill-color:#173e2b!important}
+ html body #nav.cc #cc-sheet-body .studio-real-wallet.swp-card button.swp-key{color:#153a2a!important;-webkit-text-fill-color:#153a2a!important;background:linear-gradient(#fffdf4,#dfdbc6)!important}
+ html body #nav.cc #cc-sheet-body .studio-real-wallet.swp-card .swp-actions .swp-primary{background:linear-gradient(#f6e4b7,#d5b574)!important}
+}

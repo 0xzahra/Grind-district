@@ -477,3 +477,12 @@ html body #sheet .sheet-card:has(.st-portrait-film) .gd-lesson-bubble:not(.gd-gu
 /* Zahra's existing transparent portrait against white, with the original frame. */
 html.studio-mentor-art body #sheet .gd-coach-photo{background:#fff!important}
 html.studio-mentor-art body #sheet .gd-coach-photo img{object-position:50% 0!important;object-fit:cover!important;transform:scale(1.8);transform-origin:50% 0}
+
+@layer studio-contrast {
+ @media(min-width:960px){
+  html body #sheet .studio-study-desk[data-study-tone=dark] .studio-study-head{background:#101f19!important;color:#f8f4e8!important}
+  html body #sheet .studio-study-desk[data-study-tone=dark] .studio-study-head :is(h2,button.ghost){color:#f8f4e8!important;-webkit-text-fill-color:#f8f4e8!important;text-shadow:none!important}
+  html body #sheet .studio-study-desk .lx .lx-feature.lx-feature-poster{background:linear-gradient(110deg,#11392f,#1a4333)!important}
+  html body #sheet .studio-study-desk .lx .lx-feature.lx-feature-poster .lx-feature-copy :is(b,small,span){color:#fff7df!important;-webkit-text-fill-color:#fff7df!important;opacity:1!important;text-shadow:none!important}
+ }
+}
