@@ -27,8 +27,10 @@ import { watchUpdates } from './update.ts'
 import { resumeMusicOnFirstTap } from './music.ts'
 import { languagePicker, startI18n } from './i18n.ts'
 import { startStudioSlideshow } from './studioSlideshow.ts'
+import { startPwa } from './pwa.ts'
 
 if (__STUDIO_TITLE__) document.documentElement.classList.add('studio-mentor-art')
+startPwa()
 watchUpdates()
 startI18n()
 // The theme starts with the first tap on the title screen and carries on into the city.

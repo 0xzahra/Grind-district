@@ -37,6 +37,7 @@ export function watchForUpdates(d: Deps): void {
 if (typeof window !== 'undefined') {
   const KEY = 'gd.reloadedForUpdate'
   const reloadNow = () => {
+    if (!navigator.onLine) return false
     let last = 0
     try { last = Number(sessionStorage.getItem(KEY) ?? 0) } catch { /* private mode */ }
     if (Date.now() - last < 60_000) return false
