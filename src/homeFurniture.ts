@@ -42,7 +42,7 @@ export type FurnitureTier = { rank: string; items: string[] }
  * Builds the furniture for rank index `tier` (0 = Shrimp). Coordinates are room-local.
  * `trace` (tests only) receives each piece's room-local bounds; it costs nothing when omitted.
  */
-export function buildHomeFurniture(tier: number, ox: number, oz: number, trace?: (bounds: THREE.Box3) => void) {
+export function buildHomeFurniture(tier: number, ox: number, oz: number, trace?: (bounds: THREE.Box3) => void, singleTv = false) {
   const parts = new Map<Mat, THREE.BufferGeometry[]>()
   const obstacles: Obstacle[] = []
   // Sittable spots (room-local, facing yaw, seat-top height) and wall-TV screens, wired up by interiors.ts.
@@ -162,6 +162,12 @@ export function buildHomeFurniture(tier: number, ox: number, oz: number, trace?:
   const tv = () => { // low media stand with doors, flat TV on a foot
     b('walnut', 1.5, 0.45, 0.42, 0, 0.06, 0); legs4('metal', 1.5, 0.42, 0.06, 0.03)
     for (const sx of [-0.37, 0.37]) b('oak', 0.7, 0.36, 0.01, sx, 0.1, 0.21)
+    if (singleTv) {
+      // Keep the earned media-console footprint, but only the wall plasma is a television.
+      b('book',.27,.045,.18,-.40,.51,.01);b('book',.24,.035,.17,-.40,.555,.012)
+      c('pot',.11,.08,.22,.43,.51,0)
+      return
+    }
     b('metal', 0.3, 0.02, 0.18, 0, 0.51, 0); b('metal', 0.05, 0.12, 0.03, 0, 0.53, 0)
     b('screen', 1.2, 0.7, 0.04, 0, 0.62, 0)
     screens.push({ x: px + Math.sin(pry) * 0.025, y: 0.97, z: pz + Math.cos(pry) * 0.025, ry: pry, width: 1.12 })

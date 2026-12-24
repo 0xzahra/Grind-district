@@ -20,3 +20,19 @@ html body #online-card .sc-hero .sc-tile {
 html body #online-card .sc-hero .sc-tile b {font-size:clamp(18px,6vw,25px)}
 html body #online-card .sc-hero .sc-tile span {text-wrap:balance;letter-spacing:.035em;overflow-wrap:anywhere;}
 html body #online-card .sc-hero .sc-tile small {text-wrap:balance;}
+
+
+/* Every number and its two-line label share the same centered column,
+   including one-line labels and longer translated captions. */
+html body #online-card .sc-hero .sc-tile {
+  grid-template-rows:auto auto;align-content:center;justify-items:stretch;text-align:center!important;
+  padding:8px 5px;gap:3px;min-width:0;
+}
+html body #online-card .sc-hero .sc-tile > :is(b,span,small) {
+  width:100%;min-width:0;max-width:100%;margin:0!important;
+  text-align:center!important;justify-self:center;overflow-wrap:anywhere;
+}
+html body #online-card .sc-hero .sc-tile > b {display:block}
+html body #online-card .sc-hero .sc-tile > span {
+  display:flex;align-items:center;justify-content:center;min-height:2.5em;line-height:1.25;
+}

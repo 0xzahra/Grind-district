@@ -4,7 +4,7 @@ import { cleanUsername } from './_username.js'
 import { attachUploaded, EDITED, markFor, ownsPath, plainText, previewBody, removeMedia, signLines, splitBody, storeMedia, uploadSlot } from './_dmMedia.js'
 import { verifyNearAuth, nearUserId, issueDmSession, readDmSession, nearAuthConfigured } from './_nearAuth.js'
 import { cronAuthorized } from './_cron.js'
-import { alertFrequency, alertPreferences, setAlertChoice, broadcastUpdate, cleanSub, emailOff, emailToken, notifyMessage, nudgeLapsed, savePushSub, setEmailOff, vapidKeys } from './_notify.js'
+import { alertFrequency, alertPreferences, setAlertChoice, broadcastUpdate, cleanSub, emailOff, emailToken, notifyMessage, notifyGameActivity, nudgeLapsed, savePushSub, setEmailOff, vapidKeys } from './_notify.js'
 
 // Direct messages. Identity = Privy token -> players.username, or for NEAR sign-ins a Messages session token
 // (op=near-session swaps the NEAR game session, or a fresh signed login, for a 30-day token bound to near:<account>).
@@ -320,8 +320,12 @@ export default async function handler(req: Req, res: Res) {
     if (!p.data) p = await db.from('parties').insert({ leader: user, members: [user] }).select('id,members,invites').single()
     if (!p.data) return res.status(500).json({ error: 'Could not create party' })
     if ((p.data.members as string[]).length >= 4) return res.status(409).json({ error: 'Party is full (4)' })
-    const invites = [...new Set([...(p.data.invites as string[]), other])].slice(-8)
-    await db.from('parties').update({ invites, updated_at: new Date().toISOString() }).eq('id', p.data.id)
+    const prior = p.data.invites as string[]
+    if(prior.includes(other)||(p.data.members as string[]).includes(other))return res.status(200).json({ok:true})
+    const invites = [...new Set([...prior, other])].slice(-8)
+    const written=await db.from('parties').update({ invites, updated_at: new Date().toISOString() }).eq('id', p.data.id)
+    if(written.error)return res.status(500).json({error:'Could not save invitation'})
+    await notifyGameActivity(db,other,'party-invite').catch(()=>undefined)
     return res.status(200).json({ ok: true })
   }
   if (op === 'block') {

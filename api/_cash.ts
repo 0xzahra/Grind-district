@@ -2,6 +2,7 @@ import { PrivyClient } from '@privy-io/server-auth'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { cleanUsername } from './_username.js'
 import { isPrivyUser } from './_human.js'
+import { notifyGameActivity } from './_notify.js'
 
 // Player-to-player IN-GAME cash (supabase/migrations/20261212110000_cash_transfers.sql). Never on-chain; never
 // touches wallets / wallet_ledger (USDC top-ups), GrindTreasury or GrindLedger. Routed from /api/wallet?op=cash-*.
@@ -74,11 +75,13 @@ export default async function cash(req: Req, res: Res) {
       if (op === 'cash-request') {
         const r = await db.rpc('cash_request', { p_from: userId, p_to: to.id, p_amount: amount, p_note: note(b.note) })
         if (r.error) throw new Error(r.error.message)
+        await notifyGameActivity(db,to.username,'cash-request').catch(()=>undefined)
         return res.status(200).json({ me, request: r.data, to: to.username })
       }
       await state(db, userId, b.cash, b.applied) // the save's latest cash first
       const r = await db.rpc('cash_send', { p_from: userId, p_to: to.id, p_amount: amount, p_note: note(b.note) })
       if (r.error) throw new Error(r.error.message)
+      await notifyGameActivity(db,to.username,'cash-received').catch(()=>undefined)
       return res.status(200).json({ me, transfer: r.data, to: to.username, ...(await state(db, userId, null, [])) })
     }
     if (op === 'cash-answer') {
@@ -87,6 +90,16 @@ export default async function cash(req: Req, res: Res) {
       if (b.accept === true) await state(db, userId, b.cash, b.applied)
       const r = await db.rpc('cash_answer', { p_payer: userId, p_id: id, p_accept: b.accept === true })
       if (r.error) throw new Error(r.error.message)
+      // An accepted payment request has a committed transfer. Read its recipient from
+      // the server record, never an untrusted username supplied by a client.
+      if(r.data?.status==='accepted'&&Number.isSafeInteger(Number(r.data.transfer?.id))){
+        await (async()=>{
+          const tr=await db.from('cash_transfers').select('to_user').eq('id',Number(r.data.transfer.id)).maybeSingle()
+          if(!tr.data?.to_user)return
+          const person=await db.from('players').select('username').eq('privy_user_id',tr.data.to_user).maybeSingle()
+          if(person.data?.username)await notifyGameActivity(db,person.data.username,'cash-received')
+        })().catch(()=>undefined)
+      }
       return res.status(200).json({ me, answer: r.data, ...(await state(db, userId, null, [])) })
     }
     return res.status(400).json({ error: 'unknown op' })

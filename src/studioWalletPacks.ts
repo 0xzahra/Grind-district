@@ -23,6 +23,8 @@ const validAddress = (a: string) => /^0x[0-9a-fA-F]{40}$/.test(a)
 /** Explicitly requested public-balance read only; no approval/signature, private key or transaction. */
 export function studioRealWalletCard(options: {
   signedIn: boolean
+  ownerName?: string
+  ownerHandle?: string
   onBuy: () => void
   address?: () => Promise<string>
   funds?: (address: string) => Promise<{ usdc: string; eth: string }>
@@ -35,7 +37,14 @@ export function studioRealWalletCard(options: {
   const receipt = el('div', '', 'swp-receive'); receipt.hidden = true
   const values = el('div', '', 'swp-funds')
   const title = el('div', '', 'swp-card-head')
-  title.append(el('div', 'Real wallet', 'swp-title'), el('span', 'Base · Privy', 'swp-badge'))
+  const label = el('div','','swp-wallet-title')
+  label.append(el('small','YOUR PRIVATE WALLET','swp-wallet-kicker'),el('div','Real wallet','swp-title'))
+  title.append(label, el('span', 'Base · Privy', 'swp-badge'))
+  const owner = el('div','','swp-wallet-owner')
+  if(options.signedIn && options.ownerName?.trim()) {
+    owner.append(el('strong',options.ownerName.trim()))
+    if(options.ownerHandle && options.ownerHandle!=='guest')owner.append(el('small','@'+options.ownerHandle))
+  }else owner.hidden=true
   let request = 0
   let verified = ''
   const verify = async () => {
@@ -109,7 +118,7 @@ export function studioRealWalletCard(options: {
   const buy = button('Buy game balance', options.onBuy, 'swp-key swp-primary')
   const actions = el('div', '', 'swp-actions'); actions.append(receive, refresh, buy)
   paint(); showFunds()
-  root.append(title, el('p', 'Real crypto belongs to you. It is separate from play money. This address is Base only; Solana wallet sign-in is a separate route.', 'swp-muted'), identity, values, actions, receipt, status)
+  root.append(title, owner, el('p', 'Real crypto belongs to you. It is separate from play money. This address is Base only; Solana wallet sign-in is a separate route.', 'swp-muted'), identity, values, actions, receipt, status)
   return root
 }
 

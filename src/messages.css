@@ -134,3 +134,14 @@
     outline-color: #0a6b43;
   }
 }
+
+
+/* Do not show a fake body or floating presence dot on an offline player card. */
+html body #cc-sheet-body .pf2-pic.pf2-full:not(.shot) {
+  display:grid;place-items:center;background:radial-gradient(ellipse at 50% 25%,#3d6855,#18382b 72%,#10271e)!important;
+}
+html body #cc-sheet-body .pf2-portrait-fallback {
+  display:grid;place-items:center;gap:7px;text-align:center;padding:8px;
+}
+html body #cc-sheet-body .pf2-portrait-fallback b {font:650 34px/1 Georgia,serif;color:#f4e3b6!important}
+html body #cc-sheet-body .pf2-portrait-fallback small {font:600 11px/1.3 system-ui;color:#eef3e8!important;overflow-wrap:anywhere}

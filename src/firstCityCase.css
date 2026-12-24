@@ -51,8 +51,8 @@ html[data-ui='light'] body #sheet .sheet-card .first-city-case .fcc-stages li[ar
   background:#f0dfb0;color:#173529!important;border-color:#b99856;
 }
 html[data-ui='light'] body #sheet .sheet-card .first-city-case .fcc-primary {
-  background:linear-gradient(180deg,#265f48,#16432f)!important;color:#fffaf0!important;
-  border-color:#b69b60!important;box-shadow:0 2px #153b2b!important;text-shadow:none!important;
+  background:linear-gradient(180deg,#fff1cf,#e6d2a0)!important;color:#173529!important;
+  border-color:#b69b60!important;box-shadow:0 2px #ad965b!important;text-shadow:none!important;-webkit-text-fill-color:currentColor!important;
 }
 html[data-ui='light'] body #sheet .sheet-card .first-city-case .fcc-secondary {
   background:transparent!important;color:#214b37!important;border-color:#b7b6a4!important;

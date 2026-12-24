@@ -53,3 +53,47 @@ html body .swp-card button.swp-pack small{font:650 11px/1.2 system-ui,sans-serif
 html body .swp-card .swp-field{width:100%;min-width:0;min-height:42px;box-sizing:border-box;border:1px solid #c9a96a;padding:8px 10px;border-radius:10px;background:#fffdf6;color:#123b2f!important;font:600 13px/1.4 system-ui,sans-serif;text-align:start}
 
 .swp-test-shop{display:grid;gap:8px;padding:10px;border:1px solid #c9a96a;border-radius:12px;min-width:0}
+
+
+/* The real-wallet card has its own premium private-wallet identity. Only presentation;
+   no network, address verification, payment or checkout action is changed. */
+html body #cc-sheet-body .studio-real-wallet.swp-card {
+  --rw-ink:#fff7df;--rw-muted:#d5e5d8;--rw-gold:#efd49b;
+  background:radial-gradient(ellipse at 8% -12%,#4e8771,transparent 60%),linear-gradient(150deg,#1c4d3c,#0b2c22 70%,#071d17)!important;
+  color:var(--rw-ink)!important;border:1px solid #d4b475!important;
+  border-radius:20px!important;padding:16px!important;box-shadow:inset 0 1px #f9e8b74f,0 4px #ab905752,0 9px 18px #0b211d25!important;
+}
+html body #cc-sheet-body .studio-real-wallet :is(p,small,strong,code,span,div) {
+  color:var(--rw-ink)!important;-webkit-text-fill-color:currentColor!important;
+}
+html body #cc-sheet-body .studio-real-wallet .swp-card-head{align-items:flex-start;margin-bottom:10px}
+html body #cc-sheet-body .studio-real-wallet .swp-wallet-kicker{
+  display:block;color:var(--rw-gold)!important;letter-spacing:.13em;font:700 9px/1.2 system-ui;margin-bottom:3px
+}
+html body #cc-sheet-body .studio-real-wallet .swp-title{font:500 25px/1.05 Georgia,serif!important;color:#fff5dc!important;letter-spacing:-.015em}
+html body #cc-sheet-body .studio-real-wallet .swp-badge{background:#f1e2bd;color:#173e2b!important;border:1px solid #d4b475}
+html body #cc-sheet-body .studio-real-wallet .swp-wallet-owner{display:grid;gap:2px;padding:9px 0 12px;border-bottom:1px solid #d4b47559}
+html body #cc-sheet-body .studio-real-wallet .swp-wallet-owner[hidden]{display:none!important}
+html body #cc-sheet-body .studio-real-wallet .swp-wallet-owner strong{font:700 17px/1.2 system-ui;overflow-wrap:anywhere}
+html body #cc-sheet-body .studio-real-wallet .swp-wallet-owner small{color:var(--rw-muted)!important;font-size:11px}
+html body #cc-sheet-body .studio-real-wallet :is(.swp-muted,.swp-status){color:var(--rw-muted)!important}
+html body #cc-sheet-body .studio-real-wallet .swp-address{color:var(--rw-gold)!important}
+html body #cc-sheet-body .studio-real-wallet .swp-funds{gap:7px;margin:12px 0}
+html body #cc-sheet-body .studio-real-wallet .swp-funds>div{
+  background:linear-gradient(145deg,#ffffff18,#ffffff08);border:1px solid #d4b47570;border-radius:13px;padding:11px 9px;
+}
+html body #cc-sheet-body .studio-real-wallet .swp-funds small{color:var(--rw-muted)!important;font-size:11px}
+html body #cc-sheet-body .studio-real-wallet .swp-funds strong{color:var(--rw-gold)!important;font:700 clamp(17px,5vw,23px)/1.15 system-ui;overflow-wrap:anywhere}
+html body #cc-sheet-body .studio-real-wallet .swp-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+html body #cc-sheet-body .studio-real-wallet button.swp-key{
+  min-height:44px!important;border-radius:11px!important;background:linear-gradient(#fffdf4,#dfdbc6)!important;
+  color:#153a2a!important;-webkit-text-fill-color:#153a2a!important;border:1px solid #c4a46a!important;
+  box-shadow:0 2px #a18c60!important;white-space:normal!important;
+}
+html body #cc-sheet-body .studio-real-wallet .swp-actions .swp-primary{
+  grid-column:1/-1;background:linear-gradient(#f6e4b7,#d5b574)!important;color:#17392a!important;
+  -webkit-text-fill-color:#17392a!important;border-color:#eed49b!important;
+}
+html body #cc-sheet-body .studio-real-wallet .swp-receive{background:#0b291f;border:1px solid #c9a96a99;border-radius:13px;padding:12px}
+html body #cc-sheet-body .studio-real-wallet .swp-receive strong{display:block;margin-bottom:6px}
+html body #cc-sheet-body .studio-real-wallet .swp-receive button{width:100%!important;margin-top:8px!important}

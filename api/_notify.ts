@@ -146,6 +146,41 @@ export async function notifyMessage(db: SupabaseClient, from: string, to: string
   await Promise.race([Promise.allSettled(jobs), new Promise((r) => setTimeout(r, 4000))])
 }
 
+// Only committed, server-owned in-game events call this helper. No transaction details,
+ // message text, wallet address or money amount appear on a phone lock screen.
+export type GameActivityAlert = 'cash-received' | 'cash-request' | 'party-invite'
+export const gameActivityPayload = (kind:GameActivityAlert) => {
+  const party=kind==='party-invite'
+  return {
+    title:party?'Grind District · Party invitation':'Grind District · Game balance',
+    body:party?'Open Friends & party to view your invitation.':kind==='cash-request'?'You have a new in-game balance request.':'You have new in-game balance activity.',
+    url:ORIGIN+'/?alert='+(party?'party':'balance'),tag:'game:'+kind,
+    icon:ORIGIN+'/icons/icon-192.png',cta:party?'View invitation':'Open balance',
+  }
+}
+export async function notifyGameActivity(db:SupabaseClient,to:string,kind:GameActivityAlert):Promise<void>{
+  // Preview/local testing cannot send alerts to real players, even if their device is enrolled.
+  if(process.env.VERCEL_ENV!=='production'||!/^[a-z0-9_]{3,20}$/.test(to))return
+  const path=`push/${to}.json`
+  const subs=(await readJson<Sub[]>(db,path))??[]
+  if(!subs.length)return // only previously opted-in phone/browser devices
+  // One notification per recipient/type per two minutes. Repeated invitations and rapid cash events
+  // cannot flood a player's lock screen; the full activity remains in the game.
+  const bucket=Math.floor(Date.now()/120_000)
+  const lock=await db.storage.from(BUCKET).upload(`game-alert/${to}/${kind}/${bucket}.json`,new Blob(['{}'],{type:'application/json'}),{upsert:false,contentType:'application/json'})
+  if(lock.error)return
+  const webpush=(await import('web-push')).default,k=vapidKeys()
+  webpush.setVapidDetails('mailto:noreply@grinddistrict.app',k.pub,k.priv)
+  const payload=JSON.stringify(gameActivityPayload(kind)),dead:string[]=[]
+  const send=Promise.allSettled(subs.slice(0,5).map(s=>webpush.sendNotification(s,payload,{TTL:3600}).catch((e:{statusCode?:number})=>{if(e?.statusCode===404||e?.statusCode===410)dead.push(s.endpoint)})))
+  await Promise.race([send,new Promise(r=>setTimeout(r,3000))])
+  // Do not overwrite a newer subscription list while pruning stale endpoints.
+  if(dead.length){
+    const latest=(await readJson<Sub[]>(db,path))??[]
+    await writeJson(db,path,latest.filter(s=>!dead.includes(s.endpoint)))
+  }
+}
+
 // ---- Game updates: one phone alert per release to every player who turned phone alerts on ----
 // The release notes live in public/updates.json (served at /updates.json). Each game session pings
 // ?op=news-ping&id=<newest id>; the server reads the live list, and if that id is the newest entry (and it does not

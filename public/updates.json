@@ -1714,6 +1714,14 @@
       "go": "panel:profile",
       "push": false,
       "email": false
+    },
+    {
+      "id": "u1224-starter-home-player-cards-wallet",
+      "title": "A more welcoming home and clearer player cards",
+      "body": "Explore the renovated starter home, centered city stats, refreshed player avatar cards and a premium real-wallet layout. The existing in-game balances stay separate from real crypto.",
+      "go": "panel:profile",
+      "push": false,
+      "email": false
     }
   ]
 }

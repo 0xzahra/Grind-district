@@ -63,6 +63,11 @@ for (const base of FURNITURE_BASELINE) {
   f.group.traverse((o) => { if (o instanceof THREE.Mesh && o.material instanceof THREE.MeshStandardMaterial && o.material.metalness === 0.6) metal = o.material })
   if (metal) check(metal.color.getHex() === WARM_LOOK.furnitureMetal, `${t}: furniture metal uses the palette`)
   f.dispose()
+  const renovated = buildHomeFurniture(base.tier,400,0,undefined,true)
+  check(renovated.screens.length===0, `${t}: no duplicated TV screen; wall plasma remains the single set`)
+  check(JSON.stringify(renovated.obstacles)===JSON.stringify(base.obstacles), `${t}: renovated console retains collision footprint`)
+  check(JSON.stringify(renovated.seats)===JSON.stringify(base.seats), `${t}: seating actions retained`)
+  renovated.dispose()
 }
 console.log('ok - furniture detail keeps colliders, seats, screens, per-piece bounds, draw calls; triangles in budget')
 console.log('look checks passed')
