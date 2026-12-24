@@ -51,9 +51,19 @@ export function mountStudioPhoneMenu(nav: HTMLElement, routes: Routes): (open: b
   const desktopSlot = document.createComment('Desktop city tools')
   grid.before(card, desktopSlot)
   const mobile = window.matchMedia('(max-width: 799px)')
+  // The next-day case is a specific return activity, not a generic city tool.
+  // Move its existing button (and click handler) into the primary phone menu.
+  const scamKey = grid.querySelector<HTMLButtonElement>('#cc-scam-resume')
+  const scamSlot = document.createComment('Desktop Scam Inbox')
+  scamKey?.before(scamSlot)
   const syncLayout = () => {
-    if (mobile.matches) card.append(grid)
-    else desktopSlot.after(grid)
+    if (mobile.matches) {
+      if (scamKey) card.querySelector('.spm-strip')?.before(scamKey)
+      card.append(grid)
+    } else {
+      if (scamKey) scamSlot.after(scamKey)
+      desktopSlot.after(grid)
+    }
   }
   mobile.addEventListener('change', syncLayout)
   syncLayout()

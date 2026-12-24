@@ -26,7 +26,7 @@ dialog.gd-pg{width:min(560px,96vw)}
 .gd-pg .gd-pg-topbar{display:flex;align-items:center;gap:10px}
 .gd-pg button.gd-pg-back{width:auto;flex:none;min-height:38px;padding:6px 12px;border-radius:999px;font-size:13px}
 .gd-pg .gd-pg-topbar h2{flex:1;min-width:0}
-.gd-pg .gd-pg-strip{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.gd-pg .gd-pg-strip{display:flex;flex:none;gap:6px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
 .gd-pg button.gd-pg-pill{width:auto;flex:none;min-height:34px;padding:5px 11px;border-radius:999px;font-size:12.5px;white-space:nowrap}
 .gd-pg button.gd-pg-pill[aria-current=true]{background:var(--cta);color:var(--cta-ink);border-color:var(--cta)}
 
@@ -222,4 +222,23 @@ html[data-ui=light] .gd-pg {
   .gd-pg :is(button.gd-pg-feature, button.gd-pg-tile, button.gd-pg-lesson, button.gd-pg-explain, button.gd-pg-action, button.gd-pg-tab, button.gd-pg-back):active {
     transform: none;
   }
+}
+
+/* On small phones, the default draggable mentor occupies its own header slot.
+   The shorter landscape and portrait heights must never collapse the space strip. */
+.gd-pg-mentor-dock{display:none}
+@media(max-width:480px){
+  .gd-pg .gd-pg-head{display:grid;grid-template-columns:minmax(0,1fr) 56px 44px;gap:8px;align-items:center}
+  .gd-pg .gd-pg-title{grid-area:1/1;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+  .gd-pg .gd-pg-mentor-dock{grid-area:1/2;display:block;width:56px;height:56px;padding:0;border:0}
+  .gd-pg .gd-pg-head .gd-lab-close{grid-area:1/3;margin:0}
+  .gd-pg .gd-pg-head .gd-market-picker-button{grid-area:2/1/3/4;min-height:44px;width:100%}
+  .gd-pg button.gd-pg-pill{min-height:44px}
+  .gd-pg button.gd-pg-back,.gd-pg button.gd-pg-tab,.gd-pg button.gd-pg-action{min-height:44px}
+}
+
+@media(max-width:480px){
+  dialog.gd-chart-lab > .gd-pg-inline{justify-content:space-between;gap:8px;min-height:64px}
+  dialog.gd-chart-lab > .gd-pg-inline .gd-pg-mentor-dock{display:block;width:56px;height:56px;flex:none}
+  dialog.gd-chart-lab > .gd-pg-inline button{flex:1;min-width:0;max-width:none;white-space:normal;min-height:44px}
 }

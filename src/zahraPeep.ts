@@ -121,7 +121,14 @@ function positionBubble() {
   const root = peep.root
   const size = root.offsetWidth || (innerWidth <= 480 ? 56 : 64)
   const saved = readPos()
-  const want = saved ?? { x: innerWidth - size - 12, y: (innerHeight - size) / 2 }
+  // The free-position default should not cover a practice button. Use a reserved
+  // header slot on phones; an explicitly dragged position remains the user's choice.
+  const dock = root.parentElement?.matches('dialog.gd-pg, dialog.gd-chart-lab')
+    ? root.parentElement.querySelector<HTMLElement>('.gd-pg-mentor-dock') : null
+  const box = dock?.getBoundingClientRect()
+  const docked = box && box.width >= size && box.height >= size
+    ? { x: box.left + (box.width-size)/2, y: box.top + (box.height-size)/2 } : null
+  const want = saved ?? docked ?? { x: innerWidth - size - 12, y: (innerHeight - size) / 2 }
   putPos(root, clampPos(want.x, want.y, size))
 }
 function enableDrag(root: HTMLElement, wasDrag: () => void) {
