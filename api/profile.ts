@@ -163,7 +163,9 @@ export default async function handler(req: Req, res: Res) {
   if (req.query?.op === 'cert-exam') {
     // A fresh certificate exam paper: the course's checks, shuffled, no answers, with a time limit.
     const course = String(req.body?.course ?? '')
-    if (await tooManyFailedPapers(db, p.data.username, course).catch(() => false)) return res.status(429).json({ error: 'Take a break and read the lesson again: new papers for this course open again within the hour.' })
+    const limited = await tooManyFailedPapers(db, p.data.username, course).catch(() => null)
+    if (limited === null) return res.status(503).json({ error: 'Certificate exam temporarily unavailable. Try again later.' })
+    if (limited) return res.status(429).json({ error: 'Take a break and read the lesson again: new papers for this course open again within the hour.' })
     const r = startExam(p.data.username, course)
     if (!r.ok) return res.status(r.status).json({ error: r.error })
     return res.status(200).json(r.paper)

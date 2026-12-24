@@ -1,3 +1,4 @@
+import { notificationTarget } from './notificationTarget.ts'
 import { chatWarnings } from './chatSafety.ts'
 import { noteRecap, recapScope, recapStamp } from './dayRecap.ts'
 import { getSave } from './state.ts'
@@ -667,7 +668,7 @@ export async function gameAlerts(choice?: { key: 'updates' | 'twice'; on: boolea
 
 export function mountMessages(c: Ctx): void {
   ctx = c
-  // A tapped alert opens that conversation (fresh tab: ?dm=<user>; open tab: a message from the service worker).
+  // A tapped alert opens the conversation, balance or Friends & party sheet (fresh tab: ?dm=<user>; open tab: a message from the service worker).
   // Through the game's own deep link (main.ts follow), which opens the menu panel the conversation lives in: opened
   // straight here it was drawn inside the closed menu, so a tapped alert showed nothing.
   // A fresh tab opened from an alert is still on the title screen for a while: wait until the city is open (the
@@ -676,7 +677,7 @@ export function mountMessages(c: Ctx): void {
     if (performance.getEntriesByName('gd:revealed').length) { window.setTimeout(f, 400); return }
     window.addEventListener('gd:revealed', () => window.setTimeout(f, 900), { once: true })
   }
-  const openFrom = (url: string) => { try { const u = new URL(url, location.href).searchParams.get('dm'); if (u) whenInCity(() => window.dispatchEvent(new CustomEvent('gd:follow', { detail: `dm:${u}` }))) } catch { /* */ } }
+  const openFrom = (url: string) => { const target=notificationTarget(url,location.href); if(target) whenInCity(() => window.dispatchEvent(new CustomEvent('gd:follow', {detail:target}))) }
   openFrom(location.href)
   navigator.serviceWorker?.addEventListener?.('message', (e: MessageEvent) => { if (e.data?.type === 'gd-open') openFrom(String(e.data.url ?? '')) })
   // Keep this device's subscription fresh once alerts are on.

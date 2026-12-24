@@ -1,3 +1,4 @@
+import { beginStandalonePractice, finishStandalonePractice } from './track.ts'
 import { mountNftMarketplacePractice } from './nftMarketplacePractice.ts'
 import { makePracticeWallet } from './practiceWallet.ts'
 import { practiceBadge } from './practiceBadge.ts'
@@ -18,7 +19,7 @@ export function openNftMarketplacePractice(back:()=>void=()=>{}, start: 'market'
   dlg.append(header,content,status);document.body.append(dlg)
   dlg.onclose=()=>{dlg.remove();back()}
   mountNftMarketplacePractice(content,makePracticeWallet(20),(result)=>{status.textContent='Zahra: '+result},()=>{
-    window.dispatchEvent(new CustomEvent('gd:recap-practice',{detail:'nfts'}))
+    finishStandalonePractice('nft'); window.dispatchEvent(new CustomEvent('gd:recap-practice',{detail:'nfts'}))
   }, { start, openWorkshop: async (button) => {
     if (button.disabled) return
     button.disabled = true
@@ -35,5 +36,5 @@ export function openNftMarketplacePractice(back:()=>void=()=>{}, start: 'market'
       button.disabled = false
     }
   } })
-  dlg.showModal();close.focus({preventScroll:true})
+  dlg.showModal();beginStandalonePractice('nft');close.focus({preventScroll:true})
 }

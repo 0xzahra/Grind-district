@@ -1,3 +1,4 @@
+import { beginStandalonePractice, finishStandalonePractice } from './track.ts'
 import { currentRecapPlayer } from './state.ts'
 
 type Choice = [label: string, feedback: string, safe: boolean]
@@ -54,6 +55,7 @@ export function mountScamInbox(root: HTMLElement) {
     return n
   }
   const store = scamInboxState()
+  beginStandalonePractice('scamInbox')
   let progress = store.read(), saved = true
   const badge = el('small', 'FICTIONAL CASE FILES', 'gd-pg-lead')
   const view = el('section', '', 'gd-pg-scam')
@@ -97,7 +99,7 @@ export function mountScamInbox(root: HTMLElement) {
       if (!review) {
         progress = { next: i+1, started: i === 0 ? dayKey() : progress.started }
         saved = store.write(progress)
-        if (progress.next === cases.length) window.dispatchEvent(new CustomEvent('gd:recap-practice',{detail:'scams'}))
+        if (progress.next === cases.length) { finishStandalonePractice('scamInbox'); window.dispatchEvent(new CustomEvent('gd:recap-practice',{detail:'scams'})) }
       }
       draw()
       view.querySelector('h3')?.focus({preventScroll:true})

@@ -1,3 +1,4 @@
+import { beginStandalonePractice, finishStandalonePractice } from './track.ts'
 import {
   CHEAT_CATEGORIES,
   CHEAT_SHEET_ITEMS,
@@ -243,6 +244,7 @@ export function mountTradingStudyLab(host: HTMLElement, initialTab: StudyTab = '
   host.append(root)
 
   let activeTab: StudyTab = initialTab
+  if (activeTab === 'drills') beginStandalonePractice('chartDrills')
   let pillarFilter: DrillPillar = initialPillar
   let drillIdx = 0
   let pickedPattern = -1
@@ -435,6 +437,7 @@ export function mountTradingStudyLab(host: HTMLElement, initialTab: StudyTab = '
         const s2 = pickedAction === drill.correctAction ? 35 : 0
         const s3 = pickedRisk === drill.correctRisk ? 30 : 0
         scores.set(drill.id, s1 + s2 + s3)
+        finishStandalonePractice('chartDrills')
         render()
       }, 'tsl-btn primary')
       sub.disabled = pickedPattern < 0 || !pickedAction || pickedRisk < 0
@@ -545,6 +548,7 @@ export function mountTradingStudyLab(host: HTMLElement, initialTab: StudyTab = '
   return {
     setTab(t: StudyTab) {
       activeTab = t
+      if (t === 'drills') beginStandalonePractice('chartDrills')
       render()
     },
   }

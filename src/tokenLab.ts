@@ -1,3 +1,4 @@
+import { beginStandalonePractice, finishStandalonePractice } from './track.ts'
 import { marketCatalogButton } from './marketCatalog.ts'
 // Grind District Token Studio: Token Creation and Tokenomics practice lab.
 // Guided Tokenomics Builder, Short Coding Path, and Practice Launchpad.
@@ -660,6 +661,7 @@ export function openTokenLab(initialTab: TokenTab = 'builder', onClose?: () => v
     const whale = btn('Simulate 10% Whale Buy', 'tk-secondary')
     whale.disabled = rugged
     whale.onclick = () => {
+      finishStandalonePractice('launchpad')
       const before = poolPrice(pool!)
       const spend = pool!.usd * 0.1
       const r = buyTokens(pool!, spend)
@@ -672,6 +674,7 @@ export function openTokenLab(initialTab: TokenTab = 'builder', onClose?: () => v
     const team = btn('Simulate Team Unlock Dump', 'tk-secondary')
     team.disabled = rugged
     team.onclick = () => {
+      finishStandalonePractice('launchpad')
       const before = poolPrice(pool!)
       const teamTokens = state.supply * state.alloc.team / 100
       const locked = state.vesting >= 12 && state.cliff >= 1
@@ -689,6 +692,7 @@ export function openTokenLab(initialTab: TokenTab = 'builder', onClose?: () => v
     const rug = btn('Simulate Rug Pull', 'tk-secondary tk-danger')
     rug.disabled = rugged
     rug.onclick = () => {
+      finishStandalonePractice('launchpad')
       if (state.lockLp) {
         log.unshift({ title: 'Rug pull blocked', tone: 'good', text: 'The liquidity pool is locked, so the creator cannot withdraw it. Holders can still sell. Locked liquidity is one of the first things to check before buying.' })
       } else {
@@ -742,5 +746,5 @@ export function openTokenLab(initialTab: TokenTab = 'builder', onClose?: () => v
   resetPool()
   render()
   document.body.append(dlg)
-  dlg.showModal()
+  dlg.showModal(); beginStandalonePractice('launchpad')
 }

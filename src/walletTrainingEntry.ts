@@ -1,3 +1,4 @@
+import { beginStandalonePractice, finishStandalonePractice } from './track.ts'
 import { mountWalletPractice, type TrainingSide } from './walletPracticeUi.ts'
 import { practiceBadge } from './practiceBadge.ts'
 import './walletTrainingEntry.css'
@@ -17,7 +18,8 @@ export function openWalletTraining(side:TrainingSide,back:()=>void=()=>{}) {
   dlg.append(header,content,status);document.body.append(dlg)
   dlg.onclose=()=>{dlg.remove();back()}
   mountWalletPractice(content,side,(result)=>{status.textContent='Zahra: '+result},()=>{
+    finishStandalonePractice('wallets')
     if(side==='hot')window.dispatchEvent(new CustomEvent('gd:recap-practice',{detail:'wallet'}))
   })
-  dlg.showModal();close.focus({preventScroll:true})
+  dlg.showModal();beginStandalonePractice('wallets');close.focus({preventScroll:true})
 }

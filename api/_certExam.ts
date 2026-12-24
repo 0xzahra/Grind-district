@@ -113,13 +113,11 @@ export function gradeExam(username: string, course: string, token: unknown, answ
 /** Failed papers allowed per player and course in an hour (each paper is a fresh shuffle). */
 export const FAILED_PAPERS_PER_HOUR = 6
 
-/** Record a paper as handed in. 'used' = it was handed in before. A missing table (migration not run yet) lets the
- *  paper through rather than blocking every exam; any other storage problem is an error. */
+/** Record a paper as handed in. Replay protection must fail closed when storage is missing or unavailable. */
 export async function consumePaper(db: SupabaseClient, id: string, username: string, course: string, passed: boolean): Promise<'ok' | 'used' | 'error'> {
   const { error } = await db.from('cert_exam_papers').insert({ paper_hash: id, username: username.toLowerCase(), course_id: course, passed })
   if (!error) return 'ok'
   if (error.code === '23505') return 'used'
-  if (/42P01|PGRST205|does not exist|schema cache/i.test(`${error.code ?? ''} ${error.message ?? ''}`)) { console.warn('cert_exam_papers missing: run the migration'); return 'ok' }
   return 'error'
 }
 
@@ -127,7 +125,8 @@ export async function consumePaper(db: SupabaseClient, id: string, username: str
 export async function tooManyFailedPapers(db: SupabaseClient, username: string, course: string, now = Date.now()): Promise<boolean> {
   const { count, error } = await db.from('cert_exam_papers').select('paper_hash', { count: 'exact', head: true })
     .eq('username', username.toLowerCase()).eq('course_id', course).eq('passed', false).gte('at', new Date(now - 3_600_000).toISOString())
-  return !error && (count ?? 0) >= FAILED_PAPERS_PER_HOUR
+  if (error || count == null) throw new Error('certificate exam rate-limit storage unavailable')
+  return count >= FAILED_PAPERS_PER_HOUR
 }
 
 /** Only the authenticated owner's stored, graded result can renew an expired ticket. */

@@ -7,6 +7,7 @@
 //  - top-ups: credited payments (counts and totals) and whether those players came back on a later day.
 // If STATS_KEY is set on the server, the page must pass ?key=<STATS_KEY>; otherwise it is open like the city stats.
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { summarizeStandalonePractice } from '../src/standalonePracticeModel.js'
 
 const DAY = 86_400_000
 const dayOf = (ms: number) => Math.floor((ms + 3_600_000) / DAY) // Lagos (WAT) days, like the city stats
@@ -41,6 +42,7 @@ export type FunnelOut = {
   medianFirstSessionSecs: number | null
   retention: { visitors: number; d1: number | null; d7: number | null; d30: number | null; signedUp: { players: number; d1: number | null; d7: number | null; d30: number | null } }
   cohorts: Cohort[]
+  standalonePractice: ReturnType<typeof summarizeStandalonePractice>
   proof: { certShares: number; cvShares: number; pageViews: number; certViews: number; cvViews: number; mints: number }
   topups: { payments: number; payers: number; usd: number; payersBack: number | null; attempts: number }
   /** New players in the window: per day (newest first) and per source (tagged link, invite, referring site). */
@@ -248,6 +250,8 @@ export async function buildFunnel(db: SupabaseClient, days: number, now: number)
   const bySource = [...tally((a) => srcOf.get(a) ?? 'direct').values()].sort((x, y) => y.visitors - x.visitors).slice(0, 20)
 
   // --- Proof: shares, public page views, mints (window) ---
+  const practiceRows = await pageAll(db, ['practice_start','practice_complete'], windowStart)
+  const standalonePractice = summarizeStandalonePractice(practiceRows, journey)
   const proofRows = await pageAll(db, ['cert_shared', 'cv_shared', 'cert_viewed', 'cert_minted', 'topup_attempt'], windowStart, 'name, anon_id, session_id, props, created_at', 20)
   const nOf = (n: string) => proofRows.filter((r) => r.name === n).length
   const views = proofRows.filter((r) => r.name === 'cert_viewed')
@@ -298,6 +302,7 @@ export async function buildFunnel(db: SupabaseClient, days: number, now: number)
       signedUp: { players: [...daysBy.keys()].filter((a) => signed.has(a)).length, d1: rate(signedAcc.d1, signedAcc.n1), d7: rate(signedAcc.d7, signedAcc.n7), d30: rate(signedAcc.d30, signedAcc.n30) },
     },
     cohorts,
+    standalonePractice,
     proof,
     newPlayers: { byDay, bySource },
     topups,

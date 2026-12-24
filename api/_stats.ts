@@ -1,5 +1,6 @@
 // Public aggregate stats for the Online pill. Counts only: no names, emails, or wallet addresses leave this file.
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { standalonePracticeProps } from '../src/standalonePracticeModel.js'
 
 export const STATS_EVENT_NAMES = [
   'first_visit', 'session_start', 'signup', 'course_start', 'course_complete', 'cert_shared', 'cert_minted',
@@ -93,6 +94,7 @@ const TIGHT_EVENTS = new Set(['sign_in', 'logout', 'account_deleted', 'wallet_co
 const TIGHT_KEYS = new Set(['via', 'source'])
 
 export function publicEventProps(name: string, props: Record<string, unknown>): Record<string, unknown> {
+  if ((name === 'practice_start' || name === 'practice_complete') && Object.hasOwn(props, 'lab')) return standalonePracticeProps(props.lab) ?? {}
   const out: Record<string, unknown> = {}
   for (const [k, v] of Object.entries(props)) {
     if ((name === 'practice_start' || name === 'practice_complete') && k !== 'course') continue

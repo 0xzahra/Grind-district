@@ -1,3 +1,4 @@
+import { beginStandalonePractice, finishStandalonePractice } from './track.ts'
 import { marketCatalogButton, marketPriceText } from './marketCatalog.ts'
 // Grind District Spot & Perps Practice Lab
 // Realistic Binance/Bybit-inspired practice exchange (no brand logos or names).
@@ -928,6 +929,7 @@ export function openSpotPerpsLab(initialMode: ExchangeMode = 'spot', onClose?: (
       time: nowLabel(),
     })
 
+    beginStandalonePractice('spot'); finishStandalonePractice('spot')
     cueMentor('first-spot-fill', 'Order filled in play money — in Spot you hold the actual token with no liquidation price. Check Holdings or try a Limit order from the Order Book.')
   }
 
@@ -976,6 +978,7 @@ export function openSpotPerpsLab(initialMode: ExchangeMode = 'spot', onClose?: (
       liqPrice: liq,
       openedAt: nowLabel(),
     })
+    beginStandalonePractice('perps'); finishStandalonePractice('perps')
     cueMentor('first-perp-open', 'Position open — watch Unrealized PnL and how close Mark Price gets to Est. Liq. Price. You can close anytime or test a simulated tick.')
   }
 
@@ -1203,6 +1206,7 @@ export function openSpotPerpsLab(initialMode: ExchangeMode = 'spot', onClose?: (
   spotModeBtn.onclick = () => {
     if (mode === 'spot') return
     mode = 'spot'
+    beginStandalonePractice('spot')
     bottomTab = 'openOrders'
     sizeInput.value = ''
     setFeedback('')
@@ -1212,6 +1216,7 @@ export function openSpotPerpsLab(initialMode: ExchangeMode = 'spot', onClose?: (
   perpsModeBtn.onclick = () => {
     if (mode === 'perps') return
     mode = 'perps'
+    beginStandalonePractice('perps')
     bottomTab = 'positions'
     sizeInput.value = ''
     setFeedback('')
@@ -1277,7 +1282,7 @@ export function openSpotPerpsLab(initialMode: ExchangeMode = 'spot', onClose?: (
   }
 
   renderAll()
-  dlg.showModal()
+  dlg.showModal(); beginStandalonePractice(mode)
   void refreshPairPrices().then(() => {
     if (dlg.open) renderAll()
   })

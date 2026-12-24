@@ -95,6 +95,9 @@ th{color:var(--mute);font-weight:500}
 <h2>New players by day</h2>
 <div class="wrap"><table id="byday"><thead><tr><th>Day (Lagos)</th><th>New players</th><th>Signed up</th><th>Passed a lesson</th></tr></thead><tbody></tbody></table></div>
 
+<h2>Standalone Playground practice</h2>
+<div class="tiles" id="practice-metrics"></div><p class="note" id="practice-note"></p>
+<div class="wrap"><table id="practice-labs"><thead><tr><th>Practice space</th><th>Browsers started</th><th>Browsers completed a task</th></tr></thead><tbody></tbody></table></div>
 <h2>Proof shared</h2>
 <div class="tiles" id="proof"></div>
 
@@ -215,6 +218,10 @@ async function load() {
   $('ret').innerHTML = tile('Visitors (all time)', rt.visitors) + tile('Back the next day', pctTxt(rt.d1)) + tile('Back after 7 days', pctTxt(rt.d7)) + tile('Back after 30 days', pctTxt(rt.d30))
     + tile(`Signed-up players (${rt.signedUp.players})`, `${pctTxt(rt.signedUp.d7)} after 7 days`)
   $('coh').querySelector('tbody').innerHTML = d.cohorts.length ? d.cohorts.map((c) => `<tr><td>${esc(c.week)}</td><td>${c.size}</td><td>${pctTxt(c.d1)}</td><td>${pctTxt(c.d7)}</td><td>${pctTxt(c.d30)}</td><td>${c.learned}%</td></tr>`).join('') : noRows(6, 'No first-visit groups yet.')
+  const practice = d.standalonePractice
+  $('practice-metrics').innerHTML = practice?.trackedSince ? tile('Browsers started', practice.started) + tile('Completed a practice task', practice.completed) + tile('Lesson before practice', practice.lessonBeforePractice) + tile('CV after practice', practice.cvAfterPractice) : ''
+  $('practice-note').textContent = practice?.trackedSince ? `Observed activity since ${new Date(practice.trackedSince).toLocaleDateString()}. Distinct anonymous browsers; completing a practice task does not grant a credential. The lesson-to-CV sequence counts observed events only.` : 'No standalone practice events have been observed yet; historical activity is unknown, not zero.'
+  $('practice-labs').querySelector('tbody').innerHTML = practice?.byLab?.length ? practice.byLab.map(r=>`<tr><td>${esc(r.lab)}</td><td>${r.started}</td><td>${r.completed}</td></tr>`).join('') : noRows(3,'No recorded standalone practice in this window.')
   const p = d.proof
   const np = d.newPlayers || { byDay: [], bySource: [] }
   const nrow = (r) => `<tr><td>${esc(r.label)}</td><td>${r.visitors}</td><td>${r.signedUp}</td><td>${r.learned}</td></tr>`

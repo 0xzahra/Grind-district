@@ -1,3 +1,4 @@
+import { beginStandalonePractice, finishStandalonePractice } from './track.ts'
 import { marketCatalogButton, marketPriceText } from './marketCatalog.ts'
 // Grind District DeFi Practice Lab: Liquidity and Impermanent Loss, Staking, and
 // Aave-style Lending and Borrowing with a live Health Factor.
@@ -266,6 +267,7 @@ export function openDefiLab(initialTab: DefiTab = 'liquidity', onClose?: () => v
       if (amt > state.cash + 1e-9) return setFeedback('Not enough play balance. You have ' + usd(state.cash) + '.', 'warn')
       state.cash -= amt
       state.poolPos[pool.id].tranches.push({ usd: amt, price: simPrice })
+      finishStandalonePractice('defi')
       setFeedback('Added ' + usd(amt) + ' to ' + pool.id + ': ' + num(amt / 2 / simPrice) + ' ' + pool.base + ' plus ' + usd(amt / 2) + ' USDC.')
       render()
     }
@@ -424,6 +426,7 @@ export function openDefiLab(initialTab: DefiTab = 'liquidity', onClose?: () => v
       if (a > state.cash + 1e-9) return setFeedback('Not enough play balance. You have ' + usd(state.cash) + '.', 'warn')
       state.cash -= a
       pos.staked += a
+      finishStandalonePractice('defi')
       setFeedback('Staked ' + usd(a) + ' in ' + v.name + ' (' + num(a / assetPrice, v.asset === 'USDC' ? 2 : 4) + ' ' + v.asset + ').')
       render()
     }
@@ -728,5 +731,5 @@ export function openDefiLab(initialTab: DefiTab = 'liquidity', onClose?: () => v
 
   render()
   document.body.append(dlg)
-  dlg.showModal()
+  dlg.showModal(); beginStandalonePractice('defi')
 }

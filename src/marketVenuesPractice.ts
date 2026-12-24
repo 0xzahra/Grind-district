@@ -1,3 +1,4 @@
+import { beginStandalonePractice, finishStandalonePractice } from './track.ts'
 import { marketCatalogButton } from './marketCatalog.ts'
 import { node } from './fieldExercise.ts'
 import { bookQuote, orderSizes, poolQuote, referencePrice } from './marketVenues.ts'
@@ -30,7 +31,7 @@ export function openMarketVenuesPractice(onClose?: () => void) {
   const controls = orderSizes.map(size => {
     const button = node('button', size + ' units')
     button.type = 'button'
-    button.onclick = () => show(size)
+    button.onclick = () => {show(size); finishStandalonePractice('marketVenues')}
     selector.append(button)
     return button
   })
@@ -77,6 +78,6 @@ export function openMarketVenuesPractice(onClose?: () => void) {
   dialog.append(header, body)
   dialog.addEventListener('close', () => { dialog.remove(); onClose?.() }, { once: true })
   document.body.append(dialog)
-  dialog.showModal()
+  dialog.showModal(); beginStandalonePractice('marketVenues')
   show(orderSizes[0])
 }

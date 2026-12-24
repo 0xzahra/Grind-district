@@ -1,3 +1,4 @@
+import { beginStandalonePractice, finishStandalonePractice } from './track.ts'
 // Grind District Chart Lab — Realistic OHLCV candlestick chart, full step-by-step
 // Bar Replay, candlestick & chart pattern labels, optional indicators, and paper positions.
 // Practice only · Play money.
@@ -386,6 +387,7 @@ export function openChartLab(onClose?: () => void, initial?: { period?: Period; 
       render()
       return false
     }
+    if (replaySubStep === 3) finishStandalonePractice('chart')
     panOffset = 0
     render()
     return true
@@ -400,6 +402,7 @@ export function openChartLab(onClose?: () => void, initial?: { period?: Period; 
       replayBarIdx++
       replaySubStep = 3
     }
+    if (replaySubStep === 3) finishStandalonePractice('chart')
     panOffset = 0
     render()
   }
@@ -459,6 +462,7 @@ export function openChartLab(onClose?: () => void, initial?: { period?: Period; 
       sizeUsd,
       qty: sizeUsd / price,
     })
+    finishStandalonePractice('chart')
     renderDrawer()
   }
 
@@ -1107,7 +1111,7 @@ export function openChartLab(onClose?: () => void, initial?: { period?: Period; 
   if (initial?.mode === 'drills' || initial?.mode === 'cheatsheet') setMode('study', initial.mode)
   else if (initial?.mode === 'daily') setMode('daily')
   else setMode('chart')
-  dialog.showModal()
+  dialog.showModal(); beginStandalonePractice('chart')
   closeBtn.focus({ preventScroll: true })
   loadPairAndTf()
 }

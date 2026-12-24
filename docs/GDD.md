@@ -738,3 +738,6 @@ portfolio"; the first lesson leading straight to the certificate and the CV; cer
 Graduation Garden; Zahra's gestures while she talks; and tracking of where first sessions stop (`/stats.html`).
 
 <p align="center"><img src="../public/brand/logo-new.png" alt="Grind District" width="220"></p>
+
+### Dec 24 — verification candidate (not a live release)
+See [verification gates](VERIFICATION-GATES-2026-12-24.md) for the distinction between genuine issued-certificate verification, test-only section issuance, standalone practice observation, notification routing, dependency audit, and physical-device gates. No real checkout or mainnet issuance is activated by this candidate.
