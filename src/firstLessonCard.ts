@@ -60,7 +60,16 @@ export function mountFirstLessonCard(): void {
       void import('./track.ts').then((m) => m.track('step', { step: 'first_lesson_card_start', from: 'city' })).catch(() => undefined)
       window.dispatchEvent(new CustomEvent('gd:course', { detail: 'internet' }))
     })
-    document.body.append(el)
+    // The non-WebGL fallback has a persistent scrollable control centre,
+    // not a free 3D viewport. Put the lesson prompt inside its menu instead
+    // of covering the Learn/Playground buttons at the bottom of the screen.
+    const fallbackMenu = document.body.classList.contains('flat')
+      ? document.querySelector('#nav .cc-grid') : null
+    if (fallbackMenu) {
+      const heading = fallbackMenu.querySelector('.cc-heading')
+      if (heading) heading.after(el)
+      else fallbackMenu.prepend(el)
+    } else document.body.append(el)
     card = el
   }
 
