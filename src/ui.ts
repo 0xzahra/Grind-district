@@ -1119,9 +1119,18 @@ export function mountUi(
           if (section && qualifies()) void openSectionCertificate(section.id, verify)
       }
       const translated = lang()==='ha' && !!hausaStudy(course)
-      const textButton = () => button(translated?'Karanta darasin Hausa':'Read lesson (text only)', 'ghost', showText)
+      // An explicit reading choice belongs to the learner's session, not one
+      // particular course. It survives the first-pass CV and city case.
+      const studyModeKey = 'gd.studio.studyMode'
+      const rememberStudyMode = (mode: 'text' | 'film') => {
+        try { sessionStorage.setItem(studyModeKey, mode) } catch { /* private mode */ }
+      }
+      const prefersTextStudy = () => {
+        try { return sessionStorage.getItem(studyModeKey) === 'text' } catch { return false }
+      }
+      const textButton = () => button(translated?'Karanta darasin Hausa':'Read lesson (text only)', 'ghost', () => { rememberStudyMode('text'); showText() })
       const showText = () => {
-        body.replaceChildren(textStudy({course,title:lessonDisplayTitle(id),hausa:translated,back:showList,film:showFilm,track:recordTrack,finish:finishCourse}))
+        body.replaceChildren(textStudy({course,title:lessonDisplayTitle(id),hausa:translated,back:showList,film:() => { rememberStudyMode('film'); showFilm() },track:recordTrack,finish:finishCourse}))
         body.closest('.sheet-card')?.scrollTo(0,0)
       }
       const showFilm = () => {
@@ -1145,7 +1154,7 @@ export function mountUi(
       body.replaceChildren(textButton(),player)
       }
       const lowData = new URLSearchParams(location.search).get('study')==='1'||(navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData
-      if(translated || lowData)showText();else showFilm()
+      if(translated || lowData || prefersTextStudy())showText();else showFilm()
 
     }
     if (courseHold) { const c = courseHold; courseHold = null; showCourse(c, autoplayFirstLesson) } else showList()
