@@ -1,12 +1,110 @@
+<div align="center">
+
+<img src="public/brand/logo-new.png" width="310" alt="Grind District original logo" />
+
 # Grind District
 
-**Learn it, try it and prove it.**
+**BUILD · EARN · OWN**
 
-[Grind District](https://www.grinddistrict.app/) is a free Web3 learning game. Start from scratch, answer short exercises, and practise in a sandbox with play money. Completed lessons go on your in-game CV. No wallet needed to start.
+### Learn it. Try it. Prove it.
 
-[Play free](https://www.grinddistrict.app/) · [Interactive demo](https://www.grinddistrict.app/demo) · [How to play](https://www.grinddistrict.app/how-it-works) · [MCP endpoint](https://www.grinddistrict.app/mcp) (POST)
+A free browser-based 3D learning game where you explore a city, develop real-world skills, practise digital finance safely, and build a record of what you have learned.
 
-![Studio release: clear-glass Campus in the 3D city](public/og-studio-furnished-city.jpg)
+[![Play Free](https://img.shields.io/badge/Play%20Free-064E3B?style=for-the-badge&logo=googlechrome&logoColor=white)](https://www.grinddistrict.app/)
+[![Discover](https://img.shields.io/badge/Discover-D4B475?style=for-the-badge)](https://www.grinddistrict.app/discover)
+[![Interactive Demo](https://img.shields.io/badge/Interactive%20Demo-0052FF?style=for-the-badge)](https://www.grinddistrict.app/demo)
+[![Game Guide](https://img.shields.io/badge/Game%20Guide-0D9488?style=for-the-badge)](https://www.grinddistrict.app/how-it-works)
+
+<img src="public/og-studio-furnished-city.jpg" alt="Grind District city, captured from the actual game engine" width="100%" />
+
+[Game Design Document](docs/GDD.md) · [Free field guides](https://www.grinddistrict.app/resources) · [Studio test site](https://grind-district-git-studio-redesign-zahra-projects.vercel.app/) · [MCP endpoint](https://www.grinddistrict.app/mcp) (POST)
+
+</div>
+
+## 🎮 Explore the game
+
+| **Campus** | **Playground & Chart Lab** |
+| --- | --- |
+| Learn through short lessons, graded decisions and illustrated or narrated materials. | Practise financial decisions, wallets, trading and market analysis with simulated money. |
+| **City life** | **CV & certificates** |
+| Walk the 3D city, explore workplaces, meet residents and try games and career activities. | Keep a record of completed skills. Earn section certificates; optional onchain proof has separate eligibility and consent requirements. |
+
+No wallet, sign-in or download is needed to start the first guest lesson. Practice credits cannot be withdrawn. This is a game for learning, not a promise of profit.
+
+## 🖥️ Real game screenshots
+
+| City exploration (desktop) | Market venue practice (desktop) |
+| --- | --- |
+| ![City gameplay](public/screens/studio/clear-walk-desktop.webp) | ![Practice order book and liquidity pool](public/screens/studio/market-venues-desktop.webp) |
+
+<div align="center">
+<img width="29%" src="public/screens/studio/clear-walk-phone.webp" alt="Mobile gameplay" />
+<img width="29%" src="public/campus/films/hd-mentor-intro.webp" alt="Updated opening lesson mentor frame" />
+<img width="29%" src="public/screens/studio/replay-cv-phone.webp" alt="Sample player CV" />
+</div>
+
+<p align="center"><sub>Actual game captures. City and CV examples from the December Studio release; the centre image is the refreshed opening lesson mentor still from 25 December. CV uses sample progress.</sub></p>
+
+## 🛠️ Tech stack
+
+**Game engine & browser**
+
+![Three.js](https://img.shields.io/badge/Three.js-202020?style=for-the-badge&logo=threedotjs&logoColor=white)
+![WebGL 2](https://img.shields.io/badge/WebGL%202-990000?style=for-the-badge&logo=webgl&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
+![CSS](https://img.shields.io/badge/CSS-663399?style=for-the-badge&logo=css&logoColor=white)
+
+**Application infrastructure**
+
+![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=black)
+![Vercel](https://img.shields.io/badge/Vercel-111111?style=for-the-badge&logo=vercel&logoColor=white)
+![Git](https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white)
+![CoinGecko](https://img.shields.io/badge/CoinGecko-8DC63F?style=for-the-badge&logo=coingecko&logoColor=black)
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+
+**Contracts & ecosystem integrations**
+
+![Solidity](https://img.shields.io/badge/Solidity-363636?style=for-the-badge&logo=solidity&logoColor=white)
+![Rust](https://img.shields.io/badge/Rust-CE422B?style=for-the-badge&logo=rust&logoColor=white)
+![Base](https://img.shields.io/badge/Base-0052FF?style=for-the-badge&logo=base&logoColor=white)
+![Ethereum](https://img.shields.io/badge/Ethereum-627EEA?style=for-the-badge&logo=ethereum&logoColor=white)
+![Solana](https://img.shields.io/badge/Solana-171717?style=for-the-badge&logo=solana&logoColor=white)
+![NEAR](https://img.shields.io/badge/NEAR-0C0C0C?style=for-the-badge&logo=near&logoColor=white)
+
+## 📊 GitHub repository stats
+
+[![Stars](https://img.shields.io/github/stars/0xzahra/Grind-district?style=for-the-badge&logo=github&label=Stars&color=D4B475)](https://github.com/0xzahra/Grind-district/stargazers)
+[![Forks](https://img.shields.io/github/forks/0xzahra/Grind-district?style=for-the-badge&logo=github&label=Forks&color=064E3B)](https://github.com/0xzahra/Grind-district/forks)
+[![Open issues](https://img.shields.io/github/issues/0xzahra/Grind-district?style=for-the-badge&color=E3A008)](https://github.com/0xzahra/Grind-district/issues)
+[![Pull requests](https://img.shields.io/github/issues-pr/0xzahra/Grind-district?style=for-the-badge&color=3178C6)](https://github.com/0xzahra/Grind-district/pulls)
+[![Last commit](https://img.shields.io/github/last-commit/0xzahra/Grind-district/main?style=for-the-badge&color=0D9488)](https://github.com/0xzahra/Grind-district/commits/main/)
+[![Top GitHub language](https://img.shields.io/github/languages/top/0xzahra/Grind-district?style=for-the-badge&color=3178C6)](https://github.com/0xzahra/Grind-district)
+
+<div align="center">
+<img src="docs/readme/source-languages.svg" width="760" alt="Source languages: TypeScript 75.79%, CSS 14.23%, JavaScript 7.44%, Python 0.84%, SQL 0.51%, Solidity 0.51%, HTML 0.36%, Rust 0.30%, Shell 0.02%" />
+</div>
+
+*The badges are live repository counters. The source language card is a dated, repository-specific classification of code-file bytes by extension (not GitHub Linguist's exact calculation or a developer proficiency rating).*
+
+## 🌐 Connect with Grind District
+
+[![Official Website](https://img.shields.io/badge/Official%20Website-064E3B?style=for-the-badge)](https://www.grinddistrict.app/)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/company/grind-district/)
+[![Founder Portfolio](https://img.shields.io/badge/Founder%20Portfolio-D4B475?style=for-the-badge)](https://0xzahra.github.io/)
+[![Report Feedback](https://img.shields.io/badge/Report%20Feedback-282828?style=for-the-badge&logo=github&logoColor=white)](https://github.com/0xzahra/Grind-district/issues)
+
+## 📌 Current release · 25 December 2026
+
+The approved live gameplay release is [4ab05ff](https://github.com/0xzahra/Grind-district/commit/4ab05ff4dea9904bbc9507ec97e8bcb18e5b0915), including the refreshed opening lesson mentor media, compact mobile HUD, starter-home and actual avatar improvements, and safe guest access. The remaining mentor media, lower-end physical Android performance, account-backed journeys and push delivery are still verification targets. There is no real-money checkout, withdrawal or mainnet EAS issuance enabled.
+
+[Full design and release record](docs/GDD.md) · [QA evidence](docs/quality-loop-2026-12-24.md) · [Changelog](CHANGELOG.md)
+
+<details>
+<summary><strong>December release history, Studio preview and detailed game features</strong></summary>
 
 The preceding market and city-practice release was [256c82e](https://github.com/0xzahra/Grind-district/commit/256c82ed88e2d9efe072a25ca606f4d0f07abc18); the prior visual release was verified on mobile and desktop. [Mobile title](public/screens/studio/furnished-opening-phone.webp) and [mobile gameplay](public/screens/studio/clear-walk-phone.webp) are real game-engine captures. The Studio test site is separate for future changes.
 
@@ -89,6 +187,8 @@ Studio screenshots show the test build; replay examples use sample guest progres
 Daily career re-checks, explained role suggestions, clearer section requirements and Wallet Basics section, focused foundational practice, optional low-graphics study access, local private AI evaluation samples, and further batched public-venue furnishings are now included in the founder-approved production release. See [quality roadmap and release gates](docs/CORE-QUALITY-ROADMAP-2026-12-23.md). Six fictional market-analysis and moderation assignments, decision feedback, private work samples and recommended review dates add a first practical progression for those two careers. Local written work is not independently graded or certified. The read-only serial-verification endpoint reports unavailable if its data source is not configured; it never invents records. The optional text-only reader uses the same canonical lesson and decisions; six Nigerian Hausa draft translations cover Internet, money, Web eras, their review, red flags and wallet basics. They are not native-language reviewed, and narration remains English. Peer messages show local safety reminders; agent nearby chat disallows external links and credential solicitations. No real-money or mainnet EAS activation.
 
 **First Day: A Familiar Name.** After the Internet lesson, investigate an existing fictional Scam Inbox case, write a private practice response and continue to the next canonical lesson. Profile and Campus provide access. Local practice evidence is exportable/deletable and not a credential. English first. The hosted 390px study-mode flow passed before promotion; physical-phone FPS remains unverified.
+
+</details>
 
 ## Free field guides
 
