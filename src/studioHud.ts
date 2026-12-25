@@ -116,15 +116,16 @@ export function mountStudioHud(stick: HTMLElement, routes: Routes) {
       }
     }
     // A short landscape viewport may not fit a tall arc. Keep a single row above
-    // Move, or beside it on the left, rather than wrap buttons underneath it.
+    // Move, or beside it on either side, rather than wrap buttons underneath it.
     const step = KEY + 5, rowWidth = KEY + (shortcuts.length - 1) * step
     const above = clamp(cx + HALF_KEY - rowWidth, left, right - rowWidth)
     const beside = Math.min(x - rowWidth - 9, right - rowWidth)
-    const row = (leftEdge: number, centerY: number) => shortcuts.map((_, i) =>
-      ({ x: leftEdge + HALF_KEY + step * (shortcuts.length - i - 1), y: centerY }))
+    const row = (leftEdge: number, centerY: number, mirror = false) => shortcuts.map((_, i) =>
+      ({ x: leftEdge + HALF_KEY + step * (mirror ? i : shortcuts.length - i - 1), y: centerY }))
     const compact = [
       row(above, Math.min(y - HALF_KEY - 8, bottomEdge - HALF_KEY)),
       row(beside, clamp(cy, topEdge + HALF_KEY, bottomEdge - HALF_KEY)),
+      row(x + w + 9, clamp(cy, topEdge + HALF_KEY, bottomEdge - HALF_KEY), true),
       row(above, y + h + HALF_KEY + 20),
     ].filter(fits)
     const layout = placements.find(isClear) ?? compact.find(isClear)
