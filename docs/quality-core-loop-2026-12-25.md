@@ -16,3 +16,14 @@ Observed first pass: $10 play-money course bonus after the missed decision, $25 
 **Correction:** choosing text-only reading now persists in this browser session through the first-pass CV and next lesson; Watch lesson explicitly changes it. Existing low-data/translated routing still takes precedence. No account metadata or saved progress format changes.
 
 **Evidence:** `tests/quality-fresh-city-loop.browser.mjs`; TypeScript, core-quality and Vite sparse build passed. Cumulative 148 targeted completed browser scenarios, not 148 full-game plays or real players. Remaining: physical lower-end Android, signed-in account/notifications, remaining owned mentor film pairs, actual retention and movement/camera assist hypothesis. No production promotion.
+
+## Returning to Campus and changing study mode
+
+Additional final browser journeys at 390×844 and 1280×800 completed the same fresh city challenge and then reopened the Money lesson through the Campus list and actual city shortcut (mobile Campus dock; desktop Learn menu). After reloading the page and re-entering as the same guest, the explicit text choice survived, the Internet lesson and single private practice record remained, and only one course-pass reputation record existed. Switching via Watch lesson and the film's real Exit lesson control returned to city; reopening Money stayed in film mode. Both final journeys had zero page errors or horizontal overflow. These are session/reload checks on a single tab, not persistence across a new browser session or real-user retention.
+
+| Viewport | First lesson ready (ms) | First reward (ms) | Case saved (ms) | Return and mode switch completed (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| 390×844 | 13931 | 22347 | 23128 | 38663 |
+| 1280×800 | 11386 | 33478 | 34207 | 66668 |
+
+Two final completed targeted scenario groups bring the cumulative count to 150; earlier interrupted harness attempts excluded. The candidate gameplay code remains unchanged from the previous text-continuity commit. The regression is recorded in `tests/quality-city-return.browser.mjs`; no production or backup promotion.
