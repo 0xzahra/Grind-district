@@ -382,6 +382,55 @@ export function mountUi(
 ): Ui {
   const cityRecapOwner = currentRecapPlayer()
   let current: PanelId | null = null
+  let sheetReturnFocus: HTMLElement | null = null
+  const canFocus = (el: HTMLElement | null): el is HTMLElement => !!el && el.isConnected &&
+    !!el.getClientRects().length && !el.closest('[inert], [hidden]') &&
+    !el.matches(':disabled, [aria-disabled="true"]') && getComputedStyle(el).visibility !== 'hidden'
+  const insideClosedDisclosure = (el: HTMLElement) => {
+    for (let parent = el.parentElement; parent && parent !== sheet; parent = parent.parentElement) {
+      if (parent instanceof HTMLDetailsElement && !parent.open) {
+        const summary = parent.querySelector(':scope > summary')
+        if (!summary?.contains(el)) return true
+      }
+    }
+    return false
+  }
+  const sheetKeys = () => Array.from(sheet.querySelectorAll<HTMLElement>(
+    'a[href], button, input:not([type="hidden"]), select, textarea, summary, [tabindex], [contenteditable="true"]'
+  )).filter(el => el.tabIndex >= 0 && canFocus(el) && !insideClosedDisclosure(el) && !el.closest('[aria-hidden="true"]'))
+    .sort((a,b) => (a.tabIndex || Number.MAX_SAFE_INTEGER) - (b.tabIndex || Number.MAX_SAFE_INTEGER))
+  const anotherModalOpen = () => Array.from(document.querySelectorAll<HTMLElement>(
+    'dialog[open], #gd-modal, #login-dlg, #cert-dlg, .mentor:not([hidden]), .gdesk'
+  )).some(el => (el instanceof HTMLDialogElement && el.open) || (!sheet.contains(el) && canFocus(el)))
+  // The sheet is a custom modal, not a native dialog. Keep keyboard navigation
+  // within it while retaining the established pointer-to-HUD close behavior.
+  window.addEventListener('keydown', event => {
+    if (event.key !== 'Tab' || !current || sheet.hidden || anotherModalOpen()) return
+    const keys = sheetKeys(), active = document.activeElement
+    if (!keys.length) {
+      event.preventDefault()
+      sheet.tabIndex = -1
+      sheet.focus({ preventScroll: true })
+      return
+    }
+    const i = keys.indexOf(active as HTMLElement)
+    const step = event.shiftKey ? -1 : 1
+    event.preventDefault()
+    let next = i < 0 ? (step < 0 ? keys.length - 1 : 0) : (i + step + keys.length) % keys.length
+    // Chromium reports nonzero geometry for content inside a closed details.
+    // Only focus real exposed keys; if the browser rejects a candidate, move on.
+    for (let attempt = 0; attempt < keys.length; attempt++, next = (next + step + keys.length) % keys.length) {
+      const key = keys[next]
+      if (key instanceof HTMLInputElement && key.type === 'radio' && key.name) {
+        const group = keys.filter(e => e instanceof HTMLInputElement && e.type === 'radio' && e.name === key.name && e.form === key.form) as HTMLInputElement[]
+        if (group.length > 1 && key !== (group.find(e => e.checked) ?? group[0])) continue
+      }
+      key?.focus()
+      if (document.activeElement === key) return
+    }
+    sheet.tabIndex = -1
+    sheet.focus({ preventScroll: true })
+  }, true)
   let boutiqueReturn: 'clothes' | 'liabilities' | null = null
   let wardrobe = wardrobeView()
   let showLiabilities = false
@@ -491,6 +540,9 @@ export function mountUi(
   })
   const close = () => {
     const was = current
+    const restoreFocus = !!was && (sheet.contains(document.activeElement) || document.activeElement === document.body)
+    const previousFocus = sheetReturnFocus
+    sheetReturnFocus = null
     if (was === 'learn') leaveLesson()
     stop()
     stopSpeaking()
@@ -502,6 +554,11 @@ export function mountUi(
     sheet.replaceChildren()
     document.body.classList.remove('sheet-open')
     if (was === 'intro') dismissIntro()
+    if (restoreFocus && !anotherModalOpen()) {
+      const fallback = document.getElementById('rail-toggle')
+      const target = canFocus(previousFocus) ? previousFocus : canFocus(fallback) ? fallback : null
+      target?.focus({ preventScroll: true })
+    }
   }
 
   const deviceButton = mountDeviceLaunchers(close)
@@ -2535,6 +2592,8 @@ export function mountUi(
 
   open = (panel: PanelId, extra?: OpenExtra) => {
     const previous = current
+    const refocus = previous !== panel || sheet.contains(document.activeElement)
+    if (!previous) sheetReturnFocus = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null
     const restoreSettings = panel !== 'settings' ? undefined
       : previous === panel ? rememberSettings(sheet)
       : previous === 'climate-look' ? extra?.restoreClimateSettings : undefined
@@ -2584,8 +2643,8 @@ export function mountUi(
     sheet.replaceChildren(drawn)
     // Visiting a place can earn its collectible card (cards.ts).
     if (previous !== panel) window.setTimeout(() => { try { checkCards(panel) } catch { /* cards are optional */ } }, 300)
-    if (previous !== panel) {
-      const closeButton = sheet.querySelector('.studio-study-head > button:last-child') ?? sheet.querySelector('button')
+    if (refocus) {
+      const closeButton = sheet.querySelector('.studio-study-head > button:last-child') ?? sheet.querySelector('.sheet-head > button:last-child') ?? sheetKeys()[0]
       // preventScroll: focusing must not force a scroll-into-view layout while the panel is still settling.
       if (closeButton instanceof HTMLElement) closeButton.focus({ preventScroll: true })
     }
@@ -2616,7 +2675,7 @@ export function mountUi(
   }
 
   window.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && current) {
+    if (event.key === 'Escape' && current && !anotherModalOpen()) {
       event.preventDefault()
       close()
     }
