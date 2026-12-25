@@ -149,16 +149,27 @@ export function mountStudioHud(stick: HTMLElement, routes: Routes) {
     if (!stick.offsetWidth || !dock.offsetHeight) return
     const { l, r, t, b, w, h } = bounds()
     const original = stick.getBoundingClientRect()
-    const x = point ? l + clamp(point.x, 0, 1) * (r - l) : original.left
+    let x = point ? l + clamp(point.x, 0, 1) * (r - l) : original.left
     let y = point ? t + clamp(point.y, 0, 1) * (b - t) : original.top
     const blockers = [...document.querySelectorAll('#online-chip,#act,.studio-first-step,#dock,#studio-proximity')]
       .map(node => node.getBoundingClientRect())
       .filter(box => box.width && box.height)
     if (point) {
-      const near = blockers.filter(box => x < box.right + 7 && x + w > box.left - 7)
-        .sort((a, b) => b.top - a.top)
-      for (const box of near) {
-        if (y < box.bottom + 7 && y + h + 20 > box.top) y = Math.max(t, box.top - h - 20)
+      // A nearby action may appear after the player has dragged Move to
+      // the left. Try both sides of the obstacle, including the handle's
+      // extra height, rather than clamping above into the obstacle itself.
+      const clear = (px: number, py: number) => blockers.every(box =>
+        px + w + 7 <= box.left || px >= box.right + 7 ||
+        py + h + 20 <= box.top - 7 || py >= box.bottom + 7)
+      const ys = [y, t, b, ...blockers.flatMap(box => [box.top - h - 27, box.bottom + 7])]
+        .map(py => clamp(py, t, b)).sort((a, b) => Math.abs(a - y) - Math.abs(b - y))
+      const sameSide = ys.find(py => clear(x, py))
+      if (sameSide !== undefined) y = sameSide
+      else {
+        const xs = [l, r, ...blockers.flatMap(box => [box.left - w - 7, box.right + 7])]
+          .map(px => clamp(px, l, r)).sort((a, b) => Math.abs(a - x) - Math.abs(b - x))
+        const fallback = xs.flatMap(px => ys.map(py => ({ px, py }))).find(p => clear(p.px, p.py))
+        if (fallback) { x = fallback.px; y = fallback.py }
       }
       stick.style.setProperty('--studio-stick-x', `${x}px`)
       stick.style.setProperty('--studio-stick-y', `${y}px`)
@@ -168,12 +179,16 @@ export function mountStudioHud(stick: HTMLElement, routes: Routes) {
   }
   let drag: { id: number; x: number; y: number; left: number; top: number; moved: boolean } | null = null
   let swallowClick = false
+  // Reset only for a tap that actually began on the handle, not a joystick
+  // move that finishes over it or a delayed click synthesized after a drag.
+  let resetArmed = false
   handle.addEventListener('pointerdown', e => {
     e.stopPropagation()
     if (!e.isPrimary || e.button !== 0) return
     const r = stick.getBoundingClientRect()
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, left: r.left, top: r.top, moved: false }
     swallowClick = false
+    resetArmed = true
     try { handle.setPointerCapture(e.pointerId) } catch { drag = null }
   })
   handle.addEventListener('pointermove', e => {
@@ -182,6 +197,7 @@ export function mountStudioHud(stick: HTMLElement, routes: Routes) {
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y
     if (!drag.moved && Math.hypot(dx, dy) < 5) return
     drag.moved = true
+    resetArmed = false
     const { l, r, t, b } = bounds()
     point = {
       x: clamp((drag.left + dx - l) / Math.max(1, r - l), 0, 1),
@@ -191,6 +207,7 @@ export function mountStudioHud(stick: HTMLElement, routes: Routes) {
   })
   const finish = (e: PointerEvent) => {
     if (!drag || drag.id !== e.pointerId) return
+    if (e.type !== 'pointerup') resetArmed = false
     if (drag.moved && point) {
       swallowClick = true
       try { localStorage.setItem(POSITION, JSON.stringify(point)) } catch { /* only in this view */ }
@@ -203,7 +220,8 @@ export function mountStudioHud(stick: HTMLElement, routes: Routes) {
   handle.addEventListener('lostpointercapture', finish)
   handle.addEventListener('click', e => {
     e.stopPropagation()
-    if (swallowClick) return
+    if (swallowClick || (e.detail !== 0 && !resetArmed)) return
+    resetArmed = false
     point = null
     stick.classList.remove('studio-stick-custom')
     apply()
