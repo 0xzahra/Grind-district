@@ -1,4 +1,4 @@
-import { mentorIcon, mentorFigure } from './mentorAppearance.ts'
+import { mentorIcon } from './mentorAppearance.ts'
 import { lang, t } from './i18n.ts'
 import { coachIcon } from './coachIcons.ts'
 import { node } from './fieldExercise.ts'
@@ -28,7 +28,7 @@ export function mentorMark(button: HTMLButtonElement, detail: string) {
   const photo = node('img')
   photo.alt = ''
   photo.onerror = () => photo.remove()
-  photo.src = __STUDIO_TITLE__ ? mentorFigure : mentorIcon
+  photo.src = mentorIcon
   portrait.append(photo)
   const label = node('span', '', 'gd-coach-name')
   label.append(node('span', 'Zahra'), node('span', detail))
