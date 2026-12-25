@@ -610,6 +610,13 @@ North star: **weekly players who pass at least one lesson.**
 
 ## 18. Roadmap
 
+### Future scope (not shipped)
+
+- **Full offline lesson listening:** deliberately save supported lessons and listen without a connection. The existing offline safety reader and selected media packages do not constitute a complete offline narration library. Validate storage, interruption and disconnected playback on real phones before release.
+- **Full-game VR/AR:** the limited Grind Immersion 3D arcade is not a full virtual- or augmented-reality edition. Keep browser-based 3D play as the default and validate device comfort and accessibility before expansion.
+
+The dated phases below retain earlier design plans, not current release promises.
+
 | Phase | When | What |
 | --- | --- | --- |
 | **Now** | Nov to 12 Dec 2026 | Live city, six worlds, careers, practice trading, homes, boutique, messages, Zahra's tour and voice, 14 languages, needs and mood, wallet and ledger, street shops and hospital, a town economy with player businesses, friendships, the Etiquette House, Raceway and District Cards, push and email alerts for messages, certificate NFTs (NEAR legacy certificates still show as Verified on NEAR). Since 28 Nov: the first-visit Learning Center card, instant lesson feedback with a free retry and a soft streak, the Chain Gallery, and a mint screen for Base, Arbitrum, OP Mainnet, Robinhood Chain, Polygon, BNB Chain, NEAR testnet and a Solana devnet certificate record. Since 15 Nov: a short exam graded on the server before any certificate mint, live learning numbers, a Learn-first menu, a NEAR top-up for in-game purchases (off until configured), the city opening in daytime and faster; luxury homes, the metro, Grind Park with its rides, zoo and golf, the airport with three cabins, the party jet and yacht, a trip to orbit, the four seasons and climate previews, the hotel and the mall. | Since 5 to 12 Dec: Base-only certificate minting, the Holders Room and nearby chat removed, the seasons system and Grind Pass removed, the new opening screen and 3D certificate, the airport hidden, McGrind merged with the Grind Café and its new menu and kitchen, and voice chat (see the 3.1 changelog).
