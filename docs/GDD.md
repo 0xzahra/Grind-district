@@ -3,9 +3,19 @@
 
 <h1 align="center">Grind District: Game Design Document</h1>
 
-<p align="center"><b>Current release revision, 24 December 2026; earlier notes retained as history</b><br>
+<p align="center"><b>Current release revision, 25 December 2026; earlier notes retained as history</b><br>
 City, Career, Skills, CV<br>
 <a href="https://www.grinddistrict.app">www.grinddistrict.app</a> · free, in the browser, phone or desktop</p>
+
+## 25 December 2026 — Mentor and core-quality release
+
+The founder-approved production release is [4ab05ff](https://github.com/0xzahra/Grind-district/commit/4ab05ff4dea9904bbc9507ec97e8bcb18e5b0915), verified at www.grinddistrict.app. The private backup has the identical source tree for this release. No further gameplay changes are included in this documentation revision.
+
+- **Mentor:** Zahra’s original rig, face and recorded narration remain; the modest shirt and green headscarf fit, lip appearance and light ivory portrait backing are refined. The opening Internet lesson has refreshed native HD and standard video versions with the original audio, caption timing and teaching content. The other 31 film pairs and four presenter sets are unchanged and still available; their outfit refresh is pending.
+- **Guest access:** the main 3D game stays intact. The independent script-free first-lesson reader is a recovery path for failed bundles or disabled JavaScript; it does not award saved credit, progress or certificates. Video can recover from an HD load failure to the standard version while preserving the learner’s explicit play intent and location.
+- **Actual gameplay and accessibility:** verified compact Playground and Chart Lab mentor placement, depleted-cash feedback, next-day scam case resumption, starter-home listing and one-time claim, real room movement and stair transitions, actual avatar portrait, Profile/CV, and keyboard focus/return in modal sheets. Existing play-money rewards, authentication, credential and payment rules remain unchanged.
+- **Verification:** 139 completed targeted browser scenario groups across mobile-sized and desktop browser sessions, including actual WebGL and media decoding; these are not 139 players or complete playthroughs. Physical lower-end Android FPS and install, Firefox/Privy authentication, signed-in avatar and account-backed CV, actual push delivery and learner retention still require independent evidence. See [quality-loop test record](quality-loop-2026-12-24.md) and [media status](studio-campus-media.md).
+- **Next priority:** a coherent first-five-minute playable loop, useful feedback and voluntary replay, not new buildings or vanity features. Real-money checkout, mainnet EAS issuance and real withdrawals remain disabled; practice balances are nonwithdrawable.
 
 ## 24 December 2026 — Progressive Web App and connection recovery
 
