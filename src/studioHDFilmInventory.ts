@@ -21,8 +21,8 @@ export const studioHDFilmInventory: Readonly<Record<string, readonly [number,str
   "66a4b3aeb2297889d46fb1c39a152356f05b44f42d17e6fb16882af39ab90115"
  ],
  "mentor-intro": [
-  2078302,
-  "bba23b37d35922df68f9ae5b370712a59810d8ec1040e9f2885368bf66aa6676"
+  2526053,
+  "9e2d100f936fd072c3f1492a8ecf5358fdd4cc1779aac74e64d566b28d9309f0"
  ],
  "mentor-pilot": [
   8825788,

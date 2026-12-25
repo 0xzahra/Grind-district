@@ -1,8 +1,8 @@
 // Validated portrait editions. All original landscape masters remain available.
 export const portraitFilmInventory: Readonly<Record<string, readonly [number,string]>> = {
  "mentor-intro": [
-  353306,
-  "6127b146e3585104471b1bebfe91e3f67d589e080e7e976f85a017dc075cf898"
+  560474,
+  "e7051fef65a79e409fd2fb81329b0ea96d5b21fabde3a6e416916e461707118b"
  ],
  "money-exchange": [
   210529,
