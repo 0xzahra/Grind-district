@@ -103,13 +103,14 @@ export function mountStudioHud(stick: HTMLElement, routes: Routes) {
       y + HALF_KEY + 4 <= b.top || y - HALF_KEY - 4 >= b.bottom))
     const placements: Point[][] = []
     // Equal angles and a shared radius keep every tap target equally far from its neighbours.
+    // The radius and step leave a clear gap between the square editorial keys on narrow phones.
     // Keep the usual upper arc. If the player drags the joystick near the
     // top, mirror the arc below it rather than cover the first-lesson card.
     for (const vertical of [1, -1]) for (const side of [1, -1]) {
       for (const rotate of [0, -3, 3, -6, 6, -9, 9, -12, 12]) {
-        const radius = Math.max(w, h) / 2 + 44
+        const radius = Math.max(w, h) / 2 + 60
         const slots = shortcuts.map((_, i) => {
-          const angle = (-77 - i * 30.5 + rotate) * Math.PI / 180
+          const angle = (-71 - i * 31.5 + rotate) * Math.PI / 180
           return { x: cx + side * Math.cos(angle) * radius, y: cy + vertical * Math.sin(angle) * radius }
         })
         if (fits(slots)) placements.push(slots)
