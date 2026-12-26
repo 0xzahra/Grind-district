@@ -33,8 +33,8 @@ export const studioHDFilmInventory: Readonly<Record<string, readonly [number,str
   "e6d133540a5f2b5c4ef52feac757c560970c861a47f2e7378f95df8591623ae4"
  ],
  "money-budget": [
-  9475031,
-  "4bbf86e6f95fd1a87050b3f4004031b7dd5cf39d14fbb8b600cf0a1b582abaa3"
+  9489287,
+  "b0a2a1af9d5f6eb0a8a2414f83da674c5e904bc205760f9400bd5d3efaa1a59e"
  ],
  "money-exchange": [
   1039087,
