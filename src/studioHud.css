@@ -67,7 +67,7 @@ html[data-ui='light'] body.studio-hud-mounted .studio-first-step button:focus-vi
 
 /* Step 3 is scoped to touch exploration. Other input modes and legacy HUD routes stay intact. */
 #studio-hud-top, #studio-hud-dock, #studio-stick-handle, .studio-shortcut-caption { display: none; }
-@media (max-width: 820px), (orientation: portrait) {
+@media (max-width: 820px), (orientation: portrait), (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
  html body.studio-hud-mounted.touch.rail-shut:not(.studio-flying,.sheet-open,.cc-sheet-on,.selfie-mode,.drone-mode,.glass-mode,.riding,.cab-ride,.car-drive,.on-metro,.mentor-on):not(:has(#menu:not([hidden]),dialog[open],.gdesk,#login-dlg)) {
   --studio-rhs: max(12px, env(safe-area-inset-right));
   --studio-lhs: max(12px, env(safe-area-inset-left));
@@ -239,14 +239,22 @@ html[data-ui='light'] body.studio-hud-mounted .studio-first-step button:focus-vi
  }
 }
 
-@media (max-width: 820px), (orientation: portrait) {
+@media (max-width: 820px), (orientation: portrait), (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
  html body.studio-hud-mounted.touch:has(#studio-hud-top) .studio-first-step {
    top: calc(max(12px, env(safe-area-inset-top)) + 90px);
  }
 }
 
+/* On a short touch landscape, the upper card must leave room for Move below
+   it even when Move is on the left or in the center. */
+@media (orientation: landscape) and (max-height: 400px) and (pointer: coarse) {
+ html body.studio-hud-mounted.touch:has(#studio-hud-top) .studio-first-step {
+   top: calc(max(12px, env(safe-area-inset-top)) + 56px);
+ }
+}
+
 @layer playControls {
- @media (max-width: 820px), (orientation: portrait) {
+ @media (max-width: 820px), (orientation: portrait), (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
   html body.studio-hud-mounted.touch.rail-shut:not(.studio-flying,.sheet-open,.cc-sheet-on,.selfie-mode,.drone-mode,.glass-mode,.riding,.cab-ride,.car-drive,.on-metro,.mentor-on):not(:has(#menu:not([hidden]),dialog[open],.gdesk,#login-dlg)) #stick.studio-stick-custom {
     position: fixed!important; inset: var(--studio-stick-y) auto auto var(--studio-stick-x)!important;
   }
@@ -267,7 +275,7 @@ html[data-ui='light'] body.studio-hud-mounted .studio-first-step button:focus-vi
 }
 
 @layer cityMentor {
- @media (max-width: 820px), (orientation: portrait) {
+ @media (max-width: 820px), (orientation: portrait), (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
   html body.studio-hud-mounted.touch.rail-shut.studio-shortcuts-attached:not(.studio-flying,.sheet-open,.cc-sheet-on,.selfie-mode,.drone-mode,.glass-mode,.riding,.cab-ride,.car-drive,.on-metro,.mentor-on):not(:has(#menu:not([hidden]),dialog[open],.gdesk,#login-dlg)) :is(#ask-zahra.gd-city-face,#city-metas) {
     inset: var(--studio-shortcut-y) auto auto var(--studio-shortcut-x)!important;
   }
@@ -533,7 +541,7 @@ html[data-ui='light'] body.studio-hud-mounted .studio-first-step button:focus-vi
   html body.studio-hud-mounted #cc-sheet .mh-library :is(.mh-chain-list a,.mh-kym,.mh-chain-list code) {color:var(--sp-ink)!important}
 }
 /* Compact mobile header, with a larger wordmark but no lost visitor counts. */
-@media(max-width:820px),(orientation:portrait){
+@media(max-width:820px),(orientation:portrait),(orientation:landscape) and (max-height:500px) and (pointer:coarse){
  html body.studio-hud-mounted #studio-hud-top button svg{width:18px!important;height:18px!important;}
  html body.studio-hud-mounted #studio-hud-top .studio-hud-brand{min-height:40px!important;}
  html body.studio-hud-mounted #studio-hud-top .studio-hud-wallet :is(b,small){white-space:nowrap;}
@@ -574,7 +582,7 @@ html body.studio-hud-mounted #gd-modal .rp-card .rp-chat-reply{padding:6px 9px!i
 }
 
 /* Protect the full all-time visitor total from global text wrapping. */
-@media(max-width:820px),(orientation:portrait){
+@media(max-width:820px),(orientation:portrait),(orientation:landscape) and (max-height:500px) and (pointer:coarse){
  html body.studio-hud-mounted #city-status-row button#online-chip{min-width:fit-content!important;max-width:none!important;white-space:nowrap!important;flex-wrap:nowrap!important;}
  html body.studio-hud-mounted #city-status-row button#online-chip b{min-width:max-content!important;max-width:none!important;flex:none!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;font-variant-numeric:tabular-nums;font-size:clamp(9px,2.8vw,11px)!important;line-height:1!important;}
  html body.studio-hud-mounted #city-status-row button#online-chip::before{width:5px!important;height:5px!important;}
@@ -594,7 +602,7 @@ html body.studio-hud-mounted #city-status-row button#online-chip {
   display:inline-flex!important; align-items:center!important;
   white-space:nowrap!important; flex-wrap:nowrap!important; justify-content:center!important;
 }
-@media(max-width:820px),(orientation:portrait){
+@media(max-width:820px),(orientation:portrait),(orientation:landscape) and (max-height:500px) and (pointer:coarse){
   html body.studio-hud-mounted.touch.rail-shut #city-status-row{align-items:center!important;}
   html body.studio-hud-mounted.touch.rail-shut #city-status-row button#online-chip{
     height:44px!important;min-height:44px!important;min-block-size:44px!important;

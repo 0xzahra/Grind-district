@@ -1744,6 +1744,13 @@
       "body": "The Discover page now highlights your first free lesson, practical learning, recorded outcomes and partnership enquiries for communities and universities.",
       "push": false,
       "email": false
+    },
+    {
+      "id": "u1226-mobile-campus-privacy",
+      "title": "Easier movement, learning and privacy choices",
+      "body": "Mobile controls stay reachable, your reading preference follows you between lessons, and Money and Web eras have refreshed mentor films. You can also choose whether to share optional gameplay analytics.",
+      "push": false,
+      "email": false
     }
   ]
 }

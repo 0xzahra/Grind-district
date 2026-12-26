@@ -1,3 +1,4 @@
+import { acceptedAnalyticsReceipt } from '../src/analyticsConsentCore.js'
 import { previewJourney, previewTotals } from './_previewStats.js'
 import { createClient } from '@supabase/supabase-js'
 import { stocksHandler } from './_stocks.js'
@@ -10,7 +11,7 @@ import { collectFunnel, funnelAllowed } from './_funnel.js'
 
 // Accepts batched client events and inserts them with the service role. 202 no-op until env vars exist.
 const NAMES = new Set<string>(STATS_EVENT_NAMES)
-type Req = { method?: string; query?: Record<string, string | string[] | undefined>; body?: { events?: Array<Record<string, unknown>> } }
+type Req = { method?: string; query?: Record<string, string | string[] | undefined>; body?: { events?: Array<Record<string, unknown>>; consent?: unknown } }
 type Res = { status(n: number): { json(b: unknown): void } }
 
 export default async function handler(req: Req, res: Res) {
@@ -76,15 +77,18 @@ export default async function handler(req: Req, res: Res) {
     return res.status(200).json(out)
   }
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' })
+  const consent = acceptedAnalyticsReceipt(req.body?.consent)
+  // Stale clients and unconsented requests do not write analytics; public GETs remain unaffected.
+  if (!consent) return res.status(200).json({ stored: 0, note: 'analytics opt-in required' })
   const url = process.env.SUPABASE_URL
   const service = process.env.SUPABASE_SERVICE_ROLE_KEY
   const anon = process.env.SUPABASE_ANON_KEY ?? process.env.VITE_SUPABASE_ANON_KEY
   if (!url || !(service || anon)) return res.status(202).json({ stored: 0, note: 'tracking not configured' })
-  const rows = (req.body?.events ?? []).slice(0, 200).filter((e) => NAMES.has(String(e.name))).map((e) => ({
+  const rows = (req.body?.events ?? []).slice(0, 200).filter((e) => NAMES.has(String(e.name)) && typeof e.at === 'string' && Date.parse(e.at) >= Date.parse(consent.at)).map((e) => ({
     name: String(e.name),
     anon_id: String(e.anon_id ?? '').slice(0, 64),
     session_id: String(e.session_id ?? '').slice(0, 64),
-    props: publicEventProps(String(e.name), (typeof e.props === 'object' && e.props ? e.props : {}) as Record<string, unknown>),
+    props: { ...publicEventProps(String(e.name), (typeof e.props === 'object' && e.props ? e.props : {}) as Record<string, unknown>), consent_version: consent.version, consent_at: consent.at },
     client_at: typeof e.at === 'string' ? e.at : null,
   }))
   if (!rows.length) return res.status(200).json({ stored: 0 })

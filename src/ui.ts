@@ -12,6 +12,7 @@ import './boutiqueDesktop.css'
 import { browseWardrobe, wardrobeView, pieceDetails, type Collection } from './boutiqueGrid.ts'
 import { shadePicker } from './boutiqueAppearance.ts'
 import { controlsSetting, setUiLight } from './playControls.ts'
+import { analyticsReceipt, openPrivacySettings } from './analyticsConsent.ts'
 import { settingsGroup, settingsRow, rememberSettings } from './settingsPanel.ts'
 import { installControl } from './pwa.ts'
 import { aboutCity, founderLinks } from './about.ts'
@@ -1079,8 +1080,10 @@ export function mountUi(
         // first: the player has never passed a course and has not opened one before on this device.
         let fresh = !Object.values(save.skills).some((skill) => skill?.passed)
         try {
-          if (localStorage.getItem('gd.firstCourseStarted')) fresh = false
-          else if (fresh) localStorage.setItem('gd.firstCourseStarted', '1')
+          if (analyticsReceipt()) {
+            if (localStorage.getItem('gd.firstCourseStarted')) fresh = false
+            else if (fresh) localStorage.setItem('gd.firstCourseStarted', '1')
+          }
         } catch { /* private mode: still log the start */ }
         track('course_start', { course: id, first: fresh })
         if (fresh) trackFunnelOnce('first_course_start', { course: id })
@@ -1119,9 +1122,18 @@ export function mountUi(
           if (section && qualifies()) void openSectionCertificate(section.id, verify)
       }
       const translated = lang()==='ha' && !!hausaStudy(course)
-      const textButton = () => button(translated?'Karanta darasin Hausa':'Read lesson (text only)', 'ghost', showText)
+      // An explicit reading choice belongs to the learner's session, not one
+      // particular course. It survives the first-pass CV and city case.
+      const studyModeKey = 'gd.studio.studyMode'
+      const rememberStudyMode = (mode: 'text' | 'film') => {
+        try { sessionStorage.setItem(studyModeKey, mode) } catch { /* private mode */ }
+      }
+      const prefersTextStudy = () => {
+        try { return sessionStorage.getItem(studyModeKey) === 'text' } catch { return false }
+      }
+      const textButton = () => button(translated?'Karanta darasin Hausa':'Read lesson (text only)', 'ghost', () => { rememberStudyMode('text'); showText() })
       const showText = () => {
-        body.replaceChildren(textStudy({course,title:lessonDisplayTitle(id),hausa:translated,back:showList,film:showFilm,track:recordTrack,finish:finishCourse}))
+        body.replaceChildren(textStudy({course,title:lessonDisplayTitle(id),hausa:translated,back:showList,film:() => { rememberStudyMode('film'); showFilm() },track:recordTrack,finish:finishCourse}))
         body.closest('.sheet-card')?.scrollTo(0,0)
       }
       const showFilm = () => {
@@ -1145,7 +1157,7 @@ export function mountUi(
       body.replaceChildren(textButton(),player)
       }
       const lowData = new URLSearchParams(location.search).get('study')==='1'||(navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData
-      if(translated || lowData)showText();else showFilm()
+      if(translated || lowData || prefersTextStudy())showText();else showFilm()
 
     }
     if (courseHold) { const c = courseHold; courseHold = null; showCourse(c, autoplayFirstLesson) } else showList()
@@ -1980,7 +1992,8 @@ export function mountUi(
       ),
       settingsGroup('voice', 'Voice chat', ['Mic test'], voiceBox),
       settingsGroup('alerts', 'Notifications', [notificationsOn() ? 'On' : 'Off'], notifyRow, schedule),
-      settingsGroup('support', 'Support', ['Install app', 'About', 'Tips'],
+      settingsGroup('support', 'Support', ['Install app', 'Privacy', 'About'],
+        button('Privacy choices', 'ghost', openPrivacySettings),
         installControl('ghost'),
         para('Install from a supported browser. Gameplay and account features require a connection; offline study is not recorded.', 'muted'),
         support,

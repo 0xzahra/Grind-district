@@ -1,0 +1,17 @@
+.gd-privacy-surface {
+  color:#f8f4e8!important;background:#10392c!important;border:1px solid #d4b475!important;
+  border-radius:14px!important;padding:12px!important;box-sizing:border-box!important;text-align:left!important;
+  font:500 13px/1.35 system-ui,sans-serif!important;box-shadow:0 5px 18px #07171165;
+}
+.gd-privacy-banner {position:absolute;z-index:70;top:36%;left:50%;transform:translateX(-50%);width:min(350px,calc(100% - 28px));}
+.gd-privacy-surface h2 {font:700 15px/1.2 system-ui,sans-serif!important;color:inherit!important;margin:0 0 4px!important;}
+.gd-privacy-surface p {font:inherit!important;color:inherit!important;margin:0 0 5px!important;}
+.gd-privacy-surface a {color:#f8f4e8!important;font-weight:600;text-decoration:underline;display:inline-block;margin-bottom:5px}
+.gd-privacy-actions {display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.gd-privacy-surface button {font:600 12px/1.2 system-ui,sans-serif!important;color:#102e25!important;background:#f8f4e8!important;border:1px solid #d4b475!important;border-radius:8px!important;min-height:44px!important;padding:7px!important;white-space:normal!important;}
+.gd-privacy-surface :is(a,button):focus-visible {outline:3px solid #00e676!important;outline-offset:2px}
+#gd-privacy-settings {width:min(390px,calc(100% - 24px));max-height:90dvh;overflow:auto;z-index:2147483646;}
+#gd-privacy-settings::backdrop {background:#03170e9e}
+#gd-privacy-settings > button {margin-top:7px;width:100%}
+@media (min-width:800px) {.gd-privacy-banner{left:auto;right:22px;top:35%;transform:none}}
+@media (max-height:490px) {.gd-privacy-banner{top:12px;left:8px;right:auto;transform:none;width:min(300px,42vw);max-height:calc(100dvh - 24px);overflow:auto}}

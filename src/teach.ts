@@ -850,12 +850,12 @@ export function openJoin(code = '', name = ''): void {
   if (live && hostRoom && !code) { showHost(); return }
   const sh = shell('Class quiz', 'Live quizzes for a class', closeModal)
   const codeIn = el('input', 'tq-input tq-codein'); codeIn.placeholder = '• • •  • • •'; codeIn.autocomplete = 'off'; codeIn.setAttribute('autocapitalize', 'characters'); codeIn.spellcheck = false; codeIn.maxLength = 9; codeIn.value = cleanCode(code); codeIn.setAttribute('aria-label', 'Quiz code')
-  const nameIn = el('input', 'tq-input'); nameIn.placeholder = 'Your name'; nameIn.maxLength = LIMITS.name; nameIn.value = name || myName(); nameIn.setAttribute('autocomplete', 'nickname'); nameIn.setAttribute('aria-label', 'Your name')
+  const nameIn = el('input', 'tq-input'); nameIn.placeholder = 'Teacher-assigned nickname'; nameIn.maxLength = LIMITS.name; nameIn.value = name || myName(); nameIn.setAttribute('autocomplete', 'nickname'); nameIn.setAttribute('aria-label', 'Your name')
   const err = el('p', 'gm-warn')
   const go = () => {
     const c = cleanCode(codeIn.value), n = cleanText(nameIn.value, LIMITS.name)
     if (!isCode(c)) { err.textContent = 'The code is 6 letters and numbers. Your teacher sees it on their screen after they press Run live.'; codeIn.focus(); return }
-    if (!n) { err.textContent = 'Type your name so your teacher knows it is you.'; nameIn.focus(); return }
+    if (!n) { err.textContent = 'Use a class nickname or a code your teacher gave you.'; nameIn.focus(); return }
     store(K_NAME, n)
     let pid = ''
     try { pid = sessionStorage.getItem(`gd.quiz.pid.${c}`) ?? '' } catch { /* */ }
@@ -876,10 +876,10 @@ export function openJoin(code = '', name = ''): void {
   who.append(student, teacher)
   sh.body.append(
     who,
-    el('p', 'an-says', 'Your teacher presses Run live and a 6-letter code appears on their screen. Type it here with your name. No account needed.'),
+    el('p', 'an-says', 'Your teacher presses Run live and a 6-letter code appears on their screen. Type it here with a class nickname, not your full name. No account needed.'),
     el('label', 'tq-label', 'Code from your teacher'), codeIn, el('label', 'tq-label', 'Your name'), nameIn, err,
     keys(key('Join', 'gm-go', go)),
-    el('p', 'gm-meta', 'Your teacher sees your name, your answers, and how many Grind District lessons you have passed.'),
+    el('p', 'gm-meta', 'Your teacher sees your nickname, answers and lesson count, and can export results. If you are under 18, join only with appropriate parent or school permission. Do not enter a full name or other private information.'),
   )
   window.setTimeout(() => (codeIn.value ? nameIn : codeIn).focus(), 60)
 }
