@@ -22,7 +22,7 @@ Local-only checks (fresh Anvil, no public transaction, synthetic fixtures labell
 
 - Existing `tests/eas-test-proof.check.mts` passed.
 - Existing `tests/eas-fork.check.mts` on Base Sepolia EAS runtime: schema registration, delegated attestation, receipt verification, revocation, and rejection of the revoked proof.
-- Replay: resubmitting the same signed delegated request was rejected after the issuer nonce advanced from 1 to 2. A newly signed request for the same credential and recipient was accepted as a second, different attestation. EAS prevents replaying one signed request, but the app has no duplicate-proof check yet. A duplicate policy is still needed before production.
+- Replay: resubmitting the same signed delegated request was rejected after the issuer nonce advanced from 1 to 2. A newly signed request for the same credential and recipient was accepted as a second, different attestation. EAS prevents replaying one signed request, but the app has no duplicate-proof check yet. A duplicate policy was still needed before production; it is now prepared below (Duplicate-proof prevention).
 
 ## Base mainnet (read-only check, 26 December 2026)
 
@@ -61,7 +61,18 @@ The on-chain data is `credentialHash`, `courseId` and `issuedAt`. `credentialHas
 
 1. An authenticated, consented earned-certificate test on Base Sepolia, submitted by the learner's own wallet, then receipt verification.
 2. Approval to revoke that test attestation with the test issuer, to verify revocation on the public test network.
-3. A duplicate-proof policy.
+3. Review and approve the prepared duplicate-proof policy below, and approve applying its migration.
 4. Approval of the exact mainnet schema registration transaction, the sender, and its gas.
 5. Creation and approval of a separate production issuer, and who pays gas.
 6. Approval of production activation. Mainnet issuance stays disabled until then.
+
+## Duplicate-proof prevention (prepared 26 December 2026, not wired, not applied)
+
+Policy: one course proof per credential commitment per chain, whatever recipient wallet submits it. The deterministic key is `keccak256(abi.encode(chainId, schemaUid, credentialHash))`, where `credentialHash` is the existing commitment `keccak256("grinddistrict:eas:credential:v2:" + certId)`.
+
+- `api/_certEasDuplicate.ts`: `prepareProofOnce(store, { credential, network, knownAttestations })`. The first request atomically claims the key and returns the unsigned proof data (`outcome: 'prepared'`). Any later or concurrent request for the same commitment returns `outcome: 'duplicate'` with the existing record and reason `in-progress`, `already-issued`, or `already-attested-onchain` (when a known active attestation for the commitment is supplied). A revoked prior on-chain attestation does not block. `confirmProofIssued` records the attestation UID idempotently. `releaseReservation` frees only a reservation that was never submitted, so a learner can retry.
+- Base mainnet requests are refused with `MainnetIssuanceDisabledError` while `EAS_MAINNET_ISSUANCE_ENABLED` is false, and nothing is stored.
+- Records hold only the key, commitment, public `courseId`, `issuedAt`, chain, status and attestation UID. No name, email, username or raw certificate ID.
+- `supabase/migrations/20261226130000_eas_credential_proofs.sql`: table with `PRIMARY KEY (proof_key)` and `UNIQUE (chain_id, schema_uid, credential_hash)`, RLS on, service role only. Prepared only, not applied to any database.
+- Not imported by any route, the certificate mint, the CV, or the Base Sepolia preview path. Wiring it into issuance is a later reviewed change.
+- `tests/eas-duplicate-proof.check.mts`: offline checks for first request, repeats, 25 concurrent calls, release and retry, on-chain duplicates, the mainnet refusal, and zero PII.
