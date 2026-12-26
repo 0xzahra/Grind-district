@@ -26,7 +26,11 @@ const tables: Record<string, Row[]> = {
   player_grants: [],
   // Saved progress: fay passed two lessons this week (logged with times) and one long ago (no log line left);
   // ann's save repeats a course she also passed by exam (must count once); gus has a save but no username.
-  players: [{ privy_user_id: 'f', username: 'fay' }, { privy_user_id: 'a', username: 'ann' }],
+  players: [
+    { privy_user_id: 'f', username: 'fay' }, { privy_user_id: 'a', username: 'ann' },
+    { privy_user_id: 'b', username: 'bob' }, { privy_user_id: 'c', username: 'cy' },
+    { privy_user_id: 'd', username: 'dee' }, { privy_user_id: 'e', username: 'eve' }, { privy_user_id: 'z', username: 'zed' },
+  ],
   player_progress: [
     { privy_user_id: 'f', updated_at: 'NOW', skills: { [LB_COURSES[3]!]: { passed: true }, [LB_COURSES[4]!]: { passed: true }, [LB_COURSES[5]!]: { passed: true }, [LB_COURSES[6]!]: { passed: false } },
       activities: [{ kind: 'skill', label: `Passed ${CERT_COURSES[LB_COURSES[3]!]}`, at: 0 }, { kind: 'skill', label: `Passed ${CERT_COURSES[LB_COURSES[4]!]}`, at: 0 }, { kind: 'money', label: 'Course bonus', at: 0 }] },
@@ -187,6 +191,21 @@ tables.player_progress.push({
 })
 const historic = (await loadSavedPasses(db, mon, wed)).filter((r) => r.uid === 'historic')
 expect('renamed trilemma counts once at the old recorded time', historic.length === 1 && historic[0]?.course === 'trilemma' && historic[0].at === mon + 1000)
+
+// Historical exam rows must not create a clickable profile for an absent account.
+tables.cert_passes.push(pass('deleted', 'abi', LB_COURSES[0]!, mon + 700))
+tables.cert_passes.push(pass('renamed', 'old_handle', LB_COURSES[0]!, mon + 900))
+tables.players.push({ privy_user_id: 'renamed', username: 'new_handle' })
+// An old handle being reused by a different account does not transfer the former owner's pass.
+tables.players.push({ privy_user_id: 'reused', username: 'old_handle' })
+resetBoardCache()
+const cleanBoard = (await buildBoard(db, 'renamed', wed))!
+const shown = [...cleanBoard.climbing, ...cleanBoard.finished, ...cleanBoard.week, ...cleanBoard.lastWeek]
+expect('deleted/absent player historical pass is excluded', !shown.some(r=>r.user==='abi'))
+expect('renamed player keeps one verified completion under the current handle', cleanBoard.climbing.some(r=>r.user==='new_handle'&&r.passed===1&&r.verified===1))
+expect('reused old handle does not inherit historical pass', !shown.some(r=>r.user==='old_handle'))
+expect('actual pass rows remain intact', tables.cert_passes.some(r=>r.username==='abi'&&r.privy_user_id==='deleted'))
+expect('guest standings count only current accounts with passed lessons', (await publicScores(db, wed))!.learners===9)
 
 if (fails) { console.error(`${fails} leaderboard check(s) failed`); process.exit(1) }
 console.log('ok - leaderboard: public score projection, no identity leaks, offline states, private weekly claim once')
