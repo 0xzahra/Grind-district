@@ -382,6 +382,14 @@ if (entryUrl.searchParams.has('lesson') && (lessonAccount==='signin'||lessonAcco
   void chooseAge().then(ok=>{if(ok)void import('./login.ts').then(m=>m.openLogin('',lessonAccount))})
 }
 window.dispatchEvent(new Event('gd:ready'))
+// A shared Web3 Metas link (?metas=1 or ?practice=metas) opens the timeline and quiz straight away,
+// on top of the title screen, so a first-time visitor never has to enter the city to find it.
+{
+  const metasParam = entryUrl.searchParams.get('metas')
+  if (metasParam === '1' || entryUrl.searchParams.get('practice') === 'metas') {
+    void import('./web3Metas.ts').then((m) => m.openWeb3Metas()).catch(() => undefined)
+  }
+}
 // Explicit replay and guide links use the same path picker and renderer.
 // "Play free" from either page still opens the lobby rather than forcing a tour.
 const entrySource = entryUrl.searchParams.get('src')

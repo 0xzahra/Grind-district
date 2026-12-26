@@ -43,3 +43,19 @@
 .meta-exhibit .meta-topbar{position:sticky;top:-16px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fbf8ef;margin:-16px -16px 12px;padding:8px 14px;border-bottom:1px solid #b7c6b6}
 .meta-exhibit .meta-close{position:static;float:none}
 .meta-exhibit .meta-desk h3{padding-inline-end:0}
+
+/* Share card and copy link controls */
+.meta-exhibit .meta-topbar{flex-wrap:wrap;row-gap:6px}
+.meta-exhibit .meta-topbar>strong{font-size:1rem;white-space:nowrap}
+.meta-exhibit .meta-share-actions{display:flex;align-items:center;gap:6px;margin-inline-start:auto;flex-wrap:wrap;justify-content:flex-end}
+.meta-exhibit :is(.meta-share,.meta-copy){min-height:44px;padding:4px 12px;border:1px solid #829d8e;border-radius:10px;background:#eef4eb;color:#144233;cursor:pointer;font-weight:650;white-space:nowrap}
+.meta-exhibit .meta-share{background:#175b44;border-color:#175b44;color:#fff}
+.meta-exhibit :is(.meta-share,.meta-copy):disabled{opacity:.6;cursor:progress}
+.meta-exhibit .meta-quiz-share{justify-self:start}
+.meta-exhibit .meta-share-status{margin:0 0 8px;min-height:0;font-size:.82rem;font-weight:650;color:#175b44;text-align:end}
+.meta-exhibit .meta-share-status:empty{display:none}
+@media (max-width:420px){
+  .meta-exhibit .meta-topbar{padding:8px 10px}
+  .meta-exhibit .meta-share-actions{gap:5px}
+  .meta-exhibit :is(.meta-share,.meta-copy,.meta-close){padding:4px 9px;font-size:.86rem}
+}

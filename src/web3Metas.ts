@@ -82,7 +82,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = '') 
   return n
 }
 
-export function web3MetasPanel() {
+export function web3MetasPanel(onQuizChange: () => void = () => {}) {
   const root = el('section', '', 'meta-desk')
   root.setAttribute('aria-label', 'Web3 meta timeline')
   const head = el('h3', 'How Web3 trends evolve')
@@ -132,16 +132,286 @@ export function web3MetasPanel() {
     choices.append(choice)
     return choice
   })
+  let quiz: QuizResult | null = null
+  const quizShare = el('button', 'Share your card', 'meta-share meta-quiz-share')
+  quizShare.type = 'button'
+  quizShare.hidden = true
   check.onclick = () => {
     if (selected.size !== 2) return
     const picked = [...selected].map(i => signals[i]!)
-    answer.replaceChildren(el('strong', picked.every(x => x.useful) ? 'Two useful clues' : 'Take another look'))
+    const correct = picked.every(x => x.useful)
+    quiz = { correct, picked: picked.map(x => ({ label: x.label, useful: x.useful })) }
+    answer.replaceChildren(el('strong', correct ? 'Two useful clues' : 'Take another look'))
     for (const x of picked) answer.append(el('span', (x.useful ? 'Useful: ' : 'Weak on its own: ') + x.why))
+    quizShare.hidden = false
+    onQuizChange()
   }
   exercise.append(el('h4', 'Spot a trend that could last'), el('p', 'A new trend takes off. Which two clues suggest it could outlast the hype?'),
-    choices, check, answer, el('p', 'Try it with two real examples: one from a rising market and one from a falling market. A pattern gives you something to check, not a forecast.', 'meta-takeaway'))
+    choices, check, answer, quizShare, el('p', 'Try it with two real examples: one from a rising market and one from a falling market. A pattern gives you something to check, not a forecast.', 'meta-takeaway'))
   root.append(basis, timeline, exercise)
-  return { root, heading: head }
+  return { root, heading: head, quizShare, getQuiz: () => quiz }
+}
+
+
+export type QuizResult = { correct: boolean; picked: { label: string; useful: boolean }[] }
+
+export const METAS_URL = 'https://www.grinddistrict.app/?metas=1'
+const CARD_FILE = 'grind-district-web3-metas-card.png'
+
+function loadLogo(): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
+    const img = new Image()
+    img.decoding = 'async'
+    const timer = window.setTimeout(() => resolve(null), 6000)
+    img.onload = () => { window.clearTimeout(timer); resolve(img.naturalWidth ? img : null) }
+    img.onerror = () => { window.clearTimeout(timer); resolve(null) }
+    img.src = '/brand/logo-new.png'
+  })
+}
+
+function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
+  const words = text.split(/\s+/)
+  const lines: string[] = []
+  let line = ''
+  for (const word of words) {
+    const next = line ? line + ' ' + word : word
+    if (ctx.measureText(next).width > maxWidth && line) { lines.push(line); line = word }
+    else line = next
+  }
+  if (line) lines.push(line)
+  return lines
+}
+
+function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+  ctx.beginPath()
+  ctx.moveTo(x + r, y)
+  ctx.arcTo(x + w, y, x + w, y + h, r)
+  ctx.arcTo(x + w, y + h, x, y + h, r)
+  ctx.arcTo(x, y + h, x, y, r)
+  ctx.arcTo(x, y, x + w, y, r)
+  ctx.closePath()
+}
+
+/** Publication-grade 1080x1350 editorial card of the nine Web3 eras, plus the quiz takeaway when checked. */
+export async function renderMetasCard(quiz: QuizResult | null): Promise<Blob> {
+  const W = 1080, H = 1350
+  const canvas = document.createElement('canvas')
+  canvas.width = W; canvas.height = H
+  const ctx = canvas.getContext('2d')
+  if (!ctx) throw new Error('Canvas unavailable')
+  const [logo] = await Promise.all([
+    loadLogo(),
+    document.fonts?.load('800 64px Outfit').catch(() => undefined),
+    document.fonts?.load('700 34px "Inter Variable"').catch(() => undefined),
+    document.fonts?.load('500 26px "Inter Variable"').catch(() => undefined),
+  ])
+  const FOREST = '#0b1f19', IVORY = '#f7f4ec', GOLD = '#c8a862', EMERALD = '#00e676'
+  const MUTED = '#b9c7bb', HAIR = 'rgba(200,168,98,0.38)'
+  const display = (px: number, weight = 800) => `${weight} ${px}px Outfit, "Inter Variable", system-ui, sans-serif`
+  const body = (px: number, weight = 500) => `${weight} ${px}px "Inter Variable", Inter, system-ui, sans-serif`
+
+  ctx.fillStyle = FOREST
+  ctx.fillRect(0, 0, W, H)
+  // Flat ivory margin frame with a gold hairline, no glow.
+  ctx.strokeStyle = HAIR
+  ctx.lineWidth = 2
+  ctx.strokeRect(36, 36, W - 72, H - 72)
+  ctx.strokeStyle = 'rgba(247,244,236,0.10)'
+  ctx.lineWidth = 1
+  ctx.strokeRect(48, 48, W - 96, H - 96)
+
+  const L = 84, R = W - 84
+  // Header: logo tile + wordmark
+  const logoSize = 104, logoY = 78
+  if (logo) {
+    ctx.save()
+    roundRect(ctx, L, logoY, logoSize, logoSize, 18)
+    ctx.clip()
+    // The brand PNG is a wide green field with the shrimp; crop to the shrimp.
+    const sw = logo.naturalWidth, sh = logo.naturalHeight
+    const side = Math.min(sw, sh)
+    ctx.drawImage(logo, (sw - side) / 2, (sh - side) / 2, side, side, L, logoY, logoSize, logoSize)
+    ctx.restore()
+  } else {
+    ctx.fillStyle = EMERALD
+    roundRect(ctx, L, logoY, logoSize, logoSize, 18)
+    ctx.fill()
+    ctx.fillStyle = FOREST
+    ctx.font = display(44)
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+    ctx.fillText('GD', L + logoSize / 2, logoY + logoSize / 2 + 2)
+    ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic'
+  }
+  ctx.strokeStyle = HAIR
+  ctx.lineWidth = 1.5
+  roundRect(ctx, L, logoY, logoSize, logoSize, 18)
+  ctx.stroke()
+
+  ctx.fillStyle = IVORY
+  ctx.font = display(40)
+  ctx.fillText('GRIND DISTRICT', L + logoSize + 28, logoY + 46)
+  ctx.fillStyle = GOLD
+  ctx.font = body(24, 650)
+  ctx.fillText('A playable learning city for digital skills', L + logoSize + 28, logoY + 84)
+
+  ctx.fillStyle = GOLD
+  ctx.font = body(24, 700)
+  ctx.textAlign = 'end'
+  ctx.fillText('WEB3 METAS', R, logoY + 44)
+  ctx.fillStyle = MUTED
+  ctx.font = body(22, 500)
+  ctx.fillText('Timeline and quiz', R, logoY + 80)
+  ctx.textAlign = 'start'
+
+  let y = logoY + logoSize + 40
+  ctx.strokeStyle = HAIR
+  ctx.lineWidth = 1.5
+  ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(R, y); ctx.stroke()
+
+  y += 78
+  ctx.fillStyle = IVORY
+  ctx.font = display(68)
+  ctx.fillText('Web3 Metas: 2016 to 2026', L, y)
+  y += 44
+  ctx.fillStyle = MUTED
+  ctx.font = body(27, 500)
+  ctx.fillText('Nine eras of Web3 trends, and the clue worth checking next time.', L, y)
+
+  // Timeline rows
+  y += 34
+  const footerTop = H - 150
+  const quizH = quiz ? 150 : 0
+  const listBottom = footerTop - 28 - quizH - (quiz ? 22 : 0)
+  const rowH = (listBottom - y) / web3Metas.length
+  web3Metas.forEach((meta, i) => {
+    const top = y + i * rowH
+    ctx.strokeStyle = 'rgba(247,244,236,0.12)'
+    ctx.lineWidth = 1
+    ctx.beginPath(); ctx.moveTo(L, top); ctx.lineTo(R, top); ctx.stroke()
+    const mid = top + rowH / 2
+    // index
+    ctx.fillStyle = GOLD
+    ctx.font = display(30, 700)
+    ctx.textBaseline = 'middle'
+    ctx.fillText(String(i + 1).padStart(2, '0'), L, mid)
+    // era column
+    const eraX = L + 62
+    ctx.fillStyle = EMERALD
+    ctx.font = body(23, 700)
+    const eraLines = meta.era.split(' · ')
+    ctx.fillText(eraLines[0] ?? meta.era, eraX, mid - 15)
+    ctx.fillStyle = MUTED
+    ctx.font = body(20, 550)
+    ctx.fillText(eraLines[1] ?? '', eraX, mid + 16)
+    // title + signal
+    const tx = L + 330
+    ctx.fillStyle = IVORY
+    ctx.font = body(29, 700)
+    ctx.fillText(meta.title, tx, mid - 16)
+    ctx.fillStyle = MUTED
+    ctx.font = body(22, 500)
+    const firstSentence = meta.signal.split(/(?<=\.)\s/)[0] ?? meta.signal
+    const sig = wrap(ctx, firstSentence, R - tx)[0] ?? firstSentence
+    ctx.fillText(sig, tx, mid + 18)
+    ctx.textBaseline = 'alphabetic'
+  })
+  const listEnd = y + web3Metas.length * rowH
+  ctx.strokeStyle = 'rgba(247,244,236,0.12)'
+  ctx.beginPath(); ctx.moveTo(L, listEnd); ctx.lineTo(R, listEnd); ctx.stroke()
+
+  if (quiz) {
+    const qTop = listEnd + 22
+    ctx.fillStyle = '#10291f'
+    roundRect(ctx, L, qTop, R - L, quizH, 16)
+    ctx.fill()
+    ctx.strokeStyle = quiz.correct ? EMERALD : GOLD
+    ctx.lineWidth = 2
+    roundRect(ctx, L, qTop, R - L, quizH, 16)
+    ctx.stroke()
+    ctx.fillStyle = GOLD
+    ctx.font = body(21, 700)
+    ctx.fillText('2-CLUE QUIZ TAKEAWAY', L + 28, qTop + 40)
+    ctx.fillStyle = IVORY
+    ctx.font = display(34, 700)
+    ctx.fillText(quiz.correct ? 'Two useful clues' : 'Take another look', L + 28, qTop + 82)
+    ctx.fillStyle = MUTED
+    ctx.font = body(22, 500)
+    const note = quiz.correct
+      ? 'Returning users and working tools are stronger clues than hype.'
+      : 'Repeated forecasts and one winner\'s story are weak clues on their own.'
+    ctx.fillText(note, L + 28, qTop + 118)
+  }
+
+  // Footer
+  ctx.strokeStyle = HAIR
+  ctx.lineWidth = 1.5
+  ctx.beginPath(); ctx.moveTo(L, footerTop); ctx.lineTo(R, footerTop); ctx.stroke()
+  ctx.fillStyle = IVORY
+  ctx.font = body(30, 700)
+  ctx.fillText('grinddistrict.app/?metas=1', L, footerTop + 62)
+  ctx.fillStyle = MUTED
+  ctx.font = body(22, 500)
+  ctx.fillText('Open the timeline and try the 2-clue quiz', L, footerTop + 98)
+  ctx.fillStyle = GOLD
+  ctx.font = body(26, 700)
+  ctx.textAlign = 'end'
+  ctx.fillText('ZU LABS LTD', R, footerTop + 62)
+  ctx.textAlign = 'start'
+
+  const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/png'))
+  if (!blob) throw new Error('PNG export failed')
+  return blob
+}
+
+function downloadBlob(blob: Blob) {
+  const href = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = href
+  a.download = CARD_FILE
+  a.rel = 'noopener'
+  document.body.append(a)
+  a.click()
+  a.remove()
+  window.setTimeout(() => URL.revokeObjectURL(href), 4000)
+}
+
+async function shareMetasCard(getQuiz: () => QuizResult | null, say: (m: string) => void) {
+  let blob: Blob
+  try { blob = await renderMetasCard(getQuiz()) } catch { say('Could not make the card on this device.'); return }
+  const file = new File([blob], CARD_FILE, { type: 'image/png' })
+  const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean }
+  if (typeof nav.share === 'function' && nav.canShare?.({ files: [file] })) {
+    try {
+      await nav.share({ files: [file], title: 'Web3 Metas: 2016 to 2026', text: 'Nine eras of Web3 trends, and the clue worth checking next time.', url: METAS_URL })
+      say('Card shared')
+      return
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') { say(''); return }
+    }
+  }
+  downloadBlob(blob)
+  say('Card saved')
+}
+
+async function copyMetasLink(say: (m: string) => void) {
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error('no clipboard')
+    await navigator.clipboard.writeText(METAS_URL)
+    say('Link copied')
+    return
+  } catch { /* fall back to a hidden field */ }
+  try {
+    const field = document.createElement('textarea')
+    field.value = METAS_URL
+    field.setAttribute('readonly', '')
+    field.style.position = 'fixed'
+    field.style.opacity = '0'
+    document.body.append(field)
+    field.select()
+    const ok = document.execCommand('copy')
+    field.remove()
+    say(ok ? 'Link copied' : METAS_URL)
+  } catch { say(METAS_URL) }
 }
 
 export function openWeb3Metas(previous = document.activeElement) {
@@ -158,10 +428,33 @@ export function openWeb3Metas(previous = document.activeElement) {
       if (previous instanceof HTMLElement && previous.isConnected) previous.focus({preventScroll:true})
     })
   }
-  const {root, heading} = web3MetasPanel()
+  const status = el('p', '', 'meta-share-status')
+  status.setAttribute('role', 'status')
+  status.setAttribute('aria-live', 'polite')
+  let statusTimer = 0
+  const say = (m: string) => {
+    status.textContent = m
+    window.clearTimeout(statusTimer)
+    if (m) statusTimer = window.setTimeout(() => { status.textContent = '' }, 4000)
+  }
+  const {root, heading, quizShare, getQuiz} = web3MetasPanel(() => { /* card is rendered fresh on each share */ })
+  const share = el('button', 'Share card', 'meta-share')
+  share.type = 'button'
+  const copy = el('button', 'Copy link', 'meta-copy')
+  copy.type = 'button'
+  const runShare = (button: HTMLButtonElement) => {
+    if (button.disabled) return
+    button.disabled = true
+    void shareMetasCard(getQuiz, say).finally(() => { button.disabled = false })
+  }
+  share.onclick = () => runShare(share)
+  quizShare.onclick = () => runShare(quizShare)
+  copy.onclick = () => { void copyMetasLink(say) }
+  const actions = el('div', '', 'meta-share-actions')
+  actions.append(share, copy, close)
   const bar = el('header', '', 'meta-topbar')
-  bar.append(el('strong', 'Web3 Metas'), close)
-  dialog.append(bar, root)
+  bar.append(el('strong', 'Web3 Metas'), actions)
+  dialog.append(bar, status, root)
   document.body.append(dialog)
   dialog.showModal()
   heading.focus({preventScroll:true})
