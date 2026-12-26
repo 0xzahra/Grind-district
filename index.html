@@ -43,18 +43,10 @@
     {"@context":"https://schema.org","@type":["VideoGame","WebApplication"],"name":"Grind District","url":"https://www.grinddistrict.app/","description":"A free Web3 learning game. Take short lessons, practise with play money and build an in-game CV. No wallet needed to start.","genre":["Educational","Life simulation"],"applicationCategory":"EducationalApplication","operatingSystem":"Web browser","gamePlatform":["Web browser","Mobile web"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"inLanguage":["en","ar","he","zh","es","ha","sw","ja","ko","tr","fr","pt","hi","yo"],"author":{"@type":"Person","name":"Zahra Usman"},"sameAs":["https://github.com/0xzahra/Grind-district"]}
     </script>
     <script>
-    // First paint: keep ?src= / ?ref= / utm_* so guests and later sign-ins keep their source (no PII).
+    // Functional guest save slot and new-guest wardrobe. No optional attribution before consent.
     (function () {
       try {
-        // A browser seen for the first time: flagged here, because this script writes gd.attribution before the
-        // game's own tracking runs (which used to take that as "seen before" and never count the first visit).
         if (!localStorage.getItem('gd.guestId')) { localStorage.setItem('gd.guestId', (crypto.randomUUID && crypto.randomUUID()) || String(Date.now())); localStorage.setItem('gd.fresh', '1'); }
-        var q = new URLSearchParams(location.search), got = {}, k, v;
-        q.forEach(function (val, key) { if ((key === 'src' || key === 'ref' || key.indexOf('utm_') === 0) && val) got[key] = String(val).slice(0, 80); });
-        var raw = localStorage.getItem('gd.attribution');
-        var cur = raw ? JSON.parse(raw) : null;
-        if (!cur) localStorage.setItem('gd.attribution', JSON.stringify(Object.assign({ landing: location.pathname, at: new Date().toISOString() }, got)));
-        else if (got.src && !cur.src) { for (k in got) cur[k] = got[k]; localStorage.setItem('gd.attribution', JSON.stringify(cur)); }
       } catch (e) {}
     })();
   </script>

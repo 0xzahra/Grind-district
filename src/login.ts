@@ -162,6 +162,13 @@ async function enterAs(_handle: string): Promise<void> {
 export type LoginMode = 'signin' | 'signup'
 
 export function openLogin(notice = '', mode: LoginMode = 'signin'): void {
+  // Central guard: title, lesson downloads, certificates and other entry points
+  // must all respect the existing age route before opening any sign-in provider.
+  void import('./playControls.ts').then(async ({ chooseAge }) => {
+    if (await chooseAge()) renderLogin(notice, mode)
+  }).catch(() => { /* age routing unavailable: do not open sign-in */ })
+}
+function renderLogin(notice: string, mode: LoginMode): void {
   document.getElementById('login-dlg')?.remove()
   const dlg = el('div', '', 'wallet-dlg login-dlg')
   dlg.id = 'login-dlg'
@@ -170,6 +177,9 @@ export function openLogin(notice = '', mode: LoginMode = 'signin'): void {
   dlg.setAttribute('aria-label', heading)
   const logo = el('p', 'Grind District', 'login-wordmark')
   const body = el('div', '', 'wallet-body')
+  const privacyNote = el('p', 'Your game profile and shared credentials can be public. Choose a display name you are comfortable sharing.', 'muted')
+  const noticeLink = el('a', 'Privacy & safety: how accounts and public profiles work', 'muted')
+  noticeLink.href = '/privacy-safety.html'; noticeLink.target = '_blank'; noticeLink.rel = 'noopener'
   const close = el('button', '✕', 'ghost login-x'); close.type = 'button'; close.setAttribute('aria-label', 'Close')
   // Closed flag lets in-flight Google/X/email/NEAR work abort instead of navigating or hanging the panel.
   let closed = false
@@ -203,7 +213,7 @@ export function openLogin(notice = '', mode: LoginMode = 'signin'): void {
   const acct = document.getElementById('menu-account'); const acctWas = acct?.hidden
   if (acct) acct.hidden = true
   window.addEventListener('gd-login-closed', () => { if (acct && acctWas === false && !document.getElementById('login-dlg')) acct.hidden = false }, { once: true })
-  dlg.append(logo, el('h2', heading), body, close)
+  dlg.append(logo, el('h2', heading), privacyNote, noticeLink, body, close)
   const mo = new MutationObserver(() => { if (document.body.classList.contains('sheet-open')) { mo.disconnect(); dismiss() } })
   mo.observe(document.body, { attributes: true, attributeFilter: ['class'] })
   document.body.append(dlg)

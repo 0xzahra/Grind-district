@@ -5,6 +5,7 @@
 // top inviters. Counts come from /api/referrals (usernames and course counts from public profiles only).
 // What has been collected is kept beside the save (and travels with the account, extras.ts), so nothing is paid twice.
 import { addReputation, earnCash, getSave, slotKey } from './state.ts'
+import { analyticsReceipt, analyticsVisitor } from './analyticsConsent.ts'
 
 const JOIN_USD = 50
 const ACTIVE_USD = 150
@@ -21,6 +22,8 @@ type Stats = { joined: string[]; players?: Player[]; opens?: number; visitors?: 
 
 /** Count an opened invite link once per visitor (called at start-up when the page came from ?src=invite&ref=). */
 export function recordInviteOpen(): void {
+  const consent = analyticsReceipt(), anon = analyticsVisitor()
+  if (!consent || !anon) return
   try {
     const q = new URLSearchParams(location.search)
     const ref = (q.get('ref') ?? '').toLowerCase()
@@ -29,8 +32,7 @@ export function recordInviteOpen(): void {
     const day = new Date().toISOString().slice(0, 10)
     if (localStorage.getItem(flag) === day) return
     localStorage.setItem(flag, day)
-    const anon = localStorage.getItem('gd.guestId') ?? crypto.randomUUID?.() ?? String(Date.now())
-    void fetch('/api/referrals?op=open', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ref, anon }), keepalive: true }).catch(() => undefined)
+    void fetch('/api/referrals?op=open', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ref, anon, consent }), keepalive: true }).catch(() => undefined)
   } catch { /* private mode */ }
 }
 

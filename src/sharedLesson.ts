@@ -4,6 +4,7 @@ import { filmFor } from './studio.ts'
 import { studio,node } from './studioPlayer.ts'
 import { COURSE_CASH, money } from './logic.ts'
 import { courseById } from './courses.ts'
+import { analyticsReceipt } from './analyticsConsent.ts'
 
 const params = new URLSearchParams(location.search)
 const id = params.get('lesson') ?? 'challenge'
@@ -43,8 +44,10 @@ async function mountStarter() {
   if (!save.skills.internet?.passed) {
     let fresh = !Object.values(save.skills).some(skill => skill?.passed)
     try {
-      if (localStorage.getItem('gd.firstCourseStarted')) fresh = false
-      else localStorage.setItem('gd.firstCourseStarted','1')
+      if (analyticsReceipt()) {
+        if (localStorage.getItem('gd.firstCourseStarted')) fresh = false
+        else if (fresh) localStorage.setItem('gd.firstCourseStarted','1')
+      }
     } catch { /* local activity is best effort */ }
     track('course_start',{course:'internet',first:fresh})
     if (fresh) trackFunnelOnce('first_course_start',{course:'internet'})
