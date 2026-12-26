@@ -59,3 +59,6 @@
   .meta-exhibit .meta-share-actions{gap:5px}
   .meta-exhibit :is(.meta-share,.meta-copy,.meta-close){padding:4px 9px;font-size:.86rem}
 }
+
+/* The heading takes focus when the exhibit opens; keep that programmatic focus from drawing a box around the title. */
+.meta-exhibit .meta-desk h3:focus{outline:none}
