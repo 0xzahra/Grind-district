@@ -2,6 +2,8 @@
 import './entry.css'
 import './analyticsConsent.css'
 import './studioTitle.css'
+import '@fontsource/cormorant-garamond/latin-500.css'
+import '@fontsource/cormorant-garamond/latin-500-italic.css'
 import { entryCopy } from './entryCopy.ts'
 import { musicPlaying, setMusic } from './music.ts'
 import { setUiLight } from './playControls.ts'
@@ -47,8 +49,8 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
       <div class="en-title">
         <span class="en-logo-wrap"><img class="en-logo" src="/brand/logo-new.webp" width="733" height="453" alt="Grind District" /><sup class="en-tm" aria-label="trademark" hidden>™</sup></span>
       </div>
-      <h1 class="en-head">${__STUDIO_TITLE__ ? 'Learn by playing.' : entryCopy.headline}</h1>
-      <p class="en-sub">${entryCopy.practice}</p>
+      <h1 class="en-head">${__STUDIO_TITLE__ ? 'Learn real digital skills <em>by playing.</em>' : entryCopy.headline}</h1>
+      <p class="en-sub"${__STUDIO_TITLE__ ? ' data-no-i18n' : ''}>${__STUDIO_TITLE__ ? 'A free 3D learning city in your browser for trading, AI, and digital safety.' : entryCopy.practice}</p>
       ${SHOW_OLD_ONE_LINER ? '<p class="en-line">Live in a city, learn Web3 by doing, and walk out with a CV and a certificate to show for it.</p>' : ''}
       <div class="en-actions">
         <button type="button" class="en-play" id="play">Enter the City</button>
@@ -135,6 +137,12 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
       if (played) more.open = false
     })
     options?.querySelector('.en-pills')?.append(intro)
+    // The hero keeps one primary action. Try First Lesson stays in the page, with its id and handler, inside More.
+    const tryLesson = root.querySelector('#try-lesson')
+    if (tryLesson && options) {
+      tryLesson.classList.add('en-try-in-more')
+      options.prepend(tryLesson)
+    }
     for (const selector of ['.en-demo', '.en-guest', '.en-session']) {
       const item = root.querySelector(selector)
       if (item && options) options.append(item)
@@ -142,7 +150,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
     const company = root.querySelector('.en-company')
     if (company) {
       const credit = document.createElement('span')
-      credit.textContent = 'ZU LABS LTD'
+      credit.textContent = 'ZU LABS LTD, RC 10060779'
       // Keep the full original credit in code.
       const original = document.createElement('span')
       original.hidden = true
