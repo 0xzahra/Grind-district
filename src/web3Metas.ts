@@ -158,6 +158,19 @@ export type QuizResult = { correct: boolean; picked: { label: string; useful: bo
 export const METAS_URL = 'https://www.grinddistrict.app/?metas=1'
 const CARD_FILE = 'grind-district-web3-metas-card.png'
 
+// Crisp one-line signals for the share card, short enough to stay clear of the next era even with the quiz badge.
+const cardSignals: readonly string[] = [
+  'Check working software, custody and published terms.',
+  'Compare real user fees and liquidity after rewards end.',
+  'Check repeat collectors, actual sales and token rights.',
+  'Compare completed work, records and funding terms.',
+  'Separate launch counts, returning users and liquidity.',
+  'Check how many users return voluntarily.',
+  'Read the scoring and payout rules.',
+  'Look for completed jobs and repeat customers.',
+  'Track entries still testable a month later.',
+]
+
 function loadLogo(): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
     const img = new Image()
@@ -167,19 +180,6 @@ function loadLogo(): Promise<HTMLImageElement | null> {
     img.onerror = () => { window.clearTimeout(timer); resolve(null) }
     img.src = '/brand/logo-new.png'
   })
-}
-
-function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
-  const words = text.split(/\s+/)
-  const lines: string[] = []
-  let line = ''
-  for (const word of words) {
-    const next = line ? line + ' ' + word : word
-    if (ctx.measureText(next).width > maxWidth && line) { lines.push(line); line = word }
-    else line = next
-  }
-  if (line) lines.push(line)
-  return lines
 }
 
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
@@ -297,12 +297,7 @@ export async function renderMetasCard(quiz: QuizResult | null): Promise<Blob> {
     ctx.fillText(meta.title, tx, mid - 16)
     ctx.fillStyle = MUTED
     ctx.font = body(22, 500)
-    const firstSentence = meta.signal.split(/(?<=\.)\s/)[0] ?? meta.signal
-    const sigLines = wrap(ctx, firstSentence, R - tx)
-    if (sigLines.length > 1) {
-      ctx.fillText(sigLines[0]!, tx, mid + 12)
-      ctx.fillText(sigLines.slice(1).join(' '), tx, mid + 38)
-    } else ctx.fillText(firstSentence, tx, mid + 18)
+    ctx.fillText(cardSignals[i] ?? meta.signal, tx, mid + 18)
     ctx.textBaseline = 'alphabetic'
   })
   const listEnd = y + web3Metas.length * rowH
