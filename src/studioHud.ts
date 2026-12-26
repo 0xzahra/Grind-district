@@ -108,9 +108,9 @@ export function mountStudioHud(stick: HTMLElement, routes: Routes) {
     // top, mirror the arc below it rather than cover the first-lesson card.
     for (const vertical of [1, -1]) for (const side of [1, -1]) {
       for (const rotate of [0, -3, 3, -6, 6, -9, 9, -12, 12]) {
-        const radius = Math.max(w, h) / 2 + 60
+        const radius = Math.max(w, h) / 2 + 70
         const slots = shortcuts.map((_, i) => {
-          const angle = (-71 - i * 31.5 + rotate) * Math.PI / 180
+          const angle = (-77.5 - i * 29.5 + rotate) * Math.PI / 180
           return { x: cx + side * Math.cos(angle) * radius, y: cy + vertical * Math.sin(angle) * radius }
         })
         if (fits(slots)) placements.push(slots)
