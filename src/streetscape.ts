@@ -32,7 +32,7 @@ export function createStreetscape(scene: THREE.Scene, o: { obstacles: Obstacle[]
   const paint = new THREE.MeshStandardMaterial({ color: 0x2d3133, roughness: 0.45, metalness: 0.6 })
   const granite = new THREE.MeshStandardMaterial({ color: 0x9c9890, roughness: 0.85 })
   const white = new THREE.MeshStandardMaterial({ color: 0xe9e7df, roughness: 0.75, polygonOffset: true, polygonOffsetFactor: -2 })
-  const pavers = new THREE.MeshStandardMaterial({ ...pbrSet('concrete_pavers', 1), color: 0xd0cbc2, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1 })
+  const pavers = new THREE.MeshStandardMaterial({ ...pbrSet('concrete_pavers', 1), color: __STUDIO_TITLE__ ? 0xe1d5c1 : 0xd0cbc2, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1 })
   const timber = new THREE.MeshStandardMaterial({ ...pbrSet('brown_planks_03', 1), color: 0x9a8670, roughness: 1 })
   const glass = new THREE.MeshStandardMaterial({ color: 0x9fb4bd, roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.28, depthWrite: false })
 
