@@ -37,12 +37,12 @@ export const studioHDFilmInventory: Readonly<Record<string, readonly [number,str
   "4bbf86e6f95fd1a87050b3f4004031b7dd5cf39d14fbb8b600cf0a1b582abaa3"
  ],
  "money-exchange": [
-  1000606,
-  "ac7c24c8b923db43212f52c4012cb1ced6633bc2ad71e324419a6252aa80a2df"
+  1039087,
+  "f604447a02ced721f40cd4a80f3c59004b0847d28469e04f09d486db35e23479"
  ],
  "money-price-and-savings": [
-  1251612,
-  "3566ae58c6474f0ae08169d86bd156f9b06ad9b81c40f61e79a253c911a71fee"
+  1248600,
+  "ed08b4c029daa410165d106cb19f605b97f412194e3a8698e1425f5e9ec63a51"
  ],
  "p2p-basics": [
   6134703,
