@@ -129,6 +129,10 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
     const intro = document.createElement('button')
     intro.type = 'button'
     intro.className = 'en-pill en-pill-intro'
+    // Kept in the page, hidden from More (Zahra, 26 Dec). The intro itself stays available.
+    intro.hidden = true
+    intro.setAttribute('aria-hidden', 'true')
+    intro.tabIndex = -1
     intro.innerHTML = '<span class="en-pi" aria-hidden="true">▶</span><b>Watch city intro</b>'
     const more = root.querySelector<HTMLDetailsElement>('.en-more')
     intro.addEventListener('click', () => {
