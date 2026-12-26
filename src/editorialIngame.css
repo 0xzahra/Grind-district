@@ -64,8 +64,7 @@
     background: var(--ed-paper) !important;
     box-shadow: none !important;
   }
-  html body #sheet .sheet-head h2,
-  html body #sheet .sheet-card .sheet-head h2,
+  html body #sheet .sheet-card:not(.studio-study-desk) .sheet-head h2,
   html body #gd-modal .gm-title,
   html body #nav .cc-heading h2,
   html body #sheet .settings-glass #sheet-title {
@@ -76,12 +75,12 @@
     -webkit-text-fill-color: currentColor !important;
     text-shadow: none !important;
   }
-  html body #sheet .sheet-head h2 { font-size: clamp(26px, 3vw, 34px) !important; line-height: 1.05 !important; }
+  html body #sheet .sheet-card:not(.studio-study-desk) .sheet-head h2 { font-size: clamp(26px, 3vw, 34px) !important; line-height: 1.05 !important; }
   html body #nav .cc-heading h2 { font-size: 30px !important; }
 
   /* Sheet close keys: quiet bordered squares */
-  html body #sheet .sheet-head button,
-  html body #sheet .sheet-head button:last-child {
+  html body #sheet .sheet-card:not(.studio-study-desk) .sheet-head button,
+  html body #sheet .sheet-card:not(.studio-study-desk) .sheet-head button:last-child {
     border-radius: 4px !important;
     border: 1px solid var(--ed-line-strong) !important;
     background: transparent !important;
@@ -223,11 +222,18 @@
     background: #fffdf7 !important;
     border-color: #10272026 !important;
   }
-  html body #nav.cc .studio-phone-menu .spm-campus {
+  html body #nav.cc .studio-phone-menu button.spm-campus {
     background: #0c211a !important;
     border-radius: 4px !important;
     box-shadow: none !important;
     border: 1px solid #f6f3ea24 !important;
+  }
+
+  html body #sheet .studio-study-desk .sheet-head h2,
+  html body dialog.gd-pg.studio-study-desk h2 {
+    font-family: var(--ed-serif) !important;
+    font-weight: 500 !important;
+    letter-spacing: -0.01em !important;
   }
 
   /* ---------- City HUD: flat deep-green chips, square corners. Positions and sizes unchanged. ---------- */
