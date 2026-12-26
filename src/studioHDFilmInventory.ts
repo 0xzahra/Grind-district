@@ -105,16 +105,16 @@ export const studioHDFilmInventory: Readonly<Record<string, readonly [number,str
   "a259a7e8bc678603aeb9aceaca45d64faa5d61a2ba61829d19fb8ea109f7be4c"
  ],
  "web-eras-own": [
-  7854176,
-  "1dc8732530697c3bde22ac1e878bff9f263527b658bf816c8fa9825adc6b10ba"
+  7948542,
+  "a7003713a152c497c32c8b4d3d23dde63e96ee65a0648eb7cdfde008ae590ec7"
  ],
  "web-eras-participate": [
-  2395296,
-  "73ff37ea78aa2d306bbfdb50c4bfcbee2c88192698ccbeda4cca97258f86a61f"
+  2365464,
+  "af4289265beb82073248c58743cb950686723dcf98c8b90114fd93e9c3894ac6"
  ],
  "web-eras-read": [
-  2085786,
-  "0d30388a21af139c7ed989f0438f72320de588bb47a55ed47c400ef8baacdc18"
+  2128015,
+  "53e7bc855f33f76771b03ce4b2d9af10924a2d4ce74bc1bf6237e90effe0a07a"
  ],
  "web2-skill-brief": [
   5724298,

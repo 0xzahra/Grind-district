@@ -13,12 +13,12 @@ export const portraitFilmInventory: Readonly<Record<string, readonly [number,str
   "cc4e012936096224b40259a71753f7afc394b0166ae6fad7c7650beb71240a7b"
  ],
  "web-eras-read": [
-  306774,
-  "9d3f8dbfd7ca10fef7293fefdf689d1f6abb2108b9154219bb8d9b180edbc4af"
+  477817,
+  "c34af4134163890add8899567a5222000748790478786a0021f032a0c6cca974"
  ],
  "web-eras-participate": [
-  328401,
-  "804c4efac672a5f51fa2d780006aa9918a55506741867b73013b39257f7d3296"
+  527083,
+  "71ad60962ddca7e47e4de37af42206b9ce74a4dd07701f6cc640dd23cc32238a"
  ],
  "mentor-pilot": [
   1295642,
@@ -33,8 +33,8 @@ export const portraitFilmInventory: Readonly<Record<string, readonly [number,str
   "e50d577110015fdd5ab15b2abdaf6dc5a0120b16377d0514d4dfa050782bad4a"
  ],
  "web-eras-own": [
-  1136745,
-  "13a560a85067c0d1b6de04386acd9dd5a140d59f85e36c774daf7397afacc22d"
+  1769247,
+  "87d9b80da7a1634dbcdb421be6e20819ac6b56c68623bd3226c9b81d4dbe1d84"
  ],
  "wallet-safety-control": [
   954823,
