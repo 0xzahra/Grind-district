@@ -228,6 +228,14 @@
     box-shadow: none !important;
     border: 1px solid #f6f3ea24 !important;
   }
+  /* Light mode paints every phone Menu key ivory, so the Campus row needs its own dark face and light words. */
+  html[data-ui='light'] body #nav.cc .studio-phone-menu button[data-spm].spm-campus {
+    background: #0c211a !important;
+    border-color: #0c211a !important;
+    color: #f6f3ea !important;
+  }
+  html[data-ui='light'] body #nav.cc .studio-phone-menu button.spm-campus strong { color: #f6f3ea !important; -webkit-text-fill-color: #f6f3ea !important; }
+  html[data-ui='light'] body #nav.cc .studio-phone-menu button.spm-campus small { color: #c5d3ca !important; -webkit-text-fill-color: #c5d3ca !important; }
 
   html body #sheet .studio-study-desk .sheet-head h2,
   html body dialog.gd-pg.studio-study-desk h2 {
