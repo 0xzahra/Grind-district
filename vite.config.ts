@@ -13,7 +13,7 @@ const preview = process.env.VERCEL_ENV === 'preview'
 const branch = process.env.VERCEL_GIT_COMMIT_REF
 // Studio is the same artwork and gameplay on the preview and the eventual main build.
 // Test-only features must still separately require __PREVIEW__ and their server flags.
-const studioTitle = (preview && branch === 'studio-redesign') || (process.env.VERCEL_ENV === 'production' && branch === 'main')
+const studioTitle = (preview && (branch === 'studio-redesign' || branch === 'qa-core-loop-text-continuity-20261225')) || (process.env.VERCEL_ENV === 'production' && branch === 'main')
 const clips = new Set<string>()
 const publicPages = [
   'demo.html', 'how-it-works.html', 'certificates.html', 'shipped.html', 'vs-courses.html',
