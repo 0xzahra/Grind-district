@@ -40,9 +40,9 @@ export function createPhysicalSky(scene: THREE.Scene, studioTitle = false) {
     // The broad glow is directional and never a flat white or orange overlay.
     mat.fragmentShader = mat.fragmentShader.replace(
       'texColor = mix(texColor, gdSky, 0.8 * gdDay);',
-      `vec3 clearBlue = mix(vec3(0.41,0.50,0.59), vec3(0.085,0.28,0.58), smoothstep(-0.035,0.70,direction.y));
+      `vec3 clearBlue = mix(vec3(0.30,0.45,0.63), vec3(0.035,0.19,0.53), smoothstep(-0.035,0.70,direction.y));
       float horizon = 1.0 - smoothstep(-0.015,0.32,direction.y);
-      float towardsSun = pow(max(dot(direction, normalize(sunPosition)), 0.0), 3.0);
+      float towardsSun = pow(max(dot(direction, normalize(vSunDirection)), 0.0), 3.0);
       vec3 coastal = mix(clearBlue, vec3(0.64,0.49,0.32), horizon * (0.11 + 0.34 * towardsSun));
       texColor = mix(texColor,coastal,0.95 * gdDay);`)
   }
