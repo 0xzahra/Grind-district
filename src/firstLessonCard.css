@@ -57,3 +57,31 @@ html[data-ui='light'] #first-lesson-card .flc-close { color: #0d3d27; background
   #first-lesson-card .flc-close { top: 6px; right: 6px; }
   #first-lesson-card .flc-sub { margin-bottom: 10px; font-size: 12.5px; }
 }
+
+
+/* In the automatic non-WebGL fallback, the menu itself is the primary
+   navigation surface. Keep this prompt in its normal scroll order. */
+body.flat #nav #first-lesson-card {
+  position: relative;
+  grid-column: 1 / -1;
+  inset: auto;
+  width: 100%;
+  min-width: 0;
+  z-index: auto;
+  margin: 4px 0;
+  padding: 10px 12px;
+  border-radius: 13px;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+body.flat #nav #first-lesson-card .flc-title {
+  margin-right: 48px;
+  font-size: 15px;
+  line-height: 1.2;
+}
+body.flat #nav #first-lesson-card .flc-sub { margin-right: 48px; margin-bottom: 8px; }
+body.flat #nav #first-lesson-card .flc-close {
+  width: 44px; height: 44px; top: 5px; right: 5px;
+}
+body.flat #nav #first-lesson-card .flc-start { min-height: 44px; }

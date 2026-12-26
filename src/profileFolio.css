@@ -323,3 +323,12 @@ html body #sheet .sheet-card.profile-folio .folio-portrait:not(:has(img[hidden])
   }
  }
 }
+
+/* Do not show a blank green/white portrait frame while the local model loads. */
+.profile-folio .folio-portrait:has(img[hidden]){
+  align-items:center;box-shadow:none;
+}
+.profile-folio .folio-portrait-pending {
+  padding:8px;text-align:center;color:#f3eee2;font-size:12px;line-height:1.35;
+}
+.profile-folio .folio-portrait-pending[hidden]{display:none!important}

@@ -12,6 +12,7 @@ import './boutiqueDesktop.css'
 import { browseWardrobe, wardrobeView, pieceDetails, type Collection } from './boutiqueGrid.ts'
 import { shadePicker } from './boutiqueAppearance.ts'
 import { controlsSetting, setUiLight } from './playControls.ts'
+import { analyticsReceipt, openPrivacySettings } from './analyticsConsent.ts'
 import { settingsGroup, settingsRow, rememberSettings } from './settingsPanel.ts'
 import { installControl } from './pwa.ts'
 import { aboutCity, founderLinks } from './about.ts'
@@ -382,6 +383,55 @@ export function mountUi(
 ): Ui {
   const cityRecapOwner = currentRecapPlayer()
   let current: PanelId | null = null
+  let sheetReturnFocus: HTMLElement | null = null
+  const canFocus = (el: HTMLElement | null): el is HTMLElement => !!el && el.isConnected &&
+    !!el.getClientRects().length && !el.closest('[inert], [hidden]') &&
+    !el.matches(':disabled, [aria-disabled="true"]') && getComputedStyle(el).visibility !== 'hidden'
+  const insideClosedDisclosure = (el: HTMLElement) => {
+    for (let parent = el.parentElement; parent && parent !== sheet; parent = parent.parentElement) {
+      if (parent instanceof HTMLDetailsElement && !parent.open) {
+        const summary = parent.querySelector(':scope > summary')
+        if (!summary?.contains(el)) return true
+      }
+    }
+    return false
+  }
+  const sheetKeys = () => Array.from(sheet.querySelectorAll<HTMLElement>(
+    'a[href], button, input:not([type="hidden"]), select, textarea, summary, [tabindex], [contenteditable="true"]'
+  )).filter(el => el.tabIndex >= 0 && canFocus(el) && !insideClosedDisclosure(el) && !el.closest('[aria-hidden="true"]'))
+    .sort((a,b) => (a.tabIndex || Number.MAX_SAFE_INTEGER) - (b.tabIndex || Number.MAX_SAFE_INTEGER))
+  const anotherModalOpen = () => Array.from(document.querySelectorAll<HTMLElement>(
+    'dialog[open], #gd-modal, #login-dlg, #cert-dlg, .mentor:not([hidden]), .gdesk'
+  )).some(el => (el instanceof HTMLDialogElement && el.open) || (!sheet.contains(el) && canFocus(el)))
+  // The sheet is a custom modal, not a native dialog. Keep keyboard navigation
+  // within it while retaining the established pointer-to-HUD close behavior.
+  window.addEventListener('keydown', event => {
+    if (event.key !== 'Tab' || !current || sheet.hidden || anotherModalOpen()) return
+    const keys = sheetKeys(), active = document.activeElement
+    if (!keys.length) {
+      event.preventDefault()
+      sheet.tabIndex = -1
+      sheet.focus({ preventScroll: true })
+      return
+    }
+    const i = keys.indexOf(active as HTMLElement)
+    const step = event.shiftKey ? -1 : 1
+    event.preventDefault()
+    let next = i < 0 ? (step < 0 ? keys.length - 1 : 0) : (i + step + keys.length) % keys.length
+    // Chromium reports nonzero geometry for content inside a closed details.
+    // Only focus real exposed keys; if the browser rejects a candidate, move on.
+    for (let attempt = 0; attempt < keys.length; attempt++, next = (next + step + keys.length) % keys.length) {
+      const key = keys[next]
+      if (key instanceof HTMLInputElement && key.type === 'radio' && key.name) {
+        const group = keys.filter(e => e instanceof HTMLInputElement && e.type === 'radio' && e.name === key.name && e.form === key.form) as HTMLInputElement[]
+        if (group.length > 1 && key !== (group.find(e => e.checked) ?? group[0])) continue
+      }
+      key?.focus()
+      if (document.activeElement === key) return
+    }
+    sheet.tabIndex = -1
+    sheet.focus({ preventScroll: true })
+  }, true)
   let boutiqueReturn: 'clothes' | 'liabilities' | null = null
   let wardrobe = wardrobeView()
   let showLiabilities = false
@@ -491,6 +541,9 @@ export function mountUi(
   })
   const close = () => {
     const was = current
+    const restoreFocus = !!was && (sheet.contains(document.activeElement) || document.activeElement === document.body)
+    const previousFocus = sheetReturnFocus
+    sheetReturnFocus = null
     if (was === 'learn') leaveLesson()
     stop()
     stopSpeaking()
@@ -502,6 +555,11 @@ export function mountUi(
     sheet.replaceChildren()
     document.body.classList.remove('sheet-open')
     if (was === 'intro') dismissIntro()
+    if (restoreFocus && !anotherModalOpen()) {
+      const fallback = document.getElementById('rail-toggle')
+      const target = canFocus(previousFocus) ? previousFocus : canFocus(fallback) ? fallback : null
+      target?.focus({ preventScroll: true })
+    }
   }
 
   const deviceButton = mountDeviceLaunchers(close)
@@ -772,7 +830,7 @@ export function mountUi(
         if(collectionLoaded||!ownedFold.open||getSave()!==save)return
         collectionLoaded=true
         const homeIds=readHomes().owned
-        add('Free starter home', [starterUnit?.label ?? 'Your city room', save.houseClaimed ? 'Free · key claimed' : 'Free · claim the key inside'].join(' · '))
+        add('Free starter home', [starterUnit?.label ?? 'Your city room', save.houseClaimed ? 'Free · key claimed' : 'Free · claim your key'].join(' · '))
         for(const home of HOMES.filter(h=>Array.isArray(homeIds)&&homeIds.includes(h.id))){
           const img=document.createElement('img');img.src='/assets/realty/'+home.id+'.webp';img.alt='';img.loading='lazy';img.decoding='async';img.width=640;img.height=360
           add(home.title,save.signedUp?homeUnit(save.username,home.id)?.label??home.where:home.where,img)
@@ -1022,8 +1080,10 @@ export function mountUi(
         // first: the player has never passed a course and has not opened one before on this device.
         let fresh = !Object.values(save.skills).some((skill) => skill?.passed)
         try {
-          if (localStorage.getItem('gd.firstCourseStarted')) fresh = false
-          else if (fresh) localStorage.setItem('gd.firstCourseStarted', '1')
+          if (analyticsReceipt()) {
+            if (localStorage.getItem('gd.firstCourseStarted')) fresh = false
+            else if (fresh) localStorage.setItem('gd.firstCourseStarted', '1')
+          }
         } catch { /* private mode: still log the start */ }
         track('course_start', { course: id, first: fresh })
         if (fresh) trackFunnelOnce('first_course_start', { course: id })
@@ -1062,9 +1122,18 @@ export function mountUi(
           if (section && qualifies()) void openSectionCertificate(section.id, verify)
       }
       const translated = lang()==='ha' && !!hausaStudy(course)
-      const textButton = () => button(translated?'Karanta darasin Hausa':'Read lesson (text only)', 'ghost', showText)
+      // An explicit reading choice belongs to the learner's session, not one
+      // particular course. It survives the first-pass CV and city case.
+      const studyModeKey = 'gd.studio.studyMode'
+      const rememberStudyMode = (mode: 'text' | 'film') => {
+        try { sessionStorage.setItem(studyModeKey, mode) } catch { /* private mode */ }
+      }
+      const prefersTextStudy = () => {
+        try { return sessionStorage.getItem(studyModeKey) === 'text' } catch { return false }
+      }
+      const textButton = () => button(translated?'Karanta darasin Hausa':'Read lesson (text only)', 'ghost', () => { rememberStudyMode('text'); showText() })
       const showText = () => {
-        body.replaceChildren(textStudy({course,title:lessonDisplayTitle(id),hausa:translated,back:showList,film:showFilm,track:recordTrack,finish:finishCourse}))
+        body.replaceChildren(textStudy({course,title:lessonDisplayTitle(id),hausa:translated,back:showList,film:() => { rememberStudyMode('film'); showFilm() },track:recordTrack,finish:finishCourse}))
         body.closest('.sheet-card')?.scrollTo(0,0)
       }
       const showFilm = () => {
@@ -1088,7 +1157,7 @@ export function mountUi(
       body.replaceChildren(textButton(),player)
       }
       const lowData = new URLSearchParams(location.search).get('study')==='1'||(navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData
-      if(translated || lowData)showText();else showFilm()
+      if(translated || lowData || prefersTextStudy())showText();else showFilm()
 
     }
     if (courseHold) { const c = courseHold; courseHold = null; showCourse(c, autoplayFirstLesson) } else showList()
@@ -1139,6 +1208,7 @@ export function mountUi(
   // Redraw only the open Boutique, after the player's texture worker actually finishes.
   window.addEventListener('gd:player-appearance-ready', () => {
     sheet.querySelector('.bt-shop .outfit-preview')?.dispatchEvent(new Event('gd:portrait-changed'))
+    sheet.querySelector('.profile-folio .folio-nameplate')?.dispatchEvent(new Event('gd:portrait-changed'))
   })
   const renderBoutique = (): HTMLElement => {
     const save = getSave()
@@ -1922,7 +1992,8 @@ export function mountUi(
       ),
       settingsGroup('voice', 'Voice chat', ['Mic test'], voiceBox),
       settingsGroup('alerts', 'Notifications', [notificationsOn() ? 'On' : 'Off'], notifyRow, schedule),
-      settingsGroup('support', 'Support', ['Install app', 'About', 'Tips'],
+      settingsGroup('support', 'Support', ['Install app', 'Privacy', 'About'],
+        button('Privacy choices', 'ghost', openPrivacySettings),
         installControl('ghost'),
         para('Install from a supported browser. Gameplay and account features require a connection; offline study is not recorded.', 'muted'),
         support,
@@ -1977,13 +2048,14 @@ export function mountUi(
         const unit=__STUDIO_TITLE__&&getSave().signedUp?homeUnit(getSave().username):null
         return renderSimple('Your house', [
           ...(unit?[para(unit.label,'kicker'),para('Your own private room. The unit reference identifies your home; inviting someone still uses the existing visit controls.','muted')]:[]),
-          para('Front room, a desk, and a closet. Messaging and voice are later.'),
-          para(claimed ? 'The key is yours. The notes house, the set house, the grove house, and a vacant room are on this row.' : 'The room is empty until you claim it.'),
-          button(claimed ? 'The room is yours' : 'Claim the room', 'primary', () => {
+          para(__STUDIO_TITLE__ ? 'Your furnished starter home has a living area, bedrooms, a kitchen, bathroom, desk and closet.' : 'Front room, a desk, and a closet.'),
+          para(claimed ? 'Your free key is claimed. Visit your home whenever you like.' : 'This home is free. Claim your key once to make it yours.'),
+          ...(__STUDIO_TITLE__ && hooks.goSpot ? [button('Go home', 'primary', () => hooks.goSpot?.('yours'))] : []),
+          ...(!claimed || !__STUDIO_TITLE__ ? [button(claimed ? 'The room is yours' : 'Claim the room', __STUDIO_TITLE__ ? 'ghost' : 'primary', () => {
             const outcome = claimHouse()
             finish(outcome.message)
             open('house', { house: 'yours' })
-          }),
+          })] : []),
           button('Desk · profile', 'ghost', () => open('profile')),
           button('Closet · boutique', 'ghost', () => open('boutique')),
           button('Lamp · GN night', 'ghost', () => {
@@ -2062,7 +2134,7 @@ export function mountUi(
         const save = getSave()
         const unit = isAccountBound() && currentRecapPlayer() && save.signedUp ? homeUnit(save.username) : null
         const realty = renderSimple('Grind Realty', homesNodes({ para, button, finish: (m) => finish(m), reopen: () => open('homes'),
-          ...(__STUDIO_TITLE__ ? { starter: { label: unit?.label ?? 'Your city room', claimed: save.houseClaimed, open: () => open('house', {house:'yours'}) } } : {}) }))
+          ...(__STUDIO_TITLE__ ? { starter: { label: unit?.label ?? 'Your city room', claimed: save.houseClaimed, open: () => open('house', {house:'yours'}), goHome: hooks.goSpot ? () => hooks.goSpot?.('yours') : undefined } } : {}) }))
         realty.classList.add('realty-sheet')
         return realty
       }
@@ -2533,6 +2605,8 @@ export function mountUi(
 
   open = (panel: PanelId, extra?: OpenExtra) => {
     const previous = current
+    const refocus = previous !== panel || sheet.contains(document.activeElement)
+    if (!previous) sheetReturnFocus = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null
     const restoreSettings = panel !== 'settings' ? undefined
       : previous === panel ? rememberSettings(sheet)
       : previous === 'climate-look' ? extra?.restoreClimateSettings : undefined
@@ -2582,8 +2656,8 @@ export function mountUi(
     sheet.replaceChildren(drawn)
     // Visiting a place can earn its collectible card (cards.ts).
     if (previous !== panel) window.setTimeout(() => { try { checkCards(panel) } catch { /* cards are optional */ } }, 300)
-    if (previous !== panel) {
-      const closeButton = sheet.querySelector('.studio-study-head > button:last-child') ?? sheet.querySelector('button')
+    if (refocus) {
+      const closeButton = sheet.querySelector('.studio-study-head > button:last-child') ?? sheet.querySelector('.sheet-head > button:last-child') ?? sheetKeys()[0]
       // preventScroll: focusing must not force a scroll-into-view layout while the panel is still settling.
       if (closeButton instanceof HTMLElement) closeButton.focus({ preventScroll: true })
     }
@@ -2614,7 +2688,7 @@ export function mountUi(
   }
 
   window.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && current) {
+    if (event.key === 'Escape' && current && !anotherModalOpen()) {
       event.preventDefault()
       close()
     }

@@ -1,6 +1,6 @@
-# Grind District: notes for AI coding assistants
+# Grind District: project instructions
 
-Read this before changing anything. The owner builds the game by describing changes ("vibecoding") and does not
+This is the canonical project instruction file for all coding assistants. Read this before changing anything. The owner builds the game by describing changes ("vibecoding") and does not
 read code, so the steps below must happen without being asked.
 
 ## What this is
@@ -10,10 +10,11 @@ Supabase for data. Live at https://www.grinddistrict.app.
 
 ## Shipping
 
-- Work on `main`. Before pushing, run `npx tsc --noEmit -p .`, `npm run check` and `npx vite build`; all must pass.
-- Push with `git pull --rebase origin main && git push origin HEAD:main`. Vercel deploys every push to main.
-- Players move to the new version by themselves (`src/freshness.ts`): open games are offered a refresh, and
-  the title screen reloads into it. Nothing else to do.
+- Use an isolated review branch or the owner-approved Studio preview first. Do not change production gameplay without the owner's explicit release approval.
+- Before releasing code, run `npx tsc --noEmit -p .`, `npm run check` and `npx vite build`; all must pass. Verify the affected flows on phone and desktop before publishing.
+- Check the current main branch before integrating; do not force-push, discard other work or merge obsolete previews over newer functionality.
+- For documentation-only changes, verify the intended files and links. Do not claim a gameplay release. Vercel may skip deployments for documentation-only commits.
+- Players move to a new production version via `src/freshness.ts`: open games are offered a refresh, and the title screen reloads into it.
 
 ## Every player-facing change: add a release note (do not skip this)
 

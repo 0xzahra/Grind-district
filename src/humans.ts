@@ -77,17 +77,29 @@ const SHADE = new THREE.MeshStandardMaterial({ color: 0x2a1a10, roughness: 0.2 }
 // shape and material; each is hidden while its person is quiet (no draw call then).
 const MOUTH_GEO = new THREE.CircleGeometry(0.0105, 14)
 const MOUTH_MAT = new THREE.MeshBasicMaterial({ color: 0x2c0f0b })
+// Zahra already has warm, textured lips. Do not cover them with the generic dark oval.
+const MENTOR_MOUTH_MAT = new THREE.MeshBasicMaterial({ color: 0x784136 })
 /** How far open a talking mouth is at time `t` (seconds): syllables inside phrases, so it reads as speech. */
 export const mouthOpen = (t: number): number => Math.max(0, Math.sin(t * 13.5)) * (0.55 + 0.45 * Math.max(0, Math.sin(t * 2.3 + 1)))
 /** Put a (hidden) mouth on a person's lips; it rides the head bone, so it turns and nods with the head whatever
  *  the pose. Returns the mouth (scale its y to open it), or null if the figure has no head. */
-export function fitMouth(person: THREE.Object3D, t: { scene: THREE.Object3D; eye?: [number, number, number, number] | null; fit?: unknown; clips?: unknown }): THREE.Mesh | null {
+export function fitMouth(person: THREE.Object3D, t: { scene: THREE.Object3D; eye?: [number, number, number, number] | null; fit?: unknown; clips?: unknown; name?: HumanModel }): THREE.Mesh | null {
   const head = person.getObjectByName(B.head), rest = t.scene.getObjectByName(B.head)
   if (!head || !rest) return null
   t.scene.updateMatrixWorld(true)
   const eye = t.eye ?? [0, 0.095, 0.12, 0.062]
   const hp = rest.getWorldPosition(new THREE.Vector3())
   const at = measure(t as Template)?.lips?.clone() ?? new THREE.Vector3(hp.x + eye[0], hp.y + eye[1] - 0.063, hp.z + eye[2] + 0.004)
+  if(t.name==='zahra-mentor-official'){
+    // The official mesh has an authored lip seam at the centre of its face UV island.
+    // Measure that surface vertex rather than guessing below the eyes (the old oval hit the lower lip).
+    const face=t.scene.getObjectByName('Person') as THREE.SkinnedMesh|undefined
+    const uv=face?.geometry.getAttribute('uv'),p=new THREE.Vector3()
+    if(face&&uv){let nearest=Infinity;for(let i=0;i<uv.count;i++){
+      const d=(uv.getX(i)-767.9/1024)**2+(uv.getY(i)-207.3/640)**2
+      if(d<nearest){nearest=d;face.getVertexPosition(i,p).applyMatrix4(face.matrixWorld);at.copy(p)}
+    }at.z+=.0012}
+  }
   // The lips and a front-facing turn, written in the head bone's own (rest) frame.
   const inv = new THREE.Matrix4().copy(rest.matrixWorld).invert()
   const holder = new THREE.Group()
@@ -95,8 +107,8 @@ export function fitMouth(person: THREE.Object3D, t: { scene: THREE.Object3D; eye
   holder.position.copy(at.applyMatrix4(inv))
   holder.quaternion.copy(q.invert())
   holder.scale.set(1 / (sc.x || 1), 1 / (sc.y || 1), 1 / (sc.z || 1))
-  const mouth = new THREE.Mesh(MOUTH_GEO, MOUTH_MAT)
-  mouth.scale.set(1.5, 0.12, 1)
+  const mouth = new THREE.Mesh(MOUTH_GEO, t.name === 'zahra-mentor-official' ? MENTOR_MOUTH_MAT : MOUTH_MAT)
+  mouth.scale.set(t.name === 'zahra-mentor-official' ? .72 : 1.5, 0.12, 1)
   mouth.visible = false
   mouth.castShadow = false
   mouth.userData.ghost = holder.userData.ghost = true
@@ -761,7 +773,7 @@ export function upgradeToHuman(avatar: ShrimpAvatar, model: HumanModel, opts: { 
         let worn: THREE.Object3D[] = []
         const setExtras = (e: Extras = {}) => {
           lens.visible = !!e.lens && !e.visor; visor.visible = !!e.visor
-          shades.visible = !!e.shades && !e.lens && !e.visor; cap.visible = !!e.cap
+          shades.visible = !!e.shades && !e.lens && !e.visor; cap.visible = !!e.cap && t.name !== 'zahra-mentor-official'
           shadeMaterial.color.copy(SHADE.color); capMaterial.color.copy(CAP.color)
           if (e.shadesColor !== undefined) shadeMaterial.color.setHex(e.shadesColor)
           if (e.capColor !== undefined) capMaterial.color.setHex(e.capColor)
@@ -791,11 +803,17 @@ export function upgradeToHuman(avatar: ShrimpAvatar, model: HumanModel, opts: { 
           if (shown) return
           shown = true
           dropOld()
-          if (root.userData.person === person) person.visible = !root.userData.masked
+          if (root.userData.person === person) {
+            person.visible = !root.userData.masked
+            opts.appearanceReady?.()
+          }
         }
         void painted.then(() => {
+          const wasShown = shown
           show()
-          if (root.userData.person === person) opts.appearanceReady?.()
+          // If the timeout already revealed the model, the finished paint
+          // still refreshes portraits with the correct chosen appearance.
+          if (wasShown && root.userData.person === person) opts.appearanceReady?.()
         }, show)
         window.setTimeout(show, 6000) // never wait forever on a slow phone
       }
@@ -886,7 +904,14 @@ export function upgradeToHuman(avatar: ShrimpAvatar, model: HumanModel, opts: { 
         if (mouth) {
           const near = speaking && mixerLod(root) === 0
           mouth.visible=near&&(shape?.visible??true)&&(!__STUDIO_TITLE__||open>.035)
-          if(near){ if(shape){mouth.scale.x=shape.width;mouth.scale.y=shape.height} else mouth.scale.y=.12+.62*open }
+          if(near){
+            if(shape){mouth.scale.x=shape.width;mouth.scale.y=shape.height} else mouth.scale.y=.12+.62*open
+            if(t.name==='zahra-mentor-official'){
+              // Small aperture within the lip texture, not a floating dark mark.
+              mouth.scale.x=(shape?.width??1.5)*.45
+              mouth.scale.y=(shape?.height??(.12+.62*open))*.27
+            }
+          }
         }
         const body = stride?.update(dt,speed,moving,turnIntent,!!root.userData.walkOnly,pace,durations[0]!,durations[1]!,durations[2]!)
         turnIntent=0
@@ -943,7 +968,7 @@ export function upgradeToHuman(avatar: ShrimpAvatar, model: HumanModel, opts: { 
         if (root.userData.dance && !moving) { danceT += Math.max(0.016, dt); rig ??= limbs(person); if (rig) dancePose(person, rig, danceT) }
         else if (danceT) { danceT = 0; person.rotation.z = 0 }
       }
-    }).catch(() => { if (pending === name) pending = null; if (!root.userData.person) bodyRef.visible = true })
+    }).catch(() => { if (pending === name) pending = null; if (!root.userData.person) { bodyRef.visible = true; opts.appearanceReady?.() } })
   }
 
   const first = (root.userData.look as Look | undefined) ?? opts.look

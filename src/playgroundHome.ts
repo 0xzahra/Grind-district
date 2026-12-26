@@ -174,7 +174,10 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
   leave.title = 'Close'
   leave.setAttribute('aria-label', 'Close')
   leave.onclick = () => dlg.close()
-  header.append(title, marketCatalogButton('Market catalog'), leave)
+  // Reserve a stable, non-interactive landing spot for the movable mentor on phones.
+  const mentorDock = node('span', '', 'gd-pg-mentor-dock')
+  mentorDock.setAttribute('aria-hidden', 'true')
+  header.append(title, marketCatalogButton('Market catalog'), mentorDock, leave)
 
   const board = node('section', '', 'gd-lab-body gd-pg-body')
   dlg.append(header, board)
@@ -310,7 +313,14 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
     bar.append(lessonButton(space))
     bar.classList.add('gd-pg-inline')
     const head = host.querySelector(space === 'chart' ? '.cl-head' : ':scope > header')
-    if (head) { head.after(bar); return }
+    if (head) {
+      if (space === 'chart') {
+        const dock = node('span', '', 'gd-pg-mentor-dock')
+        dock.setAttribute('aria-hidden','true')
+        bar.prepend(dock)
+      }
+      head.after(bar); return
+    }
     bar.classList.remove('gd-pg-inline')
     bar.append(practiceBadge())
     const back = backToLesson()
@@ -710,11 +720,24 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
       paint()
       const row = node('div', '', 'gd-pg-actions')
       const buy = button('Buy 1 BTC at 100', 'gd-pg-action')
-      buy.onclick = () => { if (cash >= 100) { cash -= 100; coins++; finishStandalonePractice('spot'); out.textContent = 'Bought 1 play BTC. You own it now.' } else out.textContent = 'Not enough play cash.'; paint(); say('action', 'spot'); armIdle() }
+      buy.onclick = () => {
+        if (cash >= 100) {
+          cash -= 100; coins++; finishStandalonePractice('spot'); out.textContent = 'Bought 1 play BTC. You own it now.'; delete out.dataset.tone
+          say('action', 'spot')
+        } else {
+          out.textContent = 'Not enough play cash. No trade was placed.'
+          out.dataset.tone = 'miss'; say('miss','spot')
+        }
+        paint(); out.scrollIntoView({block:'nearest'}); armIdle()
+      }
       const sell = button('Sell 1 BTC at 100', 'gd-pg-action')
-      sell.onclick = () => { if (coins > 0) { coins--; cash += 100; finishStandalonePractice('spot'); out.textContent = 'Sold 1 play BTC.' } else out.textContent = 'You have no play BTC to sell yet.'; paint(); say('action', 'spot'); armIdle() }
+      sell.onclick = () => {
+        if (coins > 0) { coins--; cash += 100; finishStandalonePractice('spot'); out.textContent = 'Sold 1 play BTC.'; delete out.dataset.tone }
+        else { out.textContent = 'You have no play BTC to sell yet.'; out.dataset.tone = 'miss' }
+        paint(); out.scrollIntoView({block:'nearest'}); say('action', 'spot'); armIdle()
+      }
       row.append(buy, sell)
-      body.append(bal, row)
+      body.append(bal, row, out)
       const desk = button('Open Spot desk', 'gd-pg-action gd-pg-primary')
       desk.onclick = () => openDesk('spot', desk)
       const venues = button('Order book vs liquidity pool', 'gd-pg-action')
@@ -727,7 +750,7 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
         } catch { mentorSay('Market venue practice could not open. Try again.') }
         finally { venues.disabled = false }
       }
-      body.append(desk, venues, out)
+      body.append(desk, venues)
     } else if (k === 'perps') {
       body.append(node('p', 'Perps follow the price without owning the coin.', 'gd-pg-lead'))
       const row = node('div', '', 'gd-pg-actions')

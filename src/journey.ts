@@ -4,6 +4,7 @@
 // step and the session length. Every session also says whether it is a return on a later day, so the stats page
 // can show Day 1 / Day 7 / Day 30 retention. Counts only: a random visitor id, never a name, email or wallet.
 import { track, flushTracking } from './track.ts'
+import { analyticsReceipt } from './analyticsConsent.ts'
 
 export type Step =
   | 'auth_open' | 'signed_in' | 'enter_city' | 'menu_open' | 'learn_open' | 'lesson_start' | 'exercise_start'
@@ -24,21 +25,23 @@ let visibleMs = 0
 let visibleSince = 0
 let ended = false
 
-/** Call once, before tracking starts (it reads the new-browser flag that the first paint left). */
-export function startJourney(): void {
+let installed = false
+function refreshJourney() {
+  if (!analyticsReceipt()) {
+    first = false; started = 0; visibleMs = 0; visibleSince = 0; ended = false; done.clear()
+    return
+  }
+  if (started) return
   started = Date.now()
   visibleSince = document.hidden ? 0 : started
+  last = { step: 'title', at: started }
   try {
-    const fresh = localStorage.getItem('gd.fresh') === '1'
     let seen = Number(localStorage.getItem(FIRST_SEEN) ?? '')
     if (!Number.isFinite(seen) || seen <= 0) {
-      // A brand-new browser starts its first session now. A browser that played before this update has no date:
-      // it is not a first session, and today stands in as its first day (only later returns count from here).
       seen = started
       localStorage.setItem(FIRST_SEEN, String(seen))
-      if (fresh) sessionStorage.setItem(FIRST_TAB, '1')
+      sessionStorage.setItem(FIRST_TAB, '1')
     }
-    // A reload inside the first session (same tab) is still the first session.
     first = sessionStorage.getItem(FIRST_TAB) === '1'
     const days = dayOf(started) - dayOf(seen)
     if (days >= 1 && localStorage.getItem(RETURN_DAY) !== String(dayOf(started))) {
@@ -46,11 +49,18 @@ export function startJourney(): void {
       track('return_session', { day: days })
     }
   } catch { /* private mode: no journey */ }
+}
+/** Install listeners once; optional timing starts only after adult opt-in. */
+export function startJourney(): void {
+  if (installed) return
+  installed = true
+  refreshJourney()
+  for (const event of ['gd:analytics-change','gd:path-changed','gd-auth-changed','storage']) window.addEventListener(event, refreshJourney)
   document.addEventListener('visibilitychange', () => {
+    if (!started) return
     if (document.hidden) { pause(); end() } else { visibleSince = Date.now(); ended = false }
   })
   window.addEventListener('pagehide', () => { pause(); end() })
-  // Signing up or in happens before the city opens; the login code announces it with this event.
   window.addEventListener('gd-auth-changed', () => step('signed_in'))
 }
 
@@ -58,7 +68,7 @@ const pause = () => { if (visibleSince) { visibleMs += Date.now() - visibleSince
 
 /** The page went away (closed, switched app, locked): record the session length and the step the player left on. */
 function end(): void {
-  if (ended || !started) return
+  if (ended || !started || !analyticsReceipt()) return
   ended = true
   const secs = Math.round(visibleMs / 1000)
   if (secs < 1) return
@@ -68,7 +78,7 @@ function end(): void {
 
 /** Mark a milestone. Only the first session is followed, and each step counts once (except leave and resume). */
 export function step(s: Step, props: Record<string, string | number | boolean> = {}): void {
-  if (!first) return
+  if (!first || !analyticsReceipt()) return
   const repeat = s === 'lesson_leave' || s === 'lesson_resume'
   if (!repeat && done.has(s)) return
   done.add(s)

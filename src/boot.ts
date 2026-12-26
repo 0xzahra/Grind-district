@@ -368,8 +368,9 @@ try {
 } catch { /* keep existing wardrobe */ }
 const openingSave=loadSave(window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 900 ? 'low' : 'medium')
 if(newStudioGuest&&(openingSave.body==='player'||openingSave.body==='zuri'))initStudioGuestWardrobe(openingSave.body)
-startJourney()
+try { localStorage.removeItem('gd.fresh') } catch { /* functional new-guest flag only */ }
 startTracking()
+startJourney()
 
 mountMenu(() => { void begin() })
 const entryUrl = new URL(location.href)

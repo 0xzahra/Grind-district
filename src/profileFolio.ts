@@ -73,20 +73,27 @@ export function profileNameplate(data: Nameplate) {
   if (data.portrait) {
     const frame = element('div', 'folio-portrait')
     const img = element('img')
-    img.alt = ''
+    img.alt = 'Your current player avatar'
     img.hidden = true
     img.decoding = 'async'
-    frame.append(img)
+    const note = element('span', 'folio-portrait-pending', 'Preparing avatar…')
+    note.setAttribute('role', 'status')
+    frame.append(note, img)
     hero.append(frame)
-    const capture = () => {
-      if (!hero.isConnected || !data.current() || !img.hidden) return
+    const capture = (refresh = false) => {
+      if (!hero.isConnected || !data.current() || (!img.hidden && !refresh)) return
       const result = data.portrait?.()
       if (!result) return
       img.src = result
       img.hidden = false
+      note.hidden = true
     }
+    // Outfit readiness can arrive after the first open on slower devices.
+    // The shared sheet listener forwards it only to the connected nameplate.
+    hero.addEventListener('gd:portrait-changed', () => capture(true))
     requestAnimationFrame(() => window.setTimeout(capture, 0))
-    window.setTimeout(capture, 900)
+    for (const delay of [900, 2500, 6000, 9000, 15000, 22000]) window.setTimeout(capture, delay)
+    window.setTimeout(() => { if (hero.isConnected && img.hidden) note.textContent = 'Avatar unavailable. Your profile is safe.' }, 22500)
   }
   return hero
 }

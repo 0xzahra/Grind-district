@@ -56,7 +56,7 @@ export function formatStatsRows(st: PublicStats | null, onlineNow: number): Stat
   if (st && typeof st.visitorsAll === 'number') rows.push({ kind: 'row', label: 'Visitors, all time', value: n(st.visitorsAll) })
   if (st) rows.push({ kind: 'row', label: 'Active today', value: n(st.source === 'live-public' ? st.activeToday : Math.max(st.activeToday, onlineNow)) })
   rows.push({ kind: 'row', label: 'Online now', value: n(onlineNow) })
-  // Visitors: everyone who opens the game, signed up or not. "Today" starts at midnight Lagos time.
+  // Visitors: measured browser analytics, signed up or not. "Today" starts at midnight Lagos time.
   if (st && typeof st.visitsToday === 'number') rows.push({ kind: 'row', label: 'Visits today (game opened)', value: n(st.visitsToday) })
   if (st && typeof st.newVisitorsToday === 'number') rows.push({ kind: 'row', label: 'New visitors today', value: n(st.newVisitorsToday) })
   if (!st) {
@@ -88,7 +88,7 @@ export function formatStatsRows(st: PublicStats | null, onlineNow: number): Stat
     { kind: 'row', label: 'Logouts', value: n(st.logouts) },
     { kind: 'row', label: 'Account deletions', value: n(st.deletions) },
   )
-  const bits = ['Today counts from midnight Lagos time (WAT), so the day\'s numbers start low each morning. Active today is people who opened the game today; Visitors count each browser once.', 'Sign-ins, logouts and deletions count from this update onward.']
+  const bits = ['Today counts from midnight Lagos time (WAT), so the day\'s numbers start low each morning. Visit totals reflect measured browser cohorts, not unique people. Optional analytics now require adult opt-in; older counts and new opt-in cohorts are not directly comparable.', 'Sign-ins, logouts and deletions count from this update onward.']
   if (st.source === 'live-public') bits.unshift('Public live city totals, not test activity.' + (st.checkedAt ? ' Checked ' + new Date(st.checkedAt).toLocaleString() + '.' : ''))
   if (st.walletsFrom === 'privy') bits.push('Wallet connections use linked wallets from sign-in (historical). New browser-only connects are not added on top, so the same person is not counted twice. Most are game wallets the city makes by itself at sign-up, one per player, so they do not mean the player used crypto; own wallets are ones players connected themselves.')
   else if (st.walletsFrom === 'events') bits.push('Wallet connections count from this update (browser connects).')

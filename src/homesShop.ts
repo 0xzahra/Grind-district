@@ -332,7 +332,7 @@ export function cleanLook(raw: unknown): HomeLook | null {
 
 // ---------------------------------------------------------------- the Homes panel
 
-type H = { para: (text: string, c?: string) => HTMLElement; button: (text: string, c: string, f: () => void) => HTMLElement; finish: (m: string) => void; reopen: () => void; starter?: { label: string; claimed: boolean; open: () => void } }
+type H = { para: (text: string, c?: string) => HTMLElement; button: (text: string, c: string, f: () => void) => HTMLElement; finish: (m: string) => void; reopen: () => void; starter?: { label: string; claimed: boolean; open: () => void; goHome?: () => void } }
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n }
 const usd = (n: number) => `$${n.toLocaleString('en-US')}`
 let tab: 'homes' | 'styles' | 'floors' | 'furniture' | 'luxe' | 'outside' = 'homes'
@@ -381,9 +381,10 @@ export function homesNodes(h: H): HTMLElement[] {
       const head = el('div', 'home-head')
       head.append(el('b', '', 'Starter home'), el('span', 'home-price', 'Free'))
       const row = el('div', 'home-acts')
-      row.append(h.button('House details', 'primary', starter.open))
+      if (starter.goHome) row.append(h.button('Go home', 'primary', starter.goHome))
+      row.append(h.button('House details', starter.goHome ? 'ghost' : 'primary', starter.open))
       card.append(head, el('p', 'home-where', starter.label),
-        el('p', 'home-pitch', starter.claimed ? 'Your free home · key claimed.' : 'Your free home · claim your key inside.'), row)
+        el('p', 'home-pitch', starter.claimed ? 'Your free home · key claimed.' : 'Your free home · claim your key.'), row)
       catalog.append(card)
     }
     for (const home of HOMES) {

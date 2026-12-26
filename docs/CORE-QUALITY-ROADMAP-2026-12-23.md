@@ -1,4 +1,4 @@
-# Core quality upgrade — Studio preview
+# Core quality upgrade — founder-approved release candidate
 The 3D city remains the main game. This is a phased product repair, not a production payment or credential activation.
 
 ## Acceptance criteria
@@ -26,7 +26,7 @@ The 3D city remains the main game. This is a phased product repair, not a produc
 - Test complete Hausa lesson and narration coverage first; confirm English accessibility, RTL and reduced motion; broaden language work only with reviewed translations.
 - Add spaced review, placement, progressive scenario-based assignments, one connected story arc, cooperative work and instructor dashboards. Real conference registrations remain gated on organizer authentication, moderation, streaming integration and measured concurrent load.
 - Testnet capstones only with explicit learner consent and no real-money execution. GrokBot's mainnet EAS and Playground work remain separate; do not overwrite it.
-- Publish the current preview to production only after review and explicit authorization. Keep repository, guide, demo and GDD evidence aligned with the verified release.
+- Founder approved the verified Studio changes on 23 December. Keep repository, guide, demo and GDD aligned; future preview changes require separate review.
 
 ## Dependency audit
 Fresh npm production audit reports 13 affected packages (7 high, 6 moderate, no critical), with no automatic fix offered. Affected high packages: Privy API base, Ethereum and JS SDK core, abitype, ox, viem and zod. This is not proof that every advisory is directly reachable in the game. Lockfile install also reports a Privy/viem peer version warning. Keep checkout disabled and review supported upgrades with account/auth regression and testnet verification before making any wallet stack changes. Do not use forced audit upgrades.

@@ -1,4 +1,4 @@
-import { mentorIcon, mentorFigure } from './mentorAppearance.ts'
+import { mentorFigure, mentorIcon } from './mentorAppearance.ts'
 // Zahra Mentor as a silent "peeping" companion, in the style of the HackQuest
 // peeping quack. While idle she only peeks in from the middle-right edge of the
 // screen with no text at all. Tapping her opens a mentor card that holds her
@@ -121,7 +121,14 @@ function positionBubble() {
   const root = peep.root
   const size = root.offsetWidth || (innerWidth <= 480 ? 56 : 64)
   const saved = readPos()
-  const want = saved ?? { x: innerWidth - size - 12, y: (innerHeight - size) / 2 }
+  // The free-position default should not cover a practice button. Use a reserved
+  // header slot on phones; an explicitly dragged position remains the user's choice.
+  const dock = root.parentElement?.matches('dialog.gd-pg, dialog.gd-chart-lab')
+    ? root.parentElement.querySelector<HTMLElement>('.gd-pg-mentor-dock') : null
+  const box = dock?.getBoundingClientRect()
+  const docked = box && box.width >= size && box.height >= size
+    ? { x: box.left + (box.width-size)/2, y: box.top + (box.height-size)/2 } : null
+  const want = saved ?? docked ?? { x: innerWidth - size - 12, y: (innerHeight - size) / 2 }
   putPos(root, clampPos(want.x, want.y, size))
 }
 function enableDrag(root: HTMLElement, wasDrag: () => void) {
@@ -202,6 +209,7 @@ function build(): Peep {
   root.setAttribute('popover', 'manual')
   root.setAttribute('title', '')
   const pic = el('img', 'gd-peep-pic')
+  // The Studio portrait has a deliberately light backing and face-centred framing.
   pic.src = __STUDIO_TITLE__ ? mentorIcon : mentorFigure
   pic.alt = ''
   pic.draggable = false
@@ -227,7 +235,7 @@ function build(): Peep {
   avatar.type = 'button'
   avatar.setAttribute('aria-label', 'Tap Zahra for a playful reply')
   const full = el('img')
-  full.src = mentorFigure
+  full.src = __STUDIO_TITLE__ ? mentorIcon : mentorFigure
   full.alt = ''
   full.draggable = false
   avatar.append(full)

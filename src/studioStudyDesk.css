@@ -475,8 +475,10 @@ html body #sheet .sheet-card:has(.st-portrait-film) .gd-lesson-bubble:not(.gd-gu
 }
 
 /* Zahra's existing transparent portrait against white, with the original frame. */
-html.studio-mentor-art body #sheet .gd-coach-photo{background:#fff!important}
-html.studio-mentor-art body #sheet .gd-coach-photo img{object-position:50% 0!important;object-fit:cover!important;transform:scale(1.8);transform-origin:50% 0}
+html.studio-mentor-art body .gd-coach-photo{background:#fffaf0!important;overflow:hidden!important}
+html.studio-mentor-art body .gd-coach-photo:has(img){color:transparent!important}
+html.studio-mentor-art body .gd-coach-photo img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;transform:none!important;object-fit:cover!important}
+html.studio-mentor-art body .gd-study-bubble{background:#fffaf0!important}
 
 @layer studio-contrast {
  @media(min-width:960px){
@@ -496,5 +498,30 @@ html.studio-mentor-art body #sheet .gd-coach-photo img{object-position:50% 0!imp
   html body #sheet .studio-study-desk .lx .lx-feature-poster .studio-course-poster{grid-column:2;grid-row:1;width:100%!important;max-height:194px!important}
   html body #sheet .studio-study-desk .lx .lx-feature-poster .lx-feature-copy>b{font:650 clamp(21px,2.5vw,33px)/1.15 Georgia,serif!important}
   html body #sheet .studio-study-desk .lx .lx-feature-poster::after{display:none!important}
+ }
+}
+
+
+/* Desktop Playground home: honor the workspace tone and explicitly pair the
+   emerald tiles with light type. A desktop light theme was inheriting dark
+   muted text on dark glass even though the mobile presentation was legible. */
+@layer studio-contrast {
+ @media (min-width:960px){
+  html body dialog.gd-pg.studio-study-desk .gd-pg-body:has(.gd-pg-home-head){
+   background:var(--desk-bg)!important;color:var(--desk-ink)!important;
+  }
+  html body dialog.gd-pg.studio-study-desk .gd-pg-home-head h2{color:var(--desk-ink)!important;-webkit-text-fill-color:var(--desk-ink)!important;text-shadow:none!important}
+  html body dialog.gd-pg.studio-study-desk :is(.gd-pg-home-head p,.gd-pg-sub){color:var(--desk-muted)!important;-webkit-text-fill-color:var(--desk-muted)!important;opacity:1!important;text-shadow:none!important}
+  html body dialog.gd-pg.studio-study-desk :is(button.gd-pg-feature,button.gd-pg-tile){
+   background:linear-gradient(150deg,#225442,#10382b 72%)!important;color:#fffaf0!important;
+   border-color:#b89c62!important;text-shadow:none!important;
+  }
+  html body dialog.gd-pg.studio-study-desk :is(button.gd-pg-feature,button.gd-pg-tile) b{
+   color:#fffaf0!important;-webkit-text-fill-color:#fffaf0!important;opacity:1!important;text-shadow:none!important;
+  }
+  html body dialog.gd-pg.studio-study-desk :is(.gd-pg-feature-copy span,.gd-pg-tile span){
+   color:#e1e9db!important;-webkit-text-fill-color:#e1e9db!important;opacity:1!important;text-shadow:none!important;
+  }
+  html body dialog.gd-pg.studio-study-desk :is(.gd-pg-feature,.gd-pg-tile) svg{color:#f0d49b!important;stroke:currentColor!important}
  }
 }

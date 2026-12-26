@@ -1,5 +1,10 @@
 # Changelog
 
+## PWA recovery — 2026-12-24
+
+- Added optional PWA install controls, connection warnings and limited offline public safety reading after an online visit. The full 3D city and account features remain online-only. No wallet or private responses cached. Existing push notification handlers remain unchanged.
+
+
 This log records meaningful, verified product changes. Release identifiers describe their status; a preview is not a production release. See the README's development history for older changes.
 
 ## Studio consolidation — 2026-12-23 (live 34cdddeb)

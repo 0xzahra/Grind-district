@@ -175,3 +175,12 @@
  }
  html body #nav.cc .studio-phone-menu button.spm-tools span svg{width:19px;height:19px}
 }
+
+@media(max-width:799px){
+  html body #nav.cc .studio-phone-menu > #cc-scam-resume:not([hidden]){
+    min-height:44px; padding:10px; border-radius:14px; color:var(--spm-ink)!important;
+    background:var(--spm-face)!important; border:1px solid var(--spm-rim)!important;
+    font-weight:700;text-shadow:none!important;-webkit-text-fill-color:currentColor!important
+  }
+  html body #nav.cc .studio-phone-menu > #cc-scam-resume:focus-visible{outline:2px solid var(--spm-focus);outline-offset:2px}
+}

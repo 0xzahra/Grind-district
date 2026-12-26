@@ -1,7 +1,8 @@
 import { noteRecap, practiceNames } from './dayRecap.ts'
 import { createStandaloneTracker } from './standalonePracticeModel.ts'
+import { analyticsPreference, analyticsReceipt, analyticsVisitor, clearOptionalAnalytics } from './analyticsConsent.ts'
 // Activity log: buffers events locally, flushes to /api/track when VITE_TRACKING=1.
-// No personal data beyond a random visitor id (gd.guestId).
+// Optional, versioned opt-in only for adult paths; separate analytics visitor ID, not the game save ID.
 export type EventName =
   | 'first_visit' | 'session_start' | 'signup' | 'course_start' | 'course_complete' | 'cert_shared' | 'cert_minted'
   | 'cv_shared' | 'share_click' | 'transfer' | 'topup_attempt'
@@ -23,46 +24,53 @@ function read<T>(key: string, fallback: T): T {
   try { return (JSON.parse(localStorage.getItem(key) ?? 'null') as T) ?? fallback } catch { return fallback }
 }
 
-/** First-touch attribution from ?src, ?ref and ?utm_* (kept so guests / later sign-ups / NEAR keep their source). */
+/** First-touch campaign attribution after optional consent only. */
 export function attribution(): Record<string, string> {
-  return read<Record<string, string>>(ATTR, {})
+  return analyticsReceipt() ? read<Record<string, string>>(ATTR, {}) : {}
 }
-
-/** Persist ?src= (and friends) as soon as possible. Safe to call more than once. */
+function sourceTag(value: string): string | null {
+  // A campaign label, never a URL, email, arbitrary query value or free text.
+  return /^[a-z0-9_.-]{1,48}$/i.test(value) ? value : null
+}
 export function captureAttribution(): void {
+  if (!ON || !analyticsReceipt()) return
   try {
     const q = new URLSearchParams(location.search)
     const got: Record<string, string> = {}
-    for (const [k, v] of q) if ((k === 'src' || k === 'ref' || k.startsWith('utm_')) && v) got[k] = v.slice(0, 80)
+    for (const key of ['src', 'utm_source', 'utm_medium', 'utm_campaign']) {
+      const v = sourceTag(q.get(key) || '')
+      if (v) got[key] = v
+    }
     const cur = read<Record<string, string> | null>(ATTR, null)
-    // index.html's first-paint script saves the attribution (and flags a brand-new browser with gd.fresh) before
-    // this runs, so a new visitor is the flag, or no attribution at all.
-    const fresh = localStorage.getItem('gd.fresh') === '1'
-    if (!cur || fresh) {
-      if (!cur) localStorage.setItem(ATTR, JSON.stringify({ ...got, landing: location.pathname, at: new Date().toISOString() }))
-      localStorage.removeItem('gd.fresh')
-      track('first_visit', { ...(cur ?? {}), ...got })
-    } else if (got.src && !cur.src) {
-      // URL brought a source that the first landing lacked — keep it for later signup / NEAR.
-      localStorage.setItem(ATTR, JSON.stringify({ ...cur, ...got }))
+    if (!cur) {
+      localStorage.setItem(ATTR, JSON.stringify({ ...got, landing: location.pathname === '/' ? '/' : '/lesson' }))
+      track('first_visit', { ...got })
     }
   } catch { /* private mode */ }
 }
-
 export function track(name: EventName, props: Record<string, unknown> = {}): void {
   if (name === 'practice_complete' && !props.lab && typeof props.course === 'string' && Object.hasOwn(practiceNames, props.course)) noteRecap(props.course as keyof typeof practiceNames)
   // For You (forYou.ts) learns from lessons, shares and certificates too (on this device only).
   try { window.dispatchEvent(new CustomEvent('gd:did', { detail: name })) } catch { /* */ }
   try {
-    const anon = localStorage.getItem('gd.guestId') ?? 'unknown'
+    if (!ON || !analyticsReceipt()) return
+    const anon = analyticsVisitor()
+    if (!anon) return
+    const safeProps: Record<string, unknown> = {}
+    for (const [key, value] of Object.entries(props)) {
+      if (/user|email|address|wallet|username|privy/i.test(key) && key !== 'via') continue
+      if (typeof value === 'string' && value.length <= 80 && !value.includes('@') && !value.includes('://')) safeProps[key] = value
+      else if (typeof value === 'number' || typeof value === 'boolean') safeProps[key] = value
+    }
     const buf = read<unknown[]>(BUF, [])
-    buf.push({ name, props, anon_id: anon, session_id: SESSION, at: new Date().toISOString() })
+    buf.push({ name, props: safeProps, anon_id: anon, session_id: SESSION, at: new Date().toISOString() })
     localStorage.setItem(BUF, JSON.stringify(buf.slice(-200)))
   } catch { /* storage full or blocked */ }
 }
 
 /** Fire a funnel step once per visitor id (dated ISO timestamp is on every event via `at`). */
 export function trackFunnelOnce(name: 'opened_page' | 'guest_play' | 'account_created' | 'first_lesson' | 'first_course_start' | 'first_course_complete', props: Record<string, unknown> = {}): void {
+  if (!ON || !analyticsReceipt()) { track(name, props); return }
   try {
     const once = read<Record<string, string>>(FUNNEL_ONCE, {})
     if (once[name]) return
@@ -83,7 +91,7 @@ export async function flushTracking(): Promise<void> { return flush() }
 let pending: Promise<void> | undefined
 let again = false
 function flush(): Promise<void> {
-  if (!ON) return Promise.resolve()
+  if (!ON || !analyticsReceipt()) return Promise.resolve()
   if (pending) { again = true; return pending }
   pending = drain().finally(() => { pending = undefined })
   return pending
@@ -92,10 +100,13 @@ function flush(): Promise<void> {
 async function drain(): Promise<void> {
   do {
     again = false
+    const consent = analyticsReceipt()
+    if (!consent) return
     const buf = read<unknown[]>(BUF, [])
     if (!Array.isArray(buf) || !buf.length) return
     try {
-      const r = await fetch('/api/track', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ events: buf }), keepalive: true })
+      const r = await fetch('/api/track', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ events: buf, consent }), keepalive: true })
+      if (!analyticsReceipt()) return
       if (!r.ok) return
       // Count identical events separately; a second tab may have already acknowledged this batch.
       const sent = new Map<string, number>()
@@ -114,13 +125,24 @@ async function drain(): Promise<void> {
   } while (again)
 }
 
+let started = false
+let active = false
+function refreshTracking() {
+  const allowed = ON && !!analyticsReceipt()
+  if (!analyticsPreference() || analyticsPreference()?.choice === 'no') clearOptionalAnalytics()
+  if (!allowed) { active = false; return }
+  if (active) return
+  active = true
+  if (!analyticsVisitor()) return
+  captureAttribution()
+  trackFunnelOnce('opened_page')
+  track('session_start')
+}
 export function startTracking(): void {
-  try {
-    if (!localStorage.getItem('gd.guestId')) localStorage.setItem('gd.guestId', crypto.randomUUID?.() ?? String(Date.now()))
-    captureAttribution()
-    trackFunnelOnce('opened_page')
-    track('session_start', { ref: document.referrer.slice(0, 120) })
-  } catch { /* ignore */ }
+  if (started) return
+  started = true
+  refreshTracking()
+  for (const event of ['gd:analytics-change', 'gd:path-changed', 'gd-auth-changed', 'storage']) window.addEventListener(event, refreshTracking)
   window.setInterval(() => void flush(), 15_000)
   window.addEventListener('pagehide', () => void flush())
   window.setTimeout(() => void flush(), 3000)

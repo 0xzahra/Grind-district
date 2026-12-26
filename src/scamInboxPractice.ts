@@ -1,5 +1,7 @@
 import { beginStandalonePractice, finishStandalonePractice } from './track.ts'
 import { currentRecapPlayer } from './state.ts'
+import { scoreCardPanel } from './scoreCard.ts'
+import './scoreCard.css'
 
 type Choice = [label: string, feedback: string, safe: boolean]
 const cases: { title: string; context: string; choices: Choice[] }[] = [
@@ -47,6 +49,31 @@ export function scamInboxReady() {
   const p = scamInboxState().read()
   return p.next > 0 && p.next < cases.length && followup(dayKey(),p.started)
 }
+// First-try record for the shareable score card: one entry per case, true when the very first pick was the safe one.
+// Kept apart from the progress record so existing saved progress keeps loading unchanged.
+function scamInboxScore() {
+  const owner = currentRecapPlayer()
+  const key = owner ? 'gd.scam-inbox.score.v1.' + owner : ''
+  const memory: (boolean | null)[] = cases.map(() => null)
+  const read = (): (boolean | null)[] => {
+    if (!key) return memory.slice()
+    try {
+      const v = currentRecapPlayer() === owner ? JSON.parse(localStorage.getItem(key) || 'null') : null
+      if (Array.isArray(v) && v.length === cases.length && v.every(x => x === true || x === false || x === null)) return v as (boolean | null)[]
+    } catch { /* score card falls back to cases closed */ }
+    return cases.map(() => null)
+  }
+  return {
+    read,
+    recordFirst(i: number, safe: boolean) {
+      const v = read()
+      if (v[i] !== null) return
+      v[i] = safe
+      memory[i] = safe
+      try { if (key && currentRecapPlayer() === owner) localStorage.setItem(key, JSON.stringify(v)) } catch { /* practice remains available */ }
+    },
+  }
+}
 export function mountScamInbox(root: HTMLElement) {
   const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = '') => {
     const n = document.createElement(tag)
@@ -56,6 +83,7 @@ export function mountScamInbox(root: HTMLElement) {
   }
   const store = scamInboxState()
   beginStandalonePractice('scamInbox')
+  const score = scamInboxScore()
   let progress = store.read(), saved = true
   const badge = el('small', 'FICTIONAL CASE FILES', 'gd-pg-lead')
   const view = el('section', '', 'gd-pg-scam')
@@ -74,6 +102,15 @@ export function mountScamInbox(root: HTMLElement) {
         row.append(button)
       })
       view.append(row)
+      const first = score.read()
+      const tracked = first.every(x => x !== null)
+      view.append(scoreCardPanel({
+        challenge: 'Scam Inbox',
+        cleared: cases.length,
+        total: cases.length,
+        firstTry: tracked ? first.filter(Boolean).length : null,
+        complete: true,
+      }))
       return
     }
     if (progress.next === 1 && saved && !followup(dayKey(),progress.started)) {
@@ -109,6 +146,7 @@ export function mountScamInbox(root: HTMLElement) {
       button.type = 'button'
       button.onclick = () => {
         result.textContent = feedback
+        if (!review) score.recordFirst(i, safe)
         if (safe && !review) {
           row.querySelectorAll('button').forEach(b => b.disabled = true)
           next.hidden = false

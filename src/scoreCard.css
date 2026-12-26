@@ -1,0 +1,7 @@
+.gd-pg .gd-scorecard{display:grid;gap:10px;margin-top:6px;padding:12px;border:1px solid var(--line);border-radius:15px;background:var(--layer);min-width:0;max-width:100%;box-sizing:border-box}
+.gd-pg .gd-scorecard-title{margin:0;font-weight:700;font-size:15px}
+.gd-pg .gd-scorecard-preview{display:block;width:100%;max-width:100%;height:auto;aspect-ratio:1200/630;border-radius:12px;background:#07140f}
+.gd-pg .gd-scorecard-actions{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.gd-pg .gd-scorecard-actions button{flex:1 1 180px;min-width:0;min-height:44px;white-space:normal}
+.gd-pg .gd-scorecard-status{margin:0;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.gd-pg .gd-scorecard-status:empty{display:none}

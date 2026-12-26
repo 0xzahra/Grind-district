@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { cleanUsername } from './_username.js'
+import { acceptedAnalyticsReceipt } from '../src/analyticsConsentCore.js'
 
 type Req = { method?: string; query?: Record<string, string | string[] | undefined>; headers?: Record<string, string | undefined>; body?: Record<string, unknown> }
 type Res = { status(n: number): { json(b: unknown): void }; setHeader(k: string, v: string): void }
@@ -46,21 +47,24 @@ async function storeCard(db: ReturnType<typeof createClient>, req: Req, res: Res
 }
 
 export default async function handler(req: Req, res: Res) {
+  const op = String(req.query?.op ?? '')
+  const openConsent = req.method === 'POST' && op === 'open' ? acceptedAnalyticsReceipt(req.body?.consent) : null
+  if (req.method === 'POST' && op === 'open' && !openConsent) return res.status(200).json({ ok: true, counted: false })
   const url = process.env.SUPABASE_URL
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY
   if (!url || !key) return res.status(503).json({ joined: [] })
   const db = createClient(url, key, { auth: { persistSession: false } })
-  const op = String(req.query?.op ?? '')
   if (req.method === 'POST' && op === 'card') return storeCard(db, req, res)
 
   if (req.method === 'POST' && op === 'open') {
+    const consent = openConsent!
     const c = cleanUsername(req.body?.ref)
     const anon = String(req.body?.anon ?? '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 64)
     if (!c.ok || anon.length < 8) return res.status(400).json({ ok: false })
     const since = new Date(Date.now() - 24 * 3600_000).toISOString()
     const seen = await db.from('events').select('id').eq('name', 'invite_open').eq('anon_id', anon).contains('props', { ref: c.name }).gte('created_at', since).limit(1)
     if (!seen.error && seen.data?.length) return res.status(200).json({ ok: true, counted: false })
-    const ins = await db.from('events').insert({ name: 'invite_open', anon_id: anon, session_id: '', props: { ref: c.name } })
+    const ins = await db.from('events').insert({ name: 'invite_open', anon_id: anon, session_id: '', props: { ref: c.name, consent_version: consent.version, consent_at: consent.at } })
     return res.status(ins.error ? 500 : 200).json({ ok: !ins.error, counted: !ins.error })
   }
 

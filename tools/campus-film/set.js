@@ -159,6 +159,6 @@ await new Promise((resolve,reject)=>{let timer=setTimeout(()=>reject(Error('Offi
 if(locationSet!=='released')avatar.object.traverse(o=>{if(o.isMesh)o.castShadow=true})
 avatar.object.userData.chat=true
 for(let k=0;k<8;k++)avatar.step(1/24,false,0)
-globalThis.filmAdvance=(t,mouth)=>{if(hd){avatar.object.userData.speechExpected=true;avatar.object.userData.speechActive=mouth>.045;avatar.object.userData.speechMouth=()=>mouth||0;}avatar.step(1/24,false,0);if(hd&&avatar.object.userData.mouth?.visible){avatar.object.userData.mouth.scale.x*=.78;avatar.object.userData.mouth.scale.y*=.64;}}
+globalThis.filmAdvance=(t,mouth)=>{if(hd){avatar.object.userData.speechExpected=true;avatar.object.userData.speechActive=mouth>.045;avatar.object.userData.speechMouth=()=>mouth||0;}avatar.step(1/24,false,0);}
 globalThis.filmFrame=(t,mouth)=>{filmAdvance(t,mouth);cam.position.set(.48+.14*Math.sin(t*.28),1.41+.025*Math.sin(t*.32),(hd?1.98:2.04)+.10*Math.cos(t*.27));cam.lookAt(hd?-.23:(locationSet==='released'?-.12:.0),hd?1.24:1.28,-.04);if(hd&&Math.round(t*24)%3===0)r.shadowMap.needsUpdate=true;r.render(s,cam);return r.domElement.toDataURL('image/jpeg',hd?.96:.91).split(',')[1]}
 globalThis.filmReady=true

@@ -47,3 +47,11 @@ fetch('/api/track?op=stats',{credentials:'omit',signal:AbortSignal.timeout?Abort
  }
  if(metrics.children.length)document.querySelector('#real-proof').hidden=false;
 }).catch(()=>{});
+// Scroll-driven editorial reveals. Skipped entirely when the visitor prefers reduced motion.
+(function(){
+ if(reduce||!('IntersectionObserver' in window))return;
+ document.documentElement.classList.add('gd-motion');
+ var targets=document.querySelectorAll('.friction-inner, .section .section-top, .journey-layout, .district-explorer, .lab-grid, .proof-layout, .guide-grid, .partner-brief, .faq-section h2, .faq-section details, .finale-content');
+ var io=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add('is-in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px',threshold:0.08});
+ targets.forEach(function(t,i){t.classList.add('gd-reveal');if(t.matches('.faq-section details'))t.style.setProperty('--gd-delay',((i%4)*0.06)+'s');io.observe(t)});
+})();

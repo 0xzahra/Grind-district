@@ -21,8 +21,8 @@ export const studioHDFilmInventory: Readonly<Record<string, readonly [number,str
   "66a4b3aeb2297889d46fb1c39a152356f05b44f42d17e6fb16882af39ab90115"
  ],
  "mentor-intro": [
-  2078302,
-  "bba23b37d35922df68f9ae5b370712a59810d8ec1040e9f2885368bf66aa6676"
+  2526053,
+  "9e2d100f936fd072c3f1492a8ecf5358fdd4cc1779aac74e64d566b28d9309f0"
  ],
  "mentor-pilot": [
   8825788,
@@ -33,16 +33,16 @@ export const studioHDFilmInventory: Readonly<Record<string, readonly [number,str
   "e6d133540a5f2b5c4ef52feac757c560970c861a47f2e7378f95df8591623ae4"
  ],
  "money-budget": [
-  9475031,
-  "4bbf86e6f95fd1a87050b3f4004031b7dd5cf39d14fbb8b600cf0a1b582abaa3"
+  9489287,
+  "b0a2a1af9d5f6eb0a8a2414f83da674c5e904bc205760f9400bd5d3efaa1a59e"
  ],
  "money-exchange": [
-  1000606,
-  "ac7c24c8b923db43212f52c4012cb1ced6633bc2ad71e324419a6252aa80a2df"
+  1039087,
+  "f604447a02ced721f40cd4a80f3c59004b0847d28469e04f09d486db35e23479"
  ],
  "money-price-and-savings": [
-  1251612,
-  "3566ae58c6474f0ae08169d86bd156f9b06ad9b81c40f61e79a253c911a71fee"
+  1248600,
+  "ed08b4c029daa410165d106cb19f605b97f412194e3a8698e1425f5e9ec63a51"
  ],
  "p2p-basics": [
   6134703,
@@ -105,16 +105,16 @@ export const studioHDFilmInventory: Readonly<Record<string, readonly [number,str
   "a259a7e8bc678603aeb9aceaca45d64faa5d61a2ba61829d19fb8ea109f7be4c"
  ],
  "web-eras-own": [
-  7854176,
-  "1dc8732530697c3bde22ac1e878bff9f263527b658bf816c8fa9825adc6b10ba"
+  7948542,
+  "a7003713a152c497c32c8b4d3d23dde63e96ee65a0648eb7cdfde008ae590ec7"
  ],
  "web-eras-participate": [
-  2395296,
-  "73ff37ea78aa2d306bbfdb50c4bfcbee2c88192698ccbeda4cca97258f86a61f"
+  2365464,
+  "af4289265beb82073248c58743cb950686723dcf98c8b90114fd93e9c3894ac6"
  ],
  "web-eras-read": [
-  2085786,
-  "0d30388a21af139c7ed989f0438f72320de588bb47a55ed47c400ef8baacdc18"
+  2128015,
+  "53e7bc855f33f76771b03ce4b2d9af10924a2d4ce74bc1bf6237e90effe0a07a"
  ],
  "web2-skill-brief": [
   5724298,
