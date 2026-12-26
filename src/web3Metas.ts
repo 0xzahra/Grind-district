@@ -222,48 +222,35 @@ export async function renderMetasCard(quiz: QuizResult | null): Promise<Blob> {
 
   const L = 84, R = W - 84
   // Header: logo tile + wordmark
-  const logoSize = 104, logoY = 78
+  const logoY = 74, logoH = 118
+  const logoW = logo ? Math.round(logoH * logo.naturalWidth / logo.naturalHeight) : logoH
   if (logo) {
-    ctx.save()
-    roundRect(ctx, L, logoY, logoSize, logoSize, 18)
-    ctx.clip()
-    // The brand PNG is a wide green field with the shrimp; crop to the shrimp.
-    const sw = logo.naturalWidth, sh = logo.naturalHeight
-    const side = Math.min(sw, sh)
-    ctx.drawImage(logo, (sw - side) / 2, (sh - side) / 2, side, side, L, logoY, logoSize, logoSize)
-    ctx.restore()
+    // The full brand lockup from /brand/logo-new.png (shrimp plus wordmark), drawn uncropped.
+    ctx.drawImage(logo, L, logoY, logoW, logoH)
   } else {
     ctx.fillStyle = EMERALD
-    roundRect(ctx, L, logoY, logoSize, logoSize, 18)
+    roundRect(ctx, L, logoY, logoH, logoH, 18)
     ctx.fill()
     ctx.fillStyle = FOREST
-    ctx.font = display(44)
+    ctx.font = display(46)
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
-    ctx.fillText('GD', L + logoSize / 2, logoY + logoSize / 2 + 2)
+    ctx.fillText('GD', L + logoH / 2, logoY + logoH / 2 + 2)
     ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic'
   }
-  ctx.strokeStyle = HAIR
-  ctx.lineWidth = 1.5
-  roundRect(ctx, L, logoY, logoSize, logoSize, 18)
-  ctx.stroke()
-
-  ctx.fillStyle = IVORY
-  ctx.font = display(40)
-  ctx.fillText('GRIND DISTRICT', L + logoSize + 28, logoY + 46)
   ctx.fillStyle = GOLD
-  ctx.font = body(24, 650)
-  ctx.fillText('A playable learning city for digital skills', L + logoSize + 28, logoY + 84)
+  ctx.font = body(25, 650)
+  ctx.fillText('A playable learning city for digital skills', L + logoW + 30, logoY + logoH - 14)
 
   ctx.fillStyle = GOLD
   ctx.font = body(24, 700)
   ctx.textAlign = 'end'
-  ctx.fillText('WEB3 METAS', R, logoY + 44)
+  ctx.fillText('WEB3 METAS', R, logoY + 48)
   ctx.fillStyle = MUTED
   ctx.font = body(22, 500)
-  ctx.fillText('Timeline and quiz', R, logoY + 80)
+  ctx.fillText('Timeline and quiz', R, logoY + 84)
   ctx.textAlign = 'start'
 
-  let y = logoY + logoSize + 40
+  let y = logoY + logoH + 36
   ctx.strokeStyle = HAIR
   ctx.lineWidth = 1.5
   ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(R, y); ctx.stroke()
@@ -311,8 +298,11 @@ export async function renderMetasCard(quiz: QuizResult | null): Promise<Blob> {
     ctx.fillStyle = MUTED
     ctx.font = body(22, 500)
     const firstSentence = meta.signal.split(/(?<=\.)\s/)[0] ?? meta.signal
-    const sig = wrap(ctx, firstSentence, R - tx)[0] ?? firstSentence
-    ctx.fillText(sig, tx, mid + 18)
+    const sigLines = wrap(ctx, firstSentence, R - tx)
+    if (sigLines.length > 1) {
+      ctx.fillText(sigLines[0]!, tx, mid + 12)
+      ctx.fillText(sigLines.slice(1).join(' '), tx, mid + 38)
+    } else ctx.fillText(firstSentence, tx, mid + 18)
     ctx.textBaseline = 'alphabetic'
   })
   const listEnd = y + web3Metas.length * rowH
