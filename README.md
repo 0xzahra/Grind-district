@@ -425,6 +425,6 @@ Licence: [MIT](LICENSE) for all code, including the NEAR contracts. Third-party 
 
 ### Repository maintenance
 
-- [Security policy](SECURITY.md) · [Contribution guide](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+- [Security policy](SECURITY.md) · [Contribution guide](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Project credits](CREDITS.md)
 - [Branch consolidation review, 23 December 2026](docs/BRANCH-CONSOLIDATION-2026-12-23.md)
 - [Dependency review](docs/integrations/DEPENDENCY-REVIEW-2026-12-22.md)

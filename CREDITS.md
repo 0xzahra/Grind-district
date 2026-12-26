@@ -1,4 +1,9 @@
-# Third-party assets and licences
+# Project credits
+
+- **Zahra Usman** — creator, founder and product direction.
+- **Dot (AI assistant)** — development, learning-experience design, release verification and QA under Zahra’s direction.
+
+## Third-party assets and licences
 
 All assets are free for commercial use. None are paid assets or ripped from games.
 
