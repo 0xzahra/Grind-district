@@ -1,0 +1,261 @@
+/* ===== Batch 2: editorial in-game interface =====
+   Same craft as the editorial opening screen and /demo: flat deep green (crisp ivory in light mode),
+   Cormorant Garamond display headings, Outfit body, square brand-green primary actions, hairline borders.
+   Loaded first from boot.ts inside the earliest cascade layer, so its !important rules settle the shared
+   chrome over the older raised-glass layers without touching layout, hit boxes or the 3D controls. */
+@layer playControls {
+  :root {
+    --ed-paper: #071612;
+    --ed-surface: #0c211a;
+    --ed-raised: #102a21;
+    --ed-ink: #f6f3ea;
+    --ed-sub: #c5d3ca;
+    --ed-muted: #93aa9e;
+    --ed-line: #f6f3ea24;
+    --ed-line-strong: #f6f3ea40;
+    --ed-gold: #d4b475;
+    --ed-green: #00e676;
+    --ed-green-hover: #3cf094;
+    --ed-green-ink: #04170e;
+    --ed-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    --ed-sans: 'Outfit', 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+  html[data-ui='light'] {
+    --ed-paper: #f7f4ec;
+    --ed-surface: #fffdf7;
+    --ed-raised: #efece1;
+    --ed-ink: #102720;
+    --ed-sub: #344f44;
+    --ed-muted: #5b7267;
+    --ed-line: #10272026;
+    --ed-line-strong: #10272047;
+    --ed-gold: #86621f;
+  }
+
+  /* ---------- Sheets and modal cards: flat architectural surfaces ---------- */
+  html body #sheet .sheet-card,
+  html[data-ui='light'] body #sheet .sheet-card,
+  html:not([data-gfx='low']) body #sheet .sheet-card,
+  html[data-ui='light']:not([data-gfx='low']) body #sheet .sheet-card,
+  html body #sheet .sheet-card.glass-sheet,
+  html body #gd-modal .gm-card,
+  html:not([data-gfx='low']) body #gd-modal .gm-card,
+  html[data-ui='light']:not([data-gfx='low']) body #gd-modal .gm-card {
+    background: var(--ed-paper) !important;
+    color: var(--ed-ink) !important;
+    border: 1px solid var(--ed-line-strong) !important;
+    border-radius: 6px !important;
+    box-shadow: 0 24px 60px rgba(2, 10, 7, 0.38) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  html body #sheet .sheet-head {
+    border-bottom: 1px solid var(--ed-line) !important;
+    background: var(--ed-paper) !important;
+    box-shadow: none !important;
+  }
+  html body #sheet .sheet-head h2,
+  html body #sheet .sheet-card .sheet-head h2,
+  html body #gd-modal .gm-title,
+  html body #nav .cc-heading h2,
+  html body #sheet .settings-glass #sheet-title {
+    font-family: var(--ed-serif) !important;
+    font-weight: 500 !important;
+    letter-spacing: -0.01em !important;
+    color: var(--ed-ink) !important;
+    -webkit-text-fill-color: currentColor !important;
+    text-shadow: none !important;
+  }
+  html body #sheet .sheet-head h2 { font-size: clamp(26px, 3vw, 34px) !important; line-height: 1.05 !important; }
+  html body #nav .cc-heading h2 { font-size: 30px !important; }
+
+  /* Sheet close keys: quiet bordered squares */
+  html body #sheet .sheet-head button,
+  html body #sheet .sheet-head button:last-child {
+    border-radius: 4px !important;
+    border: 1px solid var(--ed-line-strong) !important;
+    background: transparent !important;
+    color: var(--ed-ink) !important;
+    -webkit-text-fill-color: currentColor !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  /* Primary actions: flat brand green, square corners */
+  html body #sheet .sheet-card button.primary,
+  html body #sheet .sheet-card a.primary,
+  html body #gd-modal .gm-key.primary,
+  html body button.primary,
+  html body a.primary {
+    background: var(--ed-green) !important;
+    color: var(--ed-green-ink) !important;
+    -webkit-text-fill-color: var(--ed-green-ink) !important;
+    border: 1px solid var(--ed-green) !important;
+    border-radius: 4px !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    font-family: var(--ed-sans) !important;
+    font-weight: 600 !important;
+  }
+
+  /* ---------- Control Centre (Menu) ---------- */
+  html body #nav.cc :is(.cc-grid, .cc-grid.few) {
+    background: var(--ed-paper) !important;
+    color: var(--ed-ink) !important;
+    border: 1px solid var(--ed-line-strong) !important;
+    border-radius: 6px !important;
+    box-shadow: 0 24px 60px rgba(2, 10, 7, 0.4) !important;
+  }
+  html body #nav .cc-heading { background: var(--ed-paper) !important; border-bottom: 1px solid var(--ed-line) !important; }
+  html body #nav.cc { background: rgba(3, 14, 10, 0.55) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  html body #nav .cc-grid :is(.cc-btn, .cc-item, .cc-card, .cc-quick-choice) {
+    background: var(--ed-surface) !important;
+    border: 1px solid var(--ed-line) !important;
+    border-radius: 4px !important;
+    box-shadow: none !important;
+    color: var(--ed-ink) !important;
+  }
+  html body #nav .cc-grid :is(.cc-btn, .cc-item, .cc-card, .cc-quick-choice):hover {
+    border-color: var(--ed-line-strong) !important;
+    background: var(--ed-raised) !important;
+  }
+  html body #nav .cc-grid :is(.cc-btn-label, .cc-label) {
+    font-family: var(--ed-sans) !important;
+    color: var(--ed-ink) !important;
+    -webkit-text-fill-color: currentColor !important;
+  }
+  html body #nav #cc-dismiss { color: var(--ed-sub) !important; border-radius: 4px !important; }
+
+  /* ---------- Profile / Folio ---------- */
+  html body #sheet .profile-folio,
+  html body #sheet .sheet-card:has(.profile-folio) {
+    background: var(--ed-paper) !important;
+  }
+
+  /* ---------- Settings ---------- */
+  html body #sheet .settings-glass { background: var(--ed-paper) !important; border-radius: 6px !important; }
+
+  /* ---------- Entry dialogs: Enter the City and the age picker ---------- */
+  html body #menu.entry-on #entry.en-studio .en-admission,
+  html body #age-choice.studio-age-choice {
+    background: var(--ed-paper) !important;
+    color: var(--ed-ink) !important;
+    border: 1px solid var(--ed-line-strong) !important;
+    border-radius: 6px !important;
+    box-shadow: 0 24px 60px rgba(2, 10, 7, 0.45) !important;
+  }
+  html body #menu.entry-on #entry.en-studio .en-admission h2,
+  html body #age-choice.studio-age-choice > h2 {
+    font: 500 clamp(30px, 6vw, 38px)/1.02 var(--ed-serif) !important;
+    letter-spacing: -0.01em !important;
+    color: var(--ed-ink) !important;
+    -webkit-text-fill-color: currentColor !important;
+  }
+  html body #menu.entry-on #entry.en-studio .en-admission p,
+  html body #age-choice.studio-age-choice > p {
+    font-family: var(--ed-sans) !important;
+    color: var(--ed-sub) !important;
+    -webkit-text-fill-color: currentColor !important;
+  }
+  html[data-ui] body #menu.entry-on #entry.en-studio dialog.en-admission button,
+  html body #menu.entry-on #entry.en-studio dialog.en-admission button,
+  html body #age-choice.studio-age-choice button.studio-age-path,
+  html[data-ui='light'] #age-choice.studio-age-choice button.studio-age-path,
+  html:not([data-ui='light']) #age-choice.studio-age-choice button {
+    background: transparent !important;
+    color: var(--ed-ink) !important;
+    -webkit-text-fill-color: currentColor !important;
+    border: 1px solid var(--ed-line-strong) !important;
+    border-radius: 4px !important;
+    box-shadow: none !important;
+    font-family: var(--ed-sans) !important;
+    font-weight: 500 !important;
+  }
+  html[data-ui] body #menu.entry-on #entry.en-studio dialog.en-admission button.en-admission-primary,
+  html body #menu.entry-on #entry.en-studio dialog.en-admission button.en-admission-primary {
+    background: var(--ed-green) !important;
+    color: var(--ed-green-ink) !important;
+    -webkit-text-fill-color: var(--ed-green-ink) !important;
+    border-color: var(--ed-green) !important;
+    font-weight: 600 !important;
+  }
+  html[data-ui] body #menu.entry-on #entry.en-studio dialog.en-admission button.en-admission-back,
+  html body #menu.entry-on #entry.en-studio dialog.en-admission button.en-admission-back,
+  html body #age-choice.studio-age-choice button.studio-age-back,
+  html[data-ui='light'] #age-choice.studio-age-choice button.studio-age-back,
+  html:not([data-ui='light']) #age-choice.studio-age-choice button.studio-age-back {
+    background: transparent !important;
+    border-color: transparent !important;
+    color: var(--ed-sub) !important;
+    text-decoration: underline !important;
+    text-underline-offset: 4px !important;
+  }
+
+  /* ---------- City HUD: flat deep-green chips, square corners. Positions and sizes unchanged. ---------- */
+  html body.studio-hud-mounted {
+    --studio-hud-face: #0a221a;
+    --studio-hud-edge: #f6f3ea33;
+    --studio-hud-shadow: none;
+    --studio-dock-face: #0a221a;
+    --studio-dock-edge: #f6f3ea33;
+    --studio-dock-shadow: none;
+    --studio-tab-face: transparent;
+    --studio-tab-edge: transparent;
+    --studio-tab-shadow: none;
+    --studio-tab-down: none;
+  }
+  html[data-ui='light'] body.studio-hud-mounted {
+    --studio-hud-face: #fffdf7;
+    --studio-hud-edge: #10272033;
+    --studio-hud-ink: #102720;
+    --studio-hud-icon: #102720;
+    --studio-hud-shadow: none;
+  }
+  html body.studio-hud-mounted #city-status-row button#online-chip,
+  html body.studio-hud-mounted:not(.flat).rail-shut #hud #city-quick-dock :is(#rail-toggle, #shot, #cam-toggle) {
+    border-radius: 4px !important;
+    background: var(--studio-hud-face) !important;
+    box-shadow: none !important;
+  }
+  html body.studio-hud-mounted #studio-hud-top button,
+  html body.studio-hud-mounted #studio-hud-top .studio-hud-wallet {
+    border-radius: 4px !important;
+    background: #0a221a !important;
+    border: 1px solid #f6f3ea33 !important;
+    box-shadow: none !important;
+  }
+  html[data-ui='light'] body.studio-hud-mounted #studio-hud-top button,
+  html[data-ui='light'] body.studio-hud-mounted #studio-hud-top .studio-hud-wallet {
+    background: #fffdf7 !important;
+    border-color: #10272033 !important;
+    color: #102720 !important;
+  }
+  html body.studio-hud-mounted #studio-hud-dock {
+    background: #0a221a !important;
+    border: 1px solid #f6f3ea33 !important;
+    border-radius: 6px !important;
+    box-shadow: none !important;
+  }
+  html[data-ui='light'] body.studio-hud-mounted #studio-hud-dock {
+    background: #fffdf7 !important;
+    border-color: #10272033 !important;
+  }
+  html body.studio-hud-mounted #studio-hud-dock button,
+  html body.studio-hud-mounted #studio-hud-dock button:first-child,
+  html body.studio-hud-mounted #studio-hud-dock button:last-child {
+    border-radius: 4px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    font-family: var(--ed-sans) !important;
+  }
+  html[data-ui='light'] body.studio-hud-mounted #studio-hud-dock button { color: #102720 !important; -webkit-text-fill-color: currentColor !important; }
+  html body.studio-hud-mounted .studio-first-step {
+    background: #0a221a !important;
+    border: 1px solid #f6f3ea33 !important;
+    border-radius: 4px !important;
+    box-shadow: none !important;
+    font-family: var(--ed-sans) !important;
+  }
+  html[data-ui='light'] body.studio-hud-mounted .studio-first-step { background: #fffdf7 !important; border-color: #10272033 !important; color: #102720 !important; }
+  html[data-ui='light'] body.studio-hud-mounted .studio-first-step button { color: #102720 !important; -webkit-text-fill-color: currentColor !important; }
+}

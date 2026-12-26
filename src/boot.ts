@@ -1,3 +1,4 @@
+import './editorialIngame.css'
 import { mentorIcon } from './mentorAppearance.ts'
 // Opening-card entry: keep Three / city code out of the first paint. The playable city
 // chunk (`main.ts`) loads only after Sign in / Continue → Enter.
