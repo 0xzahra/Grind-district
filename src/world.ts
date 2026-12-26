@@ -1070,7 +1070,8 @@ export function createWorld(options: {
   }
   const avenue = __STUDIO_TITLE__ ? new Set([...plannedPalms, ...treeSpots.filter(p => !plannedPalms.has(p) && p[1] < -7 && p[1] > -42 && Math.abs(p[0]) < 22)
     .sort((a,b) => Math.abs(a[0]) - Math.abs(b[0])).slice(0,5)]) : new Set<typeof treeSpots[number]>()
-  if (__STUDIO_TITLE__) studioPalms(scene, [...avenue])
+  const avenuePalms = __STUDIO_TITLE__ ? studioPalms(scene, [...avenue]) : undefined
+  let palmWindEnabled = true
   const mobilePalmShadows = __STUDIO_TITLE__ && matchMedia('(pointer: coarse)').matches ? studioPalmShadows(scene,[...avenue]) : undefined
   const trees = createTrees(scene, treeSpots.filter(p => !avenue.has(p)), { light: window.matchMedia('(pointer: coarse)').matches, anisotropy })
   for (const [x, z, base] of treeSpots) obstacles.push({ kind: 'circle', x, z, r: 0.2 * base * 1.9 })
@@ -1376,6 +1377,8 @@ export function createWorld(options: {
     setQuality(graphics: Graphics, lite = false) {
       // Constant per tier: changing visibility changes the shader light count (one recompile).
       // Lite (low-end phones): one lamp light, since every light is paid for in every lit pixel.
+      palmWindEnabled = !lite && graphics !== 'low'
+      if (!palmWindEnabled) avenuePalms?.sway(0,false)
       const budget = lightBudget(graphics)
       poolVisibleCount = lite ? 1 : budget.pool
       glowEnabled = budget.glow
@@ -1427,7 +1430,7 @@ export function createWorld(options: {
         }
         // A light wind in the tree crowns.
         if (!liteOn() && (!__STUDIO_TITLE__ || !coarseWorld || now-lastTreeSway>=66)) {
-          trees.sway(time);lastTreeSway=now
+          trees.sway(time);avenuePalms?.sway(time,palmWindEnabled);lastTreeSway=now
         }
       }
       if (time < nextScreen) return

@@ -90,53 +90,85 @@ export function paintStudioPavers(g: CanvasRenderingContext2D, x: number, y: num
   g.restore()
 }
 
-/** Palm silhouettes reuse existing tree positions/colliders; the whole avenue costs two draws. */
+/** One reusable ringed trunk and pinnate crown, drawn in two instanced batches.
+ * Individual palms vary in rotation, tint and proportion; only crown matrices sway. */
 export function studioPalms(scene: THREE.Object3D, spots: ReadonlyArray<readonly [number, number, number]>) {
-  if (!spots.length) return
+  if (!spots.length) return { sway: (_time:number, _active=true) => {} }
   const bark: THREE.BufferGeometry[] = []
   const vertices: number[] = [], colors: number[] = []
-  const leafTones = [0x214524, 0x3b6940, 0x567e3b, 0x739a4e].map(c => new THREE.Color(c))
+  const leafTones = [0x1f492c, 0x365f37, 0x4c793c, 0x71934a, 0x526b38].map(c => new THREE.Color(c))
   type P=readonly [number,number,number]
   const tri=(a:P,b:P,c:P,tint:THREE.Color)=>{vertices.push(...a,...b,...c);for(let k=0;k<3;k++)colors.push(tint.r,tint.g,tint.b)}
-  for (const [x, z, scale] of spots) {
-    const h = 5.45 * scale
-    const phase = (x * 17 + z * 31) % 7
-    for (let i = 0; i < 18; i++) {
-      const t = i / 18, radius = (.185 - .070 * t) * scale
-      const drift=Math.sin(t*1.4)*.10*scale
-      bark.push(new THREE.CylinderGeometry(radius * 1.045, radius, h / 18 + .01, 10).translate(x+drift, h * (i + .5) / 18, z))
-    }
-    // The rough crown hides the pinched trunk tip where new fronds emerge.
-    bark.push(new THREE.CylinderGeometry(.22*scale,.16*scale,.36*scale,10).translate(x+.10*scale,h-.12*scale,z))
-    for (let i = 0; i < 13; i++) {
-      const angle = phase + i * 2.39996, dx = Math.cos(angle), dz = Math.sin(angle)
-      const length = (i < 8 ? 2.42 : 1.80) * scale
-      const spine = (t: number):P => [x+.10*scale + dx * length * t, h + Math.sin(t * Math.PI * .86) * scale * (i < 8 ? .76 : 1.4) - t * t * scale * (i < 8 ? 1.18 : .27), z + dz * length * t]
-      for (let j = 0; j < 13; j++) {
-        const t = .08 + j * .064, center=spine(t), ahead=spine(t+.031), back=spine(t+.065)
-        const f = Math.sin(t * Math.PI) * .58 * scale
-        const c=leafTones[(i+j)%leafTones.length]!,ridge=leafTones[(i+j+1)%leafTones.length]!
-        // Thin central rachis, then paired curved leaflets with a crease and pointed ends.
-        tri([center[0]-dz*.017,center[1],center[2]+dx*.017],[center[0]+dz*.017,center[1],center[2]-dx*.017],back,ridge)
-        for (const side of [-1, 1]) {
-          const mid:P=[ahead[0]+dx*.13-dz*side*f*.53,ahead[1]-f*.13,ahead[2]+dz*.13+dx*side*f*.53]
-          const tip:P=[back[0]+dx*.15-dz*side*f,back[1]-f*.94,back[2]+dz*.15+dx*side*f]
-          const edge:P=[back[0]-dx*.09-dz*side*f*.52,back[1]-f*.28,back[2]-dz*.09+dx*side*f*.52]
-          tri(center,mid,edge,c);tri(mid,tip,edge,ridge)
-        }
+  const h=5.45
+  for (let i=0;i<18;i++) {
+    const t=i/18,radius=.185-.070*t
+    const drift=Math.sin(t*1.4)*.10
+    const ring=new THREE.CylinderGeometry(radius*(1.035+(i%3)*.009),radius,h/18+.01,10).translate(drift,h*(i+.5)/18,0)
+    const uv=ring.getAttribute('uv')
+    for(let k=0;k<uv.count;k++) uv.setY(k,(i+uv.getY(k))/18*3)
+    bark.push(ring)
+  }
+  bark.push(new THREE.CylinderGeometry(.22,.16,.36,10).translate(.10,h-.12,0))
+  // 13 fronds, individually varied arch, droop, lengths and angular spacing.
+  // The crown's origin is at the top of its trunk, so wind cannot slide the trunk or feet.
+  for(let i=0;i<13;i++) {
+    const a=i*2.39996+Math.sin(i*2.14)*.11,dx=Math.cos(a),dz=Math.sin(a)
+    const outer=i<8,variation=1+Math.sin(i*4.27)*.115
+    const length=(outer?2.42:1.80)*variation
+    const arch=(outer?.76:1.40)*(1+Math.cos(i*2.77)*.13)
+    const droop=(outer?1.18:.27)*(1+Math.sin(i*1.8)*.12)
+    const spine=(t:number):P=>[dx*length*t,Math.sin(t*Math.PI*.86)*arch-t*t*droop,dz*length*t]
+    for(let j=0;j<13;j++){
+      const t=.08+j*.064,center=spine(t),ahead=spine(t+.031),back=spine(t+.065)
+      const f=Math.sin(t*Math.PI)*.58*variation,c=leafTones[(i+j)%leafTones.length]!,ridge=leafTones[(i+j+1)%leafTones.length]!
+      tri([center[0]-dz*.017,center[1],center[2]+dx*.017],[center[0]+dz*.017,center[1],center[2]-dx*.017],back,ridge)
+      for(const side of [-1,1]){
+        const mid:P=[ahead[0]+dx*.13-dz*side*f*.53,ahead[1]-f*.13,ahead[2]+dz*.13+dx*side*f*.53]
+        const tip:P=[back[0]+dx*.15-dz*side*f,back[1]-f*.94,back[2]+dz*.15+dx*side*f]
+        const edge:P=[back[0]-dx*.09-dz*side*f*.52,back[1]-f*.28,back[2]-dz*.09+dx*side*f*.52]
+        tri(center,mid,edge,c);tri(mid,tip,edge,ridge)
       }
     }
   }
-  const barkMap=new THREE.TextureLoader().load('/tex/nature/bark.webp');barkMap.colorSpace=THREE.SRGBColorSpace;barkMap.anisotropy=4
+  const barkMap=new THREE.TextureLoader().load('/tex/nature/bark.webp');barkMap.colorSpace=THREE.SRGBColorSpace;barkMap.wrapS=barkMap.wrapT=THREE.RepeatWrapping;barkMap.anisotropy=4
   const barkParts=bark.map(g=>g.index?g.toNonIndexed():g)
-  const trunks = new THREE.Mesh(mergeGeometries(barkParts)!, new THREE.MeshStandardMaterial({ color: 0xb39a76, map:barkMap, roughness: .94 }))
+  const trunks=new THREE.InstancedMesh(mergeGeometries(barkParts)!,new THREE.MeshStandardMaterial({color:0xb39a76,map:barkMap,roughness:.94}),spots.length)
   for(const geo of new Set([...bark,...barkParts]))geo.dispose()
-  const fronds = new THREE.BufferGeometry()
-  fronds.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3))
-  fronds.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
+  const fronds=new THREE.BufferGeometry()
+  fronds.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3))
+  fronds.setAttribute('color',new THREE.Float32BufferAttribute(colors,3))
   fronds.computeVertexNormals()
-  const foliage = new THREE.Mesh(fronds, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .86, side: THREE.DoubleSide }))
-  for (const mesh of [trunks, foliage]) { mesh.castShadow = true; mesh.receiveShadow = true; scene.add(mesh) }
+  const foliage=new THREE.InstancedMesh(fronds,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.86,side:THREE.DoubleSide}),spots.length)
+  trunks.name='studio-palm-trunks';foliage.name='studio-palm-crowns'
+  foliage.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
+  const dummy=new THREE.Object3D(), tint=new THREE.Color()
+  const placeCrown=(i:number,time:number,active:boolean)=>{
+    const [x,z,scale]=spots[i]!,yaw=(x*17+z*31)%7
+    dummy.position.set(x+Math.cos(yaw)*.10*scale,h*scale,z-Math.sin(yaw)*.10*scale)
+    dummy.rotation.set(active?Math.sin(time*.92+i*.61)*.021:0,yaw,active?Math.cos(time*.83+i*.93)*.019:0)
+    dummy.scale.set(scale*(.93+(i%4)*.035),scale,scale*(.95+(i%3)*.04))
+    dummy.updateMatrix();foliage.setMatrixAt(i,dummy.matrix)
+  }
+  for(let i=0;i<spots.length;i++){
+    const [x,z,scale]=spots[i]!,yaw=(x*17+z*31)%7
+    dummy.position.set(x,0,z);dummy.rotation.set(0,yaw,0);dummy.scale.setScalar(scale);dummy.updateMatrix()
+    trunks.setMatrixAt(i,dummy.matrix);placeCrown(i,0,false)
+    tint.setHSL(.23+((i*7)%5)*.011,.13,.82+((i*11)%6)*.027)
+    foliage.setColorAt(i,tint)
+  }
+  for(const mesh of [trunks,foliage]){
+    mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere()
+    // Allow for slight animated crown displacement without rebuilding culling bounds.
+    if(mesh===foliage && mesh.boundingSphere) mesh.boundingSphere.radius+=.25
+    mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh)
+  }
+  if(foliage.instanceColor)foliage.instanceColor.needsUpdate=true
+  let moving=false
+  return { sway(time:number,active=true){
+    if(!active&&!moving)return
+    for(let i=0;i<spots.length;i++)placeCrown(i,time,active)
+    foliage.instanceMatrix.needsUpdate=true;moving=active
+  }}
 }
 
 /** The academy's crown is modeled, not drawn on the glass: drum, ribbed copper dome and lantern. */
