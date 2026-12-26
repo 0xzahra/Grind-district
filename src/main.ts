@@ -296,7 +296,7 @@ export async function startCity(onReveal: () => void, onFail: (error: unknown) =
   performance.mark('gd:gpu-checked')
   // Studio uses the same filmic exposure through arrival and normal city play.
   renderer.toneMapping = __STUDIO_TITLE__ ? THREE.ACESFilmicToneMapping : THREE.NeutralToneMapping
-  renderer.toneMappingExposure = __STUDIO_TITLE__ ? 1.08 : 0.84
+  renderer.toneMappingExposure = __STUDIO_TITLE__ ? 0.98 : 0.84
   renderer.shadowMap.enabled = true
   // Three r186 removed PCFSoftShadowMap; PCF now provides the soft-filtered shadows.
   renderer.shadowMap.type = THREE.PCFShadowMap
@@ -3842,8 +3842,8 @@ const apiAgents = createRemoteAgents(scene)
       // Ease everything with the same curve: env map and exposure fall away after dusk.
       scene.environmentIntensity = interiors.reflectionOverride ?? (0.5 * (1 - nightLevel) + 0.07 * nightLevel)
       // Night: let the street lamps do the lighting (deeper blue between the warm pools).
-      warmAmbient.intensity = 0.3 * (1 - nightLevel) + 0.035 * nightLevel
-      renderer.toneMappingExposure = THREE.MathUtils.lerp(__STUDIO_TITLE__ ? 1.08 : 0.84, 0.8, nightLevel)
+      warmAmbient.intensity = (__STUDIO_TITLE__ ? 0.22 : 0.3) * (1 - nightLevel) + 0.035 * nightLevel
+      renderer.toneMappingExposure = THREE.MathUtils.lerp(__STUDIO_TITLE__ ? 0.98 : 0.84, 0.8, nightLevel)
       physSky.sky.visible = nightLevel < 0.85
   phoneFill.intensity = phoneFill.visible ? 0.15 * (1 - nightLevel) + 0.06 : 0
     }

@@ -36,6 +36,9 @@ export function createPhysicalSky(scene: THREE.Scene, studioTitle = false) {
 			texColor = mix(texColor, vec3(gdL) * vec3(1.32, 1.3, 1.26) + texColor * 0.12, gdC * 0.72);
 			gl_FragColor = vec4( texColor, 1.0 );`)
   if (studioTitle) {
+    // The sky shader already produces a display-shaped gradient; filmic grading the
+    // dome again wipes the coastal blue out into near-grey. Buildings stay filmic.
+    mat.toneMapped = false
     // The coastal palette keeps a blue zenith and warm, sunlit haze only near the horizon.
     // The broad glow is directional and never a flat white or orange overlay.
     mat.fragmentShader = mat.fragmentShader.replace(
