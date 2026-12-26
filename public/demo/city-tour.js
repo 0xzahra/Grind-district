@@ -26,8 +26,8 @@ function startReplay(root) {
   // Hotspot coordinates are in the 390 x 844 CSS pixels of the source phone.
   // The age choices are a single neutral target; no age response is recorded.
   const steps = [
-    ['enter', [20,710,147,44], 'Enter', 'Enter as a guest',
-      'A free Web3 learning game. Start the first lesson without an account or wallet.',
+    ['enter', [20,710,147,44], 'Enter', 'Enter the 3D learning city',
+      'A free 3D learning city in your browser. Start the first lesson without an account.',
       'The opening view over Campus, with Enter the City highlighted.'],
     ['path', [39,368,312,172], 'Pick a path', 'Choose your path',
       'Pick your age group in the game. This replay follows the full city. Younger players start in Junior or Teen Campus.',
@@ -44,15 +44,18 @@ function startReplay(root) {
     ['practice', null, '', 'Try it in the Playground',
       'Spot the hammer and bullish engulfing, then start Bar Replay to reveal the same candles one at a time. This short preview uses simulated prices.',
       'Chart Lab shows a simulated price chart as a candlestick forms.'],
+    ['scam', null, '', 'Spot the scam in Scam Inbox',
+      'Open Playground and choose Scam Inbox. Read three fictional case files, such as a familiar name sending an odd invite, and pick the safer response. New cases open on later days, and clearing the inbox gives you a shareable 1200 x 630 score card to download as a PNG or copy as text. The score shown is a sample result.',
+      'The Scam Inbox completion screen with a sample shareable score card and the Download Score Card and Copy Share Text buttons.'],
     ['market', null, '', 'Compare an order book and liquidity pool',
-      'Open Playground → Trading → Spot → Order book vs liquidity pool. Preview market and limit fills, compare spread and depth, and try a simulated market-maker replay. In the live game, the CoinGecko catalog also lets you look up assets and supported chart history. Market Evidence and Token Research are fictional exercises. No real orders or funds.',
+      'Open Playground, then Trading, then Spot, then Order book vs liquidity pool. Preview market and limit fills, compare spread and depth, and try a simulated market-maker replay. The market catalog also lets you look up assets and supported chart history. Market Evidence and Token Research are fictional exercises. No real orders or funds.',
       'Actual WebGL browser capture of the order book practice ticket and simulated fill receipt.'],
     ['creator', null, '', 'Try making something',
-      'In the NFT Marketplace, browse sample collections, try a mock buy, list or offer, or make a practice collection in Studio / Create. Everything uses play money, not a real wallet.',
-      'The OpenSea-style NFT Marketplace shows the District print market collection and sample items.'],
+      'In the practice marketplace, browse sample collections, try a play-money buy, list or offer, or make a practice collection in Studio / Create. Everything uses play money.',
+      'The practice marketplace shows the District print market collection and sample items.'],
     ['wallet', null, '', 'Practice with real market prices',
-      'Switch across Base, Ethereum, Solana, Arbitrum, Polygon and BNB Chain. The balances are simulated ETH, SOL, POL, BNB and USDC; reference prices and 24-hour changes come from CoinGecko. Nothing is sent or purchased in this replay.',
-      'Actual practice wallet interface showing chain-native simulated assets and CoinGecko reference valuations.'],
+      'Try a practice wallet with simulated balances across several networks, with reference prices and 24-hour changes from a public market data source. Nothing is sent or purchased in this replay.',
+      'Actual practice wallet interface showing simulated balances and reference market prices.'],
     ['arcade', null, '', 'Explore Grind Immersion',
       'Choose Orbit Run or Reef Drift in the free park arcade. District Explorer is a third first-person city experience: choose a landmark, walk and turn, then return to your original player position.',
       'Actual District Explorer first-person city capture of the Campus neighborhood.'],
@@ -63,13 +66,13 @@ function startReplay(root) {
       'Each passed lesson adds to your in-game CV. Earn a certificate by finishing the required lessons in a section and its final check if there is one. Optional Playground drills do not award certificates on their own.',
       'An example of the in-game certificate screen, not an award for the first lesson.'],
     ['cv', null, '', 'Prove it',
-      'Guests keep their CV on this device. After signing in and verifying an eligible completion, share your certificate or optionally mint on Base. The EAS proof route remains testnet-only until separately validated.',
+      'Guests keep their CV on this device. After signing in and verifying an eligible completion, you can share your certificate. Your CV records what you learned, not a payment or a purchase.',
       'A sample guest learning record in the in-game CV, showing the completed internet lesson.'],
   ]
   // Preserve links people shared from the old navigation-first replay.
   const legacy = ['enter','path','walk','walk','walk','walk','lesson','proof','cv','cv','practice','walk','practice']
   const chapterAt = {enter:'enter',path:'enter',walk:'enter',lesson:'lesson',mentor:'lesson',
-    practice:'practice',market:'market',creator:'practice',wallet:'wallet',arcade:'arcade',summit:'summit',proof:'proof',cv:'proof'}
+    practice:'practice',scam:'scam',market:'market',creator:'practice',wallet:'wallet',arcade:'arcade',summit:'summit',proof:'proof',cv:'proof'}
 
   const find = id => root.querySelector('#' + id)
   const phone = find('phone'), screen = find('screen'), spot = find('spot'), firstLesson = find('spot-lesson')
@@ -89,15 +92,16 @@ function startReplay(root) {
   }
   // For the Studio title only, measured from the two actual capture viewports.
   const studioOpen = () => wide.matches
-    ? { size: [1280,800], city: [455,573,370,64], lesson: [455,652,370,64], image: '/screens/studio/furnished-opening-desktop.webp' }
-    : { size: [390,844], city: [33.156,608.391,323.688,66], lesson: [33.156,689.391,323.688,66], image: '/screens/studio/furnished-opening-phone.webp' }
+    ? { size: [1280,800], city: [76.8,682,162.5,54], image: '/screens/studio/editorial-opening-desktop.webp' }
+    : { size: [390,844], city: [20,716,162.5,52], image: '/screens/studio/editorial-opening-phone.webp' }
   const currentOpening = n => studio && steps[n][0] === 'enter'
   // These screens were captured at the same sizes as the Studio opening. Keep the
   // original replay intact on production; only Studio builds choose this set.
-  const studioScene = n => ['wallet','arcade','market','summit'].includes(steps[n][0]) || (studio && ['path','walk','lesson','creator','proof','cv'].includes(steps[n][0]))
+  const studioScene = n => ['wallet','arcade','market','summit','scam'].includes(steps[n][0]) || (studio && ['path','walk','lesson','creator','proof','cv'].includes(steps[n][0]))
   const source = n => {
     if (currentOpening(n)) return studioOpen().image
     if (studio && steps[n][0] === 'walk') return '/screens/studio/clear-walk-' + (wide.matches ? 'desktop' : 'phone') + '.webp'
+    if (steps[n][0] === 'scam') return '/screens/studio/scam-score-' + (wide.matches ? 'desktop' : 'phone') + '.webp'
     if (steps[n][0] === 'market') return '/screens/studio/market-venues-' + (wide.matches ? 'desktop' : 'phone') + '.webp'
     if (steps[n][0] === 'summit') return '/screens/studio/summit-auditorium-1280.jpg'
     if (steps[n][0] === 'arcade') return '/screens/studio/explorer-' + (wide.matches ? 'plaza-desktop' : 'campus-phone') + '.webp'
@@ -134,7 +138,7 @@ function startReplay(root) {
     const [sceneWidth, sceneHeight] = file === 'summit' ? [1280,800] : studioTitle || studioScene(n) ? studioOpen().size : wide.matches ? [1366, 768] : [390, 844]
     const studioSample = studio && ['creator','proof','cv'].includes(file)
     const sampleAlt = {
-      creator: 'The Studio game’s practice NFT Marketplace with sample collections.',
+      creator: 'The Studio game’s practice marketplace with sample collections.',
       proof: 'An example guest who finished The Internet is invited to sign in to request its section certificate.',
       cv: 'An example guest CV records one lesson pass and an Internet section still in progress.',
     }
@@ -163,18 +167,18 @@ function startReplay(root) {
       find('missing').hidden = true
       screen.src = source(n)
     }
-    screen.alt = studioSample ? sampleAlt[file] : studioTitle ? 'Studio title screen with separate Enter the City and Try First Lesson buttons.' : wide.matches ? 'Desktop game screen: ' + (file === 'enter' ? 'The Campus group photo and Enter the City button.' : alt) : alt
+    screen.alt = studioSample ? sampleAlt[file] : studioTitle ? 'Studio opening screen with the headline Learn real digital skills by playing and the Enter the City button.' : wide.matches ? 'Desktop game screen: ' + (file === 'enter' ? 'The Campus group photo and Enter the City button.' : alt) : alt
     phone.dataset.view = file
     phone.style.setProperty('--capture-ratio', `${sceneWidth} / ${sceneHeight}`)
     find('count').textContent = (n + 1) + ' of ' + steps.length
-    find('heading').textContent = studioTitle ? 'Choose how to start' : heading
+    find('heading').textContent = heading
     const studioWalk = wide.matches
       ? 'Use WASD or the arrow keys, drag to look around, and follow the gold beam to Campus.'
       : 'Drag the joystick to walk or drag its handle to move it. Follow the gold beam or tap Campus in the bottom dock.'
-    find('body').textContent = studio && file === 'walk' ? studioWalk : studioTitle ? 'Enter the City to explore, or Try First Lesson to jump to Campus as a guest.' : studio && mentor ? 'Watch Zahra’s 10-second Studio lesson, in 1080p HD on a fast connection. Data Saver uses the standard video.' : wide.matches && file === 'walk'
+    find('body').textContent = studio && file === 'walk' ? studioWalk : studioTitle ? 'Tap Enter the City to explore the free 3D learning city, or open More to try the first lesson as a guest.' : studio && mentor ? 'Watch Zahra’s 10-second Studio lesson, in 1080p HD on a fast connection. Data Saver uses the standard video.' : wide.matches && file === 'walk'
       ? 'Follow the gold beam to Campus or select the lesson button. Use WASD or the arrow keys to walk and drag to look around.' : body
     find('stamp').hidden = !studioSample && !['proof','cv','wallet','arcade','market','summit'].includes(file)
-    find('stamp').textContent = file === 'market' ? 'Practice only · simulated fill' : file === 'wallet' ? 'Practice only · captured prices' : file === 'summit' ? 'Venue only · registration closed' : file === 'arcade' ? 'Actual engine capture' : studioSample ? 'Game UI · sample progress' : 'Example only'
+    find('stamp').textContent = file === 'scam' ? 'Practice only · sample score' : file === 'market' ? 'Practice only · simulated fill' : file === 'wallet' ? 'Practice only · captured prices' : file === 'summit' ? 'Venue only · registration closed' : file === 'arcade' ? 'Actual engine capture' : studioSample ? 'Game UI · sample progress' : 'Example only'
     for (const chapter of chapters) {
       if (chapter.dataset.demoStep === chapterAt[file]) chapter.setAttribute('aria-current','step')
       else chapter.removeAttribute('aria-current')
@@ -195,12 +199,12 @@ function startReplay(root) {
       spot.setAttribute('aria-label',label + ': next demo step')
     }
     spot.hidden = !box || !screen.complete || !screen.naturalWidth
-    if (studioTitle) {
+    if (studioTitle && studioOpen().lesson) {
       const [x, y, w, h] = studioOpen().lesson
       Object.assign(firstLesson.style, { left: x / sceneWidth * 100 + '%', top: y / sceneHeight * 100 + '%',
         width: w / sceneWidth * 100 + '%', height: h / sceneHeight * 100 + '%' })
     }
-    firstLesson.hidden = !studioTitle || spot.hidden
+    firstLesson.hidden = true
     if (hadFocus && (done || (spot.hidden && document.activeElement !== auto))) next.focus({preventScroll:true})
     if (sync) {
       try { history.replaceState(null, '', '#' + file) } catch { /* optional deep link */ }
@@ -211,7 +215,7 @@ function startReplay(root) {
   function move(delta) { pause(); show(index + delta) }
   screen.onload = () => {
     spot.hidden = !activeBox(index)
-    firstLesson.hidden = !currentOpening(index)
+    firstLesson.hidden = true
     find('missing').hidden = true
     schedule()
   }

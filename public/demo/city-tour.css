@@ -265,3 +265,8 @@ footer { padding-top:14px; border-top:1px solid var(--line) }
  .phone[data-view=summit] #screen{object-fit:contain}
  .stage:has(.phone[data-view=summit]){border-radius:20px}
 }
+
+.demo-credit{margin-top:8px;font-weight:700;color:var(--ink)}
+
+/* Studio editorial opening: the highlighted Enter the City button already shows its own label, so the hotspot tag is not drawn twice. */
+[data-studio-preview] .phone[data-view=enter] #spot span{display:none}

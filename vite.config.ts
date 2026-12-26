@@ -27,7 +27,7 @@ const previewLinks = (html: string) => {
       .replaceAll('Grind District logo above the 3D plaza. Explore the city. Learn Web3 by doing. Free to play. No wallet needed.',
         'Grind District. Learn by playing. The clear-glass 3D Campus and boulevard in daylight.')
       .replace('class="hero-photo" src="/og-city-v9.jpg"', 'class="hero-photo" src="/og-studio-furnished-city.jpg"')
-      .replace('<img src="/demo/replay-enter.webp" data-studio-src=', '<img src="/screens/studio/furnished-opening-phone.webp" data-studio-src=')
+      .replace('<img src="/demo/replay-enter.webp" data-studio-src=', '<img src="/screens/studio/editorial-opening-phone.webp" data-studio-src=')
       .replace('<html lang="en">', '<html lang="en" data-studio-preview="true">')
       .replace('<link rel="preload" as="image" href="/og-city-v9.jpg" type="image/jpeg" fetchpriority="high" />',
         '<link rel="preload" as="image" href="/screens/studio/hd/furnished-campus-entrance-premium-p.webp" type="image/webp" media="(aspect-ratio < 1)" fetchpriority="high" />\n    <link rel="preload" as="image" href="/screens/studio/hd/furnished-campus-entrance-premium-l.webp" type="image/webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high" />')
@@ -77,7 +77,7 @@ export default defineConfig({
           let template = previewLinks(readFileSync(page, 'utf8'))
           if (studioTitle && name === 'demo.html') {
             template = template.replace('poster="/demo/mentor-preview.webp"', 'poster="/campus/mentor/zahra-demo.webp"')
-              .replace('src="/demo/replay-enter.webp"', 'src="/screens/studio/furnished-opening-phone.webp"')
+              .replace('src="/demo/replay-enter.webp"', 'src="/screens/studio/editorial-opening-phone.webp"')
           }
           if (studioTitle && name === 'how-it-works.html') {
             template = template.replace('src="/og-city-v9.jpg"', 'src="/og-studio-furnished-city.jpg"')
