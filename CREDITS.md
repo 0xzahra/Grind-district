@@ -2,7 +2,9 @@
 
 - **Zahra Usman** — creator, founder and product direction.
 - **Dot (AI assistant)** — development, learning-experience design, release verification and QA under Zahra’s direction.
-
+- **Grok Bot (AI assistant)** — engineering, live-site operations, security/EAS preparation, and growth support under Zahra’s direction.
+- **Grok Build (formerly Cursor)** — AI build and coding assistance under Zahra’s direction.
+- **Claude (AI assistant)** — earlier engineering and code contributions under Zahra’s direction.
 ## Third-party assets and licences
 
 All assets are free for commercial use. None are paid assets or ripped from games.
