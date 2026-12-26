@@ -1,7 +1,7 @@
 import { SUMMIT_VENUE } from './summitPlan.ts'
 import { studioBench } from './studioFurniture.ts'
 import { carbonDeskExhibit } from './carbonClimate.ts'
-import { paintStudioPavers, studioPalms, studioPalmShadows } from './studioStreets.ts'
+import { paintStudioPavers, studioPalms, studioPalmShadows, studioLimestoneMaps } from './studioStreets.ts'
 import { addStudioLandscaping, paintStudioCampusArrival, paintStudioWalk, studioBedFits, type StudioBed } from './studioLandscaping.ts'
 import { mentorIcon } from './mentorAppearance.ts'
 import { buildMemeGallery, MEME_GALLERY_FOOT } from './memeGalleryWorld.ts'
@@ -159,6 +159,7 @@ export function createWorld(options: {
   Object.assign(stone, { map: facetMap(11, 2, 0.1, 1, anisotropy), color: new THREE.Color(0xdcd3c4), roughness: 0.95, metalness: 0 })
   Object.assign(stoneDark, { map: facetMap(19, 2, 0.12, 1, anisotropy), color: new THREE.Color(0x857f76), roughness: 0.95, metalness: 0 })
   Object.assign(trim, { color: new THREE.Color(0xd9b26a), metalness: 0.9, roughness: 0.55 })
+  if (__STUDIO_TITLE__) Object.assign(stone, studioLimestoneMaps(anisotropy), { color: new THREE.Color(0xf2ece1), roughness: 1 })
   for (const m of [stone, stoneDark, trim]) m.needsUpdate = true
   const wood = new THREE.MeshStandardMaterial({ color: 0x6a4a38, roughness: 0.82 })
   const lampMat = new THREE.MeshStandardMaterial({
@@ -1107,6 +1108,12 @@ export function createWorld(options: {
       g.shadowColor = 'rgba(28, 22, 14, 0.42)'
       g.shadowBlur = 1.5 * scale
       for (const f of FOOTPRINTS) g.fillRect(mid + (f.x - f.w / 2 - 0.25) * scale - FAR, mid + (f.z - f.d / 2 - 0.25) * scale, (f.w + 0.5) * scale, (f.d + 0.5) * scale)
+      if (__STUDIO_TITLE__) {
+        // A tighter contact band grounds the masonry even without real-time shadows.
+        g.shadowBlur = .24 * scale
+        g.shadowColor = 'rgba(42, 33, 22, .38)'
+        for (const f of FOOTPRINTS) g.fillRect(mid + (f.x-f.w/2-.12)*scale-FAR,mid+(f.z-f.d/2-.12)*scale,(f.w+.24)*scale,(f.d+.24)*scale)
+      }
       g.shadowColor = 'rgba(24, 30, 16, 0.34)'
       for (const [x, z, base] of treeSpots) {
         g.shadowBlur = base * 1.3 * scale

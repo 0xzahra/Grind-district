@@ -1,10 +1,40 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
-export const STUDIO_STONE = 0xe9d8bc
-export const STUDIO_BRASS = 0xd4b475
+export const STUDIO_STONE = 0xf2ece1
+export const STUDIO_BRASS = 0xd9b878
 export const STUDIO_GLASS = 0x468770
-export const STUDIO_FRAME = 0x18392e
+export const STUDIO_FRAME = 0x0f261b
+
+/** Small deterministic travertine grain shared by the civic kit. No extra draw calls,
+ * no network asset, no animated noise; roughness variation is baked into its own map. */
+let limestoneMaps: { map: THREE.CanvasTexture; roughnessMap: THREE.CanvasTexture } | undefined
+export function studioLimestoneMaps(anisotropy = 2) {
+  if (limestoneMaps) return limestoneMaps
+  const size = 128
+  const make = (roughness: boolean) => {
+    const c = document.createElement('canvas'); c.width = c.height = size
+    const g = c.getContext('2d')!
+    const pixels = g.createImageData(size,size)
+    for (let y=0; y<size; y++) for (let x=0; x<size; x++) {
+      const i = (y*size+x)*4
+      const n = ((Math.imul(x+37,73856093)^Math.imul(y+19,19349663))>>>0)%101 / 100
+      // Periodic soft bedding and tiny pores, not uniform glossy plastic.
+      const band = Math.sin(y*Math.PI/16 + Math.sin(x*Math.PI/32)*.9)
+      const pore = n < .045 ? 15 : 0
+      const shade = roughness ? 217 + band*8 + n*15 : 246 + band*4 + n*5 - pore
+      pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=shade; pixels.data[i+3]=255
+    }
+    g.putImageData(pixels,0,0)
+    const t = new THREE.CanvasTexture(c)
+    if (!roughness) t.colorSpace=THREE.SRGBColorSpace
+    t.wrapS=t.wrapT=THREE.RepeatWrapping
+    t.anisotropy=anisotropy
+    return t
+  }
+  limestoneMaps={ map:make(false), roughnessMap:make(true) }
+  return limestoneMaps
+}
 
 /** Face-local arched masonry and a fine inset, turned to any entrance. Each material is batched. */
 export function studioPortal(x: number, z: number, yaw: number, radius: number, spring: number, base = 0) {
@@ -31,7 +61,7 @@ export function studioPortal(x: number, z: number, yaw: number, radius: number, 
   }
   for (const [pieces, color, metallic] of [[limestone, STUDIO_STONE, false], [gold, STUDIO_BRASS, true]] as const) {
     const geometry = mergeGeometries(pieces.map(p => p.index ? p.toNonIndexed() : p))!
-    const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color, roughness: metallic ? 0.46 : 0.83, metalness: metallic ? 0.42 : 0, emissive: metallic ? 0x31240f : 0x1d160e, emissiveIntensity: .17 }))
+    const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color, ...(metallic ? {} : studioLimestoneMaps()), roughness: metallic ? 0.46 : 1, metalness: metallic ? 0.42 : 0, emissive: metallic ? 0x31240f : 0x1d160e, emissiveIntensity: .17 }))
     mesh.receiveShadow = true
     group.add(mesh)
   }
@@ -42,17 +72,19 @@ export function studioPortal(x: number, z: number, yaw: number, radius: number, 
 export function paintStudioPavers(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, unit: number) {
   if (w <= 0 || h <= 0) return
   const row = unit * 0.56
-  const colors = ['#d9c7aa', '#deceb3', '#d4c3aa', '#e3d4ba', '#dcc9ae', '#d5c7b2', '#e5d7c0']
+  const colors = ['#d8c9b1', '#e3d8c5', '#d0c2ad', '#e9dfcd', '#dfd1ba', '#d8cab9', '#eee4d4']
   g.save()
   g.beginPath(); g.rect(x, y, w, h); g.clip()
-  g.fillStyle = '#aea08b'; g.fillRect(x, y, w, h)
+  g.fillStyle = '#9e907b'; g.fillRect(x, y, w, h)
   for (let j = Math.floor(y / row); j * row < y + h; j++) {
     const offset = j % 2 * unit / 2
     for (let i = Math.floor((x - offset) / unit); i * unit + offset < x + w; i++) {
       const atX = i * unit + offset, atY = j * row
-      g.fillStyle = colors[(Math.abs(Math.imul(i, 4057) ^ Math.imul(j, 2833)) % colors.length)]!
+      const hash = ((Math.imul(i+111,73856093) ^ Math.imul(j+137,19349663))>>>0)
+      g.fillStyle = colors[hash % colors.length]!
       g.fillRect(atX, atY, unit - 0.74, row - 0.74)
-      g.fillStyle = '#fff4d540'; g.fillRect(atX, atY, unit - 0.74, 0.65)
+      g.fillStyle = '#fff4d54a'; g.fillRect(atX, atY, unit - 0.74, Math.min(0.65,row*.14))
+      g.fillStyle = '#65513b18'; g.fillRect(atX, atY+row-.95, unit-.74, .45)
     }
   }
   g.restore()
@@ -140,7 +172,7 @@ export function studioCampusCrown(x: number, y: number, z: number) {
     trim.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rib), 17,.037,5,false))
   }
   for (const [parts,m] of [
-    [stone, new THREE.MeshStandardMaterial({ color: STUDIO_STONE, roughness:.69 })],
+    [stone, new THREE.MeshStandardMaterial({ color: STUDIO_STONE, ...studioLimestoneMaps(), roughness:1 })],
     [trim, new THREE.MeshStandardMaterial({ color: STUDIO_BRASS, roughness:.42, metalness:.45 })],
     [patina, new THREE.MeshStandardMaterial({ color:0x294c42, roughness:.51, metalness:.45 })],
     [panes, new THREE.MeshStandardMaterial({ color:0x3b6c59, roughness:.26, metalness:.39, emissive:0x322612, emissiveIntensity:.35 })],
