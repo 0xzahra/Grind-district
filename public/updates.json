@@ -1774,6 +1774,13 @@
       "email": false
     },
     {
+      "id": "u1226-company-records",
+      "title": "Investigate a company like an analyst",
+      "body": "Read company filings, financial statements and audit notes in Campus, then investigate five fictional records in Playground → Company Records.",
+      "push": false,
+      "email": false
+    },
+    {
       "id": "u1226-leaderboard-current-profiles",
       "title": "Leaderboard player profiles",
       "body": "Leaderboard entries now use the current player account and username, so old course records cannot lead to a missing profile.",

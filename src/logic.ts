@@ -50,11 +50,13 @@ export const SKILL_ORDER = [
   'tradeFoundations', 'tradeCandles', 'tradeLabRisk', 'aiReview', 'aiEvidence', 'aiAgentReview',
   'tradeAdvancedPatterns', 'tradeSmcStructure', 'tradeSmcZones',
   'marketing', // Optional life skill, outside the numbered Campus path.
+  'corporateRecords', // Optional financial literacy deep dive; existing credential requirements stay unchanged.
 ] as const
 
 export type SkillId = (typeof SKILL_ORDER)[number]
 
 export const SKILL_META: Record<SkillId, { title: string; cv: string }> = {
+  corporateRecords: { title: 'Corporate intelligence: reading company records', cv: 'Reads company filings, financial statements and audit notes, reconciles cash, and distinguishes risk from proof' },
   tradeAdvancedPatterns: { title: 'Advanced chart patterns and failed breaks', cv: 'Separates advanced pattern candidates from confirmed and failed breaks' },
   tradeSmcStructure: { title: 'Smart Money Concepts: swings and sweeps', cv: 'Separates swing structure and liquidity evidence from inferred intent' },
   tradeSmcZones: { title: 'Smart Money Concepts: displacement and zones', cv: 'Checks gap boundaries, retests and invalidation on simulated charts' },

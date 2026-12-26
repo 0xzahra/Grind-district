@@ -60,7 +60,8 @@ export const CERT_COURSES: Record<string, string> = {
   "tradeAdvancedPatterns": "Advanced chart patterns and failed breaks",
   "tradeSmcStructure": "Smart Money Concepts: swings and sweeps",
   "tradeSmcZones": "Smart Money Concepts: displacement and zones",
-  "marketing": "Marketing & Selling"
+  "marketing": "Marketing & Selling",
+  "corporateRecords": "Corporate intelligence: reading company records"
 }
 export const CERT_RANKS: string[] = ["Shrimp","Crab","Fish","Dolphin","Shark","Whale"]
 // Public CV line per course (SKILL_META.cv), shown on profiles only for a server-graded exam pass.
@@ -124,5 +125,6 @@ export const CERT_CV: Record<string, string> = {
   "tradeAdvancedPatterns": "Separates advanced pattern candidates from confirmed and failed breaks",
   "tradeSmcStructure": "Separates swing structure and liquidity evidence from inferred intent",
   "tradeSmcZones": "Checks gap boundaries, retests and invalidation on simulated charts",
-  "marketing": "Can position and share work clearly"
+  "marketing": "Can position and share work clearly",
+  "corporateRecords": "Reads company filings, financial statements and audit notes, reconciles cash, and distinguishes risk from proof"
 }

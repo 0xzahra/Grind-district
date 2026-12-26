@@ -2,6 +2,7 @@ import { VIBE_CHAPTERS } from './vibeCodingData.ts'
 import { marketing } from './marketing/course.ts'
 import { MORE_COURSES } from './coursesMore.ts'
 import { ACADEMY_COURSES } from './academyCourses.ts'
+import { corporateRecordsCourse } from './corporateRecordsData.ts'
 import { WORLD_COURSES } from './worldCourses.ts'
 import { SKILL_ORDER, type Season, type SkillId } from './logic.ts'
 
@@ -761,7 +762,7 @@ const BEAR: Array<[string, string]> = [
   ['Homes stay open when prices fall.', 'Real life goes on in a down market. Pay your bills first, then save.'],
 ]
 
-export const COURSES: Course[] = [...BASE_COURSES, ...MORE_COURSES, ...WORLD_COURSES, ...ACADEMY_COURSES, marketing]
+export const COURSES: Course[] = [...BASE_COURSES, ...MORE_COURSES, ...WORLD_COURSES, ...ACADEMY_COURSES, marketing, corporateRecordsCourse]
 
 export function courseById(id: SkillId): Course | undefined {
   return COURSES.find((course) => course.id === id)

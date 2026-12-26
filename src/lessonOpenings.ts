@@ -16,6 +16,7 @@ export type LessonOpening = {
 type OpeningLessonId = Exclude<SkillId, 'w1Boss' | 'marketing'>
 
 export const lessonOpenings = {
+  corporateRecords: { scene: 'verify', subject: 'A company reports a ₦15m profit', change: 'Its year-end cash is only ₦2m', decision: 'What records could explain the difference before you trust the pitch?', status: 'Fictional company file' },
   tradeAdvancedPatterns: { scene: 'measure', subject: 'Two boundaries move apart', change: 'They start moving closer again', decision: 'What would separate a broadening formation from a diamond?', status: 'Synthetic bars' },
   tradeSmcStructure: { scene: 'measure', subject: 'Price trades above two prior highs', change: 'The candle closes back below them', decision: 'Which parts are visible and which are guesses?', status: 'Synthetic bars' },
   tradeSmcZones: { scene: 'measure', subject: 'Three candles move through a level', change: 'The outer candles no longer overlap', decision: 'What can a gap in the outer wicks tell us?', status: 'Synthetic bars' },

@@ -199,7 +199,7 @@ The [resource collection](https://www.grinddistrict.app/resources) is a set of t
 | Start here | What you do in the game |
 | --- | --- |
 | **3D city** | Walk the plaza and streets, visit Campus, McGrind, the Trading floor, the Chain Atlas, the Builders Hub and more. |
-| **Campus** | Start with *What the internet is* and answer a few decisions. The six worlds contain 58 lessons. The new visual openings are for eligible English lessons; selected lessons also have full captioned Zahra clips. |
+| **Campus** | Start with *What the internet is* and answer a few decisions. The six worlds contain 59 lessons. The new visual openings are for eligible English lessons; selected lessons also have full captioned Zahra clips. |
 | **Zahra Mentor** | A round Zahra Mentor bubble sits beside the joystick and can be dragged anywhere on screen. Tap it to hear a short tip, and many lessons link straight to a matching Playground lab. |
 | **Playground** | Open **Menu, then Playground**. Every lab carries the `Practice only · Play money` badge. Nothing is signed, sent or traded for real. |
 | **Playground, Chart Lab** | Read candles and volume, tap a candle to see what it is called, spot chart patterns, step through bar replay, and keep paper positions. Market data is a reference; practice orders never go to an exchange. |
@@ -262,7 +262,7 @@ npm run build
 npm run dev
 ```
 
-58 lessons · 6 worlds · 14 UI languages plus Igbo and Nigerian Fulfulde in beta. This is not a count of translated lessons or fully narrated courses.
+59 lessons · 6 worlds · 14 UI languages plus Igbo and Nigerian Fulfulde in beta. This is not a count of translated lessons or fully narrated courses.
 
 **History** · [November entries, changelogs and retired networks](docs/archive/README.md)
 

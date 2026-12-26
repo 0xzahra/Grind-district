@@ -5,7 +5,7 @@
 Key facts:
 
 - Free to play at https://www.grinddistrict.app on a phone or computer. No download. No crypto wallet is needed to start or to earn certificates.
-- Made for beginners and non-coders. 58 lessons across the Campus programme, with topics including the Internet, blockchain, careers, trading, Wallet Basics and scam safety.
+- Made for beginners and non-coders. 59 lessons across the Campus programme, with topics including the Internet, blockchain, careers, trading, Wallet Basics and scam safety.
 - The loop: walk the city, finish a short lesson, it is written onto your CV, claim a certificate.
 - Each lesson pass adds to the in-game CV. A verified completed section earns a certificate with its own public link at https://www.grinddistrict.app/cert/<id>. Saved public profiles can be shared at https://www.grinddistrict.app/cv/<username>.
 - On-chain proof is optional: after authenticated server-graded section completion, an eligible certificate can optionally be minted as a soulbound (non-transferable) NFT on Base. Legacy NEAR certificates remain visible; mainnet EAS is not activated.
