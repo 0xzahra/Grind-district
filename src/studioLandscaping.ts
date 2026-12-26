@@ -54,7 +54,7 @@ export function addStudioLandscaping(scene: THREE.Object3D, beds: ReadonlyArray<
   const masonry: THREE.BufferGeometry[] = []
   const foliage: THREE.BufferGeometry[] = []
   const leaves: number[] = [], rgb: number[] = []
-  const greens = [0x23402c, 0x335c40, 0x47764a, 0x56884d, 0x618c49, 0x7b9a55].map(n => new THREE.Color(n))
+  const greens = [0x203b2b, 0x34543b, 0x496d4e, 0x66875e, 0x859670, 0x527240].map(n => new THREE.Color(n))
   beds.forEach(({x,z,hx,hz,palm}, k) => {
     const height = palm ? .37 : .43
     const rim = (dx: number, dz: number, y: number, d: number, inset: number, color: number) => {
@@ -84,10 +84,10 @@ export function addStudioLandscaping(scene: THREE.Object3D, beds: ReadonlyArray<
       const ring = i === 6 && !palm ? 0 : .6
       const a = i * (Math.PI/3) + (k%4)*.28
       const sx = x + Math.cos(a)*hx*ring, sz = z + Math.sin(a)*hz*ring
-      const heightOfPlant = i === 6 && !palm ? .68 : .34 + rand()*.39
+      const heightOfPlant = i === 6 && !palm ? .68 : (i%2===0 ? .28 + rand()*.25 : .45 + rand()*.24)
       // Compact mounds underneath longer leaves read as well planted even on Low.
       foliage.push(tones(new THREE.IcosahedronGeometry(1,0).scale(hx*.24,.13+heightOfPlant*.22,hz*.20)
-        .rotateY(a).translate(sx,height+.055,sz),[0x305638,0x3f6540,0x386039][i%3]!))
+        .rotateY(a).translate(sx,height+.055,sz),[0x2b4b34,0x436546,0x729067][i%3]!))
       for (let j = 0; j < 8; j++) {
         const angle = a + j*2.39996, dx=Math.cos(angle), dz=Math.sin(angle)
         const len = (.16+rand()*.23) * (i === 6 && !palm ? 1.18 : 1)

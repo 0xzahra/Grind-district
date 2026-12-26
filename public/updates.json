@@ -1751,6 +1751,27 @@
       "body": "Mobile controls stay reachable, your reading preference follows you between lessons, and Money and Web eras have refreshed mentor films. You can also choose whether to share optional gameplay analytics.",
       "push": false,
       "email": false
+    },
+    {
+      "id": "u1226-stone-and-glass",
+      "title": "A warmer city plaza",
+      "body": "Explore the Campus and café with cream stone, tinted glass, varied paving and warm terrace lanterns.",
+      "push": false,
+      "email": false
+    },
+    {
+      "id": "u1226-palm-planters",
+      "title": "A more natural palm promenade",
+      "body": "The Campus avenue has varied palms and leafy planters, with a gentle breeze on supported graphics settings.",
+      "push": false,
+      "email": false
+    },
+    {
+      "id": "u1226-coastal-city-light",
+      "title": "Sunlit streets and a softer sky",
+      "body": "The city arrival and streets now share the same warm sunlight, coastal colours and softer shadow edges.",
+      "push": false,
+      "email": false
     }
   ]
 }

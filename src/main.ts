@@ -294,9 +294,11 @@ export async function startCity(onReveal: () => void, onFail: (error: unknown) =
   // A known low-end phone GPU switches this visit to Lite (and the next one starts without MSAA).
   if (noteGpu(renderer.getContext())) setLiteNow(true)
   performance.mark('gd:gpu-checked')
-  // Neutral tone mapping keeps colours true and crisp (AgX washed them to pastels and read as too bright).
-  try { renderer.toneMapping = THREE.NeutralToneMapping } catch { renderer.toneMapping = THREE.ACESFilmicToneMapping }
+  // Studio uses the same filmic exposure through arrival and normal city play.
+  renderer.toneMapping = __STUDIO_TITLE__ ? THREE.ACESFilmicToneMapping : THREE.NeutralToneMapping
+  renderer.toneMappingExposure = __STUDIO_TITLE__ ? 1.08 : 0.84
   renderer.shadowMap.enabled = true
+  // Three r186 removed PCFSoftShadowMap; PCF now provides the soft-filtered shadows.
   renderer.shadowMap.type = THREE.PCFShadowMap
 
   const scene = new THREE.Scene()
@@ -410,7 +412,7 @@ const apiAgents = createRemoteAgents(scene)
   let dayPhase = phaseFor(getSave().timeOfDay)
   setCityPhase(dayPhase)
   // Phones: extra sky/ground fill so figures never go silhouette-black on dim mobile screens.
-  const phoneFill = new THREE.HemisphereLight(0xdfe6ee, 0x6b5a48, 0)
+  const phoneFill = new THREE.HemisphereLight(__STUDIO_TITLE__ ? 0xfff3dc : 0xdfe6ee, __STUDIO_TITLE__ ? 0x6b8ba4 : 0x6b5a48, 0)
   phoneFill.visible = matchMedia('(pointer: coarse)').matches
   scene.add(phoneFill)
   const warmAmbient = new THREE.AmbientLight(0xffe2c0, 0.11) // warmer fill, toned down (Zahra: too bright)
@@ -584,6 +586,8 @@ const apiAgents = createRemoteAgents(scene)
     world.setDaylight(dayPhase)
     lightAcc = 1 // re-run the eased exposure/env update on the next frame
   }
+  world.setDaylight(dayPhase)
+  physSky.setPhase(dayPhase)
   applyEnvironment(renderer, scene)
   setShopRenderer(renderer, () => scene.environment)
   setLookRenderer(renderer, () => scene.environment)
@@ -2698,8 +2702,6 @@ const apiAgents = createRemoteAgents(scene)
     mobileArrival ? new THREE.Vector3(0, 3, -9) : new THREE.Vector3(0, 3.2, -9),
     mobileArrival ? new THREE.Vector3(0, 2, 0) : new THREE.Vector3(0, 2.2, 0), new THREE.Vector3(),
   )
-  const filmGold = new THREE.Color(0xffb46d)
-  const sunBeforeFilm = new THREE.Color()
   let studioIntroT = useStudioMotion ? 0 : 1
   let studioStart: number | null = null
   let slowArrivalFrames = 0
@@ -3841,7 +3843,7 @@ const apiAgents = createRemoteAgents(scene)
       scene.environmentIntensity = interiors.reflectionOverride ?? (0.5 * (1 - nightLevel) + 0.07 * nightLevel)
       // Night: let the street lamps do the lighting (deeper blue between the warm pools).
       warmAmbient.intensity = 0.3 * (1 - nightLevel) + 0.035 * nightLevel
-      renderer.toneMappingExposure = THREE.MathUtils.lerp(0.84, 0.8, nightLevel) // Neutral mapping: normal daylight, not washed out
+      renderer.toneMappingExposure = THREE.MathUtils.lerp(__STUDIO_TITLE__ ? 1.08 : 0.84, 0.8, nightLevel)
       physSky.sky.visible = nightLevel < 0.85
   phoneFill.intensity = phoneFill.visible ? 0.15 * (1 - nightLevel) + 0.06 : 0
     }
@@ -4735,12 +4737,8 @@ ${autoPerformance()?'Auto':liteOn()?'Light':'Full'} / ${getSave().graphics}`
       const tr = DEV_PERF ? performance.now() : 0
       if (!arrivalBudget) post.frame(dt, elapsed)
       if (!revealed) performance.mark('gd:first-render-request')
-      if (studioIntroT < 1) {
-        // A warm film grade on the key light only. Leave the saved city clock and weather alone.
-        sunBeforeFilm.copy(world.sun.color)
-        world.sun.color.lerp(filmGold, 0.42 * (1 - THREE.MathUtils.smoothstep(studioIntroT, 0.62, 1)))
-        try { renderMeasured() } finally { world.sun.color.copy(sunBeforeFilm) }
-      } else renderMeasured()
+      // Arrival is a camera path through the same fully-lit scene, not a separate colour grade.
+      renderMeasured()
       if (!revealed) performance.mark('gd:first-render-return')
       checkBlank()
       if (studioOverlay && studioIntroT === 1) {

@@ -1,4 +1,4 @@
-import { STUDIO_STONE, STUDIO_BRASS, STUDIO_FRAME, studioPortal, studioCampusCrown } from './studioStreets.ts'
+import { STUDIO_STONE, STUDIO_BRASS, STUDIO_FRAME, studioPortal, studioCampusCrown, studioLimestoneMaps } from './studioStreets.ts'
 // City architecture kit: every civic building, shop and house is built from the same parts and merged
 // per material across the whole city (about a dozen draw calls in total, whatever the building count).
 // Facades tile in metres (one window bay per texture cell), so windows never stretch or blur with size.
@@ -71,7 +71,7 @@ function layPhoto(g: CanvasRenderingContext2D, img: HTMLImageElement, across: nu
 }
 
 const WALL: Record<Facade, string> = {
-  stone: '#d6ccba', brick: '#8f4f3c', glass: '#3c464e', render: '#ece6dc', arch: '#e3d5c4', charcoal: '#3a3836',
+  stone: '#f2ece1', brick: '#8f4f3c', glass: '#3c464e', render: '#ece6dc', arch: '#e8dfd0', charcoal: '#3a3836',
 }
 
 /** One facade texture set (albedo, lit windows, roughness): TILE x TILE window bays, each CELL px square. */
@@ -144,7 +144,7 @@ function paintFacade(kind: Facade, seed: number, k = 1, photos: Photos = {}) {
       const glass = g.createLinearGradient(0, o.y, 0, o.y + o.h)
       if (__STUDIO_TITLE__ && kind==='glass') {
         // Green-tinted curtain glazing with subtle warm reflected stone; other façades keep cooler neutral panes.
-        glass.addColorStop(0,'#b8d2c8');glass.addColorStop(.28,'#84aaa0');glass.addColorStop(.64,'#518279');glass.addColorStop(1,'#345c56')
+        glass.addColorStop(0,'#73918c');glass.addColorStop(.28,'#56756f');glass.addColorStop(.64,'#294b46');glass.addColorStop(1,'#16332f')
       } else {
         glass.addColorStop(0, '#c4d3da')
         glass.addColorStop(0.45, '#7c93a1')
@@ -167,7 +167,7 @@ function paintFacade(kind: Facade, seed: number, k = 1, photos: Photos = {}) {
       if (blind[k]! > 0) { g.fillStyle = 'rgba(236,230,218,0.92)'; g.fillRect(o.x, o.y, o.w, o.h * blind[k]!) }
       g.restore()
       // Mullion + transom.
-      const frame = kind === 'brick' ? '#24302b' : kind === 'charcoal' ? '#b89a62' : kind === 'render' ? '#f4f1ea' : __STUDIO_TITLE__ && kind==='glass' ? '#4b6858' : '#3d3832'
+      const frame = kind === 'brick' ? '#24302b' : kind === 'charcoal' ? '#b89a62' : kind === 'render' ? '#f4f1ea' : __STUDIO_TITLE__ && kind==='glass' ? '#9a8056' : '#3d3832'
       g.fillStyle = frame
       g.fillRect(o.x + o.w / 2 - 1.5, o.y, 3, o.h)
       if (kind !== 'arch') g.fillRect(o.x, o.y + o.h * 0.3, o.w, 3)
@@ -319,9 +319,9 @@ function signCanvas(title: string, studio = false): { c: HTMLCanvasElement; aspe
   if (probe) { probe.font = font; tw = probe.measureText(label).width + label.length * 6 }
   const W = Math.min(2048, Math.max(256, Math.ceil(tw + 120)))
   const c = canvas(W, 128, (g) => {
-    g.fillStyle = studio ? '#0a2c21' : '#1b1814'
+    g.fillStyle = studio ? '#0f261b' : '#1b1814'
     g.fillRect(0, 0, W, 128)
-    g.strokeStyle = studio ? '#d4b475' : '#b8955a'
+    g.strokeStyle = studio ? '#d9b878' : '#b8955a'
     g.lineWidth = 4
     g.strokeRect(6, 6, W - 12, 116)
     g.fillStyle = '#f3e3c3'
@@ -366,9 +366,10 @@ export function createArchitecture(o: {
       g.globalCompositeOperation='difference';g.drawImage(panes,0,0)
     })
     m.alphaMap=tex(solid,false);m.alphaTest=.5;m.side=THREE.DoubleSide
-    const glass=new THREE.MeshStandardMaterial({
-      color:0xc9e5dc,roughness:.15,metalness:.03,envMapIntensity:.35,
-      alphaMap:tex(panes,false),alphaTest:.01,transparent:true,opacity:.15,depthWrite:false,side:THREE.DoubleSide,
+    const glass=new THREE.MeshPhysicalMaterial({
+      // PMREM reflections, no transmission pass; the real furnished floor remains visible.
+      color:0x527d72,roughness:.17,metalness:.12,envMapIntensity:1.35,ior:1.45,
+      alphaMap:tex(panes,false),alphaTest:.01,transparent:true,opacity:.29,depthWrite:false,side:THREE.DoubleSide,
     })
     glazing.set(m,glass)
   }
@@ -416,7 +417,7 @@ export function createArchitecture(o: {
     render: facadeMat('render', 31), arch: facadeMat('arch', 19), charcoal: facadeMat('charcoal', 53),
   }
   // Preview-only Campus glazing reuses the existing texture and night cycle.
-  const stoneStudio = new THREE.MeshStandardMaterial({ color: STUDIO_STONE, roughness: .8 })
+  const stoneStudio = new THREE.MeshStandardMaterial({ color: STUDIO_STONE, ...studioLimestoneMaps(o.anisotropy), roughness: 1 })
   const brassStudio = new THREE.MeshStandardMaterial({ color: STUDIO_BRASS, metalness: .33, roughness: .46, emissive: 0x362811, emissiveIntensity: .22 })
   const podiumStudio = new THREE.MeshStandardMaterial({ color: STUDIO_FRAME, roughness: .37, metalness: .25, emissive: 0x081d17, emissiveIntensity: .22 })
   // Residential exteriors are private: the existing painted glass highlights,
@@ -435,9 +436,9 @@ export function createArchitecture(o: {
     // Low graphics can have little reflected sky. A reduced metallic fraction leaves
     // an emerald diffuse read on mobile instead of near-black glass.
     if(glazing.has(F.glass))glazing.set(campusGlass,glazing.get(F.glass)!)
-    campusGlass.color.setHex(0xb0d8c4)
+    campusGlass.color.setHex(0xe4e9da)
     campusGlass.metalness = .53
-    campusGlass.envMapIntensity = 1.05
+    campusGlass.envMapIntensity = 1.30
     nightMats.push({ m: campusGlass, day: 0.10, night: 0.72 })
   }
   const pod = paintPodium(7)
@@ -456,7 +457,7 @@ export function createArchitecture(o: {
     for (let y = 0; y < 128; y += 16) { g.fillStyle = 'rgba(0,0,0,0.28)'; g.fillRect(0, y + 13, 128, 3); for (let x = (y / 16) % 2 * 8; x < 128; x += 16) { g.fillStyle = 'rgba(0,0,0,0.12)'; g.fillRect(x, y, 2, 13) } }
   }), true) })
   const lawn = new THREE.MeshStandardMaterial({ color: 0x5f8a45, roughness: 0.95 })
-  const clearGlass = new THREE.MeshStandardMaterial({ color: 0xbfd2da, roughness: 0.04, metalness: 0.1, transparent: true, opacity: 0.22, depthWrite: false, envMapIntensity: 1.4 })
+  const clearGlass = new THREE.MeshPhysicalMaterial({ color: 0x91b4a9, roughness: 0.13, metalness: 0.12, transparent: true, opacity: 0.26, depthWrite: false, envMapIntensity: 1.4, ior:1.45 })
   const doorGlass = new THREE.MeshStandardMaterial({ color: 0xc9e5dc, roughness: 0.12, metalness: 0.05, transparent:true, opacity:.15, depthWrite:false, side:THREE.DoubleSide, envMapIntensity: .4 })
   nightMats.push({ m: doorGlass, day: 0.12, night: 0.9 })
   const ledWarm = new THREE.MeshStandardMaterial({ color: 0x2a2620, emissive: 0xffecd0, emissiveIntensity: 0.15, roughness: 0.5 })

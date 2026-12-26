@@ -36,12 +36,15 @@ export function createPhysicalSky(scene: THREE.Scene, studioTitle = false) {
 			texColor = mix(texColor, vec3(gdL) * vec3(1.32, 1.3, 1.26) + texColor * 0.12, gdC * 0.72);
 			gl_FragColor = vec4( texColor, 1.0 );`)
   if (studioTitle) {
-    // The Studio's premium daytime palette is clean natural blue, not an
-    // always-on orange filter. Physical twilight and night remain intact.
+    // The coastal palette keeps a blue zenith and warm, sunlit haze only near the horizon.
+    // The broad glow is directional and never a flat white or orange overlay.
     mat.fragmentShader = mat.fragmentShader.replace(
       'texColor = mix(texColor, gdSky, 0.8 * gdDay);',
-      `vec3 clearBlue = mix(vec3(0.245,0.49,0.78), vec3(0.038,0.185,0.50), smoothstep(-0.055,0.60,direction.y));
-      texColor = mix(texColor,clearBlue,0.98 * gdDay);`)
+      `vec3 clearBlue = mix(vec3(0.41,0.50,0.59), vec3(0.085,0.28,0.58), smoothstep(-0.035,0.70,direction.y));
+      float horizon = 1.0 - smoothstep(-0.015,0.32,direction.y);
+      float towardsSun = pow(max(dot(direction, normalize(sunPosition)), 0.0), 3.0);
+      vec3 coastal = mix(clearBlue, vec3(0.64,0.49,0.32), horizon * (0.11 + 0.34 * towardsSun));
+      texColor = mix(texColor,coastal,0.95 * gdDay);`)
   }
   const u = mat.uniforms as Record<string, { value: number | THREE.Vector3 }>
   u.turbidity!.value = 1.9
