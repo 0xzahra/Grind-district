@@ -115,3 +115,25 @@ dialog.gd-w26::backdrop{background:#060e0dbd;backdrop-filter:blur(9px)}
 .gd-w26 .gd-w26-stat{padding:clamp(8px,2.5cqw,15px);background:color-mix(in srgb,var(--highlight) 8%,var(--field));border-radius:10px;border:1px solid color-mix(in srgb,var(--line) 30%,transparent)}
 .gd-w26 .gd-w26-stat .gd-w26-detail{font-size:clamp(.68rem,2.9cqw,.82rem)}
 .gd-w26 [data-theme=paper] .gd-w26-city{object-position:center 42%}
+
+/* Year switcher: shown only when more than one Wrapped year is available. */
+.gd-w26 .gd-w26-years{display:flex;flex-wrap:wrap;gap:.35rem;justify-content:flex-end;margin-left:auto;min-width:0}
+.gd-w26 .gd-w26-year{min-height:44px;padding:.35rem .7rem;font-size:.82rem;font-variant-numeric:tabular-nums}
+.gd-w26 .gd-w26-year[aria-pressed=true]{border-color:#9dedbf;background:#06ed79;color:#082a21}
+
+/* Light mode: the dialog frame follows the game's light theme; the poster keeps its own forest and paper scenes. */
+html[data-ui=light] dialog.gd-w26{--w26-shell:#f6f7ef;--w26-ink:#0b2a20;--w26-dim:#34564a;--w26-gold:#6b5226;color-scheme:light;border-color:#b9cbbb;box-shadow:0 30px 90px #0b2a2033}
+html[data-ui=light] dialog.gd-w26::backdrop{background:#e8efe6b8}
+html[data-ui=light] .gd-w26 .gd-w26-button{background:#ffffff;color:#0b2a20;border-color:#6f8f80}
+html[data-ui=light] .gd-w26 .gd-w26-button:not(:disabled):hover{background:#e6f3ea}
+html[data-ui=light] .gd-w26 .gd-w26-dot{color:#34564a}
+html[data-ui=light] .gd-w26 .gd-w26-dot[aria-current=step],html[data-ui=light] .gd-w26 .gd-w26-export-main,html[data-ui=light] .gd-w26 .gd-w26-year[aria-pressed=true]{border-color:#0b7a45;background:#06c968;color:#06231a}
+html[data-ui=light] .gd-w26 .gd-w26-export-main:not(:disabled):hover,html[data-ui=light] .gd-w26 .gd-w26-dot[aria-current=step]:hover{background:#7ff0ad}
+html[data-ui=light] .gd-w26 .gd-w26-motion{background:transparent;color:#34564a}
+html[data-ui=light] .gd-w26 .gd-w26-output{background:#ffffff;border-color:#b9cbbb}
+html[data-ui=light] .gd-w26 .gd-w26-preview{background:#eef3ea}
+html[data-ui=light] .gd-w26 :is(button,a,summary,input):focus-visible{outline-color:#0b6b3a}
+@media(max-width:685px){html[data-ui=light] .gd-w26 .gd-w26-aside{border-top-color:#0b2a2026}}
+/* Global heading rules force h2 to near-white with !important; keep the Wrapped title readable on the light frame. */
+.gd-w26 .gd-w26-edition h2{color:var(--w26-ink)!important;-webkit-text-fill-color:var(--w26-ink)!important}
+html[data-ui=light] .gd-w26 .gd-w26-edition h2{color:#0b2a20!important;-webkit-text-fill-color:#0b2a20!important}

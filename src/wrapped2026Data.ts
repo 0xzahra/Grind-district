@@ -1,8 +1,8 @@
 import { SKILL_META, type SkillId } from './logic.ts'
-import { localDayKey, practiceNames, readRecapHistory, timeLabel, type DayRecapRecord } from './dayRecap.ts'
+import { localDayKey, practiceNames, readWrappedDays, timeLabel, type DayRecapRecord } from './dayRecap.ts'
 
-export type Wrapped2026Data = {
-  year: 2026
+export type WrappedYearData = {
+  year: number
   coverage: 'partial'
   /** Latest calendar date included, not a promise that records exist through that date. */
   through: string
@@ -13,32 +13,70 @@ export type Wrapped2026Data = {
   activities: number
   metrics: readonly { label: string; value: string; detail?: string }[]
   highlights: readonly { month: number; title: string; detail?: string }[]
+  /** Years the player can switch to: recorded years plus the current year and the default year. */
+  years: readonly number[]
 }
+/** Kept for older imports. */
+export type Wrapped2026Data = WrappedYearData
 
 type PracticeKey = keyof typeof practiceNames
 type SafeDay = { ms: number; lessons: Set<SkillId>; practice: Partial<Record<PracticeKey, number>> }
-const START = '2026-01-01'
-const END = '2027-01-01'
-const LAST = '2026-12-31'
 const practiceKeys = Object.keys(practiceNames) as PracticeKey[]
 // Discard corrupt counts that would make a year's total overflow a safe integer.
 const MAX_COUNT = Math.floor(Number.MAX_SAFE_INTEGER / (366 * practiceKeys.length))
 const count = (n: unknown): number =>
   typeof n === 'number' && Number.isSafeInteger(n) && n > 0 && n <= MAX_COUNT ? n : 0
-const is2026Date = (s: unknown): s is string => {
-  if (typeof s !== 'string' || !/^2026-[0-9]{2}-[0-9]{2}$/.test(s)) return false
+const isDayKey = (s: unknown): s is string => {
+  if (typeof s !== 'string' || !/^\d{4}-[0-9]{2}-[0-9]{2}$/.test(s)) return false
   const date = new Date(s + 'T00:00:00.000Z')
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === s
 }
 const quantity = (n: number, noun: string) => `${n} ${noun}${n === 1 ? '' : 's'}`
 
-/** Only committed, dated records owned by the current browser/account slot are eligible. */
-export function summarizeWrapped2026(records: readonly DayRecapRecord[], now = Date.now()): Wrapped2026Data {
+/** Calendar years that have at least one dated day of recorded activity, oldest first. */
+export function wrappedYearsWithData(records: readonly DayRecapRecord[], now = Date.now()): number[] {
   const today = localDayKey(now)
-  const through = today < END ? today : LAST
+  const years = new Set<number>()
+  for (const entry of records) {
+    if (!entry || !isDayKey(entry.day) || entry.day > today) continue
+    const active = (Number.isFinite(entry.ms) && entry.ms > 0)
+      || (Array.isArray(entry.lessons) && entry.lessons.some(id => typeof id === 'string' && Object.hasOwn(SKILL_META, id)))
+      || practiceKeys.some(key => count(entry.counts?.[key]) > 0)
+    if (active) years.add(Number(entry.day.slice(0, 4)))
+  }
+  return [...years].sort((a, b) => a - b)
+}
+
+/**
+ * The Wrapped year for today, from the live calendar.
+ * February to December: the current year, still in progress.
+ * January: the year that just ended, if it has recorded activity (that is the Wrapped people look back on),
+ * otherwise the new current year.
+ */
+export function defaultWrappedYear(records: readonly DayRecapRecord[], now = Date.now()): number {
+  const date = new Date(now)
+  const current = date.getFullYear()
+  if (date.getMonth() === 0 && wrappedYearsWithData(records, now).includes(current - 1)) return current - 1
+  return current
+}
+
+export function wrappedYearChoices(records: readonly DayRecapRecord[], now = Date.now()): number[] {
+  const current = new Date(now).getFullYear()
+  return [...new Set([...wrappedYearsWithData(records, now), current, defaultWrappedYear(records, now)])]
+    .filter(year => year <= current).sort((a, b) => b - a)
+}
+
+/** Only committed, dated records owned by the current browser/account slot are eligible. */
+export function summarizeWrappedYear(records: readonly DayRecapRecord[], now = Date.now(), year?: number): WrappedYearData {
+  const today = localDayKey(now)
+  const chosen = Number.isInteger(year) ? year! : defaultWrappedYear(records, now)
+  const START = `${chosen}-01-01`
+  const END = `${chosen + 1}-01-01`
+  const LAST = `${chosen}-12-31`
+  const through = today < START ? `${chosen}-01-01` : today < END ? today : LAST
   const days = new Map<string, SafeDay>()
   for (const entry of records) {
-    if (!entry || !is2026Date(entry.day) || entry.day < START || entry.day > through) continue
+    if (!entry || !isDayKey(entry.day) || entry.day < START || entry.day > through || entry.day >= END) continue
     const day: SafeDay = days.get(entry.day) ?? { ms: 0, lessons: new Set<SkillId>(), practice: {} }
     // Days are owner-slot aggregates, not individual events; don't add a duplicated row.
     if (Number.isSafeInteger(entry.ms) && entry.ms >= 0 && entry.ms <= 90_000_000) {
@@ -81,11 +119,11 @@ export function summarizeWrapped2026(records: readonly DayRecapRecord[], now = D
   const favorite = [...practiceKeys].sort((a, b) => (totals[b] ?? 0) - (totals[a] ?? 0))[0]
   const favoriteCount = favorite ? totals[favorite] : undefined
   const tied = favoriteCount && practiceKeys.filter(key => totals[key] === favoriteCount).length > 1
-  const metrics: Wrapped2026Data['metrics'] = [
+  const metrics: WrappedYearData['metrics'] = [
     ...(activeDays ? [{ label: 'Active days recorded', value: String(activeDays), detail: 'Days with tracked time, a lesson pass, or practice' }] : []),
     ...(favorite && favoriteCount && !tied ? [{ label: 'Most-practised lab', value: practiceNames[favorite], detail: quantity(favoriteCount, 'recorded action') }] : []),
   ]
-  const highlights: Wrapped2026Data['highlights'] = [...months].flatMap<Wrapped2026Data['highlights'][number]>(([month, summary]) => {
+  const highlights: WrappedYearData['highlights'] = [...months].flatMap<WrappedYearData['highlights'][number]>(([month, summary]) => {
     if (summary.courses.length) return [{
       month, title: quantity(summary.courses.length, 'lesson') + ' completed',
       detail: summary.courses.slice(0, 2).map(id => SKILL_META[id].title).join(' · '),
@@ -95,11 +133,26 @@ export function summarizeWrapped2026(records: readonly DayRecapRecord[], now = D
     return []
   })
   return {
-    year: 2026, coverage: 'partial', through, yearInProgress: today < END,
+    year: chosen, coverage: 'partial', through, yearInProgress: today >= START && today < END,
     lessons: unique.size, hours: ms ? ms / 3_600_000 : null, activities, metrics, highlights,
+    years: wrappedYearChoices(records, now),
   }
 }
 
-export function readWrapped2026(now = Date.now()): Wrapped2026Data {
-  return summarizeWrapped2026(readRecapHistory(now), now)
+/** The original 2026 summary, kept for older callers and checks. */
+export function summarizeWrapped2026(records: readonly DayRecapRecord[], now = Date.now()): WrappedYearData {
+  return summarizeWrappedYear(records, now, 2026)
+}
+
+export function readWrapped(now = Date.now(), year?: number): WrappedYearData {
+  return summarizeWrappedYear(readWrappedDays(now), now, year)
+}
+
+export function readWrapped2026(now = Date.now()): WrappedYearData {
+  return summarizeWrappedYear(readWrappedDays(now), now, 2026)
+}
+
+/** Label for the Profile button, e.g. "2026 Wrapped". */
+export function wrappedButtonLabel(now = Date.now()): string {
+  try { return defaultWrappedYear(readWrappedDays(now), now) + ' Wrapped' } catch { return new Date(now).getFullYear() + ' Wrapped' }
 }

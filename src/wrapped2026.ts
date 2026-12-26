@@ -10,6 +10,8 @@ export type Wrapped2026Options=Readonly<{
  captureAvatar?:()=>string|null
  /** For callers doing asynchronous avatar rendering: capture the owner before loading. */
  isCurrent?:()=>boolean
+ /** Opens another recorded year when the player switches years. */
+ loadYear?:(year:number)=>Wrapped2026Data
  onClose?:()=>void
 }>
 const make=<K extends keyof HTMLElementTagNameMap>(tag:K,cls='',s='')=>{
@@ -31,7 +33,7 @@ export function openWrapped2026(data:Wrapped2026Data,opts:Wrapped2026Options={})
  let reduced=m.matches,withAvatar=false,index=0,active:AbortController|undefined,downloadUrl:string|undefined
  let manualReduced=false,closed=false,xStart=0,yStart=0,accountTimer=0
  const date=new Date(data.through+'T12:00:00Z')
- const day=Number.isNaN(+date)?'2026':new Intl.DateTimeFormat(undefined,{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'}).format(date)
+ const day=Number.isNaN(+date)?String(data.year):new Intl.DateTimeFormat(undefined,{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'}).format(date)
  const nf=new Intl.NumberFormat(undefined)
  const roundedMinutes=data.hours===null?0:Math.round(data.hours*60)
  const timeValue=roundedMinutes<60?(roundedMinutes?nf.format(roundedMinutes)+' min':'<1 min'):
@@ -45,11 +47,12 @@ export function openWrapped2026(data:Wrapped2026Data,opts:Wrapped2026Options={})
  const months=new Intl.DateTimeFormat(undefined,{month:'long',timeZone:'UTC'})
  const dated=data.highlights.filter(x=>Number.isInteger(x.month)&&x.month>=1&&x.month<=12)
  const moments=(dated.length>6?Array.from({length:6},(_,i)=>dated[Math.round(i*(dated.length-1)/5)]!):dated)
-  .map(x=>({when:months.format(new Date(Date.UTC(2026,x.month-1,12))),title:line(x.title,70),detail:x.detail?line(x.detail,100):undefined})).filter(x=>x.title)
+  .map(x=>({when:months.format(new Date(Date.UTC(data.year,x.month-1,12))),title:line(x.title,70),detail:x.detail?line(x.detail,100):undefined})).filter(x=>x.title)
  const empty=!facts.length&&!moments.length
  const cutoff='Through ' + day
  const coverage='Recorded activity · '+cutoff
- const book:WrappedBook={cutoff,coverage,facts,moments}
+ const book:WrappedBook={year:data.year,cutoff,coverage,facts,moments}
+ const edition=data.year+' Wrapped'
  const scenes=wrappedScenes(book)
  const root=make('dialog','gd-w26')
  const titleId='gd-w26-title', stageId='gd-w26-stage'
@@ -57,10 +60,26 @@ export function openWrapped2026(data:Wrapped2026Data,opts:Wrapped2026Options={})
  const shell=make('div','gd-w26-shell')
  const head=make('div','gd-w26-head')
  const brand=make('div','gd-w26-edition')
- brand.append(make('h2','','2026 Wrapped'));brand.querySelector('h2')!.id=titleId
+ brand.append(make('h2','',edition));brand.querySelector('h2')!.id=titleId
  const close=action('×',()=>finish(),'gd-w26-close')
- close.setAttribute('aria-label','Close 2026 Wrapped')
+ close.setAttribute('aria-label','Close '+edition)
  head.append(brand,close)
+ const years=(data.years??[]).filter(y=>Number.isInteger(y))
+ if(opts.loadYear&&years.length>1){
+  const picker=make('div','gd-w26-years');picker.setAttribute('role','group');picker.setAttribute('aria-label','Choose a Wrapped year')
+  for(const y of years){
+   const b=action(String(y),()=>{
+    if(y===data.year||!ownsSnapshot())return
+    const load=opts.loadYear!
+    finish()
+    openWrapped2026(load(y),opts)
+   },'gd-w26-year')
+   b.setAttribute('aria-pressed',String(y===data.year))
+   b.setAttribute('aria-label',y+' Wrapped')
+   picker.append(b)
+  }
+  head.insertBefore(picker,close)
+ }
  const layout=make('div','gd-w26-layout')
  const main=make('div','gd-w26-main')
  const stage=make('section','gd-w26-stage');stage.id=stageId
@@ -111,7 +130,7 @@ export function openWrapped2026(data:Wrapped2026Data,opts:Wrapped2026Options={})
   label.append(box,document.createTextNode('Include my game avatar'));prefs.append(label)
  }
  const factsNote=make('details','gd-w26-note');const label=make('summary','','What’s included?')
- factsNote.append(label,make('p','','This edition uses the dated 2026 activity available in this save. It may miss activity on other devices, deleted or undated history. An omitted category doesn’t mean zero. Exports show the displayed recap, without your username, email or wallet address. Nothing is posted automatically.'))
+ factsNote.append(label,make('p','','This edition uses the dated '+data.year+' activity available in this save. It may miss activity on other devices, deleted or undated history. An omitted category doesn’t mean zero. Exports show the displayed recap, without your username, email or wallet address. Nothing is posted automatically.'))
  aside.append(sub,count,info,buttons,progress,status,output,prefs,factsNote)
  layout.append(main,aside)
  const announce=make('p','gd-w26-sr');announce.setAttribute('aria-live','polite')
@@ -157,7 +176,7 @@ export function openWrapped2026(data:Wrapped2026Data,opts:Wrapped2026Options={})
   strap.append(logo,indicators)
   const title=make('h3','gd-w26-heading')
   title.append(document.createTextNode(s.title+' '),make('span','gd-w26-accent',s.accent))
-  body.append(title,make('p','gd-w26-dek',empty&&index===0?'No dated 2026 activity was found in this save yet.':s.detail))
+  body.append(title,make('p','gd-w26-dek',empty&&index===0?'No dated '+data.year+' activity was found in this save yet.':s.detail))
   if(s.facts.length){
    const stats=make('dl','gd-w26-stats')
    for(const fact of s.facts){
@@ -185,7 +204,7 @@ export function openWrapped2026(data:Wrapped2026Data,opts:Wrapped2026Options={})
    const avatar=make('img','gd-w26-avatar');avatar.src=savedAvatar;avatar.alt='Your in-game avatar';picture.append(avatar)
   }
   const foot=make('div','gd-w26-foot')
-  const seal=make('span','',s.hero?'City yearbook 2026':s.label)
+  const seal=make('span','',s.hero?'City yearbook '+data.year:s.label)
   const link=make('a','',WRAPPED_DOMAIN);link.href=WRAPPED_URL;link.target='_blank';link.rel='noopener noreferrer'
   foot.append(seal,link)
   inner.append(strap,body)
@@ -218,7 +237,7 @@ export function openWrapped2026(data:Wrapped2026Data,opts:Wrapped2026Options={})
    downloadUrl=URL.createObjectURL(file)
    const fmt=kind==='picture'?'PNG':file.type.includes('mp4')?'MP4':'WebM'
    if(kind==='picture'){
-    const image=make('img','gd-w26-preview');image.src=downloadUrl;image.alt='Your finished 2026 Wrapped summary';output.append(image)
+    const image=make('img','gd-w26-preview');image.src=downloadUrl;image.alt='Your finished '+edition+' summary';output.append(image)
    }else{
     const player=make('video','gd-w26-preview');player.src=downloadUrl;player.controls=true;player.playsInline=true;player.preload='metadata';player.setAttribute('aria-label','Preview your silent motion recap');output.append(player)
    }
@@ -226,7 +245,7 @@ export function openWrapped2026(data:Wrapped2026Data,opts:Wrapped2026Options={})
    save.href=downloadUrl;save.download=file.name
    save.onclick=e=>{if(!ownsSnapshot()){e.preventDefault();finish()}}
    output.append(save)
-   const shareData={files:[file],title:'My Grind District 2026 Wrapped',text:'Make your own: '+WRAPPED_URL}
+   const shareData={files:[file],title:'My Grind District '+edition,text:'Make your own: '+WRAPPED_URL}
    try{
     if(navigator.share&&navigator.canShare?.(shareData))output.append(action('Share file',()=>{
      if(!ownsSnapshot()){finish();return}

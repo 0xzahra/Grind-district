@@ -69,6 +69,7 @@ import { masterclassNodes } from './masterclass.ts'
 import { raceNodes } from './race.ts'
 import { cardNodes, checkCards } from './cards.ts'
 import { recapScope, recapStamp } from './dayRecap.ts'
+import { wrappedButtonLabel } from './wrapped2026Data.ts'
 import { districtMapNodes, farPlaceRows } from './regionMap.ts'
 import { CAFE_NAME, SHOW_GRANT_CAFE, QUEST_CAFE } from './cafeFlag.ts'
 import { clubNodes } from './stockClub.ts'
@@ -847,18 +848,19 @@ export function mountUi(
     }
     const layout = document.createElement('div'); layout.className = 'folio-layout'
     if (cardOwner) {
-      const wrappedKey = profileKey(button('2026 Wrapped', 'ghost', () => {
+      const wrappedKey = profileKey(button(wrappedButtonLabel(), 'ghost', () => {
         const isCurrent = () => wrappedKey.isConnected && own()
         if (!isCurrent()) return
         if (wrappedKey.getAttribute('aria-busy') === 'true') return
         wrappedKey.setAttribute('aria-busy', 'true')
         void Promise.all([import('./wrapped2026.ts'), import('./wrapped2026Data.ts')])
-          .then(([{ openWrapped2026 }, { readWrapped2026 }]) => {
+          .then(([{ openWrapped2026 }, { readWrapped }]) => {
             if (!isCurrent()) return
-            const data = readWrapped2026()
+            const data = readWrapped()
             const canCapture = !!hooks.recapPortrait && cityRecapOwner === currentRecapPlayer()
             openWrapped2026(data, {
               isCurrent,
+              loadYear: year => readWrapped(Date.now(), year),
               captureAvatar: canCapture ? () => isCurrent() && cityRecapOwner === currentRecapPlayer()
                 ? hooks.recapPortrait?.() ?? null : null : undefined,
             })

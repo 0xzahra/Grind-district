@@ -35,7 +35,7 @@ function wrapped(g:CanvasRenderingContext2D,text:string,x:number,y:number,max:nu
 }
 function slow(t:number){return 1-Math.pow(1-Math.min(1,Math.max(0,t)),3)}
 const face=(weight:number,size:number)=>weight+' '+size+'px "'+WRAPPED_FONT+'",system-ui,sans-serif'
-function brand(g:CanvasRenderingContext2D,s:WrappedScene,a:Art,W:number,H:number,n:number,total:number){
+function brand(g:CanvasRenderingContext2D,s:WrappedScene,a:Art,W:number,H:number,n:number,total:number,year:number){
  const p=wrappedColors[s.theme],margin=74
  g.fillStyle=p.ink
  if(a.logo){
@@ -52,10 +52,10 @@ function brand(g:CanvasRenderingContext2D,s:WrappedScene,a:Art,W:number,H:number
   x-=width;g.fillStyle=active?p.accent:p.edge
   rounded(g,x,95,width,9,4);g.fill();x-=10
  }
- g.fillStyle=p.dim;g.font=face(640,24);g.fillText(s.hero?'City yearbook 2026':s.label,margin,H-68)
+ g.fillStyle=p.dim;g.font=face(640,24);g.fillText(s.hero?'City yearbook '+year:s.label,margin,H-68)
  g.textAlign='right';g.fillStyle=p.ink;g.font=face(760,33);g.fillText(WRAPPED_DOMAIN,W-margin,H-68);g.textAlign='left'
 }
-function paint(g:CanvasRenderingContext2D,scene:WrappedScene,a:Art,H:number,index:number,count:number,progress:number,still=false) {
+function paint(g:CanvasRenderingContext2D,scene:WrappedScene,a:Art,H:number,index:number,count:number,progress:number,still=false,year=0) {
  const W=1080,p=wrappedColors[scene.theme],m=74,span=W-m*2,story=H===1920
  const reveal=still?1:slow(progress*8)
  g.fillStyle=p.base;g.fillRect(0,0,W,H)
@@ -111,7 +111,7 @@ function paint(g:CanvasRenderingContext2D,scene:WrappedScene,a:Art,H:number,inde
   }
   g.restore()
  }
- brand(g,scene,a,W,H,index,count)
+ brand(g,scene,a,W,H,index,count,year)
 }
 const videoSeconds=(scenes:number)=>Math.max(13,Math.ceil(scenes*3.55))
 export function wrappedVideoType():string|undefined{
@@ -124,11 +124,11 @@ export async function wrappedPng(input:Params,signal:AbortSignal):Promise<File>{
  const scene=input.scenes.at(-1)
  if(!scene)throw Error('No yearbook scenes.')
  const a=await art([scene],input.avatarSrc);signal.throwIfAborted()
- paint(g,{...scene,detail:input.book.coverage},a,c.height,input.scenes.length,input.scenes.length,1,true)
+ paint(g,{...scene,detail:input.book.coverage},a,c.height,input.scenes.length,input.scenes.length,1,true,input.book.year)
  const img=await new Promise<Blob|null>(done=>c.toBlob(done,'image/png'))
  signal.throwIfAborted()
  if(!img)throw Error('Could not prepare the picture.')
- return new File([img],'grind-district-2026-wrapped.png',{type:img.type})
+ return new File([img],'grind-district-'+input.book.year+'-wrapped.png',{type:img.type})
 }
 export async function wrappedVideo(input:Params,signal:AbortSignal,onProgress:(value:number)=>void):Promise<File>{
  const type=wrappedVideoType()
@@ -155,7 +155,7 @@ export async function wrappedVideo(input:Params,signal:AbortSignal,onProgress:(v
   const visibility=()=>{if(document.hidden)fail(Error('Video paused because you left the tab. Open Wrapped and try again.'))}
   const draw=(elapsed:number)=>{
    const step=duration/input.scenes.length,i=Math.min(input.scenes.length-1,Math.floor(Math.max(0,elapsed)/step))
-   paint(g,input.scenes[i]!,images,1920,i+1,input.scenes.length,(elapsed-i*step)/step,input.reduced)
+   paint(g,input.scenes[i]!,images,1920,i+1,input.scenes.length,(elapsed-i*step)/step,input.reduced,input.book.year)
   }
   const tick=(time:number)=>{
    if(!t0)t0=time
@@ -171,7 +171,7 @@ export async function wrappedVideo(input:Params,signal:AbortSignal,onProgress:(v
    settled=true;clean()
    if(!pieces.length){reject(Error('The browser returned an empty video.'));return}
    const mp4=encoder.mimeType.includes('mp4')
-   resolve(new File(pieces,'grind-district-2026-wrapped.'+(mp4?'mp4':'webm'),{type:mp4?'video/mp4':'video/webm'}))
+   resolve(new File(pieces,'grind-district-'+input.book.year+'-wrapped.'+(mp4?'mp4':'webm'),{type:mp4?'video/mp4':'video/webm'}))
   }
   signal.addEventListener('abort',abort,{once:true});document.addEventListener('visibilitychange',visibility)
   try {draw(0);encoder.start(1000);raf=requestAnimationFrame(tick);limit=window.setTimeout(()=>fail(Error('Video preparation timed out on this device.')),duration+10000)}

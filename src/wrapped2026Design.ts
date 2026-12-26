@@ -2,7 +2,7 @@ export const WRAPPED_LOGO='/brand/logo-new.webp'
 export const WRAPPED_CITY='/slides/city.jpg'
 export const WRAPPED_ART = {
  city: WRAPPED_CITY,
- campus: '/demo/3-campus.jpg',
+ campus: WRAPPED_CITY,
  practice: '/demo/current-practice.webp',
  plaza: '/demo/plaza.webp',
 } as const
@@ -11,7 +11,7 @@ export const WRAPPED_URL='https://www.grinddistrict.app/'
 export const WRAPPED_DOMAIN='grinddistrict.app'
 export type WrappedFact = Readonly<{label:string;value:string;detail?:string}>
 export type WrappedMoment = Readonly<{when:string;title:string;detail?:string}>
-export type WrappedBook = Readonly<{cutoff:string;coverage:string;facts:readonly WrappedFact[];moments:readonly WrappedMoment[]}>
+export type WrappedBook = Readonly<{year:number;cutoff:string;coverage:string;facts:readonly WrappedFact[];moments:readonly WrappedMoment[]}>
 export type WrappedScene = Readonly<{
  key:string; label:string; title:string; accent:string; detail:string; facts:readonly WrappedFact[]; moments:readonly WrappedMoment[];
  theme:'forest'|'paper'; art?:keyof typeof WRAPPED_ART; hero?:boolean; showAvatar?:boolean
@@ -26,7 +26,7 @@ export function wrappedScenes(book:WrappedBook):WrappedScene[] {
  if(next.length)s.push({key:'rhythm',label:'City record, continued',title:'You made the city',accent:'your own.',detail:'A few more ways you spent your time.',facts:next,moments:[],theme:'forest',art:'practice'})
  if(book.moments.length)s.push({key:'memories',label:'City notebook',title:'The moments',accent:'that stuck.',detail:'A few entries from your dated activity.',facts:[],moments:book.moments.slice(0,3),theme:'paper'})
  if(book.moments.length>3)s.push({key:'more-memories',label:'City notebook, continued',title:'A few more',accent:'memories.',detail:'More entries from your dated activity.',facts:[],moments:book.moments.slice(3,6),theme:next.length?'forest':'paper'})
- s.push({key:'summary',label:'2026 Wrapped',title:'One year.',accent:'Your city.',detail:book.cutoff,facts:main,moments:[],theme:'forest',art:'plaza',showAvatar:true})
+ s.push({key:'summary',label:book.year+' Wrapped',title:'One year.',accent:'Your city.',detail:book.cutoff,facts:main,moments:[],theme:'forest',art:'plaza',showAvatar:true})
  return s
 }
 export function wrappedPortraitSource(src?:string):string|undefined {

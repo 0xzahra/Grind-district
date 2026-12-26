@@ -60,6 +60,7 @@ export function recapStamp(scope=recapScope()):string {
   try { return localStorage.getItem(scope+'.reset') ?? localReset.get(scope) ?? '' } catch { return localReset.get(scope) ?? '' }
 }
 function write(k:string,b:Book,now:number){
+  keepWrappedYears(k,b)
   prune(b,now)
   try{localStorage.setItem(k,JSON.stringify(b))}catch{/* Browser storage unavailable, never claim persisted time. */}
 }
@@ -73,6 +74,8 @@ function flush(now=Date.now()){
 }
 export function beginRecap(getScope:()=>string|null){
   if(started)return; started=true;owner=getScope
+  // Copy dated days into the per-year Wrapped archive before the 365-day window drops them.
+  { const k=recapScope(); if(k)keepWrappedYears(k,read(k)) }
   const active=()=>document.visibilityState==='visible'&&document.hasFocus()
   const restart=()=>{flush();running=active();recent=epoch}
   const stop=()=>{flush();running=false}
@@ -116,7 +119,7 @@ export function clearRecap(){
   if(k){
     const reset=String(Date.now())+':'+Math.random().toString(36)
     localReset.set(k,reset)
-    try { localStorage.setItem(k+'.reset',reset); localStorage.removeItem(k) } catch { /* no persisted reset */ }
+    try { localStorage.setItem(k+'.reset',reset); localStorage.removeItem(k); localStorage.removeItem(wrappedArchiveKey(k)) } catch { /* no persisted reset */ }
     lastReset=reset
   }
   epoch=recent=Date.now()
@@ -157,4 +160,81 @@ export function recapRows(s:ReturnType<typeof totals>, privateCounts=false){
   if(privateCounts&&n.interaction)out.push(n.interaction+(n.interaction===1?' player interaction':' player interactions'))
   if(privateCounts&&n.metAgent)out.push(n.metAgent+(n.metAgent===1?' agent interaction':' agent interactions'))
   return out
+}
+
+// ---------------------------------------------------------------------------
+// Wrapped archive. The day book keeps only the last 365 days, so each calendar
+// year's dated days are copied here, keyed by year, and kept for later Wrapped
+// editions. Same privacy rules: on-device only, current owner slot only.
+export const wrappedArchiveKey = (scope: string) => 'gd.wrapped.v1.' + scope.slice('gd.day.v1.'.length)
+type ArchiveDay = { ms: number; lessons?: SkillId[]; counts: Partial<Record<RecapEvent, number>> }
+type WrappedArchive = { v: 1; reset: string; years: Record<string, Record<string, ArchiveDay>> }
+const validDayKey = (k: string) => {
+  if (!/^\d{4}-\d\d-\d\d$/.test(k)) return false
+  const d = new Date(k + 'T00:00:00.000Z')
+  return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === k
+}
+function readWrappedArchive(scope: string): WrappedArchive {
+  const reset = recapStamp(scope)
+  const empty = (): WrappedArchive => ({ v: 1, reset, years: {} })
+  try {
+    const raw = JSON.parse(localStorage.getItem(wrappedArchiveKey(scope)) ?? 'null') as WrappedArchive | null
+    // A reset (progress cleared) since the archive was written drops the old years.
+    if (!raw || raw.v !== 1 || raw.reset !== reset || !raw.years || typeof raw.years !== 'object') return empty()
+    const out = empty()
+    for (const [year, days] of Object.entries(raw.years)) {
+      if (!/^\d{4}$/.test(year) || !days || typeof days !== 'object') continue
+      for (const [key, d] of Object.entries(days)) {
+        if (!validDayKey(key) || key.slice(0, 4) !== year || !d || !validCount(d.ms)) continue
+        const safe: ArchiveDay = { ms: d.ms, counts: {} }
+        if (Array.isArray(d.lessons)) safe.lessons = d.lessons.filter(id => typeof id === 'string' && Object.hasOwn(SKILL_META, id))
+        for (const nm of ['lesson', 'purchase', 'interaction', 'metAgent', ...Object.keys(practiceNames)] as RecapEvent[]) {
+          const n = d.counts?.[nm]; if (validCount(n) && Number.isSafeInteger(n) && n > 0) safe.counts[nm] = n
+        }
+        ;(out.years[year] ??= {})[key] = safe
+      }
+    }
+    return out
+  } catch { return empty() }
+}
+const dayActivity = (d: { ms: number; counts: Partial<Record<string, number>> }) =>
+  d.ms + Object.values(d.counts).reduce<number>((n, v) => n + (v ?? 0), 0)
+/** Merge the stored day book into the archive. Days are aggregates, so keep the larger value, never add twice. */
+function keepWrappedYears(scope: string, b: Book) {
+  try {
+    const archive = readWrappedArchive(scope)
+    let changed = false
+    for (const [key, d] of Object.entries(b.days)) {
+      if (!validDayKey(key) || !(dayActivity(d) > 0)) continue
+      const year = key.slice(0, 4), days = (archive.years[year] ??= {})
+      const prev = days[key]
+      const next: ArchiveDay = { ms: Math.max(prev?.ms ?? 0, d.ms), counts: { ...(prev?.counts ?? {}) } }
+      const lessons = [...new Set([...(prev?.lessons ?? []), ...(d.lessons ?? [])])]
+      if (lessons.length) next.lessons = lessons
+      for (const [nm, n] of Object.entries(d.counts) as [RecapEvent, number][]) next.counts[nm] = Math.max(next.counts[nm] ?? 0, n)
+      if (!prev || JSON.stringify(prev) !== JSON.stringify(next)) { days[key] = next; changed = true }
+    }
+    if (!changed) return
+    if (Object.keys(archive.years).length) localStorage.setItem(wrappedArchiveKey(scope), JSON.stringify(archive))
+  } catch { /* storage unavailable or full: Wrapped still reads the live day book */ }
+}
+/** Dated days for Wrapped: the archive plus the live day book (which migrates older saves on read). Read-only. */
+export function readWrappedDays(now = Date.now()): DayRecapRecord[] {
+  const scope = recapScope()
+  if (!scope) return []
+  const current = localDayKey(now)
+  const merged = new Map<string, ArchiveDay>()
+  const take = (key: string, d: ArchiveDay) => {
+    if (!validDayKey(key) || key > current) return
+    const prev = merged.get(key)
+    const next: ArchiveDay = { ms: Math.max(prev?.ms ?? 0, d.ms), counts: { ...(prev?.counts ?? {}) } }
+    const lessons = [...new Set([...(prev?.lessons ?? []), ...(d.lessons ?? [])])]
+    if (lessons.length) next.lessons = lessons
+    for (const [nm, n] of Object.entries(d.counts) as [RecapEvent, number][]) if (validCount(n)) next.counts[nm] = Math.max(next.counts[nm] ?? 0, n)
+    merged.set(key, next)
+  }
+  for (const days of Object.values(readWrappedArchive(scope).years)) for (const [key, d] of Object.entries(days)) take(key, d)
+  for (const [key, d] of Object.entries(read(scope).days)) take(key, d)
+  return [...merged].filter(([, d]) => dayActivity(d) > 0).sort(([a], [b]) => a < b ? -1 : 1)
+    .map(([day, d]) => ({ day, ms: d.ms, lessons: [...new Set(d.lessons ?? [])], counts: { ...d.counts } }))
 }
