@@ -33,23 +33,33 @@
   }
 
   /* ---------- Sheets and modal cards: flat architectural surfaces ---------- */
-  html body #sheet .sheet-card,
-  html[data-ui='light'] body #sheet .sheet-card,
-  html:not([data-gfx='low']) body #sheet .sheet-card,
-  html[data-ui='light']:not([data-gfx='low']) body #sheet .sheet-card,
-  html body #sheet .sheet-card.glass-sheet,
+  html body #sheet .sheet-card:not(.studio-study-desk),
+  html[data-ui='light'] body #sheet .sheet-card:not(.studio-study-desk),
+  html:not([data-gfx='low']) body #sheet .sheet-card:not(.studio-study-desk),
+  html[data-ui='light']:not([data-gfx='low']) body #sheet .sheet-card:not(.studio-study-desk),
+  html body #sheet .sheet-card.glass-sheet:not(.studio-study-desk),
   html body #gd-modal .gm-card,
   html:not([data-gfx='low']) body #gd-modal .gm-card,
   html[data-ui='light']:not([data-gfx='low']) body #gd-modal .gm-card {
     background: var(--ed-paper) !important;
     color: var(--ed-ink) !important;
     border: 1px solid var(--ed-line-strong) !important;
-    border-radius: 6px !important;
     box-shadow: 0 24px 60px rgba(2, 10, 7, 0.38) !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
-  html body #sheet .sheet-head {
+  /* Campus and Playground keep their own study tone (light reading desk or dark); only the frame turns editorial. */
+  html body #sheet .sheet-card,
+  html body #gd-modal .gm-card,
+  html body :is(#sheet > .sheet-card, dialog.gd-pg[open]).studio-study-desk,
+  html body dialog.gd-pg {
+    border-radius: 6px !important;
+  }
+  html body :is(#sheet > .sheet-card, dialog.gd-pg[open]).studio-study-desk {
+    border-color: var(--ed-line-strong) !important;
+    box-shadow: 0 24px 60px rgba(2, 10, 7, 0.38) !important;
+  }
+  html body #sheet .sheet-card:not(.studio-study-desk) .sheet-head {
     border-bottom: 1px solid var(--ed-line) !important;
     background: var(--ed-paper) !important;
     box-shadow: none !important;
@@ -127,10 +137,6 @@
   html body #nav #cc-dismiss { color: var(--ed-sub) !important; border-radius: 4px !important; }
 
   /* ---------- Profile / Folio ---------- */
-  html body #sheet .profile-folio,
-  html body #sheet .sheet-card:has(.profile-folio) {
-    background: var(--ed-paper) !important;
-  }
 
   /* ---------- Settings ---------- */
   html body #sheet .settings-glass { background: var(--ed-paper) !important; border-radius: 6px !important; }
@@ -189,6 +195,39 @@
     color: var(--ed-sub) !important;
     text-decoration: underline !important;
     text-underline-offset: 4px !important;
+  }
+
+  /* ---------- Phone Menu ---------- */
+  html body #nav.cc .studio-phone-menu {
+    background: #071612 !important;
+    color: #f6f3ea !important;
+    border: 1px solid #f6f3ea40 !important;
+    border-radius: 6px !important;
+    box-shadow: 0 24px 60px rgba(2, 10, 7, 0.45) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  html[data-ui='light'] body #nav.cc .studio-phone-menu {
+    background: #f7f4ec !important;
+    color: #102720 !important;
+    border-color: #10272047 !important;
+  }
+  html body #nav.cc .studio-phone-menu .spm-head h2 { font: 500 30px/1.05 var(--ed-serif) !important; }
+  html body #nav.cc .studio-phone-menu button[data-spm] {
+    border-radius: 4px !important;
+    box-shadow: none !important;
+    background: #0c211a !important;
+    border: 1px solid #f6f3ea24 !important;
+  }
+  html[data-ui='light'] body #nav.cc .studio-phone-menu button[data-spm] {
+    background: #fffdf7 !important;
+    border-color: #10272026 !important;
+  }
+  html body #nav.cc .studio-phone-menu .spm-campus {
+    background: #0c211a !important;
+    border-radius: 4px !important;
+    box-shadow: none !important;
+    border: 1px solid #f6f3ea24 !important;
   }
 
   /* ---------- City HUD: flat deep-green chips, square corners. Positions and sizes unchanged. ---------- */
