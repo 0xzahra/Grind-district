@@ -7,6 +7,8 @@ import { courseById } from './courses.ts'
 import { analyticsReceipt } from './analyticsConsent.ts'
 import { starterMission } from './starterMission.ts'
 import { isEnglish } from './i18n.ts'
+import { beginRecap, recapScope } from './dayRecap.ts'
+import { beginStudyLesson } from './studyRhythm.ts'
 
 const params = new URLSearchParams(location.search)
 const id = params.get('lesson') ?? 'challenge'
@@ -32,7 +34,7 @@ function leaveStarter(enter = false, firstCase = false) {
 }
 
 async function mountStarter() {
-  const [{loadSave, getSave, slotKey, submitCourse}, {track, trackFunnelOnce, startTracking}, {startJourney, step}, {recordLessonDay}] =
+  const [{loadSave, getSave, slotKey, submitCourse, currentRecapPlayer}, {track, trackFunnelOnce, startTracking}, {startJourney, step}, {recordLessonDay}] =
     await Promise.all([import('./state.ts'), import('./track.ts'), import('./journey.ts'), import('./lessonStreak.ts')])
   const course = courseById('internet')
   if (!film || !course || !starterGuest()) {
@@ -41,6 +43,8 @@ async function mountStarter() {
   }
   const save = loadSave(matchMedia('(pointer: coarse)').matches || innerWidth < 900 ? 'low' : 'medium')
   const guestSlot = slotKey()
+  beginRecap(currentRecapPlayer)
+  const study=beginStudyLesson('internet',recapScope,container)
   startJourney(); startTracking()
   trackFunnelOnce('guest_play')
   if (!save.skills.internet?.passed) {
@@ -55,7 +59,7 @@ async function mountStarter() {
     if (fresh) trackFunnelOnce('first_course_start',{course:'internet'})
     step('lesson_start',{course:'internet'})
   }
-  const back=()=>{step('lesson_leave',{course:'internet'});leaveStarter()}
+  const back=()=>{study.stop();step('lesson_leave',{course:'internet'});leaveStarter()}
   const showReceipt = (label:string) => {
     const panel = container.querySelector('.st-panel')
     if(!panel || panel.querySelector('.st-starter-receipt'))return
@@ -97,6 +101,7 @@ async function mountStarter() {
       const pay=picks.reduce((v,_,k)=>v+(missed.has(k)?0:k===picks.length-1?cents-share*k:share),0)/100
       const outcome=submitCourse('internet',picks,pay)
       if(!outcome.ok){showReceipt(outcome.already?'Already on your CV.':'Return to the lesson and try again.');return}
+      study.finish(picks.filter((_,i)=>!missed.has(i)).length,picks.length)
       recordLessonDay();step('lesson_complete',{course:'internet'})
       showReceipt('Filed to your CV.'+(pay?' +'+money(pay)+' practice bonus.':'')+(outcome.stipend?' Campus stipend credited in play money.':''))
   }

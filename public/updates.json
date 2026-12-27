@@ -1807,6 +1807,14 @@
       "body": "The five joystick shortcuts have more room around them. In light mode, the wallet amount, rank, Map, notifications and bottom navigation icons now use dark emerald ink. Dark mode keeps its original gold accent.",
       "push": false,
       "email": false
+    },
+    {
+      "id": "u1227-study-rhythm",
+      "title": "New: your private Study Rhythm",
+      "body": "See when you study most, recent lesson timestamps, and first-try quiz accuracy by time of day once you have enough recorded checks. Your Study Rhythm also appears in Wrapped. This is a device-local learning record, not a measure of brain activity.",
+      "go": "panel:profile",
+      "push": false,
+      "email": false
     }
   ]
 }

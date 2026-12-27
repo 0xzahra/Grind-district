@@ -1,4 +1,5 @@
 import './wrapped2026.css'
+import { rhythmClock } from './studyRhythmView.ts'
 import { recapScope } from './dayRecap.ts'
 import type { Wrapped2026Data } from './wrapped2026Data.ts'
 import { WRAPPED_LOGO, WRAPPED_ART, WRAPPED_DOMAIN, WRAPPED_URL, wrappedHeadline, wrappedPortraitSource, wrappedScenes, type WrappedBook } from './wrapped2026Design.ts'
@@ -48,10 +49,10 @@ export function openWrapped2026(data:Wrapped2026Data,opts:Wrapped2026Options={})
  const dated=data.highlights.filter(x=>Number.isInteger(x.month)&&x.month>=1&&x.month<=12)
  const moments=(dated.length>6?Array.from({length:6},(_,i)=>dated[Math.round(i*(dated.length-1)/5)]!):dated)
   .map(x=>({when:months.format(new Date(Date.UTC(data.year,x.month-1,12))),title:line(x.title,70),detail:x.detail?line(x.detail,100):undefined})).filter(x=>x.title)
- const empty=!facts.length&&!moments.length
+ const empty=!facts.length&&!moments.length&&!data.rhythm
  const cutoff='Through ' + day
  const coverage='Recorded activity · '+cutoff
- const book:WrappedBook={year:data.year,cutoff,coverage,facts,moments}
+ const book:WrappedBook={year:data.year,cutoff,coverage,facts,moments,rhythm:data.rhythm}
  const edition=data.year+' Wrapped'
  const scenes=wrappedScenes(book)
  const root=make('dialog','gd-w26')
@@ -130,7 +131,7 @@ export function openWrapped2026(data:Wrapped2026Data,opts:Wrapped2026Options={})
   label.append(box,document.createTextNode('Include my game avatar'));prefs.append(label)
  }
  const factsNote=make('details','gd-w26-note');const label=make('summary','','What’s included?')
- factsNote.append(label,make('p','','This edition uses the dated '+data.year+' activity available in this save. It may miss activity on other devices, deleted or undated history. An omitted category doesn’t mean zero. Exports show the displayed recap, without your username, email or wallet address. Nothing is posted automatically.'))
+ factsNote.append(label,make('p','','This edition uses the dated '+data.year+' activity available in this save. It may miss activity on other devices, deleted or undated history. An omitted category doesn’t mean zero. Exports show the displayed recap, including aggregate study rhythm when recorded, without individual lesson timestamps, your username, email or wallet address. Nothing is posted automatically.'))
  aside.append(sub,count,info,buttons,progress,status,output,prefs,factsNote)
  layout.append(main,aside)
  const announce=make('p','gd-w26-sr');announce.setAttribute('aria-live','polite')
@@ -177,6 +178,7 @@ export function openWrapped2026(data:Wrapped2026Data,opts:Wrapped2026Options={})
   const title=make('h3','gd-w26-heading')
   title.append(document.createTextNode(s.title+' '),make('span','gd-w26-accent',s.accent))
   body.append(title,make('p','gd-w26-dek',empty&&index===0?'No dated '+data.year+' activity was found in this save yet.':s.detail))
+  if(s.rhythm){body.append(rhythmClock(s.rhythm));const hint=make('p','gd-w26-dek','Recorded study activity is not a measurement of brain activity.');body.append(hint)}
   if(s.facts.length){
    const stats=make('dl','gd-w26-stats')
    for(const fact of s.facts){

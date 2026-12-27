@@ -73,6 +73,16 @@ function paint(g:CanvasRenderingContext2D,scene:WrappedScene,a:Art,H:number,inde
  g.fillStyle=p.dim;g.font=face(450,37);wrapped(g,scene.detail,m,y,span,44,2)
  g.restore()
  let bottom=y+105
+ if(scene.rhythm){
+  const r=scene.rhythm, max=Math.max(1,...r.hours), cx=W/2,cy=bottom+290
+  for(const [i,ms] of r.hours.entries()){
+   const angle=i*Math.PI/12-Math.PI/2,outer=240,inner=outer-(ms?45+100*ms/max:14)
+   g.strokeStyle=ms?'#f0ca7e':p.edge;g.lineWidth=19;g.beginPath();g.moveTo(cx+inner*Math.cos(angle),cy+inner*Math.sin(angle));g.lineTo(cx+outer*Math.cos(angle),cy+outer*Math.sin(angle));g.stroke()
+  }
+  g.textAlign='center';g.fillStyle=p.ink;g.font=face(730,36);g.fillText('RECORDED STUDY',cx,cy-12);g.font=face(760,44);g.fillText(r.ms<60000?(r.ms>0?'<1 min':'Not recorded'):Math.floor(r.ms/60000)+' min',cx,cy+43);g.textAlign='left'
+  g.fillStyle=p.dim;g.font=face(450,28);wrapped(g,'Observed activity and quiz results, not a measurement of brain activity.',m,cy+292,span,35,2)
+  bottom=cy+360
+ }
  if(scene.facts.length){
   const c=(span-50)/scene.facts.length
   scene.facts.forEach((f,i)=>{
@@ -124,7 +134,7 @@ export async function wrappedPng(input:Params,signal:AbortSignal):Promise<File>{
  const scene=input.scenes.at(-1)
  if(!scene)throw Error('No yearbook scenes.')
  const a=await art([scene],input.avatarSrc);signal.throwIfAborted()
- paint(g,{...scene,detail:input.book.coverage},a,c.height,input.scenes.length,input.scenes.length,1,true,input.book.year)
+ paint(g,{...scene,detail:input.book.coverage+(input.book.rhythm?.peak?' · Study rhythm: '+input.book.rhythm.peak.split(' · ')[0]:'')},a,c.height,input.scenes.length,input.scenes.length,1,true,input.book.year)
  const img=await new Promise<Blob|null>(done=>c.toBlob(done,'image/png'))
  signal.throwIfAborted()
  if(!img)throw Error('Could not prepare the picture.')

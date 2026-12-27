@@ -119,7 +119,7 @@ export function clearRecap(){
   if(k){
     const reset=String(Date.now())+':'+Math.random().toString(36)
     localReset.set(k,reset)
-    try { localStorage.setItem(k+'.reset',reset); localStorage.removeItem(k); localStorage.removeItem(wrappedArchiveKey(k)) } catch { /* no persisted reset */ }
+    try { localStorage.setItem(k+'.reset',reset); localStorage.removeItem(k); localStorage.removeItem(wrappedArchiveKey(k)); localStorage.removeItem('gd.study-rhythm.v1.'+k.slice('gd.day.v1.'.length)) } catch { /* no persisted reset */ }
     lastReset=reset
   }
   epoch=recent=Date.now()

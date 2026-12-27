@@ -1,4 +1,5 @@
 import { SKILL_META, type SkillId } from './logic.ts'
+import { readStudyRhythm, studyYears, type StudySummary } from './studyRhythm.ts'
 import { localDayKey, practiceNames, readWrappedDays, timeLabel, type DayRecapRecord } from './dayRecap.ts'
 
 export type WrappedYearData = {
@@ -15,6 +16,7 @@ export type WrappedYearData = {
   highlights: readonly { month: number; title: string; detail?: string }[]
   /** Years the player can switch to: recorded years plus the current year and the default year. */
   years: readonly number[]
+  rhythm?: StudySummary
 }
 /** Kept for older imports. */
 export type Wrapped2026Data = WrappedYearData
@@ -145,14 +147,17 @@ export function summarizeWrapped2026(records: readonly DayRecapRecord[], now = D
 }
 
 export function readWrapped(now = Date.now(), year?: number): WrappedYearData {
-  return summarizeWrappedYear(readWrappedDays(now), now, year)
+  const records=readWrappedDays(now), current=new Date(now).getFullYear(), rhythmicYears=studyYears().filter(y=>y<=current)
+  const chosen=year??(new Date(now).getMonth()===0&&rhythmicYears.includes(current-1)?current-1:defaultWrappedYear(records,now))
+  const data=summarizeWrappedYear(records,now,chosen),rhythm=readStudyRhythm(now,chosen)
+  return {...data,years:[...new Set([...data.years,...rhythmicYears])].sort((a,b)=>b-a),...(rhythm.ms||rhythm.sessions?{rhythm}:{})}
 }
 
 export function readWrapped2026(now = Date.now()): WrappedYearData {
-  return summarizeWrappedYear(readWrappedDays(now), now, 2026)
+  return readWrapped(now,2026)
 }
 
 /** Label for the Profile button, e.g. "2026 Wrapped". */
 export function wrappedButtonLabel(now = Date.now()): string {
-  try { return defaultWrappedYear(readWrappedDays(now), now) + ' Wrapped' } catch { return new Date(now).getFullYear() + ' Wrapped' }
+  try { return readWrapped(now).year + ' Wrapped' } catch { return new Date(now).getFullYear() + ' Wrapped' }
 }
