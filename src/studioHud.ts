@@ -102,6 +102,28 @@ export function mountStudioHud(stick: HTMLElement, routes: Routes) {
       x + HALF_KEY + 4 <= b.left || x - HALF_KEY - 4 >= b.right ||
       y + HALF_KEY + 4 <= b.top || y - HALF_KEY - 4 >= b.bottom))
     const placements: Point[][] = []
+    // Prefer a compact five-key corner around the stick, not a large empty ring.
+    // Every square touch area remains at least 6px from its neighbours and 8px from the well.
+    const half = Math.max(w, h) / 2
+    const separated = (slots: Point[]) => slots.every((a,i) => slots.every((b,j) =>
+      i === j || Math.abs(a.x - b.x) >= KEY + 6 || Math.abs(a.y - b.y) >= KEY + 6))
+    const clearStick = (slots: Point[]) => slots.every(a => {
+      const dx = Math.max(0, Math.abs(a.x - cx) - HALF_KEY)
+      const dy = Math.max(0, Math.abs(a.y - cy) - HALF_KEY)
+      return Math.hypot(dx, dy) >= half + 8 &&
+        (Math.abs(a.x - cx) >= HALF_KEY + 23 + 5 || a.y + HALF_KEY <= cy + h / 2 - 30 || a.y - HALF_KEY >= cy + h / 2 + 19)
+    })
+    for (const gap of [8, 6]) for (const vertical of [1, -1]) for (const side of [1, -1]) {
+      const step = KEY + gap, outer = half + HALF_KEY + 10
+      const near = half - HALF_KEY - 2
+      const lateral = Math.max(outer, step * 2 - near)
+      for (const nudge of [0, -4, 4, -8, 8, -12, 12]) {
+        const first = -outer + 10 + nudge
+        const offsets = [[near,-outer],[near-step,-outer],[-lateral,first],[-lateral,first+step],[-lateral,first+2*step]]
+        const slots = offsets.map(([dx,dy]) => ({x:cx+side*dx!,y:cy+vertical*dy!}))
+        if (fits(slots) && separated(slots) && clearStick(slots)) placements.push(slots)
+      }
+    }
     // Equal angles and a shared radius keep every tap target equally far from its neighbours.
     // The radius and step leave a clear gap between the square editorial keys on narrow phones.
     // Keep the usual upper arc. If the player drags the joystick near the
@@ -113,7 +135,7 @@ export function mountStudioHud(stick: HTMLElement, routes: Routes) {
           const angle = (-77.5 - i * stepAngle + rotate) * Math.PI / 180
           return { x: cx + side * Math.cos(angle) * radius, y: cy + vertical * Math.sin(angle) * radius }
         })
-        if (fits(slots)) placements.push(slots)
+        if (fits(slots) && separated(slots) && clearStick(slots)) placements.push(slots)
       }
     }
     // A short landscape viewport may not fit a tall arc. Keep a single row above
@@ -131,7 +153,7 @@ export function mountStudioHud(stick: HTMLElement, routes: Routes) {
         row(above, y + h + HALF_KEY + 23),
       ].filter(fits)
     })
-    const layout = placements.find(isClear) ?? compact.find(isClear)
+    const layout = placements.find(isClear) ?? compact.find(slots => isClear(slots) && separated(slots) && clearStick(slots))
     document.body.classList.toggle('studio-shortcuts-attached', !!layout)
     if (!layout) return
     for (const [index, button] of shortcuts.entries()) {
