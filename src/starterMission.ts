@@ -8,6 +8,7 @@ type Options = {
   course: Course
   film: Film
   back: () => void
+  backLabel?: string
   watch: () => void
   track: (index: number) => void
   finish: (picks: number[], missed: Set<number>) => void
@@ -38,7 +39,7 @@ export function starterMission(o: Options): HTMLElement {
   root.setAttribute('aria-label', 'Campus mission: Restore the ordering page')
   const nav = element('nav', 'sm-nav')
   nav.setAttribute('aria-label', 'Lesson options')
-  nav.append(button('‹ Lobby', o.back), button('Watch full lesson', o.watch))
+  nav.append(button(o.backLabel ?? '‹ Lobby', o.back), button('Watch full lesson', o.watch))
   const title = element('h1', 'sm-title', 'Restore the ordering page')
   const subtitle = element('p', 'sm-eyebrow', 'CAMPUS / MISSION 01 · THE INTERNET')
   const progress = element('ol', 'sm-progress')

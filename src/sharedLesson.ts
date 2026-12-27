@@ -14,7 +14,18 @@ const params = new URLSearchParams(location.search)
 const id = params.get('lesson') ?? 'challenge'
 const film = filmFor(id)
 const container = document.querySelector('main')!
-const sharedHome = () => location.assign('/?lesson='+encodeURIComponent(id))
+const playable = '/?lesson='+encodeURIComponent(id)+'&src=starter&guided=1'
+const sharedHome = () => location.assign(id==='internet'?playable:'/?lesson='+encodeURIComponent(id))
+// Public watch clips are previews, not a hidden progression flow. The explicit playable
+// button enters the existing age-gated guest/account path.
+const showPreview=(message='Public lesson preview · progress is not saved here.')=>{
+  if(!film)return
+  const notice=node('section','st-panel st-preview-notice')
+  notice.setAttribute('aria-label','Lesson preview')
+  notice.append(node('p','',message))
+  const play=node('a','st-go','Start playable lesson & save progress');play.href=id==='internet'?playable:'/?lesson='+encodeURIComponent(id);notice.append(play)
+  container.replaceChildren(notice,studio(film,{back:sharedHome,leave:sharedHome}))
+}
 // The query by itself is a public shared clip, never a progression session.
 // Only an in-tab Studio guest launch with the existing adult route is eligible.
 function starterGuest() {
@@ -38,7 +49,7 @@ async function mountStarter() {
     await Promise.all([import('./state.ts'), import('./track.ts'), import('./journey.ts'), import('./lessonStreak.ts')])
   const course = courseById('internet')
   if (!film || !course || !starterGuest()) {
-    if(film)container.replaceChildren(studio(film,{back:sharedHome,leave:sharedHome}))
+    if(film)showPreview()
     return
   }
   const save = loadSave(matchMedia('(pointer: coarse)').matches || innerWidth < 900 ? 'low' : 'medium')
@@ -123,8 +134,12 @@ if(film){
   document.title=film.title+' · Grind District'
   if(starterGuest()){
     container.append(node('p','','Opening your lesson…'))
-    void mountStarter().catch(()=>container.replaceChildren(studio(film,{back:sharedHome,leave:sharedHome})))
-  }else container.append(studio(film,{back:sharedHome,leave:sharedHome}))
+    void mountStarter().catch(()=>showPreview('The saved lesson could not open. Try the playable lesson again to record progress.'))
+  }else if(__STUDIO_TITLE__&&id==='internet'&&params.get('starter')==='1'){
+    // A direct starter URL is an explicit play request, never permission to bypass the
+    // age chooser or switch into another person's saved account.
+    location.replace(playable)
+  }else showPreview()
 }else{
   const a=node('a','','Watch the first lesson');a.href='/watch.html?lesson=internet'
   container.append(node('p','','Lesson unavailable.'),a)

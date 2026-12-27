@@ -79,9 +79,11 @@ with sync_playwright() as p:
  # An arbitrary shared clip must not acquire a guest progression session.
  c=b.new_context(viewport={'width':390,'height':844},has_touch=True,is_mobile=True)
  c.route('**/*',safe)
- pg=c.new_page();pg.goto(host+'/watch.html?lesson=internet&starter=1',wait_until='domcontentloaded')
+ pg=c.new_page();pg.goto(host+'/watch.html?lesson=internet',wait_until='domcontentloaded')
  pg.locator('.studio').wait_for(timeout=60000)
  assert pg.locator('.gd-starter-mission').count()==0
+ assert pg.get_by_text('Public lesson preview · progress is not saved here.').is_visible()
+ assert pg.get_by_role('link',name='Start playable lesson & save progress').is_visible()
  assert 'Filed to your CV' not in pg.locator('body').inner_text()
  print('SHARED LINK: original film, no receipt or pilot',flush=True)
  c.close();b.close()

@@ -19,6 +19,8 @@ function savedPath(key: string | null): Path | null {
   } catch { return null }
 }
 export const hasGuestPath = () => !pathKey() && !!savedPath(null)
+/** Only the explicitly selected adult guest path can enter the first interactive mission. */
+export const isAdultGuestPath = () => !pathKey() && savedPath(null) === 'city'
 function remember(key: string | null, path: Path) {
   if (!key) guestPath = path
   try {

@@ -395,11 +395,10 @@ window.dispatchEvent(new Event('gd:ready'))
 const entrySource = entryUrl.searchParams.get('src')
 const discoverSource = /^discover(?:-[a-z0-9._-]{1,15})?$/.test(entrySource ?? '')
 const guidedStarter = entryUrl.searchParams.get('guided') === '1' && entryUrl.searchParams.get('lesson') === 'internet'
-if (studyMode) { void begin() } else if ((entrySource === 'demo' || entrySource === 'guide' || discoverSource) &&
-    (entryUrl.searchParams.get('tour') === 'zahra' || guidedStarter)) {
+if (studyMode) { void begin() } else if (guidedStarter || ((entrySource === 'demo' || entrySource === 'guide' || discoverSource) && entryUrl.searchParams.get('tour') === 'zahra')) {
   // The explicit marketing CTA follows the exact existing Try First Lesson flow,
   // including age choice and the guest's own save. A normal Play link opens the lobby.
-  if (__STUDIO_TITLE__ && discoverSource && guidedStarter && entryUrl.searchParams.get('tour') !== 'zahra') {
+  if (__STUDIO_TITLE__ && guidedStarter && entryUrl.searchParams.get('tour') !== 'zahra') {
     try { sessionStorage.setItem('gd.tryFirstLesson', '1') } catch { /* private mode */ }
   }
   void begin()

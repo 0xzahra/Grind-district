@@ -6,12 +6,13 @@ import { studioDeviceProduct } from './studioGadgetProduct.ts'
 import { screenTimeBox } from './screenTimeView.ts'
 import { runLab } from './practiceLab.ts'
 import { firstCityCaseCard } from './firstCityCase.ts'
+import { starterMission } from './starterMission.ts'
 import { evidencePanel } from './portfolioEvidence.ts'
 import { mountStudyDesk, studyNavigate, type StudyPage } from './studioStudyDesk.ts'
 import './boutiqueDesktop.css'
 import { browseWardrobe, wardrobeView, pieceDetails, type Collection } from './boutiqueGrid.ts'
 import { shadePicker } from './boutiqueAppearance.ts'
-import { controlsSetting, setUiLight } from './playControls.ts'
+import { controlsSetting, setUiLight, isAdultGuestPath } from './playControls.ts'
 import { analyticsReceipt, openPrivacySettings } from './analyticsConsent.ts'
 import { settingsGroup, settingsRow, rememberSettings } from './settingsPanel.ts'
 import { installControl } from './pwa.ts'
@@ -79,7 +80,7 @@ import { KIT_USD, kitOwned, buyKit, makeup, setMakeup, LIPSTICK, BLUSH as BLUSH_
 import { lookShot, newShootBatch, type Frame } from './lookShots.ts'
 import type { Extras, HumanModel, Look } from './humans.ts'
 import { HOUSES, homeUnit, type HouseId } from './houses.ts'
-import { languagePicker, lang } from './i18n.ts'
+import { languagePicker, lang, isEnglish } from './i18n.ts'
 import { textStudy } from './textStudy.ts'
 import { hausaStudy } from './hausaStudy.ts'
 import { mountDeviceLaunchers } from './deviceLauncher.ts'
@@ -1169,7 +1170,10 @@ export function mountUi(
       body.replaceChildren(textButton(),player)
       }
       const lowData = new URLSearchParams(location.search).get('study')==='1'||(navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData
-      if(translated || lowData || prefersTextStudy())showText();else showFilm()
+      if (__STUDIO_TITLE__ && id==='internet' && !passed && isEnglish() && isAdultGuestPath() && !isAccountBound() && course.questions.length===3 && !lowData && !prefersTextStudy()) {
+        body.replaceChildren(starterMission({course,film,back:showList,backLabel:'‹ Campus',watch:showFilm,track:i=>recordTrack(i,true),finish:finishCourse}))
+        body.closest('.sheet-card')?.scrollTo(0,0)
+      } else if(translated || lowData || prefersTextStudy())showText();else showFilm()
 
     }
     if (courseHold) { const c = courseHold; courseHold = null; showCourse(c, autoplayFirstLesson) } else showList()
@@ -1825,7 +1829,7 @@ export function mountUi(
         lines: [
           'This erases your in-game balance, reputation and rank progress, courses, trades, inventory, and activity history — including the cloud copy — and syncs $0.00 to your account.',
           'It does not sign you out. Your username, email or sign-in, and avatar stay. The $1,000 starting bonus is not paid again.',
-          'This is separate from Delete my account.',
+          'Your age path, display preferences and independent private practice portfolio stay. To test a genuinely new guest, use a new browser session. This is separate from Delete my account.',
         ],
         word: 'RESET',
         confirmLabel: 'Yes, reset',
