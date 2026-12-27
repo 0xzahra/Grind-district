@@ -1,3 +1,4 @@
+import { roomReflectionIntensity } from './roomLighting.ts'
 import { SUMMIT_ROOM, SUMMIT_VENUE } from './summitPlan.ts'
 import { usedAtHome } from './needs.ts'
 import { garmentKit } from './garments.ts'
@@ -10,7 +11,6 @@ import type { Obstacle } from './physics.ts'
 import { claimHouse, finishGym, getSave, setTime, sitPrayer, walkGym } from './state.ts'
 import { createSeating, seatSpot, type Seat, type PrayerPose } from './seating.ts'
 import { createTvScreen } from './tv.ts'
-import { animateWater } from './water.ts'
 import { RANKS, rankFor } from './logic.ts'
 import { buildHomeFurniture } from './homeFurniture.ts'
 import { buildHomeLife } from './homeLife.ts'
@@ -90,7 +90,6 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
   // While you are on the trading floor its walls follow the market (every 30 s; nothing is painted elsewhere).
   window.setInterval(() => { if (inside === 'trading' && !document.hidden) repaintWalls?.() }, 30_000)
   const built = new Map<RoomId, { group: THREE.Group; obstacles: Obstacle[]; uses: Use[]; floor?: Floor | null; tick?: ((dt: number) => void) | null }>()
-  let housePool: { x0: number; x1: number; z0: number; z1: number } | null = null
   const lamp = new THREE.PointLight(ROOM_TINT.lamp, 0, 18, 1.6)
   lamp.name = 'Interior ceiling lamp'
   lamp.position.set(0, -50, 0)
@@ -105,20 +104,18 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
   const gymDone = new Set<string>()
   let cvTex: THREE.CanvasTexture | null = null
 
-  // Home: ladder-tiered furniture (homeFurniture.ts) and a simple second floor reached by the stairs.
-  const UP = { x: 400, z: -40, w: 12, d: 9 }
-  let floorLevel = 0
+  // Ground-floor starter home: ladder-tiered furniture; upgraded houses have their own floor system.
   let savedFog: THREE.Scene['fog'] = null
   let savedEnv = 1
+  let roomEnv: number | undefined
   let homeFurn: { tier: number; group: THREE.Group; obstacles: Obstacle[]; uses: Use[]; dispose: () => void } | null = null
-  let upper: { group: THREE.Group; obstacles: Obstacle[]; uses: Use[] } | null = null
   const publicStoreys=new Map<string,ReturnType<typeof buildStudioUpper>>()
   let publicActive:ReturnType<typeof buildStudioUpper>|null=null
   const publicLiftZ=(id:UpperId)=> (DOOR_Z[id]??0)+1.5
   const goPublicFloor=(id:UpperId,n:number)=>{
     const lower=built.get(id);if(inside!==id||!lower||n<0||n>STUDIO_UPPER[id].length)return
     if(publicActive)publicActive.group.visible=false
-    publicActive=null;floorLevel=n;lower.group.visible=n===0
+    publicActive=null;lower.group.visible=n===0
     if(n===0){const o=ORIGIN[id];lamp.position.set(o.x,HALL.has(id)?4.6:2.9,o.z);hooks.busy(.3,o.x-SIZE[id].w/2+1.55,o.z+publicLiftZ(id),Math.PI/2);return}
     const key=id+':'+n
     let next=publicStoreys.get(key)
@@ -160,84 +157,6 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
     house.add(f.group)
     homeFurn = { tier, group: f.group, obstacles: f.obstacles, uses: fUses, dispose: f.dispose }
   }
-  const buildUpper = () => {
-    const group = new THREE.Group()
-    group.position.set(UP.x, 0, UP.z)
-    const obstacles: Obstacle[] = []
-    const uses: Use[] = []
-    const mk = (geo: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.receiveShadow = true; group.add(m); return m }
-    const { w, d } = UP
-    // Same oak boards and plaster as the ground floor.
-    const upFloor = std(0xe9d6bf, 0.7)
-    floorFinish(upFloor, 'wood', w, d)
-    const upBoards = mk(new THREE.PlaneGeometry(w, d), upFloor, 0, 0.01, 0)
-    upBoards.rotation.x = -Math.PI / 2
-    glossFloor(upBoards, 0.2)
-    const wall = std(0xe9e0d0, 0.92)
-    wallFinish(wall)
-    mk(new THREE.BoxGeometry(w + 0.5, 3.2, 0.25), wall, 0, 1.6, -d / 2 - 0.125); mk(new THREE.BoxGeometry(w + 0.5, 3.2, 0.25), wall, 0, 1.6, d / 2 + 0.125)
-    mk(new THREE.BoxGeometry(0.25, 3.2, d), wall, -w / 2 - 0.125, 1.6, 0); mk(new THREE.BoxGeometry(0.25, 3.2, d), wall, w / 2 + 0.125, 1.6, 0)
-    mk(new THREE.BoxGeometry(1.8, 1.2, 0.04), new THREE.MeshStandardMaterial({ color: 0xbfd8ea, emissive: 0x8fb4cf, emissiveIntensity: 0.12, roughness: 0.1 }), 1.5, 1.5, -d / 2 + 0.02)
-    // Stair opening (railing + top steps) in the west end.
-    const rail = std(0x6b4e37, 0.6)
-    mk(new THREE.BoxGeometry(1.2, 0.05, 2.2), std(0x3a2a20, 0.8), -w / 2 + 1.0, 0.02, 2.4)
-    mk(new THREE.BoxGeometry(0.06, 0.95, 2.2), rail, -w / 2 + 1.65, 0.48, 2.4)
-    obstacles.push({ kind: 'box', x: UP.x - w / 2 + 1.0, z: UP.z + 2.4, hx: 0.7, hz: 1.15 })
-    // Perimeter walls block like the ground floor.
-    for (const sz of [-1, 1]) obstacles.push({ kind: 'box', x: UP.x, z: UP.z + sz * (d / 2 + 0.125), hx: w / 2 + 0.3, hz: 0.18 })
-    for (const sx of [-1, 1]) obstacles.push({ kind: 'box', x: UP.x + sx * (w / 2 + 0.125), z: UP.z, hx: 0.18, hz: d / 2 + 0.3 })
-    uses.push({ id: 'stairs-down', x: UP.x - w / 2 + 1.0, z: UP.z + 0.6, r: 0.9, title: 'Stairs', body: 'Back down to the ground floor.', enter: 'Go downstairs', run: () => goFloor(0) } as Use)
-    if (__STUDIO_TITLE__) {
-      // One additional bedroom upstairs, with a reading corner, not another empty room.
-      const oak=std(0x8b6346,.62), linen=std(0xf0e8d8,.86), jade=std(0x42745f,.9), brass=std(0xc4a166,.5,.45)
-      const put=(bw:number,bh:number,bd:number,m:THREE.Material,x:number,y:number,z:number)=>mk(new THREE.BoxGeometry(bw,bh,bd),m,x,y+bh/2,z)
-      const block=(x:number,z:number,hx:number,hz:number)=>obstacles.push({kind:'box',x:UP.x+x,z:UP.z+z,hx,hz})
-      const rug=mk(new THREE.PlaneGeometry(3.1,3.0),std(0xd8cbb5,.94),2.1,.023,-2.1);rug.rotation.x=-Math.PI/2;rug.castShadow=false
-      put(1.72,.30,2.25,oak,2.0,.07,-2.85);put(1.62,.25,2.10,linen,2.0,.37,-2.85)
-      put(1.75,1.1,.12,jade,2.0,.05,-3.96);put(1.62,.08,1.35,jade,2.0,.62,-2.47)
-      for(const x of [1.58,2.42])put(.65,.15,.42,linen,x,.62,-3.59)
-      block(2,-2.85,.91,1.16)
-      for (const x of [.74,3.25]) {
-        put(.48,.48,.46,oak,x,0,-3.6);put(.34,.025,.02,brass,x,.39,-3.36)
-        mk(new THREE.CylinderGeometry(.14,.2,.29,12),linen,x,.68,-3.6)
-        block(x,-3.6,.27,.25)
-      }
-      put(.50,1.9,1.4,oak,5.68,0,-2.3);put(.018,1.8,.42,brass,5.40,.05,-2.3);block(5.68,-2.3,.29,.72)
-      // Reading chair and side table facing the daylight, kept clear of the stair landing.
-      put(.82,.43,.88,jade,-2.5,.06,-2.5);put(.82,.54,.16,jade,-2.5,.49,-2.86)
-      for(const x of [-2.86,-2.14])put(.12,.22,.80,jade,x,.48,-2.5)
-      block(-2.5,-2.5,.46,.48)
-      put(.54,.48,.5,oak,-1.6,0,-2.5);block(-1.6,-2.5,.29,.28)
-      put(.22,.035,.30,linen,-1.6,.48,-2.5)
-      const seat=seatSpot('up-reading','Reading chair',{x:UP.x-2.5,z:UP.z-2.46,y:.49,yaw:0},hooks.sit,1.2)
-      uses.push({...seat,run:seat.use} as Use)
-      const plant=mk(new THREE.CylinderGeometry(.22,.18,.38,12),std(0xd8d2c6,.8),4.85,.19,3.6)
-      const leaves=mk(houseplantGeometry(31,1.05,.48,true),houseplantMaterial(),4.85,.38,3.6); plant.castShadow=false;leaves.castShadow=true
-      block(4.85,3.6,.26,.26)
-    }
-    const bulb = new THREE.MeshStandardMaterial({ color: 0xfff1d8, emissive: 0xffd9a0, emissiveIntensity: 0.55 })
-    mk(new THREE.CylinderGeometry(0.22, 0.22, 0.04, 16), bulb, 0, 3.15, 0)
-    group.visible = false
-    scene.add(group)
-    return { group, obstacles, uses }
-  }
-  const goFloor = (n: number) => {
-    const house = built.get('house')
-    if (!house) return
-    upper ??= buildUpper()
-    floorLevel = n
-    house.group.visible = n === 0
-    upper.group.visible = n === 1
-    if (n === 1) {
-      lamp.position.set(UP.x, 2.9, UP.z)
-      hooks.busy(0.3, UP.x - UP.w / 2 + 1.0, UP.z + 0.2, Math.PI / 2)
-      hooks.toast(__STUDIO_TITLE__ ? 'Upstairs · guest bedroom and reading corner.' : 'Second floor. Room to grow as you climb the ladder.')
-    } else {
-      lamp.position.set(ORIGIN.house.x, 2.9, ORIGIN.house.z)
-      hooks.busy(0.3, ORIGIN.house.x + 5.3, ORIGIN.house.z - 0.2, 0)
-    }
-  }
-
   const build = (id: RoomId) => {
     const o = ORIGIN[id]
     const { w, d } = SIZE[id]
@@ -423,8 +342,8 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
     }
 
     if (id === 'house') {
-      // Large family house (Lagos Life cutaway reference): entry hall, living room, kitchen + stairs,
-      // dining, bedroom with a round bed, indoor pool. Brick perimeter, warm ceiling lights.
+      // Large family house (Lagos Life cutaway reference): entry hall, living room, open kitchen,
+      // dining, bedroom, bathroom and utility area. Brick perimeter, warm ceiling lights.
       const brick = std(__STUDIO_TITLE__?0x274c40:0x8a4a36, 0.76)
       for (const z of [-d / 2 + 0.06, d / 2 - 0.06]) box(w, 0.35, 0.06, brick, 0, z, 0, false)
       for (const x of [-w / 2 + 0.06, w / 2 - 0.06]) box(0.06, 0.35, d, brick, x, 0, 0, false)
@@ -436,9 +355,9 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
       if (__STUDIO_TITLE__) box(.24,.06,4.0,std(0xa3855f,.55),4.5,-5.5,1.35,false)
       if (!__STUDIO_TITLE__) box(5.0, H, 0.15, part, -7.5, 0.6) // Studio: continuous hall and dining area
       const livingPartition=box(6.0, H, 0.15, part, 0.5, 1.2) // living | bedroom (doorway at x 4)
-      const bathWall = box(__STUDIO_TITLE__ ? 4.0 : 3.0, H, 0.15, part, __STUDIO_TITLE__ ? 8.0 : 8.5, -0.8) // kitchen | pool room (the bathroom's north wall)
+      const bathWall = box(3.85, H, 0.15, part, 8.075, -0.8) // kitchen | bathroom (the bathroom's north wall)
       const diningPartition=box(0.15, H, __STUDIO_TITLE__ ? 6.3 : 5.0, part, -2.6, __STUDIO_TITLE__ ? 4.35 : 4.9) // bedroom privacy
-      box(0.15, H, __STUDIO_TITLE__ ? 6.3 : 5.0, part, 4.6, __STUDIO_TITLE__ ? 4.35 : 4.9)              // bedroom | pool
+      box(0.15, H, __STUDIO_TITLE__ ? 6.3 : 5.0, part, 4.6, __STUDIO_TITLE__ ? 4.35 : 4.9)              // bedroom | utility room
       if(__STUDIO_TITLE__) {
         // Quiet, warm residential finishes tied to the partition; they vanish with the cutaway and
         // add no collision obstacles. The open-plan dining area should not look like an empty hall.
@@ -497,7 +416,7 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
       // Living room: rug, L sofa, coffee table, TV wall.
       // Furniture itself is tiered by ladder rank: see homeFurniture.ts (rebuilt on enter).
       // Light switches by each room's door, and the plasma, appliances and fan: homeTech.ts.
-      // Kitchen (NE): counters, island, fridge, stove; stairs up.
+      // Kitchen (NE): counters, island, fridge, stove.
       const steel = std(0xc9ccd0, 0.3, 0.7), dark = std(0x2a2c2f, 0.4, 0.4), worktop = std(0x8a8d90, 0.35, 0.1)
       // Counters either side of the gas cooker (homeLife.ts), which stands at x 6.4.
       const unit = std(0xe7e2d8, 0.45)
@@ -514,25 +433,6 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
       for (const sx of [6.55, 7.45]) {
         obstacles.push({ kind: 'circle', x: o.x + sx, z: o.z - 3.5, r: 0.17 })
         add(new THREE.CylinderGeometry(0.17, 0.17, 0.05, 14), std(0x3a2a20, 0.7), sx, 0.64, -3.5); add(new THREE.CylinderGeometry(0.02, 0.02, 0.62, 6), dark, sx, 0.31, -3.5); add(new THREE.CylinderGeometry(0.15, 0.17, 0.02, 14), dark, sx, 0.01, -3.5) }
-      if (__STUDIO_TITLE__) {
-        // A continuous staircase with solid risers and a handrail, rather than floating blocks.
-        const stepWood=std(0x785a42,.58), riser=std(0xcbbda5,.82)
-        for (let k=0;k<10;k++) {
-          const z=-1.6-k*.24, rise=(k+1)*.24
-          box(1.02,rise,.245,riser,5.3,z,0,false)
-          box(1.08,.055,.27,stepWood,5.3,z,rise,false)
-          if(k%3===0||k===9) box(.035,.82,.035,trim,5.82,z,rise,false)
-        }
-        const handrail=add(new THREE.BoxGeometry(.07,.07,3.05),stepWood,5.82,2.04,-2.68)
-        handrail.rotation.x=Math.PI/4
-        obstacles.push({kind:'box',x:o.x+5.3,z:o.z-2.7,hx:.59,hz:1.24})
-      } else {
-        const steps: Array<[number, number, number, number?]> = []
-        for (let k = 0; k < 7; k++) steps.push([5.3, 0.12 + k * 0.24, -1.6 - k * 0.32])
-        inst(new THREE.BoxGeometry(1.0, 0.24, 0.32), std(0x6b4e37, 0.6), steps, undefined)
-        obstacles.push({ kind: 'box', x: o.x + 5.3, z: o.z - 2.6, hx: 0.55, hz: 1.2 })
-      }
-      use({ id: 'stairs', x: 5.3, z: -0.6, r: 0.9, title: 'Stairs', body: 'Up to the second floor.', enter: 'Go upstairs', run: () => goFloor(1) })
       // Dining (SW): round table and four chairs.
       // Wardrobe inside the bedroom, against the dining|bedroom partition; key hook by the front door.
       const WX = -2.2, WZ = 4.4
@@ -579,51 +479,12 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
         hooks.sit({ x: ORIGIN.house.x + DX, z: ORIGIN.house.z + 2.35, yaw: Math.PI, y: 0.48 })
         openGrindDesk({ toast: hooks.toast, openPanel: (p) => hooks.openPanel(p), onClose: () => { if (cvTex) { paintDesktop((cvTex.image as HTMLCanvasElement).getContext('2d')!, 512, 320); cvTex.needsUpdate = true } } })
       } })
-      // Indoor pool (SE): a teak deck, a travertine coping, a basin of aqua mosaic tiles with a lane stripe,
-      // clear water just under the coping (you see the tiled floor through it), an underwater light and a
-      // chrome ladder.
-      const teak = canvasTex(256, 256, (g) => {
-        g.fillStyle = '#8a5a34'; g.fillRect(0, 0, 256, 256)
-        for (let i = 0; i < 8; i++) { const y = i * 32; g.fillStyle = i % 2 ? '#94633b' : '#83552f'; g.fillRect(0, y, 256, 30); g.fillStyle = 'rgba(40,22,10,.55)'; g.fillRect(0, y + 30, 256, 2); g.fillStyle = 'rgba(255,220,170,.05)'; for (let k = 0; k < 6; k++) g.fillRect(0, y + 4 + k * 4, 256, 1) }
-      })
-      teak.wrapS = teak.wrapT = THREE.RepeatWrapping; teak.repeat.set(2.4, 3)
-      box(4.6, 0.04, 5.8, new THREE.MeshStandardMaterial({ map: teak, roughness: 0.62 }), 7.4, 3.8, 0, false)
-      const tiles = canvasTex(256, 256, (g) => {
-        g.fillStyle = '#d7eef2'; g.fillRect(0, 0, 256, 256)
-        for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const v = (x * 7 + y * 13) % 5; g.fillStyle = ['#7fcbd9', '#8fd3df', '#6fc0d0', '#9adbe4', '#86cfdc'][v]!; g.fillRect(x * 16 + 1, y * 16 + 1, 14, 14) }
-      })
-      tiles.wrapS = tiles.wrapT = THREE.RepeatWrapping; tiles.repeat.set(5, 9)
-      const tileMat = new THREE.MeshStandardMaterial({ map: tiles, roughness: 0.25 })
-      const basin = add(new THREE.PlaneGeometry(2.6, 4.6), tileMat, 7.6, 0.046, 4.0); basin.rotation.x = -Math.PI / 2; basin.castShadow = false; basin.receiveShadow = true
-      const lane = add(new THREE.PlaneGeometry(0.16, 3.9), std(0x1f4f6a, 0.3), 7.6, 0.048, 4.0); lane.rotation.x = -Math.PI / 2; lane.castShadow = false
-      for (const z of [2.25, 5.75]) { const t = add(new THREE.PlaneGeometry(0.6, 0.16), std(0x1f4f6a, 0.3), 7.6, 0.048, z); t.rotation.x = -Math.PI / 2; t.castShadow = false }
-      // Tiled side walls of the basin, then the coping over them.
-      for (const [w2, d2, x, z] of [[2.6, 0.02, 7.6, 1.71], [2.6, 0.02, 7.6, 6.29], [0.02, 4.6, 6.31, 4.0], [0.02, 4.6, 8.89, 4.0]] as const) box(w2, 0.09, d2, tileMat, x, z, 0.045, false)
-      const travertine = std(0xe9e1d2, 0.55)
-      box(3.04, 0.1, 0.22, travertine, 7.6, 1.59, 0.04, false); box(3.04, 0.1, 0.22, travertine, 7.6, 6.41, 0.04, false)
-      box(0.22, 0.1, 4.6, travertine, 6.19, 4.0, 0.04, false); box(0.22, 0.1, 4.6, travertine, 9.01, 4.0, 0.04, false)
-      const water = new THREE.MeshStandardMaterial({ color: 0x6fd0e0, emissive: 0x1d7f9f, emissiveIntensity: 0.12, roughness: 0.04, metalness: 0.05, transparent: true, opacity: 0.68, envMapIntensity: 1.3, depthWrite: false })
-      const pool = add(new THREE.PlaneGeometry(2.6, 4.6), water, 7.6, 0.118, 4.0)
-      pool.rotation.x = -Math.PI / 2
-      pool.castShadow = false
-      pool.renderOrder = 2
-      animateWater(pool)
-      // Underwater light at the south wall, and a chrome ladder at the north end.
-      const glowLight = add(new THREE.CircleGeometry(0.11, 20), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xcff6ff, emissiveIntensity: 1.6 }), 7.6, 0.09, 6.27)
-      glowLight.castShadow = false
-      const chrome = std(0xd9dde2, 0.15, 1)
-      for (const x of [7.3, 7.9]) {
-        const rail = new THREE.CatmullRomCurve3([new THREE.Vector3(x, 0.14, 1.3), new THREE.Vector3(x, 0.72, 1.36), new THREE.Vector3(x, 0.8, 1.6), new THREE.Vector3(x, 0.5, 1.82), new THREE.Vector3(x, 0.05, 1.86)].map((v) => v.clone()))
-        const m = add(new THREE.TubeGeometry(rail, 20, 0.022, 8, false), chrome, 0, 0, 0)
-        m.castShadow = true
-      }
-      for (const y of [0.09]) box(0.6, 0.02, 0.08, chrome, 7.6, 1.84, y, false)
-      // The basin is a real pool: walk in and you swim (main.ts reads waterY). Its rectangle, in world space.
-      housePool = { x0: o.x + 6.4, x1: o.x + 8.8, z0: o.z + 1.8, z1: o.z + 6.2 }
-      seat('pool', 'Pool edge', 6.3, 4.0, Math.PI / 2, 0.1)
+      // The starter home has an open, dry utility area for the garden and laundry.
+      // Pools belong to paid properties, not the free first-time player's home.
+      box(4.6, 0.025, 4.66, std(0xd7cbb6, .85), 7.4, 5.02, 0, false)
       // Windows.
       for (const x of [-0.5, 7.0]) northWall.attach(box(1.8, 1.2, 0.04, new THREE.MeshStandardMaterial({ color: 0xbfd8ea, emissive: 0x8fb4cf, emissiveIntensity: 0.12, roughness: 0.1 }), x, -d / 2 + 0.02, 1.4, false))
-      // Daily life: gas cooker, fridge, utensils and food, doors, bathroom, laundry, garden, lounger (homeLife.ts).
+      // Daily life: gas cooker, fridge, utensils and food, doors, bathroom, laundry, garden, rest bench (homeLife.ts).
       buildHomeLife({ group, ox: o.x, oz: o.z, w, d, H, obstacles, use, player: hooks.player, toast: hooks.toast, sit: hooks.sit, busy: hooks.busy, wall: part, walls: { north: northWall, east: eastWall, bath: bathWall } })
       // Hired staff at their posts, and the staff intercom in the hall (staff.ts).
       mountStaff({ group, ox: o.x, oz: o.z, obstacles, use, wallMat: part })
@@ -1271,12 +1132,9 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
   const asButton = (u: Use) => { let b = buttons.get(u); if (!b) { b = { ...u, use: u.exit ? undefined : u.run }; buttons.set(u, b) } return b }
   return {
     get inside() { return inside },
-    get reflectionOverride() { return inside === 'trading' ? TRADING_LIGHT.env : undefined },
-    /** The water's surface height when (x, z) is in the home's indoor pool, else null. */
-    waterY(x: number, z: number): number | null {
-      const p = housePool
-      return inside === 'house' && floorLevel === 0 && p && x > p.x0 && x < p.x1 && z > p.z0 && z < p.z1 ? 0.1 : null
-    },
+    get reflectionOverride() { return inside ? roomEnv : undefined },
+    /** Starter rooms have no swimmable water; upgraded properties manage their own pools. */
+    waterY(_x: number, _z: number): number | null { return null },
     roomFor(spotId: string): RoomId | null {
       if (__STUDIO_TITLE__ && spotId === 'mcgrind-dining') return 'mcgrind'
       if (spotId === 'trench' || (!__STUDIO_TITLE__ && spotId === 'hospital')) return null
@@ -1300,12 +1158,11 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
       if (!room.group.userData.props && id !== 'house' && id !== 'mosque') { room.group.userData.props = true; addProps(room.group, id) }
       room.group.visible = true
       if(publicActive){publicActive.group.visible=false;publicActive=null}
-      floorLevel=0
       inside = id
       if (id === 'trading') repaintWalls?.() // the walls show this minute's prices from the moment you walk in
       const o = ORIGIN[id]
       lamp.position.set(o.x, HALL.has(id) ? 4.6 : 2.9, o.z)
-      if (id === 'house') { syncFurniture(room.group); floorLevel = 0 }
+      if (id === 'house') { syncFurniture(room.group) }
       ;(room.group.userData.repaint as (() => void) | undefined)?.()
       // Indoors: no street fog (it washed the home out to white on phones) and a dimmer HDRI.
       // The street haze is thinned to nothing rather than removed: removing it changes every material's shader,
@@ -1314,7 +1171,8 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
       else if (scene.fog) { savedFog = scene.fog; scene.fog = null }
       savedEnv = scene.environmentIntensity
       const work = id === 'trading' || id === 'mempool' || id === 'hospital' ? TRADING_LIGHT : __STUDIO_TITLE__ && (id === 'campus' || id === 'mcgrind' || id === 'boutique' || id === 'bank' || id === 'barakah') ? STUDIO_DAY_ROOM : null
-      scene.environmentIntensity = work?.env ?? Math.min(savedEnv, 0.18)
+      roomEnv = roomReflectionIntensity(savedEnv, work?.env)
+      scene.environmentIntensity = roomEnv
       // Keep aisles, desks and the exit readable while leaving monitor art and dark finishes intact.
       // Reuse the two lights already on the scene; no extra shadows, passes or geometry on mobile.
       lamp.color.setHex(work?.lamp ?? ROOM_TINT.lamp)
@@ -1331,6 +1189,7 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
     exit(doorX: number, doorZ: number): { x: number; z: number } {
       const id = inside
       inside = null
+      roomEnv = undefined
       lamp.intensity = 0
       roomFill.intensity = 0
       lamp.color.setHex(ROOM_TINT.lamp)
@@ -1340,9 +1199,7 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
       scene.environmentIntensity = savedEnv
       lamp.position.set(0, -50, 0)
       if (id) built.get(id)!.group.visible = false
-      if (upper) upper.group.visible = false
       if(publicActive){publicActive.group.visible=false;publicActive=null}
-      floorLevel = 0
       const s = id ? STREET[id] : { cx: 0, cz: 0 }
       const dx = doorX - s.cx
       const dz = doorZ - s.cz
@@ -1352,15 +1209,13 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
     obstacles(): Obstacle[] {
       if (!inside) return []
       if(publicActive)return publicActive.obstacles
-      if (inside === 'house' && floorLevel === 1 && upper) return upper.obstacles
       return inside === 'house' && homeFurn ? [...built.get(inside)!.obstacles, ...homeFurn.obstacles] : built.get(inside)!.obstacles
     },
     // The halls have a hundred and more seats: the button form of each use is made once, not every frame.
-    uses() { return inside ? (publicActive?publicActive.uses:inside === 'house' && floorLevel === 1 && upper ? upper.uses : inside === 'house' && homeFurn ? [...built.get(inside)!.uses, ...homeFurn.uses] : built.get(inside)!.uses).filter((u) => !u.when || u.when()).map(asButton) : [] },
+    uses() { return inside ? (publicActive?publicActive.uses:inside === 'house' && homeFurn ? [...built.get(inside)!.uses, ...homeFurn.uses] : built.get(inside)!.uses).filter((u) => !u.when || u.when()).map(asButton) : [] },
     bounds(): { x: number; z: number; hw: number; hd: number } | null {
       if (!inside) return null
       if(publicActive)return {x:publicActive.site.x,z:publicActive.site.z,hw:publicActive.site.w/2-.5,hd:publicActive.site.d/2-.5}
-      if (inside === 'house' && floorLevel === 1) return { x: UP.x, z: UP.z, hw: UP.w / 2 - 0.5, hd: UP.d / 2 - 0.5 }
       return { ...ORIGIN[inside], hw: SIZE[inside].w / 2 - 0.5, hd: SIZE[inside].d / 2 - 0.5 }
     },
   }

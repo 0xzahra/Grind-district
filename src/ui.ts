@@ -6,12 +6,13 @@ import { studioDeviceProduct } from './studioGadgetProduct.ts'
 import { screenTimeBox } from './screenTimeView.ts'
 import { runLab } from './practiceLab.ts'
 import { firstCityCaseCard } from './firstCityCase.ts'
+import { starterMission } from './starterMission.ts'
 import { evidencePanel } from './portfolioEvidence.ts'
 import { mountStudyDesk, studyNavigate, type StudyPage } from './studioStudyDesk.ts'
 import './boutiqueDesktop.css'
 import { browseWardrobe, wardrobeView, pieceDetails, type Collection } from './boutiqueGrid.ts'
 import { shadePicker } from './boutiqueAppearance.ts'
-import { controlsSetting, setUiLight } from './playControls.ts'
+import { controlsSetting, setUiLight, isAdultGuestPath } from './playControls.ts'
 import { analyticsReceipt, openPrivacySettings } from './analyticsConsent.ts'
 import { settingsGroup, settingsRow, rememberSettings } from './settingsPanel.ts'
 import { installControl } from './pwa.ts'
@@ -69,6 +70,9 @@ import { masterclassNodes } from './masterclass.ts'
 import { raceNodes } from './race.ts'
 import { cardNodes, checkCards } from './cards.ts'
 import { recapScope, recapStamp } from './dayRecap.ts'
+import { beginStudyLesson, endStudyLesson } from './studyRhythm.ts'
+import { studyRhythmNodes } from './studyRhythmView.ts'
+import { wrappedButtonLabel } from './wrapped2026Data.ts'
 import { districtMapNodes, farPlaceRows } from './regionMap.ts'
 import { CAFE_NAME, SHOW_GRANT_CAFE, QUEST_CAFE } from './cafeFlag.ts'
 import { clubNodes } from './stockClub.ts'
@@ -76,7 +80,7 @@ import { KIT_USD, kitOwned, buyKit, makeup, setMakeup, LIPSTICK, BLUSH as BLUSH_
 import { lookShot, newShootBatch, type Frame } from './lookShots.ts'
 import type { Extras, HumanModel, Look } from './humans.ts'
 import { HOUSES, homeUnit, type HouseId } from './houses.ts'
-import { languagePicker, lang } from './i18n.ts'
+import { languagePicker, lang, isEnglish } from './i18n.ts'
 import { textStudy } from './textStudy.ts'
 import { hausaStudy } from './hausaStudy.ts'
 import { mountDeviceLaunchers } from './deviceLauncher.ts'
@@ -161,7 +165,7 @@ import {
 
 type Tab = 'today' | 'cv' | 'resume' | 'portfolio' | 'books'
 type PeerView = { shot: string | null; partial: boolean; onMessage: () => void }
-type OpenExtra = { studioCertificates?: boolean;  shared?: SharedProfile; tab?: Tab; house?: HouseId; peer?: PeerView; course?: SkillId; fromClimate?: 'climate' | 'settings'; restoreClimateSettings?: (card: HTMLElement) => void; autoplayFirstLesson?: boolean; startClip?: number; desk?: import('./lessonLinks.ts').Desk }
+type OpenExtra = { studyRhythm?: boolean; studioCertificates?: boolean;  shared?: SharedProfile; tab?: Tab; house?: HouseId; peer?: PeerView; course?: SkillId; fromClimate?: 'climate' | 'settings'; restoreClimateSettings?: (card: HTMLElement) => void; autoplayFirstLesson?: boolean; startClip?: number; desk?: import('./lessonLinks.ts').Desk }
 
 type Hooks = {
   /** Grind Ring kiosk: free stools, take one, and show the drink that was just served. */
@@ -520,6 +524,7 @@ export function mountUi(
   let lessonNow: { id: SkillId; card: number; where: 'lesson' | 'check' } | null = null
   const lessonsTried = new Set<SkillId>()
   const leaveLesson = () => {
+    endStudyLesson()
     if (!lessonNow) return
     journeyStep('lesson_leave', { course: lessonNow.id, card: lessonNow.card, where: lessonNow.where })
     lessonNow = null
@@ -798,6 +803,7 @@ export function mountUi(
       profileDisclosure('activity', 'Activity & rank', false, renderToday(save), sub('Status and unlocks'), lux, sub('Ranks'), rankBox, staffKey),
       profileDisclosure('books', 'Books', false, renderBooks()),
       daybook,
+      ...(cardOwner ? [profileDisclosure('study-rhythm', 'Study Rhythm', false, studyRhythmNodes(own))] : []),
       profileDisclosure('share', 'Invite friends', false, invite),
       profileDisclosure('wallet', 'Rewards wallet (Base)', false, pouch),
     )
@@ -847,18 +853,19 @@ export function mountUi(
     }
     const layout = document.createElement('div'); layout.className = 'folio-layout'
     if (cardOwner) {
-      const wrappedKey = profileKey(button('2026 Wrapped', 'ghost', () => {
+      const wrappedKey = profileKey(button(wrappedButtonLabel(), 'ghost', () => {
         const isCurrent = () => wrappedKey.isConnected && own()
         if (!isCurrent()) return
         if (wrappedKey.getAttribute('aria-busy') === 'true') return
         wrappedKey.setAttribute('aria-busy', 'true')
         void Promise.all([import('./wrapped2026.ts'), import('./wrapped2026Data.ts')])
-          .then(([{ openWrapped2026 }, { readWrapped2026 }]) => {
+          .then(([{ openWrapped2026 }, { readWrapped }]) => {
             if (!isCurrent()) return
-            const data = readWrapped2026()
+            const data = readWrapped()
             const canCapture = !!hooks.recapPortrait && cityRecapOwner === currentRecapPlayer()
             openWrapped2026(data, {
               isCurrent,
+              loadYear: year => readWrapped(Date.now(), year),
               captureAvatar: canCapture ? () => isCurrent() && cityRecapOwner === currentRecapPlayer()
                 ? hooks.recapPortrait?.() ?? null : null : undefined,
             })
@@ -1027,6 +1034,7 @@ export function mountUi(
         body.prepend(choose)
       }
       if (__STUDIO_TITLE__) body.prepend(firstCityCaseCard(() => runLab('risk', true, {space:'scamInbox'}), showCourse))
+      if(recapScope())body.append(button('My Study Rhythm', 'ghost', ()=>open('profile',{studyRhythm:true})))
       body.append(advice())
     }
     const showCourse = (id: SkillId, autoplay = false) => {
@@ -1047,6 +1055,7 @@ export function mountUi(
         void import('./marketing/studioPlayer.ts').then(({ studio }) => {
           if (!loading.isConnected) return
           const passed = getSave().skills[id]?.passed
+          const study=beginStudyLesson(id,()=>{const slot=currentRecapPlayer();return slot?'gd.day.v1.'+slot:null},body)
           if (!passed) track('course_start', { course: id })
           body.replaceChildren(studio({
             start, back: showList, leave: close,
@@ -1061,6 +1070,7 @@ export function mountUi(
                 journeyStep('lesson_complete', { course: id })
                 finish('Added to your CV · Can position and share work clearly', result.rankedUp)
               }
+              study.finish(answers.length-missed.size,answers.length)
               const verify = import('./certMint.ts').then(m => m.verifyCourse(course, answers)).catch(() => false)
               showList()
               if (section && qualifies()) void openSectionCertificate(section.id, verify)
@@ -1076,6 +1086,7 @@ export function mountUi(
       const resuming = lessonsTried.has(id)
       const film = filmFor(id)
       if (!film) { showList(); return }
+      const study=beginStudyLesson(id,()=>{const slot=currentRecapPlayer();return slot?'gd.day.v1.'+slot:null},body)
       if (!passed) {
         // first: the player has never passed a course and has not opened one before on this device.
         let fresh = !Object.values(save.skills).some((skill) => skill?.passed)
@@ -1103,6 +1114,7 @@ export function mountUi(
           const picks = answers.slice(0, course.questions.length)
           if (picks.length !== course.questions.length || picks.some(n => n < 0)) return
           if (passed) {
+            study.finish(picks.filter((_,i)=>!missed.has(i)).length,picks.length)
             const verify = import('./certMint.ts').then(m => m.verifyCourse(course, picks)).catch(() => false)
             if (section && qualifies()) void openSectionCertificate(section.id, verify)
             else void verify.then(ok => { if (getSave() === save) toast(ok ? 'Lesson verified on your CV.' : 'Lesson is already on your CV.') })
@@ -1113,6 +1125,7 @@ export function mountUi(
           const pay = picks.reduce((v, _, k) => v + (missed.has(k) ? 0 : k === picks.length - 1 ? cents - share * k : share), 0) / 100
           const outcome: CourseResult = submitCourse(id, picks, pay)
           if (!outcome.ok) { toast(outcome.already ? 'Already on your CV.' : 'Return to the lesson and try again.'); return }
+          study.finish(picks.filter((_,i)=>!missed.has(i)).length,picks.length)
           journeyStep('lesson_complete', { course: id }); lessonNow = null
           const days = recordLessonDay()
           finish('Filed to your CV.' + (pay ? ' +' + money(pay) + ' practice bonus.' : '') + (days > 1 ? ' ' + days + '-day streak.' : ''), outcome.rankedUp)
@@ -1157,7 +1170,10 @@ export function mountUi(
       body.replaceChildren(textButton(),player)
       }
       const lowData = new URLSearchParams(location.search).get('study')==='1'||(navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData
-      if(translated || lowData || prefersTextStudy())showText();else showFilm()
+      if (__STUDIO_TITLE__ && id==='internet' && !passed && isEnglish() && isAdultGuestPath() && !isAccountBound() && course.questions.length===3 && !lowData && !prefersTextStudy()) {
+        body.replaceChildren(starterMission({course,film,back:showList,backLabel:'‹ Campus',watch:showFilm,track:i=>recordTrack(i,true),finish:finishCourse}))
+        body.closest('.sheet-card')?.scrollTo(0,0)
+      } else if(translated || lowData || prefersTextStudy())showText();else showFilm()
 
     }
     if (courseHold) { const c = courseHold; courseHold = null; showCourse(c, autoplayFirstLesson) } else showList()
@@ -1813,7 +1829,7 @@ export function mountUi(
         lines: [
           'This erases your in-game balance, reputation and rank progress, courses, trades, inventory, and activity history — including the cloud copy — and syncs $0.00 to your account.',
           'It does not sign you out. Your username, email or sign-in, and avatar stay. The $1,000 starting bonus is not paid again.',
-          'This is separate from Delete my account.',
+          'Your age path, display preferences and independent private practice portfolio stay. To test a genuinely new guest, use a new browser session. This is separate from Delete my account.',
         ],
         word: 'RESET',
         confirmLabel: 'Yes, reset',
@@ -2294,6 +2310,7 @@ export function mountUi(
           if (pin) shortcuts.append(button(name, 'ghost', () => pin.id ? hooks.goSpot?.(pin.id) : hooks.travel?.(name, false)))
         }
         shortcuts.append(button('Park', 'ghost', () => hooks.goFar?.('park')))
+        shortcuts.append(button('City overview · 3D', 'ghost', () => window.dispatchEvent(new Event('gd:city-overview'))))
         const empty = para('No matching places.', 'muted')
         let results: HTMLElement[] | undefined
         const filterPlaces = () => {
@@ -2605,6 +2622,7 @@ export function mountUi(
 
   open = (panel: PanelId, extra?: OpenExtra) => {
     const previous = current
+    if(previous==='learn')leaveLesson()
     const refocus = previous !== panel || sheet.contains(document.activeElement)
     if (!previous) sheetReturnFocus = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null
     const restoreSettings = panel !== 'settings' ? undefined
@@ -2654,6 +2672,7 @@ export function mountUi(
       }
     }
     sheet.replaceChildren(drawn)
+    if(panel==='profile'&&extra?.studyRhythm){const rhythm=drawn.querySelector<HTMLDetailsElement>('details[data-profile-section="study-rhythm"]');if(rhythm){rhythm.open=true;requestAnimationFrame(()=>rhythm.scrollIntoView({block:'nearest'}))}}
     // Visiting a place can earn its collectible card (cards.ts).
     if (previous !== panel) window.setTimeout(() => { try { checkCards(panel) } catch { /* cards are optional */ } }, 300)
     if (refocus) {

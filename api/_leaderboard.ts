@@ -18,7 +18,7 @@ export const FIRST_PAID_WEEK = Date.UTC(2026, 10, 30) - WAT
 /** Lessons on the path (the old World 1 sorting practice is not on it). */
 export const LB_COURSES = Object.keys(CERT_COURSES).filter((c) => c !== 'w1Boss' && c !== 'marketing')
 /** "Passed <title>" in a save's activity log, back to the course id. */
-const BY_TITLE = new Map(LB_COURSES.flatMap((c) => courseTitles(c, CERT_COURSES[c]!).map((title) => [`Passed ${title}`, c] as const)))
+const BY_TITLE = new Map<string, string>(LB_COURSES.flatMap((c) => courseTitles(c, CERT_COURSES[c]!).map((title) => [`Passed ${title}`, c] as const)))
 
 export function weekStart(now: number): number {
   const d = new Date(now + WAT)
@@ -68,7 +68,7 @@ export async function loadPasses(db: SupabaseClient): Promise<Pass[] | null> {
 
 /** Lessons passed in every player's saved progress, timed from the save's activity log when it still holds the
  *  "Passed …" line (saves updated since `since`), otherwise counted without a time. Read only: no save is changed. */
-export async function loadSavedPasses(db: SupabaseClient, since: number, now = Date.now()): Promise<Pass[]> {
+async function loadSavedStandings(db: SupabaseClient, since: number, now = Date.now()): Promise<{ passes: Pass[]; names: Map<string, string> }> {
   const [players, all, recent] = await Promise.all([
     db.from('players').select('privy_user_id, username').limit(20000),
     db.from('player_progress').select('privy_user_id, skills:save->skills').limit(20000),
@@ -100,7 +100,21 @@ export async function loadSavedPasses(db: SupabaseClient, since: number, now = D
       out.push({ uid, username, course, score: null, of: null, at: when?.get(course) ?? 0 })
     }
   }
-  return out
+  return { passes: out, names }
+}
+
+export async function loadSavedPasses(db: SupabaseClient, since: number, now = Date.now()): Promise<Pass[]> {
+  return (await loadSavedStandings(db, since, now)).passes
+}
+
+/** Verified passes are historical records, not a current account directory.
+ * Keep the UID's earned results but use its current public handle. Do not show
+ * deleted/absent accounts or reattach an old handle to a different account. */
+export function currentExamPasses(exam: Pass[], names: ReadonlyMap<string, string>): Pass[] {
+  return exam.flatMap(p => {
+    const username = names.get(p.uid)
+    return username ? [{ ...p, username }] : []
+  })
 }
 
 /** `user` is the public username (the one on /cv pages), so a row can open that player's profile. */
@@ -134,9 +148,9 @@ async function allPasses(db: SupabaseClient, now: number): Promise<Pass[] | null
   if (cache && now - cache.at < CACHE_MS && now >= cache.at) return cache.passes
   const exam = await loadPasses(db)
   if (!exam) return null
-  const saved = await loadSavedPasses(db, weekStart(now) - WEEK_MS, now).catch(() => null)
+  const saved = await loadSavedStandings(db, weekStart(now) - WEEK_MS, now).catch(() => null)
   if (!saved) return null
-  const passes = [...exam, ...saved]
+  const passes = [...currentExamPasses(exam, saved.names), ...saved.passes]
   cache = { at: now, passes }
   return passes
 }

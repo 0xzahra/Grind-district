@@ -62,7 +62,7 @@ export function buildHomeTech(c: TechCtx): void {
   const living = zone('living', 'Hall, living and dining', 3, [[-1.6, -4.6], [-7.6, -3.4], [-6.0, 2.6]])
   const kitchen = zone('kitchen', 'Kitchen', 1.2, [[7.2, -4.4]])
   const bedroom = zone('bedroom', 'Bedroom', 1.4, [[3.2, 2.5]])
-  const pool = zone('pool', 'Pool room', 1.4, [[7.6, 3.2], [8.6, 0.4]])
+  const pool = zone('utility', 'Bathroom & utility', 1.4, [[7.6, 4.9], [8.6, 0.9]])
   switchAt(living, -9.93, -0.9, 'px', -9.2, -0.9)
   switchAt(kitchen, 4.585, -4.3, 'px', 5.3, -4.3)
   switchAt(bedroom, 4.515, 2.7, 'nx', 3.8, 2.7)

@@ -17,7 +17,7 @@ export const lessonRoutes:Record<Exclude<SkillId,'w1Boss'>,Route> & Record<strin
  airdrops:['sol','radar'],staking:['stake','chains'],building:['base','roles'],agents:['spot','robot'],
  marketCaps:['spot','radar'],flowRead:['perps','radar'],topDown:['spot','chains'],cycleRisk:['perps','wellness'],
  tradeFoundations:['spot','chains'],tradeCandles:['spot','radar'], tradeAdvancedPatterns:['spot','radar'], tradeSmcStructure:['spot','radar'], tradeSmcZones:['spot','radar'],tradeLabRisk:['spot','wellness'],
- aiReview:['spot','career'],aiEvidence:['spot','career'],aiAgentReview:['spot','robot'],
+ aiReview:['spot','career'],aiEvidence:['spot','career'],aiAgentReview:['spot','robot'], corporateRecords:['spot','career'],
  quantumKeys:['base','chains'],spot:['spot','chains'],risk:['perps','wellness'],memes:['sol','radar'],
  marketing:['spot','bounty'],challenge:['sol','radar'],growth:['spot','career'],discipline:['perps','gym'],
  consistency:['spot','gym'],psychology:['perps','wellness'],procrastination:['spot','career'],listening:['p2p','society'],
@@ -58,6 +58,7 @@ export function sideLessonKey(id:string, title:string){
 
 /** Opens the Playground practice space that matches a Campus lesson. */
 export const practiceActionLabels: Readonly<Record<string,string>> = {
+ corporateRecords:'Investigate the company records',
  tradeFoundations:'Try a practice order', tradeCandles:'Practise reading candles',
  tradeAdvancedPatterns:'Replay a chart pattern', tradeSmcStructure:'Practise market structure',
  tradeSmcZones:'Inspect a chart zone', tradeLabRisk:'Test a risk decision',

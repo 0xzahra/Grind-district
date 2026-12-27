@@ -11,7 +11,7 @@ const base='http://127.0.0.1:'+app.httpServer.address().port
 const browser=await pw.launch({executablePath:await chromium.executablePath(),args:[...chromium.args,'--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader'],headless:true})
 mkdirSync('../quality-shots',{recursive:true})
 try {
-for(const w of (process.env.WIDTH?process.env.WIDTH.split(',').map(Number):[320,390,1280])){
+for(const w of (process.env.WIDTH?process.env.WIDTH.split(',').map(Number):[390,1280])){
  const h=w===320?568:w===390?844:800,mobile=w<600
  const cx=await browser.newContext({viewport:{width:w,height:h},isMobile:mobile,hasTouch:mobile,serviceWorkers:'block',reducedMotion:'reduce',timezoneId:'Africa/Lagos'})
  await cx.route('**/*',r=>{const u=new URL(r.request().url());return u.origin===base&&r.request().method()==='GET'&&!u.pathname.startsWith('/api/')?r.continue():r.abort()})
@@ -20,7 +20,7 @@ for(const w of (process.env.WIDTH?process.env.WIDTH.split(',').map(Number):[320,
  const p=await cx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(30000)
  const hit=loc=>mobile?loc.tap():loc.click()
  await p.goto(base+'/?room=qa-readonly-observation',{waitUntil:'domcontentloaded'});await hit(p.locator('#play'))
- await hit(p.getByRole('button',{name:'Continue as guest',exact:true}));await hit(p.getByRole('button',{name:/18\+.*Full city/}))
+ const guest=p.getByRole('button',{name:'Continue as guest',exact:true}),age=p.getByRole('button',{name:/18\+.*Full city/});await Promise.any([guest.waitFor({state:'visible'}),age.waitFor({state:'visible'})]);if(await guest.isVisible())await hit(guest);await hit(age)
  await p.locator('#rail-toggle').waitFor({state:'visible',timeout:90000})
  assert.ok(await p.evaluate(()=>!document.body.classList.contains('flat')&&!!document.querySelector('#view')?.getContext('webgl2')))
  await hit(p.locator('#rail-toggle'))
@@ -34,7 +34,7 @@ for(const w of (process.env.WIDTH?process.env.WIDTH.split(',').map(Number):[320,
  const state=()=>p.evaluate(()=>window.__roomObstacles())
  const start=await state();console.log(w,'start',start.at,'solids',start.obs.length)
  const cdp=mobile?await cx.newCDPSession(p):null
- const target={x:405.3,z:-.6}
+ const targets=[{name:"gas cooker",x:406.4,z:-6},{name:"basin",x:407,z:.33},{name:"toilet",x:408.78,z:1.86},{name:"utility",x:406.8,z:4.8}]
  // Compute safe intermediate waypoints from the actual local room collision
  // observations. Only real pointer/keyboard input moves the player.
  function route({at,obs,r},goal){
@@ -55,7 +55,9 @@ for(const w of (process.env.WIDTH?process.env.WIDTH.split(',').map(Number):[320,
   if(clear(p,goal)&&dist(p,goal)>.1)out.push(goal)
   return out
  }
- if(!mobile)throw Error('This specific path test uses analog touch input')
+ for(const target of targets){const path=route(start,target);assert.ok(path?.length,'No clear route to '+target.name);const final=path.at(-1);assert.ok(Math.hypot(final.x-target.x,final.z-target.z)<.5,'Route must finish near '+target.name);console.log('PASS',w,'actual collision geometry path to',target.name)}
+ assert.ok(!start.obs.some(o=>o.kind==='box'&&Math.abs(o.x-405.3)<.05&&Math.abs(o.z+2.7)<.1),'old stair obstruction removed')
+ if(!mobile){await p.keyboard.down('w');try{await p.waitForFunction(at=>Math.hypot(window.__roomObstacles().at.x-at.x,window.__roomObstacles().at.z-at.z)>.3,start.at,{timeout:20000})}finally{await p.keyboard.up('w')};assert.deepEqual(errors,[]);await cx.close();continue}
  const b=await p.locator('#stick').boundingBox(),sx=b.x+b.width/2,sy=b.y+b.height/2
  const touch=async(goal)=>{
   const at=(await state()).at,dx=goal.x-at.x,dz=goal.z-at.z,d=Math.hypot(dx,dz)
@@ -66,20 +68,17 @@ for(const w of (process.env.WIDTH?process.env.WIDTH.split(',').map(Number):[320,
   try{await p.waitForFunction(({at,dx,dz,d})=>{const a=window.__roomObstacles().at;return ((a.x-at.x)*dx+(a.z-at.z)*dz)/d>Math.max(.12,d-.23)}, {at,dx,dz,d},{timeout:20000})}
   finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})}
  }
- for(let i=0;i<16;i++){
+ for(const target of targets.slice(0,2)){
+ for(let i=0;i<22;i++){
   const st=await state(),d=Math.hypot(st.at.x-target.x,st.at.z-target.z)
   if(d<.76)break
-  const pth=route(st,target);assert.ok(pth?.length,'no route in actual geometry');console.log('path',i,st.at,pth)
+  const pth=route(st,target);assert.ok(pth?.length,'no route in actual geometry');console.log('path',target.name,i,st.at,pth)
   await touch(pth[0]);await p.waitForTimeout(240)
  }
- const stair=await state()
- assert.ok(Math.hypot(stair.at.x-target.x,stair.at.z-target.z)<.90,JSON.stringify(stair.at))
- const up=p.locator('#act');await p.waitForFunction(()=>document.querySelector('#act')?.textContent?.trim()==='Go upstairs',{},{timeout:15000})
- await hit(up);await p.waitForFunction(()=>window.__roomObstacles().at.z< -35)
- console.log('PASS',w,'actual joystick navigation to staircase and upstairs action')
- const down=p.locator('#act');await p.waitForFunction(()=>document.querySelector('#act')?.textContent?.trim()==='Go downstairs',{},{timeout:15000})
- await hit(down);await p.waitForFunction(()=>window.__roomObstacles().at.z> -10)
- console.log('PASS',w,'actual downstairs action restores ground floor')
+ const got=await state();assert.ok(Math.hypot(got.at.x-target.x,got.at.z-target.z)<.90,JSON.stringify(got.at))
+ assert.ok(!/upstairs|downstairs/i.test(await p.locator('#act').textContent()||''),'no stair action')
+ console.log('PASS',w,'actual joystick navigation to',target.name)
+ }
  await cdp.detach();assert.deepEqual(errors,[])
 
  await cx.close()

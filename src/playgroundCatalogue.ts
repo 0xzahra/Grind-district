@@ -2,6 +2,7 @@ type Space = { id: string; name: string; line: string; icon: string }
 export const playgroundSpaces: Space[] = [
   { id: 'networkBasics', name: 'Network Basics', line: 'Investigate how a website reaches your phone.', icon: 'contract' },
   { id: 'budgetBasics', name: 'Money & Budget', line: 'Use a simulated budget to make a financial decision.', icon: 'wallet' },
+  { id: 'corporateRecords', name: 'Company Records', line: 'Investigate a fictional company, reconcile cash, and write an evidence-based memo.', icon: 'contract' },
   { id: 'webBasics', name: 'Digital Ownership', line: 'Compare read, write and ownership.', icon: 'contract' },
   { id: 'tokenEvidence', name: 'Token Evidence', line: 'Investigate token risk; no real orders or signatures.', icon: 'bounty' },
   { id: 'trading', name: 'Trading', line: 'Compare Spot, Perps and DeFi with play money.', icon: 'trading' },

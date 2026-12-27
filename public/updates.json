@@ -1751,6 +1751,77 @@
       "body": "Mobile controls stay reachable, your reading preference follows you between lessons, and Money and Web eras have refreshed mentor films. You can also choose whether to share optional gameplay analytics.",
       "push": false,
       "email": false
+    },
+    {
+      "id": "u1226-stone-and-glass",
+      "title": "A warmer city plaza",
+      "body": "Explore the Campus and café with cream stone, tinted glass, varied paving and warm terrace lanterns.",
+      "push": false,
+      "email": false
+    },
+    {
+      "id": "u1226-palm-planters",
+      "title": "A more natural palm promenade",
+      "body": "The Campus avenue has varied palms and leafy planters, with a gentle breeze on supported graphics settings.",
+      "push": false,
+      "email": false
+    },
+    {
+      "id": "u1226-coastal-city-light",
+      "title": "Sunlit streets and a softer sky",
+      "body": "The city arrival and streets now share the same warm sunlight, coastal colours and softer shadow edges.",
+      "push": false,
+      "email": false
+    },
+    {
+      "id": "u1226-company-records",
+      "title": "Investigate a company like an analyst",
+      "body": "Read company filings, financial statements and audit notes in Campus, then investigate five fictional records in Playground → Company Records.",
+      "push": false,
+      "email": false
+    },
+    {
+      "id": "u1226-leaderboard-current-profiles",
+      "title": "Leaderboard player profiles",
+      "body": "Leaderboard entries now use the current player account and username, so old course records cannot lead to a missing profile.",
+      "push": false,
+      "email": false
+    },
+    {
+      "id": "u1227-internet-mission",
+      "title": "Restore McGrind’s ordering page",
+      "body": "New adult English guest learners can solve the Internet lesson as a short interactive mission, earn the usual learning record and continue to Scam Inbox. The full film and explanation are still available.",
+      "push": false,
+      "email": false
+    },
+    {
+      "id": "u1227-starter-home-immersion-floor",
+      "title": "A more practical starter home and arcade",
+      "body": "Your free starter house is now single-storey with a clear kitchen, larger private bathroom and dry garden and laundry area. Grind Immersion’s floor now supports your character properly; pools remain in upgraded homes.",
+      "push": false,
+      "email": false
+    },
+    {
+      "id": "u1227-phone-hud-breathing-room",
+      "title": "Clearer phone controls",
+      "body": "The five joystick shortcuts have more room around them. In light mode, the wallet amount, rank, Map, notifications and bottom navigation icons now use dark emerald ink. Dark mode keeps its original gold accent.",
+      "push": false,
+      "email": false
+    },
+    {
+      "id": "u1227-study-rhythm",
+      "title": "New: your private Study Rhythm",
+      "body": "See when you study most, recent lesson timestamps, and first-try quiz accuracy by time of day once you have enough recorded checks. Your Study Rhythm also appears in Wrapped. This is a device-local learning record, not a measure of brain activity.",
+      "go": "panel:profile",
+      "push": false,
+      "email": false
+    },
+    {
+      "id": "u1227-city-driving-quality",
+      "title": "City movement and room polish",
+      "body": "Explore the wider road layout and city overview camera and enjoy calmer indoor lighting. New certificate requests also require recorded graded lesson completion.",
+      "push": false,
+      "email": false
     }
   ]
 }

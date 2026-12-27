@@ -187,6 +187,7 @@ export function createFineFleet(scene: THREE.Scene, kinds: CarKind[], opts: { sh
   const touched = new Set<THREE.InstancedMesh>()
   return {
     length: (id: number) => sets.get(slot[id]!.model)!.b.length,
+    width: (id: number) => sets.get(slot[id]!.model)!.b.width,
     model: (id: number) => slot[id]!.model,
     /** Place car `id`; `dist` is how far it moved this frame (turns the wheels). */
     set(id: number, x: number, z: number, heading: number, dist: number, visible = true) {

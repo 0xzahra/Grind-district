@@ -1,3 +1,6 @@
+import { sceneReflectionIntensity } from './roomLighting.ts'
+import {cityOverviewFit,overviewInput,overviewPose,overviewZoom,type CityOverview} from './cityOverview.ts'
+import './cityOverview.css'
 import { clampRoomCameraEye } from './roomCameraBounds.ts'
 import './cityStatsDashboard.css'
 import type { DistrictExplorer } from './districtExplorer.ts'
@@ -294,9 +297,11 @@ export async function startCity(onReveal: () => void, onFail: (error: unknown) =
   // A known low-end phone GPU switches this visit to Lite (and the next one starts without MSAA).
   if (noteGpu(renderer.getContext())) setLiteNow(true)
   performance.mark('gd:gpu-checked')
-  // Neutral tone mapping keeps colours true and crisp (AgX washed them to pastels and read as too bright).
-  try { renderer.toneMapping = THREE.NeutralToneMapping } catch { renderer.toneMapping = THREE.ACESFilmicToneMapping }
+  // Studio uses the same filmic exposure through arrival and normal city play.
+  renderer.toneMapping = __STUDIO_TITLE__ ? THREE.ACESFilmicToneMapping : THREE.NeutralToneMapping
+  renderer.toneMappingExposure = __STUDIO_TITLE__ ? 0.98 : 0.84
   renderer.shadowMap.enabled = true
+  // Three r186 removed PCFSoftShadowMap; PCF now provides the soft-filtered shadows.
   renderer.shadowMap.type = THREE.PCFShadowMap
 
   const scene = new THREE.Scene()
@@ -328,6 +333,7 @@ export async function startCity(onReveal: () => void, onFail: (error: unknown) =
   greetBtn.type = 'button'; greetBtn.id = 'greet'; greetBtn.className = 'glass-fab greet-fab'; greetBtn.textContent = 'Greet'; greetBtn.hidden = true
   document.body.append(greetBtn)
   greetBtn.addEventListener('click', () => {
+    if (ride?.driving || metro?.riding) return
     personaNote('greet')
     // Greetings are player-to-player flavour. With no real reply yet, keep lines neutral —
     // never event/announcement copy tied to the moment you tap Greet.
@@ -410,7 +416,7 @@ const apiAgents = createRemoteAgents(scene)
   let dayPhase = phaseFor(getSave().timeOfDay)
   setCityPhase(dayPhase)
   // Phones: extra sky/ground fill so figures never go silhouette-black on dim mobile screens.
-  const phoneFill = new THREE.HemisphereLight(0xdfe6ee, 0x6b5a48, 0)
+  const phoneFill = new THREE.HemisphereLight(__STUDIO_TITLE__ ? 0xfff3dc : 0xdfe6ee, __STUDIO_TITLE__ ? 0x6b8ba4 : 0x6b5a48, 0)
   phoneFill.visible = matchMedia('(pointer: coarse)').matches
   scene.add(phoneFill)
   const warmAmbient = new THREE.AmbientLight(0xffe2c0, 0.11) // warmer fill, toned down (Zahra: too bright)
@@ -584,6 +590,8 @@ const apiAgents = createRemoteAgents(scene)
     world.setDaylight(dayPhase)
     lightAcc = 1 // re-run the eased exposure/env update on the next frame
   }
+  world.setDaylight(dayPhase)
+  physSky.setPhase(dayPhase)
   applyEnvironment(renderer, scene)
   setShopRenderer(renderer, () => scene.environment)
   setLookRenderer(renderer, () => scene.environment)
@@ -1102,7 +1110,7 @@ const apiAgents = createRemoteAgents(scene)
   }
   // Test hook: ?room=<hotspot id|action> walks you into that room after boot. Only moves the local player.
   const roomParam = new URLSearchParams(location.search).get('room')
-  if (roomParam) Object.assign(window, { __roomObstacles: () => ({ obs: interiors.obstacles(), r: PLAYER_R, at: { ...pos } }) }) // read-only, for the walk-path check
+  if (roomParam) Object.assign(window, { __roomObstacles: () => ({ obs: homes?.inside ? homes.obstacles() : interiors.obstacles(), r: PLAYER_R, at: { ...pos }, area: homes?.inside ?? interiors.inside, avatarY: avatar.object.position.y, cameraYaw: camYaw }) }) // read-only, for walking and floor grounding checks
   if (roomParam) window.setTimeout(() => {
     const spot = world.hotspots.find((h) => (h.id === roomParam || h.action === roomParam) && interiors.roomFor(h.id))
     if (spot) travelTo(spot, () => enterRoom(spot))
@@ -1212,6 +1220,25 @@ const apiAgents = createRemoteAgents(scene)
     ui.toast('Selfie mode: frame it with the arrows and − +, then tap the shutter.')
   }
   const endSelfie = () => { selfie = null; selfieBar.hidden = true; document.body.classList.remove('selfie-mode'); cameraReady = false }
+  // Free overview is a camera-only mode, separate from purchased drones.
+  let overview: CityOverview | null = null
+  const overviewBar = document.createElement('div');overviewBar.id='city-overview-controls';overviewBar.hidden=true
+  const overviewTitle=document.createElement('strong');overviewTitle.textContent='City overview'
+  const overviewHint=document.createElement('small');overviewHint.textContent='Drag to orbit · pinch or scroll to zoom · WASD to pan on PC'
+  const overviewActions=document.createElement('div');overviewActions.className='overview-actions'
+  const overviewButton=(label:string,action:()=>void)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=action;return b}
+  const endOverview=()=>{overview=null;overviewBar.hidden=true;document.body.classList.remove('city-overview');cameraReady=false;input.clear()}
+  const fitOverview=()=>{if(overview){overview.x=0;overview.z=0;overview.pitch=1.35;overview.distance=cityOverviewFit(innerWidth/Math.max(1,innerHeight),camera.fov)}}
+  overviewActions.append(overviewButton('Return to player',endOverview),overviewButton('+',()=>{if(overview)overviewZoom(overview,-115)}),overviewButton('−',()=>{if(overview)overviewZoom(overview,115)}),overviewButton('Whole city',fitOverview))
+  overviewBar.append(overviewTitle,overviewHint,overviewActions);document.body.append(overviewBar)
+  const startOverview=()=>{
+    if(ride?.driving||metro?.riding||interiors.inside||homes?.inside){ui.toast('Step outside the building or vehicle to view the city from above.');return}
+    if(selfie)endSelfie();if(glassCam)endGlassCam();if(droneCam)endDroneCam();if(firstPerson)setFirstPerson(false)
+    ui.close();setCC(false);input.clear();target=null;vel.x=0;vel.z=0;stopPassingSpeech()
+    overview={x:0,z:0,yaw:Math.PI*.85,pitch:1.35,distance:cityOverviewFit(innerWidth/Math.max(1,innerHeight),camera.fov)};overviewBar.hidden=false;document.body.classList.add('city-overview')
+  }
+  window.addEventListener('gd:city-overview',startOverview)
+  window.addEventListener('keydown',e=>{if(overview&&e.key==='Escape'){e.preventDefault();endOverview()}})
   // Drone camera: your own drone lifts off and you fly it round the city. The move stick flies it (forward, back,
   // sideways, the way the camera looks), drag to turn, hold ▲ and ▼ to climb and descend, ⌂ brings it back to
   // you. Take photos or record a video (the skit recorder) from up there; both go to My Gallery. You stand still
@@ -1401,6 +1428,7 @@ const apiAgents = createRemoteAgents(scene)
     camPanel.hidden = true
     camToggle?.setAttribute('aria-expanded', 'false')
   })
+  document.querySelector('#cam-overview')?.addEventListener('click', () => {if(camPanel)camPanel.hidden=true;camToggle?.setAttribute('aria-expanded','false');startOverview()})
   document.querySelector('#cam-zoom-in')?.addEventListener('click', () => input.nudgeZoom(-260))
   document.querySelector('#cam-zoom-out')?.addEventListener('click', () => input.nudgeZoom(260))
   document.querySelector('#cam-orbit')?.addEventListener('click', () => input.nudgeLook(-150))
@@ -2621,6 +2649,7 @@ const apiAgents = createRemoteAgents(scene)
   }
   // Tapped resident: their public profile (full-body shot, who they are, what they study, how well you know them).
   const openResident = (n: CrowdInfo) => {
+    if (ride?.driving || metro?.riding) return
     npcCard?.remove(); npcCard = null
     peerTarget = n.object
     let shot: string | null = null
@@ -2698,8 +2727,6 @@ const apiAgents = createRemoteAgents(scene)
     mobileArrival ? new THREE.Vector3(0, 3, -9) : new THREE.Vector3(0, 3.2, -9),
     mobileArrival ? new THREE.Vector3(0, 2, 0) : new THREE.Vector3(0, 2.2, 0), new THREE.Vector3(),
   )
-  const filmGold = new THREE.Color(0xffb46d)
-  const sunBeforeFilm = new THREE.Color()
   let studioIntroT = useStudioMotion ? 0 : 1
   let studioStart: number | null = null
   let slowArrivalFrames = 0
@@ -3183,6 +3210,8 @@ const apiAgents = createRemoteAgents(scene)
   }
   const takeWheel = () => {
     if (!ride || interiors.inside) return
+    stopNpcSpeech()
+    npcCard?.remove(); npcCard = null; peerTarget = null
     if (seating.sitting) seating.stand()
     ride.resume()
     avatar.object.visible = ride.kind === 'boat'
@@ -3506,6 +3535,7 @@ const apiAgents = createRemoteAgents(scene)
   let saveAcc = 0
   let taxLatch = false
   let crowdObstacles: Obstacle[] = []
+  let ambientCarObstacles: Obstacle[] = []
   const blockers: Obstacle[] = []
   function collectNearby(source: readonly Obstacle[], reach: number) {
     for (const o of source) {
@@ -3786,18 +3816,21 @@ const apiAgents = createRemoteAgents(scene)
       applyLook()
       ui.refresh()
     }
-    const streetBusy = !revealed || !!interiors.inside || !!homes?.inside || roomBusy || ui.isOpen() || mentor.isOpen()
+    const inVehicle = !!ride?.driving || !!metro?.riding
+    const streetBusy = inVehicle || !!overview || !revealed || !!interiors.inside || !!homes?.inside || roomBusy || ui.isOpen() || mentor.isOpen()
       || document.body.classList.contains('sheet-open') || document.body.classList.contains('cc-sheet-on') || !!document.getElementById('gd-modal')
     if (streetBusy) stopPassingSpeech()
-    crowdObstacles = crowd.tick(dt, interiors.inside ? undefined : { x: avatar.object.position.x, z: avatar.object.position.z }, streetBusy)
+    const carShapes = ride?.driving && ride.kind === 'car' ? ride.shape() : []
+    const avoidance = [...ambientCarObstacles, ...carShapes].filter((o): o is Extract<Obstacle, {kind: 'circle'}> => o.kind === 'circle')
+    crowdObstacles = crowd.tick(dt, interiors.inside || homes?.inside ? undefined : { x: pos.x, z: pos.z }, streetBusy, avoidance, inVehicle)
     {
       // Greet: appears beside a resident, leaves 1.5 s after you walk off, and steps aside after 6 s even if
       // you linger in a crowd (comes back the next time you walk up to someone).
-      const near = !ui.isOpen() && !interiors.inside && crowd.nearest(avatar.object.position.x, avatar.object.position.z, 2.2)
+      const near = !overview && !inVehicle && !ui.isOpen() && !interiors.inside && !homes?.inside && crowd.nearest(avatar.object.position.x, avatar.object.position.z, 2.2)
       greetCool = Math.max(0, greetCool - dt)
       if (near && greetCool === 0) { greetAway = 0; greetShown += dt; if (greetShown > 4) { greetShown = 0; greetCool = 20 } }
       else if (!near) { greetAway += dt; if (greetAway > 0.4) greetShown = 0 }
-      greetBtn.hidden = __STUDIO_TITLE__ || !(greetShown > 0 && greetCool === 0) || ui.isOpen()
+      greetBtn.hidden = inVehicle || __STUDIO_TITLE__ || !(greetShown > 0 && greetCool === 0) || ui.isOpen()
 
     }
     agentBot.tick(dt, avatar.object.position)
@@ -3816,7 +3849,8 @@ const apiAgents = createRemoteAgents(scene)
     metro?.tick(dt)
     if (!interiors.inside && !homes?.inside) pitchTick?.(dt, pos.x, pos.z, streetBusy)
     // Traffic gives way to the car you drive as it does to people.
-    crowdObstacles.push(...traffic.tick(dt, elapsed, pos, ride && ride.driving && ride.kind === 'car' ? crowdObstacles.concat(ride.shape()) : crowdObstacles))
+    ambientCarObstacles = traffic.tick(dt, elapsed, pos, carShapes.length ? crowdObstacles.concat(carShapes) : crowdObstacles)
+    crowdObstacles.push(...ambientCarObstacles)
     // Reduced motion holds the sky still at the chosen GN time.
     // The city is mostly in daylight: the clock runs slowly while the sun is up, briskly through dusk and dawn,
     // and quickly through the night (about 8 minutes of day to 2 of night).
@@ -3836,12 +3870,12 @@ const apiAgents = createRemoteAgents(scene)
       nightLevel = 1 - THREE.MathUtils.smoothstep(sunUp, -0.12, 0.3)
       // Night bloom (soft halos on lamps and signs) comes in as the sun goes down: with the low sun still in
       // the sky it flooded the whole screen at dusk.
-      post.setNight(1 - THREE.MathUtils.smoothstep(sunUp, -0.12, 0.04))
+      post.setNight(1 - THREE.MathUtils.smoothstep(sunUp, -0.12, 0.04), Boolean(interiors.inside))
       // Ease everything with the same curve: env map and exposure fall away after dusk.
-      scene.environmentIntensity = interiors.reflectionOverride ?? (0.5 * (1 - nightLevel) + 0.07 * nightLevel)
+      scene.environmentIntensity = sceneReflectionIntensity(nightLevel, interiors.reflectionOverride)
       // Night: let the street lamps do the lighting (deeper blue between the warm pools).
-      warmAmbient.intensity = 0.3 * (1 - nightLevel) + 0.035 * nightLevel
-      renderer.toneMappingExposure = THREE.MathUtils.lerp(0.84, 0.8, nightLevel) // Neutral mapping: normal daylight, not washed out
+      warmAmbient.intensity = (__STUDIO_TITLE__ ? 0.22 : 0.3) * (1 - nightLevel) + 0.035 * nightLevel
+      renderer.toneMappingExposure = THREE.MathUtils.lerp(__STUDIO_TITLE__ ? 0.98 : 0.84, 0.8, nightLevel)
       physSky.sky.visible = nightLevel < 0.85
   phoneFill.intensity = phoneFill.visible ? 0.15 * (1 - nightLevel) + 0.06 : 0
     }
@@ -3861,11 +3895,12 @@ const apiAgents = createRemoteAgents(scene)
     const frame = input.read()
     // In drone mode the stick flies the drone and you stand where you launched it.
     if (droneCam && !ui.isOpen()) flyDrone(dt, frame.x, frame.y)
-    const paused = cityInputBlocked() || !!selfie || !!droneCam
+    if(overview)overviewInput(overview,frame,dt)
+    const paused = cityInputBlocked() || !!selfie || !!droneCam || !!overview
     if (frame.lookX !== 0 || frame.lookY !== 0) lookIdle = 0
     else lookIdle += dt
-    camYaw -= frame.lookX * 0.0052
-    camPitch = THREE.MathUtils.clamp(camPitch - frame.lookY * 0.0036, 0.18, 1.05)
+    if(!overview){camYaw -= frame.lookX * 0.0052
+    camPitch = THREE.MathUtils.clamp(camPitch - frame.lookY * 0.0036, 0.18, 1.05)}
     // Wheel/pinch moves a goal; the camera eases to it (no jumps, no runaway trackpad zoom).
     // Zoom out further outdoors (the city, the park, the airport) to see the whole place and tap anywhere to walk;
     // rooms and homes keep the close limit so the camera never leaves the walls.
@@ -3873,7 +3908,7 @@ const apiAgents = createRemoteAgents(scene)
     const zMax = (ride?.driving && ride.kind === 'boat') || metro?.riding ? 18 : interiors.inside ? CAM_ZMAX : !ride?.driving && document.body.classList.contains('touch') ? 8 : homes?.inside ? (outdoorArea ? 36 : CAM_ZMAX) : 24
     const onFoot = !ride?.driving && !metro?.riding && !homes?.moving
     const minDist = onFoot ? Math.max(CAM_ZMIN, 3.6) : CAM_ZMIN
-    camDistGoal = THREE.MathUtils.clamp(camDistGoal + THREE.MathUtils.clamp(frame.zoom * 0.012, -1.5, 1.5), minDist, zMax)
+    if(!overview)camDistGoal = THREE.MathUtils.clamp(camDistGoal + THREE.MathUtils.clamp(frame.zoom * 0.012, -1.5, 1.5), minDist, zMax)
     camDist += (camDistGoal - camDist) * (1 - Math.exp(-10 * dt))
 
     exitCooldown = Math.max(0, exitCooldown - dt)
@@ -4445,13 +4480,17 @@ const apiAgents = createRemoteAgents(scene)
     // Flights: see to the horizon, and keep the sky box round the camera at 150 m up.
     // A rocket: much further still, and in space a black sky with no haze.
     const space = homes?.space ?? 0
-    const wantFar = space >= 1 ? 60000 : space > 0 ? 3000 : flying ? 900 : studioIntroT < 1 ? 180 : 260
+    const wantFar = overview ? 850 : space >= 1 ? 60000 : space > 0 ? 3000 : flying ? 900 : studioIntroT < 1 ? 180 : 260
     if (camera.far !== wantFar) { camera.far = wantFar; camera.updateProjectionMatrix() }
     if (flying) physSky.sky.position.copy(camera.position)
     // High up (the skydive's climb, the rocket's first minute) the air is thin: the ground 1-2 km below stays clear.
     if (space > 0 && scene.fog instanceof THREE.FogExp2) scene.fog.density = space >= 1 ? 0 : 0.00025
     if (space >= 1) { physSky.sky.visible = false; if (scene.background instanceof THREE.Color) scene.background.setHex(0x000004) }
-    if (debugView) { camera.position.fromArray(debugView[0]); camera.lookAt(debugView[1][0], debugView[1][1], debugView[1][2]) }
+    if(overview){
+      if(ride?.driving||metro?.riding||interiors.inside||homes?.inside)endOverview()
+      else {const a=overviewPose(overview);camera.position.set(a.x,a.y,a.z);camera.lookAt(overview.x,0,overview.z);if(scene.fog instanceof THREE.FogExp2)scene.fog.density=Math.min(scene.fog.density,.0014)}
+    }
+    else if (debugView) { camera.position.fromArray(debugView[0]); camera.lookAt(debugView[1][0], debugView[1][1], debugView[1][2]) }
     else if (ride?.inCabin) { ride.placeDriverCamera(camera) }
     else if (metro?.riding && metro.inside) {
       // On the train: your seat by the window. Drag to look round the car or out at the city going by.
@@ -4735,12 +4774,8 @@ ${autoPerformance()?'Auto':liteOn()?'Light':'Full'} / ${getSave().graphics}`
       const tr = DEV_PERF ? performance.now() : 0
       if (!arrivalBudget) post.frame(dt, elapsed)
       if (!revealed) performance.mark('gd:first-render-request')
-      if (studioIntroT < 1) {
-        // A warm film grade on the key light only. Leave the saved city clock and weather alone.
-        sunBeforeFilm.copy(world.sun.color)
-        world.sun.color.lerp(filmGold, 0.42 * (1 - THREE.MathUtils.smoothstep(studioIntroT, 0.62, 1)))
-        try { renderMeasured() } finally { world.sun.color.copy(sunBeforeFilm) }
-      } else renderMeasured()
+      // Arrival is a camera path through the same fully-lit scene, not a separate colour grade.
+      renderMeasured()
       if (!revealed) performance.mark('gd:first-render-return')
       checkBlank()
       if (studioOverlay && studioIntroT === 1) {

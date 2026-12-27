@@ -18,6 +18,7 @@ import { buildParkLife } from './parkLife.ts'
 import { canopyCrown, paintedHorse, wheelCabin, wheelLattice } from './studioParkCraft.ts'
 import { buildParkPlus } from './parkPlus.ts'
 import { buildParkVr } from './parkVr.ts'
+import { vrGroundHeight } from './parkVrModel.ts'
 import { PARK_FOUNTAIN_WALK, PARK_PLAZA_WALKS, studioParkGround } from './parkPaving.ts'
 import { buildHotel, buildMall, HOTEL, MALL } from './venues.ts'
 import { buildGraduation, HALL } from './graduation.ts'
@@ -1434,6 +1435,12 @@ export function createHomes(scene: THREE.Scene, deps: { toast: (m: string) => vo
   const levelY = (x: number, z: number): number => {
     const L = levels[level]
     if (!L) return 0
+    // The arcade is in the park area, whose walking height normally uses the flat area floor.
+    // Use the actual pavilion floor/approach before the generic ground and pool logic.
+    if (__STUDIO_TITLE__ && inside === 'park') {
+      const support = vrGroundHeight(x,z)
+      if (support !== null) return L.y + support
+    }
     for (const p of L.pools) if (x > p.x0 + 0.2 && x < p.x1 - 0.2 && z > p.z0 + 0.2 && z < p.z1 - 0.2) {
       if (!swamToday) { swamToday = true; deps.toast(adjust({ hygiene: 15, energy: 6 }, 'quiet') || 'A swim. Fresh.') }
       return L.y - 0.95

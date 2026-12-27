@@ -185,7 +185,7 @@ function startReplay(root) {
     }
     bars.forEach((bar, i) => bar.className = i < n ? 'past' : i === n ? 'active' : '')
     back.disabled = !n
-    next.textContent = done ? 'Watch again' : 'Next →'
+    next.textContent = done ? 'Watch again' : 'Next'
     auto.hidden = done
     if (box) {
       const [x,y,w,h] = box

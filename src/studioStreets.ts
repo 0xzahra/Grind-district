@@ -1,10 +1,40 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
-export const STUDIO_STONE = 0xe9d8bc
-export const STUDIO_BRASS = 0xd4b475
+export const STUDIO_STONE = 0xf2ece1
+export const STUDIO_BRASS = 0xd9b878
 export const STUDIO_GLASS = 0x468770
-export const STUDIO_FRAME = 0x18392e
+export const STUDIO_FRAME = 0x0f261b
+
+/** Small deterministic travertine grain shared by the civic kit. No extra draw calls,
+ * no network asset, no animated noise; roughness variation is baked into its own map. */
+let limestoneMaps: { map: THREE.CanvasTexture; roughnessMap: THREE.CanvasTexture } | undefined
+export function studioLimestoneMaps(anisotropy = 2) {
+  if (limestoneMaps) return limestoneMaps
+  const size = 128
+  const make = (roughness: boolean) => {
+    const c = document.createElement('canvas'); c.width = c.height = size
+    const g = c.getContext('2d')!
+    const pixels = g.createImageData(size,size)
+    for (let y=0; y<size; y++) for (let x=0; x<size; x++) {
+      const i = (y*size+x)*4
+      const n = ((Math.imul(x+37,73856093)^Math.imul(y+19,19349663))>>>0)%101 / 100
+      // Periodic soft bedding and tiny pores, not uniform glossy plastic.
+      const band = Math.sin(y*Math.PI/16 + Math.sin(x*Math.PI/32)*.9)
+      const pore = n < .045 ? 15 : 0
+      const shade = roughness ? 217 + band*8 + n*15 : 246 + band*4 + n*5 - pore
+      pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=shade; pixels.data[i+3]=255
+    }
+    g.putImageData(pixels,0,0)
+    const t = new THREE.CanvasTexture(c)
+    if (!roughness) t.colorSpace=THREE.SRGBColorSpace
+    t.wrapS=t.wrapT=THREE.RepeatWrapping
+    t.anisotropy=anisotropy
+    return t
+  }
+  limestoneMaps={ map:make(false), roughnessMap:make(true) }
+  return limestoneMaps
+}
 
 /** Face-local arched masonry and a fine inset, turned to any entrance. Each material is batched. */
 export function studioPortal(x: number, z: number, yaw: number, radius: number, spring: number, base = 0) {
@@ -31,7 +61,7 @@ export function studioPortal(x: number, z: number, yaw: number, radius: number, 
   }
   for (const [pieces, color, metallic] of [[limestone, STUDIO_STONE, false], [gold, STUDIO_BRASS, true]] as const) {
     const geometry = mergeGeometries(pieces.map(p => p.index ? p.toNonIndexed() : p))!
-    const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color, roughness: metallic ? 0.46 : 0.83, metalness: metallic ? 0.42 : 0, emissive: metallic ? 0x31240f : 0x1d160e, emissiveIntensity: .17 }))
+    const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color, ...(metallic ? {} : studioLimestoneMaps()), roughness: metallic ? 0.46 : 1, metalness: metallic ? 0.42 : 0, emissive: metallic ? 0x31240f : 0x1d160e, emissiveIntensity: .17 }))
     mesh.receiveShadow = true
     group.add(mesh)
   }
@@ -42,69 +72,103 @@ export function studioPortal(x: number, z: number, yaw: number, radius: number, 
 export function paintStudioPavers(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, unit: number) {
   if (w <= 0 || h <= 0) return
   const row = unit * 0.56
-  const colors = ['#d9c7aa', '#deceb3', '#d4c3aa', '#e3d4ba', '#dcc9ae', '#d5c7b2', '#e5d7c0']
+  const colors = ['#d8c9b1', '#e3d8c5', '#d0c2ad', '#e9dfcd', '#dfd1ba', '#d8cab9', '#eee4d4']
   g.save()
   g.beginPath(); g.rect(x, y, w, h); g.clip()
-  g.fillStyle = '#aea08b'; g.fillRect(x, y, w, h)
+  g.fillStyle = '#9e907b'; g.fillRect(x, y, w, h)
   for (let j = Math.floor(y / row); j * row < y + h; j++) {
     const offset = j % 2 * unit / 2
     for (let i = Math.floor((x - offset) / unit); i * unit + offset < x + w; i++) {
       const atX = i * unit + offset, atY = j * row
-      g.fillStyle = colors[(Math.abs(Math.imul(i, 4057) ^ Math.imul(j, 2833)) % colors.length)]!
+      const hash = ((Math.imul(i+111,73856093) ^ Math.imul(j+137,19349663))>>>0)
+      g.fillStyle = colors[hash % colors.length]!
       g.fillRect(atX, atY, unit - 0.74, row - 0.74)
-      g.fillStyle = '#fff4d540'; g.fillRect(atX, atY, unit - 0.74, 0.65)
+      g.fillStyle = '#fff4d54a'; g.fillRect(atX, atY, unit - 0.74, Math.min(0.65,row*.14))
+      g.fillStyle = '#65513b18'; g.fillRect(atX, atY+row-.95, unit-.74, .45)
     }
   }
   g.restore()
 }
 
-/** Palm silhouettes reuse existing tree positions/colliders; the whole avenue costs two draws. */
+/** One reusable ringed trunk and pinnate crown, drawn in two instanced batches.
+ * Individual palms vary in rotation, tint and proportion; only crown matrices sway. */
 export function studioPalms(scene: THREE.Object3D, spots: ReadonlyArray<readonly [number, number, number]>) {
-  if (!spots.length) return
+  if (!spots.length) return { sway: (_time:number, _active=true) => {} }
   const bark: THREE.BufferGeometry[] = []
   const vertices: number[] = [], colors: number[] = []
-  const leafTones = [0x214524, 0x3b6940, 0x567e3b, 0x739a4e].map(c => new THREE.Color(c))
+  const leafTones = [0x1f492c, 0x365f37, 0x4c793c, 0x71934a, 0x526b38].map(c => new THREE.Color(c))
   type P=readonly [number,number,number]
   const tri=(a:P,b:P,c:P,tint:THREE.Color)=>{vertices.push(...a,...b,...c);for(let k=0;k<3;k++)colors.push(tint.r,tint.g,tint.b)}
-  for (const [x, z, scale] of spots) {
-    const h = 5.45 * scale
-    const phase = (x * 17 + z * 31) % 7
-    for (let i = 0; i < 18; i++) {
-      const t = i / 18, radius = (.185 - .070 * t) * scale
-      const drift=Math.sin(t*1.4)*.10*scale
-      bark.push(new THREE.CylinderGeometry(radius * 1.045, radius, h / 18 + .01, 10).translate(x+drift, h * (i + .5) / 18, z))
-    }
-    // The rough crown hides the pinched trunk tip where new fronds emerge.
-    bark.push(new THREE.CylinderGeometry(.22*scale,.16*scale,.36*scale,10).translate(x+.10*scale,h-.12*scale,z))
-    for (let i = 0; i < 13; i++) {
-      const angle = phase + i * 2.39996, dx = Math.cos(angle), dz = Math.sin(angle)
-      const length = (i < 8 ? 2.42 : 1.80) * scale
-      const spine = (t: number):P => [x+.10*scale + dx * length * t, h + Math.sin(t * Math.PI * .86) * scale * (i < 8 ? .76 : 1.4) - t * t * scale * (i < 8 ? 1.18 : .27), z + dz * length * t]
-      for (let j = 0; j < 13; j++) {
-        const t = .08 + j * .064, center=spine(t), ahead=spine(t+.031), back=spine(t+.065)
-        const f = Math.sin(t * Math.PI) * .58 * scale
-        const c=leafTones[(i+j)%leafTones.length]!,ridge=leafTones[(i+j+1)%leafTones.length]!
-        // Thin central rachis, then paired curved leaflets with a crease and pointed ends.
-        tri([center[0]-dz*.017,center[1],center[2]+dx*.017],[center[0]+dz*.017,center[1],center[2]-dx*.017],back,ridge)
-        for (const side of [-1, 1]) {
-          const mid:P=[ahead[0]+dx*.13-dz*side*f*.53,ahead[1]-f*.13,ahead[2]+dz*.13+dx*side*f*.53]
-          const tip:P=[back[0]+dx*.15-dz*side*f,back[1]-f*.94,back[2]+dz*.15+dx*side*f]
-          const edge:P=[back[0]-dx*.09-dz*side*f*.52,back[1]-f*.28,back[2]-dz*.09+dx*side*f*.52]
-          tri(center,mid,edge,c);tri(mid,tip,edge,ridge)
-        }
+  const h=5.45
+  for (let i=0;i<18;i++) {
+    const t=i/18,radius=.185-.070*t
+    const drift=Math.sin(t*1.4)*.10
+    const ring=new THREE.CylinderGeometry(radius*(1.035+(i%3)*.009),radius,h/18+.01,10).translate(drift,h*(i+.5)/18,0)
+    const uv=ring.getAttribute('uv')
+    for(let k=0;k<uv.count;k++) uv.setY(k,(i+uv.getY(k))/18*3)
+    bark.push(ring)
+  }
+  bark.push(new THREE.CylinderGeometry(.22,.16,.36,10).translate(.10,h-.12,0))
+  // 13 fronds, individually varied arch, droop, lengths and angular spacing.
+  // The crown's origin is at the top of its trunk, so wind cannot slide the trunk or feet.
+  for(let i=0;i<13;i++) {
+    const a=i*2.39996+Math.sin(i*2.14)*.11,dx=Math.cos(a),dz=Math.sin(a)
+    const outer=i<8,variation=1+Math.sin(i*4.27)*.115
+    const length=(outer?2.42:1.80)*variation
+    const arch=(outer?.76:1.40)*(1+Math.cos(i*2.77)*.13)
+    const droop=(outer?1.18:.27)*(1+Math.sin(i*1.8)*.12)
+    const spine=(t:number):P=>[dx*length*t,Math.sin(t*Math.PI*.86)*arch-t*t*droop,dz*length*t]
+    for(let j=0;j<13;j++){
+      const t=.08+j*.064,center=spine(t),ahead=spine(t+.031),back=spine(t+.065)
+      const f=Math.sin(t*Math.PI)*.58*variation,c=leafTones[(i+j)%leafTones.length]!,ridge=leafTones[(i+j+1)%leafTones.length]!
+      tri([center[0]-dz*.017,center[1],center[2]+dx*.017],[center[0]+dz*.017,center[1],center[2]-dx*.017],back,ridge)
+      for(const side of [-1,1]){
+        const mid:P=[ahead[0]+dx*.13-dz*side*f*.53,ahead[1]-f*.13,ahead[2]+dz*.13+dx*side*f*.53]
+        const tip:P=[back[0]+dx*.15-dz*side*f,back[1]-f*.94,back[2]+dz*.15+dx*side*f]
+        const edge:P=[back[0]-dx*.09-dz*side*f*.52,back[1]-f*.28,back[2]-dz*.09+dx*side*f*.52]
+        tri(center,mid,edge,c);tri(mid,tip,edge,ridge)
       }
     }
   }
-  const barkMap=new THREE.TextureLoader().load('/tex/nature/bark.webp');barkMap.colorSpace=THREE.SRGBColorSpace;barkMap.anisotropy=4
+  const barkMap=new THREE.TextureLoader().load('/tex/nature/bark.webp');barkMap.colorSpace=THREE.SRGBColorSpace;barkMap.wrapS=barkMap.wrapT=THREE.RepeatWrapping;barkMap.anisotropy=4
   const barkParts=bark.map(g=>g.index?g.toNonIndexed():g)
-  const trunks = new THREE.Mesh(mergeGeometries(barkParts)!, new THREE.MeshStandardMaterial({ color: 0xb39a76, map:barkMap, roughness: .94 }))
+  const trunks=new THREE.InstancedMesh(mergeGeometries(barkParts)!,new THREE.MeshStandardMaterial({color:0xb39a76,map:barkMap,roughness:.94}),spots.length)
   for(const geo of new Set([...bark,...barkParts]))geo.dispose()
-  const fronds = new THREE.BufferGeometry()
-  fronds.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3))
-  fronds.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
+  const fronds=new THREE.BufferGeometry()
+  fronds.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3))
+  fronds.setAttribute('color',new THREE.Float32BufferAttribute(colors,3))
   fronds.computeVertexNormals()
-  const foliage = new THREE.Mesh(fronds, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .86, side: THREE.DoubleSide }))
-  for (const mesh of [trunks, foliage]) { mesh.castShadow = true; mesh.receiveShadow = true; scene.add(mesh) }
+  const foliage=new THREE.InstancedMesh(fronds,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.86,side:THREE.DoubleSide}),spots.length)
+  trunks.name='studio-palm-trunks';foliage.name='studio-palm-crowns'
+  foliage.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
+  const dummy=new THREE.Object3D(), tint=new THREE.Color()
+  const placeCrown=(i:number,time:number,active:boolean)=>{
+    const [x,z,scale]=spots[i]!,yaw=(x*17+z*31)%7
+    dummy.position.set(x+Math.cos(yaw)*.10*scale,h*scale,z-Math.sin(yaw)*.10*scale)
+    dummy.rotation.set(active?Math.sin(time*.92+i*.61)*.021:0,yaw,active?Math.cos(time*.83+i*.93)*.019:0)
+    dummy.scale.set(scale*(.93+(i%4)*.035),scale,scale*(.95+(i%3)*.04))
+    dummy.updateMatrix();foliage.setMatrixAt(i,dummy.matrix)
+  }
+  for(let i=0;i<spots.length;i++){
+    const [x,z,scale]=spots[i]!,yaw=(x*17+z*31)%7
+    dummy.position.set(x,0,z);dummy.rotation.set(0,yaw,0);dummy.scale.setScalar(scale);dummy.updateMatrix()
+    trunks.setMatrixAt(i,dummy.matrix);placeCrown(i,0,false)
+    tint.setHSL(.23+((i*7)%5)*.011,.13,.82+((i*11)%6)*.027)
+    foliage.setColorAt(i,tint)
+  }
+  for(const mesh of [trunks,foliage]){
+    mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere()
+    // Allow for slight animated crown displacement without rebuilding culling bounds.
+    if(mesh===foliage && mesh.boundingSphere) mesh.boundingSphere.radius+=.25
+    mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh)
+  }
+  if(foliage.instanceColor)foliage.instanceColor.needsUpdate=true
+  let moving=false
+  return { sway(time:number,active=true){
+    if(!active&&!moving)return
+    for(let i=0;i<spots.length;i++)placeCrown(i,time,active)
+    foliage.instanceMatrix.needsUpdate=true;moving=active
+  }}
 }
 
 /** The academy's crown is modeled, not drawn on the glass: drum, ribbed copper dome and lantern. */
@@ -140,7 +204,7 @@ export function studioCampusCrown(x: number, y: number, z: number) {
     trim.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rib), 17,.037,5,false))
   }
   for (const [parts,m] of [
-    [stone, new THREE.MeshStandardMaterial({ color: STUDIO_STONE, roughness:.69 })],
+    [stone, new THREE.MeshStandardMaterial({ color: STUDIO_STONE, ...studioLimestoneMaps(), roughness:1 })],
     [trim, new THREE.MeshStandardMaterial({ color: STUDIO_BRASS, roughness:.42, metalness:.45 })],
     [patina, new THREE.MeshStandardMaterial({ color:0x294c42, roughness:.51, metalness:.45 })],
     [panes, new THREE.MeshStandardMaterial({ color:0x3b6c59, roughness:.26, metalness:.39, emissive:0x322612, emissiveIntensity:.35 })],

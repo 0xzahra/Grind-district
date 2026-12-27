@@ -1,0 +1,62 @@
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:500;font-display:swap;src:url('/demo/fonts/cormorant-garamond-latin-500-normal.woff2') format('woff2')}
+@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:500;font-display:swap;src:url('/demo/fonts/cormorant-garamond-latin-500-italic.woff2') format('woff2')}
+@font-face{font-family:'Outfit';font-style:normal;font-weight:400;font-display:swap;src:url('/demo/fonts/outfit-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'Outfit';font-style:normal;font-weight:500;font-display:swap;src:url('/demo/fonts/outfit-latin-500-normal.woff2') format('woff2')}
+@font-face{font-family:'Outfit';font-style:normal;font-weight:600;font-display:swap;src:url('/demo/fonts/outfit-latin-600-normal.woff2') format('woff2')}
+
+/* Follow gate: flat architectural editorial panel, hairline border, square actions. */
+.gd-follow-gate{
+  --g-bg:#0c211a;--g-ink:#f6f3ea;--g-sub:#c5d3ca;--g-line:#f6f3ea40;--g-gold:#d4b475;--g-green:#00e676;--g-green-ink:#04170e;
+  display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;
+  margin:0 0 clamp(24px,3vw,40px);padding:clamp(22px,3vw,36px) clamp(20px,3vw,40px);
+  background:var(--g-bg);color:var(--g-ink);border:1px solid var(--g-line);border-left:3px solid var(--g-green);
+  font-family:'Outfit',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+.gd-follow-gate *{box-sizing:border-box}
+.gd-follow-kicker{margin:0 0 8px;font-size:.74rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--g-gold)}
+.gd-follow-gate h2{margin:0 0 10px;font:500 clamp(1.9rem,3.2vw,2.8rem)/1.05 'Cormorant Garamond',Georgia,'Times New Roman',serif;letter-spacing:-.02em;color:var(--g-ink);text-wrap:balance}
+.gd-follow-text{margin:0;max-width:52ch;font-size:1rem;line-height:1.6;color:var(--g-sub)}
+.gd-follow-actions{display:flex;flex-direction:column;align-items:stretch;gap:12px;min-width:0}
+.gd-follow-btn,.gd-follow-confirm{
+  display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:52px;padding:14px 22px;
+  border-radius:0;font:600 1rem/1.2 'Outfit',system-ui,sans-serif;text-align:center;cursor:pointer;text-decoration:none;
+  transition:background .18s,border-color .18s;
+}
+.gd-follow-btn{background:var(--g-green);color:var(--g-green-ink);border:1px solid var(--g-green)}
+.gd-follow-btn:hover{background:#3cf094;border-color:#3cf094}
+.gd-follow-confirm{background:transparent;color:var(--g-ink);border:1px solid var(--g-ink)}
+.gd-follow-confirm:hover{background:var(--g-ink);color:var(--g-bg)}
+.gd-follow-confirm[hidden]{display:none}
+.gd-follow-btn:focus-visible,.gd-follow-confirm:focus-visible{outline:3px solid var(--g-gold);outline-offset:3px}
+.gd-follow-status{margin:0;min-height:0;font-size:.88rem;line-height:1.5;color:var(--g-sub)}
+.gd-follow-status:empty{display:none}
+.gd-follow-gate.is-verifying .gd-follow-btn{opacity:.85}
+.gd-follow-gate.is-unlocked{border-left-color:var(--g-gold)}
+@keyframes gd-gate-nudge{0%{border-color:var(--g-green)}100%{border-color:var(--g-line)}}
+.gd-follow-gate.is-nudged{animation:gd-gate-nudge 1.2s ease-out}
+.gd-dl-locked{cursor:pointer}
+.gd-dl-lock{text-decoration:none;display:inline-block}
+
+/* Detail pages sit on warm ivory already. */
+.gd-follow-gate-detail{--g-bg:#fffdf7;--g-ink:#102720;--g-sub:#344f44;--g-line:#10272047;--g-gold:#86621f;margin:22px 0 18px;grid-template-columns:1fr;gap:18px;padding:22px}
+.gd-follow-gate-detail h2{font-size:clamp(1.7rem,2.6vw,2.2rem)}
+
+@media(max-width:760px){
+  .gd-follow-gate{grid-template-columns:1fr;gap:18px}
+}
+
+/* Light mode on the library page, following the game's gd.ui setting. Top bar and footer stay deep green so the logo keeps its contrast. */
+html[data-ui='light'] body{background:#f7f4ec;color:#102720}
+html[data-ui='light'] .library h2,html[data-ui='light'] .row-copy h3{color:#102720}
+html[data-ui='light'] .library-head p,html[data-ui='light'] .row-desc,html[data-ui='light'] .row-meta{color:#344f44}
+html[data-ui='light'] .row-topic,html[data-ui='light'] .row-num{color:#86621f}
+html[data-ui='light'] .row-read{color:#0b6b3a}
+html[data-ui='light'] .row-read:hover{color:#084d2a}
+html[data-ui='light'] .row-dl{color:#344f44}
+html[data-ui='light'] .row-dl:hover{color:#102720}
+html[data-ui='light'] .row-cover img{box-shadow:0 18px 36px #10272033}
+html[data-ui='light'] .intro,html[data-ui='light'] .finale{background:#efece1}
+html[data-ui='light'] .gd-follow-gate{--g-bg:#fffdf7;--g-ink:#102720;--g-sub:#344f44;--g-line:#10272047;--g-gold:#86621f}
+html[data-ui='light'] a:focus-visible{outline-color:#0b6b3a}
+
+@media(prefers-reduced-motion:reduce){.gd-follow-gate.is-nudged{animation:none}.gd-follow-btn,.gd-follow-confirm{transition:none}}

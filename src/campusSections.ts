@@ -6,7 +6,7 @@ export const WORLDS: World[] = [
   { n: 2, title: 'The Scam That Taught Me', badge: 'Scam Shield', reward: 'Scam Shield badge', unlocks: 'Practise in Scam Inbox', missions: ['redFlags', 'p2pSharks', 'scams'], boss: 'w2Boss' },
   { n: 3, title: 'Blockchain', badge: 'Chain Builder', reward: 'Chain Builder badge', unlocks: 'Opens Blockchain Layers and Uses', missions: ['chainBlocks', 'chainTraits', 'chainTypes', 'chainHistory'], boss: 'trilemma' },
   { n: 4, title: 'Blockchain Layers and Uses', badge: "Builder's Eye", reward: "Builder's Eye badge", unlocks: 'Applies to Careers in Web3', missions: ['layers', 'apps', 'useCases'], boss: 'w4Boss', extra: { title: 'Deep dives', missions: ['defi', 'liquidity', 'swapFees', 'stockTokens', 'stables', 'nfts', 'daos', 'carbon'] } },
-  { n: 5, title: 'Careers in Web3', badge: 'Pathfinder', reward: 'Pathfinder badge', unlocks: 'Unlocks jobs and career paths', missions: ['earnWays', 'web2Skill', 'timePaths', 'moneyPaths', 'builderPaths'], boss: 'w5Boss', extra: { title: 'Deep dives', missions: ['community', 'content', 'airdrops', 'staking', 'building', 'agents', 'marketCaps', 'flowRead', 'topDown', 'cycleRisk', 'quantumKeys', 'aiReview', 'aiEvidence', 'aiAgentReview'] } },
+  { n: 5, title: 'Careers in Web3', badge: 'Pathfinder', reward: 'Pathfinder badge', unlocks: 'Unlocks jobs and career paths', missions: ['earnWays', 'web2Skill', 'timePaths', 'moneyPaths', 'builderPaths'], boss: 'w5Boss', extra: { title: 'Deep dives', missions: ['community', 'content', 'airdrops', 'staking', 'building', 'agents', 'marketCaps', 'flowRead', 'topDown', 'cycleRisk', 'quantumKeys', 'aiReview', 'aiEvidence', 'aiAgentReview', 'corporateRecords'] } },
   { n: 6, title: 'Your Career', badge: '', reward: 'The open city', unlocks: 'Jobs, careers and the Trading floor', missions: ['spot', 'risk', 'memes'], extra: { title: 'Trading foundations and analysis', missions: ['tradeFoundations', 'tradeCandles', 'tradeLabRisk', 'tradeAdvancedPatterns', 'tradeSmcStructure', 'tradeSmcZones'] } },
   { n: 7, title: 'Wallet Basics', badge: '', reward: '', unlocks: 'Wallet practice', missions: ['wallets', 'custody', 'explorer', 'solCheck', 'records'] },
 ]
@@ -30,9 +30,10 @@ export const campusTopics: CampusTopic[] = [
     { title: 'Explore the applications', missions: applicationLessons, note: 'optional' },
   ] },
   { n: 5, title: world(5).title, summary: world(5).reward + ' · ' + world(5).unlocks, careerMap: true, groups: [
-    group(5), { title: 'Deep dives', missions: world(5).extra!.missions.filter(id => id !== 'agents' && id !== 'building' && !marketLessons.includes(id) && !['aiReview','aiEvidence','aiAgentReview'].includes(id)), note: 'optional' },
+    group(5), { title: 'Deep dives', missions: world(5).extra!.missions.filter(id => id !== 'agents' && id !== 'building' && !marketLessons.includes(id) && !['aiReview','aiEvidence','aiAgentReview','corporateRecords'].includes(id)), note: 'optional' },
     { title: 'AI and automation', missions: ['building', 'agents'], note: 'optional' },
     { title: 'AI judgment and evaluation', missions: ['aiReview', 'aiEvidence', 'aiAgentReview'], note: 'optional' },
+    { title: 'Corporate intelligence & financial literacy', missions: ['corporateRecords'], note: 'optional' },
   ] },
   { n: 6, title: 'Trading', summary: 'Read markets and practise with play money', groups: [
     { title: 'Start with the market, candles and risk', missions: ['tradeFoundations', 'tradeCandles', 'tradeLabRisk'], note: 'optional' },

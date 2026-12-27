@@ -1,7 +1,7 @@
 import { SUMMIT_VENUE } from './summitPlan.ts'
 import { studioBench } from './studioFurniture.ts'
 import { carbonDeskExhibit } from './carbonClimate.ts'
-import { paintStudioPavers, studioPalms, studioPalmShadows } from './studioStreets.ts'
+import { paintStudioPavers, studioPalms, studioPalmShadows, studioLimestoneMaps } from './studioStreets.ts'
 import { addStudioLandscaping, paintStudioCampusArrival, paintStudioWalk, studioBedFits, type StudioBed } from './studioLandscaping.ts'
 import { mentorIcon } from './mentorAppearance.ts'
 import { buildMemeGallery, MEME_GALLERY_FOOT } from './memeGalleryWorld.ts'
@@ -159,6 +159,7 @@ export function createWorld(options: {
   Object.assign(stone, { map: facetMap(11, 2, 0.1, 1, anisotropy), color: new THREE.Color(0xdcd3c4), roughness: 0.95, metalness: 0 })
   Object.assign(stoneDark, { map: facetMap(19, 2, 0.12, 1, anisotropy), color: new THREE.Color(0x857f76), roughness: 0.95, metalness: 0 })
   Object.assign(trim, { color: new THREE.Color(0xd9b26a), metalness: 0.9, roughness: 0.55 })
+  if (__STUDIO_TITLE__) Object.assign(stone, studioLimestoneMaps(anisotropy), { color: new THREE.Color(0xf2ece1), roughness: 1 })
   for (const m of [stone, stoneDark, trim]) m.needsUpdate = true
   const wood = new THREE.MeshStandardMaterial({ color: 0x6a4a38, roughness: 0.82 })
   const lampMat = new THREE.MeshStandardMaterial({
@@ -289,8 +290,8 @@ export function createWorld(options: {
   sun.shadow.camera.top = 18
   sun.shadow.camera.bottom = -18
   sun.shadow.bias = -0.00035
-  sun.shadow.normalBias = 0.06
-  sun.shadow.radius = 4 // wide, soft penumbra
+  sun.shadow.normalBias = __STUDIO_TITLE__ ? 0.042 : 0.06
+  sun.shadow.radius = __STUDIO_TITLE__ ? 2.8 : 4 // soft penumbra without detached contact edges
   scene.add(sun)
   scene.add(sun.target)
   const fill = new THREE.DirectionalLight(0xe8e2d6, 0.2)
@@ -1069,7 +1070,8 @@ export function createWorld(options: {
   }
   const avenue = __STUDIO_TITLE__ ? new Set([...plannedPalms, ...treeSpots.filter(p => !plannedPalms.has(p) && p[1] < -7 && p[1] > -42 && Math.abs(p[0]) < 22)
     .sort((a,b) => Math.abs(a[0]) - Math.abs(b[0])).slice(0,5)]) : new Set<typeof treeSpots[number]>()
-  if (__STUDIO_TITLE__) studioPalms(scene, [...avenue])
+  const avenuePalms = __STUDIO_TITLE__ ? studioPalms(scene, [...avenue]) : undefined
+  let palmWindEnabled = true
   const mobilePalmShadows = __STUDIO_TITLE__ && matchMedia('(pointer: coarse)').matches ? studioPalmShadows(scene,[...avenue]) : undefined
   const trees = createTrees(scene, treeSpots.filter(p => !avenue.has(p)), { light: window.matchMedia('(pointer: coarse)').matches, anisotropy })
   for (const [x, z, base] of treeSpots) obstacles.push({ kind: 'circle', x, z, r: 0.2 * base * 1.9 })
@@ -1107,6 +1109,12 @@ export function createWorld(options: {
       g.shadowColor = 'rgba(28, 22, 14, 0.42)'
       g.shadowBlur = 1.5 * scale
       for (const f of FOOTPRINTS) g.fillRect(mid + (f.x - f.w / 2 - 0.25) * scale - FAR, mid + (f.z - f.d / 2 - 0.25) * scale, (f.w + 0.5) * scale, (f.d + 0.5) * scale)
+      if (__STUDIO_TITLE__) {
+        // A tighter contact band grounds the masonry even without real-time shadows.
+        g.shadowBlur = .24 * scale
+        g.shadowColor = 'rgba(42, 33, 22, .38)'
+        for (const f of FOOTPRINTS) g.fillRect(mid + (f.x-f.w/2-.12)*scale-FAR,mid+(f.z-f.d/2-.12)*scale,(f.w+.24)*scale,(f.d+.24)*scale)
+      }
       g.shadowColor = 'rgba(24, 30, 16, 0.34)'
       for (const [x, z, base] of treeSpots) {
         g.shadowBlur = base * 1.3 * scale
@@ -1280,12 +1288,14 @@ export function createWorld(options: {
   const duskSky = new THREE.Color(0x4a3568)
   const duskLow = new THREE.Color(0xe8955a)
   const daySky = new THREE.Color(0x4a9df0)
-  const dayLow = new THREE.Color(__STUDIO_TITLE__ ? 0xaccde8 : 0xbcd4ea) // a clear blue horizon: the old near-white one read as haze
+  const dayLow = new THREE.Color(__STUDIO_TITLE__ ? 0xc1cddd : 0xbcd4ea) // a clear blue horizon: the old near-white one read as haze
   const tmpA = new THREE.Color()
   const tmpB = new THREE.Color()
-  const sunDay = new THREE.Color(__STUDIO_TITLE__ ? 0xffefd5 : 0xffd29c)
+  const sunDay = new THREE.Color(__STUDIO_TITLE__ ? 0xffe3b8 : 0xffd29c)
   const sunDusk = new THREE.Color(0xff9a5c)
   const moonLight = new THREE.Color(0x93a6d8)
+  const warmSkyFill = new THREE.Color(0xfff3dc)
+  const coastalGroundFill = new THREE.Color(0x6b8ba4)
   const setDaylight = (phase: number) => {
     const angle = (phase - 0.25) * Math.PI * 2
     const elev = Math.sin(angle)
@@ -1307,7 +1317,7 @@ export function createWorld(options: {
     // Day: softer sun (Zahra: too bright). Night: lamps. Dusk: warm amber.
     const up = Math.max(0.35, Math.abs(elev))
     const side = Math.cos(angle) * (elev >= 0 ? 1 : -1)
-    sunOffset.set(side * 20 + (__STUDIO_TITLE__ && elev >= 0 ? -12 * day : 0), 8 + up * (__STUDIO_TITLE__ ? 12 : 18), 10)
+    sunOffset.set(side * 20 + (__STUDIO_TITLE__ && elev >= 0 ? -12 * day : 0), 8 + up * (__STUDIO_TITLE__ ? 9 : 18), 10)
     mobilePalmShadows?.update(sunOffset,day)
     sun.color.copy(elev >= 0 ? sunDay : moonLight).lerp(sunDusk, dusk * 0.85)
     if (seasonBear) sun.color.lerp(moonLight, 0.25)
@@ -1317,9 +1327,9 @@ export function createWorld(options: {
     const setting = THREE.MathUtils.smoothstep(elev, 0, 0.06)
     sun.intensity = (elev >= 0 ? 0.1 + (0.15 + day * 1.5 + dusk * 0.12) * setting : 0.1) * (seasonBear ? 0.88 : 1)
     sun.castShadow = day > 0.2
-    hemi.intensity = 0.24 + day * 0.66 // sky fill by day (less flat fill = real contrast); enough at night that the street never goes black
-    hemi.color.copy(moonLight).lerp(__STUDIO_TITLE__ ? dayLow : sunDay, day).lerp(sunDusk, dusk * 0.5)
-    hemi.groundColor.setHex(LOOK.bounceNight).lerp(tmpA.setHex(LOOK.bounceDay), day)
+    hemi.intensity = 0.24 + day * (__STUDIO_TITLE__ ? 0.48 : 0.66) // sky fill by day (less flat fill = real contrast); enough at night that the street never goes black
+    hemi.color.copy(moonLight).lerp(__STUDIO_TITLE__ ? warmSkyFill : sunDay, day).lerp(sunDusk, dusk * 0.5)
+    hemi.groundColor.setHex(LOOK.bounceNight).lerp(__STUDIO_TITLE__ ? coastalGroundFill : tmpA.setHex(LOOK.bounceDay), day)
     fill.intensity = 0.02 + day * 0.25
     sun.shadow.intensity = 1 - day * 0.45 // soft daytime shadows, full at night
     lampMat.emissiveIntensity = 0.06 + night * 1.7
@@ -1369,6 +1379,8 @@ export function createWorld(options: {
     setQuality(graphics: Graphics, lite = false) {
       // Constant per tier: changing visibility changes the shader light count (one recompile).
       // Lite (low-end phones): one lamp light, since every light is paid for in every lit pixel.
+      palmWindEnabled = !lite && graphics !== 'low'
+      if (!palmWindEnabled) avenuePalms?.sway(0,false)
       const budget = lightBudget(graphics)
       poolVisibleCount = lite ? 1 : budget.pool
       glowEnabled = budget.glow
@@ -1420,7 +1432,7 @@ export function createWorld(options: {
         }
         // A light wind in the tree crowns.
         if (!liteOn() && (!__STUDIO_TITLE__ || !coarseWorld || now-lastTreeSway>=66)) {
-          trees.sway(time);lastTreeSway=now
+          trees.sway(time);avenuePalms?.sway(time,palmWindEnabled);lastTreeSway=now
         }
       }
       if (time < nextScreen) return

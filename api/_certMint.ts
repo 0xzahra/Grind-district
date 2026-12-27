@@ -1,14 +1,13 @@
 // POST /api/profile?op=cert-voucher (auth already checked by profile.ts). Underscore = not a function.
 // Body: { chain?: 'base', course, certId, to: 0x… }. Certificates are minted on Base mainnet only; any other chain
-// is refused. Signs only when: minting is configured, the course is passed in the player's synced save, the wallet
-// is linked to their Privy account and this (username, course) is not already minted.
+// is refused. A new signature requires verified server-graded completion, a linked wallet, mint configuration
+// and an unminted credential. Existing public records remain readable.
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { baseVoucher, signBaseVoucher } from './_certVoucher.js'
 import { baseContract, baseChainId, mintedOnBase } from './_certChain.js'
 import { easLive, easAttestationRequest } from './_certEas.js'
-import { issueCert, rowData } from './_certStore.js'
-// The separate certificate exam gate is hidden (20 Dec 2026): finishing the course's lessons is enough to mint.
-// api/_certExam.ts and api/_certExamBank.ts stay in the repo so the exam can be brought back later.
+import { issueCert, rowData, verifiedCredentialCompletion } from './_certStore.js'
+// Normal lesson assessment supplies the grade; a separate exam is only a recovery option for older records.
 
 type Res = { status(n: number): { json(b: unknown): void } }
 type Body = Record<string, unknown> & { chain?: unknown; course?: unknown; certId?: unknown; to?: unknown; ticket?: unknown }
@@ -21,7 +20,7 @@ export async function certVoucher(body: Body, res: Res, db: SupabaseClient, user
   if (!chain) return res.status(400).json({ error: 'certificates are minted on Base only' })
   // The server certificate record (issued now if this is the first time) is what gets minted.
   const rec = await issueCert(db, userId, username, course, String(body.certId ?? ''), false)
-  if (!rec.ok) return res.status(rec.status).json({ error: rec.error, ...(rec.exam ? { exam: true } : {}) })
+  if (!rec.ok) return res.status(rec.status).json({ error: rec.error, ...(rec.exam ? { exam: true } : {}), ...(rec.missing ? { missing: rec.missing } : {}) })
   const c = { id: rec.row.cert_id, data: rowData(rec.row) }
 
   const contract = baseContract(), key = process.env.CERT_SIGNER_PRIVATE_KEY
@@ -33,7 +32,9 @@ export async function certVoucher(body: Body, res: Res, db: SupabaseClient, user
   if (!mine.includes(to.toLowerCase())) return res.status(403).json({ error: 'that wallet is not linked to your account' })
   const already = await mintedOnBase(c.data.u, course).catch(() => null)
   if (already) return res.status(200).json({ already, certId: c.id })
-  // Exam pass ticket (body.ticket) no longer required: the synced save shows the course passed (checked by issueCert).
+  // Recheck even for an existing or historical certificate. A synced save/record alone never authorizes a new signature.
+  const completion = await verifiedCredentialCompletion(db, userId, course)
+  if (!completion.ok) return res.status(completion.status).json({ error: completion.error, ...(completion.missing ? { missing: completion.missing } : {}) })
   const v = baseVoucher(to as `0x${string}`, c.id, c.data)
   const signature = await signBaseVoucher(key as `0x${string}`, baseChainId(), contract, v)
   // Optional EAS attestation alongside the NFT (off unless CERT_EAS=1 and the schema uid is set); same gate as the mint.
@@ -55,10 +56,8 @@ export async function certEasTest(body:Body,res:Res,db:SupabaseClient,userId:str
  if(!/^0x[0-9a-fA-F]{40}$/.test(to)||userId.startsWith('near:'))return res.status(403).json({error:'Use your linked EVM game wallet'})
  const mine=(await linkedEvm().catch(()=>[] as string[])).map(a=>a.toLowerCase())
  if(!mine.includes(to.toLowerCase()))return res.status(403).json({error:'Wallet is not linked to this signed-in account'})
- const passes=await db.from('cert_passes').select('course_id').eq('privy_user_id',userId).in('course_id',section.required)
- if(passes.error)return res.status(503).json({error:'Could not check server-graded passes'})
- const complete=new Set((passes.data??[]).map(r=>r.course_id))
- if(section.required.some(id=>!complete.has(id)))return res.status(403).json({error:'Finish and verify every required graded lesson first'})
+ const completion=await verifiedCredentialCompletion(db,userId,course)
+ if(!completion.ok)return res.status(completion.status).json({error:completion.error,...(completion.missing?{missing:completion.missing}:{})})
  const rec=await issueCert(db,userId,username,course,String(body.certId??''),false)
  if(!rec.ok)return res.status(rec.status).json({error:rec.error})
  if(rec.row.cert_id!==String(body.certId??''))return res.status(400).json({error:'Reload the verified certificate first'})

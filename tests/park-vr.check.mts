@@ -14,3 +14,13 @@ assert.deepEqual(vrRunResult(12,12),{gates:12,streak:12,medal:'Perfect'})
 assert.equal(vrRunResult(9,4).medal,'Gold')
 assert.equal(vrRunResult(6,3).medal,'Silver')
 assert.deepEqual(vrRunResult(3,99),{gates:3,streak:3,medal:'Explorer'})
+
+import { VR_PAVILION, VR_FLOOR, vrGroundHeight } from '../src/parkVrModel.ts'
+import { streetHeight } from '../src/galleryPlan.ts'
+const p=VR_PAVILION,f=VR_FLOOR
+assert.equal(streetHeight(p.x,p.z),f.top+.005)
+assert.equal(streetHeight(p.x,p.z+p.d/2+.1),f.plinth+.005)
+assert.equal(streetHeight(p.x,p.z+p.d/2+2),f.approach+.005)
+assert.equal(vrGroundHeight(p.x+p.w/2+1,p.z),null)
+assert.equal(streetHeight(0,8),.04)
+console.log('Grind Immersion grounding: floor, plinth, approach and outside support agree with meshes')

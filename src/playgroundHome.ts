@@ -3,6 +3,7 @@ import { marketCatalogButton } from './marketCatalog.ts'
 import { mountVibeCoding } from './vibeCodingLab.ts'
 import { mountAiEvalLab } from './aiEvalLab.ts'
 import { mountScamInbox } from './scamInboxPractice.ts'
+import { mountCorporateRecords } from './corporateRecordsPractice.ts'
 // Standalone Playground home: a clear launcher of practice spaces with short,
 // tap-through practice cards. The old slider lab stays in practiceLab.ts for Campus.
 import { openZahraPeep, setZahraPeepLine } from './zahraPeep.ts'
@@ -64,7 +65,7 @@ const lessons: Record<string, SkillId> = {
   chart: 'spot', trading: 'spot', spot: 'spot', perps: 'risk', defi: 'defi',
   scamInbox: 'w2Boss', wallets: 'wallets', nft: 'nfts', launchpad: 'scams', agents: 'agents', vibe: 'building',
   dao: 'daos', brand: 'content', bounty: 'scams', airdrop: 'airdrops', p2p: 'p2pSharks',
-  arbitrage: 'stables', contracts: 'chainBlocks', networkBasics: 'internet', budgetBasics: 'money', webBasics: 'webEras', tokenEvidence: 'solCheck',
+  arbitrage: 'stables', contracts: 'chainBlocks', networkBasics: 'internet', budgetBasics: 'money', corporateRecords: 'corporateRecords', webBasics: 'webEras', tokenEvidence: 'solCheck',
 }
 const lessonTitle = (id: SkillId) => SKILL_META[id]?.title ?? id
 
@@ -109,6 +110,7 @@ const courseSpaces: Record<string, PlaygroundTarget> = {
   risk: { space: 'chart', chartMode: 'drills', drillPillar: 'Risk & No-Trade' },
   cycleRisk: { space: 'trading', tab: 'perps' },
   moneyPaths: { space: 'chart', chartMode: 'drills', drillPillar: 'Risk & No-Trade' },
+  corporateRecords: { space: 'corporateRecords' },
   // Campus AI Judgment & Evaluation lessons
   aiReview: { space: 'agents', aiMode: 'ranking' },
   aiEvidence: { space: 'agents', aiMode: 'hallucination' },
@@ -630,6 +632,7 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
         card.append(brandRow)
         return
       }
+      case 'corporateRecords': { mountCorporateRecords(card); return }
       case 'scamInbox': { mountScamInbox(card); return }
       case 'bounty': {
         lead('You found a bug that exposes user emails. Where do you report it?')

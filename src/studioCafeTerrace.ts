@@ -12,7 +12,7 @@ export function studioCafeTerrace(
 ) {
   const opaque: THREE.BufferGeometry[] = [], fabric: THREE.BufferGeometry[] = [], bulbs: THREE.BufferGeometry[] = []
   const stone = STUDIO_STONE, champagne = STUDIO_BRASS, trim = 0x9a784d
-  const frame = 0x213a31, fabricGreen = 0x225547, seat = 0x254f3e, cushion = 0xd9ba89
+  const frame = 0x213a31, fabricGreen = 0x153c2e, seat = 0x254f3e, cushion = 0xd9ba89
   function piece(g: THREE.BufferGeometry, color: number, bin = opaque) {
     const geo = g.index ? g.toNonIndexed() : g
     geo.deleteAttribute('uv')
@@ -76,7 +76,7 @@ export function studioCafeTerrace(
     }
     for(let i=0;i<8;i++) {
       const top:XYZ=[x,3.035,z], a=rim(i,.72,2.80), b=rim(i+1,.72,2.80), c=rim(i,1.25,2.57), d=rim(i+1,1.25,2.57)
-      const cloth=i%2?0x205144:fabricGreen
+      const cloth=i%2?0x234939:fabricGreen
       skin([top,b,a],cloth); skin([a,b,d,c],cloth)
       skin([c,d,rim(i+1,1.233,2.47),rim(i,1.233,2.47)],0x1a4537)
       rod(rim(i,1.237,2.48),rim(i+1,1.237,2.48),.009,champagne)
@@ -101,8 +101,11 @@ export function studioCafeTerrace(
     rod([x,2.82,face+.09],[x,bY,lip],.021,trim)
     rod([x,2.82,face+.09],[x,3.00,face+.64],.019,trim)
   }
+  const lightY=(f:number)=>bY-.13-Math.sin(Math.PI*f)*.053
   for(let i=0;i<8;i++) {
-    const x=x0+width*(i+.5)/8, y=bY-.13-Math.sin(Math.PI*(i+.5)/8)*.053
+    const a=i/8,b=(i+1)/8
+    rod([x0+width*a,lightY(a),lip-.075],[x0+width*b,lightY(b),lip-.075],.008,frame)
+    const x=x0+width*(i+.5)/8, y=lightY((i+.5)/8)
     rod([x,bY,lip-.075],[x,y,lip-.075],.008,trim)
     piece(new THREE.IcosahedronGeometry(.047,0).scale(.82,1.05,.82).translate(x,y-.024,lip-.075),0xffda95,bulbs)
   }

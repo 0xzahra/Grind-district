@@ -17,7 +17,7 @@ A free browser-based 3D learning game where you explore a city, develop real-wor
 
 <img src="public/og-studio-furnished-city.jpg" alt="Grind District city, captured from the actual game engine" width="100%" />
 
-[Game Design Document](docs/GDD.md) · [Free field guides](https://www.grinddistrict.app/resources) · [Studio test site](https://grind-district-git-studio-redesign-zahra-projects.vercel.app/) · [MCP endpoint](https://www.grinddistrict.app/mcp) (POST)
+[Game Design Document](docs/GDD.md) · [Free field guides](https://www.grinddistrict.app/resources) · [MCP endpoint](https://www.grinddistrict.app/mcp) (POST)
 
 </div>
 
@@ -97,26 +97,30 @@ No wallet, sign-in or download is needed to start the first guest lesson. Practi
 [![Founder Portfolio](https://img.shields.io/badge/Founder%20Portfolio-D4B475?style=for-the-badge)](https://0xzahra.github.io/)
 [![Report Feedback](https://img.shields.io/badge/Report%20Feedback-282828?style=for-the-badge&logo=github&logoColor=white)](https://github.com/0xzahra/Grind-district/issues)
 
-## 📌 Current release · 25 December 2026
+## 📌 Current release · 27 December 2026
 
-The approved live gameplay release is [4ab05ff](https://github.com/0xzahra/Grind-district/commit/4ab05ff4dea9904bbc9507ec97e8bcb18e5b0915), including the refreshed opening lesson mentor media, compact mobile HUD, starter-home and actual avatar improvements, and safe guest access. The remaining mentor media, lower-end physical Android performance, account-backed journeys and push delivery are still verification targets. There is no real-money checkout, withdrawal or mainnet EAS issuance enabled.
+The approved live gameplay release is [76927f0807bf](https://github.com/0xzahra/Grind-district/commit/76927f0807bf9144634e92c0eebe74e5264bf3b6). New since 25 December: playable Corporate Intelligence and Internet missions, private Study Rhythm and Wrapped, starter-home and Immersion floor fixes, compact mobile controls and contrast, privacy redirects, free field guides and shareable Web3 Metas, wider roads and vehicle avoidance, an aerial city camera, calmer indoor lighting and defensive credential authorization. The exact production build passed browser and API typechecks, the certificate checks, and GitHub Actions. Actual 390×844 live aerial view, zoom/fit and return to the player passed. Real checkout, withdrawals and mainnet EAS issuance remain disabled.
+
+**Public website refinement (27 December):** [3c9581c3952f](https://github.com/0xzahra/Grind-district/commit/3c9581c3952f63e4d90798c7aa0e4e27ce502b19) restores the responsive [game guide](https://www.grinddistrict.app/how-it-works), resolves oversized screenshots, adds the aerial camera, Study Rhythm and Corporate Intelligence instructions, and makes the homepage metadata describe broader digital skills. Live guide checked in both themes at 360, 390 and 1280px. All nine interactive demo chapters passed on phone and PC-sized browsers.
+
+**Still being verified:** conference reception interaction and Campus window occupancy; full glass-interior consistency, NPC routines and inhabited arrival slideshow; alternate lesson routes and watch completion; physical low-end Android and signed-in device journeys. Backup parity and refreshed release screenshots are tracked separately.
 
 [Full design and release record](docs/GDD.md) · [QA evidence](docs/quality-loop-2026-12-24.md) · [Changelog](CHANGELOG.md)
 
 <details>
 <summary><strong>December release history, Studio preview and detailed game features</strong></summary>
 
-The preceding market and city-practice release was [256c82e](https://github.com/0xzahra/Grind-district/commit/256c82ed88e2d9efe072a25ca606f4d0f07abc18); the prior visual release was verified on mobile and desktop. [Mobile title](public/screens/studio/furnished-opening-phone.webp) and [mobile gameplay](public/screens/studio/clear-walk-phone.webp) are real game-engine captures. The Studio test site is separate for future changes.
+The preceding market and city-practice release was [256c82e](https://github.com/0xzahra/Grind-district/commit/256c82ed88e2d9efe072a25ca606f4d0f07abc18); the prior visual release was verified on mobile and desktop. [Mobile title](public/screens/studio/furnished-opening-phone.webp) and [mobile gameplay](public/screens/studio/clear-walk-phone.webp) are real game-engine captures. Historical Studio screenshots and notes below are retained as evidence of earlier development, not a separate current play environment.
 
 **23 December market and city-practice release.** The approved gameplay commit [256c82e](https://github.com/0xzahra/Grind-district/commit/256c82ed88e2d9efe072a25ca606f4d0f07abc18) is in production. The CoinGecko catalog is searchable in the relevant Playground activities and Chart Lab; USD quotes and supported candles load on demand. Exchange charts identify the actual venue, pair and UTC candle time. Missing volume stays unavailable; independent Market Evidence and Token Research exercises are fictional classroom examples. Manual driving has grip and deliberate brake-to-reverse controls; Conference Space is scripted practice, not a live event. Profile → Persona & birthday offers private, opt-in 1080×1350 Bitcoin, Ethereum and birthday keepsakes at their applicable dates. No real orders, payment or summit registration are enabled.
 
 **24 December PWA update.** Grind District remains a browser-first 3D game: no download is required. Open More → Add to Home Screen (or Settings → Support → Install app) in a supported browser. After the first successful online visit, a service worker offers a lightweight offline safety-reading page for public entry routes when the connection drops, plus limited caching for public fingerprinted static assets. The full city, recorded progress, live market data, accounts and wallets require internet. No private user data or wallet responses are cached by the worker. Existing push notifications are preserved; actual phone installation and push delivery still require device testing.
 
-### Studio Preview (test branch)
+### Historical Studio development
 
 [Game Design Document](docs/GDD.md) · [Studio Campus media notes](docs/studio-campus-media.md)
 
-[Open the Studio test site](https://grind-district-git-studio-redesign-zahra-projects.vercel.app/) · [Studio demo](https://grind-district-git-studio-redesign-zahra-projects.vercel.app/demo) · [Studio guide](https://grind-district-git-studio-redesign-zahra-projects.vercel.app/how-it-works)
+[Play live](https://www.grinddistrict.app/) · [Live demo](https://www.grinddistrict.app/demo) · [Live guide](https://www.grinddistrict.app/how-it-works)
 
 **Enter the City** takes you to the 3D world through a short, skippable Campus fly-in. **Try First Lesson** opens *What the internet is* as a guest after the age choice; no sign-in or wallet. **More → Watch city intro** replays the arrival. The phone joystick starts at the lower right; drag its handle to move it. Tap a resident to talk, or open **Campus**, **Playground** or **Profile** from the bottom dock.
 
@@ -199,7 +203,7 @@ The [resource collection](https://www.grinddistrict.app/resources) is a set of t
 | Start here | What you do in the game |
 | --- | --- |
 | **3D city** | Walk the plaza and streets, visit Campus, McGrind, the Trading floor, the Chain Atlas, the Builders Hub and more. |
-| **Campus** | Start with *What the internet is* and answer a few decisions. The six worlds contain 58 lessons. The new visual openings are for eligible English lessons; selected lessons also have full captioned Zahra clips. |
+| **Campus** | Start with *What the internet is* and answer a few decisions. The six worlds contain 59 lessons. The new visual openings are for eligible English lessons; selected lessons also have full captioned Zahra clips. |
 | **Zahra Mentor** | A round Zahra Mentor bubble sits beside the joystick and can be dragged anywhere on screen. Tap it to hear a short tip, and many lessons link straight to a matching Playground lab. |
 | **Playground** | Open **Menu, then Playground**. Every lab carries the `Practice only · Play money` badge. Nothing is signed, sent or traded for real. |
 | **Playground, Chart Lab** | Read candles and volume, tap a candle to see what it is called, spot chart patterns, step through bar replay, and keep paper positions. Market data is a reference; practice orders never go to an exchange. |
@@ -262,7 +266,7 @@ npm run build
 npm run dev
 ```
 
-58 lessons · 6 worlds · 14 UI languages plus Igbo and Nigerian Fulfulde in beta. This is not a count of translated lessons or fully narrated courses.
+59 lessons · 6 worlds · 14 UI languages plus Igbo and Nigerian Fulfulde in beta. This is not a count of translated lessons or fully narrated courses.
 
 **History** · [November entries, changelogs and retired networks](docs/archive/README.md)
 

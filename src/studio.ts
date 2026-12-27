@@ -111,9 +111,10 @@ export function filmFor(id:string): Film | null {
  }
  const side=sides[key]
  if (side) {
-   points.push(beats.length)
+   // The Internet budget example remains part of the film/reading, but isn't an extra graded internet decision.
+   if(key!=='internet')points.push(beats.length)
    beats.push(intro(side[0],side[1],side[2],side[3],'INTERLUDE'))
-   checks.push(decision(beats.length,side[4],side[5],side[6],side[3]))
+   if(key!=='internet')checks.push(decision(beats.length,side[4],side[5],side[6],side[3]))
  }
  return {id,title,beats,checks,anchors:points,course:key,sources:resources[key]??course.paragraphs.find(p=>/^Sources?:/i.test(p))??'Grind District · Practice with play money'}
 }

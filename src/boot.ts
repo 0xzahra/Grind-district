@@ -1,3 +1,4 @@
+import './editorialIngame.css'
 import { mentorIcon } from './mentorAppearance.ts'
 // Opening-card entry: keep Three / city code out of the first paint. The playable city
 // chunk (`main.ts`) loads only after Sign in / Continue → Enter.
@@ -381,16 +382,23 @@ if (entryUrl.searchParams.has('lesson') && (lessonAccount==='signin'||lessonAcco
   void chooseAge().then(ok=>{if(ok)void import('./login.ts').then(m=>m.openLogin('',lessonAccount))})
 }
 window.dispatchEvent(new Event('gd:ready'))
+// A shared Web3 Metas link (?metas=1 or ?practice=metas) opens the timeline and quiz straight away,
+// on top of the title screen, so a first-time visitor never has to enter the city to find it.
+{
+  const metasParam = entryUrl.searchParams.get('metas')
+  if (metasParam === '1' || entryUrl.searchParams.get('practice') === 'metas') {
+    void import('./web3Metas.ts').then((m) => m.openWeb3Metas()).catch(() => undefined)
+  }
+}
 // Explicit replay and guide links use the same path picker and renderer.
 // "Play free" from either page still opens the lobby rather than forcing a tour.
 const entrySource = entryUrl.searchParams.get('src')
 const discoverSource = /^discover(?:-[a-z0-9._-]{1,15})?$/.test(entrySource ?? '')
 const guidedStarter = entryUrl.searchParams.get('guided') === '1' && entryUrl.searchParams.get('lesson') === 'internet'
-if (studyMode) { void begin() } else if ((entrySource === 'demo' || entrySource === 'guide' || discoverSource) &&
-    (entryUrl.searchParams.get('tour') === 'zahra' || guidedStarter)) {
+if (studyMode) { void begin() } else if (guidedStarter || ((entrySource === 'demo' || entrySource === 'guide' || discoverSource) && entryUrl.searchParams.get('tour') === 'zahra')) {
   // The explicit marketing CTA follows the exact existing Try First Lesson flow,
   // including age choice and the guest's own save. A normal Play link opens the lobby.
-  if (__STUDIO_TITLE__ && discoverSource && guidedStarter && entryUrl.searchParams.get('tour') !== 'zahra') {
+  if (__STUDIO_TITLE__ && guidedStarter && entryUrl.searchParams.get('tour') !== 'zahra') {
     try { sessionStorage.setItem('gd.tryFirstLesson', '1') } catch { /* private mode */ }
   }
   void begin()

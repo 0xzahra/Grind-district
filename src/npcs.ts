@@ -179,12 +179,13 @@ export function bodyHit(ray: THREE.Ray, x: number, z: number, radius = 0.45): nu
   return along > 0 ? along : null
 }
 
-export function createCrowd(scene: THREE.Scene, placeName: (x: number, z: number) => string = () => 'the city'): { setFreeWill: (on: boolean) => void; tick: (dt: number, player?: { x: number; z: number }, quiet?: boolean) => Obstacle[]; nearest: (x: number, z: number, r: number) => boolean; nearestPerson: (x: number, z: number, r: number) => { name: string; gender: 'f' | 'm'; seed: number; say: (text: string, spoken?: boolean) => void } | null; nearInfo: (x: number, z: number, r: number) => CrowdInfo | null; talker: () => { x: number; z: number } | null; occupied: (x: number, z: number) => boolean; pick: (ray: THREE.Raycaster, maxAlong?: number) => CrowdInfo | null; robotAt: () => { x: number; z: number }; debug: () => Array<{ x: number; z: number; state: string; body: string }> } {
+export function createCrowd(scene: THREE.Scene, placeName: (x: number, z: number) => string = () => 'the city'): { setFreeWill: (on: boolean) => void; tick: (dt: number, player?: { x: number; z: number }, quiet?: boolean, vehicleSolids?: readonly Solid[], inVehicle?: boolean) => Obstacle[]; nearest: (x: number, z: number, r: number) => boolean; nearestPerson: (x: number, z: number, r: number) => { name: string; gender: 'f' | 'm'; seed: number; say: (text: string, spoken?: boolean) => void } | null; nearInfo: (x: number, z: number, r: number) => CrowdInfo | null; talker: () => { x: number; z: number } | null; occupied: (x: number, z: number) => boolean; pick: (ray: THREE.Raycaster, maxAlong?: number) => CrowdInfo | null; robotAt: () => { x: number; z: number }; debug: () => Array<{ x: number; z: number; state: string; body: string }> } {
   const people: Person[] = []
   let talkingNow: { i: number; until: number } | null = null
+  let inVehicleNow = false
   /** Resident `i` says a line to the player: mouth, the talk clip and a turn to face them, for its reading time. */
   const talkTo = (i: number, text: string, spoken=false) => {
-    const p = people[i]; if (!p) return
+    const p = people[i]; if (!p || inVehicleNow) return
     const until = performance.now() + Math.min(9000, 700 + text.length * 60)
     // Someone answering a nearby player now pauses instead of gliding past mid-sentence.
     if (__STUDIO_TITLE__ && lastPlayer && Math.hypot(p.sim.x-lastPlayer.x,p.sim.z-lastPlayer.z)<4) {
@@ -262,8 +263,9 @@ export function createCrowd(scene: THREE.Scene, placeName: (x: number, z: number
     const i=match?Number(match[1]):-1,p=people[i]
     if(!p)return
     const root=p.avatar.object
+    if(d.on && inVehicleNow)return
     applyResidentVoice(root,d)
-    if(d.on){
+    if(d.on && !inVehicleNow){
       // Keep a nearby resident facing the listener while the real voice runs.
       if(lastPlayer&&Math.hypot(p.sim.x-lastPlayer.x,p.sim.z-lastPlayer.z)<4){
         p.sim.wait=Math.max(p.sim.wait??0,2)
@@ -339,10 +341,10 @@ export function createCrowd(scene: THREE.Scene, placeName: (x: number, z: number
     },
     setFreeWill(on) { freeWill = on },
     occupied(x, z) { return posed.some((q) => Math.hypot(q.seat.x - x, q.seat.z - z) < 0.3) },
-    nearest(x, z, r) { return people.some((p) => Math.hypot(p.sim.x - x, p.sim.z - z) < r) },
+    nearest(x, z, r) { return people.some((p) => p.avatar.object.visible && Math.hypot(p.sim.x - x, p.sim.z - z) < r) },
     nearestPerson(x, z, r) {
       let best = -1, bd = r
-      people.forEach((p, i) => { const d = Math.hypot(p.sim.x - x, p.sim.z - z); if (d < bd) { bd = d; best = i } })
+      people.forEach((p, i) => { if (!p.avatar.object.visible) return; const d = Math.hypot(p.sim.x - x, p.sim.z - z); if (d < bd) { bd = d; best = i } })
       if (best < 0) return null
       const p = people[best]!
       return { name: persona(p).name, gender: p.sim.spec.body === 'zuri' ? 'f' : 'm', seed: best, say: (text: string, spoken=false) => talkTo(best, text, spoken) }
@@ -356,12 +358,23 @@ export function createCrowd(scene: THREE.Scene, placeName: (x: number, z: number
       return { name: per.name, trait: per.trait, routine: per.routine, doing: doing(p, best), lines: per.lines, object: p.avatar.object, seed: best, gender: p.sim.spec.body === 'zuri' ? 'f' : 'm' }
     },
     /** The resident talking to you right now (to turn and face them), if any. */
-    talker() { const t = talkingNow; if (!t || performance.now() > t.until) return null; const p = people[t.i]; return p ? { x: p.sim.x, z: p.sim.z } : null },
+    talker() { const t = talkingNow; if (inVehicleNow || !t || performance.now() > t.until) return null; const p = people[t.i]; return p ? { x: p.sim.x, z: p.sim.z } : null },
     /** Unit 4, the labelled agent: where it stands (a tap there opens its card). */
     robotAt() { return { x: robotX, z: robotZ } },
     debug() { return people.map((p, i) => ({ x: +p.sim.x.toFixed(2), z: +p.sim.z.toFixed(2), state: posed.some((q) => q.p === p) ? 'seated' : still.has(i) ? 'idle' : 'walking', body: p.sim.spec.body })) },
-    tick(dt, player, quiet = false) {
-      lastPlayer = player ?? null
+    tick(dt, player, quiet = false, vehicleSolids = [], inVehicle = false) {
+      // Vehicle presence counts for visibility and physical avoidance, not conversation.
+      const listener = inVehicle ? undefined : player
+      if (inVehicle && !inVehicleNow) {
+        if (talkingNow) {
+          const resident = people[talkingNow.i]
+          if (resident) { resident.avatar.object.userData.talkUntil = 0; resident.avatar.object.userData.speechExpected = false; if (resident.sim.wait) resident.sim.wait = Math.min(resident.sim.wait, .3) }
+          talkingNow = null
+        }
+        for (const b of live) b.ttl = 0
+      }
+      inVehicleNow = inVehicle
+      lastPlayer = listener ?? null
       const lite = liteOn()
       const obstacles: Obstacle[] = []
       // Pair chat: two standing people near each other trade a line (one bubble at a time, cheap canvas sprite).
@@ -376,14 +389,14 @@ export function createCrowd(scene: THREE.Scene, placeName: (x: number, z: number
       }
       if (passing >= 0) {
         const p = people[passing]!
-        if (!freeWill || !player || quiet || Math.hypot(p.sim.x - player.x, p.sim.z - player.z) > 4) {
+        if (!freeWill || !listener || quiet || Math.hypot(p.sim.x - listener.x, p.sim.z - listener.z) > 4) {
           stopPassingSpeech(`resident-${passing}`)
           passing = -1
         }
       }
-      if (freeWill && player && !quiet && !live.length && performance.now() >= nextLine) {
+      if (freeWill && listener && !quiet && !live.length && performance.now() >= nextLine) {
         const now = performance.now()
-        const i = people.findIndex((p, k) => p.avatar.object.visible && Math.hypot(p.sim.x - player.x, p.sim.z - player.z) < 2.6 && (talked[k] ?? -Infinity) < now - 30000)
+        const i = people.findIndex((p, k) => p.avatar.object.visible && Math.hypot(p.sim.x - listener.x, p.sim.z - listener.z) < 2.6 && (talked[k] ?? -Infinity) < now - 30000)
         if (i >= 0) {
           // Alternate personal lines and local colour. Using the same time modulo for
           // both the turn and the quote used to select only the third quote.
@@ -400,14 +413,15 @@ export function createCrowd(scene: THREE.Scene, placeName: (x: number, z: number
       }
       // Look at the player only when very close (< 2.2 m) and only briefly (2 s, then 12 s cooldown).
       // Otherwise walkers face where they walk, and paused people face their nearest paused partner (chatting).
-      if(__STUDIO_TITLE__&&player)for(const p of people)if(p.avatar.object.userData.speechActive&&Math.hypot(p.sim.x-player.x,p.sim.z-player.z)<4)
+      if(__STUDIO_TITLE__&&listener)for(const p of people)if(p.avatar.object.userData.speechActive&&Math.hypot(p.sim.x-listener.x,p.sim.z-listener.z)<4)
         p.sim.wait=Math.max(p.sim.wait??0,.25)
       const before = people.map((person) => ({ x: person.sim.x, z: person.sim.z }))
       poseClock += dt
       if (Math.floor(poseClock / 40) !== Math.floor((poseClock - dt) / 40)) assignPoses()
       // Walk round the player, the robot and anyone seated, never through them.
       const solids: Solid[] = [{ x: robotX, z: robotZ, r: 0.45 }, ...posed.map((q) => ({ x: q.seat.x, z: q.seat.z, r: 0.35 }))]
-      if (player) solids.push({ x: player.x, z: player.z, r: 0.38 })
+      if (listener) solids.push({ x: listener.x, z: listener.z, r: 0.42 })
+      solids.push(...vehicleSolids)
       stepCitizens(people.filter((person) => !posed.some((q) => q.p === person)).map((person) => person.sim), dt, solids, player, __STUDIO_TITLE__)
       for (const q of posed) { q.p.sim.x = q.seat.x; q.p.sim.z = q.seat.z }
       people.forEach((person, index) => {
@@ -425,10 +439,10 @@ export function createCrowd(scene: THREE.Scene, placeName: (x: number, z: number
         } else still.add(index)
         let chatting = false
         if (!moving) {
-          const close = player && Math.hypot(player.x - person.sim.x, player.z - person.sim.z) < 2.2
-          const toYou = talkingNow?.i === index && performance.now() < talkingNow.until && !!player && Math.hypot(player.x - person.sim.x, player.z - person.sim.z) < 4
-          if (toYou) person.avatar.face(player!.x - person.sim.x, player!.z - person.sim.z, dt, true)
-          else if (close && g.cool <= 0 && g.t < 2) { g.t += dt; person.avatar.face(player!.x - person.sim.x, player!.z - person.sim.z, dt, true); if (g.t >= 2) g.cool = 12 }
+          const close = listener && Math.hypot(listener.x - person.sim.x, listener.z - person.sim.z) < 2.2
+          const toYou = talkingNow?.i === index && performance.now() < talkingNow.until && !!listener && Math.hypot(listener.x - person.sim.x, listener.z - person.sim.z) < 4
+          if (toYou) person.avatar.face(listener!.x - person.sim.x, listener!.z - person.sim.z, dt, true)
+          else if (close && g.cool <= 0 && g.t < 2) { g.t += dt; person.avatar.face(listener!.x - person.sim.x, listener!.z - person.sim.z, dt, true); if (g.t >= 2) g.cool = 12 }
           else {
             if (!close) g.t = 0
             let best: Person | null = null, bd = 2.6
@@ -462,9 +476,9 @@ export function createCrowd(scene: THREE.Scene, placeName: (x: number, z: number
       // 6 m it stops, turns to face them and waits to be asked (tap it: what agents are, who is online now).
       // Otherwise it tends its corner: a fresh random spot each time, a varied pause, a varied pace, and it waits
       // or steps round anyone in its way instead of walking through them.
-      const greet = player && Math.hypot(player.x - robotX, player.z - robotZ) < 6
+      const greet = listener && Math.hypot(listener.x - robotX, listener.z - robotZ) < 6
       if (greet) {
-        const want = Math.atan2(player.x - robotX, player.z - robotZ)
+        const want = Math.atan2(listener.x - robotX, listener.z - robotZ)
         let d = want - unit.object.rotation.y
         while (d > Math.PI) d -= Math.PI * 2
         while (d < -Math.PI) d += Math.PI * 2

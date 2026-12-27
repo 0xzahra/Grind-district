@@ -671,3 +671,23 @@ html[data-ui='light'] body.studio-hud-mounted :is(#city-quick-dock,#cam-dock,#as
  }
 }
 html.studio-mentor-art body #city-mentor .azh-face,html.studio-mentor-art body #city-mentor .cm-face{background-color:#fff!important}
+
+/* The editorial ivory controls need dark ink; the default gold is for dark faces only.
+   These unlayered, theme-scoped tokens beat the shared dark defaults. */
+html[data-ui='light'] body.studio-hud-mounted :is(#studio-hud-top,#studio-hud-dock) {
+  --studio-hud-icon:#173e30;
+  --studio-hud-balance:#12372a;
+  --studio-hud-rank:#496255;
+}
+html[data-ui='light'] body.studio-hud-mounted :is(#studio-hud-top,#studio-hud-dock) button :is(svg,svg *) {
+  stroke:#173e30!important;
+  color:#173e30!important;
+  fill:none!important;
+  opacity:1!important;
+}
+html[data-ui='light'] body.studio-hud-mounted #studio-hud-top .studio-hud-wallet b {
+  color:#12372a!important;-webkit-text-fill-color:currentColor!important;
+}
+html[data-ui='light'] body.studio-hud-mounted #studio-hud-top .studio-hud-wallet small {
+  color:#496255!important;-webkit-text-fill-color:currentColor!important;
+}

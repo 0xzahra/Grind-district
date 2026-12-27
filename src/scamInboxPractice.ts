@@ -115,7 +115,7 @@ export function mountScamInbox(root: HTMLElement) {
     }
     if (progress.next === 1 && saved && !followup(dayKey(),progress.started)) {
       focus.textContent = 'One case closed. Two still open.'
-      view.append(el('p','Your friend says other builders in the city got odd offers too. Check Scam Inbox on your next day in the city to see what came in.'))
+      view.append(el('p','Two new cases unlock tomorrow (your next local calendar day). Your progress is saved on this device. You can replay the first case now without changing progress, or practise other labs while you wait.'))
       const button = el('button','Revisit the livestream case','gd-pg-action')
       button.type = 'button'; button.onclick = () => renderCase(0,true); view.append(button)
       return
