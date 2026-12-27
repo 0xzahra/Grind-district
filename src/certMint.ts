@@ -7,8 +7,8 @@ import { getSave } from './state.ts'
 import { gameWalletAddress } from './privyWallet.ts'
 import { adoptCertId } from './certs.ts'
 import { track } from './track.ts'
-import type { SkillId } from './logic.ts'
-import { takeExam, heldTicket, verifyLesson, rememberPass } from './certExam.ts'
+import { SKILL_META, type SkillId } from './logic.ts'
+import { takeExam, heldTicket, verifyLesson } from './certExam.ts'
 import { withBuilderCode } from './builderCode.ts'
 import { baseCertChain, evmNftUrl, evmTxUrl, type EvmCertChain } from './chains/router.ts'
 import { CHAIN_LOGOS } from './chains/certLogos.ts'
@@ -98,13 +98,21 @@ const examPost = async (op: 'cert-exam' | 'cert-grade' | 'cert-renew', body: Rec
 export const verifyCourse = (course: import('./courses.ts').Course, picks: readonly (number | null)[]) =>
   verifyLesson(course.id, course.questions, picks, examPost)
 
+class CredentialVerificationRequired extends Error {
+  readonly missing: SkillId[]
+  constructor(missing: SkillId[]) { super('Confirm the remaining graded lessons before minting'); this.missing = missing }
+}
 async function voucher(body: Record<string, unknown>): Promise<Record<string, unknown>> {
   const auth = await authHeaders()
   if (!auth) throw new Error('Sign in to your Grind District account first (Menu > Account), then try again.')
   const ticket = heldTicket(String(body.course) as SkillId)
   const r = await fetch('/api/profile?op=cert-voucher', { method: 'POST', headers: { 'content-type': 'application/json', ...auth.headers }, body: JSON.stringify({ ...body, ...(ticket ? { ticket } : {}), ...(auth.near ? { near: auth.near } : {}) }) })
   const j = (await r.json().catch(() => ({}))) as Record<string, unknown>
-  if (!r.ok) throw new Error(String(j.error ?? 'Could not prepare the mint') + '.')
+  if (!r.ok) {
+    const missing = Array.isArray(j.missing) ? j.missing.filter((id): id is SkillId => typeof id === 'string' && Object.hasOwn(SKILL_META,id)) : []
+    if (r.status === 403 && missing.length) throw new CredentialVerificationRequired(missing)
+    throw new Error(String(j.error ?? 'Could not prepare the mint') + '.')
+  }
   return j
 }
 
@@ -196,25 +204,19 @@ export function renderMint(root: HTMLElement, course: SkillId | string, certId: 
     }
   }
 
-  // Reuse the graded lesson. Older local-only records still need server verification.
-  const examFirst = async (again: () => void): Promise<boolean> => {
-    if (heldTicket(course as SkillId)) return true
-    set('Checking your completed lesson…')
-    const pass = await examPost('cert-renew', { course }).catch(() => null)
-    if (pass?.ok && typeof pass.j.ticket === 'string') {
-      rememberPass(course as SkillId, pass.j.ticket)
-      return true
-    }
-    if (!pass?.ok) { set('Could not verify your lesson. Try again.', btn('Retry', again)); return false }
-    const ticket = await takeExam(course as SkillId, examPost)
-    if (!ticket) { set('Minting needs a pass on the short certificate exam (graded on the server, not on this device). Take it when you are ready.', btn('Take the exam', again)); return false }
-    return true
+  // Existing earned records stay readable. When the server requires a fresh result, offer the original lesson
+  // assessment; there is no additional exam for learners who already have genuine server-graded results.
+  const showVerification = (addr: string, missing: SkillId[]) => {
+    const next = missing[0]!
+    set(`Verify ${missing.length === 1 ? 'one remaining lesson' : `${missing.length} remaining lessons`} before minting.`, btn(`Verify ${SKILL_META[next].title}`, () => void (async () => {
+      const passed = await takeExam(next, examPost, true).catch(() => null)
+      if (!root.isConnected) return
+      if (passed) set('Verified lesson saved. Check the remaining requirements before minting.', btn('Continue to mint', () => void mint(addr)))
+      else showVerification(addr, missing)
+    })()), btn('Back', () => void show()))
   }
 
   const mint = async (addr: string) => {
-    // Hidden (20 Dec 2026): no separate certificate exam before minting once the lessons are finished.
-    // examFirst and the exam card (certExam.ts) stay in the code so the step can be brought back later.
-    void examFirst
     set('Preparing your certificate…')
     try {
       const j = await voucher({ chain: 'base', course, certId, to: addr })
@@ -241,6 +243,7 @@ export function renderMint(root: HTMLElement, course: SkillId | string, certId: 
       }
       set('Still confirming. Check the transaction; this panel shows the token once it lands.', keyLink(evmTxUrl(ch, hash), 'View transaction'), btn('Check again', () => void show()))
     } catch (e) {
+      if (e instanceof CredentialVerificationRequired) { showVerification(addr,e.missing); return }
       set(`Not minted: ${(e as Error).message}`, btn('Try again', () => void show()))
     }
   }

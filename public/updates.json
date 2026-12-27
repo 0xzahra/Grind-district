@@ -1815,6 +1815,13 @@
       "go": "panel:profile",
       "push": false,
       "email": false
+    },
+    {
+      "id": "u1227-city-driving-quality",
+      "title": "City movement and room polish",
+      "body": "Explore the wider road layout and city overview camera and enjoy calmer indoor lighting. New certificate requests also require recorded graded lesson completion.",
+      "push": false,
+      "email": false
     }
   ]
 }

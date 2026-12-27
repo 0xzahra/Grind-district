@@ -18,7 +18,7 @@ export const FIRST_PAID_WEEK = Date.UTC(2026, 10, 30) - WAT
 /** Lessons on the path (the old World 1 sorting practice is not on it). */
 export const LB_COURSES = Object.keys(CERT_COURSES).filter((c) => c !== 'w1Boss' && c !== 'marketing')
 /** "Passed <title>" in a save's activity log, back to the course id. */
-const BY_TITLE = new Map(LB_COURSES.flatMap((c) => courseTitles(c, CERT_COURSES[c]!).map((title) => [`Passed ${title}`, c] as const)))
+const BY_TITLE = new Map<string, string>(LB_COURSES.flatMap((c) => courseTitles(c, CERT_COURSES[c]!).map((title) => [`Passed ${title}`, c] as const)))
 
 export function weekStart(now: number): number {
   const d = new Date(now + WAT)

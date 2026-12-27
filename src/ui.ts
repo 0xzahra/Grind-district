@@ -2306,6 +2306,7 @@ export function mountUi(
           if (pin) shortcuts.append(button(name, 'ghost', () => pin.id ? hooks.goSpot?.(pin.id) : hooks.travel?.(name, false)))
         }
         shortcuts.append(button('Park', 'ghost', () => hooks.goFar?.('park')))
+        shortcuts.append(button('City overview · 3D', 'ghost', () => window.dispatchEvent(new Event('gd:city-overview'))))
         const empty = para('No matching places.', 'muted')
         let results: HTMLElement[] | undefined
         const filterPlaces = () => {

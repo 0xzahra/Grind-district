@@ -1,3 +1,4 @@
+import { roomReflectionIntensity } from './roomLighting.ts'
 import { SUMMIT_ROOM, SUMMIT_VENUE } from './summitPlan.ts'
 import { usedAtHome } from './needs.ts'
 import { garmentKit } from './garments.ts'
@@ -106,6 +107,7 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
   // Ground-floor starter home: ladder-tiered furniture; upgraded houses have their own floor system.
   let savedFog: THREE.Scene['fog'] = null
   let savedEnv = 1
+  let roomEnv: number | undefined
   let homeFurn: { tier: number; group: THREE.Group; obstacles: Obstacle[]; uses: Use[]; dispose: () => void } | null = null
   const publicStoreys=new Map<string,ReturnType<typeof buildStudioUpper>>()
   let publicActive:ReturnType<typeof buildStudioUpper>|null=null
@@ -1130,7 +1132,7 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
   const asButton = (u: Use) => { let b = buttons.get(u); if (!b) { b = { ...u, use: u.exit ? undefined : u.run }; buttons.set(u, b) } return b }
   return {
     get inside() { return inside },
-    get reflectionOverride() { return inside === 'trading' ? TRADING_LIGHT.env : undefined },
+    get reflectionOverride() { return inside ? roomEnv : undefined },
     /** Starter rooms have no swimmable water; upgraded properties manage their own pools. */
     waterY(_x: number, _z: number): number | null { return null },
     roomFor(spotId: string): RoomId | null {
@@ -1169,7 +1171,8 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
       else if (scene.fog) { savedFog = scene.fog; scene.fog = null }
       savedEnv = scene.environmentIntensity
       const work = id === 'trading' || id === 'mempool' || id === 'hospital' ? TRADING_LIGHT : __STUDIO_TITLE__ && (id === 'campus' || id === 'mcgrind' || id === 'boutique' || id === 'bank' || id === 'barakah') ? STUDIO_DAY_ROOM : null
-      scene.environmentIntensity = work?.env ?? Math.min(savedEnv, 0.18)
+      roomEnv = roomReflectionIntensity(savedEnv, work?.env)
+      scene.environmentIntensity = roomEnv
       // Keep aisles, desks and the exit readable while leaving monitor art and dark finishes intact.
       // Reuse the two lights already on the scene; no extra shadows, passes or geometry on mobile.
       lamp.color.setHex(work?.lamp ?? ROOM_TINT.lamp)
@@ -1186,6 +1189,7 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
     exit(doorX: number, doorZ: number): { x: number; z: number } {
       const id = inside
       inside = null
+      roomEnv = undefined
       lamp.intensity = 0
       roomFill.intensity = 0
       lamp.color.setHex(ROOM_TINT.lamp)

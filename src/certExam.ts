@@ -51,8 +51,8 @@ export function rememberPass(course: SkillId, ticket: string) {
 }
 
 /** Run the exam. Resolves with a pass ticket, or null if the player closes it or does not pass. */
-export function takeExam(course: SkillId, post: Post): Promise<string | null> {
-  const ready = heldTicket(course)
+export function takeExam(course: SkillId, post: Post, fresh = false): Promise<string | null> {
+  const ready = fresh ? null : heldTicket(course)
   if (ready) return Promise.resolve(ready)
   const title = SKILL_META[course]?.title ?? 'this course'
   return new Promise((resolve) => {
@@ -121,7 +121,7 @@ export function takeExam(course: SkillId, post: Post): Promise<string | null> {
         const g = r.j as { score: number; of: number; passMark: number; passed: boolean; missed: number[]; ticket?: string }
         if (g.passed && g.ticket) {
           rememberPass(course, g.ticket)
-          return say(`Passed: ${g.score} of ${g.of}, graded on the server. Your certificate can now be minted.`, key('Continue to mint', 'cx-go', () => finish(g.ticket!)))
+          return say(`Passed: ${g.score} of ${g.of}, graded on the server. Your verified lesson result is saved.`, key('Continue', 'cx-go', () => finish(g.ticket!)))
         }
         const which = g.missed.map((n) => n + 1)
         const list = which.length > 1 ? `${which.slice(0, -1).join(', ')} and ${which[which.length - 1]}` : String(which[0] ?? '')

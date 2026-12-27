@@ -1,0 +1,7 @@
+#city-overview-controls{position:fixed;z-index:7100;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 12px);width:min(94vw,520px);box-sizing:border-box;display:grid;gap:8px;padding:13px 16px;border:1px solid #a88b4e;border-radius:15px;background:#0d241d;color:#f5f0e6;box-shadow:0 6px 22px #06120e70;font:600 14px/1.3 system-ui,sans-serif}
+#city-overview-controls[hidden]{display:none!important}
+#city-overview-controls strong{font-size:17px;color:#f5f0e6}#city-overview-controls small{font-size:12px;color:#c4d1c9}
+#city-overview-controls .overview-actions{display:flex;gap:8px;flex-wrap:wrap}#city-overview-controls button{min-height:40px;padding:7px 12px;background:#14372a;color:#f5f0e6;border:1px solid #5f8b71;border-radius:9px;font:600 13px system-ui;cursor:pointer}
+#city-overview-controls button:first-child{background:#00b95f;color:#04160d;border-color:#00b95f;flex:1}#city-overview-controls button:focus-visible{outline:3px solid #f0c761;outline-offset:2px}
+body.city-overview :is(#hud,#cam-dock,#shot,#msg-btn,#goal,#greet,#npc-card,.pass-card,#stick,#ask-zahra,#city-status-row,#city-guide,.note-banner){visibility:hidden!important;pointer-events:none!important}
+html body.touch #cam-panel:not([hidden]){overflow-y:auto;overscroll-behavior:contain}

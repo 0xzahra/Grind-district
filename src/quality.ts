@@ -1,3 +1,4 @@
+import { sceneBloom } from './roomLighting.ts'
 import * as THREE from 'three'
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
@@ -284,13 +285,13 @@ export function createPost(renderer: THREE.WebGLRenderer, scene: THREE.Scene, ca
       if (depth && Number.isFinite(d)) depth.focus = d
     },
     /** Night lifts bloom so neon strips read; day keeps it subtle. */
-    setNight(night: number) {
+    setNight(night: number, enclosed=false) {
       if (bloom) {
-        // By day only true highlights pass (the sky stays under the threshold: no white glow behind buildings);
-        // at night lamps, lit windows and signs carry a soft halo.
-        bloom.threshold = 1 - night * 0.22
-        bloom.strength = 0.08 + night * 0.34
-        bloom.radius = 0.5 + night * 0.15
+        // Do not carry the street's night-halo boost through the door.
+        const values=sceneBloom(night,enclosed)
+        bloom.threshold=values.threshold
+        bloom.strength=values.strength
+        bloom.radius=values.radius
       }
     },
     /**

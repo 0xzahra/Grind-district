@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { ARMS, lanePoint, uturnPoint, sidePoint, ringRoute, insideFootprint, ROAD_HALF, SIDE_JOIN_T, SIDE_LEN, SIDE_STOPS } from './lanes.ts'
 import type { Graphics } from './logic.ts'
 import type { Obstacle } from './physics.ts'
+import {carCircles,wouldCrowdCar,type RoadBody} from './trafficClearance.ts'
 import { type CarKind } from './cars.ts'
 import { createFineFleet } from './fineFleet.ts'
 
@@ -25,7 +26,7 @@ const HIDE = 50 // cars only leave or re-enter the city edge when the player is 
 type LegKind = 'out' | 'u' | 'in' | 'ring' | 'sideOut' | 'sideU' | 'sideIn'
 type Leg = { kind: LegKind; arm: number; to: number; xs: Float32Array; zs: Float32Array; cum: Float32Array; len: number; part: 0 | 1 }
 type Car = {
-  id: number; kind: CarKind; len: number; leg: Leg; s: number; seg: number; v: number; cruise: number
+  id: number; kind: CarKind; len: number; width: number; leg: Leg; s: number; seg: number; v: number; cruise: number
   x: number; z: number; px: number; pz: number; h: number; wait: number; park: number; goal: number; gone: number; hold: number; creep: number
 }
 
@@ -99,7 +100,7 @@ export function createTraffic(scene: THREE.Scene, lanes: Lanes, graphics: Graphi
       const at = fill.get(L) ?? 1.5
       if (at + len / 2 <= L.len - 2.5) { leg = L; s = at + len / 2; fill.set(L, s + len / 2 + 3.2) }
     }
-    const car: Car = { id: i, kind, len, leg: leg ?? sideIn, s, seg: 0, v: 0, cruise: 6 + (i % 4) * 0.55, x: 0, z: 0, px: 0, pz: 0, h: 0, wait: 0, park: 0, goal: 0, gone: 0, hold: 0, creep: 0 }
+    const car: Car = { id: i, kind, len, width: fleet.width(i), leg: leg ?? sideIn, s, seg: 0, v: 0, cruise: 6 + (i % 4) * 0.55, x: 0, z: 0, px: 0, pz: 0, h: 0, wait: 0, park: 0, goal: 0, gone: 0, hold: 0, creep: 0 }
     if (!leg) car.gone = 2 + cars.filter((c) => c.gone > 0).length * 4
     cars.push(car)
   })
@@ -290,20 +291,16 @@ export function createTraffic(scene: THREE.Scene, lanes: Lanes, graphics: Graphi
   }
 
   /** Would moving `step` forward bring this car's nose within touching distance of another car's body? */
-  const bumps = (c: Car, fx: number, fz: number, step: number) => {
-    const nx = c.px + fx * c.len / 2, nz = c.pz + fz * c.len / 2
+  const body = (c: Car): RoadBody => ({ x: c.px, z: c.pz, heading: c.h, length: c.len, width: c.width })
+  const bumps = (c: Car, step: number) => {
+    const a = body(c)
     for (const o of cars) {
-      if (o === c || o.gone > 0) continue
-      const ox = Math.sin(o.h), oz = Math.cos(o.h), half = o.len / 2 - 0.35
-      const gap = (x: number, z: number) => {
-        const t = Math.max(-half, Math.min(half, (x - o.px) * ox + (z - o.pz) * oz))
-        return Math.hypot(x - (o.px + ox * t), z - (o.pz + oz * t))
-      }
-      const after = gap(nx + fx * step, nz + fz * step)
-      if (after < 1.25 && after < gap(nx, nz)) return true
+      if (o === c || o.gone > 0 || Math.hypot(o.px-c.px,o.pz-c.pz)>c.len+o.len+step) continue
+      if (wouldCrowdCar(a,body(o),step)) return true
     }
     return false
   }
+
   const obstacles: Obstacle[] = []
   const blockers: number[][] = cars.map(() => [])
   const followers: Array<Array<[number, number]>> = cars.map(() => []) // [car id, road distance] ahead on the same route
@@ -332,11 +329,12 @@ export function createTraffic(scene: THREE.Scene, lanes: Lanes, graphics: Graphi
           if (ahead <= 0 || ahead > 16) continue
           const lat = Math.abs(rx * fz - rz * fx)
           // Oncoming car passing in the other lane: braking can't help and only causes stand-offs at junctions.
-          if (Math.sin(o.h) * fx + Math.cos(o.h) * fz < -0.3 && lat > 1.9) continue
+          const lateralClear = (c.width + o.width) / 2 + 0.20
+          if (Math.sin(o.h) * fx + Math.cos(o.h) * fz < -0.3 && lat > lateralClear) continue
           // Leaving the ring: a car waiting to enter from the same arm is in the other lane and gives way to us.
           if (c.leg.kind === 'ring' && (o.leg === inLegs[c.leg.to]![0]! || o.leg === inLegs[c.leg.to]![1]!) && o.v < 0.5) continue
           // Wider when close, so a car crossing or merging at a junction counts too, not only one dead ahead.
-          if (lat < (ahead < 7 ? 2.4 : 1.75)) list.push(o.id)
+          if (lat < lateralClear + (ahead < 7 ? 0.45 : 0.12)) list.push(o.id)
         }
       }
       for (const c of cars) {
@@ -386,7 +384,8 @@ export function createTraffic(scene: THREE.Scene, lanes: Lanes, graphics: Graphi
         // Pulling over at a house: brake to the stop instead of halting from full speed.
         if (c.leg === sideOut && c.goal < SIDE_LEN - 1) target = Math.min(target, 1.2 + Math.max(0, outS(c.goal) - c.s) * 0.9)
         // People and the player: slow when close in front, stop short of them.
-        const yieldTo = (x: number, z: number, side = 1.7) => {
+        const yieldTo = (x: number, z: number, radius = 0.42) => {
+          const side = c.width / 2 + radius + 0.15
           const rx = x - c.px, rz = z - c.pz
           const ahead = rx * fx + rz * fz
           // Someone beside the car (level with it, not past the bonnet) is not in its way: it used to stop for
@@ -397,7 +396,7 @@ export function createTraffic(scene: THREE.Scene, lanes: Lanes, graphics: Graphi
         }
         yieldTo(focus.x, focus.z)
         // a car-sized circle (the player's car or cab) is wide: give it the room a car needs, not a person's
-        for (const p of people) if (p.kind === 'circle') yieldTo(p.x, p.z, p.r > 0.6 ? 1.2 + p.r : 1.7)
+        for (const p of people) if (p.kind === 'circle') yieldTo(p.x, p.z, p.r)
         // Give way before the ring.
         // The stop line sits so the bonnet stays out of the ring lane (it used to poke into passing ring cars).
         {
@@ -424,7 +423,7 @@ export function createTraffic(scene: THREE.Scene, lanes: Lanes, graphics: Graphi
         if (target < c.v) c.v = Math.max(target, c.v - 8 * dt)
         else c.v = Math.min(target, c.v + 2.6 * dt)
         // Last check, whatever the rules above decided (gridlock creep included): never nose into another car's body.
-        if (c.v > 0 && c.wait <= 0 && bumps(c, fx, fz, c.v * dt)) c.v = 0
+        if (c.v > 0 && c.wait <= 0 && bumps(c, c.v * dt)) c.v = 0
         const before = c.s
         if (c.wait <= 0) {
           c.s += c.v * dt
@@ -458,8 +457,8 @@ export function createTraffic(scene: THREE.Scene, lanes: Lanes, graphics: Graphi
         }
         c.px = x; c.pz = z
         fleet.set(c.id, x, z, c.h, Math.max(0, c.s - before), true)
-        obstacles.push({ kind: 'circle', x: x + fx * c.len * 0.25, z: z + fz * c.len * 0.25, r: 1.05 })
-        obstacles.push({ kind: 'circle', x: x - fx * c.len * 0.25, z: z - fz * c.len * 0.25, r: 1.05 })
+        // The collision capsule uses the final pose and actual rendered model width.
+        obstacles.push(...carCircles(body(c)))
       }
       fleet.commit()
       return obstacles

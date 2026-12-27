@@ -51,11 +51,11 @@ export function amountLabel(asset: 'USDC' | 'ETH', raw: bigint): string {
   return asset === 'USDC' ? `$${formatUsdc(raw)}` : `${formatEth(raw)} ETH`
 }
 
-type Log = { address?: string; topics?: string[]; data?: string; transactionHash?: string; logIndex?: string; blockNumber?: string }
+export type ChainLog = { address?: string; topics?: string[]; data?: string; transactionHash?: string; logIndex?: string; blockNumber?: string }
 
 /** Find a Transfer/EthDeposited to the treasury matching exact amount FROM the connected payer. */
 export function matchPaymentLogs(opts: {
-  logs: Log[]
+  logs: ChainLog[]
   asset: 'USDC' | 'ETH'
   amountRaw: bigint
   from: string

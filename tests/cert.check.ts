@@ -90,15 +90,16 @@ ok(b58encode(b58decode('3yMApqCuCjXDWPrbjfR5mjCPTHqFG8Pux1TxQrEM35jj')) === '3yM
 type Row = Record<string, unknown>
 const tables: Record<string, Row[]> = { certificates: [], players: [{ privy_user_id: 'did:privy:amina', username: 'amina' }], player_progress: [{ privy_user_id: 'did:privy:amina', save }] }
 function q(t: string) {
-  const f: Array<[string, unknown]> = []; const includes: Array<[string,unknown[]]> = []; let lim = Infinity
+  const f: Array<[string, unknown]> = []; const includes: Array<[string,unknown[]]> = []; let lim = Infinity; let pendingUpdate: Row | null = null
   const rows = () => (tables[t] ??= []).filter((r) => f.every(([k, v]) => r[k] === v) && includes.every(([k,v])=>v.includes(r[k]))).slice(0, lim)
   const b = {
     select: () => b, order: () => b,
+    update: (row: Row) => { pendingUpdate = row; return b },
     eq: (k: string, v: unknown) => { f.push([k, v]); return b },
     in: (k:string,v:unknown[])=>{includes.push([k,v]);return b},
     limit: (n: number) => { lim = n; return b },
     maybeSingle: async () => { const r = rows(); return r.length > 1 ? { data: null, error: { message: 'many' } } : { data: r[0] ?? null, error: null } },
-    then: (ok: (v: unknown) => void) => ok({ data: rows(), error: null }),
+    then: (ok: (v: unknown) => void) => { const result = rows(); if (pendingUpdate) result.forEach(row => Object.assign(row, pendingUpdate)); return ok({ data: result, error: null }) },
     upsert: async (row: Row, o: { onConflict: string }) => {
       const T = (tables[t] ??= [])
       const keys = o.onConflict.split(',')
@@ -128,10 +129,12 @@ ok(invalid(madeUpHtml) && String(madeUpHtml.body).includes('Invalid certificate'
 ok(invalid(await call({ kind: 'cert', id: 'GD-ZZ00-ZZ00' })), 'unissued serial is invalid')
 ok(invalid(await call({ kind: 'cert', id: madeUp2 })), 'real player + real course but a made-up name is invalid')
 ok(invalid(await call({ kind: 'certpng', id: madeUp })) && invalid(await call({ kind: 'certmeta', id: madeUp })), 'made-up image + metadata are invalid')
-// A save that says passed is enough: the separate certificate exam gate is hidden (20 Dec 2026).
+// New credential records require valid completion evidence, not merely a local completion record.
 const noPass = await issueCert(memDb, 'did:privy:amina', 'amina', 'spot', '', true)
-ok(noPass.ok && tables.certificates.length === 1, 'save says passed, no separate exam pass needed: issued from the finished lessons')
-ok(await recordExamPass(memDb, 'did:privy:amina', 'amina', 'spot', 4, 4), 'exam pass recorded')
+ok(!noPass.ok && noPass.status === 403 && tables.certificates.length === 0, 'incomplete evidence cannot authorize a new legacy credential')
+tables.cert_passes = [{ privy_user_id: 'did:privy:amina', course_id: 'spot', username: 'amina', source:'backfill-cert', score:null, of_total:null }]
+ok((await hasExamPass(memDb, 'did:privy:amina', 'spot')) === false, 'historical credentials are not fresh assessment evidence')
+ok(await recordExamPass(memDb, 'did:privy:amina', 'amina', 'spot', 4, 4), 'genuine graded pass updates a historical record')
 ok((await hasExamPass(memDb, 'did:privy:amina', 'spot')) === true && (await hasExamPass(memDb, 'did:privy:amina', 'risk')) === false, 'pass lookup is per player and course')
 await recordExamPass(memDb, 'did:privy:amina', 'amina', 'spot', 3, 4)
 ok((tables.cert_passes ?? []).filter((r) => r.privy_user_id === 'did:privy:amina' && r.course_id === 'spot').length === 1 && tables.cert_passes[0].score === 4, 'first pass is kept')
@@ -255,18 +258,29 @@ if (section.ok) ok((await call({kind:'cert',id:section.row.serial})).code===200,
 ok(!(await issueCert(memDb,'did:privy:other','ada','section-1')).ok,'another account cannot fetch an owned section credential')
 ok((await issueCert(memDb,'did:privy:amina','amina','spot')).ok,'earlier issued lesson still retrievable')
 
-// Completed Campus section certificates can get a Base mint voucher (20 Dec 2026).
+// Completion-authorized certificate flow. Isolated read-only RPC response; no real chain calls or transaction.
+const originalFetch = globalThis.fetch
+globalThis.fetch = (async () => new Response(JSON.stringify({result:'0x'+'0'.repeat(64)}), {headers:{'content-type':'application/json'}})) as typeof fetch
 if (section.ok) {
   process.env.VITE_CERT_NFT_BASE = '0x00000000000000000000000000000000000c0ffe'
   process.env.CERT_SIGNER_PRIVATE_KEY = key
   const sr = resOf()
   await certVoucher({ chain: 'base', course: 'section-1', certId: section.row.cert_id, to: '0x000000000000000000000000000000000000000A' }, sr.res, memDb as never, ada, 'ada', async () => ['0x000000000000000000000000000000000000000A'])
   ok(sr.o.code === 200 && typeof sr.o.body.signature === 'string' && (sr.o.body.voucher as { courseId?: string })?.courseId === 'section-1', 'completed section certificate gets a signed Base mint voucher')
+  const retained = tables.cert_passes.find(r => r.privy_user_id === ada && r.course_id === 'webEras')!
+  const original = {...retained}
+  Object.assign(retained, {source:'backfill-cert',score:null,of_total:null})
+  ok((await issueCert(memDb,ada,'ada','section-1')).ok, 'existing credential history remains readable')
+  const pending = resOf()
+  await certVoucher({chain:'base',course:'section-1',certId:section.row.cert_id,to:'0x000000000000000000000000000000000000000A'}, pending.res, memDb as never, ada,'ada',async()=>['0x000000000000000000000000000000000000000A'])
+  ok(pending.o.code===403 && !pending.o.body.signature && Array.isArray(pending.o.body.missing), 'missing verified completion does not authorize a new mint')
+  Object.assign(retained, original)
   const sw = resOf()
   await certVoucher({ chain: 'base', course: 'section-1', certId: section.row.cert_id, to: '0x000000000000000000000000000000000000000B' }, sw.res, memDb as never, ada, 'ada', async () => ['0x000000000000000000000000000000000000000A'])
   ok(sw.o.code === 403 && /not linked/.test(String(sw.o.body.error)), 'section voucher still refuses a wallet not linked to the account')
   delete process.env.VITE_CERT_NFT_BASE; delete process.env.CERT_SIGNER_PRIVATE_KEY
 }
+globalThis.fetch = originalFetch
 
 // Certificate exam (api/_certExam.ts): graded on the server, a pass ticket for the voucher
 {

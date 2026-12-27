@@ -7,6 +7,7 @@ import { decodeCertId, certSerial, certField, watDate, type CertData } from './_
 import { CERT_COURSES, CERT_RANKS } from './_certCourses.js'
 import { courseTitles, isCoursePassLabel } from '../src/courseTitleHistory.js'
 import { mintedOnNear, mintedOnBase } from './_certChain.js'
+import { passMark } from './_certExam.js'
 
 let injected: SupabaseClient | null = null
 /** Tests only: use an in-memory stand-in instead of Supabase. */
@@ -40,10 +41,25 @@ const toRow = (id: string, d: CertData, source: string, userId: string | null, t
   player_name: d.n, issued_ms: d.at ?? null, issued_date: d.at ? watDate(d.at) : d.d ?? null, tries, source,
 })
 
+type Completion = { ok: true } | { ok: false; status: number; error: string; missing?: string[] }
+
+/** Only actual, sufficiently scored server grades authorize an additional credential. Historical certificates
+ * and their backfilled pass rows are preserved for display, but aren't fresh assessment evidence. */
+export async function verifiedCredentialCompletion(db: SupabaseClient, userId: string, course: string): Promise<Completion> {
+  const section = sectionCredential(course)
+  if (!section && !Object.hasOwn(CERT_COURSES, course)) return {ok:false,status:404,error:'unknown credential'}
+  const required = section ? section.required : [course]
+  const checks = await db.from('cert_passes').select('course_id,score,of_total,source').eq('privy_user_id', userId).eq('source','exam').in('course_id', required)
+  if (checks.error) return {ok:false,status:503,error:'could not check verified lesson results'}
+  const passed = new Set((checks.data ?? []).filter(r => r.source === 'exam' && Number.isInteger(r.score) && Number.isInteger(r.of_total) && r.of_total > 0 && r.score >= passMark(r.of_total) && r.score <= r.of_total).map(r => r.course_id))
+  const missing = required.filter(id => !passed.has(id))
+  return missing.length ? {ok:false,status:403,error:'confirm your earlier lesson results before issuing this credential',missing} : {ok:true}
+}
+
 /** The certificate for this player and course: the existing record, or a new one issued from the synced save. */
 export async function issueCert(db: SupabaseClient, userId: string, username: string, course: string, hintId = '', legacyIssue = false): Promise<{ ok: true; row: CertRow } | { ok: false; status: number; error: string; exam?: boolean; missing?: string[] }> {
   const u = username.toLowerCase()
-  const have = await db.from('certificates').select(COLS + ', privy_user_id').eq('username', u).eq('course_id', course).eq('source', 'issued').maybeSingle()
+  const have = await db.from('certificates').select(`${COLS}, privy_user_id` as const).eq('username', u).eq('course_id', course).eq('source', 'issued').maybeSingle()
   if (have.error) return { ok: false, status: 503, error: 'certificates unavailable' }
   if (have.data) return have.data.privy_user_id === userId ? { ok: true, row: have.data as CertRow } : { ok:false, status:403, error:'certificate belongs to another account' }
   const section = sectionCredential(course)
@@ -54,16 +70,8 @@ export async function issueCert(db: SupabaseClient, userId: string, username: st
   const save = prog.data?.save as Save | undefined
   const c = canonicalCert(save as never, u, course, hintId)
   if (!c.ok) return { ok: false, status: 403, error: c.error }
-  // A new section record needs the authenticated player's graded lesson results (recorded by op=cert-grade).
-  if (section) {
-    const checks = await db.from('cert_passes').select('course_id').eq('privy_user_id', userId).in('course_id', section.required)
-    if (checks.error) return {ok:false,status:503,error:'could not check verified lesson results'}
-    const passed = new Set((checks.data ?? []).map(r => r.course_id))
-    const missing = section.required.filter(id => !passed.has(id))
-    if (missing.length) return {ok:false,status:403,error:'confirm your earlier lesson results before issuing this section certificate',missing}
-  }
-  // Hidden (20 Dec 2026): an earlier course certificate no longer needs a separate server-graded exam pass once the
-  // synced save shows the course passed (checked by canonicalCert above). hasExamPass stays for bringing it back.
+  const completion = await verifiedCredentialCompletion(db, userId, course)
+  if (!completion.ok) return completion
   const tries = Number(save?.skills?.[course]?.tries)
   const ins = await db.from('certificates').upsert(toRow(c.id, c.data, 'issued', userId, Number.isFinite(tries) ? tries : null), { onConflict: 'cert_id', ignoreDuplicates: true })
   // (A parallel first ask may have issued it a moment ago: read back whatever is recorded for this course.)
@@ -74,15 +82,17 @@ export async function issueCert(db: SupabaseClient, userId: string, username: st
 
 /** Server-graded exam passes (Supabase `cert_passes`, service role only): one row per player and course. */
 export async function hasExamPass(db: SupabaseClient, userId: string, course: string): Promise<boolean | null> {
-  const r = await db.from('cert_passes').select('course_id').eq('privy_user_id', userId).eq('course_id', course).maybeSingle()
-  return r.error ? null : !!r.data
+  const completion = await verifiedCredentialCompletion(db, userId, course)
+  return completion.ok ? true : completion.status === 503 ? null : false
 }
 /** Called when the server grades a pass. The first pass is kept. */
 export async function recordExamPass(db: SupabaseClient, userId: string, username: string, course: string, score: number, of: number): Promise<boolean> {
-  const r = await db.from('cert_passes').upsert(
-    { privy_user_id: userId, course_id: course, username: username.toLowerCase(), score, of_total: of, source: 'exam' },
-    { onConflict: 'privy_user_id,course_id', ignoreDuplicates: true },
-  )
+  if (!Number.isInteger(of) || of < 1 || !Number.isInteger(score) || score < passMark(of) || score > of) return false
+  const graded = { privy_user_id: userId, course_id: course, username: username.toLowerCase(), score, of_total: of, source: 'exam' }
+  // Upgrade an earlier backfill only after a real assessment; keep the first genuine grade unchanged.
+  const upgrade = await db.from('cert_passes').update({ username: graded.username, score, of_total: of, source: 'exam', passed_at: new Date().toISOString() }).eq('privy_user_id', userId).eq('course_id', course).eq('source', 'backfill-cert')
+  if (upgrade.error) return false
+  const r = await db.from('cert_passes').upsert(graded, { onConflict: 'privy_user_id,course_id', ignoreDuplicates: true })
   return !r.error
 }
 

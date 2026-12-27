@@ -3,7 +3,7 @@
 // the civic buildings at the arm ends (trading floor, influencer row, learning hall, mempool).
 import { SUMMIT_VENUE } from './summitPlan.ts'
 import { GALLERY_FOOT, SHOW_BUILDERS_HUB_BUILDING } from './galleryPlan.ts'
-export const ROAD_HALF = 3.2
+export const ROAD_HALF = 3.6
 // Roundabout round the plaza: one-way ring of asphalt between RING_IN and RING_OUT; the arms join it.
 export const RING_IN = 15.6
 export const RING_OUT = 20.2
@@ -14,8 +14,8 @@ export const LANE_OUTER = 33 // the U-turn apex reaches LANE_OUTER + ROAD_HALF/2
 // along the arm and TURN_R its radius (wider than the road, so a car's U-turn stays on it). The straight kerbs and
 // pavements stop where the circle flares out (FLARE); round the circle and up to the hall is the paved forecourt.
 export const TURN_C = 32.6
-export const TURN_R = 4
-export const FLARE = TURN_C - Math.sqrt(TURN_R ** 2 - ROAD_HALF ** 2) // 30.2
+export const TURN_R = 4.6
+export const FLARE = TURN_C - Math.sqrt(TURN_R ** 2 - ROAD_HALF ** 2) // kerb flare
 export const ROAD_END = TURN_C + TURN_R // the far edge of the turning circle (36.6)
 // Where an arm meets the roundabout the kerb turns the corner on a curve of radius MOUTH_R, like a real junction,
 // instead of the asphalt spilling past the kerb line. MOUTH is the distance along the arm where that curve starts
@@ -116,9 +116,9 @@ export const SIDE_LINES = [
 const SIDE_POLY: [number, number][] = [[24, 0], [30, 0], [30, 12], [44, 12], [44, 89]]
 export const SIDE_JOIN_T = (24 - LANE_INNER) / (LANE_OUTER - LANE_INNER) // east-arm progress where the side road starts
 
-/** Dense centre line with rounded corners (radius 3.4). */
+/** Dense centre line with rounded corners (radius 3.8). */
 function buildSide(): { x: number; z: number; s: number }[] {
-  const R = 3.4
+  const R = 3.8
   const out: { x: number; z: number; s: number }[] = []
   const push = (x: number, z: number) => {
     const last = out[out.length - 1]
