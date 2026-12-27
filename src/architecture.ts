@@ -200,12 +200,12 @@ function paintFacade(kind: Facade, seed: number, k = 1, photos: Photos = {}) {
       const k = cy * TILE + cx
       if (!lit[k] && !__STUDIO_TITLE__) continue
       const o = cellRect(cx, cy)
-      // Ivory ceiling light fades towards the sill; dimmer bays retain variation.
+      // Neutral white ceiling light fades towards the sill; dimmer bays retain variation.
       // No bright rectangles across the stone, frames or shuttered residential windows.
       const warm = g.createLinearGradient(0, o.y, 0, o.y + o.h)
-      warm.addColorStop(0, lit[k] ? '#ffe7c2' : '#c9b49a')
-      warm.addColorStop(.55, lit[k] ? '#d7b58a' : '#897762')
-      warm.addColorStop(1, lit[k] ? '#8a6848' : '#4c4034')
+      warm.addColorStop(0, lit[k] ? '#f7fbff' : '#dce9ee')
+      warm.addColorStop(.55, lit[k] ? '#d7e6ed' : '#a3b4bd')
+      warm.addColorStop(1, lit[k] ? '#8d9da7' : '#51616c')
       g.save()
       if (kind === 'arch') { archPath(g, o.x, o.y, o.w, o.h, 2); g.clip() }
       else { g.beginPath(); g.rect(o.x+2,o.y+2,o.w-4,o.h-4);g.clip() }
@@ -302,7 +302,7 @@ function paintPodium(seed: number) {
     g.fillStyle = '#000'; g.fillRect(0, 0, W, H)
     const gx = 24, gy = 120, gw = W - 48, gh = H - 34 - 120
     const warm = g.createLinearGradient(0, gy, 0, gy + gh)
-    warm.addColorStop(0, '#ffe2b4'); warm.addColorStop(1, '#6b4a2c')
+    warm.addColorStop(0, '#f7fbff'); warm.addColorStop(1, '#859aa7')
     g.fillStyle = warm
     g.fillRect(gx, gy + 51, gw, gh - 51)
     g.fillStyle = '#000'
@@ -386,7 +386,7 @@ export function createArchitecture(o: {
       emissive:0xffffff,emissiveMap:m.emissiveMap,emissiveIntensity:.18,
     })
     glass.name='studio-interior-window-glow'
-    nightMats.push({m:glass,day:.18,night:1.15})
+    nightMats.push({m:glass,day:.18,night:1.65})
     glazing.set(m,glass)
   }
   const facadeMat = (kind: Facade, seed: number) => {
@@ -397,7 +397,7 @@ export function createArchitecture(o: {
       roughnessMap: pbr, roughness: 1, metalnessMap: pbr, metalness: 1, envMapIntensity: kind === 'glass' ? 1.15 : 0.9,
     })
     if (__STUDIO_TITLE__) registerGlazing(m,p.panes)
-    nightMats.push({ m, day: 0, night: 0.95 })
+    nightMats.push({ m, day: 0, night: 1.25 })
     if (kind !== 'glass' && kind !== 'render') repaint.push(() => {
       // Same seed, so the windows land exactly where the lit-window and roughness maps have them.
       const next = paintFacade(kind, seed, sharp, photos).albedo
@@ -446,7 +446,7 @@ export function createArchitecture(o: {
   privateHouseFacade.transparent = false
   privateHouseFacade.opacity = 1
   privateHouseFacade.depthWrite = true
-  nightMats.push({m:privateHouseFacade,day:.10,night:.67})
+  nightMats.push({m:privateHouseFacade,day:.10,night:.88})
   const privateDoor = new THREE.MeshStandardMaterial({color:0xa0b9b7,roughness:.12,metalness:.35,envMapIntensity:1.05})
   const campusGlass = __STUDIO_TITLE__ ? F.glass.clone() : null
   if (campusGlass) {
@@ -456,13 +456,13 @@ export function createArchitecture(o: {
     campusGlass.color.setHex(0xe4e9da)
     campusGlass.metalness = .53
     campusGlass.envMapIntensity = 1.30
-    nightMats.push({ m: campusGlass, day: 0.10, night: 0.72 })
+    nightMats.push({ m: campusGlass, day: 0.10, night: 1.05 })
   }
   const pod = paintPodium(7)
   const podPbr = tex(pod.pbr, false)
   const podium = new THREE.MeshStandardMaterial({ map: tex(pod.albedo, true), emissiveMap: tex(pod.glow, true), emissive: 0xffffff, emissiveIntensity: 0.12, roughnessMap: podPbr, roughness: 1, metalnessMap: podPbr, metalness: 1, envMapIntensity: 1.0 })
   if(__STUDIO_TITLE__)registerGlazing(podium,pod.panes)
-  nightMats.push({ m: podium, day: 0.1, night: 1.05 })
+  nightMats.push({ m: podium, day: 0.1, night: 1.35 })
   const bronze = new THREE.MeshStandardMaterial({ color: 0x3b342d, roughness: 0.42, metalness: 0.75 })
   const roof = new THREE.MeshStandardMaterial({ color: 0x5d5a55, roughness: 0.96 })
   const plant = new THREE.MeshStandardMaterial({ color: 0xc3c6c8, roughness: 0.6, metalness: 0.3 })
@@ -474,7 +474,7 @@ export function createArchitecture(o: {
     for (let y = 0; y < 128; y += 16) { g.fillStyle = 'rgba(0,0,0,0.28)'; g.fillRect(0, y + 13, 128, 3); for (let x = (y / 16) % 2 * 8; x < 128; x += 16) { g.fillStyle = 'rgba(0,0,0,0.12)'; g.fillRect(x, y, 2, 13) } }
   }), true) })
   const lawn = new THREE.MeshStandardMaterial({ color: 0x5f8a45, roughness: 0.95 })
-  const clearGlass = new THREE.MeshPhysicalMaterial({ emissive: __STUDIO_TITLE__ ? 0xffe7c4 : 0, emissiveIntensity: .14, color: 0x91b4a9, roughness: 0.13, metalness: 0.12, transparent: true, opacity: 0.26, depthWrite: false, envMapIntensity: 1.4, ior:1.45 })
+  const clearGlass = new THREE.MeshPhysicalMaterial({ emissive: __STUDIO_TITLE__ ? 0xf4f9ff : 0, emissiveIntensity: .14, color: 0x91b4a9, roughness: 0.13, metalness: 0.12, transparent: true, opacity: 0.26, depthWrite: false, envMapIntensity: 1.4, ior:1.45 })
   if (__STUDIO_TITLE__) nightMats.push({m:clearGlass,day:.14,night:.52})
   const doorGlass = new THREE.MeshStandardMaterial({ color: 0xc9e5dc, roughness: 0.12, metalness: 0.05, transparent:true, opacity:.15, depthWrite:false, side:THREE.DoubleSide, envMapIntensity: .4 })
   nightMats.push({ m: doorGlass, day: 0.12, night: 0.9 })
@@ -526,14 +526,14 @@ export function createArchitecture(o: {
   const linen=new THREE.MeshStandardMaterial({color:0xe1d2b8,roughness:.91,...pbrSet('fabric_pattern_07',1,o.anisotropy)})
   const velvet=new THREE.MeshStandardMaterial({color:0x447464,roughness:.84,...pbrSet('fabric_pattern_07',1,o.anisotropy)})
   const travertine=new THREE.MeshStandardMaterial({color:0xe8dbc2,roughness:.55})
-  const opal=new THREE.MeshStandardMaterial({color:0xffedce,roughness:.6,emissive:0xffe2b5,emissiveIntensity:.85})
+  const opal=new THREE.MeshStandardMaterial({color:0xf6faff,roughness:.6,emissive:0xf5faff,emissiveIntensity:.85})
   // Baked bounced light belongs to these interior-only materials. It is
   // deliberately restrained, so furniture, people and daylight remain readable.
   for (const mat of [walnut,linen,velvet,travertine]) {
     mat.emissive.copy(mat.color).multiplyScalar(.65)
-    nightMats.push({m:mat,day:.12,night:.30})
+    nightMats.push({m:mat,day:.12,night:.42})
   }
-  nightMats.push({m:opal,day:.85,night:1.65})
+  nightMats.push({m:opal,day:.85,night:1.85})
   const fitOut=(w:number,d:number,x:number,z:number,y:number,h:number,title='')=>{
     if(!__STUDIO_TITLE__)return
     stoneBox(w-.16,.14,d-.16,x,y-.06,z,travertine)

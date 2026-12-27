@@ -115,7 +115,7 @@ export function buildCityGallery(scene: THREE.Scene, o: { obstacles: Obstacle[];
       rims.push(box(3.08,.045,.96,x,G.h-.34,z))
       opal.push(box(2.75,.025,.73,x,G.h-.375,z))
     }
-    add(new THREE.Mesh(merge(soffits),new THREE.MeshStandardMaterial({color:0xf8f4e8,roughness:.82,emissive:0xe6ddc9,emissiveIntensity:.30})))
+    add(new THREE.Mesh(merge(soffits),new THREE.MeshStandardMaterial({color:0xf8f4e8,roughness:.82,emissive:0xeaf3fa,emissiveIntensity:.38})))
     add(new THREE.Mesh(merge(rims),new THREE.MeshStandardMaterial({color:STUDIO_BRASS,roughness:.45,metalness:.35})))
     add(new THREE.Mesh(merge(opal),new THREE.MeshBasicMaterial({color:0xfff0d7,toneMapped:false})))
   }
@@ -135,7 +135,7 @@ export function buildCityGallery(scene: THREE.Scene, o: { obstacles: Obstacle[];
     box(W, G.h, 0.04, cx, G.h / 2, G.z1), box(0.04, G.h, D, G.x0, G.h / 2, cz), box(0.04, G.h, D, G.x1, G.h / 2, cz),
     box(W, 0.04, D, cx, G.h + 0.02, cz),
   ]
-  const glassMesh = new THREE.Mesh(merge(glass), new THREE.MeshPhysicalMaterial({ color: __STUDIO_TITLE__ ? 0xc9e5dc : 0xcfe3ea, emissive: __STUDIO_TITLE__ ? 0xffe6be : 0, emissiveIntensity: .27, roughness: 0.08, metalness: 0.12, transparent: true, opacity: __STUDIO_TITLE__ ? .14 : .2, side: THREE.DoubleSide, depthWrite: false }))
+  const glassMesh = new THREE.Mesh(merge(glass), new THREE.MeshPhysicalMaterial({ color: __STUDIO_TITLE__ ? 0xc9e5dc : 0xcfe3ea, emissive: __STUDIO_TITLE__ ? 0xf5faff : 0, emissiveIntensity: .27, roughness: 0.08, metalness: 0.12, transparent: true, opacity: __STUDIO_TITLE__ ? .14 : .2, side: THREE.DoubleSide, depthWrite: false }))
   glassMesh.renderOrder = 3; add(glassMesh)
   // Sign over the doorway, facing the plaza.
   const sign = new THREE.Mesh(new THREE.PlaneGeometry(__STUDIO_TITLE__ ? 5.9 : 8, __STUDIO_TITLE__ ? 1.03 : 1.5), new THREE.MeshBasicMaterial({ map: signTexture(), toneMapped: false }))

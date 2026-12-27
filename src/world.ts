@@ -10,6 +10,7 @@ import { ESTATE_ZONES } from './estate.ts'
 import { HOUSES, type HouseId, type homeUnit } from './houses.ts'
 import type { Graphics, PanelId, Season, TimeOfDay } from './logic.ts'
 import { LOOK, lightBudget } from './lookPalette.ts'
+import { extraStreetlamps, streetlampClear } from './streetLighting.ts'
 import { liteOn } from './deviceTier.ts'
 import { CITY_LIMIT, type Obstacle } from './physics.ts'
 import * as THREE from 'three'
@@ -164,8 +165,8 @@ export function createWorld(options: {
   for (const m of [stone, stoneDark, trim]) m.needsUpdate = true
   const wood = new THREE.MeshStandardMaterial({ color: 0x6a4a38, roughness: 0.82 })
   const lampMat = new THREE.MeshStandardMaterial({
-    color: 0xf6ecd8,
-    emissive: 0xffc27a,
+    color: 0xf8fbff,
+    emissive: 0xf5faff,
     emissiveIntensity: 0.9,
     roughness: 0.6,
   })
@@ -328,7 +329,7 @@ export function createWorld(options: {
   const POOL = 6
   const pool: THREE.PointLight[] = []
   for (let i = 0; i < POOL; i++) {
-    const l = new THREE.PointLight(0xffc98a, 0, 13, 2)
+    const l = new THREE.PointLight(0xf5faff, 0, 15, 2)
     l.castShadow = false
     l.position.set(0, -50, 0)
     scene.add(l)
@@ -346,7 +347,7 @@ export function createWorld(options: {
     const c = document.createElement('canvas'); c.width = c.height = 128
     const g = c.getContext('2d')!
     const r = g.createRadialGradient(64, 64, 0, 64, 64, 64)
-    r.addColorStop(0, 'rgba(255,214,160,1)'); r.addColorStop(0.35, 'rgba(255,190,120,0.45)'); r.addColorStop(1, 'rgba(255,170,100,0)')
+    r.addColorStop(0, 'rgba(246,250,255,0.64)'); r.addColorStop(0.35, 'rgba(233,243,255,0.28)'); r.addColorStop(1, 'rgba(219,236,255,0)')
     g.fillStyle = r; g.fillRect(0, 0, 128, 128)
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t
   })()
@@ -356,7 +357,7 @@ export function createWorld(options: {
     const all = [...lampSpots, ...glowSpots]
     decals = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), decalMat, all.length)
     const m = new THREE.Matrix4()
-    all.forEach((p, i) => decals!.setMatrixAt(i, m.compose(new THREE.Vector3(p.x, 0.04, p.z), new THREE.Quaternion(), new THREE.Vector3(7, 1, 7))))
+    all.forEach((p, i) => decals!.setMatrixAt(i, m.compose(new THREE.Vector3(p.x, 0.04, p.z), new THREE.Quaternion(), new THREE.Vector3(10, 1, 10))))
     decals.renderOrder = 1
     decals.userData.ghost = true
     decals.raycast = () => undefined
@@ -1009,7 +1010,7 @@ export function createWorld(options: {
 
   // Plaza drinks stand: counter, awning, back bar, stools and a small still drink on the counter (drinkStand.ts).
   const drinkStand = createDrinkStand(scene, anisotropy)
-  addGlow(0, 2.2, 0.6, 0xffd9a0, 4)
+  addGlow(0, 2.2, 0.6, 0xf5faff, 4)
   obstacles.push({ kind: 'circle', x: 0, z: 0, r: 2.7 })
   reserved.push({ kind: 'circle', x: 0, z: 0, r: 3.4 })
   spot('ring', 0, 0, 4.4, 'Grind Ring', 'The plaza drinks stand. Coffee, juice, tea and a place to meet.')
@@ -1191,9 +1192,9 @@ export function createWorld(options: {
   // lantern under a flat cap. All posts merge into one mesh and all lanterns into another (two draw calls).
   const lampMetal = new THREE.MeshStandardMaterial({ color: 0x2f2a25, roughness: 0.45, metalness: 0.7 })
   const lampParts: THREE.BufferGeometry[] = [], lampGlow: THREE.BufferGeometry[] = []
-  const addLamp = (x: number, z: number) => {
+  const addLamp = (x: number, z: number, aim?: readonly [number,number]) => {
     // The arm reaches toward the road the lamp stands beside.
-    const [ax, az] = Math.abs(z) < 6 ? [0, -Math.sign(z)] : Math.abs(x) < 6 ? [-Math.sign(x), 0] : Math.abs(x - 44) < 6 ? [Math.sign(44 - x), 0] : [0, Math.sign(12 - z)]
+    const [ax, az] = aim ?? (Math.abs(z) < 6 ? [0, -Math.sign(z)] : Math.abs(x) < 6 ? [-Math.sign(x), 0] : Math.abs(x - 44) < 6 ? [Math.sign(44 - x), 0] : [0, Math.sign(12 - z)])
     const yaw = Math.atan2(ax, az)
     const H = 3.25, R = 0.42
     const place = (g: THREE.BufferGeometry) => g.rotateY(yaw).translate(x, 0, z)
@@ -1229,16 +1230,24 @@ export function createWorld(options: {
     [-23.5, -4.8], [-33, -4.8], [-44, -4.8], [23.5, 4.8], [33, 4.8], [44, 4.8],
     [-4.8, -23.5], [-4.8, -33], [-4.8, -44], [4.8, 23.5], [4.8, 33], [4.8, 44],
   ] as const) addLamp(x, z)
+  // Only new posts in clear verges; keep carriageways, paths, doors and existing objects open.
+  // The additional fixtures still share the original two merged meshes and fixed light pool.
+  for (const lamp of extraStreetlamps()) {
+    if (!streetlampClear(lamp, [...obstacles, ...reserved], paths, lampSpots)) continue
+    addLamp(lamp.x, lamp.z, lamp.aim)
+  }
   {
     const strip = (list: THREE.BufferGeometry[]) => mergeGeometries(list.map((g) => { const n = g.index ? g.toNonIndexed() : g; n.deleteAttribute('uv'); return n }))!
     const posts = new THREE.Mesh(strip(lampParts), lampMetal)
+    posts.name = 'city-streetlamp-posts'
     posts.castShadow = true
     posts.receiveShadow = true
     const lanterns = new THREE.Mesh(strip(lampGlow), lampMat)
+    lanterns.name = 'city-streetlamp-white-lanterns'
     scene.add(posts, lanterns)
   }
-  // A few real warm lamp lights at road junctions (cheap: 4 lights, night only); the rest are light-pool decals.
-  for (const [x, z] of [[-23.5, -4.8], [23.5, 4.8], [-4.8, -23.5], [4.8, 23.5]] as const) addGlow(x, 3.2, z, 0xffd6a0, 5)
+  // Four fixed white junction lights as before; remaining fixtures share the pooled lights and decals.
+  for (const [x, z] of [[-23.5, -4.8], [23.5, 4.8], [-4.8, -23.5], [4.8, 23.5]] as const) addGlow(x, 3.2, z, 0xf5faff, 7)
 
   const basinWater = new THREE.Mesh(new THREE.CircleGeometry(6.2, 32), waterMat)
   basinWater.rotation.x = -Math.PI / 2
@@ -1250,9 +1259,17 @@ export function createWorld(options: {
   obstacles.push({ kind: 'circle', x: -40, z: 40, r: 6 })
   spot('water', -34, 34, 2.4, 'The basin', 'A park pond. The carbon desk is just to the north.')
   addGlow(-40, 1.2, 40, 0xbfe6ff, 6)
-  addGlow(hall.x, 2.2, hall.z, 0xffe2b8, 8)
-  addGlow(floor.x, 2.2, floor.z, 0x9fd4ff, 8)
-  addGlow(48, 2.2, 0, 0xffb089, 8)
+  addGlow(hall.x, 2.2, hall.z, 0xf5faff, 10)
+  addGlow(floor.x, 2.2, floor.z, 0xf5faff, 10)
+  addGlow(48, 2.2, 0, 0xf5faff, 10)
+  // Use the existing point-light pool for real ceiling sources in the open terrace
+  // and entrances; no new permanent lights or changes to separately loaded rooms.
+  if (__STUDIO_TITLE__) {
+    glowSpots.push(
+      {x:-29,z:-48.3,y:3.45},{x:-22,z:-48.3,y:3.45},{x:-15.5,z:-48.3,y:3.45},
+      {x:conference.x,z:conference.z,y:3.6},{x:GALLERY_DOOR_AT.x,z:GALLERY_DOOR_AT.z,y:3.2},
+    )
+  }
 
   const moon = new THREE.Mesh(new THREE.SphereGeometry(2.2, 20, 14), new THREE.MeshBasicMaterial({ color: 0xd7efe4, toneMapped: false }))
   moon.position.set(-28, 32, -24)
@@ -1322,7 +1339,7 @@ export function createWorld(options: {
     hemi.color.setHex(night ? 0xa8c0e8 : dusk ? 0xffc9a0 : 0xfff0e0)
     hemi.groundColor.setHex(night ? LOOK.lookBounceNight : LOOK.lookBounceDay)
     fill.intensity = night ? 0.16 : dusk ? 0.22 : 0.26
-    lampMat.emissiveIntensity = night ? 0.65 : dusk ? 0.38 : 0.04
+    lampMat.emissiveIntensity = night ? 2.2 : dusk ? 0.9 : 0.04
     trimPulse = night ? 0.95 : dusk ? 0.62 : 0.28
     trim.emissiveIntensity = trimPulse
     waterMat.emissiveIntensity = night ? 0.4 : 0.08
@@ -1379,12 +1396,12 @@ export function createWorld(options: {
     const setting = THREE.MathUtils.smoothstep(elev, 0, 0.06)
     sun.intensity = (elev >= 0 ? 0.1 + (0.15 + day * 1.5 + dusk * 0.12) * setting : 0.1) * (seasonBear ? 0.88 : 1)
     sun.castShadow = day > 0.2
-    hemi.intensity = 0.24 + day * (__STUDIO_TITLE__ ? 0.48 : 0.66) // sky fill by day (less flat fill = real contrast); enough at night that the street never goes black
+    hemi.intensity = 0.30 + day * (__STUDIO_TITLE__ ? 0.42 : 0.60) // sky fill by day (less flat fill = real contrast); enough at night that the street never goes black
     hemi.color.copy(moonLight).lerp(__STUDIO_TITLE__ ? warmSkyFill : sunDay, day).lerp(sunDusk, dusk * 0.5)
     hemi.groundColor.setHex(LOOK.bounceNight).lerp(__STUDIO_TITLE__ ? coastalGroundFill : tmpA.setHex(LOOK.bounceDay), day)
-    fill.intensity = 0.02 + day * 0.25
+    fill.intensity = 0.045 + day * 0.225
     sun.shadow.intensity = 1 - day * 0.45 // soft daytime shadows, full at night
-    lampMat.emissiveIntensity = 0.06 + night * 1.7
+    lampMat.emissiveIntensity = 0.06 + night * 2.25
     trimPulse = 0.12 + night * 0.18
     trim.emissiveIntensity = trimPulse
     waterMat.emissiveIntensity = 0.04 + night * 0.07
@@ -1392,7 +1409,7 @@ export function createWorld(options: {
     groundMat.metalness = 0.02 + night * 0.04
     architecture.setNight(night)
     drinkStand.setNight(night)
-    for (const light of glow) light.intensity = Number(light.userData.night) * 1.4 * Math.max(0, night - 0.1) // warm street-light pools
+    for (const light of glow) light.intensity = Number(light.userData.night) * 1.4 * Math.max(0, night - 0.1) // neutral-white street-light pools
     poolNight = night
     // Zero-intensity point lights still increase the per-pixel shader light count.
     // During full Studio daylight, omit only lamps whose original contribution is
@@ -1465,7 +1482,7 @@ export function createWorld(options: {
             const n = near[i]
             if (!n || poolNight < 0.15) { l.intensity = 0; return }
             l.position.set(n.p.x, n.p.y, n.p.z)
-            l.intensity = 9 * poolNight
+            l.intensity = 12 * poolNight
           })
         }
       }

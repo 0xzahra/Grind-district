@@ -20,8 +20,8 @@ export function buildMemeGallery(scene: THREE.Scene, obstacles: Obstacle[], play
   const hall = new THREE.Group(); hall.name = 'Meme Gallery'; scene.add(hall)
   const frame = new THREE.MeshStandardMaterial({color:0x183e34, roughness:.62})
   const floor = new THREE.MeshStandardMaterial({color:__STUDIO_TITLE__ ? 0xece1c8 : 0xe5d8b6, roughness:.85, emissive:__STUDIO_TITLE__ ? 0x786141 : 0, emissiveIntensity:.23})
-  const glass = __STUDIO_TITLE__ ? new THREE.MeshStandardMaterial({color:0xc9e5dc,roughness:.14,emissive:0xffe5bd,emissiveIntensity:.32,opacity:.15,transparent:true,depthWrite:false}) : new THREE.MeshBasicMaterial({color:0x8cddc9,opacity:.16,transparent:true,depthWrite:false})
-  const lighting = new THREE.MeshBasicMaterial({color:__STUDIO_TITLE__ ? 0xffe4a9 : 0xc5ffe1})
+  const glass = __STUDIO_TITLE__ ? new THREE.MeshStandardMaterial({color:0xc9e5dc,roughness:.14,emissive:0xf5faff,emissiveIntensity:.43,opacity:.15,transparent:true,depthWrite:false}) : new THREE.MeshBasicMaterial({color:0x8cddc9,opacity:.16,transparent:true,depthWrite:false})
+  const lighting = new THREE.MeshBasicMaterial({color:__STUDIO_TITLE__ ? 0xf5faff : 0xc5ffe1})
   function box(x:number,y:number,z:number,w:number,h:number,d:number,m:THREE.Material) {
     const o = new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m); o.position.set(x,y,z); hall.add(o); return o
   }

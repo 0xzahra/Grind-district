@@ -27,7 +27,8 @@ console.log('Room lighting: outdoor curves unchanged; room HDRI and highlight-on
 // layer, rather than the opaque facade whose alpha mask clips those pixels.
 const architecture=readFileSync(new URL('../src/architecture.ts',import.meta.url),'utf8')
 assert.match(architecture,/emissiveMap:m\.emissiveMap,emissiveIntensity:\.18/)
-assert.match(architecture,/nightMats\.push\(\{m:glass,day:\.18,night:1\.15\}\)/)
+assert.match(architecture,/nightMats\.push\(\{m:glass,day:\.18,night:1\.65\}\)/)
+assert.match(architecture,/#f7fbff/); // neutral-white lit window gradient
 assert.match(architecture,/privateHouseFacade\.transparent = false/)
 assert.match(architecture,/privateHouseFacade\.opacity = 1/)
 assert.doesNotMatch(architecture,/new THREE\.PointLight/)
