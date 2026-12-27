@@ -5,6 +5,7 @@ import { lessonDisplayTitle } from './lessonDisplayTitle.ts'
 import { careersOpen, nextMission, worldOf } from './worlds.ts'
 import { getCareer } from './career.ts'
 import { JOBS } from './careerData.ts'
+import { scamInboxReady } from './scamInboxPractice.ts'
 
 export type Step = { text: string; sub: string; go: string }
 
@@ -16,6 +17,8 @@ export function nextStep(): Step {
   const seen = (k: string) => { try { return !!localStorage.getItem(slotKey() + '.' + k) } catch { return true } }
   // Only for a new player: someone with several courses on another device (no flag here) is past this.
   if (passed.length < 2 && !seen('cvSeen')) return { text: 'See your course on your CV', sub: 'Profile · see your first lesson pass', go: 'panel:profile' }
+  // Reconnect tomorrow's existing case files to the HUD, without adding quests, money or XP.
+  if (s.skills.internet?.passed && scamInboxReady()) return { text: 'Investigate today’s Scam Inbox cases', sub: 'A follow-up case is now open · play-money practice', go: 'practice:scamInbox' }
   const c = getCareer()
   const job = JOBS.find((j) => j.id === c.job)
   const mission = nextMission()

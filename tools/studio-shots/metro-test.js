@@ -3,7 +3,7 @@ import { createMetro,STATIONS } from '../../src/metro.ts'
 let arrived=[]
 const scene=new T.Scene(), m=createMetro(scene,{onArrive:id=>arrived.push(id)})
 const assert=(ok,msg)=>{if(!ok)throw Error(msg)}
-const skins=['body','window-strip','band'].map(k=>scene.getObjectByName('metro-middle-exterior-'+k))
+const skins=['body','window-strip','band','fittings','door-a','door-b'].map(k=>scene.getObjectByName('metro-middle-exterior-'+k))
 const hud=document.querySelector('#ride-hud'),exit=hud.querySelector('.rh-exit'),view=hud.querySelector('.rh-view')
 function test(){
  const pairs=[]

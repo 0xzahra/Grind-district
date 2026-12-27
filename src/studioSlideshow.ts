@@ -15,7 +15,7 @@ export const studioScenes = [
   hd('populated-park-zoo','Grind Zoo'),
   hd('populated-beach','Grind Beach and sea'),
   hd('populated-metro-station','Grind Metro station'),
-  // The original carriage image already showed real seated riders.
+  // The carriage keeps its original camera and real seated riders; side windows show the actual scenery.
   hd('metro-cabin-resting','Inside Grind Metro'),
 ] as const
 

@@ -4,6 +4,7 @@ import { hallCrowd, STUDENTS } from './hallCrowd.ts'
 // Scenery beyond the walkable city (the map ends at the promenade). Everything repeated is instanced, so the
 // whole beach is about ten draw calls; the sea's waves are a scrolling normal map.
 import * as THREE from 'three'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { palmCrownGeometry, palmLeafMaterial } from './trees.ts'
 import type { Graphics } from './logic.ts'
 
@@ -161,6 +162,28 @@ export function createBeach(scene: THREE.Scene, graphics: Graphics): { tick: (dt
       ...rows.flatMap(([x,z])=>[{x:x-2,y:.02,z:z+2.0,yaw:Math.PI*.66},{x:x-.9,y:.02,z:z+2.3,yaw:-Math.PI*.55}])]
 
     hallCrowd(visitors,pairs,STUDENTS.slice(0,2),{cap:hi?pairs.length:4,pose:'stand'})
+    // Two occupied social tables on dry sand, in the actual original opening shoreline view.
+    // Use two merged furnishing batches (no extra textures, lights or colliders outside the city).
+    const social=new THREE.Group();social.name='beach-social-seating';group.add(social)
+    const timber:THREE.BufferGeometry[]=[],cushions:THREE.BufferGeometry[]=[]
+    const put=(parts:THREE.BufferGeometry[],w:number,h:number,d:number,x:number,y:number,z:number)=>parts.push(new THREE.BoxGeometry(w,h,d).translate(x,y,z))
+    const clusters=[{x:35.1,z:-72.9},{x:58.8,z:-76.8},{x:-19,z:-77.0}]
+    const occupied:{x:number;y:number;z:number;yaw:number}[]=[]
+    for(const {x,z} of clusters){
+      put(timber,1.7,.11,1,x,.68,z)
+      for(const dx of [-.66,.66])for(const dz of [-.37,.37])put(timber,.095,.62,.095,x+dx,.31,z+dz)
+      for(const side of [-1,1]){
+        const sz=z+side*.95
+        put(timber,1.8,.12,.46,x,.39,sz)
+        for(const dx of [-.73,.73])put(timber,.11,.34,.34,x+dx,.17,sz)
+        put(cushions,1.69,.07,.42,x,.485,sz)
+        occupied.push({x,y:.02,z:sz,yaw:side<0?0:Math.PI})
+      }
+    }
+    for(const [name,parts,color] of [['beach-social-timber',timber,0xbe9869],['beach-social-cushions',cushions,0x1c604b]] as const){
+      const mesh=new THREE.Mesh(mergeGeometries(parts)!,new THREE.MeshStandardMaterial({color,roughness:.85}));mesh.name=name;mesh.castShadow=hi;mesh.receiveShadow=true;social.add(mesh);parts.forEach(g=>g.dispose())
+    }
+    hallCrowd(visitors,occupied,STUDENTS.slice(0,4),{cap:hi?occupied.length:2,seatY:.52})
   }
 
   // A lifeguard tower in the middle of the beach.

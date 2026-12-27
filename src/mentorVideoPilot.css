@@ -36,3 +36,6 @@
 .studio .st-film-options {font-size:.9rem;color:var(--st-copy);margin:.4rem 0;text-align:center}
 .studio .st-film-options summary {cursor:pointer;min-height:44px;align-content:center}
 .studio .st-film-options button {margin:.2rem}
+
+/* Native captions remain legible on narrow portrait films and above transport controls. */
+.st-mentor-video::cue {color:#fff;background:rgba(8,25,20,.94);font-size:clamp(.82rem,2.8vw,1.25rem);line-height:1.3}

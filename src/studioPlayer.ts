@@ -524,10 +524,11 @@ export function studio(f:Film,o:Options){
      captions.dataset.campusLayerCaptions=''
      captions.kind='captions';captions.srclang='en';captions.label='English'
      captions.src=mentorSegment.file.split('?')[0]!.replace(/\.mp4$/,'.en.vtt')
-     if(studioMotion)captions.onload=()=>{
-      // Leave the lower diagram clear. Use the user's own native CC control.
+     captions.onload=()=>{
+      // Position captions above the transport/scrubber; keep the lower teaching diagram
+      // clear on motion clips. This changes presentation, not any cue text or timing.
       for(const cue of Array.from(captions.track.cues??[]))if('snapToLines' in cue){
-       const c=cue as VTTCue;c.snapToLines=false;c.line=31
+       const c=cue as VTTCue;c.snapToLines=false;c.line=studioMotion?31:72;c.size=Math.min(c.size||100,86)
       }
      }
      video.append(captions);captions.track.mode='showing'

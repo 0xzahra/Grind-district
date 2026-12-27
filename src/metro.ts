@@ -224,8 +224,16 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
     if (k === 1) { body.name="metro-middle-exterior-body";w.name="metro-middle-exterior-window-strip";b.name="metro-middle-exterior-band";middleSkin.push(body,w,b) }
     if (coach) {
       body.position.y+=.11; skirt.scale.set(.68,.66,.63); skirt.position.y=.39
-      c.add(coach.fixed.clone())
+      const exteriorFittings=coach.fixed.clone();c.add(exteriorFittings)
       const a=coach.leaves[0].clone(),d=coach.leaves[1].clone();c.add(a,d);doors.push([a,d])
+      // The exterior plug-door recesses are opaque geometry. From inside the
+      // actual cabin has its own door/window frames, so hide the exterior
+      // fittings too (not just the shell) to expose the real scenery.
+      if(k===1){
+        exteriorFittings.name='metro-middle-exterior-fittings'
+        a.name='metro-middle-exterior-door-a';d.name='metro-middle-exterior-door-b'
+        middleSkin.push(exteriorFittings,a,d)
+      }
     }
     if (k === 0 || k === CARS - 1) {
       const nose = new THREE.Mesh(new THREE.SphereGeometry(1.35, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), white); nose.rotation.x = k === 0 ? Math.PI / 2 : -Math.PI / 2; nose.scale.set(1, 1.6, 0.95); nose.position.set(0, 1.5, (k === 0 ? 1 : -1) * (CAR / 2 - 0.3)); c.add(nose)

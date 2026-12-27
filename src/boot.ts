@@ -17,7 +17,8 @@ import '@fontsource/outfit/latin-800.css'
 import { chooseAge } from './playControls.ts'
 import { mountMenu, hasAccountSession } from './menu.ts'
 import { mountEntry } from './entry.ts'
-import { loadSave, currentRecapPlayer } from './state.ts'
+import { loadSave, currentRecapPlayer, slotKey } from './state.ts'
+import { CITY_RESUME_KEY, shouldResumeCity } from './cityResume.ts'
 import { initStudioGuestWardrobe } from './wardrobe.ts'
 import { SAVE_KEY } from './logic.ts'
 import { beginRecap } from './dayRecap.ts'
@@ -87,8 +88,18 @@ const launchStatus = document.getElementById('entry-launch-status')
 let opening = false
 let retriedLaunch = false
 let stopPreview: () => void = () => {}
+// A page reload while playing is not a new first-time visit. Consume this
+// tab's last successful reveal marker, then set it again only on a real reveal.
+const cityNavigationType=(performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming|undefined)?.type??''
+let resumeCityMarker:string|null=null
+try {
+  resumeCityMarker=sessionStorage.getItem(CITY_RESUME_KEY)
+  sessionStorage.removeItem(CITY_RESUME_KEY)
+} catch { /* storage is optional */ }
+
 
 function revealCity() {
+  try { sessionStorage.setItem(CITY_RESUME_KEY,slotKey()) } catch { /* private mode */ }
   beginRecap(currentRecapPlayer)
   step('enter_city')
   menu.hidden = true
@@ -418,5 +429,11 @@ try {
     const note = document.getElementById('menu-note')
     if (note) note.textContent = 'Opening again…'
     window.setTimeout(() => { void begin() }, 280)
+  } else if (resumeCityMarker && shouldResumeCity({
+    navigationType:cityNavigationType,marker:resumeCityMarker,slot:slotKey(),
+    explicitRoute:studyMode||guidedStarter||entryUrl.searchParams.has('lesson')||entryUrl.searchParams.has('practice')||entryUrl.searchParams.has('metas')||entryUrl.searchParams.has('tour'),
+    guestAllowed:sessionStorage.getItem('gd.guest.path')==='city',signedIn:hasAccountSession()
+  })) {
+    window.setTimeout(() => { if(!opening)void begin() }, 0)
   }
 } catch { /* private mode */ }

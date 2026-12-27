@@ -328,7 +328,7 @@ export async function startCity(onReveal: () => void, onFail: (error: unknown) =
   })
   let travelHook: (title: string, enter?: boolean) => void = () => {}
   performance.mark('gd:world')
-  const crowd = createCrowd(scene, (x, z) => districtName(x, z))
+  const crowd = createCrowd(scene, (x, z) => districtName(x, z), world.obstacles, world.hotspots)
   const greetBtn = document.createElement('button')
   greetBtn.type = 'button'; greetBtn.id = 'greet'; greetBtn.className = 'glass-fab greet-fab'; greetBtn.textContent = 'Greet'; greetBtn.hidden = true
   document.body.append(greetBtn)
@@ -1959,6 +1959,7 @@ const apiAgents = createRemoteAgents(scene)
       else { firstOpened = false; travelHook('Campus', false) }
       return
     }
+    if (go === 'practice:scamInbox') { setCC(false); ui.close(); void import('./practiceLab.ts').then(m => m.runLab('scams',true,{space:'scamInbox'})); return }
     if (go.startsWith('career:')) { window.dispatchEvent(new CustomEvent('gd:career', { detail: go.slice(7) })); return }
     if (go.startsWith('course:')) { window.dispatchEvent(new CustomEvent('gd:course', { detail: go.slice(7) })); return }
     if (go.startsWith('cert:')) { void import('./certs.ts').then((m) => m.openCertificate(go.slice(5) as SkillId)); return }
@@ -3419,7 +3420,10 @@ const apiAgents = createRemoteAgents(scene)
       districtExplorer = openDistrictExplorer({ camera, obstacles: world.obstacles, onClose: () => {
         districtExplorer = null
         cameraReady = false; input.clear()
-        world.tick(elapsed, focus.set(pos.x, 0, pos.z)); physSky.setPhase(dayPhase, focus)
+        // The world focus is the moving train, not the parked avatar at its original station.
+    // This keeps window views, nearby pools of light and street detail attached to the landscape.
+    const metroFocus = metro?.riding ? metro.view() : null
+    world.tick(elapsed, focus.set(metroFocus?.x ?? pos.x, 0, metroFocus?.z ?? pos.z)); physSky.setPhase(dayPhase, focus)
       } })
     }).catch(() => ui.toast('District Explorer is unavailable on this device.')).finally(() => { explorerOpening = false })
   })
@@ -4515,6 +4519,8 @@ const apiAgents = createRemoteAgents(scene)
       const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw)
       camera.position.set(e.x, e.y, e.z)
       camera.lookAt(e.x + fx * 4, e.y + 0.5 - camPitch * 2.6, e.z + fz * 4)
+      // An elevated train travels far beyond the original station; keep the real sky with the rider.
+      physSky.sky.position.copy(camera.position)
     }
     else if (firstPerson) {
       // First person: the camera at your eyes (lower when seated), looking where the camera looks.

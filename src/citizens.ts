@@ -1,5 +1,6 @@
 import type { BodyId, DroneId, MaskId } from './logic.ts'
 import { galleryPoint as gp } from './galleryPlan.ts'
+import { blocked, resolveCollision, type Obstacle } from './physics.ts'
 
 export type CitizenSpec = {
   rank: string
@@ -16,6 +17,8 @@ export type CitizenSpec = {
   pair?: number
   /** Keeps to its own place (the Chain Gallery visitors): never picked to sit on a plaza bench. */
   stay?: boolean
+  /** A real nearby venue threshold, rather than an arbitrary street point. */
+  entrance?: { x: number; z: number; title: string }
 }
 
 export type CitizenSim = {
@@ -103,6 +106,19 @@ export const CITIZENS: CitizenSpec[] = [
 
 for (const c of CITIZENS) for (const pt of c.points) { const r = Math.hypot(pt.x, pt.z); if (r < 3.2 && r > 1e-3) { pt.x *= 3.2 / r; pt.z *= 3.2 / r } }
 
+/** Give a handful of existing street residents genuine destinations at the venues
+ * their original local routes already approach. Never add a new NPC or enter a blocked shell. */
+export function civicCitizenSpec(spec: CitizenSpec, index: number, obstacles: readonly Obstacle[], venues: readonly { id: string; x: number; z: number; title: string }[]): CitizenSpec {
+  const destinations: Record<number,string> = {0:'learn',1:'trade',2:'meme-gallery',5:'learn'}
+  const id=destinations[index], door=venues.find(v=>v.id===id)
+  if(!door || spec.stay || spec.pause || blocked(obstacles,door.x,door.z,.45)) return spec
+  const points=spec.points.map(p=>({...p}))
+  const end=points[points.length-1]
+  if(!end || Math.hypot(end.x-door.x,end.z-door.z)>22) return spec
+  points.push({x:door.x,z:door.z})
+  return {...spec,points,entrance:{x:door.x,z:door.z,title:door.title}}
+}
+
 export function bootCitizens(): CitizenSim[] {
   return CITIZENS.map((spec) => {
     const start = spec.points[0] ?? { x: 0, z: 0 }
@@ -135,15 +151,17 @@ function along(pts: { x: number; z: number }[], t: number): { x: number; z: numb
 function nextLeg(person: CitizenSim, focus?: { x: number; z: number }): void {
   const pts = person.spec.points
   for (let tries = 0; tries < 6; tries++) {
+    const visit = !!person.spec.entrance && Math.random() < .36
     const end = Math.random() < 0.3
-    const t = end ? (Math.random() < 0.5 ? 0 : 1) : Math.random()
+    const t = visit ? 1 : end ? (Math.random() < 0.5 ? 0 : 1) : Math.random()
     const p = along(pts, t)
-    const side = (Math.random() - 0.5) * 1.2
+    const side = visit ? 0 : (Math.random() - 0.5) * 1.2
     const x = p.x - p.dz * side, z = p.z + p.dx * side
     if (Math.hypot(x - person.x, z - person.z) < 2.5 && tries < 5) continue
     person.tx = x; person.tz = z
     person.pace = person.spec.speed * (0.8 + Math.random() * 0.45)
-    if (end && focus && Math.random() < 0.35) person.inside = -1
+    // Only genuine venue thresholds may trigger an off-camera visit; no arbitrary sidewalk disappearance.
+    person.inside = visit && focus ? -1 : undefined
     return
   }
 }
@@ -152,7 +170,7 @@ function nextLeg(person: CitizenSim, focus?: { x: number; z: number }): void {
  * Move everyone one step. `solids` (the player, the robot) are walked round, never into, and people keep
  * apart from each other. A coarse grid keeps the neighbour checks local.
  */
-export function stepCitizens(people: CitizenSim[], dt: number, solids: Solid[] = [], focus?: { x: number; z: number }, easeStops=false): void {
+export function stepCitizens(people: CitizenSim[], dt: number, solids: Solid[] = [], focus?: { x: number; z: number }, easeStops=false, streetObstacles: readonly Obstacle[]=[]): void {
   for (const person of people) {
     if (person.spec.points.length < 2) continue
     if (person.inside !== undefined && person.inside > 0) {
@@ -232,6 +250,14 @@ export function stepCitizens(people: CitizenSim[], dt: number, solids: Solid[] =
     person.z += uz * step
   }
   separate(people, solids)
+  // Resolve against nearby world geometry as well as people/vehicles. Gallery-local
+  // characters keep their separate indoor routing. Filtering keeps the cost bounded.
+  if(streetObstacles.length)for(const person of people){
+    if(person.spec.stay || (person.inside??0)>0)continue
+    const nearby=streetObstacles.filter(o=>o.kind==='circle' ? Math.abs(o.x-person.x)<o.r+1 && Math.abs(o.z-person.z)<o.r+1 : Math.abs(o.x-person.x)<o.hx+1 && Math.abs(o.z-person.z)<o.hz+1)
+    const velocity={x:0,z:0};resolveCollision(person,velocity,nearby,.34)
+  }
+
   for (const person of people) {
     // Nobody walks through the Grind Ring stand at the centre of the plaza: slide round its deck instead.
     const r = Math.hypot(person.x, person.z)
