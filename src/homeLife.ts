@@ -265,15 +265,21 @@ export function buildHomeLife(c: HomeCtx): void {
       doorway(4.6, 1.84, 'z', 1.12, 4.7, 2.36, -Math.PI / 2 + 0.12)
     } // Studio: one private bedroom entrance, not a passage to the pool.
 
-    // =================== BATHROOM (north end of the pool room) ===================
-    const x0 = __STUDIO_TITLE__ ? 6.0 : 7.3, x1 = E, z0 = -0.72, z1 = 1.45
-    solid(c.wall, new THREE.BoxGeometry(0.12, H, 0.95), x0, H / 2, z0 + 0.475) // west wall; the door is south of it
+    // =================== BATHROOM (north end of the utility room) ===================
+    const x0 = 6.15, x1 = E, z0 = -0.72, z1 = 2.6
+    // Wider room with a 1.4m private doorway. Both wall ends are solid; the open
+    // door folds into the bathroom, not into the passage to the laundry/pool.
+    const doorNorth = 0.12, doorSouth = 1.52
+    for (const [a, b] of [[z0, doorNorth], [doorSouth, z1]]) {
+      solid(c.wall, new THREE.BoxGeometry(0.12, H, b-a), x0, H/2, (a+b)/2)
+      block(x0, (a+b)/2, 0.09, (b-a)/2)
+    }
     const south = solid(c.wall, new THREE.BoxGeometry(x1 - x0 + 0.06, H, 0.12), (x0 + x1) / 2 - 0.03, H / 2, z1)
-    block(x0, z0 + 0.475, 0.1, 0.5); block((x0 + x1) / 2, z1, (x1 - x0) / 2 + 0.05, 0.1)
+    block((x0 + x1) / 2, z1, (x1 - x0) / 2 + 0.05, 0.1)
     solid(M.tile, new THREE.PlaneGeometry(x1 - x0 - 0.06, z1 - z0 - 0.06).rotateX(-Math.PI / 2), (x0 + x1) / 2 + 0.03, 0.05, (z0 + z1) / 2 - 0.03).castShadow = false
-    doorway(x0, 0.82, 'z', 1.14, x0 + 0.1, 1.33, 0.12, M.white) // opens inward, against the south wall
+    doorway(x0, (doorNorth+doorSouth)/2, 'z', doorSouth-doorNorth, x0 + 0.1, doorSouth-0.08, 0.12, M.white)
     // Vanity basin under a mirror on the north wall; tiling to shoulder height.
-    const VX = __STUDIO_TITLE__ ? 7.0 : 7.95, VZ = z0 + 0.25
+    const VX = 7.0, VZ = z0 + 0.25
     solid(M.oak, new THREE.BoxGeometry(0.8, 0.78, 0.46), VX, 0.39, VZ)
     block(VX, VZ, 0.42, 0.26)
     box(M.white, 0.84, 0.05, 0.5, VX, 0.78, VZ)
@@ -287,7 +293,7 @@ export function buildHomeLife(c: HomeCtx): void {
       box(M.mirror, 0.7, 0.9, 0.012, VX, 1.1, z0 + 0.04)
     })
     // Toilet against the east wall.
-    const TX = x1 - 0.42, TZ = 0.95
+    const TX = x1 - 0.42, TZ = 1.86
     solid(M.white, mergeGeometries([new THREE.BoxGeometry(0.2, 0.42, 0.42).translate(0.22, 0.62, 0), new THREE.CylinderGeometry(0.2, 0.15, 0.4, 16).scale(1.25, 1, 1).translate(-0.12, 0.2, 0), new THREE.TorusGeometry(0.17, 0.035, 8, 18).rotateX(Math.PI / 2).scale(1.25, 1, 1).translate(-0.12, 0.42, 0)])!, TX, 0, TZ)
     block(TX - 0.05, TZ, 0.36, 0.25)
     box(M.chrome, 0.02, 0.03, 0.08, x1 - 0.2, 0.84, TZ)
@@ -367,9 +373,9 @@ export function buildHomeLife(c: HomeCtx): void {
     } })
   }
 
-  // =================== GARDEN (a planter beside the pool) and a lounger to rest on ===================
+  // =================== GARDEN and a rest bench ===================
   {
-    const GX = 4.98, G0 = 3.7, G1 = 6.9, mid = (G0 + G1) / 2
+    const GX = 4.98, G0 = 4.4, G1 = 6.9, mid = (G0 + G1) / 2
     solid(M.terracotta, new THREE.BoxGeometry(0.46, 0.42, G1 - G0), GX, 0.21, mid)
     block(GX, mid, 0.26, (G1 - G0) / 2)
     box(M.soil, 0.38, 0.02, G1 - G0 - 0.08, GX, 0.405, mid)
@@ -386,20 +392,20 @@ export function buildHomeLife(c: HomeCtx): void {
     plants.raycast = () => undefined
     // Watering can.
     cyl(M.steel, 0.09, 0.09, 0.18, GX + 0.45, 0.04, G0 + 0.1, 12); put(M.steel, new THREE.CylinderGeometry(0.012, 0.018, 0.22, 8), GX + 0.58, 0.16, G0 + 0.1, 0, 0, -0.9); put(M.steel, new THREE.TorusGeometry(0.06, 0.008, 6, 12, Math.PI), GX + 0.45, 0.22, G0 + 0.1)
-    c.use({ id: 'garden', x: GX + 0.6, z: mid, r: 0.9, title: 'Kitchen garden', body: 'Tomatoes, peppers and herbs in a planter by the water.', enter: 'Tend the garden', run: () => {
+    c.use({ id: 'garden', x: GX + 0.6, z: mid, r: 0.9, title: 'Kitchen garden', body: 'Tomatoes, peppers and herbs in the utility garden.', enter: 'Tend the garden', run: () => {
       c.busy(2.4, c.ox + GX + 0.55, c.oz + mid, -Math.PI / 2)
       c.toast('Watered, weeded, and three ripe tomatoes picked.')
     } })
-    // Sun lounger at the south end of the pool.
+    // Rest bench at the south end of the utility area.
     const PX = 7.35, PZ = d / 2 - 0.5
     solid(M.oak, new THREE.BoxGeometry(1.9, 0.06, 0.62), PX, 0.27, PZ)
     block(PX, PZ, 0.95, 0.3)
     for (const sx of [-0.85, 0.85]) for (const sz of [-0.26, 0.26]) box(M.oak, 0.05, 0.24, 0.05, PX + sx, 0.04, PZ + sz)
     box(M.cushion, 1.84, 0.08, 0.56, PX, 0.3, PZ)
     box(M.towel, 0.4, 0.07, 0.44, PX - 0.68, 0.38, PZ)
-    c.use({ id: 'lounger', x: PX, z: PZ - 0.75, r: 0.8, title: 'Pool lounger', body: 'Put your feet up by the water.', enter: 'Lie down and rest', run: () => {
+    c.use({ id: 'lounger', x: PX, z: PZ - 0.75, r: 0.8, title: 'Rest bench', body: 'Put your feet up at home.', enter: 'Lie down and rest', run: () => {
       c.sit({ x: c.ox + PX + 0.85, z: c.oz + PZ, yaw: Math.PI / 2, y: 0.38, pose: 'lie' }) // head to the west end
-      c.toast('Feet up by the pool. Rested.')
+      c.toast('Feet up at home. Rested.')
     } })
   }
 

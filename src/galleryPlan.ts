@@ -4,6 +4,8 @@
 // TO MOVE THE GALLERY: change GALLERY_AT (the centre of the hall, world metres). Everything else follows it. It now stands on
 // the Builders Hub's old spot, south-west of the plaza. The hall is 19 m wide (x) and 24 m deep (z); the doorway faces north.
 
+import { vrGroundHeight } from './parkVrModel.ts'
+
 export const GALLERY_AT = { x: -19.8, z: 32.8 }
 
 /** The Builders Hub street building (the Hub itself stays in the menu). Hidden since the Chain Gallery took its spot; true brings the building back (and move GALLERY_AT). */
@@ -37,6 +39,8 @@ export const inGallery = (x: number, z: number): boolean => x > CITY_GALLERY.x0 
 // The gallery slab tops out at 10 cm, above the plaza paving. Use the same support for all walkers.
 export const streetHeight = (x: number, z: number) => {
   if (inGallery(x, z)) return 0.11
+  const vrSupport=vrGroundHeight(x,z)
+  if(vrSupport!==null)return vrSupport
   if (typeof __STUDIO_TITLE__ !== 'undefined' && __STUDIO_TITLE__) {
     // Actual timber deck tops, including the narrow yacht pier.
     if (x >= 42.9 && x <= 45.1 && z >= -51.8 && z <= -47.4) return 0.15

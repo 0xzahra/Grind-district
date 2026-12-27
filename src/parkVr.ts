@@ -5,15 +5,15 @@ import { mergeStatic } from './batch.ts'
 import type { Arch } from './homes.ts'
 import type { ParkCtx } from './parkPlus.ts'
 import { cube, put, sign, std, glow } from './travel.ts'
-import type { VrTheme } from './parkVrModel.ts'
-export const VR_PAVILION = { x:-135.5,z:108.8,w:12.8,d:10.4,entryZ:115.7 }
+import { VR_PAVILION, VR_FLOOR, type VrTheme } from './parkVrModel.ts'
+export { VR_PAVILION } from './parkVrModel.ts'
 export function buildParkVr(A:Arch,X:ParkCtx) {
   const {x,z,w,d,entryZ}=VR_PAVILION
   const g=new THREE.Group();g.name='Grind Immersion VR arcade';g.position.set(x,0,z);A.add(0,g)
   const stone=std(0xe7dac3,.62),green=std(0x173e32,.38,.18),gold=std(0xc6a36b,.34,.6),dark=std(0x162522,.55),leather=std(0x507b69,.83),cyan=glow(0x5cf3d1),blue=glow(0x88aaff),opal=glow(0xffe9be)
   const b=(W:number,H:number,D:number,m:THREE.Material,xx:number,yy:number,zz:number)=>cube(g,W,H,D,m,xx,yy,zz,false)
-  b(w+.6,.16,d+.6,stone,0,.08,0);b(w, .05,d,dark,0,.19,0)
-  b(2.6,.08,6,stone,0,.04,d/2+3);b(w+.55,.22,d+.55,stone,0,4.25,0)
+  b(w+2*VR_FLOOR.margin,VR_FLOOR.plinth,d+2*VR_FLOOR.margin,stone,0,VR_FLOOR.plinth/2,0);b(w,.05,d,dark,0,VR_FLOOR.top-.025,0)
+  b(VR_FLOOR.pathWidth,VR_FLOOR.approach,VR_FLOOR.pathLength,stone,0,VR_FLOOR.approach/2,d/2+VR_FLOOR.pathLength/2);b(w+.55,.22,d+.55,stone,0,4.25,0)
   b(w+.65,.08,d+.65,gold,0,4.4,0);b(w+.25,.22,.18,green,0,3.87,d/2+.08)
   b(w+.4,.045,.1,cyan,0,3.74,d/2+.18)
   for(const xx of [-w/2,w/2])for(const zz of [-d/2,d/2]) {b(.27,4.15,.27,green,xx,2.1,zz);b(.08,3.7,.08,gold,xx,2.02,zz+.15)}

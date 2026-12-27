@@ -1106,7 +1106,7 @@ const apiAgents = createRemoteAgents(scene)
   }
   // Test hook: ?room=<hotspot id|action> walks you into that room after boot. Only moves the local player.
   const roomParam = new URLSearchParams(location.search).get('room')
-  if (roomParam) Object.assign(window, { __roomObstacles: () => ({ obs: interiors.obstacles(), r: PLAYER_R, at: { ...pos } }) }) // read-only, for the walk-path check
+  if (roomParam) Object.assign(window, { __roomObstacles: () => ({ obs: homes?.inside ? homes.obstacles() : interiors.obstacles(), r: PLAYER_R, at: { ...pos }, area: homes?.inside ?? interiors.inside, avatarY: avatar.object.position.y, cameraYaw: camYaw }) }) // read-only, for walking and floor grounding checks
   if (roomParam) window.setTimeout(() => {
     const spot = world.hotspots.find((h) => (h.id === roomParam || h.action === roomParam) && interiors.roomFor(h.id))
     if (spot) travelTo(spot, () => enterRoom(spot))
