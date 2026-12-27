@@ -5,6 +5,8 @@ import { studio,node } from './studioPlayer.ts'
 import { COURSE_CASH, money } from './logic.ts'
 import { courseById } from './courses.ts'
 import { analyticsReceipt } from './analyticsConsent.ts'
+import { starterMission } from './starterMission.ts'
+import { isEnglish } from './i18n.ts'
 
 const params = new URLSearchParams(location.search)
 const id = params.get('lesson') ?? 'challenge'
@@ -66,13 +68,22 @@ async function mountStarter() {
       const mission=node('button','st-go','Enter city & investigate a case');mission.type='button'
       mission.onclick=()=>leaveStarter(true,true)
       receipt.append(mission)
+      if (container.querySelector('.gd-starter-mission')) {
+        receipt.classList.add('sm-mission-receipt')
+        receipt.prepend(mission)
+        const share=node('button','st-go','Share lesson result');share.type='button'
+        const shareStatus=node('p','');shareStatus.setAttribute('role','status')
+        share.onclick=async()=>{
+          const text='I restored the ordering page in Grind District: '+course.questions.length+' / '+course.questions.length+' Internet decisions solved. Practice free: '+location.origin+'/'
+          if(navigator.share){try{await navigator.share({title:'Grind District · Internet mission',text});return}catch(e){if((e as Error).name==='AbortError')return}}
+          try{await navigator.clipboard.writeText(text);shareStatus.textContent='Result copied.'}catch{const copy=node('textarea');copy.readOnly=true;copy.value=text;copy.setAttribute('aria-label','Shareable lesson result');shareStatus.replaceChildren(copy);copy.select()}
+        }
+        receipt.append(share,shareStatus);enter.classList.add('sm-secondary');share.classList.add('sm-secondary')
+      }
     }
     panel.prepend(receipt)
   }
-  container.replaceChildren(studio(film,{
-    standaloneStarter:true, back, leave:back, autoplay:true, skipOpening:!!save.skills.internet?.passed,
-    track:(_i,checking)=>{if(checking)step('exercise_start',{course:'internet'})},
-    finish:(answers,missed)=>{
+  const finish = (answers:number[], missed:Set<number>) => {
       const picks = answers.slice(0,course.questions.length)
       if(picks.length!==course.questions.length || picks.some(n=>n<0))return
       if(!starterGuest() || slotKey()!==guestSlot || getSave()!==save){
@@ -88,8 +99,19 @@ async function mountStarter() {
       if(!outcome.ok){showReceipt(outcome.already?'Already on your CV.':'Return to the lesson and try again.');return}
       recordLessonDay();step('lesson_complete',{course:'internet'})
       showReceipt('Filed to your CV.'+(pay?' +'+money(pay)+' practice bonus.':'')+(outcome.stipend?' Campus stipend credited in play money.':''))
-    }
+  }
+  const trackDecision = () => step('exercise_start',{course:'internet'})
+  const watch = () => container.replaceChildren(studio(film,{
+    standaloneStarter:true, back, leave:back, autoplay:true, skipOpening:!!save.skills.internet?.passed,
+    track:(_i,checking)=>{if(checking)trackDecision()},
+    finish,
   }))
+  // Only a fresh English adult guest gets the activity first. Shared clips,
+  // junior/teen, signed-in, translated and already-earned paths stay intact.
+  if (isEnglish() && !save.skills.internet?.passed && course.questions.length === 3) {
+    // Mount before any completion (and keep the existing receipt/grading path).
+    container.replaceChildren(starterMission({course,film,back,watch,track:trackDecision,finish}))
+  } else watch()
 }
 
 if(film){

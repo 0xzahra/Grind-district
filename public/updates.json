@@ -1786,6 +1786,13 @@
       "body": "Leaderboard entries now use the current player account and username, so old course records cannot lead to a missing profile.",
       "push": false,
       "email": false
+    },
+    {
+      "id": "u1227-internet-mission",
+      "title": "Restore McGrind’s ordering page",
+      "body": "New adult English guest learners can solve the Internet lesson as a short interactive mission, earn the usual learning record and continue to Scam Inbox. The full film and explanation are still available.",
+      "push": false,
+      "email": false
     }
   ]
 }
