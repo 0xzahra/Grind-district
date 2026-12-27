@@ -312,3 +312,15 @@
   html[data-ui='light'] body.studio-hud-mounted .studio-first-step { background: #fffdf7 !important; border-color: #10272033 !important; color: #102720 !important; }
   html[data-ui='light'] body.studio-hud-mounted .studio-first-step button { color: #102720 !important; -webkit-text-fill-color: currentColor !important; }
 }
+
+@layer playControls {
+  html body #sheet .climate-compact button.climate-option:not([aria-pressed="true"]) {
+    background: #193f33 !important; color: #fff8e8 !important;
+    -webkit-text-fill-color: #fff8e8 !important; text-shadow: none !important;
+    border-color: #648a79 !important;
+  }
+  html body #sheet .climate-compact button.climate-option[aria-pressed="true"] {
+    background: #bce8ce !important; color: #12372a !important;
+    -webkit-text-fill-color: #12372a !important; text-shadow: none !important;
+  }
+}

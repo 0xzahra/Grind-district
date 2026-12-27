@@ -1,3 +1,4 @@
+import { SUMMIT_RECEPTION } from './summitPlan.ts'
 import { STUDIO_STONE, STUDIO_BRASS, STUDIO_FRAME, studioPortal, studioCampusCrown, studioLimestoneMaps } from './studioStreets.ts'
 // City architecture kit: every civic building, shop and house is built from the same parts and merged
 // per material across the whole city (about a dozen draw calls in total, whatever the building count).
@@ -824,6 +825,8 @@ export function createArchitecture(o: {
       push(led, new THREE.BoxGeometry(w + 1.34, e, e).translate(x, top, z - (d + 1.3) / 2))
       push(led, new THREE.BoxGeometry(e, e, d + 1.34).translate(x + (w + 1.3) / 2, top, z))
       push(led, new THREE.BoxGeometry(e, e, d + 1.34).translate(x - (w + 1.3) / 2, top, z))
+      // Builders Hub has real furnished window bays; specialised shop/cafe interiors keep their own furniture.
+      if (__STUDIO_TITLE__ && spec.title === 'Builders Hub') fitOut(w,d,x,z,.18,H-.18,spec.title)
       const s = sign(spec, 0.18 + H + 0.12, Math.min(1.7, (spec.door === 'px' || spec.door === 'nx' ? d : w) * 0.6), 0.68)
       if (s) extra.push(s)
       return extra
@@ -844,6 +847,20 @@ export function createArchitecture(o: {
     }
     podiumShell(w, d, podH, x, z)
     fitOut(w,d,x,z,.12,podH-.12,spec.title)
+    if (__STUDIO_TITLE__ && spec.title === 'Conference') {
+      const r=SUMMIT_RECEPTION.exterior, xx=x+r.x, zz=z+r.z
+      stoneBox(r.width,1.05,r.depth,xx,.12,zz,travertine)
+      stoneBox(r.width+.06,.10,r.depth+.12,xx,1.17,zz,brassStudio)
+      // A real interior backdrop prevents unrelated signs beyond the building
+      // showing through the lobby from the other side.
+      stoneBox(w-.7,3.1,.13,x,.12,z-d*.33,podiumStudio)
+      const label=document.createElement('canvas');label.width=512;label.height=128
+      const ctx=label.getContext('2d')!
+      ctx.fillStyle='#123f30';ctx.fillRect(0,0,512,128);ctx.font='bold 38px sans-serif';ctx.fillStyle='#f4e9d0';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(SUMMIT_RECEPTION.title,256,64,490)
+      const map=new THREE.CanvasTexture(label);map.colorSpace=THREE.SRGBColorSpace
+      const plaque=new THREE.Mesh(new THREE.PlaneGeometry(r.width-.18,.48),new THREE.MeshStandardMaterial({map,roughness:.75}))
+      plaque.position.set(xx,.79,zz+r.depth/2+.012);plaque.name='summit-reception-plaque';extra.push(plaque)
+    }
     for(let f=0;f<floors;f++)fitOut(w,d,x,z,podH+.25+f*FLOOR,FLOOR,spec.title)
     stoneBox(w + 0.36, 0.3, d + 0.36, x, podH - 0.05, z) // cornice over the shopfronts
     const bay = style === 'glass' ? 1.6 : 2.2

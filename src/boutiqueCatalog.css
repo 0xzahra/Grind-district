@@ -19,7 +19,7 @@
   .bt-fit .bt-caption { margin:0!important; color:var(--city-ink)!important; font-size:15px!important; line-height:1.2; font-weight:750 }
   .bt-fit .outfit-hint { margin:0!important; padding:0!important; color:var(--city-muted)!important; background:none; font-size:12px }
   .bt-fit .tabs,.bt-tabs { display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px!important; margin:0!important }
-  .bt-tabs { grid-template-columns:repeat(3,minmax(0,1fr)); border-bottom:1px solid var(--city-stroke) }
+  .bt-tabs { grid-template-columns:repeat(4,minmax(0,1fr)); border-bottom:1px solid var(--city-stroke) }
   .bt-tabs button {
     color:var(--city-muted)!important; background:none!important; border:0!important;
     border-bottom:3px solid transparent!important; border-radius:0!important; box-shadow:none!important; text-shadow:none!important;

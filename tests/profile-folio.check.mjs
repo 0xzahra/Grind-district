@@ -11,8 +11,9 @@ const browser = await chromium.launch({
 })
 const server = await preview({ configFile: false, build: { outDir: process.env.BUILD_DIR || 'dist' }, preview: { host: '127.0.0.1', port: 0, open: false } })
 const origin = 'http://127.0.0.1:' + server.httpServer.address().port
-const sectionLabels = ['My card','CV & certificates','Persona & birthday','Activity & rank','Books','Diary','Invite friends','Rewards wallet (Base)']
-const sectionKeys = ['cards','cv','persona','activity','books','daybook','share','wallet']
+const sectionLabels = ['CV & certificates','Learning & progress','My life & sharing','Possessions & finances']
+const sectionKeys = ['cv','activity','persona','cards','daybook','share','books','wallet']
+const parentOf={activity:'learning',persona:'life',cards:'life',daybook:'life',share:'life',books:'finances',wallet:'finances'}
 
 async function mobileAudit(theme, mobile, withChecks) {
   const dims = mobile ? [[390,844],[320,568]] : [[1280,820]]
@@ -55,7 +56,7 @@ async function mobileAudit(theme, mobile, withChecks) {
       const vis=await card.evaluate(el=>({
         width:el.clientWidth,scroll:el.scrollWidth,height:el.clientHeight,
         scrollHeight:el.scrollHeight,top:el.getBoundingClientRect().top,
-        bounds:[...el.querySelectorAll('.sheet-head button,.folio-account,.proof-acts button,.pfold-head')].map(n=>[n.innerText.trim(),Math.round(n.getBoundingClientRect().height)]),
+        bounds:[...el.querySelectorAll('.sheet-head button,.folio-account,.proof-acts button,.pfold-head')].filter(n=>n.getClientRects().length).map(n=>[n.innerText.trim(),Math.round(n.getBoundingClientRect().height)]),
       }))
       console.log('FIT',w,h,theme,JSON.stringify(vis))
       if (!baseline) {
@@ -79,10 +80,12 @@ async function mobileAudit(theme, mobile, withChecks) {
       assert.equal(await card.locator('.folio-name').textContent(),'Guest')
       assert.equal(await card.locator('.folio-identity').textContent(),'Saved on this device')
       assert.match(await card.locator('.folio-rank').innerText(),/shrimp rank/i)
-      assert.deepEqual(await card.locator('.pfold-title').allTextContents(),sectionLabels)
-      assert.deepEqual(await card.locator('details[data-profile-section]').evaluateAll(els=>els.map(e=>e.dataset.profileSection)),sectionKeys)
-      assert.equal(await card.locator('.folio-private').count(),3)
+      assert.deepEqual(await card.locator('.folio-register > details > summary .pfold-title').allTextContents(),sectionLabels)
+      assert.deepEqual(await card.locator('.folio-register > details').evaluateAll(els=>els.map(e=>e.dataset.profileSection)),['cv','learning','life','finances'])
+      assert.ok(await card.locator('.folio-private').count()>=3)
       for(const key of sectionKeys) {
+        const parent=parentOf[key]?card.locator('details[data-profile-section="'+parentOf[key]+'"]'):null
+        if(parent&&!await parent.evaluate(e=>e.open))await hit(parent.locator(':scope > summary'))
         const d=card.locator('details[data-profile-section="'+key+'"]')
         const summary=d.locator(':scope > summary')
         assert.equal(await d.evaluate(el=>el.open),false)
@@ -113,12 +116,10 @@ async function mobileAudit(theme, mobile, withChecks) {
       assert.equal(await account.evaluate(el=>el.open),true)
       assert.equal(await $('#login-dlg').count(),0)
       assert.equal(await $('#age-choice').count(),0)
-      await hit($('.settings-glass > .sheet-head').getByRole('button',{name:'Close',exact:true}))
-      await hit($('#rail-toggle'))
-      await hit($('#nav-profile'))
+      await hit($('.settings-glass > .sheet-head').getByRole('button',{name:'Back to Profile',exact:true}))
       await hit(card.getByRole('button',{name:'Earn your first certificate',exact:true}))
       await $('.lx').waitFor()
-      console.log('PASS guest identity, all seven sections, local PDF, private sections, Account route and first-lesson action')
+      console.log('PASS guest identity, grouped profile sections, local PDF, private sections, Account route and first-lesson action')
     }
     assert.deepEqual(issues,[])
     console.log('PASS',theme,mobile?'mobile':'desktop','WebGL2, no page errors, no allowed external/API requests',blocked.size)

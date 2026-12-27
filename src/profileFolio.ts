@@ -13,6 +13,9 @@ const paths = {
   cards: 'M3 5h18v14H3z M3 16l5-5 4 4 3-3 6 6 M15.5 8h1',
   share: 'M12 5H4v15h15v-8 M13 4h7v7 M20 4l-9 9',
   wallet: 'M4 4h13v4 M4 8h16v12H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2 M20 12h-6a2 2 0 0 0 0 4h6',
+  learning: 'M3 8l9-5 9 5-9 5z M6 11v6l6 4 6-4v-6',
+  life: 'M12 21l-8-8a5 5 0 0 1 8-6 5 5 0 0 1 8 6z',
+  finances: 'M4 5h16v14H4z M8 9h8 M8 15h5',
   rank: 'M12 2l10 10-10 10L2 12z M12 8l4 4-4 4-4-4z',
   arrow: 'M2 12h19 M15 6l6 6-6 6',
 } as const
@@ -112,7 +115,7 @@ export function profileDisclosure(key: Section, label: string, open: boolean, ..
   const chev = element('span', 'pfold-chev')
   chev.setAttribute('aria-hidden', 'true')
   title.append(icon(key), element('span', 'pfold-title', label))
-  if (key === 'books' || key === 'wallet' || key === 'daybook' || key === 'homes') title.append(element('small', 'folio-private', 'Private'))
+  if (key === 'books' || key === 'wallet' || key === 'daybook' || key === 'homes' || key === 'finances' || key === 'practice-portfolio' || key === 'study-rhythm') title.append(element('small', 'folio-private', 'Private'))
   title.append(chev)
   const body = element('div', 'pfold-body')
   body.append(...nodes)

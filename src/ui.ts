@@ -520,6 +520,7 @@ export function mountUi(
   }
 
   let open!: (panel: PanelId, extra?: OpenExtra) => void
+  let profileReturn: { scroll: number; cardScroll: number; section?: string } | null = null
   // The lesson in progress (first-session drop-off: which course and card a player leaves on).
   let lessonNow: { id: SkillId; card: number; where: 'lesson' | 'check' } | null = null
   const lessonsTried = new Set<SkillId>()
@@ -554,6 +555,7 @@ export function mountUi(
     stopSpeaking()
     current = null
     boutiqueReturn = null
+    profileReturn = null
     wardrobe = wardrobeView()
     showLiabilities = false
     sheet.hidden = true
@@ -580,6 +582,11 @@ export function mountUi(
     if (boutiqueReturn) {
       const back = button('‹ Back', 'ghost', () => open('boutique'))
       back.setAttribute('aria-label', 'Back to Boutique')
+      head.append(back)
+    }
+    if (profileReturn && current !== 'profile' && !boutiqueReturn) {
+      const back = button('‹ Back', 'ghost', () => open('profile'))
+      back.setAttribute('aria-label', 'Back to Profile')
       head.append(back)
     }
     head.append(heading, button('Close', 'ghost', close))
@@ -630,11 +637,7 @@ export function mountUi(
           cvWrap.focus({ preventScroll: true })
           cvWrap.scrollIntoView({ block: 'start' })
         })))
-        if (earnedSections.length) acts.append(profileKey(button('Section certificates', 'ghost', () => {
-          if (getSave() !== save) return
-          cvFold.open = true
-          certList.scrollIntoView({ block: 'start' })
-        })))
+        // Certificates remain within the single CV disclosure, rather than duplicating its shortcut.
       } else {
         acts.append(profileKey(button('Start your first lesson', 'primary', () => open('learn'))))
       }
@@ -766,6 +769,7 @@ export function mountUi(
     // The arrival hint is transient; keep the same starter-room reference in the owner's private profile.
     // This is a display reference, not a new property claim or any change to the saved account.
     const starterUnit = __STUDIO_TITLE__ && signedIn && save.signedUp && cardOwner ? homeUnit(save.username) : null
+    let starterRoom: HTMLElement | undefined
     if (starterUnit) {
       const room = document.createElement('section'); room.className = 'folio-home-reference'
       room.setAttribute('aria-label', 'My starter room')
@@ -774,10 +778,9 @@ export function mountUi(
       const address = document.createElement('strong'); address.textContent = starterUnit.label
       copy.append(caption, address)
       room.append(copy, button('House details', 'ghost', () => { if (own()) open('house', { house: 'yours' }) }))
-      top.append(room)
+      starterRoom = room
     }
-    if (__STUDIO_TITLE__) top.append(firstCityCaseCard(() => runLab('risk', true, {space:'scamInbox'}), id => open('learn', {course:id})))
-    top.append(profileDisclosure('cards', 'My card', false, cards))
+    const cityCase = __STUDIO_TITLE__ ? firstCityCaseCard(() => runLab('risk', true, {space:'scamInbox'}), id => open('learn', {course:id})) : null
     const pouch = renderRewardWallet()
     pouch.querySelector(':scope > h3')?.remove()
     pouch.classList.remove('glass')
@@ -797,16 +800,20 @@ export function mountUi(
     daybook.addEventListener('toggle', showDaybook)
     if (daybook.open) queueMicrotask(showDaybook)
     const register = document.createElement('div'); register.className = 'folio-register'
-    register.append(
-      cvFold,
-      profileDisclosure('persona', 'Persona & birthday', false, persona, sub('Birthday, calendar and your sign (for fun)'), cal),
+    // Four clear destinations; existing subsections retain their names, data and actions.
+    const learning = profileDisclosure('learning', 'Learning & progress', false,
       profileDisclosure('activity', 'Activity & rank', false, renderToday(save), sub('Status and unlocks'), lux, sub('Ranks'), rankBox, staffKey),
-      profileDisclosure('books', 'Books', false, renderBooks()),
-      daybook,
       ...(cardOwner ? [profileDisclosure('study-rhythm', 'Study Rhythm', false, studyRhythmNodes(own))] : []),
-      profileDisclosure('share', 'Invite friends', false, invite),
-      profileDisclosure('wallet', 'Rewards wallet (Base)', false, pouch),
-    )
+      ...(cityCase ? [cityCase] : []))
+    const life = profileDisclosure('life', 'My life & sharing', false,
+      profileDisclosure('persona', 'Persona & birthday', false, persona, sub('Birthday, calendar and your sign (for fun)'), cal),
+      profileDisclosure('cards', 'My card', false, cards), daybook,
+      profileDisclosure('share', 'Invite friends', false, invite))
+    const finances = profileDisclosure('finances', 'Possessions & finances', false,
+      ...(starterRoom ? [starterRoom] : []), profileDisclosure('books', 'Books', false, renderBooks()),
+      profileDisclosure('wallet', 'Rewards wallet (Base)', false, pouch))
+    for (const group of [learning, life, finances]) group.classList.add('pfold-group')
+    register.append(cvFold, learning, life, finances)
     if (__STUDIO_TITLE__ && cardOwner) {
       const portfolioSlot = slotKey()
       const portfolioHost = document.createElement('div')
@@ -816,7 +823,7 @@ export function mountUi(
         portfolioHost.replaceChildren(evidencePanel(portfolioSlot, () => own() ? slotKey() : ''))
       }
       privatePortfolio.addEventListener('toggle', renderPortfolio)
-      register.insertBefore(privatePortfolio, cvFold.nextSibling)
+      learning.querySelector('.pfold-body')?.prepend(privatePortfolio)
       if (privatePortfolio.open) queueMicrotask(renderPortfolio)
     }
     if (__STUDIO_TITLE__) {
@@ -849,7 +856,7 @@ export function mountUi(
       const ownedFold=profileDisclosure('homes','Homes & cars',false,collection,links)
       ownedFold.addEventListener('toggle',showCollection)
       if(ownedFold.open)queueMicrotask(showCollection)
-      register.insertBefore(ownedFold,register.children[3]??null)
+      finances.querySelector('.pfold-body')?.prepend(ownedFold)
     }
     const layout = document.createElement('div'); layout.className = 'folio-layout'
     if (cardOwner) {
@@ -874,7 +881,7 @@ export function mountUi(
           .finally(() => wrappedKey.removeAttribute('aria-busy'))
       }))
       wrappedKey.setAttribute('aria-haspopup', 'dialog')
-      top.append(wrappedKey)
+      life.querySelector('.pfold-body')?.prepend(wrappedKey)
     }
     const disclaimer = advice(); disclaimer.classList.add('folio-disclaimer')
     layout.append(top, register, disclaimer)
@@ -1588,7 +1595,7 @@ export function mountUi(
       section.append(para('Swimwear · free', 'kicker'), layout, shades, para('Worn automatically in pools.', 'muted'))
       customise.append(section)
     }
-    wrap.append(browseWardrobe(wardrobe, collections, card, newShootBatch, customise, lux))
+    wrap.append(browseWardrobe(wardrobe, collections, card, newShootBatch, customise, lux, pc => pc === starterChain ? save.luxury : owns(pc.id)))
     const shop = frame('Boutique', stack(tabs, wrap, liabilities))
     shop.classList.add('bt-shop')
     return shop
@@ -2625,6 +2632,13 @@ export function mountUi(
 
   open = (panel: PanelId, extra?: OpenExtra) => {
     const previous = current
+    const returningToProfile = panel === 'profile' && previous !== 'profile' ? profileReturn : null
+    if (previous === 'profile' && ['settings', 'house', 'homes', 'dealer'].includes(panel)) {
+      const focus = document.activeElement?.closest<HTMLElement>('[data-profile-section]')
+      profileReturn = { scroll: sheet.scrollTop, cardScroll: sheet.querySelector<HTMLElement>('.profile-folio')?.scrollTop ?? 0, section: focus?.dataset.profileSection }
+    } else if (panel === 'profile' || (previous !== panel && !['settings','house','homes','dealer','climate-look'].includes(panel))) {
+      profileReturn = null
+    }
     if(previous==='learn')leaveLesson()
     const refocus = previous !== panel || sheet.contains(document.activeElement)
     if (!previous) sheetReturnFocus = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null
@@ -2675,7 +2689,7 @@ export function mountUi(
       }
     }
     sheet.replaceChildren(drawn)
-    if(panel==='profile'&&extra?.studyRhythm){const rhythm=drawn.querySelector<HTMLDetailsElement>('details[data-profile-section="study-rhythm"]');if(rhythm){rhythm.open=true;requestAnimationFrame(()=>rhythm.scrollIntoView({block:'nearest'}))}}
+    if(panel==='profile'&&extra?.studyRhythm){const rhythm=drawn.querySelector<HTMLDetailsElement>('details[data-profile-section="study-rhythm"]');if(rhythm){const parent=rhythm.parentElement?.closest<HTMLDetailsElement>('details.pfold-group');if(parent)parent.open=true;rhythm.open=true;requestAnimationFrame(()=>rhythm.scrollIntoView({block:'nearest'}))}}
     // Visiting a place can earn its collectible card (cards.ts).
     if (previous !== panel) window.setTimeout(() => { try { checkCards(panel) } catch { /* cards are optional */ } }, 300)
     if (refocus) {
@@ -2684,6 +2698,21 @@ export function mountUi(
       if (closeButton instanceof HTMLElement) closeButton.focus({ preventScroll: true })
     }
     sheet.scrollTop = 0
+    if (returningToProfile) {
+      const section = returningToProfile.section
+        ? [...drawn.querySelectorAll<HTMLDetailsElement>('details[data-profile-section]')].find(d => d.dataset.profileSection === returningToProfile.section) : null
+      if (section) {
+        const parent = section.parentElement?.closest<HTMLDetailsElement>('details.pfold-group')
+        if (parent) parent.open = true
+        section.open = true
+      }
+      requestAnimationFrame(() => {
+        if (current !== 'profile') return
+        sheet.scrollTop = returningToProfile.scroll
+        drawn.scrollTop = returningToProfile.cardScroll
+        section?.querySelector<HTMLElement>('summary')?.focus({preventScroll:true})
+      })
+    }
     restoreSettings?.(drawn)
     if (restoreSettings && previous === 'climate-look') {
       drawn.querySelector<HTMLButtonElement>('.pref-climate-launch')?.focus({ preventScroll: true })

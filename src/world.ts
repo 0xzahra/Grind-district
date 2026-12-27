@@ -1,4 +1,5 @@
-import { SUMMIT_VENUE } from './summitPlan.ts'
+import { ATTENDEES, STUDENTS, hallCrowd } from './hallCrowd.ts'
+import { SUMMIT_RECEPTION, SUMMIT_VENUE } from './summitPlan.ts'
 import { studioBench } from './studioFurniture.ts'
 import { carbonDeskExhibit } from './carbonClimate.ts'
 import { paintStudioPavers, studioPalms, studioPalmShadows, studioLimestoneMaps } from './studioStreets.ts'
@@ -403,6 +404,8 @@ export function createWorld(options: {
   // Buildings come from the architecture kit (architecture.ts): tiled facades, podium shopfronts, parapets with
   // edge lighting and small fascia signs, merged per material across the city. Footprints and doors are unchanged.
   const architecture = createArchitecture({ anisotropy, stone, stoneDark, leaf: foliageMaterial(), boxUV: boxProjectUV, chunkSize:options.architectureChunkSize ?? (__STUDIO_TITLE__ ? (matchMedia('(pointer: coarse)').matches ? 32 : 48) : 0) })
+  // Local window occupants are distance-culled and share the existing posed Rocketbox models.
+  const nearOnly: Array<{ o: THREE.Object3D; x: number; z: number; r: number; activate?: () => void }> = []
   const addBuilding = (spec: {
     x: number
     z: number
@@ -420,6 +423,31 @@ export function createWorld(options: {
     floors?: number
   }) => {
     for (const extra of architecture.build(spec)) scene.add(extra)
+    if (__STUDIO_TITLE__ && spec.w >= 8 && spec.d >= 6 &&
+        (spec.style === 'glass' || spec.style === 'civic' || spec.style === 'pavilion') &&
+        !['The Velvet Room','McGrind'].includes(spec.title)) {
+      const people = new THREE.Group()
+      people.name = 'window-occupants-'+spec.title
+      people.position.set(spec.x,0,spec.z)
+      const cast = spec.title === 'Campus' ? STUDENTS : ATTENDEES
+      const desk = /Campus|Conference|Trade|Bank|Mempool|Hospital|Builders/.test(spec.title)
+      const seats = [-1,1].map(side => ({x:side*spec.w*.27,y:spec.style === 'pavilion' ? .18 : .12,z:spec.d*.33-.70,yaw:0}))
+      const populate=()=>{
+      if (spec.title === 'Conference') {
+        const r=SUMMIT_RECEPTION.exterior
+        hallCrowd(people,[{x:r.x,y:.12,z:r.staffZ,yaw:0}],ATTENDEES.slice(0,1),{cap:1,pose:'stand'})
+        // Additional visitors stay on the left so the visible check-in path is clear.
+        hallCrowd(people,[{x:-3.6,y:.12,z:3.9,yaw:Math.PI/4}],ATTENDEES.slice(1,2),{cap:1,pose:'stand'})
+      } else if(desk) {
+        hallCrowd(people,seats,cast.slice(0,2),{cap:2,seatY:.42})
+      } else {
+        const visitors=[{x:-spec.w*.36,y:.12,z:spec.d*.13,yaw:.65},{x:spec.w*.36,y:.12,z:spec.d*.13,yaw:-.65}]
+        hallCrowd(people,visitors,cast.slice(0,2),{cap:2,pose:'stand'})
+      }
+      }
+      people.visible=false
+      scene.add(people);nearOnly.push({o:people,x:spec.x,z:spec.z,r:30,activate:populate})
+    }
     obstacles.push({ kind: 'box', x: spec.x, z: spec.z, hx: spec.w / 2 + 0.15, hz: spec.d / 2 + 0.15 })
     reserved.push({ kind: 'box', x: spec.x, z: spec.z, hx: spec.w / 2 + 1.8, hz: spec.d / 2 + 1.8 })
     const stepOut = 1.45
@@ -440,8 +468,6 @@ export function createWorld(options: {
   spot('conference', conference.x, conference.z, 2.3, 'Conference centre', 'Stage, seats and the Web3 events schedule. Join an event for in-game cash.', 'conference', 'Go inside')
   const lounge = addBuilding({ x: -40, z: -36, w: 9, d: 7, h: 4.4, door: 'px', title: 'Members lounge', subtitle: 'rooms open by rank', seed: 53, style: 'brick', facade: 'charcoal' })
   spot('lounge', lounge.x, lounge.z, 2.4, 'Members lounge', 'Rooms and stations open as your rank grows. Friends can visit.', undefined, 'Go inside')
-  // Things drawn only near the player (checked a few times a second in tick).
-  const nearOnly: Array<{ o: THREE.Object3D; x: number; z: number; r: number }> = []
   // Grind Café (was the brick Campus café): a glass pavilion you can see into and walk into, with a barista,
   // customers at the tables and outside on the terrace. Its step is where the old door was.
   if (SHOW_GRANT_CAFE) {
@@ -1402,7 +1428,7 @@ export function createWorld(options: {
       const studioRefresh=__STUDIO_TITLE__&&(now-poolLastUpdate>=250||(focus.x-poolLastX)**2+(focus.z-poolLastZ)**2>=9)
       if (studioRefresh || (!__STUDIO_TITLE__ && poolAcc > 0.25)) {
         poolAcc = 0;poolLastUpdate=now;poolLastX=focus.x;poolLastZ=focus.z
-        for (const n of nearOnly) { const v = (n.x - focus.x) ** 2 + (n.z - focus.z) ** 2 < n.r * n.r; if (n.o.visible !== v) n.o.visible = v }
+        for (const n of nearOnly) { const v = (n.x - focus.x) ** 2 + (n.z - focus.z) ** 2 < n.r * n.r; if(v && n.activate){const activate=n.activate;n.activate=undefined;activate()} if (n.o.visible !== v) n.o.visible = v }
         // Daylight point lights have zero contribution. Do not allocate and sort lamp
         // distances in broad daylight; keep all proximity updates intact.
         if (__STUDIO_TITLE__ && poolNight < 0.15) {

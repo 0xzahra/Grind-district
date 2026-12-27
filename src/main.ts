@@ -433,6 +433,13 @@ const apiAgents = createRemoteAgents(scene)
     m.position.y = 0.035; m.renderOrder = 1; m.userData.ghost = true; m.visible = false
     return m
   })()
+  // Explicit navigation gets a small gold pavement arrow at the next waypoint.
+  // This is separate from first-course guidance and remains available after onboarding.
+  const routeArrow = groundArrow.clone()
+  routeArrow.name = 'guided-walk-direction'
+  routeArrow.visible = false
+  routeArrow.scale.setScalar(.7)
+  scene.add(routeArrow)
   {
     // toneMapped left on (unlike other ghost/HUD markers) so this doesn't bloom into a hazy halo on Medium/High
     // while everything else in the scene is exposure- and AgX-graded: reported as "that ring is weird" on High.
@@ -4208,6 +4215,16 @@ const apiAgents = createRemoteAgents(scene)
       // Swimwear goes on in the water and the day's clothes come back a moment after climbing out.
       if (inWater) { outOfWater = 0; swimwearOn() } else if (swimSaved && (outOfWater += dt) > 1.2) swimwearOff()
     }
+    }
+    routeArrow.visible = Boolean(__STUDIO_TITLE__ && walkTrip && target && !interiors.inside && !homes?.inside && !ride?.driving && !metro?.riding)
+    if (routeArrow.visible && target) {
+      const dx=target.x-pos.x, dz=target.z-pos.z, d=Math.hypot(dx,dz)
+      if (d>.6) {
+        const step=Math.min(1.7,d*.55)
+        const ax=pos.x+dx/d*step, az=pos.z+dz/d*step
+        routeArrow.position.set(ax,streetHeight(ax,az)+.045,az)
+        routeArrow.rotation.y=Math.atan2(-dx,-dz)
+      } else routeArrow.visible=false
     }
     if (firstMarker.parent) {
       firstMarker.visible = !interiors.inside && !homes?.inside && !ride?.driving && !metro?.riding

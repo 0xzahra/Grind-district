@@ -4,7 +4,7 @@
 // seats (hallCrowd.ts, a few instanced draws); the rest stay free. Walk up an aisle and stop at a row, or walk up
 // to any free chair, and you sit (main.ts sits you on a free seat you stop beside). The conference stage can be
 // climbed by its side steps and taken. Floor heights (tiers, stage, steps) are returned for the player to follow.
-import { SUMMIT_ROWS, SUMMIT_AISLES, summitSeatCount } from './summitPlan.ts'
+import { SUMMIT_ROWS, SUMMIT_RECEPTION, SUMMIT_AISLES, summitSeatCount } from './summitPlan.ts'
 import * as THREE from 'three'
 import type { Obstacle } from './physics.ts'
 import type { Seat } from './seating.ts'
@@ -398,10 +398,17 @@ export function buildConference(c: HallCtx, schedule: (g: CanvasRenderingContext
   }
   boxes(c, walnut, tables)
   // Lobby: registration desk, a coffee bar and high tables with people talking.
-  c.box(5.6, 1.05, 1.0, limestone, -14.5, 12.4)
-  c.box(5.6,.10,1.12,gold,-14.5,12.4,1.05,false)
-  sign(c,'SUMMIT REGISTRATION','x',10.2,-14.5,1)
-  c.use({id:'summit-registration',x:-14.5,z:14.0,r:2,title:'Summit registration',body:'Find events, register for a ticket or explore hosting options. The auditorium has '+summitSeatCount()+' modeled seats.',enter:'Events & registration',run:c.openConference})
+  const reception = SUMMIT_RECEPTION.room
+  c.box(reception.width, 1.05, reception.depth, limestone, reception.x, reception.z)
+  c.box(reception.width,.10,reception.depth+.12,gold,reception.x,reception.z,1.05,false)
+  const receptionStaff = standing(c.group, ATTENDEES[0]!, reception.x, 0, reception.staffZ, Math.PI)
+  receptionStaff.name = 'summit-reception-host'
+  c.obstacles.push({ kind: 'circle', x:c.ox+reception.x, z:c.oz+reception.staffZ,r:.32 })
+  // Sign faces the arriving visitor and stays with the desk.
+  const regTex = c.canvasTex(512,128,g=>{g.fillStyle='#123f30';g.fillRect(0,0,512,128);g.fillStyle='#f4e9d0';g.font='bold 38px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(SUMMIT_RECEPTION.title,256,64,490)})
+  const regSign=c.add(new THREE.PlaneGeometry(3.1,.55),new THREE.MeshStandardMaterial({map:regTex,roughness:.75}),reception.x,.66,reception.z-reception.depth/2-.015)
+  regSign.rotation.y=Math.PI;regSign.castShadow=false
+  c.use({id:'summit-registration',x:reception.x,z:reception.interactZ,r:1.8,title:'Summit registration',body:'Find events, register for a ticket or explore hosting options. The auditorium has '+summitSeatCount()+' modeled seats.',enter:'Events & registration',run:c.openConference})
   // A photo/check-in backdrop and two premium lobby seating islands.
   c.box(8.2,3.1,.25,c.std(0x123f30,.5),-12,25,0,false)
   sign(c,'GRIND DISTRICT · SUMMIT','x',24.84,-12,-1)

@@ -332,3 +332,10 @@ html body #sheet .sheet-card.profile-folio .folio-portrait:not(:has(img[hidden])
   padding:8px;text-align:center;color:#f3eee2;font-size:12px;line-height:1.35;
 }
 .profile-folio .folio-portrait-pending[hidden]{display:none!important}
+
+/* Profile groups keep the top-level menu short and preserve all private panels. */
+.profile-folio .pfold-group > .pfold-body { display: grid; gap: 6px; padding-inline: 7px; }
+.profile-folio .pfold-group:not([open]) > .pfold-body { display: none; }
+.profile-folio .pfold-group .pfold-head { min-height: 44px; }
+.profile-folio .pfold-group .pfold-head .pfold-title { font-size: .87rem; }
+.profile-folio .proof-acts:has(> :only-child) { grid-template-columns: minmax(0,1fr); }
