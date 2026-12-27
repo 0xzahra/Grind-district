@@ -3,9 +3,19 @@
 
 <h1 align="center">Grind District: Game Design Document</h1>
 
-<p align="center"><b>Current release revision, 25 December 2026; earlier notes retained as history</b><br>
+<p align="center"><b>Current release revision, 27 December 2026; earlier notes retained as history</b><br>
 City, Career, Skills, CV<br>
 <a href="https://www.grinddistrict.app">www.grinddistrict.app</a> · free, in the browser, phone or desktop</p>
+
+## 27 December 2026 — Current production and release maintenance
+
+The approved production release [76927f0807bf](https://github.com/0xzahra/Grind-district/commit/76927f0807bf9144634e92c0eebe74e5264bf3b6) is confirmed at [the live website](https://www.grinddistrict.app/) and [release manifest](https://www.grinddistrict.app/release.json). Since 25 December:
+
+- **Learning and proof:** Corporate Intelligence teaches company registries, income statements, balance sheets, cash flow and auditor notes; its fictional investigation labs are recorded as practice. Internet guest mission makes practical choices before independent continued learning; alternate entry routes and watch completion discrepancies remain open. Private Study Rhythm records local study timestamps and observed quiz performance when sufficient data exists; Wrapped displays aggregates, not precise timestamps or brain activity. New certificate authorization requires server-graded completion; historical credentials remain readable.
+- **City:** single-floor starter house without a free pool, clearer kitchen and larger bathroom, Immersion floor grounding; wider roads and vehicle turn clearance/avoidance; NPC and vehicle interaction separation; whole-city aerial camera with zoom, fit and return; restrained indoor reflections and bloom. Preliminary Conference foyer/Campus window occupants are intentionally held from production pending final interaction checks. Full exterior/interior consistency, purposeful NPC routines and populated intro captures remain open.
+- **Access and distribution:** compact mobile joystick spacing and readable light-theme controls, privacy redirects, three free browser-readable guides with device-local PDF unlock, shareable Web3 Metas card and board profile correction. No real checkout, withdrawal or mainnet EAS issuance is enabled.
+- **Evidence:** exact production build, application and API typechecks, full regression suite, 237 certificate checks and GitHub Actions passed. The actual 390×844 live city overview, zoom/fit and return passed with zero page errors or overflow. Physical-device FPS and integrated desktop retest are separate verification targets, not claimed complete.
+- **Post-release checklist:** verify game/portfolio link previews, actual current intro and real stats, phone/PC interactive demo, guide and free field guides, README screenshots, /discover and related public pages, authorized social bios and promotional assets, main/private backup and both GDD copies. Only update verified current examples; older images remain historical. Backup parity is tracked explicitly.
 
 ## 25 December 2026 — Mentor and core-quality release
 
