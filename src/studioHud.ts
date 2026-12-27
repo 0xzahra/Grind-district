@@ -106,11 +106,11 @@ export function mountStudioHud(stick: HTMLElement, routes: Routes) {
     // The radius and step leave a clear gap between the square editorial keys on narrow phones.
     // Keep the usual upper arc. If the player drags the joystick near the
     // top, mirror the arc below it rather than cover the first-lesson card.
-    for (const vertical of [1, -1]) for (const side of [1, -1]) {
-      for (const rotate of [0, -3, 3, -6, 6, -9, 9, -12, 12]) {
-        const radius = Math.max(w, h) / 2 + 73.5
+    for (const space of [91, 85, 79, 73.5]) for (const vertical of [1, -1]) for (const side of [1, -1]) {
+      for (const stepAngle of [29, 28, 27.5]) for (const rotate of [0, -1.5, 1.5, -3, 3, -4.5, 4.5, -6, 6, -9, 9, -12, 12]) {
+        const radius = Math.max(w, h) / 2 + space
         const slots = shortcuts.map((_, i) => {
-          const angle = (-77.5 - i * 29 + rotate) * Math.PI / 180
+          const angle = (-77.5 - i * stepAngle + rotate) * Math.PI / 180
           return { x: cx + side * Math.cos(angle) * radius, y: cy + vertical * Math.sin(angle) * radius }
         })
         if (fits(slots)) placements.push(slots)
@@ -118,17 +118,19 @@ export function mountStudioHud(stick: HTMLElement, routes: Routes) {
     }
     // A short landscape viewport may not fit a tall arc. Keep a single row above
     // Move, or beside it on either side, rather than wrap buttons underneath it.
-    const step = KEY + 5, rowWidth = KEY + (shortcuts.length - 1) * step
-    const above = clamp(cx + HALF_KEY - rowWidth, left, right - rowWidth)
-    const beside = Math.min(x - rowWidth - 9, right - rowWidth)
-    const row = (leftEdge: number, centerY: number, mirror = false) => shortcuts.map((_, i) =>
-      ({ x: leftEdge + HALF_KEY + step * (mirror ? i : shortcuts.length - i - 1), y: centerY }))
-    const compact = [
-      row(above, Math.min(y - HALF_KEY - 8, bottomEdge - HALF_KEY)),
-      row(beside, clamp(cy, topEdge + HALF_KEY, bottomEdge - HALF_KEY)),
-      row(x + w + 9, clamp(cy, topEdge + HALF_KEY, bottomEdge - HALF_KEY), true),
-      row(above, y + h + HALF_KEY + 20),
-    ].filter(fits)
+    const compact = [12, 8, 5].flatMap(gap => {
+      const step = KEY + gap, rowWidth = KEY + (shortcuts.length - 1) * step
+      const above = clamp(cx + HALF_KEY - rowWidth, left, right - rowWidth)
+      const beside = Math.min(x - rowWidth - 12, right - rowWidth)
+      const row = (leftEdge: number, centerY: number, mirror = false) => shortcuts.map((_, i) =>
+        ({ x: leftEdge + HALF_KEY + step * (mirror ? i : shortcuts.length - i - 1), y: centerY }))
+      return [
+        row(above, Math.min(y - HALF_KEY - 12, bottomEdge - HALF_KEY)),
+        row(beside, clamp(cy, topEdge + HALF_KEY, bottomEdge - HALF_KEY)),
+        row(x + w + 12, clamp(cy, topEdge + HALF_KEY, bottomEdge - HALF_KEY), true),
+        row(above, y + h + HALF_KEY + 23),
+      ].filter(fits)
+    })
     const layout = placements.find(isClear) ?? compact.find(isClear)
     document.body.classList.toggle('studio-shortcuts-attached', !!layout)
     if (!layout) return
