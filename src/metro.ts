@@ -1,3 +1,4 @@
+import { hallCrowd, ATTENDEES, type CrowdSpot } from './hallCrowd.ts'
 // The Grind Metro: a raised line round the city with branches out to Grind Park and the airport, and a three-car
 // train that runs all day, stopping at six stations. Board at a station entrance in the street (a $2 fare), ride above the city
 // with the camera following, and the gold button gets you off at the next stop. Loaded after the city opens.
@@ -139,6 +140,7 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
     { const q = w(x0 + 2.9, fz - 2.2); solid.push({ kind: 'circle', x: q.x, z: q.z, r: 0.2 }) }
   }
   const platformFurniture=__STUDIO_TITLE__?platformKit():null
+  const platformSeats:CrowdSpot[]=[]
   for (const st of stops) {
     const p = at(st.platformS)
     const sg = new THREE.Group()
@@ -147,7 +149,11 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
     const roof = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.12, 30), roofM); roof.position.set(3.4, DECK + 3.3, 0); sg.add(roof)
     for (const z of [-13, -4, 5, 13]) { const c = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.3, 0.14), steel); c.position.set(5.2, DECK + 1.65, z); sg.add(c) }
     const sign = new THREE.Mesh(twoFace(3.6, 0.8), signTex(st.title)); sign.position.set(5.12, DECK + 2.4, 0); sign.rotation.y = -Math.PI / 2; sg.add(sign)
-    if(platformFurniture){const f=platformFurniture.clone();f.position.y=DECK;sg.add(f)}
+    if(platformFurniture){
+      const f=platformFurniture.clone();f.position.y=DECK;sg.add(f)
+      const c=Math.cos(p.h),sn=Math.sin(p.h)
+      for(const lz of [-9.9,8.2])platformSeats.push({x:p.x+4.57*c+lz*sn,y:DECK+.03,z:p.z-4.57*sn+lz*c,yaw:p.h-Math.PI/2})
+    }
     sg.position.set(p.x, 0, p.z); sg.rotation.y = p.h
     sg.traverse((o) => { o.userData.ghost = true; o.castShadow = true })
     group.add(sg)
@@ -228,6 +234,10 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
     c.traverse((o) => { o.castShadow = true; o.userData.ghost = true; o.raycast = () => undefined })
     group.add(c)
     cars.push(c)
+  }
+  if(__STUDIO_TITLE__){
+    const commuters=new THREE.Group();commuters.name='metro-platform-commuters';group.add(commuters)
+    hallCrowd(commuters,platformSeats,ATTENDEES.slice(0,2),{cap:platformSeats.length,seatY:.61})
   }
   scene.add(group)
 

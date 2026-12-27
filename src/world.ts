@@ -431,22 +431,48 @@ export function createWorld(options: {
       people.position.set(spec.x,0,spec.z)
       const cast = spec.title === 'Campus' ? STUDENTS : ATTENDEES
       const desk = /Campus|Conference|Trade|Bank|Mempool|Hospital|Builders/.test(spec.title)
-      const seats = [-1,1].map(side => ({x:side*spec.w*.27,y:spec.style === 'pavilion' ? .18 : .12,z:spec.d*.33-.70,yaw:0}))
+      // Match the furniture positions and floor levels in architecture.fitOut.
+      // Two repeated, baked poses per floor share the same instanced draw calls.
+      const small=spec.w<9&&spec.d<9,podH=small?3.8:4.4
+      const storeys=spec.floors??(spec.style==='glass'?(small?1:3):small?1:2)
+      const levels=spec.style==='pavilion'?[.18]:[.12,...Array.from({length:storeys},(_,i)=>podH+.25+i*3.2)]
+      if(!small&&(spec.style==='glass'||spec.style==='civic'))levels.push(podH+.25+storeys*3.2+.1)
+      const seats=levels.flatMap((y,i)=>{
+        const attic=i===levels.length-1&&!small&&(spec.style==='glass'||spec.style==='civic')
+        const w=spec.w-(attic?3:0),d=spec.d-(attic?3:0)
+        return [-1,1].map(side=>({x:side*w*.27,y:y+.08,z:d*.33-.70,yaw:0}))
+      })
+      // A standing resident close to one clear bay on each upper storey is
+      // readable at the older boulevard framing. Preserve the desks and aisle.
+      const windowStand=levels.slice(1).map((y,i)=>{
+        const attic=i===levels.length-2&&!small&&(spec.style==='glass'||spec.style==='civic')
+        const w=spec.w-(attic?3:0),d=spec.d-(attic?3:0)
+        return {x:(i%2===0?1:-1)*w*.19,y:y+.08,z:d*.42,yaw:i%2===0?.8:-.8}
+      })
       const populate=()=>{
       if (spec.title === 'Conference') {
         const r=SUMMIT_RECEPTION.exterior
         hallCrowd(people,[{x:r.x,y:.12,z:r.staffZ,yaw:0}],ATTENDEES.slice(0,1),{cap:1,pose:'stand'})
         // Additional visitors stay on the left so the visible check-in path is clear.
         hallCrowd(people,[{x:-3.6,y:.12,z:3.9,yaw:Math.PI/4}],ATTENDEES.slice(1,2),{cap:1,pose:'stand'})
+        hallCrowd(people,seats.filter(p=>p.y>1),cast.slice(0,2),{cap:seats.length,seatY:.53})
+        hallCrowd(people,windowStand,cast.slice(2,4),{cap:windowStand.length,pose:'stand'})
       } else if(desk) {
-        hallCrowd(people,seats,cast.slice(0,2),{cap:2,seatY:.42})
+        hallCrowd(people,seats,cast.slice(0,2),{cap:seats.length,seatY:.53})
+        if(spec.title==='Campus')hallCrowd(people,windowStand,cast.slice(2,4),{cap:windowStand.length,pose:'stand'})
       } else {
         const visitors=[{x:-spec.w*.36,y:.12,z:spec.d*.13,yaw:.65},{x:spec.w*.36,y:.12,z:spec.d*.13,yaw:-.65}]
         hallCrowd(people,visitors,cast.slice(0,2),{cap:2,pose:'stand'})
+        const loungeSeats=levels.slice(1).map((y,i)=>{
+          const attic=i===levels.length-2&&!small&&(spec.style==='glass'||spec.style==='civic')
+          const w=spec.w-(attic?3:0),d=spec.d-(attic?3:0)
+          return {x:w*.27,y:y+.08,z:d*.33,yaw:Math.PI}
+        })
+        hallCrowd(people,loungeSeats,cast.slice(0,2),{cap:loungeSeats.length,seatY:.46})
       }
       }
       people.visible=false
-      scene.add(people);nearOnly.push({o:people,x:spec.x,z:spec.z,r:30,activate:populate})
+      scene.add(people);nearOnly.push({o:people,x:spec.x,z:spec.z,r:spec.title==='Campus'||spec.title==='Conference'?44:30,activate:populate})
     }
     obstacles.push({ kind: 'box', x: spec.x, z: spec.z, hx: spec.w / 2 + 0.15, hz: spec.d / 2 + 0.15 })
     reserved.push({ kind: 'box', x: spec.x, z: spec.z, hx: spec.w / 2 + 1.8, hz: spec.d / 2 + 1.8 })

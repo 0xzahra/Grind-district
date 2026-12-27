@@ -6,11 +6,16 @@ const hd=(key:string,title:string)=>({
   title,
 })
 export const studioScenes = [
-  hd('inhabited-mentor-campus','Meet Zahra at Campus'),
-  hd('inhabited-mcgrind','McGrind customers and staff'),
-  hd('inhabited-campus','A class at Campus'),
-  hd('inhabited-conference','Conference audience'),
-  hd('inhabited-mcgrind-street','Collect an order at McGrind'),
+  hd('populated-campus-entrance-premium','Campus and the city'),
+  hd('populated-campus-interior','Inside Campus'),
+  hd('populated-mcgrind-facade','McGrind'),
+  hd('populated-chain-gallery','Chain Gallery'),
+  hd('populated-meme-gallery','Meme Gallery'),
+  hd('populated-park-rides','Grind Park'),
+  hd('populated-park-zoo','Grind Zoo'),
+  hd('populated-beach','Grind Beach and sea'),
+  hd('populated-metro-station','Grind Metro station'),
+  // The original carriage image already showed real seated riders.
   hd('metro-cabin-resting','Inside Grind Metro'),
 ] as const
 

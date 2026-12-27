@@ -1,3 +1,4 @@
+import { hallCrowd, STUDENTS } from './hallCrowd.ts'
 // Grind Park, everyday things you can actually do: swing on the swings (the seat really swings, with you on it),
 // climb the ladder and go down the slide, sit on a bench, toss a coin in the fountain, and squeeze into the photo
 // booth for a four-frame strip of yourself. Park staff in green polos stand by every ride and stand. Built by
@@ -158,6 +159,15 @@ export function buildParkLife(A: Arch, X: ParkCtx): void {
     [-113.2, 154.0, -116, 154.0], // playground
     [-121.0, 130.4, -123.8, 132.2], // photo booth
   ]
+  if(__STUDIO_TITLE__){
+    const visitors=new THREE.Group();visitors.name='park-visitors';g.add(visitors)
+    hallCrowd(visitors,[
+      {x:-134,z:143,yaw:.8},{x:-135.1,z:143.8,yaw:-1.5},
+      {x:-143,z:147.8,yaw:-1.3},{x:-139,z:146.2,yaw:-.8},
+    ],STUDENTS.slice(0,4),{cap:4,pose:'stand'})
+    // Visitors view the giraffes and zebras from the walkway south of the fence.
+    hallCrowd(visitors,[{x:-268.2,z:127.65,yaw:Math.PI},{x:-271.1,z:128.8,yaw:Math.PI},{x:-277.6,z:128.4,yaw:Math.PI}],STUDENTS.slice(2,4),{cap:3,pose:'stand'})
+  }
   staff.forEach(([x, z, tx, tz], i) => {
     const model = i % 2 ? WOMEN[i % WOMEN.length]! : MEN[i % MEN.length]!
     const p = posedHuman(model, { pose: 'stand', height: i % 2 ? 1.68 : 1.78, look: { ...uniform, skin: skins[i % skins.length]!, hair: 0x16110e } })

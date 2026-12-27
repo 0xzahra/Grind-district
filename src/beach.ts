@@ -1,3 +1,4 @@
+import { hallCrowd, STUDENTS } from './hallCrowd.ts'
 // The beach on the north edge of the city: sand from the edge of the district down to a wet shoreline with a
 // moving foam line, then open sea to the horizon. Palms, striped umbrellas and loungers along the sand.
 // Scenery beyond the walkable city (the map ends at the promenade). Everything repeated is instanced, so the
@@ -149,6 +150,18 @@ export function createBeach(scene: THREE.Scene, graphics: Graphics): { tick: (dt
   })
   for (const im of [canopies, poles, loungers, backs]) { im.castShadow = hi; im.receiveShadow = true }
   group.add(canopies, poles, loungers, backs, towels)
+  if(__STUDIO_TITLE__){
+    const visitors=new THREE.Group();visitors.name='beach-visitors';group.add(visitors)
+    const rows=spots.filter(([x])=>x>=-42&&x<=66).filter((_,i)=>i%2===0)
+    const sunbathers=rows.map(([x,z])=>({x:x+1.1,y:.02,z:z+.75,yaw:Math.PI}))
+    hallCrowd(visitors,sunbathers,STUDENTS.slice(2,4),{cap:hi?sunbathers.length:3,seatY:.38})
+    // More distant pairs face each other on dry sand, never on the foam line.
+    const pairs=[{x:34.5,y:.02,z:-76.1,yaw:1.2},{x:36,y:.02,z:-76.55,yaw:-1.4},
+      {x:-2.8,y:.02,z:-74.8,yaw:.95},{x:-1.4,y:.02,z:-74.2,yaw:-1.9},
+      ...rows.flatMap(([x,z])=>[{x:x-2,y:.02,z:z+2.0,yaw:Math.PI*.66},{x:x-.9,y:.02,z:z+2.3,yaw:-Math.PI*.55}])]
+
+    hallCrowd(visitors,pairs,STUDENTS.slice(0,2),{cap:hi?pairs.length:4,pose:'stand'})
+  }
 
   // A lifeguard tower in the middle of the beach.
   const tw = new THREE.Group()

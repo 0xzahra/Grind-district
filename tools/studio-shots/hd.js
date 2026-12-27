@@ -8,7 +8,8 @@ const r=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true})
 r.setPixelRatio(1);r.setSize(960,540);r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.04;r.outputColorSpace=T.SRGBColorSpace
 document.body.append(r.domElement)
 const s=new T.Scene(),cam=new T.PerspectiveCamera(53,16/9,.035,360)
-let world,sky,metro,rooms,homes,service
+let world,sky,metro,rooms,homes,service,crowd
+const populated=new URLSearchParams(location.search).get('populated')==='yes'
 let choose=()=>{}
 if(mode==='fleet'||mode==='fleetFine'){
  const {createFleet}=await import('../../src/cars.ts')
@@ -29,6 +30,7 @@ if(mode==='fleet'||mode==='fleetFine'){
 }else if(mode==='galleries'){
  const {buildCityGallery}=await import('../../src/cityGallery.ts');const {buildMemeGallery}=await import('../../src/memeGalleryWorld.ts')
  const obstacles=[];buildCityGallery(s,{obstacles});buildMemeGallery(s,obstacles,true)
+ if(populated){const {createCrowd}=await import('../../src/npcs.ts');crowd=createCrowd(s)}
  sky=createPhysicalSky(s,true);sky.setPhase(.56);s.fog=new T.FogExp2(0xaccde8,.00035)
  const sun=new T.DirectionalLight(0xffefda,1.75);sun.position.set(-25,55,15);s.add(sun,new T.HemisphereLight(0xe6f1ff,0xb7a38b,1.1))
 }else if(mode==='metroCabin'){
@@ -47,7 +49,8 @@ if(mode==='fleet'||mode==='fleetFine'){
  const {createWorld}=await import('../../src/world.ts')
  const {createBeach}=await import('../../src/beach.ts')
  const {createMetro}=await import('../../src/metro.ts')
- world=createWorld({scene:s,anisotropy:8,mark:new T.Texture(),aspect:.86,reduceMotion:true,rankLabel:'Shrimp',getSeries:()=>({unit:[],meme:[]})})
+ world=createWorld({scene:s,anisotropy:8,mark:new T.Texture(),aspect:.86,reduceMotion:true,rankLabel:'Shrimp',getSeries:()=>({unit:[],meme:[]}),playable:populated})
+ if(populated){const {createCrowd}=await import('../../src/npcs.ts');crowd=createCrowd(s)}
  if(new URLSearchParams(location.search).get('estate')==='yes'){const {createEstate}=await import('../../src/estate.ts');createEstate(s,{graphics:'high',obstacles:world.obstacles,hotspots:world.hotspots,toast:()=>{}});if(!s.getObjectByName('Open-air property stand sign'))throw Error('Property stand missing')}
  sky=createPhysicalSky(s,true);world.setDaylight(.56);sky.setPhase(.56)
  s.add(new T.HemisphereLight(0xdbeeff,0xb1a18b,.37))
@@ -65,16 +68,27 @@ if(mode==='fleet'||mode==='fleetFine'){
  sky=createPhysicalSky(s,true)
  const sun=new T.DirectionalLight(0xffefd5,1.9);sun.position.set(-80,70,40);s.add(sun,new T.HemisphereLight(0xd4e8ff,0xa49d77,1.05))
 }else throw Error('Unknown mode')
-function frame(key,a,b,w,h,phase=.56){
+function prepare(key,a,b,w,h,phase=.56){
  choose(key);r.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?59:52;cam.updateProjectionMatrix();
  if(key==='metro-cabin'){const eye=metro.eye(),heading=eye.heading;cam.position.set(eye.x,eye.y+.04,eye.z);cam.lookAt(eye.x+Math.sin(heading)*5+Math.cos(heading)*.7,eye.y-.18,eye.z+Math.cos(heading)*5-Math.sin(heading)*.7)}
  else {cam.position.set(...a);cam.lookAt(...b)}
  if(world){world.setDaylight(phase);world.tick(1,cam.position)}
+ if(crowd)for(let i=0;i<18;i++)crowd.tick(.12,{x:cam.position.x,z:cam.position.z},true)
  if(sky)sky.setPhase(phase,cam.position)
  if(homes)homes.tick(.1,cam.position.x,cam.position.z)
  if(service)service.userData.serveTick?.(2.40)
- s.traverse(o=>{if(o.isSprite)o.visible=false});
+ s.traverse(o=>{if(o.isSprite)o.visible=false})
+}
+function frame(key,a,b,w,h,phase=.56){
+ prepare(key,a,b,w,h,phase)
  r.render(s,cam)
  return r.domElement.toDataURL('image/webp',.86).split(',')[1]
+}
+globalThis.prepareHD=prepare
+globalThis.populationCheck=()=>{
+ const out={}
+ s.traverse(o=>{if(o.name.startsWith('window-occupants-')||o.name.endsWith('-visitors')||o.name==='metro-platform-commuters'){let people=0;for(const child of o.children)if(child.isInstancedMesh)people+=child.count;out[o.name]={people,visible:o.visible}}})
+ let poses=0,rigs=0;s.traverse(o=>{if(o.name==='hall-crowd'&&o.isInstancedMesh)poses+=o.count;if(o.isSkinnedMesh&&o.name==='Person')rigs++})
+ return {groups:out,poses,rigs}
 }
 globalThis.captureHD=frame;globalThis.hdReady=true

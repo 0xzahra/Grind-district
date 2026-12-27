@@ -1,3 +1,4 @@
+import { hallCrowd, STUDENTS } from './hallCrowd.ts'
 import { studioGalleryLounge } from './studioGalleryLounge.ts'
 import { studioRevolvingDoor } from './studioDoor.ts'
 import { STUDIO_BRASS, STUDIO_STONE, studioPortal } from './studioStreets.ts'
@@ -85,6 +86,11 @@ export function buildMemeGallery(scene: THREE.Scene, obstacles: Obstacle[], play
   obstacles.push({kind:'box',x:47.7,z:6.67,hx:1.38,hz:.48})
   const lounge = __STUDIO_TITLE__ ? studioGalleryLounge(hall, obstacles, 45.28, -5.28, Math.PI / 2, false) : null
   if (playable) lounge?.placeHost()
+  if (__STUDIO_TITLE__) {
+    const visitors=new THREE.Group();visitors.name='meme-gallery-visitors';hall.add(visitors)
+    // Look at two exhibits from the sides with the central route unobstructed.
+    hallCrowd(visitors,[{x:49.3,y:.14,z:-4.75,yaw:Math.PI/2},{x:49.3,y:.14,z:2.9,yaw:Math.PI/2},{x:49.45,y:.14,z:1.42,yaw:1.04}],STUDENTS.slice(2,5),{cap:3,pose:'stand'})
+  }
   const exhibitsInHall = exhibits.map(([id,ticker,caption,color],i) => {
     const z=(i-2)*2.75, x=51.45
     const base=new THREE.MeshStandardMaterial({color,roughness:.68})
