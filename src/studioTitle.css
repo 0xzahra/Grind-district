@@ -1,15 +1,21 @@
 /* Step 1. Stage a title screen over the city, not inside a full-screen card. */
 #menu.entry-on:has(#entry.en-studio) > #menu-poster {
-  background: #365044 url('/screens/studio/hd/furnished-campus-entrance-premium-p.webp') center / cover no-repeat !important;
+  background: #365044 url('/screens/studio/hd/inhabited-mentor-campus-p.webp') center / cover no-repeat !important;
 }
 #menu.entry-on.studio-loading > #menu-poster {
   opacity: 1 !important;
   transition: none !important;
 }
 #menu.entry-on.studio-loading > #menu-preview { visibility: hidden; }
+@media (max-aspect-ratio: 999/1000) {
+  #menu.entry-on:has(#entry.en-studio) > #menu-poster {
+    background-size: auto 122% !important; background-position: center bottom !important;
+  }
+  #menu.entry-on:has(#entry.en-studio) > #menu-poster .studio-title-slide { transform: scale(1.12); transform-origin: center bottom; }
+}
 @media (min-aspect-ratio: 1/1) {
   #menu.entry-on:has(#entry.en-studio) > #menu-poster {
-    background-image: url('/screens/studio/hd/furnished-campus-entrance-premium-l.webp') !important;
+    background-image: url('/screens/studio/hd/inhabited-mentor-campus-l.webp') !important;
   }
 }
 

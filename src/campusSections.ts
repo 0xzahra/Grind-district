@@ -2,7 +2,7 @@ import type { SkillId } from './logic.js'
 export type World = { n: number; title: string; badge: string; reward: string; unlocks: string; missions: SkillId[]; boss?: SkillId; extra?: { title: string; missions: SkillId[]; needsShield?: boolean } }
 
 export const WORLDS: World[] = [
-  { n: 1, title: 'The Internet', badge: '', reward: '+$50 in-game balance', unlocks: 'Opens Blockchain and Scam Safety', missions: ['internet', 'money', 'webEras'] },
+  { n: 1, title: 'The Internet', badge: '', reward: '+$50 in-game balance after all 3 missions', unlocks: 'Opens Blockchain and Scam Safety', missions: ['internet', 'money', 'webEras'] },
   { n: 2, title: 'The Scam That Taught Me', badge: 'Scam Shield', reward: 'Scam Shield badge', unlocks: 'Practise in Scam Inbox', missions: ['redFlags', 'p2pSharks', 'scams'], boss: 'w2Boss' },
   { n: 3, title: 'Blockchain', badge: 'Chain Builder', reward: 'Chain Builder badge', unlocks: 'Opens Blockchain Layers and Uses', missions: ['chainBlocks', 'chainTraits', 'chainTypes', 'chainHistory'], boss: 'trilemma' },
   { n: 4, title: 'Blockchain Layers and Uses', badge: "Builder's Eye", reward: "Builder's Eye badge", unlocks: 'Applies to Careers in Web3', missions: ['layers', 'apps', 'useCases'], boss: 'w4Boss', extra: { title: 'Deep dives', missions: ['defi', 'liquidity', 'swapFees', 'stockTokens', 'stables', 'nfts', 'daos', 'carbon'] } },

@@ -1123,12 +1123,15 @@ export function mountUi(
           const firstPass = !Object.values(getSave().skills).some(x => x?.passed)
           const cents = COURSE_CASH * 100, share = Math.floor(cents / picks.length)
           const pay = picks.reduce((v, _, k) => v + (missed.has(k) ? 0 : k === picks.length - 1 ? cents - share * k : share), 0) / 100
+          const before = getSave().ledger
           const outcome: CourseResult = submitCourse(id, picks, pay)
           if (!outcome.ok) { toast(outcome.already ? 'Already on your CV.' : 'Return to the lesson and try again.'); return }
           study.finish(picks.filter((_,i)=>!missed.has(i)).length,picks.length)
           journeyStep('lesson_complete', { course: id }); lessonNow = null
           const days = recordLessonDay()
-          finish('Filed to your CV.' + (pay ? ' +' + money(pay) + ' practice bonus.' : '') + (days > 1 ? ' ' + days + '-day streak.' : ''), outcome.rankedUp)
+          const after = getSave().ledger
+          const credited = Math.max(0, after-before)
+          finish('Filed to your CV.' + (pay ? ' +' + money(pay) + ' practice bonus.' : '') + (credited ? ' Total +'+money(credited)+' in-game. Balance: '+money(after)+'.' : '') + (days > 1 ? ' ' + days + '-day streak.' : ''), outcome.rankedUp)
           const verify = import('./certMint.ts').then(m => m.verifyCourse(course, picks)).catch(() => false)
           if (firstPass) open('profile')
           else showList()

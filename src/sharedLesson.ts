@@ -110,11 +110,14 @@ async function mountStarter() {
       if(save.skills.internet?.passed){showReceipt('Already on your CV.');return}
       const cents=COURSE_CASH*100,share=Math.floor(cents/picks.length)
       const pay=picks.reduce((v,_,k)=>v+(missed.has(k)?0:k===picks.length-1?cents-share*k:share),0)/100
+      const before = getSave().ledger
       const outcome=submitCourse('internet',picks,pay)
       if(!outcome.ok){showReceipt(outcome.already?'Already on your CV.':'Return to the lesson and try again.');return}
       study.finish(picks.filter((_,i)=>!missed.has(i)).length,picks.length)
       recordLessonDay();step('lesson_complete',{course:'internet'})
-      showReceipt('Filed to your CV.'+(pay?' +'+money(pay)+' practice bonus.':'')+(outcome.stipend?' Campus stipend credited in play money.':''))
+      const after = getSave().ledger
+      const credited = Math.max(0, after-before)
+      showReceipt('Filed to your CV.'+(pay?' +'+money(pay)+' practice bonus.':'')+(outcome.stipend?' Campus stipend credited in play money.':'')+(credited?' Total credited: '+money(credited)+'.':'')+' In-game balance: '+money(after)+'.')
   }
   const trackDecision = () => step('exercise_start',{course:'internet'})
   const watch = () => container.replaceChildren(studio(film,{
