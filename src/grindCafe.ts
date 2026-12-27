@@ -74,7 +74,7 @@ export function grindCafe(cx: number, cz: number, many: boolean): Built {
   const steel = dark, stone = light, white = light, timber = std(0xb98652, 0.6)
   const walnut = std(0x6b4428, 0.55), top = dark, chrome = metal
   const leaf = houseplantMaterial(), soil = std(0x2e2118, 1), pot = light, cream = light, mug = light, laptop = metal
-  const glass = new THREE.MeshStandardMaterial({ color: 0xcfe9f2, roughness: 0.05, metalness: 0.15, transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide })
+  const glass = new THREE.MeshStandardMaterial({ color: 0xcfe9f2, emissive: __STUDIO_TITLE__ ? 0xffe6bd : 0, emissiveIntensity:.25, roughness: 0.05, metalness: 0.15, transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide })
   const glow = new THREE.MeshStandardMaterial({ color: 0xfff1d6, emissive: 0xffd9a0, emissiveIntensity: 1.1, roughness: 0.5 })
   // Floor, frame and roof: a stone plinth, slim steel posts, a white roof slab with a timber soffit.
   box(parts, stone, W + 0.6, 0.05, D + 0.6, cx, 0, cz)
@@ -243,7 +243,7 @@ export function mcgrindDining(many: boolean): Built {
   const parts: Parts = new Map()
   const steel = std(0x143b31, 0.35, 0.5), wood = std(0xa77349, 0.65)
   const warm = new THREE.MeshBasicMaterial({ color: 0xffebaf })
-  const glass = new THREE.MeshStandardMaterial({ color: 0xc9e5dc, roughness: 0.15, transparent: true, opacity: 0.14, depthWrite: false })
+  const glass = new THREE.MeshStandardMaterial({ color: 0xc9e5dc, emissive: __STUDIO_TITLE__ ? 0xffe6bd : 0, emissiveIntensity:.30, roughness: 0.15, transparent: true, opacity: 0.14, depthWrite: false })
   // Studio's service kitchen and dining room share one roof, frontage and shell.
   const studio = __STUDIO_TITLE__
   const roofX = studio ? -22.47 : -16
@@ -326,7 +326,7 @@ export function mcgrindWindow(cx: number, cz: number, d: number, many: boolean):
   const parts: Parts = new Map()
   const face = cz + d / 2
   const steel = std(0x1f2a26, 0.4, 0.6), cream = std(0xfff4dc, 0.6), green = std(0x0f7a48, 0.55), wood = std(0x8a5a36, 0.65)
-  const glass = new THREE.MeshStandardMaterial({ color: 0xdff5ea, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.16, depthWrite: false })
+  const glass = new THREE.MeshStandardMaterial({ color: 0xdff5ea, emissive: __STUDIO_TITLE__ ? 0xffe6bd : 0, emissiveIntensity:.30, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.16, depthWrite: false })
   const view = (variant: number) => {
     const t = tex(512, 320, (g) => {
       const wall = g.createLinearGradient(0, 0, 0, 320); wall.addColorStop(0, '#fff1d2'); wall.addColorStop(1, '#f1d9a8'); g.fillStyle = wall; g.fillRect(0, 0, 512, 320)

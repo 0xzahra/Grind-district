@@ -74,7 +74,7 @@ export function buildCityGallery(scene: THREE.Scene, o: { obstacles: Obstacle[];
   const merge = (list: THREE.BufferGeometry[]) => mergeGeometries(list.map((g) => g.toNonIndexed()))!
 
   // Floor: polished stone, with a darker disc and a thin gold ring inlaid under the ring of blocks.
-  const floor = new THREE.Mesh(new THREE.BoxGeometry(W, 0.12, D), new THREE.MeshStandardMaterial({ color: 0xe7e3dc, roughness: 0.22, metalness: 0.05 }))
+  const floor = new THREE.Mesh(new THREE.BoxGeometry(W, 0.12, D), new THREE.MeshStandardMaterial({ color: 0xe7e3dc, roughness: 0.22, metalness: 0.05, emissive: __STUDIO_TITLE__ ? 0xb8a789 : 0, emissiveIntensity: .16 }))
   floor.position.set(cx, 0.04, cz); floor.receiveShadow = true; add(floor)
   const disc = new THREE.Mesh(new THREE.CircleGeometry(RING.r + 1.1, 64).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xd3cbbb, roughness: 0.3, metalness: 0.05, polygonOffset: true, polygonOffsetFactor: -2 }))
   disc.position.set(RING.x, 0.105, RING.z); disc.receiveShadow = true; add(disc)
@@ -135,7 +135,7 @@ export function buildCityGallery(scene: THREE.Scene, o: { obstacles: Obstacle[];
     box(W, G.h, 0.04, cx, G.h / 2, G.z1), box(0.04, G.h, D, G.x0, G.h / 2, cz), box(0.04, G.h, D, G.x1, G.h / 2, cz),
     box(W, 0.04, D, cx, G.h + 0.02, cz),
   ]
-  const glassMesh = new THREE.Mesh(merge(glass), new THREE.MeshPhysicalMaterial({ color: __STUDIO_TITLE__ ? 0xc9e5dc : 0xcfe3ea, roughness: 0.08, metalness: 0.12, transparent: true, opacity: __STUDIO_TITLE__ ? .14 : .2, side: THREE.DoubleSide, depthWrite: false }))
+  const glassMesh = new THREE.Mesh(merge(glass), new THREE.MeshPhysicalMaterial({ color: __STUDIO_TITLE__ ? 0xc9e5dc : 0xcfe3ea, emissive: __STUDIO_TITLE__ ? 0xffe6be : 0, emissiveIntensity: .27, roughness: 0.08, metalness: 0.12, transparent: true, opacity: __STUDIO_TITLE__ ? .14 : .2, side: THREE.DoubleSide, depthWrite: false }))
   glassMesh.renderOrder = 3; add(glassMesh)
   // Sign over the doorway, facing the plaza.
   const sign = new THREE.Mesh(new THREE.PlaneGeometry(__STUDIO_TITLE__ ? 5.9 : 8, __STUDIO_TITLE__ ? 1.03 : 1.5), new THREE.MeshBasicMaterial({ map: signTexture(), toneMapped: false }))

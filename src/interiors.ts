@@ -51,6 +51,9 @@ const HALL = new Set<RoomId>(['campus', 'conference', 'market', 'bank', 'barakah
 const ROOM_TINT = { lamp: 0xffd29a, sky: 0xfff3e2, bounce: 0x5a4636 }
 const TRADING_LIGHT = __STUDIO_TITLE__ ? { lamp: 0xffebcd, sky: 0xfff7e8, bounce: 0xccc1a6, env: 0.32, key: 16, fill: 1.38 } : { lamp: 0xfff1e2, sky: 0xf2f7ff, bounce: 0xa6adb5, env: 0.3, key: 16, fill: 1.1 }
 const STUDIO_DAY_ROOM = { lamp: 0xffe8ce, sky: 0xf0f7ff, bounce: 0xc7bca6, env: .28, key: 13.2, fill: 1.22 }
+// Softer warm-neutral daylight in the remaining public rooms, reusing the
+// existing room lights; the player's adjustable house lights stay independent.
+const STUDIO_PUBLIC_ROOM = { lamp:0xffead0,sky:0xf2f7ff,bounce:0xbcae96,env:.24,key:11.2,fill:.85 }
 /** How many people fill a hall: fewer on Low and in Light performance, a full house on High. */
 const crowdCap = () => { const g = getSave().graphics; return liteOn() || g === 'low' ? 36 : g === 'medium' ? 80 : 160 }
 // Street side: building centre and door hotspot id.
@@ -1170,7 +1173,7 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
       if (scene.fog instanceof THREE.FogExp2) scene.fog.density = 0
       else if (scene.fog) { savedFog = scene.fog; scene.fog = null }
       savedEnv = scene.environmentIntensity
-      const work = id === 'trading' || id === 'mempool' || id === 'hospital' ? TRADING_LIGHT : __STUDIO_TITLE__ && (id === 'campus' || id === 'mcgrind' || id === 'boutique' || id === 'bank' || id === 'barakah') ? STUDIO_DAY_ROOM : null
+      const work = id === 'trading' || id === 'mempool' || id === 'hospital' ? TRADING_LIGHT : __STUDIO_TITLE__ && (id === 'campus' || id === 'mcgrind' || id === 'boutique' || id === 'bank' || id === 'barakah') ? STUDIO_DAY_ROOM : __STUDIO_TITLE__ && id !== 'house' ? STUDIO_PUBLIC_ROOM : null
       roomEnv = roomReflectionIntensity(savedEnv, work?.env)
       scene.environmentIntensity = roomEnv
       // Keep aisles, desks and the exit readable while leaving monitor art and dark finishes intact.

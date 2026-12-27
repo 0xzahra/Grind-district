@@ -198,13 +198,23 @@ function paintFacade(kind: Facade, seed: number, k = 1, photos: Photos = {}) {
     g.fillRect(0, 0, S, S)
     for (let cy = 0; cy < TILE; cy++) for (let cx = 0; cx < TILE; cx++) {
       const k = cy * TILE + cx
-      if (!lit[k]) continue
+      if (!lit[k] && !__STUDIO_TITLE__) continue
       const o = cellRect(cx, cy)
+      // Ivory ceiling light fades towards the sill; dimmer bays retain variation.
+      // No bright rectangles across the stone, frames or shuttered residential windows.
       const warm = g.createLinearGradient(0, o.y, 0, o.y + o.h)
-      warm.addColorStop(0, '#ffe7c2')
-      warm.addColorStop(1, '#b8875a')
+      warm.addColorStop(0, lit[k] ? '#ffe7c2' : '#c9b49a')
+      warm.addColorStop(.55, lit[k] ? '#d7b58a' : '#897762')
+      warm.addColorStop(1, lit[k] ? '#8a6848' : '#4c4034')
+      g.save()
+      if (kind === 'arch') { archPath(g, o.x, o.y, o.w, o.h, 2); g.clip() }
+      else { g.beginPath(); g.rect(o.x+2,o.y+2,o.w-4,o.h-4);g.clip() }
       g.fillStyle = warm
-      if (kind === 'arch') { archPath(g, o.x, o.y, o.w, o.h); g.fill() } else g.fillRect(o.x, o.y + o.h * blind[k]!, o.w, o.h * (1 - blind[k]!))
+      g.fillRect(o.x, o.y + o.h * blind[k]!, o.w, o.h * (1 - blind[k]!))
+      g.fillStyle='#000'
+      g.fillRect(o.x+o.w/2-1.5,o.y,3,o.h)
+      if(kind!=='arch')g.fillRect(o.x,o.y+o.h*.3,o.w,3)
+      g.restore()
     }
   })
   // Roughness (green) and metalness (blue): a matte wall, and smooth, mirror-like glazing that reflects the sky.
@@ -371,7 +381,12 @@ export function createArchitecture(o: {
       // PMREM reflections, no transmission pass; the real furnished floor remains visible.
       color:0x527d72,roughness:.17,metalness:.12,envMapIntensity:1.35,ior:1.45,
       alphaMap:tex(panes,false),alphaTest:.01,transparent:true,opacity:.29,depthWrite:false,side:THREE.DoubleSide,
+      // The opaque facade is cut out at the windows: put the existing glow map
+      // on the glass itself, otherwise the emissive window pixels are discarded.
+      emissive:0xffffff,emissiveMap:m.emissiveMap,emissiveIntensity:.18,
     })
+    glass.name='studio-interior-window-glow'
+    nightMats.push({m:glass,day:.18,night:1.15})
     glazing.set(m,glass)
   }
   const facadeMat = (kind: Facade, seed: number) => {
@@ -425,12 +440,13 @@ export function createArchitecture(o: {
   // roughness and reflection remain visible, but window apertures are opaque.
   // Public civic and commercial facades keep their split clear-glazing layers.
   const privateHouseFacade = F.render.clone()
+  privateHouseFacade.name = 'studio-private-home-window-glow'
   privateHouseFacade.alphaMap = null
   privateHouseFacade.alphaTest = 0
   privateHouseFacade.transparent = false
   privateHouseFacade.opacity = 1
   privateHouseFacade.depthWrite = true
-  nightMats.push({m:privateHouseFacade,day:0,night:.42})
+  nightMats.push({m:privateHouseFacade,day:.10,night:.67})
   const privateDoor = new THREE.MeshStandardMaterial({color:0xa0b9b7,roughness:.12,metalness:.35,envMapIntensity:1.05})
   const campusGlass = __STUDIO_TITLE__ ? F.glass.clone() : null
   if (campusGlass) {
@@ -458,7 +474,8 @@ export function createArchitecture(o: {
     for (let y = 0; y < 128; y += 16) { g.fillStyle = 'rgba(0,0,0,0.28)'; g.fillRect(0, y + 13, 128, 3); for (let x = (y / 16) % 2 * 8; x < 128; x += 16) { g.fillStyle = 'rgba(0,0,0,0.12)'; g.fillRect(x, y, 2, 13) } }
   }), true) })
   const lawn = new THREE.MeshStandardMaterial({ color: 0x5f8a45, roughness: 0.95 })
-  const clearGlass = new THREE.MeshPhysicalMaterial({ color: 0x91b4a9, roughness: 0.13, metalness: 0.12, transparent: true, opacity: 0.26, depthWrite: false, envMapIntensity: 1.4, ior:1.45 })
+  const clearGlass = new THREE.MeshPhysicalMaterial({ emissive: __STUDIO_TITLE__ ? 0xffe7c4 : 0, emissiveIntensity: .14, color: 0x91b4a9, roughness: 0.13, metalness: 0.12, transparent: true, opacity: 0.26, depthWrite: false, envMapIntensity: 1.4, ior:1.45 })
+  if (__STUDIO_TITLE__) nightMats.push({m:clearGlass,day:.14,night:.52})
   const doorGlass = new THREE.MeshStandardMaterial({ color: 0xc9e5dc, roughness: 0.12, metalness: 0.05, transparent:true, opacity:.15, depthWrite:false, side:THREE.DoubleSide, envMapIntensity: .4 })
   nightMats.push({ m: doorGlass, day: 0.12, night: 0.9 })
   const ledWarm = new THREE.MeshStandardMaterial({ color: 0x2a2620, emissive: 0xffecd0, emissiveIntensity: 0.15, roughness: 0.5 })
@@ -509,7 +526,14 @@ export function createArchitecture(o: {
   const linen=new THREE.MeshStandardMaterial({color:0xe1d2b8,roughness:.91,...pbrSet('fabric_pattern_07',1,o.anisotropy)})
   const velvet=new THREE.MeshStandardMaterial({color:0x447464,roughness:.84,...pbrSet('fabric_pattern_07',1,o.anisotropy)})
   const travertine=new THREE.MeshStandardMaterial({color:0xe8dbc2,roughness:.55})
-  const opal=new THREE.MeshStandardMaterial({color:0xffedce,roughness:.6,emissive:0xffd6a0,emissiveIntensity:.25})
+  const opal=new THREE.MeshStandardMaterial({color:0xffedce,roughness:.6,emissive:0xffe2b5,emissiveIntensity:.85})
+  // Baked bounced light belongs to these interior-only materials. It is
+  // deliberately restrained, so furniture, people and daylight remain readable.
+  for (const mat of [walnut,linen,velvet,travertine]) {
+    mat.emissive.copy(mat.color).multiplyScalar(.65)
+    nightMats.push({m:mat,day:.12,night:.30})
+  }
+  nightMats.push({m:opal,day:.85,night:1.65})
   const fitOut=(w:number,d:number,x:number,z:number,y:number,h:number,title='')=>{
     if(!__STUDIO_TITLE__)return
     stoneBox(w-.16,.14,d-.16,x,y-.06,z,travertine)
@@ -826,7 +850,14 @@ export function createArchitecture(o: {
       push(led, new THREE.BoxGeometry(e, e, d + 1.34).translate(x + (w + 1.3) / 2, top, z))
       push(led, new THREE.BoxGeometry(e, e, d + 1.34).translate(x - (w + 1.3) / 2, top, z))
       // Builders Hub has real furnished window bays; specialised shop/cafe interiors keep their own furniture.
-      if (__STUDIO_TITLE__ && spec.title === 'Builders Hub') fitOut(w,d,x,z,.18,H-.18,spec.title)
+      if (__STUDIO_TITLE__) {
+        if (spec.title === 'Builders Hub') fitOut(w,d,x,z,.18,H-.18,spec.title)
+        else {
+          // A luminous ceiling panel makes even the small kiosks visibly open,
+          // without blocking their specialised existing counter or furniture.
+          stoneBox(Math.min(w*.62,3.8),.045,.20,x,H-.02,z,opal)
+        }
+      }
       const s = sign(spec, 0.18 + H + 0.12, Math.min(1.7, (spec.door === 'px' || spec.door === 'nx' ? d : w) * 0.6), 0.68)
       if (s) extra.push(s)
       return extra

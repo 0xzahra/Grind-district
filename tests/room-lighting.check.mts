@@ -23,3 +23,13 @@ assert.match(main,/post\.setNight\([^\n]+Boolean\(interiors\.inside\)\)/)
 assert.match(interiors,/get reflectionOverride\(\) \{ return inside \? roomEnv : undefined \}/)
 assert.match(interiors,/roomEnv = undefined/)
 console.log('Room lighting: outdoor curves unchanged; room HDRI and highlight-only bloom stable across city clock and restored on exit.')
+// Studio windows must carry the lit-window texture in the transparent pane
+// layer, rather than the opaque facade whose alpha mask clips those pixels.
+const architecture=readFileSync(new URL('../src/architecture.ts',import.meta.url),'utf8')
+assert.match(architecture,/emissiveMap:m\.emissiveMap,emissiveIntensity:\.18/)
+assert.match(architecture,/nightMats\.push\(\{m:glass,day:\.18,night:1\.15\}\)/)
+assert.match(architecture,/privateHouseFacade\.transparent = false/)
+assert.match(architecture,/privateHouseFacade\.opacity = 1/)
+assert.doesNotMatch(architecture,/new THREE\.PointLight/)
+assert.match(interiors,/id !== 'house' \? STUDIO_PUBLIC_ROOM/)
+console.log('Studio interiors: window glow is on the pane itself, varies with the sky clock, retains home privacy, and uses no per-window point lights.')
