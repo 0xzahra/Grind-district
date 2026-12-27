@@ -8,6 +8,7 @@ import { runLab } from './practiceLab.ts'
 import { firstCityCaseCard } from './firstCityCase.ts'
 import { starterMission } from './starterMission.ts'
 import { evidencePanel } from './portfolioEvidence.ts'
+import { financialLadderView } from './financialLadderView.ts'
 import { mountStudyDesk, studyNavigate, type StudyPage } from './studioStudyDesk.ts'
 import './boutiqueDesktop.css'
 import { browseWardrobe, wardrobeView, pieceDetails, type Collection } from './boutiqueGrid.ts'
@@ -804,6 +805,7 @@ export function mountUi(
     const learning = profileDisclosure('learning', 'Learning & progress', false,
       profileDisclosure('activity', 'Activity & rank', false, renderToday(save), sub('Status and unlocks'), lux, sub('Ranks'), rankBox, staffKey),
       ...(cardOwner ? [profileDisclosure('study-rhythm', 'Study Rhythm', false, studyRhythmNodes(own))] : []),
+      ...(__STUDIO_TITLE__ && cardOwner ? [profileDisclosure('financial-ladder', 'Financial independence ladder', false, financialLadderView(slotKey(),save,own,id=>open('learn',{course:id})))] : []),
       ...(cityCase ? [cityCase] : []))
     const life = profileDisclosure('life', 'My life & sharing', false,
       profileDisclosure('persona', 'Persona & birthday', false, persona, sub('Birthday, calendar and your sign (for fun)'), cal),
@@ -1944,7 +1946,7 @@ export function mountUi(
             void import('./login.ts').then(async (l) => {
               const oldSlot = (await import('./state.ts')).slotKey()
               const ok = await l.deleteAccount()
-              if(ok) { (await import('./portfolioEvidence.ts')).deletePracticeEvidence(oldSlot); try { localStorage.removeItem(oldSlot+'.careerAssignments.v1') } catch {} }
+              if(ok) { (await import('./portfolioEvidence.ts')).deletePracticeEvidence(oldSlot); try { localStorage.removeItem(oldSlot+'.careerAssignments.v1'); localStorage.removeItem(oldSlot+'.financialLadder.v1') } catch {} }
               if (!ok) { toast('Could not delete. Sign in again and retry.'); return }
               toast('Account and data deleted.')
             })

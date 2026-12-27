@@ -7,6 +7,7 @@ const paths = {
   persona: 'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 6 0 0 1 16 0',
   activity: 'M3 20v-6m5 6V9m5 11V5m5 15V2',
   daybook: 'M5 3h14v18H5z M3 7h4m-4 5h4m-4 5h4m3-9h6m-6 4h6m-6 4h4',
+  'financial-ladder': 'M4 20h5v-5h5v-5h6V4 M15 4h5v5',
   'study-rhythm': 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z M12 6v6l4 2',
   books: 'M2 5c4-2 7-2 10 1 3-3 6-3 10-1v15c-4-2-7-2-10 0-3-2-6-2-10 0z M12 6v14',
   homes: 'M3 11L12 3l9 8M5 10v11h14V10M9 21v-6h6v6',
@@ -115,7 +116,7 @@ export function profileDisclosure(key: Section, label: string, open: boolean, ..
   const chev = element('span', 'pfold-chev')
   chev.setAttribute('aria-hidden', 'true')
   title.append(icon(key), element('span', 'pfold-title', label))
-  if (key === 'books' || key === 'wallet' || key === 'daybook' || key === 'homes' || key === 'finances' || key === 'practice-portfolio' || key === 'study-rhythm') title.append(element('small', 'folio-private', 'Private'))
+  if (key === 'books' || key === 'wallet' || key === 'daybook' || key === 'homes' || key === 'finances' || key === 'practice-portfolio' || key === 'study-rhythm' || key === 'financial-ladder') title.append(element('small', 'folio-private', 'Private'))
   title.append(chev)
   const body = element('div', 'pfold-body')
   body.append(...nodes)

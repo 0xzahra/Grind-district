@@ -961,6 +961,7 @@ export function resetProgress(): void {
   // An open tab with a pre-reset save must reload instead of writing it back into the reset slot.
   if (!freshSaveScope()) return
   clearRecap()
+  try { localStorage.removeItem(slotKey()+'.financialLadder.v1') } catch { /* optional local milestone */ }
   hydratedResetRevision = revisionFor(saveLoadedFor)
   const graphics = save.graphics
   const volume = save.volume
