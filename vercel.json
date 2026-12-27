@@ -41,6 +41,10 @@
   ],
   "rewrites": [
     {
+      "source": "/brand-kit",
+      "destination": "/brand-kit.html"
+    },
+    {
       "source": "/discover",
       "destination": "/discover.html"
     },

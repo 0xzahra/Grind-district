@@ -40,7 +40,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
   root.id = 'entry'
   if (__STUDIO_TITLE__) root.classList.add('en-studio')
   root.setAttribute('aria-label', 'Welcome to Grind District')
-  const campusImage = __STUDIO_TITLE__ ? '/screens/studio/hd/inhabited-mentor-campus-l.webp' : '/og-city-v9.jpg'
+  const campusImage = __STUDIO_TITLE__ ? '/screens/studio/hd/populated-campus-entrance-premium-l.webp' : '/og-city-v9.jpg'
   const campusDescription = __STUDIO_TITLE__ ? 'The 3D Campus and boulevard in clear daylight.' : 'Zahra and the Grind District cast outside Campus, framed by the Graduation Garden flags.'
   root.innerHTML = `
     <div class="en-shade" aria-hidden="true"></div>
@@ -78,9 +78,11 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
     </nav>
       <p class="en-links">
         <a href="/discover"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 12h16M12 4c4 4 4 12 0 16M12 4c-4 4-4 12 0 16" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Discover the city</a>
+        <a href="/brand-kit">Brand kit</a>
         <a href="/privacy-safety.html">Privacy &amp; safety</a>
         <button type="button" class="en-privacy-settings">Privacy choices</button>
         <a href="/shipped.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 20h14a2 2 0 0 0 2-2V7h-4M5 20a2 2 0 0 0 2-2V4h10v14a2 2 0 0 0 2 2M5 20a2 2 0 0 1-2-2V9h4M10 8h4m-4 4h4m-4 4h2"/></svg>Updates</a>
+        ${__STUDIO_TITLE__ ? '<button type="button" id="studio-slideshow-toggle" data-no-i18n aria-pressed="false">Pause slideshow</button>' : ''}
         <a href="/stats.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3v18h18M8 16v-5m5 5V4m5 12V8"/></svg>Stats</a>
         <a class="en-quiz-link" href="/?classquiz"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="m8 13 3 3 5-7"/></svg>Class quiz</a>
       </p>

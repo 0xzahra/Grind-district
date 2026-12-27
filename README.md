@@ -17,7 +17,7 @@ A free browser-based 3D learning game where you explore a city, develop real-wor
 
 <img src="public/og-studio-furnished-city.jpg" alt="Grind District city, captured from the actual game engine" width="100%" />
 
-[Game Design Document](docs/GDD.md) · [Free field guides](https://www.grinddistrict.app/resources) · [MCP endpoint](https://www.grinddistrict.app/mcp) (POST)
+[Game Design Document](docs/GDD.md) · [Brand kit](https://www.grinddistrict.app/brand-kit) · [Free field guides](https://www.grinddistrict.app/resources) · [MCP endpoint](https://www.grinddistrict.app/mcp) (POST)
 
 </div>
 
@@ -32,6 +32,18 @@ A free browser-based 3D learning game where you explore a city, develop real-wor
 No wallet, sign-in or download is needed to start the first guest lesson. Practice credits cannot be withdrawn. This is a game for learning, not a promise of profit.
 
 ## 🖥️ Real game screenshots
+
+| Populated Campus arrival (landscape) | McGrind restaurant (landscape) |
+| --- | --- |
+| ![Current production Campus exterior](public/screens/studio/hd/populated-campus-entrance-premium-l.webp) | ![Current production McGrind with residents](public/screens/studio/hd/populated-mcgrind-facade-l.webp) |
+
+<div align="center">
+<img width="30%" src="public/screens/studio/hd/populated-campus-interior-p.webp" alt="Current Campus interior portrait" />
+<img width="30%" src="public/screens/studio/hd/populated-meme-gallery-p.webp" alt="Current populated Meme Gallery portrait" />
+<img width="30%" src="public/screens/studio/hd/populated-beach-p.webp" alt="Current populated beach portrait" />
+</div>
+
+<p align="center"><sub>Full-HD actual engine captures from the approved 27 December release; the older gameplay and sample progression examples below remain historical.</sub></p>
 
 | City exploration (desktop) | Market venue practice (desktop) |
 | --- | --- |
@@ -99,11 +111,13 @@ No wallet, sign-in or download is needed to start the first guest lesson. Practi
 
 ## 📌 Current release · 27 December 2026
 
-The approved live gameplay release is [76927f0807bf](https://github.com/0xzahra/Grind-district/commit/76927f0807bf9144634e92c0eebe74e5264bf3b6). New since 25 December: playable Corporate Intelligence and Internet missions, private Study Rhythm and Wrapped, starter-home and Immersion floor fixes, compact mobile controls and contrast, privacy redirects, free field guides and shareable Web3 Metas, wider roads and vehicle avoidance, an aerial city camera, calmer indoor lighting and defensive credential authorization. The exact production build passed browser and API typechecks, the certificate checks, and GitHub Actions. Actual 390×844 live aerial view, zoom/fit and return to the player passed. Real checkout, withdrawals and mainnet EAS issuance remain disabled.
+The approved live gameplay release is [3b02909d50d0](https://github.com/0xzahra/Grind-district/commit/3b02909d50d0eb36f0abacfd766591e4d7ec318e), verified at [the live manifest](https://www.grinddistrict.app/release.json). The original ten opening views are restored in portrait and landscape: nine populated Full-HD recaptures and the retained Metro cabin. Public glass reveals warm interior lighting and furnishing while homes preserve privacy. The release includes grouped Profile, return navigation, climate contrast, owned wardrobe filtering, six earned financial independence milestones, clearer Internet mission routes and receipts, conference foyer and directional guidance, and targeted defensive quality changes. The exact Studio build passed the full build, 242 certificate checks and local phone/desktop slideshow rotation; all twenty production slideshow image files matched the reviewed originals byte-for-byte.
 
-**Public website refinement (27 December):** [3c9581c3952f](https://github.com/0xzahra/Grind-district/commit/3c9581c3952f63e4d90798c7aa0e4e27ce502b19) restores the responsive [game guide](https://www.grinddistrict.app/how-it-works), resolves oversized screenshots, adds the aerial camera, Study Rhythm and Corporate Intelligence instructions, and makes the homepage metadata describe broader digital skills. Live guide checked in both themes at 360, 390 and 1280px. All nine interactive demo chapters passed on phone and PC-sized browsers.
+**Public brand kit:** original logo PNG/WebP and accurately traced SVG, shrimp and app icons, notification art, Zahra Mentor mascot, actual gameplay assets and current typography/colors, with a downloadable public ZIP. No private founder photographs.
 
-**Still being verified:** conference reception interaction and Campus window occupancy; full glass-interior consistency, NPC routines and inhabited arrival slideshow; alternate lesson routes and watch completion; physical low-end Android and signed-in device journeys. Backup parity and refreshed release screenshots are tracked separately.
+**Public website:** responsive game guide, interactive demo, Discover and free field guides remain available. The prior release passed all nine demo chapters at 390 and 1280px and the guide at 360/390/1280px in both themes. The current release returned HTTP 200 for those routes and its public statistics endpoint. Real checkout, withdrawals and mainnet EAS issuance remain disabled.
+
+**Still being verified:** physical Android performance and movement/persistence, signed-in CV and notifications, full interior/exterior consistency and purposeful ongoing NPC behavior, real summit registration, the separate masterclass pilot, current-release complete interactive walkthrough, and social platform preview cache refresh. No real-data permission or issuance changes are authorized by this release.
 
 [Full design and release record](docs/GDD.md) · [QA evidence](docs/quality-loop-2026-12-24.md) · [Changelog](CHANGELOG.md)
 
