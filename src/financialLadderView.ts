@@ -10,7 +10,7 @@ export function financialLadderView(slot:string,save:Save,own:()=>boolean,openLe
   const draw=()=>{
     root.replaceChildren()
     if(!own()){root.append(el('p','Reopen your own profile to view this practice path.'));return}
-    const done=read(),head=el('div','','gd-fi-head');head.append(el('small','BUILD · EARN · OWN'),el('h3','Your financial independence ladder'),el('p',`${done.length} of 6 practice milestones complete`));root.append(head,el('p','This is a private learning path, separate from your existing city rank. No purchase, real money, new XP, rewards or certificate. Your current rank and save are unchanged.','gd-fi-note'))
+    const done=read(),head=el('div','','gd-fi-head');head.append(el('small','PRACTICE MILESTONES'),el('h3','Your financial independence ladder'),el('p',`${done.length} of 6 practice milestones complete`));root.append(head,el('p','This is a private learning path, separate from your existing city rank. No purchase, real money, new XP, rewards or certificate. Your current rank and save are unchanged.','gd-fi-note'))
     const list=el('ol','','gd-fi-steps')
     for(const [i,m] of FINANCIAL_LADDER.entries()){
       const item=el('li','',`gd-fi-step ${done.includes(m.id)?'complete':i===done.length?'current':'later'}`);const head=el('div','','gd-fi-stephead')
