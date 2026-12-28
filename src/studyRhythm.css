@@ -1,3 +1,30 @@
 .gd-rhythm{display:grid;gap:12px;color:inherit}.gd-rhythm>p{margin:0;line-height:1.45;font-size:.85rem}.gd-rhythm select{width:min(100%,180px);min-height:44px}.gd-rhythm-panel{display:grid;gap:12px;min-width:0}.gd-rhythm-hero{background:#082a21;color:#f9f5e9;border:1px solid #bb9b62;padding:20px 15px;border-radius:12px;text-align:center}.gd-rhythm-hero small,.gd-rhythm-clock-center small{color:#e7ca8b;font:700 .72rem/1.4 Outfit,sans-serif;letter-spacing:.14em}.gd-rhythm-hero h4{font:700 clamp(1.6rem,5vw,2.5rem)/1.05 Georgia,serif;margin:10px 0;color:#f9f5e9}.gd-rhythm-hero p{margin:4px 0;color:#d3e2d9;font-size:.84rem}.gd-rhythm-clock{position:relative;display:grid;place-items:center;width:min(260px,100%);aspect-ratio:1;overflow:hidden;margin:12px auto;isolation:isolate;color:#f9f5e9}.gd-rhythm-ray{position:absolute;width:10px;height:38%;bottom:50%;left:calc(50% - 5px);transform-origin:50% 100%;transform:rotate(var(--turn));display:flex;justify-content:center;align-items:flex-start}.gd-rhythm-ray:before{content:'';width:100%;height:calc(var(--length)*.47);min-height:4px;border-radius:1px;background:#68887a;opacity:.6}.gd-rhythm-ray[data-recorded=true]:before{background:#f0ca7e;opacity:1}.gd-rhythm-clock-center{position:relative;z-index:1;display:grid;gap:4px;text-align:center;max-width:65%;background:#082a21;border-radius:100%;padding:12px}.gd-rhythm-clock-center strong{color:#f9f5e9;font:750 1.1rem/1.1 Outfit,sans-serif}.gd-rhythm-results,.gd-rhythm-history{display:grid;gap:8px}.gd-rhythm-row,.gd-rhythm-event{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 10px;padding:9px;border:1px solid #77a18b66;border-radius:8px;overflow-wrap:anywhere}.gd-rhythm-row small,.gd-rhythm-event span{grid-column:1/-1;font-size:.76rem}.gd-rhythm-row span,.gd-rhythm-event time{font-variant-numeric:tabular-nums;font-size:.8rem}.gd-rhythm-event strong{text-align:right}.gd-rhythm-performance{border-block:1px solid #77a18b66;padding:12px 0}.gd-rhythm-performance h4,.gd-rhythm-history h4{margin:0}.gd-rhythm-performance small{font-size:.76rem;line-height:1.35}.gd-rhythm-performance p{margin:8px 0}.gd-w26 [data-scene=study-rhythm] .gd-rhythm-clock{width:min(240px,84%);margin:10px auto}.gd-w26 [data-scene=study-rhythm] .gd-w26-heading{font-family:Georgia,serif;line-height:1.04}.gd-w26 [data-scene=study-rhythm] .gd-w26-accent{color:#f0ca7e}
 
 .gd-rhythm-clock-mark{position:absolute;color:#d3e2d9;font:650 .65rem/1.15 Outfit,system-ui,sans-serif;white-space:nowrap}.gd-rhythm-clock-mark[data-index="0"]{top:2%;left:50%;transform:translateX(-50%)}.gd-rhythm-clock-mark[data-index="1"]{right:0;top:50%;transform:translateY(-50%)}.gd-rhythm-clock-mark[data-index="2"]{bottom:2%;left:50%;transform:translateX(-50%)}.gd-rhythm-clock-mark[data-index="3"]{left:0;top:50%;transform:translateY(-50%)}
+
+/* Profile Study Rhythm is an intentionally ivory reading surface in either city theme.
+   The cinematic Wrapped clock is outside .gd-rhythm and retains its existing palette. */
+.gd-rhythm{
+  --rhythm-page:#fcf9f1;--rhythm-card:#fffdf8;--rhythm-ink:#173b2d;--rhythm-muted:#465d52;
+  --rhythm-rule:#d4cbb9;--rhythm-gold:#77551f;--rhythm-accent:#167349;
+  background:var(--rhythm-page);color:var(--rhythm-ink);border:1px solid var(--rhythm-rule);
+  border-radius:12px;padding:12px;min-width:0;box-sizing:border-box;color-scheme:light;
+}
+.gd-rhythm .gd-rhythm-hero{background:#f3eee2;color:var(--rhythm-ink);border-color:var(--rhythm-rule)}
+.gd-rhythm :is(.gd-rhythm-hero h4,.gd-rhythm-clock,.gd-rhythm-clock-center strong,.gd-rhythm-performance h4,.gd-rhythm-history h4,.gd-rhythm-row strong,.gd-rhythm-event strong){color:var(--rhythm-ink)!important}
+.gd-rhythm :is(.gd-rhythm-hero small,.gd-rhythm-clock-center small){color:var(--rhythm-gold)!important}
+.gd-rhythm :is(.gd-rhythm-hero p,.gd-rhythm-clock-mark,.gd-rhythm-row small,.gd-rhythm-event span,.gd-rhythm-performance small,.gd-rhythm-history p,.gd-rhythm>p){color:var(--rhythm-muted)!important}
+.gd-rhythm .gd-rhythm-clock-center{background:#f3eee2}
+.gd-rhythm .gd-rhythm-ray:before{background:#b3b9ad;opacity:1}
+.gd-rhythm .gd-rhythm-ray[data-recorded=true]:before{background:var(--rhythm-accent);opacity:1}
+.gd-rhythm :is(.gd-rhythm-row,.gd-rhythm-event){background:var(--rhythm-card);border-color:var(--rhythm-rule);color:var(--rhythm-ink)!important}
+.gd-rhythm :is(.gd-rhythm-row span,.gd-rhythm-event time,.gd-rhythm-performance p){color:var(--rhythm-ink)!important}
+.gd-rhythm .gd-rhythm-performance{border-color:var(--rhythm-rule)}
+.gd-rhythm select{background:var(--rhythm-card)!important;color:var(--rhythm-ink)!important;border:1px solid #9b9f8c!important;border-radius:8px;padding:8px}
+.gd-rhythm select:focus-visible{outline:2px solid var(--rhythm-accent);outline-offset:2px}
+/* Profile's dark theme supplies default section backgrounds; neutralize them here. */
+.gd-rhythm :is(.gd-rhythm-panel,.gd-rhythm-results,.gd-rhythm-history,.gd-rhythm-performance){background:var(--rhythm-page)!important;color:var(--rhythm-ink)!important}
+.gd-rhythm .gd-rhythm-hero{background:#f3eee2!important}
+.gd-rhythm .gd-rhythm-clock-center{background:#f3eee2!important}
+.gd-rhythm :is(.gd-rhythm-row,.gd-rhythm-event){background:var(--rhythm-card)!important}
+html body #sheet .profile-folio .gd-rhythm select{background:#fffdf8!important;color:#173b2d!important;border:1px solid #9b9f8c!important;box-shadow:none!important;text-shadow:none!important}
