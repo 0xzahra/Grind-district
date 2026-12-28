@@ -1829,6 +1829,13 @@
       "body": "Explore four fictional career cases in Playground: influencer accountability, venture funding, leverage and fintech operations. Make twelve evidence-based decisions without risking real money.",
       "push": false,
       "email": false
+    },
+    {
+      "id": "u1228-celestial-sky",
+      "title": "Look up: a new city sky",
+      "body": "See the sun and moon by day and at dusk, and stars, the Milky Way and soft aurora at night. Drag the outdoor camera upward to look at the sky.",
+      "push": false,
+      "email": false
     }
   ]
 }
