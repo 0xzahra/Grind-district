@@ -784,3 +784,7 @@ Graduation Garden; Zahra's gestures while she talks; and tracking of where first
 
 ### Dec 24 — verification candidate (not a live release)
 See [verification gates](VERIFICATION-GATES-2026-12-24.md) for the credential, anonymous practice, phone-alert, dependency, and physical-device gates. No real checkout or mainnet issuance is activated.
+
+### Dec 28 — approved Studio controls and Career Reality Lab
+
+Cream stone skyline, natural public window lighting, four compact circular joystick actions, Metas in the expanded menu, Profile Settings gear, and slow-entry recovery. Career Reality Lab contains four fictional files and twelve evidence-based decisions, with explicit simulated practice; no wallet, real order, payment, credential or progression gate changes. EAS activation remains separate. Physical Android and signed-in credential issuance are separate verification gates.

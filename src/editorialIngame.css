@@ -264,9 +264,13 @@
     --studio-hud-icon: #102720;
     --studio-hud-shadow: none;
   }
-  html body.studio-hud-mounted #city-status-row button#online-chip,
-  html body.studio-hud-mounted:not(.flat).rail-shut #hud #city-quick-dock :is(#rail-toggle, #shot, #cam-toggle) {
+  html body.studio-hud-mounted #city-status-row button#online-chip {
     border-radius: 4px !important;
+    background: var(--studio-hud-face) !important;
+    box-shadow: none !important;
+  }
+  html body.studio-hud-mounted:not(.flat).rail-shut #hud #city-quick-dock :is(#rail-toggle, #shot, #cam-toggle) {
+    border-radius: 50% !important;
     background: var(--studio-hud-face) !important;
     box-shadow: none !important;
   }
@@ -322,5 +326,17 @@
   html body #sheet .climate-compact button.climate-option[aria-pressed="true"] {
     background: #bce8ce !important; color: #12372a !important;
     -webkit-text-fill-color: #12372a !important; text-shadow: none !important;
+  }
+}
+
+/* The profile nameplate is dark in either UI theme. Its compact Settings gear
+   must retain an ivory outline, not inherit a light-panel dark icon color. */
+@layer playControls {
+  html body #sheet .sheet-card.player-profile.profile-folio .folio-nameplate button.folio-settings {
+    color:#f5e9cb!important;border-color:#e0c9978c!important;
+  }
+  html body #sheet .sheet-card.player-profile.profile-folio .folio-nameplate button.folio-settings svg,
+  html body #sheet .sheet-card.player-profile.profile-folio .folio-nameplate button.folio-settings svg path {
+    color:#f5e9cb!important;stroke:#f5e9cb!important;fill:none!important;
   }
 }

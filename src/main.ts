@@ -279,7 +279,7 @@ export async function startCity(onReveal: () => void, onFail: (error: unknown) =
   const guidedCity = cityRequest.get('tour') === 'zahra'
   const linkedLesson = cityRequest.get('lesson')
   const practiceParam=cityRequest.get('practice')
-  const linkedPractice=practiceParam&&Object.hasOwn(lessonRoutes,practiceParam)?practiceParam:null
+  const linkedPractice=practiceParam&&(practiceParam==='careerReality'||Object.hasOwn(lessonRoutes,practiceParam))?practiceParam:null
   // Title screen "Try the first lesson": open the starter lesson (or the player's next one) once the city shows.
   let tryFirstLesson = false
   try { tryFirstLesson = sessionStorage.getItem('gd.tryFirstLesson') === '1' } catch { /* private mode */ }
@@ -2122,6 +2122,12 @@ const apiAgents = createRemoteAgents(scene)
   let banner: HTMLElement | null = null, bannerTimer = 0, seenUnread = -1
   const openNotes = () => { setCC(true); enterNotes() }
   if (__STUDIO_TITLE__) {
+    const metasKey = must<HTMLButtonElement>('#nav-metas')
+    metasKey.hidden = false
+    metasKey.addEventListener('click', () => {
+      setCC(false)
+      void import('./web3Metas.ts').then(m => m.openWeb3Metas(railToggle))
+    })
     syncStudioMenu = mountStudioPhoneMenu(nav, {
       lesson: () => { const id = nextMission(); return id ? lessonDisplayTitle(id) : null },
       play: () => { const id = nextMission(); setCC(false); if (id) runStep(`course:${id}`); else ui.open('profile') },
@@ -4849,8 +4855,8 @@ ${autoPerformance()?'Auto':liteOn()?'Light':'Full'} / ${getSave().graphics}`
           // An explicit practice link opens the same real lab as a Campus practice button.
           // It never authorises a trade, a wallet signature or an external action.
           void Promise.all([import('./playgroundHome.ts'),import('./practiceLab.ts')]).then(([home,lab])=>{
-            const target=home.spaceForCourse(linkedPractice)
-            void lab.runLab('risk',true,{...target,lesson:linkedPractice as SkillId})
+            const target=linkedPractice==='careerReality'?{space:'careerReality'}:home.spaceForCourse(linkedPractice)
+            void lab.runLab('risk',true,linkedPractice==='careerReality'?target:{...target,lesson:linkedPractice as SkillId})
           }).catch(()=>ui.toast('Playground could not open. Choose it from the city menu.'))
         } else if (!guidedCity && tryFirstLesson && !linkedLesson) {
           try { sessionStorage.removeItem('gd.tryFirstLesson') } catch { /* private mode */ }

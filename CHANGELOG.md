@@ -1,5 +1,12 @@
 # Changelog
 
+## Studio city controls and career practice — 2026-12-28
+
+- Cream/sand stone exteriors and natural graduated public window lighting; preserve private opaque windows.
+- Four compact circular mobile shortcuts, flat menu with Metas, and Profile Settings gear.
+- Slow city entry retains the pending load, offers a manual retry and direct lesson-viewing link.
+- Career Reality Lab: four fictional evidence cases with twelve decisions; no real trades or economy change.
+
 ## Mentor masterclass lesson release — 2026-12-28
 
 - Refresh 32 standalone mentor films with animated keyword captions, varied scenery, HD and Data Saver options, and optional full captions below the film. Keep the original lesson assets and graded checks. No city-load, economy or credential changes.

@@ -184,3 +184,24 @@
   }
   html body #nav.cc .studio-phone-menu > #cc-scam-resume:focus-visible{outline:2px solid var(--spm-focus);outline-offset:2px}
 }
+
+/* The phone menu is a single expanded list of everyday actions; no disclosure. */
+@media(max-width:799px) {
+  @layer cityPreferences {
+    html body #nav.cc[data-studio-tools] .studio-phone-menu .cc-section-keys {
+      grid-template-columns:repeat(4,minmax(0,1fr))!important; gap:3px!important;
+    }
+    html body #nav.cc[data-studio-tools] .studio-phone-menu .cc-item {
+      min-height:44px!important; padding:3px 1px!important; gap:3px!important;
+    }
+    html body #nav.cc[data-studio-tools] .studio-phone-menu .cc-item .cc-circle {
+      width:32px!important;height:32px!important;
+    }
+    html body #nav.cc[data-studio-tools] .studio-phone-menu .cc-item .cc-circle svg {
+      width:17px!important;height:17px!important;
+    }
+    html body #nav.cc[data-studio-tools] .studio-phone-menu .cc-item .cc-label {
+      font-size:10px!important;line-height:1.15!important;
+    }
+  }
+}

@@ -24,15 +24,15 @@ for(const [w,h] of (process.env.WIDTH==='320'?[[320,568]]:process.env.WIDTH==='3
  await p.locator('#stick').waitFor({state:'visible'})
  await p.waitForFunction(()=>document.body.classList.contains('studio-shortcuts-attached'),undefined,{timeout:90000})
  assert(await p.evaluate(()=>!document.body.classList.contains('flat')&&!!document.querySelector('#view')?.getContext('webgl2')))
- const keys=['#rail-toggle','#shot','#cam-toggle','#ask-zahra','#city-metas']
+ const keys=['#rail-toggle','#shot','#cam-toggle','#ask-zahra']
  const layout=()=>p.evaluate(keys=>{
-   const rect=sel=>{const el=document.querySelector(sel),r=el.getBoundingClientRect();return {sel,x:r.x,y:r.y,w:r.width,h:r.height,visible:!!r.width&&!!r.height,hit:!!el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}}
+   const rect=sel=>{const el=document.querySelector(sel),r=el.getBoundingClientRect();return {sel,x:r.x,y:r.y,w:r.width,h:r.height,radius:getComputedStyle(el).borderTopLeftRadius,visible:!!r.width&&!!r.height,hit:!!el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}}
    return {stick:rect('#stick'),handle:rect('#studio-stick-handle'),dock:rect('#studio-hud-dock'),keys:keys.map(rect),blockers:['#act','.studio-first-step','#studio-proximity','#online-chip'].map(sel=>document.querySelector(sel)?rect(sel):null).filter(Boolean),width:document.documentElement.scrollWidth}
  },keys)
  const checkLayout=(label,d)=>{
    console.log(w,label,JSON.stringify(d))
    assert.equal(d.width,w);assert(d.stick.hit&&d.handle.hit,'joystick/handle center protected')
-   for(const k of d.keys){assert(k.visible&&k.hit,k.sel+' is not tappable');assert(k.w>=44-1&&k.h>=44-1,k.sel+' target below 44px');assert(k.x>=0&&k.y>=0&&k.x+k.w<=w+1&&k.y+k.h<=h+1)}
+   for(const k of d.keys){assert(k.visible&&k.hit,k.sel+' is not tappable');assert(k.radius==='50%'||parseFloat(k.radius)>=21,k.sel+' is not circular: '+k.radius);assert(k.w>=44-1&&k.h>=44-1,k.sel+' target below 44px');assert(k.x>=0&&k.y>=0&&k.x+k.w<=w+1&&k.y+k.h<=h+1)}
    for(let i=0;i<d.keys.length;i++)for(let j=i+1;j<d.keys.length;j++){
      const a=d.keys[i],b=d.keys[j],distance=Math.hypot(a.x+a.w/2-b.x-b.w/2,a.y+a.h/2-b.y-b.h/2)
      assert(distance>=43,a.sel+' circular target overlaps '+b.sel)

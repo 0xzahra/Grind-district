@@ -1,6 +1,6 @@
 // Stable IDs only: no player names, wallet addresses, typed answers, prices, scores or amounts.
 export const standaloneLabs = {
-  networkBasics:'internet', budgetBasics:'money', webBasics:'webEras', tokenEvidence:'solCheck',
+  careerReality:'corporateRecords', networkBasics:'internet', budgetBasics:'money', webBasics:'webEras', tokenEvidence:'solCheck',
   trading:'spot', spot:'spot', perps:'risk', defi:'defi', chart:'spot', chartDrills:'tradeCandles',
   wallets:'wallets', nft:'nfts', launchpad:'scams', agents:'agents', vibe:'building',
   dao:'daos', brand:'content', scamInbox:'w2Boss', bounty:'scams', airdrop:'airdrops', p2p:'p2pSharks',

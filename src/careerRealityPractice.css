@@ -1,0 +1,16 @@
+.gd-reality{display:grid;gap:1rem;min-width:0}
+.gd-reality h3,.gd-reality h4,.gd-reality p{margin:.15rem 0}
+.gd-reality-cases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.gd-reality-cases button{min-width:0;white-space:normal;text-align:left}
+.gd-reality-cases button[aria-pressed=true]{outline:2px solid currentColor;outline-offset:-2px;font-weight:700}
+.gd-reality-meter{font-size:.86rem;font-weight:600}
+.gd-reality-pane{display:grid;gap:.75rem;min-width:0}
+.gd-reality-records{margin:0;padding:0;border:1px solid currentColor;border-radius:.7rem;overflow:hidden}
+.gd-reality-records>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:.7rem;padding:.64rem .75rem;border-bottom:1px solid color-mix(in srgb,currentColor 20%,transparent);overflow-wrap:anywhere}
+.gd-reality-records>div:last-child{border-bottom:none}
+.gd-reality-records dt{font-weight:600}.gd-reality-records dd{margin:0}
+.gd-reality-question{font-weight:700}.gd-reality-options{display:grid;gap:.55rem}
+.gd-reality-options button{white-space:normal;text-align:left;min-height:44px}
+.gd-reality-complete{font-weight:700}
+.gd-reality [hidden]{display:none!important}
+@media(max-width:380px){.gd-reality-cases{grid-template-columns:1fr}.gd-reality-records>div{grid-template-columns:1fr;gap:.2rem}}

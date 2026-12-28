@@ -19,9 +19,10 @@ const paths = {
   finances: 'M4 5h16v14H4z M8 9h8 M8 15h5',
   rank: 'M12 2l10 10-10 10L2 12z M12 8l4 4-4 4-4-4z',
   arrow: 'M2 12h19 M15 6l6 6-6 6',
+  settings: 'M10 3h4l.5 2.4 1.8.8 2.1-1.3 2.4 2.4-1.3 2.1.8 1.8 2.4.5v3.4l-2.4.5-.8 1.8 1.3 2.1-2.4 2.4-2.1-1.3-1.8.8-.5 2.4h-4l-.5-2.4-1.8-.8-2.1 1.3-2.4-2.4 1.3-2.1-.8-1.8L2 14.5v-3.4l2.4-.5.8-1.8-1.3-2.1 2.4-2.4 2.1 1.3 1.8-.8z M15.2 12a3.2 3.2 0 1 1-6.4 0 3.2 3.2 0 0 1 6.4 0Z',
 } as const
 type Icon = keyof typeof paths
-type Section = Exclude<Icon, 'rank' | 'arrow'>
+type Section = Exclude<Icon, 'rank' | 'arrow' | 'settings'>
 
 function element<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', copy = '') {
   const el = document.createElement(tag)
@@ -52,7 +53,7 @@ type Nameplate = {
   title: string
   status: string
   rank: string
-  account: HTMLButtonElement
+  settings: HTMLButtonElement
   badges: HTMLElement
   portrait?: () => string | null
   current: () => boolean
@@ -67,14 +68,19 @@ export function profileNameplate(data: Nameplate) {
   name.dataset.noI18n = ''
   const status = element('p', 'folio-identity', data.status)
   if (data.status.startsWith('@')) status.dataset.noI18n = ''
-  const account = profileKey(data.account)
-  account.classList.add('folio-account')
-  copy.append(rank, name, status, account)
+  const settings=data.settings
+  settings.classList.add('folio-settings')
+  settings.setAttribute('aria-label','Settings')
+  settings.title='Settings'
+  settings.replaceChildren(icon('settings'))
+  const identity=element('div','folio-identity-row')
+  identity.append(status,settings)
+  copy.append(rank,name,identity)
   if (data.badges.childElementCount) copy.append(data.badges)
   hero.append(copy)
 
   // The portrait is the player's existing local WebGL snapshot, not a new image or remote request.
-  // Keep the name and account key usable when graphics fall back or the capture fails.
+  // Keep the name and Settings key usable when graphics fall back or the capture fails.
   if (data.portrait) {
     const frame = element('div', 'folio-portrait')
     const img = element('img')

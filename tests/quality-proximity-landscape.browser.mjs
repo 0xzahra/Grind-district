@@ -41,7 +41,7 @@ for(const [w,h] of (process.env.WIDTH==='844'?[[844,390]]:process.env.WIDTH==='5
  const saved=await p.evaluate(()=>localStorage.getItem('gd.studio.joystick'));assert.ok(saved,'drag must save a custom point')
  await p.evaluate(()=>{window.__qaPointer=[];for(const type of ['pointerdown','pointerup','click'])document.addEventListener(type,e=>window.__qaPointer.push([type,e.target.id,e.detail,e.clientX,e.clientY]),true)})
  const pos=()=>p.evaluate(()=>window.__roomObstacles().at)
- const controls=()=>p.evaluate(()=>['#stick','#studio-stick-handle','#act','#rail-toggle','#shot','#cam-toggle','#ask-zahra','#city-metas','#studio-proximity'].map(sel=>{const el=document.querySelector(sel),r=el.getBoundingClientRect();return {sel,x:r.x,y:r.y,w:r.width,h:r.height,visible:!!r.width&&!!r.height,hit:!!el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),text:el.textContent.trim().slice(0,90)}}))
+ const controls=()=>p.evaluate(()=>['#stick','#studio-stick-handle','#act','#rail-toggle','#shot','#cam-toggle','#ask-zahra','#studio-proximity'].map(sel=>{const el=document.querySelector(sel),r=el.getBoundingClientRect();return {sel,x:r.x,y:r.y,w:r.width,h:r.height,visible:!!r.width&&!!r.height,hit:!!el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),text:el.textContent.trim().slice(0,90)}}))
  console.log('inside start',w,await pos(),JSON.stringify(await controls()))
  // Home entrance points east; backward movement approaches the exit, stopping short of auto-exit.
  // A single continuous backward gesture avoids camera follow between short pulses.

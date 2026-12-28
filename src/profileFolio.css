@@ -145,12 +145,20 @@ html body #sheet .sheet-card.player-profile.profile-folio :is(button.folio-key,.
   border: 1px solid var(--folio-rule) !important;
 }
 html body #sheet .sheet-card.player-profile.profile-folio .proof-acts button.folio-key { width: 100% !important; max-width: none !important; }
-html body #sheet .sheet-card.player-profile.profile-folio button.folio-key.folio-account {
-  color: #bce7d3 !important; border: 0 !important; background: none !important;
-  box-shadow: none !important; text-shadow: none !important;
-  padding: 0 !important; padding-inline-end: 3px !important;
-  width: auto !important; min-width: 44px; text-align: start;
+/* Settings sits next to the username, no oversized green Account card. */
+.profile-folio .folio-identity-row{display:flex;align-items:center;gap:6px;min-width:0}
+.profile-folio .folio-identity-row .folio-identity{min-width:0;flex:0 1 auto}
+html body #sheet .sheet-card.player-profile.profile-folio .folio-nameplate button.folio-settings{
+  display:grid!important;place-items:center!important;flex:0 0 44px!important;
+  width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+  padding:0!important;margin:0!important;border-radius:50%!important;
+  color:#bce7d3!important;background:transparent!important;border:1px solid #bce7d355!important;
+  text-shadow:none!important;box-shadow:none!important;-webkit-text-fill-color:currentColor!important;
 }
+html body #sheet .sheet-card.player-profile.profile-folio .folio-nameplate button.folio-settings svg{
+  width:21px!important;height:21px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.6!important;stroke-linecap:round;stroke-linejoin:round
+}
+html body #sheet .sheet-card.player-profile.profile-folio .folio-nameplate button.folio-settings:focus-visible{outline:2px solid #bce7d3;outline-offset:2px}
 html:is([data-lang='ar'],[data-lang='he']) .profile-folio .folio-key svg { transform: scaleX(-1); }
 html body #sheet .sheet-card.player-profile.profile-folio details.pfold {
   margin: 0 !important; border: 0 !important; border-block-end: 1px solid var(--folio-rule) !important;

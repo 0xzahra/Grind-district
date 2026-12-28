@@ -48,7 +48,7 @@ export function cityMentor(flat = false) {
   face.querySelector('.azh-tag')!.textContent = t('Mentor')
   if (flat) anchor.append(face)
   face.after(panel)
-  const metas = flat ? null : key('metas', 'Web3 Metas')
+  const metas = flat || __STUDIO_TITLE__ ? null : key('metas', 'Web3 Metas')
   if (metas) {
     metas.id = 'city-metas'
     metas.hidden = true

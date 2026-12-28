@@ -77,9 +77,9 @@ export function mountStudioHud(stick: HTMLElement, routes: Routes) {
       t: Math.max(topEdge + 8, minTop), b: Math.max(topEdge + 8, deck.top - h - 20),
     }
   }
-  // Layout B: Menu and Gallery above Move, then Camera, Mentor and Metas down its left.
+  // Layout B: Menu and Gallery above Move, then Camera and Mentor down its left.
   // These are the original buttons, not copies, so focus and all existing routes stay put.
-  const shortcuts = ['#rail-toggle', '#shot', '#cam-toggle', '#ask-zahra', '#city-metas']
+  const shortcuts = ['#rail-toggle', '#shot', '#cam-toggle', '#ask-zahra']
     .map(selector => document.querySelector<HTMLElement>(selector))
   for (const [index, label] of ['Menu', 'Gallery', 'Camera'].entries()) {
     const caption = document.createElement('span')
@@ -102,7 +102,7 @@ export function mountStudioHud(stick: HTMLElement, routes: Routes) {
       x + HALF_KEY + 4 <= b.left || x - HALF_KEY - 4 >= b.right ||
       y + HALF_KEY + 4 <= b.top || y - HALF_KEY - 4 >= b.bottom))
     const placements: Point[][] = []
-    // Prefer a compact five-key corner around the stick, not a large empty ring.
+    // Prefer a compact four-key corner around the stick, not a large empty ring.
     // Every square touch area remains at least 6px from its neighbours and 8px from the well.
     const half = Math.max(w, h) / 2
     const separated = (slots: Point[]) => slots.every((a,i) => slots.every((b,j) =>
@@ -119,7 +119,7 @@ export function mountStudioHud(stick: HTMLElement, routes: Routes) {
       const lateral = Math.max(outer, step * 2 - near)
       for (const nudge of [0, -4, 4, -8, 8, -12, 12]) {
         const first = -outer + 10 + nudge
-        const offsets = [[near,-outer],[near-step,-outer],[-lateral,first],[-lateral,first+step],[-lateral,first+2*step]]
+        const offsets = [[near,-outer],[near-step,-outer],[-lateral,first],[-lateral,first+step]]
         const slots = offsets.map(([dx,dy]) => ({x:cx+side*dx!,y:cy+vertical*dy!}))
         if (fits(slots) && separated(slots) && clearStick(slots)) placements.push(slots)
       }

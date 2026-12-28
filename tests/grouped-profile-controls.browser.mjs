@@ -42,7 +42,7 @@ for(const w of (process.env.WIDTH?process.env.WIDTH.split(',').map(Number):[390,
  await hit(group('homes').getByRole('button',{name:'Homes',exact:true}))
  await p.locator('#sheet .realty-sheet').waitFor()
  await hit(p.getByRole('button',{name:'Back to Profile',exact:true}));await profile.waitFor(); assert.equal(await group('finances').evaluate(e=>e.open),true)
- await hit(profile.getByRole('button',{name:'Account',exact:true}));await p.locator('#sheet details[data-setting="account"]').waitFor()
+ await hit(profile.getByRole('button',{name:'Settings',exact:true}));await p.locator('#sheet details[data-setting="account"]').waitFor()
  await hit(p.getByRole('button',{name:'Back to Profile',exact:true}));await profile.waitFor()
  await hit(profile.getByRole('button',{name:'Close',exact:true})); await hit(p.locator('#rail-toggle'))
  await hit(p.locator(mobile?'[data-spm=settings]':'#nav-settings'))
@@ -52,7 +52,7 @@ for(const w of (process.env.WIDTH?process.env.WIDTH.split(',').map(Number):[390,
  for(const c of colors){assert.ok(contrast(c.fg,c.bg)>=4.5,JSON.stringify(c));assert.equal(c.shadow,'none')}
  console.log('CLIMATE');await shot('climate');await hit(p.getByRole('button',{name:'Spring',exact:true}));assert.equal(await p.getByRole('button',{name:'Spring',exact:true}).getAttribute('aria-pressed'),'true')
  await hit(p.getByRole('button',{name:'Close',exact:true}))
- await hit(p.locator('#rail-toggle'));if(mobile)await hit(p.getByRole('button',{name:/More city tools/}));await hit(p.locator('#nav-boutique'))
+ await hit(p.locator('#rail-toggle'));await hit(p.locator('#nav-boutique'))
  await hit(p.getByRole('button',{name:'Owned',exact:true}));await p.getByText('Purchased clothes and jewellery will appear here.',{exact:true}).waitFor();await shot('boutique-owned')
  assert.deepEqual(errors,[]);console.log('PASS',w,labels.join(' | '),'navigation, contrast, wardrobe',JSON.stringify(colors))
  await cx.close()

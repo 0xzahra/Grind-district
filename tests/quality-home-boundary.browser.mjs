@@ -24,7 +24,6 @@ for(const w of (process.env.WIDTH?process.env.WIDTH.split(',').map(Number):[320,
  await p.locator('#rail-toggle').waitFor({state:'visible',timeout:90000})
  assert.ok(await p.evaluate(()=>!document.body.classList.contains('flat')&&!!document.querySelector('#view')?.getContext('webgl2')))
  await hit(p.locator('#rail-toggle'))
- if(mobile)await hit(p.getByRole('button',{name:/More city tools/}))
  await hit(p.locator('#go-home'))
  const ride=p.getByRole('dialog',{name:/Getting to/})
  await Promise.any([ride.waitFor({state:'visible',timeout:90000}),p.waitForFunction(()=>document.body.classList.contains('in-room'),undefined,{timeout:90000})])

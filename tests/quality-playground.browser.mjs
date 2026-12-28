@@ -134,7 +134,7 @@ for(const [w,h] of [[320,568],[390,844],[1280,800]]){
  await hit(p.locator('#rail-toggle'))
  const resume=p.getByRole('button',{name:'Resume Scam Inbox',exact:true})
  await resume.waitFor({timeout:15000})
- if(mobile){assert.equal(await resume.evaluate(e=>e.parentElement.classList.contains('studio-phone-menu')),true);assert.equal(await p.getByRole('button',{name:/More city tools/}).getAttribute('aria-expanded'),'false')}
+ if(mobile){assert.equal(await resume.evaluate(e=>e.parentElement.classList.contains('studio-phone-menu')),true);assert.equal(await p.getByRole('button',{name:/More city tools/}).count(),0)}
  await p.screenshot({path:'../quality-shots/'+w+'-scam-resume.png'})
  await hit(resume)
  await pg.getByRole('heading',{name:'The promoter',exact:true}).waitFor()
