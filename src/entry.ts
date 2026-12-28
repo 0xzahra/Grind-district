@@ -316,7 +316,7 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
     session.hidden = !signedIn
     const handle = signedIn && localStorage.getItem('gd.privy.username')
     session.textContent = signedIn ? (handle ? `Signed in as @${handle}` : 'Signed in on this device') : ''
-    if (!play.disabled) play.textContent = signedIn && !__STUDIO_TITLE__ ? 'Continue' : 'Enter the City'
+    if (!play.disabled && play.dataset.launchRecovery!=='true') play.textContent = signedIn && !__STUDIO_TITLE__ ? 'Continue' : 'Enter the City'
   }
   refresh()
   window.addEventListener('gd-auth-changed', refresh)

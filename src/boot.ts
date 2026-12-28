@@ -63,8 +63,10 @@ window.setTimeout(() => settlePreview(), 12000)
 // the opening card, so nobody is missing when the city opens. Plain fetch hints, no 3D code in this first
 // chunk. The folder name is the one in humans.ts (FIGURES). The two motion clips are fetched by prefetchCity.
 void previewSettled.then(() => window.setTimeout(() => {
-  const connection=(navigator as Navigator & {connection?:{saveData?:boolean;effectiveType?:string}}).connection
-  if (studyMode || opening || connection?.saveData || (__STUDIO_TITLE__ && /(?:^|-)2g$|^3g$/.test(connection?.effectiveType??''))) return
+  const connection=(navigator as Navigator & {connection?:{saveData?:boolean;effectiveType?:string;downlink?:number}}).connection
+  // On handheld devices the 4G label can conceal a very slow link. Do not
+  // queue nine model downloads ahead of the city module the player needs.
+  if (studyMode || opening || connection?.saveData || (__STUDIO_TITLE__ && (matchMedia('(pointer: coarse)').matches || innerWidth<820 || (connection?.downlink??10)<1.5 || /(?:^|-)2g$|^3g$/.test(connection?.effectiveType??'')))) return
   for (const f of ['man1', 'man2', 'man3', 'man4', 'woman1', 'woman2', 'woman3', 'woman4', 'abaya']) {
     const link = document.createElement('link')
     link.rel = 'prefetch'
@@ -106,7 +108,7 @@ function revealCity() {
   step('enter_city')
   menu.hidden = true
   if (launchStatus) launchStatus.textContent = ''
-  menu.classList.remove('studio-loading')
+  menu.classList.remove('studio-loading','city-entry-recovery')
   document.documentElement.classList.remove('title-on')
   const boot = document.querySelector('#boot')
   if (boot) {
@@ -148,8 +150,13 @@ async function begin() {
     location.replace(next.href)
   }
   const retryLaunch = (label: string) => {
+    const previouslyArmed=play.dataset.launchRecovery==='true'
     restoreLaunch(label)
-    launch.addEventListener('click', (event) => { event.stopImmediatePropagation(); freshReload() }, { capture: true, once: true })
+    play.dataset.launchRecovery='true'
+    play.setAttribute('data-no-i18n','')
+    play.textContent=label
+    if(launch!==play)launch.textContent='Try First Lesson'
+    if(!previouslyArmed)play.addEventListener('click', (event) => { event.stopImmediatePropagation(); freshReload() }, { capture: true, once: true })
   }
   // The title renderer is about to release its context. Reveal its already-loaded
   // still before disposing the canvas so the handoff never flashes an empty sky.
@@ -204,7 +211,7 @@ async function begin() {
     console.error('[grind] City entry recovery.',why)
     // Refresh once into the newest exact deployment rather than launching another
     // renderer while a slow network import or first frame is still in flight.
-    if(!retriedLaunch && navigator.onLine){
+    if(!retriedLaunch && navigator.onLine && play.dataset.launchRecovery!=='true'){
       menuNote.textContent='Opening again…'
       freshReload()
       return
@@ -212,8 +219,24 @@ async function begin() {
     opening=false
     menu.hidden=false
     menu.classList.remove('studio-loading')
-    menu.classList.add('menu-fallback')
-    menuNote.textContent=navigator.onLine?'The city is taking longer to open. Tap Try again.':'Connection lost. Reconnect, then tap Try again.'
+    menu.classList.add('menu-fallback','city-entry-recovery')
+    showRecoveryNote(navigator.onLine?'The city could not open. Tap Try again or ':'Connection lost. Reconnect, tap Try again or ')
+    retryLaunch('Try again')
+  }
+
+  function showRecoveryNote(message:string){
+    const link=document.createElement('a');link.href='/watch.html?lesson=internet';link.textContent='watch the first lesson.'
+    menuNote.replaceChildren(document.createTextNode(message),link)
+  }
+  // A pending import or first frame is not a failed import. Keep the same
+  // renderer/download alive on a slow connection and let it reveal the city
+  // when ready. A manual retry still reloads exactly once with the newest shell.
+  const showSlowLaunch=()=>{
+    if(shown||recovering||tryingFlat)return
+    menu.hidden=false
+    menu.classList.remove('studio-loading')
+    menu.classList.add('menu-fallback','city-entry-recovery')
+    showRecoveryNote(navigator.onLine?'City still loading. Wait, retry or ':'Connection lost or slow. Reconnect or ')
     retryLaunch('Try again')
   }
 
@@ -252,7 +275,7 @@ async function begin() {
   const constrained=connection?.saveData||/2g|3g/.test(connection?.effectiveType??'')||(connection?.downlink??10)<1.5
   // Slow mobile networks must finish downloading the city chunks before starting
   // the separate first-frame watchdog. Never start the map in parallel with pending imports.
-  watchdog=window.setTimeout(()=>recoverLaunch(new Error('city download timeout')),constrained||mobile?120000:90000)
+  watchdog=window.setTimeout(showSlowLaunch,constrained||mobile?120000:90000)
   try {
     freshView()
     const [{ prepareAssets }, city] = await Promise.all([
@@ -264,7 +287,7 @@ async function begin() {
     performance.mark('gd:imports')
     prepareAssets()
     performance.mark('gd:assets')
-    watchdog=window.setTimeout(()=>recoverLaunch(new Error('city first frame timeout')),mobile?90000:60000)
+    watchdog=window.setTimeout(showSlowLaunch,mobile?90000:60000)
     await city.startCity(reveal, (error) => { void flatFallback(error) })
     // startCity schedules the first animation frame: clear the watchdog only when reveal occurs.
   } catch (error) {
@@ -357,10 +380,11 @@ if (matchMedia('(pointer: coarse)').matches) {
 // Fetch the city while the title card is up: its code, the walking animations and the ground textures, so
 // tapping Continue opens the district without waiting on a download. Low priority, after the card has painted.
 const prefetchCity = () => {
-  const network = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection
-  if (opening || network?.saveData || /(^|-)2g$/.test(network?.effectiveType ?? '') || (__STUDIO_TITLE__ && network?.effectiveType==='3g')) return
+  const network = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string; downlink?:number } }).connection
+  if (opening || network?.saveData || /(^|-)2g$/.test(network?.effectiveType ?? '') || (__STUDIO_TITLE__ && (network?.effectiveType==='3g'||(network?.downlink??10)<1.5))) return
   void import('./main.ts').catch(() => undefined)
   void import('./assets.ts').catch(() => undefined)
+  if(__STUDIO_TITLE__&&(matchMedia('(pointer: coarse)').matches||innerWidth<820))return
   for (const u of ['/models/figures/r2/motion-m.glb', '/models/figures/r2/motion-f.glb', '/tex/nature/grass_t.webp', '/tex/nature/pavers_t.webp', '/tex/nature/wood_t.webp', '/tex/sky.hdr', '/tex/nature/asphalt.webp', '/tex/nature/grass.webp', '/tex/nature/leaves.webp', '/tex/nature/brick.webp']) {
     void fetch(u, { priority: 'low' } as RequestInit).catch(() => undefined)
   }
