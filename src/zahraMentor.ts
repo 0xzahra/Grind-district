@@ -23,6 +23,7 @@ const spaces: Record<string, Bank> = {
       'If you want to practise wallets, tap Wallets and try Receive first.',
     ],
   },
+  careerReality: { enter: ['Welcome to Career Reality Lab. Read each fictional file before deciding.'], idle: ['Compare the evidence and select a responsible action. No money is at risk.'], hint: ['Attention, funding and revenues are not the same thing as verified cash or safety.'] },
   chart: {
     enter: [
       'This is Chart Lab. Each red or green candle is one slice of time on the chart.',

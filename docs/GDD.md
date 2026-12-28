@@ -7,6 +7,12 @@
 City, Career, Skills, CV<br>
 <a href="https://www.grinddistrict.app">www.grinddistrict.app</a> · free, in the browser, phone or desktop</p>
 
+## 28 December 2026 — Additional Studio preview: Career Reality Lab (not production)
+
+- Playground → Career Reality Lab contains four optional fictional case files: influencer accountability, venture funding, perpetual trading risk and fintech founder operations. Twelve decisions use illustrative evidence, explanations and retry-before-next progression. Completion requires all four cases, is session-local and grants no real-world certification or money. Existing Campus credentials and the Trading/Perps desk remain unchanged.
+- Direct entry: `/?practice=careerReality` on the Studio preview. Matching reading is Corporate intelligence; Zahra can answer location and practice questions. Anonymous, session-deduplicated start/completion telemetry uses the existing allowlist, without choices or personal records.
+- No actual trades, wallets, referral schemes, customer funds, fundraising claims or financial services are enabled. Launch remains subject to the founder’s separate production approval and post-release checklist.
+
 ## 28 December 2026 — Current production (v4.5)
 
 The founder approved [bb4fc19b90e4](https://github.com/0xzahra/Grind-district/commit/bb4fc19b90e4e690a83ef5803fb2f06e4853eaa2) for both production domains. This supersedes earlier current-release statements; the approved 27 December night lighting and brand kit remain intact.

@@ -1822,6 +1822,13 @@
       "body": "Explore the wider road layout and city overview camera and enjoy calmer indoor lighting. New certificate requests also require recorded graded lesson completion.",
       "push": false,
       "email": false
+    },
+    {
+      "id": "u1228-career-reality-lab",
+      "title": "New: Career Reality Lab",
+      "body": "Explore four fictional career cases in Playground: influencer accountability, venture funding, leverage and fintech operations. Make twelve evidence-based decisions without risking real money.",
+      "push": false,
+      "email": false
     }
   ]
 }
