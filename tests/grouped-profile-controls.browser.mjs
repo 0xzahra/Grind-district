@@ -42,7 +42,7 @@ for(const w of (process.env.WIDTH?process.env.WIDTH.split(',').map(Number):[390,
  await hit(group('homes').getByRole('button',{name:'Homes',exact:true}))
  await p.locator('#sheet .realty-sheet').waitFor()
  await hit(p.getByRole('button',{name:'Back to Profile',exact:true}));await profile.waitFor(); assert.equal(await group('finances').evaluate(e=>e.open),true)
- await hit(profile.getByRole('button',{name:'Account',exact:true}));await p.locator('#sheet details[data-setting="account"]').waitFor()
+ await hit(profile.getByRole('button',{name:'Settings',exact:true}));await p.locator('#sheet details[data-setting="account"]').waitFor()
  await hit(p.getByRole('button',{name:'Back to Profile',exact:true}));await profile.waitFor()
  await hit(profile.getByRole('button',{name:'Close',exact:true})); await hit(p.locator('#rail-toggle'))
  await hit(p.locator(mobile?'[data-spm=settings]':'#nav-settings'))

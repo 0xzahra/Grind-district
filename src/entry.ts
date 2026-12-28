@@ -57,11 +57,12 @@ export function mountEntry(opts: { enter: () => void; signedIn: () => boolean })
         ${__STUDIO_TITLE__ ? '<button type="button" class="en-try" id="try-lesson">Try First Lesson</button>' : ''}
         <a class="en-demo" href="/demo">Interactive demo</a>
         ${__STUDIO_TITLE__ ? '' : '<button type="button" class="en-try" id="try-lesson">Try the first lesson</button>'}
+        ${__STUDIO_TITLE__ ? '<p id="menu-note" role="status"></p>' : ''}
       </div>
       <p class="en-account en-guest"><span class="en-guest-note">No wallet needed to start.</span> <button type="button" class="en-signin">Sign in</button></p>
 
       <p class="en-account en-session" data-no-i18n hidden></p>
-      <p id="menu-note" role="status"></p>
+      ${__STUDIO_TITLE__ ? '' : '<p id="menu-note" role="status"></p>'}
       ${__STUDIO_TITLE__ ? '<p id="entry-launch-status" class="sr-only" role="status" aria-atomic="true"></p>' : ''}
       ${SHOW_BUILDER_LINE ? '<p class="en-foot">Builders: AI agents, MCP and onchain tools are inside.</p>' : ''}
     </div>

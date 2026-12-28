@@ -56,14 +56,14 @@ async function mobileAudit(theme, mobile, withChecks) {
       const vis=await card.evaluate(el=>({
         width:el.clientWidth,scroll:el.scrollWidth,height:el.clientHeight,
         scrollHeight:el.scrollHeight,top:el.getBoundingClientRect().top,
-        bounds:[...el.querySelectorAll('.sheet-head button,.folio-account,.proof-acts button,.pfold-head')].filter(n=>n.getClientRects().length).map(n=>[n.innerText.trim(),Math.round(n.getBoundingClientRect().height)]),
+        bounds:[...el.querySelectorAll('.sheet-head button,.folio-settings,.proof-acts button,.pfold-head')].filter(n=>n.getClientRects().length).map(n=>[n.innerText.trim(),Math.round(n.getBoundingClientRect().height)]),
       }))
       console.log('FIT',w,h,theme,JSON.stringify(vis))
       if (!baseline) {
         assert.ok(vis.scroll<=vis.width+1)
         assert.ok(vis.bounds.every(x=>x[1]>=44),'all primary controls and disclosures need a 44 px target')
-        const colors=await card.locator('.folio-rank,.folio-identity,.folio-account').evaluateAll(els=>els.map(el=>getComputedStyle(el).color))
-        assert.deepEqual(colors,['rgb(239, 210, 147)','rgb(212, 232, 221)','rgb(188, 231, 211)'],'identity contrast must survive the legacy light-theme selectors')
+        const colors=await card.locator('.folio-rank,.folio-identity,.folio-settings').evaluateAll(els=>els.map(el=>getComputedStyle(el).color))
+        assert.deepEqual(colors,['rgb(239, 210, 147)','rgb(212, 232, 221)','rgb(245, 233, 203)'],'identity contrast must survive the legacy light-theme selectors')
         const action=await card.locator('.proof-acts button').boundingBox()
         const actionRow=await card.locator('.proof-acts').boundingBox()
         assert.ok(actionRow.width-action.width<=2,'the first-certificate action fills its own row')
@@ -110,10 +110,10 @@ async function mobileAudit(theme, mobile, withChecks) {
         assert.equal(await d.evaluate(el=>el.open),false)
       }
       // A deliberate click opens the Account group of the ordinary Settings panel; it never authenticates by itself.
-      await hit(card.getByRole('button',{name:'Account',exact:true}))
+      await hit(card.getByRole('button',{name:'Settings',exact:true}))
       const account=$('.settings-glass details[data-setting="account"]')
       await account.waitFor()
-      assert.equal(await account.evaluate(el=>el.open),true)
+      assert.ok(await account.count());await hit(account.locator(':scope > summary'));assert.equal(await account.evaluate(el=>el.open),true)
       assert.equal(await $('#login-dlg').count(),0)
       assert.equal(await $('#age-choice').count(),0)
       await hit($('.settings-glass > .sheet-head').getByRole('button',{name:'Back to Profile',exact:true}))

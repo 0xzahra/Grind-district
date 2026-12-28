@@ -745,3 +745,16 @@ html[data-ui='light'] #gd-privacy-settings button {
   background: #ffffff !important;
   border: 1px solid #8eafa2 !important;
 }
+
+/* Recovery message stays in the action stack rather than overlapping the Retry button. */
+html body #menu #entry.en-studio .en-actions #menu-note{
+ position:static!important;inset:auto!important;display:block;max-width:min(340px,calc(100vw - 40px));text-align:left!important;
+ margin:8px 0 0!important;padding:0!important;font:500 13px/1.35 system-ui,sans-serif!important;color:#f9f4e9!important;overflow-wrap:anywhere;
+}
+html body #menu #entry.en-studio .en-actions #menu-note:empty{display:none!important}
+@media(max-width:799px){
+ #menu.menu-fallback #entry.en-studio .en-actions{bottom:max(42px,calc(env(safe-area-inset-bottom) + 30px))!important}
+ #menu.menu-fallback #entry.en-studio .en-sub{bottom:154px}
+ #menu.menu-fallback #entry.en-studio .en-head{bottom:215px}
+ #menu.menu-fallback #entry.en-studio .en-title{bottom:310px}
+}

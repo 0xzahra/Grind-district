@@ -100,6 +100,8 @@ try {
 
 function revealCity() {
   try { sessionStorage.setItem(CITY_RESUME_KEY,slotKey()) } catch { /* private mode */ }
+  // A successful city reveal removes only the temporary cache-busting query.
+  try { const current=new URL(location.href); if(current.searchParams.has('gdRetry')){current.searchParams.delete('gdRetry');history.replaceState(history.state,'',current)} } catch { /* history optional */ }
   beginRecap(currentRecapPlayer)
   step('enter_city')
   menu.hidden = true
@@ -122,7 +124,6 @@ async function begin() {
   let tryingLesson = false
   try { tryingLesson = __STUDIO_TITLE__ && sessionStorage.getItem('gd.tryFirstLesson') === '1' } catch { /* private mode */ }
   const launch = tryingLesson && first ? first : play
-  const launchLabel = launch.textContent
   play.disabled = true
   if (__STUDIO_TITLE__ && first) first.disabled = true
   const busyLabel = tryingLesson ? 'Opening your lesson…' : __STUDIO_TITLE__ ? 'Opening the district…' : 'Opening the district'
@@ -139,9 +140,16 @@ async function begin() {
     launch.textContent = label
     if (launch !== play) play.textContent = hasAccountSession() ? 'Continue' : 'Enter the City'
   }
+  const freshReload = () => {
+    // A newly deployed build can leave a cached old entry pointing at missing chunks.
+    // Bypass stale navigation and the service-worker app-shell route without clearing saves or sign-in.
+    try { sessionStorage.setItem('gd.autoEnter','1') } catch { /* private mode: reopen manually */ }
+    const next=new URL(location.href);next.searchParams.set('gdRetry',Date.now().toString(36))
+    location.replace(next.href)
+  }
   const retryLaunch = (label: string) => {
     restoreLaunch(label)
-    launch.addEventListener('click', (event) => { event.stopImmediatePropagation(); location.reload() }, { capture: true, once: true })
+    launch.addEventListener('click', (event) => { event.stopImmediatePropagation(); freshReload() }, { capture: true, once: true })
   }
   // The title renderer is about to release its context. Reveal its already-loaded
   // still before disposing the canvas so the handoff never flashes an empty sky.
@@ -167,8 +175,9 @@ async function begin() {
 
   let shown = false
   let tryingFlat = false
+  let recovering = false
   let watchdog = 0
-  const reveal = () => { shown = true; window.clearTimeout(watchdog); revealCity() }
+  const reveal = () => { if(recovering)return; shown = true; window.clearTimeout(watchdog); revealCity() }
 
   const freshView = () => {
     const cur = document.querySelector<HTMLCanvasElement>('#view')
@@ -188,8 +197,28 @@ async function begin() {
     window.clearTimeout(watchdog)
   }
 
+  const recoverLaunch = (why: unknown) => {
+    if (shown || recovering) return
+    recovering = true
+    window.clearTimeout(watchdog)
+    console.error('[grind] City entry recovery.',why)
+    // Refresh once into the newest exact deployment rather than launching another
+    // renderer while a slow network import or first frame is still in flight.
+    if(!retriedLaunch && navigator.onLine){
+      menuNote.textContent='Opening again…'
+      freshReload()
+      return
+    }
+    opening=false
+    menu.hidden=false
+    menu.classList.remove('studio-loading')
+    menu.classList.add('menu-fallback')
+    menuNote.textContent=navigator.onLine?'The city is taking longer to open. Tap Try again.':'Connection lost. Reconnect, then tap Try again.'
+    retryLaunch('Try again')
+  }
+
   const flatFallback = async (why: unknown) => {
-    if (shown || tryingFlat) return
+    if (shown || tryingFlat || recovering) return
     tryingFlat = true
     window.clearTimeout(watchdog)
     if (new URLSearchParams(location.search).get('tour') === 'zahra') {
@@ -212,41 +241,37 @@ async function begin() {
     } catch (error) {
       console.error('[grind] Overhead map failed.', error)
     }
-    // Carry the retry across navigation. A local attempt counter resets on every reload.
-    if (!retriedLaunch && navigator.onLine) {
-      try {
-        sessionStorage.setItem('gd.autoEnter', '1')
-        menuNote.textContent = 'Opening again…'
-        location.reload()
-        return
-      } catch { /* No session storage. Leave retry in the player's hands. */ }
-    }
-    opening = false
-    menu.classList.remove('studio-loading')
-    restoreLaunch(launchLabel ?? 'Try again')
-    menu.hidden = false
-    document.getElementById('menu')?.classList.add('menu-fallback')
-    menuNote.textContent = 'The city could not load. Check your connection and try again.'
-    retryLaunch('Try again')
+    recoverLaunch(why)
   }
 
   if(studyMode && new URLSearchParams(location.search).get('tour') !== 'zahra') {
     try { await openFlat(); return } catch(error) { await flatFallback(error); return }
   }
-  watchdog = window.setTimeout(() => { void flatFallback(new Error('timeout')) }, 45000)
+  const connection=(navigator as Navigator & {connection?:{saveData?:boolean;effectiveType?:string;downlink?:number}}).connection
+  const mobile=window.matchMedia('(pointer: coarse)').matches
+  const constrained=connection?.saveData||/2g|3g/.test(connection?.effectiveType??'')||(connection?.downlink??10)<1.5
+  // Slow mobile networks must finish downloading the city chunks before starting
+  // the separate first-frame watchdog. Never start the map in parallel with pending imports.
+  watchdog=window.setTimeout(()=>recoverLaunch(new Error('city download timeout')),constrained||mobile?120000:90000)
   try {
     freshView()
     const [{ prepareAssets }, city] = await Promise.all([
       import('./assets.ts'),
       import('./main.ts'),
     ])
+    if(recovering)return
+    window.clearTimeout(watchdog)
     performance.mark('gd:imports')
     prepareAssets()
     performance.mark('gd:assets')
+    watchdog=window.setTimeout(()=>recoverLaunch(new Error('city first frame timeout')),mobile?90000:60000)
     await city.startCity(reveal, (error) => { void flatFallback(error) })
-    window.clearTimeout(watchdog)
+    // startCity schedules the first animation frame: clear the watchdog only when reveal occurs.
   } catch (error) {
-    await flatFallback(error)
+    // A failed dynamic import often means a stale build or interrupted download.
+    // Reopen the fresh entry first; a genuine WebGL/renderer failure still has its existing fallback.
+    if(performance.getEntriesByName('gd:imports').length===0)recoverLaunch(error)
+    else await flatFallback(error)
   }
 }
 

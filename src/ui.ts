@@ -607,15 +607,9 @@ export function mountUi(
       status: signedIn ? (save.username ? '@' + save.username : 'Signed in') : 'Saved on this device',
       portrait: hooks.portrait, badges: renderBadges(),
       current: () => getSave() === save,
-      account: button('Account', 'primary folio-account', () => {
+      settings: button('Settings', 'ghost folio-settings', () => {
         if (getSave() !== save) return
         open('settings')
-        const section = sheet.querySelector<HTMLDetailsElement>('details[data-setting="account"]')
-        if (section) {
-          section.open = true
-          section.querySelector('summary')?.focus({ preventScroll: true })
-          section.scrollIntoView({ block: 'nearest' })
-        }
       }),
     })
     const certIds = (Object.keys(save.skills) as SkillId[]).filter((k) => save.skills[k]?.passed)
