@@ -1850,6 +1850,13 @@
       "body": "Glass doors open as you approach. Meme Gallery walking height is aligned with the floor. Search NFT on the map to visit the Art Gallery directly; find Players & home invites on the map. Graduation remains in Campus. High graphics uses more restrained night glow.",
       "push": false,
       "email": false
+    },
+    {
+      "id": "u1228-approved-gallery-alert",
+      "title": "Explore the improved Grind District",
+      "body": "Glass doors now open as you approach, the Meme Gallery floor is corrected, and you can search NFT on the map to visit the Art Gallery directly. Find your friends through Players & home invites.",
+      "push": true,
+      "email": true
     }
   ]
 }
