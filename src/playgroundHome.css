@@ -25,7 +25,7 @@ dialog.gd-pg{width:min(560px,96vw)}
 
 .gd-pg .gd-pg-topbar{display:flex;align-items:center;gap:10px}
 .gd-pg button.gd-pg-back{width:auto;flex:none;min-height:38px;padding:6px 12px;border-radius:999px;font-size:13px}
-.gd-pg .gd-pg-topbar h2{flex:1;min-width:0}
+.gd-pg .gd-pg-topbar h2{flex:1;min-width:0;color:var(--ink)}
 .gd-pg .gd-pg-strip{display:flex;flex:none;gap:6px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
 .gd-pg button.gd-pg-pill{width:auto;flex:none;min-height:34px;padding:5px 11px;border-radius:999px;font-size:12.5px;white-space:nowrap}
 .gd-pg button.gd-pg-pill[aria-current=true]{background:var(--cta);color:var(--cta-ink);border-color:var(--cta)}
@@ -242,3 +242,6 @@ html[data-ui=light] .gd-pg {
   dialog.gd-chart-lab > .gd-pg-inline .gd-pg-mentor-dock{display:block;width:56px;height:56px;flex:none}
   dialog.gd-chart-lab > .gd-pg-inline button{flex:1;min-width:0;max-width:none;white-space:normal;min-height:44px}
 }
+
+/* The Studio theme must keep practice-space titles readable on its ivory/dark canvas. */
+html body dialog.gd-pg.studio-study-desk .gd-pg-body .gd-pg-topbar h2{color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;text-shadow:none!important}

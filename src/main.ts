@@ -4856,7 +4856,7 @@ ${autoPerformance()?'Auto':liteOn()?'Light':'Full'} / ${getSave().graphics}`
           // It never authorises a trade, a wallet signature or an external action.
           void Promise.all([import('./playgroundHome.ts'),import('./practiceLab.ts')]).then(([home,lab])=>{
             const target=linkedPractice==='careerReality'?{space:'careerReality'}:home.spaceForCourse(linkedPractice)
-            void lab.runLab('risk',true,{...target,lesson:linkedPractice==='careerReality'?'corporateRecords':linkedPractice as SkillId})
+            void lab.runLab('risk',true,linkedPractice==='careerReality'?target:{...target,lesson:linkedPractice as SkillId})
           }).catch(()=>ui.toast('Playground could not open. Choose it from the city menu.'))
         } else if (!guidedCity && tryFirstLesson && !linkedLesson) {
           try { sessionStorage.removeItem('gd.tryFirstLesson') } catch { /* private mode */ }

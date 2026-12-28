@@ -27,6 +27,10 @@ try{
   assert(await p.evaluate(()=>!document.body.classList.contains('flat')&&!!document.getElementById('view')?.getContext('webgl2')),'3D WebGL2')
   const pg=p.getByRole('dialog',{name:'Playground',exact:true});const file=pg.locator('.gd-reality')
   await file.waitFor();assert.match(await pg.innerText(),/Behind the hustle/i)
+  assert.equal(await pg.locator('.gd-pg-backlesson').count(),0,'direct entry is not returning from an open lesson')
+  const headingColor=await pg.locator('.gd-pg-topbar h2').evaluate(e=>getComputedStyle(e).color)
+  const ink=await pg.locator('.gd-pg-topbar h2').evaluate(e=>{const n=document.createElement('span');n.style.color='var(--ink)';e.append(n);const c=getComputedStyle(n).color;n.remove();return c})
+  assert.equal(headingColor,ink,'space heading uses the study theme ink')
   for(let c=0;c<4;c++){
     await hit(file.locator('.gd-reality-cases button').nth(c))
     for(const [i,answer] of [1,2,0].entries()){
