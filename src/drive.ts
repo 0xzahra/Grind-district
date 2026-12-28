@@ -1,3 +1,4 @@
+import './raceControls.css'
 // At the wheel: Gas, Brake and Horn keys beside the steering stick, and auto-drive. In your own car, pick a place
 // on the map and the car drives itself there: a route is found around the buildings on a 1 m grid (A*), then a
 // gentle autopilot follows it (it looks ahead along the route, slows for bends and stops at the door). The stick,
@@ -203,7 +204,7 @@ function hornOn(on: boolean): void {
 
 export type DriveUi = {
   /** Merge the pedals and the autopilot into this frame's stick input. */
-  input(stick: { x: number; y: number }, car: DriveCar, top: number, dt: number): { x: number; y: number }
+  input(stick: { x: number; y: number }, car: DriveCar, top: number, dt: number): { x: number; y: number; handbrake?:boolean; reset?:boolean }
   /** Start driving to a place; false when no route was found (the caller travels the usual way). */
   autoTo(title: string, to: P, from: P, obstacles: readonly Obstacle[], limit: number, cab?: { label: string; stop: () => void }): boolean
   stopAuto(): void
@@ -211,6 +212,7 @@ export type DriveUi = {
   /** Riding in a cab: the driver drives, the stick and pedals rest, and the pedals are not shown. */
   readonly passenger: boolean
   show(on: boolean): void
+  raceMode(on:boolean):void
 }
 
 export function createDriveUi(toast: (m: string) => void, arrived: (title: string, cab: boolean) => void, o: {
@@ -221,7 +223,8 @@ export function createDriveUi(toast: (m: string) => void, arrived: (title: strin
 } = {}): DriveUi {
   const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = '') => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e }
   const pedals = el('div', '', 'drive-pedals'); pedals.id = 'drive-pedals'; pedals.hidden = true
-  const held = { gas: false, brake: false }
+  const held = { gas: false, brake: false, left:false, right:false, handbrake:false, reset:false }
+  let racing=false
   const pedal = (label: string, cls: string, aria: string, down: () => void, up: () => void) => {
     const b = el('button', label, `drive-key ${cls}`); b.type = 'button'; b.setAttribute('aria-label', aria)
     const on = (e: Event) => { e.preventDefault(); b.classList.add('on'); down() }
@@ -234,7 +237,17 @@ export function createDriveUi(toast: (m: string) => void, arrived: (title: strin
   const hornKey = pedal('Horn', 'drive-horn', 'Horn', () => hornOn(true), () => hornOn(false))
   const brakeKey = pedal('Brake', 'drive-brake', 'Brake (hold to reverse)', () => { held.brake = true; stopAutoBy('you braked') }, () => { held.brake = false })
   const gasKey = pedal('Gas', 'drive-gas', 'Gas', () => { held.gas = true; stopAutoBy('you took the wheel') }, () => { held.gas = false })
-  pedals.append(hornKey, brakeKey, gasKey)
+  const raceKeys=[
+    pedal('←','race-left','Race steer left',()=>held.left=true,()=>held.left=false),
+    pedal('→','race-right','Race steer right',()=>held.right=true,()=>held.right=false),
+    pedal('Handbrake','race-handbrake','Race handbrake',()=>held.handbrake=true,()=>held.handbrake=false),
+    pedal('Recover','race-recover','Recover car to track (practice only)',()=>held.reset=true,()=>{})
+  ]
+  for(const key of raceKeys){key.hidden=true;key.classList.add('race-extra')}
+  pedals.append(hornKey, brakeKey, gasKey,...raceKeys)
+  const release=()=>{held.gas=held.brake=held.left=held.right=held.handbrake=held.reset=false;hornOn(false);for(const b of pedals.querySelectorAll('.on'))b.classList.remove('on')}
+  window.addEventListener('blur',release)
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)release()})
   const chip = el('div', '', 'auto-drive'); chip.id = 'auto-drive'; chip.hidden = true; chip.setAttribute('role', 'status')
   const chipText = el('span'), stop = el('button', 'Stop', 'auto-stop'); stop.type = 'button'
   const skip = el('button', 'Skip ride', 'auto-skip')
@@ -252,8 +265,10 @@ export function createDriveUi(toast: (m: string) => void, arrived: (title: strin
     if (pedals.hidden || (e.target as HTMLElement | null)?.closest?.('input, textarea')) return
     if (e.code === 'KeyH' && !e.repeat) hornOn(true)
     if (e.code === 'Space') { held.brake = true; e.preventDefault() }
+    if(racing&&e.code==='ShiftLeft'){held.handbrake=true;e.preventDefault()}
+    if(racing&&e.code==='KeyX'&&!e.repeat){held.reset=true;e.preventDefault()}
   })
-  window.addEventListener('keyup', (e) => { if (e.code === 'KeyH') hornOn(false); if (e.code === 'Space') held.brake = false })
+  window.addEventListener('keyup', (e) => { if (e.code === 'KeyH') hornOn(false); if (e.code === 'Space') held.brake = false; if(e.code==='ShiftLeft')held.handbrake=false })
 
   let route: P[] | null = null, title = '', stuckT = 0, backT = 0, queued = 0
   let cab: { label: string; stop: () => void } | null = null
@@ -278,7 +293,8 @@ export function createDriveUi(toast: (m: string) => void, arrived: (title: strin
   return {
     get auto() { return !!route },
     get passenger() { return !!cab },
-    show(on) { pedals.hidden = !on || !!cab; if (!on) { held.gas = held.brake = false; hornOn(false) } },
+    show(on) { pedals.hidden = !on || !!cab; if (!on) release() },
+    raceMode(on){if(on===racing)return;racing=on;release();pedals.classList.toggle('race-controls',on);for(const k of raceKeys)k.hidden=!on},
     stopAuto,
     autoTo(t, to, from, obstacles, limit, asCab) {
       const path = planRoute(from, to, obstacles, limit)
@@ -345,7 +361,8 @@ export function createDriveUi(toast: (m: string) => void, arrived: (title: strin
       let y = stick.y
       if (held.gas) y = Math.max(y, 1)
       if (held.brake) y = -1
-      return { x: stick.x, y }
+      const reset=held.reset;held.reset=false
+      return { x: racing&&(held.left||held.right) ? Number(held.right)-Number(held.left) : stick.x, y, handbrake:racing&&held.handbrake, reset:racing&&reset }
     },
   }
 }

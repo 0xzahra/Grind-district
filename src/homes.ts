@@ -466,7 +466,7 @@ function plans(): Record<AreaId, Plan> {
     gallery: {
       id: 'gallery',
       levels: Array.from({length:ART_GALLERY.floors},(_,l)=>({y:l*ART_GALLERY.floorH,walk:R(GAL.x-ART_GALLERY.hx+.45,GAL.z-ART_GALLERY.hz+.45,GAL.x+ART_GALLERY.hx-.45,GAL.z+ART_GALLERY.hz-.45),pools:[]})),
-      spawn: { x: GAL.x, z: GAL.z + ART_GALLERY.hz - 3.2, heading: Math.PI, lv: 0 },
+      spawn: { x: GAL.x, z: GAL.z + ART_GALLERY.hz - 7.5, heading: Math.PI, lv: 0 },
       exitTo: { x: 10, z: -56.2 },
       house: null,
       pieces: [],

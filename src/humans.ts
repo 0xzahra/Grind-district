@@ -305,7 +305,7 @@ function sleeveTriangles(t:Template):Float32Array{
   const uv=m?.geometry.getAttribute('uv'),si=m?.geometry.getAttribute('skinIndex'),sw=m?.geometry.getAttribute('skinWeight')
   if(!m||!uv||!si||!sw)return new Float32Array()
   const names=m.skeleton.bones.map(b=>b.name),weights=new Float32Array(uv.count)
-  for(let i=0;i<uv.count;i++)for(let j=0;j<4;j++)if(/_(UpperArm|Forearm|Hand)$/.test(names[si.getComponent(i,j)]??''))weights[i]!+=sw.getComponent(i,j)
+  for(let i=0;i<uv.count;i++)for(let j=0;j<4;j++)if(/_(UpperArm|Forearm)$/.test(names[si.getComponent(i,j)]??''))weights[i]!+=sw.getComponent(i,j)
   const index=m.geometry.index?.array??Array.from({length:uv.count},(_,i)=>i),tri:number[]=[]
   for(let n=0;n+2<index.length;n+=3){
     const a=index[n]!,b=index[n+1]!,c=index[n+2]!
@@ -485,9 +485,10 @@ function measure(t: Template): Fit | null {
 
 /** Build the jewellery for `e` on a person (rest pose) and hang each piece on the bone that carries it. */
 const hoodFabric = new THREE.MeshStandardMaterial({ color: 0x292f42, roughness: 0.95 })
-const hoodRoll = new THREE.TorusGeometry(0.104, 0.028, 8, 24)
-const hoodBack = new THREE.SphereGeometry(0.13, 16, 10)
-const hoodCord = new THREE.CylinderGeometry(0.003, 0.003, 0.115, 6)
+const hoodRoll = new THREE.TorusGeometry(.102,.021,10,32,Math.PI*1.30).rotateZ(Math.PI*.85)
+const hoodBack = new THREE.SphereGeometry(0.13, 24, 16)
+const hoodCord = new THREE.CylinderGeometry(0.0032, 0.0032, 0.135, 8)
+const hoodCordTip=new THREE.CylinderGeometry(.004,.004,.016,8)
 
 const officialHoodFabric = new THREE.MeshStandardMaterial({ color: 0xf4f3eb, roughness: 0.94 })
 const studioHoodFabric = new THREE.MeshStandardMaterial({ color: 0x174838, roughness: 0.88 })
@@ -502,20 +503,20 @@ function hoodBrandMark(studio = false) {
   const art = document.createElement('canvas'); art.width = 192; art.height = 119
   const ctx = art.getContext('2d')
   if (!ctx) return null
-  ctx.fillStyle = '#056248'; ctx.font = '900 28px system-ui'; ctx.textAlign = 'center'
-  ctx.fillText('GRIND', 96, 51); ctx.fillText('DISTRICT', 96, 80)
+  // Use the approved logo asset unchanged: green shrimp and green lettering.
+  // For dark studio cloth the small ivory woven patch is the contrast surface, not a recolored logo.
   const texture = new THREE.CanvasTexture(art); texture.colorSpace = THREE.SRGBColorSpace
-  const logoMaterial = new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })
-  if (studio) studioHoodBrand = logoMaterial
-  else hoodBrand = logoMaterial
-  const logo = new Image()
-  logo.onload = () => {
-    ctx.clearRect(0, 0, art.width, art.height)
-    ctx.drawImage(logo, 0, 0, art.width, art.height)
-    ctx.globalCompositeOperation = 'source-in'
-    ctx.fillStyle = studio ? '#f8f4e8' : '#056248'; ctx.fillRect(0, 0, art.width, art.height)
-    ctx.globalCompositeOperation = 'source-over'
-    texture.needsUpdate = true
+  const logoMaterial = new THREE.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2})
+  if(studio)studioHoodBrand=logoMaterial
+  else hoodBrand=logoMaterial
+  const logo=new Image()
+  logo.onload=()=>{
+    ctx.clearRect(0,0,art.width,art.height)
+    if(studio){ctx.fillStyle='#fffaf0';ctx.beginPath();ctx.roundRect(3,3,186,113,10);ctx.fill()}
+    const ratio=Math.min(166/logo.naturalWidth,96/logo.naturalHeight)
+    const w=logo.naturalWidth*ratio,h=logo.naturalHeight*ratio
+    ctx.drawImage(logo,(192-w)/2,(119-h)/2,w,h)
+    texture.needsUpdate=true
   }
   logo.src = '/brand/logo-new.webp'
   return logoMaterial
@@ -567,12 +568,15 @@ function jewels(person: THREE.Object3D, t: Template, e: Extras): THREE.Object3D[
     const fabric = e.studioHood ? studioHoodFabric : e.officialHood ? officialHoodFabric : hoodFabric
     const roll = new THREE.Mesh(hoodRoll, fabric)
     roll.rotation.x = Math.PI / 2 + 0.18
-    roll.position.z = 0.042
+    roll.position.z = -.005
     roll.scale.y = 0.85
     const back = new THREE.Mesh(hoodBack, fabric)
-    back.scale.set(1.02, 0.84, 0.42)
-    back.position.set(0, -0.069, -0.049)
-    hood.add(roll, back)
+    back.scale.set(.95, 1.12, .53)
+    back.position.set(0, -.09, -.055)
+    // Fold seam around the hanging hood, not a stiff round collar.
+    const seam=new THREE.Mesh(new THREE.TorusGeometry(.091,.003,6,24,Math.PI*1.30).rotateZ(Math.PI*.85),e.studioHood?studioStitch:fabric)
+    seam.rotation.x=roll.rotation.x;seam.position.z=roll.position.z+.012;seam.scale.y=.84
+    hood.add(roll,back,seam)
     hang('Bip01_Spine2', hood, fit.nape)
     const brand = e.studioHood || e.officialHood ? hoodBrandMark(!!e.studioHood) : null
     if (brand) hang('Bip01_Spine2', new THREE.Mesh(hoodBrandPlane, brand), fit.chest.clone().add(new THREE.Vector3(0.047, -0.109, 0.019)))
@@ -585,7 +589,9 @@ function jewels(person: THREE.Object3D, t: Template, e: Extras): THREE.Object3D[
     for (const side of [-1, 1]) {
       const cord = new THREE.Mesh(hoodCord, e.studioHood ? studioStitch : e.officialHood ? FRAME : PEARL)
       cord.rotation.z = side * 0.08
-      hang('Bip01_Spine2', cord, fit.chest.clone().add(new THREE.Vector3(side * 0.04, -0.045, 0.016)))
+      hang('Bip01_Spine2', cord, fit.chest.clone().add(new THREE.Vector3(side * .038,-.048,.019)))
+      const tip=new THREE.Mesh(hoodCordTip,e.studioHood?studioStitch:MET);tip.rotation.z=side*.08
+      hang('Bip01_Spine2',tip,fit.chest.clone().add(new THREE.Vector3(side*.044,-.119,.019)))
     }
   }
   if (e.buds && fit.ears && !covered) for (const [i, lobe] of fit.ears.entries()) {

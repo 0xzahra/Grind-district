@@ -9,7 +9,7 @@ import * as THREE from 'three'
 import { createAvatar, type Avatar } from './avatars.ts'
 import { BRISK, CITIZENS, civicCitizenSpec, stepCitizens, type CitizenSim, type Solid } from './citizens.ts'
 import { createDrone, spinDrone } from './drones.ts'
-import type { Obstacle } from './physics.ts'
+import {resolveCollision,type Obstacle} from './physics.ts'
 import { PLAZA_BENCH_LEN, benchSlots, createSeating, kioskSeats, plazaSeats, workoutSpots, type Seat } from './seating.ts'
 
 /** NPCs show an "NPC" tag and their role, never a level. Friendship levels stay in the code, hidden (set true to bring them back). */
@@ -508,8 +508,10 @@ export function createCrowd(scene: THREE.Scene, placeName: (x: number, z: number
           }
           if (!blocked) {
             const step = Math.min(dist, robotPace * dt)
-            robotX += ux * step
-            robotZ += uz * step
+            const next={x:robotX+ux*step,z:robotZ+uz*step}
+            const nearby=streetObstacles.filter(o=>Math.abs(o.x-next.x)<(o.kind==='circle'?o.r:o.hx)+1&&Math.abs(o.z-next.z)<(o.kind==='circle'?o.r:o.hz)+1)
+            resolveCollision(next,{x:ux,z:uz},nearby,.45)
+            robotX=next.x;robotZ=next.z
             unit.object.rotation.y = Math.atan2(ux, uz)
           }
         }

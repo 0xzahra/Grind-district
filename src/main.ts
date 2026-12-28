@@ -3211,6 +3211,7 @@ const apiAgents = createRemoteAgents(scene)
     // Out of the car (Get out, a cab's Stop, a ride ended): any route it was following ends with it.
     if (!driving && drive.auto) { drive.stopAuto(); cabThen = null }
     const want = driving && !drive.passenger
+    drive.raceMode(want&&ride?.mode==='race')
     if (want !== pedalsShown) { pedalsShown = want; drive.show(want) }
     // In a cab the driver drives: the move stick goes away until you get out.
     document.body.classList.toggle('cab-ride', driving && drive.passenger)
@@ -3394,7 +3395,7 @@ const apiAgents = createRemoteAgents(scene)
       pos.x = s.x; pos.z = s.z; levelY = s.y
       vel.x = 0; vel.z = 0; target = null
       if (!homeCam.dist) homeCam = { dist: camDistGoal, pitch: camPitch }
-      camDistGoal = 6.4; camPitch = 0.46
+      camDistGoal = id==='gallery'?5.4:6.4; camPitch = id==='gallery' ? .24 : .46
       camYaw = s.heading + Math.PI
       reanchorView()
       avatar.object.position.set(pos.x, levelY, pos.z)
@@ -3890,6 +3891,7 @@ const apiAgents = createRemoteAgents(scene)
       // Night bloom (soft halos on lamps and signs) comes in as the sun goes down: with the low sun still in
       // the sky it flooded the whole screen at dusk.
       post.setNight(1 - THREE.MathUtils.smoothstep(sunUp, -0.12, 0.04), Boolean(interiors.inside || homes?.inside))
+      ride?.setNight(nightLevel)
       // Ease everything with the same curve: env map and exposure fall away after dusk.
       scene.environmentIntensity = sceneReflectionIntensity(nightLevel, interiors.reflectionOverride)
       // Night: let the street lamps do the lighting (deeper blue between the warm pools).
