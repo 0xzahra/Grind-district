@@ -8,6 +8,6 @@ export function sceneReflectionIntensity(night:number, roomEnv?:number):number {
 }
 export function sceneBloom(night:number, enclosed=false):{threshold:number;strength:number;radius:number} {
   return enclosed
-    ? {threshold:1.18,strength:.045,radius:.42}
-    : {threshold:1-night*.22,strength:.08+night*.34,radius:.5+night*.15}
+    ? {threshold:1.32,strength:.018,radius:.25}
+    : {threshold:1.45-night*.22,strength:.015+night*.105,radius:.24+night*.10}
 }

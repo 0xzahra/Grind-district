@@ -107,7 +107,7 @@ export function createEstate(scene: THREE.Scene, o: { graphics: Graphics; obstac
   // Signature three-storey, glass-fronted art museum on a raised waterfront podium.
   // The doorway retains its original accessible landing and leads to the full-size interior.
   {
-    const ax=ART_PAVILION.x,az=ART_PAVILION.z,w=15,d=12,h=15.9
+    const ax=ART_PAVILION.x,az=ART_PAVILION.z,w=25,d=12,h=15.9
     const opal=new THREE.MeshBasicMaterial({color:0xfffbef,toneMapped:false})
     // Six representative NFT collection covers, identified by exact CoinGecko IDs.
     // One texture and one merged draw call across all visible window displays.
@@ -145,10 +145,10 @@ export function createEstate(scene: THREE.Scene, o: { graphics: Graphics; obstac
       for(const side of [-1,1]){
         const z=az+side*d/2
         if(l===0&&side===1){
-          for(const dx of [-4.98,4.98])box(M.glass,5.05,4.9,.07,ax+dx,y+.28,z)
+          for(const dx of [-(w+5)/4,(w+5)/4])box(M.glass,(w-5)/2,4.9,.07,ax+dx,y+.28,z)
         }else box(M.glass,w,4.9,.07,ax,y+.28,z)
         box(M.glass,.07,4.9,d,ax+side*w/2,y+.28,az)
-        for(const dx of [-7.4,-5,-2.5,2.5,5,7.4])box(M.brass,.09,4.95,.12,ax+dx,y+.25,z)
+        for(const dx of [-12.4,-10,-7.5,-5,-2.5,2.5,5,7.5,10,12.4])box(M.brass,.09,4.95,.12,ax+dx,y+.25,z)
         for(const tz of [-5.9,-2.9,0,2.9,5.9])box(M.brass,.11,4.95,.09,ax+side*w/2,y+.25,az+tz)
       }
       // Visible curated white gallery partitions, with premium interior lighting and artwork-like frame silhouettes.
@@ -166,7 +166,7 @@ export function createEstate(scene: THREE.Scene, o: { graphics: Graphics; obstac
     for(const dx of [-3.05,3.05])box(M.brass,.25,5.45,.34,ax+dx,.38,az+d/2+.26)
     box(M.plaster,7.2,.32,2.2,ax,5.42,az+d/2+.58)
     box(M.brass,7.25,.07,2.24,ax,5.35,az+d/2+.58)
-    scene.add(studioRevolvingDoor(ax,az+d/2+.24,0,2.1,4.65))
+    scene.add(studioRevolvingDoor(ax,az+d/2+.24,0,2.1,4.65,o.obstacles,2.5,.44))
     const c=document.createElement('canvas');c.width=1024;c.height=256
     const g=c.getContext('2d')!;g.fillStyle='#102e25';g.fillRect(0,0,1024,256);g.strokeStyle='#c9a96a';g.lineWidth=7;g.strokeRect(10,10,1004,236)
     g.fillStyle='#f8f4e8';g.textAlign='center';g.textBaseline='middle';g.font='800 84px system-ui';g.fillText('GRIND ART GALLERY',512,100,940);g.fillStyle='#d6b776';g.font='600 36px system-ui';g.fillText('ART · COLLECTIONS · COMMUNITIES',512,186,920)
@@ -176,7 +176,7 @@ export function createEstate(scene: THREE.Scene, o: { graphics: Graphics; obstac
     // Only the museum structure itself is non-walkable. Promenade and original entry remain clear.
     block(ax,az,w/2,d/2)
   }
-  o.hotspots.push({ id: 'art-gallery', x: 10, z: -58.2, r: 1.8, title: 'Grind Art Gallery', body: 'Three glass floors of original works and indexed NFT communities. Free. Take the glass elevator inside.', enter: 'Visit the gallery',
+  o.hotspots.push({ id: 'art-gallery', x: 10, z: -58.2, r: 1.8, title: 'Grind NFT Art Gallery', body: 'Three glass floors of original works and indexed NFT communities. Free. Take the glass elevator inside.', enter: 'Visit the gallery',
     use: () => window.dispatchEvent(new CustomEvent('gd:home', { detail: { op: 'enter', id: 'gallery', viewing: true } })) })
   // Grind Surf School: steps from the promenade down to the shack on the sand (surf.ts).
   {

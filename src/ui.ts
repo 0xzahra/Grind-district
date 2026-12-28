@@ -2301,7 +2301,7 @@ export function mountUi(
       case 'city': {
         const m = hooks.satMap?.()
         const nodes = districtMapNodes(button, {
-          city: m ? { url: m.url, limit: m.limit, pins: m.pins, me: m.me } : undefined,
+          city: m ? { url: m.url, limit: m.limit, pins: m.pins.filter(p=>!/graduation/i.test(p.title)).map(p=>p.id==='art-gallery'?{...p,title:'NFT Art Gallery'}:p), me: m.me } : undefined,
           goFar: (p) => hooks.goFar?.(p.area, p.at, p.title),
           goPin: (pin) => pin.id ? hooks.goSpot?.(pin.id) : hooks.travel?.(pin.title, false),
         })
@@ -2315,6 +2315,9 @@ export function mountUi(
           const pin = m?.pins.find(p => p.title === name)
           if (pin) shortcuts.append(button(name, 'ghost', () => pin.id ? hooks.goSpot?.(pin.id) : hooks.travel?.(name, false)))
         }
+        const visitNFTGallery = () => { close(); window.dispatchEvent(new CustomEvent('gd:home', {detail:{op:'enter',id:'gallery',viewing:true}})) }
+        shortcuts.append(button('NFT Art Gallery', 'ghost', visitNFTGallery))
+        shortcuts.append(button('Players & home invites', 'ghost', () => {close();window.dispatchEvent(new Event('gd:players'))}))
         shortcuts.append(button('Park', 'ghost', () => hooks.goFar?.('park')))
         shortcuts.append(button('City overview · 3D', 'ghost', () => window.dispatchEvent(new Event('gd:city-overview'))))
         const empty = para('No matching places.', 'muted')
@@ -2353,8 +2356,10 @@ export function mountUi(
         // Which way from the plaza (north is -z, east is +x), in the guide's own words.
         const compass = (x: number, z: number) => Math.hypot(x, z) < 14 ? 'Center' : ['North', 'Northeast', 'East', 'Southeast', 'South', 'Southwest', 'West', 'Northwest'][((Math.round(Math.atan2(x, -z) / (Math.PI / 4)) % 8) + 8) % 8]!
         const placeRows = () => [
-          ...GUIDE.map((stop) => entry(`${stop.title} · ${stop.where}`, stop.text, () => hooks.travel?.(stop.title, false))),
-          ...[...(m?.pins ?? []), ...(m?.more ?? [])].filter((pin) => pin.id).map((pin) => pin.id!.startsWith('metro-')
+          entry('Grind Art Gallery · NFT art, collections, glass lift', 'Enter the free three-floor waterfront NFT museum', visitNFTGallery),
+          entry('Players · online, friends, home invites', 'Find online players and invite them to your home', () => {close();window.dispatchEvent(new Event('gd:players'))}),
+          ...GUIDE.filter(stop=>!/graduation/i.test(stop.title)).map((stop) => entry(`${stop.title} · ${stop.where}`, stop.text, () => hooks.travel?.(stop.title, false))),
+          ...[...(m?.pins ?? []), ...(m?.more ?? [])].filter((pin) => pin.id && !/graduation/i.test(pin.title) && pin.id!=='art-gallery').map((pin) => pin.id!.startsWith('metro-')
             ? entry(`${pin.title.replace('Metro · ', '')} · Metro stop, ${compass(pin.x, pin.z).toLowerCase()}`, pin.title, () => hooks.goSpot?.(pin.id!))
             : entry(`${pin.title} · ${compass(pin.x, pin.z)}`, pin.title, () => hooks.goSpot?.(pin.id!))),
           ...farPlaceRows(button, (p) => hooks.goFar?.(p.area, p.at, p.title)),

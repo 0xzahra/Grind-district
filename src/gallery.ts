@@ -11,6 +11,7 @@ import { std, cube, sign, person } from './travel.ts'
 import { buildGalleryExhibit, registerCuratedGalleryArt } from './galleryExhibit.ts'
 import { galleryDirectory } from './galleryDirectory.ts'
 import { studioRevolvingDoor } from './studioDoor.ts'
+import type { Obstacle } from './physics.ts'
 
 export const GAL = { x: 120, z: 1400 }
 export const ART_GALLERY = {hx:22,hz:16,floorH:6.6,floors:3}
@@ -214,9 +215,18 @@ export function buildGallery(A: Arch, X: TravelCtx): void {
     if(l===2)cube(levelGroup,HX*2,.16,HZ*2,ceil,C.x,y+H-.02,C.z,false)
     A.add(l,levelGroup)
   }
+  // A generous wayfinding sign next to the entry and visible lift signage on every floor.
+  const directions=sign('NFT COLLECTIONS ↑  ·  GLASS LIFT →',8,.65,{fg:'#143d2e',bg:'#f8f4e8',weight:800})
+  directions.position.set(C.x+4,3.05,C.z+HZ-4.4);directions.rotation.y=Math.PI;g.add(directions)
+  for(let l=0;l<ART_GALLERY.floors;l++){
+    const marker=sign('GLASS LIFT · FLOORS 1–3',3.5,.45,{fg:'#143d2e',bg:'#f8f4e8',weight:800})
+    marker.position.set(liftX,l*H+3.1,liftZ+1.12);A.add(l,marker)
+  }
+  A.use(0,{id:'nft-directory-ground',x:C.x+4,z:C.z+HZ-3.8,r:1.45,title:'NFT collection directory',body:'Browse the catalog or follow the glass lift signs to both upper exhibition floors.',enter:'Browse NFT collections',use:openGuide})
   A.lift(liftX,liftZ,[0,1,2],(_,to)=>to===0?'Lift down to original works':to===1?'Lift to NFT collections':'Lift to communities')
   // Monumental circular glass vestibule, flanked by tall illuminated gold fins.
-  g.add(studioRevolvingDoor(C.x,C.z+HZ-.15,Math.PI,2.1,4.35))
+  const doorObstacles:Obstacle[]=[]
+  g.add(studioRevolvingDoor(C.x,C.z+HZ-.15,Math.PI,2.1,4.35,doorObstacles,2.5,.012));A.addObstacles(0,doorObstacles)
   for(const dx of [-3.2,3.2]){cube(g,.28,5.5,.42,brass,C.x+dx,2.75,C.z+HZ-.25,false);cube(g,.08,5.25,.10,glowDoor(),C.x+dx,2.7,C.z+HZ-.52,false)}
   function glowDoor(){return new THREE.MeshBasicMaterial({color:0xfff4dd,toneMapped:false})}
   // Skirting and a picture rail, and light boxes in the ceiling.

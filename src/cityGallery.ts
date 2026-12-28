@@ -107,7 +107,7 @@ export function buildCityGallery(scene: THREE.Scene, o: { obstacles: Obstacle[];
     add(new THREE.Mesh(merge(stone), new THREE.MeshStandardMaterial({ color: STUDIO_STONE, roughness: .79 })))
     add(new THREE.Mesh(merge(brass), new THREE.MeshStandardMaterial({ color: STUDIO_BRASS, roughness: .45, metalness: .38, emissive: 0x31240f, emissiveIntensity: .23 })))
     add(studioPortal(cx, G.z0 - .24, Math.PI, 2.13, 2.54))
-    add(studioRevolvingDoor(cx, G.z0 + .16, Math.PI, 1.23, 2.91))
+    add(studioRevolvingDoor(cx, G.z0 + .16, Math.PI, 1.23, 2.91, o.obstacles, 2))
     // Warm ivory luminous soffits and champagne edging make the gallery readable
     // from inside at night without adding any dynamic light or shadow pass.
     const soffits:THREE.BufferGeometry[] = [], rims:THREE.BufferGeometry[] = [], opal:THREE.BufferGeometry[] = []
@@ -136,7 +136,7 @@ export function buildCityGallery(scene: THREE.Scene, o: { obstacles: Obstacle[];
     box(W, G.h, 0.04, cx, G.h / 2, G.z1), box(0.04, G.h, D, G.x0, G.h / 2, cz), box(0.04, G.h, D, G.x1, G.h / 2, cz),
     box(W, 0.04, D, cx, G.h + 0.02, cz),
   ]
-  const glassMesh = new THREE.Mesh(merge(glass), new THREE.MeshPhysicalMaterial({ color: __STUDIO_TITLE__ ? 0xc9e5dc : 0xcfe3ea, emissive: __STUDIO_TITLE__ ? 0xf5faff : 0, emissiveIntensity: .27, roughness: 0.08, metalness: 0.12, transparent: true, opacity: __STUDIO_TITLE__ ? .14 : .2, side: THREE.DoubleSide, depthWrite: false }))
+  const glassMesh = new THREE.Mesh(merge(glass), new THREE.MeshPhysicalMaterial({ color: __STUDIO_TITLE__ ? 0xc9e5dc : 0xcfe3ea, emissive: __STUDIO_TITLE__ ? 0xf5faff : 0, emissiveIntensity: .09, roughness: 0.08, metalness: 0.12, transparent: true, opacity: __STUDIO_TITLE__ ? .14 : .2, side: THREE.DoubleSide, depthWrite: false }))
   glassMesh.renderOrder = 3; add(glassMesh)
   // Sign over the doorway, facing the plaza.
   const sign = new THREE.Mesh(new THREE.PlaneGeometry(__STUDIO_TITLE__ ? 5.9 : 8, __STUDIO_TITLE__ ? 1.03 : 1.5), new THREE.MeshBasicMaterial({ map: signTexture(), toneMapped: false }))
