@@ -23,12 +23,21 @@ function facade(kind: 'glass' | 'stone' | 'bronze', seed: number): { map: THREE.
   let s = seed
   const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647)
   ge.fillStyle = '#000'; ge.fillRect(0, 0, W, H)
+  // Studio windows show soft interior ambient light falling from the ceiling.
+  // The gradient retains shadow at the lower part of each room, not a white rectangle.
+  const interiorGlow = (x:number,y:number,w:number,h:number,warm:boolean) => {
+    const glow=ge.createLinearGradient(0,y,0,y+h)
+    glow.addColorStop(0,warm?'#efe7d6':'#e4e9e5')
+    glow.addColorStop(.35,warm?'#c8bda6':'#b9c5c2')
+    glow.addColorStop(1,warm?'#736b5a':'#697875')
+    ge.fillStyle=glow;ge.fillRect(x,y,w,h)
+  }
   if (kind === 'stone') {
     // Warm stone with punched windows and a balcony slab on every floor.
-    g.fillStyle = '#d9d0c2'; g.fillRect(0, 0, W, H)
+    g.fillStyle = __STUDIO_TITLE__?'#f2ece1':'#d9d0c2'; g.fillRect(0, 0, W, H)
     for (let f = 0; f < TILE_FLOORS; f++) {
       const y = f * fh
-      g.fillStyle = '#c4b9a8'; g.fillRect(0, y + fh - 5, W, 5)
+      g.fillStyle = __STUDIO_TITLE__?'#e3d9ca':'#c4b9a8'; g.fillRect(0, y + fh - 5, W, 5)
       g.fillStyle = 'rgba(0,0,0,0.18)'; g.fillRect(0, y + fh - 1, W, 1)
       for (let b = 0; b < TILE_BAYS; b++) {
         const x = b * bw
@@ -39,30 +48,31 @@ function facade(kind: 'glass' | 'stone' | 'bronze', seed: number): { map: THREE.
         if (rnd() < 0.35) { g.fillStyle = 'rgba(240,232,214,0.75)'; g.fillRect(wx, wy, ww, wh * (0.3 + rnd() * 0.5)) }
         // Balcony rail on alternate bays.
         if ((b + f) % 2 === 0) { g.fillStyle = 'rgba(60,64,70,0.55)'; g.fillRect(x + 4, y + fh - 12, bw - 8, 7) }
-        if (rnd() < 0.42) { ge.fillStyle = rnd() < 0.5 ? '#ffd9a0' : '#ffe9c8'; ge.fillRect(wx, wy, ww, wh) }
+        if (rnd() < 0.42) { const warm=rnd()<.5;if(__STUDIO_TITLE__)interiorGlow(wx,wy,ww,wh,warm);else{ge.fillStyle=warm?'#ffd9a0':'#ffe9c8';ge.fillRect(wx,wy,ww,wh)} }
       }
     }
   } else {
     // Curtain wall: spandrel band per floor, glass with a sky sheen, thin mullions.
-    const frame = kind === 'bronze' ? '#6b5a44' : '#8d979f'
+    const frame = __STUDIO_TITLE__ ? (kind==='bronze'?'#e8dfd0':'#f2ece1') : kind === 'bronze' ? '#6b5a44' : '#8d979f'
     g.fillStyle = frame; g.fillRect(0, 0, W, H)
     for (let f = 0; f < TILE_FLOORS; f++) {
       const y = f * fh
-      g.fillStyle = kind === 'bronze' ? '#5a4a36' : '#6f7a84'; g.fillRect(0, y + fh - 7, W, 7)
+      g.fillStyle = __STUDIO_TITLE__ ? '#ddd3c3' : kind === 'bronze' ? '#5a4a36' : '#6f7a84'; const band=__STUDIO_TITLE__?10:7; g.fillRect(0, y + fh - band, W, band)
       for (let b = 0; b < TILE_BAYS; b++) {
         for (let p = 0; p < 2; p++) {
-          const x = b * bw + p * (bw / 2) + 1.5
-          const pw = bw / 2 - 3, ph = fh - 9
+          const inset=__STUDIO_TITLE__?4:1.5
+          const x = b * bw + p * (bw / 2) + inset
+          const pw = bw / 2 - inset*2, ph = fh - (__STUDIO_TITLE__?13:9)
           const grad = g.createLinearGradient(x, y, x + pw * 0.6, y + ph)
           if (kind === 'bronze') { grad.addColorStop(0, '#a08868'); grad.addColorStop(1, '#5e4c38') }
           else { grad.addColorStop(0, '#c7d6e2'); grad.addColorStop(0.55, '#8ea3b4'); grad.addColorStop(1, '#6a7f90') }
           g.fillStyle = grad; g.fillRect(x, y + 1, pw, ph)
           if (rnd() < 0.18) { g.fillStyle = 'rgba(235,238,240,0.55)'; g.fillRect(x, y + 1, pw, ph * (0.25 + rnd() * 0.5)) }
-          if (rnd() < 0.36) { ge.fillStyle = rnd() < 0.6 ? '#fff1d6' : '#d8ecff'; ge.fillRect(x, y + 1, pw, ph) }
+          if (rnd() < 0.36) { const warm=rnd()<.6;if(__STUDIO_TITLE__)interiorGlow(x,y+1,pw,ph,warm);else{ge.fillStyle=warm?'#fff1d6':'#d8ecff';ge.fillRect(x,y+1,pw,ph)} }
         }
       }
       // Whole office floors lit together now and then.
-      if (rnd() < 0.12) { ge.fillStyle = 'rgba(255,240,214,0.9)'; ge.fillRect(0, y + 1, W, fh - 9) }
+      if (rnd() < 0.12) { if(__STUDIO_TITLE__)interiorGlow(0,y+1,W,fh-13,true);else{ge.fillStyle='rgba(255,240,214,0.9)';ge.fillRect(0,y+1,W,fh-9)} }
     }
   }
   if(__STUDIO_TITLE__){
@@ -72,12 +82,12 @@ function facade(kind: 'glass' | 'stone' | 'bronze', seed: number): { map: THREE.
         const wx=x+10,wy=y+7,ww=bw-20,wh=fh-17
         g.clearRect(wx+1,wy+1,ww/2-2,wh-2)
         g.clearRect(wx+ww/2+1,wy+1,ww/2-2,wh-2)
-      }else for(let p=0;p<2;p++)g.clearRect(x+p*bw/2+2.5,y+2,bw/2-5,fh-11)
+      }else for(let p=0;p<2;p++)g.clearRect(x+p*bw/2+5,y+2,bw/2-10,fh-15)
     }
   }
   const out = [a, e].map((c, i) => {
     const t = new THREE.CanvasTexture(c)
-    if (i === 0) t.colorSpace = THREE.SRGBColorSpace
+    if (i === 0 || __STUDIO_TITLE__) t.colorSpace = THREE.SRGBColorSpace
     t.wrapS = t.wrapT = THREE.RepeatWrapping
     t.anisotropy = 4
     return t
@@ -113,21 +123,22 @@ vec2 gdUv() {
       .replace('#include <map_fragment>', `#ifdef USE_MAP
   vec4 gdTex = texture2D(map, gdUv());
   if (abs(vGdN.y) < 0.6 && vGdW.y < 4.2) gdTex.rgb = mix(gdTex.rgb, ${lobby}, 0.75);
-  diffuseColor *= ${glass ? 'vec4(0.76,0.88,0.84,1.0-gdTex.a)' : 'gdTex'};
+  diffuseColor *= ${glass ? 'vec4(0.76,0.83,0.79,1.0-gdTex.a)' : 'gdTex'};
   ${glass ? `#ifdef USE_EMISSIVEMAP
   vec3 paneGlow=texture2D(emissiveMap,gdUv()).rgb;
   float lit=max(paneGlow.r,max(paneGlow.g,paneGlow.b));
   if(abs(vGdN.y)>0.6) diffuseColor.a=0.0;
-  else diffuseColor.a=mix(diffuseColor.a, (1.0-gdTex.a)*0.88, gdWindowNight*lit);
+  else diffuseColor.a=mix(diffuseColor.a, (1.0-gdTex.a)*0.64, gdWindowNight*lit);
   #endif` : ''}
 #endif`)
       .replace('#include <emissivemap_fragment>', `#ifdef USE_EMISSIVEMAP
   vec3 gdGlow = texture2D(emissiveMap, gdUv()).rgb;
   if (abs(vGdN.y) > 0.6) gdGlow = vec3(0.0);
-  if (vGdW.y < 4.2 && abs(vGdN.y) < 0.6) gdGlow = vec3(1.0, 0.86, 0.62) * 0.8;
-  ${glass ? "gdGlow=vec3(max(gdGlow.r,max(gdGlow.g,gdGlow.b)));" : ""}
+  if (vGdW.y < 4.2 && abs(vGdN.y) < 0.6) gdGlow = ${glass?'gdGlow * 0.92':'vec3(1.0, 0.86, 0.62) * 0.8'};
   totalEmissiveRadiance *= gdGlow;
 #endif`)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+  ${!glass && __STUDIO_TITLE__ ? 'reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(0.89,0.87,0.80) * (0.12*gdWindowNight);' : ''}`)
   }
   mat.customProgramCacheKey = () => `gd-facade-${lobby}-${glass}`
 }
@@ -165,26 +176,26 @@ export function createSkyline(scene: THREE.Scene, graphics: Graphics) {
   }
   const count = graphics === 'high' ? 56 : graphics === 'medium' ? 42 : 26
   const kinds = ['glass', 'stone', 'bronze'] as const
+  const windowNight={value:0}
   const mats = kinds.map((k, i) => {
     const t = facade(k, 11 + i * 97)
     const m = new THREE.MeshStandardMaterial({
       color: 0xffffff, map: t.map, emissive: 0xffffff, emissiveMap: t.glow, emissiveIntensity: 0.02,
-      alphaTest:__STUDIO_TITLE__?.5:0, side:__STUDIO_TITLE__?THREE.DoubleSide:THREE.FrontSide, roughness: k === 'stone' ? 0.85 : 0.35, metalness: k === 'stone' ? 0 : 0.35, envMapIntensity: k === 'stone' ? 0.3 : 0.9, fog: true,
+      alphaTest:__STUDIO_TITLE__?.5:0, side:__STUDIO_TITLE__?THREE.DoubleSide:THREE.FrontSide, roughness: __STUDIO_TITLE__?.83:k === 'stone' ? 0.85 : 0.35, metalness: __STUDIO_TITLE__?0:k === 'stone' ? 0 : 0.35, envMapIntensity: __STUDIO_TITLE__?.35:k === 'stone' ? 0.3 : 0.9, fog: true,
     })
-    worldFacade(m, k === 'stone' ? 'vec3(0.32, 0.30, 0.28)' : 'vec3(0.16, 0.19, 0.22)')
+    worldFacade(m, __STUDIO_TITLE__?'vec3(0.70, 0.65, 0.56)':k === 'stone' ? 'vec3(0.32, 0.30, 0.28)' : 'vec3(0.16, 0.19, 0.22)',false,windowNight)
     return m
   })
-  const roofMat = new THREE.MeshStandardMaterial({ color: 0x8f969c, roughness: 0.9 })
-  const plantMat = new THREE.MeshStandardMaterial({ color: 0x9aa1a7, roughness: 0.8, metalness: 0.2 })
+  const roofMat = new THREE.MeshStandardMaterial({ color: __STUDIO_TITLE__?0xe5dbcc:0x8f969c, roughness: 0.9 })
+  const plantMat = new THREE.MeshStandardMaterial({ color: __STUDIO_TITLE__?0xd0c7ba:0x9aa1a7, roughness: 0.8, metalness: 0.2 })
   const spireMat = new THREE.MeshStandardMaterial({ color: 0xd8dde2, roughness: 0.25, metalness: 0.9 })
   const beaconMat = new THREE.MeshBasicMaterial({ color: 0xff2030, toneMapped: false })
   const box = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0)
   // Per kind: tower bodies (base + setbacks share one mesh).
   const bodies = mats.map((m) => new THREE.InstancedMesh(box, m, count * 3))
-  const windowNight={value:0}
   const glazing=__STUDIO_TITLE__?mats.map(m=>{
     const gl=new THREE.MeshStandardMaterial({map:m.map,color:0xc9e5dc,emissive:0xffffff,emissiveMap:m.emissiveMap,emissiveIntensity:0,roughness:.15,metalness:.03,transparent:true,opacity:.14,alphaTest:.005,depthWrite:false,side:THREE.DoubleSide})
-    worldFacade(gl,'vec3(0.16,0.19,0.22)',true,windowNight)
+    worldFacade(gl,'vec3(0.70,0.65,0.56)',true,windowNight)
     const mesh=new THREE.InstancedMesh(box,gl,count*3)
     mesh.renderOrder=2
     return mesh
@@ -199,7 +210,7 @@ export function createSkyline(scene: THREE.Scene, graphics: Graphics) {
   const beacons = new THREE.InstancedMesh(new THREE.SphereGeometry(0.5, 6, 4), beaconMat, count)
   let nPar = 0, nPlant = 0, nSpire = 0
   const tints: Record<(typeof kinds)[number], number[]> = {
-    glass: [0xe9f0f6, 0xd9ece9, 0xdfe5ee, 0xc9d9ea, 0xeef1f3],
+    glass: __STUDIO_TITLE__?[0xfffcf4,0xf7f0e4,0xfff7e8,0xf3eadb,0xf9f3e8]:[0xe9f0f6, 0xd9ece9, 0xdfe5ee, 0xc9d9ea, 0xeef1f3],
     stone: [0xffffff, 0xf3ebe0, 0xe8e2da, 0xf6efe6],
     bronze: [0xffffff, 0xf0e2cf, 0xe6d6c0],
   }
@@ -290,7 +301,7 @@ export function createSkyline(scene: THREE.Scene, graphics: Graphics) {
     tick(t: number, night: number) {
       windowNight.value = THREE.MathUtils.clamp(night,0,1)
       for (const mt of mats) mt.emissiveIntensity = __STUDIO_TITLE__ ? 0 : 0.01 + night * 0.32
-      for (const mesh of glazing) mesh.material.emissiveIntensity = windowNight.value * 2.25
+      for (const mesh of glazing) mesh.material.emissiveIntensity = windowNight.value * 1.60
       beacons.visible = Math.sin(t * 2.4) > 0.2 && night > 0.2
     },
     /** Show or hide the whole skyline (used for poster stills taken from the air). */

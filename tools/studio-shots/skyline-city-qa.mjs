@@ -1,0 +1,5 @@
+import {createRequire} from 'node:module';import {pathToFileURL} from 'node:url';import {writeFileSync} from 'node:fs'
+const d=process.env.STUDIO_BROWSER_DIR,req=createRequire(import.meta.url),pw=req(d+'/playwright-core')
+const chrome=(await import(pathToFileURL(d+'/@sparticuz/chromium/build/esm/index.js').href)).default
+const b=await pw.chromium.launch({executablePath:await chrome.executablePath(),args:[...chrome.args,'--use-angle=swiftshader','--enable-unsafe-swiftshader']})
+try{const p=await b.newPage({viewport:{width:390,height:750}});p.on('pageerror',e=>console.log('PAGEERROR',e.message));await p.goto(process.env.BASE_URL+'/tools/studio-shots/skyline-city-qa.html');await p.waitForFunction(()=>window.skylineReady,undefined,{timeout:120000});for(let i=0;i<2;i++)for(const night of [true,false]){const data=await p.evaluate(([n,v])=>window.captureCity(n,v),[night,i]);writeFileSync('../gd-cream-city-'+i+'-'+(night?'night':'day')+'.webp',Buffer.from(data,'base64'));console.log('captured',i,night)}}finally{await b.close()}

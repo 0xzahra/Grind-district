@@ -38,6 +38,12 @@ console.log('Studio interiors: window glow is on the pane itself, varies with th
 const skyline=readFileSync(new URL('../src/skyline.ts',import.meta.url),'utf8')
 assert.match(skyline,/emissiveMap:m\.emissiveMap,emissiveIntensity:0/)
 assert.match(skyline,/gdWindowNight\*lit/)
-assert.match(skyline,/windowNight\.value \* 2\.25/)
+assert.match(skyline,/windowNight\.value \* 1\.60/)
 assert.doesNotMatch(skyline,/new THREE\.PointLight/)
 console.log('Skyline window emissions are routed through actual glass, not opaque cutouts, and remain off during the day.')
+
+assert.match(skyline,/#f2ece1/)
+assert.match(skyline,/interiorGlow/)
+assert.match(skyline,/reflectedLight.indirectDiffuse/)
+assert.doesNotMatch(skyline,/gdGlow=vec3\(max/)
+console.log('Cream skyline surfaces use matte diffuse bounce and softly graduated interior window light, not a fully white glow.')
