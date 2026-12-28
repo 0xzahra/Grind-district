@@ -717,6 +717,7 @@ export function createWorld(options: {
   else if (SHOW_OLD_ATLAS) spot('chains', church.x, church.z, 2.4, 'Chain Atlas', 'Every big blockchain in one place: what it is, how fast it runs, what people build and earn there, and its blocks arriving live.', undefined, 'Open the atlas')
   else spot('chains', church.x, church.z, 2.6, 'Chain Gallery', 'A glass hall with a block for every blockchain, and the Chain Atlas inside it. Tap a block to read about that chain, or open the whole atlas from the stand in the middle.', undefined, 'Open the atlas')
   for (const home of HOUSES) {
+    if(home.id==='adaeze')continue // Notes study activity moved to Campus, no standalone building.
     const door = addBuilding({
       x: home.x,
       z: home.z,

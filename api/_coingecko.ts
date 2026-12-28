@@ -87,6 +87,22 @@ export async function coingeckoHandler(req: Req, res: Res) {
     res.setHeader?.('cache-control','public, max-age=300, s-maxage=600, stale-while-revalidate=1800')
     return res.status(200).json({coins,page,more:rows.length===100&&page<100,credit:CG_CREDIT})
   }
+  if (op === 'cg-nft-catalog') {
+    const page=Number(one(req.query?.page)||'1')
+    if(!Number.isInteger(page)||page<1||page>1000)return res.status(400).json({error:'invalid page'})
+    const rows=await get(`/nfts/list?order=h24_volume_usd_desc&per_page=100&page=${page}`,15*60_000,12000)
+    if(!Array.isArray(rows)){res.setHeader?.('cache-control','no-store');return res.status(502).json({error:'NFT catalog unavailable'})}
+    const seen=new Set<string>()
+    const collections=rows.flatMap((r:Record<string,unknown>)=>{
+      const id=String(r?.id??''),name=String(r?.name??'').slice(0,100),platform=String(r?.asset_platform_id??'').slice(0,100),symbol=String(r?.symbol??'').slice(0,32)
+      if(!ID_RE.test(id)||!name||!ID_RE.test(platform)||seen.has(id))return []
+      seen.add(id)
+      const contract=typeof r.contract_address==='string'&&/^[a-zA-Z0-9_.:-]{1,150}$/.test(r.contract_address)?r.contract_address:null
+      return [{id,name,platform,symbol,contract}]
+    })
+    res.setHeader?.('cache-control','public, max-age=300, s-maxage=900, stale-while-revalidate=3600')
+    return res.status(200).json({collections,page,more:rows.length===100&&page<1000,credit:CG_CREDIT,order:'24h volume USD descending'})
+  }
   if (op === 'cg-catalog') {
     const rows = await get('/coins/list', 6 * 3600_000, 12000)
     if (!Array.isArray(rows) || !rows.length) { res.setHeader?.('cache-control', 'no-store'); return res.status(502).json({ error: 'market catalog unavailable' }) }
