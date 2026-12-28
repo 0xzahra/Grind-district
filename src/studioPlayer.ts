@@ -86,6 +86,8 @@ export function studio(f:Film,o:Options){
  let i=0,replay=-1
  let stopQuiz: (()=>void) | undefined
  let classicFilm=false, editionSeek:number|undefined
+ let fullMasterCaptions=false
+ try{fullMasterCaptions=localStorage.getItem('gd.studio.full-captions')==='on'}catch{/* session preference */}
  let recoveryResume=false, recoveryNotice=''
  const network=(navigator as Navigator & {connection?:{saveData?:boolean;effectiveType?:string}}).connection
  let preferHD=defaultHDQuality(network)
@@ -314,6 +316,9 @@ export function studio(f:Film,o:Options){
    const alternate=activeHD?hd:standard
    const studioMotion=!!alternate&&!classicFilm
    const mediaSrc=studioMotion?alternate!.src:mentorSegment.file
+   const kinetic=studioMotion&&alternate?.masterclass===true
+   const fullCaption=node('p','st-masterclass-transcript');fullCaption.hidden=true;fullCaption.setAttribute('aria-label','Full spoken caption')
+   let refreshFullCaption=()=>{}
    const startFrom=editionSeek??mentorSegment.start
    editionSeek=undefined
    if(studioMotion){
@@ -321,7 +326,7 @@ export function studio(f:Film,o:Options){
    }else if(studioStarter)video.poster='/campus/posters/'+videoCovers[f.id]+'.webp'
    else video.removeAttribute('poster')
    const action=node('div','st-mentor-video-actions')
-   const clipStatus=node('p','st-mentor-video-status');clipStatus.setAttribute('role','status');clipStatus.textContent=recoveryNotice;recoveryNotice='';if(activeHD)video.title='1080p HD • use Film options for Data Saver';else video.removeAttribute('title')
+   const clipStatus=node('p','st-mentor-video-status');clipStatus.setAttribute('role','status');clipStatus.textContent=recoveryNotice;recoveryNotice='';if(activeHD)video.title=hd!.qualityLabel+' • use Film options for Data Saver';else video.removeAttribute('title')
    const unmute=btn('Turn sound on',()=>{
     video.muted=__STUDIO_TITLE__?!video.muted:false
     try { localStorage.setItem('gd.lessonVoice',video.muted?'off':'on') } catch { /* use current session */ }
@@ -371,7 +376,7 @@ export function studio(f:Film,o:Options){
    if(intro){stage.append(intro);removeOpening=()=>intro.remove()}
    const playPractice=playgroundPracticeButton(f.id,()=>pause())
    playPractice.classList.add('st-playground-link')
-   wrap.append(stage,clipStatus);if(!__STUDIO_TITLE__)wrap.append(unmute);wrap.append(action)
+   wrap.append(stage,clipStatus);if(kinetic)wrap.append(fullCaption);if(!__STUDIO_TITLE__)wrap.append(unmute);wrap.append(action)
    if(alternate){
     const editions=node('details','st-film-options')
     const optionsKey=node('summary','','Film options');if(__STUDIO_TITLE__){optionsKey.replaceChildren(lessonIcon('more'));optionsKey.setAttribute('aria-label','Film options');optionsKey.title='Film options'};editions.append(optionsKey)
@@ -384,7 +389,7 @@ export function studio(f:Film,o:Options){
      if(resume)void mentorVideo.play().catch(()=>{/* manual Play remains available */})
     })
     if(hd&&!classicFilm){
-     const quality=btn(activeHD?'1080p HD · switch to Data Saver':'Standard · switch to 1080p HD',()=>{
+     const quality=btn(activeHD?hd.qualityLabel+' · switch to Data Saver':'Standard · switch to '+hd.qualityLabel,()=>{
       editionSeek=Math.max(mentorSegment.start,Math.min(video.currentTime||mentorSegment.start,mentorSegment.end??Infinity))
       const resume=!video.paused;preferHD=!activeHD
       try{localStorage.setItem('gd.studio.video-quality',preferHD?'hd':'standard')}catch{/* session choice */}
@@ -392,6 +397,7 @@ export function studio(f:Film,o:Options){
      })
      editions.append(quality)
     }
+    if(kinetic){const toggle=btn(fullMasterCaptions?'Hide full captions':'Show full captions',()=>{fullMasterCaptions=!fullMasterCaptions;try{localStorage.setItem('gd.studio.full-captions',fullMasterCaptions?'on':'off')}catch{/* session preference */}toggle.textContent=fullMasterCaptions?'Hide full captions':'Show full captions';refreshFullCaption()});editions.append(toggle)}
     editions.append(swap,old);if(__STUDIO_TITLE__)action.append(editions);else wrap.append(editions)
    }else wrap.append(old)
    if(__STUDIO_TITLE__){iconKey(playPractice,'practice',playPractice.textContent?.trim()||'Practice in Playground');action.append(playPractice)}else wrap.append(playPractice)
@@ -528,10 +534,17 @@ export function studio(f:Film,o:Options){
       // Position captions above the transport/scrubber; keep the lower teaching diagram
       // clear on motion clips. This changes presentation, not any cue text or timing.
       for(const cue of Array.from(captions.track.cues??[]))if('snapToLines' in cue){
-       const c=cue as VTTCue;c.snapToLines=false;c.line=studioMotion?31:72;c.size=Math.min(c.size||100,86)
+       const c=cue as VTTCue;c.snapToLines=false;c.line=studioMotion?(alternate?.masterclass?88:31):72;c.size=Math.min(c.size||100,86)
       }
      }
-     video.append(captions);captions.track.mode='showing'
+     video.append(captions);captions.track.mode=kinetic?'hidden':'showing'
+    }
+   }
+   if(kinetic){
+    const track=video.querySelector<HTMLTrackElement>('track[data-campus-layer-captions]')?.track
+    if(track){
+     refreshFullCaption=()=>{const text=Array.from(track.activeCues??[]).map(c=>'text' in c?String(c.text):'').join(' ').replace(/\s+/g,' ').trim();fullCaption.textContent=text;fullCaption.hidden=!fullMasterCaptions||!text}
+     track.mode='hidden';track.oncuechange=refreshFullCaption;refreshFullCaption()
     }
    }
    // Only the title's explicit Try button can start the first clip on entry.
