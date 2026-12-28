@@ -1,5 +1,12 @@
 # Changelog
 
+## Surrounding city, transport and clothing — 2026-12-28
+
+- Expanded scenic mixed-use surroundings and wide camera preset; actual mobile and desktop WebGL verified.
+- Improved Raceway steering, grip, handbrake, practice-only recovery and night track lighting.
+- Smoother Metro and city traffic movement; hoodie sleeve and hood refinements; tighter NPC furniture collisions.
+- No new playable land, ownership or real-money features.
+
 ## Gallery access and visual-quality fixes — 2026-12-28
 
 - Physical, sensor-operated glass doors; correctly matched Meme Gallery floor.

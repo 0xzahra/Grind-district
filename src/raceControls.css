@@ -1,0 +1,9 @@
+/* Circuit-specific touch controls. Existing city pedals and joystick remain unchanged. */
+html body #drive-pedals.race-controls{grid-template-columns:repeat(2, minmax(58px,68px));grid-template-rows:32px 54px 40px 38px;gap:6px;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 2px)}
+#drive-pedals .race-extra{font-size:12px;min-height:38px;border-radius:12px}
+#drive-pedals .race-extra[hidden]{display:none}
+#drive-pedals .race-left,#drive-pedals .race-right{font-size:22px}
+#drive-pedals .race-handbrake{background:#8f6519;color:#fff}
+#drive-pedals .race-recover{background:#35554b;color:#fff}
+#drive-pedals.race-controls .drive-horn{height:32px}
+#ride-hud .rh-gear{color:#d4b475;background:#193e32;min-width:26px;text-align:center;border-radius:6px;padding:4px;flex:none}

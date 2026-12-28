@@ -1857,6 +1857,13 @@
       "body": "Glass doors now open as you approach, the Meme Gallery floor is corrected, and you can search NFT on the map to visit the Art Gallery directly. Find your friends through Players & home invites.",
       "push": true,
       "email": true
+    },
+    {
+      "id": "u1228-city-surroundings-transport",
+      "title": "Explore the wider Grind District skyline",
+      "body": "Open City overview and choose Surroundings to see the expanded skyline, parks and streets. Raceway now has improved steering, a handbrake and practice recovery; Metro, road traffic and hoodies are refined.",
+      "push": true,
+      "email": true
     }
   ]
 }

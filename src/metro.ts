@@ -9,10 +9,11 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { STATIONS, CTRL, AWAY, type StationId } from './metroRoute.ts'
 import type { Obstacle, Pocket } from './physics.ts'
 import { coachKit,platformKit } from './metroCoach.ts'
+import { METRO_CRUISE, METRO_ACCEL, METRO_BRAKE, curveRailLimit, approachRailLimit } from './transportMotion.ts'
 import { posedHuman } from './humans.ts'
 export { STATIONS, type StationId }
 const DECK = 7.2 // top of the viaduct
-const CAR = 10.4, CARS = 3, CRUISE = 15, ACC = 1.1, BRAKE = 1.3, DWELL = 5
+const CAR = 10.4, CARS = 3, CRUISE = METRO_CRUISE, ACC = METRO_ACCEL, BRAKE = METRO_BRAKE, DWELL = 5
 
 export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId) => void; onView?: (inside: boolean) => void }) {
   const curve = new THREE.CatmullRomCurve3(CTRL.map(([x, z]) => new THREE.Vector3(x, 0, z)), true, 'centripetal')
@@ -22,6 +23,8 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
   const at = (s: number) => { const f = (((s % N) + N) % N), i = Math.floor(f), j = (i + 1) % N, u = f - i; const a = pts[i]!, b = pts[j]!; return { x: a.x + (b.x - a.x) * u, z: a.z + (b.z - a.z) * u, h: Math.atan2(b.x - a.x, b.z - a.z) } }
   const stops = STATIONS.map((st) => { let best = 0, bd = Infinity; pts.forEach((p, i) => { const d = Math.hypot(p.x - st.at[0], p.z - st.at[1]); if (d < bd) { bd = d; best = i } }); return { ...st, s: __STUDIO_TITLE__ ? (best + CAR*CARS/2) % N : best, platformS: best } }).sort((a, b) => a.s - b.s)
 
+  // Precompute safe curve speed without a per-frame curve allocation. The forward envelope also slows the train before bends.
+  const limits=pts.map((_,i)=>curveRailLimit(at(i-8).h,at(i+8).h,16))
   const group = new THREE.Group(); group.name = 'metro'
   const concrete = new THREE.MeshStandardMaterial({ color: 0xcfcac0, roughness: 0.85 })
   const steel = new THREE.MeshStandardMaterial({ color: 0x8a8f96, roughness: 0.35, metalness: 0.8 })
@@ -236,8 +239,9 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
       }
     }
     if (k === 0 || k === CARS - 1) {
-      const nose = new THREE.Mesh(new THREE.SphereGeometry(1.35, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), white); nose.rotation.x = k === 0 ? Math.PI / 2 : -Math.PI / 2; nose.scale.set(1, 1.6, 0.95); nose.position.set(0, 1.5, (k === 0 ? 1 : -1) * (CAR / 2 - 0.3)); c.add(nose)
-      const screen = new THREE.Mesh(new THREE.SphereGeometry(1.37, 18, 8, 0, Math.PI * 2, 0.25, 0.7), win); screen.rotation.x = k === 0 ? Math.PI / 2 : -Math.PI / 2; screen.scale.set(1, 1.6, 0.95); screen.position.copy(nose.position); c.add(screen)
+      const nose = new THREE.Mesh(new THREE.SphereGeometry(1.35, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), white); nose.rotation.x = k === 0 ? Math.PI / 2 : -Math.PI / 2; nose.scale.set(1, __STUDIO_TITLE__?2.05:1.6, .95); nose.position.set(0, 1.5, (k === 0 ? 1 : -1) * (CAR / 2 - 0.3)); c.add(nose)
+      const screen = new THREE.Mesh(new THREE.SphereGeometry(1.37, 18, 8, 0, Math.PI * 2, 0.25, 0.7), win); screen.rotation.x = k === 0 ? Math.PI / 2 : -Math.PI / 2; screen.scale.set(1, __STUDIO_TITLE__?2.05:1.6, .95); screen.position.copy(nose.position); c.add(screen)
+      if(__STUDIO_TITLE__){const direction=k===0?1:-1;const lampMat=new THREE.MeshStandardMaterial({color:0xe8f4fa,emissive:0xf4fbff,emissiveIntensity:.45,roughness:.28});for(const side of [-1,1]){const lamp=new THREE.Mesh(new THREE.SphereGeometry(.13,12,8),lampMat);lamp.scale.set(1.8,.50,.76);lamp.position.set(side*.62,1.27,direction*(CAR/2+1.74));c.add(lamp)}}
     }
     c.traverse((o) => { o.castShadow = true; o.userData.ghost = true; o.raycast = () => undefined })
     group.add(c)
@@ -414,11 +418,12 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
   exitKey.onclick=()=>{if(riding&&!stopAt){stopAt=nextStop().id;paint()}}
   hud.append(hb, hl, viewKey, exitKey)
   document.body.append(hud)
-  const paint = () => { const st = nextStop(); hl.textContent = wait > 0 ? `At ${stops[(next - 1 + stops.length) % stops.length]!.title}` : `Next: ${st.title}`; if (__STUDIO_TITLE__) { const label=stopAt===st.id?`Exiting at ${st.title}`:`Get off at ${st.title}`; if(exitKey.textContent!==label)exitKey.textContent=label;exitKey.disabled=!!stopAt }}
+  const paint = () => { const st = nextStop(); if(__STUDIO_TITLE__){hb.textContent=Math.round(speed*3.6)+' km/h'}; hl.textContent = wait > 0 ? `At ${stops[(next - 1 + stops.length) % stops.length]!.title}` : `Next: ${st.title}`; if (__STUDIO_TITLE__) { const label=stopAt===st.id?`Exiting at ${st.title}`:`Get off at ${st.title}`; if(exitKey.textContent!==label)exitKey.textContent=label;exitKey.disabled=!!stopAt }}
 
   let turbo = 1
   return {
     get riding() { return riding },
+    get speed(){return speed},
     /** Tests only: run the line faster. */
     set turbo(n: number) { turbo = Math.max(1, Math.min(20, n)) },
     pillars: pillarSpots,
@@ -468,8 +473,10 @@ export function createMetro(scene: THREE.Scene, deps: { onArrive: (s: StationId)
         const st = nextStop()
         const d = ahead(st.s)
         const limit = Math.sqrt(2 * BRAKE * Math.max(0, d - 0.5))
-        const want = Math.min(CRUISE, limit)
-        speed = speed < want ? Math.min(want, speed + ACC * dt) : Math.max(want, speed - BRAKE * 2.5 * dt)
+        let curveLimit=limits[((Math.round(s)%N)+N)%N]!
+        if(__STUDIO_TITLE__)for(let offset=5;offset<=105;offset+=5){const i=(((Math.round(s)+offset)%N)+N)%N;curveLimit=Math.min(curveLimit,approachRailLimit(limits[i]!,offset))}
+        const want = Math.min(CRUISE, limit, __STUDIO_TITLE__?curveLimit:CRUISE)
+        speed = speed < want ? Math.min(want, speed + ACC * dt) : Math.max(want, speed - BRAKE * dt)
         const travel=Math.max(0.2,speed)*dt
         s += Math.min(travel,d)
         if (travel >= d || d < 0.6) {

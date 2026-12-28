@@ -1,5 +1,5 @@
 import { sceneReflectionIntensity } from './roomLighting.ts'
-import {cityOverviewFit,overviewInput,overviewPose,overviewZoom,type CityOverview} from './cityOverview.ts'
+import {cityOverviewFit,outerDistrictFit,overviewInput,overviewPose,overviewZoom,type CityOverview} from './cityOverview.ts'
 import './cityOverview.css'
 import { clampRoomCameraEye } from './roomCameraBounds.ts'
 import './cityStatsDashboard.css'
@@ -1236,14 +1236,15 @@ const apiAgents = createRemoteAgents(scene)
   const overviewActions=document.createElement('div');overviewActions.className='overview-actions'
   const overviewButton=(label:string,action:()=>void)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=action;return b}
   const endOverview=()=>{overview=null;overviewBar.hidden=true;document.body.classList.remove('city-overview');cameraReady=false;input.clear()}
-  const fitOverview=()=>{if(overview){overview.x=0;overview.z=0;overview.pitch=1.35;overview.distance=cityOverviewFit(innerWidth/Math.max(1,innerHeight),camera.fov)}}
-  overviewActions.append(overviewButton('Return to player',endOverview),overviewButton('+',()=>{if(overview)overviewZoom(overview,-115)}),overviewButton('−',()=>{if(overview)overviewZoom(overview,115)}),overviewButton('Whole city',fitOverview))
+  const fitOverview=()=>{if(overview){overview.wide=false;overview.x=0;overview.z=0;overview.pitch=1.35;overview.distance=cityOverviewFit(innerWidth/Math.max(1,innerHeight),camera.fov);overviewTitle.textContent='City overview'}}
+  const fitSurroundings=()=>{if(overview){overview.wide=true;overview.x=0;overview.z=128;overview.pitch=1.14;overview.distance=outerDistrictFit(innerWidth/Math.max(1,innerHeight),camera.fov);overviewTitle.textContent='Surrounding districts · scenic'}}
+  overviewActions.append(overviewButton('Return to player',endOverview),overviewButton('+',()=>{if(overview)overviewZoom(overview,-115)}),overviewButton('−',()=>{if(overview)overviewZoom(overview,115)}),overviewButton('Whole city',fitOverview),overviewButton('Surroundings',fitSurroundings))
   overviewBar.append(overviewTitle,overviewHint,overviewActions);document.body.append(overviewBar)
   const startOverview=()=>{
     if(ride?.driving||metro?.riding||interiors.inside||homes?.inside){ui.toast('Step outside the building or vehicle to view the city from above.');return}
     if(selfie)endSelfie();if(glassCam)endGlassCam();if(droneCam)endDroneCam();if(firstPerson)setFirstPerson(false)
     ui.close();setCC(false);input.clear();target=null;vel.x=0;vel.z=0;stopPassingSpeech()
-    overview={x:0,z:0,yaw:Math.PI*.85,pitch:1.35,distance:cityOverviewFit(innerWidth/Math.max(1,innerHeight),camera.fov)};overviewBar.hidden=false;document.body.classList.add('city-overview')
+    overviewTitle.textContent='City overview';overview={x:0,z:0,yaw:Math.PI*.85,pitch:1.35,distance:cityOverviewFit(innerWidth/Math.max(1,innerHeight),camera.fov)};overviewBar.hidden=false;document.body.classList.add('city-overview')
   }
   window.addEventListener('gd:city-overview',startOverview)
   window.addEventListener('keydown',e=>{if(overview&&e.key==='Escape'){e.preventDefault();endOverview()}})
@@ -3211,6 +3212,7 @@ const apiAgents = createRemoteAgents(scene)
     // Out of the car (Get out, a cab's Stop, a ride ended): any route it was following ends with it.
     if (!driving && drive.auto) { drive.stopAuto(); cabThen = null }
     const want = driving && !drive.passenger
+    drive.raceMode(want&&ride?.mode==='race')
     if (want !== pedalsShown) { pedalsShown = want; drive.show(want) }
     // In a cab the driver drives: the move stick goes away until you get out.
     document.body.classList.toggle('cab-ride', driving && drive.passenger)
@@ -3394,7 +3396,7 @@ const apiAgents = createRemoteAgents(scene)
       pos.x = s.x; pos.z = s.z; levelY = s.y
       vel.x = 0; vel.z = 0; target = null
       if (!homeCam.dist) homeCam = { dist: camDistGoal, pitch: camPitch }
-      camDistGoal = 6.4; camPitch = 0.46
+      camDistGoal = id==='gallery'?5.4:6.4; camPitch = id==='gallery' ? .24 : .46
       camYaw = s.heading + Math.PI
       reanchorView()
       avatar.object.position.set(pos.x, levelY, pos.z)
@@ -3890,6 +3892,7 @@ const apiAgents = createRemoteAgents(scene)
       // Night bloom (soft halos on lamps and signs) comes in as the sun goes down: with the low sun still in
       // the sky it flooded the whole screen at dusk.
       post.setNight(1 - THREE.MathUtils.smoothstep(sunUp, -0.12, 0.04), Boolean(interiors.inside || homes?.inside))
+      ride?.setNight(nightLevel)
       // Ease everything with the same curve: env map and exposure fall away after dusk.
       scene.environmentIntensity = sceneReflectionIntensity(nightLevel, interiors.reflectionOverride)
       // Night: let the street lamps do the lighting (deeper blue between the warm pools).

@@ -1,4 +1,5 @@
 import { liteOn } from './deviceTier.ts'
+import { roadCruise } from './transportMotion.ts'
 import * as THREE from 'three'
 import { ARMS, lanePoint, uturnPoint, sidePoint, ringRoute, insideFootprint, ROAD_HALF, SIDE_JOIN_T, SIDE_LEN, SIDE_STOPS } from './lanes.ts'
 import type { Graphics } from './logic.ts'
@@ -100,7 +101,7 @@ export function createTraffic(scene: THREE.Scene, lanes: Lanes, graphics: Graphi
       const at = fill.get(L) ?? 1.5
       if (at + len / 2 <= L.len - 2.5) { leg = L; s = at + len / 2; fill.set(L, s + len / 2 + 3.2) }
     }
-    const car: Car = { id: i, kind, len, width: fleet.width(i), leg: leg ?? sideIn, s, seg: 0, v: 0, cruise: 6 + (i % 4) * 0.55, x: 0, z: 0, px: 0, pz: 0, h: 0, wait: 0, park: 0, goal: 0, gone: 0, hold: 0, creep: 0 }
+    const car: Car = { id: i, kind, len, width: fleet.width(i), leg: leg ?? sideIn, s, seg: 0, v: 0, cruise: __STUDIO_TITLE__ ? roadCruise(i) : 6 + (i % 4) * 0.55, x: 0, z: 0, px: 0, pz: 0, h: 0, wait: 0, park: 0, goal: 0, gone: 0, hold: 0, creep: 0 }
     if (!leg) car.gone = 2 + cars.filter((c) => c.gone > 0).length * 4
     cars.push(car)
   })

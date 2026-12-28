@@ -1,6 +1,7 @@
 import { CTRL } from './metroRoute.ts'
 import * as THREE from 'three'
 import type { Graphics } from './logic.ts'
+import { createOuterDistrict } from './outerDistrict.ts'
 
 /**
  * Skyline beyond the walkable city: towers with real-scale façades. Every tower is an instanced box, but its
@@ -163,6 +164,8 @@ export function createSkyline(scene: THREE.Scene, graphics: Graphics) {
       g.fillStyle='#777c79';g.fillRect(x-road/2,0,road,512)
       g.fillStyle='#f3e3a7';for(let z=0;z<512;z+=42)g.fillRect(x-1,z,2,21)
     }
+    // Mark pedestrian crossings at the real grid intersections, without extra geometry.
+    g.fillStyle='#efe8d7';for(const x of [0,256,512])for(const z of [0,256,512])for(let k=-12;k<=12;k+=6){g.fillRect(x+k,z-24,3,8);g.fillRect(x+k,z+16,3,8);g.fillRect(x-24,z+k,8,3);g.fillRect(x+16,z+k,8,3)}
     for(const [x,z] of [[83,81],[340,83],[84,340],[340,340]]) {
       g.fillStyle='#b4bca0';g.fillRect(x,z,83,83);g.fillStyle='#e6d6bb';g.fillRect(x+8,z+8,67,67)
       g.fillStyle='#869e75';g.fillRect(x+15,z+15,53,53)
@@ -225,6 +228,7 @@ export function createSkyline(scene: THREE.Scene, graphics: Graphics) {
   const blocked = (x: number, z: number, rad: number) =>
     z - rad < -62 || linePts.some((p) => Math.hypot(p.x - x, p.z - z) < rad + 5) || grounds.some(([x0, z0, x1, z1]) => x > x0 - rad && x < x1 + rad && z > z0 - rad && z < z1 + rad)
   let skip = false
+  const towerFootprints:{x:number;z:number;r:number}[]=[]
   const put = (kind: number, x: number, y: number, z: number, w: number, h: number, d: number, a: number, tint: number) => {
     if (skip) return
     const k = used[kind]!++
@@ -252,6 +256,7 @@ export function createSkyline(scene: THREE.Scene, graphics: Graphics) {
     // Whole numbers of bays and floors, so windows meet the corners and the roof cleanly.
     const w = BAY * (3 + Math.floor(rand() * 4)), d = BAY * (3 + Math.floor(rand() * 4))
     skip = blocked(x, z, Math.hypot(w, d) / 2)
+    if(!skip)towerFootprints.push({x,z,r:Math.hypot(w,d)/2})
     const tall = rand()
     const floors = kind === 1 ? 6 + Math.floor(tall * 14) : 6 + Math.floor(tall * tall * 24)
     const h = floors * FLOOR
@@ -296,15 +301,17 @@ export function createSkyline(scene: THREE.Scene, graphics: Graphics) {
     mesh.raycast = () => undefined
     scene.add(mesh)
   }
+  const outer=__STUDIO_TITLE__?createOuterDistrict(scene,graphics,(x,z,w,d)=>{const rad=Math.hypot(w,d)/2;return blocked(x,z,rad)||towerFootprints.some(b=>Math.hypot(x-b.x,z-b.z)<rad+b.r+2)}):null
   const all = [...bodies, ...glazing, ...(__STUDIO_TITLE__?[floorPlates,cores]:[]), parapets, plant, spires, beacons]
   return {
     tick(t: number, night: number) {
       windowNight.value = THREE.MathUtils.clamp(night,0,1)
+      outer?.setNight(windowNight.value)
       for (const mt of mats) mt.emissiveIntensity = __STUDIO_TITLE__ ? 0 : 0.01 + night * 0.32
-      for (const mesh of glazing) mesh.material.emissiveIntensity = windowNight.value * 1.60
+      for (const mesh of glazing) mesh.material.emissiveIntensity = windowNight.value * 1.10
       beacons.visible = Math.sin(t * 2.4) > 0.2 && night > 0.2
     },
     /** Show or hide the whole skyline (used for poster stills taken from the air). */
-    show(on: boolean) { for (const m of all) m.visible = on },
+    show(on: boolean) { for (const m of all) m.visible = on; if(outer)outer.group.visible=on },
   }
 }

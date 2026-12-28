@@ -217,7 +217,7 @@ export function buildGallery(A: Arch, X: TravelCtx): void {
   }
   // A generous wayfinding sign next to the entry and visible lift signage on every floor.
   const directions=sign('NFT COLLECTIONS ↑  ·  GLASS LIFT →',8,.65,{fg:'#143d2e',bg:'#f8f4e8',weight:800})
-  directions.position.set(C.x+4,3.05,C.z+HZ-4.4);directions.rotation.y=Math.PI;g.add(directions)
+  directions.position.set(C.x+3,3.05,C.z+5.4);g.add(directions)
   for(let l=0;l<ART_GALLERY.floors;l++){
     const marker=sign('GLASS LIFT · FLOORS 1–3',3.5,.45,{fg:'#143d2e',bg:'#f8f4e8',weight:800})
     marker.position.set(liftX,l*H+3.1,liftZ+1.12);A.add(l,marker)

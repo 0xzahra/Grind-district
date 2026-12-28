@@ -20,6 +20,7 @@ export type Track = {
   len: number
   start: number
   group: THREE.Group
+  setNight:(value:number,x?:number,z?:number)=>void
   /** Nearest centreline point near `hint`, and the signed offset across the track (left is negative). */
   locate: (x: number, z: number, hint: number) => { i: number; lat: number }
   /** Safe speed (m/s) on the centreline at point i, from how sharply the track bends ahead. */
@@ -89,7 +90,31 @@ export function buildTrack(): Track {
     g.fillStyle = '#44474c'; g.fillRect(0, 0, 128, 128)
     for (let k = 0; k < 2600; k++) { const v = Math.random(); g.fillStyle = v < 0.5 ? 'rgba(20,20,22,0.35)' : 'rgba(150,150,155,0.22)'; g.fillRect(Math.random() * 128, Math.random() * 128, 1, 1) }
   })
-  ribbon(-TRACK_W / 2, TRACK_W / 2, 0.03, () => 0xffffff, new THREE.MeshStandardMaterial({ map: tarTex, vertexColors: true, roughness: 0.82 }), 0.12)
+  const roadMaterial=new THREE.MeshStandardMaterial({map:tarTex,vertexColors:true,roughness:.82,emissive:0x34363b,emissiveIntensity:0})
+  ribbon(-TRACK_W / 2, TRACK_W / 2, 0.03, () => 0xffffff, roadMaterial, 0.12)
+  // Neutral-white circuit floodlights backed by a soft local road-light decal. Instanced meshes,
+  // not dozens of dynamic lights; the two nearby fixtures handle actual vehicle illumination.
+  const poleCount=Math.ceil(n/22)
+  const poles=new THREE.InstancedMesh(new THREE.CylinderGeometry(.085,.13,6.5,8),new THREE.MeshStandardMaterial({color:0x454c50,roughness:.78}),poleCount)
+  const fixtureMaterial=new THREE.MeshStandardMaterial({color:0xf3f8fa,emissive:0xf6fbff,emissiveIntensity:0,roughness:.38})
+  const fixtures=new THREE.InstancedMesh(new THREE.BoxGeometry(.65,.16,.5),fixtureMaterial,poleCount)
+  const poolTexture=canvasTex(64,64,g=>{const grad=g.createRadialGradient(32,32,0,32,32,32);grad.addColorStop(0,'rgba(255,255,255,.7)');grad.addColorStop(.55,'rgba(255,255,255,.18)');grad.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=grad;g.fillRect(0,0,64,64)})
+  const poolMaterial=new THREE.MeshBasicMaterial({map:poolTexture,transparent:true,depthWrite:false,opacity:0,polygonOffset:true,polygonOffsetFactor:-2})
+  const pools=new THREE.InstancedMesh(new THREE.PlaneGeometry(15,17).rotateX(-Math.PI/2),poolMaterial,poleCount)
+  const matrix=new THREE.Matrix4(),lampLocations:{x:number;z:number}[]=[]
+  for(let i=0;i<poleCount;i++){const k=Math.min(n-1,i*22),side=i%2?1:-1,p=left(k,side*(TRACK_W/2+RUNOFF+.35)),q=left(k,side*(TRACK_W/2-1.8));lampLocations.push(p);poles.setMatrixAt(i,matrix.makeTranslation(p.x,3.25,p.z));fixtures.setMatrixAt(i,matrix.makeTranslation(p.x,6.5,p.z));pools.setMatrixAt(i,matrix.makeTranslation(q.x,.039,q.z))}
+  group.add(poles,fixtures,pools)
+  // Reuse only two actual near-driver lights, so nearby cars are lit by the white fixtures rather
+  // than just appearing as silhouettes over a painted decal. No extra shadow maps.
+  const localLights=Array.from({length:2},()=>new THREE.PointLight(0xf3f8ff,0,21,1.5))
+  group.add(...localLights)
+  const setNight=(value:number,x=TRACK_C.x,z=TRACK_C.z)=>{
+    const v=THREE.MathUtils.clamp(value,0,1)
+    roadMaterial.emissiveIntensity=v*.32;fixtureMaterial.emissiveIntensity=v*.8;poolMaterial.opacity=v*.40;pools.visible=v>.02
+    const near=[...lampLocations].sort((a,b)=>(a.x-x)**2+(a.z-z)**2-((b.x-x)**2+(b.z-z)**2))
+    localLights.forEach((light,i)=>{const p=near[i]!;light.position.set(p.x,6.4,p.z);light.intensity=v*56})
+  }
+
   const flat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 })
   // Edge lines, and kerbs where the track bends.
   ribbon(-TRACK_W / 2 + 0.35, -TRACK_W / 2 + 0.6, 0.036, () => 0xf2f2ee, flat)
@@ -200,6 +225,6 @@ export function buildTrack(): Track {
     const lat = (x - p.x) * t.z - (z - p.z) * t.x
     return { i: best, lat }
   }
-  built = { pts, tan, len: total, start, group, locate, safe: (i) => safeAt[((i % n) + n) % n]! }
+  built = { pts, tan, len: total, start, group, setNight, locate, safe: (i) => safeAt[((i % n) + n) % n]! }
   return built
 }

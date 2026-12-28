@@ -61,7 +61,7 @@ export function rasterise(bare: Bare, w: number, h: number): Uint8Array {
 }
 
 /** Sleeve UV coverage from the real skinned arm vertices, not a rectangular
- * overlay on the texture atlas. Only top-cloth pixels use this coverage. */
+ * overlay on the texture atlas. Arm skin up to the wrist also gets cloth when the hoodie is worn. */
 export function sleeveCoverage(tris:Float32Array,w:number,h:number):Uint8Array{
   const out=new Uint8Array(w*h)
   for(let t=0;t+8<tris.length;t+=9){
@@ -94,7 +94,8 @@ export function recolour(data: Uint8ClampedArray, mask: Uint8ClampedArray, w: nu
     const wt = mask[o + 1]! / 255
     if (bare && id === 3 && bare[i] === 3) id = 4
     const tg = target[id]
-    if (!tg || wt <= 0) continue
+    const sleeveSkin=id===1&&sleeve?sleeve[i]!/255:0
+    if ((!tg&&!sleeveSkin) || wt <= 0) continue
     const r = toLin[data[o]!]!, g = toLin[data[o + 1]!]!, b = toLin[data[o + 2]!]!
     let nr: number, ng: number, nb: number
     if (bare && tone && id === 3 && bare[i] === 1) {
@@ -108,10 +109,12 @@ export function recolour(data: Uint8ClampedArray, mask: Uint8ClampedArray, w: nu
       // Skin: scale every channel so the average lands on the target; lips, shadows and freckles follow.
       // The creator's tones are flat swatches; a lit, textured face reads lighter, so aim a little under them.
       const a = mean[1]!
-      nr = soft(r * (tg[0] * 0.74 / a[0])); ng = soft(g * (tg[1] * 0.74 / a[1])); nb = soft(b * (tg[2] * 0.74 / a[2]))
+      nr = tg?soft(r*(tg[0]*.74/a[0])):r;ng=tg?soft(g*(tg[1]*.74/a[1])):g;nb=tg?soft(b*(tg[2]*.74/a[2])):b
+      if(sleeveSkin){const relative=(.2126*r+.7152*g+.0722*b)/Math.max(.02,luma[1]!);const cloth=clamp(.92+(relative-1)*.24,.72,1.12);nr+=(cream[0]*cloth-nr)*sleeveSkin;ng+=(cream[1]*cloth-ng)*sleeveSkin;nb+=(cream[2]*cloth-nb)*sleeveSkin}
     } else {
       const rel = (0.2126 * r + 0.7152 * g + 0.0722 * b) / luma[id]!
       const shade = clamp(1 + (rel - 1) * keep[id]!, 0.22, 1.9)
+      if(!tg)continue
       const mix=id===3&&sleeve?sleeve[i]!/255:0
       nr = (tg[0]+(cream[0]-tg[0])*mix) * shade
       ng = (tg[1]+(cream[1]-tg[1])*mix) * shade

@@ -12,6 +12,9 @@ assert.equal(civicCitizenSpec(base,0,[wall],[venue]),base)
 const street:Obstacle={kind:'box',x:0,z:12,hx:1,hz:.45}
 const walker:CitizenSim={spec:route,x:0,z:8,index:1,tx:0,tz:15,travelSpeed:0}
 for(let i=0;i<200;i++){stepCitizens([walker],.05,[],undefined,true,[street]);assert(!blocked([street],walker.x,walker.z,.339),'NPC must not walk through a façade')}
+const chair:Obstacle={kind:'box',x:-18,z:35,hx:.56,hz:.43}
+const galleryWalker:CitizenSim={spec:{...base,stay:true,points:[{x:-18,z:32},{x:-18,z:38}]},x:-18,z:32,index:1,tx:-18,tz:38,travelSpeed:1.1}
+for(let i=0;i<24;i++){stepCitizens([galleryWalker],.38,[],undefined,true,[chair]);assert(!blocked([chair],galleryWalker.x,galleryWalker.z,.339),'Gallery-local walker must not clip through chairs on dropped frames')}
 const original=Math.random
 try {
  Math.random=()=>.1

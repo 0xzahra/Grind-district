@@ -246,14 +246,34 @@ export function stepCitizens(people: CitizenSim[], dt: number, solids: Solid[] =
       metersPerSecond=person.travelSpeed=prior+Math.min(2.8*dt,Math.max(-3.4*dt,goal-prior))
     }
     const step = Math.min(dist, metersPerSecond * dt)
-    person.x += ux * step
-    person.z += uz * step
+    if(!streetObstacles.length){person.x+=ux*step;person.z+=uz*step}
+    else{
+      // Check the avatar's whole stride against the physical furniture/building envelopes.
+      // Small substeps also protect the path when a busy phone drops frames.
+      const reach=step+1
+      const nearby=streetObstacles.filter(o=>Math.abs(o.x-person.x)<reach+(o.kind==='circle'?o.r:o.hx)&&Math.abs(o.z-person.z)<reach+(o.kind==='circle'?o.r:o.hz))
+      const n=Math.max(1,Math.ceil(step/.15)),stride=step/n
+      for(let i=0;i<n;i++){
+        const startX=person.x,startZ=person.z
+        const v={x:ux*stride,z:uz*stride}
+        person.x+=v.x;person.z+=v.z
+        resolveCollision(person,v,nearby,.34)
+        // A blocked resident takes a clear short side-step instead of marching through a wall.
+        if(Math.hypot(person.x-startX,person.z-startZ)<stride*.3){
+          for(const turn of [Math.PI/3,-Math.PI/3,Math.PI/2,-Math.PI/2]){
+            const sx=ux*Math.cos(turn)-uz*Math.sin(turn),sz=uz*Math.cos(turn)+ux*Math.sin(turn)
+            const xx=startX+sx*stride,zz=startZ+sz*stride
+            if(!blocked(nearby,xx,zz,.34)){person.x=xx;person.z=zz;break}
+          }
+        }
+      }
+    }
   }
   separate(people, solids)
   // Resolve against nearby world geometry as well as people/vehicles. Gallery-local
-  // characters keep their separate indoor routing. Filtering keeps the cost bounded.
+  // walkers also respect the furniture envelopes; posed seated residents are excluded upstream. Filtering keeps the cost bounded.
   if(streetObstacles.length)for(const person of people){
-    if(person.spec.stay || (person.inside??0)>0)continue
+    if((person.inside??0)>0)continue
     const nearby=streetObstacles.filter(o=>o.kind==='circle' ? Math.abs(o.x-person.x)<o.r+1 && Math.abs(o.z-person.z)<o.r+1 : Math.abs(o.x-person.x)<o.hx+1 && Math.abs(o.z-person.z)<o.hz+1)
     const velocity={x:0,z:0};resolveCollision(person,velocity,nearby,.34)
   }
