@@ -338,6 +338,7 @@ export function createWorld(options: {
   let poolNight = 0
   let poolVisibleCount = POOL
   let glowEnabled = true
+  let stableHighLights = false
   let poolAcc = 1
   let poolLastUpdate = -Infinity, poolLastX = Infinity, poolLastZ = Infinity
   const coarseWorld = window.matchMedia('(pointer: coarse)').matches
@@ -1417,8 +1418,8 @@ export function createWorld(options: {
     // During full Studio daylight, omit only lamps whose original contribution is
     // exactly zero; they return at the same twilight thresholds as before.
     if (__STUDIO_TITLE__) {
-      pool.forEach((l,i) => { l.visible = i < poolVisibleCount && night >= .15 })
-      for (const l of glow) l.visible = glowEnabled && night > .10
+      pool.forEach((l,i) => { l.visible = i < poolVisibleCount && (stableHighLights || night >= .15) })
+      for (const l of glow) l.visible = glowEnabled && (stableHighLights || night > .10)
     }
     decalMat.opacity = Math.min(1, 1.05 * Math.max(0, night - 0.15))
     if (!decals && lampSpots.length) buildDecals()
@@ -1455,8 +1456,9 @@ export function createWorld(options: {
       const budget = lightBudget(graphics)
       poolVisibleCount = lite ? 1 : budget.pool
       glowEnabled = budget.glow
-      pool.forEach((l, i) => { l.visible = i < poolVisibleCount && (!__STUDIO_TITLE__ || poolNight >= .15) })
-      for (const light of glow) light.visible = glowEnabled && (!__STUDIO_TITLE__ || poolNight > .10)
+      stableHighLights=graphics==='high'&&!lite
+      pool.forEach((l, i) => { l.visible = i < poolVisibleCount && (!__STUDIO_TITLE__ || stableHighLights || poolNight >= .15) })
+      for (const light of glow) light.visible = glowEnabled && (!__STUDIO_TITLE__ || stableHighLights || poolNight > .10)
     },
     setRank(label: string) {
       if (!ladderMap || !ladderMat) return

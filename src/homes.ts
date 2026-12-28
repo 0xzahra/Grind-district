@@ -371,6 +371,7 @@ export type Arch = {
   wall: (l: number, x0: number, z0: number, x1: number, z1: number, h: number, mat: THREE.Material | 'glass', gaps?: Array<[number, number]>) => void
   rail: (l: number, x0: number, z0: number, x1: number, z1: number) => void
   block: (l: number, r: Rect) => void
+  addObstacles: (l:number, obstacles:Obstacle[]) => void
   pool: (l: number, r: Rect, edge: 'x0' | 'x1' | 'z0' | 'z1') => void
   add: (l: number, o: THREE.Object3D) => void
   use: (l: number, u: Hotspot) => void
@@ -835,6 +836,7 @@ export function createHomes(scene: THREE.Scene, deps: { toast: (m: string) => vo
     const A: Arch = {
       M, lv: levels, glassWall: !!lk?.out.glass && (plan.id === 'duplex' || plan.id === 'mansion'),
       add: (l, o) => { o.traverse((c) => { c.userData.ghost = true }); levels[l]!.group.add(o) },
+      addObstacles: (l, items) => { staticObs[l]!.push(...items) },
       block: (l, r) => { staticObs[l]!.push({ kind: 'box', x: (r.x0 + r.x1) / 2, z: (r.z0 + r.z1) / 2, hx: (r.x1 - r.x0) / 2, hz: (r.z1 - r.z0) / 2 }) },
       use: (l, u) => { levels[l]!.uses.push(u) },
       slab: (l, r, hole, mat) => {

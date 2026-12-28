@@ -35,7 +35,11 @@ No wallet, sign-in or download is needed to start the first guest lesson. Practi
 | --- | --- |
 | ![Actual engine render of glazed waterfront Art Gallery with visible collection displays](public/screens/studio/art-gallery-waterfront.webp) | ![Actual engine render of the Sky House rooftop, infinity pool and glass elevator](public/screens/studio/sky-house-rooftop.webp) |
 
-Chain and Meme Gallery contain physical pageable CoinGecko exhibits. The NFT Art Gallery keeps its original 18 curated works and adds an indexed collection directory with representative imagery where available. Real collection names and artwork are not evidence that a community is active or safe. The Sky House is an in-game property; Notes is now accessible in Campus.
+Chain and Meme Gallery contain physical pageable CoinGecko exhibits. The NFT Art Gallery keeps its original 18 curated works and adds an indexed collection directory with representative imagery where available. Real collection names and artwork are not evidence that a community is active or safe. The Sky House is an in-game property; Notes is now accessible in Campus. Find the NFT Art Gallery by opening the in-game map and searching **NFT** for direct free entry; the same map offers Players & home invites. Graduation remains in Campus. The glass entrances now physically open as you approach; high graphics uses restrained bloom and the Meme Gallery floor aligns with player movement.
+
+| NFT discovery in the actual PC map | Meme Gallery automatic glass entry (actual renderer) |
+| --- | --- |
+| ![NFT search returns a direct museum entry](public/screens/studio/nft-map-search.webp) | ![Automatic glass entrance rendered on High](public/screens/studio/meme-sliding-door.webp) |
 
 | Populated Campus arrival (landscape) | McGrind restaurant (landscape) |
 | --- | --- |

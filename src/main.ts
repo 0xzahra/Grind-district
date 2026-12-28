@@ -45,6 +45,7 @@ import { loadSkinPermissions } from './skins.ts'
 import { NFT_COLLECTIONS_ENABLED } from './nft.ts'
 import { createAgentCompanion, createRemoteAgents } from './agent.ts'
 import { streetHeight } from './galleryPlan.ts'
+import { updateStudioDoors } from './studioDoor.ts'
 import { MAP_LIMIT } from './minimap.ts'
 import { publishProfile, setCharacterSource } from './share.ts'
 import { startPrayerReminders } from './prayer.ts'
@@ -299,7 +300,7 @@ export async function startCity(onReveal: () => void, onFail: (error: unknown) =
   performance.mark('gd:gpu-checked')
   // Studio uses the same filmic exposure through arrival and normal city play.
   renderer.toneMapping = __STUDIO_TITLE__ ? THREE.ACESFilmicToneMapping : THREE.NeutralToneMapping
-  renderer.toneMappingExposure = __STUDIO_TITLE__ ? 0.98 : 0.84
+  renderer.toneMappingExposure = __STUDIO_TITLE__ ? .94 : .84
   renderer.shadowMap.enabled = true
   // Three r186 removed PCFSoftShadowMap; PCF now provides the soft-filtered shadows.
   renderer.shadowMap.type = THREE.PCFShadowMap
@@ -789,7 +790,7 @@ const apiAgents = createRemoteAgents(scene)
     ['hospital', 'Hospital', 'health'], ['venue-hotel', 'The Grind Grand hotel', 'stay'],
     ['cruise', 'Harbour, cruises & party yacht', 'travel'], ['realty', 'Grind Realty', 'home'], ['villas', 'Villa row', 'home'],
     ['crown-lift', 'Crown penthouse', 'home'], ['race', 'Raceway', 'fun'], ['casino', 'Casino (closed)', 'fun'],
-    ['graduation', 'Graduation 🎓', 'learn'], ['society', 'Etiquette House', 'learn'], ['market', 'Market hall', 'shop'],
+    ['art-gallery', 'NFT Art Gallery', 'learn'], ['society', 'Etiquette House', 'learn'], ['market', 'Market hall', 'shop'],
     ['metro-beach', 'Metro · Beach', 'travel'], ['metro-marina', 'Metro · Marina', 'travel'], ['metro-skytower', 'Metro · Sky Tower', 'travel'], ['metro-raceway', 'Metro · Raceway', 'travel'],
   ]
   const portraitShot = (() => {
@@ -3888,12 +3889,12 @@ const apiAgents = createRemoteAgents(scene)
       nightLevel = 1 - THREE.MathUtils.smoothstep(sunUp, -0.12, 0.3)
       // Night bloom (soft halos on lamps and signs) comes in as the sun goes down: with the low sun still in
       // the sky it flooded the whole screen at dusk.
-      post.setNight(1 - THREE.MathUtils.smoothstep(sunUp, -0.12, 0.04), Boolean(interiors.inside))
+      post.setNight(1 - THREE.MathUtils.smoothstep(sunUp, -0.12, 0.04), Boolean(interiors.inside || homes?.inside))
       // Ease everything with the same curve: env map and exposure fall away after dusk.
       scene.environmentIntensity = sceneReflectionIntensity(nightLevel, interiors.reflectionOverride)
       // Night: let the street lamps do the lighting (deeper blue between the warm pools).
       warmAmbient.intensity = (__STUDIO_TITLE__ ? 0.22 : 0.3) * (1 - nightLevel) + 0.035 * nightLevel
-      renderer.toneMappingExposure = THREE.MathUtils.lerp(__STUDIO_TITLE__ ? 0.98 : 0.84, 0.8, nightLevel)
+      renderer.toneMappingExposure = THREE.MathUtils.lerp(__STUDIO_TITLE__ ? .94 : .84, document.documentElement.dataset.gfx === 'high' ? .70 : .78, nightLevel)
       physSky.sky.visible = nightLevel < 0.85
   phoneFill.intensity = phoneFill.visible ? 0.15 * (1 - nightLevel) + 0.06 : 0
     }
@@ -4135,9 +4136,10 @@ const apiAgents = createRemoteAgents(scene)
     // Cull directly into the reusable stride buffer. Only nearby shapes enter the collision loop.
     blockers.length = 0
     const reach = PLAYER_R + Math.hypot(vel.x, vel.z) * stride + 1
-    if (homes?.inside) collectNearby(homes.obstacles(), reach)
+    if (homes?.inside) { const obs=homes.obstacles(); updateStudioDoors(obs,pos,stride); collectNearby(obs,reach) }
     else if (interiors.inside) collectNearby(interiors.obstacles(), reach)
     else {
+      updateStudioDoors(world.obstacles,pos,stride)
       collectNearby(world.obstacles, reach)
       collectNearby(crowdObstacles, reach)
     }

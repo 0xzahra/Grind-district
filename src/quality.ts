@@ -164,6 +164,7 @@ export function createPost(renderer: THREE.WebGLRenderer, scene: THREE.Scene, ca
   let depth: DepthBlurPass | null = null
   let builtFor: Graphics | null = null
   let level: Graphics = 'low'
+  let nightBloom=0, bloomEnclosed=false
   let grade: ShaderPass | null = null
   let broken = false
   let checks = 0
@@ -207,9 +208,7 @@ export function createPost(renderer: THREE.WebGLRenderer, scene: THREE.Scene, ca
     const gl2 = renderer.capabilities.isWebGL2
     const target = new THREE.WebGLRenderTarget(1, 1, {
       type: coarse || !gl2 ? THREE.UnsignedByteType : THREE.HalfFloatType,
-      samples: coarse || !gl2 ? 0 : level === 'high' ? 4 : 2,
-      // The depth effect reads the scene's own depth, so High keeps it as a texture.
-      ...(level === 'high' && gl2 ? { depthTexture: new THREE.DepthTexture(1, 1) } : {}),
+      samples: coarse || !gl2 ? 0 : 2, // SMAA also resolves edges; avoid 4× HDR target allocation on Full mode.
     })
     composer = new EffectComposer(renderer, target)
     composer.addPass(new RenderPass(scene, camera))
@@ -231,7 +230,9 @@ export function createPost(renderer: THREE.WebGLRenderer, scene: THREE.Scene, ca
     }
     // Glow on High only: lamps, lit windows and signs at night; by day only true highlights.
     if (level === 'high') {
-      bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.1, 0.55, 1)
+      const values=sceneBloom(nightBloom,bloomEnclosed)
+      bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), values.strength, values.radius, values.threshold)
+      bloom.enabled=nightBloom>.1 || bloomEnclosed
       composer.addPass(bloom)
     }
     composer.addPass(new OutputPass())
@@ -286,7 +287,9 @@ export function createPost(renderer: THREE.WebGLRenderer, scene: THREE.Scene, ca
     },
     /** Night lifts bloom so neon strips read; day keeps it subtle. */
     setNight(night: number, enclosed=false) {
+      nightBloom=night; bloomEnclosed=enclosed
       if (bloom) {
+        bloom.enabled=night>.1 || enclosed
         // Do not carry the street's night-halo boost through the door.
         const values=sceneBloom(night,enclosed)
         bloom.threshold=values.threshold
@@ -366,7 +369,7 @@ export function createPost(renderer: THREE.WebGLRenderer, scene: THREE.Scene, ca
       }
       // Black-frame guard: if the composer output is pure black for ~1.5 s, drop to direct rendering.
       // Three looks only (reading pixels back stalls the GPU: twenty of them were twenty small freezes at start).
-      if (++checks === 45 || checks === 120 || checks === 240) {
+      if ([1,2,4,45,120,240].includes(++checks)) {
         const gl = renderer.getContext()
         const px = new Uint8Array(4)
         let lit = false
@@ -375,6 +378,8 @@ export function createPost(renderer: THREE.WebGLRenderer, scene: THREE.Scene, ca
           if (px[0]! + px[1]! + px[2]! > 0) lit = true
         }
         blackRuns = lit ? 0 : blackRuns + 1
+        // Never leave a black canvas on screen while waiting for the next sample.
+        if (!lit) renderer.render(scene,camera)
         if (blackRuns >= 3) {
           console.warn('Post stack produced black frames; rendering without it.')
           broken = true

@@ -36,9 +36,12 @@ export const galleryPoint = (dx: number, dz: number): { x: number; z: number } =
 /** True inside the hall (for the district name on the map and in the "Heading to" lines). */
 export const inGallery = (x: number, z: number): boolean => x > CITY_GALLERY.x0 && x < CITY_GALLERY.x1 && z > CITY_GALLERY.z0 && z < CITY_GALLERY.z1
 
+export const MEME_GALLERY_FLOOR = {x:48,z:0,hx:6,hz:8,y:.145} as const
+
 // The gallery slab tops out at 10 cm, above the plaza paving. Use the same support for all walkers.
 export const streetHeight = (x: number, z: number) => {
   if (inGallery(x, z)) return 0.11
+  if (Math.abs(x-MEME_GALLERY_FLOOR.x)<=MEME_GALLERY_FLOOR.hx && Math.abs(z-MEME_GALLERY_FLOOR.z)<=MEME_GALLERY_FLOOR.hz) return MEME_GALLERY_FLOOR.y
   const vrSupport=vrGroundHeight(x,z)
   if(vrSupport!==null)return vrSupport
   if (typeof __STUDIO_TITLE__ !== 'undefined' && __STUDIO_TITLE__) {
@@ -52,5 +55,5 @@ export const streetHeight = (x: number, z: number) => {
 }
 
 /** The three-level Art Gallery waterfront pavilion. Clear beach props and palms around its podium. */
-export const ART_PAVILION = { x:10,z:-66.5,hx:8.3,hz:6.8 }
+export const ART_PAVILION = { x:10,z:-66.5,hx:13.3,hz:6.8 }
 export const artPavilionClear=(x:number,z:number,margin=0)=>Math.abs(x-ART_PAVILION.x)>ART_PAVILION.hx+margin||Math.abs(z-ART_PAVILION.z)>ART_PAVILION.hz+margin

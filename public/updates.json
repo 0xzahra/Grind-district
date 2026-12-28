@@ -1843,6 +1843,13 @@
       "body": "Chain and Meme Gallery now have rotating physical exhibits. Visit the three-level glass Art Gallery for NFT collections and original artworks. Sky House has a rooftop infinity pool and a glass lift. Review course notes in Campus; Study Rhythm uses a clear light theme.",
       "push": false,
       "email": false
+    },
+    {
+      "id": "u1228-gallery-collision-map",
+      "title": "Easier gallery access and balanced lighting",
+      "body": "Glass doors open as you approach. Meme Gallery walking height is aligned with the floor. Search NFT on the map to visit the Art Gallery directly; find Players & home invites on the map. Graduation remains in Campus. High graphics uses more restrained night glow.",
+      "push": false,
+      "email": false
     }
   ]
 }

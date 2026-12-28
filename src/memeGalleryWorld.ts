@@ -5,6 +5,7 @@ import { STUDIO_BRASS, STUDIO_STONE, studioPortal } from './studioStreets.ts'
 import * as THREE from 'three'
 import { buildGalleryExhibit } from './galleryExhibit.ts'
 import type { Obstacle } from './physics.ts'
+import { MEME_GALLERY_FLOOR } from './galleryPlan.ts'
 
 export const MEME_GALLERY_FOOT = { x: 48, z: 0, hx: 6.25, hz: 8.25 }
 
@@ -21,7 +22,7 @@ export function buildMemeGallery(scene: THREE.Scene, obstacles: Obstacle[], play
   const hall = new THREE.Group(); hall.name = 'Meme Gallery'; scene.add(hall)
   const frame = new THREE.MeshStandardMaterial({color:0x183e34, roughness:.62})
   const floor = new THREE.MeshStandardMaterial({color:__STUDIO_TITLE__ ? 0xece1c8 : 0xe5d8b6, roughness:.85, emissive:__STUDIO_TITLE__ ? 0x786141 : 0, emissiveIntensity:.23})
-  const glass = __STUDIO_TITLE__ ? new THREE.MeshStandardMaterial({color:0xc9e5dc,roughness:.14,emissive:0xf5faff,emissiveIntensity:.43,opacity:.15,transparent:true,depthWrite:false}) : new THREE.MeshBasicMaterial({color:0x8cddc9,opacity:.16,transparent:true,depthWrite:false})
+  const glass = __STUDIO_TITLE__ ? new THREE.MeshStandardMaterial({color:0xc9e5dc,roughness:.14,emissive:0xf5faff,emissiveIntensity:.12,opacity:.15,transparent:true,depthWrite:false}) : new THREE.MeshBasicMaterial({color:0x8cddc9,opacity:.16,transparent:true,depthWrite:false})
   const lighting = new THREE.MeshBasicMaterial({color:__STUDIO_TITLE__ ? 0xf5faff : 0xc5ffe1})
   function box(x:number,y:number,z:number,w:number,h:number,d:number,m:THREE.Material) {
     const o = new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m); o.position.set(x,y,z); hall.add(o); return o
@@ -31,7 +32,7 @@ export function buildMemeGallery(scene: THREE.Scene, obstacles: Obstacle[], play
     box(x,.17,z,w,.34,d,frame); box(x,4.15,z,w,.14,d,frame)
     obstacles.push({kind:'box',x,z,hx:w/2,hz:d/2})
   }
-  box(48,.07,0,12,.14,16,floor)
+  box(MEME_GALLERY_FLOOR.x,(MEME_GALLERY_FLOOR.y-.005)/2,MEME_GALLERY_FLOOR.z,MEME_GALLERY_FLOOR.hx*2,MEME_GALLERY_FLOOR.y-.005,MEME_GALLERY_FLOOR.hz*2,floor)
   box(48,4.49,0,12.15,.23,16.2,frame)
   box(48,4.36,0,9,.05,.17,lighting)
   wall(48,-8,12,.14); wall(48,8,12,.14); wall(54,0,.14,16)
@@ -56,7 +57,7 @@ export function buildMemeGallery(scene: THREE.Scene, obstacles: Obstacle[], play
       for (const z of [-7.86,-4.65,4.65,7.86]) box(x,2.25,z,.42,4.49,.42,limestone)
     }
     hall.add(studioPortal(41.72, 0, -Math.PI / 2, 1.87, 1.64))
-    hall.add(studioRevolvingDoor(42.17, 0, -Math.PI / 2, 1.18, 2.79))
+    hall.add(studioRevolvingDoor(42.17, 0, -Math.PI / 2, 1.18, 2.79, obstacles, 1.9))
   }
   const placard = (title:string, line:string, x:number,y:number,z:number,w:number,h:number) => {
     const c=document.createElement('canvas'); c.width=768; c.height=256

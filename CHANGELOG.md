@@ -1,5 +1,12 @@
 # Changelog
 
+## Gallery access and visual-quality fixes — 2026-12-28
+
+- Physical, sensor-operated glass doors; correctly matched Meme Gallery floor.
+- High-performance desktop day/night color rebalanced with lower-cost multisampling and blank-frame recovery.
+- Wider NFT museum shell; clear lift signage and search result for direct entry.
+- Campus graduation consolidated on the map; existing Players and home invites accessible from the map.
+
 ## Gallery collections, Sky House and Study Rhythm — 2026-12-28
 
 - Chain and Meme Gallery: physical pageable exhibits and CoinGecko research directories.
