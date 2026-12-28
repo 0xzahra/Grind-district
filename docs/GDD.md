@@ -7,13 +7,17 @@
 City, Career, Skills, CV<br>
 <a href="https://www.grinddistrict.app">www.grinddistrict.app</a> · free, in the browser, phone or desktop</p>
 
-## 28 December 2026 — Current production (v4.5)
+## 28 December 2026 — Mentor masterclass release (v4.6)
+
+Founder-approved lesson-only release: 32 refreshed English mentor films with 720p HD and portrait Data Saver versions, 32 corresponding posters, kinetic keywords, varied standing/seated/walking scenery and optional full spoken captions positioned below the frame. Existing original audio, lesson checks, fallbacks and downloads remain available. The city loader, skyline, controls, economy and authentication are unchanged from the preceding production baseline. The remaining Studio city and Career Reality Lab work are excluded from this release.
+
+## 28 December 2026 — Prior production (v4.5)
 
 The founder approved [bb4fc19b90e4](https://github.com/0xzahra/Grind-district/commit/bb4fc19b90e4e690a83ef5803fb2f06e4853eaa2) for both production domains. This supersedes earlier current-release statements; the approved 27 December night lighting and brand kit remain intact.
 
 - Same-tab city reload uses a successful-city marker tied to the current player slot; new visits, explicit lesson routes and account switches retain normal entry. Five live guest Internet mission routes previously opened the same task; the $40 reward and CV receipt, passed skill, and single stipend persisted across reload. Actual exact built WebGL guest entry and reload passed at 1280×800 and 390×844 without page errors.
 - Four existing NPC routines now use genuine venue thresholds and nearby static obstacles. Metro side windows reveal the actual scenery while seated; five station routes passed local boarding, cabin visibility, next stop and alighting checks. Beach seating and residents improve the original camera views. Both orientations of Metro and Beach were recaptured from the real game, retaining all ten scenes. Wider daily routines and full exterior/interior continuity remain open.
-- Privacy page responsive redesign retains exact legal text; captions clear the scrubber and the next-day Scam Inbox objective is clearer. The full 70-second masterclass review cut is private; the original live lesson is retained until separate approval.
+- Privacy page responsive redesign retains exact legal text; captions clear the scrubber and the next-day Scam Inbox objective is clearer. The full 70-second masterclass review cut was private at this earlier release; the separately approved 32 standalone masterclass films are documented above.
 - A local-only cohort planning prototype validates aggregates, optional illustrative quotes, CSV and print; it has no player data, authenticated admin, checkout or production database connection. No live payments, registration, withdrawals or mainnet EAS issuance activated.
 - Full exact local build and 242 certificate regression checks passed. Physical Android and real signed-in cross-device transfer, notifications, production credential issuance and real payment/entitlement validation remain unverified. The updated actual captures are linked in the README; source-level fixes do not change economy, rank, or brand artwork. Both production domains were verified on 28 December at release bb4fc19b90e4: 12 public routes per domain returned HTTP 200 (including the legacy privacy redirect), the 20 opening stills and seven brand-kit files matched the approved Studio preview byte-for-byte, and the existing game link image was retained. The public aggregate snapshot was 2,982 all-time visitors, 119 registered players, 56 learners, 115 lesson passes, 48 certificates and 0 active today. These are live aggregate counters, not a unique-user cohort or proof of signed-in journeys.
 

@@ -4,6 +4,7 @@ import {readFile,readdir} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
 import {studioFilmInventory} from '../src/studioFilmInventory.ts'
 import {studioHDFilmInventory} from '../src/studioHDFilmInventory.ts'
+import {studioMasterclassInventory} from '../src/studioMasterclassInventory.ts'
 Object.assign(globalThis,{__STUDIO_TITLE__:true})
 const {studioFilmAsset,studioHDFilmAsset,defaultHDQuality,studioDownloadEdition}=await import('../src/studioFilmEdition.ts')
 const dir=await readdir('public/demo')
@@ -28,18 +29,27 @@ assert.equal(Object.keys(studioHDFilmInventory).length,classic.length,'Every sta
 assert.deepEqual(Object.keys(studioHDFilmInventory).sort(),Object.keys(studioFilmInventory).sort())
 for(const [slug,[bytes,sha]] of Object.entries(studioHDFilmInventory)){
  assert.ok(Object.hasOwn(studioFilmInventory,slug))
+ const original=await readFile('public/demo/campus-studio-hd-'+slug+'.mp4')
+ assert.equal(original.length,bytes)
+ assert.equal(createHash('sha256').update(original).digest('hex'),sha)
+ const master=studioMasterclassInventory[slug];assert.ok(master,slug)
  const v=studioHDFilmAsset('/demo/campus-'+slug+'.mp4');assert.ok(v)
- const data=await readFile('public'+v.src);assert.equal(data.length,bytes)
- assert.equal(createHash('sha256').update(data).digest('hex'),sha)
+ assert.equal(v.qualityLabel,'720p HD');assert.equal(v.masterclass,true)
+ const data=await readFile('public'+v.src);assert.equal(data.length,master.hd[0])
+ assert.equal(createHash('sha256').update(data).digest('hex'),master.hd[1])
  assert.equal((await readFile('public'+v.poster)).subarray(0,4).toString(),'RIFF')
+ const standard=studioFilmAsset('/demo/campus-'+slug+'.mp4');assert.ok(standard)
+ assert.equal(standard.masterclass,true);assert.equal(standard.bytes,master.standard[0])
+ assert.equal(standard.sha256,master.standard[1])
 }
 for(const data of [{saveData:true,effectiveType:'4g'},{effectiveType:'slow-2g'},{effectiveType:'2g'},{effectiveType:'3g'}])assert.equal(defaultHDQuality(data),false)
 assert.equal(defaultHDQuality({effectiveType:'4g'}),true)
 assert.equal(studioHDFilmAsset('/demo/unknown.mp4'),undefined)
 const hdMoney=studioDownloadEdition(moneyMentorDownload,true)
 const packReady=moneyMentorDownload.clips.every(c=>studioHDFilmAsset(c.video.src))
-assert.ok(hdMoney.clips.every(c=>c.video.src.includes(packReady?'studio-hd-':'studio-portrait-')))
-console.log('PASS verified HD assets, Data Saver policy and consistent offline edition:',Object.keys(studioHDFilmInventory).length)
+assert.ok(hdMoney.clips.every(c=>c.video.src.includes(packReady?'studio-masterclass-hd-':'studio-masterclass-portrait-')))
+assert.deepEqual(Object.keys(studioMasterclassInventory).sort(),Object.keys(studioFilmInventory).sort())
+console.log('PASS verified Masterclass and preserved original HD assets, Data Saver policy and consistent offline edition:',Object.keys(studioHDFilmInventory).length)
 
 // The opening returns to the ten approved subjects, populated with real
 // engine captures at their original angles (the already occupied cabin stays).

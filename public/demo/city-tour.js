@@ -39,7 +39,7 @@ function startReplay(root) {
       'Start with “What the internet is.” Watch a short clip and put the idea to work in a decision.',
       'The first Campus lesson shows an illustration, captions and a compact playback dock.'],
     ['mentor', null, '', 'Watch Zahra teach',
-      'Play a 10-second preview from Campus. Zahra explains what the internet is and what a server does.',
+      'Play a short preview from Campus. Zahra explains what the internet is and what a server does.',
       'Zahra’s Campus lesson preview.'],
     ['practice', null, '', 'Try it in the Playground',
       'Spot the hammer and bullish engulfing, then start Bar Replay to reveal the same candles one at a time. This short preview uses simulated prices.',
@@ -155,8 +155,8 @@ function startReplay(root) {
       if (studio) {
         const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection
         const saveData = connection?.saveData || /^(slow-)?2g$|^3g$/.test(connection?.effectiveType || '')
-        film.src = fallback.href = saveData ? '/demo/campus-mentor-studio-preview.mp4' : '/demo/campus-studio-hd-mentor-intro.mp4'
-        film.poster = '/campus/films/hd-mentor-intro.webp'
+        film.src = fallback.href = saveData ? '/demo/campus-studio-masterclass-portrait-mentor-intro.mp4' : '/demo/campus-studio-masterclass-hd-mentor-intro.mp4'
+        film.poster = '/campus/films/masterclass-mentor-intro.webp'
       } else {
         film.src = film.canPlayType('video/mp4; codecs="avc1.42E01E, mp4a.40.2"') ? '/demo/campus-mentor-intro.mp4' : '/demo/mentor-preview.webm'
       }
@@ -222,7 +222,12 @@ function startReplay(root) {
   screen.onerror = () => { if (['mentor','practice'].includes(steps[index][0])) return; pause(); spot.hidden = firstLesson.hidden = true; find('missing').hidden = false }
   film.addEventListener('play', pause)
   film.addEventListener('error', () => {
-    if (studio && film.getAttribute('src') === '/demo/campus-studio-hd-mentor-intro.mp4') {
+    if (studio && film.getAttribute('src') === '/demo/campus-studio-masterclass-hd-mentor-intro.mp4') {
+      film.src = fallback.href = '/demo/campus-studio-masterclass-portrait-mentor-intro.mp4'
+      film.load()
+      return
+    }
+    if (studio && film.getAttribute('src') === '/demo/campus-studio-masterclass-portrait-mentor-intro.mp4') {
       film.src = fallback.href = '/demo/campus-mentor-studio-preview.mp4'
       film.load()
       return

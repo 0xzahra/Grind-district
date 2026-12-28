@@ -1,5 +1,10 @@
 # Changelog
 
+## Mentor masterclass lesson release — 2026-12-28
+
+- Refresh 32 standalone mentor films with animated keyword captions, varied scenery, HD and Data Saver options, and optional full captions below the film. Keep the original lesson assets and graded checks. No city-load, economy or credential changes.
+- Align interactive demo, game guide, Discover, free guides, README and GDD with the film edition.
+
 ## PWA recovery — 2026-12-24
 
 - Added optional PWA install controls, connection warnings and limited offline public safety reading after an online visit. The full 3D city and account features remain online-only. No wallet or private responses cached. Existing push notification handlers remain unchanged.
