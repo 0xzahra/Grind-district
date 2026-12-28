@@ -4514,7 +4514,10 @@ const apiAgents = createRemoteAgents(scene)
     // A rocket: much further still, and in space a black sky with no haze.
     const space = homes?.space ?? 0
     const wantFar = overview ? (overview.wide?1400:850) : space >= 1 ? 60000 : space > 0 ? 3000 : flying ? 900 : studioIntroT < 1 ? 180 : 260
-    if (camera.far !== wantFar) { camera.far = wantFar; camera.updateProjectionMatrix() }
+    // A distant overview can safely use a 2m near plane: keep depth precision
+    // between the city paving and the scenery below it, even at long range.
+    const wantNear = overview?.wide ? 2 : 0.1
+    if (camera.far !== wantFar || camera.near !== wantNear) { camera.far = wantFar; camera.near = wantNear; camera.updateProjectionMatrix() }
     if (flying) physSky.sky.position.copy(camera.position)
     // High up (the skydive's climb, the rocket's first minute) the air is thin: the ground 1-2 km below stays clear.
     if (space > 0 && scene.fog instanceof THREE.FogExp2) scene.fog.density = space >= 1 ? 0 : 0.00025
