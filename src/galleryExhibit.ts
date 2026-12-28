@@ -4,8 +4,21 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import type { Hotspot } from './world.ts'
 import snapshot from './galleryExhibitSnapshot.json'
-type Entry={name:string;id:string;detail:string}
+type Entry={name:string;id:string;detail:string;image?:string}
 type Kind='networks'|'memes'|'nfts'
+// Reuse actual already-curated on-chain works from the Art Gallery rather than
+// crediting a collection logo as an individual NFT. No arbitrary token lookup.
+const CURATED_IDS:Record<string,string>={'cryptopunks':'punk-5822','bored-ape-yacht-club':'bayc-8817','mutant-ape-yacht-club':'mayc-2','pudgy-penguins':'pudgy-6873','azuki':'azuki-9605','doodles':'doodles-1','world-of-women':'wow-1','cool-cats':'coolcats-1','chromie-squiggle-by-snowfro':'squiggle-0','fidenza-by-tyler-hobbs':'fidenza-313'}
+const curatedArt=new Map<string,string>()
+export function registerCuratedGalleryArt(items:ReadonlyArray<{id:string;img:string|null;svg:string|null}>){
+ for(const [collection,id] of Object.entries(CURATED_IDS)){
+  const it=items.find(v=>v.id===id)
+  if(!it)continue
+  if(it.svg?.startsWith('data:image/svg+xml')&&it.svg.length<2_000_000){
+   const i=it.svg.indexOf(',');if(i>=0)curatedArt.set(collection,/;base64,/.test(it.svg)||!/[#<]/.test(it.svg.slice(i+1))?it.svg:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(it.svg.slice(i+1)))
+  }else if(it.img){try{const u=new URL(it.img);if(u.protocol==='https:'&&u.hostname==='wsrv.nl'&&!u.username&&!u.password&&!u.port)curatedArt.set(collection,u.href)}catch{/* no image */}}
+ }
+}
 const COUNT=10
 // Existing locally licensed/gallery assets only. Never infer identity from a ticker
 // shared by unrelated tokens, or accept an arbitrary remote image URL.
@@ -44,7 +57,41 @@ export function buildGalleryExhibit(parent:THREE.Group,kind:Kind,x:number,z:numb
  const plaques=new THREE.Mesh(mergeGeometries(faces)!,new THREE.MeshBasicMaterial({map:tex,toneMapped:false}));plaques.name='raised-catalog-plaques';group.add(plaques)
  const title=kind==='networks'?'WORLD CHAIN ATLAS':kind==='nfts'?'NFT COMMUNITY COLLECTIONS':'MEME COIN COLLECTION'
  let entries:Entry[]=[...(kind==='networks'?snapshot.networks:kind==='nfts'?snapshot.nfts:snapshot.memes)],page=startPage,apiPage=1,more=kind!=='networks',fresh=false,loading=false,notice='Snapshot · '+snapshot.asOf
- const icons=new Map<string,HTMLImageElement>()
+ const icons=new Map<string,HTMLImageElement>(),art=new Map<string,HTMLImageElement>(),asked=new Set<string>(),curatedAsked=new Set<string>(),curatedShown=new Set<string>()
+ // Only thumbnails required by a nearby exhibition page are loaded. No requests at city startup.
+ const safeThumb=(v:unknown)=>{if(typeof v!=='string')return false;try{const u=new URL(v);return u.protocol==='https:'&&u.hostname==='coin-images.coingecko.com'&&!u.port&&!u.username&&!u.password&&/^\/nft_contracts\/images\/[^?#]+\.(png|jpe?g|webp|gif)$/i.test(u.pathname)}catch{return false}}
+ const seedArt=new Map((snapshot.nfts as Entry[]).filter(x=>x.image).map(x=>[x.id,x.image!]))
+ function loadThumb(id:string,url:string){
+  if(art.has(id)||!safeThumb(url))return
+  const img=new Image();img.crossOrigin='anonymous';img.referrerPolicy='no-referrer';art.set(id,img);img.onload=()=>draw();img.src=url
+ }
+ async function loadArtwork(){
+  if(kind!=='nfts')return
+  const visible=exhibitSlice(entries,page);for(const e of visible){
+   const seed=seedArt.get(e.id);if(seed)loadThumb(e.id,seed)
+   const actual=curatedArt.get(e.id)
+   if(actual&&!curatedAsked.has(e.id)){
+    curatedAsked.add(e.id);const im=new Image();if(!actual.startsWith('data:')){im.crossOrigin='anonymous';im.referrerPolicy='no-referrer'}
+    im.onload=()=>{art.set(e.id,im);curatedShown.add(e.id);draw()};im.src=actual
+   }
+  }
+  const ids=visible.map(e=>e.id).filter(id=>/^[a-z0-9_-]{1,100}$/.test(id)&&!art.has(id)&&!asked.has(id))
+  if(!ids.length)return;ids.forEach(id=>asked.add(id))
+  try{
+   const r=await fetch('/api/track?op=cg-nft-thumbnails&ids='+ids.join(','),{signal:AbortSignal.timeout(11000)})
+   if(!r.ok)return;const d=await r.json()
+   if(!Array.isArray(d.images))return
+   for(const item of d.images){
+    if(!ids.includes(item?.id)||!safeThumb(item?.image))continue
+    loadThumb(item.id,item.image)
+   }
+  }catch{/* retain the real collection names when art is unavailable */}
+ }
+ if(kind==='nfts'){
+  const pos=new THREE.Vector3()
+  plaques.onBeforeRender=(_r,_s,camera)=>{group.getWorldPosition(pos);if(camera.position.distanceToSquared(pos)<225)void loadArtwork()}
+ }
+
  function logo(e:Entry):HTMLImageElement|undefined{
   const f=LOCAL_LOGOS[kind][e.id];if(!f)return
   let img=icons.get(f);if(!img){img=new Image();icons.set(f,img);img.onload=()=>draw();img.src='/coins/'+f}
@@ -60,12 +107,21 @@ export function buildGalleryExhibit(parent:THREE.Group,kind:Kind,x:number,z:numb
    g.fillStyle='#ffffff';g.beginPath();g.roundRect(cx,cy,280,280,16);g.fill();g.strokeStyle='#dcc9a4';g.lineWidth=3;g.stroke()
    if(!cards[i])continue
    const e=cards[i]!,monogram=(kind==='memes'?e.detail:e.name.split(/\s+/).map(t=>t[0]).join('')).slice(0,5).toUpperCase()
-   g.fillStyle=kind==='networks'?'#e1eddf':kind==='nfts'?'#dfebde':'#f2e3c1';g.beginPath();g.arc(cx+140,cy+92,64,0,Math.PI*2);g.fill()
-   g.strokeStyle='#b79a61';g.lineWidth=4;g.stroke();g.textAlign='center';g.fillStyle='#123c2f';const icon=logo(e)
-   if(icon){const ratio=Math.min(100/icon.naturalWidth,100/icon.naturalHeight);const w=icon.naturalWidth*ratio,h=icon.naturalHeight*ratio;g.drawImage(icon,cx+140-w/2,cy+92-h/2,w,h)}
-   else fmt(g,monogram,cx+140,cy+105,108,49,800)
-   fmt(g,e.name,cx+140,cy+184,254,34,750);g.fillStyle='#526455';fmt(g,e.detail,cx+140,cy+230,254,26)
-   g.fillStyle='#897144';fmt(g,'COINGECKO INDEX',cx+140,cy+262,245,18)
+   if(kind==='nfts'){
+    // Large square collection artwork, with no fabricated artwork or ticker-logo substitution.
+    const im=art.get(e.id);g.fillStyle='#e4e9df';g.fillRect(cx+61,cy+12,158,158)
+    g.strokeStyle='#b79a61';g.lineWidth=3;g.strokeRect(cx+61,cy+12,158,158)
+    if(im?.complete&&im.naturalWidth){const ratio=Math.min(153/im.naturalWidth,153/im.naturalHeight);const w=im.naturalWidth*ratio,h=im.naturalHeight*ratio;g.drawImage(im,cx+140-w/2,cy+91-h/2,w,h)}
+    else{g.fillStyle='#596f5d';g.textAlign='center';fmt(g,'Collection',cx+140,cy+81,148,22);fmt(g,'preview',cx+140,cy+106,148,22)}
+    g.textAlign='center';g.fillStyle='#123c2f'
+   }else{
+    g.fillStyle=kind==='networks'?'#e1eddf':'#f2e3c1';g.beginPath();g.arc(cx+140,cy+92,64,0,Math.PI*2);g.fill()
+    g.strokeStyle='#b79a61';g.lineWidth=4;g.stroke();g.textAlign='center';g.fillStyle='#123c2f';const icon=logo(e)
+    if(icon){const ratio=Math.min(100/icon.naturalWidth,100/icon.naturalHeight);const w=icon.naturalWidth*ratio,h=icon.naturalHeight*ratio;g.drawImage(icon,cx+140-w/2,cy+92-h/2,w,h)}
+    else fmt(g,monogram,cx+140,cy+105,108,49,800)
+   }
+   fmt(g,e.name,cx+140,cy+(kind==='nfts'?203:184),254,kind==='nfts'?30:34,750);g.fillStyle='#526455';fmt(g,e.detail,cx+140,cy+230,254,26)
+   g.fillStyle='#897144';fmt(g,curatedShown.has(e.id)?'CURATED ON-CHAIN NFT':'COINGECKO INDEX',cx+140,cy+262,245,18)
   }
   g.textAlign='left';g.fillStyle='#123c2f';fmt(g,'‹ PREVIOUS',46,820,340,38,750)
   g.textAlign='center';fmt(g,kind==='networks'?`Page ${page+1} of ${exhibitPageCount(entries)} · ${entries.length} indexed`:`Catalog page ${apiPage} · display ${page+1}`,W/2,820,710,30,700)
@@ -93,7 +149,7 @@ export function buildGalleryExhibit(parent:THREE.Group,kind:Kind,x:number,z:numb
   if(p>=0&&p<exhibitPageCount(entries))page=p
   else if(kind!=='networks'&&p>=exhibitPageCount(entries)&&more){if(await fetchList(apiPage+1))page=0}
   else if(kind!=='networks'&&p<0&&apiPage>1){if(await fetchList(apiPage-1))page=Math.max(0,exhibitPageCount(entries)-1)}
-  draw()
+  draw();if(kind==='nfts')void loadArtwork()
  }
  draw()
  function spot(delta:number):Hotspot{

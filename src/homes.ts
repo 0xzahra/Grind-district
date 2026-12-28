@@ -553,9 +553,9 @@ function plans(): Record<AreaId, Plan> {
         for (const l of [0, 1]) { const core = new THREE.Mesh(new THREE.BoxGeometry(2.0, 3.4, 2.0), A.M.wall); core.position.set(-90.6, (l ? y + 4.6 : y) + 1.7, -12); A.add(l, core); A.block(l, R(-91.7, -13.1, -89.5, -10.9)) }
         // Expanded rooftop terrace above the bedroom, with a long vanishing-edge pool.
         const roofPool=R(-75,-24.4,-70.3,-11.6)
-        A.slab(2,R(-92,-26,-75,-10),liftHole,A.M.stone)
+        A.slab(2,R(-92,-26,-75,-10),liftHole,A.M.floor(17,16))
         // A separate cantilevered pool deck keeps both the lift and pool openings real.
-        A.slab(2,R(-75,-26,-70,-10),roofPool,A.M.stone)
+        A.slab(2,R(-75,-26,-70,-10),roofPool,A.M.floor(5,16))
         A.pool(2,roofPool,'x1')
         A.rail(2,-92,-26,-70,-26);A.rail(2,-92,-10,-70,-10);A.rail(2,-92,-26,-92,-10)
         A.rail(2,-70,-26,-70,-24.4);A.rail(2,-70,-11.6,-70,-10)
@@ -563,8 +563,11 @@ function plans(): Record<AreaId, Plan> {
         const yRoof=y+8.2
         const lip=new THREE.Mesh(new THREE.BoxGeometry(.045,.22,12.8),A.M.glass);lip.position.set(-70.24,yRoof-.06,-18);A.add(2,lip)
         const gutter=new THREE.Mesh(new THREE.BoxGeometry(.33,.16,12.8),A.M.stone);gutter.position.set(-70.07,yRoof-.25,-18);A.add(2,gutter)
-        const cabana=new THREE.Group();const canopy=new THREE.Mesh(new THREE.BoxGeometry(4.4,.18,3.4),A.M.wood);canopy.position.set(-83.4,yRoof+2.65,-18);cabana.add(canopy)
-        for(const x of [-85.4,-81.4])for(const z of [-19.5,-16.5]){const column=new THREE.Mesh(new THREE.BoxGeometry(.1,2.6,.1),A.M.metal);column.position.set(x,yRoof+1.3,z);cabana.add(column);A.block(2,R(x-.12,z-.12,x+.12,z+.12))}
+        // Champagne rim, underwater-white edge and planted privacy accents.
+        const rim=new THREE.Mesh(new THREE.BoxGeometry(.14,.075,12.9),std(0xd9c5a0,.5,.1));rim.position.set(-75.02,yRoof+.015,-18);A.add(2,rim)
+        const strip=new THREE.Mesh(new THREE.BoxGeometry(.035,.03,12.6),new THREE.MeshBasicMaterial({color:0xf5fbff,toneMapped:false}));strip.position.set(-74.91,yRoof-.03,-18);A.add(2,strip)
+        const cabana=new THREE.Group();const canopy=new THREE.Mesh(new THREE.BoxGeometry(4.4,.18,3.4),A.M.stone);canopy.position.set(-83.4,yRoof+2.65,-18);cabana.add(canopy)
+        for(const x of [-85.4,-81.4])for(const z of [-19.5,-16.5]){const column=new THREE.Mesh(new THREE.BoxGeometry(.1,2.6,.1),std(0xc5a66a,.38,.55));column.position.set(x,yRoof+1.3,z);cabana.add(column);A.block(2,R(x-.12,z-.12,x+.12,z+.12))}
         A.add(2,cabana)
         A.lift(-88.2,-12,[0,1,2],(_,to)=>to===0?'Lift down to living':to===1?'Lift to bedroom':'Lift to rooftop infinity pool')
         A.use(0, { id: 'home-exit', x: -90.6, z: -14.4, r: 0.9, title: 'Express lift', body: 'Down 110 m to the street.', enter: 'Express lift to the street', use: () => undefined })

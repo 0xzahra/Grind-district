@@ -6,6 +6,7 @@ import { hallCrowd, STUDENTS } from './hallCrowd.ts'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { palmCrownGeometry, palmLeafMaterial } from './trees.ts'
+import { artPavilionClear } from './galleryPlan.ts'
 import type { Graphics } from './logic.ts'
 
 const SAND_N = -62, SHORE = -80 // sand from z -62 to the waterline at z -80
@@ -108,6 +109,7 @@ export function createBeach(scene: THREE.Scene, graphics: Graphics): { tick: (dt
   const palm = palmParts()
   const spotsPalm: Array<[number, number, number]> = []
   for (let x = -86; x <= 86; x += 13) spotsPalm.push([x + (rnd() - 0.5) * 5, SAND_N - 2.5 - rnd() * 3, rnd() * Math.PI * 2])
+  for(let i=spotsPalm.length-1;i>=0;i--)if(!artPavilionClear(spotsPalm[i]![0],spotsPalm[i]![1],3.8))spotsPalm.splice(i,1)
   const trunkMat = new THREE.MeshStandardMaterial({ color: 0x8a6a4a, roughness: 0.95 })
   const leafMat = palmLeafMaterial()
   const trunks = new THREE.InstancedMesh(palm.trunk, trunkMat, spotsPalm.length)
@@ -120,6 +122,7 @@ export function createBeach(scene: THREE.Scene, graphics: Graphics): { tick: (dt
   // Striped umbrellas with a lounger and a towel beside each.
   const spots: Array<[number, number]> = []
   for (let x = -78; x <= 78; x += 12) spots.push([x + (rnd() - 0.5) * 4, -71 - rnd() * 4])
+  for(let i=spots.length-1;i>=0;i--)if(!artPavilionClear(spots[i]![0],spots[i]![1],2.6))spots.splice(i,1)
   const canopyA = new THREE.ConeGeometry(1.5, 0.55, 12, 1, true); canopyA.translate(0, 2.35, 0)
   const pole = new THREE.CylinderGeometry(0.035, 0.035, 2.4, 6); pole.translate(0, 1.2, 0)
   const colours = __STUDIO_TITLE__?[0x1c604b,0xefd7a6,0x277d80,0xe2b76b]:[0xd94b4b,0x2a8fa0,0xf2b84b,0x2f9e6a]
@@ -161,7 +164,7 @@ export function createBeach(scene: THREE.Scene, graphics: Graphics): { tick: (dt
       {x:-2.8,y:.02,z:-74.8,yaw:.95},{x:-1.4,y:.02,z:-74.2,yaw:-1.9},
       ...rows.flatMap(([x,z])=>[{x:x-2,y:.02,z:z+2.0,yaw:Math.PI*.66},{x:x-.9,y:.02,z:z+2.3,yaw:-Math.PI*.55}])]
 
-    hallCrowd(visitors,pairs,STUDENTS.slice(0,2),{cap:hi?pairs.length:4,pose:'stand'})
+    hallCrowd(visitors,pairs.filter(p=>artPavilionClear(p.x,p.z,1.0)),STUDENTS.slice(0,2),{cap:hi?pairs.length:4,pose:'stand'})
     // Two occupied social tables on dry sand, in the actual original opening shoreline view.
     // Use two merged furnishing batches (no extra textures, lights or colliders outside the city).
     const social=new THREE.Group();social.name='beach-social-seating';group.add(social)
@@ -192,7 +195,7 @@ export function createBeach(scene: THREE.Scene, graphics: Graphics): { tick: (dt
   for (const [lx, lz] of [[-0.8, -0.8], [0.8, -0.8], [-0.8, 0.8], [0.8, 0.8]] as const) { const leg = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.4, 0.12), white); leg.position.set(lx, 1.2, lz); tw.add(leg) }
   const cabin = new THREE.Mesh(new THREE.BoxGeometry(2, 1.2, 2), white); cabin.position.y = 3; tw.add(cabin)
   const roof = new THREE.Mesh(new THREE.ConeGeometry(1.7, 0.7, 4), red); roof.position.y = 3.95; roof.rotation.y = Math.PI / 4; tw.add(roof)
-  tw.position.set(6, 0, -75)
+  tw.position.set(23, 0, -76.4)
   tw.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).castShadow = hi })
   group.add(tw)
 

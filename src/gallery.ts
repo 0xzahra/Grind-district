@@ -8,7 +8,7 @@ import * as THREE from 'three'
 import type { Arch } from './homes.ts'
 import type { TravelCtx } from './travel.ts'
 import { std, cube, sign, person } from './travel.ts'
-import { buildGalleryExhibit } from './galleryExhibit.ts'
+import { buildGalleryExhibit, registerCuratedGalleryArt } from './galleryExhibit.ts'
 import { galleryDirectory } from './galleryDirectory.ts'
 import { studioRevolvingDoor } from './studioDoor.ts'
 
@@ -306,6 +306,7 @@ export function buildGallery(A: Arch, X: TravelCtx): void {
   // The works themselves, read from the chain (cached by the server for six hours).
   void fetch('/api/track?op=gallery').then((r) => (r.ok ? r.json() : null)).then(async (j: { items?: Item[] } | null) => {
     const items = j?.items ?? []
+    registerCuratedGalleryArt(items)
     for (const h of hung) {
       const it = items.find((x) => x.id === h.slot.id) ?? null
       if (!it) continue

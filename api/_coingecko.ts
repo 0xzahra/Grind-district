@@ -103,6 +103,22 @@ export async function coingeckoHandler(req: Req, res: Res) {
     res.setHeader?.('cache-control','public, max-age=300, s-maxage=900, stale-while-revalidate=3600')
     return res.status(200).json({collections,page,more:rows.length===100&&page<1000,credit:CG_CREDIT,order:'24h volume USD descending'})
   }
+  // NFT collection previews are provider metadata, not minted assets or arbitrary image fetches.
+  // A visible exhibition page may request at most ten IDs. Provider metadata is cached individually.
+  if(op==='cg-nft-thumbnails'){
+    const ids=[...new Set(one(req.query?.ids).split(','))]
+    if(!ids.length||ids.length>10||!ids.every(id=>ID_RE.test(id)))return res.status(400).json({error:'invalid collection IDs'})
+    const images=await Promise.all(ids.map(async id=>{
+      const j=await get('/nfts/'+id,24*3600_000,4500) as {id?:unknown;image?:{small?:unknown;small_2x?:unknown}}|null
+      if(!j||j.id!==id)return null
+      const src=typeof j.image?.small_2x==='string'?j.image.small_2x:j.image?.small
+      if(typeof src!=='string')return null
+      try{const u=new URL(src);if(u.protocol!=='https:'||u.hostname!=='coin-images.coingecko.com'||u.port||u.username||u.password||!/^\/nft_contracts\/images\/[^?#]+\.(?:png|jpe?g|webp|gif)$/i.test(u.pathname))return null;return {id,image:u.href}}catch{return null}
+    }))
+    const available=images.filter(Boolean)
+    res.setHeader?.('cache-control',available.length===ids.length?'public, max-age=3600, s-maxage=21600, stale-while-revalidate=86400':'public, max-age=60, s-maxage=120')
+    return res.status(200).json({images:available,credit:CG_CREDIT})
+  }
   if (op === 'cg-catalog') {
     const rows = await get('/coins/list', 6 * 3600_000, 12000)
     if (!Array.isArray(rows) || !rows.length) { res.setHeader?.('cache-control', 'no-store'); return res.status(502).json({ error: 'market catalog unavailable' }) }
