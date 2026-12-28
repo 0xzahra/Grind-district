@@ -3,6 +3,7 @@ import { mentorIcon } from './mentorAppearance.ts'
 // Opening-card entry: keep Three / city code out of the first paint. The playable city
 // chunk (`main.ts`) loads only after Sign in / Continue → Enter.
 import './style.css'
+import './raceControls.css'
 // Panel theme (Settings > Theme): applied before anything paints, so there is no flash of the other theme.
 try { if (localStorage.getItem('gd.ui') === 'light') document.documentElement.dataset.ui = 'light' } catch { /* private mode: dark */ }
 import './glass.css'

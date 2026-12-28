@@ -10,7 +10,7 @@ const origin='http://127.0.0.1:'+app.httpServer.address().port
 const b=await pw.launch({executablePath:await chrome.executablePath(),args:[...chrome.args,'--use-angle=swiftshader','--enable-unsafe-swiftshader','--mute-audio']})
 const html=`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}</style><script>window.__STUDIO_TITLE__=true;window.__PREVIEW__=true;window.__BUILD__="test";</script><script type="module">
 import * as THREE from '/node_modules/three/build/three.module.js';
-import {createRide} from '/src/ride.ts';import {createDriveUi} from '/src/drive.ts';import '/src/style.css';
+import {createRide} from '/src/ride.ts';import {createDriveUi} from '/src/drive.ts';import '/src/style.css';import '/src/raceControls.css';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x18223e);scene.add(new THREE.HemisphereLight(0xd5deeb,0x697364,.4));const camera=new THREE.PerspectiveCamera(53,innerWidth/innerHeight,.1,300);
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setSize(innerWidth,innerHeight);renderer.toneMapping=THREE.ACESFilmicToneMapping;document.body.append(renderer.domElement);
 const ride=createRide(scene,{kind:'car',model:'kart',label:'Raceway QA',mode:'race',temp:true},{toast:()=>{}});const drive=createDriveUi(()=>{},()=>{});drive.raceMode(true);drive.show(true);

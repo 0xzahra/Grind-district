@@ -38,7 +38,7 @@ console.log('Studio interiors: window glow is on the pane itself, varies with th
 const skyline=readFileSync(new URL('../src/skyline.ts',import.meta.url),'utf8')
 assert.match(skyline,/emissiveMap:m\.emissiveMap,emissiveIntensity:0/)
 assert.match(skyline,/gdWindowNight\*lit/)
-assert.match(skyline,/windowNight\.value \* 1\.60/)
+assert.match(skyline,/windowNight\.value \* 1\.10/)
 assert.doesNotMatch(skyline,/new THREE\.PointLight/)
 console.log('Skyline window emissions are routed through actual glass, not opaque cutouts, and remain off during the day.')
 

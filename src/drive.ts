@@ -1,4 +1,3 @@
-import './raceControls.css'
 // At the wheel: Gas, Brake and Horn keys beside the steering stick, and auto-drive. In your own car, pick a place
 // on the map and the car drives itself there: a route is found around the buildings on a 1 m grid (A*), then a
 // gentle autopilot follows it (it looks ahead along the route, slows for bends and stops at the door). The stick,
