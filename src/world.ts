@@ -557,7 +557,8 @@ export function createWorld(options: {
 
   const floor = addBuilding({ x: -48, z: 0, w: 12, d: 16, h: 6, door: 'px', title: 'Trade', subtitle: 'spot book', seed: 11, style: 'glass', mint: true, floors: 3 })
   spot('trade', floor.x, floor.z, 2.6, 'Trading floor', 'Buy and sell coins and tokens with in-game cash and practise sizing your trades.', 'trade', 'Open the book')
-  const { exhibitsInHall: memeExhibits, host: memeHost, marketDesk } = buildMemeGallery(scene, obstacles, options.playable)
+  const { exhibitsInHall: memeExhibits, host: memeHost, marketDesk, catalogSpots } = buildMemeGallery(scene, obstacles, options.playable)
+  hotspots.push(...catalogSpots)
   if (memeHost) spot('meme-gallery-host', memeHost.x, memeHost.z, 1.35, 'Meme Gallery host', 'Pick an exhibit to see where the joke started, and how the token came later.', undefined, 'Browse meme history')
   spot('meme-gallery', 42.7, 0, 1.6, 'Meme Gallery', 'Walk in for internet meme history, exhibits, templates and the play-money meme market desk.', undefined, 'Browse meme history')
   spot('bounty', 45.7, 4.5, 1.5, 'Bounty board', 'Post a practice update or read the work board.', 'bounty', 'Open bounties')

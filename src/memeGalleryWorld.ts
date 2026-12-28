@@ -3,6 +3,7 @@ import { studioGalleryLounge } from './studioGalleryLounge.ts'
 import { studioRevolvingDoor } from './studioDoor.ts'
 import { STUDIO_BRASS, STUDIO_STONE, studioPortal } from './studioStreets.ts'
 import * as THREE from 'three'
+import { buildGalleryExhibit } from './galleryExhibit.ts'
 import type { Obstacle } from './physics.ts'
 
 export const MEME_GALLERY_FOOT = { x: 48, z: 0, hx: 6.25, hz: 8.25 }
@@ -102,5 +103,6 @@ export function buildMemeGallery(scene: THREE.Scene, obstacles: Obstacle[], play
     obstacles.push({kind:'box',x,z,hx:.88,hz:.91})
     return {id,x:x-1.75,z,ticker,caption}
   })
-  return {exhibitsInHall, host: lounge ? { x: lounge.x, z: lounge.z } : null, marketDesk:{x:47.7,z:5.42}}
+  const catalog = buildGalleryExhibit(hall, 'memes', 48, -7.76, 0, 6.0)
+  return {catalogSpots:catalog.spots,exhibitsInHall, host: lounge ? { x: lounge.x, z: lounge.z } : null, marketDesk:{x:47.7,z:5.42}}
 }
