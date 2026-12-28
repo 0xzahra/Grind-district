@@ -63,6 +63,30 @@ export async function coingeckoHandler(req: Req, res: Res) {
   const op = one(req.query?.op)
   if (op.startsWith('cg-sol-')) return solanaDeskHandler(op, req.query ?? {}, res)
   if (op.startsWith('cg-base-')) return baseDeskHandler(op, req.query ?? {}, res)
+  // Gallery directories are read-only, fixed upstream queries. No arbitrary URL or contract execution.
+  if (op === 'cg-chain-platforms') {
+    const rows = await get('/asset_platforms', 6 * 3600_000, 12000)
+    if (!Array.isArray(rows)) {res.setHeader?.('cache-control','no-store');return res.status(502).json({error:'network catalog unavailable'})}
+    const seen=new Set<string>()
+    const networks=rows.flatMap((r:Record<string,unknown>)=>{
+      const id=String(r?.id??''),name=String(r?.name??'').slice(0,100)
+      const key=id?'id:'+id.toLowerCase():'name:'+name.toLowerCase()
+      if((id&&!/^[a-z0-9_ -]{1,100}$/i.test(id))||!name||seen.has(key))return []
+      seen.add(key)
+      return [{id,name,shortname:String(r.shortname??'').slice(0,40),nativeCoinId:typeof r.native_coin_id==='string'&&ID_RE.test(r.native_coin_id)?r.native_coin_id:null,chainId:typeof r.chain_identifier==='number'&&Number.isSafeInteger(r.chain_identifier)?r.chain_identifier:null}]
+    })
+    res.setHeader?.('cache-control','public, max-age=3600, s-maxage=21600, stale-while-revalidate=86400')
+    return res.status(200).json({networks,credit:CG_CREDIT})
+  }
+  if (op === 'cg-meme-catalog') {
+    const page=Number(one(req.query?.page)||'1')
+    if(!Number.isInteger(page)||page<1||page>100)return res.status(400).json({error:'invalid page'})
+    const rows=await get(`/coins/markets?vs_currency=usd&category=meme-token&order=market_cap_desc&per_page=100&page=${page}&sparkline=false`,10*60_000,12000)
+    if(!Array.isArray(rows)){res.setHeader?.('cache-control','no-store');return res.status(502).json({error:'meme catalog unavailable'})}
+    const coins=rows.map((r:Record<string,unknown>)=>({id:String(r?.id??''),name:String(r?.name??'').slice(0,100),sym:String(r?.symbol??'').toUpperCase().slice(0,32),price:typeof r.current_price==='number'&&Number.isFinite(r.current_price)&&r.current_price>0?r.current_price:null,rank:typeof r.market_cap_rank==='number'&&Number.isSafeInteger(r.market_cap_rank)?r.market_cap_rank:null})).filter(c=>ID_RE.test(c.id)&&c.name&&c.sym)
+    res.setHeader?.('cache-control','public, max-age=300, s-maxage=600, stale-while-revalidate=1800')
+    return res.status(200).json({coins,page,more:rows.length===100&&page<100,credit:CG_CREDIT})
+  }
   if (op === 'cg-catalog') {
     const rows = await get('/coins/list', 6 * 3600_000, 12000)
     if (!Array.isArray(rows) || !rows.length) { res.setHeader?.('cache-control', 'no-store'); return res.status(502).json({ error: 'market catalog unavailable' }) }

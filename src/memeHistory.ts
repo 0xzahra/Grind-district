@@ -2,6 +2,7 @@ import { memeNetworks } from './memeNetworks.ts'
 import { memeHistoryCaption, memeHistoryFor, memeHistories, memeCategories, memeCategoryFor } from './memeHistoryData.ts'
 import './memeHistory.css'
 import { memeTemplates } from './memeTemplates.ts'
+import { galleryDirectory } from './galleryDirectory.ts'
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') => {
   const node = document.createElement(tag); if (cls) node.className = cls; if (text) node.textContent = text; return node
@@ -90,7 +91,7 @@ export function memeHistoryLibrary(): HTMLElement {
   const chain=el('select','mh-filter mh-chain-filter');chain.setAttribute('aria-label','Filter by network')
   const allChains=[...new Set(memeHistories.flatMap(s=>memeNetworks[s.id]?.map(x=>x.chain)??[]))].sort()
   for(const label of ['All networks',...allChains]){const option=el('option','',label);option.value=label==='All networks'?'':label;chain.append(option)}
-  node.append(field,categories,chain,count)
+  node.append(galleryDirectory('memes'),field,categories,chain,count)
   const group = el('section', 'mh-group')
   group.append(el('h3', 'mh-group-heading', 'Meme coins'))
   node.append(group)
