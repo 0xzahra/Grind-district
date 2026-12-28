@@ -60,7 +60,6 @@ export const FOOTPRINTS: Footprint[] = [
   { ...GALLERY_FOOT, label: 'Chain Gallery' }, // Chain Atlas inside (galleryPlan.ts)
   ...(SHOW_BUILDERS_HUB_BUILDING ? [{ x: -19.8, z: 32.8, w: 12.8, d: 27.2, label: 'Builders Hub' }] : []), // hidden: the Chain Gallery stands on its spot
   { x: 36, z: 32, w: 7, d: 6, label: 'Your house' },
-  { x: 52, z: 18, w: 6, d: 5, label: 'Notes house' },
   { x: 52, z: 28, w: 6, d: 5, label: 'Set house' },
   { x: 52, z: 40, w: 6, d: 5, label: 'Grove house' },
   { x: 36, z: 46, w: 6, d: 5, label: 'Vacant house' },
@@ -149,7 +148,7 @@ export const SIDE = buildSide()
 export const SIDE_LEN = SIDE[SIDE.length - 1]!.s
 /** Stops on the side road: by each house, and the city edge at the end. */
 export const SIDE_STOPS = [
-  { label: 'Notes house', z: 18 }, { label: 'Set house', z: 28 }, { label: 'Your house', z: 32 },
+  { label: 'Set house', z: 28 }, { label: 'Your house', z: 32 },
   { label: 'Grove house', z: 40 }, { label: 'Vacant house', z: 46 },
 ].map((h) => ({ label: h.label, s: SIDE_LEN - (89 - h.z) }))
 

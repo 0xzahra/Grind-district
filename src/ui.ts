@@ -1038,7 +1038,7 @@ export function mountUi(
       }
       if (__STUDIO_TITLE__) body.prepend(firstCityCaseCard(() => runLab('risk', true, {space:'scamInbox'}), showCourse))
       if(recapScope())body.append(button('My Study Rhythm', 'ghost', ()=>open('profile',{studyRhythm:true})))
-      body.append(advice())
+      body.append(button('Review course notes','ghost',()=>open('house',{house:'adaeze'})),advice())
     }
     const showCourse = (id: SkillId, autoplay = false) => {
       if (String(id)==='challenge') {showChallenge();return}
@@ -2091,7 +2091,7 @@ export function mountUi(
         ])
       }
       case 'adaeze':
-        return renderSimple('Notes house', [
+        return renderSimple('Course notes', [
           para('Notes from the hall, on paper. Spot means you hold the asset. The spread is a cost you pay before the idea can be right.'),
           para('The notes will not tell you the next mark.'),
           button('Sit with the notes', 'primary', () => visit('You sat with the notes.')),

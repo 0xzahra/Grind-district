@@ -887,7 +887,7 @@ export function claimHouse(): { message: string; already: boolean } {
   log('social', 'Claimed a room', 'Free starter-home key claimed.')
   persist()
   emit()
-  return { already: false, message: 'The room is yours. Reputation +3. The notes house, the set house, and the grove house are on this row.' }
+  return { already: false, message: 'The room is yours. Reputation +3. The set house and the grove house are on this row. Review course notes in Campus.' }
 }
 
 export function markHouseVisit(id: string): { already: boolean } {
@@ -896,7 +896,7 @@ export function markHouseVisit(id: string): { already: boolean } {
   save.houseVisits = [...save.houseVisits, id]
   save.reputation += 2
   const names: Record<string, string> = {
-    adaeze: 'Studied at the notes house',
+    adaeze: 'Reviewed course notes',
     malik: 'Trained at the set house',
     nia: 'Visited the grove house',
     vacant: 'Looked through the vacant house',

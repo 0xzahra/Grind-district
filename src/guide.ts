@@ -20,7 +20,7 @@ export const GUIDE: GuideStop[] = [
   { title: 'Gym', where: 'Northwest', text: 'A timing set. One logged set a day.' },
   { title: 'Chain Gallery', where: 'Southwest', text: 'A glass hall with a block for every blockchain and the Chain Atlas inside: what each chain is, how fast it runs, what people build and earn there, and its blocks arriving live.' },
   { title: 'Builders Hub', where: 'The menu', text: 'Who is who in Web3, the slang, and a quiz that matches your Web2 skills to a Web3 role.' },
-  { title: 'The houses', where: 'East row', text: 'Your house, the notes house, the set house, the grove house, and a vacant room. Knock. The row is part of the city.' },
+  { title: 'The houses', where: 'East row', text: 'Your house, the set house, the grove house, and a vacant room. Knock. Course notes are now available in Campus.' },
   { title: 'Carbon desk', where: 'By the basin', text: 'A practice pledge. It names a project. It does not retire a real credit.' },
   { title: 'Terminal café', where: 'Toward the row', text: `The same market board as ${SHOW_GRANT_CAFE ? 'Grind Café' : 'McGrind'}.` },
   { title: 'Plaza', where: 'Center', text: __STUDIO_TITLE__ ? 'The ring and the rank ladder. Registered AI agents wear a clear agent label; read the agent safety notice in Careers.' : 'The ring, the rank ladder, and Unit 4. The robot is labeled Agent.' },

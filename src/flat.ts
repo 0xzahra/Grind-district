@@ -71,7 +71,7 @@ const blocks: Block[] = [
   { ...GADGETS, label: 'Gadgets' },
 ]
 
-const visibleBlocks=blocks.filter(b=>b.label!=='Mempool')
+const visibleBlocks=blocks.filter(b=>b.label!=='Mempool'&&b.label!=='Notes')
 
 function citySpots(): Spot[] {
   const at = (index: number, side: 'px' | 'nx' | 'pz' | 'nz') => door(blocks[index].x, blocks[index].z, blocks[index].w, blocks[index].d, side)
@@ -95,7 +95,7 @@ function citySpots(): Spot[] {
     { id: 'trench', ...trench, r: 2.6, title: 'Meme market desk', body: 'Practice the MEME order book at the Meme Gallery. Big swings, high risk.', action: 'trench', enter: 'Open the meme book' },
     { id: 'gym', ...gym, r: 2.4, title: 'Gym', body: 'Do a quick timing workout. One set a day keeps your streak going.', action: 'gym', enter: 'Train' },
     { id: 'chains', ...church, r: 2.4, title: 'Chain Gallery', body: 'Every big blockchain in one place, with the Chain Atlas inside and its blocks arriving live.', enter: 'Open the atlas', run: () => void import('./chains.ts').then((m) => m.openChainAtlas()) },
-    ...homes.map(({ home, at: doorAt }) => ({
+    ...homes.filter(({home})=>home.id!=='adaeze').map(({ home, at: doorAt }) => ({
       id: home.id,
       ...doorAt,
       r: 2.2,

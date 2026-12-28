@@ -50,3 +50,7 @@ export const streetHeight = (x: number, z: number) => {
   }
   return 0.04
 }
+
+/** The three-level Art Gallery waterfront pavilion. Clear beach props and palms around its podium. */
+export const ART_PAVILION = { x:10,z:-66.5,hx:8.3,hz:6.8 }
+export const artPavilionClear=(x:number,z:number,margin=0)=>Math.abs(x-ART_PAVILION.x)>ART_PAVILION.hx+margin||Math.abs(z-ART_PAVILION.z)>ART_PAVILION.hz+margin

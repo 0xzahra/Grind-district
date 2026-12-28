@@ -7,6 +7,14 @@
 City, Career, Skills, CV<br>
 <a href="https://www.grinddistrict.app">www.grinddistrict.app</a> · free, in the browser, phone or desktop</p>
 
+## 28 December 2026 — Gallery architecture and accessibility release (v4.8)
+
+Founder-approved batch: three existing galleries now combine curated exhibits with pageable, read-only CoinGecko catalogs; no arbitrary image URLs, wallet calls, transactions or financial advice. Two physical relief displays in Chain and Meme Gallery retain the original sculptures; the new three-level glass Art Gallery (44 × 32m interior) has a revolving entrance, working glass elevator, original 18 curated works and 80 visible collection plaques across two exhibition floors. It uses representative provider thumbnails and reuses verified curated NFT artwork where available; unavailable imagery is labeled, not invented. Artwork remains attributed to its creators. A provider listing or 24-hour volume sort does not prove active social communities, the health of a chain or safety.
+
+Sky House, the highest-priced in-game property, now has stepped window glazing, a furnished rooftop infinity pool at elevation 116.2m and a three-level glass elevator; existing lower terrace and economic gates remain. The Notes house building and map stop are removed; its original study activity and prior progress remain available via Campus → Review course notes. Study Rhythm uses readable light-theme surfaces independent of the global theme; no changes to data collection or Wrapped artwork.
+
+The exact reviewed preview `aa2ce3b43873` passed full build/typecheck, real local desktop/mobile WebGL gallery and Sky House lift/pool tests, scoped contrast checks, lazy image tests, and public read-only catalog/thumbnail endpoints. Actual physical phone and signed-in certificate delivery remain unverified. No EAS, authentication, real transactions, lesson films or gameplay economy changes. The earlier founder-approved city controls and Career Reality Lab release (v4.7) remains intact.
+
 ## 28 December 2026 — Mentor masterclass release (v4.6)
 
 Founder-approved lesson-only release: 32 refreshed English mentor films with 720p HD and portrait Data Saver versions, 32 corresponding posters, kinetic keywords, varied standing/seated/walking scenery and optional full spoken captions positioned below the frame. Existing original audio, lesson checks, fallbacks and downloads remain available. The city loader, skyline, controls, economy and authentication are unchanged from the preceding production baseline. The remaining Studio city and Career Reality Lab work are excluded from this release.

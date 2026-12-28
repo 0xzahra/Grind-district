@@ -12,6 +12,7 @@ import type { Obstacle } from './physics.ts'
 import type { Hotspot } from './world.ts'
 import { CHAINS as ATLAS, openChain, openChainAtlas } from './chains.ts'
 import { attendChurch } from './state.ts'
+import { buildGalleryExhibit } from './galleryExhibit.ts'
 import { CITY_GALLERY as G, GALLERY_CX as cx, GALLERY_CZ as cz, GALLERY_D as D, GALLERY_RING as RING, GALLERY_W as W } from './galleryPlan.ts'
 
 /** A chain block is smaller than a player (a player stands about 1.8 m): 1.6 m in all, narrow and tall. */
@@ -234,9 +235,11 @@ export function buildCityGallery(scene: THREE.Scene, o: { obstacles: Obstacle[];
         go(p ? c.name + ': ' + c.coin.split(' ')[0] + ' $' + (p.usd >= 1 ? p.usd.toLocaleString('en-US', { maximumFractionDigits: 2 }) : p.usd.toPrecision(3)) + ', ' + (p.chg >= 0 ? '+' : '') + p.chg.toFixed(1) + '% today' : c.name + ': ' + c.one)
       })
   }
+  const catalog = buildGalleryExhibit(grp, 'networks', cx, G.z1-.22, Math.PI, 7.4)
   const lounge = __STUDIO_TITLE__ ? studioGalleryLounge(grp, o.obstacles, cx - 5.1, G.z0 + 4.4, 0, true) : null
   lounge?.placeHost()
   const spots: Hotspot[] = [
+    ...catalog.spots,
     { id: 'chain-atlas-stand', x: RING.x, z: RING.z, r: 2.7, title: 'Chain Atlas', body: 'Every big blockchain in one place: what it is, how fast it runs, what people build and earn there, and its blocks arriving live. Display and reading only.', enter: 'Open the atlas', use: () => open('_atlas') },
     ...placed.map((p, i): Hotspot => ({ id: 'chain-' + p.id, x: p.stand.x, z: p.stand.z, r: 1.15, title: p.name + ' · Chain Gallery', body: (list[i]?.one ?? '') + ' Tap its block, or the button, to open ' + p.name + ' in the Chain Atlas.', enter: 'Open ' + p.name, use: () => open(p.id) })),
   ]

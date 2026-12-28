@@ -8,9 +8,13 @@ import * as THREE from 'three'
 import type { Arch } from './homes.ts'
 import type { TravelCtx } from './travel.ts'
 import { std, cube, sign, person } from './travel.ts'
+import { buildGalleryExhibit, registerCuratedGalleryArt } from './galleryExhibit.ts'
+import { galleryDirectory } from './galleryDirectory.ts'
+import { studioRevolvingDoor } from './studioDoor.ts'
 
 export const GAL = { x: 120, z: 1400 }
-const HX = 16, HZ = 11, H = 6.6
+export const ART_GALLERY = {hx:22,hz:16,floorH:6.6,floors:3}
+const {hx:HX,hz:HZ,floorH:H}=ART_GALLERY
 
 type Item = {
   id: string; room: string; title: string; artist: string; year: number; collection: string; contract: string; token: string; note: string
@@ -139,13 +143,13 @@ function openGuide(): void {
   head.append(t, x)
   const ul = el('ul', '', 'gm-brief')
   for (const l of [
-    'Every work here was read from Ethereum when you walked in: its contract, its token number, its metadata and who owns it right now.',
+    'The ground-floor curated works are read from Ethereum. Upper-floor collection plaques are indexed by CoinGecko across supported networks; a listing does not establish current community activity.',
     'An NFT is a record on a blockchain that says who owns a token. The picture is usually stored elsewhere (IPFS or the creator’s server) and linked from the token.',
     'Some works keep the picture itself on-chain: the CryptoPunks on the west wall are drawn from data inside an Ethereum contract.',
     'Art Blocks works are generative: code stored on-chain draws each piece from the token’s own random hash.',
     'To check any NFT yourself, look up the contract and token number on a block explorer. If they do not match the collection’s official contract, it is a copy.',
   ]) ul.append(el('li', l))
-  card.append(head, ul, el('p', 'Walk up to any work and tap “Look closer” for its full label.', 'gm-sub'))
+  card.append(head, ul, el('p', 'Walk up to any work and tap “Look closer” for its full label. Take the glass lift to the collection floors.', 'gm-sub'), galleryDirectory('nfts'))
   shade.append(card)
   shade.addEventListener('click', (e) => { if (e.target === shade) shade.remove() })
   document.body.append(shade)
@@ -160,8 +164,61 @@ export function buildGallery(A: Arch, X: TravelCtx): void {
   const oak = new THREE.CanvasTexture((() => { const c = document.createElement('canvas'); c.width = 256; c.height = 256; const q = c.getContext('2d')!; q.fillStyle = '#b48a5e'; q.fillRect(0, 0, 256, 256); for (let i = 0; i < 16; i++) { q.fillStyle = `rgba(${90 + (i * 37) % 40},${60 + (i * 23) % 30},${35},0.18)`; q.fillRect(0, i * 16, 256, 15) } for (let i = 0; i < 900; i++) { q.fillStyle = `rgba(70,45,25,${Math.random() * 0.12})`; q.fillRect(Math.random() * 256, Math.random() * 256, 18 + Math.random() * 40, 1) } return c })())
   oak.wrapS = oak.wrapT = THREE.RepeatWrapping; oak.repeat.set(8, 6); oak.colorSpace = THREE.SRGBColorSpace
   const floor = std(0xffffff, 0.45, 0, { map: oak })
-  const hall = new THREE.Mesh(new THREE.BoxGeometry(HX * 2, H, HZ * 2), [wall, wall, ceil, floor, wall, wall].map((m) => { const k = m.clone(); k.side = THREE.BackSide; return k }))
-  hall.position.set(C.x, H / 2, C.z); hall.receiveShadow = true; g.add(hall)
+  // Three spacious glazed galleries, limestone perimeter and a real glass elevator.
+  const rect={x0:C.x-HX,z0:C.z-HZ,x1:C.x+HX,z1:C.z+HZ}
+  const liftX=C.x+17,liftZ=C.z+10
+  const liftHole={x0:liftX-1.04,z0:liftZ-1.04,x1:liftX+1.04,z1:liftZ+1.04}
+  const brass=std(0xc7a66a,.42,.55), limestone=std(0xf3ead5,.78)
+  for(let l=0;l<ART_GALLERY.floors;l++){
+    const y=l*H,levelGroup=new THREE.Group()
+    A.slab(l,rect,l?liftHole:undefined,l?limestone:floor)
+    A.wall(l,rect.x0,rect.z0,rect.x1,rect.z0,H-.25,'glass')
+    A.wall(l,rect.x0,rect.z1,rect.x1,rect.z1,H-.25,'glass',l===0?[[C.x-2.5,C.x+2.5]]:[])
+    A.wall(l,rect.x0,rect.z0,rect.x0,rect.z1,H-.25,'glass')
+    A.wall(l,rect.x1,rect.z0,rect.x1,rect.z1,H-.25,'glass')
+    for(const x of [rect.x0,rect.x1])for(const z of [rect.z0,rect.z1])cube(levelGroup,.48,H,.48,limestone,x,y+H/2,z,false)
+    // Signature horizontal champagne band and wide ivory floor edge.
+    for(const z of [rect.z0,rect.z1]){cube(levelGroup,HX*2+.6,.32,.54,limestone,C.x,y+H-.12,z,false);cube(levelGroup,HX*2+.6,.065,.57,brass,C.x,y+H-.37,z,false)}
+    for(const x of [rect.x0,rect.x1]){cube(levelGroup,.54,.32,HZ*2,limestone,x,y+H-.12,C.z,false);cube(levelGroup,.57,.065,HZ*2,brass,x,y+H-.37,C.z,false)}
+    if(l){
+      const header=sign(l===1?'COLLECTIONS · MULTICHAIN':'COMMUNITIES · DIGITAL CULTURE',13,.65,{fg:'#143d2e',weight:800});header.position.set(C.x,y+6.05,C.z-HZ+.30);levelGroup.add(header)
+      // Eight tall physical wall exhibitions across two levels; each can browse the entire provider catalog.
+      for(const [x,z,yaw,offset] of [[C.x-8,C.z-HZ+.28,0,(l-1)*4],[C.x+8,C.z-HZ+.28,0,(l-1)*4+1],[C.x-HX+.28,C.z,Math.PI/2,(l-1)*4+2],[C.x+HX-.28,C.z,-Math.PI/2,(l-1)*4+3]] as const){
+        const exhibit=buildGalleryExhibit(levelGroup,'nfts',x,z,yaw,8.8,y,offset)
+        for(const hotspot of exhibit.spots)A.use(l,hotspot)
+      }
+      // Museum-quality central sculpture islands and warm white, architectural ceiling louvers.
+      const ink=std(0x194638,.48,.2),opal=new THREE.MeshBasicMaterial({color:0xfff8ef,toneMapped:false})
+      for(const x of [C.x-12,C.x+12]){
+        cube(levelGroup,4.5,.16,.8,brass,x,y+.48,C.z+1,false);cube(levelGroup,4.4,.44,.72,limestone,x,y+.22,C.z+1,false);A.block(l,{x0:x-2.3,z0:C.z+.55,x1:x+2.3,z1:C.z+1.45})
+        for(const z of [C.z-8,C.z+8]){
+          cube(levelGroup,7.2,.10,.72,brass,x,y+H-.45,z,false);cube(levelGroup,6.9,.035,.5,opal,x,y+H-.52,z,false)
+          for(const dx of [-2.0,2.0])cube(levelGroup,.10,.36,.10,brass,x+dx,y+H-.25,z,false)
+        }
+      }
+      for(const dx of [-4.3,4.3]){
+        const x=C.x+dx,z=C.z+2.2
+        cube(levelGroup,2.25,.24,2.25,limestone,x,y+.12,z,false);cube(levelGroup,1.95,.82,1.95,ink,x,y+.65,z,false)
+        const sculpture=new THREE.Mesh(new THREE.TorusKnotGeometry(.63,.12,64,8,2,3),brass);sculpture.position.set(x,y+1.65,z);sculpture.rotation.set(.3,.55,dx*.08);levelGroup.add(sculpture)
+        A.block(l,{x0:x-1.15,z0:z-1.15,x1:x+1.15,z1:z+1.15})
+        const label=sign('DIGITAL FORM · STUDY',1.8,.26,{fg:'#143d2e',bg:'#f8f4e8',weight:700,px:28});label.position.set(x,y+1.08,z+1.14);levelGroup.add(label)
+      }
+      for(const x of [C.x-18,C.x+18])for(const z of [C.z-11,C.z+11]){
+        const pot=new THREE.Mesh(new THREE.CylinderGeometry(.46,.38,.7,12),limestone);pot.position.set(x,y+.35,z);levelGroup.add(pot)
+        const crown=new THREE.Mesh(new THREE.SphereGeometry(.55,10,8),ink);crown.scale.set(1,1.8,1);crown.position.set(x,y+1.25,z);levelGroup.add(crown)
+        A.block(l,{x0:x-.5,z0:z-.5,x1:x+.5,z1:z+.5})
+      }
+      const kiosk=sign('CATALOGUE · RESEARCH COLLECTIONS',5,.6,{fg:'#143d2e',bg:'#f6f0df',weight:800});kiosk.position.set(C.x,y+2.05,C.z+HZ-.28);kiosk.rotation.y=Math.PI;levelGroup.add(kiosk)
+      A.use(l,{id:'nft-directory-'+l,x:C.x,z:C.z+HZ-1.8,r:1.4,title:'NFT collection directory',body:'Explore indexed collections across networks. No purchase or wallet required.',enter:'Browse collections',use:openGuide})
+    }
+    if(l===2)cube(levelGroup,HX*2,.16,HZ*2,ceil,C.x,y+H-.02,C.z,false)
+    A.add(l,levelGroup)
+  }
+  A.lift(liftX,liftZ,[0,1,2],(_,to)=>to===0?'Lift down to original works':to===1?'Lift to NFT collections':'Lift to communities')
+  // Monumental circular glass vestibule, flanked by tall illuminated gold fins.
+  g.add(studioRevolvingDoor(C.x,C.z+HZ-.15,Math.PI,2.1,4.35))
+  for(const dx of [-3.2,3.2]){cube(g,.28,5.5,.42,brass,C.x+dx,2.75,C.z+HZ-.25,false);cube(g,.08,5.25,.10,glowDoor(),C.x+dx,2.7,C.z+HZ-.52,false)}
+  function glowDoor(){return new THREE.MeshBasicMaterial({color:0xfff4dd,toneMapped:false})}
   // Skirting and a picture rail, and light boxes in the ceiling.
   const dark = std(0x2a2c2f, 0.5)
   for (const [x, z, w, d] of [[0, -HZ + 0.03, HX * 2, 0.04], [0, HZ - 0.03, HX * 2, 0.04], [-HX + 0.03, 0, 0.04, HZ * 2], [HX - 0.03, 0, 0.04, HZ * 2]] as const) { cube(g, w, 0.12, d, dark, C.x + x, 0.06, C.z + z, false); cube(g, w, 0.03, d, std(0xd8d4cc, 0.6), C.x + x, 4.5, C.z + z, false) }
@@ -196,6 +253,7 @@ export function buildGallery(A: Arch, X: TravelCtx): void {
   const hung: Hung[] = []
   for (const s of SLOTS) {
     const f = new THREE.Group(); f.position.set(C.x + s.x, s.y, C.z + s.z); f.rotation.y = s.ry; g.add(f)
+    const backing=new THREE.Mesh(new THREE.PlaneGeometry(Math.max(2.7,s.w+1.2),Math.max(3.3,s.h+.9)),wall);backing.position.z=.006;f.add(backing)
     const outer = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 0.08), frameMat); outer.position.z = 0.04; f.add(outer)
     const mat = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), matMat); mat.position.z = 0.085; f.add(mat)
     const art = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), placeholder); art.position.z = 0.09; f.add(art)
@@ -241,13 +299,14 @@ export function buildGallery(A: Arch, X: TravelCtx): void {
     A.block(0, { x0: C.x + x - 0.3, z0: C.z + z - 0.3, x1: C.x + x + 0.3, z1: C.z + z + 0.3 })
   }
   // The way out.
-  cube(g, 3.6, 3.2, 0.06, std(0x1c1a18, 0.4), C.x, 1.6, C.z + HZ - 0.02, false)
-  const exitSign = sign('EXIT · BACK TO THE PROMENADE', 3.4, 0.3, { fg: '#ffffff', bg: '#1c1a18', weight: 700 }); exitSign.position.set(C.x, 3.45, C.z + HZ - 0.07); exitSign.rotation.y = S; g.add(exitSign)
+  // glass vestibule replaces the former opaque exit panel
+  const exitSign = sign('EXIT · BACK TO THE PROMENADE', 3.4, 0.3, { fg: '#ffffff', bg: '#1c1a18', weight: 700 }); exitSign.position.set(C.x, 4.85, C.z + HZ - 0.28); exitSign.rotation.y = S; g.add(exitSign)
   A.use(0, { id: 'home-exit', x: C.x, z: C.z + HZ - 1.1, r: 1.3, title: 'Exit', body: 'Back to the promenade.', enter: 'Leave the gallery', use: () => undefined })
 
   // The works themselves, read from the chain (cached by the server for six hours).
   void fetch('/api/track?op=gallery').then((r) => (r.ok ? r.json() : null)).then(async (j: { items?: Item[] } | null) => {
     const items = j?.items ?? []
+    registerCuratedGalleryArt(items)
     for (const h of hung) {
       const it = items.find((x) => x.id === h.slot.id) ?? null
       if (!it) continue

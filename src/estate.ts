@@ -14,6 +14,9 @@ import { unlocked, UNLOCKS } from './luxury.ts'
 import { getSave } from './state.ts'
 import { posedHuman } from './humans.ts'
 import { RANKS } from './logic.ts'
+import { studioRevolvingDoor } from './studioDoor.ts'
+import { ART_PAVILION } from './galleryPlan.ts'
+import gallerySnapshot from './galleryExhibitSnapshot.json'
 
 /** Footprints kept clear of random trees (centre + half extents). */
 export const ESTATE_ZONES = [
@@ -23,6 +26,7 @@ export const ESTATE_ZONES = [
   { x: 54, z: -32, hx: 5, hz: 5 }, // penthouse tower
   { x: -45, z: -50, hx: 13, hz: 10 }, // villa row
   { x: 0, z: -40, hx: 11, hz: 4 }, // campus quad
+  ART_PAVILION, // glass Art Gallery waterfront pavilion
 ]
 export const ESTATE_PINS: Array<[number, number, string]> = [[44, -53, 'Y'], [54, -32, 'P'], [-45, -50, 'V'], [40, -34, '◆'], [0, -57, 'U']]
 
@@ -100,22 +104,79 @@ export function createEstate(scene: THREE.Scene, o: { graphics: Graphics; obstac
   // The harbour launch: a day cruiser out on the bay, free for everyone (ride.ts).
   o.hotspots.push({ id: 'cruise', x: 36, z: -45.2, r: 2.4, title: 'Harbour launch', body: 'Take the day cruiser out on the bay, round the buoys and the lighthouse. Free.', enter: 'Cast off',
     use: () => window.dispatchEvent(new CustomEvent('gd:ride', { detail: { kind: 'boat', model: 'cruiser', label: 'Day cruiser', mode: 'cruise', temp: true } })) })
-  // Grind Art Gallery: the door to ON-CHAIN, NFTs read live from Ethereum (gallery.ts).
+  // Signature three-storey, glass-fronted art museum on a raised waterfront podium.
+  // The doorway retains its original accessible landing and leads to the full-size interior.
   {
-    const c = document.createElement('canvas'); c.width = 512; c.height = 128
-    const g = c.getContext('2d')!
-    g.fillStyle = '#16181b'; g.fillRect(0, 0, 512, 128)
-    g.fillStyle = '#ffffff'; g.font = '800 46px "Inter Variable", Inter, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'
-    g.fillText('ART GALLERY', 256, 46)
-    g.fillStyle = '#c9a96a'; g.font = '600 28px "Inter Variable", Inter, system-ui, sans-serif'; g.fillText('ON-CHAIN · NFTs from Ethereum', 256, 98)
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace
-    const sign = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 0.58), new THREE.MeshStandardMaterial({ map: t, roughness: 0.5, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.35 }))
-    sign.position.set(10, 1.75, -59.78)
-    const back = sign.clone(); back.rotation.y = Math.PI; back.position.z = -59.82
-    scene.add(sign, back)
-    box(M.dark, 0.1, 2.0, 0.1, 8.9, 0, -59.8); box(M.dark, 0.1, 2.0, 0.1, 11.1, 0, -59.8)
+    const ax=ART_PAVILION.x,az=ART_PAVILION.z,w=15,d=12,h=15.9
+    const opal=new THREE.MeshBasicMaterial({color:0xfffbef,toneMapped:false})
+    // Six representative NFT collection covers, identified by exact CoinGecko IDs.
+    // One texture and one merged draw call across all visible window displays.
+    const coverEntries=gallerySnapshot.nfts.filter((n)=>'image' in n&&typeof n.image==='string').slice(0,6)
+    const cv=document.createElement('canvas');cv.width=768;cv.height=512;const c2=cv.getContext('2d')!
+    const coverMap=new THREE.CanvasTexture(cv);coverMap.colorSpace=THREE.SRGBColorSpace
+    const coverGeos:THREE.BufferGeometry[]=[]
+    for(let i=0;i<6;i++){
+      const x=(i%3)*256,z=Math.floor(i/3)*256
+      c2.fillStyle='#f8f3e8';c2.fillRect(x,z,256,256);c2.fillStyle='#143b2d';c2.font='600 17px system-ui';c2.textAlign='center';c2.fillText(coverEntries[i]?.name??'Collection exhibit',x+128,z+242,245)
+    }
+    coverMap.needsUpdate=true
+    let requested=false
+    function requestCovers(){
+      if(requested)return;requested=true
+      coverEntries.forEach((entry,i)=>{
+        if(!('image' in entry)||typeof entry.image!=='string')return
+        let u:URL;try{u=new URL(entry.image)}catch{return}
+        if(u.protocol!=='https:'||u.hostname!=='coin-images.coingecko.com'||!u.pathname.startsWith('/nft_contracts/images/'))return
+        const img=new Image();img.crossOrigin='anonymous';img.referrerPolicy='no-referrer';img.onload=()=>{const cx=(i%3)*256,cz=Math.floor(i/3)*256,k=Math.min(220/img.naturalWidth,220/img.naturalHeight);const iw=img.naturalWidth*k,ih=img.naturalHeight*k;c2.drawImage(img,cx+(256-iw)/2,cz+8+(220-ih)/2,iw,ih);coverMap.needsUpdate=true};img.src=u.href
+      })
+    }
+    function cover(idx:number,x:number,y:number,z:number,side:number){
+      const geom=new THREE.PlaneGeometry(2.35,2.35),uv=geom.getAttribute('uv'),cx=idx%3,cy=Math.floor(idx/3)
+      for(let k=0;k<uv.count;k++)uv.setXY(k,(cx+uv.getX(k))/3,1-(cy+1-uv.getY(k))/2)
+      if(side<0)geom.rotateY(Math.PI)
+      coverGeos.push(geom.translate(x,y,z).toNonIndexed())
+    }
+    box(M.stone,w+1.6,.44,d+1.6,ax,0,az)
+    for(let l=0;l<3;l++){
+      const y=.44+l*5.2
+      box(M.plaster,w+.35,.22,d+.35,ax,y,az)
+      box(M.brass,w+.48,.06,d+.48,ax,y+.23,az)
+      // Clear glass curtain walls: generous bays, slender champagne mullions and an open showglass entrance.
+      for(const side of [-1,1]){
+        const z=az+side*d/2
+        if(l===0&&side===1){
+          for(const dx of [-4.98,4.98])box(M.glass,5.05,4.9,.07,ax+dx,y+.28,z)
+        }else box(M.glass,w,4.9,.07,ax,y+.28,z)
+        box(M.glass,.07,4.9,d,ax+side*w/2,y+.28,az)
+        for(const dx of [-7.4,-5,-2.5,2.5,5,7.4])box(M.brass,.09,4.95,.12,ax+dx,y+.25,z)
+        for(const tz of [-5.9,-2.9,0,2.9,5.9])box(M.brass,.11,4.95,.09,ax+side*w/2,y+.25,az+tz)
+      }
+      // Visible curated white gallery partitions, with premium interior lighting and artwork-like frame silhouettes.
+      for(const px of [-4.2,4.2]){
+        box(M.plaster,3.2,3.65,.18,ax+px,y+.28,az-1.1)
+        for(const side of [-1,1])cover(l*2+(px>0?1:0),ax+px,y+2.25,az-1.1+side*.105,side)
+        box(M.brass,2.8,.07,.42,ax+px,y+4.64,az+1.2)
+        box(opal,2.54,.035,.28,ax+px,y+4.60,az+1.2)
+      }
+    }
+    const covers=new THREE.Mesh(mergeGeometries(coverGeos)!,new THREE.MeshBasicMaterial({map:coverMap,toneMapped:false}))
+    covers.name='art-gallery-collection-window-previews';covers.onBeforeRender=(_r,_s,camera)=>{if((camera.position.x-ax)**2+(camera.position.z-az)**2<2500)requestCovers()};scene.add(covers)
+    box(M.plaster,w+1,.48,d+1,ax,h,az)
+    // Faceted canopy and a distinctive full-height revolving glass portal.
+    for(const dx of [-3.05,3.05])box(M.brass,.25,5.45,.34,ax+dx,.38,az+d/2+.26)
+    box(M.plaster,7.2,.32,2.2,ax,5.42,az+d/2+.58)
+    box(M.brass,7.25,.07,2.24,ax,5.35,az+d/2+.58)
+    scene.add(studioRevolvingDoor(ax,az+d/2+.24,0,2.1,4.65))
+    const c=document.createElement('canvas');c.width=1024;c.height=256
+    const g=c.getContext('2d')!;g.fillStyle='#102e25';g.fillRect(0,0,1024,256);g.strokeStyle='#c9a96a';g.lineWidth=7;g.strokeRect(10,10,1004,236)
+    g.fillStyle='#f8f4e8';g.textAlign='center';g.textBaseline='middle';g.font='800 84px system-ui';g.fillText('GRIND ART GALLERY',512,100,940);g.fillStyle='#d6b776';g.font='600 36px system-ui';g.fillText('ART · COLLECTIONS · COMMUNITIES',512,186,920)
+    const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace
+    const sign=new THREE.Mesh(new THREE.PlaneGeometry(8.4,1.5),new THREE.MeshBasicMaterial({map:t,toneMapped:false}));sign.position.set(ax,6.52,az+d/2+.12);scene.add(sign)
+    const rear=sign.clone();rear.position.set(ax,6.52,az-d/2-.12);rear.rotation.y=Math.PI;scene.add(rear)
+    // Only the museum structure itself is non-walkable. Promenade and original entry remain clear.
+    block(ax,az,w/2,d/2)
   }
-  o.hotspots.push({ id: 'art-gallery', x: 10, z: -58.2, r: 1.8, title: 'Grind Art Gallery', body: 'ON-CHAIN: Beeple, Bored Apes, CryptoPunks, Art Blocks and more, read live from Ethereum and hung like real art. Free.', enter: 'Visit the gallery',
+  o.hotspots.push({ id: 'art-gallery', x: 10, z: -58.2, r: 1.8, title: 'Grind Art Gallery', body: 'Three glass floors of original works and indexed NFT communities. Free. Take the glass elevator inside.', enter: 'Visit the gallery',
     use: () => window.dispatchEvent(new CustomEvent('gd:home', { detail: { op: 'enter', id: 'gallery', viewing: true } })) })
   // Grind Surf School: steps from the promenade down to the shack on the sand (surf.ts).
   {
@@ -191,20 +252,49 @@ export function createEstate(scene: THREE.Scene, o: { graphics: Graphics; obstac
     add(pen, M.pool, 2.5, 0.05, 9, 43.55, 26.75, -32)
     const sky = shell('shell-skyhouse')
     const SX = -80, SZ = -18
-    add(sky, M.privateGlass, 10, 107.7, 10, SX, 0, SZ)
+    add(sky,M.stone,14,7,14,SX,0,SZ)
+    add(sky,M.privateGlass,11.2,42,11.2,SX,7,SZ)
+    add(sky,M.privateGlass,10,37,10,SX,49,SZ)
+    add(sky,M.privateGlass,8.7,21.7,8.7,SX,86,SZ)
+    // A slender, fully glazed exterior lift core and warm limestone architectural ribs.
+    add(sky,M.glass,2.1,107.7,2.1,SX+5.75,0,SZ)
+    for(const z of [SZ-.95,SZ+.95])add(sky,M.brass,.10,107.7,.10,SX+6.75,0,z)
     // Delicate exterior floor bands give the private tower a readable scale.
     // No transparent core, furniture or interiors are rendered in the street scene.
-    const bands=new THREE.InstancedMesh(new THREE.BoxGeometry(10.08,.07,10.08),M.brass,33)
-    for(let f=0;f<33;f++)bands.setMatrixAt(f,new THREE.Matrix4().makeTranslation(SX,f*3.25+.075,SZ))
-    bands.instanceMatrix.needsUpdate=true;bands.computeBoundingSphere();bands.userData.ghost=true;bands.raycast=()=>undefined
-    sky.add(bands)
-    for (const [dx, dz] of [[-5, -5], [5, -5], [-5, 5], [5, 5]] as const) add(sky, M.stone, 0.8, 107.7, 0.8, SX + dx, 0, SZ + dz)
+    const facadeWindow=new THREE.MeshStandardMaterial({color:0x75a3ab,metalness:.23,roughness:.16,emissive:0xdceff1,emissiveIntensity:.045})
+    const count=30,bands=new THREE.InstancedMesh(new THREE.BoxGeometry(1,.14,1),M.brass,count)
+    const panes=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,.08),facadeWindow,count*12)
+    const mullions=new THREE.InstancedMesh(new THREE.BoxGeometry(.10,1.9,.12),M.stone,count*16)
+    const marker=new THREE.Object3D()
+    for(let f=0;f<count;f++){
+      const y=7.4+f*3.3,w=y<49?11.2:y<86?10:8.7
+      marker.position.set(SX,y,SZ);marker.rotation.set(0,0,0);marker.scale.set(w+.22,1,w+.22);marker.updateMatrix();bands.setMatrixAt(f,marker.matrix)
+      for(let side=0;side<4;side++){
+        const a=side*Math.PI/2,nx=Math.sin(a),nz=Math.cos(a),tx=Math.cos(a),tz=-Math.sin(a)
+        for(let k=0;k<3;k++){
+          const u=(k-1)*w*.26;marker.position.set(SX+nx*(w/2+.035)+tx*u,y+1.47,SZ+nz*(w/2+.035)+tz*u);marker.rotation.set(0,a,0);marker.scale.set(w*.23,1.85,1);marker.updateMatrix();panes.setMatrixAt(f*12+side*3+k,marker.matrix)
+        }
+        for(let k=0;k<4;k++){
+          const u=(k-1.5)*w*.26;marker.position.set(SX+nx*(w/2+.08)+tx*u,y+1.47,SZ+nz*(w/2+.08)+tz*u);marker.rotation.set(0,a,0);marker.scale.set(1,1,1);marker.updateMatrix();mullions.setMatrixAt(f*16+side*4+k,marker.matrix)
+        }
+      }
+    }
+    for(const m of [bands,panes,mullions]){m.instanceMatrix.needsUpdate=true;m.computeBoundingSphere();m.userData.ghost=true;m.raycast=()=>undefined;sky.add(m)}
+    // Warm limestone corner ribs and glass-pane rhythm keep the tower distinct without exposing private rooms.
+    for(const [lo,hi,w] of [[7,49,11.2],[49,86,10],[86,107.7,8.7]] as const)for(const dx of [-1,1])for(const dz of [-1,1])add(sky,M.stone,.50,hi-lo,.50,SX+dx*w/2,lo,SZ+dz*w/2)
     add(sky, M.plaster, 28, 0.3, 16, -78, 107.7, SZ)
     add(sky, M.privateGlass, 21.4, 3.4, 16, -81.3, 108, SZ)
+    for(const z of [SZ-8.035,SZ+8.035])for(let k=0;k<5;k++)add(sky,facadeWindow,3.68,2.8,.07,-81.3+(k-2)*4.0,108.25,z)
     add(sky, M.pool, 4.3, 0.05, 12, -66.45, 107.95, SZ)
     add(sky, M.plaster, 16, 0.3, 16, -84, 112.3, SZ)
     add(sky, M.privateGlass, 16, 3.2, 16, -84, 112.6, SZ)
-    add(sky, M.plaster, 16.4, 0.3, 16.4, -84, 115.8, SZ)
+    for(const z of [SZ-8.035,SZ+8.035])for(let k=0;k<4;k++)add(sky,facadeWindow,3.35,2.65,.07,-84+(k-1.5)*3.75,112.85,z)
+    add(sky,M.plaster,22.4,.30,16.4,-81,115.9,SZ)
+    add(sky,M.pool,4.7,.05,12.8,-72.65,116.18,SZ)
+    for(const z of [SZ-8,SZ+8])add(sky,M.glass,22,1.05,.045,-81,116.2,z)
+    add(sky,M.glass,.045,1.05,16,-92,116.2,SZ)
+    add(sky,M.plaster,4.4,.18,3.4,-83.4,118.75,SZ)
+    for(const x of [-85.4,-81.4])for(const z of [SZ-1.5,SZ+1.5])add(sky,M.brass,.10,2.6,.10,x,116.2,z)
 
     o.hotspots.push({ id: 'crown-lift', x: px - 4.4, z: pz - 2.2, r: 1.6, title: 'Crown penthouse', body: 'A glass crown with an infinity pool, 27 m up. Free viewing if it is not yours yet.', enter: 'Lift to the crown',
       use: () => window.dispatchEvent(new CustomEvent('gd:home', { detail: { op: 'enter', id: 'penthouse', viewing: !ownsHome('penthouse') } })) })

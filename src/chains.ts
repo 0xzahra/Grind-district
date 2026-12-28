@@ -6,6 +6,7 @@ import { attendChurch } from './state.ts'
 import { createZahraGuide } from './zahraGuide.ts'
 import type { SkillId } from './logic.ts'
 import './chainAtlasDesktop.css'
+import { galleryDirectory } from './galleryDirectory.ts'
 
 type Chain = {
   id: string; name: string; kind: string; born: string; coin: string; cg: string; logo: string; llama: string
@@ -167,7 +168,7 @@ export function openChainAtlas(): void {
     b.onclick = () => openChain(c.id)
     grid.append(b); cells.set(c.id, { price, tvl })
   }
-  body.append(grid, el('p', 'Prices: data by CoinGecko API · value locked in apps (TVL): DefiLlama · blocks read live from each chain. Education, not financial advice.', 'an-foot'))
+  body.append(galleryDirectory('networks'), grid, el('p', 'Prices: data by CoinGecko API · value locked in apps (TVL): DefiLlama · blocks read live from each chain. Education, not financial advice.', 'an-foot'))
   const ids = [...new Set(CHAINS.map((c) => c.cg).filter(Boolean))]
   void get<{ prices?: Record<string, { usd: number; chg: number }> }>(`op=cg-prices&ids=${ids.join(',')}`).then((j) => {
     for (const c of CHAINS) { const p = j?.prices?.[c.cg]; const cell = cells.get(c.id); if (p && cell) { cell.price.textContent = `${c.coin.split(' ')[0]} ${usd(p.usd)} · ${p.chg >= 0 ? '+' : ''}${p.chg.toFixed(1)}%`; cell.price.dataset.dir = p.chg < 0 ? 'down' : 'up' } }

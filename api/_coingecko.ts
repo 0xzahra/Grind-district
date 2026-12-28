@@ -63,6 +63,62 @@ export async function coingeckoHandler(req: Req, res: Res) {
   const op = one(req.query?.op)
   if (op.startsWith('cg-sol-')) return solanaDeskHandler(op, req.query ?? {}, res)
   if (op.startsWith('cg-base-')) return baseDeskHandler(op, req.query ?? {}, res)
+  // Gallery directories are read-only, fixed upstream queries. No arbitrary URL or contract execution.
+  if (op === 'cg-chain-platforms') {
+    const rows = await get('/asset_platforms', 6 * 3600_000, 12000)
+    if (!Array.isArray(rows)) {res.setHeader?.('cache-control','no-store');return res.status(502).json({error:'network catalog unavailable'})}
+    const seen=new Set<string>()
+    const networks=rows.flatMap((r:Record<string,unknown>)=>{
+      const id=String(r?.id??''),name=String(r?.name??'').slice(0,100)
+      const key=id?'id:'+id.toLowerCase():'name:'+name.toLowerCase()
+      if((id&&!/^[a-z0-9_ -]{1,100}$/i.test(id))||!name||seen.has(key))return []
+      seen.add(key)
+      return [{id,name,shortname:String(r.shortname??'').slice(0,40),nativeCoinId:typeof r.native_coin_id==='string'&&ID_RE.test(r.native_coin_id)?r.native_coin_id:null,chainId:typeof r.chain_identifier==='number'&&Number.isSafeInteger(r.chain_identifier)?r.chain_identifier:null}]
+    })
+    res.setHeader?.('cache-control','public, max-age=3600, s-maxage=21600, stale-while-revalidate=86400')
+    return res.status(200).json({networks,credit:CG_CREDIT})
+  }
+  if (op === 'cg-meme-catalog') {
+    const page=Number(one(req.query?.page)||'1')
+    if(!Number.isInteger(page)||page<1||page>100)return res.status(400).json({error:'invalid page'})
+    const rows=await get(`/coins/markets?vs_currency=usd&category=meme-token&order=market_cap_desc&per_page=100&page=${page}&sparkline=false`,10*60_000,12000)
+    if(!Array.isArray(rows)){res.setHeader?.('cache-control','no-store');return res.status(502).json({error:'meme catalog unavailable'})}
+    const coins=rows.map((r:Record<string,unknown>)=>({id:String(r?.id??''),name:String(r?.name??'').slice(0,100),sym:String(r?.symbol??'').toUpperCase().slice(0,32),price:typeof r.current_price==='number'&&Number.isFinite(r.current_price)&&r.current_price>0?r.current_price:null,rank:typeof r.market_cap_rank==='number'&&Number.isSafeInteger(r.market_cap_rank)?r.market_cap_rank:null})).filter(c=>ID_RE.test(c.id)&&c.name&&c.sym)
+    res.setHeader?.('cache-control','public, max-age=300, s-maxage=600, stale-while-revalidate=1800')
+    return res.status(200).json({coins,page,more:rows.length===100&&page<100,credit:CG_CREDIT})
+  }
+  if (op === 'cg-nft-catalog') {
+    const page=Number(one(req.query?.page)||'1')
+    if(!Number.isInteger(page)||page<1||page>1000)return res.status(400).json({error:'invalid page'})
+    const rows=await get(`/nfts/list?order=h24_volume_usd_desc&per_page=100&page=${page}`,15*60_000,12000)
+    if(!Array.isArray(rows)){res.setHeader?.('cache-control','no-store');return res.status(502).json({error:'NFT catalog unavailable'})}
+    const seen=new Set<string>()
+    const collections=rows.flatMap((r:Record<string,unknown>)=>{
+      const id=String(r?.id??''),name=String(r?.name??'').slice(0,100),platform=String(r?.asset_platform_id??'').slice(0,100),symbol=String(r?.symbol??'').slice(0,32)
+      if(!ID_RE.test(id)||!name||!ID_RE.test(platform)||seen.has(id))return []
+      seen.add(id)
+      const contract=typeof r.contract_address==='string'&&/^[a-zA-Z0-9_.:-]{1,150}$/.test(r.contract_address)?r.contract_address:null
+      return [{id,name,platform,symbol,contract}]
+    })
+    res.setHeader?.('cache-control','public, max-age=300, s-maxage=900, stale-while-revalidate=3600')
+    return res.status(200).json({collections,page,more:rows.length===100&&page<1000,credit:CG_CREDIT,order:'24h volume USD descending'})
+  }
+  // NFT collection previews are provider metadata, not minted assets or arbitrary image fetches.
+  // A visible exhibition page may request at most ten IDs. Provider metadata is cached individually.
+  if(op==='cg-nft-thumbnails'){
+    const ids=[...new Set(one(req.query?.ids).split(','))]
+    if(!ids.length||ids.length>10||!ids.every(id=>ID_RE.test(id)))return res.status(400).json({error:'invalid collection IDs'})
+    const images=await Promise.all(ids.map(async id=>{
+      const j=await get('/nfts/'+id,24*3600_000,4500) as {id?:unknown;image?:{small?:unknown;small_2x?:unknown}}|null
+      if(!j||j.id!==id)return null
+      const src=typeof j.image?.small_2x==='string'?j.image.small_2x:j.image?.small
+      if(typeof src!=='string')return null
+      try{const u=new URL(src);if(u.protocol!=='https:'||u.hostname!=='coin-images.coingecko.com'||u.port||u.username||u.password||!/^\/nft_contracts\/images\/[^?#]+\.(?:png|jpe?g|webp|gif)$/i.test(u.pathname))return null;return {id,image:u.href}}catch{return null}
+    }))
+    const available=images.filter(Boolean)
+    res.setHeader?.('cache-control',available.length===ids.length?'public, max-age=3600, s-maxage=21600, stale-while-revalidate=86400':'public, max-age=60, s-maxage=120')
+    return res.status(200).json({images:available,credit:CG_CREDIT})
+  }
   if (op === 'cg-catalog') {
     const rows = await get('/coins/list', 6 * 3600_000, 12000)
     if (!Array.isArray(rows) || !rows.length) { res.setHeader?.('cache-control', 'no-store'); return res.status(502).json({ error: 'market catalog unavailable' }) }

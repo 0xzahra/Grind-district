@@ -11,7 +11,7 @@ export const HOMES: Array<{ id: HomeId; title: string; price: number; where: str
   { id: 'duplex', title: 'Garden duplex', price: 9500, where: 'Green edge of town', icon: '🏡', pitch: 'Two floors joined by a glass lift and a floating stair, a walled garden and a plunge pool.' },
   { id: 'mansion', title: 'Hillside mansion', price: 32000, where: 'Hillside, south-east of the city', icon: '🏛️', pitch: 'Three levels joined by an escalator and a glass lift, a double-height hall, a cinema, a roof terrace with an infinity pool and a helipad.' },
   { id: 'penthouse', title: 'Crown penthouse', price: 48000, where: 'Top of the marina tower, 27 m up', icon: '🌇', pitch: 'A glass crown over the marina with an infinity pool on the terrace, looking across the whole district.' },
-  { id: 'skyhouse', title: 'Sky house', price: 90000, where: 'Top of the Sky Tower, 110 m up', icon: '🏙️', pitch: 'Two glass floors on the tallest tower in town, a lift between them and an infinity pool that hangs over the city.' },
+  { id: 'skyhouse', title: 'Sky house', price: 90000, where: 'Top of the Sky Tower, 110 m up', icon: '🏙️', pitch: 'Three levels on the tallest tower in town, a classic glass lift, an expansive rooftop infinity pool and a private terrace.' },
 ]
 
 /** Actual default-model views from the free in-game tours; see scripts/capture-realty-previews.mjs. */
@@ -19,7 +19,7 @@ const HOME_PHOTO_ALT: Record<HomeId, string> = {
   duplex: 'Garden duplex: the glass front, walled lawn and plunge pool.',
   mansion: 'Hillside mansion: the glass-fronted house, garden and rooftop terrace.',
   penthouse: 'Crown penthouse: the glass pavilion and infinity-pool terrace above the marina.',
-  skyhouse: 'Sky house: two glass levels and the pool terrace above the city.',
+  skyhouse: 'Sky house: glass levels and the pool terrace above the city.',
 }
 
 export type StyleId = 'classic' | 'scandi' | 'cotswold' | 'midcentury' | 'hamptons' | 'mayfair' | 'loft' | 'malibu' | 'deco' | 'knightsbridge'

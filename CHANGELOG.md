@@ -1,5 +1,12 @@
 # Changelog
 
+## Gallery collections, Sky House and Study Rhythm — 2026-12-28
+
+- Chain and Meme Gallery: physical pageable exhibits and CoinGecko research directories.
+- Three-floor glass NFT Art Gallery with revolving entrance, working lift, original 18 works, and real provider collection images plus verified curated NFT art.
+- Sky House: stepped glazed tower, roof terrace, working glass lift and infinity pool; course notes moved to Campus with existing progress preserved.
+- Study Rhythm uses cream/light surfaces for contrast in both global themes. No credential, wallet or real-money changes.
+
 ## Studio city controls and career practice — 2026-12-28
 
 - Cream/sand stone exteriors and natural graduated public window lighting; preserve private opaque windows.

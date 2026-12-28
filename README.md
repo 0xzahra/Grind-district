@@ -31,6 +31,12 @@ No wallet, sign-in or download is needed to start the first guest lesson. Practi
 
 ## 🖥️ Real game screenshots
 
+| Three-level Art Gallery | Sky House rooftop infinity pool |
+| --- | --- |
+| ![Actual engine render of glazed waterfront Art Gallery with visible collection displays](public/screens/studio/art-gallery-waterfront.webp) | ![Actual engine render of the Sky House rooftop, infinity pool and glass elevator](public/screens/studio/sky-house-rooftop.webp) |
+
+Chain and Meme Gallery contain physical pageable CoinGecko exhibits. The NFT Art Gallery keeps its original 18 curated works and adds an indexed collection directory with representative imagery where available. Real collection names and artwork are not evidence that a community is active or safe. The Sky House is an in-game property; Notes is now accessible in Campus.
+
 | Populated Campus arrival (landscape) | McGrind restaurant (landscape) |
 | --- | --- |
 | ![Current production Campus exterior](public/screens/studio/hd/populated-campus-entrance-premium-l.webp) | ![Current production McGrind with residents](public/screens/studio/hd/populated-mcgrind-facade-l.webp) |

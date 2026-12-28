@@ -24,7 +24,7 @@ import { buildHotel, buildMall, HOTEL, MALL } from './venues.ts'
 import { buildGraduation, HALL } from './graduation.ts'
 import { buildAdventures } from './adventure.ts'
 import { buildSurf } from './surf.ts'
-import { buildGallery, GAL } from './gallery.ts'
+import { buildGallery, GAL, ART_GALLERY } from './gallery.ts'
 import { crownCards, foliageMaterial, houseplantGeometry, houseplantMaterial, palmCrownGeometry, palmLeafMaterial, shrubGeometry } from './trees.ts'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
@@ -464,8 +464,8 @@ function plans(): Record<AreaId, Plan> {
     // Grind Art Gallery (gallery.ts): ON-CHAIN, NFTs read live from Ethereum, in a white-walled hall.
     gallery: {
       id: 'gallery',
-      levels: [{ y: 0, walk: R(GAL.x - 15.4, GAL.z - 10.4, GAL.x + 15.4, GAL.z + 10.4), pools: [] }],
-      spawn: { x: GAL.x, z: GAL.z + 8.4, heading: Math.PI, lv: 0 },
+      levels: Array.from({length:ART_GALLERY.floors},(_,l)=>({y:l*ART_GALLERY.floorH,walk:R(GAL.x-ART_GALLERY.hx+.45,GAL.z-ART_GALLERY.hz+.45,GAL.x+ART_GALLERY.hx-.45,GAL.z+ART_GALLERY.hz-.45),pools:[]})),
+      spawn: { x: GAL.x, z: GAL.z + ART_GALLERY.hz - 3.2, heading: Math.PI, lv: 0 },
       exitTo: { x: 10, z: -56.2 },
       house: null,
       pieces: [],
@@ -525,6 +525,7 @@ function plans(): Record<AreaId, Plan> {
       levels: [
         { y: SKY.y, walk: R(-91.7, -25.7, -64.3, -10.3), pools: [R(-68.6, -24, -64.3, -12)] },
         { y: SKY.y + 4.6, walk: R(-91.7, -25.7, -76.3, -10.3), pools: [] },
+        { y: SKY.y + 8.2, walk: R(-91.7,-25.7,-70.3,-10.3), pools:[R(-75,-24.4,-70.3,-11.6)] },
       ],
       spawn: { x: -88.2, z: -14.2, heading: Math.PI / 2, lv: 0 },
       exitTo: { x: 40, z: -27.2 },
@@ -536,6 +537,7 @@ function plans(): Record<AreaId, Plan> {
         ['tv', 'tv', -83, -10.6, Math.PI, 0], ['art', 'art', -78, -25.75, 0, 0], ['plant1', 'plant', -71.3, -25, 0, 0], ['plant2', 'plant', -71.3, -11, 0, 0],
         ['lounger1', 'lounger', -69.6, -22.6, Math.PI / 2, 0], ['lounger2', 'lounger', -69.6, -13.4, Math.PI / 2, 0],
         ['bed', 'bed', -83.5, -11.6, Math.PI, 1], ['tub', 'tub', -89.2, -24.6, 0, 1], ['desk', 'desk', -79.5, -24.6, 0, 1], ['art2', 'art', -84, -10.35, Math.PI, 1], ['plant3', 'plant', -77.2, -11.2, 0, 1], ['lamp2', 'lamp', -77.2, -24.8, 0, 1],
+        ['rooflounger1','lounger',-77.8,-22.5,Math.PI/2,2],['rooflounger2','lounger',-77.8,-13.5,Math.PI/2,2],['roofplant1','plant',-90.5,-24.5,0,2],['roofplant2','plant',-90.5,-10.9,0,2],['roofsofa','sofa',-83.4,-19.0,0,2],['roofcoffee','coffee',-83.4,-17.4,0,2],['roofarm','arm',-81.8,-17.0,-Math.PI/2,2],['rooflounger3','lounger',-78,-20.5,Math.PI/2,2],['rooflounger4','lounger',-78,-15.5,Math.PI/2,2],
       ],
       build: (A) => {
         const y = SKY.y
@@ -544,11 +546,30 @@ function plans(): Record<AreaId, Plan> {
         A.wall(0, -70.6, -26, -70.6, -10, 3.4, 'glass', [[-19.4, -16.6]])
         A.wall(0, -92, -26, -70.6, -26, 3.4, 'glass'); A.wall(0, -92, -10, -70.6, -10, 3.4, 'glass'); A.wall(0, -92, -26, -92, -10, 3.4, 'glass')
         A.rail(0, -70.6, -26, -64, -26); A.rail(0, -70.6, -10, -64, -10)
-        A.slab(1, R(-92, -26, -76, -10))
+        const liftHole=R(-89.24,-13.04,-87.16,-10.96)
+        A.slab(1, R(-92,-26,-76,-10),liftHole)
         A.wall(1, -92, -26, -76, -26, 3.2, 'glass'); A.wall(1, -92, -10, -76, -10, 3.2, 'glass'); A.wall(1, -92, -26, -92, -10, 3.2, 'glass'); A.rail(1, -76, -26, -76, -10)
         // Lift core through both floors; its south door is the express lift to the street.
         for (const l of [0, 1]) { const core = new THREE.Mesh(new THREE.BoxGeometry(2.0, 3.4, 2.0), A.M.wall); core.position.set(-90.6, (l ? y + 4.6 : y) + 1.7, -12); A.add(l, core); A.block(l, R(-91.7, -13.1, -89.5, -10.9)) }
-        A.lift(-88.2, -12, [0, 1], (_, to) => (to === 1 ? 'Lift up to the bedroom floor' : 'Lift down to the living floor'))
+        // Expanded rooftop terrace above the bedroom, with a long vanishing-edge pool.
+        const roofPool=R(-75,-24.4,-70.3,-11.6)
+        A.slab(2,R(-92,-26,-75,-10),liftHole,A.M.floor(17,16))
+        // A separate cantilevered pool deck keeps both the lift and pool openings real.
+        A.slab(2,R(-75,-26,-70,-10),roofPool,A.M.floor(5,16))
+        A.pool(2,roofPool,'x1')
+        A.rail(2,-92,-26,-70,-26);A.rail(2,-92,-10,-70,-10);A.rail(2,-92,-26,-92,-10)
+        A.rail(2,-70,-26,-70,-24.4);A.rail(2,-70,-11.6,-70,-10)
+        // Transparent vanishing edge with a lower overflow gutter and unobtrusive safety lip.
+        const yRoof=y+8.2
+        const lip=new THREE.Mesh(new THREE.BoxGeometry(.045,.22,12.8),A.M.glass);lip.position.set(-70.24,yRoof-.06,-18);A.add(2,lip)
+        const gutter=new THREE.Mesh(new THREE.BoxGeometry(.33,.16,12.8),A.M.stone);gutter.position.set(-70.07,yRoof-.25,-18);A.add(2,gutter)
+        // Champagne rim, underwater-white edge and planted privacy accents.
+        const rim=new THREE.Mesh(new THREE.BoxGeometry(.14,.075,12.9),std(0xd9c5a0,.5,.1));rim.position.set(-75.02,yRoof+.015,-18);A.add(2,rim)
+        const strip=new THREE.Mesh(new THREE.BoxGeometry(.035,.03,12.6),new THREE.MeshBasicMaterial({color:0xf5fbff,toneMapped:false}));strip.position.set(-74.91,yRoof-.03,-18);A.add(2,strip)
+        const cabana=new THREE.Group();const canopy=new THREE.Mesh(new THREE.BoxGeometry(4.4,.18,3.4),A.M.stone);canopy.position.set(-83.4,yRoof+2.65,-18);cabana.add(canopy)
+        for(const x of [-85.4,-81.4])for(const z of [-19.5,-16.5]){const column=new THREE.Mesh(new THREE.BoxGeometry(.1,2.6,.1),std(0xc5a66a,.38,.55));column.position.set(x,yRoof+1.3,z);cabana.add(column);A.block(2,R(x-.12,z-.12,x+.12,z+.12))}
+        A.add(2,cabana)
+        A.lift(-88.2,-12,[0,1,2],(_,to)=>to===0?'Lift down to living':to===1?'Lift to bedroom':'Lift to rooftop infinity pool')
         A.use(0, { id: 'home-exit', x: -90.6, z: -14.4, r: 0.9, title: 'Express lift', body: 'Down 110 m to the street.', enter: 'Express lift to the street', use: () => undefined })
       },
     },
@@ -901,16 +922,18 @@ export function createHomes(scene: THREE.Scene, deps: { toast: (m: string) => vo
         shaft.traverse((c) => { c.userData.ghost = true })
         root!.add(shaft)
         const car = new THREE.Group()
-        const floor = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.1, 1.8), M.metal); floor.position.y = -0.05; car.add(floor)
-        const ceil = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.08, 1.8), M.metal); ceil.position.y = 2.5; car.add(ceil)
+        const luxe=plan!.id==='gallery'||plan!.id==='skyhouse'
+        const liftTrim=luxe?std(0xc7a665,.35,.7):M.metal
+        const floor = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.1, 1.8), luxe?M.stone:M.metal); floor.position.y = -0.05; car.add(floor)
+        const ceil = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.08, 1.8), liftTrim); ceil.position.y = 2.5; car.add(ceil)
         const lamp = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.2), M.glow); lamp.rotation.x = Math.PI / 2; lamp.position.y = 2.45; car.add(lamp)
         if (__STUDIO_TITLE__) {
           for (const dx of [-.86,.86]) {
             const side=new THREE.Mesh(new THREE.BoxGeometry(.045,2.42,1.75),M.glass);side.position.set(dx,1.24,0);car.add(side)
-            const rail=new THREE.Mesh(new THREE.BoxGeometry(.08,.065,1.64),M.metal);rail.position.set(dx*.93,1.02,0);car.add(rail)
+            const rail=new THREE.Mesh(new THREE.BoxGeometry(.08,.065,1.64),liftTrim);rail.position.set(dx*.93,1.02,0);car.add(rail)
           }
           const rear=new THREE.Mesh(new THREE.BoxGeometry(1.72,2.42,.045),M.glass);rear.position.set(0,1.24,-.86);car.add(rear)
-          const rearRail=new THREE.Mesh(new THREE.BoxGeometry(1.64,.065,.08),M.metal);rearRail.position.set(0,1.02,-.80);car.add(rearRail)
+          const rearRail=new THREE.Mesh(new THREE.BoxGeometry(1.64,.065,.08),liftTrim);rearRail.position.set(0,1.02,-.80);car.add(rearRail)
         }
         car.position.set(x, levels[plan!.spawn.lv]?.y ?? yLo, z)
         car.traverse((c) => { c.userData.ghost = true })

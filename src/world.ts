@@ -557,7 +557,8 @@ export function createWorld(options: {
 
   const floor = addBuilding({ x: -48, z: 0, w: 12, d: 16, h: 6, door: 'px', title: 'Trade', subtitle: 'spot book', seed: 11, style: 'glass', mint: true, floors: 3 })
   spot('trade', floor.x, floor.z, 2.6, 'Trading floor', 'Buy and sell coins and tokens with in-game cash and practise sizing your trades.', 'trade', 'Open the book')
-  const { exhibitsInHall: memeExhibits, host: memeHost, marketDesk } = buildMemeGallery(scene, obstacles, options.playable)
+  const { exhibitsInHall: memeExhibits, host: memeHost, marketDesk, catalogSpots } = buildMemeGallery(scene, obstacles, options.playable)
+  hotspots.push(...catalogSpots)
   if (memeHost) spot('meme-gallery-host', memeHost.x, memeHost.z, 1.35, 'Meme Gallery host', 'Pick an exhibit to see where the joke started, and how the token came later.', undefined, 'Browse meme history')
   spot('meme-gallery', 42.7, 0, 1.6, 'Meme Gallery', 'Walk in for internet meme history, exhibits, templates and the play-money meme market desk.', undefined, 'Browse meme history')
   spot('bounty', 45.7, 4.5, 1.5, 'Bounty board', 'Post a practice update or read the work board.', 'bounty', 'Open bounties')
@@ -716,6 +717,7 @@ export function createWorld(options: {
   else if (SHOW_OLD_ATLAS) spot('chains', church.x, church.z, 2.4, 'Chain Atlas', 'Every big blockchain in one place: what it is, how fast it runs, what people build and earn there, and its blocks arriving live.', undefined, 'Open the atlas')
   else spot('chains', church.x, church.z, 2.6, 'Chain Gallery', 'A glass hall with a block for every blockchain, and the Chain Atlas inside it. Tap a block to read about that chain, or open the whole atlas from the stand in the middle.', undefined, 'Open the atlas')
   for (const home of HOUSES) {
+    if(home.id==='adaeze')continue // Notes study activity moved to Campus, no standalone building.
     const door = addBuilding({
       x: home.x,
       z: home.z,

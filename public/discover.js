@@ -1,11 +1,13 @@
 'use strict';
 const venueData={
  campus:{label:'THE CAMPUS',title:'Where the journey begins.',description:'Walk into class, meet Zahra Mentor, and take your first lesson.',image:'/screens/studio/hd/furnished-campus-entrance-premium-l.webp',alt:'Actual Grind District Campus building'},
- chain:{label:'CHAIN GALLERY',title:'Explore the blockchain landscape.',description:'Discover the chains and ideas that power the digital economy.',image:'/screens/studio/hd/clear-chain-gallery-l.webp',alt:'The actual in-game Chain Gallery with exhibit stands'},
- meme:{label:'MEME GALLERY',title:'Understand the culture.',description:'Discover meme histories and the Mempool practice market desk.',image:'/screens/studio/hd/clear-meme-gallery-l.webp',alt:'Actual Grind District Meme Gallery exhibits'},
+ chain:{label:'CHAIN GALLERY',title:'Explore the blockchain landscape.',description:'Walk through curated blockchain displays and browse the indexed CoinGecko directory.',image:'/screens/studio/hd/clear-chain-gallery-l.webp',alt:'The actual in-game Chain Gallery with exhibit stands'},
+ meme:{label:'MEME GALLERY',title:'Understand the culture.',description:'Discover meme histories, rotating exhibits and the practice market desk.',image:'/screens/studio/hd/clear-meme-gallery-l.webp',alt:'Actual Grind District Meme Gallery exhibits'},
  metro:{label:'GRIND METRO',title:'A world worth exploring.',description:'Travel across the city from the Metro to its public venues.',image:'/screens/studio/hd/metro-cabin-resting-l.webp',alt:'Actual game Metro cabin with seated passengers'},
  summit:{label:'CONFERENCE CENTRE',title:'A venue for big ideas.',description:'Explore the modeled 1,008-seat auditorium. Live registration and streaming are not enabled yet.',image:'/screens/studio/summit-auditorium-1280.jpg',alt:'Actual modeled Grind District summit auditorium'}
 };
+venueData.art={label:'ART GALLERY',title:'Three glass exhibition floors.',description:'See curated NFT works and browse indexed collection displays. Take the glass lift between floors.',image:'/screens/studio/art-gallery-waterfront.webp',alt:'Actual engine render of the waterfront Art Gallery'};
+venueData.sky={label:'SKY HOUSE',title:'Take in the city from above.',description:'Discover the rooftop infinity pool and lounge at the highest-priced in-game home.',image:'/screens/studio/sky-house-rooftop.webp',alt:'Actual rooftop pool and Sky House glass elevator'};
 const navToggle=document.querySelector('.nav-toggle'),nav=document.querySelector('#navigation');
 function closeNav(){nav.classList.remove('open');navToggle.setAttribute('aria-expanded','false');navToggle.setAttribute('aria-label','Open navigation')}
 navToggle.addEventListener('click',()=>{const open=navToggle.getAttribute('aria-expanded')==='true';if(open)closeNav();else{nav.classList.add('open');navToggle.setAttribute('aria-expanded','true');navToggle.setAttribute('aria-label','Close navigation')}});
