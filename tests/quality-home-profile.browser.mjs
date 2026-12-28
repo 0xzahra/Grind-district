@@ -103,7 +103,6 @@ for(const w of (process.env.WIDTH?process.env.WIDTH.split(',').map(Number):[320,
  console.log('PASS',w,'go home from Realty detail reaches actual 3D starter home without charge')
  // Leave the room through the public city controls, preserving key and balance.
  await hit(p.locator('#rail-toggle'))
- if(mobile)await hit(p.getByRole('button',{name:/More city tools/}))
  await hit(p.locator('#go-home'))
  await p.waitForFunction(()=>!document.body.classList.contains('in-room'))
  assert.equal(await p.evaluate(()=>localStorage.getItem('gd.lastIn')),null)

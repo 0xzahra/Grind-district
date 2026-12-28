@@ -2122,6 +2122,12 @@ const apiAgents = createRemoteAgents(scene)
   let banner: HTMLElement | null = null, bannerTimer = 0, seenUnread = -1
   const openNotes = () => { setCC(true); enterNotes() }
   if (__STUDIO_TITLE__) {
+    const metasKey = must<HTMLButtonElement>('#nav-metas')
+    metasKey.hidden = false
+    metasKey.addEventListener('click', () => {
+      setCC(false)
+      void import('./web3Metas.ts').then(m => m.openWeb3Metas(railToggle))
+    })
     syncStudioMenu = mountStudioPhoneMenu(nav, {
       lesson: () => { const id = nextMission(); return id ? lessonDisplayTitle(id) : null },
       play: () => { const id = nextMission(); setCC(false); if (id) runStep(`course:${id}`); else ui.open('profile') },

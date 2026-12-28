@@ -27,10 +27,17 @@ console.log('Room lighting: outdoor curves unchanged; room HDRI and highlight-on
 // layer, rather than the opaque facade whose alpha mask clips those pixels.
 const architecture=readFileSync(new URL('../src/architecture.ts',import.meta.url),'utf8')
 assert.match(architecture,/emissiveMap:m\.emissiveMap,emissiveIntensity:\.18/)
-assert.match(architecture,/nightMats\.push\(\{m:glass,day:\.18,night:1\.65\}\)/)
+assert.match(architecture,/nightMats\.push\(\{m:glass,day:\.025,night:1\.65\}\)/)
 assert.match(architecture,/#f7fbff/); // neutral-white lit window gradient
 assert.match(architecture,/privateHouseFacade\.transparent = false/)
 assert.match(architecture,/privateHouseFacade\.opacity = 1/)
 assert.doesNotMatch(architecture,/new THREE\.PointLight/)
 assert.match(interiors,/id !== 'house' \? STUDIO_PUBLIC_ROOM/)
 console.log('Studio interiors: window glow is on the pane itself, varies with the sky clock, retains home privacy, and uses no per-window point lights.')
+
+const skyline=readFileSync(new URL('../src/skyline.ts',import.meta.url),'utf8')
+assert.match(skyline,/emissiveMap:m\.emissiveMap,emissiveIntensity:0/)
+assert.match(skyline,/gdWindowNight\*lit/)
+assert.match(skyline,/windowNight\.value \* 2\.25/)
+assert.doesNotMatch(skyline,/new THREE\.PointLight/)
+console.log('Skyline window emissions are routed through actual glass, not opaque cutouts, and remain off during the day.')

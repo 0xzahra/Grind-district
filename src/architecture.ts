@@ -386,7 +386,7 @@ export function createArchitecture(o: {
       emissive:0xffffff,emissiveMap:m.emissiveMap,emissiveIntensity:.18,
     })
     glass.name='studio-interior-window-glow'
-    nightMats.push({m:glass,day:.18,night:1.65})
+    nightMats.push({m:glass,day:.025,night:1.65})
     glazing.set(m,glass)
   }
   const facadeMat = (kind: Facade, seed: number) => {
@@ -456,7 +456,7 @@ export function createArchitecture(o: {
     campusGlass.color.setHex(0xe4e9da)
     campusGlass.metalness = .53
     campusGlass.envMapIntensity = 1.30
-    nightMats.push({ m: campusGlass, day: 0.10, night: 1.05 })
+    nightMats.push({ m: campusGlass, day: 0.02, night: 1.05 })
   }
   const pod = paintPodium(7)
   const podPbr = tex(pod.pbr, false)
@@ -475,7 +475,7 @@ export function createArchitecture(o: {
   }), true) })
   const lawn = new THREE.MeshStandardMaterial({ color: 0x5f8a45, roughness: 0.95 })
   const clearGlass = new THREE.MeshPhysicalMaterial({ emissive: __STUDIO_TITLE__ ? 0xf4f9ff : 0, emissiveIntensity: .14, color: 0x91b4a9, roughness: 0.13, metalness: 0.12, transparent: true, opacity: 0.26, depthWrite: false, envMapIntensity: 1.4, ior:1.45 })
-  if (__STUDIO_TITLE__) nightMats.push({m:clearGlass,day:.14,night:.52})
+  if (__STUDIO_TITLE__) nightMats.push({m:clearGlass,day:.025,night:.52})
   const doorGlass = new THREE.MeshStandardMaterial({ color: 0xc9e5dc, roughness: 0.12, metalness: 0.05, transparent:true, opacity:.15, depthWrite:false, side:THREE.DoubleSide, envMapIntensity: .4 })
   nightMats.push({ m: doorGlass, day: 0.12, night: 0.9 })
   const ledWarm = new THREE.MeshStandardMaterial({ color: 0x2a2620, emissive: 0xffecd0, emissiveIntensity: 0.15, roughness: 0.5 })
@@ -533,7 +533,7 @@ export function createArchitecture(o: {
     mat.emissive.copy(mat.color).multiplyScalar(.65)
     nightMats.push({m:mat,day:.12,night:.42})
   }
-  nightMats.push({m:opal,day:.85,night:1.85})
+  nightMats.push({m:opal,day:__STUDIO_TITLE__?.12:.85,night:1.85})
   const fitOut=(w:number,d:number,x:number,z:number,y:number,h:number,title='')=>{
     if(!__STUDIO_TITLE__)return
     stoneBox(w-.16,.14,d-.16,x,y-.06,z,travertine)

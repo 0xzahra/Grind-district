@@ -264,9 +264,13 @@
     --studio-hud-icon: #102720;
     --studio-hud-shadow: none;
   }
-  html body.studio-hud-mounted #city-status-row button#online-chip,
-  html body.studio-hud-mounted:not(.flat).rail-shut #hud #city-quick-dock :is(#rail-toggle, #shot, #cam-toggle) {
+  html body.studio-hud-mounted #city-status-row button#online-chip {
     border-radius: 4px !important;
+    background: var(--studio-hud-face) !important;
+    box-shadow: none !important;
+  }
+  html body.studio-hud-mounted:not(.flat).rail-shut #hud #city-quick-dock :is(#rail-toggle, #shot, #cam-toggle) {
+    border-radius: 50% !important;
     background: var(--studio-hud-face) !important;
     box-shadow: none !important;
   }

@@ -26,7 +26,6 @@ for(const [w,h] of (process.env.WIDTH==='320'?[[320,568]]:process.env.WIDTH==='3
  assert(await p.evaluate(()=>!document.body.classList.contains('flat')&&!!document.querySelector('#view')?.getContext('webgl2')))
 
  await p.locator('#rail-toggle').tap()
- await p.getByRole('button',{name:/More city tools/}).tap()
  await p.locator('#go-home').tap()
  const ride=p.getByRole('dialog',{name:/Getting to/})
  await Promise.any([ride.waitFor({state:'visible',timeout:90000}),p.waitForFunction(()=>document.body.classList.contains('in-room'),undefined,{timeout:90000})])
@@ -41,7 +40,7 @@ for(const [w,h] of (process.env.WIDTH==='320'?[[320,568]]:process.env.WIDTH==='3
  const saved=await p.evaluate(()=>localStorage.getItem('gd.studio.joystick'));assert.ok(saved,'drag must save a custom point')
  await p.evaluate(()=>{window.__qaPointer=[];for(const type of ['pointerdown','pointerup','click'])document.addEventListener(type,e=>window.__qaPointer.push([type,e.target.id,e.detail,e.clientX,e.clientY]),true)})
  const pos=()=>p.evaluate(()=>window.__roomObstacles().at)
- const controls=()=>p.evaluate(()=>['#stick','#studio-stick-handle','#act','#rail-toggle','#shot','#cam-toggle','#ask-zahra','#city-metas','#studio-proximity'].map(sel=>{const el=document.querySelector(sel),r=el.getBoundingClientRect();return {sel,x:r.x,y:r.y,w:r.width,h:r.height,visible:!!r.width&&!!r.height,hit:!!el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),text:el.textContent.trim().slice(0,90)}}))
+ const controls=()=>p.evaluate(()=>['#stick','#studio-stick-handle','#act','#rail-toggle','#shot','#cam-toggle','#ask-zahra','#studio-proximity'].map(sel=>{const el=document.querySelector(sel),r=el.getBoundingClientRect();return {sel,x:r.x,y:r.y,w:r.width,h:r.height,visible:!!r.width&&!!r.height,hit:!!el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),text:el.textContent.trim().slice(0,90)}}))
  console.log('inside start',w,await pos(),JSON.stringify(await controls()))
  // Home entrance points east; backward movement approaches the exit, stopping short of auto-exit.
  for(let i=0;i<35;i++){

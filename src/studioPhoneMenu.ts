@@ -44,9 +44,9 @@ export function mountStudioPhoneMenu(nav: HTMLElement, routes: Routes): (open: b
       <button type="button" data-spm="light" aria-pressed="false">${icon('light')}Light</button>
       <button type="button" data-spm="sound" aria-label="Sound: background music" aria-pressed="false">${icon('sound')}Sound</button>
       <button type="button" data-spm="settings">${icon('settings')}Settings</button></div>
-    <button type="button" class="spm-tools" data-spm="tools" aria-expanded="false" aria-controls="studio-all-city-tools">More city tools <span aria-hidden="true">${icon('chevron')}</span></button>`
+`
   grid.id = 'studio-all-city-tools'
-  // Reuse the real keys, their state, and listeners inside the mobile disclosure.
+  // Reuse the real keys, their state, and listeners inside the mobile menu.
   // Put the grid back in its original place for the existing desktop layout.
   const desktopSlot = document.createComment('Desktop city tools')
   grid.before(card, desktopSlot)
@@ -67,9 +67,8 @@ export function mountStudioPhoneMenu(nav: HTMLElement, routes: Routes): (open: b
   }
   mobile.addEventListener('change', syncLayout)
   syncLayout()
-  nav.dataset.studioTools = 'closed'
+  nav.dataset.studioTools = 'open'
   const buttons = (name: string) => card.querySelector<HTMLButtonElement>(`[data-spm="${name}"]`)!
-  const tools = buttons('tools')
   const lessonName = card.querySelector('small')!
   const prefs = () => {
     const light = document.documentElement.dataset.ui === 'light', sound = musicOn()
@@ -83,14 +82,9 @@ export function mountStudioPhoneMenu(nav: HTMLElement, routes: Routes): (open: b
     soundKey.setAttribute('aria-label',soundKey.title)
     soundKey.setAttribute('aria-pressed',String(sound))
   }
-  const setTools = (open: boolean) => {
-    nav.dataset.studioTools = open ? 'open' : 'closed'
-    tools.setAttribute('aria-expanded', String(open))
-  }
   const clicks: Record<string, () => void> = {
     close: routes.close, play: routes.play, playground: routes.playground, needs: routes.needs,
     profile: routes.profile, wallet: routes.wallet, settings: routes.settings,
-    tools: () => setTools(tools.getAttribute('aria-expanded') !== 'true'),
     light: () => { setUiLight(document.documentElement.dataset.ui !== 'light'); prefs() },
     sound: () => { void setMusic(!musicOn()).then(ok => { prefs(); if (!ok) routes.soundBlocked() }) },
   }
@@ -101,7 +95,7 @@ export function mountStudioPhoneMenu(nav: HTMLElement, routes: Routes): (open: b
     clicks[button.dataset.spm!]?.()
   })
   return (open: boolean) => {
-    if (!open) { setTools(false); card.scrollTop = 0; return }
+    if (!open) { card.scrollTop = 0; return }
     const title = routes.lesson()
     lessonName.textContent = title ?? 'CV and certificates'
     buttons('play').setAttribute('aria-label', title ? `Play lesson: ${title}` : 'Campus: CV and certificates')

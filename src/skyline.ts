@@ -86,8 +86,9 @@ function facade(kind: 'glass' | 'stone' | 'bronze', seed: number): { map: THREE.
 }
 
 /** Lay the façade in world units: floors by height, bays along each wall; roofs plain; a lobby at street level. */
-function worldFacade(mat: THREE.MeshStandardMaterial, lobby: string, glass=false): void {
+function worldFacade(mat: THREE.MeshStandardMaterial, lobby: string, glass=false, windowNight={value:0}): void {
   mat.onBeforeCompile = (sh) => {
+    sh.uniforms.gdWindowNight = windowNight
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vGdW;\nvarying vec3 vGdN;')
       .replace('#include <project_vertex>', `#include <project_vertex>
@@ -103,6 +104,7 @@ function worldFacade(mat: THREE.MeshStandardMaterial, lobby: string, glass=false
       .replace('#include <common>', `#include <common>
 varying vec3 vGdW;
 varying vec3 vGdN;
+uniform float gdWindowNight;
 vec2 gdUv() {
   if (abs(vGdN.y) > 0.6) return vec2(0.003, 0.003);
   vec3 tng = normalize(vec3(-vGdN.z, 0.0, vGdN.x));
@@ -112,11 +114,18 @@ vec2 gdUv() {
   vec4 gdTex = texture2D(map, gdUv());
   if (abs(vGdN.y) < 0.6 && vGdW.y < 4.2) gdTex.rgb = mix(gdTex.rgb, ${lobby}, 0.75);
   diffuseColor *= ${glass ? 'vec4(0.76,0.88,0.84,1.0-gdTex.a)' : 'gdTex'};
+  ${glass ? `#ifdef USE_EMISSIVEMAP
+  vec3 paneGlow=texture2D(emissiveMap,gdUv()).rgb;
+  float lit=max(paneGlow.r,max(paneGlow.g,paneGlow.b));
+  if(abs(vGdN.y)>0.6) diffuseColor.a=0.0;
+  else diffuseColor.a=mix(diffuseColor.a, (1.0-gdTex.a)*0.88, gdWindowNight*lit);
+  #endif` : ''}
 #endif`)
       .replace('#include <emissivemap_fragment>', `#ifdef USE_EMISSIVEMAP
   vec3 gdGlow = texture2D(emissiveMap, gdUv()).rgb;
   if (abs(vGdN.y) > 0.6) gdGlow = vec3(0.0);
   if (vGdW.y < 4.2 && abs(vGdN.y) < 0.6) gdGlow = vec3(1.0, 0.86, 0.62) * 0.8;
+  ${glass ? "gdGlow=vec3(max(gdGlow.r,max(gdGlow.g,gdGlow.b)));" : ""}
   totalEmissiveRadiance *= gdGlow;
 #endif`)
   }
@@ -172,9 +181,10 @@ export function createSkyline(scene: THREE.Scene, graphics: Graphics) {
   const box = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0)
   // Per kind: tower bodies (base + setbacks share one mesh).
   const bodies = mats.map((m) => new THREE.InstancedMesh(box, m, count * 3))
+  const windowNight={value:0}
   const glazing=__STUDIO_TITLE__?mats.map(m=>{
-    const gl=new THREE.MeshStandardMaterial({map:m.map,color:0xc9e5dc,roughness:.15,metalness:.03,transparent:true,opacity:.14,alphaTest:.005,depthWrite:false,side:THREE.DoubleSide})
-    worldFacade(gl,'vec3(0.16,0.19,0.22)',true)
+    const gl=new THREE.MeshStandardMaterial({map:m.map,color:0xc9e5dc,emissive:0xffffff,emissiveMap:m.emissiveMap,emissiveIntensity:0,roughness:.15,metalness:.03,transparent:true,opacity:.14,alphaTest:.005,depthWrite:false,side:THREE.DoubleSide})
+    worldFacade(gl,'vec3(0.16,0.19,0.22)',true,windowNight)
     const mesh=new THREE.InstancedMesh(box,gl,count*3)
     mesh.renderOrder=2
     return mesh
@@ -278,7 +288,9 @@ export function createSkyline(scene: THREE.Scene, graphics: Graphics) {
   const all = [...bodies, ...glazing, ...(__STUDIO_TITLE__?[floorPlates,cores]:[]), parapets, plant, spires, beacons]
   return {
     tick(t: number, night: number) {
-      for (const mt of mats) mt.emissiveIntensity = 0.01 + night * 0.32
+      windowNight.value = THREE.MathUtils.clamp(night,0,1)
+      for (const mt of mats) mt.emissiveIntensity = __STUDIO_TITLE__ ? 0 : 0.01 + night * 0.32
+      for (const mesh of glazing) mesh.material.emissiveIntensity = windowNight.value * 2.25
       beacons.visible = Math.sin(t * 2.4) > 0.2 && night > 0.2
     },
     /** Show or hide the whole skyline (used for poster stills taken from the air). */

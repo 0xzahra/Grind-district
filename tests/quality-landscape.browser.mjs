@@ -24,7 +24,7 @@ for(const [w,h] of (process.env.WIDTH==='568'?[[568,320]]:process.env.WIDTH==='8
  await p.locator('#stick').waitFor({state:'visible'})
  await p.waitForFunction(()=>document.body.classList.contains('studio-shortcuts-attached'),undefined,{timeout:20000})
  assert(await p.evaluate(()=>!document.body.classList.contains('flat')&&!!document.querySelector('#view')?.getContext('webgl2')))
- const keys=['#rail-toggle','#shot','#cam-toggle','#ask-zahra','#city-metas']
+ const keys=['#rail-toggle','#shot','#cam-toggle','#ask-zahra']
  const layout=()=>p.evaluate(keys=>{
    const rect=sel=>{const el=document.querySelector(sel),r=el.getBoundingClientRect();return {sel,x:r.x,y:r.y,w:r.width,h:r.height,visible:!!r.width&&!!r.height,hit:!!el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}}
    return {stick:rect('#stick'),handle:rect('#studio-stick-handle'),dock:rect('#studio-hud-dock'),keys:keys.map(rect),blockers:['#act','.studio-first-step','#studio-proximity','#online-chip'].map(sel=>document.querySelector(sel)?rect(sel):null).filter(Boolean),width:document.documentElement.scrollWidth}
