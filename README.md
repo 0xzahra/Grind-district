@@ -19,13 +19,15 @@ A free browser-based 3D learning game where you explore a city, develop real-wor
 
 </div>
 
-## Latest city and transport update
+## Latest city terrain and transport update
 
 The expanded city surroundings contain up to 224 scenic structures on high graphics and 201 on low graphics in the verified browser scenes. Residential, commercial, civic and service blocks, parks, crossing markings and street fixtures extend the view without adding dynamic lights. Open City overview and choose Surroundings; Whole city returns to the central view. These are scenic structures, not new enterable or player-owned homes. Raceway adds responsive steering, handbrake and practice recovery; recovery does not qualify for records or rewards. Metro and street traffic use smoother, bounded speeds. Both hoodie rigs and local NPC/furniture collision handling were refined. The original course, economy, EAS and ownership rules are unchanged.
 
-| PC surroundings | Mobile surroundings |
+Natural soil and grass now form one continuous terrain, with irregular local road branches, natural lawns and a distant mountain range beyond the existing city. The surrounding land remains scenic; playable terrain, shoreline, player homes, training, and ownership rules are unchanged. Wide camera depth precision was corrected to prevent striped paving at long range.
+
+| PC mountain surroundings | Mobile natural soil |
 | --- | --- |
-| ![Actual desktop city surroundings](public/screens/studio/city-surroundings-pc.webp) | ![Actual mobile city surroundings](public/screens/studio/city-surroundings-mobile.webp) |
+| ![Actual desktop city surroundings](public/screens/studio/city-mountains-pc.webp) | ![Actual mobile city surroundings](public/screens/studio/city-natural-soil-mobile.webp) |
 
 ## 🎮 Explore the game
 

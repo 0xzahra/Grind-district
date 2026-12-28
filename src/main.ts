@@ -1237,7 +1237,7 @@ const apiAgents = createRemoteAgents(scene)
   const overviewButton=(label:string,action:()=>void)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=action;return b}
   const endOverview=()=>{overview=null;overviewBar.hidden=true;document.body.classList.remove('city-overview');cameraReady=false;input.clear()}
   const fitOverview=()=>{if(overview){overview.wide=false;overview.x=0;overview.z=0;overview.pitch=1.35;overview.distance=cityOverviewFit(innerWidth/Math.max(1,innerHeight),camera.fov);overviewTitle.textContent='City overview'}}
-  const fitSurroundings=()=>{if(overview){overview.wide=true;overview.x=0;overview.z=128;overview.pitch=1.14;overview.distance=outerDistrictFit(innerWidth/Math.max(1,innerHeight),camera.fov);overviewTitle.textContent='Surrounding districts · scenic'}}
+  const fitSurroundings=()=>{if(overview){overview.wide=true;overview.x=0;overview.z=195;overview.pitch=.96;overview.distance=outerDistrictFit(innerWidth/Math.max(1,innerHeight),camera.fov);overviewTitle.textContent='Surrounding districts · scenic'}}
   overviewActions.append(overviewButton('Return to player',endOverview),overviewButton('+',()=>{if(overview)overviewZoom(overview,-115)}),overviewButton('−',()=>{if(overview)overviewZoom(overview,115)}),overviewButton('Whole city',fitOverview),overviewButton('Surroundings',fitSurroundings))
   overviewBar.append(overviewTitle,overviewHint,overviewActions);document.body.append(overviewBar)
   const startOverview=()=>{
@@ -4513,8 +4513,11 @@ const apiAgents = createRemoteAgents(scene)
     // Flights: see to the horizon, and keep the sky box round the camera at 150 m up.
     // A rocket: much further still, and in space a black sky with no haze.
     const space = homes?.space ?? 0
-    const wantFar = overview ? 850 : space >= 1 ? 60000 : space > 0 ? 3000 : flying ? 900 : studioIntroT < 1 ? 180 : 260
-    if (camera.far !== wantFar) { camera.far = wantFar; camera.updateProjectionMatrix() }
+    const wantFar = overview ? (overview.wide?1400:850) : space >= 1 ? 60000 : space > 0 ? 3000 : flying ? 900 : studioIntroT < 1 ? 180 : 260
+    // A distant overview can safely use a 2m near plane: keep depth precision
+    // between the city paving and the scenery below it, even at long range.
+    const wantNear = overview?.wide ? 2 : 0.1
+    if (camera.far !== wantFar || camera.near !== wantNear) { camera.far = wantFar; camera.near = wantNear; camera.updateProjectionMatrix() }
     if (flying) physSky.sky.position.copy(camera.position)
     // High up (the skydive's climb, the rocket's first minute) the air is thin: the ground 1-2 km below stays clear.
     if (space > 0 && scene.fog instanceof THREE.FogExp2) scene.fog.density = space >= 1 ? 0 : 0.00025

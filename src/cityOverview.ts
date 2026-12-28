@@ -5,7 +5,7 @@ export function cityOverviewFit(aspect:number,fov:number): number {
   // 124m central city, including its corners. Show the whole footprint on tall phones too.
   return clamp(91/(Math.tan(fov*Math.PI/360)*Math.min(1,Math.max(.3,aspect))),145,480)
 }
-export function outerDistrictFit(aspect:number,fov:number):number {return clamp(230/(Math.tan(fov*Math.PI/360)*Math.min(1,Math.max(.4,aspect))),340,620)}
+export function outerDistrictFit(aspect:number,fov:number):number {return clamp(300/(Math.tan(fov*Math.PI/360)*Math.min(1,Math.max(.4,aspect))),340,620)}
 export function overviewZoom(state:CityOverview,wheel:number): void {
   state.distance=clamp(state.distance*Math.exp(clamp(wheel,-330,330)*.003),36,state.wide?620:500)
 }

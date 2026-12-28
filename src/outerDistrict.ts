@@ -31,7 +31,7 @@ export function createOuterDistrict(scene:THREE.Scene,graphics:Graphics,blockedE
  const plan=outerDistrictPlan(graphics,blockedExtra), box=new THREE.BoxGeometry(1,1,1).translate(0,.5,0)
  const materials:THREE.MeshStandardMaterial[]=[]
  const o=new THREE.Object3D(),c=new THREE.Color()
- const roofs:Part[]=[],trim:Part[]=[],greens:Part[]=[],park:Part[]=[],trees:Part[]=[],trunks:Part[]=[],equipment:Part[]=[],lights:Part[]=[]
+ const roofs:Part[]=[],trim:Part[]=[],greens:Part[]=[],park:Part[]=[],lawns:Part[]=[],trees:Part[]=[],trunks:Part[]=[],equipment:Part[]=[],lights:Part[]=[]
  function batch(parts:Part[],geo:THREE.BufferGeometry,mat:THREE.Material,name:string){
   if(!parts.length)return
   const m=new THREE.InstancedMesh(geo,mat,parts.length);m.name=name
@@ -55,7 +55,7 @@ export function createOuterDistrict(scene:THREE.Scene,graphics:Graphics,blockedE
  }
  for(const p of plan.plots){
   if(p.kind==='park'&&!blockedExtra(p.x,p.z,26,26)){
-   park.push({x:p.x,y:.0,z:p.z,w:32,h:.07,d:32,color:0x9ab080},{x:p.x,y:.07,z:p.z,w:25,h:.025,d:1.3,color:0xe0d3b7},{x:p.x,y:.07,z:p.z,w:1.3,h:.025,d:25,color:0xe0d3b7},{x:p.x,y:.075,z:p.z,w:4.6,h:.08,d:4.6,color:0x69979c})
+   lawns.push({x:p.x,y:.012,z:p.z,w:30,h:1,d:26,color:0x8b9c65});park.push({x:p.x,y:.07,z:p.z,w:25,h:.025,d:1.3,color:0xe0d3b7},{x:p.x,y:.07,z:p.z,w:1.3,h:.025,d:25,color:0xe0d3b7},{x:p.x,y:.075,z:p.z,w:4.6,h:.08,d:4.6,color:0x69979c})
    for(const dx of [-11,11])for(const dz of [-11,11]){
     trunks.push({x:p.x+dx,y:.08,z:p.z+dz,w:.45,h:2.7,d:.45,color:0x695744})
     trees.push({x:p.x+dx,y:2.6,z:p.z+dz,w:3.8,h:3.9,d:3.8,color:0x607e49})
@@ -70,7 +70,7 @@ export function createOuterDistrict(scene:THREE.Scene,graphics:Graphics,blockedE
  }
  const standard=()=>new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9})
  batch(roofs,box,standard(),'outer-rooflines');batch(trim,box,standard(),'outer-service-frontages')
- batch(equipment,box,standard(),'outer-roof-equipment');batch(park,box,standard(),'outer-public-parks')
+ batch(equipment,box,standard(),'outer-roof-equipment');batch(park,box,standard(),'outer-public-parks');batch(lawns,new THREE.CircleGeometry(.5,24).rotateX(-Math.PI/2),standard(),'outer-natural-lawns')
  batch(trunks,box,standard(),'outer-park-trunks')
  batch(trees,new THREE.IcosahedronGeometry(.5,1).translate(0,.5,0),standard(),'outer-park-trees')
  batch(lights,box,standard(),'outer-light-poles')

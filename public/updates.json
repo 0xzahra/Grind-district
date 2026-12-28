@@ -1864,6 +1864,13 @@
       "body": "Open City overview and choose Surroundings to see the expanded skyline, parks and streets. Raceway now has improved steering, a handbrake and practice recovery; Metro, road traffic and hoodies are refined.",
       "push": true,
       "email": true
+    },
+    {
+      "id": "u1228-natural-terrain-mountains",
+      "title": "Natural city surroundings and mountain views",
+      "body": "The city surroundings now use continuous natural soil, more varied roads and a distant mountain range. Open City overview and choose Surroundings; drag to orbit for a mountain view. The playable city and your existing homes remain unchanged.",
+      "push": true,
+      "email": true
     }
   ]
 }

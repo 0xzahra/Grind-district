@@ -1,5 +1,11 @@
 # Changelog
 
+## Natural soil, roads and mountain terrain — 2026-12-28
+
+- Continuous natural terrain replaces repeating square plot graphics; less uniform branch roads and natural lawns.
+- Scenic mountain relief beyond developed land; central city and beach remain flat.
+- Wider overview camera depth precision verified at both phone and desktop sizes.
+
 ## Surrounding city, transport and clothing — 2026-12-28
 
 - Expanded scenic mixed-use surroundings and wide camera preset; actual mobile and desktop WebGL verified.
